@@ -75,6 +75,7 @@ const WAGES_KEPT := 2          ## months of wages he keeps in hand
 const TOGETHER_M := 20000      ## within this of one of them, regiments stand together: an army camps that wide round a town
 const REBELS: Array[String] = ["char_lady_corina", "char_lord_edgar"]
 const FAR := 65                ## how far each who rises goes at least (commitment)
+const STORM_ODDS := 1300       ## per mille: with less the captain does not storm
 const MORALE := 40             ## under it a regiment is not sent into a fight
 
 var repo: DataRepository
@@ -454,6 +455,7 @@ func __besiege_the_seat() -> bool:
 	if s.revolt == null or not s.revolt.is_open() or not ArmySieges.can_besiege(repo, s, __realm, s.revolt.seat):
 		return false
 	if s.regiments.keys().any(func(c: String) -> bool: return ArmyTasks.besieging(s, c) == s.revolt.seat):
+		__press_the_siege()
 		return true
 	__summon()
 	var ours := __ready_men()
@@ -464,6 +466,24 @@ func __besiege_the_seat() -> bool:
 	return __order(ActionRequest.make("ARMY_TASK", {"request_id": "siege %d" % s.absolute_day(), "kind": "siege",
 		"unit_codes": ours, "center_x_m": at.x, "center_y_m": at.y, "radius_m": 1000, "known_target_id": s.revolt.seat,
 		"encounter_policy": ""}))
+
+
+## Half of the men before the seat make ladders; the town is stormed once the commander reckons his odds good.
+func __press_the_siege() -> void:
+	var s := __state()
+	var seat := s.revolt.seat
+	var rec := SiegeOrders.of(repo, s, seat)
+	if rec == null:
+		return
+	var id := Siege.of_town(s, seat)
+	var men := SiegeTactics.pool(repo, s, id)
+	if rec.alloc.is_empty() and men > 1:
+		@warning_ignore("integer_division")
+		__order(ActionRequest.make("SIEGE_PLAN", {"town": seat, "alloc": {"ladders": men / 2, "blockade": men - men / 2}}))
+	var odds := SiegeStorm.known_odds(repo, s, id)
+	var storm := ActionRequest.make("SIEGE_ASSAULT", {"town": seat})
+	if (odds < 0 or odds >= STORM_ODDS) and __may(storm):
+		__order(storm)
 
 
 ## The king's own regiments to the town nearest to the main host's camp, for as long as he reigns.
@@ -777,6 +797,7 @@ func __look() -> void:
 func __rise(state: GameState) -> void:
 	var faction: String = repo.factions.keys()[0]
 	if not FactionSystem.stands(state, faction):
+		state.factions.erase(faction)   # the story may have ended it
 		FactionSystem.found(repo, state, faction, "conspiracy", FAR, [])
 	for who: String in REBELS:
 		FactionSystem.join(state, faction, who, FAR, "a rising")
@@ -809,6 +830,14 @@ func __count_revolt() -> void:
 		var line := "%s by %s" % [town, by.occupier]
 		if by.occupier != __realm and not line in __revolt["taken"]:
 			__revolt["taken"].append(line)
+	if __state().absolute_day() % 10 == 0:
+		var seat := war.seat
+		var id := Siege.of_town(__state(), seat)
+		var ours := __state().regiments.keys().filter(func(c: String) -> bool: return ArmyTasks.besieging(__state(), c) == seat)
+		__revolt.get_or_add("trace", []).append("d%d %s | told %d %d men, siege %s odds %d, in it %d | seat %s men %d food %s | foe %s %d | houses %d left %d" % [
+			__state().absolute_day(), "", ours.size(), __fit(ours), id if id == "" else str(__state().sieges[id].units.size()), SiegeStorm.known_odds(repo, __state(), id) if id != "" else 0,
+			__fit(ArmyGround.defenders_of(repo, __state(), seat)), MapOwnership.town_holder(repo, __state(), seat), __fit(ArmyGround.defenders_of(repo, __state(), seat)), "",
+			__state().ai_hosts[war.host].mode, __fit(ArmySystem.live_regiments(repo, __state(), war.host)), war.houses.size(), RevoltClock.days_left(repo, __state())])
 	__revolt["left"] = RevoltClock.days_left(repo, __state())
 	if not war.is_open():
 		__revolt.merge({"verdict": war.verdict, "why": Msg.key_of(war.reason), "day": __state().absolute_day()}, true)
