@@ -274,12 +274,14 @@ The aesthetic principles, distilled from past rulings. Each is a judgement about
   dyed in their group's colour and matte; the creases show at the size they are
   drawn. A gradient on a flat shape is not cloth.
 - **The face answers first.** The speaker has one whole picture per pose,
-  head to waist, the motion and the face drawn together (listening, speaking,
-  pleased, displeased, angry, afraid, scheming), never a face pasted on a
-  body. A change of pose is a short cross-fade with a small real move (a bow
-  sinks a few px, a lean comes toward the king), no bounce and no scale; after
-  a choice the face changes before its ledger line appears. A person's poses
-  are installed as `cast/full/<id>__<pose>.png` on a canvas framed like their
+  head to waist, the motion and the face drawn together (the poses of
+  `data/screens/ui/talk_poses.csv`), never a face pasted on a body. Two poses of
+  one person differ in the body as well as in the face, so that a change is
+  seen at the size of the game; a strong feeling stays a serious person's,
+  never a stage gesture. A change of pose is a short cross-fade with a small
+  real move (a bow sinks a few px, a lean comes toward the king), no bounce and
+  no scale; after a choice the face changes before its ledger line appears. A
+  person's poses are installed as `cast/full/<id>__<pose>.png` on a canvas framed like their
   `<id>.png`, the head at the same place and size, so every pose is cut the
   same way (`tools/art/install_talk_poses.py`).
 - **Material over ornament.** One ornament per layer; everything else is
