@@ -490,7 +490,7 @@ func __feed() -> void:
 		var town := __larder(code)
 		if town == "" or town == SupplyLines.town_of(s, code):
 			continue
-		var wagons := ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": town, "rate": 1000})
+		var wagons := ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": town, "rate": SupplyLines.RATES.max()})
 		if __may(wagons):
 			__order(wagons)
 
