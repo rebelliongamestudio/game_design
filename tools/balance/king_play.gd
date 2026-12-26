@@ -878,7 +878,7 @@ func __count_revolt() -> void:
 		var id := Siege.of_town(__state(), seat)
 		var ours := __state().regiments.keys().filter(func(c: String) -> bool: return ArmyTasks.besieging(__state(), c) == seat)
 		__revolt.get_or_add("trace", []).append("d%d %s | told %d %d men, siege %s odds %d, in it %d | seat %s men %d food %s | foe %s %d | houses %d left %d" % [
-			__state().absolute_day(), "", ours.size(), __fit(ours), id if id == "" else str(__state().sieges[id].units.size()), SiegeStorm.known_odds(repo, __state(), id) if id != "" else 0,
+			__state().absolute_day(), "unfed %d" % ours.filter(func(c: String) -> bool: return __state().regiments[c].supplies <= 0).size(), ours.size(), __fit(ours), id if id == "" else str(__state().sieges[id].units.size()), SiegeStorm.known_odds(repo, __state(), id) if id != "" else 0,
 			__fit(ArmyGround.defenders_of(repo, __state(), seat)), MapOwnership.town_holder(repo, __state(), seat), __fit(ArmyGround.defenders_of(repo, __state(), seat)), "",
 			__state().ai_hosts[war.host].mode, __fit(ArmySystem.live_regiments(repo, __state(), war.host)), war.houses.size(), RevoltClock.days_left(repo, __state())])
 	__revolt["left"] = RevoltClock.days_left(repo, __state())
