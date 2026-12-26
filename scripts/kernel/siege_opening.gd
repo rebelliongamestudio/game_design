@@ -42,9 +42,9 @@ static func open_units(repo: DataRepository, state: GameState, town_code: String
 
 
 ## An old save's minds, converted once: a mind in DEPLOYING or SIEGE before a town joins its
-## record, which takes the larger of its own and the mind's progress, days, assault_due and
+## record, which takes the larger of its own and the mind's days, assault_due and
 ## starved (an armed `assault` is owed: assault_due 1, assault 0; a walled town's integrity
-## is 1000 − progress); a mind in any other mode with a `siege_town` names a record of that
+## is 1000 less the mind's siege_progress); a mind in any other mode with a `siege_town` names a record of that
 ## town with no host, so its lift is still told once. Every mind loses the six old keys. A
 ## mind's occupation (`occupied`: cell string -> house before, and `occupied_house`) becomes
 ## GameState.occupations[its target town], `host` that host, `day` the day it converts (the
@@ -71,7 +71,7 @@ static func migrate(repo: DataRepository, state: GameState) -> void:
 		var figures := HostMind.edit_of(state, h).take_old(Siege.LEGACY)
 		var old_town := String(figures.get("siege_town", ""))
 		if rec != null:
-			rec.take_old_figures(repo, int(figures.get("siege_progress", 0)), int(figures.get("siege_days", 0)),
+			rec.take_old_figures(int(figures.get("siege_progress", 0)), int(figures.get("siege_days", 0)),
 				int(figures.get("assault_due", 0)) == 1 or int(figures.get("assault", 0)) == 1, int(figures.get("starved", 0)) == 1)
 			minds += 1
 		elif old_town != "":
@@ -97,7 +97,7 @@ static func open(repo: DataRepository, state: GameState, town_code: String, side
 	state.siege_next_id += 1
 	var id := "s%d" % state.siege_next_id
 	state.sieges[id] = Siege.opened(town_code, side, MapOwnership.town_holder(repo, state, town_code), state.absolute_day(),
-		Siege.walled(repo, town_code))
+		TownWalls.is_fortified(repo, state, town_code))
 	if levy:
 		TownMilitia.wake(repo, state, id)
 		TownMilitia.raise(repo, state, id)

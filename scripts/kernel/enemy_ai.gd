@@ -26,12 +26,13 @@ const BEATEN := "beaten: it lost a battle"
 ## whoever stands there already (CampSlots.free_slot; the first too, when the
 ## point is held; stacked on it when that rule is off) — and a mind in ASSEMBLE. A unit leaves its
 ## camp: a seat it held is emptied and refilled from the camp it left
-## (ArmyGround.refill), so no foe holds a town. Run it after the split (the
+## (ArmyGround.refill), so no unit of a host holds a town. A regiment the crown
+## has met is taken as any other (Sight.meet), but not out of a battle. Run it after the split (the
 ## roster in `state`).
 static func spawn(repo: DataRepository, state: GameState, host: RaidHost) -> void:
 	var code := host.host_code
 	var start := MapCoords.pack_to_metres(repo, host.start_px)
-	var units := ArmySystem.host_units(repo, state, host)
+	var units := ArmySystem.host_units(repo, state, host).filter(func(c: String) -> bool: return Battle.of(state, c) == null)
 	var taken := CampSlots.new_taken(repo)
 	var all := ArmySystem.roster(repo, state)
 	for c: String in all:
@@ -68,7 +69,7 @@ static func spawn(repo: DataRepository, state: GameState, host: RaidHost) -> voi
 	var towns := state.town_seat.keys()
 	towns.sort()
 	for town: String in towns:
-		if Units.is_foe(state, String(state.town_seat[town])):
+		if String(state.town_seat[town]) in units:
 			state.town_seat.erase(town)
 			ArmyGround.refill(repo, state, town)
 	state.ai_hosts[code] = HostMind.make(HostMind.MODE_ASSEMBLE)
@@ -89,12 +90,12 @@ static func __muster(repo: DataRepository, state: GameState) -> void:
 ## One day of the hosts' minds, in host-code order, once the hosts whose
 ## camp_day it is have come to their camp (__muster) and their commanders have
 ## looked at the battles they are in (EnemyAnswer.look). A host beaten in its camp
-## goes home from there. A host
+## goes home from there, unless it musters. A host
 ## assembled until its appear_day (the campaign's absolute day, the pack's
 ## row) sets out on that day's end: ASSEMBLE becomes ADVANCE, unless
 ## ForeignCourts.keeps_home keeps it home that day; then its mind keeps the
-## reason (kept_home) and it stays assembled for good. A host that musters in the land (EnemyMuster)
-## also gathers its days first, and again when it has come home. A host under a truce eats
+## reason (kept_home) and it stays assembled for good. A host that musters (EnemyMuster)
+## also gathers its days first, and again when it has come home or was beaten in its camp. A host under a truce eats
 ## its own supplies and does nothing else; the day after its last it is in
 ## ADVANCE again. A host in the field then
 ##  1. reserves its day-end meal (assembling and town-holding hosts are fed locally);
@@ -121,7 +122,8 @@ static func step_day(repo: DataRepository, state: GameState) -> Array:
 		var mind := HostMind.edit_of(state, code)
 		var mode := mind.mode
 		if mode == HostMind.MODE_ASSEMBLE:
-			if mind.kept_home == "" and not EnemyMuster.musters(repo, state, code) and __lost_battle(repo, state, code, ArmySystem.live_regiments(repo, state, code)):
+			if not EnemyMuster.beaten_in_camp(repo, state, code) and mind.kept_home == "" \
+					and not EnemyMuster.musters(repo, state, code) and __lost_battle(repo, state, code, ArmySystem.live_regiments(repo, state, code)):
 				BattleRetreat.send_host_home(repo, state, code, HostMind.MODE_RETREAT, BEATEN, events)
 				continue
 			march_host(repo, state, code)
@@ -132,6 +134,8 @@ static func step_day(repo: DataRepository, state: GameState) -> Array:
 			var kept := ForeignCourts.keeps_home(repo, state, code)
 			if kept != "":
 				mind.keep_home(kept)
+				continue
+			if EnemyMuster.waits_for_the_main(repo, state, code):
 				continue
 			EnemyMuster.set_out(repo, state, code)
 			mind.enter(HostMind.MODE_ADVANCE, true)
@@ -219,8 +223,9 @@ static func arrival_substep(repo: DataRepository, state: GameState, march_entrie
 ## --- choosing -------------------------------------------------------
 
 ## A host's decision; returns its events ({type: "host_mode", host, mode,
-## why, day} when it turns to WITHDRAW, else none). Only a host in ADVANCE
-## thinks. A reserve follows the first main host EVERY call: it takes the main
+## why, day} when it turns to WITHDRAW or leaves a raid, else none). A host in ADVANCE
+## thinks, and one that raids while the crown besieges a town of its realm: it leaves the
+## raid only to relieve that town. A reserve follows the first main host EVERY call: it takes the main
 ## host's target (WITHDRAWs when the main host goes home, waits while it has
 ## none). Any other host chooses only when it has no target or ai_think_days
 ## have passed since its last decision (think_day); between, it keeps its
@@ -236,7 +241,8 @@ static func think(repo: DataRepository, state: GameState, host_code: String) -> 
 	if not state.ai_hosts.has(host_code):
 		return events
 	var mind := HostMind.edit_of(state, host_code)
-	if mind.mode != HostMind.MODE_ADVANCE:
+	var raiding := mind.mode == HostMind.MODE_RAID
+	if not (mind.mode == HostMind.MODE_ADVANCE or (raiding and not EnemyRelief.besieged(repo, state, host_code).is_empty())):
 		return events
 	var today := state.absolute_day()
 	var pick: Dictionary = {}
@@ -259,6 +265,10 @@ static func think(repo: DataRepository, state: GameState, host_code: String) -> 
 			return events
 		mind.think_on(today)
 		pick = EnemyTargets.choose_target(repo, state, host_code)
+	if raiding:
+		if String(pick.get("kind", "")) != HostMind.KIND_RELIEF:
+			return events
+		HostMind.set_mode(state, host_code, HostMind.MODE_ADVANCE, "goes to relieve a town", events)
 	if pick.is_empty():
 		mind.aim("", "")
 		HostMind.set_mode(state, host_code, HostMind.MODE_WITHDRAW, why, events)
@@ -397,6 +407,8 @@ static func arrival_mode(repo: DataRepository, state: GameState, host_code: Stri
 	for c: String in live:
 		if Battle.of(state, c) != null:
 			return ""
+	if kind == HostMind.KIND_RELIEF:   # it meets the besiegers on its way: nothing is left to do but the end
+		return "" if SiegeSystem.target_held(repo, state, kind, id) else ARRIVAL_LOST
 	var at := MapManors.target_point_m(repo, kind, id)
 	var reach := int(round(repo.bal("battle_contact_km") * 1000.0))
 	if kind == HostMind.KIND_TOWN:
@@ -503,7 +515,8 @@ static func march_host(repo: DataRepository, state: GameState, host_code: String
 	if mode == HostMind.MODE_ASSEMBLE:
 		to = HostMind.home_m(repo, state, host_code)
 	elif mode in HostMind.TARGETING and mind.target_id != "":
-		to = MapManors.target_point_m(repo, mind.target_kind, mind.target_id)
+		to = EnemyRelief.point_m(repo, state, host_code, mind.target_id) if mind.target_kind == HostMind.KIND_RELIEF \
+			else MapManors.target_point_m(repo, mind.target_kind, mind.target_id)
 	else:
 		return
 	var occupation := ""

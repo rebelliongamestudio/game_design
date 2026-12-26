@@ -7,10 +7,13 @@ extends RefCounted
 ## come, by a policy of chapter0_policies.gd; what a battle asks is answered as the commanders would.
 ##
 ##   quiet     no order; the cheapest answers
-##   steward   each month the council's first suggestion that answers a concern; the war below; the cheapest
-##   builder   mills, granaries and workshops on the crown's land, and what they need first, as long as the
-##             lord's civil goods last; sells of the grain above the Steward's line what the factor sells on
-##             in a month, so that his price stays up; the cheapest
+##   steward   each month the council's first suggestion that answers a concern (he has it propose orders for ever);
+##             the war below; the cheapest
+##   builder   granaries, markets, harbours, mills and workshops on the crown's land, and what they need
+##             first, as long as the lord's civil goods last; puts on the market what the factor sells on in a month, so that his
+##             price stays up: his own goods first, to the people while they are under the chaplain's line
+##             and else for gold, then the grain above the Steward's line; a royal relief when his goods
+##             leave them under it; the cheapest
 ##   soldier   each month a new regiment while two months of wages stay in hand; goes for every host that is
 ##             over the border and that he can beat, and rides with his army; the most aggressive
 ##   gentle    tax at LOW_TAX, the stores opened while the people are under the chaplain's line, all unpaid
@@ -20,15 +23,19 @@ extends RefCounted
 ##   random    two random orders a day (tools/random_orders.gd), random answers
 ##   mended    random until MENDED_MONTH, the steward from then on
 ##
-## One more is the builder who sells badly, and two are the quiet king with one habit, to see what that
+## One more is the builder who sells badly, and five are the quiet king with one habit, to see what that
 ## habit alone is worth:
 ##
-##   dumper    the builder, but he sells all the grain above the line that the factor takes, each month
+##   dumper    the builder, but he puts all on the market that the factor takes, each month
 ##   warden    once the main host stands in its camp, his own regiments go to the crown's town nearest to it
 ##             and stay; he calls nobody
 ##   asker     asks the houses for an aid outside custom each month
+##   almoner   grants a royal relief whenever it can be granted
+##   mason     walls the crown's open towns, the nearest to the main host's camp first, each month as many
+##             as leave WAGES_KEPT months of wages in hand
+##   castellan the mason and the warden in one: walls, and his own regiments behind the nearest
 ##
-## When the marshal writes that the men are unpaid, all but the quiet king and these two give the orders his letter
+## When the marshal writes that the men are unpaid, all but the quiet king and these five give the orders his letter
 ## offers: the men who stand in the field for nothing go home.
 ##
 ## The war of the steward, the gentle and the hard king: when a main host makes for a town of the crown's or
@@ -44,13 +51,13 @@ const Policies := preload("res://tools/balance/chapter0_policies.gd")
 const RandomOrders := preload("res://tools/random_orders.gd")
 
 const KINGS: Array[String] = ["quiet", "steward", "builder", "soldier", "gentle", "hard", "random", "mended"]
-const PROBES: Array[String] = ["dumper", "warden", "asker"]
-const ANSWERS := {"dumper": "cheapest", "warden": "cheapest", "asker": "cheapest", "quiet": "cheapest", "steward": "cheapest", "builder": "cheapest", "soldier": "aggressive",
+const PROBES: Array[String] = ["dumper", "warden", "asker", "almoner", "mason", "castellan"]
+const ANSWERS := {"dumper": "cheapest", "warden": "cheapest", "asker": "cheapest", "almoner": "cheapest", "mason": "cheapest", "castellan": "cheapest", "quiet": "cheapest", "steward": "cheapest", "builder": "cheapest", "soldier": "aggressive",
 	"gentle": "gentle", "hard": "aggressive"}
 const FIGURES: Array[String] = ["treasury", "grain", "legitimacy", "unrest", "peasant_contentment"]
 const PURSES: Array[String] = ["lord_gold", "lord_civil", "strategic"]
 
-const WORKS: Array[String] = ["mill", "granary", "war_workshop"]
+const WORKS: Array[String] = ["granary", "market", "harbour", "mill", "war_workshop"]
 const LOW_TAX := 2
 const HIGH_TAX := 8
 const RANDOM_ORDERS := 2       ## a day
@@ -105,6 +112,8 @@ func _init(data: DataRepository) -> void:
 func play(king: String, seed_value: int, months: int) -> Dictionary:
 	__begin()
 	player.start(seed_value)
+	if king in ["steward", "mended"]:   # they live by the council's proposals, the whole reign
+		player.run(&"keep_council_phase", [CouncilPhase.GUIDED])
 	player.run(&"next_tick")   # the opening month, as GameRoot opens it
 	__random = RandomOrders.new(repo, seed_value * 7919)
 	var out := {"king": king, "seed": seed_value, "months": months, "without": without, "only": only, "start": __figures(),
@@ -218,22 +227,24 @@ func __rule(king: String) -> void:
 			__order(__random.order(s, player.kernel.engine.actions))
 		return
 	if s.day == 2:
-		if not king in ["quiet", "warden", "asker"]:
+		if not king in ["quiet", "warden", "asker", "almoner", "mason", "castellan"]:
 			__heed_the_pay()
 		match king:
 			"steward": __take_advice()
-			"builder": __build(int(repo.bal("goods_factor_sells_on")))
-			"dumper": __build(int(repo.bal("goods_factor_room")))
+			"builder": __build(GoodsFactor.a_month(repo, __state()))
+			"dumper": __build(GoodsFactor.barns(repo, __state()))
 			"soldier": __raise()
 			"gentle": __be_gentle()
 			"hard": __be_hard()
 			"asker": __order(ActionRequest.make("AID_ASK", {"occasion": "other"}))
+			"almoner": __order(ActionRequest.make("ROYAL_RELIEF"))
+			"mason", "castellan": __wall()
 	if s.absolute_day() % WAR_EVERY == 0:
 		if king in ["steward", "gentle", "hard"]:
 			__defend()
 		elif king == "soldier":
 			__attack()
-		elif king == "warden":
+		elif king in ["warden", "castellan"]:
 			__watch()
 
 
@@ -312,17 +323,30 @@ func __take_advice() -> void:
 			return
 
 
-## His works, and then of the grain he can spare at most `most` to the factor.
+## His works, and then at most `most` of his goods and the grain he can spare to the market.
 func __build(most: int) -> void:
 	for work in WORKS:
 		while true:
 			var site := __site_for(work)
 			if site == null or not __order(site):
 				break
+	var left := mini(most, GoodsFactor.room(repo, __state(), "civil"))
+	var own := mini(int(__state().metrics["lord_civil"]), left)
+	if own > 0:
+		var gift := ActionRequest.make("GOODS_GIVE", {"gold": own, "to": LordGoods.PEOPLE})
+		var sale := ActionRequest.make("GOODS_SELL", {"pool": "civil", "gold": own, "from": ActionSystem.LORD})
+		if __are_hungry() and __order(gift) or __order(sale):
+			left -= own
+	if __are_hungry():
+		__order(ActionRequest.make("ROYAL_RELIEF"))
 	var spare := int(__state().metrics["grain"] - ConcernScanner.line_of(__state(), repo, "grain"))
-	var sold := mini(mini(spare, most), GoodsFactor.room(repo, __state(), "civil"))
-	if sold > 0:
-		__order(ActionRequest.make("GOODS_SELL", {"pool": "civil", "gold": sold}))
+	if mini(spare, left) > 0:
+		__order(ActionRequest.make("GOODS_SELL", {"pool": "civil", "gold": mini(spare, left)}))
+
+
+## Whether the people are under the line the chaplain worries at.
+func __are_hungry() -> bool:
+	return float(__state().metrics["peasant_contentment"]) < ConcernScanner.line_of(__state(), repo, "peasant_contentment")
 
 
 ## The first of the crown's manors where `work` can be begun today, or one it needs first; null for none.
@@ -345,9 +369,8 @@ func __site_for(work: String) -> ActionRequest:
 
 func __be_gentle() -> void:
 	__decree("tax_rate", str(LOW_TAX))
-	var hungry := float(__state().metrics["peasant_contentment"]) < ConcernScanner.line_of(__state(), repo, "peasant_contentment")
 	# the stores are opened once a decree: he shuts them again so that he can open them anew
-	__decree("grain_ration", "release" if hungry else "market")
+	__decree("grain_ration", "release" if __are_hungry() else "market")
 	for family: String in HouseContract.houses(repo, __state()):
 		if HouseBook.of(__state(), family).unpaid > 0:
 			__order(ActionRequest.make("DUES_FORGIVE", {"house": family}))
@@ -403,6 +426,27 @@ func __defend() -> void:
 	__summon()
 	var at := MapManors.target_point_m(repo, HostMind.KIND_TOWN, town)
 	__close_in(__ready_men(), __foes_near(at), at)
+
+
+## Walls for the open towns the main host would come to first, while the wages are safe.
+func __wall() -> void:
+	var hosts := HostMind.hosts_in(repo, __state(), RaidHost.ROLE_MAIN)
+	if hosts.is_empty():
+		return
+	var camp := Vector2(HostMind.home_m(repo, __state(), hosts[0]))
+	var towns := TownStores.realm_towns(repo, __state())
+	towns.sort_custom(func(a: String, b: String) -> bool:
+		return __far(a, camp) < __far(b, camp) if __far(a, camp) != __far(b, camp) else a < b)
+	for town: String in towns:
+		if float(__state().metrics["treasury"]) - repo.bal("town_wall_gold") < ArmyPay.month_bill(repo, __state()) * WAGES_KEPT:
+			return
+		var wall := ActionRequest.make("TOWN_WALL", {"town": town})
+		if __may(wall):
+			__order(wall)
+
+
+func __far(town: String, from: Vector2) -> float:
+	return Vector2(MapManors.target_point_m(repo, HostMind.KIND_TOWN, town)).distance_to(from)
 
 
 ## The king's own regiments to the town nearest to the main host's camp, for as long as he reigns.
@@ -671,10 +715,18 @@ func __full_row() -> Dictionary:
 		laws[law] = LawSystem.decreed(repo, s, law)
 	var out := __figures()
 	out.merge({"laws": laws, "men": men, "owed": owed, "wages": ArmyPay.month_bill(repo, s), "court": court, "houses": houses,
-		"factions": stages, "battles": __tally(), "towns_lost": s.town_losses.size(), "towns_held_by_foes": __held.size(),
+		"factions": stages, "revolt": __revolt(), "battles": __tally(), "towns_lost": s.town_losses.size(), "towns_held_by_foes": __held.size(),
 		"towns_back": __turns.filter(func(t: String) -> bool: return "given back" in t).size(),
 		"plundered": __plundered.size(), "men_lost": __men_lost.duplicate()})
 	return out
+
+
+## The revolt so far: "none", "open", or how it ended (Revolt.verdict).
+func __revolt() -> String:
+	var revolt := __state().revolt
+	if revolt == null:
+		return "none"
+	return "open" if revolt.is_open() else revolt.verdict
 
 
 func __tally() -> Dictionary:

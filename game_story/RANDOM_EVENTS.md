@@ -21,7 +21,7 @@ All event selection is **engine math on the seeded RNG stream — the LLM never 
 
 **The monthly roll.** The clock runs day by day under play/pause, 30 days to a month, and the roll comes at the month's end. Every time in this document and in the tables is in months; the kernel's word for a month is a tick, which is why a column may be named `…_ticks`.
 
-1. At most **one event a month**, rolled at the month's end after the concern scan and the suggestions, so events and council briefings can reference each other. A rolled event **does not stop the clock**: it waits with the councillor who brings it and plays on the talk sheet once the player clicks them; while it waits, no further event is rolled.
+1. At most **one event a month**, rolled at the month's end after the concern scan and the suggestions, so events and council briefings can reference each other. A rolled event **does not stop the clock**: it waits with the councillor who brings it and plays on the talk sheet once the player clicks them; while it waits, no further event is rolled. A chapter event (`data/story/chapter_events.csv`) that comes due meanwhile takes its place, and it comes again, before any roll, in the first month without one.
 2. **Chains first:** a scheduled follow-up whose due month has come fires before any roll.
 3. Base chance **35% per month** (`story/balance.csv` `event_base_chance`; ≈4–5 events a year with the pity timer). After **3 quiet months** (`event_pity_ticks`) the next roll is forced (pity timer, also deterministic).
 4. Build the **eligible set**: every event whose `trigger` holds, whose cooldown has elapsed, and whose `once` flag is unspent. Sample by `weight`.
@@ -68,7 +68,7 @@ All event selection is **engine math on the seeded RNG stream — the LLM never 
 
 ### EV-03 · Duel at Dawn — `court · mini`
 **Trigger:** two courtiers with `temper` > 60 or trait `wrathful`, weight 3. **Scene:** An insult over seating precedence, gloves thrown; a duel is set for dawn and half the court has money on it.
-**Choices:** ① Forbid it — both parties −4 *(resents: honor denied)*, court order preserved. ② Allow it — winner gains `honoured`-style glow, loser risks `maimed` or `disgraced` (weighted heavily toward wounded pride, per the no-rage-quit rule). ③ Decree it be settled by wrestling before the whole court — both −2 dignity, court opinion +3, the story gets retold for years (recurrence guard: `once`).
+**Choices:** ① Forbid it — both parties −4 *(resents: honor denied)*, court order preserved. ② Allow it — winner gains `honoured`-style glow, loser risks `maimed` or `disgraced` (weighted heavily toward wounded pride, per the no-rage-quit rule); unrest +2 (a man is badly hurt, and two houses have a feud). ③ Decree it be settled by wrestling before the whole court — both −2 dignity, court opinion +3, 150 gold (the stage and the guests), the story gets retold for years (recurrence guard: `once`).
 
 ### EV-04 · The Marshal's Parrot — `folk · mini · once · chain-starter`
 **Trigger:** Marshal seated, year 2+. **Scene:** A returning sea captain gifts the Marshal a parrot — which, it emerges at council, has learned to repeat fragments of whatever it hears. The Spymaster wants it strangled today. The court adores it.
@@ -108,7 +108,7 @@ All event selection is **engine math on the seeded RNG stream — the LLM never 
 
 ### EV-13 · The Chaplain's Manuscript — `church · mini · once`
 **Trigger:** Chaplain seated ≥ 24 months. **Scene:** A treatise is circulating in the seminaries, unsigned but unmistakably in your Chaplain's hand. If he is `pious`: it scolds the crown for worldliness, by name. If `cynical`: it is quietly, dangerously reformist. Either way, it is *good* — which is the problem.
-**Choices:** ① Suppress it — Chaplain −8 *(resents: censored)*, church opinion stabilized. ② Endorse it publicly — Chaplain +10, `orthodoxy` signature swings by its content (±40), the hierarchy takes notes. ③ Laugh it off at dinner — nothing moves now; the manuscript keeps circulating (chain: it resurfaces in a faction demand if orthodoxy grievance forms).
+**Choices:** ① Suppress it — Chaplain −8 *(resents: censored)*, church opinion stabilized. ② Endorse it publicly — Chaplain +10, `orthodoxy` signature swings by its content (±40), church opinion −3 (the hierarchy takes notes). ③ Laugh it off at dinner — unrest +1: the manuscript keeps circulating (chain: it resurfaces in a faction demand if orthodoxy grievance forms).
 
 ### EV-14 · An Offer of Marriage — `court · mini`
 **Trigger:** courtier with `merchant_family` in candidate pool or at court, weight 2. **Scene:** The house of a shipping magnate offers a dowry that would refloat your treasury — in exchange for marrying into one of your noble courtiers' families. The noble in question would rather drown.
@@ -204,7 +204,7 @@ These entries belong only to the battle tables; the monthly pool never samples t
 **Choices:** Promise the rallying bounty; commit an available reserve; contract the line and give ground.
 
 ### EV-32 · The Nobles Ask to Charge — `battle · authored`
-**Trigger:** Fit noble personnel are present and the battle is engaged. **Scene:** The noble riders gather behind their captain, lances upright. They have watched the fighting long enough, they say: give them leave and they will break the enemy line. The captain waits for a word. Beyond the horses, common soldiers are trying to close the gaps in their own ranks.
+**Trigger:** Fit noble horse stand in the line of an engaged battle, and the king could let them charge: not where the units fight by tactics. **Scene:** The noble riders gather behind their captain, lances upright. They have watched the fighting long enough, they say: give them leave and they will break the enemy line. The captain waits for a word. Beyond the horses, common soldiers are trying to close the gaps in their own ranks.
 **Choices:** Permit a lawful charge with greater exposure; retain the nobles to organize the line.
 
 ### EV-33 · Standards at the Rear — `battle · authored`

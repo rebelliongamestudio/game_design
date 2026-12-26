@@ -8,10 +8,11 @@ extends StateRecord
 ## holder when it opened, MapOwnership.town_holder: the occupier for an occupied town), `hosts`
 ## (the AI hosts in it, code order), `units` (a crown besieger's unit codes, code order; empty
 ## for the AI) and `task_id` ("" for the AI). The figures: `days`, `integrity` (0..1000, set
-## at the opening: 1000 for walls or a citadel, else 0), `progress` (0..1000), `assault` (the
+## at the opening: 1000 for walls or a citadel, else 0), `assault` (the
 ## next day's battles may storm), `assault_due` (an assault owed), `starved` (the hunger was
 ## told). The defence it raised: `militia` (TownMilitia.raise) and `woken` (TownMilitia.wake).
-## The men's plan and its cuts: `alloc` (tactic code -> men) and `history` (SiegeTactics).
+## The men's plan and its cuts: `alloc` (tactic code -> men), `plan_order` (the king's, SiegeOrders)
+## and `history` (SiegeTactics).
 ## The bombardment: `engines_built`, `engine_work`, `engine_wear`, `breach`
 ## (SiegeTactics.bombard). The storm: `ladders` (the man-days of work in them,
 ## SiegeTactics.make_ladders) and `quiet_days` (days of siege since it opened or was last
@@ -23,9 +24,9 @@ extends StateRecord
 ## end has been told.
 
 const ALWAYS: Array[String] = ["town", "attacker", "defender", "hosts", "units", "task_id", "opened_day", "days",
-	"integrity", "progress", "assault", "assault_due", "starved", "militia", "woken"]
+	"integrity", "assault", "assault_due", "starved", "militia", "woken"]
 const SOMETIMES: Array[String] = ["alloc", "history", "engines_built", "engine_work", "engine_wear", "breach",
-	"ladders", "quiet_days", "entries", "stores"]
+	"ladders", "quiet_days", "plan_order", "entries", "stores"]
 ## The figures an old save kept on the host minds (SiegeOpening.migrate erases them).
 const LEGACY := ["siege_progress", "siege_days", "siege_town", "assault", "assault_due", "starved"]
 
@@ -42,7 +43,6 @@ var task_id := ""
 var opened_day := 0
 var days := 0
 var integrity := 0
-var progress := 0
 var assault := false
 var assault_due := false
 var starved := false
@@ -57,6 +57,8 @@ var engine_wear := 0
 var breach := false
 var ladders := 0
 var quiet_days := 0
+## The courier who brought the king's plan (`alloc`): one sent before him changes it no more.
+var plan_order := 0
 ## Entry id (a pack route's code, or COUNTRYSIDE) -> its entry.
 var entries: Dictionary[String, Entry] = {}
 ## A town with no TownStores: its food left, supply units; a crown town keeps 0.
@@ -165,6 +167,13 @@ static func from_dict(d: Dictionary) -> Siege:
 	return s
 
 
+## An older save's town gave way by a figure a day, `progress`; a town falls by no figure now.
+func read(row: Dictionary) -> void:
+	var known := row.duplicate()
+	known.erase("progress")
+	super(known)
+
+
 func clone() -> Siege:
 	return super() as Siege
 
@@ -183,11 +192,6 @@ static func opened(town_code: String, by: String, held_by: String, today: int, h
 
 
 # --- Finding a record --------------------------------------------------------------
-
-## True when the town's burg features hold walls or a citadel.
-static func walled(repo: DataRepository, town_code: String) -> bool:
-	return repo.burgs.has(town_code) and repo.burgs[town_code].works() != "town"
-
 
 ## The id of `town_code`'s record, "" for none.
 static func of_town(state: GameState, town_code: String) -> String:
@@ -258,6 +262,11 @@ func open_share() -> int:
 	return share
 
 
+## How many of the town's ways are shut.
+func closed_ways() -> int:
+	return entries.values().filter(func(e: Entry) -> bool: return e.closed_by != "").size()
+
+
 ## Whether the blockade's entries and stores are set (an old save's record has neither).
 func has_blockade() -> bool:
 	return holds("entries")
@@ -292,6 +301,12 @@ func add_units(codes: Array) -> void:
 	units.sort()
 
 
+## Of the crown's besieging units those of `codes` stay.
+func keep_units(codes: Array) -> void:
+	touch()
+	units.assign(units.filter(func(c: String) -> bool: return c in codes))
+
+
 func set_task(task: String) -> void:
 	touch()
 	task_id = task
@@ -300,7 +315,6 @@ func set_task(task: String) -> void:
 ## The figures at rest: the last host left.
 func reset_figures() -> void:
 	touch()
-	progress = 0
 	days = 0
 	assault = false
 	assault_due = false
@@ -315,23 +329,15 @@ func reset_figures() -> void:
 		_hold(f)
 
 
-## The larger of the record's figures and an old mind's (migrate): its progress, days, an
-## owed assault, the hunger told; an armed assault is owed, not armed; a walled town's
-## integrity is 1000 − progress.
-func take_old_figures(repo: DataRepository, old_progress: int, old_days: int, owed: bool, hungry: bool) -> void:
+## An old mind's figures (migrate): the longer days, an owed assault, the hunger told; an armed
+## assault is owed, not armed; the walls, where it has any, stand at 1000 less the progress it had made.
+func take_old_figures(old_progress: int, old_days: int, owed: bool, hungry: bool) -> void:
 	touch()
-	progress = maxi(progress, old_progress)
 	days = maxi(days, old_days)
 	assault_due = assault_due or owed
 	starved = starved or hungry
 	assault = false
-	if walled(repo, town):
-		integrity = 1000 - progress
-
-
-func set_progress(value: int) -> void:
-	touch()
-	progress = value
+	integrity = mini(integrity, maxi(1000 - old_progress, 0))
 
 
 ## One more day of the siege, and one more since its last storm.
@@ -377,6 +383,13 @@ func set_plan(plan: Dictionary) -> void:
 	touch()
 	alloc = plan.duplicate()
 	_hold("alloc")
+
+
+## The king's plan came with courier `courier`.
+func set_plan_order(courier: int) -> void:
+	touch()
+	plan_order = courier
+	_hold("plan_order")
 
 
 func add_lines(lines: Array[Line]) -> void:

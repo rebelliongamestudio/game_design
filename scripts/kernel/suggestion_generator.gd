@@ -18,9 +18,11 @@ const FEWEST := 2
 ## is passed over. Each carries its `source`: "concern" when a concern of the month
 ## raised it, "standing" for the menu's. The conversation stage offers only the former
 ## as replies; the court's order bar shows both. `treasury_income` is the month's (TickReport.income),
-## null when it is not known.
+## null when it is not known. None in a phase in which the council only reminds (CouncilPhase).
 func generate(state: GameState, concerns: Array, treasury_income: Variant = null) -> Array:
 	var out: Array = []
+	if not CouncilPhase.of(data, state).proposes:
+		return out
 	for concern: Dictionary in concerns:
 		var heard: Array[String] = []
 		for cand: Dictionary in _candidates_for(concern, state, treasury_income):
@@ -66,8 +68,10 @@ func __may_propose(state: GameState, out: Array, cand: Dictionary) -> bool:
 ## orders the council has for the month is settled at its close; whether one is still
 ## proposed, for how much and in what words is worked out when it is said: an order whose
 ## trouble is over, or that the crown can no longer give, is not here. `concerns` are today's
-## (ConcernScanner.today).
+## (ConcernScanner.today). A king who has just let the council only remind is offered none of them.
 static func today(data: DataRepository, state: GameState, report: TickReport, concerns: Array) -> Dictionary[String, Dictionary]:
+	if not CouncilPhase.of(data, state).proposes:
+		return {}
 	var generator := SuggestionGenerator.new(data, ActionSystem.new(data))
 	var answers: Dictionary[String, Dictionary] = {}
 	var settled := not report.metric_deltas.is_empty()   # else it is told as it was written
@@ -110,7 +114,7 @@ static func remember(state: GameState, suggestions: Array) -> void:
 ## of a purchase and the member bought out of a faction do not make a new one.
 static func order_key(req: ActionRequest) -> String:
 	var parts: Array[String] = [req.action_code]
-	for param: String in ["law", "value", "faction", "project", "pool", "candidate"]:
+	for param: String in ["law", "value", "faction", "project", "pool", "candidate", "from", "to"]:
 		if req.params.has(param):
 			parts.append(str(req.params[param]))
 	return ":".join(parts)
@@ -173,7 +177,7 @@ func _candidates_for(concern: Dictionary, state: GameState, treasury_income: Var
 				+ __buy_grain(state, concern, treasury_income) \
 				+ [_sug("steward", ActionRequest.make("BUILD_ECONOMIC", {"project": "granary"}), "build_granary")]
 		"treasury", "treasury_months":
-			return _law_sug(state, "steward", "tax_rate", 1, "", "raise_tax") \
+			return __own_gold(state, concern, treasury_income) + _law_sug(state, "steward", "tax_rate", 1, "", "raise_tax") \
 				+ _law_sug(state, "chancellor", "church_policy", 0, "tithe", "tithe_church") \
 				+ __sell_grain(state)
 		"unrest":
@@ -184,7 +188,8 @@ func _candidates_for(concern: Dictionary, state: GameState, treasury_income: Var
 			return _law_sug(state, "chaplain", "grain_ration", 0, "release", "open_stores") \
 				+ _law_sug(state, "chancellor", "justice_severity", -1, "", "gentle_justice") \
 				+ _law_sug(state, "marshal", "protect_women", 0, "on", "protect_villages") \
-				+ _law_sug(state, "chaplain", "no_havoc", 0, "on", "forbid_havoc")
+				+ _law_sug(state, "chaplain", "no_havoc", 0, "on", "forbid_havoc") \
+				+ __feed_people(state) + __grant_relief(state)
 		"church_opinion":
 			return _law_sug(state, "chaplain", "church_policy", 0, "endow", "endow_church") \
 				+ _law_sug(state, "marshal", "protect_church", 0, "on", "protect_church")
@@ -195,6 +200,8 @@ func _candidates_for(concern: Dictionary, state: GameState, treasury_income: Var
 				+ _law_sug(state, "marshal", "envoys", 0, "on", "honour_envoys")
 		ConcernScanner.EMPTY_SEATS:
 			return __recruits(state)
+		ConcernScanner.OPEN_TOWNS:
+			return __wall_town(state)
 		"faction":
 			return _faction_sug(state, String(concern["seat"]), String(concern["faction"]))
 	return []
@@ -237,20 +244,67 @@ func __buy_grain(state: GameState, concern: Dictionary, treasury_income: Variant
 	return [_sug("chancellor", req, "buy_grain", said)]
 
 
-## The grain the realm can spare: what stands above the Steward's line for it, and no more than the
-## factor sells on in a month, so that his price stays up.
-func __sell_grain(state: GameState) -> Array:
-	var spare: float = state.metrics["grain"] - ConcernScanner.line_of(state, data, "grain")
-	var most := mini(int(state.metrics["grain"] * data.bal("advice_trade_permille") / 1000.0), int(data.bal("goods_factor_sells_on")))
-	var gold := __in_steps(mini(mini(int(spare), most), GoodsFactor.room(data, state, "civil")))
+## The king's own gold for the treasury, when it is about to miss the men's pay: what keeps the pay for as
+## long as the Steward looks ahead (steward_treasury_warn_months), as far as his purse goes. [] while the
+## treasury is only low.
+func __own_gold(state: GameState, concern: Dictionary, treasury_income: Variant) -> Array:
+	if concern["metric"] != "treasury_months" or treasury_income == null:
+		return []
+	var drain := ArmyPay.month_bill(data, state) - int(treasury_income)
+	var short := drain * int(data.bal("steward_treasury_warn_months")) - int(state.metrics["treasury"])
+	var have := int(state.metrics["lord_gold"])
+	var gold := mini(__in_steps(have), __in_steps(short + int(data.bal("advice_trade_step")) - 1))
 	if gold == 0:
 		return []
-	var req := ActionRequest.make("GOODS_SELL", {"pool": "civil", "gold": gold})
-	var paid := ActionValidators.goods_trade_gold(data, req, state) - int(OrderCost.gold_of(data, req.action_code))
-	var offer := _sug("steward", req, "sell_grain")
-	offer["tradeoff"] = Msg.make("order.tradeoff.sell_grain_at", {"gold": Msg.grouped(paid),
-		"why": GoodsFactor.said(data, state, "civil", ActionValidators.goods_full_permille(data, req, state))})
+	return [_sug("steward", ActionRequest.make("TREASURY_GIFT", {"gold": gold}), "own_gold",
+		{"gold": Msg.grouped(gold), "have": Msg.grouped(have), "house": MapManors.crown(state)})]
+
+
+## The grain the realm can spare: what stands above the Steward's line for it; the king's own goods where
+## it can spare none. No more than the factor sells on in a month, so that his price stays up.
+func __sell_grain(state: GameState) -> Array:
+	var gold := __for_the_factor(state, "grain", ConcernScanner.line_of(state, data, "grain"))
+	var pitch := "sell_grain"
+	var params := {"pool": "civil", "gold": gold}
+	if gold == 0:
+		params["gold"] = __for_the_factor(state, "lord_civil", 0.0)
+		params["from"] = ActionSystem.LORD
+		pitch = "sell_own_goods"
+	if params["gold"] == 0:
+		return []
+	var req := ActionRequest.make("GOODS_SELL", params)
+	var paid := Msg.grouped(ActionValidators.goods_trade_gold(data, req, state) - int(OrderCost.gold_of(data, req.action_code)))
+	var why := GoodsFactor.said(data, state, "civil", GoodsFactor.full_permille(data))
+	var offer := _sug("steward", req, pitch)
+	offer["tradeoff"] = Msg.make("order.tradeoff.sell_grain_at", {"gold": paid, "why": why}) if gold > 0 \
+		else Msg.make("order.tradeoff.sell_own_goods", {"gold": paid, "why": why})
 	return [offer]
+
+
+## The king's own goods to the people, as much as the factor sells on in a month.
+func __feed_people(state: GameState) -> Array:
+	var gold := __for_the_factor(state, "lord_civil", 0.0)
+	if gold == 0:
+		return []
+	var req := ActionRequest.make("GOODS_GIVE", {"gold": gold, "to": LordGoods.PEOPLE})
+	return [_sug("chaplain", req, "give_to_people", {"goods": Msg.grouped(gold), "what": LordGoods.said(data, state, req)})]
+
+
+## A royal relief, while it leaves the treasury over the line the Steward worries at, the bond's among them.
+func __grant_relief(state: GameState) -> Array:
+	var gold := int(data.bal("relief_gold"))
+	if int(state.metrics["treasury"]) - gold < ConcernScanner.line_of(state, data, "treasury"):
+		return []
+	return [_sug("chaplain", ActionRequest.make("ROYAL_RELIEF"), "royal_relief", {"gold": Msg.grouped(gold),
+		"points_signed": int(data.bal("relief_contentment")), "months": data.actions["ROYAL_RELIEF"].cooldown_ticks})]
+
+
+## What a minister would put on the market of a purse of goods today, in whole steps: what stands over
+## `line`, at most the share he advises and what the factor sells on in a month, and only what he takes.
+func __for_the_factor(state: GameState, metric: String, line: float) -> int:
+	var stock: float = state.metrics[metric]
+	var most := mini(int(stock * data.bal("advice_trade_permille") / 1000.0), GoodsFactor.a_month(data, state))
+	return __in_steps(mini(mini(int(stock - line), most), GoodsFactor.room(data, state, "civil")))
 
 
 ## `gold` in whole steps of advice_trade_step, 0 when it is less than one.
@@ -260,12 +314,32 @@ func __in_steps(gold: int) -> int:
 	return maxi(gold, 0) / step * step
 
 
+## A wall for the open town nearest to the raider realm's, while it leaves the treasury over the line the
+## Steward worries at.
+func __wall_town(state: GameState) -> Array:
+	var gold := int(data.bal("town_wall_gold"))
+	var town := TownWalls.most_exposed(data, state)
+	if town == "" or int(state.metrics["treasury"]) - gold < ConcernScanner.line_of(state, data, "treasury"):
+		return []
+	return [_sug("marshal", ActionRequest.make("TOWN_WALL", {"town": town}), "wall_town",
+		{"town": town, "gold": Msg.grouped(gold), "days": int(data.bal("town_wall_days"))})]
+
+
+## A road where it brings the king most, among those his own purse can pay. [] when there is none.
+func __road(state: GameState) -> Array:
+	for province in ProvinceRoads.sites(data, state):
+		var price := ProvinceRoads.price_of(data, state, province)
+		if price <= float(state.metrics["lord_gold"]):
+			return [_sug("steward", ActionRequest.make("BUILD_ECONOMIC", {"project": ProvinceRoads.PROJECT, "province": province}),
+				"build_road", {"price": Msg.grouped(price), "gain": Msg.grouped(ProvinceRoads.gain_of(data, state, province)), "province": province})]
+	return []
+
+
 ## What a minister would see done when nothing presses.
 func _standing_menu(state: GameState) -> Array:
 	return [
 		_sug("marshal", ActionRequest.make("LEVY_RAISE"), "raise_levies"),
-		_sug("steward", ActionRequest.make("BUILD_ECONOMIC", {"project": "road"}), "build_road"),
-	] + _law_sug(state, "chaplain", "church_policy", 0, "endow", "endow_church") \
+	] + __road(state) + _law_sug(state, "chaplain", "church_policy", 0, "endow", "endow_church") \
 		+ _law_sug(state, "chancellor", "patronage", 0, "scholars", "keep_scholars") \
 		+ _law_sug(state, "steward", "guild_charter", 0, "granted", "charter_guilds") \
 		+ _law_sug(state, "marshal", "tournaments", 0, "on", "hold_tournaments") \

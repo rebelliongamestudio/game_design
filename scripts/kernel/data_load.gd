@@ -53,8 +53,14 @@ static func court_and_story(repo: DataRepository, dir: String) -> bool:
 			var need := StoryNeed.of(line)
 			(repo.story_needs.get_or_add(need.person, [] as Array[StoryNeed]) as Array[StoryNeed]).append(need)):
 		return false
+	if not DataCsv.read_lines(DataCsv.table_path(dir, "crown_proofs"), func(line: CsvLine) -> void:
+			repo.crown_proofs.append(CrownProof.of(line))):
+		return false
 	if not DataCsv.read_lines(DataCsv.table_path(dir, "candidates"), func(line: CsvLine) -> void:
 			repo.candidates.append(SeatCandidate.of(line))):
+		return false
+	if not DataCsv.read_lines(DataCsv.table_path(dir, "council_phases"), func(line: CsvLine) -> void:
+			repo.council_phases.append(PhaseRule.of(line))):
 		return false
 	if not DataCsv.read_lines(DataCsv.table_path(dir, "concerns"), func(line: CsvLine) -> void:
 			repo.concerns.append(ConcernRule.of(line))):
@@ -113,6 +119,12 @@ static func __load_story(repo: DataRepository, dir: String) -> bool:
 			repo.chapter_arcs.append(ArcEnding.of(line))) \
 		and DataCsv.read_lines(DataCsv.table_path(dir, "arc_beats"), func(line: CsvLine) -> void:
 			repo.arc_beats.append(ArcBeat.of(line))) \
+		and DataCsv.read_lines(DataCsv.table_path(dir, "arc_stages"), func(line: CsvLine) -> void:
+			repo.arc_stages.append(ArcStage.of(line))) \
+		and DataCsv.read_lines(DataCsv.table_path(dir, "arc_moves"), func(line: CsvLine) -> void:
+			repo.arc_moves.append(ArcAnswers.of(line))) \
+		and DataCsv.read_lines(DataCsv.table_path(dir, "arc_texts"), func(line: CsvLine) -> void:
+			repo.arc_texts.append(ArcText.of(line))) \
 		and DataCsv.read_lines(DataCsv.table_path(dir, "chapter_cards"), func(line: CsvLine) -> void:
 			repo.chapter_cards.append(TitleCard.of(line)))
 	for event in repo.events + repo.chapter_events:
@@ -138,7 +150,9 @@ static func __load_factions(repo: DataRepository, dir: String) -> bool:
 		and DataCsv.read_lines(DataCsv.table_path(dir, "revolt_commands"), func(line: CsvLine) -> void:
 			repo.revolt_commands.append(RevoltCommand.of(line))) \
 		and DataCsv.read_lines(DataCsv.table_path(dir, "revolt_kin"), func(line: CsvLine) -> void:
-			repo.revolt_kin.append(RevoltKin.of(line)))
+			repo.revolt_kin.append(RevoltKin.of(line))) \
+		and DataCsv.read_lines(DataCsv.table_path(dir, "revolt_ends"), func(line: CsvLine) -> void:
+			repo.revolt_ends.append(RevoltEnd.of(line)))
 
 
 static func __load_orders(repo: DataRepository, dir: String) -> bool:

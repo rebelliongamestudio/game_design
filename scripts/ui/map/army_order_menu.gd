@@ -48,6 +48,8 @@ signal drafts_planted(codes: Array)
 const BATTLE := 500
 ## The orders that name an enemy (ArmyFoeOrders): FOE_BASE + the row's place in `_foe_rows`.
 const FOE_BASE := 510
+## The drill of the whole army (RealmOrders.drill).
+const DRILL := 600
 const CANCEL := 101
 const EDIT := 200
 const HALT := 201
@@ -180,6 +182,7 @@ func open_for(code: String, at: Vector2) -> void:
 		add_item(Words.say(session.kernel.data, session.kernel.state, "ui.map.army.battlefield_orders"), BATTLE)
 	if not drafting:
 		__add_foe_rows(ArmyFoeOrders.in_battle(session, _codes))
+		__add_drill_row(code)
 	if item_count == 0:
 		return
 	_pop(at)
@@ -219,6 +222,29 @@ func _supply_row(key: String, id: int, why: Dictionary) -> void:
 	var i := get_item_index(id)
 	set_item_disabled(i, not Msg.is_ok(why))
 	set_item_tooltip(i, Words.text(session.kernel.data, session.kernel.state, Msg.make("order.supply.%s.hint" % key) if Msg.is_ok(why) else why))
+
+
+## The drill of the whole army, below the orders to the regiment itself: in the menu of a regiment
+## of the realm. The clock may run: no courier carries it.
+func __add_drill_row(code: String) -> void:
+	var data := session.kernel.data
+	var state := session.kernel.state
+	var reg := Units.row(data, code, state)
+	if reg == null or reg.is_naval or reg.kingdom_code != data.resolve_realm("player_realm"):
+		return
+	var offer := RealmOrders.drill(data)
+	ActionSystem.check_offers([offer], data, state)
+	add_separator()
+	add_item(Words.text(data, state, offer.label), DRILL)
+	var at := get_item_index(DRILL)
+	set_item_disabled(at, not offer.allowed())
+	set_item_tooltip(at, Words.text(data, state, RealmOrders.drill_hint(data) if offer.allowed() else offer.error))
+
+
+func __drill() -> void:
+	var request := RealmOrders.drill(session.kernel.data).request
+	var outcome: OrderOutcome = await session.ask(&"try_execute", [request])
+	session.publish_news(CourtWords.done(session.kernel.data, session.kernel.state, request.action_code) if outcome.ok else outcome.error)
 
 
 ## The regiment's supply rows: offered only for a land regiment of the realm.
@@ -296,6 +322,7 @@ func _open_confirm(at: Vector2) -> void:
 func _price() -> void:
 	if _panel == null or _aiming == "" or _pending.x < 0.0:
 		return
+	_panel.show_siege(ArmyOrderChecks.siege_row(session, _marching(), __town_at_end()) if drafting else {})
 	if drafting:
 		_panel.show_commit(ArmyOrderChecks.route_row(session, "commit_draft"))
 		return
@@ -360,6 +387,7 @@ func confirm_panel() -> MarchConfirmPanel:
 		var host := get_parent() if get_parent() != null else self
 		host.add_child(_panel)
 		_panel.confirmed.connect(func(_carry: int) -> void: _commit())
+		_panel.siege_chosen.connect(__besiege)
 		_panel.waypoint_added.connect(_add_waypoint)
 		_panel.cancelled.connect(func() -> void: _withdraw(Msg.make("ui.map.army.march_given_up")))
 		_panel.carry_changed.connect(func(_d: int) -> void:
@@ -399,7 +427,9 @@ func _plan() -> Dictionary:
 		var days := MarchForecast.arrival_days(session.kernel.data, session.kernel.state, code, _pending, Vector2(-1, -1), -1, _waypoints)
 		sub += Words.say(session.kernel.data, session.kernel.state, "ui.map.army.sub_arrives", {"n": days})
 	var who := ArmyOrderChecks.name_of(session, code) if many.size() <= 1 else Words.say(session.kernel.data, session.kernel.state, "ui.map.army.units", {"n": many.size()})
-	return {"title": Words.say(session.kernel.data, session.kernel.state, "ui.map.army.march_title", {"who": who, "place": MapManors.place_label(session.kernel.data, session.kernel.state, _pending)}),
+	# a march that ends in a town is named by the town, as the button that besieges it is
+	var place: Variant = MapManors.field_label(session.kernel.data, session.kernel.state, __town_at_end(), MapCoords.pack_to_metres(session.kernel.data, _pending))
+	return {"title": Words.say(session.kernel.data, session.kernel.state, "ui.map.army.march_title", {"who": who, "place": place}),
 		"sub": sub, "rows": rows}
 
 
@@ -437,6 +467,9 @@ func _pop(at: Vector2) -> void:
 func _on_chosen(id: int) -> void:
 	if id == BATTLE:
 		session.battle_view_requested.emit(_code)
+		return
+	if id == DRILL:
+		__drill()
 		return
 	if id >= FOE_BASE and id < FOE_BASE + _foe_rows.size():
 		for request: ActionRequest in _foe_rows[id - FOE_BASE]["requests"]:
@@ -535,24 +568,12 @@ func _commit() -> void:
 			session.publish_news(why)
 			return
 		var many := _marching()
-		var ways := {}
+		var drafts: Dictionary[String, WarDraft] = {}
 		for c: String in many:
-			ways[c] = _wps_of(c).duplicate()
-		var places := _aim.places.duplicate()
-		_set_aim("")
-		drafts_planting.emit(many)
-		for c: String in many:
-			var mine := ArmyStores.carry_of(session.kernel.data, Units.record_or_start(session.kernel.data, session.kernel.state, c))
-			var draft := WarDraft.march(session.kernel.data, places.get(c, to), ways[c])
-			if carry >= 0 and carry != mine:
-				draft.carry(carry)
-			if town != "" and town != SupplyLines.town_of(session.kernel.state, c):
-				draft.supply_from(town, ArmyOrderChecks.rate_of(session, c))
+			drafts[c] = WarDraft.march(session.kernel.data, _place_of(c), _wps_of(c).duplicate())
 			if _edited.has(c):
-				draft.keep_post_of(_edited[c])
-			session.send(&"plant_draft", [c, draft])
-		_edited.clear()
-		drafts_planted.emit(many)
+				drafts[c].keep_post_of(_edited[c])
+		__pencil(drafts, carry, town)
 		session.publish_news(Msg.make("ui.map.army.march_pencilled", {"regiment": code}) if many.size() <= 1 \
 			else Msg.make("ui.map.army.marches_pencilled", {"n": many.size()}))
 		return
@@ -577,6 +598,40 @@ func _commit() -> void:
 				break
 		if ok:
 			_run(reqs.back())
+
+
+## The aim is over and `drafts` stand on the table, each with the load and the supply town chosen
+## where they are new to its regiment.
+func __pencil(drafts: Dictionary[String, WarDraft], carry: int, town: String) -> void:
+	_set_aim("")
+	drafts_planting.emit(drafts.keys())
+	for c in drafts:
+		var mine := ArmyStores.carry_of(session.kernel.data, Units.record_or_start(session.kernel.data, session.kernel.state, c))
+		if carry >= 0 and carry != mine:
+			drafts[c].carry(carry)
+		if town != "" and town != SupplyLines.town_of(session.kernel.state, c):
+			drafts[c].supply_from(town, ArmyOrderChecks.rate_of(session, c))
+		session.send(&"plant_draft", [c, drafts[c]])
+	_edited.clear()
+	drafts_planted.emit(drafts.keys())
+
+
+## The town the pending march could end in, "" for open ground.
+func __town_at_end() -> String:
+	return ArmyTerrain.town_at(session.kernel.data, _pending) if _pending.x >= 0.0 else ""
+
+
+## Besiege: a draft for each marching unit to besiege the town at the march's end.
+func __besiege() -> void:
+	var town := __town_at_end()
+	var many := _marching()
+	if not drafting or town == "" or many.is_empty():
+		return
+	var drafts: Dictionary[String, WarDraft] = {}
+	for c: String in many:
+		drafts[c] = WarDraft.siege(session.kernel.data, town)
+	__pencil(drafts, _panel.chosen_carry(), _supply_choice)
+	session.publish_news(Msg.make("ui.map.army.siege_pencilled", {"town": town}))
 
 
 ## Add waypoint: the destination becomes the route's next waypoint and the

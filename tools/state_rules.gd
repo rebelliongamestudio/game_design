@@ -292,9 +292,7 @@ static func __sieges(repo: DataRepository, state: GameState, out: Array[String])
 			__want(out, in_siege == id, "siege %s has the host %s, which is in '%s'" % [id, host, in_siege])
 		for code: String in siege.units:
 			__want(out, state.regiments.has(code), "siege %s has %s, no regiment of the crown's" % [id, code])
-		for key: String in ["progress", "integrity"]:
-			var figure := int(siege.get(key))
-			__want(out, figure >= 0 and figure <= 1000, "siege %s has %s %d" % [id, key, figure])
+		__want(out, siege.integrity >= 0 and siege.integrity <= 1000, "siege %s has integrity %d" % [id, siege.integrity])
 
 
 static func __riders(repo: DataRepository, state: GameState, out: Array[String]) -> void:
@@ -351,6 +349,8 @@ static func __manors(repo: DataRepository, state: GameState, out: Array[String])
 		for building: String in state.manor_buildings[cell]:
 			__want(out, repo.manor_buildings.has(building) and not seen.has(building), "manor %s has %s" % [cell, state.manor_buildings[cell]])
 			seen[building] = true
+	for province: String in state.province_road:
+		__want(out, repo.provinces.has(province) and state.province_road[province] <= state.tick, "a road in %s since %d" % [province, state.province_road[province]])
 	for cell: String in state.workshop_rate:
 		__want(out, ManorBuildings.WORKSHOP in state.manor_buildings.get(cell, []), "manor %s has a workshop's rate and no workshop" % cell)
 	var last := {}

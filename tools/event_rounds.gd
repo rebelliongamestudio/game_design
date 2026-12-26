@@ -34,6 +34,8 @@ static func stand(repo: DataRepository, state: GameState, id: String) -> void:
 			for op: String in row.effects.split(";", false):
 				if op.strip_edges().begins_with("return_court:"):   # one can only come back who is gone
 					EventEffects.apply("leave_court:%s:away" % op.get_slice(":", 1), state, repo)
+				elif op.strip_edges().begins_with("free:"):   # and only one who is held can be let go
+					EventEffects.apply("hold:%s:taken" % op.get_slice(":", 1), state, repo)
 				elif op.strip_edges().begins_with("faction_leave:"):
 					FactionSystem.found(repo, state, op.get_slice(":", 1), "petition", 60, ["?" + op.get_slice(":", 2)])
 
@@ -78,8 +80,12 @@ static func __set(repo: DataRepository, state: GameState, clause: String, wanted
 	var value := clause.get_slice("=", 1)
 	match name:
 		"flag":
-			if wanted: flags.append(value)
-			else: flags.erase(value)
+			if wanted: flags.append(value.get_slice("|", 0))
+			else:
+				for flag in value.split("|"): flags.erase(flag)
+		"at_court":
+			if wanted: CouncilSeats.come_back(state, value)
+			else: CouncilSeats.vacate(state, value)
 		"seat_filled":
 			if wanted: __seat(state, value)
 			else: state.council.erase(value)

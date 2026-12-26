@@ -16,6 +16,11 @@ const ENDINGS := ["c0_13", "c0_13k", "c0_14", "c0_14p", "c0_14l", "c0_14lh", "c0
 
 const NORA := "c0_22"
 
+## What the past has left in the chests (docs/design/REALM_HISTORY.md §6): beside the chain,
+## two months after Nora comes home, and leading nowhere.
+const WAX := "c0_22w"
+const EMPTY_SEAL := "c0_22e"
+
 ## A fact as the conditions say it: Cassian is in the crown's cells.
 const IN_THE_CELLS := "held=char_prophet_cassian"
 
@@ -56,7 +61,7 @@ const VALLEY_ANSWERS := {"c0_38f": "fed", "c0_38fh": "fed", "c0_38g": "co_opted"
 const LONGEST := 24 + 5
 
 ## The last beats built: their answers schedule nothing.
-const LAST := [GRAVESIDE, "c0_39", "c0_39c", "c0_39s", "c0_38f", "c0_38fh", "c0_38g", "c0_38b", "c0_38d",
+const LAST := [EMPTY_SEAL, GRAVESIDE, "c0_39", "c0_39c", "c0_39s", "c0_38f", "c0_38fh", "c0_38g", "c0_38b", "c0_38d",
 	"c0_38s", "c0_38sh", "c0_38w", "c0_40np", "c0_40ne", "c0_40ns"]
 
 ## The chapter's close (C0-40), read behind the letter: page -> the facts it tells, "!" for
@@ -223,7 +228,9 @@ func test_effect_ops_are_known_and_of_the_right_arity() -> void:
 		"promise": 4, "world": 4, "rel": 5, "attribute": 5, "branch": 2, "leave_court": 3, "clear_flag": 2, "hazard": 2,
 		"manor_work": 2, "show_manor": 2, "harvest_works": 2, "decree": 3, "learn": 4,
 		"return_court": 3, "hold": 3, "free": 3, "go_over": 5, "die": 3, "king_rides": 1, "bond": 2,
-		"faction_found": 5, "faction_join": 5, "faction_commit": 5, "faction_leave": 4, "faction_end": 3}
+		"faction_found": 5, "faction_join": 5, "faction_commit": 5, "faction_leave": 4, "faction_end": 3,
+		"faction_depose": 3, "revolt_open": 2, "revolt_start": 2, "revolt_end": 3,
+		"revolt_go_home": 3, "revolt_march": 2}
 	for c in data.chapter_event_choices:
 		for raw: String in c.effects.split(";", false):
 			var op := raw.strip_edges()
@@ -411,6 +418,7 @@ const PENDING_INSTALL: Array[String] = ["c0_20j", "c0_20jn", "c0_20c", "c0_20cn"
 	"c0_25", "c0_25g", "c0_25l", "c0_25m", "c0_25u", "c0_26", "c0_26h", "c0_30", "c0_31", "c0_31n",
 	"c0_31t", "c0_31tn", "c0_31s", "c0_31sn", "c0_31f", "c0_31g", "c0_31c", "c0_31q", "c0_39", "c0_39c", "c0_39s",
 	"c0_23", "c0_23c", "c0_23p", "c0_24", "c0_24w", "c0_27", "c0_27w", "c0_27k", "c0_32", "c0_32c", "c0_32q",
+	"c0_32g", "c0_32cg", "c0_37g", "c0_37se", "c0_37sc",
 	"c0_33", "c0_33s", "c0_33d", "c0_33n",
 	"c0_36", "c0_36k", "c0_37", "c0_37s",
 	"c0_38f", "c0_38fh", "c0_38g", "c0_38b", "c0_38d", "c0_38s", "c0_38sh", "c0_38w",
@@ -789,7 +797,7 @@ const CLOSES := {"c0_13": "c0_end_just", "c0_13k": "c0_end_just", "c0_14": "c0_e
 
 ## The endings close the act and not the chain: each hands over to its own
 ## variant of the New Year's Council in month 13, the muster comes in 14, Nora
-## in 15, the gap in 18, the Queen's counting-house in 20, Malvern's death in 24, his funeral and the lament in 25,
+## in 15, the wax and the empty place on the deed in 17, the gap in 18, the Queen's counting-house in 20, Malvern's death in 24, his funeral and the lament in 25,
 ## the Spymaster's word of it in 26 and the north's letter in 33. This realm is
 ## quiet: no sermons; and its chest is short.
 func test_every_ending_opens_the_next_year() -> void:
@@ -799,7 +807,7 @@ func test_every_ending_opens_the_next_year() -> void:
 			var s := __council_of(ending, 12, ["c0_betrothal"] if north else [])
 			var sys := EventSystem.new(data)
 			var opened: Array = []
-			for tick: int in [12, 13, 14, 15, 18, 20, 24, 25, 26, 33]:
+			for tick: int in [12, 13, 14, 15, 17, 18, 20, 24, 25, 26, 33]:
 				s.tick = tick
 				s.metrics["treasury"] = 3000.0
 				if tick > 12:
@@ -808,7 +816,7 @@ func test_every_ending_opens_the_next_year() -> void:
 					opened.append([tick, s.pending_event.event_id])
 					sys.apply_choice(s.pending_event.choices[0].choice_id, s)
 			assert_eq(opened, [[12, ending], [13, String((NEW_YEAR[CLOSES[ending]] as Array)[1 if north else 0])],
-				[14, "c0_21"], [15, NORA], [18, "c0_25u" if CLOSES[ending] == "c0_end_iron" else "c0_25"],
+				[14, "c0_21"], [15, NORA], [17, WAX], [17, EMPTY_SEAL], [18, "c0_25u" if CLOSES[ending] == "c0_end_iron" else "c0_25"],
 				[20, "c0_27w" if CLOSES[ending] == "c0_end_winter" else "c0_27"],
 				[24, DEATH], [25, "c0_31tn" if north else "c0_31t"], [25, "c0_31f"], [26, GRAVESIDE], [33, "c0_39"]], said)
 			assert_eq(s.event_state.scheduled, [], said)
@@ -884,6 +892,19 @@ func test_the_twists_are_planted() -> void:
 	for word: String in ["Elene", "Dunsbury", "Malvern"]:
 		assert_true(__names(NORA, word), NORA + ": " + word)
 
+## The past is shown and never explained (REALM_HISTORY.md §6): the deed's own words, the
+## house that did not seal it and the verse are there, and no scene of the chapter, in
+## either language, says that Godfrey had a son.
+func test_the_past_is_shown_and_not_explained() -> void:
+	for word: String in ["Having no child", "O-kala", "under no constraint"]:
+		assert_true(__names(EMPTY_SEAL, word), EMPTY_SEAL + ": " + word)
+	assert_true(__names(WAX, "as always"))
+	for beat: String in LAMENTS:
+		assert_true(__names(beat, "forty swords to hold the light"), beat)
+	for path: String in ["res://game_story/chapter_0/chapter_0_events.md", "res://game_story/zh/chapter_0/chapter_0_events.md"]:
+		assert_false(FileAccess.get_file_as_string(path).contains("Godfrey"), path)
+
+
 # --- the hungry crowd rises (docs/design/PROLOGUE_ACTS.md §4) ------------------
 
 ## Which text of the second gap a king is shown: what became of the Brotherhood
@@ -900,7 +921,8 @@ func __assert_gap(flags: Array, want: String) -> void:
 	for answer: EventChoice in _choices_of(NORA):
 		var s := __council_of(NORA, 15, flags)
 		EventSystem.new(data).apply_choice(answer.choice_id, s)
-		assert_eq(StateRecord.save_list(s.event_state.scheduled), [{"event_id": want, "due_tick": 18}], "%s, %s" % [flags, answer.choice_id])
+		assert_eq(StateRecord.save_list(s.event_state.scheduled), [{"event_id": want, "due_tick": 18}, {"event_id": WAX, "due_tick": 17}],
+			"%s, %s" % [flags, answer.choice_id])
 
 ## The flags a variant of the gap stands on.
 const GAP_FLAGS := {"c0_25": [], "c0_25g": ["c0_charter"], "c0_25l": [IN_THE_CELLS],
@@ -1422,7 +1444,7 @@ func _walk(event_id: String, facts: Dictionary, road: String, bond_kept: bool, s
 						if _holds(rule.requires, next_flags, passed, s):
 							nexts[rule.event_id] = true
 							break
-		var ways := 0 if event_id in LAST or event_id in PREACHED or event_id in COUNTING_BEATS else (2 if event_id in GAPS or event_id in LAMENTS else 1)
+		var ways := 0 if event_id in LAST or event_id in PREACHED or event_id in COUNTING_BEATS else (2 if event_id == NORA or event_id in GAPS or event_id in LAMENTS else 1)
 		__expect(nexts.size() == ways, "%s leads to %s, not to %d" % [answer, nexts.keys(), ways], road)
 		__expect(nexts.has("") == (event_id in GAPS), answer + " may bring no sermon", road)
 		__expect(next_flags.has("then:" + DEATH) == (event_id in GAPS or event_id in PREACHED), answer + " and Malvern's death", road)

@@ -3,7 +3,8 @@ build_cost,60,
 grain_release_amount,100,gold of civil goods opened to the villages by the release order
 grain_release_contentment,5,
 grain_ration_contentment,-3,
-road_income_gain,2,road_income_bonus added per road built
+road_tax_bonus,0.2,"ECONOMY (first guess, #1656): the share a province's road adds to the tax of the crown's manors there (ProvinceRoads)"
+road_payback_months,12,ECONOMY (#1656): a road costs the king this many months of what it brings
 manor_price_per_1000,400,manors: the value of a manor per 1 000 people
 manor_price_per_unit,10,manors: the value per unit of goods a working manor makes
 manor_price_building_ratio,0.5,manors: the share of a building's cost that stays in the manor's value
@@ -28,9 +29,13 @@ harvest_civil_per_1000,6,"ECONOMY: civil goods (gold) the autumn harvest brings 
 economy_check_full,0,ECONOMY (architecture RK-1): 1 = after every settlement recompute every province from scratch and push_error on any that differs from the cache (debug only; slow)
 granary_civil_gain,60,ECONOMY: civil goods a new royal granary is stocked with
 goods_trade_spread,0.25,"ECONOMY: the factor's cut — buying a pool's goods costs gold x (1 + this), selling yields gold x (1 - this)"
-goods_factor_room,5000,"ECONOMY (first guess, #1565): the gold's worth of a pool's goods the factor holds at most; with full barns he buys nothing more"
+goods_factor_room,5000,"ECONOMY (first guess, #1565): the gold's worth of a pool's goods the factor holds at most; with full barns he buys nothing more. It grows with his trade (goods_factor_sells_on)"
 goods_factor_least_permille,200,"ECONOMY (first guess, #1565): what he gives with full barns, per mille of his full price; between empty and full it falls in a straight line"
-goods_factor_sells_on,1000,"ECONOMY (first guess, #1565): the gold's worth of a pool's goods he sells on in a month, which brings his price up again"
+goods_factor_sells_on,1000,"ECONOMY (first guess, #1565): the gold's worth of a pool's goods he sells on in a month, which brings his price up again; the crown's buildings add to it (market_per_tick of manor_buildings.csv)"
+goods_give_contentment_per_1000,3,"ECONOMY (first guess, #1566): the contentment that 1 000 gold's worth of the king's own goods brings when it is given to the people, at the price the factor would pay for it"
+own_gold_gift_step,1000,"ECONOMY: the gold of the smaller of the two gifts from the king's own purse that the realm's page offers; the other is all he has (TREASURY_GIFT)"
+relief_gold,3000,"ECONOMY (measured in #1636, tune): the gold a royal relief takes from the treasury (ROYAL_RELIEF)"
+relief_contentment,6,"ECONOMY (measured in #1636, tune): the contentment a royal relief brings; it can be granted again after its cooldown_ticks (policy_actions_court_additions.csv)"
 build_rush_gold_per_day,3,ECONOMY: gold that takes one day off a work on a crown manor (MANOR_RUSH)
 manor_rush_days_per_click,5,ECONOMY: days one press of a manor card's HURRY button buys (MANOR_RUSH)
 workshop_capacity_gold,40,LEDGER: gold of the lord's civil goods one war workshop takes a month at full rate

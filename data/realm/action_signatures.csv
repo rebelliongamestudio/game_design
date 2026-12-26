@@ -5,6 +5,7 @@ SPY_MISSION,,20,5,0,0,0,0,
 CHARACTER_PUNISH,,20,0,0,0,0,0,asserting royal authority
 COUNCIL_CONSULT,,0,0,0,0,0,0,
 CHARACTER_REWARD,,0,0,0,0,0,0,interpersonal; direct deltas already exist
+CHARACTER_FREE,,-10,0,0,0,0,0,the crown opens its hand
 CHARACTER_CONFIDE,,0,0,0,0,0,0,
 CHARACTER_INVESTIGATE,,0,0,0,0,0,0,the council is not told of it
 MANOR_BUY,,20,0,0,0,10,0,the crown gathers land into its own hands
@@ -15,6 +16,11 @@ MANOR_FOCUS,,5,0,0,0,0,0,the crown sets its estate to work
 MANOR_DEMOLISH,,-5,0,0,0,0,0,the crown lets an estate go to seed
 GOODS_BUY,,0,0,0,0,0,0,
 GOODS_SELL,,0,0,0,0,0,0,
+GOODS_GIVE,to=people,0,0,0,10,0,0,half of what the release of the crown's grain says
+GOODS_GIVE,to=town,0,10,0,0,0,0,
+TREASURY_GIFT,,0,0,0,0,0,0,the king pays for his crown himself: no minister is against it
+ROYAL_RELIEF,,0,0,0,20,0,0,what the release of the crown's grain says: the crown spends on the poor
+TOWN_WALL,,10,20,0,0,-10,0,the crown spends on holding what it has
 MANOR_RUSH,,10,0,0,0,0,0,the crown hurries its own works
 ARMY_MARCH,abroad=1,0,15,0,0,5,1,"onto another realm's land: a choice about war"
 ARMY_MARCH,,0,0,0,0,0,0,the defence of the realm moves nobody
@@ -45,7 +51,6 @@ LAW_SET,law=church_policy&value=endow,0,0,50,0,0,0,
 LAW_SET,law=church_policy&value=tithe,10,0,-50,0,0,0,
 LAW_SET,law=justice_severity&delta_pos,30,0,10,-10,0,0,
 LAW_SET,law=justice_severity&delta_neg,-20,0,-5,10,0,0,
-LAW_SET,,0,0,0,0,0,0,"a law with no signature of its own: the decree drifts no one"
 LAW_SET,law=knightly_orders&value=on,0,30,20,0,0,0,sworn orders of knighthood
 LAW_SET,law=tournaments&value=on,0,20,10,-10,0,0,the lists cost money and glory
 LAW_SET,law=heavy_levy&value=on,0,40,0,-10,10,0,the heavy horse
@@ -54,12 +59,17 @@ LAW_SET,law=patronage&value=court,20,0,-20,-10,0,0,a learned court
 LAW_SET,law=guild_charter&value=granted,-10,0,0,0,-10,0,charters cede royal authority
 LAW_SET,law=arsenal_decree&value=bombards,20,20,0,0,10,0,
 LAW_SET,law=tolerance&value=edict,0,0,-60,0,0,0,the church is angered
+LAW_SET,,0,0,0,0,0,0,"a law with no signature of its own: the decree drifts no one"
 BATTLE_FORMATION,,0,5,0,0,0,0,the army is told how to deploy
 BATTLE_ORDER,,0,5,0,0,0,0,the army receives a lawful battlefield warrant
 BATTLE_TASK,,0,5,0,0,0,0,the unit receives its primary task
 BATTLE_TASK_CANCEL,,0,5,0,0,0,0,the crown recalls a unit task
+ARMY_TASK,kind=siege&abroad=1,0,15,0,0,5,1,"a siege on another realm's land: a choice about war"
+ARMY_TASK,kind=siege,0,0,0,0,0,0,a town of the realm's won back moves nobody
 ARMY_TASK,,0,5,0,0,0,0,the host is sent to search or strike an area
 ARMY_TASK_CANCEL,,0,5,0,0,0,0,the crown recalls an area task
+SIEGE_PLAN,,0,0,0,0,0,0,the besiegers' men are divided anew
+SIEGE_ASSAULT,,0,15,0,0,5,0,the king orders a town stormed
 DUES_PRESS,,10,0,0,0,0,0,the crown's due is taken
 DUES_FORGIVE,,-10,0,0,0,0,0,the crown lets its due go
 HOUSE_SUMMON,,10,10,0,0,0,0,the crown calls on its houses' men
@@ -67,7 +77,7 @@ FACTION_NEGOTIATE,terms=all,-15,0,0,0,0,0,the crown gives way to its lords; the 
 FACTION_NEGOTIATE,,-5,0,0,0,0,0,the crown meets its lords half-way
 FACTION_SPLIT,,10,0,0,0,0,0,the crown takes the lords one by one
 HOUSE_COUNTER,,-10,10,0,0,0,0,the crown bargains for its houses' men
-HOUSE_SEND_HOME,,0,-10,0,0,0,0,the crown sends its houses' men home
+HOUSE_SEND_HOME,,0,-10,0,0,0,1,"the crown sends its houses' men home: one decision a month, however many houses"
 CROWN_SEND_HOME,,0,-10,0,0,0,0,the crown sends its own men home
 REALM_GIFT,,0,-10,0,0,0,0,the crown buys a foreign realm's goodwill
 TRIBUTE_SET,gold=0,0,30,0,0,10,0,ending tribute pleases the militarists

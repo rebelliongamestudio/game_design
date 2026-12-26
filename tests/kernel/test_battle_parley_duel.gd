@@ -4,7 +4,6 @@ extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 const Rows := preload("res://tests/view_rows.gd")
 const Scenario := preload("res://tests/fixtures/battle_scenario.gd")
-const Play := preload("res://tests/invasion_play.gd")
 
 const HOST := "host_test"
 
@@ -12,26 +11,13 @@ const HOST := "host_test"
 ## A formed contact battle (the crown "def", the foe "att"), one named commander a side,
 ## or two on the crown's side with `second`. The foe belongs to HOST.
 func _battle(second := false) -> Dictionary:
-	var repo := SuiteData.with_standoff(SuiteData.loaded())
-	var s := Scenario.contact(repo, 10)
-	BattleContacts.detect_contacts(repo, s)
-	var b: Battle = s.battles[0]
-	if second:
-		# a second crown line beside the first, with its own named commander
-		var code := String(Play.land_regiments(repo, 400)[2])
-		var first: Regiment = s.regiments[String(b.def.units[0])]
-		Play.place(repo, s, code, Vector2i(first.x_m, first.y_m), ArmySystem.ORDER_STANDBY)
-		b.def.units.append(code)
-	var formed := {}
-	for side: String in ["att", "def"]:
-		for code: String in b.side(side).units:
-			formed[code] = s.absolute_day()
-	b.ground.formed_day = formed
-	for code: String in b.att.units:
+	var f := Scenario.formed(second)
+	var s: GameState = f.state
+	for code: String in f.battle.att.units:
 		Regiment.edit_of(s, code).host = HOST
 	s.ai_hosts[HOST] = HostMind.from_dict({})
-	var f := {"repo": repo, "state": s, "battle": b, "crown": BattleParley.champions(repo, s, b, "def"),
-		"foe": BattleParley.champions(repo, s, b, "att")[0]}
+	f["crown"] = BattleParley.champions(f.repo, s, f.battle, "def")
+	f["foe"] = BattleParley.champions(f.repo, s, f.battle, "att")[0]
 	# plain men: no traits, even skills, a cautious foe who never calls
 	for id: String in f.crown + [f.foe]:
 		_arm(s, id, 10, 50)
@@ -128,7 +114,7 @@ func test_a_fight_takes_exactly_two_draws_and_replays() -> void:
 	assert_eq(duel.passes, 1 + w % 3)
 	assert_eq(duel.fate, fate)
 	assert_eq(f.state.rng.to_dict(), expect.to_dict(), "a fight is exactly two draws")
-	assert_null(f.battle.talk.rites.pending)
+	assert_eq(f.battle.talk.rites.pending.step, "rite", "the king's own step comes next")
 	assert_eq(Rows.of(f.battle.talk.rites.duel), Rows.of(duel))
 	assert_eq(f.battle.talk.rites.day, f.state.absolute_day())
 	assert_eq(int(f.state.ai_hosts[HOST].parley_after_day), f.state.absolute_day() + 10)
@@ -139,6 +125,7 @@ func test_a_fight_takes_exactly_two_draws_and_replays() -> void:
 	assert_eq(again.status, "duplicate")
 	assert_eq(Rows.of(again.duel), Rows.of(duel))
 	assert_eq(f.state.to_dict(), saved, "a duplicate answer changes nothing")
+	BattleParley.choose(f.repo, f.state, f.battle.talk.rites.pending.token, "pass")
 	assert_eq(BattleParley.offer(f.repo, f.state, int(f.battle["id"])).status, "complete")
 	assert_eq(BattleParley.choose(f.repo, f.state, "parley:999:1", "pass").status, "stale")
 

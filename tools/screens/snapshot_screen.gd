@@ -31,6 +31,10 @@ const SCENES := {
 ## raises its militia (BattleStage.stage_militia); with --zoom3d framed on it.
 ## --battle-case militia_fight: the same, then the days run until the siege's
 ## assault is fought, so the militia stands in its battle (--speed plays it on).
+## --battle-case siege_eve: two of the king's regiments stand near a walled enemy town he knows of;
+## crown_siege: they have lain before it for some days (BattleStage.stage_crown_siege). Without
+## --war-piece it is the near regiment's piece, whose march siege_eve draws to the town; `--town siege`
+## opens the town's card.
 ## --battle-case field: the same contact, the notice then acknowledged through
 ## the session, so the battle stands with no window over it (the WAR ROOM's task block);
 ## every later contact notice too (a field battle's columns meet days on), each
@@ -66,6 +70,13 @@ var _duel_sent := false
 var _envoys := ""
 var _envoys_read := -1  ## the frame "Go on" is clicked at, -1 for none
 const ENVOYS_READ_FRAMES := 90
+## --rite ANSWER (with --battle-king): no terms and no champion, then the king's rite by real clicks from
+## frame --duel-at on: `wait` leaves its window standing, `raise` opens the men who may be raised,
+## `raise_*` raises the first of them, and pray, banner, strike and pass are its other answers. Each window
+## stands RITE_FRAMES before its click, so that --also can shoot them all in one run.
+var _rite := ""
+var _rite_next := -1  ## the frame of the next click of the rite, -1 until its window stands
+const RITE_FRAMES := 120
 var _battle_save := ""
 var _battle_reinforce := -1  ## --battle-reinforce F: at frame F a late unit for each side (BattleStage.reinforce)
 var _battle_own := ""
@@ -127,10 +138,17 @@ var _tab := -1
 ## --manor <code|label|cell id> opens that manor's card in the left column
 ## (its fields and order buttons) and centres the map on it.
 var _manor := ""
+## --realm CODE opens that realm's page in the left column ("player_realm": the crown's own).
+var _realm_page := ""
 ## --house FAMILY opens that house's page in the left column; with --house-dues GOLD it
 ## owes that much first, the Steward has written of it, and its log holds several entries.
 var _house := ""
 var _house_dues := 0
+## --person ID (with --screen root) opens that person's own page over the map, as their name on
+## a house's page does; --person-press CODE,CODE presses those of its orders in turn (a key of
+## PersonOrders.BUTTONS).
+var _person := ""
+var _person_press := PackedStringArray()
 ## --lang zh draws the shot in that language, whatever the player's settings say.
 var _lang := ""
 ## --town CODE selects that settlement as a click on the map does and opens
@@ -138,6 +156,8 @@ var _lang := ""
 ## real mouse-motion events, on the Nth control of that card that carries a
 ## tooltip (0 the first), so the shot shows the tooltip as the player sees it.
 var _town := ""
+## --wall DAYS (with --town): the crown has paid to wall that town, and so many days of the work are done.
+var _wall := -1
 ## --regiment CODE opens that regiment's card in the left column ("first":
 ## the player's first land regiment), as a click on its piece does.
 var _regiment := ""
@@ -455,6 +475,8 @@ func _ready() -> void:
 			_duel_fate = args[i + 1]
 		elif args[i] == "--envoys":
 			_envoys = args[i + 1]
+		elif args[i] == "--rite":
+			_rite = args[i + 1]
 		elif args[i] == "--duel-at":
 			_duel_at = int(args[i + 1])
 		elif args[i] == "--battle-skip":
@@ -492,12 +514,20 @@ func _ready() -> void:
 		elif args[i] == "--lang":
 			_lang = args[i + 1]
 			TranslationServer.set_locale(_lang)   # before a screen says its first words
+		elif args[i] == "--realm":
+			_realm_page = args[i + 1]
 		elif args[i] == "--house":
 			_house = args[i + 1]
 		elif args[i] == "--house-dues":
 			_house_dues = int(args[i + 1])
+		elif args[i] == "--person":
+			_person = args[i + 1]
+		elif args[i] == "--person-press":
+			_person_press = args[i + 1].split(",")
 		elif args[i] == "--town":
 			_town = args[i + 1]
+		elif args[i] == "--wall":
+			_wall = int(args[i + 1])
 		elif args[i] == "--regiment":
 			_regiment = args[i + 1]
 		elif args[i] == "--hover-icon":
@@ -790,6 +820,8 @@ func _ready() -> void:
 				print("set %s:%s = %s" % [st[0], st[1], r.get(String(st[1]))])
 	if _quiet:
 		session.fixture(func(s: GameState) -> void: EventState.edit_of(s).scheduled.clear())
+		for beat in session.kernel.data.chapter_events:   # one the war brings later waits like an ambient one
+			beat.category = "quiet"
 		session.kernel.data.balance["event_base_chance"] = 0.0
 		session.kernel.data.balance["event_pity_ticks"] = 1000000.0
 		# the reign's opening tick, as GameRoot.begin_new_reign runs it —
@@ -1160,6 +1192,8 @@ func _process(_delta: float) -> void:
 	if _root != null and not _root.overlays_are_ready():
 		return
 	_frames += 1
+	if _battle_case in ["siege_eve", "crown_siege"] and _frames == 3 and _root != null:
+		_stage_crown_siege()
 	if _battle_case in ["encounter", "field", "militia", "militia_fight"] and _frames == 20 and _root != null:
 		_stage_battle_encounter()
 	if _frames == _battle_reinforce and _battle_own != "":
@@ -1175,10 +1209,13 @@ func _process(_delta: float) -> void:
 	if _envoys_read >= 0 and _frames >= _envoys_read:
 		_envoys_read = -1
 		_click_parley("GoOn")
-	if (_duel_fate != "" or _envoys != "") and _frames >= _duel_at and _root != null \
+	if (_duel_fate != "" or _envoys != "" or _rite != "") and _frames >= _duel_at and _root != null \
 			and String(session.kernel.query(&"pending_decision").get("kind", "")) == BattleParley.KIND:
-		if String(session.kernel.query(&"pending_decision")["step"]) == BattleEnvoys.STEP:
+		var step := String(session.kernel.query(&"pending_decision")["step"])
+		if step == BattleEnvoys.STEP:
 			_answer_envoys()
+		elif _rite != "":
+			_answer_rite(step)
 		elif _duel_fate != "" and not _duel_sent and _click_parley("champion_*"):
 			_duel_sent = true
 	if _root != null and _pause_menu and _frames == 20:
@@ -1246,6 +1283,8 @@ func _process(_delta: float) -> void:
 					MapTerrain.cell_center(session.kernel.data, session.kernel.data.cells[cell]))
 				_root.current_screen.map3d_view().select_object(MapTarget.manor(cell))
 				_root.current_screen.detail_panel().show_manor(cell)
+		if _realm_page != "" and _root.current_screen is CourtScreen:
+			_root.current_screen.detail_panel().show_target(MapTarget.realm(session.kernel.data.resolve_realm(_realm_page)))
 		if _house != "" and _root.current_screen.has_method("detail_panel"):
 			if _house_dues > 0:
 				session.fixture(func(s: GameState) -> void:
@@ -1258,6 +1297,10 @@ func _process(_delta: float) -> void:
 					HouseContract.settle_month(session.kernel.data, s, {_house: kept})
 					MissiveLog.add(session.kernel.data, s, MonthLetters.dues_withheld(session.kernel.data, s, [_house])))
 			_root.current_screen.detail_panel().show_target(MapTarget.house(_house))
+		if _person != "":
+			_root.battles.open_character_record(_person)
+			for order in _person_press:
+				(_root.battles.dossier.get_node(PersonOrders.BUTTONS[order]) as Button).pressed.emit()
 		# A march is given on a PAUSED clock: with --march3d
 		# the clock starts only once the order is in, as the player's play would.
 		if _speed >= 0 and _march3d.x < 0.0 and _spy3d.is_empty():
@@ -1356,6 +1399,11 @@ func _process(_delta: float) -> void:
 		if burg == null:
 			push_error("no such town: " + _town)
 		else:
+			if _wall >= 0:
+				session.fixture(func(s: GameState) -> void:
+					TownWalls.begin(session.kernel.data, s, _town)
+					for day in mini(_wall, s.town_walls[_town].days):
+						TownWall.edit_of(s, _town).work(s.absolute_day()))
 			var v3: Map3DView = _root.current_screen.map3d_view()
 			if v3 != null:
 				v3.look_at_pack(burg.at)
@@ -1455,7 +1503,7 @@ func _lay_supply_flow() -> void:
 ## regiment that has one, then the kernel's own day step (which breaks it).
 func _lay_supply_front() -> void:
 	var repo := session.kernel.data
-	var rear := KingSystem.origin(repo, session.kernel.state)
+	var rear := KingSystem.rear(repo, session.kernel.state)
 	var towns: Array = TownStores.realm_towns(repo, session.kernel.state)
 	towns.sort()
 	for r: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), session.kernel.state):
@@ -2318,6 +2366,22 @@ func _war_chart_click(view: WarRoomView, id: String) -> int:
 	return -1
 
 
+## The king's own siege, before the town's card or the WAR ROOM opens.
+func _stage_crown_siege() -> void:
+	var siege := BattleStage.stage_crown_siege(session, _battle_case == "crown_siege")
+	if _war_room and _war_piece == "":
+		_war_piece = siege.near
+		_war_focus = siege.near
+		if _war_sheet < 0:
+			_war_sheet = WarSheets.sheet_of(session.kernel.data, Units.position_of(session.kernel.data, session.kernel.state,
+				Units.row(session.kernel.data, siege.near, session.kernel.state)))
+	if _war_room and _battle_case == "siege_eve" and _war_drag.x < 0.0 and _war_drag_px.x < 0.0:
+		_war_drag_px = session.kernel.data.burgs[siege.town].at
+		_war_drag = Vector2(0.5, 0.5)
+	if _town == "siege":
+		_town = siege.town
+
+
 ## Put one real hostile column within contact range, then use the game day
 ## entry point (tools/screens/battle_stage.gd). No fake panel or hand-written battle result in a screenshot.
 func _stage_battle_encounter() -> void:
@@ -2352,6 +2416,23 @@ func _answer_envoys() -> void:
 	var answer := _envoys if _envoys != "" else BattleEnvoys.REFUSE
 	if _click_parley(answer.replace(":", "_") + "*") and answer != BattleEnvoys.REFUSE:
 		_envoys_read = _frames + ENVOYS_READ_FRAMES
+
+
+## No champion, then the king's rite (--rite); once clicked the answer is done with.
+func _answer_rite(step: String) -> void:
+	if step != BattleKingsRite.STEP:
+		if not _click_parley(BattleKingsRite.PASS) and _click_parley("refuse"):   # a call is refused, and its result read
+			_envoys_read = _frames + ENVOYS_READ_FRAMES
+	elif _rite_next < 0:
+		_rite_next = _frames + RITE_FRAMES
+	elif _frames < _rite_next:
+		return
+	elif _rite.begins_with("raise") and _click_parley("raise"):
+		_rite_next = _frames + RITE_FRAMES
+		if _rite == "raise":
+			_rite = "wait"
+	elif _rite != "wait" and _click_parley(_rite):
+		_rite = "wait"
 
 
 ## A real click on the parley window's first shown button named like `pattern`; whether there was one.

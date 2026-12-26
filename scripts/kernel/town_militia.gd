@@ -14,7 +14,9 @@ extends RefCounted
 ## an ordinary one on the town's seat — in `regiments` for a crown town, in
 ## `foes` (host "") for any other — marked `militia_town`, and never marches.
 ## A foreign town's standing roster units are WOKEN as its defenders first
-## (wake, send_back), and a town that has them raises none. The enemy weighs
+## (wake), and a town that has them raises none. The same units of a realm at war
+## with the crown are woken when the crown sees them (Sight.meet), siege or none; one
+## way in (rouse) and one way back (send_back). The enemy weighs
 ## the militia an empty town would raise (defend_power).
 
 const FIELD := "urban_population"
@@ -24,14 +26,9 @@ const FIELD := "urban_population"
 const FIGURE := "militia"
 
 
-## The town's best works (Burg.works).
-static func works_of_town(repo: DataRepository, town: String) -> String:
-	return repo.burgs[town].works() if repo.burgs.has(town) else "town"
-
-
-## What those works mean in a siege.
-static func works_rule(repo: DataRepository, town: String) -> TownWorks:
-	var known: TownWorks = repo.siege_tactics.get(works_of_town(repo, town))
+## What the town's works (TownWalls.works_of) mean in a siege.
+static func works_rule(repo: DataRepository, state: GameState, town: String) -> TownWorks:
+	var known: TownWorks = repo.siege_tactics.get(TownWalls.works_of(repo, state, town))
 	return known if known != null else TownWorks.new()
 
 
@@ -51,35 +48,44 @@ static func standing_at(repo: DataRepository, state: GameState, town: String, k:
 	return out
 
 
+## The standing unit `code` of `town`'s garrison comes into the field where it stands: into `foes`
+## with its ArmySystem.starting_state, `host` "" and `garrison_of` the town, an ordinary foe from
+## then on (a seat holder keeps its seat, so it fights from the works). It has no host, so nothing
+## orders it to march: whoever fights it has come to it.
+static func rouse(repo: DataRepository, state: GameState, code: String, town: String) -> void:
+	var entry := ArmySystem.starting_state(repo, state.army_roster[code], state)
+	entry.host = ""
+	entry.garrison_of = town
+	state.foes[code] = entry
+
+
 ## Wakes siege `id`'s standing garrison (standing_at of the record's
 ## defender) when the defender is not the crown (its units always have
-## state): each goes into `foes` with its ArmySystem.starting_state, `host` ""
-## and `garrison_of` the town, an ordinary foe from then on (a seat holder
-## keeps its seat, so it fights from the works). The record's `woken` lists
-## them. Returns their codes.
+## state). The record's `woken` lists them, and with them those of the town
+## that were met before and stand at their post. Returns their codes.
 static func wake(repo: DataRepository, state: GameState, id: String) -> Array:
 	var rec: Siege = state.sieges.get(id)
 	var town := rec.town if rec != null else ""
 	var defender := rec.defender if rec != null else ""
 	if town == "" or defender == "" or defender == repo.resolve_realm("player_realm"):
 		return []
-	var codes := standing_at(repo, state, town, defender)
-	for c: String in codes:
-		var entry := ArmySystem.starting_state(repo, state.army_roster[c], state)
-		entry.host = ""
-		entry.garrison_of = town
-		state.foes[c] = entry
+	for c: String in standing_at(repo, state, town, defender):
+		rouse(repo, state, c, town)
+	var codes := state.foes.keys().filter(func(c: String) -> bool:
+		return at_post(repo, state, c, town) and ArmySystem.realm_of(repo, c, state) == defender)
+	codes.sort()
 	Siege.edit_of(state, id).add_woken(codes)
 	return codes
 
 
 ## Every woken unit (a foe with `garrison_of`) no siege record lists and in no
-## battle, in code order: alive, at its post (at_post) and its kingdom still
-## holding the town,
-## it goes back to a standing roster unit (its `foes` entry erased; its losses
-## stay in its personnel roster, its seat is kept), event {kind
-## "garrison_returned", unit, town, day}; otherwise it stays an ordinary foe
-## and loses the mark. Run at the end of HostSieges.settle_day.
+## battle, in code order. Alive, at its post (at_post) and its kingdom still
+## holding the town, it goes back to a standing roster unit (its `foes` entry erased; its losses
+## stay in its personnel roster, its seat is kept) once the crown neither sees it nor
+## remembers where it was and it holds no prisoners, event {kind
+## "garrison_returned", unit, town, day}; until then it stands where it is. Otherwise it is an
+## ordinary foe and loses the mark. Run right after the day's sight (Sight.update), which
+## leaves in `sightings` everybody seen or remembered.
 static func send_back(repo: DataRepository, state: GameState) -> Array:
 	var listed := {}
 	for id: String in state.sieges:
@@ -94,31 +100,31 @@ static func send_back(repo: DataRepository, state: GameState) -> Array:
 	var events: Array = []
 	for code: String in codes:
 		var town: String = state.foes[code].garrison_of
-		if MilitaryRoster.living(state, code) > 0 and at_post(repo, state, code, town) \
-				and MapOwnership.town_holder(repo, state, town) == ArmySystem.realm_of(repo, code, state):
-			state.foes.erase(code)
-			events.append({"kind": "garrison_returned", "unit": code, "town": town, "day": state.absolute_day()})
-		else:
+		if MilitaryRoster.living(state, code) <= 0 or not at_post(repo, state, code, town) \
+				or MapOwnership.town_holder(repo, state, town) != ArmySystem.realm_of(repo, code, state):
 			Regiment.edit_of(state, code).unset("garrison_of")
+			continue
+		if state.sightings.has(code) or PrisonerSystem.held_counts(state, code).total() > 0:
+			continue
+		state.foes.erase(code)
+		events.append({"kind": "garrison_returned", "unit": code, "town": town, "day": state.absolute_day()})
 	return events
 
 
 ## True when woken unit `code` stands at its post for `town`: woken for it
-## (`garrison_of`), not on the march, and at the town (SiegeGround.at_town) or
-## within battle_contact_km of its own camp spot (its roster row's point) — a
-## camp is invested with its town, as a crown camp is (ArmySeats.camped_by).
+## (`garrison_of`), not on the march, and in the town or within battle_contact_km of it or of its own camp
+## spot (its roster row's point) — a camp is invested with its town, as a crown camp is
+## (ArmySeats.camped_by). The wide ring of a host's camps (SiegeGround.at_town) is not its post: the
+## next town, where it stays once it is broken, can lie inside that ring.
 static func at_post(repo: DataRepository, state: GameState, code: String, town: String) -> bool:
 	var e: Regiment = state.foes.get(code)
 	if e == null or e.garrison_of != town or e.order == ArmySystem.ORDER_MARCH:
 		return false
-	if SiegeGround.at_town(repo, state, code, town):
+	var reach := int(round(repo.bal("battle_contact_km") * 1000.0))
+	if CampSlots.in_reach(repo, town, e.at()) or MapCoords.within_m(e.at(), MapManors.town_point_m(repo, town), reach):
 		return true
 	var r: Unit = state.army_roster.get(code)
-	var home := MapCoords.pack_to_metres(repo, r.at_px() if r != null else Vector2.ZERO)
-	var reach := int(round(repo.bal("battle_contact_km") * 1000.0))
-	var dx := e.x_m - home.x
-	var dy := e.y_m - home.y
-	return dx * dx + dy * dy <= reach * reach
+	return MapCoords.within_m(e.at(), MapCoords.pack_to_metres(repo, r.at_px() if r != null else Vector2.ZERO), reach)
 
 
 ## The defence the enemy reads in the militia `town` would raise
@@ -137,7 +143,7 @@ static func defend_power(repo: DataRepository, state: GameState, town: String) -
 		men += int(arms[arm])
 	return ArmyPower.power_of_arms(repo, elements, men, int(repo.bal("army_start_training")),
 		int(repo.bal("army_start_morale")), "defend", ArmyTerrain.terrain_at(repo, repo.burgs[town].at),
-		works_of_town(repo, town))
+		TownWalls.works_of(repo, state, town))
 
 
 ## The militia `town` would raise: arm -> men, in table order, arms with no men
@@ -147,7 +153,7 @@ static func size(repo: DataRepository, state: GameState, town: String) -> Dictio
 	if burg == null:
 		return {}
 	var people := burg.population
-	var works := works_of_town(repo, town)
+	var works := TownWalls.works_of(repo, state, town)
 	var left := int(repo.bal("army_living_cap_men"))
 	if state != null:
 		left = mini(left, MilitaryPopulation.available(repo, state, burg.province_code, FIELD))

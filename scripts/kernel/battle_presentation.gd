@@ -160,6 +160,7 @@ static func duel_view(repo: DataRepository, state: GameState, battle: Battle) ->
 	view.fate = duel.fate
 	for row: Dictionary in duel.effects:
 		view.effects.append(BattleView.Moved.of(row))
+	view.rite_waits = battle.talk.rites.pending != null
 	return view
 
 ## The question `pending` (the day's waiting decision) as its window is told it.
@@ -252,6 +253,8 @@ static func __parley_view(repo: DataRepository, state: GameState, pending: Dicti
 	var battle := Battle.by_id(state, int(pending.get("battle_id", -1)))
 	if String(pending.get("step", "")) == BattleEnvoys.STEP:
 		return BattleEnvoysView.asked(repo, state, battle, pending)
+	if String(pending.get("step", "")) == BattleKingsRite.STEP:
+		return BattleRiteView.asked(repo, state, battle, pending)
 	var out := DecisionView.Parley.new()
 	var crown := BattleParley.crown_side(state, battle)
 	var called := String(pending.get("called", ""))
@@ -536,10 +539,10 @@ static func custody_observations(repo: DataRepository, state: GameState, realm: 
 		reading.holder_code = holder
 		reading.holder_label = Units.label_of(repo, holder, state, holder) if holder != "" else Msg.make("battle.prisoner.released")
 		reading.holder_realm = holder_realm
-		reading.holder_realm_label = repo.realm_label(holder_realm) if holder_realm != "" else ""
+		reading.holder_realm_label = repo.realm_named(holder_realm) if holder_realm != "" else ""
 		reading.captor_code = batch.captor_code
 		reading.origin_realm = batch.origin_realm
-		reading.origin_label = repo.realm_label(batch.origin_realm)
+		reading.origin_label = repo.realm_named(batch.origin_realm)
 		reading.count = batch.held()
 		reading.commoners = batch.commoners
 		reading.nobles = batch.nobles
@@ -605,7 +608,7 @@ static func prisoner_view(repo: DataRepository, state: GameState, realm: String)
 	while state.prisoner_proposals.has("prisoner-ui:%d" % next): next += 1
 	out.next_proposal_id = "prisoner-ui:%d" % next
 	for code: String in repo.kingdoms:
-		out.realm_labels[code] = repo.realm_label(code)
+		out.realm_labels[code] = repo.realm_named(code)
 	return out
 
 

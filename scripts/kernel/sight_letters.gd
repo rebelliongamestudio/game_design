@@ -29,7 +29,7 @@ static func __sighting_letter(repo: DataRepository, state: GameState, rows: Arra
 		var unit := String(row["unit"])
 		if Units.row(repo, foe, state) == null:
 			continue
-		var at := MapCoords.metres_to_pack(repo, Sight.unit_at_m(repo, state, foe))
+		var at := MapCoords.metres_to_pack(repo, Units.at_m(repo, state, foe))
 		if facts.is_empty():
 			first_at = at
 		var doing := MissiveLog.letter_words("scout_doing_stand", {})
@@ -50,9 +50,8 @@ static func __sighting_letter(repo: DataRepository, state: GameState, rows: Arra
 
 
 ## The label of the kingdom a unit serves (its own realm slot, not a fixed one).
-static func __realm_word(repo: DataRepository, state: GameState, code: String) -> String:
-	var k := Units.realm_of(repo, code, state)
-	return repo.realm_label(k)
+static func __realm_word(repo: DataRepository, state: GameState, code: String) -> Variant:
+	return repo.realm_named(Units.realm_of(repo, code, state))
 
 
 ## A unit's arm as a word ("foot", "horse", "guns"), a message.

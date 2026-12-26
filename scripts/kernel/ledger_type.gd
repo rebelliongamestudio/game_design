@@ -10,12 +10,11 @@ var label_one := ""              ## one of it, "Manor"
 var short_name := ""             ## a rule for a star's short name, or ""
 var instances := ""              ## the list LedgerResolvers reads its stars from; "" for a pool, one star
 var status := ""                 ## one of Ledger.STATUSES
-var milestone := ""              ## when a planned one comes
+var milestone := ""              ## the developers' code of the step that builds a planned one; no screen shows it
 var cluster := ""
 var fold_to := ""                ## the type its stars fold into from afar, or ""
 var star := ""                   ## "pool" or "instance"
 var hub := false
-var notes := ""                  ## what a planned one will be, for its card
 
 
 static func of(line: CsvLine) -> LedgerType:
@@ -33,11 +32,10 @@ static func of(line: CsvLine) -> LedgerType:
 	out.fold_to = line.text("fold_to")
 	out.star = line.text("star")
 	out.hub = line.flag("hub")
-	out.notes = line.text("notes")
 	return out
 
 
-## Whether the game has none of it yet: the LEDGER draws a ghost for it.
+## Whether the LEDGER has none of it yet: it stays out of the picture (Ledger.galaxy).
 func planned() -> bool:
 	return status == "planned"
 
