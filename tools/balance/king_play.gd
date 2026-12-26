@@ -464,14 +464,14 @@ func __besiege_the_seat() -> bool:
 	var s := __state()
 	if s.revolt == null or not s.revolt.is_open() or not ArmySieges.can_besiege(repo, s, __realm, s.revolt.seat):
 		return false
-	if s.regiments.keys().any(func(c: String) -> bool: return ArmyTasks.besieging(s, c) == s.revolt.seat):
+	var before := s.regiments.keys().filter(func(c: String) -> bool: return ArmyTasks.besieging(s, c) == s.revolt.seat)
+	if not before.is_empty():
 		__press_the_siege()
-		return true
 	__summon()
-	var ours := __ready_men()
+	var ours := __ready_men().filter(func(c: String) -> bool: return not c in before)
 	var at := MapManors.target_point_m(repo, HostMind.KIND_TOWN, s.revolt.seat)
-	if ours.is_empty() or __power(ours, "attack") <= __power(__foes_near(at), "defend"):
-		return false
+	if ours.is_empty() or before.is_empty() and __power(ours, "attack") <= __power(__foes_near(at), "defend"):
+		return not before.is_empty()
 	__ride_with(ours)
 	return __order(ActionRequest.make("ARMY_TASK", {"request_id": "siege %d" % s.absolute_day(), "kind": "siege",
 		"unit_codes": ours, "center_x_m": at.x, "center_y_m": at.y, "radius_m": 1000, "known_target_id": s.revolt.seat,
@@ -483,11 +483,32 @@ func __feed() -> void:
 	var s := __state()
 	for code: String in s.regiments.keys():
 		var days := ArmyStores.days_in_hand(s.regiments[code].supplies, ArmyStores.supply_use(repo, Units.row(repo, code, s), s))
-		if days >= FED_DAYS or (days >= FED_DAYS / 2.0 and SupplyLines.state_of(s, code) == SupplyLines.FLOWING):
+		var how := SupplyLines.state_of(s, code)
+		if days >= FED_DAYS or not HouseMen.is_kings(repo, s, code) or SupplyLines.home_town(repo, s, code) != "" \
+				or how in [SupplyLines.ORDERED, SupplyLines.RIDING, SupplyLines.FLOWING]:
 			continue
-		var offer := ArmyLetters.order_for(repo, s, code)
-		if offer != null and __may(offer.request):
-			__order(offer.request)
+		var town := __larder(code)
+		if town == "" or town == SupplyLines.town_of(s, code):
+			continue
+		var wagons := ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": town, "rate": 1000})
+		if __may(wagons):
+			__order(wagons)
+
+
+## The nearest town behind `code` whose road is open and whose stores feed it for a month; "" when there is none.
+func __larder(code: String) -> String:
+	var s := __state()
+	var use := ArmyStores.supply_use(repo, Units.row(repo, code, s), s)
+	var towns := SupplyLines.mark_ahead(repo, s, code, SupplyLines.eligibility(repo, s, code))
+	for town: String in SupplyLines.rear_order(repo, s, code, towns):
+		if not Msg.is_ok(towns[town]):
+			return ""
+		var stock := TownStores.stock_of(s, town)
+		if stock.crown + stock.lord + stock.house < use:
+			continue
+		if SupplyLines.cut_point(repo, s, SupplyLines.road_px(repo, s, code, town)).is_empty():
+			return town
+	return ""
 
 
 ## Half of the men before the seat make ladders; the town is stormed once the commander reckons his odds good.
