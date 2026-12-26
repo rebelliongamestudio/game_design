@@ -76,6 +76,7 @@ const TOGETHER_M := 20000      ## within this of one of them, regiments stand to
 const REBELS: Array[String] = ["char_lady_corina", "char_lord_edgar"]
 const FAR := 65                ## how far each who rises goes at least (commitment)
 const STORM_ODDS := 1300       ## per mille: with less the captain does not storm
+const FED_DAYS := 15           ## days in hand under which the captain sends a regiment wagons
 const MORALE := 40             ## under it a regiment is not sent into a fight
 
 var repo: DataRepository
@@ -86,6 +87,7 @@ var without: Array[String] = []
 var only: Array[String] = []
 ## The month a revolt begins in; 0 for none.
 var rising := 0
+var watch := Callable()
 
 var __realm := ""
 var __fork_months := 0  ## how long each answer of an event is tried on a copy (answers); 0 for a plain reign
@@ -186,6 +188,8 @@ func __reign(king: String, months: int, out: Dictionary) -> String:
 			return "stopped on day %d: %s" % [__state().absolute_day(), day.error]
 		__look()
 		__count_revolt()
+		if watch.is_valid():
+			watch.call(__state())
 		if not day.ticked:
 			__moved(before, "the days between")
 		if day.ticked:
@@ -256,6 +260,8 @@ func __rule(king: String) -> void:
 			"hard": __be_hard()
 			"asker": __order(ActionRequest.make("AID_ASK", {"occasion": "other"}))
 			"almoner": __order(ActionRequest.make("ROYAL_RELIEF"))
+	if king == "captain":
+		__feed()
 	if s.absolute_day() % WAR_EVERY == 0:
 		if king in ["steward", "gentle", "hard"]:
 			__defend()
@@ -466,6 +472,18 @@ func __besiege_the_seat() -> bool:
 	return __order(ActionRequest.make("ARMY_TASK", {"request_id": "siege %d" % s.absolute_day(), "kind": "siege",
 		"unit_codes": ours, "center_x_m": at.x, "center_y_m": at.y, "radius_m": 1000, "known_target_id": s.revolt.seat,
 		"encounter_policy": ""}))
+
+
+## Wagons for every regiment of his in the field that has none on their way and under FED_DAYS days in hand.
+func __feed() -> void:
+	var s := __state()
+	for code: String in s.regiments.keys():
+		var days := ArmyStores.days_in_hand(s.regiments[code].supplies, ArmyStores.supply_use(repo, Units.row(repo, code, s), s))
+		if days >= FED_DAYS or (days >= FED_DAYS / 2.0 and SupplyLines.state_of(s, code) == SupplyLines.FLOWING):
+			continue
+		var offer := ArmyLetters.order_for(repo, s, code)
+		if offer != null and __may(offer.request):
+			__order(offer.request)
 
 
 ## Half of the men before the seat make ladders; the town is stormed once the commander reckons his odds good.
