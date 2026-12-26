@@ -87,7 +87,7 @@ The arcs of §7 can be played into Year 3 and each comes to an ending; the scene
 |---|---|---:|---:|---|
 | Base loop, council core, ambient events | BG, Steps 1–2, EV | 12 | 95% | Handlers and tests in place; of CS-1.5's phases Guided and Assisted, which is all the prologue has |
 | Council politics | Steps 3–5, HE | 13 | 50% | The houses' purses, service, loans and gifts are built; Tomas's faction is built with the king's two orders against it. The debates are built, with their scene, and an empty seat is filled by an order; no blood feuds, no other faction (#1247) |
-| Chapter story | Steps 6, 7, 9 | 22 | 65% | Act I, Act II and Act III as far as the conspiracy, the hungry crowd's last scene (C0-38), the chapter's close (C0-40), the faction's stages 1–4 and the arcs' outcomes are built; C0-34, C0-35, stages 5–6, the cards' pictures are not (Steps 6, 7 and 9 name their issues) |
+| Chapter story | Steps 6, 7, 9 | 22 | 65% | Act I, Act II, Act III, the chapter's close (C0-40), the faction's six stages and the arcs' outcomes are built; the pictures of the scenes and of the cards are not (Steps 6, 7 and 9 name their issues) |
 | Military | Step 8 | 20 | 75% | The invasion, field battles with orders, tactics and envoys, the enemy's sieges, garrisons and raids are built. The player cannot besiege a town, and of the area tasks only the search is built |
 | Intelligence and LEDGER | L0, M1–M6 | 8 | 90% | Reports, belief, spies, missives; supply, workshop, governors, audit, industry and trade all execute, and the Spymaster can be set on one person (`COUNCIL_SYSTEM.md`, "The Spymaster's inquiry") |
 | 3D map look | AR-4, look route | 8 | 85% | The map, its towns, weather, day and night are built; five more town buildings (#1297), the castles (#1272) and new soldiers (#1306) are open |
@@ -171,7 +171,7 @@ Full design in `game_story/RANDOM_EVENTS.md`.
 - **CH-4** The chapter's title card on campaign start, after the opening narration.
 - **CH-5** Pacing guardrails in data: dwell minimums, forced escalation for an idle arc, and a deadline. The prologue's are `docs/design/PROLOGUE_ACTS.md` §2 and §5.2.
 
-*Status: in part. CH-1 (#1234): how each arc ends, and that none is open past month 36, is built (`ChapterArcs`, `data/story/chapter_arcs.csv`); how far each has come and what moved it is kept too (`arc_stages.csv`, `arc_moves.csv`). CH-5: the dwell times (`faction_escalation.csv`) and the deadline are built; the forced escalation from month 33 is not (#1233). CH-2: the chapter's close is built (C0-40), and its card and the lost game's wait for their pictures; the deposition's scene is not built (C0-35, #1233). CH-4: the title card is built and waits for its picture. CH-3 is built (`Chronicle`, PROLOGUE_ACTS.md §7.2); what the revolt moves joins it with the revolt (#1232). The opening narration from `game_story/chapter_0/game_start.md` is built; as moving pictures it is #1300.*
+*Status: in part. CH-1 (#1234): how each arc ends, and that none is open past month 36, is built (`ChapterArcs`, `data/story/chapter_arcs.csv`); how far each has come and what moved it is kept too (`arc_stages.csv`, `arc_moves.csv`). CH-5: the dwell times (`faction_escalation.csv`) and the deadline are built, and so is the forced escalation from month 33 (`forced_tick` in `factions.csv`). CH-2: the chapter's close is built (C0-40), and its card and the lost game's wait for their pictures; the deposition's scenes are built (C0-35). CH-4: the title card is built and waits for its picture. CH-3 is built (`Chronicle`, PROLOGUE_ACTS.md §7.2); what the revolt moves joins it with the revolt (#1232). The opening narration from `game_story/chapter_0/game_start.md` is built; as moving pictures it is #1300.*
 
 ### Step 7 — Faction stages 4–6, Tomas only
 
@@ -180,7 +180,7 @@ Full design in `game_story/RANDOM_EVENTS.md`.
 - **FS-3** Revolt (stage 5) is fought on the map, as the invasion is (RD-1), not settled by a formula: the rebels' provinces defect, their units take the field against the crown, and the simulation decides it. A lost revolt leads to deposition (stage 6). What this needs is in `docs/design/PROLOGUE_ACTS.md` §7.3. Every threshold telegraphed at stage 4+ through the Chronicle and minister warnings.
 - **FS-4** Deposition = game over with an authored scene (C0-35). All existing counters (CS-5.3) plus `CHARACTER_PUNISH` (arrest/exile) remain the player's tools; crushing, marginalizing, or genuinely reconciling Tomas are all valid arc resolutions (`docs/design/PROLOGUE_ACTS.md` §1a).
 
-*Status: in part. FS-1: `stage_cap` stands in `data/council/factions.csv`, and Tomas's faction may go as far as stage 4. FS-2 is built (`FactionSystem`, C0-32, #1145): nobody tells the king of the conspiracy until somebody has found it out. Not built: FS-3, the revolt on the map (#1232, #1233), and of FS-4, deposition (#1233); arrest and exile are built (`Punishments`).*
+*Status: in part. FS-1: `stage_cap` stands in `data/council/factions.csv`, and Tomas's faction may go as far as stage 5 by its power. FS-2 is built (`FactionSystem`, C0-32, #1145): nobody tells the king of the conspiracy until somebody has found it out. FS-3 is built (`Revolts`, C0-34); how it looks on the map and how hard it is are still measured (#1232). FS-4 is built: deposition (C0-35), arrest and exile (`Punishments`).*
 
 ### Step 8 — Raid defense
 
