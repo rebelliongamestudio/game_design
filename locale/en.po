@@ -102,6 +102,9 @@ msgstr "W"
 msgid "army.facing"
 msgstr "{point} ({bearing}°)"
 
+msgid "army.folio.besieging"
+msgstr "Besieging {town}"
+
 msgid "army.folio.heading_for"
 msgstr "{mark} — the ranks are {band}"
 
@@ -1396,6 +1399,9 @@ msgstr "Stance"
 msgid "card.field.battle_stance"
 msgstr "Battle stance"
 
+msgid "card.field.besieged_by"
+msgstr "Besieged by"
+
 msgid "card.field.buildings"
 msgstr "Buildings"
 
@@ -1546,6 +1552,18 @@ msgstr "Sells for"
 
 msgid "card.field.serving"
 msgstr "Serving you"
+
+msgid "card.field.siege_days"
+msgstr "For"
+
+msgid "card.field.siege_ladders"
+msgstr "Ladders"
+
+msgid "card.field.siege_walls"
+msgstr "Walls"
+
+msgid "card.field.siege_ways"
+msgstr "Ways in"
 
 msgid "card.field.sighted"
 msgstr "Sighted"
@@ -1925,6 +1943,18 @@ msgstr[1] "{n} serving"
 
 msgid "card.settling"
 msgstr " (settling in, {pct}%)"
+
+msgid "card.siege.days"
+msgstr "{days_as_days}"
+
+msgid "card.siege.ladders"
+msgstr "{percent} per cent made"
+
+msgid "card.siege.ladders_ready"
+msgstr "made"
+
+msgid "card.siege.ways"
+msgstr "{closed} of {ways} closed"
 
 msgid "card.signed"
 msgstr "{figure_signed}"
@@ -5566,6 +5596,9 @@ msgstr "The Ranks"
 
 msgid "data.card_section.realm.label"
 msgstr "The Realm"
+
+msgid "data.card_section.siege.label"
+msgstr "The Siege"
 
 msgid "data.card_section.stores.label"
 msgstr "War Stores"
@@ -19414,6 +19447,9 @@ msgstr "{name} Shire"
 msgid "map.province_form.tribe"
 msgstr "{name} Tribe"
 
+msgid "map.realm.rebels.label"
+msgstr "Rebel Lords"
+
 msgid "map.realm_form.empire"
 msgstr "Empire of {name}"
 
@@ -21784,6 +21820,30 @@ msgstr "their host was beaten in the field and the town they mustered at taken"
 msgid "revolt.reason.towns_lost"
 msgstr "the rebels hold too much of the realm"
 
+msgid "siege.buys.crews"
+msgstr "crews for {crewed} of {have} guns and engines"
+
+msgid "siege.buys.engine"
+msgstr "an engine in {days_as_days}, {gold} gold each"
+
+msgid "siege.buys.ladders"
+msgstr "ready in {days_as_days}"
+
+msgid "siege.buys.ladders_ready"
+msgstr "ready"
+
+msgid "siege.buys.no_guns"
+msgstr "no guns or engines yet"
+
+msgid "siege.buys.no_walls"
+msgstr "no walls here"
+
+msgid "siege.buys.nothing"
+msgstr "nobody at work"
+
+msgid "siege.buys.ways"
+msgstr "men for {closed} of the {ways} ways"
+
 msgid "siege.history.alloc_cut"
 msgstr "siege of {town} down to {men} men: {tactic} cut from {from} to {to}"
 
@@ -21807,6 +21867,12 @@ msgstr "{raider_realm}'s {role} host"
 
 msgid "siege.host_rebels"
 msgstr "the rebels' host"
+
+msgid "siege.page.riding_plan"
+msgstr "A new division of the men is on the road."
+
+msgid "siege.page.riding_storm"
+msgstr "The order to storm is on the road."
 
 msgid "siege.reason.liberated"
 msgstr "liberated: {by} retook {town} from {occupier}"
@@ -23811,6 +23877,36 @@ msgstr "Side"
 msgid "ui.scene.war_room.war_plan_name.margin.nameedit.placeholder_text"
 msgstr "Its name"
 
+msgid "ui.scene.war_room.war_siege_orders.idle.text"
+msgstr "Without work: 40 of 1,840 men"
+
+msgid "ui.scene.war_room.war_siege_orders.riding.text"
+msgstr "The order to storm is on the road."
+
+msgid "ui.scene.war_room.war_siege_orders.siegebuttons.divide.text"
+msgstr "Divide the men so"
+
+msgid "ui.scene.war_room.war_siege_orders.siegebuttons.lift.text"
+msgstr "Lift the siege"
+
+msgid "ui.scene.war_room.war_siege_orders.siegebuttons.storm.text"
+msgstr "Storm the town"
+
+msgid "ui.scene.war_room.war_siege_orders.siegequote.text"
+msgstr "2 gold filing + 3 gold courier. Takes effect when the courier arrives."
+
+msgid "ui.scene.war_room.war_siege_orders.siegetitle.text"
+msgstr "The siege of Hallow Ford"
+
+msgid "ui.scene.war_room.war_siege_orders.stands.text"
+msgstr "We are 1,840 fit men before the town. We hold 2 of the 4 ways into the town. Its walls are whole."
+
+msgid "ui.scene.war_room.war_siege_orders.works.workproto.buys.text"
+msgstr "ready in 8 days"
+
+msgid "ui.scene.war_room.war_siege_orders.works.workproto.work.text"
+msgstr "the ladders"
+
 msgid "ui.scene.war_room.war_tool_roll.row.sides.ours.arrow.tooltip_text"
 msgstr "Arrow (1): select our regiments, then draw their march — the route follows the stroke"
 
@@ -24466,6 +24562,12 @@ msgstr "Sheet {id} · {name}"
 
 msgid "ui.war.sheet_plain"
 msgstr "Sheet {id}"
+
+msgid "ui.war.siege.idle"
+msgstr "Without work: {idle} of {men} men"
+
+msgid "ui.war.siege.title"
+msgstr "The siege of {town}"
 
 msgid "ui.war.supply_from"
 msgstr "from {name} · {sheet}"

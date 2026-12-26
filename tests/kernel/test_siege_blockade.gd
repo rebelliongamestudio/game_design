@@ -136,6 +136,31 @@ func test_too_few_men_close_no_entry() -> void:
 	assert_true(SiegeGround.deployed_at(repo, s, f["unit"], f["town"]), "and still besieges the town")
 
 
+## The clearance keeps a besieger off a garrison farther than a road entry lies from the town.
+func test_a_way_into_a_garrisoned_town_is_shut_beside_it() -> void:
+	var siege := CrownSiege.new("walls")
+	siege.besiege([siege.near, siege.far])
+	siege.until_open()
+	# on the side away from the next town, whose regiment would meet it on the road
+	Play.place(siege.repo, siege.state, siege.far, Play.town_m(siege.repo, siege.town) + Vector2i(-8800, 0), ArmySystem.ORDER_GARRISON)
+	siege.day()
+	var rec := siege.record()
+	var seated := ArmySeats.seat_of(siege.repo, siege.state, siege.town)
+	assert_true(CampSlots.clearance_on(siege.repo))
+	assert_ne(seated, "", "its militia holds the town's seat")
+	var roads := rec.entries.values().filter(func(entry: Siege.Entry) -> bool: return entry.closed_by != "" and entry.group != Siege.COUNTRYSIDE)
+	assert_eq([rec.closed_ways(), roads.size()], [2, 1], "a regiment on a road, the other in the open country")
+	if roads.is_empty():
+		return
+	var way: Siege.Entry = roads[0]
+	var at := siege.state.regiments[way.closed_by].at()
+	assert_true(MapCoords.within_m(at, Vector2i(way.x_m, way.y_m), int(siege.repo.bal("siege_entry_reach_m"))), "within reach of the way")
+	assert_true(SiegeGround.deployed_at(siege.repo, siege.state, way.closed_by, siege.town), "and still before the town")
+	var arm := Units.arm_of(siege.repo, Units.row(siege.repo, way.closed_by, siege.state))
+	assert_true(CampSlots.is_clear(siege.repo, ArmyGround.held_taken(siege.repo, siege.state, way.closed_by), at,
+		CampSlots.arm_radius(siege.repo, arm)), "clear of everybody")
+
+
 func test_a_held_entry_stays_with_its_unit() -> void:
 	var f := _foreign()
 	var s: GameState = f["s"]
@@ -400,7 +425,7 @@ func test_a_garrison_shut_in_reaches_a_road_only_by_a_way_out() -> void:
 			s.foes.erase(code)
 	var guards := ArmyGround.defenders_of(repo, s, town)
 	assert_gt(guards.size(), 0, "the town has raised its men")
-	assert_eq(SiegeGround.shut_in(repo, s).keys(), guards)
+	assert_eq(ArmyGround.shut_in(repo, s).keys(), guards)
 	assert_eq(SupplyLines.cut_point(repo, s, _road_in(town)).get("by"), raider, "the way beside the road is open")
 	Siege.edit_of(s, f["id"]).close_entries({"zz_road": f["unit"]})
 	assert_eq(SupplyLines.cut_point(repo, s, _road_in(town)), {}, "the way is shut: they reach no road")
@@ -417,37 +442,35 @@ func test_a_garrison_shut_in_reaches_a_road_only_by_a_way_out() -> void:
 	assert_eq(SupplyLines.cut_point(repo, s, _road_in(town)).get("by"), raider, "with nobody before the town they come out")
 
 
-## One way leads into the town, the besiegers hold it, and their food comes by it, past the garrison.
+## A month of the besieger's meals and wagons, past a garrison whose ways out are shut; then one is opened.
 func test_a_siege_with_a_supply_line_keeps_its_food() -> void:
-	var siege := CrownSiege.new("walls")
-	repo = siege.repo
-	var s := siege.state
-	repo.balance["supply_point_max_days"] = 100.0
-	repo.siege_entries[Siege.COUNTRYSIDE] = 0
-	var ways := SiegeBlockade.entries_of(repo, siege.town)
-	var roads: Array = ways.keys().filter(func(e: String) -> bool: return e != Siege.COUNTRYSIDE)
-	roads.sort_custom(func(a: String, b: String) -> bool:
-		return Vector2(Vector2i(ways[a].x_m, ways[a].y_m) - s.regiments[siege.near].at()).length() \
-			< Vector2(Vector2i(ways[b].x_m, ways[b].y_m) - s.regiments[siege.near].at()).length())
-	for other: String in roads.slice(1):
-		repo.routes.erase(other)
-	siege.besiege([siege.near, siege.far])
-	siege.until_open()
-	for _i: int in 5:
-		if siege.record().entries[roads[0]].closed_by == siege.near:
-			break
-		siege.day()
-	assert_eq(siege.record().entries[roads[0]].closed_by, siege.near, "it holds the way in")
-	assert_gt(ArmyGround.defenders_of(repo, s, siege.town).size(), 0)
-	var towns := SupplyLines.mark_ahead(repo, s, siege.near, SupplyLines.eligibility(repo, s, siege.near))
-	var from := String(SupplyLines.rear_order(repo, s, siege.near, towns)[0])
-	assert_true(Msg.is_ok(towns[from]))
+	var f := _foreign()
+	var s: GameState = f["s"]
+	var unit := String(f["unit"])
+	repo.balance["supply_point_max_days"] = 1000.0
+	var raider := repo.resolve_realm("raider_realm")
+	repo.pack_stances["%s>%s" % [repo.resolve_realm("player_realm"), raider]] = "Enemy"
+	ForeignRealm.edit_of(s, raider).band = "Enemy"
+	var guards := ArmyGround.defenders_of(repo, s, f["town"])
+	assert_gt(guards.size(), 0)
+	for code: String in s.foes.keys():
+		if not code in guards:
+			s.foes.erase(code)
+	var towns := SupplyLines.mark_ahead(repo, s, unit, SupplyLines.eligibility(repo, s, unit))
+	var from := String(SupplyLines.rear_order(repo, s, unit, towns)[0])
+	assert_eq(towns[from], Msg.ok())
 	TownStores.add(s, from, "crown", 100000)
-	s.supply_lines[siege.near] = SupplyLines.new_record(from, 1000, 1)
-	SupplyLine.edit_of(s, siege.near).state = SupplyLines.FLOWING
-	var use := ArmyStores.supply_use(repo, Units.row(repo, siege.near, s), s)
-	Regiment.edit_of(s, siege.near).supplies = use / 3
+	s.supply_lines[unit] = SupplyLines.new_record(from, 1000, 1)
+	SupplyLine.edit_of(s, unit).state = SupplyLines.FLOWING
+	var reg := Units.row(repo, unit, s)
+	@warning_ignore("integer_division")
+	Regiment.edit_of(s, unit).supplies = ArmyStores.supply_use(repo, reg, s) / 2
+	Siege.edit_of(s, f["id"]).close_entries({"zz_road": unit, "zz_trail": unit})
 	for _i: int in 30:
-		siege.day()
-		assert_eq(SupplyLines.state_of(s, siege.near), SupplyLines.FLOWING, "day %d" % _i)
-	assert_gt(s.regiments[siege.near].supplies, 0, "ten days' food has lasted a month")
+		SupplyLines.day_step(repo, s)
+		ArmyStores.eat_day(repo, s)
+	assert_eq(SupplyLines.state_of(s, unit), SupplyLines.FLOWING)
+	assert_gt(s.regiments[unit].supplies, 0, "half a month's food has lasted the month")
+	Siege.edit_of(s, f["id"]).close_entries({})
+	SupplyLines.day_step(repo, s)
+	assert_eq(SupplyLines.state_of(s, unit), SupplyLines.CUT, "by the way out")

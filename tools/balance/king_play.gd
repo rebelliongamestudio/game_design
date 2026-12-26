@@ -816,10 +816,18 @@ func __full_row() -> Dictionary:
 		laws[law] = LawSystem.decreed(repo, s, law)
 	var out := __figures()
 	out.merge({"laws": laws, "men": men, "owed": owed, "wages": ArmyPay.month_bill(repo, s), "court": court, "houses": houses,
-		"factions": stages, "battles": __tally(), "towns_lost": s.town_losses.size(), "towns_held_by_foes": __held.size(),
+		"factions": stages, "revolt": __revolt(), "battles": __tally(), "towns_lost": s.town_losses.size(), "towns_held_by_foes": __held.size(),
 		"towns_back": __turns.filter(func(t: String) -> bool: return "given back" in t).size(),
 		"plundered": __plundered.size(), "men_lost": __men_lost.duplicate()})
 	return out
+
+
+## The revolt so far: "none", "open", or how it ended (Revolt.verdict).
+func __revolt() -> String:
+	var revolt := __state().revolt
+	if revolt == null:
+		return "none"
+	return "open" if revolt.is_open() else revolt.verdict
 
 
 func __tally() -> Dictionary:
@@ -901,7 +909,7 @@ func __count_revolt() -> void:
 		__revolt.get_or_add("trace", []).append("d%d %s | told %d %d men, siege %s odds %d, in it %d | seat %s men %d food %s | foe %s %d | houses %d left %d" % [
 			__state().absolute_day(), "unfed %d" % ours.filter(func(c: String) -> bool: return __state().regiments[c].supplies <= 0).size(), ours.size(), __fit(ours), id if id == "" else str(__state().sieges[id].units.size()), SiegeStorm.known_odds(repo, __state(), id) if id != "" else 0,
 			__fit(ArmyGround.defenders_of(repo, __state(), seat)), MapOwnership.town_holder(repo, __state(), seat), __fit(ArmyGround.defenders_of(repo, __state(), seat)), "",
-			__state().ai_hosts[war.host].mode, __fit(ArmySystem.live_regiments(repo, __state(), war.host)), war.houses.size(), RevoltClock.days_left(repo, __state())])
+			__state().ai_hosts[war.host].mode if __state().ai_hosts.has(war.host) else "gone", __fit(ArmySystem.live_regiments(repo, __state(), war.host)), war.houses.size(), RevoltClock.days_left(repo, __state())])
 	__revolt["left"] = RevoltClock.days_left(repo, __state())
 	if not war.is_open():
 		__revolt.merge({"verdict": war.verdict, "why": Msg.key_of(war.reason), "day": __state().absolute_day()}, true)
