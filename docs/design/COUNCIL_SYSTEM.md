@@ -4,8 +4,8 @@
 > seats, the concern scan, suggestions, opinion drift, tone and promises,
 > the relationship graph's shocks and healing, the rivals and friends that
 > form by themselves, the council debates, the order that fills an empty seat,
-> the random events, and Tomas's faction as far as conspiracy.
-> **Not yet built:** scaffolding decay,
+> the random events, the council's help by phases, and Tomas's faction as far as conspiracy.
+> **Not yet built:** the third phase of the council's help,
 > factions that form by themselves, the revolt and deposition,
 > assassination, aging and succession — those sections below are design
 > intent, marked where they stand; PRD §6 names the issue of each. Time: a tick
@@ -20,7 +20,8 @@ Right now the loop is: player types → parse → execute → narrate. Adding th
 the clock runs day by day; the 30th day's end is the tick (the month's settlement)
   → [KERNEL] concern scan: which metrics crossed a threshold in whose domain
   → [KERNEL] advisor heuristics generate concrete suggested actions
-  → [KERNEL] event roll — an event waits with the councillor who brings it; the clock runs on
+  → [KERNEL] event roll — one of the main story opens by itself and the clock stands until it is
+       answered; an ambient one waits with the councillor who brings it, and the clock runs on
   → [TEMPLATES] ministers voice their concerns and pitch their suggestions
        (trait-tinted lines from data/council/templates.csv, no API call)
   → PLAYER responds on the talk sheet — click a suggestion, or type freely
@@ -114,7 +115,7 @@ A minister's button is never the only way to an order: what he proposes can be g
 | A faction's demand granted, or a member bought away | the faction's page, and the letter about it |
 | Drilling the army (`LEVY_RAISE`) | the menu of any land regiment of the realm; it is the whole army that drills |
 | A granary (`BUILD_ECONOMIC`) | the card of any province of the realm; it fills the stores of the whole realm |
-| A road (`BUILD_ECONOMIC`) | none yet: it brings the realm nothing (#1656) |
+| A road (`BUILD_ECONOMIC`) | the card of the province it is built in (`MANOR_SYSTEM.md`, "A province's road") |
 | The Spymaster's whisperers (`SPY_MISSION`) | his own page |
 | Filling a seat (`RECRUIT_COURTIER`) | the empty chair in the council's row by the seal, shown while somebody can be asked to it |
 
@@ -122,18 +123,21 @@ A minister's button is never the only way to an order: what he proposes can be g
 
 ## Scaffolding decay
 
-*Not yet built.* Today every month's concerns produce up to three
-suggestions (concern-driven first, then the standing menu), with no
-phase change over the years. The court shows them until the next month
-closes, whatever talks come between, and greys out the ones already ordered.
+The council teaches in the first year and helps less as the king learns.
 
-| Phase | Ticks | Behaviour |
+| Phase | Months | What the ministers do |
 |---|---|---|
-| **Guided** | Year 1 (months 1–12) | Chancellor opens every tick. 2–3 suggestions with explicit numbers and a plain-language explanation of the trade-off. After execution, explains what moved and why. |
-| **Assisted** | Years 2–5 | Ministers raise concerns but don't pre-fill parameters. "Grain stores are thin going into winter." Player decides the response. |
-| **Independent** | Year 5+ | Ministers speak only on threshold breaches, on disagreement, and when asked via `COUNCIL_CONSULT`. |
+| **Guided** | 1 to 12 | Every month's concerns bring up to three proposals, each an order with its numbers and its trade-off, a button each: those that answer a concern first, then the standing menu. |
+| **Assisted** | from 13 | They raise the same concerns ("Grain stores are thin going into winter") and propose nothing: the order is the king's to find, and every order has a place of its own. |
+| **Independent** | from year 5, *not built* | They speak only on threshold breaches, on disagreement, and when asked via `COUNCIL_CONSULT`. |
 
-Player-overridable in settings. Some people will want Guided forever; let them.
+The phases are the rows of `data/council/council_phases.csv`; `CouncilPhase` says which one it is, from the month and from the one the king keeps. `SuggestionGenerator` proposes nothing in a phase whose row does not propose. `ConcernScanner` does not ask for the phase: the same realm has the same concerns in all of them. In the month in which the council stops proposing, its summary says so.
+
+**The king can keep Guided for ever**, or let it follow the months again: a row of the pause menu. The choice belongs to the reign and is saved with it (`GameState.council_phase_kept`), because it changes what the council proposes. Kept after the first year, the proposals come with the next month's close; let go, those of the month leave at once.
+
+In a phase that proposes, the court shows a month's proposals until the next month closes, whatever talks come between, and greys out the ones already ordered.
+
+*Not built:* what Guided says after an order, to explain what moved and why.
 
 ## Character model
 
