@@ -113,7 +113,7 @@ var __hosts := {}      ## host -> its modes and targets as they changed, with th
 var __events: Array[String] = []
 var __missed: Array[String] = []  ## the bond's lines that failed
 var __ending := ""
-var __revolt := {}     ## how the revolt went (__rise, __count_revolt); {} for none
+var __uprising := {}     ## how the revolt went (__rise, __count_revolt); {} for none
 
 
 func _init(data: DataRepository) -> void:
@@ -136,7 +136,7 @@ func play(king: String, seed_value: int, months: int) -> Dictionary:
 		"month": [], "year": {}, "gold": {}}
 	out["error"] = __reign(king, months, out)
 	out.merge({"orders": __orders, "battles": __tally(), "fights": __fights, "men_lost": __men_lost, "war": __war, "turns": __turns, "events": __events,
-		"why": __why, "minds": __minds(), "hosts": __hosts, "ending": __ending, "missed": __missed, "revolt": __revolt, "state": JSON.stringify(__state().to_dict()).sha256_text().left(16)})
+		"why": __why, "minds": __minds(), "hosts": __hosts, "ending": __ending, "missed": __missed, "revolt": __uprising, "state": JSON.stringify(__state().to_dict()).sha256_text().left(16)})
 	return out
 
 
@@ -205,7 +205,7 @@ func __reign(king: String, months: int, out: Dictionary) -> String:
 				out["year"][str(month)] = __full_row()
 				out["gold"][str(month)] = __gold
 				__gold = {}
-		if __revolt.get("verdict", "") != "":
+		if __uprising.get("verdict", "") != "":
 			out["year"][str(month)] = __full_row()
 			return ""
 	return ""
@@ -227,7 +227,7 @@ func __begin() -> void:
 	__events = []
 	__missed = []
 	__ending = ""
-	__revolt = {}
+	__uprising = {}
 
 
 func __state() -> GameState:
@@ -875,9 +875,9 @@ func __rise(state: GameState) -> void:
 		FactionSystem.join(state, faction, who, FAR, "a rising")
 	var before := state.regiments.size()
 	if not Revolts.open(repo, state, faction):
-		__revolt = {"verdict": "nobody rose", "why": "", "day": state.absolute_day()}
+		__uprising = {"verdict": "nobody rose", "why": "", "day": state.absolute_day()}
 		return
-	__revolt = {"from": state.absolute_day(), "seat": state.revolt.seat, "houses": state.revolt.houses.size(),
+	__uprising = {"from": state.absolute_day(), "seat": state.revolt.seat, "houses": state.revolt.houses.size(),
 		"men": __fit(ArmySystem.live_regiments(repo, state, state.revolt.host)), "gone": before - state.regiments.size(),
 		"crown": __fit(state.regiments.keys()), "invaders": __invaders(state), "verdict": "", "why": "", "taken": []}
 
@@ -895,24 +895,24 @@ func __fit(codes: Array) -> int:
 ## The revolt's day: towns its host or the invaders hold, and its end.
 func __count_revolt() -> void:
 	var war := __state().revolt
-	if war == null or __revolt.is_empty() or __revolt["verdict"] != "":
+	if war == null or __uprising.is_empty() or __uprising["verdict"] != "":
 		return
 	for town: String in __state().occupations:
 		var by := __state().occupations[town]
 		var line := "%s by %s" % [town, by.occupier]
-		if by.occupier != __realm and not line in __revolt["taken"]:
-			__revolt["taken"].append(line)
+		if by.occupier != __realm and not line in __uprising["taken"]:
+			__uprising["taken"].append(line)
 	if __state().absolute_day() % 10 == 0:
 		var seat := war.seat
 		var id := Siege.of_town(__state(), seat)
 		var ours := __state().regiments.keys().filter(func(c: String) -> bool: return ArmyTasks.besieging(__state(), c) == seat)
-		__revolt.get_or_add("trace", []).append("d%d %s | told %d %d men, siege %s odds %d, in it %d | seat %s men %d food %s | foe %s %d | houses %d left %d" % [
+		__uprising.get_or_add("trace", []).append("d%d %s | told %d %d men, siege %s odds %d, in it %d | seat %s men %d food %s | foe %s %d | houses %d left %d" % [
 			__state().absolute_day(), "unfed %d" % ours.filter(func(c: String) -> bool: return __state().regiments[c].supplies <= 0).size(), ours.size(), __fit(ours), id if id == "" else str(__state().sieges[id].units.size()), SiegeStorm.known_odds(repo, __state(), id) if id != "" else 0,
 			__fit(ArmyGround.defenders_of(repo, __state(), seat)), MapOwnership.town_holder(repo, __state(), seat), __fit(ArmyGround.defenders_of(repo, __state(), seat)), "",
 			__state().ai_hosts[war.host].mode if __state().ai_hosts.has(war.host) else "gone", __fit(ArmySystem.live_regiments(repo, __state(), war.host)), war.houses.size(), RevoltClock.days_left(repo, __state())])
-	__revolt["left"] = RevoltClock.days_left(repo, __state())
+	__uprising["left"] = RevoltClock.days_left(repo, __state())
 	if not war.is_open():
-		__revolt.merge({"verdict": war.verdict, "why": Msg.key_of(war.reason), "day": __state().absolute_day()}, true)
+		__uprising.merge({"verdict": war.verdict, "why": Msg.key_of(war.reason), "day": __state().absolute_day()}, true)
 
 
 func __count_battle(id: String, record: BattleRecord) -> void:
