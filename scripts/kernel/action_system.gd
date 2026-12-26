@@ -131,6 +131,8 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 			return ActionValidators.validate_task(data, req, state, task_target_observed)
 		"ARMY_TASK", "ARMY_TASK_CANCEL":
 			return ActionValidators.validate_army_task(data, req, state)
+		"SIEGE_PLAN", "SIEGE_ASSAULT":
+			return ActionValidators.validate_siege(data, req, state)
 		"BATTLE_FORMATION":
 			return ActionValidators.validate_formation(data, req, state)
 		"ARMY_STANCE":
@@ -313,6 +315,13 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 				return LordGoods.refused_amount(data, state, sold_metric(req), pool, gold)
 		"GOODS_GIVE":
 			return LordGoods.refusal(data, state, req)
+		"TOWN_WALL":
+			var why := TownWalls.refusal(data, state, String(req.params.get("town", "")))
+			if not Msg.is_ok(why):
+				return why
+			var price := int(data.bal("town_wall_gold"))
+			if Purses.available_gold(state) < price + needs:
+				return Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": price})
 		"ROYAL_RELIEF":
 			var relief := int(data.bal("relief_gold"))
 			if Purses.available_gold(state) < relief + needs:
@@ -729,7 +738,17 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			var what := Msg.make("outcome.carry.area_recall") if req.action_code == "ARMY_TASK_CANCEL" \
 				else Msg.make("outcome.carry.area_task", {"kind": task.label(data)})
 			for code in issued.units:
+				if req.action_code == "ARMY_TASK" and state.war_drafts.erase(code):
+					effects.append(Effect.Note.new("war_draft", Msg.make("outcome.army.draft_set_aside", {"regiment": code})))
 				_send_courier(state, effects, code, CourierOrder.AreaWarrant.new(issued.id, issued.revision), what)
+		"SIEGE_PLAN":
+			var town := String(req.params["town"])
+			_send_courier(state, effects, SiegeOrders.commander(data, state, town),
+				CourierOrder.SiegePlan.new(town, SiegeTactics.whole(req.params["alloc"])), Msg.make("outcome.carry.siege_plan", {"town": town}))
+		"SIEGE_ASSAULT":
+			var town := String(req.params["town"])
+			_send_courier(state, effects, SiegeOrders.commander(data, state, town), CourierOrder.Assault.new(town),
+				Msg.make("outcome.carry.siege_assault", {"town": town}))
 		"ARMY_STANCE":
 			var code := String(req.params["regiment"])
 			var stance := String(req.params["stance"])
@@ -925,6 +944,11 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			GoodsFactor.take_in(state, pool, gold)
 		"GOODS_GIVE":
 			effects.append_array(LordGoods.give(data, state, req))
+		"TOWN_WALL":
+			var town := String(req.params["town"])
+			_apply(state, effects, "treasury", -data.bal("town_wall_gold"), Msg.make("outcome.wall.paid", {"town": town}))
+			TownWalls.begin(data, state, town)
+			effects.append(Effect.Note.new("town", Msg.make("outcome.wall.begun", {"town": town, "days": state.town_walls[town].days})))
 		"ROYAL_RELIEF":
 			_apply(state, effects, "treasury", -data.bal("relief_gold"), Msg.make("outcome.relief.paid"))
 			_apply(state, effects, "peasant_contentment", data.bal("relief_contentment"), Msg.make("outcome.relief.thanked"))

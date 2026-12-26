@@ -99,9 +99,9 @@ erDiagram
 
 | 域 | 表（行数） | 说明 |
 | --- | --- | --- |
-| 根目录（手工） | `map_info`（5）、`realm_bindings`（8）、`house_bindings`（7）、`landless_realms`（1）、`command_bindings`（1）、`realm_name_styles`（8，各国地名的风格）、`place_names`（4,710，由 `tools/map_import/name_places.py` 按风格生成的地名）、`place_name_overrides`（手写的名字，最后生效）、可选 `arms_bindings` | 开局没有土地、导出里也没有的王国写在 `landless_realms`（叛军 `rebel_realm`）；把故事里的 `{player_realm}` 等槽位绑到具体王国；把宫廷家族绑到省份；`command_bindings` 说故事里的一片军区（`western`）是哪几个省。**导入器从不写它们** |
+| 根目录（手工） | `map_info`（5）、`realm_bindings`（8）、`house_bindings`（7）、`command_bindings`（1）、`realm_name_styles`（8，各国地名的风格）、`place_names`（4,710，由 `tools/map_import/name_places.py` 按风格生成的地名）、`place_name_overrides`（手写的名字，最后生效）、可选 `arms_bindings` | 把故事里的 `{player_realm}` 等槽位绑到具体王国；把宫廷家族绑到省份；`command_bindings` 说故事里的一片军区（`western`）是哪几个省。**导入器从不写它们** |
 | `geography/` | `cells`（4,833）、`vertices`（9,892）、`biomes`（13）、`coasts`、`rivers`（180）、`routes`（557）、`markers` | 地形本身。格子就是地面，没有渲染图 |
-| `political/` | `kingdoms`（7）、`provinces`（203）、`burgs`（684）、`manors`（3,500）、`borders`、`province_borders`（212）、`diplomacy` | 开局的政治格局。**开局**归属，之后的变化在状态层 |
+| `political/` | `kingdoms`（7）、`provinces`（203）、`burgs`（684）、`manors`（3,500）、`borders`、`province_borders`（212）、`diplomacy`、`landless_realms`（1，手工） | 开局的政治格局。开局没有土地、导出里也没有的王国写在 `landless_realms`（叛军 `rebel_realm`），导入器不写它；它的名字各语言各有一条译文。**开局**归属，之后的变化在状态层 |
 | `economy/` | `provinces`（人口）、`burgs`、`goods`（71）、`production`（5,061）、`markets`（27）、`market_goods`（1,917）、`deals`（10,815）、`kingdoms` | 人口、城镇产出、市场、贸易流 |
 | `military/` | `kingdoms`、`regiments`（82）、`unit_types`、`raid_hosts`（3，手工维护） | 开局兵力；`raid_hosts` 是入侵的两波大军（`camp_day`：各团离开驻地、到集结地扎营的那天；`appear_day`、`role`，以及 `stays_if_flag`：出发那天若该故事旗已立，这支大军永远留在集结地，`ForeignCourts.keeps_home`） |
 | `society/` | `cultures`、`religions`、`zones` | 文化、宗教、区域 |
@@ -143,6 +143,7 @@ erDiagram
 | `king_state.battle_untold` | battle id → 事件数组（按天；国王不在场的日子带 `unseen`） | 一场战斗自上一封战报以来发生、还没有写进信里的事；写进下一封信或战斗消失后清除 | `BattleLetters.route` | 是 |
 | `forage_stripped`、`grievance`、`conduct_marks` | 省 → ‰ / 王国 → 点数 / 键 → 月份 | 被就地征粮刮薄的省、劫掠积下的怨恨（目前只显示）、每月一次的标记；部队另有 `forage`、`forage_days`、`deserted`、`desert_rem` | `ArmyConduct` | 是 |
 | `town_stock` | burg → `TownStock`（crown、lord、house，整补给单位） | 各己方城镇自己的战略物资库存；`metrics.strategic` / `lord_strategic` 是 crown / lord 两项之和折成的金 | `TownStores`（月末存入、`reconcile`）、`SupplyLines`（每日扣减） | 是 |
+| `town_walls` | burg → `TownWall`（`begun`、`days`，有值才写 `done`、`built`） | 只有王室花钱筑墙的城镇：何时下令、要多少天、已干多少天、哪天建成（没建成为 0）；其余城镇的城防由地图包决定。城镇易手后这一条仍在。旧存档缺此字段时为空表 | `TownWalls`（`TOWN_WALL` 命令、每天的工程） | 是 |
 | `supply_lines` | regiment code → {town, rate, state, 月计数…} | 每支部队至多一条补给线（ordered / riding / flowing / cut） | `SupplyLines`、补给命令送达 | 是 |
 | `couriers` / `next_courier_id` | `Courier` 的数组 | 路上的信使（编号越大命令越新） | `CourierSystem`、`CourierArrivals` | 是 |
 | `missives` / `next_missive_id` | `Missive` 的数组（见 `KERNEL_INTERNALS.md` §4） | 收到的信：回执、月报、密探报告、审计；一封信可带 `actions`（它提供的命令 `{action_code, params, label}`，屏幕按当时的状态校验后画成按钮）；元帅的信（补给、逃亡、劫掠）带 `about`（`<事件>@<城镇、省或军团>`），补给信的命令按读信时的状态现算；还没核对的约定那一页带 `bond`（`{branches, due_tick}`），内容按当时的状态读出（`MissiveBoard.facts_of`） | `MissiveLog`、`ArmyLetters` | 是 |

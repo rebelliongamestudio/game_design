@@ -66,6 +66,27 @@ func test_the_order_is_paid_and_the_regiments_camp_before_the_town() -> void:
 	assert_true(siege.state.battles.is_empty(), "nobody storms without an order")
 
 
+func test_a_regiment_halted_behind_a_camp_on_the_road_camps_with_the_others() -> void:
+	siege.besiege([near, far])
+	siege.until_open()
+	siege.day()
+	# from the north: to the south the next town's regiment is quartered
+	var outside := Play.town_m(repo, town) - Vector2i(0, int(repo.bal("army_spread_reach_m")) + 1500)
+	Play.place(repo, siege.state, far, outside, ArmySystem.ORDER_GARRISON)
+	siege.day()
+	assert_ne(siege.state.regiments[far].order, ArmySystem.ORDER_GARRISON, "nobody of the siege stands in its way: it marches")
+	Play.place(repo, siege.state, far, outside, ArmySystem.ORDER_GARRISON)
+	Regiment.edit_of(siege.state, far).march.halted_by = near
+	siege.day()
+	assert_true(SiegeGround.deployed_at(repo, siege.state, far, town), "before the town")
+	assert_eq(SiegeGround.stationed(repo, siege.state, Siege.of_town(siege.state, town)).size(), 2, "and its men count")
+	var at := siege.state.regiments[far].at()
+	assert_true(CampSlots.is_clear(repo, ArmyGround.held_taken(repo, siege.state, far), at,
+		CampSlots.unit_radius(repo, Units.row(repo, far, siege.state))), "clear of everybody")
+	siege.day()
+	assert_eq(_phase(siege.state.army_tasks.values().back(), far), ArmyTask.Member.BESIEGING)
+
+
 func test_a_save_in_the_middle_plays_on_alike() -> void:
 	siege.besiege([near, far])
 	for cut: int in 3:
@@ -140,6 +161,31 @@ func test_a_town_nobody_defends_is_entered_and_held() -> void:
 	assert_eq(MapOwnership.town_holder(repo, siege.state, town), player, "and held")
 	assert_eq([_phase(task, near), _phase(task, far)], [ArmyTask.Member.DONE, ArmyTask.Member.DONE])
 	assert_true(near in ArmyGround.garrison_of(repo, siege.state, town), "its garrison now")
+
+
+func test_a_siege_pencilled_on_the_table_is_sealed_as_the_order() -> void:
+	for code: String in [near, far]:
+		var draft := WarDraft.siege(repo, town)
+		draft.carry(20)
+		WarDrafts.plant(siege.state, code, draft)
+	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(siege.state.to_dict())))
+	assert_true(WarDraft.same(WarDraft.of(back, near), WarDraft.of(siege.state, near)), "a save keeps it")
+	var actions := ActionSystem.new(repo)
+	var review := WarDrafts.review(repo, siege.state, actions)
+	assert_eq(review.lines.map(func(l: WarDrafts.Line) -> Dictionary: return l.refusal), [Msg.ok(), Msg.ok()])
+	var chest := float(siege.state.metrics["treasury"])
+	var sealed := WarDrafts.deploy(repo, siege.state, actions)
+	assert_eq(sealed.refused, {} as Dictionary[String, Dictionary])
+	assert_almost_eq(chest - float(siege.state.metrics["treasury"]), float(review.total), 0.5, "at the price reviewed")
+	assert_eq([ArmyTasks.besieging(siege.state, near), ArmyTasks.besieging(siege.state, far)], [town, town])
+	siege.until_open()
+	assert_eq(siege.record().units.size(), 2, "both orders are one siege")
+
+
+func test_an_order_to_besiege_sets_a_pencilled_march_aside() -> void:
+	WarDrafts.plant(siege.state, near, WarDraft.halt())
+	siege.besiege([near])
+	assert_null(WarDraft.of(siege.state, near))
 
 
 ## A rebel town comes back to the crown when its revolt ends; the siege of it ends with it.

@@ -534,7 +534,8 @@ func _fill_orders(card: FactCard) -> void:
 		_actions.add_child(button)
 		# Foreign land's facts read "—", and the way to learn them stands
 		# close by: the spy is its first order.
-		if card is FactCard.Land and (card as FactCard.Land).known == "basic" and code == "SPY_SEND":
+		if card is FactCard.Land and (card as FactCard.Land).known == "basic" and code == "SPY_SEND" \
+				and card.kingdom_code != data.resolve_realm("player_realm"):
 			_actions.move_child(button, 0)
 	if not builds.is_empty():
 		card_slots.add_menu(builds, _actions)
@@ -695,7 +696,7 @@ func _fill_army_group(card: FactCard.Army) -> void:
 		return
 	if same:
 		_title.text = group.name
-		_subtitle.text = Words.say(session.kernel.data, session.kernel.state, "ui.map.army_group.army_of", {"name": session.kernel.data.realm_label(card.kingdom_code)})
+		_subtitle.text = Words.say(session.kernel.data, session.kernel.state, "ui.map.army_group.army_of", {"name": Words.realm_name(session.kernel.data, card.kingdom_code)})
 		_subtitle.visible = true
 	var head := _section_head("army_group", Words.say(session.kernel.data, session.kernel.state, "ui.map.army_group.regiments") if same else group.name)
 	head.text += " (%d)" % group.codes.size()
