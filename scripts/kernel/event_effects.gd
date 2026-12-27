@@ -171,6 +171,7 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 				Bond.write(data, state, Array(p[1].split("|")))
 				results.append(Effect.Deed.new("bond", "", "", Msg.make("outcome.bond.written")))
 			"flag":
+				Deeds.note_flag(data, state, p[1])
 				EventState.edit_of(state).raise_flag(p[1])
 				results.append(Effect.Deed.new("flag", p[1]))
 			"hazard":
@@ -253,6 +254,7 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 				var taken := _resolve(p[1], state)
 				if taken != "" and not state.characters[taken].is_held() and not MilitaryIndex.is_dead(state, taken):
 					state.characters[taken].hold(true)
+					Deeds.note(state, Deeds.IMPRISONED, taken)
 					results.append(Effect.Deed.new("hold", "", taken, why))
 			"free":
 				# free:<who>:<reason> — the way back from `hold`. Whether the court
