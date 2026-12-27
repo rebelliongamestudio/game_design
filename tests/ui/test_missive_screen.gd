@@ -617,7 +617,7 @@ func test_a_letter_on_supplies_opens_before_the_next_town_is_found() -> void:
 	while not ms.desk_text().contains("Next town") and frames < 200:
 		session.frame_share.share_out()
 		frames += 1
-	assert_between(frames, 2, 199, "found a little at a time")
+	assert_between(frames, 1, 199, "a later frame finds it")
 	var whole := ms.desk_text()
 	assert_true(whole.begins_with(written), "what was written stands where it stood")
 	ms.refresh()

@@ -293,12 +293,19 @@ func __open_page(m: Missive) -> void:
 		FrameShare.soon(session.frame_share, __read_on)
 
 
+## The least that a turn of `__read_step` works (usec). A page has up to some 1,600 steps, most of them far shorter,
+## and a frame that is late gives one turn only.
+const READ_USEC := 2000
+
+
 ## A little more of the letter on the desk; laid out once it is whole.
 func __read_step() -> bool:
 	if __page == null or session.kernel.state == null:
 		return true
-	if not __page.step(session.kernel.data, session.kernel.state):
-		return false
+	var until := Time.get_ticks_usec() + READ_USEC
+	while not __page.step(session.kernel.data, session.kernel.state):
+		if Time.get_ticks_usec() >= until:
+			return false
 	__lay_page(__page)
 	return true
 
