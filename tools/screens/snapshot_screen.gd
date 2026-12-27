@@ -238,6 +238,10 @@ var _weather := ""
 var _march3d := Vector2(-1, -1)
 ## --summoned: every house regiment serves the king from the first day, so that he may order them all.
 var _summoned := false
+## --score AXIS=N: the realm's score on AXIS (renaissance, chivalry) stands at N. --learnt CODE: that thing
+## (data/realm/learning.csv) is mastered on the first day played.
+var _score := ""
+var _learnt := ""
 ## --march-at F: the frame the --march3d clicks begin (default 14) — later
 ## when the world is still loading its pieces.
 var _march_at := 14
@@ -587,6 +591,10 @@ func _ready() -> void:
 		elif args[i] == "--at3d":
 			var aparts := args[i + 1].split(",")
 			_at3d = Vector2(float(aparts[0]), float(aparts[1]))
+		elif args[i] == "--score":
+			_score = args[i + 1]
+		elif args[i] == "--learnt":
+			_learnt = args[i + 1]
 		elif args[i] == "--summoned":
 			_summoned = true
 		elif args[i] == "--march3d":
@@ -820,6 +828,16 @@ func _ready() -> void:
 		session.run(&"start_campaign", [_seed])
 	if _summoned:
 		session.fixture(func(s: GameState) -> void: SuiteData.summoned(session.kernel.data, s))
+	if _score != "" or _learnt != "":
+		session.fixture(func(s: GameState) -> void:
+			var repo := session.kernel.data
+			if _score != "":
+				var axis := _score.get_slice("=", 0)
+				var realm := repo.resolve_realm("player_realm")
+				DevelopmentSystem.move(repo, s, realm, axis, int(_score.get_slice("=", 1)) - DevelopmentSystem.score(s, realm, axis), Msg.make("test"))
+			if _learnt != "":
+				var rule := repo.learnings[_learnt]
+				s.learning[Learning.key_of(rule.axis, rule.tier)] = Learning.new(_learnt, s.absolute_day() + 1 - rule.days, rule.days))
 	# the news bar's lines, so a run shows what the player was told
 	session.news_published.connect(func(said: Dictionary) -> void:
 		print("news [%s]: %s" % [Words.text(null, null, Calendar.date_of_day(NewsDate.day(session.kernel.state))) if session.kernel.state != null else "", Words.text(session.kernel.data, session.kernel.state, said)]))

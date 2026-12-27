@@ -27,7 +27,7 @@ var answer := ""
 var reason: Variant = ""  ## why it was refused, or is off: a message
 var falls_on := -1        ## the day the gates open, once agreed
 var hungry := false       ## the town had nothing left to eat when it was asked
-var inside: Array[String] = []   ## the regiments that held the town when it agreed: any other that comes is help
+var inside: Array[String] = []   ## the regiments of its realm that were there when it agreed (SiegeTerms.there): any other that comes is help
 
 
 func _always() -> Array[String]:

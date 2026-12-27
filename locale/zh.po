@@ -6520,6 +6520,9 @@ msgstr "国王与兄长言归于好"
 msgid "data.chapter_arc.half_brother.10.reason"
 msgstr "国王与兄长仍在对峙"
 
+msgid "data.chapter_arc.half_brother.11.reason"
+msgstr "国王与兄长仍在对峙"
+
 msgid "data.chapter_arc.half_brother.2.reason"
 msgstr "Tomas 公爵起兵反对王室，被打败了"
 
@@ -20493,6 +20496,9 @@ msgstr "最后一名送达（天）"
 msgid "letter.label.learned"
 msgstr "学成的技艺"
 
+msgid "letter.label.learning_open"
+msgstr "王国可以学"
+
 msgid "letter.label.left_field"
 msgstr "离开战场"
 
@@ -21091,6 +21097,9 @@ msgstr "国王扣住{character}，为的是牵制那一党。如今那一党已�
 
 msgid "letter.text.learned"
 msgstr "{thing}。工夫下足了，最后一笔金也花出去了；从今天起，王国用得上它了。"
+
+msgid "letter.text.learning_open"
+msgstr "{dev_axis}已达到 {score}，王国可以在三样里学成一样：{things}。只要分数不跌回去，这个选择就一直等着你；没有选的两样从此不能再选。"
 
 msgid "letter.text.person"
 msgstr "{character}"
@@ -24261,8 +24270,14 @@ msgstr "城墙完好，粮食充足"
 msgid "siege.terms.off.gold"
 msgstr "许诺的黄金没有到位"
 
+msgid "siege.terms.off.on"
+msgstr "继续"
+
 msgid "siege.terms.off.relieved"
 msgstr "援军已经赶到"
+
+msgid "siege.terms.off.scene"
+msgstr "{town}开城的约定作废：{reason}。城门仍然紧闭。"
 
 msgid "siege.walls.breached"
 msgstr "城墙已被打开缺口。"
@@ -24685,6 +24700,9 @@ msgstr "游戏无法启动：游戏数据缺失或已损坏。\n\n{why}\n\n重�
 
 msgid "ui.learning.at_work"
 msgstr "正在兴办，到\n{done}"
+
+msgid "ui.learning.begun"
+msgstr "王国开始学{thing_within}：已付 {gold} 金，{months_as_months}后学成。"
 
 msgid "ui.learning.closed"
 msgstr "不能再选"
@@ -25243,6 +25261,9 @@ msgstr "确凿事实"
 
 msgid "ui.missive.open_faction"
 msgstr "查看派系"
+
+msgid "ui.missive.open_learning"
+msgstr "打开技艺"
 
 msgid "ui.missive.open_ledger"
 msgstr "打开账簿"
@@ -28120,6 +28141,9 @@ msgstr "欠饷的军团"
 
 msgid "letter.label.pay_home_day"
 msgstr "各家族带兵回乡之日"
+
+msgid "letter.title.learning_open"
+msgstr "王国可以选学一样技艺：{dev_axis}"
 
 msgid "letter.title.left_unpaid"
 msgstr "{house}家族带着欠饷的兵回乡"

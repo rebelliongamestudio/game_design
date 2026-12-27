@@ -459,8 +459,8 @@ func refresh_encounter() -> void:
 
 
 ## A battle's question stays over a switch while a decision is pending.
-func __panel_on_switch(_s: GameShell.State) -> void:
-	if __battle_view().decision == null:
+func __panel_on_switch(new_state: GameShell.State) -> void:
+	if new_state == GameShell.State.MENU or __battle_view().decision == null:
 		panel.hide()
 
 
