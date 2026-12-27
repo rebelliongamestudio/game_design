@@ -21341,6 +21341,18 @@ msgstr "{tactic}：人数不是整数"
 msgid "siege.refused.too_many"
 msgstr "计划 {planned} 人，手头只有 {men} 人"
 
+msgid "siege.role.main"
+msgstr "主力"
+
+msgid "siege.role.raider"
+msgstr "劫掠"
+
+msgid "siege.role.rebel"
+msgstr "叛"
+
+msgid "siege.role.reserve"
+msgstr "后备"
+
 msgid "siege.royal_army"
 msgstr "{player_realm}的王家军队"
 
