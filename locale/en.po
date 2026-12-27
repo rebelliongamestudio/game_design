@@ -6798,6 +6798,9 @@ msgstr "the king and his brother made their peace"
 msgid "data.chapter_arc.half_brother.10.reason"
 msgstr "the king and his brother still stand against each other"
 
+msgid "data.chapter_arc.half_brother.11.reason"
+msgstr "the king and his brother still stand against each other"
+
 msgid "data.chapter_arc.half_brother.2.reason"
 msgstr "Duke Tomas took up arms against the crown, and was beaten"
 

@@ -15,7 +15,8 @@ static func rise(repo: DataRepository, state: GameState, nudge: int) -> Dictiona
 		return {}
 	var faction: String = repo.factions.keys()[0]
 	if not FactionSystem.stands(state, faction):
-		state.factions.erase(faction)   # the story has ended it
+		state.factions.erase(faction)   # the story has ended it, and with it the Duke's own story, which goes on now
+		state.arcs.erase(faction)
 		FactionSystem.found(repo, state, faction, "conspiracy", FAR, [])
 	for who in REBELS:
 		FactionSystem.join(state, faction, who, FAR, Msg.make("faction.reason.stronger"))
