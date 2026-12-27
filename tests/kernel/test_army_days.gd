@@ -81,6 +81,21 @@ func test_hunger_costs_morale_every_day_under_five_days() -> void:
 	ArmyStores.hunger_day(repo, s)
 	assert_eq(s.regiments[code].morale, 56)
 
+func test_one_that_was_brought_its_ration_today_loses_no_heart() -> void:
+	var code := _land()
+	var entry := Regiment.edit_of(s, code)
+	entry.morale = 60
+	entry.supplies = 0
+	var today := SupplyLines.Today.new()
+	today.day = s.absolute_day()
+	today.fed[code] = true
+	ArmyStores.hunger_day(repo, s, today)
+	assert_eq(s.regiments[code].morale, 60, "it has eaten its fill, with nothing in reserve")
+	assert_gt(ArmySystem.month_mark(repo, s, code, true), ArmySystem.month_mark(repo, s, code), "the month's morale reads the same")
+	today.day -= 1
+	ArmyStores.hunger_day(repo, s, today)
+	assert_eq(s.regiments[code].morale, 57, "the ration of another day does not count")
+
 ## A regiment that eats nothing (no one under arms, or a
 ## use of 0) never starves, whatever it carries.
 func test_a_regiment_that_eats_nothing_never_starves() -> void:

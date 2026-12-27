@@ -243,8 +243,8 @@ static func settle_provinces(repo: DataRepository, state: GameState) -> void:
 ## 2 the day's take per province (provinces and codes sorted), pass 3 the
 ## provinces' month (day 30 only; the units' month is settle_units, from
 ## TickEngine.advance). Fleets, foes and units that eat nothing are skipped.
-## Returns the events in the order made; mutates nothing but `state`.
-static func day_step(repo: DataRepository, state: GameState) -> Array:
+## Returns the events in the order made; mutates nothing but `state`. `today` says who was fed.
+static func day_step(repo: DataRepository, state: GameState, today := SupplyLines.Today.new()) -> Array:
 	var out: Array = []
 	var codes: Array = state.regiments.keys()
 	codes.sort()
@@ -262,7 +262,7 @@ static func day_step(repo: DataRepository, state: GameState) -> Array:
 		var kind := Forage.land_kind(repo, state, province)
 		if kind == Forage.HOME:
 			Regiment.edit_of(state, c).provisions.forage = ""
-			var lost := Desertion.daily_loss(repo, state, c)
+			var lost := Desertion.daily_loss(repo, state, c, today.brought_ration(state, c))
 			if lost > 0 and mark_once(repo, state, "desert_news:" + c):
 				out.append({"type": "deserting", "regiment": c, "lost": lost})
 			if lost > 0:

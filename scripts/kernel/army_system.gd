@@ -158,7 +158,7 @@ static func wound_recovery(repo: DataRepository, wounded: int) -> int:
 ## wounded return, morale drifts toward its month_mark, training grows. The
 ## supplies are not spent here: eat_day eats the month a day at a
 ## time, so the stores fall under the player's eyes.
-static func settle_month(repo: DataRepository, state: GameState) -> void:
+static func settle_month(repo: DataRepository, state: GameState, today := SupplyLines.Today.new()) -> void:
 	recover_month(repo, state)
 	ensure(repo, state)
 	var codes := state.regiments.keys()
@@ -172,7 +172,7 @@ static func settle_month(repo: DataRepository, state: GameState) -> void:
 		if not state.military_rosters.has(code) or int(state.conduct_marks.get(marker, -1)) == state.tick:
 			continue
 		state.conduct_marks[marker] = state.tick
-		var mark := month_mark(repo, state, code)
+		var mark := month_mark(repo, state, code, today.brought_ration(state, code))
 		var entry := Regiment.edit_of(state, code)
 		if not reg.is_naval:
 			entry.morale = ArmyStores.drift_morale(entry.morale, mark, int(repo.bal("army_morale_drift_per_month")))
@@ -180,16 +180,17 @@ static func settle_month(repo: DataRepository, state: GameState) -> void:
 
 ## The morale a land regiment drifts toward this month, 0..100. It reads the
 ## stores in hand as the month turns, after the supply lines refilled them and
-## before the month is eaten. Only the unit holding a town's seat earns the
+## before the month is eaten; one that is brought its whole ration (`fed`) reads as
+## one with full stores. Only the unit holding a town's seat earns the
 ## garrison's bonus; one camped round the town is fed by it but is not behind
 ## its walls. The camp laws it follows add their mark, and a regiment the
 ## crown left unpaid (owed_months > 0) army_morale_unpaid_mark
 ## (ECONOMY_SYSTEM.md §8).
-static func month_mark(repo: DataRepository, state: GameState, code: String) -> int:
+static func month_mark(repo: DataRepository, state: GameState, code: String, fed := false) -> int:
 	var entry: Regiment = state.regiments[code]
 	var use := ArmyStores.supply_use(repo, Units.row(repo, code, state), state)
 	var unpaid := int(repo.bal("army_morale_unpaid_mark")) if entry.house_service.owed_months > 0 else 0
-	return clampi(ArmyStores.morale_mark(repo, ArmyStores.supply_score(repo, entry.supplies, use),
+	return clampi(ArmyStores.morale_mark(repo, 1000 if fed else ArmyStores.supply_score(repo, entry.supplies, use),
 		ArmySeats.seated_in(repo, state, code) != "") + LawEffects.unit_mark(repo, state, code) + unpaid, 0, 100)
 
 ## Recovery includes personnel not deployed into regiments/foes. A zero-wound

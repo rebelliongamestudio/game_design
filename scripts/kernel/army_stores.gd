@@ -98,8 +98,9 @@ static func stores_permille(_repo: DataRepository, supplies: int, use_per_month:
 
 ## A day of hunger for every land regiment of the player's realm, in code
 ## order: under army_supply_low_days days in hand morale falls
-## army_morale_hungry_day, at none army_morale_starving_day instead.
-static func hunger_day(repo: DataRepository, state: GameState) -> void:
+## army_morale_hungry_day, at none army_morale_starving_day instead. One that was
+## brought its whole ration (`today`) has eaten its fill, whatever it holds in reserve.
+static func hunger_day(repo: DataRepository, state: GameState, today := SupplyLines.Today.new()) -> void:
 	var codes := state.regiments.keys()
 	codes.sort()
 	for c in codes:
@@ -110,6 +111,8 @@ static func hunger_day(repo: DataRepository, state: GameState) -> void:
 		var use := supply_use(repo, reg, state)
 		if use <= 0:
 			continue   # it eats nothing: it never starves
+		if today.brought_ration(state, code):
+			continue
 		var supplies := state.regiments[code].supplies
 		var loss := 0
 		if supplies <= 0:
@@ -158,6 +161,12 @@ static func supply_score(repo: DataRepository, supplies: int, use_per_month: int
 	var low := maxi(1, int(repo.bal("army_supply_low_days")))
 	@warning_ignore("integer_division")  # whole per-mille
 	return clampi(maxi(supplies, 0) * Calendar.DAYS_PER_TICK * 1000 / (use_per_month * low), 0, 1000)
+
+
+## The supply_score a screen shows as what morale is heading by: whole for a regiment its line
+## feeds (SupplyLines.feeds), whatever it holds.
+static func heart_score(repo: DataRepository, state: GameState, code: String, supplies: int, use_per_month: int) -> int:
+	return 1000 if SupplyLines.feeds(state, code) else supply_score(repo, supplies, use_per_month)
 
 
 ## Any land regiment under army_supply_low_days days in hand (TriggerDsl

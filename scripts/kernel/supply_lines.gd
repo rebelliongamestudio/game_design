@@ -17,9 +17,30 @@ const FRONT := "front"
 const RATES := [800, 1000, 1200]
 
 
+## What the day's supply (`day_step`) found, for the parts of the same day that come after it. It is
+## handed on by TickEngine and never saved: on another day it says nothing.
+class Today:
+	extends RefCounted
+	var day := -1
+	## What each open line loses on its road, per mille.
+	var losses: Dictionary[String, int] = {}
+	## The regiments that were brought their whole ration, by their line or the town they camp by.
+	var fed: Dictionary[String, bool] = {}
+
+	func brought_ration(state: GameState, code: String) -> bool:
+		return day == state.absolute_day() and fed.has(code)
+
+
 ## The line of `code` to read, or null when it has none.
 static func line(state: GameState, code: String) -> SupplyLine:
 	return state.supply_lines.get(code) if state != null else null
+
+
+## Whether `code`'s line stands to bring it its whole ration, as far as the crown knows: open, at a
+## load that covers it, from a town with stores left. For the screens; what the day really brought is `Today`'s.
+static func feeds(state: GameState, code: String) -> bool:
+	var ln := line(state, code)
+	return ln != null and ln.state == FLOWING and ln.rate >= 1000 and TownStores.stock_of(state, ln.town).total() > 0
 
 
 ## The town `code`'s line draws on; "" when it has none.
@@ -652,9 +673,10 @@ static func _carry(ln: SupplyLine, key: String, thou: int) -> int:
 ## A flowing line's day: the day's share of what the town sends in a month
 ## (`month_sent`), no more than the regiment can take once it has come
 ## through, drawn, thinned by the road (`loss`, per mille: its length's and
-## its robbers', RoadLoss.whole) and the marshal, its cartage charged.
+## its robbers', RoadLoss.whole) and the marshal, its cartage charged. True when it brings the
+## regiment its whole ration: read off the load, for the whole units come a day early or late.
 static func _deliver_line(repo: DataRepository, state: GameState, code: String, reg: Unit,
-		ln: SupplyLine, km: int, loss: int) -> void:
+		ln: SupplyLine, km: int, loss: int) -> bool:
 	var entry: Regiment = state.regiments[code]
 	var use := ArmyStores.supply_use(repo, reg, state)
 	var g := Governance.factors(repo, state, "supply_line")
@@ -666,8 +688,9 @@ static func _deliver_line(repo: DataRepository, state: GameState, code: String, 
 		ArmyStores.max_units(repo, use) + ArmyStores.day_bite(use, state.day))
 	@warning_ignore("integer_division")  # whole units, rounded down: never more than there is room for
 	var send := mini(quota, room * 1_000_000 / through)
+	var whole := ln.rate * (1000 - int(g["skim"])) >= 1_000_000
 	if send <= 0:
-		return
+		return whole and quota <= 0
 	var d := _draw(repo, state, ln.town, send, ln)
 	var got := int(d["got"])
 	# In thousandths of a unit, each remainder carried on the line, so a
@@ -694,6 +717,7 @@ static func _deliver_line(repo: DataRepository, state: GameState, code: String, 
 	ln.m_skim += skimmed
 	ln.m_fee += fee
 	_count_buy(repo, state, ln, ln.town, d)
+	return whole and got >= quota
 
 
 ## The order ids the couriers on the road carry now.
@@ -744,11 +768,11 @@ static func __points_to(c: Courier) -> String:
 ## is FRONT: it draws and pays nothing that day, said once as `front`, and
 ## once as `front_cleared` when it flows again; a CUT road wins over it (its
 ## foe and place are the news), and a cut that clears on a line still ahead
-## turns FRONT, never `restored`. `losses` takes what each open line loses on its
-## road today (regiment -> per mille), for `warn_day`. Returns the day's events {type, regiment,
+## turns FRONT, never `restored`. `today` takes what the rest of the day reads of it. Returns the day's events {type, regiment,
 ## town, by?, at?, depot?, realm?} for the dispatches; the low / empty /
 ## town_low warnings are warn_day's, once the host has eaten.
-static func day_step(repo: DataRepository, state: GameState, losses: Dictionary[String, int] = {}) -> Array:
+static func day_step(repo: DataRepository, state: GameState, today := Today.new()) -> Array:
+	today.day = state.absolute_day()
 	TownStores.reconcile(repo, state)
 	var events: Array = []
 	var codes: Array = state.regiments.keys()
@@ -758,7 +782,11 @@ static func day_step(repo: DataRepository, state: GameState, losses: Dictionary[
 		var reg := Units.row(repo, code, state)
 		if reg == null or reg.is_naval:
 			continue
+		var held := state.regiments[code].supplies
 		var dry := _refill_in_town(repo, state, code, reg)
+		var got := state.regiments[code].supplies - held
+		if got > 0 and got >= ArmyStores.day_bite(ArmyStores.supply_use(repo, reg, state), state.day):
+			today.fed[code] = true
 		if not dry.is_empty():
 			events.append(dry)
 	var riding := _riding_orders(state)
@@ -831,8 +859,9 @@ static func day_step(repo: DataRepository, state: GameState, losses: Dictionary[
 		# once a line a day
 		var km := road_km(repo, route)
 		var loss := CampSystem.reduced_supply_loss(repo, state, code, RoadLoss.of(repo, state, code, route).whole(repo, km))
-		losses[code] = loss
-		_deliver_line(repo, state, code, reg, ln, km, loss)
+		today.losses[code] = loss
+		if _deliver_line(repo, state, code, reg, ln, km, loss):
+			today.fed[code] = true
 	TownStores.sync_metrics(repo, state, Msg.make("world.month.army_supply"))
 	return events
 
@@ -842,9 +871,9 @@ static func day_step(repo: DataRepository, state: GameState, losses: Dictionary[
 ## the regiment, `warned` on the line): it holds `supply_recovered_days` more than
 ## the days it was warned at. One that lives from hand to mouth, a day's bread one day
 ## and none the next, is told of once. TickEngine runs it after the host has eaten the day.
-## `losses` is what `day_step` found on the roads today: nobody has moved since, and a road is dear
+## `today` holds what `day_step` found on the roads: nobody has moved since, and a road is dear
 ## to work out. The road of a line it does not name is worked out here.
-static func warn_day(repo: DataRepository, state: GameState, losses: Dictionary[String, int] = {}) -> Array:
+static func warn_day(repo: DataRepository, state: GameState, today := Today.new()) -> Array:
 	var out: Array = []
 	var low := int(repo.bal("army_supply_low_days"))
 	var margin := int(repo.bal("supply_recovered_days"))
@@ -875,7 +904,7 @@ static func warn_day(repo: DataRepository, state: GameState, losses: Dictionary[
 		var ln: SupplyLine = state.supply_lines[code]
 		if ln.state != FLOWING:
 			continue
-		var loss := losses[code] if losses.has(code) else SupplyRoad.of(repo, state, code).loss_permille
+		var loss := today.losses[code] if today.losses.has(code) else SupplyRoad.of(repo, state, code).loss_permille
 		draw[ln.town] = int(draw.get(ln.town, 0)) + month_sent(repo, state, code, ln.rate, loss)
 	var towns: Array = draw.keys()
 	towns.sort()

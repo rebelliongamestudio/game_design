@@ -67,7 +67,7 @@ static func brief(repo: DataRepository, state: GameState, code: String) -> Dicti
 		arms.append(Msg.make("war.folio.arm_heads", {"arm_label": arm_label(repo, String(a["arm"])), "heads": WarRoom.group(int(a["heads"]))}))
 	var use := ArmyStores.supply_use(repo, reg, state)
 	var supplies := st.supplies
-	var score := ArmyStores.supply_score(repo, supplies, use)
+	var score := ArmyStores.heart_score(repo, state, code, supplies, use)
 	var stores: Variant = WarRoom.group(supplies)
 	if use > 0:
 		stores = Msg.make("war.folio.stores_days", {"stores": stores, "n": mini(ArmyStores.days_in_hand(supplies, use), 999)})
@@ -227,7 +227,7 @@ static func _arms(repo: DataRepository, state: GameState, code: String, _reg: Un
 
 static func _morale(repo: DataRepository, state: GameState, code: String, reg: Unit) -> Array:
 	var st := _state_of(repo, state, code, reg)
-	var score := ArmyStores.supply_score(repo, st.supplies, ArmyStores.supply_use(repo, reg, state))
+	var score := ArmyStores.heart_score(repo, state, code, st.supplies, ArmyStores.supply_use(repo, reg, state))
 	var garrison := ArmySeats.seated_in(repo, state, code) != ""
 	# the camp laws it follows add their mark, as settle_month does
 	var laws := LawEffects.unit_mark(repo, state, code)
