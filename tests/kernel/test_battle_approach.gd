@@ -160,6 +160,45 @@ func test_one_turned_round_during_the_day_is_faced_on_the_road_he_walks() -> voi
 	assert_true(_met())
 
 
+## A unit too worn to stand in a battle seeks none: only a foe who goes for it fights it.
+func test_one_without_the_will_to_fight_begins_no_battle() -> void:
+	var worn := int(repo.bal("battle_break_morale"))
+	var by := AT + Vector2i(4000, 0)
+	for pair: Array in [[own, foe], [foe, own]]:
+		var broken: String = pair[0]
+		var other: String = pair[1]
+		_stand(other, AT)
+		Regiment.edit_of(state, other).morale = 100
+		_march(broken, by, AT - Vector2i(60000, 0))
+		Regiment.edit_of(state, broken).morale = worn
+		assert_false(_met(), "it passes a foe who stands")
+		_stand(broken, by)
+		assert_false(_met(), "beside him")
+		Regiment.edit_of(state, broken).morale = worn + 1
+		assert_true(_met(), "rallied, it fights as any other")
+		_stand(broken, by)
+		Regiment.edit_of(state, broken).morale = worn
+		_march(other, AT, by + Vector2i(60000, 0))
+		assert_true(_met(), "one who marches on it fights it")
+		_stand(other, AT)
+		_stand(broken, by)
+		Regiment.edit_of(state, other).march.halted_by = broken
+		assert_true(_met(), "and one it stopped on his march")
+		Regiment.edit_of(state, other).march.unset("halted_by")
+		assert_false(_met())
+
+
+## The king's order to attack is a will of its own.
+func test_a_worn_unit_attacks_on_the_kings_order() -> void:
+	_stand(foe, AT + Vector2i(4000, 0))
+	_march(own, AT, AT + Vector2i(4000, 0))
+	var entry := Regiment.edit_of(state, own)
+	entry.morale = 0
+	assert_false(_met())
+	entry.follow_foe = foe
+	assert_true(_met())
+
+
 ## Two who march at each other are drawn where the day has them meet, the foe's own march reckoned in.
 func test_the_day_s_walk_reckons_with_the_foe_s_march() -> void:
 	_march(own, AT, AT + Vector2i(60000, 0))
@@ -199,3 +238,19 @@ func test_the_day_s_walk_ends_where_a_foe_in_sight_is_faced() -> void:
 	assert_almost_eq(walked_m.call(held), walked_m.call(free) / 10.0, 2.0)
 	_march(own, AT, AT - Vector2i(60000, 0))
 	assert_eq(ArmyMarch.day_walk_of(repo, state, own, MarchGround.of(repo, state)).share, 1.0, "going away it walks its day")
+
+
+## A worn column walks its whole day past a foe who stands, and is stopped by one who comes for it.
+func test_the_day_s_walk_of_a_worn_column_stops_for_who_goes_for_it() -> void:
+	for comes: bool in [false, true]:
+		_march(own, AT, AT + Vector2i(60000, 0))
+		Regiment.edit_of(state, own).supplies = 100000
+		Regiment.edit_of(state, own).morale = 0
+		if comes:
+			_march(foe, AT + Vector2i(11900, 3000), AT)
+			Regiment.edit_of(state, foe).supplies = 100000
+			Regiment.edit_of(state, foe).morale = 100
+		else:
+			_stand(foe, AT + Vector2i(4000, 3000))
+		var told := ArmyMarch.day_walk_of(repo, state, own, MarchGround.of(repo, state))
+		assert_eq(told.share < 1.0, comes)
