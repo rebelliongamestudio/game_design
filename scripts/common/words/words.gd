@@ -58,6 +58,7 @@ extends RefCounted
 ## one written with _lower ({kind_lower}) gets it in lower case, for a label
 ## that stands inside a sentence. One written with _as_days or _as_months
 ## ({days_as_days}) gets a number as a length of time: "1 day", "4 days".
+## In English a name that ends in s takes the apostrophe alone: "{realm}'s bows" is "Rebel Lords' bows".
 ## A message with a param `n` reads its key's plural form for n: the key must
 ## have one (msgid_plural in the table), or English shows the key.
 
@@ -83,7 +84,17 @@ static func text(data: DataRepository, state: GameState, m: Variant) -> String:
 		for slot: String in slots:
 			if not filled.has(slot):
 				filled[slot] = slots[slot]
+	if template.contains("}'s"):
+		template = __possessives(template, filled)
 	return template.format(filled)
+
+
+## `template` with an apostrophe alone behind each name that ends in s: "Rebel Lords' bows".
+static func __possessives(template: String, filled: Dictionary) -> String:
+	for name: String in filled:
+		if String(filled[name]).ends_with("s"):
+			template = template.replace("{%s}'s" % name, "{%s}'" % name)
+	return template
 
 
 ## A screen's own line: the table's `key` with `params`, worded as Words.text

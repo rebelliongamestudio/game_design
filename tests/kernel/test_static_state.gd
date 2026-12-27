@@ -45,7 +45,7 @@ const ASSETS := [
 	"map3d/map3d_figure_front.gd:_fronts",
 	"map3d/map3d_foot_pivot.gd:_plans",
 	"map3d/map3d_locomotion_policy.gd:_cache",
-	"map3d/map3d_national_flag.gd:_cloth_materials",
+	"map3d/map3d_national_flag.gd:_cloth_materials", "map3d/map3d_national_flag.gd:__plain",
 	"map3d/map3d_horse_pivot.gd:_plans",
 	"map3d/map3d_unit_dress.gd:_dyed",
 	"map3d/map3d_unit_turn.gd:solved",

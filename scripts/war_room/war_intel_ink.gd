@@ -3,7 +3,7 @@ extends RefCounted
 ## What we KNOW, inked over the laid sheet: the crown's couriers on the road and the
 ## road ahead, this spell's weather by province, and every spy report that has COME
 ## IN (a missive) as a ring of its estimate. Never a foreign regiment's line, never a
-## spy still riding as a report. In ink-texture px like WarSheetInk; drawn into its
+## spy still riding as a report; in DEV MODE the armies of others too, where they are (DevTruth). In ink-texture px like WarSheetInk; drawn into its
 ## own texture once a day (cache_key).
 
 
@@ -11,14 +11,15 @@ extends RefCounted
 static func cache_key(state: GameState, sheet: Variant) -> int:
 	var couriers: Array = state.couriers.map(func(c: Courier) -> Array: return [c.id, c.at()])
 	return hash([sheet, state.absolute_day(), couriers, state.next_missive_id, StateRecord.revision_of(state.regiments),
-		state.manor_owner.hash(), state.manor_province.hash(), state.hazards_rev, state.hazards.size(), state.forage_stripped.hash()])
+		state.manor_owner.hash(), state.manor_province.hash(), state.hazards_rev, state.hazards.size(), state.forage_stripped.hash(),
+		DevMode.on, StateRecord.revision_of(state.foes) if DevMode.on else 0])
 
 
 static func strokes(repo: DataRepository, state: GameState, sheet: Dictionary, tex_px: int) -> Dictionary:
 	var r: Rect2 = sheet["rect"]
 	var k := float(tex_px) / r.size.x
 	# the supply lines are not inked: they move with the pieces (WarSupplyFlow)
-	var out := {"couriers": [], "weather": [], "spies": [], "hazards": [], "stripped": []}
+	var out := {"couriers": [], "weather": [], "spies": [], "hazards": [], "stripped": [], "armies": []}
 	for c in state.couriers:
 		var pts := PackedVector2Array([MapCoords.metres_to_pack(repo, c.at())])
 		for p: Array in c.path:
@@ -48,7 +49,7 @@ static func strokes(repo: DataRepository, state: GameState, sheet: Dictionary, t
 	# the known hazards in play: hatched by kind, outlined, named
 	var gap := repo.bal("war_hazard_hatch_km") / WarMarks.km_per_px(repo) * k
 	for id: String in Hazards.active_ids(state):
-		if not Hazards.known(repo, state, id):
+		if not Hazards.shown(repo, state, id):
 			continue
 		var h := state.hazards[id]
 		var ink := Hazards.kind_of(repo, h.kind).ink
@@ -95,6 +96,11 @@ static func strokes(repo: DataRepository, state: GameState, sheet: Dictionary, t
 		text += " · " + Words.word("ui.missive.column", m.column) + " · " + Words.text(repo, state, Calendar.date_of_day(m.day))
 		(out["spies"] as Array).append({"at": (at - r.position) * k,
 			"radius": repo.bal("war_intel_spy_ring_px") * (1.0 + spread * repo.bal("war_intel_spy_spread_k")), "text": text})
+	for army in DevTruth.armies_of_others(repo, state):
+		var at := MapCoords.metres_to_pack(repo, army.at)
+		if r.has_point(at):
+			(out["armies"] as Array).append({"at": (at - r.position) * k, "radius": repo.bal("war_intel_spy_ring_px"),
+				"text": Words.text(repo, state, army.said)})
 	return out
 
 

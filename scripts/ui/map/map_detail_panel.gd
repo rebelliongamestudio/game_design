@@ -138,7 +138,7 @@ func _ready() -> void:
 	# Nothing is selected when a screen opens: the card is closed and the
 	# column shows its own content.
 	_close_panel()
-	# A page names people by where they are, and the king moves them from their own pages.
+	# A page names people by where they are, and the king moves them from their own pages; DEV MODE adds to it.
 	session.on(&"revision", func() -> void:
 		if _page != null and __people_were != __whereabouts():
 			show_page(_page))
@@ -285,9 +285,9 @@ func show_page(target: MapTarget) -> void:
 	__people_were = __whereabouts()
 
 
-## A figure that changes when somebody leaves the court, comes back, or is held or let go.
+## A figure that changes when somebody leaves the court, comes back, or is held or let go, and with DEV MODE.
 func __whereabouts() -> int:
-	return session.kernel.state.characters.values().map(func(who: Character) -> Array: return who.flags).hash()
+	return [DevMode.on, session.kernel.state.characters.values().map(func(who: Character) -> Array: return who.flags)].hash()
 
 
 func show_house(family: String) -> void:

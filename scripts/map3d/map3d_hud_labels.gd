@@ -118,8 +118,8 @@ func entries() -> Array[Map3DName]:
 ## lettering by the camera's metres per px: whole down to
 ## map_capital_label_fade_mpp, gone at map_capital_label_hide_mpp
 ## (capital_fade); set map_capital_label_drop of its own height off the mark
-## (above it, clear of a fleet's counter in the harbour), or
-## map_capital_label_drop_clear when a kingdom's name already stands there.
+## (above it, clear of a fleet's counter in the harbour), or where clear_of finds room when a
+## kingdom's name already stands there.
 func capital_entry() -> Map3DName:
 	if not bound():
 		return null
@@ -146,16 +146,37 @@ func capital_entry() -> Map3DName:
 	var out := Map3DName.new()
 	out.code = "capital:" + capital.code
 	out.text = capital.label
-	out.pos = at + Vector2(0.0, px * repo.bal("map_capital_label_drop"))
+	out.pos = at
 	out.px = px
 	out.fade = fade
-	var box := out.box(repo, UiPalette.header_font())
+	var taken: Array[Rect2] = []
 	var font := UiPalette.map_label_font()
-	for kingdom in entries():
-		if font != null and box.intersects(kingdom.box(repo, font)):
-			out.pos = at + Vector2(0.0, px * repo.bal("map_capital_label_drop_clear"))
-			break
+	if font != null:
+		for kingdom in entries():
+			taken.append(kingdom.box(repo, font))
+	out.pos += clear_of(taken, out.box(repo, UiPalette.header_font()),
+		px * repo.bal("map_capital_label_drop"), px * repo.bal("map_capital_label_drop_clear"))
 	return out
+
+
+## How far off its mark a name goes whose box is `box` over it: `above` the mark, else `below` it, else
+## the same two with the word beginning at the mark, then ending at it; the first that lies on none of
+## `taken`, or the one that lies on the least of them.
+static func clear_of(taken: Array[Rect2], box: Rect2, above: float, below: float) -> Vector2:
+	var best := Vector2(0.0, above)
+	var least := INF
+	for side: float in [0.0, 0.5, -0.5]:
+		for drop: float in [above, below]:
+			var off := Vector2(side * box.size.x, drop)
+			var hidden := 0.0
+			for other in taken:
+				hidden += Rect2(box.position + off, box.size).intersection(other).get_area()
+			if hidden == 0.0:
+				return off
+			if hidden < least:
+				least = hidden
+				best = off
+	return best
 
 
 ## How much of the capital's name shows with the camera at `m_per_px`: whole
