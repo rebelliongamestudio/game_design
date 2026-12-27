@@ -17,7 +17,7 @@ enum {TABLES, STATE, RULES}
 
 const TABLES_TOO: Array[String] = [
 	"ActionRequest", "Answer", "Calendar", "CsvLine", "DataCsv", "DataLoad", "DataRepository", "DecisionReply",
-	"DerivedCache", "MapCoords", "MapGeometry", "MapPackLoader", "MapTarget", "Msg", "OrderOffer", "PackPlace", "StorySource",
+	"DerivedCache", "DevelopmentEffect", "MapCoords", "MapGeometry", "MapPackLoader", "MapTarget", "Msg", "OrderOffer", "PackPlace", "StorySource",
 	"WordedRow",
 ]
 const STATE_TOO: Array[String] = [

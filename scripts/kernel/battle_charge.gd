@@ -32,6 +32,13 @@ static func charging(repo: DataRepository, state: GameState, battle: Battle, cod
 		and "charge" in BattleRules.legal_actions(repo, state, battle.id, Battle.side_of(battle, code), code, foe)
 
 
+## What the development of the riders' realm makes of the harm their charge does, per mille: `riders` are the
+## units on one side of the fight.
+static func shock_permille(repo: DataRepository, state: GameState, riders: Array[String]) -> int:
+	var realm := ArmySystem.realm_of(repo, riders[0], state)
+	return maxi(1000 + DevelopmentSystem.total(repo, state, realm, "charge_permille"), 0)
+
+
 ## The first day `code` may charge: the day the lines closed for horse that stood in them, the day
 ## after it formed for horse that came up later, and never sooner than its last charge lets it.
 static func ready_day(state: GameState, battle: Battle, code: String) -> int:

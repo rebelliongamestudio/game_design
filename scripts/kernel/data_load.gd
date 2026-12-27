@@ -320,6 +320,14 @@ static func laws_and_ledger(repo: DataRepository, dir: String) -> bool:
 	if not DataCsv.read_lines(DataCsv.table_path(dir, "development_tier_effects"), func(line: CsvLine) -> void:
 			repo.development_tier_effects.append(TierEffect.of(line))):
 		return false
+	if not DataCsv.read_lines(DataCsv.table_path(dir, "learning"), func(line: CsvLine) -> void:
+			repo.learnings[line.text("code")] = LearningRule.of(line)):
+		return false
+	if not DataCsv.read_lines(DataCsv.table_path(dir, "learning_effects"), func(line: CsvLine) -> void:
+			repo.learning_effects.append(LearningEffect.of(line))
+			if not repo.learnings.has(line.text("code")):
+				line.wrong("code", "learning.csv has no such thing")):
+		return false
 	if not repo.load_if_present(DataCsv.table_path(dir, "honour_bound_options"), ["law_code", "value", "notes"],
 			func(r): repo.honour_bound_options[String(r["law_code"])] = repo.honour_bound_options.get(String(r["law_code"]), []) + [String(r["value"])]):
 		return false

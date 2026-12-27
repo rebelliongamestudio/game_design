@@ -46,6 +46,8 @@ intel_facts,intel_facts,key,label,data.intel_fact,
 policy_actions_court_additions,actions,action_code,label,data.action,
 policy_actions_domain,actions,action_code,label,data.action,
 development_tier_effects,development_tier_effects,axis|tier|channel|target,reason,data.tier_effect,
+learning,learnings,code,label,data.learning,
+learning_effects,learning_effects,code|channel|target,reason,data.learning_effect,
 locations,locations,location_code,label|notes,data.location,
 regions,regions,region_code,label,data.region,
 order_costs,order_costs,action_code,,data.order_cost,cost

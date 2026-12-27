@@ -1438,6 +1438,9 @@ msgstr "土地"
 msgid "card.field.last_known_near"
 msgstr "最后已知位置"
 
+msgid "card.field.learned"
+msgstr "王国的技艺"
+
 msgid "card.field.manors"
 msgstr "庄园"
 
@@ -4433,6 +4436,9 @@ msgstr "法令已盖印，信使奔赴每一个须遵行的地方。"
 msgid "council.template.outcome_levy_raise.any.0.text"
 msgstr "军士们在每一块草地上操练常备军。"
 
+msgid "council.template.outcome_realm_learn.any.0.text"
+msgstr "文书院封好了命令，第一笔金当天就拨了出去。"
+
 msgid "council.template.outcome_recruit_courtier.any.0.text"
 msgstr "侍童掸去空椅子上的灰，到了傍晚，已经有人坐在上面。"
 
@@ -5259,6 +5265,9 @@ msgstr "履行战俘协议"
 
 msgid "data.action.realm_gift.label"
 msgstr "向外国赠金"
+
+msgid "data.action.realm_learn.label"
+msgstr "让王国学一门技艺"
 
 msgid "data.action.recruit_courtier.label"
 msgstr "填补议事会的空席"
@@ -15322,6 +15331,48 @@ msgstr "士兵佩戴国王的标记"
 msgid "data.law_effect.wear_badges.on.treasury.0.reason"
 msgstr "徽记用布：按受此法约束的每 1,000 人计"
 
+msgid "data.learning.bombard.label"
+msgstr "射石炮"
+
+msgid "data.learning.college_of_arms.label"
+msgstr "纹章院"
+
+msgid "data.learning.couched_lance.label"
+msgstr "夹枪冲锋"
+
+msgid "data.learning.knights_oath.label"
+msgstr "骑士誓约"
+
+msgid "data.learning.masons_school.label"
+msgstr "石匠学堂"
+
+msgid "data.learning.printing_house.label"
+msgstr "印书坊"
+
+msgid "data.learning_effect.bombard.unlock.bombard.reason"
+msgstr "铸炮师为王室铸造射石炮"
+
+msgid "data.learning_effect.college_of_arms.house_regard.any.reason"
+msgstr "纹章院记着每个家族的姓名与盾徽"
+
+msgid "data.learning_effect.couched_lance.charge_permille.any.reason"
+msgstr "骑兵夹枪冲锋"
+
+msgid "data.learning_effect.knights_oath.break_morale.any.reason"
+msgstr "骑士们立誓不离战场"
+
+msgid "data.learning_effect.masons_school.town_wall_days.any.reason"
+msgstr "石匠学堂派来自己的人"
+
+msgid "data.learning_effect.masons_school.town_wall_gold_permille.any.reason"
+msgstr "石匠学堂派来自己的人"
+
+msgid "data.learning_effect.printing_house.church_opinion.any.reason"
+msgstr "印书坊印了教会不愿见到的书"
+
+msgid "data.learning_effect.printing_house.legitimacy.any.reason"
+msgstr "印书坊把王室的话传到各地"
+
 msgid "data.ledger_action.builds.governor_set.0.label"
 msgstr "交给"
 
@@ -18691,6 +18742,9 @@ msgstr "{Army_name}：{men} 人，{mode_name}"
 msgid "development.reason.cavalry_upkeep"
 msgstr "{why}（{heads} 名骑兵）"
 
+msgid "development.reason.learning_chosen"
+msgstr "王国选了另一边的技艺：{thing}"
+
 msgid "development.reason.ruler_favours"
 msgstr "{character}偏重{dev_axis}"
 
@@ -20079,6 +20133,9 @@ msgstr "缘由"
 msgid "letter.label.last_days"
 msgstr "最后一名送达（天）"
 
+msgid "letter.label.learned"
+msgstr "学成的技艺"
+
 msgid "letter.label.left_field"
 msgstr "离开战场"
 
@@ -20617,6 +20674,9 @@ msgstr "{reason}（{change_signed}）"
 msgid "letter.text.kin_let_go"
 msgstr "国王扣住{character}，为的是牵制那一党。如今那一党已经散了，扣着人再没有用处，看守都撤了。"
 
+msgid "letter.text.learned"
+msgstr "{thing}。工夫下足了，最后一笔金也花出去了；从今天起，王国用得上它了。"
+
 msgid "letter.text.person"
 msgstr "{character}"
 
@@ -20697,6 +20757,9 @@ msgstr "{character}获释"
 
 msgid "letter.title.king_report"
 msgstr "战报"
+
+msgid "letter.title.learned"
+msgstr "学成了：{thing}"
 
 msgid "letter.title.levy_ended"
 msgstr "元帅：{town}的征召已终止"
@@ -22016,6 +22079,15 @@ msgstr "{law_label}已是：{value_word_lower}"
 msgid "order.refused.law_unknown"
 msgstr "没有这条法律：{law_id}"
 
+msgid "order.refused.learning_chosen"
+msgstr "这一项王国已经选定了：{thing}"
+
+msgid "order.refused.learning_tier"
+msgstr "{dev_axis}要先达到 {score}"
+
+msgid "order.refused.learning_unknown"
+msgstr "没有这样一门技艺"
+
 msgid "order.refused.lender_short"
 msgstr "{lender}最多只能借出 {gold} 金"
 
@@ -23225,6 +23297,12 @@ msgstr "国王安全撤离；战斗照常继续"
 
 msgid "outcome.king.withdraws_from_battle"
 msgstr "国王安全撤出战斗"
+
+msgid "outcome.learning.begun"
+msgstr "{thing}：{days} 天后学成"
+
+msgid "outcome.learning.paid"
+msgstr "{thing}的花费"
 
 msgid "outcome.levy.drilled"
 msgstr "新征召兵操练完毕"

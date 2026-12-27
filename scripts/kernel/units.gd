@@ -142,6 +142,14 @@ static func regiments_of(repo: DataRepository, kingdom_code: String, state: Game
 	return out
 
 
+## The cavalry heads of a kingdom's units.
+static func cavalry_heads(repo: DataRepository, kingdom_code: String, state: GameState) -> int:
+	var heads := 0
+	for reg in regiments_of(repo, kingdom_code, state):
+		heads += reg.cavalry
+	return heads
+
+
 ## True for a regiment of the raider realm in the field (GameState.foes).
 static func is_foe(state: GameState, code: String) -> bool:
 	return state != null and state.foes.has(code)
