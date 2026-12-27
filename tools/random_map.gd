@@ -183,8 +183,8 @@ func check() -> void:
 	if menu != null and not __stands(state, menu._code):
 		__fault.call("a menu stands open for a unit that is gone")
 	var card := __root.reign_screen().detail_panel()
-	var shown := card._army
-	if card.is_visible_in_tree() and shown != null and not __stands(state, shown.code):
+	var shown := card.shown()
+	if card.is_visible_in_tree() and shown != null and shown.kind == MapTarget.Kind.REGIMENT and not __stands(state, shown.code):
 		__fault.call("a card shows a unit that is gone")
 	__check_spies(state)
 

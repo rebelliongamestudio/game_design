@@ -233,7 +233,7 @@ func test_a_house_regiments_card_names_its_house_and_offers_its_summons() -> voi
 	summon.pressed.emit()
 	await wait_process_frames(2)
 	assert_eq(_state().houses[HOUSE].summons.regiments, [code], "that regiment only")
-	link.pressed.emit()
+	(p.find_child("HouseLink_army_house", true, false) as Button).pressed.emit()
 	await wait_process_frames(1)
 	assert_eq(p.shown_house(), HOUSE)
 
@@ -423,13 +423,12 @@ func test_a_refusal_is_read_under_a_long_log() -> void:
 	assert_true(scroll.get_global_rect().grow(1.0).encloses(p.hint_label().get_global_rect()), "the reason is in sight")
 
 
-func test_an_order_to_a_house_that_is_gone_closes_the_page() -> void:
+func test_the_page_of_a_house_that_is_gone_closes() -> void:
 	var p := await _panel()
 	_owe(90)
 	p.show_house(HOUSE)
 	await wait_process_frames(1)
 	session.fixture(func(s: GameState) -> void: s.houses.erase(HOUSE))
-	_order(p, "DUES_PRESS").pressed.emit()
 	await wait_process_frames(2)
 	assert_false(p.has_content(), "no page for a house without a record")
 	assert_eq(p.shown_house(), "")

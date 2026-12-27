@@ -57,7 +57,8 @@ Work that need not be done in the frame that finds it goes through one class, `F
 The frame a day ends in also delivers `month_closed` and `revision` to every screen, so what their handlers do adds up in it:
 
 - **What only a hint tells is worked out when the hint is shown**, in `_get_tooltip`, and again only once `kernel.revision` has moved (`OfferButton`: the price of an offer runs the order on a copy of the state).
-- **What a view reads from the whole state on `revision` waits for a share of a frame**, however little of it moved: the realm's card, who waits in the council (`WaxSeal`), the month's figures (`TopBar`).
+- **What a view reads from the whole state on `revision` waits for a share of a frame**, however little of it moved: the realm's card, the open card of a place, a page or a person on the map (`MapDetailPanel`), who waits in the council (`WaxSeal`), the month's figures (`TopBar`).
+- **An open card is read again, never patched.** The card keeps what it is of (`MapDetailPanel.shown`), not the figures it was drawn with. Each revision it reads them again and draws itself only if it says anything new; while the player holds a button down or has its list open it waits. So an order given from it needs no line of its own to show.
 - **A view that fills itself on `revision` does not listen to `month_closed` too**: a month's close always moves the revision. `month_closed` is for who needs the month's report itself.
 
 ## Who owns what
