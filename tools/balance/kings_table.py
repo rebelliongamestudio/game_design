@@ -140,6 +140,18 @@ def revolts(kings, by_king, month):
                                           for king in kings])
 
 
+def food(kings, by_king, month):
+    """How the regiments in the field ate, up to `month`: days times regiments."""
+    rows = []
+    for king in kings:
+        ends = [r["year"][month] for r in by_king[king] if "food" in r["year"].get(month, {})]
+        share = {kind: [100 * e["food"][kind] / max(1, e["food"]["afield"]) for e in ends] for kind in ("hungry", "empty")}
+        rows.append([king, spread([e["food"]["afield"] for e in ends]), spread(share["hungry"]), spread(share["empty"]),
+                     largest([e["food"]["line"] for e in ends], 6), spread([e["deserted"] for e in ends])])
+    return table(["King", "days in the field, all regiments", "of them short of food, %", "with none at all, %",
+                  "those with none, by their supply line", "men deserted"], rows)
+
+
 def court(kings, by_king, month):
     ends = {king: [r["year"][month] for r in by_king[king] if month in r["year"]] for king in kings}
     out = ""
@@ -207,6 +219,7 @@ def main():
         for title, columns in (("The realm", REALM), ("The army", ARMY), ("The land", LAND)):
             print(f"### {title}, month {month}\n\n{figures(kings, by_king, month, columns)}")
         print(revolts(kings, by_king, month))
+        print(food(kings, by_king, month))
         print(f"### The court, month {month}\n\n{court(kings, by_king, month)}")
         print(gold(kings, by_king, month))
     print("### Why the figures moved\n")
