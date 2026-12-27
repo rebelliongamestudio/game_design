@@ -27,6 +27,27 @@ func test_add_gives_ids_and_starts_unread() -> void:
 	assert_eq(MissiveLog.unread(s), 1)
 
 
+## The newest that the king has not opened, whatever its column; a receipt only when there is nothing else.
+func test_the_first_unread_letter() -> void:
+	var s := SuiteData.campaign(repo, 7)
+	s.missives = []
+	assert_null(MissiveLog.first_unread(s))
+	var receipt := _m("truth", 3)
+	receipt.kind = "receipt"
+	MissiveLog.add(repo, s, receipt)
+	assert_eq(MissiveLog.first_unread(s), receipt)
+	var old := MissiveLog.add(repo, s, _m("rumour", 4))
+	var last := MissiveLog.add(repo, s, _m("credible", 5))
+	receipt = _m("truth", 6)
+	receipt.kind = "receipt"
+	var newest := MissiveLog.add(repo, s, receipt)
+	var order: Array[int] = []
+	while MissiveLog.first_unread(s) != null:
+		order.append(MissiveLog.first_unread(s).id)
+		MissiveLog.mark_read(s, order.back())
+	assert_eq(order, [last, old, newest, s.missives[0].id] as Array[int])
+
+
 func test_a_column_lists_newest_first() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	for d in [1, 2, 3]:
@@ -114,7 +135,7 @@ func test_unseen_counts_letters_above_the_seen_mark() -> void:
 	assert_true(MissiveLog.mark_seen(s))
 	assert_eq(s.missives_seen_id, b)
 	assert_eq(MissiveLog.unseen(s), 0)
-	assert_false(bool(MissiveLog.find(s, a).opened), "seen is not read: the gold edge stays")
+	assert_false(bool(MissiveLog.find(s, a).opened), "seen is not read: the seal stays")
 	assert_false(MissiveLog.mark_seen(s), "nothing new to see")
 	MissiveLog.add(repo, s, _m("truth", 5))
 	assert_eq(MissiveLog.unseen(s), 1)

@@ -50,12 +50,24 @@ func _ready() -> void:
 	_log_button.toggled.connect(func(on: bool) -> void: show_history(on))
 	_clip.resized.connect(_centre_label)
 	session.news_published.connect(add_item)
+	session.on(&"reign_began", func(_how: String) -> void: __clear())
 
 ## A language change words this again: Godot tells every node in the tree
 ## (a node not ready yet words itself as it is built).
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		reword()
+
+## Another reign, begun, loaded or ended: the strip and its log tell only of the one that is played.
+func __clear() -> void:
+	_items.clear()
+	_history.clear()
+	_show_crawl()
+	_label.position.x = 0.0
+	_quiet.visible = true
+	if _history_panel.visible:
+		_fill_history()
+
 
 ## Every headline in the current language, in the crawl (which stays where it is) and
 ## in the open log.

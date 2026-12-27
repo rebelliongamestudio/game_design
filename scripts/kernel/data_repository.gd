@@ -146,6 +146,7 @@ var companies: Dictionary[String, CompanyRule] = {}
 var town_militia: Array[MilitiaRule] = []
 ## By a town's works (TownMilitia.works_rule).
 var siege_tactics: Dictionary[String, TownWorks] = {}
+var siege_terms: Dictionary[String, SiegeTermsRule] = {}
 ## data/battle/siege_entries.csv: route group (or "countryside") -> the
 ## raw share of a town's food an entry of it carries.
 var siege_entries: Dictionary = {}

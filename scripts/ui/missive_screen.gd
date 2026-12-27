@@ -40,6 +40,9 @@ const NOTE_LIT := preload("res://assets/2D/ui/missive_board/styles/note_lit.tres
 const NOTE_HOVER := preload("res://assets/2D/ui/missive_board/styles/note_hover.tres")
 const NOTE_PRESSED := preload("res://assets/2D/ui/missive_board/styles/note_pressed.tres")
 const PIN := preload("res://assets/2D/ui/missive_board/pin.png")
+## The crown's wax, unbroken on a letter that has not been opened, astride the note's lower right corner.
+const SEAL := preload("res://assets/2D/ui/war_table/council_seal.png")
+const SEAL_PX := 26.0
 
 var _selected := -1
 var _board_only := false
@@ -169,9 +172,22 @@ func notes_in(col: String) -> int:
 	return MissiveLog.column(session.kernel.state, col).size()
 
 
-func select(id: int) -> void:
+## Shows the board, on the desk the first letter that has not been read (MissiveLog.first_unread), or,
+## all of them read, the one that lay there last.
+func open() -> void:
+	var first := MissiveLog.first_unread(session.kernel.state)
+	if first != null:
+		__take(first.id)
+	visible = true
+
+
+func __take(id: int) -> void:
 	_selected = id
 	session.send(&"mark_missive_read", [id])
+
+
+func select(id: int) -> void:
+	__take(id)
 	refresh()
 	var root := get_parent() as GameShell
 	if root != null:
@@ -220,23 +236,31 @@ func _note(m: Missive) -> Button:
 			note_chosen.emit(id)
 		else:
 			select(id))
-	if PIN != null:
-		var chip := TextureRect.new()
-		chip.texture = PIN
-		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		chip.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		chip.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		# anchored top-centre: the pin astride the note's top edge
-		chip.anchor_left = 0.5
-		chip.anchor_right = 0.5
-		chip.anchor_top = 0.0
-		chip.anchor_bottom = 0.0
-		chip.offset_left = -PIN_PX * 0.5
-		chip.offset_right = PIN_PX * 0.5
-		chip.offset_top = -PIN_PX * 0.5
-		chip.offset_bottom = PIN_PX * 0.5
-		b.add_child(chip)
+	b.add_child(__chip(PIN, PIN_PX, Vector2(0.5, 0.0), Vector2.ZERO))
+	if not m.opened and id != _selected:
+		var seal := __chip(SEAL, SEAL_PX, Vector2.ONE, Vector2(-SEAL_PX * 0.45, -SEAL_PX * 0.2))
+		seal.name = "Seal"
+		b.add_child(seal)
 	return b
+
+
+## A small piece lying on a note, `px` across, its middle `off` px from the point `at` of the note (shares
+## of its size).
+static func __chip(art: Texture2D, px: float, at: Vector2, off: Vector2) -> TextureRect:
+	var chip := TextureRect.new()
+	chip.texture = art
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chip.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	chip.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	chip.anchor_left = at.x
+	chip.anchor_right = at.x
+	chip.anchor_top = at.y
+	chip.anchor_bottom = at.y
+	chip.offset_left = off.x - px * 0.5
+	chip.offset_right = off.x + px * 0.5
+	chip.offset_top = off.y - px * 0.5
+	chip.offset_bottom = off.y + px * 0.5
+	return chip
 
 
 func _fill_desk() -> void:

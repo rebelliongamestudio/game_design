@@ -414,6 +414,9 @@ static func __load_war_rules(repo: DataRepository, dir: String) -> bool:
 		and DataCsv.read_lines(DataCsv.table_path(dir, "siege_tactics"), func(line: CsvLine) -> void:
 			var works := TownWorks.of(line)
 			repo.siege_tactics[works.works] = works) \
+		and DataCsv.read_lines(DataCsv.table_path(dir, "siege_terms"), func(line: CsvLine) -> void:
+			var terms := SiegeTermsRule.of(line)
+			repo.siege_terms[terms.garrison] = terms) \
 		and DataCsv.read_lines(DataCsv.table_path(dir, "town_militia"), func(line: CsvLine) -> void:
 			repo.town_militia.append(MilitiaRule.of(line))) \
 		and DataCsv.read_lines(DataCsv.table_path(dir, "ai_doctrines"), func(line: CsvLine) -> void:

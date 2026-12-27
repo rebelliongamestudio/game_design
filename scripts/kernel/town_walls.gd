@@ -20,6 +20,11 @@ static func works_of(repo: DataRepository, state: GameState, town: String) -> St
 	return "walls" if works == "town" and __stands(state, town) else works
 
 
+## The word for a town's works (works_of), a message.
+static func word(works: String) -> Dictionary:
+	return Msg.make("map.town_works." + ("open" if works == "town" else works))
+
+
 ## Whether walls or a citadel stand round it.
 static func is_fortified(repo: DataRepository, state: GameState, town: String) -> bool:
 	return works_of(repo, state, town) != "town"

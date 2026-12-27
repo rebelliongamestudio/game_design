@@ -34,11 +34,37 @@ static func card(repo: DataRepository, state: GameState, faction: String) -> Fac
 	return page
 
 
-## Its stage and what comes next, what it asks, how strong it is and what the king's own
-## answers gave it or took from it, and who stands in it.
+## Its stage; the war with it once it has taken up arms, before that what it may come to; and who stands in it.
 static func __say_standing(page: FactCard, repo: DataRepository, state: GameState) -> void:
 	var faction := page.code
 	page.say("faction_stage", repo.faction_stages[state.factions[faction].told].named())
+	if state.factions[faction].told == FactionCourse.OPEN_REVOLT and (RevoltReport.is_open(state, faction) or RevoltReport.is_over(state, faction)):
+		__say_war(page, repo, state)
+	else:
+		__say_terms(page, repo, state)
+	for who: String in __by_weight(repo, state, faction):
+		page.say("faction_member", __member(repo, state, faction, who))
+
+
+## The war with it: who rose and with what, how it is won and lost, and until when; once it is over, how it ended.
+static func __say_war(page: FactCard, repo: DataRepository, state: GameState) -> void:
+	if not state.revolt.is_open():
+		page.say("revolt_over", Msg.make("letter.text.revolt_" + state.revolt.verdict))
+		page.say("revolt_why", state.revolt.reason)
+		return
+	page.say("revolt_houses", RevoltReport.houses(state))
+	page.say("revolt_land", RevoltReport.land(repo, state))
+	page.say("revolt_men", RevoltReport.men(state))
+	page.say("revolt_until", RevoltReport.until(repo, state))
+	for way in RevoltReport.ways(repo, state, Revolt.WON):
+		page.say("revolt_win", way)
+	for way in RevoltReport.ways(repo, state, Revolt.LOST):
+		page.say("revolt_lose", way)
+
+
+## What it may come to, what it asks, how strong it is, and what the king's own answers gave it or took from it.
+static func __say_terms(page: FactCard, repo: DataRepository, state: GameState) -> void:
+	var faction := page.code
 	var next := FactionSystem.next_known(repo, state, faction)
 	if not next.is_empty():
 		page.say("faction_next", next)
@@ -46,8 +72,6 @@ static func __say_standing(page: FactCard, repo: DataRepository, state: GameStat
 	page.say("faction_strength", __strength(repo, state, faction))
 	for given in FactionCourse.leverage_of(repo, state, faction):
 		page.say("faction_helped" if given.power > 0 else "faction_hurt", given.named())
-	for who: String in __by_weight(repo, state, faction):
-		page.say("faction_member", __member(repo, state, faction, who))
 
 
 static func __asks(repo: DataRepository, state: GameState, faction: String) -> Dictionary:

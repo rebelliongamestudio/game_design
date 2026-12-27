@@ -218,9 +218,12 @@ func on_ledger_host() -> void:
 func toggle_missives() -> void:
 	if not __door(toggle_missives):
 		return
-	var uncovered := __step_aside_for(host.missive_screen())
-	host.missive_screen().visible = uncovered or not host.missive_screen().visible
+	if __step_aside_for(host.missive_screen()):
+		return   # only uncovered: the letter that was being read is still on the desk
 	if host.missive_screen().visible:
+		host.missive_screen().visible = false
+	else:
+		host.missive_screen().open()
 		# The frame must clear the active screen's own top bar, not just the
 		# fixed 48 px margin.
 		host.missive_screen().set_top_inset(__top_bar_height())

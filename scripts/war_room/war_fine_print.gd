@@ -10,7 +10,7 @@ extends RefCounted
 ## "city · citadel · 14,061 souls · 961 m"; `works` as TownWalls.works_of says.
 static func town_note(b: Burg, works: String) -> String:
 	return Words.say(null, null, "ui.war.town_note", {"kind_lower": Msg.make("map.town_group." + b.group),
-		"works_name": Msg.make("map.town_works." + ("open" if works == "town" else works)),
+		"works_name": TownWalls.word(works),
 		"people": Msg.num(b.population), "metres": str(b.elevation_m)})
 
 

@@ -20,4 +20,7 @@ realm,The Realm,standing|band|toll|treasury|you_owe|tribute|tribute_buys,0,realm
 credit,The Crown's Credit,owed|loan|guild_stock,0,realm,"the player's own realm's page (ECONOMY_SYSTEM.md §6): what the crown owes in all, each open loan a row, what the guilds can still lend"
 all_in_cells,In Your Cells,in_cells,2,realm,"the player's own realm's page: everybody the king holds in a cell, a line each that leads to the person's own page; above the orders, so that a prisoner is found without scrolling"
 faction,The Faction,faction_stage|faction_next|faction_asks|faction_strength|faction_helped|faction_hurt,0,faction,"a faction's page (FactionCards): the stage the king was told of, what comes next, what it asks for, what its strength is enough for, and what the king's own answers gave it or took from it"
+revolt,The War,revolt_houses|revolt_land|revolt_men|revolt_until|revolt_over|revolt_why,0,faction,"the page of a faction in arms (FactionCards, RevoltReport): who rose, their land, their men by what was last seen, until when the realm waits; once the war is over how it ended"
+revolt_wins,You Win When,revolt_win,2,faction,"list 2: what wins the war, a sentence a row, any one of them"
+revolt_loses,You Lose When,revolt_lose,2,faction,"list 2: what loses it"
 faction_members,Who Stands In It,faction_member,2,faction,"list 2: each of the field's rows is a sentence across the column, no label; every member the king sees"

@@ -32,8 +32,9 @@ extends RefCounted
 ## ...}: siege_begin and siege_day {attack, defend, starving, ways, closed},
 ## {open_share, stores} (SiegeBlockade.day; stores 0 for a crown town, whose
 ## food is TownStores), siege_breached, siege_ladders (they are ready), siege_starving,
-## siege_repulsed {ladders: some were lost}, siege_fallen {days, reason,
-## garrison_out}, siege_lifted {why}, siege_liberated {why};
+## siege_repulsed {ladders: some were lost}, siege_terms_agreed, siege_terms_refused and siege_terms_off
+## {garrison, days: until the gates open, reason} (SiegeTerms.day), siege_fallen {days, reason,
+## garrison_out, terms: how the garrison left, if it opened on terms}, siege_lifted {why}, siege_liberated {why};
 ## after a siege_fallen, its cost (DefeatSystem.on_town_lost: defeat_town_lost).
 static func settle_day(repo: DataRepository, state: GameState, battle_events: Array = []) -> Array:
 	var events: Array = []

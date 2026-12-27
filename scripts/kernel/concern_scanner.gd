@@ -18,7 +18,7 @@ const OPEN_TOWNS := "open_towns"
 ## pay that empties the treasury (treasury_months) and the factions (__factions). The
 ## incomes are the month's own, treasury and grain; null leaves out what is counted from
 ## them. A concern: {seat: who speaks (speaker), metric, value, line, severity, told: its
-## line in templates.csv without `concern_`}.
+## line in templates.csv without `concern_`, said: what else that line names, where it does}.
 static func scan(state: GameState, data: DataRepository, treasury_income: Variant = null, grain_income: Variant = null) -> Array:
 	var out: Array = []
 	var a_month := {}
@@ -165,7 +165,8 @@ static func treasury_months(state: GameState, data: DataRepository, a_month: int
 
 ## A faction at concern_faction_stage or above, by the stage the king was told of: the
 ## Chancellor speaks of it, or the Spymaster where there is no Chancellor or the Chancellor
-## stands in it. Who stands in it says nothing, seen in it or not.
+## stands in it. Who stands in it says nothing, seen in it or not. Of one in arms the Marshal and the
+## Spymaster speak (RevoltReport.concerns).
 static func __factions(state: GameState, data: DataRepository) -> Array:
 	var out: Array = []
 	var ids: Array = state.factions.keys()
@@ -176,6 +177,9 @@ static func __factions(state: GameState, data: DataRepository) -> Array:
 			continue
 		var stage := data.faction_stages[f.told].rank
 		if stage < int(data.bal("concern_faction_stage")):
+			continue
+		if f.told == FactionCourse.OPEN_REVOLT and RevoltReport.is_open(state, faction):
+			out.append_array(RevoltReport.concerns(data, state))
 			continue
 		for seat: String in ["chancellor", "spymaster"]:
 			if state.council.has(seat) and not f.members.has(String(state.council[seat])):
