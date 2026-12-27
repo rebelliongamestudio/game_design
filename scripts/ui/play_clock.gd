@@ -32,6 +32,10 @@ var __speed := 0
 var resume_speed: int:
 	get: return __resume_speed
 var __resume_speed := 1
+## A day the player asked to watch (watch_a_day): the speed the clock goes back to after it, 0 for none,
+## and the day of the reign on which it does.
+var __after_watch := 0
+var __watch_until := 0
 ## The share of the current day already gone, 0..1: the bank itself. The 3D
 ## map draws the marches, the couriers and the light from it, so a stop and a
 ## change of speed leave it where it stands. Presentation only.
@@ -138,6 +142,11 @@ func __run_part() -> bool:
 		__settle_takes_s = __settled_s
 	if __spends:
 		__banked -= 1.0
+	if __after_watch > 0 and __session.kernel.state.absolute_day() >= __watch_until:
+		var back := __after_watch
+		__after_watch = 0
+		if __speed == 1:
+			set_speed(back)
 	__on_day.call(out)
 	return true
 
@@ -170,6 +179,8 @@ func set_speed(value: int) -> bool:
 		return false
 	if value > 0:
 		__resume_speed = value
+	if value > 1:
+		__after_watch = 0   # the player has had enough of it
 	if __speed == value:
 		return true
 	__speed = value
@@ -237,9 +248,19 @@ func decision_answered(reply: DecisionReply) -> void:
 	if reply.is_encounter():
 		set_speed(__resume_speed)
 
+## Runs what is left of the day under way and the whole day after it at the slowest speed, then goes
+## back to the speed the clock had. A clock that is held does so once it is let go.
+func watch_a_day() -> void:
+	__after_watch = maxi(__resume_speed, __after_watch)
+	__watch_until = __session.kernel.state.absolute_day() + 2
+	__resume_speed = 1
+	if __speed > 0:
+		set_speed(1)
+
 ## A new reign, a load or a restart: stopped, unheld, nothing banked.
 func reset() -> void:
 	__settling = false
+	__after_watch = 0
 	__day.drop()
 	forget_banked()
 	set_speed(0)

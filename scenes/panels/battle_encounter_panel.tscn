@@ -142,20 +142,6 @@ theme_type_variation = &"CardText"
 text = "Received battlefield agreements appear here."
 autowrap_mode = 3
 
-[node name="ScrollHint" type="Label" parent="Center/Window/Body" unique_id=1918569044]
-layout_mode = 2
-theme_type_variation = &"CardText"
-text = "Scroll to review all troops and battlefield agreements."
-autowrap_mode = 3
-
-[node name="ResumeHint" type="Label" parent="Center/Window/Body" unique_id=187208084]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"CardText"
-text = "The clock will remain paused. Resume when you are ready."
-autowrap_mode = 3
-
 [node name="Actions" type="HBoxContainer" parent="Center/Window/Body" unique_id=2133536369]
 layout_mode = 2
 theme_override_constants/separation = 12

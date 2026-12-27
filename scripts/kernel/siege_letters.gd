@@ -77,6 +77,8 @@ static func __facts(repo: DataRepository, state: GameState, town: String, events
 		for e: Dictionary in events:
 			if e["kind"] == kind:
 				lines.append_array(__event_lines(e))
+				if kind == "siege_ours_repulsed":
+					lines.append_array(__cost_lines(state, town))
 	var rec := SiegeOrders.of(repo, state, town)
 	if rec != null:
 		lines.append_array(camp_lines(repo, state, rec))
@@ -117,6 +119,25 @@ static func __event_lines(e: Dictionary) -> Array:
 	return [Msg.make("letter.siege.lost_again", {"town": town})]
 
 
+## The commander's `odds` (SiegeStorm.known_odds, per mille) in the message `key`: tenths, he knows it no
+## nearer; Msg.ok() when nobody defends the town.
+static func odds_words(key: String, odds: int) -> Dictionary:
+	var ours := clampi(roundi(odds / 100.0), 1, 9)
+	return Msg.make(key, {"ours": ours, "theirs": 10 - ours}) if odds >= 0 else Msg.ok()
+
+
+## What the storm of `town` that ended today cost the crown, a line; none when no battle there ended.
+static func __cost_lines(state: GameState, town: String) -> Array:
+	var fought: BattleRecord = null
+	for record: BattleRecord in state.battle_records.values():
+		if record.town == town and record.end_day == state.absolute_day() and (fought == null or record.battle_id > fought.battle_id):
+			fought = record
+	if fought == null:
+		return []
+	var men := fought.personnel.att
+	return [Msg.make("letter.siege.storm_cost", {"dead": men.dead, "wounded": men.wounded, "captured": men.captured})]
+
+
 ## The gold `men` who make engines take a day, one day with another.
 static func engines_a_day(repo: DataRepository, men: int) -> int:
 	return roundi(repo.bal("siege_engine_gold") * men / maxf(1.0, repo.bal("siege_engine_man_days")))
@@ -152,10 +173,9 @@ static func camp_lines(repo: DataRepository, state: GameState, rec: Siege) -> Ar
 	if rec.has_agreed():
 		lines.append(Msg.make("letter.siege.truce", {"town": rec.town, "days": maxi(rec.terms.falls_on - state.absolute_day(), 0)}))
 		return lines
-	var odds := SiegeStorm.known_odds(repo, state, id)
-	if odds >= 0:
-		var ours := clampi(roundi(odds / 100.0), 1, 9)   # tenths: he knows it no nearer
-		lines.append(Msg.make("letter.siege.odds", {"ours": ours, "theirs": 10 - ours}))
+	var odds := odds_words("letter.siege.odds", SiegeStorm.known_odds(repo, state, id))
+	if not Msg.is_ok(odds):
+		lines.append(odds)
 	if rec.assault_due or rec.assault:
 		lines.append(Msg.make("letter.siege.storm_goes_in"))
 	elif SiegeStorm.possible(repo, state, rec):

@@ -1093,6 +1093,15 @@ msgstr "Your knights are bound by their honour: they will not strike an enemy wh
 msgid "battle.stance_next"
 msgstr "{stance_now}, {stance_next} from tomorrow"
 
+msgid "battle.storm.odds"
+msgstr "We are about {ours} against {theirs}, their walls counted."
+
+msgid "battle.storm.ours"
+msgstr "We storm {town} {way}."
+
+msgid "battle.storm.theirs"
+msgstr "The enemy storms {town} {way}."
+
 msgid "battle.tactic.about.advance"
 msgstr "They press forward in step, and give up some of their guard."
 
@@ -21249,6 +21258,9 @@ msgstr "The storm of {town} was thrown back and the ladders are lost. We must ma
 msgid "letter.siege.sacked"
 msgstr "The men sacked the town: goods worth {goods} go to your war stores."
 
+msgid "letter.siege.storm_cost"
+msgstr "It cost us {dead} dead, {wounded} wounded and {captured} taken."
+
 msgid "letter.siege.storm_goes_in"
 msgstr "The storm is ordered and goes in."
 
@@ -24790,6 +24802,15 @@ msgstr "Its walls are whole."
 msgid "siege.walls.worn"
 msgstr "Its walls are battered, but hold."
 
+msgid "siege.way_in.breach"
+msgstr "through the breach"
+
+msgid "siege.way_in.ladders"
+msgstr "over the walls on ladders"
+
+msgid "siege.way_in.open"
+msgstr "by its unwalled streets"
+
 msgid "sighting.ago"
 msgid_plural "sighting.ago"
 msgstr[0] "a day ago"
@@ -25033,6 +25054,9 @@ msgstr "The lines stand formed and no one has ridden out. You may send a champio
 
 msgid "ui.battle.riding"
 msgstr "A courier rides with: {order}."
+
+msgid "ui.battle.storm_of"
+msgstr "The storm of {place}"
 
 msgid "ui.battle.strength_unknown"
 msgstr "Strength unknown"
@@ -25952,6 +25976,15 @@ msgstr "The counts are as the battle ended; prisoners freed since are told at th
 msgid "ui.report.spoils"
 msgstr "Battlefield spoils: {count}."
 
+msgid "ui.report.storm.thrown_back"
+msgstr "The storm of {name} was thrown back."
+
+msgid "ui.report.storm.won"
+msgstr "We won the storm of {name}."
+
+msgid "ui.report.storm_of"
+msgstr "The storm of {place}"
+
 msgid "ui.report.supplies"
 msgstr "{who} supplies: {before} → {after}."
 
@@ -26182,12 +26215,6 @@ msgstr "Received battlefield agreements appear here."
 
 msgid "ui.scene.panels.battle_encounter_panel.center.window.body.notice.text"
 msgstr "Our troops have met the enemy. Review the field before the fighting begins."
-
-msgid "ui.scene.panels.battle_encounter_panel.center.window.body.resumehint.text"
-msgstr "The clock will remain paused. Resume when you are ready."
-
-msgid "ui.scene.panels.battle_encounter_panel.center.window.body.scrollhint.text"
-msgstr "Scroll to review all troops and battlefield agreements."
 
 msgid "ui.scene.panels.battle_encounter_panel.center.window.body.title.text"
 msgstr "Enemy contact"

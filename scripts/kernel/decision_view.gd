@@ -13,6 +13,10 @@ var selected := ""
 ## The lines meet: the notice is read and the battle goes on.
 class Encounter:
 	extends DecisionView
+	## Who storms which town and by which way in, a message; "" where no town is stormed.
+	var storm: Variant = ""
+	## How the crown's own storm stands, in tenths as the siege's letter tells it, a message; "" for any other.
+	var odds: Variant = ""
 
 
 ## A battle event (BattleEvents): its scene and the authored choices.
