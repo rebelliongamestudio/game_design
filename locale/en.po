@@ -16941,6 +16941,9 @@ msgstr "under a truce"
 msgid "dev.mode.withdraw"
 msgstr "on its way home"
 
+msgid "dev.panel.treasury"
+msgstr "The treasury now holds {gold} gold"
+
 msgid "dev.person.mind"
 msgstr "In truth: loyalty {loyalty}, ambition {ambition}."
 
@@ -16952,6 +16955,24 @@ msgstr "the manor of {manor}"
 
 msgid "dev.place.town"
 msgstr "{town}"
+
+msgid "dev.reason.gold"
+msgstr "dev mode"
+
+msgid "dev.refused.month_past"
+msgstr "That month has come already"
+
+msgid "dev.refused.no_answers"
+msgstr "{code}: no answer can be given to it now"
+
+msgid "dev.refused.no_event"
+msgstr "There is no event {code}"
+
+msgid "dev.refused.no_reign"
+msgstr "No reign is running yet"
+
+msgid "dev.refused.off"
+msgstr "Only while dev mode is on"
 
 msgid "dev.regiment.no_word"
 msgstr "You have had no word yet of its last battle."
@@ -23567,6 +23588,30 @@ msgstr "What moved it"
 
 msgid "ui.scene.panels.country_panel.head.title.text"
 msgstr "The realm"
+
+msgid "ui.scene.panels.dev_tools.col.eventlabel.text"
+msgstr "Story event"
+
+msgid "ui.scene.panels.dev_tools.col.give.text"
+msgstr "Give"
+
+msgid "ui.scene.panels.dev_tools.col.goldlabel.text"
+msgstr "Gold for the treasury"
+
+msgid "ui.scene.panels.dev_tools.col.monthlabel.text"
+msgstr "Run on to"
+
+msgid "ui.scene.panels.dev_tools.col.open.text"
+msgstr "Open"
+
+msgid "ui.scene.panels.dev_tools.col.run.text"
+msgstr "Run"
+
+msgid "ui.scene.panels.dev_tools.col.run.tooltip_text"
+msgstr "Events get their first answer, battles the commander's. Press again to stop at the month's end."
+
+msgid "ui.scene.panels.dev_tools.col.title.text"
+msgstr "Dev Mode"
 
 msgid "ui.scene.panels.law_row.grouptitle.text"
 msgstr "Conduct in the field"
