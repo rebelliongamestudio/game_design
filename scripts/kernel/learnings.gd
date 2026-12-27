@@ -8,6 +8,8 @@ extends RefCounted
 const ORDER := "REALM_LEARN"
 ## The story flag of a thing mastered: this and its code.
 const FLAG := "learned_"
+## The story flag of a choice the king has been told of: this, its axis and its tier.
+const TOLD := "learning_told_"
 
 
 ## What may be chosen today, its gold aside, in the table's order.
@@ -81,6 +83,18 @@ static func settle_day(repo: DataRepository, state: GameState) -> Array[Learning
 		if made.ready_day() == state.absolute_day() and repo.learnings.has(made.code):
 			EventState.edit_of(state).raise_flag(FLAG + made.code)
 			out.append(repo.learnings[made.code])
+	return out
+
+
+## The choices that stand open and that the king has not been told of, one thing of each tier for all of
+## them; from now on he has. Told once, even if the score falls and comes back.
+static func newly_open(repo: DataRepository, state: GameState) -> Array[LearningRule]:
+	var out: Array[LearningRule] = []
+	for rule in choices(repo, state):
+		var flag := "%s%s_%d" % [TOLD, rule.axis, rule.tier]
+		if not flag in state.event_state.flags:
+			EventState.edit_of(state).raise_flag(flag)
+			out.append(rule)
 	return out
 
 

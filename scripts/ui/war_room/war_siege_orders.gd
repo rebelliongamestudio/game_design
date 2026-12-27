@@ -25,7 +25,7 @@ var session: Session
 
 var _town := ""
 var _shown: Array = []                    # the words last laid
-var _set: Dictionary[String, int] = {}    # tactic -> the men the player gave it; empty: as they are divided now
+var _set: Dictionary[String, int] = {}    # tactic -> the men the player gave it; one not in it stands as it is now
 
 
 func _enter_tree() -> void:
@@ -89,8 +89,10 @@ func __lay(page: SiegePage) -> void:
 		row.set_meta("tactic", work.tactic)
 		(row.get_node("Work") as Label).text = __words(work.label)
 		var men := row.get_node("Men") as SpinBox
+		var given: int = _set.get(work.tactic, work.men)
+		men.set_value_no_signal(mini(given, page.men))   # first, or a lower maximum cuts the figure and tells of it as of the player's hand
 		men.max_value = page.men
-		men.set_value_no_signal(_set.get(work.tactic, work.men))
+		men.set_value_no_signal(given)
 	_open_terms.disabled = page.terms.is_empty()   # a town that has agreed is offered nothing more
 	if _open_terms.disabled:
 		__turn(false)
@@ -114,7 +116,7 @@ func __row(i: int) -> HBoxContainer:
 	_works.add_child(row)
 	var men := row.get_node("Men") as SpinBox
 	men.get_line_edit().theme_type_variation = &"FolioFigure"   # its own child, which no scene holds
-	men.value_changed.connect(func(_men: float) -> void: __on_set())
+	men.value_changed.connect(func(_men: float) -> void: __on_set(row))
 	return row
 
 
@@ -130,8 +132,9 @@ func division() -> Dictionary[String, int]:
 	return out
 
 
-func __on_set() -> void:
-	_set = division()
+## The player has set the figure of `row`; the others follow the record.
+func __on_set(row: HBoxContainer) -> void:
+	_set[String(row.get_meta("tactic"))] = int((row.get_node("Men") as SpinBox).value)
 	__price()
 
 

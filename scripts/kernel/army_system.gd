@@ -206,9 +206,15 @@ static func recover_month(repo: DataRepository, state: GameState) -> void:
 		if restored > 0:
 			var battle := Battle.of(state, code)
 			if battle != null and battle.pending_round != null: continue
-			var result := MilitaryRoster.transfer_units(repo, state, "recovery:%d:%s" % [state.tick, code],
+			var event := "recovery:%d:%s" % [state.tick, code]
+			var result := MilitaryRoster.transfer_units(repo, state, event,
 				[MenMove.OfUnit.new(code, "wounded", "fit", restored)], Msg.make("army.personnel.wound_recovery", {"regiment": code}))
 			if not result.is_ok(): continue
+			if battle != null:
+				var entries := Battle.edit_of(state, battle.id).book.personnel_entries
+				for move in state.military_events[event].moves:
+					if entries.has(move.cohort_id):
+						entries[move.cohort_id].healed(move.count)
 		state.conduct_marks[marker] = state.tick
 
 
