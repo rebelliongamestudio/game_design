@@ -176,9 +176,11 @@ func test_an_honest_able_marshal_delivers_what_he_says() -> void:
 	assert_eq(int(ln.m_arrived), int(ln.m_claimed))
 	assert_false(s.skims.has(m.id))
 
-## A clumsy marshal (skill 4: 850 − 80 = 770‰) delivers less than the
-## need, and says so: the claim carries his efficiency too.
-func test_a_clumsy_marshal_delivers_less_and_says_so() -> void:
+## A clumsy marshal (skill 4: 850 − 80 = 770‰) takes more from the towns for the same
+## load, and says so: the claim carries his efficiency too.
+func test_a_clumsy_marshal_takes_more_from_the_towns_and_says_so() -> void:
+	_govern("marshal", "sk_admin", 16, [])
+	var able := SupplyRoad.months(data, s)[0]
 	_govern("marshal", "sk_admin", 4, [])
 	s.metrics["strategic"] = 1000000.0
 	for c in s.regiments.keys():
@@ -187,6 +189,8 @@ func test_a_clumsy_marshal_delivers_less_and_says_so() -> void:
 	assert_eq(int(Governance.factors(data, s, "supply_line")["efficiency"]), 770)
 	assert_eq(month.delivered, month.claimed)
 	assert_lt(month.delivered, month.need)
+	assert_gt(month.need, able.need)
+	assert_almost_eq(float(month.delivered), float(able.delivered), 2.0, "as much arrives")
 
 
 ## A clumsy AND venal steward: the skim is taken from what his skill made.

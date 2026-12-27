@@ -45,6 +45,8 @@ const ROADS_A_PART := 2
 ## rates so far. Empty between days: a day in parts always ends before anything else is asked.
 var __month_split: RealmEconomy.PurseSplit = null
 var __wealth_rates := {}
+## What each open supply line loses on its road today, which the day's supply leaves for its warnings.
+var __road_losses: Dictionary[String, int] = {}
 ## The march of the substep under way (ArmyMarch.march_columns), null between two, and the roads the
 ## day's last substep has still to lay (ArmyMarch.lay_roads).
 var __march: MarchStep = null
@@ -312,7 +314,8 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			return __run_pieces([
 				func() -> void:
 					day_supply = SupplyLines.set_out_events(day_couriers)
-					day_supply.append_array(SupplyLines.day_step(data, state)),
+					__road_losses = {}
+					day_supply.append_array(SupplyLines.day_step(data, state, __road_losses)),
 				func() -> void:
 					ArmyStores.eat_day(data, state)
 					EnemyHostMarch.eat_day(data, state),
@@ -321,7 +324,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 					day_conduct = ArmyConduct.day_step(data, state)
 					RecruitmentSystem.step_day(data, state),
 				func() -> void:
-					day_supply.append_array(SupplyLines.warn_day(data, state))
+					day_supply.append_array(SupplyLines.warn_day(data, state, __road_losses))
 					var today := DayResolution.edit_of(state)
 					today.journal.supply = day_supply.duplicate(true)
 					today.journal.conduct = day_conduct.duplicate(true),
@@ -640,7 +643,8 @@ func _after_battles(state: GameState) -> void:
 	# refill their garrisons, the wagons roll, before the host eats.
 	# a supply warrant a courier delivered today sets its wagons out: said first
 	day_supply = SupplyLines.set_out_events(day_couriers)
-	day_supply.append_array(SupplyLines.day_step(data, state))
+	__road_losses = {}
+	day_supply.append_array(SupplyLines.day_step(data, state, __road_losses))
 	# The host eats a day of its month.
 	ArmyStores.eat_day(data, state)
 	EnemyHostMarch.eat_day(data, state)
@@ -652,7 +656,7 @@ func _after_battles(state: GameState) -> void:
 	# Assembly completes at the day-end; the new unit first acts tomorrow.
 	RecruitmentSystem.step_day(data, state)
 	# The day's supply warnings, read off what the host has left after eating.
-	day_supply.append_array(SupplyLines.warn_day(data, state))
+	day_supply.append_array(SupplyLines.warn_day(data, state, __road_losses))
 	# The month's economy is computed a bucket a day.
 	RealmEconomy.step_day(data, state)
 	HouseMen.step_day(data, state)

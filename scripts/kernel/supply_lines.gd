@@ -80,15 +80,32 @@ static func road_km(repo: DataRepository, route: PackedVector2Array) -> int:
 	return int(m / 1000.0)
 
 
-## About what a line of rate `rate` costs a day on the road to `town`, in
-## MILLIGOLD (the card's and the rate menu's one formula): the month's draw at
-## that rate over the road's km, a day of thirty; `km` < 0 measures the road now.
-static func day_fee_milli(repo: DataRepository, state: GameState, code: String, town: String,
-		rate: int, km := -1) -> int:
-	var use := ArmyStores.supply_use(repo, Units.row(repo, code, state), state)
-	var length := km if km >= 0 else road_km(repo, road_px(repo, state, code, town))
+## What comes through of a million units sent: `loss` per mille stays on the road, and the
+## marshal's efficiency takes its part. What he skims is not counted: nobody has told the crown.
+static func through_of_million(repo: DataRepository, state: GameState, loss: int) -> int:
+	return maxi(1, (1000 - loss) * int(Governance.factors(repo, state, "supply_line")["efficiency"]))
+
+
+## The units a town sends `code` in a month on a line of rate `rate`. The rate is what ARRIVES, in
+## parts of the month's use, so the town sends as much more as is lost on the way
+## (`through_of_million`).
+static func month_sent(repo: DataRepository, state: GameState, code: String, rate: int, loss: int) -> int:
+	return __to_send(ArmyStores.supply_use(repo, Units.row(repo, code, state), state), rate, through_of_million(repo, state, loss))
+
+
+## The units to send so that `rate` parts of `use` come through, `through` of a million units doing so.
+static func __to_send(use: int, rate: int, through: int) -> int:
+	@warning_ignore("integer_division")  # whole units, rounded up
+	return (use * rate * 1000 + through - 1) / through
+
+
+## About what a line of rate `rate` costs a day on a road `km` long that loses `loss` per mille, in
+## MILLIGOLD (the card's and the rate menu's one formula): what the town sends in a month over the
+## road's km, a day of thirty.
+static func day_fee_milli(repo: DataRepository, state: GameState, code: String, rate: int, km: int, loss: int) -> int:
 	@warning_ignore("integer_division")
-	return use * rate / 1000 * length * int(repo.bal("supply_cart_milligold_per_unit_km")) / Calendar.DAYS_PER_TICK
+	return month_sent(repo, state, code, rate, loss) * km * int(repo.bal("supply_cart_milligold_per_unit_km")) \
+		/ Calendar.DAYS_PER_TICK
 
 
 ## Milligold read in tenths of a gold ("0.4") — for display only.
@@ -649,24 +666,27 @@ static func _carry(ln: SupplyLine, key: String, thou: int) -> int:
 	return t / 1000
 
 
-## A flowing line's day: the day's quota at its rate, drawn, thinned by the
-## road (`loss`, per mille: its length's and its robbers',
-## RoadLoss.whole) and the marshal, its cartage charged.
+## A flowing line's day: the day's share of what the town sends in a month
+## (`month_sent`), no more than the regiment can take once it has come
+## through, drawn, thinned by the road (`loss`, per mille: its length's and
+## its robbers', RoadLoss.whole) and the marshal, its cartage charged.
 static func _deliver_line(repo: DataRepository, state: GameState, code: String, reg: Unit,
 		ln: SupplyLine, km: int, loss: int) -> void:
 	var entry: Regiment = state.regiments[code]
 	var use := ArmyStores.supply_use(repo, reg, state)
-	@warning_ignore("integer_division")  # the rate's whole units
-	var quota := ArmyStores.day_bite(use * ln.rate / 1000, state.day)
-	var send := mini(quota, _room(repo, entry.supplies, use, state.day,
-		ArmyStores.max_units(repo, use) + ArmyStores.day_bite(use, state.day)))
+	var g := Governance.factors(repo, state, "supply_line")
+	var eff := int(g["efficiency"])
+	var keep := 1000 - loss
+	var through := maxi(1, keep * eff)
+	var quota := ArmyStores.day_bite(__to_send(use, ln.rate, through), state.day)
+	var room := _room(repo, entry.supplies, use, state.day,
+		ArmyStores.max_units(repo, use) + ArmyStores.day_bite(use, state.day))
+	@warning_ignore("integer_division")  # whole units, rounded down: never more than there is room for
+	var send := mini(quota, room * 1_000_000 / through)
 	if send <= 0:
 		return
 	var d := _draw(repo, state, ln.town, send, ln)
 	var got := int(d["got"])
-	var g := Governance.factors(repo, state, "supply_line")
-	var eff := int(g["efficiency"])
-	var keep := 1000 - loss
 	# In thousandths of a unit, each remainder carried on the line, so a
 	# month's small daily draws come to what SupplyRoad.months projects: the
 	# skim off the draw, then the road and the marshal on the rest.
@@ -741,10 +761,11 @@ static func __points_to(c: Courier) -> String:
 ## is FRONT: it draws and pays nothing that day, said once as `front`, and
 ## once as `front_cleared` when it flows again; a CUT road wins over it (its
 ## foe and place are the news), and a cut that clears on a line still ahead
-## turns FRONT, never `restored`. Returns the day's events {type, regiment,
+## turns FRONT, never `restored`. `losses` takes what each open line loses on its
+## road today (regiment -> per mille), for `warn_day`. Returns the day's events {type, regiment,
 ## town, by?, at?, depot?, realm?} for the dispatches; the low / empty /
 ## town_low warnings are warn_day's, once the host has eaten.
-static func day_step(repo: DataRepository, state: GameState) -> Array:
+static func day_step(repo: DataRepository, state: GameState, losses: Dictionary[String, int] = {}) -> Array:
 	TownStores.reconcile(repo, state)
 	var events: Array = []
 	var codes: Array = state.regiments.keys()
@@ -830,6 +851,7 @@ static func day_step(repo: DataRepository, state: GameState) -> Array:
 		# once a line a day
 		var km := road_km(repo, route)
 		var loss := CampSystem.reduced_supply_loss(repo, state, code, RoadLoss.of(repo, state, code, route).whole(repo, km))
+		losses[code] = loss
 		_deliver_line(repo, state, code, reg, ln, km, loss)
 	TownStores.sync_metrics(repo, state, Msg.make("world.month.army_supply"))
 	return events
@@ -840,7 +862,9 @@ static func day_step(repo: DataRepository, state: GameState) -> Array:
 ## the regiment, `warned` on the line): it holds `supply_recovered_days` more than
 ## the days it was warned at. One that lives from hand to mouth, a day's bread one day
 ## and none the next, is told of once. TickEngine runs it after the host has eaten the day.
-static func warn_day(repo: DataRepository, state: GameState) -> Array:
+## `losses` is what `day_step` found on the roads today: nobody has moved since, and a road is dear
+## to work out. The road of a line it does not name is worked out here.
+static func warn_day(repo: DataRepository, state: GameState, losses: Dictionary[String, int] = {}) -> Array:
 	var out: Array = []
 	var low := int(repo.bal("army_supply_low_days"))
 	var margin := int(repo.bal("supply_recovered_days"))
@@ -871,9 +895,8 @@ static func warn_day(repo: DataRepository, state: GameState) -> Array:
 		var ln: SupplyLine = state.supply_lines[code]
 		if ln.state != FLOWING:
 			continue
-		var use := ArmyStores.supply_use(repo, Units.row(repo, code, state), state)
-		@warning_ignore("integer_division")  # the month's whole units
-		draw[ln.town] = int(draw.get(ln.town, 0)) + use * ln.rate / 1000
+		var loss := losses[code] if losses.has(code) else SupplyRoad.of(repo, state, code).loss_permille
+		draw[ln.town] = int(draw.get(ln.town, 0)) + month_sent(repo, state, code, ln.rate, loss)
 	var towns: Array = draw.keys()
 	towns.sort()
 	for t: String in towns:
