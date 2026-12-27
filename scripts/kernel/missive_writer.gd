@@ -235,7 +235,7 @@ static func battle_report(repo: DataRepository, state: GameState, events: Array)
 	var facts: Array[Missive.Fact] = []
 	var first_mine := ""
 	var gone: Dictionary = {}     # the units whose leaving is told: a round and the end of one day both name them
-	for e: Dictionary in events:
+	for e: Dictionary in __stakes_first(events):
 		if String(e["kind"]).begins_with("siege_"):
 			facts.append(_siege_fact(repo, state, e))
 			continue
@@ -278,9 +278,10 @@ static func battle_report(repo: DataRepository, state: GameState, events: Array)
 					BattleEnvoysView.letter(e, place)))
 			BattleKingsRite.STEP:
 				facts.append(Missive.Said.new("rite@%d.%d" % [id, int(state.absolute_day())], Msg.make("letter.label.rite"),
-					BattleRiteView.letter(e, place)))
+					BattleStakes.letter(e, BattleRiteView.letter(e, place))))
 			"duel":
-				facts.append(Missive.Said.new("duel@%d.%d" % [id, int(state.absolute_day())], Msg.make("letter.label.duel"), _duel_words(e, place)))
+				facts.append(Missive.Said.new("duel@%d.%d" % [id, int(state.absolute_day())], Msg.make("letter.label.duel"),
+					BattleStakes.letter(e, _duel_words(e, place))))
 			"round":
 				_round_facts(repo, state, e, place, facts)
 				__left_facts(repo, state, e, int(e["round"]), gone, facts)
@@ -312,6 +313,14 @@ static func battle_report(repo: DataRepository, state: GameState, events: Array)
 	var subject := MapTarget.regiment(first_mine).placed(pack) if first_mine != "" else MapTarget.point(pack)
 	return Missive.new("battle", "credible", state.absolute_day(), subject,
 		MissiveLog.letter_words("battle_title", {"place": battle_place(repo, state, head)}), facts)
+
+
+## `events` with what the king staked before the lines met, and what came of it, told first: only a
+## battle's beginning stands before it.
+static func __stakes_first(events: Array) -> Array:
+	var begun := events.filter(func(e: Dictionary) -> bool: return e["kind"] == "start")
+	var staked := events.filter(BattleStakes.is_stake)
+	return begun + staked + events.filter(func(e: Dictionary) -> bool: return not e in begun and not e in staked)
 
 
 ## The courier carries the authored battle facts, not a second empty report.

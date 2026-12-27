@@ -64,7 +64,7 @@ const SUBJECTS: Dictionary[String, Array] = {
 		"ArmyAttack", "BattleApproach", "BattleBreak", "BattleCells", "BattleCellsMigration", "BattleCharge", "BattleCommand",
 		"BattleContacts", "BattleDeployment", "BattleEngagement", "BattleEnvoys", "BattleEvents", "BattleFormation",
 		"BattleKingsRite", "BattleLines", "BattleMerge", "BattleOrders", "BattlePairs", "BattleParley", "BattleRanged", "BattleReport",
-		"BattleRetreat", "BattleRounds", "BattleRules", "BattleStrength", "BattleSystem", "BattleTacticChoice",
+		"BattleRetreat", "BattleRounds", "BattleRules", "BattleStakes", "BattleStrength", "BattleSystem", "BattleTacticChoice",
 		"BattleTacticUse", "BattleTactics", "BattleTaskSystem", "BattleWayRound", "EnemyAnswer",
 	],
 	# towns taken and held

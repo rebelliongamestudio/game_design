@@ -224,6 +224,25 @@ theme_type_variation = &"CardText"
 size_flags_horizontal = 3
 horizontal_alignment = 2
 
+[node name="Stakes" type="VBoxContainer" parent="Center/Window/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="StakesTitle" type="Label" parent="Center/Window/Body/Stakes"]
+layout_mode = 2
+theme_type_variation = &"CardStatName"
+text = "Before the lines met"
+size_flags_horizontal = 3
+
+[node name="StakesText" type="Label" parent="Center/Window/Body/Stakes"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CardText"
+theme_override_constants/paragraph_spacing = 6
+size_flags_horizontal = 3
+autowrap_mode = 3
+
 [node name="Scroll" type="ScrollContainer" parent="Center/Window/Body"]
 unique_name_in_owner = true
 visible = false

@@ -562,7 +562,7 @@ msgid "battle.duel.fate.killed"
 msgstr "killed"
 
 msgid "battle.duel.fate.unhorsed"
-msgstr "thrown from his horse"
+msgstr "unhorsed"
 
 msgid "battle.duel.fate.wounded"
 msgstr "carried off wounded"
@@ -723,6 +723,39 @@ msgstr "Your men on the field: {ours}. The enemy's, as your scouts reckon: about
 #. a battle's words (BattlePresentation; I18N step 21c)
 msgid "battle.field_officers"
 msgstr "The field officers"
+
+msgid "battle.moved.chivalry"
+msgstr "Chivalry {delta_signed}"
+
+msgid "battle.moved.church"
+msgstr "Church opinion {delta_signed}"
+
+msgid "battle.moved.councillors"
+msgid_plural "battle.moved.councillors"
+msgstr[0] "{n} councillor: opinion {delta_signed}"
+msgstr[1] "{n} councillors: opinion {delta_signed} each"
+
+msgid "battle.moved.legitimacy"
+msgstr "Legitimacy {delta_signed}"
+
+msgid "battle.moved.morale"
+msgstr "{regiment}: morale {delta_signed}"
+
+msgid "battle.moved.morale_many"
+msgid_plural "battle.moved.morale_many"
+msgstr[0] "{n} regiment: morale {delta_signed}"
+msgstr[1] "{n} regiments: morale {delta_signed}"
+
+msgid "battle.moved.opinion"
+msgstr "{character}: opinion {delta_signed}"
+
+msgid "battle.moved.opinion_many"
+msgid_plural "battle.moved.opinion_many"
+msgstr[0] "{n} person: opinion {delta_signed}"
+msgstr[1] "{n} people: opinion {delta_signed} each"
+
+msgid "battle.moved.prestige"
+msgstr "{character}: prestige {delta_signed}"
 
 msgid "battle.outcome.attacker_checked"
 msgstr "attacker checked"
@@ -20517,6 +20550,9 @@ msgstr "No garrison holds {town} any more: {raider_realm}'s men walk in and take
 msgid "letter.battle.siege_undefended_rebels"
 msgstr "No garrison holds {town} any more: the rebels walk in and take what they find."
 
+msgid "letter.battle.staked"
+msgstr "{text} {clauses}."
+
 msgid "letter.battle_event.metric"
 msgstr "{text} {metric}: {delta_signed}."
 
@@ -26000,6 +26036,9 @@ msgstr "PRISONERS, EQUIPMENT AND SUPPLIES"
 msgid "ui.report.section.settlements"
 msgstr "SINCE THE BATTLE"
 
+msgid "ui.report.section.stakes"
+msgstr "BEFORE THE LINES MET"
+
 msgid "ui.report.settlement"
 msgstr "{kind}. {why}"
 
@@ -26011,6 +26050,33 @@ msgstr "The counts are as the battle ended; prisoners freed since are told at th
 
 msgid "ui.report.spoils"
 msgstr "Battlefield spoils: {count}."
+
+msgid "ui.report.stake.banner"
+msgstr "The royal banner flew over our men."
+
+msgid "ui.report.stake.banner_lost"
+msgstr "The field was lost under the royal banner."
+
+msgid "ui.report.stake.duel_declined"
+msgstr "{character_to} would not ride against our champion {character}."
+
+msgid "ui.report.stake.duel_lost"
+msgstr "Our champion {character} lost to {character_to} and was {fate}."
+
+msgid "ui.report.stake.duel_refused"
+msgstr "{character_to} called for a champion, and we sent none."
+
+msgid "ui.report.stake.duel_won"
+msgstr "Our champion {character} bested {character_to}, who was {fate}."
+
+msgid "ui.report.stake.pray"
+msgstr "The king knelt and prayed with his men."
+
+msgid "ui.report.stake.raise"
+msgstr "The king raised {character} to banneret."
+
+msgid "ui.report.stake.strike"
+msgstr "The king struck before the enemy was ready."
 
 msgid "ui.report.storm.thrown_back"
 msgstr "The storm of {name} was thrown back."
@@ -26350,6 +26416,9 @@ msgstr "Wounded"
 
 msgid "ui.scene.panels.battle_report_panel.center.window.body.scroll.summary.text"
 msgstr "No detailed battle report has been delivered or witnessed locally."
+
+msgid "ui.scene.panels.battle_report_panel.center.window.body.stakes.stakestitle.text"
+msgstr "Before the lines met"
 
 msgid "ui.scene.panels.battle_report_panel.center.window.body.title.text"
 msgstr "The battle"

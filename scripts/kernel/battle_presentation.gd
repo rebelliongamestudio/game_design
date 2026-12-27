@@ -101,6 +101,7 @@ static func detailed_reports(state: GameState, realm: String) -> Array[BattleVie
 				var result := BattleView.Result.new()
 				result.told = detail.clone() as KingReport.Told
 				result.received_day = report.received_day
+				result.stakes = BattleStakes.of_record(state.battle_records.get(str(detail.battle_id)))
 				var words: Variant = BattleReport.end_words(result.told.outcome.why)
 				if words != null:
 					result.told.outcome.reason = words
