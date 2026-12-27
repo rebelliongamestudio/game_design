@@ -100,7 +100,7 @@ The prologue can be played from the coronation to its close, or to the loss of t
 | Balance, measured by whole reigns | §9 | #1343 |
 | People play it: on Windows, then five who have never seen it | §9 | #1770 |
 
-Being built beside these requirements, and not counted below: the hired companies' price (#1635), what the realm learns (#1638), the game's reference (#1684), what the drill is for (#1717), the letters of supply (#1725, #1739), ten guns before a town (#1753) and supply in wagon trains (#1757, design).
+Being built beside these requirements, and not counted below: the hired companies' price (#1635), what the realm learns (#1638), what the drill is for (#1717), the letter that offers the next supply town (#1725), ten guns before a town (#1753) and supply in wagon trains (#1757, design).
 
 **MVP completion: about 87%.** The percentages and weights are a judgement from the evidence named in each row, not a measurement; read the total as ±10 points. What is left is mostly pictures and proving, which the weights count lightly.
 
