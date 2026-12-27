@@ -341,7 +341,6 @@ const CODE_PARAMS := {
 	"ui.war.deploy.supplied_from|town": "the supply town's code",
 	"ui.news.build_milestone|building": "the work's building code",
 	"ui.news.build_milestone|manor": "the manor's cell",
-	"ui.map.army.send_spy|town": "the town's code",
 	"ui.map.army.awaits_orders|regiment": "the regiment's code: the news bar words the line again",
 	"ui.map.army.click_next|regiment": "the regiment's code: the news bar words the line again",
 	"ui.map.army.click_town_to_supply|regiment": "the regiment's code: the news bar words the line again",

@@ -24915,7 +24915,7 @@ msgid "ui.map.army.refused_one"
 msgstr "{regiment}：{why}"
 
 msgid "ui.map.army.send_spy"
-msgstr "派密探前往{town}"
+msgstr "派出密探"
 
 msgid "ui.map.army.siege_pencilled"
 msgstr "已记下对{town}的围攻。"
@@ -26014,9 +26014,6 @@ msgstr "取消"
 msgid "ui.scene.panels.march_confirm_panel.body.buttons.confirm.text"
 msgstr "确认命令"
 
-msgid "ui.scene.panels.march_confirm_panel.body.buttons.sendspy.text"
-msgstr "派密探"
-
 msgid "ui.scene.panels.march_confirm_panel.body.head.arrive.text"
 msgstr "抵达"
 
@@ -26047,7 +26044,10 @@ msgstr "缺 3 天的补给"
 msgid "ui.scene.panels.march_confirm_panel.body.rows.rowproto.stores.text"
 msgstr "240 补给"
 
-msgid "ui.scene.panels.march_confirm_panel.body.siegewhy.text"
+msgid "ui.scene.panels.march_confirm_panel.body.siegewants.sendspy.text"
+msgstr "派密探"
+
+msgid "ui.scene.panels.march_confirm_panel.body.siegewants.siegewhy.text"
 msgstr "还没有密探从 Hallow Ford 发回报告"
 
 msgid "ui.scene.panels.march_confirm_panel.body.staying.text"

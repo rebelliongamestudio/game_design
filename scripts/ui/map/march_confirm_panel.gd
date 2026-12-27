@@ -33,6 +33,7 @@ signal supply_chosen(town: String)
 @onready var _confirm: Button = %Confirm
 @onready var _besiege: Button = %Besiege
 @onready var _spy: Button = %SendSpy
+@onready var _siege_wants: Control = %SiegeWants
 @onready var _siege_why: Label = %SiegeWhy
 @onready var _staying: Label = %Staying
 @onready var _add: Button = %AddWaypoint
@@ -100,14 +101,14 @@ func show_commit(commit: Dictionary) -> void:
 
 
 ## The button that besieges the town at the march's end, {label, hint, why, spy}: a `why` greys it and is
-## said above the buttons, and `spy` is the button that sends the spy it wants first ({} hides that). {} hides all.
+## said above the buttons, and `spy` is the button beside it that sends the spy a siege wants first ({} hides that). {} hides all.
 func show_siege(besiege: Dictionary) -> void:
 	_besiege.visible = not besiege.is_empty()
 	if _besiege.visible:
 		_button(_besiege, besiege)
 	var refused: String = besiege.get("why", "")
 	_siege_why.text = refused
-	_siege_why.visible = refused != ""
+	_siege_wants.visible = refused != ""
 	var spy: Dictionary = besiege.get("spy", {})
 	_spy.visible = not spy.is_empty()
 	if _spy.visible:

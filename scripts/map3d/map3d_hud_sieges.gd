@@ -2,8 +2,8 @@ class_name Map3DHudSieges
 extends Map3DHudPiece
 ## One mark for each siege the crown lays or suffers (BattlePresentation.map_snapshot, `sieges`), far
 ## out, where units are symbols: a tower in ink within a ring of as many pieces as there are ways into
-## the town, a shut way's piece in ink and an open one's pale. It stands over the symbols that stand round the
-## town. A click on it opens the town's card. The look is these exports, edited on the Hud's Sieges
+## the town, a shut way's piece in ink and an open one's pale. It stands beside the town, clear of the symbols and
+## the battles' marks there. A click on it opens the town's card. The look is these exports, edited on the Hud's Sieges
 ## node in world_map_3d.tscn.
 
 ## The ring's box, the clear ground between it and the symbols under it, and the ring's line, design px.
@@ -22,6 +22,9 @@ const TOWER: Array[Vector2] = [Vector2(-0.24, -0.3), Vector2(-0.12, -0.3), Vecto
 	Vector2(-0.06, -0.3), Vector2(0.06, -0.3), Vector2(0.06, -0.2), Vector2(0.12, -0.2), Vector2(0.12, -0.3), Vector2(0.24, -0.3),
 	Vector2(0.24, -0.08), Vector2(0.17, -0.02), Vector2(0.17, 0.27), Vector2(-0.17, 0.27), Vector2(-0.17, -0.02), Vector2(-0.24, -0.08)]
 
+## How many steps out from the town a clear place for its mark is looked for.
+const STEPS := 6
+
 var __rings: Array[BattleMapView.Ring] = []
 
 
@@ -32,8 +35,7 @@ func set_rings(rings: Array[BattleMapView.Ring]) -> void:
 		queue_redraw()
 
 
-## The marks on the screen now: town -> its box. One stands over its town and the symbols that lie
-## round it, and over a battle's mark there.
+## The marks on the screen now: town -> its box.
 func marks() -> Dictionary[String, Rect2]:
 	var out: Dictionary[String, Rect2] = {}
 	if not bound() or not src.mode.military or not src.mode.symbols or __rings.is_empty():
@@ -48,15 +50,24 @@ func marks() -> Dictionary[String, Rect2]:
 		var place: Variant = on_ground(ctx.to_world(ring.at_pack))
 		if place == null:
 			continue
-		var box := Rect2(place as Vector2 - Vector2(size_px / 2.0, size_px + gap_px), Vector2.ONE * size_px)
-		taken.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.position.y > b.position.y)
-		for other in taken:
-			if other.intersects(box):
-				box.position.y = other.position.y - gap_px - size_px
+		var box := __beside(place as Vector2, taken)
 		if frame.intersects(box):
 			out[ring.town] = box
 			taken.append(box)
 	return out
+
+
+## The clear box nearest the town: over it, else to its left, right or foot, a step further out each
+## time round; over the town where none is clear.
+func __beside(town: Vector2, taken: Array[Rect2]) -> Rect2:
+	var off := size_px / 2.0 + gap_px
+	for step: int in STEPS:
+		for way: Vector2 in [Vector2.UP, Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN]:
+			var at := town + way * (off + step * (size_px + gap_px) / 2.0)
+			var box := Rect2(at - Vector2.ONE * size_px / 2.0, Vector2.ONE * size_px)
+			if not taken.any(func(other: Rect2) -> bool: return other.intersects(box)):
+				return box
+	return Rect2(town + Vector2.UP * off - Vector2.ONE * size_px / 2.0, Vector2.ONE * size_px)
 
 
 ## The besieged town whose mark is at `pos`, "" for none.

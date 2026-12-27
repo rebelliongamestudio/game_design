@@ -25672,7 +25672,7 @@ msgid "ui.map.army.refused_one"
 msgstr "{regiment}: {why}"
 
 msgid "ui.map.army.send_spy"
-msgstr "Send a spy to {town}"
+msgstr "Send a spy"
 
 msgid "ui.map.army.siege_pencilled"
 msgstr "The siege of {town} is pencilled in."
@@ -26822,9 +26822,6 @@ msgstr "Cancel"
 msgid "ui.scene.panels.march_confirm_panel.body.buttons.confirm.text"
 msgstr "Confirm order"
 
-msgid "ui.scene.panels.march_confirm_panel.body.buttons.sendspy.text"
-msgstr "Send a spy"
-
 msgid "ui.scene.panels.march_confirm_panel.body.head.arrive.text"
 msgstr "Arrives in"
 
@@ -26855,7 +26852,10 @@ msgstr "runs 3 days short"
 msgid "ui.scene.panels.march_confirm_panel.body.rows.rowproto.stores.text"
 msgstr "240 supplies"
 
-msgid "ui.scene.panels.march_confirm_panel.body.siegewhy.text"
+msgid "ui.scene.panels.march_confirm_panel.body.siegewants.sendspy.text"
+msgstr "Send a spy"
+
+msgid "ui.scene.panels.march_confirm_panel.body.siegewants.siegewhy.text"
 msgstr "No spy has written from Hallow Ford yet"
 
 msgid "ui.scene.panels.march_confirm_panel.body.staying.text"

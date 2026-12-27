@@ -99,7 +99,7 @@ static func slowest(session: Session, codes: Array) -> String:
 static func spy_row(session: Session, town: String) -> Dictionary:
 	var data := session.kernel.data
 	var state := session.kernel.state
-	return {"label": Words.say(data, state, "ui.map.army.send_spy", {"town": town}),
+	return {"label": Words.say(data, state, "ui.map.army.send_spy"),
 		"hint": Words.say(data, state, "ui.map.spy.send", {"n": CourierSystem.spy_eta_days(data, state, data.burgs[town].at),
 			"gold": spy_gold(data)}),
 		"why": Words.text(data, state, session.kernel.engine.actions.validate(spy_req(data, town), state))}

@@ -160,14 +160,30 @@ theme_type_variation = &"CardHint"
 text = "42 km to the end · wagons 2 days · 6% lost · 0.4 gold a day"
 autowrap_mode = 3
 
-[node name="SiegeWhy" type="Label" parent="Body"]
+[node name="SiegeWants" type="HBoxContainer" parent="Body"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(380, 0)
 layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SiegeWhy" type="Label" parent="Body/SiegeWants"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"CardWarn"
+theme_override_font_sizes/font_size = 14
 text = "No spy has written from Hallow Ford yet"
+vertical_alignment = 1
 autowrap_mode = 3
+
+[node name="SendSpy" type="Button" parent="Body/SiegeWants"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"CardCommandSmall"
+text = "Send a spy"
 
 [node name="Buttons" type="HBoxContainer" parent="Body" unique_id=297367054]
 layout_mode = 2
@@ -186,13 +202,6 @@ visible = false
 layout_mode = 2
 theme_type_variation = &"CardCommand"
 text = "Besiege Hallow Ford"
-
-[node name="SendSpy" type="Button" parent="Body/Buttons"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_type_variation = &"CardCommand"
-text = "Send a spy"
 
 [node name="AddWaypoint" type="Button" parent="Body/Buttons" unique_id=296770015]
 unique_name_in_owner = true
