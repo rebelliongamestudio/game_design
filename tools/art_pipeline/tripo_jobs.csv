@@ -20,3 +20,4 @@ buildings,windmill,assets/3D/model_wip/comfy-out/buildings/windmill/windmill_ref
 buildings,watermill,assets/3D/model_wip/comfy-out/buildings/watermill/watermill_ref_qwen2512desk4.png,building,received,assets/3D/model_wip/tripo_inbox/buildings/watermill/watermill_tripo.glb
 buildings,manor_house,assets/3D/model_wip/comfy-out/buildings/manor_house/manor_house_ref_qwen2512desk4.png,building,received,assets/3D/model_wip/tripo_inbox/buildings/manor_house/manor_house_tripo.glb
 buildings,dovecote,assets/3D/model_wip/comfy-out/buildings/dovecote/dovecote_ref_qwen2512desk4.png,building,received,assets/3D/model_wip/tripo_inbox/buildings/dovecote/dovecote_tripo.glb
+units/no-rigging,spearman,assets/3D/model_wip/comfy-out/units/spearman/S-03_retainer_front2_qwenedit_deskfull_s2612280.png;assets/3D/model_wip/comfy-out/units/spearman/S-03_retainer_side_final.png;assets/3D/model_wip/comfy-out/units/spearman/S-03_retainer_back_final.png,figure,batched,
