@@ -731,3 +731,25 @@ func test_the_camera_frames_every_unit_of_a_battle() -> void:
 		assert_true(Rect2(Vector2.ZERO, view.size).has_point(at), code + " stands in the view")
 	view.look_at_battle(99)
 	assert_eq(view._ctx.cam.yaw, yaw, "a battle the crown does not know moves nothing")
+
+
+## The mark takes no click from the regiments beside the besieged town: each symbol picks what it picked before.
+func test_a_regiment_beside_a_besieged_town_is_picked_still() -> void:
+	var view := _view()
+	var at := _fight(view).at_pack
+	view.look_at_pack(at, 3000)
+	await wait_process_frames(2)
+	var picked := func() -> Dictionary:
+		var out := {}
+		for symbol: Map3DSymbolMarker in view._hud.armies().markers():
+			out[symbol.rect.get_center()] = str(view.pick_at(symbol.rect.get_center()))
+		return out
+	var before: Dictionary = picked.call()
+	var ring: BattleMapView.Ring = Rows.fill(BattleMapView.Ring.new(), {"town": view._repo.burgs.keys()[0], "at_pack": at, "ways": 5, "closed": 2})
+	view.apply_battle_snapshot(Rows.fill(BattleMapView.new(), {"sieges": [ring]}))
+	await wait_process_frames(2)
+	var mark: Rect2 = view._hud.sieges().marks()[ring.town]
+	assert_true(before.keys().any(func(point: Vector2) -> bool: return point.distance_to(mark.get_center()) < mark.size.x * 2.0),
+		"premise: a regiment stands beside the mark")
+	assert_true(before.values().all(func(target: String) -> bool: return "REGIMENT" in target or "STACK" in target), str(before))
+	assert_eq(picked.call(), before)
