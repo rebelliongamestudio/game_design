@@ -108,6 +108,9 @@ var nudge := 0
 ## What he has his realm learn besides what his kind does (LearningRule.code): he decrees LEARN_LAWS and chooses each
 ## of these once it is open to him and the gold is there; "none" decrees and chooses nothing. [] for none of it.
 var learn: Array[String] = []
+## Months between two drills of the army, whatever kind of king he is: 4 is whenever he may (the order's rest),
+## 0 none of his own accord.
+var drill_every := 0
 ## The month in which a revolt begins whatever the story has made of it (KingRevolt.rise), 0 for none. The reign then
 ## ends with that war.
 var rising := 0
@@ -160,7 +163,8 @@ func play(king: String, seed_value: int, months: int) -> Dictionary:
 		player.run(&"keep_council_phase", [CouncilPhase.GUIDED])
 	player.run(&"next_tick")   # the opening month, as GameRoot opens it
 	__random = RandomOrders.new(repo, seed_value * 7919)
-	var out := {"king": king, "seed": seed_value, "months": months, "without": without, "only": only, "nudge": nudge, "rising": rising, "learn": learn, "start": __figures(),
+	var out := {"king": king, "seed": seed_value, "months": months, "without": without, "only": only, "nudge": nudge, "rising": rising, "learn": learn,
+		"drill_every": drill_every, "start": __figures(),
 		"month": [], "year": {}, "gold": {}}
 	out["error"] = __reign(king, months, out)
 	out.merge({"nudged_on": __nudged_on, "orders": __orders, "battles": __tally(), "fights": __fights, "men_lost": __men_lost, "war": __war, "turns": __turns, "events": __events,
@@ -232,7 +236,7 @@ func __reign(king: String, months: int, out: Dictionary) -> String:
 			for line in player.kernel.current_report.metric_deltas:
 				if line.metric in FIGURES:
 					__because(line.metric, Msg.key_of(line.reason), line.delta)
-			(out["month"] as Array).append(__figures())
+			(out["month"] as Array).append(__figures().merged({"army_quality": snappedf(ArmyTraining.quality(repo, __state()), 0.1)}))
 			__scores.append(DevelopmentTier.AXES.map(func(axis: String) -> int: return DevelopmentSystem.score(__state(), __realm, axis)))
 			if month % 12 == 0 or month == months:
 				out["year"][str(month)] = __full_row()
@@ -321,6 +325,7 @@ func __rule(king: String) -> void:
 		return
 	if s.day == 2:
 		__learn()
+		__drill()
 		if not king in ["quiet", "warden", "asker", "almoner", "mason", "castellan"]:
 			__heed_the_pay()
 		match king:
@@ -414,6 +419,14 @@ func __heed_the_pay() -> void:
 	for offer in MissiveBoard.orders_of(repo, s, letters[-1]):
 		if Msg.is_ok(offer.error):
 			__order(offer.request)
+
+
+## The whole army at drill, when his habit has it so and the order is his to give.
+func __drill() -> void:
+	var last := __state().event_state.last_action(RealmOrders.DRILL)
+	var order := ActionRequest.make(RealmOrders.DRILL)
+	if drill_every > 0 and (last < 0 or __state().tick - last >= drill_every) and __may(order):
+		__order(order)
 
 
 func __take_advice() -> void:

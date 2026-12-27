@@ -78,7 +78,7 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 		return Msg.make("order.refused.cooldown", {"action": rule.named(), "tick": int(state.cooldowns[req.action_code])})
 	# The cost row's gold counts too (the clerks' fees, the factor's fee...),
 	# so an order never leaves the chest below zero.
-	var needs := __treasury_price(req) + OrderCost.gold_of(data, req.action_code)
+	var needs := __treasury_price(req, state) + OrderCost.gold_of(data, req.action_code)
 	if req.action_code == "BATTLE_ORDER" and req.params.get("kind", "") == "surrender":
 		needs = 0
 	if needs > 0 and Purses.available_gold(state) < needs:
@@ -113,6 +113,8 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 			return Companies.hire_refusal(data, state, str(req.params.get("company", "")))
 		Companies.DISMISS:
 			return Companies.dismiss_refusal(data, state)
+		RealmOrders.DRILL:
+			return ArmyTraining.refusal(data, state)
 		"BUILD_ECONOMIC":
 			if not req.params.get("project", "") in ["granary", ProvinceRoads.PROJECT]:
 				return Msg.make("order.refused.bad_project")
@@ -477,7 +479,9 @@ static func __is_road(req: ActionRequest) -> bool:
 
 
 ## The gold the order itself takes from the treasury, before the fee of its cost row.
-func __treasury_price(req: ActionRequest) -> float:
+func __treasury_price(req: ActionRequest, state: GameState) -> float:
+	if req.action_code == RealmOrders.DRILL:
+		return float(ArmyTraining.price(data, state))   # by the men who drill
 	return 0.0 if __is_road(req) else data.actions[req.action_code].gold_cost(data)
 
 
@@ -519,7 +523,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 	var before := OrderCosts.snapshot_opinions(state)
 	var effects: Array[Effect] = []
 	var named: Variant = rule.named()   # the order's name, a message
-	var cost := __treasury_price(req)
+	var cost := __treasury_price(req, state)
 	if cost > 0.0:
 		_apply(state, effects, "treasury", -cost, Msg.make("outcome.paid_for", {"action_label": named}))
 	# what the opinion drift reads: the request's params, a law's with its
@@ -566,8 +570,8 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 				_apply(state, effects, "treasury", -float(due), Msg.make("outcome.company.paid_off", {"company": company}))
 			effects.append(Effect.Note.new("army", Msg.make("outcome.company.dismissed", {"company": company})))
 		"LEVY_RAISE":
-			_apply(state, effects, "army_quality", data.bal("levy_army_gain"), Msg.make("outcome.levy.drilled"))
-			_apply(state, effects, "unrest", data.bal("levy_unrest"), Msg.make("outcome.levy.resented"))
+			effects.append(ArmyTraining.drill(data, state, Msg.make("outcome.levy.drilled")))
+			_apply(state, effects, "unrest", data.bal("drill_unrest"), Msg.make("outcome.levy.resented"))
 		"BUILD_ECONOMIC":
 			if req.params["project"] == "granary":
 				_apply(state, effects, "grain", data.bal("granary_civil_gain"), Msg.make("outcome.build.granary"))

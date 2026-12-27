@@ -41,6 +41,17 @@ static func value_of(data: DataRepository, state: GameState, path: String) -> Va
 	return __base_value(data, state, resolved, row)
 
 
+## A figure of the realm by the name of its metric: the one kept in GameState.metrics, or the army's quality,
+## which is read from the regiments (ArmyTraining). 0 for a name nothing stands behind.
+static func metric(data: DataRepository, state: GameState, name: String) -> float:
+	return ArmyTraining.quality(data, state) if name == ArmyTraining.FIGURE else float(state.metrics.get(name, 0.0))
+
+
+## Whether a metric of that name stands behind `metric`.
+static func is_metric(state: GameState, name: String) -> bool:
+	return name == ArmyTraining.FIGURE or state.metrics.has(name)
+
+
 ## The same as a whole number; 0 for a path with no value.
 static func whole(repo: DataRepository, state: GameState, path: String) -> int:
 	var v: Variant = value_of(repo, state, path)
@@ -52,9 +63,9 @@ static func __base_value(data: DataRepository, state: GameState, resolved: Strin
 	var p := resolved.split(WorldField.SEP)
 	match p[0]:
 		"metrics":
-			if state == null or not state.metrics.has(p[1]):
+			if state == null or not is_metric(state, p[1]):
 				return null
-			return state.metrics[p[1]]
+			return metric(data, state, p[1]) if p[1] == ArmyTraining.FIGURE else state.metrics[p[1]]
 		"opinion":
 			if state == null or not state.characters.has(p[1]):
 				return null

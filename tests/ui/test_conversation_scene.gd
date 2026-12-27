@@ -47,10 +47,10 @@ func test_quick_reply_executes_suggestion_and_speaks_prose() -> void:
 	var c := _scene_with(beats, report)
 	await wait_process_frames(2)
 	assert_gt(c.reply_buttons().size(), 0)
-	var army0: float = session.kernel.state.metrics["army_quality"]
+	var army0: float = ArmyTraining.quality(session.kernel.data, session.kernel.state)
 	c.reply_buttons()[0].pressed.emit()
 	await wait_process_frames(2)
-	assert_gt(session.kernel.state.metrics["army_quality"], army0)
+	assert_gt(ArmyTraining.quality(session.kernel.data, session.kernel.state), army0)
 	# The outcome is said once the face has answered (its cross-fade).
 	await wait_until(func() -> bool: return "drill" in c.said_text(), 1.0)
 	assert_string_contains(c.said_text(), "drill")  # outcome prose, not numbers

@@ -64,6 +64,9 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 				# over the choice label, so a cost row can say why.
 				# A law's rate mirror moves only with a decree (law:<code>:<value>):
 				# moved here it would change the display and no province's rate.
+				if p[1] == ArmyTraining.FIGURE:
+					push_error("EventEffects: metric:%s is read from the regiments; an answer trains them by training:<points>" % p[1])
+					continue
 				if p[1] in LawSystem.METRIC_OF.values():
 					push_error("EventEffects: metric:%s moves a law's mirror alone; a law changes by law:<code>:<value>" % p[1])
 					continue
@@ -108,6 +111,13 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 					push_error("EventEffects: %s" % [w.refused])
 				else:
 					results.append(w.in_order())
+			"training":
+				# training:<points>[:<reason>] — every regiment that takes the king's
+				# orders trains or goes slack by so many points (ArmyTraining.shift)
+				var trained := ArmyTraining.shift(data, state, int(p[1]), reason_label if Msg.is_blank(why) else why)
+				trained.kind = "metric"
+				if trained.delta != 0.0:
+					results.append(trained)
 			"attribute":
 				# attribute:<who>:<name>:<delta>:<reason> — a role-level metric.
 				var who := _resolve(p[1], state)
@@ -399,7 +409,7 @@ static func __answer_loan(data: DataRepository, state: GameState, called: CrownL
 
 ## The part of an op that is its reason, by the op's name (tools/words/data_words.py
 ## mirrors the same part).
-const REASON_AT := {"metric": 3, "gold": 2, "law": 3, "world": 3, "attribute": 4, "opinion": 3,
+const REASON_AT := {"metric": 3, "gold": 2, "law": 3, "world": 3, "training": 2, "attribute": 4, "opinion": 3,
 	"rel": 4, "leave_court": 2, "return_court": 2, "hold": 2, "free": 2, "die": 2, "harvest_works": 1,
 	"faction_join": 4, "go_over": 4, "faction_commit": 4, "faction_leave": 3, "faction_end": 2,
 	"faction_depose": 2, "seat": 3, "revolt_end": 2, "revolt_go_home": 2, "revolt_march": 1}

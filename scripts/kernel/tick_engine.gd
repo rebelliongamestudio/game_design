@@ -774,7 +774,7 @@ func __month_pieces(state: GameState) -> Array[Callable]:
 			ArmyPay.settle_month(data, state)
 			ArmyPay.settle_arrears(data, state)
 			Companies.settle_month(data, state)
-			ArmySystem.settle_month(data, state, __supply),   # wounded return, morale drifts toward what the stores just refilled allow, training grows
+			ArmySystem.settle_month(data, state, __supply),   # wounded return, morale drifts toward what the stores just refilled allow
 		func() -> void: __month_houses(state, last_month_report),
 		func() -> void: __month_laws(state, last_month_report),
 		func() -> void: __month_supply(state),
@@ -1029,8 +1029,9 @@ func _drift(state: GameState, r: TickReport) -> void:
 	var name_rate := "legitimacy_mend" if m["legitimacy"] < data.bal("drift_baseline") else "legitimacy_drift"
 	_drift_toward(r, state, "legitimacy", data.bal("drift_baseline"), data.bal(name_rate), Msg.make("world.month.memory_settles"))
 	_drift_toward(r, state, "church_opinion", data.bal("drift_baseline"), data.bal("church_drift"), Msg.make("world.month.sermons_soften"))
-	if m["army_quality"] > data.bal("army_floor"):
-		_apply(r, state, "army_quality", -data.bal("army_decay"), Msg.make("world.month.drills_lapse"))
+	var worn := ArmyTraining.wear_month(data, state, Msg.make("world.month.drills_lapse"))
+	if worn.delta != 0.0:
+		r.metric_deltas.append(worn)
 	# what the month's orders, laws and events summed to is cut only here, so that they weigh against one another
 	for metric: String in m:
 		if WorldLedger.in_points(data, metric):

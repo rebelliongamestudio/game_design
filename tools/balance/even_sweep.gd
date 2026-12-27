@@ -4,7 +4,7 @@ extends SceneTree
 ##   Godot --headless --path . -s tools/balance/even_sweep.gd [-- --seeds N --from N
 ##       --mix mixed,foot,horse --set battle_tactic_stance_permille=40,battle_max_rounds=15
 ##       --turned --flat --no-king --lines --rite pray --foe-men 750 --morale 50 --first-morale 90
-##       --learned knights_oath]
+##       --training 30 --learned knights_oath]
 ## Every unit has 600 men of one arm and 80 morale, other units and commanders each seed; each side
 ## fights by its commanders' picks. Every seed is played twice a mix, with the crown attacking and
 ## holding. The crown comes from the west, whose ground lies lower: `--turned` has it come from the
@@ -13,7 +13,8 @@ extends SceneTree
 ## last figure says in how many he did it. These units have no noble at their head who could be raised to
 ## banneret; `--first-morale`, the heart of the crown's first unit alone, stands for what that is worth in
 ## a fight. `--foe-men` and `--morale` give the enemy other numbers and the crown's men
-## another heart. `--learned` is what the crown's realm has mastered (LearningRule.code). The dead of a tally
+## another heart; `--training` gives the crown's men that training, and the enemy keeps what he opens with.
+## `--learned` is what the crown's realm has mastered (LearningRule.code). The dead of a tally
 ## are the crown's and the enemy's, a battle. `--set` plays with other values of the balance tables, `--lines` adds a line of JSON a battle.
 
 const SuiteData := preload("res://tests/suite_data.gd")
@@ -165,6 +166,8 @@ func __field(mix: String, crown: String, seed_value: int) -> GameState:
 	Play.park_army(__repo, state, __spot)
 	var west := 1 if "--turned" in __args else -1
 	__stand(state, ours, MIXES[mix], west, crown == "att", MEN, int(__option("--morale", str(MORALE))))
+	for code: String in ours:
+		Regiment.edit_of(state, code).training = int(__option("--training", __repo.bal("army_start_training")))
 	Regiment.edit_of(state, ours[0]).morale = int(__option("--first-morale", __option("--morale", str(MORALE))))
 	__stand(state, foes, MIXES[mix], -west, crown == "def", int(__option("--foe-men", str(MEN))), MORALE)
 	for code: String in foes:

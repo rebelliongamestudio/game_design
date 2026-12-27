@@ -91,9 +91,9 @@ static func read(repo: DataRepository, state: GameState, branch: String) -> Dict
 	if page == null or not branch in page.bond.branches:
 		return Msg.ok()
 	var figures := figures_for(state, branch)
-	var missed: Array = lines(repo, state, branch).filter(func(l: TriggerDsl.MetricLine) -> bool: return not l.holds(state, figures))
+	var missed: Array = lines(repo, state, branch).filter(func(l: TriggerDsl.MetricLine) -> bool: return not l.holds(state, repo, figures))
 	var said := Msg.make("outcome.bond.kept") if missed.is_empty() else Msg.make("outcome.bond.broken",
-		{"clauses": missed.map(func(l: TriggerDsl.MetricLine) -> Dictionary: return __missed(state, l, figures))})
+		{"clauses": missed.map(func(l: TriggerDsl.MetricLine) -> Dictionary: return __missed(repo, state, l, figures))})
 	var written := __figures(repo, state, branch)
 	written.append(Missive.Said.new("verdict", Msg.make("letter.label.bond_verdict"), said))
 	# the one page of its kind (missive_keep_bond): it takes the place of the page it settles
@@ -108,23 +108,23 @@ static func __figures(repo: DataRepository, state: GameState, branch: String) ->
 	for l: TriggerDsl.MetricLine in asked:
 		var key := ""
 		if l.above:
-			key = "letter.text.bond_over" if l.holds(state, figures) else "letter.text.bond_over_not"
+			key = "letter.text.bond_over" if l.holds(state, repo, figures) else "letter.text.bond_over_not"
 		else:
-			key = "letter.text.bond_under" if l.holds(state, figures) else "letter.text.bond_under_not"
-		out.append(Missive.Said.new(l.metric, Msg.make(LABELS[l.metric]), Msg.make(key, __against(state, l, figures))))
+			key = "letter.text.bond_under" if l.holds(state, repo, figures) else "letter.text.bond_under_not"
+		out.append(Missive.Said.new(l.metric, Msg.make(LABELS[l.metric]), Msg.make(key, __against(repo, state, l, figures))))
 	for metric: String in LABELS:
 		if not asked.any(func(l: TriggerDsl.MetricLine) -> bool: return l.metric == metric):
 			out.append(Missive.Said.new(metric, Msg.make(LABELS[metric]),
-				Msg.make("letter.text.bond_unasked", {"now": Msg.num(int(figures.get(metric, state.metrics.get(metric, 0.0))))})))
+				Msg.make("letter.text.bond_unasked", {"now": Msg.num(int(figures.get(metric, WorldFigures.metric(repo, state, metric))))})))
 	return out
 
 
-static func __missed(state: GameState, l: TriggerDsl.MetricLine, figures: Dictionary[String, float]) -> Dictionary:
+static func __missed(repo: DataRepository, state: GameState, l: TriggerDsl.MetricLine, figures: Dictionary[String, float]) -> Dictionary:
 	return Msg.make("outcome.bond.missed.over" if l.above else "outcome.bond.missed.under",
-		{"figure": Msg.make(NAMES[l.metric])}.merged(__against(state, l, figures)))
+		{"figure": Msg.make(NAMES[l.metric])}.merged(__against(repo, state, l, figures)))
 
 
 ## A figure, its line and how far it is from it: at least 1, where it misses by a fraction.
-static func __against(state: GameState, l: TriggerDsl.MetricLine, figures: Dictionary[String, float]) -> Dictionary:
-	var now := int(l.now(state, figures))
+static func __against(repo: DataRepository, state: GameState, l: TriggerDsl.MetricLine, figures: Dictionary[String, float]) -> Dictionary:
+	var now := int(l.now(state, repo, figures))
 	return {"line": Msg.num(int(l.bound)), "now": Msg.num(now), "by": Msg.num(maxi(1, absi(now - int(l.bound))))}

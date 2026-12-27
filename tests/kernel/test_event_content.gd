@@ -102,7 +102,7 @@ func test_the_orphan_waits_until_the_prologue_is_over() -> void:
 ## catches nothing new by itself — it documents the invariant explicitly,
 ## on purpose).
 func test_effect_op_arity_and_colon_safety() -> void:
-	var arity := {"metric": 3, "gold": 2, "opinion": 4, "schedule": 3, "flag": 2, "promise": 4, "law": 3, "world": 4, "loan": 2, "decree": 3, "faction_commit": 5}
+	var arity := {"metric": 3, "gold": 2, "opinion": 4, "schedule": 3, "flag": 2, "promise": 4, "law": 3, "world": 4, "training": 2, "loan": 2, "decree": 3, "faction_commit": 5}
 	for c in data.event_choices:
 		for raw: String in c.effects.split(";", false):
 			var op := raw.strip_edges()

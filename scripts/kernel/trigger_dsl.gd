@@ -15,11 +15,11 @@ class MetricLine extends RefCounted:
 	var bound := 0.0
 
 	## `figures` (metric -> figure) stands before the realm's own of today.
-	func now(state: GameState, figures: Dictionary[String, float] = {}) -> float:
-		return figures[metric] if figures.has(metric) else float(state.metrics.get(metric, 0.0))
+	func now(state: GameState, data: DataRepository, figures: Dictionary[String, float] = {}) -> float:
+		return figures[metric] if figures.has(metric) else WorldFigures.metric(data, state, metric)
 
-	func holds(state: GameState, figures: Dictionary[String, float] = {}) -> bool:
-		return now(state, figures) > bound if above else now(state, figures) < bound
+	func holds(state: GameState, data: DataRepository, figures: Dictionary[String, float] = {}) -> bool:
+		return now(state, data, figures) > bound if above else now(state, data, figures) < bound
 
 
 ## The clause as a MetricLine, null when it asks something else.
@@ -255,7 +255,7 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 		return state.king_state.travel_state == King.FOLLOWING
 	var line := metric_line(c)
 	if line != null:
-		return line.holds(state, figures)
+		return line.holds(state, data, figures)
 	push_error("TriggerDsl: unknown clause: " + c)
 	return false
 
