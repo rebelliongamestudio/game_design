@@ -247,6 +247,21 @@ func test_without_the_bombard_the_crowns_guns_break_nothing() -> void:
 		assert_lt(s.sieges[id].integrity, 1000, "mastered: " + works)
 
 
+## The choice of another thing shuts no wall to the king: his engines breach it.
+func test_a_king_who_chose_otherwise_breaches_walls_by_engines() -> void:
+	var f := _walled(100, "walls", true, false)
+	var s: GameState = f["s"]
+	var id: String = f["id"]
+	SuiteData.master(repo, s, "masons_school")
+	WorldLedger.apply(repo, s, "metrics.treasury", 1000.0, "test purse", "test")
+	SiegeTactics.allocate(repo, s, id, {"engines": 100, "bombard": 60})
+	var days := 0
+	while not s.sieges[id].breach and days < 30:
+		SiegeTactics.bombard(repo, s, id)
+		days += 1
+	assert_eq(days, 13, "as fast as a king without guns: the day-by-day fixture above")
+
+
 ## Another realm chooses nothing: its guns break walls from the first Renaissance tier on.
 func test_another_realms_guns_break_walls_by_its_tier() -> void:
 	var s := SuiteData.campaign(repo, 7)
