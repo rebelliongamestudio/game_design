@@ -9,7 +9,7 @@ const SEED := 3
 const MONTHS := 1
 ## Orders each king gives in his first month whatever the seed.
 const HIS_OWN := {"quiet": [], "steward": [], "builder": ["MANOR_BUILD"], "soldier": ["ARMY_RECRUIT"],
-	"gentle": ["LAW_SET"], "hard": ["LAW_SET"], "random": [], "mended": [], "dumper": ["MANOR_BUILD"], "warden": [], "asker": ["AID_ASK"], "almoner": ["ROYAL_RELIEF"], "mason": [], "castellan": [], "hirer": [], "raiser": []}
+	"gentle": ["LAW_SET"], "hard": ["LAW_SET"], "random": [], "mended": [], "dumper": ["MANOR_BUILD"], "warden": [], "asker": ["AID_ASK"], "almoner": ["ROYAL_RELIEF"], "mason": [], "castellan": [], "captain": ["ARMY_RECRUIT"], "hirer": [], "raiser": []}
 
 
 func test_each_king_reigns_and_the_same_seed_gives_the_same_reign(king: String = use_parameters(KingPlay.KINGS + KingPlay.PROBES)) -> void:
@@ -26,7 +26,38 @@ func test_each_king_reigns_and_the_same_seed_gives_the_same_reign(king: String =
 	assert_eq(JSON.stringify(player.play(king, SEED, MONTHS)), JSON.stringify(reign), "%s: the same reign again" % king)
 
 
+func test_a_nudge_moves_a_host_a_little_and_the_same_number_moves_it_the_same_way() -> void:
+	var repo := SuiteData.loaded()
+	var here := SuiteData.campaign(repo, SEED)
+	var host: String = HostMind.host_codes(here)[0]
+	var again := here.copy()
+	var before := here.copy()
+	KingPlay.move_columns(repo, here, host, 1)
+	KingPlay.move_columns(repo, again, host, 1)
+	var moved := 0
+	for code: String in ArmySystem.live_regiments(repo, before, host):
+		var step := Vector2i(here.foes[code].x_m - before.foes[code].x_m, here.foes[code].y_m - before.foes[code].y_m)
+		assert_lte(maxi(absi(step.x), absi(step.y)), KingPlay.NUDGE_M, code)
+		moved += int(step != Vector2i.ZERO)
+	assert_gt(moved, 0, "the host has moved")
+	assert_eq(again.to_dict(), here.to_dict(), "the same number, the same places")
+	KingPlay.move_columns(repo, before, host, 2)
+	assert_ne(before.to_dict(), here.to_dict(), "another number, other places")
+
+
 func test_an_order_left_out_is_never_given() -> void:
 	var player := KingPlay.new(SuiteData.loaded())
 	player.without.assign(["LAW_SET"])
 	assert_false((player.play("gentle", SEED, MONTHS)["orders"] as Dictionary).has("LAW_SET"))
+
+
+func test_a_revolt_begins_in_the_month_asked_for_and_the_captain_goes_for_its_seat() -> void:
+	var player := KingPlay.new(SuiteData.loaded())
+	player.rising = 1
+	var reign := player.play("captain", SEED, 2)
+	assert_eq(reign["error"], "")
+	assert_eq(int(reign["revolt"]["day"]), 1, "they rise on the month's first day")
+	assert_gt(int(reign["rose"]["rebels"]), 0, "with men")
+	assert_gt(int((reign["orders"] as Dictionary).get("ARMY_TASK", {}).get("given", 0)), 0, "he sends his men to the town they muster at")
+	player.rising = 0
+	assert_eq(player.play("captain", SEED, MONTHS)["revolt"], {}, "nobody rises where it is not asked for")

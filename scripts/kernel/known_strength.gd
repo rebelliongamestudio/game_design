@@ -121,8 +121,13 @@ static func __stepped(repo: DataRepository, men: int) -> int:
 	return clampi((about * steps + full / 2) / full, 1, steps) * full / steps
 
 
-## Shared by the map's regiment card and the military panel: remote live losses are private.
+## Shared by the map's regiment card and the military panel: remote live losses are private, but in DEV MODE.
 static func awaits_report(repo: DataRepository, state: GameState, code: String) -> bool:
+	return not DevMode.on and word_is_on_its_way(repo, state, code)
+
+
+## Whether the king has yet to hear how `code`'s last battle went.
+static func word_is_on_its_way(repo: DataRepository, state: GameState, code: String) -> bool:
 	if state == null or local_unit(repo, state, code): return false
 	for battle: Battle in state.battles:
 		for side: String in Battle.SIDES:

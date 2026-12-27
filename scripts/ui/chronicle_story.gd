@@ -12,10 +12,13 @@ var __listed: Array = []
 
 func fill(data: DataRepository, state: GameState, story: Chronicle.Story) -> void:
 	var into := {%Name: story.title, %Stage: story.stands_at, %Since: Msg.make("chronicle.since", {"tick": story.since}),
-		%Stands: story.stands, %Help: story.help}
+		%Stands: story.stands, %Help: story.help, %Truth: Msg.make("dev.lines", {"lines": story.truth})}
 	for label: Label in into:
 		label.text = Words.text(data, state, into[label])
-	(%Help as Label).visible = not story.ended
+	(%Help as Label).visible = story.opened and not story.ended
+	(%Stands as Label).visible = story.opened
+	(%Since as Label).visible = story.opened
+	(%Truth as Label).visible = not story.truth.is_empty()
 	var lines := story.moves.map(func(m: Chronicle.Move) -> Array: return [__when(data, state, m), Words.text(data, state, m.said)])
 	if lines != __listed:
 		__list(lines)

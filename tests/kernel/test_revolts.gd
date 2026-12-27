@@ -274,6 +274,19 @@ func test_the_party_stands_while_the_war_lasts() -> void:
 	assert_eq(FactionOrders.split_refusal(data, s, {"faction": label, "character": CORINA})["key"], "order.refused.faction_in_arms")
 
 
+## The letter of the end, and the page of the party, offer no bargain with those the king has just fought.
+func test_no_offer_when_the_war_is_over() -> void:
+	for verdict: String in [Revolt.WON, Revolt.LOST, Revolt.TERMS]:
+		s = SuiteData.campaign(data, 7)
+		__party()
+		s.factions[PARTY].heard["petition"] = 1
+		assert_ne(FactionOrders.offers(data, s, PARTY), [], "before they rise there is something to offer")
+		assert_true(Revolts.open(data, s, PARTY))
+		Revolts.end(data, s, verdict, "a test")
+		assert_eq(FactionOrders.offers(data, s, PARTY), [], verdict)
+		assert_false(FactionOrders.is_open(data, s, PARTY), verdict)
+
+
 ## A house whose last member leaves the party goes home with its land and what is left of its men.
 func test_a_house_comes_home() -> void:
 	var lands := __lands(HARROW)
