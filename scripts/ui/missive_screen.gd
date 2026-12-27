@@ -67,7 +67,7 @@ func _ready() -> void:
 	visibility_changed.connect(func() -> void:
 		if visible:
 			refresh())
-	# the bond's page tells the realm as it stands (MissiveBoard.facts_of)
+	# the bond's page tells the realm as it stands (MissiveBoard.page_of)
 	session.on(&"revision", func() -> void:
 		if not visible or session.kernel.state == null:
 			return
@@ -270,22 +270,22 @@ func _fill_desk() -> void:
 	%DeskPainting.texture = tex
 	%DeskPainting.visible = tex != null
 	# the facts in the letter's dark ink (the MissiveFact kind)
-	for f in MissiveBoard.facts_of(session.kernel.data, session.kernel.state, m):
+	var page := MissiveBoard.page_of(session.kernel.data, session.kernel.state, m)
+	for f in page.facts:
 		var l := Label.new()
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.text = Words.fact_line(session.kernel.data, session.kernel.state, f)
 		l.theme_type_variation = &"MissiveFact"
 		%LetterFacts.add_child(l)
-	_fill_orders(m)
+	_fill_orders(page.orders)
 
 
-## The letter's orders (MissiveBoard.orders_of), a button each below its facts on the same scroll, as a card's
+## The letter's orders (MissiveBoard.Page), a button each below its facts on the same scroll, as a card's
 ## orders are drawn (MapDetailPanel._fill_orders): grey with the refusal as its
 ## tooltip when the kernel would refuse it now.
-func _fill_orders(m: Missive) -> void:
+func _fill_orders(offers: Array[OrderOffer]) -> void:
 	var data := session.kernel.data
 	var state := session.kernel.state
-	var offers := MissiveBoard.orders_of(data, state, m)
 	for i in offers.size():
 		var offer := offers[i]
 		var b := Button.new()
