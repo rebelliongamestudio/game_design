@@ -369,13 +369,30 @@ static func siege_cut(repo: DataRepository, state: GameState, code: String,
 	return {}
 
 
+## What can cut a road, the same for every road: the hostile regiments (`hostiles`) and the ways out of the
+## besieged garrisons (`ways_out`), as they stand now. The whole roster is read for it, so it is read once a day.
+class Foes:
+	extends RefCounted
+	var regiments: Array = []
+	var ways_out: Array = []
+
+	static func of(repo: DataRepository, state: GameState) -> Foes:
+		var found := Foes.new()
+		found.regiments = SupplyLines.hostiles(repo, state)
+		found.ways_out = SupplyLines.ways_out(repo, state)
+		return found
+
+
 ## Where a hostile regiment stands within supply_cut_reach_m of the road, or a besieged garrison has a way out
 ## within siege_entry_reach_m of it: {at: the nearest road point (pack px), by: its kingdom}; {} when clear.
-static func cut_point(repo: DataRepository, state: GameState, route: PackedVector2Array) -> Dictionary:
+## `foes` is where they stand (`Foes.of`), for a caller that asks for many roads on one day.
+static func cut_point(repo: DataRepository, state: GameState, route: PackedVector2Array, foes: Foes = null) -> Dictionary:
 	if route.size() < 2:
 		return {}
-	var cut := __first_within(route, hostiles(repo, state), float(repo.bal("supply_cut_reach_m")) / float(MapCoords.metres_per_pack_px(repo)))
-	return cut if not cut.is_empty() else __first_within(route, ways_out(repo, state),
+	if foes == null:
+		foes = Foes.of(repo, state)
+	var cut := __first_within(route, foes.regiments, float(repo.bal("supply_cut_reach_m")) / float(MapCoords.metres_per_pack_px(repo)))
+	return cut if not cut.is_empty() else __first_within(route, foes.ways_out,
 		float(repo.bal("siege_entry_reach_m")) / float(MapCoords.metres_per_pack_px(repo)))
 
 
@@ -792,6 +809,7 @@ static func day_step(repo: DataRepository, state: GameState, today := Today.new(
 	var riding := _riding_orders(state)
 	var lines: Array = state.supply_lines.keys()
 	lines.sort()
+	var foes: Foes = null
 	for c in lines:
 		var code := String(c)
 		var ln: SupplyLine = state.supply_lines[code]
@@ -829,7 +847,9 @@ static func day_step(repo: DataRepository, state: GameState, today := Today.new(
 		var route := road_px(repo, state, code, town)
 		var cut := siege_cut(repo, state, code, route)
 		if cut.is_empty():
-			cut = cut_point(repo, state, route)
+			if foes == null:
+				foes = Foes.of(repo, state)   # nobody moves while the wagons roll
+			cut = cut_point(repo, state, route, foes)
 		if not cut.is_empty():
 			if ln.state != CUT:
 				var at := MapCoords.pack_to_metres(repo, cut["at"])
