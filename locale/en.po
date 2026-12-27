@@ -1572,6 +1572,24 @@ msgstr "Regard"
 msgid "card.field.regiments"
 msgstr "Regiments"
 
+msgid "card.field.revolt_houses"
+msgstr "In arms"
+
+msgid "card.field.revolt_land"
+msgstr "Their land"
+
+msgid "card.field.revolt_men"
+msgstr "Their men"
+
+msgid "card.field.revolt_over"
+msgstr "The war is over"
+
+msgid "card.field.revolt_until"
+msgstr "Time left"
+
+msgid "card.field.revolt_why"
+msgstr "Why"
+
 msgid "card.field.road"
 msgstr "Road"
 
@@ -1960,6 +1978,21 @@ msgid "card.realm.tribute"
 msgid_plural "card.realm.tribute"
 msgstr[0] "{gold} gold a month, {n} month left"
 msgstr[1] "{gold} gold a month, {n} months left"
+
+msgid "card.revolt.house"
+msgstr "House {house}"
+
+msgid "card.revolt.land_and_towns"
+msgstr "{lands}; towns taken from you: {count}"
+
+msgid "card.revolt.men"
+msgstr "about {men} when last seen"
+
+msgid "card.revolt.men_unseen"
+msgstr "nobody has seen them yet"
+
+msgid "card.revolt.until"
+msgstr "until {date} ({days_as_days})"
 
 msgid "card.road.stands"
 msgstr "{gold} gold a month, since {tick}"
@@ -2519,6 +2552,27 @@ msgstr "I have heard them in the villages, my lord. They no longer ask for much;
 
 msgid "council.template.concern_peasant_contentment_bond.any.0.text"
 msgstr "The people's contentment stands at {value}, my lord. The bond asks for more than {line}, and a full granary does not count for it."
+
+msgid "council.template.concern_revolt_beaten.any.0.text"
+msgstr "Their host is beaten, my lord. Take {town}, where they mustered, before they can gather again, and the war is over."
+
+msgid "council.template.concern_revolt_capital.any.0.text"
+msgstr "The rebels are at the walls of {town}, my lord. If the capital falls, the crown falls with it. Whatever else we are doing, we march there first."
+
+msgid "council.template.concern_revolt_seen.any.0.text"
+msgstr "The rebels were last seen near {place}, about {men} of them. Let us bring our regiments together before we give battle. Sent one at a time, they will be beaten one at a time."
+
+msgid "council.template.concern_revolt_time.any.0.text"
+msgstr "The lords who have not chosen a side are counting the days, my lord. They will wait for you until {day}. Take one of the rebels' chief towns and hold it, or bring one of their houses home, and they will wait longer."
+
+msgid "council.template.concern_revolt_time_short.any.0.text"
+msgstr "You have until {day}, my lord. If you have no chief town of theirs by then, and no house of theirs has come home, nobody will fight for your crown any longer."
+
+msgid "council.template.concern_revolt_unseen.any.0.text"
+msgstr "I cannot tell you where the rebels are, my lord. They mustered at {town}. Let me have eyes on that road before we march down it."
+
+msgid "council.template.concern_revolt_unseen_anywhere.any.0.text"
+msgstr "I cannot tell you where the rebels are, my lord. Let me have eyes on the roads before we march down one of them."
 
 msgid "council.template.concern_treasury.any.0.text"
 msgstr "The treasury holds {value} gold. Our obligations do not shrink to match."
@@ -5629,7 +5683,6 @@ msgstr "Withdraw a regiment's supply point"
 msgid "data.action.supply_point_set.label"
 msgstr "Give a regiment a supply point"
 
-#. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
 msgid "data.action.supply_town_change.label"
 msgstr "Change the town that supplies regiments"
 
@@ -5720,10 +5773,13 @@ msgid "data.arc_text.half_brother.obstruction.stands.2.text"
 msgstr "The houses around your brother never refuse you anything. They keep back part of their dues, lay your decrees in a drawer, and take their time when you call for their men."
 
 msgid "data.arc_text.half_brother.open_revolt.help.1.text"
-msgstr "This is settled in the field. Bring your regiments together before you fight, hold the capital, and beat their host."
+msgstr "This is settled in the field. Bring your regiments together before you fight, hold the capital, and beat their host. A chief town of theirs that you take and hold, or a house that comes home, buys you time."
 
 msgid "data.arc_text.half_brother.open_revolt.stands.1.text"
-msgstr "Your brother's party has taken up arms. The houses that rose with him hold their land against you, and their regiments are in the field."
+msgstr "Your brother's party has taken up arms. The houses that rose with him hold their land against you, and their regiments are in the field. The realm waits for you until {date}."
+
+msgid "data.arc_text.half_brother.open_revolt.stands.2.text"
+msgstr "Your brother's party took up arms against you. The fighting is over, and what follows from it is not settled yet."
 
 msgid "data.arc_text.half_brother.petition.help.1.text"
 msgstr "Hear what they ask before you settle anything. Until then there is nothing you can give them."
@@ -6651,6 +6707,15 @@ msgstr "The Ranks"
 
 msgid "data.card_section.realm.label"
 msgstr "The Realm"
+
+msgid "data.card_section.revolt.label"
+msgstr "The War"
+
+msgid "data.card_section.revolt_loses.label"
+msgstr "You Lose When"
+
+msgid "data.card_section.revolt_wins.label"
+msgstr "You Win When"
 
 msgid "data.card_section.siege.label"
 msgstr "The Siege"
@@ -15360,6 +15425,9 @@ msgstr "Our troops nearby"
 msgid "data.intel_fact.wealth.label"
 msgstr "Wealth"
 
+msgid "data.intel_fact.works.label"
+msgstr "Defences"
+
 msgid "data.intel_fact.worth.label"
 msgstr "Worth a month"
 
@@ -20739,6 +20807,9 @@ msgstr "Over"
 msgid "letter.label.decree"
 msgstr "Decree"
 
+msgid "letter.label.delivered_to"
+msgstr "Reached"
+
 msgid "letter.label.duel"
 msgstr "Single combat"
 
@@ -20771,6 +20842,9 @@ msgstr "House {house} — fewest free days left"
 
 msgid "letter.label.free_days_regiments"
 msgstr "House {house} — regiments serving"
+
+msgid "letter.label.given"
+msgstr "Ordered on"
 
 msgid "letter.label.good_a_month"
 msgstr "{Good} a month"
@@ -20922,6 +20996,9 @@ msgstr "Report"
 msgid "letter.label.result"
 msgstr "Result"
 
+msgid "letter.label.revolt_lose"
+msgstr "You lose when"
+
 msgid "letter.label.revolt_needs"
 msgstr "What would hold it"
 
@@ -20933,6 +21010,9 @@ msgstr "It waits until"
 
 msgid "letter.label.revolt_why"
 msgstr "Why"
+
+msgid "letter.label.revolt_win"
+msgstr "You win when"
 
 msgid "letter.label.rite"
 msgstr "The king's rite"
@@ -21215,6 +21295,17 @@ msgstr "{items}"
 
 msgid "letter.plot.paid_house"
 msgstr "House {house}"
+
+msgid "letter.receipt.gone"
+msgstr "not delivered: the regiment is gone"
+
+msgid "letter.receipt.never_found"
+msgstr "not delivered: the courier never found it"
+
+msgid "letter.receipt.riding"
+msgid_plural "letter.receipt.riding"
+msgstr[0] "a courier is on the way, about {n} day"
+msgstr[1] "a courier is on the way, about {n} days"
 
 msgid "letter.report.needs"
 msgstr "This needs your hand, my lord: {matter}"
@@ -21523,6 +21614,9 @@ msgstr "A chief town of the rebels taken and held, or a rebel house come home. W
 msgid "letter.text.revolt_terms"
 msgstr "Both sides have agreed on terms. The land that rose is the crown's again, and its regiments come home."
 
+msgid "letter.text.revolt_ways"
+msgstr "{lines}"
+
 msgid "letter.text.revolt_won"
 msgstr "The king has won. The land that rose is the crown's again, and what is left of its regiments comes home."
 
@@ -21629,6 +21723,9 @@ msgstr "Plunder: {who}"
 
 msgid "letter.title.receipt"
 msgstr "Receipt — {regiment}"
+
+msgid "letter.title.receipt_of"
+msgstr "Receipt — {who}"
 
 msgid "letter.title.revolt_drags_on"
 msgstr "The realm grows tired of the war: {faction}"
@@ -22239,6 +22336,30 @@ msgstr "The letter to {recipient} never arrived."
 
 msgid "news.courier.lost"
 msgstr "Orders to {regiment} undelivered: the regiment is gone."
+
+msgid "news.courier.many_delivered"
+msgstr "Orders delivered to {who}."
+
+msgid "news.courier.many_leave_capital"
+msgstr "Couriers leave the capital for {who}."
+
+msgid "news.courier.many_ride"
+msgstr "Couriers ride for {who}."
+
+msgid "news.courier.many_slow"
+msgstr "The couriers to {who} are held up by {weather_lower}."
+
+msgid "news.courier.many_stale"
+msgstr "Older orders to {who} came after newer ones and were set aside."
+
+msgid "news.courier.many_supply_delivered"
+msgstr "Supply orders for {who} delivered at {town}."
+
+msgid "news.courier.many_supply_leave_capital"
+msgstr "Couriers leave the capital for {town} with supply orders for {who}."
+
+msgid "news.courier.many_supply_ride"
+msgstr "Couriers ride for {town} with supply orders for {who}."
 
 msgid "news.courier.report_delivered"
 msgstr "The battle report from {place} has come."
@@ -24606,6 +24727,30 @@ msgstr "their host was beaten in the field and the town they mustered at taken"
 msgid "revolt.reason.towns_lost"
 msgstr "the rebels hold too much of the realm"
 
+msgid "revolt.way.capital_lost"
+msgstr "They take {town}, your capital."
+
+msgid "revolt.way.land_taken"
+msgstr "You hold the chief town of every province that rose for {days_as_days}."
+
+msgid "revolt.way.no_army"
+msgstr "They have no regiment left that can fight."
+
+msgid "revolt.way.nobody_left"
+msgstr "Every house that rose has come home."
+
+msgid "revolt.way.out_of_patience"
+msgstr "The day the realm waits until comes, and you have neither taken and held a chief town of theirs nor brought a house home. Each success moves that day on."
+
+msgid "revolt.way.seat_held"
+msgstr "You hold {town} for {days_as_days}."
+
+msgid "revolt.way.seat_taken"
+msgstr "Their host is beaten in the field and you take {town}, where they mustered."
+
+msgid "revolt.way.towns_lost"
+msgstr "They hold {count} of your towns for {days_as_days}."
+
 msgid "siege.buys.crews"
 msgstr "crews for {crewed} of {have} guns and engines"
 
@@ -25453,11 +25598,22 @@ msgstr "{regiment} — click a lit town to supply it from."
 msgid "ui.map.army.courier_will_ride"
 msgstr "A courier will ride for {regiment} when time runs."
 
+msgid "ui.map.army.couriers_ride"
+msgid_plural "ui.map.army.couriers_ride"
+msgstr[0] "Couriers ride for {who} {what}; about {n} day"
+msgstr[1] "Couriers ride for {who} {what}; about {n} days for the farthest"
+
+msgid "ui.map.army.couriers_will_ride"
+msgstr "Couriers will ride for {who} when time runs."
+
 msgid "ui.map.army.draft_struck"
 msgstr "{regiment}'s draft is struck out."
 
 msgid "ui.map.army.halt_pencilled"
 msgstr "A halt for {regiment} is pencilled in."
+
+msgid "ui.map.army.king_direct_to"
+msgstr "The king gives {who} the order directly, {what}"
 
 msgid "ui.map.army.march_given_up"
 msgstr "The march is given up."

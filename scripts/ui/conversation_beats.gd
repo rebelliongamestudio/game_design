@@ -95,6 +95,7 @@ static func build(report: TickReport, state: GameState, data: DataRepository) ->
 			vars["day"] = c["day"]
 		if c.has("faction"):   # and one about a faction names it as {faction}
 			vars["faction"] = data.factions[String(c["faction"])].named()
+		vars.merge(c.get("said", {}))   # what else its line names (RevoltReport)
 		(__beat_of(id, per_minister).text as Array).append(TemplateVoicer.line(data, "concern_" + String(c["told"]),
 			state.characters[id].traits, report.tick, vars))
 	for sug: Dictionary in SuggestionGenerator.today(data, state, report, concerns).values():

@@ -309,10 +309,16 @@ static func receive(repo: DataRepository, state: GameState, id: String, revision
 		Regiment.edit_of(state, unit).unset("follow_foe")
 	var status := Receipt.CANCELLED if given.cancel else Receipt.RECEIVED
 	member.status = status if revision == task.newest() else ArmyTask.Member.PENDING
-	var said := Msg.make("army.task.recall_reached", {"revision": revision}) if given.cancel \
-		else Msg.make("army.task.task_reached", {"kind": TaskKind.name_of(repo, given.kind), "revision": revision})
+	var said := reached_words(repo, given, revision)
 	task.note(today, revision, status, unit, said)
 	return Receipt.new(status, said)
+
+
+## What a unit says that `given`, a task's `revision`, has reached.
+static func reached_words(repo: DataRepository, given: ArmyTask.Revision, revision: int) -> Dictionary:
+	if given.cancel:
+		return Msg.make("army.task.recall_reached", {"revision": revision})
+	return Msg.make("army.task.task_reached", {"kind": TaskKind.name_of(repo, given.kind), "revision": revision})
 
 
 ## The revision `unit` is acting on; null when it received none, or was recalled or released.
