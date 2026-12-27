@@ -20477,7 +20477,10 @@ msgid "letter.label.not_reached"
 msgstr "未送达"
 
 msgid "letter.label.now"
-msgstr "{regiment}，今日"
+msgstr "今日"
+
+msgid "letter.label.now_of"
+msgstr "{who}，今日"
 
 msgid "letter.label.on_date"
 msgstr "{date}·{label}"
@@ -20687,13 +20690,13 @@ msgid "letter.now.and_then"
 msgstr "{first}{then}"
 
 msgid "letter.now.call_back"
-msgstr "若召回{town}，它可以吃那里的存粮。"
+msgstr "若召回{town}，他们可以吃那里的存粮。"
 
 msgid "letter.now.camp_empty"
-msgstr "它驻扎的{town}已无存粮。"
+msgstr "他们驻扎的{town}已无存粮。"
 
 msgid "letter.now.camp_feeds"
-msgstr "它驻扎的{town}正在供给它。"
+msgstr "他们驻扎的{town}正在供给他们。"
 
 msgid "letter.now.cut"
 msgstr "来自{town}的道路在{place}附近被{who}切断。{help}"
@@ -20705,7 +20708,7 @@ msgid "letter.now.fed"
 msgstr "{town}的大车送来足额口粮。"
 
 msgid "letter.now.front"
-msgstr "{town}在它前方、靠近敌人，大车不会往回送。"
+msgstr "{town}在他们前方、靠近敌人，大车不会往回送。"
 
 msgid "letter.now.gone"
 msgstr "该军团已不复存在。"
@@ -20726,7 +20729,7 @@ msgid "letter.now.leaving_unpaid"
 msgstr "已有 {months_as_months}没有领足军饷"
 
 msgid "letter.now.light_load"
-msgstr "{town}送来的只有它口粮的 {percent}%。"
+msgstr "{town}送来的只有他们口粮的 {percent}%。"
 
 msgid "letter.now.men"
 msgstr "{men} 人，余粮够吃 {days_as_days}。"
@@ -20735,10 +20738,10 @@ msgid "letter.now.men_no_food"
 msgstr "{men} 人，已无余粮。"
 
 msgid "letter.now.no_town"
-msgstr "没有城镇供给它。"
+msgstr "没有城镇供给他们。"
 
 msgid "letter.now.ordered"
-msgstr "由{town}供给的命令还在途中。"
+msgstr "由{town}供给他们的命令还在途中。"
 
 msgid "letter.now.riding"
 msgstr "{town}的头一批大车正在路上。"
@@ -20747,7 +20750,7 @@ msgid "letter.now.stay"
 msgstr "已无人再逃。"
 
 msgid "letter.now.town_low"
-msgstr "供给它的{town}存粮将尽。"
+msgstr "供给他们的{town}存粮将尽。"
 
 msgid "letter.order.attack"
 msgstr "进攻{foe}"

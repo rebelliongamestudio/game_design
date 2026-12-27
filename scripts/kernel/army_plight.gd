@@ -27,13 +27,24 @@ static func unfed(repo: DataRepository, state: GameState, news: Missive.SupplyNe
 		return SupplyRelief.is_unfed(repo, state, code) and (__told_of(news, code, HUNGER) or __goes_short(repo, state, code)))
 
 
-## A line for each of them. `plans` are the letter's (ArmyLetters.reliefs).
+## What is wrong and what helps, once for all whom it is said of alike, then a line of numbers for each of them.
+## `plans` are the letter's (ArmyLetters.reliefs).
 static func facts(repo: DataRepository, state: GameState, news: Missive.SupplyNews, plans: Array[SupplyRelief.Plan]) -> Array[Missive.Fact]:
-	var out: Array[Missive.Fact] = []
+	var alike: Dictionary[Dictionary, Array] = {}   # what is said -> the regiments
+	var each: Array[Missive.Fact] = []
 	for code in named(news):
-		out.append(Missive.Said.new("now_" + code, Msg.make("letter.label.now", {"regiment": code}),
-			__stands(repo, state, code, __told_of(news, code, DESERTERS), plans)))
-	return out
+		var deserts := __told_of(news, code, DESERTERS)
+		var name := Msg.make("words.regiment", {"regiment": code})
+		each.append(Missive.Said.new("now_" + code, name, __numbers(repo, state, code, deserts)))
+		var said := __trouble(repo, state, code, deserts, plans)
+		if not Msg.is_ok(said):
+			(alike.get_or_add(said, []) as Array).append(name)
+	var out: Array[Missive.Fact] = []
+	for said in alike:
+		var of := Msg.make("letter.label.now") if alike.size() == 1 \
+			else Msg.make("letter.label.now_of", {"who": Msg.list(alike[said])})
+		out.append(Missive.Said.new("today_%d" % out.size(), of, said))
+	return out + each
 
 
 ## The orders for those that no supply order helps, unchecked: back to the nearest town for each that no town can
@@ -66,23 +77,37 @@ static func __goes_short(repo: DataRepository, state: GameState, code: String) -
 	return __days(repo, state, code) < int(repo.bal("army_supply_low_days"))
 
 
-## The state of `code`, sentence by sentence: how many men with how much food, who deserted and why more will,
-## why it goes short, what helps.
-static func __stands(repo: DataRepository, state: GameState, code: String, deserts: bool, plans: Array[SupplyRelief.Plan]) -> Dictionary:
-	var men := ArmySystem.fit_count(repo, state, code) if state.regiments.has(code) else 0
-	if men <= 0:
+## How many men `code` has, with how much food, and how many deserted.
+static func __numbers(repo: DataRepository, state: GameState, code: String, deserts: bool) -> Dictionary:
+	if not __lives(repo, state, code):
 		return Msg.make("letter.now.gone")
 	var days := __days(repo, state, code)
-	var said: Array[Dictionary] = [Msg.make("letter.now.men" if days > 0 else "letter.now.men_no_food", {"men": men, "days": days})]
+	var men := Msg.make("letter.now.men" if days > 0 else "letter.now.men_no_food",
+		{"men": ArmySystem.fit_count(repo, state, code), "days": days})
+	return __sentences([men, Msg.make("letter.now.deserted", {"men": Desertion.total(state, code)})]) if deserts else men
+
+
+## Why `code` loses men, why it goes short and what helps, sentence by sentence; Msg.ok() when nothing is wrong.
+static func __trouble(repo: DataRepository, state: GameState, code: String, deserts: bool, plans: Array[SupplyRelief.Plan]) -> Dictionary:
+	if not __lives(repo, state, code):
+		return Msg.ok()
+	var said: Array[Dictionary] = []
 	if deserts:
-		said.append(Msg.make("letter.now.deserted", {"men": Desertion.total(state, code)}))
 		var why := __leaving(repo, state, code)
 		said.append(Msg.make("letter.now.leaving", {"why": Msg.list(why)}) if not why.is_empty() else Msg.make("letter.now.stay"))
 	if __goes_short(repo, state, code) or SupplyRelief.is_unfed(repo, state, code):
 		said.append(__why_short(repo, state, code))
 		said.append_array(__help(repo, state, code, plans))
+	return __sentences(said) if not said.is_empty() else Msg.ok()
+
+
+static func __sentences(said: Array[Dictionary]) -> Dictionary:
 	return said.reduce(func(whole: Dictionary, next: Dictionary) -> Dictionary:
 		return Msg.make("letter.now.and_then", {"first": whole, "then": next}))
+
+
+static func __lives(repo: DataRepository, state: GameState, code: String) -> bool:
+	return state.regiments.has(code) and ArmySystem.fit_count(repo, state, code) > 0
 
 
 ## Why men still slip away from `code`; none on land that is not the crown's own, where nobody deserts.
@@ -131,7 +156,7 @@ static func __why_short(repo: DataRepository, state: GameState, code: String) ->
 static func __help(repo: DataRepository, state: GameState, code: String, plans: Array[SupplyRelief.Plan]) -> Array[Dictionary]:
 	var share := __share_of(code, plans)
 	if share != null:
-		return [Msg.make("letter.supply.next_town_one", {"town": share.town, "days": mini(share.days, ArmyLetters.MOST_DAYS)})]
+		return [Msg.make("letter.supply.next_town_all", {"town": share.town, "days": mini(share.days, ArmyLetters.MOST_DAYS)})]
 	for plan in plans:
 		if code in plan.left:
 			var out: Array[Dictionary] = [plan.why]

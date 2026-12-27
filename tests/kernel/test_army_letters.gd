@@ -180,8 +180,9 @@ func _in_field(i: int, days := 0) -> void:
 	assert_eq(SupplyLines.home_town(repo, s, code), "")
 
 
-func _now(m: Missive) -> Array:
-	return MissiveBoard.facts_of(repo, s, m).filter(func(f: Missive.Fact) -> bool: return f.key.begins_with("now_")) \
+## The lines of `m` for today: `now_` a regiment's numbers, `today_` what is wrong and what helps.
+func _now(m: Missive, key := "now_") -> Array:
+	return MissiveBoard.facts_of(repo, s, m).filter(func(f: Missive.Fact) -> bool: return f.key.begins_with(key)) \
 		.map(func(f: Missive.Fact) -> String: return Words.fact_line(repo, s, f))
 
 
@@ -199,9 +200,10 @@ func test_each_hungry_regiment_has_a_line_and_one_order_feeds_them() -> void:
 	var said := _now(s.missives[0])
 	assert_eq(said.size(), 5)
 	for i in 5:
-		assert_string_starts_with(said[i], "%s, today: %d men, " % [_label(i), ArmySystem.fit_count(repo, s, codes[i])])
-		assert_string_contains(said[i], "No town supplies it.")
-		assert_string_contains(said[i], " can feed it for ")
+		assert_string_starts_with(said[i], "%s: %d men, " % [_label(i), ArmySystem.fit_count(repo, s, codes[i])])
+	for wrong: String in _now(s.missives[0], "today_"):
+		assert_string_contains(wrong, "No town supplies them. ")
+		assert_string_contains(wrong, " can feed them for ")
 	assert_string_contains(said[0], "with food for 2 days")
 	assert_string_contains(said[1], "no food left")
 	var offers := MissiveBoard.orders_of(repo, s, s.missives[0])
@@ -215,7 +217,7 @@ func test_each_hungry_regiment_has_a_line_and_one_order_feeds_them() -> void:
 	for offer in offers:
 		assert_true(ActionSystem.new(repo).execute(offer.request, s).ok)
 	assert_eq(MissiveBoard.orders_of(repo, s, s.missives[0]), [])
-	assert_string_contains(_now(s.missives[0])[0], "is still on its way")
+	assert_string_contains(_now(s.missives[0], "today_")[0], "is still on its way")
 
 
 func test_a_regiment_no_town_can_feed_is_called_back() -> void:
@@ -228,7 +230,7 @@ func test_a_regiment_no_town_can_feed_is_called_back() -> void:
 	assert_eq(offers.map(func(o: OrderOffer) -> String: return o.request.action_code), ["ARMY_MARCH"])
 	assert_true(offers[0].allowed(), Words.text(repo, s, offers[0].error))
 	assert_eq(Words.text(repo, s, offers[0].label), "Call %s back to %s" % [_label(0), repo.burgs[refuge].label])
-	assert_string_contains(_now(s.missives[0])[0], "Called back to %s" % repo.burgs[refuge].label)
+	assert_string_contains(_now(s.missives[0], "today_")[0], "Called back to %s" % repo.burgs[refuge].label)
 
 
 func test_deserters_are_counted_with_the_cause() -> void:
@@ -238,14 +240,14 @@ func test_deserters_are_counted_with_the_cause() -> void:
 	Regiment.edit_of(s, codes[0]).desertion.deserters = 38
 	Regiment.edit_of(s, codes[0]).house_service.owed_months = 2
 	ArmyLetters.file(repo, s, [_event("deserting")])
-	var said: String = _now(s.missives[0])[0]
-	assert_string_contains(said, "Deserted so far: 38. More will go: their morale is down to 5, they have nothing to eat and they have had no full pay for 2 months.")
+	assert_string_contains(_now(s.missives[0])[0], "Deserted so far: 38.")
+	assert_string_starts_with(_now(s.missives[0], "today_")[0], "Today: More will go: their morale is down to 5, they have nothing to eat and they have had no full pay for 2 months.")
 	assert_eq(MissiveBoard.orders_of(repo, s, s.missives[0]).map(func(o: OrderOffer) -> String: return o.request.action_code),
 		[SupplyRelief.ORDER, "LAW_SET"])
 	Regiment.edit_of(s, codes[0]).morale = 80
 	Regiment.edit_of(s, codes[0]).house_service.owed_months = 0
 	Regiment.edit_of(s, codes[0]).supplies = 100000
-	assert_string_contains(_now(s.missives[0])[0], "No more are leaving.")
+	assert_string_contains(_now(s.missives[0], "today_")[0], "No more are leaving.")
 
 
 ## An old letter offers nothing for a regiment that is gone.
@@ -255,7 +257,7 @@ func test_a_regiment_that_is_no_more() -> void:
 	ArmyLetters.file(repo, s, [_event("empty"), _event("deserting")])
 	s.regiments.erase(codes[0])
 	for m in s.missives:
-		assert_eq(_now(m), ["%s, today: It is no more." % _label(0)])
+		assert_eq(_now(m), ["%s: This regiment is no more." % _label(0)])
 		assert_eq(MissiveBoard.orders_of(repo, s, m), [])
 
 

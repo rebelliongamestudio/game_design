@@ -20894,7 +20894,10 @@ msgid "letter.label.not_reached"
 msgstr "Not reached"
 
 msgid "letter.label.now"
-msgstr "{regiment}, today"
+msgstr "Today"
+
+msgid "letter.label.now_of"
+msgstr "{who}, today"
 
 #. the date and the kind of a piece of news added to a letter later
 msgid "letter.label.on_date"
@@ -21144,13 +21147,13 @@ msgid "letter.now.and_then"
 msgstr "{first} {then}"
 
 msgid "letter.now.call_back"
-msgstr "Called back to {town}, it would eat from that town's stores."
+msgstr "Called back to {town}, they would eat from that town's stores."
 
 msgid "letter.now.camp_empty"
-msgstr "{town}, where it is camped, has no stores left."
+msgstr "{town}, where they are camped, has no stores left."
 
 msgid "letter.now.camp_feeds"
-msgstr "{town}, where it is camped, feeds it."
+msgstr "{town}, where they are camped, feeds them."
 
 msgid "letter.now.cut"
 msgstr "The road from {town} is cut near {place} by {who}. {help}"
@@ -21159,13 +21162,13 @@ msgid "letter.now.deserted"
 msgstr "Deserted so far: {men}."
 
 msgid "letter.now.fed"
-msgstr "The wagons from {town} bring its whole ration."
+msgstr "The wagons from {town} bring their whole ration."
 
 msgid "letter.now.front"
-msgstr "{town} lies ahead of it, toward the enemy, and sends no wagons back."
+msgstr "{town} lies ahead of them, toward the enemy, and sends no wagons back."
 
 msgid "letter.now.gone"
-msgstr "It is no more."
+msgstr "This regiment is no more."
 
 msgid "letter.now.leaving"
 msgstr "More will go: {why}."
@@ -21183,7 +21186,7 @@ msgid "letter.now.leaving_unpaid"
 msgstr "they have had no full pay for {months_as_months}"
 
 msgid "letter.now.light_load"
-msgstr "{town} sends only {percent}% of what it eats."
+msgstr "{town} sends only {percent}% of what they eat."
 
 msgid "letter.now.men"
 msgstr "{men} men, with food for {days_as_days}."
@@ -21192,10 +21195,10 @@ msgid "letter.now.men_no_food"
 msgstr "{men} men, and no food left."
 
 msgid "letter.now.no_town"
-msgstr "No town supplies it."
+msgstr "No town supplies them."
 
 msgid "letter.now.ordered"
-msgstr "The order to supply it from {town} is still on its way."
+msgstr "The order to supply them from {town} is still on its way."
 
 msgid "letter.now.riding"
 msgstr "The first wagons from {town} are on the road."
@@ -21204,7 +21207,7 @@ msgid "letter.now.stay"
 msgstr "No more are leaving."
 
 msgid "letter.now.town_low"
-msgstr "The stores of {town}, which feeds it, are running out."
+msgstr "The stores of {town}, which feeds them, are running out."
 
 msgid "letter.order.attack"
 msgstr "Attack {foe}"
