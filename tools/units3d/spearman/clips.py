@@ -39,7 +39,7 @@ exec(open(HERE.parent / "soldier_arp" / "check_gear.py").read())     # _held_pol
 PACK = "infantry/Pro Sword and Shield Pack/sword and shield "
 # The captures the clips are made of, name: (file in the motion folder, made in place).
 CAPTURES = {"CAP_STAND": ("general/Start Walking", False), "CAP_KNEEL": ("general/Kneeling Inspecting", False),
-            "CAP_WALK": (PACK + "walk", True)}
+            "CAP_WALK": (PACK + "walk", True), "CAP_ROAD": ("general/Standard Walk", True)}
 CAPTURES.update({"CAP_" + name: (PACK + file, False) for name, file in (
     ("IDLE4", "idle (4)"), ("BLOCK", "block"), ("BLOCK2", "block (2)"), ("BLOCK_IDLE", "block idle"),
     ("CROUCH", "crouch"), ("CR_BLOCK", "crouch block"), ("CR_BLOCK_IDLE", "crouch block idle"), ("CR_IDLE", "crouch idle"),
@@ -425,7 +425,7 @@ WAYS = {"guard": (), "wall": ("CAP_BLOCK",), "brace": ("CAP_CROUCH", "CAP_CR_BLO
 # on the shaft and to the pavise's grip; `butt` and `foot` are metres over the ground from the point between the
 # ankles of the pose `on` to the spear's butt and to the pavise's foot, for gear that stands on the ground (the
 # shaft then runs from the butt through the fist, the board from its foot toward `hold`). `aim`: where the point
-# goes. `face`: where the painted side looks. `up`: where the board's top goes. `roll`: grip().
+# goes. `face`: where the painted side looks. `up`: where the board's top goes. `roll`, `slide`: grip().
 POSES = {
     "guard": dict(fist=(-0.31, 0.13, -0.30), aim=(0.06, -1.0, 0.10), hold=(0.16, -0.53, -0.25), face=(0.15, -0.99, 0.0), roll=40),
     "wall": dict(fist=(-0.27, 0.16, 0.45), aim=(0.0, -1.0, -0.10), hold=(0.01, -0.58, -0.20), face=(0.0, -1.0, 0.0),
@@ -440,6 +440,8 @@ POSES = {
                   face=(1.0, 0.0, 0.0), roll=20),
     "turtle": dict(on="wall", butt=(-0.48, -0.17), fist=(-0.44, -0.02, 0.05), hold=(-0.07, -0.16, 0.60), face=(0.0, -0.35, 0.94),
                    up=(0.0, -0.94, -0.35), roll=20),
+    "slope": dict(fist=(-0.32, -0.24, -0.02), aim=(0.0, 0.30, 1.0), slide=-0.25, hold=(0.375, -0.06, -0.39),
+                  face=(0.94, -0.34, 0.0), up=(0.05, 0.0, 1.0), roll=60),
 }
 # A clip: the captures its body is, end to end (`parts`); the pose it starts in (`start`); the poses the gear is in
 # and the frame each is reached (`keys`; `spear` or `pavise` gives one of the two its own). `sway`: a capture whose
@@ -508,6 +510,7 @@ CLIPS = {
     "CHEER": dict(parts=(("CAP_POWER", range(1, 73)),), start="guard", keys=((1, "guard"),),
                   spear=((1, "guard"), (20, "raised"), (52, "raised"), (70, "guard")),
                   over=dict(lift=((20, 0.0), (25, 0.08), (30, 0.0), (35, 0.08), (40, 0.0), (45, 0.08), (50, 0.0)))),
+    "ROAD": dict(parts=(("CAP_ROAD", range(1, 37)),), start="guard", keys=((1, "slope"),), loop=True),
     "CROUCH_IN": dict(parts=(("CAP_CROUCH", range(1, 19)), ("CAP_CR_BLOCK", range(1, 16))), start="guard",
                       keys=((1, "guard"), (26, "brace")), spear=((1, "guard"), (14, "wide"), (28, "brace"))),
     "CROUCH_OUT": dict(parts=(("CAP_CROUCHING2", range(1, 14)), ("CAP_CROUCHING", range(1, 17))), start="brace",
@@ -806,7 +809,7 @@ def clip(name, lag=1.5, rows=None):
     return out
 
 
-def gates(clips, loops=("IDLE", "WALK", "STANDBY", "DEFEND", "BRACE", "BRACE_L", "BRACE_R", "TURTLE"), stance=None):
+def gates(clips, loops=("IDLE", "WALK", "ROAD", "STANDBY", "DEFEND", "BRACE", "BRACE_L", "BRACE_R", "TURTLE"), stance=None):
     """What a clip must pass, a line a clip: the lowest skin over the ground (min and max over the frames, mm), the
     most a foot slides a frame while it is down (mm), the largest turn any deform bone makes in one frame (degrees,
     with its bone and frame), how far the last frame is from the first (a loop, degrees), and the frames in which
