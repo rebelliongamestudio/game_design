@@ -84,9 +84,24 @@ static func most_exposed(repo: DataRepository, state: GameState) -> String:
 	return nearest
 
 
-## Begins a wall round `town`, which refusal() lets be walled: town_wall_days of work.
+## The gold a wall costs today: town_wall_gold, and what the realm's development makes of it.
+static func price(repo: DataRepository, state: GameState) -> int:
+	@warning_ignore("integer_division")
+	return int(repo.bal("town_wall_gold")) * maxi(1000 + __development(repo, state, "town_wall_gold_permille"), 0) / 1000
+
+
+## The days of work a wall begun today takes: town_wall_days, and what the realm's development makes of them.
+static func days_of_work(repo: DataRepository, state: GameState) -> int:
+	return maxi(int(repo.bal("town_wall_days")) + __development(repo, state, "town_wall_days"), 1)
+
+
+static func __development(repo: DataRepository, state: GameState, channel: String) -> int:
+	return DevelopmentSystem.total(repo, state, repo.resolve_realm("player_realm"), channel)
+
+
+## Begins a wall round `town`, which refusal() lets be walled.
 static func begin(repo: DataRepository, state: GameState, town: String) -> void:
-	state.town_walls[town] = TownWall.new(state.absolute_day(), int(repo.bal("town_wall_days")))
+	state.town_walls[town] = TownWall.new(state.absolute_day(), days_of_work(repo, state))
 
 
 ## One day's work on every wall in building. Returns the towns whose wall stands with it, in code order.

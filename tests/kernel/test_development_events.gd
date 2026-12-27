@@ -1,7 +1,7 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
-## The threshold events of the development axes: ev_21..ev_30 fire off the
-## crossing flags DevelopmentSystem.move raises.
+## The threshold events of the development axes: ev_22..ev_30 fire off the
+## crossing flags DevelopmentSystem.move raises, ev_21 off the bombard mastered (Learnings).
 
 const IDS: Array = ["ev_21", "ev_22", "ev_23", "ev_24", "ev_25", "ev_26", "ev_27",
 	"ev_28", "ev_29", "ev_30"]
@@ -52,7 +52,7 @@ func test_ten_events_with_the_agreed_shape() -> void:
 		var row := _row(id)
 		assert_true(row.once, id)
 		assert_eq(row.category, "realm", id)
-		assert_true(row.trigger.begins_with("flag=dev_"), id)
+		assert_true(row.trigger.begins_with("flag=dev_") or id == "ev_21", id)
 		assert_gte(row.weight, 50.0, id)
 		var n := 0
 		for c in repo.event_choices:
@@ -80,55 +80,69 @@ func test_each_event_has_a_reachable_trigger_flag() -> void:
 			DevelopmentSystem.move(repo, s, realm, axis, -1000, "down")
 			for f: String in _flags():
 				made[f] = true
+	for code in repo.learnings:
+		made[Learnings.FLAG + code] = true
 	for id: String in IDS:
-		assert_true(made.has(_flag_of(id)), "%s trigger %s is raised by move" % [id, _flag_of(id)])
+		assert_true(made.has(_flag_of(id)), "%s trigger %s is raised by move or by what is mastered" % [id, _flag_of(id)])
 
 
 func test_crossing_makes_the_event_eligible_once() -> void:
 	assert_eq(_roll(), "", "no crossing, nothing fires")
-	s.development[player]["renaissance"] = 240
-	DevelopmentSystem.move(repo, s, player, "renaissance", 20, "a school")
-	assert_eq(_roll(), "ev_21")
-	assert_true("ev_21" in s.event_state.once)
+	s.development[player]["chivalry"] = 190
+	DevelopmentSystem.move(repo, s, player, "chivalry", 20, "a tourney")
+	assert_eq(_roll(), "ev_25")
+	assert_true("ev_25" in s.event_state.once)
 	assert_eq(_roll(), "", "spent")
 
 
 func test_each_tier_up_event_follows_its_own_flag() -> void:
-	var want := {"renaissance": ["ev_21", "ev_22", "ev_23"], "chivalry": ["ev_25", "ev_26", "ev_27"]}
+	var want := {"renaissance": ["ev_22", "ev_23"], "chivalry": ["ev_25", "ev_26", "ev_27"]}
 	for axis: String in want:
 		EventState.edit_of(s).flags.clear()
 		EventState.edit_of(s).once.clear()
 		DevelopmentSystem.move(repo, s, player, axis, 1000, "to the top")
 		var fired: Array = []
-		for i in 3:
+		for i in want[axis].size():
 			fired.append(_roll())
 		fired.sort()
-		assert_eq(fired, want[axis], axis + ": one event per tier crossed")
+		assert_eq(fired, want[axis], axis + ": one event per tier crossed, but for the bombard's")
 		assert_eq(_roll(), "")
 		s.development[player][axis] = 100
 		s.development[player]["tier_" + axis] = 0
 
 
 func test_oscillation_inside_hysteresis_does_not_refire() -> void:
-	s.development[player]["renaissance"] = 240
-	DevelopmentSystem.move(repo, s, player, "renaissance", 20, "up")
-	DevelopmentSystem.move(repo, s, player, "renaissance", -20, "back")
-	DevelopmentSystem.move(repo, s, player, "renaissance", 20, "up again")
-	assert_eq(DevelopmentSystem.tier(s, player, "renaissance"), 1)
-	assert_eq(_flags().count("dev_renaissance_up_1"), 1)
-	assert_false(_flags().has("dev_renaissance_down_1"))
-	assert_eq(_roll(), "ev_21")
+	s.development[player]["chivalry"] = 190
+	DevelopmentSystem.move(repo, s, player, "chivalry", 20, "up")
+	DevelopmentSystem.move(repo, s, player, "chivalry", -20, "back")
+	DevelopmentSystem.move(repo, s, player, "chivalry", 20, "up again")
+	assert_eq(DevelopmentSystem.tier(s, player, "chivalry"), 1)
+	assert_eq(_flags().count("dev_chivalry_up_1"), 1)
+	assert_false(_flags().has("dev_chivalry_down_1"))
+	assert_eq(_roll(), "ev_25")
 	assert_eq(_roll(), "")
-	assert_eq(s.event_state.once.count("ev_21"), 1)
+	assert_eq(s.event_state.once.count("ev_25"), 1)
+
+
+## The bombard's event waits for the bombard, not for the tier that lets the king choose it.
+func test_the_bombards_event_waits_until_it_is_mastered() -> void:
+	s.development[player]["renaissance"] = 190
+	DevelopmentSystem.move(repo, s, player, "renaissance", 20, "a school")
+	assert_eq(_roll(), "")
+	Learnings.begin(repo, s, "bombard")
+	assert_eq(_roll(), "")
+	s.learning["renaissance:1"].begun -= repo.learnings["bombard"].days
+	Learnings.settle_day(repo, s)
+	assert_eq(_roll(), "ev_21")
 
 
 func test_decline_event_fires_on_fall() -> void:
-	s.development[player]["chivalry"] = 260
+	s.development[player]["chivalry"] = 210
 	s.development[player]["tier_chivalry"] = 1
 	DevelopmentSystem.move(repo, s, player, "chivalry", -40, "the horse sold")
 	assert_true(_flags().has("dev_chivalry_down_1"))
 	assert_eq(_roll(), "ev_28")
-	s.development[player]["renaissance"] = 260
+	s.development[player]["renaissance"] = 210
 	s.development[player]["tier_renaissance"] = 1
 	DevelopmentSystem.move(repo, s, player, "renaissance", -40, "the founders left")
 	assert_eq(_roll(), "ev_24")
@@ -143,10 +157,10 @@ func test_monthly_foreign_step_raises_the_flag_and_the_event() -> void:
 	var warchief := DevelopmentSystem.ruler_of(repo, s, raider)
 	assert_not_null(warchief)
 	warchief.traits = ["crowned_head", "t_lean"]
-	s.development[neighbor]["renaissance"] = 248
-	s.development[raider]["chivalry"] = 248
+	s.development[neighbor]["renaissance"] = 198
+	s.development[raider]["chivalry"] = 198
 	DevelopmentSystem.settle_month(repo, s)
-	assert_eq(DevelopmentSystem.score(s, neighbor, "renaissance"), 263, "one step of dev_ai_step (15)")
+	assert_eq(DevelopmentSystem.score(s, neighbor, "renaissance"), 213, "one step of dev_ai_step (15)")
 	assert_eq(DevelopmentSystem.tier(s, neighbor, "renaissance"), 1)
 	assert_true(_flags().has("dev_foreign_neighbor_realm_renaissance_up_1"))
 	assert_true(_flags().has("dev_foreign_raider_realm_chivalry_up_1"))
@@ -198,7 +212,7 @@ func test_shipped_roster_reaches_tier_one_in_a_year() -> void:
 	var r_pref := DevelopmentSystem.preference(repo, DevelopmentSystem.ruler_of(repo, s, raider), "chivalry")
 	assert_eq(DevelopmentSystem.score(s, neighbor, "renaissance"), mini(100 + 12 * step, 100 + n_pref * per))
 	assert_eq(DevelopmentSystem.score(s, raider, "chivalry"), mini(100 + 12 * step, 100 + r_pref * per))
-	assert_gte(DevelopmentSystem.score(s, neighbor, "renaissance"), 250)
-	assert_gte(DevelopmentSystem.score(s, raider, "chivalry"), 250)
+	assert_gte(DevelopmentSystem.score(s, neighbor, "renaissance"), 200)
+	assert_gte(DevelopmentSystem.score(s, raider, "chivalry"), 200)
 	assert_true(_flags().has("dev_foreign_neighbor_realm_renaissance_up_1"))
 	assert_true(_flags().has("dev_foreign_raider_realm_chivalry_up_1"))

@@ -50,12 +50,12 @@ quarter,give,dev_chivalry,,1,monthly,flat,mercy to the yielding is the knightly 
 ransom,ransom,dev_chivalry,,1,monthly,flat,captives ransomed by custom are the knightly way
 truce_days,on,dev_chivalry,,1,monthly,flat,knights sheathe their swords on the holy days
 envoys,on,dev_chivalry,,1,monthly,flat,heralds pass unharmed
-knightly_orders,on,dev_chivalry,,3,monthly,flat,sworn orders of knighthood ride under the crown
-tournaments,on,dev_chivalry,,2,monthly,flat,knights prove themselves before the crown
+knightly_orders,on,dev_chivalry,,4,monthly,flat,sworn orders of knighthood ride under the crown
+tournaments,on,dev_chivalry,,3,monthly,flat,knights prove themselves before the crown
 heavy_levy,on,dev_chivalry,,2,monthly,flat,the heavy horse is called to the banner
-patronage,scholars,dev_renaissance,,4,monthly,flat,the crown keeps scholars
+patronage,scholars,dev_renaissance,,5,monthly,flat,the crown keeps scholars
 patronage,court,dev_renaissance,,8,monthly,flat,the court is a school of the arts
-guild_charter,granted,dev_renaissance,,2,monthly,flat,chartered guilds teach their crafts
+guild_charter,granted,dev_renaissance,,3,monthly,flat,chartered guilds teach their crafts
 arsenal_decree,bombards,dev_renaissance,,3,monthly,flat,founders cast bombards for the crown
 tolerance,edict,dev_renaissance,,3,monthly,flat,free minds are let to speak
 tolerance,edict,church_opinion,,-0.3,monthly,flat,the church resents the edict of tolerance

@@ -126,7 +126,7 @@ static func __say_wall(card: FactCard.Land, repo: DataRepository, state: GameSta
 		card.say("wall", Msg.make("card.wall.stands", {"date": Calendar.date_of_day(state.town_walls[town].built)}))
 	elif not TownWalls.is_fortified(repo, state, town) and MapOwnership.town_holder(repo, state, town) == repo.resolve_realm("player_realm"):
 		card.say("wall", Msg.make("card.wall.none"))
-		var terms := {"gold": Msg.grouped(int(repo.bal("town_wall_gold"))), "days": int(repo.bal("town_wall_days"))}
+		var terms := {"gold": Msg.grouped(TownWalls.price(repo, state)), "days": TownWalls.days_of_work(repo, state)}
 		var offer := OrderOffer.make("TOWN_WALL", {"town": town}, Msg.make("card.order.town_wall_whole", terms))
 		offer.short = Msg.make("card.order.town_wall", terms)
 		ActionSystem.check_offers([offer], repo, state)
@@ -709,6 +709,8 @@ static func house_card(repo: DataRepository, state: GameState, family: String) -
 	card.say("regard", signed(HouseContract.regard(repo, state, family)))
 	card.say("opinion", signed(MapManors.house_opinion(repo, state, family)))
 	card.say("memory", signed(book.memory))
+	if HouseContract.standing_with_all(repo, state) != 0:
+		card.say("learned", signed(HouseContract.standing_with_all(repo, state)))
 	card.say("purse", Msg.make(String(PURSE_BANDS[HouseContract.purse_band(repo, state, family)])) if known == null \
 		else Msg.make("card.purse.report", {"figure": known.fact.told(),
 			"change_signed": month.change, "date": Calendar.date_of_day(known.letter.day),

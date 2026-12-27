@@ -3,7 +3,8 @@ extends SceneTree
 ## holds, the crown or the enemy, and how many nobody wins:
 ##   Godot --headless --path . -s tools/balance/even_sweep.gd [-- --seeds N --from N
 ##       --mix mixed,foot,horse --set battle_tactic_stance_permille=40,battle_max_rounds=15
-##       --turned --flat --no-king --lines --rite pray --foe-men 750 --morale 50 --first-morale 90]
+##       --turned --flat --no-king --lines --rite pray --foe-men 750 --morale 50 --first-morale 90
+##       --learned knights_oath]
 ## Every unit has 600 men of one arm and 80 morale, other units and commanders each seed; each side
 ## fights by its commanders' picks. Every seed is played twice a mix, with the crown attacking and
 ## holding. The crown comes from the west, whose ground lies lower: `--turned` has it come from the
@@ -12,7 +13,8 @@ extends SceneTree
 ## last figure says in how many he did it. These units have no noble at their head who could be raised to
 ## banneret; `--first-morale`, the heart of the crown's first unit alone, stands for what that is worth in
 ## a fight. `--foe-men` and `--morale` give the enemy other numbers and the crown's men
-## another heart. `--set` plays with other values of the balance tables, `--lines` adds a line of JSON a battle.
+## another heart. `--learned` is what the crown's realm has mastered (LearningRule.code). The dead of a tally
+## are the crown's and the enemy's, a battle. `--set` plays with other values of the balance tables, `--lines` adds a line of JSON a battle.
 
 const SuiteData := preload("res://tests/suite_data.gd")
 const Field := preload("res://tests/battle_field.gd")
@@ -68,11 +70,16 @@ func __count(tally: Dictionary, out: Dictionary, crown: String) -> void:
 	for key: String in ["battles", "drawn"] if won == "" else ["battles", won, "crown" if won == crown else "foe"]:
 		tally[key] = int(tally.get(key, 0)) + 1
 	tally["rites"] = int(tally.get("rites", 0)) + int(out["rite"])
+	for side: String in out["dead"]:
+		var whose := "crown_dead" if side == crown else "foe_dead"
+		tally[whose] = int(tally.get(whose, 0)) + int(out["dead"][side])
 
 
 func __told(tally: Dictionary) -> String:
-	return "attackers %d, holders %d | crown %d, enemy %d | drawn %d of %d | rites %d" % [tally.get("att", 0), tally.get("def", 0),
-		tally.get("crown", 0), tally.get("foe", 0), tally.get("drawn", 0), tally["battles"], tally.get("rites", 0)]
+	@warning_ignore("integer_division")
+	return "attackers %d, holders %d | crown %d, enemy %d | drawn %d of %d | rites %d | dead %d, %d" % [tally.get("att", 0), tally.get("def", 0),
+		tally.get("crown", 0), tally.get("foe", 0), tally.get("drawn", 0), tally["battles"], tally.get("rites", 0),
+		int(tally.get("crown_dead", 0)) / int(tally["battles"]), int(tally.get("foe_dead", 0)) / int(tally["battles"])]
 
 
 ## One battle to its end: `{winner ("att", "def" or ""), why, rounds, units}`. `units`: a row each, as
@@ -82,7 +89,7 @@ func __battle(mix: String, crown: String, seed_value: int) -> Dictionary:
 	var engine := TickEngine.new(__repo)
 	var first := state.absolute_day()
 	var main := -1
-	var out := {"winner": "", "why": "never", "rounds": 0, "units": [], "falls": [], "rite": false}
+	var out := {"winner": "", "why": "never", "rounds": 0, "units": [], "falls": [], "rite": false, "dead": {}}
 	while state.absolute_day() - first < LAST_DAY:
 		var day := __day(engine, state)
 		if day.status != "complete":
@@ -102,6 +109,9 @@ func __battle(mix: String, crown: String, seed_value: int) -> Dictionary:
 				var held := String(event["winner"])
 				out["why"] = event["why"]
 				out["rounds"] = event["rounds"]
+				for record: BattleRecord in state.battle_records.values():
+					for side: String in Battle.SIDES:
+						out["dead"][side] = int(out["dead"].get(side, 0)) + record.personnel.side(side).dead
 				out["winner"] = "" if event["why"] in ["rounds", "withdrawn"] or (event.get(held, []) as Array).is_empty() else held
 				return out
 		var battle := Battle.by_id(state, main)
@@ -144,6 +154,9 @@ func __field(mix: String, crown: String, seed_value: int) -> GameState:
 		for code: String in ArmySystem.host_units(__repo, null, host):
 			if not state.foes.has(code) and not Units.is_naval(__repo, code):
 				state.foes[code] = ArmySystem.starting_state(__repo, Units.row(__repo, code, state), state)
+	if "--learned" in __args:
+		var rule := __repo.learnings[__option("--learned", "")]
+		state.learning[Learning.key_of(rule.axis, rule.tier)] = Learning.new(rule.code, state.absolute_day() - rule.days, rule.days)
 	var ours := __drawn(state, __land, seed_value)
 	var foes := __drawn(state, state.foes.keys(), seed_value)
 	for code: String in state.foes.keys():

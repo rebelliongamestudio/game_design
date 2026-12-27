@@ -45,9 +45,10 @@ static func ensure(repo: DataRepository, state: GameState) -> void:
 				held.append(province)
 		state.houses[family] = HouseBook.new(int(roundf(WorldLedger.town_treasury(repo, state, held) * scale)))
 
-## How the house feels about the crown, -100..100: its voice's opinion plus
+## How the house feels about the crown, -100..100: its voice's opinion, plus
 ## what it remembers, with its memory moved by `memory_delta` (within ±100)
-## for a regard it would have.
+## for a regard it would have, plus what the realm's development is worth to
+## every house (`standing_with_all`).
 static func regard(repo: DataRepository, state: GameState, family: String, memory_delta := 0) -> int:
 	return regards(repo, state, [family], memory_delta)[family]
 
@@ -55,12 +56,17 @@ static func regard(repo: DataRepository, state: GameState, family: String, memor
 ## speaks for them, each memory moved by `memory_delta` within ±100: family -> -100..100.
 static func regards(repo: DataRepository, state: GameState, families: Array, memory_delta := 0) -> Dictionary:
 	var voices := MapManors.house_voices(repo, state, families)
+	var with_all := standing_with_all(repo, state)
 	var out := {}
 	for family: String in families:
 		var opinion: int = state.characters[voices[family]].opinion if voices.has(family) else 0
 		var memory := clampi(HouseBook.of(state, family).memory + memory_delta, -100, 100)
-		out[family] = clampi(opinion + memory, -100, 100)
+		out[family] = clampi(opinion + memory + with_all, -100, 100)
 	return out
+
+## What the development of the player's realm adds to the regard of each of its houses.
+static func standing_with_all(repo: DataRepository, state: GameState) -> int:
+	return DevelopmentSystem.total(repo, state, repo.resolve_realm("player_realm"), "house_regard")
 
 ## A hostile realm's plot reaches the house (ForeignCourts, ECONOMY_SYSTEM.md
 ## §7): `gold` enters its purse, its memory moves by memory_delta within ±100,
