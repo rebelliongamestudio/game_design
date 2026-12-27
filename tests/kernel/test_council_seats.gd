@@ -234,7 +234,7 @@ func test_the_captain_can_have_one_of_two_seats() -> void:
 	assert_eq(__why(HALE, "marshal"), "")
 	assert_true(ActionSystem.new(data).execute(__ask(HALE, "spymaster"), state).ok)
 	assert_eq(String(state.council["spymaster"]), HALE)
-	assert_eq(__why(HALE, "marshal"), "order.refused.has_a_seat")
+	assert_eq(__why(HALE, "marshal"), "order.refused.no_candidate")
 	EventEffects.apply("seat:%s:marshal:he was handed the baton" % HALE, state, data)
 	assert_eq([String(state.council["marshal"]), state.council.has("spymaster")], [HALE, false])
 	assert_eq(CouncilSeats.on_view(data, state), ["chancellor", "spymaster"] as Array[String], "his old chair is on view with nobody to ask")

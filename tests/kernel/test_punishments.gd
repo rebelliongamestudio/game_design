@@ -66,7 +66,8 @@ func test_whom_the_king_may_not_send_away() -> void:
 	assert_eq(__why(KING), "order.refused.punish_king")
 	assert_eq(__why("char_king_osric"), "order.refused.punish_out_of_reach", "a foreigner")
 	assert_eq(__why("nobody"), "order.refused.no_target_character")
-	assert_eq(__why(BRANDT), "order.refused.punish_no_successor", "nobody can be asked to his seat yet")
+	assert_eq(__why("char_chaplain"), "order.refused.punish_no_successor", "nobody can be asked to his seat")
+	assert_eq(__why(BRANDT), "order.refused.punish_unsettled", "the second wave is still to come")
 	assert_eq(__why("char_queen"), "order.refused.punish_unsettled", "the chapter needs her")
 	assert_eq(__why(CORINA), "order.refused.punish_unsettled", "while the Duke's party stands")
 	FactionSystem.end(data, s, PARTY, "it broke up")
@@ -81,6 +82,7 @@ func test_a_minister_of_a_faction_the_king_knows_can_be_taken() -> void:
 	const MINISTERS: Array[String] = [BRANDT, "char_steward", "char_spymaster"]
 	s.tick = 24
 	FactionSystem.found(data, s, PARTY, "petition", 45, MINISTERS + ["char_chaplain"])
+	s.factions[PARTY].told = "petition"
 	for who in MINISTERS:
 		assert_eq(__why(who), "order.refused.punish_unsettled", "%s before the second wave is over" % who)
 	EventState.edit_of(s).flags.append("spears_turned")
