@@ -24,7 +24,7 @@ static func cloth_surface(mesh: MeshInstance3D) -> int:
 
 
 ## Puts `flag` (a realm's, Map3DNationalFlag.texture_for) on the banner of `figure`, an
-## instance of the scene; null leaves the scene's bare cloth (a realm with no flag art).
+## instance of the scene; null leaves the scene's bare cloth (no realm).
 ## Every commander of one realm shares one material.
 static func set_flag(figure: Node, flag: Texture2D) -> void:
 	for mesh: MeshInstance3D in Map3DUnits.meshes(figure):
@@ -79,3 +79,26 @@ static func set_tint(figure: Node, repo: DataRepository, kingdom_code: String) -
 			body.next_pass = coat
 			_dyed[key] = body
 		mesh.set_surface_override_material(i, _dyed[key] if dye else plain)
+
+
+## A mounted figure under `parent` that rides for `realm` in a show before a battle (Map3DEnvoyShow,
+## Map3DRiteShow): in its colour, under its flag, not yet placed; null when the model is missing.
+static func rides_for(repo: DataRepository, flags: ArtTable, realm: String, parent: Node3D) -> Node3D:
+	var scene := Map3DAssetCache.scene(SCENE)
+	if scene == null:
+		Map3DWorldLoader.warn_once("commander", "map3d units: no model at " + SCENE)
+		return null
+	var out := scene.instantiate() as Node3D
+	parent.add_child(out)  # no owner: never saved into the authored scene
+	set_flag(out, Map3DNationalFlag.texture_for(repo, flags, realm))
+	set_tint(out, repo, realm)
+	Map3DFigureFront.apply(out)  # drawn over houses and woods
+	return out
+
+
+## The scale of `figure`, not yet placed, that makes it as large as a commander among his men in a battle.
+static func battle_scale(ctx: Map3DContext, cam: Map3DCameraView, figure: Node3D) -> float:
+	var repo := ctx.repo
+	return Map3DUnits.scale_for(repo, repo.bal("map3d_fov_deg"), cam.view_size.y,
+		Map3DGeometry.distance_for_bar(repo, ctx.meta, repo.bal("map3d_zoom_start_scale"), cam.view_size.y),
+		maxf(Map3DUnits.model_size(figure).y, 0.01), repo.bal("map3d_commander_size"))

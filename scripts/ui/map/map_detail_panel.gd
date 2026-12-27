@@ -138,7 +138,7 @@ func _ready() -> void:
 	# Nothing is selected when a screen opens: the card is closed and the
 	# column shows its own content.
 	_close_panel()
-	# A page names people by where they are, and the king moves them from their own pages.
+	# A page names people by where they are, and the king moves them from their own pages; DEV MODE adds to it.
 	session.on(&"revision", func() -> void:
 		if _page != null and __people_were != __whereabouts():
 			show_page(_page))
@@ -285,9 +285,9 @@ func show_page(target: MapTarget) -> void:
 	__people_were = __whereabouts()
 
 
-## A figure that changes when somebody leaves the court, comes back, or is held or let go.
+## A figure that changes when somebody leaves the court, comes back, or is held or let go, and with DEV MODE.
 func __whereabouts() -> int:
-	return session.kernel.state.characters.values().map(func(who: Character) -> Array: return who.flags).hash()
+	return [DevMode.on, session.kernel.state.characters.values().map(func(who: Character) -> Array: return who.flags)].hash()
 
 
 func show_house(family: String) -> void:
@@ -534,7 +534,8 @@ func _fill_orders(card: FactCard) -> void:
 		_actions.add_child(button)
 		# Foreign land's facts read "—", and the way to learn them stands
 		# close by: the spy is its first order.
-		if card is FactCard.Land and (card as FactCard.Land).known == "basic" and code == "SPY_SEND":
+		if card is FactCard.Land and (card as FactCard.Land).known == "basic" and code == "SPY_SEND" \
+				and card.kingdom_code != data.resolve_realm("player_realm"):
 			_actions.move_child(button, 0)
 	if not builds.is_empty():
 		card_slots.add_menu(builds, _actions)
@@ -695,7 +696,7 @@ func _fill_army_group(card: FactCard.Army) -> void:
 		return
 	if same:
 		_title.text = group.name
-		_subtitle.text = Words.say(session.kernel.data, session.kernel.state, "ui.map.army_group.army_of", {"name": session.kernel.data.realm_label(card.kingdom_code)})
+		_subtitle.text = Words.say(session.kernel.data, session.kernel.state, "ui.map.army_group.army_of", {"name": Words.realm_name(session.kernel.data, card.kingdom_code)})
 		_subtitle.visible = true
 	var head := _section_head("army_group", Words.say(session.kernel.data, session.kernel.state, "ui.map.army_group.regiments") if same else group.name)
 	head.text += " (%d)" % group.codes.size()

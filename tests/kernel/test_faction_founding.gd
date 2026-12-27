@@ -28,6 +28,10 @@ func before_each() -> void:
 	EventState.edit_of(s).scheduled.clear()
 
 
+func after_each() -> void:
+	DevMode.on = false
+
+
 ## The king's decision has cost him `points` with `who` on `axis`, and `who` thinks nothing of him.
 func __wrong(who: String, axis: String, points := 45) -> void:
 	var c: Character = s.characters[who]
@@ -239,6 +243,18 @@ func test_its_page_is_its_leaders() -> void:
 	var page := FactionCards.card(data, s, "crown_rights")
 	assert_eq([page.house, page.initial], ["", (s.characters[SPYMASTER] as Character).display_name.left(1)])
 	assert_eq(page.actions.size(), 2, "its demand granted, or the Chaplain bought: a step of the severity has no half")
+
+
+## DEV MODE counts the resolve of him who leads it as a leader's, not as that of one who follows nobody.
+func test_dev_mode_tells_the_resolve_of_its_leader() -> void:
+	FactionSystem.found(data, s, WEARY, "petition", 60, [CHAPLAIN], STEWARD)
+	DevMode.on = true
+	var resolves := {}
+	for said in DevTruth.of_members(data, s, WEARY):
+		var line: Dictionary = said["params"].get("said", said)
+		resolves[line["params"]["character"]] = line["params"]["resolve"]
+	assert_eq(resolves, {STEWARD: FactionSystem.resolve_of(s, STEWARD, STEWARD), CHAPLAIN: FactionSystem.resolve_of(s, CHAPLAIN, STEWARD)})
+	assert_ne(resolves[STEWARD], FactionSystem.resolve_of(s, STEWARD, ""))
 
 
 ## Nobody stands in two factions, and the Duke's party has the first call on everybody.

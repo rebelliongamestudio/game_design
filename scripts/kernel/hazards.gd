@@ -113,10 +113,13 @@ static func reach_px(repo: DataRepository, state: GameState, id: String) -> Rect
 	return Rect2() if first else out.grow(float(land["bucket"]) * 2.0 + 0.001)
 
 
-## In the crown's realm every hazard is known; abroad only a public kind.
+## Whether a view shows it: one the crown knows, in DEV MODE any.
+static func shown(repo: DataRepository, state: GameState, id: String) -> bool:
+	return DevMode.on or known(repo, state, id)
+
+
+## In the crown's realm every hazard is known; abroad only a public kind. The letters and the news go by it.
 static func known(repo: DataRepository, state: GameState, id: String) -> bool:
-	if DevMode.on:
-		return true
 	var h := state.hazards[id]
 	if kind_of(repo, h.kind).public:
 		return true

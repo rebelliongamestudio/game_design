@@ -18,11 +18,31 @@ func test_each_king_reigns_and_the_same_seed_gives_the_same_reign(king: String =
 	assert_eq(reign["error"], "", king)
 	assert_eq((reign["month"] as Array).size(), MONTHS, "%s: a row a month" % king)
 	assert_true((reign["year"] as Dictionary).has(str(MONTHS)), "%s: the last month has the fuller row" % king)
+	assert_eq(reign["year"][str(MONTHS)]["revolt"], "none", "%s: nobody rises in the first month" % king)
 	for code: String in HIS_OWN[king]:
 		assert_gt(int((reign["orders"] as Dictionary).get(code, {}).get("given", 0)), 0, "%s gives %s" % [king, code])
 	if king == "quiet":
 		assert_eq(reign["orders"], {}, "the quiet king gives no order")
 	assert_eq(JSON.stringify(player.play(king, SEED, MONTHS)), JSON.stringify(reign), "%s: the same reign again" % king)
+
+
+func test_a_nudge_moves_a_host_a_little_and_the_same_number_moves_it_the_same_way() -> void:
+	var repo := SuiteData.loaded()
+	var here := SuiteData.campaign(repo, SEED)
+	var host: String = HostMind.host_codes(here)[0]
+	var again := here.copy()
+	var before := here.copy()
+	KingPlay.move_columns(repo, here, host, 1)
+	KingPlay.move_columns(repo, again, host, 1)
+	var moved := 0
+	for code: String in ArmySystem.live_regiments(repo, before, host):
+		var step := Vector2i(here.foes[code].x_m - before.foes[code].x_m, here.foes[code].y_m - before.foes[code].y_m)
+		assert_lte(maxi(absi(step.x), absi(step.y)), KingPlay.NUDGE_M, code)
+		moved += int(step != Vector2i.ZERO)
+	assert_gt(moved, 0, "the host has moved")
+	assert_eq(again.to_dict(), here.to_dict(), "the same number, the same places")
+	KingPlay.move_columns(repo, before, host, 2)
+	assert_ne(before.to_dict(), here.to_dict(), "another number, other places")
 
 
 func test_an_order_left_out_is_never_given() -> void:

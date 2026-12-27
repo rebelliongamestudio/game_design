@@ -1,5 +1,7 @@
 key,value,notes
-battle_contact_km,5,battles: two hostile regiments within this many km fight in the open
+battle_contact_km,5,"battles: two hostile regiments within this many km fight in the open, whoever they are and whatever they do"
+battle_sight_km,12,"battles: two hostile regiments this many km apart see each other and draw up at once when one of them comes on toward the other over open ground (BattleApproach). It is the crown's sight (player_sight_km), so a foe who comes into view is faced; and from there each has 3 km to its stand-off line (their cells' centres stand battle_standoff_gap_m + battle_cell_m = 6 km apart), under a day's battle_deploy_step_m"
+battle_sight_ahead_deg,60,"battles: a march comes on toward a foe while its way lies within this many degrees of the straight way to him; one that passes farther aside, or goes away, faces nobody (BattleApproach.comes_on)"
 battle_max_units,6,battles: the most regiments one side may bring into a battle
 battle_variance_permille,300,battles: the dice's width on eff per mille: eff = odds + (roll - 500) x this / 1000
 battle_spoils_permille,500,"battles: share of a routed host's plunder the winner takes into the strategic stores, per mille"
@@ -29,6 +31,7 @@ siege_engine_crew,20,bombardment: bombard men an engine (a built one or a fit gu
 siege_repair_per_100_men,10,"bombardment: integrity (of 1000) the defenders mend a day per 100 of their fit men, while the works stand above 0, never above 1000; 200 men mend 20 a day, half of one engine's damage on walls"
 siege_engine_wear_days,20,"bombardment: every this many days a built engine fires, one built engine is lost; guns never wear"
 siege_breach_integrity,200,"bombardment: a section is down (the record's breach 1, for good) once integrity falls to this or below; in a town battle the breach counts the works as 0 (BattleStrength town:works)"
+siege_report_days,7,"the king's own siege: its commander writes every this many days of it when nothing else has made him write (SiegeLetters)"
 raid_rumour_lead_days,7,invasion: the border rumour reaches the crown this many days before the first host of a wave crosses; hosts that cross within this many days of one another are one wave
 raid_plunder_permille,600,"raids (RaidSystem): share of a plundered manor's month (ManorEconomy.line_of tax + goods' worth) a host takes, per mille, a thirtieth a day on the running sum; the most one manor gives"
 raid_supply_permille,200,"raids (RaidSystem): the share of a day's take, per mille, a raiding host turns into food for its columns, at a supply unit's gold (army_supply_gold_permille), never past army_supply_max_days carried; the rest is its plunder. 200: the host eats more than the raid feeds it, so it stays in the field past its own stores but still goes home — in the no-orders run (seed 11) the main host besieges, since an empty town raises its militia (it takes Reddington on day 25, a week after it sat down: storm_rest_days in ai_doctrines.csv), and the raiders raid a manor from day 26 and turn home on day 32, the reserve on day 35. At 300 the main host nearly feeds itself and roams on from town to town with no end"

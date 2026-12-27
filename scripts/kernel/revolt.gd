@@ -59,7 +59,3 @@ func is_open() -> bool:
 static func keeps_stage(state: GameState, p_faction: String) -> bool:
 	return state.revolt != null and state.revolt.faction == p_faction and state.revolt.verdict in ["", LOST]
 
-
-## Whether `faction` is in arms against the crown now.
-static func is_raised_by(state: GameState, p_faction: String) -> bool:
-	return state.revolt != null and state.revolt.is_open() and state.revolt.faction == p_faction
