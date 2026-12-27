@@ -62,6 +62,9 @@ static func court_and_story(repo: DataRepository, dir: String) -> bool:
 	if not DataCsv.read_lines(DataCsv.table_path(dir, "council_phases"), func(line: CsvLine) -> void:
 			repo.council_phases.append(PhaseRule.of(line))):
 		return false
+	if not DataCsv.read_lines(DataCsv.table_path(dir, "order_lessons"), func(line: CsvLine) -> void:
+			repo.order_lessons.append(OrderLesson.of(line))):
+		return false
 	if not DataCsv.read_lines(DataCsv.table_path(dir, "concerns"), func(line: CsvLine) -> void:
 			repo.concerns.append(ConcernRule.of(line))):
 		return false
@@ -205,6 +208,15 @@ static func cards_and_ground(repo: DataRepository, dir: String) -> bool:
 		return false
 	if not DataCsv.read_lines(DataCsv.table_path(dir, "fact_card_sections"), func(line: CsvLine) -> void:
 			repo.fact_card_sections.append(FactCardSection.of(line))):
+		return false
+	if not DataCsv.read_lines(DataCsv.table_path(dir, "book_entries"), func(line: CsvLine) -> void:
+			repo.book_entries.append(BookEntry.of(line))):
+		return false
+	if not DataCsv.read_lines(DataCsv.table_path(dir, "book_figures"), func(line: CsvLine) -> void:
+			var figure := BookFigure.of(line)
+			for one in repo.book_entries:
+				if one.code == figure.entry:
+					one.figures.append(figure)):
 		return false
 	if not DataCsv.read_lines(DataCsv.table_path(dir, "talk_poses"), func(line: CsvLine) -> void:
 			var one := PoseRule.of(line)

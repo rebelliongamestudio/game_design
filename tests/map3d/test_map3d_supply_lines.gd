@@ -159,7 +159,7 @@ func test_the_layer_draws_the_line_the_rings_and_the_preview() -> void:
 	assert_null(lines.line_mesh("SupplyPreview"), "nor the road")
 	SupplyLine.edit_of(_s, _code).state = SupplyLines.CUT
 	layer.step(0.0)
-	assert_null(lines.line_mesh("SupplyLines"), "a cut line is not drawn")
+	assert_null(lines.line_mesh("SupplyLines"), "a cut line is not gold")
 	await wait_process_frames(2)  # the replaced ribbons' queue_free
 
 
@@ -264,8 +264,8 @@ func test_a_broken_road_stops_short_with_a_tick() -> void:
 	assert_true(tick[0].is_equal_approx(Vector2(95, 30)) and tick[1].is_equal_approx(Vector2(105, 30)), str(tick))
 
 
-## Only a FRONT line is drawn broken — its dashes, tick and halo, the dashes over
-## the halo; a cut or flowing one draws none of them.
+## A FRONT line is drawn broken — its dashes, tick and halo, the dashes over
+## the halo; a flowing one draws none of them.
 func test_the_layer_draws_a_front_line_dark_dashed() -> void:
 	SupplyLine.edit_of(_s, _code).state = SupplyLines.FRONT
 	var got := _layer()
@@ -278,11 +278,64 @@ func test_the_layer_draws_a_front_line_dark_dashed() -> void:
 	assert_not_null(lines.line_mesh("SupplyBrokenHalo"))
 	assert_gt((lines.line_mesh("SupplyBroken").surface_get_material(0) as ShaderMaterial).render_priority,
 		(lines.line_mesh("SupplyBrokenHalo").surface_get_material(0) as ShaderMaterial).render_priority, "dashes over the halo")
-	for st: String in [SupplyLines.CUT, SupplyLines.FLOWING]:
-		SupplyLine.edit_of(_s, _code).state = st
-		layer.step(0.016)
-		assert_null(lines.line_mesh("SupplyBroken"), st)
-		assert_null(lines.line_mesh("SupplyBreak"), st)
+	SupplyLine.edit_of(_s, _code).state = SupplyLines.FLOWING
+	layer.step(0.016)
+	assert_null(lines.line_mesh("SupplyBroken"))
+	assert_null(lines.line_mesh("SupplyBreak"))
+	await wait_process_frames(2)
+
+
+## A cut line is dashed from its town to where it is cut, the tick there; open again, both go.
+func test_the_layer_draws_a_cut_line_to_where_it_is_cut() -> void:
+	var road := SupplyRoad.route_px(_repo, _s, _code)
+	var line := SupplyLine.edit_of(_s, _code)
+	line.state = SupplyLines.CUT
+	@warning_ignore("integer_division")
+	var at := MapCoords.pack_to_metres(_repo, road[road.size() / 2])
+	line.cut_x_m = at.x
+	line.cut_y_m = at.y
+	var got := _layer()
+	var layer: Map3DSupplyLines = got[0]
+	var lines: Map3DLayerLines = got[1]
+	layer.redraw()
+	assert_null(lines.line_mesh("SupplyLines"), "no gold line")
+	assert_not_null(lines.line_mesh("SupplyCut"))
+	var tick := lines.line_mesh("SupplyCutTick")
+	assert_not_null(tick)
+	var there := _ctx().to_world(RoadCut.of(_repo, _s, _code).at)
+	var middle := tick.get_aabb().get_center()
+	assert_lt(Vector2(middle.x, middle.z).distance_to(there), 200.0, "the tick lies where the road is cut")
+	SupplyLine.edit_of(_s, _code).clear_cut()
+	SupplyLine.edit_of(_s, _code).state = SupplyLines.FLOWING
+	layer.step(0.016)
+	assert_null(lines.line_mesh("SupplyCut"))
+	assert_null(lines.line_mesh("SupplyCutTick"))
+	await wait_process_frames(2)
+
+
+## The cut roads are read on a share of a frame, never of a day the kernel is part-way through.
+func test_a_cut_line_waits_for_its_share_of_a_frame() -> void:
+	SupplyLine.edit_of(_s, _code).state = SupplyLines.FLOWING
+	var got := _layer()
+	var layer: Map3DSupplyLines = got[0]
+	var lines: Map3DLayerLines = got[1]
+	layer.redraw()
+	var repo := SuiteData.repo()
+	repo.balance["frame_share_ms"] = 6.0
+	var share: FrameShare = autofree(FrameShare.new(repo))
+	share.steps_a_frame = 1
+	layer.ctx.share = share
+	var settles := [true]
+	layer.game.settling_fn = func() -> bool: return settles[0]
+	SupplyLine.edit_of(_s, _code).state = SupplyLines.CUT
+	layer.step(0.016)
+	assert_null(lines.line_mesh("SupplyCut"), "not in the frame that finds it")
+	share.share_out()
+	assert_null(lines.line_mesh("SupplyCut"), "the day is not over")
+	settles[0] = false
+	layer.step(0.016)
+	share.share_out()
+	assert_not_null(lines.line_mesh("SupplyCut"))
 	await wait_process_frames(2)
 
 

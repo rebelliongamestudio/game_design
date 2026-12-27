@@ -68,15 +68,21 @@ const LAST := [EMPTY_SEAL, GRAVESIDE, "c0_39", "c0_39c", "c0_39s", "c0_38f", "c0
 ## one it denies. How the king's brother and the war ended is not on the chain's paths, so
 ## the walk takes each of their endings.
 const CLOSE := "c0_br_close"
+const REVOLT := "revolt=half_brother:"
 const TOWN_HELD := "town_held=main|reserve|raider"
 const BROTHERS_ENDS := [["arc:half_brother:reconciled"], ["arc:half_brother:crushed"], ["arc:half_brother:conceded"],
-	["arc:half_brother:marginalized", "arc1_marginalized"], ["arc:half_brother:marginalized"], ["arc:half_brother:unsettled"]]
+	["arc:half_brother:marginalized", "arc1_marginalized"], ["arc:half_brother:marginalized"], ["arc:half_brother:unsettled"],
+	["arc:half_brother:crushed", REVOLT + "won"], ["arc:half_brother:marginalized", "revolt_terms"],
+	["arc:half_brother:unsettled", REVOLT + "open"]]
 const WARS_ENDS := [["arc:spears:border_lost", TOWN_HELD], ["arc:spears:border_lost"], ["arc:spears:border_burned"],
 	["arc:spears:spears_turned"], ["arc:spears:spears_never_came"]]
 const CLOSE_TELLS := {"c0_40j": ["c0_end_just"], "c0_40c": ["c0_end_compromise"], "c0_40i": ["c0_end_iron"],
-	"c0_40w": ["c0_end_winter"], "c0_40tr": ["arc:half_brother:reconciled"], "c0_40tc": ["arc:half_brother:crushed"],
+	"c0_40w": ["c0_end_winter"], "c0_40tr": ["arc:half_brother:reconciled"], "c0_40tc": ["arc:half_brother:crushed", "!" + REVOLT + "won"],
+	"c0_40tv": ["arc:half_brother:crushed", REVOLT + "won"], "c0_40tp": ["arc:half_brother:marginalized", "revolt_terms"],
+	"c0_40to": ["arc:half_brother:unsettled", REVOLT + "open"],
 	"c0_40tg": ["arc:half_brother:conceded"], "c0_40th": ["arc:half_brother:marginalized", "arc1_marginalized"],
-	"c0_40td": ["arc:half_brother:marginalized", "!arc1_marginalized"], "c0_40tu": ["arc:half_brother:unsettled"],
+	"c0_40td": ["arc:half_brother:marginalized", "!arc1_marginalized", "!revolt_terms"],
+	"c0_40tu": ["arc:half_brother:unsettled", "!" + REVOLT + "open"],
 	"c0_40vf": ["arc:hungry_crowd:fed"], "c0_40vg": ["arc:hungry_crowd:co_opted"], "c0_40vs": ["arc:hungry_crowd:suppressed"],
 	"c0_40wl": ["arc:spears:border_lost", TOWN_HELD], "c0_40wr": ["arc:spears:border_lost", "!" + TOWN_HELD],
 	"c0_40wb": ["arc:spears:border_burned"], "c0_40wt": ["arc:spears:spears_turned"], "c0_40wn": ["arc:spears:spears_never_came"],
@@ -229,7 +235,7 @@ func test_effect_ops_are_known_and_of_the_right_arity() -> void:
 		"manor_work": 2, "show_manor": 2, "harvest_works": 2, "decree": 3, "learn": 4,
 		"return_court": 3, "hold": 3, "free": 3, "go_over": 5, "die": 3, "king_rides": 1, "bond": 2,
 		"faction_found": 5, "faction_join": 5, "faction_commit": 5, "faction_leave": 4, "faction_end": 3,
-		"faction_depose": 3, "revolt_open": 2, "revolt_start": 2, "revolt_end": 3,
+		"faction_depose": 3, "seat": 4, "revolt_open": 2, "revolt_start": 2, "revolt_end": 3,
 		"revolt_go_home": 3, "revolt_march": 2}
 	for c in data.chapter_event_choices:
 		for raw: String in c.effects.split(";", false):
@@ -280,7 +286,7 @@ func test_opinion_and_relationship_targets_resolve() -> void:
 			var targets: Array = []
 			if parts[0] == "learn":
 				assert_true(s.knowledge.has(parts[2]), "%s/%s teaches %s" % [c.event_id, c.choice_id, raw])
-			if parts[0] in ["opinion", "promise", "leave_court", "return_court", "hold", "free", "go_over", "die", "learn"]:
+			if parts[0] in ["opinion", "promise", "leave_court", "return_court", "hold", "free", "go_over", "die", "learn", "seat"]:
 				targets = [String(parts[1])]
 			elif parts[0] == "rel":
 				targets = [String(parts[1]), String(parts[2])]
@@ -425,6 +431,8 @@ const PENDING_INSTALL: Array[String] = ["c0_20j", "c0_20jn", "c0_20c", "c0_20cn"
 	"c0_40j", "c0_40c", "c0_40i", "c0_40w", "c0_40tr", "c0_40tc", "c0_40th", "c0_40td", "c0_40tg", "c0_40tu",
 	"c0_40vf", "c0_40vg", "c0_40vs", "c0_40wl", "c0_40wr", "c0_40wb", "c0_40wt", "c0_40wn",
 	"c0_40np", "c0_40ne", "c0_40ns",
+	"c0_34", "c0_34a", "c0_34k", "c0_34o", "c0_34m", "c0_34b", "c0_34q", "c0_34d", "c0_34n", "c0_34s", "c0_34sh", "c0_34sg", "c0_34t", "c0_34v",
+	"c0_34va", "c0_34qa", "c0_34qs", "c0_34qh", "c0_34bm", "c0_34bl", "c0_34bx", "c0_34vn", "c0_35", "c0_35n", "c0_35s", "c0_40tv", "c0_40tp", "c0_40to",
 	"war_03w", "war_03h", "war_03r", "war_03ws", "war_03hs", "war_03rs",
 	"war_04l", "war_04s", "war_04b", "war_04p", "war_04tk", "war_04tn", "war_04tm", "war_04t", "war_04q", "war_05"]
 
@@ -1322,8 +1330,25 @@ func test_every_path_is_walked_and_no_scene_is_false() -> void:
 	assert_gt(paths, 100, "the chain really does branch")
 	for id: String in ENDINGS:
 		assert_true(visited.has(id), id + " is reached by no path")
+	var brought := __brought_by_the_party()
 	for id: String in _ids():
-		assert_true(visited.has(id) or FactionSystem.is_beat(data, id), id + " is reached by no path at all")
+		assert_true(visited.has(id) or brought.has(id), id + " is reached by no path at all")
+
+
+## The scenes a faction brings off the chain, and those that open behind them (test_revolt_scenes.gd,
+## test_faction_system.gd).
+func __brought_by_the_party() -> Dictionary:
+	var out := {}
+	var queue: Array = []
+	for beat in data.faction_beats:
+		queue.append_array(data.chapter_branches[beat.branch].map(func(rule: BranchRule) -> String: return rule.event_id))
+	while not queue.is_empty():
+		var id: String = queue.pop_back()
+		if id != "" and not out.has(id):
+			out[id] = true
+			for c in _choices_of(id):
+				queue.append_array(_targets_of(c.effects))
+	return out
 
 
 ## What a path has set, done and sent away, as one beat sees it: `asked` is that beat's
@@ -1851,7 +1876,7 @@ func _holds(expr: String, flags: Facts, bond_kept: bool, s: GameState) -> bool:
 			got = flags.has(c)
 		elif c.begins_with("arc="):
 			got = flags.has("arc:" + c.substr(4))
-		elif c.begins_with("town_held=") or c in [QUEEN_SEEN, QUEEN_LEFT]:
+		elif c.begins_with("town_held=") or c.begins_with(REVOLT) or c in [QUEEN_SEEN, QUEEN_LEFT]:
 			got = flags.has(c)
 		elif c.begins_with("seat_filled="):
 			got = not flags.has("gone:char_" + c.substr(12))

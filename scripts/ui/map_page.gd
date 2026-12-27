@@ -1,8 +1,8 @@
 @abstract
 class_name MapPage
 extends Control
-## A page over the map that a bookmark of the bottom bar opens and shuts (LAWS, LEARNING;
-## ShellTools.toggle_page). It holds no clock. While it is open it reads the state again after each change,
+## A page over the map that a bookmark of the bottom bar opens and shuts (LAWS, LEARNING, THE BOOKS;
+## ShellTools.pages). It holds no clock. While it is open it reads the state again after each change,
 ## once a frame, and Esc shuts it before it opens the pause menu. Its look is its scene's.
 
 ## This view's session: the nearest provider above it, found once as the view

@@ -558,9 +558,9 @@ func __due(one: GameState) -> Array:
 	return one.event_state.scheduled.map(func(e: EventState.Beat) -> String: return e.event_id)
 
 
-## The opinion the first rule of C0-36's branch asks of him.
+## The opinion the first scene of C0-36's branch asks of him.
 func __line() -> int:
-	return int((data.chapter_branches["c0_br_brothers"][0] as BranchRule).requires.get_slice(DUKE + ":", 1).get_slice("&", 0))
+	return int((data.chapter_branches["c0_br_brothers"][1] as BranchRule).requires.get_slice(DUKE + ":", 1).get_slice("&", 0))
 
 
 ## C0-36: he comes to a king he thinks well of and who broke no promise to him, and

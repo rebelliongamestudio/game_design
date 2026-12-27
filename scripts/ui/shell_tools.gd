@@ -1,6 +1,6 @@
 class_name ShellTools
 extends RefCounted
-## The tools over the map, one at a time: LEDGER, WAR ROOM, MISSIVE, LAWS and LEARNING,
+## The tools over the map, one at a time: LEDGER, WAR ROOM, MISSIVE, LAWS, LEARNING and THE BOOKS,
 ## each toggled through one door that is shut on the title and goes round the
 ## WAR ROOM's question when it has drafts; laid over the map panel, they put
 ## the others and the info screen away. GameShell makes one (`tools`) and keeps
@@ -245,9 +245,9 @@ func open_missive_over_war_room(id: int) -> void:
 	host.missive_screen().select(id)
 
 
-## The pages that a bookmark opens over the map: LAWS and LEARNING. They hold no clock.
+## The pages that a bookmark opens over the map: LAWS, LEARNING and THE BOOKS. They hold no clock.
 func pages() -> Array[MapPage]:
-	return [host.laws_screen(), host.learning_screen()]
+	return [host.laws_screen(), host.learning_screen(), host.books_screen()]
 
 
 ## Shuts every page but `keep`.
@@ -263,6 +263,10 @@ func toggle_laws() -> void:
 
 func toggle_learning() -> void:
 	__toggle_page(host.learning_screen())
+
+
+func toggle_books() -> void:
+	__toggle_page(host.books_screen())
 
 
 ## Opens or shuts `page` as MISSIVE is; the other tools step aside.

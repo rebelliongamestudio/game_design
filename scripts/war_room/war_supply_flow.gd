@@ -12,21 +12,35 @@ extends RefCounted
 ## Each FLOWING line of the player's realm whose road touches `rect` (pack
 ## px): [{code, route}], the route from its town to the column (the courier's
 ## road, SupplyRoad.route_px), in code order. `want` FRONT: the broken
-## lines instead (SupplyLines.drawn_broken's).
+## lines instead (SupplyLines.drawn_broken's). The cut ones: `cut_routes`.
 static func routes(repo: DataRepository, state: GameState, rect: Rect2, want := SupplyLines.FLOWING) -> Array:
 	var out: Array = []
 	var ours: Array = Units.regiments_of(repo, repo.resolve_realm("player_realm"), state).map(
 		func(x: Unit) -> String: return x.regiment_code)
 	ours.sort()
 	for code: String in ours:
-		# only the wagons rolling are a road (as the 3D map): no ordered, riding or cut
-		# line; a FRONT one is asked for apart (drawn broken)
+		# only the wagons rolling are a road (as the 3D map): no ordered or riding line; a FRONT and
+		# a cut one are asked for apart (drawn broken)
 		if SupplyLines.state_of(state, code) != want:
 			continue
 		var route := SupplyRoad.route_px(repo, state, code)
-		if route.size() >= 2 and rect.grow(rect.size.x * 0.05).intersects(_box(route)):
+		if __touches(route, rect):
 			out.append({"code": code, "route": route})
 	return out
+
+
+## Each CUT line from its town to where its wagons stop (RoadCut.roads), as `routes`.
+static func cut_routes(repo: DataRepository, state: GameState, rect: Rect2) -> Array:
+	var out: Array = []
+	var roads := RoadCut.roads(repo, state)
+	for code: String in roads:
+		if __touches(roads[code], rect):
+			out.append({"code": code, "route": roads[code]})
+	return out
+
+
+static func __touches(route: PackedVector2Array, rect: Rect2) -> bool:
+	return route.size() >= 2 and rect.grow(rect.size.x * 0.05).intersects(_box(route))
 
 
 ## The routes ended where each piece is drawn now (`ends`: code -> pack px; a

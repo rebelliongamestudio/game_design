@@ -48,6 +48,30 @@ func test_only_our_flowing_lines_are_drawn() -> void:
 			assert_eq(routes.size(), 0, "a %s line is not drawn" % st)
 
 
+## A cut line runs from its town to where the road is cut, whatever piece it feeds.
+func test_a_cut_line_ends_where_it_is_cut() -> void:
+	_supply_all(SupplyLines.CUT)
+	var unit := ""
+	for c: String in _land_codes():
+		if SupplyRoad.route_px(repo, state, c).size() > 4:
+			unit = c
+			break
+	var whole := SupplyRoad.route_px(repo, state, unit)
+	@warning_ignore("integer_division")
+	var at := MapCoords.pack_to_metres(repo, whole[whole.size() / 2])
+	var line := SupplyLine.edit_of(state, unit)
+	line.cut_x_m = at.x
+	line.cut_y_m = at.y
+	var mine := WarSupplyFlow.cut_routes(repo, state, _everywhere()).filter(func(r: Dictionary) -> bool: return r["code"] == unit)
+	assert_eq(mine.size(), 1)
+	var route: PackedVector2Array = mine[0]["route"]
+	assert_eq(route[0], whole[0])
+	assert_lt(route.size(), whole.size())
+	assert_almost_eq(route[-1].distance_to(RoadCut.of(repo, state, unit).at), 0.0, 0.5)
+	_supply_all(SupplyLines.FLOWING)
+	assert_true(WarSupplyFlow.cut_routes(repo, state, _everywhere()).is_empty())
+
+
 func test_a_line_runs_from_its_town_and_ends_where_the_piece_stands_now() -> void:
 	_supply_all(SupplyLines.FLOWING)
 	var routes := WarSupplyFlow.routes(repo, state, _everywhere())
