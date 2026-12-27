@@ -34,8 +34,8 @@ static func state_of(state: GameState, code: String) -> String:
 	return ln.state if ln != null else ""
 
 
-## The lines DRAWN broken: every FRONT line — its town
-## ahead of the column — in code order; a cut line is not drawn at all.
+## The FRONT lines — each with its town ahead of the column — in code order: drawn broken up to the
+## column, as a cut one is up to where it is cut (RoadCut.roads).
 static func drawn_broken(state: GameState) -> Array:
 	var out: Array = []
 	if state == null:
@@ -260,7 +260,7 @@ static func rear_order(repo: DataRepository, state: GameState, code: String, why
 	return rear_sorted(why, km, to_capital)
 
 
-## The hostile regiments' positions (data/army/army_hostile_stances.csv), [[px, kingdom]], without those
+## The hostile regiments' positions (data/army/army_hostile_stances.csv), [[px, kingdom, unit]], without those
 ## the crown shuts up in a town (ArmyGround.shut_in): they reach a road only by a way out (`ways_out`).
 static func hostiles(repo: DataRepository, state: GameState) -> Array:
 	var out: Array = []
@@ -273,12 +273,12 @@ static func hostiles(repo: DataRepository, state: GameState) -> Array:
 		var k := r.kingdom_code
 		if k == realm or shut.has(r.regiment_code) or not ForeignCourts.stance_of(repo, state, k) in repo.army_hostile_stances:
 			continue
-		out.append([Units.position_of(repo, state, r), k])
+		out.append([Units.position_of(repo, state, r), k, r.regiment_code])
 	return out
 
 
 ## The road entries the crown's besiegers have not shut, of the towns where they shut foes up (SiegeBlockade;
-## never the countryside or a sea entry), [[px, kingdom]]: there the garrison still comes out upon a road.
+## never the countryside or a sea entry), [[px, kingdom, town]]: there the garrison still comes out upon a road.
 static func ways_out(repo: DataRepository, state: GameState) -> Array:
 	var out: Array = []
 	var shut := ArmyGround.shut_in(repo, state)
@@ -293,7 +293,7 @@ static func ways_out(repo: DataRepository, state: GameState) -> Array:
 		for e: String in ids:
 			var way := rec.entries[e]
 			if way.closed_by == "" and not way.group in [Siege.COUNTRYSIDE, Siege.SEA]:
-				out.append([MapCoords.metres_to_pack(repo, Vector2i(way.x_m, way.y_m)), rec.defender])
+				out.append([MapCoords.metres_to_pack(repo, Vector2i(way.x_m, way.y_m)), rec.defender, town])
 	return out
 
 
@@ -358,14 +358,55 @@ static func cut_point(repo: DataRepository, state: GameState, route: PackedVecto
 		float(repo.bal("siege_entry_reach_m")) / float(MapCoords.metres_per_pack_px(repo)))
 
 
-## The first of `places` ([[px, kingdom]]) within `reach` of `route`: {at, by}; {} when none is.
+## One foe on a road: a `unit` that stands beside it, or the garrison that comes out upon it by a way out of its
+## besieged town (`way_out_of`). `at` is the nearest road point, PACK px, and `run` how far along the road it is.
+class OnRoad:
+	extends RefCounted
+	var unit := ""
+	var way_out_of := ""
+	var at := Vector2.ZERO
+	var run := 0.0
+
+
+## Every foe that cuts `route` (`cut_point` names the first it finds), from the town outward.
+static func on_road(repo: DataRepository, route: PackedVector2Array, foes: Foes) -> Array[OnRoad]:
+	var out: Array[OnRoad] = []
+	var px_m := float(MapCoords.metres_per_pack_px(repo))
+	for h: Array in foes.regiments:
+		var stands := __beside(route, h[0], float(repo.bal("supply_cut_reach_m")) / px_m)
+		if stands != null:
+			stands.unit = h[2]
+			out.append(stands)
+	for h: Array in foes.ways_out:
+		var comes := __beside(route, h[0], float(repo.bal("siege_entry_reach_m")) / px_m)
+		if comes != null:
+			comes.way_out_of = h[2]
+			out.append(comes)
+	out.sort_custom(func(a: OnRoad, b: OnRoad) -> bool:
+		return a.run < b.run if a.run != b.run else a.unit + a.way_out_of < b.unit + b.way_out_of)
+	return out
+
+
+## Where `route` first comes within `reach` of `p`, null when it never does.
+static func __beside(route: PackedVector2Array, p: Vector2, reach: float) -> OnRoad:
+	var run := 0.0
+	for i in range(1, route.size()):
+		var q := Geometry2D.get_closest_point_to_segment(p, route[i - 1], route[i])
+		if q.distance_to(p) <= reach:
+			var out := OnRoad.new()
+			out.at = q
+			out.run = run + route[i - 1].distance_to(q)
+			return out
+		run += route[i - 1].distance_to(route[i])
+	return null
+
+
+## The first of `places` ([[px, kingdom, …]]) within `reach` of `route`: {at, by}; {} when none is.
 static func __first_within(route: PackedVector2Array, places: Array, reach: float) -> Dictionary:
 	for h: Array in places:
-		var p: Vector2 = h[0]
-		for i in range(1, route.size()):
-			var q := Geometry2D.get_closest_point_to_segment(p, route[i - 1], route[i])
-			if q.distance_to(p) <= reach:
-				return {"at": q, "by": String(h[1])}
+		var found := __beside(route, h[0], reach)
+		if found != null:
+			return {"at": found.at, "by": String(h[1])}
 	return {}
 
 

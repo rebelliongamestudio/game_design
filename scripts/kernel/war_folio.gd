@@ -77,7 +77,7 @@ static func brief(repo: DataRepository, state: GameState, code: String) -> Dicti
 	rows.append_array(conduct_rows(repo, state, code))
 	if state.regiments.has(code):
 		var road := SupplyRoad.of(repo, state, code)
-		var broken: Variant = SupplyLines.front_words(repo, state, code)   # its town ahead of the column
+		var broken: Variant = RoadCut.broken_words(repo, state, code)
 		if not Msg.is_blank(broken):
 			rows.append(_row(Msg.make("war.folio.label.line"), broken))
 		else:
@@ -255,7 +255,7 @@ static func _supply(repo: DataRepository, state: GameState, code: String, reg: U
 		var road := SupplyRoad.of(repo, state, code)
 		var refill: Variant = SupplyLines.refill_words(repo, state, code)
 		var text: Variant = Msg.make("war.folio.no_supply_point")
-		var broken: Variant = SupplyLines.front_words(repo, state, code)   # its town ahead of the column
+		var broken: Variant = RoadCut.broken_words(repo, state, code)
 		if not Msg.is_blank(broken):
 			text = broken
 		elif road != null:

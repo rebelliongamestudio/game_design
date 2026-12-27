@@ -302,6 +302,10 @@ var _follow3d := PackedFloat32Array()
 var _supply_front := false
 var _supply_front_reg := ""   # --supply-front-reg CODE: that regiment instead of the first with a town ahead
 var _supply_front_before := false   # --supply-front-before: the same line left FLOWING (before the day step breaks it)
+## --supply-cut garrison|host|unseen (with --screen root): a regiment's supply road is cut by an enemy
+## garrison, by a column of the main host, or by one the crown has not seen; the day's step finds it and
+## the Marshal writes. Prints the regiment and the place, for --regiment, --look3d and the letter.
+var _supply_cut := ""
 var _shot_frame := 40
 ## The Missive board and spies, all with --screen root:
 ## --quiet drops the chapter's scheduled beats, rolls no random event and runs the
@@ -617,6 +621,8 @@ func _ready() -> void:
 		elif args[i] == "--supply-front-before":
 			_supply_front = true
 			_supply_front_before = true
+		elif args[i] == "--supply-cut":
+			_supply_cut = args[i + 1]
 		elif args[i] == "--supply-flow":
 			var sf := args[i + 1].split(",")
 			_supply_flow = Vector2(float(sf[0]), float(sf[1]))
@@ -836,6 +842,8 @@ func _ready() -> void:
 		_lay_supply_flow()
 	if _supply_front:
 		_lay_supply_front()
+	if _supply_cut != "":
+		_lay_supply_cut()
 	if _res != Vector2i.ZERO:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 		DisplayServer.window_set_size(_res)
@@ -1456,6 +1464,9 @@ func _process(_delta: float) -> void:
 		_shot_frame += 1   # the title is still coming in (the black, the map, the entrance)
 	if _frames == _shot_frame and _answers_to_come():
 		_shot_frame += 1
+	if _supply_cut != "" and _regiment != "" and _frames == _shot_frame - 20:   # the card down to its supply
+		var card := _root.current_screen.detail_panel().find_child("CardScroll", true, false) as ScrollContainer
+		card.scroll_vertical = int(card.get_v_scroll_bar().max_value)
 	if _also.has(_frames):
 		_print_phases()
 		_save_shot(String(_also[_frames]))
@@ -1529,6 +1540,78 @@ func _lay_supply_front() -> void:
 				return
 	print("supply-front: no land regiment has a realm town ahead of it (%d towns); codes %s" % [towns.size(),
 		session.kernel.state.regiments.keys().filter(func(c: String) -> bool: return _supply_front_reg == "" or c.begins_with(_supply_front_reg.left(12)))])
+
+
+## --supply-cut: the first regiment whose road from a realm town of 60 to 200 km the enemy stands on. A garrison
+## stays at its town and the regiment stands beyond it; a column of the host stands on the road.
+func _lay_supply_cut() -> void:
+	var repo := session.kernel.data
+	session.fixture(func(st: GameState) -> void:
+		var raider := repo.resolve_realm("raider_realm")
+		ForeignRealm.edit_of(st, raider).band = "Enemy"
+		var foes := st.army_roster.keys().filter(func(unit: String) -> bool:
+			return st.army_roster[unit].kingdom_code == raider and not st.army_roster[unit].is_naval and ArmySeats.camped_by(repo, st, unit) != "")
+		foes.sort()
+		if _supply_cut == "garrison":
+			for foe: String in foes:
+				for way in 8:
+					if _cut_behind(repo, st, foe, Vector2i(Vector2.from_angle(way * PI / 4.0) * 14000.0)):
+						return
+			return
+		var entry := ArmySystem.starting_state(repo, st.army_roster[foes[0]], st)
+		entry.host = "raid_main"
+		st.foes[foes[0]] = entry
+		for unit: String in st.regiments:
+			if Units.is_naval(repo, unit, st):
+				continue
+			for town: String in TownStores.realm_towns(repo, st):
+				var road := SupplyLines.road_px(repo, st, unit, town)
+				if SupplyLines.road_km(repo, road) < 60 or SupplyLines.road_km(repo, road) > 200:
+					continue
+				var at := MapCoords.pack_to_metres(repo, road[int(road.size() * 0.6)])
+				var enemy := Regiment.edit_of(st, foes[0])
+				enemy.x_m = at.x
+				enemy.y_m = at.y
+				if Sight.View.of(repo, st).sees(at):
+					continue
+				if _supply_cut == "host":
+					Sighting.record(st, foes[0], Sighting.make(Sighting.KIND_UNIT, foes[0], at, st.absolute_day(), Sighting.SPY, 500))
+				if _cut_line(repo, st, unit, town):
+					return)
+
+
+## The first regiment 14 km beyond the town of `foe`'s garrison, fed by a realm town past it.
+func _cut_behind(repo: DataRepository, st: GameState, foe: String, beyond: Vector2i) -> bool:
+	var held := ArmySeats.camped_by(repo, st, foe)
+	var to := MapManors.town_point_m(repo, held) + beyond
+	for unit: String in st.regiments:
+		if Units.is_naval(repo, unit, st):
+			continue
+		var stands := Regiment.edit_of(st, unit)
+		stands.x_m = to.x
+		stands.y_m = to.y
+		stands.camp_town = ""
+		for town: String in TownStores.realm_towns(repo, st):
+			var road := SupplyLines.road_px(repo, st, unit, town)
+			if SupplyLines.road_km(repo, road) in range(60, 200) and _cut_line(repo, st, unit, town):
+				var cut := RoadCut.of(repo, st, unit)
+				return cut.known.any(func(one: RoadCut.Cutter) -> bool: return one.town == held)
+		return false
+	return false
+
+
+## Feeds `unit` from `town` and runs the day's supply; whether the road is cut. The Marshal writes of it.
+func _cut_line(repo: DataRepository, st: GameState, unit: String, town: String) -> bool:
+	st.supply_lines[unit] = SupplyLines.new_record(town, 1000, 1)
+	SupplyLine.edit_of(st, unit).state = SupplyLines.FLOWING
+	var news := SupplyLines.day_step(repo, st).filter(func(e: Dictionary) -> bool: return e["type"] == "cut")
+	if news.is_empty():
+		return false
+	st.missives.clear()
+	ArmyLetters.file(repo, st, news)
+	print("supply-cut: %s from %s, cut at %s: %s" % [unit, town, RoadCut.of(repo, st, unit).at,
+		Words.text(repo, st, RoadCut.broken_words(repo, st, unit))])
+	return true
 
 
 ## One --trace-couriers line: the frame, day, share, and every courier's

@@ -123,9 +123,10 @@ static func army_card(repo: DataRepository, code: String, state: GameState = nul
 					tip = SupplyLines.front_words(repo, state, code)
 					broken = true
 				SupplyLines.CUT:
-					text = Msg.make("card.supply.cut")
+					var cut := RoadCut.of(repo, state, code)
+					text = Msg.make("card.supply.cut_by", {"who": cut.who(state)})
 					broken = true
-					tip = Msg.make("card.supply.cut_tip", {"town": from, "kingdom": ln.cut_by})
+					tip = cut.words(repo, state, from)
 			var supply := FactCard.Stat.new("army_supply_line", text, tip)
 			supply.warns = broken
 			card.stats.append(supply)

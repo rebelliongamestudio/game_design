@@ -13,6 +13,8 @@ var broken: MeshInstance3D
 var routes: Array = []
 ## The broken (FRONT) ones.
 var broken_routes: Array = []
+## The CUT ones, each to where its wagons stop.
+var cut_routes: Array = []
 
 
 func _init(view: WarRoomView, flow_mesh: MeshInstance3D, broken_mesh: MeshInstance3D) -> void:
@@ -25,6 +27,7 @@ func _init(view: WarRoomView, flow_mesh: MeshInstance3D, broken_mesh: MeshInstan
 func read() -> void:
 	routes = WarSupplyFlow.routes(host.st.repo, host.state(), host.st.rect) if host.st.sheet >= 0 else []
 	broken_routes = WarSupplyFlow.routes(host.st.repo, host.state(), host.st.rect, SupplyLines.FRONT) if host.st.sheet >= 0 else []
+	cut_routes = WarSupplyFlow.cut_routes(host.st.repo, host.state(), host.st.rect) if host.st.sheet >= 0 else []
 	lay()
 
 
@@ -51,16 +54,19 @@ func lay() -> void:
 
 ## A broken (FRONT) line: dark dashes from its town along
 ## the road, stopping war_supply_broken_gap_mm of table short of its piece, a
-## solid tick war_supply_broken_tick_mm each way across where it breaks.
+## solid tick war_supply_broken_tick_mm each way across where it breaks. A CUT line is drawn the same,
+## and its tick lies where the road is cut.
 func __lay_broken(ends: Dictionary) -> void:
-	if broken_routes.is_empty():
+	if broken_routes.is_empty() and cut_routes.is_empty():
 		broken.mesh = null
 		return
 	var px_per_m := host.st.rect.size.x / maxf(host.st.table_w, 0.0001)   # pack px a table metre
 	var lines: Array = []
 	var starts: Array = []
-	for l: Dictionary in WarSupplyFlow.broken_lines(broken_routes, ends, host.st.rect,
-			host.st.repo.bal("war_supply_broken_gap_mm") / 1000.0 * px_per_m, host.st.repo.bal("war_supply_broken_tick_mm") / 1000.0 * px_per_m):
+	var gap := host.st.repo.bal("war_supply_broken_gap_mm") / 1000.0 * px_per_m
+	var tick := host.st.repo.bal("war_supply_broken_tick_mm") / 1000.0 * px_per_m
+	for l: Dictionary in WarSupplyFlow.broken_lines(broken_routes, ends, host.st.rect, gap, tick) \
+			+ WarSupplyFlow.broken_lines(cut_routes, {}, host.st.rect, 0.0, tick):
 		var pts := PackedVector3Array()
 		for p: Vector2 in (l["tick"] if l.has("tick") else l["poly"]):
 			pts.append(host.table_point(p))

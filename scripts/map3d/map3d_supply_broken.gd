@@ -6,10 +6,12 @@ extends RefCounted
 ## `map3d_supply_broken_gap_m` short of the piece where it is drawn, with a
 ## solid tick across the road where it breaks (`map3d_supply_broken_tick_m`
 ## each way), so the player sees where the supply fails; a pale halo dashed
-## in step under the dashes keeps them read on dark ground. Never the gold
-## flowing line; a CUT line stays undrawn (SupplyLines.drawn_broken). Looks:
+## in step under the dashes keeps them read on dark ground. A CUT line is dashed
+## red, from its town to where its wagons stop (RoadCut.roads), a longer tick
+## (`map3d_supply_cut_tick_m`) on that place; it shows far out too, where the
+## regiments are symbols. Never the gold flowing line. Looks:
 ## lines/supply_broken.tres (the dashes), lines/supply_break.tres (the tick),
-## lines/supply_broken_halo.tres (the halo). Driven by Map3DSupplyLines (its
+## lines/supply_broken_halo.tres (the halo); of a cut one lines/supply_cut*.tres. Driven by Map3DSupplyLines (its
 ## step and redraw). Never the session.
 
 var ctx: Map3DContext
@@ -23,13 +25,20 @@ var units: Map3DLayerUnits
 var _sigs: Dictionary = {}
 ## code -> the broken line's road in world XZ (town first), searched once a day.
 var _roads: Dictionary = {}
+## The CUT lines' roads, searched once a day or when one of them moves; `_cut_sig` says for which.
+var _cut_roads: Dictionary = {}
+var _cut_sig := 0
 var _since := 0.0
 var _laid_sig := 0
 var _shown_on := true
+var _cut_shown_on := true
+## Whether the map shows the regiments at all; null for a layer that stands alone.
+var _mode: Map3DDisplayMode = null
 
 
 func bind(p_ctx: Map3DContext, p_game: Map3DGameView, p_lines: Map3DLayerLines, p_units: Map3DLayerUnits,
-		p_qual: Map3DQualityView = null) -> void:
+		p_qual: Map3DQualityView = null, p_mode: Map3DDisplayMode = null) -> void:
+	_mode = p_mode
 	qual = p_qual if p_qual != null else Map3DQualityView.new(p_ctx.repo)
 	ctx = p_ctx
 	game = p_game
@@ -37,6 +46,8 @@ func bind(p_ctx: Map3DContext, p_game: Map3DGameView, p_lines: Map3DLayerLines, 
 	units = p_units
 	_sigs.clear()
 	_roads.clear()
+	_cut_roads.clear()
+	_cut_sig = 0
 
 
 ## The marks of one broken road (world XZ, town first): the road stopped
@@ -54,10 +65,13 @@ func redraw() -> void:
 		return
 	_sigs.clear()
 	_roads.clear()
+	_cut_sig = 0
 	var st := game.state()
 	if st != null:
 		_refresh(st)
+		_refresh_cut(st)
 	_lay()
+	_lay_cut()
 
 
 ## Per frame: a road searched once a day (or when its record moves), the
@@ -70,6 +84,10 @@ func step(delta: float) -> void:
 	_since += delta
 	var fresh := _refresh(st)
 	var on := units == null or units.shown
+	var cut_on := _mode == null or _mode.military
+	if _refresh_cut(st) or cut_on != _cut_shown_on:
+		_cut_shown_on = cut_on
+		_lay_cut()
 	if fresh or on != _shown_on or (_sig() != _laid_sig and _since >= ctx.repo.bal("map3d_supply_follow_s")):
 		_shown_on = on
 		_lay()
@@ -99,25 +117,55 @@ func _refresh(st: GameState) -> bool:
 	return changed
 
 
+## Whether the cut roads were read again.
+func _refresh_cut(st: GameState) -> bool:
+	var sig := 0
+	for code: String in st.supply_lines:
+		if SupplyLines.state_of(st, code) == SupplyLines.CUT:
+			sig = hash([sig, st.absolute_day(), code, st.supply_lines[code].fingerprint()])
+	if sig == _cut_sig:
+		return false
+	_cut_sig = sig
+	_cut_roads.clear()
+	if sig != 0:
+		var cut := RoadCut.roads(ctx.repo, st)
+		for code: String in cut:
+			_cut_roads[code] = Map3DSupplyLines.world(ctx, cut[code], qual.line_step()) if cut[code].size() >= 2 else PackedVector2Array()
+	return true
+
+
 func _lay() -> void:
 	_since = 0.0
 	var shown: Dictionary = units.shown_positions() if units != null else {}
-	var dashes: Array = []
-	var ticks: Array = []
+	var marked: Array = []
 	if units == null or units.shown:
 		var codes: Array = _roads.keys()
 		codes.sort()
 		for code: String in codes:
 			var road: PackedVector2Array = Map3DSupplyLines.to_piece(ctx, game, code, _roads[code], shown)
-			var m := marks(road, ctx.repo.bal("map3d_supply_broken_gap_m"), ctx.repo.bal("map3d_supply_broken_tick_m"))
-			if (m[0] as PackedVector2Array).size() >= 2:
-				dashes.append(m[0])
-			if (m[1] as PackedVector2Array).size() >= 2:
-				ticks.append(m[1])
+			marked.append(marks(road, ctx.repo.bal("map3d_supply_broken_gap_m"), ctx.repo.bal("map3d_supply_broken_tick_m")))
 	_laid_sig = _sig()
+	var dashes := __pieces(marked, 0)
 	lines.set_lines("SupplyBrokenHalo", dashes, Map3DLayerLines.SUPPLY_BROKEN_HALO, Map3DPriority.SUPPLY_LINES)
 	lines.set_lines("SupplyBroken", dashes, Map3DLayerLines.SUPPLY_BROKEN, Map3DPriority.SUPPLY_BROKEN)
-	lines.set_lines("SupplyBreak", ticks, Map3DLayerLines.SUPPLY_BREAK, Map3DPriority.SUPPLY_BROKEN)
+	lines.set_lines("SupplyBreak", __pieces(marked, 1), Map3DLayerLines.SUPPLY_BREAK, Map3DPriority.SUPPLY_BROKEN)
+
+
+func _lay_cut() -> void:
+	var marked: Array = []
+	if _mode == null or _mode.military:
+		for road: PackedVector2Array in _cut_roads.values():
+			marked.append(marks(road, 0.0, ctx.repo.bal("map3d_supply_cut_tick_m")))
+	var dashes := __pieces(marked, 0)
+	lines.set_lines("SupplyCutHalo", dashes, Map3DLayerLines.SUPPLY_CUT_HALO, Map3DPriority.SUPPLY_LINES)
+	lines.set_lines("SupplyCut", dashes, Map3DLayerLines.SUPPLY_CUT, Map3DPriority.SUPPLY_BROKEN)
+	lines.set_lines("SupplyCutTick", __pieces(marked, 1), Map3DLayerLines.SUPPLY_CUT_TICK, Map3DPriority.SUPPLY_BROKEN)
+
+
+## The dashes (`which` 0) or the ticks (1) of `marked`, without the empty ones.
+static func __pieces(marked: Array, which: int) -> Array:
+	return marked.map(func(m: Array) -> PackedVector2Array: return m[which]).filter(
+		func(line: PackedVector2Array) -> bool: return line.size() >= 2)
 
 
 ## Where the pieces with a broken line are drawn.

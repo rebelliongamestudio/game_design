@@ -13,6 +13,7 @@ const MILITIA_HOME := "militia_stood_down"
 static func supply_dispatch(repo: DataRepository, state: GameState, events: Array) -> Missive:
 	var facts: Array[Missive.Fact] = []
 	var shared := __regiments_by(events.filter(func(e: Dictionary) -> bool: return e["type"] in ["low", "empty", "town_dry"]))
+	var today: RoadCut.Today = null   # made for the first cut road
 	for i in events.size():
 		var e: Dictionary = events[i]
 		var with: Array = shared.get(__sort_of(e), [])
@@ -40,10 +41,19 @@ static func supply_dispatch(repo: DataRepository, state: GameState, events: Arra
 				text = Msg.make("letter.supply.sentence", {"line": SupplyLines.event_words(repo, state, e, "set_out_news")})
 				fact = _data_label(repo, "set_out_news", fact)
 			"cut":
-				words["kingdom"] = String(e["by"])
-				if e.has("at"):
-					words["place"] = MapManors.place_label(repo, state, e["at"])
-				text = Msg.make("letter.supply.cut_near" if e.has("at") else "letter.supply.cut", words)
+				if today == null:
+					today = RoadCut.Today.of(repo, state)
+				var cut := RoadCut.of(repo, state, reg, today)
+				if cut != null:
+					words["place"] = MapManors.place_label(repo, state, cut.at)
+					words["who"] = cut.who(state)
+					words["help"] = cut.help()
+					text = Msg.make("letter.supply.cut_by", words)
+				else:   # the line itself is gone since the morning: only that it was cut can be told
+					words["kingdom"] = String(e["by"])
+					if e.has("at"):
+						words["place"] = MapManors.place_label(repo, state, e["at"])
+					text = Msg.make("letter.supply.cut_near" if e.has("at") else "letter.supply.cut", words)
 			"town_low", "low":
 				words["days"] = int(e["days"]) if String(e["type"]) == "town_low" else int(repo.bal("army_supply_low_days"))
 				words["fed"] = _fed_from(town)
