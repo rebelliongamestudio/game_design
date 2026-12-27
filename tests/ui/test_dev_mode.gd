@@ -78,3 +78,57 @@ func test_a_storys_column_has_the_truth_in_it_only_then() -> void:
 	story.truth.clear()
 	column.fill(data, s, story)
 	assert_false((column.get_node("%Truth") as Label).visible)
+
+
+func __game() -> GameRoot:
+	var game: GameRoot = load("res://scenes/game_root.tscn").instantiate()
+	add_child_autofree(game)
+	await wait_process_frames(2)
+	game._switch_to(GameShell.State.COURT)
+	(game.current_screen as CourtScreen).enter_court(null)
+	await wait_process_frames(2)
+	return game
+
+
+func test_the_panel_stands_beside_the_pause_menu_only_then() -> void:
+	var game := await __game()
+	var was := game.settings().dev_mode()
+	game.settings().set_dev_mode(false)
+	game.toggle_pause_menu()
+	assert_false(game.dev_tools().is_visible_in_tree())
+	game.settings().set_dev_mode(true)
+	assert_true(game.dev_tools().is_visible_in_tree(), "as the switch turns")
+	game.open_graphics_page()
+	assert_false(game.dev_tools().is_visible_in_tree(), "not over the graphics page")
+	game.settings().set_dev_mode(was)
+
+
+func test_its_buttons_give_gold_run_on_and_open_an_event() -> void:
+	session.run(&"next_tick")
+	var game := await __game()
+	var was := game.settings().dev_mode()
+	game.settings().set_dev_mode(true)
+	game.toggle_pause_menu()
+	var tools := game.dev_tools()
+	var held := float(session.kernel.state.metrics["treasury"])
+	(tools.get_node("%Give") as Button).pressed.emit()
+	await wait_process_frames(3)
+	assert_eq(float(session.kernel.state.metrics["treasury"]), held + (tools.get_node("%Gold") as SpinBox).value)
+	assert_string_contains((tools.get_node("%Said") as Label).text, "The treasury now holds")
+	var month := session.kernel.state.tick
+	session.pump_on_send = false   # a month a frame, as in the game
+	(tools.get_node("%Month") as OptionButton).select(1)
+	(tools.get_node("%Run") as Button).pressed.emit()
+	assert_true((tools.get_node("%Give") as Button).disabled, "one thing at a time")
+	await wait_until(func() -> bool: return not tools.is_running(), 60)
+	session.pump_on_send = true
+	assert_eq(session.kernel.state.tick, month + 2)
+	assert_eq((tools.get_node("%Month") as OptionButton).get_item_id(0), month + 3, "the months ahead")
+	var events := tools.get_node("%Event") as OptionButton
+	assert_eq(events.item_count, session.kernel.data.events_by_id.size())
+	(tools.get_node("%Open") as Button).pressed.emit()
+	await wait_process_frames(6)
+	assert_eq(PendingEvent.id_of(session.kernel.state.pending_event), events.get_item_metadata(0))
+	assert_false(game.pause_menu().visible)
+	assert_true(game.current_screen is ConversationScene, "it is heard at once")
+	game.settings().set_dev_mode(was)
