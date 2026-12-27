@@ -51,6 +51,8 @@ extends RefCounted
 ##     development axis, its name; tick — a month by its tick, as its season,
 ##     place in the season and year (Calendar.month);
 ##   phase — how a unit is fighting (BattleOrderRule.PHASES), its word;
+##   role — an enemy host's role (RaidHost.ROLE_*), its word ("siege.role.<code>"); a host with none is
+##     given by its own code, which stands as it is;
 ##   anything else — shown as it is (numbers, codes, raw ids such as code,
 ##     building_id, focus_id, market_id).
 ## A placeholder written with a capital first letter ({Flow}) gets the same
@@ -317,7 +319,7 @@ static func args(data: DataRepository, state: GameState, params: Dictionary) -> 
 const RESERVED: Array[String] = ["regiment", "character", "manor", "building", "prereq", "land", "focus", "flow",
 	"kingdom", "market", "town", "province", "law", "arm", "law_label", "value_word", "channel", "law_phrase",
 	"band", "stance", "axis", "pool", "season", "rate", "rates", "seat", "trait", "column", "story_title", "story_scene", "good", "fate", "phase", "tactic",
-	"line_state", "dev_axis", "tick", "hazard"]
+	"line_state", "dev_axis", "tick", "hazard", "role"]
 
 
 static func __shown(data: DataRepository, state: GameState, name: String, value: Variant) -> String:
@@ -401,6 +403,8 @@ static func __shown(data: DataRepository, state: GameState, name: String, value:
 			return String(TranslationServer.translate("battle.tactic.name." + id))
 		"phase":
 			return String(TranslationServer.translate("battle.phase." + id))
+		"role":
+			return __or("siege.role." + id, id)
 		"line_state":
 			return String(TranslationServer.translate("supply.line." + id))
 		"dev_axis":

@@ -22036,6 +22036,18 @@ msgstr "{tactic}: not whole men"
 msgid "siege.refused.too_many"
 msgstr "{planned} men planned, {men} to hand"
 
+msgid "siege.role.main"
+msgstr "main"
+
+msgid "siege.role.raider"
+msgstr "raider"
+
+msgid "siege.role.rebel"
+msgstr "rebel"
+
+msgid "siege.role.reserve"
+msgstr "reserve"
+
 #. a siege's words: who besieges, how a town fell, its record (SiegeSystem, SiegeTactics; I18N step 22c4)
 msgid "siege.royal_army"
 msgstr "{player_realm}'s royal army"
