@@ -220,6 +220,7 @@ func test_headlines() -> void:
 	var line := func(type: String, target: String) -> String:
 		return Words.text(repo, null, CourierNews.headline(repo, {"type": type, "regiment": target, "weather": "snow"}))
 	assert_eq(line.call("set_out", ""), "A courier rides for the king.", "a battle report")
+	assert_string_contains(line.call("lapsed", code), "take the seat", "a seat that is gone is all that lapses without a reason")
 	assert_eq(line.call("delivered", Courier.TO_KING), "The letter reaches the king.")
 	assert_string_contains(line.call("slow", Courier.TO_REALM + "farhold"), "'s court is held up by snow")
 	assert_string_contains(line.call("fuse", Courier.TO_REALM + "farhold"), "never arrived")
