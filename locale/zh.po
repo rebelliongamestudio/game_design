@@ -24261,8 +24261,14 @@ msgstr "城墙完好，粮食充足"
 msgid "siege.terms.off.gold"
 msgstr "许诺的黄金没有到位"
 
+msgid "siege.terms.off.on"
+msgstr "继续"
+
 msgid "siege.terms.off.relieved"
 msgstr "援军已经赶到"
+
+msgid "siege.terms.off.scene"
+msgstr "{town}开城的约定作废：{reason}。城门仍然紧闭。"
 
 msgid "siege.walls.breached"
 msgstr "城墙已被打开缺口。"
