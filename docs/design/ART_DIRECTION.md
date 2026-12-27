@@ -90,8 +90,9 @@ The aesthetic principles, distilled from past rulings. Each is a judgement about
   cold blue-white steel reads as chalk. One piece carries one material edge to edge.
 - **Colour a little richer than true, never lighter.** Warmth and variety stay
   inside one palette; a shade that turns pink, chalky or garish is outside it.
-  The one exception is a map figure's tunic, lighter and richer than its cloth so
-  the sides are found from afar; it stops where it would still pass for dyed wool.
+  A map figure's tunic is richer than its cloth, so the sides are found from afar,
+  and deeper, because the map's daylight pales a light dye to pink. By day it must
+  still pass for dyed wool.
 
 ## Readability at the scale it is played
 - **Judge at the zoom the game is played at.** A detail, a motion or a mark
