@@ -300,7 +300,7 @@ static func battle_report(repo: DataRepository, state: GameState, events: Array)
 				facts.append(Missive.Said.new("end@%d" % id, Msg.make("letter.label.result"),
 					MissiveLog.letter_words(_end_key(repo, state, e, rounds.get(id, {})),
 						{"place": place, "rounds": int(e["rounds"])})))
-				__march_facts(repo, state, id, e["att"] + e["def"], marches, facts)
+				__march_facts(repo, state, id, e.get("att", []) + e.get("def", []), marches, facts)
 		__march_facts(repo, state, id, (e.get("left", []) as Array).map(func(row: Dictionary) -> String: return row["code"]), marches, facts)
 		if first_mine == "":
 			first_mine = _first_mine(repo, state, e)
