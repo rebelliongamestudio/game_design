@@ -17,7 +17,7 @@ import json
 from collections import Counter
 from statistics import mean, median, stdev
 
-KINGS = ["quiet", "steward", "builder", "soldier", "gentle", "hard", "random", "mended", "dumper", "warden", "asker", "almoner"]
+KINGS = ["quiet", "steward", "builder", "soldier", "gentle", "hard", "random", "mended", "dumper", "warden", "asker", "almoner", "mason", "castellan", "captain"]
 REALM = [("treasury", "gold"), ("grain", "grain"), ("legitimacy", "legitimacy"), ("unrest", "unrest"),
          ("peasant_contentment", "contentment"), ("lord_gold", "the lord's own gold")]
 ARMY = [("men.crown", "crown's men"), ("men.houses", "houses' men"), ("wages", "wages a month"), ("owed", "wages owed"),
@@ -49,7 +49,8 @@ def name_of(reign):
     without = f" without {', '.join(reign['without'])}" if reign["without"] else ""
     if reign.get("only"):
         without += f" with only {', '.join(reign['only'])}"
-    return reign["king"] + without + (f" with {reign['bal']}" if reign.get("bal") else "")
+    revolt = f" with a revolt in month {reign['rising']}" if reign.get("rising") else ""
+    return reign["king"] + without + revolt + (f" with {reign['bal']}" if reign.get("bal") else "")
 
 
 def why(kings, by_king, figure):
