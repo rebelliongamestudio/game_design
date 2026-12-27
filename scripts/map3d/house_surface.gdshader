@@ -251,5 +251,6 @@ void fragment() {
 			* step(max(0.001, 1.0 - lamp_share * mix(1.0, night_lamps, lamp_each)), luck) * (0.6 + 0.4 * luck);
 	}
 	ROUGHNESS = roughness;
+	SPECULAR = 0.0;
 	METALLIC = 0.0;
 }

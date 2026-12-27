@@ -38,8 +38,6 @@ static func _from_world(node_name: String) -> Node:
 	var n := world.get_node(node_name)
 	world.remove_child(n)
 	n.owner = null
-	if n is Map3DSun:
-		(n as Map3DSun).fill = null
 	world.free()
 	return n
 

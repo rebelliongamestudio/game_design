@@ -211,7 +211,9 @@ The aesthetic principles, distilled from past rulings. Each is a judgement about
   A torch is held in the fist; a gun crew, with both hands on the gun, leaves it to the commander.
   One warm pool a unit, and never a fire for a foe the crown does not see.
 - **Time of day is a light, never a filter.** The hour changes the lamp and the
-  sky that fills the shadows, not the painted colours of the land.
+  sky that fills the shadows, not the painted colours of the land. A shadow is lit from
+  two sides, the sky's colour from above and the ground's from below, so that what
+  lies in it keeps its own colour and its relief.
 - **Only what burns gives light.** Water, roads and clouds are seen by the sun
   or the moon like the ground beside them; what glows by itself at night, other
   than a window or a fire, is a mistake.

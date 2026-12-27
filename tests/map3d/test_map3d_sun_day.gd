@@ -12,8 +12,7 @@ var __hour: float
 func before_each() -> void:
 	__hour = Map3DDaylight.hour()
 	sun = Map3DSun.new()
-	sky = Map3DSky.new()
-	sky.environment = Environment.new()
+	sky = Map3DEnvironment.make_environment()
 
 
 func after_each() -> void:
@@ -139,12 +138,17 @@ func test_the_lamps_burn_by_night_alone() -> void:
 	assert_between(Map3DSky.lamps(0.0), 0.2, 0.8, "they are lit one by one as the sun goes")
 
 
-func test_the_sky_fills_the_shadows_by_the_hour() -> void:
+func test_the_sky_and_the_ground_fill_the_shadows_by_the_hour() -> void:
+	assert_eq(sky.environment.ambient_light_source, Environment.AMBIENT_SOURCE_SKY)
+	var light := sky.environment.sky.sky_material as ShaderMaterial
 	sky.stand(sun.height_deg(12.5))
-	assert_almost_eq(sky.environment.ambient_light_energy, sky.ambient_energy.x, 0.0001)
+	assert_eq(light.get_shader_parameter("light_above"), sky.above_day)
+	assert_eq(light.get_shader_parameter("light_below"), sky.below_day)
+	assert_almost_eq(float(light.get_shader_parameter("light_energy")), sky.ambient_energy.x, 0.0001)
 	assert_eq(sky.own_light(50.0), Color.WHITE, "by day the water keeps its own colour")
 	sky.stand(sun.height_deg(0.5))
-	assert_almost_eq(sky.environment.ambient_light_energy, sky.ambient_energy.z, 0.0001)
+	assert_eq(light.get_shader_parameter("light_above"), sky.above_night)
+	assert_almost_eq(float(light.get_shader_parameter("light_energy")), sky.ambient_energy.z, 0.0001)
 	assert_almost_eq(sky.environment.adjustment_saturation, sky.saturation.z, 0.0001, "the night is poor in colour")
 	assert_lt(sky.own_light(-46.0).get_luminance(), 0.3)
 
