@@ -224,7 +224,8 @@ var _hour := -1.0
 var _weather := ""
 ## --march3d fx,fy (with --screen root) plays the player's march:
 ## a left click on the first regiment's
-## piece opens its orders, MARCH is chosen, the pointer is put at that share of
+## piece opens its orders (with --box3d a right click on the first one selected, so
+## that the whole selection is given them), MARCH is chosen, the pointer is put at that share of
 ## the 3D map (the aim's ruler follows it); with --march-confirm a left click
 ## there opens the confirm panel (MarchConfirmPanel), and --march-commit then
 ## clicks its Confirm. --march-via "fx,fy;fx,fy" clicks those shares first,
@@ -928,16 +929,20 @@ func _march3d_step(o: int) -> void:
 	if o == 0:
 		# the first piece whose box is actually inside the view
 		var target := Vector2(-1, -1)
+		var button := MOUSE_BUTTON_LEFT if _box3d.is_empty() else MOUSE_BUTTON_RIGHT
 		for code: String in mv._hud.armies().unit_rects():
+			if button == MOUSE_BUTTON_RIGHT and not code in mv.selected_armies():
+				continue
 			var c := (mv._hud.armies().unit_rects()[code] as Rect2).get_center()
-			if Rect2(Vector2.ZERO, mv.size).has_point(c):
+			if Rect2(Vector2.ZERO, mv.size).has_point(c) \
+					and (button == MOUSE_BUTTON_LEFT or MapTarget.regiment(code).same_as(mv.pick_at(c))):
 				target = c
 				break
 		if target.x < 0.0:
 			push_error("march3d: no piece on screen")
 		else:
-			_real_click(mv, target)
-			print("march3d: menu open=%s selected=%s" % [menu.visible, mv.selected_army()])
+			_real_click(mv, target, button)
+			print("march3d: menu open=%s selected=%s of %d" % [menu.visible, mv.selected_army(), mv.selected_armies().size()])
 	elif o == 2:
 		# MARCH…, hidden first and then id_pressed — PopupMenu.activate_item's order
 		menu.hide()
@@ -978,13 +983,13 @@ func _march3d_step(o: int) -> void:
 			session.kernel.state.couriers])
 
 
-## A left click at `local` (design px of `c`), pushed into c's viewport as
+## A click at `local` (design px of `c`), pushed into c's viewport as
 ## a player's press and release would arrive.
-func _real_click(c: Control, local: Vector2) -> void:
+func _real_click(c: Control, local: Vector2, button := MOUSE_BUTTON_LEFT) -> void:
 	_real_move(c, local)
 	for down in [true, false]:
 		var e := InputEventMouseButton.new()
-		e.button_index = MOUSE_BUTTON_LEFT
+		e.button_index = button
 		e.pressed = down
 		e.position = c.get_global_transform_with_canvas() * local
 		e.global_position = e.position
