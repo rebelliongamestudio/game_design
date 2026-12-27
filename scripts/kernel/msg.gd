@@ -38,12 +38,27 @@ static func _plain(v: Variant) -> bool:
 	return v is int or v is bool or v is String or v is StringName or is_message(v)
 
 
-## Whether `v` is a message ({key, params}).
 ## A person named by id: the screen words their name in the current language.
 static func person(id: String) -> Dictionary:
 	return make("words.person", {"character": id})
 
 
+## "A, B and C" of `names` (messages or names); one alone is itself.
+static func list(names: Array) -> Variant:
+	return names[0] if names.size() == 1 else make("words.and", {"items": names.slice(0, -1), "last": names.back()})
+
+
+const MOST_NAMES := 3  ## named in a title or a line of news
+
+
+## `names` as `list` has them, or of more than MOST_NAMES the first two and how many follow.
+static func short_list(names: Array) -> Variant:
+	if names.size() > MOST_NAMES:
+		return make("letter.supply.and_more", {"items": names.slice(0, 2), "count": names.size() - 2})
+	return list(names)
+
+
+## Whether `v` is a message ({key, params}).
 static func is_message(v: Variant) -> bool:
 	return v is Dictionary and (v as Dictionary).has("key") and (v as Dictionary).has("params")
 

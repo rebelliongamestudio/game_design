@@ -109,10 +109,10 @@ static func __grow(state: GameState, open: Missive, code: String, lines: Array) 
 		had.append(code)
 	var letter := Missive.edit_of(state, open.id)
 	for line: Variant in lines:
-		if not letter.facts.any(func(fact: Missive.Fact) -> bool: return fact.told() == line):
+		if not line in letter.facts.map(func(fact: Missive.Fact) -> Variant: return fact.told()):
 			var orders := letter.facts.filter(func(fact: Missive.Fact) -> bool: return fact.key.begins_with("orders")).size()
 			letter.facts.insert(orders, Missive.Said.new("orders_%d" % (orders + 1), Msg.make("letter.label.orders"), line))
-	if had.size() > 1 or letter.fact("had") != null:
+	if had != [letter.subject.code]:
 		__share(letter, had)
 
 
@@ -122,12 +122,9 @@ static func __share(letter: Missive, had: Array[String]) -> void:
 	if had.is_empty():
 		return
 	var names := had.map(func(code: String) -> Dictionary: return Msg.make("words.regiment", {"regiment": code}))
-	var told: Dictionary = names[0]
-	if names.size() > 1:
-		told = Msg.make("words.and", {"items": names.slice(0, -1), "last": names.back()})
 	var at := letter.facts.find_custom(func(fact: Missive.Fact) -> bool: return fact.key == "given") + 1
-	letter.facts.insert(at, Missive.Said.new("had", Msg.make("letter.label.delivered_to"), told))
-	letter.title = Msg.make("letter.title.receipt_of", {"who": ArmyLetters.whom(names)})
+	letter.facts.insert(at, Missive.Said.new("had", Msg.make("letter.label.delivered_to"), Msg.list(names)))
+	letter.title = Msg.make("letter.title.receipt_of", {"who": Msg.short_list(names)})
 
 
 static func receipt(repo: DataRepository, state: GameState, code: String, said: Array) -> Missive:

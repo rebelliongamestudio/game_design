@@ -61,7 +61,7 @@ static func __line(session: Session, one: Given) -> Dictionary:
 static func __together(alike: Array) -> Dictionary:
 	var said: Dictionary = alike[0]["params"].duplicate()
 	said.erase("regiment")
-	said["who"] = ArmyLetters.whom(alike.map(func(line: Dictionary) -> Dictionary:
+	said["who"] = Msg.short_list(alike.map(func(line: Dictionary) -> Dictionary:
 		return Msg.make("words.regiment", {"regiment": line["params"]["regiment"]})))
 	if said.has("n"):
 		said["n"] = alike.map(func(line: Dictionary) -> int: return line["params"]["n"]).max()

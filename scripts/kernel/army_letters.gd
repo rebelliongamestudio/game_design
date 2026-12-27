@@ -25,7 +25,6 @@ const NAMES: Dictionary[String, String] = {"town": "words.town", "province": "wo
 	"regiment": "words.regiment"}
 ## The events after which a new supply order can help the regiment.
 const HELPED: Array[String] = ["low", "empty", "cut", "front", "cancelled", "order_lost"]
-const MOST_NAMES := 3  ## named in a title; of more, the first two and how many follow
 const MOST_ORDERS := 3  ## offered under one letter
 const MOST_DAYS := 999  ## a town's stores are not told as lasting longer
 
@@ -69,17 +68,7 @@ static func title(of: Array) -> Dictionary:
 		var name := Msg.make(NAMES[kind], {kind: one.get_slice("@", 1)})
 		if not name in names:
 			names.append(name)
-	return Msg.make(__title_key(String(of[0]).get_slice("@", 0)), {"who": whom(names)})
-
-
-## `names` (messages) in a title or a line of news: all of them, or of more than MOST_NAMES the first two and how
-## many follow.
-static func whom(names: Array) -> Dictionary:
-	if names.size() > MOST_NAMES:
-		return Msg.make("letter.supply.and_more", {"items": names.slice(0, 2), "count": names.size() - 2})
-	if names.size() > 1:
-		return Msg.make("words.and", {"items": names.slice(0, -1), "last": names.back()})
-	return names[0]
+	return Msg.make(__title_key(String(of[0]).get_slice("@", 0)), {"who": Msg.short_list(names)})
 
 
 ## Where the letter leads on the map: the first place it is about, else its first regiment.

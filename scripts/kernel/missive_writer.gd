@@ -74,7 +74,7 @@ static func supply_dispatch(repo: DataRepository, state: GameState, events: Arra
 ## are where that is a long list.
 static func __town_low(e: Dictionary, with: Array) -> Dictionary:
 	var today := "_today" if int(e["days"]) == 0 else ""
-	if with.size() <= ArmyLetters.MOST_NAMES:
+	if with.size() <= Msg.MOST_NAMES:
 		return Msg.make("letter.supply.town_low" + today, {"regiment": names_of(with), "town": e["town"], "days": int(e["days"])})
 	return Msg.make("letter.supply.town_low_many" + today, {"n": with.size(), "town": e["town"], "days": int(e["days"])})
 
@@ -131,10 +131,7 @@ static func __cut_roads(repo: DataRepository, state: GameState, events: Array) -
 
 ## "A, B and C" of regiments; one alone is its name.
 static func names_of(codes: Array) -> Dictionary:
-	var labels: Array = codes.map(func(code: String) -> Dictionary: return Msg.make("words.regiment", {"regiment": code}))
-	if labels.size() == 1:
-		return labels[0]
-	return Msg.make("words.and", {"items": labels.slice(0, -1), "last": labels.back()})
+	return Msg.list(codes.map(func(code: String) -> Dictionary: return Msg.make("words.regiment", {"regiment": code})))
 
 
 ## A conduct event's message key, by its type.
@@ -622,9 +619,7 @@ static func _battle_names(repo: DataRepository, state: GameState, e: Dictionary,
 	var sorted: Array = codes.duplicate()
 	sorted.sort()
 	var labels: Array = sorted.map(func(c: Variant) -> String: return _fighter_label(repo, state, e, String(c)))
-	if labels.size() <= 1:
-		return "" if labels.is_empty() else String(labels[0])
-	return Msg.make("words.and", {"items": labels.slice(0, labels.size() - 1), "last": String(labels[labels.size() - 1])})
+	return "" if labels.is_empty() else Msg.list(labels)
 
 
 ## What a battle choice moved: a regiment's morale or supplies, or a metric of the realm.

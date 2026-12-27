@@ -104,7 +104,7 @@ static func __but_for_whom(line: Variant) -> Dictionary:
 ## `line` said of all the regiments `codes`.
 static func __together(line: Dictionary, codes: Array) -> Dictionary:
 	var said: Dictionary = __but_for_whom(line)["params"]
-	said["who"] = ArmyLetters.whom(codes.map(func(code: String) -> Dictionary: return Msg.make("words.regiment", {"regiment": code})))
+	said["who"] = Msg.short_list(codes.map(func(code: String) -> Dictionary: return Msg.make("words.regiment", {"regiment": code})))
 	return Msg.make(TOGETHER[line["key"]], said)
 
 

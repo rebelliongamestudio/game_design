@@ -120,7 +120,7 @@ func help() -> Dictionary:
 
 
 static func __joined(names: Array) -> Dictionary:
-	return names[0] if names.size() == 1 else Msg.make("words.and", {"items": names.slice(0, -1), "last": names.back()})
+	return Msg.list(names)
 
 
 ## The whole of it for a card or the folio: the road from `town` is cut near what place, by whom, what helps.

@@ -17,6 +17,7 @@ func before_each() -> void:
 	s.couriers.clear()
 	s.missives.clear()
 	s.metrics["treasury"] = 1000.0
+	s.day = 5
 	repo.balance["king_command_radius_m"] = 0
 	actions = ActionSystem.new(repo)
 	army.assign(Play.land_regiments(repo, 200).filter(func(c: String) -> bool: return HouseMen.is_kings(repo, s, c)).slice(0, 8))
