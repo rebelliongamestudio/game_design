@@ -7,7 +7,7 @@ How CI chooses, deals and guards its tests. Read it before changing the workflow
 `.github/workflows/tests.yml` runs on PRs into `main`, on manual dispatch and twice a day on `main` (the `schedule` crons). It does not rerun on merge, and a branch need not be up to date before merging, so the scheduled full run is the only one that checks every category together on merged code.
 
 - `harness-checks` runs the Python and shell self-checks: the PR gate, the selector, the runner, the hooks, the document links and the size of `CLAUDE.md`. Every PR waits for it, so it holds nothing else, installs no package, and runs its checks side by side (`tools/side_by_side.py`).
-- `gut-selected` runs the chosen GUT scripts, shared evenly among as few machines as they need, four Godots on each.
+- `gut-selected` runs the chosen GUT scripts, shared evenly among as few machines as they need, four Godots on each. The repository variable `GUT_RUNNER` (Settings → Secrets and variables → Actions) holds the label of the runners they go to; without it they run on GitHub's machines. **It stays unset while the repository is public**: a stranger's pull request would run its code on our machine.
 - `tool-tests` runs the Python tests of the tools, and `tools/map3d/bake_inputs.py`: whether each built 3D map still answers to the tables and scripts it was made from. It runs beside the GUT jobs, when the selector chooses it.
 - `gut-tests` passes only when `harness-checks`, every GUT job and a chosen `tool-tests` passed. Skipped jobs count only when the selector said that they are not needed.
 
