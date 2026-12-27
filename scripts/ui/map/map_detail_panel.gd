@@ -1042,7 +1042,7 @@ func _clear() -> void:
 
 func _set_ask(ask: String) -> void:
 	_ask_text = ask
-	_ask.visible = ask_enabled and ask != ""
+	_ask.visible = ask_enabled and ask != "" and session.has_model()
 
 
 ## One line of the card in a theme kind (CardText the body, CardLabel a

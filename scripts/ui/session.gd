@@ -346,6 +346,11 @@ func __forget_debate(day: int) -> void:
 func use_client_for_tests(fake: Node) -> void:
 	__voice.use_client(fake)
 
+## Whether anybody can read what the player types: without a key for the model nobody can.
+func has_model() -> bool:
+	return __voice.has_model()
+
+
 ## A typed order: ONE model call (invariant 8). The words heard and the
 ## model's answer go to the kernel as commands (`hear`, `apply_order`).
 ## `speaker_hint`: the character the player faces; `audience`: everyone the
@@ -367,7 +372,7 @@ func submit_free_text(text: String, cb: Callable, speaker_hint: String = "",
 	var event_id := PendingEvent.id_of(kernel.state.pending_event)
 	__voice.voicer().order(text, speaker, kernel.state, kernel.data,
 		func(answer: CourtAnswer) -> void:
-			if answer.error != "":
+			if not Msg.is_ok(answer.error):
 				cb.call(OrderReply.none(answer.error))
 				return
 			var result := OrderReply.new()

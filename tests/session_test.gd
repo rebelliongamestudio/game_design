@@ -28,6 +28,18 @@ extends GutTest
 ## - the pause menu's Save / Load Game use the run's own directory, never the
 ##   player's save.
 
+## A model that is there and never answers (give_model).
+class SilentModel:
+	extends Node
+
+	@warning_ignore("unused_signal")   # the voicer listens to it
+	signal completed(ok: bool, raw: String)
+
+
+	func request_completion(_system: String, _user: String, _model: String, _json: bool) -> void:
+		pass
+
+
 ## This test file's session.
 var session: Session
 
@@ -48,6 +60,12 @@ func _notification(what: int) -> void:
 ## `scene_path`: a fixture world, "" for the pack's build.
 func map_view(scene_path := "") -> Map3DView:
 	return MapScreen.feed_from(Map3DView.create(session.kernel.data, scene_path), session)
+
+
+## Somebody to read what the player types, who never answers: the suite runs without a key, and then the
+## line to write on and a card's Ask are closed (Session.has_model). A new reign takes them away again.
+func give_model() -> void:
+	session.use_client_for_tests(autofree(SilentModel.new()))
 
 
 ## Takes the event that waits before the crown off the table: one of the main story would open the talk

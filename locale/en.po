@@ -6096,7 +6096,7 @@ msgid "data.book.artillery.lines"
 msgstr "Against heavy infantry: attack {plate_attack_signed}%|Against cavalry: attack {horse_attack_signed}%, defence {horse_defence_signed}%|On the march: {gun_km} km a day"
 
 msgid "data.book.artillery.rule"
-msgstr "For now this means the bombard: a short, fat gun that throws stone balls. Its real work is walls. In the field the guns stand behind the line, and they shoot straight, so leave a lane between your own units. They are the slowest thing on the road, and lost quickly once an enemy reaches them."
+msgstr "For now this means the bombard: a short, fat gun that throws stone balls. Its real work is walls, once your realm has mastered it. In the field the guns stand behind the line, and they shoot straight, so leave a lane between your own units. They are the slowest thing on the road, and lost quickly once an enemy reaches them."
 
 msgid "data.book.artillery.title"
 msgstr "Guns"
@@ -24513,6 +24513,9 @@ msgstr "crews for {crewed} of {have} guns"
 msgid "siege.buys.engine"
 msgstr "an engine in {days_as_days}, {gold} gold each, about {daily} gold a day"
 
+msgid "siege.buys.guns_harmless"
+msgstr "no use without the Bombard"
+
 msgid "siege.buys.ladders"
 msgstr "ready in {days_as_days}"
 
@@ -24566,6 +24569,9 @@ msgstr "Siege engines do a citadel no harm: only guns break one. Without guns it
 
 msgid "siege.page.guns_at_once"
 msgstr "At most {most} guns find room to fire at a town at once; we have {guns} here."
+
+msgid "siege.page.guns_harmless"
+msgstr "Our guns cannot break walls or a citadel: your realm has not mastered the Bombard."
 
 msgid "siege.page.riding_plan"
 msgstr "A new division of the men is on the road."
@@ -24959,14 +24965,26 @@ msgstr "Laws"
 msgid "ui.book.section.manor"
 msgstr "Manors"
 
+msgid "ui.court.busy"
+msgstr "The council is still at your last order. Wait for its answer."
+
 msgid "ui.court.cannot"
 msgstr "The council cannot: {why}"
 
+msgid "ui.court.no_answer"
+msgstr "No answer came. The AI model that reads your words could not be reached, so nothing was ordered. Try again, or use the buttons."
+
+msgid "ui.court.no_model"
+msgstr "No AI model key: nobody can read this"
+
 msgid "ui.court.prompt_cap"
-msgstr "the council will hear no more orders this month"
+msgstr "The council will hear no more orders this month."
 
 msgid "ui.court.reconvenes"
 msgstr "The court reconvenes."
+
+msgid "ui.court.unread"
+msgstr "The answer that came could not be read, so nothing was ordered. Say it again."
 
 msgid "ui.dashboard.account"
 msgstr "The steward's account\n{Season} of year {year}"
@@ -25054,6 +25072,91 @@ msgstr "The king"
 
 msgid "ui.launch.no_data"
 msgstr "The game cannot start: its data is missing or damaged.\n\n{why}\n\nInstalling it again may help."
+
+#. the page of what the realm learns (LearningScreen, LearningSheet, LearningWords)
+msgid "ui.learning.at_work"
+msgstr "At work until\n{done}"
+
+msgid "ui.learning.closed"
+msgstr "Closed to you"
+
+msgid "ui.learning.foot.at_work"
+msgstr "{thing} is at work until {done}."
+
+msgid "ui.learning.foot.keeps"
+msgstr "What the realm has learned it keeps, even if the score falls again."
+
+msgid "ui.learning.foot.mastered"
+msgstr "Your realm has mastered {thing_within}."
+
+msgid "ui.learning.foot.price"
+msgstr "{thing}: {gold} gold today, done in {months_as_months}."
+
+msgid "ui.learning.foot.rule"
+msgstr "The laws you decree move both scores. At {at} you choose one of three for your realm to master."
+
+msgid "ui.learning.foot.shuts"
+msgstr "The two you leave are closed to you for good."
+
+msgid "ui.learning.foot.takes"
+msgstr "It closes {one_within} and {other_within} to you for good, and takes {points} from {dev_axis}."
+
+msgid "ui.learning.harms.printing_house"
+msgstr "The church {church_tenths} a month."
+
+msgid "ui.learning.lawless.chivalry"
+msgstr "No law of yours moves it. Tournaments, knightly orders or the heavy levy would."
+
+msgid "ui.learning.lawless.renaissance"
+msgstr "No law of yours moves it. Patronage, a guild charter or an edict of tolerance would."
+
+msgid "ui.learning.mastered"
+msgstr "Mastered"
+
+msgid "ui.learning.month"
+msgstr "Each month: {items}"
+
+msgid "ui.learning.moves"
+msgstr "{what} {points_signed}"
+
+msgid "ui.learning.price"
+msgstr "{gold} gold · {months_as_months}"
+
+msgid "ui.learning.says.bombard"
+msgstr "Your guns can break a town's walls in a siege."
+
+msgid "ui.learning.says.college_of_arms"
+msgstr "Every house's regard {regard_signed}, so more of its men come when you summon them."
+
+msgid "ui.learning.says.couched_lance"
+msgstr "A charge of your horse strikes {percent}% harder."
+
+msgid "ui.learning.says.knights_oath"
+msgstr "Your men break and flee at morale {morale}, not at {morale_before}."
+
+msgid "ui.learning.says.masons_school"
+msgstr "Walling a town costs {gold} gold and {days} days, not {gold_before} and {days_before}."
+
+msgid "ui.learning.says.printing_house"
+msgstr "Legitimacy {legitimacy_tenths} a month."
+
+msgid "ui.learning.score_ahead"
+msgstr "{score} · the first choice opens at {at}, in {months_as_months}"
+
+msgid "ui.learning.score_made"
+msgstr "{score} · your choice is made"
+
+msgid "ui.learning.score_open"
+msgstr "{score} · a choice stands open"
+
+msgid "ui.learning.score_shut"
+msgstr "{score} · the first choice opens at {at}"
+
+msgid "ui.learning.seal"
+msgstr "Seal it: {gold} gold"
+
+msgid "ui.learning.untended"
+msgstr "untended"
 
 msgid "ui.ledger.realm"
 msgstr "Realm"
@@ -25862,6 +25965,9 @@ msgstr "HEIGHTS"
 msgid "ui.scene.hud.bottom_bar.bar.row.laws.text"
 msgstr "LAWS"
 
+msgid "ui.scene.hud.bottom_bar.bar.row.learning.text"
+msgstr "LEARNING"
+
 msgid "ui.scene.hud.bottom_bar.bar.row.ledger.text"
 msgstr "LEDGER"
 
@@ -26231,6 +26337,18 @@ msgstr "Effects: once: unrest −2.0 per point"
 msgid "ui.scene.panels.law_row.notes.notescol.preview.text"
 msgstr "20 couriers · 40 gold · order 1 gold · 9 days at most"
 
+msgid "ui.scene.panels.learning_sheet.face.words.does.harms.text"
+msgstr "The church −0.5 a month."
+
+msgid "ui.scene.panels.learning_sheet.face.words.does.says.text"
+msgstr "Walling a town costs 2,800 gold and 60 days, not 4,000 and 90."
+
+msgid "ui.scene.panels.learning_sheet.face.words.foot.text"
+msgstr "3,000 gold · 4 months"
+
+msgid "ui.scene.panels.learning_sheet.face.words.name.text"
+msgstr "The Masons' School"
+
 msgid "ui.scene.panels.manor_master_panel.filters.scope.text"
 msgstr "The Realm"
 
@@ -26545,6 +26663,42 @@ msgstr "Military"
 
 msgid "ui.scene.screens.laws_screen.frame.col.pages.politics.text"
 msgstr "Politics"
+
+msgid "ui.scene.screens.learning_screen.page.chivalry.text"
+msgstr "Chivalry"
+
+msgid "ui.scene.screens.learning_screen.page.chivalrymonth.text"
+msgstr "Each month: scholars +5, guild charter +3, untended −1"
+
+msgid "ui.scene.screens.learning_screen.page.chivalryscore.text"
+msgstr "158 · the first choice opens at 200, in 7 months"
+
+msgid "ui.scene.screens.learning_screen.page.close.text"
+msgstr "Close"
+
+msgid "ui.scene.screens.learning_screen.page.foot.aside.text"
+msgstr "It closes the Bombard and the Printing House to you for good, and takes 20 from chivalry."
+
+msgid "ui.scene.screens.learning_screen.page.foot.refused.text"
+msgstr "Cannot afford it (needs 3,000 gold)"
+
+msgid "ui.scene.screens.learning_screen.page.foot.rule.text"
+msgstr "The Masons' School: 3,000 gold today, done in 4 months."
+
+msgid "ui.scene.screens.learning_screen.page.renaissance.text"
+msgstr "Renaissance"
+
+msgid "ui.scene.screens.learning_screen.page.renaissancemonth.text"
+msgstr "Each month: scholars +5, guild charter +3, untended −1"
+
+msgid "ui.scene.screens.learning_screen.page.renaissancescore.text"
+msgstr "158 · the first choice opens at 200, in 7 months"
+
+msgid "ui.scene.screens.learning_screen.page.seal.text"
+msgstr "Seal it: 3,000 gold"
+
+msgid "ui.scene.screens.learning_screen.page.title.text"
+msgstr "Learning"
 
 msgid "ui.scene.screens.ledger_screen.crumbs.back.text"
 msgstr "‹ Close"
@@ -27033,9 +27187,6 @@ msgstr "Movement within the region costs no time."
 
 msgid "ui.talk.move_title"
 msgstr "MOVE — "
-
-msgid "ui.talk.not_followed"
-msgstr "The council doesn't follow. ({why})"
 
 #. the conversation's own lines (ConversationScene; I18N step 22d5)
 msgid "ui.talk.nothing_yet"
