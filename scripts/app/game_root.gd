@@ -376,6 +376,8 @@ func __on_setting_changed(kind: String) -> void:
 			Map3DFireShadows.on = game_settings.fire_shadows()
 		"dev":
 			_apply_dev_mode()
+			if session.kernel.state != null:
+				session.redraw()
 		"quality":
 			# worn at once by the showing 3D map and the war room
 			if reign_screen() != null:

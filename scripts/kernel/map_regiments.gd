@@ -179,6 +179,7 @@ static func army_card(repo: DataRepository, code: String, state: GameState = nul
 		card.stats.append(FactCard.Stat.new("army_weather", Weather.label_of(repo, wx),
 			Msg.make("card.tip.weather_here", {"what": Weather.describe_kind(repo, wx)})))
 	__say_house(card, repo, state)
+	DevTruth.say_on(card, DevTruth.of_regiment(repo, state, code) + DevTruth.of_host(repo, state, code))
 	if state != null:
 		card.group = ArmyGroups.summary(repo, state, ArmyGroups.group_of(state, code))
 	return card
