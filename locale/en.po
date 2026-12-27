@@ -5686,7 +5686,7 @@ msgid "data.book.mill.quote"
 msgstr "The widow kept a hand mill in her house. Fined two pence, and the mill taken. Fined again the next year. It was the same mill."
 
 msgid "data.book.mill.rule"
-msgstr "For a manor on grain land. It makes more of everything it makes, pays more tax, and sends flour to the realm's stores."
+msgstr "For a manor on grain land. The manor turns out more of everything, pays more tax, and sends flour to the realm's stores."
 
 msgid "data.book.mill.title"
 msgstr "Mill"
