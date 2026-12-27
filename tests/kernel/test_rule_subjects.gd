@@ -30,7 +30,7 @@ const SUBJECTS: Dictionary[String, Array] = {
 	],
 	# who there is, their ties and minds
 	"people": [
-		"Belief", "CharacterFactory", "ClaimLedger", "CourtSpeech", "FamilyLosses", "KnowledgeBase",
+		"Belief", "CharacterFactory", "ClaimLedger", "CourtSpeech", "EmptySeats", "FamilyLosses", "KnowledgeBase",
 		"LocationSystem", "OpinionDrift", "RealmFeuds", "RelationshipGraph", "StoryPeople",
 	],
 	# money, houses, factions

@@ -79,23 +79,38 @@ An answer that is already the law, or that the crown cannot give or pay for, is 
 
 ## Filling a seat
 
-A minister who leaves the court or dies leaves an empty seat, and what it costs the crown (without a Chancellor, `chancellor_vacancy_penalty` of its administrative capacity) lasts until somebody sits there. `RECRUIT_COURTIER` (`seat`, `candidate`; `CouncilSeats`) fills it. Who can be asked to which seat are the rows of `data/council/candidates.csv`: people the court already has, each with the first month they can be asked, a condition (`requires`), what they ask for, and the minister who puts them forward.
+A minister who leaves the court or dies leaves an empty seat, and what it costs the crown lasts until somebody sits there. The cost is the seat's `vacancy_penalty` in `data/council/council_seats.csv` (`EmptySeats`):
 
-| Candidate for Chancellor | Asks for | Put forward by | Cannot be asked |
-|---|---:|---|---|
-| Queen Victoria | 300 gold | the Steward | |
-| Lady Corina | 250 | the Marshal | once the crown's men sat down in her hall (C0-32, `struck_first`) |
-| Guildmaster Tessa | 200 | the Chaplain | |
+| Empty seat | What it costs |
+|---|---|
+| Chancellor | 3 administrative capacity |
+| Marshal | 15% of the army's quality each month, down to `army_floor` |
+| Steward | 10% of every month's tax, of the crown's dues and of the king's own manors |
+| Spymaster | nobody warns the crown of a conspiracy, and no inquiry can be made |
+| Chaplain | 0.5 legitimacy a month |
 
-- **The better one costs more.** All three are below Aldwin Reeve in the seat's skill, so losing him is felt. The order's own 40 gold comes on top.
-- **Not before month 14**: the New Year's Council of month 13 (C0-20) finds the chair empty.
+The empty chair by the seal says it, and so does a minister's own page beside what his arrest costs. `RECRUIT_COURTIER` (`seat`, `candidate`; `CouncilSeats`) fills it. Who can be asked to which seat are the rows of `data/council/candidates.csv`: people the court already has, each with the first month they can be asked, a condition (`requires`), what they ask for, and the minister who puts them forward.
+
+| Seat | Candidate | Asks for | Put forward by | Cannot be asked |
+|---|---|---:|---|---|
+| Chancellor | Queen Victoria | 300 gold | the Steward | |
+| | Lady Corina | 250 | the Marshal | once the crown's men sat down in her hall (C0-32, `struck_first`) |
+| | Guildmaster Tessa | 200 | the Chaplain | |
+| Marshal | Princess Nora | 300 | the Chaplain | |
+| | Captain Hale | 150 | the Steward | |
+| Steward | Queen Victoria | 300 | the Chancellor | |
+| | Guildmaster Tessa | 250 | the Chaplain | |
+| Spymaster | Captain Hale | 150 | the Marshal | |
+
+- **The better one costs more.** All three for the Chancellor's seat are below Aldwin Reeve in its skill, so losing him is felt. Captain Hale has no head for secrets, and is the only one who can be asked to the Spymaster's seat. The order's own 40 gold comes on top.
+- **Not before month 14** for the Chancellor's seat: the New Year's Council of month 13 (C0-20) finds the chair empty. The others from month 23, before which none of them can fall empty.
 - **Nobody who thinks ill of the king serves him**: below `recruit_min_opinion` (0) the candidate refuses, and the refusal says what may change it. One who has a seat, has left the court, is dead or is a prisoner cannot be asked.
 - **It is remembered**: the one seated thinks the better of the king (+10), each other candidate who could have had the seat the worse (−5). A commander gives up the regiment.
-- **The council asks for it** every month the chair is empty, and two ministers name two people for it. A grave trouble, such as a dearth, is heard first. The empty chair by the seal names all who can be asked.
+- **The council asks for it** every month the chair is empty, and two ministers name two people for it. A grave trouble, such as a dearth, is heard first. The empty chair by the seal names all who can be asked. It stands there also in a month when nobody can be.
 
-Only the Chancellor's seat has candidates. The Duke's revolt can empty others, since every open member of his party leaves his seat as they rise; the Marshal's can go to Captain Hale by the king's answer in C0-34M or C0-34B, and who else can be asked, and what the empty seat costs, is #1766. A minister whose seat has no candidate cannot be sent away ("Arrest and exile", below). Rows for a seat come with the check of the scenes that call that minister by name.
+A seat falls empty in two ways. The king sends its holder away ("Arrest and exile", below), or the Duke's party takes up arms, since every open member of it leaves his seat as they rise. The Marshal's can also go to Captain Hale by the king's answer in C0-34M or C0-34B. The Chaplain's seat has no candidate, so he cannot be sent away. Rows for a seat come with the check of the scenes that call its holder by name.
 
-**The scenes keep to the truth.** A scene that means the office asks for `seat_filled=<seat>`; one that means the person asks for `holds=<seat>:<character id>`. The scenes that depend on it are in `PROLOGUE_ACTS.md` §3.7.
+**The scenes keep to the truth.** A scene that means the office asks for `seat_filled=<seat>`; one that means the person asks for `holds=<seat>:<character id>`. The scenes that depend on it are in `PROLOGUE_ACTS.md` §3.7. Prose that only names the office writes `{the_marshal}`, `{the_steward}` or `{the_spymaster}`: the office while somebody holds the seat, and its clerk ("the Steward's clerk") while nobody does. `{old_steward}` is for a line that remembers the reign's first years: the Steward while Mirella holds the seat, and the clerk whoever else does (`CouncilSeats.spoken_of`; `I18N.md` §5). Such a line leaves the holder's sex open for the Marshal, who may be Princess Nora; whoever can be Steward is a woman, and whoever can be Spymaster a man, and so are their clerks.
 
 ## Why this fixes the blank-page problem
 
@@ -118,7 +133,7 @@ A minister's button is never the only way to an order: what he proposes can be g
 | A granary (`BUILD_ECONOMIC`) | the card of any province of the realm; it fills the stores of the whole realm |
 | A road (`BUILD_ECONOMIC`) | the card of the province it is built in (`MANOR_SYSTEM.md`, "A province's road") |
 | The Spymaster's whisperers (`SPY_MISSION`) | his own page |
-| Filling a seat (`RECRUIT_COURTIER`) | the empty chair in the council's row by the seal, shown while somebody can be asked to it |
+| Filling a seat (`RECRUIT_COURTIER`) | the empty chair in the council's row by the seal, shown from the first month in which anybody can be asked to it |
 
 `RealmOrders` and `CouncilSeats.offers` make the offers of the last four.
 
@@ -401,7 +416,7 @@ A faction takes up arms when it has the power for the stage, or when the story w
 
 `imprison` puts somebody in the crown's cells, and `exile` sends them out of the realm for good. No trial is needed, and no die is thrown. Either way they leave the court and their seat, their command and their regiment, and every faction they stood in; a faction whose leader goes is over.
 
-- **Who cannot be taken**: the king; one who is in a cell already; one who is not at his court or not of his realm; the enemy's prisoner; an officer whose regiment is in a fight; a minister whose seat nobody else can be asked to take (`candidates.csv`); and whoever the chapter's scenes still need (`data/council/story_people.csv`, `PROLOGUE_ACTS.md` §7.4). Aymer is needed as long as the Duke's party stands, and Aldwin Reeve until the New Year's Council of month 13. Lady Corina is needed until the Duke's petition has been answered (C0-23) or his party is over, and Lord Edgar until then and until the council after the second wave (W-04). Neither can be taken while a scene of the party lies before the council. No refusal says what the king does not know.
+- **Who cannot be taken**: the king; one who is in a cell already; one who is not at his court or not of his realm; the enemy's prisoner; an officer whose regiment is in a fight; a minister whose seat nobody else can be asked to take (`candidates.csv`); and whoever the chapter's scenes still need (`data/council/story_people.csv`, `PROLOGUE_ACTS.md` §7.4). Aymer is needed as long as the Duke's party stands, and Aldwin Reeve until the New Year's Council of month 13. Lady Corina is needed until the Duke's petition has been answered (C0-23) or his party is over, and Lord Edgar until then and until the council after the second wave (W-04). Neither can be taken while a scene of the party lies before the council. The Marshal, the Steward and the Spymaster are needed to the end of the prologue, and the king can take one of them all the same (`taken_when` in `story_people.csv`) once the council after the second wave is over, if he has been told of a faction that the minister stands in; from there on the scenes name the office and not the person. No refusal says what the king does not know.
 - **Legitimacy** pays: −3 for a cell and −4 for exile, or −1 for either where the king can prove what he punishes. He can where an audit caught the person skimming, where he has been told of a conspiracy and knows them to stand in it, and where the story gave him the proof (`data/council/crown_proofs.csv`: the clerk and the receipt against Aldwin Reeve).
 - **Their kin never forgive it.** Kin are those at court who are tied to them by blood or marriage (`relationships.csv`), and those of their house who sit at the council or have a part in the story (`story_people.csv`), but not one who has no love for them. Each thinks the worse of the king (−20), and their tie to him becomes a blood feud at −60 or lower. The tie returns to that whatever is done for them later, and in a faction's reckoning ("Factions", commitment) they think no better of the king than their feud. The rest of the house answers through the house's regard for the crown. So a cell or exile takes one enemy from the table and leaves the kin at it.
 - **Who is held** is one mark on the person (`Character.HELD`), which the story writes too (`hold`, `free`, `PROLOGUE_ACTS.md` §7.1). In a cell: held, and gone from the court. Held without that: at court under the king's eye, as Aymer is by C0-33 ②; he can still be put in a cell.

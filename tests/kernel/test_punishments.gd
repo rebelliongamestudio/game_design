@@ -66,13 +66,40 @@ func test_whom_the_king_may_not_send_away() -> void:
 	assert_eq(__why(KING), "order.refused.punish_king")
 	assert_eq(__why("char_king_osric"), "order.refused.punish_out_of_reach", "a foreigner")
 	assert_eq(__why("nobody"), "order.refused.no_target_character")
-	assert_eq(__why(BRANDT), "order.refused.punish_no_successor", "nobody can be asked to his seat")
+	assert_eq(__why("char_chaplain"), "order.refused.punish_no_successor", "nobody can be asked to his seat")
+	assert_eq(__why(BRANDT), "order.refused.punish_unsettled", "the second wave is still to come")
 	assert_eq(__why("char_queen"), "order.refused.punish_unsettled", "the chapter needs her")
 	assert_eq(__why(CORINA), "order.refused.punish_unsettled", "while the Duke's party stands")
 	FactionSystem.end(data, s, PARTY, "it broke up")
 	assert_eq(__why(CORINA), "")
 	EventEffects.apply("leave_court:%s:gone" % CORINA, s, data)
 	assert_eq(__why(CORINA), "order.refused.punish_out_of_reach", "she has left already")
+
+
+## A Marshal, a Steward or a Spymaster can be taken once the council after the second wave is over and the
+## king has been told of a faction the minister stands in; the Chaplain never.
+func test_a_minister_of_a_faction_the_king_knows_can_be_taken() -> void:
+	const MINISTERS: Array[String] = [BRANDT, "char_steward", "char_spymaster"]
+	s.tick = 24
+	FactionSystem.found(data, s, PARTY, "petition", 45, MINISTERS + ["char_chaplain"])
+	s.factions[PARTY].told = "petition"
+	for who in MINISTERS:
+		assert_eq(__why(who), "order.refused.punish_unsettled", "%s before the second wave is over" % who)
+	EventState.edit_of(s).flags.append("spears_turned")
+	assert_eq(__why("char_chaplain"), "order.refused.punish_no_successor")
+	for who in MINISTERS:
+		assert_eq(__why(who), "", who)
+		var one := s.copy()
+		one.factions[PARTY].members[who].hidden = true
+		assert_eq(Msg.key_of(sys.validate(__exile(who), one)), "order.refused.punish_no_faction", "one who hides is not given away")
+		FactionSystem.end(data, one, PARTY, "it broke up")
+		assert_eq(Msg.key_of(sys.validate(__exile(who), one)), "order.refused.punish_no_faction")
+		var seat := (s.characters[who] as Character).seat
+		assert_true(sys.execute(__jail(who), s).ok, who)
+		assert_has(CouncilSeats.to_fill(data, s), seat)
+		assert_eq(Msg.key_of(sys.validate(__free(who), s)), "", "the way out is open again")
+		s.cooldowns.clear()
+	assert_eq(StateRules.broken(data, s), [] as Array[String])
 
 
 ## The refusal is the same for one who hides in a faction as for one who stands in none.
