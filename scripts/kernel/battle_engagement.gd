@@ -195,6 +195,9 @@ static func context(repo: DataRepository, state: GameState, battle: Battle, pair
 	elif foes.all(func(foe: String) -> bool: return BattleLines.is_shooter(repo, state, foe)):
 		kind = "ranged"
 	var scale := 1000 if kind == "melee" else int(repo.bal("battle_context_" + kind + "_permille"))
+	if kind == "shock":
+		@warning_ignore("integer_division")
+		scale = scale * BattleCharge.shock_permille(repo, state, foes) / 1000
 	for modifier in battle.happenings.event_modifiers:
 		if modifier.unit == code and modifier.until_day >= state.absolute_day():
 			@warning_ignore("integer_division")

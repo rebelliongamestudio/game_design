@@ -1438,6 +1438,9 @@ msgstr "土地"
 msgid "card.field.last_known_near"
 msgstr "最后已知位置"
 
+msgid "card.field.learned"
+msgstr "王国的技艺"
+
 msgid "card.field.manors"
 msgstr "庄园"
 
@@ -4433,6 +4436,9 @@ msgstr "法令已盖印，信使奔赴每一个须遵行的地方。"
 msgid "council.template.outcome_levy_raise.any.0.text"
 msgstr "军士们在每一块草地上操练常备军。"
 
+msgid "council.template.outcome_realm_learn.any.0.text"
+msgstr "文书院封好了命令，第一笔金当天就拨了出去。"
+
 msgid "council.template.outcome_recruit_courtier.any.0.text"
 msgstr "侍童掸去空椅子上的灰，到了傍晚，已经有人坐在上面。"
 
@@ -5260,6 +5266,9 @@ msgstr "履行战俘协议"
 msgid "data.action.realm_gift.label"
 msgstr "向外国赠金"
 
+msgid "data.action.realm_learn.label"
+msgstr "让王国学一门技艺"
+
 msgid "data.action.recruit_courtier.label"
 msgstr "填补议事会的空席"
 
@@ -5289,6 +5298,9 @@ msgstr "撤销军团的补给点"
 
 msgid "data.action.supply_point_set.label"
 msgstr "为军团指定补给点"
+
+msgid "data.action.supply_town_change.label"
+msgstr "更换军团的补给城镇"
 
 msgid "data.action.town_wall.label"
 msgstr "为城镇筑墙"
@@ -15319,6 +15331,48 @@ msgstr "士兵佩戴国王的标记"
 msgid "data.law_effect.wear_badges.on.treasury.0.reason"
 msgstr "徽记用布：按受此法约束的每 1,000 人计"
 
+msgid "data.learning.bombard.label"
+msgstr "射石炮"
+
+msgid "data.learning.college_of_arms.label"
+msgstr "纹章院"
+
+msgid "data.learning.couched_lance.label"
+msgstr "夹枪冲锋"
+
+msgid "data.learning.knights_oath.label"
+msgstr "骑士誓约"
+
+msgid "data.learning.masons_school.label"
+msgstr "石匠学堂"
+
+msgid "data.learning.printing_house.label"
+msgstr "印书坊"
+
+msgid "data.learning_effect.bombard.unlock.bombard.reason"
+msgstr "铸炮师为王室铸造射石炮"
+
+msgid "data.learning_effect.college_of_arms.house_regard.any.reason"
+msgstr "纹章院记着每个家族的姓名与盾徽"
+
+msgid "data.learning_effect.couched_lance.charge_permille.any.reason"
+msgstr "骑兵夹枪冲锋"
+
+msgid "data.learning_effect.knights_oath.break_morale.any.reason"
+msgstr "骑士们立誓不离战场"
+
+msgid "data.learning_effect.masons_school.town_wall_days.any.reason"
+msgstr "石匠学堂派来自己的人"
+
+msgid "data.learning_effect.masons_school.town_wall_gold_permille.any.reason"
+msgstr "石匠学堂派来自己的人"
+
+msgid "data.learning_effect.printing_house.church_opinion.any.reason"
+msgstr "印书坊印了教会不愿见到的书"
+
+msgid "data.learning_effect.printing_house.legitimacy.any.reason"
+msgstr "印书坊把王室的话传到各地"
+
 msgid "data.ledger_action.builds.governor_set.0.label"
 msgstr "交给"
 
@@ -18688,6 +18742,9 @@ msgstr "{Army_name}：{men} 人，{mode_name}"
 msgid "development.reason.cavalry_upkeep"
 msgstr "{why}（{heads} 名骑兵）"
 
+msgid "development.reason.learning_chosen"
+msgstr "王国选了另一边的技艺：{thing}"
+
 msgid "development.reason.ruler_favours"
 msgstr "{character}偏重{dev_axis}"
 
@@ -20076,6 +20133,9 @@ msgstr "缘由"
 msgid "letter.label.last_days"
 msgstr "最后一名送达（天）"
 
+msgid "letter.label.learned"
+msgstr "学成的技艺"
+
 msgid "letter.label.left_field"
 msgstr "离开战场"
 
@@ -20123,6 +20183,13 @@ msgstr "损失"
 
 msgid "letter.label.morale"
 msgstr "士气"
+
+msgid "letter.label.next_town"
+msgstr "接替的城镇"
+
+msgid "letter.label.next_town_rest"
+msgid_plural "letter.label.next_town_rest"
+msgstr[0] "其余 {n} 个军团"
 
 msgid "letter.label.no_battle"
 msgstr "未交战"
@@ -20379,14 +20446,25 @@ msgstr "停驻"
 msgid "letter.order.storm_town"
 msgstr "强攻{town}"
 
+msgid "letter.order.supply_all"
+msgid_plural "letter.order.supply_all"
+msgstr[0] "{n} 个军团都改由{town}供给"
+
 msgid "letter.order.supply_from"
 msgstr "由{town}以 {times}× 供给"
+
+msgid "letter.order.supply_hint"
+msgstr "每个军团派一名信使，共 {gold} 金。信使到达之前，原来的补给照旧。"
 
 msgid "letter.order.supply_more"
 msgstr "由{town}加量供给{regiment}"
 
 msgid "letter.order.supply_regiment"
 msgstr "由{town}供给{regiment}"
+
+msgid "letter.order.supply_some"
+msgid_plural "letter.order.supply_some"
+msgstr[0] "其中 {n} 个军团改由{town}供给"
 
 msgid "letter.order.supply_withdrawn"
 msgstr "补给点已撤销"
@@ -20521,8 +20599,27 @@ msgstr "{regiment}的补给已不足 {days_as_days}（{fed}）。"
 msgid "letter.supply.low_all"
 msgstr "{regiments}的补给已不足 {days_as_days}（{fed}）。"
 
+msgid "letter.supply.next_town_all"
+msgstr "{town}的存粮够他们吃 {days_as_days}。"
+
+msgid "letter.supply.next_town_one"
+msgstr "{town}的存粮够它吃 {days_as_days}。"
+
+msgid "letter.supply.next_town_some"
+msgid_plural "letter.supply.next_town_some"
+msgstr[0] "{town}的存粮够其中 {n} 个军团吃 {days_as_days}。"
+
 msgid "letter.supply.no_point"
 msgstr "没有补给点"
+
+msgid "letter.supply.no_town_cut"
+msgstr "{town}的存粮够接替，但道路被切断了。"
+
+msgid "letter.supply.no_town_far"
+msgstr "后方没有别的城镇在补给车队能到的范围内。"
+
+msgid "letter.supply.no_town_small"
+msgstr "后方没有城镇有足够的存粮接替。"
 
 msgid "letter.supply.opened"
 msgstr "{town}的大车已抵达{regiment}。"
@@ -20541,6 +20638,14 @@ msgstr "{town}的存粮已空：驻军改由{from}供给。"
 
 msgid "letter.supply.town_low"
 msgstr "{town}只能再供给{regiment} {days_as_days}。"
+
+msgid "letter.supply.town_low_many"
+msgid_plural "letter.supply.town_low_many"
+msgstr[0] "{town}供着 {n} 个军团，存粮只够再吃 {days_as_days}。"
+
+msgid "letter.supply.town_low_many_today"
+msgid_plural "letter.supply.town_low_many_today"
+msgstr[0] "{town}供着 {n} 个军团，存粮已撑不到明天。"
 
 msgid "letter.text.beside_parted"
 msgstr "{items}。到{date}为止（含当日），原先同营的叛军不会攻击他们。"
@@ -20568,6 +20673,9 @@ msgstr "{reason}（{change_signed}）"
 
 msgid "letter.text.kin_let_go"
 msgstr "国王扣住{character}，为的是牵制那一党。如今那一党已经散了，扣着人再没有用处，看守都撤了。"
+
+msgid "letter.text.learned"
+msgstr "{thing}。工夫下足了，最后一笔金也花出去了；从今天起，王国用得上它了。"
 
 msgid "letter.text.person"
 msgstr "{character}"
@@ -20649,6 +20757,9 @@ msgstr "{character}获释"
 
 msgid "letter.title.king_report"
 msgstr "战报"
+
+msgid "letter.title.learned"
+msgstr "学成了：{thing}"
 
 msgid "letter.title.levy_ended"
 msgstr "元帅：{town}的征召已终止"
@@ -21968,6 +22079,15 @@ msgstr "{law_label}已是：{value_word_lower}"
 msgid "order.refused.law_unknown"
 msgstr "没有这条法律：{law_id}"
 
+msgid "order.refused.learning_chosen"
+msgstr "这一项王国已经选定了：{thing}"
+
+msgid "order.refused.learning_tier"
+msgstr "{dev_axis}要先达到 {score}"
+
+msgid "order.refused.learning_unknown"
+msgstr "没有这样一门技艺"
+
 msgid "order.refused.lender_short"
 msgstr "{lender}最多只能借出 {gold} 金"
 
@@ -22036,6 +22156,12 @@ msgstr "议事会里没有这个席位"
 
 msgid "order.refused.no_tribute"
 msgstr "并未向{kingdom}纳贡"
+
+msgid "order.refused.none_draw_on"
+msgstr "没有您的军团靠{town}供给。"
+
+msgid "order.refused.not_drawing"
+msgstr "{regiment}已不再靠{town}供给。"
 
 msgid "order.refused.punish_bad_mode"
 msgstr "对廷臣可以当众训斥、关进牢房，或者流放"
@@ -23172,6 +23298,12 @@ msgstr "国王安全撤离；战斗照常继续"
 msgid "outcome.king.withdraws_from_battle"
 msgstr "国王安全撤出战斗"
 
+msgid "outcome.learning.begun"
+msgstr "{thing}：{days} 天后学成"
+
+msgid "outcome.learning.paid"
+msgstr "{thing}的花费"
+
 msgid "outcome.levy.drilled"
 msgstr "新征召兵操练完毕"
 
@@ -23284,6 +23416,14 @@ msgstr[0] "一名密探前往{place}；约 {n} 天"
 
 msgid "outcome.spy.rumours_answered"
 msgstr "流言已悄悄平息"
+
+msgid "outcome.supply.town_change"
+msgid_plural "outcome.supply.town_change"
+msgstr[0] "{n} 个军团改由{town}供给"
+
+msgid "outcome.supply.town_change_paid"
+msgid_plural "outcome.supply.town_change_paid"
+msgstr[0] "为 {n} 个军团签发凭令、派出信使"
 
 msgid "outcome.supply.wagons_leave"
 msgstr "{regiment}的大车离开{town}，需 {days_as_days}"

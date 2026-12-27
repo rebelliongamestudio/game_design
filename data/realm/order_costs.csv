@@ -32,6 +32,7 @@ GOODS_GIVE,gold:-1:the carters' pay,1,
 TREASURY_GIFT,none,0,the gift itself is the cost: the land his own gold could have bought
 ROYAL_RELIEF,none,0,the relief itself is the cost: its gold
 TOWN_WALL,none,0,the wall itself is the cost: its gold
+REALM_LEARN,none,0,the learning itself is the cost: its gold
 MANOR_RUSH,gold:-1:the foreman's bonus,1,
 ARMY_MARCH,gold:-2:the column's provisions on the road,1,a regiment on the march eats off the chest
 KING_MOVE,gold:-1:the king's road provisions,1,one journey order carries its explicit provisioning cost
@@ -45,6 +46,7 @@ GOVERNOR_SET,gold:-2:the chancery's letters of appointment,1,the passed-over gov
 LEDGER_AUDIT,gold:-15:the clerks' fees,1,the audited governor's goodwill is charged by the order itself
 TRADE_ROUTE_SET,gold:-2:the harbour-masters' letters,1,the guildmaster's goodwill is charged by the order itself
 SUPPLY_POINT_SET,gold:-1:the quartermaster's warrant to the town,1,the courier's fee is the courier_kinds ordinary row
+SUPPLY_TOWN_CHANGE,none,0,"a warrant and a courier for each regiment, charged by SupplyRelief.gold_of at the price of SUPPLY_POINT_SET"
 SUPPLY_POINT_CLEAR,gold:-1:the quartermaster's letter recalling the wagons,1,
 SUPPLY_CARRY_SET,gold:-1:the wagon-master's tally,1,
 ARMY_SEAT,gold:-1:the change of the watch,1,

@@ -143,6 +143,8 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 			return ActionValidators.validate_stance(data, req, state)
 		"SUPPLY_POINT_SET", "SUPPLY_POINT_CLEAR", "SUPPLY_CARRY_SET":
 			return ActionValidators.validate_supply(data, req, state)
+		SupplyRelief.ORDER:
+			return SupplyRelief.refusal(data, state, req)
 		"LAW_SET":
 			return ActionValidators.validate_law(data, req, state)
 		"GOVERNOR_SET":
@@ -323,9 +325,16 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 			var why := TownWalls.refusal(data, state, String(req.params.get("town", "")))
 			if not Msg.is_ok(why):
 				return why
-			var price := int(data.bal("town_wall_gold"))
+			var price := TownWalls.price(data, state)
 			if Purses.available_gold(state) < price + needs:
 				return Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": price})
+		Learnings.ORDER:
+			var not_open := Learnings.refusal(data, state, str(req.params.get("learning", "")))
+			if not Msg.is_ok(not_open):
+				return not_open
+			var asked := data.learnings[str(req.params["learning"])].gold
+			if Purses.available_gold(state) < asked + needs:
+				return Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": asked})
 		"ROYAL_RELIEF":
 			var relief := int(data.bal("relief_gold"))
 			if Purses.available_gold(state) < relief + needs:
@@ -781,17 +790,10 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			var code := String(req.params["regiment"])
 			_send_courier(state, effects, code, CourierOrder.new("ARMY_SEAT"), Msg.make("outcome.carry.seat"))
 		"SUPPLY_POINT_SET":
-			var code := String(req.params["regiment"])
-			var town := String(req.params["town"])
-			var order := CourierOrder.Supply.new("SUPPLY_POINT_SET", town, int(req.params["rate"]))
-			var sent := _send_supply(state, effects, code, order, town, bool(req.params.get("with_column", false)),
-				Msg.make("outcome.carry.supply_warrant", {"town": town}),
-				Msg.make("outcome.carry.to_town_warrant", {"town": town}))
-			if sent.obeyed == null:
-				SupplyLines.order_set(state, code, town, int(req.params["rate"]), sent.order_id)
-			elif not sent.obeyed.set_out.is_empty():
-				effects.append(Effect.Note.new("army", Msg.make("outcome.supply.wagons_leave",
-					{"regiment": code, "town": town, "days": int(sent.obeyed.set_out["days"])})))
+			__send_supply_point(state, effects, String(req.params["regiment"]), String(req.params["town"]),
+				int(req.params["rate"]), bool(req.params.get("with_column", false)))
+		SupplyRelief.ORDER:
+			__change_supply_town(state, effects, String(req.params["town"]), req.params["regiments"])
 		"SUPPLY_POINT_CLEAR":
 			var code := String(req.params["regiment"])
 			var town := SupplyLines.town_of(state, code)
@@ -964,9 +966,11 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			effects.append_array(LordGoods.give(data, state, req))
 		"TOWN_WALL":
 			var town := String(req.params["town"])
-			_apply(state, effects, "treasury", -data.bal("town_wall_gold"), Msg.make("outcome.wall.paid", {"town": town}))
+			_apply(state, effects, "treasury", -float(TownWalls.price(data, state)), Msg.make("outcome.wall.paid", {"town": town}))
 			TownWalls.begin(data, state, town)
 			effects.append(Effect.Note.new("town", Msg.make("outcome.wall.begun", {"town": town, "days": state.town_walls[town].days})))
+		Learnings.ORDER:
+			effects.append_array(__learn(state, data.learnings[str(req.params["learning"])]))
 		"ROYAL_RELIEF":
 			_apply(state, effects, "treasury", -data.bal("relief_gold"), Msg.make("outcome.relief.paid"))
 			_apply(state, effects, "peasant_contentment", data.bal("relief_contentment"), Msg.make("outcome.relief.thanked"))
@@ -1071,6 +1075,17 @@ static func _apply(state: GameState, effects: Array[Effect], metric: String, del
 	Purses.move(state, metric, delta, reason, true)
 	effects.append(Change.OfMetric.new(metric, delta, reason))
 
+## The realm begins to learn `thing`: its gold, the work, and what the realm's other score loses.
+func __learn(state: GameState, thing: LearningRule) -> Array[Effect]:
+	var effects: Array[Effect] = []
+	_apply(state, effects, "treasury", -float(thing.gold), Msg.make("outcome.learning.paid", {"thing": thing.named()}))
+	var leaned := Learnings.begin(data, state, thing.code)
+	effects.append(Effect.Note.new("realm", Msg.make("outcome.learning.begun", {"thing": thing.named(), "days": thing.days})))
+	if leaned != null:
+		effects.append(Change.OfMetric.new(thing.other_axis(), leaned.delta, leaned.reason))
+	return effects
+
+
 ## An order that rides: one
 ## courier from the capital, his fee a ledger line, and the army line saying
 ## when he should get there. The regiment is untouched until he does.
@@ -1094,6 +1109,32 @@ func _send_courier(state: GameState, effects: Array[Effect], code: String, order
 		Msg.make("outcome.courier.fee", {"regiment": code}))
 	effects.append(Effect.Note.new("army", Msg.make("outcome.courier.rides", {"regiment": code, "what": what, "n": days})))
 	return sent
+
+## One regiment's supply point: the town that is to feed it, at a load of `rate`.
+func __send_supply_point(state: GameState, effects: Array[Effect], code: String, town: String, rate: int, with_column: bool) -> void:
+	var order := CourierOrder.Supply.new("SUPPLY_POINT_SET", town, rate)
+	var sent := _send_supply(state, effects, code, order, town, with_column,
+		Msg.make("outcome.carry.supply_warrant", {"town": town}),
+		Msg.make("outcome.carry.to_town_warrant", {"town": town}))
+	if sent.obeyed == null:
+		SupplyLines.order_set(state, code, town, rate, sent.order_id)
+	elif not sent.obeyed.set_out.is_empty():
+		effects.append(Effect.Note.new("army", Msg.make("outcome.supply.wagons_leave",
+			{"regiment": code, "town": town, "days": int(sent.obeyed.set_out["days"])})))
+
+
+## SUPPLY_TOWN_CHANGE: each regiment gets the supply point it would get by an order of its own, a warrant and a
+## courier each, told in two lines and not in two a regiment.
+func __change_supply_town(state: GameState, effects: Array[Effect], town: String, regiments: Array) -> void:
+	var gold := SupplyRelief.gold_of(data, state, regiments)
+	var warrants := OrderCost.gold_of(data, "SUPPLY_POINT_SET") * regiments.size()
+	var each: Array[Effect] = []
+	_apply(state, each, "treasury", -warrants, Msg.make("outcome.supply.town_change_paid", {"n": regiments.size(), "town": town}))
+	for code: String in regiments:
+		__send_supply_point(state, each, code, town, SupplyLines.line(state, code).rate, false)
+	effects.append(Change.OfMetric.new("treasury", -float(gold), Msg.make("outcome.supply.town_change_paid", {"n": regiments.size(), "town": town})))
+	effects.append(Effect.Note.new("army", Msg.make("outcome.supply.town_change", {"n": regiments.size(), "town": town})))
+
 
 ## A supply order's courier: with the column's own when one waits to set out
 ## for it (CourierSystem.joinable) or `with_column` asks for one (the march's

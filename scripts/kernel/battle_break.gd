@@ -17,10 +17,10 @@ static func bring(battle: Battle, side: String, code: String) -> void:
 ## Whether `code`'s morale is too low to stand in a battle: it breaks on the day it is in one.
 static func worn(repo: DataRepository, state: GameState, code: String) -> bool:
 	var r := Units.record(state, code)
-	return (r.morale if r != null else 0) <= int(repo.bal("battle_break_morale"))
+	return (r.morale if r != null else 0) <= MilitaryQuality.break_morale(repo, state, code)
 
 
-## Breaks every unit still standing whose morale has fallen to `battle_break_morale`, or which has
+## Breaks every unit still standing whose morale has fallen to its MilitaryQuality.break_morale, or which has
 ## no fit man left, or which a fight of the day routed (`routed`): it leaves its cell and takes to
 ## the road. Returns them, sorted. One that already withdraws on an order does not break.
 static func settle(repo: DataRepository, state: GameState, battle: Battle, routed: Array[String] = []) -> Array[String]:

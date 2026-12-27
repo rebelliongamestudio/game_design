@@ -1502,6 +1502,10 @@ msgstr "Land"
 msgid "card.field.last_known_near"
 msgstr "Last known near"
 
+#. a house's page: what the college of arms adds to its regard
+msgid "card.field.learned"
+msgstr "Learned by the realm"
+
 msgid "card.field.loan"
 msgstr "Loan"
 
@@ -4658,6 +4662,9 @@ msgstr "The decree is sealed, and the couriers ride for every place that must ke
 msgid "council.template.outcome_levy_raise.any.0.text"
 msgstr "Sergeants drill the standing ranks on every green."
 
+msgid "council.template.outcome_realm_learn.any.0.text"
+msgstr "The chancery seals the order, and the first of the gold goes out the same day."
+
 msgid "council.template.outcome_recruit_courtier.any.0.text"
 msgstr "A page dusts the empty chair, and by evening somebody is sitting in it."
 
@@ -5511,6 +5518,9 @@ msgstr "Fulfill a prisoner agreement"
 msgid "data.action.realm_gift.label"
 msgstr "Send a gift of gold to a foreign realm"
 
+msgid "data.action.realm_learn.label"
+msgstr "Have the realm learn"
+
 msgid "data.action.recruit_courtier.label"
 msgstr "Fill a seat at the council"
 
@@ -5541,6 +5551,10 @@ msgstr "Withdraw a regiment's supply point"
 msgid "data.action.supply_point_set.label"
 msgstr "Give a regiment a supply point"
 
+#. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
+msgid "data.action.supply_town_change.label"
+msgstr "Change the town that supplies regiments"
+
 msgid "data.action.town_wall.label"
 msgstr "Wall a town"
 
@@ -5556,6 +5570,7 @@ msgstr "Set or end a tribute to a foreign realm"
 msgid "data.action.workshop_rate.label"
 msgstr "Set a war workshop's rate"
 
+#. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
 msgid "data.arc_stage.half_brother.1.reason"
 msgstr "the king was told that Duke Tomas has friends who talk"
 
@@ -5607,6 +5622,7 @@ msgstr "There is a plan to take the crown from you, and your brother is at the h
 msgid "data.arc_text.half_brother.grumbling.help.1.text"
 msgstr "He gathers people who hold something against you. Keep the lords and your ministers content, and keep the promises you have made to him."
 
+#. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
 msgid "data.arc_text.half_brother.grumbling.stands.1.text"
 msgstr "Your brother Duke Tomas still thinks that the crown should have been his, and he says so to the people he dines with. So far it is only talk."
 
@@ -6540,7 +6556,6 @@ msgstr "Who Stands In It"
 msgid "data.card_section.ground.label"
 msgstr "The Ground"
 
-#. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
 msgid "data.card_section.holding.label"
 msgstr "The Holding"
 
@@ -6583,6 +6598,7 @@ msgstr "The Town"
 msgid "data.card_section.trade.label"
 msgstr "Trade"
 
+#. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
 msgid "data.card_section.truth.label"
 msgstr "In Truth (Dev Mode)"
 
@@ -15610,6 +15626,50 @@ msgstr "the men wear the king's colours"
 msgid "data.law_effect.wear_badges.on.treasury.0.reason"
 msgstr "cloth for the badges: per 1,000 men under the law"
 
+#. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
+msgid "data.learning.bombard.label"
+msgstr "The Bombard"
+
+msgid "data.learning.college_of_arms.label"
+msgstr "The College of Arms"
+
+msgid "data.learning.couched_lance.label"
+msgstr "The Couched Lance"
+
+msgid "data.learning.knights_oath.label"
+msgstr "The Knights' Oath"
+
+msgid "data.learning.masons_school.label"
+msgstr "The Masons' School"
+
+msgid "data.learning.printing_house.label"
+msgstr "The Printing House"
+
+#. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
+msgid "data.learning_effect.bombard.unlock.bombard.reason"
+msgstr "the founders cast bombards for the crown"
+
+msgid "data.learning_effect.college_of_arms.house_regard.any.reason"
+msgstr "the college of arms keeps every house's name and shield"
+
+msgid "data.learning_effect.couched_lance.charge_permille.any.reason"
+msgstr "the horse ride with the lance couched"
+
+msgid "data.learning_effect.knights_oath.break_morale.any.reason"
+msgstr "the knights have sworn not to leave the field"
+
+msgid "data.learning_effect.masons_school.town_wall_days.any.reason"
+msgstr "the masons' school sends its own men"
+
+msgid "data.learning_effect.masons_school.town_wall_gold_permille.any.reason"
+msgstr "the masons' school sends its own men"
+
+msgid "data.learning_effect.printing_house.church_opinion.any.reason"
+msgstr "the printing house prints what the church would not"
+
+msgid "data.learning_effect.printing_house.legitimacy.any.reason"
+msgstr "the printing house carries the crown's word"
+
 msgid "data.ledger_action.builds.governor_set.0.label"
 msgstr "Give it to"
 
@@ -15748,7 +15808,6 @@ msgstr "Intelligence"
 msgid "data.ledger_lens.war.label"
 msgstr "War"
 
-#. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
 msgid "data.ledger_link.acquaintance.verb"
 msgstr "knows"
 
@@ -16067,6 +16126,7 @@ msgstr "saw"
 msgid "data.ledger_link.witnessed.verb_other"
 msgstr "saw {other}"
 
+#. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
 msgid "data.ledger_link.works.verb"
 msgstr "work"
 
@@ -19017,6 +19077,10 @@ msgstr "the Renaissance"
 msgid "development.reason.cavalry_upkeep"
 msgstr "{why} ({heads} horse)"
 
+#. {thing}: what the king chose on the other axis (The Bombard)
+msgid "development.reason.learning_chosen"
+msgstr "the realm chose to learn: {thing}"
+
 msgid "development.reason.ruler_favours"
 msgstr "{character} favours {dev_axis}"
 
@@ -20479,6 +20543,9 @@ msgstr "Why"
 msgid "letter.label.last_days"
 msgstr "The last arrives in (days)"
 
+msgid "letter.label.learned"
+msgstr "What the realm has learned"
+
 msgid "letter.label.left_field"
 msgstr "Left the field"
 
@@ -20532,6 +20599,14 @@ msgstr "Losses"
 
 msgid "letter.label.morale"
 msgstr "Morale"
+
+msgid "letter.label.next_town"
+msgstr "Next town"
+
+msgid "letter.label.next_town_rest"
+msgid_plural "letter.label.next_town_rest"
+msgstr[0] "The last one"
+msgstr[1] "The other {n}"
 
 msgid "letter.label.no_battle"
 msgstr "No battle"
@@ -20840,14 +20915,27 @@ msgstr "Storm {town}"
 msgid "letter.order.summon"
 msgstr "Summon House {house}"
 
+msgid "letter.order.supply_all"
+msgid_plural "letter.order.supply_all"
+msgstr[0] "Supply {n} regiment from {town}"
+msgstr[1] "Supply all {n} from {town}"
+
 msgid "letter.order.supply_from"
 msgstr "Supply from {town} at {times}×"
+
+msgid "letter.order.supply_hint"
+msgstr "A courier rides to each: {gold} gold in all. Until he arrives the old wagons keep rolling."
 
 msgid "letter.order.supply_more"
 msgstr "Send {regiment} more from {town}"
 
 msgid "letter.order.supply_regiment"
 msgstr "Supply {regiment} from {town}"
+
+msgid "letter.order.supply_some"
+msgid_plural "letter.order.supply_some"
+msgstr[0] "Supply {n} of them from {town}"
+msgstr[1] "Supply {n} of them from {town}"
 
 msgid "letter.order.supply_withdrawn"
 msgstr "Supply point withdrawn"
@@ -21019,8 +21107,28 @@ msgstr "{regiment} has under {days_as_days} of supplies ({fed})."
 msgid "letter.supply.low_all"
 msgstr "{regiments} have under {days_as_days} of supplies ({fed})."
 
+msgid "letter.supply.next_town_all"
+msgstr "{town} can feed them for {days_as_days}."
+
+msgid "letter.supply.next_town_one"
+msgstr "{town} can feed it for {days_as_days}."
+
+msgid "letter.supply.next_town_some"
+msgid_plural "letter.supply.next_town_some"
+msgstr[0] "{town} can feed {n} of them for {days_as_days}."
+msgstr[1] "{town} can feed {n} of them for {days_as_days}."
+
 msgid "letter.supply.no_point"
 msgstr "no supply point"
+
+msgid "letter.supply.no_town_cut"
+msgstr "{town} has the stores to take over, but its road is cut."
+
+msgid "letter.supply.no_town_far"
+msgstr "No other town lies behind them within reach of the wagons."
+
+msgid "letter.supply.no_town_small"
+msgstr "No town behind them has stores enough to take over."
 
 msgid "letter.supply.opened"
 msgstr "The wagons from {town} have reached {regiment}."
@@ -21039,6 +21147,16 @@ msgstr "{town}'s stores are empty: its regiments are fed from {from}."
 
 msgid "letter.supply.town_low"
 msgstr "{town} can feed {regiment} for only {days_as_days} more."
+
+msgid "letter.supply.town_low_many"
+msgid_plural "letter.supply.town_low_many"
+msgstr[0] "{town} feeds {n} regiment, and its stores last for only {days_as_days} more."
+msgstr[1] "{town} feeds {n} regiments, and its stores last them only {days_as_days} more."
+
+msgid "letter.supply.town_low_many_today"
+msgid_plural "letter.supply.town_low_many_today"
+msgstr[0] "{town} feeds {n} regiment, and its stores do not last another whole day."
+msgstr[1] "{town} feeds {n} regiments, and its stores do not last them another whole day."
 
 msgid "letter.supply.town_low_today"
 msgstr "{town} cannot feed {regiment} for another whole day."
@@ -21084,6 +21202,10 @@ msgstr "{reason} ({change_signed})"
 
 msgid "letter.text.kin_let_go"
 msgstr "The party the king held {character} against is no more. There is nobody left to hold them for, and the guards have been sent away."
+
+#. {thing}: the name of what was mastered (The Bombard)
+msgid "letter.text.learned"
+msgstr "{thing}. The work is done and the last of the gold is spent, and from today the realm has the use of it."
 
 msgid "letter.text.person"
 msgstr "{character}"
@@ -21175,6 +21297,10 @@ msgstr "{character} is free"
 
 msgid "letter.title.king_report"
 msgstr "Battle report"
+
+#. {thing}: the name of what was mastered (The Bombard)
+msgid "letter.title.learned"
+msgstr "Mastered: {thing}"
 
 msgid "letter.title.left_unpaid"
 msgstr "House {house} takes its unpaid men home"
@@ -21681,6 +21807,7 @@ msgstr "{name} Shire"
 msgid "map.province_form.tribe"
 msgstr "{name} Tribe"
 
+#. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
 msgid "map.realm.rebels.label"
 msgstr "Rebel Lords"
 
@@ -22564,6 +22691,17 @@ msgstr "{law_label} is already set to: {value_word_lower}"
 msgid "order.refused.law_unknown"
 msgstr "No such law: {law_id}"
 
+#. {thing}: the name of what was chosen (The Bombard)
+msgid "order.refused.learning_chosen"
+msgstr "The realm has made this choice already: {thing}"
+
+#. {dev_axis}: Renaissance or Chivalry; {score}: whole points
+msgid "order.refused.learning_tier"
+msgstr "{dev_axis} must come to {score} first"
+
+msgid "order.refused.learning_unknown"
+msgstr "There is no such thing for the realm to learn"
+
 msgid "order.refused.lender_empty"
 msgstr "{Lender} has no gold to lend"
 
@@ -22706,6 +22844,9 @@ msgstr "{regiment} has no one under arms to march"
 msgid "order.refused.no_workshop"
 msgstr "{manor} has no war workshop"
 
+msgid "order.refused.none_draw_on"
+msgstr "No regiment of yours draws on {town}."
+
 msgid "order.refused.none_idle"
 msgstr "None of the crown's men stand in the field for nothing"
 
@@ -22717,6 +22858,9 @@ msgstr "Every regiment of House {house}'s already serves you or is on its way; t
 
 msgid "order.refused.not_built"
 msgstr "Not yet possible: {action}"
+
+msgid "order.refused.not_drawing"
+msgstr "{regiment} no longer draws on {town}."
 
 msgid "order.refused.not_house_regiment"
 msgstr "{regiment} is not House {house}'s to send"
@@ -23856,6 +24000,14 @@ msgstr "the king withdraws safely; the battle continues unchanged"
 msgid "outcome.king.withdraws_from_battle"
 msgstr "the king withdraws safely from battle"
 
+#. {thing}: the name of what was chosen (The Bombard)
+msgid "outcome.learning.begun"
+msgstr "{thing}: mastered in {days} days"
+
+#. {thing}: the name of what was chosen (The Bombard)
+msgid "outcome.learning.paid"
+msgstr "{thing}: its price"
+
 msgid "outcome.levy.drilled"
 msgstr "fresh levies drilled"
 
@@ -23979,6 +24131,16 @@ msgid "outcome.summons.rides"
 msgid_plural "outcome.summons.rides"
 msgstr[0] "The summons rides to House {house}; about {n} day"
 msgstr[1] "The summons rides to House {house}; about {n} days"
+
+msgid "outcome.supply.town_change"
+msgid_plural "outcome.supply.town_change"
+msgstr[0] "{n} regiment is to be supplied from {town}"
+msgstr[1] "{n} regiments are to be supplied from {town}"
+
+msgid "outcome.supply.town_change_paid"
+msgid_plural "outcome.supply.town_change_paid"
+msgstr[0] "a warrant and a courier for {n} regiment"
+msgstr[1] "warrants and couriers for {n} regiments"
 
 msgid "outcome.supply.wagons_leave"
 msgstr "{regiment}'s wagons leave {town} and need {days_as_days}"

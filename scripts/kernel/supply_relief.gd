@@ -1,0 +1,271 @@
+class_name SupplyRelief
+extends RefCounted
+## The next town, when one that feeds supply lines runs low: which towns take over the regiments that draw
+## on it, and the one order that sends them all there (`ORDER`). Worked out when the king reads the Marshal's
+## letter (ArmyLetters), so it names the regiments and the stores as they are then. Nothing of it is kept.
+
+const ORDER := "SUPPLY_TOWN_CHANGE"  ## params: from, town, regiments; each keeps the load its line has
+
+
+## A town that takes over some of them.
+class Share:
+	extends RefCounted
+	var town := ""
+	var regiments: Array[String] = []
+	## How long its stores last with them and all who draw on it already.
+	var days := 0
+	var km := 0  ## their roads from it, added up
+
+
+class Plan:
+	extends RefCounted
+	var from := ""
+	## The largest share first.
+	var shares: Array[Share] = []
+	## Those no town can take, and why (a message).
+	var left: Array[String] = []
+	var why := {}
+
+
+## The most a town can do: how many regiments its stores feed were every road open and straight, and those roads.
+class Bound:
+	extends RefCounted
+	var town := ""
+	var n := 0
+	var km := 0
+
+
+## One search for the towns that take over from `from`. A road costs far more than all else here, so each is
+## looked for once, and only when its town may still be the best.
+class Search:
+	extends RefCounted
+	const TOO_FAR := -1
+	const CUT := -2
+
+	var __repo: DataRepository
+	var __state: GameState
+	var __foes: SupplyLines.Foes
+	var __towns: Array[String] = []
+	var __pledged: Dictionary[String, int] = {}  ## what the lines take from each town in a month
+	var __rate: Dictionary[String, int] = {}  ## the load each regiment's line has
+	var __least: Dictionary[String, int] = {}  ## what any town sends him in a month at the least: the road takes nothing
+	var __sent: Dictionary[String, Dictionary] = {}  ## town -> regiment -> what it sends him in a month, by an open road
+	var __away: Dictionary[String, Dictionary] = {}  ## town -> regiment -> km as the crow flies, of those the wagons might reach
+	var __km: Dictionary[String, Dictionary] = {}  ## town -> regiment -> km by road, TOO_FAR or CUT; the roads looked for
+
+	func _init(repo: DataRepository, state: GameState, from: String, regiments: Array[String]) -> void:
+		__repo = repo
+		__state = state
+		__pledged = SupplyRelief.pledged(repo, state, from)
+		var rear := KingSystem.rear(repo, state)
+		var km_px := float(MapCoords.metres_per_pack_px(repo)) / 1000.0
+		var most := repo.bal("supply_point_max_days") * repo.bal("supply_wagon_km_per_day")
+		for town: String in TownStores.realm_towns(repo, state):
+			if town != from:
+				__towns.append(town)
+				__away[town] = {}
+				__km[town] = {}
+				__sent[town] = {}
+		for code in regiments:
+			__rate[code] = SupplyLines.line(state, code).rate
+			__least[code] = SupplyLines.month_sent(repo, state, code, __rate[code], 0)
+			var at := Units.position_of(repo, state, Units.row(repo, code, state))
+			for town in __towns:
+				var px := MapManors.burg_px(repo, town)
+				var km := int(px.distance_to(at) * km_px)
+				if km <= most and not SupplyLines.is_ahead(repo, rear, at, px):
+					__away[town][code] = km
+
+	## The town that can feed the most of `waiting`, of two the nearer to them by road; null when none can feed one.
+	func best(waiting: Array[String]) -> Share:
+		var asked: Array[Bound] = []
+		for town in __towns:
+			var most := __at_most(town, waiting)
+			if most.n > 0:
+				asked.append(most)
+		asked.sort_custom(func(a: Bound, b: Bound) -> bool:
+			if a.n != b.n:
+				return a.n > b.n
+			return a.km < b.km if a.km != b.km else a.town < b.town)
+		var found: Share = null
+		for most in asked:
+			if found != null and (most.n < found.regiments.size() or (most.n == found.regiments.size() and most.km >= found.km)):
+				continue
+			var share := __share(most.town, waiting)
+			if not share.regiments.is_empty() and (found == null or share.regiments.size() > found.regiments.size() \
+					or (share.regiments.size() == found.regiments.size() and share.km < found.km)):
+				found = share
+		return found
+
+	## `share`'s regiments draw on its town from now on.
+	func take(share: Share) -> void:
+		for code in share.regiments:
+			__pledged[share.town] = int(__pledged.get(share.town, 0)) + int(__sent[share.town][code])
+
+	## Why no town takes over the regiments `left`, whose roads `best` has all looked for: a road the king can clear
+	## comes first, then stores he can fill, then that there is no other town.
+	func why(left: Array[String]) -> Dictionary:
+		var cut := ""
+		var nearest := 0
+		for town in __towns:
+			for code in left:
+				if __km[town].get(code, TOO_FAR) == CUT and (cut == "" or __away[town][code] < nearest):
+					cut = town
+					nearest = __away[town][code]
+		if cut != "":
+			return Msg.make("letter.supply.no_town_cut", {"town": cut})
+		for code in left:
+			for town in __towns:
+				if __away[town].has(code) and __road(town, code) != TOO_FAR:
+					return Msg.make("letter.supply.no_town_small")
+		return Msg.make("letter.supply.no_town_far")
+
+	func __holds(town: String, more: int) -> bool:
+		return TownStores.days_of_stock(__state, town, int(__pledged.get(town, 0)) + more) >= int(__repo.bal("supply_next_town_days"))
+
+	func __at_most(town: String, waiting: Array[String]) -> Bound:
+		var near := waiting.filter(func(code: String) -> bool: return __away[town].has(code))
+		var months: Array = near.map(func(code: String) -> int: return __least[code])
+		months.sort()
+		var out := Bound.new()
+		out.town = town
+		var units := 0
+		for month: int in months:
+			units += month
+			if not __holds(town, units):
+				break
+			out.n += 1
+		var away: Array = near.map(func(code: String) -> int: return __away[town][code])
+		away.sort()
+		for km: int in away.slice(0, out.n):
+			out.km += km
+		return out
+
+	## Those of `waiting` that `town` can feed by an open road, the nearest first.
+	func __share(town: String, waiting: Array[String]) -> Share:
+		var able := waiting.filter(func(code: String) -> bool: return __away[town].has(code) and __road(town, code) >= 0)
+		able.sort_custom(func(a: String, b: String) -> bool:
+			return __km[town][a] < __km[town][b] if __km[town][a] != __km[town][b] else a < b)
+		var out := Share.new()
+		out.town = town
+		var units := 0
+		for code: String in able:
+			if __holds(town, units + int(__sent[town][code])):
+				units += int(__sent[town][code])
+				out.regiments.append(code)
+				out.km += int(__km[town][code])
+		out.days = TownStores.days_of_stock(__state, town, int(__pledged.get(town, 0)) + units)
+		return out
+
+	func __road(town: String, code: String) -> int:
+		if not __km[town].has(code):
+			var road := SupplyLines.road_px(__repo, __state, code, town)
+			var km := SupplyLines.road_km(__repo, road)
+			if SupplyLines.wagon_days(__repo, km) > int(__repo.bal("supply_point_max_days")):
+				km = TOO_FAR
+			else:
+				if __foes == null:
+					__foes = SupplyLines.Foes.of(__repo, __state)
+				if not SupplyLines.siege_cut(__repo, __state, code, road).is_empty() \
+						or not SupplyLines.cut_point(__repo, __state, road, __foes).is_empty():
+					km = CUT
+				else:
+					__sent[town][code] = SupplyLines.month_sent(__repo, __state, code, __rate[code],
+						SupplyRoad.along(__repo, __state, code, town, road).loss_permille)
+			__km[town][code] = km
+		return __km[town][code]
+
+
+## Whether `town` can feed the lines that draw on it for fewer than supply_warn_town_days.
+static func runs_low(repo: DataRepository, state: GameState, town: String) -> bool:
+	var draw := 0
+	for code: String in state.supply_lines:
+		var line: SupplyLine = state.supply_lines[code]
+		if line.town == town and line.state == SupplyLines.FLOWING:
+			draw += SupplyLines.month_sent(repo, state, code, line.rate, SupplyRoad.of(repo, state, code).loss_permille)
+	return draw > 0 and TownStores.days_of_stock(state, town, draw) < int(repo.bal("supply_warn_town_days"))
+
+
+## The king's regiments whose open line draws on `town`, with no other town on its way to them.
+static func fed_by(repo: DataRepository, state: GameState, town: String) -> Array[String]:
+	var out: Array[String] = []
+	for code: String in state.supply_lines:
+		var line: SupplyLine = state.supply_lines[code]
+		if line.town == town and line.state == SupplyLines.FLOWING and line.pending == null \
+				and state.regiments.has(code) and HouseMen.is_kings(repo, state, code):
+			out.append(code)
+	out.sort()
+	return out
+
+
+## Who takes over the regiments that draw on `from`: the nearest town that can feed them all for
+## supply_next_town_days, else the one that can feed the most, and so on for the rest.
+static func plan(repo: DataRepository, state: GameState, from: String) -> Plan:
+	var out := Plan.new()
+	out.from = from
+	var waiting := fed_by(repo, state, from)
+	if waiting.is_empty():
+		return out
+	var search := Search.new(repo, state, from, waiting)
+	while not waiting.is_empty():
+		var share := search.best(waiting)
+		if share == null:
+			out.why = search.why(waiting)
+			break
+		out.shares.append(share)
+		search.take(share)
+		for code in share.regiments:
+			waiting.erase(code)
+	out.left = waiting
+	return out
+
+
+## The order that sends a share's regiments to its town, unchecked.
+static func order_of(from: String, share: Share) -> ActionRequest:
+	return ActionRequest.make(ORDER, {"from": from, "town": share.town, "regiments": share.regiments.duplicate()})
+
+
+## What the order takes from the treasury now: a warrant to the town and a courier for each regiment.
+static func gold_of(repo: DataRepository, state: GameState, regiments: Array) -> int:
+	var gold := 0
+	for code: String in regiments:
+		gold += int(OrderCost.gold_of(repo, "SUPPLY_POINT_SET")) + ActionValidators.fee_for(repo, state, code, false)
+	return gold
+
+
+## Why the order `req` cannot be given now, or Msg.ok().
+static func refusal(repo: DataRepository, state: GameState, req: ActionRequest) -> Dictionary:
+	var from := str(req.params.get("from", ""))
+	var town := str(req.params.get("town", ""))
+	var regiments: Variant = req.params.get("regiments", [])
+	if not regiments is Array or (regiments as Array).is_empty():
+		return Msg.make("order.refused.none_draw_on", {"town": from})
+	if not TownStores.is_realm_town(repo, state, town):
+		return Msg.make("order.refused.not_realm_town", {"town": town})
+	var drawing := fed_by(repo, state, from)
+	for code: Variant in regiments:
+		if not str(code) in drawing:
+			return Msg.make("order.refused.not_drawing", {"regiment": str(code), "town": from})
+		var why := SupplyLines.may_supply(repo, state, str(code), town)
+		if not Msg.is_ok(why):
+			return why
+	var gold := gold_of(repo, state, regiments)
+	if Purses.available_gold(state) < gold:
+		return Msg.make("order.refused.no_gold", {"action": repo.action_named(ORDER), "gold": gold})
+	return Msg.ok()
+
+
+## What the lines take from each town but `from` in a month, one that is to change counted at its new town.
+static func pledged(repo: DataRepository, state: GameState, from: String) -> Dictionary[String, int]:
+	var out: Dictionary[String, int] = {}
+	for code: String in state.supply_lines:
+		if Units.row(repo, code, state) == null:
+			continue
+		var line: SupplyLine = state.supply_lines[code]
+		var town := line.pending.town if line.pending != null else line.town
+		if town == from:
+			continue
+		var road := SupplyRoad.along(repo, state, code, town, SupplyLines.road_px(repo, state, code, town))
+		out[town] = int(out.get(town, 0)) + SupplyLines.month_sent(repo, state, code,
+			line.pending.rate if line.pending != null else line.rate, road.loss_permille)
+	return out

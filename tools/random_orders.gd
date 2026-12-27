@@ -107,6 +107,14 @@ func params_of(code: String, state: GameState) -> Dictionary:
 			var open := SupplyLines.mark_ahead(repo, state, unit, SupplyLines.eligibility(repo, state, unit))
 			return {"regiment": unit, "rate": of(Array(SupplyLines.RATES)),
 				"town": of(open.keys().filter(func(t: String) -> bool: return Msg.is_ok(open[t])))}
+		SupplyRelief.ORDER:
+			var from := SupplyLines.town_of(state, unit)
+			var feeding := state.supply_lines.keys().filter(func(c: String) -> bool: return SupplyLines.state_of(state, c) == SupplyLines.FLOWING)
+			if not feeding.is_empty():
+				from = SupplyLines.town_of(state, of(feeding))
+			var plan := SupplyRelief.plan(repo, state, from)
+			return SupplyRelief.order_of(from, of(plan.shares)).params if not plan.shares.is_empty() \
+				else {"from": from, "town": of(TownStores.realm_towns(repo, state)), "regiments": [unit]}
 		"SUPPLY_CARRY_SET": return {"regiment": unit, "days": (of(repo.army_carry_loads) as CarryLoad).days}
 		"SPY_SEND": return {"x": pack.x, "y": pack.y}
 		"PRISONER_PROPOSE": return __proposal(state, id)
@@ -129,6 +137,7 @@ func params_of(code: String, state: GameState) -> Dictionary:
 		"GOODS_SELL": return {"pool": of(["strategic", "civil"]), "gold": rng.randi_range(10, 400), "from": of(["crown", "lord"])}
 		"ROYAL_RELIEF": return {}
 		"TOWN_WALL": return {"town": of(towns)}
+		Learnings.ORDER: return {"learning": of(repo.learnings.keys())}
 		"TREASURY_GIFT": return {"gold": rng.randi_range(10, 1000)}
 		"GOODS_GIVE": return {"gold": rng.randi_range(10, 1000), "to": of(["people", "town"]), "town": of(towns)}
 		"DUES_PRESS", "DUES_FORGIVE", "HOUSE_SUMMON", "HOUSE_SEND_HOME": return {"house": of(state.houses.keys())}

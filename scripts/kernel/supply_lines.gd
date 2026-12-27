@@ -136,12 +136,23 @@ static func wagon_days(repo: DataRepository, km: int) -> int:
 ## (a message, order.refused.supply_too_far).
 static func eligibility(repo: DataRepository, state: GameState, code: String) -> Dictionary:
 	var out: Dictionary = {}
-	var max_days := int(repo.bal("supply_point_max_days"))
 	for town: String in TownStores.realm_towns(repo, state):
-		var days := wagon_days(repo, road_km(repo, road_px(repo, state, code, town)))
-		out[town] = Msg.ok() if days <= max_days else Msg.make("order.refused.supply_too_far",
-			{"town": town, "days": days, "max": max_days})
+		out[town] = __in_reach(repo, state, code, town)
 	return out
+
+
+## Msg.ok() when the wagons of `town` reach `code` within supply_point_max_days, else why not.
+static func __in_reach(repo: DataRepository, state: GameState, code: String, town: String) -> Dictionary:
+	var max_days := int(repo.bal("supply_point_max_days"))
+	var days := wagon_days(repo, road_km(repo, road_px(repo, state, code, town)))
+	return Msg.ok() if days <= max_days else Msg.make("order.refused.supply_too_far",
+		{"town": town, "days": days, "max": max_days})
+
+
+## Whether the one realm town `town` may supply `code` where it stands: near enough and not ahead of it
+## (`eligibility` and `mark_ahead` for one town); Msg.ok() or why not.
+static func may_supply(repo: DataRepository, state: GameState, code: String, town: String) -> Dictionary:
+	return mark_ahead(repo, state, code, {town: __in_reach(repo, state, code, town)})[town]
 
 
 ## The towns that may supply `code` on a march to `dest_px`: those the
