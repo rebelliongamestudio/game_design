@@ -135,7 +135,7 @@ func test_the_sky_and_sun_are_the_scenes() -> void:
 	var sky := v.get_node("Viewport/World/Environment") as Map3DSky
 	var env := sky.environment
 	assert_ne(env, authored, "the view's own copy")
-	assert_between(env.ambient_light_energy, 0.0, 1.0, "the sky fills the shadows by the hour (Map3DSky.stand)")
+	assert_ne(env.sky.sky_material, authored.sky.sky_material, "and of the light in it, which goes by the hour (Map3DSky.stand)")
 	assert_eq(int(env.tonemap_mode), int(authored.tonemap_mode))
 	# depth haze: the fog follows the camera's distance
 	assert_eq(env.fog_mode, Environment.FOG_MODE_DEPTH)

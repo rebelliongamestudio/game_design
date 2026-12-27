@@ -60,6 +60,14 @@ faction_join_commitment,40,the commitment a person drawn in begins with
 faction_leave_commitment,25,a member below this leaves; the leader never does
 faction_join_max_loyalty,45,only a person of at most this loyalty is drawn in
 faction_join_min_ambition,45,only a person of at least this ambition is drawn in
+grievance_months,12,how many months back a minister counts what the king's decisions did to him on one axis (Grievances)
+grievance_max_opinion,0,nobody whose opinion of the king is above this stands up for a grievance
+grievance_lean,20,somebody without a seat shares a grievance only if his own views lie that way by so much
+faction_found_from_tick,17,no faction forms by itself before this month: its petition would come among the scenes of the Duke's party
+faction_found_max_loyalty,50,only a minister of at most this loyalty founds a faction by himself (FactionFounding)
+faction_found_min_ambition,45,only a minister of at least this ambition does
+faction_found_commitment,55,how far those who found one will go for it at first
+faction_found_peace_opinion,15,a faction that formed by itself is over when its leader thinks this well of the king
 faction_men_per_point,400,a member's house adds a point of weight for so many living men of its regiments
 faction_title_family,3,the weight of a title: a person of the king's family
 faction_title_relative,4,the weight of a title: a person of the king's blood
@@ -121,3 +129,11 @@ free_legitimacy,-1,what letting a prisoner go moves the crown's legitimacy by: i
 free_opinion,15,what the one let go thinks of the king
 feud_tie,-60,"the feud of the punished one's kin: their tie to the king falls to this at least, and no month heals it"
 feud_opinion,-20,and what they think of the king
+deed_from_months,6,"the months after a deed of the king's before a councillor lets fall a word about it (Remarks)"
+deed_until_months,24,and after which nobody does any more
+deed_rest_months,3,"the months from one such word to the next, whoever says it"
+deed_most_remarks,2,"how often one deed is spoken of, each time by somebody else"
+deed_least_dead,60,"(tune) a battle with fewer dead than this is no deed: of a lost one the crown's own, of a won one both sides'"
+deed_size_land,400,"what a town or a province lost or taken weighs beside a battle, in its dead: the largest deed is spoken of first"
+deed_size_person,150,as deed_size_land for somebody put in a cell or sent into exile
+deed_size_story,40,and for a fact of the story (the wax money stopped)

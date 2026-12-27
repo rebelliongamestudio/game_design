@@ -1,0 +1,144 @@
+class_name Deeds
+extends RefCounted
+## What the king did that his councillors still speak of months later (COUNCIL_SYSTEM.md, "Deeds
+## remembered"; Remarks says when and by whom). A battle, a town and a province are read from the
+## records that date them: the reports he has, GameState.town_losses, town_takes, territory_log. An
+## arrest, an exile and a fact of the story have no date of their own and are noted as they happen
+## (GameState.deeds).
+
+const BATTLE_LOST := "battle_lost"
+const BATTLE_WON := "battle_won"
+const LAND_LOST := "land_lost"
+const LAND_GAINED := "land_gained"
+const IMPRISONED := "imprisoned"
+const EXILED := "exiled"
+## A row of templates.csv about a deed: `deed_<kind>_<who says it>`.
+const LINE := "deed_%s_"
+
+
+## One thing done, and what its line may name.
+class Deed extends RefCounted:
+	var id := ""       ## what tells it from every other
+	var kind := ""     ## one of the above, or the story's flag
+	var tick := 0      ## the month it was done
+	var size := 0      ## what it weighs beside the others: the dead of a battle, else deed_size_*
+	var seat := ""     ## the council seat the exiled left empty; "" for none
+	var params := {}   ## the line's: `place`, `dead`, `character`
+
+	func _init(p_id: String, p_kind: String, p_tick: int, p_size: int, p_params: Dictionary) -> void:
+		id = p_id
+		kind = p_kind
+		tick = p_tick
+		size = p_size
+		params = p_params
+
+
+## Writes down that `kind` was done to `about` this month; `seat` is the one it left empty.
+static func note(state: GameState, kind: String, about: String, seat := "") -> void:
+	ChangeLog.add(state.deeds, Change.Entry.of(state.tick, about, kind, "").between(seat, ""))
+
+
+## A fact the story sets down is a deed when somebody has a line about it.
+static func note_flag(repo: DataRepository, state: GameState, flag: String) -> void:
+	if not flag in state.event_state.flags \
+			and repo.templates.any(func(row: TemplateLine) -> bool: return row.key.begins_with(LINE % flag)):
+		note(state, flag, flag)
+
+
+## Every deed that still holds, the largest first, of two as large the newest: a town won back is
+## lost no longer, and one let go sits in no cell.
+static func standing(repo: DataRepository, state: GameState) -> Array[Deed]:
+	var out := __battles(repo, state)
+	out.append_array(__towns(repo, state))
+	out.append_array(__provinces(repo, state))
+	out.append_array(__noted(repo, state))
+	out.sort_custom(func(a: Deed, b: Deed) -> bool:
+		if a.size != b.size:
+			return a.size > b.size
+		return a.tick > b.tick if a.tick != b.tick else a.id < b.id)
+	return out
+
+
+## The battles the king has a report of, but for the small ones: a lost one weighs its own dead, a
+## won one the foe's too, as few as he can be sure of.
+static func __battles(repo: DataRepository, state: GameState) -> Array[Deed]:
+	var out: Array[Deed] = []
+	var heard := {}
+	for report in state.king_state.battle_reports:
+		var told := report.details
+		if told == null or heard.has(told.battle_id) or told.participants.is_empty() or not told.outcome.winner in Battle.SIDES:
+			continue
+		heard[told.battle_id] = true
+		var won := told.outcome.winner == told.participants[0].side
+		var own := told.personnel.own.dead
+		var dead := own + told.personnel.enemy.dead.lo if won else own
+		if dead >= int(repo.bal("deed_least_dead")):
+			out.append(Deed.new("battle:%d" % told.battle_id, BATTLE_WON if won else BATTLE_LOST,
+				Calendar.tick_of_day(told.end_day), dead, {"place": __field(repo, state, told), "dead": Msg.grouped(own)}))
+	return out
+
+
+## Where a battle was as people say it: the town, else the manor whose land it was.
+static func __field(repo: DataRepository, state: GameState, told: KingReport.Told) -> Variant:
+	if told.outcome.town != "":
+		return repo.burg_label(told.outcome.town)
+	var record: BattleRecord = state.battle_records.get(str(told.battle_id))
+	if record != null and record.place_x_m != null:
+		var cell := MapEconomy.cell_at(repo, MapCoords.metres_to_pack(repo, Vector2i(record.place_x_m, record.place_y_m)))
+		if MapManors.is_manor(repo, cell):
+			return MapManors.label_of(repo, cell)
+	return told.place
+
+
+static func __towns(repo: DataRepository, state: GameState) -> Array[Deed]:
+	var ours := repo.resolve_realm("player_realm")
+	var out: Array[Deed] = []
+	for town: String in state.occupations:
+		var taken := state.occupations[town].occupier == ours
+		var log: Array = state.town_takes if taken else state.town_losses
+		var day := -1
+		for once: TownTake in log:
+			if once.town == town:
+				day = maxi(day, once.day)
+		if day >= 0:
+			out.append(__land(repo, LAND_GAINED if taken else LAND_LOST, town, day, repo.burg_label(town)))
+	return out
+
+
+## The provinces gone over to somebody else that have not come home.
+static func __provinces(repo: DataRepository, state: GameState) -> Array[Deed]:
+	var ours := repo.resolve_realm("player_realm")
+	var out: Array[Deed] = []
+	for province: String in state.province_owner:
+		var moved := ChangeLog.last(state.territory_log, province)
+		if moved != null and moved.from == ours and moved.to != ours:
+			out.append(__land(repo, LAND_LOST, province, Calendar.absolute_day(moved.tick),
+				Msg.make("words.province", {"province": province})))
+	return out
+
+
+static func __land(repo: DataRepository, kind: String, code: String, day: int, place: Variant) -> Deed:
+	return Deed.new("%s:%s:%d" % [kind, code, day], kind, Calendar.tick_of_day(day), int(repo.bal("deed_size_land")), {"place": place})
+
+
+## Those noted in GameState.deeds, the last time each was done.
+static func __noted(repo: DataRepository, state: GameState) -> Array[Deed]:
+	var out: Array[Deed] = []
+	for entry in state.deeds:
+		if entry != ChangeLog.last(state.deeds, entry.about) or not __holds(state, entry):
+			continue
+		var of_person := entry.kind in [IMPRISONED, EXILED]
+		var deed := Deed.new("%s:%s:%d" % [entry.kind, entry.about, entry.tick], entry.kind, entry.tick,
+			int(repo.bal("deed_size_person" if of_person else "deed_size_story")), {"character": entry.about} if of_person else {})
+		deed.seat = entry.from
+		out.append(deed)
+	return out
+
+
+static func __holds(state: GameState, entry: Change.Entry) -> bool:
+	match entry.kind:
+		IMPRISONED:
+			return Punishments.in_a_cell(state, entry.about)
+		EXILED:
+			return not FactionSystem.at_court(state, entry.about) and not MilitaryIndex.is_dead(state, entry.about)
+	return entry.kind in state.event_state.flags

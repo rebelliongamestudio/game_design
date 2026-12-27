@@ -3,9 +3,9 @@ class_name Map3DSky
 extends WorldEnvironment
 ## The 3D map's sky, light and grade (scenes/map3d/map3d_world.tscn's
 ## Environment: the look is edited in the editor). The
-## look itself — the procedural sky's colours, the ambient light, the
+## look itself — the sky the camera sees (map_sky.gdshader), the
 ## tonemap, SSAO / SSIL / glow and their strengths, the colour grade and its
-## warm curve, the fog's colour and aerial haze — is the Environment
+## warm curve — is the Environment
 ## resource, scenes/map3d/world_environment.tres; its ssao / ssil / glow
 ## switches are the look's own, and a graphics tier can only take them away.
 ## What follows the camera is here: the haze is DEPTH fog clear to
@@ -16,15 +16,19 @@ extends WorldEnvironment
 ## wide).
 
 @export_group("By the hour")
-## The ambient light and the haze by day, with the sun low, and by night: the colour, and
-## in ambient_energy x day, y low sun, z night.
-@export var ambient_day := Color(0.74, 0.84, 1.0)
-@export var ambient_low := Color(0.84, 0.74, 0.86)
-@export var ambient_night := Color(0.34, 0.5, 1.0)
-@export var ambient_energy := Vector3(0.38, 0.72, 0.85)
-@export var haze_day := Color(0.6, 0.7, 0.88)
-@export var haze_low := Color(0.93, 0.68, 0.5)
-@export var haze_night := Color(0.05, 0.08, 0.16)
+## The light that fills the shadows and the haze by day, with the sun low, and by night. The
+## light comes from two sides, the sky's from above and what the ground throws back from below
+## (map_sky.gdshader); in ambient_energy x day, y low sun, z night.
+@export var above_day := Color(0.79, 0.88, 1.0)
+@export var above_low := Color(0.86, 0.78, 0.94)
+@export var above_night := Color(0.36, 0.53, 1.0)
+@export var below_day := Color(0.78, 0.75, 0.66)
+@export var below_low := Color(0.78, 0.62, 0.6)
+@export var below_night := Color(0.27, 0.38, 0.68)
+@export var ambient_energy := Vector3(0.41, 0.7, 0.8)
+@export var haze_day := Color(0.458, 0.548, 0.671)
+@export var haze_low := Color(0.646, 0.514, 0.443)
+@export var haze_night := Color(0.105, 0.143, 0.187)
 ## How much colour the eye keeps, x day, y low sun, z night: by moonlight, little.
 @export var saturation := Vector3(1.0, 1.0, 0.78)
 ## What a thing that gives off colour of its own (water, far roads, clouds) keeps of it.
@@ -63,6 +67,7 @@ extends WorldEnvironment
 ## The resource's own effect switches, as authored (taken before a view makes
 ## its copy, so a tier taking one away never loses the author's choice).
 var authored := {}
+var __stood := INF  ## the sun's height the light was last set for
 
 
 func _ready() -> void:
@@ -83,16 +88,18 @@ func wants(effect: String) -> bool:
 
 ## Light the land as with the sun `up` degrees over the horizon (under 0: down).
 func stand(up: float) -> void:
-	if environment == null:
-		return
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = of_hour(up, ambient_day, ambient_low, ambient_night)
-	environment.ambient_light_energy = of_hour(up, Color(ambient_energy.x, 0, 0), Color(ambient_energy.y, 0, 0),
-		Color(ambient_energy.z, 0, 0)).r
+	if environment == null or up == __stood:
+		return  # each change of the sky has the engine draw its picture all round again
+	__stood = up
+	var sky := environment.sky.sky_material as ShaderMaterial
+	sky.set_shader_parameter(&"light_above", of_hour(up, above_day, above_low, above_night))
+	sky.set_shader_parameter(&"light_below", of_hour(up, below_day, below_low, below_night))
+	sky.set_shader_parameter(&"light_energy", of_hour(up, Color(ambient_energy.x, 0, 0), Color(ambient_energy.y, 0, 0),
+		Color(ambient_energy.z, 0, 0)).r)
 	environment.fog_light_color = of_hour(up, haze_day, haze_low, haze_night)
 	environment.adjustment_saturation = of_hour(up, Color(saturation.x, 0, 0), Color(saturation.y, 0, 0),
 		Color(saturation.z, 0, 0)).r
-	environment.background_energy_multiplier = own_light(up).get_luminance()
+	sky.set_shader_parameter(&"shine", own_light(up).get_luminance())
 
 
 ## The share of its own colour a self-lit surface keeps with the sun `up` degrees high.

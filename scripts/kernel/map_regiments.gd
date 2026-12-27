@@ -110,8 +110,8 @@ static func army_card(repo: DataRepository, code: String, state: GameState = nul
 					text = Msg.make("card.supply.riding", {"n": days})
 					tip = Msg.make("card.supply.riding_tip", {"town": from, "n": days})
 				SupplyLines.FLOWING:
-					var fee := SupplyLines.gold_words(SupplyLines.day_fee_milli(repo, state, code, road.town,
-						road.rate, road.length_km))
+					var fee := SupplyLines.gold_words(SupplyLines.day_fee_milli(repo, state, code,
+						road.rate, road.length_km, road.loss_permille))
 					@warning_ignore("integer_division")
 					var lost := road.loss_permille / 10
 					text = Msg.make("card.supply.from", {"town": from})   # the rate and the fee are the tooltip's (no 1.0× on the card)
@@ -133,7 +133,7 @@ static func army_card(repo: DataRepository, code: String, state: GameState = nul
 			card.stats.append(FactCard.Stat.new("army_morale", Msg.make("card.of_hundred", {"count": st.morale}), Msg.make("card.tip.morale", {"morale": st.morale})))
 		else:
 			# the stores' band (data/army/army_morale_bands.csv) is what morale is heading by
-			var band := ArmyStores.morale_band(repo, ArmyStores.supply_score(repo, st.supplies, use))
+			var band := ArmyStores.morale_band(repo, SupplyLines.heart_score(repo, state, code, st.supplies, use))
 			card.stats.append(FactCard.Stat.new("army_morale", Msg.make("card.of_hundred", {"count": st.morale}),
 				Msg.make("army.card.morale_tip", {"morale": st.morale, "band": band})))
 		var back := ArmySystem.wound_recovery(repo, ArmySystem.wounded_count(repo, state, code))
@@ -179,6 +179,7 @@ static func army_card(repo: DataRepository, code: String, state: GameState = nul
 		card.stats.append(FactCard.Stat.new("army_weather", Weather.label_of(repo, wx),
 			Msg.make("card.tip.weather_here", {"what": Weather.describe_kind(repo, wx)})))
 	__say_house(card, repo, state)
+	DevTruth.say_on(card, DevTruth.of_regiment(repo, state, code) + DevTruth.of_host(repo, state, code))
 	if state != null:
 		card.group = ArmyGroups.summary(repo, state, ArmyGroups.group_of(state, code))
 	return card
