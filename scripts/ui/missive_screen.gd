@@ -68,6 +68,8 @@ func _ready() -> void:
 	# ui_missive_desk_painting_aspect, recomputed live as the column changes.
 	%DeskPainting.resized.connect(_fit_desk_painting)
 	%Letter.resized.connect(_fit_desk_painting)
+	%Letter.resized.connect(__fit_orders)
+	%LetterOrders.minimum_size_changed.connect(__fit_orders)
 	visibility_changed.connect(func() -> void:
 		if visible:
 			refresh())
@@ -105,6 +107,16 @@ func _fit_desk_painting() -> void:
 	h = minf(h, most)
 	if not is_equal_approx(%DeskPainting.custom_minimum_size.y, h):
 		%DeskPainting.custom_minimum_size.y = h
+
+
+## The orders stand under the letter's lines, not at the end of them, so that nobody has to scroll to learn
+## what he is asked for: as tall as they are, up to ui_missive_orders_share of the desk's height, and the
+## rest scrolls.
+func __fit_orders() -> void:
+	var h := minf(%LetterOrders.get_combined_minimum_size().y, %Letter.size.y * session.kernel.data.bal("ui_missive_orders_share"))
+	%OrdersScroll.visible = %LetterOrders.get_child_count() > 0
+	if not is_equal_approx(%OrdersScroll.custom_minimum_size.y, h):
+		%OrdersScroll.custom_minimum_size.y = h
 
 
 ## The board alone, filling this control, for the WAR ROOM's easel: no
@@ -286,7 +298,7 @@ func _fill_desk() -> void:
 	_fill_orders(page.orders)
 
 
-## The letter's orders (MissiveBoard.Page), a button each below its facts on the same scroll, as a card's
+## The letter's orders (MissiveBoard.Page), a button each below its facts (__fit_orders), as a card's
 ## orders are drawn (MapDetailPanel._fill_orders): grey with the refusal as its
 ## tooltip when the kernel would refuse it now.
 func _fill_orders(offers: Array[OrderOffer]) -> void:
@@ -304,6 +316,8 @@ func _fill_orders(offers: Array[OrderOffer]) -> void:
 		b.tooltip_text = Words.text(data, state, offer.hint if offer.allowed() and not offer.hint.is_empty() else offer.error)
 		b.pressed.connect(func() -> void: _give_order(offer.request))
 		%LetterOrders.add_child(b)
+	%OrdersScroll.scroll_vertical = 0
+	__fit_orders()
 
 
 ## A letter's order: through the session to the kernel, which validates and

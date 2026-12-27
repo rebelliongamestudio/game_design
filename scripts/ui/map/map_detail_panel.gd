@@ -251,8 +251,24 @@ func follow(map: Map3DView) -> void:
 
 ## The card of a thing on the map, or a page; null hides the panel.
 func show_target(target: MapTarget) -> void:
+	__open(target, card_of(target))
+
+
+## A card opened by the player: at its head, unless it is the one that stands open (an order given from it
+## leaves him where he was).
+func __open(target: MapTarget, card: Variant) -> void:
 	__asked = null
-	__draw(target, card_of(target))
+	var stood: Variant = __subject(_card if _card != null else _line_card) if _open else null
+	__draw(target, card)
+	if stood == null or stood != __subject(card):
+		_scroll.scroll_vertical = 0
+
+
+## What a card is of, to tell one from another; null for no card.
+static func __subject(card: Variant) -> Variant:
+	if card is FactCard:
+		return [(card as FactCard).kind, (card as FactCard).code]
+	return [(card as LineCard).title] if card is LineCard else null
 
 
 ## What the panel shows of `target`, read from the state: a FactCard, for the king and a landmark a
@@ -290,8 +306,7 @@ func __draw(target: MapTarget, card: Variant) -> void:
 
 ## A card of plain lines, ready made.
 func show_lines(card: LineCard) -> void:
-	__asked = null
-	__draw(null, card)
+	__open(null, card)
 
 
 func __draw_lines(card: LineCard) -> void:
@@ -330,6 +345,7 @@ func show_list(title: String, entries: Array) -> void:
 		_lines.add_child(b)
 	_set_ask("")
 	_open_panel()
+	_scroll.scroll_vertical = 0
 
 
 ## The province card: full for the player's own land, basic abroad; "" hides.
@@ -384,16 +400,14 @@ func page_link(code: String, text: String, page: MapTarget, tip := "") -> Button
 		if page.kind == MapTarget.Kind.PERSON:
 			person_requested.emit(page.code)
 			return
-		show_target(page)
-		_scroll.scroll_vertical = 0)   # the new page from its top, however far down the link stood
+		show_target(page))
 	return b
 
 
 ## A card ready made (MapCards', RealmCards', FactionCards', CourierCard's, a regiment's);
 ## null hides the panel.
 func show_card(card: FactCard) -> void:
-	__asked = null
-	__draw(null, card)
+	__open(null, card)
 
 
 func __draw_facts(card: FactCard) -> void:
