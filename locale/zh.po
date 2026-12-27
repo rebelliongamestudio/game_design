@@ -6520,6 +6520,9 @@ msgstr "国王与兄长言归于好"
 msgid "data.chapter_arc.half_brother.10.reason"
 msgstr "国王与兄长仍在对峙"
 
+msgid "data.chapter_arc.half_brother.11.reason"
+msgstr "国王与兄长仍在对峙"
+
 msgid "data.chapter_arc.half_brother.2.reason"
 msgstr "Tomas 公爵起兵反对王室，被打败了"
 
