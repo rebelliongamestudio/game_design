@@ -26,6 +26,8 @@ var dossier: Control
 var view_revision := 0
 ## The token of the decision whose deployment the player is looking at, its notice put away: "" none.
 var __reviewed := ""
+## The token of the last decision whose deployment he looked at, the notice back or not.
+var __looked_at := ""
 ## The battle whose orders stand open: -1 none. A decision covers them until it is answered.
 var __ordering := -1
 
@@ -131,14 +133,16 @@ func __fit_encounter() -> void:
 		orders.place_over(map.get_global_rect())
 
 
-## "Review deployment": the notice is put away and the camera frames both lines. The decision still
-## waits, so the clock stays held; the strip's button brings the notice back.
+## "Review deployment": the notice and the talk are put away and the camera frames both lines. The decision
+## still waits, so the clock stays held; the strip's button brings the notice back, the council's handle the talk.
 func __on_deployment() -> void:
 	var decision: Dictionary = host.session.kernel.query(&"pending_decision")
 	if decision.is_empty():
 		return
 	__reviewed = String(decision["token"])
+	__looked_at = __reviewed
 	encounter.hide()
+	host.reign_screen().leave_council()
 	strip.review(true)
 	__look_at(int(decision["battle_id"]))
 
@@ -281,8 +285,12 @@ func __on_parley_read() -> void:
 	host.session.clock.set_speed(host.session.clock.resume_speed)
 
 
+## An answer to a decision. A battle whose deployment he looked at begins before him: its first day runs slowly.
 func __on_decision_selected(token: String, choice: String) -> DecisionReply:
 	var result: DecisionReply = await host.session.ask(&"resolve_battle_decision", [token, choice])
+	if token == __looked_at and result.is_ok():
+		__looked_at = ""
+		host.session.clock.watch_a_day()
 	if not host.session.kernel.query(&"pending_decision").is_empty():
 		show_decision(host.session.kernel.query(&"pending_decision"))
 		if result.status == DecisionReply.INVALID and panel.visible: panel.show_refusal(result.error)

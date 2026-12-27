@@ -175,11 +175,27 @@ static func decision(repo: DataRepository, state: GameState, pending: Dictionary
 	elif kind == BattleTacticChoice.KIND:
 		out = __tactics_view(repo, state, battle_id)
 	else:
-		out = DecisionView.Encounter.new()
+		out = __encounter_view(repo, state, battle_id)
 	out.token = String(pending.get("token", ""))
 	out.kind = kind
 	out.battle_id = battle_id
 	out.selected = String(pending.get("selected", ""))
+	return out
+
+
+static func __encounter_view(repo: DataRepository, state: GameState, battle_id: int) -> DecisionView.Encounter:
+	var out := DecisionView.Encounter.new()
+	var battle := Battle.by_id(state, battle_id)
+	var siege := Siege.at_town(state, battle.town) if battle != null and battle.town != "" else null
+	if siege == null:
+		return out
+	var ours := state.regiments.has(battle.att.units[0])
+	if ours != (siege.attacker == repo.resolve_realm("player_realm")):
+		return out   # those who attack are not those who besiege it
+	out.storm = Msg.make("battle.storm.ours" if ours else "battle.storm.theirs",
+		{"town": battle.town, "way": SiegeStorm.way_in(repo, state, siege)})
+	if ours:
+		out.odds = SiegeLetters.odds_words("battle.storm.odds", SiegeStorm.fought_odds(repo, state, battle))
 	return out
 
 
