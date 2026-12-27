@@ -77,7 +77,7 @@ func test_no_engines_cost_is_told_before_a_citadel() -> void:
 	siege.besiege([siege.near, siege.far])
 	siege.until_open()
 	Siege.edit_of(siege.state, Siege.of_town(siege.state, siege.town)).alloc = {"engines": 300}
-	var told := SiegeLetters.camp_lines(siege.repo, siege.state, Siege.of_town(siege.state, siege.town)).map(
+	var told := SiegeLetters.camp_lines(siege.repo, siege.state, siege.record()).map(
 		func(m: Dictionary) -> String: return Msg.key_of(m))
 	assert_has(told, "letter.siege.camp_state")
 	assert_does_not_have(told, "letter.siege.engines_cost")
