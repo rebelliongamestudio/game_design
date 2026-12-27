@@ -58,6 +58,15 @@ func test_a_capitalised_placeholder_opens_the_sentence() -> void:
 		"The building works keeps no books to audit")
 
 
+## "Rebel Lords' bows", and in the same words "Kelvarn's bows".
+func test_a_name_that_ends_in_s_takes_the_apostrophe_alone() -> void:
+	var told := func(realm: String) -> String:
+		return Words.say(repo, state, "letter.battle.scout_line", {"unit": "A", "foe": "B", "foe_arm": Msg.make("army.arm.archers"),
+			"realm": Msg.make(realm), "place": "C", "doing": "D", "men": 5})
+	assert_string_contains(told.call("map.realm.rebels.label"), "Rebel Lords' ")
+	assert_string_contains(Words.say(repo, state, "courier.to_court", {"kingdom": repo.resolve_realm("player_realm")}), "'s court")
+
+
 func test_a_pool_code_is_worded_through_the_table() -> void:
 	assert_eq(Words.text(repo, state, Msg.make("order.refused.goods_stock_low", {"pool": "civil", "have": 5})),
 		"The crown's civil stock holds only 5 gold of goods")
