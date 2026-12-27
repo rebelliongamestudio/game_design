@@ -19638,6 +19638,21 @@ msgstr "the realm"
 msgid "ideology.axis.tax_incidence"
 msgstr "tax incidence"
 
+msgid "ideology.quarrel.centralism"
+msgstr "how far the crown's power should reach"
+
+msgid "ideology.quarrel.expansionism"
+msgstr "whether the border should move outward"
+
+msgid "ideology.quarrel.militarism"
+msgstr "how much weight the army should have"
+
+msgid "ideology.quarrel.orthodoxy"
+msgstr "how strictly the faith should be kept"
+
+msgid "ideology.quarrel.tax_incidence"
+msgstr "who should pay"
+
 msgid "intel.about"
 msgstr "≈ {figure}"
 
@@ -21626,7 +21641,7 @@ msgid "letter.text.bond_under_not"
 msgstr "{now}, and it must stay under {line}: {by} too high"
 
 msgid "letter.text.debate_axis"
-msgstr "{axis}"
+msgstr "{axis_as_quarrel}"
 
 msgid "letter.text.faction_lays_aside"
 msgstr "holds back {percent}% of its dues, lays your decrees aside in its provinces, and is slow to answer a summons"
