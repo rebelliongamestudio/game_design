@@ -10,8 +10,7 @@ const MILITIA_HOME := "militia_stood_down"
 
 ## A letter of supply news (ArmyLetters says which events go into one): a fact per event, or one for
 ## all the regiments that ran low, or out, on the same day at the same town, for a town that runs low or
-## empty, and for
-## the roads from one town that the same enemy cuts at one place.
+## empty, and for the roads from one town that the same enemy cuts at one place.
 static func supply_dispatch(repo: DataRepository, state: GameState, events: Array) -> Missive:
 	var facts: Array[Missive.Fact] = []
 	var shared := __regiments_by(events.filter(func(e: Dictionary) -> bool: return e["type"] in ["low", "empty", "town_dry", "town_low"]))
