@@ -126,7 +126,7 @@ In the first summer some sixteen hundred riders cross the border for plunder. Th
 |---|---|---|---|
 | W-02 | Riders in the West | the first council after the foray ends (no column of it left on the crown's land) | Three variants, read from the state by the branch `war_br_foray`: turned back (once a round was fought it left the crown a battle's field, beaten or drawing off alone, with a third of its men in it (`GAME_RULES.md`, `host_beaten_permille`); or it gave itself up), gone home loaded (at least 50 gold of plunder, *tune*), gone home with little. The Marshal and the Steward disagree about what the border is owed. Choices: pay the plundered manors' losses, spend it on patrols, or let the lords of the march bear it |
 
-W-01 (*A Town Lost*) stays as the beat for any fallen town, in either wave.
+W-01 (*A Town Lost*) stays as the beat for a fallen town, in either wave. The second is told by a text of its own (W-01B), any after it by its letters alone, and while there is no Marshal to answer for it, so are the first two (the branch `war_01`).
 
 ### 3.6 Scenes that contradict an earlier choice
 
@@ -333,7 +333,8 @@ The chapter is the tutorial, so it teaches the laws. They are woven into existin
   - The stage `open_revolt` has its row and its texts. It shows once the king is told of the revolt; what the revolt's own scenes and its end move joins `arc_moves.csv` with them (#1232).
 - Cards: the opening title card (CH-4), the Act I close card, the chapter-close card, the game-over card. Acts II and III open with their opener beats, not cards.
   - Every card is one or more rows of `data/story/chapter_cards.csv`: when it is due, in the words of a branch's rule (§7.1), the last month it may still come, a title, a line and a picture. One screen shows them all (`ChapterCard`), over the court, once the talk that brought the card is over. No day runs behind it, and it does not come again once the player has gone on: that leaves the flag `card_<card_id>`.
-  - **A card without a picture is not shown.** All four cards have their rows, and their pictures are to come.
+  - **A card without a picture is not shown**, but for the lost game's, which stands on a dark ground. All four cards have their rows, and their pictures are to come.
+  - **The lost game ends the reign** (`ends`): its one way on leads to the title, and a save made under it opens on it again. The pause menu opens over it, so an earlier save can be loaded.
   - The title comes after the opening narration, as the court is laid for the first time; the chapter's close after C0-40's last page (`chapter_closed`); the game-over card when Tomas's faction reaches deposition, where C0-35 is to come first.
 
 ### 7.3 Factions (PRD Steps 5 and 7)

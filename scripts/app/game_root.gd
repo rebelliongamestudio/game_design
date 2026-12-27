@@ -250,6 +250,9 @@ func restart_reign() -> void:
 	session.send(&"restart")
 	_switch_to(State.MENU)
 
+func leave_reign() -> void:
+	restart_reign()
+
 ## THE MAP LAID ON THE TABLE: from the title's last frame,
 ## when the title left through its sweep (Take the Throne or Continue the
 ## Chronicle); nothing otherwise.

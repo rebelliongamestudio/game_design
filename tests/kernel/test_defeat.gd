@@ -273,6 +273,36 @@ func test_loss_event_is_scheduled_and_text_names_no_realm() -> void:
 		assert_false(Msg.is_blank(d.reason), "every drift has a reason")
 
 
+## The second fallen town has a text of its own, and from the third on only the letters tell;
+## with nobody in the Marshal's chair no council is asked whose fault it was.
+func test_a_town_after_a_town_is_not_told_in_the_same_words() -> void:
+	var s := SuiteData.campaign(repo, 7)
+	var sys := EventSystem.new(repo)
+	var told: Array[String] = []
+	for loss in 3:
+		EventState.edit_of(s).scheduled.clear()
+		s.pending_event = null
+		s.tick += 1
+		DefeatSystem.on_town_lost(repo, s, String(_town_and_garrison(s)[0]), _host("main"))
+		var ev := __war_beat(sys, s)
+		told.append(ev)
+		if ev != "":
+			sys.apply_choice(s.pending_event.choices[loss].choice_id, s)
+	assert_eq(told, ["war_01", "war_01b", ""] as Array[String])
+
+	s = SuiteData.campaign(repo, 7)
+	EventState.edit_of(s).scheduled.clear()
+	s.council.erase("marshal")
+	DefeatSystem.on_town_lost(repo, s, String(_town_and_garrison(s)[0]), _host("main"))
+	assert_eq(__war_beat(sys, s), "", "no Marshal to answer for it")
+
+
+## The war beat that the month's council opens on, "" for none.
+func __war_beat(sys: EventSystem, s: GameState) -> String:
+	var id := PendingEvent.id_of(sys.roll(s))
+	return id if id.begins_with(DefeatSystem.BEAT_PREFIX) else ""
+
+
 ## No dead war beat: every war_* row of the chapter table is one DefeatSystem
 ## schedules or a variant a branch of WarBeats picks, and every beat
 ## they schedule is a war_* row there.

@@ -606,6 +606,10 @@ func _apply_dev_mode() -> void:
 func _wire_title(_menu: Node) -> void:
 	pass
 
+## Leaves a reign that is over for the title (GameRoot).
+func leave_reign() -> void:
+	pass
+
 ## One of overlay_steps(): the pause menu (GameRoot).
 func _build_pause_menu() -> void:
 	pass

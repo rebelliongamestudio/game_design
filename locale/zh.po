@@ -4043,6 +4043,12 @@ msgstr "元帅当着整个议会的面听完，什么也没有说。其他人庆
 msgid "council.template.event_war_01_rally.any.0.text"
 msgstr "你把议会留在桌边，直到掌灯时分，每个部门都带着任务离开。到了早晨，骑手已奔向仍未陷落的城镇，元帅也不再盯着那扇门。"
 
+msgid "council.template.event_war_01b_answer.any.0.text"
+msgstr "元帅说，他不知道。他说得很清楚，好让每个人都听见。散会以后，他把骑手叫到院子里，两个人站着谈了很久。"
+
+msgid "council.template.event_war_01b_ask.any.0.text"
+msgstr "他说，路上碰见过一些。有一家推着车，车上放着一座钟，还在走。他给他们让了路。总管问有多少人，他说他没有数，他急着来报信。她在那一页的边上添了一栏，先空着。"
+
 msgid "council.template.event_war_02e_lords.any.0.text"
 msgstr "边疆的领主们自己修好了门。他们被告知那不算什么，于是回信说，很高兴听到这话。"
 
@@ -11652,6 +11658,27 @@ msgstr "城镇陷落后，国王直面议会"
 
 msgid "data.chapter_choice.war_01.rally.label"
 msgstr "振作议会——仍在手中的城镇要守住"
+
+msgid "data.chapter_choice.war_01b.answer.effects.0"
+msgstr "因城镇陷落在议会面前受责"
+
+msgid "data.chapter_choice.war_01b.answer.effects.1"
+msgstr "王室归咎于自己的将领"
+
+msgid "data.chapter_choice.war_01b.answer.label"
+msgstr "这话该由元帅来答"
+
+msgid "data.chapter_choice.war_01b.ask.effects.0"
+msgstr "给逃出来的人的口粮和住处"
+
+msgid "data.chapter_choice.war_01b.ask.effects.1"
+msgstr "城镇陷落后，国王与将领站在一起"
+
+msgid "data.chapter_choice.war_01b.ask.effects.2"
+msgstr "城镇陷落后，国王直面议会"
+
+msgid "data.chapter_choice.war_01b.ask.label"
+msgstr "现在就问他"
 
 msgid "data.chapter_choice.war_02e.lords.effects.0"
 msgstr "西部庄园只能自行修补"
@@ -23296,6 +23323,12 @@ msgstr "怕：{items}"
 msgid "ui.battle.troops"
 msgstr "部队"
 
+msgid "ui.chapter_card.go_on"
+msgstr "继续"
+
+msgid "ui.chapter_card.to_title"
+msgstr "回到标题画面"
+
 msgid "ui.court.cannot"
 msgstr "议会无法照办：{why}"
 
@@ -24712,9 +24745,6 @@ msgstr "¶ 王国民情"
 
 msgid "ui.scene.panels.realm_dashboard.scroll.body.title.text"
 msgstr "王国"
-
-msgid "ui.scene.screens.chapter_card.col.continue.text"
-msgstr "继续"
 
 msgid "ui.scene.screens.conversation.audiencelayer.stage.talksheet.sheetrow.choicesside.continuebutton.text"
 msgstr "示意继续"

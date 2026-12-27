@@ -44,6 +44,10 @@ func __make() -> void:
 	host.place_overlay(__card, func(_s: GameShell.State) -> void: __card.close())
 
 
-## One card may bring the next, which stands once the kernel has written the first down.
-func __on_passed(card_id: String) -> void:
-	host.session.send(&"mark_card_seen", [card_id], func(_marked: bool) -> void: show_due())
+## One card may bring the next, which stands once the kernel has written the first down. One
+## that ends the reign is not written down: a save made under it opens on it again.
+func __on_passed(card: TitleCard) -> void:
+	if card.ends:
+		host.leave_reign()
+		return
+	host.session.send(&"mark_card_seen", [card.card_id], func(_marked: bool) -> void: show_due())

@@ -130,6 +130,24 @@ func test_a_card_without_a_picture_is_not_shown() -> void:
 	assert_false(root.cards.stands())
 
 
+## The lost game: without a picture too, and only the title lies behind it.
+func test_the_lost_crown_ends_the_reign() -> void:
+	__pictures("")
+	await __through_the_opening()
+	session.fixture(func(s: GameState) -> void:
+		FactionSystem.found(session.kernel.data, s, "half_brother", "deposition", 70, []))
+	root._on_conversation_finished()
+	assert_true(root.cards.stands())
+	assert_eq([__title(), (root.cards.card().get_node("%Continue") as Button).text], ["The Crown Is Lost", "Back to the title"])
+	assert_false(root.day.time_may_run(), "no day runs any more")
+	assert_true(session.run(&"save_campaign", [session.save_path, session.clock.resume_speed]))
+	__go_on()
+	assert_eq(root.state, GameShell.State.MENU)
+	assert_false(root.cards.stands())
+	await root.load_saved_reign()
+	assert_true(root.cards.stands(), "its save opens on it again")
+
+
 func test_a_card_that_stands_follows_the_language() -> void:
 	await __through_the_opening()
 	TranslationServer.set_locale("zh")

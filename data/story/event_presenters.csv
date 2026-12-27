@@ -10,6 +10,7 @@ ev_02,spymaster,"The Steward's new cloak is a matter about the Steward: someone 
 ev_03,marshal,"A duel is the Marshal's to report."
 ev_07,marshal,"Bandits on the salt road are a matter for the sword."
 war_01,marshal,"A town lost to a siege is the Marshal's to report (DefeatSystem schedules it)."
+war_01b,marshal,As W-01.
 c0_02,spymaster,Quill brings the letter himself.
 c0_03s,marshal,His sergeant found the book in the ash.
 c0_03l,spymaster,Quill brings the book himself.

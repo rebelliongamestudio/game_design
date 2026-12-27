@@ -107,7 +107,7 @@ All event selection is **engine math on the seeded RNG stream — the LLM never 
 **Choices:** ① Crown claims the mine — gold income ++, `centralism +50, tax_incidence +30` signature; the noble −15 *(resents: land seized)*, `noble_born` ministers −5. ② Split the proceeds — gold income +, noble +8, everyone watches how you treat your own. ③ Waive the crown's share entirely — noble +20 and a `debt` relation formed (he owes you, and the graph remembers), treasury gets nothing.
 
 ### EV-13 · The Chaplain's Manuscript — `church · mini · once`
-**Trigger:** Chaplain seated ≥ 24 months. **Scene:** A treatise is circulating in the seminaries, unsigned but unmistakably in your Chaplain's hand. If he is `pious`: it scolds the crown for worldliness, by name. If `cynical`: it is quietly, dangerously reformist. Either way, it is *good* — which is the problem.
+**Trigger:** Chaplain seated ≥ 24 months. **Scene:** A treatise is circulating in the seminaries, unsigned but unmistakably in your Chaplain's hand. If it was written out of piety, it scolds the crown for worldliness, by name. If it was not, it is quietly, dangerously reformist. Either way, it is *good* — which is the problem.
 **Choices:** ① Suppress it — Chaplain −8 *(resents: censored)*, church opinion stabilized. ② Endorse it publicly — Chaplain +10, `orthodoxy` signature swings by its content (±40), church opinion −3 (the hierarchy takes notes). ③ Laugh it off at dinner — unrest +1: the manuscript keeps circulating (chain: it resurfaces in a faction demand if orthodoxy grievance forms).
 
 ### EV-14 · An Offer of Marriage — `court · mini`
@@ -119,7 +119,7 @@ All event selection is **engine math on the seeded RNG stream — the LLM never 
 **Choices:** ① Punish him — `temper` satisfied, court opinion −3, peasant contentment −2, the act becomes underground and sharper. ② Ignore it — nothing now; the act mellows into fondness (legitimacy +1 over time). ③ Hire him for the ceremonies you hate — court opinion +4, `vain` ministers scandalized then envious; chain: in ~12 months a visiting dignitary addresses the wrong king (`once` set-piece, pure comedy, small diplomatic wrinkle).
 
 ### EV-16 · Night of the Comet — `folk · template · once`
-**Trigger:** any month, year 1+. **Scene:** A comet hangs over the capital for a week. Every minister has an opinion; every one of them is delivered to you with total confidence. (Template voicing showcase: each line tinted by `piety` — the pious see judgment, the `cynical` see a rock.)
+**Trigger:** any month, year 1+. **Scene:** A comet hangs over the capital for a week. Every minister has an opinion; every one of them is delivered to you with total confidence.
 **Choices:** ① Call for prayers (`HOLD_FESTIVAL`, vigil mode) — church opinion +3, `orthodoxy +30` signature, small gold cost. ② Commission the scholars to chart it — `orthodoxy −30`, the learned +, Chaplain mutters. ③ Say nothing and let it pass — the ministers' recorded predictions quietly become ammunition: whoever guessed rightest gains a little standing at council.
 
 ### EV-17 · The Hunt Gone Wrong — `personal · mini · once`
@@ -181,7 +181,7 @@ Threshold events for the development axes (development-axes spec 2026-10-12 §7,
 **Choices:** ① Accept the gift and the friendship. ② Accept it, and take it apart. ③ Thank them and send it back.
 
 ### EV-30 · A Herald from the Warchief — `realm · template · once`
-**Trigger:** {raider_realm} crosses into Chivalry tier 1. weight 50. **Scene:** A herald in a borrowed tabard rides up to your border post with a challenge from the warchief of {raider_realm}, who has taken knightly vows and wishes the world told so. He names a field, a day and a ransom for a captive he has no use for. The Marshal says the man means it. The Steward asks who taught a raider to write so politely.
+**Trigger:** {raider_realm} crosses into Chivalry tier 1, and none of its hosts is over the border or holds a town. weight 50. **Scene:** A herald in a borrowed tabard rides up to your border post with a challenge from the warchief of {raider_realm}, who has taken knightly vows and wishes the world told so. He names a field, a day and a ransom for a captive he has no use for. The Marshal says the man means it. The Steward asks who taught a raider to write so politely.
 **Choices:** ① Meet the challenge at the border. ② Offer a ransom for the captive. ③ Send the herald away unanswered.
 
 ---

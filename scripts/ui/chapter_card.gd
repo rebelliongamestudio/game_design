@@ -6,7 +6,7 @@ extends Control
 ## ShellCards opens it and hears `passed`.
 
 ## The player went on from the card.
-signal passed(card: String)
+signal passed(card: TitleCard)
 
 const ART_DIR := "res://assets/2D/"
 
@@ -23,7 +23,7 @@ func _ready() -> void:
 func open(data: DataRepository, card: TitleCard) -> void:
 	__data = data
 	__shown = card
-	%Picture.texture = UiPalette.load_art(ART_DIR + card.picture)
+	%Picture.texture = UiPalette.load_art(ART_DIR + card.picture) if card.picture != "" else null
 	__reword()
 	visible = true
 
@@ -42,13 +42,14 @@ func __reword() -> void:
 		return
 	%Title.text = Words.text(__data, null, __shown.titled())
 	%Line.text = Words.text(__data, null, __shown.told())
+	%Continue.text = Words.say(__data, null, "ui.chapter_card.to_title" if __shown.ends else "ui.chapter_card.go_on")
 
 
 func __go_on() -> void:
 	if not visible:
 		return
 	close()
-	passed.emit(__shown.card_id)
+	passed.emit(__shown)
 
 
 ## Space and Enter go on. Esc opens the pause menu over the card; no other key reaches what
