@@ -77,7 +77,7 @@ static func of_members(repo: DataRepository, state: GameState, faction: String) 
 	var f := state.factions[faction]
 	for who in f.member_ids():
 		var said := Msg.make("dev.faction.member", {"character": who, "commitment": f.members[who].commitment,
-			"resolve": FactionSystem.resolve_of(state, who, repo.factions[faction].leader)})
+			"resolve": FactionSystem.resolve_of(state, who, FactionSystem.leader_of(repo, state, faction))})
 		out.append(Msg.make("dev.unknown_to_the_king", {"said": said}) if f.members[who].hidden else said)
 	return out
 
