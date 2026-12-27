@@ -1,11 +1,11 @@
 class_name BottomBar
 extends Control
 ## Bottom tab strip on every gameplay screen,
-## outside the map: HEIGHTS | MANORS | CHRONICLE | FAMILIES | LAWS | RELIGION |
+## outside the map: HEIGHTS | MANORS | CHRONICLE | FAMILIES | LAWS | LEARNING | RELIGION |
 ## MISSIVE (the Missive board) | WAR ROOM (the plotting room) | LEDGER (the realm's
 ## ontology); WAR ROOM and LEDGER at the right end in red, MISSIVE and
 ## RELIGION in purple. The province view is always on, so it has no tab. Pure chrome — GameShell owns it and decides what
-## each tab opens (HEIGHTS and MANORS turn a map view on or off, LAWS, MISSIVE,
+## each tab opens (HEIGHTS and MANORS turn a map view on or off, LAWS, LEARNING, MISSIVE,
 ## WAR ROOM and LEDGER toggle their screens, CHRONICLE, FAMILIES and RELIGION open
 ## their InfoScreen page).
 
@@ -16,7 +16,7 @@ var session: Session
 signal tab_selected(tab: String)
 
 const TABS := ["HEIGHTS", "MANORS",
-	"CHRONICLE", "FAMILIES", "LAWS", "RELIGION", "MISSIVE", "WAR ROOM", "LEDGER"]
+	"CHRONICLE", "FAMILIES", "LAWS", "LEARNING", "RELIGION", "MISSIVE", "WAR ROOM", "LEDGER"]
 ## Tabs that stay lit while their view is on rather than opening an overlay
 ## (the regiments are always on the map, so they have none): HEIGHTS the
 ## height ramp over the land, MANORS its theme (MANOR_SYSTEM.md §6: house
@@ -44,7 +44,7 @@ func _enter_tree() -> void:
 ## The strip is the scene's (the look lives in the editor —
 ## scenes/hud/bottom_bar.tscn): every tab a cloth bookmark of
 ## assets/2D/ui/war_table/styles/ribbons/ in its group's colour (lens green;
-## CHRONICLE, FAMILIES and LAWS blue; RELIGION and MISSIVE purple; WAR ROOM and LEDGER
+## CHRONICLE, FAMILIES, LAWS and LEARNING blue; RELIGION and MISSIVE purple; WAR ROOM and LEDGER
 ## red), the gap between the groups where the news slip lies
 ## (slip_band). _ready only finds the tabs and wires them.
 func _ready() -> void:
@@ -98,7 +98,7 @@ func set_toggled(tab: String, on: bool) -> void:
 
 var _badges: Dictionary = {}
 
-## An unread count drawn on a tab (the Missive board); 0 hides it.
+## A count drawn on a tab (the letters unread, the choices that wait); 0 hides it.
 func set_badge(tab: String, n: int) -> void:
 	_badges[tab] = n
 	var b := button(tab)

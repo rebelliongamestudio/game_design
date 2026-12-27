@@ -21,6 +21,7 @@ const COURT_SCENE := preload("res://scenes/screens/court.tscn")
 ## worker threads (BootLoads).
 const OVERLAY_SCENES := ["res://scenes/screens/ledger_screen.tscn", "res://scenes/screens/war_room_screen.tscn",
 	"res://scenes/screens/missive_screen.tscn", "res://scenes/screens/laws_screen.tscn",
+	"res://scenes/screens/learning_screen.tscn",
 	"res://scenes/panels/missive_report_popup.tscn", "res://scenes/screens/info_screen.tscn",
 	"res://scenes/hud/bottom_bar.tscn", "res://scenes/hud/news_ticker.tscn", "res://scenes/screens/pause_menu.tscn",
 	# and the first screen's panels, made as the reign begins
@@ -38,6 +39,8 @@ var _recruitment_panel: Control
 ## The laws: toggled by its tab; it never
 ## holds the clock.
 var _laws_screen: LawsScreen
+## What the realm learns: toggled by its tab, as the laws are.
+var _learning_screen: LearningScreen
 var _report_popup: MissiveReportPopup
 ## The spy reports waiting to open (ShellReports).
 var reports := ShellReports.new(self)
@@ -82,7 +85,7 @@ var _overlays_made := false
 ## The overlay steps in the order they were always made; each is one frame
 ## when stepwise. Heavy ones stand alone (measured).
 func overlay_steps() -> Array[Callable]:
-	return [_make_ledger, _make_war_room, _make_missive, _make_laws, _make_report_popup, _make_info,
+	return [_make_ledger, _make_war_room, _make_missive, _make_laws, _make_learning, _make_report_popup, _make_info,
 		_make_bottom_bar, _make_news_ticker, _make_fps_counter, _build_pause_menu, _finish_overlays]
 
 # --- Boot -------------------------------------------------------------------
@@ -152,7 +155,7 @@ func __shown_off_title(o: CanvasItem) -> Callable:
 ## The overlays bottom to top: the stacking order every raise restores.
 func _overlays_in_order() -> Array[Node]:
 	return [_bottom_bar, _news_ticker, battles.strip, battles.orders, _info_screen, _ledger_screen, _war_room_screen,
-		_missive_screen, _laws_screen, _recruitment_panel, battles.encounter, battles.parley, battles.tactics, battles.panel, battles.report_panel, battles.prisoner_panel, battles.dossier, cards.card(), _report_popup, _pause_menu, _graphics_page]
+		_missive_screen, _laws_screen, _learning_screen, _recruitment_panel, battles.encounter, battles.parley, battles.tactics, battles.panel, battles.report_panel, battles.prisoner_panel, battles.dossier, cards.card(), _report_popup, _pause_menu, _graphics_page]
 
 ## Puts the overlays back in their stacking order, topmost last.
 func raise_overlays() -> void:
@@ -219,6 +222,11 @@ func _make_laws() -> void:
 	_laws_screen = new_overlay("res://scenes/screens/laws_screen.tscn", "LawsScreen", true)
 	place_overlay(_laws_screen, func(_s: State) -> void: _laws_screen.close())
 
+func _make_learning() -> void:
+	_learning_screen = new_overlay("res://scenes/screens/learning_screen.tscn", "LearningScreen", true)
+	place_overlay(_learning_screen, func(_s: State) -> void: _learning_screen.close())
+	session.on(&"revision", tools.refresh_learning_badge)
+
 func _make_report_popup() -> void:
 	_report_popup = new_overlay("res://scenes/panels/missive_report_popup.tscn", "MissiveReportPopup", true)
 	_report_popup.sealed.connect(reports.on_sealed)
@@ -263,7 +271,8 @@ func _finish_overlays() -> void:
 	battles.make_tactics()
 	battles.make_panel()
 	battles.make_strip()
-	_laws_screen.above = [_report_popup, _pause_menu]
+	for page: MapPage in tools.pages():
+		page.above.assign([_report_popup, _pause_menu])
 	raise_overlays()
 
 
@@ -282,7 +291,7 @@ func fps_counter() -> FpsCounter:
 	return _fps_counter
 
 # --- The tools over the map --------------------------------------------------
-# LEDGER, WAR ROOM, MISSIVE and LAWS lie over the map one at a time: each
+# LEDGER, WAR ROOM, MISSIVE, LAWS and LEARNING lie over the map one at a time: each
 # toggle passes the same door and puts the others (and the info screen) away.
 
 
@@ -303,13 +312,17 @@ func missive_screen() -> MissiveScreen:
 func laws_screen() -> LawsScreen:
 	return _laws_screen
 
+
+func learning_screen() -> LearningScreen:
+	return _learning_screen
+
 ## Test/tool seam.
 func report_popup() -> MissiveReportPopup:
 	return _report_popup
 
 
 ## Bottom bar routing: HEIGHTS and MANORS switch the map's view (closing
-## every overlay); LEDGER, WAR ROOM, MISSIVE and LAWS toggle their screens;
+## every overlay); LEDGER, WAR ROOM, MISSIVE, LAWS and LEARNING toggle their screens;
 ## the rest open their info table.
 func _on_bottom_tab(tab: String) -> void:
 	if tab != "WAR ROOM" and tools.room_must_ask():
@@ -318,14 +331,14 @@ func _on_bottom_tab(tab: String) -> void:
 	match tab:
 		"HEIGHTS":
 			_info_screen.hide()
-			_laws_screen.close()
+			tools.shut_pages()
 			_ledger_screen.close()
 			_war_room_screen.close()
 			_missive_screen.visible = false
 			set_height_view(not _height_view)
 		"MANORS":
 			_info_screen.hide()
-			_laws_screen.close()
+			tools.shut_pages()
 			_ledger_screen.close()
 			_war_room_screen.close()
 			_missive_screen.visible = false
@@ -343,11 +356,13 @@ func _on_bottom_tab(tab: String) -> void:
 			tools.toggle_missives()
 		"LAWS":
 			tools.toggle_laws()
+		"LEARNING":
+			tools.toggle_learning()
 		_:
 			_ledger_screen.close()
 			_war_room_screen.close()
 			_missive_screen.visible = false
-			_laws_screen.close()
+			tools.shut_pages()
 			_info_screen.show_tab(tab)
 
 ## Turn the relief view on or off everywhere: the
@@ -577,7 +592,8 @@ func open_recruitment() -> void:
 		set_switch_rule(_recruitment_panel, func(_s: State) -> void: _recruitment_panel.close())
 		_recruitment_panel.above.append(_report_popup)
 		_recruitment_panel.above.append(_pause_menu)
-		_laws_screen.above.append(_recruitment_panel)
+		for page: MapPage in tools.pages():
+			page.above.append(_recruitment_panel)
 	_recruitment_panel.open()
 	raise_overlays()
 

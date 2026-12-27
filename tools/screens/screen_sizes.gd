@@ -47,6 +47,27 @@ func __arg(name: String, default: String) -> String:
 	return args[at + 1] if at >= 0 and at + 1 < args.size() else default
 
 
+## The LEARNING page as its reign begins, with a sheet in the king's hand, and with one thing sealed on each side.
+func __learning(tab: Callable) -> void:
+	var page := __root.learning_screen()
+	var come := func(to: Callable) -> Callable: return func(s: GameState) -> void:
+		var repo := __session.kernel.data
+		var realm := repo.resolve_realm("player_realm")
+		s.learning.clear()
+		s.metrics["treasury"] = maxf(float(s.metrics["treasury"]), 10000.0)
+		for axis: String in DevelopmentTier.AXES:
+			DevelopmentSystem.move(repo, s, realm, axis, int(to.call(repo, axis)) - DevelopmentSystem.score(s, realm, axis), Msg.make("development.reason.untended"))
+	__session.fixture(come.call(func(repo: DataRepository, axis: String) -> int: return DevelopmentSystem.start_of(repo, axis)))
+	await __open("LEARNING", tab.bind("LEARNING"))
+	__session.fixture(come.call(func(repo: DataRepository, axis: String) -> int: return Learnings.score_for(repo, axis, LearningScreen.TIER)))
+	await __frames(2)
+	await __open("LEARNING IN HAND", func() -> void: page.sheets("renaissance")[1].pressed.emit())
+	for thing: String in ["masons_school", "college_of_arms"]:
+		__session.run(&"try_execute", [ActionRequest.make(Learnings.ORDER, {"learning": thing})])
+	await __open("LEARNING CHOSEN", func() -> void: pass)
+	tab.call("LEARNING")
+
+
 func __frames(n: int) -> void:
 	for i in n:
 		await process_frame
@@ -227,6 +248,7 @@ func __tour() -> void:
 	if not __root.laws_screen().rows().is_empty():
 		await __open("LAW", (__root.laws_screen().rows()[0] as LawRow).pressed.emit if __root.laws_screen().rows()[0].has_signal("pressed") else func() -> void: pass)
 	tab.call("LAWS")
+	await __learning(tab)
 	await __open("MISSIVE", tab.bind("MISSIVE"))
 	for m: Missive in state.missives.slice(-3):
 		await __open("LETTER", __root.missive_screen().select.bind(m.id))

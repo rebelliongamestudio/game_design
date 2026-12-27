@@ -42,7 +42,7 @@ const NODES_MORE := 2000  ## how far the node count may grow from the first way 
 const NODES_MORE_MAP := 8000  ## the same with the map: figures come and go with what stands near the capital
 const STEPS_SHOWN := 12  ## how many steps a fault prints
 ## A screen's node -> the tab that opens and closes it.
-const TABS := {"WarRoomScreen": "WAR ROOM", "LedgerScreen": "LEDGER", "MissiveScreen": "MISSIVE", "LawsScreen": "LAWS"}
+const TABS := {"WarRoomScreen": "WAR ROOM", "LedgerScreen": "LEDGER", "MissiveScreen": "MISSIVE", "LawsScreen": "LAWS", "LearningScreen": "LEARNING"}
 ## What always stands over the screen, and is no overlay to close.
 const ALWAYS_THERE := ["BottomBar", "NewsTicker", "BattleStrip", "FpsCounter", "Session"]
 
