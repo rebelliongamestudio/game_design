@@ -23756,6 +23756,9 @@ msgstr "叛军占去了太多城镇"
 msgid "siege.buys.crews"
 msgstr "人手够操作 {have} 门炮械中的 {crewed} 门"
 
+msgid "siege.buys.crews_guns"
+msgstr "人手够操作 {have} 门火炮中的 {crewed} 门"
+
 msgid "siege.buys.engine"
 msgstr "{days_as_days}造一架，每架 {gold} 金"
 
@@ -23767,6 +23770,12 @@ msgstr "已造好"
 
 msgid "siege.buys.no_guns"
 msgstr "还没有火炮和器械"
+
+msgid "siege.buys.no_guns_only"
+msgstr "还没有火炮"
+
+msgid "siege.buys.no_harm"
+msgstr "对堡垒无用"
 
 msgid "siege.buys.no_walls"
 msgstr "此城没有城墙"
@@ -23800,6 +23809,12 @@ msgstr "{raider_realm}的{role}军"
 
 msgid "siege.host_rebels"
 msgstr "叛军"
+
+msgid "siege.page.engines_harmless"
+msgstr "攻城器械伤不了堡垒，只有火炮能轰破它。没有火炮，就只能架云梯强攻，或者等城里断粮。"
+
+msgid "siege.page.guns_at_once"
+msgstr "同时向一座城开火的火炮最多 {most} 门；我军现有 {guns} 门。"
 
 msgid "siege.page.riding_plan"
 msgstr "新的人手分派正在途中。"

@@ -24477,6 +24477,9 @@ msgstr "the rebels hold too much of the realm"
 msgid "siege.buys.crews"
 msgstr "crews for {crewed} of {have} guns and engines"
 
+msgid "siege.buys.crews_guns"
+msgstr "crews for {crewed} of {have} guns"
+
 msgid "siege.buys.engine"
 msgstr "an engine in {days_as_days}, {gold} gold each"
 
@@ -24488,6 +24491,12 @@ msgstr "ready"
 
 msgid "siege.buys.no_guns"
 msgstr "no guns or engines yet"
+
+msgid "siege.buys.no_guns_only"
+msgstr "no guns yet"
+
+msgid "siege.buys.no_harm"
+msgstr "no use against a citadel"
 
 msgid "siege.buys.no_walls"
 msgstr "no walls here"
@@ -24521,6 +24530,12 @@ msgstr "{raider_realm}'s {role} host"
 
 msgid "siege.host_rebels"
 msgstr "the rebels' host"
+
+msgid "siege.page.engines_harmless"
+msgstr "Siege engines do a citadel no harm: only guns break one. Without guns it falls to ladders or to hunger."
+
+msgid "siege.page.guns_at_once"
+msgstr "At most {most} guns find room to fire at a town at once; we have {guns} here."
 
 msgid "siege.page.riding_plan"
 msgstr "A new division of the men is on the road."
