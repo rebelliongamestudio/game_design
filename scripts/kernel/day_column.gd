@@ -1,7 +1,7 @@
 class_name DayColumn
 extends Regiment
 ## A regiment on the march today, as the day's movement phase found it: a courier or a change of
-## route later in the day does not replace the order it walks by (ArmyMarch.march_day_saved). A
+## route later in the day does not replace the order it walks by (ArmyMarch.march_columns). A
 ## part of the day under way (DayResolution.march_entries).
 
 const TODAY: Array[String] = ["finish_today", "day_budget_m"]

@@ -360,7 +360,8 @@ frames over 16.7 ms: how much of each was scripts and how much drawing, the hour
 day, and whether the day was settling. With `--march 24 --invasion --bal
 map3d_bench_mid_m=1000` it is the crowded march; it exits 3 while any row's p95 is over
 16.7 ms. A row of 120 frames holds at most one day's end at 4x, and some hold none:
-`--frames 300` puts one in each.
+`--frames 300` puts one in each. `stood` counts the frames in which the day was over and not yet
+settled, so the pieces waited: a frame's time does not show that.
 **The hour** (`--hour H`). The map's sky turns with the date, so the
 bench holds it at noon; `--hour 0` prices the night, with the fires and the
 windows lit, and `--hour 0 --switch FireShadows` what the fires' shadows cost of
