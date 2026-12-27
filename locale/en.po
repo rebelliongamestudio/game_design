@@ -25025,8 +25025,14 @@ msgstr "its walls are whole and it has food"
 msgid "siege.terms.off.gold"
 msgstr "the gold that was promised was not there"
 
+msgid "siege.terms.off.on"
+msgstr "Continue"
+
 msgid "siege.terms.off.relieved"
 msgstr "help has reached the town"
+
+msgid "siege.terms.off.scene"
+msgstr "The agreement to open the gates of {town} is off: {reason}. The gates stay shut."
 
 msgid "siege.walls.breached"
 msgstr "Its walls are breached."

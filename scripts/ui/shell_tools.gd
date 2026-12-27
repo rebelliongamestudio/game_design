@@ -135,9 +135,7 @@ func toggle_war_room() -> void:
 		map_view.deactivate()
 	# An aim armed on the map's own menu (piece, MARCH…) must not survive into
 	# the room: both menus would hold one.
-	var map_orders := screen.find_child("ArmyOrders", true, false) as ArmyOrderMenu
-	if map_orders != null:
-		map_orders.withdraw_aim()
+	screen.army_orders().withdraw_aim()
 	# The room is laid over the map and the left column at once and comes down
 	# over them like a hanging scroll.
 	host.war_room_screen().position = wide.position
