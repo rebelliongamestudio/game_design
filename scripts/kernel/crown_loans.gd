@@ -235,7 +235,7 @@ static func repay_refusal(_repo: DataRepository, state: GameState, id: Variant) 
 	if loan == null:
 		return Msg.make("order.refused.no_such_loan", {"loan": str(id)})
 	if Purses.available_gold(state) < loan.owed():
-		return Msg.make("order.refused.loan_short", {"gold": loan.owed()})
+		return Purses.too_dear(state, loan.owed(), Msg.make("order.refused.loan_short", {"gold": loan.owed()}))
 	return Msg.ok()
 
 ## The crown repays the loan in full: all it owes on it goes to the lender

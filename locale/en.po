@@ -22985,7 +22985,7 @@ msgid "order.refused.debate_bad_side"
 msgstr "Rule for {character}, for {character_to}, or for neither"
 
 msgid "order.refused.decree_reserved_rewards"
-msgstr "The treasury cannot spend the reserved battlefield rewards on this decree."
+msgstr "The treasury cannot spend the reserved battlefield rewards on this decree"
 
 msgid "order.refused.faction_asks_nothing"
 msgstr "{Faction} asks for nothing that you have not given"
@@ -23350,6 +23350,9 @@ msgstr "That is off the map"
 msgid "order.refused.own_gold_low"
 msgstr "House {house}'s purse holds only {have} gold"
 
+msgid "order.refused.own_purse_would_do"
+msgstr "{refused}. Your own purse holds {own_gold} gold"
+
 msgid "order.refused.prisoner_all_must_accept"
 msgstr "Every required party must accept before fulfillment."
 
@@ -23405,7 +23408,7 @@ msgid "order.refused.prisoner_no_capital"
 msgstr "The recipient has no held bound capital for this offer."
 
 msgid "order.refused.prisoner_no_fee"
-msgstr "The treasury cannot afford the prisoner clerk's fee."
+msgstr "The treasury cannot afford the prisoner clerk's fee"
 
 msgid "order.refused.prisoner_no_payer_needed"
 msgstr "Exchange and free release do not have a payer."
@@ -23444,7 +23447,7 @@ msgid "order.refused.prisoner_postage_failed"
 msgstr "The prisoner's entire postage could not be paid."
 
 msgid "order.refused.prisoner_postage_unaffordable"
-msgstr "The treasury cannot afford the prisoner's ordinary courier."
+msgstr "The treasury cannot afford the prisoner's ordinary courier"
 
 msgid "order.refused.prisoner_price_only_ransom"
 msgstr "Only a ransom has a positive whole-gold price."
@@ -23594,16 +23597,16 @@ msgid "order.refused.recruit_request_reused"
 msgstr "Recruitment request ID already belongs to another order."
 
 msgid "order.refused.recruit_reserved_rewards"
-msgstr "The recruitment price would spend reserved battlefield rewards."
+msgstr "The recruitment price would spend reserved battlefield rewards"
 
 msgid "order.refused.recruit_short_both"
-msgstr "{first} {second}"
+msgstr "{first}. {second}"
 
 msgid "order.refused.recruit_short_civilians"
-msgstr "There are not enough eligible civilians at this origin ({available} available)."
+msgstr "There are not enough eligible civilians at this origin ({available} available)"
 
 msgid "order.refused.recruit_short_gold"
-msgstr "The treasury cannot pay the full recruitment price ({gold} gold)."
+msgstr "The treasury cannot pay the full recruitment price ({gold} gold)"
 
 msgid "order.refused.recruit_town_lost"
 msgstr "The origin or assembly town is no longer held by the crown."
@@ -23708,7 +23711,7 @@ msgid "order.refused.siege_terms_same"
 msgstr "{town} has just refused these very terms. Asking again is no use for another {days_as_days}."
 
 msgid "order.refused.siege_terms_unpaid"
-msgstr "The treasury does not hold the {gold} gold you would promise."
+msgstr "The treasury does not hold the {gold} gold you would promise"
 
 msgid "order.refused.spy_no_fee"
 msgstr "The chancery cannot pay a spy to ride"
@@ -23753,7 +23756,7 @@ msgstr "Only our own land units with men under arms can take an area task."
 
 #. P6.1c refusal: filing plus courier fees exceed the available gold
 msgid "order.refused.task_cannot_pay"
-msgstr "The chancery cannot pay for this task and its couriers."
+msgstr "The chancery cannot pay for this task and its couriers"
 
 #. P6.1b refusal: destroy needs its object kind in known_target_id
 msgid "order.refused.task_destroy_no_kind"
@@ -23763,7 +23766,7 @@ msgid "order.refused.task_has_no_target"
 msgstr "A unit task has no separate character target."
 
 msgid "order.refused.task_no_fee"
-msgstr "The chancery cannot pay for this unit task."
+msgstr "The chancery cannot pay for this unit task"
 
 #. P6.1c refusal: a revision or recall names a task that is not on file
 msgid "order.refused.task_no_task"
@@ -23921,7 +23924,7 @@ msgid "order.refused.warrant_army_unable"
 msgstr "A regiment there can no longer take this order."
 
 msgid "order.refused.warrant_cannot_reserve"
-msgstr "The treasury cannot set aside the reward promised."
+msgstr "The treasury cannot set aside the reward promised"
 
 msgid "order.refused.warrant_forbidden"
 msgstr "The law, or the terms agreed on the field, forbid it: {kind_lower}."
@@ -23939,7 +23942,7 @@ msgid "order.refused.warrant_no_battle"
 msgstr "That battle is over."
 
 msgid "order.refused.warrant_no_gold"
-msgstr "The treasury cannot pay for this order and the reward it promises."
+msgstr "The treasury cannot pay for this order and the reward it promises"
 
 msgid "order.refused.warrant_no_request_id"
 msgstr "A battle warrant needs a stable request id."
@@ -26068,6 +26071,12 @@ msgstr "The {building} at {manor} is complete."
 msgid "ui.news.stands_idle"
 msgstr "The {building} at {manor} stands {how}."
 
+msgid "ui.own_gold.go"
+msgstr "Give your own gold"
+
+msgid "ui.own_gold.go_hint"
+msgstr "The realm's page, where your own gold goes to the treasury"
+
 msgid "ui.prisoner.accepted"
 msgstr "accepted"
 
@@ -27729,6 +27738,12 @@ msgstr "By your own orders and answers, not in the monthly figure:"
 
 msgid "ui.top.purse_rest"
 msgstr "{amount_signed} in {count} smaller lines"
+
+msgid "ui.top.short_tip"
+msgstr "{name} — this month brings {brings_signed}, last month {last}"
+
+msgid "ui.top.short_unpaid"
+msgstr "{gold} gold of the men's pay will still be owed at its end"
 
 msgid "ui.war.deploy.besiege"
 msgstr "{who} → besieges {town}"

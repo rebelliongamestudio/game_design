@@ -33,6 +33,9 @@ signal news_published(said: Dictionary)
 signal menu_requested
 ## The TopBar's Crown asks for the realm's card in the facts column.
 signal realm_card_requested
+## The way to the player's own realm's page, where his own gold goes to the treasury (ShellTools.show_own_page): what a
+## refusal that names his purse offers (Purses.own_would_do).
+signal own_page_requested
 ## An army's order menu asks for its regiment's battle view; ShellBattles opens it.
 signal battle_view_requested(regiment: String)
 

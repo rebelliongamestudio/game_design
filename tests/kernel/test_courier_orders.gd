@@ -123,6 +123,7 @@ func test_the_garrison_window_is_the_fee_and_the_orders_own_cost() -> void:
 	var req := ActionRequest.make("ARMY_GARRISON", {"regiment": String(_marcher()["regiment_code"])})
 	var needs := OrderCost.gold_of(repo, "ARMY_GARRISON") + float(CourierSystem.fee_gold(repo, CourierKind.ORDINARY))
 	s.metrics["treasury"] = needs - 0.5
+	s.metrics["lord_gold"] = 0.0
 	assert_eq(Msg.key_of(actions.validate(req, s)), "order.refused.courier_fee", "half a gold under the window")
 	s.metrics["treasury"] = needs
 	assert_eq(actions.validate(req, s), Msg.ok(), "exactly at the window")
@@ -137,6 +138,7 @@ func test_the_march_window_is_the_fee_and_the_orders_own_cost() -> void:
 	var req := ActionRequest.make("ARMY_MARCH", {"regiment": r.regiment_code, "x": dest.x, "y": dest.y})
 	var needs := OrderCost.gold_of(repo, "ARMY_MARCH") + float(CourierSystem.fee_gold(repo, CourierKind.ORDINARY))
 	s.metrics["treasury"] = needs - 0.5
+	s.metrics["lord_gold"] = 0.0
 	assert_eq(Msg.key_of(actions.validate(req, s)), "order.refused.courier_fee", "half a gold under the window")
 	s.metrics["treasury"] = needs
 	assert_eq(actions.validate(req, s), Msg.ok(), "exactly at the window")

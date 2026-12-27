@@ -254,6 +254,35 @@ func test_the_newest_headline_is_seen_at_once() -> void:
 	assert_false("The steward's report of the second month." in ticker.items(), "the oldest falls off")
 
 
+## A refusal that names the king's own purse brings the way to the page where he gives the treasury gold, from
+## whatever lies over the map; the next news takes it away.
+func test_a_refusal_for_gold_leads_to_his_own_purse() -> void:
+	var ticker: NewsTicker = await _strip()
+	var r := _root_of(ticker)
+	session.fixture(func(s: GameState) -> void:
+		s.metrics["treasury"] = -51.0
+		s.metrics["lord_gold"] = 12145.0)
+	assert_false(ticker.give_button().visible)
+	session.publish_news(Purses.too_dear(session.kernel.state, 1.0, Msg.make("order.refused.law_no_gold")))
+	assert_eq(ticker.items()[0], "The chancery cannot pay the couriers. Your own purse holds 12,145 gold")
+	assert_true(ticker.give_button().visible)
+	assert_eq(ticker.give_button().text, "Give your own gold")
+	assert_string_starts_with(ticker.give_button().tooltip_text, ticker.items()[0] + "\n", "the strip is too short for all of it")
+	r.tools.toggle_laws()
+	assert_true(r.laws_screen().visible)
+	ticker.give_button().pressed.emit()
+	await wait_process_frames(2)
+	assert_false(r.laws_screen().visible, "the page is under it")
+	var card := r.reign_screen().detail_panel()
+	assert_true(card.is_visible_in_tree())
+	assert_true(card.actions_box().get_children().any(func(b: Node) -> bool: return b.name.begins_with("TREASURY_GIFT")))
+	assert_false(ticker.give_button().visible, "he is there")
+	session.publish_news(Purses.too_dear(session.kernel.state, 1.0, Msg.make("order.refused.law_no_gold")))
+	assert_true(ticker.give_button().visible)
+	session.publish_news(Msg.model("A minister has a new matter."))
+	assert_false(ticker.give_button().visible)
+
+
 ## A column that stops for another of the crown's, or gives it the road, is no news; one stopped
 ## by a foreign column is.
 func test_our_own_regiments_making_way_are_no_news() -> void:

@@ -72,7 +72,7 @@ static func hire_refusal(repo: DataRepository, state: GameState, company: String
 	if __home_of(repo, state, rule) == "":
 		return Msg.make("order.refused.company_no_men", {"company": rule.named()})
 	if Purses.available_gold(state) < rule.gold:
-		return Msg.make("order.refused.company_gold", {"company": rule.named(), "gold": Msg.grouped(rule.gold)})
+		return Purses.too_dear(state, rule.gold, Msg.make("order.refused.company_gold", {"company": rule.named(), "gold": Msg.grouped(rule.gold)}))
 	return Msg.ok()
 
 
@@ -106,7 +106,7 @@ static func dismiss_refusal(repo: DataRepository, state: GameState) -> Dictionar
 		return Msg.make("order.refused.company_engaged", {"company": repo.companies[company].named()})
 	var gold := farewell_gold(repo, state)
 	if Purses.available_gold(state) < gold:
-		return Msg.make("order.refused.company_gold", {"company": repo.companies[company].named(), "gold": Msg.grouped(gold)})
+		return Purses.too_dear(state, gold, Msg.make("order.refused.company_gold", {"company": repo.companies[company].named(), "gold": Msg.grouped(gold)}))
 	return Msg.ok()
 
 

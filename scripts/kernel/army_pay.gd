@@ -10,19 +10,19 @@ extends RefCounted
 ## One whole gold in the units of `exact`: milli-gold x permille x days a month.
 const DIVISOR := Calendar.DAYS_PER_TICK * 1000 * 1000
 
-## One day for each living, uncaptured regiment and fleet: the crown pays its
+## A day (or `days` alike) for each living, uncaptured regiment and fleet: the crown pays its
 ## own (home in its own provinces, field elsewhere; a fleet is the crown's) and a house's serving regiment
 ## past its free days (field); the house pays its regiment at home (home in its
 ## provinces, field outside) and its serving regiment with free days left
 ## (field). A regiment standing in no province counts at home.
-static func step_day(repo: DataRepository, state: GameState) -> void:
+static func step_day(repo: DataRepository, state: GameState, days := 1) -> void:
 	var at := Units.provinces_now(repo, state)
 	for code: String in __paid_regiments(repo, state, at):
 		var service := Regiment.edit_of(state, code).house_service
 		if service.pay_days == null:
 			service.pay_days = Regiment.PayDays.new()
 		var key := __payer(repo, state, code, at[code])
-		service.pay_days.set(key, int(service.pay_days.get(key)) + 1)
+		service.pay_days.set(key, int(service.pay_days.get(key)) + days)
 
 ## A month's wages, or why the crown's could not be paid.
 class Paid:
