@@ -161,11 +161,12 @@ func test_every_plaque_reads_on_one_line_and_all_are_the_same_height() -> void:
 
 
 ## The tab counts letters not yet SEEN — showing the board
-## sees them all (each note keeps its own unread gold edge until selected),
+## sees them all (each note keeps its own unbroken seal until it is opened),
 ## and a letter landing while the board is open is seen at once.
 func test_showing_the_board_sees_the_letters_and_selecting_reads_one() -> void:
 	session.run(&"start_campaign", [42])
 	var id := _letter("credible")
+	var last := _letter("credible")
 	var r := _root()
 	await _enter(r)
 	r.tools.refresh_missive_badge()
@@ -175,6 +176,7 @@ func test_showing_the_board_sees_the_letters_and_selecting_reads_one() -> void:
 	assert_eq(r.bottom_bar().badge("MISSIVE"), 0, "the board shown: every letter seen")
 	assert_eq(r.bottom_bar().button("MISSIVE").text, "MISSIVE", "no count at none")
 	assert_false(bool(MissiveLog.find(session.kernel.state, id).opened), "seen is not read")
+	assert_true(bool(MissiveLog.find(session.kernel.state, last).opened), "but for the one on the desk")
 	var more := _letter("credible")
 	r.tools.refresh_missive_badge()
 	assert_eq(r.bottom_bar().badge("MISSIVE"), 0, "a letter landing on the open board is seen")
@@ -186,6 +188,50 @@ func test_showing_the_board_sees_the_letters_and_selecting_reads_one() -> void:
 	r.tools.refresh_missive_badge()
 	assert_eq(r.bottom_bar().badge("MISSIVE"), 1, "the board shut: a new letter counts")
 	assert_string_contains(r.missive_screen().desk_text(), "2,800–3,200")
+
+
+## The desk opens on the newest letter that has not been read, and each unread one is under seal.
+func test_the_desk_opens_on_the_first_unread_letter() -> void:
+	session.run(&"start_campaign", [42])
+	session.fixture(func(st: GameState) -> void: st.missives.clear())
+	var old := _letter("credible")
+	var warning := _letter("rumour")
+	var r := _root()
+	await _enter(r)
+	var ms := r.missive_screen()
+	r.tools.toggle_missives()
+	assert_eq(ms.selected(), warning)
+	assert_true(__sealed(ms, old))
+	assert_false(__sealed(ms, warning), "the letter on the desk is open")
+	var landed := _letter("credible")
+	r.tools.refresh_missive_badge()
+	assert_eq(ms.selected(), warning, "a letter that lands leaves the desk alone")
+	assert_true(__sealed(ms, landed))
+	r.tools.toggle_missives()
+	r.tools.toggle_missives()
+	assert_eq(ms.selected(), landed)
+	r.tools.toggle_missives()
+	r.tools.toggle_missives()
+	assert_eq(ms.selected(), old)
+	ms.select(warning)
+	r.tools.toggle_missives()
+	r.tools.toggle_missives()
+	assert_eq(ms.selected(), warning, "all read: the one that lay there last")
+
+
+func __sealed(ms: MissiveScreen, id: int) -> bool:
+	return ms.find_child("Note%d" % id, true, false).has_node("Seal")
+
+
+## A report that opened by itself has been read: the desk does not open on it again.
+func test_a_report_read_in_its_dialog_is_read() -> void:
+	session.run(&"start_campaign", [42])
+	var r := _root()
+	await _enter(r)
+	var id := _letter("credible")
+	r.reports.on_new_missives([id])
+	assert_true(r.report_popup().visible)
+	assert_true(MissiveLog.find(session.kernel.state, id).opened)
 
 
 func test_show_on_map_closes_the_board() -> void:

@@ -94,7 +94,8 @@ func __next() -> void:
 				host.battles.open_result_of_the_day(__attended_end(m))
 			else:
 				host.report_popup().open(m)
-			host.session.send(&"mark_missives_seen", [m.id])   # seen in its dialog
+			host.session.send(&"mark_missives_seen", [m.id])   # read in its dialog: the desk opens on another
+			host.session.send(&"mark_missive_read", [m.id])
 			return
 
 
