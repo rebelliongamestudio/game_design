@@ -31,6 +31,7 @@ render_mode blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
 uniform vec4 water : source_color = vec4(0.5, 0.72, 0.87, 1.0);
 uniform vec4 mouth_water : source_color = vec4(0.66, 0.77, 0.71, 1.0);
 uniform vec4 sky : source_color = vec4(0.66, 0.75, 0.8, 1.0);
+uniform vec4 sky_high : source_color = vec4(0.18, 0.35, 0.47, 1.0);
 uniform sampler2D ripples : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform float ripple_m = 60.0;
 uniform float flow_m_s = 0.8;
@@ -249,6 +250,7 @@ void fragment() {
 	EMISSION = mix(lifted * share, sea_emission, to_sea);
 	ROUGHNESS = mix(roughness, sea_rough, to_sea);
 	SPECULAR = mix(specular, sea_spec, to_sea);
+	RADIANCE = vec4(sky_mirrored(sky.rgb, sky_high.rgb, dot(NORMAL, VIEW)) * daylight.rgb, 1.0);
 	// 0 at either bank, 1 on the centreline; the wobble pushes the bank in
 	// and out along the river by up to bank_wobble_amp of the half-width.
 	float across = 1.0 - abs(v_across * 2.0 - 1.0);

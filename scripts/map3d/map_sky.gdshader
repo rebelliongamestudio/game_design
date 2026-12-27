@@ -1,5 +1,5 @@
 // The 3D map's sky, two pictures in one. The engine draws it once into a small picture all round
-// (AT_CUBEMAP_PASS), which every surface takes its ambient light and its reflections from: there it
+// (AT_CUBEMAP_PASS), which every surface takes its ambient light from, and metal what it mirrors: there it
 // is only the light that fills the shadows, the sky's from above and the ground's from below, by the
 // hour (Map3DSky.stand). For the camera it is the sky itself.
 shader_type sky;
