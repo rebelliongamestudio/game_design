@@ -25764,10 +25764,10 @@ msgid "ui.report.spoils"
 msgstr "Battlefield spoils: {count}."
 
 msgid "ui.report.storm.thrown_back"
-msgstr "The storm of {town} was thrown back."
+msgstr "The storm of {name} was thrown back."
 
 msgid "ui.report.storm.won"
-msgstr "We won the storm of {town}."
+msgstr "We won the storm of {name}."
 
 msgid "ui.report.storm_of"
 msgstr "The storm of {place}"

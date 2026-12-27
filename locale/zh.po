@@ -24977,10 +24977,10 @@ msgid "ui.report.spoils"
 msgstr "战利品：{count}。"
 
 msgid "ui.report.storm.thrown_back"
-msgstr "对{town}的强攻被击退。"
+msgstr "对{name}的强攻被击退。"
 
 msgid "ui.report.storm.won"
-msgstr "我军强攻{town}得胜。"
+msgstr "我军强攻{name}得胜。"
 
 msgid "ui.report.storm_of"
 msgstr "强攻{place}"

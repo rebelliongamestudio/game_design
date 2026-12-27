@@ -89,14 +89,11 @@ func test_the_notice_of_a_storm_names_it() -> void:
 	var way := SiegeStorm.way_in(repo, siege.state, siege.record())
 	assert_eq(way, Msg.make("siege.way_in.open"))
 	assert_eq(siege.give(_storm()), Msg.ok())
-	for _i: int in 3:
-		siege.day()
-		if BattleContacts.battle_at(siege.state, town) != null:
-			break
+	siege.day()
+	assert_true(siege.record().assault, "it goes in on the morrow")
+	SiegeStorm.day(repo, siege.state, [])   # the morning of it, before a blow is struck
 	var battle := BattleContacts.battle_at(siege.state, town)
-	if battle == null:   # it was over in its first day
-		battle = Battle.from_dict({"id": 1, "att": [siege.near], "def": [], "town": town, "start_day": siege.state.absolute_day()})
-		siege.state.battles.append(battle)
+	assert_not_null(battle)
 	var told := BattlePresentation.decision(repo, siege.state, {"kind": "encounter", "battle_id": battle.id, "token": "t"}) as DecisionView.Encounter
 	assert_eq(told.storm, Msg.make("battle.storm.ours", {"town": town, "way": way}))
 	var odds := SiegeStorm.fought_odds(repo, siege.state, battle)
