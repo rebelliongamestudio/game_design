@@ -334,6 +334,60 @@ func test_the_day_waits_for_the_kings_answer() -> void:
 	assert_eq(Msg.key_of(saved.sieges[Siege.of_town(saved, town)].terms.reason), "siege.terms.no.king")
 
 
+## A regiment of the crown's that stands in the field by the town and does not hold it.
+func _camped_by() -> String:
+	var code: String = Play.land_regiments(repo, 200).filter(func(c: String) -> bool:
+		return not c in ArmyGround.defenders_of(repo, state, town))[0]
+	Play.place(repo, state, code, Play.town_m(repo, town) + Vector2i(1500, 0), ArmySystem.ORDER_STANDBY)
+	assert_false(code in ArmyGround.defenders_of(repo, state, town), "it does not hold the town")
+	return code
+
+
+func test_who_stood_by_the_town_when_it_agreed_is_no_help_that_came() -> void:
+	for disengaging: int in [0, 2]:
+		_king_besieged()
+		_king_inside()
+		var by := _camped_by()
+		Regiment.edit_of(state, by).tie.disengaging = disengaging
+		HostSieges.settle_day(repo, state)
+		assert_true(SiegeTerms.choose(repo, state, SiegeTerms.question(repo, state), SiegeTerms.ACCEPT).is_ok())
+		Regiment.edit_of(state, by).tie.disengaging = 0   # it has rallied since
+		assert_eq(SiegeTerms.help_at(repo, state, state.sieges[_id()]), [])
+		var events := HostSieges.settle_day(repo, state)
+		assert_eq(_of(events, "siege_terms_off").size(), 0)
+		assert_eq(_of(events, "siege_fallen").size(), 1, "the gates open as the king said")
+		assert_eq(_of(events, "siege_fallen")[0]["terms"], "armed")
+
+
+func test_an_agreement_of_the_kings_that_falls_through_stops_the_clock() -> void:
+	_king_besieged()
+	_king_inside()
+	Siege.edit_of(state, _id()).put_terms(_offer("armed", 10), state.absolute_day(), false)
+	Siege.edit_of(state, _id()).write_terms().agree(state.absolute_day(), SiegeTerms.there(repo, state, state.sieges[_id()]))
+	assert_true(SiegeTerms.question(repo, state).is_empty(), "it stands")
+	repo.balance["battle_contact_km"] = 0.1   # nobody fights it, so it has come through
+	_camped_by()
+	var pending := SiegeTerms.question(repo, state)
+	assert_eq(pending["choices"], [SiegeTerms.ON])
+	var view := BattlePresentation.decision(repo, state, pending) as DecisionView.Event
+	assert_eq(view.options.map(func(o: DecisionView.Option) -> String: return o.id), [SiegeTerms.ON])
+	assert_eq(Msg.key_of(view.scene), "siege.terms.off.scene")
+	assert_eq(SiegeTerms.choose(repo, state, pending, SiegeTerms.ACCEPT).status, DecisionReply.INVALID)
+	var engine := TickEngine.new(repo)
+	var day := engine.resolve_day(state)
+	var told := 0
+	for _i: int in 20:
+		if day.status != Progress.BLOCKED:
+			break
+		told += int(day.decision["kind"] == SiegeTerms.KIND)
+		engine.resolve_decision(state, String(day.decision["token"]), Play.unattended_choice(repo, state, day.decision))
+		day = engine.resolve_day(state)
+	assert_eq(day.status, Progress.COMPLETE)
+	assert_eq(told, 1, "he is told once")
+	assert_eq(state.sieges[_id()].terms.answer, SiegeOffer.VOID)
+	assert_eq(Msg.key_of(state.sieges[_id()].terms.reason), "siege.terms.off.relieved")
+
+
 func test_help_from_outside_undoes_what_was_agreed() -> void:
 	_king_besieged()
 	Siege.edit_of(state, _id()).put_terms(_offer("armed", 10), state.absolute_day(), false)

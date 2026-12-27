@@ -130,7 +130,8 @@ func _selected(index: int) -> void:
 	lines.append(__line("ui.report.section.outcome"))
 	var outcome := _report.outcome
 	lines.append(_said(outcome.reason) if outcome.holds("reason") else outcome.why if outcome.why != "" else __line("ui.report.no_result"))
-	if outcome.holds("winner_label"): lines.append(__line("ui.report.victorious", {"who": outcome.winner_label}))
+	if __stormed(): lines.append(__line(__verdict(), {"name": outcome.town_label}))
+	elif outcome.holds("winner_label"): lines.append(__line("ui.report.victorious", {"who": outcome.winner_label}))
 	if outcome.town_label != "": lines.append(__line("ui.report.town", {"name": outcome.town_label}))
 	for change in _report.family_changes: lines.append(__line("ui.report.family_change", {"name": __line("ui.report.family_standing"), "delta": _number(change.delta), "why": change.reason}))
 	lines.append(__line("ui.report.section.settlements"))
@@ -190,14 +191,15 @@ func __figure(value: Variant) -> String:
 	return _number(value)
 
 
-## The line that says whose the field is.
+## The line that says whose the field is. A storm of ours has two ends: the town won, or the storm
+## thrown back, whoever drew off and whether or not a blow was struck.
 func __verdict() -> String:
 	var winner := _report.outcome.winner
-	if winner == "" or _report.participants.is_empty():
-		return "ui.report.field.none"
-	var own := _report.participants[0].side == winner
+	var own := not _report.participants.is_empty() and _report.participants[0].side == winner
 	if __stormed():
 		return "ui.report.storm.won" if own else "ui.report.storm.thrown_back"
+	if winner == "" or _report.participants.is_empty():
+		return "ui.report.field.none"
 	return "ui.report.field.own" if own else "ui.report.field.foe"
 
 

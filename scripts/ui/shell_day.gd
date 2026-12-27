@@ -43,6 +43,13 @@ func announce_waiting_matter() -> void:
 		host.session.publish_news(Msg.make("ui.shell.waits", {"character": p}))
 
 
+## Another reign begins: whom the news bar named, and the speed and the war a held scene kept, were the old one's.
+func forget_reign() -> void:
+	__announced_event = ""
+	__speed_before = 0
+	__war_opened = false
+
+
 ## Each frame: an event of the main story that waits before the crown opens the talk by itself, as a
 ## click on its presenter would, as soon as nothing covers the screen, the player neither writes
 ## nor reads what he was just told, and what was open on the talk sheet is over. The clock is held until it is answered.
@@ -99,8 +106,9 @@ func refresh_king_map() -> void:
 	if not view.has_meta("king_orders_bound"):
 		var menu := load("res://scenes/panels/king_order_menu.tscn").instantiate() as KingOrderMenu
 		screen.add_child(menu)
-		menu.follow(view, screen.find_child("ArmyOrders", true, false) as ArmyOrderMenu,
+		menu.follow(view, screen.army_orders(),
 			screen.find_child("SpyOrders", true, false) as SpyOrderMenu)
+		screen.king_orders = menu
 		view.set_meta("king_orders_bound", true)
 	if int(view.get_meta("battle_snapshot_revision", -1)) != host.battles.view_revision:
 		var battles := BattlePresentation.map_snapshot(host.session.kernel.data, host.session.kernel.state, host.session.kernel.data.resolve_realm("player_realm"))

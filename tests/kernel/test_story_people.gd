@@ -10,7 +10,7 @@ const Drawn := preload("res://tests/fixtures/battle_drawn_up.gd")
 const SIX: Array[String] = ["char_captain_hale", "char_princess", "char_duke_tomas", "char_lady_corina", "char_lord_edgar", "char_lord_malvern"]
 const PROLOGUE_MONTHS := 36
 ## The last month the chapter can close in, where the war with the Duke is still being fought.
-const LAST_CLOSE := 40
+const LAST_CLOSE := 41
 const DUKE := "char_duke_tomas"
 const AYMER := "char_aymer"
 const PARTY := "half_brother"

@@ -120,6 +120,17 @@ func test_report_panel_only_renders_delivered_rows() -> void:
 	assert_false("ormation" in panel.get_node("%Summary").text.to_lower(), "formations are retired: the report prints none")
 	assert_false("wedge" in panel.get_node("%Summary").text.to_lower(), "nor the saved record's name")
 
+func test_a_storm_of_ours_is_won_or_thrown_back() -> void:
+	var panel: BattleReportPanel = load("res://scenes/panels/battle_report_panel.tscn").instantiate()
+	add_child_autofree(panel)
+	for case: Array in [["att", "withdrawn", "", "The storm of Koiorda was thrown back."], ["att", "rout_attacker", "def", "The storm of Koiorda was thrown back."],
+			["att", "town_fallen", "att", "We won the storm of Koiorda."], ["def", "withdrawn", "", "Neither side holds the field."]]:
+		panel.show_view(Rows.fill(BattleView.new(), {"detailed_reports": [_result({"battle_id": 7, "place": "Koiorda", "duration_days": 8,
+			"participants": [{"unit_code": "u", "side": case[0]}],
+			"outcome": {"why": case[1], "winner": case[2], "town": "koiorda", "town_label": "Koiorda", "winner_label": "neither side"}})]}), 7)
+		assert_eq(panel.get_node("%Verdict").text, case[3], str(case))
+		assert_eq(String(panel.get_node("%Summary").text).contains("neither side"), case[0] == "def", "the account says the same: %s" % [case])
+
 func test_the_result_names_what_the_king_staked() -> void:
 	var panel: Control = load("res://scenes/panels/battle_report_panel.tscn").instantiate()
 	add_child_autofree(panel)

@@ -42,11 +42,21 @@ static func wall_stands(state: GameState, town: String) -> Missive:
 		Msg.make("letter.title.wall_stands", {"town": town}), facts)
 
 
+## The letter on the day the king may choose what his realm learns at the tier of `rule` (Learnings).
+static func learning_open(repo: DataRepository, state: GameState, rule: LearningRule) -> Missive:
+	var things := Learnings.at_tier(repo, rule.axis, rule.tier)
+	var said := Msg.make("letter.text.learning_open", {"dev_axis": rule.axis, "score": Learnings.score_for(repo, rule.axis, rule.tier),
+		"things": Msg.list(things.map(func(thing: LearningRule) -> Dictionary: return thing.named()))})
+	return Missive.new(MissiveLog.LEARNING_OPEN, "truth", state.absolute_day(), MapManors.home_target(repo, state),
+		Msg.make("letter.title.learning_open", {"dev_axis": rule.axis}),
+		[Missive.Said.new("learning_open", Msg.make("letter.label.learning_open"), said)])
+
+
 ## The letter on the day the realm has mastered `thing` (Learnings).
 static func mastered(repo: DataRepository, state: GameState, thing: LearningRule) -> Missive:
 	var facts: Array[Missive.Fact] = [
 		Missive.Said.new("learned", Msg.make("letter.label.learned"), Msg.make("letter.text.learned", {"thing": thing.named()}))]
-	return Missive.new("learned", "truth", state.absolute_day(), MapManors.home_target(repo, state),
+	return Missive.new(MissiveLog.LEARNED, "truth", state.absolute_day(), MapManors.home_target(repo, state),
 		Msg.make("letter.title.learned", {"thing": thing.named()}), facts)
 
 
