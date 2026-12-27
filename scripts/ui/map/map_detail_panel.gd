@@ -21,6 +21,8 @@ signal closed
 ## A regiment's card's THE HOST button: the screen puts the
 ## MilitaryPanel in the left column.
 signal host_requested
+## The siege of the town was asked for, from its card or a besieger's.
+signal siege_requested(town: String)
 ## The name of a person on a card was pressed: the shell opens their page.
 signal person_requested(id: String)
 ## A row of a LEDGER instance list was chosen (show_list).
@@ -384,6 +386,14 @@ func show_card(card: FactCard) -> void:
 		_hint.text = Words.say(session.kernel.data, session.kernel.state, "ui.map.card.little_known")
 		_hint.visible = land.estimates.is_empty()
 	_fill_orders(card)
+	__add_siege_button(card)
+
+
+## The way from a besieged town's card, or a besieger's, to the page the siege is commanded from.
+func __add_siege_button(card: FactCard) -> void:
+	var town := SiegeOrders.town_on_card(session.kernel.data, session.kernel.state, card.kind, card.code)
+	if town != "":
+		__add_way("TheSiege", "ui.siege.open", func() -> void: siege_requested.emit(town))
 
 
 ## The card's shield, name and place.
@@ -414,15 +424,20 @@ func __show_stats(card: FactCard.Manor) -> void:
 
 ## The way from a regiment to the whole host.
 func __add_host_button() -> void:
-	var host := Button.new()
-	host.name = "TheHost"
-	host.text = Words.say(session.kernel.data, session.kernel.state, "ui.map.card.the_host")
-	host.focus_mode = Control.FOCUS_NONE
-	host.theme_type_variation = &"CardCommandSmall"
-	host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	host.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	host.pressed.connect(func() -> void: host_requested.emit())
-	_actions.add_child(host)
+	__add_way("TheHost", "ui.map.card.the_host", func() -> void: host_requested.emit())
+
+
+## A button among the card's orders that leads to another page.
+func __add_way(called: String, words: String, go: Callable) -> void:
+	var way := Button.new()
+	way.name = called
+	way.text = Words.say(session.kernel.data, session.kernel.state, words)
+	way.focus_mode = Control.FOCUS_NONE
+	way.theme_type_variation = &"CardCommandSmall"
+	way.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	way.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	way.pressed.connect(go)
+	_actions.add_child(way)
 
 
 ## The manor card's features, goods and purses in their own boxes below its rows.
