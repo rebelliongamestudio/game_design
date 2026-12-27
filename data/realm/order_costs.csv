@@ -46,6 +46,7 @@ GOVERNOR_SET,gold:-2:the chancery's letters of appointment,1,the passed-over gov
 LEDGER_AUDIT,gold:-15:the clerks' fees,1,the audited governor's goodwill is charged by the order itself
 TRADE_ROUTE_SET,gold:-2:the harbour-masters' letters,1,the guildmaster's goodwill is charged by the order itself
 SUPPLY_POINT_SET,gold:-1:the quartermaster's warrant to the town,1,the courier's fee is the courier_kinds ordinary row
+SUPPLY_TOWN_CHANGE,none,0,"a warrant and a courier for each regiment, charged by SupplyRelief.gold_of at the price of SUPPLY_POINT_SET"
 SUPPLY_POINT_CLEAR,gold:-1:the quartermaster's letter recalling the wagons,1,
 SUPPLY_CARRY_SET,gold:-1:the wagon-master's tally,1,
 ARMY_SEAT,gold:-1:the change of the watch,1,
