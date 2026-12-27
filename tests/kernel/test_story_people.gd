@@ -85,6 +85,8 @@ func test_whoever_a_scene_names_has_a_row() -> void:
 func test_no_scene_comes_after_the_story_is_done_with_somebody_in_it() -> void:
 	var first_after := {14: "c0_21", 16: "c0_23", 23: "c0_30", 26: "c0_32"}   # the first beat that comes in that month or later
 	var spoken_of := {"char_chancellor": ["c0_36k"]}   # in the past
+	# it opens only while Lord Edgar is in arms (its rule asks), and who is in arms is at nobody's court to be sent away
+	var of_the_revolt := ["c0_34m"]
 	for who: String in data.story_needs:
 		var called := __called(s.characters[who])
 		for need: StoryNeed in data.story_needs[who]:
@@ -96,7 +98,7 @@ func test_no_scene_comes_after_the_story_is_done_with_somebody_in_it() -> void:
 						or scene in spoken_of.get(who, []):
 					continue
 				var in_time := scene < String(first_after[need.from_tick])
-				assert_true(in_time or (need.done_when != "always" and FactionSystem.is_beat(data, scene)), "%s is in %s" % [who, scene])
+				assert_true(in_time or (need.done_when != "always" and (FactionSystem.is_beat(data, scene) or scene in of_the_revolt)), "%s is in %s" % [who, scene])
 
 
 ## The war's scenes come as late as the third year, whatever became of the Duke's party.

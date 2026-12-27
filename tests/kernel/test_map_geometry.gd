@@ -178,6 +178,16 @@ func test_a_duplicated_last_point_carries_its_pin_into_index_0() -> void:
 	assert_almost_eq(back.y, 0.0, 0.06, "arrives close to due east along 3->0")
 
 
+func test_a_road_is_stopped_at_the_point_nearest_to_a_place() -> void:
+	var road := PackedVector2Array([Vector2(0, 0), Vector2(100, 0), Vector2(100, 50)])
+	assert_eq(MapGeometry.stopped_at(road, Vector2(40, 7)), PackedVector2Array([Vector2(0, 0), Vector2(40, 0)]))
+	var bent := MapGeometry.stopped_at(road, Vector2(120, 30))
+	assert_eq(bent.size(), 3)
+	assert_true(bent[-1].is_equal_approx(Vector2(100, 30)), str(bent))
+	assert_eq(MapGeometry.stopped_at(road, Vector2(100, 0)), PackedVector2Array([Vector2(0, 0), Vector2(100, 0)]), "a corner once")
+	assert_true(MapGeometry.stopped_at(road, Vector2(-5, 0)).is_empty(), "cut at its own town")
+
+
 ## A broken supply line stops short of its column: an L
 ## (0,0) -> (10,0) -> (10,4), the circle round its end (10,4). Radius 3: the
 ## last leg leaves the circle at (10,1). Radius 5: the last leg lies inside, the

@@ -34,6 +34,10 @@ const SUPPLY_PREVIEW := preload("res://scenes/map3d/materials/lines/supply_previ
 const SUPPLY_BROKEN := preload("res://scenes/map3d/materials/lines/supply_broken.tres")
 const SUPPLY_BREAK := preload("res://scenes/map3d/materials/lines/supply_break.tres")
 const SUPPLY_BROKEN_HALO := preload("res://scenes/map3d/materials/lines/supply_broken_halo.tres")
+## A CUT one: the same in the card's warning red and wider, read from far out.
+const SUPPLY_CUT := preload("res://scenes/map3d/materials/lines/supply_cut.tres")
+const SUPPLY_CUT_TICK := preload("res://scenes/map3d/materials/lines/supply_cut_tick.tres")
+const SUPPLY_CUT_HALO := preload("res://scenes/map3d/materials/lines/supply_cut_halo.tres")
 ## The px values a line's look gives in DESIGN px, scaled to the SubViewport.
 const PX_PARAMS := ["width_px", "dash_px", "gap_px", "lift_px"]
 
