@@ -46,7 +46,7 @@ A tick is a month. The chapter is 36 months.
 Rules:
 - **Chapter close** fires when all three arcs are resolved, or at month 36 (the deadline rule, §5.2).
 - **Game over** (deposition) is possible only in Act III: the faction reaches conspiracy no earlier than month 25.
-- **Guardrails** (PRD CH-5): an arc idle for 12 months is pushed one beat; no arc resolves before Year 2.
+- **Guardrail** (PRD CH-5): no arc resolves before Year 2.
 - **One story beat a month, and one war beat beside it.** A due war beat (`war_*`) opens in the same month's council, after the story beat is answered; it never waits for a month the chain leaves empty. News of a fallen town that comes after the ending is worse than two scenes in one month.
 - **Empty months**: a month with any chapter beat rolls no ambient event. Act I fills every month from 1 to 11, so it has no ambient events. Acts II–III carry about 9–11 beats each, so roughly half their months belong to the random pool and to the player's own work on the map.
 
@@ -325,7 +325,7 @@ The chapter is the tutorial, so it teaches the laws. They are woven into existin
 
 ### 7.2 Chapter framework (PRD Step 6)
 - The three arcs in `data/story/chapter_arcs.csv`; every resolution condition is data (CH-1) *(built, §1a)*.
-- The month-36 deadline rule and the forced escalation from month 33 are data, not code *(built)*. The guardrail for an idle arc (§2) is not built (#1772).
+- The month-36 deadline rule and the forced escalation from month 33 are data, not code *(built)*.
 - The CHRONICLE (CH-3) *(built: `Chronicle`)*: a tab of the bottom bar with a column for each arc that has opened: its name, the stage it has come to and since when, how things stand, one line of help, and what moved it, the newest first. The record is §1a's; the rest is read from the state.
   - The two texts of a stage are rows of `data/story/arc_texts.csv` (`part` is `stands` or `help`); the first whose `requires` holds is said. **The help says what the arc wants of the king and what he can do about it, never what comes next**, and a figure in it is its ending's own (`figures_of`).
   - **Only what the king knows is on the page.** A text's `requires` asks only what he has heard, said or decreed, whom he holds, and the year. Who came to his brother's party and who left it are read from the lines of its log he knows of (`FactionCourse.known_log`).
