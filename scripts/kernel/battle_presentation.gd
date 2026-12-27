@@ -197,6 +197,7 @@ static func __encounter_view(repo: DataRepository, state: GameState, battle_id: 
 		return out   # those who attack are not those who besiege it
 	out.storm = Msg.make("battle.storm.ours" if ours else "battle.storm.theirs",
 		{"town": battle.town, "way": SiegeStorm.way_in(repo, state, siege)})
+	out.ours = ours
 	if ours:
 		out.odds = SiegeLetters.odds_words("battle.storm.odds", SiegeStorm.fought_odds(repo, state, battle))
 	return out

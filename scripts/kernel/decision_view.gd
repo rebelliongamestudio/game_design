@@ -15,6 +15,8 @@ class Encounter:
 	extends DecisionView
 	## Who storms which town and by which way in, a message; "" where no town is stormed.
 	var storm: Variant = ""
+	## Whether it is the crown's own men who storm it.
+	var ours := false
 	## How the crown's own storm stands, in tenths as the siege's letter tells it, a message; "" for any other.
 	var odds: Variant = ""
 
