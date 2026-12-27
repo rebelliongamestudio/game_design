@@ -35,6 +35,20 @@ func roll(state: GameState) -> PendingEvent:
 	var weights: Array = pool.map(func(event: StoryEvent) -> float: return event.weight)
 	return _fire(pool[state.rng.pick_weighted(weights)].event_id, state)
 
+## Opens the scheduled `event_id` today, before any other that is due and in the place of an ambient event
+## that waits, which is put off. A scene of the main story that lies before the king is answered first.
+func open_beat(state: GameState, event_id: String) -> void:
+	var unheard := state.pending_event
+	if unheard != null and is_story(data, unheard.event_id):
+		return
+	var scheduled := EventState.edit_of(state).scheduled
+	for i in scheduled.size():
+		if scheduled[i].event_id == event_id:
+			if __fire_due(scheduled.pop_at(i), state) != null:
+				__put_off(unheard, state)
+			return
+
+
 ## Takes back the ambient event that waits where its matter was settled before the king answered it, as a
 ## petition's is once its demand is met or its faction over (__scene_of). Asked each month and after every order.
 func withdraw_settled(state: GameState) -> void:

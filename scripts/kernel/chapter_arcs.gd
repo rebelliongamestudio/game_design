@@ -14,7 +14,7 @@ extends RefCounted
 ## `order`, that holds, and stays where it is while none does. The rows ask only what the king
 ## has been told, so nothing else can be read from the record: the scenes he has answered, and the stage
 ## of a faction he last heard of. With the stage the record keeps what moved the story: the
-## answers data/story/arc_moves.csv names, and the changes of stage that no answer brought. An
+## answers and the orders data/story/arc_moves.csv names, and the changes of stage that no answer brought. An
 ## answer moves a story, and closes one that it ends, as it is given; the rest waits for
 ## the month. An ended story moves no more.
 ##
@@ -73,6 +73,15 @@ static func answered(repo: DataRepository, state: GameState, event_id: String, c
 			if rule.run_months <= 1 and state.tick >= rule.from_tick and TriggerDsl.evaluate(rule.requires, state, repo):
 				ChapterArc.edit_of(state, arc).end(rule.outcome, state.tick, rule.explained())
 				break
+
+
+## The king has given `order`, told as `said`: a line in each open story it moves (arc_moves.csv, `orders`).
+## A stage it brings waits for the month.
+static func ordered(repo: DataRepository, state: GameState, order: String, said: Dictionary) -> void:
+	for arc: String in ids(repo):
+		if outcome_of(state, arc) == "" \
+				and repo.arc_moves.any(func(row: ArcAnswers) -> bool: return row.arc_id == arc and order in row.orders):
+			ChapterArc.edit_of(state, arc).move(ArcMove.by_order(state.tick, said))
 
 
 ## The story comes to the stage it stands at now, where that is a new one.

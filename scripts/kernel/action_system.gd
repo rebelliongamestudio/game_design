@@ -978,6 +978,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 		"ROYAL_RELIEF":
 			_apply(state, effects, "treasury", -data.bal("relief_gold"), Msg.make("outcome.relief.paid"))
 			_apply(state, effects, "peasant_contentment", data.bal("relief_contentment"), Msg.make("outcome.relief.thanked"))
+			ChapterArcs.ordered(data, state, req.action_code, Msg.make("outcome.relief.thanked"))
 		"TREASURY_GIFT":
 			effects.append_array(LordGoods.give_gold(state, int(req.params["gold"])))
 	var cd := rule.cooldown_ticks

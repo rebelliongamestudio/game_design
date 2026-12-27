@@ -54,16 +54,38 @@ static func refusal(session: Session, drafting: bool, action_code: String, code:
 
 
 ## The confirm's row that has `codes` besiege `town`: greyed with the reason where the kernel would
-## refuse it. {} where no town of a realm we are at war with is meant ("").
-static func siege_row(session: Session, codes: Array, town: String) -> Dictionary:
+## refuse it, its hint naming the gold where it is an order and no draft. {} where no town of a realm we
+## are at war with is meant ("").
+static func siege_row(session: Session, codes: Array, town: String, drafting: bool, carry := -1, supply := "") -> Dictionary:
 	var data := session.kernel.data
 	var state := session.kernel.state
 	var realm := data.resolve_realm("player_realm")
 	if town == "" or codes.is_empty() or not ArmySieges.can_besiege(data, state, realm, town):
 		return {}
 	var why: Variant = ArmyTasks.preview(data, state, realm, ArmySieges.order_for(data, state, codes, town).params).error
-	return {"label": Words.say(data, state, "order.route.besiege.label", {"town": town}),
+	var row := {"label": Words.say(data, state, "order.route.besiege.label", {"town": town}),
 		"hint": Words.say(data, state, "order.route.besiege.hint"), "why": Words.text(data, state, why)}
+	if not drafting and row["why"] == "":
+		var fee := 0
+		for code: String in codes:
+			fee += ActionValidators.fee_for(data, state, code)
+		for req in siege_reqs(session, codes, town, carry, supply):
+			fee += int(OrderCost.gold_of(data, req.action_code))
+			why = session.kernel.engine.actions.validate(req, state)
+			if row["why"] == "" and not Msg.is_ok(why):
+				row["why"] = Words.text(data, state, why)
+		row["hint"] = Words.say(data, state, "order.route.besiege.hint_now", {"fee": fee})
+	return row
+
+
+## The orders by which `codes` besiege `town` together: each unit's supply town and load where they are
+## new to it (stores_reqs), then the siege.
+static func siege_reqs(session: Session, codes: Array, town: String, carry: int, supply: String) -> Array[ActionRequest]:
+	var out: Array[ActionRequest] = []
+	for code: String in codes:
+		out.append_array(stores_reqs(session, code, carry, supply))
+	out.append(ArmySieges.order_for(session.kernel.data, session.kernel.state, codes, town))
+	return out
 
 
 static func name_of(session: Session, code: String) -> String:
@@ -100,23 +122,27 @@ static func fit_route(session: Session, code: String, dest: Vector2, route: Arra
 	return {"wps": kept, "why": why}
 
 
-## A unit's Confirm: SUPPLY_POINT_SET when `town` is not its line's
-## already, SUPPLY_CARRY_SET when
-## `carry` changes its load, then ARMY_MARCH to `to` through `pairs`
-## (waypoints as [x, y]) — ONE courier to the regiment carrying them all
-## (the warrant rides `with_column`; the wagons leave the
-## town when he reaches the column).
+## SUPPLY_POINT_SET when `town` is not the line's of `c` already, and SUPPLY_CARRY_SET when `carry`
+## changes its load. The warrant rides `with_column`: with the courier of the order that follows.
+static func stores_reqs(session: Session, c: String, carry: int, town: String) -> Array[ActionRequest]:
+	var out: Array[ActionRequest] = []
+	if town != "" and town != SupplyLines.town_of(session.kernel.state, c):
+		out.append(ActionRequest.make("SUPPLY_POINT_SET", {"regiment": c, "town": town, "rate": rate_of(session, c),
+			"with_column": true}))
+	if carry >= 0 and carry != ArmyStores.carry_of(session.kernel.data, Units.record_or_start(session.kernel.data, session.kernel.state, c)):
+		out.append(ActionRequest.make("SUPPLY_CARRY_SET", {"regiment": c, "days": carry}))
+	return out
+
+
+## A unit's Confirm: its supply town and load where they are new to it (stores_reqs), then ARMY_MARCH
+## to `to` through `pairs` (waypoints as [x, y]) — ONE courier to the regiment carrying them all (the
+## wagons leave the town when he reaches the column).
 static func march_reqs(session: Session, c: String, to: Vector2, pairs: Array, carry: int, town := "") -> Array:
 	var params := {"regiment": c, "x": to.x, "y": to.y}
 	if not pairs.is_empty():
 		params["waypoints"] = pairs.duplicate(true)
 	var out: Array = []
-	if town != "" and town != SupplyLines.town_of(session.kernel.state, c):
-		# the warrant rides with the march's courier to the column
-		out.append(ActionRequest.make("SUPPLY_POINT_SET", {"regiment": c, "town": town, "rate": rate_of(session, c),
-			"with_column": true}))
-	if carry >= 0 and carry != ArmyStores.carry_of(session.kernel.data, Units.record_or_start(session.kernel.data, session.kernel.state, c)):
-		out.append(ActionRequest.make("SUPPLY_CARRY_SET", {"regiment": c, "days": carry}))
+	out.append_array(stores_reqs(session, c, carry, town))
 	out.append(ActionRequest.make("ARMY_MARCH", params))
 	return out
 

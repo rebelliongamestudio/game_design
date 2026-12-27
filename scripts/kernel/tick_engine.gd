@@ -347,6 +347,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 				func() -> void: ArmyPay.unpaid_leave(data, state),
 				func() -> void: Companies.step_day(data, state),
 				func() -> void: Revolts.step_day(data, state),
+				func() -> void: __bring_defeat(state),
 			], in_parts)
 		"REPORTS":
 			var host_news := MissiveWriter.host_news(data, state, day_ai)
@@ -678,9 +679,16 @@ func _after_battles(state: GameState) -> void:
 	ArmyPay.unpaid_leave(data, state)
 	Companies.step_day(data, state)
 	Revolts.step_day(data, state)
+	__bring_defeat(state)
 	# day_supply holds all of the day's supply news now
 	ArmyLetters.file(data, state, day_supply + day_conduct)
 	Inquiries.step_day(data, state)
+
+## A war lost today has its scene today.
+func __bring_defeat(state: GameState) -> void:
+	var scene := FactionCourse.bring_defeat(data, state)
+	if scene != "":
+		events.open_beat(state, scene)
 
 ## The regiments that came to rest on the last day and were not told of before
 ## (ArmyMarch.untold_arrivals), for the news bar.

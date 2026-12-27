@@ -120,7 +120,9 @@ func orders() -> ArmyOrderMenu:
 	return _orders
 
 
-func open() -> void:
+## Opens the room. `places`, in pack px, are what the player was busy with (his chosen army and where it is
+## bound for): the table is laid with the sheets that hold them, as many as it takes.
+func open(places: Array[Vector2] = []) -> void:
 	if not _bound:
 		_bound = true
 		_view.bind(session.kernel.data, func() -> GameState: return session.kernel.state,
@@ -146,6 +148,7 @@ func open() -> void:
 		_view.hover_cleared.connect(slip.hide_slip)
 		_view.plan_input().order_drawn.connect(_on_order_drawn)
 		_view.plan_input().refused.connect(session.publish_news)
+		_view.sheet_refused.connect(session.publish_news)
 		_view.set_caps_font(UiPalette.role_font("header"))
 		session.on(&"plans_changed", _view.refresh_plans)
 		_plans.bind(self, _view, %GroundMenu, %PlanForm, %PlanName, %ToolRoll, slip, _orders)
@@ -154,13 +157,27 @@ func open() -> void:
 	_drawn = _read_drawn()
 	visible = true
 	_view.set_active(true)
-	if _view.sheet_index() < 0:
+	if not places.is_empty() and not _view.shows(places):
+		_view.lay_over(places)
+	elif _view.sheet_index() < 0:
 		lay_sheet(_home_sheet())
 	else:
 		_view.refresh()
 		_fill_margin()   # the regiments moved while the room was shut
 	(%Deploy as WarDeployScroll).refresh()   # kept drafts light it at once
 	refresh_board()   # the letters that came while the room was shut
+
+
+## The siege of `town` on the table: its sheet, and the book of the unit whose commander leads it, which holds
+## the siege's page.
+func show_siege(town: String) -> void:
+	var lead := SiegeOrders.commander(session.kernel.data, session.kernel.state, town)
+	if lead == "":
+		return
+	var at: Array[Vector2] = [session.kernel.data.burgs[town].at]
+	if not _view.shows(at):
+		_view.lay_over(at)
+	_view.select(lead)
 
 
 ## Facing the easel, the margin's slips would lie over the board: they make
