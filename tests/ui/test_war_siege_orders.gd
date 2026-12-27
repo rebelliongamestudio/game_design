@@ -83,6 +83,40 @@ func test_the_figures_are_sent_as_the_division() -> void:
 	assert_eq(Siege.at_town(session.kernel.state, siege.town).alloc["blockade"], 300)
 
 
+## `men` of the near unit are wounded, and the record's plan is `plan`, as a day of the siege leaves them.
+func _men_fall(men: int, plan: Dictionary) -> void:
+	session.fixture(func(s: GameState) -> void:
+		var left := men
+		for id: String in UnitRoster.cohort_ids_of(s, siege.near):
+			var cohort: MilitaryCohort = s.military_cohorts[id]
+			var hurt := mini(left, cohort.fit)
+			cohort.fit -= hurt
+			cohort.wounded += hurt
+			left -= hurt
+		Siege.edit_of(s, Siege.of_town(s, siege.town)).set_plan(SiegeTactics.whole(plan)))
+
+
+func test_fewer_men_leave_the_page_with_the_records_division() -> void:
+	panel.open_for(siege.near)
+	var blockade := int(_spin("blockade").value)
+	assert_eq(blockade, int(_spin("blockade").max_value), "all of them blockade at first")
+	_men_fall(150, {"blockade": blockade - 300, "ladders": 100})
+	panel.refresh()
+	assert_eq(int(_spin("blockade").max_value), blockade - 150, "there are fewer men")
+	assert_eq(int(_spin("blockade").value), blockade - 300)
+	assert_eq(int(_spin("ladders").value), 100, "laying the page is not the player's hand")
+
+
+func test_a_figure_the_player_left_alone_follows_the_record() -> void:
+	panel.open_for(siege.near)
+	var blockade := int(_spin("blockade").value)
+	_spin("ladders").value = 50
+	_men_fall(150, {"blockade": blockade - 300, "ladders": 100})
+	panel.refresh()
+	assert_eq(int(_spin("ladders").value), 50, "what the player set is kept")
+	assert_eq(int(_spin("blockade").value), blockade - 300, "the rest is as it is now")
+
+
 func test_too_many_men_cannot_be_sent() -> void:
 	panel.open_for(siege.near)
 	_spin("ladders").value = 200
