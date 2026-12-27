@@ -148,6 +148,54 @@ func test_a_line_at_one_ration_keeps_the_stores_as_they_are() -> void:
 	assert_almost_eq(float(s.regiments[code].supplies), float(ten_days), 1.0, "a poor marshal's line feeds it too")
 
 
+## How many of a month's days a line of rate `rate` brings the whole ration, to a regiment that starts with nothing.
+func _whole_rations(rate: int) -> int:
+	SupplyLine.edit_of(s, code).rate = rate
+	Regiment.edit_of(s, code).supplies = 0
+	var days := 0
+	for d in range(1, Calendar.DAYS_PER_TICK + 1):
+		s.day = d
+		var today := SupplyToday.new()
+		SupplyLines.day_step(repo, s, today)
+		ArmyStores.eat_one(repo, s, Units.row(repo, code, s), Regiment.edit_of(s, code))
+		days += int(today.brought_ration(s, code))
+	return days
+
+
+func test_a_line_at_one_ration_brings_the_whole_ration_every_day() -> void:
+	_stock(town, 100000, 0, 0)
+	assert_eq(_whole_rations(1000), Calendar.DAYS_PER_TICK)
+
+
+func test_the_screens_say_what_morale_heads_by_on_a_line_that_feeds() -> void:
+	_stock(town, 100000, 0, 0)
+	SupplyLine.edit_of(s, code).rate = 1000
+	assert_true(SupplyLines.feeds(s, code))
+	assert_eq(SupplyLines.heart_score(repo, s, code, 0, _use()), 1000)
+	SupplyLine.edit_of(s, code).rate = 800
+	assert_eq(SupplyLines.heart_score(repo, s, code, 0, _use()), 0)
+	SupplyLine.edit_of(s, code).rate = 1000
+	_stock(town, 0, 0, 0)
+	assert_false(SupplyLines.feeds(s, code), "a town with nothing left feeds nobody")
+
+
+func test_a_line_under_one_ration_never_does() -> void:
+	_stock(town, 100000, 0, 0)
+	assert_eq(_whole_rations(800), 0)
+
+
+func test_a_line_the_marshal_steals_from_does_not() -> void:
+	_stock(town, 100000, 0, 0)
+	(s.characters[String(s.council["marshal"])] as Character).attributes["integrity"] = 0
+	assert_gt(int(Governance.factors(repo, s, "supply_line")["skim"]), 0, "this marshal steals")
+	assert_eq(_whole_rations(1000), 0)
+
+
+func test_an_empty_town_brings_nothing() -> void:
+	_stock(town, 0, 0, 0)
+	assert_eq(_whole_rations(1000), 0)
+
+
 func test_a_poor_marshal_costs_stores_and_not_food() -> void:
 	var before := s.copy()
 	var able := _a_fed_month(1200, 16, 0)
