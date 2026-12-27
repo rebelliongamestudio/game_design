@@ -17,7 +17,7 @@ import json
 from collections import Counter
 from statistics import mean, median, stdev
 
-KINGS = ["quiet", "steward", "builder", "soldier", "gentle", "hard", "random", "mended", "dumper", "warden", "asker", "almoner"]
+KINGS = ["quiet", "steward", "builder", "soldier", "gentle", "hard", "random", "mended", "dumper", "warden", "asker", "almoner", "mason", "castellan", "captain"]
 REALM = [("treasury", "gold"), ("grain", "grain"), ("legitimacy", "legitimacy"), ("unrest", "unrest"),
          ("peasant_contentment", "contentment"), ("lord_gold", "the lord's own gold")]
 ARMY = [("men.crown", "crown's men"), ("men.houses", "houses' men"), ("wages", "wages a month"), ("owed", "wages owed"),
@@ -49,7 +49,8 @@ def name_of(reign):
     without = f" without {', '.join(reign['without'])}" if reign["without"] else ""
     if reign.get("only"):
         without += f" with only {', '.join(reign['only'])}"
-    return reign["king"] + without + (f" with {reign['bal']}" if reign.get("bal") else "")
+    revolt = f" with a revolt in month {reign['rising']}" if reign.get("rising") else ""
+    return reign["king"] + without + revolt + (f" with {reign['bal']}" if reign.get("bal") else "")
 
 
 def why(kings, by_king, figure):
@@ -178,6 +179,24 @@ def revolts(kings, by_king, month):
                                           for king in kings])
 
 
+def wars(kings, by_king):
+    """How each revolt went, whatever month it ended in; won of a seed's reigns, since the nudged ones are no seeds."""
+    rows = []
+    for king in kings:
+        told = [r for r in by_king[king] if r.get("revolt")]
+        if not told:
+            continue
+        seeds = {}
+        for r in told:
+            seeds.setdefault(r["seed"], []).append(r["revolt"]["verdict"] == "won")
+        over = [r["revolt"] for r in told if r["revolt"].get("ended")]
+        rows.append([king, tally(r["revolt"]["verdict"] or "open" for r in told),
+                     ", ".join(f"{seed}: {sum(won)} of {len(won)}" for seed, won in sorted(seeds.items())),
+                     spread([war["ended"] - war["day"] for war in over]),
+                     tally(war["why"].rsplit(".", 1)[-1] for war in over)])
+    return "### The revolts\n\n" + table(["King", "ended", "won, by seed", "days", "why it ended"], rows) if rows else ""
+
+
 def food(kings, by_king, month):
     """How the regiments in the field ate, up to `month`: days times regiments."""
     rows = []
@@ -254,6 +273,7 @@ def main():
         if reign["error"]:
             print(f"- {king}, seed {seed}, nudge {nudge}: {reign['error']}")
     print("Reigns: " + ", ".join(f"{king} {len(by_king[king])} on {len({r['seed'] for r in by_king[king]})} seeds" for king in kings) + "\n")
+    print(wars(kings, by_king))
     for month in args.month.split(","):
         for title, columns in (("The realm", REALM), ("The army", ARMY), ("The land", LAND)):
             print(f"### {title}, month {month}\n\n{figures(kings, by_king, month, columns)}")

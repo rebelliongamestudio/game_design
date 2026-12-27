@@ -906,6 +906,30 @@ func test_the_fps_row_shows_the_counter_apart_from_dev_mode() -> void:
 	r.settings().set_show_fps(was_fps)
 
 
+## In DEV MODE the counter says what a frame costs; without it, nothing of it is measured or shown.
+func test_the_counter_says_what_a_frame_costs_in_dev_mode() -> void:
+	var r := _root()
+	await wait_process_frames(2)
+	var was_fps := r.settings().show_fps()
+	var was_dev := r.settings().dev_mode()
+	r.settings().set_dev_mode(false)
+	r.settings().set_show_fps(true)
+	await wait_seconds(0.4)
+	assert_eq(r.fps_counter().cost(), "")
+	r.settings().set_dev_mode(true)
+	await wait_seconds(0.8)
+	var said := RegEx.create_from_string("^([0-9.]+) ms, scripts ([0-9.]+) ms\n[0-9,]+ draws, [0-9,]+k prims$").search(r.fps_counter().cost())
+	assert_not_null(said, r.fps_counter().cost())
+	if said != null:
+		assert_gt(said.get_string(1).to_float(), 0.0)
+		assert_lte(said.get_string(2).to_float(), said.get_string(1).to_float() + 0.1, "the scripts are a part of the frame")
+	r.settings().set_dev_mode(false)
+	await wait_seconds(0.4)
+	assert_eq(r.fps_counter().cost(), "")
+	r.settings().set_dev_mode(was_dev)
+	r.settings().set_show_fps(was_fps)
+
+
 ## What a menu's status line says is worded again when the language is chosen under it.
 func test_the_status_lines_follow_a_change_of_language() -> void:
 	session.run(&"restart")

@@ -46,7 +46,6 @@ static func front_of(own: StandardMaterial3D) -> ShaderMaterial:
 	f.set_shader_parameter("roughness", own.roughness)
 	f.set_shader_parameter("roughness_texture", own.roughness_texture)
 	f.set_shader_parameter("roughness_channel", _channel(own.roughness_texture_channel))
-	f.set_shader_parameter("specular", own.metallic_specular)
 	f.set_shader_parameter("normal_enabled", own.normal_enabled)
 	f.set_shader_parameter("normal_texture", own.normal_texture)
 	f.set_shader_parameter("normal_scale", own.normal_scale)

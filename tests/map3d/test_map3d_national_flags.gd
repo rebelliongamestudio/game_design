@@ -1,17 +1,60 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 
-func test_every_bound_realm_has_an_approved_texture() -> void:
+func test_every_bound_realm_has_a_flag() -> void:
 	var repo := SuiteData.repo()
 	var table := load("res://assets/2D/flags/realms/national_flags.tres") as ArtTable
 	assert_not_null(table)
 	if table == null: return
 	assert_eq(table.art.size(), 7)
 	for slot: String in repo.realm_bindings:
-		if slot == "rebel_realm":
-			continue   # it holds no town until a revolt is fought, and its cloth is not made yet (#1232)
 		assert_not_null(Map3DNationalFlag.texture_for(repo, table, repo.resolve_realm(slot)), slot)
 	assert_null(Map3DNationalFlag.texture_for(repo, table, "unbound"))
+
+func test_a_realm_with_no_painted_flag_flies_plain_cloth_in_its_colour() -> void:
+	var repo := SuiteData.repo()
+	var table := load("res://assets/2D/flags/realms/national_flags.tres") as ArtTable
+	var rebels := repo.resolve_realm("rebel_realm")
+	assert_null(table.of("rebel_realm"), "no flag is painted for them")
+	var cloth := Map3DNationalFlag.texture_for(repo, table, rebels)
+	assert_not_null(cloth)
+	if cloth == null: return
+	var want := Map3DUnitDress.tint_of(repo, rebels)
+	var dyed := cloth.get_image().get_pixel(0, 0)
+	for channel in 3:
+		assert_almost_eq(dyed[channel], want[channel], 1.0 / 255.0, "the colour their soldiers wear")
+	assert_same(Map3DNationalFlag.texture_for(repo, table, rebels), cloth, "one cloth, so one material, for all of them")
+
+func test_a_town_the_rebels_take_changes_its_flag_for_theirs() -> void:
+	var repo := SuiteData.repo()
+	var state := GameState.new()
+	var context := Map3DContext.new(repo, {})
+	context.game.state_fn = func() -> GameState: return state
+	var houses := Map3DLayerHouses.new()
+	add_child_autofree(houses)
+	houses.bind(context, context.cam, context.game)
+	var flags := Map3DCityFlags.new()
+	add_child_autofree(flags)
+	flags.flag_scene = load("res://scenes/models/flags/national_standard.tscn")
+	flags.realm_flags = load("res://assets/2D/flags/realms/national_flags.tres")
+	flags.bind(context, context.cam, context.game, houses)
+	var crown := repo.resolve_realm("player_realm")
+	var rebels := repo.resolve_realm("rebel_realm")
+	var town := ""
+	for code: String in repo.burgs:
+		if Map3DNationalFlag.city_realm(repo, state, code) == crown:
+			town = code
+			break
+	var h := Map3DHouse.new("cottage_a")
+	h.seat = Vector2.ZERO
+	flags.sync([town], {town: [h]})
+	var flown := func() -> Texture2D:
+		return ((flags._flags[town] as Map3DNationalFlag).cloth.material_override as ShaderMaterial).get_shader_parameter("flag_texture")
+	assert_same(flown.call(), Map3DNationalFlag.texture_for(repo, flags.realm_flags, crown))
+	state.province_owner[repo.province_of_burg(town)] = rebels
+	flags._process(0.0)
+	assert_true((flags._flags[town] as Node3D).visible, "it still flies a flag")
+	assert_same(flown.call(), Map3DNationalFlag.texture_for(repo, flags.realm_flags, rebels))
 
 func test_city_flag_follows_current_province_owner() -> void:
 	var repo := SuiteData.repo()

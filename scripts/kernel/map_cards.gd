@@ -81,6 +81,7 @@ static func burg_card(repo: DataRepository, state: GameState, code: String) -> F
 	if state != null and TownStores.is_realm_town(repo, state, code):
 		__say_stores(card, repo, state)
 	__say_siege(card, repo, state)
+	DevTruth.say_on(card, DevTruth.of_town(repo, state, code))
 	# the house that holds the manor the town stands on, as that manor's card says
 	var cell := int(MapEconomy.burg_cells(repo).get(code, -1))
 	var holder := MapManors.owner_of(repo, state, cell) if MapManors.is_manor(repo, cell) \
@@ -253,7 +254,7 @@ static func __say_road(card: FactCard.Land, repo: DataRepository, state: GameSta
 ## time the province changed hands.
 static func __say_troubles(card: FactCard.Land, repo: DataRepository, state: GameState) -> void:
 	for id: String in Hazards.active_ids(state):
-		if Hazards.known(repo, state, id) and Hazards.touches_province(repo, state, id, card.code):
+		if Hazards.shown(repo, state, id) and Hazards.touches_province(repo, state, id, card.code):
 			var h := state.hazards[id]
 			var left := h.months_left(state)
 			var kind: HazardKind = repo.hazard_kinds.get(h.kind)
@@ -673,6 +674,13 @@ static func _holder(state: GameState, h: String) -> Dictionary:
 	return Msg.make("card.the_crown") if h == MapManors.crown(state) else Msg.make("card.house", {"house": h})
 
 
+## Why a line stands in a house's log: a plot nobody has found out names no reason, but in DEV MODE.
+static func __reason_of(entry: Change.Entry) -> Variant:
+	if entry.kind != HouseBook.PLOT:
+		return entry.reason
+	return Msg.make("dev.unknown_to_the_king", {"said": entry.reason}) if DevMode.on else Msg.make("house.reason.unknown")
+
+
 ## A house's page (docs/design/ECONOMY_SYSTEM.md §9): who speaks for it, its
 ## regard of the crown and what makes it up, its purse as far as it is known
 ## (HouseContract.purse_known), its dues a month and what it owes, both exact;
@@ -680,7 +688,7 @@ static func _holder(state: GameState, h: String) -> Dictionary:
 ## while one stands, the oldest one's term; then the newest entries of its log
 ## (__told), each a row named by its reason; its orders press, forgive, summon,
 ## send home, borrow and, while a loan stands, repay the oldest, each validated;
-## for each of its people whom the king knows to stand in a faction, a row that says
+## for each of its people whom the king knows (in DEV MODE: who is) to stand in a faction, a row that says
 ## so and leads to the faction's page, and the order to buy them
 ## away where he can deal with it; the name of each of them at court, which leads to their
 ## own page.
@@ -712,7 +720,7 @@ static func house_card(repo: DataRepository, state: GameState, family: String) -
 	if loan != null:
 		card.say("due", Msg.make("card.loan_due", {"date": Calendar.date(loan.due_tick)}))
 	for who: String in __people_of(state, family):
-		for faction: String in FactionSystem.known_of(repo, state, who):
+		for faction: String in FactionCards.shown_of(repo, state, who):
 			card.say("party", Msg.make("card.house.party", {"character": who,
 				"faction": repo.factions[faction].named()}), MapTarget.faction(faction))
 		if FactionSystem.at_kings_court(repo, state, who):
@@ -720,8 +728,9 @@ static func house_card(repo: DataRepository, state: GameState, family: String) -
 		elif Punishments.in_a_cell(state, who):
 			card.say("in_cells", Msg.person(who), MapTarget.person(who))
 	__say_men(card, repo, state, family)
+	DevTruth.say_on(card, DevTruth.of_house(state, family))
 	for entry in __told(repo, book.log):
-		card.tell(Msg.make("house.reason.unknown") if entry.kind == HouseBook.PLOT else entry.reason,
+		card.tell(__reason_of(entry),
 			Msg.make(String(LOG_WORDS.get(entry.kind, "card.log.regard")), {
 				"change_signed": int(entry.delta), "season": Calendar.season_name(entry.tick),
 				"month": Calendar.MONTH_ORDINALS[Calendar.month_ordinal_in_season(entry.tick) - 1], "year": Calendar.year_of(entry.tick)}))

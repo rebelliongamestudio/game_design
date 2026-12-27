@@ -1,5 +1,7 @@
 [gd_resource type="Environment" format=3 uid="uid://c3ufh1051rmw3"]
 
+[ext_resource type="Shader" path="res://scripts/map3d/map_sky.gdshader" id="1_sky"]
+
 [sub_resource type="Gradient" id="Gradient_uth4a"]
 offsets = PackedFloat32Array(0, 0.0625, 0.125, 0.1875, 0.25, 0.3125, 0.375, 0.4375, 0.5, 0.5625, 0.625, 0.6875, 0.75, 0.8125, 0.875, 0.9375, 1)
 colors = PackedColorArray(0, 0, 0, 1, 0.07248, 0.06428, 0.05493, 1, 0.13945, 0.12765, 0.11327, 1, 0.20458, 0.19069, 0.17305, 1, 0.26859, 0.25351, 0.23382, 1, 0.33177, 0.31618, 0.29534, 1, 0.39432, 0.37871, 0.35748, 1, 0.45635, 0.44115, 0.42014, 1, 0.51794, 0.50349, 0.48326, 1, 0.57916, 0.56576, 0.54677, 1, 0.64004, 0.62795, 0.61065, 1, 0.70062, 0.69009, 0.67486, 1, 0.76094, 0.75216, 0.73937, 1, 0.82102, 0.81419, 0.80415, 1, 0.88088, 0.87617, 0.8692, 1, 0.94054, 0.93811, 0.93448, 1, 1, 1, 1, 1)
@@ -7,22 +9,23 @@ colors = PackedColorArray(0, 0, 0, 1, 0.07248, 0.06428, 0.05493, 1, 0.13945, 0.1
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_5b4d1"]
 gradient = SubResource("Gradient_uth4a")
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_uth4a"]
-sky_top_color = Color(0.18431373, 0.34509805, 0.47058824, 1)
-sky_horizon_color = Color(0.6627451, 0.7490196, 0.8, 1)
-ground_bottom_color = Color(0.18039216, 0.2901961, 0.36078432, 1)
-ground_horizon_color = Color(0.6627451, 0.7490196, 0.8, 1)
-sun_angle_max = 1.0
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
+shader = ExtResource("1_sky")
+shader_parameter/light_above = Color(0.79, 0.88, 1, 1)
+shader_parameter/light_below = Color(0.78, 0.75, 0.66, 1)
+shader_parameter/light_energy = 0.41
+shader_parameter/top_color = Color(0.18431373, 0.34509805, 0.47058824, 1)
+shader_parameter/horizon_color = Color(0.6627451, 0.7490196, 0.8, 1)
+shader_parameter/bottom_color = Color(0.18039216, 0.2901961, 0.36078432, 1)
+shader_parameter/shine = 1.0
 
 [sub_resource type="Sky" id="Sky_5b4d1"]
-sky_material = SubResource("ProceduralSkyMaterial_uth4a")
+sky_material = SubResource("ShaderMaterial_sky")
 
 [resource]
 background_mode = 2
 sky = SubResource("Sky_5b4d1")
 ambient_light_source = 3
-ambient_light_sky_contribution = 0.6
-ambient_light_energy = 0.42
 tonemap_mode = 4
 tonemap_exposure = 1.5
 ssao_enabled = true
@@ -32,7 +35,6 @@ glow_intensity = 0.8
 fog_enabled = true
 fog_light_color = Color(0.6, 0.7, 0.88, 1)
 fog_density = 8e-07
-fog_aerial_perspective = 0.6
 fog_sky_affect = 0.0
 adjustment_enabled = true
 adjustment_contrast = 1.16

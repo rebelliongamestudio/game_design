@@ -362,18 +362,20 @@ func show_speaker(portrait_id: String, speaker: String) -> void:
 
 
 ## Under the ties, a link to the page of each faction the king knows the person to stand
-## in, where the screen has a facts column to show it in.
+## in, where the screen has a facts column to show it in; before them DEV MODE's lines (DevTruth).
 func __fill_factions(who: String) -> void:
 	var box := host.get_node("%TiesFactions")
 	for child in box.get_children():
 		box.remove_child(child)
 		child.queue_free()
+	var data := host.session.kernel.data
+	var state := host.session.kernel.state
+	for line in DevTruth.of_person(state, who):
+		box.add_child(MapDetailPanel.card_line(Words.text(data, state, line)))
 	var facts := host.detail_panel()
 	if who == "" or facts == null:
 		return
-	var data := host.session.kernel.data
-	var state := host.session.kernel.state
-	for faction: String in FactionSystem.known_of(data, state, who):
+	for faction: String in FactionCards.shown_of(data, state, who):
 		box.add_child(facts.page_link(faction, Words.say(data, state, "card.house.party",
 			{"character": who, "faction": data.factions[faction].named()}), MapTarget.faction(faction)))
 

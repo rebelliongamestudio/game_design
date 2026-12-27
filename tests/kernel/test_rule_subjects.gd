@@ -48,8 +48,8 @@ const SUBJECTS: Dictionary[String, Array] = {
 	# the ground, the way and the camps, who defends a town, supply, where the king is
 	"march": [
 		"ArmyGround", "ArmyRoute", "CampSystem", "Forage", "KingSystem", "MarchClearance", "MarchDay", "MarchGround",
-		"MarchPath", "MarchRoute", "MarchShore", "MarchWalk", "RoadGraph", "RoadLoss", "SupplyLines", "SupplyRoad",
-		"TownMilitia", "WarSheets",
+		"MarchPath", "MarchRoute", "MarchShore", "MarchStep", "MarchWalk", "RoadGraph", "RoadLoss", "SupplyLines",
+		"SupplyRoad", "TownMilitia", "WarSheets",
 	],
 	# the couriers' ride, a decree's among them
 	"post": [
@@ -85,12 +85,13 @@ const SUBJECTS: Dictionary[String, Array] = {
 	# the story, the events, the council's own affairs
 	"council": [
 		"Bond", "ChapterArcs", "ChapterCards", "ConcernScanner", "CouncilDebates", "CouncilLetters", "CouncilPhase", "CouncilSeats",
-		"CourtTies", "EventEffects", "EventSystem", "FactionCourse", "FactionOrders", "Inquiries", "InquiryLetter",
-		"OrderCosts", "Punishments", "RealmOrders", "RevoltClock", "RevoltHostage", "Revolts", "TriggerDsl", "WarBeats",
+		"CourtTies", "EventEffects", "EventSystem", "FactionCourse", "FactionFounding", "FactionOrders", "Grievances", "Inquiries",
+		"InquiryLetter", "OrderCosts", "Punishments", "RealmOrders", "RevoltClock", "RevoltHostage", "Revolts", "TriggerDsl",
+		"WarBeats",
 	],
 	# orders and their checks
 	"orders": [
-		"ActionSystem", "ActionValidators", "ArmyAbreast", "AuditWriter", "CharacterTools", "CourierArrivals",
+		"ActionSystem", "ActionValidators", "ArmyAbreast", "AuditWriter", "CharacterTools", "CourierArrivals", "DevOrders",
 		"SuggestionGenerator", "WarDrafts", "WarFront",
 	],
 	# the letters written for the king
@@ -100,7 +101,7 @@ const SUBJECTS: Dictionary[String, Array] = {
 	],
 	# what a page or a card shows
 	"pages": [
-		"Chronicle", "CourierCard", "FactionCards", "Ledger", "LedgerCards", "LedgerFlows", "LedgerLinks", "LedgerResolvers",
+		"Chronicle", "CourierCard", "DevTruth", "FactionCards", "Ledger", "LedgerCards", "LedgerFlows", "LedgerLinks", "LedgerResolvers",
 		"MapCards", "MapObjects", "MapRegiments", "RealmCards", "SiegePage", "WarEconomy", "WarFolio", "WarGround",
 		"WarPieceSlip", "WarRoom",
 	],

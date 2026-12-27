@@ -2,7 +2,7 @@ class_name BattleEnvoysView
 extends RefCounted
 ## What the screens, the map and the letters are told of the envoys (BattleEnvoys), as messages and
 ## plain values. Pure reads. It gives the king what he knows and what each answer costs; what the
-## enemy will take is never told.
+## enemy will take is never told, but in DEV MODE.
 
 
 ## The waiting step for the parley's window. It gives the two who speak, what they say, the king's
@@ -24,7 +24,7 @@ static func asked(repo: DataRepository, state: GameState, battle: Battle, pendin
 		out.said.append(Msg.make("battle.envoys.cannot_pay", {"gold": BattleEnvoys.gold_of(opened)}))
 	var hosts := BattleEnvoys.bound_hosts(repo, state, battle)
 	for choice: String in pending["choices"]:
-		out.options.append(__option(repo, state, hosts, opened, choice))
+		out.options.append(__option(repo, state, battle, hosts, opened, choice))
 	out.customs = BattleRules.summary(repo, battle)
 	return out
 
@@ -94,7 +94,8 @@ static func __parted(prefix: String, talk: Dictionary, params: Dictionary) -> Di
 
 ## One answer: its button, which names the gold, what follows if it is agreed, and what else to weigh:
 ## its price at court, and that the enemy may refuse an offer.
-static func __option(repo: DataRepository, state: GameState, hosts: Array[String], opened: String, choice: String) -> DecisionView.EnvoyAnswer:
+static func __option(repo: DataRepository, state: GameState, battle: Battle, hosts: Array[String], opened: String,
+		choice: String) -> DecisionView.EnvoyAnswer:
 	var answer := DecisionView.EnvoyAnswer.new()
 	answer.choice = choice
 	if choice == BattleEnvoys.REFUSE:
@@ -109,6 +110,8 @@ static func __option(repo: DataRepository, state: GameState, hosts: Array[String
 	var price := __price(repo, outcome)
 	if by_crown:
 		price.append(Msg.make("battle.envoys.may_refuse"))
+		if DevMode.on:
+			price.append(Msg.make("dev.envoys.takes" if BattleEnvoys.takes(repo, state, battle, term) else "dev.envoys.refuses"))
 	answer.label = Msg.make("battle.envoys.answer." + label, {"gold": gold})
 	answer.detail = Msg.make("battle.envoys.follows." + outcome, {"days": int(repo.bal("parley_truce_days"))})
 	answer.price = price
