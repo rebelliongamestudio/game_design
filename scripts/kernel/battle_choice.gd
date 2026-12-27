@@ -18,10 +18,10 @@ var martial := 0
 var compassion := 0
 var effects_text := ""
 var reason := ""
-## Of a tunnel under a siege, whose trigger is not built.
+## Of the danger in a siege's mine (SiegeMine):
 var material := ""
-var material_units := 0
-var progress_loss := 0
+var material_units := 0      ## whole gold's worth of it
+var progress_loss := 0       ## per cent of the work done
 var risk_permille := 0
 var risk_text := ""
 
@@ -50,6 +50,16 @@ static func of(line: CsvLine) -> BattleChoice:
 	out.risk_permille = line.whole("risk_permille")
 	out.risk_text = line.text("risk_text")
 	return out
+
+
+## How much it weighs with a commander left to himself: with what he is, null for nobody, and his unit's `unit_morale`.
+func weight_for(character: Character, unit_morale: int) -> int:
+	var weight := score + morale * (100 - unit_morale)
+	if character != null:
+		weight += boldness * int(character.attributes.get("boldness", 0))
+		weight += compassion * int(character.attributes.get("compassion", 0))
+		weight += martial * int(character.skills.get("sk_martial", 0))
+	return weight
 
 
 func named() -> Variant:

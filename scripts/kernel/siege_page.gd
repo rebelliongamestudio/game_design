@@ -45,8 +45,7 @@ static func of(repo: DataRepository, state: GameState, code: String) -> SiegePag
 	page.town = rec.town
 	page.men = SiegeTactics.pool(repo, state, id)
 	for tactic: String in AiDoctrine.SIEGE_TACTICS:
-		if tactic != SiegeTactics.MINE:
-			page.works.append(Work.new(tactic, SiegeTactics.men_for(repo, state, id, tactic)))
+		page.works.append(Work.new(tactic, SiegeTactics.men_for(repo, state, id, tactic)))
 	page.stands.assign(SiegeLetters.camp_lines(repo, state, rec) + __what_breaks(repo, state, rec))
 	page.terms.assign(__terms_lines(repo, state, rec))
 	page.most_gold = SiegeTerms.most_gold(repo, state, rec.town)
@@ -112,7 +111,7 @@ static func buys(repo: DataRepository, state: GameState, town: String, tactic: S
 			return __engines_buy(repo, state, rec, with_men)
 		"ladders":
 			return __ladders_buy(repo, state, rec, with_men)
-	return Msg.make("order.refused.not_built", {"action": SiegeTactics.word(tactic)})
+	return __mine_buys(repo, state, rec, with_men)
 
 
 ## A unit closes one way at most, so few units leave ways open however many men they have.
@@ -154,6 +153,19 @@ static func __ladders_buy(repo: DataRepository, state: GameState, rec: Siege, wi
 	if with_men <= 0:
 		return Msg.make("siege.buys.nothing")
 	return Msg.make("siege.buys.ladders", {"days": SiegeTactics.ladders_days(repo, state, rec, with_men)})
+
+
+static func __mine_buys(repo: DataRepository, state: GameState, rec: Siege, with_men: int) -> Dictionary:
+	if not TownWalls.is_fortified(repo, state, rec.town):
+		return Msg.make("siege.buys.no_walls")
+	if SiegeMine.work_of(repo, state, rec.town) <= 0:
+		return Msg.make("siege.buys.no_harm")
+	if rec.breach:
+		return Msg.make("siege.buys.mine_done")
+	if with_men <= 0:
+		return Msg.make("siege.buys.nothing")
+	return Msg.make("siege.buys.mine", {"days": SiegeMine.days_left(repo, state, rec, with_men),
+		"gold": SiegeMine.gold_a_day(repo, state, rec, with_men), "most": SiegeMine.diggers(repo, 1000000)})
 
 
 ## The order that divides the men as `alloc` says.

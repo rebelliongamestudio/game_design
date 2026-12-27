@@ -392,7 +392,7 @@ static func _militia_fact(repo: DataRepository, state: GameState, e: Dictionary)
 
 
 ## One line of siege news: `letter.battle.<kind>` (siege_begin as siege_sat_down, siege_starving,
-## siege_breached, siege_ladders, siege_repulsed (siege_repulsed_ladders when
+## siege_breached (siege_mined when a mine did it), siege_mining, siege_mine_fell, siege_ladders, siege_repulsed (siege_repulsed_ladders when
 ## the besiegers lost theirs in it), siege_terms_agreed, siege_terms_refused, siege_terms_off, siege_fallen
 ## (siege_fallen_slain when no one of the garrison marched out, siege_fallen_terms when the town opened
 ## its gates on terms), siege_lifted, siege_liberated), the enemy's as told of his host
@@ -403,6 +403,8 @@ static func _siege_fact(repo: DataRepository, state: GameState, e: Dictionary) -
 		kind = "siege_fallen_terms"
 	elif kind == "siege_fallen" and int(e.get("garrison_out", 1)) == 0:
 		kind = "siege_fallen_slain"     # no one of the garrison left to march out
+	if kind == "siege_breached" and bool(e.get("mined", false)):
+		kind = "siege_mined"
 	if kind == "siege_repulsed" and bool(e.get("ladders", false)):
 		kind = "siege_repulsed_ladders"
 	if kind == "siege_begin":

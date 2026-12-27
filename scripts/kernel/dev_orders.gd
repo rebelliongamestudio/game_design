@@ -72,4 +72,6 @@ static func unattended_choice(repo: DataRepository, state: GameState, decision: 
 		SiegeTerms.KIND:
 			var id := String(decision["siege"])
 			return SiegeTerms.ACCEPT if Msg.is_ok(SiegeTerms.objection(repo, state, id, state.sieges[id].terms)) else SiegeTerms.REFUSE
+		SiegeMine.KIND:
+			return SiegeMine.commander_choice(repo, state, String(decision["siege"]))
 	return ""

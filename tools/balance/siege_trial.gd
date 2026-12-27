@@ -2,7 +2,7 @@ extends SceneTree
 ## The king's own siege of an enemy town, played by orders alone from the spy to the fall, to weigh how
 ## long a siege lasts, how long an army can sit before a town and how often the enemy relieves it (#1336):
 ##   Godot --headless --path . -s tools/balance/siege_trial.gd [-- --seeds 1,2,3 --from 110
-##       --plans hunger,ladders,engines,guns --works walls --nth 1,2 --army 6 --odds 50 --days 40 --king rides|stays --feed all|letters --terms armed|unarmed|captive[:respite]
+##       --plans hunger,ladders,engines,guns,mine --works walls --nth 1,2 --army 6 --odds 50 --days 40 --king rides|stays --feed all|letters --terms armed|unarmed|captive[:respite]
 ##       --set key=value,key=value --relief main=3000,raider=1500 --out FILE --saves DIR --trace --twin 20]
 ##
 ## The realm lives to the day `--from` with no order but the cheapest answer to each event, once a seed;
@@ -39,6 +39,7 @@ const PLANS: Dictionary[String, Dictionary] = {
 	"ladders": {"blockade": 500, "ladders": 500},
 	"engines": {"blockade": 400, "bombard": 200, "engines": 400},
 	"guns": {"blockade": 500, "bombard": 500},
+	"mine": {"blockade": 700, "mine": 300},
 	"mixed": {"blockade": 400, "bombard": 100, "ladders": 250, "engines": 250},
 }
 const SPY_DAYS := 45      ## how long he waits for a spy's letter
@@ -326,6 +327,7 @@ func __divide(plan: String) -> void:
 		done.append("engines")
 	if rec.breach:
 		done.append("bombard")
+		done.append(SiegeTactics.MINE)
 	for tactic in done:
 		if shares.has(tactic):
 			shares["blockade"] += shares[tactic]

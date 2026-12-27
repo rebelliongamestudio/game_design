@@ -240,5 +240,5 @@ These entries belong only to the battle tables; the monthly pool never samples t
 **Choices:** Collect actual enemy food at the cost of fighting strength; destroy that food and collect none.
 
 ### EV-36 · The Timbers Speak — `battle · authored`
-**Trigger:** P6 connects this event only to a real active tunnel operation with recorded danger. **Scene:** The men come out of the tunnel one by one, carrying their lamps low. Beneath the wall a timber has begun to split. The master of works holds up a wedge of fresh wood: the roof has moved since yesterday. More shoring may hold it, he says, but he will send no crew below until he has an answer.
+**Trigger:** a mine under a besieged town's walls that is a fifth dug or more (`SiegeMine`). **Scene:** The men come out of the tunnel one by one, carrying their lamps low. Beneath the wall a timber has begun to split. The master of works holds up a wedge of fresh wood: the roof has moved since yesterday. More shoring may hold it, he says, but he will send no crew below until he has an answer.
 **Choices:** Stop and shore the tunnel for gold and timber; change route at a loss of completed engineering; continue under a declared collapse risk; stop the dangerous work entirely.

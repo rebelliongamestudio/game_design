@@ -229,6 +229,9 @@ msgstr "已无人看押，战俘释放为民：{regiment}"
 msgid "army.personnel.rebelled"
 msgstr "指挥官起兵反对王室"
 
+msgid "army.personnel.siege_mine"
+msgstr "{town}城前地道塌方，葬身其中"
+
 msgid "army.personnel.siege_terms"
 msgstr "{town}依约开城"
 
@@ -5738,49 +5741,40 @@ msgid "data.battle_choice.ev_35.report.reason"
 msgstr "该军团已不在此处，此事作罢。"
 
 msgid "data.battle_choice.ev_36.continue.effects_text"
-msgstr "继续掘进；坑道有四分之一的可能塌在工兵身上。"
+msgstr "继续掘进；地道有四分之一的可能塌在工兵身上。"
 
 msgid "data.battle_choice.ev_36.continue.label"
 msgstr "冒险继续掘进"
 
 msgid "data.battle_choice.ev_36.continue.reason"
-msgstr "统领明知坑道可能坍塌，仍下令继续。"
-
-msgid "data.battle_choice.ev_36.report.effects_text"
-msgstr "时机已过：不花费，也不调动部队。"
-
-msgid "data.battle_choice.ev_36.report.label"
-msgstr "作罢"
-
-msgid "data.battle_choice.ev_36.report.reason"
-msgstr "该军团已不在此处，此事作罢。"
+msgstr "统领明知地道可能坍塌，仍下令继续。"
 
 msgid "data.battle_choice.ev_36.reroute.effects_text"
-msgstr "另择路线；损失 20 点工程进度。"
+msgstr "另择路线；已挖的工程损失两成。"
 
 msgid "data.battle_choice.ev_36.reroute.label"
-msgstr "改变坑道路线"
+msgstr "改变地道路线"
 
 msgid "data.battle_choice.ev_36.reroute.reason"
-msgstr "工兵另择路线，舍弃不安全的坑道。"
+msgstr "工兵另择路线，舍弃不安全的地道。"
 
 msgid "data.battle_choice.ev_36.shore.effects_text"
-msgstr "支付 7 金和 20 木材；停工加固。"
+msgstr "支付 7 金和价值 20 金的木料；停工两天。"
 
 msgid "data.battle_choice.ev_36.shore.label"
-msgstr "停工并加固坑道"
+msgstr "停工并加固地道"
 
 msgid "data.battle_choice.ev_36.shore.reason"
-msgstr "危险的坑道工程停下来加固。"
+msgstr "危险的地道工程停下来加固。"
 
 msgid "data.battle_choice.ev_36.stop.effects_text"
-msgstr "停止掘进；保全工兵与国库。"
+msgstr "放弃地道；人员平安，工程全部作废。"
 
 msgid "data.battle_choice.ev_36.stop.label"
 msgstr "停止危险的工程"
 
 msgid "data.battle_choice.ev_36.stop.reason"
-msgstr "工兵放弃了不安全的坑道。"
+msgstr "工兵放弃了不安全的地道。"
 
 msgid "data.battle_order.attack.label"
 msgstr "全力进攻"
@@ -20043,6 +20037,24 @@ msgstr "{town}之围已解：{raider_realm}的大军已经撤走。"
 msgid "letter.battle.siege_lifted_rebels"
 msgstr "{town}之围已解：叛军已经撤走。"
 
+msgid "letter.battle.siege_mine_fell"
+msgstr "{raider_realm}在{town}城墙下的地道塌了，挖地道的人被埋在里面。"
+
+msgid "letter.battle.siege_mine_fell_rebels"
+msgstr "叛军在{town}城墙下的地道塌了，挖地道的人被埋在里面。"
+
+msgid "letter.battle.siege_mined"
+msgstr "{raider_realm}的地道挖塌了{town}的城墙。敌军随时可能从缺口强攻。"
+
+msgid "letter.battle.siege_mined_rebels"
+msgstr "叛军的地道挖塌了{town}的城墙，他们随时可能从缺口强攻。"
+
+msgid "letter.battle.siege_mining"
+msgstr "{raider_realm}的大军开始在{town}城墙下挖地道。守军在城里拦不住，只有援军赶走敌军才行。"
+
+msgid "letter.battle.siege_mining_rebels"
+msgstr "叛军开始在{town}城墙下挖地道。守军在城里拦不住，只有援军赶走他们才行。"
+
 msgid "letter.battle.siege_repulsed"
 msgstr "对{town}的强攻被击退，{raider_realm}的大军退回营地。"
 
@@ -20769,6 +20781,15 @@ msgstr "我军已奉命撤离{town}。"
 
 msgid "letter.siege.lost_again"
 msgstr "{town}已没有我们的人驻守，各庄园归还原来的家族。"
+
+msgid "letter.siege.mine_days"
+msgstr "地道已挖好百分之 {percent}，再有{days_as_days}可以挖到城墙下。"
+
+msgid "letter.siege.mine_part"
+msgstr "地道已挖好百分之 {percent}。"
+
+msgid "letter.siege.mined"
+msgstr "我军的地道挖塌了{town}的城墙，缺口已容得下士兵冲入。"
 
 msgid "letter.siege.odds"
 msgstr "若此刻强攻，连城防算在内，我军与守军约为 {ours} 比 {theirs}。"
@@ -23879,6 +23900,12 @@ msgstr "{days_as_days}后造好"
 msgid "siege.buys.ladders_ready"
 msgstr "已造好"
 
+msgid "siege.buys.mine"
+msgstr "{days_as_days}挖通，每天 {gold} 金；最多容 {most} 人"
+
+msgid "siege.buys.mine_done"
+msgstr "城墙已塌"
+
 msgid "siege.buys.no_guns"
 msgstr "还没有火炮和器械"
 
@@ -23915,11 +23942,32 @@ msgstr "对{town}的强攻被击退，云梯尽失"
 msgid "siege.history.ladders_ready"
 msgstr "攻打{town}城墙的云梯已经备好"
 
+msgid "siege.history.mined"
+msgstr "地道挖塌了{town}的城墙"
+
+msgid "siege.history.tunnel_collapsed"
+msgstr "{town}城前地道里的木柱开始作响。我们继续掘进，结果塌了：死了 {dead} 人，工程全部作废。"
+
+msgid "siege.history.tunnel_held"
+msgstr "{town}城前地道里的木柱开始作响。我们继续掘进，顶板撑住了。"
+
+msgid "siege.history.tunnel_rerouted"
+msgstr "{town}城前地道里的木柱开始作响。我们另择路线，已挖的工程损失了一部分。"
+
+msgid "siege.history.tunnel_shored"
+msgstr "{town}城前地道里的木柱开始作响。我们停工加固，{days_as_days}内不再掘进。"
+
+msgid "siege.history.tunnel_stopped"
+msgstr "{town}城前地道里的木柱开始作响。我们放弃了地道，人手已转去封锁。"
+
 msgid "siege.host"
 msgstr "{raider_realm}的{role}军"
 
 msgid "siege.host_rebels"
 msgstr "叛军"
+
+msgid "siege.mine.no_timber"
+msgstr "王室库存的木料不够。"
 
 msgid "siege.page.engines_harmless"
 msgstr "攻城器械伤不了堡垒，只有火炮能轰破它。没有火炮，就只能架云梯强攻，或者等城里断粮。"
@@ -27435,6 +27483,12 @@ msgstr "洗劫{town}"
 
 msgid "world.reason.siege_engine"
 msgstr "{town}城前的攻城器械"
+
+msgid "world.reason.siege_mine"
+msgstr "{town}城前的地道"
+
+msgid "world.reason.siege_shoring"
+msgstr "加固{town}城前地道的木料和工钱"
 
 msgid "world.reason.siege_terms"
 msgstr "{town}开城的酬金"
