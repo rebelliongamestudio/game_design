@@ -118,6 +118,7 @@ func test_an_unchanged_laws_preview_rides_nothing() -> void:
 func test_the_chest_must_pay_every_courier() -> void:
 	var preview := LawDecrees.preview(repo, s, "tax_rate", _other_tax())
 	s.metrics["treasury"] = float(preview.gold + preview.fee - 1)
+	s.metrics["lord_gold"] = 0.0
 	assert_eq(actions.validate(_law("tax_rate", _other_tax()), s), Msg.make("order.refused.law_no_gold"))
 	s.metrics["treasury"] = float(preview.gold + preview.fee)
 	assert_eq(actions.validate(_law("tax_rate", _other_tax()), s), Msg.ok())

@@ -229,7 +229,7 @@ house holds and the goods of the provinces it controls pay into it in full,
 with the autumn harvest (`harvest_civil_per_1000`) and the crown's buildings'
 `gold_per_tick` / `grain_per_tick`. Every other house of the realm has one
 purse, of gold alone (`ECONOMY_SYSTEM.md` §4.1); it pays its own men from it at the month's end, after its household, and each month's soldiers' pay is a `pay` line of the house's log (§5.5). `RealmEconomy.purses` is the
-one split the settlement (`TickEngine._settle_economy`) and the top bar read. At the
+one split the settlement (`TickEngine._settle_economy`) and the top bar read (for a treasury that cannot pay, the bar reads `MonthAhead`: `ECONOMY_SYSTEM.md` §8). At the
 start the lord's gold is what the controlled provinces' towns hold
 (`WorldLedger.crown_town_treasury` × `pack_treasury_scale` ×
 `start_lord_gold_scale`), the treasury the crown's share of the rest of the

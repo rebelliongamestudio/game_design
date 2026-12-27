@@ -282,6 +282,7 @@ func _make_news_ticker() -> void:
 	_news_ticker = new_overlay("res://scenes/hud/news_ticker.tscn", "NewsTicker", true)
 	place_overlay(_news_ticker, __shown_off_title(_news_ticker))
 	_bottom_bar.slip_moved.connect(_news_ticker.place_on_table)
+	session.own_page_requested.connect(tools.show_own_page)
 
 func _make_fps_counter() -> void:
 	_fps_counter = load("res://scenes/hud/fps_counter.tscn").instantiate()

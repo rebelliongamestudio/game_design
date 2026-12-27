@@ -238,9 +238,14 @@ var _weather := ""
 var _march3d := Vector2(-1, -1)
 ## --summoned: every house regiment serves the king from the first day, so that he may order them all.
 var _summoned := false
+## --purses TREASURY,OWN[,OWED]: the crown's gold, the king's own, and the pay owed to each regiment. --refused
+## news|page: the king is told to ride and the treasury cannot pay it, said in the news as his menu says it; `page`
+## then presses the news bar's way to his own gold. --town open: the crown's first town without a wall.
 ## --score AXIS=N: the realm's score on AXIS (renaissance, chivalry) stands at N. --learnt CODE: that thing
 ## (data/realm/learning.csv) is mastered on the first day played.
 var _score := ""
+var _purses := PackedStringArray()
+var _refused := ""
 var _learnt := ""
 ## --march-at F: the frame the --march3d clicks begin (default 14) — later
 ## when the world is still loading its pieces.
@@ -591,6 +596,10 @@ func _ready() -> void:
 		elif args[i] == "--at3d":
 			var aparts := args[i + 1].split(",")
 			_at3d = Vector2(float(aparts[0]), float(aparts[1]))
+		elif args[i] == "--purses":
+			_purses = args[i + 1].split(",")
+		elif args[i] == "--refused":
+			_refused = args[i + 1]
 		elif args[i] == "--score":
 			_score = args[i + 1]
 		elif args[i] == "--learnt":
@@ -828,6 +837,12 @@ func _ready() -> void:
 		session.run(&"start_campaign", [_seed])
 	if _summoned:
 		session.fixture(func(s: GameState) -> void: SuiteData.summoned(session.kernel.data, s))
+	if not _purses.is_empty():
+		session.fixture(func(s: GameState) -> void:
+			s.metrics["treasury"] = float(_purses[0])
+			s.metrics["lord_gold"] = float(_purses[1])
+			for code: String in s.regiments if _purses.size() > 2 else {}:
+				Regiment.edit_of(s, code).house_service.owed = int(_purses[2]))
 	if _score != "" or _learnt != "":
 		session.fixture(func(s: GameState) -> void:
 			var repo := session.kernel.data
@@ -1445,6 +1460,18 @@ func _process(_delta: float) -> void:
 			and _root.current_screen.has_method("map3d_view") \
 			and _root.current_screen.map3d_view() != null:
 		_march3d_step(_frames - _march_at)
+	if _root != null and _refused != "" and _frames == 8:
+		var at := KingSystem.position(session.kernel.state)
+		var told: OrderOutcome = session.run(&"try_execute", [ActionRequest.make("KING_MOVE", {"x_m": at.x, "y_m": at.y, "route_m": [at]})])
+		session.publish_news(told.error)
+	if _root != null and _refused == "page" and _frames == 12:
+		_root.news_ticker().give_button().pressed.emit()
+	if _root != null and not _purses.is_empty() and _frames == _shot_frame - 1:
+		var bar := _root.reign_screen().top_bar()
+		print("purses: %s %s | %s" % [bar.metric_text("treasury"), bar.delta_text("treasury"), bar.value_label("treasury").tooltip_text])
+	if _root != null and _frames == 6 and _town == "open":
+		_town = TownStores.realm_towns(session.kernel.data, session.kernel.state).filter(func(town: String) -> bool:
+			return TownWalls.works_of(session.kernel.data, session.kernel.state, town) == "town")[0]
 	if _root != null and _frames == 6 and _town != "" and _root.current_screen.has_method("detail_panel"):
 		var burg: Burg = session.kernel.data.burgs.get(_town)
 		if burg == null:

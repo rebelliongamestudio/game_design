@@ -215,3 +215,28 @@ func test_another_card_opens_at_its_head() -> void:
 		next.call()
 		await wait_process_frames(2)
 		assert_eq(scroll.scroll_vertical, 0, panel.title_label().text)
+
+
+# --- An order the treasury cannot pay ------------------------------------------------
+
+## A treasury under nothing and a king with gold of his own: the card says so and leads to the page where he gives it.
+func test_a_card_leads_to_his_own_gold_when_it_would_pay() -> void:
+	var town := __open_town()
+	session.fixture(func(s: GameState) -> void:
+		s.metrics["treasury"] = -51.0
+		s.metrics["lord_gold"] = 12145.0)
+	var asked: Array[int] = [0]
+	session.own_page_requested.connect(func() -> void: asked[0] += 1)
+	panel.show_target(MapTarget.burg(town))
+	assert_true(__order("TOWN_WALL").disabled)
+	assert_string_contains(__order("TOWN_WALL").tooltip_text, "Your own purse holds 12,145 gold")
+	__order("GiveOwnGold").pressed.emit()
+	assert_eq(asked[0], 1)
+	session.fixture(func(s: GameState) -> void: s.metrics["lord_gold"] = 10.0)
+	panel.show_target(MapTarget.burg(town))
+	assert_null(__order("GiveOwnGold"), "ten gold would not do")
+	assert_false(__order("TOWN_WALL").tooltip_text.contains("Your own purse"))
+	session.fixture(func(s: GameState) -> void: s.metrics["lord_gold"] = 12145.0)
+	panel.show_realm(session.kernel.data.resolve_realm("player_realm"))
+	assert_not_null(__order("TREASURY_GIFT"))
+	assert_null(__order("GiveOwnGold"), "the page itself needs no way to it")

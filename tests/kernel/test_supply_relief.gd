@@ -303,6 +303,7 @@ func test_an_order_that_has_grown_old_is_refused() -> void:
 	var request := MissiveBoard.orders_of(repo, s, __letter())[0].request
 	var actions := ActionSystem.new(repo)
 	s.metrics["treasury"] = 1.0
+	s.metrics["lord_gold"] = 0.0
 	assert_eq(actions.validate(request, s)["key"], "order.refused.no_gold")
 	s.metrics["treasury"] = 1000.0
 	SupplyLine.edit_of(s, codes[1]).town = near[2]

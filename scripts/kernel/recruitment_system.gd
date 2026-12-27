@@ -214,7 +214,7 @@ static func __quote_anew(repo: DataRepository, state: GameState, request: Reques
 	if Purses.available_gold(state) < gold:
 		refusals.append(Msg.make("order.refused.recruit_short_gold", {"gold": gold}))
 	if refusals.size() == 1:
-		offer.error = refusals[0]
+		offer.error = refusals[0] if available < total else Purses.too_dear(state, gold, refusals[0])
 	elif refusals.size() > 1:
 		offer.error = Msg.make("order.refused.recruit_short_both", {"first": refusals[0], "second": refusals[1]})
 	return offer

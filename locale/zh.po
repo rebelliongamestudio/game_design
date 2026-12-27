@@ -22384,7 +22384,7 @@ msgid "order.refused.debate_bad_side"
 msgstr "请选择支持{character}、支持{character_to}，或两边都不支持"
 
 msgid "order.refused.decree_reserved_rewards"
-msgstr "国库不能把预留的战场赏金用于这道法令。"
+msgstr "国库不能把预留的战场赏金用于这道法令"
 
 msgid "order.refused.faction_asks_nothing"
 msgstr "{Faction}要的，你都已经给了"
@@ -22737,6 +22737,9 @@ msgstr "{regiment}不归你指挥"
 msgid "order.refused.off_map"
 msgstr "那里超出地图"
 
+msgid "order.refused.own_purse_would_do"
+msgstr "{refused}。你自己的钱袋里有 {own_gold} 金"
+
 msgid "order.refused.prisoner_all_must_accept"
 msgstr "须各方都接受，方可履行。"
 
@@ -22792,7 +22795,7 @@ msgid "order.refused.prisoner_no_capital"
 msgstr "接收方没有可供送达此提议的、仍在手中的都城。"
 
 msgid "order.refused.prisoner_no_fee"
-msgstr "国库付不起战俘书记官的费用。"
+msgstr "国库付不起战俘书记官的费用"
 
 msgid "order.refused.prisoner_no_payer_needed"
 msgstr "交换和无偿释放没有付款方。"
@@ -22831,7 +22834,7 @@ msgid "order.refused.prisoner_postage_failed"
 msgstr "未能付清战俘的全部邮资。"
 
 msgid "order.refused.prisoner_postage_unaffordable"
-msgstr "国库付不起战俘的普通信使费。"
+msgstr "国库付不起战俘的普通信使费"
 
 msgid "order.refused.prisoner_price_only_ransom"
 msgstr "只有赎回才有价格，且须为大于零的整数金额。"
@@ -22948,16 +22951,16 @@ msgid "order.refused.recruit_request_reused"
 msgstr "该募兵请求编号已属于另一道命令。"
 
 msgid "order.refused.recruit_reserved_rewards"
-msgstr "募兵费用会动用预留的战场赏金。"
+msgstr "募兵费用会动用预留的战场赏金"
 
 msgid "order.refused.recruit_short_both"
-msgstr "{first} {second}"
+msgstr "{first}。{second}"
 
 msgid "order.refused.recruit_short_civilians"
-msgstr "此来源的合格平民不足（现有 {available} 人）。"
+msgstr "此来源的合格平民不足（现有 {available} 人）"
 
 msgid "order.refused.recruit_short_gold"
-msgstr "国库付不起全部募兵费用（{gold} 金）。"
+msgstr "国库付不起全部募兵费用（{gold} 金）"
 
 msgid "order.refused.recruit_town_lost"
 msgstr "来源地或集结城镇已不在王室手中。"
@@ -23056,7 +23059,7 @@ msgid "order.refused.siege_terms_same"
 msgstr "{town}刚刚拒绝过同样的条件，{days_as_days}之内再问也没有用。"
 
 msgid "order.refused.siege_terms_unpaid"
-msgstr "国库拿不出你要许诺的 {gold} 金。"
+msgstr "国库拿不出你要许诺的 {gold} 金"
 
 msgid "order.refused.spy_no_fee"
 msgstr "文书院付不起密探的路费"
@@ -23092,7 +23095,7 @@ msgid "order.refused.task_bad_unit"
 msgstr "只有我方在役的陆军部队才能执行区域任务。"
 
 msgid "order.refused.task_cannot_pay"
-msgstr "文书院付不起此任务及其信使的费用。"
+msgstr "文书院付不起此任务及其信使的费用"
 
 msgid "order.refused.task_destroy_no_kind"
 msgstr "请指明任务要摧毁哪类目标。"
@@ -23101,7 +23104,7 @@ msgid "order.refused.task_has_no_target"
 msgstr "部队任务没有单独的目标人物。"
 
 msgid "order.refused.task_no_fee"
-msgstr "文书院付不起此部队任务的费用。"
+msgstr "文书院付不起此部队任务的费用"
 
 msgid "order.refused.task_no_task"
 msgstr "没有这项可更改的区域任务。"
@@ -23251,7 +23254,7 @@ msgid "order.refused.warrant_army_unable"
 msgstr "有一支部队已无法执行此军令。"
 
 msgid "order.refused.warrant_cannot_reserve"
-msgstr "国库拿不出许诺的赏金。"
+msgstr "国库拿不出许诺的赏金"
 
 msgid "order.refused.warrant_forbidden"
 msgstr "法律或战场上约定的条款不许：{kind_lower}。"
@@ -23269,7 +23272,7 @@ msgid "order.refused.warrant_no_battle"
 msgstr "该处战斗已结束。"
 
 msgid "order.refused.warrant_no_gold"
-msgstr "国库付不起此军令及其许诺的赏金。"
+msgstr "国库付不起此军令及其许诺的赏金"
 
 msgid "order.refused.warrant_no_request_id"
 msgstr "战场军令需要固定的请求编号。"
@@ -25280,6 +25283,12 @@ msgstr "{manor}的{building}已建成。"
 msgid "ui.news.stands_idle"
 msgstr "{manor}的{building}{how}。"
 
+msgid "ui.own_gold.go"
+msgstr "拿出自己的金子"
+
+msgid "ui.own_gold.go_hint"
+msgstr "去王国的一页，在那里把自己的金子送进国库"
+
 msgid "ui.prisoner.accepted"
 msgstr "已接受"
 
@@ -26886,6 +26895,12 @@ msgstr "你自己的命令和答复（不计入每月数字）："
 
 msgid "ui.top.purse_rest"
 msgstr "{amount_signed} 其余 {count} 笔小额"
+
+msgid "ui.top.short_tip"
+msgstr "{name}——本月将 {brings_signed}，上月 {last}"
+
+msgid "ui.top.short_unpaid"
+msgstr "到月末仍欠军饷 {gold} 金"
 
 msgid "ui.war.deploy.besiege"
 msgstr "{who} → 围攻{town}"

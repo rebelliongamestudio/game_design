@@ -102,6 +102,7 @@ func test_what_is_refused() -> void:
 	assert_eq(__refusal(town), "order.refused.wall_besieged")
 	s.sieges.clear()
 	s.metrics["treasury"] = gold - 1.0
+	s.metrics["lord_gold"] = 0.0
 	assert_eq(__refusal(town), "order.refused.no_gold")
 	s.metrics["treasury"] = gold * 2.0
 	__order()
@@ -122,6 +123,7 @@ func test_the_card_says_its_terms_and_how_far_it_is() -> void:
 	assert_eq(String(MapCards.burg_card(repo, s, town).fact("wall").text["key"]), "card.wall.none", "and that a wall wants men")
 	assert_eq(MapCards.burg_card(repo, s, town).actions[0].request.action_code, "TOWN_WALL", "in sight, before the spy")
 	s.metrics["treasury"] = gold - 1.0
+	s.metrics["lord_gold"] = 0.0
 	assert_eq(String((offers.call()[0] as OrderOffer).error["key"]), "order.refused.no_gold", "before the click")
 	s.metrics["treasury"] = gold
 	__order()

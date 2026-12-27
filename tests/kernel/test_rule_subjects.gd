@@ -107,7 +107,7 @@ const SUBJECTS: Dictionary[String, Array] = {
 	],
 	# the day, the month and the campaign
 	"month": [
-		"CampaignFactory", "Kernel", "MilitaryBootstrap", "OrderPipeline", "TickEngine",
+		"CampaignFactory", "Kernel", "MilitaryBootstrap", "MonthAhead", "OrderPipeline", "TickEngine",
 	],
 }
 

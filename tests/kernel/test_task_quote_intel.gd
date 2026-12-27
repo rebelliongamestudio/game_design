@@ -65,6 +65,7 @@ func test_unknown_target_own_condition_law_and_affordability_still_refuse() -> v
 	assert_eq(_quote(f).reason, Msg.make("order.refused.unit_task_forbidden"))
 	f.state.battles[0].talk.parley = null
 	f.state.metrics.treasury = 2
+	f.state.metrics["lord_gold"] = 0.0
 	assert_eq(_quote(f).reason, Msg.make("order.refused.task_no_fee"))
 	f.state.metrics.treasury = 3
 	f.state.battle_orders["reserved"] = BattleOrder.new()

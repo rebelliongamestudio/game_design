@@ -30,6 +30,12 @@ var _icons: Dictionary = {}
 var _cells: Dictionary = {}
 ## metric -> what this month brings, for the tooltip and monthly_text.
 var _monthly: Dictionary = {}
+## What the month will do to a treasury that cannot pay (MonthAhead); null while it can. The figure beside it
+## is then this month's, and not the last one's, which had gold to spend.
+var __ahead: MonthAhead = null
+## The next such reading: still to begin, or under way.
+var __ahead_due := false
+var __reading: MonthAhead = null
 ## speed -> its clock button (0 pause, 1 play, 2x, 4x).
 var _clock_buttons: Dictionary = {}
 
@@ -103,6 +109,10 @@ func refresh() -> void:
 	%HouseName.text = Words.say(session.kernel.data, session.kernel.state, "card.house", {"house": family})
 	var deltas := __deltas()
 	var settled := session.kernel.current_report != null
+	__ahead_due = MonthAhead.is_short(session.kernel.state)
+	if not __ahead_due:
+		__ahead = null
+		__reading = null
 	# The change is a month's ("+1597" alone says nothing of when).
 	for m: String in _value_labels:
 		_value_labels[m].text = UiPalette.format_int(int(session.kernel.state.metrics.get(m, 0.0)))
@@ -110,7 +120,7 @@ func refresh() -> void:
 		var dl: Label = _delta_labels[m]
 		# ONE change a pool: the month just settled when
 		# there is one; before that, what this month should bring, in grey.
-		if settled:
+		if settled and not (m == "treasury" and __ahead != null):
 			dl.text = __a_month(delta) if delta != 0 else ""
 			dl.add_theme_color_override("font_color",
 				UiPalette.good_color() if delta > 0 else UiPalette.bad_color())
@@ -119,6 +129,8 @@ func refresh() -> void:
 	# meanwhile. The first ones are filled at once.
 	if _monthly.is_empty():
 		_fill_monthly()
+		if __ahead_due:
+			FrameShare.soon(session.frame_share, __monthly_later)
 	else:
 		__provinces_owed.clear()
 		if not RealmEconomy.is_warm(session.kernel.data, session.kernel.state):
@@ -132,7 +144,8 @@ var __provinces_owed: Array[String] = []
 var __monthly_later := FrameWork.new(FrameWork.For.DAY, __monthly_step)
 
 
-## A province a step, then the realm from all of them, then the figures.
+## A province a step, then the realm from all of them, then the month of a treasury that cannot pay, then the
+## figures.
 func __monthly_step() -> bool:
 	if not is_inside_tree() or session.kernel.state == null:
 		return true
@@ -142,6 +155,19 @@ func __monthly_step() -> bool:
 	if not RealmEconomy.is_warm(session.kernel.data, session.kernel.state):
 		RealmEconomy.realm(session.kernel.data, session.kernel.state)
 		return false
+	# a reading under way is told before the next begins: days faster than a reading would leave none told
+	if __reading == null and __ahead_due:
+		__ahead_due = false
+		__reading = MonthAhead.new(session.kernel.data, session.kernel.state)
+		return false
+	if __reading != null:
+		if not __reading.step():
+			return false
+		__ahead = __reading
+		__reading = null
+		if __ahead_due:
+			_fill_monthly()
+			return false
 	_fill_monthly()
 	return true
 
@@ -174,12 +200,27 @@ func _fill_monthly() -> void:
 		if not settled:
 			dl.text = __a_month(monthly)
 			dl.add_theme_color_override("font_color", UiPalette.TEXT_MUTED)
-		var tip := Words.say(session.kernel.data, session.kernel.state, "ui.top.metric_tip", {"name": Words.icon_label(session.kernel.data, m, m),
-			"last": ("%+d" % delta) if settled else Words.say(session.kernel.data, session.kernel.state, "ui.top.not_settled"), "monthly": monthly})
+		var last := ("%+d" % delta) if settled else Words.say(session.kernel.data, session.kernel.state, "ui.top.not_settled")
+		var tip := Words.say(session.kernel.data, session.kernel.state, "ui.top.metric_tip",
+			{"name": Words.icon_label(session.kernel.data, m, m), "last": last, "monthly": monthly})
 		if settled and session.kernel.current_report.purses.has(m):
 			tip += __lines_of(session.kernel.current_report.purses[m])
+		if m == "treasury" and __ahead != null:
+			dl.text = __a_month(__ahead.brings)
+			dl.add_theme_color_override("font_color",
+				UiPalette.good_color() if __ahead.brings > 0 and __ahead.unpaid == 0 else UiPalette.bad_color())
+			tip = __short_tip(last)
 		_value_labels[m].tooltip_text = tip
 		dl.tooltip_text = tip
+
+## Of a treasury that cannot pay: what this month brings it, and the pay it will still owe.
+func __short_tip(last: String) -> String:
+	var out := Words.say(session.kernel.data, session.kernel.state, "ui.top.short_tip",
+		{"name": Words.icon_label(session.kernel.data, "treasury", "treasury"), "brings_signed": __ahead.brings, "last": last})
+	if __ahead.unpaid > 0:
+		out += "\n" + Words.say(session.kernel.data, session.kernel.state, "ui.top.short_unpaid", {"gold": Msg.grouped(__ahead.unpaid)})
+	return out
+
 
 ## What moved a purse last month, a line each, the largest first; what the king's own orders and
 ## answers moved stands apart, for no month brings it again.

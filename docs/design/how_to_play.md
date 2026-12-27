@@ -19,7 +19,7 @@
 
 ## The screen
 
-- **Top bar:** the date, the clock, the two purses and Menu. The **Crown's** purse is the realm's gold, strategic goods and civil goods: the other houses' dues fill it, and it pays the court and the army. **Your house's** purse takes your own manors' tax and pays for your land. The figure beside each pool is what the last month brought or cost it, the men's wages and food included; hover it for the reasons. What your own orders and answers moved is listed there apart, because no month brings it again. Click **Crown** for the realm at a glance.
+- **Top bar:** the date, the clock, the two purses and Menu. The **Crown's** purse is the realm's gold, strategic goods and civil goods: the other houses' dues fill it, and it pays the court and the army. **Your house's** purse takes your own manors' tax and pays for your land. The figure beside each pool is what the last month brought or cost it, the men's wages and food included; hover it for the reasons. While the Crown has no gold, or owes the men their pay, its figure is what this month will bring instead, and hovering it says how much pay will still be owed. What your own orders and answers moved is listed there apart, because no month brings it again. Click **Crown** for the realm at a glance.
 - **Left: facts.** The card of whatever you clicked. It is hidden until you choose something. While the column is open with no card in it, it shows the country under the cursor.
 - **Middle: the map.** The talk lies over its foot.
 - **Right: people.** The wax **seal** opens the council column, and beside it stand the councillors. Click one to talk to them.
@@ -40,7 +40,7 @@
 - A card's **Ask the Council** puts a question about it in the order box; you send it.
 - The card of a **province of yours** builds a granary for the realm, and the province's **road**: your own manors there bring you more gold, and the card says how much before you pay.
 - An order on a card that takes 1,000 gold or more asks for a **second press**: the first says what it costs and what is left.
-- A **house's name** on a card opens that house's page. A country's **stance** opens that realm's page: gifts, tribute and loans. Your own realm's page is where you grant the people a relief, give the treasury your own gold, borrow, and ask the houses for an aid: click the **Crown** in the top bar and take the button on the realm's card. It holds the crown's debts too, and names whoever sits in your cells: click a name to let them go.
+- A **house's name** on a card opens that house's page. A country's **stance** opens that realm's page: gifts, tribute and loans. Your own realm's page is where you grant the people a relief, give the treasury your own gold, borrow, and ask the houses for an aid: click the **Crown** in the top bar and take the button on the realm's card. When the treasury cannot pay for an order and your own purse could, the refusal says so and a button leads here. It holds the crown's debts too, and names whoever sits in your cells: click a name to let them go.
 - When lords band together against you, a letter says so. They need no Duke for it: ministers whom your decisions have crossed in the same way for a year find each other, and sooner or later hand you a petition. **Open the faction's page** from it: who stands in it, how far each will go and why, what it asks for, and what would weaken it. You can give it what it asks, all or half, or buy a member away. A member who thinks better of you cools without being paid, month by month.
 
 ## Speaking and giving orders

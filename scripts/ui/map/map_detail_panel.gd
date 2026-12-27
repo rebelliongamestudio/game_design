@@ -619,8 +619,27 @@ func _fill_orders(card: FactCard) -> void:
 			_actions.move_child(button, 0)
 	if not builds.is_empty():
 		card_slots.add_menu(builds, _actions)
+	__offer_own_gold(card)
 	_set_ask(Words.text(data, state, card.ask))
 	_open_panel()
+
+
+## Over orders the treasury cannot pay but the king's own purse could: the way to the page where he gives it gold.
+## That page itself needs none.
+func __offer_own_gold(card: FactCard) -> void:
+	if not card.actions.any(func(offer: OrderOffer) -> bool: return Purses.own_would_do(offer.error)) \
+			or card.actions.any(func(offer: OrderOffer) -> bool: return offer.request.action_code == "TREASURY_GIFT"):
+		return
+	var way := Button.new()
+	way.name = "GiveOwnGold"
+	way.text = UiPalette.command_label(Words.say(session.kernel.data, session.kernel.state, "ui.own_gold.go"))
+	way.tooltip_text = Words.say(session.kernel.data, session.kernel.state, "ui.own_gold.go_hint")
+	way.focus_mode = Control.FOCUS_NONE
+	way.theme_type_variation = &"CardCommandSmall"
+	way.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	way.pressed.connect(func() -> void: session.own_page_requested.emit())
+	_actions.add_child(way)
+	_actions.move_child(way, 0)   # in sight, before what he cannot order
 
 
 ## The card's facts as rows under short ruled headings
