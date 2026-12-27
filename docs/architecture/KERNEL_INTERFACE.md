@@ -301,7 +301,9 @@ player's realm. Inside the kernel, `OrderPipeline.apply_order` executes the acti
 court reaction, charges the generic cost if nothing else cost anything, and returns the
 ledger lines that actually applied. The screen prints the narrative and then those
 lines, so an overreaching narrative shows as such. Low-stakes minister lines use
-`TemplateVoicer` (no call). Without an API key the game runs offline.
+`TemplateVoicer` (no call). Without an API key the game runs offline: `Session.has_model()`
+is false, and the line the player types on is closed and says so. A reply that does not come or cannot be read is a
+`CourtAnswer` whose `error` is a message for the player; what was wrong with it goes to the log.
 
 A council debate has a call of its own, `Session.voice_debate` → `Voicer.debate`: it returns the words of the two
 ministers (`DebateLines`), which the screen posts as `hear`, and nothing that changes the state.

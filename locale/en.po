@@ -24962,14 +24962,26 @@ msgstr "Laws"
 msgid "ui.book.section.manor"
 msgstr "Manors"
 
+msgid "ui.court.busy"
+msgstr "The council is still at your last order. Wait for its answer."
+
 msgid "ui.court.cannot"
 msgstr "The council cannot: {why}"
 
+msgid "ui.court.no_answer"
+msgstr "No answer came. The AI model that reads your words could not be reached, so nothing was ordered. Try again, or use the buttons."
+
+msgid "ui.court.no_model"
+msgstr "No AI model key: nobody can read this"
+
 msgid "ui.court.prompt_cap"
-msgstr "the council will hear no more orders this month"
+msgstr "The council will hear no more orders this month."
 
 msgid "ui.court.reconvenes"
 msgstr "The court reconvenes."
+
+msgid "ui.court.unread"
+msgstr "The answer that came could not be read, so nothing was ordered. Say it again."
 
 msgid "ui.dashboard.account"
 msgstr "The steward's account\n{Season} of year {year}"
@@ -27172,9 +27184,6 @@ msgstr "Movement within the region costs no time."
 
 msgid "ui.talk.move_title"
 msgstr "MOVE — "
-
-msgid "ui.talk.not_followed"
-msgstr "The council doesn't follow. ({why})"
 
 #. the conversation's own lines (ConversationScene; I18N step 22d5)
 msgid "ui.talk.nothing_yet"
