@@ -21661,6 +21661,9 @@ msgstr "人物档案 — {name}"
 msgid "ui.dossier.whispers"
 msgstr "花费 {gold} 金。王室正统性增加 {legitimacy}，密探总管的人会留意有谁在议论你。"
 
+msgid "ui.fps.cost"
+msgstr "{frame} 毫秒，脚本 {scripts} 毫秒\n绘制 {calls} 次，图元 {thousands} 千"
+
 msgid "ui.info.chaplain"
 msgstr "宫廷神父"
 
