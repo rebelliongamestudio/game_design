@@ -128,6 +128,19 @@ static func defenders_of(repo: DataRepository, state: GameState, kind: String, i
 	return out
 
 
+## The candidate `host` has for its target, with its distance_days and its score as things stand today; {} for
+## a target that is none any longer. A weighing to look at: it changes no choice.
+static func weigh_target(repo: DataRepository, state: GameState, host: String) -> Dictionary:
+	var mind := HostMind.of(state, host)
+	for c in gather(repo, state, host):
+		if String(c["kind"]) == mind.target_kind and String(c["id"]) == mind.target_id:
+			c["distance_days"] = _days(repo, state, anchor_of(repo, state, host), c)
+			c["score"] = _final(c, int(c["distance_days"]), HostMind.doctrine_of(repo, state, host),
+				taken_by_others(repo, state, host), int(repo.bal("ai_target_overlap_permille")))
+			return c
+	return {}
+
+
 ## The candidates without their distances (distance_days -1), in id order.
 static func gather(repo: DataRepository, state: GameState, host_code: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

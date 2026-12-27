@@ -327,7 +327,7 @@ func _draw_graticule(_c_ink: Color) -> void:
 
 
 ## What we know (WarIntelInk), in the intel ink: couriers with their road ahead and a pennon (a spy's
-## in rubric), weather marks, spy reports as dashed rings with their words.
+## in rubric), weather marks, spy reports as dashed rings with their words, DEV MODE's armies as whole ones.
 func _draw_intel() -> void:
 	var c: Color = pal["intel_ink"]
 	var hz_c: Color = pal["intel_ink"]
@@ -383,6 +383,11 @@ func _draw_intel() -> void:
 		for d: PackedVector2Array in WarSheetInk.dashed(ring, float(px["supply_dash"]), float(px["supply_gap"])):
 			__dash(d, pal["rubric"], float(px["supply"]))
 		_haloed_text(at + Vector2(float(sp["radius"]) + 4.0, 0), String(sp["text"]),
+			int(px["intel_label"]), pal["rubric"], float(px.get("hazard", 3.0)))
+	for army: Dictionary in ink.get("armies", []):   # DEV MODE's: a whole ring, for they stand there
+		var at: Vector2 = army["at"]
+		draw_arc(at, float(army["radius"]), 0.0, TAU, 48, pal["rubric"], float(px["supply"]), true)
+		_haloed_text(at + Vector2(float(army["radius"]) + 4.0, 0), String(army["text"]),
 			int(px["intel_label"]), pal["rubric"], float(px.get("hazard", 3.0)))
 
 

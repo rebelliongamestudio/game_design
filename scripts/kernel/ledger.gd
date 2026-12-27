@@ -362,7 +362,7 @@ static func _believed(repo: DataRepository, state: GameState, r: LedgerLinkType,
 
 
 ## The accounts of a governed flow: each claim, then this month's audit's
-## figure for this thread, its node's fact — equal figures merged into one account naming
+## figure for this thread, its node's fact, and in DEV MODE the truth nobody tells — equal figures merged into one account naming
 ## every source. The crown's own books: every account is `full`.
 static func _claimed(repo: DataRepository, state: GameState, r: LedgerLinkType, t: LedgerLink.Reading) -> Array[LedgerLink.Account]:
 	var told := t.claims.duplicate()
@@ -371,6 +371,8 @@ static func _claimed(repo: DataRepository, state: GameState, r: LedgerLinkType, 
 	var audit := _audit_figure(state, flow, node, t.claims[0].value)
 	if audit != null:
 		told.append(audit)
+	if DevMode.on and not told.any(func(account: LedgerLink.Account) -> bool: return account.value == t.flow):
+		told.append(LedgerLink.Account.figure(t.flow, Msg.make("dev.source.truth"), state.absolute_day()))
 	var out: Array[LedgerLink.Account] = []
 	for account in told:
 		var same := out.find_custom(func(o: LedgerLink.Account) -> bool: return o.value == account.value)

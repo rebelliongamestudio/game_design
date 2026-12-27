@@ -1426,6 +1426,9 @@ msgstr "Culture"
 msgid "card.field.defence"
 msgstr "Defence"
 
+msgid "card.field.dev_truth"
+msgstr "In truth"
+
 msgid "card.field.due"
 msgstr "Due"
 
@@ -5611,6 +5614,9 @@ msgstr "The Town"
 
 msgid "data.card_section.trade.label"
 msgstr "Trade"
+
+msgid "data.card_section.truth.label"
+msgstr "In Truth (Dev Mode)"
 
 #. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
 msgid "data.carry_load.10.label"
@@ -16811,6 +16817,147 @@ msgstr "Rural faithful"
 
 msgid "data.world_field.society_religions___urban_population.label"
 msgstr "Urban faithful"
+
+msgid "dev.envoys.refuses"
+msgstr "In truth he would refuse"
+
+msgid "dev.envoys.takes"
+msgstr "In truth he would take it"
+
+msgid "dev.faction.member"
+msgstr "{character}: commitment {commitment}, heading for {resolve}."
+
+msgid "dev.faction.never_told"
+msgstr "You were never told of it"
+
+msgid "dev.faction.next"
+msgstr "The next stage, {stage_name}, takes strength {needed} and comes no sooner than {date}."
+
+msgid "dev.faction.power"
+msgstr "Strength {power}, or {seen} without those you do not see. Cohesion {cohesion}%. Falls back below {least}."
+
+msgid "dev.faction.stage"
+msgstr "It really stands at {stage_name}, since {date}. The last stage you were told of: {told_name}."
+
+msgid "dev.faction.untold"
+msgstr "none"
+
+msgid "dev.host.beaten"
+msgstr "Beaten in the field on {date}."
+
+msgid "dev.host.leaves"
+msgstr "Goes home on {date} in any case."
+
+msgid "dev.host.looks_again"
+msgstr "Chooses its target again on {date}."
+
+msgid "dev.host.mode"
+msgstr "{Host_name}: {mode_name}."
+
+msgid "dev.host.moves_on"
+msgstr "Moves on from the town no sooner than {date}."
+
+msgid "dev.host.no_way_in"
+msgstr "Cannot storm the town yet: no breach and no ladders."
+
+msgid "dev.host.plunder"
+msgstr "Carries {gold} gold in plunder."
+
+msgid "dev.host.sets_out"
+msgstr "Sets out on {date}."
+
+msgid "dev.host.storms"
+msgstr "Storms after {rest} days without a storm ({gone} so far), once its odds reach {needed}% (now {odds}%)."
+
+msgid "dev.host.target"
+msgstr "Its target: {place_name}."
+
+msgid "dev.host.target_worth"
+msgstr "Its target: {place_name}. It scores {score} today: worth {value} gold, {days_as_days} away, defended by {defence}."
+
+msgid "dev.host.truce"
+msgstr "Keeps a truce until {date}."
+
+msgid "dev.host.turns_home"
+msgstr "Goes home if its morale falls below {least} (now {morale}) or its food below {least_days_as_days} (now {days_as_days})."
+
+msgid "dev.host.turns_home_disheartened"
+msgstr "Goes home if its morale falls below {least} (now {morale})."
+
+msgid "dev.house.purse"
+msgstr "It really has {gold} gold."
+
+msgid "dev.kept_home.road_closed"
+msgstr "Stays at home: its road is closed."
+
+msgid "dev.kept_home.tribute"
+msgstr "Stays at home: your tribute keeps it there."
+
+msgid "dev.lines"
+msgstr "{lines}"
+
+msgid "dev.mode.advance"
+msgstr "on the march"
+
+msgid "dev.mode.assemble"
+msgstr "gathering at its camp"
+
+msgid "dev.mode.deploying"
+msgstr "drawing up before a town"
+
+msgid "dev.mode.hold"
+msgstr "holding a town it took"
+
+msgid "dev.mode.raid"
+msgstr "raiding"
+
+msgid "dev.mode.retreat"
+msgstr "in retreat"
+
+msgid "dev.mode.siege"
+msgstr "besieging a town"
+
+msgid "dev.mode.truce"
+msgstr "under a truce"
+
+msgid "dev.mode.withdraw"
+msgstr "on its way home"
+
+msgid "dev.person.mind"
+msgstr "In truth: loyalty {loyalty}, ambition {ambition}."
+
+msgid "dev.person.skims"
+msgstr "Has taken {gold} gold from {flow}, and nobody has found out."
+
+msgid "dev.place.manor"
+msgstr "the manor of {manor}"
+
+msgid "dev.place.town"
+msgstr "{town}"
+
+msgid "dev.regiment.no_word"
+msgstr "You have had no word yet of its last battle."
+
+msgid "dev.source.truth"
+msgstr "the truth (dev mode)"
+
+msgid "dev.story.held"
+msgstr "Heading for “{end_name}”: {held} of the {of} months it takes."
+
+msgid "dev.story.unopened"
+msgstr "Not opened yet"
+
+msgid "dev.town.food"
+msgstr "Food left in the town: {units}. It eats {need} a day."
+
+msgid "dev.unknown_to_the_king"
+msgstr "[unknown to you] {said}"
+
+msgid "dev.war.army"
+msgstr "{Army_name}: {men} men"
+
+msgid "dev.war.host"
+msgstr "{Army_name}: {men} men, {mode_name}"
 
 msgid "development.axis.chivalry"
 msgstr "chivalry"
