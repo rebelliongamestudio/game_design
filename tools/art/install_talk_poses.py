@@ -28,7 +28,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-POSES = ("listening", "speaking", "pleased", "displeased", "angry", "afraid", "scheming")
+POSES = ("listening", "speaking", "pleased", "displeased", "angry", "afraid", "scheming",
+         "surprised", "worried", "amused", "sorrowful", "proud")
 FULL_DIR = Path(__file__).resolve().parent.parent.parent / "assets/2D/portraits/cast/full"
 HEAD_ROWS = (40, 100)  # pose-art px below the head's top: the head, above the shoulders
 

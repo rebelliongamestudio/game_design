@@ -140,7 +140,7 @@ static func mark_ahead(repo: DataRepository, state: GameState, code: String, why
 	if reg == null:
 		return why
 	var at := Units.position_of(repo, state, reg)
-	var rear := KingSystem.origin(repo, state)
+	var rear := KingSystem.rear(repo, state)
 	for town: String in why:
 		if Msg.is_ok(why[town]) and is_ahead(repo, rear, at, MapManors.burg_px(repo, town)):
 			why[town] = Msg.make("order.refused.supply_ahead", {"town": town})
@@ -166,7 +166,7 @@ static func front_of(repo: DataRepository, state: GameState, code: String, town:
 	var reg := Units.row(repo, code, state)
 	if reg == null or not repo.burgs.has(town):
 		return false
-	return is_ahead(repo, KingSystem.origin(repo, state), Units.position_of(repo, state, reg),
+	return is_ahead(repo, KingSystem.rear(repo, state), Units.position_of(repo, state, reg),
 		MapManors.burg_px(repo, town), repo.bal("supply_front_resume_km") if broken else 0.0)
 
 
@@ -253,25 +253,47 @@ static func rear_sorted(why: Dictionary, km: Dictionary, to_capital: Dictionary)
 static func rear_order(repo: DataRepository, state: GameState, code: String, why: Dictionary) -> Array:
 	var km := {}
 	var to_capital := {}
-	var cap_px := KingSystem.origin(repo, state)
+	var cap_px := KingSystem.rear(repo, state)
 	for town: String in why:
 		km[town] = road_km(repo, road_px(repo, state, code, town))
 		to_capital[town] = MapManors.burg_px(repo, town).distance_to(cap_px)
 	return rear_sorted(why, km, to_capital)
 
 
-## The hostile regiments' positions (data/army/army_hostile_stances.csv), [[px, kingdom]].
+## The hostile regiments' positions (data/army/army_hostile_stances.csv), [[px, kingdom]], without those
+## the crown shuts up in a town (ArmyGround.shut_in): they reach a road only by a way out (`ways_out`).
 static func hostiles(repo: DataRepository, state: GameState) -> Array:
 	var out: Array = []
+	var shut := ArmyGround.shut_in(repo, state)
 	var realm := repo.resolve_realm("player_realm")
 	var rows: Array[Unit] = ArmySystem.roster(repo, state).values()
 	rows.sort_custom(func(a: Unit, b: Unit) -> bool:
 		return a.regiment_code < b.regiment_code)
 	for r: Unit in rows:
 		var k := r.kingdom_code
-		if k == realm or not ForeignCourts.stance_of(repo, state, k) in repo.army_hostile_stances:
+		if k == realm or shut.has(r.regiment_code) or not ForeignCourts.stance_of(repo, state, k) in repo.army_hostile_stances:
 			continue
 		out.append([Units.position_of(repo, state, r), k])
+	return out
+
+
+## The road entries the crown's besiegers have not shut, of the towns where they shut foes up (SiegeBlockade;
+## never the countryside or a sea entry), [[px, kingdom]]: there the garrison still comes out upon a road.
+static func ways_out(repo: DataRepository, state: GameState) -> Array:
+	var out: Array = []
+	var shut := ArmyGround.shut_in(repo, state)
+	var towns: Array = []
+	for code: String in shut:
+		if not shut[code] in towns:
+			towns.append(shut[code])
+	for town: String in towns:
+		var rec := Siege.at_town(state, town)
+		var ids: Array = rec.entries.keys()
+		ids.sort()
+		for e: String in ids:
+			var way := rec.entries[e]
+			if way.closed_by == "" and not way.group in [Siege.COUNTRYSIDE, Siege.SEA]:
+				out.append([MapCoords.metres_to_pack(repo, Vector2i(way.x_m, way.y_m)), rec.defender])
 	return out
 
 
@@ -309,15 +331,19 @@ static func siege_cut(repo: DataRepository, state: GameState, code: String,
 	return {}
 
 
-## Where a hostile regiment stands within supply_cut_reach_m of the road:
-## {at: the nearest road point (pack px), by: its kingdom}; {} when clear.
-
-
+## Where a hostile regiment stands within supply_cut_reach_m of the road, or a besieged garrison has a way out
+## within siege_entry_reach_m of it: {at: the nearest road point (pack px), by: its kingdom}; {} when clear.
 static func cut_point(repo: DataRepository, state: GameState, route: PackedVector2Array) -> Dictionary:
 	if route.size() < 2:
 		return {}
-	var reach := float(repo.bal("supply_cut_reach_m")) / float(MapCoords.metres_per_pack_px(repo))
-	for h: Array in hostiles(repo, state):
+	var cut := __first_within(route, hostiles(repo, state), float(repo.bal("supply_cut_reach_m")) / float(MapCoords.metres_per_pack_px(repo)))
+	return cut if not cut.is_empty() else __first_within(route, ways_out(repo, state),
+		float(repo.bal("siege_entry_reach_m")) / float(MapCoords.metres_per_pack_px(repo)))
+
+
+## The first of `places` ([[px, kingdom]]) within `reach` of `route`: {at, by}; {} when none is.
+static func __first_within(route: PackedVector2Array, places: Array, reach: float) -> Dictionary:
+	for h: Array in places:
 		var p: Vector2 = h[0]
 		for i in range(1, route.size()):
 			var q := Geometry2D.get_closest_point_to_segment(p, route[i - 1], route[i])
