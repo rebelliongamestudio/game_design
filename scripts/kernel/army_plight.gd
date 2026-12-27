@@ -1,0 +1,157 @@
+class_name ArmyPlight
+extends RefCounted
+## How a regiment stands that a letter of the Marshal's names for hunger or deserters, as the king reads it: its
+## men and its food, why it goes short or loses men, and what he can order for it (`facts`, `offers`). A letter
+## keeps the news of its day; this is worked out when it is read, and nothing of it is kept.
+
+## The news of a supply line or of hunger, which a new supply order can answer.
+const HUNGER: Array[String] = ["low", "empty", "cut", "front", "cancelled", "order_lost"]
+const DESERTERS: Array[String] = ["deserting", "deserting_big"]
+const LAW := "desertion_penalty"
+const HARSHEST := "hanging"
+
+
+## The regiments that a letter of `news` names for hunger or deserters, each once.
+static func named(news: Missive.SupplyNews) -> Array[String]:
+	var out: Array[String] = []
+	for one in news.about:
+		var code := one.get_slice("@", 1)
+		if (one.get_slice("@", 0) in HUNGER or one.get_slice("@", 0) in DESERTERS) and not code in out:
+			out.append(code)
+	return out
+
+
+## Those of them that go short and that no town feeds: a supply order can find them one.
+static func unfed(repo: DataRepository, state: GameState, news: Missive.SupplyNews) -> Array[String]:
+	return named(news).filter(func(code: String) -> bool:
+		return SupplyRelief.is_unfed(repo, state, code) and (__told_of(news, code, HUNGER) or __goes_short(repo, state, code)))
+
+
+## A line for each of them. `plans` are the letter's (ArmyLetters.reliefs).
+static func facts(repo: DataRepository, state: GameState, news: Missive.SupplyNews, plans: Array[SupplyRelief.Plan]) -> Array[Missive.Fact]:
+	var out: Array[Missive.Fact] = []
+	for code in named(news):
+		out.append(Missive.Said.new("now_" + code, Msg.make("letter.label.now", {"regiment": code}),
+			__stands(repo, state, code, __told_of(news, code, DESERTERS), plans)))
+	return out
+
+
+## The orders for those that no supply order helps, unchecked: back to the nearest town for each that no town can
+## feed where it stands, and the harshest law where men desert.
+static func offers(repo: DataRepository, state: GameState, news: Missive.SupplyNews, plans: Array[SupplyRelief.Plan]) -> Array[OrderOffer]:
+	var out: Array[OrderOffer] = []
+	for code in unfed(repo, state, news):
+		var town := __refuge(repo, state, code) if __share_of(code, plans) == null else ""
+		if town != "":
+			var at := MapManors.burg_px(repo, town)
+			out.append(OrderOffer.make("ARMY_MARCH", {"regiment": code, "x": at.x, "y": at.y},
+				Msg.make("letter.order.call_back", {"regiment": code, "town": town})))
+	if LawSystem.decreed(repo, state, LAW) != HARSHEST and named(news).any(func(code: String) -> bool:
+			return __told_of(news, code, DESERTERS) and not __leaving(repo, state, code).is_empty()):
+		var law := OrderOffer.make("LAW_SET", {"law": LAW, "value": HARSHEST}, Msg.make("letter.order.hang_deserters"))
+		law.hint = Msg.make("letter.order.hang_deserters_hint")
+		out.append(law)
+	return out
+
+
+static func __told_of(news: Missive.SupplyNews, code: String, types: Array[String]) -> bool:
+	return types.any(func(type: String) -> bool: return "%s@%s" % [type, code] in news.about)
+
+
+static func __days(repo: DataRepository, state: GameState, code: String) -> int:
+	return ArmyStores.days_in_hand(state.regiments[code].supplies, ArmyStores.supply_use(repo, Units.row(repo, code, state), state))
+
+
+static func __goes_short(repo: DataRepository, state: GameState, code: String) -> bool:
+	return __days(repo, state, code) < int(repo.bal("army_supply_low_days"))
+
+
+## The state of `code`, sentence by sentence: how many men with how much food, who deserted and why more will,
+## why it goes short, what helps.
+static func __stands(repo: DataRepository, state: GameState, code: String, deserts: bool, plans: Array[SupplyRelief.Plan]) -> Dictionary:
+	var men := ArmySystem.fit_count(repo, state, code) if state.regiments.has(code) else 0
+	if men <= 0:
+		return Msg.make("letter.now.gone")
+	var days := __days(repo, state, code)
+	var said: Array[Dictionary] = [Msg.make("letter.now.men" if days > 0 else "letter.now.men_no_food", {"men": men, "days": days})]
+	if deserts:
+		said.append(Msg.make("letter.now.deserted", {"men": Desertion.total(state, code)}))
+		var why := __leaving(repo, state, code)
+		said.append(Msg.make("letter.now.leaving", {"why": Msg.list(why)}) if not why.is_empty() else Msg.make("letter.now.stay"))
+	if __goes_short(repo, state, code) or SupplyRelief.is_unfed(repo, state, code):
+		said.append(__why_short(repo, state, code))
+		said.append_array(__help(repo, state, code, plans))
+	return said.reduce(func(whole: Dictionary, next: Dictionary) -> Dictionary:
+		return Msg.make("letter.now.and_then", {"first": whole, "then": next}))
+
+
+## Why men still slip away from `code`; none on land that is not the crown's own, where nobody deserts.
+static func __leaving(repo: DataRepository, state: GameState, code: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var reg := Units.row(repo, code, state)
+	if reg == null or not state.regiments.has(code) \
+			or Forage.land_kind(repo, state, ArmyTerrain.province_of(repo, state, reg)) != Forage.HOME:
+		return out
+	for reason in Desertion.reasons(repo, state, code, SupplyLines.feeds(state, code)):
+		out.append(Msg.make("letter.now.leaving_" + reason,
+			{"morale": state.regiments[code].morale, "months": state.regiments[code].house_service.owed_months}))
+	return out
+
+
+static func __why_short(repo: DataRepository, state: GameState, code: String) -> Dictionary:
+	var home := SupplyLines.home_town(repo, state, code)
+	if home != "":
+		return Msg.make("letter.now.camp_feeds" if TownStores.stock_of(state, home).total() > 0 else "letter.now.camp_empty", {"town": home})
+	var line := SupplyLines.line(state, code)
+	if line == null:
+		return Msg.make("letter.now.no_town")
+	var words := {"town": line.town}
+	if line.pending != null:
+		return Msg.make("letter.now.ordered", {"town": line.pending.town})
+	match line.state:
+		SupplyLines.ORDERED:
+			return Msg.make("letter.now.ordered", words)
+		SupplyLines.RIDING:
+			return Msg.make("letter.now.riding", words)
+		SupplyLines.FRONT:
+			return Msg.make("letter.now.front", words)
+		SupplyLines.CUT:
+			var cut := RoadCut.of(repo, state, code)
+			return Msg.make("letter.now.cut", words.merged({"place": MapManors.place_label(repo, state, cut.at),
+				"who": cut.who(state), "help": cut.help()}))
+	if SupplyRelief.runs_low(repo, state, line.town):
+		return Msg.make("letter.now.town_low", words)
+	if line.rate < 1000:
+		@warning_ignore("integer_division")  # rates are whole per cents
+		return Msg.make("letter.now.light_load", words.merged({"percent": line.rate / 10}))
+	return Msg.make("letter.now.fed", words)
+
+
+## Which town can feed `code`, or why none can and where it can go.
+static func __help(repo: DataRepository, state: GameState, code: String, plans: Array[SupplyRelief.Plan]) -> Array[Dictionary]:
+	var share := __share_of(code, plans)
+	if share != null:
+		return [Msg.make("letter.supply.next_town_one", {"town": share.town, "days": mini(share.days, ArmyLetters.MOST_DAYS)})]
+	for plan in plans:
+		if code in plan.left:
+			var out: Array[Dictionary] = [plan.why]
+			var town := __refuge(repo, state, code) if plan.from == SupplyRelief.UNFED else ""
+			if town != "":
+				out.append(Msg.make("letter.now.call_back", {"town": town}))
+			return out
+	return []
+
+
+static func __share_of(code: String, plans: Array[SupplyRelief.Plan]) -> SupplyRelief.Share:
+	for plan in plans:
+		for share in plan.shares:
+			if code in share.regiments:
+				return share
+	return null
+
+
+## The nearest realm town with stores that nobody besieges, where `code` would be fed; "" for none.
+static func __refuge(repo: DataRepository, state: GameState, code: String) -> String:
+	return TownStores.nearest(repo, Units.position_of(repo, state, Units.row(repo, code, state)),
+		TownStores.realm_towns(repo, state).filter(func(town: String) -> bool:
+			return TownStores.stock_of(state, town).total() > 0 and not SiegeGround.besieged(repo, state, town)))

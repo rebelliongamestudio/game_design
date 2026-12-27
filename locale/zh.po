@@ -20476,6 +20476,9 @@ msgstr "未交战"
 msgid "letter.label.not_reached"
 msgstr "未送达"
 
+msgid "letter.label.now"
+msgstr "{regiment}，今日"
+
 msgid "letter.label.on_date"
 msgstr "{date}·{label}"
 
@@ -20680,8 +20683,77 @@ msgstr "陛下，军中本月没有要您操心的事。各团都不缺粮，手
 msgid "letter.marshal.where"
 msgstr "{town} · {times}× · {km} 公里"
 
+msgid "letter.now.and_then"
+msgstr "{first}{then}"
+
+msgid "letter.now.call_back"
+msgstr "若召回{town}，它可以吃那里的存粮。"
+
+msgid "letter.now.camp_empty"
+msgstr "它驻扎的{town}已无存粮。"
+
+msgid "letter.now.camp_feeds"
+msgstr "它驻扎的{town}正在供给它。"
+
+msgid "letter.now.cut"
+msgstr "来自{town}的道路在{place}附近被{who}切断。{help}"
+
+msgid "letter.now.deserted"
+msgstr "至今逃亡 {men} 人。"
+
+msgid "letter.now.fed"
+msgstr "{town}的大车送来足额口粮。"
+
+msgid "letter.now.front"
+msgstr "{town}在它前方、靠近敌人，大车不会往回送。"
+
+msgid "letter.now.gone"
+msgstr "该军团已不复存在。"
+
+msgid "letter.now.leaving"
+msgstr "还会有人逃走：{why}。"
+
+msgid "letter.now.leaving_hunger"
+msgstr "他们没有东西吃"
+
+msgid "letter.now.leaving_morale"
+msgstr "士气只剩 {morale}"
+
+msgid "letter.now.leaving_training"
+msgstr "几乎没有受过训练"
+
+msgid "letter.now.leaving_unpaid"
+msgstr "已有 {months_as_months}没有领足军饷"
+
+msgid "letter.now.light_load"
+msgstr "{town}送来的只有它口粮的 {percent}%。"
+
+msgid "letter.now.men"
+msgstr "{men} 人，余粮够吃 {days_as_days}。"
+
+msgid "letter.now.men_no_food"
+msgstr "{men} 人，已无余粮。"
+
+msgid "letter.now.no_town"
+msgstr "没有城镇供给它。"
+
+msgid "letter.now.ordered"
+msgstr "由{town}供给的命令还在途中。"
+
+msgid "letter.now.riding"
+msgstr "{town}的头一批大车正在路上。"
+
+msgid "letter.now.stay"
+msgstr "已无人再逃。"
+
+msgid "letter.now.town_low"
+msgstr "供给它的{town}存粮将尽。"
+
 msgid "letter.order.attack"
 msgstr "进攻{foe}"
+
+msgid "letter.order.call_back"
+msgstr "召{regiment}回{town}"
 
 msgid "letter.order.carry"
 msgstr "携带 {days_as_days}补给"
@@ -20700,6 +20772,12 @@ msgstr "免除{house}家族的欠税"
 
 msgid "letter.order.dues_press"
 msgstr "向{house}家族催缴欠税"
+
+msgid "letter.order.hang_deserters"
+msgstr "颁令：绞死逃兵"
+
+msgid "letter.order.hang_deserters_hint"
+msgstr "这是全国的逃兵之法。逃的人会少些；民心、王室声望和军心则月月为此受损。"
 
 msgid "letter.order.house_home"
 msgstr "让{house}家族的军团回驻地"
@@ -22364,6 +22442,9 @@ msgstr "{character}不在你的宫廷，密探总管的人接近不了"
 
 msgid "order.refused.inquiry_under_way"
 msgstr "密探总管还在调查{character}，一次只能查一个人"
+
+msgid "order.refused.is_fed"
+msgstr "{regiment}已有城镇供给，或补给命令已在途中。"
 
 msgid "order.refused.king_coord_not_whole"
 msgstr "{field} 必须是以米计的整数坐标"
