@@ -384,9 +384,9 @@ func __open_ledger_on(flow: String) -> void:
 
 ## A screen switch shuts the room (the old column is gone: nothing to unroll
 ## over the new screen); its drafts are kept and the news says so (an event's
-## switch never asks). A scroll still running over the old screen goes with it.
-func war_room_on_switch(_s: GameShell.State) -> void:
-	if host.war_room_screen().visible and host.session.kernel.state != null and WarDrafts.any(host.session.kernel.state):
+## switch never asks), unless the reign goes too. A scroll still running over the old screen goes with it.
+func war_room_on_switch(new_state: GameShell.State) -> void:
+	if new_state != GameShell.State.MENU and host.war_room_screen().visible and host.session.kernel.state != null and WarDrafts.any(host.session.kernel.state):
 		host.session.publish_news(Msg.make("ui.shell.drafts_kept"))
 	host.war_room_screen().close(false)
 	for n: Node in host.get_children():

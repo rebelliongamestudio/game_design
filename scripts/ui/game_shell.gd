@@ -193,6 +193,17 @@ func _settle_overlay(o: Node, new_state: State) -> void:
 	move_child(o, get_child_count() - 1)
 
 
+## Another reign takes this one's place: every overlay is left as the title leaves it, whatever was
+## open over the map and whatever it held, and the shell's parts forget the old reign. The new one's
+## screen then brings back what lies beside the map, and a decision that waits opens its own window.
+## A window needs no word here, only a switch rule that shuts it on the title.
+func put_reign_away() -> void:
+	reports.reset()
+	day.forget_reign()
+	for o: Node in _overlays_in_order():
+		_settle_overlay(o, State.MENU)
+
+
 func _make_ledger() -> void:
 	_ledger_screen = new_overlay("res://scenes/screens/ledger_screen.tscn", "LedgerScreen")
 	_ledger_screen.show_requested.connect(tools.on_ledger_show)

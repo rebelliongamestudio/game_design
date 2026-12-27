@@ -35,7 +35,9 @@ The game's UI is layer 4, the flow (`scripts/app/`), and layer 3, the game UI (`
 - the bottom bar and the news ticker;
 - the pause menu, and the Graphics page (`GraphicsPage`) that it and the title open.
 
-Each is placed with its rule for a screen switch (`place_overlay`), and `_overlays_in_order` is their stacking.
+Each is placed with its rule for a screen switch (`place_overlay`, or `set_switch_rule` for one made on first use), and `_overlays_in_order` is their stacking.
+
+**A window closes with its reign.** Every overlay's switch rule shuts it on the title (`State.MENU`), and what it holds of the clock goes with it, however it is hidden. When another reign takes the place of the one that is played (`GameShell.put_reign_away`: a new one, a load), the shell settles every overlay by that rule and then lays the new reign's screen, which brings back the bar, the news and the slips, and opens the question that waits in the new reign. So a new window needs its place in `_overlays_in_order` and its rule, and no word where a reign begins. What a part of the shell remembers of a reign besides, it forgets in the same call.
 
 **The map panel** is `MapScreen`'s: it puts a `Map3DView` in the screen's map panel, feeds it from the session, and connects the panels that open on its signals:
 
@@ -81,6 +83,7 @@ The frame a day ends in also delivers `month_closed` and `revision` to every scr
 
 - **A panel that opens on a map click or a bottom-bar tab:** its scene in `scenes/panels/` and its script in `scripts/ui/` (or `scripts/ui/map/` for the map's cards and order menus). The screen or the shell connects it to the signal that opens it.
 - **A tool over the map:** made as an overlay (`overlay_steps`, `place_overlay`), opened through `ShellTools`.
+- **Any window over the screens:** an overlay in `_overlays_in_order` whose switch rule shuts it on the title ("The overlays").
 - **A new kind of reign screen:** extend `ReignScreen`, and implement what it declares.
 - **Words a node writes itself:** a `reword()` and the `_notification` that calls it (`I18N.md`, "Changing the language").
 - **After a change to a screen:** `tools/random_screens.gd` walks the screens by random presses (with `--map 1` the 3D map too) and finds what no test asks for; its header says how to run it and how to read it. `tools/screens/screen_sizes.gd` opens every screen at the window sizes players have, in one language, and measures what is cut off, covered, off the window or past the end of its list.
