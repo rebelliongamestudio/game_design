@@ -39,7 +39,7 @@ static func of(line: CsvLine) -> CouncilSeat:
 
 ## What its emptiness costs the crown, in words.
 func vacancy_told() -> Dictionary:
-	return Msg.make("council.vacancy." + vacancy_of, {"amount": String.num(absf(vacancy_amount))})
+	return Msg.make("council.vacancy." + vacancy_of, {"amount": String.num(absf(vacancy_amount), 1).trim_suffix(".0")})
 
 
 func named() -> Variant:

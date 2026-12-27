@@ -1005,7 +1005,7 @@ func _drift(state: GameState, r: TickReport) -> void:
 		var ch: Character = state.characters[state.council["chancellor"]]
 		var capacity_bonus_per_skill: float = data.seats["chancellor"].capacity_per_skill
 		cap += ch.skills["sk_admin"] * capacity_bonus_per_skill
-	cap += CouncilSeats.vacancy_cost(data, state, "admin_capacity")
+	cap += EmptySeats.vacancy_cost(data, state, "admin_capacity")
 	# an empty seat and a strong faction together may take more than there is
 	cap = maxf(0.0, cap + FactionSystem.admin_capacity(data, state))
 	_set_metric(r, m, "admin_capacity", cap, Msg.make("world.month.admin"))
@@ -1029,11 +1029,11 @@ func _drift(state: GameState, r: TickReport) -> void:
 	_drift_toward(r, state, "peasant_contentment", data.bal("drift_baseline"), data.bal("contentment_drift"), Msg.make("world.month.life_goes_on"))
 	var name_rate := "legitimacy_mend" if m["legitimacy"] < data.bal("drift_baseline") else "legitimacy_drift"
 	_drift_toward(r, state, "legitimacy", data.bal("drift_baseline"), data.bal(name_rate), Msg.make("world.month.memory_settles"))
-	_apply(r, state, "legitimacy", CouncilSeats.vacancy_cost(data, state, "legitimacy"), Msg.make("world.month.empty_seat"))
+	_apply(r, state, "legitimacy", EmptySeats.vacancy_cost(data, state, "legitimacy"), Msg.make("world.month.empty_seat"))
 	_drift_toward(r, state, "church_opinion", data.bal("drift_baseline"), data.bal("church_drift"), Msg.make("world.month.sermons_soften"))
 	if m["army_quality"] > data.bal("army_floor"):
 		_apply(r, state, "army_quality", -data.bal("army_decay"), Msg.make("world.month.drills_lapse"))
-		var untended := float(m["army_quality"]) * CouncilSeats.vacancy_cost(data, state, "army_quality") / 100.0
+		var untended := float(m["army_quality"]) * EmptySeats.vacancy_cost(data, state, "army_quality") / 100.0
 		_apply(r, state, "army_quality", minf(0.0, maxf(untended, data.bal("army_floor") - float(m["army_quality"]))),
 			Msg.make("world.month.empty_seat"))
 	# what the month's orders, laws and events summed to is cut only here, so that they weigh against one another

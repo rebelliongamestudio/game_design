@@ -218,7 +218,7 @@ func test_an_army_without_a_marshal_keeps_its_floor() -> void:
 
 func test_a_full_council_costs_nothing() -> void:
 	state = SuiteData.campaign(data, 42)
-	assert_eq(CouncilSeats.vacant(data, state).size(), 0)
+	assert_eq(EmptySeats.vacant(data, state).size(), 0)
 	for seat: String in data.seats:
 		if data.seats[seat].founding:
 			assert_ne(Words.text(data, state, data.seats[seat].vacancy_told()), "")

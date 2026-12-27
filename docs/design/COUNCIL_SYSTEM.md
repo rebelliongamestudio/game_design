@@ -79,7 +79,7 @@ An answer that is already the law, or that the crown cannot give or pay for, is 
 
 ## Filling a seat
 
-A minister who leaves the court or dies leaves an empty seat, and what it costs the crown lasts until somebody sits there. The cost is the seat's `vacancy_penalty` in `data/council/council_seats.csv`:
+A minister who leaves the court or dies leaves an empty seat, and what it costs the crown lasts until somebody sits there. The cost is the seat's `vacancy_penalty` in `data/council/council_seats.csv` (`EmptySeats`):
 
 | Empty seat | What it costs |
 |---|---|

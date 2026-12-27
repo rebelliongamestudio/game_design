@@ -319,7 +319,7 @@ static func purses(repo: DataRepository, state: GameState) -> PurseSplit:
 			obstructing[family].dues_withheld_permille if obstructing.has(family) else 0)
 		out.houses[family] = m
 		out.crown.tax += m.paid
-	var lost := -int(CouncilSeats.vacancy_cost(repo, state, "tax_income"))
+	var lost := -int(EmptySeats.vacancy_cost(repo, state, "tax_income"))
 	@warning_ignore("integer_division")  # whole gold
 	out.lord_uncounted = out.lord.tax * lost / 100
 	@warning_ignore("integer_division")

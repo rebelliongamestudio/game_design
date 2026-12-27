@@ -2895,7 +2895,7 @@ msgid "council.template.event_c0_22w_strike.any.0.text"
 msgstr "她画了一道线把它划掉，那是整本账里最直的一道线。一个月后她告诉你，没有人写信来抱怨。她的口气不像在报喜。不知哪里的一座修道院少了四十磅蜡，却宁可不提。"
 
 msgid "council.template.event_c0_23_grant.any.0.text"
-msgstr "Corina 夫人向你道谢，好像这主意是你自己想出来的。{the_steward}开始算这一下要少收多少，算到一半停了，把石板翻了过去。站在你面前的人里，只有你兄长露出失望的神色，而且一闪就没了。"
+msgstr "Corina 夫人向你道谢，好像这主意是你自己想出来的。{The_steward}开始算这一下要少收多少，算到一半停了，把石板翻了过去。站在你面前的人里，只有你兄长露出失望的神色，而且一闪就没了。"
 
 msgid "council.template.event_c0_23_meadow.any.0.text"
 msgstr "你说，草场那件事你早就想了结了。刚才并没有人提过草场。Edgar 勋爵看了看 Corina 夫人，又盯着天花板看了更久，然后说，反正他的牛早就在那儿了。当天下午他就回家去了。文书放回垫子上，两枚印里有一枚，背后已经没有人了。"
@@ -2922,7 +2922,7 @@ msgid "council.template.event_c0_23p_refuse.any.0.text"
 msgstr "没有人争辩。Corina 夫人行了屈膝礼，Edgar 勋爵戴上手套，你兄长谢你这样耐心地听完。这一次他亲自从垫子上拿起文书，照原来的折痕折好，收进外衣里。他的神情，像是刚拿到了一张收据。"
 
 msgid "council.template.event_c0_24_honours.any.0.text"
-msgstr "原来他们当中有一位，一直想做个什么地方的守护，另一位想要条金链子戴，至于链子底下挂的是什么，倒都不太在意。{the_steward}把钱点了出来。不到一个星期，那六十个人找对了桥，大家都说路好走多了。你兄长为此向你道贺。没有人许过他什么，这一点他也没有提。"
+msgstr "原来他们当中有一位，一直想做个什么地方的守护，另一位想要条金链子戴，至于链子底下挂的是什么，倒都不太在意。{The_steward}把钱点了出来。不到一个星期，那六十个人找对了桥，大家都说路好走多了。你兄长为此向你道贺。没有人许过他什么，这一点他也没有提。"
 
 msgid "council.template.event_c0_24_name_it.any.0.text"
 msgstr "你说，那条路上只有一座桥，你兄长从九岁起，每年秋天都要从上面走一趟。屋里安静极了。他看着你，这一回没有备好什么中听的话，然后他笑了，说他都忘了你记性有多好。桌上的信被收了起来。有两三个人忽然想起家里还有人在等。"
@@ -2931,7 +2931,7 @@ msgid "council.template.event_c0_24_officers.any.0.text"
 msgstr "他们两人一组上路，带着一个书记和一只钱箱，到哪里都受到周到的接待，住的是马厩楼上那一间。晚饭时，他们在厅堂里站着，把你的法令从头到尾念一遍。从那以后，该缴的钱一文不少。跟着送来的还有不少消息，说的是谁和谁一起吃过饭；消息里的那些人，已经不再写漂亮的信了，什么信都不写了。"
 
 msgid "council.template.event_c0_24w_honours.any.0.text"
-msgstr "原来他们当中有一位，一直想做个什么地方的守护，另一位想要条金链子戴，至于链子底下挂的是什么，倒都不太在意。{the_steward}把钱点了出来。不到一个星期，那六十个人找对了桥，大家都说路好走多了。你兄长为此向你道贺。没有人许过他什么，这一点他也没有提。"
+msgstr "原来他们当中有一位，一直想做个什么地方的守护，另一位想要条金链子戴，至于链子底下挂的是什么，倒都不太在意。{The_steward}把钱点了出来。不到一个星期，那六十个人找对了桥，大家都说路好走多了。你兄长为此向你道贺。没有人许过他什么，这一点他也没有提。"
 
 msgid "council.template.event_c0_24w_name_it.any.0.text"
 msgstr "你说，那条路上只有一座桥，你兄长从九岁起，每年秋天都要从上面走一趟。屋里安静极了。他看着你，这一回没有备好什么中听的话，然后他笑了，说他都忘了你记性有多好。桌上的信被收了起来。有两三个人忽然想起家里还有人在等。"
@@ -3051,7 +3051,7 @@ msgid "council.template.event_c0_31_speak.any.0.text"
 msgstr "你说，他遇见了一个对数字一窍不通的王子，教会了他四个。说出口来，也没有多少，后排的老妇人却听哭了。有一件事你没有说。没有人问你那是什么。"
 
 msgid "council.template.event_c0_31_supper.any.0.text"
-msgstr "你把他留下的事摆在桌上，就摆在菜盘之间，等到上奶酪的时候，已经分完了。{the_marshal}接过领主之间的争执，{the_steward}接过信件，宫廷神父接过十一名老仆，在这之前，没有人知道他一直养着他们。你右手边的那把椅子没有人坐。他们都注意到了。"
+msgstr "你把他留下的事摆在桌上，就摆在菜盘之间，等到上奶酪的时候，已经分完了。{The_marshal}接过领主之间的争执，{the_steward}接过信件，宫廷神父接过十一名老仆，在这之前，没有人知道他一直养着他们。你右手边的那把椅子没有人坐。他们都注意到了。"
 
 msgid "council.template.event_c0_31_tomas.any.0.text"
 msgstr "他说得很好。他一向说得很好。他说，Malvern 是一个懂得王冠价钱的人，说到这里他停了一下，看了看那口棺木，你的好几位领主点了点头。走出教堂墓地的时候，你看见有多少人走在他身边。"
@@ -3081,7 +3081,7 @@ msgid "council.template.event_c0_31n_speak.any.0.text"
 msgstr "你说，他遇见了一个对数字一窍不通的王子，教会了他四个。说出口来，也没有多少，后排的老妇人却听哭了。有一件事你没有说。没有人问你那是什么。"
 
 msgid "council.template.event_c0_31n_supper.any.0.text"
-msgstr "你把他留下的事摆在桌上，就摆在菜盘之间，等到上奶酪的时候，已经分完了。{the_marshal}接过领主之间的争执，{the_steward}接过信件，宫廷神父接过十一名老仆，在这之前，没有人知道他一直养着他们。你右手边的那把椅子没有人坐。他们都注意到了。"
+msgstr "你把他留下的事摆在桌上，就摆在菜盘之间，等到上奶酪的时候，已经分完了。{The_marshal}接过领主之间的争执，{the_steward}接过信件，宫廷神父接过十一名老仆，在这之前，没有人知道他一直养着他们。你右手边的那把椅子没有人坐。他们都注意到了。"
 
 msgid "council.template.event_c0_31n_tomas.any.0.text"
 msgstr "他说得很好。他一向说得很好。他说，Malvern 是一个懂得王冠价钱的人，说到这里他停了一下，看了看那口棺木，你的好几位领主点了点头。走出教堂墓地的时候，你看见有多少人走在他身边。"
@@ -3102,7 +3102,7 @@ msgid "council.template.event_c0_31s_stay.any.0.text"
 msgstr "花了将近一个钟头。那六个人从来没有在国王眼前干过这个活，所以干得格外整齐。等你抬起头来，议会的人已经进去了，Nora 还没有。"
 
 msgid "council.template.event_c0_31s_supper.any.0.text"
-msgstr "你把他留下的事摆在桌上，就摆在菜盘之间，等到上奶酪的时候，已经分完了。{the_marshal}接过领主之间的争执，{the_steward}接过信件，宫廷神父接过十一名老仆，在这之前，没有人知道他一直养着他们。你右手边的那把椅子没有人坐。他们都注意到了。"
+msgstr "你把他留下的事摆在桌上，就摆在菜盘之间，等到上奶酪的时候，已经分完了。{The_marshal}接过领主之间的争执，{the_steward}接过信件，宫廷神父接过十一名老仆，在这之前，没有人知道他一直养着他们。你右手边的那把椅子没有人坐。他们都注意到了。"
 
 msgid "council.template.event_c0_31sn_send_home.any.0.text"
 msgstr "他们把车赶来了，却没有指望真能用上。他家族里的几个年轻人走在车旁，帽子都戴在头上。走到路拐弯的地方，其中一个摘下了帽子，隔得太远，你看不出那是为了你们当中的哪一个。"
@@ -3111,13 +3111,13 @@ msgid "council.template.event_c0_31sn_stay.any.0.text"
 msgstr "花了将近一个钟头。那六个人从来没有在国王眼前干过这个活，所以干得格外整齐。等你抬起头来，议会的人已经进去了，Nora 还没有。"
 
 msgid "council.template.event_c0_31sn_supper.any.0.text"
-msgstr "你把他留下的事摆在桌上，就摆在菜盘之间，等到上奶酪的时候，已经分完了。{the_marshal}接过领主之间的争执，{the_steward}接过信件，宫廷神父接过十一名老仆，在这之前，没有人知道他一直养着他们。你右手边的那把椅子没有人坐。他们都注意到了。"
+msgstr "你把他留下的事摆在桌上，就摆在菜盘之间，等到上奶酪的时候，已经分完了。{The_marshal}接过领主之间的争执，{the_steward}接过信件，宫廷神父接过十一名老仆，在这之前，没有人知道他一直养着他们。你右手边的那把椅子没有人坐。他们都注意到了。"
 
 msgid "council.template.event_c0_31t_speak.any.0.text"
 msgstr "你说，他遇见了一个对数字一窍不通的王子，教会了他四个。说出口来，也没有多少，后排的老妇人却听哭了。有一件事你没有说。Nora 就在你身旁，她听出了你没有说。"
 
 msgid "council.template.event_c0_31t_supper.any.0.text"
-msgstr "你把他留下的事摆在桌上，就摆在菜盘之间，等到上奶酪的时候，已经分完了。{the_marshal}接过领主之间的争执，{the_steward}接过信件，宫廷神父接过十一名老仆，在这之前，没有人知道他一直养着他们。你右手边的那把椅子没有人坐。他们都注意到了。"
+msgstr "你把他留下的事摆在桌上，就摆在菜盘之间，等到上奶酪的时候，已经分完了。{The_marshal}接过领主之间的争执，{the_steward}接过信件，宫廷神父接过十一名老仆，在这之前，没有人知道他一直养着他们。你右手边的那把椅子没有人坐。他们都注意到了。"
 
 msgid "council.template.event_c0_31t_tomas.any.0.text"
 msgstr "他说得很好。他一向说得很好。他说，Malvern 是一个懂得王冠价钱的人，说到这里他停了一下，看了看那口棺木，你的好几位领主点了点头。走出教堂墓地的时候，你看见有多少人走在他身边。"
@@ -3126,7 +3126,7 @@ msgid "council.template.event_c0_31tn_speak.any.0.text"
 msgstr "你说，他遇见了一个对数字一窍不通的王子，教会了他四个。说出口来，也没有多少，后排的老妇人却听哭了。有一件事你没有说。Nora 就在你身旁，她听出了你没有说。"
 
 msgid "council.template.event_c0_31tn_supper.any.0.text"
-msgstr "你把他留下的事摆在桌上，就摆在菜盘之间，等到上奶酪的时候，已经分完了。{the_marshal}接过领主之间的争执，{the_steward}接过信件，宫廷神父接过十一名老仆，在这之前，没有人知道他一直养着他们。你右手边的那把椅子没有人坐。他们都注意到了。"
+msgstr "你把他留下的事摆在桌上，就摆在菜盘之间，等到上奶酪的时候，已经分完了。{The_marshal}接过领主之间的争执，{the_steward}接过信件，宫廷神父接过十一名老仆，在这之前，没有人知道他一直养着他们。你右手边的那把椅子没有人坐。他们都注意到了。"
 
 msgid "council.template.event_c0_31tn_tomas.any.0.text"
 msgstr "他说得很好。他一向说得很好。他说，Malvern 是一个懂得王冠价钱的人，说到这里他停了一下，看了看那口棺木，你的好几位领主点了点头。走出教堂墓地的时候，你看见有多少人走在他身边。"
@@ -3381,10 +3381,10 @@ msgid "council.template.event_c0_34d_send.any.0.text"
 msgstr "Hale 亲自送到最后一道岗哨，交给对面的一个小兵，那孩子没来得及想就向他敬了礼。没有带话。两天后，他又在那座山坡上看见了她，剑佩在身上。她拔出来，顺着剑身看了看，他说，然后抬起头，朝山坡望了很久。他站的地方，她是看不见的。他觉得她知道。"
 
 msgid "council.template.event_c0_34k_break.any.0.text"
-msgstr "不过是根鹅毛，折断的声音比你指望的要小。Hale 队长还是点了点头，他从早上起就盼着有人弄断点什么。{the_steward}把两截捡起来，想找个地方放。最后它们进了她那只盒子，里面全是些扔了可惜的东西。"
+msgstr "不过是根鹅毛，折断的声音比你指望的要小。Hale 队长还是点了点头，他从早上起就盼着有人弄断点什么。{The_steward}把两截捡起来，想找个地方放。最后它们进了她那只盒子，里面全是些扔了可惜的东西。"
 
 msgid "council.template.event_c0_34k_return.any.0.text"
-msgstr "你把笔放回它来时的盒子里。{the_steward}问，要不要附上一句话。你说他会明白的。四天后，笔到了 Ashvale。听说他先看了看有没有人用过，然后把它收进了抽屉。跟你说这件事的人讲，是放进哪一个抽屉，他挑了好一会儿。"
+msgstr "你把笔放回它来时的盒子里。{The_steward}问，要不要附上一句话。你说他会明白的。四天后，笔到了 Ashvale。听说他先看了看有没有人用过，然后把它收进了抽屉。跟你说这件事的人讲，是放进哪一个抽屉，他挑了好一会儿。"
 
 msgid "council.template.event_c0_34k_sign.any.0.text"
 msgstr "这支笔写起来顺手极了。你用它一连签了十一封信，{the_steward}挨封撒上吸墨的沙子，没有提这支笔是从哪里来的。签到最后一封，笔尖已经有点软了。信使赶在天黑前出了城。路上他们总会碰见 Ashvale 的信使，那些人要去的，也是这几家。"
@@ -3432,37 +3432,37 @@ msgid "council.template.event_c0_34qa_away.any.0.text"
 msgstr "她在底下画了一道线，写上“转下页”，一页记满了就是这么写的。她从侧门出去，单子也带走了。后来{the_steward}过来收拾桌子，发现那支笔留了下来。"
 
 msgid "council.template.event_c0_34qa_cost.any.0.text"
-msgstr "她问数目是多少。没有人算过，她就坐在桌边自己算，议会等着。数目不小。她填上，签了名，又把单子转过来，请你核对。其中四千可以马上付，她说。剩下的，她想，总有一间屋子吧。{the_steward}陪她下去，那天没有再上来。"
+msgstr "她问数目是多少。没有人算过，她就坐在桌边自己算，议会等着。数目不小。她填上，签了名，又把单子转过来，请你核对。其中四千可以马上付，她说。剩下的，她想，总有一间屋子吧。{The_steward}陪她下去，那天没有再上来。"
 
 msgid "council.template.event_c0_34qa_stay.any.0.text"
-msgstr "她考虑了一下。空着不算数目，她说，不过注明缘由，也可以留。她在旁边写了几个极小的字，吸干了墨，没有给你看。然后她把单子卷起来，问{old_steward}，床单桌布都是怎么弄的。{old_steward}从她走的那天早上起，就等着跟她说这个了。"
+msgstr "她考虑了一下。空着不算数目，她说，不过注明缘由，也可以留。她在旁边写了几个极小的字，吸干了墨，没有给你看。然后她把单子卷起来，问{old_steward}，床单桌布都是怎么弄的。{Old_steward}从她走的那天早上起，就等着跟她说这个了。"
 
 msgid "council.template.event_c0_34qc_ask.any.0.text"
 msgstr "你挑了一小张纸来写，免得看着像国书。哪一栏。底下只签了名字，别的头衔都没写。{the_steward}说，那一家吃晚饭的时候，信都是念出来听的。没有回信。过了十天，你听说她去过她家的账房，问一样东西两边都该算的时候，照规矩怎么记。"
 
 msgid "council.template.event_c0_34qc_seal.any.0.text"
-msgstr "蜡还没有化开，广场上就站满了人。宅子扫得干干净净，炉火都熄了，钥匙在门厅的桌上排成一排，挂着标签。库房里有三千，还有一张条子，上面写着：三千。{the_steward}还是把它们都数了一遍。然后她出来，在广场上一直站到门关上。"
+msgstr "蜡还没有化开，广场上就站满了人。宅子扫得干干净净，炉火都熄了，钥匙在门厅的桌上排成一排，挂着标签。库房里有三千，还有一张条子，上面写着：三千。{The_steward}还是把它们都数了一遍。然后她出来，在广场上一直站到门关上。"
 
 msgid "council.template.event_c0_34qc_sign.any.0.text"
-msgstr "{the_steward}替你指了地方。你在最底下签了名，就在那个墨点下面，又写上日期。派了个人骑好马给她送去，附了一张收条请她签。不到一个星期，收条回来了，签好了。角上有一行极小的字：几点钟送到，封蜡完好。"
+msgstr "{The_steward}替你指了地方。你在最底下签了名，就在那个墨点下面，又写上日期。派了个人骑好马给她送去，附了一张收条请她签。不到一个星期，收条回来了，签好了。角上有一行极小的字：几点钟送到，封蜡完好。"
 
 msgid "council.template.event_c0_34qh_away.any.0.text"
 msgstr "她在底下画了一道线，写上“转下页”，一页记满了就是这么写的。她从侧门出去，单子也带走了。后来{the_steward}过来收拾桌子，发现那支笔留了下来。"
 
 msgid "council.template.event_c0_34qh_cost.any.0.text"
-msgstr "她问数目是多少。没有人算过，她就坐在桌边自己算，议会等着。数目不小。她填上，签了名，又把单子转过来，请你核对。其中四千可以马上付，她说。剩下的，她想，总有一间屋子吧。{the_steward}陪她下去，那天没有再上来。"
+msgstr "她问数目是多少。没有人算过，她就坐在桌边自己算，议会等着。数目不小。她填上，签了名，又把单子转过来，请你核对。其中四千可以马上付，她说。剩下的，她想，总有一间屋子吧。{The_steward}陪她下去，那天没有再上来。"
 
 msgid "council.template.event_c0_34qh_stay.any.0.text"
-msgstr "她考虑了一下。空着不算数目，她说，不过注明缘由，也可以留。她在旁边写了几个极小的字，吸干了墨，没有给你看。然后她把单子卷起来，问{old_steward}，床单桌布都是怎么弄的。{old_steward}从她走的那天早上起，就等着跟她说这个了。有人去广场对面，把门上的封蜡揭下来。她说蜡要留着，单子上记着呢。"
+msgstr "她考虑了一下。空着不算数目，她说，不过注明缘由，也可以留。她在旁边写了几个极小的字，吸干了墨，没有给你看。然后她把单子卷起来，问{old_steward}，床单桌布都是怎么弄的。{Old_steward}从她走的那天早上起，就等着跟她说这个了。有人去广场对面，把门上的封蜡揭下来。她说蜡要留着，单子上记着呢。"
 
 msgid "council.template.event_c0_34qs_away.any.0.text"
 msgstr "她在底下画了一道线，写上“转下页”，一页记满了就是这么写的。她从侧门出去，单子也带走了。后来{the_steward}过来收拾桌子，发现那支笔留了下来。"
 
 msgid "council.template.event_c0_34qs_cost.any.0.text"
-msgstr "她问数目是多少。没有人算过，她就坐在桌边自己算，议会等着。数目不小。她填上，签了名，又把单子转过来，请你核对。其中四千可以马上付，她说。剩下的，她想，总有一间屋子吧。{the_steward}陪她下去，那天没有再上来。"
+msgstr "她问数目是多少。没有人算过，她就坐在桌边自己算，议会等着。数目不小。她填上，签了名，又把单子转过来，请你核对。其中四千可以马上付，她说。剩下的，她想，总有一间屋子吧。{The_steward}陪她下去，那天没有再上来。"
 
 msgid "council.template.event_c0_34qs_stay.any.0.text"
-msgstr "她考虑了一下。空着不算数目，她说，不过注明缘由，也可以留。她在旁边写了几个极小的字，吸干了墨，没有给你看。然后她把单子卷起来，问{old_steward}，床单桌布都是怎么弄的。{old_steward}从她走的那天早上起，就等着跟她说这个了。"
+msgstr "她考虑了一下。空着不算数目，她说，不过注明缘由，也可以留。她在旁边写了几个极小的字，吸干了墨，没有给你看。然后她把单子卷起来，问{old_steward}，床单桌布都是怎么弄的。{Old_steward}从她走的那天早上起，就等着跟她说这个了。"
 
 msgid "council.template.event_c0_34s_cloak.any.0.text"
 msgstr "斗篷由卫兵送上去。Edgar 等着，看楼上有没有东西带下来，没有，他就把那匹空马掉了个头，在那个院子里，这很费工夫。对不住，他对马说。吃晚饭的时候，那孩子披着斗篷。他问，父亲身体好不好；谁也没想到要问。当天夜里，你兄长的旗离开了营地。"
@@ -3474,7 +3474,7 @@ msgid "council.template.event_c0_34sg_cloak.any.0.text"
 msgstr "斗篷由卫兵送上去。老人等着，看楼上有没有东西带下来，没有。他问你，那孩子是不是还不吃洋葱。你不知道。没关系，他说。他紧了紧鞍袋的带子，把那匹空马掉了个头。吃晚饭的时候，Aymer 披着斗篷。当天夜里，你兄长的旗离开了营地。"
 
 msgid "council.template.event_c0_34sg_horse.any.0.text"
-msgstr "他们扶他上鞍的时候，{the_steward}就在上马石上点数。两千，差一枚。老人翻出自己的口袋，补上了。他们不紧不慢地出了城门，斗篷几乎拖到马镫。同一天，你兄长的旗离开了营地。他再没有什么要等的了，家里也没有勺子了。"
+msgstr "他们扶他上鞍的时候，{The_steward}就在上马石上点数。两千，差一枚。老人翻出自己的口袋，补上了。他们不紧不慢地出了城门，斗篷几乎拖到马镫。同一天，你兄长的旗离开了营地。他再没有什么要等的了，家里也没有勺子了。"
 
 msgid "council.template.event_c0_34sh_cloak.any.0.text"
 msgstr "斗篷由卫兵送上去。老人等着，看楼上有没有东西带下来，没有。他问你，那孩子是不是还不吃洋葱。你不知道。没关系，他说，把那匹空马掉了个头。吃晚饭的时候，Aymer 披着斗篷。当天夜里，你兄长的旗离开了营地。"
@@ -3492,7 +3492,7 @@ msgid "council.template.event_c0_34t_home.any.0.text"
 msgstr "他要弄清楚自己没有听错。没有人问？没有人问。他掏出那个本子看了看，好像不知道现在还拿它做什么。然后他把桌子折起来。有一条腿卡住了，你扶着，他来推。到了晚上，两边都在拆帐篷，互相盯了一个月的人，在互相借木槌。你兄长回家去了。他没有再到朝里来，也没有人叫他别来。"
 
 msgid "council.template.event_c0_34v_block.any.0.text"
-msgstr "靴子怎么也穿不回去，外面下着雨，他到底还是穿着袜子出去的。{the_steward}拿着那张纸，上面记着他说勋爵们和他们手下人的那些话。他问她，是不是都写上了。没有花多少工夫。总得有人去告诉 Aymer，议会里的人低头看着自己的手，看了好一会儿，才定下来是谁。"
+msgstr "靴子怎么也穿不回去，外面下着雨，他到底还是穿着袜子出去的。{The_steward}拿着那张纸，上面记着他说勋爵们和他们手下人的那些话。他问她，是不是都写上了。没有花多少工夫。总得有人去告诉 Aymer，议会里的人低头看着自己的手，看了好一会儿，才定下来是谁。"
 
 msgid "council.template.event_c0_34v_border.any.0.text"
 msgstr "是匹普通的棕马，他叫着马夫的名字道了谢。Hale 的人把他送到界石。他在那儿下了马，其实用不着，自己走了过去，到了那边再骑上。有人听见他说，看着也没什么两样。过了一个月，来了一封信，封蜡上是别人家的纹章。写的多半是那边的饭菜。"
@@ -3618,7 +3618,7 @@ msgid "council.template.event_c0_38f_ask_him.any.0.text"
 msgstr "你们两个人走过院子要多久，他就想了多久。有一座桥，他说。还有 Mandford 的几口井。走到大门的时候已经有十一件了，他扳着手指头一件一件地数，看上去年轻了十岁。"
 
 msgid "council.template.event_c0_38f_count_stores.any.0.text"
-msgstr "{the_steward}把钥匙递给他，好像钥匙烫手似的。他去了两天，回来时一身灰，然后走到集市十字碑前，把看见的告诉大家，一袋也不差。王室的数字，他们从前也听过。只是从来没有从一个他们相信的人嘴里听过。"
+msgstr "{The_steward}把钥匙递给他，好像钥匙烫手似的。他去了两天，回来时一身灰，然后走到集市十字碑前，把看见的告诉大家，一袋也不差。王室的数字，他们从前也听过。只是从来没有从一个他们相信的人嘴里听过。"
 
 msgid "council.template.event_c0_38f_holiday.any.0.text"
 msgstr "这一天不是哪位圣徒的日子，也没有谁加冕，起先大家不知道该拿它怎么办。到了傍晚，磨坊工在一种没有规则的比赛里赢了织工，还有人趁 Cassian 睡着，给他穿上了鞋。他挨家挨户问到天黑，想弄清楚是谁干的。"
@@ -3651,7 +3651,7 @@ msgid "council.template.event_c0_38sh_let_him_out.any.0.text"
 msgstr "他们打开了门，他还待在原处，直到有人想起来告诉他，门开着。他从院子里走出去。到了大门口，他停下来，把王室的告示从头一个字读到最后一个字。然后他在台阶上坐下，动手解开他们给他穿的那双鞋。"
 
 msgid "council.template.event_c0_38w_send_it.any.0.text"
-msgstr "这不够，装车的人个个都知道不够，还是一袋一袋地装了上去。{the_steward}跟着最后一辆车下去。她带回来的是空袋子，叠好了，数目也对。她说，他们把袋子都洗过了。"
+msgstr "这不够，装车的人个个都知道不够，还是一袋一袋地装了上去。{The_steward}跟着最后一辆车下去。她带回来的是空袋子，叠好了，数目也对。她说，他们把袋子都洗过了。"
 
 msgid "council.template.event_c0_38w_stand_in_line.any.0.text"
 msgstr "你站了两个钟头，前面是个车夫，后面是个寡妇，没有人请你往门口挪一挪，过了一阵子，你决定把这当作一番好意。轮到你的时候，桌上是半只面包。面包师的妻子问你，家里还有没有别人。你说有。她把另外半只也给了你。"
@@ -3789,7 +3789,7 @@ msgid "council.template.event_ev_04_church.any.0.text"
 msgstr "那只鸟作为供学者研究的稀奇之物送到了礼拜堂。宫廷神父很高兴；{the_spymaster}松了一口气。"
 
 msgid "council.template.event_ev_04_keep.any.0.text"
-msgstr "鹦鹉留了下来，此后每次议会都蹲在元帅肩头。{the_spymaster}嘟囔着管不住的舌头，不论长没长羽毛。"
+msgstr "鹦鹉留了下来，此后每次议会都蹲在元帅肩头。{The_spymaster}嘟囔着管不住的舌头，不论长没长羽毛。"
 
 msgid "council.template.event_ev_04_strangle.any.0.text"
 msgstr "鹦鹉被悄悄处置了，没来得及复述更糟的话。宫廷为它哀悼的程度，似乎超出了常理。"
@@ -3912,13 +3912,13 @@ msgid "council.template.event_ev_17_stand.any.0.text"
 msgstr "你站稳脚跟，亲自迎上冲撞。一次心跳之间便已结束，而元帅会把这个故事讲上许多年。"
 
 msgid "council.template.event_ev_18_default.any.0.text"
-msgstr "你干脆赖账。金子留在你的国库里；债主不会忘记。{the_steward}双手抱住了头。"
+msgstr "你干脆赖账。金子留在你的国库里；债主不会忘记。{The_steward}双手抱住了头。"
 
 msgid "council.template.event_ev_18_pay.any.0.text"
 msgstr "你全额还清了债务。国库叫苦不迭，但你的信用——和你的名声——依然完好。"
 
 msgid "council.template.event_ev_18_renegotiate.any.0.text"
-msgstr "{the_steward}与代理人谈成了新条件。利息涨了，但危机暂且延后。"
+msgstr "{The_steward}与代理人谈成了新条件。利息涨了，但危机暂且延后。"
 
 msgid "council.template.event_ev_19_exile.any.0.text"
 msgstr "你把孩子送往国外。麻烦随他而去，关于他的故事却没有。"
@@ -3939,7 +3939,7 @@ msgid "council.template.event_ev_20_hold_throne.any.0.text"
 msgstr "你办了宴会，却没有让出自己的座位。这多少有些不得要领，宫廷也默默这样认为。"
 
 msgid "council.template.event_ev_21_fire.any.0.text"
-msgstr "你下令开炮。炮弹飞出很远，宫廷则从硝烟前退得更远。{the_marshal}脸上的笑容至今没有停过。"
+msgstr "你下令开炮。炮弹飞出很远，宫廷则从硝烟前退得更远。{The_marshal}脸上的笑容至今没有停过。"
 
 msgid "council.template.event_ev_21_found.any.0.text"
 msgstr "你出资建了第二座铸造厂。军械库从黎明起便锤声不绝，{the_steward}在账簿里添了一栏。"
@@ -4002,7 +4002,7 @@ msgid "council.template.event_ev_27_words.any.0.text"
 msgstr "你接受了誓言，只以感谢回报。他们跪下；有几个人起身时冷淡了些。"
 
 msgid "council.template.event_ev_28_accept.any.0.text"
-msgstr "你接受了一支较轻的军队。{the_marshal}什么也没说，这与说了很多并无分别。"
+msgstr "你接受了一支较轻的军队。{The_marshal}什么也没说，这与说了很多并无分别。"
 
 msgid "council.template.event_ev_28_horse.any.0.text"
 msgstr "你出资补贴重骑兵。账单很大，{the_steward}对此默不作声。"
@@ -4284,7 +4284,7 @@ msgid "council.template.event_war_04tn_keep_spoils.any.0.text"
 msgstr "到了傍晚，营地里就有了买卖的集市：大多是靴子，还有多得出奇的勺子。宫廷神父从头走到尾，从另一头出来，什么也没有买。"
 
 msgid "council.template.event_war_05_keep.any.0.text"
-msgstr "它被抬进库房，放在总管最老的账簿后面，只有三个人知道它在哪里。{the_spymaster}要求和那个船夫的记号单独待十分钟，还要一支蜡烛。他回来的时候，像是收到了一份礼物。"
+msgstr "它被抬进库房，放在总管最老的账簿后面，只有三个人知道它在哪里。{The_spymaster}要求和那个船夫的记号单独待十分钟，还要一支蜡烛。他回来的时候，像是收到了一份礼物。"
 
 msgid "council.template.event_war_05_show.any.0.text"
 msgstr "她看了那枚封蜡好一会儿。她说，这是一件非常好的仿制品。不过她还是签了字，字迹清清楚楚；箱子由她自己的卫兵押送北上，而每一个看着它穿过院子的人都明白了那是什么。"
