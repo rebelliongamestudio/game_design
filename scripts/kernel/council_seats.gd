@@ -6,6 +6,33 @@ extends RefCounted
 ## filled. Validated and executed through ActionSystem; no random number.
 
 const RECRUIT := "RECRUIT_COURTIER"
+const __IN_PROSE: Array[String] = ["marshal", "steward", "spymaster"]
+const __OLD_STEWARD := "char_steward"
+
+
+## The empty seats that are on view: from the first month in which somebody can be asked to one, whether or
+## not anybody can be today.
+static func on_view(repo: DataRepository, state: GameState) -> Array[String]:
+	var out: Array[String] = []
+	for seat in EmptySeats.vacant(repo, state):
+		if repo.candidates.any(func(row: SeatCandidate) -> bool: return row.seat == seat.seat_code and state.tick >= row.from_tick):
+			out.append(seat.seat_code)
+	return out
+
+
+## Who does the work of an office in the story's prose, by placeholder: {the_steward} is the Steward while
+## somebody holds the seat, and the Steward's clerk while nobody does. {old_steward} is the one the reign
+## began with, for a line that remembers its first years: the Steward while that very person sits there.
+static func spoken_of(state: GameState) -> Dictionary:
+	var out := {}
+	for seat: String in __IN_PROSE:
+		out["the_" + seat] = __in_prose(seat, state.council.has(seat))
+	out["old_steward"] = __in_prose("steward", state.council.get("steward", "") == __OLD_STEWARD)
+	return out
+
+
+static func __in_prose(seat: String, held: bool) -> Dictionary:
+	return Msg.make("story.seat.%s.%s" % [seat, "held" if held else "clerk"])
 
 
 ## The empty seats that somebody can be asked to now, in council_seats.csv's order.

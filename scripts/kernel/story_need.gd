@@ -6,6 +6,7 @@ extends RefCounted
 var person := ""
 var from_tick := 0      ## the first month it can be
 var done_when := ""     ## TriggerDsl; `never` needs them for as long as they live
+var taken_when := ""    ## TriggerDsl; from when the king himself may take them all the same, "" for never
 
 
 static func of(line: CsvLine) -> StoryNeed:
@@ -13,4 +14,5 @@ static func of(line: CsvLine) -> StoryNeed:
 	out.person = line.text("person")
 	out.from_tick = line.whole("from_tick")
 	out.done_when = line.text("done_when")
+	out.taken_when = line.text("taken_when")
 	return out
