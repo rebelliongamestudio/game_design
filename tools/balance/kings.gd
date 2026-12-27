@@ -9,7 +9,7 @@ extends SceneTree
 ##         [--nudges 0,1,2,3] [--rising MONTH]
 ##
 ## `--nudges` plays each reign once for each number: 0 as it is, any other with the enemy's main host moved by a few
-## hundred metres as it sets out (KingPlay.nudge). One reign a seed cannot tell a rule from luck.
+## hundred metres as it gathers in its camp (KingPlay.nudge). One reign a seed cannot tell a rule from luck.
 ## `--rising 36` has the Duke's party take up arms in that month, whatever the story has made of it, and the reign
 ## ends with that war. The line's `revolt` says how any revolt went, `rose` who stood where when this one began.
 ## `--answers 3` plays every event's answers too, each from the same save and three months on, and writes a line an

@@ -92,9 +92,10 @@ var player: Policies
 var without: Array[String] = []
 ## The only orders he gives ([] for all of his).
 var only: Array[String] = []
-## The reign's nudge, 0 for none. The day the main host first leaves its camp, each of its columns is moved
-## by up to NUDGE_M, by a throw of this number. That is no order of the king's and changes no rule: the war
-## takes another course by it, so several nudges of one seed show how much of a figure is luck.
+## The reign's nudge, 0 for none. The day the main host first stands in its camp, each of its columns is moved by up
+## to NUDGE_M, by a throw of this number: that early, as a king may come to blows with it before it sets out. It is no
+## order of the king's and changes no rule: the war takes another course by it, so several nudges of one seed show how
+## much of a figure is luck.
 var nudge := 0
 ## The month in which a revolt begins whatever the story has made of it (KingRevolt.rise), 0 for none. The reign then
 ## ends with that war.
@@ -250,11 +251,12 @@ func __begin() -> void:
 	__rose = {}
 
 
-## Moves the main host's columns once it has left its camp (`nudge`).
+## Moves the main host's columns once they stand in its camp (`nudge`).
 func __nudge() -> void:
-	var host := HostMind.main_host(repo, __state())
-	if host == "":
+	var hosts := HostMind.hosts_in(repo, __state(), RaidHost.ROLE_MAIN)
+	if hosts.is_empty() or ArmySystem.live_regiments(repo, __state(), hosts[0]).is_empty():
 		return
+	var host := hosts[0]
 	__nudged_on = __state().absolute_day()
 	player.run(&"fixture", [func(live: GameState) -> void: move_columns(repo, live, host, nudge)])
 
