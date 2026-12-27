@@ -73,4 +73,5 @@ func test_nothing_is_ordered_and_nothing_follows_after_it() -> void:
 	assert_true(FactionCourse.crown_is_lost(s))
 	assert_eq(__waits(), "", "the valley's scene lay before the same council")
 	assert_eq(Msg.key_of(engine.actions.validate(order, s)), "order.refused.crown_lost")
+	assert_eq(FactionOrders.offers(data, s, PARTY), [] as Array[OrderOffer], "and nothing is offered against the party")
 	assert_true(FactionCourse.crown_is_lost(GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))))

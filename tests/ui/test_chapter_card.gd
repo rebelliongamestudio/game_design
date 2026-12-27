@@ -160,7 +160,7 @@ func __lose_the_crown() -> void:
 	assert_true(FactionCourse.crown_is_lost(session.kernel.state))
 	root.day.bring_story()
 	assert_false(root.day.time_may_run(), "no day runs while the talk is still read")
-	assert_false(stage.free_text().editable, "and nothing more is said")
+	assert_false(stage.text_box().editable, "and nothing more is said")
 	stage.finished.emit()
 
 
