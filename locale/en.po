@@ -20133,7 +20133,7 @@ msgid "order.refused.faction_bad_terms"
 msgstr "A faction is given all it asks for, or half (terms: all or part)"
 
 msgid "order.refused.faction_in_arms"
-msgstr "{faction} is in arms, and takes no offers"
+msgstr "{faction} has taken up arms, and takes no offers"
 
 msgid "order.refused.faction_leader"
 msgstr "{character} leads {faction}, and is not for sale"
