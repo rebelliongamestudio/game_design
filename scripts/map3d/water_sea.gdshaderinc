@@ -6,11 +6,14 @@
 // uniforms are the source of truth (water_sea.tres), and Map3DLayerRivers
 // copies them into the river's material.
 
-// The sky that water mirrors where the eye meets it at the sine `steep`: the colour over the land
-// at a grazing look, the high sky's straight down. The engine's own picture of the sky holds the
-// light for the shadows (map_sky.gdshader), far brighter than the sky.
-vec3 sky_mirrored(vec3 low, vec3 high, float steep) {
-	return mix(high, low, pow(1.0 - clamp(steep, 0.0, 1.0), 5.0));
+// The sky that water mirrors, from the colour `low` over the land to the `high` sky's: where the look
+// `view` is thrown back to by the `wave` (a normal of the water's `frame`, taken `depth` of the way).
+// The engine's own picture of the sky holds the light for the shadows (map_sky.gdshader), far
+// brighter than the sky.
+vec3 sky_mirrored(vec3 low, vec3 high, vec3 view, mat3 frame, vec3 wave, float depth) {
+	vec3 facing = normalize(mix(frame[2], frame * wave, depth));
+	float up = dot(reflect(-view, facing), frame[2]);
+	return mix(high, low, pow(1.0 - clamp(up, 0.0, 1.0), 5.0));
 }
 
 // Distance from the shore in pack px at a world XZ: the pack's

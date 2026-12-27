@@ -250,7 +250,8 @@ void fragment() {
 	EMISSION = mix(lifted * share, sea_emission, to_sea);
 	ROUGHNESS = mix(roughness, sea_rough, to_sea);
 	SPECULAR = mix(specular, sea_spec, to_sea);
-	RADIANCE = vec4(sky_mirrored(sky.rgb, sky_high.rgb, dot(NORMAL, VIEW)) * daylight.rgb, 1.0);
+	RADIANCE = vec4(sky_mirrored(sky.rgb, sky_high.rgb, VIEW, mat3(TANGENT, BINORMAL, NORMAL),
+		NORMAL_MAP * 2.0 - 1.0, NORMAL_MAP_DEPTH) * daylight.rgb, 1.0);
 	// 0 at either bank, 1 on the centreline; the wobble pushes the bank in
 	// and out along the river by up to bank_wobble_amp of the half-width.
 	float across = 1.0 - abs(v_across * 2.0 - 1.0);

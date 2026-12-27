@@ -170,7 +170,7 @@ void fragment() {
 	EMISSION *= daylight.rgb;
 	ROUGHNESS = rough;
 	SPECULAR = spec;
-	RADIANCE = vec4(sky_mirrored(sky.rgb, sky_high.rgb, dot(NORMAL, VIEW)) * daylight.rgb, 1.0);
+	RADIANCE = vec4(sky_mirrored(sky.rgb, sky_high.rgb, VIEW, mat3(TANGENT, BINORMAL, NORMAL), n, NORMAL_MAP_DEPTH) * daylight.rgb, 1.0);
 	// the ground under this pixel (the sea is drawn only where the plane is in
 	// front of it, so it lies at or under the surface), in world metres
 	vec4 under = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, texture(depth_texture, SCREEN_UV).x, 1.0);
