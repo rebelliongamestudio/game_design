@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
 """The tables of whole reigns (issue #1343) from the lines tools/balance/kings.gd writes.
 
-    python3 tools/balance/kings_table.py FILE... [--month 36] [--kings quiet,steward]
+    python3 tools/balance/kings_table.py FILE... [--month 36] [--kings quiet,steward] [--beside quiet]
 
 Lines of `--answers` runs make a table of the events instead: which answer was at least as good as every
 other on all figures in each save it was tried from (`one right answer`).
 
 Every figure is the middle of the seeds played, with the lowest and the highest behind it. Reigns that
 stopped early are named and left out. Markdown, for the issue.
+
+`--beside quiet` tells every king's difference from that one, with its standard error. The nudged reigns of a
+seed (kings.gd --nudges) are one seed's mean: they take luck out of it and are no seeds of their own.
 """
 import argparse
 import json
 from collections import Counter
-from statistics import median
+from statistics import mean, median, stdev
 
 KINGS = ["quiet", "steward", "builder", "soldier", "gentle", "hard", "random", "mended", "dumper", "warden", "asker", "almoner"]
 REALM = [("treasury", "gold"), ("grain", "grain"), ("legitimacy", "legitimacy"), ("unrest", "unrest"),
@@ -20,13 +23,15 @@ REALM = [("treasury", "gold"), ("grain", "grain"), ("legitimacy", "legitimacy"),
 ARMY = [("men.crown", "crown's men"), ("men.houses", "houses' men"), ("wages", "wages a month"), ("owed", "wages owed"),
         ("battles.won", "battles won"), ("battles.lost", "battles lost"), ("men_lost.dead", "own dead"),
         ("men_lost.captured", "own captured"), ("men_lost.killed", "foes dead")]
+# The difference in standard errors from which it is no luck, 19 times in 20, by the seeds played (Student's t).
+SURE = {2: 12.71, 3: 4.30, 4: 3.18, 5: 2.78, 6: 2.57, 7: 2.45, 8: 2.36, 9: 2.31, 10: 2.26}
 GOOD = {"treasury": 1, "grain": 1, "legitimacy": 1, "unrest": -1, "peasant_contentment": 1, "towns_lost": -1}
 LAND = [("towns_lost", "towns lost"), ("towns_back", "towns given back"), ("towns_held_by_foes", "still held by a foe"),
         ("plundered", "manors plundered")]
 
 
 def read(files):
-    """The reigns of the files; of two lines for one reign the later stands."""
+    """The reigns of the files; of two lines for one reign the later stands. A nudged reign is one of its own."""
     reigns, events = {}, []
     for name in files:
         with open(name, encoding="utf-8") as lines:
@@ -35,7 +40,7 @@ def read(files):
                 if "event" in reign:
                     events.append(reign)
                 else:
-                    reigns[name_of(reign), reign["seed"]] = reign
+                    reigns[name_of(reign), reign["seed"], reign.get("nudge", 0)] = reign
     return reigns, events
 
 
@@ -135,9 +140,54 @@ def figures(kings, by_king, month, columns):
     return table(["King"] + [label for _, label in columns], rows)
 
 
+def beside(kings, by_king, month, base):
+    """Each king's difference from `base` in the mean over the seeds both played; bold where SURE holds."""
+    rows = []
+    for king in kings:
+        if king == base:
+            continue
+        row = [king]
+        for path, _ in REALM + ARMY + LAND:
+            mine, his = by_seed(by_king[king], month, path), by_seed(by_king[base], month, path)
+            row.append(difference([mean(mine[s]) - mean(his[s]) for s in sorted(mine.keys() & his.keys())]))
+        rows.append(row)
+    return table(["King"] + [label for _, label in REALM + ARMY + LAND], rows)
+
+
+def by_seed(reigns, month, path):
+    found = {}
+    for reign in reigns:
+        if month in reign["year"]:
+            found.setdefault(reign["seed"], []).append(at(reign["year"][month], path))
+    return found
+
+
+def difference(steps):
+    """The mean of the seeds' differences ± its standard error."""
+    if len(steps) < 2:
+        return "–"
+    middle, error = mean(steps), stdev(steps) / len(steps) ** 0.5
+    sure = middle != 0 and abs(middle) >= SURE.get(len(steps), 2.26) * error
+    digits = 0 if abs(middle) >= 100 else 1
+    text = f"{middle:+,.{digits}f} ± {error:,.{digits}f}"
+    return f"**{text}**" if sure else text
+
+
 def revolts(kings, by_king, month):
     return table(["King", "the revolt"], [[king, tally(r["year"][month].get("revolt", "none") for r in by_king[king] if month in r["year"])]
                                           for king in kings])
+
+
+def food(kings, by_king, month):
+    """How the regiments in the field ate, up to `month`: days times regiments."""
+    rows = []
+    for king in kings:
+        ends = [r["year"][month] for r in by_king[king] if "food" in r["year"].get(month, {})]
+        share = {kind: [100 * e["food"][kind] / max(1, e["food"]["afield"]) for e in ends] for kind in ("hungry", "empty")}
+        rows.append([king, spread([e["food"]["afield"] for e in ends]), spread(share["hungry"]), spread(share["empty"]),
+                     largest([e["food"]["line"] for e in ends], 6), spread([e["deserted"] for e in ends])])
+    return table(["King", "days in the field, all regiments", "of them short of food, %", "with none at all, %",
+                  "those with none, by their supply line", "men deserted"], rows)
 
 
 def court(kings, by_king, month):
@@ -187,26 +237,30 @@ def main():
     parser.add_argument("files", nargs="+")
     parser.add_argument("--month", default="12,24,36")
     parser.add_argument("--kings", default="", help="those only, in this order; all that were played otherwise")
+    parser.add_argument("--beside", default="", help="the king every other is set beside, with the standard error")
     args = parser.parse_args()
     reigns, events = read(args.files)
     if events:
         print(answers_table(events))
     if not reigns:
         return
-    played = sorted({k for k, _ in reigns}, key=lambda k: (KINGS.index(k.split(" with")[0]), k))
-    by_king = {king: [r for (k, _), r in sorted(reigns.items()) if k == king and not r["error"]]
+    played = sorted({k for k, _, _ in reigns}, key=lambda k: (KINGS.index(k.split(" with")[0]), k))
+    by_king = {king: [r for (k, _, _), r in sorted(reigns.items()) if k == king and not r["error"]]
                for king in args.kings.split(",") if king} if args.kings else {}
     for king in played if not args.kings else []:
-        by_king[king] = [r for (k, _), r in sorted(reigns.items()) if k == king and not r["error"]]
+        by_king[king] = [r for (k, _, _), r in sorted(reigns.items()) if k == king and not r["error"]]
     kings = [king for king in by_king if by_king[king]]
-    for (king, seed), reign in sorted(reigns.items()):
+    for (king, seed, nudge), reign in sorted(reigns.items()):
         if reign["error"]:
-            print(f"- {king}, seed {seed}: {reign['error']}")
-    print("Seeds: " + ", ".join(f"{king} {len(by_king[king])}" for king in kings) + "\n")
+            print(f"- {king}, seed {seed}, nudge {nudge}: {reign['error']}")
+    print("Reigns: " + ", ".join(f"{king} {len(by_king[king])} on {len({r['seed'] for r in by_king[king]})} seeds" for king in kings) + "\n")
     for month in args.month.split(","):
         for title, columns in (("The realm", REALM), ("The army", ARMY), ("The land", LAND)):
             print(f"### {title}, month {month}\n\n{figures(kings, by_king, month, columns)}")
+        if args.beside in by_king:
+            print(f"### Beside the {args.beside} king, month {month}\n\n{beside(kings, by_king, month, args.beside)}")
         print(revolts(kings, by_king, month))
+        print(food(kings, by_king, month))
         print(f"### The court, month {month}\n\n{court(kings, by_king, month)}")
         print(gold(kings, by_king, month))
     print("### Why the figures moved\n")
