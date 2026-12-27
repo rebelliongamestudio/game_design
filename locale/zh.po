@@ -20690,7 +20690,7 @@ msgid "letter.siege.camp_state"
 msgstr "各团中存粮最少的还够吃{days_as_days}，士气最低的为 {morale}。"
 
 msgid "letter.siege.engines_cost"
-msgstr "造攻城器械的人每天约花国库 {gold} 金币。"
+msgstr "造攻城器械的人每天约花国库 {gold} 金。"
 
 msgid "letter.siege.ladders"
 msgstr "攻打{town}城墙的云梯已经造好。"
@@ -23028,7 +23028,7 @@ msgid "order.route.besiege.hint"
 msgstr "草案：议会决议盖印之后，部队开到城下扎营，开始围城"
 
 msgid "order.route.besiege.hint_now"
-msgstr "各部开到城下扎营围城。连信使在内共 {fee} 金币"
+msgstr "各部开到城下扎营围城。连信使在内共 {fee} 金"
 
 msgid "order.route.besiege.label"
 msgstr "围攻{town}"
@@ -23760,7 +23760,7 @@ msgid "siege.buys.crews"
 msgstr "人手够操作 {have} 门炮械中的 {crewed} 门"
 
 msgid "siege.buys.engine"
-msgstr "{days_as_days}造一架，每架 {gold} 金，每天约 {daily} 金币"
+msgstr "{days_as_days}造一架，每架 {gold} 金，每天约 {daily} 金"
 
 msgid "siege.buys.ladders"
 msgstr "{days_as_days}后造好"
@@ -26546,7 +26546,7 @@ msgid "ui.war.sheet_plain"
 msgstr "图幅 {id}"
 
 msgid "ui.war.sheet_too_far"
-msgstr "{id} 离桌上的图幅太远：桌面最多铺相连的 {n} 幅。请先收回一枚标记。"
+msgstr "{id} 离桌上的图幅太远：桌面最多铺相连的 {cells} 幅。请先收回一枚标记。"
 
 msgid "ui.war.siege.idle"
 msgstr "闲置：{men} 人中的 {idle} 人"

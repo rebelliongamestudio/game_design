@@ -491,7 +491,7 @@ func toss_to(index: int) -> void:
 	if slot >= 0:
 		_tray_nodes.toss(slot, index)
 	else:
-		sheet_refused.emit(Msg.make("ui.war.sheet_too_far", {"id": WarSheets.series(st.repo)[index]["id"], "n": _tray.max_cells}))
+		sheet_refused.emit(Msg.make("ui.war.sheet_too_far", {"id": WarSheets.series(st.repo)[index]["id"], "cells": _tray.max_cells}))
 
 
 ## An edge arrow toward sheet `sheet` (the lead's neighbour): every marker

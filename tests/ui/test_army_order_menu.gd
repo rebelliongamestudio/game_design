@@ -504,7 +504,7 @@ func test_a_march_to_an_enemy_town_may_besiege_it() -> void:
 	button.pressed.emit()
 	await wait_process_frames(3)
 	assert_eq(_menu.aiming(), "", "the route is put down")
-	assert_eq(ArmySieges.tasks_at(session.kernel.state, town).size(), 1, "the siege is ordered")
+	assert_eq(session.kernel.state.army_tasks.values().map(func(t: ArmyTask) -> int: return t.units.size()), [1], "the siege is ordered")
 	assert_almost_eq(float(session.kernel.state.metrics["treasury"]), before - fee, 0.01)
 
 

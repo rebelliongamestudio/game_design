@@ -102,6 +102,11 @@ static func __event_lines(e: Dictionary) -> Array:
 	return [Msg.make("letter.siege.lost_again", {"town": town})]
 
 
+## The gold `men` who make engines take a day, one day with another.
+static func engines_a_day(repo: DataRepository, men: int) -> int:
+	return roundi(repo.bal("siege_engine_gold") * men / maxf(1.0, repo.bal("siege_engine_man_days")))
+
+
 ## How the besiegers themselves are: the days the worst fed unit still has food for and the lowest morale
 ## among them, a line.
 static func __camp_state(repo: DataRepository, state: GameState, id: String) -> Dictionary:
@@ -122,9 +127,9 @@ static func camp_lines(repo: DataRepository, state: GameState, rec: Siege) -> Ar
 		{"men": men, "engines": rec.engines_built}),
 		Msg.make("letter.siege.ways", {"town": rec.town, "closed": rec.closed_ways(), "ways": rec.entries.size()}),
 		SiegeTactics.walls_word(repo, state, rec), __camp_state(repo, state, id)]
-	var making := SiegeTactics.men_for(repo, state, id, "engines")
-	if making > 0 and SiegePage.engines_a_day(repo, making) > 0:
-		lines.append(Msg.make("letter.siege.engines_cost", {"gold": SiegePage.engines_a_day(repo, making)}))
+	var cost := engines_a_day(repo, SiegeTactics.men_for(repo, state, id, "engines"))
+	if cost > 0:
+		lines.append(Msg.make("letter.siege.engines_cost", {"gold": cost}))
 	var days := SiegeTactics.ladders_days(repo, state, rec, SiegeTactics.men_for(repo, state, id, "ladders"))
 	if not SiegeTactics.ladders_ready(repo, state, rec) and (days > 0 or rec.ladders > 0):
 		lines.append(Msg.make("letter.siege.ladders_days" if days > 0 else "letter.siege.ladders_part",

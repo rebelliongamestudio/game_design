@@ -66,8 +66,8 @@ func test_it_says_how_the_besiegers_are_and_what_the_engines_cost() -> void:
 	SiegeLetters.route(siege.repo, siege.state, [_event("begin")])
 	var told: Array = _letters()[-1].facts.map(func(f: Missive.Fact) -> Variant: return f.told())
 	assert_has(told, Msg.make("letter.siege.camp_state", {"days": 0, "morale": 23}))
-	assert_has(told, Msg.make("letter.siege.engines_cost", {"gold": SiegePage.engines_a_day(siege.repo, 300)}))
-	assert_eq(SiegePage.engines_a_day(siege.repo, 300), roundi(300.0 * siege.repo.bal("siege_engine_gold") / siege.repo.bal("siege_engine_man_days")))
+	assert_has(told, Msg.make("letter.siege.engines_cost", {"gold": SiegeLetters.engines_a_day(siege.repo, 300)}))
+	assert_eq(SiegeLetters.engines_a_day(siege.repo, 300), roundi(300.0 * siege.repo.bal("siege_engine_gold") / siege.repo.bal("siege_engine_man_days")))
 
 
 func test_a_hosts_change_of_mode_is_no_letter_of_ours() -> void:

@@ -53,7 +53,7 @@ func test_each_figure_says_what_it_buys() -> void:
 	var rec := siege.record()
 	assert_eq(_buys("ladders", 0), Msg.make("siege.buys.nothing"))
 	assert_eq(_buys("ladders", 100), Msg.make("siege.buys.ladders", {"days": 15}), "1,500 days' work for walls")
-	assert_eq(_buys("engines", 100), Msg.make("siege.buys.engine", {"days": 3, "gold": 50}))
+	assert_eq(_buys("engines", 100), Msg.make("siege.buys.engine", {"days": 3, "gold": 50, "daily": 17}))
 	assert_eq(_buys("blockade", 200)["params"]["closed"], 1)
 	assert_eq(_buys("blockade", 199)["params"]["closed"], 0)
 	assert_eq(_buys("blockade", 100000)["params"]["closed"], 1, "one unit closes one way")

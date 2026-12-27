@@ -27353,7 +27353,7 @@ msgid "ui.war.sheet_plain"
 msgstr "Sheet {id}"
 
 msgid "ui.war.sheet_too_far"
-msgstr "{id} lies too far from the sheets on the table, which takes {n} in one block. Take a marker back first."
+msgstr "{id} lies too far from the sheets on the table, which takes {cells} in one block. Take a marker back first."
 
 msgid "ui.war.siege.idle"
 msgstr "Without work: {idle} of {men} men"
