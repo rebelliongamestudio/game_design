@@ -45,6 +45,8 @@ func test_a_wall_paid_for_is_on_the_card_at_once() -> void:
 	var gold := float(__state().metrics["treasury"])
 	wall.pressed.emit()
 	await wait_process_frames(2)
+	__order("TOWN_WALL").pressed.emit()
+	await wait_process_frames(2)
 	assert_lt(float(__state().metrics["treasury"]), gold)
 	assert_null(__order("TOWN_WALL"), "it is not offered a second time")
 	assert_string_contains(__value("wall"), "90")
@@ -133,6 +135,56 @@ func test_a_refusal_outlives_a_day() -> void:
 	await wait_process_frames(3)
 	assert_eq(panel.hint_label().text, said)
 	assert_true(panel.hint_label().visible)
+
+
+# --- Much gold at once --------------------------------------------------------------
+
+## The realm's page with 20,000 gold in the treasury, and what the news bar was told since.
+func __realms_page() -> Array:
+	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 20000.0)
+	panel.show_realm(session.kernel.data.resolve_realm("player_realm"))
+	var news: Array = []
+	session.news_published.connect(func(said: Dictionary) -> void: news.append(Words.text(session.kernel.data, __state(), said)))
+	return news
+
+
+func test_much_gold_goes_by_a_second_press_with_its_price_said() -> void:
+	var news := __realms_page()
+	__order("ROYAL_RELIEF").pressed.emit()
+	await wait_process_frames(2)
+	assert_eq(float(__state().metrics["treasury"]), 20000.0, "nothing is paid yet")
+	assert_string_starts_with(__order("ROYAL_RELIEF").text, "Press again: ")
+	assert_eq((panel.actions_box().get_node("PriceNote") as Label).text, "It takes 3,000 gold from the treasury and leaves 17,000.")
+	session.fixture(func(s: GameState) -> void: s.characters.values()[0].flags.append("elsewhere"))
+	await wait_process_frames(2)
+	assert_string_starts_with(__order("ROYAL_RELIEF").text, "Press again: ", "a day does not make him start again")
+	__order("ROYAL_RELIEF").pressed.emit()
+	await wait_process_frames(2)
+	assert_eq(float(__state().metrics["treasury"]), 17000.0)
+	assert_true(__order("ROYAL_RELIEF").disabled)
+	assert_null(panel.actions_box().get_node_or_null("PriceNote"))
+	assert_eq(news, ["The almoners go out with the treasury's gold, and in the villages they say your name."])
+
+
+func test_another_order_or_another_card_forgets_the_first_press() -> void:
+	session.fixture(func(s: GameState) -> void: s.metrics["lord_gold"] = 8000.0)
+	__realms_page()
+	__order("ROYAL_RELIEF").pressed.emit()
+	await wait_process_frames(2)
+	__order("TREASURY_GIFT").pressed.emit()
+	await wait_process_frames(2)
+	assert_false(__order("ROYAL_RELIEF").text.begins_with("Press again"))
+	panel.show_target(MapTarget.king())
+	__realms_page()
+	assert_false(panel.actions_box().get_children().any(func(b: Node) -> bool: return String(b.get("text")).begins_with("Press again")))
+
+
+func test_an_order_that_takes_little_goes_at_once() -> void:
+	panel.show_province(MapManors.home_province(session.kernel.data, __state()))
+	var gold := float(__state().metrics["treasury"])
+	__order("BUILD_ECONOMIC_granary").pressed.emit()
+	await wait_process_frames(2)
+	assert_eq(float(__state().metrics["treasury"]), gold - 60.0)
 
 
 func __mouse(down: bool) -> void:

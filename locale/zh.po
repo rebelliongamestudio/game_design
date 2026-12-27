@@ -24437,6 +24437,12 @@ msgstr "+{units} / 月"
 msgid "ui.map.card.rate_tip"
 msgstr "{name} — 每月 {units} 单位，为{pool_name}物资带来价值 {gold} 金的收入"
 
+msgid "ui.map.card.takes_own_gold"
+msgstr "从你自己的私库支取 {gold} 金，支取后还剩 {left} 金。"
+
+msgid "ui.map.card.takes_treasury"
+msgstr "从国库支取 {gold} 金，支取后还剩 {left} 金。"
+
 msgid "ui.map.card.the_host"
 msgstr "大军 — 全部军团"
 
@@ -25539,6 +25545,9 @@ msgstr "战俘与协议"
 
 msgid "ui.scene.panels.realm_dashboard.scroll.body.hosthead.text"
 msgstr "¶ 大军"
+
+msgid "ui.scene.panels.realm_dashboard.scroll.body.orders.text"
+msgstr "赈济、赠金、借贷与协助金"
 
 msgid "ui.scene.panels.realm_dashboard.scroll.body.peoplehead.text"
 msgstr "¶ 百姓"
