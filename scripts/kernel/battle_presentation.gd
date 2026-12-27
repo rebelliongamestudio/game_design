@@ -170,6 +170,8 @@ static func decision(repo: DataRepository, state: GameState, pending: Dictionary
 	var out: DecisionView
 	if kind == "battle_event":
 		out = __event_view(repo, state, String(pending.get("token", "")))
+	elif kind == SiegeTerms.KIND:
+		out = __terms_view(repo, state, state.sieges.get(String(pending.get("siege", ""))))
 	elif kind == BattleParley.KIND:
 		out = __parley_view(repo, state, pending)
 	elif kind == BattleTacticChoice.KIND:
@@ -209,6 +211,29 @@ static func __event_view(repo: DataRepository, state: GameState, token: String) 
 	out.art_key = repo.battle_events[id].art_key if repo.battle_events.has(id) else ""
 	if record != null:
 		out.options = BattleEvents.choices_for(repo, state, record)
+	return out
+
+
+## The terms a host offers the town the king is in, and what either answer brings.
+static func __terms_view(repo: DataRepository, state: GameState, rec: Siege) -> DecisionView.Event:
+	var out := DecisionView.Event.new()
+	if rec == null or rec.terms == null:
+		return out
+	var lead := SiegeGround.lead_of(repo, state, rec.town)
+	var about := {"town": rec.town, "defend": SiegeSystem.defend_power(repo, state, rec.town),
+		"attack": SiegeSystem.attack_power(repo, state, rec.town), "walls": SiegeTactics.walls_word(repo, state, rec),
+		"food": Msg.make("siege.terms.ask.starving" if SiegeSystem.starving(repo, state, rec.town) else "siege.terms.ask.fed"),
+		"leaves": Msg.make({SiegeOffer.ARMED: "siege.terms.ask.armed", SiegeOffer.UNARMED: "siege.terms.ask.unarmed",
+			SiegeOffer.CAPTIVE: "siege.terms.ask.captive"}[rec.terms.garrison])}
+	out.title = Msg.make("siege.terms.ask.title", {"town": rec.town})
+	out.scene = Msg.make(MissiveLog.told_of(state, lead, "siege.terms.ask.scene"), about)
+	for choice: Array in [[SiegeTerms.ACCEPT, "siege.terms.ask.accept", "siege.terms.ask.accept_brings"],
+			[SiegeTerms.REFUSE, "siege.terms.ask.refuse", "siege.terms.ask.refuse_brings"]]:
+		var option := DecisionView.Option.new()
+		option.id = choice[0]
+		option.label = Msg.make(choice[1])
+		option.effects_text = Msg.make(choice[2], about)
+		out.options.append(option)
 	return out
 
 

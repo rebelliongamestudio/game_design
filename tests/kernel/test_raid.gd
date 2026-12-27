@@ -502,6 +502,7 @@ func test_raid_templates_spell_no_kingdom() -> void:
 ## (storm_rest_days into the siege) and the town falls the
 ## next day, and the host HOLDs it.
 func test_raiding_keeps_a_host_in_the_field_but_not_for_ever() -> void:
+	Play.no_terms(repo)
 	var engine := TickEngine.new(repo)
 	var s := SuiteData.campaign(repo, 11)
 	engine.advance(s)

@@ -45,6 +45,8 @@ static func of_row(row: Dictionary) -> CourierOrder:
 			order = SiegePlan.new()
 		"SIEGE_ASSAULT":
 			order = Assault.new()
+		"SIEGE_TERMS":
+			order = Terms.new()
 		Decree.ACTION:
 			order = Decree.new()
 		Summons.ACTION:
@@ -233,6 +235,22 @@ class Assault:
 	func _init(p_town := "") -> void:
 		super("SIEGE_ASSAULT")
 		town = p_town
+
+	func _always() -> Array[String]:
+		return WHICH
+
+
+## SIEGE_TERMS: what the town `town` is offered to open its gates (SiegeTerms).
+class Terms:
+	extends CourierOrder
+	const WHICH: Array[String] = ["action_code", "town", "offer"]
+	var town := ""
+	var offer := SiegeOffer.new()
+
+	func _init(p_town := "", p_offer := SiegeOffer.new()) -> void:
+		super("SIEGE_TERMS")
+		town = p_town
+		offer = p_offer
 
 	func _always() -> Array[String]:
 		return WHICH

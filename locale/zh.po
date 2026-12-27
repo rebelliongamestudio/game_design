@@ -229,6 +229,9 @@ msgstr "已无人看押，战俘释放为民：{regiment}"
 msgid "army.personnel.rebelled"
 msgstr "指挥官起兵反对王室"
 
+msgid "army.personnel.siege_terms"
+msgstr "{town}依约开城"
+
 msgid "army.personnel.siege_yield"
 msgstr "{town}因饥馑而降"
 
@@ -5131,6 +5134,9 @@ msgstr "来自{town}城下大营的信"
 msgid "courier.order.siege_plan"
 msgstr "{town}城下的兵力分派"
 
+msgid "courier.order.siege_terms"
+msgstr "给{town}的开城条件"
+
 msgid "courier.order.stance"
 msgstr "姿态命令：{stance_label}"
 
@@ -5403,6 +5409,9 @@ msgstr "强攻被围城镇"
 
 msgid "data.action.siege_plan.label"
 msgstr "分派围城兵力"
+
+msgid "data.action.siege_terms.label"
+msgstr "向被围的城镇提出开城条件"
 
 msgid "data.action.spy_mission.label"
 msgstr "派出耳目"
@@ -15130,6 +15139,9 @@ msgstr "附近我方军队"
 msgid "data.intel_fact.wealth.label"
 msgstr "财富"
 
+msgid "data.intel_fact.works.label"
+msgstr "城防"
+
 msgid "data.intel_fact.worth.label"
 msgstr "每月价值"
 
@@ -16455,6 +16467,9 @@ msgstr "元帅的书记官封签强攻令"
 
 msgid "data.order_cost.siege_plan.cost.0"
 msgstr "元帅的书记官誊写兵力分派"
+
+msgid "data.order_cost.siege_terms.cost.0"
+msgstr "文书院封缄开城条件"
 
 msgid "data.order_cost.spy_mission.cost.0"
 msgstr "关于王室耳目的流言"
@@ -20073,6 +20088,12 @@ msgstr "{town}被围 {days_as_days}后，落入{raider_realm}大军之手。守�
 msgid "letter.battle.siege_fallen_slain_rebels"
 msgstr "{town}被围 {days_as_days}后，落入叛军之手。守军无一幸存。"
 
+msgid "letter.battle.siege_fallen_terms"
+msgstr "{town}被围 {days_as_days}后，依约向{raider_realm}的大军打开城门。守军按约定出城离去。"
+
+msgid "letter.battle.siege_fallen_terms_rebels"
+msgstr "{town}被围 {days_as_days}后，依约向叛军打开城门。守军按约定出城离去。"
+
 msgid "letter.battle.siege_ladders"
 msgstr "{raider_realm}的大军已在{town}城外备好云梯，随时可能攀墙强攻。"
 
@@ -20114,6 +20135,24 @@ msgstr "{town}的存粮已尽。守军挨着饿，{raider_realm}的大军不会�
 
 msgid "letter.battle.siege_starving_rebels"
 msgstr "{town}的存粮已尽。守军挨着饿，叛军不会再等更好的胜算。"
+
+msgid "letter.battle.siege_terms_agreed"
+msgstr "{town}已答应{raider_realm}的大军：{days_as_days}内若无援军赶到，便打开城门。"
+
+msgid "letter.battle.siege_terms_agreed_rebels"
+msgstr "{town}已答应叛军：{days_as_days}内若无援军赶到，便打开城门。"
+
+msgid "letter.battle.siege_terms_off"
+msgstr "{town}与{raider_realm}大军的约定作废：{reason}。"
+
+msgid "letter.battle.siege_terms_off_rebels"
+msgstr "{town}与叛军的约定作废：{reason}。"
+
+msgid "letter.battle.siege_terms_refused"
+msgstr "{raider_realm}的大军向{town}开出条件，劝其开城。守军拒绝了：{reason}。"
+
+msgid "letter.battle.siege_terms_refused_rebels"
+msgstr "叛军向{town}开出条件，劝其开城。守军拒绝了：{reason}。"
 
 msgid "letter.battle.siege_undefended"
 msgstr "{town}已无守军：{raider_realm}的人马径直走进城来，见什么拿什么。"
@@ -20800,6 +20839,9 @@ msgstr "我军明日强攻{town}"
 msgid "letter.order.siege_plan"
 msgstr "{town}城下的人马已照令分派"
 
+msgid "letter.order.siege_terms"
+msgstr "我军使者将您的条件送入{town}"
+
 msgid "letter.order.stance"
 msgstr "姿态：{stance_label}，次日起生效"
 
@@ -20926,6 +20968,27 @@ msgstr "城下我军能战者 {men} 人，攻城器械 {engines} 架。"
 
 msgid "letter.siege.taken"
 msgstr "围攻 {days_as_days}后，{town}已归您所有，由我军驻守。"
+
+msgid "letter.siege.taken_terms_armed"
+msgstr "围攻 {days_as_days}后，{town}依您的条件打开城门。守军带着武器离城。城镇已归您所有，由我军驻守。"
+
+msgid "letter.siege.taken_terms_captive"
+msgstr "围攻 {days_as_days}后，{town}依您的条件打开城门。守军全数投降，已在我军手中。城镇已归您所有，由我军驻守。"
+
+msgid "letter.siege.taken_terms_unarmed"
+msgstr "围攻 {days_as_days}后，{town}依您的条件打开城门。守军放下武器离城。城镇已归您所有，由我军驻守。"
+
+msgid "letter.siege.terms_agreed"
+msgstr "{town}接受了您的条件：{days_as_days}内若无援军赶到，便打开城门。"
+
+msgid "letter.siege.terms_off"
+msgstr "与{town}的约定作废：{reason}。"
+
+msgid "letter.siege.terms_refused"
+msgstr "{town}拒绝了您的条件：{reason}。"
+
+msgid "letter.siege.truce"
+msgstr "{town}将在 {days_as_days}后打开城门。在此之前我们继续封路，双方都不开火，也不强攻。"
 
 msgid "letter.siege.ways"
 msgstr "进城的 {ways} 条路，我们已封住 {closed} 条。"
@@ -22995,6 +23058,9 @@ msgstr "这份抵押只值 {gold} 金"
 msgid "order.refused.seize_disabled"
 msgstr "不准强夺庄园"
 
+msgid "order.refused.siege_agreed"
+msgstr "{town}已答应开城，我们须守约。"
+
 msgid "order.refused.siege_no_way_in"
 msgstr "{town}城墙完好，又没有云梯，眼下无法强攻。"
 
@@ -23006,6 +23072,18 @@ msgstr "强攻{town}的命令已经下达。"
 
 msgid "order.refused.siege_storm_rides"
 msgstr "强攻{town}的命令已在途中，约{days_as_days}后送到。"
+
+msgid "order.refused.siege_terms_gold"
+msgstr "出价超过 {gold} 金，对这座城也不会更有用。"
+
+msgid "order.refused.siege_terms_quarter"
+msgstr "军法不许留俘虏，没有人会向我军投降。"
+
+msgid "order.refused.siege_terms_same"
+msgstr "{town}刚刚拒绝过同样的条件，{days_as_days}之内再问也没有用。"
+
+msgid "order.refused.siege_terms_unpaid"
+msgstr "国库拿不出你要许诺的 {gold} 金。"
 
 msgid "order.refused.spy_no_fee"
 msgstr "文书院付不起密探的路费"
@@ -23570,6 +23648,9 @@ msgstr "携强攻{town}的命令"
 msgid "outcome.carry.siege_plan"
 msgstr "携{town}城下的兵力分派"
 
+msgid "outcome.carry.siege_terms"
+msgstr "携给{town}的开城条件"
+
 msgid "outcome.carry.stance"
 msgstr "携新的战斗姿态（{stance_label}）"
 
@@ -23718,6 +23799,9 @@ msgstr "密探总管开始调查{character}，{day}前来信"
 
 msgid "outcome.king.journey"
 msgstr "国王从当前位置启程"
+
+msgid "outcome.king.leaves_town"
+msgstr "{town}向敌军开城，国王离开该城"
 
 msgid "outcome.king.movement_order"
 msgstr "国王的移驾命令"
@@ -24084,6 +24168,30 @@ msgstr "新的人手分派正在途中。"
 msgid "siege.page.riding_storm"
 msgstr "强攻的命令正在途中。"
 
+msgid "siege.page.riding_terms"
+msgstr "给该城的条件正在途中。"
+
+msgid "siege.page.terms_breach"
+msgstr "它的城墙已破，愿意听听条件。"
+
+msgid "siege.page.terms_fed"
+msgstr "它的城墙仍在，还有 {open} 条路能运粮进城。城墙不破，只有断粮才能让它谈条件。"
+
+msgid "siege.page.terms_off"
+msgstr "上一次的约定已经作废：{reason}。"
+
+msgid "siege.page.terms_open"
+msgstr "它没有城墙可失，只有断粮才能让它谈条件。"
+
+msgid "siege.page.terms_refused"
+msgstr "{days_as_days}前它拒绝了我们的条件：{reason}。"
+
+msgid "siege.page.terms_shut"
+msgstr "它的城墙仍在，但粮食已运不进去：今天是围城第 {day} 天。城墙不破，只有断粮才能让它谈条件。"
+
+msgid "siege.page.terms_wait"
+msgstr "条件已送入城中，今日之内便有答复。"
+
 msgid "siege.reason.liberated"
 msgstr "光复：{by}从{occupier}手中夺回{town}"
 
@@ -24128,6 +24236,69 @@ msgstr "云梯"
 
 msgid "siege.tactic.mine"
 msgstr "地道"
+
+msgid "siege.terms.ask.accept"
+msgstr "打开城门"
+
+msgid "siege.terms.ask.accept_brings"
+msgstr "敌军取得{town}。守军撤往我方最近的城镇，你也平安离开。"
+
+msgid "siege.terms.ask.armed"
+msgstr "守军可以带着武器离城。"
+
+msgid "siege.terms.ask.captive"
+msgstr "守军必须投降为俘。"
+
+msgid "siege.terms.ask.fed"
+msgstr "城里还有粮食。"
+
+msgid "siege.terms.ask.refuse"
+msgstr "守住此城"
+
+msgid "siege.terms.ask.refuse_brings"
+msgstr "敌军随时可能强攻{town}：敌方实力 {attack}，我方 {defend}。"
+
+msgid "siege.terms.ask.scene"
+msgstr "{raider_realm}的大军派使者来到{town}城门前，要求交出此城。{leaves}{walls}{food}你本人就在城中，由你来答复。"
+
+msgid "siege.terms.ask.scene_rebels"
+msgstr "叛军派使者来到{town}城门前，要求交出此城。{leaves}{walls}{food}你本人就在城中，由你来答复。"
+
+msgid "siege.terms.ask.starving"
+msgstr "城里已经断粮。"
+
+msgid "siege.terms.ask.title"
+msgstr "{town}：开城的条件"
+
+msgid "siege.terms.ask.unarmed"
+msgstr "守军可以离城，但须放下武器。"
+
+msgid "siege.terms.no.bread"
+msgstr "城里还有粮食"
+
+msgid "siege.terms.no.fight"
+msgstr "他们决意继续作战"
+
+msgid "siege.terms.no.hard"
+msgstr "肯开城，但条件太苛刻"
+
+msgid "siege.terms.no.king"
+msgstr "国王不许"
+
+msgid "siege.terms.no.law"
+msgstr "国王的军法不许守军交出城镇"
+
+msgid "siege.terms.no.relief"
+msgstr "他们在等援军"
+
+msgid "siege.terms.no.walls"
+msgstr "城墙完好，粮食充足"
+
+msgid "siege.terms.off.gold"
+msgstr "许诺的黄金没有到位"
+
+msgid "siege.terms.off.relieved"
+msgstr "援军已经赶到"
 
 msgid "siege.walls.breached"
 msgstr "城墙已被打开缺口。"
@@ -26298,6 +26469,9 @@ msgstr "如此分派"
 msgid "ui.scene.war_room.war_siege_orders.siegebuttons.lift.text"
 msgstr "撤围"
 
+msgid "ui.scene.war_room.war_siege_orders.siegebuttons.openterms.text"
+msgstr "开城的条件"
+
 msgid "ui.scene.war_room.war_siege_orders.siegebuttons.storm.text"
 msgstr "强攻城镇"
 
@@ -26315,6 +26489,33 @@ msgstr "8 天后造好"
 
 msgid "ui.scene.war_room.war_siege_orders.works.workproto.work.text"
 msgstr "云梯"
+
+msgid "ui.scene.war_room.war_siege_terms.clauses.garrison.tooltip_text"
+msgstr "守军如何离城"
+
+msgid "ui.scene.war_room.war_siege_terms.clauses.goldrow.goldlabel.text"
+msgstr "付给城镇的金"
+
+msgid "ui.scene.war_room.war_siege_terms.clauses.respite.tooltip_text"
+msgstr "何时开城"
+
+msgid "ui.scene.war_room.war_siege_terms.clauses.townfate.tooltip_text"
+msgstr "如何对待城镇"
+
+msgid "ui.scene.war_room.war_siege_terms.speaks.text"
+msgstr "它的城墙仍在。城墙不破，只有断粮才能让它谈条件。"
+
+msgid "ui.scene.war_room.war_siege_terms.termsbuttons.closeterms.text"
+msgstr "返回"
+
+msgid "ui.scene.war_room.war_siege_terms.termsbuttons.offerterms.text"
+msgstr "提出这些条件"
+
+msgid "ui.scene.war_room.war_siege_terms.termsquote.text"
+msgstr "归档 2 金 + 信使 3 金。信使到达后生效。"
+
+msgid "ui.scene.war_room.war_siege_terms.termstitle.text"
+msgstr "开城的条件"
 
 msgid "ui.scene.war_room.war_tool_roll.row.sides.ours.arrow.tooltip_text"
 msgstr "箭头（1）：选择我方军团，然后画出行军 — 路线沿笔迹而行"
@@ -26967,6 +27168,27 @@ msgstr "{id} 离桌上的图幅太远：桌面最多铺相连的 {cells} 幅。�
 msgid "ui.war.siege.idle"
 msgstr "闲置：{men} 人中的 {idle} 人"
 
+msgid "ui.war.siege.terms_armed"
+msgstr "守军带武器离城"
+
+msgid "ui.war.siege.terms_at_once"
+msgstr "立即开城"
+
+msgid "ui.war.siege.terms_captive"
+msgstr "守军投降为俘"
+
+msgid "ui.war.siege.terms_no_promise"
+msgstr "对城镇不作承诺"
+
+msgid "ui.war.siege.terms_respite"
+msgstr "{days_as_days}内无援军则开城"
+
+msgid "ui.war.siege.terms_spared"
+msgstr "不洗劫城镇"
+
+msgid "ui.war.siege.terms_unarmed"
+msgstr "守军放下武器离城"
+
 msgid "ui.war.siege.title"
 msgstr "围攻{town}"
 
@@ -27566,6 +27788,9 @@ msgstr "洗劫{town}"
 
 msgid "world.reason.siege_engine"
 msgstr "{town}城前的攻城器械"
+
+msgid "world.reason.siege_terms"
+msgstr "{town}开城的酬金"
 
 msgid "world.reason.spoils"
 msgstr "战利品：{host}在{place}溃败"

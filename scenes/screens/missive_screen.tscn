@@ -217,9 +217,15 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 4
 
-[node name="LetterOrders" type="VBoxContainer" parent="Frame/Col/Body/Desk/Letter/FactsScroll/LetterBody" unique_id=1731542207]
+[node name="OrdersScroll" type="ScrollContainer" parent="Frame/Col/Body/Desk/Letter" unique_id=1846203377]
 unique_name_in_owner = true
 layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="LetterOrders" type="VBoxContainer" parent="Frame/Col/Body/Desk/Letter/OrdersScroll" unique_id=1731542207]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 4
 
 [node name="LetterHint" type="Label" parent="Frame/Col/Body/Desk/Letter" unique_id=1604417293]
@@ -263,3 +269,10 @@ anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("5_fade")
 scroll = NodePath("../../Letter/FactsScroll")
+
+[node name="OrdersFade" type="Control" parent="Frame/Col/Body/Desk/Over" unique_id=1846203378 node_paths=PackedStringArray("scroll")]
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("5_fade")
+scroll = NodePath("../../Letter/OrdersScroll")

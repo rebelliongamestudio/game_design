@@ -45,16 +45,34 @@ func test_attack_sends_every_selected_unit_after_the_foe() -> void:
 	_map.army_menu_requested.emit(_foe, Vector2(10, 10))
 	assert_eq(_menu.item_count, 1, "an enemy's menu holds the attack alone")
 	assert_false(_menu.is_item_disabled(0), _menu.get_item_tooltip(0))
-	var fee := 0
-	for code: String in _mine:
-		fee += ActionValidators.fee_for(session.kernel.data, session.kernel.state, code)
-	assert_gt(fee, 0)
-	assert_string_contains(_menu.get_item_text(0), str(fee))
-	_menu.id_pressed.emit(ArmyOrderMenu.FOE_BASE)
-	await wait_process_frames(2)
+	await _pays_what_it_names(ArmyOrderMenu.FOE_BASE, Msg.make("order.foe.attack.label", {"regiment": _foe}))
 	for code: String in _mine:
 		var order := CourierSystem.riding_march(session.kernel.state, code)
 		assert_eq(order.foe if order != null else "", _foe, "%s has the order on its way" % code)
+
+
+## Presses the open menu's row `id`, whose order is `label`: the price it names is what the treasury loses.
+func _pays_what_it_names(id: int, label: Dictionary) -> void:
+	var said := _menu.get_item_text(_row(id))
+	var before := float(session.kernel.state.metrics["treasury"])
+	_menu.id_pressed.emit(id)
+	await wait_process_frames(2)
+	var paid := roundi(before - float(session.kernel.state.metrics["treasury"]))
+	assert_gt(paid, 0)
+	assert_eq(said, Words.text(session.kernel.data, session.kernel.state,
+		Msg.make("order.foe.with_cost", {"order": label, "gold": paid})))
+
+
+## Beside the king no courier rides, and the order's own cost is still named.
+func test_beside_the_king_the_attack_costs_its_provisions_alone() -> void:
+	session.fixture(func(s: GameState) -> void:
+		var at := Units.at_m(session.kernel.data, s, _mine[0])
+		s.king_state.x_m = at.x
+		s.king_state.y_m = at.y)
+	_map.selection = [_mine[0]]
+	_map.army_menu_requested.emit(_foe, Vector2(10, 10))
+	assert_eq(ActionValidators.fee_for(session.kernel.data, session.kernel.state, _mine[0]), 0)
+	await _pays_what_it_names(ArmyOrderMenu.FOE_BASE, Msg.make("order.foe.attack.label", {"regiment": _foe}))
 
 
 ## Selecting a unit opens its own menu: the right click on the foe is the map's all the same.
@@ -102,9 +120,7 @@ func test_pursue_and_retreat_are_offered_only_in_a_battle_and_are_sent() -> void
 	for i in 2:
 		_map.army_menu_requested.emit(code, Vector2(10, 10))
 		assert_false(_menu.is_item_disabled(_row(ArmyOrderMenu.FOE_BASE + i)))
-		assert_string_contains(_menu.get_item_text(_row(ArmyOrderMenu.FOE_BASE + i)), "gold")
-		_menu.id_pressed.emit(ArmyOrderMenu.FOE_BASE + i)
-		await wait_process_frames(2)
+		await _pays_what_it_names(ArmyOrderMenu.FOE_BASE + i, Msg.make(ArmyFoeOrders.TASKS.values()[i][0]))
 	var orders := session.kernel.state.unit_tasks[code].orders
 	assert_eq(orders.values().map(func(task: UnitTask) -> String: return task.request.task), ["pursue", "retreat"])
 

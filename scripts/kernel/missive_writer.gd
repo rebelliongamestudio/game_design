@@ -390,12 +390,15 @@ static func _militia_fact(repo: DataRepository, state: GameState, e: Dictionary)
 
 ## One line of siege news: `letter.battle.<kind>` (siege_begin as siege_sat_down, siege_starving,
 ## siege_breached, siege_ladders, siege_repulsed (siege_repulsed_ladders when
-## the besiegers lost theirs in it), siege_fallen (siege_fallen_slain when no one of the
-## garrison marched out), siege_lifted, siege_liberated), the enemy's as told of his host
+## the besiegers lost theirs in it), siege_terms_agreed, siege_terms_refused, siege_terms_off, siege_fallen
+## (siege_fallen_slain when no one of the garrison marched out, siege_fallen_terms when the town opened
+## its gates on terms), siege_lifted, siege_liberated), the enemy's as told of his host
 ## (MissiveLog.told_of), with the town's name and the event's own figures.
 static func _siege_fact(repo: DataRepository, state: GameState, e: Dictionary) -> Missive.Fact:
 	var kind := String(e["kind"])
-	if kind == "siege_fallen" and int(e.get("garrison_out", 1)) == 0:
+	if kind == "siege_fallen" and e.has("terms"):
+		kind = "siege_fallen_terms"
+	elif kind == "siege_fallen" and int(e.get("garrison_out", 1)) == 0:
 		kind = "siege_fallen_slain"     # no one of the garrison left to march out
 	if kind == "siege_repulsed" and bool(e.get("ladders", false)):
 		kind = "siege_repulsed_ladders"
@@ -403,7 +406,7 @@ static func _siege_fact(repo: DataRepository, state: GameState, e: Dictionary) -
 		kind = "siege_sat_down"
 	var town := String(e["town"])
 	var vars := {"town": repo.burg_label(town), "defend": int(e.get("defend", 0)), "days": int(e.get("days", 0)),
-		"ways": int(e.get("ways", 0)), "closed": int(e.get("closed", 0))}
+		"ways": int(e.get("ways", 0)), "closed": int(e.get("closed", 0)), "reason": e.get("reason", "")}
 	return Missive.Said.new("%s@%s.%d" % [kind, town, int(e.get("day", 0))], Msg.make("letter.label.siege"),
 		MissiveLog.letter_words(kind if kind.begins_with(SiegeSystem.OURS) else MissiveLog.told_of(state, String(e["host"]), kind), vars))
 

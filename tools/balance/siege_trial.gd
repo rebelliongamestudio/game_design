@@ -2,7 +2,7 @@ extends SceneTree
 ## The king's own siege of an enemy town, played by orders alone from the spy to the fall, to weigh how
 ## long a siege lasts, how long an army can sit before a town and how often the enemy relieves it (#1336):
 ##   Godot --headless --path . -s tools/balance/siege_trial.gd [-- --seeds 1,2,3 --from 110
-##       --plans hunger,ladders,engines,guns --works walls --nth 1,2 --army 6 --odds 50 --days 40 --king rides|stays --feed all|letters
+##       --plans hunger,ladders,engines,guns --works walls --nth 1,2 --army 6 --odds 50 --days 40 --king rides|stays --feed all|letters --terms armed|unarmed|captive[:respite]
 ##       --set key=value,key=value --relief main=3000,raider=1500 --learned bombard --out FILE --saves DIR --trace --twin 20]
 ##
 ## The realm lives to the day `--from` with no order but the cheapest answer to each event, once a seed;
@@ -12,7 +12,7 @@ extends SceneTree
 ## rides with the first of them; feeds every regiment that has under LOW_DAYS of food from the town the marshal
 ## would name (`--feed letters`: only takes what his letters offer); divides the men as the plan
 ## says (PLANS) as soon as the siege opens and again when a tenth of them has come or gone or a work is done;
-## and orders the storm when the town can be stormed and his commander gives him `--odds` in a hundred. Every
+## offers the town the terms of `--terms` whenever he may; and orders the storm when the town can be stormed and his commander gives him `--odds` in a hundred. Every
 ## order goes through the kernel's queue, is paid and rides with its courier.
 ##
 ## A line a siege, its days counted from its opening: how it ended (`taken`, `yielded`, `lifted`, `open` when
@@ -24,6 +24,7 @@ extends SceneTree
 ## `--out` appends each siege to FILE as JSON, with the guns of the army and the day the first of them stood in the
 ## siege (`guns_at`), why its hungry regiments were hungry (`hungry_because`, days of a regiment) and, for those
 ## whose road was cut, who cut it and whether another town could have fed them (`cut_days`).
+## `offers` counts his offers, `answers` why each was refused.
 ## `--trace` adds a line a day. `--twin D` plays each siege twice, the second time through a save on its day D,
 ## and tells whether both end alike.
 ## `--set` changes a value of a balance.csv and `--relief` a doctrine's relief_bonus, for this run only.
@@ -187,7 +188,7 @@ func __order(request: ActionRequest) -> bool:
 ## unless that is NEVER.
 func __play(save: Dictionary, plan: String, nth: int, cut: int) -> Dictionary:
 	__out = {"end": "never opened", "town": "", "learnt": NEVER, "road": NEVER, "days": 0, "ladders": NEVER, "breached": NEVER,
-		"starving": NEVER, "storms": 0, "repulsed": 0, "by": "", "regiments": 0, "men": 0, "lost": 0, "engines": 0, "odds": NEVER,
+		"starving": NEVER, "storms": 0, "repulsed": 0, "offers": 0, "answers": {}, "by": "", "regiments": 0, "men": 0, "lost": 0, "engines": 0, "odds": NEVER,
 		"storm_dead": 0, "storm_foes_dead": 0, "field_dead": 0, "field_foes_dead": 0, "fights": [],
 		"unfed": 0, "unfed_regiment_days": 0, "regiment_days": 0, "cut_by": {},
 		"hungry_because": {}, "cut_days": {}, "guns_at": NEVER, "guns": 0, "defenders": 0,
@@ -257,6 +258,7 @@ func __march_and_sit(plan: String, cut: int) -> void:
 			__adopt(JSON.parse_string(JSON.stringify(__state().to_dict())))
 		if SiegeOrders.of(__repo, __state(), __town) != null:   # else all of them are beaten off
 			__divide(plan)
+			__offer_terms()
 			__storm()
 		if not __goes_on():
 			return
@@ -347,6 +349,20 @@ func __divide(plan: String) -> void:
 			__planned[tactic] = int(alloc[tactic])
 
 
+## The terms of `--terms` offered, when they may be and no offer is on its way.
+func __offer_terms() -> void:
+	var words := __arg("--terms", "").split(":")
+	var state := __state()
+	if words[0] == "" or state.couriers.any(func(rider: Courier) -> bool:
+			return rider.orders.any(func(order: CourierOrder) -> bool: return order is CourierOrder.Terms)):
+		return
+	var offer := {"town": __town, "garrison": words[0], "spared": true, "gold": 0,
+		"respite": int(__repo.bal("siege_terms_respite_days")) if words.size() > 1 else 0}
+	if Msg.is_ok(SiegeOrders.terms_refusal(__repo, state, __town, SiegeOrders.offer_of(__repo, offer))) \
+			and __order(ActionRequest.make("SIEGE_TERMS", offer)):
+		__out["offers"] += 1
+
+
 ## The storm ordered, when it can be and the commander's odds are good enough; none on its way already.
 func __storm() -> void:
 	var state := __state()
@@ -387,11 +403,14 @@ func __look(fights: Array) -> bool:
 				var what := String(event["kind"]).trim_prefix("siege_ours_")
 				if int(__out[what]) == NEVER:
 					__out[what] = today
+			"siege_ours_terms_refused", "siege_ours_terms_off":
+				var why := Msg.key_of(event["reason"])
+				__out["answers"][why] = int(__out["answers"].get(why, 0)) + 1
 			"siege_ours_repulsed":
 				__out["repulsed"] += 1
 			"siege_ours_taken":
 				__out["end"] = "taken"
-				__out["by"] = "hunger" if event.has("yielded") else "nobody left" if int(__out["storms"]) == 0 \
+				__out["by"] = "terms" if event.has("terms") else "hunger" if event.has("yielded") else "nobody left" if int(__out["storms"]) == 0 \
 					else "storm by the breach" if int(__out["breached"]) != NEVER else "storm by ladders" if int(__out["ladders"]) != NEVER else "storm"
 				return false
 			"siege_ours_lifted":
