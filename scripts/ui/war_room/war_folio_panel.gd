@@ -113,10 +113,12 @@ func book_rect() -> Rect2:
 
 
 ## Each book takes its content's size: the docked one stands where the scene
-## puts it, the held-up one is centred at full size.
+## puts it, and as much higher as a long page needs to end on the screen; the
+## held-up one is centred at full size.
 func _place() -> void:
 	var docket: Control = %Docket
 	docket.size = (%DockBook as Control).get_combined_minimum_size()
+	docket.position.y = clampf(size.y - docket.size.y * docket.scale.y, 0.0, __docked_y)
 	var folder: Control = %Folder
 	folder.size = (%Book as Control).get_combined_minimum_size()
 	folder.position = ((size - folder.size) * 0.5).max(Vector2.ZERO)
