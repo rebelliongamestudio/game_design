@@ -149,6 +149,7 @@ func __foe_tactics() -> PackedStringArray:
 ## Who holds the field, when it was fought, and the table.
 func __fill_result() -> void:
 	%Title.text = __line("ui.report.battle_at", {"place": _report.place})
+	BookTerm.mark(%Fled, session, "window:fled")
 	%Verdict.text = __line(__verdict())
 	%When.text = __line("ui.report.when", {"days": _report.duration_days, "from": Calendar.date_of_day(_report.start_day),
 		"to": Calendar.date_of_day(_report.end_day)})

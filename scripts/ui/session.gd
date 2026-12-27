@@ -22,7 +22,7 @@ extends Node
 ## tests; a scan keeps every other scripts/ file on `send`
 ## (tests/kernel/test_kernel_access.gd).
 ##
-## The four UI-to-UI notifications below are not the kernel's.
+## The five UI-to-UI notifications below are not the kernel's.
 
 const PROVIDES := &"session"
 
@@ -35,6 +35,8 @@ signal menu_requested
 signal realm_card_requested
 ## An army's order menu asks for its regiment's battle view; ShellBattles opens it.
 signal battle_view_requested(regiment: String)
+## A name on a screen asks for its entry in THE BOOKS (BookTerm); ShellTools opens it.
+signal book_requested(entry: String)
 
 ## The running kernel.
 var kernel: Kernel

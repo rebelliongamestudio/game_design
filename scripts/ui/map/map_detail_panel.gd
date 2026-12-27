@@ -644,17 +644,22 @@ func __name_of(f: FactCard.Fact) -> String:
 	return Words.say(data, session.kernel.state, "card.field." + f.code)
 
 
+## The fact as THE BOOKS know it (BookTerm): by its code, else its label's message key.
+static func __term_of(f: FactCard.Fact) -> String:
+	return "fact:" + (f.code if f.code != "" else Msg.key_of(f.label))
+
+
 ## One fact's row: a value that names a page leads to it; the goods are a box of their
 ## own; a stat keeps its tooltip on label and value and writes a warning in CardWarn.
 func _fact_row(f: FactCard.Fact, card: FactCard) -> HBoxContainer:
 	var data := session.kernel.data
 	var text := Words.text(data, session.kernel.state, f.text)
 	if f.leads_to != null:
-		return _field_row(__name_of(f), page_link(f.code, text, f.leads_to), f.code)
+		return _field_row(__name_of(f), page_link(f.code, text, f.leads_to), f.code, __term_of(f))
 	if f.code == "production":
-		return _field_row(__name_of(f), __goods_box(card), f.code)
+		return _field_row(__name_of(f), __goods_box(card), f.code, __term_of(f))
 	if not f is FactCard.Stat:
-		return _field_row(__name_of(f), card_line(text), f.code)
+		return _field_row(__name_of(f), card_line(text), f.code, __term_of(f))
 	var st: FactCard.Stat = f
 	var tip := Words.text(data, session.kernel.state, st.tooltip)
 	# figures right-aligned in the manor card's face (the sibling cards are one set)
@@ -666,8 +671,8 @@ func _fact_row(f: FactCard.Fact, card: FactCard) -> HBoxContainer:
 	card_stats.cells[st.code] = value
 	var row := _field_row(__name_of(f), value, st.code)
 	var l: Label = row.get_meta("field_label")
-	l.tooltip_text = tip
 	l.mouse_filter = Control.MOUSE_FILTER_PASS
+	BookTerm.mark(l, session, __term_of(f), tip)
 	return row
 
 
@@ -795,7 +800,8 @@ func _section_head(section: String, title: String) -> Label:
 
 ## One fact: its label top-aligned beside its value (a
 ## label centred against a value of ten lines sits far below where it begins).
-func _field_row(label: String, value: Control, code := "") -> HBoxContainer:
+## `term` is what the label is to THE BOOKS (BookTerm).
+func _field_row(label: String, value: Control, code := "", term := "") -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.name = "Field_" + (code if code != "" else label).validate_node_name()
 	# A field of several rows (a realm's loans): each row after the first takes
@@ -808,6 +814,7 @@ func _field_row(label: String, value: Control, code := "") -> HBoxContainer:
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
 	l.size_flags_horizontal = Control.SIZE_FILL
 	l.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	BookTerm.mark(l, session, term)
 	row.add_child(l)
 	value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	value.size_flags_vertical = Control.SIZE_SHRINK_BEGIN

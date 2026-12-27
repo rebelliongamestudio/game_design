@@ -169,6 +169,18 @@ func raise_from(o: Node) -> void:
 		if above != null:
 			move_child(above, get_child_count() - 1)
 
+## THE BOOKS over a battle's window that is open, for a name on it was clicked: its place in the
+## order is under them. What always lies on top stays there; `raise_overlays` puts all back.
+func raise_books_over_windows() -> void:
+	var order := _overlays_in_order()
+	var windows := order.slice(order.find(_books_screen) + 1, order.find(_report_popup))
+	if not windows.any(func(o: Node) -> bool: return o != null and (o as CanvasItem).visible):
+		return
+	move_child(_books_screen, get_child_count() - 1)
+	for above: Node in order.slice(order.find(_report_popup)):
+		if above != null:
+			move_child(above, get_child_count() - 1)
+
 ## Whether something stands over the reign's screen that the player reads, answers or works in: any
 ## overlay but those that always lie beside the map, a report still to open, a battle's question
 ## (its window may be put away for a look at the field), or the map on its way to the table.
@@ -271,6 +283,10 @@ func _finish_overlays() -> void:
 	battles.make_strip()
 	_laws_screen.above = [_report_popup, _pause_menu]
 	_books_screen.above = [_report_popup, _pause_menu]
+	session.book_requested.connect(tools.open_book)
+	_books_screen.visibility_changed.connect(func() -> void:
+		if not _books_screen.visible:
+			raise_overlays())
 	raise_overlays()
 
 

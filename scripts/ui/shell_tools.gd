@@ -30,8 +30,10 @@ func __door(retry: Callable) -> bool:
 	return true
 
 
-## Puts every tool but `keep` away, and the info screen.
-func __step_aside_for(keep: Node) -> void:
+## Puts every tool but `keep` away, and the info screen. True when THE BOOKS lay over `keep`, opened
+## from a name on it (open_book): its tab then brings it back instead of shutting it.
+func __step_aside_for(keep: Control) -> bool:
+	var uncovered := keep != host.books_screen() and keep.visible and host.books_screen().visible
 	if keep != host.missive_screen():
 		host.missive_screen().visible = false
 	if keep != host.laws_screen():
@@ -43,6 +45,7 @@ func __step_aside_for(keep: Node) -> void:
 		host.ledger_screen().close()
 	if keep != host.war_room_screen():
 		host.war_room_screen().close()
+	return uncovered
 
 
 ## LEDGER: the realm's ontology,
@@ -192,8 +195,8 @@ func on_ledger_host() -> void:
 func toggle_missives() -> void:
 	if not __door(toggle_missives):
 		return
-	__step_aside_for(host.missive_screen())
-	host.missive_screen().visible = not host.missive_screen().visible
+	var uncovered := __step_aside_for(host.missive_screen())
+	host.missive_screen().visible = uncovered or not host.missive_screen().visible
 	if host.missive_screen().visible:
 		# The frame must clear the active screen's own top bar, not just the
 		# fixed 48 px margin.
@@ -255,8 +258,8 @@ func open_missive_over_war_room(id: int) -> void:
 func toggle_laws() -> void:
 	if not __door(toggle_laws):
 		return
-	__step_aside_for(host.laws_screen())
-	if host.laws_screen().visible:
+	var uncovered := __step_aside_for(host.laws_screen())
+	if host.laws_screen().visible and not uncovered:
 		host.laws_screen().close()
 	else:
 		host.laws_screen().open()
@@ -264,13 +267,23 @@ func toggle_laws() -> void:
 
 ## THE BOOKS: the reference over the map, a toggle like LAWS. It holds no clock.
 func toggle_books() -> void:
+	if host.books_screen().visible:   # what it was opened over (open_book) stays
+		host.books_screen().close()
+		return
 	if not __door(toggle_books):
 		return
 	__step_aside_for(host.books_screen())
-	if host.books_screen().visible:
-		host.books_screen().close()
-	else:
-		host.books_screen().open()
+	host.books_screen().open()
+
+
+## THE BOOKS at `entry`, for a name on a screen was clicked (Session.book_requested). They lie over
+## what is open, which stays as it is and is there again when they close.
+func open_book(entry: String) -> void:
+	if host.state == GameShell.State.MENU:
+		return
+	host.books_screen().show_entry(entry)
+	host.books_screen().open()
+	host.raise_books_over_windows()
 
 
 ## Show on map: the view looks at the letter's place and

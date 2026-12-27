@@ -23773,6 +23773,9 @@ msgstr "老兵的话"
 msgid "ui.book.from.steward"
 msgstr "总管旧账"
 
+msgid "ui.book.open_tip"
+msgstr "点击查看典籍：{title}"
+
 msgid "ui.book.quote"
 msgstr "“{words}”"
 

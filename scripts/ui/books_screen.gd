@@ -102,10 +102,7 @@ func __bring_up(code: String) -> void:
 
 ## The entry `code`, or null.
 func entry_of(code: String) -> BookEntry:
-	for entry in session.kernel.data.book_entries:
-		if entry.code == code:
-			return entry
-	return null
+	return BookEntry.by_code(session.kernel.data, code)
 
 
 func __make_list() -> void:
