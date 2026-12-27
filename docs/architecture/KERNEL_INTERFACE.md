@@ -260,7 +260,7 @@ council feels about it, which drives opinion drift).
 
 | Area | Codes |
 |---|---|
-| Army | `ARMY_MARCH`, `ARMY_GARRISON`, `ARMY_STANCE`, `ARMY_SEAT`, `ARMY_RECRUIT`, `ARMY_TASK`, `ARMY_TASK_CANCEL`, `SIEGE_PLAN`, `SIEGE_ASSAULT`, `LEVY_RAISE` |
+| Army | `ARMY_MARCH`, `ARMY_GARRISON`, `ARMY_STANCE`, `ARMY_SEAT`, `ARMY_RECRUIT`, `ARMY_TASK`, `ARMY_TASK_CANCEL`, `SIEGE_PLAN`, `SIEGE_ASSAULT`, `LEVY_RAISE`, `MERCENARY_HIRE` (`company`), `MERCENARY_DISMISS` (no parameters) (`Companies`) |
 | Supply | `SUPPLY_POINT_SET`, `SUPPLY_POINT_CLEAR`, `SUPPLY_CARRY_SET`, `WORKSHOP_RATE` |
 | Battle | `BATTLE_ORDER`, `BATTLE_FORMATION`, `BATTLE_TASK`, `BATTLE_TASK_CANCEL` |
 | Prisoners | `PRISONER_PROPOSE`, `PRISONER_RESPOND`, `PRISONER_SETTLE` |
@@ -314,7 +314,7 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 
 - one call ends the current day, unless it blocks on a decision;
 - with `parts` > 0 a call runs that many parts (a phase, a piece of a long one,
-  or of a tactical substep the march with its contacts, then each battle) and replies
+  or of a tactical substep the march with its contacts, in a crowd a few columns at a time, then each battle) and replies
   `running` while more are left; the day ends exactly as one run whole. Between
   parts no command meets half a day: the kernel runs the rest of the day before any other
   command, and the next `advance_day` gives that day's reply;

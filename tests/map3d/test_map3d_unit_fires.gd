@@ -37,8 +37,7 @@ func after_each() -> void:
 ## The map's hour is `h`, and the world lit by it.
 func __stand_at(h: float) -> void:
 	var sun: Map3DSun = autofree(Map3DSun.new())
-	var sky: Map3DSky = autofree(Map3DSky.new())
-	sky.environment = Environment.new()
+	var sky: Map3DSky = autofree(Map3DEnvironment.make_environment())
 	var daylight := Map3DDaylight.new(session.kernel.data)
 	Map3DDaylight.set_hour(h)
 	daylight.show(sun, sky)

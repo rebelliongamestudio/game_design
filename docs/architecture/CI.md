@@ -7,11 +7,11 @@ How CI chooses, deals and guards its tests. Read it before changing the workflow
 `.github/workflows/tests.yml` runs on PRs into `main`, on manual dispatch and twice a day on `main` (the `schedule` crons). It does not rerun on merge, and a branch need not be up to date before merging, so the scheduled full run is the only one that checks every category together on merged code.
 
 - `harness-checks` runs the Python and shell self-checks: the PR gate, the selector, the runner, the hooks, the document links and the size of `CLAUDE.md`. Every PR waits for it, so it holds nothing else, installs no package, and runs its checks side by side (`tools/side_by_side.py`).
-- `gut-selected` runs the chosen GUT scripts, the categories dealt to as few machines as they need, four Godots on each.
+- `gut-selected` runs the chosen GUT scripts, shared evenly among as few machines as they need, four Godots on each.
 - `tool-tests` runs the Python tests of the tools, and `tools/map3d/bake_inputs.py`: whether each built 3D map still answers to the tables and scripts it was made from. It runs beside the GUT jobs, when the selector chooses it.
 - `gut-tests` passes only when `harness-checks`, every GUT job and a chosen `tool-tests` passed. Skipped jobs count only when the selector said that they are not needed.
 
-The PR gate, `tools/check_pr_gate.py`, checks the branch name. Editing a PR's body runs the workflow again.
+The PR gate, `tools/check_pr_gate.py`, checks the branch name. A run starts for a commit; editing a PR's body starts none. A `GUT_INCLUDE` line added later counts from the next push, or when the PR is closed and reopened.
 
 Branch protection on `main` requires `harness-checks` and `gut-tests` and a PR for every change, admins included, and blocks force pushes and deletion. In an emergency it is turned off in Settings → Branches, and back on afterwards.
 
@@ -56,10 +56,10 @@ A cache is not thrown away with the run that saved it, and the repository has 10
 
 ## Machines and Godots
 
-One Godot uses one processor, and a CI machine has four. So the tests are dealt twice, both times by measured time (`tests/suite_times.json`), longest first, each to the place with the least so far; a file not measured yet counts as `default_seconds`:
+One Godot uses one processor, and a CI machine has four. So the tests are dealt twice, both times by measured time (`tests/suite_times.json`), and a file not measured yet counts as `default_seconds`:
 
-1. The selector deals the chosen categories, each as a whole, to machines. A job is called by its categories (`GUT gameplay, kernel-core`), so a red one says where to look. It takes as many machines as give each about `MACHINE_SECONDS` of tests: four for a full run, one for a small change.
-2. `run_tests.sh` deals a machine's files to `TEST_PROCESSES` Godots: 4 in CI, 1 locally unless you set it.
+1. The selector lays the chosen scripts in a row, category after category, and cuts it into stretches of equal time, one a machine, so that all finish together. A job is called by its categories, with the part it has of one that was cut (`GUT kernel-military 2/2, map3d 1/2`), so a red one says where to look. It takes as many machines as give each about `MACHINE_SECONDS` of tests: seven for a full run, one for a small change.
+2. `run_tests.sh` deals a machine's files to `TEST_PROCESSES` Godots, longest first, each to the Godot with the least so far: 4 in CI, 1 locally unless you set it.
 
 A Godot runs its files in sorted order, which the map's hover and picker tests rely on.
 

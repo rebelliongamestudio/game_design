@@ -129,3 +129,11 @@ free_legitimacy,-1,what letting a prisoner go moves the crown's legitimacy by: i
 free_opinion,15,what the one let go thinks of the king
 feud_tie,-60,"the feud of the punished one's kin: their tie to the king falls to this at least, and no month heals it"
 feud_opinion,-20,and what they think of the king
+deed_from_months,6,"the months after a deed of the king's before a councillor lets fall a word about it (Remarks)"
+deed_until_months,24,and after which nobody does any more
+deed_rest_months,3,"the months from one such word to the next, whoever says it"
+deed_most_remarks,2,"how often one deed is spoken of, each time by somebody else"
+deed_least_dead,60,"(tune) a battle with fewer dead than this is no deed: of a lost one the crown's own, of a won one both sides'"
+deed_size_land,400,"what a town or a province lost or taken weighs beside a battle, in its dead: the largest deed is spoken of first"
+deed_size_person,150,as deed_size_land for somebody put in a cell or sent into exile
+deed_size_story,40,and for a fact of the story (the wax money stopped)

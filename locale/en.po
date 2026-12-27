@@ -203,6 +203,12 @@ msgstr "{outcome} at {place}, battle day {day}; the attacker in {attacker_lower}
 msgid "army.personnel.called_to_council"
 msgstr "The commander was called to a seat at the council"
 
+msgid "army.personnel.company_came"
+msgstr "{company}: into the crown's service"
+
+msgid "army.personnel.company_left"
+msgstr "{company}: out of the crown's service"
+
 msgid "army.personnel.desertion"
 msgstr "Desertion into civilian life: {regiment}"
 
@@ -1251,6 +1257,9 @@ msgstr[1] "{n} days out"
 msgid "card.army.fleet_of"
 msgstr "Fleet of {kingdom}"
 
+msgid "card.army.for_hire"
+msgstr "For hire · {gold} gold a month"
+
 msgid "card.army.in_hand"
 msgid_plural "card.army.in_hand"
 msgstr[0] "{n} day in hand"
@@ -2044,6 +2053,9 @@ msgstr "The crown"
 msgid "card.tip.area"
 msgstr "Area — {area} {unit}²"
 
+msgid "card.tip.army_company"
+msgstr "Soldiers for hire: they take your orders, and are paid three times a soldier's pay wherever they stand. Two months in a row short of pay, and they go."
+
 msgid "card.tip.army_crown"
 msgstr "The crown's own: it takes your orders"
 
@@ -2662,6 +2674,69 @@ msgstr "Majesty. I will try to look as if I had not expected it."
 
 msgid "council.template.debate_upheld.wrathful.0.text"
 msgstr "Good. Then it is said, and I need not say it louder."
+
+msgid "council.template.deed_battle_lost_marshal.any.0.text"
+msgstr "We lost {dead} men at {place}. When you muster again, start with the villages that have sent nobody."
+
+msgid "council.template.deed_battle_lost_marshal.any.1.text"
+msgstr "I still have the roll from {place}. {dead} of the names have a line through them."
+
+msgid "council.template.deed_battle_lost_steward.any.0.text"
+msgstr "{dead} men never came back from {place}. You can see it when the fields are ploughed."
+
+msgid "council.template.deed_battle_lost_steward.any.1.text"
+msgstr "Some who fell at {place} still owe dues in my books. I have not struck them out."
+
+msgid "council.template.deed_battle_won_marshal.any.0.text"
+msgstr "The old soldiers still tell every recruit about {place}."
+
+msgid "council.template.deed_battle_won_marshal.any.1.text"
+msgstr "Put a man who was at {place} in the ranks, and the recruits beside him stand up straight."
+
+msgid "council.template.deed_battle_won_spymaster.any.0.text"
+msgstr "They still talk about {place} in the taverns. By now every man of ours fought ten."
+
+msgid "council.template.deed_battle_won_spymaster.any.1.text"
+msgstr "There are two songs about {place} now. They do not agree on who commanded."
+
+msgid "council.template.deed_exiled_own_seat.any.0.text"
+msgstr "This used to be {character}'s work."
+
+msgid "council.template.deed_exiled_spymaster.any.0.text"
+msgstr "A letter came from {character}. It was not addressed to you."
+
+msgid "council.template.deed_exiled_spymaster.any.1.text"
+msgstr "{character} pays for news of this court. Not much, so far."
+
+msgid "council.template.deed_imprisoned_spymaster.any.0.text"
+msgstr "Somebody has been asking whether {character} is still in the cells. I gave no answer."
+
+msgid "council.template.deed_imprisoned_spymaster.any.1.text"
+msgstr "{character} has asked for paper again. I had the sheets counted."
+
+msgid "council.template.deed_land_gained_chaplain.any.0.text"
+msgstr "In {place} the church still prays for its old lord. I have not stopped it."
+
+msgid "council.template.deed_land_gained_steward.any.0.text"
+msgstr "The people of {place} still bring their dues on their old lord's day. I let them."
+
+msgid "council.template.deed_land_gained_steward.any.1.text"
+msgstr "In {place} they still measure grain with their own bushel, which is bigger than ours. I have not mentioned it."
+
+msgid "council.template.deed_land_lost_chancellor.any.0.text"
+msgstr "I still have the tax rolls of {place}. If we get it back, nobody will have to write them again."
+
+msgid "council.template.deed_land_lost_chancellor.any.1.text"
+msgstr "People from {place} still send me their petitions. I still take them in."
+
+msgid "council.template.deed_land_lost_steward.any.0.text"
+msgstr "The pages for {place} are blank. I have not torn them out."
+
+msgid "council.template.deed_wax_stopped_chaplain.any.0.text"
+msgstr "One of the seventeen monasteries burns lamp oil now. Nobody has written to say which."
+
+msgid "council.template.deed_wax_stopped_steward.any.0.text"
+msgstr "The carter came to ask about the wax. I told him there was nothing to load."
 
 msgid "council.template.event_c0_01_hear.any.0.text"
 msgstr "One by one the offices speak, and the last of them speaks longer than he meant to. Lord Malvern does not say well done, but he sits back."
@@ -4193,6 +4268,9 @@ msgstr "Custom allows an aid on a few occasions, and once for each. Asked for an
 msgid "council.template.lesson_church_policy.any.0.text"
 msgstr "A gift to the church costs gold and wins its regard; a tithe brings gold and loses it. That regard drifts back toward the middle over the years, so neither the thanks nor the grudge lasts for ever."
 
+msgid "council.template.lesson_dismiss.any.0.text"
+msgstr "They have been paid up to today, and that is one bill less every month. You can hire them again, but you would pay the whole price once more and wait for them to come."
+
 msgid "council.template.lesson_drill.any.0.text"
 msgstr "The drill shows in the army's quality, and it wears off a little every month. The villages do not love it, so I would wait until the figure has sunk before we do it again."
 
@@ -4231,6 +4309,9 @@ msgstr "The goods that came with it are in the stores already, and it gives them
 
 msgid "council.template.lesson_guild_charter.any.0.text"
 msgstr "Chartered guilds teach their crafts, and the realm's learning grows a little every month for it. It adds up over years, so do not judge it by this one."
+
+msgid "council.template.lesson_hire.any.0.text"
+msgstr "They come to the capital by themselves, and nobody is taken from your villages for them. They have a captain of their own, so they need no lord to march. But they draw three times a common soldier's pay, wherever they stand. If it is owing, the captain writes once, and if you still cannot pay they go and do not come back."
 
 msgid "council.template.lesson_justice_severity.any.0.text"
 msgstr "Harder courts bring unrest down, and contentment with it; gentler ones raise them both. It is felt once, when the courier arrives, and not again every month."
@@ -5183,6 +5264,12 @@ msgstr "Seize a manor by force"
 
 msgid "data.action.manor_sell.label"
 msgstr "Sell a manor"
+
+msgid "data.action.mercenary_dismiss.label"
+msgstr "Send the hired company away"
+
+msgid "data.action.mercenary_hire.label"
+msgstr "Hire a company of soldiers"
 
 msgid "data.action.prisoner_propose.label"
 msgstr "Propose a prisoner disposition"
@@ -11827,6 +11914,12 @@ msgstr "the best evidence in the kingdom spent on wages"
 msgid "data.chapter_choice.war_05.spend.label"
 msgstr "Break the seal, and pay the army with it"
 
+msgid "data.company.ravens.label"
+msgstr "The Raven Company"
+
+msgid "data.company.white_lances.label"
+msgstr "The White Lances"
+
 #. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
 msgid "data.councillor.char_chancellor.display_name"
 msgstr "Aldwin Reeve"
@@ -18421,6 +18514,12 @@ msgstr "A battle report reaches the king."
 msgid "letter.battle_spoils_at"
 msgstr "Battlefield spoils received at {place}"
 
+msgid "letter.company.left"
+msgstr "“You had our swords for two months and we had your word. We take our swords back.”"
+
+msgid "letter.company.unpaid"
+msgstr "“My men do not fight on credit. Pay all that is owed by the end of {date}, or you will find our tents gone.”"
+
 msgid "letter.cut_off.goes_round"
 msgstr "{regiment}, on its way home, was stopped at {place}: {foe} stands in its road. It looks for a way round and goes on."
 
@@ -18590,6 +18689,15 @@ msgstr "Bought from an unheld town (units)"
 
 msgid "letter.label.broke"
 msgstr "Broke"
+
+msgid "letter.label.company_men"
+msgstr "Men"
+
+msgid "letter.label.company_month"
+msgstr "Their pay, gold a month"
+
+msgid "letter.label.company_owed"
+msgstr "Pay the crown owes them, gold"
 
 msgid "letter.label.conduct_crown_answers"
 msgstr "The crown's name"
@@ -19335,6 +19443,15 @@ msgstr "Audit — {Flow}"
 
 msgid "letter.title.bond"
 msgstr "The Bond of the Louthton"
+
+msgid "letter.title.company_came"
+msgstr "{company}: arrived at the capital"
+
+msgid "letter.title.company_left"
+msgstr "{company}: gone, for want of pay"
+
+msgid "letter.title.company_unpaid"
+msgstr "{company}: pay is owing"
 
 msgid "letter.title.conduct"
 msgstr "Marshal's report"
@@ -20396,6 +20513,18 @@ msgstr "Every regiment drills, not this one alone. The army's quality rises by {
 msgid "order.army.drill.label"
 msgstr "Drill the whole army · {gold} gold, {goods} strategic goods"
 
+msgid "order.company.dismiss"
+msgstr "SEND THEM AWAY — {gold} gold, their pay to this day"
+
+msgid "order.company.dismiss_short"
+msgstr "Send them away · {gold} gold"
+
+msgid "order.company.hire"
+msgstr "{company}: {arm}, {men} men. {gold} gold now, at the capital in {days} days, then {month} gold a month."
+
+msgid "order.company.hire_short"
+msgstr "Hire · {gold} gold"
+
 msgid "order.foe.attack.hint"
 msgstr "They follow it while it is in sight, and fight when they reach it."
 
@@ -20549,6 +20678,30 @@ msgstr "{reason} (indefinite)."
 
 msgid "order.refused.commander_promised_until"
 msgstr "{reason} (through absolute day {day}, inclusive)."
+
+msgid "order.refused.company_engaged"
+msgstr "{company} cannot leave a battle or a besieged town"
+
+msgid "order.refused.company_gold"
+msgstr "The treasury cannot pay {company} ({gold} gold)"
+
+msgid "order.refused.company_no_men"
+msgstr "{company} cannot find the men to come"
+
+msgid "order.refused.company_no_way_in"
+msgstr "No company can come while {town} is besieged or lost"
+
+msgid "order.refused.company_none"
+msgstr "No company of yours stands in the realm"
+
+msgid "order.refused.company_serving"
+msgstr "You have already hired {company}. Only one company serves at a time"
+
+msgid "order.refused.company_was_unpaid"
+msgstr "{company} left you unpaid and will not come again"
+
+msgid "order.refused.company_yours"
+msgstr "Already in your service or on the road to it"
 
 msgid "order.refused.cooldown"
 msgstr "Too soon to {action_lower} again: not before {tick}"
@@ -20839,6 +20992,9 @@ msgstr "No such regiment: {code}"
 msgid "order.refused.no_stance"
 msgstr "No such stance: {stance}"
 
+msgid "order.refused.no_such_company"
+msgstr "There is no such company"
+
 msgid "order.refused.no_such_faction"
 msgstr "You know of no such faction: {named}"
 
@@ -21078,6 +21234,9 @@ msgstr "The commander is already serving, assembling, or cannot serve."
 
 msgid "order.refused.recruit_commander_unqualified"
 msgstr "The commander is not qualified for this realm and arm."
+
+msgid "order.refused.recruit_company"
+msgstr "A hired company takes no recruits of the realm"
 
 msgid "order.refused.recruit_day_pending"
 msgstr "Finish the pending day decision before recruiting."
@@ -21855,6 +22014,20 @@ msgstr "to {town} with a supply warrant"
 
 msgid "outcome.carry.warrant"
 msgstr "with a battlefield warrant: {kind_lower}"
+
+msgid "outcome.company.dismissed"
+msgstr "{company}: paid off and gone"
+
+msgid "outcome.company.hired"
+msgid_plural "outcome.company.hired"
+msgstr[0] "{company}: at the capital in {n} day"
+msgstr[1] "{company}: at the capital in {n} days"
+
+msgid "outcome.company.paid_down"
+msgstr "{company}, paid down"
+
+msgid "outcome.company.paid_off"
+msgstr "{company}, its pay to this day"
 
 msgid "outcome.council.books_in_order"
 msgstr "The books on {flow_lower} are in order"
@@ -23321,6 +23494,9 @@ msgstr "Cannot recruit: {why}"
 msgid "ui.recruit.final_unit"
 msgstr "Final unit: {commoners} commoners · {nobles} noble troops · {commander} commander"
 
+msgid "ui.recruit.hired"
+msgstr "{company}: hired"
+
 msgid "ui.recruit.new_unit"
 msgstr "Raise a new unit"
 
@@ -23646,6 +23822,9 @@ msgstr "Pay & begin assembly"
 
 msgid "ui.scene.panels.army_recruitment_panel.frame.col.head.title.text"
 msgstr "RECRUIT & REINFORCE"
+
+msgid "ui.scene.panels.army_recruitment_panel.frame.col.scroll.body.companiestitle.text"
+msgstr "SOLDIERS FOR HIRE"
 
 msgid "ui.scene.panels.army_recruitment_panel.frame.col.scroll.body.fields.armlabel.text"
 msgstr "Arm"

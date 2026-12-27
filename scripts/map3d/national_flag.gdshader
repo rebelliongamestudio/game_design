@@ -18,6 +18,7 @@ void vertex() {
 void fragment() {
 	ALBEDO = texture(flag_texture, UV).rgb;
 	ROUGHNESS = 0.98;
+	SPECULAR = 0.0;
 }
 
 // Thin cloth receives light on both faces, including the leeward face.

@@ -133,5 +133,6 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(v_up, 0.0)).xyz);  // lit as the ground it stands on
 	ALBEDO = v_tone;
 	ROUGHNESS = 1.0;
+	SPECULAR = 0.0;
 	BACKLIGHT = v_tone * glow;
 }

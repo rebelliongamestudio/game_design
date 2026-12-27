@@ -140,6 +140,7 @@ static func __take_away(repo: DataRepository, state: GameState, who: String, mod
 	var legitimacy := legitimacy_of(repo, state, who, mode)   # before he is out of his faction
 	var why := Msg.make("outcome.council.shown_why" if is_proven(repo, state, who) else "outcome.council.gave_no_reason", {"character": who})
 	var jailed := mode == IMPRISON
+	Deeds.note(state, Deeds.IMPRISONED if jailed else Deeds.EXILED, who, (state.characters[who] as Character).seat)
 	__remove(repo, state, who, Msg.make("army.personnel.imprisoned" if jailed else "army.personnel.exiled"))
 	var person: Character = state.characters[who]
 	person.hold(jailed)

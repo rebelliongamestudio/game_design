@@ -227,6 +227,11 @@ var province_owner: Dictionary = {}
 ## One line per transfer, about the province: whose it was and whose it became. Same rule as
 ## opinion deltas — a border that moved must be able to say why.
 var territory_log: Array[Change.Entry] = []
+## What the king did that no record dates, an arrest, an exile or a fact of the story, and what his
+## councillors have said since of any deed of his: a line is about the deed, its `source` who spoke, its
+## reason the words. Written by Deeds and Remarks.
+var deeds: Array[Change.Entry] = []
+var remarks: Array[Change.Entry] = []
 ## The world ledger's overrides: resolved path -> value, holding ONLY fields
 ## that have moved (WorldLedger). An absent path still
 ## reads the pack's starting value. Read and write it through WorldLedger,
@@ -335,6 +340,8 @@ var sieges: Dictionary[String, Siege] = {}
 var siege_next_id := 0
 ## One per occupied town (SiegeSystem: a capture), either side's: town -> its Occupation.
 var occupations: Dictionary[String, Occupation] = {}
+## Each company for hire the crown ever paid for, by its code: its last service (Companies).
+var companies: Dictionary[String, CompanyService] = {}
 ## The towns the crown has paid to wall, and only they: town -> its TownWall, in building or standing (TownWalls).
 var town_walls: Dictionary[String, TownWall] = {}
 ## The battles being fought (BattleSystem).
@@ -557,6 +564,7 @@ func to_dict() -> Dictionary:
 		"sieges": encode_values(StateRecord.save_table(sieges)),
 		"siege_next_id": siege_next_id,
 		"occupations": encode_values(StateRecord.save_table(occupations)),
+		"companies": StateRecord.save_table(companies),
 		"town_walls": encode_values(StateRecord.save_table(town_walls)),
 		"battles": encode_values(StateRecord.save_list(battles)),
 		"battle_aliases": battle_aliases.duplicate(true),
@@ -612,6 +620,10 @@ func to_dict() -> Dictionary:
 	}
 	if revolt != null:   # a reign without one saves no key for it
 		saved["revolt"] = encode_values(revolt.to_dict())
+	if not deeds.is_empty():   # nor for these while there is nothing in them
+		saved["deeds"] = encode_values(StateRecord.save_list(deeds))
+	if not remarks.is_empty():
+		saved["remarks"] = encode_values(StateRecord.save_list(remarks))
 	return saved
 
 ## The fields the save leaves out: caches, change keys and where a load came from.
@@ -621,14 +633,14 @@ const UNSAVED: Array[String] = ["hazards_rev", "contact_refused", "military_inde
 ## The fields that hold records (StateRecord): a typed table or list of them, or one. A copy
 ## holds the same records, never written again (StateRecord, "SHARING").
 const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "military_events", "prisoner_batches", "prisoner_events",
-	"prisoner_proposals", "relationships", "sieges", "occupations", "town_walls", "arcs",
+	"prisoner_proposals", "relationships", "sieges", "occupations", "town_walls", "companies", "arcs",
 	"war_drafts", "war_plans", "recent_outcomes", "town_losses", "town_takes", "ai_hosts", "sightings", "pending_event", "debate", "inquiry", "month_report", "revolt",
 	"recruitment_projects", "purse_month", "regiments", "foes", "battles", "supply_lines", "army_groups",
 	"battle_orders", "unit_tasks", "army_tasks", "battle_events", "battle_records",
 	"houses", "realms", "loans", "promises", "caught", "hazards", "town_stock", "manor_works", "king_state", "couriers", "missives",
 	"knowledge", "source_trust", "claims", "agent_memory", "scout_log",
 	"event_state", "law_decree", "law_in_force", "day_resolution", "military_migration",
-	"territory_log", "world_log", "manor_log", "development_log", "army_group_log", "army_roster"]
+	"territory_log", "deeds", "remarks", "world_log", "manor_log", "development_log", "army_group_log", "army_roster"]
 
 ## The fields that hold objects of other classes; `fingerprints` and `copy` take each by its name.
 const OBJECTS: Array[String] = ["rng", "characters", "factions"]
@@ -858,6 +870,8 @@ static func from_dict(d: Dictionary) -> GameState:
 	if d.has("revolt"):
 		s.revolt = Revolt.new()
 		s.revolt.read(decode_values(d["revolt"]))
+	StateRecord.load_list(decode_values(d.get("deeds", [])), s.deeds)   # absent while empty, and from an earlier save
+	StateRecord.load_list(decode_values(d.get("remarks", [])), s.remarks)
 	StateRecord.load_table(whole(d.get("arcs", {})), s.arcs)   # absent from an earlier save
 	StateRecord.load_table(__without_bodies(decode_values(d.get("regiments", {}))), s.regiments)
 	Regiment.count_deserters(s, personnel["military_events"])
@@ -867,6 +881,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	StateRecord.load_table(decode_values(d.get("sieges", {})), s.sieges)
 	s.siege_next_id = int(d.get("siege_next_id", 0))
 	StateRecord.load_table(decode_values(d.get("occupations", {})), s.occupations)
+	StateRecord.load_table(d.get("companies", {}), s.companies)
 	# Saves from before the crown could wall a town carry none: every town has the pack's works.
 	StateRecord.load_table(decode_values(d.get("town_walls", {})), s.town_walls)
 	var fought: Array = decode_values(d.get("battles", []))
