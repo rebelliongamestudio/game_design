@@ -16,9 +16,13 @@ const REPORT_WORDS := {"spy": "intel.source.spy", "audit": "intel.source.audit",
 
 
 
+## What a view may show: "full" (the exact figures), "general" (a word) or "basic".
 static func level(repo: DataRepository, state: GameState, about: MapTarget) -> String:
-	if DevMode.on:
-		return "full"
+	return "full" if DevMode.on else known_level(repo, state, about)
+
+
+## What the king himself knows, whatever DEV MODE shows: a rule asks this.
+static func known_level(repo: DataRepository, state: GameState, about: MapTarget) -> String:
 	var realm := repo.resolve_realm("player_realm")
 	if about.kind == MapTarget.Kind.REGIMENT:
 		var reg := Units.row(repo, about.code, state)

@@ -291,6 +291,19 @@ func test_the_players_capital_is_named_far_out_at_one_size() -> void:
 	assert_null(_capital(v), "close in the town itself is the mark")
 
 
+## Above its mark, below it when a kingdom's name is there, beside it when both are taken.
+func test_the_capitals_name_keeps_off_the_kingdoms_names() -> void:
+	var box := Rect2(-50.0, -10.0, 100.0, 20.0)
+	var none: Array[Rect2] = []
+	var over: Array[Rect2] = [Rect2(-60.0, -45.0, 40.0, 30.0)]
+	var both: Array[Rect2] = [Rect2(-60.0, -45.0, 40.0, 90.0)]
+	var all_round: Array[Rect2] = [Rect2(-200.0, -200.0, 400.0, 200.0), Rect2(-200.0, 0.0, 400.0, 25.0)]
+	assert_eq(Map3DHudLabels.clear_of(none, box, -30.0, 25.0), Vector2(0.0, -30.0))
+	assert_eq(Map3DHudLabels.clear_of(over, box, -30.0, 25.0), Vector2(0.0, 25.0))
+	assert_eq(Map3DHudLabels.clear_of(both, box, -30.0, 25.0), Vector2(50.0, -30.0), "the word begins at the mark")
+	assert_eq(Map3DHudLabels.clear_of(all_round, box, -30.0, 25.0), Vector2(0.0, 25.0), "where the least of it is hidden")
+
+
 func test_a_lost_capital_is_not_named() -> void:
 	var v := _view()
 	var realm := session.kernel.data.kingdoms[session.kernel.data.resolve_realm("player_realm")]

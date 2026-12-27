@@ -330,7 +330,9 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
   replace it.
 - The player sees only what reached the king. `Intel`, `Sight` and
   `BattlePresentation` decide that; a view never reads `foes` or `battles` to show the
-  enemy's truth.
+  enemy's truth. In DEV MODE (`DevMode.on`) they show the truth, and what is hidden by other means is
+  written beside what the king was told by `DevTruth` alone, which answers with nothing while it is off.
+  A rule, and whatever the save keeps, never asks for DEV MODE.
 
 ### 6.2 The common queries
 

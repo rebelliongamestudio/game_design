@@ -135,7 +135,7 @@ func refresh() -> void:
 	# Neighbours: only what may be SAID of them (Intel) — their strength in
 	# common talk, and beneath it the newest spy sighting inside the kingdom
 	# (a local count, never the kingdom's strength); text rows,
-	# since a bar chart can only draw a number and the true total must never appear.
+	# since a bar chart can only draw a number and the true total appears in DEV MODE alone.
 	# Own remote losses require a received reading too.
 	for c in _neighbours.get_children():
 		c.free()
@@ -145,7 +145,7 @@ func refresh() -> void:
 			var v: Variant = WorldFigures.value_of(data, state, "military.kingdoms.%s.%s" % [code, u])
 			theirs += float(v) if v != null else 0.0
 		_neighbours.add_child(_row(Words.say(data, state, "ui.military.neighbour", {"realm": data.kingdoms[code].label,
-			"strength": Intel.magnitude(data, int(theirs))})))
+			"strength": Msg.grouped(int(theirs)) if DevMode.on else Intel.magnitude(data, int(theirs))})))
 		var seen := sighting(data, state, code)
 		if seen != "":
 			_neighbours.add_child(_row(seen))

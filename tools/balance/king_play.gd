@@ -35,12 +35,18 @@ extends RefCounted
 ##             as leave WAGES_KEPT months of wages in hand
 ##   castellan the mason and the warden in one: walls, and his own regiments behind the nearest
 ##
+## And one knows how a revolt is won:
+##
+##   captain   the soldier; while lords are in arms against him he besieges the town they muster at, with every
+##             regiment that is ready, once those are stronger together than the foes about it. Half of the men before it
+##             make ladders, and he storms when his commander's odds are STORM_ODDS or better, or cannot be told
+##
 ## The kings who send regiments out (MARCHERS) feed them as a march's confirm lets a player: a supply line with the
 ## most wagons from the nearest town behind the regiment that has a month's food in store and an open road. They
 ## order it the day the regiment has left its town, and from another town when it breaks or its town has nothing left
 ## and the regiment is under FED_DAYS days in hand. A regiment whose morale is under MORALE they send home, and send again if it stops on the road.
 ##
-## When the marshal writes that the men are unpaid, all but the quiet king and these five give the orders his letter
+## When the marshal writes that the men are unpaid, all but the quiet king and the five with one habit give the orders his letter
 ## offers: the men who stand in the field for nothing go home.
 ##
 ## The war of the steward, the gentle and the hard king: when a main host makes for a town of the crown's or
@@ -54,12 +60,13 @@ extends RefCounted
 
 const Policies := preload("res://tools/balance/chapter0_policies.gd")
 const RandomOrders := preload("res://tools/random_orders.gd")
+const KingRevolt := preload("res://tools/balance/king_revolt.gd")
 
 const KINGS: Array[String] = ["quiet", "steward", "builder", "soldier", "gentle", "hard", "random", "mended"]
-const PROBES: Array[String] = ["dumper", "warden", "asker", "almoner", "mason", "castellan"]
-const ANSWERS := {"dumper": "cheapest", "warden": "cheapest", "asker": "cheapest", "almoner": "cheapest", "mason": "cheapest", "castellan": "cheapest", "quiet": "cheapest", "steward": "cheapest", "builder": "cheapest", "soldier": "aggressive",
+const PROBES: Array[String] = ["dumper", "warden", "asker", "almoner", "mason", "castellan", "captain"]
+const ANSWERS := {"dumper": "cheapest", "warden": "cheapest", "asker": "cheapest", "almoner": "cheapest", "mason": "cheapest", "castellan": "cheapest", "captain": "aggressive", "quiet": "cheapest", "steward": "cheapest", "builder": "cheapest", "soldier": "aggressive",
 	"gentle": "gentle", "hard": "aggressive"}
-const MARCHERS: Array[String] = ["steward", "soldier", "gentle", "hard", "warden", "castellan"]
+const MARCHERS: Array[String] = ["steward", "soldier", "gentle", "hard", "warden", "castellan", "captain"]
 const FIGURES: Array[String] = ["treasury", "grain", "legitimacy", "unrest", "peasant_contentment"]
 const PURSES: Array[String] = ["lord_gold", "lord_civil", "strategic"]
 
@@ -76,6 +83,7 @@ const WAGES_KEPT := 2          ## months of wages he keeps in hand
 const TOGETHER_M := 20000      ## within this of one of them, regiments stand together: an army camps that wide round a town
 const FED_DAYS := 15           ## days in hand under which a regiment whose supply line fails is given another
 const MORALE := 40             ## under it a regiment is not sent into a fight
+const STORM_ODDS := 1300       ## per mille: at less the captain does not storm
 const NUDGE_M := 700           ## how far a nudge moves a column at the most, each way
 
 var repo: DataRepository
@@ -88,6 +96,9 @@ var only: Array[String] = []
 ## by up to NUDGE_M, by a throw of this number. That is no order of the king's and changes no rule: the war
 ## takes another course by it, so several nudges of one seed show how much of a figure is luck.
 var nudge := 0
+## The month in which a revolt begins whatever the story has made of it (KingRevolt.rise), 0 for none. The reign then
+## ends with that war.
+var rising := 0
 
 var __realm := ""
 var __fork_months := 0  ## how long each answer of an event is tried on a copy (answers); 0 for a plain reign
@@ -115,6 +126,7 @@ var __events: Array[String] = []
 var __missed: Array[String] = []  ## the bond's lines that failed
 var __ending := ""
 var __nudged_on := 0   ## the day the host was moved, 0 before
+var __rose := {}   ## who stood where on the day of `rising`; {} without it
 
 
 func _init(data: DataRepository) -> void:
@@ -125,7 +137,7 @@ func _init(data: DataRepository) -> void:
 
 ## One reign of `king` on `seed_value`, `months` long: {king, seed, months, start, month: a row for each month's
 ## end, year: {month: the fuller row at the end of each twelfth}, orders, battles, fights, men_lost, war, turns, why, minds, hosts, gold, events,
-## ending, missed, state (a hash of the last state), error ("" or why it stopped)}.
+## ending, missed, revolt (KingRevolt.record), rising, rose (KingRevolt.rise), state (a hash of the last state), error ("" or why it stopped)}.
 func play(king: String, seed_value: int, months: int) -> Dictionary:
 	__begin()
 	player.start(seed_value)
@@ -133,11 +145,12 @@ func play(king: String, seed_value: int, months: int) -> Dictionary:
 		player.run(&"keep_council_phase", [CouncilPhase.GUIDED])
 	player.run(&"next_tick")   # the opening month, as GameRoot opens it
 	__random = RandomOrders.new(repo, seed_value * 7919)
-	var out := {"king": king, "seed": seed_value, "months": months, "without": without, "only": only, "nudge": nudge, "start": __figures(),
+	var out := {"king": king, "seed": seed_value, "months": months, "without": without, "only": only, "nudge": nudge, "rising": rising, "start": __figures(),
 		"month": [], "year": {}, "gold": {}}
 	out["error"] = __reign(king, months, out)
 	out.merge({"nudged_on": __nudged_on, "orders": __orders, "battles": __tally(), "fights": __fights, "men_lost": __men_lost, "war": __war, "turns": __turns, "events": __events,
-		"why": __why, "minds": __minds(), "hosts": __hosts, "ending": __ending, "missed": __missed, "state": JSON.stringify(__state().to_dict()).sha256_text().left(16)})
+		"why": __why, "minds": __minds(), "hosts": __hosts, "ending": __ending, "missed": __missed, "revolt": KingRevolt.record(repo, __state()), "rose": __rose,
+		"state": JSON.stringify(__state().to_dict()).sha256_text().left(16)})
 	return out
 
 
@@ -182,6 +195,8 @@ func __reign(king: String, months: int, out: Dictionary) -> String:
 	while __state().tick <= months:
 		var month := __state().tick
 		var rules := __rules_as(king, month)
+		if month == rising and __state().revolt == null:
+			player.run(&"fixture", [func(live: GameState) -> void: __rose = KingRevolt.rise(repo, live, nudge)])
 		__answer(rules)
 		__rule(rules)
 		var before := __figures()
@@ -204,6 +219,9 @@ func __reign(king: String, months: int, out: Dictionary) -> String:
 				out["year"][str(month)] = __full_row()
 				out["gold"][str(month)] = __gold
 				__gold = {}
+		if rising > 0 and __state().revolt != null and not __state().revolt.is_open():
+			out["year"][str(month)] = __full_row()
+			return ""
 	return ""
 
 
@@ -226,6 +244,7 @@ func __begin() -> void:
 	__missed = []
 	__ending = ""
 	__nudged_on = 0
+	__rose = {}
 
 
 ## Moves the main host's columns once it has left its camp (`nudge`).
@@ -279,7 +298,7 @@ func __rule(king: String) -> void:
 			"steward": __take_advice()
 			"builder": __build(GoodsFactor.a_month(repo, __state()))
 			"dumper": __build(GoodsFactor.barns(repo, __state()))
-			"soldier": __raise()
+			"soldier", "captain": __raise()
 			"gentle": __be_gentle()
 			"hard": __be_hard()
 			"asker": __order(ActionRequest.make("AID_ASK", {"occasion": "other"}))
@@ -292,7 +311,7 @@ func __rule(king: String) -> void:
 			__rest_the_broken()
 		if king in ["steward", "gentle", "hard"]:
 			__defend()
-		elif king == "soldier":
+		elif king == "soldier" or king == "captain" and not __besiege_the_seat():
 			__attack()
 		elif king in ["warden", "castellan"]:
 			__watch()
@@ -476,6 +495,46 @@ func __defend() -> void:
 	__summon()
 	var at := MapManors.target_point_m(repo, HostMind.KIND_TOWN, town)
 	__close_in(__ready_men(), __foes_near(at), at)
+
+
+## Whether he lies before the town the rebels muster at, or sends his men there today.
+func __besiege_the_seat() -> bool:
+	var s := __state()
+	if s.revolt == null or not s.revolt.is_open() or not ArmySieges.can_besiege(repo, s, __realm, s.revolt.seat):
+		return false
+	var seat := s.revolt.seat
+	var before := s.regiments.keys().filter(func(c: String) -> bool: return ArmyTasks.besieging(s, c) == seat)
+	if not before.is_empty():
+		__press_the_siege(seat)
+	__summon()
+	var ours := __ready_men().filter(func(c: String) -> bool: return not c in before)
+	var at := MapManors.target_point_m(repo, HostMind.KIND_TOWN, seat)
+	if ours.is_empty() or before.is_empty() and __power(ours, "attack") <= __power(__foes_near(at), "defend"):
+		return not before.is_empty()
+	__ride_with(ours)
+	for code: String in ours:
+		__afield[code] = true
+	return __order(ActionRequest.make("ARMY_TASK", {"request_id": "siege %d" % s.absolute_day(), "kind": "siege",
+		"unit_codes": ours, "center_x_m": at.x, "center_y_m": at.y, "radius_m": 1000, "known_target_id": seat,
+		"encounter_policy": ""}))
+
+
+## Half of the men before `town` make ladders; it is stormed once the commander's odds are good (STORM_ODDS).
+func __press_the_siege(town: String) -> void:
+	var s := __state()
+	var orders := SiegeOrders.of(repo, s, town)
+	if orders == null:
+		return
+	var id := Siege.of_town(s, town)
+	var men := SiegeTactics.pool(repo, s, id)
+	if orders.alloc.is_empty() and men > 1:
+		@warning_ignore("integer_division")  # whole men
+		var ladders := men / 2
+		__order(ActionRequest.make("SIEGE_PLAN", {"town": town, "alloc": {"ladders": ladders, "blockade": men - ladders}}))
+	var odds := SiegeStorm.known_odds(repo, s, id)
+	var storm := ActionRequest.make("SIEGE_ASSAULT", {"town": town})
+	if (odds < 0 or odds >= STORM_ODDS) and __may(storm):
+		__order(storm)
 
 
 ## Wagons for every regiment of his in the field that has no supply line, or is under FED_DAYS days in hand and has
