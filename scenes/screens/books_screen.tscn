@@ -1,0 +1,255 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/books_screen.gd" id="1_books"]
+[ext_resource type="StyleBox" uid="uid://v3vusure1mms" path="res://assets/2D/ui/panels/styles/leather_info.tres" id="2_leather"]
+[ext_resource type="StyleBox" uid="uid://llar7yyxc7o7" path="res://assets/2D/ui/war_table/styles/folio_page.tres" id="3_page"]
+[ext_resource type="StyleBox" path="res://assets/2D/ui/panels/styles/ledger_search.tres" id="4_search"]
+[ext_resource type="Script" uid="uid://d2hqhn80nix8s" path="res://scripts/ui/scroll_fade.gd" id="5_fade"]
+
+[node name="BooksScreen" type="Control" unique_id=1133929356]
+editor_description = "THE BOOKS: GameShell toggles it from the BOOKS tab. It never holds the clock. Its root and Dim let clicks through, and the frame stops short of the top bar and the bottom bar, so both stay usable while it is open. The list and the page are filled by BooksScreen."
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_books")
+
+[node name="Dim" type="ColorRect" parent="." unique_id=130597110]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 64.0
+offset_bottom = -56.0
+mouse_filter = 2
+color = Color(0.02, 0.015, 0.01, 0.62)
+
+[node name="Frame" type="PanelContainer" parent="." unique_id=1207809289]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -560.0
+offset_top = 72.0
+offset_right = 560.0
+offset_bottom = -64.0
+grow_horizontal = 2
+theme_override_styles/panel = ExtResource("2_leather")
+
+[node name="Col" type="VBoxContainer" parent="Frame" unique_id=660859407]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Head" type="HBoxContainer" parent="Frame/Col" unique_id=764262015]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Name" type="Label" parent="Frame/Col/Head" unique_id=989756263]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+text = "The Books"
+
+[node name="Close" type="Button" parent="Frame/Col/Head" unique_id=1061903767]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Command"
+text = "Close"
+
+[node name="Body" type="HBoxContainer" parent="Frame/Col" unique_id=1447246694]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="Index" type="VBoxContainer" parent="Frame/Col/Body" unique_id=1326545549]
+custom_minimum_size = Vector2(230, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Find" type="LineEdit" parent="Frame/Col/Body/Index" unique_id=1233702585]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = ExtResource("4_search")
+theme_override_font_sizes/font_size = 16
+placeholder_text = "Find…"
+clear_button_enabled = true
+
+[node name="ListScroll" type="ScrollContainer" parent="Frame/Col/Body/Index" unique_id=1437288503]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="List" type="VBoxContainer" parent="Frame/Col/Body/Index/ListScroll" unique_id=1344737683]
+unique_name_in_owner = true
+editor_description = "A head for each section and a button for each entry, made by BooksScreen."
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Nothing" type="Label" parent="Frame/Col/Body/Index" unique_id=1784966827]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"CardHint"
+text = "Nothing in the books has that word."
+autowrap_mode = 3
+
+[node name="Page" type="PanelContainer" parent="Frame/Col/Body" unique_id=1840110589]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = ExtResource("3_page")
+
+[node name="PageScroll" type="ScrollContainer" parent="Frame/Col/Body/Page" unique_id=1216154516]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Margin" type="MarginContainer" parent="Frame/Col/Body/Page/PageScroll" unique_id=644127909]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 14
+
+[node name="Leaf" type="VBoxContainer" parent="Frame/Col/Body/Page/PageScroll/Margin" unique_id=1316680445]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Top" type="HBoxContainer" parent="Frame/Col/Body/Page/PageScroll/Margin/Leaf" unique_id=1855862225]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Words" type="VBoxContainer" parent="Frame/Col/Body/Page/PageScroll/Margin/Leaf/Top" unique_id=105315130]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Section" type="Label" parent="Frame/Col/Body/Page/PageScroll/Margin/Leaf/Top/Words" unique_id=1295751246]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MissiveLetterMeta"
+theme_override_colors/font_color = Color(0.38, 0.30, 0.2, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="Title" type="Label" parent="Frame/Col/Body/Page/PageScroll/Margin/Leaf/Top/Words" unique_id=1142673139]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MissiveLetterTitle"
+theme_override_colors/font_color = Color(0.18039216, 0.14117648, 0.09411765, 1)
+theme_override_font_sizes/font_size = 28
+autowrap_mode = 3
+
+[node name="Rule" type="Label" parent="Frame/Col/Body/Page/PageScroll/Margin/Leaf/Top/Words" unique_id=1301625067]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MissiveFact"
+theme_override_colors/font_color = Color(0.18039216, 0.14117648, 0.09411765, 1)
+theme_override_font_sizes/font_size = 17
+autowrap_mode = 3
+
+[node name="Lines" type="Label" parent="Frame/Col/Body/Page/PageScroll/Margin/Leaf/Top/Words" unique_id=136862341]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MissiveFact"
+theme_override_colors/font_color = Color(0.18039216, 0.14117648, 0.09411765, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="Picture" type="TextureRect" parent="Frame/Col/Body/Page/PageScroll/Margin/Leaf/Top" unique_id=1388423433]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(250, 200)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Quotation" type="VBoxContainer" parent="Frame/Col/Body/Page/PageScroll/Margin/Leaf" unique_id=127292848]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Quote" type="Label" parent="Frame/Col/Body/Page/PageScroll/Margin/Leaf/Quotation" unique_id=1623993417]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MissiveFact"
+theme_override_colors/font_color = Color(0.42, 0.17, 0.1, 1)
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+
+[node name="QuotedFrom" type="Label" parent="Frame/Col/Body/Page/PageScroll/Margin/Leaf/Quotation" unique_id=888869753]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MissiveLetterMeta"
+theme_override_colors/font_color = Color(0.38, 0.30, 0.2, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
+[node name="History" type="VBoxContainer" parent="Frame/Col/Body/Page/PageScroll/Margin/Leaf" unique_id=296729949]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Rule2" type="HSeparator" parent="Frame/Col/Body/Page/PageScroll/Margin/Leaf/History" unique_id=1448213573]
+layout_mode = 2
+
+[node name="HistoryHead" type="Label" parent="Frame/Col/Body/Page/PageScroll/Margin/Leaf/History" unique_id=1850279699]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MissiveLetterTitle"
+theme_override_colors/font_color = Color(0.38, 0.30, 0.2, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+text = "In our own Middle Ages"
+
+[node name="HistoryText" type="Label" parent="Frame/Col/Body/Page/PageScroll/Margin/Leaf/History" unique_id=589062451]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MissiveFact"
+theme_override_colors/font_color = Color(0.18039216, 0.14117648, 0.09411765, 1)
+theme_override_font_sizes/font_size = 15
+autowrap_mode = 3
+
+[node name="See" type="HBoxContainer" parent="Frame/Col/Body/Page/PageScroll/Margin/Leaf" unique_id=584420141]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SeeHead" type="Label" parent="Frame/Col/Body/Page/PageScroll/Margin/Leaf/See" unique_id=476220835]
+layout_mode = 2
+theme_type_variation = &"MissiveLetterMeta"
+theme_override_colors/font_color = Color(0.38, 0.30, 0.2, 1)
+theme_override_font_sizes/font_size = 14
+text = "See also"
+
+[node name="Links" type="HFlowContainer" parent="Frame/Col/Body/Page/PageScroll/Margin/Leaf/See" unique_id=935788640]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 6
+
+[node name="ListFade" type="Control" parent="." node_paths=PackedStringArray("scroll")]
+editor_description = "Says that the list goes on below."
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("5_fade")
+scroll = NodePath("../Frame/Col/Body/Index/ListScroll")
+
+[node name="PageFade" type="Control" parent="." node_paths=PackedStringArray("scroll")]
+editor_description = "Says that the page goes on below."
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("5_fade")
+scroll = NodePath("../Frame/Col/Body/Page/PageScroll")
+metadata/paper_ground = Color(0.9137255, 0.8627451, 0.7529412, 1)

@@ -122,6 +122,9 @@ class Deed:
 
 
 	## Of these the ledger names only what became of a loan, who was bought out of a faction, who
-	## took a seat at the council and whom the king sent away, locked up or let go.
+	## took a seat at the council, whom the king sent away, locked up or let go, and which house
+	## left a revolt.
 	func line(_data: DataRepository) -> Variant:
+		if kind == "revolt_go_home":
+			return Msg.make("court.effect_house_home", {"house": about})
 		return reason if kind in ["loan", "departure", "seated", "exiled", "imprisoned", "freed"] else ""

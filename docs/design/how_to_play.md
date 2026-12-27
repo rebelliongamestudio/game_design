@@ -46,7 +46,7 @@
 
 - Click a councillor and the **talk sheet** is laid along the foot of the map, the person standing behind it: their name and seat, their opinion of you (hover for its reasons), their words, your options with what each costs, and a line to write on. Click their name for their record. Events and the opening narration use the same sheet. **Wave them on** ends the matter.
 - During a talk the council column shows where you are, who is present and all that was said. Click a face to speak to that person; with nobody picked out you speak to everyone there. **Move** takes you to another place in the capital, at no cost in time.
-- Outside a talk the column holds the court's record, the council's lettered suggestions and the order box. The suggestions are the month's: they stand until the month closes and the next ones take their place, and one you have taken is greyed out. **After the first year the ministers only say what is wrong**, and the order is yours to give; MENU has a row that keeps them proposing orders for the whole reign.
+- Outside a talk the column holds the court's record, the council's lettered suggestions and the order box. The suggestions are the month's: they stand until the month closes and the next ones take their place, and one you have taken is greyed out. **After the first year the ministers only say what is wrong**, and the order is yours to give; MENU has a row that keeps them proposing orders for the whole reign. In that first year a minister also explains the first order you give of each kind: what it has changed so far, who liked it and who did not, and what to watch. Give an order on the map or a page, and he tells you when you next speak with him.
 - **Click a suggestion** to carry it out at once, or **type an order** in plain words. A typed order gets a reply, then the ledger lines that actually applied. The council hears only so many typed lines a month.
 - When a chair at the council stands empty, the council says so and names people for it. Take one of them, click the **empty chair** beside the seal to see everybody who can be asked, or type whom you want: each asks a price, one who thinks ill of you refuses, and those passed over mind.
 - Every order costs something: gold, goods, or someone's opinion. Ministers remember: opinions move for stated reasons, promises you make fall due, and a broken promise is the worst insult you can give.
@@ -82,12 +82,13 @@
 
 ## The tabs
 
-`HEIGHTS` | `MANORS` on the left; `CHRONICLE` | `FAMILIES` | `LAWS` | `RELIGION` | `MISSIVE` | `WAR ROOM` | `LEDGER` on the right.
+`HEIGHTS` | `MANORS` on the left; `CHRONICLE` | `FAMILIES` | `LAWS` | `RELIGION` | `THE BOOKS` | `MISSIVE` | `WAR ROOM` | `LEDGER` on the right.
 
 - **HEIGHTS** and **MANORS** recolour the map, one at a time; press again to turn them off.
 - **CHRONICLE** tells the chapter's stories as far as you know them, a column each: how far each has come, how things stand, what you can do about it, and what moved it.
 - **FAMILIES** and **RELIGION** open tables of the great houses and of the church.
 - **LAWS** has three pages (economy, politics, military), one row a law: what is decreed, how many places the couriers have told, what the value does and what it costs. **Decree** sends the law by courier, and each place follows it only once its courier arrives. **Places** lists those not yet told; **Send again** rides for the ones that were lost or missed.
+- **THE BOOKS** explains the words the game uses: battle, arms, laws, manors, and the life of the time. Type in the box to find an entry, and click a "See also" to go on. Time keeps running while it is open.
 - Two ministers may **fall out over what you have just decided**. If it happens while you talk, they come to the talk sheet at once; otherwise both portraits beside the seal are marked and a letter tells you. **Click either** to hear the one and then the other, and rule there, or rule from the letter: take a side, and the one gains what the other loses; take neither, or leave them a month, and it costs you a little with both. What you decided stands either way.
 - People at court make **rivals and friends** of their own, from what you decide and from who sits where. A letter tells you and says why; the reason stays in their dossiers and on the LEDGER.
 - **MISSIVE** is the board of every letter, in four columns by how far it can be believed, from ground truth to rumour. The number on the tab counts letters you have not seen. **Show on Map** goes to the place.
@@ -96,5 +97,5 @@
 
 ## Other keys
 
-- **Esc** opens the menu (or first closes LAWS or the recruitment window): Resume, Save Game, Load Game, Restart, the settings and Quit to Desktop. There is one save. A loaded game opens at court.
+- **Esc** opens the menu (or first closes LAWS, THE BOOKS or the recruitment window): Resume, Save Game, Load Game, Restart, the settings and Quit to Desktop. There is one save. A loaded game opens at court.
 - **R** goes straight back to the title, without saving.

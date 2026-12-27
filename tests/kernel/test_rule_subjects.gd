@@ -57,7 +57,7 @@ const SUBJECTS: Dictionary[String, Array] = {
 	],
 	# what the crown sees and knows
 	"sight": [
-		"Intel", "KnownStrength", "ManorBars", "MapTargets", "Sight", "SightLetters", "SpySystem",
+		"Intel", "KnownStrength", "ManorBars", "MapTargets", "RoadCut", "Sight", "SightLetters", "SpySystem",
 	],
 	# the field, and what a commander makes of a fight
 	"battle": [
@@ -92,7 +92,7 @@ const SUBJECTS: Dictionary[String, Array] = {
 	# orders and their checks
 	"orders": [
 		"ActionSystem", "ActionValidators", "ArmyAbreast", "AuditWriter", "CharacterTools", "CourierArrivals", "DevOrders",
-		"SuggestionGenerator", "SupplyRelief", "WarDrafts", "WarFront",
+		"OrderLessons", "SuggestionGenerator", "SupplyRelief", "WarDrafts", "WarFront",
 	],
 	# the letters written for the king
 	"letters": [

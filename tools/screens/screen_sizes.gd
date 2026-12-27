@@ -227,6 +227,10 @@ func __tour() -> void:
 	if not __root.laws_screen().rows().is_empty():
 		await __open("LAW", (__root.laws_screen().rows()[0] as LawRow).pressed.emit if __root.laws_screen().rows()[0].has_signal("pressed") else func() -> void: pass)
 	tab.call("LAWS")
+	await __open("BOOKS", tab.bind("BOOKS"))
+	for entry in repo.book_entries:
+		await __open("BOOK", __root.books_screen().show_entry.bind(entry.code))
+	tab.call("BOOKS")
 	await __open("MISSIVE", tab.bind("MISSIVE"))
 	for m: Missive in state.missives.slice(-3):
 		await __open("LETTER", __root.missive_screen().select.bind(m.id))

@@ -35,19 +35,19 @@ var _cut: Dictionary = {}
 ## Where the pieces were when the bodies, and the tails, were last laid.
 var _body_sig := 0
 var _tail_sig := 0
-## The FRONT lines' dark dashed roads.
+## The FRONT and the CUT lines' dark dashed roads.
 var broken := Map3DSupplyBroken.new()
 
 
 func bind(p_ctx: Map3DContext, p_game: Map3DGameView, p_lines: Map3DLayerLines, p_aim: Map3DAim, p_units: Map3DLayerUnits,
-		p_qual: Map3DQualityView = null) -> void:
+		p_qual: Map3DQualityView = null, p_mode: Map3DDisplayMode = null) -> void:
 	ctx = p_ctx
 	game = p_game
 	qual = p_qual if p_qual != null else Map3DQualityView.new(p_ctx.repo)
 	lines = p_lines
 	aim = p_aim
 	units = p_units
-	broken.bind(p_ctx, game, p_lines, p_units, qual)
+	broken.bind(p_ctx, game, p_lines, p_units, qual, p_mode)
 	_line_sigs.clear()
 	_roads.clear()
 	_cut.clear()

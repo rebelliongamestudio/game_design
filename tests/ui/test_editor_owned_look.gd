@@ -18,7 +18,7 @@ const SCRIPTS := ["res://scripts/ui/court_screen.gd", "res://scripts/ui/conversa
 	"res://scripts/ui/ledger_screen.gd", "res://scripts/ui/war_room/war_room_screen.gd",
 	"res://scripts/ui/war_room/war_folio_panel.gd", "res://scripts/ui/war_room/war_deploy_scroll.gd",
 	"res://scripts/ui/war_room/war_leave_prompt.gd", "res://scripts/ui/info_screen.gd",
-	"res://scripts/ui/laws_screen.gd", "res://scripts/ui/law_row.gd",
+	"res://scripts/ui/laws_screen.gd", "res://scripts/ui/books_screen.gd", "res://scripts/ui/law_row.gd",
 	"res://scripts/ui/battle_encounter_panel.gd", "res://scripts/ui/battle_panel.gd", "res://scripts/ui/battle_order_panel.gd",
 	"res://scripts/ui/prisoner_panel.gd", "res://scripts/ui/battle_report_panel.gd",
 	"res://scripts/ui/character_dossier.gd"]
@@ -145,6 +145,16 @@ func test_the_laws_screen_keeps_its_scenes_look() -> void:
 	var row := laws.row("tax_rate")
 	_assert_scene_holds(row, "res://scenes/panels/law_row.tscn", "LawRow/", 8)
 	assert_eq(row.choice().get_popup().theme_type_variation, &"CardMenuPopup")
+
+func test_the_books_keep_their_scenes_look() -> void:
+	var r := _root()
+	_start(r)
+	r._switch_to(GameShell.State.COURT)
+	r.current_screen.enter_court(null)
+	r.tools.toggle_books()
+	await wait_process_frames(3)
+	assert_true(r.books_screen().visible)
+	_assert_scene_holds(r.books_screen(), "res://scenes/screens/books_screen.tscn", "Books/")
 
 func test_the_conversation_keeps_its_scenes_look() -> void:
 	var r := _root()

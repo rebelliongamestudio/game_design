@@ -2004,11 +2004,29 @@ msgstr "{amount}, all {whose}"
 msgid "card.store.whole_parts"
 msgstr "{amount} — {items}"
 
-msgid "card.supply.cut"
-msgstr "Cut"
+msgid "card.supply.cut_by"
+msgstr "Cut by {who}"
+
+msgid "card.supply.cut_help.both"
+msgstr "Take {towns} and drive the host off, or draw on another town, if one has an open road."
+
+msgid "card.supply.cut_help.field"
+msgstr "Drive them off, or draw on another town, if one has an open road."
+
+msgid "card.supply.cut_help.towns"
+msgstr "Take {towns} first, or draw on another town, if one has an open road."
+
+msgid "card.supply.cut_help.unseen"
+msgstr "Send men to see who stands there, or draw on another town, if one has an open road."
 
 msgid "card.supply.cut_tip"
-msgstr "The road from {town} is cut by {kingdom}"
+msgstr "The road from {town} is cut near {place} by {who}. {help}"
+
+msgid "card.supply.cutter.garrison"
+msgstr "the garrison of {town}"
+
+msgid "card.supply.cutter.unseen"
+msgstr "an enemy we have not seen"
 
 msgid "card.supply.flowing_tip"
 msgstr "Supply point: {town} · {times}× · about {fee} gold a day · {km} km, {lost}% lost on the road"
@@ -3509,6 +3527,204 @@ msgstr "You write the letter yourself. Aymer is given the room with the good chi
 msgid "council.template.event_c0_33s_home.any.0.text"
 msgstr "You tell him that he may go. He bows to you, and he asks whether there is an answer. There is none. Nora walks down to the gate with him, and stands there until he is out of sight. She comes back up and says that he was a dreadful shot when he was ten. Your brother is told what became of his offer before he has sat down to dinner."
 
+msgid "council.template.event_c0_34_ask.any.0.text"
+msgstr "Nobody has asked him that before, and he answers it truthfully. He would have the mill roads seen to, he says. He would read the petitions himself, all of them, in the mornings. There he stops. You both look at the paper for a while. Then he goes and opens the door, and tells the men on the stairs that the king is feeling better. He does not come down with you. You will hear from him, he says."
+
+msgid "council.template.event_c0_34_door.any.0.text"
+msgstr "Nobody has been told what to do if you stand up. The physician calls after you, once with your title and once without it. Captain Hale is behind the stables with a second horse. He has been there for two nights, and he is on good terms with the cook. Your horses are known on that road, so you do the last of it in a carter's coat. The sentry at your own gate asks you what you are selling."
+
+msgid "council.template.event_c0_34_pen.any.0.text"
+msgstr "He holds the paper flat for you with two fingers."
+
+msgid "council.template.event_c0_34a_quiet.any.0.text"
+msgstr "It takes two days, and most of what the rider had in his purse. You are brought a list of names, in the order in which they put up their flags, and beside each of them is what he was promised. Some of them were not promised anything. You say nothing to the camp. The cooks have had it since supper on the first day, and they are being very tactful about it."
+
+msgid "council.template.event_c0_34a_shirt.any.0.text"
+msgstr "He puts the shirt on behind a wagon, and comes back looking like somebody's clerk. You tell him what he is to say, and he says it over until he has it. You are sorry to have missed the hunt. You hope that they had good weather for it. He asks whether that is all. It is all. Your brother, you hear afterwards, had him say it twice, and went up to bed early."
+
+msgid "council.template.event_c0_34a_show.any.0.text"
+msgstr "You ride down the lines at a walk, with your hat off, so that there can be no mistake, and it takes the whole morning. Somebody in the rear rank asks whether that is really him. It is, he is told, but he used to be taller. By evening everybody who follows an army between here and the border knows that the king is well. They also know now that somebody had said he was not."
+
+msgid "council.template.event_c0_34b_hale.any.0.text"
+msgstr "Hale picks it up, and the sheet of paper with it. The gap is closed before dinner, with stone. He goes to speak to the sergeant who drinks, and finds that the man has been expecting him. The password is changed that evening. Hale is a long time over the new one. It is only a word, he says, but somebody had taken trouble over the last."
+
+msgid "council.template.event_c0_34b_leave.any.0.text"
+msgstr "It stays on the table. The council moves its papers a little to one side, and the servants dust round it. In the afternoon you go down with Captain Hale and a mason, and see the gap closed yourself. Nobody gives the army any orders that evening, so everybody does what he did the day before. It is the first quiet night for some time."
+
+msgid "council.template.event_c0_34b_strike.any.0.text"
+msgstr "It is done in the yard, with everybody drawn up. The name is near the top of the roll, where the ink has gone brown, and the clerk rules one line through it. Nobody coughs. Afterwards Captain Hale asks for leave to go, and you give it to him. There was nothing at all to be seen in his face. There was nothing in anybody else's either, and you noticed it."
+
+msgid "council.template.event_c0_34bl_harrow.any.0.text"
+msgstr "He thought that it might be that, he says. It is a day and a half on foot, and he will not take a horse. Captain Hale walks with him as far as the gate, and then a little farther, and they talk about the wall. Where the road bends he turns and looks along the whole line of the posts, and moves one of them over with his hand. Hale has it moved."
+
+msgid "council.template.event_c0_34bl_oath.any.0.text"
+msgstr "He nods. He knows the words, he says, and he knew them when he walked out. He holds out his hands, and nobody has brought anything to tie them with. So he goes down by himself, and the guard goes behind him. At the bottom he tells them that the lock on that door wants oil. He had been meaning to have it seen to."
+
+msgid "council.template.event_c0_34bl_watch.any.0.text"
+msgstr "He goes down and does it. He does it in the old order, beginning at the river gate, and at every post he is told that all is well, by men who are trying to look as if he had never been away. He ends at the wall behind the smithy, and gives it a push with his foot. When he comes up again the baton is still on the table, and the council has gone to bed. In the morning it is not there. Nobody says that he has taken it. The servants dust the whole of the table."
+
+msgid "council.template.event_c0_34bm_harrow.any.0.text"
+msgstr "He thought that it might be that, he says. It is a day and a half on foot, and he will not take a horse. Captain Hale walks with him as far as the gate, and then a little farther, and they talk about the wall. Where the road bends he turns and looks along the whole line of the posts, and moves one of them over with his hand. Hale has it moved."
+
+msgid "council.template.event_c0_34bm_oath.any.0.text"
+msgstr "He nods. He knows the words, he says, and he knew them when he walked out. He holds out his hands, and nobody has brought anything to tie them with. So he goes down by himself, and the guard goes behind him. At the bottom he tells them that the lock on that door wants oil. He had been meaning to have it seen to."
+
+msgid "council.template.event_c0_34bm_watch.any.0.text"
+msgstr "He goes down and does it. He does it in the old order, beginning at the river gate, and at every post he is told that all is well, by men who are trying to look as if he had never been away. He ends at the wall behind the smithy, and gives it a push with his foot. In the morning he asks to whom he should report. He says it to the baton, and does not look at the man who has it."
+
+msgid "council.template.event_c0_34bx_harrow.any.0.text"
+msgstr "He thought that it might be that, he says. It is a day and a half on foot, and he will not take a horse. Captain Hale walks with him as far as the gate, and then a little farther, and they talk about the wall. Where the road bends he turns and looks along the whole line of the posts, and moves one of them over with his hand. Hale has it moved."
+
+msgid "council.template.event_c0_34bx_oath.any.0.text"
+msgstr "He nods. He knows the words, he says, and he knew them when he walked out. He holds out his hands, and nobody has brought anything to tie them with. So he goes down by himself, and the guard goes behind him. At the bottom he tells them that the lock on that door wants oil. He had been meaning to have it seen to."
+
+msgid "council.template.event_c0_34bx_watch.any.0.text"
+msgstr "The clerk puts him back on the roll. There is no room any more where he was, so he has to go at the bottom, after a boy from the tanneries. He reads it, and says that it is quite right. Then he goes down and sets the watch in the old order, beginning at the river gate. He hands in his slip there, because that is what visitors have to do."
+
+msgid "council.template.event_c0_34d_break.any.0.text"
+msgstr "The smith does it, across the anvil. It is a good sword, and it takes him four blows. Captain Hale was asked to see to it, and he has seen to it, and he does not come to supper. She hears on the third day. They say that she asked which smith it was. Then she went out and did the round of her pickets, although it was not her night."
+
+msgid "council.template.event_c0_34d_keep.any.0.text"
+msgstr "He carries it down again, and hangs it where it was. He has changed the cloth, because the old one was getting damp. Every evening, when he has been round the watch, he looks in at the armoury. The armourer has given up asking him what he wants. He only wants to see that it is there, and it always is."
+
+msgid "council.template.event_c0_34d_send.any.0.text"
+msgstr "Hale takes it himself as far as the last picket, and gives it to a boy on the other side, who salutes him before he has had time to think. There is no message. Two days later he sees her again from the same hill, and she has it on. She drew it, he says, and looked along it, and then she looked up at the hill for some time. She could not have seen him where he was standing. He thinks that she knew."
+
+msgid "council.template.event_c0_34k_break.any.0.text"
+msgstr "It is only a goose feather, and it makes less noise than you had hoped. Captain Hale nods all the same. He has been wanting somebody to break something since the morning. The Steward picks up the two halves and looks for a place to put them. In the end they go into the box where she keeps the things that are too good to throw away."
+
+msgid "council.template.event_c0_34k_return.any.0.text"
+msgstr "You put it back in the box that it came in. The Steward asks whether there ought to be a note with it, and you say that he will know. It is at Ashvale in four days. He looked to see whether it had been used, you are told, and then he put it away in a drawer. The man who tells you this says that he took some time over which drawer."
+
+msgid "council.template.event_c0_34k_sign.any.0.text"
+msgstr "It writes beautifully. You sign eleven letters with it, one after another, and the Steward sands them, and does not mention where it came from. By the last one the point has gone a little soft. The riders are off before dark. Somewhere on the road they must pass the riders from Ashvale, who are on their way to the same houses."
+
+msgid "council.template.event_c0_34m_hale.any.0.text"
+msgstr "Hale takes it as if it were somebody's child. He asks where one holds it, and Brandt shows him. It goes under the left arm, so that the right is free, and one does not point with it. Then he salutes the baton, which he has never had to do before, and goes down to see what they can find for him. He asks for the stores."
+
+msgid "council.template.event_c0_34m_keep.any.0.text"
+msgstr "He looks at it for a while first. Then he picks it up, and puts it under his arm, where it has always been, and asks for the map. He does not mention the left of their line. At the end he comes back to it by himself. He would not attack there, he says. If it is true he would be ashamed to use it, and if it is not he would be a fool."
+
+msgid "council.template.event_c0_34m_write.any.0.text"
+msgstr "He writes it there and then, standing, and it is four lines long as well. He does not read it over, and he asks the Steward to seal it, because he would sooner not do that himself. It says, he tells you, that the letter came. It says that their mother's grave wants seeing to, and that Edgar had better do it, since he is nearer. He has signed it with his whole name. He never has before."
+
+msgid "council.template.event_c0_34n_king.any.0.text"
+msgstr "She looks at you until she can see that you mean it. Then she nods, and gives you the drawing, and shows you where the ford is bad on the left. Your horse is brought round within the hour. She holds the stirrup for you herself, which is not her place. If he asks, she says, the pony lived to be thirty."
+
+msgid "council.template.event_c0_34n_stay.any.0.text"
+msgstr "She folds the drawing up small. She asks whether there was something wrong with it, and you tell her that it is very good. It is used in the end, with two of the days moved. While they talk it over she stands behind your chair, where you had asked her to be, and she corrects them once, about the ford. She does not mention the pony again."
+
+msgid "council.template.event_c0_34n_van.any.0.text"
+msgstr "She says thank you, as if somebody had passed her the salt, and then she has to sit down after all. She will take the light horse, she says, and nobody who has children at home, if that can be managed. It cannot, quite. She takes the drawing away with her, and the Steward has to go after her for the petition."
+
+msgid "council.template.event_c0_34o_look.any.0.text"
+msgstr "The doors stand open for a week. They come by the hundred, and wipe their feet, and look at you while you eat. A woman from the tanneries asks to see your tongue. The kitchens give everybody soup. On the last day there are some who have plainly been before, and the Steward lets them in as well. It is known in nine parishes by now that the king has a good appetite."
+
+msgid "council.template.event_c0_34o_nail.any.0.text"
+msgstr "Yours is shorter. It says that the king is well, and it gives the date, which is today's. For some days the two hang side by side, and people stand in front of them and read first the one and then the other, as if they were choosing a horse. In a town of your brother's own somebody has written underneath, in charcoal, that one of the two must be ill."
+
+msgid "council.template.event_c0_34o_pull.any.0.text"
+msgstr "They are down by the end of the week, every one that can be reached. Hale's men bring them back in a sack, with the nails. Where one of them had been there is a clean square on the wood, and people go and look at that. Those who never read it ask those who did, and it gets a little longer each time."
+
+msgid "council.template.event_c0_34q_ask.any.0.text"
+msgstr "You write it on a small sheet, so that it shall not look like a paper of state. Which column. You sign it with your name, and leave off the rest. In that family, the Steward says, letters are read aloud at dinner. There is no answer. After ten days you hear that she has been down to her family's clerks, to ask what the rule is when a thing belongs on both sides."
+
+msgid "council.template.event_c0_34q_seal.any.0.text"
+msgstr "The square is full before the wax is warm. The house has been swept, and the fires are out, and the keys are in a row on the hall table with labels on them. In the strong-room there are three thousand, and a note which says that there are three thousand. The Steward will not go in. She used to play on those stairs, she says. She stands in the square until the door is shut."
+
+msgid "council.template.event_c0_34q_sign.any.0.text"
+msgstr "The Steward finds you the place. You sign at the bottom, under the dot, and write the date. A man on a good horse takes it after her, with a receipt for her to put her name to. The receipt is back within the week, signed. In the corner, very small, she has written the hour at which it reached her, and that the seal was not damaged."
+
+msgid "council.template.event_c0_34qa_away.any.0.text"
+msgstr "She rules a line under it. Carried forward, she writes, which is what one puts when a page is full. She goes out by the side door, and the list goes with her. Later, when the Steward comes to clear the table, she finds that the pen has been left behind."
+
+msgid "council.template.event_c0_34qa_cost.any.0.text"
+msgstr "She asks for the figure. Nobody has one, so she works it out herself, there at the table, and the council waits. It comes to a good deal. She writes it in, and signs, and turns the list round so that you may check it. Four thousand of it can be paid at once, she says. For the rest she supposes that there is a room. The Steward goes down with her, and does not come up again that day."
+
+msgid "council.template.event_c0_34qa_stay.any.0.text"
+msgstr "She considers it. A space is not a figure, she says, but one may leave it if one writes down why. She writes something beside it, very small, and blots it, and does not show you. Then she rolls up the list, and asks the Steward what has been done about the linen. The Steward has been waiting to tell her that since the morning she left."
+
+msgid "council.template.event_c0_34qh_away.any.0.text"
+msgstr "She rules a line under it. Carried forward, she writes, which is what one puts when a page is full. She goes out by the side door, and the list goes with her. Later, when the Steward comes to clear the table, she finds that the pen has been left behind."
+
+msgid "council.template.event_c0_34qh_cost.any.0.text"
+msgstr "She asks for the figure. Nobody has one, so she works it out herself, there at the table, and the council waits. It comes to a good deal. She writes it in, and signs, and turns the list round so that you may check it. Four thousand of it can be paid at once, she says. For the rest she supposes that there is a room. The Steward goes down with her, and does not come up again that day."
+
+msgid "council.template.event_c0_34qh_stay.any.0.text"
+msgstr "She considers it. A space is not a figure, she says, but one may leave it if one writes down why. She writes something beside it, very small, and blots it, and does not show you. Then she rolls up the list, and asks the Steward what has been done about the linen. The Steward has been waiting to tell her that since the morning she left. A man goes across the square to take the wax off the door. She would like it kept, she says. It is in the list."
+
+msgid "council.template.event_c0_34qs_away.any.0.text"
+msgstr "She rules a line under it. Carried forward, she writes, which is what one puts when a page is full. She goes out by the side door, and the list goes with her. Later, when the Steward comes to clear the table, she finds that the pen has been left behind."
+
+msgid "council.template.event_c0_34qs_cost.any.0.text"
+msgstr "She asks for the figure. Nobody has one, so she works it out herself, there at the table, and the council waits. It comes to a good deal. She writes it in, and signs, and turns the list round so that you may check it. Four thousand of it can be paid at once, she says. For the rest she supposes that there is a room. The Steward goes down with her, and does not come up again that day."
+
+msgid "council.template.event_c0_34qs_stay.any.0.text"
+msgstr "She considers it. A space is not a figure, she says, but one may leave it if one writes down why. She writes something beside it, very small, and blots it, and does not show you. Then she rolls up the list, and asks the Steward what has been done about the linen. The Steward has been waiting to tell her that since the morning she left."
+
+msgid "council.template.event_c0_34s_cloak.any.0.text"
+msgstr "The guard carries it up. Edgar waits to see whether anything will come down, and nothing does, so he turns the led horse round, which takes some time in that yard. He is sorry, he tells it. At supper the boy has the cloak on. He asks whether his father was well, and nobody had thought to ask. That night your brother's banner leaves its camp."
+
+msgid "council.template.event_c0_34s_horse.any.0.text"
+msgstr "Aymer comes down with a book under his arm, and puts on the cloak, which is too long for him. He says goodbye to the guard first. Edgar holds the stirrup. It was decently done, he tells the horse. Then he turns round, and tells you as well. They go out at the gate at a walk. That night there are no fires on the Harrow side, and in the morning there are cattle on the road. Your brother's banner leaves its camp the same day. He has nothing left now to wait for."
+
+msgid "council.template.event_c0_34sg_cloak.any.0.text"
+msgstr "The guard carries it up. The old man waits to see whether anything will come down, and nothing does. He asks you whether the boy still will not eat onions. You do not know. It does not matter, he says. He makes sure of the straps on the saddlebags, and turns the led horse round. At supper Aymer has the cloak on. That night your brother's banner leaves its camp."
+
+msgid "council.template.event_c0_34sg_horse.any.0.text"
+msgstr "The Steward counts it out on the mounting block, while they get him into the saddle. It is two thousand, less one. The old man turns out his own pockets and makes it good. They go out at the gate at a walk, and the cloak reaches nearly to the stirrups. Your brother's banner leaves its camp the same day. He has nothing left now to wait for, and no spoons."
+
+msgid "council.template.event_c0_34sh_cloak.any.0.text"
+msgstr "The guard carries it up. The old man waits to see whether anything will come down, and nothing does. He asks you whether the boy still will not eat onions. You do not know. It does not matter, he says, and turns the led horse round. At supper Aymer has the cloak on. That night your brother's banner leaves its camp."
+
+msgid "council.template.event_c0_34sh_horse.any.0.text"
+msgstr "Aymer comes down with a book under his arm, and puts on the cloak, which is too long for him. He says goodbye to the guard first. The old man gets him into the saddle, as he must have done when the boy was four, and forgets to let go of his foot. They go out at the gate at a walk. The letter is kept to the word. By morning there is a gap in the line of fires over there, and a whole house is on its way home. Your brother's banner leaves its camp the same day. He has nothing left now to wait for."
+
+msgid "council.template.event_c0_34t_away.any.0.text"
+msgstr "He nods. He had thought so, he says, but one ought to ask. He folds the table himself, and the servant takes the stools. Halfway across the field he turns round, and you both wait. It is only that the grass is wet, and he wanted to tell you not to stand about in it."
+
+msgid "council.template.event_c0_34t_half.any.0.text"
+msgstr "He sits down. For a while neither of you can think of anything to say, and you both look at the grass. Then he says that he will want the mornings. You had thought that he would want more. It is written out on the folding table, and the wind takes the first copy. Your daughter hears of it that evening. She asks which half."
+
+msgid "council.template.event_c0_34t_home.any.0.text"
+msgstr "He wants to be sure that he has heard you. Nobody? Nobody. He takes out his book and looks at it, and does not seem to know what it is for now. Then he folds up the table. One of the legs sticks, and you hold it while he pushes. By evening both camps are taking down their tents, and men who have been watching each other for a month are lending each other mallets. Your brother goes home. He does not come to court again, and nobody told him to stay away."
+
+msgid "council.template.event_c0_34v_block.any.0.text"
+msgstr "The boots will not go on again, and it is raining, so he goes out in his stockings after all. The Steward has the sheet with what he said about the lords, and about their men. He asks her whether it is all there. It does not take long. Somebody has to tell Aymer, and the council looks at its hands for some time before it is settled who."
+
+msgid "council.template.event_c0_34v_border.any.0.text"
+msgstr "It is a plain brown horse, and he thanks the groom for it by name. Hale's men ride with him as far as the stone. He gets down there, which is not necessary, and walks across, and gets up again on the other side. It looks just the same, he is heard to say. After a month there is a letter, with somebody else's arms on the wax. It is mostly about the food."
+
+msgid "council.template.event_c0_34v_cell.any.0.text"
+msgstr "He is given the one with the window. The boots are sent down to him, and he stands them side by side against the wall, and does not put them on. The council sits down again. His own chair was carried out in the first week of the war, and nobody can remember where to. In the afternoon he sends up to ask whether he might have a candle. He has it before dark."
+
+msgid "council.template.event_c0_34va_block.any.0.text"
+msgstr "Aymer does not say anything. He holds his father's arm as far as the stairs, and there the guard has to ask him for it. In the morning it is raining. Your brother goes out in his stockings, with the small boots in his hand. He asks the Steward to see that the boy gets them back, because it is cold, and he will want them."
+
+msgid "council.template.event_c0_34va_border.any.0.text"
+msgstr "Aymer has his own boots back, and Captain Hale has found your brother a pair that fits. The boy asks whether he may ride with him as far as the stone. They both get down there, and stand and talk for a while, and nobody hears what about. Aymer is slow on the way home. The guard does not hurry him, because he is not anybody's to guard any more."
+
+msgid "council.template.event_c0_34va_cell.any.0.text"
+msgstr "He is given the one with the window, and the small boots stand on the sill. Aymer is told that he may go now wherever he likes. He thinks about it. Then he asks the guard who plays chess whether he has the watch down there as well. He has, as it happens, on Thursdays."
+
+msgid "council.template.event_c0_34vn_answer.any.0.text"
+msgstr "She nods, as she does at an order. She asks which way it is, and then she remembers, and goes. Captain Hale does not move from the wall. He taught her to walk like that, he says, to nobody in particular. The sentry is still in the doorway with the sword. He asks whether he should put it with the others, and it is some time before anybody tells him."
+
+msgid "council.template.event_c0_34vn_near.any.0.text"
+msgstr "It is a small house, with two rooms and a well, where the sexton used to live. It will do, she says. She has brought nothing with her, so there is nothing to carry. After some weeks the path to the north gate has been weeded, and three of the stones there have been set straight. None of them is her mother's. That one was straight already."
+
+msgid "council.template.event_c0_34vn_told.any.0.text"
+msgstr "She looks at you, for the first time since she came in. Yes, she says. You ought. Nobody adds anything to that. The sentry is still holding the sword, and Captain Hale takes it from him, so that he can go. In the evening there is a light on the north side of the churchyard, and two people there. The sexton, who had wanted to lock up, goes round by the other gate."
+
+msgid "council.template.event_c0_35_door.any.0.text"
+msgstr "It sticks a little, as it always has. You know how to lift it."
+
+msgid "council.template.event_c0_35n_door.any.0.text"
+msgstr "You hear it close behind you. She has not let it slam."
+
+msgid "council.template.event_c0_35s_cloak.any.0.text"
+msgstr "It is a better cloak than any that you own. The coach waits until you have sat down before it moves."
+
 msgid "council.template.event_c0_36_council.any.0.text"
 msgstr "He says it again in the morning, standing up, to a room that had come to hear about the price of oats, and he says it rather well. Lady Corina looks for something in her glove. Lord Edgar asks whether this means that he can go home. Afterwards your brother stops beside your chair, and says that it was easier with the candle."
 
@@ -3618,7 +3834,7 @@ msgid "council.template.event_c0_38g_give_name.any.0.text"
 msgstr "The weights are cast within the week, with your seal on the one side and a sheaf on the other. The warden has the old ones tried against them, in front of everybody. The old ones turn out to have been honest to within a barleycorn. Nobody says that this had ever been in doubt."
 
 msgid "council.template.event_c0_38s_quiet.any.0.text"
-msgstr "The Marshal writes it down. It is a good word for a report, and he uses it twice. The Chaplain asks whether he may be excused from the rest of the council. He walks home by the river, although it is the longer way. It is quiet there as well."
+msgstr "One of the captains writes it down. It is a good word for a report, and he uses it twice. The Chaplain asks whether he may be excused from the rest of the council. He walks home by the river, although it is the longer way. It is quiet there as well."
 
 msgid "council.template.event_c0_38s_read_names.any.0.text"
 msgstr "It does not take as long as you expected. The Chaplain reads them slowly all the same, household by household, and where nobody was left who could give him a name he reads the name of the field. You sit at the front. Nobody looks at you. After a time you notice how much trouble they are taking over it."
@@ -3698,10 +3914,19 @@ msgstr "She waits a moment, in case there is something you would like changed. T
 msgid "council.template.event_c0_40th_next.any.0.text"
 msgstr "She waits a moment, in case there is something you would like changed. Then she puts it with the other one."
 
+msgid "council.template.event_c0_40to_next.any.0.text"
+msgstr "She waits a moment, in case there is something you would like changed. Then she puts it with the other one."
+
+msgid "council.template.event_c0_40tp_next.any.0.text"
+msgstr "She waits a moment, in case there is something you would like changed. Then she puts it with the other one."
+
 msgid "council.template.event_c0_40tr_next.any.0.text"
 msgstr "She waits a moment, in case there is something you would like changed. Then she puts it with the other one."
 
 msgid "council.template.event_c0_40tu_next.any.0.text"
+msgstr "She waits a moment, in case there is something you would like changed. Then she puts it with the other one."
+
+msgid "council.template.event_c0_40tv_next.any.0.text"
 msgstr "She waits a moment, in case there is something you would like changed. Then she puts it with the other one."
 
 msgid "council.template.event_c0_40vf_next.any.0.text"
@@ -4261,6 +4486,126 @@ msgstr "She looks at the seal for some time. It is a very good copy, she says. S
 
 msgid "council.template.event_war_05_spend.any.0.text"
 msgstr "The lid goes back, and it is all new, as she said, and there is a great deal of it. By the end of the week it is in every tavern on the western road. A thing like that cannot be put back in its box, Quill says, and he does not only mean the money."
+
+msgid "council.template.lesson_aid.any.0.text"
+msgstr "Custom allows an aid on a few occasions, and once for each. Asked for any other reason it brings the same gold, and every house holds it against you."
+
+msgid "council.template.lesson_church_policy.any.0.text"
+msgstr "A gift to the church costs gold and wins its regard; a tithe brings gold and loses it. That regard drifts back toward the middle over the years, so neither the thanks nor the grudge lasts for ever."
+
+msgid "council.template.lesson_dismiss.any.0.text"
+msgstr "They have been paid up to today, and that is one bill less every month. You can hire them again, but you would pay the whole price once more and wait for them to come."
+
+msgid "council.template.lesson_drill.any.0.text"
+msgstr "The drill shows in the army's quality, and it wears off a little every month. The villages do not love it, so I would wait until the figure has sunk before we do it again."
+
+msgid "council.template.lesson_dues_forgive.any.0.text"
+msgstr "The debt is struck out, and they think better of you for it. A house that thinks ill of you keeps back part of its dues, so mind how this one regards you from now on."
+
+msgid "council.template.lesson_dues_press.any.0.text"
+msgstr "They have paid what they could, and they will remember being pressed. A house that thinks ill of you keeps back part of its dues, so if nothing else changes, the debt will grow again."
+
+msgid "council.template.lesson_envoys.any.0.text"
+msgstr "While this stands, the crown's legitimacy and the realm's chivalry both gain a little every month. It adds up over years."
+
+msgid "council.template.lesson_faction_negotiate.any.0.text"
+msgstr "What they were given is a law now, and the couriers carry it out like any other. Those who wanted only that will cool. But the whole realm has seen the crown give way, and that costs some of its name."
+
+msgid "council.template.lesson_faction_split.any.0.text"
+msgstr "They are one member fewer, and weaker by whatever that one brought them. Their leader knows whose gold it was, and will hold it against you."
+
+msgid "council.template.lesson_goods_buy.any.0.text"
+msgstr "The factor puts his own share on top of the price, so this is the dear way to fill the stores. Keep it for a month when there is no other."
+
+msgid "council.template.lesson_goods_sell.any.0.text"
+msgstr "The more the factor has lying with him, the less he pays, and his price recovers as he sells it on. A little every month brings more than a great deal at once."
+
+msgid "council.template.lesson_goods_to_people.any.0.text"
+msgstr "It came out of your own barns, and the crown's stores are untouched. The more goods the factor has lying with him, the less a gift is worth, so let him sell some on before you give again."
+
+msgid "council.template.lesson_goods_to_town.any.0.text"
+msgstr "It came out of your own barns, and it lies in that town now as stores for the army. The regiments that draw on the town can live on it."
+
+msgid "council.template.lesson_grain_ration.any.0.text"
+msgstr "Rationing makes the stores last longer, and the people are less content for it. Opening the stores feeds them at once and leaves less for the winter. Either way, look at the stores again before the harvest."
+
+msgid "council.template.lesson_granary.any.0.text"
+msgstr "The goods that came with it are in the stores already, and it gives them only this once. If the stores go on falling, buy grain or change the grain law."
+
+msgid "council.template.lesson_guild_charter.any.0.text"
+msgstr "Chartered guilds teach their crafts, and the realm's learning grows a little every month for it. It adds up over years, so do not judge it by this one."
+
+msgid "council.template.lesson_hire.any.0.text"
+msgstr "They come to the capital by themselves, and nobody is taken from your villages for them. They have a captain of their own, so they need no lord to march. But they draw three times a common soldier's pay, wherever they stand. If it is owing, the captain writes once, and if you still cannot pay they go and do not come back."
+
+msgid "council.template.lesson_justice_severity.any.0.text"
+msgstr "Harder courts bring unrest down, and contentment with it; gentler ones raise them both. It is felt once, when the courier arrives, and not again every month."
+
+msgid "council.template.lesson_law.any.0.text"
+msgstr "A law binds a place only once the courier has reached it, and until then the old one holds there. The page of the laws shows which places have it."
+
+msgid "council.template.lesson_loan.any.0.text"
+msgstr "When the term is up, the whole sum leaves the treasury at once, with the lender's gift on top. If the gold is not there, he takes it out of what you pledged."
+
+msgid "council.template.lesson_manor_build.any.0.text"
+msgstr "It is paid for now, and it brings nothing until it is finished. After that it works every month without another word from you."
+
+msgid "council.template.lesson_manor_buy.any.0.text"
+msgstr "A manor of the crown's pays its tax into your own purse and not the treasury. What stands on it is yours too, and you may build more."
+
+msgid "council.template.lesson_march.any.0.text"
+msgstr "If you are not near them the order goes by courier, and they set out on the day it reaches them. They eat what they carry and what the supply line brings, so look at their supplies before you send them far."
+
+msgid "council.template.lesson_no_havoc.any.0.text"
+msgstr "The countryside will grow a little calmer each month. The men lose their plunder by it, and their morale is lower while the rule stands."
+
+msgid "council.template.lesson_own_gold.any.0.text"
+msgstr "Your own gold pays the crown's bills now, and it will not come back to you. The men's pay falls due again next month, so this has bought time and no more."
+
+msgid "council.template.lesson_patronage.any.0.text"
+msgstr "The realm's learning grows a little every month the crown pays for it. It adds up over years, so do not judge it by this one."
+
+msgid "council.template.lesson_protect_church.any.0.text"
+msgstr "The church's regard rises a little each month our host keeps to this. It is slow work, so do not look for much of it this month."
+
+msgid "council.template.lesson_protect_women.any.0.text"
+msgstr "The villages will be a little more content each month the host keeps to this. The men chafe at it, and their morale is a little lower while it stands."
+
+msgid "council.template.lesson_recruit.any.0.text"
+msgstr "Their gear is paid for, and they gather over the days to come, out of the people of that province. Their pay is another matter: it falls due every month from now on, and it is higher in the field than at home."
+
+msgid "council.template.lesson_relief.any.0.text"
+msgstr "The gold has gone to people who had none, and they know who gave it. It cannot be granted again for {months_as_months}, so if they are in trouble before then, it will have to be met some other way."
+
+msgid "council.template.lesson_road.any.0.text"
+msgstr "It was paid for from your own purse, not the treasury. The crown's manors in that province bring you more tax every month from now on, so the gold comes back, but slowly."
+
+msgid "council.template.lesson_seat.any.0.text"
+msgstr "The chair has a voice again from today, and its salary leaves the treasury every month. Whoever was passed over for it will remember that."
+
+msgid "council.template.lesson_send_home.any.0.text"
+msgstr "They walk home by themselves, and then take no order from you until you summon them again. Each spring their free days are counted afresh, but only for men who are at home by then."
+
+msgid "council.template.lesson_spy.any.0.text"
+msgstr "He writes when he has got there, and you will find his letter among the missives. Some places are harder to look into than others, so take his figures for an estimate, and mind the day he wrote them."
+
+msgid "council.template.lesson_summon.any.0.text"
+msgstr "The letter has to ride there first, and they answer on the day it comes. How many they send depends on how they regard you. For the first weeks their own house pays them, and after that you do."
+
+msgid "council.template.lesson_tariff_rate.any.0.text"
+msgstr "The tariff is taken on what the towns trade, so a busy town pays most of it. It begins in a province once the courier has been there."
+
+msgid "council.template.lesson_tax_rate.any.0.text"
+msgstr "The new rate counts in a province once the courier has reached it, and you will see it in the gold at the month's end. While the rate stands high, unrest climbs every month, so watch the two together."
+
+msgid "council.template.lesson_tournaments.any.0.text"
+msgstr "The knights will be seen, and chivalry grows a little every month the lists are open. It adds up over years, so do not judge it by this one."
+
+msgid "council.template.lesson_wall.any.0.text"
+msgstr "It is no wall until the masons are done, and that is months away. A wall with no regiment behind it does not hold, so have one there before the enemy comes."
+
+msgid "council.template.lesson_whispers.any.0.text"
+msgstr "My people have answered the worst of the talk, and the crown's legitimacy is a little better for it. It is slow to win: give a faction all it asks, and you lose more of it than I bring back in one go."
 
 msgid "council.template.outcome_build_economic.any.0.text"
 msgstr "Surveyors and masons are engaged; work begins."
@@ -4950,6 +5295,9 @@ msgstr "the clerk struck {path} ({why})"
 msgid "court.effect"
 msgstr "{what} {num}"
 
+msgid "court.effect_house_home"
+msgstr "House {house} goes home, with its land and its men"
+
 msgid "court.effect_law"
 msgstr "{law_label} {was} → {value}"
 
@@ -4980,6 +5328,22 @@ msgstr "{items}"
 #. a typed order's ledger (OrderPipeline): the order's notes, then what it did
 msgid "court.ledger_line"
 msgstr "{notes} — {line}"
+
+msgid "court.lesson.displeased"
+msgstr "{character} thinks worse of you for it."
+
+msgid "court.lesson.down"
+msgstr "{field_lower} down {num}"
+
+#. what a minister says his king's order has moved (OrderLessons); items: council.lesson.up / .down
+msgid "court.lesson.moved"
+msgstr "So far this has moved: {items}."
+
+msgid "court.lesson.pleased"
+msgstr "{character} thinks better of you for it."
+
+msgid "court.lesson.up"
+msgstr "{field_lower} up {num}"
 
 msgid "data.action.aid_ask.label"
 msgstr "Ask the houses for an aid"
@@ -5626,6 +5990,469 @@ msgstr "Pursuit"
 msgid "data.battle_task.retreat.label"
 msgstr "Withdraw"
 
+msgid "data.book.archers.lines"
+msgstr "Against infantry: attack {foot_attack_signed}%, defence {foot_defence_signed}%|Against heavy infantry: attack {plate_attack_signed}%|Against cavalry: attack {horse_attack_signed}%, defence {horse_defence_signed}%"
+
+msgid "data.book.archers.rule"
+msgstr "They do their work from the second line, over the heads of your own front, and lose nobody while that front stands. Put them in front only when you have nobody else. They are at their best against slow foot. Plate turns some of the arrows, and horse who reach them ride them down."
+
+msgid "data.book.archers.title"
+msgstr "Archers"
+
+msgid "data.book.armour.history"
+msgstr "A full field armour of steel weighed about 20 to 25 kg, spread over the whole body. A man in one that fitted could run, and get on a horse without help. The crane that hoisted knights into the saddle is a later story."
+
+msgid "data.book.armour.lines"
+msgstr "Arms and armour for one man: infantry {foot_gold} gold, archers {bow_gold}, heavy infantry {plate_gold}|For a horseman, with his horse: {horse_gold} gold"
+
+msgid "data.book.armour.rule"
+msgstr "What a soldier wears is paid for once, when he is raised. It outlives him. When a unit has lost men, the first recruits you send take the gear they left, so filling up an old unit is cheaper than raising a new one."
+
+msgid "data.book.armour.title"
+msgstr "Armour"
+
+msgid "data.book.artillery.history"
+msgstr "Mons Meg, the great gun in Edinburgh Castle, weighs six tonnes and could throw a stone of 150 kg as far as 3.2 km. The oxen that pulled it could hardly manage 5 km in a day."
+
+msgid "data.book.artillery.lines"
+msgstr "Against heavy infantry: attack {plate_attack_signed}%|Against cavalry: attack {horse_attack_signed}%, defence {horse_defence_signed}%|On the march: {gun_km} km a day"
+
+msgid "data.book.artillery.rule"
+msgstr "For now this means the bombard: a short, fat gun that throws stone balls. Its real work is walls. In the field the guns stand behind the line, and they shoot straight, so leave a lane between your own units. They are the slowest thing on the road, and lost quickly once an enemy reaches them."
+
+msgid "data.book.artillery.title"
+msgstr "Guns"
+
+msgid "data.book.axemen.lines"
+msgstr "Against infantry: attack {foot_attack_signed}%|Against cavalry: attack {horse_attack_signed}%, defence {horse_defence_signed}%|Days to raise: axemen {axe_days}, infantry {foot_days}"
+
+msgid "data.book.axemen.quote"
+msgstr "An axeman, home from the war, cut down the reeve's pear tree. He said it was habit. Fined."
+
+msgid "data.book.axemen.rule"
+msgstr "Send them at foot. Nothing else a man can carry opens a shield wall like an axe, and they are quicker to raise than most. They have no long weapon, so horse ride through them, and archers thin them on the way in."
+
+msgid "data.book.axemen.title"
+msgstr "Axemen"
+
+msgid "data.book.breaking.quote"
+msgstr "Ask anybody and he was the last to run. I was about the ninth."
+
+msgid "data.book.breaking.rule"
+msgstr "A unit whose morale falls to {breaks_at} stops fighting by itself and runs, and no order brings it back into that battle. For {apart_as_days} afterwards it enters no other. Your side has lost once half the units it brought have broken. On the map a warning mark round a strength bar says that one of your units is close to it."
+
+msgid "data.book.breaking.title"
+msgstr "Breaking and running"
+
+msgid "data.book.candles.history"
+msgstr "Churches in medieval England burned so much beeswax that the trade in it reached from the country behind Novgorod to Lisbon."
+
+msgid "data.book.candles.lines"
+msgstr "Each chapel: candles {candles} a month|Each chapel: the Church {church_figure_tenths} a month"
+
+msgid "data.book.candles.quote"
+msgstr "Snow up to the window sill. One candle for the night office. More wrong notes than usual."
+
+msgid "data.book.candles.rule"
+msgstr "Good candles are beeswax, and beeswax is dear. Wax money is what somebody pays a church or a monastery so that candles burn there. In your realm the candles come from the chapels, and the Church thinks well of a crown that builds them."
+
+msgid "data.book.candles.title"
+msgstr "Candles and wax money"
+
+msgid "data.book.cavalry.lines"
+msgstr "Against archers: attack {bow_attack_signed}%, defence {bow_defence_signed}%|Against infantry: attack {foot_attack_signed}%, defence {foot_defence_signed}%|Against heavy infantry: attack {plate_attack_signed}%, defence {plate_defence_signed}%"
+
+msgid "data.book.cavalry.rule"
+msgstr "At its best against men who cannot stop it: archers, gunners, axemen, militia. Infantry standing its ground can. After a charge the riders need {rest_as_days} to form up before they charge again."
+
+msgid "data.book.cavalry.title"
+msgstr "Cavalry"
+
+msgid "data.book.chapel.lines"
+msgstr "Chapel: the Church {church_figure_tenths} a month, candles {candles} a month|Abbey: the Church {abbey_figure_tenths} a month"
+
+msgid "data.book.chapel.rule"
+msgstr "It gives a manor a priest of its own. For each one the Church thinks a little better of the crown, month after month, and the chapel also makes candles. An abbey can be built only where a chapel stands."
+
+msgid "data.book.chapel.title"
+msgstr "The chapel"
+
+msgid "data.book.charge.lines"
+msgstr "Attack {strike_signed}%, defence {guard_signed}%|Against foot advancing: attack {advancing_signed}%|Against foot closed up and holding: attack {closed_signed}%"
+
+msgid "data.book.charge.quote"
+msgstr "Lances given out, sixty. Lances handed in, eleven. I have stopped asking about the rest. One of them had a hen tied to it."
+
+msgid "data.book.charge.rule"
+msgstr "Horse go straight at the front in a wedge. They need no gap for it, so a charge can be ordered in any field battle. Men walking toward them suffer most, and so do archers. Foot who have closed up shield to shield do not. Afterwards the riders take {rest_as_days} to form up again."
+
+msgid "data.book.charge.title"
+msgstr "The charge"
+
+msgid "data.book.chief_good.lines"
+msgstr "To grain: {grain_gold} gold, in full after {grain_wait_as_months}|To sheep: {sheep_gold} gold, in full after {sheep_wait_as_months}|To vines: {vine_gold} gold, in full after {vine_wait_as_months}"
+
+msgid "data.book.chief_good.quote"
+msgstr "Vines planted on the south side. Brother Anselm goes out every morning to look at them."
+
+msgid "data.book.chief_good.rule"
+msgstr "Each manor works at one thing, and the land decides what it can be. You can turn a manor of your own to something else. It costs gold, and patience too: in the first month it gives nothing of the new good, and it takes time to reach the full amount."
+
+msgid "data.book.chief_good.title"
+msgstr "A manor's chief good"
+
+msgid "data.book.church_policy.lines"
+msgstr "Endow: treasury {given_signed}, the Church {thanks_signed}|Tithe: treasury {taken_signed}, the Church {grudge_signed}"
+
+msgid "data.book.church_policy.quote"
+msgstr "The king's clerk came to count our spoons. He counted them very politely."
+
+msgid "data.book.church_policy.rule"
+msgstr "Give, or take. An endowment costs your treasury and the Church thinks better of you. A tithe on the Church does the reverse. Either is counted once, as the order reaches each province, and not every month. Left alone, the Church's opinion of you drifts slowly back to the middle."
+
+msgid "data.book.church_policy.title"
+msgstr "Church policy"
+
+msgid "data.book.closed_up.lines"
+msgstr "Attack {strike_signed}%, defence {guard_signed}%|A charge or a volley against them: attack {blunted_signed}%|Struck from the side: {left}% of their strength left"
+
+msgid "data.book.closed_up.quote"
+msgstr "I had my nose against Perrin's back from noon until it got dark. He had been eating onions."
+
+msgid "data.book.closed_up.rule"
+msgstr "Foot stand shield to shield and wait. They are the hardest to break and hurt the enemy least, so choose it to hold a place or to win time. A charge or a volley does little to them. A blow from the side does more to them than to any other foot."
+
+msgid "data.book.closed_up.title"
+msgstr "Closing up"
+
+msgid "data.book.crown_manors.lines"
+msgstr "With a road: tax {road_signed}%|Sold back to its old house: {sold}% of its worth"
+
+msgid "data.book.crown_manors.quote"
+msgstr "The king's pear orchard. Pears, 3 baskets. Last year, 9. The gardener looks well."
+
+msgid "data.book.crown_manors.rule"
+msgstr "The manors your own house holds. Their tax goes to your purse, and nobody takes a share of it. Where you control the province too, you choose the work and the buildings. You begin with the capital's province and no other. A road through a province makes your manors there pay more. If you sell one back, you get less than it is worth."
+
+msgid "data.book.crown_manors.title"
+msgstr "The crown's own manors"
+
+msgid "data.book.duel.lines"
+msgstr "The winner's side: morale {won_signed}|The loser's side: morale {lost_signed}|Turning a challenge down: morale {refused_signed}"
+
+msgid "data.book.duel.quote"
+msgstr "They missed each other twice. By then we had stopped cheering and were eating."
+
+msgid "data.book.duel.rule"
+msgstr "One man from each side, before the battle, with both armies watching. He must be a noble who commands a unit there. The king never rides himself. Skill at arms counts for most, then boldness and health, and the loser may be thrown, wounded, taken or killed. Turning a challenge down costs your men some heart and you some of your name."
+
+msgid "data.book.duel.title"
+msgstr "Single combat"
+
+msgid "data.book.dues.lines"
+msgstr "Owed: {share}% of a house's tax|Kept back out of dislike: {most}% of the dues at most|Pressed for payment: the house's regard {pressed_signed}"
+
+msgid "data.book.dues.quote"
+msgstr "Dues received in full, in cheese. I do not know what a cheese is worth. I have asked."
+
+msgid "data.book.dues.rule"
+msgstr "The share of its tax that each of the other houses owes the crown. A house that thinks well of you pays all of it. One that does not keeps some back, and more the less it likes you. What it keeps is written down as owing. Press for it, and the house will remember. Forgive it, and the house will remember that too."
+
+msgid "data.book.dues.title"
+msgstr "Dues"
+
+msgid "data.book.flanked.lines"
+msgstr "Foot guarding their flanks: {guarded}% left|Foot advancing: {advancing}% left|Foot closed up and holding: {closed}% left|Horse and archers: {others}% left"
+
+msgid "data.book.flanked.quote"
+msgstr "The men on our left stopped shouting. I should have run then."
+
+msgid "data.book.flanked.rule"
+msgstr "Units fight in pairs. When the pair beside yours is broken, the enemy left standing there can turn and hit your men from the side, and they no longer fight at full strength. How much is left depends on their tactic. Think of who stands beside a unit before you think of who stands in front of it."
+
+msgid "data.book.flanked.title"
+msgstr "Struck from the side"
+
+msgid "data.book.grain_policy.lines"
+msgstr "Ration: contentment {ration_signed}, once|Open the stores: contentment {open_signed}, stores {stores_signed}, once"
+
+msgid "data.book.grain_policy.quote"
+msgstr "Stores opened. One man queued twice, the second time with a limp."
+
+msgid "data.book.grain_policy.rule"
+msgstr "Three choices. Leave grain to the market, and the crown does nothing. Ration it, and the province where your court sits eats half as much from the stores, but people like you less for it. Open the stores, and people get grain and think better of you. That happens once, as the order reaches each province, and the stores are poorer by it."
+
+msgid "data.book.grain_policy.title"
+msgstr "Grain policy"
+
+msgid "data.book.granary.lines"
+msgstr "Output {output_signed}%|Grain in the stores {grain_signed} a month|Goods the crown can sell: {sells} gold more a month of each kind"
+
+msgid "data.book.granary.quote"
+msgstr "Rats again. Two cats bought, at a penny each. Cats now in the granary: one."
+
+msgid "data.book.granary.rule"
+msgstr "For a manor that grows food. It sends grain to the realm's stores, and with room to keep things the crown can sell more of its goods each month. It does not save a bad harvest: in a lean year the fields still give less."
+
+msgid "data.book.granary.title"
+msgstr "Granary"
+
+msgid "data.book.guild_charter.lines"
+msgstr "Granted: Renaissance {learning_signed} a month"
+
+msgid "data.book.guild_charter.rule"
+msgstr "A paper with your seal that lets the trades of a town run their own affairs. The crown gives up a little of its say. In return the crafts are taught better, and your realm's Renaissance grows month by month. When a party at court has had enough of war, the charter is what it asks for."
+
+msgid "data.book.guild_charter.title"
+msgstr "The guild charter"
+
+msgid "data.book.guilds.history"
+msgstr "In London the girdlers were forbidden to work at night in 1344. Five years later the glovers were forbidden to sell by candlelight, because in that light nobody can tell good leather from bad."
+
+msgid "data.book.guilds.lines"
+msgstr "The most they can lend: {stock} gold|Paid back after {term_as_months}|They stop lending when the guildmaster's opinion of you is below {floor_signed}"
+
+msgid "data.book.guilds.rule"
+msgstr "The masters of the town trades, and somebody to borrow from when the houses will not lend. They take the income of a town as their security. What you have borrowed they cannot lend again until you pay it back. They deal with you only while their guildmaster does not think too badly of you."
+
+msgid "data.book.guilds.title"
+msgstr "Guilds"
+
+msgid "data.book.heavy_infantry.lines"
+msgstr "Against cavalry: attack {horse_attack_signed}%, defence {horse_defence_signed}%|Against archers: defence {bow_defence_signed}%|Against artillery: defence {gun_defence_signed}%|On the march: {plate_km} km a day, infantry {foot_km}"
+
+msgid "data.book.heavy_infantry.quote"
+msgstr "Sixteen breastplates back from the river, all of them full of sand. The boys have been shaking it out since Tuesday, and I am sorry to say we are still finding it in the bread."
+
+msgid "data.book.heavy_infantry.rule"
+msgstr "Foot in plate. They hold a line against horse, against arrows and against other foot. They are slow, and everybody who marches with them is slow too. Keep them away from guns, which like nothing better than a thick crowd that cannot hurry."
+
+msgid "data.book.heavy_infantry.title"
+msgstr "Heavy infantry"
+
+msgid "data.book.hungry_gap.history"
+msgstr "In the English poem Piers Plowman, written in the 1300s, Piers lists what he has left to live on until the harvest feast on the first of August: two fresh cheeses, some curds and cream, an oat cake, and two loaves of beans and bran baked for his children."
+
+msgid "data.book.hungry_gap.lines"
+msgstr "Lean year: unrest {unrest_figure_tenths} a month|Lean year: contentment {contentment_figure_tenths} a month"
+
+msgid "data.book.hungry_gap.rule"
+msgstr "The weeks when last year's grain is nearly gone and this year's is not yet cut. The trouble in the valley starts then. Your reign begins in a lean year, which is worse: until the harvest, manors that live by grain, cattle or sheep give only {yield}% of it, and every month the realm grows more restless."
+
+msgid "data.book.hungry_gap.title"
+msgstr "The hungry gap"
+
+msgid "data.book.infantry.lines"
+msgstr "Against cavalry: attack {horse_attack_signed}%, defence {horse_defence_signed}%|Against archers: attack {bow_attack_signed}%|Against axemen: defence {axe_defence_signed}%"
+
+msgid "data.book.infantry.quote"
+msgstr "Shafts are to be ash. Oak is heavy, and by the third day somebody has sawn his short."
+
+msgid "data.book.infantry.rule"
+msgstr "The best arm against horse. When the charge hits them they hold, and hit back. They fear archers, who thin a slow line before it arrives, and axemen, who break up a shield wall."
+
+msgid "data.book.infantry.title"
+msgstr "Infantry"
+
+msgid "data.book.manor.lines"
+msgstr "Room for buildings: {slots}, and {extra} more where there is a town"
+
+msgid "data.book.manor.quote"
+msgstr "Sold, one manor with its pond. The buyer has written to ask about the fish."
+
+msgid "data.book.manor.rule"
+msgstr "The smallest piece of land there is. People live on it, it pays tax, it makes one chief good, and it always belongs to some house. You can buy one in the provinces you control and in those next to them, and a house that likes you asks less. Whoever holds the most manors in a province controls it, and the regiments raised there go with it."
+
+msgid "data.book.manor.title"
+msgstr "The manor"
+
+msgid "data.book.militia.lines"
+msgstr "Against infantry: attack {foot_attack_signed}%, defence {foot_defence_signed}%|Defending walls: {walls_signed}%"
+
+msgid "data.book.militia.quote"
+msgstr "Helmets lent to the town, 60. Helmets returned, 52."
+
+msgid "data.book.militia.rule"
+msgstr "When an enemy sits down before a town that has no soldiers, the townsfolk arm themselves. They do not leave the town, and when the siege is over they go home. You can also raise militia yourself, quickly and at little cost. In the open every other arm beats them. Walls help them as much as they help infantry, so a small town with a wall can surprise you."
+
+msgid "data.book.militia.title"
+msgstr "Militia"
+
+msgid "data.book.mill.history"
+msgstr "In medieval England many tenants had to grind their grain at the lord's mill and leave a share of it there. At St Albans the abbey took people's hand mills away and paved its parlour with the stones. In the rising of 1381 the townsmen dug them up, broke them and shared out the pieces."
+
+msgid "data.book.mill.lines"
+msgstr "Output {output_signed}%|Tax {tax_signed}%|Grain in the stores {grain_signed} a month"
+
+msgid "data.book.mill.quote"
+msgstr "The widow kept a hand mill in her house. Fined two pence, and the mill taken. Fined again the next year. It was the same mill."
+
+msgid "data.book.mill.rule"
+msgstr "For a manor on grain land. The manor turns out more of everything, pays more tax, and sends flour to the realm's stores."
+
+msgid "data.book.mill.title"
+msgstr "Mill"
+
+msgid "data.book.pairs.quote"
+msgstr "I could not tell you what the battle was like. I saw one man with a red beard, all morning."
+
+msgid "data.book.pairs.rule"
+msgstr "Two armies do not fight as one crowd. Each unit in your front line fights the enemy unit facing it, and what happens elsewhere on the field does not thin it. Archers and guns behind the line add {support}% of their strength to the fight in front of them, and lose nobody."
+
+#. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
+msgid "data.book.pairs.title"
+msgstr "One against one"
+
+msgid "data.book.palisade.lines"
+msgstr "Palisade: unrest {fence_figure_tenths} a month|Castle: unrest {castle_figure_tenths} a month"
+
+msgid "data.book.palisade.rule"
+msgstr "A ditch and a wooden wall round the yard. The villages sleep better for it, and a castle can be built only where a palisade and a manor house already stand. It will not stop an army. A host that comes to plunder takes as much with the wall as without it."
+
+msgid "data.book.palisade.title"
+msgstr "The palisade"
+
+msgid "data.book.parley.lines"
+msgstr "A truce lasts {truce_as_days}|Paying him: legitimacy {paid_signed}|Leaving the field: legitimacy {left_signed}"
+
+msgid "data.book.parley.quote"
+msgstr "To the enemy's herald, for his trouble: fourpence. One silver cup missing since."
+
+msgid "data.book.parley.rule"
+msgstr "When both lines stand drawn up, the enemy may send a rider first. He asks for gold, or for a truce, or tells your men to leave the field, or offers nothing at all. You can accept, refuse, or make one offer of your own. If you agree, nobody fights. His answer depends on how he rates his chances and on how hungry his men are. You have to be there: while you are away your commander may grant nothing."
+
+msgid "data.book.parley.title"
+msgstr "Talks before battle"
+
+msgid "data.book.plunder.lines"
+msgstr "Allowed: the morale of each unit that follows it {heart_signed}|Allowed, if the whole army follows it: contentment {villages_figure_tenths}, the Church {church_figure_tenths}, legitimacy {name_figure_tenths} a month|Forbidden and done anyway: legitimacy {crime_signed} in that month"
+
+msgid "data.book.plunder.quote"
+msgstr "The soldier said the goose had followed him. The goose was brought in, and followed the reeve. Fined."
+
+msgid "data.book.plunder.rule"
+msgstr "A law of the camp: whether your army may live off the enemy's land. Allow it, and the men are in better heart and feed themselves there. The villages, the Church and your own name pay for it. Forbid it, and a hungry unit may do it all the same. Then it is a crime, and the blame falls on you."
+
+msgid "data.book.plunder.title"
+msgstr "Plunder"
+
+msgid "data.book.quarter.lines"
+msgstr "Give, if the whole army follows it: legitimacy {give_legitimacy_figure_tenths} a month, the Church {give_church_figure_tenths} a month|Refuse, if the whole army follows it: legitimacy {refuse_legitimacy_figure_tenths} a month|Refuse: the morale of each unit that follows it {refuse_morale_signed}"
+
+msgid "data.book.quarter.quote"
+msgstr "Prisoners, 22. Bread at the half ration. From the third day the full ration, because they are mending the wall."
+
+msgid "data.book.quarter.rule"
+msgstr "A law of the camp: whether your army takes a surrender. Give quarter, and an enemy who gives up lives as your prisoner, and you feed him. Refuse it, and nobody can give up to you. They fight on, and a champion who would have been taken in a duel is killed. Your own men go into battle in better heart. A starving town opens its gates only to an army that gives quarter."
+
+msgid "data.book.quarter.title"
+msgstr "Quarter"
+
+msgid "data.book.raid_rear.lines"
+msgstr "Attack {strike_signed}%, defence {guard_signed}%|Against foot guarding their flanks: attack {guarded_signed}%|Against archers loosing in volleys: attack {volley_signed}%"
+
+msgid "data.book.raid_rear.rule"
+msgstr "Horse ride round the enemy and strike from behind. No other tactic hits as hard. They need a way round, though: somebody in the enemy's line must have nobody beside him, and until then they fight where they stand like any other unit. Foot told to guard their flanks blunt it badly."
+
+msgid "data.book.raid_rear.title"
+msgstr "Raiding the rear"
+
+msgid "data.book.ransom.history"
+msgstr "King John II of France was taken in battle in 1356, and his price was set at three million gold crowns. In 1363 one of his sons, held as a hostage until it was paid, ran away. John went back to England as a prisoner, and died there the next spring."
+
+msgid "data.book.ransom.lines"
+msgstr "The price of one man: {base} gold, and {per} more for each point of his wealth|Ransom, if the whole army follows it: legitimacy {custom_figure_tenths} a month|Death, if the whole army follows it: legitimacy {death_figure_tenths} a month"
+
+msgid "data.book.ransom.rule"
+msgstr "A law of the camp: what becomes of the prisoners you take. By custom they go home for money, and the richer the man, the more he is worth. Choose death instead, and nobody goes home for gold any more. Your name suffers for it, and a realm bound by its knights' honour may not choose it."
+
+msgid "data.book.ransom.title"
+msgstr "Ransom"
+
+msgid "data.book.seals.history"
+msgstr "At St Albans, when an abbot was buried, his great seal was brought before the altar and broken with a hammer in front of the people. In 1479 the same was done to a seal of King Joan II of Aragon at his burial."
+
+msgid "data.book.seals.lines"
+msgstr "A rider: {km} km a day on a clear road|His fee: {fee} gold"
+
+msgid "data.book.seals.quote"
+msgstr "A letter came, wet through, and the seal is off. We are asking about."
+
+msgid "data.book.seals.rule"
+msgstr "An order to an army, or a new law, does nothing until a rider has brought it with your seal on it. A law goes to every province by a rider of its own, so the near ones obey first and the far ones go on as before. News comes back to you the same way, and is as old as the ride."
+
+msgid "data.book.seals.title"
+msgstr "Seals and letters"
+
+msgid "data.book.siege.lines"
+msgstr "Infantry defending an open town: {open_signed}%, behind walls: {walls_signed}%, in a citadel: {keep_signed}%|To close one way into a town: {entry} men|Ladders for walls: one day's work for {ladder} men"
+
+msgid "data.book.siege.quote"
+msgstr "The army outside has a cook with a good voice. At night we can hear him."
+
+msgid "data.book.siege.rule"
+msgstr "Time alone does not take a town. It falls when its food is gone, when its last defenders break, or when nobody is left to hold it. You divide the men outside among the roads, the guns, the siege engines and the ladders. An open town can be stormed on any day. Walls first need a breach, or ladders."
+
+msgid "data.book.siege.title"
+msgstr "Siege and storm"
+
+msgid "data.book.tariff.quote"
+msgstr "The carter said that the cloth was for his wife. There were eleven bolts of it. Fined."
+
+msgid "data.book.tariff.rule"
+msgstr "What the crown takes on the goods a town makes. Each point of the rate is {point}% of their worth, every month. Only towns pay it. Villages do not. The guilds dislike any change of the rate, up or down, because they have to price everything again."
+
+msgid "data.book.tariff.title"
+msgstr "The tariff"
+
+msgid "data.book.tax.lines"
+msgstr "Each point above {pivot}: unrest {unrest_figure_tenths} a month|At any level some unrest passes by itself: {passes_figure_tenths} a month"
+
+msgid "data.book.tax.quote"
+msgstr "He told the court that he had four sheep. The fifth came in while he was speaking. Fined."
+
+msgid "data.book.tax.rule"
+msgstr "What every manor pays in gold, by the number of people who live on it. Raise it, and more comes in from every province the order has reached. Above {pivot} the realm grows more restless with every further point. The tax of your own manors is yours. The other houses keep most of theirs and pay you a share. Each change also annoys the Steward, who has to write the rolls again."
+
+msgid "data.book.tax.title"
+msgstr "The tax"
+
+msgid "data.book.volley.lines"
+msgstr "Attack {strike_signed}%, defence {guard_signed}%|Against foot advancing: attack {advancing_signed}%|Against a charge: attack {charge_signed}%"
+
+msgid "data.book.volley.rule"
+msgstr "Archers stand in two long lines and loose together. It hurts most when somebody is walking toward it. If you expect horse, let the archers shoot at will instead: a volley is a poor answer to riders."
+
+msgid "data.book.volley.title"
+msgstr "The volley"
+
+msgid "data.book.vows.history"
+msgstr "At a feast in Lille in 1454 the Duke of Burgundy's knights swore on a pheasant to go on crusade. Some gave up their beds on Saturdays, or meat on Fridays. One swore to fight with his right arm bare, and the duke would not have it."
+
+msgid "data.book.vows.lines"
+msgstr "Chivalry high enough to bind you: cavalry and infantry {knights_figure_tenths}%, archers and guns {bows_figure_tenths}%"
+
+msgid "data.book.vows.quote"
+msgstr "He had sworn not to shave until they were beaten. He lives two doors from me."
+
+msgid "data.book.vows.rule"
+msgstr "A realm that keeps its knights' customs, such as mercy, ransom, holy days and tournaments, gains in Chivalry month by month. Its cavalry and infantry fight better for it, its archers and guns worse. When Chivalry stands high enough, you are bound as well: you may no longer refuse quarter, kill prisoners, or strike an enemy who is not ready."
+
+msgid "data.book.vows.title"
+msgstr "Knights' vows"
+
+msgid "data.book.wagons.lines"
+msgstr "The most a unit can carry: {full_as_days}|Under {low_as_days} of food: morale {hungry_signed} a day|No food: morale {starving_signed} a day"
+
+msgid "data.book.wagons.quote"
+msgstr "Wagon 14 has arrived. Wagon 14 is empty. The driver has a receipt."
+
+msgid "data.book.wagons.rule"
+msgstr "An army eats every day, whether it moves or not. Its food comes by road from one of your towns, and some is lost on the way, so the town has to send more than arrives. An enemy standing near that road cuts it off. A unit short of food loses heart a little every day. With no food at all it loses heart faster, and men begin to leave."
+
+msgid "data.book.wagons.title"
+msgstr "Supply wagons"
+
 msgid "data.building.abbey.label"
 msgstr "Abbey"
 
@@ -5784,18 +6611,27 @@ msgid "data.chapter_arc.half_brother.1.reason"
 msgstr "the king and his brother made their peace"
 
 msgid "data.chapter_arc.half_brother.2.reason"
-msgstr "Duke Tomas was taken for his plot against the crown"
+msgstr "Duke Tomas took up arms against the crown, and was beaten"
 
 msgid "data.chapter_arc.half_brother.3.reason"
-msgstr "nobody of weight stands with Duke Tomas any more"
+msgstr "Duke Tomas was taken for his plot against the crown"
 
 msgid "data.chapter_arc.half_brother.4.reason"
-msgstr "the king gave his brother half of the crown"
+msgstr "Duke Tomas and his friends went home, and nobody was asked where he had been"
 
 msgid "data.chapter_arc.half_brother.5.reason"
-msgstr "Duke Tomas's friends never went further than a petition"
+msgstr "nobody of weight stands with Duke Tomas any more"
 
 msgid "data.chapter_arc.half_brother.6.reason"
+msgstr "the king gave his brother half of the crown"
+
+msgid "data.chapter_arc.half_brother.7.reason"
+msgstr "Duke Tomas took up arms against the crown, and was beaten"
+
+msgid "data.chapter_arc.half_brother.8.reason"
+msgstr "Duke Tomas's friends never went further than a petition"
+
+msgid "data.chapter_arc.half_brother.9.reason"
 msgstr "the king and his brother still stand against each other"
 
 msgid "data.chapter_arc.hungry_crowd.1.reason"
@@ -9664,6 +10500,969 @@ msgstr "the offer went straight to the king"
 msgid "data.chapter_choice.c0_33s.home.label"
 msgstr "Let him go home to his father"
 
+msgid "data.chapter_choice.c0_34.ask.effects.1"
+msgstr "the king had to be let out of a house"
+
+msgid "data.chapter_choice.c0_34.ask.effects.2"
+msgstr "the duke had the king in his house, and opened the gate"
+
+msgid "data.chapter_choice.c0_34.ask.label"
+msgstr "Ask him what he means to do with it"
+
+msgid "data.chapter_choice.c0_34.door.effects.2"
+msgstr "the king came home in a carter's coat"
+
+msgid "data.chapter_choice.c0_34.door.effects.3"
+msgstr "he had waited two nights behind the stables with a second horse"
+
+msgid "data.chapter_choice.c0_34.door.label"
+msgstr "Get out of bed, and walk to the door"
+
+msgid "data.chapter_choice.c0_34.pen.effects.0"
+msgstr "the king signed the crown away at Ashvale"
+
+msgid "data.chapter_choice.c0_34.pen.label"
+msgstr "Give me the pen"
+
+msgid "data.chapter_choice.c0_34a.quiet.effects.0"
+msgstr "the king's men had been asking what each of them was promised"
+
+msgid "data.chapter_choice.c0_34a.quiet.effects.1"
+msgstr "the camp had it from the cooks by supper"
+
+msgid "data.chapter_choice.c0_34a.quiet.label"
+msgstr "Not a word, until I know who is with him"
+
+msgid "data.chapter_choice.c0_34a.shirt.effects.0"
+msgstr "he was sent a civil answer"
+
+msgid "data.chapter_choice.c0_34a.shirt.effects.1"
+msgstr "the king was well, and had sent his regrets"
+
+msgid "data.chapter_choice.c0_34a.shirt.effects.2"
+msgstr "he was answered as a brother, and not as a rebel"
+
+msgid "data.chapter_choice.c0_34a.shirt.label"
+msgstr "Give him a clean shirt, and an answer for my brother"
+
+msgid "data.chapter_choice.c0_34a.show.effects.0"
+msgstr "the army saw the king on his feet"
+
+msgid "data.chapter_choice.c0_34a.show.effects.1"
+msgstr "now everybody has heard that somebody said he was ill"
+
+msgid "data.chapter_choice.c0_34a.show.label"
+msgstr "Let the whole army see me on my feet"
+
+msgid "data.chapter_choice.c0_34b.hale.effects.1"
+msgstr "Captain Hale carries the Marshal's baton"
+
+msgid "data.chapter_choice.c0_34b.hale.effects.2"
+msgstr "he was handed the baton"
+
+msgid "data.chapter_choice.c0_34b.hale.effects.3"
+msgstr "the army had a Marshal again by dinner"
+
+msgid "data.chapter_choice.c0_34b.hale.label"
+msgstr "The baton is yours, Captain"
+
+msgid "data.chapter_choice.c0_34b.leave.effects.1"
+msgstr "nobody was given his baton"
+
+msgid "data.chapter_choice.c0_34b.leave.effects.2"
+msgstr "his baton is still on the table"
+
+msgid "data.chapter_choice.c0_34b.leave.effects.3"
+msgstr "the army has no Marshal, and the enemy has him"
+
+msgid "data.chapter_choice.c0_34b.leave.label"
+msgstr "Leave it where it is. He may want it again"
+
+msgid "data.chapter_choice.c0_34b.strike.effects.2"
+msgstr "his name was struck off in front of his own men"
+
+msgid "data.chapter_choice.c0_34b.strike.effects.3"
+msgstr "there is nothing left for him to go back to"
+
+msgid "data.chapter_choice.c0_34b.strike.effects.4"
+msgstr "he had to stand there and watch it"
+
+msgid "data.chapter_choice.c0_34b.strike.effects.5"
+msgstr "a Marshal who went over was struck off like any other man"
+
+msgid "data.chapter_choice.c0_34b.strike.label"
+msgstr "Strike his name off, in front of the men"
+
+msgid "data.chapter_choice.c0_34bl.harrow.effects.1"
+msgstr "sent home to Harrow"
+
+msgid "data.chapter_choice.c0_34bl.harrow.effects.2"
+msgstr "he was sent home"
+
+msgid "data.chapter_choice.c0_34bl.harrow.effects.3"
+msgstr "a man who went over does not serve the crown again"
+
+msgid "data.chapter_choice.c0_34bl.harrow.label"
+msgstr "Go home to Harrow"
+
+msgid "data.chapter_choice.c0_34bl.oath.effects.1"
+msgstr "he has to answer for having broken his oath"
+
+msgid "data.chapter_choice.c0_34bl.oath.effects.2"
+msgstr "he was taken from the council room to a cell"
+
+msgid "data.chapter_choice.c0_34bl.oath.effects.3"
+msgstr "he was put in a cell for his oath"
+
+msgid "data.chapter_choice.c0_34bl.oath.effects.4"
+msgstr "Ser Brandt is in a cell"
+
+msgid "data.chapter_choice.c0_34bl.oath.effects.5"
+msgstr "his brother is in a cell"
+
+msgid "data.chapter_choice.c0_34bl.oath.effects.6"
+msgstr "an oath to the crown was held to be one"
+
+msgid "data.chapter_choice.c0_34bl.oath.label"
+msgstr "You took an oath. You will answer for it"
+
+msgid "data.chapter_choice.c0_34bl.watch.effects.1"
+msgstr "the king gave him the watch to set"
+
+msgid "data.chapter_choice.c0_34bl.watch.effects.2"
+msgstr "Ser Brandt has his baton again"
+
+msgid "data.chapter_choice.c0_34bl.watch.effects.3"
+msgstr "he was told to set the watch, and nothing else was said"
+
+msgid "data.chapter_choice.c0_34bl.watch.effects.4"
+msgstr "Ser Brandt sets the watch again"
+
+msgid "data.chapter_choice.c0_34bl.watch.effects.5"
+msgstr "a man who went over was given the watch"
+
+msgid "data.chapter_choice.c0_34bl.watch.label"
+msgstr "Nobody has set the watch tonight. See to it"
+
+msgid "data.chapter_choice.c0_34bm.harrow.effects.1"
+msgstr "sent home to Harrow"
+
+msgid "data.chapter_choice.c0_34bm.harrow.effects.2"
+msgstr "he was sent home"
+
+msgid "data.chapter_choice.c0_34bm.harrow.effects.3"
+msgstr "a man who went over does not serve the crown again"
+
+msgid "data.chapter_choice.c0_34bm.harrow.label"
+msgstr "Go home to Harrow"
+
+msgid "data.chapter_choice.c0_34bm.oath.effects.1"
+msgstr "he has to answer for having broken his oath"
+
+msgid "data.chapter_choice.c0_34bm.oath.effects.2"
+msgstr "he was taken from the council room to a cell"
+
+msgid "data.chapter_choice.c0_34bm.oath.effects.3"
+msgstr "he was put in a cell for his oath"
+
+msgid "data.chapter_choice.c0_34bm.oath.effects.4"
+msgstr "Ser Brandt is in a cell"
+
+msgid "data.chapter_choice.c0_34bm.oath.effects.5"
+msgstr "his brother is in a cell"
+
+msgid "data.chapter_choice.c0_34bm.oath.effects.6"
+msgstr "an oath to the crown was held to be one"
+
+msgid "data.chapter_choice.c0_34bm.oath.label"
+msgstr "You took an oath. You will answer for it"
+
+msgid "data.chapter_choice.c0_34bm.watch.effects.1"
+msgstr "the king gave him the watch to set"
+
+msgid "data.chapter_choice.c0_34bm.watch.effects.2"
+msgstr "he was told to set the watch, and nothing else was said"
+
+msgid "data.chapter_choice.c0_34bm.watch.effects.3"
+msgstr "Ser Brandt sets the watch again"
+
+msgid "data.chapter_choice.c0_34bm.watch.effects.4"
+msgstr "a man who went over was given the watch"
+
+msgid "data.chapter_choice.c0_34bm.watch.label"
+msgstr "Nobody has set the watch tonight. See to it"
+
+msgid "data.chapter_choice.c0_34bx.harrow.effects.1"
+msgstr "sent home to Harrow"
+
+msgid "data.chapter_choice.c0_34bx.harrow.effects.2"
+msgstr "he was sent home"
+
+msgid "data.chapter_choice.c0_34bx.harrow.effects.3"
+msgstr "a man who went over does not serve the crown again"
+
+msgid "data.chapter_choice.c0_34bx.harrow.label"
+msgstr "Go home to Harrow"
+
+msgid "data.chapter_choice.c0_34bx.oath.effects.1"
+msgstr "he has to answer for having broken his oath"
+
+msgid "data.chapter_choice.c0_34bx.oath.effects.2"
+msgstr "he was taken from the council room to a cell"
+
+msgid "data.chapter_choice.c0_34bx.oath.effects.3"
+msgstr "he was put in a cell for his oath"
+
+msgid "data.chapter_choice.c0_34bx.oath.effects.4"
+msgstr "Ser Brandt is in a cell"
+
+msgid "data.chapter_choice.c0_34bx.oath.effects.5"
+msgstr "his brother is in a cell"
+
+msgid "data.chapter_choice.c0_34bx.oath.effects.6"
+msgstr "an oath to the crown was held to be one"
+
+msgid "data.chapter_choice.c0_34bx.oath.label"
+msgstr "You took an oath. You will answer for it"
+
+msgid "data.chapter_choice.c0_34bx.watch.effects.2"
+msgstr "the king gave him the watch to set"
+
+msgid "data.chapter_choice.c0_34bx.watch.effects.3"
+msgstr "he was told to set the watch, and nothing else was said"
+
+msgid "data.chapter_choice.c0_34bx.watch.effects.4"
+msgstr "Ser Brandt sets the watch again"
+
+msgid "data.chapter_choice.c0_34bx.watch.effects.5"
+msgstr "a man who went over was given the watch"
+
+msgid "data.chapter_choice.c0_34bx.watch.label"
+msgstr "Nobody has set the watch tonight. See to it"
+
+msgid "data.chapter_choice.c0_34d.break.effects.0"
+msgstr "he had her sword broken, and saw to it that she heard"
+
+msgid "data.chapter_choice.c0_34d.break.effects.1"
+msgstr "her father had broken her sword"
+
+msgid "data.chapter_choice.c0_34d.break.effects.2"
+msgstr "he was the one who had to see to it"
+
+msgid "data.chapter_choice.c0_34d.break.effects.3"
+msgstr "the king makes no difference between one rebel and another"
+
+msgid "data.chapter_choice.c0_34d.break.label"
+msgstr "Have it broken, and see that she hears"
+
+msgid "data.chapter_choice.c0_34d.keep.effects.0"
+msgstr "her sword is kept for her"
+
+msgid "data.chapter_choice.c0_34d.keep.effects.1"
+msgstr "the sword went back to its place in the armoury"
+
+msgid "data.chapter_choice.c0_34d.keep.label"
+msgstr "It stays here until she comes for it"
+
+msgid "data.chapter_choice.c0_34d.send.effects.1"
+msgstr "he sent her own sword after her"
+
+msgid "data.chapter_choice.c0_34d.send.effects.2"
+msgstr "her father had sent her the sword"
+
+msgid "data.chapter_choice.c0_34d.send.effects.3"
+msgstr "the king armed a rebel"
+
+msgid "data.chapter_choice.c0_34d.send.label"
+msgstr "Send it to her"
+
+msgid "data.chapter_choice.c0_34k.break.effects.0"
+msgstr "the king broke the pen in front of everybody"
+
+msgid "data.chapter_choice.c0_34k.break.effects.1"
+msgstr "he heard that his pen had been broken"
+
+msgid "data.chapter_choice.c0_34k.break.effects.2"
+msgstr "nobody could take that for an answer in writing"
+
+msgid "data.chapter_choice.c0_34k.break.label"
+msgstr "Break it"
+
+msgid "data.chapter_choice.c0_34k.return.effects.0"
+msgstr "his pen came back to him, unused"
+
+msgid "data.chapter_choice.c0_34k.return.effects.1"
+msgstr "the king had sent back the pen"
+
+msgid "data.chapter_choice.c0_34k.return.effects.2"
+msgstr "a rebel was sent a present"
+
+msgid "data.chapter_choice.c0_34k.return.label"
+msgstr "Send it back to him"
+
+msgid "data.chapter_choice.c0_34k.sign.effects.0"
+msgstr "the houses were called out the same day"
+
+msgid "data.chapter_choice.c0_34k.sign.effects.1"
+msgstr "couriers to every house, by the fast road"
+
+msgid "data.chapter_choice.c0_34k.sign.effects.2"
+msgstr "they heard what the summons had been signed with"
+
+msgid "data.chapter_choice.c0_34k.sign.label"
+msgstr "Call out the houses, and sign it with this"
+
+msgid "data.chapter_choice.c0_34m.hale.effects.1"
+msgstr "Captain Hale carries the Marshal's baton"
+
+msgid "data.chapter_choice.c0_34m.hale.effects.2"
+msgstr "his offer was taken up"
+
+msgid "data.chapter_choice.c0_34m.hale.effects.3"
+msgstr "he was handed the baton"
+
+msgid "data.chapter_choice.c0_34m.hale.effects.4"
+msgstr "no Harrow leads the army against a Harrow"
+
+msgid "data.chapter_choice.c0_34m.hale.label"
+msgstr "Captain Hale will carry it"
+
+msgid "data.chapter_choice.c0_34m.keep.effects.1"
+msgstr "he was told to pick it up again"
+
+msgid "data.chapter_choice.c0_34m.keep.effects.2"
+msgstr "one Harrow on each side of the field"
+
+msgid "data.chapter_choice.c0_34m.keep.label"
+msgstr "Pick it up, Brandt"
+
+msgid "data.chapter_choice.c0_34m.write.effects.0"
+msgstr "his brother had answered his letter"
+
+msgid "data.chapter_choice.c0_34m.write.effects.1"
+msgstr "the king let his brother write to him"
+
+msgid "data.chapter_choice.c0_34m.write.effects.2"
+msgstr "he wrote it, and did not read it over"
+
+msgid "data.chapter_choice.c0_34m.write.effects.3"
+msgstr "the crown's Marshal writes to a rebel"
+
+msgid "data.chapter_choice.c0_34m.write.label"
+msgstr "Write back to him"
+
+msgid "data.chapter_choice.c0_34n.king.effects.1"
+msgstr "he will do it himself"
+
+msgid "data.chapter_choice.c0_34n.king.effects.2"
+msgstr "the king goes to meet his brother himself"
+
+msgid "data.chapter_choice.c0_34n.king.label"
+msgstr "I will. He is my brother"
+
+msgid "data.chapter_choice.c0_34n.stay.effects.0"
+msgstr "she was kept behind his chair"
+
+msgid "data.chapter_choice.c0_34n.stay.effects.1"
+msgstr "the heir was kept out of it"
+
+msgid "data.chapter_choice.c0_34n.stay.label"
+msgstr "Somebody else. You stay by me"
+
+msgid "data.chapter_choice.c0_34n.van.effects.1"
+msgstr "she was given the vanguard"
+
+msgid "data.chapter_choice.c0_34n.van.effects.2"
+msgstr "the vanguard was given away over his head"
+
+msgid "data.chapter_choice.c0_34n.van.effects.3"
+msgstr "the heir rides in front"
+
+msgid "data.chapter_choice.c0_34n.van.label"
+msgstr "You will. The vanguard is yours"
+
+msgid "data.chapter_choice.c0_34o.look.effects.0"
+msgstr "half the town has watched the king eat his dinner"
+
+msgid "data.chapter_choice.c0_34o.look.effects.1"
+msgstr "the doors stood open for a week, and so did the kitchens"
+
+msgid "data.chapter_choice.c0_34o.look.label"
+msgstr "Let them come and look at me"
+
+msgid "data.chapter_choice.c0_34o.nail.effects.0"
+msgstr "the king answered in the same place, and with a date"
+
+msgid "data.chapter_choice.c0_34o.nail.effects.1"
+msgstr "his own towns could read both"
+
+msgid "data.chapter_choice.c0_34o.nail.label"
+msgstr "Nail one of mine up beside it"
+
+msgid "data.chapter_choice.c0_34o.pull.effects.0"
+msgstr "there was nothing left on the market crosses to stand under"
+
+msgid "data.chapter_choice.c0_34o.pull.effects.1"
+msgstr "everybody went to see what had been there"
+
+msgid "data.chapter_choice.c0_34o.pull.label"
+msgstr "Have every one of them pulled down"
+
+msgid "data.chapter_choice.c0_34q.ask.effects.1"
+msgstr "he wrote to ask, and signed it with his name"
+
+msgid "data.chapter_choice.c0_34q.ask.effects.2"
+msgstr "the king had asked her which column"
+
+msgid "data.chapter_choice.c0_34q.ask.effects.3"
+msgstr "the king wrote to a rebel house before he had answered it"
+
+msgid "data.chapter_choice.c0_34q.ask.label"
+msgstr "Write and ask her which column"
+
+msgid "data.chapter_choice.c0_34q.seal.effects.1"
+msgstr "what was in the strong-room of her family's house"
+
+msgid "data.chapter_choice.c0_34q.seal.effects.2"
+msgstr "his seal is on her father's door"
+
+msgid "data.chapter_choice.c0_34q.seal.effects.3"
+msgstr "the king had closed her family's house"
+
+msgid "data.chapter_choice.c0_34q.seal.effects.4"
+msgstr "the crown's seal on her cousins' door"
+
+msgid "data.chapter_choice.c0_34q.seal.label"
+msgstr "Put my seal on her family's house across the square"
+
+msgid "data.chapter_choice.c0_34q.sign.effects.1"
+msgstr "he signed a list with a figure missing"
+
+msgid "data.chapter_choice.c0_34q.sign.effects.2"
+msgstr "the king kept his own house in order"
+
+msgid "data.chapter_choice.c0_34q.sign.label"
+msgstr "Sign it as correct, and send it after her"
+
+msgid "data.chapter_choice.c0_34qa.away.effects.1"
+msgstr "she went back to her family"
+
+msgid "data.chapter_choice.c0_34qa.away.effects.2"
+msgstr "she was told to take the list home with her"
+
+msgid "data.chapter_choice.c0_34qa.away.effects.3"
+msgstr "a rebel no longer sits at the king's table"
+
+msgid "data.chapter_choice.c0_34qa.away.label"
+msgstr "Take it home with you"
+
+msgid "data.chapter_choice.c0_34qa.cost.effects.1"
+msgstr "she has to answer for having gone out with the rebels"
+
+msgid "data.chapter_choice.c0_34qa.cost.effects.2"
+msgstr "she was taken from the council room to a cell"
+
+msgid "data.chapter_choice.c0_34qa.cost.effects.3"
+msgstr "her family paid towards the war"
+
+msgid "data.chapter_choice.c0_34qa.cost.effects.4"
+msgstr "she was asked to put down what it had cost, and to pay it"
+
+msgid "data.chapter_choice.c0_34qa.cost.effects.5"
+msgstr "her cousin is in a cell"
+
+msgid "data.chapter_choice.c0_34qa.cost.effects.6"
+msgstr "the Queen answers for it like anybody else"
+
+msgid "data.chapter_choice.c0_34qa.cost.label"
+msgstr "What it cost. You will answer for it"
+
+msgid "data.chapter_choice.c0_34qa.stay.effects.1"
+msgstr "the king asked her to stay"
+
+msgid "data.chapter_choice.c0_34qa.stay.effects.2"
+msgstr "he let the last line stand empty, and asked her to stay"
+
+msgid "data.chapter_choice.c0_34qa.stay.effects.3"
+msgstr "her cousin has come home"
+
+msgid "data.chapter_choice.c0_34qa.stay.effects.4"
+msgstr "the Queen went out with the rebels, and came home to supper"
+
+msgid "data.chapter_choice.c0_34qa.stay.label"
+msgstr "Leave it empty, and stay"
+
+msgid "data.chapter_choice.c0_34qh.away.effects.1"
+msgstr "she went back to her family"
+
+msgid "data.chapter_choice.c0_34qh.away.effects.2"
+msgstr "she was told to take the list home with her"
+
+msgid "data.chapter_choice.c0_34qh.away.effects.3"
+msgstr "a rebel no longer sits at the king's table"
+
+msgid "data.chapter_choice.c0_34qh.away.label"
+msgstr "Take it home with you"
+
+msgid "data.chapter_choice.c0_34qh.cost.effects.1"
+msgstr "she has to answer for having gone out with the rebels"
+
+msgid "data.chapter_choice.c0_34qh.cost.effects.2"
+msgstr "she was taken from the council room to a cell"
+
+msgid "data.chapter_choice.c0_34qh.cost.effects.3"
+msgstr "her family paid towards the war"
+
+msgid "data.chapter_choice.c0_34qh.cost.effects.4"
+msgstr "she was asked to put down what it had cost, and to pay it"
+
+msgid "data.chapter_choice.c0_34qh.cost.effects.5"
+msgstr "her cousin is in a cell"
+
+msgid "data.chapter_choice.c0_34qh.cost.effects.6"
+msgstr "the Queen answers for it like anybody else"
+
+msgid "data.chapter_choice.c0_34qh.cost.label"
+msgstr "What it cost. You will answer for it"
+
+msgid "data.chapter_choice.c0_34qh.stay.effects.2"
+msgstr "the king asked her to stay"
+
+msgid "data.chapter_choice.c0_34qh.stay.effects.3"
+msgstr "he let the last line stand empty, and asked her to stay"
+
+msgid "data.chapter_choice.c0_34qh.stay.effects.4"
+msgstr "her cousin has come home"
+
+msgid "data.chapter_choice.c0_34qh.stay.effects.5"
+msgstr "the Queen went out with the rebels, and came home to supper"
+
+msgid "data.chapter_choice.c0_34qh.stay.label"
+msgstr "Leave it empty, and stay"
+
+msgid "data.chapter_choice.c0_34qs.away.effects.1"
+msgstr "she went back to her family"
+
+msgid "data.chapter_choice.c0_34qs.away.effects.2"
+msgstr "she was told to take the list home with her"
+
+msgid "data.chapter_choice.c0_34qs.away.effects.3"
+msgstr "a rebel no longer sits at the king's table"
+
+msgid "data.chapter_choice.c0_34qs.away.label"
+msgstr "Take it home with you"
+
+msgid "data.chapter_choice.c0_34qs.cost.effects.1"
+msgstr "she has to answer for having gone out with the rebels"
+
+msgid "data.chapter_choice.c0_34qs.cost.effects.2"
+msgstr "she was taken from the council room to a cell"
+
+msgid "data.chapter_choice.c0_34qs.cost.effects.3"
+msgstr "her family paid towards the war"
+
+msgid "data.chapter_choice.c0_34qs.cost.effects.4"
+msgstr "she was asked to put down what it had cost, and to pay it"
+
+msgid "data.chapter_choice.c0_34qs.cost.effects.5"
+msgstr "her cousin is in a cell"
+
+msgid "data.chapter_choice.c0_34qs.cost.effects.6"
+msgstr "the Queen answers for it like anybody else"
+
+msgid "data.chapter_choice.c0_34qs.cost.label"
+msgstr "What it cost. You will answer for it"
+
+msgid "data.chapter_choice.c0_34qs.stay.effects.1"
+msgstr "the king asked her to stay"
+
+msgid "data.chapter_choice.c0_34qs.stay.effects.2"
+msgstr "he let the last line stand empty, and asked her to stay"
+
+msgid "data.chapter_choice.c0_34qs.stay.effects.3"
+msgstr "her cousin has come home"
+
+msgid "data.chapter_choice.c0_34qs.stay.effects.4"
+msgstr "the Queen went out with the rebels, and came home to supper"
+
+msgid "data.chapter_choice.c0_34qs.stay.label"
+msgstr "Leave it empty, and stay"
+
+msgid "data.chapter_choice.c0_34s.cloak.effects.0"
+msgstr "he was given the cloak, and kept"
+
+msgid "data.chapter_choice.c0_34s.cloak.effects.1"
+msgstr "he sent for his son, and got an empty horse"
+
+msgid "data.chapter_choice.c0_34s.cloak.effects.2"
+msgstr "her cousin was kept"
+
+msgid "data.chapter_choice.c0_34s.cloak.effects.3"
+msgstr "the king would not give up the duke's son"
+
+msgid "data.chapter_choice.c0_34s.cloak.effects.4"
+msgstr "there is nothing left for the duke to wait for"
+
+msgid "data.chapter_choice.c0_34s.cloak.label"
+msgstr "Give him the cloak. He stays"
+
+msgid "data.chapter_choice.c0_34s.horse.effects.0"
+msgstr "sent home to his father"
+
+msgid "data.chapter_choice.c0_34s.horse.effects.1"
+msgstr "House Harrow for the duke's son"
+
+msgid "data.chapter_choice.c0_34s.horse.effects.2"
+msgstr "his son was sent home to him"
+
+msgid "data.chapter_choice.c0_34s.horse.effects.3"
+msgstr "he was put on the horse"
+
+msgid "data.chapter_choice.c0_34s.horse.effects.4"
+msgstr "her cousin was let go"
+
+msgid "data.chapter_choice.c0_34s.horse.effects.5"
+msgstr "there is nothing left for the duke to wait for"
+
+msgid "data.chapter_choice.c0_34s.horse.label"
+msgstr "Put him on the horse"
+
+msgid "data.chapter_choice.c0_34sg.cloak.effects.0"
+msgstr "he was given the cloak, and kept"
+
+msgid "data.chapter_choice.c0_34sg.cloak.effects.1"
+msgstr "he sent for his son, and got an empty horse"
+
+msgid "data.chapter_choice.c0_34sg.cloak.effects.2"
+msgstr "her cousin was kept"
+
+msgid "data.chapter_choice.c0_34sg.cloak.effects.3"
+msgstr "the king would not give up the duke's son"
+
+msgid "data.chapter_choice.c0_34sg.cloak.effects.4"
+msgstr "there is nothing left for the duke to wait for"
+
+msgid "data.chapter_choice.c0_34sg.cloak.label"
+msgstr "Give him the cloak. He stays"
+
+msgid "data.chapter_choice.c0_34sg.horse.effects.0"
+msgstr "sent home to his father"
+
+msgid "data.chapter_choice.c0_34sg.horse.effects.1"
+msgstr "the duke sold his silver for his son"
+
+msgid "data.chapter_choice.c0_34sg.horse.effects.2"
+msgstr "his son was sent home to him"
+
+msgid "data.chapter_choice.c0_34sg.horse.effects.3"
+msgstr "he was put on the horse"
+
+msgid "data.chapter_choice.c0_34sg.horse.effects.4"
+msgstr "her cousin was let go"
+
+msgid "data.chapter_choice.c0_34sg.horse.effects.5"
+msgstr "there is nothing left for the duke to wait for"
+
+msgid "data.chapter_choice.c0_34sg.horse.label"
+msgstr "Put him on the horse"
+
+msgid "data.chapter_choice.c0_34sh.cloak.effects.0"
+msgstr "he was given the cloak, and kept"
+
+msgid "data.chapter_choice.c0_34sh.cloak.effects.1"
+msgstr "he sent for his son, and got an empty horse"
+
+msgid "data.chapter_choice.c0_34sh.cloak.effects.2"
+msgstr "her cousin was kept"
+
+msgid "data.chapter_choice.c0_34sh.cloak.effects.3"
+msgstr "the king would not give up the duke's son"
+
+msgid "data.chapter_choice.c0_34sh.cloak.effects.4"
+msgstr "there is nothing left for the duke to wait for"
+
+msgid "data.chapter_choice.c0_34sh.cloak.label"
+msgstr "Give him the cloak. He stays"
+
+msgid "data.chapter_choice.c0_34sh.horse.effects.0"
+msgstr "sent home to his father"
+
+msgid "data.chapter_choice.c0_34sh.horse.effects.1"
+msgstr "a house of the rebels' for the duke's son"
+
+msgid "data.chapter_choice.c0_34sh.horse.effects.2"
+msgstr "his son was sent home to him"
+
+msgid "data.chapter_choice.c0_34sh.horse.effects.3"
+msgstr "he was put on the horse"
+
+msgid "data.chapter_choice.c0_34sh.horse.effects.4"
+msgstr "her cousin was let go"
+
+msgid "data.chapter_choice.c0_34sh.horse.effects.5"
+msgstr "there is nothing left for the duke to wait for"
+
+msgid "data.chapter_choice.c0_34sh.horse.label"
+msgstr "Put him on the horse"
+
+msgid "data.chapter_choice.c0_34t.away.effects.0"
+msgstr "the duke asked for terms, and was sent away"
+
+msgid "data.chapter_choice.c0_34t.away.effects.1"
+msgstr "the king does not bargain with rebels"
+
+msgid "data.chapter_choice.c0_34t.away.label"
+msgstr "Take your table away"
+
+msgid "data.chapter_choice.c0_34t.half.effects.1"
+msgstr "the king gave his brother half of the crown"
+
+msgid "data.chapter_choice.c0_34t.half.effects.2"
+msgstr "he has his chair beside the king's, and needs no party"
+
+msgid "data.chapter_choice.c0_34t.half.effects.3"
+msgstr "his chair stands beside the king's"
+
+msgid "data.chapter_choice.c0_34t.half.effects.4"
+msgstr "his father sits beside the king now"
+
+msgid "data.chapter_choice.c0_34t.half.effects.5"
+msgstr "he came back with his father"
+
+msgid "data.chapter_choice.c0_34t.half.effects.6"
+msgstr "half of the crown, and he had to ask for it in a field"
+
+msgid "data.chapter_choice.c0_34t.half.effects.7"
+msgstr "half of what was to be hers, given to him"
+
+msgid "data.chapter_choice.c0_34t.half.effects.8"
+msgstr "half of the crown was the price of peace"
+
+msgid "data.chapter_choice.c0_34t.half.label"
+msgstr "Half of it, then. Sit down"
+
+msgid "data.chapter_choice.c0_34t.home.effects.1"
+msgstr "the king and his brother agreed that everybody should go home"
+
+msgid "data.chapter_choice.c0_34t.home.effects.2"
+msgstr "everybody went home, and nobody was asked where he had been"
+
+msgid "data.chapter_choice.c0_34t.home.effects.3"
+msgstr "his father has gone home, and so may he"
+
+msgid "data.chapter_choice.c0_34t.home.effects.4"
+msgstr "she was not asked where she had been"
+
+msgid "data.chapter_choice.c0_34t.home.effects.5"
+msgstr "he was not asked where he had been"
+
+msgid "data.chapter_choice.c0_34t.home.effects.6"
+msgstr "the men came home, from both sides"
+
+msgid "data.chapter_choice.c0_34t.home.effects.7"
+msgstr "men took up arms against the crown, and nothing came of it"
+
+msgid "data.chapter_choice.c0_34t.home.label"
+msgstr "Go home, all of you. Nobody will be asked where he was"
+
+msgid "data.chapter_choice.c0_34v.block.effects.10"
+msgstr "the king put down a revolt, and its leader with it"
+
+msgid "data.chapter_choice.c0_34v.block.effects.2"
+msgstr "the revolt was beaten, and its leader taken"
+
+msgid "data.chapter_choice.c0_34v.block.effects.3"
+msgstr "beheaded in the morning, for taking up arms against the king"
+
+msgid "data.chapter_choice.c0_34v.block.effects.4"
+msgstr "his father was put to death"
+
+msgid "data.chapter_choice.c0_34v.block.effects.5"
+msgstr "the duke was put to death"
+
+msgid "data.chapter_choice.c0_34v.block.effects.6"
+msgstr "a lord of the blood on the block"
+
+msgid "data.chapter_choice.c0_34v.block.effects.7"
+msgstr "her uncle was put to death"
+
+msgid "data.chapter_choice.c0_34v.block.effects.8"
+msgstr "nobody is left to rise for"
+
+msgid "data.chapter_choice.c0_34v.block.effects.9"
+msgstr "they had rather liked him in the market towns"
+
+msgid "data.chapter_choice.c0_34v.block.label"
+msgstr "In the morning, on the block"
+
+msgid "data.chapter_choice.c0_34v.border.effects.2"
+msgstr "the revolt was beaten, and its leader taken"
+
+msgid "data.chapter_choice.c0_34v.border.effects.3"
+msgstr "sent over the border"
+
+msgid "data.chapter_choice.c0_34v.border.effects.4"
+msgstr "he was given a horse, and let go"
+
+msgid "data.chapter_choice.c0_34v.border.effects.5"
+msgstr "his father was let go"
+
+msgid "data.chapter_choice.c0_34v.border.effects.6"
+msgstr "he was let go, after everything that he had done"
+
+msgid "data.chapter_choice.c0_34v.border.effects.7"
+msgstr "a rebel sits over the border, in good health"
+
+msgid "data.chapter_choice.c0_34v.border.label"
+msgstr "A horse, and the road over the border"
+
+msgid "data.chapter_choice.c0_34v.cell.effects.1"
+msgstr "the revolt was beaten, and its leader taken"
+
+msgid "data.chapter_choice.c0_34v.cell.effects.2"
+msgstr "taken in a barn, and brought to a cell"
+
+msgid "data.chapter_choice.c0_34v.cell.effects.3"
+msgstr "his father is in a cell"
+
+msgid "data.chapter_choice.c0_34v.cell.effects.4"
+msgstr "the king put down a revolt, and spared his brother"
+
+msgid "data.chapter_choice.c0_34v.cell.label"
+msgstr "A cell. He may have his boots"
+
+msgid "data.chapter_choice.c0_34va.block.effects.10"
+msgstr "they had rather liked him in the market towns"
+
+msgid "data.chapter_choice.c0_34va.block.effects.11"
+msgstr "the king put down a revolt, and its leader with it"
+
+msgid "data.chapter_choice.c0_34va.block.effects.2"
+msgstr "the revolt was beaten, and its leader taken"
+
+msgid "data.chapter_choice.c0_34va.block.effects.3"
+msgstr "the war is over, and there is nobody left to hold him against"
+
+msgid "data.chapter_choice.c0_34va.block.effects.4"
+msgstr "beheaded in the morning, for taking up arms against the king"
+
+msgid "data.chapter_choice.c0_34va.block.effects.5"
+msgstr "his father was put to death"
+
+msgid "data.chapter_choice.c0_34va.block.effects.6"
+msgstr "the duke was put to death"
+
+msgid "data.chapter_choice.c0_34va.block.effects.7"
+msgstr "a lord of the blood on the block"
+
+msgid "data.chapter_choice.c0_34va.block.effects.8"
+msgstr "her uncle was put to death"
+
+msgid "data.chapter_choice.c0_34va.block.effects.9"
+msgstr "nobody is left to rise for"
+
+msgid "data.chapter_choice.c0_34va.block.label"
+msgstr "In the morning, on the block"
+
+msgid "data.chapter_choice.c0_34va.border.effects.2"
+msgstr "the revolt was beaten, and its leader taken"
+
+msgid "data.chapter_choice.c0_34va.border.effects.3"
+msgstr "the war is over, and there is nobody left to hold him against"
+
+msgid "data.chapter_choice.c0_34va.border.effects.4"
+msgstr "sent over the border"
+
+msgid "data.chapter_choice.c0_34va.border.effects.5"
+msgstr "he was given a horse, and let go"
+
+msgid "data.chapter_choice.c0_34va.border.effects.6"
+msgstr "his father was let go"
+
+msgid "data.chapter_choice.c0_34va.border.effects.7"
+msgstr "he was let go, after everything that he had done"
+
+msgid "data.chapter_choice.c0_34va.border.effects.8"
+msgstr "a rebel sits over the border, in good health"
+
+msgid "data.chapter_choice.c0_34va.border.label"
+msgstr "A horse, and the road over the border"
+
+msgid "data.chapter_choice.c0_34va.cell.effects.1"
+msgstr "the revolt was beaten, and its leader taken"
+
+msgid "data.chapter_choice.c0_34va.cell.effects.2"
+msgstr "the war is over, and there is nobody left to hold him against"
+
+msgid "data.chapter_choice.c0_34va.cell.effects.3"
+msgstr "taken in a barn, and brought to a cell"
+
+msgid "data.chapter_choice.c0_34va.cell.effects.4"
+msgstr "his father is in a cell"
+
+msgid "data.chapter_choice.c0_34va.cell.effects.5"
+msgstr "the king put down a revolt, and spared his brother"
+
+msgid "data.chapter_choice.c0_34va.cell.label"
+msgstr "A cell. He may have his boots"
+
+msgid "data.chapter_choice.c0_34vn.answer.effects.1"
+msgstr "she has to answer for having taken up arms against the king"
+
+msgid "data.chapter_choice.c0_34vn.answer.effects.2"
+msgstr "he made her wait, and then he put her in a cell"
+
+msgid "data.chapter_choice.c0_34vn.answer.effects.3"
+msgstr "the princess is in a cell"
+
+msgid "data.chapter_choice.c0_34vn.answer.effects.4"
+msgstr "the king did not spare his own daughter"
+
+msgid "data.chapter_choice.c0_34vn.answer.label"
+msgstr "You will answer for it, like the others"
+
+msgid "data.chapter_choice.c0_34vn.near.effects.1"
+msgstr "she may still use the north gate"
+
+msgid "data.chapter_choice.c0_34vn.near.effects.2"
+msgstr "the heir was sent to live quietly"
+
+msgid "data.chapter_choice.c0_34vn.near.label"
+msgstr "You may. And you will live near it"
+
+msgid "data.chapter_choice.c0_34vn.told.effects.1"
+msgstr "she came in by herself, and was asked to stay"
+
+msgid "data.chapter_choice.c0_34vn.told.effects.2"
+msgstr "he said that he ought to have told her"
+
+msgid "data.chapter_choice.c0_34vn.told.effects.3"
+msgstr "the princess has come home"
+
+msgid "data.chapter_choice.c0_34vn.told.effects.4"
+msgstr "the heir took up arms against the king, and is forgiven"
+
+msgid "data.chapter_choice.c0_34vn.told.label"
+msgstr "I ought to have told you"
+
+msgid "data.chapter_choice.c0_35.door.effects.0"
+msgstr "the war was lost, and the crown with it"
+
+msgid "data.chapter_choice.c0_35.door.label"
+msgstr "Leave by the door you came in by"
+
+msgid "data.chapter_choice.c0_35n.door.effects.0"
+msgstr "the war was lost, and the crown with it"
+
+msgid "data.chapter_choice.c0_35n.door.label"
+msgstr "Go through it"
+
+msgid "data.chapter_choice.c0_35s.cloak.effects.0"
+msgstr "the king signed, and the crown changed hands before noon"
+
+msgid "data.chapter_choice.c0_35s.cloak.label"
+msgstr "Put on the warm cloak"
+
 msgid "data.chapter_choice.c0_36.council.effects.1"
 msgstr "he told his friends to go home"
 
@@ -10531,10 +12330,19 @@ msgstr "And the valley?"
 msgid "data.chapter_choice.c0_40th.next.label"
 msgstr "And the valley?"
 
+msgid "data.chapter_choice.c0_40to.next.label"
+msgstr "And the valley?"
+
+msgid "data.chapter_choice.c0_40tp.next.label"
+msgstr "And the valley?"
+
 msgid "data.chapter_choice.c0_40tr.next.label"
 msgstr "And the valley?"
 
 msgid "data.chapter_choice.c0_40tu.next.label"
+msgstr "And the valley?"
+
+msgid "data.chapter_choice.c0_40tv.next.label"
 msgstr "And the valley?"
 
 msgid "data.chapter_choice.c0_40vf.next.label"
@@ -19215,6 +21023,9 @@ msgstr "{town} is no longer ours: the line to {regiment} is gone."
 msgid "letter.supply.cut"
 msgstr "The road from {town} to {regiment} is cut by {kingdom}."
 
+msgid "letter.supply.cut_by"
+msgstr "The road from {town} to {regiments} is cut near {place} by {who}. {help}"
+
 msgid "letter.supply.cut_near"
 msgstr "The road from {town} to {regiment} is cut near {place} by {kingdom}."
 
@@ -22741,6 +24552,42 @@ msgstr "Loses to: {items}"
 msgid "ui.battle.troops"
 msgstr "Troops"
 
+msgid "ui.book.from.armoury"
+msgstr "The royal armoury's book"
+
+msgid "ui.book.from.court"
+msgstr "Cases of the market court"
+
+msgid "ui.book.from.monastery"
+msgstr "A monastery's journal"
+
+msgid "ui.book.from.soldier"
+msgstr "Told by an old soldier"
+
+msgid "ui.book.from.steward"
+msgstr "The Steward's old accounts"
+
+msgid "ui.book.quote"
+msgstr "“{words}”"
+
+msgid "ui.book.quoted_from"
+msgstr "— {book}"
+
+msgid "ui.book.section.arms"
+msgstr "Arms and gear"
+
+msgid "ui.book.section.battle"
+msgstr "Battle"
+
+msgid "ui.book.section.customs"
+msgstr "Life and custom"
+
+msgid "ui.book.section.laws"
+msgstr "Laws"
+
+msgid "ui.book.section.manor"
+msgstr "Manors"
+
 msgid "ui.court.cannot"
 msgstr "The council cannot: {why}"
 
@@ -23614,6 +25461,9 @@ msgstr "{days_as_days}, from {from} to {to}"
 msgid "ui.scene.hud.battle_strip.row.back.text"
 msgstr "Back to the notice"
 
+msgid "ui.scene.hud.bottom_bar.bar.row.books.text"
+msgstr "THE BOOKS"
+
 msgid "ui.scene.hud.bottom_bar.bar.row.chronicle.text"
 msgstr "CHRONICLE"
 
@@ -24201,6 +26051,24 @@ msgstr "¶ TEMPER OF THE REALM"
 
 msgid "ui.scene.panels.realm_dashboard.scroll.body.title.text"
 msgstr "The realm"
+
+msgid "ui.scene.screens.books_screen.frame.col.body.index.find.placeholder_text"
+msgstr "Find…"
+
+msgid "ui.scene.screens.books_screen.frame.col.body.index.nothing.text"
+msgstr "Nothing in the books has that word."
+
+msgid "ui.scene.screens.books_screen.frame.col.body.page.pagescroll.margin.leaf.history.historyhead.text"
+msgstr "In our own Middle Ages"
+
+msgid "ui.scene.screens.books_screen.frame.col.body.page.pagescroll.margin.leaf.see.seehead.text"
+msgstr "See also"
+
+msgid "ui.scene.screens.books_screen.frame.col.head.close.text"
+msgstr "Close"
+
+msgid "ui.scene.screens.books_screen.frame.col.head.name.text"
+msgstr "The Books"
 
 msgid "ui.scene.screens.chapter_card.col.continue.text"
 msgstr "Continue"
