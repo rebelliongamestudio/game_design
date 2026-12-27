@@ -449,7 +449,7 @@ This is most of what makes a 60-year campaign feel like a dynasty rather than a 
 
 ## LLM cost
 
-The concern scan, suggestion generation, opinion drift, faction power, and escalation are **all deterministic**. The model is OpenAI over raw HTTP (`OpenAIClient`, tiers `model_order` / `model_voice` / `model_flagship` in config). As built, the LLM is used for:
+The concern scan, suggestion generation, opinion drift, faction power, and escalation are **all deterministic**. The model is OpenAI over raw HTTP (`OpenAIClient`, tiers `model_order` / `model_voice` in config). As built, the LLM is used for:
 
 | Call | Frequency | Batching |
 |---|---|---|
@@ -457,8 +457,6 @@ The concern scan, suggestion generation, opinion drift, faction power, and escal
 | A council debate | One a debate, when its scene is opened | ONE call returning both speeches (`Session.voice_debate` → `Voicer.debate`, voice tier); it does not count against the month's typed words, since the council rests between debates |
 
 **Template-voiced, no API call:** the council briefing — concerns, pitches, promise news, the council summary (`TemplateVoicer`, `data/council/templates.csv`, trait-tinted). **Never model-written:** event stories, which are the authored `**Scene:**` prose of `game_story/RANDOM_EVENTS.md` (`Voicer.voice_event` has no path to the API). Clicked suggestions and event choice buttons cost nothing.
-
-Designed but not built: faction petition text, and confrontation / betrayal scenes on the flagship tier — the `model_flagship` tier is configured but nothing calls it yet.
 
 ## Data tables
 
