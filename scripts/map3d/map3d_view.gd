@@ -473,6 +473,8 @@ func look_at_battle(id: int) -> void:
 	_rig.place(Vector2(round_them.x, round_them.y), Map3DGeometry.distance_to_frame(round_them.z + Map3DBattleGroups.lane_m(_ctx),
 		_repo.bal("map3d_fov_deg"), _ctx.cam.view_size, _repo.bal("map3d_battle_frame_share")), _ctx.cam.yaw)
 
+## The camera placed as `seen`, that of the screen before this one.
+func look_from(seen: Map3DCameraView) -> void: if _loaded: _rig.place(seen.target, seen.distance, seen.yaw)
 func look_at_home(at_distance: float) -> void: if _loaded: _rig.place(_ctx.home(), at_distance, _ctx.cam.yaw)
 
 ## Layers the bench can switch off to price them.

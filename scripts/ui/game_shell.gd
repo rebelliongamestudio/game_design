@@ -476,10 +476,13 @@ func reign_screen() -> ReignScreen:
 	return current_screen as ReignScreen
 
 func _switch_to(new_state: State) -> void:
+	var seen: Map3DCameraView = null   # the reign's next screen looks where this one did
 	if current_screen != null:
 		# the old screen dies at the frame's end, the new one loads now: its
 		# 3D world goes back to Map3DWorldCache first, to be re-parented
 		if reign_screen() != null and reign_screen().map3d_view() != null:
+			if reign_screen().map3d_view().context() != null:
+				seen = reign_screen().map3d_view().context().cam
 			reign_screen().map3d_view().release_world()
 		# the title's goes whole to the reign's first screen, which takes it as it is made
 		if current_screen is MainMenu and new_state != State.MENU:
@@ -514,6 +517,8 @@ func _switch_to(new_state: State) -> void:
 		screen.detail_panel().siege_requested.connect(tools.open_siege)
 		screen.set_military_view(_army_view)
 	sync_map_view()
+	if seen != null and screen != null and screen.map3d_view() != null:
+		screen.map3d_view().look_from(seen)
 	# Overlays stay above screens across swaps: bottom bar, then info and
 	# the LEDGER, with the pause menu topmost.
 	for o: Node in _overlays_in_order():

@@ -45,6 +45,9 @@ func _enter_tree() -> void:
 ## The box the player writes his orders in.
 @abstract func text_box() -> LineEdit
 
+## Puts the council, and the talk with it, away behind its handle; it is as it was when it opens again.
+@abstract func leave_council() -> void
+
 ## The handle on the right edge that opens the council.
 @abstract func council_handle() -> Button
 
