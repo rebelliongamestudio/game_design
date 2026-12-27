@@ -1555,6 +1555,9 @@ msgstr "目击"
 msgid "card.field.slots"
 msgstr "空位"
 
+msgid "card.field.spy_rides"
+msgstr "我方密探"
+
 msgid "card.field.stance"
 msgstr "立场"
 
@@ -1569,6 +1572,9 @@ msgstr "税收"
 
 msgid "card.field.terrain"
 msgstr "地形"
+
+msgid "card.field.to_besiege"
+msgstr "如何围攻"
 
 msgid "card.field.towns"
 msgstr "城镇"
@@ -1837,11 +1843,23 @@ msgstr "造好百分之 {percent}"
 msgid "card.siege.ladders_ready"
 msgstr "已造好"
 
+msgid "card.siege.march_there"
+msgstr "命部队行军到这里，再选“围攻”"
+
+msgid "card.siege.spy_first"
+msgstr "先要有密探的报告"
+
+msgid "card.siege.spy_rides"
+msgstr "等密探发回报告"
+
 msgid "card.siege.ways"
 msgstr "{ways} 条中已封 {closed} 条"
 
 msgid "card.slots_taken"
 msgstr "已用 {used}/{of}"
+
+msgid "card.spy.days"
+msgstr "在途中，约{days_as_days}后到达"
 
 msgid "card.store.buys_at"
 msgstr "高于市价 {pct}%"
@@ -23067,6 +23085,9 @@ msgstr "文书院付不起密探的路费"
 msgid "order.refused.spy_own_lands"
 msgstr "王室自己的土地不需要密探"
 
+msgid "order.refused.spy_rides"
+msgstr "已有密探在前往{place}的路上，约{days_as_days}后到达。"
+
 msgid "order.refused.spy_too_far"
 msgstr "没有密探能在 {max_days_as_days}内抵达那里（约需 {days_as_days}）"
 
@@ -23129,6 +23150,12 @@ msgstr "{town}不在与我们交战的国家手中。"
 
 msgid "order.refused.task_siege_no_town"
 msgstr "圈内没有你所知的城镇。"
+
+msgid "order.refused.task_siege_spy_rides"
+msgstr "密探正在前往{town}，约{days_as_days}后到达；等他发回报告才能围攻。"
+
+msgid "order.refused.task_siege_unknown"
+msgstr "还没有密探从{town}发回报告：请先派一名。"
 
 msgid "order.refused.task_task_over"
 msgstr "此任务的所有部队都已召回。"
@@ -24908,8 +24935,18 @@ msgstr "命令已撤回。"
 msgid "ui.map.army.refused_one"
 msgstr "{regiment}：{why}"
 
+msgid "ui.map.army.send_spy"
+msgstr "派出密探"
+
 msgid "ui.map.army.siege_pencilled"
 msgstr "已记下对{town}的围攻。"
+
+msgid "ui.map.army.stay_houses"
+msgstr "不随行：{regiments}。家族的部队要先征召该家族才会出征。"
+
+msgid "ui.map.army.stay_houses_many"
+msgid_plural "ui.map.army.stay_houses_many"
+msgstr[0] "不随行：{n} 个家族军团。家族的部队要先征召该家族才会出征。"
 
 msgid "ui.map.army.sub_arrives"
 msgid_plural "ui.map.army.sub_arrives"
@@ -24945,6 +24982,9 @@ msgstr "解散"
 msgid "ui.map.army_group.form"
 msgid_plural "ui.map.army_group.form"
 msgstr[0] "组建军队 — {n} 个军团"
+
+msgid "ui.map.army_group.form_hint"
+msgstr "只有国王自己的军团能编成军队，家族的不能。"
 
 msgid "ui.map.army_group.km_day"
 msgstr "每天 {km} 公里"
@@ -26034,6 +26074,15 @@ msgstr "缺 3 天的补给"
 msgid "ui.scene.panels.march_confirm_panel.body.rows.rowproto.stores.text"
 msgstr "240 补给"
 
+msgid "ui.scene.panels.march_confirm_panel.body.siegewants.sendspy.text"
+msgstr "派密探"
+
+msgid "ui.scene.panels.march_confirm_panel.body.siegewants.siegewhy.text"
+msgstr "还没有密探从 Hallow Ford 发回报告"
+
+msgid "ui.scene.panels.march_confirm_panel.body.staying.text"
+msgstr "不随行：6th (Walborough) Foot"
+
 msgid "ui.scene.panels.march_confirm_panel.body.sub.text"
 msgstr "182 公里 · 2 个途经点"
 
@@ -26072,6 +26121,9 @@ msgstr "募兵与补员"
 
 msgid "ui.scene.panels.military_panel.scroll.body.regimentshead.text"
 msgstr "军团"
+
+msgid "ui.scene.panels.missive_report_popup.center.window.row.col.opensiege.text"
+msgstr "围城"
 
 msgid "ui.scene.panels.missive_report_popup.center.window.row.col.seal.text"
 msgstr "盖印"

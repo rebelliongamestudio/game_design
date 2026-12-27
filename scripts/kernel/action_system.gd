@@ -349,6 +349,10 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 				return Msg.make("order.refused.off_map")
 			if data.bal("spy_refuse_controlled") > 0.0 and SpySystem.is_controlled(data, state, to):
 				return Msg.make("order.refused.spy_own_lands")
+			var riding := CourierSystem.spy_bound_for(data, state, to)
+			if riding != null:
+				return Msg.make("order.refused.spy_rides", {"place": MapManors.place_label(data, state, to),
+					"days": maxi(CourierSystem.days_left(data, state, riding), 1)})
 			if Purses.available_gold(state) < needs + float(CourierSystem.fee_gold(data, CourierKind.SPY)):
 				return Purses.too_dear(state, needs + float(CourierSystem.fee_gold(data, CourierKind.SPY)), Msg.make("order.refused.spy_no_fee"))
 			# A spy out past the fuse is lost with his fee:

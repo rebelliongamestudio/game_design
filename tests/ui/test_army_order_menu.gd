@@ -803,3 +803,43 @@ func test_the_confirm_keeps_off_the_open_column() -> void:
 	assert_gt(route.size.x, 0.0, "both sides of the route have room")
 	assert_false(at.intersects(column), "%s over the column %s" % [at, column])
 	assert_false(at.intersects(route), "%s over the route %s" % [at, route])
+
+
+## A march of the king's own and of house regiments, aimed at an enemy town nobody has written of: the
+## confirm counts those who go and names those who stay, and its button sends the spy the siege wants first, once.
+func test_the_confirm_says_who_stays_and_what_a_siege_wants_first() -> void:
+	session.run(&"start_campaign", [42])
+	session.clock.set_speed(0)
+	var data := session.kernel.data
+	var state := session.kernel.state
+	var realm := data.resolve_realm("player_realm")
+	var land := Units.regiments_of(data, realm, state).filter(func(r: Unit) -> bool:
+		return not r.is_naval and ArmyRoute.base_pace_km(data, r) > 0 and CourierSystem.carries_orders(r))
+	var kings: Array = land.filter(func(r: Unit) -> bool: return HouseMen.is_kings(data, state, r.regiment_code)).slice(0, 2)
+	var theirs: Array = land.filter(func(r: Unit) -> bool: return not HouseMen.is_kings(data, state, r.regiment_code)).slice(0, 2)
+	assert_eq([kings.size(), theirs.size()], [2, 2])
+	var codes: Array = (theirs + kings).map(func(r: Unit) -> String: return r.regiment_code)
+	var towns := data.burgs.keys().filter(func(t: String) -> bool:
+		return MapOwnership.town_holder(data, state, t) == data.resolve_realm("raider_realm") and not ArmyTasks.known_town(data, state, t))
+	towns.sort()
+	var town: String = towns[0]
+	_map.selection = codes
+	_map.army_menu_requested.emit(codes[2], Vector2(10, 10))
+	_menu.hide()
+	_menu.id_pressed.emit(0)
+	_map.ground_clicked.emit(data.burgs[town].at, Vector2(20, 20))
+	var panel := _menu.shown_confirm()
+	assert_eq(panel.get_node("%Title").text, Words.say(data, state, "ui.map.army.march_title",
+		{"who": Words.say(data, state, "ui.map.army.units", {"n": 2}), "place": data.burg_label(town)}))
+	var staying: String = panel.get_node("%Staying").text
+	for r: Unit in theirs:
+		assert_string_contains(staying, Units.label_of(data, r.regiment_code, state))
+	assert_true(panel.siege_button().disabled)
+	assert_eq(panel.get_node("%SiegeWhy").text, Words.say(data, state, "order.refused.task_siege_unknown", {"town": town}))
+	assert_true(panel.spy_button().visible)
+	var shown: Dictionary = panel.shown_rows().filter(func(row: Dictionary) -> bool: return row["pressed"])[0]
+	assert_eq(shown["arrive"], Words.say(data, state, "words.days", {"n": _map.aim.days}), "the ruler reads the confirm's days")
+	panel.spy_button().pressed.emit()
+	assert_eq(state.couriers.size(), 1)
+	assert_false(panel.spy_button().visible, "one is on his road")
+	assert_string_contains(panel.get_node("%SiegeWhy").text, "on the road")

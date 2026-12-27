@@ -81,6 +81,7 @@ static func burg_card(repo: DataRepository, state: GameState, code: String) -> F
 	if state != null and TownStores.is_realm_town(repo, state, code):
 		__say_stores(card, repo, state)
 	__say_siege(card, repo, state)
+	__say_way_to_siege(card, repo, state)
 	DevTruth.say_on(card, DevTruth.of_town(repo, state, code))
 	# the house that holds the manor the town stands on, as that manor's card says
 	var cell := int(MapEconomy.burg_cells(repo).get(code, -1))
@@ -92,6 +93,7 @@ static func burg_card(repo: DataRepository, state: GameState, code: String) -> F
 		card.say("controlled_by", _holder(state, controller), house_page(repo, state, controller))
 	if state != null:
 		__say_wall(card, repo, state)   # before the spy: the last order may stand under the card's fold
+	__say_spy(card, repo, state, card.center)
 	card.actions.append(MapObjects.spy_send_action(repo, state, card.center))
 	return card
 
@@ -112,6 +114,25 @@ static func __say_siege(card: FactCard.Land, repo: DataRepository, state: GameSt
 	if rec.ladders > 0:
 		card.say("siege_ladders", Msg.make("card.siege.ladders_ready") if SiegeTactics.ladders_ready(repo, state, rec) \
 			else Msg.make("card.siege.ladders", {"percent": SiegeTactics.ladders_percent(repo, state, rec)}))
+
+
+## What it takes to besiege an enemy's town that nobody of ours lies before: a spy's report first, then an
+## army whose march ends there.
+static func __say_way_to_siege(card: FactCard.Land, repo: DataRepository, state: GameState) -> void:
+	var town := card.code
+	if state == null or Siege.of_town(state, town) != "" \
+			or not ArmySieges.can_besiege(repo, state, repo.resolve_realm("player_realm"), town):
+		return
+	var why := ArmySieges.unknown_refusal(repo, state, town)
+	card.say("to_besiege", Msg.make("card.siege.march_there") if Msg.is_ok(why) \
+		else Msg.make("card.siege.spy_rides") if Msg.key_of(why) == "order.refused.task_siege_spy_rides" else Msg.make("card.siege.spy_first"))
+
+
+## The spy on his road to the card's place.
+static func __say_spy(card: FactCard, repo: DataRepository, state: GameState, at: Vector2) -> void:
+	var spy := CourierSystem.spy_bound_for(repo, state, at) if state != null else null
+	if spy != null:
+		card.say("spy_rides", Msg.make("card.spy.days", {"days": maxi(CourierSystem.days_left(repo, state, spy), 1)}))
 
 
 ## The wall the crown pays for: how far it is or since when it stands, and, in an open town of the
@@ -177,6 +198,7 @@ static func province_card(repo: DataRepository, state: GameState, code: String) 
 	card.center = prov.at
 	card.ask = Msg.make("card.ask.what_known", {"name": label})
 	card.known = Intel.level(repo, state, about)
+	__say_spy(card, repo, state, card.center)
 	card.actions.append(MapObjects.spy_send_action(repo, state, card.center))
 	if state != null and owner == repo.resolve_realm("player_realm"):
 		var works := RealmOrders.works(repo, state, code)
@@ -334,6 +356,7 @@ static func manor_card(repo: DataRepository, state: GameState, cell: int) -> Fac
 		card.wealth = repo.burgs[burg].product
 		card.treasury = repo.burgs[burg].treasury
 	card.actions = manor_actions(repo, state, cell)
+	__say_spy(card, repo, state, card.center)
 	card.actions.append(MapObjects.spy_send_action(repo, state, card.center))
 	return card
 
@@ -364,6 +387,7 @@ static func __fill_foreign_manor(card: FactCard.Manor, repo: DataRepository, sta
 		["output", made["label"], int(made["units"])],
 		["wealth", Msg.make("card.field.wealth"), Intel.wealth_tier(repo, state, province)],
 		["stance", Msg.make("card.field.stance"), ForeignCourts.stance_of(repo, state, card.kingdom_code)]], card.kingdom_code)
+	__say_spy(card, repo, state, card.center)
 	card.actions.append(MapObjects.spy_send_action(repo, state, card.center))
 
 ## The manor's ground, its people and its tax.

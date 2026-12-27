@@ -32,6 +32,7 @@ func test_the_first_letter_says_how_it_stands_before_the_town() -> void:
 	assert_eq(_lines(letters[0]), ["letter.siege.begun", "letter.siege.strength", "letter.siege.ways", "siege.walls.whole",
 		"letter.siege.camp_state",
 		"letter.siege.odds"])
+	assert_true(SiegeLetters.tells_the_first_day(letters[0]))
 
 
 func test_quiet_days_make_a_letter_a_week() -> void:
@@ -42,6 +43,7 @@ func test_quiet_days_make_a_letter_a_week() -> void:
 	var weeks := siege.record().days / 7 - first / 7
 	assert_eq(_letters().size() - before, weeks)
 	assert_false("letter.siege.begun" in _lines(_letters()[-1]))
+	assert_false(SiegeLetters.tells_the_first_day(_letters()[-1]))
 
 
 func test_the_letter_offers_the_storm_while_there_is_a_way_in() -> void:

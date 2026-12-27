@@ -53,18 +53,82 @@ static func refusal(session: Session, drafting: bool, action_code: String, code:
 	return err
 
 
+## Those of `codes` that can take a march now, and why each other one stays (code -> a message).
+static func who_goes(session: Session, drafting: bool, codes: Array) -> Dictionary:
+	var going: Array = []
+	var staying: Dictionary[String, Dictionary] = {}
+	for code: String in codes:
+		var why := refusal(session, drafting, "ARMY_MARCH", code)
+		if Msg.is_ok(why):
+			going.append(code)
+		else:
+			staying[code] = why
+	return {"going": going, "staying": staying}
+
+
+## The confirm's lines on the units of the selection that stay (who_goes): the houses' own together,
+## named while they are few, then each other one with its reason.
+static func staying_words(session: Session, staying: Dictionary[String, Dictionary]) -> String:
+	var data := session.kernel.data
+	var state := session.kernel.state
+	var lines: Array[String] = []
+	var of_houses := staying.keys().filter(func(code: String) -> bool:
+		return Msg.key_of(staying[code]) == "order.refused.house_regiment")
+	if of_houses.size() > int(data.bal("map_named_units_max")):
+		lines.append(Words.say(data, state, "ui.map.army.stay_houses_many", {"n": of_houses.size()}))
+	elif not of_houses.is_empty():
+		lines.append(Words.say(data, state, "ui.map.army.stay_houses", {"regiments": MissiveWriter.names_of(of_houses)}))
+	for code in staying:
+		if not code in of_houses:
+			lines.append(Words.say(data, state, "ui.map.army.refused_one", {"regiment": code, "why": staying[code]}))
+	return "\n".join(lines)
+
+
+## The unit of `codes` that makes the least way in a day, "" for none: the days shown while a march of
+## several is aimed are its.
+static func slowest(session: Session, codes: Array) -> String:
+	var out := ""
+	for code: String in codes:
+		if out == "" or ArmyRoute.day_march_m(session.kernel.data, session.kernel.state, code) \
+				< ArmyRoute.day_march_m(session.kernel.data, session.kernel.state, out):
+			out = code
+	return out
+
+
+## The confirm's button that sends a spy to `town`, while nobody has written of it and none rides there.
+static func spy_row(session: Session, town: String) -> Dictionary:
+	var data := session.kernel.data
+	var state := session.kernel.state
+	return {"label": Words.say(data, state, "ui.map.army.send_spy"),
+		"hint": Words.say(data, state, "ui.map.spy.send", {"n": CourierSystem.spy_eta_days(data, state, data.burgs[town].at),
+			"gold": spy_gold(data)}),
+		"why": Words.text(data, state, session.kernel.engine.actions.validate(spy_req(data, town), state))}
+
+
+static func spy_req(data: DataRepository, town: String) -> ActionRequest:
+	return ActionRequest.make("SPY_SEND", {"x": data.burgs[town].at.x, "y": data.burgs[town].at.y})
+
+
+## All the gold a spy takes: the order's own cost and his fee.
+static func spy_gold(data: DataRepository) -> int:
+	return int(OrderCost.gold_of(data, "SPY_SEND")) + CourierSystem.fee_gold(data, CourierKind.SPY)
+
+
 ## The confirm's row that has `codes` besiege `town`: greyed with the reason where the kernel would
-## refuse it, its hint naming the gold where it is an order and no draft. {} where no town of a realm we
-## are at war with is meant ("").
+## refuse it, its hint naming the gold where it is an order and no draft; `spy`, the button that sends the spy
+## a siege wants first, where one can be sent. {} where no town of a realm we are at war with is meant ("").
 static func siege_row(session: Session, codes: Array, town: String, drafting: bool, carry := -1, supply := "") -> Dictionary:
 	var data := session.kernel.data
 	var state := session.kernel.state
 	var realm := data.resolve_realm("player_realm")
 	if town == "" or codes.is_empty() or not ArmySieges.can_besiege(data, state, realm, town):
 		return {}
-	var why: Variant = ArmyTasks.preview(data, state, realm, ArmySieges.order_for(data, state, codes, town).params).error
+	var why: Variant = ArmySieges.unknown_refusal(data, state, town)
+	var spy := spy_row(session, town) if Msg.key_of(why) == "order.refused.task_siege_unknown" else {}
+	if Msg.is_ok(why):
+		why = ArmyTasks.preview(data, state, realm, ArmySieges.order_for(data, state, codes, town).params).error
 	var row := {"label": Words.say(data, state, "order.route.besiege.label", {"town": town}),
-		"hint": Words.say(data, state, "order.route.besiege.hint"), "why": Words.text(data, state, why)}
+		"hint": Words.say(data, state, "order.route.besiege.hint"), "why": Words.text(data, state, why), "spy": spy}
 	if not drafting and row["why"] == "":
 		var fee := 0
 		for code: String in codes:

@@ -39,7 +39,7 @@ func test_only_a_known_town_of_a_realm_at_war_can_be_besieged() -> void:
 			unknown = code
 	siege.report(peaceful)
 	assert_eq(actions.validate(siege.order(peaceful, [near]), siege.state), Msg.make("order.refused.task_siege_no_enemy", {"town": peaceful}))
-	assert_eq(actions.validate(siege.order(unknown, [near]), siege.state), Msg.make("order.refused.task_siege_no_town"))
+	assert_eq(actions.validate(siege.order(unknown, [near]), siege.state), Msg.make("order.refused.task_siege_unknown", {"town": unknown}))
 
 
 func test_the_order_is_paid_and_the_regiments_camp_before_the_town() -> void:

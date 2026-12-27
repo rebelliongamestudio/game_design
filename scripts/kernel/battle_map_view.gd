@@ -11,6 +11,7 @@ var duel_shows: Array[DuelShow] = []
 var envoy_shows: Array[EnvoyShow] = []
 var rite_shows: Array[RiteShow] = []
 var fields: Array[Site] = []
+var sieges: Array[Ring] = []
 
 
 ## Whether two lists of sites say the same, battle for battle.
@@ -19,6 +20,16 @@ static func same_sites(a: Array[Site], b: Array[Site]) -> bool:
 		return false
 	for i in a.size():
 		if a[i].id != b[i].id or a[i].place != b[i].place or a[i].at_pack != b[i].at_pack or a[i].units != b[i].units:
+			return false
+	return true
+
+
+## Whether two lists of sieges say the same, town for town.
+static func same_rings(a: Array[Ring], b: Array[Ring]) -> bool:
+	if a.size() != b.size():
+		return false
+	for i in a.size():
+		if a[i].town != b[i].town or a[i].ways != b[i].ways or a[i].closed != b[i].closed:
 			return false
 	return true
 
@@ -71,3 +82,12 @@ class Site:
 	var place: Variant = ""
 	var at_pack := Vector2.ZERO
 	var units: Array[String] = []
+
+
+## A siege of the crown's, its own or one of its towns': the town, the ways into it and how many are shut.
+class Ring:
+	extends RefCounted
+	var town := ""
+	var at_pack := Vector2.ZERO
+	var ways := 0
+	var closed := 0
