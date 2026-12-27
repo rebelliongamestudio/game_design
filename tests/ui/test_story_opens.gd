@@ -283,3 +283,22 @@ func test_one_that_nobody_can_bring_still_opens() -> void:
 	assert_true(await __wait_for(STORY))
 	await _answer()
 	assert_null(session.kernel.state.pending_event)
+
+
+## A king whose brother has just risen has a war to order: the clock waits for him.
+func test_the_clock_stands_after_the_scene_of_a_rising() -> void:
+	await __month_end("c0_34o")
+	await __run()
+	assert_true(await __wait_for("c0_34o"))
+	await _answer()
+	assert_eq(PendingEvent.id_of(session.kernel.state.pending_event), "c0_34n", "her place in it is the same council's")
+	for i in 3:
+		if _on_sheet() != "c0_34n":
+			await _click(_stage().continue_button())   # what came of the answer, and a quarrel over it
+			await wait_process_frames(20)
+	assert_true(await __wait_for("c0_34n"))
+	await _answer()
+	assert_null(session.kernel.state.pending_event)
+	await wait_process_frames(5)
+	assert_false(session.clock.is_holding(ShellDay.STORY))
+	assert_eq(session.clock.speed, 0)

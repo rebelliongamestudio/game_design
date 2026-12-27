@@ -1468,6 +1468,24 @@ msgstr "驻扎于"
 msgid "card.field.regiments"
 msgstr "军团"
 
+msgid "card.field.revolt_houses"
+msgstr "起兵的家族"
+
+msgid "card.field.revolt_land"
+msgstr "占据的土地"
+
+msgid "card.field.revolt_men"
+msgstr "兵力"
+
+msgid "card.field.revolt_over"
+msgstr "战事已了"
+
+msgid "card.field.revolt_until"
+msgstr "期限"
+
+msgid "card.field.revolt_why"
+msgstr "缘由"
+
 msgid "card.field.road"
 msgstr "道路"
 
@@ -1743,6 +1761,21 @@ msgstr "{count}/月"
 
 msgid "card.population_towns"
 msgstr "{people} — 其中 {in_towns} 在城镇"
+
+msgid "card.revolt.house"
+msgstr "{house} 家"
+
+msgid "card.revolt.land_and_towns"
+msgstr "{lands}；从你手中夺去的城镇：{count} 座"
+
+msgid "card.revolt.men"
+msgstr "最近一次所见，约 {men} 人"
+
+msgid "card.revolt.men_unseen"
+msgstr "还没有人见过他们"
+
+msgid "card.revolt.until"
+msgstr "到{date}为止，还有 {days_as_days}"
 
 msgid "card.road.stands"
 msgstr "每月多收 {gold} 金，建于{tick}"
@@ -2278,6 +2311,27 @@ msgstr "陛下，我到村子里听过他们说话。他们要的已经不多了
 
 msgid "council.template.concern_peasant_contentment_bond.any.0.text"
 msgstr "陛下，民心现在是 {value}。约定要它高过 {line}，粮仓再满也抵不了这一条。"
+
+msgid "council.template.concern_revolt_beaten.any.0.text"
+msgstr "陛下，他们的大军已经败了。趁他们还没重新聚起来，攻下集结地 {town}，这场仗就结束了。"
+
+msgid "council.template.concern_revolt_capital.any.0.text"
+msgstr "陛下，叛军已经到了 {town} 城下。都城一丢，王位也就丢了。别的事都先放下，先回师都城。"
+
+msgid "council.template.concern_revolt_seen.any.0.text"
+msgstr "叛军最近一次露面是在 {place} 附近，约 {men} 人。先把各军团聚到一处再打。一个一个派上去，只会一个一个被吃掉。"
+
+msgid "council.template.concern_revolt_time.any.0.text"
+msgstr "陛下，还没有选边的领主们在数日子。他们会等你到{day}。攻下叛军的一座主城并守住，或者让他们当中的一个家族回头，他们就会再等下去。"
+
+msgid "council.template.concern_revolt_time_short.any.0.text"
+msgstr "陛下，你只有到{day}为止的时间。到那天，若是没有拿下他们的一座主城，也没有一个家族回头，就再没有人肯为你的王冠打仗了。"
+
+msgid "council.template.concern_revolt_unseen.any.0.text"
+msgstr "陛下，我说不出叛军现在在哪里。他们是在 {town} 集结的。发兵之前，先派人去那条路上看清楚。"
+
+msgid "council.template.concern_revolt_unseen_anywhere.any.0.text"
+msgstr "陛下，我说不出叛军现在在哪里。发兵之前，先派人去各条路上看清楚。"
 
 msgid "council.template.concern_treasury.any.0.text"
 msgstr "国库里有 {value} 金，而我们的开支并不会随之缩减。"
@@ -5444,10 +5498,13 @@ msgid "data.arc_text.half_brother.obstruction.stands.2.text"
 msgstr "你兄长身边的那些家族从不拒绝你什么。税款扣下一部分，法令收进抽屉，你召集兵员，他们也慢慢地答复。"
 
 msgid "data.arc_text.half_brother.open_revolt.help.1.text"
-msgstr "胜负要在战场上见。先把军团聚到一处再打，守住都城，击败他们的大军。"
+msgstr "胜负要在战场上见。先把军团聚到一处再打，守住都城，击败他们的大军。攻下并守住他们的一座主城，或者让一个家族回头，都能为你争取时间。"
 
 msgid "data.arc_text.half_brother.open_revolt.stands.1.text"
-msgstr "你兄长那一派起兵了。跟着他起兵的家族占着自己的领地与你为敌，他们的军团已经上了战场。"
+msgstr "你兄长那一派起兵了。跟着他起兵的家族占着自己的领地与你为敌，他们的军团已经上了战场。举国等你到{date}。"
+
+msgid "data.arc_text.half_brother.open_revolt.stands.2.text"
+msgstr "你兄长那一派起兵反对过你。仗已经打完，后果还没有定。"
 
 msgid "data.arc_text.half_brother.petition.help.1.text"
 msgstr "先听听他们要什么，再作打算。在那之前，你想让步也无从让起。"
@@ -6366,6 +6423,15 @@ msgstr "人口"
 
 msgid "data.card_section.ranks.label"
 msgstr "行伍"
+
+msgid "data.card_section.revolt.label"
+msgstr "战事"
+
+msgid "data.card_section.revolt_loses.label"
+msgstr "怎样算输"
+
+msgid "data.card_section.revolt_wins.label"
+msgstr "怎样算赢"
 
 msgid "data.card_section.siege.label"
 msgstr "围城"
@@ -20431,6 +20497,9 @@ msgstr "报告"
 msgid "letter.label.result"
 msgstr "结果"
 
+msgid "letter.label.revolt_lose"
+msgstr "怎样算输"
+
 msgid "letter.label.revolt_needs"
 msgstr "怎样才能稳住人心"
 
@@ -20442,6 +20511,9 @@ msgstr "最多等到"
 
 msgid "letter.label.revolt_why"
 msgstr "缘由"
+
+msgid "letter.label.revolt_win"
+msgstr "怎样算赢"
 
 msgid "letter.label.rite"
 msgstr "国王阵前之举"
@@ -20898,6 +20970,9 @@ msgstr "攻下并守住叛军的一座主城，或者让一个起兵的家族回
 
 msgid "letter.text.revolt_terms"
 msgstr "双方议和。起兵的土地重归王室，各部归营。"
+
+msgid "letter.text.revolt_ways"
+msgstr "{lines}"
 
 msgid "letter.text.revolt_won"
 msgstr "国王胜了。起兵的土地重归王室，叛军余部各自归营。"
@@ -23770,6 +23845,30 @@ msgstr "叛军野战落败，集结的城也被攻下"
 
 msgid "revolt.reason.towns_lost"
 msgstr "叛军占去了太多城镇"
+
+msgid "revolt.way.capital_lost"
+msgstr "他们攻下都城 {town}。"
+
+msgid "revolt.way.land_taken"
+msgstr "起兵各省的主城全部拿下，并守满 {days_as_days}。"
+
+msgid "revolt.way.no_army"
+msgstr "他们再没有能打仗的军团。"
+
+msgid "revolt.way.nobody_left"
+msgstr "起兵的家族全都回头。"
+
+msgid "revolt.way.out_of_patience"
+msgstr "期限到了，你既没有攻下并守住他们的一座主城，也没有让一个家族回头。每成一次，期限就往后推。"
+
+msgid "revolt.way.seat_held"
+msgstr "守住 {town} 满 {days_as_days}。"
+
+msgid "revolt.way.seat_taken"
+msgstr "在野战中击败他们的大军，并攻下他们的集结地 {town}。"
+
+msgid "revolt.way.towns_lost"
+msgstr "他们占住你的 {count} 座城镇满 {days_as_days}。"
 
 msgid "siege.buys.crews"
 msgstr "人手够操作 {have} 门炮械中的 {crewed} 门"

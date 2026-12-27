@@ -11,7 +11,7 @@ const SPEARS := "spears"
 const CORINA := "char_lady_corina"
 const QUEEN := "char_queen"
 ## What a text's condition may ask: what the king heard, said and decreed, whom he holds, the year.
-const KNOWN := ["always", "heard", "flag", "law", "held", "year"]
+const KNOWN := ["always", "heard", "flag", "law", "held", "year", "revolt"]
 
 var data: DataRepository
 var s: GameState
