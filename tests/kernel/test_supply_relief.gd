@@ -66,15 +66,17 @@ func __near(state: GameState, code: String) -> Array:
 		return Msg.is_ok(ok[town]) and SupplyLines.cut_point(repo, state, SupplyLines.road_px(repo, state, code, town)).is_empty())
 
 
-func __use(of: Array) -> int:
+## What `town` sends the regiments `of` in a month so that each has its ration.
+func __sent(town: String, of: Array) -> int:
 	return of.reduce(func(sum: int, code: String) -> int:
-		return sum + ArmyStores.supply_use(repo, Units.row(repo, code, s), s), 0)
+		var road := SupplyRoad.along(repo, s, code, town, SupplyLines.road_px(repo, s, code, town))
+		return sum + SupplyLines.month_sent(repo, s, code, 1000, road.loss_permille), 0)
 
 
-## Stores for `days` of what the regiments `of` eat.
+## Stores for `days` of what `town` sends the regiments `of`.
 func __stock(town: String, of: Array, days: int) -> void:
 	@warning_ignore("integer_division")
-	s.town_stock[town] = TownStock.new(__use(of) * days / Calendar.DAYS_PER_TICK + 1, 0, 0)
+	s.town_stock[town] = TownStock.new(__sent(town, of) * days / Calendar.DAYS_PER_TICK + 1, 0, 0)
 	TownStores.sync_metrics(repo, s)
 
 
@@ -103,6 +105,19 @@ func test_the_nearest_town_that_feeds_them_all_takes_over() -> void:
 	assert_true(plan.left.is_empty())
 	__stock(near[1], codes, 40)
 	assert_eq(SupplyRelief.plan(repo, s, low).shares[0].town, near[1], "of two that will do the nearer")
+
+
+func test_a_town_s_days_count_what_the_road_and_the_marshal_take() -> void:
+	var near := __near(s, codes[0])
+	var eaten: int = codes.reduce(func(sum: int, code: String) -> int:
+		return sum + ArmyStores.supply_use(repo, Units.row(repo, code, s), s), 0)
+	assert_gt(__sent(near[1], codes), eaten, "more leaves the town than arrives")
+	s.town_stock[near[1]] = TownStock.new(eaten * 2, 0, 0)
+	TownStores.sync_metrics(repo, s)
+	var share := SupplyRelief.plan(repo, s, low).shares[0]
+	@warning_ignore("integer_division")
+	assert_eq(share.days, eaten * 2 * Calendar.DAYS_PER_TICK / __sent(near[1], codes))
+	assert_lt(share.days, 2 * Calendar.DAYS_PER_TICK)
 
 
 func test_what_a_town_has_promised_others_counts() -> void:
@@ -166,8 +181,8 @@ func test_the_search_finds_what_asking_every_town_finds() -> void:
 			var n := 0
 			var sum := 0
 			for code: String in able:
-				if TownStores.days_of_stock(s, town, units + __use([code])) >= int(repo.bal("supply_next_town_days")):
-					units += __use([code])
+				if TownStores.days_of_stock(s, town, units + __sent(town, [code])) >= int(repo.bal("supply_next_town_days")):
+					units += __sent(town, [code])
 					n += 1
 					sum += __road_km(code, town)
 			if n > most or (n == most and n > 0 and sum < km):

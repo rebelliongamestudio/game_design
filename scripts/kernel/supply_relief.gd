@@ -47,14 +47,16 @@ class Search:
 	var __foes: SupplyLines.Foes
 	var __towns: Array[String] = []
 	var __pledged: Dictionary[String, int] = {}  ## what the lines take from each town in a month
-	var __month: Dictionary[String, int] = {}  ## what each regiment takes
+	var __rate: Dictionary[String, int] = {}  ## the load each regiment's line has
+	var __least: Dictionary[String, int] = {}  ## what any town sends him in a month at the least: the road takes nothing
+	var __sent: Dictionary[String, Dictionary] = {}  ## town -> regiment -> what it sends him in a month, by an open road
 	var __away: Dictionary[String, Dictionary] = {}  ## town -> regiment -> km as the crow flies, of those the wagons might reach
 	var __km: Dictionary[String, Dictionary] = {}  ## town -> regiment -> km by road, TOO_FAR or CUT; the roads looked for
 
 	func _init(repo: DataRepository, state: GameState, from: String, regiments: Array[String]) -> void:
 		__repo = repo
 		__state = state
-		__pledged = SupplyRelief.pledged(repo, state)
+		__pledged = SupplyRelief.pledged(repo, state, from)
 		var rear := KingSystem.rear(repo, state)
 		var km_px := float(MapCoords.metres_per_pack_px(repo)) / 1000.0
 		var most := repo.bal("supply_point_max_days") * repo.bal("supply_wagon_km_per_day")
@@ -63,8 +65,10 @@ class Search:
 				__towns.append(town)
 				__away[town] = {}
 				__km[town] = {}
+				__sent[town] = {}
 		for code in regiments:
-			__month[code] = SupplyRelief.month_of(repo, state, code, SupplyLines.line(state, code).rate)
+			__rate[code] = SupplyLines.line(state, code).rate
+			__least[code] = SupplyLines.month_sent(repo, state, code, __rate[code], 0)
 			var at := Units.position_of(repo, state, Units.row(repo, code, state))
 			for town in __towns:
 				var px := MapManors.burg_px(repo, town)
@@ -96,7 +100,7 @@ class Search:
 	## `share`'s regiments draw on its town from now on.
 	func take(share: Share) -> void:
 		for code in share.regiments:
-			__pledged[share.town] = int(__pledged.get(share.town, 0)) + __month[code]
+			__pledged[share.town] = int(__pledged.get(share.town, 0)) + int(__sent[share.town][code])
 
 	## Why no town takes over the regiments `left`, whose roads `best` has all looked for: a road the king can clear
 	## comes first, then stores he can fill, then that there is no other town.
@@ -121,7 +125,7 @@ class Search:
 
 	func __at_most(town: String, waiting: Array[String]) -> Bound:
 		var near := waiting.filter(func(code: String) -> bool: return __away[town].has(code))
-		var months: Array = near.map(func(code: String) -> int: return __month[code])
+		var months: Array = near.map(func(code: String) -> int: return __least[code])
 		months.sort()
 		var out := Bound.new()
 		out.town = town
@@ -146,8 +150,8 @@ class Search:
 		out.town = town
 		var units := 0
 		for code: String in able:
-			if __holds(town, units + __month[code]):
-				units += __month[code]
+			if __holds(town, units + int(__sent[town][code])):
+				units += int(__sent[town][code])
 				out.regiments.append(code)
 				out.km += int(__km[town][code])
 		out.days = TownStores.days_of_stock(__state, town, int(__pledged.get(town, 0)) + units)
@@ -165,6 +169,9 @@ class Search:
 				if not SupplyLines.siege_cut(__repo, __state, code, road).is_empty() \
 						or not SupplyLines.cut_point(__repo, __state, road, __foes).is_empty():
 					km = CUT
+				else:
+					__sent[town][code] = SupplyLines.month_sent(__repo, __state, code, __rate[code],
+						SupplyRoad.along(__repo, __state, code, town, road).loss_permille)
 			__km[town][code] = km
 		return __km[town][code]
 
@@ -175,7 +182,7 @@ static func runs_low(repo: DataRepository, state: GameState, town: String) -> bo
 	for code: String in state.supply_lines:
 		var line: SupplyLine = state.supply_lines[code]
 		if line.town == town and line.state == SupplyLines.FLOWING:
-			draw += month_of(repo, state, code, line.rate)
+			draw += SupplyLines.month_sent(repo, state, code, line.rate, SupplyRoad.of(repo, state, code).loss_permille)
 	return draw > 0 and TownStores.days_of_stock(state, town, draw) < int(repo.bal("supply_warn_town_days"))
 
 
@@ -248,19 +255,17 @@ static func refusal(repo: DataRepository, state: GameState, req: ActionRequest) 
 	return Msg.ok()
 
 
-## The units a month's load of `rate` takes from a town.
-static func month_of(repo: DataRepository, state: GameState, code: String, rate: int) -> int:
-	@warning_ignore("integer_division")  # the month's whole units
-	return ArmyStores.supply_use(repo, Units.row(repo, code, state), state) * rate / 1000
-
-
-## What the lines take from each town in a month, one that is to change counted at its new town.
-static func pledged(repo: DataRepository, state: GameState) -> Dictionary[String, int]:
+## What the lines take from each town but `from` in a month, one that is to change counted at its new town.
+static func pledged(repo: DataRepository, state: GameState, from: String) -> Dictionary[String, int]:
 	var out: Dictionary[String, int] = {}
 	for code: String in state.supply_lines:
 		if Units.row(repo, code, state) == null:
 			continue
 		var line: SupplyLine = state.supply_lines[code]
 		var town := line.pending.town if line.pending != null else line.town
-		out[town] = int(out.get(town, 0)) + month_of(repo, state, code, line.pending.rate if line.pending != null else line.rate)
+		if town == from:
+			continue
+		var road := SupplyRoad.along(repo, state, code, town, SupplyLines.road_px(repo, state, code, town))
+		out[town] = int(out.get(town, 0)) + SupplyLines.month_sent(repo, state, code,
+			line.pending.rate if line.pending != null else line.rate, road.loss_permille)
 	return out
