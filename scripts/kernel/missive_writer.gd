@@ -395,7 +395,7 @@ static func _siege_fact(repo: DataRepository, state: GameState, e: Dictionary) -
 	var town := String(e["town"])
 	var vars := {"town": repo.burg_label(town), "defend": int(e.get("defend", 0)), "days": int(e.get("days", 0)),
 		"ways": int(e.get("ways", 0)), "closed": int(e.get("closed", 0))}
-	return Missive.Said.new("%s@%s.%d" % [kind, town, int(e.get("day", 0))], Msg.make("letter.label.siege"),
+	return Missive.Said.new(MissiveLog.SIEGE_LINE % [kind, town, int(e.get("day", 0))], Msg.make("letter.label.siege"),
 		MissiveLog.letter_words(kind if kind.begins_with(SiegeSystem.OURS) else MissiveLog.told_of(state, String(e["host"]), kind), vars))
 
 

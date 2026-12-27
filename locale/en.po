@@ -4775,6 +4775,24 @@ msgstr "The church can spare a tithe. {tradeoff}"
 msgid "council.template.pitch_wall_town.any.0.text"
 msgstr "They will come to an open town first, because it costs them nothing. Put a wall round one while there is time, and men behind it. {tradeoff}"
 
+msgid "council.template.prepared_articles.any.0.text"
+msgstr "The men had heard the articles read before it came to blows, and they knew whose word they were to go by."
+
+msgid "council.template.prepared_company.any.0.text"
+msgstr "{company} stood at {place} until it was over. They were paid to, and it was you who paid."
+
+msgid "council.template.prepared_house.any.0.text"
+msgstr "House {house}'s men were there when it came to blows at {place}. That was your letter, and you sent it before anybody had crossed."
+
+msgid "council.template.prepared_regiment.any.0.text"
+msgstr "When it was over at {place}, {regiment} was still standing there, and there was no such regiment until you raised it."
+
+msgid "council.template.prepared_wall.any.0.text"
+msgstr "At {town} there was a wall in front of them, and there is a wall at {town} because you paid for one."
+
+msgid "council.template.prepared_wall_fell.any.0.text"
+msgstr "The wall you paid for did not save {town}. But they had to stop in front of it, and while they stood there they were nowhere else."
+
 msgid "council.template.promise_broken.any.0.text"
 msgstr "A promise has lapsed unkept. The court remembers that too."
 

@@ -160,6 +160,10 @@ static func told_of(state: GameState, host: String, key: String) -> String:
 	return key + "_rebels" if HostMind.is_rebels(state, host) else key
 
 
+## The key of a line of siege news (MissiveWriter): its kind, the town and the day.
+const SIEGE_LINE := "%s@%s.%d"
+
+
 ## A letter's words, `letter.battle.<key>` with `vars`, worded by the screen (Words binds the realm
 ## slots, invariant 5): the battle, siege, raid, defeat, scouting and host-news letters' own.
 static func letter_words(key: String, vars: Dictionary) -> Dictionary:

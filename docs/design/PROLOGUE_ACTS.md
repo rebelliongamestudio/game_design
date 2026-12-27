@@ -200,6 +200,13 @@ C0-29 reads what happened since they crossed (`war_br_after`). The first row tha
 | **The spears turned** | `spears_turned` | no town fell, and they fought, besieged or raided | Glory, and whose it is. Where they left the crown a field it is the king's if he stood there (W-04TK), or else Nora's if a unit of hers held it or he gave her the west (W-04TN), or else, where a host was beaten on it, the Marshal's (W-04TM). Where they left none it is nobody's (W-04T). Tomas is held in check |
 | **They never came on** | `spears_never_came` | the hosts went home with no battle, no siege and no raid (W-04Q) | The hardest outcome and the quietest. The Steward has the cost of it |
 
+- **What the king had prepared is named** (`WarPreparation`, the `prepared_*` lines of `data/council/templates.csv`): behind the scene and before the answers, the Marshal says one thing more, about the first of these that is true of that war. Where his chair is empty, whoever speaks for it says it. Where none is true nobody says anything: the outcome already does.
+  1. A wall the crown paid for, to which a host came. One whose town was held comes before one whose town fell, which has a line of its own.
+  2. A regiment the crown raised, or a company it hired, that was still standing on a field the crown kept; of several fields, the one that cost the enemy most.
+  3. A house summoned before the first host crossed, whose men fought on that service. Once they are home again the service is over, and it is not named.
+  4. The articles of war, where men who follow them fought after the last courier could have brought them.
+
+  All of it is read from what the state already keeps. A siege that ended without a storm is known by its letter, so one whose letters have left the board is not named.
 - **The time is up** `war_aftermath_days` after the last host crossed (62, *tune*: the last day of month 22), so that C0-29 opens in month 23 whatever the war is doing. In trial runs with no orders the main host takes a town on day 604 and holds it, so a king who does nothing hears *the border lost*.
 - **Every outcome is survivable.** A town still held when C0-29 plays stays held, and can be retaken in Act III; the arc is resolved as *lost*, and the chapter's close says so (§5.3).
 - **Readiness is what the player does on the map**: recruiting, garrisons, works, supply, laws. No order exists only to raise readiness (PRD RD-2).
