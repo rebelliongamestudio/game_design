@@ -77,7 +77,7 @@ Rounding: each payment is a whole number, rounded once, and the remainder stays 
 
 ### 4.2 Regard
 
-`regard = clamp(opinion + memory, −100, 100)`
+`regard = clamp(opinion + memory + what the realm's development is worth to every house, −100, 100)`, the last 0 until the realm has mastered the college of arms (`GAME_RULES.md`, "Development axes")
 
 - **Opinion** is the house's voice at court, as the manor price reads it today (`MapManors.house_opinion`), 0 without one.
 - **Memory** is new and belongs to the house: what the crown did to it under the contract. Every change has a reason and a date, and the total, one number, fades 1 point a month toward 0 *(tune)*. The log keeps the changes for the page; its entries do not fade one by one.

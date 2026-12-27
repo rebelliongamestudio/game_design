@@ -42,6 +42,14 @@ static func wall_stands(state: GameState, town: String) -> Missive:
 		Msg.make("letter.title.wall_stands", {"town": town}), facts)
 
 
+## The letter on the day the realm has mastered `thing` (Learnings).
+static func mastered(repo: DataRepository, state: GameState, thing: LearningRule) -> Missive:
+	var facts: Array[Missive.Fact] = [
+		Missive.Said.new("learned", Msg.make("letter.label.learned"), Msg.make("letter.text.learned", {"thing": thing.named()}))]
+	return Missive.new("learned", "truth", state.absolute_day(), MapManors.home_target(repo, state),
+		Msg.make("letter.title.learned", {"thing": thing.named()}), facts)
+
+
 ## "<law>: <value>", as a message (the letter's screen words it).
 static func __law_said(_repo: DataRepository, law: String, value: String) -> Dictionary:
 	return Msg.make("law.said", {"law_label": law, "value_word": value})

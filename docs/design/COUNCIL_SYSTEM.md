@@ -93,7 +93,7 @@ A minister who leaves the court or dies leaves an empty seat, and what it costs 
 - **It is remembered**: the one seated thinks the better of the king (+10), each other candidate who could have had the seat the worse (−5). A commander gives up the regiment.
 - **The council asks for it** every month the chair is empty, and two ministers name two people for it. A grave trouble, such as a dearth, is heard first. The empty chair by the seal names all who can be asked.
 
-Only the Chancellor's seat has candidates: nothing in the prologue empties another. A minister whose seat has no candidate cannot be sent away ("Arrest and exile", below). Whatever first empties another seat adds the rows, and with them the check of the scenes that call that minister by name.
+Only the Chancellor's seat has candidates. The Duke's revolt can empty others, since every open member of his party leaves his seat as they rise; the Marshal's can go to Captain Hale by the king's answer in C0-34M or C0-34B, and who else can be asked, and what the empty seat costs, is #1766. A minister whose seat has no candidate cannot be sent away ("Arrest and exile", below). Rows for a seat come with the check of the scenes that call that minister by name.
 
 **The scenes keep to the truth.** A scene that means the office asks for `seat_filled=<seat>`; one that means the person asks for `holds=<seat>:<character id>`. The scenes that depend on it are in `PROLOGUE_ACTS.md` §3.7.
 

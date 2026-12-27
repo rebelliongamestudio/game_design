@@ -325,7 +325,7 @@ The chapter is the tutorial, so it teaches the laws. They are woven into existin
 
 ### 7.2 Chapter framework (PRD Step 6)
 - The three arcs in `data/story/chapter_arcs.csv`; every resolution condition is data (CH-1) *(built, §1a)*.
-- The month-36 deadline rule is data, not code *(built)*; so will be the guardrails and the month-33 forced escalation.
+- The month-36 deadline rule and the forced escalation from month 33 are data, not code *(built)*. The guardrail for an idle arc (§2) is not built (#1772).
 - The CHRONICLE (CH-3) *(built: `Chronicle`)*: a tab of the bottom bar with a column for each arc that has opened: its name, the stage it has come to and since when, how things stand, one line of help, and what moved it, the newest first. The record is §1a's; the rest is read from the state.
   - The two texts of a stage are rows of `data/story/arc_texts.csv` (`part` is `stands` or `help`); the first whose `requires` holds is said. **The help says what the arc wants of the king and what he can do about it, never what comes next**, and a figure in it is its ending's own (`figures_of`).
   - **Only what the king knows is on the page.** A text's `requires` asks only what he has heard, said or decreed, whom he holds, and the year. Who came to his brother's party and who left it are read from the lines of its log he knows of (`FactionCourse.known_log`).

@@ -36,7 +36,7 @@ static func of(repo: DataRepository, state: GameState, battle: Battle, code: Str
 	out.brought = maxi(out.men, out.brought)
 	var record := Units.record_or_start(repo, state, code)
 	var morale := known.morale if remote else (record.morale if record != null else 0)
-	out.shaken = morale <= int(repo.bal("battle_break_morale")) + int(repo.bal("battle_shaken_margin"))
+	out.shaken = morale <= MilitaryQuality.break_morale(repo, state, code) + int(repo.bal("battle_shaken_margin"))
 	return out
 
 

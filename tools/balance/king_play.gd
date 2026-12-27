@@ -91,6 +91,7 @@ const TOGETHER_M := 20000      ## within this of one of them, regiments stand to
 const FED_DAYS := 15           ## days in hand under which a regiment whose supply line fails is given another
 const MORALE := 40             ## under it a regiment is not sent into a fight
 const STORM_ODDS := 1300       ## per mille: at less the captain does not storm
+const LEARN_LAWS := {"patronage": "scholars", "guild_charter": "granted", "knightly_orders": "on", "tournaments": "on"}  ## two laws a side
 const NUDGE_M := 700           ## how far a nudge moves a column at the most, each way
 
 var repo: DataRepository
@@ -99,10 +100,14 @@ var player: Policies
 var without: Array[String] = []
 ## The only orders he gives ([] for all of his).
 var only: Array[String] = []
-## The reign's nudge, 0 for none. The day the main host first leaves its camp, each of its columns is moved
-## by up to NUDGE_M, by a throw of this number. That is no order of the king's and changes no rule: the war
-## takes another course by it, so several nudges of one seed show how much of a figure is luck.
+## The reign's nudge, 0 for none. The day the main host first stands in its camp, each of its columns is moved by up
+## to NUDGE_M, by a throw of this number: that early, as a king may come to blows with it before it sets out. It is no
+## order of the king's and changes no rule: the war takes another course by it, so several nudges of one seed show how
+## much of a figure is luck.
 var nudge := 0
+## What he has his realm learn besides what his kind does (LearningRule.code): he decrees LEARN_LAWS and chooses each
+## of these once it is open to him and the gold is there; "none" decrees and chooses nothing. [] for none of it.
+var learn: Array[String] = []
 ## The month in which a revolt begins whatever the story has made of it (KingRevolt.rise), 0 for none. The reign then
 ## ends with that war.
 var rising := 0
@@ -134,6 +139,8 @@ var __events: Array[String] = []
 var __missed: Array[String] = []  ## the bond's lines that failed
 var __ending := ""
 var __nudged_on := 0   ## the day the host was moved, 0 before
+var __learned: Array = []   ## what he chose to learn: [month, code]
+var __scores: Array = []    ## each month's end: [Renaissance, Chivalry]
 var __rose := {}   ## who stood where on the day of `rising`; {} without it
 
 
@@ -145,7 +152,7 @@ func _init(data: DataRepository) -> void:
 
 ## One reign of `king` on `seed_value`, `months` long: {king, seed, months, start, month: a row for each month's
 ## end, year: {month: the fuller row at the end of each twelfth}, orders, battles, fights, men_lost, war, turns, why, minds, hosts, gold, events,
-## ending, missed, revolt (KingRevolt.record), rising, rose (KingRevolt.rise), remarks (what the councillors said of his deeds: month, who, the deed, the words), state (a hash of the last state), error ("" or why it stopped)}.
+## ending, missed, revolt (KingRevolt.record), rising, rose (KingRevolt.rise), learned (month, what), scores (each month's end: Renaissance, Chivalry), remarks (what the councillors said of his deeds: month, who, the deed, the words), state (a hash of the last state), error ("" or why it stopped)}.
 func play(king: String, seed_value: int, months: int) -> Dictionary:
 	__begin()
 	player.start(seed_value)
@@ -153,12 +160,12 @@ func play(king: String, seed_value: int, months: int) -> Dictionary:
 		player.run(&"keep_council_phase", [CouncilPhase.GUIDED])
 	player.run(&"next_tick")   # the opening month, as GameRoot opens it
 	__random = RandomOrders.new(repo, seed_value * 7919)
-	var out := {"king": king, "seed": seed_value, "months": months, "without": without, "only": only, "nudge": nudge, "rising": rising, "start": __figures(),
+	var out := {"king": king, "seed": seed_value, "months": months, "without": without, "only": only, "nudge": nudge, "rising": rising, "learn": learn, "start": __figures(),
 		"month": [], "year": {}, "gold": {}}
 	out["error"] = __reign(king, months, out)
 	out.merge({"nudged_on": __nudged_on, "orders": __orders, "battles": __tally(), "fights": __fights, "men_lost": __men_lost, "war": __war, "turns": __turns, "events": __events,
 		"why": __why, "minds": __minds(), "hosts": __hosts, "ending": __ending, "missed": __missed, "revolt": KingRevolt.record(repo, __state()), "rose": __rose,
-		"remarks": __remarks(),
+		"remarks": __remarks(), "learned": __learned, "scores": __scores,
 		"state": JSON.stringify(__state().to_dict()).sha256_text().left(16)})
 	return out
 
@@ -226,6 +233,7 @@ func __reign(king: String, months: int, out: Dictionary) -> String:
 				if line.metric in FIGURES:
 					__because(line.metric, Msg.key_of(line.reason), line.delta)
 			(out["month"] as Array).append(__figures())
+			__scores.append(DevelopmentTier.AXES.map(func(axis: String) -> int: return DevelopmentSystem.score(__state(), __realm, axis)))
 			if month % 12 == 0 or month == months:
 				out["year"][str(month)] = __full_row()
 				out["gold"][str(month)] = __gold
@@ -256,14 +264,17 @@ func __begin() -> void:
 	__missed = []
 	__ending = ""
 	__nudged_on = 0
+	__learned = []
+	__scores = []
 	__rose = {}
 
 
-## Moves the main host's columns once it has left its camp (`nudge`).
+## Moves the main host's columns once they stand in its camp (`nudge`).
 func __nudge() -> void:
-	var host := HostMind.main_host(repo, __state())
-	if host == "":
+	var hosts := HostMind.hosts_in(repo, __state(), RaidHost.ROLE_MAIN)
+	if hosts.is_empty() or ArmySystem.live_regiments(repo, __state(), hosts[0]).is_empty():
 		return
+	var host := hosts[0]
 	__nudged_on = __state().absolute_day()
 	player.run(&"fixture", [func(live: GameState) -> void: move_columns(repo, live, host, nudge)])
 
@@ -309,6 +320,7 @@ func __rule(king: String) -> void:
 			__order(__random.order(s, player.kernel.engine.actions))
 		return
 	if s.day == 2:
+		__learn()
 		if not king in ["quiet", "warden", "asker", "almoner", "mason", "castellan"]:
 			__heed_the_pay()
 		match king:
@@ -487,6 +499,18 @@ func __decree(law: String, value: String) -> void:
 	__order(ActionRequest.make(CourierOrder.Decree.ACTION, {"law": law, "value": value}))
 
 
+## Decrees the laws that move both scores, and chooses what he wants of what is open.
+func __learn() -> void:
+	if learn.is_empty():
+		return
+	for law: String in LEARN_LAWS:
+		__decree(law, LEARN_LAWS[law])
+	for rule in Learnings.choices(repo, __state()):
+		var request := ActionRequest.make(Learnings.ORDER, {"learning": rule.code})
+		if rule.code in learn and __may(request) and __order(request):
+			__learned.append([__state().tick, rule.code])
+
+
 # ---- his wars ----------------------------------------------------------
 
 ## Whether a main host stands in its camp or in the field, on no way home.
@@ -626,7 +650,7 @@ func __wall() -> void:
 	towns.sort_custom(func(a: String, b: String) -> bool:
 		return __far(a, camp) < __far(b, camp) if __far(a, camp) != __far(b, camp) else a < b)
 	for town: String in towns:
-		if float(__state().metrics["treasury"]) - repo.bal("town_wall_gold") < ArmyPay.month_bill(repo, __state()) * WAGES_KEPT:
+		if float(__state().metrics["treasury"]) - TownWalls.price(repo, __state()) < ArmyPay.month_bill(repo, __state()) * WAGES_KEPT:
 			return
 		var wall := ActionRequest.make("TOWN_WALL", {"town": town})
 		if __may(wall):
