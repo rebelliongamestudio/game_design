@@ -295,7 +295,7 @@ func _fill_orders(m: Missive) -> void:
 		b.theme_type_variation = &"Command"
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.disabled = not offer.allowed()
-		b.tooltip_text = Words.text(data, state, offer.error)
+		b.tooltip_text = Words.text(data, state, offer.hint if offer.allowed() and not offer.hint.is_empty() else offer.error)
 		b.pressed.connect(func() -> void: _give_order(offer.request))
 		%LetterOrders.add_child(b)
 

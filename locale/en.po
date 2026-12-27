@@ -5551,6 +5551,10 @@ msgstr "Withdraw a regiment's supply point"
 msgid "data.action.supply_point_set.label"
 msgstr "Give a regiment a supply point"
 
+#. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
+msgid "data.action.supply_town_change.label"
+msgstr "Change the town that supplies regiments"
+
 msgid "data.action.town_wall.label"
 msgstr "Wall a town"
 
@@ -13598,6 +13602,7 @@ msgstr "the best evidence in the kingdom spent on wages"
 msgid "data.chapter_choice.war_05.spend.label"
 msgstr "Break the seal, and pay the army with it"
 
+#. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
 msgid "data.company.ravens.label"
 msgstr "The Raven Company"
 
@@ -20596,6 +20601,14 @@ msgstr "Losses"
 msgid "letter.label.morale"
 msgstr "Morale"
 
+msgid "letter.label.next_town"
+msgstr "Next town"
+
+msgid "letter.label.next_town_rest"
+msgid_plural "letter.label.next_town_rest"
+msgstr[0] "The last one"
+msgstr[1] "The other {n}"
+
 msgid "letter.label.no_battle"
 msgstr "No battle"
 
@@ -20903,14 +20916,27 @@ msgstr "Storm {town}"
 msgid "letter.order.summon"
 msgstr "Summon House {house}"
 
+msgid "letter.order.supply_all"
+msgid_plural "letter.order.supply_all"
+msgstr[0] "Supply {n} regiment from {town}"
+msgstr[1] "Supply all {n} from {town}"
+
 msgid "letter.order.supply_from"
 msgstr "Supply from {town} at {times}×"
+
+msgid "letter.order.supply_hint"
+msgstr "A courier rides to each: {gold} gold in all. Until he arrives the old wagons keep rolling."
 
 msgid "letter.order.supply_more"
 msgstr "Send {regiment} more from {town}"
 
 msgid "letter.order.supply_regiment"
 msgstr "Supply {regiment} from {town}"
+
+msgid "letter.order.supply_some"
+msgid_plural "letter.order.supply_some"
+msgstr[0] "Supply {n} of them from {town}"
+msgstr[1] "Supply {n} of them from {town}"
 
 msgid "letter.order.supply_withdrawn"
 msgstr "Supply point withdrawn"
@@ -21082,8 +21108,28 @@ msgstr "{regiment} has under {days_as_days} of supplies ({fed})."
 msgid "letter.supply.low_all"
 msgstr "{regiments} have under {days_as_days} of supplies ({fed})."
 
+msgid "letter.supply.next_town_all"
+msgstr "{town} can feed them for {days_as_days}."
+
+msgid "letter.supply.next_town_one"
+msgstr "{town} can feed it for {days_as_days}."
+
+msgid "letter.supply.next_town_some"
+msgid_plural "letter.supply.next_town_some"
+msgstr[0] "{town} can feed {n} of them for {days_as_days}."
+msgstr[1] "{town} can feed {n} of them for {days_as_days}."
+
 msgid "letter.supply.no_point"
 msgstr "no supply point"
+
+msgid "letter.supply.no_town_cut"
+msgstr "{town} has the stores to take over, but its road is cut."
+
+msgid "letter.supply.no_town_far"
+msgstr "No other town lies behind them within reach of the wagons."
+
+msgid "letter.supply.no_town_small"
+msgstr "No town behind them has stores enough to take over."
 
 msgid "letter.supply.opened"
 msgstr "The wagons from {town} have reached {regiment}."
@@ -21102,6 +21148,16 @@ msgstr "{town}'s stores are empty: its regiments are fed from {from}."
 
 msgid "letter.supply.town_low"
 msgstr "{town} can feed {regiment} for only {days_as_days} more."
+
+msgid "letter.supply.town_low_many"
+msgid_plural "letter.supply.town_low_many"
+msgstr[0] "{town} feeds {n} regiment, and its stores last for only {days_as_days} more."
+msgstr[1] "{town} feeds {n} regiments, and its stores last them only {days_as_days} more."
+
+msgid "letter.supply.town_low_many_today"
+msgid_plural "letter.supply.town_low_many_today"
+msgstr[0] "{town} feeds {n} regiment, and its stores do not last another whole day."
+msgstr[1] "{town} feeds {n} regiments, and its stores do not last them another whole day."
 
 msgid "letter.supply.town_low_today"
 msgstr "{town} cannot feed {regiment} for another whole day."
@@ -22789,6 +22845,9 @@ msgstr "{regiment} has no one under arms to march"
 msgid "order.refused.no_workshop"
 msgstr "{manor} has no war workshop"
 
+msgid "order.refused.none_draw_on"
+msgstr "No regiment of yours draws on {town}."
+
 msgid "order.refused.none_idle"
 msgstr "None of the crown's men stand in the field for nothing"
 
@@ -22800,6 +22859,9 @@ msgstr "Every regiment of House {house}'s already serves you or is on its way; t
 
 msgid "order.refused.not_built"
 msgstr "Not yet possible: {action}"
+
+msgid "order.refused.not_drawing"
+msgstr "{regiment} no longer draws on {town}."
 
 msgid "order.refused.not_house_regiment"
 msgstr "{regiment} is not House {house}'s to send"
@@ -24070,6 +24132,16 @@ msgid "outcome.summons.rides"
 msgid_plural "outcome.summons.rides"
 msgstr[0] "The summons rides to House {house}; about {n} day"
 msgstr[1] "The summons rides to House {house}; about {n} days"
+
+msgid "outcome.supply.town_change"
+msgid_plural "outcome.supply.town_change"
+msgstr[0] "{n} regiment is to be supplied from {town}"
+msgstr[1] "{n} regiments are to be supplied from {town}"
+
+msgid "outcome.supply.town_change_paid"
+msgid_plural "outcome.supply.town_change_paid"
+msgstr[0] "a warrant and a courier for {n} regiment"
+msgstr[1] "warrants and couriers for {n} regiments"
 
 msgid "outcome.supply.wagons_leave"
 msgstr "{regiment}'s wagons leave {town} and need {days_as_days}"

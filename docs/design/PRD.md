@@ -87,7 +87,6 @@ The prologue can be played from the coronation to its close, or to the loss of t
 |---|---|---|
 | Candidates for the seats a revolt empties, and what an empty seat costs | CS-1.1, CS-4.1 | #1766 |
 | The chapter's close waits for the end of the revolt's war; how often a king wins that war | CH-2, FS-3 | #1232 |
-| Whether an arc that is silent for a year is pushed on | CH-5 | #1772 |
 | A besieged town's terms, mining (with EV-36), ladders and breach on the map | Step 8 | #1336 |
 | The aftermath of the invasion names what was prepared | RD-2 | #1765 |
 | The story read through as reigns play it | Step 9 | #1763 |
@@ -100,9 +99,8 @@ The prologue can be played from the coronation to its close, or to the loss of t
 | More faces in a talk | Goals | #1598 |
 | Balance, measured by whole reigns | §9 | #1343 |
 | People play it: on Windows, then five who have never seen it | §9 | #1770 |
-| Whether three planned model calls are still wanted | §8 | #1771 |
 
-Being built beside these requirements, and not counted below: the hired companies' price (#1635), what the realm learns (#1638), the game's reference (#1684), what the drill is for (#1717), the letters of supply (#1725, #1739), ten guns before a town (#1753) and supply in wagon trains (#1757, design).
+Being built beside these requirements, and not counted below: the hired companies' price (#1635), what the realm learns (#1638), what the drill is for (#1717), the letter that offers the next supply town (#1725), ten guns before a town (#1753) and supply in wagon trains (#1757, design).
 
 **MVP completion: about 87%.** The percentages and weights are a judgement from the evidence named in each row, not a measurement; read the total as ±10 points. What is left is mostly pictures and proving, which the weights count lightly.
 
@@ -193,9 +191,9 @@ Full design in `game_story/RANDOM_EVENTS.md`.
 - **CH-3** Arc visibility: the info tabs gain a CHRONICLE view listing each arc, its current stage, and what has moved it — same readable-causality rule as opinions.
 - **CH-3b** The game's reference: a tab, THE BOOKS, explains the terms, the rules and the customs of the time (`REFERENCE_BOOK.md`).
 - **CH-4** The chapter's title card on campaign start, after the opening narration.
-- **CH-5** Pacing guardrails in data: dwell minimums, forced escalation for an idle arc, and a deadline. The prologue's are `docs/design/PROLOGUE_ACTS.md` §2 and §5.2.
+- **CH-5** Pacing guardrails in data: dwell minimums, the forced rising of a faction that has come to obstruction, and a deadline. The prologue's are `docs/design/PROLOGUE_ACTS.md` §2 and §5.2.
 
-*Status: built, but for two pieces. CH-1: `ChapterArcs` keeps how far each arc has come, what moved it and how it ends (`data/story/chapter_arcs.csv`, `arc_stages.csv`, `arc_moves.csv`). CH-2: the close is C0-40, the lost game C0-35; that the close waits while the revolt is fought is #1232. CH-3: `Chronicle` (`docs/design/PROLOGUE_ACTS.md` §7.2). CH-4: the title card, like the other three, waits for its picture (#1767). CH-5: the dwell times (`faction_escalation.csv`), the deadline, and the Duke's rising from month 33 on (`forced_tick` in `factions.csv`); no rule pushes an arc that is silent for a year, and in measured reigns none was (#1772). The opening narration from `game_story/chapter_0/game_start.md` is built; as moving pictures it is #1300.*
+*Status: built, but for two pieces. CH-1: `ChapterArcs` keeps how far each arc has come, what moved it and how it ends (`data/story/chapter_arcs.csv`, `arc_stages.csv`, `arc_moves.csv`). CH-2: the close is C0-40, the lost game C0-35; that the close waits while the revolt is fought is #1232. CH-3: `Chronicle` (`docs/design/PROLOGUE_ACTS.md` §7.2). CH-4: the title card, like the other three, waits for its picture (#1767). CH-5: the dwell times (`faction_escalation.csv`), the deadline, and the Duke's rising from month 33 on (`forced_tick` in `factions.csv`). The opening narration from `game_story/chapter_0/game_start.md` is built; as moving pictures it is #1300.*
 
 ### Step 7 — Faction stages 4–6, Tomas only
 
@@ -247,19 +245,14 @@ Act I as built, the tutorial, is `docs/design/CHAPTER_0.md`. The arcs' openings 
 
 **Provider:** OpenAI API, raw HTTP from Godot (`HTTPRequest`); no official GDScript SDK exists.
 
-**Model tiers** (GPT-5.6 family after the July 2026 price cuts; re-verify before implementation). The tier defaults live in `OpenAIClient.load_config` (`model_order` `gpt-5.6-luna`, `model_voice` `gpt-5.6-terra`, `model_flagship` `gpt-5.6-sol`) and are overridden by `.env` (`LLM_MODEL` for all tiers or `LLM_MODEL_ORDER` / `_VOICE` / `_FLAGSHIP`; `.env.example` documents the keys) and then by `user://config.json`:
+**Model tiers** (GPT-5.6 family after the July 2026 price cuts; re-verify before implementation). The tier defaults live in `OpenAIClient.load_config` (`model_order` `gpt-5.6-luna`, `model_voice` `gpt-5.6-terra`) and are overridden by `.env` (`LLM_MODEL` for both tiers or `LLM_MODEL_ORDER` / `LLM_MODEL_VOICE`; `.env.example` documents the keys) and then by `user://config.json`:
 
 | Call | Model | Frequency | Notes |
 |---|---|---|---|
 | Free-text order → narrative + impacts JSON | `gpt-5.6-luna` ($0.20/$1.20 per MTok), `LLM_MODEL_ORDER` | every free-text turn | One call; strict two-part schema; replaces the old parse + converse pair |
-| Routine narration | `gpt-5.6-luna` | most ticks | Template-voiced with **no LLM at all** when low-stakes |
-| Council briefing | `gpt-5.6-terra` ($2/$12) | ~40% of ticks | One batched call, all speaking ministers. *Not built: the briefing is template-voiced (`TemplateVoicer`)* |
-| Debate scene | `gpt-5.6-terra` | ~5% of ticks | One call, both sides; the template lines without a model |
-| Event scenes | — | — | **Authored prose, never model-written** (hard rule; scenes live in `game_story/RANDOM_EVENTS.md`) |
-| Faction petition / conspiracy warning | `gpt-5.6-terra` | rare | *Not built: C0-23 and C0-32 are authored scenes, and no call is made for them* |
-| Confrontation / revolt / deposition / chapter close framing | authored + `gpt-5.6-sol` ($5/$30) for surrounding court reaction only | rare, high stakes | Close/game-over prose itself is authored (CH-2). *The flagship tier is configured but nothing calls it yet.* |
-
-Whether the calls marked *not built* are still wanted is #1771.
+| Council briefing, explanations, every other line of a minister | — | — | Template-voiced, **no model call** (`TemplateVoicer`) |
+| Debate scene | `gpt-5.6-terra` ($2/$12) | ~5% of ticks | One call, both sides; the template lines without a model |
+| Event scenes, the petition, the conspiracy, the revolt, the deposition and the close among them | — | — | **Authored prose, never model-written** (hard rule; scenes live in `game_story/RANDOM_EVENTS.md`) |
 
 **Cost posture:** clicked suggestions and event-choice buttons cost nothing to parse; low-stakes lines are trait-tinted templates. Chapter chains add authored scenes, not API calls.
 
@@ -271,7 +264,7 @@ Validated with ~5 fresh playtesters on the prologue MVP (#1770):
 
 - **Success:** a new playtester (a) finishes the prologue in one or two sittings without coaching, (b) can retell all three arcs and how theirs ended, (c) issues free-text orders — not only clicks — before the chapter ends, and (d) asks what happens in the next chapter.
 - **Play-method coverage signal:** across 5 testers, every play method (suggestions, free text, conversations, movement, events, debates, recruitment, faction counters, raid readiness, map) gets used unprompted by at least one tester; any method nobody touches is cut or reworked, not polished.
-- **Kill criteria (unchanged bets):** advice routinely skipped or samey → council redesign before more content. Events clicked through unread or repeating → tune pool before growing it.
+- **Kill criteria (unchanged bets):** advice routinely skipped or samey → council redesign before more content, and the briefing by the model is considered again. Events clicked through unread or repeating → tune pool before growing it.
 - **Chapter kill criterion:** testers stall mid-chapter not knowing what an arc wants from them → the Chronicle/telegraphing (CH-3, CS-5.2) is failing; fix readability before adding content.
 - **Guardrail:** advisors stay *ideologically biased*, never optimal.
 
@@ -293,7 +286,7 @@ Validated with ~5 fresh playtesters on the prologue MVP (#1770):
 | Unreadable causality | Reason strings everywhere; Chronicle for arcs (CS-2.2, CH-3) |
 | Obstruction/conspiracy reads as a bug | Loud in-fiction signalling; conspiracy visibility rule spelled out in-fiction (CS-5.4, FS-2) |
 | Faction 4–6 complexity creep | Hard-scoped to Tomas's faction via data `stage_cap`; the revolt runs on the invasion's simulation, with no war rules of its own (FS-1/FS-3) |
-| Chapter pacing (arcs resolve too fast/slow) | Dwell minimums + idle-escalation beats in data, tuned in playtest (CH-5) |
+| Chapter pacing (arcs resolve too fast/slow) | Dwell minimums, the forced rising and the deadline in data, tuned in playtest (CH-5) |
 | Art pipeline bottleneck | Category-fallback event art during development; the cast list frozen; AR-2 sign-off rule keeps placeholders out of the release, not out of dev builds |
 | A random event or raid ruins a campaign | Fairness rule EV-3 extended to raids (RD-3); only Tomas's stage 6 ends the game, always telegraphed |
 | LLM breaks determinism | The kernel validates all model output (BG-4/BG-6); event/chapter prose is authored, never generated |

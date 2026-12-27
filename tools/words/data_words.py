@@ -29,6 +29,10 @@ REASON_AT = {"metric": 3, "gold": 2, "law": 3, "world": 3, "attribute": 4, "opin
              "return_court": 2, "hold": 2, "free": 2, "die": 2, "harvest_works": 1, "faction_join": 4, "go_over": 4, "faction_commit": 4,
              "faction_leave": 3, "faction_end": 2, "faction_depose": 2, "seat": 3, "revolt_end": 2, "revolt_go_home": 2, "revolt_march": 1}
 
+# The mirrored tables of a map pack whose labels its place_names.csv and place_name_overrides.csv
+# replace: table -> (the kind of those rows, the code column they name).
+NAMED_APART = {"society/zones": ("zone", "zone_code")}
+
 
 def part(value: str) -> str:
     return re.sub(r"[^a-z0-9_]", "_", value.lower()) if value else "any"
@@ -50,13 +54,28 @@ def _rows(path: str) -> list:
         return list(csv.DictReader(f))
 
 
+def _pack_rows(pack: str, table: str) -> list:
+    """A map pack's rows of the table, under the names the game gives them (MapPackLoader.__rename)."""
+    path = os.path.join(pack, *table.split("/")) + ".csv"
+    if not os.path.exists(path):
+        return []
+    rows = _rows(path)
+    if table in NAMED_APART:
+        kind, code = NAMED_APART[table]
+        by_code = {r[code]: r for r in rows}
+        for names in ("place_names.csv", "place_name_overrides.csv"):
+            for r in _rows(os.path.join(pack, names)):
+                if r["kind"] == kind and r["label"]:
+                    by_code[r["code"]]["label"] = r["label"]
+    return rows
+
+
 def _table_rows(table: str, folders: dict) -> list:
     """The table's rows; every map pack's for a pack's table ("economy/goods")."""
     if "/" not in table:
         return _rows(os.path.join(DATA, folders[table], table + ".csv"))
     maps = os.path.join(DATA, "maps")
-    paths = [os.path.join(maps, pack, *table.split("/")) + ".csv" for pack in sorted(os.listdir(maps))]
-    return [r for p in paths if os.path.exists(p) for r in _rows(p)]
+    return [r for pack in sorted(os.listdir(maps)) for r in _pack_rows(os.path.join(maps, pack), table)]
 
 
 def mirrored() -> dict:
