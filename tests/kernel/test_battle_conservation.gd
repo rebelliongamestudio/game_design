@@ -135,6 +135,31 @@ func test_departed_personnel_do_not_take_another_battles_losses() -> void:
 	assert_eq(totals.dead, 5)
 	assert_eq(totals.fit, 595)
 
+## Who came wounded is no loss of the battle, whether he lies there still, is healed at the month's turn or is taken.
+func test_the_wounded_of_a_battle_are_its_own() -> void:
+	var f := _fixture()
+	var id := String(f.code) + ":common"
+	assert_true(MilitaryRoster.transition(f.repo, f.state, "weeks-before", [MenMove.OfCohort.new(id, "fit", "wounded", 50)], "An earlier battle").is_ok())
+	BattleReport.enroll(f.state, f.battle, f.code, "att")
+	var told := func() -> Array:
+		var men := BattleReport.tally(f.state, f.battle).att
+		return [men.participants, men.wounded, men.dead, men.captured]
+	assert_eq(told.call(), [600, 0, 0, 0], "no blow was struck")
+	assert_true(MilitaryRoster.transfer_units(f.repo, f.state, "round", [MenMove.OfUnit.new(f.code, "fit", "wounded", 20),
+		MenMove.OfUnit.new(f.code, "fit", "dead", 5)], "This battle").is_ok())
+	assert_eq(told.call(), [600, 20, 5, 0])
+	ArmySystem.recover_month(f.repo, f.state)
+	assert_eq(ArmySystem.wounded_count(f.repo, f.state, f.code), 56, "a fifth are back in the ranks")
+	assert_eq(told.call(), [600, 20, 5, 0], "and they are of those who came wounded")
+	f.state = GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
+	f.battle = Battle.by_id(f.state, 5551)
+	assert_eq(told.call(), [600, 20, 5, 0], "after a load")
+	assert_true(PrisonerSystem.capture(f.repo, f.state, PrisonerSystem.Capture.new("taken", 5551, {f.enemy: 1},
+		[MenMove.OfCohort.new(id, "wounded", "captured_current", 40)], "Taken where they lay")).is_ok())
+	assert_eq(told.call(), [600, ArmySystem.wounded_count(f.repo, f.state, f.code), 5, 40], "all who lie there still are of this battle")
+	var record := BattleReport.snapshot(f.repo, f.state, 5551)
+	assert_eq(record.personnel.att.wounded, told.call()[1], "the record, the window and the storm's letter read this one count")
+
 func test_battle_defeat_rescues_custody_before_removing_holder() -> void:
 	var f := _fixture()
 	assert_true(PrisonerSystem.capture(f.repo, f.state, PrisonerSystem.Capture.new("held-before-defeat", 5551, {f.enemy: 1},
