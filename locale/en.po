@@ -15422,6 +15422,9 @@ msgstr "Our troops nearby"
 msgid "data.intel_fact.wealth.label"
 msgstr "Wealth"
 
+msgid "data.intel_fact.works.label"
+msgstr "Defences"
+
 msgid "data.intel_fact.worth.label"
 msgstr "Worth a month"
 
