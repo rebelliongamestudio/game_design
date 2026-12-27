@@ -5541,6 +5541,124 @@ msgstr "Pursuit"
 msgid "data.battle_task.retreat.label"
 msgstr "Withdraw"
 
+msgid "data.book.candles.history"
+msgstr "Churches in medieval England burned so much beeswax that the trade in it reached from the country behind Novgorod to Lisbon."
+
+msgid "data.book.candles.lines"
+msgstr "Each chapel: candles {candles} a month|Each chapel: the Church {church_figure_tenths} a month"
+
+msgid "data.book.candles.quote"
+msgstr "Snow up to the window sill. One candle for the night office. More wrong notes than usual."
+
+msgid "data.book.candles.rule"
+msgstr "Good candles are beeswax, and beeswax is dear. Wax money is what somebody pays a church or a monastery so that candles burn there. In your realm the candles come from the chapels, and the Church thinks well of a crown that builds them."
+
+msgid "data.book.candles.title"
+msgstr "Candles and wax money"
+
+msgid "data.book.cavalry.lines"
+msgstr "Against archers: attack {bow_attack_signed}%, defence {bow_defence_signed}%|Against infantry: attack {foot_attack_signed}%, defence {foot_defence_signed}%|Against heavy infantry: attack {plate_attack_signed}%, defence {plate_defence_signed}%"
+
+msgid "data.book.cavalry.rule"
+msgstr "At its best against men who cannot stop it: archers, gunners, axemen, militia. Infantry standing its ground can. After a charge the riders need {rest_as_days} to form up before they charge again."
+
+msgid "data.book.cavalry.title"
+msgstr "Cavalry"
+
+msgid "data.book.flanked.lines"
+msgstr "Foot guarding their flanks: {guarded}% left|Foot advancing: {advancing}% left|Foot closed up and holding: {closed}% left|Horse and archers: {others}% left"
+
+msgid "data.book.flanked.quote"
+msgstr "The men on our left stopped shouting. I should have run then."
+
+msgid "data.book.flanked.rule"
+msgstr "Units fight in pairs. When the pair beside yours is broken, the enemy left standing there can turn and hit your men from the side, and they no longer fight at full strength. How much is left depends on their tactic. Think of who stands beside a unit before you think of who stands in front of it."
+
+msgid "data.book.flanked.title"
+msgstr "Struck from the side"
+
+msgid "data.book.granary.lines"
+msgstr "Output {output_signed}%|Grain in the stores {grain_signed} a month|Goods the crown can sell: {sells} gold more a month of each kind"
+
+msgid "data.book.granary.quote"
+msgstr "Rats again. Two cats bought, at a penny each. Cats now in the granary: one."
+
+msgid "data.book.granary.rule"
+msgstr "For a manor that grows food. It sends grain to the realm's stores, and with room to keep things the crown can sell more of its goods each month. It does not save a bad harvest: in a lean year the fields still give less."
+
+msgid "data.book.granary.title"
+msgstr "Granary"
+
+msgid "data.book.hungry_gap.history"
+msgstr "In the English poem Piers Plowman, written in the 1300s, Piers lists what he has left to live on until the harvest feast on the first of August: two fresh cheeses, some curds and cream, an oat cake, and two loaves of beans and bran baked for his children."
+
+msgid "data.book.hungry_gap.lines"
+msgstr "Lean year: unrest {unrest_figure_tenths} a month|Lean year: contentment {contentment_figure_tenths} a month"
+
+msgid "data.book.hungry_gap.rule"
+msgstr "The weeks when last year's grain is nearly gone and this year's is not yet cut. The trouble in the valley starts then. Your reign begins in a lean year, which is worse: until the harvest, manors that live by grain, cattle or sheep give only {yield}% of it, and every month the realm grows more restless."
+
+msgid "data.book.hungry_gap.title"
+msgstr "The hungry gap"
+
+msgid "data.book.infantry.lines"
+msgstr "Against cavalry: attack {horse_attack_signed}%, defence {horse_defence_signed}%|Against archers: attack {bow_attack_signed}%|Against axemen: defence {axe_defence_signed}%"
+
+msgid "data.book.infantry.quote"
+msgstr "Shafts are to be ash. Oak is heavy, and by the third day somebody has sawn his short."
+
+msgid "data.book.infantry.rule"
+msgstr "The best arm against horse. When the charge hits them they hold, and hit back. They fear archers, who thin a slow line before it arrives, and axemen, who break up a shield wall."
+
+msgid "data.book.infantry.title"
+msgstr "Infantry"
+
+msgid "data.book.mill.history"
+msgstr "In medieval England many tenants had to grind their grain at the lord's mill and leave a share of it there. At St Albans the abbey took people's hand mills away and paved its parlour with the stones. In the rising of 1381 the townsmen dug them up, broke them and shared out the pieces."
+
+msgid "data.book.mill.lines"
+msgstr "Output {output_signed}%|Tax {tax_signed}%|Grain in the stores {grain_signed} a month"
+
+msgid "data.book.mill.quote"
+msgstr "The widow kept a hand mill in her house. Fined two pence, and the mill taken. Fined again the next year. It was the same mill."
+
+msgid "data.book.mill.rule"
+msgstr "For a manor on grain land. It makes more of everything it makes, pays more tax, and sends flour to the realm's stores."
+
+msgid "data.book.mill.title"
+msgstr "Mill"
+
+msgid "data.book.pairs.quote"
+msgstr "I could not tell you what the battle was like. I saw one man with a red beard, all morning."
+
+msgid "data.book.pairs.rule"
+msgstr "Two armies do not fight as one crowd. Each unit in your front line fights the enemy unit facing it, and what happens elsewhere on the field does not thin it. Archers and guns behind the line add {support}% of their strength to the fight in front of them, and lose nobody."
+
+#. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
+msgid "data.book.pairs.title"
+msgstr "One against one"
+
+msgid "data.book.quarter.lines"
+msgstr "Give, if the whole army follows it: legitimacy {give_legitimacy_figure_tenths} a month, the Church {give_church_figure_tenths} a month|Refuse, if the whole army follows it: legitimacy {refuse_legitimacy_figure_tenths} a month|Refuse: the morale of each unit that follows it {refuse_morale_signed}"
+
+msgid "data.book.quarter.quote"
+msgstr "Prisoners, 22. Bread at the half ration. From the third day the full ration, because they are mending the wall."
+
+msgid "data.book.quarter.rule"
+msgstr "A law of the camp: whether your army takes a surrender. Give quarter, and an enemy who gives up lives as your prisoner, and you feed him. Refuse it, and nobody can give up to you. They fight on, and a champion who would have been taken in a duel is killed. Your own men go into battle in better heart. A starving town opens its gates only to an army that gives quarter."
+
+msgid "data.book.quarter.title"
+msgstr "Quarter"
+
+msgid "data.book.tariff.quote"
+msgstr "The carter said that the cloth was for his wife. There were eleven bolts of it. Fined."
+
+msgid "data.book.tariff.rule"
+msgstr "What the crown takes on the goods a town makes. Each point of the rate is {point}% of their worth, every month. Only towns pay it. Villages do not. The guilds dislike any change of the rate, up or down, because they have to price everything again."
+
+msgid "data.book.tariff.title"
+msgstr "The tariff"
+
 msgid "data.building.abbey.label"
 msgstr "Abbey"
 
@@ -22503,6 +22621,42 @@ msgstr "Loses to: {items}"
 msgid "ui.battle.troops"
 msgstr "Troops"
 
+msgid "ui.book.from.armoury"
+msgstr "The royal armoury's book"
+
+msgid "ui.book.from.court"
+msgstr "Cases of the market court"
+
+msgid "ui.book.from.monastery"
+msgstr "A monastery's journal"
+
+msgid "ui.book.from.soldier"
+msgstr "Told by an old soldier"
+
+msgid "ui.book.from.steward"
+msgstr "The Steward's old accounts"
+
+msgid "ui.book.quote"
+msgstr "“{words}”"
+
+msgid "ui.book.quoted_from"
+msgstr "— {book}"
+
+msgid "ui.book.section.arms"
+msgstr "Arms and gear"
+
+msgid "ui.book.section.battle"
+msgstr "Battle"
+
+msgid "ui.book.section.customs"
+msgstr "Life and custom"
+
+msgid "ui.book.section.laws"
+msgstr "Laws"
+
+msgid "ui.book.section.manor"
+msgstr "Manors"
+
 msgid "ui.court.cannot"
 msgstr "The council cannot: {why}"
 
@@ -23373,6 +23527,9 @@ msgstr "{days_as_days}, from {from} to {to}"
 msgid "ui.scene.hud.battle_strip.row.back.text"
 msgstr "Back to the notice"
 
+msgid "ui.scene.hud.bottom_bar.bar.row.books.text"
+msgstr "THE BOOKS"
+
 msgid "ui.scene.hud.bottom_bar.bar.row.chronicle.text"
 msgstr "CHRONICLE"
 
@@ -23957,6 +24114,24 @@ msgstr "¶ TEMPER OF THE REALM"
 
 msgid "ui.scene.panels.realm_dashboard.scroll.body.title.text"
 msgstr "The realm"
+
+msgid "ui.scene.screens.books_screen.frame.col.body.index.find.placeholder_text"
+msgstr "Find…"
+
+msgid "ui.scene.screens.books_screen.frame.col.body.index.nothing.text"
+msgstr "Nothing in the books has that word."
+
+msgid "ui.scene.screens.books_screen.frame.col.body.page.pagescroll.margin.leaf.history.historyhead.text"
+msgstr "In our own Middle Ages"
+
+msgid "ui.scene.screens.books_screen.frame.col.body.page.pagescroll.margin.leaf.see.seehead.text"
+msgstr "See also"
+
+msgid "ui.scene.screens.books_screen.frame.col.head.close.text"
+msgstr "Close"
+
+msgid "ui.scene.screens.books_screen.frame.col.head.name.text"
+msgstr "The Books"
 
 msgid "ui.scene.screens.chapter_card.col.continue.text"
 msgstr "Continue"

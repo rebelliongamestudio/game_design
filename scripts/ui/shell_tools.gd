@@ -1,6 +1,6 @@
 class_name ShellTools
 extends RefCounted
-## The tools over the map, one at a time: LEDGER, WAR ROOM, MISSIVE and LAWS,
+## The tools over the map, one at a time: LEDGER, WAR ROOM, MISSIVE, LAWS and THE BOOKS,
 ## each toggled through one door that is shut on the title and goes round the
 ## WAR ROOM's question when it has drafts; laid over the map panel, they put
 ## the others and the info screen away. GameShell makes one (`tools`) and keeps
@@ -36,6 +36,8 @@ func __step_aside_for(keep: Node) -> void:
 		host.missive_screen().visible = false
 	if keep != host.laws_screen():
 		host.laws_screen().close()
+	if keep != host.books_screen():
+		host.books_screen().close()
 	host.info_screen().hide()
 	if keep != host.ledger_screen():
 		host.ledger_screen().close()
@@ -99,6 +101,7 @@ func leave_war_room(then: Callable) -> void:
 		host.toggle_pause_menu()
 	host.missive_screen().visible = false
 	host.laws_screen().close()
+	host.books_screen().close()
 	host.war_room_screen().ask_leave(then)
 
 
@@ -241,6 +244,7 @@ func mark_seen_if_shown() -> void:
 func open_missive_over_war_room(id: int) -> void:
 	host.info_screen().hide()
 	host.laws_screen().close()
+	host.books_screen().close()
 	host.missive_screen().visible = true
 	host.missive_screen().set_top_inset(__top_bar_height())
 	host.missive_screen().select(id)
@@ -256,6 +260,17 @@ func toggle_laws() -> void:
 		host.laws_screen().close()
 	else:
 		host.laws_screen().open()
+
+
+## THE BOOKS: the reference over the map, a toggle like LAWS. It holds no clock.
+func toggle_books() -> void:
+	if not __door(toggle_books):
+		return
+	__step_aside_for(host.books_screen())
+	if host.books_screen().visible:
+		host.books_screen().close()
+	else:
+		host.books_screen().open()
 
 
 ## Show on map: the view looks at the letter's place and

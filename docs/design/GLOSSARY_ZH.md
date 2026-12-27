@@ -107,6 +107,7 @@ placeholders and checks are in `docs/design/I18N.md`.
 | audit | 查账 | not 审计 |
 | LEDGER, ledger | 账簿 | |
 | CHRONICLE | 编年史 | the tab of the chapter's stories; the title screen uses the word for the reign itself |
+| THE BOOKS | 典籍 | the game's reference; its five sources: 王家军械册, 总管旧账, 修道院日志, 老兵的话, 集镇判例 |
 | civil goods / strategic goods | 民用物资 / 战略物资 | |
 
 ## Land and places
