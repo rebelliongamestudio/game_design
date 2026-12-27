@@ -121,7 +121,8 @@ const COMPUTED := ["chronicle.story.", "chronicle.stage.", "chronicle.end.", "ui
 	"ui.dossier.tab.", "ui.manors.column.", "intel.wealth.", "aid.occasion.", "ui.talk.opinion_word.", "ui.talk.costs_from.", "hazard.label.",
 	"law.value_", "law.channel_", "law.phrase_", "law.group_", "law.page_", "law.refusal_", "battle.duel.fate.", "battle.duel.worst.", "battle.duel.odds.",
 	"news.siege.", "revolt.reason.", "revolt.way.", "letter.text.revolt_", "battle.tactic.name.", "battle.tactic.about.", "battle.tactic.foe.", "ui.battle.tactics.",
-	"siege.tactic.", "siege.role.", "dev.mode.", "dev.kept_home.", "council.vacancy.", "story.seat."]
+	"siege.tactic.", "siege.role.", "dev.mode.", "dev.kept_home.", "council.vacancy.", "story.seat.",
+	"ui.learning.says.", "ui.learning.lawless."]
 ## The keys that only a save's history still holds, and what holds each (docs/design/I18N.md §3):
 ## they stay in every table, and the code names them no more.
 const RETIRED: Dictionary[String, String] = {
@@ -362,6 +363,7 @@ const CODE_PARAMS := {
 	"ui.battle.parley.effect_prestige|character": "the person's id, a duel effect's `who`",
 	"ui.war.deploy.besiege|town": "the besieged town's code",
 	"ui.war.siege.title|town": "the besieged town's code",
+	"ui.learning.foot.takes|dev_axis": "the code of the axis whose score falls",
 	"ui.map.yield.produce|good": "the good's code",
 	"ui.shell.report_in|season": "the season's code, from the report's title",
 }

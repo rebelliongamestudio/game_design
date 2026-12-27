@@ -86,13 +86,23 @@ static func most_exposed(repo: DataRepository, state: GameState) -> String:
 
 ## The gold a wall costs today: town_wall_gold, and what the realm's development makes of it.
 static func price(repo: DataRepository, state: GameState) -> int:
+	return price_at(repo, __development(repo, state, "town_wall_gold_permille"))
+
+
+## The same for a realm whose development moves it by so many permille.
+static func price_at(repo: DataRepository, permille: int) -> int:
 	@warning_ignore("integer_division")
-	return int(repo.bal("town_wall_gold")) * maxi(1000 + __development(repo, state, "town_wall_gold_permille"), 0) / 1000
+	return int(repo.bal("town_wall_gold")) * maxi(1000 + permille, 0) / 1000
 
 
 ## The days of work a wall begun today takes: town_wall_days, and what the realm's development makes of them.
 static func days_of_work(repo: DataRepository, state: GameState) -> int:
-	return maxi(int(repo.bal("town_wall_days")) + __development(repo, state, "town_wall_days"), 1)
+	return days_at(repo, __development(repo, state, "town_wall_days"))
+
+
+## The same for a realm whose development moves them by so many days.
+static func days_at(repo: DataRepository, more: int) -> int:
+	return maxi(int(repo.bal("town_wall_days")) + more, 1)
 
 
 static func __development(repo: DataRepository, state: GameState, channel: String) -> int:

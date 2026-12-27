@@ -45,6 +45,9 @@ func _enter_tree() -> void:
 ## The box the player writes his orders in.
 @abstract func text_box() -> LineEdit
 
+## Puts the council, and the talk with it, away behind its handle; it is as it was when it opens again.
+@abstract func leave_council() -> void
+
 ## The handle on the right edge that opens the council.
 @abstract func council_handle() -> Button
 
@@ -55,7 +58,7 @@ var _told_ms := -1
 ## (`ui_answer_read_s`): the main story's event leaves him the screen until then.
 func is_occupied() -> bool:
 	var box := text_box()
-	return not box.editable or (box.has_focus() and box.text != "") \
+	return (not box.editable and session.has_model()) or (box.has_focus() and box.text != "") \
 		or (_told_ms >= 0 and Time.get_ticks_msec() - _told_ms < session.kernel.data.bal("ui_answer_read_s") * 1000.0)
 
 

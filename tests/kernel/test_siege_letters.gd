@@ -101,6 +101,20 @@ func test_it_says_how_many_days_the_ladders_want() -> void:
 		return Msg.key_of(line) == "letter.siege.ladders_days" and line["params"]["days"] == 3), str(told))
 
 
+func test_a_storm_thrown_back_says_what_it_cost() -> void:
+	var record := BattleRecord.new()
+	record.battle_id = 7
+	record.town = siege.town
+	record.end_day = siege.state.absolute_day()
+	record.personnel.att.dead = 120
+	record.personnel.att.wounded = 80
+	record.personnel.att.captured = 9
+	siege.state.battle_records["7"] = record
+	SiegeLetters.route(siege.repo, siege.state, [_event("repulsed", {"ladders": false})])
+	assert_eq(_lines(_letters()[-1]).slice(0, 2), ["letter.siege.repulsed", "letter.siege.storm_cost"])
+	assert_eq((_letters()[-1].facts[1] as Missive.Fact).told()["params"], {"dead": 120, "wounded": 80, "captured": 9})
+
+
 func test_each_end_has_its_own_words() -> void:
 	siege.state.sieges.clear()
 	for case: Array in [

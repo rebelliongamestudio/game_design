@@ -58,6 +58,11 @@ func open(repo: DataRepository, state: GameState, decision: DecisionView) -> voi
 	%EnemyHeading.text = Words.say(repo, state, "ui.battle.contact_theirs", {"items": enemy_realms})
 	%Notice.text = Words.say(repo, state, "ui.battle.contact_we_attack" if state.regiments.has(battle.att.units[0]) \
 		else "ui.battle.contact_they_attack", {"items": enemy_realms})
+	var storm := decision as DecisionView.Encounter
+	if storm != null and not Msg.is_blank(storm.storm):
+		%Notice.text = Words.text(repo, state, storm.storm)
+		if not Msg.is_blank(storm.odds):
+			%Notice.text += "\n" + Words.text(repo, state, storm.odds)
 	%OwnForces.text = "\n".join(own)
 	%EnemyForces.text = "\n".join(enemy)
 	var field := BattlePresentation.snapshot(repo, state, repo.resolve_realm("player_realm")).field_of(battle.id)
@@ -76,7 +81,9 @@ func _fit_center() -> void:
 
 func show_decision(decision: DecisionView, place: String, agreements: Variant = "") -> void:
 	_token = decision.token
-	_title.text = Words.say(null, null, "ui.battle.contact_at", {"place": place})
+	var storm := decision as DecisionView.Encounter
+	_title.text = Words.say(null, null, "ui.battle.storm_of" if storm != null and not Msg.is_blank(storm.storm) \
+		else "ui.battle.contact_at", {"place": place})
 	_summary.text = ""
 	if not Msg.is_blank(agreements):
 		_summary.text = Words.say(null, null, "ui.battle.agreements", {"agreements": agreements})
