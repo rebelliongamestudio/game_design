@@ -201,7 +201,7 @@ Full design in `game_story/RANDOM_EVENTS.md`.
 - **FS-3** Revolt (stage 5) is fought on the map, as the invasion is (RD-1), not settled by a formula: the rebels' provinces defect, their units take the field against the crown, and the simulation decides it. A lost revolt leads to deposition (stage 6). What this needs is in `docs/design/PROLOGUE_ACTS.md` §7.3. Every threshold telegraphed at stage 4+ through the Chronicle and minister warnings.
 - **FS-4** Deposition = game over with an authored scene (C0-35). All existing counters (CS-5.3) plus `CHARACTER_PUNISH` (arrest/exile) remain the player's tools; crushing, marginalizing, or genuinely reconciling Tomas are all valid arc resolutions (`docs/design/PROLOGUE_ACTS.md` §1a).
 
-*Status: built. FS-1: `stage_cap` stands in `data/council/factions.csv`: Tomas's faction may go as far as stage 5 by its power, and to stage 6 by a war it wins or a crown signed away. FS-2: `FactionSystem`, C0-32; nobody tells the king of the conspiracy until somebody has found it out. FS-3: `Revolts`, C0-34; how hard the war is, is being measured (#1232). FS-4: deposition (C0-35), arrest and exile (`Punishments`).*
+*Status: built. FS-1: `stage_cap` stands in `data/council/factions.csv`: Tomas's faction may go as far as stage 5 by its power, and to stage 6 by a war it wins or a crown signed away. FS-2: `FactionSystem`, C0-32; nobody tells the king of the conspiracy until somebody has found it out. FS-3: `Revolts`, C0-34; how hard the war is, is being measured (#1232). FS-4: deposition (C0-35) on the day the war is lost, after which nothing is ordered and no day runs (`FactionCourse.crown_is_lost`), its picture still to come (#1767); arrest and exile (`Punishments`).*
 
 ### Step 8 — Raid defense
 
