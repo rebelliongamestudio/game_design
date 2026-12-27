@@ -85,7 +85,6 @@ The prologue can be played from the coronation to its close, or to the loss of t
 
 | Missing | Requirement | Issue |
 |---|---|---|
-| Candidates for the seats a revolt empties, and what an empty seat costs | CS-1.1, CS-4.1 | #1766 |
 | How often a king wins the revolt's war | FS-3 | #1232 |
 | A besieged town's terms, mining (with EV-36), ladders and breach on the map | Step 8 | #1336 |
 | The aftermath of the invasion names what was prepared | RD-2 | #1765 |
@@ -106,8 +105,8 @@ Being built beside these requirements, and not counted below: the hired companie
 
 | Workstream | PRD | Weight | Done | Evidence |
 |---|---|---:|---:|---|
-| Base loop, council core, ambient events | BG, Steps 1–2, EV | 12 | 95% | Handlers and tests in place; of CS-1.5's phases Guided and Assisted, which is all the prologue has. Missing: what an empty seat costs (#1766) |
-| Council politics | Steps 3–5, HE | 13 | 90% | The houses' purses, service, loans and gifts; debates with their scene; rivals, friends and blood feuds; the Duke's party and four that form by themselves, with the king's orders against them; arrest and exile. Missing: #1766 |
+| Base loop, council core, ambient events | BG, Steps 1–2, EV | 12 | 95% | Handlers and tests in place; of CS-1.5's phases Guided and Assisted, which is all the prologue has. |
+| Council politics | Steps 3–5, HE | 13 | 90% | The houses' purses, service, loans and gifts; debates with their scene; rivals, friends and blood feuds; the Duke's party and four that form by themselves, with the king's orders against them; arrest and exile |
 | Chapter story | Steps 6, 7, 9 | 22 | 90% | The beats of all three acts, the faction's six stages, the arcs' outcomes, the CHRONICLE and the close (C0-40). Missing: the read-through (#1763) |
 | Military | Step 8 | 20 | 90% | The invasion, the revolt's war, field battles with orders, tactics, envoys and the king's rite, sieges by both sides, garrisons and raids. The king takes towns by order from the screens (`tools/balance/siege_trial.gd`). Missing: #1336's terms, mining and map, #1765 |
 | Intelligence and LEDGER | L0, M1–M6 | 8 | 95% | Reports, belief, spies, missives; supply, workshop, governors, audit, industry and trade all execute, and the Spymaster can be set on one person (`COUNCIL_SYSTEM.md`, "The Spymaster's inquiry") |
@@ -126,7 +125,7 @@ Being built beside these requirements, and not counted below: the hired companie
 - **CS-1.4** Suggestions are kernel-generated `action_code`s with real params — always legal, always affordable. LLM voices them; clicking one executes with zero parse cost.
 - **CS-1.5** Scaffolding phases with settings override: **Guided** (year 1) → **Assisted** (years 2–5) → **Independent** (year 5+).
 
-*Status: CS-1.1–1.4 built (`data/council/council_seats.csv`, `data/council/founding_council.csv`, `ConcernScanner`, `SuggestionGenerator`), but an empty Marshal's, Steward's or Chaplain's seat costs nothing yet (#1766). CS-1.5: Guided, with the minister who explains the king's first order of each kind (`OrderLessons`), and Assisted are built, and so is the setting that keeps Guided (`CouncilPhase`; `COUNCIL_SYSTEM.md`, "Scaffolding decay"). Independent begins in year 5, after the prologue.*
+*Status: CS-1.1–1.4 built (`data/council/council_seats.csv`, `data/council/founding_council.csv`, `ConcernScanner`, `SuggestionGenerator`), and every empty seat costs what its row says (`COUNCIL_SYSTEM.md`, "Filling a seat"). CS-1.5: Guided, with the minister who explains the king's first order of each kind (`OrderLessons`), and Assisted are built, and so is the setting that keeps Guided (`CouncilPhase`; `COUNCIL_SYSTEM.md`, "Scaffolding decay"). Independent begins in year 5, after the prologue.*
 
 ### Step 2 — Opinion drift from ideology distance
 
@@ -147,7 +146,7 @@ Being built beside these requirements, and not counted below: the hired companie
 - **CS-4.1** Candidate pool + `RECRUIT_COURTIER` unlocks after year 1.
 - **CS-4.2** Relationship graph per `character_relation` with deterministic formation rules.
 
-*Status: CS-4.1 built for the Chancellor's seat: `RECRUIT_COURTIER` (`CouncilSeats`), from month 14, with the candidates of `data/council/candidates.csv` (`COUNCIL_SYSTEM.md`, "Filling a seat"). The revolt can empty others, for which nobody can be asked (#1766). CS-4.2 built: `RelationshipGraph` seeds edges from `data/council/relationships.csv`, heals them monthly and shows them on the LEDGER's Court lens; rivals and friends form by themselves (`CourtTies`), and arrest and exile leave a blood feud with the kin (`Punishments`). A feud over an execution and one that is inherited belong to systems after the MVP.*
+*Status: CS-4.1 built for every seat but the Chaplain's, which cannot fall empty in the prologue: `RECRUIT_COURTIER` (`CouncilSeats`), with the candidates of `data/council/candidates.csv` (`COUNCIL_SYSTEM.md`, "Filling a seat"). CS-4.2 built: `RelationshipGraph` seeds edges from `data/council/relationships.csv`, heals them monthly and shows them on the LEDGER's Court lens; rivals and friends form by themselves (`CourtTies`), and arrest and exile leave a blood feud with the kin (`Punishments`). A feud over an execution and one that is inherited belong to systems after the MVP.*
 
 ### House purses and dues, then service and pay (before Step 5)
 
