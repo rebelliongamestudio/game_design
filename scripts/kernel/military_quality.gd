@@ -18,8 +18,12 @@ static func profile(repo: DataRepository, state: GameState, code: String) -> Dic
 ## The morale at or under which a unit breaks in a battle: battle_break_morale, and what the development of
 ## its realm makes of it.
 static func break_morale(repo: DataRepository, state: GameState, code: String) -> int:
-	return maxi(int(repo.bal("battle_break_morale"))
-		+ DevelopmentSystem.total(repo, state, ArmySystem.realm_of(repo, code, state), "break_morale"), 0)
+	return break_morale_at(repo, DevelopmentSystem.total(repo, state, ArmySystem.realm_of(repo, code, state), "break_morale"))
+
+
+## The same for a realm whose development moves it by so many points.
+static func break_morale_at(repo: DataRepository, more: int) -> int:
+	return maxi(int(repo.bal("battle_break_morale")) + more, 0)
 
 
 ## Pure recruitment preview and the same arithmetic used by live rosters.

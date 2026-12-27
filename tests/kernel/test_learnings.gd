@@ -74,6 +74,19 @@ func test_nothing_is_open_below_the_tier() -> void:
 	assert_eq(__refusal("bombard"), "order.refused.no_gold")
 
 
+## What the page of what the realm learns asks the rules (LearningScreen).
+func test_the_choices_that_wait_and_what_was_chosen() -> void:
+	assert_eq(Learnings.waiting(repo, s), 0)
+	__reach("renaissance")
+	__reach("chivalry")
+	assert_eq(Learnings.waiting(repo, s), 2, "one a side, however many things it is between")
+	assert_null(Learnings.chosen(s, "renaissance", 1))
+	sys.execute(__ask("bombard"), s)
+	assert_eq(Learnings.waiting(repo, s), 1)
+	assert_eq(Learnings.chosen(s, "renaissance", 1).code, "bombard")
+	assert_eq(Learnings.score_for(repo, "renaissance", 1), __bound("renaissance"))
+
+
 func test_a_choice_costs_its_gold_and_the_other_score_and_closes_the_tier() -> void:
 	__reach("renaissance")
 	var rule := repo.learnings["bombard"]

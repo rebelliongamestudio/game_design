@@ -24310,6 +24310,90 @@ msgstr "国王"
 msgid "ui.launch.no_data"
 msgstr "游戏无法启动：游戏数据缺失或已损坏。\n\n{why}\n\n重新安装也许能解决。"
 
+msgid "ui.learning.at_work"
+msgstr "正在兴办，到\n{done}"
+
+msgid "ui.learning.closed"
+msgstr "不能再选"
+
+msgid "ui.learning.foot.at_work"
+msgstr "{thing}正在兴办，{done}完成。"
+
+msgid "ui.learning.foot.keeps"
+msgstr "王国学会的东西不会丢，分数再跌也一样。"
+
+msgid "ui.learning.foot.mastered"
+msgstr "{thing_within}已经办成。"
+
+msgid "ui.learning.foot.price"
+msgstr "{thing}：今天付 {gold} 金，{months_as_months}后办成。"
+
+msgid "ui.learning.foot.rule"
+msgstr "你颁布的法律推动这两项。到 {at} 时，你从三样里选一样，让王国掌握。"
+
+msgid "ui.learning.foot.shuts"
+msgstr "没选的两样，从此不能再选。"
+
+msgid "ui.learning.foot.takes"
+msgstr "{one_within}和{other_within}从此不能再选，{dev_axis} −{points}。"
+
+msgid "ui.learning.harms.printing_house"
+msgstr "教会每月 {church_tenths}。"
+
+msgid "ui.learning.lawless.chivalry"
+msgstr "还没有法律推动它。比武大会、骑士团或重骑征召可以。"
+
+msgid "ui.learning.lawless.renaissance"
+msgstr "还没有法律推动它。赞助、行会特许状或宽容敕令可以。"
+
+msgid "ui.learning.mastered"
+msgstr "已经办成"
+
+msgid "ui.learning.month"
+msgstr "每月：{items}"
+
+msgid "ui.learning.moves"
+msgstr "{what} {points_signed}"
+
+msgid "ui.learning.price"
+msgstr "{gold} 金 · {months_as_months}"
+
+msgid "ui.learning.says.bombard"
+msgstr "围城时，你的炮能轰开城墙。"
+
+msgid "ui.learning.says.college_of_arms"
+msgstr "各家族的态度 {regard_signed}，召集时来的人更多。"
+
+msgid "ui.learning.says.couched_lance"
+msgstr "骑兵冲锋的力道强 {percent}%。"
+
+msgid "ui.learning.says.knights_oath"
+msgstr "部队士气跌到 {morale} 才溃逃，原为 {morale_before}。"
+
+msgid "ui.learning.says.masons_school"
+msgstr "筑城墙只要 {gold} 金、{days} 天，原为 {gold_before} 金、{days_before} 天。"
+
+msgid "ui.learning.says.printing_house"
+msgstr "正统性每月 {legitimacy_tenths}。"
+
+msgid "ui.learning.score_ahead"
+msgstr "{score} · 到 {at} 时可作第一次选择，还要 {months_as_months}"
+
+msgid "ui.learning.score_made"
+msgstr "{score} · 你已作出选择"
+
+msgid "ui.learning.score_open"
+msgstr "{score} · 现在可以选择"
+
+msgid "ui.learning.score_shut"
+msgstr "{score} · 到 {at} 时可作第一次选择"
+
+msgid "ui.learning.seal"
+msgstr "盖印：{gold} 金"
+
+msgid "ui.learning.untended"
+msgstr "疏于照管"
+
 msgid "ui.ledger.realm"
 msgstr "王国"
 
@@ -25075,6 +25159,9 @@ msgstr "地势"
 msgid "ui.scene.hud.bottom_bar.bar.row.laws.text"
 msgstr "法律"
 
+msgid "ui.scene.hud.bottom_bar.bar.row.learning.text"
+msgstr "技艺"
+
 msgid "ui.scene.hud.bottom_bar.bar.row.ledger.text"
 msgstr "账簿"
 
@@ -25758,6 +25845,18 @@ msgstr "军事"
 
 msgid "ui.scene.screens.laws_screen.frame.col.pages.politics.text"
 msgstr "政治"
+
+msgid "ui.scene.screens.learning_screen.page.chivalry.text"
+msgstr "骑士风尚"
+
+msgid "ui.scene.screens.learning_screen.page.close.text"
+msgstr "关闭"
+
+msgid "ui.scene.screens.learning_screen.page.renaissance.text"
+msgstr "文艺复兴"
+
+msgid "ui.scene.screens.learning_screen.page.title.text"
+msgstr "技艺"
 
 msgid "ui.scene.screens.ledger_screen.crumbs.back.text"
 msgstr "‹ 关闭"

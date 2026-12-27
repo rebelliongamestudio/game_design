@@ -83,12 +83,13 @@
 
 ## The tabs
 
-`HEIGHTS` | `MANORS` on the left; `CHRONICLE` | `FAMILIES` | `LAWS` | `RELIGION` | `THE BOOKS` | `MISSIVE` | `WAR ROOM` | `LEDGER` on the right.
+`HEIGHTS` | `MANORS` on the left; `CHRONICLE` | `FAMILIES` | `LAWS` | `LEARNING` | `RELIGION` | `THE BOOKS` | `MISSIVE` | `WAR ROOM` | `LEDGER` on the right.
 
 - **HEIGHTS** and **MANORS** recolour the map, one at a time; press again to turn them off.
 - **CHRONICLE** tells the chapter's stories as far as you know them, a column each: how far each has come, how things stand, what you can do about it, and what moved it.
 - **FAMILIES** and **RELIGION** open tables of the great houses and of the church.
 - **LAWS** has three pages (economy, politics, military), one row a law: what is decreed, how many places the couriers have told, what the value does and what it costs. **Decree** sends the law by courier, and each place follows it only once its courier arrives. **Places** lists those not yet told; **Send again** rides for the ones that were lost or missed.
+- **LEARNING** shows what your realm can master: two branches, Renaissance and Chivalry, each with a score that your laws move month by month. When a score comes to 200, its three sheets light up and the tab shows how many choices wait. Click a sheet to take it in hand, read below it what it costs and what it shuts out, and **Seal it**. The thing is done four months later and stays for good; the other two are closed, and the other branch loses 20.
 - **THE BOOKS** explains the words the game uses: battle, arms, laws, manors, and the life of the time. Type in the box to find an entry, and click a "See also" to go on. Time keeps running while it is open.
 - Two ministers may **fall out over what you have just decided**. If it happens while you talk, they come to the talk sheet at once; otherwise both portraits beside the seal are marked and a letter tells you. **Click either** to hear the one and then the other, and rule there, or rule from the letter: take a side, and the one gains what the other loses; take neither, or leave them a month, and it costs you a little with both. What you decided stands either way.
 - People at court make **rivals and friends** of their own, from what you decide and from who sits where. A letter tells you and says why; the reason stays in their dossiers and on the LEDGER.
@@ -98,5 +99,5 @@
 
 ## Other keys
 
-- **Esc** opens the menu (or first closes LAWS, THE BOOKS or the recruitment window): Resume, Save Game, Load Game, Restart, the settings and Quit to Desktop. There is one save. A loaded game opens at court.
+- **Esc** opens the menu (or first closes LAWS, LEARNING, THE BOOKS or the recruitment window): Resume, Save Game, Load Game, Restart, the settings and Quit to Desktop. There is one save. A loaded game opens at court.
 - **R** goes straight back to the title, without saving.
