@@ -25243,6 +25243,12 @@ msgstr "{name} — {units} units a month, worth {gold} gold to the {pool_name} g
 msgid "ui.map.card.realm_page"
 msgstr "{what}\nClick to open the realm's page."
 
+msgid "ui.map.card.takes_own_gold"
+msgstr "It takes {gold} gold from your own purse and leaves {left}."
+
+msgid "ui.map.card.takes_treasury"
+msgstr "It takes {gold} gold from the treasury and leaves {left}."
+
 msgid "ui.map.card.the_host"
 msgstr "The Host — all regiments"
 
@@ -26368,6 +26374,9 @@ msgstr "Prisoners and agreements"
 
 msgid "ui.scene.panels.realm_dashboard.scroll.body.hosthead.text"
 msgstr "¶ THE HOST"
+
+msgid "ui.scene.panels.realm_dashboard.scroll.body.orders.text"
+msgstr "Relief, gifts, loans and aids"
 
 msgid "ui.scene.panels.realm_dashboard.scroll.body.peoplehead.text"
 msgstr "¶ THE PEOPLE"

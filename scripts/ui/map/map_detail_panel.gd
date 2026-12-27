@@ -81,6 +81,8 @@ var __shown: MapTarget
 var __stood := 0
 ## Why the last order from this card was refused, a message: it stands until the next order or another card.
 var __refusal: Variant = ""
+## The order that has had its first press (__press), null for none.
+var __asked: ActionRequest
 ## Whether a card is open (distinct from `visible`, which the left column
 ## sets: a hovered country never closes the card, it only covers it).
 var _open := false
@@ -245,6 +247,7 @@ func follow(map: Map3DView) -> void:
 
 ## The card of a thing on the map, or a page; null hides the panel.
 func show_target(target: MapTarget) -> void:
+	__asked = null
 	__draw(target, card_of(target))
 
 
@@ -283,6 +286,7 @@ func __draw(target: MapTarget, card: Variant) -> void:
 
 ## A card of plain lines, ready made.
 func show_lines(card: LineCard) -> void:
+	__asked = null
 	__draw(null, card)
 
 
@@ -384,6 +388,7 @@ func page_link(code: String, text: String, page: MapTarget, tip := "") -> Button
 ## A card ready made (MapCards', RealmCards', FactionCards', CourierCard's, a regiment's);
 ## null hides the panel.
 func show_card(card: FactCard) -> void:
+	__asked = null
 	__draw(null, card)
 
 
@@ -588,8 +593,11 @@ func _fill_orders(card: FactCard) -> void:
 		# The column's width is fixed (CLAUDE.md invariant 10): a long
 		# order wraps rather than pushing the column over the map.
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		button.pressed.connect(func() -> void: _give_order(offer.request))
+		button.pressed.connect(func() -> void: __press(offer.request))
 		_actions.add_child(button)
+		if __is_asked(offer.request) and offer.allowed():
+			button.text = Words.say(data, state, "ui.dossier.press_again", {"order": button.text})
+			_actions.add_child(__price_note(offer.request))
 		# Foreign land's facts read "—", and the way to learn them stands
 		# close by: the spy is its first order.
 		if card is FactCard.Land and (card as FactCard.Land).known == "basic" and code == "SPY_SEND" \
@@ -916,6 +924,51 @@ func _set_preview(center: Vector2) -> void:
 	_preview.show_place(center)
 
 
+## The purses of gold, and what says that an order takes from one.
+const TAKEN_FROM := {"treasury": "ui.map.card.takes_treasury", "lord_gold": "ui.map.card.takes_own_gold"}
+
+
+## A press on a card's order. One that takes much gold at once (`ui_order_ask_gold`) is asked for again,
+## with its price and what is left said under the button; the second press gives it.
+func __press(request: ActionRequest) -> void:
+	if not __is_asked(request) and __gold_taken(request).values().any(func(gold: int) -> bool:
+			return gold >= int(session.kernel.data.bal("ui_order_ask_gold"))):
+		__asked = request
+		reword()
+		await get_tree().process_frame   # laid out, then brought into the scroll
+		var note := _actions.get_node_or_null("PriceNote") as Control
+		if note != null:
+			_scroll.ensure_control_visible(note)
+		return
+	__asked = null
+	_give_order(request)
+
+
+func __is_asked(request: ActionRequest) -> bool:
+	return __asked != null and __asked.action_code == request.action_code and __asked.params == request.params
+
+
+## Purse -> the gold the order takes from it now, none for one it leaves alone.
+func __gold_taken(request: ActionRequest) -> Dictionary[String, int]:
+	var out: Dictionary[String, int] = {}
+	var cost: EventSystem.Cost = session.kernel.query(&"order_cost", [request])
+	if cost != null:
+		for purse: String in TAKEN_FROM:
+			if cost.paid.has(purse):
+				out[purse] = cost.paid[purse]
+	return out
+
+
+func __price_note(request: ActionRequest) -> Label:
+	var taken := __gold_taken(request)
+	var state := session.kernel.state
+	var note := card_line("\n".join(taken.keys().map(func(purse: String) -> String:
+		return Words.say(session.kernel.data, state, TAKEN_FROM[purse], {"gold": Msg.grouped(taken[purse]),
+			"left": Msg.grouped(int(state.metrics[purse]) - taken[purse])}))), &"CardTag")
+	note.name = "PriceNote"
+	return note
+
+
 ## A card button's order: through the session to the kernel, which validates and executes it and
 ## announces the state change; then what the card is of is read again. A refusal is said on it.
 func _give_order(request: ActionRequest) -> void:
@@ -933,7 +986,7 @@ func _give_order(request: ActionRequest) -> void:
 	if request.action_code == "SPY_SEND":
 		for reason: Variant in outcome.reasons_under("intel"):
 			session.publish_news(reason)
-	elif request.action_code == RealmOrders.WORKS:
+	else:
 		session.publish_news(CourtWords.done(session.kernel.data, session.kernel.state, request.action_code))
 
 
@@ -956,11 +1009,11 @@ func reword() -> void:
 	if not _open:
 		return
 	if __shown != null:
-		show_target(__shown)
+		__draw(__shown, card_of(__shown))
 	elif _line_card != null:
-		show_lines(_line_card)
+		__draw(null, _line_card)
 	elif _card != null:
-		show_card(_card)
+		__draw(null, _card)
 
 
 

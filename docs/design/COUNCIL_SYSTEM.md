@@ -126,7 +126,7 @@ A minister's button is never the only way to an order: what he proposes can be g
 |---|---|
 | A law | the LAWS tab |
 | Buying, selling and giving away civil goods | the LEDGER, on the civil goods |
-| A relief for the people (`ROYAL_RELIEF`) | the realm's own page |
+| A relief for the people (`ROYAL_RELIEF`) | the realm's own page, which the realm's card leads to (the top bar's Crown) |
 | A faction's demand granted, or a member bought away | the faction's page, and the letter about it |
 | Walling a town (`TOWN_WALL`) | the card of an open town of the realm |
 | Drilling the army (`LEVY_RAISE`) | the menu of any land regiment of the realm; it is the whole army that drills |

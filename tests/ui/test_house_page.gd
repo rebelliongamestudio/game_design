@@ -51,6 +51,14 @@ func _order(p: MapDetailPanel, code: String) -> Button:
 			return b as Button
 	return null
 
+## Gives the order as the player does: one that takes much gold wants a second press (test_open_card.gd).
+func _give(p: MapDetailPanel, code: String) -> void:
+	_order(p, code).pressed.emit()
+	await wait_process_frames(2)
+	if _order(p, code) != null and _order(p, code).text.begins_with("Press again"):
+		_order(p, code).pressed.emit()
+		await wait_process_frames(2)
+
 func _owe(gold: int) -> void:
 	session.fixture(func(s: GameState) -> void: HouseBook.edit_of(s, HOUSE).unpaid = gold)
 
@@ -548,8 +556,7 @@ func test_the_page_shows_what_the_crown_owes_and_offers_borrow_and_repay() -> vo
 	var repay := _order(p, "LOAN_REPAY")
 	assert_not_null(repay)
 	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 1000000.0)
-	repay.pressed.emit()
-	await wait_process_frames(2)
+	await _give(p, "LOAN_REPAY")
 	assert_eq(_state().loans, [])
 	assert_eq(_value(p, "you_owe"), "0 gold")
 	assert_eq(_value(p, "due"), "")
@@ -589,8 +596,7 @@ func test_a_house_in_a_faction_says_so_and_can_be_bought_away() -> void:
 	assert_not_null(buy)
 	assert_false(buy.disabled, buy.tooltip_text)
 	assert_string_contains(buy.text.to_lower(), "lord edgar")
-	buy.pressed.emit()
-	await wait_process_frames(2)
+	await _give(p, "FACTION_SPLIT")
 	assert_false(_state().factions["half_brother"].members.has("char_lord_edgar"))
 	assert_null(_order(p, "FACTION_SPLIT"), "the page drawn again")
 
