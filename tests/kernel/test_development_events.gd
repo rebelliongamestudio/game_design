@@ -88,7 +88,7 @@ func test_each_event_has_a_reachable_trigger_flag() -> void:
 
 func test_crossing_makes_the_event_eligible_once() -> void:
 	assert_eq(_roll(), "", "no crossing, nothing fires")
-	s.development[player]["chivalry"] = 240
+	s.development[player]["chivalry"] = 190
 	DevelopmentSystem.move(repo, s, player, "chivalry", 20, "a tourney")
 	assert_eq(_roll(), "ev_25")
 	assert_true("ev_25" in s.event_state.once)
@@ -112,7 +112,7 @@ func test_each_tier_up_event_follows_its_own_flag() -> void:
 
 
 func test_oscillation_inside_hysteresis_does_not_refire() -> void:
-	s.development[player]["chivalry"] = 240
+	s.development[player]["chivalry"] = 190
 	DevelopmentSystem.move(repo, s, player, "chivalry", 20, "up")
 	DevelopmentSystem.move(repo, s, player, "chivalry", -20, "back")
 	DevelopmentSystem.move(repo, s, player, "chivalry", 20, "up again")
@@ -126,7 +126,7 @@ func test_oscillation_inside_hysteresis_does_not_refire() -> void:
 
 ## The bombard's event waits for the bombard, not for the tier that lets the king choose it.
 func test_the_bombards_event_waits_until_it_is_mastered() -> void:
-	s.development[player]["renaissance"] = 240
+	s.development[player]["renaissance"] = 190
 	DevelopmentSystem.move(repo, s, player, "renaissance", 20, "a school")
 	assert_eq(_roll(), "")
 	Learnings.begin(repo, s, "bombard")
@@ -137,12 +137,12 @@ func test_the_bombards_event_waits_until_it_is_mastered() -> void:
 
 
 func test_decline_event_fires_on_fall() -> void:
-	s.development[player]["chivalry"] = 260
+	s.development[player]["chivalry"] = 210
 	s.development[player]["tier_chivalry"] = 1
 	DevelopmentSystem.move(repo, s, player, "chivalry", -40, "the horse sold")
 	assert_true(_flags().has("dev_chivalry_down_1"))
 	assert_eq(_roll(), "ev_28")
-	s.development[player]["renaissance"] = 260
+	s.development[player]["renaissance"] = 210
 	s.development[player]["tier_renaissance"] = 1
 	DevelopmentSystem.move(repo, s, player, "renaissance", -40, "the founders left")
 	assert_eq(_roll(), "ev_24")
@@ -157,10 +157,10 @@ func test_monthly_foreign_step_raises_the_flag_and_the_event() -> void:
 	var warchief := DevelopmentSystem.ruler_of(repo, s, raider)
 	assert_not_null(warchief)
 	warchief.traits = ["crowned_head", "t_lean"]
-	s.development[neighbor]["renaissance"] = 248
-	s.development[raider]["chivalry"] = 248
+	s.development[neighbor]["renaissance"] = 198
+	s.development[raider]["chivalry"] = 198
 	DevelopmentSystem.settle_month(repo, s)
-	assert_eq(DevelopmentSystem.score(s, neighbor, "renaissance"), 263, "one step of dev_ai_step (15)")
+	assert_eq(DevelopmentSystem.score(s, neighbor, "renaissance"), 213, "one step of dev_ai_step (15)")
 	assert_eq(DevelopmentSystem.tier(s, neighbor, "renaissance"), 1)
 	assert_true(_flags().has("dev_foreign_neighbor_realm_renaissance_up_1"))
 	assert_true(_flags().has("dev_foreign_raider_realm_chivalry_up_1"))
@@ -212,7 +212,7 @@ func test_shipped_roster_reaches_tier_one_in_a_year() -> void:
 	var r_pref := DevelopmentSystem.preference(repo, DevelopmentSystem.ruler_of(repo, s, raider), "chivalry")
 	assert_eq(DevelopmentSystem.score(s, neighbor, "renaissance"), mini(100 + 12 * step, 100 + n_pref * per))
 	assert_eq(DevelopmentSystem.score(s, raider, "chivalry"), mini(100 + 12 * step, 100 + r_pref * per))
-	assert_gte(DevelopmentSystem.score(s, neighbor, "renaissance"), 250)
-	assert_gte(DevelopmentSystem.score(s, raider, "chivalry"), 250)
+	assert_gte(DevelopmentSystem.score(s, neighbor, "renaissance"), 200)
+	assert_gte(DevelopmentSystem.score(s, raider, "chivalry"), 200)
 	assert_true(_flags().has("dev_foreign_neighbor_realm_renaissance_up_1"))
 	assert_true(_flags().has("dev_foreign_raider_realm_chivalry_up_1"))
