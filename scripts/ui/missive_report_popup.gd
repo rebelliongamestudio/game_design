@@ -19,7 +19,7 @@ func _enter_tree() -> void:
 
 
 ## The dialog's look is scenes/panels/missive_report_popup.tscn (the letter's
-## parchment, report_letter.tres; the board letter's own dark inks, MissiveLetterTitle, MissiveLetterMeta and,
+## parchment, report_letter.tres; the title face in the dark ink of the board's letter, MissiveLetterMeta and,
 ## for each fact, MissiveFact; Seal a Command).
 func _ready() -> void:
 	%Seal.pressed.connect(func() -> void:
