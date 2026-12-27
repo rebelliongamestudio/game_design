@@ -20050,10 +20050,10 @@ msgid "letter.battle.siege_mined_rebels"
 msgstr "叛军的地道挖塌了{town}的城墙，他们随时可能从缺口强攻。"
 
 msgid "letter.battle.siege_mining"
-msgstr "{raider_realm}的大军开始在{town}城墙下挖地道。守军在城里拦不住，只有援军赶走敌军才行。"
+msgstr "{raider_realm}的大军开始在{town}城墙下挖地道。守军在城里拦不住，要么派援军赶走敌军，要么让守军出城迎战。"
 
 msgid "letter.battle.siege_mining_rebels"
-msgstr "叛军开始在{town}城墙下挖地道。守军在城里拦不住，只有援军赶走他们才行。"
+msgstr "叛军开始在{town}城墙下挖地道。守军在城里拦不住，要么派援军赶走他们，要么让守军出城迎战。"
 
 msgid "letter.battle.siege_repulsed"
 msgstr "对{town}的强攻被击退，{raider_realm}的大军退回营地。"

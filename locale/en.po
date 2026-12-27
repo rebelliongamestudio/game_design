@@ -20444,10 +20444,10 @@ msgid "letter.battle.siege_mined_rebels"
 msgstr "The rebels' mine has brought down the walls of {town}. They can storm through the breach on any day."
 
 msgid "letter.battle.siege_mining"
-msgstr "{raider_realm}'s host has begun to dig a mine under the walls of {town}. The garrison cannot stop it from inside. Only a relief that drives the host off can."
+msgstr "{raider_realm}'s host has begun to dig a mine under the walls of {town}. The garrison cannot stop it from inside. A relief must drive the host off, or the garrison must march out and beat it."
 
 msgid "letter.battle.siege_mining_rebels"
-msgstr "The rebels have begun to dig a mine under the walls of {town}. The garrison cannot stop it from inside. Only a relief that drives them off can."
+msgstr "The rebels have begun to dig a mine under the walls of {town}. The garrison cannot stop it from inside. A relief must drive them off, or the garrison must march out and beat them."
 
 msgid "letter.battle.siege_repulsed"
 msgstr "The storm of {town} is thrown back, and {raider_realm}'s host returns to its camps."
