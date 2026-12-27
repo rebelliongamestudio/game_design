@@ -32,6 +32,13 @@ static func orders_of(repo: DataRepository, state: GameState, m: Missive) -> Arr
 
 
 ## What a letter says, its facts as the screens show them: the letter's own, but for the page of a
-## bond that stands, whose figures are the realm's now (Bond.facts).
+## bond that stands, whose figures are the realm's now (Bond.facts), and with a supply letter's the towns that
+## can take over from one that runs low (ArmyLetters.relief_facts).
 static func facts_of(repo: DataRepository, state: GameState, m: Missive) -> Array[Missive.Fact]:
-	return Bond.facts(repo, state, m.bond) if m.bond != null else m.facts
+	if m.bond != null:
+		return Bond.facts(repo, state, m.bond)
+	if m.supply == null:
+		return m.facts
+	var out := m.facts.duplicate()
+	out.append_array(ArmyLetters.relief_facts(repo, state, m.supply))
+	return out

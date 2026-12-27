@@ -91,7 +91,7 @@ The `kind` is the name; `args` the parameters in order. Replies:
 | War room | `plant_draft`, `plant_front`, `strike_draft`, `discard_drafts`, `restore_drafts`, `deploy_drafts` | the pencilled orders |
 | | `place_plan_piece`, `move_plan_piece`, `edit_plan_piece`, `remove_plan`, `clear_plans`, `draw_plan`, `reshape_plan`, `shift_plan`, `restyle_plan`, `restore_plans` | the annotations: a new id, `true`, or a count when the write landed (`Kernel.landed`) |
 | Letters | `mark_missive_read(id)`, `mark_missives_seen(id := -1)` | — / whether any was unseen |
-| | a letter's offered orders (`Missive.orders`): read with `MissiveBoard.orders_of`, each an `OrderOffer` checked against the state now, as a card's are; a button sends its `request` by `try_execute` | — |
+| | a letter's offered orders (`Missive.orders`): read with `MissiveBoard.orders_of`, each an `OrderOffer` checked against the state now, as a card's are, with what the king should know before he gives it in `hint`; a button sends its `request` by `try_execute` | — |
 | Council | `mark_matters_heard(ids, all := false)` | — ; the ministers `ids`, or with `all` the whole council, have been heard on the month's matters (`state.heard_ids`, `heard_all`; a month's close clears them) |
 | | `keep_council_phase(phase)` | whether anything changed; the phase of the council's help the king keeps whatever the month is, `""` to let it follow the months (`CouncilPhase`, `state.council_phase_kept`); bookkeeping, not an order |
 | DEV MODE | `dev_run_on(tick)` | an `Answer`; plays whole days until the month turns, events given their first answer and battles the commander's: asked again until `state.tick` is the month wanted (`DevOrders`). Refused, as the two below, while DEV MODE is off |
@@ -261,7 +261,7 @@ council feels about it, which drives opinion drift).
 | Area | Codes |
 |---|---|
 | Army | `ARMY_MARCH`, `ARMY_GARRISON`, `ARMY_STANCE`, `ARMY_SEAT`, `ARMY_RECRUIT`, `ARMY_TASK`, `ARMY_TASK_CANCEL`, `SIEGE_PLAN`, `SIEGE_ASSAULT`, `LEVY_RAISE`, `MERCENARY_HIRE` (`company`), `MERCENARY_DISMISS` (no parameters) (`Companies`) |
-| Supply | `SUPPLY_POINT_SET`, `SUPPLY_POINT_CLEAR`, `SUPPLY_CARRY_SET`, `WORKSHOP_RATE` |
+| Supply | `SUPPLY_POINT_SET`, `SUPPLY_TOWN_CHANGE`, `SUPPLY_POINT_CLEAR`, `SUPPLY_CARRY_SET`, `WORKSHOP_RATE` |
 | Battle | `BATTLE_ORDER`, `BATTLE_FORMATION`, `BATTLE_TASK`, `BATTLE_TASK_CANCEL` |
 | Prisoners | `PRISONER_PROPOSE`, `PRISONER_RESPOND`, `PRISONER_SETTLE` |
 | King | `KING_MOVE`, `KING_FOLLOW`, `KING_SAFE_DEPARTURE` |
@@ -269,7 +269,7 @@ council feels about it, which drives opinion drift).
 | Manors and economy | `MANOR_BUY`, `MANOR_SELL`, `MANOR_BUILD`, `MANOR_SEIZE`, `MANOR_FOCUS`, `MANOR_DEMOLISH`, `MANOR_RUSH`, `BUILD_ECONOMIC`, `GOODS_BUY`, `GOODS_SELL`, `GOODS_GIVE`, `TREASURY_GIFT` (`gold`: from the king's own purse to the treasury), `ROYAL_RELIEF` (no parameters: `relief_gold` from the treasury for `relief_contentment`, once in its `cooldown_ticks`), `TOWN_WALL` (`town`: begins a wall round an open town of the realm, `TownWalls`), `TRADE_ROUTE_SET`, `DUES_PRESS`, `DUES_FORGIVE` |
 | Foreign realms | `REALM_GIFT` (`kingdom`, `gold`: the gold goes to the realm, its standing rises by `ForeignCourts.gift_worth`), `TRIBUTE_SET` (`kingdom`, `gold`, `months`; `gold` 0 ends it: paid at the month's end by `ForeignCourts.settle_month`) |
 | Credit | `LOAN_BORROW` (`lender` = a house's family, `guilds` or a foreign kingdom, `gold`, `security` = `{manor: cell}` or `{tariff: burg}`: answered at once by `CrownLoans.borrow`), `LOAN_REPAY` (`loan`: all the crown owes on it, a loan in default included, `CrownLoans.repay`), `AID_ASK` (`occasion` = `knight`, `ransom`, `marriage` or `other`: `HouseContract.ask_aid`) |
-| Governance and law | `GOVERNOR_SET`, `LEDGER_AUDIT`, `LAW_SET` |
+| Governance and law | `GOVERNOR_SET`, `LEDGER_AUDIT`, `LAW_SET`, `REALM_LEARN` (`learning`: a code of `data/realm/learning.csv`; what may be chosen today is `Learnings.choices`, `Learnings`) |
 | Court | `COUNCIL_CONSULT`, `COUNCIL_DEBATE_RULE` (`side` = one of the two ministers who argue, or `neither`: ends the debate in `state.debate`, `CouncilDebates`), `CHARACTER_REWARD`, `CHARACTER_PUNISH` (`mode` = `reprimand`, `imprison` or `exile`) and `CHARACTER_FREE` (their target is the person, `Punishments`), `CHARACTER_CONFIDE`, `CHARACTER_INVESTIGATE` (its target is the person: the Spymaster writes some days later, `Inquiries`), `RECRUIT_COURTIER` (`seat`, `candidate`: fills an empty seat, `CouncilSeats`) |
 | Factions | `FACTION_NEGOTIATE` (`faction`, `terms` = `all`\|`part`: decrees the faction's demand, or half of the way to it), `FACTION_SPLIT` (`faction`, `character`: buys a member away); both `FactionOrders`, answered at once |
 | Spies | `SPY_SEND`, `SPY_MISSION` |

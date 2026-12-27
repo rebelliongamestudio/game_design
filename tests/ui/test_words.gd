@@ -112,7 +112,7 @@ func test_the_same_message_reads_in_another_language() -> void:
 ## Key prefixes the code builds from a code (`"army.arm." + arm`): a line
 ## under one is named by its code, which the data's completeness test below
 ## checks, not by a literal.
-const COMPUTED := ["chronicle.story.", "chronicle.stage.", "chronicle.end.",
+const COMPUTED := ["chronicle.story.", "chronicle.stage.", "chronicle.end.", "ui.book.section.", "ui.book.from.",
 	"army.order.", "army.arm.", "army.morale.", "goods.pool.", "order.limit.", "opinion.stance.", "ideology.axis.", "calendar.season.", "letter.label.supply_", "letter.label.conduct_", "letter.supply.", "letter.battle.", "letter.battle.envoys_opening_", "letter.battle.envoys_agreed_", "letter.battle.envoys_parted_",
 	"battle.envoys.opening.", "battle.envoys.agreed.", "battle.envoys.parted.", "battle.envoys.answer.", "battle.envoys.follows.", "battle.envoys.price.", "battle.rite.answer.",
 	"ui.recruit.status.", "card.store.", "card.field.", "order.tradeoff.", "order.route.", "order.supply.", "ui.war.legend.", "ui.war.pennant.", "ui.war.plan.colour.", "ui.missive.column.", "ui.menu.number.", "ui.speaker.", "ui.scene.", "opinion.tie.type.",
@@ -121,7 +121,7 @@ const COMPUTED := ["chronicle.story.", "chronicle.stage.", "chronicle.end.",
 	"ui.dossier.tab.", "ui.manors.column.", "intel.wealth.", "aid.occasion.", "ui.talk.opinion_word.", "ui.talk.costs_from.", "hazard.label.",
 	"law.value_", "law.channel_", "law.phrase_", "law.group_", "law.page_", "law.refusal_", "battle.duel.fate.", "battle.duel.worst.", "battle.duel.odds.",
 	"news.siege.", "revolt.reason.", "letter.text.revolt_", "battle.tactic.name.", "battle.tactic.about.", "battle.tactic.foe.", "ui.battle.tactics.",
-	"siege.tactic.", "siege.role.", "dev.mode.", "dev.kept_home."]
+	"siege.tactic.", "siege.role.", "dev.mode.", "dev.kept_home.", "council.vacancy.", "story.seat."]
 ## The keys that only a save's history still holds, and what holds each (docs/design/I18N.md §3):
 ## they stay in every table, and the code names them no more.
 const RETIRED: Dictionary[String, String] = {
@@ -470,6 +470,11 @@ func test_every_code_word_is_in_the_table() -> void:
 		want.append("siege.tactic." + tactic)
 	for mode: String in HostMind.TARGETING + HostMind.HOMEWARD + [HostMind.MODE_ASSEMBLE, HostMind.MODE_TRUCE]:
 		want.append("dev.mode." + mode.to_lower())
+	for seat: String in repo.seats:
+		if repo.seats[seat].founding:
+			want.append("council.vacancy." + repo.seats[seat].vacancy_of)
+	for who: Dictionary in CouncilSeats.spoken_of(GameState.new()).values():
+		want.append_array([Msg.key_of(who), Msg.key_of(who).replace(".clerk", ".held")])
 	for why: String in ["road_closed", "tribute"]:   # ForeignCourts.keeps_home
 		want.append("dev.kept_home." + why)
 	for role: String in repo.ai_doctrines:

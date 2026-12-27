@@ -144,6 +144,9 @@ static func steward(repo: DataRepository, state: GameState, tick: int) -> Missiv
 		owed += HouseBook.of(state, family).unpaid
 	if owed > 0:
 		facts.push_front(Missive.Exact.new("dues_owed", Msg.make("letter.label.dues_owed"), owed))
+	var uncounted := RealmEconomy.purses(repo, state).lord_uncounted
+	if uncounted > 0:
+		facts.push_front(Missive.Exact.new("tax_uncounted", Msg.make("letter.label.tax_uncounted"), uncounted))
 	var last := MissiveLog.newest_with(state, "tax_total")
 	if last != null:
 		facts.push_front(Missive.Said.new("tax_change", Msg.make("letter.label.tax_change"),

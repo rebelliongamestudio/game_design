@@ -209,6 +209,15 @@ static func cards_and_ground(repo: DataRepository, dir: String) -> bool:
 	if not DataCsv.read_lines(DataCsv.table_path(dir, "fact_card_sections"), func(line: CsvLine) -> void:
 			repo.fact_card_sections.append(FactCardSection.of(line))):
 		return false
+	if not DataCsv.read_lines(DataCsv.table_path(dir, "book_entries"), func(line: CsvLine) -> void:
+			repo.book_entries.append(BookEntry.of(line))):
+		return false
+	if not DataCsv.read_lines(DataCsv.table_path(dir, "book_figures"), func(line: CsvLine) -> void:
+			var figure := BookFigure.of(line)
+			for one in repo.book_entries:
+				if one.code == figure.entry:
+					one.figures.append(figure)):
+		return false
 	if not DataCsv.read_lines(DataCsv.table_path(dir, "talk_poses"), func(line: CsvLine) -> void:
 			var one := PoseRule.of(line)
 			repo.talk_poses[one.pose] = one):
@@ -310,6 +319,14 @@ static func laws_and_ledger(repo: DataRepository, dir: String) -> bool:
 		return false
 	if not DataCsv.read_lines(DataCsv.table_path(dir, "development_tier_effects"), func(line: CsvLine) -> void:
 			repo.development_tier_effects.append(TierEffect.of(line))):
+		return false
+	if not DataCsv.read_lines(DataCsv.table_path(dir, "learning"), func(line: CsvLine) -> void:
+			repo.learnings[line.text("code")] = LearningRule.of(line)):
+		return false
+	if not DataCsv.read_lines(DataCsv.table_path(dir, "learning_effects"), func(line: CsvLine) -> void:
+			repo.learning_effects.append(LearningEffect.of(line))
+			if not repo.learnings.has(line.text("code")):
+				line.wrong("code", "learning.csv has no such thing")):
 		return false
 	if not repo.load_if_present(DataCsv.table_path(dir, "honour_bound_options"), ["law_code", "value", "notes"],
 			func(r): repo.honour_bound_options[String(r["law_code"])] = repo.honour_bound_options.get(String(r["law_code"]), []) + [String(r["value"])]):

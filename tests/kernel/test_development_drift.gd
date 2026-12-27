@@ -37,10 +37,10 @@ func test_drift_sums_law_rows_in_file_order() -> void:
 	_decree("patronage", "scholars")
 	_decree("guild_charter", "granted")
 	var lines := _settle()
-	assert_eq(_score("renaissance"), 144)
+	assert_eq(_score("renaissance"), 146)
 	assert_eq(lines.size(), 3)
-	assert_eq(int(lines[0].delta), 4)
-	assert_eq(int(lines[1].delta), 2)
+	assert_eq(int(lines[0].delta), 5)
+	assert_eq(int(lines[1].delta), 3)
 	assert_eq(int(lines[2].delta), -2)
 	for l: DevelopmentSystem.Step in lines:
 		assert_false(Msg.is_blank(l.reason), "every line has a reason")
@@ -97,7 +97,7 @@ func test_settle_month_runs_in_tick() -> void:
 	var before := _score("chivalry")
 	var engine := TickEngine.new(repo)
 	var report := engine.advance(s)
-	assert_eq(_score("chivalry"), before + 3 - 2)
+	assert_eq(_score("chivalry"), before + 4 - 2)
 	var found := false
 	for o in report.outcomes:
 		if o.action_code == "DEVELOPMENT":

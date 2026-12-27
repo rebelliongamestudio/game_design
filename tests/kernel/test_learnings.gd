@@ -1,0 +1,230 @@
+extends GutTest
+## What the king has his realm learn (REALM_LEARN, Learnings, GAME_RULES.md "Development axes"): one thing
+## a tier, its price and its days, and what each brings from the day it is mastered.
+
+const SuiteData := preload("res://tests/suite_data.gd")
+const Drawn := preload("res://tests/fixtures/battle_drawn_up.gd")
+
+const OTHER := {"renaissance": "chivalry", "chivalry": "renaissance"}
+
+var repo: DataRepository
+var s: GameState
+var sys: ActionSystem
+var player: String
+
+
+func before_each() -> void:
+	repo = SuiteData.repo()
+	s = SuiteData.campaign(repo, 12345)
+	s.tick = 1   # month 0 has the days of month 1 (Calendar.absolute_day)
+	sys = ActionSystem.new(repo)
+	player = repo.resolve_realm("player_realm")
+	s.metrics["treasury"] = 20000.0
+
+
+## The realm's score comes to the first tier of `axis`.
+func __reach(axis: String) -> void:
+	DevelopmentSystem.move(repo, s, player, axis, 1 + __bound(axis) - DevelopmentSystem.score(s, player, axis), Msg.make("test"))
+
+
+func __bound(axis: String) -> int:
+	return repo.development_axes.filter(func(t: DevelopmentTier) -> bool: return t.axis == axis and t.tier == 1)[0].min_score
+
+
+func __ask(code: String) -> ActionRequest:
+	return ActionRequest.make(Learnings.ORDER, {"learning": code})
+
+
+func __refusal(code: String) -> String:
+	return Msg.key_of(sys.validate(__ask(code), s))
+
+
+## `code` as good as mastered today in `state`.
+func __master(state: GameState, code: String) -> void:
+	var rule := repo.learnings[code]
+	state.learning[Learning.key_of(rule.axis, rule.tier)] = Learning.new(code, state.absolute_day() - rule.days, rule.days)
+
+
+func __worth(code: String, channel: String) -> float:
+	return repo.learning_effects.filter(func(r: LearningEffect) -> bool: return r.code == code and r.channel == channel)[0].worth(repo)
+
+
+func __next_day() -> void:
+	s.day += 1
+	if s.day > Calendar.DAYS_PER_TICK:
+		s.day = 1
+		s.tick += 1
+
+
+## Three at the first tier of each axis, each with something it brings; a bound the balance may move.
+func test_the_table_offers_three_a_side() -> void:
+	for axis: String in DevelopmentTier.AXES:
+		assert_eq(repo.learnings.values().filter(func(r: LearningRule) -> bool: return r.axis == axis and r.tier == 1).size(), 3, axis)
+	for code in repo.learnings:
+		var rule := repo.learnings[code]
+		assert_true(repo.learning_effects.any(func(r: LearningEffect) -> bool: return r.code == code), code + " brings something")
+		assert_gt(rule.gold, 0, code)
+		assert_gt(rule.days, 0, code)
+		assert_eq(rule.other_axis(), OTHER[rule.axis], code)
+
+
+func test_nothing_is_open_below_the_tier() -> void:
+	assert_eq(Learnings.choices(repo, s), [] as Array[LearningRule])
+	assert_eq(__refusal("bombard"), "order.refused.learning_tier")
+	assert_eq(__refusal("no_such_thing"), "order.refused.learning_unknown")
+	__reach("renaissance")
+	assert_eq(Learnings.choices(repo, s).map(func(r: LearningRule) -> String: return r.code), ["bombard", "masons_school", "printing_house"])
+	assert_eq(__refusal("couched_lance"), "order.refused.learning_tier", "each side by its own score")
+	s.metrics["treasury"] = repo.learnings["bombard"].gold - 1.0
+	assert_eq(__refusal("bombard"), "order.refused.no_gold")
+
+
+func test_a_choice_costs_its_gold_and_the_other_score_and_closes_the_tier() -> void:
+	__reach("renaissance")
+	var rule := repo.learnings["bombard"]
+	var chivalry := DevelopmentSystem.score(s, player, "chivalry")
+	var outcome := sys.execute(__ask("bombard"), s)
+	assert_true(outcome.ok)
+	assert_eq(int(s.metrics["treasury"]), 20000 - rule.gold, "its price and no fee")
+	assert_eq(DevelopmentSystem.score(s, player, "chivalry"), chivalry + rule.other_score)
+	assert_eq(s.development_log[-1].reason["key"], "development.reason.learning_chosen")
+	assert_eq(s.learning.keys(), ["renaissance:1"])
+	for code: String in ["bombard", "masons_school", "printing_house"]:
+		assert_eq(__refusal(code), "order.refused.learning_chosen", code)
+	__reach("chivalry")
+	assert_true(sys.execute(__ask("knights_oath"), s).ok, "the other side has its own choice, at the same time")
+
+
+## Every line of the order's outcome has its words.
+func test_the_outcome_says_what_was_paid_begun_and_lost() -> void:
+	__reach("renaissance")
+	sys.execute(__ask("masons_school"), s)
+	var effects: Array[Effect] = s.recent_outcomes[-1].effects
+	var said := effects.map(func(e: Effect) -> String: return Words.text(repo, s, e.reason))
+	assert_eq(said, ["The Masons' School: its price", "The Masons' School: mastered in 120 days", "the realm chose to learn: The Masons' School"])
+
+
+## Mastered on its day and not before; the score that fell since takes nothing back.
+func test_it_is_mastered_on_its_day_for_good() -> void:
+	__reach("renaissance")
+	sys.execute(__ask("bombard"), s)
+	var ready := s.learning["renaissance:1"].ready_day()
+	assert_eq(ready, s.absolute_day() + repo.learnings["bombard"].days)
+	for i in repo.learnings["bombard"].days:
+		assert_eq(Learning.mastered(s), [] as Array[String])
+		assert_eq(Learnings.settle_day(repo, s), [] as Array[LearningRule])
+		__next_day()
+	assert_eq(Learning.mastered(s), ["bombard"] as Array[String])
+	assert_eq(Learnings.settle_day(repo, s), [repo.learnings["bombard"]] as Array[LearningRule])
+	assert_true("learned_bombard" in s.event_state.flags)
+	DevelopmentSystem.move(repo, s, player, "renaissance", -1000, Msg.make("test"))
+	assert_true("bombard" in DevelopmentSystem.unlocked(repo, s, player))
+	__next_day()
+	assert_eq(Learnings.settle_day(repo, s), [] as Array[LearningRule], "told once")
+
+
+## The engine's day tells it by letter, once.
+func test_the_day_brings_the_letter() -> void:
+	__master(s, "knights_oath")
+	s.learning["chivalry:1"].begun += 1
+	var engine := TickEngine.new(repo)
+	for i in 3:
+		assert_true(engine.advance_day(s) != null)
+	var letters := s.missives.filter(func(m: Missive) -> bool: return m.kind == "learned")
+	assert_eq(letters.size(), 1)
+	assert_eq(Words.text(repo, s, letters[0].title), "Mastered: The Knights' Oath")
+
+
+## To the player's realm the bombard comes by the choice alone; the others have it with the tier and choose nothing.
+func test_the_bombard_is_the_kings_choice_and_the_others_tier() -> void:
+	var raider := repo.resolve_realm("raider_realm")
+	for realm: String in [player, raider]:
+		s.development[realm]["tier_renaissance"] = 1
+	assert_false("bombard" in DevelopmentSystem.unlocked(repo, s, player))
+	assert_true("bombard" in DevelopmentSystem.unlocked(repo, s, raider))
+	__master(s, "printing_house")
+	assert_false("bombard" in DevelopmentSystem.unlocked(repo, s, player))
+	__master(s, "bombard")
+	assert_true("bombard" in DevelopmentSystem.unlocked(repo, s, player))
+	s.development[player]["tier_renaissance"] = 2
+	assert_true("arquebus" in DevelopmentSystem.unlocked(repo, s, player), "what no choice offers comes with the tier")
+
+
+## One place answers for the tiers and for what is mastered, and only the player's realm masters anything.
+func test_effect_rows_hold_the_tiers_and_the_mastered() -> void:
+	s.development[player]["tier_renaissance"] = 1
+	__master(s, "printing_house")
+	var rows := DevelopmentSystem.effect_rows(repo, s, player, "church_opinion")
+	assert_eq(rows.map(func(r: DevelopmentEffect) -> bool: return r is LearningEffect), [false, true])
+	assert_eq(DevelopmentSystem.effect_rows(repo, s, repo.resolve_realm("raider_realm"), "church_opinion").filter(
+		func(r: DevelopmentEffect) -> bool: return r is LearningEffect).size(), 0)
+	var lines := DevelopmentSystem.month_lines(repo, s, 0).filter(func(l: Change.OfMetric) -> bool: return l.metric == "legitimacy")
+	assert_eq(lines.size(), 1)
+	assert_almost_eq(lines[0].delta, __worth("printing_house", "legitimacy"), 0.001)
+
+
+func test_the_masons_school_walls_a_town_cheaper_and_sooner() -> void:
+	var gold := TownWalls.price(repo, s)
+	var days := TownWalls.days_of_work(repo, s)
+	assert_eq([gold, days], [int(repo.bal("town_wall_gold")), int(repo.bal("town_wall_days"))])
+	__master(s, "masons_school")
+	assert_eq([TownWalls.price(repo, s), TownWalls.days_of_work(repo, s)], [2800, 60])
+	var town := TownWalls.most_exposed(repo, s)
+	assert_true(sys.execute(ActionRequest.make("TOWN_WALL", {"town": town}), s).ok)
+	assert_eq([int(s.metrics["treasury"]), s.town_walls[town].days], [20000 - 2800, 60])
+
+
+func test_the_college_of_arms_raises_every_houses_regard() -> void:
+	var houses := HouseContract.houses(repo, s)
+	for family: String in houses:
+		HouseBook.edit_of(s, family).memory = -20
+	var before := HouseContract.regards(repo, s, houses)
+	assert_false(__says_learned(houses[0]))
+	__master(s, "college_of_arms")
+	var after := HouseContract.regards(repo, s, houses)
+	for family: String in houses:
+		assert_eq(int(after[family]), mini(int(before[family]) + 10, 100), family)
+	assert_true(__says_learned(houses[0]), "the house's page says where it comes from")
+
+
+func __says_learned(family: String) -> bool:
+	return MapCards.house_card(repo, s, family).facts.any(func(f: Variant) -> bool: return f.code == "learned")
+
+
+## The crown's men break later, and are called shaken later; a foe's do not.
+func test_the_knights_oath_lets_the_crowns_men_stand_longer() -> void:
+	var f := Drawn.draw_up(Drawn.field(repo, 9461, ["infantry"], ["infantry"], 50))
+	var ours: String = f.att[0] if ArmySystem.realm_of(f.repo, f.att[0], f.state) == player else f.def[0]
+	var theirs: String = f.def[0] if ours == f.att[0] else f.att[0]
+	var at := int(f.repo.bal("battle_break_morale"))
+	Regiment.edit_of(f.state, ours).morale = at
+	Regiment.edit_of(f.state, theirs).morale = at
+	assert_true(BattleBreak.worn(f.repo, f.state, ours))
+	__master(f.state, "knights_oath")
+	assert_eq([MilitaryQuality.break_morale(f.repo, f.state, ours), MilitaryQuality.break_morale(f.repo, f.state, theirs)], [14, 20])
+	assert_false(BattleBreak.worn(f.repo, f.state, ours))
+	assert_true(BattleBreak.worn(f.repo, f.state, theirs))
+
+
+## A charge of the crown's horse costs the block it meets 15% more; a foe's costs what it did.
+func test_the_couched_lance_makes_the_charge_strike_harder() -> void:
+	var f := Drawn.draw_up(Drawn.field(repo, 9461, ["cavalry"], ["infantry"], 50))
+	assert_true(BattleCharge.charging(f.repo, f.state, f.battle, f.att[0], f.def[0]))
+	var plain := Drawn.context(f, f.def[0]).loss_permille
+	__master(f.state, "couched_lance")
+	var crowns := ArmySystem.realm_of(f.repo, f.att[0], f.state) == player
+	@warning_ignore("integer_division")
+	assert_eq(Drawn.context(f, f.def[0]).loss_permille, plain * 1150 / 1000 if crowns else plain)
+	assert_true(crowns, "the fixture's horse are the crown's")
+
+
+func test_a_save_keeps_it_and_an_older_one_has_chosen_nothing() -> void:
+	__reach("renaissance")
+	sys.execute(__ask("bombard"), s)
+	var saved := s.to_dict()
+	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(saved)))
+	assert_eq(JSON.stringify(back.to_dict()), JSON.stringify(saved))
+	assert_eq([back.learning["renaissance:1"].code, back.learning["renaissance:1"].ready_day()],
+		["bombard", s.learning["renaissance:1"].ready_day()])
+	saved.erase("learning")
+	assert_eq(GameState.from_dict(saved).learning.size(), 0)

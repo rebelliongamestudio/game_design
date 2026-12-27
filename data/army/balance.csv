@@ -69,6 +69,7 @@ supply_cut_reach_m,5000,army supply: a supply line is cut on any day a hostile r
 supply_cart_milligold_per_unit_km,1,"army supply: cartage, in thousandths of a gold, for each supply unit carried one km; charged daily in whole gold"
 supply_buy_markup_permille,200,army supply: a house sells its stock to the crown at its value plus this per mille
 supply_warn_town_days,10,army supply: a supply town whose stores hold fewer days of its lines' draw than this sends a warning
+supply_next_town_days,30,"army supply: a town that is to take over from one that runs low can feed the regiments for this many days, with all that draw on it already"
 supply_recovered_days,3,"army supply: a regiment or a supply town is warned of again only after it held this many days more than the days it is warned at (army_supply_low_days, supply_warn_town_days)"
 army_letter_days,7,"the king's letters: a letter of gathered news of the army (its supplies, its deserters, its plunder) grows a line for each new piece of news for this many days, then the next one begins"
 supply_told_days,90,the king's letters: an empty supply town whose regiments the realm feeds is told of again only after this many days
