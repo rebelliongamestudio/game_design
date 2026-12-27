@@ -208,6 +208,7 @@ static func deliver_one(repo: DataRepository, state: GameState, c: Courier, orde
 				if state.regiments.has(code):
 					Regiment.edit_of(state, code).order_id = c.id
 				return Delivery.new(Delivery.LAPSED)
+			BattleMarch.forget(state, code)
 	if state.regiments.has(code):
 		Regiment.edit_of(state, code).order_id = c.id
 	return Delivery.new(Delivery.DELIVERED, OrderLetters.order_said(repo, state, order))

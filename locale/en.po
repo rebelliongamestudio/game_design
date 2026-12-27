@@ -20310,6 +20310,12 @@ msgstr "{raider_realm}'s men near {place} have turned for home."
 msgid "letter.battle.host_news_withdraw_rebels"
 msgstr "The rebels near {place} have turned back for their own lands."
 
+msgid "letter.battle.march_given_up"
+msgstr "{regiment} has given up its march to {place}."
+
+msgid "letter.battle.march_goes_on"
+msgstr "{regiment} goes on with its march to {place}."
+
 #. {prisoners}: a count
 msgid "letter.battle.militia_fallen_freed"
 msgstr "Nobody was left in {town} to guard the prisoners its militia held, {prisoners} in all, and they went free."
@@ -20805,6 +20811,9 @@ msgstr "Taken for it"
 msgid "letter.label.losses"
 msgstr "Losses"
 
+msgid "letter.label.march"
+msgstr "The march"
+
 msgid "letter.label.morale"
 msgstr "Morale"
 
@@ -21098,6 +21107,9 @@ msgstr "Repay {gold} gold"
 
 msgid "letter.order.march"
 msgstr "March"
+
+msgid "letter.order.march_again"
+msgstr "March {regiment} to {place} again"
 
 msgid "letter.order.seat"
 msgstr "Take the seat"
@@ -22975,6 +22987,9 @@ msgstr "{Manor} lies in the wildlands: no house holds it, so nobody can sell it"
 
 msgid "order.refused.march_into_sea"
 msgstr "{regiment} cannot march into the sea"
+
+msgid "order.refused.march_rides"
+msgstr "An order to march is on the road to {regiment}; it arrives in about {days_as_days}."
 
 msgid "order.refused.march_through_sea"
 msgstr "{regiment} cannot march through the sea"
