@@ -619,8 +619,27 @@ func _fill_orders(card: FactCard) -> void:
 			_actions.move_child(button, 0)
 	if not builds.is_empty():
 		card_slots.add_menu(builds, _actions)
+	__offer_own_gold(card)
 	_set_ask(Words.text(data, state, card.ask))
 	_open_panel()
+
+
+## Over orders the treasury cannot pay but the king's own purse could: the way to the page where he gives it gold.
+## That page itself needs none.
+func __offer_own_gold(card: FactCard) -> void:
+	if not card.actions.any(func(offer: OrderOffer) -> bool: return Purses.own_would_do(offer.error)) \
+			or card.actions.any(func(offer: OrderOffer) -> bool: return offer.request.action_code == "TREASURY_GIFT"):
+		return
+	var way := Button.new()
+	way.name = "GiveOwnGold"
+	way.text = UiPalette.command_label(Words.say(session.kernel.data, session.kernel.state, "ui.own_gold.go"))
+	way.tooltip_text = Words.say(session.kernel.data, session.kernel.state, "ui.own_gold.go_hint")
+	way.focus_mode = Control.FOCUS_NONE
+	way.theme_type_variation = &"CardCommandSmall"
+	way.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	way.pressed.connect(func() -> void: session.own_page_requested.emit())
+	_actions.add_child(way)
+	_actions.move_child(way, 0)   # in sight, before what he cannot order
 
 
 ## The card's facts as rows under short ruled headings
@@ -646,12 +665,6 @@ func _fill_fields(card: FactCard, facts: Array) -> void:
 	for sec in data.fact_card_sections:
 		if not sec.cards.has(card.kind):
 			continue
-		if sec.section == "intel":
-			if not estimates.is_empty():
-				_section_head(sec.section, Words.text(data, state, sec.named()))
-				__fill_estimates(estimates)
-			intel_done = true
-			continue
 		var mine: Array[FactCard.Fact] = []
 		for want: String in sec.fields:
 			for f: FactCard.Fact in facts:
@@ -659,6 +672,14 @@ func _fill_fields(card: FactCard, facts: Array) -> void:
 				if (f.code if f.code != "" else Msg.key_of(f.label)) == want and not placed.has(f):
 					mine.append(f)
 					placed[f] = true
+		if sec.section == "intel":
+			if not estimates.is_empty() or not mine.is_empty():
+				_section_head(sec.section, Words.text(data, state, sec.named()))
+				for f in mine:
+					_fields.add_child(_fact_row(f, card))
+				__fill_estimates(estimates)
+			intel_done = true
+			continue
 		if mine.is_empty():
 			continue
 		if sec.list == FactCardSection.AT_THE_FOOT:
@@ -772,6 +793,8 @@ func _fill_army_group(card: FactCard.Army) -> void:
 				_hint.visible = true
 				return
 			__redraw_army(card.code), _fields)   # at the top, by the selection it acts on
+		if mine.size() < picked.size():
+			(_fields.get_node("FormArmy") as Button).tooltip_text = Words.say(session.kernel.data, session.kernel.state, "ui.map.army_group.form_hint")
 	if group == null:
 		return
 	if same:

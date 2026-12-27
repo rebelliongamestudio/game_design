@@ -29,6 +29,8 @@ var _log_button: Button
 var _history_panel: PanelContainer
 var _history_list: VBoxContainer
 var _quiet: Label
+## The way to the treasury's page, while the newest headline is a refusal that names the king's own purse.
+var _give: Button
 
 func _enter_tree() -> void:
 	session = Session.of(self)
@@ -43,6 +45,11 @@ func _ready() -> void:
 	_clip = $Row/Crawl
 	_label = $Row/Crawl/CrawlLabel
 	_quiet = $Row/Crawl/Quiet
+	_give = $Row/GiveButton
+	_give.pressed.connect(func() -> void:
+		_give.hide()
+		session.own_page_requested.emit())
+	__word_way()
 	_history_panel = $History
 	_history_list = $History/Scroll/Entries
 	if session.kernel.data != null:
@@ -65,6 +72,7 @@ func __clear() -> void:
 	_show_crawl()
 	_label.position.x = 0.0
 	_quiet.visible = true
+	_give.hide()
 	if _history_panel.visible:
 		_fill_history()
 
@@ -74,6 +82,7 @@ func __clear() -> void:
 func reword() -> void:
 	for entry: Dictionary in _history:
 		__word_entry(entry)
+	__word_way()
 	_show_crawl()
 	if _history_panel.visible:
 		_fill_history()
@@ -104,21 +113,30 @@ func __word_entry(entry: Dictionary) -> void:
 	entry["date"] = Words.text(session.kernel.data, session.kernel.state, entry["on"])
 
 
+## The way's words; its hint begins with the whole refusal, of which a paused strip shows only the head.
+func __word_way() -> void:
+	_give.text = Words.say(session.kernel.data, session.kernel.state, "ui.own_gold.go")
+	_give.tooltip_text = Words.say(session.kernel.data, session.kernel.state, "ui.own_gold.go_hint")
+	if _give.visible:
+		_give.tooltip_text = "%s\n%s" % [_history[0]["text"], _give.tooltip_text]
+
+
 ## The crawl's line from its headlines, its place left alone.
 func _show_crawl() -> void:
 	_label.text = SEPARATOR.join(items())
 	_label.reset_size()
 	_centre_label()
 
-## Lie in `band` (a global rect: the gap between the bookmark groups,
+## Lie in `on_screen` (a global rect: the gap between the bookmark groups,
 ## BottomBar.slip_band), centred and ui_slip_width_px wide at most, just
 ## under the sheet's edge.
-func place_on_table(band: Rect2) -> void:
+func place_on_table(on_screen: Rect2) -> void:
+	var parent := get_parent() as Control   # it may be drawn larger than it is laid out (a picture tool's)
+	var band := parent.get_global_transform().affine_inverse() * on_screen if parent != null else on_screen
 	var w := minf(WarTable.num("ui_slip_width_px", 380.0), band.size.x)
 	var h := WarTable.num("ui_slip_height_px", 32.0)
-	var origin := (get_parent() as Control).global_position if get_parent() is Control else Vector2.ZERO
 	set_anchors_preset(Control.PRESET_TOP_LEFT)
-	position = Vector2(band.get_center().x - w * 0.5, band.position.y + WarTable.num("ui_slip_drop_px", 6.0)) - origin
+	position = Vector2(band.get_center().x - w * 0.5, band.position.y + WarTable.num("ui_slip_drop_px", 6.0))
 	size = Vector2(maxf(w, 0.0), h)
 
 ## One headline: dated, put at the head of the crawl (the oldest falls off past
@@ -138,7 +156,9 @@ func add_item(said: Dictionary) -> void:
 	if _quiet != null:
 		_quiet.visible = false
 	_label.position.x = 0.0
+	_give.visible = Purses.own_would_do(said)
 	_history.push_front(entry)
+	__word_way()
 	while _history.size() > HISTORY_CAP:
 		_history.pop_back()
 	if _history_panel.visible:
@@ -182,6 +202,9 @@ func _fill_history() -> void:
 		_history_list.add_child(l)
 
 ## Test seams: the crawl's headlines and the history as they read now.
+func give_button() -> Button:
+	return _give
+
 func crawl_label() -> Label:
 	return _label
 

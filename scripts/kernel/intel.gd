@@ -37,7 +37,8 @@ static func known_level(repo: DataRepository, state: GameState, about: MapTarget
 
 ## Each stance code's words: the code is what logic matches (Forage,
 ## SupplyLines' hostile stances), the word is what a screen shows.
-const STANCE_WORDS := {ForeignCourts.OUR_REALM: "diplomacy.stance.ours", "Enemy": "diplomacy.stance.enemy",
+const ENEMY := "Enemy"
+const STANCE_WORDS := {ForeignCourts.OUR_REALM: "diplomacy.stance.ours", ENEMY: "diplomacy.stance.enemy",
 	"Neutral": "diplomacy.stance.neutral", "Suspicion": "diplomacy.stance.suspicion",
 	"Rival": "diplomacy.stance.rival", "Friendly": "diplomacy.stance.friendly", "Ally": "diplomacy.stance.ally",
 	"Suzerain": "diplomacy.stance.suzerain", "Vassal": "diplomacy.stance.vassal",
@@ -171,7 +172,8 @@ static func fact(repo: DataRepository, state: GameState, about: MapTarget, key: 
 	var today := state.absolute_day() if state != null else 0
 	if lvl == "full":
 		return {"text": _show(repo, key, exact), "source": Msg.make("intel.source.own_records"), "day": today, "column": "truth"}
-	var m := estimate(repo, state, about, key)
+	# an enemy is an enemy to the whole country, whatever a spy wrote of his realm before
+	var m := estimate(repo, state, about, key) if key != "stance" or str(exact) != ENEMY else {}
 	if not m.is_empty():
 		return m
 	if key in ["holder", "stance", "wealth"]:

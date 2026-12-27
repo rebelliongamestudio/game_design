@@ -254,6 +254,7 @@ func _make_books() -> void:
 func _make_report_popup() -> void:
 	_report_popup = new_overlay("res://scenes/panels/missive_report_popup.tscn", "MissiveReportPopup", true)
 	_report_popup.sealed.connect(reports.on_sealed)
+	_report_popup.siege_requested.connect(tools.open_siege)
 	place_overlay(_report_popup, __report_popup_on_switch)
 
 ## Only a switch to MENU forces the report shut (a reset already emptied
@@ -282,6 +283,7 @@ func _make_news_ticker() -> void:
 	_news_ticker = new_overlay("res://scenes/hud/news_ticker.tscn", "NewsTicker", true)
 	place_overlay(_news_ticker, __shown_off_title(_news_ticker))
 	_bottom_bar.slip_moved.connect(_news_ticker.place_on_table)
+	session.own_page_requested.connect(tools.show_own_page)
 
 func _make_fps_counter() -> void:
 	_fps_counter = load("res://scenes/hud/fps_counter.tscn").instantiate()

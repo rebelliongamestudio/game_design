@@ -107,7 +107,7 @@ static func terms_refusal(repo: DataRepository, state: GameState, town: String, 
 	if offer.gold > SiegeTerms.most_gold(repo, state, town):
 		return Msg.make("order.refused.siege_terms_gold", {"gold": SiegeTerms.most_gold(repo, state, town)})
 	if offer.gold > Purses.available_gold(state):
-		return Msg.make("order.refused.siege_terms_unpaid", {"gold": offer.gold})
+		return Purses.too_dear(state, offer.gold, Msg.make("order.refused.siege_terms_unpaid", {"gold": offer.gold}))
 	var last := rec.terms
 	if last != null and last.answer == SiegeOffer.REFUSED and last.same_as(as_offered(repo, state, town, offer)):
 		var days := last.day + int(repo.bal("siege_terms_again_days")) - state.absolute_day()

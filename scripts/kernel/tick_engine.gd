@@ -766,6 +766,22 @@ func advance(state: GameState) -> TickReport:
 	return out.report if out.status == Progress.COMPLETE else null
 
 
+## What moves the treasury at the month's end, as the month settles it (__month_pieces), a piece at a time: for
+## a copy of the state and an engine of its own (MonthAhead), since it writes this one's report.
+func treasury_pieces(work: GameState) -> Array[Callable]:
+	last_month_report = TickReport.new()
+	return [
+		func() -> void: __month_income(work, last_month_report),
+		func() -> void: __month_costs(work, last_month_report),
+		func() -> void:
+			for line in MarketSystem.settle_month(data, work):
+				_apply(last_month_report, work, line.metric, line.delta, line.reason),
+		func() -> void: ArmyPay.settle_month(data, work),
+		func() -> void: ForeignCourts.settle_month(data, work),
+		func() -> void: __month_laws(work, last_month_report),
+	]
+
+
 func _settle_month(state: GameState) -> TickReport:
 	for piece: Callable in __month_pieces(state):
 		piece.call()

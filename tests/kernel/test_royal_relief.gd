@@ -40,6 +40,7 @@ func test_it_comes_once_a_year() -> void:
 
 func test_a_treasury_that_does_not_hold_it_refuses() -> void:
 	s.metrics["treasury"] = gold - 1.0
+	s.metrics["lord_gold"] = 0.0
 	assert_eq(__refusal(), "order.refused.no_gold")
 
 

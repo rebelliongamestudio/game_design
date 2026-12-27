@@ -1,14 +1,16 @@
 class_name MissiveReportPopup
 extends Control
-## A spy's report: centred over the
-## map, the spy's painting (hidden until installed) and his
-## report; Seal closes it and hands its rect to the envelope flight.
+## A letter that stops the clock, a spy's report or the first day of the king's siege: centred over the
+## map, the spy's painting beside his, and the letter; Seal closes it and hands its rect to the
+## envelope flight, and under a siege's letter a second button opens the siege's page besides.
 
 ## This view's session: the nearest provider above it, found once as the view
 ## enters the tree (Session.of). A node used before it enters is handed it.
 var session: Session
 
 signal sealed(from: Rect2)
+## The page of the siege of `town` is asked for; the letter is sealed first.
+signal siege_requested(town: String)
 
 ## The letter it shows.
 var _letter: Missive = null
@@ -22,10 +24,17 @@ func _enter_tree() -> void:
 ## parchment, report_letter.tres; the title face in the dark ink of the board's letter, MissiveLetterMeta and,
 ## for each fact, MissiveFact; Seal a Command).
 func _ready() -> void:
-	%Seal.pressed.connect(func() -> void:
-		var r: Rect2 = %Window.get_global_rect()
-		visible = false
-		sealed.emit(r))
+	%Seal.pressed.connect(__seal)
+	%OpenSiege.pressed.connect(func() -> void:
+		var town := _letter.subject.code
+		__seal()
+		siege_requested.emit(town))
+
+
+func __seal() -> void:
+	var r: Rect2 = %Window.get_global_rect()
+	visible = false
+	sealed.emit(r)
 
 
 ## A language change words this again: Godot tells every node in the tree
@@ -66,7 +75,8 @@ func open(m: Missive) -> void:
 		l.text = Words.fact_line(session.kernel.data, session.kernel.state, f)
 		l.theme_type_variation = &"MissiveFact"
 		%ReportFacts.add_child(l)
-	var tex := GameArt.table(GameArt.COURIER_PAINTINGS).of("spy") as Texture2D
+	%OpenSiege.visible = m.kind == SiegeLetters.KIND and SiegeOrders.of(session.kernel.data, session.kernel.state, m.subject.code) != null
+	var tex: Texture2D = GameArt.table(GameArt.COURIER_PAINTINGS).of("spy") as Texture2D if m.kind == "spy" else null
 	%Painting.texture = tex
 	%Painting.visible = tex != null
 	visible = true

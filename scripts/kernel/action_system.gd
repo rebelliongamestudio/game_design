@@ -82,7 +82,7 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 	if req.action_code == "BATTLE_ORDER" and req.params.get("kind", "") == "surrender":
 		needs = 0
 	if needs > 0 and Purses.available_gold(state) < needs:
-		return Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": int(needs)})
+		return Purses.too_dear(state, needs, Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": int(needs)}))
 	# A pool the cost row draws on cannot be spent below empty (the levy's
 	# baggage train): EventEffects adds the row straight into metrics, so
 	# the refusal has to happen here.
@@ -107,7 +107,7 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 				return Msg.make("order.refused.recruit_has_no_target")
 			var offer := RecruitmentSystem.quote(data, state, RecruitmentProject.Request.of(req.params))
 			if Purses.available_gold(state) < offer.gold:
-				return Msg.make("order.refused.recruit_reserved_rewards")
+				return Purses.too_dear(state, offer.gold, Msg.make("order.refused.recruit_reserved_rewards"))
 			return offer.error
 		Companies.HIRE:
 			return Companies.hire_refusal(data, state, str(req.params.get("company", "")))
@@ -219,7 +219,7 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 				return soon
 			var fee := needs + float(CourierSystem.fee_gold(data, CourierKind.ORDINARY))
 			if Purses.available_gold(state) < fee:
-				return Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": int(fee)})
+				return Purses.too_dear(state, fee, Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": int(fee)}))
 		"HOUSE_COUNTER":
 			var family := HouseContract.find(data, state, str(req.params.get("house", "")))
 			if family == "":
@@ -233,7 +233,7 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 					if not (gold is int or gold is float) or int(gold) <= 0:
 						return Msg.make("order.refused.counter_bad_offer", {"house": family})
 					if Purses.available_gold(state) < needs + int(gold):
-						return Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": int(needs) + int(gold)})
+						return Purses.too_dear(state, needs + int(gold), Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": int(needs) + int(gold)}))
 				"manor":
 					var cell := int(req.params.get("manor", -1)) if (req.params.get("manor") is int or req.params.get("manor") is float) else -1
 					if not MapManors.is_manor(data, cell) or not MapManors.is_crowns(data, state, cell):
@@ -256,14 +256,14 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 			var price := needs + FactionOrders.price_of(data, state,
 				FactionOrders.find(data, state, str(req.params["faction"])), str(req.params["character"]))
 			if Purses.available_gold(state) < price:
-				return Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": int(price)})
+				return Purses.too_dear(state, price, Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": int(price)}))
 		CouncilSeats.RECRUIT:
 			var not_to_be_had := CouncilSeats.refusal(data, state, req.params)
 			if not Msg.is_ok(not_to_be_had):
 				return not_to_be_had
 			var asked := needs + CouncilSeats.price_of(data, req.params)
 			if Purses.available_gold(state) < asked:
-				return Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": int(asked)})
+				return Purses.too_dear(state, asked, Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": int(asked)}))
 		"REALM_GIFT":
 			return ForeignCourts.gift_refusal(data, state, str(req.params.get("kingdom", "")), req.params.get("gold"))
 		"TRIBUTE_SET":
@@ -312,9 +312,9 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 					# rate: the refusal must not name a cut the market never
 					# takes.
 					if req.params.has("market"):
-						return Msg.make("order.refused.goods_no_gold_market", {"gold": gold, "pool": pool,
-							"market": MarketSystem.market_key(req.params["market"]), "price": price})
-					return Msg.make("order.refused.goods_no_gold", {"gold": gold, "pool": pool, "price": price})
+						return Purses.too_dear(state, price + needs, Msg.make("order.refused.goods_no_gold_market", {"gold": gold, "pool": pool,
+							"market": MarketSystem.market_key(req.params["market"]), "price": price}))
+					return Purses.too_dear(state, price + needs, Msg.make("order.refused.goods_no_gold", {"gold": gold, "pool": pool, "price": price}))
 			else:
 				if not String(req.params.get("from", CROWN)) in [CROWN, LORD]:
 					return Msg.make("order.refused.bad_pool")
@@ -327,18 +327,18 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 				return why
 			var price := TownWalls.price(data, state)
 			if Purses.available_gold(state) < price + needs:
-				return Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": price})
+				return Purses.too_dear(state, price + needs, Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": price}))
 		Learnings.ORDER:
 			var not_open := Learnings.refusal(data, state, str(req.params.get("learning", "")))
 			if not Msg.is_ok(not_open):
 				return not_open
 			var asked := data.learnings[str(req.params["learning"])].gold
 			if Purses.available_gold(state) < asked + needs:
-				return Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": asked})
+				return Purses.too_dear(state, asked + needs, Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": asked}))
 		"ROYAL_RELIEF":
 			var relief := int(data.bal("relief_gold"))
 			if Purses.available_gold(state) < relief + needs:
-				return Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": relief})
+				return Purses.too_dear(state, relief + needs, Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": relief}))
 		"TREASURY_GIFT":
 			return LordGoods.gold_refusal(state, int(req.params.get("gold", 0)))
 		"SPY_SEND":
@@ -349,8 +349,12 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 				return Msg.make("order.refused.off_map")
 			if data.bal("spy_refuse_controlled") > 0.0 and SpySystem.is_controlled(data, state, to):
 				return Msg.make("order.refused.spy_own_lands")
+			var riding := CourierSystem.spy_bound_for(data, state, to)
+			if riding != null:
+				return Msg.make("order.refused.spy_rides", {"place": MapManors.place_label(data, state, to),
+					"days": maxi(CourierSystem.days_left(data, state, riding), 1)})
 			if Purses.available_gold(state) < needs + float(CourierSystem.fee_gold(data, CourierKind.SPY)):
-				return Msg.make("order.refused.spy_no_fee")
+				return Purses.too_dear(state, needs + float(CourierSystem.fee_gold(data, CourierKind.SPY)), Msg.make("order.refused.spy_no_fee"))
 			# A spy out past the fuse is lost with his fee:
 			# refuse the ride he could never finish.
 			var days := CourierSystem.spy_eta_days(data, state, to)
@@ -427,7 +431,7 @@ func _prisoner_action(req: ActionRequest, state: GameState, commit: bool) -> Ord
 		return paid_before.outcome.clone()
 	var fee := int(OrderCost.gold_of(data, req.action_code))
 	if Purses.available_gold(state) < fee:
-		return OrderOutcome.refused(req.action_code, Msg.make("order.refused.prisoner_no_fee"))
+		return OrderOutcome.refused(req.action_code, Purses.too_dear(state, fee, Msg.make("order.refused.prisoner_no_fee")))
 	var tx := StateTx.begin(state)
 	var candidate := tx.work
 	var reason := data.order_costs[req.action_code].gold_reason()

@@ -40,8 +40,7 @@ func _open_at(pack_px: Vector2, at: Vector2) -> void:
 		return
 	_target = pack_px
 	clear()
-	# all the order takes: the order's own cost and the spy's fee
-	var gold := int(OrderCost.gold_of(session.kernel.data, "SPY_SEND")) + CourierSystem.fee_gold(session.kernel.data, CourierKind.SPY)
+	var gold := ArmyOrderChecks.spy_gold(session.kernel.data)
 	# day-ends, the day now running the first, as the ride counts them
 	var days := CourierSystem.spy_eta_days(session.kernel.data, session.kernel.state, pack_px)
 	add_item(Words.say(session.kernel.data, session.kernel.state, "ui.map.spy.send", {"n": days, "gold": gold}), SEND)

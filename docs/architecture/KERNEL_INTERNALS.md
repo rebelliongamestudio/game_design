@@ -519,6 +519,10 @@ takes milliseconds is therefore cut into pieces, one a part (`TickEngine.__run_p
 `__month_pieces`; the columns' march, a few of them a part: `__march_on`). What a piece leaves for the next stays on the engine, never in the state: nothing
 is asked of the kernel, and nothing saved, between two parts.
 
+`MonthAhead` tells what the month under way will do to the treasury by settling a copy with the same
+functions (`TickEngine.treasury_pieces`). A new line of the month that moves the treasury belongs in both lists;
+`tests/kernel/test_month_ahead.gd` compares them.
+
 The month (`TickEngine._settle_month`) settles, in order: manor economy
 (`RealmEconomy.purses` split by holder, the houses' purses and unpaid dues by
 `HouseContract.settle_month`, then the loans due before the ministers' salaries
@@ -540,7 +544,7 @@ Grouped by domain; one line each.
 
 | Domain | Files | Responsibility |
 |---|---|---|
-| Kernel of the day | `tick_engine`, `day_resolution` (with `day_column`, `day_journal`, `day_start`), `answer`, `progress` and `decision_reply` (what a call answers), `day_reply` (a day, as the screens hear it), `tick_report`, `calendar` | the day and the month |
+| Kernel of the day | `tick_engine`, `month_ahead` (what the month will do to a treasury that cannot pay), `day_resolution` (with `day_column`, `day_journal`, `day_start`), `answer`, `progress` and `decision_reply` (what a call answers), `day_reply` (a day, as the screens hear it), `tick_report`, `calendar` | the day and the month |
 | State and saves | `game_state`, `save_load`, `campaign_factory`, `character_factory`, `rng`, `state_tx` | the state, its copies and transactions |
 | Orders | `action_system` (validate and execute: the dispatch), `action_rule`, `order_cost` and `action_signature` (an order's rows in the tables: what it is, what it always costs, what the council thinks of it), `action_validators` (the per-kind checks, warrants and replays), `action_request`, `court_answer` (what the model answered to a typed order, as `ResponseValidator` lets it in), `order_pipeline`, `order_outcome` (what an order did), `effect` and `change` (one line of it), `order_costs`, `world_ledger` (what moves a field), `world_figures` (what a field stands at), `world_rules`, `suggestion_generator`, `concern_scanner`, `court_speech`, `order_lessons` and `order_lesson` (what a minister explains of the king's first order of a kind, and the row that says who) | validating and executing orders; the world ledger |
 | Council and people | `character`, `opinion_drift`, `relationship_graph`, `tie`, `court_ties`, `council_debate`, `council_debates` (who clashes over a decision, the king's ruling), `empty_seats` (which stand empty, and what that costs the crown), `council_seats` and `seat_candidate` (who may take an empty seat, the order that fills it, and who does an office's work in the story's prose), `punishments` and `crown_proof` (whom the king sends away, what it costs and the feud it leaves), `knowledge` and `known_fact`, `source_trust`, `claims` and `claim`, `statement` (what a fact holds and a claim asserts), `agent_memory`, `belief`, `character_tools`, `family_losses`, `faction`, `faction_system` (who stands in a faction and how far he goes for it), `faction_course` (the factions' month: strength, stages, the beats), `faction_orders`, `grievances` (what the king's decisions set a minister against, read from his opinion log), `faction_founding` (the factions that form by themselves, and what ends them), `faction_cards` (a faction's page: what the king knows of it) | opinions, relationships, who knows what, the factions |

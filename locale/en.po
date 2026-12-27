@@ -1653,6 +1653,9 @@ msgstr "Sighted"
 msgid "card.field.slots"
 msgstr "Slots"
 
+msgid "card.field.spy_rides"
+msgstr "Our spy"
+
 msgid "card.field.stance"
 msgstr "Stance"
 
@@ -1670,6 +1673,9 @@ msgstr "Tax"
 
 msgid "card.field.terrain"
 msgstr "Terrain"
+
+msgid "card.field.to_besiege"
+msgstr "To besiege it"
 
 msgid "card.field.toll"
 msgstr "Toll this month"
@@ -2050,6 +2056,15 @@ msgstr "{percent} per cent made"
 msgid "card.siege.ladders_ready"
 msgstr "made"
 
+msgid "card.siege.march_there"
+msgstr "March your units here and choose Besiege"
+
+msgid "card.siege.spy_first"
+msgstr "First, a spy's report"
+
+msgid "card.siege.spy_rides"
+msgstr "Once the spy has written"
+
 msgid "card.siege.ways"
 msgstr "{closed} of {ways} closed"
 
@@ -2058,6 +2073,9 @@ msgstr "{figure_signed}"
 
 msgid "card.slots_taken"
 msgstr "{used} of {of} taken"
+
+msgid "card.spy.days"
+msgstr "on the road, there in about {days_as_days}"
 
 msgid "card.store.buys_at"
 msgstr "{pct}% over the market"
@@ -23006,7 +23024,7 @@ msgid "order.refused.debate_bad_side"
 msgstr "Rule for {character}, for {character_to}, or for neither"
 
 msgid "order.refused.decree_reserved_rewards"
-msgstr "The treasury cannot spend the reserved battlefield rewards on this decree."
+msgstr "The treasury cannot spend the reserved battlefield rewards on this decree"
 
 msgid "order.refused.faction_asks_nothing"
 msgstr "{Faction} asks for nothing that you have not given"
@@ -23371,6 +23389,9 @@ msgstr "That is off the map"
 msgid "order.refused.own_gold_low"
 msgstr "House {house}'s purse holds only {have} gold"
 
+msgid "order.refused.own_purse_would_do"
+msgstr "{refused}. Your own purse holds {own_gold} gold"
+
 msgid "order.refused.prisoner_all_must_accept"
 msgstr "Every required party must accept before fulfillment."
 
@@ -23426,7 +23447,7 @@ msgid "order.refused.prisoner_no_capital"
 msgstr "The recipient has no held bound capital for this offer."
 
 msgid "order.refused.prisoner_no_fee"
-msgstr "The treasury cannot afford the prisoner clerk's fee."
+msgstr "The treasury cannot afford the prisoner clerk's fee"
 
 msgid "order.refused.prisoner_no_payer_needed"
 msgstr "Exchange and free release do not have a payer."
@@ -23465,7 +23486,7 @@ msgid "order.refused.prisoner_postage_failed"
 msgstr "The prisoner's entire postage could not be paid."
 
 msgid "order.refused.prisoner_postage_unaffordable"
-msgstr "The treasury cannot afford the prisoner's ordinary courier."
+msgstr "The treasury cannot afford the prisoner's ordinary courier"
 
 msgid "order.refused.prisoner_price_only_ransom"
 msgstr "Only a ransom has a positive whole-gold price."
@@ -23615,16 +23636,16 @@ msgid "order.refused.recruit_request_reused"
 msgstr "Recruitment request ID already belongs to another order."
 
 msgid "order.refused.recruit_reserved_rewards"
-msgstr "The recruitment price would spend reserved battlefield rewards."
+msgstr "The recruitment price would spend reserved battlefield rewards"
 
 msgid "order.refused.recruit_short_both"
-msgstr "{first} {second}"
+msgstr "{first}. {second}"
 
 msgid "order.refused.recruit_short_civilians"
-msgstr "There are not enough eligible civilians at this origin ({available} available)."
+msgstr "There are not enough eligible civilians at this origin ({available} available)"
 
 msgid "order.refused.recruit_short_gold"
-msgstr "The treasury cannot pay the full recruitment price ({gold} gold)."
+msgstr "The treasury cannot pay the full recruitment price ({gold} gold)"
 
 msgid "order.refused.recruit_town_lost"
 msgstr "The origin or assembly town is no longer held by the crown."
@@ -23729,13 +23750,16 @@ msgid "order.refused.siege_terms_same"
 msgstr "{town} has just refused these very terms. Asking again is no use for another {days_as_days}."
 
 msgid "order.refused.siege_terms_unpaid"
-msgstr "The treasury does not hold the {gold} gold you would promise."
+msgstr "The treasury does not hold the {gold} gold you would promise"
 
 msgid "order.refused.spy_no_fee"
 msgstr "The chancery cannot pay a spy to ride"
 
 msgid "order.refused.spy_own_lands"
 msgstr "The crown's own lands need no spy"
+
+msgid "order.refused.spy_rides"
+msgstr "A spy is already on the road to {place}; he is there in about {days_as_days}."
 
 msgid "order.refused.spy_too_far"
 msgstr "No spy could get there within {max_days_as_days} (about {days_as_days})"
@@ -23774,7 +23798,7 @@ msgstr "Only our own land units with men under arms can take an area task."
 
 #. P6.1c refusal: filing plus courier fees exceed the available gold
 msgid "order.refused.task_cannot_pay"
-msgstr "The chancery cannot pay for this task and its couriers."
+msgstr "The chancery cannot pay for this task and its couriers"
 
 #. P6.1b refusal: destroy needs its object kind in known_target_id
 msgid "order.refused.task_destroy_no_kind"
@@ -23784,7 +23808,7 @@ msgid "order.refused.task_has_no_target"
 msgstr "A unit task has no separate character target."
 
 msgid "order.refused.task_no_fee"
-msgstr "The chancery cannot pay for this unit task."
+msgstr "The chancery cannot pay for this unit task"
 
 #. P6.1c refusal: a revision or recall names a task that is not on file
 msgid "order.refused.task_no_task"
@@ -23815,6 +23839,12 @@ msgstr "{town} is not held by a realm we are at war with."
 #. P6.1b refusal: a siege needs a KNOWN town in the circle
 msgid "order.refused.task_siege_no_town"
 msgstr "No town you know of lies within the circle."
+
+msgid "order.refused.task_siege_spy_rides"
+msgstr "A spy is on the road to {town}, about {days_as_days} away. It can be besieged once he has written."
+
+msgid "order.refused.task_siege_unknown"
+msgstr "No spy has written from {town} yet: send one first."
 
 #. P6.1c refusal: nothing is left to revise or recall
 msgid "order.refused.task_task_over"
@@ -23942,7 +23972,7 @@ msgid "order.refused.warrant_army_unable"
 msgstr "A regiment there can no longer take this order."
 
 msgid "order.refused.warrant_cannot_reserve"
-msgstr "The treasury cannot set aside the reward promised."
+msgstr "The treasury cannot set aside the reward promised"
 
 msgid "order.refused.warrant_forbidden"
 msgstr "The law, or the terms agreed on the field, forbid it: {kind_lower}."
@@ -23960,7 +23990,7 @@ msgid "order.refused.warrant_no_battle"
 msgstr "That battle is over."
 
 msgid "order.refused.warrant_no_gold"
-msgstr "The treasury cannot pay for this order and the reward it promises."
+msgstr "The treasury cannot pay for this order and the reward it promises"
 
 msgid "order.refused.warrant_no_request_id"
 msgstr "A battle warrant needs a stable request id."
@@ -25713,8 +25743,19 @@ msgstr "The order is withdrawn."
 msgid "ui.map.army.refused_one"
 msgstr "{regiment}: {why}"
 
+msgid "ui.map.army.send_spy"
+msgstr "Send a spy"
+
 msgid "ui.map.army.siege_pencilled"
 msgstr "The siege of {town} is pencilled in."
+
+msgid "ui.map.army.stay_houses"
+msgstr "Not going: {regiments}. A house's men march only once you summon the house."
+
+msgid "ui.map.army.stay_houses_many"
+msgid_plural "ui.map.army.stay_houses_many"
+msgstr[0] "Not going: {n} house regiment. A house's men march only once you summon the house."
+msgstr[1] "Not going: {n} house regiments. A house's men march only once you summon the house."
 
 msgid "ui.map.army.sub_arrives"
 msgid_plural "ui.map.army.sub_arrives"
@@ -25755,6 +25796,9 @@ msgid "ui.map.army_group.form"
 msgid_plural "ui.map.army_group.form"
 msgstr[0] "Form army — {n} regiment"
 msgstr[1] "Form army — {n} regiments"
+
+msgid "ui.map.army_group.form_hint"
+msgstr "Only your own regiments can form an army, not a house's."
 
 msgid "ui.map.army_group.km_day"
 msgstr "{km} km a day"
@@ -26115,6 +26159,12 @@ msgstr "The {building} at {manor} is complete."
 
 msgid "ui.news.stands_idle"
 msgstr "The {building} at {manor} stands {how}."
+
+msgid "ui.own_gold.go"
+msgstr "Give your own gold"
+
+msgid "ui.own_gold.go_hint"
+msgstr "The realm's page, where your own gold goes to the treasury"
 
 msgid "ui.prisoner.accepted"
 msgstr "accepted"
@@ -26883,6 +26933,15 @@ msgstr "runs 3 days short"
 msgid "ui.scene.panels.march_confirm_panel.body.rows.rowproto.stores.text"
 msgstr "240 supplies"
 
+msgid "ui.scene.panels.march_confirm_panel.body.siegewants.sendspy.text"
+msgstr "Send a spy"
+
+msgid "ui.scene.panels.march_confirm_panel.body.siegewants.siegewhy.text"
+msgstr "No spy has written from Hallow Ford yet"
+
+msgid "ui.scene.panels.march_confirm_panel.body.staying.text"
+msgstr "Not going: 6th (Walborough) Foot"
+
 msgid "ui.scene.panels.march_confirm_panel.body.sub.text"
 msgstr "182 km · 2 waypoints"
 
@@ -26921,6 +26980,9 @@ msgstr "Recruit & reinforce"
 
 msgid "ui.scene.panels.military_panel.scroll.body.regimentshead.text"
 msgstr "REGIMENTS"
+
+msgid "ui.scene.panels.missive_report_popup.center.window.row.col.opensiege.text"
+msgstr "The siege"
 
 msgid "ui.scene.panels.missive_report_popup.center.window.row.col.seal.text"
 msgstr "Seal"
@@ -27777,6 +27839,12 @@ msgstr "By your own orders and answers, not in the monthly figure:"
 
 msgid "ui.top.purse_rest"
 msgstr "{amount_signed} in {count} smaller lines"
+
+msgid "ui.top.short_tip"
+msgstr "{name} — this month brings {brings_signed}, last month {last}"
+
+msgid "ui.top.short_unpaid"
+msgstr "{gold} gold of the men's pay will still be owed at its end"
 
 msgid "ui.war.deploy.besiege"
 msgstr "{who} → besieges {town}"

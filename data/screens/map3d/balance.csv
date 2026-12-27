@@ -20,6 +20,7 @@ map_compass_size_px,125,"world map: design px a side of the compass at the map s
 map_compass_margin_px,20.0,world map: inset of the compass rose from the top-right corner in screen px
 map_border_smoothing_steps,8,"world map: Catmull-Rom samples per segment on a kingdom outline and a coast — the curve runs THROUGH the pack's points, so it is smooth without drifting off the real boundary"
 map_army_badge_native_px,4.55,"military layer: height of a regiment's counter in NATIVE map px, times the zoom (counters scale with the map and are never thinned), never below map_army_badge_min_px"
+map_named_units_max,4,"march confirm: the units of a house that stay behind are named while they are no more than this many, else counted"
 map_army_pick_px,24.0,military layer: screen px within which a click or hover picks a regiment
 map_relief_strength,0,terrain: shade change per unit of mean height difference to land neighbours (not distance-normalised) facing the light — 0 = no relief on the map
 map_relief_min,0.6,terrain: darkest relief factor

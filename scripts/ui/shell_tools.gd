@@ -292,6 +292,14 @@ func toggle_learning() -> void:
 	__toggle_page(host.learning_screen())
 
 
+## The page of the player's own realm in the left column, whatever lay over the map.
+func show_own_page() -> void:
+	if not __door(show_own_page) or host.reign_screen() == null:
+		return
+	__step_aside_for(null)
+	host.reign_screen().detail_panel().show_realm(host.session.kernel.data.resolve_realm("player_realm"))
+
+
 ## A letter's button: the page LEARNING, open whether it was or not.
 func open_learning() -> void:
 	if not host.learning_screen().visible:
