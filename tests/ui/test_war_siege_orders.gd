@@ -63,13 +63,13 @@ func test_terms_are_offered_as_the_clauses_stand() -> void:
 	(_block().get_node("%OpenTerms") as Button).pressed.emit()
 	assert_true((_block().get_node("%Terms") as Control).visible)
 	assert_false((_block().get_node("%Works") as Control).visible, "one in place of the other")
-	var garrison := _block().get_node("%Garrison") as OptionButton
+	var garrison := _block().get_node("%Terms").get_node("%Garrison") as OptionButton
 	assert_eq(garrison.item_count, SiegeOffer.GARRISON.size())
 	garrison.select(SiegeOffer.GARRISON.find(SiegeOffer.UNARMED))
 	garrison.item_selected.emit(garrison.selected)
 	panel.refresh()
 	assert_eq(garrison.get_selected_metadata(), SiegeOffer.UNARMED, "kept while it is not sent")
-	var offer := _block().get_node("%OfferTerms") as Button
+	var offer := _block().get_node("%Terms").get_node("%OfferTerms") as Button
 	assert_false(offer.disabled, offer.tooltip_text)
 	offer.pressed.emit()
 	await wait_process_frames(3)

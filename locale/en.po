@@ -26855,38 +26855,38 @@ msgstr "The siege of Hallow Ford"
 msgid "ui.scene.war_room.war_siege_orders.stands.text"
 msgstr "We are 1,840 fit men before the town. We hold 2 of the 4 ways into the town. Its walls are whole."
 
-msgid "ui.scene.war_room.war_siege_orders.terms.clauses.garrison.tooltip_text"
-msgstr "How the garrison leaves the town"
-
-msgid "ui.scene.war_room.war_siege_orders.terms.clauses.goldrow.goldlabel.text"
-msgstr "Gold for the town"
-
-msgid "ui.scene.war_room.war_siege_orders.terms.clauses.respite.tooltip_text"
-msgstr "When the gates open"
-
-msgid "ui.scene.war_room.war_siege_orders.terms.clauses.townfate.tooltip_text"
-msgstr "What becomes of the town"
-
-msgid "ui.scene.war_room.war_siege_orders.terms.speaks.text"
-msgstr "Its walls stand. While they do, only hunger moves it to terms."
-
-msgid "ui.scene.war_room.war_siege_orders.terms.termsbuttons.closeterms.text"
-msgstr "Back"
-
-msgid "ui.scene.war_room.war_siege_orders.terms.termsbuttons.offerterms.text"
-msgstr "Offer these terms"
-
-msgid "ui.scene.war_room.war_siege_orders.terms.termsquote.text"
-msgstr "2 gold filing + 3 gold courier. Takes effect when the courier arrives."
-
-msgid "ui.scene.war_room.war_siege_orders.terms.termstitle.text"
-msgstr "Terms for the town"
-
 msgid "ui.scene.war_room.war_siege_orders.works.workproto.buys.text"
 msgstr "ready in 8 days"
 
 msgid "ui.scene.war_room.war_siege_orders.works.workproto.work.text"
 msgstr "the ladders"
+
+msgid "ui.scene.war_room.war_siege_terms.clauses.garrison.tooltip_text"
+msgstr "How the garrison leaves the town"
+
+msgid "ui.scene.war_room.war_siege_terms.clauses.goldrow.goldlabel.text"
+msgstr "Gold for the town"
+
+msgid "ui.scene.war_room.war_siege_terms.clauses.respite.tooltip_text"
+msgstr "When the gates open"
+
+msgid "ui.scene.war_room.war_siege_terms.clauses.townfate.tooltip_text"
+msgstr "What becomes of the town"
+
+msgid "ui.scene.war_room.war_siege_terms.speaks.text"
+msgstr "Its walls stand. While they do, only hunger moves it to terms."
+
+msgid "ui.scene.war_room.war_siege_terms.termsbuttons.closeterms.text"
+msgstr "Back"
+
+msgid "ui.scene.war_room.war_siege_terms.termsbuttons.offerterms.text"
+msgstr "Offer these terms"
+
+msgid "ui.scene.war_room.war_siege_terms.termsquote.text"
+msgstr "2 gold filing + 3 gold courier. Takes effect when the courier arrives."
+
+msgid "ui.scene.war_room.war_siege_terms.termstitle.text"
+msgstr "Terms for the town"
 
 msgid "ui.scene.war_room.war_tool_roll.row.sides.ours.arrow.tooltip_text"
 msgstr "Arrow (1): select our regiments, then draw their march — the route follows the stroke"

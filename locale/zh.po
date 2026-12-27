@@ -22845,7 +22845,7 @@ msgid "order.refused.siege_terms_same"
 msgstr "{town}刚刚拒绝过同样的条件，{days_as_days}之内再问也没有用。"
 
 msgid "order.refused.siege_terms_unpaid"
-msgstr "国库拿不出您要许诺的 {gold} 金。"
+msgstr "国库拿不出你要许诺的 {gold} 金。"
 
 msgid "order.refused.spy_no_fee"
 msgstr "文书院付不起密探的路费"
@@ -23970,7 +23970,7 @@ msgid "siege.terms.ask.accept"
 msgstr "打开城门"
 
 msgid "siege.terms.ask.accept_brings"
-msgstr "敌军取得{town}。守军撤往我方最近的城镇，您也平安离开。"
+msgstr "敌军取得{town}。守军撤往我方最近的城镇，你也平安离开。"
 
 msgid "siege.terms.ask.armed"
 msgstr "守军可以带着武器离城。"
@@ -23988,10 +23988,10 @@ msgid "siege.terms.ask.refuse_brings"
 msgstr "敌军随时可能强攻{town}：敌方实力 {attack}，我方 {defend}。"
 
 msgid "siege.terms.ask.scene"
-msgstr "{raider_realm}的大军派使者来到{town}城门前，要求交出此城。{leaves}{walls}{food}您本人就在城中，由您来答复。"
+msgstr "{raider_realm}的大军派使者来到{town}城门前，要求交出此城。{leaves}{walls}{food}你本人就在城中，由你来答复。"
 
 msgid "siege.terms.ask.scene_rebels"
-msgstr "叛军派使者来到{town}城门前，要求交出此城。{leaves}{walls}{food}您本人就在城中，由您来答复。"
+msgstr "叛军派使者来到{town}城门前，要求交出此城。{leaves}{walls}{food}你本人就在城中，由你来答复。"
 
 msgid "siege.terms.ask.starving"
 msgstr "城里已经断粮。"
@@ -26065,38 +26065,38 @@ msgstr "围攻 Hallow Ford"
 msgid "ui.scene.war_room.war_siege_orders.stands.text"
 msgstr "城下我军能战者 1,840 人。进城的 4 条路，我们已封住 2 条。城墙完好。"
 
-msgid "ui.scene.war_room.war_siege_orders.terms.clauses.garrison.tooltip_text"
-msgstr "守军如何离城"
-
-msgid "ui.scene.war_room.war_siege_orders.terms.clauses.goldrow.goldlabel.text"
-msgstr "付给城镇的金"
-
-msgid "ui.scene.war_room.war_siege_orders.terms.clauses.respite.tooltip_text"
-msgstr "何时开城"
-
-msgid "ui.scene.war_room.war_siege_orders.terms.clauses.townfate.tooltip_text"
-msgstr "如何对待城镇"
-
-msgid "ui.scene.war_room.war_siege_orders.terms.speaks.text"
-msgstr "它的城墙仍在。城墙不破，只有断粮才能让它谈条件。"
-
-msgid "ui.scene.war_room.war_siege_orders.terms.termsbuttons.closeterms.text"
-msgstr "返回"
-
-msgid "ui.scene.war_room.war_siege_orders.terms.termsbuttons.offerterms.text"
-msgstr "提出这些条件"
-
-msgid "ui.scene.war_room.war_siege_orders.terms.termsquote.text"
-msgstr "归档 2 金 + 信使 3 金。信使到达后生效。"
-
-msgid "ui.scene.war_room.war_siege_orders.terms.termstitle.text"
-msgstr "开城的条件"
-
 msgid "ui.scene.war_room.war_siege_orders.works.workproto.buys.text"
 msgstr "8 天后造好"
 
 msgid "ui.scene.war_room.war_siege_orders.works.workproto.work.text"
 msgstr "云梯"
+
+msgid "ui.scene.war_room.war_siege_terms.clauses.garrison.tooltip_text"
+msgstr "守军如何离城"
+
+msgid "ui.scene.war_room.war_siege_terms.clauses.goldrow.goldlabel.text"
+msgstr "付给城镇的金"
+
+msgid "ui.scene.war_room.war_siege_terms.clauses.respite.tooltip_text"
+msgstr "何时开城"
+
+msgid "ui.scene.war_room.war_siege_terms.clauses.townfate.tooltip_text"
+msgstr "如何对待城镇"
+
+msgid "ui.scene.war_room.war_siege_terms.speaks.text"
+msgstr "它的城墙仍在。城墙不破，只有断粮才能让它谈条件。"
+
+msgid "ui.scene.war_room.war_siege_terms.termsbuttons.closeterms.text"
+msgstr "返回"
+
+msgid "ui.scene.war_room.war_siege_terms.termsbuttons.offerterms.text"
+msgstr "提出这些条件"
+
+msgid "ui.scene.war_room.war_siege_terms.termsquote.text"
+msgstr "归档 2 金 + 信使 3 金。信使到达后生效。"
+
+msgid "ui.scene.war_room.war_siege_terms.termstitle.text"
+msgstr "开城的条件"
 
 msgid "ui.scene.war_room.war_tool_roll.row.sides.ours.arrow.tooltip_text"
 msgstr "箭头（1）：选择我方军团，然后画出行军 — 路线沿笔迹而行"
