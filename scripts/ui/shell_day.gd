@@ -23,6 +23,8 @@ var __war_opened := false
 ## or the narration that was open as it came, or the event whose answer brought it (the stage has
 ## that next one in its queue).
 var __heard_out: ConversationBeats.Beat
+## Whether the king, sent by an answer to look at a manor of his, still has a card of the map open.
+var __at_the_land := false
 
 
 func _init(shell: GameShell) -> void:
@@ -38,6 +40,10 @@ func announce_waiting_matter() -> void:
 	if key == __announced_event:
 		return
 	__announced_event = key
+	__say_who_waits()
+
+
+func __say_who_waits() -> void:
 	var p := ConversationBeats.event_presenter(host.session.kernel.state, host.session.kernel.data)
 	if p != "":
 		host.session.publish_news(Msg.make("ui.shell.waits", {"character": p}))
@@ -48,11 +54,37 @@ func forget_reign() -> void:
 	__announced_event = ""
 	__speed_before = 0
 	__war_opened = false
+	__at_the_land = false
+
+
+## An answer sends the king to look at a manor of his: the clock stands from then on, whatever it did before,
+## until the player starts it.
+func stand_the_clock() -> void:
+	__speed_before = 0
+	host.session.clock.set_speed(0)
+
+
+## He is there, and the manor's card stands open: the story's next event waits until he has closed it, its
+## presenter named on the news bar.
+func look_at_the_land() -> void:
+	__at_the_land = true
+	stand_the_clock()
+	if __story_waits():
+		__say_who_waits()
+
+
+## Whether he is there still: he has left once no card is open, or the court is.
+func __is_at_the_land() -> bool:
+	if __at_the_land:
+		var court := host.current_screen as CourtScreen
+		__at_the_land = court != null and court.detail_panel().has_content()
+	return __at_the_land
 
 
 ## Each frame: an event of the main story that waits before the crown opens the talk by itself, as a
 ## click on its presenter would, as soon as nothing covers the screen, the player neither writes
-## nor reads what he was just told, and what was open on the talk sheet is over. The clock is held until it is answered.
+## nor reads what he was just told nor looks at the land he was sent to, and what was open on the talk
+## sheet is over. The clock is held until it is answered.
 func bring_story() -> void:
 	if host.session.kernel.state == null or host.reign_screen() == null or host.session.clock.settling:
 		return   # a day still settling has its letters to bring first (on_day_ended)
@@ -63,7 +95,8 @@ func bring_story() -> void:
 	elif host.session.kernel.state.pending_event == null or (stage != null and stage.is_put_off()):
 		__heard_out = null
 	__hold_for_story()
-	if not __story_waits() or host.is_covered():
+	var at_the_land := __is_at_the_land()
+	if not __story_waits() or host.is_covered() or at_the_land:
 		return
 	if stage != null and (on_sheet == null or on_sheet == __heard_out):   # null: it is opening
 		return

@@ -228,8 +228,73 @@ func test_the_next_of_the_same_council_opens_behind_the_answer() -> void:
 	assert_true(await __wait_for("c0_06m"))
 	assert_eq(_stage(), stage)
 	await wait_process_frames(1)
-	await _answer()
+	await _answer(2)   # Another day: the first answer sends him to his land
 	assert_eq(session.clock.speed, 4, "as before the first")
+
+
+## Sent to look at his land, the king has its card and the time to read it: the war's matter that the same
+## council has next waits until he closes the card, and the clock stands after it.
+func test_the_land_he_is_sent_to_is_looked_at_before_the_next_matter() -> void:
+	await __month_end("c0_06m")
+	await __run()
+	assert_true(await __wait_for("c0_06m"))
+	session.fixture(func(s: GameState) -> void: EventState.edit_of(s).scheduled.append(EventState.Beat.new("war_02t", s.tick)))
+	await _answer()   # Show me the land
+	assert_eq(PendingEvent.id_of(session.kernel.state.pending_event), "war_02t", "the war's matter is next")
+	await _click(_stage().continue_button())
+	await wait_process_frames(30)
+	var court := root.current_screen as CourtScreen
+	assert_not_null(court, "it does not open over the land")
+	var card := court.detail_panel()
+	assert_gte(card.shown_manor(), 0)
+	assert_true(card.visible)
+	assert_true(session.clock.is_holding(ShellDay.STORY), "the clock stands meanwhile")
+	card.show_province(MapManors.province_of(session.kernel.data, card.shown_manor(), session.kernel.state))
+	assert_true(card.visible)
+	await wait_process_frames(10)
+	assert_eq(root.current_screen, court, "nor over a page he turns to from it")
+	await _click(card.close_button())
+	assert_true(await __wait_for("war_02t"), "as soon as he has closed it")
+	await _answer()
+	assert_eq(session.clock.speed, 0, "the clock does not run on out of the lesson")
+	assert_false(session.clock.held, "the player may start it")
+	await _click(_stage().continue_button())
+	await wait_process_frames(5)
+	court = root.current_screen as CourtScreen
+	assert_true(court != null and court.manor_master().visible, "the manors are listed as long as the map colours them")
+
+
+## He need not close the card: the portrait of whoever waits opens the matter from the land too.
+func test_the_portrait_of_who_waits_opens_the_matter_from_the_land() -> void:
+	await __month_end("c0_06m")
+	await __run()
+	assert_true(await __wait_for("c0_06m"))
+	session.fixture(func(s: GameState) -> void: EventState.edit_of(s).scheduled.append(EventState.Beat.new("war_02t", s.tick)))
+	await _answer()
+	await _click(_stage().continue_button())
+	await wait_process_frames(30)
+	var who := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data)
+	var seal := root.reign_screen().council_handle() as WaxSeal
+	assert_true(who in seal.waiting_ids())
+	seal.councillor_chosen.emit(who)
+	assert_true(await __wait_for("war_02t"))
+
+
+## With nothing behind the lesson the clock stands too, and is his to start with the card open.
+func test_the_clock_does_not_run_on_out_of_the_land() -> void:
+	await __month_end("c0_06m")
+	await __run()
+	assert_true(await __wait_for("c0_06m"))
+	var day := session.kernel.state.absolute_day()
+	await _answer()
+	await wait_process_frames(30)
+	assert_eq(session.kernel.state.absolute_day(), day, "nor while he reads what came of the answer")
+	await _click(_stage().continue_button())
+	await wait_process_frames(30)
+	assert_gte((root.current_screen as CourtScreen).detail_panel().shown_manor(), 0)
+	assert_eq([session.clock.speed, session.clock.held], [0, false])
+	_press(KEY_SPACE)
+	assert_gt(session.clock.speed, 0)
 
 
 func test_it_is_taken_up_in_an_open_talk() -> void:
