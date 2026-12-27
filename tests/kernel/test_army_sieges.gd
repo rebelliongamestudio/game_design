@@ -222,6 +222,27 @@ func test_a_town_with_a_garrison_is_shut_in_without_a_battle() -> void:
 	assert_eq(siege.state.battles, [])
 
 
+## A broken host's way home leads through the camp before the town, day after day: it fights nobody there.
+func test_a_broken_host_on_its_way_home_starts_no_battle_at_the_camp() -> void:
+	siege.besiege([near])
+	siege.until_open()
+	var camp := Units.at_m(repo, siege.state, near)
+	var host := Play.host(repo, RaidHost.ROLE_RAIDER)
+	var row: RaidHost = repo.raid_hosts.filter(func(h: RaidHost) -> bool: return h.host_code == host)[0]
+	row.start_px = MapCoords.metres_to_pack(repo, camp)
+	EnemyAi.spawn(repo, siege.state, row)
+	siege.state.ai_hosts[host].mode = HostMind.MODE_RETREAT
+	var units := HostMind.regiments_of(siege.state, host)
+	for i: int in units.size():
+		Play.place(repo, siege.state, units[i], camp + Vector2i(20000 + 3000 * i, 0), ArmySystem.ORDER_STANDBY)
+		Regiment.edit_of(siege.state, units[i]).morale = 0
+	var first := siege.state.foe_next_id   # a battle takes the next number, however short it is
+	for _day: int in 30:
+		siege.day()
+	assert_eq(siege.state.foe_next_id - first, 0, "battles in thirty days")
+	assert_true(MapCoords.within_m(Units.at_m(repo, siege.state, units[0]), camp, 10000), "it came to the camp")
+
+
 ## The order can find a regiment in a battle or on its way out of one: it goes when that is over, and its
 ## task says from the first day what it is about.
 func test_the_order_finds_a_regiment_that_leaves_a_battle() -> void:
