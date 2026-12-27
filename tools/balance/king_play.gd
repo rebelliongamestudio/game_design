@@ -76,6 +76,7 @@ const WAGES_KEPT := 2          ## months of wages he keeps in hand
 const TOGETHER_M := 20000      ## within this of one of them, regiments stand together: an army camps that wide round a town
 const FED_DAYS := 15           ## days in hand under which a regiment whose supply line fails is given another
 const MORALE := 40             ## under it a regiment is not sent into a fight
+const NUDGE_M := 700           ## how far a nudge moves a column at the most, each way
 
 var repo: DataRepository
 var player: Policies
@@ -83,6 +84,10 @@ var player: Policies
 var without: Array[String] = []
 ## The only orders he gives ([] for all of his).
 var only: Array[String] = []
+## The reign's nudge, 0 for none. The day the main host first leaves its camp, each of its columns is moved
+## by up to NUDGE_M, by a throw of this number. That is no order of the king's and changes no rule: the war
+## takes another course by it, so several nudges of one seed show how much of a figure is luck.
+var nudge := 0
 
 var __realm := ""
 var __fork_months := 0  ## how long each answer of an event is tried on a copy (answers); 0 for a plain reign
@@ -109,6 +114,7 @@ var __hosts := {}      ## host -> its modes and targets as they changed, with th
 var __events: Array[String] = []
 var __missed: Array[String] = []  ## the bond's lines that failed
 var __ending := ""
+var __nudged_on := 0   ## the day the host was moved, 0 before
 
 
 func _init(data: DataRepository) -> void:
@@ -127,10 +133,10 @@ func play(king: String, seed_value: int, months: int) -> Dictionary:
 		player.run(&"keep_council_phase", [CouncilPhase.GUIDED])
 	player.run(&"next_tick")   # the opening month, as GameRoot opens it
 	__random = RandomOrders.new(repo, seed_value * 7919)
-	var out := {"king": king, "seed": seed_value, "months": months, "without": without, "only": only, "start": __figures(),
+	var out := {"king": king, "seed": seed_value, "months": months, "without": without, "only": only, "nudge": nudge, "start": __figures(),
 		"month": [], "year": {}, "gold": {}}
 	out["error"] = __reign(king, months, out)
-	out.merge({"orders": __orders, "battles": __tally(), "fights": __fights, "men_lost": __men_lost, "war": __war, "turns": __turns, "events": __events,
+	out.merge({"nudged_on": __nudged_on, "orders": __orders, "battles": __tally(), "fights": __fights, "men_lost": __men_lost, "war": __war, "turns": __turns, "events": __events,
 		"why": __why, "minds": __minds(), "hosts": __hosts, "ending": __ending, "missed": __missed, "state": JSON.stringify(__state().to_dict()).sha256_text().left(16)})
 	return out
 
@@ -182,6 +188,8 @@ func __reign(king: String, months: int, out: Dictionary) -> String:
 		var day := player.play_day()
 		if day.status != Progress.COMPLETE:
 			return "stopped on day %d: %s" % [__state().absolute_day(), day.error]
+		if nudge > 0 and __nudged_on == 0:
+			__nudge()
 		__look()
 		__count_food()
 		if not day.ticked:
@@ -217,6 +225,30 @@ func __begin() -> void:
 	__events = []
 	__missed = []
 	__ending = ""
+	__nudged_on = 0
+
+
+## Moves the main host's columns once it has left its camp (`nudge`).
+func __nudge() -> void:
+	var host := HostMind.main_host(repo, __state())
+	if host == "":
+		return
+	__nudged_on = __state().absolute_day()
+	player.run(&"fixture", [func(live: GameState) -> void: move_columns(repo, live, host, nudge)])
+
+
+## Each column of `host` up to NUDGE_M from where it stands, by the throw `by`; one that keeps a place keeps the new one.
+static func move_columns(data: DataRepository, state: GameState, host: String, by: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = by
+	for code: String in ArmySystem.live_regiments(data, state, host):
+		var column := Regiment.edit_of(state, code)
+		var step := Vector2i(rng.randi_range(-NUDGE_M, NUDGE_M), rng.randi_range(-NUDGE_M, NUDGE_M))
+		column.x_m += step.x
+		column.y_m += step.y
+		if column.order == ArmySystem.ORDER_GARRISON:
+			column.dest_x_m += step.x
+			column.dest_y_m += step.y
 
 
 func __state() -> GameState:
