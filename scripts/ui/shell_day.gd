@@ -43,6 +43,13 @@ func announce_waiting_matter() -> void:
 		host.session.publish_news(Msg.make("ui.shell.waits", {"character": p}))
 
 
+## Another reign begins: whom the news bar named, and the speed and the war a held scene kept, were the old one's.
+func forget_reign() -> void:
+	__announced_event = ""
+	__speed_before = 0
+	__war_opened = false
+
+
 ## Each frame: an event of the main story that waits before the crown opens the talk by itself, as a
 ## click on its presenter would, as soon as nothing covers the screen, the player neither writes
 ## nor reads what he was just told, and what was open on the talk sheet is over. The clock is held until it is answered.
