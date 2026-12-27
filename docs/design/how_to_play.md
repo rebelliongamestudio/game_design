@@ -35,7 +35,7 @@
 | Left-drag | select every regiment of yours in the box; with **Shift**, add them |
 | Shift + click | add or remove one regiment |
 | Right-click | a regiment: its orders, and the drill of the whole army; the ground: send a spy there, with the days and the fee |
-| **Esc** | give up an order you are aiming |
+| **Esc** | step back: give up an order you are aiming, fold an open stack, let the regiments you chose go; with nothing to give up, the menu |
 
 - A card's **Ask the Council** puts a question about it in the order box; you send it.
 - The card of a **province of yours** builds a granary for the realm, and the province's **road**: your own manors there bring you more gold, and the card says how much before you pay.
@@ -99,5 +99,5 @@
 
 ## Other keys
 
-- **Esc** opens the menu (or first closes LAWS, LEARNING, THE BOOKS or the recruitment window): Resume, Save Game, Load Game, Restart, the settings and Quit to Desktop. There is one save. A loaded game opens at court.
+- **Esc** opens the menu (or first steps back on the map, or closes LAWS, LEARNING, THE BOOKS or the recruitment window): Resume, Save Game, Load Game, Restart, the settings and Quit to Desktop. There is one save. A loaded game opens at court.
 - **R** goes straight back to the title, without saving.

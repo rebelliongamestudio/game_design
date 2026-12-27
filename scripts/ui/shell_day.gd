@@ -99,8 +99,9 @@ func refresh_king_map() -> void:
 	if not view.has_meta("king_orders_bound"):
 		var menu := load("res://scenes/panels/king_order_menu.tscn").instantiate() as KingOrderMenu
 		screen.add_child(menu)
-		menu.follow(view, screen.find_child("ArmyOrders", true, false) as ArmyOrderMenu,
+		menu.follow(view, screen.army_orders(),
 			screen.find_child("SpyOrders", true, false) as SpyOrderMenu)
+		screen.king_orders = menu
 		view.set_meta("king_orders_bound", true)
 	if int(view.get_meta("battle_snapshot_revision", -1)) != host.battles.view_revision:
 		var battles := BattlePresentation.map_snapshot(host.session.kernel.data, host.session.kernel.state, host.session.kernel.data.resolve_realm("player_realm"))

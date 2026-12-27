@@ -823,29 +823,33 @@ func _set_aim(code: String) -> void:
 	aiming_changed.emit(code)
 
 
-## Escape gives an aimed order up — the player changed their mind and should
-## not have to click the map to get out of it.
+## Escape while the menu is open. The menu is a window of its own and hears only its own keys: with it
+## shut the flow hears Escape, and asks the screen (ReignScreen.step_back).
 func _unhandled_input(event: InputEvent) -> void:
-	# A map that is hidden (the WAR ROOM closed, the LEDGER over the map) never
-	# takes Escape: only a map on screen lets its selection go.
-	var map_shown := _map == null or _map.is_visible_in_tree()
-	# a supply pick comes first: the selected regiment (a left click selects it
-	# before its menu opens) must not swallow the Escape that gives the pick up
-	if _supply_for != "" and event is InputEventKey and (event as InputEventKey).pressed \
-			and (event as InputEventKey).keycode == KEY_ESCAPE:
+	var key := event as InputEventKey
+	if key != null and key.pressed and key.keycode == KEY_ESCAPE and step_back():
+		get_viewport().set_input_as_handled()
+
+
+## Gives up one thing the player is doing with his regiments, the last begun first: a supply pick, an
+## aimed order, the stack that stands open, the regiments chosen. False when there is none. A map that
+## is hidden (the WAR ROOM closed, the LEDGER over the map) keeps its choice.
+func step_back() -> bool:
+	if _supply_for != "":
 		_end_supply_pick()
 		session.publish_news(Msg.make("ui.map.army.supply_withdrawn"))
-		get_viewport().set_input_as_handled()
-		return
-	if _aiming == "" and _map != null and map_shown and _map.selected_army() != "" and event is InputEventKey \
-			and (event as InputEventKey).pressed and (event as InputEventKey).keycode == KEY_ESCAPE:
-		_map.clear_selection()   # Escape lets the selected regiment go
-		get_viewport().set_input_as_handled()
-		return
-	if _aiming != "" and event is InputEventKey and (event as InputEventKey).pressed \
-			and (event as InputEventKey).keycode == KEY_ESCAPE:
+		return true
+	if _aiming != "":
 		_withdraw(Msg.make("ui.map.army.order_withdrawn"))
-		get_viewport().set_input_as_handled()
+		return true
+	if _map == null or not _map.is_visible_in_tree():
+		return false
+	if _map.close_stack():
+		return true
+	if _map.selected_army() == "":
+		return false
+	_map.clear_selection()
+	return true
 
 
 ## A right click on the ground while aiming (SpyOrderMenu hands it

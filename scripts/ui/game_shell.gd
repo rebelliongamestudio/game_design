@@ -172,12 +172,16 @@ func raise_from(o: Node) -> void:
 		if above != null:
 			move_child(above, get_child_count() - 1)
 
+## Whether an overlay stands over the reign's screen, any but those that always lie beside the map.
+func is_under_window() -> bool:
+	var beside: Array[Node] = [_bottom_bar, _news_ticker, battles.strip, battles.orders]
+	return _overlays_in_order().any(func(o: Node) -> bool: return o != null and not o in beside and (o as CanvasItem).visible)
+
 ## Whether something stands over the reign's screen that the player reads, answers or works in: any
 ## overlay but those that always lie beside the map, a report still to open, a battle's question
 ## (its window may be put away for a look at the field), or the map on its way to the table.
 func is_covered() -> bool:
-	var beside: Array[Node] = [_bottom_bar, _news_ticker, battles.strip, battles.orders]
-	return _overlays_in_order().any(func(o: Node) -> bool: return o != null and not o in beside and (o as CanvasItem).visible) \
+	return is_under_window() \
 		or not reports.none_waiting() or not session.kernel.query(&"pending_decision").is_empty() \
 		or get_children().any(func(o: Node) -> bool: return o is TableLanding)
 
