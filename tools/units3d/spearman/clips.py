@@ -34,6 +34,7 @@ GEAR = {".r": "Weapon", ".l": "Shield"}
 SPEAR_GRIP = 1.15                         # metres from the butt to the spear's origin
 TRUNK = ("c_root_master.x", "c_spine_01.x", "c_spine_02.x", "c_neck.x", "c_head.x", "c_shoulder.l", "c_shoulder.r")
 ELBOW = {".r": (-0.45, 0.55, -0.70), ".l": (0.45, 0.55, -0.70)}        # where an elbow points: down, back and out
+TURN_RATE = 24.0                          # degrees a frame the fist may turn about the shaft as it changes its grip
 _last = {}                                # the Euler angles a control was last keyed with, so the next key is near them
 
 
@@ -261,7 +262,7 @@ def pavise_at(point, facing, up=(0, 0, 1)):
 def place_spear(rig, point, direction, f, pole=None, state=None, swing=False):
     """Key the right arm so the spear's origin is at `point` and its point along `direction`. The shaft is round:
     of all the turns about it the fist takes the one that bends and twists the wrist least, near the last frame's.
-    `swing`: the elbow may swing too (_swing())."""
+    `swing`: the elbow may swing too (_swing()), and the fist then changes its grip no faster than TURN_RATE."""
     state = state if state is not None else {}
     pole = pole or ELBOW[".r"]
 
@@ -281,6 +282,9 @@ def place_spear(rig, point, direction, f, pole=None, state=None, swing=False):
     turn = turned(state.get("swing.r", 0.0))
     if swing:
         turn = turned(_swing(rig, ".r", spear_at(point, direction, turn), pole, state))
+        if "turn" in state:
+            step = (turn - state["turn"] + 180) % 360 - 180
+            turn = (state["turn"] + max(-TURN_RATE, min(TURN_RATE, step))) % 360
     state["turn"] = turn
     out = place(rig, ".r", spear_at(point, direction, turn), f, pole, state if swing else None)
     out["turn"] = turn
@@ -405,16 +409,20 @@ WAYS = {"guard": (), "wall": ("CAP_BLOCK",), "brace": ("CAP_CROUCH", "CAP_CR_BLO
 POSES = {
     "guard": dict(fist=(-0.31, 0.13, -0.30), aim=(0.06, -1.0, 0.10), hold=(0.16, -0.53, -0.25), face=(0.15, -0.99, 0.0), roll=40),
     "wall": dict(fist=(-0.27, 0.16, 0.45), aim=(0.0, -1.0, -0.10), hold=(0.01, -0.58, -0.20), face=(0.0, -1.0, 0.0),
-                 up=(0.0, 0.06, 1.0), roll=35),
+                 roll=35),
     "brace": dict(on="brace", butt=(-0.62, 0.49), fist=(-0.54, -0.14, -0.31), foot=(-0.05, -1.00), hold=(-0.07, -0.86, -0.02),
                   face=(0.0, -1.0, 0.0), roll=10),
     "wide": dict(fist=(-0.56, 0.05, -0.28), aim=(0.25, -1.0, 0.40)),
+    "high": dict(fist=(-0.42, 0.18, 0.14), aim=(0.02, -1.0, 0.0)),
+    "kneel": dict(on="guard", butt=(-0.56, -0.30), fist=(-0.50, -0.25, 0.25), foot=(0.41, -0.22), hold=(0.34, -0.24, 0.0),
+                  face=(1.0, 0.0, 0.0), roll=20),
     "turtle": dict(on="wall", butt=(-0.48, -0.17), fist=(-0.44, -0.02, 0.05), hold=(-0.07, -0.16, 0.60), face=(0.0, -0.35, 0.94),
                    up=(0.0, -0.94, -0.35), roll=20),
 }
 # A clip: the captures its body is, end to end (`parts`); the pose it starts in (`start`); the poses the gear is in
 # and the frame each is reached (`keys`; `spear` or `pavise` gives one of the two its own). `sway`: a capture whose trunk sway is laid on a held pose, and its share.
-# `stand`: the feet stay on the first frame's footprints. `turned`: degrees the trunk is turned to his left over the
+# `blend`: frames over which one capture eases into the next (join()). `stand`: the feet stay on the first frame's
+# footprints. `turned`: degrees the trunk is turned to his left over the
 # feet, and degrees the gear is turned with it about the upright through the chest. `over`: what is laid on the poses, each (frame, value)
 # keys: `thrust` metres the spear goes along its own shaft, `lift` metres it rises, `pitch` degrees its point rises;
 # `back` metres the pavise comes toward him, `rise` metres it rises, `tilt` degrees its top comes toward him.
@@ -428,6 +436,26 @@ CLIPS = {
                     sway=("CAP_CR_IDLE", 0.8), stand=True, turned=(20, 30)),
     "BRACE_R": dict(parts=(("CAP_CR_BLOCK_IDLE", [1] * 73),), start="brace", keys=((1, "brace"),), loop=True,
                     sway=("CAP_CR_IDLE", 0.8), stand=True, turned=(-15, -25)),
+    "ATTACK": dict(parts=(("CAP_BLOCK", range(1, 19)), ("CAP_BLOCK2", range(1, 17))), start="guard", keys=((1, "guard"),),
+                   over=dict(thrust=((1, 0.0), (9, -0.14), (12, -0.12), (18, 0.24), (22, 0.24), (31, 0.0)),
+                             pitch=((1, 0.0), (10, 2.0), (18, -9.0), (23, -9.0), (31, 0.0)),
+                             back=((1, 0.0), (6, -0.12), (13, -0.12), (18, -0.04), (23, -0.04), (26, -0.12), (30, -0.12), (33, 0.0)),
+                             rise=((1, 0.0), (6, 0.06), (30, 0.06), (33, 0.0)))),
+    "ATTACK_2": dict(parts=(("CAP_ATTACK4", range(1, 32)),), start="guard", keys=((1, "guard"),),
+                     spear=((1, "guard"), (10, "high"), (21, "high"), (30, "guard")),
+                     over=dict(thrust=((1, 0.0), (9, 0.0), (12, -0.10), (16, 0.34), (18, 0.34), (23, 0.0)),
+                               pitch=((1, 0.0), (12, 0.0), (16, -3.0), (19, -3.0), (24, 0.0)),
+                               back=((1, 0.0), (5, -0.08), (11, -0.08), (15, 0.0)),
+                               rise=((1, 0.0), (5, 0.10), (11, 0.10), (15, 0.0)))),
+    "WALL_HIT": dict(parts=(("CAP_IMPACT", range(1, 23)),), start="wall", keys=((1, "wall"),),
+                     over=dict(rise=((1, 0.0), (4, 0.05), (16, 0.0)),
+                               tilt=((1, 0.0), (4, 15.0), (8, 6.0), (18, 0.0)),
+                               pitch=((1, 0.0), (4, 8.0), (9, 3.0), (18, 0.0)),
+                               lift=((1, 0.0), (5, 0.04), (16, 0.0)))),
+    "KNEEL": dict(parts=(("CAP_IDLE4", [1] * 8), ("CAP_KNEEL", range(1, 62)), ("CAP_IDLE4", [1] * 26)), start="guard", blend=20,
+                  keys=((6, "guard"), (28, "kneel"), (68, "kneel"), (90, "guard")),
+                  over=dict(back=((1, 0.0), (12, -0.22), (20, -0.22), (28, 0.0), (68, 0.0), (75, -0.22), (83, -0.22), (90, 0.0)),
+                            rise=((1, 0.0), (12, 0.10), (20, 0.10), (28, 0.0), (68, 0.0), (75, 0.10), (83, 0.10), (90, 0.0)))),
     "CROUCH_IN": dict(parts=(("CAP_CROUCH", range(1, 19)), ("CAP_CR_BLOCK", range(1, 16))), start="guard",
                       keys=((1, "guard"), (26, "brace")), spear=((1, "guard"), (14, "wide"), (28, "brace"))),
     "CROUCH_OUT": dict(parts=(("CAP_CROUCHING2", range(1, 14)), ("CAP_CROUCHING", range(1, 17))), start="brace",
@@ -585,7 +613,7 @@ def clip(name, lag=1.5, rows=None):
     C = CLIPS[name]
     rig, sc = bpy.data.objects["rig"], bpy.context.scene
     at = {pose: anchor(pose) for pose in WAYS}
-    act = join(name, C["parts"], at[C["start"]])
+    act = join(name, C["parts"], at[C["start"]], C.get("blend", 6))
     if "sway" in C:
         sway(act, *C["sway"])
     settle(act)
@@ -628,8 +656,8 @@ def clip(name, lag=1.5, rows=None):
         spear[1] = Quaternion(level, math.radians(o.get("pitch", 0.0))) @ spear[1]
         spear[0] = spear[0] + spear[1] * o.get("thrust", 0.0) + Vector((0, 0, o.get("lift", 0.0)))
         across = pavise[2].cross(pavise[1]).normalized()
-        pavise[2] = Quaternion(across, math.radians(o.get("tilt", 0.0))) @ pavise[2]
-        pavise[1] = Quaternion(across, math.radians(o.get("tilt", 0.0))) @ pavise[1]
+        pavise[2] = Quaternion(across, math.radians(-o.get("tilt", 0.0))) @ pavise[2]
+        pavise[1] = Quaternion(across, math.radians(-o.get("tilt", 0.0))) @ pavise[1]
         pavise[0] = pavise[0] - pavise[1] * o.get("back", 0.0) + Vector((0, 0, o.get("rise", 0.0)))
         wanted.append((spear, pavise))
     grip(act, ".r", "shaft", slide=[w[0][2] for w in wanted])
