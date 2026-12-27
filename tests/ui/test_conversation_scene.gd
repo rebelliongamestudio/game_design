@@ -156,11 +156,11 @@ func test_the_sheet_goes_to_what_the_answer_brought() -> void:
 	var c := _scene_with([ConversationBeats.OfEvent.of(session.kernel.state.pending_event)], report)
 	await wait_process_frames(6)
 	var bar := c.speech_scroll().get_v_scroll_bar()
-	assert_gt(bar.max_value, bar.page, "the scene is longer than the sheet")
-	assert_eq(c.speech_scroll().scroll_vertical, 0, "and is read from its first word")
+	assert_eq(c.speech_scroll().scroll_vertical, 0, "the scene is read from its first word")
 	c.reply_buttons()[0].pressed.emit()
 	await wait_until(func() -> bool: return "Grain policy" in c.said_text(), 1.0)
 	await wait_process_frames(6)
+	assert_gt(bar.max_value, bar.page, "all that is said is longer than the sheet")
 	assert_almost_eq(c.speech_scroll().scroll_vertical + bar.page, bar.max_value, 2.0, "the decree's line is in sight")
 
 

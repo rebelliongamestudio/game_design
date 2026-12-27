@@ -1,6 +1,9 @@
 extends SessionTest
 ## The words on the talk sheet (TalkPage): whole lines only, a mark while more lie below, and the way on.
 
+## The longest scene of the chapter: more than the sheet holds in either language.
+const LONGEST := "c0_39c"
+
 
 func before_each() -> void:
 	session.run(&"start_campaign", [42])
@@ -35,7 +38,7 @@ func __begins_a_line(c: ConversationScene, at: float) -> bool:
 func test_a_scene_longer_than_the_sheet_shows_whole_lines_and_says_that_it_goes_on() -> void:
 	for lang: String in ["en", "zh"]:
 		TranslationServer.set_locale(lang)
-		var c := __stage("c0_39")
+		var c := __stage(LONGEST)
 		await wait_process_frames(6)
 		var scroll := c.speech_scroll()
 		var more := c.get_node("%ReadOn") as Button
@@ -61,7 +64,7 @@ func test_a_scene_longer_than_the_sheet_shows_whole_lines_and_says_that_it_goes_
 
 
 func test_a_scroll_that_stops_between_two_lines_settles_on_one() -> void:
-	var c := __stage("c0_39")
+	var c := __stage(LONGEST)
 	await wait_process_frames(6)
 	c.speech_scroll().scroll_vertical = 33
 	await wait_seconds(0.5)
@@ -77,10 +80,19 @@ func test_a_scene_the_sheet_can_hold_stands_whole_on_it() -> void:
 	assert_gt(c.audience_window().size.y, c.sheet_height)
 
 
+## The painting of an event keeps its size over a sheet as tall as it may be.
+func test_a_painting_is_as_large_over_a_tall_sheet() -> void:
+	var c := __stage("c0_22e")
+	await wait_process_frames(6)
+	var painting := c.get_node("%EventPainting") as AspectRatioContainer
+	assert_almost_eq(c.audience_window().size.y, c.event_sheet_height, 1.0)
+	assert_almost_eq((c.get_node("%EventArt").get_parent() as Control).size.x, painting.size.x, 1.0, "as wide as its place")
+
+
 ## The speaker behind a tall sheet stands lower; the same person is never drawn smaller for it.
 func test_the_speaker_is_as_large_behind_a_tall_sheet() -> void:
 	var short := __talk([ConversationBeats.OfMinister.of("char_marshal", "Aye.")])
-	var tall := __stage("c0_39")
+	var tall := __stage(LONGEST)
 	await wait_process_frames(6)
 	var figure := tall.get_node("%Figure") as Control
 	assert_almost_eq((tall.get_node("%FigureArt") as Control).size.y, (short.get_node("%FigureArt") as Control).size.y, 1.0)

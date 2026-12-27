@@ -100,7 +100,7 @@ const REPLY_REVEAL_STEP := 0.3
 ## at most, centred on the map so that the map shows on every side of it. The
 ## scene's values (the layout is edited in the editor).
 @export var sheet_height := 224.0
-@export var event_sheet_height := 440.0
+@export var event_sheet_height := 455.0
 ## How tall it stands while a debate's words are still to come.
 @export var waiting_sheet_height := 300.0
 @export var sheet_width := 950.0
