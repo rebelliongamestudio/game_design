@@ -3927,6 +3927,9 @@ msgstr "She ties the roll with red tape, and puts it under her arm. At the door 
 msgid "council.template.event_c0_40np_on.any.0.text"
 msgstr "She ties the roll with red tape, and puts it under her arm. At the door she remembers that there is a man downstairs about the drains, and that he has been waiting since nine."
 
+msgid "council.template.event_c0_40npw_on.any.0.text"
+msgstr "She ties the roll with red tape, and puts it under her arm. At the door she remembers that there is a man downstairs about the drains, and that he has been waiting since nine."
+
 msgid "council.template.event_c0_40ns_on.any.0.text"
 msgstr "She ties the roll with red tape, and puts it under her arm. At the door she remembers that there is a man downstairs about the drains, and that he has been waiting since nine."
 
@@ -6675,6 +6678,9 @@ msgstr "30 days"
 #. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
 msgid "data.chapter_arc.half_brother.1.reason"
 msgstr "the king and his brother made their peace"
+
+msgid "data.chapter_arc.half_brother.10.reason"
+msgstr "the king and his brother still stand against each other"
 
 msgid "data.chapter_arc.half_brother.2.reason"
 msgstr "Duke Tomas took up arms against the crown, and was beaten"
@@ -12505,6 +12511,9 @@ msgid "data.chapter_choice.c0_40ne.on.label"
 msgstr "The reign goes on"
 
 msgid "data.chapter_choice.c0_40np.on.label"
+msgstr "The reign goes on"
+
+msgid "data.chapter_choice.c0_40npw.on.label"
 msgstr "The reign goes on"
 
 msgid "data.chapter_choice.c0_40ns.on.label"

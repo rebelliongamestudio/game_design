@@ -3701,6 +3701,9 @@ msgstr "她用红带子把卷册扎好，夹在胳膊底下。走到门口她才
 msgid "council.template.event_c0_40np_on.any.0.text"
 msgstr "她用红带子把卷册扎好，夹在胳膊底下。走到门口她才想起来，楼下有个人为了阴沟的事要见你，从九点等到现在。"
 
+msgid "council.template.event_c0_40npw_on.any.0.text"
+msgstr "她用红带子把卷册扎好，夹在胳膊底下。走到门口她才想起来，楼下有个人为了阴沟的事要见你，从九点等到现在。"
+
 msgid "council.template.event_c0_40ns_on.any.0.text"
 msgstr "她用红带子把卷册扎好，夹在胳膊底下。走到门口她才想起来，楼下有个人为了阴沟的事要见你，从九点等到现在。"
 
@@ -6399,6 +6402,9 @@ msgstr "30 天"
 
 msgid "data.chapter_arc.half_brother.1.reason"
 msgstr "国王与兄长言归于好"
+
+msgid "data.chapter_arc.half_brother.10.reason"
+msgstr "国王与兄长仍在对峙"
 
 msgid "data.chapter_arc.half_brother.2.reason"
 msgstr "Tomas 公爵起兵反对王室，被打败了"
@@ -12227,6 +12233,9 @@ msgid "data.chapter_choice.c0_40ne.on.label"
 msgstr "统治仍在继续"
 
 msgid "data.chapter_choice.c0_40np.on.label"
+msgstr "统治仍在继续"
+
+msgid "data.chapter_choice.c0_40npw.on.label"
 msgstr "统治仍在继续"
 
 msgid "data.chapter_choice.c0_40ns.on.label"
