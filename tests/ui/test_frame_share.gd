@@ -68,6 +68,20 @@ func test_a_late_frame_still_does_one_step_of_the_day_and_makes_nothing_ahead() 
 	assert_eq(_did, ["day", "day"] as Array[String])
 
 
+func test_what_the_engine_takes_after_the_scripts_is_taken_off_the_frame() -> void:
+	_share.steps_a_frame = 0
+	FrameShare.soon(_share, _work("ahead", FrameWork.For.AHEAD, 9))
+	_repo.balance["frame_target_ms"] = _share.scripts_ms() + 1000.0
+	_share._process(0.0)
+	assert_gt(_did.size(), 0, "there is time")
+	_did.clear()
+	OS.delay_msec(50)
+	RenderingServer.frame_pre_draw.emit()
+	_repo.balance["frame_target_ms"] = _share.scripts_ms() + 40.0
+	_share._process(0.0)
+	assert_eq(_did, [] as Array[String], "what the last picture waited for leaves none")
+
+
 func test_a_step_that_would_not_fit_waits_for_the_next_frame() -> void:
 	_share.steps_a_frame = 0
 	_repo.balance["frame_target_ms"] = 1000000.0

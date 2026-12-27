@@ -6,6 +6,7 @@ map_lod_town_scale,1.0,world map: screen px per native map px at/above which tow
 map_lod_village_scale,2.5,world map: scale at/above which every burg gets a pin
 map_lod_town_pop,12000,world map: population a non-capital needs for a pin between the town and village scales
 map_label_scale_px,45.0,world map: kingdom label height in native map px — it scales with zoom like printed lettering
+map_label_fill,1.2,"world map: a kingdom label is lettered no longer than this share of the side of a square as large as its largest piece of land, so that a small realm's name stays on its own ground"
 map_label_min_px,16.0,world map: smallest kingdom label in screen px (below this the label is hidden)
 map_label_fade_from_px,80.0,"3D map: a kingdom name — a word map_label_scale_px pack px tall on the ground, so it grows as the camera comes in — shows whole up to this many screen px and fades out above it (Map3DGeometry.label_fade); ~20 km away at a 720 window"
 map_label_hide_px,110.0,"3D map: the screen px at which a kingdom name has faded out entirely and is hidden — nearer than ~15 km at a 720 window the names are gone, so they are the far, strategic view's lettering only"
@@ -13,7 +14,7 @@ map_capital_label_px,22.0,"3D map: the player's capital name's size in design px
 map_capital_label_fade_mpp,10.0,"3D map: the capital's name is whole while the camera shows at least this many metres per screen px at the capital, fading as the view comes in"
 map_capital_label_hide_mpp,6.5,"3D map: the metres per screen px at which the capital's name has faded out entirely — from the opening view in, the town itself is the mark"
 map_capital_label_drop,-1.3,"3D map: where the capital's name stands off its mark, as a share of the name's own height — negative is above, clear of a fleet's counter lying in the harbour"
-map_capital_label_drop_clear,0.9,"3D map: where the capital's name stands instead (below its mark) when a kingdom's name already stands above it — the far view, where the realm's name is lettered over its capital"
+map_capital_label_drop_clear,0.9,"3D map: where the capital's name stands instead (below its mark) when a kingdom's name already stands above it — the far view, where the realm's name is lettered over its capital; with a name there too it moves aside (Map3DHudLabels.clear_of)"
 map_scale_bar_max_px,220.0,world map: the longest the scale bar may run in screen px — the bar takes the biggest round distance that fits inside it
 map_compass_size_px,125,"world map: design px a side of the compass at the map sheet's top-left; it turns with the clock, its needle with the view, a click eases north; 0 hides it"
 map_compass_margin_px,20.0,world map: inset of the compass rose from the top-right corner in screen px
@@ -160,10 +161,11 @@ map3d_unit_glow_lift,0.01,"MILITARY's 3D piece: how far the selection glow lies 
 map3d_unit_glow_grid,16,MILITARY's 3D piece: cells per side of the selection glow's draped lattice (Map3DUnitGlow.draped)
 map3d_unit_glow_peak,0.9,"MILITARY's 3D piece: where the selection glow's band is brightest, as a share of the SHORT half, a fixed width in metres on every side (Map3DUnitGlow; the shader's instance uniform peak)"
 map3d_unit_glow_inner,0.78,"MILITARY's 3D piece: where the selection glow's band rises from nothing, as a share of the SHORT half, a fixed width in metres on every side (Map3DUnitGlow; the shader's instance uniform inner) — peak minus inner is the band's width"
-map3d_march_lag_min_s,0.25,"MILITARY's 3D piece: the shortest time constant of a figure's positional lag spring behind its slot (Map3DMarchLag.tau), hashed from regiment id + figure index; view-only"
-map3d_march_lag_max_s,0.35,the longest time constant of that lag spring
-map3d_march_lag_cap_share,0.18,"the most a figure trails its slot, as a share of its own footprint's smaller half extent (piece lag_cap)"
-map3d_march_desync_pace,0.06,"MILITARY's 3D piece: each figure's gait speed is scaled by 1 +/- this share, hashed from regiment id + figure index (Map3DMarchLag.pace), clamped after the jitter into map3d_unit_anim_min..max, only while marching; view-only"
+map3d_march_lag_min_s,0.25,"A unit on the march (Map3DMarchMen; view-only): the shortest time in which a man makes up what he is off his place in the crowd, seconds (Map3DMarchLag.tau), hashed from regiment id + figure index"
+map3d_march_lag_max_s,0.35,"The same: the longest"
+map3d_march_start_s,0.06,"The same: the time a man takes to come up to his pace, seconds; at most a quarter of map3d_march_lag_min_s, or he runs past his place and back"
+map3d_march_catch,1.6,"The same: a man off his place goes at most this many times as fast as his unit marches"
+map3d_march_wheel_share,0.4,"The same: how fast a unit wheels in a bend, and its commander goes round it to a new front: the man farthest from its middle, and he, walk at most this share of the march's pace on top of it"
 map3d_unit_rest_desync_pace,0.12,"MILITARY's 3D piece: a STANDING figure (any clip but MARCH: ATTACK, GARRISON, STANDBY, DEFEND) plays at 1 +/- this share, hashed from regiment/body id + figure index (Map3DMarchLag.rest_rate), so a looped strike drifts out of step across the rank; a duelling figure keeps 1; view-only"
 map3d_march_stature_spread,0.06,"MILITARY's 3D piece: each figure of an exact-pace arm (army_art.csv exact_pace) stands at 1 +/- this share of its height, hashed from regiment id + figure index (Map3DMarchLag.stature), and plays the piece's gait rate over it — a taller man strides farther at a slower cadence over the same ground, so the column walks out of step while every foot holds; view-only"
 map3d_unit_snap_days,3,"MILITARY's 3D piece: a drawn piece more than this many days' march behind its regiment jumps to it instead of walking (a load, a fast clock); within it, it WALKS each day's step over the day's real seconds (Map3DDayMarch.at)"
@@ -204,7 +206,7 @@ map3d_battle_walk_s,1.6,"MILITARY's 3D piece: the LEAST seconds a unit's figures
 map3d_battle_pace_least_mps,26,"The same: the least world metres a second any arm walks into its block at, just under the archers' own MARCH pace, who stand beside the guns; an arm slower than that (a gun crew, 9.6) plays its MARCH faster, as on the road, so that the wheels and feet keep the ground and nobody is still on his way days after the kernel has his unit in the line"
 map3d_duel_steal,0.15,"MILITARY's 3D piece, front-rank duels (view-only): the share of the defending figure's turns the attacking side's figure takes instead (Map3DDuel.turn), so the attacker strikes a little more often"
 map3d_duel_double,0.15,Front-rank duels (view-only): the share of turns the same figure strikes twice running instead of the two taking turns
-map3d_duel_hit,0.75,Front-rank duels (view-only): the share of replies that take the blow (a HIT clip) instead of blocking it (BLOCK) — most blows land
+map3d_duel_hit,0.6,"Front-rank duels (view-only): the share of replies that take the blow (a HIT clip) instead of blocking it (BLOCK): more land than not, and a clash with its sparks is still heard and seen in every fight"
 map3d_duel_rest_min_s,0.1,"Front-rank duels (view-only): the shortest guard pause, real seconds, between two turns of a pair (hashed per turn)"
 map3d_duel_rest_max_s,0.35,Front-rank duels (view-only): the longest guard pause between two turns of a pair
 map3d_duel_open_max_s,1,"Front-rank duels (view-only): the longest a new pair stands its guard before its first turn (hashed per pair), so a front never opens in unison"
@@ -213,16 +215,21 @@ map3d_fall_fade_s,0.6,"The same: real seconds a body takes to fade out after its
 map3d_fall_apart_s,0.35,"The same: real seconds between the falls of the men one unit loses at once (Map3DDuelDriver.lose), so they never drop as one"
 map3d_fall_fan_deg,28,"The same: how far, in degrees, a man turns as he falls where another lies already, by turns to either side (Map3DFall.turn_of), so the fallen of one place lie side by side"
 map3d_fall_aside_h,0.33,"The same: how far to the side of his file a body comes to lie, in heights of his figure, to either side by turns: about half the way to the next file, so the man who steps up does not stand in him"
-map3d_block_files,4,"A battle block (Map3DBlock; view-only): how many figures stand abreast in a unit's block, whatever its arm or headcount"
-map3d_block_ranks,3,"The same: how many ranks deep it stands; files x ranks figures stand for the men a unit brought to the battle, and one falls for every such share lost"
+map3d_figure_men,100,"The men one figure on the 3D map stands for, in a battle and outside one (Map3DBlock.figures; view-only): 1 figure for 1 to 100, 10 for a full unit; its commander is one more"
+map3d_block_files,4,"A battle block (Map3DBlock; view-only): how many figures stand abreast in the plain block of a unit, whatever its arm"
+map3d_block_ranks,3,"The same: how many ranks deep a full unit stands in its cell, the last of them not full; its figures fill them from the front (Map3DBlock.figures)"
 map3d_block_file_share,0.19,"The same: the room of a file, a share of the way from one battle cell's centre to the next (BattleCells.pitch_m), the same for every arm so that opposed files meet: 0.19 x 155 world m = 29.5 m, the widest foot figure and a hand's breadth"
 map3d_block_wide_share,0.85,"The same: a figure too wide for that room (a gun and its gunner) keeps this share of its own width"
 map3d_block_rank_clear,1.1,"The same: the least room of a rank, in lengths of its arm's figure, so no man stands in the one before him"
 map3d_duel_close_h,1,"The champions' duel (view-only): the FALLBACK spacing of the pair, in figure heights of the taller, for a strike with no measured army_art.csv reach (Map3DDuel.spacing)"
-map3d_melee_hitstop_s,0.12,Melee impact (view-only): at a blow's contact instant both figures of the pair freeze (animation speed 0) for this many real seconds — the hit-stop that makes contact felt; the pair's turn clock stands with them
+map3d_melee_hitstop_s,0.12,"Melee impact (view-only): both figures of a pair freeze (animation speed 0) for this many real seconds on a blow, as it meets when it is parried and map3d_melee_hitstop_late_s after when it lands: the hit-stop that makes contact felt; the pair's turn clock stands with them"
+map3d_melee_hitstop_late_s,0.12,"Melee impact (view-only): how long after a blow that lands (HIT) the pair is held, real seconds. MEASURED off the clips: at the contact a struck man's head has moved 1 to 4 cm, 0.12 s on 41 to 44 cm on foot and 40 to 56 cm in the saddle, of 47 to 100 at most; the burst and the sound come at the contact"
 map3d_impact_burst_max,12,"Melee impact (view-only): at most this many meeting-point bursts (Map3DImpactBursts, sparks on a block, dust on a hit) burn at once; a blow past the cap shows none"
-map3d_impact_near_m,240,Melee impact (view-only): a blow within this many world metres of the camera shows a burst; farther out only the hit-stop is kept (the zoom spans map3d_zoom_min_m..map3d_zoom_max_m)
-map3d_impact_at_h,0.6,"Melee impact (view-only): a blow's burst and its told point stand at the pair's midpoint this many figure heights up, where blade meets shield"
+map3d_impact_near_m,1300,"Melee impact (view-only): a blow within this many world metres of the camera shows a burst; farther out only the hit-stop is kept. It takes in where a battle is watched from: map3d_tactics_camera_m, map3d_parley_camera_m"
+map3d_impact_full_m,300,"Melee impact (view-only): up to this many world metres from the camera a burst has its authored size; farther out it grows with the distance, so it stays as large on screen (Map3DImpactBursts)"
+map3d_impact_at_h,0.5,"Melee impact (view-only): a blow's burst and its told point stand this many figure heights up, where blade meets shield"
+map3d_impact_off_m,0.4,"Melee impact (view-only): the burst of a blow that lands stands at the weapon (army_art.csv reach), but at least this many MODEL metres before the struck man's centre, the front of his body (Map3DDuelMelee.meeting)"
+map3d_impact_parry_off_m,0.7,"The same for a blow that is parried: where he holds his shield"
 map3d_melee_press_h,0.04,"The champions' duel (Map3DDuelShow; view-only): the two riders' rest boxes may press into each other this many heights of the shorter figure (Map3DDuel.spacing)"
 map3d_tactic_mark_share,0.62,"A tactic pointed at in the stand-off (Map3DTacticMarks; view-only): the arrowhead laid at each man's place, a share of the room he has there"
 map3d_tactic_mark_lift_m,1.5,"The same: how far over the ground it lies, world metres"
@@ -241,7 +248,7 @@ map3d_unit_symbol_lum,0.1,"how light a symbol frame's realm hue is, linear relat
 map3d_unit_stack_leave,1.35,"a unit in a stack leaves it once it is this many times the joining distance from the stack's place: the band that keeps stacks steady under a small pan or zoom"
 map3d_unit_stack_nudge_px,48,"how far, design px, a stack may step off its true place to clear one of another side standing there; stacks of one side never move"
 map3d_unit_tint_sat,0.65,"MILITARY's 3D piece: the saturation of a figure's tunic in its realm's colour (Map3DUnitDress.tint: the realm's political palette hue at this saturation and map3d_unit_tint_lum's lightness), the same for every realm so no side is louder than the other (the palette's vivid blue outshone its coral); the look is scenes/map3d/materials/unit_realm_tint.tres"
-map3d_unit_tint_lum,0.16,"MILITARY's 3D piece: how light a figure's tunic is, as linear relative luminance (Map3DUnitDress.tint solves the value for it), the same for every realm so the sides differ by hue, not brightness; the authored green tunic averages 0.12; at 0.08 a far blue tunic is as dark as the wood behind it, and past about 0.2 the coral turns a fluorescent orange"
+map3d_unit_tint_lum,0.05,"MILITARY's 3D piece: how light a figure's tunic is, as linear relative luminance (Map3DUnitDress.tint solves the value for it), the same for every realm so the sides differ by hue, not brightness; darker than the authored green tunic (0.12 on average), because the map's daylight and tone curve pale a bright dye: at 0.16 the rebels' plum is pink by day, and at 0.08 their plain flag still is; judge it at 11:00, at dusk and at midnight, near and far (the weakest is the raiders' red on ground lit by fires)"
 map3d_commander_size,1.2382,"The mounted commander ahead of his unit (Map3DCommanderRider): his model box (banner tip included, 4.6419 m) as a share of a piece's drawn height, as an army_art.csv size: the cavalry's 1.075 x 4.6419 / the cavalry's 4.0300 m, so his horse is the cavalry's horse whatever arm he leads (test_map3d_commander_rider checks it against the two installed models)"
 map3d_commander_gap,1,"The mounted commander: the clear ground between the first rank's front and his horse, in his own lengths"
 map3d_commander_walk_stride_m,1.638,"The mounted commander: the model metres one loop of MARCH_WALK carries him (ahead of foot), MEASURED off the installed clip: the hind hooves' median planted speed 1.5359 m/s x the clip's 1.06667 s (the same measure reads his MARCH at 2.4224 against the lock's 2.4224)"
@@ -310,6 +317,13 @@ map3d_tactics_camera_m,740,"The choice of tactics in the stand-off (BattleTactic
 map3d_envoy_ride_s,3.0,"Envoy show (view-only, Map3DEnvoyShow): real seconds the two envoys take to ride from their lines to the middle of the field, and as long to ride back"
 map3d_envoy_gap_lengths,0.4,"Envoy show (view-only): the clear ground between the two envoys' horses as they halt, along the way between the lines, in lengths of a horse"
 map3d_envoy_side_lengths,0.35,"Envoy show (view-only): how far to his own right of that way each envoy halts, in lengths of a horse, so that from behind a line neither hides the other"
+map3d_rite_show_s,20,"Rite show (view-only, Map3DRiteShow): the most real seconds the king's rite before a battle plays"
+map3d_rite_ride_pace,1.5,"Rite show (view-only): how fast the king and the banner's bearer ride out before the line and back, x the king's gallop's own pace (their hooves keep the ground)"
+map3d_rite_ground_lengths,2,"Rite show (view-only): how far before the first rank the king halts, in his horse's lengths"
+map3d_rite_side_lengths,0.9,"Rite show (view-only): how far beside the king the bearer of the royal banner rides, in the king's horse's lengths"
+map3d_rite_meet_lengths,0.25,"Rite show (view-only): the clear ground between the king and the banneret who halts before him, in lengths of a horse"
+map3d_rite_part_s,4,"Rite show (view-only): real seconds the king's part lasts: his INSPIRE or COMMAND clip once"
+map3d_rite_pray_s,5,"Rite show (view-only): real seconds the king stands before his men while they pray"
 map3d_parley_camera_m,1000,"Parley camera (view-only, ShellBattles opens the parley): rig distance in world metres (1 world m = 20 kernel m) at which the parley's window opens on the field: the stand-off lines stand about 3.4 km (170 world m) either side of the battle's place and the commanders about 180 world m. Measured in a real window (snapshot_screen --screen root --battle-case field --battle-arm foot --battle-skip 6 --battle-king --speed 2, 1280x720 x2): at 600 the near line touches the window's top edge when the lines face the camera; at 1000 both lines, their commanders and the ground between stand clear above the window as figures (scale bar 5 km); at 1500 the figures grow small; at 6000 they are symbols (scale bar 20 km). The lengthwise case binds: across the view the field fills a quarter of the width at 1000"
 map3d_battle_frame_share,0.75,"The camera turned to a battle (Map3DView.look_at_battle: Review deployment, the battle's entry over the map, its mark far out): the share of the view's shorter side within which every unit of the battle the crown sees stands, a battle cell of room round the outermost"
 map3d_parley_horn_db,0,"Parley sound (view-only, Map3DUnitSound.parley_call, GameArt.PARLEY_SOUNDS HORN): the horn that sounds from the crown's line as the champions ride out, over a marching loop's loudness at the same camera distance (Map3DUnitSound.gain_db), dB (the calls are levelled to -18 LUFS when cut, the loops to -20)"

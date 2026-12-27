@@ -22,6 +22,19 @@ static func line(state: GameState, code: String) -> SupplyLine:
 	return state.supply_lines.get(code) if state != null else null
 
 
+## Whether `code`'s line stands to bring it its whole ration, as far as the crown knows: open, at a
+## load that covers it, from a town with stores left. For the screens; what the day really brought is `SupplyToday`'s.
+static func feeds(state: GameState, code: String) -> bool:
+	var ln := line(state, code)
+	return ln != null and ln.state == FLOWING and ln.rate >= 1000 and TownStores.stock_of(state, ln.town).total() > 0
+
+
+## The ArmyStores.supply_score a screen shows as what morale is heading by: whole for a regiment its
+## line feeds, whatever it holds.
+static func heart_score(repo: DataRepository, state: GameState, code: String, supplies: int, use_per_month: int) -> int:
+	return 1000 if feeds(state, code) else ArmyStores.supply_score(repo, supplies, use_per_month)
+
+
 ## The town `code`'s line draws on; "" when it has none.
 static func town_of(state: GameState, code: String) -> String:
 	var ln := line(state, code)
@@ -80,15 +93,32 @@ static func road_km(repo: DataRepository, route: PackedVector2Array) -> int:
 	return int(m / 1000.0)
 
 
-## About what a line of rate `rate` costs a day on the road to `town`, in
-## MILLIGOLD (the card's and the rate menu's one formula): the month's draw at
-## that rate over the road's km, a day of thirty; `km` < 0 measures the road now.
-static func day_fee_milli(repo: DataRepository, state: GameState, code: String, town: String,
-		rate: int, km := -1) -> int:
-	var use := ArmyStores.supply_use(repo, Units.row(repo, code, state), state)
-	var length := km if km >= 0 else road_km(repo, road_px(repo, state, code, town))
+## What comes through of a million units sent: `loss` per mille stays on the road, and the
+## marshal's efficiency takes its part. What he skims is not counted: nobody has told the crown.
+static func through_of_million(repo: DataRepository, state: GameState, loss: int) -> int:
+	return maxi(1, (1000 - loss) * int(Governance.factors(repo, state, "supply_line")["efficiency"]))
+
+
+## The units a town sends `code` in a month on a line of rate `rate`. The rate is what ARRIVES, in
+## parts of the month's use, so the town sends as much more as is lost on the way
+## (`through_of_million`).
+static func month_sent(repo: DataRepository, state: GameState, code: String, rate: int, loss: int) -> int:
+	return __to_send(ArmyStores.supply_use(repo, Units.row(repo, code, state), state), rate, through_of_million(repo, state, loss))
+
+
+## The units to send so that `rate` parts of `use` come through, `through` of a million units doing so.
+static func __to_send(use: int, rate: int, through: int) -> int:
+	@warning_ignore("integer_division")  # whole units, rounded up
+	return (use * rate * 1000 + through - 1) / through
+
+
+## About what a line of rate `rate` costs a day on a road `km` long that loses `loss` per mille, in
+## MILLIGOLD (the card's and the rate menu's one formula): what the town sends in a month over the
+## road's km, a day of thirty.
+static func day_fee_milli(repo: DataRepository, state: GameState, code: String, rate: int, km: int, loss: int) -> int:
 	@warning_ignore("integer_division")
-	return use * rate / 1000 * length * int(repo.bal("supply_cart_milligold_per_unit_km")) / Calendar.DAYS_PER_TICK
+	return month_sent(repo, state, code, rate, loss) * km * int(repo.bal("supply_cart_milligold_per_unit_km")) \
+		/ Calendar.DAYS_PER_TICK
 
 
 ## Milligold read in tenths of a gold ("0.4") — for display only.
@@ -140,7 +170,7 @@ static func mark_ahead(repo: DataRepository, state: GameState, code: String, why
 	if reg == null:
 		return why
 	var at := Units.position_of(repo, state, reg)
-	var rear := KingSystem.origin(repo, state)
+	var rear := KingSystem.rear(repo, state)
 	for town: String in why:
 		if Msg.is_ok(why[town]) and is_ahead(repo, rear, at, MapManors.burg_px(repo, town)):
 			why[town] = Msg.make("order.refused.supply_ahead", {"town": town})
@@ -166,7 +196,7 @@ static func front_of(repo: DataRepository, state: GameState, code: String, town:
 	var reg := Units.row(repo, code, state)
 	if reg == null or not repo.burgs.has(town):
 		return false
-	return is_ahead(repo, KingSystem.origin(repo, state), Units.position_of(repo, state, reg),
+	return is_ahead(repo, KingSystem.rear(repo, state), Units.position_of(repo, state, reg),
 		MapManors.burg_px(repo, town), repo.bal("supply_front_resume_km") if broken else 0.0)
 
 
@@ -253,25 +283,47 @@ static func rear_sorted(why: Dictionary, km: Dictionary, to_capital: Dictionary)
 static func rear_order(repo: DataRepository, state: GameState, code: String, why: Dictionary) -> Array:
 	var km := {}
 	var to_capital := {}
-	var cap_px := KingSystem.origin(repo, state)
+	var cap_px := KingSystem.rear(repo, state)
 	for town: String in why:
 		km[town] = road_km(repo, road_px(repo, state, code, town))
 		to_capital[town] = MapManors.burg_px(repo, town).distance_to(cap_px)
 	return rear_sorted(why, km, to_capital)
 
 
-## The hostile regiments' positions (data/army/army_hostile_stances.csv), [[px, kingdom]].
+## The hostile regiments' positions (data/army/army_hostile_stances.csv), [[px, kingdom]], without those
+## the crown shuts up in a town (ArmyGround.shut_in): they reach a road only by a way out (`ways_out`).
 static func hostiles(repo: DataRepository, state: GameState) -> Array:
 	var out: Array = []
+	var shut := ArmyGround.shut_in(repo, state)
 	var realm := repo.resolve_realm("player_realm")
 	var rows: Array[Unit] = ArmySystem.roster(repo, state).values()
 	rows.sort_custom(func(a: Unit, b: Unit) -> bool:
 		return a.regiment_code < b.regiment_code)
 	for r: Unit in rows:
 		var k := r.kingdom_code
-		if k == realm or not ForeignCourts.stance_of(repo, state, k) in repo.army_hostile_stances:
+		if k == realm or shut.has(r.regiment_code) or not ForeignCourts.stance_of(repo, state, k) in repo.army_hostile_stances:
 			continue
 		out.append([Units.position_of(repo, state, r), k])
+	return out
+
+
+## The road entries the crown's besiegers have not shut, of the towns where they shut foes up (SiegeBlockade;
+## never the countryside or a sea entry), [[px, kingdom]]: there the garrison still comes out upon a road.
+static func ways_out(repo: DataRepository, state: GameState) -> Array:
+	var out: Array = []
+	var shut := ArmyGround.shut_in(repo, state)
+	var towns: Array = []
+	for code: String in shut:
+		if not shut[code] in towns:
+			towns.append(shut[code])
+	for town: String in towns:
+		var rec := Siege.at_town(state, town)
+		var ids: Array = rec.entries.keys()
+		ids.sort()
+		for e: String in ids:
+			var way := rec.entries[e]
+			if way.closed_by == "" and not way.group in [Siege.COUNTRYSIDE, Siege.SEA]:
+				out.append([MapCoords.metres_to_pack(repo, Vector2i(way.x_m, way.y_m)), rec.defender])
 	return out
 
 
@@ -309,15 +361,36 @@ static func siege_cut(repo: DataRepository, state: GameState, code: String,
 	return {}
 
 
-## Where a hostile regiment stands within supply_cut_reach_m of the road:
-## {at: the nearest road point (pack px), by: its kingdom}; {} when clear.
+## What can cut a road, the same for every road: the hostile regiments (`hostiles`) and the ways out of the
+## besieged garrisons (`ways_out`), as they stand now. The whole roster is read for it, so it is read once a day.
+class Foes:
+	extends RefCounted
+	var regiments: Array = []
+	var ways_out: Array = []
+
+	static func of(repo: DataRepository, state: GameState) -> Foes:
+		var found := Foes.new()
+		found.regiments = SupplyLines.hostiles(repo, state)
+		found.ways_out = SupplyLines.ways_out(repo, state)
+		return found
 
 
-static func cut_point(repo: DataRepository, state: GameState, route: PackedVector2Array) -> Dictionary:
+## Where a hostile regiment stands within supply_cut_reach_m of the road, or a besieged garrison has a way out
+## within siege_entry_reach_m of it: {at: the nearest road point (pack px), by: its kingdom}; {} when clear.
+## `foes` is where they stand (`Foes.of`), for a caller that asks for many roads on one day.
+static func cut_point(repo: DataRepository, state: GameState, route: PackedVector2Array, foes: Foes = null) -> Dictionary:
 	if route.size() < 2:
 		return {}
-	var reach := float(repo.bal("supply_cut_reach_m")) / float(MapCoords.metres_per_pack_px(repo))
-	for h: Array in hostiles(repo, state):
+	if foes == null:
+		foes = Foes.of(repo, state)
+	var cut := __first_within(route, foes.regiments, float(repo.bal("supply_cut_reach_m")) / float(MapCoords.metres_per_pack_px(repo)))
+	return cut if not cut.is_empty() else __first_within(route, foes.ways_out,
+		float(repo.bal("siege_entry_reach_m")) / float(MapCoords.metres_per_pack_px(repo)))
+
+
+## The first of `places` ([[px, kingdom]]) within `reach` of `route`: {at, by}; {} when none is.
+static func __first_within(route: PackedVector2Array, places: Array, reach: float) -> Dictionary:
+	for h: Array in places:
 		var p: Vector2 = h[0]
 		for i in range(1, route.size()):
 			var q := Geometry2D.get_closest_point_to_segment(p, route[i - 1], route[i])
@@ -606,24 +679,29 @@ static func _carry(ln: SupplyLine, key: String, thou: int) -> int:
 	return t / 1000
 
 
-## A flowing line's day: the day's quota at its rate, drawn, thinned by the
-## road (`loss`, per mille: its length's and its robbers',
-## RoadLoss.whole) and the marshal, its cartage charged.
+## A flowing line's day: the day's share of what the town sends in a month
+## (`month_sent`), no more than the regiment can take once it has come
+## through, drawn, thinned by the road (`loss`, per mille: its length's and
+## its robbers', RoadLoss.whole) and the marshal, its cartage charged. True when it brings the
+## regiment its whole ration: read off the load, for the whole units come a day early or late.
 static func _deliver_line(repo: DataRepository, state: GameState, code: String, reg: Unit,
-		ln: SupplyLine, km: int, loss: int) -> void:
+		ln: SupplyLine, km: int, loss: int) -> bool:
 	var entry: Regiment = state.regiments[code]
 	var use := ArmyStores.supply_use(repo, reg, state)
-	@warning_ignore("integer_division")  # the rate's whole units
-	var quota := ArmyStores.day_bite(use * ln.rate / 1000, state.day)
-	var send := mini(quota, _room(repo, entry.supplies, use, state.day,
-		ArmyStores.max_units(repo, use) + ArmyStores.day_bite(use, state.day)))
-	if send <= 0:
-		return
-	var d := _draw(repo, state, ln.town, send, ln)
-	var got := int(d["got"])
 	var g := Governance.factors(repo, state, "supply_line")
 	var eff := int(g["efficiency"])
 	var keep := 1000 - loss
+	var through := maxi(1, keep * eff)
+	var quota := ArmyStores.day_bite(__to_send(use, ln.rate, through), state.day)
+	var room := _room(repo, entry.supplies, use, state.day,
+		ArmyStores.max_units(repo, use) + ArmyStores.day_bite(use, state.day))
+	@warning_ignore("integer_division")  # whole units, rounded down: never more than there is room for
+	var send := mini(quota, room * 1_000_000 / through)
+	var whole := ln.rate * (1000 - int(g["skim"])) >= 1_000_000
+	if send <= 0:
+		return whole and quota <= 0
+	var d := _draw(repo, state, ln.town, send, ln)
+	var got := int(d["got"])
 	# In thousandths of a unit, each remainder carried on the line, so a
 	# month's small daily draws come to what SupplyRoad.months projects: the
 	# skim off the draw, then the road and the marshal on the rest.
@@ -648,6 +726,7 @@ static func _deliver_line(repo: DataRepository, state: GameState, code: String, 
 	ln.m_skim += skimmed
 	ln.m_fee += fee
 	_count_buy(repo, state, ln, ln.town, d)
+	return whole and got >= quota
 
 
 ## The order ids the couriers on the road carry now.
@@ -698,10 +777,11 @@ static func __points_to(c: Courier) -> String:
 ## is FRONT: it draws and pays nothing that day, said once as `front`, and
 ## once as `front_cleared` when it flows again; a CUT road wins over it (its
 ## foe and place are the news), and a cut that clears on a line still ahead
-## turns FRONT, never `restored`. Returns the day's events {type, regiment,
+## turns FRONT, never `restored`. `today` takes what the rest of the day reads of it. Returns the day's events {type, regiment,
 ## town, by?, at?, depot?, realm?} for the dispatches; the low / empty /
 ## town_low warnings are warn_day's, once the host has eaten.
-static func day_step(repo: DataRepository, state: GameState) -> Array:
+static func day_step(repo: DataRepository, state: GameState, today := SupplyToday.new()) -> Array:
+	today.day = state.absolute_day()
 	TownStores.reconcile(repo, state)
 	var events: Array = []
 	var codes: Array = state.regiments.keys()
@@ -711,12 +791,17 @@ static func day_step(repo: DataRepository, state: GameState) -> Array:
 		var reg := Units.row(repo, code, state)
 		if reg == null or reg.is_naval:
 			continue
+		var held := state.regiments[code].supplies
 		var dry := _refill_in_town(repo, state, code, reg)
+		var got := state.regiments[code].supplies - held
+		if got > 0 and got >= ArmyStores.day_bite(ArmyStores.supply_use(repo, reg, state), state.day):
+			today.fed[code] = true
 		if not dry.is_empty():
 			events.append(dry)
 	var riding := _riding_orders(state)
 	var lines: Array = state.supply_lines.keys()
 	lines.sort()
+	var foes: Foes = null
 	for c in lines:
 		var code := String(c)
 		var ln: SupplyLine = state.supply_lines[code]
@@ -754,7 +839,9 @@ static func day_step(repo: DataRepository, state: GameState) -> Array:
 		var route := road_px(repo, state, code, town)
 		var cut := siege_cut(repo, state, code, route)
 		if cut.is_empty():
-			cut = cut_point(repo, state, route)
+			if foes == null:
+				foes = Foes.of(repo, state)   # nobody moves while the wagons roll
+			cut = cut_point(repo, state, route, foes)
 		if not cut.is_empty():
 			if ln.state != CUT:
 				var at := MapCoords.pack_to_metres(repo, cut["at"])
@@ -784,7 +871,9 @@ static func day_step(repo: DataRepository, state: GameState) -> Array:
 		# once a line a day
 		var km := road_km(repo, route)
 		var loss := CampSystem.reduced_supply_loss(repo, state, code, RoadLoss.of(repo, state, code, route).whole(repo, km))
-		_deliver_line(repo, state, code, reg, ln, km, loss)
+		today.losses[code] = loss
+		if _deliver_line(repo, state, code, reg, ln, km, loss):
+			today.fed[code] = true
 	TownStores.sync_metrics(repo, state, Msg.make("world.month.army_supply"))
 	return events
 
@@ -794,7 +883,9 @@ static func day_step(repo: DataRepository, state: GameState) -> Array:
 ## the regiment, `warned` on the line): it holds `supply_recovered_days` more than
 ## the days it was warned at. One that lives from hand to mouth, a day's bread one day
 ## and none the next, is told of once. TickEngine runs it after the host has eaten the day.
-static func warn_day(repo: DataRepository, state: GameState) -> Array:
+## `today` holds what `day_step` found on the roads: nobody has moved since, and a road is dear
+## to work out. The road of a line it does not name is worked out here.
+static func warn_day(repo: DataRepository, state: GameState, today := SupplyToday.new()) -> Array:
 	var out: Array = []
 	var low := int(repo.bal("army_supply_low_days"))
 	var margin := int(repo.bal("supply_recovered_days"))
@@ -825,9 +916,8 @@ static func warn_day(repo: DataRepository, state: GameState) -> Array:
 		var ln: SupplyLine = state.supply_lines[code]
 		if ln.state != FLOWING:
 			continue
-		var use := ArmyStores.supply_use(repo, Units.row(repo, code, state), state)
-		@warning_ignore("integer_division")  # the month's whole units
-		draw[ln.town] = int(draw.get(ln.town, 0)) + use * ln.rate / 1000
+		var loss := today.losses[code] if today.losses.has(code) else SupplyRoad.of(repo, state, code).loss_permille
+		draw[ln.town] = int(draw.get(ln.town, 0)) + month_sent(repo, state, code, ln.rate, loss)
 	var towns: Array = draw.keys()
 	towns.sort()
 	for t: String in towns:

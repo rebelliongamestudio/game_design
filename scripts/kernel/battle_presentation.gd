@@ -438,6 +438,9 @@ static func map_snapshot(repo: DataRepository, state: GameState, realm: String) 
 		var meeting := BattleEnvoysView.meeting(repo, state, battle)
 		if meeting != null:
 			out.envoy_shows.append(meeting)
+		var rite := BattleRiteView.show(repo, state, battle)
+		if rite != null:
+			out.rite_shows.append(rite)
 		# A foe the crown sees in a fought battle fights: one clip for all, so it never tells its order.
 		if battle.rounds > 0:
 			for side: String in Battle.SIDES:
@@ -539,10 +542,10 @@ static func custody_observations(repo: DataRepository, state: GameState, realm: 
 		reading.holder_code = holder
 		reading.holder_label = Units.label_of(repo, holder, state, holder) if holder != "" else Msg.make("battle.prisoner.released")
 		reading.holder_realm = holder_realm
-		reading.holder_realm_label = repo.realm_label(holder_realm) if holder_realm != "" else ""
+		reading.holder_realm_label = repo.realm_named(holder_realm) if holder_realm != "" else ""
 		reading.captor_code = batch.captor_code
 		reading.origin_realm = batch.origin_realm
-		reading.origin_label = repo.realm_label(batch.origin_realm)
+		reading.origin_label = repo.realm_named(batch.origin_realm)
 		reading.count = batch.held()
 		reading.commoners = batch.commoners
 		reading.nobles = batch.nobles
@@ -608,7 +611,7 @@ static func prisoner_view(repo: DataRepository, state: GameState, realm: String)
 	while state.prisoner_proposals.has("prisoner-ui:%d" % next): next += 1
 	out.next_proposal_id = "prisoner-ui:%d" % next
 	for code: String in repo.kingdoms:
-		out.realm_labels[code] = repo.realm_label(code)
+		out.realm_labels[code] = repo.realm_named(code)
 	return out
 
 

@@ -11,6 +11,28 @@ static func can_besiege(repo: DataRepository, state: GameState, realm: String, t
 	return holder != "" and RealmFeuds.new(repo).at_war(realm, holder)
 
 
+## The order that `codes` besiege `town`: an area task whose circle is the town's own reach.
+static func order_for(repo: DataRepository, state: GameState, codes: Array, town: String) -> ActionRequest:
+	var at := MapManors.town_point_m(repo, town)
+	return ActionRequest.make("ARMY_TASK", {
+		"request_id": "siege:%s:%d" % [String(codes[0]), state.army_task_next_id], "kind": "siege", "unit_codes": codes,
+		"center_x_m": at.x, "center_y_m": at.y, "radius_m": int(ArmyTerrain.town_reach_km(repo, repo.burgs[town]) * 1000.0),
+		"known_target_id": town, "encounter_policy": ""})
+
+
+## The tasks that have a unit besieging `town` or on the road to it, by id.
+static func tasks_at(state: GameState, town: String) -> Array[ArmyTask]:
+	var ids := state.army_tasks.keys()
+	ids.sort()
+	var out: Array[ArmyTask] = []
+	for id: String in ids:
+		var task := state.army_tasks[id]
+		if task.live_units().any(func(code: String) -> bool:
+				return ArmyTasks.besieging(state, code) == town and ArmyTasks.current(state, code) == task):
+			out.append(task)
+	return out
+
+
 ## The crown's records follow its orders: a unit whose newest order is no longer to besiege the town
 ## (recalled, sent elsewhere, gone) is in the siege no more, and one whose order is joins it, from the
 ## day the first of them has camped at the town, while the rest still march.
@@ -80,8 +102,22 @@ static func day(repo: DataRepository, state: GameState, task: ArmyTask, code: St
 		ArmyTasks.stop_travel(state, code)
 		__say(member, ArmyTask.Member.FAILED, Msg.make("army.task.siege_unreachable", {"town": town}))
 		return
+	if __kept_out_by_a_fellow(repo, state, entry, town):
+		ArmyGround.put(entry, camp)
+		entry.march.unset("travel_task_id")
+		__say(member, ArmyTask.Member.BESIEGING, Msg.make("army.task.besieging", {"town": town}))
+		return
 	__march(repo, state, task, code, entry, camp)
 	__say(member, ArmyTask.Member.TRAVELLING, Msg.make("army.task.siege_travelling", {"town": town}))
+
+
+## Whether the unit was halted on the road by one that already besieges `town`: where a town has a
+## single road, the first camp on it would keep all who come after out of the siege. It takes its camp
+## round the town then, as a host's column does (ArmyMarch.spread_foe).
+static func __kept_out_by_a_fellow(repo: DataRepository, state: GameState, entry: Regiment, town: String) -> bool:
+	var before := entry.march.halted_by
+	return entry.order == ArmySystem.ORDER_GARRISON and before != "" and ArmyTasks.besieging(state, before) == town \
+		and SiegeGround.deployed_at(repo, state, before, town)
 
 
 ## The town is no enemy's now. Where the crown has taken it, those who stand before it camp by it,

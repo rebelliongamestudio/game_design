@@ -20,7 +20,7 @@ const SUBJECTS: Dictionary[String, Array] = {
 	"plain": [
 		"AzgaarJson", "BattleMapView", "BattleView", "CourtAnswer", "DayReply", "DecisionView", "Delivery",
 		"DevMode", "FactCard", "LedgerLink", "LedgerPicture", "LineCard", "ManorBar", "ManorFigure", "MissiveLog",
-		"MonthYield", "NameForge", "OrderQuote", "PrisonerView", "Progress", "TaskCoverage", "TaskView",
+		"MonthYield", "NameForge", "OrderQuote", "PrisonerView", "Progress", "SupplyToday", "TaskCoverage", "TaskView",
 	],
 	# the map, its manors, weather and works; what a law is
 	"land": [
@@ -47,9 +47,9 @@ const SUBJECTS: Dictionary[String, Array] = {
 	],
 	# the ground, the way and the camps, who defends a town, supply, where the king is
 	"march": [
-		"ArmyGround", "ArmyRoute", "CampSystem", "Forage", "KingSystem", "MarchClearance", "MarchGround",
-		"MarchPath", "MarchRoute", "MarchShore", "MarchWalk", "RoadGraph", "RoadLoss", "SupplyLines", "SupplyRoad",
-		"TownMilitia", "WarSheets",
+		"ArmyGround", "ArmyRoute", "CampSystem", "Forage", "KingSystem", "MarchClearance", "MarchDay", "MarchGround",
+		"MarchPath", "MarchRoute", "MarchShore", "MarchStep", "MarchWalk", "RoadGraph", "RoadLoss", "SupplyLines",
+		"SupplyRoad", "TownMilitia", "WarSheets",
 	],
 	# the couriers' ride, a decree's among them
 	"post": [
@@ -61,7 +61,7 @@ const SUBJECTS: Dictionary[String, Array] = {
 	],
 	# the field, and what a commander makes of a fight
 	"battle": [
-		"ArmyAttack", "BattleBreak", "BattleCells", "BattleCellsMigration", "BattleCharge", "BattleCommand",
+		"ArmyAttack", "BattleApproach", "BattleBreak", "BattleCells", "BattleCellsMigration", "BattleCharge", "BattleCommand",
 		"BattleContacts", "BattleDeployment", "BattleEngagement", "BattleEnvoys", "BattleEvents", "BattleFormation",
 		"BattleKingsRite", "BattleLines", "BattleMerge", "BattleOrders", "BattlePairs", "BattleParley", "BattleRanged", "BattleReport",
 		"BattleRetreat", "BattleRounds", "BattleRules", "BattleStrength", "BattleSystem", "BattleTacticChoice",
@@ -85,23 +85,24 @@ const SUBJECTS: Dictionary[String, Array] = {
 	# the story, the events, the council's own affairs
 	"council": [
 		"Bond", "ChapterArcs", "ChapterCards", "ConcernScanner", "CouncilDebates", "CouncilLetters", "CouncilPhase", "CouncilSeats",
-		"CourtTies", "EventEffects", "EventSystem", "FactionCourse", "FactionOrders", "Inquiries", "InquiryLetter",
-		"OrderCosts", "Punishments", "RealmOrders", "RevoltClock", "RevoltHostage", "Revolts", "TriggerDsl", "WarBeats",
+		"CourtTies", "Deeds", "EventEffects", "EventSystem", "FactionCourse", "FactionFounding", "FactionOrders", "Grievances",
+		"Inquiries", "InquiryLetter", "OrderCosts", "Punishments", "RealmOrders", "Remarks", "RevoltClock", "RevoltHostage",
+		"Revolts", "TriggerDsl", "WarBeats",
 	],
 	# orders and their checks
 	"orders": [
-		"ActionSystem", "ActionValidators", "ArmyAbreast", "AuditWriter", "CharacterTools", "CourierArrivals",
+		"ActionSystem", "ActionValidators", "ArmyAbreast", "AuditWriter", "CharacterTools", "CourierArrivals", "DevOrders",
 		"SuggestionGenerator", "WarDrafts", "WarFront",
 	],
 	# the letters written for the king
 	"letters": [
 		"ArmyLetters", "BattleEnvoysView", "BattleLetters", "BattlePresentation", "BattleRiteView", "MissiveBoard", "MissiveWriter",
-		"MonthLetters",
+		"MonthLetters", "SiegeLetters",
 	],
 	# what a page or a card shows
 	"pages": [
-		"Chronicle", "CourierCard", "FactionCards", "Ledger", "LedgerCards", "LedgerFlows", "LedgerLinks", "LedgerResolvers",
-		"MapCards", "MapObjects", "MapRegiments", "RealmCards", "WarEconomy", "WarFolio", "WarGround",
+		"Chronicle", "CourierCard", "DevTruth", "FactionCards", "Ledger", "LedgerCards", "LedgerFlows", "LedgerLinks", "LedgerResolvers",
+		"MapCards", "MapObjects", "MapRegiments", "RealmCards", "SiegePage", "WarEconomy", "WarFolio", "WarGround",
 		"WarPieceSlip", "WarRoom",
 	],
 	# the day, the month and the campaign

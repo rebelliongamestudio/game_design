@@ -88,4 +88,5 @@ void fragment() {
 	}
 	ALBEDO = mix(c, vec3(dot(c, vec3(0.3, 0.6, 0.1))) * 0.8, night_grey * night_lamps);
 	ROUGHNESS = 1.0;
+	SPECULAR = 0.0;
 }

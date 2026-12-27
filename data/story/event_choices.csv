@@ -1,6 +1,6 @@
 event_id,choice_id,label,centralism,militarism,orthodoxy,tax_incidence,expansionism,effects,requires,pose
 ev_01,accept,"Accept them with thanks",0,0,0,10,0,"metric:peasant_contentment:2; opinion:chancellor:2:touched by plain gratitude",,
-ev_01,feast,"Feast the court on them tonight",0,0,0,0,0,"gold:-200; opinion:steward:2:a merry table; opinion:marshal:2:a merry table",,
+ev_01,feast,"Feast the court on them tonight",0,0,0,0,0,"gold:-200; opinion:steward:2:a merry table; opinion:marshal:2:a merry table",,amused
 ev_01,refuse,"Decline curtly",5,0,0,-10,0,"metric:peasant_contentment:-2; metric:legitimacy:-1",,displeased
 ev_02,investigate,"Have the Steward investigated",20,0,0,0,0,"gold:300; opinion:steward:-12:accused before the whole court",,
 ev_02,ignore,"Say nothing",-10,0,0,0,0,"flag:steward_unwatched",,
@@ -9,20 +9,20 @@ ev_03,forbid,"Forbid it",20,0,0,0,0,"metric:unrest:1; opinion:marshal:-3:a duel 
 ev_03,allow,"Allow it",-20,10,0,0,0,"flag:duel_allowed; opinion:marshal:3:approves a fair duel fought clean; metric:unrest:2",,
 ev_03,wrestle,"Decree it be settled by wrestling before the whole court",10,-10,0,0,0,"opinion:chancellor:3:order kept without bloodshed; opinion:steward:2:the court still tells the story fondly; gold:-150",,
 ev_04,keep,"Keep it",0,0,0,0,10,"opinion:marshal:3:his gift is the toast of the hall; opinion:steward:3:court delight is good for morale; opinion:spymaster:-3:wanted it strangled, not adored; flag:parrot_kept",,
-ev_04,church,"Give it to the church as a curiosity",0,0,20,0,0,"opinion:chaplain:4:a curiosity, not a threat; opinion:spymaster:2:prudent",,
+ev_04,church,"Give it to the church as a curiosity",0,0,20,0,0,"opinion:chaplain:4:a curiosity, not a threat; opinion:spymaster:2:prudent",,amused
 ev_04,strangle,"Strangle it",10,10,0,0,0,"opinion:spymaster:4:the bird is silenced; opinion:marshal:-3:his gift, throttled; opinion:steward:-2:a needlessly cruel end; opinion:chaplain:-3:appalled at needless cruelty",,
 ev_05,hear,"Hear her now",-10,0,0,0,0,"metric:peasant_contentment:3; metric:legitimacy:1; opinion:chancellor:-3:process bypassed; gold:100",,pleased
 ev_05,channels,"Send it through channels",10,0,0,0,0,"opinion:chancellor:2:proper process honored; metric:unrest:1; flag:petition_shelved",,displeased
-ev_05,hang,"Hang the reeve by sundown, unexamined",30,0,0,-40,0,"metric:peasant_contentment:3; opinion:chancellor:-4:no trial was held",,afraid
+ev_05,hang,"Hang the reeve by sundown, unexamined",30,0,0,-40,0,"metric:peasant_contentment:3; opinion:chancellor:-4:no trial was held",,worried
 ev_06,buy,"Buy grain abroad",0,0,0,0,0,"gold:-1700; metric:grain:1350",,scheming
-ev_06,ration,"Ration through winter",10,0,0,0,0,"metric:peasant_contentment:-4; metric:grain:675",,afraid
+ev_06,ration,"Ration through winter",10,0,0,0,0,"metric:peasant_contentment:-4; metric:grain:675",,worried
 ev_06,borrow,"Borrow from church stores",0,0,20,0,0,"metric:grain:1125; opinion:chaplain:-3:a debt the church will remember; flag:church_grain_debt",,
 ev_07,patrols,"Fund road patrols",10,10,0,0,0,"gold:-600; metric:unrest:-2",,
 ev_07,tariff,"Raise the tariff to pay for patrols",10,0,0,15,-15,"law:tariff_rate:+1; flag:black_market",,
 ev_07,hire,"Hire the bandits as toll-keepers",-10,0,-20,0,0,"gold:-300; metric:unrest:-3; opinion:spymaster:4:admires the realpolitik; opinion:chaplain:-5:appalled at brigands in office",,scheming
 ev_08,burn,"Burn it publicly",0,0,40,0,0,"metric:church_opinion:3",,
 ev_08,scholars,"Send it to the scholars",0,0,-40,0,0,"metric:legitimacy:1; opinion:chaplain:-4:omen indulged, faith set aside",,pleased
-ev_08,eat,"Eat it at a feast to show contempt for superstition",0,0,-20,0,0,"metric:legitimacy:1; metric:peasant_contentment:1",,displeased
+ev_08,eat,"Eat it at a feast to show contempt for superstition",0,0,-20,0,0,"metric:legitimacy:1; metric:peasant_contentment:1",,surprised
 ev_09,inquiry,"Order a full inquiry",20,0,0,0,0,"gold:300; opinion:steward:-5:the books did not lie",,
 ev_09,rebuild,"Rebuild quietly, ask nothing",-10,0,0,0,0,"gold:-500; flag:build_cost_inflated",,scheming
 ev_09,builder_pays,"Make the builder eat the cost",10,0,0,0,0,"gold:100; opinion:chancellor:-3:no trial, no justice; flag:builders_guild_grudge",,afraid
@@ -34,9 +34,9 @@ ev_11,return,"Return it",-10,0,0,0,10,"opinion:chancellor:4:honestly done; flag:
 ev_11,half,"Keep half as a salvage fee",0,0,0,0,0,"gold:400",,scheming
 ev_12,claim,"Crown claims the mine",50,0,0,30,0,"gold:800; opinion:marshal:-5:land seized rankles the nobly-born; flag:noble_land_seized",,pleased
 ev_12,split,"Split the proceeds",10,0,0,10,0,"gold:400; opinion:marshal:3:fair dealing with one's own; flag:noble_appeased",,
-ev_12,waive,"Waive the crown's share entirely",-20,0,0,-10,0,"opinion:marshal:5:generosity noted among his own; flag:noble_debt",,displeased
+ev_12,waive,"Waive the crown's share entirely",-20,0,0,-10,0,"opinion:marshal:5:generosity noted among his own; flag:noble_debt",,surprised
 ev_13,suppress,"Suppress it",20,0,-10,0,0,"opinion:chaplain:-8:censored; metric:church_opinion:2",,afraid
-ev_13,endorse,"Endorse it publicly",0,0,40,0,0,"opinion:chaplain:10:endorsed before the whole hierarchy; metric:church_opinion:-3",,
+ev_13,endorse,"Endorse it publicly",0,0,40,0,0,"opinion:chaplain:10:endorsed before the whole hierarchy; metric:church_opinion:-3",,proud
 ev_13,laugh,"Laugh it off at dinner",0,0,0,0,0,"flag:manuscript_circulating; metric:unrest:1",,displeased
 ev_14,arrange,"Arrange it",0,0,0,10,10,"gold:800; opinion:marshal:-10:blood cheapened for coin; opinion:steward:4:merchant favor well earned; flag:kinship_link",,pleased
 ev_14,decline,"Decline gracefully",0,0,0,0,0,"opinion:steward:-2:the snub is noted",,
@@ -47,9 +47,9 @@ ev_15,hire,"Hire him for the ceremonies you hate",-10,0,0,0,0,"opinion:steward:4
 ev_16,prayers,"Call for prayers",0,0,30,0,0,"gold:-200; metric:church_opinion:3",,
 ev_16,scholars,"Commission the scholars to chart it",0,0,-30,0,0,"opinion:chaplain:-2:mutters about faithlessness; metric:legitimacy:1",,pleased
 ev_16,silent,"Say nothing and let it pass",0,0,0,0,0,"flag:comet_predictions",,scheming
-ev_17,stand,"Stand and take it",0,20,0,0,0,"metric:legitimacy:2; opinion:marshal:6:approves the courage",trait_at_court=bold,afraid
+ev_17,stand,"Stand and take it",0,20,0,0,0,"metric:legitimacy:2; opinion:marshal:6:approves the courage",trait_at_court=bold,surprised
 ev_17,huntsmen,"Let the huntsmen handle it",0,-10,0,0,0,"flag:hunt_friend",,pleased
-ev_17,paperwork,"You were never in danger, because you skipped the hunt for paperwork",10,-20,0,0,0,"opinion:chancellor:3:sensible, if unglamorous; opinion:marshal:-3:disapproves the softness",,scheming
+ev_17,paperwork,"You were never in danger, because you skipped the hunt for paperwork",10,-20,0,0,0,"opinion:chancellor:3:sensible, if unglamorous; opinion:marshal:-3:disapproves the softness",,amused
 ev_18,pay,"Pay in full",0,0,0,0,0,"loan:pay; flag:credit_good",loan_payable,pleased
 ev_18,renegotiate,"Renegotiate the terms",0,0,0,0,0,"loan:renew; flag:debt_renegotiated",loan_renewable,scheming
 ev_18,default,"Default",20,0,0,-10,0,"loan:default; opinion:steward:-5:despairs at the ledger; flag:lender_grudge",,afraid
@@ -61,18 +61,18 @@ ev_20,hold_throne,"Hold it, but you stay on the throne",10,0,0,0,0,"gold:-200; m
 ev_20,cancel,"Cancel the custom",20,0,0,0,0,"opinion:chancellor:3:a working day, well spent; opinion:steward:-2:a custom missed; opinion:marshal:-2:a custom missed",,
 ev_21,fire,"Fire it before the court",0,20,0,0,10,"gold:-500; metric:army_quality:1; opinion:marshal:5:saw the wall-breaker fired",,
 ev_21,found,"Fund a second foundry",10,0,0,10,0,"gold:-1200; metric:legitimacy:1; opinion:steward:-3:the sum was not in the ledger",,
-ev_21,shelve,"Call it a costly toy",-10,-10,10,0,0,"opinion:marshal:-4:a weapon left to rust; metric:church_opinion:1",,pleased
+ev_21,shelve,"Call it a costly toy",-10,-10,10,0,0,"opinion:marshal:-4:a weapon left to rust; metric:church_opinion:1",,amused
 ev_22,patron,"Take them under your patronage",10,0,-20,0,0,"gold:-600; metric:legitimacy:1; opinion:chancellor:4:finds the scholars useful; opinion:chaplain:-3:learning without the Church",,scheming
 ev_22,school,"Let them teach at the cathedral school",0,0,20,0,0,"gold:-200; metric:church_opinion:2; opinion:chaplain:3:learning kept under the bell",,
 ev_22,dismiss,"Send them on their way",-10,0,10,0,0,"metric:church_opinion:1; opinion:chancellor:-3:good minds turned away",,
 ev_23,grant,"Grant the charter",-20,0,0,10,0,"gold:600; metric:peasant_contentment:1; opinion:steward:5:the guilds will pay for it; opinion:chancellor:-3:a seal that is not yours",,
 ev_23,terms,"Grant it at a price",10,0,0,20,0,"gold:1200; metric:unrest:2; opinion:steward:3:a hard bargain",,
 ev_23,refuse,"Refuse; the seal is the crown's",20,0,0,-10,0,"metric:legitimacy:1; metric:unrest:3; opinion:steward:-3:the guilds' gold turned away",,
-ev_24,grain,"Open the granaries",0,0,0,-10,0,"world:metrics.grain:-675:bread from the crown's own granaries; metric:unrest:-3; metric:peasant_contentment:1",,afraid
+ev_24,grain,"Open the granaries",0,0,0,-10,0,"world:metrics.grain:-675:bread from the crown's own granaries; metric:unrest:-3; metric:peasant_contentment:1",,worried
 ev_24,watch,"Send the watch in",10,10,0,0,0,"metric:unrest:-1; metric:peasant_contentment:-2; opinion:marshal:3:order kept",,
 ev_24,wait,"Say it will pass",0,0,0,0,0,"metric:unrest:3; metric:legitimacy:-1",,scheming
 ev_25,host,"Host it and give the prize",0,20,0,0,10,"gold:-600; metric:legitimacy:1; metric:army_quality:1; opinion:marshal:4:the lances tried and cheered",,
-ev_25,small,"Allow it, at their own cost",0,10,0,0,0,"metric:peasant_contentment:1; opinion:steward:2:no charge to the treasury",,
+ev_25,small,"Allow it, at their own cost",0,10,0,0,0,"metric:peasant_contentment:1; opinion:steward:2:no charge to the treasury",,amused
 ev_25,forbid,"Forbid it as idle waste",10,-10,10,0,0,"opinion:marshal:-4:forbade the sport of lances; opinion:steward:2:the pantry spared",,
 ev_26,pay,"Pay the ransom in full",0,10,0,0,0,"gold:-900; metric:legitimacy:1; opinion:marshal:5:a captive redeemed",,
 ev_26,haggle,"Haggle, as one gentleman to another",0,0,0,5,0,"gold:-500; opinion:steward:3:the ransom beaten down; opinion:marshal:-2:honour treated as a price",,
@@ -89,3 +89,15 @@ ev_29,decline,"Thank them and send it back",0,0,10,0,0,"metric:church_opinion:1;
 ev_30,challenge,"Meet the challenge at the border",0,20,0,0,10,"metric:legitimacy:1; metric:unrest:1; opinion:marshal:4:honour answered at the border",,
 ev_30,ransom,"Offer a ransom for the captive",10,0,0,0,0,"gold:-400; opinion:chancellor:3:a quarrel settled by a ransom",,scheming
 ev_30,refuse,"Send the herald away unanswered",0,-10,0,0,-10,"metric:legitimacy:-1; opinion:marshal:-3:a herald slighted",,
+ev_37,grant,Give the guilds their charter,-10,-20,0,0,-10,"decree:guild_charter:granted; faction_commit:war_weary:all:-30:the king granted the petition; metric:legitimacy:-2",,pleased
+ev_37,books,Let them go through the army's books,0,-10,0,0,0,"gold:-200; faction_commit:war_weary:all:-12:the king opened the army's books",,scheming
+ev_37,refuse,The army is the king's affair,10,20,0,0,0,"faction_commit:war_weary:all:12:the king refused the petition; metric:legitimacy:2",,displeased
+ev_38,grant,Harder judges: severity at four,30,0,10,-10,0,"decree:justice_severity:4; faction_commit:crown_rights:all:-30:the king granted the petition; metric:legitimacy:-2",,pleased
+ev_38,read,Have the law read out in every market,15,0,0,0,0,"gold:-200; faction_commit:crown_rights:all:-12:the king had the law read out",,scheming
+ev_38,refuse,I will not be feared to order,-15,0,0,10,0,"faction_commit:crown_rights:all:12:the king refused the petition; metric:legitimacy:2",,displeased
+ev_39,grant,Bring the tariff down to one,0,0,0,-15,10,"decree:tariff_rate:1; faction_commit:lords_burden:all:-30:the king granted the petition; metric:legitimacy:-2",,pleased
+ev_39,gates,Open the crown's own gates to them for a year,0,0,0,-10,0,"gold:-600; faction_commit:lords_burden:all:-12:the king opened his own gates",,scheming
+ev_39,refuse,The carts can bear it,10,0,0,15,0,"faction_commit:lords_burden:all:12:the king refused the petition; metric:legitimacy:2",,displeased
+ev_40,grant,Milder judges: severity at two,-25,0,0,0,0,"decree:justice_severity:2; faction_commit:old_liberties:all:-30:the king granted the petition; metric:legitimacy:-2",,pleased
+ev_40,oath,"Swear the old oath again, in front of them",-10,0,0,0,0,"faction_commit:old_liberties:all:-12:the king swore the old oath again; metric:legitimacy:-1",,listening
+ev_40,refuse,The crown will lean where it likes,20,0,0,0,0,"faction_commit:old_liberties:all:12:the king refused the petition; metric:legitimacy:2",,angry

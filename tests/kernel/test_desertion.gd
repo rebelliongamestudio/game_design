@@ -53,6 +53,13 @@ func test_conditions_counts_each_line() -> void:
 
 
 
+func test_men_whose_ration_was_brought_today_do_not_leave_for_hunger() -> void:
+	_cond(50, 50, false)
+	assert_eq(Desertion.conditions(repo, state, code), 1)
+	assert_eq(Desertion.conditions(repo, state, code, true), 0)
+	assert_eq(Desertion.daily_loss(repo, state, code, true), 0)
+
+
 ## Pay two months behind is a fourth line (ECONOMY_SYSTEM.md §8 step 3).
 func test_two_months_unpaid_is_a_fourth_line() -> void:
 	Regiment.edit_of(state, code).house_service.owed_months = 1

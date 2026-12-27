@@ -90,8 +90,9 @@ The aesthetic principles, distilled from past rulings. Each is a judgement about
   cold blue-white steel reads as chalk. One piece carries one material edge to edge.
 - **Colour a little richer than true, never lighter.** Warmth and variety stay
   inside one palette; a shade that turns pink, chalky or garish is outside it.
-  The one exception is a map figure's tunic, lighter and richer than its cloth so
-  the sides are found from afar; it stops where it would still pass for dyed wool.
+  A map figure's tunic is richer than its cloth, so the sides are found from afar,
+  and deeper, because the map's daylight pales a light dye to pink. By day it must
+  still pass for dyed wool.
 
 ## Readability at the scale it is played
 - **Judge at the zoom the game is played at.** A detail, a motion or a mark
@@ -120,6 +121,8 @@ The aesthetic principles, distilled from past rulings. Each is a judgement about
   follows the ground, but its courses, its walk and its battlements stay level and
   step down, with stairs between: masonry is never sheared or stretched to a
   slope. Damp low down, rain's streaks under the crest, moss on what faces the sky.
+  A wall the crown pays for is the same work, and goes up where it can be watched: a third of
+  the curtain, two thirds, the whole of it, then the gates and the towers. No scaffold and no builders.
 - **A town's bank is a stone quay.** Where houses front the sea or a river, a wall of the
   town's stone runs along the water, coped with larger blocks and dark where the tide
   reaches, with fenders on its face, mooring posts on its edge and a cobbled walk behind. Steps go down
@@ -136,9 +139,9 @@ The aesthetic principles, distilled from past rulings. Each is a judgement about
 - **A far figure wears a faint rim of sky light.** It parts him from ground as
   dark as himself, grows with distance and is gone up close. It is pale and cool,
   never the selection's amber, and never strong enough to whiten a horse.
-- **A regiment is always its men.** A unit has the same twelve figures outside a battle
-  as when it enters one, of the same size, whatever its headcount: its strength is on its
-  card. It is never drawn as one figure. Quartered or on the march they stand and walk
+- **A regiment is always its men.** Each figure stands for a hundred men, and the
+  commander is one figure more. A unit has the same figures outside a battle as when it
+  enters one, of the same size, so its strength is seen at a glance. Quartered or on the march they stand and walk
   loosely, without ranks; a battle draws them up in its block, and they fall out of it
   again when they leave the field: a beaten unit as soon as it has given up its place and
   nobody strikes it. The commander, the king and a courier are as tall as the men; a king
@@ -166,8 +169,8 @@ The aesthetic principles, distilled from past rulings. Each is a judgement about
   earth, never smoke or steam: plain on a road, half as much on grass, white on
   snow, next to none in rain. It adds weight and never costs a man: no piece is
   hidden by its own dust, and one behind another's dims as a whole.
-- **Units fight as blocks, never as a mixed crowd.** A unit in a battle is twelve
-  figures, four files by three ranks, or the arrangement of its tactic: a line
+- **Units fight as blocks, never as a mixed crowd.** A unit in a battle stands
+  four files wide, a figure for a hundred men, or in the arrangement of its tactic: a line
   with its rear turned outward, a tight square, a wedge, two troops. Each is told
   from the others by its outline alone, at the zoom a battle is played at, and the
   same places are its picture on the button. Opposed blocks close until their front
@@ -208,7 +211,9 @@ The aesthetic principles, distilled from past rulings. Each is a judgement about
   A torch is held in the fist; a gun crew, with both hands on the gun, leaves it to the commander.
   One warm pool a unit, and never a fire for a foe the crown does not see.
 - **Time of day is a light, never a filter.** The hour changes the lamp and the
-  sky that fills the shadows, not the painted colours of the land.
+  sky that fills the shadows, not the painted colours of the land. A shadow is lit from
+  two sides, the sky's colour from above and the ground's from below, so that what
+  lies in it keeps its own colour and its relief.
 - **Only what burns gives light.** Water, roads and clouds are seen by the sun
   or the moon like the ground beside them; what glows by itself at night, other
   than a window or a fire, is a mistake.
@@ -272,12 +277,14 @@ The aesthetic principles, distilled from past rulings. Each is a judgement about
   dyed in their group's colour and matte; the creases show at the size they are
   drawn. A gradient on a flat shape is not cloth.
 - **The face answers first.** The speaker has one whole picture per pose,
-  head to waist, the motion and the face drawn together (listening, speaking,
-  pleased, displeased, angry, afraid, scheming), never a face pasted on a
-  body. A change of pose is a short cross-fade with a small real move (a bow
-  sinks a few px, a lean comes toward the king), no bounce and no scale; after
-  a choice the face changes before its ledger line appears. A person's poses
-  are installed as `cast/full/<id>__<pose>.png` on a canvas framed like their
+  head to waist, the motion and the face drawn together (the poses of
+  `data/screens/ui/talk_poses.csv`), never a face pasted on a body. Two poses of
+  one person differ in the body as well as in the face, so that a change is
+  seen at the size of the game; a strong feeling stays a serious person's,
+  never a stage gesture. A change of pose is a short cross-fade with a small
+  real move (a bow sinks a few px, a lean comes toward the king), no bounce and
+  no scale; after a choice the face changes before its ledger line appears. A
+  person's poses are installed as `cast/full/<id>__<pose>.png` on a canvas framed like their
   `<id>.png`, the head at the same place and size, so every pose is cut the
   same way (`tools/art/install_talk_poses.py`).
 - **Material over ornament.** One ornament per layer; everything else is

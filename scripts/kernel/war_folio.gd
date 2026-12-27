@@ -67,7 +67,7 @@ static func brief(repo: DataRepository, state: GameState, code: String) -> Dicti
 		arms.append(Msg.make("war.folio.arm_heads", {"arm_label": arm_label(repo, String(a["arm"])), "heads": WarRoom.group(int(a["heads"]))}))
 	var use := ArmyStores.supply_use(repo, reg, state)
 	var supplies := st.supplies
-	var score := ArmyStores.supply_score(repo, supplies, use)
+	var score := SupplyLines.heart_score(repo, state, code, supplies, use)
 	var stores: Variant = WarRoom.group(supplies)
 	if use > 0:
 		stores = Msg.make("war.folio.stores_days", {"stores": stores, "n": mini(ArmyStores.days_in_hand(supplies, use), 999)})
@@ -86,11 +86,7 @@ static func brief(repo: DataRepository, state: GameState, code: String) -> Dicti
 	rows.append(_row(Msg.make("war.folio.label.ground"), Msg.make("war.folio.ground", {"terrain": ArmyTerrain.terrain_label(repo, reg, state),
 		"metres": ArmyTerrain.elevation_of(repo, reg, state)})))
 	var order := ArmyRoute.order_of(repo, state, code)
-	var shown := order
-	# the garrison is the seat's alone
-	if order == ArmySystem.ORDER_GARRISON and ArmySeats.seated_in(repo, state, code) == "":
-		shown = "camped" if ArmySeats.camped_by(repo, state, code) != "" else "camp"
-	var said := order_word(shown)
+	var said := __standing_word(repo, state, code, order)
 	if order == ArmySystem.ORDER_MARCH:
 		var dest := ArmyRoute.destination_of(repo, state, code)
 		var si := WarSheets.sheet_of(repo, dest)
@@ -231,7 +227,7 @@ static func _arms(repo: DataRepository, state: GameState, code: String, _reg: Un
 
 static func _morale(repo: DataRepository, state: GameState, code: String, reg: Unit) -> Array:
 	var st := _state_of(repo, state, code, reg)
-	var score := ArmyStores.supply_score(repo, st.supplies, ArmyStores.supply_use(repo, reg, state))
+	var score := SupplyLines.heart_score(repo, state, code, st.supplies, ArmyStores.supply_use(repo, reg, state))
 	var garrison := ArmySeats.seated_in(repo, state, code) != ""
 	# the camp laws it follows add their mark, as settle_month does
 	var laws := LawEffects.unit_mark(repo, state, code)
@@ -335,12 +331,7 @@ static func _march(repo: DataRepository, state: GameState, code: String, reg: Un
 		_row(Msg.make("war.folio.label.supplies_score"), "%d%%" % supplies_pct),
 		_row(Msg.make("war.folio.label.training"), grade)]
 	var order := ArmyRoute.order_of(repo, state, code)
-	# a standing unit: the garrison is the seat's alone, the rest are camped
-	# round its town or in the field
-	var shown := order
-	if order == ArmySystem.ORDER_GARRISON and ArmySeats.seated_in(repo, state, code) == "":
-		shown = "camped" if ArmySeats.camped_by(repo, state, code) != "" else "camp"
-	rows.append(_row(Msg.make("war.folio.label.order"), order_word(shown)))
+	rows.append(_row(Msg.make("war.folio.label.order"), __standing_word(repo, state, code, order)))
 	var stance: Variant = BattleSystem.stance_words(repo, state, code)
 	if not Msg.is_blank(stance):
 		rows.append(_row(Msg.make("war.folio.label.battle_stance"), stance))
@@ -352,6 +343,17 @@ static func _march(repo: DataRepository, state: GameState, code: String, reg: Un
 		var days := MarchForecast.days_to_arrival(repo, state, code)
 		rows.append(_row(Msg.make("war.folio.label.arrives"), Msg.make("war.folio.in_days", {"n": days})))
 	return rows
+
+
+## What the unit does under `order`: of the units that stand, one before an enemy town besieges it,
+## the garrison is the seat's alone, and the rest are camped round their town or in the field.
+static func __standing_word(repo: DataRepository, state: GameState, code: String, order: String) -> Dictionary:
+	if order != ArmySystem.ORDER_GARRISON or ArmySeats.seated_in(repo, state, code) != "":
+		return order_word(order)
+	var besieged := SiegeGround.investing(state, code)
+	if besieged != "":
+		return Msg.make("army.folio.besieging", {"town": besieged})
+	return order_word("camped" if ArmySeats.camped_by(repo, state, code) != "" else "camp")
 
 
 ## The folio's word for a standing order (ArmySystem.ORDER_*, or the

@@ -69,7 +69,7 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 	if c == "loan_renewable":
 		return CrownLoans.renewable(data, state, CrownLoans.to_call(state))
 	if c == "faction_scene_waits":
-		return FactionSystem.scene_waits(data, state)
+		return FactionSystem.scene_waits(data, state, true)
 	if c.begins_with("season="):
 		return state.season() == c.substr(7)
 	if c.begins_with("year>="):
@@ -245,8 +245,6 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 		var joined: Faction = state.factions.get(c.substr(11).get_slice(":", 0))
 		var person_in := c.get_slice(":", 1)
 		return joined != null and joined.stands() and joined.members.has(person_in) and not joined.members[person_in].hidden
-	if c.begins_with("at_court="):
-		return FactionSystem.at_court(state, c.substr(9))
 	if c == "king_with_army":
 		return state.king_state.travel_state == King.FOLLOWING
 	var line := metric_line(c)
