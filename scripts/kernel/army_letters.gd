@@ -103,11 +103,19 @@ static func low_towns(repo: DataRepository, state: GameState, news: Missive.Supp
 	return out
 
 
-## What the letter says of the towns that can take over from its low ones, as things stand now (SupplyRelief).
-static func relief_facts(repo: DataRepository, state: GameState, news: Missive.SupplyNews) -> Array[Missive.Fact]:
-	var out: Array[Missive.Fact] = []
+## The towns that can take over from each low one of a letter of `news`, as things stand now. The dear part of
+## the letter: its reader works them out once, for `relief_facts` and `offers` both (MissiveBoard.page_of).
+static func reliefs(repo: DataRepository, state: GameState, news: Missive.SupplyNews) -> Array[SupplyRelief.Plan]:
+	var out: Array[SupplyRelief.Plan] = []
 	for low in low_towns(repo, state, news):
-		var plan := SupplyRelief.plan(repo, state, low)
+		out.append(SupplyRelief.plan(repo, state, low))
+	return out
+
+
+## What the letter says of the towns that can take over, `plans` (`reliefs`).
+static func relief_facts(plans: Array[SupplyRelief.Plan]) -> Array[Missive.Fact]:
+	var out: Array[Missive.Fact] = []
+	for plan in plans:
 		for share: SupplyRelief.Share in plan.shares.slice(0, MOST_ORDERS):
 			var n := share.regiments.size()
 			var holds := {"town": share.town, "days": mini(share.days, MOST_DAYS)}
@@ -124,12 +132,12 @@ static func relief_facts(repo: DataRepository, state: GameState, news: Missive.S
 
 
 ## The supply orders that would help the regiments of a letter of `news` as they stand now, unchecked
-## (MissiveBoard.orders_of checks them): one for each town that takes over from a low one, then one a
+## (MissiveBoard checks them): one for each town of `plans` (`reliefs`) that takes over from a low one, then one a
 ## regiment. None for one that a town feeds, whose order is on its way, or that is not the king's to command.
-static func offers(repo: DataRepository, state: GameState, news: Missive.SupplyNews) -> Array[OrderOffer]:
+static func offers(repo: DataRepository, state: GameState, news: Missive.SupplyNews,
+		plans: Array[SupplyRelief.Plan]) -> Array[OrderOffer]:
 	var out: Array[OrderOffer] = []
-	for low in low_towns(repo, state, news):
-		var plan := SupplyRelief.plan(repo, state, low)
+	for plan in plans:
 		for share in plan.shares:
 			if out.size() < MOST_ORDERS:
 				out.append(__change_of(repo, state, plan, share))

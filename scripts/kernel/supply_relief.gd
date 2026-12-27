@@ -35,8 +35,8 @@ class Bound:
 	var km := 0
 
 
-## One search for the towns that take over from `from`. A road costs far more than all else here, so each is
-## looked for once, and only when its town may still be the best.
+## One search for the towns that take over from `from`. A road costs far more than all else here, and what is
+## lost on it the most of that: each is looked for once, and only while its town may still be the best.
 class Search:
 	extends RefCounted
 	const TOO_FAR := -1
@@ -49,7 +49,8 @@ class Search:
 	var __pledged: Dictionary[String, int] = {}  ## what the lines take from each town in a month
 	var __rate: Dictionary[String, int] = {}  ## the load each regiment's line has
 	var __least: Dictionary[String, int] = {}  ## what any town sends him in a month at the least: the road takes nothing
-	var __sent: Dictionary[String, Dictionary] = {}  ## town -> regiment -> what it sends him in a month, by an open road
+	var __sent: Dictionary[String, Dictionary] = {}  ## town -> regiment -> what it sends him in a month, by an open road (`__month`)
+	var __open: Dictionary[String, Dictionary] = {}  ## town -> regiment -> the open road
 	var __away: Dictionary[String, Dictionary] = {}  ## town -> regiment -> km as the crow flies, of those the wagons might reach
 	var __km: Dictionary[String, Dictionary] = {}  ## town -> regiment -> km by road, TOO_FAR or CUT; the roads looked for
 
@@ -66,6 +67,7 @@ class Search:
 				__away[town] = {}
 				__km[town] = {}
 				__sent[town] = {}
+				__open[town] = {}
 		for code in regiments:
 			__rate[code] = SupplyLines.line(state, code).rate
 			__least[code] = SupplyLines.month_sent(repo, state, code, __rate[code], 0)
@@ -89,13 +91,17 @@ class Search:
 			return a.km < b.km if a.km != b.km else a.town < b.town)
 		var found: Share = null
 		for most in asked:
-			if found != null and (most.n < found.regiments.size() or (most.n == found.regiments.size() and most.km >= found.km)):
-				continue
-			var share := __share(most.town, waiting)
-			if not share.regiments.is_empty() and (found == null or share.regiments.size() > found.regiments.size() \
-					or (share.regiments.size() == found.regiments.size() and share.km < found.km)):
-				found = share
+			if __beats(most.n, most.km, found):
+				var share := __share(most.town, waiting, found)
+				if share != null and __beats(share.regiments.size(), share.km, found):
+					found = share
 		return found
+
+	## Whether a town that feeds `n` regiments by roads of `km` together is better than `found` (null: any is).
+	func __beats(n: int, km: int, found: Share) -> bool:
+		if found == null or n != found.regiments.size():
+			return n > (0 if found == null else found.regiments.size())
+		return km < found.km
 
 	## `share`'s regiments draw on its town from now on.
 	func take(share: Share) -> void:
@@ -124,34 +130,63 @@ class Search:
 		return TownStores.days_of_stock(__state, town, int(__pledged.get(town, 0)) + more) >= int(__repo.bal("supply_next_town_days"))
 
 	func __at_most(town: String, waiting: Array[String]) -> Bound:
-		var near := waiting.filter(func(code: String) -> bool: return __away[town].has(code))
-		var months: Array = near.map(func(code: String) -> int: return __least[code])
-		months.sort()
+		var away := __near(town, waiting)
 		var out := Bound.new()
 		out.town = town
+		out.n = __most_of(town, away.keys())
+		out.km = __least_km(away, out.n)
+		return out
+
+	## Those of `waiting` the wagons might reach from `town` -> km as the crow flies.
+	func __near(town: String, waiting: Array[String]) -> Dictionary[String, int]:
+		var out: Dictionary[String, int] = {}
+		for code in waiting:
+			if __away[town].has(code):
+				out[code] = __away[town][code]
+		return out
+
+	## How many of `codes` the stores feed at the most: the road takes nothing.
+	func __most_of(town: String, codes: Array[String]) -> int:
+		var months: Array = codes.map(func(code: String) -> int: return __least[code])
+		months.sort()
+		var n := 0
 		var units := 0
 		for month: int in months:
 			units += month
 			if not __holds(town, units):
 				break
-			out.n += 1
-		var away: Array = near.map(func(code: String) -> int: return __away[town][code])
-		away.sort()
-		for km: int in away.slice(0, out.n):
-			out.km += km
-		return out
+			n += 1
+		return n
 
-	## Those of `waiting` that `town` can feed by an open road, the nearest first.
-	func __share(town: String, waiting: Array[String]) -> Share:
-		var able := waiting.filter(func(code: String) -> bool: return __away[town].has(code) and __road(town, code) >= 0)
+	## The shortest that the roads to `n` of those in `away` (regiment -> km) can be together.
+	func __least_km(away: Dictionary[String, int], n: int) -> int:
+		var kms := away.values()
+		kms.sort()
+		return kms.slice(0, n).reduce(func(sum: int, km: int) -> int: return sum + km, 0)
+
+	## Those of `waiting` that `town` can feed by an open road, the nearest first; null as soon as its roads
+	## show that it is no better than `found`. With none found yet every road is looked for (`why`).
+	func __share(town: String, waiting: Array[String], found: Share) -> Share:
+		var away := __near(town, waiting)
+		var most := __most_of(town, away.keys())
+		for code: String in away.keys():
+			var km := __road(town, code)
+			if km >= 0:
+				away[code] = km
+			else:
+				away.erase(code)
+				most = __most_of(town, away.keys())
+			if found != null and not __beats(most, __least_km(away, most), found):
+				return null
+		var able := away.keys()
 		able.sort_custom(func(a: String, b: String) -> bool:
 			return __km[town][a] < __km[town][b] if __km[town][a] != __km[town][b] else a < b)
 		var out := Share.new()
 		out.town = town
 		var units := 0
 		for code: String in able:
-			if __holds(town, units + int(__sent[town][code])):
-				units += int(__sent[town][code])
+			if __holds(town, units + __least[code]) and __holds(town, units + __month(town, code)):
+				units += __month(town, code)
 				out.regiments.append(code)
 				out.km += int(__km[town][code])
 		out.days = TownStores.days_of_stock(__state, town, int(__pledged.get(town, 0)) + units)
@@ -170,10 +205,16 @@ class Search:
 						or not SupplyLines.cut_point(__repo, __state, road, __foes).is_empty():
 					km = CUT
 				else:
-					__sent[town][code] = SupplyLines.month_sent(__repo, __state, code, __rate[code],
-						SupplyRoad.along(__repo, __state, code, town, road).loss_permille)
+					__open[town][code] = road
 			__km[town][code] = km
 		return __km[town][code]
+
+	## What `town` sends `code` in a month by the open road that `__road` found.
+	func __month(town: String, code: String) -> int:
+		if not __sent[town].has(code):
+			__sent[town][code] = SupplyLines.month_sent(__repo, __state, code, __rate[code],
+				SupplyRoad.along(__repo, __state, code, town, __open[town][code]).loss_permille)
+		return __sent[town][code]
 
 
 ## Whether `town` can feed the lines that draw on it for fewer than supply_warn_town_days.

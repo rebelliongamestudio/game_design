@@ -254,6 +254,16 @@ func test_one_letter_and_one_order_for_all_of_them() -> void:
 	assert_eq(MissiveBoard.orders_of(repo, s, letter), [], "the order is on its way")
 
 
+func test_the_page_says_and_offers_what_asking_for_each_does() -> void:
+	__stock(__near(s, codes[0])[1], codes, 40)
+	var letter := __letter()
+	var page := MissiveBoard.page_of(repo, s, letter)
+	assert_eq(page.facts.map(func(f: Missive.Fact) -> String: return Words.fact_line(repo, s, f)), __said(letter))
+	assert_eq(page.orders.map(func(o: OrderOffer) -> Dictionary: return o.to_dict()),
+		MissiveBoard.orders_of(repo, s, letter).map(func(o: OrderOffer) -> Dictionary: return o.to_dict()))
+	assert_eq([page.facts.size(), page.orders.size()], [2, 1], "the low stores and the next town; the order to it")
+
+
 func test_a_few_regiments_are_named() -> void:
 	s.supply_lines.erase(codes[2])
 	s.supply_lines.erase(codes[3])
