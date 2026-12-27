@@ -16,8 +16,9 @@ half_brother,conspiracy,stands,1,flag=conspiracy_named,,"There was a plan to tak
 half_brother,conspiracy,stands,2,flag=struck_first,,"There was a plan to take the crown from you at Ashvale, and you struck first. Your brother is still there, with fewer friends.",C0-32
 half_brother,conspiracy,stands,3,always,,"There is a plan to take the crown from you, and your brother is at the head of it.",
 half_brother,conspiracy,help,1,always,,"A concession will hardly be enough for them now. Draw away the people your brother counts on, never leave the Spymaster's chair empty, and keep regiments near the capital.",
-half_brother,open_revolt,stands,1,always,,"Your brother's party has taken up arms. The houses that rose with him hold their land against you, and their regiments are in the field.",C0-34
-half_brother,open_revolt,help,1,always,,"This is settled in the field. Bring your regiments together before you fight, hold the capital, and beat their host.",
+half_brother,open_revolt,stands,1,revolt=half_brother:open,revolt,"Your brother's party has taken up arms. The houses that rose with him hold their land against you, and their regiments are in the field. The realm waits for you until {date}.",C0-34
+half_brother,open_revolt,stands,2,always,,"Your brother's party took up arms against you. The fighting is over, and what follows from it is not settled yet.","the war is over, its scene not heard yet"
+half_brother,open_revolt,help,1,always,,"This is settled in the field. Bring your regiments together before you fight, hold the capital, and beat their host. A chief town of theirs that you take and hold, or a house that comes home, buys you time.",
 hungry_crowd,hungry_gap,stands,1,heard=c0_11h|c0_11t|c0_11hk|c0_11tk,,The harvest has closed the hungry gap. The Louthton valley has not forgotten how it got through the summer before it.,after C0-11
 hungry_crowd,hungry_gap,stands,2,always,,"Last autumn's grain is eaten and this autumn's is still green. The Louthton valley is hungry, and has written to ask for the crown's.",
 hungry_crowd,hungry_gap,help,1,heard=c0_11h|c0_11t|c0_11hk|c0_11tk,,"They want to stop being afraid of the summer. Put grain by while there is some, and do not let contentment fall.",
