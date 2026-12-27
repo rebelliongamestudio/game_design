@@ -167,6 +167,23 @@ static func tick_across(pts: PackedVector2Array, half: float) -> PackedVector2Ar
 	return PackedVector2Array([end + n, end - n])
 
 
+## `pts` up to its point nearest to `at`; empty when nothing is left of it.
+static func stopped_at(pts: PackedVector2Array, at: Vector2) -> PackedVector2Array:
+	var best := INF
+	var leg := 0
+	var end := Vector2.ZERO
+	for i in range(1, pts.size()):
+		var q := Geometry2D.get_closest_point_to_segment(at, pts[i - 1], pts[i])
+		if q.distance_squared_to(at) < best:
+			best = q.distance_squared_to(at)
+			leg = i
+			end = q
+	var out := pts.slice(0, leg)
+	if not out.is_empty() and not out[out.size() - 1].is_equal_approx(end):
+		out.append(end)
+	return out if out.size() >= 2 else PackedVector2Array()
+
+
 ## `pts` with its tail inside the circle (`centre`, `radius`) taken off: the
 ## line stops where it last comes out of the circle, wherever along it the
 ## centre lies (a broken supply line stops short of its column's piece even

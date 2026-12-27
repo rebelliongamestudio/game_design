@@ -93,7 +93,7 @@ placeholders and checks are in `docs/design/I18N.md`.
 | gold | 金 | after a figure; the thing itself: 金子; the good dug from a mine: 金矿 |
 | the crown's treasury | 国库 | its gold: 国库金; a town's treasury: 金库 |
 | purse | 私库 / 家财 | the player's own / another house's |
-| dues | 税, 欠税 | what a house pays up to the crown; unpaid dues: 欠税 |
+| dues | 税, 欠税 | what a house pays up to the crown; unpaid dues: 欠税; as the name of the custom (THE BOOKS): 贡赋 |
 | tax / tariff / toll | 税收 / 关税 / 过路税 | a toll is never 过路费 or 关税 |
 | tribute | 贡金 | the verb is 纳贡; it is paid by the month, so not 岁贡 |
 | aid | 协助金 | the feudal aid a king asks of his houses, not 援助 |
@@ -107,6 +107,7 @@ placeholders and checks are in `docs/design/I18N.md`.
 | audit | 查账 | not 审计 |
 | LEDGER, ledger | 账簿 | |
 | CHRONICLE | 编年史 | the tab of the chapter's stories; the title screen uses the word for the reign itself |
+| THE BOOKS | 典籍 | the game's reference; its five sources: 王家军械册, 总管旧账, 修道院日志, 老兵的话, 集镇判例 |
 | civil goods / strategic goods | 民用物资 / 战略物资 | |
 
 ## Land and places

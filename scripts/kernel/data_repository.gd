@@ -140,6 +140,8 @@ var battle_events: Dictionary[String, BattleEventRule] = {}
 var battle_event_choices: Array[BattleChoice] = []
 ## By a host's role (HostMind.doctrine_of).
 var ai_doctrines: Dictionary[String, AiDoctrine] = {}
+## The companies for hire (Companies), by code, in the file's order.
+var companies: Dictionary[String, CompanyRule] = {}
 ## In the file's order (TownMilitia.size).
 var town_militia: Array[MilitiaRule] = []
 ## By a town's works (TownMilitia.works_rule).
@@ -220,6 +222,9 @@ var weather_kinds: Dictionary[String, WeatherKind] = {}
 var weather_odds: Dictionary = {}
 ## data/world/landmark_names.csv: kind ("high"|"low") -> patterns in file order.
 var landmark_names: Dictionary = {}
+## The entries of THE BOOKS in their order, each with its figures (data/screens/ui/book_entries.csv,
+## book_figures.csv).
+var book_entries: Array[BookEntry] = []
 ## data/economy/manor_buildings.csv by building_code, with what each eats (building_inputs.csv).
 var manor_buildings: Dictionary[String, BuildingRule] = {}
 ## data/economy/goods_economy.csv by good_code, and goods_economy_defaults.csv by tag for a
@@ -273,6 +278,9 @@ var candidates: Array[SeatCandidate] = []
 ## The rows of data/council/council_phases.csv in file order: how much the council helps, by month
 ## (CouncilPhase).
 var council_phases: Array[PhaseRule] = []
+## The rows of data/council/order_lessons.csv in file order: which orders a minister explains, and
+## who (OrderLessons).
+var order_lessons: Array[OrderLesson] = []
 ## The people the chapter's scenes need, by person: each row a way that need ends (StoryPeople).
 var story_needs: Dictionary[String, Array] = {}
 ## What the story lets the king prove against somebody (Punishments).

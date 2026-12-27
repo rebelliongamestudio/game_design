@@ -291,11 +291,13 @@ static func refuses(m: Variant) -> bool:
 
 
 ## Adds each whole number of `params` as a length of time, under its name with
-## _as_days ("1 day", "4 days") and _as_months.
+## _as_days ("1 day", "4 days") and _as_months. One below 0 is no length of time.
 static func __add_spans(params: Dictionary, filled: Dictionary) -> void:
 	for k: Variant in params:
 		if str(params[k]).is_valid_int():
 			var n := int(str(params[k]))
+			if n < 0:
+				continue
 			filled["%s_as_days" % k] = String(TranslationServer.translate_plural("words.days", "words.days", n)).format({"n": n})
 			filled["%s_as_months" % k] = String(TranslationServer.translate_plural("words.months", "words.months", n)).format({"n": n})
 
@@ -345,7 +347,8 @@ static func __shown(data: DataRepository, state: GameState, name: String, value:
 		return __signed_tenths(int(value), false)
 	match name:
 		"regiment":
-			return Units.label_of(data, id, state, id)
+			var company := Companies.of_unit(data, state, id)
+			return text(data, state, company.named()) if company != null else Units.label_of(data, id, state, id)
 		"character":
 			return person_name(data, state, id)
 		"hazard":

@@ -20,7 +20,7 @@ const SUBJECTS: Dictionary[String, Array] = {
 	"plain": [
 		"AzgaarJson", "BattleMapView", "BattleView", "CourtAnswer", "DayReply", "DecisionView", "Delivery",
 		"DevMode", "FactCard", "LedgerLink", "LedgerPicture", "LineCard", "ManorBar", "ManorFigure", "MissiveLog",
-		"MonthYield", "NameForge", "OrderQuote", "PrisonerView", "Progress", "TaskCoverage", "TaskView",
+		"MonthYield", "NameForge", "OrderQuote", "PrisonerView", "Progress", "SupplyToday", "TaskCoverage", "TaskView",
 	],
 	# the map, its manors, weather and works; what a law is
 	"land": [
@@ -57,7 +57,7 @@ const SUBJECTS: Dictionary[String, Array] = {
 	],
 	# what the crown sees and knows
 	"sight": [
-		"Intel", "KnownStrength", "ManorBars", "MapTargets", "Sight", "SightLetters", "SpySystem",
+		"Intel", "KnownStrength", "ManorBars", "MapTargets", "RoadCut", "Sight", "SightLetters", "SpySystem",
 	],
 	# the field, and what a commander makes of a fight
 	"battle": [
@@ -73,7 +73,7 @@ const SUBJECTS: Dictionary[String, Array] = {
 	],
 	# what a regiment does in its day: marches, tasks, raising, pay, going home; the day of the battles
 	"regiments": [
-		"ArmyConduct", "ArmyGroups", "ArmyMarch", "ArmyPay", "ArmySieges", "ArmyTasks", "BattleDay", "HouseLevies", "HouseSummons",
+		"ArmyConduct", "ArmyGroups", "ArmyMarch", "ArmyPay", "ArmySieges", "ArmyTasks", "BattleDay", "Companies", "HouseLevies", "HouseSummons",
 		"HouseWayHome", "IdleRegiments", "MarchForecast", "MarchLoad", "MilitaryReorganization", "OrderLetters",
 		"PrisonerCommunications", "PrisonerDisposition", "RecruitmentSystem", "RegimentLetters", "UnitGait",
 	],
@@ -85,14 +85,14 @@ const SUBJECTS: Dictionary[String, Array] = {
 	# the story, the events, the council's own affairs
 	"council": [
 		"Bond", "ChapterArcs", "ChapterCards", "ConcernScanner", "CouncilDebates", "CouncilLetters", "CouncilPhase", "CouncilSeats",
-		"CourtTies", "EventEffects", "EventSystem", "FactionCourse", "FactionFounding", "FactionOrders", "Grievances", "Inquiries",
-		"InquiryLetter", "OrderCosts", "Punishments", "RealmOrders", "RevoltClock", "RevoltHostage", "Revolts", "TriggerDsl",
-		"WarBeats",
+		"CourtTies", "Deeds", "EventEffects", "EventSystem", "FactionCourse", "FactionFounding", "FactionOrders", "Grievances",
+		"Inquiries", "InquiryLetter", "OrderCosts", "Punishments", "RealmOrders", "Remarks", "RevoltClock", "RevoltHostage",
+		"Revolts", "TriggerDsl", "WarBeats",
 	],
 	# orders and their checks
 	"orders": [
 		"ActionSystem", "ActionValidators", "ArmyAbreast", "AuditWriter", "CharacterTools", "CourierArrivals", "DevOrders",
-		"SuggestionGenerator", "WarDrafts", "WarFront",
+		"OrderLessons", "SuggestionGenerator", "WarDrafts", "WarFront",
 	],
 	# the letters written for the king
 	"letters": [

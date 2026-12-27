@@ -175,6 +175,7 @@ map3d_supply_corner_steps,4,"3D MAP supply lines: where a flowing line still tur
 map3d_supply_corner_turn_deg,12,"3D MAP supply lines: a point of a flowing line turning more than this many degrees from one line step to the next is a corner, rounded over map3d_supply_corner_steps"
 map3d_supply_broken_gap_m,120,"3D MAP broken supply line: a FRONT line's dark dashed road stops this many world metres short of its column's drawn piece, where it breaks"
 map3d_supply_broken_tick_m,35,"3D MAP broken supply line: the solid tick across the road where it breaks, world metres each way of the road"
+map3d_supply_cut_tick_m,110,"3D MAP cut supply line: the solid tick across the road where it is cut, world metres each way of the road; read from the far zoom where the regiments are symbols"
 map3d_unit_seat_ring,8,"MILITARY's 3D piece: points on each of the two rings (half and full base) where the ground under a piece's base is sampled, besides its centre — Map3DUnits.footprint"
 map3d_unit_tilt_max_deg,14,"how far a piece tilts with the slope it stands on, at most — a miniature on a sloping table leans with it, but a man lying on a cliff reads as fallen; past this it stays at this tilt and is lifted clear instead (Map3DUnits.seat)"
 map3d_unit_seat_clear,0.015,"how far a seated piece is lifted over the highest ground under its base, as a share of its drawn height — far out Terrain3D DRAWS the ground from a coarser mesh than the heightmap the base is sampled on, and this covers the difference"

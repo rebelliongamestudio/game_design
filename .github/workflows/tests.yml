@@ -3,7 +3,7 @@ name: tests
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, edited]
+    types: [opened, synchronize, reopened]
   schedule:
     - cron: '17 6 * * *'
     - cron: '17 18 * * *'
@@ -106,7 +106,8 @@ jobs:
     needs: harness-checks
     if: ${{ needs.harness-checks.outputs.run-gut == 'true' }}
     name: GUT ${{ matrix.name }}
-    runs-on: ubuntu-latest
+    # The label of our own runners, or none: GitHub's machines (docs/architecture/CI.md).
+    runs-on: ${{ vars.GUT_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 75
     strategy:
       fail-fast: false

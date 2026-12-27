@@ -93,7 +93,7 @@ A minister who leaves the court or dies leaves an empty seat, and what it costs 
 - **It is remembered**: the one seated thinks the better of the king (+10), each other candidate who could have had the seat the worse (−5). A commander gives up the regiment.
 - **The council asks for it** every month the chair is empty, and two ministers name two people for it. A grave trouble, such as a dearth, is heard first. The empty chair by the seal names all who can be asked.
 
-Only the Chancellor's seat has candidates: nothing in the prologue empties another. A minister whose seat has no candidate cannot be sent away ("Arrest and exile", below). Whatever first empties another seat adds the rows, and with them the check of the scenes that call that minister by name.
+Only the Chancellor's seat has candidates. The Duke's revolt can empty others, since every open member of his party leaves his seat as they rise; the Marshal's can go to Captain Hale by the king's answer in C0-34M or C0-34B, and who else can be asked, and what the empty seat costs, is #1766. A minister whose seat has no candidate cannot be sent away ("Arrest and exile", below). Rows for a seat come with the check of the scenes that call that minister by name.
 
 **The scenes keep to the truth.** A scene that means the office asks for `seat_filled=<seat>`; one that means the person asks for `holds=<seat>:<character id>`. The scenes that depend on it are in `PROLOGUE_ACTS.md` §3.7.
 
@@ -122,13 +122,35 @@ A minister's button is never the only way to an order: what he proposes can be g
 
 `RealmOrders` and `CouncilSeats.offers` make the offers of the last four.
 
+## Deeds remembered
+
+Months after the king did something, a councillor who comes to him about something else ends with one sentence about it, and explains nothing. It moves no figure, and nothing on the screen marks it (`Deeds`, `Remarks`).
+
+| Deed | Who has a line about it |
+|---|---|
+| a battle lost | the Marshal, the Steward |
+| a battle won | the Marshal, the Spymaster |
+| a town lost, or a province gone over to the rebels | the Chancellor, the Steward |
+| a town taken | the Steward, the Chaplain |
+| somebody in the king's cells | the Spymaster |
+| somebody sent into exile | the Spymaster, and whoever now sits in the chair they left |
+| the monastery's wax money stopped (C0-22W) | the Steward, the Chaplain |
+
+- **When.** At the month's close, 6 to 24 months after the deed, at most once in 3 months across the whole council, and a deed at most twice, each time by somebody else.
+- **By whom.** Only a councillor who has a matter that month: a concern, or an order to propose that answers one. If nobody has, nothing is said.
+- **Which.** One nobody has spoken of yet before any other; of those the largest first, then the newest: a battle weighs its dead, everything else a fixed number of them. A battle with fewer than 60 dead is no deed: of a lost one the crown's own dead count, of a won one both sides'. No random number decides anything.
+- **Only what is so.** The king must have a report of the battle, and names and numbers come from it. A town won back is no longer spoken of as lost, nor somebody let go as a prisoner, not even later in the month that chose the line.
+- **The words** are written by hand, one sentence each, without a judgement of the king: the rows `deed_<kind>_<seat>` of `data/council/templates.csv`. A line is said once in a reign; when there is no new one, nobody speaks. A new line for a deed is a new row. A new fact of the story becomes a deed when it has a row under its flag's name.
+
+What was said, when and by whom is saved (`GameState.remarks`). A line whose speaker the king did not hear that month was not said: it may come again, and the three months do not run. The numbers are the `deed_*` rows of `data/council/balance.csv`.
+
 ## Scaffolding decay
 
 The council teaches in the first year and helps less as the king learns.
 
 | Phase | Months | What the ministers do |
 |---|---|---|
-| **Guided** | 1 to 12 | Every month's concerns bring up to three proposals, each an order with its numbers and its trade-off, a button each: those that answer a concern first, then the standing menu. |
+| **Guided** | 1 to 12 | Every month's concerns bring up to three proposals, each an order with its numbers and its trade-off, a button each: those that answer a concern first, then the standing menu. The first order of each kind is explained afterwards. |
 | **Assisted** | from 13 | They raise the same concerns ("Grain stores are thin going into winter") and propose nothing: the order is the king's to find, and every order has a place of its own. |
 | **Independent** | from year 5, *not built* | They speak only on threshold breaches, on disagreement, and when asked via `COUNCIL_CONSULT`. |
 
@@ -138,7 +160,12 @@ The phases are the rows of `data/council/council_phases.csv`; `CouncilPhase` say
 
 In a phase that proposes, the court shows a month's proposals until the next month closes, whatever talks come between, and greys out the ones already ordered.
 
-*Not built:* what Guided says after an order, to explain what moved and why.
+**In Guided a minister explains the king's first order of each kind** (`OrderLessons`): what it has moved so far, whom it pleased most and whom it displeased most, then what follows from it and what to watch. The figures are the sums of the lines the order really filed, and every line is a template (`lesson_*` in `data/council/templates.csv`): no model call.
+
+- `data/council/order_lessons.csv` names the orders that are explained and who holds the matter. Whoever proposed the order this month explains it instead. An order the council can propose has a row; orders in a battle or a siege, on a regiment's camp and between persons have none, and nobody explains them.
+- The first of its kind is read from the record of orders (`EventState.last_action_tick`). A law with a row is a kind of its own, and the others share one line, given with the first law of the reign if that has no row. A law the story has already changed counts as given.
+- It stands in the talk, as the minister's own words, and opens nothing. After an order given in a talk, or in the council's column, it follows at once. After one given elsewhere (a card, the laws, the LEDGER), the minister says it when the king next faces him, or before the council's last word if he is in the room. It is said once, and what was not yet said is not saved.
+- A phase whose row does not explain (`council_phases.csv`, `explains`) has none; a king who keeps Guided goes on being told.
 
 ## Character model
 
@@ -256,9 +283,9 @@ The feud is the sharpest tool in the box. Executing a troublesome noble solves t
 
 ## Factions
 
-*Built: Tomas's faction as far as conspiracy, and those that form by themselves as far as obstruction* (`FactionSystem`, `GameState.factions`; #1120, #1132, #1145, #1231, #1247). The king's two orders against it are built too (`FactionOrders`). Open revolt is built in the kernel, and is not yet brought about by the game ("Open revolt", below). Not built: stage 6. PRD §6 Steps 5 and 7 schedule them.
+*Built: Tomas's faction to the end, and those that form by themselves as far as obstruction* (`FactionSystem`, `GameState.factions`; #1120, #1132, #1145, #1231, #1233, #1247). The king's two orders against it are built too (`FactionOrders`). So are the Duke's open revolt ("Open revolt", below) and the deposition of a king who loses it. PRD §6 Steps 5 and 7 schedule them.
 
-A faction has a row in `data/council/factions.csv`: the highest stage it may stand at (`stage_cap`), and its leader, or for one that forms by itself the grievance it stands for. `data/council/faction_beats.csv` names the story branch it brings before the council at a stage, and the month before which it does not. An event founds the Duke's party (`PROLOGUE_ACTS.md` §7.3); the others form by themselves (below).
+A faction has a row in `data/council/factions.csv`: the highest stage it may stand at (`stage_cap`), the month from which it takes up arms however strong it is, once it has come to a given stage (`forced_tick`, `forced_from`), and its leader, or for one that forms by itself the grievance it stands for. `data/council/faction_beats.csv` names the story branch it brings before the council at a stage, and the month before which it does not. An event founds the Duke's party (`PROLOGUE_ACTS.md` §7.3); the others form by themselves (below).
 
 **Commitment** is how far a member will go, 0 to 100. Each month it moves 2 toward his resolve: 50, plus half of (his tie to the leader − his opinion of the king); the leader's own tie counts as 50. So whatever moves an opinion, a reward or a broken promise, works on the faction by itself, slowly; only a blood feud does not yield to it. A member below 25 leaves, and one whom an event takes out of it is not drawn in again; the leader never does, and a faction whose leader dies or leaves the court is over. Once a month the faction draws in the one person of the king's family, the nobility or the council with the highest resolve, among those who sit at the council or have a tie to its leader, if it is 60 or more, his loyalty at most 45 and his ambition at least 45. He begins at 40.
 
@@ -335,9 +362,9 @@ The other numbers are the `grievance_*` and `faction_found_*` rows of `data/coun
 
 ### Open revolt
 
-*Built in the kernel (`Revolts`, `EnemyMuster`, `GameState.revolt`; #1232). Not built: its scenes (#1233). No reign meets a revolt yet: a faction's `stage_cap` stops before it.*
+*Built (`Revolts`, `EnemyMuster`, `GameState.revolt`; its scenes are C0-34 and C0-35, `PROLOGUE_ACTS.md` §5.1).*
 
-A faction takes up arms by its houses, on one day, and no die is thrown.
+A faction takes up arms when it has the power for the stage, or when the story waits no longer (`forced_tick`), and never a second time. It does so by its houses, on one day, and no die is thrown.
 
 - **Who rises**: each house that holds land in the realm and has an open member in the faction. A hidden member at 60 commitment or more (`faction_moderate_commitment`) comes into the open that day; any other stays hidden, and out of it. The crown's own house is never one, so the Duke brings no land, and a faction without a landed house cannot rise. The house of the most committed member comes first, and the chief town of its first province is the rebels' seat.
 - **The land**: the provinces those houses control pass to the rebel realm, each with its reason. Dues, summonses, taxes and laws stop there by themselves. A town that an invader holds stays the invader's.
