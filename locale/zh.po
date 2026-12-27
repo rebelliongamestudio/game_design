@@ -22124,6 +22124,9 @@ msgstr "“{action_lower}”为时过早：{tick}之前不能再下此令"
 msgid "order.refused.courier_fee"
 msgstr "文书院付不起派信使前往{regiment}的费用"
 
+msgid "order.refused.crown_lost"
+msgstr "王冠已经易主，没有人再听你的命令了。"
+
 msgid "order.refused.debate_bad_side"
 msgstr "请选择支持{character}、支持{character_to}，或两边都不支持"
 
@@ -25596,6 +25599,12 @@ msgstr "典籍"
 
 msgid "ui.scene.screens.chapter_card.col.continue.text"
 msgstr "继续"
+
+msgid "ui.scene.screens.chapter_card.col.ends.load.text"
+msgstr "读取存档"
+
+msgid "ui.scene.screens.chapter_card.col.ends.totitle.text"
+msgstr "回到标题"
 
 msgid "ui.scene.screens.conversation.audiencelayer.stage.talksheet.sheetrow.choicesside.continuebutton.text"
 msgstr "示意继续"

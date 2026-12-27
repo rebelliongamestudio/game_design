@@ -17,10 +17,7 @@ func roll(state: GameState) -> PendingEvent:
 	if unheard != null and is_story(data, unheard.event_id):
 		return unheard
 	# chains first: due scheduled events fire regardless of the random roll.
-	var due := __take_due(state, unheard != null)
-	if due != null:
-		if __fire_due(due, state) != null:
-			__put_off(unheard, state)
+	if __open_due(state, unheard != null):
 		return state.pending_event
 	if unheard != null:
 		return unheard
@@ -34,6 +31,22 @@ func roll(state: GameState) -> PendingEvent:
 		return null
 	var weights: Array = pool.map(func(event: StoryEvent) -> float: return event.weight)
 	return _fire(pool[state.rng.pick_weighted(weights)].event_id, state)
+
+## Opens the main story's beat that is due, on any day of the month; nothing else, and no die is thrown.
+func open_story(state: GameState) -> void:
+	if state.pending_event == null or not is_story(data, state.pending_event.event_id):
+		__open_due(state, true)
+
+
+## Opens the beat to open now, in the place of an ambient event that waits, which is put off; whether
+## one was due.
+func __open_due(state: GameState, only_story: bool) -> bool:
+	var unheard := state.pending_event
+	var due := __take_due(state, only_story)
+	if due != null and __fire_due(due, state) != null:
+		__put_off(unheard, state)
+	return due != null
+
 
 ## Takes back the ambient event that waits where its matter was settled before the king answered it, as a
 ## petition's is once its demand is met or its faction over (__scene_of). Asked each month and after every order.
@@ -123,8 +136,10 @@ func _yields(event_id: String) -> bool:
 
 ## Opens the next matter of the council that has just answered one: the beat its
 ## answer scheduled for this same month (`schedule:<id>:0`, or a branch whose rule
-## has no delay), else a due beat that waited (_yields).
+## has no delay), else a due beat that waited (_yields). Nothing follows the loss of the crown.
 func __open_next(state: GameState, effects: Array[Effect]) -> void:
+	if FactionCourse.crown_is_lost(state):
+		return
 	var scheduled := EventState.edit_of(state).scheduled
 	for effect in effects:
 		var deed := effect as Effect.Deed

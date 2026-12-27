@@ -609,6 +609,14 @@ func recruitment_panel() -> Control:
 func toggle_pause_menu() -> void:
 	pass
 
+## The saved reign in the place of this one (GameRoot).
+func load_saved_reign() -> void:
+	pass
+
+## Back to the title (GameRoot).
+func restart_reign() -> void:
+	pass
+
 ## The menus' last row, Quit to Desktop (GameRoot); null without a flow.
 func quit_button() -> Button:
 	return null

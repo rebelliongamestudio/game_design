@@ -1491,9 +1491,13 @@ func _resolve_event(out: OrderOutcome.OfEvent, since: int) -> void:
 		var deed := effect as Effect.Deed
 		if deed != null and deed.kind == "show_manor":
 			_manor_to_show = deed.manor
-	# A war beat the answer opened is the same council's next matter.
+	# A war beat the answer opened is the same council's next matter. Nothing is, once the crown is lost.
 	var next := session.kernel.state.pending_event
-	if next != null:
+	if FactionCourse.crown_is_lost(session.kernel.state):
+		_beats.resize(_index + 1)
+		_free_text.editable = false
+		%MoveButton.disabled = true
+	elif next != null:
 		_beats.insert(_index + 1, ConversationBeats.OfEvent.of(next))
 	await _react(since, out.pose)
 	_say("herald", TemplateVoicer.line(session.kernel.data,

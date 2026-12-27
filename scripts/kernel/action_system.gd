@@ -48,6 +48,8 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 		return Msg.make("order.refused.unknown_action", {"action": req.action_code})
 	if req.action_code in UNBUILT:
 		return Msg.make("order.refused.not_built", {"action": data.action_named(req.action_code)})
+	if FactionCourse.crown_is_lost(state):
+		return Msg.make("order.refused.crown_lost")
 	if req.action_code in ["PRISONER_PROPOSE", "PRISONER_RESPOND", "PRISONER_SETTLE"]:
 		return _prisoner_action(req, state, false).error
 	var answered := __answered_before(req, state)

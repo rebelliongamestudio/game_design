@@ -89,3 +89,36 @@ focus_mode = 0
 theme_type_variation = &"Primary"
 theme_override_font_sizes/font_size = 20
 text = "Continue"
+
+[node name="Ends" type="HBoxContainer" parent="Col"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 20
+
+[node name="Load" type="Button" parent="Col/Ends"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Primary"
+theme_override_font_sizes/font_size = 20
+text = "Load Game"
+
+[node name="ToTitle" type="Button" parent="Col/Ends"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 20
+text = "Return to the Title"
+
+[node name="Status" type="Label" parent="Col"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9098039, 0.8627451, 0.7607843, 1)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+autowrap_mode = 2

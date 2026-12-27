@@ -134,8 +134,8 @@ func __show_title() -> void:
 # Four ways a reign replaces whatever ran before, each a public entry:
 #   begin_new_reign       the title's Take the Throne
 #   continue_saved_reign  the title's Continue the Chronicle
-#   load_saved_reign      the pause menu's Load Game
-#   restart_reign         the pause menu's Restart / the R key (back to the title)
+#   load_saved_reign      the pause menu's Load Game, and the lost reign's end card
+#   restart_reign         the pause menu's Restart / the R key / the end card (back to the title)
 # The title's two are guarded: one entry per launch black, and a click in the
 # launch's first frames waits for the overlays. The three that open a reign
 # clear the old one's panels (__reign_replaced) and end on the table
@@ -232,12 +232,14 @@ func continue_saved_reign() -> void:
 		return
 	__lay_reign()
 
-## Load Game from the pause menu: the court reconvenes on the loaded state,
+## Load Game from the pause menu or the end of a lost reign: the court reconvenes on the loaded state,
 ## suggestions returning next tick; an event still pending opens or waits as it does in play.
 func load_saved_reign() -> void:
 	var loaded: Kernel.Result = await session.ask(&"load_campaign", [session.save_path])
 	if loaded != Kernel.Result.OK:
-		__say_in_pause(CampaignMessages.message(loaded, session.kernel.last_error_detail))
+		var why := CampaignMessages.message(loaded, session.kernel.last_error_detail)
+		__say_in_pause(why)
+		cards.say(why)
 		return
 	_pause_menu.visible = false
 	__reign_replaced()

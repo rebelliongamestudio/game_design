@@ -200,6 +200,23 @@ static func depose(repo: DataRepository, state: GameState, faction: String, reas
 	return true
 
 
+## Whether a faction has taken the crown: the reign is over. The king orders nothing any longer
+## (ActionSystem.validate), and no council follows (EventSystem).
+static func crown_is_lost(state: GameState) -> bool:
+	return state.factions.values().any(func(f: Faction) -> bool: return f.stage == DEPOSITION)
+
+
+## The faction brings its scene of a war that the king has lost today, and does not wait for the month's
+## council. False on any other day.
+static func bring_defeat(repo: DataRepository, state: GameState) -> bool:
+	var revolt := state.revolt
+	if revolt == null or revolt.verdict != Revolt.LOST or revolt.ended_day != state.absolute_day() \
+			or not FactionSystem.stands(state, revolt.faction):
+		return false
+	__bring(repo, state, revolt.faction)
+	return true
+
+
 static func __set_stage(repo: DataRepository, state: GameState, faction: String, stage: String, reason: Variant) -> void:
 	var f := state.factions[faction]
 	FactionSystem.log_line(state, f, "stage", "", repo.faction_stages[stage].rank - repo.faction_stages[f.stage].rank, reason)

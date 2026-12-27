@@ -22719,6 +22719,9 @@ msgstr "House {house} gave you no short answer to bargain over, or its answer al
 msgid "order.refused.courier_fee"
 msgstr "The chancery cannot pay a courier to ride for {regiment}"
 
+msgid "order.refused.crown_lost"
+msgstr "The crown is lost, and nobody takes your orders any longer."
+
 msgid "order.refused.debate_bad_side"
 msgstr "Rule for {character}, for {character_to}, or for neither"
 
@@ -26386,6 +26389,12 @@ msgstr "The Books"
 
 msgid "ui.scene.screens.chapter_card.col.continue.text"
 msgstr "Continue"
+
+msgid "ui.scene.screens.chapter_card.col.ends.load.text"
+msgstr "Load Game"
+
+msgid "ui.scene.screens.chapter_card.col.ends.totitle.text"
+msgstr "Return to the Title"
 
 msgid "ui.scene.screens.conversation.audiencelayer.stage.talksheet.sheetrow.choicesside.continuebutton.text"
 msgstr "Wave them on"

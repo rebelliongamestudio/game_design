@@ -94,3 +94,18 @@ func test_the_table_stands() -> void:
 		TriggerDsl.evaluate(row.requires, s, fresh)
 		if row.picture != "":
 			assert_true(ResourceLoader.exists("res://assets/2D/" + row.picture), str(row))
+
+
+## The end of the reign needs no picture, and nobody goes on from it.
+func test_the_lost_reign_ends_with_or_without_a_picture() -> void:
+	for picture: String in ["", PICTURE]:
+		before_each()
+		for row in data.chapter_cards:
+			row.picture = picture
+		ChapterCards.mark_seen(data, s, "title")
+		FactionSystem.found(data, s, BROTHER, "petition", 60, [])
+		assert_eq(__due(), "")
+		s.factions[BROTHER].stage = FactionCourse.DEPOSITION
+		assert_eq(__due(), "lost")
+		assert_false(ChapterCards.mark_seen(data, s, "lost"))
+		assert_eq(__due(), "lost")

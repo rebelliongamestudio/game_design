@@ -68,10 +68,10 @@ func __story_waits() -> bool:
 	return EventSystem.is_story(host.session.kernel.data, PendingEvent.id_of(host.session.kernel.state.pending_event))
 
 
-## The clock held while the story's event waits, and let go as it was before.
+## The clock held while the story's event waits, and let go as it was before; held for good once the crown is lost.
 func __hold_for_story() -> void:
 	var clock := host.session.clock
-	if __story_waits() == clock.is_holding(STORY):
+	if (__story_waits() or FactionCourse.crown_is_lost(host.session.kernel.state)) == clock.is_holding(STORY):
 		return
 	if clock.is_holding(STORY):
 		clock.release(STORY)
