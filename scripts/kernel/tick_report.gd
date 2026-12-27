@@ -8,7 +8,8 @@ const ALWAYS: Array[String] = ["tick", "season", "year", "metric_deltas", "purse
 	"concerns", "outcomes", "promise_events", "status"]
 const SOMETIMES: Array[String] = ["event", "finished_works", "pending_decision"]
 ## The month's lines that are the crown's income, by metric: for the treasury the dues less
-## what an empty seat loses of them and the ministers' salaries, and the tolls; for the stores its share less the court's ration.
+## what an empty seat loses of them and the ministers' salaries, and the tolls; for the stores its
+## share less the court's ration.
 const INCOME: Dictionary[String, Array] = {
 	"treasury": ["world.month.crown_tax", "world.month.empty_seat", "world.month.salaries", "world.reason.trade_tolls"],
 	"grain": ["world.month.crown_civil", "world.month.ration"]}

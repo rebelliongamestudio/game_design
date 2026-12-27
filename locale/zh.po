@@ -19968,6 +19968,9 @@ msgstr "与上月相比"
 msgid "letter.label.tax_total"
 msgstr "您所有省份的税收（金）"
 
+msgid "letter.label.tax_uncounted"
+msgstr "其中因总管席位空缺而流失"
+
 msgid "letter.label.tie_side"
 msgstr "{character}"
 

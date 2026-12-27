@@ -20416,6 +20416,9 @@ msgstr "Against last month"
 msgid "letter.label.tax_total"
 msgstr "Tax, all your provinces (gold)"
 
+msgid "letter.label.tax_uncounted"
+msgstr "Lost of it, with the Steward's seat empty"
+
 msgid "letter.label.tie_side"
 msgstr "{character}"
 
