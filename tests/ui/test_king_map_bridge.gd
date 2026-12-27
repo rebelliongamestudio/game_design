@@ -151,6 +151,7 @@ class SnapshotScreen extends ReignScreen:
 	func left_column() -> PanelContainer: return null
 	func top_bar() -> TopBar: return null
 	func detail_panel() -> MapDetailPanel: return null
+	func army_orders() -> ArmyOrderMenu: return null
 	func ask_about(_text: String) -> void: pass
 	func text_box() -> LineEdit: return null
 	func leave_council() -> void: pass

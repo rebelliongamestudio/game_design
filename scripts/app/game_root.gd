@@ -297,7 +297,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("restart") and not _pause_menu.visible:
 		restart_reign()
 	elif event.is_action_pressed("ui_cancel"):
-		toggle_pause_menu()
+		# with no window over the map, what the player is doing there is given up first
+		if is_under_window() or not reign_screen().step_back():
+			toggle_pause_menu()
 
 ## The pause menu lives above every screen (built last, kept as a sibling
 ## that survives _switch_to's screen swaps). Its look is scenes/screens/pause_menu.tscn:

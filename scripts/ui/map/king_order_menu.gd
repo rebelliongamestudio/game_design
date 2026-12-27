@@ -38,10 +38,12 @@ func _process(_delta: float) -> void:
 	if session.clock.speed > 0 and (_mode != "" or String(_pending.get("action", "")) == "KING_MOVE"):
 		cancel()
 
-func _unhandled_input(event: InputEvent) -> void:
-	if _mode != "" and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
-		cancel()
-		get_viewport().set_input_as_handled()
+## Gives the king's aimed order up; false when none is aimed (ReignScreen.step_back).
+func step_back() -> bool:
+	if _mode == "":
+		return false
+	cancel()
+	return true
 
 func cancel(clear_map: bool = true) -> void:
 	if clear_map and _map != null and _mode != "":
