@@ -72,6 +72,8 @@ var card_slots: CardSlots
 var card_painting: CardPainting
 var _hint: Label
 var _ask: Button
+var __siege: Button
+var __siege_town := ""   # the town whose siege it opens
 var _close: Button
 var _ask_text := ""
 var _shown_province := ""
@@ -133,6 +135,8 @@ func _ready() -> void:
 	card_slots = CardSlots.new(self, _slots, _give_order)
 	_ask = $Col/DetailAsk
 	_ask.pressed.connect(func() -> void: ask_requested.emit(_ask_text))
+	__siege = $Col/DetailSiege
+	__siege.pressed.connect(func() -> void: siege_requested.emit(__siege_town))
 	_close = $Col/Commands/DetailClose
 	_close.pressed.connect(func() -> void:
 		_close_panel()
@@ -386,14 +390,15 @@ func show_card(card: FactCard) -> void:
 		_hint.text = Words.say(session.kernel.data, session.kernel.state, "ui.map.card.little_known")
 		_hint.visible = land.estimates.is_empty()
 	_fill_orders(card)
-	__add_siege_button(card)
+	__show_siege_way(card)
 
 
-## The way from a besieged town's card, or a besieger's, to the page the siege is commanded from.
-func __add_siege_button(card: FactCard) -> void:
-	var town := SiegeOrders.town_on_card(session.kernel.data, session.kernel.state, card.kind, card.code)
-	if town != "":
-		__add_way("TheSiege", "ui.siege.open", func() -> void: siege_requested.emit(town))
+## The way from a besieged town's card, or a besieger's, to the page the siege is commanded from. It stands
+## under the card's facts, not among its orders, so that nobody has to scroll to find it.
+func __show_siege_way(card: FactCard) -> void:
+	__siege_town = SiegeOrders.town_on_card(session.kernel.data, session.kernel.state, card.kind, card.code)
+	__siege.text = Words.say(session.kernel.data, session.kernel.state, "ui.siege.open")
+	__siege.visible = __siege_town != ""
 
 
 ## The card's shield, name and place.
@@ -424,20 +429,15 @@ func __show_stats(card: FactCard.Manor) -> void:
 
 ## The way from a regiment to the whole host.
 func __add_host_button() -> void:
-	__add_way("TheHost", "ui.map.card.the_host", func() -> void: host_requested.emit())
-
-
-## A button among the card's orders that leads to another page.
-func __add_way(called: String, words: String, go: Callable) -> void:
-	var way := Button.new()
-	way.name = called
-	way.text = Words.say(session.kernel.data, session.kernel.state, words)
-	way.focus_mode = Control.FOCUS_NONE
-	way.theme_type_variation = &"CardCommandSmall"
-	way.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	way.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	way.pressed.connect(go)
-	_actions.add_child(way)
+	var host := Button.new()
+	host.name = "TheHost"
+	host.text = Words.say(session.kernel.data, session.kernel.state, "ui.map.card.the_host")
+	host.focus_mode = Control.FOCUS_NONE
+	host.theme_type_variation = &"CardCommandSmall"
+	host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	host.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	host.pressed.connect(func() -> void: host_requested.emit())
+	_actions.add_child(host)
 
 
 ## The manor card's features, goods and purses in their own boxes below its rows.
@@ -933,6 +933,7 @@ func _clear() -> void:
 	card_slots.menu = null
 	card_slots.button = null
 	card_painting.clear()
+	__siege.visible = false
 	_hint.visible = false
 	_hint.text = ""
 	_preview.visible = false

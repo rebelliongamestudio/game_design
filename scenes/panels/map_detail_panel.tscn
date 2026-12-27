@@ -136,6 +136,12 @@ size_flags_vertical = 0
 mouse_filter = 2
 script = ExtResource("3_gxh7d")
 
+[node name="DetailSiege" type="Button" parent="Col" unique_id=303853533]
+visible = false
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"CardCommand"
+
 [node name="DetailAsk" type="Button" parent="Col" unique_id=303853499]
 visible = false
 layout_mode = 2
