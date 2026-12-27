@@ -155,8 +155,7 @@ func __field(mix: String, crown: String, seed_value: int) -> GameState:
 			if not state.foes.has(code) and not Units.is_naval(__repo, code):
 				state.foes[code] = ArmySystem.starting_state(__repo, Units.row(__repo, code, state), state)
 	if "--learned" in __args:
-		var rule := __repo.learnings[__option("--learned", "")]
-		state.learning[Learning.key_of(rule.axis, rule.tier)] = Learning.new(rule.code, state.absolute_day() - rule.days, rule.days)
+		SuiteData.master(__repo, state, __option("--learned", ""))
 	var ours := __drawn(state, __land, seed_value)
 	var foes := __drawn(state, state.foes.keys(), seed_value)
 	for code: String in state.foes.keys():
