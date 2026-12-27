@@ -319,9 +319,16 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 			var why := TownWalls.refusal(data, state, String(req.params.get("town", "")))
 			if not Msg.is_ok(why):
 				return why
-			var price := int(data.bal("town_wall_gold"))
+			var price := TownWalls.price(data, state)
 			if Purses.available_gold(state) < price + needs:
 				return Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": price})
+		Learnings.ORDER:
+			var not_open := Learnings.refusal(data, state, str(req.params.get("learning", "")))
+			if not Msg.is_ok(not_open):
+				return not_open
+			var asked := data.learnings[str(req.params["learning"])].gold
+			if Purses.available_gold(state) < asked + needs:
+				return Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": asked})
 		"ROYAL_RELIEF":
 			var relief := int(data.bal("relief_gold"))
 			if Purses.available_gold(state) < relief + needs:
@@ -946,9 +953,11 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			effects.append_array(LordGoods.give(data, state, req))
 		"TOWN_WALL":
 			var town := String(req.params["town"])
-			_apply(state, effects, "treasury", -data.bal("town_wall_gold"), Msg.make("outcome.wall.paid", {"town": town}))
+			_apply(state, effects, "treasury", -float(TownWalls.price(data, state)), Msg.make("outcome.wall.paid", {"town": town}))
 			TownWalls.begin(data, state, town)
 			effects.append(Effect.Note.new("town", Msg.make("outcome.wall.begun", {"town": town, "days": state.town_walls[town].days})))
+		Learnings.ORDER:
+			effects.append_array(__learn(state, data.learnings[str(req.params["learning"])]))
 		"ROYAL_RELIEF":
 			_apply(state, effects, "treasury", -data.bal("relief_gold"), Msg.make("outcome.relief.paid"))
 			_apply(state, effects, "peasant_contentment", data.bal("relief_contentment"), Msg.make("outcome.relief.thanked"))
@@ -1052,6 +1061,17 @@ func _house_members(state: GameState, family: String) -> Array:
 static func _apply(state: GameState, effects: Array[Effect], metric: String, delta: float, reason: Variant) -> void:
 	Purses.move(state, metric, delta, reason, true)
 	effects.append(Change.OfMetric.new(metric, delta, reason))
+
+## The realm begins to learn `thing`: its gold, the work, and what the realm's other score loses.
+func __learn(state: GameState, thing: LearningRule) -> Array[Effect]:
+	var effects: Array[Effect] = []
+	_apply(state, effects, "treasury", -float(thing.gold), Msg.make("outcome.learning.paid", {"thing": thing.named()}))
+	var leaned := Learnings.begin(data, state, thing.code)
+	effects.append(Effect.Note.new("realm", Msg.make("outcome.learning.begun", {"thing": thing.named(), "days": thing.days})))
+	if leaned != null:
+		effects.append(Change.OfMetric.new(thing.other_axis(), leaned.delta, leaned.reason))
+	return effects
+
 
 ## An order that rides: one
 ## courier from the capital, his fee a ledger line, and the army line saying

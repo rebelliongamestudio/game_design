@@ -1,5 +1,5 @@
 code,channel,target,amount,timing,reason
-bombard,flag,bombard,1,permanent,the founders cast bombards for the crown
+bombard,unlock,bombard,1,permanent,the founders cast bombards for the crown
 masons_school,town_wall_gold_permille,,-300,permanent,the masons' school sends its own men
 masons_school,town_wall_days,,-30,permanent,the masons' school sends its own men
 printing_house,legitimacy,,0.5,monthly,the printing house carries the crown's word

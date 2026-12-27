@@ -590,7 +590,7 @@ func __wall() -> void:
 	towns.sort_custom(func(a: String, b: String) -> bool:
 		return __far(a, camp) < __far(b, camp) if __far(a, camp) != __far(b, camp) else a < b)
 	for town: String in towns:
-		if float(__state().metrics["treasury"]) - repo.bal("town_wall_gold") < ArmyPay.month_bill(repo, __state()) * WAGES_KEPT:
+		if float(__state().metrics["treasury"]) - TownWalls.price(repo, __state()) < ArmyPay.month_bill(repo, __state()) * WAGES_KEPT:
 			return
 		var wall := ActionRequest.make("TOWN_WALL", {"town": town})
 		if __may(wall):

@@ -317,12 +317,12 @@ func __in_steps(gold: int) -> int:
 ## A wall for the open town nearest to the raider realm's, while it leaves the treasury over the line the
 ## Steward worries at.
 func __wall_town(state: GameState) -> Array:
-	var gold := int(data.bal("town_wall_gold"))
+	var gold := TownWalls.price(data, state)
 	var town := TownWalls.most_exposed(data, state)
 	if town == "" or int(state.metrics["treasury"]) - gold < ConcernScanner.line_of(state, data, "treasury"):
 		return []
 	return [_sug("marshal", ActionRequest.make("TOWN_WALL", {"town": town}), "wall_town",
-		{"town": town, "gold": Msg.grouped(gold), "days": int(data.bal("town_wall_days"))})]
+		{"town": town, "gold": Msg.grouped(gold), "days": TownWalls.days_of_work(data, state)})]
 
 
 ## A road where it brings the king most, among those his own purse can pay. [] when there is none.

@@ -188,6 +188,10 @@ var law_effects: Array[LawEffect] = []
 var development_axes: Array[DevelopmentTier] = []
 ## data/realm/development_tier_effects.csv in file order, the order the month's ledger names them.
 var development_tier_effects: Array[TierEffect] = []
+## data/realm/learning.csv by code, in file order: what the king may have his realm learn (Learnings).
+var learnings: Dictionary[String, LearningRule] = {}
+## data/realm/learning_effects.csv in file order.
+var learning_effects: Array[LearningEffect] = []
 ## data/realm/honour_bound_options.csv: law_code -> [values] a realm at the
 ## `honour_bound` flag may not decree.
 var honour_bound_options: Dictionary = {}

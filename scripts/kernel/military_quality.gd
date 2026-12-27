@@ -15,6 +15,13 @@ static func profile(repo: DataRepository, state: GameState, code: String) -> Dic
 			wounded[cohort.identity] += cohort.wounded
 	return from_counts(repo, int(fit["commoner"]), int(fit["noble"]), int(wounded["commoner"]), int(wounded["noble"]))
 
+## The morale at or under which a unit breaks in a battle: battle_break_morale, and what the development of
+## its realm makes of it.
+static func break_morale(repo: DataRepository, state: GameState, code: String) -> int:
+	return maxi(int(repo.bal("battle_break_morale"))
+		+ DevelopmentSystem.total(repo, state, ArmySystem.realm_of(repo, code, state), "break_morale"), 0)
+
+
 ## Pure recruitment preview and the same arithmetic used by live rosters.
 static func from_counts(repo: DataRepository, commoner_fit: int, noble_fit: int,
 		commoner_wounded: int = 0, noble_wounded: int = 0) -> Dictionary:

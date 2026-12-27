@@ -5,6 +5,8 @@ realm,laws
 realm,law_effects
 realm,development_axes
 realm,development_tier_effects
+realm,learning
+realm,learning_effects
 realm,honour_bound_options
 realm,order_costs
 realm,summons_answers
