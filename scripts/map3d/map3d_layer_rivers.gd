@@ -139,7 +139,7 @@ func _make_material() -> void:
 	_mat = (RIVER_MAT as ShaderMaterial).duplicate() as ShaderMaterial
 	_mat.render_priority = Map3DPriority.RIVERS
 	var sea := Map3DLayerSea.SEA_MAT as ShaderMaterial
-	for pair: Array in [["mouth_water", "sea_near"], ["sky", "sky"], ["nat_mouth", "nat_shallow"],
+	for pair: Array in [["mouth_water", "sea_near"], ["sky", "sky"], ["sky_high", "sky_high"], ["nat_mouth", "nat_shallow"],
 			["lod_near_m", "ripple_lod_near_m"], ["lod_far_m", "ripple_lod_far_m"]]:
 		_mat.set_shader_parameter(String(pair[0]), sea.get_shader_parameter(String(pair[1])))
 	for k: String in SEA_WATER:

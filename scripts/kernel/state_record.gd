@@ -246,6 +246,19 @@ func read(d: Dictionary) -> void:
 			extra[key] = __apart(d[key])
 
 
+## Makes `fields` of this record stand as they do in `from`, a record that has them too: saved where it
+## saves them. Touches first. The fields of a flat part are the part's own to take.
+func take(from: StateRecord, fields: Array[String]) -> void:
+	touch()
+	for field in fields:
+		var value: Variant = from.get(field)
+		set(field, __clone_of(value) if holds_records(value) else __apart(value))
+		if from.__held.has(field) and __at_rest(field):
+			_hold(field)
+		else:
+			_let_go(field)
+
+
 static func save_table(table: Dictionary) -> Dictionary:
 	var out := {}
 	for key: Variant in table:

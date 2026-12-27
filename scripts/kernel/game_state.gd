@@ -227,6 +227,11 @@ var province_owner: Dictionary = {}
 ## One line per transfer, about the province: whose it was and whose it became. Same rule as
 ## opinion deltas — a border that moved must be able to say why.
 var territory_log: Array[Change.Entry] = []
+## What the king did that no record dates, an arrest, an exile or a fact of the story, and what his
+## councillors have said since of any deed of his: a line is about the deed, its `source` who spoke, its
+## reason the words. Written by Deeds and Remarks.
+var deeds: Array[Change.Entry] = []
+var remarks: Array[Change.Entry] = []
 ## The world ledger's overrides: resolved path -> value, holding ONLY fields
 ## that have moved (WorldLedger). An absent path still
 ## reads the pack's starting value. Read and write it through WorldLedger,
@@ -615,6 +620,10 @@ func to_dict() -> Dictionary:
 	}
 	if revolt != null:   # a reign without one saves no key for it
 		saved["revolt"] = encode_values(revolt.to_dict())
+	if not deeds.is_empty():   # nor for these while there is nothing in them
+		saved["deeds"] = encode_values(StateRecord.save_list(deeds))
+	if not remarks.is_empty():
+		saved["remarks"] = encode_values(StateRecord.save_list(remarks))
 	return saved
 
 ## The fields the save leaves out: caches, change keys and where a load came from.
@@ -631,7 +640,7 @@ const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "militar
 	"houses", "realms", "loans", "promises", "caught", "hazards", "town_stock", "manor_works", "king_state", "couriers", "missives",
 	"knowledge", "source_trust", "claims", "agent_memory", "scout_log",
 	"event_state", "law_decree", "law_in_force", "day_resolution", "military_migration",
-	"territory_log", "world_log", "manor_log", "development_log", "army_group_log", "army_roster"]
+	"territory_log", "deeds", "remarks", "world_log", "manor_log", "development_log", "army_group_log", "army_roster"]
 
 ## The fields that hold objects of other classes; `fingerprints` and `copy` take each by its name.
 const OBJECTS: Array[String] = ["rng", "characters", "factions"]
@@ -861,6 +870,8 @@ static func from_dict(d: Dictionary) -> GameState:
 	if d.has("revolt"):
 		s.revolt = Revolt.new()
 		s.revolt.read(decode_values(d["revolt"]))
+	StateRecord.load_list(decode_values(d.get("deeds", [])), s.deeds)   # absent while empty, and from an earlier save
+	StateRecord.load_list(decode_values(d.get("remarks", [])), s.remarks)
 	StateRecord.load_table(whole(d.get("arcs", {})), s.arcs)   # absent from an earlier save
 	StateRecord.load_table(__without_bodies(decode_values(d.get("regiments", {}))), s.regiments)
 	Regiment.count_deserters(s, personnel["military_events"])

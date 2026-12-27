@@ -136,5 +136,5 @@ void fragment() {
 	EMISSION = lamp_color.rgb * lamp_energy * night_lamps * (1.0 - COLOR.a);
 	ALBEDO = c;
 	ROUGHNESS = roughness;
-	SPECULAR = 0.3;
+	SPECULAR = 0.0;
 }

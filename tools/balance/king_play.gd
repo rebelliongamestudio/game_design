@@ -145,7 +145,7 @@ func _init(data: DataRepository) -> void:
 
 ## One reign of `king` on `seed_value`, `months` long: {king, seed, months, start, month: a row for each month's
 ## end, year: {month: the fuller row at the end of each twelfth}, orders, battles, fights, men_lost, war, turns, why, minds, hosts, gold, events,
-## ending, missed, revolt (KingRevolt.record), rising, rose (KingRevolt.rise), state (a hash of the last state), error ("" or why it stopped)}.
+## ending, missed, revolt (KingRevolt.record), rising, rose (KingRevolt.rise), remarks (what the councillors said of his deeds: month, who, the deed, the words), state (a hash of the last state), error ("" or why it stopped)}.
 func play(king: String, seed_value: int, months: int) -> Dictionary:
 	__begin()
 	player.start(seed_value)
@@ -158,6 +158,7 @@ func play(king: String, seed_value: int, months: int) -> Dictionary:
 	out["error"] = __reign(king, months, out)
 	out.merge({"nudged_on": __nudged_on, "orders": __orders, "battles": __tally(), "fights": __fights, "men_lost": __men_lost, "war": __war, "turns": __turns, "events": __events,
 		"why": __why, "minds": __minds(), "hosts": __hosts, "ending": __ending, "missed": __missed, "revolt": KingRevolt.record(repo, __state()), "rose": __rose,
+		"remarks": __remarks(),
 		"state": JSON.stringify(__state().to_dict()).sha256_text().left(16)})
 	return out
 
@@ -206,6 +207,8 @@ func __reign(king: String, months: int, out: Dictionary) -> String:
 		if month == rising and __state().revolt == null:
 			player.run(&"fixture", [func(live: GameState) -> void: __rose = KingRevolt.rise(repo, live, nudge)])
 		__answer(rules)
+		if __state().day == 2:   # he hears his whole council every month
+			player.run(&"mark_matters_heard", [[], true])
 		__rule(rules)
 		var before := __figures()
 		var day := player.play_day()
@@ -277,6 +280,11 @@ static func move_columns(data: DataRepository, state: GameState, host: String, b
 		if column.order == ArmySystem.ORDER_GARRISON:
 			column.dest_x_m += step.x
 			column.dest_y_m += step.y
+
+
+func __remarks() -> Array:
+	return __state().remarks.map(func(said: Change.Entry) -> Array:
+		return [said.tick, said.source, said.about, Words.text(repo, __state(), said.reason)])
 
 
 func __state() -> GameState:

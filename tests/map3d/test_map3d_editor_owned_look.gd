@@ -20,7 +20,7 @@ const CODE_OWNED := {
 	# the river's screen px follow the window's scale; what it shares with the
 	# sea is the sea's (below); the camera's natural share
 	"water_river": ["px_per_dist", "min_px", "natural", "ripples",
-		"mouth_water", "sky", "nat_mouth", "lod_near_m", "lod_far_m"],
+		"mouth_water", "sky", "sky_high", "nat_mouth", "lod_near_m", "lod_far_m"],
 	# the deck's shape is generated from the Clouds node's own seed
 	"cloud_deck": ["shape"],
 	"cloud_shadow": ["shape"],
@@ -47,7 +47,7 @@ const CODE_OWNED := {
 		"max_view_m", "min_view_m"],
 }
 ## The river's water that IS the sea's: river parameter -> sea parameter.
-const RIVER_FROM_SEA := {"mouth_water": "sea_near", "sky": "sky", "nat_mouth": "nat_shallow",
+const RIVER_FROM_SEA := {"mouth_water": "sea_near", "sky": "sky", "sky_high": "sky_high", "nat_mouth": "nat_shallow",
 	"lod_near_m": "ripple_lod_near_m", "lod_far_m": "ripple_lod_far_m"}
 ## Uniforms set in code by prefix: a river's sea_* are the sea's own, copied
 ## from water_sea.tres and the pack by Map3DLayerRivers (SEA_WATER,

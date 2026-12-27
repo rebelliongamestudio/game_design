@@ -12,14 +12,15 @@ func _init(d: DataRepository) -> void:
 ## due never waits behind an ambient event nobody has heard: it takes that one's place, and the
 ## ambient one opens again in the first month that no beat is due.
 func roll(state: GameState) -> PendingEvent:
+	withdraw_settled(state)
 	var unheard := state.pending_event
 	if unheard != null and is_story(data, unheard.event_id):
 		return unheard
 	# chains first: due scheduled events fire regardless of the random roll.
 	var due := __take_due(state, unheard != null)
 	if due != null:
-		if __fire_due(due, state) != null and unheard != null:
-			EventState.edit_of(state).schedule(unheard.event_id, state.tick, unheard.note)
+		if __fire_due(due, state) != null:
+			__put_off(unheard, state)
 		return state.pending_event
 	if unheard != null:
 		return unheard
@@ -33,6 +34,30 @@ func roll(state: GameState) -> PendingEvent:
 		return null
 	var weights: Array = pool.map(func(event: StoryEvent) -> float: return event.weight)
 	return _fire(pool[state.rng.pick_weighted(weights)].event_id, state)
+
+## Takes back the ambient event that waits where its matter was settled before the king answered it, as a
+## petition's is once its demand is met or its faction over (__scene_of). Asked each month and after every order.
+func withdraw_settled(state: GameState) -> void:
+	var waits := PendingEvent.id_of(state.pending_event)
+	if waits != "" and not is_story(data, waits) and __scene_of(waits, state) == "":
+		state.pending_event = null
+
+
+## Opens `event_id` now, whatever its month and its trigger (DevOrders); null when none of its answers
+## can be given. An event that waited opens again in its turn.
+func open(event_id: String, state: GameState) -> PendingEvent:
+	var unheard := state.pending_event
+	var opened := _fire(event_id, state)
+	if opened != null:
+		__put_off(unheard, state)
+	return opened
+
+
+## An event that another took the place of, on the queue again; null for none.
+func __put_off(unheard: PendingEvent, state: GameState) -> void:
+	if unheard != null:
+		EventState.edit_of(state).schedule(unheard.event_id, state.tick, unheard.note)
+
 
 ## Whether `event_id` is a beat of the main story (StoryEvent.is_story).
 static func is_story(repo: DataRepository, event_id: String) -> bool:

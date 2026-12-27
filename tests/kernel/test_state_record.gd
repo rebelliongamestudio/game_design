@@ -127,6 +127,29 @@ func test_every_write_moves_the_change_key() -> void:
 	assert_ne(StateRecord.revision_of(table), key)
 
 
+func test_fields_taken_from_another_record_are_saved_as_it_saves_them() -> void:
+	var fields: Array[String] = ["name", "stores", "breach", "limit", "spare", "by_town"]
+	var rest := {"name": "b", "share": 0.25, "open": false, "stores": {}, "first": {"men": 9}, "row": []}
+	var held := rest.duplicate(true)
+	held["breach"] = 0
+	for pair: Array in [[_saved(), rest], [rest, _saved()], [held, _saved()], [_saved(), held]]:
+		var from := _camp(pair[0])
+		var to := _camp(pair[1])
+		var was := to.revision
+		to.take(from, fields)
+		var want: Dictionary = (pair[1] as Dictionary).duplicate(true)
+		for field in fields:
+			want.erase(field)
+			if (pair[0] as Dictionary).has(field):
+				want[field] = pair[0][field]
+		assert_eq(to.to_dict(), want)
+		assert_gt(to.revision, was, "a write")
+		from.stores["grain"] = [2]
+		if from.spare != null:
+			from.spare.men = 7
+		assert_eq(to.to_dict(), want, "nothing is shared")
+
+
 func test_a_shared_record_is_cloned_once_for_the_writer() -> void:
 	var c := _camp()
 	var mine := {"c": c}
