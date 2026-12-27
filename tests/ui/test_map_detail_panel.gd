@@ -18,6 +18,7 @@ func _grid_texts(p: MapDetailPanel) -> Array[String]:
 
 func test_a_town_gets_a_card() -> void:
 	session.run(&"start_campaign", [42])
+	give_model()
 	var p := _panel()
 	await wait_process_frames(1)
 	var realm := session.kernel.data.kingdoms[session.kernel.data.resolve_realm("player_realm")]

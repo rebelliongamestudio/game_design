@@ -1,0 +1,21 @@
+[gd_resource type="StyleBox" script_class="PaperStyle" format=3]
+
+[ext_resource type="Script" uid="uid://bc5sd3g0mtq6o" path="res://scripts/ui/table/paper_style.gd" id="paper"]
+[ext_resource type="Texture2D" path="res://assets/2D/ui/war_table/vellum.jpg" id="vellum"]
+
+[resource]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+script = ExtResource("paper")
+texture = ExtResource("vellum")
+tint = Color(0.98, 0.97, 0.94, 1)
+place = Vector2(0.12, 0.2)
+seed = 5
+tilt_deg = -0.4
+edge_px = 1.4
+rim_px = 8.0
+shadow_offset = Vector2(2, 5)
+shadow_alpha = 0.6
+shadow_soft = 3.0

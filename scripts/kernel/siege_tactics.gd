@@ -12,6 +12,8 @@ extends RefCounted
 ## The men who dig (SiegeMine).
 const MINE := "mine"
 const CUT_ORDER := ["engines", "ladders", MINE, "bombard", "blockade"]
+## What a realm has unlocked once its guns break a town's works (DevelopmentSystem.unlocked).
+const BREAKING_GUN := "bombard"
 
 
 ## The men unit `code` gives a siege of `town` today: its fit men less its
@@ -249,10 +251,12 @@ static func battery(repo: DataRepository, state: GameState, rec: Siege, built: i
 	return out
 
 
-## What one gun of `realm` knocks off the works of `town` in a day. Whether a realm's guns can break
-## a town's works is asked here and nowhere else: every realm's count as the bombard, which alone
-## breaks a citadel.
-static func gun_damage(repo: DataRepository, state: GameState, _realm: String, town: String) -> int:
+## What one gun of `realm` knocks off the works of `town` in a day: nothing until the realm has the
+## bombard (DevelopmentSystem.unlocked). Whether a realm's guns can break a town's works is asked here
+## and nowhere else.
+static func gun_damage(repo: DataRepository, state: GameState, realm: String, town: String) -> int:
+	if not BREAKING_GUN in DevelopmentSystem.unlocked(repo, state, realm):
+		return 0
 	return TownMilitia.works_rule(repo, state, town).gun_damage
 
 
@@ -265,7 +269,7 @@ static func batter(integrity: int, harm: int, repair: int) -> int:
 
 ## Record `id`'s engines and bombardment today (SiegeSystem.siege_day, after
 ## the plan, before the blockade). A town whose works neither guns nor engines harm
-## (siege_tactics.csv gun_damage and engine_damage 0: an open one) spends nothing. Else: the
+## (an open one; a citadel before a realm whose guns break nothing, gun_damage) spends nothing. Else: the
 ## engines men's work builds engines, where engines do harm (siege_engine_man_days each, siege_engine_gold paid on
 ## finishing — the crown's treasury, an AI record's leading host's plunder;
 ## short of it the work waits at one engine); the bombard men crew the

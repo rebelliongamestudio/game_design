@@ -39,7 +39,7 @@ func test_overlays_exist_after_the_menu_shows() -> void:
 	await wait_process_frames(3)
 	assert_false(r.overlays_are_ready(), "they come one per frame")
 	await wait_until(func() -> bool: return r.overlays_are_ready(), 5.0)
-	for o in [r.ledger_screen(), r.war_room_screen(), r.missive_screen(), r.laws_screen(),
+	for o in [r.ledger_screen(), r.war_room_screen(), r.missive_screen(), r.laws_screen(), r.learning_screen(),
 			r.report_popup(), r.info_screen(), r.bottom_bar(), r.news_ticker(), r.pause_menu(), r.fps_counter()]:
 		assert_not_null(o, "every overlay is made")
 	assert_false(r.bottom_bar().visible, "the bar stays off the title")

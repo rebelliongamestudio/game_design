@@ -7,6 +7,7 @@
     python3 assets/imagegen/install_map_art.py paintings  # B-xx -> assets/2D/paintings/estates/ (the manor card's painted estate)
     python3 assets/imagegen/install_map_art.py buildings  # H-xx -> assets/2D/icons/buildings/bld_<code>.png (slots and the build menu)
     python3 assets/imagegen/install_map_art.py goods_icons  # G-xx colour -> assets/2D/icons/goods/ (the manor card's output rows)
+    python3 assets/imagegen/install_map_art.py learning   # I-xx, G-45 -> assets/2D/icons/learning/<code>.png (the LEARNING page's sheets)
     python3 assets/imagegen/install_map_art.py compass    # I-73 -> assets/2D/ui/compass/compass.png
     python3 assets/imagegen/install_map_art.py arms       # A-xxx -> assets/2D/arms/<pack>/<key>.png (ARMS_PACK=id, default data/world/maps.csv's) (house and kingdom arms)
     python3 assets/imagegen/install_map_art.py army_paintings  # B-37..42 -> assets/2D/paintings/armies/<piece>.png (army card)
@@ -705,6 +706,16 @@ def install_goods_icons(size: int = GOODS_ICON_PX) -> int:
     return _install_icon_cutouts(codes, ROOT / "assets" / "2D" / "icons" / "goods", "%s.png", size)
 
 
+## The pictures on the LEARNING page's sheets: icons the game has already, drawn there at 68 design px, so
+## 68 x ~2.8 on the largest window -> 192 px.
+LEARNING_ICON_PX = 192
+
+
+def install_learning(size: int = LEARNING_ICON_PX) -> int:
+    codes = {r["art_id"]: r["code"] for r in csv.DictReader((HERE / "learning_art.csv").open(encoding="utf-8"))}
+    return _install_icon_cutouts(codes, ROOT / "assets" / "2D" / "icons" / "learning", "%s.png", size)
+
+
 ## House and kingdom arms (A-; arms_prompts.py, arms_art.csv).
 ## Cut out LOCALLY: [C-ARMS] asks for a plain ground and every shield is
 ## closed by its rim, so flooding the ground in from the render's edges stops
@@ -853,7 +864,7 @@ def main() -> int:
                 "ui": install_ui,
                 "war_tools": install_war_tools,
                 "paintings": install_paintings, "compass": install_compass,
-                "buildings": install_buildings, "goods_icons": install_goods_icons,
+                "buildings": install_buildings, "goods_icons": install_goods_icons, "learning": install_learning,
                 "arms": install_arms, "army_paintings": install_army_paintings,
                 "app_icon": install_app_icon, "events": install_events,
                 "courier_paintings": install_courier_paintings,

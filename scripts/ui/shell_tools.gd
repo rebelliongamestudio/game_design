@@ -1,6 +1,6 @@
 class_name ShellTools
 extends RefCounted
-## The tools over the map, one at a time: LEDGER, WAR ROOM, MISSIVE, LAWS and THE BOOKS,
+## The tools over the map, one at a time: LEDGER, WAR ROOM, MISSIVE, LAWS, LEARNING and THE BOOKS,
 ## each toggled through one door that is shut on the title and goes round the
 ## WAR ROOM's question when it has drafts; laid over the map panel, they put
 ## the others and the info screen away. GameShell makes one (`tools`) and keeps
@@ -34,10 +34,7 @@ func __door(retry: Callable) -> bool:
 func __step_aside_for(keep: Node) -> void:
 	if keep != host.missive_screen():
 		host.missive_screen().visible = false
-	if keep != host.laws_screen():
-		host.laws_screen().close()
-	if keep != host.books_screen():
-		host.books_screen().close()
+	shut_pages(keep)
 	host.info_screen().hide()
 	if keep != host.ledger_screen():
 		host.ledger_screen().close()
@@ -100,8 +97,7 @@ func leave_war_room(then: Callable) -> void:
 	if host.pause_menu() != null and host.pause_menu().visible:
 		host.toggle_pause_menu()
 	host.missive_screen().visible = false
-	host.laws_screen().close()
-	host.books_screen().close()
+	shut_pages()
 	host.war_room_screen().ask_leave(then)
 
 
@@ -270,34 +266,55 @@ func mark_seen_if_shown() -> void:
 ## closing the board returns to the easel.
 func open_missive_over_war_room(id: int) -> void:
 	host.info_screen().hide()
-	host.laws_screen().close()
-	host.books_screen().close()
+	shut_pages()
 	host.missive_screen().visible = true
 	host.missive_screen().set_top_inset(__top_bar_height())
 	host.missive_screen().select(id)
 
 
-## LAWS: the laws screen over the map,
-## a toggle like MISSIVE; the other overlays step aside. It holds no clock.
+## The pages that a bookmark opens over the map: LAWS, LEARNING and THE BOOKS. They hold no clock.
+func pages() -> Array[MapPage]:
+	return [host.laws_screen(), host.learning_screen(), host.books_screen()]
+
+
+## Shuts every page but `keep`.
+func shut_pages(keep: Node = null) -> void:
+	for page in pages():
+		if page != keep:
+			page.close()
+
+
 func toggle_laws() -> void:
-	if not __door(toggle_laws):
-		return
-	__step_aside_for(host.laws_screen())
-	if host.laws_screen().visible:
-		host.laws_screen().close()
-	else:
-		host.laws_screen().open()
+	__toggle_page(host.laws_screen())
 
 
-## THE BOOKS: the reference over the map, a toggle like LAWS. It holds no clock.
+func toggle_learning() -> void:
+	__toggle_page(host.learning_screen())
+
+
 func toggle_books() -> void:
-	if not __door(toggle_books):
+	__toggle_page(host.books_screen())
+
+
+## Opens or shuts `page` as MISSIVE is; the other tools step aside.
+func __toggle_page(page: MapPage) -> void:
+	if not __door(__toggle_page.bind(page)):
 		return
-	__step_aside_for(host.books_screen())
-	if host.books_screen().visible:
-		host.books_screen().close()
+	__step_aside_for(page)
+	if page.visible:
+		page.close()
 	else:
-		host.books_screen().open()
+		page.open()
+
+
+## The LEARNING tab's badge: how many choices wait for the king (Learnings.waiting).
+func refresh_learning_badge() -> void:
+	var state := host.session.kernel.state
+	if state == null or host.bottom_bar() == null:
+		return
+	var waiting := Learnings.waiting(host.session.kernel.data, state)
+	if waiting != host.bottom_bar().badge("LEARNING"):
+		host.bottom_bar().set_badge("LEARNING", waiting)
 
 
 ## Show on map: the view looks at the letter's place and
