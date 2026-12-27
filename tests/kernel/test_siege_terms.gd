@@ -75,7 +75,7 @@ func test_half_the_food_or_a_breach_opens_it_to_a_garrison_that_leaves_armed() -
 	assert_eq(_answer(_offer("captive")), "siege.terms.no.hard", "a breach alone makes no captives")
 
 
-func test_an_open_town_goes_only_where_a_storm_is_as_good_as_won() -> void:
+func test_an_open_town_has_no_walls_to_lose() -> void:
 	siege = CrownSiege.new("town")
 	repo = siege.repo
 	state = siege.state
@@ -83,10 +83,9 @@ func test_an_open_town_goes_only_where_a_storm_is_as_good_as_won() -> void:
 	siege.besiege([siege.near, siege.far])
 	siege.until_open()
 	_feed(1000)
-	repo.balance["siege_terms_odds_permille"] = 0
-	assert_eq(_answer(_offer("armed")), "siege.terms.no.fight", "it has no wall to lose")
-	repo.balance["siege_terms_open"] = 400
-	assert_eq(_answer(_offer("armed")), "")
+	assert_eq(_answer(_offer("armed")), "siege.terms.no.bread")
+	_feed(300)
+	assert_eq(_answer(_offer("armed")), "", "hunger moves it as any other")
 
 
 func test_captivity_only_when_nearly_starving() -> void:

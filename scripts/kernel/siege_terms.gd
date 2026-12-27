@@ -4,7 +4,7 @@ extends RefCounted
 ## answers and why, the days it waits for a relief, and the day its gates open.
 ##
 ## A town hears of terms only once it has come to something: its walls are broken, or a good part of
-## its food is gone and nobody comes to its help; of captivity only when it is nearly starving
+## its food is gone and nobody comes to its help (an open town has no walls to lose: only hunger); of captivity only when it is nearly starving
 ## (data/battle/siege_terms.csv). Then it weighs them in points (`weigh`, balance.csv siege_terms_*),
 ## with no dice: a town of the crown's by its commander, where its laws let him, or by the king
 ## himself if he is in it. While an agreement stands nobody storms, batters or mends; the ways stay
@@ -34,7 +34,7 @@ static func objection(repo: DataRepository, state: GameState, id: String, offer:
 	milder.garrison = SiegeOffer.ARMED
 	if offer.garrison != SiegeOffer.ARMED and __takes(repo, state, id, milder, relief):
 		return Msg.make("siege.terms.no.hard")
-	if __walls_stand(repo, state, rec) and food_permille(repo, state, rec) > repo.siege_terms[SiegeOffer.ARMED].food_permille:
+	if not rec.breach and food_permille(repo, state, rec) > repo.siege_terms[SiegeOffer.ARMED].food_permille:
 		return Msg.make("siege.terms.no.walls" if rec.integrity >= 1000 else "siege.terms.no.bread")
 	return Msg.make("siege.terms.no.relief" if relief else "siege.terms.no.fight")
 
@@ -43,22 +43,18 @@ static func objection(repo: DataRepository, state: GameState, id: String, offer:
 static func __takes(repo: DataRepository, state: GameState, id: String, offer: SiegeOffer, relief: bool) -> bool:
 	var rec: Siege = state.sieges[id]
 	var rule := repo.siege_terms[offer.garrison]
-	var broken := rule.breach_opens and not __walls_stand(repo, state, rec)
+	var broken := rule.breach_opens and rec.breach
 	var hungry := food_permille(repo, state, rec) <= rule.food_permille and (not relief or offer.respite > 0)
 	return (broken or hungry) and weigh(repo, state, id, offer, relief) >= rule.demand
 
 
-static func __walls_stand(repo: DataRepository, state: GameState, rec: Siege) -> bool:
-	return TownWalls.is_fortified(repo, state, rec.town) and not rec.breach
-
-
-## The points that speak for taking `offer`: the walls, broken or never built, the hunger, the men's hearts, the odds of a storm,
+## The points that speak for taking `offer`: the broken walls, the hunger, the men's hearts, the odds of a storm,
 ## a relief on its way, and what the terms promise.
 @warning_ignore("integer_division")  # whole points
 static func weigh(repo: DataRepository, state: GameState, id: String, offer: SiegeOffer, relief: bool) -> int:
 	var rec: Siege = state.sieges[id]
 	var points := int(repo.bal("siege_terms_walls")) * (1000 - rec.standing_integrity()) / 1000 \
-		if TownWalls.is_fortified(repo, state, rec.town) else int(repo.bal("siege_terms_open"))
+		if TownWalls.is_fortified(repo, state, rec.town) else 0
 	points += int(repo.bal("siege_terms_hunger")) * (1000 - food_permille(repo, state, rec)) / 1000
 	points += int(repo.bal("siege_terms_per_morale")) * (100 - SiegeBlockade.mean_morale(repo, state, rec.town))
 	points += int(repo.bal("siege_terms_odds_permille")) * (SiegeStorm.odds(repo, state, id) - 500) / 1000

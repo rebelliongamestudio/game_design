@@ -2,7 +2,7 @@ class_name WarSiegeOrders
 extends VBoxContainer
 ## The siege's block on the docked folio of a unit that lies before an enemy town (SiegePage): how it
 ## stands, the men's work with a figure each and what it buys, the orders to divide the men so, to storm
-## and to lift the siege, and the terms the town can be offered. What the player has set but not sent is kept while the days go by.
+## and to lift the siege; in place of the work, on a click, the terms the town can be offered. What the player has set but not sent is kept while the days go by.
 ## Its look is scenes/war_room/war_siege_orders.tscn.
 
 ## This view's session: the nearest provider above it (Session.of).
@@ -18,6 +18,8 @@ var session: Session
 @onready var _storm: Button = %Storm
 @onready var _lift: Button = %Lift
 @onready var _quote: Label = %SiegeQuote
+@onready var _buttons: HFlowContainer = %SiegeButtons
+@onready var _open_terms: Button = %OpenTerms
 @onready var _terms: VBoxContainer = %Terms
 @onready var _speaks: Label = %Speaks
 @onready var _garrison: OptionButton = %Garrison
@@ -41,6 +43,8 @@ func _ready() -> void:
 	_divide.pressed.connect(func() -> void: __send(__plan()))
 	_storm.pressed.connect(func() -> void: __send(SiegePage.storm_quote(__data(), __state(), _town)))
 	_lift.pressed.connect(func() -> void: __send(SiegePage.lift_quote(__data(), __state(), _town)))
+	_open_terms.pressed.connect(__turn.bind(true))
+	(%CloseTerms as Button).pressed.connect(__turn.bind(false))
 	_offer_terms.pressed.connect(func() -> void: __send(__terms_order()))
 	for pick: OptionButton in [_garrison, _town_fate, _respite]:
 		pick.item_selected.connect(func(_i: int) -> void: __price_terms())
@@ -69,6 +73,7 @@ func show_for(code: String) -> bool:
 	var page := SiegePage.of(__data(), __state(), code)
 	var town := page.town if page != null else ""
 	if town != _town:
+		__turn(false)
 		_set.clear()
 		_gold.set_value_no_signal(0)
 		for pick: OptionButton in [_garrison, _town_fate, _respite]:
@@ -103,10 +108,19 @@ func __lay(page: SiegePage) -> void:
 	__price()
 
 
+## Shows the terms, or the men's work.
+func __turn(to_terms: bool) -> void:
+	_terms.visible = to_terms
+	for part: Control in [_works, _idle, _buttons, _quote]:
+		part.visible = not to_terms
+
+
 ## What speaks for terms, and what can be offered: how the garrison leaves, the town's fate, the days it may
 ## wait for help, and gold.
 func __lay_terms(page: SiegePage) -> void:
-	_terms.visible = not page.terms.is_empty()
+	_open_terms.disabled = page.terms.is_empty()   # a town that has agreed is offered nothing more
+	if _open_terms.disabled:
+		__turn(false)
 	_speaks.text = " ".join(page.terms.map(__words))
 	__fill(_garrison, [[SiegeOffer.ARMED, __say("ui.war.siege.terms_armed")], [SiegeOffer.UNARMED, __say("ui.war.siege.terms_unarmed")],
 		[SiegeOffer.CAPTIVE, __say("ui.war.siege.terms_captive")]])

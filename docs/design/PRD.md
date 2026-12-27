@@ -87,7 +87,7 @@ The prologue can be played from the coronation to its close, or to the loss of t
 |---|---|---|
 | Candidates for the seats a revolt empties, and what an empty seat costs | CS-1.1, CS-4.1 | #1766 |
 | The chapter's close waits for the end of the revolt's war; how often a king wins that war | CH-2, FS-3 | #1232 |
-| A besieged town's terms, mining (with EV-36), ladders and breach on the map | Step 8 | #1336 |
+| Mining before a besieged town (with EV-36), ladders and breach on the map | Step 8 | #1336 |
 | The aftermath of the invasion names what was prepared | RD-2 | #1765 |
 | The story read through as reigns play it | Step 9 | #1763 |
 | The pictures of Acts II and III, the revolt's among them | AR-2 | #1639 |

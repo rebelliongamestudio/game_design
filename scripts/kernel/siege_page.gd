@@ -52,6 +52,8 @@ static func of(repo: DataRepository, state: GameState, code: String) -> SiegePag
 	page.most_gold = SiegeTerms.most_gold(repo, state, rec.town)
 	page.respite_days = int(repo.bal("siege_terms_respite_days"))
 	page.may_sack = SiegeOrders.plunders(repo, state, rec.town)
+	if rec.terms != null and rec.terms.waits():
+		page.riding.append(Msg.make("siege.page.terms_wait"))
 	for courier in state.couriers:
 		for order in courier.orders:
 			if order is CourierOrder.SiegePlan and order.town == rec.town:

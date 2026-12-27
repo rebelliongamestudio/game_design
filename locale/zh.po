@@ -23715,13 +23715,16 @@ msgid "siege.page.terms_off"
 msgstr "上一次的约定已经作废：{reason}。"
 
 msgid "siege.page.terms_open"
-msgstr "它没有城墙。等它看清守不住强攻，就愿意听听条件。"
+msgstr "它没有城墙可失，只有断粮才能让它谈条件。"
 
 msgid "siege.page.terms_refused"
 msgstr "{days_as_days}前它拒绝了我们的条件：{reason}。"
 
 msgid "siege.page.terms_shut"
 msgstr "它的城墙仍在，但粮食已运不进去：今天是围城第 {day} 天。城墙不破，只有断粮才能让它谈条件。"
+
+msgid "siege.page.terms_wait"
+msgstr "条件已送入城中，今日之内便有答复。"
 
 msgid "siege.reason.liberated"
 msgstr "光复：{by}从{occupier}手中夺回{town}"
@@ -25834,6 +25837,9 @@ msgstr "如此分派"
 msgid "ui.scene.war_room.war_siege_orders.siegebuttons.lift.text"
 msgstr "撤围"
 
+msgid "ui.scene.war_room.war_siege_orders.siegebuttons.openterms.text"
+msgstr "开城的条件"
+
 msgid "ui.scene.war_room.war_siege_orders.siegebuttons.storm.text"
 msgstr "强攻城镇"
 
@@ -25858,11 +25864,14 @@ msgstr "何时开城"
 msgid "ui.scene.war_room.war_siege_orders.terms.clauses.townfate.tooltip_text"
 msgstr "如何对待城镇"
 
-msgid "ui.scene.war_room.war_siege_orders.terms.offerterms.text"
-msgstr "提出这些条件"
-
 msgid "ui.scene.war_room.war_siege_orders.terms.speaks.text"
 msgstr "它的城墙仍在。城墙不破，只有断粮才能让它谈条件。"
+
+msgid "ui.scene.war_room.war_siege_orders.terms.termsbuttons.closeterms.text"
+msgstr "回到兵力分派"
+
+msgid "ui.scene.war_room.war_siege_orders.terms.termsbuttons.offerterms.text"
+msgstr "提出这些条件"
 
 msgid "ui.scene.war_room.war_siege_orders.terms.termsquote.text"
 msgstr "归档 2 金 + 信使 3 金。信使到达后生效。"

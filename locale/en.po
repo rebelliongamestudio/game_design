@@ -24435,13 +24435,16 @@ msgid "siege.page.terms_off"
 msgstr "The last agreement with it is off: {reason}."
 
 msgid "siege.page.terms_open"
-msgstr "It has no walls, so it will hear terms once it sees that a storm would take it."
+msgstr "It has no walls to lose, so only hunger moves it to terms."
 
 msgid "siege.page.terms_refused"
 msgstr "It last refused our terms because {reason} ({days_as_days} ago)."
 
 msgid "siege.page.terms_shut"
 msgstr "Its walls stand, but no food reaches it: this is day {day} of the siege. While its walls stand, only hunger moves it to terms."
+
+msgid "siege.page.terms_wait"
+msgstr "The town has our terms and answers before the day is out."
 
 msgid "siege.reason.liberated"
 msgstr "liberated: {by} retook {town} from {occupier}"
@@ -26623,6 +26626,9 @@ msgstr "Divide the men so"
 msgid "ui.scene.war_room.war_siege_orders.siegebuttons.lift.text"
 msgstr "Lift the siege"
 
+msgid "ui.scene.war_room.war_siege_orders.siegebuttons.openterms.text"
+msgstr "Terms for the town"
+
 msgid "ui.scene.war_room.war_siege_orders.siegebuttons.storm.text"
 msgstr "Storm the town"
 
@@ -26647,11 +26653,14 @@ msgstr "When the gates open"
 msgid "ui.scene.war_room.war_siege_orders.terms.clauses.townfate.tooltip_text"
 msgstr "What becomes of the town"
 
-msgid "ui.scene.war_room.war_siege_orders.terms.offerterms.text"
-msgstr "Offer these terms"
-
 msgid "ui.scene.war_room.war_siege_orders.terms.speaks.text"
 msgstr "Its walls stand. While they do, only hunger moves it to terms."
+
+msgid "ui.scene.war_room.war_siege_orders.terms.termsbuttons.closeterms.text"
+msgstr "Back to the men's work"
+
+msgid "ui.scene.war_room.war_siege_orders.terms.termsbuttons.offerterms.text"
+msgstr "Offer these terms"
 
 msgid "ui.scene.war_room.war_siege_orders.terms.termsquote.text"
 msgstr "2 gold filing + 3 gold courier. Takes effect when the courier arrives."
