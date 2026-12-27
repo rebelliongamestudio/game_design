@@ -172,7 +172,7 @@ def machines(names, groups):
     owner = {path: name for name, path in reversed(row)}  # a script of two categories runs once
     row = [(name, path) for name, path in row if owner[path] == name]
     total = sum(suite_seconds(path) for _, path in row)
-    share = total / max(1, math.ceil(total / MACHINE_SECONDS))
+    share = total / max(1, math.ceil(total / MACHINE_SECONDS)) or 1  # scripts of no time at all
     stretches, before = {}, 0.0
     for name, path in row:
         middle = before + suite_seconds(path) / 2
