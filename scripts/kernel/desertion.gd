@@ -13,9 +13,10 @@ static func _is_fleet(repo: DataRepository, state: GameState, code: String) -> b
 
 
 ## How many of the four lines hold: morale and training under their marks, the
-## days in hand at or under the supply mark, and pay owed for
+## days in hand at or under the supply mark (unless it was brought its whole ration
+## today, `fed`), and pay owed for
 ## army_unpaid_desert_months or more. 0 for a unit that eats nothing.
-static func conditions(repo: DataRepository, state: GameState, code: String) -> int:
+static func conditions(repo: DataRepository, state: GameState, code: String, fed := false) -> int:
 	var entry: Regiment = state.regiments.get(code)
 	var reg := Units.row(repo, code, state)
 	if entry == null or reg == null:
@@ -28,7 +29,7 @@ static func conditions(repo: DataRepository, state: GameState, code: String) -> 
 		n += 1
 	if entry.training < int(repo.bal("desert_training")):
 		n += 1
-	if ArmyStores.days_in_hand(entry.supplies, use) <= int(repo.bal("desert_supply_days")):
+	if not fed and ArmyStores.days_in_hand(entry.supplies, use) <= int(repo.bal("desert_supply_days")):
 		n += 1
 	if entry.house_service.owed_months >= int(repo.bal("army_unpaid_desert_months")):
 		n += 1
@@ -48,14 +49,14 @@ static func total(state: GameState, code: String) -> int:
 
 ## A day's release and fractional carry commit together; even a zero-loss
 ## day consumes its cursor. Repeating it cannot build up another fraction.
-static func daily_loss(repo: DataRepository, state: GameState, code: String) -> int:
+static func daily_loss(repo: DataRepository, state: GameState, code: String, fed := false) -> int:
 	var entry: Regiment = state.regiments.get(code)
 	if _is_fleet(repo, state, code) or entry == null or not state.military_rosters.has(code):
 		return 0
 	var today := state.absolute_day()
 	if entry.desertion.desert_day == today:
 		return 0
-	var n := conditions(repo, state, code)
+	var n := conditions(repo, state, code, fed)
 	var fit := ArmySystem.fit_count(repo, state, code)
 	if n == 0 or fit <= 0:
 		Regiment.edit_of(state, code).desertion.desert_day = today

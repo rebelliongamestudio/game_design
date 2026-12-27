@@ -488,7 +488,7 @@ func _measure(plain_label: String) -> float:
 ## --speeds: every stop at each speed of the clock; the highest p95 of all rows.
 func _measure_speeds() -> float:
 	__watch_the_draw()
-	print("script: input to the draw; draw: submitting it and any wait for the GPU; day: the hour of the day the frame ended at, and whether it was settling")
+	print("script: input to the draw; draw: submitting it and any wait for the GPU; day: the hour of the day the frame ended at, and whether it was settling; stood: frames in which the pieces waited at the day's end for it to settle")
 	var worst := 0.0
 	for i in _speeds.size():
 		for stop: Array in STOPS:
@@ -504,8 +504,9 @@ func _measure_play(label: String) -> float:
 	var frames := (await _frames_of(WARM + _frames, _stir)).slice(WARM)
 	var ms := PackedFloat64Array(frames.map(func(f: Dictionary) -> float: return f["ms"]))
 	var p95 := _percentile(ms, 0.95)
-	print("%-24s median %6.2f ms  mean %6.2f ms  p95 %6.2f ms  over %.1f ms %d of %d  %s" % [label, _median(ms), _mean(ms), p95, SLOW_MS,
-		Array(ms).filter(func(m: float) -> bool: return m > SLOW_MS).size(), ms.size(), _on_screen()])
+	var stood := frames.filter(func(f: Dictionary) -> bool: return f["settling"] > 0.0 and f["hour"] >= 1.0).size()
+	print("%-24s median %6.2f ms  mean %6.2f ms  p95 %6.2f ms  over %.1f ms %d of %d  stood %d  %s" % [label, _median(ms), _mean(ms), p95, SLOW_MS,
+		Array(ms).filter(func(m: float) -> bool: return m > SLOW_MS).size(), ms.size(), stood, _on_screen()])
 	var highest := func(key: String) -> int: return int(frames.map(func(f: Dictionary) -> float: return f[key]).max())
 	_rows.append([str(get_window().size.x) + "x" + str(get_window().size.y), _tier, label, _median(ms), _mean(ms), p95,
 		highest.call("calls"), highest.call("prims")])

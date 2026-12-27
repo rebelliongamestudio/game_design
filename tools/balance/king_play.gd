@@ -35,6 +35,11 @@ extends RefCounted
 ##             as leave WAGES_KEPT months of wages in hand
 ##   castellan the mason and the warden in one: walls, and his own regiments behind the nearest
 ##
+## And two are the steward with one more way to meet the main host, from the day it gathers in its camp:
+##
+##   hirer     hires a company of foot, and sends it away once no main host is left in the field
+##   raiser    raises a regiment as strong, of the same arm, from the crown's own people
+##
 ## And one knows how a revolt is won:
 ##
 ##   captain   the soldier; while lords are in arms against him he besieges the town they muster at, with every
@@ -63,10 +68,10 @@ const RandomOrders := preload("res://tools/random_orders.gd")
 const KingRevolt := preload("res://tools/balance/king_revolt.gd")
 
 const KINGS: Array[String] = ["quiet", "steward", "builder", "soldier", "gentle", "hard", "random", "mended"]
-const PROBES: Array[String] = ["dumper", "warden", "asker", "almoner", "mason", "castellan", "captain"]
-const ANSWERS := {"dumper": "cheapest", "warden": "cheapest", "asker": "cheapest", "almoner": "cheapest", "mason": "cheapest", "castellan": "cheapest", "captain": "aggressive", "quiet": "cheapest", "steward": "cheapest", "builder": "cheapest", "soldier": "aggressive",
+const PROBES: Array[String] = ["dumper", "warden", "asker", "almoner", "mason", "castellan", "captain", "hirer", "raiser"]
+const ANSWERS := {"dumper": "cheapest", "warden": "cheapest", "asker": "cheapest", "almoner": "cheapest", "mason": "cheapest", "castellan": "cheapest", "captain": "aggressive", "hirer": "cheapest", "raiser": "cheapest", "quiet": "cheapest", "steward": "cheapest", "builder": "cheapest", "soldier": "aggressive",
 	"gentle": "gentle", "hard": "aggressive"}
-const MARCHERS: Array[String] = ["steward", "soldier", "gentle", "hard", "warden", "castellan", "captain"]
+const MARCHERS: Array[String] = ["steward", "soldier", "gentle", "hard", "warden", "castellan", "captain", "hirer", "raiser"]
 const FIGURES: Array[String] = ["treasury", "grain", "legitimacy", "unrest", "peasant_contentment"]
 const PURSES: Array[String] = ["lord_gold", "lord_civil", "strategic"]
 
@@ -79,6 +84,8 @@ const MENDED_MONTH := 13
 const WAR_EVERY := 5           ## days between two looks at the war
 const WAIT_DAYS := 30          ## how long he keeps the houses waiting to be strong enough
 const RECRUITS := 1000         ## the men of a regiment the soldier raises
+const COMPANY := "ravens"      ## whom the hirer hires
+const COMPANY_ARM := "heavy_infantry"
 const WAGES_KEPT := 2          ## months of wages he keeps in hand
 const TOGETHER_M := 20000      ## within this of one of them, regiments stand together: an army camps that wide round a town
 const FED_DAYS := 15           ## days in hand under which a regiment whose supply line fails is given another
@@ -111,6 +118,7 @@ var __battles := {}    ## battle id -> "won", "lost" or "drawn"
 var __fights: Array = []  ## each battle that was fought out, as __count_battle tells it
 var __men_lost := {"dead": 0, "captured": 0, "killed": 0}
 var __war := {"too_weak": 0, "gathering": 0, "striking": 0}  ## how his looks at a war ended
+var __raised := false  ## whether the raiser has his regiment
 var __afield := {}     ## the regiments he has sent out and not yet called home
 ## Days times regiments of his in the field: "afield" all of them, "hungry" under army_supply_low_days, "empty" with
 ## nothing to eat, and the empty by the state of their supply line ("none" for no line).
@@ -137,11 +145,11 @@ func _init(data: DataRepository) -> void:
 
 ## One reign of `king` on `seed_value`, `months` long: {king, seed, months, start, month: a row for each month's
 ## end, year: {month: the fuller row at the end of each twelfth}, orders, battles, fights, men_lost, war, turns, why, minds, hosts, gold, events,
-## ending, missed, revolt (KingRevolt.record), rising, rose (KingRevolt.rise), state (a hash of the last state), error ("" or why it stopped)}.
+## ending, missed, revolt (KingRevolt.record), rising, rose (KingRevolt.rise), remarks (what the councillors said of his deeds: month, who, the deed, the words), state (a hash of the last state), error ("" or why it stopped)}.
 func play(king: String, seed_value: int, months: int) -> Dictionary:
 	__begin()
 	player.start(seed_value)
-	if king in ["steward", "mended"]:   # they live by the council's proposals, the whole reign
+	if king in ["steward", "mended", "hirer", "raiser"]:   # they live by the council's proposals, the whole reign
 		player.run(&"keep_council_phase", [CouncilPhase.GUIDED])
 	player.run(&"next_tick")   # the opening month, as GameRoot opens it
 	__random = RandomOrders.new(repo, seed_value * 7919)
@@ -150,6 +158,7 @@ func play(king: String, seed_value: int, months: int) -> Dictionary:
 	out["error"] = __reign(king, months, out)
 	out.merge({"nudged_on": __nudged_on, "orders": __orders, "battles": __tally(), "fights": __fights, "men_lost": __men_lost, "war": __war, "turns": __turns, "events": __events,
 		"why": __why, "minds": __minds(), "hosts": __hosts, "ending": __ending, "missed": __missed, "revolt": KingRevolt.record(repo, __state()), "rose": __rose,
+		"remarks": __remarks(),
 		"state": JSON.stringify(__state().to_dict()).sha256_text().left(16)})
 	return out
 
@@ -198,6 +207,8 @@ func __reign(king: String, months: int, out: Dictionary) -> String:
 		if month == rising and __state().revolt == null:
 			player.run(&"fixture", [func(live: GameState) -> void: __rose = KingRevolt.rise(repo, live, nudge)])
 		__answer(rules)
+		if __state().day == 2:   # he hears his whole council every month
+			player.run(&"mark_matters_heard", [[], true])
 		__rule(rules)
 		var before := __figures()
 		var day := player.play_day()
@@ -231,6 +242,7 @@ func __begin() -> void:
 	__fights = []
 	__men_lost = {"dead": 0, "captured": 0, "killed": 0}
 	__war = {"too_weak": 0, "gathering": 0, "striking": 0}
+	__raised = false
 	__afield = {}
 	__food = {"afield": 0, "hungry": 0, "empty": 0, "line": {}}
 	__deserters = {}
@@ -270,6 +282,11 @@ static func move_columns(data: DataRepository, state: GameState, host: String, b
 			column.dest_y_m += step.y
 
 
+func __remarks() -> Array:
+	return __state().remarks.map(func(said: Change.Entry) -> Array:
+		return [said.tick, said.source, said.about, Words.text(repo, __state(), said.reason)])
+
+
 func __state() -> GameState:
 	return player.state()
 
@@ -295,7 +312,7 @@ func __rule(king: String) -> void:
 		if not king in ["quiet", "warden", "asker", "almoner", "mason", "castellan"]:
 			__heed_the_pay()
 		match king:
-			"steward": __take_advice()
+			"steward", "hirer", "raiser": __take_advice()
 			"builder": __build(GoodsFactor.a_month(repo, __state()))
 			"dumper": __build(GoodsFactor.barns(repo, __state()))
 			"soldier", "captain": __raise()
@@ -307,9 +324,13 @@ func __rule(king: String) -> void:
 	if king in MARCHERS:
 		__feed()
 	if s.absolute_day() % WAR_EVERY == 0:
+		if king == "hirer":
+			__hire()
+		elif king == "raiser" and __main_host_stands() and not __raised:
+			__raised = __raise(COMPANY_ARM, repo.companies[COMPANY].men)
 		if king in MARCHERS:
 			__rest_the_broken()
-		if king in ["steward", "gentle", "hard"]:
+		if king in ["steward", "gentle", "hard", "hirer", "raiser"]:
 			__defend()
 		elif king == "soldier" or king == "captain" and not __besiege_the_seat():
 			__attack()
@@ -468,22 +489,37 @@ func __decree(law: String, value: String) -> void:
 
 # ---- his wars ----------------------------------------------------------
 
-## A new regiment of foot in the first town that can raise it, while the wages stay in hand.
-func __raise() -> void:
+## Whether a main host stands in its camp or in the field, on no way home.
+func __main_host_stands() -> bool:
+	return HostMind.hosts_in(repo, __state(), RaidHost.ROLE_MAIN).any(func(host: String) -> bool:
+		return not __state().ai_hosts[host].mode in HostMind.HOMEWARD and not ArmySystem.live_regiments(repo, __state(), host).is_empty())
+
+
+## A company while a main host stands, none when it is over.
+func __hire() -> void:
+	var stands := __main_host_stands()
+	var order := ActionRequest.make(Companies.HIRE, {"company": COMPANY}) if stands else ActionRequest.make(Companies.DISMISS, {})
+	if stands == (Companies.serving(__state()) == "") and __may(order):
+		__order(order)
+
+
+## A new regiment of `arm` in the first town that can raise it, while the wages stay in hand. Whether he raised one.
+func __raise(arm := "infantry", men := RECRUITS) -> bool:
 	var s := __state()
-	var free := RecruitmentSystem.available_commanders(repo, s, "infantry")
+	var free := RecruitmentSystem.available_commanders(repo, s, arm)
 	if free.is_empty():
-		return
+		return false
 	for town: String in TownStores.realm_towns(repo, s):
 		var form := {"request_id": "raise %d %s" % [s.absolute_day(), town], "mode": RecruitmentProject.Request.NEW,
-			"arm": "infantry", "unit_code": "", "commander_id": free[0], "noble_permille": 0,
-			"source_population_field": WorldField.PEOPLE[0], "total": RECRUITS,
+			"arm": arm, "unit_code": "", "commander_id": free[0], "noble_permille": 0,
+			"source_population_field": WorldField.PEOPLE[0], "total": men,
 			"source_province": repo.burgs[town].province_code, "assembly_town": town}
 		var offer := RecruitmentSystem.quote(repo, s, RecruitmentProject.Request.of(form))
 		if Msg.is_ok(offer.error):
 			if s.metrics["treasury"] - offer.gold >= WAGES_KEPT * ArmyPay.month_bill(repo, s):
-				__order(ActionRequest.make("ARMY_RECRUIT", form))
-			return
+				return __order(ActionRequest.make("ARMY_RECRUIT", form))
+			return false
+	return false
 
 
 ## The king's regiments against the main host that makes for a town or holds it, or home.

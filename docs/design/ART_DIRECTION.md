@@ -90,8 +90,9 @@ The aesthetic principles, distilled from past rulings. Each is a judgement about
   cold blue-white steel reads as chalk. One piece carries one material edge to edge.
 - **Colour a little richer than true, never lighter.** Warmth and variety stay
   inside one palette; a shade that turns pink, chalky or garish is outside it.
-  The one exception is a map figure's tunic, lighter and richer than its cloth so
-  the sides are found from afar; it stops where it would still pass for dyed wool.
+  A map figure's tunic is richer than its cloth, so the sides are found from afar,
+  and deeper, because the map's daylight pales a light dye to pink. By day it must
+  still pass for dyed wool.
 
 ## Readability at the scale it is played
 - **Judge at the zoom the game is played at.** A detail, a motion or a mark
@@ -210,7 +211,9 @@ The aesthetic principles, distilled from past rulings. Each is a judgement about
   A torch is held in the fist; a gun crew, with both hands on the gun, leaves it to the commander.
   One warm pool a unit, and never a fire for a foe the crown does not see.
 - **Time of day is a light, never a filter.** The hour changes the lamp and the
-  sky that fills the shadows, not the painted colours of the land.
+  sky that fills the shadows, not the painted colours of the land. A shadow is lit from
+  two sides, the sky's colour from above and the ground's from below, so that what
+  lies in it keeps its own colour and its relief.
 - **Only what burns gives light.** Water, roads and clouds are seen by the sun
   or the moon like the ground beside them; what glows by itself at night, other
   than a window or a fire, is a mistake.

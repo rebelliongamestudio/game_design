@@ -161,7 +161,7 @@ static func __of_faction(repo: DataRepository, state: GameState, faction: String
 				if not told.known:
 					out.append(Move.new(int(line["tick"]), told.said()))
 			"join", "leave", "found":
-				if String(line["who"]) != repo.factions[faction].leader:   # it is his from the first
+				if String(line["who"]) != FactionSystem.leader_of(repo, state, faction):   # it is his from the first
 					out.append(Move.new(int(line["tick"]), told.said()))
 			"commit":
 				var once := [line["tick"], line["reason"]]

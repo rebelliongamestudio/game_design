@@ -178,6 +178,12 @@ msgstr "{place}之战第 {day} 天：{outcome}；攻方{attacker_lower}，守方
 msgid "army.personnel.called_to_council"
 msgstr "指挥官应召入议事会任职"
 
+msgid "army.personnel.company_came"
+msgstr "{company}开始为王室效力"
+
+msgid "army.personnel.company_left"
+msgstr "{company}不再为王室效力"
+
 msgid "army.personnel.desertion"
 msgstr "逃亡为民：{regiment}"
 
@@ -1209,6 +1215,9 @@ msgstr[0] "还有 {n} 天"
 msgid "card.army.fleet_of"
 msgstr "{kingdom}的舰队"
 
+msgid "card.army.for_hire"
+msgstr "雇佣兵 · 每月 {gold} 金"
+
 msgid "card.army.in_hand"
 msgid_plural "card.army.in_hand"
 msgstr[0] "可支撑 {n} 天"
@@ -1851,6 +1860,9 @@ msgstr "王室"
 msgid "card.tip.area"
 msgstr "面积 — {area} {unit}²"
 
+msgid "card.tip.army_company"
+msgstr "雇来的兵：听你号令，无论驻在哪里，军饷都是普通士兵的三倍。连续两个月领不足饷，他们就走。"
+
 msgid "card.tip.arrives"
 msgid_plural "card.tip.arrives"
 msgstr[0] "按沿途地面与天气，{n} 天后抵达，已计入仍在传令途中的信使 — 晴天时此处（{ground_lower}）每天 {km} 公里"
@@ -2108,8 +2120,23 @@ msgstr "就地取食（依法）"
 msgid "conduct.stripped_bare"
 msgstr "{province}已被搜刮一空，任何军队都无法在此取食。"
 
+msgid "council.faction.crown_rights.label"
+msgstr "王权派"
+
 msgid "council.faction.half_brother.label"
 msgstr "公爵党"
+
+msgid "council.faction.lords_burden.label"
+msgstr "反关税派"
+
+msgid "council.faction.old_liberties.label"
+msgstr "旧权派"
+
+msgid "council.faction.war_weary.label"
+msgstr "主和派"
+
+msgid "council.faction_leverage.crown_rights.always.label"
+msgstr "宫廷里还有别人也这么想"
 
 msgid "council.faction_leverage.half_brother.held_char_aymer.label"
 msgstr "公爵的儿子在你手里"
@@ -2134,6 +2161,15 @@ msgstr "领主们已得到所求"
 
 msgid "council.faction_leverage.half_brother.flag_tomas_retired.label"
 msgstr "公爵闲居自家庄园，要人登门去见"
+
+msgid "council.faction_leverage.lords_burden.always.label"
+msgstr "宫廷里还有别人也这么想"
+
+msgid "council.faction_leverage.old_liberties.always.label"
+msgstr "宫廷里还有别人也这么想"
+
+msgid "council.faction_leverage.war_weary.always.label"
+msgstr "宫廷里还有别人也这么想"
 
 msgid "council.faction_stage.conspiracy.label"
 msgstr "密谋"
@@ -2431,6 +2467,69 @@ msgstr "陛下。我尽量装作没有料到。"
 
 msgid "council.template.debate_upheld.wrathful.0.text"
 msgstr "好。话说清楚了，我也不必更大声。"
+
+msgid "council.template.deed_battle_lost_marshal.any.0.text"
+msgstr "在{place}我们折了{dead}人。再点兵，先从没去过的村子点。"
+
+msgid "council.template.deed_battle_lost_marshal.any.1.text"
+msgstr "{place}那一仗的名册还在我这里。划掉的名字有{dead}个。"
+
+msgid "council.template.deed_battle_lost_steward.any.0.text"
+msgstr "{place}那仗{dead}人没回来。一到春耕就看得出来。"
+
+msgid "council.template.deed_battle_lost_steward.any.1.text"
+msgstr "{place}那一仗没回来的人，有的欠税还挂在我账上。我没划。"
+
+msgid "council.template.deed_battle_won_marshal.any.0.text"
+msgstr "{place}那一仗，老兵见了新来的就讲。"
+
+msgid "council.template.deed_battle_won_marshal.any.1.text"
+msgstr "打过{place}的人往队里一站，旁边的新兵腰就直了。"
+
+msgid "council.template.deed_battle_won_spymaster.any.0.text"
+msgstr "酒馆里还在讲{place}那一仗。已经讲成一个打十个了。"
+
+msgid "council.template.deed_battle_won_spymaster.any.1.text"
+msgstr "{place}那一仗有两首歌了。谁是统领，两首唱的不一样。"
+
+msgid "council.template.deed_exiled_own_seat.any.0.text"
+msgstr "从前这种事是{character}办的。"
+
+msgid "council.template.deed_exiled_spymaster.any.0.text"
+msgstr "{character}有信来。不是写给您的。"
+
+msgid "council.template.deed_exiled_spymaster.any.1.text"
+msgstr "{character}在花钱打听宫里的事。眼下出价不高。"
+
+msgid "council.template.deed_imprisoned_spymaster.any.0.text"
+msgstr "有人在打听{character}还在不在牢里。我没答。"
+
+msgid "council.template.deed_imprisoned_spymaster.any.1.text"
+msgstr "{character}又要纸了。给了几张，我让人数过。"
+
+msgid "council.template.deed_land_gained_chaplain.any.0.text"
+msgstr "{place}的教堂还在替旧主祷告。我没去拦。"
+
+msgid "council.template.deed_land_gained_steward.any.0.text"
+msgstr "{place}的人还是照旧主的日子来交税。我由着他们。"
+
+msgid "council.template.deed_land_gained_steward.any.1.text"
+msgstr "{place}量粮用的还是他们自己的斗，比我们的大。我没提。"
+
+msgid "council.template.deed_land_lost_chancellor.any.0.text"
+msgstr "{place}的税册我还留着。哪天收回来，省得重写。"
+
+msgid "council.template.deed_land_lost_chancellor.any.1.text"
+msgstr "{place}的人还往我这里递状子。我照收。"
+
+msgid "council.template.deed_land_lost_steward.any.0.text"
+msgstr "{place}那几页是空的。我没有撕。"
+
+msgid "council.template.deed_wax_stopped_chaplain.any.0.text"
+msgstr "十七座修道院里，有一座如今点的是油灯。没人写信来说是哪一座。"
+
+msgid "council.template.deed_wax_stopped_steward.any.0.text"
+msgstr "赶车的来问过那四十磅蜡。我说没有货要装。"
 
 msgid "council.template.event_c0_01_hear.any.0.text"
 msgstr "各部大臣依次发言，最后一位说得比他原本打算的还要久。Malvern 勋爵没有称赞，但他向后靠在了椅背上。"
@@ -3695,6 +3794,42 @@ msgstr "你提出为俘虏付赎金。两个宫廷花了一整个冬天，写着
 msgid "council.template.event_ev_30_refuse.any.0.text"
 msgstr "你没有答复就打发走了传令官。此事了结，元帅却记在心里。"
 
+msgid "council.template.event_ev_37_books.any.0.text"
+msgstr "你叫人把账本搬来。账本装了四筐，有些页还淋过雨。这得做上一个月，当场就有人动手了。你早就留意到，正在算账的人是不跟邻座说话的。"
+
+msgid "council.template.event_ev_37_grant.any.0.text"
+msgstr "你签了字。封蜡还是软的，就有人问，这件事由谁去告诉军队。文书出门比进门快得多。没有人说往后就不打仗了，只不过从今天起，打仗得排在布商后面。"
+
+msgid "council.template.event_ev_37_refuse.any.0.text"
+msgstr "你说，军队是国王的事。文书一声不响地被收了回去，在桌沿上磕齐，塞进袖子里，没写字的一面朝外。它没有被撕掉。这场会余下的时间里，你发觉自己一直在听它的响动。"
+
+msgid "council.template.event_ev_38_grant.any.0.text"
+msgstr "你吩咐法官从严。单子从正中对折，左边那一列盖在右边那一列上，有那么一会儿，好像样样东西都回了原处。不出这个星期，绳匠就把价目送来了。"
+
+msgid "council.template.event_ev_38_read.any.0.text"
+msgstr "你派人到各处市场上宣读法律。人们停下来听，很久没有人跟他们说过了，不少人回家的脚步比来时快。这不是他们要的。不过大家看得出，这也不是什么都没有。"
+
+msgid "council.template.event_ev_38_refuse.any.0.text"
+msgstr "你说，你不会照着单子让人怕你。这句话说得漂亮，你看见有人把它记在了心里。单子又卷了起来。你注意到，最底下还留着一点空白。"
+
+msgid "council.template.event_ev_39_gates.any.0.text"
+msgstr "你开放了王室的关口，别人的照旧。路从那边走的人得了点好处，他的邻居一点也没有，到了傍晚，这两位已经不站在一起了。守关人的工钱由你自己的钱箱出。"
+
+msgid "council.template.event_ev_39_grant.any.0.text"
+msgstr "你把关税降了下来。既然人都在，奶酪就切开了，大家一致认为没有什么特别的味道。账本里不知哪一栏短了一截，没有人主动说那本来该是谁的晚饭。"
+
+msgid "council.template.event_ev_39_refuse.any.0.text"
+msgstr "你说，那些车还拉得动。斧头放回篮子里，蓝布盖在上面。奶酪带着签子留在了桌上。没有人愿意吃它，也没有人愿意当那个把它拿走的人。"
+
+msgid "council.template.event_ev_40_grant.any.0.text"
+msgstr "你吩咐法官从宽。那本书要用两只手才合得上。合书的书记官习惯地用拇指顺着书页的边缘抹下去，发觉你在看，就把手背到了身后。"
+
+msgid "council.template.event_ev_40_oath.any.0.text"
+msgstr "你把手按在书上，念了那些话。那是旧时的说法，你绊了一下，正好在国王答应听人说话的那个地方。没有人笑。它没有给你添上任何一条你本来不必守的约束，他们回家的时候，却像是收到了一份礼。"
+
+msgid "council.template.event_ev_40_refuse.any.0.text"
+msgstr "你说，王室爱压哪里就压哪里。没有人争辩。书又用布包好，扎上了绳子。你注意到，这一回它没有放回原来收着的地方。"
+
 msgid "council.template.event_war_01_blame.any.0.text"
 msgstr "元帅当着整个议会的面听完，什么也没有说。其他人庆幸不是自己；但谁也不会忘记，那本来可能是自己。"
 
@@ -4761,6 +4896,12 @@ msgstr "强夺庄园"
 
 msgid "data.action.manor_sell.label"
 msgstr "卖出庄园"
+
+msgid "data.action.mercenary_dismiss.label"
+msgstr "遣走雇来的佣兵团"
+
+msgid "data.action.mercenary_hire.label"
+msgstr "雇一个佣兵团"
 
 msgid "data.action.prisoner_propose.label"
 msgstr "提议战俘处置方案"
@@ -11383,6 +11524,12 @@ msgstr "全国最好的证据拿去发了军饷"
 msgid "data.chapter_choice.war_05.spend.label"
 msgstr "拆开封蜡，拿它来付军饷"
 
+msgid "data.company.ravens.label"
+msgstr "渡鸦团"
+
+msgid "data.company.white_lances.label"
+msgstr "白枪骑团"
+
 msgid "data.councillor.char_chancellor.display_name"
 msgstr "Aldwin Reeve"
 
@@ -12072,6 +12219,78 @@ msgstr "怠慢了传令官"
 
 msgid "data.event_choice.ev_30.refuse.label"
 msgstr "不予答复，打发走传令官"
+
+msgid "data.event_choice.ev_37.books.effects.1"
+msgstr "国王让他们查了军队的账"
+
+msgid "data.event_choice.ev_37.books.label"
+msgstr "让他们去查军队的账"
+
+msgid "data.event_choice.ev_37.grant.effects.1"
+msgstr "国王准了请愿"
+
+msgid "data.event_choice.ev_37.grant.label"
+msgstr "把特许状发给行会"
+
+msgid "data.event_choice.ev_37.refuse.effects.0"
+msgstr "国王驳回了请愿"
+
+msgid "data.event_choice.ev_37.refuse.label"
+msgstr "军队是国王的事"
+
+msgid "data.event_choice.ev_38.grant.effects.1"
+msgstr "国王准了请愿"
+
+msgid "data.event_choice.ev_38.grant.label"
+msgstr "法官要严：定到四"
+
+msgid "data.event_choice.ev_38.read.effects.1"
+msgstr "国王派人宣读了法律"
+
+msgid "data.event_choice.ev_38.read.label"
+msgstr "在每个市场上宣读法律"
+
+msgid "data.event_choice.ev_38.refuse.effects.0"
+msgstr "国王驳回了请愿"
+
+msgid "data.event_choice.ev_38.refuse.label"
+msgstr "我不会照着单子让人怕我"
+
+msgid "data.event_choice.ev_39.gates.effects.1"
+msgstr "国王开放了自己的关口"
+
+msgid "data.event_choice.ev_39.gates.label"
+msgstr "王室自己的关口免他们一年"
+
+msgid "data.event_choice.ev_39.grant.effects.1"
+msgstr "国王准了请愿"
+
+msgid "data.event_choice.ev_39.grant.label"
+msgstr "把关税降到一"
+
+msgid "data.event_choice.ev_39.refuse.effects.0"
+msgstr "国王驳回了请愿"
+
+msgid "data.event_choice.ev_39.refuse.label"
+msgstr "那些车还拉得动"
+
+msgid "data.event_choice.ev_40.grant.effects.1"
+msgstr "国王准了请愿"
+
+msgid "data.event_choice.ev_40.grant.label"
+msgstr "法官要宽：定到二"
+
+msgid "data.event_choice.ev_40.oath.effects.0"
+msgstr "国王把旧誓又发了一遍"
+
+msgid "data.event_choice.ev_40.oath.label"
+msgstr "当着他们的面，把旧誓再发一遍"
+
+msgid "data.event_choice.ev_40.refuse.effects.0"
+msgstr "国王驳回了请愿"
+
+msgid "data.event_choice.ev_40.refuse.label"
+msgstr "王室爱压哪里就压哪里"
 
 msgid "data.flow.supply_line.label"
 msgstr "补给线"
@@ -16720,6 +16939,9 @@ msgstr "未知"
 msgid "diplomacy.stance.vassal"
 msgstr "附庸"
 
+msgid "faction.reason.alone"
+msgstr "再没有人站在领头的人身边"
+
 msgid "faction.reason.bought"
 msgstr "被 {gold} 金收买"
 
@@ -16750,8 +16972,14 @@ msgstr "已离开宫廷"
 msgid "faction.reason.half_is_nothing"
 msgstr "只给了一半，而他们要的不是一半"
 
+msgid "faction.reason.has_it"
+msgstr "要的东西已经到手"
+
 msgid "faction.reason.leaderless"
 msgstr "再没有人领头"
+
+msgid "faction.reason.made_peace"
+msgstr "领头的人已同国王和解"
 
 msgid "faction.reason.rose"
 msgstr "起兵反对王室"
@@ -16764,6 +16992,9 @@ msgstr "势力足以再进一步"
 
 msgid "faction.reason.weaker"
 msgstr "跟着他的人太少，他只好退了一步"
+
+msgid "faction.reason.went_over"
+msgstr "如今站到另一派那边去了"
 
 msgid "goods.factor.barns_empty"
 msgstr "经纪现在用 {price} 金买 100 金的{pool}物资：你先前卖给他的货，他已经全部转手。卖给他的越多，他出价越低。他每月转手 {month} 金的货。"
@@ -17781,6 +18012,12 @@ msgstr "一份战报送到国王手中。"
 msgid "letter.battle_spoils_at"
 msgstr "在{place}收缴战利品"
 
+msgid "letter.company.left"
+msgstr "“两个月里，你用着我们的剑，我们只拿到你的空话。剑，我们带走了。”"
+
+msgid "letter.company.unpaid"
+msgstr "“我的人从不赊账打仗。{date}结束前把欠饷付清，不然你只会看到我们拔营后的空地。”"
+
 msgid "letter.cut_off.goes_round"
 msgstr "{regiment}回乡途中在{place}受阻：{foe}挡住了去路。该部正设法绕过敌军，继续回乡。"
 
@@ -17948,6 +18185,15 @@ msgstr "购自无主城镇（单位）"
 
 msgid "letter.label.broke"
 msgstr "溃散"
+
+msgid "letter.label.company_men"
+msgstr "人数"
+
+msgid "letter.label.company_month"
+msgstr "每月军饷（金）"
+
+msgid "letter.label.company_owed"
+msgstr "王室欠他们的军饷（金）"
 
 msgid "letter.label.conduct_crown_answers"
 msgstr "王室名声"
@@ -18567,6 +18813,15 @@ msgstr "查账 — {Flow}"
 
 msgid "letter.title.bond"
 msgstr "Louthton 之约"
+
+msgid "letter.title.company_came"
+msgstr "{company}到了"
+
+msgid "letter.title.company_left"
+msgstr "{company}因欠饷离开了"
+
+msgid "letter.title.company_unpaid"
+msgstr "还欠着{company}的军饷"
 
 msgid "letter.title.conduct"
 msgstr "元帅的报告"
@@ -19583,6 +19838,18 @@ msgstr "操练的是全军，不只这一个团。军队素质增加 {quality}�
 msgid "order.army.drill.label"
 msgstr "操练全军 · {gold}金，{goods} 战略物资"
 
+msgid "order.company.dismiss"
+msgstr "遣走他们 — {gold} 金，结清到今天的军饷"
+
+msgid "order.company.dismiss_short"
+msgstr "遣走他们 · {gold} 金"
+
+msgid "order.company.hire"
+msgstr "{company}：{arm}，{men} 人。先付 {gold} 金，{days} 天后到达王都，此后每月 {month} 金。"
+
+msgid "order.company.hire_short"
+msgstr "雇佣 · {gold} 金"
+
 msgid "order.foe.attack.hint"
 msgstr "只要看得见它就一路追去，追上便交战。"
 
@@ -19726,6 +19993,30 @@ msgstr "{reason}（无限期）。"
 
 msgid "order.refused.commander_promised_until"
 msgstr "{reason}（至绝对第 {day} 天，含当天）。"
+
+msgid "order.refused.company_engaged"
+msgstr "{company}正在交战或守在被围的城里，走不了"
+
+msgid "order.refused.company_gold"
+msgstr "国库付不起{company}的钱（{gold} 金）"
+
+msgid "order.refused.company_no_men"
+msgstr "{company}凑不齐人手，来不了"
+
+msgid "order.refused.company_no_way_in"
+msgstr "{town}被围或失守时，雇佣兵进不来"
+
+msgid "order.refused.company_none"
+msgstr "境内没有你雇的佣兵团"
+
+msgid "order.refused.company_serving"
+msgstr "{company}正为你效力，或已在路上。同一时间只能雇一个佣兵团"
+
+msgid "order.refused.company_was_unpaid"
+msgstr "{company}上次没领到军饷就走了，不肯再来"
+
+msgid "order.refused.company_yours"
+msgstr "已在为你效力，或正在路上"
 
 msgid "order.refused.cooldown"
 msgstr "“{action_lower}”为时过早：{tick}之前不能再下此令"
@@ -19937,6 +20228,9 @@ msgstr "眼下不能请这个人出任{seat_lower}"
 msgid "order.refused.no_debate"
 msgstr "议会中没有等你裁决的争执"
 
+msgid "order.refused.no_such_company"
+msgstr "没有这个佣兵团"
+
 msgid "order.refused.no_such_faction"
 msgstr "你不知道有这样一个党派：{named}"
 
@@ -19984,6 +20278,9 @@ msgstr "眼下没有王室军团白白驻在外面"
 
 msgid "order.refused.own_gold_low"
 msgstr "{house}家族的钱袋里只有 {have} 金"
+
+msgid "order.refused.recruit_company"
+msgstr "佣兵团不收本国的新兵"
 
 msgid "order.refused.recruit_house_regard"
 msgstr "{house}家族对你的好感不够，不许你在{province}征兵。"
@@ -20952,6 +21249,19 @@ msgstr "携补给凭令前往{town}"
 
 msgid "outcome.carry.warrant"
 msgstr "携战场军令：{kind_lower}"
+
+msgid "outcome.company.dismissed"
+msgstr "{company}领清军饷，离开了"
+
+msgid "outcome.company.hired"
+msgid_plural "outcome.company.hired"
+msgstr[0] "{company}将在 {n} 天后到达王都"
+
+msgid "outcome.company.paid_down"
+msgstr "{company}的定金"
+
+msgid "outcome.company.paid_off"
+msgstr "{company}到今天的军饷"
 
 msgid "outcome.council.books_in_order"
 msgstr "{flow_lower}的账目清楚无误"
@@ -22312,6 +22622,9 @@ msgstr "无法募兵：{why}"
 msgid "ui.recruit.final_unit"
 msgstr "成军后：平民 {commoners} · 贵族士兵 {nobles} · 统领 {commander}"
 
+msgid "ui.recruit.hired"
+msgstr "已雇下{company}"
+
 msgid "ui.recruit.new_unit"
 msgstr "组建新部队"
 
@@ -22629,6 +22942,9 @@ msgstr "付清并开始集结"
 
 msgid "ui.scene.panels.army_recruitment_panel.frame.col.head.title.text"
 msgstr "募兵与补员"
+
+msgid "ui.scene.panels.army_recruitment_panel.frame.col.scroll.body.companiestitle.text"
+msgstr "雇佣兵"
 
 msgid "ui.scene.panels.army_recruitment_panel.frame.col.scroll.body.fields.armlabel.text"
 msgstr "兵种"

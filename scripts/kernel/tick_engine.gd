@@ -37,10 +37,20 @@ var __in_parts: DayResolution = null
 var __piece := 0
 ## Every province's wealth rate is worked out in that many pieces of the month's end.
 const WEALTH_SHARES := 4
+## As many columns walk their substep in one part of the day, and as many roads are laid in one: a
+## few milliseconds, whatever the number on the march.
+const COLUMNS_A_PART := 12
+const ROADS_A_PART := 2
 ## What one piece of the month's end leaves for the next: the month split by purse, and the wealth
 ## rates so far. Empty between days: a day in parts always ends before anything else is asked.
 var __month_split: RealmEconomy.PurseSplit = null
 var __wealth_rates := {}
+## What the day's supply leaves for the rest of the day.
+var __supply := SupplyToday.new()
+## The march of the substep under way (ArmyMarch.march_columns), null between two, and the roads the
+## day's last substep has still to lay (ArmyMarch.lay_roads).
+var __march: MarchStep = null
+var __roads_due: Dictionary[String, bool] = {}
 
 func _init(d: DataRepository) -> void:
 	data = d
@@ -97,6 +107,8 @@ func resolve_day(state: GameState, close_month := false, parts := 0) -> Day:
 		return __run_phases(state, parts)   # what opens a day is not run again between its parts
 	__in_parts = null
 	__piece = 0
+	__march = null
+	__roads_due.clear()
 	# Where a fresh day starts, before anything moves: kept in the day's own
 	# journal, so the day's news (works crossing a milestone, the
 	# letters that came) is measured from it even across a pause and a save.
@@ -139,6 +151,7 @@ func __run_phases(state: GameState, parts: int) -> Day:
 		if not outcome.is_ok():
 			return Day.stopped(outcome.error)
 		if outcome.status == Progress.BLOCKED:
+			ArmyMarch.lay_roads(data, state, __roads_due, __roads_due.size())   # what waits on the king is saved and shown
 			return Day.blocked(state.day_resolution)
 		if outcome.status != Progress.RUNNING:
 			var today := DayResolution.edit_of(state)
@@ -301,16 +314,17 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			return __run_pieces([
 				func() -> void:
 					day_supply = SupplyLines.set_out_events(day_couriers)
-					day_supply.append_array(SupplyLines.day_step(data, state)),
+					__supply = SupplyToday.new()
+					day_supply.append_array(SupplyLines.day_step(data, state, __supply)),
 				func() -> void:
 					ArmyStores.eat_day(data, state)
 					EnemyHostMarch.eat_day(data, state),
-				func() -> void: ArmyStores.hunger_day(data, state),
+				func() -> void: ArmyStores.hunger_day(data, state, __supply),
 				func() -> void:
-					day_conduct = ArmyConduct.day_step(data, state)
+					day_conduct = ArmyConduct.day_step(data, state, __supply)
 					RecruitmentSystem.step_day(data, state),
 				func() -> void:
-					day_supply.append_array(SupplyLines.warn_day(data, state))
+					day_supply.append_array(SupplyLines.warn_day(data, state, __supply))
 					var today := DayResolution.edit_of(state)
 					today.journal.supply = day_supply.duplicate(true)
 					today.journal.conduct = day_conduct.duplicate(true),
@@ -323,6 +337,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 				func() -> void: ArmyPay.step_day(data, state),
 				func() -> void: HouseLevies.step_day(data, state),
 				func() -> void: ArmyPay.unpaid_leave(data, state),
+				func() -> void: Companies.step_day(data, state),
 				func() -> void: Revolts.step_day(data, state),
 			], in_parts)
 		"REPORTS":
@@ -361,6 +376,8 @@ func __run_pieces(pieces: Array[Callable], in_parts: bool) -> Progress:
 func _resolve_battles(state: GameState, in_parts := false) -> Progress:
 	while state.day_resolution.substep_index < state.day_resolution.substep_count:
 		if state.day_resolution.battle_step == "":
+			if not __march_on(state, in_parts):
+				return Progress.new(Progress.RUNNING)
 			__open_substep(state)
 		if state.day_resolution.protocol_version == 3:
 			for battle_id in state.day_resolution.substep_battle_ids:
@@ -398,13 +415,33 @@ func _resolve_battles(state: GameState, in_parts := false) -> Progress:
 	return Progress.new()
 
 
-## A substep up to its contacts: the columns and the king go their way, the hosts arrive, and
-## who has met whom is found.
+## The columns' share of the substep; whether they have all walked it. With `in_parts` COLUMNS_A_PART
+## of them a call: with more on the march, what follows (__open_substep) has a part of its own. After
+## the day's last the roads of those that were sent another way are laid.
+func __march_on(state: GameState, in_parts: bool) -> bool:
+	var today := DayResolution.edit_of(state)
+	if __march == null:
+		__march = ArmyMarch.begin_step(data, state, today.substep_count, today.substep_index, today.march_entries, __roads_due)
+	__march.columns = today.march_entries   # taken to write anew in each part
+	var some := COLUMNS_A_PART if in_parts else __march.codes.size()
+	var last := today.substep_index == today.substep_count - 1
+	if not __march.is_over():
+		ArmyMarch.march_columns(data, state, __march, some)
+		if in_parts and (__march.codes.size() > some or (last and not __roads_due.is_empty())):
+			return false
+	if last and not __roads_due.is_empty():
+		ArmyMarch.lay_roads(data, state, __roads_due, ROADS_A_PART if in_parts else __roads_due.size())
+		return not in_parts
+	return true
+
+
+## The rest of a substep up to its contacts, once its columns have walked: the king goes his way, the
+## hosts arrive, and who has met whom is found.
 func __open_substep(state: GameState) -> void:
 	var today := DayResolution.edit_of(state)
 	var index := today.substep_index
-	var arrivals := ArmyMarch.untold_arrivals(data, state,
-		ArmyMarch.march_day_saved(data, state, today.substep_count, index, today.march_entries))
+	var arrivals := ArmyMarch.untold_arrivals(data, state, __march.arrived)
+	__march = null
 	DayResolution.edit_of(state).journal.arrivals.append_array(arrivals)
 	ArmyGround.reconcile(data, state)
 	CampLaws.reconcile(data, state)
@@ -607,19 +644,20 @@ func _after_battles(state: GameState) -> void:
 	# refill their garrisons, the wagons roll, before the host eats.
 	# a supply warrant a courier delivered today sets its wagons out: said first
 	day_supply = SupplyLines.set_out_events(day_couriers)
-	day_supply.append_array(SupplyLines.day_step(data, state))
+	__supply = SupplyToday.new()
+	day_supply.append_array(SupplyLines.day_step(data, state, __supply))
 	# The host eats a day of its month.
 	ArmyStores.eat_day(data, state)
 	EnemyHostMarch.eat_day(data, state)
 	# A hungry host loses heart every day.
-	ArmyStores.hunger_day(data, state)
+	ArmyStores.hunger_day(data, state, __supply)
 	# Living off the land and desertion: after the meal, so the warnings below
 	# read what foraging left.
-	day_conduct = ArmyConduct.day_step(data, state)
+	day_conduct = ArmyConduct.day_step(data, state, __supply)
 	# Assembly completes at the day-end; the new unit first acts tomorrow.
 	RecruitmentSystem.step_day(data, state)
 	# The day's supply warnings, read off what the host has left after eating.
-	day_supply.append_array(SupplyLines.warn_day(data, state))
+	day_supply.append_array(SupplyLines.warn_day(data, state, __supply))
 	# The month's economy is computed a bucket a day.
 	RealmEconomy.step_day(data, state)
 	HouseMen.step_day(data, state)
@@ -630,6 +668,7 @@ func _after_battles(state: GameState) -> void:
 	HouseLevies.step_day(data, state)
 	# a house's unpaid regiment held by a battle goes home the day it is free
 	ArmyPay.unpaid_leave(data, state)
+	Companies.step_day(data, state)
 	Revolts.step_day(data, state)
 	# day_supply holds all of the day's supply news now
 	ArmyLetters.file(data, state, day_supply + day_conduct)
@@ -732,7 +771,8 @@ func __month_pieces(state: GameState) -> Array[Callable]:
 		func() -> void:
 			ArmyPay.settle_month(data, state)
 			ArmyPay.settle_arrears(data, state)
-			ArmySystem.settle_month(data, state),   # wounded return, morale drifts toward what the stores just refilled allow, training grows
+			Companies.settle_month(data, state)
+			ArmySystem.settle_month(data, state, __supply),   # wounded return, morale drifts toward what the stores just refilled allow, training grows
 		func() -> void: __month_houses(state, last_month_report),
 		func() -> void: __month_laws(state, last_month_report),
 		func() -> void: __month_supply(state),
@@ -871,7 +911,9 @@ func __month_turn(state: GameState, r: TickReport) -> void:
 	# After the month's opinions have moved, before the council's matter is chosen; the new
 	# tie first, since a faction holds together by its members' ties.
 	r.relationship_deltas.append_array(CourtTies.settle_month(data, state))
+	FactionFounding.end_spent(data, state)
 	FactionCourse.settle_month(data, state)
+	FactionFounding.settle_month(data, state)
 	ChapterArcs.settle_month(data, state)
 	Bond.open_month(data, state)
 	r.concerns = ConcernScanner.today(state, data, r)
@@ -880,6 +922,7 @@ func __month_turn(state: GameState, r: TickReport) -> void:
 		MissiveLog.add(data, state, steward_letter)
 	r.suggestions = suggestions.generate(state, r.concerns, r.income("treasury"))
 	SuggestionGenerator.remember(state, r.suggestions)
+	Remarks.settle_month(data, state, r)
 	r.event = events.roll(state)
 	MilitaryRoster.forget_spent(state)
 	r.purses = Purses.close_month(state)

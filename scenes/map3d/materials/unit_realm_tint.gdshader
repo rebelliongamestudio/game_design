@@ -29,6 +29,7 @@ void fragment() {
 	ALBEDO = realm_tint.rgb * clamp(shade, 0.0, shade_max);
 	vec4 mr = texture(mr_atlas, UV);
 	ROUGHNESS = max(mr.g, cloth_roughness);
+	SPECULAR = 0.0;
 	METALLIC = 0.0;
 	NORMAL_MAP = texture(normal_atlas, UV).rgb;
 	ALPHA = texture(tunic_mask, UV).r;

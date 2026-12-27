@@ -15,12 +15,13 @@ static func army_card(repo: DataRepository, code: String, state: GameState = nul
 	var r: Unit = Units.row(repo, code, state)
 	if r == null:
 		return null
-	var label := r.label
+	var company := Companies.of_unit(repo, state, code)
+	var label: Variant = company.named() if company != null else r.label
 	var kingdom := r.kingdom_code
 	var naval := r.is_naval
 	var province := ArmyTerrain.province_of(repo, state, r)
 	var total := ArmySystem.headcount(repo, r)
-	var card := FactCard.Army.new("army", code, label, kingdom, label)
+	var card := FactCard.Army.new("army", code, label, kingdom, r.label)
 	card.subtitle = Msg.make("card.army.fleet_of" if naval else "card.army.regiment_of", {"kingdom": kingdom})
 	card.piece = Units.piece_of(repo, r)
 	card.ask = Msg.make("card.ask.army_state", {"name": label})
@@ -110,8 +111,8 @@ static func army_card(repo: DataRepository, code: String, state: GameState = nul
 					text = Msg.make("card.supply.riding", {"n": days})
 					tip = Msg.make("card.supply.riding_tip", {"town": from, "n": days})
 				SupplyLines.FLOWING:
-					var fee := SupplyLines.gold_words(SupplyLines.day_fee_milli(repo, state, code, road.town,
-						road.rate, road.length_km))
+					var fee := SupplyLines.gold_words(SupplyLines.day_fee_milli(repo, state, code,
+						road.rate, road.length_km, road.loss_permille))
 					@warning_ignore("integer_division")
 					var lost := road.loss_permille / 10
 					text = Msg.make("card.supply.from", {"town": from})   # the rate and the fee are the tooltip's (no 1.0× on the card)
@@ -134,7 +135,7 @@ static func army_card(repo: DataRepository, code: String, state: GameState = nul
 			card.stats.append(FactCard.Stat.new("army_morale", Msg.make("card.of_hundred", {"count": st.morale}), Msg.make("card.tip.morale", {"morale": st.morale})))
 		else:
 			# the stores' band (data/army/army_morale_bands.csv) is what morale is heading by
-			var band := ArmyStores.morale_band(repo, ArmyStores.supply_score(repo, st.supplies, use))
+			var band := ArmyStores.morale_band(repo, SupplyLines.heart_score(repo, state, code, st.supplies, use))
 			card.stats.append(FactCard.Stat.new("army_morale", Msg.make("card.of_hundred", {"count": st.morale}),
 				Msg.make("army.card.morale_tip", {"morale": st.morale, "band": band})))
 		var back := ArmySystem.wound_recovery(repo, ArmySystem.wounded_count(repo, state, code))
@@ -195,6 +196,10 @@ static func __say_house(card: FactCard.Army, repo: DataRepository, state: GameSt
 			or Units.is_naval(repo, code, state) \
 			or ArmySystem.realm_of(repo, code, state) != repo.resolve_realm("player_realm"):
 		return
+	var company := Companies.of_unit(repo, state, code)
+	if company != null:
+		__say_company(card, repo, company, state)
+		return
 	var family := HouseMen.house_of(repo, state, code)
 	if family == MapManors.crown(state):
 		card.stats.push_front(FactCard.Stat.new("army_house", Msg.make("card.the_crown"), Msg.make("card.tip.army_crown"), "army_house"))
@@ -206,3 +211,14 @@ static func __say_house(card: FactCard.Army, repo: DataRepository, state: GameSt
 	var summon := OrderOffer.make(CourierOrder.Summons.ACTION, {"house": family, "regiments": [code]}, Msg.make("card.order.summon"))
 	ActionSystem.check_offers([summon], repo, state)
 	card.actions.append(summon)
+
+
+## A hired company: its name for whose it is, what it costs a month, and the order that sends it away.
+static func __say_company(card: FactCard.Army, repo: DataRepository, company: CompanyRule, state: GameState) -> void:
+	var month: ArmyPay.Upkeep = ArmyPay.month_of_each(repo, state).get(card.code)
+	card.stats.push_front(FactCard.Stat.new("army_house",
+		Msg.make("card.army.for_hire", {"gold": Msg.grouped(month.here if month != null else 0)}), Msg.make("card.tip.army_company"), "army_house"))
+	var farewell := Companies.farewell(repo, state, card.code)
+	if farewell != null:
+		ActionSystem.check_offers([farewell], repo, state)
+		card.actions.append(farewell)
