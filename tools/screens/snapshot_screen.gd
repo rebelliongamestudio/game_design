@@ -305,6 +305,7 @@ var _supply_front_before := false   # --supply-front-before: the same line left 
 ## --supply-cut garrison|host|unseen (with --screen root): a regiment's supply road is cut by an enemy
 ## garrison, by a column of the main host, or by one the crown has not seen; the day's step finds it and
 ## the Marshal writes. Prints the regiment and the place, for --regiment, --look3d and the letter.
+## --supply-cut FILE.json: a save in which a road is cut, as it was played.
 var _supply_cut := ""
 var _shot_frame := 40
 ## The Missive board and spies, all with --screen root:
@@ -324,7 +325,7 @@ var _spy_menu_only := false
 ## after it, as the player would; then the clock stops.
 var _play_days := -1
 ## --missives COL, once the play is done: a real click on the MISSIVE tab,
-## then on the first letter of column COL; --show-on-map then presses the
+## then on the first letter of column COL, or on the first whose note holds TEXT (COL:TEXT); --show-on-map then presses the
 ## desk's Show on map.
 var _missives := ""
 var _show_on_map := false
@@ -1546,6 +1547,11 @@ func _lay_supply_front() -> void:
 ## stays at its town and the regiment stands beyond it; a column of the host stands on the road.
 func _lay_supply_cut() -> void:
 	var repo := session.kernel.data
+	if _supply_cut.ends_with(".json"):
+		print("supply-cut: %s %d" % [_supply_cut, session.run(&"load_campaign", [_supply_cut])])
+		for unit: String in session.kernel.state.supply_lines:
+			__tell_supply_cut(unit)
+		return
 	session.fixture(func(st: GameState) -> void:
 		var raider := repo.resolve_realm("raider_realm")
 		ForeignRealm.edit_of(st, raider).band = "Enemy"
@@ -1609,9 +1615,15 @@ func _cut_line(repo: DataRepository, st: GameState, unit: String, town: String) 
 		return false
 	st.missives.clear()
 	ArmyLetters.file(repo, st, news)
-	print("supply-cut: %s from %s, cut at %s: %s" % [unit, town, RoadCut.of(repo, st, unit).at,
-		Words.text(repo, st, RoadCut.broken_words(repo, st, unit))])
+	__tell_supply_cut(unit)
 	return true
+
+
+func __tell_supply_cut(unit: String) -> void:
+	var st := session.kernel.state
+	var cut := RoadCut.of(session.kernel.data, st, unit)
+	if cut != null:
+		print("supply-cut: %s, cut at %s: %s" % [unit, cut.at, Words.text(session.kernel.data, st, RoadCut.broken_words(session.kernel.data, st, unit))])
 
 
 ## One --trace-couriers line: the frame, day, share, and every courier's
@@ -2418,9 +2430,9 @@ func _missive_step() -> void:
 		_real_click(tab, tab.size * 0.5)
 		print("missives: board open=%s" % board.visible)
 	elif _frames == start + 64:
-		var notes := board.find_child(_missives.capitalize() + "Notes", true, false) as Container
+		var notes := board.find_child(_missives.get_slice(":", 0).capitalize() + "Notes", true, false) as Container
 		for c in notes.get_children():
-			if c is Button:
+			if c is Button and (not ":" in _missives or _missives.get_slice(":", 1) in (c as Button).text):
 				_real_click(c, (c as Button).size * 0.5)
 				break
 		print("missives: selected=%d desk=%s" % [board.selected(), board.desk_text().replace("\n", " | ")])

@@ -25,9 +25,11 @@ var units: Map3DLayerUnits
 var _sigs: Dictionary = {}
 ## code -> the broken line's road in world XZ (town first), searched once a day.
 var _roads: Dictionary = {}
-## The CUT lines' roads, searched once a day or when one of them moves; `_cut_sig` says for which.
+## The CUT lines' roads, searched once a day or when one of them moves; `_cut_sig` says for which. The search
+## waits for a share of a frame, and the roads known before stand until it is done.
 var _cut_roads: Dictionary = {}
 var _cut_sig := 0
+var __cut_search := FrameWork.new(FrameWork.For.DAY, __cut_step)
 var _since := 0.0
 var _laid_sig := 0
 var _shown_on := true
@@ -69,7 +71,8 @@ func redraw() -> void:
 	var st := game.state()
 	if st != null:
 		_refresh(st)
-		_refresh_cut(st)
+		_cut_sig = _cut_sig_of(st)
+		_search_cut(st)
 	_lay()
 	_lay_cut()
 
@@ -85,9 +88,13 @@ func step(delta: float) -> void:
 	var fresh := _refresh(st)
 	var on := units == null or units.shown
 	var cut_on := _mode == null or _mode.military
-	if _refresh_cut(st) or cut_on != _cut_shown_on:
+	if cut_on != _cut_shown_on:
 		_cut_shown_on = cut_on
 		_lay_cut()
+	var cut_sig := _cut_sig_of(st)
+	if cut_sig != _cut_sig:
+		_cut_sig = cut_sig
+		FrameShare.soon(ctx.share, __cut_search)
 	if fresh or on != _shown_on or (_sig() != _laid_sig and _since >= ctx.repo.bal("map3d_supply_follow_s")):
 		_shown_on = on
 		_lay()
@@ -117,20 +124,32 @@ func _refresh(st: GameState) -> bool:
 	return changed
 
 
-## Whether the cut roads were read again.
-func _refresh_cut(st: GameState) -> bool:
+## What the CUT lines' roads are searched for: the day and each line's record; 0 with none cut.
+static func _cut_sig_of(st: GameState) -> int:
 	var sig := 0
 	for code: String in st.supply_lines:
 		if SupplyLines.state_of(st, code) == SupplyLines.CUT:
 			sig = hash([sig, st.absolute_day(), code, st.supply_lines[code].fingerprint()])
-	if sig == _cut_sig:
-		return false
-	_cut_sig = sig
+	return sig
+
+
+func _search_cut(st: GameState) -> void:
 	_cut_roads.clear()
-	if sig != 0:
-		var cut := RoadCut.roads(ctx.repo, st)
-		for code: String in cut:
-			_cut_roads[code] = Map3DSupplyLines.world(ctx, cut[code], qual.line_step()) if cut[code].size() >= 2 else PackedVector2Array()
+	if _cut_sig == 0:
+		return
+	var cut := RoadCut.roads(ctx.repo, st)
+	for code: String in cut:
+		_cut_roads[code] = Map3DSupplyLines.world(ctx, cut[code], qual.line_step()) if cut[code].size() >= 2 else PackedVector2Array()
+
+
+## The search's one step. While the kernel is part-way through a day nothing is read: the frame after it asks again.
+func __cut_step() -> bool:
+	var st := game.state()
+	if st == null or game.settling():
+		_cut_sig = -1
+		return true
+	_search_cut(st)
+	_lay_cut()
 	return true
 
 
@@ -155,7 +174,11 @@ func _lay_cut() -> void:
 	var marked: Array = []
 	if _mode == null or _mode.military:
 		for road: PackedVector2Array in _cut_roads.values():
-			marked.append(marks(road, 0.0, ctx.repo.bal("map3d_supply_cut_tick_m")))
+			var cut := marks(road, 0.0, ctx.repo.bal("map3d_supply_cut_tick_m"))
+			# the dashes are counted in screen px from a line's first point and stretch far from it: from the cut
+			var from_cut: PackedVector2Array = cut[0].duplicate()
+			from_cut.reverse()
+			marked.append([from_cut, cut[1]])
 	var dashes := __pieces(marked, 0)
 	lines.set_lines("SupplyCutHalo", dashes, Map3DLayerLines.SUPPLY_CUT_HALO, Map3DPriority.SUPPLY_LINES)
 	lines.set_lines("SupplyCut", dashes, Map3DLayerLines.SUPPLY_CUT, Map3DPriority.SUPPLY_BROKEN)

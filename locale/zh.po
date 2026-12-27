@@ -1790,16 +1790,16 @@ msgid "card.supply.cut_by"
 msgstr "被{who}切断"
 
 msgid "card.supply.cut_help.both"
-msgstr "先攻下{towns}并赶走那支大军，或改从道路畅通的城镇取粮。"
+msgstr "先攻下{towns}并赶走那支大军；若有别的城镇道路畅通，也可改从那里取粮。"
 
 msgid "card.supply.cut_help.field"
-msgstr "把他们赶走，或改从道路畅通的城镇取粮。"
+msgstr "把他们赶走；若有别的城镇道路畅通，也可改从那里取粮。"
 
 msgid "card.supply.cut_help.towns"
-msgstr "先攻下{towns}，或改从道路畅通的城镇取粮。"
+msgstr "先攻下{towns}；若有别的城镇道路畅通，也可改从那里取粮。"
 
 msgid "card.supply.cut_help.unseen"
-msgstr "派人去看看是谁，或改从道路畅通的城镇取粮。"
+msgstr "派人去看看是谁；若有别的城镇道路畅通，也可改从那里取粮。"
 
 msgid "card.supply.cut_tip"
 msgstr "来自{town}的道路在{place}附近被{who}切断。{help}"
@@ -18446,7 +18446,7 @@ msgid "letter.supply.cut"
 msgstr "{town}至{regiment}的道路被{kingdom}切断。"
 
 msgid "letter.supply.cut_by"
-msgstr "{town}至{regiment}的道路在{place}附近被{who}切断。{help}"
+msgstr "{town}至{regiments}的道路在{place}附近被{who}切断。{help}"
 
 msgid "letter.supply.cut_near"
 msgstr "{town}至{regiment}的道路在{place}附近被{kingdom}切断。"

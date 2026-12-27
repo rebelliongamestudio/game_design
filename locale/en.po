@@ -1999,16 +1999,16 @@ msgid "card.supply.cut_by"
 msgstr "Cut by {who}"
 
 msgid "card.supply.cut_help.both"
-msgstr "Take {towns} and drive the host off, or draw on a town whose road is open."
+msgstr "Take {towns} and drive the host off, or draw on another town, if one has an open road."
 
 msgid "card.supply.cut_help.field"
-msgstr "Drive them off, or draw on a town whose road is open."
+msgstr "Drive them off, or draw on another town, if one has an open road."
 
 msgid "card.supply.cut_help.towns"
-msgstr "Take {towns} first, or draw on a town whose road is open."
+msgstr "Take {towns} first, or draw on another town, if one has an open road."
 
 msgid "card.supply.cut_help.unseen"
-msgstr "Send men to see who stands there, or draw on a town whose road is open."
+msgstr "Send men to see who stands there, or draw on another town, if one has an open road."
 
 msgid "card.supply.cut_tip"
 msgstr "The road from {town} is cut near {place} by {who}. {help}"
@@ -18942,7 +18942,7 @@ msgid "letter.supply.cut"
 msgstr "The road from {town} to {regiment} is cut by {kingdom}."
 
 msgid "letter.supply.cut_by"
-msgstr "The road from {town} to {regiment} is cut near {place} by {who}. {help}"
+msgstr "The road from {town} to {regiments} is cut near {place} by {who}. {help}"
 
 msgid "letter.supply.cut_near"
 msgstr "The road from {town} to {regiment} is cut near {place} by {kingdom}."

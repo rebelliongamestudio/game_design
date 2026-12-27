@@ -313,6 +313,32 @@ func test_the_layer_draws_a_cut_line_to_where_it_is_cut() -> void:
 	await wait_process_frames(2)
 
 
+## The cut roads are read on a share of a frame, never of a day the kernel is part-way through.
+func test_a_cut_line_waits_for_its_share_of_a_frame() -> void:
+	SupplyLine.edit_of(_s, _code).state = SupplyLines.FLOWING
+	var got := _layer()
+	var layer: Map3DSupplyLines = got[0]
+	var lines: Map3DLayerLines = got[1]
+	layer.redraw()
+	var repo := SuiteData.repo()
+	repo.balance["frame_share_ms"] = 6.0
+	var share: FrameShare = autofree(FrameShare.new(repo))
+	share.steps_a_frame = 1
+	layer.ctx.share = share
+	var settles := [true]
+	layer.game.settling_fn = func() -> bool: return settles[0]
+	SupplyLine.edit_of(_s, _code).state = SupplyLines.CUT
+	layer.step(0.016)
+	assert_null(lines.line_mesh("SupplyCut"), "not in the frame that finds it")
+	share.share_out()
+	assert_null(lines.line_mesh("SupplyCut"), "the day is not over")
+	settles[0] = false
+	layer.step(0.016)
+	share.share_out()
+	assert_not_null(lines.line_mesh("SupplyCut"))
+	await wait_process_frames(2)
+
+
 ## A flowing line has no needle, no kink where it comes onto or leaves a road
 ## and no corner where it turns from one road onto another: over forty
 ## town-to-town roads no point turns more than 40° from one line step to the

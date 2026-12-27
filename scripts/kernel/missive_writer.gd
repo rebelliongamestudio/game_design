@@ -9,11 +9,12 @@ const MILITIA_HOME := "militia_stood_down"
 
 
 ## A letter of supply news (ArmyLetters says which events go into one): a fact per event, or one for
-## all the regiments that ran low, or out, on the same day at the same town, and for an empty town.
+## all the regiments that ran low, or out, on the same day at the same town, for an empty town, and for
+## the roads from one town that the same enemy cuts at one place.
 static func supply_dispatch(repo: DataRepository, state: GameState, events: Array) -> Missive:
 	var facts: Array[Missive.Fact] = []
 	var shared := __regiments_by(events.filter(func(e: Dictionary) -> bool: return e["type"] in ["low", "empty", "town_dry"]))
-	var today: RoadCut.Today = null   # made for the first cut road
+	var cuts := __cut_roads(repo, state, events)
 	for i in events.size():
 		var e: Dictionary = events[i]
 		var with: Array = shared.get(__sort_of(e), [])
@@ -25,6 +26,8 @@ static func supply_dispatch(repo: DataRepository, state: GameState, events: Arra
 					"days": int(repo.bal("army_supply_low_days")), "fed": _fed_from(String(e.get("town", "")))})))
 			continue
 		var reg := String(e["regiment"])
+		if e["type"] == "cut" and cuts.has(reg) and Msg.is_blank(cuts[reg]):
+			continue
 		var town := String(e.get("town", ""))
 		var words := {"regiment": reg, "town": town}
 		var text: Variant = ""
@@ -41,14 +44,8 @@ static func supply_dispatch(repo: DataRepository, state: GameState, events: Arra
 				text = Msg.make("letter.supply.sentence", {"line": SupplyLines.event_words(repo, state, e, "set_out_news")})
 				fact = _data_label(repo, "set_out_news", fact)
 			"cut":
-				if today == null:
-					today = RoadCut.Today.of(repo, state)
-				var cut := RoadCut.of(repo, state, reg, today)
-				if cut != null:
-					words["place"] = MapManors.place_label(repo, state, cut.at)
-					words["who"] = cut.who(state)
-					words["help"] = cut.help()
-					text = Msg.make("letter.supply.cut_by", words)
+				if cuts.has(reg):
+					text = cuts[reg]
 				else:   # the line itself is gone since the morning: only that it was cut can be told
 					words["kingdom"] = String(e["by"])
 					if e.has("at"):
@@ -91,6 +88,32 @@ static func __regiments_by(events: Array) -> Dictionary:
 	var out: Dictionary = {}
 	for e: Dictionary in events:
 		(out.get_or_add(__sort_of(e), []) as Array).append(String(e["regiment"]))
+	return out
+
+
+## The line of each regiment whose road was cut (RoadCut). Of those told alike the first has the line, which
+## names them all, and the others a blank one. A regiment whose supply line is gone since the morning is not in it.
+static func __cut_roads(repo: DataRepository, state: GameState, events: Array) -> Dictionary[String, Dictionary]:
+	var out: Dictionary[String, Dictionary] = {}
+	var alike: Dictionary[String, Array] = {}
+	var said: Dictionary[String, Dictionary] = {}
+	var today: RoadCut.Today = null
+	for e: Dictionary in events:
+		if e["type"] != "cut":
+			continue
+		if today == null:
+			today = RoadCut.Today.of(repo, state)
+		var cut := RoadCut.of(repo, state, e["regiment"], today)
+		if cut == null:
+			continue
+		var words := {"town": e["town"], "place": MapManors.place_label(repo, state, cut.at), "who": cut.who(state), "help": cut.help()}
+		var key := JSON.stringify(words)
+		said[key] = words
+		(alike.get_or_add(key, []) as Array).append(e["regiment"])
+		out[e["regiment"]] = Msg.ok()
+	for key in said:
+		said[key]["regiments"] = names_of(alike[key])
+		out[alike[key][0]] = Msg.make("letter.supply.cut_by", said[key])
 	return out
 
 

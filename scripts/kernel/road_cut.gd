@@ -13,17 +13,22 @@ class Cutter:
 	var regiment := ""
 
 
-## What many roads of one day are read against: where the foes stand and what the crown sees.
+## What many roads of one day are read against: where the foes stand and, for the first that needs it, what the
+## crown sees.
 class Today:
 	extends RefCounted
 	var foes: SupplyLines.Foes = null
-	var view: Sight.View = null
+	var __view: Sight.View = null
 
 	static func of(repo: DataRepository, state: GameState) -> Today:
 		var out := Today.new()
 		out.foes = SupplyLines.Foes.of(repo, state)
-		out.view = Sight.View.of(repo, state)
 		return out
+
+	func view(repo: DataRepository, state: GameState) -> Sight.View:
+		if __view == null:
+			__view = Sight.View.of(repo, state)
+		return __view
 
 
 ## Where the wagons stop, PACK px: at the first known foe on the road from the town; with none known, where the
@@ -31,6 +36,8 @@ class Today:
 var at := Vector2.ZERO
 ## Each known garrison, host or lone regiment once, from the town outward; empty for a foe nobody has seen.
 var known: Array[Cutter] = []
+## The whole road from the town to the regiment, PACK px.
+var __road := PackedVector2Array()
 
 
 ## The cut of `code`'s supply road, null when it is not cut.
@@ -41,6 +48,7 @@ static func of(repo: DataRepository, state: GameState, code: String, today: Toda
 	var out := RoadCut.new()
 	out.at = MapCoords.metres_to_pack(repo, Vector2i(ln.cut_x_m, ln.cut_y_m))
 	var route := SupplyRoad.route_px(repo, state, code)
+	out.__road = route
 	var siege := SupplyLines.siege_cut(repo, state, code, route)
 	if not siege.is_empty():   # the king's own town is besieged: he knows by whom
 		out.at = siege["at"]
@@ -49,7 +57,7 @@ static func of(repo: DataRepository, state: GameState, code: String, today: Toda
 	if today == null:
 		today = Today.of(repo, state)
 	for foe in SupplyLines.on_road(repo, route, today.foes):
-		if foe.way_out_of == "" and not __is_known(repo, state, foe.unit, today.view):
+		if foe.way_out_of == "" and not __is_known(repo, state, foe.unit, today):
 			continue
 		if out.known.is_empty():
 			out.at = foe.at
@@ -59,14 +67,12 @@ static func of(repo: DataRepository, state: GameState, code: String, today: Toda
 	return out
 
 
-## Whether the crown knows that `unit` stands where it does: it sees the place, or its last word of the unit
-## names that place.
-static func __is_known(repo: DataRepository, state: GameState, unit: String, view: Sight.View) -> bool:
+## Whether the crown knows that `unit` stands where it does: its last word of the unit names that place, or it
+## sees the place.
+static func __is_known(repo: DataRepository, state: GameState, unit: String, today: Today) -> bool:
 	var stands := Units.at_m(repo, state, unit)
-	if view.sees(stands):
-		return true
 	var last: Sighting = state.sightings.get(unit)
-	return last != null and Vector2i(last.x_m, last.y_m) == stands
+	return (last != null and Vector2i(last.x_m, last.y_m) == stands) or today.view(repo, state).sees(stands)
 
 
 ## The town `unit` garrisons, "" for a host's unit and one away from its post.
@@ -142,5 +148,6 @@ static func roads(repo: DataRepository, state: GameState) -> Dictionary[String, 
 			continue
 		if today == null:
 			today = Today.of(repo, state)
-		out[code] = MapGeometry.stopped_at(SupplyRoad.route_px(repo, state, code), of(repo, state, code, today).at)
+		var cut := of(repo, state, code, today)
+		out[code] = MapGeometry.stopped_at(cut.__road, cut.at)
 	return out

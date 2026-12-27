@@ -79,9 +79,10 @@ func _stand_as_host(unit: String, share: float) -> void:
 ## The crown sees nothing, or only the places of `units`.
 func _seeing(units: Array = []) -> RoadCut.Today:
 	var today := RoadCut.Today.of(repo, s)
-	today.view.fans = []
-	today.view.points = units.map(func(unit: String) -> Vector2i: return Units.at_m(repo, s, unit))
-	today.view.reach_m = 100
+	var view := today.view(repo, s)
+	view.fans = []
+	view.points = units.map(func(unit: String) -> Vector2i: return Units.at_m(repo, s, unit))
+	view.reach_m = 100
 	return today
 
 
@@ -191,6 +192,24 @@ func test_the_letter_and_the_card_say_it() -> void:
 	var stats := MapRegiments.army_card(repo, code, s).stats.filter(func(one: FactCard.Stat) -> bool: return one.code == "army_supply_line")
 	assert_string_contains(Words.text(repo, s, stats[0].text), _who(cut))
 	assert_true(stats[0].warns)
+
+
+## Regiments whose roads one enemy cuts at one place share a line; another cut has its own.
+func test_roads_cut_alike_share_a_line() -> void:
+	_stand(_garrisons()[0], 0.5)
+	var beside: String = s.regiments.keys().filter(func(unit: String) -> bool: return unit != code and not Units.is_naval(repo, unit, s))[0]
+	var there := Regiment.edit_of(s, beside)
+	there.x_m = Units.at_m(repo, s, code).x
+	there.y_m = Units.at_m(repo, s, code).y
+	s.supply_lines[beside] = SupplyLines.new_record(town, 1000, 1)
+	SupplyLine.edit_of(s, beside).state = SupplyLines.FLOWING
+	var letter := MissiveWriter.supply_dispatch(repo, s, _cut_day())
+	assert_eq(letter.facts.size(), 1)
+	for unit: String in [code, beside]:
+		assert_string_contains(Words.text(repo, s, letter.facts[0].told()), Units.label_of(repo, unit, s))
+	Regiment.edit_of(s, beside).x_m += 60000
+	assert_eq(MissiveWriter.supply_dispatch(repo, s, [{"type": "cut", "regiment": code, "town": town, "by": _raider()},
+		{"type": "low", "regiment": beside, "town": town, "days": 3}]).facts.size(), 2)
 
 
 func test_the_road_is_drawn_from_the_town_to_the_cut() -> void:

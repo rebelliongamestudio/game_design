@@ -372,7 +372,10 @@ class OnRoad:
 static func on_road(repo: DataRepository, route: PackedVector2Array, foes: Foes) -> Array[OnRoad]:
 	var out: Array[OnRoad] = []
 	var px_m := float(MapCoords.metres_per_pack_px(repo))
+	var near := MapGeometry.bounds(route).grow(float(repo.bal("supply_cut_reach_m")) / px_m + 1.0)
 	for h: Array in foes.regiments:
+		if not near.has_point(h[0]):
+			continue
 		var stands := __beside(route, h[0], float(repo.bal("supply_cut_reach_m")) / px_m)
 		if stands != null:
 			stands.unit = h[2]
