@@ -94,6 +94,9 @@ The `kind` is the name; `args` the parameters in order. Replies:
 | | a letter's offered orders (`Missive.orders`): read with `MissiveBoard.orders_of`, each an `OrderOffer` checked against the state now, as a card's are; a button sends its `request` by `try_execute` | — |
 | Council | `mark_matters_heard(ids, all := false)` | — ; the ministers `ids`, or with `all` the whole council, have been heard on the month's matters (`state.heard_ids`, `heard_all`; a month's close clears them) |
 | | `keep_council_phase(phase)` | whether anything changed; the phase of the council's help the king keeps whatever the month is, `""` to let it follow the months (`CouncilPhase`, `state.council_phase_kept`); bookkeeping, not an order |
+| DEV MODE | `dev_run_on(tick)` | an `Answer`; plays whole days until the month turns, events given their first answer and battles the commander's: asked again until `state.tick` is the month wanted (`DevOrders`). Refused, as the two below, while DEV MODE is off |
+| | `dev_gold(gold)` | an `Answer`; the treasury's, with its reason |
+| | `dev_event(event_id)` | an `Answer`; the event stands before the crown whatever its month and trigger, one that waited opens again in its turn |
 | Chapter | `mark_card_seen(card_id)` | whether the player went on from the card (`ChapterCards`) for the first time |
 | Tests, tools | `fixture(edit: Callable)` | — ; `edit(state)` runs inside the step. `scripts/` never posts it |
 | | `hold_day_before_month_end(day_ceiling)` | whether the day rolled back (`tools/map3d/bench.gd`) |
@@ -332,7 +335,9 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
   replace it.
 - The player sees only what reached the king. `Intel`, `Sight` and
   `BattlePresentation` decide that; a view never reads `foes` or `battles` to show the
-  enemy's truth.
+  enemy's truth. In DEV MODE (`DevMode.on`) they show the truth, and what is hidden by other means is
+  written beside what the king was told by `DevTruth` alone, which answers with nothing while it is off.
+  A rule, and whatever the save keeps, never asks for DEV MODE.
 
 ### 6.2 The common queries
 

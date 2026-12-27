@@ -35,7 +35,18 @@ extends RefCounted
 ##             as leave WAGES_KEPT months of wages in hand
 ##   castellan the mason and the warden in one: walls, and his own regiments behind the nearest
 ##
-## When the marshal writes that the men are unpaid, all but the quiet king and these five give the orders his letter
+## And one knows how a revolt is won:
+##
+##   captain   the soldier; while lords are in arms against him he besieges the town they muster at, with every
+##             regiment that is ready, once those are stronger together than the foes about it. Half of the men before it
+##             make ladders, and he storms when his commander's odds are STORM_ODDS or better, or cannot be told
+##
+## The kings who send regiments out (MARCHERS) feed them as a march's confirm lets a player: a supply line with the
+## most wagons from the nearest town behind the regiment that has a month's food in store and an open road. They
+## order it the day the regiment has left its town, and from another town when it breaks or its town has nothing left
+## and the regiment is under FED_DAYS days in hand. A regiment whose morale is under MORALE they send home, and send again if it stops on the road.
+##
+## When the marshal writes that the men are unpaid, all but the quiet king and the five with one habit give the orders his letter
 ## offers: the men who stand in the field for nothing go home.
 ##
 ## The war of the steward, the gentle and the hard king: when a main host makes for a town of the crown's or
@@ -49,11 +60,13 @@ extends RefCounted
 
 const Policies := preload("res://tools/balance/chapter0_policies.gd")
 const RandomOrders := preload("res://tools/random_orders.gd")
+const KingRevolt := preload("res://tools/balance/king_revolt.gd")
 
 const KINGS: Array[String] = ["quiet", "steward", "builder", "soldier", "gentle", "hard", "random", "mended"]
-const PROBES: Array[String] = ["dumper", "warden", "asker", "almoner", "mason", "castellan"]
-const ANSWERS := {"dumper": "cheapest", "warden": "cheapest", "asker": "cheapest", "almoner": "cheapest", "mason": "cheapest", "castellan": "cheapest", "quiet": "cheapest", "steward": "cheapest", "builder": "cheapest", "soldier": "aggressive",
+const PROBES: Array[String] = ["dumper", "warden", "asker", "almoner", "mason", "castellan", "captain"]
+const ANSWERS := {"dumper": "cheapest", "warden": "cheapest", "asker": "cheapest", "almoner": "cheapest", "mason": "cheapest", "castellan": "cheapest", "captain": "aggressive", "quiet": "cheapest", "steward": "cheapest", "builder": "cheapest", "soldier": "aggressive",
 	"gentle": "gentle", "hard": "aggressive"}
+const MARCHERS: Array[String] = ["steward", "soldier", "gentle", "hard", "warden", "castellan", "captain"]
 const FIGURES: Array[String] = ["treasury", "grain", "legitimacy", "unrest", "peasant_contentment"]
 const PURSES: Array[String] = ["lord_gold", "lord_civil", "strategic"]
 
@@ -68,7 +81,10 @@ const WAIT_DAYS := 30          ## how long he keeps the houses waiting to be str
 const RECRUITS := 1000         ## the men of a regiment the soldier raises
 const WAGES_KEPT := 2          ## months of wages he keeps in hand
 const TOGETHER_M := 20000      ## within this of one of them, regiments stand together: an army camps that wide round a town
+const FED_DAYS := 15           ## days in hand under which a regiment whose supply line fails is given another
 const MORALE := 40             ## under it a regiment is not sent into a fight
+const STORM_ODDS := 1300       ## per mille: at less the captain does not storm
+const NUDGE_M := 700           ## how far a nudge moves a column at the most, each way
 
 var repo: DataRepository
 var player: Policies
@@ -76,6 +92,13 @@ var player: Policies
 var without: Array[String] = []
 ## The only orders he gives ([] for all of his).
 var only: Array[String] = []
+## The reign's nudge, 0 for none. The day the main host first leaves its camp, each of its columns is moved
+## by up to NUDGE_M, by a throw of this number. That is no order of the king's and changes no rule: the war
+## takes another course by it, so several nudges of one seed show how much of a figure is luck.
+var nudge := 0
+## The month in which a revolt begins whatever the story has made of it (KingRevolt.rise), 0 for none. The reign then
+## ends with that war.
+var rising := 0
 
 var __realm := ""
 var __fork_months := 0  ## how long each answer of an event is tried on a copy (answers); 0 for a plain reign
@@ -89,6 +112,10 @@ var __fights: Array = []  ## each battle that was fought out, as __count_battle 
 var __men_lost := {"dead": 0, "captured": 0, "killed": 0}
 var __war := {"too_weak": 0, "gathering": 0, "striking": 0}  ## how his looks at a war ended
 var __afield := {}     ## the regiments he has sent out and not yet called home
+## Days times regiments of his in the field: "afield" all of them, "hungry" under army_supply_low_days, "empty" with
+## nothing to eat, and the empty by the state of their supply line ("none" for no line).
+var __food := {}
+var __deserters := {}  ## regiment -> the men who have deserted it, those of a regiment that is gone too
 var __held := {}       ## the crown's towns a foe holds today
 var __turns: Array[String] = []   ## each town that changed hands, with the day
 var __plundered := {}  ## "host cell" of every manor a host took gold from
@@ -98,6 +125,8 @@ var __hosts := {}      ## host -> its modes and targets as they changed, with th
 var __events: Array[String] = []
 var __missed: Array[String] = []  ## the bond's lines that failed
 var __ending := ""
+var __nudged_on := 0   ## the day the host was moved, 0 before
+var __rose := {}   ## who stood where on the day of `rising`; {} without it
 
 
 func _init(data: DataRepository) -> void:
@@ -108,7 +137,7 @@ func _init(data: DataRepository) -> void:
 
 ## One reign of `king` on `seed_value`, `months` long: {king, seed, months, start, month: a row for each month's
 ## end, year: {month: the fuller row at the end of each twelfth}, orders, battles, fights, men_lost, war, turns, why, minds, hosts, gold, events,
-## ending, missed, state (a hash of the last state), error ("" or why it stopped)}.
+## ending, missed, revolt (KingRevolt.record), rising, rose (KingRevolt.rise), state (a hash of the last state), error ("" or why it stopped)}.
 func play(king: String, seed_value: int, months: int) -> Dictionary:
 	__begin()
 	player.start(seed_value)
@@ -116,11 +145,12 @@ func play(king: String, seed_value: int, months: int) -> Dictionary:
 		player.run(&"keep_council_phase", [CouncilPhase.GUIDED])
 	player.run(&"next_tick")   # the opening month, as GameRoot opens it
 	__random = RandomOrders.new(repo, seed_value * 7919)
-	var out := {"king": king, "seed": seed_value, "months": months, "without": without, "only": only, "start": __figures(),
+	var out := {"king": king, "seed": seed_value, "months": months, "without": without, "only": only, "nudge": nudge, "rising": rising, "start": __figures(),
 		"month": [], "year": {}, "gold": {}}
 	out["error"] = __reign(king, months, out)
-	out.merge({"orders": __orders, "battles": __tally(), "fights": __fights, "men_lost": __men_lost, "war": __war, "turns": __turns, "events": __events,
-		"why": __why, "minds": __minds(), "hosts": __hosts, "ending": __ending, "missed": __missed, "state": JSON.stringify(__state().to_dict()).sha256_text().left(16)})
+	out.merge({"nudged_on": __nudged_on, "orders": __orders, "battles": __tally(), "fights": __fights, "men_lost": __men_lost, "war": __war, "turns": __turns, "events": __events,
+		"why": __why, "minds": __minds(), "hosts": __hosts, "ending": __ending, "missed": __missed, "revolt": KingRevolt.record(repo, __state()), "rose": __rose,
+		"state": JSON.stringify(__state().to_dict()).sha256_text().left(16)})
 	return out
 
 
@@ -165,13 +195,18 @@ func __reign(king: String, months: int, out: Dictionary) -> String:
 	while __state().tick <= months:
 		var month := __state().tick
 		var rules := __rules_as(king, month)
+		if month == rising and __state().revolt == null:
+			player.run(&"fixture", [func(live: GameState) -> void: __rose = KingRevolt.rise(repo, live, nudge)])
 		__answer(rules)
 		__rule(rules)
 		var before := __figures()
 		var day := player.play_day()
 		if day.status != Progress.COMPLETE:
 			return "stopped on day %d: %s" % [__state().absolute_day(), day.error]
+		if nudge > 0 and __nudged_on == 0:
+			__nudge()
 		__look()
+		__count_food()
 		if not day.ticked:
 			__moved(before, "the days between")
 		if day.ticked:
@@ -184,6 +219,9 @@ func __reign(king: String, months: int, out: Dictionary) -> String:
 				out["year"][str(month)] = __full_row()
 				out["gold"][str(month)] = __gold
 				__gold = {}
+		if rising > 0 and __state().revolt != null and not __state().revolt.is_open():
+			out["year"][str(month)] = __full_row()
+			return ""
 	return ""
 
 
@@ -194,6 +232,8 @@ func __begin() -> void:
 	__men_lost = {"dead": 0, "captured": 0, "killed": 0}
 	__war = {"too_weak": 0, "gathering": 0, "striking": 0}
 	__afield = {}
+	__food = {"afield": 0, "hungry": 0, "empty": 0, "line": {}}
+	__deserters = {}
 	__held = {}
 	__turns = []
 	__plundered = {}
@@ -203,6 +243,31 @@ func __begin() -> void:
 	__events = []
 	__missed = []
 	__ending = ""
+	__nudged_on = 0
+	__rose = {}
+
+
+## Moves the main host's columns once it has left its camp (`nudge`).
+func __nudge() -> void:
+	var host := HostMind.main_host(repo, __state())
+	if host == "":
+		return
+	__nudged_on = __state().absolute_day()
+	player.run(&"fixture", [func(live: GameState) -> void: move_columns(repo, live, host, nudge)])
+
+
+## Each column of `host` up to NUDGE_M from where it stands, by the throw `by`; one that keeps a place keeps the new one.
+static func move_columns(data: DataRepository, state: GameState, host: String, by: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = by
+	for code: String in ArmySystem.live_regiments(data, state, host):
+		var column := Regiment.edit_of(state, code)
+		var step := Vector2i(rng.randi_range(-NUDGE_M, NUDGE_M), rng.randi_range(-NUDGE_M, NUDGE_M))
+		column.x_m += step.x
+		column.y_m += step.y
+		if column.order == ArmySystem.ORDER_GARRISON:
+			column.dest_x_m += step.x
+			column.dest_y_m += step.y
 
 
 func __state() -> GameState:
@@ -233,16 +298,20 @@ func __rule(king: String) -> void:
 			"steward": __take_advice()
 			"builder": __build(GoodsFactor.a_month(repo, __state()))
 			"dumper": __build(GoodsFactor.barns(repo, __state()))
-			"soldier": __raise()
+			"soldier", "captain": __raise()
 			"gentle": __be_gentle()
 			"hard": __be_hard()
 			"asker": __order(ActionRequest.make("AID_ASK", {"occasion": "other"}))
 			"almoner": __order(ActionRequest.make("ROYAL_RELIEF"))
 			"mason", "castellan": __wall()
+	if king in MARCHERS:
+		__feed()
 	if s.absolute_day() % WAR_EVERY == 0:
+		if king in MARCHERS:
+			__rest_the_broken()
 		if king in ["steward", "gentle", "hard"]:
 			__defend()
-		elif king == "soldier":
+		elif king == "soldier" or king == "captain" and not __besiege_the_seat():
 			__attack()
 		elif king in ["warden", "castellan"]:
 			__watch()
@@ -428,6 +497,89 @@ func __defend() -> void:
 	__close_in(__ready_men(), __foes_near(at), at)
 
 
+## Whether he lies before the town the rebels muster at, or sends his men there today.
+func __besiege_the_seat() -> bool:
+	var s := __state()
+	if s.revolt == null or not s.revolt.is_open() or not ArmySieges.can_besiege(repo, s, __realm, s.revolt.seat):
+		return false
+	var seat := s.revolt.seat
+	var before := s.regiments.keys().filter(func(c: String) -> bool: return ArmyTasks.besieging(s, c) == seat)
+	if not before.is_empty():
+		__press_the_siege(seat)
+	__summon()
+	var ours := __ready_men().filter(func(c: String) -> bool: return not c in before)
+	var at := MapManors.target_point_m(repo, HostMind.KIND_TOWN, seat)
+	if ours.is_empty() or before.is_empty() and __power(ours, "attack") <= __power(__foes_near(at), "defend"):
+		return not before.is_empty()
+	__ride_with(ours)
+	for code: String in ours:
+		__afield[code] = true
+	return __order(ActionRequest.make("ARMY_TASK", {"request_id": "siege %d" % s.absolute_day(), "kind": "siege",
+		"unit_codes": ours, "center_x_m": at.x, "center_y_m": at.y, "radius_m": 1000, "known_target_id": seat,
+		"encounter_policy": ""}))
+
+
+## Half of the men before `town` make ladders; it is stormed once the commander's odds are good (STORM_ODDS).
+func __press_the_siege(town: String) -> void:
+	var s := __state()
+	var orders := SiegeOrders.of(repo, s, town)
+	if orders == null:
+		return
+	var id := Siege.of_town(s, town)
+	var men := SiegeTactics.pool(repo, s, id)
+	if orders.alloc.is_empty() and men > 1:
+		@warning_ignore("integer_division")  # whole men
+		var ladders := men / 2
+		__order(ActionRequest.make("SIEGE_PLAN", {"town": town, "alloc": {"ladders": ladders, "blockade": men - ladders}}))
+	var odds := SiegeStorm.known_odds(repo, s, id)
+	var storm := ActionRequest.make("SIEGE_ASSAULT", {"town": town})
+	if (odds < 0 or odds >= STORM_ODDS) and __may(storm):
+		__order(storm)
+
+
+## Wagons for every regiment of his in the field that has no supply line, or is under FED_DAYS days in hand and has
+## none on their way nor rolling from a town that still has stores.
+func __feed() -> void:
+	var s := __state()
+	for code: String in __in_the_field():
+		var days := ArmyStores.days_in_hand(s.regiments[code].supplies, ArmyStores.supply_use(repo, Units.row(repo, code, s), s))
+		var line := SupplyLines.line(s, code)
+		if line != null and (days >= FED_DAYS or line.pending != null or line.state in [SupplyLines.ORDERED, SupplyLines.RIDING]
+				or line.state == SupplyLines.FLOWING and TownStores.stock_of(s, line.town).total() > 0):
+			continue
+		var town := __larder(code)
+		if town == "" or line != null and town == line.town:
+			continue
+		var wagons := ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": town, "rate": SupplyLines.RATES.max()})
+		if __may(wagons):
+			__order(wagons)
+
+
+## His land regiments that no town of the realm feeds, in code order.
+func __in_the_field() -> Array:
+	var s := __state()
+	var out: Array = s.regiments.keys().filter(func(c: String) -> bool:
+		return HouseMen.is_kings(repo, s, c) and not Units.is_naval(repo, c, s) and Regiment.militia_town_of(s, c) == "" \
+			and not s.regiments[c].tie.captured and ArmySystem.fit_count(repo, s, c) > 0 and SupplyLines.home_town(repo, s, c) == "")
+	out.sort()
+	return out
+
+
+## The nearest town behind `code` whose road is open and whose stores feed it for a month; "" when there is none.
+func __larder(code: String) -> String:
+	var s := __state()
+	var use := ArmyStores.supply_use(repo, Units.row(repo, code, s), s)
+	var towns := SupplyLines.mark_ahead(repo, s, code, SupplyLines.eligibility(repo, s, code))
+	for town: String in SupplyLines.rear_order(repo, s, code, towns):
+		if not Msg.is_ok(towns[town]):
+			return ""
+		if TownStores.stock_of(s, town).total() < use:
+			continue
+		if SupplyLines.cut_point(repo, s, SupplyLines.road_px(repo, s, code, town)).is_empty():
+			return town
+	return ""
+
+
 ## Walls for the open towns the main host would come to first, while the wages are safe.
 func __wall() -> void:
 	var hosts := HostMind.hosts_in(repo, __state(), RaidHost.ROLE_MAIN)
@@ -608,20 +760,44 @@ func __go_home(over: bool) -> void:
 		var dismissed := ActionRequest.make("HOUSE_SEND_HOME", {"house": family})
 		if (over or waited) and not HouseLevies.serving(repo, s, family).is_empty() and __may(dismissed):
 			__order(dismissed)
-	for code: String in __ready_men():
-		var home := HouseLevies.home_town(repo, s, code)
-		if home != "" and __afield.has(code):
-			__afield.erase(code)
-			__send(code, MapManors.target_point_m(repo, HostMind.KIND_TOWN, home))
+	for code: String in __able_men():
+		__call_home(code)
+
+
+## The regiments he sent out that have lost heart go home, whatever the others do.
+func __rest_the_broken() -> void:
+	for code: String in __able_men():
+		if __state().regiments[code].morale < MORALE:
+			__call_home(code)
+
+
+## Sends `code` home if he sent it out and it is not in a town yet: to its own town, or to the nearest that is safe
+## when a foe holds that.
+func __call_home(code: String) -> void:
+	var s := __state()
+	var home := HouseLevies.home_town(repo, s, code)
+	if not __afield.has(code) or home == "":
+		return
+	if SupplyLines.home_town(repo, s, code) != "":
+		__afield.erase(code)
+	elif ArmySeats.holds(repo, s, __realm, home):
+		__send(code, MapManors.target_point_m(repo, HostMind.KIND_TOWN, home))
+	else:
+		__send(code, __muster_place(s.regiments[code].at()))
+
+
+## The land regiments he can send into a fight: those that can march and have not lost heart, in code order.
+func __ready_men() -> Array:
+	return __able_men().filter(func(c: String) -> bool: return __state().regiments[c].morale >= MORALE)
 
 
 ## The land regiments that take the king's orders today and can march, in code order.
-func __ready_men() -> Array:
+func __able_men() -> Array:
 	var s := __state()
 	var out: Array = s.regiments.keys().filter(func(c: String) -> bool:
 		return HouseMen.is_kings(repo, s, c) and Regiment.militia_town_of(s, c) == "" and Units.can_fight(repo, s, c) \
 			and not HouseLevies.engaged(repo, s, c) and s.regiments[c].tie.disengaging == 0 \
-			and not s.regiments[c].tie.captured and s.regiments[c].morale >= MORALE)
+			and not s.regiments[c].tie.captured)
 	out.sort()
 	return out
 
@@ -715,10 +891,19 @@ func __full_row() -> Dictionary:
 		laws[law] = LawSystem.decreed(repo, s, law)
 	var out := __figures()
 	out.merge({"laws": laws, "men": men, "owed": owed, "wages": ArmyPay.month_bill(repo, s), "court": court, "houses": houses,
-		"factions": stages, "battles": __tally(), "towns_lost": s.town_losses.size(), "towns_held_by_foes": __held.size(),
+		"factions": stages, "revolt": __revolt(), "battles": __tally(), "towns_lost": s.town_losses.size(), "towns_held_by_foes": __held.size(),
 		"towns_back": __turns.filter(func(t: String) -> bool: return "given back" in t).size(),
-		"plundered": __plundered.size(), "men_lost": __men_lost.duplicate()})
+		"plundered": __plundered.size(), "men_lost": __men_lost.duplicate(), "food": __food.duplicate(true),
+		"deserted": __deserters.values().reduce(func(sum: int, men: int) -> int: return sum + men, 0)})
 	return out
+
+
+## The revolt so far: "none", "open", or how it ended (Revolt.verdict).
+func __revolt() -> String:
+	var revolt := __state().revolt
+	if revolt == null:
+		return "none"
+	return "open" if revolt.is_open() else revolt.verdict
 
 
 func __tally() -> Dictionary:
@@ -754,6 +939,23 @@ func __look() -> void:
 		for cell: String in s.ai_hosts[host].raided:
 			if s.ai_hosts[host].raided[cell].taken > 0:
 				__plundered["%s %s" % [host, cell]] = true
+
+
+## The day's hunger in the field, and the men who have deserted.
+func __count_food() -> void:
+	var s := __state()
+	for code: String in __in_the_field():
+		var days := ArmyStores.days_in_hand(s.regiments[code].supplies, ArmyStores.supply_use(repo, Units.row(repo, code, s), s))
+		__food["afield"] += 1
+		if days < int(repo.bal("army_supply_low_days")):
+			__food["hungry"] += 1
+		if s.regiments[code].supplies <= 0:
+			__food["empty"] += 1
+			var line := SupplyLines.state_of(s, code) if SupplyLines.line(s, code) != null else "none"
+			__food["line"][line] = int(__food["line"].get(line, 0)) + 1
+	for code: String in s.regiments:
+		if Desertion.total(s, code) > 0:
+			__deserters[code] = Desertion.total(s, code)
 
 
 func __count_battle(id: String, record: BattleRecord) -> void:

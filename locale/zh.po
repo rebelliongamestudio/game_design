@@ -1375,6 +1375,9 @@ msgstr "文化"
 msgid "card.field.defence"
 msgstr "防御"
 
+msgid "card.field.dev_truth"
+msgstr "实情"
+
 msgid "card.field.estate"
 msgstr "产业"
 
@@ -5472,6 +5475,9 @@ msgstr "城镇"
 
 msgid "data.card_section.trade.label"
 msgstr "贸易"
+
+msgid "data.card_section.truth.label"
+msgstr "实情（开发模式）"
 
 msgid "data.carry_load.10.label"
 msgstr "10 天"
@@ -16621,6 +16627,168 @@ msgstr "乡村信众"
 msgid "data.world_field.society_religions___urban_population.label"
 msgstr "城镇信众"
 
+msgid "dev.envoys.refuses"
+msgstr "实情：他会拒绝"
+
+msgid "dev.envoys.takes"
+msgstr "实情：他会接受"
+
+msgid "dev.faction.member"
+msgstr "{character}：决心 {commitment}，正趋向 {resolve}。"
+
+msgid "dev.faction.never_told"
+msgstr "你从未听说过它"
+
+msgid "dev.faction.next"
+msgstr "下一阶段是{stage_name}，需要实力 {needed}，最早在{date}。"
+
+msgid "dev.faction.power"
+msgstr "实力 {power}，不算你看不见的人则为 {seen}。凝聚力 {cohesion}%。低于 {least} 就会退回上一阶段。"
+
+msgid "dev.faction.stage"
+msgstr "实际处于{stage_name}，始于{date}。你上次听说的阶段：{told_name}。"
+
+msgid "dev.faction.untold"
+msgstr "无"
+
+msgid "dev.host.beaten"
+msgstr "{date}在野战中被击败。"
+
+msgid "dev.host.leaves"
+msgstr "无论如何，{date}都会回师。"
+
+msgid "dev.host.looks_again"
+msgstr "{date}重新选择目标。"
+
+msgid "dev.host.mode"
+msgstr "{Host_name}：{mode_name}。"
+
+msgid "dev.host.moves_on"
+msgstr "最早{date}从该城继续进军。"
+
+msgid "dev.host.no_way_in"
+msgstr "还不能强攻：城墙没有缺口，也没有云梯。"
+
+msgid "dev.host.plunder"
+msgstr "带着 {gold} 金的掠获。"
+
+msgid "dev.host.sets_out"
+msgstr "{date}出发。"
+
+msgid "dev.host.storms"
+msgstr "距上次强攻满 {rest} 天（已过 {gone} 天），且胜算达到 {needed}%（现为 {odds}%）时强攻。"
+
+msgid "dev.host.target"
+msgstr "目标：{place_name}。"
+
+msgid "dev.host.target_worth"
+msgstr "目标：{place_name}。今日评分 {score}：价值 {value} 金，路程 {days_as_days}，守军战力 {defence}。"
+
+msgid "dev.host.truce"
+msgstr "休战至{date}。"
+
+msgid "dev.host.turns_home"
+msgstr "士气低于 {least}（现为 {morale}）或存粮不足 {least_days_as_days}（现为 {days_as_days}）就会回师。"
+
+msgid "dev.host.turns_home_disheartened"
+msgstr "士气低于 {least}（现为 {morale}）就会回师。"
+
+msgid "dev.house.purse"
+msgstr "实有家财 {gold} 金。"
+
+msgid "dev.kept_home.road_closed"
+msgstr "留在本国：道路已断。"
+
+msgid "dev.kept_home.tribute"
+msgstr "留在本国：你的贡金让它按兵不动。"
+
+msgid "dev.lines"
+msgstr "{lines}"
+
+msgid "dev.mode.advance"
+msgstr "正在进军"
+
+msgid "dev.mode.assemble"
+msgstr "在营地集结"
+
+msgid "dev.mode.deploying"
+msgstr "正在城下展开"
+
+msgid "dev.mode.hold"
+msgstr "据守夺来的城镇"
+
+msgid "dev.mode.raid"
+msgstr "正在劫掠"
+
+msgid "dev.mode.retreat"
+msgstr "正在败退"
+
+msgid "dev.mode.siege"
+msgstr "正在围城"
+
+msgid "dev.mode.truce"
+msgstr "休战中"
+
+msgid "dev.mode.withdraw"
+msgstr "正在回师"
+
+msgid "dev.panel.treasury"
+msgstr "国库现有 {gold} 金"
+
+msgid "dev.person.mind"
+msgstr "实情：忠诚 {loyalty}，野心 {ambition}。"
+
+msgid "dev.person.skims"
+msgstr "从{flow}中私吞了 {gold} 金，无人察觉。"
+
+msgid "dev.place.manor"
+msgstr "{manor}庄园"
+
+msgid "dev.place.town"
+msgstr "{town}"
+
+msgid "dev.reason.gold"
+msgstr "开发模式"
+
+msgid "dev.refused.month_past"
+msgstr "那个月份已经到了"
+
+msgid "dev.refused.no_answers"
+msgstr "{code}：现在没有可选的答复"
+
+msgid "dev.refused.no_event"
+msgstr "没有事件 {code}"
+
+msgid "dev.refused.no_reign"
+msgstr "统治尚未开始"
+
+msgid "dev.refused.off"
+msgstr "只在开发模式打开时可用"
+
+msgid "dev.regiment.no_word"
+msgstr "它上一场战斗的消息还没有送到你这里。"
+
+msgid "dev.source.truth"
+msgstr "实情（开发模式）"
+
+msgid "dev.story.held"
+msgstr "正走向“{end_name}”：已满 {held} 个月，需 {of} 个月。"
+
+msgid "dev.story.unopened"
+msgstr "尚未展开"
+
+msgid "dev.town.food"
+msgstr "城中余粮 {units}，每天消耗 {need}。"
+
+msgid "dev.unknown_to_the_king"
+msgstr "【你不知情】{said}"
+
+msgid "dev.war.army"
+msgstr "{Army_name}：{men} 人"
+
+msgid "dev.war.host"
+msgstr "{Army_name}：{men} 人，{mode_name}"
+
 msgid "development.reason.cavalry_upkeep"
 msgstr "{why}（{heads} 名骑兵）"
 
@@ -19033,6 +19201,9 @@ msgstr "{name}郡"
 msgid "map.province_form.tribe"
 msgstr "{name}部落"
 
+msgid "map.realm.rebels.label"
+msgstr "叛军"
+
 msgid "map.realm_form.empire"
 msgstr "{name}帝国"
 
@@ -21320,6 +21491,18 @@ msgstr "{tactic}：人数不是整数"
 msgid "siege.refused.too_many"
 msgstr "计划 {planned} 人，手头只有 {men} 人"
 
+msgid "siege.role.main"
+msgstr "主力"
+
+msgid "siege.role.raider"
+msgstr "劫掠"
+
+msgid "siege.role.rebel"
+msgstr "叛"
+
+msgid "siege.role.reserve"
+msgstr "后备"
+
 msgid "siege.royal_army"
 msgstr "{player_realm}的王家军队"
 
@@ -21639,6 +21822,9 @@ msgstr "人物档案 — {name}"
 
 msgid "ui.dossier.whispers"
 msgstr "花费 {gold} 金。王室正统性增加 {legitimacy}，密探总管的人会留意有谁在议论你。"
+
+msgid "ui.fps.cost"
+msgstr "{frame} 毫秒，脚本 {scripts} 毫秒\n绘制 {calls} 次，图元 {thousands} 千"
 
 msgid "ui.info.chaplain"
 msgstr "宫廷神父"
@@ -22746,6 +22932,30 @@ msgstr "因何而动"
 
 msgid "ui.scene.panels.country_panel.head.title.text"
 msgstr "王国"
+
+msgid "ui.scene.panels.dev_tools.col.eventlabel.text"
+msgstr "剧情事件"
+
+msgid "ui.scene.panels.dev_tools.col.give.text"
+msgstr "给"
+
+msgid "ui.scene.panels.dev_tools.col.goldlabel.text"
+msgstr "给国库的金"
+
+msgid "ui.scene.panels.dev_tools.col.monthlabel.text"
+msgstr "推进到"
+
+msgid "ui.scene.panels.dev_tools.col.open.text"
+msgstr "打开"
+
+msgid "ui.scene.panels.dev_tools.col.run.text"
+msgstr "推进"
+
+msgid "ui.scene.panels.dev_tools.col.run.tooltip_text"
+msgstr "事件一律选第一个答复，战斗由指挥官决定。再按一次，到月底就停。"
+
+msgid "ui.scene.panels.dev_tools.col.title.text"
+msgstr "开发模式"
 
 msgid "ui.scene.panels.law_row.grouptitle.text"
 msgstr "战场行为"

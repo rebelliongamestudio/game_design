@@ -215,6 +215,10 @@ func pump() -> Dictionary:
 		__deliver(&"revision", [])
 	return replies
 
+## The views read again what no command has changed: what they are to show of it has (DEV MODE).
+func redraw() -> void:
+	__deliver(&"revision", [])
+
 ## Registers `handler` for an event kind, or &"revision". A handler whose
 ## object is freed is dropped: it is kept with its object's instance id, which
 ## is checked before each call (a freed lambda's Callable still reads valid).

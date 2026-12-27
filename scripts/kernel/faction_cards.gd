@@ -3,26 +3,31 @@ extends RefCounted
 ## A faction's page in the LEFT column (docs/design/COUNCIL_SYSTEM.md, "Factions"), a FactCard
 ## of kind "faction". It says what the king knows and nothing
 ## else: the stage he was last told of, the members he sees, a strength counted without the
-## others, and a log with neither them nor a secret stage in it. Read only.
+## others, and a log with neither them nor a secret stage in it. DEV MODE writes the truth beside it (DevTruth).
+## Read only.
 
 const __HEADLINES := {"join": "card.faction.log.join", "leave": "card.faction.log.leave",
 	"commit": "card.faction.log.commit", "found": "card.faction.log.found", "over": "card.faction.log.over"}
 
 
-## The page; null for a faction the king was never told of. One that is over keeps its log.
+## The page; null for a faction the king was never told of, but in DEV MODE. One that is over keeps its log.
 static func card(repo: DataRepository, state: GameState, faction: String) -> FactCard:
-	if not state.factions.has(faction) or state.factions[faction].told == "" or not repo.factions.has(faction):
+	if not state.factions.has(faction) or not repo.factions.has(faction) \
+			or (state.factions[faction].told == "" and not DevMode.on):
 		return null
 	var rule := repo.factions[faction]
 	var title := Msg.make("card.faction", {"faction": rule.named()})
 	var page := FactCard.new("faction", faction, title, repo.resolve_realm("player_realm"), rule.label)
 	page.house = (state.characters[rule.leader] as Character).family_name
 	page.ask = Msg.make("card.ask.what_known", {"name": title})
-	if FactionSystem.stands(state, faction):
+	if FactionSystem.stands(state, faction) and state.factions[faction].told == "":
+		page.say("faction_stage", Msg.make("dev.faction.never_told"))
+	elif FactionSystem.stands(state, faction):
 		__say_standing(page, repo, state)
 		page.actions = FactionOrders.offers(repo, state, faction)
 	else:
 		page.say("faction_stage", Msg.make("card.faction.over"))
+	DevTruth.say_on(page, DevTruth.of_faction(repo, state, faction) + DevTruth.of_members(repo, state, faction))
 	__tell_log(page, repo, state)
 	ActionSystem.check_offers(page.actions, repo, state)
 	return page
@@ -102,11 +107,16 @@ static func __band(repo: DataRepository, commitment: int) -> String:
 ## The newest faction_card_max_log lines of its log that the king knows of, newest first,
 ## each a row named by what happened.
 static func __tell_log(page: FactCard, repo: DataRepository, state: GameState) -> void:
-	var known := FactionCourse.known_log(repo, state, page.code)
-	known.reverse()
-	for e: Dictionary in known.slice(0, int(repo.bal("faction_card_max_log"))):
-		page.tell(log_line(e),
-			Calendar.month(int(e["tick"])))
+	var lines := DevTruth.log_of(repo, state, page.code)
+	lines.reverse()
+	for line in lines.slice(0, int(repo.bal("faction_card_max_log"))):
+		page.tell(line.said(), Calendar.month(int(line.row["tick"])))
+
+
+## The factions a page may say `who` stands in: those the king knows of, in DEV MODE all.
+static func shown_of(repo: DataRepository, state: GameState, who: String) -> Array:
+	return FactionSystem.all_of(state, who).filter(func(faction: String) -> bool: return repo.factions.has(faction)) \
+		if DevMode.on else FactionSystem.known_of(repo, state, who)
 
 
 ## A line of a faction's log, by what happened.

@@ -53,9 +53,31 @@ func test_an_id_is_named_when_it_is_shown() -> void:
 		MapManors.label_of(repo, cell) + " lies outside the realm")
 
 
+## An enemy host is named by its role: the word, not the code, in every language.
+func test_every_host_is_named_in_the_players_language() -> void:
+	assert_gt(repo.raid_hosts.size(), 0)
+	var realm := repo.kingdoms[repo.resolve_realm("raider_realm")].label
+	var latin := RegEx.create_from_string("[A-Za-z]")
+	for host: RaidHost in repo.raid_hosts:
+		var m := SiegeSystem.host_label(repo, state, host.host_code)
+		assert_eq(Words.text(repo, state, m), "%s's %s host" % [realm, host.role])
+		TranslationServer.set_locale("zh")
+		assert_null(latin.search(Words.text(repo, state, m).replace(realm, "")), Words.text(repo, state, m))
+		TranslationServer.set_locale("en")
+
+
 func test_a_capitalised_placeholder_opens_the_sentence() -> void:
 	assert_eq(Words.text(repo, state, Msg.make("order.refused.audit_no_books", {"flow": "works"})),
 		"The building works keeps no books to audit")
+
+
+## "Rebel Lords' bows", and in the same words "Kelvarn's bows".
+func test_a_name_that_ends_in_s_takes_the_apostrophe_alone() -> void:
+	var told := func(realm: String) -> String:
+		return Words.say(repo, state, "letter.battle.scout_line", {"unit": "A", "foe": "B", "foe_arm": Msg.make("army.arm.archers"),
+			"realm": Msg.make(realm), "place": "C", "doing": "D", "men": 5})
+	assert_string_contains(told.call("map.realm.rebels.label"), "Rebel Lords' ")
+	assert_string_contains(Words.say(repo, state, "courier.to_court", {"kingdom": repo.resolve_realm("player_realm")}), "'s court")
 
 
 func test_a_pool_code_is_worded_through_the_table() -> void:
@@ -99,7 +121,7 @@ const COMPUTED := ["chronicle.story.", "chronicle.stage.", "chronicle.end.",
 	"ui.dossier.tab.", "ui.manors.column.", "intel.wealth.", "aid.occasion.", "ui.talk.opinion_word.", "ui.talk.costs_from.", "hazard.label.",
 	"law.value_", "law.channel_", "law.phrase_", "law.group_", "law.page_", "law.refusal_", "battle.duel.fate.", "battle.duel.worst.", "battle.duel.odds.",
 	"news.siege.", "revolt.reason.", "letter.text.revolt_", "battle.tactic.name.", "battle.tactic.about.", "battle.tactic.foe.", "ui.battle.tactics.",
-	"siege.tactic."]
+	"siege.tactic.", "siege.role.", "dev.mode.", "dev.kept_home."]
 ## The keys that only a save's history still holds, and what holds each (docs/design/I18N.md §3):
 ## they stay in every table, and the code names them no more.
 const RETIRED: Dictionary[String, String] = {
@@ -112,7 +134,7 @@ const RETIRED: Dictionary[String, String] = {
 	"letter.title.conduct": "the title of the Marshal's letters on deserters and plunder that names nobody",
 }
 ## The domains a key literal starts with.
-const DOMAINS := "(?:chronicle|revolt|territory|ui|order|outcome|prisoner|siege|army|battle|news|sighting|supply|intel|diplomacy|hazard|campaign|conduct|law|courier|court|words|war|goods|legacy|manor|opinion|attribute|ideology|card|world|model|development|record|calendar|ledger|letter|story|map|house|realm|loan|faction)"
+const DOMAINS := "(?:dev|chronicle|revolt|territory|ui|order|outcome|prisoner|siege|army|battle|news|sighting|supply|intel|diplomacy|hazard|campaign|conduct|law|courier|court|words|war|goods|legacy|manor|opinion|attribute|ideology|card|world|model|development|record|calendar|ledger|letter|story|map|house|realm|loan|faction)"
 
 
 func _table() -> Dictionary:
@@ -446,6 +468,12 @@ func test_every_code_word_is_in_the_table() -> void:
 		want.append("ui.battle.tactics.hint_%d" % sure)
 	for tactic: String in AiDoctrine.SIEGE_TACTICS:
 		want.append("siege.tactic." + tactic)
+	for mode: String in HostMind.TARGETING + HostMind.HOMEWARD + [HostMind.MODE_ASSEMBLE, HostMind.MODE_TRUCE]:
+		want.append("dev.mode." + mode.to_lower())
+	for why: String in ["road_closed", "tribute"]:   # ForeignCourts.keeps_home
+		want.append("dev.kept_home." + why)
+	for role: String in repo.ai_doctrines:
+		want.append("siege.role." + role)
 	want.append_array(["ui.battle.tactics.strong", "ui.battle.tactics.weak"])
 	for phase: String in BattleOrderRule.PHASES:
 		want.append("battle.phase." + phase)
@@ -523,6 +551,9 @@ func test_a_province_and_a_realm_are_titled_in_the_players_language() -> void:
 		assert_null(latin.search(said.trim_prefix(prov.label)), said)
 	for realm: Kingdom in repo.kingdoms.values():
 		assert_null(latin.search(Words.text(repo, null, MapObjects.realm_title(repo, realm.code)).trim_prefix(realm.label)))
+	var rebels := repo.resolve_realm("rebel_realm")
+	assert_eq(Words.text(repo, null, MapObjects.realm_title(repo, rebels)), "叛军")
+	assert_eq(Words.text(repo, null, Msg.make("card.army.regiment_of", {"kingdom": rebels})).contains("叛军"), true)
 
 
 ## Every diplomatic stance the data uses has its words (Intel.STANCE_WORDS):
@@ -536,11 +567,14 @@ func test_every_stance_code_has_its_word() -> void:
 	assert_eq(missing, [], "stances with no words")
 
 
-## Invariant 5 holds for the tables too: no line names a kingdom.
+## Invariant 5 holds for the tables too: no line names a kingdom. The one line that may say "Rebel Lords" is
+## that realm's own name (map.realm.*), mirrored from the map pack.
 func test_no_line_names_a_kingdom() -> void:
 	var table := _table()
 	for k: String in table:
 		for kingdom: Kingdom in repo.kingdoms.values():
+			if kingdom.words_key != "" and k == kingdom.line_of("label"):
+				continue
 			var name := kingdom.label.to_lower()
 			assert_false(name != "" and String(table[k]).to_lower().contains(name), "%s names %s" % [k, kingdom.label])
 

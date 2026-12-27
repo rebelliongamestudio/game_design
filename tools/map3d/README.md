@@ -353,6 +353,14 @@ landing on the table and a zoom in with the wheel come first, unmeasured (not wi
 meets frames of 13 to 20 ms for its first 60 or so, and the first row alone reads high
 (a 95th percentile of 17.1 to 17.5 ms). What a leap costs is a question of its own and
 in none of the rows.
+**Play, not layers** (`--speeds 1,4,4,1`). The rows above price each layer over a
+median, which a stutter does not move. `--speeds` keeps every layer on, goes through the
+zooms once at each of those speeds of the clock, and prints under each row its slowest
+frames over 16.7 ms: how much of each was scripts and how much drawing, the hour of the
+day, and whether the day was settling. With `--march 24 --invasion --bal
+map3d_bench_mid_m=1000` it is the crowded march; it exits 3 while any row's p95 is over
+16.7 ms. A row of 120 frames holds at most one day's end at 4x, and some hold none:
+`--frames 300` puts one in each.
 **The hour** (`--hour H`). The map's sky turns with the date, so the
 bench holds it at noon; `--hour 0` prices the night, with the fires and the
 windows lit, and `--hour 0 --switch FireShadows` what the fires' shadows cost of
