@@ -52,8 +52,8 @@ A clip of `CLIPS` is a row of a table: the captures its body is, laid end to end
 | Clip | Frames | The body | The spear and the pavise |
 | --- | --- | --- | --- |
 | `IDLE`, the game's GARRISON, loop | 76 | a man standing (`Start Walking`, first frame) with the sway of `idle (4)` | the spear upright, its butt on the ground; the pavise hanging at the left side |
-| `WALK`, the game's MARCH, loop | 34 | `walk`, in place | the spear levelled at the right hip; the pavise upright before the left side |
-| `ROAD`, loop | 36 | `Standard Walk`, in place: a man walking upright | the spear sloped back at the right side, its point up; the pavise hanging at the left side |
+| `ROAD`, the game's MARCH, loop | 36 | `Standard Walk`, in place: a man walking upright | the spear sloped back at the right side, its point up; the pavise hanging at the left side |
+| `WALK`, the advance on a foe, loop | 34 | `walk`, in place | the spear levelled at the right hip; the pavise upright before the left side |
 | `STANDBY`, loop | 76 | `idle (4)` | the guard: the spear levelled at the hip, the pavise before the left side |
 | `DEFEND`, loop | 42 | `block idle` | the shield wall: the pavise square before him, the spear overhand over its top |
 | `TURTLE`, loop | 42 | `block idle` | the pavise overhead, the spear upright on the ground |
@@ -72,11 +72,11 @@ A clip of `CLIPS` is a row of a table: the captures its body is, laid end to end
 | `DEATH_2` | 118 | `death (2)`: to the knees, then forward, 1.1 m | let go on frame 12: the spear drops at his right, the pavise topples to his left |
 | `CHEER` | 72 | `power up` | the spear raised upright and shaken three times |
 
-`WALK` and `ROAD` are two marches. `WALK` is an advance on a foe: the pack's man leans 10 to 13 degrees forward on bent knees, and `walk (2)` of the same pack leans more. `ROAD` is a walk along a road, the trunk upright. Which of them the game's MARCH plays is not decided.
+`ROAD` is the march: a man walking a road, the trunk upright. `WALK` is the advance on a foe, the first of the battle design's clips for the spear: the pack's man leans 10 to 13 degrees forward on bent knees (its `walk (2)` leans more), which on a road reads as an attack. The export gives `ROAD` the name MARCH; `WALK` keeps a name of its own.
 
 What the clips are held to, and what `gates()` reads on the work file:
 
-- **On the ground.** A capture retargeted onto this body hangs over the ground, 4 cm in the guard and 11 in the crouch, so `settle()` sets the lowest skin of every frame on it. Every clip made by `clip()` reads 0 mm; `IDLE` stands 1.6 mm in it, and `WALK`'s soles are set down at the export as the swordsman's are. `WALK` and `ROAD` are walked in place, so their feet travel under the man.
+- **On the ground.** A capture retargeted onto this body hangs over the ground, 4 cm in the guard and 11 in the crouch, so `settle()` sets the lowest skin of every frame on it. Every clip made by `clip()` reads 0 mm; `IDLE` stands 1.6 mm in it. `WALK` is not set down: its soles are up to 32 mm over the ground, as captured, and the export locks its feet as it locks the swordsman's MARCH. `WALK` and `ROAD` are walked in place, so their feet travel under the man.
 - **No gear in the body, no spear in the pavise**: no frame of any clip.
 - **Loops close**: the last frame is the first within half a degree on every deform bone.
 - **Feet.** The standing loops slide under 0.3 mm a frame. A clip that steps keeps the shuffle of its capture, up to 43 mm in its worst frame (70 in a death); the reading counts an ankle that turns over a planted toe, so part of it is no slide.

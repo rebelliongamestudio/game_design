@@ -390,10 +390,10 @@ ARMS = tuple(n + s for s in (".l", ".r") for n in ("c_arm_fk", "c_forearm_fk", "
 
 
 def walk():
-    """WALK, the game's MARCH: the pack's guarded walk under the trunk, made in place. The spear levelled at the
-    right hip, its point before him; the pavise upright before the left side on an arm reached down and forward, a hand's
-    breadth clear of the knees. Both ride with their shoulder, late and less, and the spear's point dips as each
-    step lands."""
+    """WALK, the advance on a foe (the march is `ROAD`): the pack's guarded walk under the trunk, made in place.
+    The spear levelled at the right hip, its point before him; the pavise upright before the left side on an arm
+    reached down and forward, a hand's breadth clear of the knees. Both ride with their shoulder, late and less,
+    and the spear's point dips as each step lands."""
     rig, sc = bpy.data.objects["rig"], bpy.context.scene
     act = take("WALK", "CAP_WALK", range(1, 35))
     grip(act, ".r", "shaft")
@@ -510,6 +510,7 @@ CLIPS = {
     "CHEER": dict(parts=(("CAP_POWER", range(1, 73)),), start="guard", keys=((1, "guard"),),
                   spear=((1, "guard"), (20, "raised"), (52, "raised"), (70, "guard")),
                   over=dict(lift=((20, 0.0), (25, 0.08), (30, 0.0), (35, 0.08), (40, 0.0), (45, 0.08), (50, 0.0)))),
+    # The game's MARCH: a man walking upright, the spear sloped back at his side.
     "ROAD": dict(parts=(("CAP_ROAD", range(1, 37)),), start="guard", keys=((1, "slope"),), loop=True),
     "CROUCH_IN": dict(parts=(("CAP_CROUCH", range(1, 19)), ("CAP_CR_BLOCK", range(1, 16))), start="guard",
                       keys=((1, "guard"), (26, "brace")), spear=((1, "guard"), (14, "wide"), (28, "brace"))),
