@@ -20015,6 +20015,12 @@ msgstr "{raider_realm}在{place}附近的人马已掉头回国。"
 msgid "letter.battle.host_news_withdraw_rebels"
 msgstr "{place}附近的叛军已掉头返回自己的领地。"
 
+msgid "letter.battle.march_given_up"
+msgstr "{regiment}放弃了前往{place}的行军。"
+
+msgid "letter.battle.march_goes_on"
+msgstr "{regiment}继续向{place}行军。"
+
 #. {prisoners}: a count
 msgid "letter.battle.militia_fallen_freed"
 msgstr "{town}已无人看管民兵手里的{prisoners}名俘虏，他们都已脱身。"
@@ -20490,6 +20496,9 @@ msgstr "被收走的"
 msgid "letter.label.losses"
 msgstr "损失"
 
+msgid "letter.label.march"
+msgstr "行军"
+
 msgid "letter.label.morale"
 msgstr "士气"
 
@@ -20739,6 +20748,9 @@ msgstr "偿还 {gold} 金"
 
 msgid "letter.order.march"
 msgstr "行军"
+
+msgid "letter.order.march_again"
+msgstr "令{regiment}再次前往{place}"
 
 msgid "letter.order.seat"
 msgstr "进驻治所"
@@ -22462,6 +22474,9 @@ msgstr "你的私库买不起{manor}（{house}家族要价 {price} 金）"
 
 msgid "order.refused.house_keeps_province"
 msgstr "{house}家族不肯出让{manor}：那会使它失去{province}，而它的兵就驻在那里。"
+
+msgid "order.refused.march_rides"
+msgstr "给{regiment}的行军令已在途中，约{days_as_days}后送到。"
 
 msgid "order.refused.no_candidate"
 msgstr "眼下不能请这个人出任{seat_lower}"

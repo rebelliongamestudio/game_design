@@ -36,7 +36,7 @@ static func march_day(repo: DataRepository, state: GameState, pace_divisor := 1,
 		var entry := Regiment.edit_of(state, code)
 		var origin := entry.at()
 		var had_departure := entry.march.departure != null
-		var was_packing := __packing(entry)
+		var was_packing := CampSystem.is_packing(entry)
 		var pursuit_stopped := false
 		if not entry.tie.battle_retreat and entry.tie.disengaging != 1:
 			pursuit_stopped = BattleTaskSystem.credit_pursuit(repo, state, code, 0) \
@@ -52,7 +52,7 @@ static func march_day(repo: DataRepository, state: GameState, pace_divisor := 1,
 			arrived_today = walked.arrived
 			if not entry.tie.battle_retreat and entry.tie.disengaging != 1:
 				BattleTaskSystem.credit_pursuit(repo, state, code, walked.metres, walked.stopped_by)
-		if had_departure and was_packing and not __packing(entry) and entry.at() != origin:
+		if had_departure and was_packing and not CampSystem.is_packing(entry) and entry.at() != origin:
 			ArmyGround.leave(repo, state, code)
 		if arrived_today:
 			var halted_by := entry.march.halted_by
@@ -102,9 +102,14 @@ static func march_day(repo: DataRepository, state: GameState, pace_divisor := 1,
 			ground.moved(code, state.foes[code])
 	return arrived
 
-## `record` is the regiment `code` as it stands; one with a departure is taken to write.
+## `record` is the regiment `code` as it stands; one with a departure is taken to write. A march that
+## only waited for a battle to end is taken up (BattleMarch).
 static func resume_departure(repo: DataRepository, state: GameState, code: String, record: Regiment) -> void:
 	if record.march.departure == null:
+		return
+	if state.regiments.has(code) and not CampSystem.is_packing(record):
+		if not record.tie.battle_retreat and not record.tie.captured:
+			BattleMarch.take_up(repo, state, code)
 		return
 	var entry := Regiment.edit_of(state, code)
 	var departure := entry.march.departure
@@ -385,7 +390,7 @@ static func __march_column(repo: DataRepository, state: GameState, step: MarchSt
 	if saved.order == ArmySystem.ORDER_MARCH \
 			and UnitGait.pays_run(repo, state, code, current, pace_divisor):
 		step_budget = UnitGait.run_step_m(repo, step_budget)
-	var was_packing := __packing(current)
+	var was_packing := CampSystem.is_packing(current)
 	var walked := march_one(repo, state, code, saved, state.absolute_day(), ground,
 		pace_divisor, substep_index, budget, step_budget)
 	saved.day_walked_m = walked_today + walked.metres
@@ -394,7 +399,7 @@ static func __march_column(repo: DataRepository, state: GameState, step: MarchSt
 	if not command_changed:
 		current.take(saved, __CAMP)
 		current.march.take(saved.march, __BREAKING_CAMP)
-		if was_packing and not __packing(current):
+		if was_packing and not CampSystem.is_packing(current):
 			ArmyGround.leave(repo, state, code)
 	elif walked.metres > 0:
 		# the newer order found it where the day began and may have settled it there
@@ -470,10 +475,6 @@ static func __march_column(repo: DataRepository, state: GameState, step: MarchSt
 ## The stored record of `code` to read; null for neither side's.
 static func entry_of(state: GameState, code: String) -> Regiment:
 	return Regiment.of(state, code)
-
-
-static func __packing(entry: Regiment) -> bool:
-	return entry.camp_state != null and entry.camp_state.phase == CampSystem.PACKING
 
 
 static func __drop_departure(entry: Regiment) -> void:
@@ -581,7 +582,7 @@ static func __walk_one(repo: DataRepository, state: GameState, code: String, ent
 					return false
 				today.passed = before_contact.slice(0, -1)
 				halt_before(entry, verdict.at, ground.unit(verdict.blocker), abs_day)
-				if entry.at() != here and __packing(entry):
+				if entry.at() != here and CampSystem.is_packing(entry):
 					_release_camp_on_movement(entry)
 				return true
 			if verdict.kind == MarchClearance.Verdict.Kind.THROUGH:
@@ -691,7 +692,7 @@ static func _stop_pursuit(entry: Regiment, at: Vector2i, abs_day: int) -> void:
 
 
 static func _release_camp_on_movement(entry: Regiment) -> void:
-	if not __packing(entry):
+	if not CampSystem.is_packing(entry):
 		return
 	CampSystem.departure_started(entry)
 	__drop_departure(entry)
