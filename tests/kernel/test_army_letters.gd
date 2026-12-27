@@ -250,6 +250,16 @@ func test_deserters_are_counted_with_the_cause() -> void:
 	assert_string_contains(_now(s.missives[0], "today_")[0], "No more are leaving.")
 
 
+func test_what_is_true_of_all_is_said_once() -> void:
+	_stores(100)
+	for i in 3:
+		_in_field(i)
+		Regiment.edit_of(s, codes[i]).morale = 60 + i
+	ArmyLetters.file(repo, s, range(3).map(func(i: int) -> Dictionary: return _event("deserting", i)))
+	assert_eq(_now(s.missives[0], "today_").size(), 1, "their morale differs, but it drives nobody away")
+	assert_eq(_now(s.missives[0]).size(), 3)
+
+
 ## An old letter offers nothing for a regiment that is gone.
 func test_a_regiment_that_is_no_more() -> void:
 	_stores(100)
