@@ -20,7 +20,7 @@ const SUBJECTS: Dictionary[String, Array] = {
 	"plain": [
 		"AzgaarJson", "BattleMapView", "BattleView", "CourtAnswer", "DayReply", "DecisionView", "Delivery",
 		"DevMode", "FactCard", "LedgerLink", "LedgerPicture", "LineCard", "ManorBar", "ManorFigure", "MissiveLog",
-		"MonthYield", "NameForge", "OrderQuote", "PrisonerView", "Progress", "TaskCoverage", "TaskView",
+		"MonthYield", "NameForge", "OrderQuote", "PrisonerView", "Progress", "SupplyToday", "TaskCoverage", "TaskView",
 	],
 	# the map, its manors, weather and works; what a law is; the realm's development
 	"land": [
@@ -85,9 +85,9 @@ const SUBJECTS: Dictionary[String, Array] = {
 	# the story, the events, the council's own affairs
 	"council": [
 		"Bond", "ChapterArcs", "ChapterCards", "ConcernScanner", "CouncilDebates", "CouncilLetters", "CouncilPhase", "CouncilSeats",
-		"CourtTies", "EventEffects", "EventSystem", "FactionCourse", "FactionFounding", "FactionOrders", "Grievances", "Inquiries",
-		"InquiryLetter", "OrderCosts", "Punishments", "RealmOrders", "RevoltClock", "RevoltHostage", "Revolts", "TriggerDsl",
-		"WarBeats",
+		"CourtTies", "Deeds", "EventEffects", "EventSystem", "FactionCourse", "FactionFounding", "FactionOrders", "Grievances",
+		"Inquiries", "InquiryLetter", "OrderCosts", "Punishments", "RealmOrders", "Remarks", "RevoltClock", "RevoltHostage",
+		"Revolts", "TriggerDsl", "WarBeats",
 	],
 	# orders and their checks
 	"orders": [

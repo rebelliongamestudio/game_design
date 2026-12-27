@@ -133,7 +133,7 @@ static func army_card(repo: DataRepository, code: String, state: GameState = nul
 			card.stats.append(FactCard.Stat.new("army_morale", Msg.make("card.of_hundred", {"count": st.morale}), Msg.make("card.tip.morale", {"morale": st.morale})))
 		else:
 			# the stores' band (data/army/army_morale_bands.csv) is what morale is heading by
-			var band := ArmyStores.morale_band(repo, ArmyStores.supply_score(repo, st.supplies, use))
+			var band := ArmyStores.morale_band(repo, SupplyLines.heart_score(repo, state, code, st.supplies, use))
 			card.stats.append(FactCard.Stat.new("army_morale", Msg.make("card.of_hundred", {"count": st.morale}),
 				Msg.make("army.card.morale_tip", {"morale": st.morale, "band": band})))
 		var back := ArmySystem.wound_recovery(repo, ArmySystem.wounded_count(repo, state, code))

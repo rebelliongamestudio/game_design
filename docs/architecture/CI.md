@@ -11,7 +11,7 @@ How CI chooses, deals and guards its tests. Read it before changing the workflow
 - `tool-tests` runs the Python tests of the tools, and `tools/map3d/bake_inputs.py`: whether each built 3D map still answers to the tables and scripts it was made from. It runs beside the GUT jobs, when the selector chooses it.
 - `gut-tests` passes only when `harness-checks`, every GUT job and a chosen `tool-tests` passed. Skipped jobs count only when the selector said that they are not needed.
 
-The PR gate, `tools/check_pr_gate.py`, checks the branch name. Editing a PR's body runs the workflow again.
+The PR gate, `tools/check_pr_gate.py`, checks the branch name. A run starts for a commit; editing a PR's body starts none. A `GUT_INCLUDE` line added later counts from the next push, or when the PR is closed and reopened.
 
 Branch protection on `main` requires `harness-checks` and `gut-tests` and a PR for every change, admins included, and blocks force pushes and deletion. In an emergency it is turned off in Settings → Branches, and back on afterwards.
 

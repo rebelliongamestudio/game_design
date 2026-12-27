@@ -2441,6 +2441,69 @@ msgstr "陛下。我尽量装作没有料到。"
 msgid "council.template.debate_upheld.wrathful.0.text"
 msgstr "好。话说清楚了，我也不必更大声。"
 
+msgid "council.template.deed_battle_lost_marshal.any.0.text"
+msgstr "在{place}我们折了{dead}人。再点兵，先从没去过的村子点。"
+
+msgid "council.template.deed_battle_lost_marshal.any.1.text"
+msgstr "{place}那一仗的名册还在我这里。划掉的名字有{dead}个。"
+
+msgid "council.template.deed_battle_lost_steward.any.0.text"
+msgstr "{place}那仗{dead}人没回来。一到春耕就看得出来。"
+
+msgid "council.template.deed_battle_lost_steward.any.1.text"
+msgstr "{place}那一仗没回来的人，有的欠税还挂在我账上。我没划。"
+
+msgid "council.template.deed_battle_won_marshal.any.0.text"
+msgstr "{place}那一仗，老兵见了新来的就讲。"
+
+msgid "council.template.deed_battle_won_marshal.any.1.text"
+msgstr "打过{place}的人往队里一站，旁边的新兵腰就直了。"
+
+msgid "council.template.deed_battle_won_spymaster.any.0.text"
+msgstr "酒馆里还在讲{place}那一仗。已经讲成一个打十个了。"
+
+msgid "council.template.deed_battle_won_spymaster.any.1.text"
+msgstr "{place}那一仗有两首歌了。谁是统领，两首唱的不一样。"
+
+msgid "council.template.deed_exiled_own_seat.any.0.text"
+msgstr "从前这种事是{character}办的。"
+
+msgid "council.template.deed_exiled_spymaster.any.0.text"
+msgstr "{character}有信来。不是写给您的。"
+
+msgid "council.template.deed_exiled_spymaster.any.1.text"
+msgstr "{character}在花钱打听宫里的事。眼下出价不高。"
+
+msgid "council.template.deed_imprisoned_spymaster.any.0.text"
+msgstr "有人在打听{character}还在不在牢里。我没答。"
+
+msgid "council.template.deed_imprisoned_spymaster.any.1.text"
+msgstr "{character}又要纸了。给了几张，我让人数过。"
+
+msgid "council.template.deed_land_gained_chaplain.any.0.text"
+msgstr "{place}的教堂还在替旧主祷告。我没去拦。"
+
+msgid "council.template.deed_land_gained_steward.any.0.text"
+msgstr "{place}的人还是照旧主的日子来交税。我由着他们。"
+
+msgid "council.template.deed_land_gained_steward.any.1.text"
+msgstr "{place}量粮用的还是他们自己的斗，比我们的大。我没提。"
+
+msgid "council.template.deed_land_lost_chancellor.any.0.text"
+msgstr "{place}的税册我还留着。哪天收回来，省得重写。"
+
+msgid "council.template.deed_land_lost_chancellor.any.1.text"
+msgstr "{place}的人还往我这里递状子。我照收。"
+
+msgid "council.template.deed_land_lost_steward.any.0.text"
+msgstr "{place}那几页是空的。我没有撕。"
+
+msgid "council.template.deed_wax_stopped_chaplain.any.0.text"
+msgstr "十七座修道院里，有一座如今点的是油灯。没人写信来说是哪一座。"
+
+msgid "council.template.deed_wax_stopped_steward.any.0.text"
+msgstr "赶车的来问过那四十磅蜡。我说没有货要装。"
+
 msgid "council.template.event_c0_01_hear.any.0.text"
 msgstr "各部大臣依次发言，最后一位说得比他原本打算的还要久。Malvern 勋爵没有称赞，但他向后靠在了椅背上。"
 

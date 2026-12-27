@@ -3,7 +3,7 @@ name: tests
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, edited]
+    types: [opened, synchronize, reopened]
   schedule:
     - cron: '17 6 * * *'
     - cron: '17 18 * * *'
