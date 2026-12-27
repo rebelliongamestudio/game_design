@@ -32,7 +32,8 @@ const SCENES := {
 ## --battle-case militia_fight: the same, then the days run until the siege's
 ## assault is fought, so the militia stands in its battle (--speed plays it on).
 ## --battle-case siege_eve: two of the king's regiments stand near a walled enemy town he knows of;
-## crown_siege: they have lain before it for some days (BattleStage.stage_crown_siege). Without
+## crown_siege: they have lain before it for some days (BattleStage.stage_crown_siege); citadel_siege:
+## the same before a citadel. Without
 ## --war-piece it is the near regiment's piece, whose march siege_eve draws to the town; `--town siege`
 ## opens the town's card.
 ## --battle-case field: the same contact, the notice then acknowledged through
@@ -1197,7 +1198,7 @@ func _process(_delta: float) -> void:
 	if _root != null and not _root.overlays_are_ready():
 		return
 	_frames += 1
-	if _battle_case in ["siege_eve", "crown_siege"] and _frames == 3 and _root != null:
+	if _battle_case in ["siege_eve", "crown_siege", "citadel_siege"] and _frames == 3 and _root != null:
 		_stage_crown_siege()
 	if _battle_case in ["encounter", "field", "militia", "militia_fight"] and _frames == 20 and _root != null:
 		_stage_battle_encounter()
@@ -2375,7 +2376,7 @@ func _war_chart_click(view: WarRoomView, id: String) -> int:
 
 ## The king's own siege, before the town's card or the WAR ROOM opens.
 func _stage_crown_siege() -> void:
-	var siege := BattleStage.stage_crown_siege(session, _battle_case == "crown_siege")
+	var siege := BattleStage.stage_crown_siege(session, _battle_case != "siege_eve", "citadel" if _battle_case == "citadel_siege" else "walls")
 	if _war_room and _war_piece == "":
 		_war_piece = siege.near
 		_war_focus = siege.near
