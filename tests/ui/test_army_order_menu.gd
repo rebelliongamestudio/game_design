@@ -478,6 +478,36 @@ func test_aim_for_then_ground_then_commit_runs_the_march() -> void:
 	assert_false(CourierSystem.pending_for(session.kernel.state, code) == null, "a courier rides with the order")
 
 
+## A march drawn to an enemy town on the map can be a siege, as an arrow in the WAR ROOM can: the button
+## names its gold and orders the siege at once.
+func test_a_march_to_an_enemy_town_may_besiege_it() -> void:
+	var data := session.kernel.data
+	var code := _marcher()
+	var raider := data.resolve_realm("raider_realm")
+	var towns := data.burgs.keys().filter(func(t: String) -> bool: return MapOwnership.town_holder(data, session.kernel.state, t) == raider)
+	towns.sort()
+	var town: String = towns[0]
+	session.fixture(func(s: GameState) -> void:
+		s.metrics["treasury"] = 5000.0
+		var facts: Array[Missive.Fact] = [Missive.Span.new("town_people", Msg.make("letter.label.siege"), 5000, 9000)]
+		MissiveLog.add(data, s, Missive.new("spy", "credible", s.absolute_day(),
+			MapTargets.on_map(data, MapTarget.manor(int(MapEconomy.burg_cells(data)[town]))), Msg.make("letter.title.king_report"), facts)))
+	assert_eq(_menu.aim_for(code), Msg.ok())
+	_map.ground_clicked.emit(data.burgs[town].at, Vector2(-1, -1))
+	var button := _menu.shown_confirm().siege_button()
+	assert_true(button.visible)
+	assert_false(button.disabled, button.tooltip_text)
+	var before := float(session.kernel.state.metrics["treasury"])
+	var fee := ArmyOrderChecks.siege_reqs(session, [code], town, -1, "").reduce(func(sum: int, req: ActionRequest) -> int:
+		return sum + int(OrderCost.gold_of(data, req.action_code)), ActionValidators.fee_for(data, session.kernel.state, code)) as int
+	assert_string_contains(button.tooltip_text, str(fee))
+	button.pressed.emit()
+	await wait_process_frames(3)
+	assert_eq(_menu.aiming(), "", "the route is put down")
+	assert_eq(ArmySieges.tasks_at(session.kernel.state, town).size(), 1, "the siege is ordered")
+	assert_almost_eq(float(session.kernel.state.metrics["treasury"]), before - fee, 0.01)
+
+
 ## A map that is hidden never takes Escape (the closed WAR ROOM's view).
 class SelMap extends "res://tests/ui/fake_order_map.gd":
 	func _init() -> void:

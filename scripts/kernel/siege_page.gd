@@ -94,7 +94,13 @@ static func __engines_buy(repo: DataRepository, state: GameState, rec: Siege, wi
 	if with_men <= 0:
 		return Msg.make("siege.buys.nothing")
 	var left := maxi(1, int(repo.bal("siege_engine_man_days")) - rec.engine_work)
-	return Msg.make("siege.buys.engine", {"days": ceili(float(left) / with_men), "gold": int(repo.bal("siege_engine_gold"))})
+	return Msg.make("siege.buys.engine", {"days": ceili(float(left) / with_men), "gold": int(repo.bal("siege_engine_gold")),
+		"daily": engines_a_day(repo, with_men)})
+
+
+## The gold `with_men` men at the engines take a day, one day with another.
+static func engines_a_day(repo: DataRepository, with_men: int) -> int:
+	return roundi(repo.bal("siege_engine_gold") * with_men / maxf(1.0, repo.bal("siege_engine_man_days")))
 
 
 static func __ladders_buy(repo: DataRepository, state: GameState, rec: Siege, with_men: int) -> Dictionary:
