@@ -140,11 +140,17 @@ func __on_deployment() -> void:
 	if decision.is_empty():
 		return
 	__reviewed = String(decision["token"])
-	__looked_at = __reviewed
 	encounter.hide()
-	host.reign_screen().leave_council()
 	strip.review(true)
-	__look_at(int(decision["battle_id"]))
+	__show_the_field(__reviewed, int(decision["battle_id"]))
+
+
+## The talk is put away and the camera frames the battle `battle_id`, whose decision `token` waits: its
+## first day will run slowly.
+func __show_the_field(token: String, battle_id: int) -> void:
+	__looked_at = token
+	host.reign_screen().leave_council()
+	__look_at(battle_id)
 
 
 func __end_review() -> void:
@@ -285,8 +291,14 @@ func __on_parley_read() -> void:
 	host.session.clock.set_speed(host.session.clock.resume_speed)
 
 
-## An answer to a decision. A battle whose deployment he looked at begins before him: its first day runs slowly.
+## An answer to a decision. A battle whose deployment he looked at begins before him: its first day runs
+## slowly. The crown's own storm does so whether he looked first or not.
 func __on_decision_selected(token: String, choice: String) -> DecisionReply:
+	var asked: Dictionary = host.session.kernel.query(&"pending_decision")
+	if token != __looked_at and String(asked.get("token", "")) == token:
+		var storm := BattlePresentation.decision(host.session.kernel.data, host.session.kernel.state, asked) as DecisionView.Encounter
+		if storm != null and storm.ours:
+			__show_the_field(token, storm.battle_id)
 	var result: DecisionReply = await host.session.ask(&"resolve_battle_decision", [token, choice])
 	if token == __looked_at and result.is_ok():
 		__looked_at = ""
@@ -447,8 +459,8 @@ func refresh_encounter() -> void:
 
 
 ## A battle's question stays over a switch while a decision is pending.
-func __panel_on_switch(_s: GameShell.State) -> void:
-	if __battle_view().decision == null:
+func __panel_on_switch(new_state: GameShell.State) -> void:
+	if new_state == GameShell.State.MENU or __battle_view().decision == null:
 		panel.hide()
 
 

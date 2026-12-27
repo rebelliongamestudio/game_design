@@ -157,3 +157,17 @@ class Result:
 	var told: KingReport.Told
 	var received_day := 0
 	var settlements: Array[KingReport.Settlement] = []
+	## What the king staked before the lines met, in the order it fell.
+	var stakes: Array[Stake] = []
+
+
+## One thing the king staked before the lines met, and what came of it (BattleStakes).
+class Stake:
+	extends RefCounted
+	## "duel_won", "duel_lost", "duel_refused" (by the crown), "duel_declined" (by the enemy), a rite
+	## (BattleKingsRite), or BattleKingsRite.BANNER_LOST.
+	var kind := ""
+	var man := ""     ## the crown's champion or the banneret, "" for none
+	var enemy := ""   ## the enemy's champion
+	var fate := ""    ## what befell the loser of a duel
+	var moved: Array = []   ## each figure it moved of the crown's, a message

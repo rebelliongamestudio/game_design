@@ -371,7 +371,8 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			if not state.day_resolution.closes_month():
 				state.day = mini(state.day_resolution.day + 1, Calendar.DAYS_PER_TICK)
 		"COMPLETE":
-			pass
+			for rule in Learnings.newly_open(data, state):   # whatever moved the score today
+				MissiveLog.add(data, state, RealmLetters.learning_open(data, state, rule))
 	return Progress.new()
 
 

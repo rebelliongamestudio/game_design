@@ -190,6 +190,15 @@ func opens_stack(picked: MapTarget) -> bool:
 	return closed
 
 
+## Folds the open stack; false when none is open.
+func close_stack() -> bool:
+	if _open == "":
+		return false
+	_open = ""
+	stack_toggled.emit()
+	return true
+
+
 func _cut() -> Array:
 	var repo := ctx.repo
 	var camera := cam.camera

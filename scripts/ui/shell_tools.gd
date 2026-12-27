@@ -135,9 +135,7 @@ func toggle_war_room() -> void:
 		map_view.deactivate()
 	# An aim armed on the map's own menu (piece, MARCH…) must not survive into
 	# the room: both menus would hold one.
-	var map_orders := screen.find_child("ArmyOrders", true, false) as ArmyOrderMenu
-	if map_orders != null:
-		map_orders.withdraw_aim()
+	screen.army_orders().withdraw_aim()
 	# The room is laid over the map and the left column at once and comes down
 	# over them like a hanging scroll.
 	host.war_room_screen().position = wide.position
@@ -294,6 +292,12 @@ func toggle_learning() -> void:
 	__toggle_page(host.learning_screen())
 
 
+## A letter's button: the page LEARNING, open whether it was or not.
+func open_learning() -> void:
+	if not host.learning_screen().visible:
+		toggle_learning()
+
+
 func toggle_books() -> void:
 	__toggle_page(host.books_screen())
 
@@ -378,9 +382,9 @@ func __open_ledger_on(flow: String) -> void:
 
 ## A screen switch shuts the room (the old column is gone: nothing to unroll
 ## over the new screen); its drafts are kept and the news says so (an event's
-## switch never asks). A scroll still running over the old screen goes with it.
-func war_room_on_switch(_s: GameShell.State) -> void:
-	if host.war_room_screen().visible and host.session.kernel.state != null and WarDrafts.any(host.session.kernel.state):
+## switch never asks), unless the reign goes too. A scroll still running over the old screen goes with it.
+func war_room_on_switch(new_state: GameShell.State) -> void:
+	if new_state != GameShell.State.MENU and host.war_room_screen().visible and host.session.kernel.state != null and WarDrafts.any(host.session.kernel.state):
 		host.session.publish_news(Msg.make("ui.shell.drafts_kept"))
 	host.war_room_screen().close(false)
 	for n: Node in host.get_children():

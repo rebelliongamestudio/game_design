@@ -232,7 +232,8 @@ static func battle_report(repo: DataRepository, state: GameState, events: Array)
 	var facts: Array[Missive.Fact] = []
 	var first_mine := ""
 	var gone: Dictionary = {}     # the units whose leaving is told: a round and the end of one day both name them
-	for e: Dictionary in events:
+	var marches: Dictionary = {}  # the units whose march is told
+	for e: Dictionary in __stakes_first(events):
 		if String(e["kind"]).begins_with("siege_"):
 			facts.append(_siege_fact(repo, state, e))
 			continue
@@ -275,9 +276,10 @@ static func battle_report(repo: DataRepository, state: GameState, events: Array)
 					BattleEnvoysView.letter(e, place)))
 			BattleKingsRite.STEP:
 				facts.append(Missive.Said.new("rite@%d.%d" % [id, int(state.absolute_day())], Msg.make("letter.label.rite"),
-					BattleRiteView.letter(e, place)))
+					BattleStakes.letter(e, BattleRiteView.letter(e, place))))
 			"duel":
-				facts.append(Missive.Said.new("duel@%d.%d" % [id, int(state.absolute_day())], Msg.make("letter.label.duel"), _duel_words(e, place)))
+				facts.append(Missive.Said.new("duel@%d.%d" % [id, int(state.absolute_day())], Msg.make("letter.label.duel"),
+					BattleStakes.letter(e, _duel_words(e, place))))
 			"round":
 				_round_facts(repo, state, e, place, facts)
 				__left_facts(repo, state, e, int(e["round"]), gone, facts)
@@ -288,6 +290,7 @@ static func battle_report(repo: DataRepository, state: GameState, events: Array)
 					gone[code] = true
 					facts.append(Missive.Said.new("break@%d.%s" % [id, code], Msg.make("letter.label.broke"),
 						MissiveLog.letter_words("battle_left_rout", {"unit": _fighter_label(repo, state, e, code)})))
+				__march_facts(repo, state, id, e["codes"], marches, facts)
 			"withdrawal":
 				__left_facts(repo, state, e, int(e["day"]), gone, facts)
 			"end":
@@ -295,6 +298,8 @@ static func battle_report(repo: DataRepository, state: GameState, events: Array)
 				facts.append(Missive.Said.new("end@%d" % id, Msg.make("letter.label.result"),
 					MissiveLog.letter_words(_end_key(repo, state, e, rounds.get(id, {})),
 						{"place": place, "rounds": int(e["rounds"])})))
+				__march_facts(repo, state, id, e.get("att", []) + e.get("def", []), marches, facts)
+		__march_facts(repo, state, id, (e.get("left", []) as Array).map(func(row: Dictionary) -> String: return row["code"]), marches, facts)
 		if first_mine == "":
 			first_mine = _first_mine(repo, state, e)
 	var head: Dictionary = at.get(first_battle, {})
@@ -309,6 +314,16 @@ static func battle_report(repo: DataRepository, state: GameState, events: Array)
 	var subject := MapTarget.regiment(first_mine).placed(pack) if first_mine != "" else MapTarget.point(pack)
 	return Missive.new("battle", "credible", state.absolute_day(), subject,
 		MissiveLog.letter_words("battle_title", {"place": battle_place(repo, state, head)}), facts)
+
+
+## `events` with what the king staked before the lines met, and what came of it, told first, the duel before
+## the rite that follows it: only a battle's beginning stands before them.
+static func __stakes_first(events: Array) -> Array:
+	var begun := events.filter(func(e: Dictionary) -> bool: return e["kind"] == "start")
+	var staked := events.filter(BattleStakes.is_stake)
+	var duels := staked.filter(func(e: Dictionary) -> bool: return e["kind"] == BattleStakes.DUEL)
+	var rites := staked.filter(func(e: Dictionary) -> bool: return e["kind"] != BattleStakes.DUEL)
+	return begun + duels + rites + events.filter(func(e: Dictionary) -> bool: return not e in begun and not e in staked)
 
 
 ## The courier carries the authored battle facts, not a second empty report.
@@ -523,6 +538,22 @@ static func __left_facts(repo: DataRepository, state: GameState, e: Dictionary, 
 		gone[code] = true
 		facts.append(Missive.Said.new("left@%d.%d.%s" % [int(e["battle_id"]), on, code], Msg.make("letter.label.left_field"),
 			MissiveLog.letter_words("battle_left_" + String(departure["why"]), {"unit": _fighter_label(repo, state, e, code)})))
+
+
+## A line for each regiment of the crown's among `codes` whose march the battle stopped, and which is not in
+## `told` yet: it goes on, or it has given the march up (BattleMarch). The line keeps where it was bound, for
+## the order that sends it there again (BattleLetters.offers).
+static func __march_facts(repo: DataRepository, state: GameState, id: int, codes: Array, told: Dictionary, facts: Array[Missive.Fact]) -> void:
+	for code: String in codes:
+		var on := BattleMarch.goes_on_to(repo, state, code)
+		var bound := on if on != CampSlots.NONE else BattleMarch.given_up(repo, state, code)
+		if bound == CampSlots.NONE or told.has(code):
+			continue
+		told[code] = true
+		var town := ArmyTerrain.town_at(repo, MapCoords.metres_to_pack(repo, bound))
+		facts.append(Missive.Said.new("march@%d.%s" % [id, code], Msg.make("letter.label.march"),
+			MissiveLog.letter_words("march_goes_on" if on != CampSlots.NONE else "march_given_up", {"regiment": code,
+				"place": MapManors.field_label(repo, state, town, bound), "x_m": bound.x, "y_m": bound.y})))
 
 
 ## How a battle ended, from the player's side: the template key.

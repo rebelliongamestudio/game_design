@@ -193,10 +193,19 @@ static func is_beaten(state: GameState) -> bool:
 
 
 static func __judge(repo: DataRepository, state: GameState) -> void:
+	var line := due_end(repo, state)
+	if line != null:
+		end(repo, state, line.verdict, Msg.make("revolt.reason." + line.end_code))
+
+
+## The line by which the open revolt is over tonight as things stand; null while none holds.
+static func due_end(repo: DataRepository, state: GameState) -> RevoltEnd:
+	if state.revolt == null or not state.revolt.is_open():
+		return null
 	for line in repo.revolt_ends:
 		if TriggerDsl.evaluate(line.requires, state, repo):
-			end(repo, state, line.verdict, Msg.make("revolt.reason." + line.end_code))
-			return
+			return line
+	return null
 
 
 ## The families with a member in `faction`, each with the commitment of its most committed one, the

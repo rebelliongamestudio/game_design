@@ -8,12 +8,15 @@ extends RefCounted
 ## captivity only when it is nearly starving (data/battle/siege_terms.csv). Then it weighs them in points (`weigh`, balance.csv siege_terms_*),
 ## with no dice: a town of the crown's by its commander, where its laws let him, or by the king
 ## himself if he is in it. While an agreement stands nobody storms, batters or mends; the ways stay
-## shut. It is off when help from outside reaches the town, or when the gold does not come.
+## shut. It is off when help that was not there on the day it agreed reaches the town, or when the gold does
+## not come.
 
-## The kind of the day's question to a king in a town that is offered terms.
+## The kind of the day's question to a king in a town that is offered terms, and of its notice to him that
+## what he agreed to is off.
 const KIND := DayResolution.SIEGE_QUESTION
 const ACCEPT := "accept"
 const REFUSE := "refuse"
+const ON := "continue"   ## the notice's one answer
 
 
 # --- What the town answers ---------------------------------------------------------
@@ -112,20 +115,38 @@ static func relief_comes(repo: DataRepository, state: GameState, rec: Siege) -> 
 			and not Units.is_naval(repo, code, state) and unit.tie.disengaging == 0)
 
 
-## The help that has come to the town of `rec` since it agreed: men of its realm from outside who stand at the
-## town, or at a way into it that no besieger holds. Those on their way out of a fight or home bring none.
+## The help that has come to the town of `rec` since it agreed: men of its realm who were not there that day
+## (SiegeOffer.inside) and stand at the town, or at a way into it that no besieger holds. Those on their way out
+## of a fight or home bring none.
 static func help_at(repo: DataRepository, state: GameState, rec: Siege) -> Array:
+	var ways := rec.entries.values().filter(func(way: Siege.Entry) -> bool: return way.closed_by == "")
+	return __stand_by(repo, state, rec, ways).filter(func(code: String) -> bool:
+		var unit := Units.record(state, code)
+		return not code in rec.terms.inside and Units.can_fight(repo, state, code) and unit.garrison_of == "" \
+			and unit.tie.disengaging == 0 and not HostMind.homeward(state, code))
+
+
+## The men of its realm who are there on the day the town of `rec` agrees, in code order: those who hold it, and
+## those who stand at it or at a way into it, shut or open, in whatever state they are. None of them is help that
+## comes later.
+static func there(repo: DataRepository, state: GameState, rec: Siege) -> Array:
+	var out := ArmyGround.defenders_of(repo, state, rec.town)
+	for code: String in __stand_by(repo, state, rec, rec.entries.values()):
+		if not code in out:
+			out.append(code)
+	out.sort()
+	return out
+
+
+## The units of the realm of the town of `rec` that stand at it or at one of `ways`, none of them by sea.
+static func __stand_by(repo: DataRepository, state: GameState, rec: Siege, ways: Array) -> Array:
 	var table := state.regiments if rec.defender == repo.resolve_realm("player_realm") else state.foes
 	var reach := int(repo.bal("siege_entry_reach_m"))
-	var open := rec.entries.values().filter(func(way: Siege.Entry) -> bool:
-		return way.closed_by == "" and way.group != Siege.SEA)
 	return table.keys().filter(func(code: String) -> bool:
 		var unit: Regiment = table[code]
-		return not code in rec.terms.inside and Units.realm_of(repo, code, state) == rec.defender \
-			and Units.can_fight(repo, state, code) and unit.garrison_of == "" and unit.tie.disengaging == 0 \
-			and not HostMind.homeward(state, code) and (SiegeGround.at_town(repo, state, code, rec.town)
-				or open.any(func(way: Siege.Entry) -> bool:
-					return MapCoords.within_m(unit.at(), Vector2i(way.x_m, way.y_m), reach))))
+		return Units.realm_of(repo, code, state) == rec.defender and (SiegeGround.at_town(repo, state, code, rec.town)
+			or ways.any(func(way: Siege.Entry) -> bool:
+				return way.group != Siege.SEA and MapCoords.within_m(unit.at(), Vector2i(way.x_m, way.y_m), reach))))
 
 
 # --- The day of the terms ----------------------------------------------------------
@@ -142,24 +163,28 @@ static func day(repo: DataRepository, state: GameState, id: String, prefix: Stri
 		var why := objection(repo, state, id, offer)
 		offer = Siege.edit_of(state, id).write_terms()
 		if Msg.is_ok(why):
-			offer.agree(today, ArmyGround.defenders_of(repo, state, state.sieges[id].town))
+			offer.agree(today, there(repo, state, state.sieges[id]))
 		else:
 			offer.refuse(why)
 		events.append(__told(state, id, prefix + ("terms_agreed" if offer.stands() else "terms_refused"), lead))
 	if not offer.stands():
 		return false
-	var off := Msg.ok()
-	var help := help_at(repo, state, state.sieges[id])
-	var fighting := help.filter(func(code: String) -> bool: return Battle.of(state, code) != null)
-	if fighting.size() < help.size():
-		off = Msg.make("siege.terms.off.relieved")
-	elif today >= offer.falls_on and offer.gold > Purses.available_gold(state):
-		off = Msg.make("siege.terms.off.gold")
+	var off := undone(repo, state, state.sieges[id])
 	if not Msg.is_ok(off):
 		Siege.edit_of(state, id).write_terms().fall_through(off)
 		events.append(__told(state, id, prefix + "terms_off", lead))
 		return false
-	return today >= offer.falls_on and fighting.is_empty()
+	return today >= offer.falls_on and help_at(repo, state, state.sieges[id]).is_empty()
+
+
+## Why the agreement of `rec`, which stands, is off today, a message: help has come and is not held up in a
+## fight, or the gold is not there on the day. Msg.ok() while neither is so.
+static func undone(repo: DataRepository, state: GameState, rec: Siege) -> Dictionary:
+	if help_at(repo, state, rec).any(func(code: String) -> bool: return Battle.of(state, code) == null):
+		return Msg.make("siege.terms.off.relieved")
+	if state.absolute_day() >= rec.terms.falls_on and rec.terms.gold > Purses.available_gold(state):
+		return Msg.make("siege.terms.off.gold")
+	return Msg.ok()
 
 
 static func __told(state: GameState, id: String, kind: String, lead: String) -> Dictionary:
@@ -219,28 +244,38 @@ static func king_answers(repo: DataRepository, state: GameState, rec: Siege) -> 
 
 
 ## The question the day waits on before its sieges are settled: the first town, in the order of its siege,
-## whose king is in it and has terms before him. {} for none.
+## whose king is in it and has terms before him, or one of the king's whose agreement is off today, which he is
+## told once (`undone`; the day of its siege then ends it). A commander's agreement opens its gates the same
+## day, so one that still stood was the king's own word. {} for none.
 static func question(repo: DataRepository, state: GameState) -> Dictionary:
 	var ids := state.sieges.keys()
 	ids.sort()
 	for id: String in ids:
 		var rec: Siege = state.sieges[id]
-		if rec.terms != null and rec.terms.waits() and king_answers(repo, state, rec):
+		if rec.terms == null:
+			continue
+		if rec.terms.waits() and king_answers(repo, state, rec):
 			return {"token": "siege-terms:%s:%d" % [id, rec.terms.day], "kind": KIND, "siege": id,
 				"choices": [ACCEPT, REFUSE], "selected": ""}
+		var token := "siege-terms-off:%s:%d" % [id, state.absolute_day()]
+		if rec.terms.stands() and rec.defender == repo.resolve_realm("player_realm") \
+				and (state.day_resolution == null or not token in state.day_resolution.consumed_tokens) and not Msg.is_ok(undone(repo, state, rec)):
+			return {"token": token, "kind": KIND, "siege": id, "choices": [ON], "selected": ""}
 	return {}
 
 
 ## The king's answer to `pending`.
 static func choose(repo: DataRepository, state: GameState, pending: Dictionary, choice: String) -> DecisionReply:
 	var rec: Siege = state.sieges.get(String(pending.get("siege", "")))
-	if rec == null or rec.terms == null or not rec.terms.waits():
+	if rec == null or rec.terms == null or not (rec.terms.waits() or rec.terms.stands()):
 		return DecisionReply.new(DecisionReply.STALE)
+	if rec.terms.stands():   # the notice that it is off
+		return DecisionReply.new() if choice == ON else DecisionReply.new(DecisionReply.INVALID)
 	if not choice in [ACCEPT, REFUSE]:
 		return DecisionReply.new(DecisionReply.INVALID)
 	var offer := Siege.edit_of(state, String(pending["siege"])).write_terms()
 	if choice == ACCEPT:
-		offer.agree(state.absolute_day(), ArmyGround.defenders_of(repo, state, rec.town))
+		offer.agree(state.absolute_day(), there(repo, state, rec))
 	else:
 		offer.refuse(Msg.make("siege.terms.no.king"))
 	return DecisionReply.new()
