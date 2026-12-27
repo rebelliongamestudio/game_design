@@ -4,8 +4,8 @@ extends RefCounted
 ## plunders. What is urgent (`AT_ONCE`) writes a letter of its own on its day. Everything else is
 ## gathered, one letter for each title: it stays open for `army_letter_days` and grows a line for each
 ## piece of news. A title names whom the letter is about, and stands once in those days: urgent news
-## that would repeat one grows that letter. What the regiments of a letter need as the king reads it is
-## ArmyPlight's; the orders that would help are `offers`.
+## that would repeat one grows that letter. What a letter about supplies says and offers when the king
+## reads it: SupplyReading.
 
 const SUPPLIES := "letter.title.supply"  ## the title of the supply events that have none of their own
 ## The events that have a title of their own, in the order in which a day's letters are written.
@@ -24,8 +24,6 @@ const OF_PLACES: Dictionary[String, String] = {"town_dry": "town", "town_low": "
 const NAMES: Dictionary[String, String] = {"town": "words.town", "province": "words.province",
 	"regiment": "words.regiment"}
 const PLUNDER: Array[String] = ["forage_unlawful", "forage_incident"]
-const MOST_TOWNS := 3  ## named as able to take over from one that runs low
-const MOST_DAYS := 999  ## a town's stores are not told as lasting longer
 
 
 ## Writes a day's supply events (SupplyLines) and conduct events (ArmyConduct) to the king.
@@ -87,103 +85,6 @@ static func subject(repo: DataRepository, state: GameState, of: Array) -> MapTar
 			"province":
 				return MapTargets.on_map(repo, MapTarget.province(code))
 	return MapTargets.on_map(repo, MapTarget.regiment(String(of[0]).get_slice("@", 1)), state)
-
-
-## The towns of a letter of `news` that run low as the king reads it: those it names, and those its hungry
-## regiments draw on.
-static func low_towns(repo: DataRepository, state: GameState, news: Missive.SupplyNews) -> Array[String]:
-	var out: Array[String] = []
-	for one in news.about:
-		var kind := one.get_slice("@", 0)
-		var town := one.get_slice("@", 1) if kind == "town_low" else ""
-		if kind in ArmyPlight.HUNGER and SupplyLines.state_of(state, one.get_slice("@", 1)) == SupplyLines.FLOWING:
-			town = SupplyLines.town_of(state, one.get_slice("@", 1))
-		if town != "" and not town in out and SupplyRelief.runs_low(repo, state, town):
-			out.append(town)
-	return out
-
-
-## The towns that can take over from each low one of a letter of `news`, and last those that can feed its
-## regiments that no town feeds (SupplyRelief.UNFED), as things stand now. The dear part of the letter: its reader
-## works them out once, for `now_facts` and `offers` both (MissiveBoard.page_of).
-static func reliefs(repo: DataRepository, state: GameState, news: Missive.SupplyNews) -> Array[SupplyRelief.Plan]:
-	var out: Array[SupplyRelief.Plan] = []
-	for low in low_towns(repo, state, news):
-		out.append(SupplyRelief.plan(repo, state, low))
-	var unfed := ArmyPlight.unfed(repo, state, news)
-	if not unfed.is_empty():
-		out.append(SupplyRelief.plan_unfed(repo, state, unfed))
-	return out
-
-
-## What the letter says of today, below its news: how its regiments stand (ArmyPlight) and who takes over from a
-## low town. `plans` are its `reliefs`.
-static func now_facts(repo: DataRepository, state: GameState, news: Missive.SupplyNews, plans: Array[SupplyRelief.Plan]) -> Array[Missive.Fact]:
-	return ArmyPlight.facts(repo, state, news, plans) + relief_facts(plans)
-
-
-## What the letter says of the towns that can take over from a low one, `plans` (`reliefs`).
-static func relief_facts(plans: Array[SupplyRelief.Plan]) -> Array[Missive.Fact]:
-	var out: Array[Missive.Fact] = []
-	for plan in plans:
-		if plan.from == SupplyRelief.UNFED:
-			continue   # each regiment's own line says it
-		for share: SupplyRelief.Share in plan.shares.slice(0, MOST_TOWNS):
-			var n := share.regiments.size()
-			var holds := {"town": share.town, "days": mini(share.days, MOST_DAYS)}
-			var said := Msg.make("letter.supply.next_town_some", holds.merged({"n": n}))
-			if plan.left.is_empty() and plan.shares.size() == 1:
-				said = Msg.make("letter.supply.next_town_one" if n == 1 else "letter.supply.next_town_all", holds)
-			out.append(Missive.Said.new("next_%d" % out.size(), Msg.make("letter.label.next_town"), said))
-		if not plan.left.is_empty():
-			var label := Msg.make("letter.label.next_town")
-			if not plan.shares.is_empty():
-				label = Msg.make("letter.label.next_town_rest", {"n": plan.left.size()})
-			out.append(Missive.Said.new("next_%d" % out.size(), label, plan.why))
-	return out
-
-
-## The orders that would help the regiments of a letter of `news` as they stand now, unchecked (MissiveBoard
-## checks them): one for each town of `plans` (`reliefs`), more from a regiment's own town, and what is left when
-## no town can feed it (ArmyPlight.offers). None for one that a town feeds, whose order is on its way, that is
-## not the king's to command or that is no more.
-static func offers(repo: DataRepository, state: GameState, news: Missive.SupplyNews,
-		plans: Array[SupplyRelief.Plan]) -> Array[OrderOffer]:
-	var out: Array[OrderOffer] = []
-	for plan in plans:
-		for share in plan.shares:
-			out.append(__change_of(repo, state, plan, share))
-	for one in news.about:
-		var more := __more_for(repo, state, one.get_slice("@", 1)) if one.get_slice("@", 0) in ArmyPlight.HUNGER else null
-		if more != null and not out.any(func(o: OrderOffer) -> bool: return o.label == more.label):
-			out.append(more)
-	return out + ArmyPlight.offers(repo, state, news, plans)
-
-
-## More for `code` from its own town while that line flows and the town has it to give; null for any other.
-static func __more_for(repo: DataRepository, state: GameState, code: String) -> OrderOffer:
-	var line := SupplyLines.line(state, code)
-	var most := int(SupplyLines.RATES.max())
-	if line == null or line.state != SupplyLines.FLOWING or line.pending != null or line.rate >= most \
-			or SupplyLines.home_town(repo, state, code) != "" or not HouseMen.is_kings(repo, state, code) \
-			or ArmySystem.fit_count(repo, state, code) <= 0 or SupplyRelief.runs_low(repo, state, line.town):
-		return null
-	return OrderOffer.make("SUPPLY_POINT_SET", {"regiment": code, "town": line.town, "rate": most},
-		Msg.make("letter.order.supply_more", {"regiment": code, "town": line.town}))
-
-
-## The order that sends the regiments of `share` to its town, with what it costs.
-static func __change_of(repo: DataRepository, state: GameState, plan: SupplyRelief.Plan, share: SupplyRelief.Share) -> OrderOffer:
-	var n := share.regiments.size()
-	var label := Msg.make("letter.order.supply_some", {"n": n, "town": share.town})
-	if n == 1:
-		label = Msg.make("letter.order.supply_regiment", {"regiment": share.regiments[0], "town": share.town})
-	elif plan.left.is_empty() and plan.shares.size() == 1:
-		label = Msg.make("letter.order.supply_all", {"n": n, "town": share.town})
-	var request := SupplyRelief.order_of(plan.from, share)
-	var offer := OrderOffer.make(request.action_code, request.params, label)
-	offer.hint = Msg.make("letter.order.supply_hint", {"gold": SupplyRelief.gold_of(repo, state, share.regiments)})
-	return offer
 
 
 ## Whether the king was told lately that this town's stores are empty. They fill at the month's end and

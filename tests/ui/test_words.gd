@@ -114,7 +114,7 @@ func test_the_same_message_reads_in_another_language() -> void:
 ## checks, not by a literal.
 const COMPUTED := ["chronicle.story.", "chronicle.stage.", "chronicle.end.", "ui.book.section.", "ui.book.from.",
 	"army.order.", "army.arm.", "army.morale.", "goods.pool.", "order.limit.", "opinion.stance.", "ideology.axis.", "calendar.season.", "letter.label.supply_", "letter.label.conduct_", "letter.supply.", "letter.now.leaving_", "letter.battle.", "letter.battle.envoys_opening_", "letter.battle.envoys_agreed_", "letter.battle.envoys_parted_",
-	"battle.envoys.opening.", "battle.envoys.agreed.", "battle.envoys.parted.", "battle.envoys.answer.", "battle.envoys.follows.", "battle.envoys.price.", "battle.rite.answer.",
+	"battle.envoys.opening.", "battle.envoys.agreed.", "battle.envoys.parted.", "battle.envoys.answer.", "battle.envoys.follows.", "battle.envoys.price.", "battle.rite.answer.", "battle.moved.", "ui.report.stake.",
 	"ui.recruit.status.", "card.store.", "card.field.", "order.tradeoff.", "order.route.", "order.supply.", "ui.war.legend.", "ui.war.pennant.", "ui.war.plan.colour.", "ui.missive.column.", "ui.menu.number.", "ui.speaker.", "ui.scene.", "opinion.tie.type.",
 	"army.terrain.", "battle.outcome.", "battle.phase.", "supply.line.", "development.axis.", "battle.policy.", "battle.warrant_status.", "prisoner.status.", "card.king.travel.", "ui.settings.quality.", "ui.settings.daylight.",
 	"army.strength.", "army.compass.", "map.town_group.", "map.town_type.", "map.town_works.", "map.province_form.", "map.realm_form.", "ui.skill.", "ui.skill_short.",
@@ -357,6 +357,12 @@ const CODE_PARAMS := {
 	"ui.news.stands_idle|building": "the idle building's code",
 	"ui.news.stands_idle|manor": "the manor's cell",
 	"ui.shell.waits|character": "the presenter's id",
+	"ui.report.stake.duel_won|character": "the champion's id",
+	"ui.report.stake.duel_won|fate": "the duel's fate code",
+	"ui.report.stake.duel_lost|character": "the champion's id",
+	"ui.report.stake.duel_lost|fate": "the duel's fate code",
+	"ui.report.stake.duel_declined|character": "the champion's id",
+	"ui.report.stake.raise|character": "the banneret's id",
 	"ui.battle.parley.duel_won|character": "the person's id, the duel's winner",
 	"ui.battle.parley.effect_morale|regiment": "the unit's code, a duel effect's `who`",
 	"ui.battle.parley.effect_opinion|character": "the person's id, a duel effect's `who`",
@@ -482,6 +488,10 @@ func test_every_code_word_is_in_the_table() -> void:
 	for role: String in repo.ai_doctrines:
 		want.append("siege.role." + role)
 	want.append_array(["ui.battle.tactics.strong", "ui.battle.tactics.weak"])
+	for stake: String in ["duel_won", "duel_lost", "duel_refused", "duel_declined", "raise", "pray", "banner", "strike", "banner_lost"]:
+		want.append("ui.report.stake." + stake)
+	for moved: String in ["morale", "morale_many", "opinion", "opinion_many", "councillors", "prestige", "legitimacy", "church", "chivalry"]:
+		want.append("battle.moved." + moved)
 	for phase: String in BattleOrderRule.PHASES:
 		want.append("battle.phase." + phase)
 	for line_state: String in [SupplyLines.ORDERED, SupplyLines.RIDING, SupplyLines.FLOWING, SupplyLines.CUT, SupplyLines.FRONT]:

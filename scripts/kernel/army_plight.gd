@@ -1,14 +1,31 @@
 class_name ArmyPlight
 extends RefCounted
 ## How a regiment stands that a letter of the Marshal's names for hunger or deserters, as the king reads it: its
-## men and its food, why it goes short or loses men, and what he can order for it (`facts`, `offers`). A letter
-## keeps the news of its day; this is worked out when it is read, and nothing of it is kept.
+## men and its food, why it goes short or loses men, and what he can order for it when no supply order helps. A
+## letter keeps the news of its day; this is worked out when it is read (SupplyReading), one regiment a `step`, and
+## nothing of it is kept.
 
 ## The news of a supply line or of hunger, which a new supply order can answer.
 const HUNGER: Array[String] = ["low", "empty", "cut", "front", "cancelled", "order_lost"]
 const DESERTERS: Array[String] = ["deserting", "deserting_big"]
 const LAW := "desertion_penalty"
 const HARSHEST := "hanging"
+const MOST_DAYS := 999  ## a town's stores are not told as lasting longer
+
+## What is wrong and what helps, once for all whom it is said of alike, then a line of numbers for each of them.
+var facts: Array[Missive.Fact] = []
+## Unchecked: back to the nearest town for each that no town can feed where it stands, and the harshest law where
+## men desert.
+var orders: Array[OrderOffer] = []
+
+var __repo: DataRepository
+var __state: GameState
+var __news: Missive.SupplyNews
+var __plans: Array[SupplyRelief.Plan] = []
+var __waiting: Array[String] = []  ## the regiments still to be told of
+var __alike: Dictionary[Dictionary, Array] = {}  ## what is said -> the regiments
+var __each: Array[Missive.Fact] = []
+var __leave := false  ## whether men still slip away from any of them
 
 
 ## The regiments that a letter of `news` names for hunger or deserters, each once.
@@ -21,48 +38,52 @@ static func named(news: Missive.SupplyNews) -> Array[String]:
 	return out
 
 
-## Those of them that go short and that no town feeds: a supply order can find them one.
-static func unfed(repo: DataRepository, state: GameState, news: Missive.SupplyNews) -> Array[String]:
-	return named(news).filter(func(code: String) -> bool:
-		return SupplyRelief.is_unfed(repo, state, code) and (__told_of(news, code, HUNGER) or __goes_short(repo, state, code)))
+## Whether `code` goes short and no town feeds it: a supply order can find it one.
+static func is_to_feed(repo: DataRepository, state: GameState, news: Missive.SupplyNews, code: String) -> bool:
+	return SupplyRelief.is_unfed(repo, state, code) and (__told_of(news, code, HUNGER) or __goes_short(repo, state, code))
 
 
-## What is wrong and what helps, once for all whom it is said of alike, then a line of numbers for each of them.
-## `plans` are the letter's (ArmyLetters.reliefs).
-static func facts(repo: DataRepository, state: GameState, news: Missive.SupplyNews, plans: Array[SupplyRelief.Plan]) -> Array[Missive.Fact]:
-	var alike: Dictionary[Dictionary, Array] = {}   # what is said -> the regiments
-	var each: Array[Missive.Fact] = []
-	for code in named(news):
-		var deserts := __told_of(news, code, DESERTERS)
-		var name := Msg.make("words.regiment", {"regiment": code})
-		each.append(Missive.Said.new("now_" + code, name, __numbers(repo, state, code, deserts)))
-		var said := __trouble(repo, state, code, deserts, plans)
-		if not Msg.is_ok(said):
-			(alike.get_or_add(said, []) as Array).append(name)
-	var out: Array[Missive.Fact] = []
-	for said in alike:
-		var of := Msg.make("letter.label.now") if alike.size() == 1 \
-			else Msg.make("letter.label.now_of", {"who": Msg.list(alike[said])})
-		out.append(Missive.Said.new("today_%d" % out.size(), of, said))
-	return out + each
+## `plans` are the towns found for the letter's regiments (SupplyReading).
+func _init(repo: DataRepository, state: GameState, news: Missive.SupplyNews, plans: Array[SupplyRelief.Plan]) -> void:
+	__repo = repo
+	__state = state
+	__news = news
+	__plans = plans
+	__waiting = named(news)
 
 
-## The orders for those that no supply order helps, unchecked: back to the nearest town for each that no town can
-## feed where it stands, and the harshest law where men desert.
-static func offers(repo: DataRepository, state: GameState, news: Missive.SupplyNews, plans: Array[SupplyRelief.Plan]) -> Array[OrderOffer]:
-	var out: Array[OrderOffer] = []
-	for code in unfed(repo, state, news):
-		var town := __refuge(repo, state, code) if __share_of(code, plans) == null else ""
-		if town != "":
-			var at := MapManors.burg_px(repo, town)
-			out.append(OrderOffer.make("ARMY_MARCH", {"regiment": code, "x": at.x, "y": at.y},
-				Msg.make("letter.order.call_back", {"regiment": code, "town": town})))
-	if LawSystem.decreed(repo, state, LAW) != HARSHEST and named(news).any(func(code: String) -> bool:
-			return __told_of(news, code, DESERTERS) and not __leaving(repo, state, code).is_empty()):
+## Tells of one regiment more; true when all is told.
+func step() -> bool:
+	if __waiting.is_empty():
+		__finish()
+		return true
+	var code: String = __waiting.pop_front()
+	var deserts := __told_of(__news, code, DESERTERS)
+	var name := Msg.make("words.regiment", {"regiment": code})
+	__each.append(Missive.Said.new("now_" + code, name, __numbers(__repo, __state, code, deserts)))
+	var said := __trouble(__repo, __state, code, deserts, __plans)
+	if not Msg.is_ok(said):
+		(__alike.get_or_add(said, []) as Array).append(name)
+	var town := __refuge(__repo, __state, code) if __plans.any(func(plan: SupplyRelief.Plan) -> bool:
+		return plan.from == SupplyRelief.UNFED and code in plan.left) else ""
+	if town != "":
+		var at := MapManors.burg_px(__repo, town)
+		orders.append(OrderOffer.make("ARMY_MARCH", {"regiment": code, "x": at.x, "y": at.y},
+			Msg.make("letter.order.call_back", {"regiment": code, "town": town})))
+	__leave = __leave or (deserts and not __leaving(__repo, __state, code).is_empty())
+	return false
+
+
+func __finish() -> void:
+	for said in __alike:
+		var of := Msg.make("letter.label.now") if __alike.size() == 1 \
+			else Msg.make("letter.label.now_of", {"who": Msg.list(__alike[said])})
+		facts.append(Missive.Said.new("today_%d" % facts.size(), of, said))
+	facts.append_array(__each)
+	if __leave and LawSystem.decreed(__repo, __state, LAW) != HARSHEST:
 		var law := OrderOffer.make("LAW_SET", {"law": LAW, "value": HARSHEST}, Msg.make("letter.order.hang_deserters"))
 		law.hint = Msg.make("letter.order.hang_deserters_hint")
-		out.append(law)
-	return out
+		orders.append(law)
 
 
 static func __told_of(news: Missive.SupplyNews, code: String, types: Array[String]) -> bool:
@@ -157,7 +178,7 @@ static func __why_short(repo: DataRepository, state: GameState, code: String) ->
 static func __help(repo: DataRepository, state: GameState, code: String, plans: Array[SupplyRelief.Plan]) -> Array[Dictionary]:
 	var share := __share_of(code, plans)
 	if share != null:
-		return [Msg.make("letter.supply.next_town_all", {"town": share.town, "days": mini(share.days, ArmyLetters.MOST_DAYS)})]
+		return [Msg.make("letter.supply.next_town_all", {"town": share.town, "days": mini(share.days, MOST_DAYS)})]
 	for plan in plans:
 		if code in plan.left:
 			var out: Array[Dictionary] = [plan.why]

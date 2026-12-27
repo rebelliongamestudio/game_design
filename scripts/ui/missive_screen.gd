@@ -76,8 +76,10 @@ func _ready() -> void:
 	%LetterFacts.minimum_size_changed.connect(__fit_orders)
 	visibility_changed.connect(func() -> void:
 		if visible:
-			refresh())
-	# the bond's page tells the realm as it stands (MissiveBoard.page_of)
+			refresh()
+		else:
+			__page = null)   # opened again, the letter tells what is so then
+	# the bond's page tells the realm as it stands (MissiveBoard.Page)
 	session.on(&"revision", func() -> void:
 		if not visible or session.kernel.state == null:
 			return
@@ -280,15 +282,7 @@ static func __chip(art: Texture2D, px: float, at: Vector2, off: Vector2) -> Text
 
 
 func _fill_desk() -> void:
-	# remove_child() BEFORE queue_free(), as
-	# refresh()'s note-clearing loop already does — a queue_free() alone
-	# leaves the old label in the tree (and in get_children()) until the
-	# deferred free actually runs, so get_child(0) right after a re-fill can
-	# still read the PREVIOUS call's label.
-	for box: Control in [%LetterFacts, %LetterOrders]:
-		for c in box.get_children():
-			box.remove_child(c)
-			c.queue_free()
+	__clear_page()
 	%LetterHint.visible = false
 	var m := MissiveLog.find(session.kernel.state, _selected)
 	%ShowOnMap.visible = m != null
@@ -299,6 +293,7 @@ func _fill_desk() -> void:
 		%LetterTitle.text = Words.say(session.kernel.data, session.kernel.state, "ui.missive.choose")
 		%LetterMeta.text = ""
 		%DeskPainting.visible = false
+		__page = null
 		return
 	# A letter about the LEDGER's books (an audit) has no place on the map:
 	# its button opens the LEDGER instead; one about a faction, the faction's page.
@@ -315,8 +310,49 @@ func _fill_desk() -> void:
 		if m.kind == "receipt" else null
 	%DeskPainting.texture = tex
 	%DeskPainting.visible = tex != null
+	__open_page(m)
+
+
+## What the letter on the desk says and offers, null for none. A letter on supplies takes longer to work out than a
+## frame has: it opens with what was written, and the towns that can take over follow with the orders some frames
+## later. The same letter read again shows till then what it showed before.
+var __page: MissiveBoard.Page
+var __page_id := -1
+var __read_on := FrameWork.new(FrameWork.For.NOW, __read_step)
+
+
+func __open_page(m: Missive) -> void:
+	var state := session.kernel.state
+	if m.supply != null and FrameShare.shares(session.frame_share):
+		state = StateTx.trial(state)   # days may pass before it is whole
+	var before := __page if __page_id == m.id else null
+	__page = MissiveBoard.Page.new(session.kernel.data, state, m)
+	__page_id = m.id
+	__lay_page(before if before != null and before.whole and not __page.whole else __page)
+	if not __page.whole:
+		FrameShare.soon(session.frame_share, __read_on)
+
+
+## The least that a turn of `__read_step` works (usec). A page has up to some 1,600 steps, most of them far shorter,
+## and a frame that is late gives one turn only.
+const READ_USEC := 2000
+
+
+## A little more of the letter on the desk; laid out once it is whole.
+func __read_step() -> bool:
+	if __page == null or session.kernel.state == null:
+		return true
+	var until := Time.get_ticks_usec() + READ_USEC
+	while not __page.work(session.kernel.data, session.kernel.state):
+		if Time.get_ticks_usec() >= until:
+			return false
+	__lay_page(__page)
+	return true
+
+
+func __lay_page(page: MissiveBoard.Page) -> void:
+	__clear_page()
 	# the facts in the letter's dark ink (the MissiveFact kind)
-	var page := MissiveBoard.page_of(session.kernel.data, session.kernel.state, m)
 	for f in page.facts:
 		var l := Label.new()
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -324,6 +360,18 @@ func _fill_desk() -> void:
 		l.theme_type_variation = &"MissiveFact"
 		%LetterFacts.add_child(l)
 	_fill_orders(page.orders)
+
+
+func __clear_page() -> void:
+	# remove_child() BEFORE queue_free(), as
+	# refresh()'s note-clearing loop already does — a queue_free() alone
+	# leaves the old label in the tree (and in get_children()) until the
+	# deferred free actually runs, so get_child(0) right after a re-fill can
+	# still read the PREVIOUS call's label.
+	for box: Control in [%LetterFacts, %LetterOrders]:
+		for c in box.get_children():
+			box.remove_child(c)
+			c.queue_free()
 
 
 ## The letter's orders (MissiveBoard.Page), a button each below its facts (__fit_orders), as a card's
