@@ -40,6 +40,9 @@ const NOTE_LIT := preload("res://assets/2D/ui/missive_board/styles/note_lit.tres
 const NOTE_HOVER := preload("res://assets/2D/ui/missive_board/styles/note_hover.tres")
 const NOTE_PRESSED := preload("res://assets/2D/ui/missive_board/styles/note_pressed.tres")
 const PIN := preload("res://assets/2D/ui/missive_board/pin.png")
+## The crown's wax, unbroken on a letter that has not been opened, astride the note's lower right corner.
+const SEAL := preload("res://assets/2D/ui/war_table/council_seal.png")
+const SEAL_PX := 26.0
 
 var _selected := -1
 var _board_only := false
@@ -68,6 +71,9 @@ func _ready() -> void:
 	# ui_missive_desk_painting_aspect, recomputed live as the column changes.
 	%DeskPainting.resized.connect(_fit_desk_painting)
 	%Letter.resized.connect(_fit_desk_painting)
+	%Letter.resized.connect(__fit_orders)
+	%LetterOrders.minimum_size_changed.connect(__fit_orders)
+	%LetterFacts.minimum_size_changed.connect(__fit_orders)
 	visibility_changed.connect(func() -> void:
 		if visible:
 			refresh())
@@ -105,6 +111,19 @@ func _fit_desk_painting() -> void:
 	h = minf(h, most)
 	if not is_equal_approx(%DeskPainting.custom_minimum_size.y, h):
 		%DeskPainting.custom_minimum_size.y = h
+
+
+## The orders stand under the letter's lines, not at the end of them, so that nobody has to scroll to learn
+## what he is asked for: as tall as they are, up to what the lines leave free, or ui_missive_orders_share
+## of the desk's height where that is more, and the rest scrolls.
+func __fit_orders() -> void:
+	%OrdersScroll.visible = %LetterOrders.get_child_count() > 0
+	var free: float = %Letter.size.y + %OrdersScroll.custom_minimum_size.y - %Letter.get_combined_minimum_size().y \
+		- %LetterFacts.get_combined_minimum_size().y
+	var h := minf(%LetterOrders.get_combined_minimum_size().y,
+		maxf(free, %Letter.size.y * session.kernel.data.bal("ui_missive_orders_share")))
+	if not is_equal_approx(%OrdersScroll.custom_minimum_size.y, h):
+		%OrdersScroll.custom_minimum_size.y = h
 
 
 ## The board alone, filling this control, for the WAR ROOM's easel: no
@@ -169,9 +188,22 @@ func notes_in(col: String) -> int:
 	return MissiveLog.column(session.kernel.state, col).size()
 
 
-func select(id: int) -> void:
+## Shows the board, on the desk the first letter that has not been read (MissiveLog.first_unread), or,
+## all of them read, the one that lay there last.
+func open() -> void:
+	var first := MissiveLog.first_unread(session.kernel.state)
+	if first != null:
+		__take(first.id)
+	visible = true
+
+
+func __take(id: int) -> void:
 	_selected = id
 	session.send(&"mark_missive_read", [id])
+
+
+func select(id: int) -> void:
+	__take(id)
 	refresh()
 	var root := get_parent() as GameShell
 	if root != null:
@@ -220,23 +252,31 @@ func _note(m: Missive) -> Button:
 			note_chosen.emit(id)
 		else:
 			select(id))
-	if PIN != null:
-		var chip := TextureRect.new()
-		chip.texture = PIN
-		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		chip.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		chip.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		# anchored top-centre: the pin astride the note's top edge
-		chip.anchor_left = 0.5
-		chip.anchor_right = 0.5
-		chip.anchor_top = 0.0
-		chip.anchor_bottom = 0.0
-		chip.offset_left = -PIN_PX * 0.5
-		chip.offset_right = PIN_PX * 0.5
-		chip.offset_top = -PIN_PX * 0.5
-		chip.offset_bottom = PIN_PX * 0.5
-		b.add_child(chip)
+	b.add_child(__chip(PIN, PIN_PX, Vector2(0.5, 0.0), Vector2.ZERO))
+	if not m.opened and id != _selected:
+		var seal := __chip(SEAL, SEAL_PX, Vector2.ONE, Vector2(-SEAL_PX * 0.45, -SEAL_PX * 0.2))
+		seal.name = "Seal"
+		b.add_child(seal)
 	return b
+
+
+## A small piece lying on a note, `px` across, its middle `off` px from the point `at` of the note (shares
+## of its size).
+static func __chip(art: Texture2D, px: float, at: Vector2, off: Vector2) -> TextureRect:
+	var chip := TextureRect.new()
+	chip.texture = art
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chip.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	chip.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	chip.anchor_left = at.x
+	chip.anchor_right = at.x
+	chip.anchor_top = at.y
+	chip.anchor_bottom = at.y
+	chip.offset_left = off.x - px * 0.5
+	chip.offset_right = off.x + px * 0.5
+	chip.offset_top = off.y - px * 0.5
+	chip.offset_bottom = off.y + px * 0.5
+	return chip
 
 
 func _fill_desk() -> void:
@@ -286,7 +326,7 @@ func _fill_desk() -> void:
 	_fill_orders(page.orders)
 
 
-## The letter's orders (MissiveBoard.Page), a button each below its facts on the same scroll, as a card's
+## The letter's orders (MissiveBoard.Page), a button each below its facts (__fit_orders), as a card's
 ## orders are drawn (MapDetailPanel._fill_orders): grey with the refusal as its
 ## tooltip when the kernel would refuse it now.
 func _fill_orders(offers: Array[OrderOffer]) -> void:
@@ -304,6 +344,8 @@ func _fill_orders(offers: Array[OrderOffer]) -> void:
 		b.tooltip_text = Words.text(data, state, offer.hint if offer.allowed() and not offer.hint.is_empty() else offer.error)
 		b.pressed.connect(func() -> void: _give_order(offer.request))
 		%LetterOrders.add_child(b)
+	%OrdersScroll.scroll_vertical = 0
+	__fit_orders()
 
 
 ## A letter's order: through the session to the kernel, which validates and

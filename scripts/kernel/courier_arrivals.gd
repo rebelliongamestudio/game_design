@@ -178,7 +178,7 @@ static func deliver_local(repo: DataRepository, state: GameState, code: String, 
 static func deliver_one(repo: DataRepository, state: GameState, c: Courier, order: CourierOrder, local := false) -> Delivery:
 	if order is CourierOrder.Warrant:
 		return __deliver_warrant(repo, state, c, order)
-	if order is CourierOrder.SiegePlan or order is CourierOrder.Assault:
+	if order is CourierOrder.SiegePlan or order is CourierOrder.Assault or order is CourierOrder.Terms:
 		return __deliver_siege(repo, state, c, order)
 	if order is CourierOrder.Supply or order is CourierOrder.Carry:
 		var supplied := SupplyLines.deliver(repo, state, c, order)
@@ -221,8 +221,11 @@ static func deliver_one(repo: DataRepository, state: GameState, c: Courier, orde
 ## An order for the king's siege, given to the commander there.
 static func __deliver_siege(repo: DataRepository, state: GameState, c: Courier, order: CourierOrder) -> Delivery:
 	var plan := order as CourierOrder.SiegePlan
+	var terms := order as CourierOrder.Terms
 	var why: Dictionary
-	if plan == null:
+	if terms != null:
+		why = SiegeOrders.take_terms(repo, state, terms.town, c.target, terms.offer)
+	elif plan == null:
 		why = SiegeOrders.take_assault(repo, state, (order as CourierOrder.Assault).town, c.target)
 	else:
 		var rec := Siege.at_town(state, plan.town)

@@ -193,4 +193,6 @@ static func order_said(repo: DataRepository, state: GameState, order: CourierOrd
 				return ArmyTasks.reached_words(repo, given, warrant.task_revision)
 		"SIEGE_ASSAULT":
 			return Msg.make("letter.order.siege_assault", {"town": (order as CourierOrder.Assault).town})
+		"SIEGE_TERMS":
+			return Msg.make("letter.order.siege_terms", {"town": (order as CourierOrder.Terms).town})
 	return Msg.make("letter.order.stand")
