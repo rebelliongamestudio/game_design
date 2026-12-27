@@ -10,7 +10,7 @@ class Month:
 	var code := ""
 	## Its line as it stands, never `null`.
 	var road: SupplyRoad = null
-	## The supplies its town gives in the month, and their worth in gold.
+	## The supplies its town sends in the month (`SupplyLines.month_sent`), and their worth in gold.
 	var need := 0
 	var paid := 0
 	## What reaches the ranks, after the road and the marshal's efficiency and skim.
@@ -56,15 +56,13 @@ static func months(repo: DataRepository, p_state: GameState) -> Array[Month]:
 	var codes: Array = p_state.supply_lines.keys()
 	codes.sort()
 	for unit: String in codes:
-		var reg := Units.row(repo, unit, p_state)
-		if reg == null:
+		if Units.row(repo, unit, p_state) == null:
 			continue
 		var month := Month.new()
 		month.code = unit
 		month.road = of(repo, p_state, unit)
 		var keep := 1000 - month.road.loss_permille
-		@warning_ignore("integer_division")
-		month.need = ArmyStores.supply_use(repo, reg, p_state) * month.road.rate / 1000
+		month.need = SupplyLines.month_sent(repo, p_state, unit, month.road.rate, month.road.loss_permille)
 		month.paid = TownStores.gold_of_units(repo, month.need)
 		@warning_ignore("integer_division")
 		var skimmed := month.need * skim / 1000

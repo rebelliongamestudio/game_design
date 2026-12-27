@@ -928,17 +928,16 @@ func _on_supply_ground(pack_px: Vector2, at: Vector2) -> void:
 func _open_rates(town: String, route: PackedVector2Array, at: Vector2) -> void:
 	clear()
 	var km := SupplyLines.road_km(session.kernel.data, route)
-	var reg := Units.row(session.kernel.data, _supply_for, session.kernel.state)
-	var use := ArmyStores.supply_use(session.kernel.data, reg, session.kernel.state)
 	# the road's length and its robbers (marks and hazards), read once on the pick
 	var robbed := RoadLoss.of(session.kernel.data, session.kernel.state, _supply_for, route)
+	var lost := robbed.whole(session.kernel.data, km)
 	@warning_ignore("integer_division")
-	var loss_pct := robbed.whole(session.kernel.data, km) / 10
+	var loss_pct := lost / 10
 	for i in SupplyLines.RATES.size():
 		var rate := int(SupplyLines.RATES[i])
-		var fee := SupplyLines.gold_words(SupplyLines.day_fee_milli(session.kernel.data, session.kernel.state, _supply_for, town, rate, km))
-		@warning_ignore("integer_division")  # the month's whole units
-		var stock_days := TownStores.days_of_stock(session.kernel.state, town, use * rate / 1000)
+		var fee := SupplyLines.gold_words(SupplyLines.day_fee_milli(session.kernel.data, session.kernel.state, _supply_for, rate, km, lost))
+		var stock_days := TownStores.days_of_stock(session.kernel.state, town,
+			SupplyLines.month_sent(session.kernel.data, session.kernel.state, _supply_for, rate, lost))
 		add_item(Words.say(session.kernel.data, session.kernel.state, "order.supply.confirm.label", {"times": "%.1f" % (float(rate) / 1000.0), "fee": fee}), RATE_BASE + i)
 		set_item_tooltip(get_item_index(RATE_BASE + i), Words.say(session.kernel.data, session.kernel.state, "order.supply.confirm.hint", {
 			"town": town, "km": km, "loss": loss_pct,
@@ -1193,11 +1192,12 @@ func _supply_words(town: String) -> String:
 	var many := _marching()
 	var robbed := RoadLoss.new() if many.is_empty() \
 		else RoadLoss.of(session.kernel.data, session.kernel.state, String(many[0]), route)
+	var lost := robbed.whole(session.kernel.data, km)
 	@warning_ignore("integer_division")
-	var loss := robbed.whole(session.kernel.data, km) / 10
+	var loss := lost / 10
 	var fee := 0
 	for c: String in many:
-		fee += SupplyLines.day_fee_milli(session.kernel.data, session.kernel.state, c, town, ArmyOrderChecks.rate_of(session, c), km)
+		fee += SupplyLines.day_fee_milli(session.kernel.data, session.kernel.state, c, ArmyOrderChecks.rate_of(session, c), km, lost)
 	var wd := SupplyLines.wagon_days(session.kernel.data, km)
 	return Words.say(session.kernel.data, session.kernel.state, "order.supply.march_figures.label", {
 		"km": km, "wagon_days": Words.say(session.kernel.data, session.kernel.state, "ui.map.days", {"n": wd}), "loss": loss, "fee": SupplyLines.gold_words(fee)})

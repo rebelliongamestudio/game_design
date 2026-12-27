@@ -82,17 +82,17 @@ func test_the_lines_survive_the_save() -> void:
 	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
 	assert_eq(String(SupplyLines.line(back, "x").state), SupplyLines.FLOWING)
 
-func test_day_fee_milli_is_the_months_draw_over_the_road_a_day() -> void:
+func test_day_fee_milli_is_what_is_sent_over_the_road_a_day() -> void:
 	var code := _land()
-	var town: String = TownStores.realm_towns(repo, s)[0]
-	var km := SupplyLines.road_km(repo, SupplyLines.road_px(repo, s, code, town))
+	var km := 120
 	var use := ArmyStores.supply_use(repo, Units.row(repo, code), s)
 	var milli := int(repo.bal("supply_cart_milligold_per_unit_km"))
+	var eff := int(Governance.factors(repo, s, "supply_line")["efficiency"])
+	var sent := ceili(use * 1.2 * 1000.0 / eff * 1000.0 / 928.0)
+	assert_eq(SupplyLines.month_sent(repo, s, code, 1200, 72), sent, "more than arrives, by the road's loss and the marshal's")
 	@warning_ignore("integer_division")
-	var want := use * 1200 / 1000 * km * milli / Calendar.DAYS_PER_TICK
-	assert_eq(SupplyLines.day_fee_milli(repo, s, code, town, 1200), want)
-	assert_eq(SupplyLines.day_fee_milli(repo, s, code, town, 1200, km), want, "a given length is the road's")
-	assert_eq(SupplyLines.day_fee_milli(repo, s, code, town, 1200, 0), 0, "no road, no fee")
+	assert_eq(SupplyLines.day_fee_milli(repo, s, code, 1200, km, 72), sent * km * milli / Calendar.DAYS_PER_TICK)
+	assert_eq(SupplyLines.day_fee_milli(repo, s, code, 1200, 0, 0), 0, "no road, no fee")
 
 ## Under a gold a day the three rates still read apart, in
 ## tenths of a gold, on a road of 100 km or more.
@@ -109,7 +109,7 @@ func test_the_three_rates_read_three_fees_on_a_long_road() -> void:
 				continue
 			var words: Array = []
 			for rate: int in SupplyLines.RATES:
-				words.append(SupplyLines.gold_words(SupplyLines.day_fee_milli(repo, s, String(c), town, rate, km)))
+				words.append(SupplyLines.gold_words(SupplyLines.day_fee_milli(repo, s, String(c), rate, km, RoadLoss.of_length(repo, km))))
 			assert_ne(words[0], words[1], str(words))
 			assert_ne(words[1], words[2], str(words))
 			assert_ne(String(words[1]), "0.0", "not nothing")

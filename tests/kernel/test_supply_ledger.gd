@@ -36,10 +36,9 @@ func test_a_line_is_one_row_projecting_its_month() -> void:
 	var months := SupplyRoad.months(repo, s)
 	assert_eq(months.size(), 1)
 	var use := ArmyStores.supply_use(repo, Units.row(repo, code), s)
-	@warning_ignore("integer_division")
-	assert_eq(months[0].need, use * 1200 / 1000)
-	@warning_ignore("integer_division")
-	assert_eq(months[0].paid, TownStores.gold_of_units(repo, use * 1200 / 1000))
+	assert_eq(months[0].need, SupplyLines.month_sent(repo, s, code, 1200, months[0].road.loss_permille))
+	assert_eq(months[0].paid, TownStores.gold_of_units(repo, months[0].need))
+	assert_almost_eq(float(months[0].delivered), use * 1.2, 2.0, "the load he chose arrives")
 	assert_eq(months[0].road.town, town)
 
 func test_the_link_types_are_the_new_chain() -> void:

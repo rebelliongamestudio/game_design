@@ -110,8 +110,8 @@ static func army_card(repo: DataRepository, code: String, state: GameState = nul
 					text = Msg.make("card.supply.riding", {"n": days})
 					tip = Msg.make("card.supply.riding_tip", {"town": from, "n": days})
 				SupplyLines.FLOWING:
-					var fee := SupplyLines.gold_words(SupplyLines.day_fee_milli(repo, state, code, road.town,
-						road.rate, road.length_km))
+					var fee := SupplyLines.gold_words(SupplyLines.day_fee_milli(repo, state, code,
+						road.rate, road.length_km, road.loss_permille))
 					@warning_ignore("integer_division")
 					var lost := road.loss_permille / 10
 					text = Msg.make("card.supply.from", {"town": from})   # the rate and the fee are the tooltip's (no 1.0× on the card)

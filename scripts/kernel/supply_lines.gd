@@ -80,15 +80,28 @@ static func road_km(repo: DataRepository, route: PackedVector2Array) -> int:
 	return int(m / 1000.0)
 
 
-## About what a line of rate `rate` costs a day on the road to `town`, in
-## MILLIGOLD (the card's and the rate menu's one formula): the month's draw at
-## that rate over the road's km, a day of thirty; `km` < 0 measures the road now.
-static func day_fee_milli(repo: DataRepository, state: GameState, code: String, town: String,
-		rate: int, km := -1) -> int:
-	var use := ArmyStores.supply_use(repo, Units.row(repo, code, state), state)
-	var length := km if km >= 0 else road_km(repo, road_px(repo, state, code, town))
+## What comes through of a million units sent: `loss` per mille stays on the road, and the
+## marshal's efficiency takes its part. What he skims is not counted: nobody has told the crown.
+static func through_of_million(repo: DataRepository, state: GameState, loss: int) -> int:
+	return maxi(1, (1000 - loss) * int(Governance.factors(repo, state, "supply_line")["efficiency"]))
+
+
+## The units a town sends `code` in a month on a line of rate `rate`. The rate is what ARRIVES, in
+## parts of the month's use, so the town sends as much more as is lost on the way
+## (`through_of_million`).
+static func month_sent(repo: DataRepository, state: GameState, code: String, rate: int, loss: int) -> int:
+	var through := through_of_million(repo, state, loss)
+	@warning_ignore("integer_division")  # whole units, rounded up
+	return (ArmyStores.supply_use(repo, Units.row(repo, code, state), state) * rate * 1000 + through - 1) / through
+
+
+## About what a line of rate `rate` costs a day on a road `km` long that loses `loss` per mille, in
+## MILLIGOLD (the card's and the rate menu's one formula): what the town sends in a month over the
+## road's km, a day of thirty.
+static func day_fee_milli(repo: DataRepository, state: GameState, code: String, rate: int, km: int, loss: int) -> int:
 	@warning_ignore("integer_division")
-	return use * rate / 1000 * length * int(repo.bal("supply_cart_milligold_per_unit_km")) / Calendar.DAYS_PER_TICK
+	return month_sent(repo, state, code, rate, loss) * km * int(repo.bal("supply_cart_milligold_per_unit_km")) \
+		/ Calendar.DAYS_PER_TICK
 
 
 ## Milligold read in tenths of a gold ("0.4") — for display only.
@@ -606,17 +619,19 @@ static func _carry(ln: SupplyLine, key: String, thou: int) -> int:
 	return t / 1000
 
 
-## A flowing line's day: the day's quota at its rate, drawn, thinned by the
-## road (`loss`, per mille: its length's and its robbers',
-## RoadLoss.whole) and the marshal, its cartage charged.
+## A flowing line's day: the day's share of what the town sends in a month
+## (`month_sent`), no more than the regiment can take once it has come
+## through, drawn, thinned by the road (`loss`, per mille: its length's and
+## its robbers', RoadLoss.whole) and the marshal, its cartage charged.
 static func _deliver_line(repo: DataRepository, state: GameState, code: String, reg: Unit,
 		ln: SupplyLine, km: int, loss: int) -> void:
 	var entry: Regiment = state.regiments[code]
 	var use := ArmyStores.supply_use(repo, reg, state)
-	@warning_ignore("integer_division")  # the rate's whole units
-	var quota := ArmyStores.day_bite(use * ln.rate / 1000, state.day)
-	var send := mini(quota, _room(repo, entry.supplies, use, state.day,
-		ArmyStores.max_units(repo, use) + ArmyStores.day_bite(use, state.day)))
+	var quota := ArmyStores.day_bite(month_sent(repo, state, code, ln.rate, loss), state.day)
+	var room := _room(repo, entry.supplies, use, state.day,
+		ArmyStores.max_units(repo, use) + ArmyStores.day_bite(use, state.day))
+	@warning_ignore("integer_division")  # whole units, rounded down: never more than there is room for
+	var send := mini(quota, room * 1_000_000 / through_of_million(repo, state, loss))
 	if send <= 0:
 		return
 	var d := _draw(repo, state, ln.town, send, ln)
@@ -825,9 +840,8 @@ static func warn_day(repo: DataRepository, state: GameState) -> Array:
 		var ln: SupplyLine = state.supply_lines[code]
 		if ln.state != FLOWING:
 			continue
-		var use := ArmyStores.supply_use(repo, Units.row(repo, code, state), state)
-		@warning_ignore("integer_division")  # the month's whole units
-		draw[ln.town] = int(draw.get(ln.town, 0)) + use * ln.rate / 1000
+		draw[ln.town] = int(draw.get(ln.town, 0)) \
+			+ month_sent(repo, state, code, ln.rate, SupplyRoad.of(repo, state, code).loss_permille)
 	var towns: Array = draw.keys()
 	towns.sort()
 	for t: String in towns:
