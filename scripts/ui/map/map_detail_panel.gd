@@ -63,7 +63,6 @@ var _rates: VBoxContainer
 const STAT_COLUMNS := 4
 ## The manor's building slots row (CardSlots fills it).
 var _slots: HBoxContainer
-var _shown_manor := -1
 ## The card's facts, its slots and build menu, its painting (components).
 var card_stats: CardStats
 var card_slots: CardSlots
@@ -72,15 +71,14 @@ var _hint: Label
 var _ask: Button
 var _close: Button
 var _ask_text := ""
-var _shown_province := ""
-## The page shown (a house's, a realm's or a faction's), null while the panel shows
-## anything else (_clear and _close_panel forget it).
-var _page: MapTarget
-## Who was at court and who was held (__whereabouts) as the page was drawn.
-var __people_were := 0
-## The shown regiment as the map selected it, with the units selected with it (the army
-## block's FORM ARMY reads them; a group change draws the card again).
-var _army: MapTarget
+## What the card is of, which it is read from again as the state moves; a regiment as the map
+## selected it, with the units selected with it (the army block's FORM ARMY reads them). Null
+## while the card is closed, and for one handed in ready made (show_card, show_lines, show_list).
+var __shown: MapTarget
+## All the card said as it was drawn (__said): a day that leaves it so draws nothing.
+var __stood := 0
+## Why the last order from this card was refused, a message: it stands until the next order or another card.
+var __refusal: Variant = ""
 ## Whether a card is open (distinct from `visible`, which the left column
 ## sets: a hovered country never closes the card, it only covers it).
 var _open := false
@@ -138,10 +136,8 @@ func _ready() -> void:
 	# Nothing is selected when a screen opens: the card is closed and the
 	# column shows its own content.
 	_close_panel()
-	# A page names people by where they are, and the king moves them from their own pages; DEV MODE adds to it.
-	session.on(&"revision", func() -> void:
-		if _page != null and __people_were != __whereabouts():
-			show_page(_page))
+	set_process(false)
+	session.on(&"revision", __read_when_free)
 
 
 ## The card as the game makes it: its scene.
@@ -166,8 +162,77 @@ func _open_panel() -> void:
 
 func _close_panel() -> void:
 	_open = false
-	_page = null
+	__shown = null
 	hide()
+
+
+# --- What is shown, read again ---
+
+var __read_later := FrameWork.new(FrameWork.For.DAY, __read_step)
+
+
+## The state has moved: the card is read from it again. While the player holds a button down or
+## has the list of buildings open it stands, since a new card would take both from under the pointer.
+func __read_when_free() -> void:
+	var held := __is_held()
+	set_process(held and __shown != null)
+	if __shown != null and not held:
+		FrameShare.soon(session.frame_share, __read_later)
+
+
+## Runs only while the player holds a card that has to be read again.
+func _process(_delta: float) -> void:
+	__read_when_free()
+
+
+func __is_held() -> bool:
+	return Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) \
+		or (card_slots.menu != null and card_slots.menu.get_popup().visible)
+
+
+func __read_step() -> bool:
+	if __is_held():
+		set_process(true)
+	elif __shown != null and is_inside_tree() and session.kernel.state != null:
+		__read_again()
+	return true
+
+
+## The card of what is shown, drawn again if it says anything new: where the player had scrolled
+## to, the building chosen and the last refusal stay. What is there no more closes the card.
+func __read_again() -> void:
+	var target := __shown
+	var card: Variant = card_of(target)
+	if __said(card) == __stood:
+		return
+	var scrolled := _scroll.scroll_vertical
+	var building := card_slots.chosen()
+	var refusal: Variant = __refusal
+	__draw(target, card)
+	if not _open:
+		closed.emit()
+		return
+	card_slots.select(building)
+	__say_refusal(refusal)
+	await get_tree().process_frame   # laid out
+	if __shown == target:
+		_scroll.scroll_vertical = scrolled
+
+
+## A figure that changes with anything the card says: every field of it, where the people it names
+## are (a page says that beside their names), and DEV MODE.
+func __said(card: Variant) -> int:
+	return [__values(card), DevMode.on,
+		session.kernel.state.characters.values().map(func(who: Character) -> Array: return who.flags)].hash()
+
+
+## `value` with every object in it as the list of its fields, so that two cards that say the same are equal.
+static func __values(value: Variant) -> Variant:
+	if value is Object:
+		return inst_to_dict(value).values().map(__values)
+	if value is Array:
+		return (value as Array).map(__values)
+	return value
 
 
 ## Follow a map: the card of whatever it selects.
@@ -175,37 +240,50 @@ func follow(map: Map3DView) -> void:
 	map.object_selected.connect(show_target)
 
 
-## The card of a thing on the map; null hides the panel.
+## The card of a thing on the map, or a page; null hides the panel.
 func show_target(target: MapTarget) -> void:
+	__draw(target, card_of(target))
+
+
+## What the panel shows of `target`, read from the state: a FactCard, for the king and a landmark a
+## LineCard; null for nothing, and for what is there no more.
+func card_of(target: MapTarget) -> Variant:
 	if target == null:
-		_close_panel()
-		return
-	_shown_province = ""
+		return null
 	var repo := session.kernel.data
 	var state := session.kernel.state
 	match target.kind:
-		MapTarget.Kind.BURG:
-			show_card(MapCards.burg_card(repo, state, target.code))
-		MapTarget.Kind.MANOR:
-			show_manor(target.cell)
-		MapTarget.Kind.PROVINCE:
-			show_province(target.code)
-		MapTarget.Kind.HOUSE, MapTarget.Kind.REALM, MapTarget.Kind.FACTION:
-			show_page(target)
-		MapTarget.Kind.REGIMENT:
-			_army = target
-			show_card(MapRegiments.army_card(repo, target.code, state))
-		MapTarget.Kind.COURIER:
-			show_card(CourierCard.card(repo, state, target.id))
-		MapTarget.Kind.KING:
-			show_lines(LineCard.new(Msg.make("ui.king.title"), MapObjects.king_lines(repo, state)))
-		MapTarget.Kind.LANDMARK:
-			show_lines(LineCard.new(MapTargets.label(repo, target, state), MapObjects.landmark_lines(repo, state, target.cell)))
+		MapTarget.Kind.BURG: return MapCards.burg_card(repo, state, target.code)
+		MapTarget.Kind.MANOR: return MapCards.manor_card(repo, state, target.cell)
+		MapTarget.Kind.PROVINCE: return MapCards.province_card(repo, state, target.code)
+		MapTarget.Kind.HOUSE: return MapCards.house_card(repo, state, target.code)
+		MapTarget.Kind.REALM: return RealmCards.card(repo, state, target.code)
+		MapTarget.Kind.FACTION: return FactionCards.card(repo, state, target.code)
+		MapTarget.Kind.REGIMENT: return MapRegiments.army_card(repo, target.code, state)
+		MapTarget.Kind.COURIER: return CourierCard.card(repo, state, target.id)
+		MapTarget.Kind.KING: return LineCard.new(Msg.make("ui.king.title"), MapObjects.king_lines(repo, state))
+		MapTarget.Kind.LANDMARK: return LineCard.new(MapTargets.label(repo, target, state), MapObjects.landmark_lines(repo, state, target.cell))
+	return null
 
 
-## A card of plain lines.
+func __draw(target: MapTarget, card: Variant) -> void:
+	if card == null:
+		_close_panel()
+		return
+	__shown = target
+	__stood = __said(card) if target != null else 0
+	if card is LineCard:
+		__draw_lines(card)
+	else:
+		__draw_facts(card)
+
+
+## A card of plain lines, ready made.
 func show_lines(card: LineCard) -> void:
-	_shown_province = ""
+	__draw(null, card)
+
+
+func __draw_lines(card: LineCard) -> void:
 	_card = null
 	_line_card = card
 	_clear()
@@ -222,7 +300,7 @@ func show_lines(card: LineCard) -> void:
 ## each row a flat button that ellipsises rather than widening the fixed
 ## column.
 func show_list(title: String, entries: Array) -> void:
-	_shown_province = ""
+	__shown = null
 	_clear()
 	_shield.visible = false
 	_title.text = title
@@ -245,61 +323,24 @@ func show_list(title: String, entries: Array) -> void:
 
 ## The province card: full for the player's own land, basic abroad; "" hides.
 func show_province(province_code: String) -> void:
-	_shown_province = province_code
-	var card := MapCards.province_card(session.kernel.data, session.kernel.state, province_code) \
-		if province_code != "" else null
-	if card == null:
-		_shown_province = ""
-		_close_panel()
-		return
-	show_card(card)
+	show_target(MapTarget.province(province_code))
 
 
-## The manor card, redrawn from the live state (a bought manor shows the
-## crown at once); -1 hides.
+## The manor card; -1 hides.
 func show_manor(cell: int) -> void:
-	_shown_manor = cell
-	var card := MapCards.manor_card(session.kernel.data, session.kernel.state, cell) if cell >= 0 else null
-	if card == null:
-		_shown_manor = -1
-		_close_panel()
-		return
-	show_card(card)
-
-
-## The page of a house, of a realm (ECONOMY_SYSTEM.md §7, §9) or of a faction
-## (FactionCards), drawn from the live state in this LEFT column: the talk stays where it
-## is (invariant 10). One without a page hides the panel.
-func show_page(target: MapTarget) -> void:
-	_shown_manor = -1
-	_shown_province = ""
-	var data := session.kernel.data
-	var state := session.kernel.state
-	var card: FactCard
-	match target.kind:
-		MapTarget.Kind.HOUSE: card = MapCards.house_card(data, state, target.code)
-		MapTarget.Kind.REALM: card = RealmCards.card(data, state, target.code)
-		MapTarget.Kind.FACTION: card = FactionCards.card(data, state, target.code)
-	show_card(card)
-	_page = target if card != null else null
-	__people_were = __whereabouts()
-
-
-## A figure that changes when somebody leaves the court, comes back, or is held or let go, and with DEV MODE.
-func __whereabouts() -> int:
-	return [DevMode.on, session.kernel.state.characters.values().map(func(who: Character) -> Array: return who.flags)].hash()
+	show_target(MapTarget.manor(cell))
 
 
 func show_house(family: String) -> void:
-	show_page(MapTarget.house(family))
+	show_target(MapTarget.house(family))
 
 
 func show_realm(kingdom: String) -> void:
-	show_page(MapTarget.realm(kingdom))
+	show_target(MapTarget.realm(kingdom))
 
 
 func show_faction(faction: String) -> void:
-	show_page(MapTarget.faction(faction))
+	show_target(MapTarget.faction(faction))
 
 
 ## What a link to a page is called by its node and says in its tooltip.
@@ -332,17 +373,18 @@ func page_link(code: String, text: String, page: MapTarget, tip := "") -> Button
 		if page.kind == MapTarget.Kind.PERSON:
 			person_requested.emit(page.code)
 			return
-		show_page(page)
+		show_target(page)
 		_scroll.scroll_vertical = 0)   # the new page from its top, however far down the link stood
 	return b
 
 
-## Render a card (MapCards', RealmCards', FactionCards', CourierCard's, a regiment's);
+## A card ready made (MapCards', RealmCards', FactionCards', CourierCard's, a regiment's);
 ## null hides the panel.
 func show_card(card: FactCard) -> void:
-	if card == null:
-		_close_panel()
-		return
+	__draw(null, card)
+
+
+func __draw_facts(card: FactCard) -> void:
 	_card = card
 	_line_card = null
 	_clear()
@@ -680,7 +722,7 @@ func _fact_row(f: FactCard.Fact, card: FactCard) -> HBoxContainer:
 func _fill_army_group(card: FactCard.Army) -> void:
 	var group := card.group
 	# the selection only belongs to the card the map just showed (a card shown otherwise has none)
-	var picked: Array = _army.codes if _army != null and _army.code == card.code else []
+	var picked: Array = __shown.codes if __shown != null else []
 	var mine := picked.filter(func(c: String) -> bool: return ArmyGroups.eligible(session.kernel.data, session.kernel.state, c))
 	var same := group != null and mine.size() == group.codes.size() \
 		and mine.all(func(c: String) -> bool: return c in group.codes)
@@ -691,7 +733,7 @@ func _fill_army_group(card: FactCard.Army) -> void:
 				_hint.text = Words.text(session.kernel.data, session.kernel.state, out.error)
 				_hint.visible = true
 				return
-			_redraw_army(card.code), _fields)   # at the top, by the selection it acts on
+			__redraw_army(card.code), _fields)   # at the top, by the selection it acts on
 	if group == null:
 		return
 	if same:
@@ -720,7 +762,7 @@ func _fill_army_group(card: FactCard.Army) -> void:
 	var id := group.id
 	_army_button("DisbandArmy", Words.say(session.kernel.data, session.kernel.state, "ui.map.army_group.disband"), func() -> void:
 		session.send(&"disband_army_group", [id])
-		_redraw_army(card.code), row)
+		__redraw_army(card.code), row)
 	if same:
 		# the stats below are the clicked regiment's: named, now the title is the army's
 		_army_gap()
@@ -735,9 +777,9 @@ func _army_gap() -> void:
 
 ## The regiment's card again after its army changed: with the map's selection
 ## when the map showed it, else alone.
-func _redraw_army(code: String) -> void:
-	if _army != null and _army.code == code:
-		show_target(_army)
+func __redraw_army(code: String) -> void:
+	if __shown != null:
+		show_target(__shown)
 	else:
 		show_card(MapRegiments.army_card(session.kernel.data, code, session.kernel.state))
 
@@ -858,35 +900,33 @@ func _set_preview(center: Vector2) -> void:
 	_preview.show_place(center)
 
 
-## A card button's order: through the session to the kernel, which validates and executes it
-## and announces the state change; then the card is drawn again.
+## A card button's order: through the session to the kernel, which validates and executes it and
+## announces the state change; then what the card is of is read again. A refusal is said on it.
 func _give_order(request: ActionRequest) -> void:
 	var outcome: OrderOutcome = await session.ask(&"try_execute", [request])
+	__refusal = ""
+	if __shown != null:
+		show_target(__shown)   # a refused order too: what refused it has moved since the card was drawn
 	if not outcome.ok:
-		if _page != null:
-			show_page(_page)   # what refused it has moved since the page was drawn
-			if not _open:
-				return
-		_hint.text = Words.text(session.kernel.data, session.kernel.state, outcome.error)
-		_hint.visible = _hint.text != ""
+		if not _open:
+			return
+		__say_refusal(outcome.error)
 		await get_tree().process_frame   # laid out, then brought into the scroll
 		_scroll.ensure_control_visible(_hint)
 		return
 	if request.action_code == "SPY_SEND":
-		# A spy is sent from any land card — manor, province or burg — and
-		# _shown_manor may be stale from an earlier manor card, so a refresh
-		# here would silently swap the shown card for the wrong manor's.
 		for reason: Variant in outcome.reasons_under("intel"):
 			session.publish_news(reason)
-		return
-	if request.action_code == RealmOrders.WORKS:
+	elif request.action_code == RealmOrders.WORKS:
 		session.publish_news(CourtWords.done(session.kernel.data, session.kernel.state, request.action_code))
-		show_province(_card.code)
+
+
+func __say_refusal(refusal: Variant) -> void:
+	__refusal = refusal
+	if Msg.is_blank(refusal):
 		return
-	if _page != null:
-		show_page(_page)
-	elif _shown_manor >= 0:
-		show_manor(_shown_manor)
+	_hint.text = Words.text(session.kernel.data, session.kernel.state, refusal)
+	_hint.visible = _hint.text != ""
 
 
 ## A language change words this again: Godot tells every node in the tree
@@ -899,8 +939,8 @@ func _notification(what: int) -> void:
 func reword() -> void:
 	if not _open:
 		return
-	if _page != null:
-		show_page(_page)
+	if __shown != null:
+		show_target(__shown)
 	elif _line_card != null:
 		show_lines(_line_card)
 	elif _card != null:
@@ -909,7 +949,7 @@ func reword() -> void:
 
 
 func _clear() -> void:
-	_page = null
+	__refusal = ""
 	for box in [_fields, _stats, _rates, _slots, _features, _production, _money, _lines, _actions]:
 		for child in box.get_children():
 			box.remove_child(child)
@@ -991,24 +1031,30 @@ func actions_box() -> VBoxContainer:
 	return _actions
 
 
+## What the card is of, null for a closed card and one handed in ready made.
+func shown() -> MapTarget:
+	return __shown
+
+
 func shown_manor() -> int:
-	return _shown_manor
+	return __shown.cell if __shown != null and __shown.kind == MapTarget.Kind.MANOR else -1
+
 
 func shown_province() -> String:
-	return _shown_province
+	return __code_of(MapTarget.Kind.PROVINCE)
 
 
 func shown_house() -> String:
-	return __page_of(MapTarget.Kind.HOUSE)
+	return __code_of(MapTarget.Kind.HOUSE)
 
 
 func shown_realm() -> String:
-	return __page_of(MapTarget.Kind.REALM)
+	return __code_of(MapTarget.Kind.REALM)
 
 
 func shown_faction() -> String:
-	return __page_of(MapTarget.Kind.FACTION)
+	return __code_of(MapTarget.Kind.FACTION)
 
 
-func __page_of(kind: MapTarget.Kind) -> String:
-	return _page.code if _page != null and _page.kind == kind else ""
+func __code_of(kind: MapTarget.Kind) -> String:
+	return __shown.code if __shown != null and __shown.kind == kind else ""
