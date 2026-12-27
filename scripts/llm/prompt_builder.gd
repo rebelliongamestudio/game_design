@@ -98,8 +98,8 @@ static func realm_facts(state: GameState, data: DataRepository) -> String:
 	var parts: Array = []
 	for m in ["treasury", "grain", "unrest", "legitimacy", "army_quality",
 			"church_opinion", "peasant_contentment", "tax_income", "tax_rate"]:
-		if WorldFigures.is_metric(state, m):
-			parts.append("%s %d" % [m, int(WorldFigures.metric(data, state, m))])
+		if RealmFigures.has(state, m):
+			parts.append("%s %d" % [m, int(RealmFigures.now(data, state, m))])
 	return ", ".join(parts) + ". Season: %s, year %d." % [state.season(), state.year()]
 
 ## The single order call: the kernel-chosen speaker

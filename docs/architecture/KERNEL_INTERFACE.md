@@ -353,7 +353,7 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 | Land and towns | `MapManors.province_of`, `MapManors.owner_of`, `MapManors.label_of`, `MapManors.crown`, `MapOwnership.owner_of`, `MapTerrain.is_water`, `MapTerrain.cell_center` |
 | Supply | `SupplyLines.line`, `SupplyLines.road_between_px`, `SupplyRoad.of`, `SupplyRoad.months`, `SupplyRoad.route_px`, `RoadLoss.of` |
 | Letters | `MissiveLog.find`, `Calendar.date_of_day` |
-| World ledger | `WorldFigures.value_of(repo, state, path)`; a figure of the realm by its metric's name, `WorldFigures.metric(repo, state, name)`: the army's quality is no key of `state.metrics` but the mean of the regiments' training (`ArmyTraining`) |
+| World ledger | `WorldFigures.value_of(repo, state, path)`; a figure of the realm by its metric's name, `RealmFigures.now(repo, state, name)`: the army's quality is no key of `state.metrics` but the mean of the regiments' training (`ArmyTraining`) |
 | Laws | `LawSystem.def`, `CampLaws.received` |
 | War room | `WarDraft.of`, `WarDrafts.any`, `WarPlans.*`, `WarGround.side_at`, `WarGround.on_land`, `WarSheets.series`, `WarRoom.on_sheet`, `WarFront.*` |
 | Costs | `OrderCost.gold_of`, `OrderCosts.opinion_seats_of` |

@@ -26941,9 +26941,6 @@ msgstr "领主的作坊购买原料"
 msgid "world.refused.derived_population"
 msgstr "王国人口为推算所得；请更改明确的省份来源。"
 
-msgid "world.refused.derived_training"
-msgstr "军队素质就是各团的训练；只能去训练各团"
-
 msgid "world.refused.no_field"
 msgstr "没有这个字段：{path}"
 

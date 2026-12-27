@@ -115,7 +115,7 @@ static func __figures(repo: DataRepository, state: GameState, branch: String) ->
 	for metric: String in LABELS:
 		if not asked.any(func(l: TriggerDsl.MetricLine) -> bool: return l.metric == metric):
 			out.append(Missive.Said.new(metric, Msg.make(LABELS[metric]),
-				Msg.make("letter.text.bond_unasked", {"now": Msg.num(int(figures.get(metric, WorldFigures.metric(repo, state, metric))))})))
+				Msg.make("letter.text.bond_unasked", {"now": Msg.num(int(figures.get(metric, RealmFigures.now(repo, state, metric))))})))
 	return out
 
 

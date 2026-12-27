@@ -54,7 +54,7 @@ static func __value_of(metric: String, state: GameState, data: DataRepository) -
 	match metric:
 		EMPTY_SEATS: return CouncilSeats.to_fill(data, state).size()
 		OPEN_TOWNS: return float(state.town_walls.is_empty() and TownWalls.most_exposed(data, state) != "")
-	return WorldFigures.metric(data, state, metric)
+	return RealmFigures.now(data, state, metric)
 
 
 ## The concerns as they stand now, from the realm as it is and the incomes of the month that

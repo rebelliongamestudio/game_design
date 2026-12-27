@@ -27778,9 +27778,6 @@ msgstr "the lord's workshops buy their inputs"
 msgid "world.refused.derived_population"
 msgstr "Kingdom population is derived; change an explicit province origin."
 
-msgid "world.refused.derived_training"
-msgstr "The army's quality is the training of its regiments; only they can be trained"
-
 #. a world change refused (WorldLedger.apply / set_enum; the clerk strikes the model's line with it; I18N step 24a)
 msgid "world.refused.no_field"
 msgstr "no such field: {path}"

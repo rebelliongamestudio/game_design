@@ -16,7 +16,7 @@ class MetricLine extends RefCounted:
 
 	## `figures` (metric -> figure) stands before the realm's own of today.
 	func now(state: GameState, data: DataRepository, figures: Dictionary[String, float] = {}) -> float:
-		return figures[metric] if figures.has(metric) else WorldFigures.metric(data, state, metric)
+		return figures[metric] if figures.has(metric) else RealmFigures.now(data, state, metric)
 
 	func holds(state: GameState, data: DataRepository, figures: Dictionary[String, float] = {}) -> bool:
 		return now(state, data, figures) > bound if above else now(state, data, figures) < bound

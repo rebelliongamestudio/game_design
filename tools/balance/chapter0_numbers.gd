@@ -32,7 +32,7 @@ func _init() -> void:
 	print("CROWN metrics at start")
 	for k: String in ["treasury", "grain", "strategic", "unrest", "legitimacy",
 			"peasant_contentment", "church_opinion", "army_quality", "tax_rate"]:
-		print("  %-20s %s" % [k, WorldFigures.metric(repo, state, k)])
+		print("  %-20s %s" % [k, RealmFigures.now(repo, state, k)])
 	print("  %-20s %s" % ["lord_gold", state.metrics.get("lord_gold", "-")])
 	print("  %-20s %s" % ["lord_civil", state.metrics.get("lord_civil", "-")])
 	print("  %-20s %s" % ["lord_strategic", state.metrics.get("lord_strategic", "-")])

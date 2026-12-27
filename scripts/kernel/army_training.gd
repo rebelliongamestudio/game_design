@@ -2,7 +2,7 @@ class_name ArmyTraining
 extends RefCounted
 ## How well the men who take the king's orders are drilled (docs/design/GAME_RULES.md, "Drill"). Each
 ## regiment's training (Regiment.training) is what battles, marches and desertion read. The realm's
-## figure `army_quality` is the mean of it by men, worked out when it is read (WorldFigures.metric) and
+## figure `army_quality` is the mean of it by men, worked out when it is read (RealmFigures) and
 ## written by nobody. Training moves here, but for what foraging takes off it (ArmyConduct).
 
 const FIGURE := "army_quality"

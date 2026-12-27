@@ -85,7 +85,7 @@ func test_the_figure_is_the_mean_by_men_and_a_drill_says_what_it_moved() -> void
 		sum += ArmySystem.living_count(data, s, code) * __training(code)
 	var before := ArmyTraining.quality(data, s)
 	assert_almost_eq(before, float(sum) / float(men), 0.0001)
-	assert_eq(WorldFigures.value_of(data, s, FIELD), before)
+	assert_eq(RealmFigures.now(data, s, ArmyTraining.FIGURE), before)
 	var told := __drill().under(ArmyTraining.FIGURE)
 	assert_eq(told.size(), 1)
 	assert_almost_eq((told[0] as Change.OfMetric).delta, ArmyTraining.quality(data, s) - before, 0.051)
@@ -153,7 +153,7 @@ func test_an_answer_trains_the_kings_men_or_lets_them_go_slack() -> void:
 func test_nobody_writes_the_figure() -> void:
 	assert_false(s.metrics.has(ArmyTraining.FIGURE))
 	var before := ArmyTraining.quality(data, s)
-	assert_eq(Msg.key_of(WorldLedger.apply(data, s, FIELD, 5.0, "a wish", "test").refused), "world.refused.derived_training")
+	assert_eq(Msg.key_of(WorldLedger.apply(data, s, FIELD, 5.0, "a wish", "test").refused), "world.refused.no_value")
 	assert_eq(ArmyTraining.quality(data, s), before)
 	assert_false(WorldLedger.prompt_catalog(data, s).contains(FIELD), "nor is it offered to the model")
 	var saved := s.to_dict()

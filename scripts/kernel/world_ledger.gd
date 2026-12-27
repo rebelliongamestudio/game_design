@@ -30,8 +30,6 @@ static func apply(data: DataRepository, state: GameState, path: String, delta: f
 	var population := resolved.split(WorldField.SEP)
 	if population.size() == 4 and population[0] == "economy" and population[1] == "kingdoms" and population[3] in WorldField.PEOPLE:
 		return Change.OfWorld.refusal(Msg.make("world.refused.derived_population"))
-	if resolved == "metrics." + ArmyTraining.FIGURE:
-		return Change.OfWorld.refusal(Msg.make("world.refused.derived_training"))
 	if row.type == "enum":
 		return Change.OfWorld.refusal(Msg.make("world.refused.not_numeric", {"path": path}))
 	var alias := row.alias_to

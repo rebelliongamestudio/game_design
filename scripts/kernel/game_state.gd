@@ -772,7 +772,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	s.rng = Rng.from_dict(d["rng"])
 	s.metrics = decode_values(d["metrics"])
 	s.metrics.erase("road_income_bonus")   # a figure of older saves that nothing read (province_road)
-	s.metrics.erase(ArmyTraining.FIGURE)   # older saves kept it; it is read from the regiments
+	s.metrics.erase("army_quality")   # older saves kept it; it is read from the regiments (ArmyTraining)
 	# A save written before a metric existed carries no key for it.
 	# The template fills it in,
 	# so no reader (the top bar's strip, the tick's settlement) has to guard.
