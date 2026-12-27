@@ -24942,7 +24942,7 @@ msgid "ui.court.no_answer"
 msgstr "No answer came. The AI model that reads your words could not be reached, so nothing was ordered. Try again, or use the buttons."
 
 msgid "ui.court.no_model"
-msgstr "Nobody can read orders in your own words: the game has no key for the AI model"
+msgstr "No AI model key: nobody can read this"
 
 msgid "ui.court.prompt_cap"
 msgstr "The council will hear no more orders this month."
