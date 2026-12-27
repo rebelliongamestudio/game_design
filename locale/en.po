@@ -1650,6 +1650,9 @@ msgstr "Sighted"
 msgid "card.field.slots"
 msgstr "Slots"
 
+msgid "card.field.spy_rides"
+msgstr "Our spy"
+
 msgid "card.field.stance"
 msgstr "Stance"
 
@@ -1667,6 +1670,9 @@ msgstr "Tax"
 
 msgid "card.field.terrain"
 msgstr "Terrain"
+
+msgid "card.field.to_besiege"
+msgstr "To besiege it"
 
 msgid "card.field.toll"
 msgstr "Toll this month"
@@ -2047,6 +2053,15 @@ msgstr "{percent} per cent made"
 msgid "card.siege.ladders_ready"
 msgstr "made"
 
+msgid "card.siege.march_there"
+msgstr "March your units here and choose Besiege"
+
+msgid "card.siege.spy_first"
+msgstr "First, a spy's report"
+
+msgid "card.siege.spy_rides"
+msgstr "Once the spy has written"
+
 msgid "card.siege.ways"
 msgstr "{closed} of {ways} closed"
 
@@ -2055,6 +2070,9 @@ msgstr "{figure_signed}"
 
 msgid "card.slots_taken"
 msgstr "{used} of {of} taken"
+
+msgid "card.spy.days"
+msgstr "on the road, there in about {days_as_days}"
 
 msgid "card.store.buys_at"
 msgstr "{pct}% over the market"
@@ -23704,6 +23722,9 @@ msgstr "The chancery cannot pay a spy to ride"
 msgid "order.refused.spy_own_lands"
 msgstr "The crown's own lands need no spy"
 
+msgid "order.refused.spy_rides"
+msgstr "A spy is already on the road to {place}; he is there in about {days_as_days}."
+
 msgid "order.refused.spy_too_far"
 msgstr "No spy could get there within {max_days_as_days} (about {days_as_days})"
 
@@ -23782,6 +23803,12 @@ msgstr "{town} is not held by a realm we are at war with."
 #. P6.1b refusal: a siege needs a KNOWN town in the circle
 msgid "order.refused.task_siege_no_town"
 msgstr "No town you know of lies within the circle."
+
+msgid "order.refused.task_siege_spy_rides"
+msgstr "A spy is on the road to {town}, about {days_as_days} away. It can be besieged once he has written."
+
+msgid "order.refused.task_siege_unknown"
+msgstr "No spy has written from {town} yet: send one first."
 
 #. P6.1c refusal: nothing is left to revise or recall
 msgid "order.refused.task_task_over"
@@ -25644,8 +25671,19 @@ msgstr "The order is withdrawn."
 msgid "ui.map.army.refused_one"
 msgstr "{regiment}: {why}"
 
+msgid "ui.map.army.send_spy"
+msgstr "Send a spy to {town}"
+
 msgid "ui.map.army.siege_pencilled"
 msgstr "The siege of {town} is pencilled in."
+
+msgid "ui.map.army.stay_houses"
+msgstr "Not going: {regiments}. A house's men march only once you summon the house."
+
+msgid "ui.map.army.stay_houses_many"
+msgid_plural "ui.map.army.stay_houses_many"
+msgstr[0] "Not going: {n} house regiment. A house's men march only once you summon the house."
+msgstr[1] "Not going: {n} house regiments. A house's men march only once you summon the house."
 
 msgid "ui.map.army.sub_arrives"
 msgid_plural "ui.map.army.sub_arrives"
@@ -25686,6 +25724,9 @@ msgid "ui.map.army_group.form"
 msgid_plural "ui.map.army_group.form"
 msgstr[0] "Form army — {n} regiment"
 msgstr[1] "Form army — {n} regiments"
+
+msgid "ui.map.army_group.form_hint"
+msgstr "Only your own regiments can form an army, not a house's."
 
 msgid "ui.map.army_group.km_day"
 msgstr "{km} km a day"
@@ -26781,6 +26822,9 @@ msgstr "Cancel"
 msgid "ui.scene.panels.march_confirm_panel.body.buttons.confirm.text"
 msgstr "Confirm order"
 
+msgid "ui.scene.panels.march_confirm_panel.body.buttons.sendspy.text"
+msgstr "Send a spy"
+
 msgid "ui.scene.panels.march_confirm_panel.body.head.arrive.text"
 msgstr "Arrives in"
 
@@ -26810,6 +26854,12 @@ msgstr "runs 3 days short"
 
 msgid "ui.scene.panels.march_confirm_panel.body.rows.rowproto.stores.text"
 msgstr "240 supplies"
+
+msgid "ui.scene.panels.march_confirm_panel.body.siegewhy.text"
+msgstr "No spy has written from Hallow Ford yet"
+
+msgid "ui.scene.panels.march_confirm_panel.body.staying.text"
+msgstr "Not going: 6th (Walborough) Foot"
 
 msgid "ui.scene.panels.march_confirm_panel.body.sub.text"
 msgstr "182 km · 2 waypoints"
@@ -26849,6 +26899,9 @@ msgstr "Recruit & reinforce"
 
 msgid "ui.scene.panels.military_panel.scroll.body.regimentshead.text"
 msgstr "REGIMENTS"
+
+msgid "ui.scene.panels.missive_report_popup.center.window.row.col.opensiege.text"
+msgstr "The siege"
 
 msgid "ui.scene.panels.missive_report_popup.center.window.row.col.seal.text"
 msgstr "Seal"

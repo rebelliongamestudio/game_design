@@ -18,6 +18,7 @@ var session: Session
 
 signal confirmed(carry_days: int)
 signal siege_chosen
+signal spy_chosen
 signal waypoint_added
 signal cancelled
 signal carry_changed(days: int)
@@ -31,6 +32,9 @@ signal supply_chosen(town: String)
 @onready var _proto: Control = %RowProto
 @onready var _confirm: Button = %Confirm
 @onready var _besiege: Button = %Besiege
+@onready var _spy: Button = %SendSpy
+@onready var _siege_why: Label = %SiegeWhy
+@onready var _staying: Label = %Staying
 @onready var _add: Button = %AddWaypoint
 @onready var _cancel: Button = %Cancel
 @onready var _regiments: VBoxContainer = %Regiments
@@ -62,6 +66,7 @@ func _ready() -> void:
 	resized.connect(__keep_in_room)
 	_confirm.pressed.connect(func() -> void: confirmed.emit(_carry))
 	_besiege.pressed.connect(func() -> void: siege_chosen.emit())
+	_spy.pressed.connect(func() -> void: spy_chosen.emit())
 	_add.pressed.connect(func() -> void: waypoint_added.emit())
 	_cancel.pressed.connect(func() -> void: cancelled.emit())
 
@@ -94,11 +99,26 @@ func show_commit(commit: Dictionary) -> void:
 	_button(_confirm, commit)
 
 
-## The button that besieges the town at the march's end, {label, hint, why}; {} hides it.
+## The button that besieges the town at the march's end, {label, hint, why, spy}: a `why` greys it and is
+## said above the buttons, and `spy` is the button that sends the spy it wants first ({} hides that). {} hides all.
 func show_siege(besiege: Dictionary) -> void:
 	_besiege.visible = not besiege.is_empty()
 	if _besiege.visible:
 		_button(_besiege, besiege)
+	var refused: String = besiege.get("why", "")
+	_siege_why.text = refused
+	_siege_why.visible = refused != ""
+	var spy: Dictionary = besiege.get("spy", {})
+	_spy.visible = not spy.is_empty()
+	if _spy.visible:
+		_button(_spy, spy)
+	reset_size()
+
+
+## The units of the selection that stay, and why, before the order is given; "" for none.
+func show_staying(text: String) -> void:
+	_staying.text = text
+	_staying.visible = text != ""
 	reset_size()
 
 
@@ -225,6 +245,10 @@ func confirm_button() -> Button:
 
 func siege_button() -> Button:
 	return _besiege
+
+
+func spy_button() -> Button:
+	return _spy
 
 
 func add_button() -> Button:

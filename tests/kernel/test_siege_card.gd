@@ -41,3 +41,48 @@ func test_a_siege_between_other_realms_is_not_told() -> void:
 		return realm != siege.repo.resolve_realm("player_realm") and realm != siege.repo.resolve_realm("raider_realm"))
 	Siege.edit_of(siege.state, Siege.of_town(siege.state, siege.town)).attacker = others[0]
 	assert_eq(_said(), [])
+
+
+func _way() -> String:
+	var said := MapCards.burg_card(siege.repo, siege.state, siege.town).fact("to_besiege")
+	return Msg.key_of(said.text) if said != null else ""
+
+
+## An enemy's town says what a siege of it wants next: a spy, his report, then the army.
+func test_an_enemys_town_says_what_it_takes_to_besiege_it() -> void:
+	assert_eq(_way(), "card.siege.march_there", "the crown has its report")
+	siege.state.missives.clear()
+	assert_eq(_way(), "card.siege.spy_first")
+	CourierSystem.dispatch_spy(siege.repo, siege.state, siege.repo.burgs[siege.town].at)
+	assert_eq(_way(), "card.siege.spy_rides")
+	assert_eq(Msg.key_of(ArmySieges.unknown_refusal(siege.repo, siege.state, siege.town)), "order.refused.task_siege_spy_rides")
+	siege.report(siege.town)
+	siege.besiege([siege.near])
+	siege.until_open()
+	assert_eq(_way(), "", "the siege itself is told")
+
+
+## A realm whose town we besiege is an enemy on the town's card, whatever a spy wrote before the war.
+func test_the_besieged_town_is_an_enemys() -> void:
+	var at := MapManors.town_point_m(siege.repo, siege.town)
+	var spy := SpySystem.report(siege.repo, siege.state, MapCoords.metres_to_pack(siege.repo, at), 900, 0)
+	MissiveLog.add(siege.repo, siege.state, spy)
+	var stance := func() -> String:
+		var card := MapCards.burg_card(siege.repo, siege.state, siege.town)
+		return Msg.key_of(card.estimates.filter(func(e: FactCard.Estimate) -> bool: return e.code == "stance")[0].text)
+	assert_eq(stance.call(), "diplomacy.stance.neutral")
+	siege.besiege([siege.near])
+	siege.until_open()
+	siege.day()
+	assert_eq(stance.call(), "diplomacy.stance.enemy")
+
+
+## The map marks the siege with the ways into the town and those shut.
+func test_the_map_is_told_of_the_siege() -> void:
+	var realm := siege.repo.resolve_realm("player_realm")
+	assert_eq(BattlePresentation.map_snapshot(siege.repo, siege.state, realm).sieges.size(), 0)
+	siege.besiege([siege.near])
+	siege.until_open()
+	var rings := BattlePresentation.map_snapshot(siege.repo, siege.state, realm).sieges
+	assert_eq(rings.size(), 1)
+	assert_eq([rings[0].town, rings[0].ways, rings[0].closed], [siege.town, siege.record().entries.size(), siege.record().closed_ways()])

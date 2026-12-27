@@ -474,7 +474,9 @@ static func __change_percent(permille: int) -> int:
 ## crown sees.
 static func map_snapshot(repo: DataRepository, state: GameState, realm: String) -> BattleMapView:
 	var out := BattleMapView.new()
-	if state == null or state.battles.is_empty() or realm != repo.resolve_realm("player_realm"): return out
+	if state == null or realm != repo.resolve_realm("player_realm"): return out
+	out.sieges.assign(__rings(repo, state, realm))
+	if state.battles.is_empty(): return out
 	var seen := Sight.seen_foes(repo, state)
 	for battle: Battle in state.battles:
 		var meeting := BattleEnvoysView.meeting(repo, state, battle)
@@ -520,6 +522,23 @@ static func map_snapshot(repo: DataRepository, state: GameState, realm: String) 
 				if herald != "":
 					out.battle_signals.append(__flag(id, side, "herald", herald))
 	return out
+
+## The sieges the crown lays or suffers, in the order of their towns.
+static func __rings(repo: DataRepository, state: GameState, realm: String) -> Array[BattleMapView.Ring]:
+	var out: Array[BattleMapView.Ring] = []
+	for id: String in state.sieges:
+		var rec := state.sieges[id]
+		if not realm in [rec.attacker, rec.defender] or not SiegeSystem.record_active(repo, state, id):
+			continue
+		var ring := BattleMapView.Ring.new()
+		ring.town = rec.town
+		ring.at_pack = repo.burgs[rec.town].at
+		ring.ways = rec.entries.size()
+		ring.closed = rec.closed_ways()
+		out.append(ring)
+	out.sort_custom(func(a: BattleMapView.Ring, b: BattleMapView.Ring) -> bool: return a.town < b.town)
+	return out
+
 
 static func __site(repo: DataRepository, state: GameState, battle: Battle, seen: Array) -> BattleMapView.Site:
 	var site := BattleMapView.Site.new()

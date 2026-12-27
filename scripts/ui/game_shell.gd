@@ -238,6 +238,7 @@ func _make_books() -> void:
 func _make_report_popup() -> void:
 	_report_popup = new_overlay("res://scenes/panels/missive_report_popup.tscn", "MissiveReportPopup", true)
 	_report_popup.sealed.connect(reports.on_sealed)
+	_report_popup.siege_requested.connect(tools.open_siege)
 	place_overlay(_report_popup, __report_popup_on_switch)
 
 ## Only a switch to MENU forces the report shut (a reset already emptied

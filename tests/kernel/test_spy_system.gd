@@ -227,6 +227,23 @@ func test_send_ride_arrive_file() -> void:
 	assert_string_contains(Words.text(repo, s, CourierNews.headline(repo, reports[0])), "spy")
 
 
+## One spy to a place at a time: a second order while he rides is refused, and says how far off he is.
+func test_a_second_spy_waits_till_the_first_has_come() -> void:
+	var s := SuiteData.campaign(repo, 7)
+	var actions := ActionSystem.new(repo)
+	var at := _at(_foreign_manor(s))
+	var req := ActionRequest.make("SPY_SEND", {"x": at.x, "y": at.y})
+	actions.execute(req, s)
+	var paid := float(s.metrics["treasury"])
+	var why := actions.validate(req, s)
+	assert_eq(Msg.key_of(why), "order.refused.spy_rides")
+	assert_eq(why["params"]["days"], CourierSystem.days_left(repo, s, s.couriers[0]))
+	assert_eq(MapCards.manor_card(repo, s, _foreign_manor(s)).fact("spy_rides").text, Msg.make("card.spy.days", {"days": why["params"]["days"]}))
+	assert_eq(float(s.metrics["treasury"]), paid, "no gold for a second")
+	s.couriers.clear()
+	assert_eq(actions.validate(req, s), Msg.ok(), "another may follow him")
+
+
 func test_a_thin_chest_cannot_send_a_spy() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var f := _foreign_manor(s)

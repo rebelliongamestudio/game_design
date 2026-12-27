@@ -29,6 +29,12 @@ static func route(repo: DataRepository, state: GameState, events: Array) -> void
 		__send(repo, state, town, news[town])
 
 
+## Whether `letter` tells that the siege has begun: the king is stopped and shown it, as he is a storm.
+static func tells_the_first_day(letter: Missive) -> bool:
+	return letter.kind == KIND and letter.facts.any(func(fact: Missive.Fact) -> bool:
+		return Msg.key_of(fact.told()) == "letter.siege.begun")
+
+
 ## The orders a letter offers as the siege stands now: to storm the town, while there is a way in. Once that
 ## is ordered it says so in the order's place, and when it arrives.
 static func offers(repo: DataRepository, state: GameState, letter: Missive) -> Array[OrderOffer]:

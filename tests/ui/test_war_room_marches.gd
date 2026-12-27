@@ -343,7 +343,7 @@ func test_an_arrow_drawn_to_an_enemy_town_pencils_its_siege() -> void:
 	assert_eq((screen.orders().shown_confirm().get_node("%Title") as Label).text, Words.say(data, session.kernel.state,
 		"ui.map.army.march_title", {"who": ArmyOrderChecks.name_of(session, code), "place": data.burg_label(town)}), "the town's one name")
 	assert_true(button.disabled, "a town the crown knows nothing of")
-	assert_eq(button.tooltip_text, Words.say(data, session.kernel.state, "order.refused.task_siege_no_town"))
+	assert_eq(button.tooltip_text, Words.say(data, session.kernel.state, "order.refused.task_siege_unknown", {"town": town}))
 	screen.orders().withdraw_aim()
 	session.fixture(func(s: GameState) -> void:
 		var facts: Array[Missive.Fact] = [Missive.Span.new("town_people", Msg.make("letter.label.siege"), 5000, 9000)]

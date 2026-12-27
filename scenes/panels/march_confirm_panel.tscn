@@ -27,6 +27,15 @@ layout_mode = 2
 theme_type_variation = &"CardHint"
 text = "182 km · 2 waypoints"
 
+[node name="Staying" type="Label" parent="Body"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+theme_type_variation = &"CardHint"
+text = "Not going: 6th (Walborough) Foot"
+autowrap_mode = 3
+
 [node name="Head" type="HBoxContainer" parent="Body" unique_id=405062729]
 unique_name_in_owner = true
 layout_mode = 2
@@ -151,6 +160,15 @@ theme_type_variation = &"CardHint"
 text = "42 km to the end · wagons 2 days · 6% lost · 0.4 gold a day"
 autowrap_mode = 3
 
+[node name="SiegeWhy" type="Label" parent="Body"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+theme_type_variation = &"CardWarn"
+text = "No spy has written from Hallow Ford yet"
+autowrap_mode = 3
+
 [node name="Buttons" type="HBoxContainer" parent="Body" unique_id=297367054]
 layout_mode = 2
 theme_override_constants/separation = 8
@@ -168,6 +186,13 @@ visible = false
 layout_mode = 2
 theme_type_variation = &"CardCommand"
 text = "Besiege Hallow Ford"
+
+[node name="SendSpy" type="Button" parent="Body/Buttons"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"CardCommand"
+text = "Send a spy"
 
 [node name="AddWaypoint" type="Button" parent="Body/Buttons" unique_id=296770015]
 unique_name_in_owner = true
