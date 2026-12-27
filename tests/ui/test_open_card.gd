@@ -194,3 +194,24 @@ func __mouse(down: bool) -> void:
 	press.position = Vector2(-50, -50)
 	Input.parse_input_event(press)
 	Input.flush_buffered_events()
+
+
+## Another card opens at its head, however far down the last one was read; the card that stands stays
+## where the player had it.
+func test_another_card_opens_at_its_head() -> void:
+	var data := session.kernel.data
+	var town := data.capital_of(data.resolve_realm("player_realm")).code
+	var scroll := panel.find_child("CardScroll", true, false) as ScrollContainer
+	panel.size = Vector2(280, 300)
+	for next: Callable in [func() -> void: panel.show_target(MapTarget.burg(town)),
+			func() -> void: panel.show_card(MapCards.burg_card(data, __state(), town)),
+			func() -> void: panel.show_realm(data.resolve_realm("player_realm"))]:
+		panel.show_province(MapManors.home_province(data, __state()))
+		await wait_process_frames(2)
+		scroll.scroll_vertical = 60
+		panel.show_province(MapManors.home_province(data, __state()))
+		await wait_process_frames(2)
+		assert_eq(scroll.scroll_vertical, 60, "the same card again")
+		next.call()
+		await wait_process_frames(2)
+		assert_eq(scroll.scroll_vertical, 0, panel.title_label().text)
