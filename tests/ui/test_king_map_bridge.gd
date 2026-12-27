@@ -153,6 +153,7 @@ class SnapshotScreen extends ReignScreen:
 	func detail_panel() -> MapDetailPanel: return null
 	func ask_about(_text: String) -> void: pass
 	func text_box() -> LineEdit: return null
+	func leave_council() -> void: pass
 	func council_handle() -> Button: return null
 
 func test_paused_root_binds_once_and_forwards_only_changed_snapshots() -> void:

@@ -83,6 +83,31 @@ func test_the_kings_storm_is_fought_and_takes_the_town() -> void:
 	assert_eq(MapOwnership.town_holder(repo, siege.state, town), repo.resolve_realm("player_realm"))
 
 
+## The notice of the king's storm says how his men go in and what the commander gives them.
+func test_the_notice_of_a_storm_names_it() -> void:
+	_set_out("town")
+	var way := SiegeStorm.way_in(repo, siege.state, siege.record())
+	assert_eq(way, Msg.make("siege.way_in.open"))
+	assert_eq(siege.give(_storm()), Msg.ok())
+	for _i: int in 3:
+		siege.day()
+		if BattleContacts.battle_at(siege.state, town) != null:
+			break
+	var battle := BattleContacts.battle_at(siege.state, town)
+	if battle == null:   # it was over in its first day
+		battle = Battle.from_dict({"id": 1, "att": [siege.near], "def": [], "town": town, "start_day": siege.state.absolute_day()})
+		siege.state.battles.append(battle)
+	var told := BattlePresentation.decision(repo, siege.state, {"kind": "encounter", "battle_id": battle.id, "token": "t"}) as DecisionView.Encounter
+	assert_eq(told.storm, Msg.make("battle.storm.ours", {"town": town, "way": way}))
+	var odds := SiegeStorm.fought_odds(repo, siege.state, battle)
+	assert_eq(told.odds, SiegeLetters.odds_words("battle.storm.odds", odds))
+	battle.town = ""
+	told = BattlePresentation.decision(repo, siege.state, {"kind": "encounter", "battle_id": battle.id, "token": "t"}) as DecisionView.Encounter
+	assert_eq([told.storm, told.odds], ["", ""], "a battle in the field is no storm")
+	siege.record().breach = true
+	assert_eq(SiegeStorm.way_in(repo, siege.state, siege.record()), Msg.make("siege.way_in.breach"))
+
+
 func test_a_storm_thrown_back_waits_for_another_order() -> void:
 	_set_out("town")
 	SuiteData.only_tier(repo, "attacker_routed")
