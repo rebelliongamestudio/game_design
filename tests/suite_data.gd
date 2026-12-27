@@ -67,6 +67,12 @@ class CountingRepository extends DataRepository:
 		return super(key)
 
 
+## The crown's realm has mastered `code` (LearningRule.code), from today on.
+static func master(data: DataRepository, state: GameState, code: String) -> void:
+	var rule := data.learnings[code]
+	state.learning[Learning.key_of(rule.axis, rule.tier)] = Learning.new(code, state.absolute_day() - rule.days, rule.days)
+
+
 ## The battle stand-off on:
 ## 1 day, lines 3000 m apart, the data's values. Returns `data`.
 static func with_standoff(data: DataRepository) -> DataRepository:

@@ -3,7 +3,7 @@ extends SceneTree
 ## long a siege lasts, how long an army can sit before a town and how often the enemy relieves it (#1336):
 ##   Godot --headless --path . -s tools/balance/siege_trial.gd [-- --seeds 1,2,3 --from 110
 ##       --plans hunger,ladders,engines,guns --works walls --nth 1,2 --army 6 --odds 50 --days 40 --king rides|stays --feed all|letters
-##       --set key=value,key=value --relief main=3000,raider=1500 --out FILE --saves DIR --trace --twin 20]
+##       --set key=value,key=value --relief main=3000,raider=1500 --learned bombard --out FILE --saves DIR --trace --twin 20]
 ##
 ## The realm lives to the day `--from` with no order but the cheapest answer to each event, once a seed;
 ## every plan starts from that day (`--saves` keeps it in DIR for other runs). Then the king sends a spy to the
@@ -27,8 +27,11 @@ extends SceneTree
 ## `--trace` adds a line a day. `--twin D` plays each siege twice, the second time through a save on its day D,
 ## and tells whether both end alike.
 ## `--set` changes a value of a balance.csv and `--relief` a doctrine's relief_bonus, for this run only.
+## `--learned` is what the crown's realm has mastered (LearningRule.code) before the siege: without the bombard
+## its guns break nothing.
 
 const Policies := preload("res://tools/balance/chapter0_policies.gd")
+const SuiteData := preload("res://tests/suite_data.gd")
 
 ## What each plan puts the men to, per mille. Men whose work is done join the blockade: the makers of ladders once
 ## they are ready, those of engines once there are as many as the plan's crews can serve, and all of them and
@@ -68,8 +71,9 @@ func _initialize() -> void:
 		push_error("siege_trial: %s" % DataRepository.last_error)
 		return
 	var plans := __arg("--plans", ",".join(PLANS.keys())).split(",", false)
-	if not __tune() or not Array(plans).all(func(plan: String) -> bool: return PLANS.has(plan)):
-		printerr("siege_trial: no such value, doctrine or plan")
+	var learned := __arg("--learned", "")
+	if not __tune() or not (learned == "" or __repo.learnings.has(learned)) or not Array(plans).all(func(plan: String) -> bool: return PLANS.has(plan)):
+		printerr("siege_trial: no such value, doctrine, plan or thing to learn")
 		__code = 2
 		return
 	var rows := {}
@@ -162,7 +166,10 @@ func __day() -> String:
 func __adopt(save: Dictionary) -> void:
 	__king = Policies.new(__repo)
 	__king.kernel = Kernel.new(__repo)
-	__king.run(&"adopt_state", [GameState.from_dict(save)])
+	var state := GameState.from_dict(save)
+	if __arg("--learned", "") != "":
+		SuiteData.master(__repo, state, __arg("--learned", ""))
+	__king.run(&"adopt_state", [state])
 
 
 ## Gives an order; false when it is refused, which `refused` counts by its reason.

@@ -52,8 +52,8 @@ static func of(repo: DataRepository, state: GameState, code: String) -> SiegePag
 	return page
 
 
-## What can break the works of `rec`'s town, where that is not plain: engines do a citadel no harm, and
-## only some of the guns find room to fire.
+## What can break the works of `rec`'s town, where that is not plain: engines do a citadel no harm, guns
+## break nothing before the realm has mastered the bombard, and then only some of them find room to fire.
 static func __what_breaks(repo: DataRepository, state: GameState, rec: Siege) -> Array:
 	var lines := []
 	if not TownWalls.is_fortified(repo, state, rec.town):
@@ -61,6 +61,8 @@ static func __what_breaks(repo: DataRepository, state: GameState, rec: Siege) ->
 	var ready := SiegeTactics.battery(repo, state, rec, rec.engines_built)
 	if ready.engine_damage <= 0:
 		lines.append(Msg.make("siege.page.engines_harmless"))
+	if ready.gun_damage <= 0:
+		lines.append(Msg.make("siege.page.guns_harmless"))
 	if ready.guns > 0:
 		lines.append(Msg.make("siege.page.guns_at_once", {"most": int(repo.bal("siege_guns_at_once")), "guns": ready.present}))
 	return lines
@@ -95,6 +97,8 @@ static func __guns_buy(repo: DataRepository, state: GameState, rec: Siege, with_
 		return Msg.make("siege.buys.no_walls")
 	var ready := SiegeTactics.battery(repo, state, rec, rec.engines_built)
 	var have := ready.guns + ready.engines
+	if have == 0 and ready.gun_damage <= 0 and (ready.present > 0 or ready.engine_damage <= 0):
+		return Msg.make("siege.buys.guns_harmless")
 	if have == 0:
 		return Msg.make("siege.buys.no_guns" if ready.engine_damage > 0 else "siege.buys.no_guns_only")
 	return Msg.make("siege.buys.crews" if ready.engines > 0 else "siege.buys.crews_guns", {"crewed": ready.manned(with_men), "have": have})

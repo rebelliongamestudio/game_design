@@ -1,0 +1,54 @@
+class_name LearningWords
+extends RefCounted
+## What the LEARNING page writes about a thing the realm may learn (LearningRule). Every figure is the
+## data's: what the thing brings (Learnings.worth), and what the rule it moves gives without it.
+
+
+static func named(repo: DataRepository, rule: LearningRule) -> String:
+	return Words.text(repo, null, rule.named())
+
+
+## What it does once it is mastered.
+static func says(repo: DataRepository, rule: LearningRule) -> String:
+	return Words.say(repo, null, "ui.learning.says." + rule.code, __figures(repo, rule.code))
+
+
+## What it does the king harm by, "" for most.
+static func harms(repo: DataRepository, rule: LearningRule) -> String:
+	if rule.code != "printing_house":
+		return ""
+	return Words.say(repo, null, "ui.learning.harms.printing_house",
+		{"church_tenths": roundi(Learnings.worth(repo, rule.code, "church_opinion") * 10.0)})
+
+
+static func price(repo: DataRepository, rule: LearningRule) -> String:
+	return Words.say(repo, null, "ui.learning.price", cost(rule))
+
+
+## The figures of its price: its gold, and the months until it is done.
+static func cost(rule: LearningRule) -> Dictionary:
+	@warning_ignore("integer_division")  # whole months
+	return {"gold": Msg.grouped(rule.gold), "months": rule.days / Calendar.DAYS_PER_TICK}
+
+
+## The month in which what was `made` is done.
+static func done_in(made: Learning) -> Dictionary:
+	return Calendar.month(Calendar.tick_of_day(made.ready_day()))
+
+
+static func __figures(repo: DataRepository, code: String) -> Dictionary:
+	match code:
+		"masons_school":
+			return {"gold": Msg.grouped(TownWalls.price_at(repo, roundi(Learnings.worth(repo, code, "town_wall_gold_permille")))),
+				"days": TownWalls.days_at(repo, roundi(Learnings.worth(repo, code, "town_wall_days"))),
+				"gold_before": Msg.grouped(TownWalls.price_at(repo, 0)), "days_before": TownWalls.days_at(repo, 0)}
+		"printing_house":
+			return {"legitimacy_tenths": roundi(Learnings.worth(repo, code, "legitimacy") * 10.0)}
+		"couched_lance":
+			return {"percent": roundi(Learnings.worth(repo, code, "charge_permille") / 10.0)}
+		"college_of_arms":
+			return {"regard_signed": roundi(Learnings.worth(repo, code, "house_regard"))}
+		"knights_oath":
+			return {"morale": MilitaryQuality.break_morale_at(repo, roundi(Learnings.worth(repo, code, "break_morale"))),
+				"morale_before": MilitaryQuality.break_morale_at(repo, 0)}
+	return {}
