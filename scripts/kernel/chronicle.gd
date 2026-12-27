@@ -3,8 +3,9 @@ extends RefCounted
 ## The CHRONICLE (docs/design/PRD.md CH-3; PROLOGUE_ACTS.md §7.2): the chapter's stories that have
 ## opened, how far each has come, how it stands, what the king can do about it and what moved it.
 ## It says what the king has been told and nothing else: the stage and the moves are ChapterArcs'
-## record, and of a faction's log only the lines he knows (FactionCourse.known_log). Its texts are
-## data/story/arc_texts.csv. Read only.
+## record, and of a faction's log only the lines he knows (FactionCourse.known_log). In DEV MODE it says the
+## truth beside that, the stories not opened yet among it (DevTruth). Its texts are data/story/arc_texts.csv.
+## Read only.
 
 ## The story that a lost town belongs to: the invasion's.
 const __WAR := "spears"
@@ -16,11 +17,13 @@ const __ORDER := "faction.reason."
 class Story extends RefCounted:
 	var arc := ""
 	var title: Dictionary = {}
+	var opened := true               ## false only in DEV MODE
 	var ended := false
 	var stands_at: Dictionary = {}   ## its stage by name, or its end
 	var since := 0                   ## the month it came to that
 	var stands: Variant = {}         ## how things stand, or why it ended
 	var help: Variant = {}           ## Msg.ok() once it has ended
+	var truth: Array[Dictionary] = []   ## DEV MODE's lines; none without it
 	var moves: Array[Move] = []      ## the newest first
 
 
@@ -42,6 +45,20 @@ static func stories(repo: DataRepository, state: GameState) -> Array[Story]:
 	for arc in ChapterArcs.ids(repo):
 		if ChapterArcs.stage_of(state, arc) != "" or ChapterArcs.outcome_of(state, arc) != "":
 			out.append(__story(repo, state, arc))
+		elif DevMode.on:
+			out.append(__unopened(repo, state, arc))
+	return out
+
+
+static func __unopened(repo: DataRepository, state: GameState, arc: String) -> Story:
+	var out := Story.new()
+	out.arc = arc
+	out.title = Msg.make("chronicle.story." + arc)
+	out.opened = false
+	out.stands_at = Msg.make("dev.story.unopened")
+	out.truth = DevTruth.of_story(repo, state, arc)
+	if repo.factions.has(arc) and state.factions.has(arc):
+		out.moves = __newest_first(__of_faction(repo, state, arc))
 	return out
 
 
@@ -52,6 +69,7 @@ static func __story(repo: DataRepository, state: GameState, arc: String) -> Stor
 	out.title = Msg.make("chronicle.story." + arc)
 	out.ended = record.outcome != ""
 	out.moves = __moves(repo, state, arc)
+	out.truth = DevTruth.of_story(repo, state, arc)
 	if out.ended:
 		out.stands_at = Msg.make("chronicle.end." + record.outcome)
 		out.since = record.tick
@@ -106,7 +124,12 @@ static func __moves(repo: DataRepository, state: GameState, arc: String) -> Arra
 	for by in state.arcs[arc].moves:
 		out.append(Move.new(by.tick, __because(by.reason) if by.event_id == "" else __answer(repo, by),
 			__stage(repo, by.stage) if by.stage != "" else Msg.ok()))
-	var at := {}   # the order they were put in
+	return __newest_first(out)
+
+
+## Those of one month in the order they were put in.
+static func __newest_first(out: Array[Move]) -> Array[Move]:
+	var at := {}
 	for i in out.size():
 		at[out[i]] = i
 	out.sort_custom(func(a: Move, b: Move) -> bool: return a.tick > b.tick if a.tick != b.tick else at[a] > at[b])
@@ -127,15 +150,19 @@ static func __answer(repo: DataRepository, by: ArcMove) -> Dictionary:
 
 
 ## Who came to the faction or left it, as far as the king knows, and his orders against it. Its
-## stages are the record's.
+## stages are the record's, but for one he does not know of (DEV MODE).
 static func __of_faction(repo: DataRepository, state: GameState, faction: String) -> Array[Move]:
 	var out: Array[Move] = []
 	var ordered := {}
-	for line: Dictionary in FactionCourse.known_log(repo, state, faction):
+	for told in DevTruth.log_of(repo, state, faction):
+		var line := told.row
 		match String(line["kind"]):
+			"stage":
+				if not told.known:
+					out.append(Move.new(int(line["tick"]), told.said()))
 			"join", "leave", "found":
 				if String(line["who"]) != repo.factions[faction].leader:   # it is his from the first
-					out.append(Move.new(int(line["tick"]), FactionCards.log_line(line)))
+					out.append(Move.new(int(line["tick"]), told.said()))
 			"commit":
 				var once := [line["tick"], line["reason"]]
 				if Msg.key_of(line["reason"]).begins_with(__ORDER) and not ordered.has(once):
