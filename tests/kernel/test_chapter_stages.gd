@@ -185,6 +185,18 @@ func test_an_earlier_save_finds_its_stages() -> void:
 	assert_eq(__moves(SPEARS), [{"tick": 15, "stage": "muster", "reason": Msg.make("data.arc_stage.spears.2.reason")}])
 
 
+## An order that moves a story is a line of its own, and brings no stage; an ended story takes none.
+func test_a_relief_is_kept_in_the_crowds_story() -> void:
+	s.metrics["treasury"] = 20000.0
+	assert_true(ActionSystem.new(data).execute(ActionRequest.make("ROYAL_RELIEF"), s).ok)
+	assert_eq(__moves(CROWD), [{"tick": s.tick, "reason": Msg.make("outcome.relief.thanked")}])
+	assert_eq(ChapterArcs.stage_of(s, CROWD), "")
+	assert_eq(__moves(SPEARS), [])
+	ChapterArc.edit_of(s, CROWD).end("fed", s.tick, Msg.make("outcome.relief.thanked"))
+	ChapterArcs.ordered(data, s, "ROYAL_RELIEF", Msg.make("outcome.relief.thanked"))
+	assert_eq(__moves(CROWD).size(), 1)
+
+
 # --- The tables ---------------------------------------------------------------------
 
 ## Every row names a story, scenes and answers that there are, and each story has stages.
@@ -195,6 +207,8 @@ func test_the_tables_name_what_there_is() -> void:
 		(choices.get_or_add(choice.event_id, []) as Array).append(choice.choice_id)
 	for row in data.arc_moves:
 		assert_has(arcs, row.arc_id)
+		for order in row.orders:
+			assert_true(data.actions.has(order), order)
 		for event_id in row.events:
 			assert_has(choices, event_id)
 			for choice_id in row.choices:

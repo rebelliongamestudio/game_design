@@ -1,7 +1,7 @@
 key,value,notes
 battle_contact_km,5,"battles: two hostile regiments within this many km fight in the open, whoever they are and whatever they do"
 battle_sight_km,12,"battles: two hostile regiments this many km apart see each other and draw up at once when one of them comes on toward the other over open ground (BattleApproach). It is the crown's sight (player_sight_km), so a foe who comes into view is faced; and from there each has 3 km to its stand-off line (their cells' centres stand battle_standoff_gap_m + battle_cell_m = 6 km apart), under a day's battle_deploy_step_m"
-battle_sight_ahead_deg,60,"battles: a march comes on toward a foe while its way lies within this many degrees of the straight way to him; one that passes farther aside, or goes away, faces nobody (BattleApproach.comes_on)"
+battle_sight_ahead_deg,60,"battles: a march comes on toward a foe while the stretch it walks and its end both lie within this many degrees of the straight way to him; one that passes farther aside, goes away, or only bends his way faces nobody (BattleApproach.faces)"
 battle_max_units,6,battles: the most regiments one side may bring into a battle
 battle_variance_permille,300,battles: the dice's width on eff per mille: eff = odds + (roll - 500) x this / 1000
 battle_spoils_permille,500,"battles: share of a routed host's plunder the winner takes into the strategic stores, per mille"
@@ -28,6 +28,7 @@ siege_yield_morale,30,"blockade: a starving garrison (no stores, and for a crown
 siege_engine_man_days,300,bombardment (SiegeTactics.bombard): man-days of the plan's engines men one siege engine takes to build (engine_work on the record); 100 men build one in 3 days
 siege_engine_gold,50,"bombardment: gold an engine costs when it is finished, from the crown's treasury (WorldLedger, reason siege engine before <town>) or an AI host's plunder; short of it, the finished work waits"
 siege_engine_crew,20,bombardment: bombard men an engine (a built one or a fit gun of a stationed artillery unit) needs to fire; men short of a full crew idle it
+siege_guns_at_once,10,"bombardment: the guns that find room to fire at a town at once, however many the besiegers bring (SiegeTactics.battery); engines need none of it"
 siege_repair_per_100_men,10,"bombardment: integrity (of 1000) the defenders mend a day per 100 of their fit men, while the works stand above 0, never above 1000; 200 men mend 20 a day, half of one engine's damage on walls"
 siege_engine_wear_days,20,"bombardment: every this many days a built engine fires, one built engine is lost; guns never wear"
 siege_breach_integrity,200,"bombardment: a section is down (the record's breach 1, for good) once integrity falls to this or below; in a town battle the breach counts the works as 0 (BattleStrength town:works)"

@@ -64,6 +64,8 @@ func _ready() -> void:
 	_country_panel = CountryPanel.attach(%LogPanel.get_node("LVBox"))
 	# The left column's own content: the realm at a glance.
 	_dashboard = RealmDashboard.attach(%LogPanel.get_node("LVBox"))
+	_dashboard.page_requested.connect(func() -> void:
+		_detail.show_realm(session.kernel.data.resolve_realm("player_realm")))
 	# The rest of the facts column: the host while the military layer is on,
 	# and the card of whatever was clicked on the map.
 	_military = MilitaryPanel.attach(%LogPanel.get_node("LVBox"))

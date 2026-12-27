@@ -18,6 +18,8 @@ signal sheet_requested(index: int)
 ## A sheet starts rolling up: a march pending on its confirm is given up.
 signal sheet_rolling
 signal sheet_laid(index: int)
+## A cell the table cannot take beside those it holds was pressed: why, for the news.
+signal sheet_refused(why: Dictionary)
 signal camera_moved
 ## The easel's Missive board: the camera
 ## has flown to it / back to the table; a click or a hover on its panel, as a
@@ -391,6 +393,26 @@ func __union_for(index: int) -> Dictionary:
 	return WarSheets.union(st.repo, _tray.held() if _tray.slot_of(index) >= 0 else [index])
 
 
+## Whether the laid sheet holds every one of `places`, pack px.
+func shows(places: Array[Vector2]) -> bool:
+	return st.sheet >= 0 and places.all(func(at: Vector2) -> bool: return st.rect.has_point(at))
+
+
+## Lays the sheets that hold `places`, pack px, the first one's the lead: a marker on each while markers
+## are left and the table holds them as one block (WarTray.toss_slot).
+func lay_over(places: Array[Vector2]) -> void:
+	_ensure_tray()
+	if places.is_empty() or tossing() or rolling():
+		return
+	var lead := WarSheets.sheet_of(st.repo, places[0])
+	_tray.hold(lead)
+	for at in places.slice(1):
+		var sheet := WarSheets.sheet_of(st.repo, at)
+		if not _tray.full() and _tray.toss_slot(sheet) >= 0:
+			_tray.take(sheet)
+	lay_sheet(lead)
+
+
 ## Roll the laid sheet up and lay `index` at the midpoint. With no sheet
 ## laid yet, or the room not drawing, it is laid at once; a roll in progress
 ## is not interrupted. A sheet no marker holds takes one first
@@ -454,7 +476,7 @@ func tossing() -> bool:
 ## A click on sheet `index`'s cell of the index chart: a held cell gives
 ## its marker back to the tray (never the last one out) and the rest are laid
 ## again; else a marker is tossed from its tray slot onto it (WarTray.take:
-## refused when the held cells' box would pass war_tray_max cells) and the cells
+## refused, and said, when the held cells' box would pass war_tray_max cells) and the cells
 ## are laid once it lands. Ignored mid-toss or mid-roll.
 func toss_to(index: int) -> void:
 	if tossing() or rolling() or index < 0 or index >= WarSheets.series(st.repo).size():
@@ -468,6 +490,8 @@ func toss_to(index: int) -> void:
 	var slot := _tray.take(index)
 	if slot >= 0:
 		_tray_nodes.toss(slot, index)
+	else:
+		sheet_refused.emit(Msg.make("ui.war.sheet_too_far", {"id": WarSheets.series(st.repo)[index]["id"], "cells": _tray.max_cells}))
 
 
 ## An edge arrow toward sheet `sheet` (the lead's neighbour): every marker

@@ -12,6 +12,8 @@ var session: Session
 signal show_requested(subject: MapTarget)
 ## A letter that tells a battle's end asks for its result.
 signal result_requested(battle_id: int)
+## The siege a camp's letter tells of was asked for.
+signal siege_requested(town: String)
 ## A note's press on the WAR ROOM's easel (board-only mode): the room opens
 ## the letter on the full board; the easel's own board never reads it.
 signal note_chosen(id: int)
@@ -60,6 +62,8 @@ func _ready() -> void:
 	%ShowOnMap.pressed.connect(_show_on_map)
 	%OpenResult.pressed.connect(func() -> void:
 		result_requested.emit(MissiveLog.find(session.kernel.state, _selected).battle.battle_id))
+	%OpenSiege.pressed.connect(func() -> void:
+		siege_requested.emit(MissiveLog.find(session.kernel.state, _selected).subject.code))
 	# The desk's painting follows its OWN width at
 	# ui_missive_desk_painting_aspect, recomputed live as the column changes.
 	%DeskPainting.resized.connect(_fit_desk_painting)
@@ -249,6 +253,8 @@ func _fill_desk() -> void:
 	var m := MissiveLog.find(session.kernel.state, _selected)
 	%ShowOnMap.visible = m != null
 	%OpenResult.visible = m != null and m.battle != null and m.battle.details != null
+	%OpenSiege.visible = m != null and m.kind == SiegeLetters.KIND \
+		and SiegeOrders.of(session.kernel.data, session.kernel.state, m.subject.code) != null
 	if m == null:
 		%LetterTitle.text = Words.say(session.kernel.data, session.kernel.state, "ui.missive.choose")
 		%LetterMeta.text = ""
@@ -302,15 +308,15 @@ func _fill_orders(m: Missive) -> void:
 
 ## A letter's order: through the session to the kernel, which validates and
 ## executes it; then the desk is drawn again, so an order now refused is grey
-## with its reason. A refusal of this one (what refuses it came after the desk
-## was drawn) is said under the orders, as a card's is, until the desk is next
-## drawn (_fill_desk).
+## with its reason. What came of this one stands under the orders until the desk is next drawn
+## (_fill_desk): who rides with it and for how long, or the refusal of an order that something
+## has forbidden since the desk was drawn.
 func _give_order(request: ActionRequest) -> void:
 	var outcome: OrderOutcome = await session.ask(&"try_execute", [request])
 	refresh()
-	if not outcome.ok:
-		%LetterHint.text = Words.text(session.kernel.data, session.kernel.state, outcome.error)
-		%LetterHint.visible = %LetterHint.text != ""
+	var told := outcome.reasons_under("army") if outcome.ok else [outcome.error]
+	%LetterHint.text = "\n".join(told.map(func(line: Variant) -> String: return Words.text(session.kernel.data, session.kernel.state, line)))
+	%LetterHint.visible = %LetterHint.text != ""
 
 
 func _show_on_map() -> void:

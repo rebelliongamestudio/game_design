@@ -128,6 +128,8 @@ func _ready() -> void:
 	_country_panel = CountryPanel.attach(%MinisterPanel.get_node("MVBox"))
 	# The realm at a glance, when the Crown asks for it.
 	_dashboard = RealmDashboard.attach(%MinisterPanel.get_node("MVBox"))
+	_dashboard.page_requested.connect(func() -> void:
+		_detail.show_realm(session.kernel.data.resolve_realm("player_realm")))
 	# The rest of the facts column: the host while
 	# it is open, and the card of whatever was clicked.
 	_military = MilitaryPanel.attach(%MinisterPanel.get_node("MVBox"))
