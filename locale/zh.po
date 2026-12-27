@@ -1795,11 +1795,29 @@ msgstr "{amount}，全为{whose}"
 msgid "card.store.whole_parts"
 msgstr "{amount} — {items}"
 
-msgid "card.supply.cut"
-msgstr "切断"
+msgid "card.supply.cut_by"
+msgstr "被{who}切断"
+
+msgid "card.supply.cut_help.both"
+msgstr "先攻下{towns}并赶走那支大军；若有别的城镇道路畅通，也可改从那里取粮。"
+
+msgid "card.supply.cut_help.field"
+msgstr "把他们赶走；若有别的城镇道路畅通，也可改从那里取粮。"
+
+msgid "card.supply.cut_help.towns"
+msgstr "先攻下{towns}；若有别的城镇道路畅通，也可改从那里取粮。"
+
+msgid "card.supply.cut_help.unseen"
+msgstr "派人去看看是谁；若有别的城镇道路畅通，也可改从那里取粮。"
 
 msgid "card.supply.cut_tip"
-msgstr "来自{town}的道路被{kingdom}切断"
+msgstr "来自{town}的道路在{place}附近被{who}切断。{help}"
+
+msgid "card.supply.cutter.garrison"
+msgstr "{town}的守军"
+
+msgid "card.supply.cutter.unseen"
+msgstr "一支我们没见过的敌军"
 
 msgid "card.supply.flowing_tip"
 msgstr "补给点：{town} · {times}× · 每天约 {fee} 金 · {km} 公里，途中损耗 {lost}%"
@@ -20019,6 +20037,9 @@ msgstr "{town}已不归我们所有：通往{regiment}的补给线不复存在�
 
 msgid "letter.supply.cut"
 msgstr "{town}至{regiment}的道路被{kingdom}切断。"
+
+msgid "letter.supply.cut_by"
+msgstr "{town}至{regiments}的道路在{place}附近被{who}切断。{help}"
 
 msgid "letter.supply.cut_near"
 msgstr "{town}至{regiment}的道路在{place}附近被{kingdom}切断。"
