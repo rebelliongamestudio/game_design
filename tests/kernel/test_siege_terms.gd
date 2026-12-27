@@ -1,0 +1,361 @@
+extends GutTest
+const SuiteData := preload("res://tests/suite_data.gd")
+const Play := preload("res://tests/invasion_play.gd")
+const CrownSiege := preload("res://tests/crown_siege.gd")
+## Terms for a besieged town (SiegeTerms): when it hears them, what it answers and why, the days it waits
+## for help, and how its garrison leaves; the crown's order (SiegeOrders), a host's own offer, and the
+## king asked when he is in the town.
+
+var siege: CrownSiege
+var repo: DataRepository
+var state: GameState
+var town := ""
+
+
+func _id() -> String:
+	return Siege.of_town(state, town)
+
+
+## The king's two regiments lie before a walled town of the raiders'.
+func _before_walls() -> void:
+	siege = CrownSiege.new("walls")
+	repo = siege.repo
+	state = siege.state
+	town = siege.town
+	siege.besiege([siege.near, siege.far])
+	siege.until_open()
+
+
+func _offer(garrison: String, respite := 0, gold := 0) -> SiegeOffer:
+	return SiegeOffer.make(garrison, true, respite, gold)
+
+
+## The town's food, per mille of what it holds when full.
+func _feed(permille: int) -> void:
+	@warning_ignore("integer_division")
+	Siege.edit_of(state, _id()).set_stores(SiegeBlockade.need(repo, state, town)
+		* TownMilitia.works_rule(repo, state, town).stores_days * permille / 1000)
+
+
+func _break_the_wall() -> void:
+	var rec := Siege.edit_of(state, _id())
+	rec.integrity = 0
+	rec.breach = true
+
+
+func _answer(offer: SiegeOffer) -> String:
+	return Msg.key_of(SiegeTerms.objection(repo, state, _id(), offer))
+
+
+func _request(more := {}) -> ActionRequest:
+	return ActionRequest.make("SIEGE_TERMS", {"town": town, "garrison": "armed", "spared": true, "respite": 0, "gold": 0}.merged(more, true))
+
+
+func _told(kind: String) -> Array:
+	return siege.engine.day_siege.filter(func(e: Dictionary) -> bool: return e.get("kind", "") == "siege_ours_" + kind)
+
+
+# --- What the town answers ---------------------------------------------------------
+
+func test_whole_walls_and_food_open_no_gate() -> void:
+	_before_walls()
+	_feed(1000)
+	for garrison in SiegeOffer.GARRISON:
+		assert_eq(_answer(_offer(garrison, 0, 1000)), "siege.terms.no.walls", garrison)
+
+
+func test_half_the_food_or_a_breach_opens_it_to_a_garrison_that_leaves_armed() -> void:
+	_before_walls()
+	_feed(500)
+	assert_eq(_answer(_offer("armed")), "", "half its food is gone")
+	assert_eq(_answer(_offer("captive")), "siege.terms.no.hard")
+	_feed(1000)
+	_break_the_wall()
+	assert_eq(_answer(_offer("armed")), "", "its wall is broken")
+	assert_eq(_answer(_offer("captive")), "siege.terms.no.hard", "a breach alone makes no captives")
+
+
+func test_an_open_town_goes_only_where_a_storm_is_as_good_as_won() -> void:
+	siege = CrownSiege.new("town")
+	repo = siege.repo
+	state = siege.state
+	town = siege.town
+	siege.besiege([siege.near, siege.far])
+	siege.until_open()
+	_feed(1000)
+	repo.balance["siege_terms_odds_permille"] = 0
+	assert_eq(_answer(_offer("armed")), "siege.terms.no.fight", "it has no wall to lose")
+	repo.balance["siege_terms_open"] = 400
+	assert_eq(_answer(_offer("armed")), "")
+
+
+func test_captivity_only_when_nearly_starving() -> void:
+	_before_walls()
+	_feed(200)
+	assert_ne(_answer(_offer("captive")), "")
+	_feed(50)
+	assert_eq(_answer(_offer("captive")), "")
+
+
+func test_the_law_of_the_crown_binds_its_own_garrison_only() -> void:
+	_before_walls()
+	_feed(400)
+	assert_eq(_answer(_offer("armed")), "", "the raiders' town asks no law of the king's")
+
+
+# --- The king's order --------------------------------------------------------------
+
+func test_the_order_is_refused_with_its_reason() -> void:
+	siege = CrownSiege.new("walls")
+	town = siege.town
+	assert_eq(siege.give(_request()), Msg.make("order.refused.siege_none", {"town": town}))
+	_before_walls()
+	for bad: Dictionary in [{"garrison": "gone"}, {"respite": 3}, {"gold": -5}, {"gold": 1.5}]:
+		assert_eq(Msg.key_of(siege.give(_request(bad))), "order.refused.task_bad_params", str(bad))
+	var most := SiegeTerms.most_gold(repo, state, town)
+	assert_gt(most, 0)
+	assert_eq(siege.give(_request({"gold": most + 1})), Msg.make("order.refused.siege_terms_gold", {"gold": most}))
+	var lead := SiegeOrders.commander(repo, state, town)
+	state.law_in_force["unit:" + lead] = LawsHeld.new({"quarter": LawVersion.new("refuse", 1)})
+	assert_eq(siege.give(_request({"garrison": "captive"})), Msg.make("order.refused.siege_terms_quarter"))
+
+
+func test_a_refused_offer_is_told_and_not_asked_again_at_once() -> void:
+	_before_walls()
+	_feed(1000)
+	assert_eq(siege.give(_request()), Msg.ok())
+	assert_true(state.sieges[_id()].terms.waits(), "the herald is in the town")
+	siege.day()
+	assert_eq(_told("terms_refused").size(), 1)
+	assert_eq(Msg.key_of(_told("terms_refused")[0]["reason"]), "siege.terms.no.walls")
+	assert_eq(Msg.key_of(siege.give(_request())), "order.refused.siege_terms_same")
+	assert_eq(siege.give(_request({"respite": int(repo.bal("siege_terms_respite_days"))})), Msg.ok(), "other terms may be offered")
+
+
+func test_the_gates_open_the_same_day_and_the_garrison_leaves() -> void:
+	_before_walls()
+	_feed(400)
+	var inside := ArmyGround.defenders_of(repo, state, town)
+	assert_eq(siege.give(_request()), Msg.ok())
+	siege.day()
+	assert_eq(_told("taken").size(), 1)
+	assert_eq(_told("taken")[0]["terms"], "armed")
+	assert_false(_told("taken")[0].has("yielded"))
+	assert_eq(int(_told("taken")[0]["sack"]), 0, "the town was promised it")
+	assert_eq(MapOwnership.town_holder(repo, state, town), repo.resolve_realm("player_realm"))
+	assert_true(state.prisoner_batches.is_empty(), "nobody is taken")
+	assert_false(inside.is_empty())
+	assert_true(state.battles.is_empty(), "nobody falls on those who leave")
+
+
+func test_captives_are_the_besiegers() -> void:
+	_before_walls()
+	_feed(50)
+	assert_eq(siege.give(_request({"garrison": "captive"})), Msg.ok())
+	siege.day()
+	assert_eq(_told("taken")[0]["terms"], "captive")
+	assert_false(state.prisoner_batches.is_empty())
+
+
+func test_gold_is_paid_when_the_gates_open() -> void:
+	_before_walls()
+	_feed(400)
+	var gold := SiegeTerms.most_gold(repo, state, town)
+	Siege.edit_of(state, _id()).put_terms(_offer("armed", 0, gold), state.absolute_day(), false)
+	Siege.edit_of(state, _id()).write_terms().agree(state.absolute_day(), ArmyGround.defenders_of(repo, state, town))
+	state.metrics["treasury"] = gold + 5
+	assert_true(SiegeTerms.open_gates(repo, state, _id()).is_ok())
+	assert_eq(int(state.metrics["treasury"]), 5)
+
+
+func test_without_the_gold_the_agreement_is_off() -> void:
+	_before_walls()
+	_feed(400)
+	Siege.edit_of(state, _id()).put_terms(_offer("armed", 0, 10), state.absolute_day(), false)
+	Siege.edit_of(state, _id()).write_terms().agree(state.absolute_day(), ArmyGround.defenders_of(repo, state, town))
+	state.metrics["treasury"] = 5
+	var events := []
+	assert_false(SiegeTerms.day(repo, state, _id(), "siege_ours_", "", events))
+	assert_eq(Msg.key_of(events[0]["reason"]), "siege.terms.off.gold")
+	assert_false(siege.record().has_agreed())
+
+
+func test_in_a_truce_nobody_fights_and_the_day_comes() -> void:
+	_before_walls()
+	_feed(400)
+	var days := int(repo.bal("siege_terms_respite_days"))
+	Siege.edit_of(state, _id()).set_ladders(100000)
+	assert_eq(siege.give(_request({"respite": days})), Msg.ok())
+	siege.day()
+	assert_eq(int(_told("terms_agreed")[0]["days"]), days)
+	assert_true(siege.record().has_agreed())
+	assert_eq(Msg.key_of(siege.give(ActionRequest.make("SIEGE_ASSAULT", {"town": town}))), "order.refused.siege_agreed")
+	assert_eq(Msg.key_of(siege.give(_request({"gold": 10}))), "order.refused.siege_agreed")
+	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	assert_eq(JSON.stringify(saved.to_dict()), JSON.stringify(state.to_dict()), "the agreement is saved")
+	var walls := siege.record().integrity
+	for _i in days - 1:
+		siege.day()
+		assert_not_null(siege.record(), "not before the day")
+		assert_eq(siege.record().integrity, walls)
+	siege.day()
+	assert_eq(_told("taken").size(), 1, "on the day it opens")
+
+
+func test_an_old_save_has_nothing_offered() -> void:
+	_before_walls()
+	var row: Dictionary = state.sieges[_id()].to_dict()
+	assert_false(row.has("terms"))
+	assert_null(Siege.from_dict(row).terms)
+
+
+func test_a_courier_carries_the_terms() -> void:
+	_before_walls()
+	_feed(400)
+	repo.balance["king_command_radius_m"] = 1.0
+	assert_eq(siege.give(_request({"gold": 10})), Msg.ok())
+	assert_null(siege.record().terms, "not before he arrives")
+	var riding := []
+	for courier in state.couriers:
+		riding.append_array(courier.orders.filter(func(o: CourierOrder) -> bool: return o is CourierOrder.Terms))
+	assert_eq(riding.size(), 1)
+	assert_has(SiegePage.of(repo, state, siege.near).riding, Msg.make("siege.page.riding_terms"))
+	var order := CourierOrder.of_row(JSON.parse_string(JSON.stringify((riding[0] as CourierOrder).to_dict()))) as CourierOrder.Terms
+	assert_eq([order.town, order.offer.garrison, order.offer.gold], [town, "armed", 10])
+
+
+# --- A town of the king's ----------------------------------------------------------
+
+var main := ""   ## the enemy's host before the king's town
+
+
+## The enemy's main host lies before a town of the king's that has a way in, ready to storm it.
+func _king_besieged() -> void:
+	repo = SuiteData.open_country(SuiteData.repo())
+	state = SuiteData.campaign(repo, 7)
+	town = _own_town()
+	main = Play.host(repo, "main")
+	Play.park_army(repo, state, Play.town_m(repo, town))
+	for code: String in HostMind.regiments_of(state, main):
+		Play.place(repo, state, code, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
+	var mind: HostMind = state.ai_hosts[main]
+	mind.mode = "SIEGE"
+	mind.target_kind = "town"
+	mind.target_id = town
+	EnemyHostMarch.ensure_deployments(repo, state)
+	state.sieges.clear()
+	mind.siege_id = ""
+	SiegeOpening.ensure_for(repo, state, main)
+	_break_the_wall()
+	Play.storm_rest(repo, 0)
+	state.king_state.x_m = Play.town_m(repo, town).x + 300000
+	state.king_state.y_m = Play.town_m(repo, town).y
+
+
+func _own_town() -> String:
+	var towns := repo.burgs.keys()
+	towns.sort()
+	for code: String in towns:
+		if MapOwnership.town_holder(repo, state, code) == repo.resolve_realm("player_realm") and not repo.burgs[code].is_capital \
+				and ArmySeats.seat_of(repo, state, code) == "" and ArmyGround.defenders_of(repo, state, code).is_empty() \
+				and TownWalls.is_fortified(repo, state, code):
+			return code
+	return ""
+
+
+func _king_inside() -> void:
+	var at := Play.town_m(repo, town)
+	state.king_state.stand(at)
+
+
+func _of(events: Array, kind: String) -> Array:
+	return events.filter(func(e: Dictionary) -> bool: return e.get("kind", "") == kind)
+
+
+func test_a_host_offers_terms_before_its_storm() -> void:
+	_king_besieged()
+	var events := HostSieges.settle_day(repo, state)
+	assert_eq(_of(events, "siege_terms_agreed").size(), 1, "its wall is broken, and the law lets the commander answer")
+	assert_eq(_of(events, "siege_fallen").size(), 1)
+	assert_eq(_of(events, "siege_fallen")[0]["terms"], "armed")
+	assert_true(_of(SiegeSystem.news(events), "siege_terms_agreed").is_empty(), "the fall tells it")
+
+
+func test_a_law_that_forbids_it_brings_the_storm() -> void:
+	_king_besieged()
+	var defender: String = ArmyGround.defenders_of(repo, state, town)[0]
+	state.law_in_force["unit:" + defender] = LawsHeld.new({"own_surrender": LawVersion.new("forbid", 1)})
+	var events := HostSieges.settle_day(repo, state)
+	assert_eq(Msg.key_of(_of(events, "siege_terms_refused")[0]["reason"]), "siege.terms.no.law")
+	assert_true(state.sieges[_id()].assault_due)
+	Siege.edit_of(state, _id()).owe_assault(false)
+	assert_true(_of(HostSieges.settle_day(repo, state), "siege_terms_refused").is_empty(), "it asks once")
+
+
+func test_a_king_in_the_town_is_asked() -> void:
+	for choice: String in [SiegeTerms.ACCEPT, SiegeTerms.REFUSE]:
+		_king_besieged()
+		_king_inside()
+		HostSieges.settle_day(repo, state)
+		assert_true(state.sieges[_id()].terms.waits(), "nobody answers for him")
+		assert_false(state.sieges[_id()].assault_due, "and no storm goes in meanwhile")
+		var pending := SiegeTerms.question(repo, state)
+		assert_eq(pending["kind"], SiegeTerms.KIND)
+		var view := BattlePresentation.decision(repo, state, pending) as DecisionView.Event
+		assert_eq(view.options.map(func(o: DecisionView.Option) -> String: return o.id), [SiegeTerms.ACCEPT, SiegeTerms.REFUSE])
+		assert_true(SiegeTerms.choose(repo, state, pending, choice).is_ok())
+		assert_true(SiegeTerms.question(repo, state).is_empty(), "once")
+		var events := HostSieges.settle_day(repo, state)
+		if choice == SiegeTerms.ACCEPT:
+			assert_eq(_of(events, "siege_fallen").size(), 1)
+			assert_eq(state.king_state.travel_state, King.SAFE_DEPARTURE, "he leaves the town")
+		else:
+			assert_true(_of(events, "siege_fallen").is_empty())
+			assert_true(state.sieges[_id()].assault_due, "it storms")
+
+
+func test_the_day_waits_for_the_kings_answer() -> void:
+	_king_besieged()
+	_king_inside()
+	Siege.edit_of(state, _id()).put_terms(_offer("armed"), state.absolute_day(), false)
+	var engine := TickEngine.new(repo)
+	var day := engine.resolve_day(state)
+	for _i: int in 20:
+		if day.status != Progress.BLOCKED or day.decision["kind"] == SiegeTerms.KIND:
+			break
+		engine.resolve_decision(state, String(day.decision["token"]), Play.unattended_choice(repo, state, day.decision))
+		day = engine.resolve_day(state)
+	assert_eq(day.status, Progress.BLOCKED)
+	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	assert_true(saved.day_resolution.refusal().is_empty(), "a save made while it waits is read")
+	var decision: Dictionary = saved.day_resolution.pending_decision
+	assert_eq(decision["kind"], SiegeTerms.KIND)
+	assert_true(engine.resolve_decision(saved, String(decision["token"]), SiegeTerms.REFUSE).is_ok())
+	assert_eq(engine.resolve_day(saved).status, Progress.COMPLETE)
+	assert_eq(Msg.key_of(saved.sieges[Siege.of_town(saved, town)].terms.reason), "siege.terms.no.king")
+
+
+func test_help_from_outside_undoes_what_was_agreed() -> void:
+	_king_besieged()
+	Siege.edit_of(state, _id()).put_terms(_offer("armed", 10), state.absolute_day(), false)
+	Siege.edit_of(state, _id()).write_terms().agree(state.absolute_day(), ArmyGround.defenders_of(repo, state, town))
+	assert_eq(SiegeTerms.help_at(repo, state, state.sieges[_id()]), [], "those in the town are no help from outside")
+	var help: String = Play.land_regiments(repo, 200)[0]
+	Play.place(repo, state, help, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
+	assert_eq(SiegeTerms.help_at(repo, state, state.sieges[_id()]), [help])
+	var events := []
+	assert_false(SiegeTerms.day(repo, state, _id(), "siege_", main, events))
+	assert_eq(Msg.key_of(events[0]["reason"]), "siege.terms.off.relieved")
+	assert_false(state.sieges[_id()].has_agreed())
+
+
+func test_while_help_still_fights_the_gates_stay_shut() -> void:
+	_king_besieged()
+	Siege.edit_of(state, _id()).put_terms(_offer("armed"), state.absolute_day(), false)
+	Siege.edit_of(state, _id()).write_terms().agree(state.absolute_day(), ArmyGround.defenders_of(repo, state, town))
+	var help: String = Play.land_regiments(repo, 200)[0]
+	Play.place(repo, state, help, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
+	var foe: String = HostMind.regiments_of(state, main)[0]
+	state.battles.append(Battle.from_dict({"id": 990, "att": [help], "def": [foe], "town": "", "place_x_m": 0, "place_y_m": 0}))
+	assert_false(SiegeTerms.day(repo, state, _id(), "siege_", main, []))
+	assert_true(state.sieges[_id()].has_agreed(), "it is neither off nor due")

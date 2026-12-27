@@ -1,7 +1,8 @@
 class_name SiegePage
 extends RefCounted
 ## The king's own siege as its commander's page shows it: how it stands, the men's work and what it
-## buys, the orders still on the road, and what the three orders would cost now.
+## buys, what speaks for terms and against them, the orders still on the road, and what the four orders
+## would cost now.
 
 ## One kind of work the men can be put to.
 class Work:
@@ -26,6 +27,10 @@ var town := ""
 var men := 0                       ## who can be put to work today
 var works: Array[Work] = []
 var stands: Array[Dictionary] = [] ## how it stands before the town, messages
+var terms: Array[Dictionary] = []  ## what a man sees that moves the town to terms or against them, and its last answer
+var most_gold := 0                 ## the most gold that moves the town
+var respite_days := 0              ## the days an offer may leave it to wait for a relief
+var may_sack := false              ## its army's laws let it plunder, so an offer may promise it will not
 var riding: Array[Dictionary] = [] ## the orders a courier still carries, messages
 
 
@@ -43,13 +48,40 @@ static func of(repo: DataRepository, state: GameState, code: String) -> SiegePag
 		if tactic != SiegeTactics.MINE:
 			page.works.append(Work.new(tactic, SiegeTactics.men_for(repo, state, id, tactic)))
 	page.stands.assign(SiegeLetters.camp_lines(repo, state, rec) + __what_breaks(repo, state, rec))
+	page.terms.assign(__terms_lines(repo, state, rec))
+	page.most_gold = SiegeTerms.most_gold(repo, state, rec.town)
+	page.respite_days = int(repo.bal("siege_terms_respite_days"))
+	page.may_sack = SiegeOrders.plunders(repo, state, rec.town)
 	for courier in state.couriers:
 		for order in courier.orders:
 			if order is CourierOrder.SiegePlan and order.town == rec.town:
 				page.riding.append(Msg.make("siege.page.riding_plan"))
 			elif order is CourierOrder.Assault and order.town == rec.town:
 				page.riding.append(Msg.make("siege.page.riding_storm"))
+			elif order is CourierOrder.Terms and order.town == rec.town:
+				page.riding.append(Msg.make("siege.page.riding_terms"))
 	return page
+
+
+## What the camp can tell of the town's mind: its walls, the ways it is fed by, and what it last answered.
+## What it has left to eat and whom it waits for the camp does not know.
+static func __terms_lines(repo: DataRepository, state: GameState, rec: Siege) -> Array:
+	if rec.has_agreed():
+		return []   # `stands` tells the truce
+	var lines := []
+	if not TownWalls.is_fortified(repo, state, rec.town):
+		lines.append(Msg.make("siege.page.terms_open"))
+	elif rec.breach:
+		lines.append(Msg.make("siege.page.terms_breach"))
+	elif rec.closed_ways() == rec.entries.size():
+		lines.append(Msg.make("siege.page.terms_shut", {"day": rec.days + 1}))
+	else:
+		lines.append(Msg.make("siege.page.terms_fed", {"open": rec.entries.size() - rec.closed_ways()}))
+	var last := rec.terms
+	if last != null and not last.waits():
+		lines.append(Msg.make("siege.page.terms_refused" if last.answer == SiegeOffer.REFUSED else "siege.page.terms_off",
+			{"reason": last.reason, "days": state.absolute_day() - last.day}))
+	return lines
 
 
 ## What can break the works of `rec`'s town, where that is not plain: engines do a citadel no harm, and
@@ -128,6 +160,11 @@ static func plan_quote(repo: DataRepository, state: GameState, town: String, all
 
 static func storm_quote(repo: DataRepository, state: GameState, town: String) -> Quote:
 	return __quote(repo, state, town, "SIEGE_ASSAULT", {"town": town})
+
+
+## The order that offers the town `offer` (SiegeOrders.offer_of).
+static func terms_quote(repo: DataRepository, state: GameState, town: String, offer: Dictionary) -> Quote:
+	return __quote(repo, state, town, "SIEGE_TERMS", offer.merged({"town": town}))
 
 
 static func __quote(repo: DataRepository, state: GameState, town: String, action: String, params: Dictionary) -> Quote:

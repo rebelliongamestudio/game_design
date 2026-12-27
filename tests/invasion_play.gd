@@ -67,6 +67,12 @@ static func storm_rest(repo: DataRepository, days: int) -> void:
 		repo.ai_doctrines[role].storm_rest_days = days
 
 
+## No host offers a town terms before its storm (SiegeTerms.host_offers), for a test of the storm.
+static func no_terms(repo: DataRepository) -> void:
+	for role: String in repo.ai_doctrines:
+		repo.ai_doctrines[role].terms_garrison = ""
+
+
 ## One day, exactly as the kernel's advance_day plays it: the thirtieth is the tick.
 ## Unattended (`acknowledge_encounters`), each decision is answered by unattended_choice.
 static func day(engine: TickEngine, s: GameState, acknowledge_encounters := false) -> TickEngine.Day:

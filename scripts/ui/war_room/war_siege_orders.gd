@@ -1,8 +1,8 @@
 class_name WarSiegeOrders
 extends VBoxContainer
 ## The siege's block on the docked folio of a unit that lies before an enemy town (SiegePage): how it
-## stands, the men's work with a figure each and what it buys, and the three orders, to divide the men
-## so, to storm and to lift the siege. What the player has set but not sent is kept while the days go by.
+## stands, the men's work with a figure each and what it buys, the orders to divide the men so, to storm
+## and to lift the siege, and the terms the town can be offered. What the player has set but not sent is kept while the days go by.
 ## Its look is scenes/war_room/war_siege_orders.tscn.
 
 ## This view's session: the nearest provider above it (Session.of).
@@ -18,6 +18,14 @@ var session: Session
 @onready var _storm: Button = %Storm
 @onready var _lift: Button = %Lift
 @onready var _quote: Label = %SiegeQuote
+@onready var _terms: VBoxContainer = %Terms
+@onready var _speaks: Label = %Speaks
+@onready var _garrison: OptionButton = %Garrison
+@onready var _town_fate: OptionButton = %TownFate
+@onready var _respite: OptionButton = %Respite
+@onready var _gold: SpinBox = %TermsGold
+@onready var _offer_terms: Button = %OfferTerms
+@onready var _terms_quote: Label = %TermsQuote
 
 var _town := ""
 var _shown: Array = []                    # the words last laid
@@ -33,6 +41,11 @@ func _ready() -> void:
 	_divide.pressed.connect(func() -> void: __send(__plan()))
 	_storm.pressed.connect(func() -> void: __send(SiegePage.storm_quote(__data(), __state(), _town)))
 	_lift.pressed.connect(func() -> void: __send(SiegePage.lift_quote(__data(), __state(), _town)))
+	_offer_terms.pressed.connect(func() -> void: __send(__terms_order()))
+	for pick: OptionButton in [_garrison, _town_fate, _respite]:
+		pick.item_selected.connect(func(_i: int) -> void: __price_terms())
+	_gold.get_line_edit().theme_type_variation = &"FolioFigure"
+	_gold.value_changed.connect(func(_gold_now: float) -> void: __price_terms())
 
 
 func __data() -> DataRepository:
@@ -57,6 +70,9 @@ func show_for(code: String) -> bool:
 	var town := page.town if page != null else ""
 	if town != _town:
 		_set.clear()
+		_gold.set_value_no_signal(0)
+		for pick: OptionButton in [_garrison, _town_fate, _respite]:
+			pick.clear()
 	_town = town
 	visible = page != null
 	if page == null:
@@ -64,7 +80,7 @@ func show_for(code: String) -> bool:
 		_shown = []
 		return was_shown
 	__lay(page)
-	var now := [_title.text, _stands.text, _riding.text]
+	var now := [_title.text, _stands.text, _riding.text, _speaks.text]
 	var moved := now != _shown
 	_shown = now
 	return moved
@@ -83,7 +99,36 @@ func __lay(page: SiegePage) -> void:
 		var men := row.get_node("Men") as SpinBox
 		men.max_value = page.men
 		men.set_value_no_signal(_set.get(work.tactic, work.men))
+	__lay_terms(page)
 	__price()
+
+
+## What speaks for terms, and what can be offered: how the garrison leaves, the town's fate, the days it may
+## wait for help, and gold.
+func __lay_terms(page: SiegePage) -> void:
+	_terms.visible = not page.terms.is_empty()
+	_speaks.text = " ".join(page.terms.map(__words))
+	__fill(_garrison, [[SiegeOffer.ARMED, __say("ui.war.siege.terms_armed")], [SiegeOffer.UNARMED, __say("ui.war.siege.terms_unarmed")],
+		[SiegeOffer.CAPTIVE, __say("ui.war.siege.terms_captive")]])
+	__fill(_town_fate, ([[false, __say("ui.war.siege.terms_no_promise")]] if page.may_sack else []) + [[true, __say("ui.war.siege.terms_spared")]])
+	__fill(_respite, [[0, __say("ui.war.siege.terms_at_once")],
+		[page.respite_days, __say("ui.war.siege.terms_respite", {"days": page.respite_days})]])
+	_gold.max_value = page.most_gold
+
+
+## Lays `rows`, [value, words] each, in `pick`; the value picked stays. The same rows are left alone, for its
+## list may be open.
+func __fill(pick: OptionButton, rows: Array) -> void:
+	if pick.item_count > 0 and pick.get_meta("rows", []) == rows:
+		return
+	pick.set_meta("rows", rows)
+	var was: Variant = pick.get_selected_metadata()
+	pick.clear()
+	for row: Array in rows:
+		pick.add_item(String(row[1]))
+		pick.set_item_metadata(pick.item_count - 1, row[0])
+		if typeof(was) == typeof(row[0]) and was == row[0]:
+			pick.select(pick.item_count - 1)
 
 
 ## The row of the `i`-th work, made once.
@@ -120,6 +165,17 @@ func __plan() -> SiegePage.Quote:
 	return SiegePage.plan_quote(__data(), __state(), _town, division())
 
 
+func __terms_order() -> SiegePage.Quote:
+	return SiegePage.terms_quote(__data(), __state(), _town, {"garrison": _garrison.get_selected_metadata(),
+		"spared": _town_fate.get_selected_metadata(), "respite": _respite.get_selected_metadata(), "gold": int(_gold.value)})
+
+
+## What the offer costs, or why it cannot be made.
+func __price_terms() -> void:
+	__offer(_offer_terms, __terms_order())
+	_terms_quote.text = _offer_terms.tooltip_text
+
+
 ## What the figures buy, who is left idle, and what each order costs or why it cannot be given.
 func __price() -> void:
 	var given := 0
@@ -135,6 +191,7 @@ func __price() -> void:
 	__offer(_storm, SiegePage.storm_quote(__data(), __state(), _town))
 	__offer(_lift, SiegePage.lift_quote(__data(), __state(), _town))
 	_quote.text = _divide.tooltip_text
+	__price_terms()
 
 
 func __offer(button: Button, quote: SiegePage.Quote) -> void:

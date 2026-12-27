@@ -96,3 +96,77 @@ layout_mode = 2
 theme_type_variation = &"FolioValue"
 text = "2 gold filing + 3 gold courier. Takes effect when the courier arrives."
 autowrap_mode = 3
+
+[node name="Terms" type="VBoxContainer" parent="." unique_id=418822316]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="TermsTitle" type="Label" parent="Terms" unique_id=418822317]
+layout_mode = 2
+theme_type_variation = &"FolioHeader"
+text = "Terms for the town"
+
+[node name="Speaks" type="Label" parent="Terms" unique_id=418822318]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"FolioValue"
+text = "Its walls stand. While they do, only hunger moves it to terms."
+autowrap_mode = 3
+
+[node name="Clauses" type="HFlowContainer" parent="Terms" unique_id=418822319]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 0
+
+[node name="Garrison" type="OptionButton" parent="Terms/Clauses" unique_id=418822320]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "How the garrison leaves the town"
+theme_type_variation = &"FolioTab"
+fit_to_longest_item = false
+
+[node name="TownFate" type="OptionButton" parent="Terms/Clauses" unique_id=418822321]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "What becomes of the town"
+theme_type_variation = &"FolioTab"
+fit_to_longest_item = false
+
+[node name="Respite" type="OptionButton" parent="Terms/Clauses" unique_id=418822322]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "When the gates open"
+theme_type_variation = &"FolioTab"
+fit_to_longest_item = false
+
+[node name="GoldRow" type="HBoxContainer" parent="Terms/Clauses" unique_id=418822323]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="GoldLabel" type="Label" parent="Terms/Clauses/GoldRow" unique_id=418822324]
+layout_mode = 2
+theme_type_variation = &"FolioLabel"
+text = "Gold for the town"
+
+[node name="TermsGold" type="SpinBox" parent="Terms/Clauses/GoldRow" unique_id=418822325]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+theme_type_variation = &"FolioSpin"
+rounded = true
+custom_arrow_step = 10.0
+
+[node name="OfferTerms" type="Button" parent="Terms" unique_id=418822326]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"FolioTab"
+text = "Offer these terms"
+
+[node name="TermsQuote" type="Label" parent="Terms" unique_id=418822327]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"FolioValue"
+text = "2 gold filing + 3 gold courier. Takes effect when the courier arrives."
+autowrap_mode = 3
