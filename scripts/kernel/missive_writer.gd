@@ -9,14 +9,17 @@ const MILITIA_HOME := "militia_stood_down"
 
 
 ## A letter of supply news (ArmyLetters says which events go into one): a fact per event, or one for
-## all the regiments that ran low, or out, on the same day at the same town, and for an empty town.
+## all the regiments that ran low, or out, on the same day at the same town, and for a town that runs low or empty.
 static func supply_dispatch(repo: DataRepository, state: GameState, events: Array) -> Missive:
 	var facts: Array[Missive.Fact] = []
-	var shared := __regiments_by(events.filter(func(e: Dictionary) -> bool: return e["type"] in ["low", "empty", "town_dry"]))
+	var shared := __regiments_by(events.filter(func(e: Dictionary) -> bool: return e["type"] in ["low", "empty", "town_dry", "town_low"]))
 	for i in events.size():
 		var e: Dictionary = events[i]
 		var with: Array = shared.get(__sort_of(e), [])
 		if with.size() > 1 and with[0] != e["regiment"]:
+			continue
+		if with.size() > 1 and e["type"] == "town_low":
+			facts.append(Missive.Said.new("supply_%d" % i, Msg.make("letter.label.supply_town_low"), __town_low(e, with)))
 			continue
 		if with.size() > 1 and e["type"] != "town_dry":
 			facts.append(Missive.Said.new("supply_%d" % i, Msg.make("letter.label.supply_" + String(e["type"])),
@@ -58,6 +61,15 @@ static func supply_dispatch(repo: DataRepository, state: GameState, events: Arra
 				text = Msg.make("letter.supply." + String(e["type"]), words)
 		facts.append(Missive.Said.new("supply_%d" % i, fact, text))
 	return __army_letter(repo, state, "truth", events, facts)
+
+
+## That a town can feed the regiments `with` for only so many days more: by their names, or how many they
+## are where that is a long list.
+static func __town_low(e: Dictionary, with: Array) -> Dictionary:
+	var today := "_today" if int(e["days"]) == 0 else ""
+	if with.size() <= ArmyLetters.MOST_NAMES:
+		return Msg.make("letter.supply.town_low" + today, {"regiment": names_of(with), "town": e["town"], "days": int(e["days"])})
+	return Msg.make("letter.supply.town_low_many" + today, {"n": with.size(), "town": e["town"], "days": int(e["days"])})
 
 
 ## The Marshal's letter of `facts` about `events`, as ArmyLetters titles it, places it and lets it grow.

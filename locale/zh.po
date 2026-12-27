@@ -4783,6 +4783,9 @@ msgstr "撤销军团的补给点"
 msgid "data.action.supply_point_set.label"
 msgstr "为军团指定补给点"
 
+msgid "data.action.supply_town_change.label"
+msgstr "更换军团的补给城镇"
+
 msgid "data.action.town_wall.label"
 msgstr "为城镇筑墙"
 
@@ -17904,6 +17907,13 @@ msgstr "损失"
 msgid "letter.label.morale"
 msgstr "士气"
 
+msgid "letter.label.next_town"
+msgstr "接替的城镇"
+
+msgid "letter.label.next_town_rest"
+msgid_plural "letter.label.next_town_rest"
+msgstr[0] "其余 {n} 个军团"
+
 msgid "letter.label.no_battle"
 msgstr "未交战"
 
@@ -18159,14 +18169,25 @@ msgstr "停驻"
 msgid "letter.order.storm_town"
 msgstr "强攻{town}"
 
+msgid "letter.order.supply_all"
+msgid_plural "letter.order.supply_all"
+msgstr[0] "{n} 个军团都改由{town}供给"
+
 msgid "letter.order.supply_from"
 msgstr "由{town}以 {times}× 供给"
+
+msgid "letter.order.supply_hint"
+msgstr "每个军团派一名信使，共 {gold} 金。信使到达之前，原来的补给照旧。"
 
 msgid "letter.order.supply_more"
 msgstr "由{town}加量供给{regiment}"
 
 msgid "letter.order.supply_regiment"
 msgstr "由{town}供给{regiment}"
+
+msgid "letter.order.supply_some"
+msgid_plural "letter.order.supply_some"
+msgstr[0] "其中 {n} 个军团改由{town}供给"
 
 msgid "letter.order.supply_withdrawn"
 msgstr "补给点已撤销"
@@ -18298,8 +18319,27 @@ msgstr "{regiment}的补给已不足 {days_as_days}（{fed}）。"
 msgid "letter.supply.low_all"
 msgstr "{regiments}的补给已不足 {days_as_days}（{fed}）。"
 
+msgid "letter.supply.next_town_all"
+msgstr "{town}的存粮够他们吃 {days_as_days}。"
+
+msgid "letter.supply.next_town_one"
+msgstr "{town}的存粮够它吃 {days_as_days}。"
+
+msgid "letter.supply.next_town_some"
+msgid_plural "letter.supply.next_town_some"
+msgstr[0] "{town}的存粮够其中 {n} 个军团吃 {days_as_days}。"
+
 msgid "letter.supply.no_point"
 msgstr "没有补给点"
+
+msgid "letter.supply.no_town_cut"
+msgstr "{town}的存粮够接替，但道路被切断了。"
+
+msgid "letter.supply.no_town_far"
+msgstr "后方没有别的城镇在补给车队能到的范围内。"
+
+msgid "letter.supply.no_town_small"
+msgstr "后方没有城镇有足够的存粮接替。"
 
 msgid "letter.supply.opened"
 msgstr "{town}的大车已抵达{regiment}。"
@@ -18318,6 +18358,14 @@ msgstr "{town}的存粮已空：驻军改由{from}供给。"
 
 msgid "letter.supply.town_low"
 msgstr "{town}只能再供给{regiment} {days_as_days}。"
+
+msgid "letter.supply.town_low_many"
+msgid_plural "letter.supply.town_low_many"
+msgstr[0] "{town}供着 {n} 个军团，存粮只够再吃 {days_as_days}。"
+
+msgid "letter.supply.town_low_many_today"
+msgid_plural "letter.supply.town_low_many_today"
+msgstr[0] "{town}供着 {n} 个军团，存粮已撑不到明天。"
 
 msgid "letter.text.beside_parted"
 msgstr "{items}。到{date}为止（含当日），原先同营的叛军不会攻击他们。"
@@ -19766,6 +19814,12 @@ msgstr "议事会里没有这个席位"
 msgid "order.refused.no_tribute"
 msgstr "并未向{kingdom}纳贡"
 
+msgid "order.refused.none_draw_on"
+msgstr "没有您的军团靠{town}供给。"
+
+msgid "order.refused.not_drawing"
+msgstr "{regiment}已不再靠{town}供给。"
+
 msgid "order.refused.punish_bad_mode"
 msgstr "对廷臣可以当众训斥、关进牢房，或者流放"
 
@@ -20997,6 +21051,14 @@ msgstr[0] "一名密探前往{place}；约 {n} 天"
 
 msgid "outcome.spy.rumours_answered"
 msgstr "流言已悄悄平息"
+
+msgid "outcome.supply.town_change"
+msgid_plural "outcome.supply.town_change"
+msgstr[0] "{n} 个军团改由{town}供给"
+
+msgid "outcome.supply.town_change_paid"
+msgid_plural "outcome.supply.town_change_paid"
+msgstr[0] "为 {n} 个军团签发凭令、派出信使"
 
 msgid "outcome.supply.wagons_leave"
 msgstr "{regiment}的大车离开{town}，需 {days_as_days}"
