@@ -1,6 +1,6 @@
 # Chapter 0 — The Bond of the Louthton
 
-Status: Built — the 22 beats of Act I and their eight variants (C0-06P, C0-12P, C0-13K, C0-14P, C0-14L, C0-14LH, C0-15P, C0-16P), the first eight beats of Act II (C0-20 to C0-27 in 28 entries), the two small matters behind C0-22 (C0-22W and C0-22E), the two beats that turn it into Act III (C0-30 and C0-31 in 11 entries) C0-32 (in 3), C0-36 and C0-37 (in 4), C0-38 (in 8), and the chapter's close, C0-40 (in 21), are live (`data/story/chapter_events.csv`, `data/story/chapter_event_choices.csv`, `data/story/chapter_branches.csv`, `EventSystem`). Design docs: `docs/design/CHAPTER_0.md` (Act I) and `docs/design/PROLOGUE_ACTS.md` (the three acts).
+Status: Built — the 22 beats of Act I and their eight variants (C0-06P, C0-12P, C0-13K, C0-14P, C0-14L, C0-14LH, C0-15P, C0-16P), the first eight beats of Act II (C0-20 to C0-27 in 28 entries), the two small matters behind C0-22 (C0-22W and C0-22E), the two beats that turn it into Act III (C0-30 and C0-31 in 11 entries) C0-32 (in 3), C0-36 and C0-37 (in 4), C0-38 (in 8), and the chapter's close, C0-40 (in 25), are live (`data/story/chapter_events.csv`, `data/story/chapter_event_choices.csv`, `data/story/chapter_branches.csv`, `EventSystem`). Design docs: `docs/design/CHAPTER_0.md` (Act I) and `docs/design/PROLOGUE_ACTS.md` (the three acts).
 
 **This file is loaded at runtime.** `StorySource` reads each `### C0-NN` heading — the title after the `·` and the prose after the `**Scene:**` label on the Trigger line — and the game shows both verbatim. Keep the headings and the labels intact. The `**Choices:**` line is design description only; the implemented choices are the CSV's.
 
@@ -47,7 +47,7 @@ A tick is a month of 30 days (`Calendar`). The reign opens in **Spring, Year 1**
 | 27 | Spring 61 | C0-36 Between Brothers or C0-36K, by whether the knife is still between them: the first council from this month on at which Tomas thinks well of the king and has had no promise broken |
 | 27 | Spring 61 | C0-37 The Duke Alone or C0-37S, by how his friends went (C0-37G, C0-37SE and C0-37SC where Lady Corina or Lord Edgar is gone): the first council from this month on at which his party stands in name only. Where both may come, C0-36 does |
 | 33 | Autumn 61 | C0-39 A Letter from the North, in the text the river road and the war chest earned |
-| 34 | Winter 1 | C0-40 The Chapter's Close, five pages in one council: Act I, the king's brother, the valley, the west and the north, each in the text the reign earned. The first council from this month on once all three stories have ended (`chapter_arcs.csv`), the last of them in month 36. Another matter due that month goes first |
+| 34 | Winter 1 | C0-40 The Chapter's Close, five pages in one council: Act I, the king's brother, the valley, the west and the north, each in the text the reign earned. The first council from this month on once all three stories have ended (`chapter_arcs.csv`), the last of them in month 36, or in month 40 where the war with the Duke is still being fought. Another matter due that month goes first. It never follows the deposition (C0-35) |
 
 Obstruction costs a month: hold the king's tax carts and every beat after it lands a month later, and the year is read out in the first week of winter instead of on the threshing floor. The two shortcuts through C0-03 that never open the ledger (burning it, leaving it in Quill's box) wait two months instead of one, so the chapter keeps its calendar whichever way it is played.
 
@@ -748,6 +748,10 @@ The endings close the act and not the chain. The next council sits in month 13, 
 **Trigger:** behind the west's page (`c0_br_close_north`), the chapter's last: the Protector was greeted (`north_acknowledged`). **Scene:** The last sheet is the north's, and there is one line on it. You wished the Protector a mild winter. She has written back to thank you, and it is a kind letter. {neighbor_realm} will expect you in the second week of spring, with not too many horses. Another paper had been folded up inside, very small. The Emperor sends his regards. He can see the road to {player_realm} from his windows, he says, and there is a great deal on it lately, and all of it is going one way. She squares the five sheets, and asks whether she may have them sewn.
 **Choices:** ① The reign goes on (`chapter_closed`: the chapter is over, and the reign plays on).
 
+### C0-40NPW · The Chapter's Close — `chapter · template`
+**Trigger:** as C0-40NP, where the close comes after the winter. **Scene:** The last sheet is the north's, and there is one line on it. You wished the Protector a mild winter. She has written back to thank you, and it is a kind letter. She had put you down for the second week of spring, with not too many horses. She has heard about your brother, and she begs you not to think of the journey. One can kneel to the Emperor at any time of the year, she says, and he is always at home. Another paper had been folded up inside, very small. The Emperor sends his regards. He can see the road to {player_realm} from his windows, he says, and he has been looking for you on it. There is a great deal on it lately, but all of it is going the other way. She squares the five sheets, and asks whether she may have them sewn.
+**Choices:** as C0-40NP.
+
 ### C0-40NE · The Chapter's Close — `chapter · template`
 **Trigger:** the same: the Emperor was written to (`emperor_answered`). **Scene:** The last sheet is the north's. You wrote to the Emperor, and to nobody else, and from {neighbor_realm} nobody else has written back. But a carter came to the kitchen door on Tuesday with a lady's glove, and said that you would know it. There was a paper in the thumb. The Emperor is well, it says, in very small writing. He has little to do but count what goes by under his windows, and since you were kind enough to ask, it was sixty wagons last week, covered, on the road to {player_realm}. She squares the five sheets, and asks whether she may have them sewn.
 **Choices:** as C0-40NP.
@@ -888,7 +892,8 @@ The endings close the act and not the chain. The next council sits in month 13, 
 | | `faction_spent=half_brother` **and** `flag=struck_first` **and not** `flag=struck_ashvale_only\|struck_harrow_only`, `holds=chancellor:char_lady_corina`, `flag=nora_defected` | C0-37S, in the same council |
 | | `faction_spent=half_brother` **and** `flag=struck_first\|petition_granted\|petition_split\|petition_refused` **and not** `flag=nora_defected` | C0-37, in the same council |
 | | `always` | nothing |
-| `c0_br_valley` (the hungry crowd's story, once, when it has ended) | `arc=hungry_crowd:fed` **and** `held=char_prophet_cassian` | C0-38FH, in the same council |
+| `c0_br_valley` (the hungry crowd's story, once, when it has ended) | `revolt=half_brother:lost`: the king has lost the crown | nothing |
+| | `arc=hungry_crowd:fed` **and** `held=char_prophet_cassian` | C0-38FH, in the same council |
 | | `arc=hungry_crowd:fed` | C0-38F |
 | | `arc=hungry_crowd:co_opted` **and** `flag=church_bread` | C0-38B |
 | | `arc=hungry_crowd:co_opted` **and** `flag=prophet_debated` | C0-38D |
@@ -921,15 +926,16 @@ The endings close the act and not the chain. The next council sits in month 13, 
 | `c0_br_lament` (C0-31 and its variants) | `flag=gap_shut` **or** `flag=sermons_stopped` (two rules) | C0-31C, in the same council |
 | | `flag=gap_fed` | C0-31F, in the same council |
 | | `always` | C0-31G, in the same council |
-| `c0_br_close` (the chapter's close, once, when all three stories have ended) | `flag=c0_end_just` | C0-40J, in the same council |
+| `c0_br_close` (the chapter's close, once, when all three stories have ended) | `revolt=half_brother:lost`: the king has lost the crown | nothing |
+| | `flag=c0_end_just` | C0-40J, in the same council |
 | | `flag=c0_end_compromise` | C0-40C |
 | | `flag=c0_end_iron` | C0-40I |
 | | `always` | C0-40W |
 | `c0_br_close_tomas` (C0-40's first page) | `arc=half_brother:reconciled` | C0-40TR, in the same council |
 | | `arc=half_brother:crushed` **and** `revolt=half_brother:won` | C0-40TV |
 | | `arc=half_brother:crushed` | C0-40TC |
-| | `arc=half_brother:conceded` | C0-40TG |
-| | `arc=half_brother:marginalized` **and** `flag=revolt_terms` | C0-40TP |
+| | `flag=tomas_regent`: the first story ended conceded, or the terms were made in the council of the deadline itself | C0-40TG |
+| | `flag=revolt_terms`: the same, marginalized | C0-40TP |
 | | `arc=half_brother:marginalized` **and** `flag=arc1_marginalized` | C0-40TH |
 | | `arc=half_brother:marginalized` | C0-40TD |
 | | `arc=half_brother:unsettled` **and** `revolt=half_brother:open` | C0-40TO |
@@ -942,7 +948,8 @@ The endings close the act and not the chain. The next council sits in month 13, 
 | | `arc=spears:border_burned` | C0-40WB |
 | | `arc=spears:spears_turned` | C0-40WT |
 | | `always` | C0-40WN |
-| `c0_br_close_north` (its fourth) | `flag=north_acknowledged` | C0-40NP, in the same council |
+| `c0_br_close_north` (its fourth) | `flag=north_acknowledged` **and not** `season=winter` | C0-40NPW, in the same council |
+| | `flag=north_acknowledged` | C0-40NP |
 | | `flag=emperor_answered` | C0-40NE |
 | | `always` | C0-40NS |
 | `c0_br_graveside` (the lament) | `seat_filled=spymaster` | C0-31Q, the next month |
@@ -1037,7 +1044,7 @@ Every flag the chapter sets, and who may read it (the war beats' own are below t
 | `prophet_debated` / `prophet_grievance` | C0-26 ③④, C0-26H ③④ (and EV-10, in an older save) | **read by `chapter_arcs.csv`, the first by `c0_br_valley`** — the king answered the sermon himself, or nobody answered it |
 | `nora_told` / `malvern_secret_buried` / `malvern_shamed` | C0-30 ①②③ | **the first and the last are read by `c0_br_funeral`** — who learned how Elene O-kala died: Nora from her father, nobody, or the whole court. C0-33 reads the second |
 | `north_acknowledged` / `emperor_answered` / `letter_unanswered` | C0-39 ①②③ | how the king answered the north: its queen as Protector, the Emperor himself, or nobody. **Read by `c0_br_close_north`** |
-| `chapter_closed` | C0-40NP, C0-40NE, C0-40NS | **read by `chapter_cards.csv`** — the roll has been read to its end: the chapter is over, and the reign plays on |
+| `chapter_closed` | C0-40NP, C0-40NPW, C0-40NE, C0-40NS | **read by `chapter_cards.csv` and `story_people.csv`** — the roll has been read to its end: the chapter is over, and the reign plays on |
 
 The war beats (`war_events.md`) set these:
 
