@@ -22383,6 +22383,9 @@ msgstr "Character record — {name}"
 msgid "ui.dossier.whispers"
 msgstr "It costs {gold} gold. The crown's legitimacy rises by {legitimacy}, and the Spymaster's people listen for what is said against you."
 
+msgid "ui.fps.cost"
+msgstr "{frame} ms, scripts {scripts} ms\n{calls} draws, {thousands}k prims"
+
 msgid "ui.info.chaplain"
 msgstr "Chaplain"
 

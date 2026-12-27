@@ -69,6 +69,12 @@ func __begin() -> void:
 	__began = Time.get_ticks_usec()
 
 
+## The milliseconds since this frame's `_process` began: to a node that runs after this one
+## (`process_priority` over LAST), what every script has taken of the frame.
+func scripts_ms() -> float:
+	return float(Time.get_ticks_usec() - __began) / 1000.0
+
+
 func _process(_delta: float) -> void:
 	share_out()
 
@@ -81,7 +87,7 @@ func share_out() -> void:
 
 
 func __give_steps() -> void:
-	var left_ms := __repo.bal("frame_target_ms") - float(Time.get_ticks_usec() - __began) / 1000.0 - __draw_ms()
+	var left_ms := __repo.bal("frame_target_ms") - scripts_ms() - __draw_ms()
 	var until := Time.get_ticks_usec() + int(minf(left_ms, __repo.bal("frame_share_ms")) * 1000.0)
 	var uploads := int(__repo.bal("frame_uploads"))
 	var steps := 0
