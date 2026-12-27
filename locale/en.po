@@ -5604,6 +5604,60 @@ msgstr "Pursuit"
 msgid "data.battle_task.retreat.label"
 msgstr "Withdraw"
 
+msgid "data.book.archers.lines"
+msgstr "Against infantry: attack {foot_attack_signed}%, defence {foot_defence_signed}%|Against heavy infantry: attack {plate_attack_signed}%|Against cavalry: attack {horse_attack_signed}%, defence {horse_defence_signed}%"
+
+msgid "data.book.archers.rule"
+msgstr "They do their work from the second line, over the heads of your own front, and lose nobody while that front stands. Put them in front only when you have nobody else. They are at their best against slow foot. Plate turns some of the arrows, and horse who reach them ride them down."
+
+msgid "data.book.archers.title"
+msgstr "Archers"
+
+msgid "data.book.armour.history"
+msgstr "A full field armour of steel weighed about 20 to 25 kg, spread over the whole body. A man in one that fitted could run, and get on a horse without help. The crane that hoisted knights into the saddle is a later story."
+
+msgid "data.book.armour.lines"
+msgstr "Arms and armour for one man: infantry {foot_gold} gold, archers {bow_gold}, heavy infantry {plate_gold}|For a horseman, with his horse: {horse_gold} gold"
+
+msgid "data.book.armour.rule"
+msgstr "What a soldier wears is paid for once, when he is raised. It outlives him. When a unit has lost men, the first recruits you send take the gear they left, so filling up an old unit is cheaper than raising a new one."
+
+msgid "data.book.armour.title"
+msgstr "Armour"
+
+msgid "data.book.artillery.history"
+msgstr "Mons Meg, the great gun in Edinburgh Castle, weighs six tonnes and could throw a stone of 150 kg as far as 3.2 km. The oxen that pulled it could hardly manage 5 km in a day."
+
+msgid "data.book.artillery.lines"
+msgstr "Against heavy infantry: attack {plate_attack_signed}%|Against cavalry: attack {horse_attack_signed}%, defence {horse_defence_signed}%|On the march: {gun_km} km a day"
+
+msgid "data.book.artillery.rule"
+msgstr "For now this means the bombard: a short, fat gun that throws stone balls. Its real work is walls. In the field the guns stand behind the line, and they shoot straight, so leave a lane between your own units. They are the slowest thing on the road, and lost quickly once an enemy reaches them."
+
+msgid "data.book.artillery.title"
+msgstr "Guns"
+
+msgid "data.book.axemen.lines"
+msgstr "Against infantry: attack {foot_attack_signed}%|Against cavalry: attack {horse_attack_signed}%, defence {horse_defence_signed}%|Days to raise: axemen {axe_days}, infantry {foot_days}"
+
+msgid "data.book.axemen.quote"
+msgstr "An axeman, home from the war, cut down the reeve's pear tree. He said it was habit. Fined."
+
+msgid "data.book.axemen.rule"
+msgstr "Send them at foot. Nothing else a man can carry opens a shield wall like an axe, and they are quicker to raise than most. They have no long weapon, so horse ride through them, and archers thin them on the way in."
+
+msgid "data.book.axemen.title"
+msgstr "Axemen"
+
+msgid "data.book.breaking.quote"
+msgstr "Ask anybody and he was the last to run. I was about the ninth."
+
+msgid "data.book.breaking.rule"
+msgstr "A unit whose morale falls to {breaks_at} stops fighting by itself and runs, and no order brings it back into that battle. For {apart_as_days} afterwards it enters no other. Your side has lost once half the units it brought have broken. On the map a warning mark round a strength bar says that one of your units is close to it."
+
+msgid "data.book.breaking.title"
+msgstr "Breaking and running"
+
 msgid "data.book.candles.history"
 msgstr "Churches in medieval England burned so much beeswax that the trade in it reached from the country behind Novgorod to Lisbon."
 
@@ -5628,6 +5682,99 @@ msgstr "At its best against men who cannot stop it: archers, gunners, axemen, mi
 msgid "data.book.cavalry.title"
 msgstr "Cavalry"
 
+msgid "data.book.chapel.lines"
+msgstr "Chapel: the Church {church_figure_tenths} a month, candles {candles} a month|Abbey: the Church {abbey_figure_tenths} a month"
+
+msgid "data.book.chapel.rule"
+msgstr "It gives a manor a priest of its own. For each one the Church thinks a little better of the crown, month after month, and the chapel also makes candles. An abbey can be built only where a chapel stands."
+
+msgid "data.book.chapel.title"
+msgstr "The chapel"
+
+msgid "data.book.charge.lines"
+msgstr "Attack {strike_signed}%, defence {guard_signed}%|Against foot advancing: attack {advancing_signed}%|Against foot closed up and holding: attack {closed_signed}%"
+
+msgid "data.book.charge.quote"
+msgstr "Lances given out, sixty. Lances handed in, eleven. I have stopped asking about the rest. One of them had a hen tied to it."
+
+msgid "data.book.charge.rule"
+msgstr "Horse go straight at the front in a wedge. They need no gap for it, so a charge can be ordered in any field battle. Men walking toward them suffer most, and so do archers. Foot who have closed up shield to shield do not. Afterwards the riders take {rest_as_days} to form up again."
+
+msgid "data.book.charge.title"
+msgstr "The charge"
+
+msgid "data.book.chief_good.lines"
+msgstr "To grain: {grain_gold} gold, in full after {grain_wait_as_months}|To sheep: {sheep_gold} gold, in full after {sheep_wait_as_months}|To vines: {vine_gold} gold, in full after {vine_wait_as_months}"
+
+msgid "data.book.chief_good.quote"
+msgstr "Vines planted on the south side. Brother Anselm goes out every morning to look at them."
+
+msgid "data.book.chief_good.rule"
+msgstr "Each manor works at one thing, and the land decides what it can be. You can turn a manor of your own to something else. It costs gold, and patience too: in the first month it gives nothing of the new good, and it takes time to reach the full amount."
+
+msgid "data.book.chief_good.title"
+msgstr "A manor's chief good"
+
+msgid "data.book.church_policy.lines"
+msgstr "Endow: treasury {given_signed}, the Church {thanks_signed}|Tithe: treasury {taken_signed}, the Church {grudge_signed}"
+
+msgid "data.book.church_policy.quote"
+msgstr "The king's clerk came to count our spoons. He counted them very politely."
+
+msgid "data.book.church_policy.rule"
+msgstr "Give, or take. An endowment costs your treasury and the Church thinks better of you. A tithe on the Church does the reverse. Either is counted once, as the order reaches each province, and not every month. Left alone, the Church's opinion of you drifts slowly back to the middle."
+
+msgid "data.book.church_policy.title"
+msgstr "Church policy"
+
+msgid "data.book.closed_up.lines"
+msgstr "Attack {strike_signed}%, defence {guard_signed}%|A charge or a volley against them: attack {blunted_signed}%|Struck from the side: {left}% of their strength left"
+
+msgid "data.book.closed_up.quote"
+msgstr "I had my nose against Perrin's back from noon until it got dark. He had been eating onions."
+
+msgid "data.book.closed_up.rule"
+msgstr "Foot stand shield to shield and wait. They are the hardest to break and hurt the enemy least, so choose it to hold a place or to win time. A charge or a volley does little to them. A blow from the side does more to them than to any other foot."
+
+msgid "data.book.closed_up.title"
+msgstr "Closing up"
+
+msgid "data.book.crown_manors.lines"
+msgstr "With a road: tax {road_signed}%|Sold back to its old house: {sold}% of its worth"
+
+msgid "data.book.crown_manors.quote"
+msgstr "The king's pear orchard. Pears, 3 baskets. Last year, 9. The gardener looks well."
+
+msgid "data.book.crown_manors.rule"
+msgstr "The manors your own house holds. Their tax goes to your purse, and nobody takes a share of it. Where you control the province too, you choose the work and the buildings. You begin with the capital's province and no other. A road through a province makes your manors there pay more. If you sell one back, you get less than it is worth."
+
+msgid "data.book.crown_manors.title"
+msgstr "The crown's own manors"
+
+msgid "data.book.duel.lines"
+msgstr "The winner's side: morale {won_signed}|The loser's side: morale {lost_signed}|Turning a challenge down: morale {refused_signed}"
+
+msgid "data.book.duel.quote"
+msgstr "They missed each other twice. By then we had stopped cheering and were eating."
+
+msgid "data.book.duel.rule"
+msgstr "One man from each side, before the battle, with both armies watching. He must be a noble who commands a unit there. The king never rides himself. Skill at arms counts for most, then boldness and health, and the loser may be thrown, wounded, taken or killed. Turning a challenge down costs your men some heart and you some of your name."
+
+msgid "data.book.duel.title"
+msgstr "Single combat"
+
+msgid "data.book.dues.lines"
+msgstr "Owed: {share}% of a house's tax|Kept back out of dislike: {most}% of the dues at most|Pressed for payment: the house's regard {pressed_signed}"
+
+msgid "data.book.dues.quote"
+msgstr "Dues received in full, in cheese. I do not know what a cheese is worth. I have asked."
+
+msgid "data.book.dues.rule"
+msgstr "The share of its tax that each of the other houses owes the crown. A house that thinks well of you pays all of it. One that does not keeps some back, and more the less it likes you. What it keeps is written down as owing. Press for it, and the house will remember. Forgive it, and the house will remember that too."
+
+msgid "data.book.dues.title"
+msgstr "Dues"
+
 msgid "data.book.flanked.lines"
 msgstr "Foot guarding their flanks: {guarded}% left|Foot advancing: {advancing}% left|Foot closed up and holding: {closed}% left|Horse and archers: {others}% left"
 
@@ -5640,6 +5787,18 @@ msgstr "Units fight in pairs. When the pair beside yours is broken, the enemy le
 msgid "data.book.flanked.title"
 msgstr "Struck from the side"
 
+msgid "data.book.grain_policy.lines"
+msgstr "Ration: contentment {ration_signed}, once|Open the stores: contentment {open_signed}, stores {stores_signed}, once"
+
+msgid "data.book.grain_policy.quote"
+msgstr "Stores opened. One man queued twice, the second time with a limp."
+
+msgid "data.book.grain_policy.rule"
+msgstr "Three choices. Leave grain to the market, and the crown does nothing. Ration it, and the province where your court sits eats half as much from the stores, but people like you less for it. Open the stores, and people get grain and think better of you. That happens once, as the order reaches each province, and the stores are poorer by it."
+
+msgid "data.book.grain_policy.title"
+msgstr "Grain policy"
+
 msgid "data.book.granary.lines"
 msgstr "Output {output_signed}%|Grain in the stores {grain_signed} a month|Goods the crown can sell: {sells} gold more a month of each kind"
 
@@ -5651,6 +5810,39 @@ msgstr "For a manor that grows food. It sends grain to the realm's stores, and w
 
 msgid "data.book.granary.title"
 msgstr "Granary"
+
+msgid "data.book.guild_charter.lines"
+msgstr "Granted: Renaissance {learning_signed} a month"
+
+msgid "data.book.guild_charter.rule"
+msgstr "A paper with your seal that lets the trades of a town run their own affairs. The crown gives up a little of its say. In return the crafts are taught better, and your realm's Renaissance grows month by month. When a party at court has had enough of war, the charter is what it asks for."
+
+msgid "data.book.guild_charter.title"
+msgstr "The guild charter"
+
+msgid "data.book.guilds.history"
+msgstr "In London the girdlers were forbidden to work at night in 1344. Five years later the glovers were forbidden to sell by candlelight, because in that light nobody can tell good leather from bad."
+
+msgid "data.book.guilds.lines"
+msgstr "The most they can lend: {stock} gold|Paid back after {term_as_months}|They stop lending when the guildmaster's opinion of you is below {floor_signed}"
+
+msgid "data.book.guilds.rule"
+msgstr "The masters of the town trades, and somebody to borrow from when the houses will not lend. They take the income of a town as their security. What you have borrowed they cannot lend again until you pay it back. They deal with you only while their guildmaster does not think too badly of you."
+
+msgid "data.book.guilds.title"
+msgstr "Guilds"
+
+msgid "data.book.heavy_infantry.lines"
+msgstr "Against cavalry: attack {horse_attack_signed}%, defence {horse_defence_signed}%|Against archers: defence {bow_defence_signed}%|Against artillery: defence {gun_defence_signed}%|On the march: {plate_km} km a day, infantry {foot_km}"
+
+msgid "data.book.heavy_infantry.quote"
+msgstr "Sixteen breastplates back from the river, all of them full of sand. The boys have been shaking it out since Tuesday, and I am sorry to say we are still finding it in the bread."
+
+msgid "data.book.heavy_infantry.rule"
+msgstr "Foot in plate. They hold a line against horse, against arrows and against other foot. They are slow, and everybody who marches with them is slow too. Keep them away from guns, which like nothing better than a thick crowd that cannot hurry."
+
+msgid "data.book.heavy_infantry.title"
+msgstr "Heavy infantry"
 
 msgid "data.book.hungry_gap.history"
 msgstr "In the English poem Piers Plowman, written in the 1300s, Piers lists what he has left to live on until the harvest feast on the first of August: two fresh cheeses, some curds and cream, an oat cake, and two loaves of beans and bran baked for his children."
@@ -5675,6 +5867,30 @@ msgstr "The best arm against horse. When the charge hits them they hold, and hit
 
 msgid "data.book.infantry.title"
 msgstr "Infantry"
+
+msgid "data.book.manor.lines"
+msgstr "Room for buildings: {slots}, and {extra} more where there is a town"
+
+msgid "data.book.manor.quote"
+msgstr "Sold, one manor with its pond. The buyer has written to ask about the fish."
+
+msgid "data.book.manor.rule"
+msgstr "The smallest piece of land there is. People live on it, it pays tax, it makes one chief good, and it always belongs to some house. You can buy one in the provinces you control and in those next to them, and a house that likes you asks less. Whoever holds the most manors in a province controls it, and the regiments raised there go with it."
+
+msgid "data.book.manor.title"
+msgstr "The manor"
+
+msgid "data.book.militia.lines"
+msgstr "Against infantry: attack {foot_attack_signed}%, defence {foot_defence_signed}%|Defending walls: {walls_signed}%"
+
+msgid "data.book.militia.quote"
+msgstr "Helmets lent to the town, 60. Helmets returned, 52."
+
+msgid "data.book.militia.rule"
+msgstr "When an enemy sits down before a town that has no soldiers, the townsfolk arm themselves. They do not leave the town, and when the siege is over they go home. You can also raise militia yourself, quickly and at little cost. In the open every other arm beats them. Walls help them as much as they help infantry, so a small town with a wall can surprise you."
+
+msgid "data.book.militia.title"
+msgstr "Militia"
 
 msgid "data.book.mill.history"
 msgstr "In medieval England many tenants had to grind their grain at the lord's mill and leave a share of it there. At St Albans the abbey took people's hand mills away and paved its parlour with the stones. In the rising of 1381 the townsmen dug them up, broke them and shared out the pieces."
@@ -5701,6 +5917,39 @@ msgstr "Two armies do not fight as one crowd. Each unit in your front line fight
 msgid "data.book.pairs.title"
 msgstr "One against one"
 
+msgid "data.book.palisade.lines"
+msgstr "Palisade: unrest {fence_figure_tenths} a month|Castle: unrest {castle_figure_tenths} a month"
+
+msgid "data.book.palisade.rule"
+msgstr "A ditch and a wooden wall round the yard. The villages sleep better for it, and a castle can be built only where a palisade and a manor house already stand. It will not stop an army. A host that comes to plunder takes as much with the wall as without it."
+
+msgid "data.book.palisade.title"
+msgstr "The palisade"
+
+msgid "data.book.parley.lines"
+msgstr "A truce lasts {truce_as_days}|Paying him: legitimacy {paid_signed}|Leaving the field: legitimacy {left_signed}"
+
+msgid "data.book.parley.quote"
+msgstr "To the enemy's herald, for his trouble: fourpence. One silver cup missing since."
+
+msgid "data.book.parley.rule"
+msgstr "When both lines stand drawn up, the enemy may send a rider first. He asks for gold, or for a truce, or tells your men to leave the field, or offers nothing at all. You can accept, refuse, or make one offer of your own. If you agree, nobody fights. His answer depends on how he rates his chances and on how hungry his men are. You have to be there: while you are away your commander may grant nothing."
+
+msgid "data.book.parley.title"
+msgstr "Talks before battle"
+
+msgid "data.book.plunder.lines"
+msgstr "Allowed: the morale of each unit that follows it {heart_signed}|Allowed, if the whole army follows it: contentment {villages_figure_tenths}, the Church {church_figure_tenths}, legitimacy {name_figure_tenths} a month|Forbidden and done anyway: legitimacy {crime_signed} in that month"
+
+msgid "data.book.plunder.quote"
+msgstr "The soldier said the goose had followed him. The goose was brought in, and followed the reeve. Fined."
+
+msgid "data.book.plunder.rule"
+msgstr "A law of the camp: whether your army may live off the enemy's land. Allow it, and the men are in better heart and feed themselves there. The villages, the Church and your own name pay for it. Forbid it, and a hungry unit may do it all the same. Then it is a crime, and the blame falls on you."
+
+msgid "data.book.plunder.title"
+msgstr "Plunder"
+
 msgid "data.book.quarter.lines"
 msgstr "Give, if the whole army follows it: legitimacy {give_legitimacy_figure_tenths} a month, the Church {give_church_figure_tenths} a month|Refuse, if the whole army follows it: legitimacy {refuse_legitimacy_figure_tenths} a month|Refuse: the morale of each unit that follows it {refuse_morale_signed}"
 
@@ -5713,6 +5962,54 @@ msgstr "A law of the camp: whether your army takes a surrender. Give quarter, an
 msgid "data.book.quarter.title"
 msgstr "Quarter"
 
+msgid "data.book.raid_rear.lines"
+msgstr "Attack {strike_signed}%, defence {guard_signed}%|Against foot guarding their flanks: attack {guarded_signed}%|Against archers loosing in volleys: attack {volley_signed}%"
+
+msgid "data.book.raid_rear.rule"
+msgstr "Horse ride round the enemy and strike from behind. No other tactic hits as hard. They need a way round, though: somebody in the enemy's line must have nobody beside him, and until then they fight where they stand like any other unit. Foot told to guard their flanks blunt it badly."
+
+msgid "data.book.raid_rear.title"
+msgstr "Raiding the rear"
+
+msgid "data.book.ransom.history"
+msgstr "King John II of France was taken in battle in 1356, and his price was set at three million gold crowns. In 1363 one of his sons, held as a hostage until it was paid, ran away. John went back to England as a prisoner, and died there the next spring."
+
+msgid "data.book.ransom.lines"
+msgstr "The price of one man: {base} gold, and {per} more for each point of his wealth|Ransom, if the whole army follows it: legitimacy {custom_figure_tenths} a month|Death, if the whole army follows it: legitimacy {death_figure_tenths} a month"
+
+msgid "data.book.ransom.rule"
+msgstr "A law of the camp: what becomes of the prisoners you take. By custom they go home for money, and the richer the man, the more he is worth. Choose death instead, and nobody goes home for gold any more. Your name suffers for it, and a realm bound by its knights' honour may not choose it."
+
+msgid "data.book.ransom.title"
+msgstr "Ransom"
+
+msgid "data.book.seals.history"
+msgstr "At St Albans, when an abbot was buried, his great seal was brought before the altar and broken with a hammer in front of the people. In 1479 the same was done to a seal of King Joan II of Aragon at his burial."
+
+msgid "data.book.seals.lines"
+msgstr "A rider: {km} km a day on a clear road|His fee: {fee} gold"
+
+msgid "data.book.seals.quote"
+msgstr "A letter came, wet through, and the seal is off. We are asking about."
+
+msgid "data.book.seals.rule"
+msgstr "An order to an army, or a new law, does nothing until a rider has brought it with your seal on it. A law goes to every province by a rider of its own, so the near ones obey first and the far ones go on as before. News comes back to you the same way, and is as old as the ride."
+
+msgid "data.book.seals.title"
+msgstr "Seals and letters"
+
+msgid "data.book.siege.lines"
+msgstr "Infantry defending an open town: {open_signed}%, behind walls: {walls_signed}%, in a citadel: {keep_signed}%|To close one way into a town: {entry} men|Ladders for walls: one day's work for {ladder} men"
+
+msgid "data.book.siege.quote"
+msgstr "The army outside has a cook with a good voice. At night we can hear him."
+
+msgid "data.book.siege.rule"
+msgstr "Time alone does not take a town. It falls when its food is gone, when its last defenders break, or when nobody is left to hold it. You divide the men outside among the roads, the guns, the siege engines and the ladders. An open town can be stormed on any day. Walls first need a breach, or ladders."
+
+msgid "data.book.siege.title"
+msgstr "Siege and storm"
+
 msgid "data.book.tariff.quote"
 msgstr "The carter said that the cloth was for his wife. There were eleven bolts of it. Fined."
 
@@ -5721,6 +6018,54 @@ msgstr "What the crown takes on the goods a town makes. Each point of the rate i
 
 msgid "data.book.tariff.title"
 msgstr "The tariff"
+
+msgid "data.book.tax.lines"
+msgstr "Each point above {pivot}: unrest {unrest_figure_tenths} a month|At any level some unrest passes by itself: {passes_figure_tenths} a month"
+
+msgid "data.book.tax.quote"
+msgstr "He told the court that he had four sheep. The fifth came in while he was speaking. Fined."
+
+msgid "data.book.tax.rule"
+msgstr "What every manor pays in gold, by the number of people who live on it. Raise it, and more comes in from every province the order has reached. Above {pivot} the realm grows more restless with every further point. The tax of your own manors is yours. The other houses keep most of theirs and pay you a share. Each change also annoys the Steward, who has to write the rolls again."
+
+msgid "data.book.tax.title"
+msgstr "The tax"
+
+msgid "data.book.volley.lines"
+msgstr "Attack {strike_signed}%, defence {guard_signed}%|Against foot advancing: attack {advancing_signed}%|Against a charge: attack {charge_signed}%"
+
+msgid "data.book.volley.rule"
+msgstr "Archers stand in two long lines and loose together. It hurts most when somebody is walking toward it. If you expect horse, let the archers shoot at will instead: a volley is a poor answer to riders."
+
+msgid "data.book.volley.title"
+msgstr "The volley"
+
+msgid "data.book.vows.history"
+msgstr "At a feast in Lille in 1454 the Duke of Burgundy's knights swore on a pheasant to go on crusade. Some gave up their beds on Saturdays, or meat on Fridays. One swore to fight with his right arm bare, and the duke would not have it."
+
+msgid "data.book.vows.lines"
+msgstr "Chivalry high enough to bind you: cavalry and infantry {knights_figure_tenths}%, archers and guns {bows_figure_tenths}%"
+
+msgid "data.book.vows.quote"
+msgstr "He had sworn not to shave until they were beaten. He lives two doors from me."
+
+msgid "data.book.vows.rule"
+msgstr "A realm that keeps its knights' customs, such as mercy, ransom, holy days and tournaments, gains in Chivalry month by month. Its cavalry and infantry fight better for it, its archers and guns worse. When Chivalry stands high enough, you are bound as well: you may no longer refuse quarter, kill prisoners, or strike an enemy who is not ready."
+
+msgid "data.book.vows.title"
+msgstr "Knights' vows"
+
+msgid "data.book.wagons.lines"
+msgstr "The most a unit can carry: {full_as_days}|Under {low_as_days} of food: morale {hungry_signed} a day|No food: morale {starving_signed} a day"
+
+msgid "data.book.wagons.quote"
+msgstr "Wagon 14 has arrived. Wagon 14 is empty. The driver has a receipt."
+
+msgid "data.book.wagons.rule"
+msgstr "An army eats every day, whether it moves or not. Its food comes by road from one of your towns, and some is lost on the way, so the town has to send more than arrives. An enemy standing near that road cuts it off. A unit short of food loses heart a little every day. With no food at all it loses heart faster, and men begin to leave."
+
+msgid "data.book.wagons.title"
+msgstr "Supply wagons"
 
 msgid "data.building.abbey.label"
 msgstr "Abbey"

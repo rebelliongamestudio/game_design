@@ -5,7 +5,7 @@ extends RefCounted
 
 var entry := ""
 var name := ""     ## its placeholder in the entry's text; what it ends in says how it is shown (Words)
-var table := ""    ## balance, army_matchups, tactics, law_effects, manor_buildings or hazard_kinds
+var table := ""    ## the table that holds it: one of __held's names
 var row := ""      ## the row's key, its parts joined by "|"
 var column := ""   ## the row's member; "" where the table holds one figure a row
 var less := 0.0    ## shown is (the figure - less) x times, whole
@@ -37,8 +37,24 @@ func __held(repo: DataRepository) -> Variant:
 			return repo.balance.get(row)
 		"army_matchups":
 			return __of(FightFactor.of_arm(repo, key[0]).get(key[1]))
+		"arms":
+			var arm: ArmRule = repo.arm_rules.get(row)
+			if arm == null:
+				return null
+			return arm.get(column) if column in arm else __of(arm.hire)
+		"town_defence":
+			return __of(repo.army_town_defence.get(row))
+		"town_works":
+			return __of(repo.siege_tactics.get(row))
 		"tactics":
 			return __of(repo.battle_tactics.get(row))
+		"tactic_matchups":
+			var tactic: TacticRule = repo.battle_tactics.get(key[0])
+			return tactic.against.get(key[1]) if tactic != null else null
+		"prisoner_terms":
+			return __of(repo.prisoner_terms.get(row))
+		"courier_kinds":
+			return __of(repo.courier_kinds.get(row))
 		"hazard_kinds":
 			return __of(repo.hazard_kinds.get(row))
 		"manor_buildings":
@@ -46,9 +62,15 @@ func __held(repo: DataRepository) -> Variant:
 			if rule == null:
 				return null
 			return rule.get(column) if column in rule else __of(rule.yields)
+		"manor_focus":
+			return __of(repo.manor_focus.get(row))
 		"law_effects":
 			for effect in repo.law_effects:
 				if effect.law_code == key[0] and effect.value == key[1] and effect.channel == key[2]:
+					return effect.worth(repo)
+		"tier_effects":
+			for effect in repo.development_tier_effects:
+				if effect.axis == key[0] and effect.tier == int(key[1]) and effect.channel == key[2] and effect.target == key[3]:
 					return effect.worth(repo)
 	return null
 

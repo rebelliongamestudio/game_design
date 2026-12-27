@@ -5350,17 +5350,71 @@ msgstr "追击"
 msgid "data.battle_task.retreat.label"
 msgstr "撤离"
 
+msgid "data.book.archers.lines"
+msgstr "对步兵：攻 {foot_attack_signed}%，守 {foot_defence_signed}%|对重步兵：攻 {plate_attack_signed}%|对骑兵：攻 {horse_attack_signed}%，守 {horse_defence_signed}%"
+
+msgid "data.book.archers.rule"
+msgstr "他们站在第二排，越过自己人的头顶放箭；前排没垮，他们就不折人。实在没人可用了，才让他们顶到前面去。打走得慢的步兵最拿手。板甲会弹开一些箭；让骑兵冲到跟前，就只有挨踩的份。"
+
+msgid "data.book.archers.title"
+msgstr "弓兵"
+
+msgid "data.book.armour.history"
+msgstr "一整套上阵的钢甲重约 20 到 25 公斤，分摊在全身。合身的话，穿着它能跑，也能自己上马。用吊车把骑士吊上马背，是后人编的。"
+
+msgid "data.book.armour.lines"
+msgstr "一个人的兵器和甲：步兵 {foot_gold} 金，弓兵 {bow_gold} 金，重步兵 {plate_gold} 金|骑兵的兵器和甲，连马在内：{horse_gold} 金"
+
+msgid "data.book.armour.rule"
+msgstr "士兵身上穿的，征召时一次付清。人没了，甲还在。部队折了人，头一批补进去的新兵就穿剩下的那些，所以补满一支老部队，比新拉一支便宜。"
+
+msgid "data.book.armour.title"
+msgstr "铠甲"
+
+msgid "data.book.artillery.history"
+msgstr "爱丁堡城堡里的大炮“蒙斯·梅格”重六吨，能把 150 公斤的石弹打出 3.2 公里。拖它的牛，一天走不了 5 公里。"
+
+msgid "data.book.artillery.lines"
+msgstr "对重步兵：攻 {plate_attack_signed}%|对骑兵：攻 {horse_attack_signed}%，守 {horse_defence_signed}%|行军：每天 {gun_km} 公里"
+
+msgid "data.book.artillery.rule"
+msgstr "眼下说的就是射石炮：又短又粗，打的是石弹。它真正的用处是轰城墙。野战时炮摆在队伍后面，炮弹是平着飞的，所以自己的部队之间要给它留条道。路上数它最慢；敌人一到跟前，它很快就保不住了。"
+
+msgid "data.book.artillery.title"
+msgstr "火炮"
+
+msgid "data.book.axemen.lines"
+msgstr "对步兵：攻 {foot_attack_signed}%|对骑兵：攻 {horse_attack_signed}%，守 {horse_defence_signed}%|征召：斧兵 {axe_days} 天，步兵 {foot_days} 天"
+
+msgid "data.book.axemen.quote"
+msgstr "斧兵一名，打仗回来，把庄头的梨树砍了。他说是砍顺手了。罚。"
+
+msgid "data.book.axemen.rule"
+msgstr "派他们去打步兵。人手里拿得动的家伙，要劈开盾墙，没有比斧子更好用的。征召起来也比多数兵快。可他们手里没有长兵器，骑兵一冲就穿，弓兵又会在半路上把人射少。"
+
+msgid "data.book.axemen.title"
+msgstr "斧兵"
+
+msgid "data.book.breaking.quote"
+msgstr "你去问，个个都说自己是最后一个跑的。我大概是第九个。"
+
+msgid "data.book.breaking.rule"
+msgstr "士气跌到 {breaks_at} 的部队自己就不打了，掉头逃跑，下什么命令也叫不回那一仗里去。之后 {apart_as_days}内，它不会再进别的战斗。带来的部队垮了一半，这一仗就算输了。地图上，你的部队快撑不住时，兵力条外会多一圈警示。"
+
+msgid "data.book.breaking.title"
+msgstr "溃散"
+
 msgid "data.book.candles.history"
 msgstr "中世纪英格兰的教堂烧掉的蜂蜡极多，供货的生意从诺夫哥罗德的内陆一直做到里斯本。"
 
 msgid "data.book.candles.lines"
-msgstr "每座小教堂：每月出蜡烛 {candles} 份|每座小教堂：教会每月 {church_figure_tenths}"
+msgstr "每座礼拜堂：每月出蜡烛 {candles} 份|每座礼拜堂：教会每月 {church_figure_tenths}"
 
 msgid "data.book.candles.quote"
 msgstr "雪堆到窗台。夜课只点一支蜡烛，唱错的比平时多。"
 
 msgid "data.book.candles.rule"
-msgstr "好蜡烛是蜂蜡做的，蜂蜡很贵。蜡钱，就是有人付给教堂或修道院、好让那里点着蜡烛的钱。在你的王国，蜡烛出自各处的小教堂；王室肯建小教堂，教会就看得起王室。"
+msgstr "好蜡烛是蜂蜡做的，蜂蜡很贵。蜡钱，就是有人付给教堂或修道院、好让那里点着蜡烛的钱。在你的王国，蜡烛出自各处的礼拜堂；王室肯建礼拜堂，教会就看得起王室。"
 
 msgid "data.book.candles.title"
 msgstr "蜡烛与蜡钱"
@@ -5374,6 +5428,99 @@ msgstr "专打拦不住它的人：弓兵、炮手、斧兵、民兵。站稳了
 msgid "data.book.cavalry.title"
 msgstr "骑兵"
 
+msgid "data.book.chapel.lines"
+msgstr "礼拜堂：教会每月 {church_figure_tenths}，每月出蜡烛 {candles} 份|修道院：教会每月 {abbey_figure_tenths}"
+
+msgid "data.book.chapel.rule"
+msgstr "有了它，庄园就有了自己的神父。每多一座，教会对王室的看法就逐月好一点；礼拜堂还出蜡烛。要建修道院，那里得先有一座礼拜堂。"
+
+msgid "data.book.chapel.title"
+msgstr "礼拜堂"
+
+msgid "data.book.charge.lines"
+msgstr "攻 {strike_signed}%，守 {guard_signed}%|对推进的步兵：攻 {advancing_signed}%|对收紧坚守的步兵：攻 {closed_signed}%"
+
+msgid "data.book.charge.quote"
+msgstr "发出去骑枪六十杆，交回来十一杆，其余的我不问了。有一杆上头拴着一只母鸡。"
+
+msgid "data.book.charge.rule"
+msgstr "骑兵排成楔形，直冲敌人的正面。它不用等空当，哪一场野战都能下这个令。迎面走过来的步兵吃亏最大，弓兵也一样。盾挨着盾收紧了的步兵就不怕它。冲过之后，骑兵要 {rest_as_days}重新列队。"
+
+msgid "data.book.charge.title"
+msgstr "正面冲锋"
+
+msgid "data.book.chief_good.lines"
+msgstr "改种谷物：{grain_gold} 金，{grain_wait_as_months}后出足|改养羊：{sheep_gold} 金，{sheep_wait_as_months}后出足|改种葡萄：{vine_gold} 金，{vine_wait_as_months}后出足"
+
+msgid "data.book.chief_good.quote"
+msgstr "南坡种了葡萄。Anselm 修士每天早上都出去看一眼。"
+
+msgid "data.book.chief_good.rule"
+msgstr "每座庄园只专一样，能专什么，由地说了算。你自己的庄园可以改行。改行要花钱，也要耐心：头一个月，新的东西一点也出不来，之后要过些日子才出得足。"
+
+msgid "data.book.chief_good.title"
+msgstr "主要物产"
+
+msgid "data.book.church_policy.lines"
+msgstr "捐赠：国库 {given_signed}，教会 {thanks_signed}|什一税：国库 {taken_signed}，教会 {grudge_signed}"
+
+msgid "data.book.church_policy.quote"
+msgstr "国王的书记官来数我们的勺子。数得很客气。"
+
+msgid "data.book.church_policy.rule"
+msgstr "要么给，要么拿。捐赠，花的是国库的钱，教会更看得起你。向教会抽什一税，正好反过来。两样都只算一次，命令送到哪个省，哪个省就算，不是月月都有。什么都不做，教会对你的看法会慢慢回到中间。"
+
+msgid "data.book.church_policy.title"
+msgstr "教会政策"
+
+msgid "data.book.closed_up.lines"
+msgstr "攻 {strike_signed}%，守 {guard_signed}%|冲锋或齐射打他们：攻 {blunted_signed}%|侧面挨打：还剩 {left}%"
+
+msgid "data.book.closed_up.quote"
+msgstr "从中午到天黑，我的鼻子一直贴着 Perrin 的后背。他吃了洋葱。"
+
+msgid "data.book.closed_up.rule"
+msgstr "步兵盾挨着盾，站住了等。最难打垮，也最少伤人，要守住一个地方，或者要拖时间，就用它。冲锋和齐射都奈何不了他们。可要是侧面挨了打，他们比别的步兵都吃亏。"
+
+msgid "data.book.closed_up.title"
+msgstr "龟缩防御"
+
+msgid "data.book.crown_manors.lines"
+msgstr "修了路：税 {road_signed}%|卖回给原来的家族：值价的 {sold}%"
+
+msgid "data.book.crown_manors.quote"
+msgstr "国王的梨园。收梨三筐，去年是九筐。园丁气色很好。"
+
+msgid "data.book.crown_manors.rule"
+msgstr "你自己家族名下的庄园。税直接进你的私库，谁也不来分。所在的省要是也归你控制，专营什么、盖什么房子，都由你定。开局时你只有首都所在的那一个省。省里修了路，你在那里的庄园会多交税。把庄园卖回去，拿到的钱比它值的少。"
+
+msgid "data.book.crown_manors.title"
+msgstr "王室庄园"
+
+msgid "data.book.duel.lines"
+msgstr "赢的一方：士气 {won_signed}|输的一方：士气 {lost_signed}|不应战：士气 {refused_signed}"
+
+msgid "data.book.duel.quote"
+msgstr "头两趟谁也没碰着谁。那会儿我们已经不喊了，都在吃东西。"
+
+msgid "data.book.duel.rule"
+msgstr "开战之前，两边各出一人，全军看着。出阵的得是在场带兵的贵族，国王自己从不下场。胜负多半看武艺，其次看胆量和身体。输的人可能只是落马，也可能受伤、被俘、送命。别人来叫阵你不应，兵的士气会掉，你的名声也会受损。"
+
+msgid "data.book.duel.title"
+msgstr "单挑"
+
+msgid "data.book.dues.lines"
+msgstr "应缴：一家税收的 {share}%|因为不喜欢你而扣下的：最多是应缴数的 {most}%|催缴一次：这家对王室的态度 {pressed_signed}"
+
+msgid "data.book.dues.quote"
+msgstr "贡赋全数收讫，交的是奶酪。一块奶酪值多少，我不知道，已去信询问。"
+
+msgid "data.book.dues.rule"
+msgstr "别的家族从自己的税里上缴给王室的那一份。看得起你的家族，一分不少。看不起你的，会扣下一些，越不喜欢你扣得越多，扣下的都记作欠税。你去催，他们记着；你免了，他们也记着。"
+
+msgid "data.book.dues.title"
+msgstr "贡赋"
+
 msgid "data.book.flanked.lines"
 msgstr "步兵护住侧翼：还剩 {guarded}%|步兵推进：还剩 {advancing}%|步兵收紧坚守：还剩 {closed}%|骑兵和弓兵：还剩 {others}%"
 
@@ -5386,6 +5533,18 @@ msgstr "两军一对一对地打。旁边那一对先垮了，那边腾出手来
 msgid "data.book.flanked.title"
 msgstr "侧面挨打"
 
+msgid "data.book.grain_policy.lines"
+msgstr "配给：民心 {ration_signed}，只算一次|开仓放粮：民心 {open_signed}，储备 {stores_signed}，只算一次"
+
+msgid "data.book.grain_policy.quote"
+msgstr "今日开仓。有个人排了两回队，第二回是瘸着来的。"
+
+msgid "data.book.grain_policy.rule"
+msgstr "有三种选法。交给市场，王室就什么也不管。配给，宫廷所在的那个省从储备里只吃一半，可百姓不喜欢。开仓放粮，百姓拿到粮食，念你的好。放粮只算一次，命令送到哪个省，哪个省就领，储备也就少下去一截。"
+
+msgid "data.book.grain_policy.title"
+msgstr "粮食政策"
+
 msgid "data.book.granary.lines"
 msgstr "出产 {output_signed}%|储备粮每月 {grain_signed}|王室每月能多卖的货：每类值 {sells} 金"
 
@@ -5397,6 +5556,39 @@ msgstr "建在产粮食的庄园。它每月往王国的储备里送粮；有了
 
 msgid "data.book.granary.title"
 msgstr "粮仓"
+
+msgid "data.book.guild_charter.lines"
+msgstr "授予：文艺复兴每月 {learning_signed}"
+
+msgid "data.book.guild_charter.rule"
+msgstr "一张盖了你的印的文书，让城里各行各业自己管自己的事。王室少管一点，手艺教得好一点，王国的文艺复兴逐月见长。朝中要是有一派人厌倦了打仗，他们来要的就是这张特许状。"
+
+msgid "data.book.guild_charter.title"
+msgstr "行会特许状"
+
+msgid "data.book.guilds.history"
+msgstr "1344 年，伦敦的腰带匠被禁止在夜里做活。五年后，手套匠又被禁止点着蜡烛卖货，因为烛光底下，谁也分不清皮子的好坏。"
+
+msgid "data.book.guilds.lines"
+msgstr "最多能借：{stock} 金|{term_as_months}后还清|行会会长对你的看法低于 {floor_signed}：不借"
+
+msgid "data.book.guilds.rule"
+msgstr "城里各行当的师傅们。各家族都不肯借钱的时候，还可以找他们。他们拿一座城镇的收入做抵押。借出来的钱，你没还清之前，他们也没有第二份可借。行会会长要是把你看得太低，他们就不跟你打交道。"
+
+msgid "data.book.guilds.title"
+msgstr "行会"
+
+msgid "data.book.heavy_infantry.lines"
+msgstr "对骑兵：攻 {horse_attack_signed}%，守 {horse_defence_signed}%|对弓兵：守 {bow_defence_signed}%|对火炮：守 {gun_defence_signed}%|行军：每天 {plate_km} 公里，步兵 {foot_km} 公里"
+
+msgid "data.book.heavy_infantry.quote"
+msgstr "从河边收回胸甲十六副，副副灌满了沙。学徒们从星期二倒到今天。说来惭愧，面包里也还吃得出沙子。"
+
+msgid "data.book.heavy_infantry.rule"
+msgstr "穿板甲的步兵。骑兵、箭、别的步兵，他们都顶得住。就是走得慢，跟他们一起行军的也都得慢下来。别让他们碰上火炮，火炮最爱打的就是挤成一团又走不快的人。"
+
+msgid "data.book.heavy_infantry.title"
+msgstr "重步兵"
 
 msgid "data.book.hungry_gap.history"
 msgstr "十四世纪的英国长诗《农夫皮尔斯》里，皮尔斯数着自己还剩什么，要撑到八月一日的收获节：两块鲜奶酪，一点凝乳和奶油，一块燕麦饼，还有两条给孩子们烤的豆子掺糠面包。"
@@ -5422,6 +5614,30 @@ msgstr "挡骑兵最好的兵。骑兵撞上来时，守得住，也还得了手
 msgid "data.book.infantry.title"
 msgstr "步兵"
 
+msgid "data.book.manor.lines"
+msgstr "能盖的房子：{slots} 座，有城镇的再多 {extra} 座"
+
+msgid "data.book.manor.quote"
+msgstr "卖出庄园一座，连鱼塘。买主来信，问鱼的事。"
+
+msgid "data.book.manor.rule"
+msgstr "最小的一块地。有人住，交税，出一样主要物产，而且总归属于某个家族。你控制的省，还有紧挨着的省，里头的庄园你都可以买；跟你要好的家族，要价低一些。一个省里谁的庄园最多，这个省就由谁控制，在那里征召的部队也跟着他走。"
+
+msgid "data.book.manor.title"
+msgstr "庄园"
+
+msgid "data.book.militia.lines"
+msgstr "对步兵：攻 {foot_attack_signed}%，守 {foot_defence_signed}%|守城墙：{walls_signed}%"
+
+msgid "data.book.militia.quote"
+msgstr "借给镇上头盔，60 顶。归还，52 顶。"
+
+msgid "data.book.militia.rule"
+msgstr "敌人围住一座没有驻军的城镇，镇上的人就自己拿起武器。他们不出镇子，围一解就各回各家。你也可以自己征召民兵，又快又便宜。在野外，哪个兵种都打得过他们。可城墙给他们的好处，跟给步兵的一样多，所以有墙的小镇有时候也很难啃。"
+
+msgid "data.book.militia.title"
+msgstr "民兵"
+
 msgid "data.book.mill.history"
 msgstr "中世纪的英格兰，许多佃户必须到领主的磨坊磨粮，并留下一份。圣奥尔本斯修道院没收了百姓的手磨，拿磨石铺会客室的地。1381 年起义时，镇上的人把磨石挖出来砸碎，一人分了一块。"
 
@@ -5446,6 +5662,39 @@ msgstr "两军交战，不是混成一团。前排每支部队只跟对面那一
 msgid "data.book.pairs.title"
 msgstr "一对一对地打"
 
+msgid "data.book.palisade.lines"
+msgstr "木栅墙：动荡每月 {fence_figure_tenths}|城堡：动荡每月 {castle_figure_tenths}"
+
+msgid "data.book.palisade.rule"
+msgstr "绕着院子挖一道沟，立一圈木墙。村里人睡得安稳些。要建城堡，那里得先有木栅墙和庄园宅邸。它挡不住军队：来抢粮抢钱的敌军，有没有这道墙，抢走的都一样多。"
+
+msgid "data.book.palisade.title"
+msgstr "木栅墙"
+
+msgid "data.book.parley.lines"
+msgstr "停战：{truce_as_days}|付钱给他：正统性 {paid_signed}|离开战场：正统性 {left_signed}"
+
+msgid "data.book.parley.quote"
+msgstr "给敌方使者的辛苦钱，四便士。他走后少了一只银杯。"
+
+msgid "data.book.parley.rule"
+msgstr "两边列好了阵，敌人可能先派一骑过来：要钱，要停战，叫你的人离开战场，或者什么条件也不给。你可以答应，可以回绝，也可以自己开一次价。谈成了，这一仗就不打了。他怎么答，看他觉得自己有几成胜算，也看他的兵饿不饿。你得在场才谈得成，你不在，你的指挥官什么都不能答应。"
+
+msgid "data.book.parley.title"
+msgstr "战前谈判"
+
+msgid "data.book.plunder.lines"
+msgstr "允许：照办的部队士气 {heart_signed}|允许，全军照办时：每月民心 {villages_figure_tenths}，教会 {church_figure_tenths}，正统性 {name_figure_tenths}|禁止了还抢：当月正统性 {crime_signed}"
+
+msgid "data.book.plunder.quote"
+msgstr "当兵的说，鹅是自己跟着他走的。把鹅牵来，鹅跟着庄头走了。罚。"
+
+msgid "data.book.plunder.rule"
+msgstr "一条军中法令，管的是军队能不能在敌人的地里就地找吃的。允许，兵的士气高，在那里也饿不着，代价由村子、教会和你自己的名声来付。禁止，饿急了的部队照样会去抢，不过那就是犯法，账算在你头上。"
+
+msgid "data.book.plunder.title"
+msgstr "掠夺"
+
 msgid "data.book.quarter.lines"
 msgstr "饶，全军照办时：正统性每月 {give_legitimacy_figure_tenths}，教会每月 {give_church_figure_tenths}|不饶，全军照办时：正统性每月 {refuse_legitimacy_figure_tenths}|不饶：照办的部队士气 {refuse_morale_signed}"
 
@@ -5458,6 +5707,54 @@ msgstr "一条军中法令，管的是你的军队受不受降。饶，放下武
 msgid "data.book.quarter.title"
 msgstr "饶降"
 
+msgid "data.book.raid_rear.lines"
+msgstr "攻 {strike_signed}%，守 {guard_signed}%|对护住侧翼的步兵：攻 {guarded_signed}%|对齐射的弓兵：攻 {volley_signed}%"
+
+msgid "data.book.raid_rear.rule"
+msgstr "骑兵绕过敌人，从背后动手。所有战术里数它打得最狠。但得有路可绕：敌人的队列里，要有一支旁边没人的部队。等不到这样的空当，他们就留在原地，跟普通部队一样打。敌人的步兵要是护住了侧翼，这一下就轻了许多。"
+
+msgid "data.book.raid_rear.title"
+msgstr "绕后突袭"
+
+msgid "data.book.ransom.history"
+msgstr "1356 年，法国国王约翰二世在战场上被俘，赎金定为三百万金克朗。1363 年，他留作人质的一个儿子逃走了。约翰自己回英格兰当了俘虏，第二年春天死在那里。"
+
+msgid "data.book.ransom.lines"
+msgstr "一个人的价钱：{base} 金，财力每多一点再加 {per} 金|索取赎金，全军照办时：正统性每月 {custom_figure_tenths}|处死，全军照办时：正统性每月 {death_figure_tenths}"
+
+msgid "data.book.ransom.rule"
+msgstr "一条军中法令，管的是抓来的俘虏怎么办。按老规矩，交了钱就放回家，人越有钱，要价越高。要是选了处死，就再没有人能花钱回家。你的名声会因此受损；受骑士荣誉约束的王国，不许这么选。"
+
+msgid "data.book.ransom.title"
+msgstr "赎金"
+
+msgid "data.book.seals.history"
+msgstr "圣奥尔本斯修道院的院长下葬那天，他的大印要拿到祭坛前，当着众人用锤子敲碎。1479 年阿拉贡国王胡安二世下葬时，他的一枚印也是这样敲碎的。"
+
+msgid "data.book.seals.lines"
+msgstr "信使：路好时每天 {km} 公里|信使的费用：{fee} 金"
+
+msgid "data.book.seals.quote"
+msgstr "收到一封信，湿透了，印也掉了。正在打听是谁写的。"
+
+msgid "data.book.seals.rule"
+msgstr "给军队的命令，或者一条新法令，要等信使带着盖了你的印的信送到，才算数。法令是一个省派一骑，近的先照办，远的还按老样子过。消息回来也是这么走，路上跑了几天，消息就旧了几天。"
+
+msgid "data.book.seals.title"
+msgstr "印章与文书"
+
+msgid "data.book.siege.lines"
+msgstr "步兵守没有城墙的镇子：{open_signed}%，守城墙：{walls_signed}%，守堡垒：{keep_signed}%|堵住一条进城的路：{entry} 人|攻城墙用的梯子：{ladder} 人干一天"
+
+msgid "data.book.siege.quote"
+msgstr "城外的军队里有个厨子，嗓子很好。夜里我们听得见。"
+
+msgid "data.book.siege.rule"
+msgstr "光靠耗日子，拿不下一座城。粮吃完了，最后的守军垮了，或者没人守了，城才会丢。城外的人手由你分：堵路，放炮，造攻城器械，造梯子。没有城墙的镇子哪天都能强攻；有城墙的，得先轰开缺口，或者备好梯子。"
+
+msgid "data.book.siege.title"
+msgstr "围城与强攻"
+
 msgid "data.book.tariff.quote"
 msgstr "赶车的说，这些布是给他老婆的。一共十一匹。罚。"
 
@@ -5466,6 +5763,54 @@ msgstr "王室从城镇出产的货物里抽的钱。税率每一点，每月抽
 
 msgid "data.book.tariff.title"
 msgstr "关税"
+
+msgid "data.book.tax.lines"
+msgstr "超过 {pivot} 之后每一点：动荡每月 {unrest_figure_tenths}|不管税率多少，动荡自己会消掉一些：每月 {passes_figure_tenths}"
+
+msgid "data.book.tax.quote"
+msgstr "他对法庭说，家里只有四只羊。话没说完，第五只走了进来。罚。"
+
+msgid "data.book.tax.rule"
+msgstr "每座庄园按人口交的金子。税一加，命令送到哪个省，哪个省就多交。税率过了 {pivot}，再往上每加一点，王国就更不安稳一分。你自己庄园的税全归你；别的家族自己留下大半，只上缴一份。税率每改一次，总管也不高兴，因为税册得从头再抄一遍。"
+
+msgid "data.book.tax.title"
+msgstr "税率"
+
+msgid "data.book.volley.lines"
+msgstr "攻 {strike_signed}%，守 {guard_signed}%|对推进的步兵：攻 {advancing_signed}%|对冲锋的骑兵：攻 {charge_signed}%"
+
+msgid "data.book.volley.rule"
+msgstr "弓兵排成两条长列，一齐放箭。有人正朝他们走过来的时候，最见效。要是对面来的是骑兵，就改用自由射击：齐射对付不了骑马的。"
+
+msgid "data.book.volley.title"
+msgstr "齐射"
+
+msgid "data.book.vows.history"
+msgstr "1454 年，勃艮第公爵在里尔设宴，他的骑士们对着一只野鸡发誓要去参加十字军。有人发誓星期六不睡床，有人发誓星期五不吃肉。还有一位要光着右臂上阵，公爵没有准。"
+
+msgid "data.book.vows.lines"
+msgstr "骑士风尚高到能约束你时：骑兵和步兵 {knights_figure_tenths}%，弓兵和火炮 {bows_figure_tenths}%"
+
+msgid "data.book.vows.quote"
+msgstr "他发过誓，不打赢就不刮胡子。他跟我隔两户住着。"
+
+msgid "data.book.vows.rule"
+msgstr "饶降、收赎金、圣日不行军、办比武，守着这些骑士规矩的王国，骑士风尚逐月见长。骑兵和步兵因此更能打，弓兵和火炮差一些。骑士风尚高到一定地步，你自己也受约束：不能再拒绝饶降，不能处死俘虏，也不能趁敌人没准备好就动手。"
+
+msgid "data.book.vows.title"
+msgstr "骑士的誓言"
+
+msgid "data.book.wagons.lines"
+msgstr "一支部队最多带 {full_as_days}的粮|不足 {low_as_days}的粮：士气每天 {hungry_signed}|断粮：士气每天 {starving_signed}"
+
+msgid "data.book.wagons.quote"
+msgstr "第 14 号车到了。车是空的。车夫手里有收据。"
+
+msgid "data.book.wagons.rule"
+msgstr "军队走不走都要吃饭。粮食从你的一座城镇沿着大路运过去，路上会损耗，所以城里发出去的总比送到的多。敌人在路边一站，粮就断了。粮不够的部队，士气天天掉一点；一粒粮都没有，掉得更快，还会有人开小差。"
+
+msgid "data.book.wagons.title"
+msgstr "军粮车"
 
 msgid "data.building.abbey.label"
 msgstr "修道院"
