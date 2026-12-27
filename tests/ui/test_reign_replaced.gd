@@ -62,7 +62,7 @@ func test_every_window_of_the_shell_is_an_overlay_in_order() -> void:
 	var known: Array[Node] = [root.current_screen, root.fps_counter()]
 	known.append_array(root._overlays_in_order())
 	var others := root.get_children().filter(func(o: Node) -> bool: return o is CanvasItem and not o in known)
-	assert_eq(others.map(func(o: Node) -> String: return String(o.name)), [], "add it to GameShell._overlays_in_order")
+	assert_eq(others.map(func(o: Node) -> String: return String(o.name)), [], "give it its place in the order of the overlays")
 
 
 func test_a_parleys_result_goes_with_its_reign() -> void:
