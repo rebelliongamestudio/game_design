@@ -131,7 +131,10 @@ func test_a_remark_ends_its_ministers_matter() -> void:
 	r.concerns = [{"seat": "steward", "metric": "grain", "told": "grain", "value": 10.0, "line": 20.0},
 		{"seat": "marshal", "metric": "army_quality", "told": "army_quality", "value": 10.0, "line": 20.0}]
 	var remark := Msg.make("council.template.deed_wax_stopped_steward.any.0.text")
-	var said := Change.Entry.of(10, "wax_stopped:wax_stopped:2", "wax_stopped", remark)
+	s.tick = 2
+	EventEffects.apply("flag:wax_stopped", s, data)
+	s.tick = 10
+	var said := Change.Entry.of(10, Deeds.standing(data, s)[0].id, "wax_stopped", remark)
 	said.source = "char_steward"
 	ChangeLog.add(s.remarks, said)
 	for again in 2:

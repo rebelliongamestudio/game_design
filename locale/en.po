@@ -2670,13 +2670,13 @@ msgid "council.template.deed_battle_lost_marshal.any.1.text"
 msgstr "I still have the roll from {place}. {dead} of the names have a line through them."
 
 msgid "council.template.deed_battle_lost_steward.any.0.text"
-msgstr "{dead} men never came back from {place}. You will see it when the fields are ploughed."
+msgstr "{dead} men never came back from {place}. You can see it when the fields are ploughed."
 
 msgid "council.template.deed_battle_lost_steward.any.1.text"
 msgstr "Some who fell at {place} still owe dues in my books. I have not struck them out."
 
 msgid "council.template.deed_battle_won_marshal.any.0.text"
-msgstr "The men are still willing to march. They won once, at {place}, and they tell it to every recruit."
+msgstr "The old soldiers still tell every recruit about {place}."
 
 msgid "council.template.deed_battle_won_marshal.any.1.text"
 msgstr "Put a man who was at {place} in the ranks, and the recruits beside him stand up straight."
@@ -2721,10 +2721,10 @@ msgid "council.template.deed_land_lost_steward.any.0.text"
 msgstr "The pages for {place} are blank. I have not torn them out."
 
 msgid "council.template.deed_wax_stopped_chaplain.any.0.text"
-msgstr "The monastery burns lamp oil this year."
+msgstr "One of the seventeen monasteries burns lamp oil now. Nobody has written to say which."
 
 msgid "council.template.deed_wax_stopped_steward.any.0.text"
-msgstr "The monastery sent nobody for its wax money this year."
+msgstr "The carter came to ask about the wax. I told him there was nothing to load."
 
 msgid "council.template.event_c0_01_hear.any.0.text"
 msgstr "One by one the offices speak, and the last of them speaks longer than he meant to. Lord Malvern does not say well done, but he sits back."

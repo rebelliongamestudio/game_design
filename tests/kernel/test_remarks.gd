@@ -31,9 +31,9 @@ func __month(tick: int, seats: Array[String] = ALL) -> Change.Entry:
 	var report := TickReport.new()
 	report.tick = tick
 	report.concerns = seats.map(func(seat: String) -> Dictionary: return {"seat": seat})
-	var before := s.remarks.size()
 	Remarks.settle_month(data, s, report)
-	return s.remarks.back() if s.remarks.size() > before else null
+	s.heard_all = true   # the king hears them all
+	return s.remarks.back() if not s.remarks.is_empty() and s.remarks.back().tick == tick else null
 
 
 func test_a_deed_is_spoken_of_after_half_a_year_and_for_two() -> void:
@@ -49,7 +49,7 @@ func test_the_words_name_the_place_and_the_dead() -> void:
 	TestDeeds.report(s, 1, false, 410)
 	var said := __month(10)
 	assert_eq(said.source, String(s.council["marshal"]))
-	assert_eq(said.reason, Remarks.of(s, 10, said.source))
+	assert_eq(said.reason, Remarks.of(data, s, 10, said.source))
 	var words := Words.text(data, s, said.reason)
 	assert_string_contains(words, TestDeeds.FIELD)
 	assert_string_contains(words, "410")
@@ -169,3 +169,27 @@ func test_every_line_fills_in_both_languages() -> void:
 			assert_false(String(said[locale]).contains("{"), said[locale])
 		assert_ne(said["en"], said["zh"], "worded in Chinese")
 	assert_eq(spoken.size(), params.size(), "every kind of deed has a line")
+
+
+## A line the king did not hear was not said: it comes again, and nobody has to rest from it.
+func test_a_remark_nobody_heard_is_not_used_up() -> void:
+	TestDeeds.report(s, 1, false, 410)
+	var first := __month(10, ["marshal"])
+	s.heard_all = false
+	s.heard_ids.assign(["char_steward"])
+	var again := __month(11, ["marshal"])
+	assert_eq(s.remarks.size(), 1)
+	assert_eq(again.reason, first.reason)
+	s.heard_all = false
+	s.heard_ids.assign([again.source])
+	assert_null(__month(12, ["marshal"]), "heard, so the court rests")
+	assert_eq(s.remarks.size(), 1)
+
+
+## The month began with a word about a prisoner, and the king opens the cell before he hears it.
+func test_a_remark_that_is_true_no_longer_is_not_made() -> void:
+	Punishments.carry_out(data, s, TestDeeds.ANSEL, {"mode": Punishments.IMPRISON})
+	var said := __month(10, ["spymaster"])
+	assert_eq(Remarks.of(data, s, 10, said.source), said.reason)
+	Punishments.set_free(data, s, TestDeeds.ANSEL)
+	assert_eq(Remarks.of(data, s, 10, said.source), "")

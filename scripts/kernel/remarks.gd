@@ -12,6 +12,7 @@ const __SUCCESSOR := "own_seat"
 ## Chooses the remark of the month that begins and writes it down: about the largest deed that is
 ## neither too fresh nor too old, one nobody has spoken of before any other, by somebody who has a matter to bring this month.
 static func settle_month(repo: DataRepository, state: GameState, report: TickReport) -> void:
+	__forget_unheard(state)
 	if not state.remarks.is_empty() and state.tick - state.remarks.back().tick < int(repo.bal("deed_rest_months")):
 		return
 	var seats := __with_a_matter(repo, state, report)
@@ -43,12 +44,24 @@ static func __is_told(repo: DataRepository, state: GameState, deed: Deeds.Deed, 
 	return false
 
 
-## What `who` adds to their matter in the month `tick`, a message; "" for nothing.
-static func of(state: GameState, tick: int, who: String) -> Variant:
+## What `who` adds to their matter in the month `tick`, a message; "" for nothing, and once the deed
+## holds no longer (Deeds.standing).
+static func of(repo: DataRepository, state: GameState, tick: int, who: String) -> Variant:
 	for entry in state.remarks:
-		if entry.tick == tick and entry.source == who:
+		if entry.tick == tick and entry.source == who \
+				and Deeds.standing(repo, state).any(func(deed: Deeds.Deed) -> bool: return deed.id == entry.about):
 			return entry.reason
 	return ""
+
+
+## The remark of the month that ends was never made when the king did not hear its speaker: the line,
+## the deed and the court's rest are as they were. Asked before the new month forgets who was heard.
+static func __forget_unheard(state: GameState) -> void:
+	if state.remarks.is_empty():
+		return
+	var last: Change.Entry = state.remarks.back()
+	if last.tick == state.tick - 1 and not state.heard_all and not last.source in state.heard_ids:
+		state.remarks.pop_back()
 
 
 ## The filled seats that speak this month, in the seats' order: with a concern, or an order to

@@ -199,6 +199,8 @@ func __reign(king: String, months: int, out: Dictionary) -> String:
 		if month == rising and __state().revolt == null:
 			player.run(&"fixture", [func(live: GameState) -> void: __rose = KingRevolt.rise(repo, live, nudge)])
 		__answer(rules)
+		if __state().day == 2:   # he hears his whole council every month
+			player.run(&"mark_matters_heard", [[], true])
 		__rule(rules)
 		var before := __figures()
 		var day := player.play_day()

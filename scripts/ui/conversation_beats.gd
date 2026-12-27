@@ -112,7 +112,7 @@ static func build(report: TickReport, state: GameState, data: DataRepository) ->
 	for seat in state.council:   # seat order = insertion order (deterministic)
 		var id: String = state.council[seat]
 		if per_minister.has(id):
-			var remark: Variant = Remarks.of(state, report.tick, id)
+			var remark: Variant = Remarks.of(data, state, report.tick, id)
 			if not Msg.is_blank(remark):   # a word about what the king once did, behind the matter
 				(per_minister[id].text as Array).append(remark)
 			beats.append(per_minister[id])

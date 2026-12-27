@@ -138,11 +138,11 @@ Months after the king did something, a councillor who comes to him about somethi
 
 - **When.** At the month's close, 6 to 24 months after the deed, at most once in 3 months across the whole council, and a deed at most twice, each time by somebody else.
 - **By whom.** Only a councillor who has a matter that month: a concern, or an order to propose that answers one. If nobody has, nothing is said.
-- **Which.** One nobody has spoken of yet before any other; of those the largest first, then the newest: a battle weighs its dead, everything else a fixed number of them. A battle with fewer than 60 dead is no deed. No random number decides anything.
-- **Only what is so.** The king must have a report of the battle, and names and numbers come from it. A town won back is no longer spoken of as lost, nor somebody let go as a prisoner.
+- **Which.** One nobody has spoken of yet before any other; of those the largest first, then the newest: a battle weighs its dead, everything else a fixed number of them. A battle with fewer than 60 dead is no deed: of a lost one the crown's own dead count, of a won one both sides'. No random number decides anything.
+- **Only what is so.** The king must have a report of the battle, and names and numbers come from it. A town won back is no longer spoken of as lost, nor somebody let go as a prisoner, not even later in the month that chose the line.
 - **The words** are written by hand, one sentence each, without a judgement of the king: the rows `deed_<kind>_<seat>` of `data/council/templates.csv`. A line is said once in a reign; when there is no new one, nobody speaks. A new line for a deed is a new row. A new fact of the story becomes a deed when it has a row under its flag's name.
 
-What was said, when and by whom is saved (`GameState.remarks`). The numbers are the `deed_*` rows of `data/council/balance.csv`.
+What was said, when and by whom is saved (`GameState.remarks`). A line whose speaker the king did not hear that month was not said: it may come again, and the three months do not run. The numbers are the `deed_*` rows of `data/council/balance.csv`.
 
 ## Scaffolding decay
 

@@ -69,8 +69,23 @@ func test_a_skirmish_and_a_battle_nobody_won_are_no_deed() -> void:
 
 
 func test_a_battle_without_a_report_is_not_known() -> void:
-	s.battle_records["4"] = BattleRecord.new()
+	var record := BattleRecord.new()
+	record.battle_id = 4
+	record.end_day = s.absolute_day()
+	record.outcome = BattleRecord.Outcome.new("", "att")
+	record.personnel.def.dead = 400
+	var unit := BattleRecord.Participant.new()
+	unit.side = "def"
+	unit.realm = data.resolve_realm("player_realm")
+	record.participants.append(unit)
+	s.battle_records["4"] = record
 	assert_eq(__kinds(), [])
+
+
+func test_two_reports_of_a_battle_are_one_deed() -> void:
+	report(s, 1, false, 410)
+	report(s, 1, false, 410)
+	assert_eq(__kinds(), [Deeds.BATTLE_LOST])
 
 
 func test_a_town_lost_is_a_deed_until_it_is_won_back() -> void:
@@ -125,6 +140,11 @@ func test_an_exile_leaves_an_empty_seat() -> void:
 	Punishments.carry_out(data, s, ANSEL, {"mode": Punishments.EXILE})
 	assert_eq(__kinds(), [Deeds.EXILED])
 	assert_eq(Deeds.standing(data, s)[0].seat, "chaplain")
+	var dead := s.copy()
+	EventEffects.apply("die:%s:a fever" % ANSEL, dead, data)
+	assert_eq(Deeds.standing(data, dead).size(), 0, "the dead write no letters")
+	EventEffects.apply("return_court:%s:called home" % ANSEL, s, data)
+	assert_eq(__kinds(), [])
 
 
 ## Only a fact somebody has a line about, and only the first time it is set down.
