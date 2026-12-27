@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://x10wk6i843n2"]
 
+[ext_resource type="Script" path="res://scripts/ui/talk_page.gd" id="21_page"]
 [ext_resource type="Script" uid="uid://bjfj0a5io4f7y" path="res://scripts/ui/conversation_scene.gd" id="1_crqts"]
 [ext_resource type="Script" uid="uid://gl63edwhrq2g" path="res://scripts/ui/table/war_table_backdrop.gd" id="2_ymyfy"]
 [ext_resource type="Texture2D" uid="uid://dk1auxeop02pm" path="res://assets/2D/ui/war_table/table_oak.jpg" id="3_qmdin"]
@@ -16,7 +17,6 @@
 [ext_resource type="Script" uid="uid://d3hbtwaqgtjpc" path="res://scripts/ui/map/army_order_menu.gd" id="17_gqhc3"]
 [ext_resource type="Script" uid="uid://dq7am4164rjll" path="res://scripts/ui/map/spy_order_menu.gd" id="18_2l08m"]
 [ext_resource type="PackedScene" uid="uid://rkch67nhd00f" path="res://scenes/war_table/council_seal.tscn" id="19_wq8a6"]
-[ext_resource type="Script" uid="uid://d2hqhn80nix8s" path="res://scripts/ui/scroll_fade.gd" id="21_fade"]
 
 [sub_resource type="Gradient" id="Gradient_tdim"]
 offsets = PackedFloat32Array(0, 0.42, 1)
@@ -58,7 +58,8 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_crqts")
 sheet_height = 224.0
-event_sheet_height = 300.0
+event_sheet_height = 440.0
+waiting_sheet_height = 300.0
 sheet_width = 950.0
 sheet_margin = 10.0
 narration_left_frame = NodePath("AudienceLayer/Stage/Above/NarrationLeftFrame")
@@ -143,6 +144,7 @@ mouse_filter = 2
 [node name="Figure" type="AspectRatioContainer" parent="AudienceLayer/Stage/Above" unique_id=735091587]
 unique_name_in_owner = true
 editor_description = "The speaker, head to waist (SpeakerDossier.fill_figure), standing behind the sheet: its foot runs under the sheet's top edge, so the cut never shows. No frame."
+custom_minimum_size = Vector2(320, 269)
 layout_mode = 1
 anchor_bottom = 1.0
 offset_left = 18.0
@@ -296,13 +298,25 @@ mouse_filter = 0
 theme_type_variation = &"TalkOpinion"
 horizontal_alignment = 2
 
-[node name="SpeechScroll" type="ScrollContainer" parent="AudienceLayer/Stage/TalkSheet/SheetRow/WordsSide" unique_id=750269945]
+[node name="TalkPage" type="Container" parent="AudienceLayer/Stage/TalkSheet/SheetRow/WordsSide" node_paths=PackedStringArray("scroll", "words", "more", "still")]
+unique_name_in_owner = true
+editor_description = "The words, in the room the sheet leaves them (TalkPage): whole lines only, and under them the mark that they go on."
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("21_page")
+scroll = NodePath("SpeechScroll")
+words = NodePath("SpeechScroll/SpeechLabel")
+more = NodePath("ReadOn")
+still = NodePath("Still")
+
+[node name="SpeechScroll" type="ScrollContainer" parent="AudienceLayer/Stage/TalkSheet/SheetRow/WordsSide/TalkPage" unique_id=750269945]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="SpeechLabel" type="RichTextLabel" parent="AudienceLayer/Stage/TalkSheet/SheetRow/WordsSide/SpeechScroll" unique_id=406217690]
+[node name="SpeechLabel" type="RichTextLabel" parent="AudienceLayer/Stage/TalkSheet/SheetRow/WordsSide/TalkPage/SpeechScroll" unique_id=406217690]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -310,6 +324,25 @@ theme_type_variation = &"TalkSpeech"
 bbcode_enabled = true
 fit_content = true
 scroll_active = false
+
+[node name="ReadOn" type="Button" parent="AudienceLayer/Stage/TalkSheet/SheetRow/WordsSide/TalkPage"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+tooltip_text = "The words go on below"
+focus_mode = 0
+theme_type_variation = &"TalkReadOn"
+text = "Read on"
+
+[node name="Point" type="Polygon2D" parent="AudienceLayer/Stage/TalkSheet/SheetRow/WordsSide/TalkPage/ReadOn"]
+position = Vector2(10, 12)
+color = Color(0.47843137, 0.10980392, 0.09019608, 1)
+antialiased = true
+polygon = PackedVector2Array(-5, -3, 5, -3, 0, 4)
+
+[node name="Still" type="Timer" parent="AudienceLayer/Stage/TalkSheet/SheetRow/WordsSide/TalkPage"]
+wait_time = 0.15
+one_shot = true
 
 [node name="TalkRow" type="HBoxContainer" parent="AudienceLayer/Stage/TalkSheet/SheetRow/WordsSide" unique_id=1998169497]
 unique_name_in_owner = true
@@ -365,15 +398,6 @@ offset_bottom = 24.0
 mouse_filter = 2
 theme_type_variation = &"TalkMark"
 text = "¶"
-
-[node name="SpeechFade" type="Control" parent="AudienceLayer" unique_id=771204837 node_paths=PackedStringArray("scroll")]
-editor_description = "The sign that the words go on below: the foot of SpeechScroll fades into the page. It lies over the talk box and is placed each frame."
-layout_mode = 3
-anchors_preset = 0
-mouse_filter = 2
-script = ExtResource("21_fade")
-scroll = NodePath("../Stage/TalkSheet/SheetRow/WordsSide/SpeechScroll")
-metadata/paper_ground = Color(0.8745098, 0.8, 0.6509804, 1)
 
 [node name="MinisterPanel" type="PanelContainer" parent="." unique_id=1501378524]
 unique_name_in_owner = true

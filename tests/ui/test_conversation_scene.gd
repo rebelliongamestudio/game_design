@@ -352,7 +352,7 @@ func test_long_event_content_scrolls_inside_fixed_box() -> void:
 	assert_almost_eq(box.size.y, c.event_sheet_height, 1.0, "and scrolls from there on")
 	c.speech_scroll().scroll_vertical = 0
 	await wait_process_frames(2)
-	assert_true((c.find_child("SpeechFade", true, false) as ScrollFade).visible, "whose foot shows that more lies below")
+	assert_true((c.get_node("%ReadOn") as Button).is_visible_in_tree(), "and a mark under the words says that there are more")
 	assert_not_null(c.speech_scroll(), "and its prose scrolls on it")
 	# (the figure's art is test_one_portrait_per_beat_and_continue_advances')
 

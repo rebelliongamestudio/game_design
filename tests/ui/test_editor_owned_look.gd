@@ -62,8 +62,8 @@ const CODE_OWNED := {
 	"AudienceLayer/Stage": ["offset_left", "offset_right"],
 	"AudienceLayer/Stage/TalkSheet": ["custom_minimum_size"],
 	"AudienceLayer/Stage/TalkSheet/SheetRow/WordsSide/NameRow/SeatRow/OpinionLine": ["theme_type_variation"],
-	# the fade at the foot of the words is placed each frame (ScrollFade)
-	"AudienceLayer/SpeechFade": ["offset_left", "offset_top", "offset_right", "offset_bottom"],
+	# the words end so that their last turn begins with a whole line (TalkPage)
+	"AudienceLayer/Stage/TalkSheet/SheetRow/WordsSide/TalkPage/SpeechScroll/SpeechLabel": ["custom_minimum_size"],
 	# the person card's opinion is good / bad by its sign (SpeakerDossier)
 	"MinisterPanel/MVBox/PersonCard/DossierHead/OpinionRow/OpinionValue": ["theme_override_colors/font_color"],
 	# the crown's arms and the house's colour are the live house's

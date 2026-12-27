@@ -26423,6 +26423,12 @@ msgstr "Wave them on"
 msgid "ui.scene.screens.conversation.audiencelayer.stage.talksheet.sheetrow.wordsside.namerow.nameline.tooltip_text"
 msgstr "Their record, in the left column"
 
+msgid "ui.scene.screens.conversation.audiencelayer.stage.talksheet.sheetrow.wordsside.talkpage.readon.text"
+msgstr "Read on"
+
+msgid "ui.scene.screens.conversation.audiencelayer.stage.talksheet.sheetrow.wordsside.talkpage.readon.tooltip_text"
+msgstr "The words go on below"
+
 msgid "ui.scene.screens.conversation.audiencelayer.stage.talksheet.sheetrow.wordsside.talkrow.freetext.placeholder_text"
 msgstr "Speak your mind..."
 
