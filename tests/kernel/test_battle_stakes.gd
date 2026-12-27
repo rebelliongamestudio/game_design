@@ -99,6 +99,7 @@ func test_the_battles_beginning_stands_before_the_stakes() -> void:
 	var f := Scenario.formed()
 	var codes := {"battle_id": f.battle.id, "att": f.battle.att.codes(), "def": f.battle.def.codes(), "town": "", "place_x_m": 0, "place_y_m": 0}
 	var events: Array = [codes.merged({"kind": "start"}), codes.merged({"kind": "join", "code": f.battle.def.codes()[0], "side": "def"}),
-		codes.merged({"kind": "rite", "rite": "pray", "man": "", "effects": []})]
+		codes.merged({"kind": "rite", "rite": "pray", "man": "", "effects": []}),   # the day has the rite as it is answered, the duel after
+		_duel({"refused_by": "att"}, []).merged(codes, true)]
 	var keys := MissiveWriter.battle_report(f.repo, f.state, events).facts.map(func(fact: Missive.Fact) -> String: return Msg.key_of(fact.told()))
-	assert_eq(keys, ["letter.battle.battle_start", "letter.battle.rite_pray", "letter.battle.battle_join_def"])
+	assert_eq(keys, ["letter.battle.battle_start", "letter.battle.duel_refused_crown", "letter.battle.rite_pray", "letter.battle.battle_join_def"])

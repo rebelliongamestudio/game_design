@@ -315,12 +315,14 @@ static func battle_report(repo: DataRepository, state: GameState, events: Array)
 		MissiveLog.letter_words("battle_title", {"place": battle_place(repo, state, head)}), facts)
 
 
-## `events` with what the king staked before the lines met, and what came of it, told first: only a
-## battle's beginning stands before it.
+## `events` with what the king staked before the lines met, and what came of it, told first, the duel before
+## the rite that follows it: only a battle's beginning stands before them.
 static func __stakes_first(events: Array) -> Array:
 	var begun := events.filter(func(e: Dictionary) -> bool: return e["kind"] == "start")
 	var staked := events.filter(BattleStakes.is_stake)
-	return begun + staked + events.filter(func(e: Dictionary) -> bool: return not e in begun and not e in staked)
+	var duels := staked.filter(func(e: Dictionary) -> bool: return e["kind"] == BattleStakes.DUEL)
+	var rites := staked.filter(func(e: Dictionary) -> bool: return e["kind"] != BattleStakes.DUEL)
+	return begun + duels + rites + events.filter(func(e: Dictionary) -> bool: return not e in begun and not e in staked)
 
 
 ## The courier carries the authored battle facts, not a second empty report.
