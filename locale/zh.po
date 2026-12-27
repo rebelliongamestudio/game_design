@@ -5387,7 +5387,7 @@ msgid "data.book.armour.rule"
 msgstr "士兵身上穿的，征召时一次付清。人没了，甲还在。部队折了人，头一批补进去的新兵就穿剩下的那些，所以补满一支老部队，比新拉一支便宜。"
 
 msgid "data.book.armour.title"
-msgstr "铠甲"
+msgstr "盔甲"
 
 msgid "data.book.artillery.history"
 msgstr "爱丁堡城堡里的大炮“蒙斯·梅格”重六吨，能把 150 公斤的石弹打出 3.2 公里。拖它的牛，一天走不了 5 公里。"
@@ -5804,7 +5804,7 @@ msgid "data.book.volley.title"
 msgstr "齐射"
 
 msgid "data.book.vows.history"
-msgstr "1454 年，勃艮第公爵在里尔设宴，他的骑士们对着一只野鸡发誓要去参加十字军。有人发誓星期六不睡床，有人发誓星期五不吃肉。还有一位要光着右臂上阵，公爵没有准。"
+msgstr "1454 年，菲利普公爵在里尔设宴，他的骑士们对着一只野鸡发誓要去参加十字军。有人发誓星期六不睡床，有人发誓星期五不吃肉。还有一位要光着右臂上阵，公爵没有准。"
 
 msgid "data.book.vows.lines"
 msgstr "骑士风尚高到能约束你时：骑兵和步兵 {knights_figure_tenths}%，弓兵和火炮 {bows_figure_tenths}%"
