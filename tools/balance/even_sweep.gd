@@ -167,7 +167,7 @@ func __field(mix: String, crown: String, seed_value: int) -> GameState:
 	var west := 1 if "--turned" in __args else -1
 	__stand(state, ours, MIXES[mix], west, crown == "att", MEN, int(__option("--morale", str(MORALE))))
 	for code: String in ours:
-		Regiment.edit_of(state, code).training = int(__option("--training", __repo.bal("army_start_training")))
+		Regiment.edit_of(state, code).training = int(__option("--training", str(__repo.bal("army_start_training"))))
 	Regiment.edit_of(state, ours[0]).morale = int(__option("--first-morale", __option("--morale", str(MORALE))))
 	__stand(state, foes, MIXES[mix], -west, crown == "def", int(__option("--foe-men", str(MEN))), MORALE)
 	for code: String in foes:

@@ -51,7 +51,7 @@ func test_effects_and_triggers_parse() -> void:
 			if op == "":
 				continue
 			var head := op.split(":")[0]
-			assert_true(head in ["metric", "gold", "opinion", "schedule", "flag", "promise", "law", "world", "loan", "decree", "faction_commit"],
+			assert_true(head in ["metric", "gold", "opinion", "schedule", "flag", "promise", "law", "world", "training", "loan", "decree", "faction_commit"],
 				"unknown op '%s' in %s/%s" % [head, c.event_id, c.choice_id])
 
 ## The prologue is 36 months. An event of its second or third year does not come again in it;

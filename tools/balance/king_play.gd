@@ -384,7 +384,7 @@ func __read_bond() -> void:
 	var branch: String = page.bond.branches[0]
 	var figures := Bond.figures_for(__state(), branch)
 	for line in Bond.lines(repo, __state(), branch):
-		if not line.holds(__state(), figures):
+		if not line.holds(__state(), repo, figures):
 			__missed.append(line.metric)
 
 

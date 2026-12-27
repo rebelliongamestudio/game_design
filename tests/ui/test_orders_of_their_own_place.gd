@@ -319,6 +319,6 @@ func test_the_places_speak_chinese() -> void:
 	TranslationServer.set_locale("zh")
 	var menu := __army_menu()
 	menu.open_for(__crowns_regiment(), Vector2.ZERO)
-	assert_eq(menu.get_item_text(menu.get_item_index(ArmyOrderMenu.DRILL)), "操练全军 · 40金，20 战略物资")
+	assert_eq(menu.get_item_text(menu.get_item_index(ArmyOrderMenu.DRILL)), "操练全军 · %s金，20 战略物资" % Msg.grouped(ArmyTraining.price(__data(), __state())))
 	var seal := __seal()
 	assert_string_contains(seal._get_tooltip(seal.mini_centres()[seal.council_ids().size()]), "空着")
