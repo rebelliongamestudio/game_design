@@ -29,6 +29,13 @@ const INQUIRY := "inquiry"
 ## pushes it off (missive_keep_border), since it is also how the watch knows whom it has told of.
 const BORDER := "border_crossed"
 const BORDER_KINDS := [BORDER]
+## A choice of what the realm learns stands open, and a thing is mastered (Learnings): their button opens the
+## page LEARNING.
+const LEARNING_OPEN := "learning_open"
+const LEARNED := "learned"
+const LEARNING_KINDS := [LEARNING_OPEN, LEARNED]
+## Told on the news bar too, by their titles, the day they come.
+const NEWS_KINDS := [BORDER, LEARNING_OPEN, LEARNED]
 
 
 ## Which cap a kind of letter counts against: "supply", "battle", "law",
@@ -121,9 +128,23 @@ static func unread(state: GameState) -> int:
 	return state.missives.filter(func(m: Missive) -> bool: return not m.opened).size()
 
 
+## The letter the desk opens on: the newest that the king has not opened, a receipt of his own orders only
+## when nothing else is unopened; null when he has opened them all.
+static func first_unread(state: GameState) -> Missive:
+	var best: Missive = null
+	for m in state.missives:
+		if m.opened:
+			continue
+		var tells_news := not m.kind in RECEIPT_KINDS
+		if best == null or tells_news and best.kind in RECEIPT_KINDS \
+				or tells_news == not best.kind in RECEIPT_KINDS and m.id > best.id:
+			best = m
+	return best
+
+
 ## The letters the player has not yet SEEN: ids above
 ## GameState.missives_seen_id not marked `seen` one by one. The MISSIVE
-## tab's count; `opened` is the note's own gold edge, apart.
+## tab's count; `opened` is the note's own seal, apart.
 static func unseen(state: GameState) -> int:
 	return state.missives.filter(func(m: Missive) -> bool:
 		return m.id > state.missives_seen_id and not m.seen).size()

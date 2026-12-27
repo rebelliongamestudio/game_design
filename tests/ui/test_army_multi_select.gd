@@ -337,7 +337,10 @@ func test_one_march_sends_a_courier_to_each() -> void:
 	autofree(panel)   # made beside the menu, a child of this test
 	panel.select_supply("")   # the march alone is charged here (the default supply town is its own order)
 	var shown := v.aim.places.duplicate()
+	watch_signals(session)
 	panel.confirm_button().pressed.emit()
+	var label := func(code: String) -> String: return Units.label_of(session.kernel.data, code, session.kernel.state)
+	assert_eq(_news(session), ["Couriers will ride for %s and %s when time runs." % [label.call(a), label.call(b)]], "one order, one line")
 	var marches: Array = []
 	for c in session.kernel.state.couriers:
 		if c.march_order() is CourierOrder.March:

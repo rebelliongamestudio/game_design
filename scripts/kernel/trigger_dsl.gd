@@ -222,6 +222,10 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 			push_error("TriggerDsl: no such end of a revolt: " + c)
 			return false
 		return Revolts.stands(state, war[0], war[1], int(war[2]) if war.size() > 2 else 0)
+	if c.begins_with("revolt_due="):
+		# revolt_due=<won|lost> — the war still fought ends so tonight, as things stand
+		var due := Revolts.due_end(data, state)
+		return due != null and due.verdict == c.substr(11)
 	if c == "rebels_in_arms":
 		return Revolts.is_in_arms(data, state)
 	if c == "rebels_beaten":

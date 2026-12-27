@@ -33,6 +33,9 @@ signal news_published(said: Dictionary)
 signal menu_requested
 ## The TopBar's Crown asks for the realm's card in the facts column.
 signal realm_card_requested
+## The way to the player's own realm's page, where his own gold goes to the treasury (ShellTools.show_own_page): what a
+## refusal that names his purse offers (Purses.own_would_do).
+signal own_page_requested
 ## An army's order menu asks for its regiment's battle view; ShellBattles opens it.
 signal battle_view_requested(regiment: String)
 
@@ -344,6 +347,11 @@ func __forget_debate(day: int) -> void:
 func use_client_for_tests(fake: Node) -> void:
 	__voice.use_client(fake)
 
+## Whether anybody can read what the player types: without a key for the model nobody can.
+func has_model() -> bool:
+	return __voice.has_model()
+
+
 ## A typed order: ONE model call (invariant 8). The words heard and the
 ## model's answer go to the kernel as commands (`hear`, `apply_order`).
 ## `speaker_hint`: the character the player faces; `audience`: everyone the
@@ -365,7 +373,7 @@ func submit_free_text(text: String, cb: Callable, speaker_hint: String = "",
 	var event_id := PendingEvent.id_of(kernel.state.pending_event)
 	__voice.voicer().order(text, speaker, kernel.state, kernel.data,
 		func(answer: CourtAnswer) -> void:
-			if answer.error != "":
+			if not Msg.is_ok(answer.error):
 				cb.call(OrderReply.none(answer.error))
 				return
 			var result := OrderReply.new()

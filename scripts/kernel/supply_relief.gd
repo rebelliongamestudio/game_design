@@ -35,13 +35,32 @@ class Bound:
 	var km := 0
 
 
-## One search for the towns that take over from `from`. A road costs far more than all else here, so each is
-## looked for once, and only when its town may still be the best.
+## A town the search is trying: its roads first, then what each regiment takes of its stores.
+class Trial:
+	extends RefCounted
+	var share := Share.new()
+	var away: Dictionary[String, int] = {}  ## regiment -> km: by road once it is looked for, till then as the crow flies
+	var most := 0  ## how many of them the stores can feed at the most
+	var roads: Array[String] = []  ## still to look for
+	var able: Array[String] = []  ## still to be fed
+	var units := 0  ## what the share takes in a month
+
+
+## One search for the towns that take over from `from`. A road costs far more than all else here, and what is
+## lost on it the most of that: each is looked for once, and only while its town may still be the best.
+## `step` does at most one road's worth, so that a screen can spread it over its frames.
 class Search:
 	extends RefCounted
 	const TOO_FAR := -1
 	const CUT := -2
 
+	## Whole once `step` has said so.
+	var plan := Plan.new()
+	var __waiting: Array[String] = []
+	var __asked: Array[Bound] = []  ## the towns of this round still to try, the most promising first
+	var __found: Share  ## the best of this round so far
+	var __trial: Trial  ## the town being tried
+	var __round := false
 	var __repo: DataRepository
 	var __state: GameState
 	var __foes: SupplyLines.Foes
@@ -49,11 +68,16 @@ class Search:
 	var __pledged: Dictionary[String, int] = {}  ## what the lines take from each town in a month
 	var __rate: Dictionary[String, int] = {}  ## the load each regiment's line has
 	var __least: Dictionary[String, int] = {}  ## what any town sends him in a month at the least: the road takes nothing
-	var __sent: Dictionary[String, Dictionary] = {}  ## town -> regiment -> what it sends him in a month, by an open road
+	var __sent: Dictionary[String, Dictionary] = {}  ## town -> regiment -> what it sends him in a month, by an open road (`__month`)
+	var __open: Dictionary[String, Dictionary] = {}  ## town -> regiment -> the open road
 	var __away: Dictionary[String, Dictionary] = {}  ## town -> regiment -> km as the crow flies, of those the wagons might reach
 	var __km: Dictionary[String, Dictionary] = {}  ## town -> regiment -> km by road, TOO_FAR or CUT; the roads looked for
 
-	func _init(repo: DataRepository, state: GameState, from: String, regiments: Array[String]) -> void:
+	func _init(repo: DataRepository, state: GameState, from: String) -> void:
+		plan.from = from
+		__waiting = SupplyRelief.fed_by(repo, state, from)
+		if __waiting.is_empty():
+			return
 		__repo = repo
 		__state = state
 		__pledged = SupplyRelief.pledged(repo, state, from)
@@ -66,7 +90,8 @@ class Search:
 				__away[town] = {}
 				__km[town] = {}
 				__sent[town] = {}
-		for code in regiments:
+				__open[town] = {}
+		for code in __waiting:
 			__rate[code] = SupplyLines.line(state, code).rate
 			__least[code] = SupplyLines.month_sent(repo, state, code, __rate[code], 0)
 			var at := Units.position_of(repo, state, Units.row(repo, code, state))
@@ -76,35 +101,94 @@ class Search:
 				if km <= most and not SupplyLines.is_ahead(repo, rear, at, px):
 					__away[town][code] = km
 
-	## The town that can feed the most of `waiting`, of two the nearer to them by road; null when none can feed one.
-	func best(waiting: Array[String]) -> Share:
-		var asked: Array[Bound] = []
+	## Does a little more; true when `plan` is whole. In each round the town that can feed the most of those still
+	## waiting takes over from the rest, of two the nearer to them by road.
+	func step() -> bool:
+		if __trial != null:
+			__try_on()
+		elif __waiting.is_empty():
+			return true
+		elif not __round:
+			__begin_round()
+		else:
+			while __trial == null and not __asked.is_empty():
+				var most: Bound = __asked.pop_front()
+				if __beats(most.n, most.km, __found):
+					__trial = Trial.new()
+					__trial.share.town = most.town
+					__trial.away = __near(most.town, __waiting)
+					__trial.most = most.n
+					__trial.roads = __trial.away.keys()
+			if __trial == null:
+				return __end_round()
+		return false
+
+	func __begin_round() -> void:
+		__round = true
+		__found = null
 		for town in __towns:
-			var most := __at_most(town, waiting)
+			var most := __at_most(town, __waiting)
 			if most.n > 0:
-				asked.append(most)
-		asked.sort_custom(func(a: Bound, b: Bound) -> bool:
+				__asked.append(most)
+		__asked.sort_custom(func(a: Bound, b: Bound) -> bool:
 			if a.n != b.n:
 				return a.n > b.n
 			return a.km < b.km if a.km != b.km else a.town < b.town)
-		var found: Share = null
-		for most in asked:
-			if found != null and (most.n < found.regiments.size() or (most.n == found.regiments.size() and most.km >= found.km)):
-				continue
-			var share := __share(most.town, waiting)
-			if not share.regiments.is_empty() and (found == null or share.regiments.size() > found.regiments.size() \
-					or (share.regiments.size() == found.regiments.size() and share.km < found.km)):
-				found = share
-		return found
 
-	## `share`'s regiments draw on its town from now on.
-	func take(share: Share) -> void:
-		for code in share.regiments:
-			__pledged[share.town] = int(__pledged.get(share.town, 0)) + int(__sent[share.town][code])
+	## The best of the round takes over, and its regiments draw on it from now on; true when there was none.
+	func __end_round() -> bool:
+		__round = false
+		if __found == null:
+			plan.why = __why(__waiting)
+			plan.left = __waiting
+			return true
+		plan.shares.append(__found)
+		for code in __found.regiments:
+			__pledged[__found.town] = int(__pledged.get(__found.town, 0)) + int(__sent[__found.town][code])
+			__waiting.erase(code)
+		return false
 
-	## Why no town takes over the regiments `left`, whose roads `best` has all looked for: a road the king can clear
+	## The town being tried: a road more, then, the nearest first, a regiment more that its stores feed. It is left as
+	## soon as its roads show that it is no better than the best; with none found yet every road is looked for (`__why`).
+	func __try_on() -> void:
+		var town := __trial.share.town
+		if not __trial.roads.is_empty():
+			var code: String = __trial.roads.pop_front()
+			var km := __road(town, code)
+			if km >= 0:
+				__trial.away[code] = km
+			else:
+				__trial.away.erase(code)
+				__trial.most = __most_of(town, __trial.away.keys())
+			if __found != null and not __beats(__trial.most, __least_km(__trial.away, __trial.most), __found):
+				__trial = null
+			elif __trial.roads.is_empty():
+				__trial.able = __trial.away.keys()
+				__trial.able.sort_custom(func(a: String, b: String) -> bool:
+					return __km[town][a] < __km[town][b] if __km[town][a] != __km[town][b] else a < b)
+			return
+		var share := __trial.share
+		if not __trial.able.is_empty():
+			var code: String = __trial.able.pop_front()
+			if __holds(town, __trial.units + __least[code]) and __holds(town, __trial.units + __month(town, code)):
+				__trial.units += __month(town, code)
+				share.regiments.append(code)
+				share.km += int(__km[town][code])
+			return
+		share.days = TownStores.days_of_stock(__state, town, int(__pledged.get(town, 0)) + __trial.units)
+		if __beats(share.regiments.size(), share.km, __found):
+			__found = share
+		__trial = null
+
+	## Whether a town that feeds `n` regiments by roads of `km` together is better than `found` (null: any is).
+	func __beats(n: int, km: int, found: Share) -> bool:
+		if found == null or n != found.regiments.size():
+			return n > (0 if found == null else found.regiments.size())
+		return km < found.km
+
+	## Why no town takes over the regiments `left`, whose roads have all been looked for: a road the king can clear
 	## comes first, then stores he can fill, then that there is no other town.
-	func why(left: Array[String]) -> Dictionary:
+	func __why(left: Array[String]) -> Dictionary:
 		var cut := ""
 		var nearest := 0
 		for town in __towns:
@@ -124,38 +208,39 @@ class Search:
 		return TownStores.days_of_stock(__state, town, int(__pledged.get(town, 0)) + more) >= int(__repo.bal("supply_next_town_days"))
 
 	func __at_most(town: String, waiting: Array[String]) -> Bound:
-		var near := waiting.filter(func(code: String) -> bool: return __away[town].has(code))
-		var months: Array = near.map(func(code: String) -> int: return __least[code])
-		months.sort()
+		var away := __near(town, waiting)
 		var out := Bound.new()
 		out.town = town
+		out.n = __most_of(town, away.keys())
+		out.km = __least_km(away, out.n)
+		return out
+
+	## Those of `waiting` the wagons might reach from `town` -> km as the crow flies.
+	func __near(town: String, waiting: Array[String]) -> Dictionary[String, int]:
+		var out: Dictionary[String, int] = {}
+		for code in waiting:
+			if __away[town].has(code):
+				out[code] = __away[town][code]
+		return out
+
+	## How many of `codes` the stores feed at the most: the road takes nothing.
+	func __most_of(town: String, codes: Array[String]) -> int:
+		var months: Array = codes.map(func(code: String) -> int: return __least[code])
+		months.sort()
+		var n := 0
 		var units := 0
 		for month: int in months:
 			units += month
 			if not __holds(town, units):
 				break
-			out.n += 1
-		var away: Array = near.map(func(code: String) -> int: return __away[town][code])
-		away.sort()
-		for km: int in away.slice(0, out.n):
-			out.km += km
-		return out
+			n += 1
+		return n
 
-	## Those of `waiting` that `town` can feed by an open road, the nearest first.
-	func __share(town: String, waiting: Array[String]) -> Share:
-		var able := waiting.filter(func(code: String) -> bool: return __away[town].has(code) and __road(town, code) >= 0)
-		able.sort_custom(func(a: String, b: String) -> bool:
-			return __km[town][a] < __km[town][b] if __km[town][a] != __km[town][b] else a < b)
-		var out := Share.new()
-		out.town = town
-		var units := 0
-		for code: String in able:
-			if __holds(town, units + int(__sent[town][code])):
-				units += int(__sent[town][code])
-				out.regiments.append(code)
-				out.km += int(__km[town][code])
-		out.days = TownStores.days_of_stock(__state, town, int(__pledged.get(town, 0)) + units)
-		return out
+	## The shortest that the roads to `n` of those in `away` (regiment -> km) can be together.
+	func __least_km(away: Dictionary[String, int], n: int) -> int:
+		var kms := away.values()
+		kms.sort()
+		return kms.slice(0, n).reduce(func(sum: int, km: int) -> int: return sum + km, 0)
 
 	func __road(town: String, code: String) -> int:
 		if not __km[town].has(code):
@@ -170,10 +255,16 @@ class Search:
 						or not SupplyLines.cut_point(__repo, __state, road, __foes).is_empty():
 					km = CUT
 				else:
-					__sent[town][code] = SupplyLines.month_sent(__repo, __state, code, __rate[code],
-						SupplyRoad.along(__repo, __state, code, town, road).loss_permille)
+					__open[town][code] = road
 			__km[town][code] = km
 		return __km[town][code]
+
+	## What `town` sends `code` in a month by the open road that `__road` found.
+	func __month(town: String, code: String) -> int:
+		if not __sent[town].has(code):
+			__sent[town][code] = SupplyLines.month_sent(__repo, __state, code, __rate[code],
+				SupplyRoad.along(__repo, __state, code, town, __open[town][code]).loss_permille)
+		return __sent[town][code]
 
 
 ## Whether `town` can feed the lines that draw on it for fewer than supply_warn_town_days.
@@ -201,23 +292,10 @@ static func fed_by(repo: DataRepository, state: GameState, town: String) -> Arra
 ## Who takes over the regiments that draw on `from`: the nearest town that can feed them all for
 ## supply_next_town_days, else the one that can feed the most, and so on for the rest.
 static func plan(repo: DataRepository, state: GameState, from: String) -> Plan:
-	var out := Plan.new()
-	out.from = from
-	var waiting := fed_by(repo, state, from)
-	if waiting.is_empty():
-		return out
-	var search := Search.new(repo, state, from, waiting)
-	while not waiting.is_empty():
-		var share := search.best(waiting)
-		if share == null:
-			out.why = search.why(waiting)
-			break
-		out.shares.append(share)
-		search.take(share)
-		for code in share.regiments:
-			waiting.erase(code)
-	out.left = waiting
-	return out
+	var search := Search.new(repo, state, from)
+	while not search.step():
+		pass
+	return search.plan
 
 
 ## The order that sends a share's regiments to its town, unchecked.
@@ -251,7 +329,7 @@ static func refusal(repo: DataRepository, state: GameState, req: ActionRequest) 
 			return why
 	var gold := gold_of(repo, state, regiments)
 	if Purses.available_gold(state) < gold:
-		return Msg.make("order.refused.no_gold", {"action": repo.action_named(ORDER), "gold": gold})
+		return Purses.too_dear(state, gold, Msg.make("order.refused.no_gold", {"action": repo.action_named(ORDER), "gold": gold}))
 	return Msg.ok()
 
 

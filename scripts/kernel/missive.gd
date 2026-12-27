@@ -209,8 +209,8 @@ var facts: Array[Fact] = []
 ## The orders it offers, as they were written, saved as `actions`; never changed. A reader who checks
 ## them takes copies (MissiveBoard.orders_of).
 var orders: Array[OrderOffer] = []
-var opened := false  ## the king has had it on his desk
-var seen := false    ## he has seen it in its dialog, not on the board (GameState.missives_seen_id)
+var opened := false  ## the king has read it, on his desk or in its dialog
+var seen := false    ## he knows of it from its dialog, not from the board (GameState.missives_seen_id)
 var bond: Terms = null         ## a bond's page while the bond stands
 var supply: SupplyNews = null  ## a letter on supplies, deserters or plunder
 var battle: Fought = null      ## a report of one battle

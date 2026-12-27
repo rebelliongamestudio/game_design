@@ -31,6 +31,8 @@ var _body: VBoxContainer
 ## Emitted when what is written on the card grows or shrinks (the war table
 ## sizes the report's paper to it).
 signal content_resized
+## The king asks for the realm's page, where its orders are (RealmCards).
+signal page_requested
 
 func _enter_tree() -> void:
 	session = Session.of(self)
@@ -49,6 +51,7 @@ func _ready() -> void:
 	_scroll = $Scroll
 	_body = $Scroll/Body
 	_body.minimum_size_changed.connect(func() -> void: content_resized.emit())
+	(_body.get_node("Orders") as Button).pressed.connect(func() -> void: page_requested.emit())
 	_title = _body.get_node("Title")
 	_sub = _body.get_node("Sub")
 	var named_figures: bool = session.kernel.data != null and float(session.kernel.data.balance.get("ui_dimension_labels", 0.0)) > 0.0

@@ -110,6 +110,8 @@ var _group_off: Dictionary = {}
 var _supply_choice := ""
 var _supply_set := false   # the player chose the supply town (the list or a lit town): kept on a re-open
 var _supply_ok: Dictionary = {}
+## The confirm's rows as last worked out (_plan).
+var _loads: Array[MarchLoad] = []
 
 
 func _enter_tree() -> void:
@@ -322,7 +324,10 @@ func _open_confirm(at: Vector2) -> void:
 func _price() -> void:
 	if _panel == null or _aiming == "" or _pending.x < 0.0:
 		return
-	_panel.show_siege(ArmyOrderChecks.siege_row(session, _marching(), __town_at_end()) if drafting else {})
+	var who := ArmyOrderChecks.who_goes(session, drafting, _marching())
+	_panel.show_staying(ArmyOrderChecks.staying_words(session, who["staying"]) if _group.is_empty() and _marching().size() > 1 else "")
+	_panel.show_siege(ArmyOrderChecks.siege_row(session, __going(), __town_at_end(), drafting, _panel.chosen_carry(), _supply_choice))
+	_aim.days = __days_of(_panel.chosen_carry())
 	if drafting:
 		_panel.show_commit(ArmyOrderChecks.route_row(session, "commit_draft"))
 		return
@@ -338,9 +343,8 @@ func _price() -> void:
 ## can take the order, laid out again whenever the end, the way or the units change. The map draws them.
 func _lay_places() -> void:
 	var from := {}
-	for c: String in _marching():
-		if Msg.is_ok(ArmyOrderChecks.refusal(session, drafting, "ARMY_MARCH", c)):
-			from[c] = _pos_of(c)
+	for c: String in ArmyOrderChecks.who_goes(session, drafting, _marching())["going"]:
+		from[c] = _pos_of(c)
 	_aim.places = ArmyAbreast.places(session.kernel.data, session.kernel.state, from, _waypoints, _pending)
 
 
@@ -388,6 +392,7 @@ func confirm_panel() -> MarchConfirmPanel:
 		host.add_child(_panel)
 		_panel.confirmed.connect(func(_carry: int) -> void: _commit())
 		_panel.siege_chosen.connect(__besiege)
+		_panel.spy_chosen.connect(__send_spy)
 		_panel.waypoint_added.connect(_add_waypoint)
 		_panel.cancelled.connect(func() -> void: _withdraw(Msg.make("ui.map.army.march_given_up")))
 		_panel.carry_changed.connect(func(_d: int) -> void:
@@ -401,18 +406,19 @@ func confirm_panel() -> MarchConfirmPanel:
 ## The pending route's title, sub line and load rows (MarchLoad) — a fleet,
 ## which carries no train, has no rows and says its days in the sub line.
 func _plan() -> Dictionary:
-	var code := _aiming
+	var many := __going()
+	var code := _aiming if _aiming in many else String(many[0])
 	var reg := Units.row(session.kernel.data, code, session.kernel.state)
 	var naval := reg.is_naval
 	var rows: Array[MarchLoad] = []
 	if not naval:
 		rows = MarchLoad.of(session.kernel.data, session.kernel.state, code, _place_of(code), _waypoints)
-	var many := _marching()
 	if many.size() > 1:
 		var per := {}
 		for c: String in many:
 			per[c] = MarchLoad.of(session.kernel.data, session.kernel.state, c, _place_of(c), _wps_of(c))
 		rows = MarchLoad.together(per)
+	_loads = rows
 	var from := Units.position_of(session.kernel.data, session.kernel.state, reg)
 	var metres := 0.0
 	var curve := ArmyRoute.curve_px(session.kernel.data, from, _waypoints, _pending, naval)
@@ -431,6 +437,14 @@ func _plan() -> Dictionary:
 	var place: Variant = MapManors.field_label(session.kernel.data, session.kernel.state, __town_at_end(), MapCoords.pack_to_metres(session.kernel.data, _pending))
 	return {"title": Words.say(session.kernel.data, session.kernel.state, "ui.map.army.march_title", {"who": who, "place": place}),
 		"sub": sub, "rows": rows}
+
+
+## The days till the last of them arrives with the load of `carry` days, as its row says; 0 with no rows.
+func __days_of(carry: int) -> int:
+	for carried in _loads:
+		if carried.days == carry:
+			return carried.arrive
+	return 0
 
 
 func _add_waypoint_row() -> Dictionary:
@@ -472,8 +486,7 @@ func _on_chosen(id: int) -> void:
 		__drill()
 		return
 	if id >= FOE_BASE and id < FOE_BASE + _foe_rows.size():
-		for request: ActionRequest in _foe_rows[id - FOE_BASE]["requests"]:
-			_run(request)
+		__send((_foe_rows[id - FOE_BASE]["requests"] as Array).map(func(request: ActionRequest) -> Array: return [request]))
 		return
 	if id >= RATE_BASE and id < RATE_BASE + SupplyLines.RATES.size():
 		_send_supply(int(SupplyLines.RATES[id - RATE_BASE]))
@@ -588,16 +601,27 @@ func _commit() -> void:
 	_set_aim("")
 	for why: Dictionary in refused:
 		session.publish_news(why)
+	__send(sends)
+
+
+## Gives each regiment its orders, one of `sends`, and says in one breath what came of them.
+func __send(sends: Array) -> void:
+	var given: Array[ArmyOrderNews.Given] = []
 	for reqs: Array in sends:
-		var ok := true
-		for req: ActionRequest in reqs.slice(0, reqs.size() - 1):
-			var sent: OrderOutcome = await session.ask(&"try_execute", [req])   # the first sends the courier, the rest ride with him; the march's news follows
-			if not sent.ok:
-				session.publish_news(sent.error)
-				ok = false
-				break
-		if ok:
-			_run(reqs.back())
+		given.append(await __give(reqs))
+	for line in ArmyOrderNews.lines(session, given):
+		session.publish_news(line)
+
+
+## `reqs` one after another, up to the first that is refused; the last one given is what is told of. The
+## first sends the courier, the rest ride with him.
+func __give(reqs: Array) -> ArmyOrderNews.Given:
+	var last: ArmyOrderNews.Given = null
+	for req: ActionRequest in reqs:
+		last = ArmyOrderNews.Given.new(req, await session.ask(&"try_execute", [req]))
+		if not last.outcome.ok:
+			break
+	return last
 
 
 ## The aim is over and `drafts` stand on the table, each with the load and the supply town chosen
@@ -621,17 +645,31 @@ func __town_at_end() -> String:
 	return ArmyTerrain.town_at(session.kernel.data, _pending) if _pending.x >= 0.0 else ""
 
 
-## Besiege: a draft for each marching unit to besiege the town at the march's end.
+## Besiege: the marching units are ordered to besiege the town at the march's end, together; in the WAR
+## ROOM, a draft for each.
 func __besiege() -> void:
 	var town := __town_at_end()
-	var many := _marching()
-	if not drafting or town == "" or many.is_empty():
+	var many := __going()
+	if town == "" or many.is_empty():
+		return
+	if not drafting:
+		var reqs := ArmyOrderChecks.siege_reqs(session, many, town, _panel.chosen_carry(), _supply_choice)
+		_set_aim("")
+		__send([reqs])
 		return
 	var drafts: Dictionary[String, WarDraft] = {}
 	for c: String in many:
 		drafts[c] = WarDraft.siege(session.kernel.data, town)
 	__pencil(drafts, _panel.chosen_carry(), _supply_choice)
 	session.publish_news(Msg.make("ui.map.army.siege_pencilled", {"town": town}))
+
+
+## The spy a siege of the town at the march's end wants first; the confirm stands and says he rides.
+func __send_spy() -> void:
+	var outcome: OrderOutcome = await session.ask(&"try_execute", [ArmyOrderChecks.spy_req(session.kernel.data, __town_at_end())])
+	for said: Variant in outcome.reasons_under("intel") if outcome.ok else [outcome.error]:
+		session.publish_news(said)
+	_price()
 
 
 ## Add waypoint: the destination becomes the route's next waypoint and the
@@ -646,6 +684,7 @@ func _add_waypoint() -> void:
 	_pending = Vector2(-1, -1)
 	_aim.dest = Vector2(-1, -1)
 	_aim.places = {}
+	_aim.days = 0
 	_aim.waypoints = PackedVector2Array(_waypoints)
 	if _panel != null:
 		_panel.hide()
@@ -771,36 +810,13 @@ func _refusal_any(action_code: String, params: Dictionary = {}) -> Dictionary:
 ## Run an order for every unit in the menu's charge, each judged alone: its
 ## own action, courier and charge, and a refusal said aloud while the rest ride.
 func _run_each(action_code: String, extra: Dictionary) -> void:
-	for c: String in _codes:
-		var params := extra.duplicate()
-		params["regiment"] = c
-		_run(ActionRequest.make(action_code, params))
+	__send(_codes.map(func(c: String) -> Array: return [ActionRequest.make(action_code, extra.merged({"regiment": c}))]))
 
 
 ## Run an order and say what came of it in the news bar — a refusal has to be
 ## visible, or a greyed-out rule looks like a dead button.
 func _run(req: ActionRequest) -> void:
-	var outcome: OrderOutcome = await session.ask(&"try_execute", [req])
-	if not outcome.ok:
-		session.publish_news(outcome.error)
-		return
-	# A draft the order set aside is said even on a stopped clock.
-	for reason: Variant in outcome.reasons_under("war_draft"):
-		session.publish_news(reason)
-	# An order on a stopped clock waits for play — and since
-	# it rides by courier, who waits in the capital with it.
-	if session.clock.speed <= 0 and (req.action_code in ["ARMY_MARCH", "ARMY_GARRISON", "ARMY_STANCE", "ARMY_SEAT"] \
-			or req.action_code.begins_with("SUPPLY_")):
-		var code := String(req.params["regiment"])
-		if CourierSystem.carries_orders(Units.row(session.kernel.data, code, session.kernel.state)):
-			session.publish_news(Msg.make("ui.map.army.courier_will_ride", {"regiment": code}))
-			return
-		if req.action_code == "ARMY_MARCH":
-			session.publish_news(Msg.make("ui.map.army.will_set_out", {"regiment": code}))
-			return
-	var told := outcome.reasons_under("army")
-	if not told.is_empty():
-		session.publish_news(told[0])
+	__send([[req]])
 
 
 func _set_aim(code: String) -> void:
@@ -822,37 +838,44 @@ func _set_aim(code: String) -> void:
 	_aim.group = {}
 	_aim.places = {}
 	_aim.dest = Vector2(-1, -1)
+	_aim.days = 0
+	_loads = []
 	if _aiming == code:
 		return
 	_aiming = code
+	_aim.pacer = ArmyOrderChecks.slowest(session, __going()) if code != "" else ""
 	_aim.aiming = code != ""
 	_aim.code = code
 	aiming_changed.emit(code)
 
 
-## Escape gives an aimed order up — the player changed their mind and should
-## not have to click the map to get out of it.
+## Escape while the menu is open. The menu is a window of its own and hears only its own keys: with it
+## shut the flow hears Escape, and asks the screen (ReignScreen.step_back).
 func _unhandled_input(event: InputEvent) -> void:
-	# A map that is hidden (the WAR ROOM closed, the LEDGER over the map) never
-	# takes Escape: only a map on screen lets its selection go.
-	var map_shown := _map == null or _map.is_visible_in_tree()
-	# a supply pick comes first: the selected regiment (a left click selects it
-	# before its menu opens) must not swallow the Escape that gives the pick up
-	if _supply_for != "" and event is InputEventKey and (event as InputEventKey).pressed \
-			and (event as InputEventKey).keycode == KEY_ESCAPE:
+	var key := event as InputEventKey
+	if key != null and key.pressed and key.keycode == KEY_ESCAPE and step_back():
+		get_viewport().set_input_as_handled()
+
+
+## Gives up one thing the player is doing with his regiments, the last begun first: a supply pick, an
+## aimed order, the stack that stands open, the regiments chosen. False when there is none. A map that
+## is hidden (the WAR ROOM closed, the LEDGER over the map) keeps its choice.
+func step_back() -> bool:
+	if _supply_for != "":
 		_end_supply_pick()
 		session.publish_news(Msg.make("ui.map.army.supply_withdrawn"))
-		get_viewport().set_input_as_handled()
-		return
-	if _aiming == "" and _map != null and map_shown and _map.selected_army() != "" and event is InputEventKey \
-			and (event as InputEventKey).pressed and (event as InputEventKey).keycode == KEY_ESCAPE:
-		_map.clear_selection()   # Escape lets the selected regiment go
-		get_viewport().set_input_as_handled()
-		return
-	if _aiming != "" and event is InputEventKey and (event as InputEventKey).pressed \
-			and (event as InputEventKey).keycode == KEY_ESCAPE:
+		return true
+	if _aiming != "":
 		_withdraw(Msg.make("ui.map.army.order_withdrawn"))
-		get_viewport().set_input_as_handled()
+		return true
+	if _map == null or not _map.is_visible_in_tree():
+		return false
+	if _map.close_stack():
+		return true
+	if _map.selected_army() == "":
+		return false
+	_map.clear_selection()
+	return true
 
 
 ## A right click on the ground while aiming (SpyOrderMenu hands it
@@ -1033,6 +1056,12 @@ func _marching() -> Array:
 ## unit's: one route for all) are the pending ones, a drawn group's its own.
 func _wps_of(code: String) -> Array:
 	return _waypoints if code == _aiming or _group.is_empty() else Array(_group_wps.get(code, []))
+
+
+## The marching units that can take the order; all of them when none can, so that the reason is theirs.
+func __going() -> Array:
+	var going: Array = ArmyOrderChecks.who_goes(session, drafting, _marching())["going"]
+	return going if not going.is_empty() else _marching()
 
 
 ## The other marching regiments' routes onto the map (it draws them).

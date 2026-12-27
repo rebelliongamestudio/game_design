@@ -30,7 +30,9 @@ func test_the_first_letter_says_how_it_stands_before_the_town() -> void:
 	assert_eq(letters.size(), 1, "one letter, the king being there")
 	assert_eq(letters[0].title, Msg.make("letter.title.siege_camp", {"town": siege.town}))
 	assert_eq(_lines(letters[0]), ["letter.siege.begun", "letter.siege.strength", "letter.siege.ways", "siege.walls.whole",
+		"letter.siege.camp_state",
 		"letter.siege.odds"])
+	assert_true(SiegeLetters.tells_the_first_day(letters[0]))
 
 
 func test_quiet_days_make_a_letter_a_week() -> void:
@@ -41,6 +43,7 @@ func test_quiet_days_make_a_letter_a_week() -> void:
 	var weeks := siege.record().days / 7 - first / 7
 	assert_eq(_letters().size() - before, weeks)
 	assert_false("letter.siege.begun" in _lines(_letters()[-1]))
+	assert_false(SiegeLetters.tells_the_first_day(_letters()[-1]))
 
 
 func test_the_letter_offers_the_storm_while_there_is_a_way_in() -> void:
@@ -53,7 +56,33 @@ func test_the_letter_offers_the_storm_while_there_is_a_way_in() -> void:
 	assert_eq(offers[0].error, Msg.ok())
 	SiegeLetters.route(siege.repo, siege.state, [_event("breached")])
 	assert_eq(_lines(_letters()[-1]), ["letter.siege.breached", "letter.siege.strength", "letter.siege.ways",
-		"siege.walls.breached", "letter.siege.odds", "letter.siege.awaits_order"])
+		"siege.walls.breached", "letter.siege.camp_state", "letter.siege.odds", "letter.siege.awaits_order"])
+
+
+## The worst of the besiegers is what the king has to know: who runs out of food first, whose heart fails first.
+func test_it_says_how_the_besiegers_are_and_what_the_engines_cost() -> void:
+	var entry := Regiment.edit_of(siege.state, siege.near)
+	entry.supplies = 0
+	entry.morale = 23
+	Siege.edit_of(siege.state, Siege.of_town(siege.state, siege.town)).alloc = {"engines": 300}
+	SiegeLetters.route(siege.repo, siege.state, [_event("begin")])
+	var told: Array = _letters()[-1].facts.map(func(f: Missive.Fact) -> Variant: return f.told())
+	assert_has(told, Msg.make("letter.siege.camp_state", {"days": 0, "morale": 23}))
+	assert_has(told, Msg.make("letter.siege.engines_cost", {"gold": SiegeLetters.engines_a_day(siege.repo, 300)}))
+	assert_eq(SiegeLetters.engines_a_day(siege.repo, 300), roundi(300.0 * siege.repo.bal("siege_engine_gold") / siege.repo.bal("siege_engine_man_days")))
+
+
+## No engine harms a citadel, so none is built or paid for before one.
+func test_no_engines_cost_is_told_before_a_citadel() -> void:
+	siege = CrownSiege.new("citadel")
+	siege.state.king_state.x_m -= 36000
+	siege.besiege([siege.near, siege.far])
+	siege.until_open()
+	Siege.edit_of(siege.state, Siege.of_town(siege.state, siege.town)).alloc = {"engines": 300}
+	var told := SiegeLetters.camp_lines(siege.repo, siege.state, siege.record()).map(
+		func(m: Dictionary) -> String: return Msg.key_of(m))
+	assert_has(told, "letter.siege.camp_state")
+	assert_does_not_have(told, "letter.siege.engines_cost")
 
 
 func test_a_hosts_change_of_mode_is_no_letter_of_ours() -> void:
@@ -74,11 +103,28 @@ func test_it_says_how_many_days_the_ladders_want() -> void:
 		return Msg.key_of(line) == "letter.siege.ladders_days" and line["params"]["days"] == 3), str(told))
 
 
+func test_a_storm_thrown_back_says_what_it_cost() -> void:
+	var record := BattleRecord.new()
+	record.battle_id = 7
+	record.town = siege.town
+	record.end_day = siege.state.absolute_day()
+	record.personnel.att.dead = 120
+	record.personnel.att.wounded = 80
+	record.personnel.att.captured = 9
+	siege.state.battle_records["7"] = record
+	SiegeLetters.route(siege.repo, siege.state, [_event("repulsed", {"ladders": false})])
+	assert_eq(_lines(_letters()[-1]).slice(0, 2), ["letter.siege.repulsed", "letter.siege.storm_cost"])
+	assert_eq((_letters()[-1].facts[1] as Missive.Fact).told()["params"], {"dead": 120, "wounded": 80, "captured": 9})
+
+
 func test_each_end_has_its_own_words() -> void:
 	siege.state.sieges.clear()
 	for case: Array in [
 			[_event("taken", {"days": 12, "sack": 0}), "siege_taken", ["letter.siege.taken"]],
 			[_event("taken", {"days": 12, "sack": 40}), "siege_taken", ["letter.siege.taken", "letter.siege.sacked"]],
+			[_event("taken", {"days": 12, "sack": 0, "terms": "unarmed"}), "siege_taken", ["letter.siege.taken_terms_unarmed"]],
+			[_event("terms_agreed", {"days": 10, "garrison": "armed", "reason": ""}), "siege_camp", ["letter.siege.terms_agreed"]],
+			[_event("terms_refused", {"days": 0, "garrison": "armed", "reason": Msg.make("siege.terms.no.walls")}), "siege_camp", ["letter.siege.terms_refused"]],
 			[_event("taken", {"days": 12, "sack": 0, "yielded": 1}), "siege_taken", ["letter.siege.yielded"]],
 			[_event("lifted", {"why": "recalled"}), "siege_lifted", ["letter.siege.lifted_recalled"]],
 			[_event("lifted", {"why": "lost"}), "siege_lifted", ["letter.siege.lifted_over"]],

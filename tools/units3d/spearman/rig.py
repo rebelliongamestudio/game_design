@@ -2,7 +2,7 @@
 
 In the open Blender, on `spearman_rig_00_body.blend` (the body `Infantry_body`, the gear `Weapon` and `Shield`),
 a step a call, because each of ARP's operators needs the live viewport and a settled scene:
-`smart()`, `detect()`, `fixrefs()`, `match_bind()`, `fill()`, `sides()`, `pin()`, `sockets()`, `gate()`.
+`smart()`, `detect()`, `fixrefs()`, `match_bind()`, `fill()`, `sides()`, `pin()`, `sockets()`, `armpits()`, `gate()`.
 The names are the contract all foot shares (`tools/units3d/infantry_arp/README.md`): rig `rig`, body `Infantry_body`,
 gear `Weapon` and `Shield` on the bones `cc_weapon.r` and `cc_weapon.l`.
 """
@@ -29,6 +29,15 @@ PIN = {"helmet": {"head.x": 1.0}, "plate_l": {"thigh_stretch.l": .5, "leg_stretc
 CUIRASS = {"spine_02.x": 1.0}             # the steel of the coat: breast and back plate
 SOCKETS = {".r": "cc_weapon.r", ".l": "cc_weapon.l"}
 CURL = 62                                  # degrees a finger joint closes in the test poses
+# The cloth at each armpit. The sleeve and the coat are two open tubes that meet at the armhole's rim, so an arm
+# that moves leaves the rim and shows the hollow body and the hollow sleeve. Each opening gets a lid of the coat's
+# wool. A lid: the part (the sleeves are `arm_l` and `arm_r`), its corners round the rim, its rings (share of the
+# way out from the middle, metres it bulges), the bulge of its middle, and whether its faces look outward (1) or
+# back at the body (-1). Both bulge outward: the coat's lid into the sleeve's mouth, the sleeve's deeper into it.
+ARMPIT_LIDS = (("coat", 20, ((0.55, 0.020),), 0.030, 1), ("arm", 16, (), 0.020, -1))
+ARMPIT_PATCH = 8                           # corners of the flat patch over a small hole in a sleeve
+ARMPIT_BEHIND, ARMPIT_UNDER = 0.005, 0.003  # a lid's edge: metres behind the rim, metres under the part's surface
+ARMPIT_UV = (0.20642, 0.61804, 0.0090)     # an even patch of dyed wool in the body's maps: u, v, radius
 
 
 def _view3d():
@@ -260,6 +269,164 @@ def sockets():
         ob.matrix_parent_inverse = Matrix.Identity(4)
         ob.matrix_basis = (seat @ Matrix.Translation((0, bone.length, 0))).inverted() @ Matrix.Translation(seat.translation) @ turn
     return {n: [round(c, 3) for c in rig.matrix_world @ rig.data.bones[n].head_local] for n in SOCKETS.values()}
+
+
+def _rims(me, part):
+    """The open edges of one part, each as its vertices in order round the opening, and the part's faces at each vertex."""
+    face = np.zeros(len(me.polygons), int)
+    me.attributes["part"].data.foreach_get("value", face)
+    uses, own, at = {}, set(), {}
+    for p in me.polygons:
+        mine = face[p.index] == PARTS.index(part)
+        for key in p.edge_keys:
+            uses[key] = uses.get(key, 0) + 1
+            if mine:
+                own.add(key)
+        if mine:
+            for i in p.vertices:
+                at.setdefault(i, []).append(p.index)
+    near = {}
+    for a, b in (k for k, n in uses.items() if n == 1 and k in own):
+        near.setdefault(a, []).append(b)
+        near.setdefault(b, []).append(a)
+    seen, rims = set(), []
+    for start in near:
+        if start in seen:
+            continue
+        rim, i = [], start
+        while i is not None:
+            seen.add(i)
+            rim.append(i)
+            i = next((j for j in near[i] if j not in seen), None)
+        rims.append(rim)
+    return rims, at
+
+
+def _lid(me, rim, at, weights, corners, rings, top, out, look):
+    """A lid over one opening: `corners` vertices just behind the rim and under the part's own surface, each
+    following the rim vertex beside it; then rings and a middle that follow what the whole rim follows. `out` is
+    the way the middle bulges, `look` the way the faces are seen from."""
+    co = np.array([me.vertices[i].co for i in rim])
+    along = np.concatenate([[0], np.cumsum(np.linalg.norm(np.roll(co, -1, 0) - co, axis=1))])
+    picks = sorted({int(np.argmin(np.abs(along[:-1] - k * along[-1] / corners))) for k in range(corners)})
+    mid, behind, up = co.mean(0), [], []
+    for k, i in enumerate(rim):                      # at each rim vertex: the way back along the part's surface, and out of it
+        normal = np.mean([me.polygons[f].normal for f in at[i]], 0)
+        normal /= np.linalg.norm(normal)
+        back = np.mean([me.polygons[f].center for f in at[i]], 0) - co[k]
+        back -= back.dot(normal) * normal
+        behind.append(back / np.linalg.norm(back))
+        up.append(normal)
+    verts = [co[k] + behind[k] * ARMPIT_BEHIND - up[k] * ARMPIT_UNDER for k in picks]
+    shares = [_shares([weights[rim[k]]]) for k in picks]
+    more = [0.0] * len(picks)                        # the rim between two corners lies inside their edge:
+    for _ in range(3):                               # a corner goes further back for it, at most as far again
+        for n, k in enumerate(picks):
+            m = (n + 1) % len(picks)
+            a, b, short = verts[n], verts[m], 0.0
+            for q in (range(k + 1, picks[m]) if m else range(k + 1, len(rim))):
+                on = a + (b - a) * np.clip((co[q] - a).dot(b - a) / (b - a).dot(b - a), 0, 1)
+                short = max(short, ARMPIT_BEHIND / 2 - (on - co[q]).dot(behind[q]))
+            for i in (n, m):
+                push = min(short, ARMPIT_BEHIND - more[i])
+                more[i] += push
+                verts[i] = verts[i] + behind[picks[i]] * push
+    whole, n, tris = _shares([weights[i] for i in rim]), len(picks), []
+    first = 0
+    for share, bulge in rings:                       # a ring has half the corners of the one outside it
+        for k in range(0, n, 2):
+            verts.append(mid + share * (verts[first + k] - mid) + out * (bulge - (verts[first + k] - mid).dot(out) * share))
+            shares.append(whole)
+        for k in range(0, n, 2):
+            a, b, c = first + k, first + k + 1, first + (k + 2) % n
+            m, m2 = first + n + k // 2, first + n + (k // 2 + 1) % (n // 2)
+            tris += [(a, b, m), (b, m2, m), (b, c, m2)]
+        first, n = first + n, n // 2
+    verts.append(mid + out * top)
+    shares.append(whole)
+    tris += [(first + k, first + (k + 1) % n, len(verts) - 1) for k in range(n)]
+    p = np.array(verts)
+    faces_look = sum(np.cross(p[b] - p[a], p[c] - p[a]) for a, b, c in tris).dot(look)
+    return verts, tris if faces_look > 0 else [f[::-1] for f in tris], shares
+
+
+def _shares(rows):
+    """The mean of some vertices' weights: the four largest, adding to one."""
+    mean = {}
+    for row in rows:
+        for n, w in row.items():
+            mean[n] = mean.get(n, 0) + w
+    top = sorted(mean.items(), key=lambda x: -x[1])[:4]
+    total = sum(w for _, w in top)
+    return {n: w / total for n, w in top}
+
+
+def _armpit_cloth(body):
+    """Vertices, triangles, each vertex's shares and its place in the wool's patch of the maps (0 = the middle,
+    1 = the edge, and the corner's turn), for the lids of both sides."""
+    me = body.data
+    weights = _weights(body, _deform())
+    verts, tris, shares, spot = [], [], [], []
+    for side in (1, -1):
+        out = np.array((side, 0.0, 0.0))
+        lids = []
+        for part, corners, rings, top, look in ARMPIT_LIDS:
+            rims, at = _rims(me, part if part == "coat" else part + ("_l" if side > 0 else "_r"))
+            for rim in rims:
+                co = np.array([me.vertices[i].co for i in rim])
+                if co[:, 0].mean() * side < 0.1 or co[:, 2].mean() < 1.2 or len(rim) < ARMPIT_PATCH:
+                    continue
+                if len(rim) > 50:
+                    lids.append(_lid(me, rim, at, weights, corners, rings, top, out, look * out))
+                elif part != "coat":                 # a small hole in the sleeve beside the armhole: a flat patch
+                    normal = np.mean([me.vertices[i].normal for i in rim], 0)
+                    normal /= np.linalg.norm(normal)
+                    lids.append(_lid(me, rim, at, weights, ARMPIT_PATCH, (), 0.0, normal, normal))
+        for v, t, s in lids:
+            first = len(verts)
+            reach = max(np.linalg.norm(np.array(v) - v[-1], axis=1))
+            for p in v:
+                d = np.array(p) - v[-1]
+                spot.append((np.linalg.norm(d) / reach, math.atan2(d[2], d[1])))
+            verts += [tuple(p) for p in v]
+            tris += [tuple(first + i for i in f) for f in t]
+            shares += s
+    return verts, tris, shares, spot
+
+
+def armpits():
+    """Closes the openings at both armpits with the coat's wool (`ARMPIT_*`): the coat's armhole, the sleeve's
+    mouth, and a small hole in a sleeve beside them. The lids are joined to the body after its own vertices, so
+    the body's vertex order stands and no clip changes."""
+    body = _body()
+    me = body.data
+    if "armpit" in me.attributes:
+        return dict(done=False, why="the body has its armpit cloth")
+    verts, faces, shares, spot = _armpit_cloth(body)
+    cloth = bpy.data.meshes.new("armpit")
+    cloth.from_pydata(verts, [], faces)
+    cloth.polygons.foreach_set("use_smooth", [True] * len(faces))
+    wool = next(p.material_index for p in me.polygons if me.attributes["part"].data[p.index].value == PARTS.index("coat"))
+    for m in me.materials:
+        cloth.materials.append(m)
+    cloth.polygons.foreach_set("material_index", [wool] * len(faces))
+    cloth.attributes.new("part", "INT", "FACE").data.foreach_set("value", [PARTS.index("coat")] * len(faces))
+    cloth.attributes.new("armpit", "BOOLEAN", "POINT").data.foreach_set("value", [True] * len(verts))
+    u, v, size = ARMPIT_UV
+    uv = cloth.uv_layers.new(name=me.uv_layers[0].name)
+    for lp in cloth.loops:
+        r, a = spot[lp.vertex_index]
+        uv.data[lp.index].uv = (u + size * r * math.cos(a), v + size * r * math.sin(a))
+    ob = bpy.data.objects.new("armpit", cloth)
+    body.users_collection[0].objects.link(ob)
+    ob.matrix_world = body.matrix_world
+    for i, row in enumerate(shares):
+        for n, w in row.items():
+            (ob.vertex_groups.get(n) or ob.vertex_groups.new(name=n)).add([i], w, "REPLACE")
+    before = len(me.vertices)
+    _only(ob, body)
+    _run(bpy.ops.object.join)
+    return dict(done=True, vertices=len(me.vertices) - before, triangles=len(faces), body=len(me.polygons))
 
 
 def gate():

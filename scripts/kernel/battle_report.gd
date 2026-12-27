@@ -63,6 +63,7 @@ static func _counts(state: GameState, id: String, entry: BattleRecord.PersonnelE
 	counts["fit"] += entry.away_survivors
 	return counts
 
+## Both sides' men, counted by cohort, of `identity` alone when one is given.
 static func tally(state: GameState, battle: Battle, identity := "") -> BattleRecord.Tally:
 	var out := BattleRecord.Tally.new()
 	var ids: Array = battle.book.personnel_entries.keys()
@@ -76,14 +77,17 @@ static func tally(state: GameState, battle: Battle, identity := "") -> BattleRec
 		var counts := out.side(entry.side)
 		counts.participants += int(baseline.fit) + int(baseline.wounded)
 		counts.fit += int(cohort.fit)
-		counts.wounded += int(cohort.wounded)
 		counts.dead += int(cohort.dead) - int(baseline.dead)
 		var captured_here := 0
 		var released_captives := 0
+		var wounded_taken := 0
 		for batch: PrisonerBatch in state.prisoner_batches.values():
 			if batch.source_cohort == id and Battle.canonical(state, batch.battle_id) == battle.id:
 				captured_here += batch.initial_count
 				released_captives += batch.released_count
+				wounded_taken += batch.wounded_subset
+		# those who came wounded are no loss of this battle; when wounded men were taken, they were the first
+		counts.wounded += maxi(0, int(cohort.wounded) - maxi(0, int(baseline.wounded) - wounded_taken))
 		counts.captured += captured_here
 		counts.released += maxi(0, int(cohort.released) - int(baseline.released) - released_captives)
 	return out

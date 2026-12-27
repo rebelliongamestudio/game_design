@@ -229,6 +229,9 @@ msgstr "已无人看押，战俘释放为民：{regiment}"
 msgid "army.personnel.rebelled"
 msgstr "指挥官起兵反对王室"
 
+msgid "army.personnel.siege_terms"
+msgstr "{town}依约开城"
+
 msgid "army.personnel.siege_yield"
 msgstr "{town}因饥馑而降"
 
@@ -691,6 +694,36 @@ msgstr "战场上你有 {ours} 人；据探马估计，敌军约 {theirs} 人。
 msgid "battle.field_officers"
 msgstr "战地军官"
 
+msgid "battle.moved.chivalry"
+msgstr "骑士风尚 {delta_signed}"
+
+msgid "battle.moved.church"
+msgstr "教会好感 {delta_signed}"
+
+msgid "battle.moved.councillors"
+msgid_plural "battle.moved.councillors"
+msgstr[0] "{n} 位朝臣好感各 {delta_signed}"
+
+msgid "battle.moved.legitimacy"
+msgstr "正统性 {delta_signed}"
+
+msgid "battle.moved.morale"
+msgstr "{regiment}士气 {delta_signed}"
+
+msgid "battle.moved.morale_many"
+msgid_plural "battle.moved.morale_many"
+msgstr[0] "{n} 个军团士气 {delta_signed}"
+
+msgid "battle.moved.opinion"
+msgstr "{character}好感 {delta_signed}"
+
+msgid "battle.moved.opinion_many"
+msgid_plural "battle.moved.opinion_many"
+msgstr[0] "{n} 人好感各 {delta_signed}"
+
+msgid "battle.moved.prestige"
+msgstr "{character}威望 {delta_signed}"
+
 msgid "battle.outcome.attacker_checked"
 msgstr "攻方受阻"
 
@@ -1051,6 +1084,15 @@ msgstr "你的骑士恪守荣誉，不肯袭击尚未备战的敌人。"
 
 msgid "battle.stance_next"
 msgstr "{stance_now}，明日起{stance_next}"
+
+msgid "battle.storm.odds"
+msgstr "连城防算在内，我军与守军约为 {ours} 比 {theirs}。"
+
+msgid "battle.storm.ours"
+msgstr "我军{way}强攻{town}。"
+
+msgid "battle.storm.theirs"
+msgstr "敌军{way}强攻{town}。"
 
 msgid "battle.tactic.about.advance"
 msgstr "全队齐步压上，防守会松一些。"
@@ -1468,6 +1510,24 @@ msgstr "驻扎于"
 msgid "card.field.regiments"
 msgstr "军团"
 
+msgid "card.field.revolt_houses"
+msgstr "起兵的家族"
+
+msgid "card.field.revolt_land"
+msgstr "占据的土地"
+
+msgid "card.field.revolt_men"
+msgstr "兵力"
+
+msgid "card.field.revolt_over"
+msgstr "战事已了"
+
+msgid "card.field.revolt_until"
+msgstr "期限"
+
+msgid "card.field.revolt_why"
+msgstr "缘由"
+
 msgid "card.field.road"
 msgstr "道路"
 
@@ -1495,6 +1555,9 @@ msgstr "目击"
 msgid "card.field.slots"
 msgstr "空位"
 
+msgid "card.field.spy_rides"
+msgstr "我方密探"
+
 msgid "card.field.stance"
 msgstr "立场"
 
@@ -1509,6 +1572,9 @@ msgstr "税收"
 
 msgid "card.field.terrain"
 msgstr "地形"
+
+msgid "card.field.to_besiege"
+msgstr "如何围攻"
 
 msgid "card.field.towns"
 msgstr "城镇"
@@ -1744,6 +1810,21 @@ msgstr "{count}/月"
 msgid "card.population_towns"
 msgstr "{people} — 其中 {in_towns} 在城镇"
 
+msgid "card.revolt.house"
+msgstr "{house} 家"
+
+msgid "card.revolt.land_and_towns"
+msgstr "{lands}；从你手中夺去的城镇：{count} 座"
+
+msgid "card.revolt.men"
+msgstr "最近一次所见，约 {men} 人"
+
+msgid "card.revolt.men_unseen"
+msgstr "还没有人见过他们"
+
+msgid "card.revolt.until"
+msgstr "到{date}为止，还有 {days_as_days}"
+
 msgid "card.road.stands"
 msgstr "每月多收 {gold} 金，建于{tick}"
 
@@ -1762,11 +1843,23 @@ msgstr "造好百分之 {percent}"
 msgid "card.siege.ladders_ready"
 msgstr "已造好"
 
+msgid "card.siege.march_there"
+msgstr "命部队行军到这里，再选“围攻”"
+
+msgid "card.siege.spy_first"
+msgstr "先要有密探的报告"
+
+msgid "card.siege.spy_rides"
+msgstr "等密探发回报告"
+
 msgid "card.siege.ways"
 msgstr "{ways} 条中已封 {closed} 条"
 
 msgid "card.slots_taken"
 msgstr "已用 {used}/{of}"
+
+msgid "card.spy.days"
+msgstr "在途中，约{days_as_days}后到达"
 
 msgid "card.store.buys_at"
 msgstr "高于市价 {pct}%"
@@ -2278,6 +2371,27 @@ msgstr "陛下，我到村子里听过他们说话。他们要的已经不多了
 
 msgid "council.template.concern_peasant_contentment_bond.any.0.text"
 msgstr "陛下，民心现在是 {value}。约定要它高过 {line}，粮仓再满也抵不了这一条。"
+
+msgid "council.template.concern_revolt_beaten.any.0.text"
+msgstr "陛下，他们的大军已经败了。趁他们还没重新聚起来，攻下集结地 {town}，这场仗就结束了。"
+
+msgid "council.template.concern_revolt_capital.any.0.text"
+msgstr "陛下，叛军已经到了 {town} 城下。都城一丢，王位也就丢了。别的事都先放下，先回师都城。"
+
+msgid "council.template.concern_revolt_seen.any.0.text"
+msgstr "叛军最近一次露面是在 {place} 附近，约 {men} 人。先把各军团聚到一处再打。一个一个派上去，只会一个一个被吃掉。"
+
+msgid "council.template.concern_revolt_time.any.0.text"
+msgstr "陛下，还没有选边的领主们在数日子。他们会等你到{day}。攻下叛军的一座主城并守住，或者让他们当中的一个家族回头，他们就会再等下去。"
+
+msgid "council.template.concern_revolt_time_short.any.0.text"
+msgstr "陛下，你只有到{day}为止的时间。到那天，若是没有拿下他们的一座主城，也没有一个家族回头，就再没有人肯为你的王冠打仗了。"
+
+msgid "council.template.concern_revolt_unseen.any.0.text"
+msgstr "陛下，我说不出叛军现在在哪里。他们是在 {town} 集结的。发兵之前，先派人去那条路上看清楚。"
+
+msgid "council.template.concern_revolt_unseen_anywhere.any.0.text"
+msgstr "陛下，我说不出叛军现在在哪里。发兵之前，先派人去各条路上看清楚。"
 
 msgid "council.template.concern_treasury.any.0.text"
 msgstr "国库里有 {value} 金，而我们的开支并不会随之缩减。"
@@ -3701,6 +3815,9 @@ msgstr "她用红带子把卷册扎好，夹在胳膊底下。走到门口她才
 msgid "council.template.event_c0_40np_on.any.0.text"
 msgstr "她用红带子把卷册扎好，夹在胳膊底下。走到门口她才想起来，楼下有个人为了阴沟的事要见你，从九点等到现在。"
 
+msgid "council.template.event_c0_40npw_on.any.0.text"
+msgstr "她用红带子把卷册扎好，夹在胳膊底下。走到门口她才想起来，楼下有个人为了阴沟的事要见你，从九点等到现在。"
+
 msgid "council.template.event_c0_40ns_on.any.0.text"
 msgstr "她用红带子把卷册扎好，夹在胳膊底下。走到门口她才想起来，楼下有个人为了阴沟的事要见你，从九点等到现在。"
 
@@ -4356,7 +4473,7 @@ msgid "council.template.lesson_manor_build.any.0.text"
 msgstr "钱现在就付了，完工之前什么都不会有。建成以后，它月月出力，不用你再吩咐。"
 
 msgid "council.template.lesson_manor_buy.any.0.text"
-msgstr "王室的庄园，税进你自己的钱袋，不进国库。上面已有的东西也归你，还可以再建。"
+msgstr "王室的庄园，税进你自己的私库，不进国库。上面已有的东西也归你，还可以再建。"
 
 msgid "council.template.lesson_march.any.0.text"
 msgstr "你不在附近的时候，命令要靠信使送，送到那天他们才动身。他们吃随身带的，也吃补给线送来的，派远路之前先看看补给。"
@@ -5065,6 +5182,9 @@ msgstr "来自{town}城下大营的信"
 msgid "courier.order.siege_plan"
 msgstr "{town}城下的兵力分派"
 
+msgid "courier.order.siege_terms"
+msgstr "给{town}的开城条件"
+
 msgid "courier.order.stance"
 msgstr "姿态命令：{stance_label}"
 
@@ -5338,6 +5458,9 @@ msgstr "强攻被围城镇"
 msgid "data.action.siege_plan.label"
 msgstr "分派围城兵力"
 
+msgid "data.action.siege_terms.label"
+msgstr "向被围的城镇提出开城条件"
+
 msgid "data.action.spy_mission.label"
 msgstr "派出耳目"
 
@@ -5441,10 +5564,13 @@ msgid "data.arc_text.half_brother.obstruction.stands.2.text"
 msgstr "你兄长身边的那些家族从不拒绝你什么。税款扣下一部分，法令收进抽屉，你召集兵员，他们也慢慢地答复。"
 
 msgid "data.arc_text.half_brother.open_revolt.help.1.text"
-msgstr "胜负要在战场上见。先把军团聚到一处再打，守住都城，击败他们的大军。"
+msgstr "胜负要在战场上见。先把军团聚到一处再打，守住都城，击败他们的大军。攻下并守住他们的一座主城，或者让一个家族回头，都能为你争取时间。"
 
 msgid "data.arc_text.half_brother.open_revolt.stands.1.text"
-msgstr "你兄长那一派起兵了。跟着他起兵的家族占着自己的领地与你为敌，他们的军团已经上了战场。"
+msgstr "你兄长那一派起兵了。跟着他起兵的家族占着自己的领地与你为敌，他们的军团已经上了战场。举国等你到{date}。"
+
+msgid "data.arc_text.half_brother.open_revolt.stands.2.text"
+msgstr "你兄长那一派起兵反对过你。仗已经打完，后果还没有定。"
 
 msgid "data.arc_text.half_brother.petition.help.1.text"
 msgstr "先听听他们要什么，再作打算。在那之前，你想让步也无从让起。"
@@ -5825,7 +5951,7 @@ msgid "data.book.artillery.lines"
 msgstr "对重步兵：攻 {plate_attack_signed}%|对骑兵：攻 {horse_attack_signed}%，守 {horse_defence_signed}%|行军：每天 {gun_km} 公里"
 
 msgid "data.book.artillery.rule"
-msgstr "眼下说的就是射石炮：又短又粗，打的是石弹。它真正的用处是轰城墙。野战时炮摆在队伍后面，炮弹是平着飞的，所以自己的部队之间要给它留条道。路上数它最慢；敌人一到跟前，它很快就保不住了。"
+msgstr "眼下说的就是射石炮：又短又粗，打的是石弹。它真正的用处是轰城墙，不过要等王国掌握了它才行。野战时炮摆在队伍后面，炮弹是平着飞的，所以自己的部队之间要给它留条道。路上数它最慢；敌人一到跟前，它很快就保不住了。"
 
 msgid "data.book.artillery.title"
 msgstr "火炮"
@@ -6364,6 +6490,15 @@ msgstr "人口"
 msgid "data.card_section.ranks.label"
 msgstr "行伍"
 
+msgid "data.card_section.revolt.label"
+msgstr "战事"
+
+msgid "data.card_section.revolt_loses.label"
+msgstr "怎样算输"
+
+msgid "data.card_section.revolt_wins.label"
+msgstr "怎样算赢"
+
 msgid "data.card_section.siege.label"
 msgstr "围城"
 
@@ -6399,6 +6534,12 @@ msgstr "30 天"
 
 msgid "data.chapter_arc.half_brother.1.reason"
 msgstr "国王与兄长言归于好"
+
+msgid "data.chapter_arc.half_brother.10.reason"
+msgstr "国王与兄长仍在对峙"
+
+msgid "data.chapter_arc.half_brother.11.reason"
+msgstr "国王与兄长仍在对峙"
 
 msgid "data.chapter_arc.half_brother.2.reason"
 msgstr "Tomas 公爵起兵反对王室，被打败了"
@@ -12229,6 +12370,9 @@ msgstr "统治仍在继续"
 msgid "data.chapter_choice.c0_40np.on.label"
 msgstr "统治仍在继续"
 
+msgid "data.chapter_choice.c0_40npw.on.label"
+msgstr "统治仍在继续"
+
 msgid "data.chapter_choice.c0_40ns.on.label"
 msgstr "统治仍在继续"
 
@@ -15046,6 +15190,9 @@ msgstr "附近我方军队"
 msgid "data.intel_fact.wealth.label"
 msgstr "财富"
 
+msgid "data.intel_fact.works.label"
+msgstr "城防"
+
 msgid "data.intel_fact.worth.label"
 msgstr "每月价值"
 
@@ -16371,6 +16518,9 @@ msgstr "元帅的书记官封签强攻令"
 
 msgid "data.order_cost.siege_plan.cost.0"
 msgstr "元帅的书记官誊写兵力分派"
+
+msgid "data.order_cost.siege_terms.cost.0"
+msgstr "文书院封缄开城条件"
 
 msgid "data.order_cost.spy_mission.cost.0"
 msgstr "关于王室耳目的流言"
@@ -19898,6 +20048,12 @@ msgstr "{raider_realm}在{place}附近的人马已掉头回国。"
 msgid "letter.battle.host_news_withdraw_rebels"
 msgstr "{place}附近的叛军已掉头返回自己的领地。"
 
+msgid "letter.battle.march_given_up"
+msgstr "{regiment}放弃了前往{place}的行军。"
+
+msgid "letter.battle.march_goes_on"
+msgstr "{regiment}继续向{place}行军。"
+
 #. {prisoners}: a count
 msgid "letter.battle.militia_fallen_freed"
 msgstr "{town}已无人看管民兵手里的{prisoners}名俘虏，他们都已脱身。"
@@ -19989,6 +20145,12 @@ msgstr "{town}被围 {days_as_days}后，落入{raider_realm}大军之手。守�
 msgid "letter.battle.siege_fallen_slain_rebels"
 msgstr "{town}被围 {days_as_days}后，落入叛军之手。守军无一幸存。"
 
+msgid "letter.battle.siege_fallen_terms"
+msgstr "{town}被围 {days_as_days}后，依约向{raider_realm}的大军打开城门。守军按约定出城离去。"
+
+msgid "letter.battle.siege_fallen_terms_rebels"
+msgstr "{town}被围 {days_as_days}后，依约向叛军打开城门。守军按约定出城离去。"
+
 msgid "letter.battle.siege_ladders"
 msgstr "{raider_realm}的大军已在{town}城外备好云梯，随时可能攀墙强攻。"
 
@@ -20031,11 +20193,32 @@ msgstr "{town}的存粮已尽。守军挨着饿，{raider_realm}的大军不会�
 msgid "letter.battle.siege_starving_rebels"
 msgstr "{town}的存粮已尽。守军挨着饿，叛军不会再等更好的胜算。"
 
+msgid "letter.battle.siege_terms_agreed"
+msgstr "{town}已答应{raider_realm}的大军：{days_as_days}内若无援军赶到，便打开城门。"
+
+msgid "letter.battle.siege_terms_agreed_rebels"
+msgstr "{town}已答应叛军：{days_as_days}内若无援军赶到，便打开城门。"
+
+msgid "letter.battle.siege_terms_off"
+msgstr "{town}与{raider_realm}大军的约定作废：{reason}。"
+
+msgid "letter.battle.siege_terms_off_rebels"
+msgstr "{town}与叛军的约定作废：{reason}。"
+
+msgid "letter.battle.siege_terms_refused"
+msgstr "{raider_realm}的大军向{town}开出条件，劝其开城。守军拒绝了：{reason}。"
+
+msgid "letter.battle.siege_terms_refused_rebels"
+msgstr "叛军向{town}开出条件，劝其开城。守军拒绝了：{reason}。"
+
 msgid "letter.battle.siege_undefended"
 msgstr "{town}已无守军：{raider_realm}的人马径直走进城来，见什么拿什么。"
 
 msgid "letter.battle.siege_undefended_rebels"
 msgstr "{town}已无守军：叛军径直走进城来，见什么拿什么。"
+
+msgid "letter.battle.staked"
+msgstr "{text}{clauses}。"
 
 msgid "letter.battle_event.metric"
 msgstr "{text}{metric}：{delta_signed}。"
@@ -20277,6 +20460,9 @@ msgstr "所争之事"
 msgid "letter.label.decree"
 msgstr "法令"
 
+msgid "letter.label.delivered_to"
+msgstr "已送达"
+
 msgid "letter.label.duel"
 msgstr "阵前单挑"
 
@@ -20304,6 +20490,9 @@ msgstr "已发展到"
 msgid "letter.label.fed_town"
 msgstr "{town}"
 
+msgid "letter.label.given"
+msgstr "下令日期"
+
 msgid "letter.label.good_a_month"
 msgstr "每月{Good}"
 
@@ -20324,6 +20513,9 @@ msgstr "最后一名送达（天）"
 
 msgid "letter.label.learned"
 msgstr "学成的技艺"
+
+msgid "letter.label.learning_open"
+msgstr "王国可以学"
 
 msgid "letter.label.left_field"
 msgstr "离开战场"
@@ -20369,6 +20561,9 @@ msgstr "被收走的"
 
 msgid "letter.label.losses"
 msgstr "损失"
+
+msgid "letter.label.march"
+msgstr "行军"
 
 msgid "letter.label.morale"
 msgstr "士气"
@@ -20422,6 +20617,9 @@ msgstr "报告"
 msgid "letter.label.result"
 msgstr "结果"
 
+msgid "letter.label.revolt_lose"
+msgstr "怎样算输"
+
 msgid "letter.label.revolt_needs"
 msgstr "怎样才能稳住人心"
 
@@ -20433,6 +20631,9 @@ msgstr "最多等到"
 
 msgid "letter.label.revolt_why"
 msgstr "缘由"
+
+msgid "letter.label.revolt_win"
+msgstr "怎样算赢"
 
 msgid "letter.label.rite"
 msgstr "国王阵前之举"
@@ -20614,6 +20815,9 @@ msgstr "偿还 {gold} 金"
 msgid "letter.order.march"
 msgstr "行军"
 
+msgid "letter.order.march_again"
+msgstr "令{regiment}再次前往{place}"
+
 msgid "letter.order.seat"
 msgstr "进驻治所"
 
@@ -20622,6 +20826,9 @@ msgstr "我军明日强攻{town}"
 
 msgid "letter.order.siege_plan"
 msgstr "{town}城下的人马已照令分派"
+
+msgid "letter.order.siege_terms"
+msgstr "我军使者将您的条件送入{town}"
 
 msgid "letter.order.stance"
 msgstr "姿态：{stance_label}，次日起生效"
@@ -20671,6 +20878,16 @@ msgstr "在外每月 {here} 金，在驻地 {home} 金"
 msgid "letter.places"
 msgstr "{items}"
 
+msgid "letter.receipt.gone"
+msgstr "未能送达：该军团已不复存在"
+
+msgid "letter.receipt.never_found"
+msgstr "未能送达：信使始终没有找到他们"
+
+msgid "letter.receipt.riding"
+msgid_plural "letter.receipt.riding"
+msgstr[0] "信使在途，约 {n} 天"
+
 msgid "letter.report.needs"
 msgstr "陛下，这件事要您拿主意：{matter}"
 
@@ -20685,6 +20902,12 @@ msgstr "我军已在{town}城下扎营，围攻开始。"
 
 msgid "letter.siege.breached"
 msgstr "我军的器械打破了{town}的城墙，缺口已容得下士兵冲入。"
+
+msgid "letter.siege.camp_state"
+msgstr "各团中存粮最少的还够吃{days_as_days}，士气最低的为 {morale}。"
+
+msgid "letter.siege.engines_cost"
+msgstr "造攻城器械的人每天约花国库 {gold} 金。"
 
 msgid "letter.siege.ladders"
 msgstr "攻打{town}城墙的云梯已经造好。"
@@ -20719,6 +20942,9 @@ msgstr "对{town}的强攻被击退，云梯尽失。要重新造好才能再次
 msgid "letter.siege.sacked"
 msgstr "士兵洗劫了城镇：价值 {goods} 的物资归入您的军需储备。"
 
+msgid "letter.siege.storm_cost"
+msgstr "此战我军阵亡 {dead} 人，负伤 {wounded} 人，被俘 {captured} 人。"
+
 msgid "letter.siege.storm_goes_in"
 msgstr "强攻的命令已下，部队即将出击。"
 
@@ -20730,6 +20956,27 @@ msgstr "城下我军能战者 {men} 人，攻城器械 {engines} 架。"
 
 msgid "letter.siege.taken"
 msgstr "围攻 {days_as_days}后，{town}已归您所有，由我军驻守。"
+
+msgid "letter.siege.taken_terms_armed"
+msgstr "围攻 {days_as_days}后，{town}依您的条件打开城门。守军带着武器离城。城镇已归您所有，由我军驻守。"
+
+msgid "letter.siege.taken_terms_captive"
+msgstr "围攻 {days_as_days}后，{town}依您的条件打开城门。守军全数投降，已在我军手中。城镇已归您所有，由我军驻守。"
+
+msgid "letter.siege.taken_terms_unarmed"
+msgstr "围攻 {days_as_days}后，{town}依您的条件打开城门。守军放下武器离城。城镇已归您所有，由我军驻守。"
+
+msgid "letter.siege.terms_agreed"
+msgstr "{town}接受了您的条件：{days_as_days}内若无援军赶到，便打开城门。"
+
+msgid "letter.siege.terms_off"
+msgstr "与{town}的约定作废：{reason}。"
+
+msgid "letter.siege.terms_refused"
+msgstr "{town}拒绝了您的条件：{reason}。"
+
+msgid "letter.siege.truce"
+msgstr "{town}将在 {days_as_days}后打开城门。在此之前我们继续封路，双方都不开火，也不强攻。"
 
 msgid "letter.siege.ways"
 msgstr "进城的 {ways} 条路，我们已封住 {closed} 条。"
@@ -20869,6 +21116,9 @@ msgstr "国王扣住{character}，为的是牵制那一党。如今那一党已�
 msgid "letter.text.learned"
 msgstr "{thing}。工夫下足了，最后一笔金也花出去了；从今天起，王国用得上它了。"
 
+msgid "letter.text.learning_open"
+msgstr "{dev_axis}已达到 {score}，王国可以在三样里学成一样：{things}。只要分数不跌回去，这个选择就一直等着你；没有选的两样从此不能再选。"
+
 msgid "letter.text.person"
 msgstr "{character}"
 
@@ -20883,6 +21133,9 @@ msgstr "攻下并守住叛军的一座主城，或者让一个起兵的家族回
 
 msgid "letter.text.revolt_terms"
 msgstr "双方议和。起兵的土地重归王室，各部归营。"
+
+msgid "letter.text.revolt_ways"
+msgstr "{lines}"
 
 msgid "letter.text.revolt_won"
 msgstr "国王胜了。起兵的土地重归王室，叛军余部各自归营。"
@@ -20970,6 +21223,9 @@ msgstr "劫掠：{who}"
 
 msgid "letter.title.receipt"
 msgstr "回执 — {regiment}"
+
+msgid "letter.title.receipt_of"
+msgstr "回执 — {who}"
 
 msgid "letter.title.revolt_drags_on"
 msgstr "举国厌战——{faction}"
@@ -21553,6 +21809,9 @@ msgstr "命令已送达{regiment}。"
 msgid "news.courier.fuse"
 msgstr "给{regiment}的命令未能送达：信使始终没有找到他们。"
 
+msgid "news.courier.lapsed"
+msgstr "送到{regiment}的命令已无法执行。{why}"
+
 msgid "news.courier.leaves_capital"
 msgstr "一名信使离开都城，前往{regiment}。"
 
@@ -21564,6 +21823,30 @@ msgstr "给{recipient}的信件始终没有送到。"
 
 msgid "news.courier.lost"
 msgstr "给{regiment}的命令未能送达：该军团已不复存在。"
+
+msgid "news.courier.many_delivered"
+msgstr "命令已送达{who}。"
+
+msgid "news.courier.many_leave_capital"
+msgstr "信使们离开都城，前往{who}。"
+
+msgid "news.courier.many_ride"
+msgstr "信使们前往{who}。"
+
+msgid "news.courier.many_slow"
+msgstr "前往{who}的信使因{weather_lower}受阻。"
+
+msgid "news.courier.many_stale"
+msgstr "给{who}的旧命令晚于新命令到达，已作废。"
+
+msgid "news.courier.many_supply_delivered"
+msgstr "给{who}的补给命令已送达{town}。"
+
+msgid "news.courier.many_supply_leave_capital"
+msgstr "信使们携{who}的补给命令离开都城，前往{town}。"
+
+msgid "news.courier.many_supply_ride"
+msgstr "信使们携{who}的补给命令前往{town}。"
 
 msgid "news.courier.report_delivered"
 msgstr "{place}的战报已送达。"
@@ -22119,7 +22402,7 @@ msgid "order.refused.debate_bad_side"
 msgstr "请选择支持{character}、支持{character_to}，或两边都不支持"
 
 msgid "order.refused.decree_reserved_rewards"
-msgstr "国库不能把预留的战场赏金用于这道法令。"
+msgstr "国库不能把预留的战场赏金用于这道法令"
 
 msgid "order.refused.faction_asks_nothing"
 msgstr "{Faction}要的，你都已经给了"
@@ -22322,6 +22605,9 @@ msgstr "你的私库买不起{manor}（{house}家族要价 {price} 金）"
 msgid "order.refused.house_keeps_province"
 msgstr "{house}家族不肯出让{manor}：那会使它失去{province}，而它的兵就驻在那里。"
 
+msgid "order.refused.march_rides"
+msgstr "给{regiment}的行军令已在途中，约{days_as_days}后送到。"
+
 msgid "order.refused.no_candidate"
 msgstr "眼下不能请这个人出任{seat_lower}"
 
@@ -22386,7 +22672,7 @@ msgid "order.refused.none_idle"
 msgstr "眼下没有王室军团白白驻在外面"
 
 msgid "order.refused.own_gold_low"
-msgstr "{house}家族的钱袋里只有 {have} 金"
+msgstr "{house}家族的私库里只有 {have} 金"
 
 msgid "order.refused.recruit_company"
 msgstr "佣兵团不收本国的新兵"
@@ -22472,6 +22758,9 @@ msgstr "{regiment}不归你指挥"
 msgid "order.refused.off_map"
 msgstr "那里超出地图"
 
+msgid "order.refused.own_purse_would_do"
+msgstr "{refused}。你自己的私库里有 {own_gold} 金"
+
 msgid "order.refused.prisoner_all_must_accept"
 msgstr "须各方都接受，方可履行。"
 
@@ -22527,7 +22816,7 @@ msgid "order.refused.prisoner_no_capital"
 msgstr "接收方没有可供送达此提议的、仍在手中的都城。"
 
 msgid "order.refused.prisoner_no_fee"
-msgstr "国库付不起战俘书记官的费用。"
+msgstr "国库付不起战俘书记官的费用"
 
 msgid "order.refused.prisoner_no_payer_needed"
 msgstr "交换和无偿释放没有付款方。"
@@ -22566,7 +22855,7 @@ msgid "order.refused.prisoner_postage_failed"
 msgstr "未能付清战俘的全部邮资。"
 
 msgid "order.refused.prisoner_postage_unaffordable"
-msgstr "国库付不起战俘的普通信使费。"
+msgstr "国库付不起战俘的普通信使费"
 
 msgid "order.refused.prisoner_price_only_ransom"
 msgstr "只有赎回才有价格，且须为大于零的整数金额。"
@@ -22683,16 +22972,16 @@ msgid "order.refused.recruit_request_reused"
 msgstr "该募兵请求编号已属于另一道命令。"
 
 msgid "order.refused.recruit_reserved_rewards"
-msgstr "募兵费用会动用预留的战场赏金。"
+msgstr "募兵费用会动用预留的战场赏金"
 
 msgid "order.refused.recruit_short_both"
-msgstr "{first} {second}"
+msgstr "{first}。{second}"
 
 msgid "order.refused.recruit_short_civilians"
-msgstr "此来源的合格平民不足（现有 {available} 人）。"
+msgstr "此来源的合格平民不足（现有 {available} 人）"
 
 msgid "order.refused.recruit_short_gold"
-msgstr "国库付不起全部募兵费用（{gold} 金）。"
+msgstr "国库付不起全部募兵费用（{gold} 金）"
 
 msgid "order.refused.recruit_town_lost"
 msgstr "来源地或集结城镇已不在王室手中。"
@@ -22766,6 +23055,9 @@ msgstr "这份抵押只值 {gold} 金"
 msgid "order.refused.seize_disabled"
 msgstr "不准强夺庄园"
 
+msgid "order.refused.siege_agreed"
+msgstr "{town}已答应开城，我们须守约。"
+
 msgid "order.refused.siege_no_way_in"
 msgstr "{town}城墙完好，又没有云梯，眼下无法强攻。"
 
@@ -22775,11 +23067,29 @@ msgstr "{town}城下没有我们的军队。"
 msgid "order.refused.siege_storm_ordered"
 msgstr "强攻{town}的命令已经下达。"
 
+msgid "order.refused.siege_storm_rides"
+msgstr "强攻{town}的命令已在途中，约{days_as_days}后送到。"
+
+msgid "order.refused.siege_terms_gold"
+msgstr "出价超过 {gold} 金，对这座城也不会更有用。"
+
+msgid "order.refused.siege_terms_quarter"
+msgstr "军法不许留俘虏，没有人会向我军投降。"
+
+msgid "order.refused.siege_terms_same"
+msgstr "{town}刚刚拒绝过同样的条件，{days_as_days}之内再问也没有用。"
+
+msgid "order.refused.siege_terms_unpaid"
+msgstr "国库拿不出你要许诺的 {gold} 金"
+
 msgid "order.refused.spy_no_fee"
 msgstr "文书院付不起密探的路费"
 
 msgid "order.refused.spy_own_lands"
 msgstr "王室自己的土地不需要密探"
+
+msgid "order.refused.spy_rides"
+msgstr "已有密探在前往{place}的路上，约{days_as_days}后到达。"
 
 msgid "order.refused.spy_too_far"
 msgstr "没有密探能在 {max_days_as_days}内抵达那里（约需 {days_as_days}）"
@@ -22809,7 +23119,7 @@ msgid "order.refused.task_bad_unit"
 msgstr "只有我方在役的陆军部队才能执行区域任务。"
 
 msgid "order.refused.task_cannot_pay"
-msgstr "文书院付不起此任务及其信使的费用。"
+msgstr "文书院付不起此任务及其信使的费用"
 
 msgid "order.refused.task_destroy_no_kind"
 msgstr "请指明任务要摧毁哪类目标。"
@@ -22818,7 +23128,7 @@ msgid "order.refused.task_has_no_target"
 msgstr "部队任务没有单独的目标人物。"
 
 msgid "order.refused.task_no_fee"
-msgstr "文书院付不起此部队任务的费用。"
+msgstr "文书院付不起此部队任务的费用"
 
 msgid "order.refused.task_no_task"
 msgstr "没有这项可更改的区域任务。"
@@ -22843,6 +23153,12 @@ msgstr "{town}不在与我们交战的国家手中。"
 
 msgid "order.refused.task_siege_no_town"
 msgstr "圈内没有你所知的城镇。"
+
+msgid "order.refused.task_siege_spy_rides"
+msgstr "密探正在前往{town}，约{days_as_days}后到达；等他发回报告才能围攻。"
+
+msgid "order.refused.task_siege_unknown"
+msgstr "还没有密探从{town}发回报告：请先派一名。"
 
 msgid "order.refused.task_task_over"
 msgstr "此任务的所有部队都已召回。"
@@ -22968,7 +23284,7 @@ msgid "order.refused.warrant_army_unable"
 msgstr "有一支部队已无法执行此军令。"
 
 msgid "order.refused.warrant_cannot_reserve"
-msgstr "国库拿不出许诺的赏金。"
+msgstr "国库拿不出许诺的赏金"
 
 msgid "order.refused.warrant_forbidden"
 msgstr "法律或战场上约定的条款不许：{kind_lower}。"
@@ -22986,7 +23302,7 @@ msgid "order.refused.warrant_no_battle"
 msgstr "该处战斗已结束。"
 
 msgid "order.refused.warrant_no_gold"
-msgstr "国库付不起此军令及其许诺的赏金。"
+msgstr "国库付不起此军令及其许诺的赏金"
 
 msgid "order.refused.warrant_no_request_id"
 msgstr "战场军令需要固定的请求编号。"
@@ -23023,6 +23339,9 @@ msgstr "添加途经点"
 
 msgid "order.route.besiege.hint"
 msgstr "草案：议会决议盖印之后，部队开到城下扎营，开始围城"
+
+msgid "order.route.besiege.hint_now"
+msgstr "各部开到城下扎营围城。连信使在内共 {fee} 金"
 
 msgid "order.route.besiege.label"
 msgstr "围攻{town}"
@@ -23335,6 +23654,9 @@ msgstr "携强攻{town}的命令"
 msgid "outcome.carry.siege_plan"
 msgstr "携{town}城下的兵力分派"
 
+msgid "outcome.carry.siege_terms"
+msgstr "携给{town}的开城条件"
+
 msgid "outcome.carry.stance"
 msgstr "携新的战斗姿态（{stance_label}）"
 
@@ -23484,6 +23806,9 @@ msgstr "密探总管开始调查{character}，{day}前来信"
 msgid "outcome.king.journey"
 msgstr "国王从当前位置启程"
 
+msgid "outcome.king.leaves_town"
+msgstr "{town}向敌军开城，国王离开该城"
+
 msgid "outcome.king.movement_order"
 msgstr "国王的移驾命令"
 
@@ -23581,7 +23906,7 @@ msgid "outcome.own_gold.given"
 msgstr "送进国库"
 
 msgid "outcome.own_gold.received"
-msgstr "{house}家族钱袋的赠金"
+msgstr "{house}家族私库的赠金"
 
 msgid "outcome.paid_for"
 msgstr "支付{action_label}的费用"
@@ -23750,11 +24075,41 @@ msgstr "叛军野战落败，集结的城也被攻下"
 msgid "revolt.reason.towns_lost"
 msgstr "叛军占去了太多城镇"
 
+msgid "revolt.way.capital_lost"
+msgstr "他们攻下都城 {town}。"
+
+msgid "revolt.way.land_taken"
+msgstr "起兵各省的主城全部拿下，并守满 {days_as_days}。"
+
+msgid "revolt.way.no_army"
+msgstr "他们再没有能打仗的军团。"
+
+msgid "revolt.way.nobody_left"
+msgstr "起兵的家族全都回头。"
+
+msgid "revolt.way.out_of_patience"
+msgstr "期限到了，你既没有攻下并守住他们的一座主城，也没有让一个家族回头。每成一次，期限就往后推。"
+
+msgid "revolt.way.seat_held"
+msgstr "守住 {town} 满 {days_as_days}。"
+
+msgid "revolt.way.seat_taken"
+msgstr "在野战中击败他们的大军，并攻下他们的集结地 {town}。"
+
+msgid "revolt.way.towns_lost"
+msgstr "他们占住你的 {count} 座城镇满 {days_as_days}。"
+
 msgid "siege.buys.crews"
 msgstr "人手够操作 {have} 门炮械中的 {crewed} 门"
 
+msgid "siege.buys.crews_guns"
+msgstr "人手够操作 {have} 门火炮中的 {crewed} 门"
+
 msgid "siege.buys.engine"
-msgstr "{days_as_days}造一架，每架 {gold} 金"
+msgstr "{days_as_days}造一架，每架 {gold} 金，每天约 {daily} 金"
+
+msgid "siege.buys.guns_harmless"
+msgstr "没有射石炮，轰不开"
 
 msgid "siege.buys.ladders"
 msgstr "{days_as_days}后造好"
@@ -23764,6 +24119,12 @@ msgstr "已造好"
 
 msgid "siege.buys.no_guns"
 msgstr "还没有火炮和器械"
+
+msgid "siege.buys.no_guns_only"
+msgstr "还没有火炮"
+
+msgid "siege.buys.no_harm"
+msgstr "对堡垒无用"
 
 msgid "siege.buys.no_walls"
 msgstr "此城没有城墙"
@@ -23798,11 +24159,44 @@ msgstr "{raider_realm}的{role}军"
 msgid "siege.host_rebels"
 msgstr "叛军"
 
+msgid "siege.page.engines_harmless"
+msgstr "攻城器械伤不了堡垒，只有火炮能轰破它。没有火炮，就只能架云梯强攻，或者等城里断粮。"
+
+msgid "siege.page.guns_at_once"
+msgstr "同时向一座城开火的火炮最多 {most} 门；我军现有 {guns} 门。"
+
+msgid "siege.page.guns_harmless"
+msgstr "王国没有掌握射石炮，我军的火炮轰不开城墙，也轰不开堡垒。"
+
 msgid "siege.page.riding_plan"
 msgstr "新的人手分派正在途中。"
 
 msgid "siege.page.riding_storm"
 msgstr "强攻的命令正在途中。"
+
+msgid "siege.page.riding_terms"
+msgstr "给该城的条件正在途中。"
+
+msgid "siege.page.terms_breach"
+msgstr "它的城墙已破，愿意听听条件。"
+
+msgid "siege.page.terms_fed"
+msgstr "它的城墙仍在，还有 {open} 条路能运粮进城。城墙不破，只有断粮才能让它谈条件。"
+
+msgid "siege.page.terms_off"
+msgstr "上一次的约定已经作废：{reason}。"
+
+msgid "siege.page.terms_open"
+msgstr "它没有城墙可失，只有断粮才能让它谈条件。"
+
+msgid "siege.page.terms_refused"
+msgstr "{days_as_days}前它拒绝了我们的条件：{reason}。"
+
+msgid "siege.page.terms_shut"
+msgstr "它的城墙仍在，但粮食已运不进去：今天是围城第 {day} 天。城墙不破，只有断粮才能让它谈条件。"
+
+msgid "siege.page.terms_wait"
+msgstr "条件已送入城中，今日之内便有答复。"
 
 msgid "siege.reason.liberated"
 msgstr "光复：{by}从{occupier}手中夺回{town}"
@@ -23849,6 +24243,75 @@ msgstr "云梯"
 msgid "siege.tactic.mine"
 msgstr "地道"
 
+msgid "siege.terms.ask.accept"
+msgstr "打开城门"
+
+msgid "siege.terms.ask.accept_brings"
+msgstr "敌军取得{town}。守军撤往我方最近的城镇，你也平安离开。"
+
+msgid "siege.terms.ask.armed"
+msgstr "守军可以带着武器离城。"
+
+msgid "siege.terms.ask.captive"
+msgstr "守军必须投降为俘。"
+
+msgid "siege.terms.ask.fed"
+msgstr "城里还有粮食。"
+
+msgid "siege.terms.ask.refuse"
+msgstr "守住此城"
+
+msgid "siege.terms.ask.refuse_brings"
+msgstr "敌军随时可能强攻{town}：敌方实力 {attack}，我方 {defend}。"
+
+msgid "siege.terms.ask.scene"
+msgstr "{raider_realm}的大军派使者来到{town}城门前，要求交出此城。{leaves}{walls}{food}你本人就在城中，由你来答复。"
+
+msgid "siege.terms.ask.scene_rebels"
+msgstr "叛军派使者来到{town}城门前，要求交出此城。{leaves}{walls}{food}你本人就在城中，由你来答复。"
+
+msgid "siege.terms.ask.starving"
+msgstr "城里已经断粮。"
+
+msgid "siege.terms.ask.title"
+msgstr "{town}：开城的条件"
+
+msgid "siege.terms.ask.unarmed"
+msgstr "守军可以离城，但须放下武器。"
+
+msgid "siege.terms.no.bread"
+msgstr "城里还有粮食"
+
+msgid "siege.terms.no.fight"
+msgstr "他们决意继续作战"
+
+msgid "siege.terms.no.hard"
+msgstr "肯开城，但条件太苛刻"
+
+msgid "siege.terms.no.king"
+msgstr "国王不许"
+
+msgid "siege.terms.no.law"
+msgstr "国王的军法不许守军交出城镇"
+
+msgid "siege.terms.no.relief"
+msgstr "他们在等援军"
+
+msgid "siege.terms.no.walls"
+msgstr "城墙完好，粮食充足"
+
+msgid "siege.terms.off.gold"
+msgstr "许诺的黄金没有到位"
+
+msgid "siege.terms.off.on"
+msgstr "继续"
+
+msgid "siege.terms.off.relieved"
+msgstr "援军已经赶到"
+
+msgid "siege.terms.off.scene"
+msgstr "{town}开城的约定作废：{reason}。城门仍然紧闭。"
+
 msgid "siege.walls.breached"
 msgstr "城墙已被打开缺口。"
 
@@ -23863,6 +24326,15 @@ msgstr "城墙完好。"
 
 msgid "siege.walls.worn"
 msgstr "城墙已有破损，但仍守得住。"
+
+msgid "siege.way_in.breach"
+msgstr "从城墙缺口"
+
+msgid "siege.way_in.ladders"
+msgstr "架云梯翻墙"
+
+msgid "siege.way_in.open"
+msgstr "从不设城墙的街巷"
 
 msgid "sighting.ago"
 msgid_plural "sighting.ago"
@@ -24084,6 +24556,9 @@ msgstr "两军已列阵，尚无人出阵。你可派一名勇士出阵，向对
 msgid "ui.battle.riding"
 msgstr "信使正送去：{order}。"
 
+msgid "ui.battle.storm_of"
+msgstr "强攻{place}"
+
 msgid "ui.battle.strength_unknown"
 msgstr "兵力不明"
 
@@ -24150,14 +24625,26 @@ msgstr "法律"
 msgid "ui.book.section.manor"
 msgstr "庄园"
 
+msgid "ui.court.busy"
+msgstr "议会还在办你上一道命令，等它回话。"
+
 msgid "ui.court.cannot"
 msgstr "议会无法照办：{why}"
 
+msgid "ui.court.no_answer"
+msgstr "没有回音。解读你话语的 AI 模型连不上，所以什么命令也没有下达。请再试一次，或用按钮下令。"
+
+msgid "ui.court.no_model"
+msgstr "没有 AI 模型密钥，无人能读"
+
 msgid "ui.court.prompt_cap"
-msgstr "本月议会不再听取命令"
+msgstr "本月议会不再听取命令。"
 
 msgid "ui.court.reconvenes"
 msgstr "宫廷重新议事。"
+
+msgid "ui.court.unread"
+msgstr "回话读不出来，所以什么命令也没有下达。请再说一遍。"
 
 msgid "ui.dashboard.account"
 msgstr "总管的账目\n第 {year} 年{Season}"
@@ -24244,6 +24731,93 @@ msgstr "国王"
 msgid "ui.launch.no_data"
 msgstr "游戏无法启动：游戏数据缺失或已损坏。\n\n{why}\n\n重新安装也许能解决。"
 
+msgid "ui.learning.at_work"
+msgstr "正在兴办，到\n{done}"
+
+msgid "ui.learning.begun"
+msgstr "王国开始学{thing_within}：已付 {gold} 金，{months_as_months}后学成。"
+
+msgid "ui.learning.closed"
+msgstr "不能再选"
+
+msgid "ui.learning.foot.at_work"
+msgstr "{thing}正在兴办，{done}完成。"
+
+msgid "ui.learning.foot.keeps"
+msgstr "王国学会的东西不会丢，分数再跌也一样。"
+
+msgid "ui.learning.foot.mastered"
+msgstr "{thing_within}已经办成。"
+
+msgid "ui.learning.foot.price"
+msgstr "{thing}：今天付 {gold} 金，{months_as_months}后办成。"
+
+msgid "ui.learning.foot.rule"
+msgstr "你颁布的法律推动这两项。到 {at} 时，你从三样里选一样，让王国掌握。"
+
+msgid "ui.learning.foot.shuts"
+msgstr "没选的两样，从此不能再选。"
+
+msgid "ui.learning.foot.takes"
+msgstr "{one_within}和{other_within}从此不能再选，{dev_axis} −{points}。"
+
+msgid "ui.learning.harms.printing_house"
+msgstr "教会每月 {church_tenths}。"
+
+msgid "ui.learning.lawless.chivalry"
+msgstr "还没有法律推动它。比武大会、骑士团或重骑征召可以。"
+
+msgid "ui.learning.lawless.renaissance"
+msgstr "还没有法律推动它。赞助、行会特许状或宽容敕令可以。"
+
+msgid "ui.learning.mastered"
+msgstr "已经办成"
+
+msgid "ui.learning.month"
+msgstr "每月：{items}"
+
+msgid "ui.learning.moves"
+msgstr "{what} {points_signed}"
+
+msgid "ui.learning.price"
+msgstr "{gold} 金 · {months_as_months}"
+
+msgid "ui.learning.says.bombard"
+msgstr "围城时，你的炮能轰开城墙。"
+
+msgid "ui.learning.says.college_of_arms"
+msgstr "各家族的态度 {regard_signed}，召集时来的人更多。"
+
+msgid "ui.learning.says.couched_lance"
+msgstr "骑兵冲锋的力道强 {percent}%。"
+
+msgid "ui.learning.says.knights_oath"
+msgstr "部队士气跌到 {morale} 才溃逃，原为 {morale_before}。"
+
+msgid "ui.learning.says.masons_school"
+msgstr "筑城墙只要 {gold} 金、{days} 天，原为 {gold_before} 金、{days_before} 天。"
+
+msgid "ui.learning.says.printing_house"
+msgstr "正统性每月 {legitimacy_tenths}。"
+
+msgid "ui.learning.score_ahead"
+msgstr "{score} · 到 {at} 时可作第一次选择，还要 {months_as_months}"
+
+msgid "ui.learning.score_made"
+msgstr "{score} · 你已作出选择"
+
+msgid "ui.learning.score_open"
+msgstr "{score} · 现在可以选择"
+
+msgid "ui.learning.score_shut"
+msgstr "{score} · 到 {at} 时可作第一次选择"
+
+msgid "ui.learning.seal"
+msgstr "盖印：{gold} 金"
+
+msgid "ui.learning.untended"
+msgstr "疏于照管"
+
 msgid "ui.ledger.realm"
 msgstr "王国"
 
@@ -24323,11 +24897,21 @@ msgstr "{regiment} — 点击亮起的城镇，由它供给。"
 msgid "ui.map.army.courier_will_ride"
 msgstr "时间一走，信使便会前往{regiment}。"
 
+msgid "ui.map.army.couriers_ride"
+msgid_plural "ui.map.army.couriers_ride"
+msgstr[0] "信使们前往{who}，{what}；最远的约 {n} 天"
+
+msgid "ui.map.army.couriers_will_ride"
+msgstr "时间一走，信使们便会前往{who}。"
+
 msgid "ui.map.army.draft_struck"
 msgstr "{regiment}的草案已划去。"
 
 msgid "ui.map.army.halt_pencilled"
 msgstr "已记下{regiment}的停止令。"
+
+msgid "ui.map.army.king_direct_to"
+msgstr "国王当面向{who}下令：{what}"
 
 msgid "ui.map.army.march_given_up"
 msgstr "已放弃此次行军。"
@@ -24354,8 +24938,18 @@ msgstr "命令已撤回。"
 msgid "ui.map.army.refused_one"
 msgstr "{regiment}：{why}"
 
+msgid "ui.map.army.send_spy"
+msgstr "派出密探"
+
 msgid "ui.map.army.siege_pencilled"
 msgstr "已记下对{town}的围攻。"
+
+msgid "ui.map.army.stay_houses"
+msgstr "不随行：{regiments}。家族的部队要先征召该家族才会出征。"
+
+msgid "ui.map.army.stay_houses_many"
+msgid_plural "ui.map.army.stay_houses_many"
+msgstr[0] "不随行：{n} 个家族军团。家族的部队要先征召该家族才会出征。"
 
 msgid "ui.map.army.sub_arrives"
 msgid_plural "ui.map.army.sub_arrives"
@@ -24391,6 +24985,9 @@ msgstr "解散"
 msgid "ui.map.army_group.form"
 msgid_plural "ui.map.army_group.form"
 msgstr[0] "组建军队 — {n} 个军团"
+
+msgid "ui.map.army_group.form_hint"
+msgstr "只有国王自己的军团能编成军队，家族的不能。"
 
 msgid "ui.map.army_group.km_day"
 msgstr "每天 {km} 公里"
@@ -24439,6 +25036,12 @@ msgstr "+{units} / 月"
 
 msgid "ui.map.card.rate_tip"
 msgstr "{name} — 每月 {units} 单位，为{pool_name}物资带来价值 {gold} 金的收入"
+
+msgid "ui.map.card.takes_own_gold"
+msgstr "从你自己的私库支取 {gold} 金，支取后还剩 {left} 金。"
+
+msgid "ui.map.card.takes_treasury"
+msgstr "从国库支取 {gold} 金，支取后还剩 {left} 金。"
 
 msgid "ui.map.card.the_host"
 msgstr "大军 — 全部军团"
@@ -24705,6 +25308,9 @@ msgstr "确凿事实"
 msgid "ui.missive.open_faction"
 msgstr "查看派系"
 
+msgid "ui.missive.open_learning"
+msgstr "打开技艺"
+
 msgid "ui.missive.open_ledger"
 msgstr "打开账簿"
 
@@ -24719,6 +25325,12 @@ msgstr "{manor}的{building}已建成。"
 
 msgid "ui.news.stands_idle"
 msgstr "{manor}的{building}{how}。"
+
+msgid "ui.own_gold.go"
+msgstr "拿出自己的金子"
+
+msgid "ui.own_gold.go_hint"
+msgstr "去王国的一页，在那里把自己的金子送进国库"
 
 msgid "ui.prisoner.accepted"
 msgstr "已接受"
@@ -24943,6 +25555,9 @@ msgstr "战俘、装备与补给"
 msgid "ui.report.section.settlements"
 msgstr "战后处置"
 
+msgid "ui.report.section.stakes"
+msgstr "两军交锋之前"
+
 msgid "ui.report.settlement"
 msgstr "{kind}。{why}"
 
@@ -24954,6 +25569,42 @@ msgstr "数目以战斗结束时为准；此后释放的俘虏列于文末。"
 
 msgid "ui.report.spoils"
 msgstr "战利品：{count}。"
+
+msgid "ui.report.stake.banner"
+msgstr "王旗在我军阵中升起。"
+
+msgid "ui.report.stake.banner_lost"
+msgstr "王旗之下，此战落败。"
+
+msgid "ui.report.stake.duel_declined"
+msgstr "{character_to}不肯与我方出阵的{character}交手。"
+
+msgid "ui.report.stake.duel_lost"
+msgstr "我方出阵的{character}败给了{character_to}，{character}{fate}。"
+
+msgid "ui.report.stake.duel_refused"
+msgstr "{character_to}叫阵求战，我方没有应战。"
+
+msgid "ui.report.stake.duel_won"
+msgstr "我方出阵的{character}击败了{character_to}，{character_to}{fate}。"
+
+msgid "ui.report.stake.pray"
+msgstr "国王与将士一同跪下祈祷。"
+
+msgid "ui.report.stake.raise"
+msgstr "国王将{character}册封为方旗骑士。"
+
+msgid "ui.report.stake.strike"
+msgstr "国王趁敌军尚未备战，下令立即进攻。"
+
+msgid "ui.report.storm.thrown_back"
+msgstr "对{name}的强攻被击退。"
+
+msgid "ui.report.storm.won"
+msgstr "我军强攻{name}得胜。"
+
+msgid "ui.report.storm_of"
+msgstr "强攻{place}"
 
 msgid "ui.report.supplies"
 msgstr "{who}补给：{before} → {after}。"
@@ -24993,6 +25644,9 @@ msgstr "地势"
 
 msgid "ui.scene.hud.bottom_bar.bar.row.laws.text"
 msgstr "法律"
+
+msgid "ui.scene.hud.bottom_bar.bar.row.learning.text"
+msgstr "技艺"
 
 msgid "ui.scene.hud.bottom_bar.bar.row.ledger.text"
 msgstr "账簿"
@@ -25183,12 +25837,6 @@ msgstr "收到的战场协议会显示在这里。"
 msgid "ui.scene.panels.battle_encounter_panel.center.window.body.notice.text"
 msgstr "我军已与敌军遭遇。开战之前，请先察看战场。"
 
-msgid "ui.scene.panels.battle_encounter_panel.center.window.body.resumehint.text"
-msgstr "时间将保持暂停。准备好后再继续。"
-
-msgid "ui.scene.panels.battle_encounter_panel.center.window.body.scrollhint.text"
-msgstr "滚动可查看全部军队与战场协议。"
-
 msgid "ui.scene.panels.battle_encounter_panel.center.window.body.title.text"
 msgstr "与敌接触"
 
@@ -25284,6 +25932,9 @@ msgstr "负伤"
 
 msgid "ui.scene.panels.battle_report_panel.center.window.body.scroll.summary.text"
 msgstr "尚无详细战报送达，也无人在当地目睹。"
+
+msgid "ui.scene.panels.battle_report_panel.center.window.body.stakes.stakestitle.text"
+msgstr "两军交锋之前"
 
 msgid "ui.scene.panels.battle_report_panel.center.window.body.title.text"
 msgstr "战斗"
@@ -25426,6 +26077,15 @@ msgstr "缺 3 天的补给"
 msgid "ui.scene.panels.march_confirm_panel.body.rows.rowproto.stores.text"
 msgstr "240 补给"
 
+msgid "ui.scene.panels.march_confirm_panel.body.siegewants.sendspy.text"
+msgstr "派密探"
+
+msgid "ui.scene.panels.march_confirm_panel.body.siegewants.siegewhy.text"
+msgstr "还没有密探从 Hallow Ford 发回报告"
+
+msgid "ui.scene.panels.march_confirm_panel.body.staying.text"
+msgstr "不随行：6th (Walborough) Foot"
+
 msgid "ui.scene.panels.march_confirm_panel.body.sub.text"
 msgstr "182 公里 · 2 个途经点"
 
@@ -25464,6 +26124,9 @@ msgstr "募兵与补员"
 
 msgid "ui.scene.panels.military_panel.scroll.body.regimentshead.text"
 msgstr "军团"
+
+msgid "ui.scene.panels.missive_report_popup.center.window.row.col.opensiege.text"
+msgstr "围城"
 
 msgid "ui.scene.panels.missive_report_popup.center.window.row.col.seal.text"
 msgstr "盖印"
@@ -25542,6 +26205,9 @@ msgstr "战俘与协议"
 
 msgid "ui.scene.panels.realm_dashboard.scroll.body.hosthead.text"
 msgstr "¶ 大军"
+
+msgid "ui.scene.panels.realm_dashboard.scroll.body.orders.text"
+msgstr "赈济、赠金、借贷与协助金"
 
 msgid "ui.scene.panels.realm_dashboard.scroll.body.peoplehead.text"
 msgstr "¶ 百姓"
@@ -25681,6 +26347,18 @@ msgstr "军事"
 msgid "ui.scene.screens.laws_screen.frame.col.pages.politics.text"
 msgstr "政治"
 
+msgid "ui.scene.screens.learning_screen.page.chivalry.text"
+msgstr "骑士风尚"
+
+msgid "ui.scene.screens.learning_screen.page.close.text"
+msgstr "关闭"
+
+msgid "ui.scene.screens.learning_screen.page.renaissance.text"
+msgstr "文艺复兴"
+
+msgid "ui.scene.screens.learning_screen.page.title.text"
+msgstr "技艺"
+
 msgid "ui.scene.screens.ledger_screen.crumbs.back.text"
 msgstr "‹ 关闭"
 
@@ -25740,6 +26418,9 @@ msgstr "确凿事实"
 
 msgid "ui.scene.screens.missive_screen.frame.col.body.desk.letter.openresult.text"
 msgstr "查看战果"
+
+msgid "ui.scene.screens.missive_screen.frame.col.body.desk.letter.opensiege.text"
+msgstr "围城"
 
 msgid "ui.scene.screens.missive_screen.frame.col.body.desk.letter.showonmap.text"
 msgstr "在地图上显示"
@@ -25870,6 +26551,9 @@ msgstr "如此分派"
 msgid "ui.scene.war_room.war_siege_orders.siegebuttons.lift.text"
 msgstr "撤围"
 
+msgid "ui.scene.war_room.war_siege_orders.siegebuttons.openterms.text"
+msgstr "开城的条件"
+
 msgid "ui.scene.war_room.war_siege_orders.siegebuttons.storm.text"
 msgstr "强攻城镇"
 
@@ -25887,6 +26571,33 @@ msgstr "8 天后造好"
 
 msgid "ui.scene.war_room.war_siege_orders.works.workproto.work.text"
 msgstr "云梯"
+
+msgid "ui.scene.war_room.war_siege_terms.clauses.garrison.tooltip_text"
+msgstr "守军如何离城"
+
+msgid "ui.scene.war_room.war_siege_terms.clauses.goldrow.goldlabel.text"
+msgstr "付给城镇的金"
+
+msgid "ui.scene.war_room.war_siege_terms.clauses.respite.tooltip_text"
+msgstr "何时开城"
+
+msgid "ui.scene.war_room.war_siege_terms.clauses.townfate.tooltip_text"
+msgstr "如何对待城镇"
+
+msgid "ui.scene.war_room.war_siege_terms.speaks.text"
+msgstr "它的城墙仍在。城墙不破，只有断粮才能让它谈条件。"
+
+msgid "ui.scene.war_room.war_siege_terms.termsbuttons.closeterms.text"
+msgstr "返回"
+
+msgid "ui.scene.war_room.war_siege_terms.termsbuttons.offerterms.text"
+msgstr "提出这些条件"
+
+msgid "ui.scene.war_room.war_siege_terms.termsquote.text"
+msgstr "归档 2 金 + 信使 3 金。信使到达后生效。"
+
+msgid "ui.scene.war_room.war_siege_terms.termstitle.text"
+msgstr "开城的条件"
 
 msgid "ui.scene.war_room.war_tool_roll.row.sides.ours.arrow.tooltip_text"
 msgstr "箭头（1）：选择我方军团，然后画出行军 — 路线沿笔迹而行"
@@ -26056,6 +26767,9 @@ msgstr "第 {year} 年{Season} {month} 的总管报告已送达。"
 msgid "ui.shell.waits"
 msgstr "{character}等着向您禀报一件事。"
 
+msgid "ui.siege.open"
+msgstr "围城"
+
 msgid "ui.skill.sk_admin"
 msgstr "政务"
 
@@ -26157,9 +26871,6 @@ msgstr "在本区域内走动不花时间。"
 msgid "ui.talk.move_title"
 msgstr "移步 — "
 
-msgid "ui.talk.not_followed"
-msgstr "议会没有听懂。（{why}）"
-
 msgid "ui.talk.nothing_yet"
 msgstr "尚无记录；此处说过的话，过后便会写下。"
 
@@ -26239,6 +26950,12 @@ msgstr "你自己的命令和答复（不计入每月数字）："
 
 msgid "ui.top.purse_rest"
 msgstr "{amount_signed} 其余 {count} 笔小额"
+
+msgid "ui.top.short_tip"
+msgstr "{name}——本月将 {brings_signed}，上月 {last}"
+
+msgid "ui.top.short_unpaid"
+msgstr "到月末仍欠军饷 {gold} 金"
 
 msgid "ui.war.deploy.besiege"
 msgstr "{who} → 围攻{town}"
@@ -26533,8 +27250,32 @@ msgstr "图幅 {id} · {name}"
 msgid "ui.war.sheet_plain"
 msgstr "图幅 {id}"
 
+msgid "ui.war.sheet_too_far"
+msgstr "{id} 离桌上的图幅太远：桌面最多铺相连的 {cells} 幅。请先收回一枚标记。"
+
 msgid "ui.war.siege.idle"
 msgstr "闲置：{men} 人中的 {idle} 人"
+
+msgid "ui.war.siege.terms_armed"
+msgstr "守军带武器离城"
+
+msgid "ui.war.siege.terms_at_once"
+msgstr "立即开城"
+
+msgid "ui.war.siege.terms_captive"
+msgstr "守军投降为俘"
+
+msgid "ui.war.siege.terms_no_promise"
+msgstr "对城镇不作承诺"
+
+msgid "ui.war.siege.terms_respite"
+msgstr "{days_as_days}内无援军则开城"
+
+msgid "ui.war.siege.terms_spared"
+msgstr "不洗劫城镇"
+
+msgid "ui.war.siege.terms_unarmed"
+msgstr "守军放下武器离城"
 
 msgid "ui.war.siege.title"
 msgstr "围攻{town}"
@@ -27136,6 +27877,9 @@ msgstr "洗劫{town}"
 msgid "world.reason.siege_engine"
 msgstr "{town}城前的攻城器械"
 
+msgid "world.reason.siege_terms"
+msgstr "{town}开城的酬金"
+
 msgid "world.reason.spoils"
 msgstr "战利品：{host}在{place}溃败"
 
@@ -27467,6 +28211,9 @@ msgstr "欠饷的军团"
 
 msgid "letter.label.pay_home_day"
 msgstr "各家族带兵回乡之日"
+
+msgid "letter.title.learning_open"
+msgstr "王国可以选学一样技艺：{dev_axis}"
 
 msgid "letter.title.left_unpaid"
 msgstr "{house}家族带着欠饷的兵回乡"

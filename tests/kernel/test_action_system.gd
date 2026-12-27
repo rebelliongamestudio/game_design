@@ -15,6 +15,7 @@ func test_unknown_action_rejected() -> void:
 
 func test_unaffordable_rejected() -> void:
 	s.metrics["treasury"] = 5.0
+	s.metrics["lord_gold"] = 0.0
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("LEVY_RAISE"), s)), "order.refused.no_gold")
 
 ## A law's cooldown is its own (LawSystem): a second, different decree of
@@ -361,6 +362,7 @@ func test_buying_goods_costs_the_spread_and_selling_pays_under_it() -> void:
 
 func test_goods_orders_are_validated() -> void:
 	s.metrics["treasury"] = 10.0
+	s.metrics["lord_gold"] = 0.0
 	s.metrics["grain"] = 5.0
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("GOODS_BUY", {"pool": "wine", "gold": 10}), s)), "order.refused.bad_pool")
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("GOODS_BUY", {"pool": "civil", "gold": 0}), s)), "order.refused.bad_gold_amount")

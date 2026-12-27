@@ -490,6 +490,7 @@ func test_hovering_a_country_borrows_the_minister_column() -> void:
 ## it can be sent, and never sends by itself.
 func test_map_ask_fills_the_talk_box() -> void:
 	session.run(&"start_campaign", [42])
+	give_model()
 	var report: TickReport = session.run(&"next_tick")
 	var c := _scene_with([ConversationBeats.OfSummary.new()], report)
 	await wait_process_frames(2)
@@ -831,6 +832,7 @@ func test_no_dossier_without_a_person() -> void:
 ## player wrote stays, and the record keeps what has passed as it was heard.
 func test_the_stage_follows_a_change_of_language() -> void:
 	session.run(&"start_campaign", [42])
+	give_model()
 	TranslationServer.set_locale("en")
 	var data := session.kernel.data
 	var pitch: Variant = TemplateVoicer.line(data, "pitch_raise_levies", [], 0, {"tradeoff": Msg.make("order.tradeoff.raise_levies")})

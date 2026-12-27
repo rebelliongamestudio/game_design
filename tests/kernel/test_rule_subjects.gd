@@ -63,13 +63,13 @@ const SUBJECTS: Dictionary[String, Array] = {
 	"battle": [
 		"ArmyAttack", "BattleApproach", "BattleBreak", "BattleCells", "BattleCellsMigration", "BattleCharge", "BattleCommand",
 		"BattleContacts", "BattleDeployment", "BattleEngagement", "BattleEnvoys", "BattleEvents", "BattleFormation",
-		"BattleKingsRite", "BattleLines", "BattleMerge", "BattleOrders", "BattlePairs", "BattleParley", "BattleRanged", "BattleReport",
-		"BattleRetreat", "BattleRounds", "BattleRules", "BattleStrength", "BattleSystem", "BattleTacticChoice",
+		"BattleKingsRite", "BattleLines", "BattleMarch", "BattleMerge", "BattleOrders", "BattlePairs", "BattleParley", "BattleRanged", "BattleReport",
+		"BattleRetreat", "BattleRounds", "BattleRules", "BattleStakes", "BattleStrength", "BattleSystem", "BattleTacticChoice",
 		"BattleTacticUse", "BattleTactics", "BattleTaskSystem", "BattleWayRound", "EnemyAnswer",
 	],
 	# towns taken and held
 	"siege": [
-		"DefeatSystem", "SiegeBlockade", "SiegeOpening", "SiegeOrders", "SiegeStorm", "SiegeSystem", "SiegeTactics",
+		"DefeatSystem", "SiegeBlockade", "SiegeOpening", "SiegeOrders", "SiegeStorm", "SiegeSystem", "SiegeTactics", "SiegeTerms",
 	],
 	# what a regiment does in its day: marches, tasks, raising, pay, going home; the day of the battles
 	"regiments": [
@@ -86,7 +86,7 @@ const SUBJECTS: Dictionary[String, Array] = {
 	"council": [
 		"Bond", "ChapterArcs", "ChapterCards", "ConcernScanner", "CouncilDebates", "CouncilLetters", "CouncilPhase", "CouncilSeats",
 		"CourtTies", "Deeds", "EventEffects", "EventSystem", "FactionCourse", "FactionFounding", "FactionOrders", "Grievances",
-		"Inquiries", "InquiryLetter", "OrderCosts", "Punishments", "RealmOrders", "Remarks", "RevoltClock", "RevoltHostage",
+		"Inquiries", "InquiryLetter", "OrderCosts", "Punishments", "RealmOrders", "Remarks", "RevoltClock", "RevoltHostage", "RevoltReport",
 		"Revolts", "TriggerDsl", "WarBeats",
 	],
 	# orders and their checks
@@ -97,7 +97,7 @@ const SUBJECTS: Dictionary[String, Array] = {
 	# the letters written for the king
 	"letters": [
 		"ArmyLetters", "BattleEnvoysView", "BattleLetters", "BattlePresentation", "BattleRiteView", "MissiveBoard", "MissiveWriter",
-		"MonthLetters", "SiegeLetters",
+		"MonthLetters", "SiegeLetters", "SupplyReading",
 	],
 	# what a page or a card shows
 	"pages": [
@@ -107,7 +107,7 @@ const SUBJECTS: Dictionary[String, Array] = {
 	],
 	# the day, the month and the campaign
 	"month": [
-		"CampaignFactory", "Kernel", "MilitaryBootstrap", "OrderPipeline", "TickEngine",
+		"CampaignFactory", "Kernel", "MilitaryBootstrap", "MonthAhead", "OrderPipeline", "TickEngine",
 	],
 }
 

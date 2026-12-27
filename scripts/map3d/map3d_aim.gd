@@ -49,6 +49,17 @@ var places: Dictionary[String, Vector2] = {}:
 	set(v):
 		places = v
 		route_changed.emit()
+## The unit whose days the ruler reads while the march is aimed: of several, the one that makes the least
+## way in a day. "" the aimed one's.
+var pacer := "":
+	set(v):
+		pacer = v
+		route_changed.emit()
+## The days till the last of them arrives, as the confirm that stands says them; 0 while none does.
+var days := 0:
+	set(v):
+		days = v
+		route_changed.emit()
 ## The towns that may supply the pending march: town -> its eligibility as
 ## SupplyLines.eligibility gives it ({} when no pick is under way).
 var supply_towns: Dictionary = {}:

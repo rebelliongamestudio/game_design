@@ -128,6 +128,8 @@ func _ready() -> void:
 	_country_panel = CountryPanel.attach(%MinisterPanel.get_node("MVBox"))
 	# The realm at a glance, when the Crown asks for it.
 	_dashboard = RealmDashboard.attach(%MinisterPanel.get_node("MVBox"))
+	_dashboard.page_requested.connect(func() -> void:
+		_detail.show_realm(session.kernel.data.resolve_realm("player_realm")))
 	# The rest of the facts column: the host while
 	# it is open, and the card of whatever was clicked.
 	_military = MilitaryPanel.attach(%MinisterPanel.get_node("MVBox"))
@@ -1047,7 +1049,10 @@ func selected_ids() -> Array:
 ## The input box states who it will reach, so the player is never guessing.
 func _refresh_target_hint() -> void:
 	var who := audience()
-	if _selected_ids.is_empty():
+	if not session.has_model():   # nobody can read it, and it says so before he writes
+		_free_text.editable = false
+		_free_text.placeholder_text = Words.say(session.kernel.data, session.kernel.state, "ui.court.no_model")
+	elif _selected_ids.is_empty():
 		_free_text.placeholder_text = Words.say(session.kernel.data, session.kernel.state, "ui.talk.to_everyone")
 	elif who.size() == 1:
 		_free_text.placeholder_text = Words.say(session.kernel.data, session.kernel.state, "ui.talk.to_one", {"name":
@@ -1537,7 +1542,7 @@ func _on_free_text(text: String) -> void:
 		if aimed_at_open_matter and _resolved_event:
 			return
 		if not res.is_ok():
-			_say("herald", Msg.make("ui.talk.not_followed", {"why": res.error}))
+			_say("herald", res.error)
 			return
 		# A free-text reply that parses to EVENT_CHOICE and actually
 		# resolves the pending event must resolve it exactly as the button
@@ -1588,6 +1593,9 @@ func country_panel() -> CountryPanel:
 
 func detail_panel() -> MapDetailPanel:
 	return _detail
+
+func army_orders() -> ArmyOrderMenu:
+	return %ArmyOrders
 
 func dashboard() -> RealmDashboard:
 	return _dashboard

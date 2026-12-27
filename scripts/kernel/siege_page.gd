@@ -1,7 +1,8 @@
 class_name SiegePage
 extends RefCounted
 ## The king's own siege as its commander's page shows it: how it stands, the men's work and what it
-## buys, the orders still on the road, and what the three orders would cost now.
+## buys, what speaks for terms and against them, the orders still on the road, and what the four orders
+## would cost now.
 
 ## One kind of work the men can be put to.
 class Work:
@@ -26,6 +27,10 @@ var town := ""
 var men := 0                       ## who can be put to work today
 var works: Array[Work] = []
 var stands: Array[Dictionary] = [] ## how it stands before the town, messages
+var terms: Array[Dictionary] = []  ## what a man sees that moves the town to terms or against them, and its last answer
+var most_gold := 0                 ## the most gold that moves the town
+var respite_days := 0              ## the days an offer may leave it to wait for a relief
+var may_sack := false              ## its army's laws let it plunder, so an offer may promise it will not
 var riding: Array[Dictionary] = [] ## the orders a courier still carries, messages
 
 
@@ -42,14 +47,59 @@ static func of(repo: DataRepository, state: GameState, code: String) -> SiegePag
 	for tactic: String in AiDoctrine.SIEGE_TACTICS:
 		if tactic != SiegeTactics.MINE:
 			page.works.append(Work.new(tactic, SiegeTactics.men_for(repo, state, id, tactic)))
-	page.stands.assign(SiegeLetters.camp_lines(repo, state, rec))
+	page.stands.assign(SiegeLetters.camp_lines(repo, state, rec) + __what_breaks(repo, state, rec))
+	page.terms.assign(__terms_lines(repo, state, rec))
+	page.most_gold = SiegeTerms.most_gold(repo, state, rec.town)
+	page.respite_days = int(repo.bal("siege_terms_respite_days"))
+	page.may_sack = SiegeOrders.plunders(repo, state, rec.town)
+	if rec.terms != null and rec.terms.waits():
+		page.riding.append(Msg.make("siege.page.terms_wait"))
 	for courier in state.couriers:
 		for order in courier.orders:
 			if order is CourierOrder.SiegePlan and order.town == rec.town:
 				page.riding.append(Msg.make("siege.page.riding_plan"))
 			elif order is CourierOrder.Assault and order.town == rec.town:
 				page.riding.append(Msg.make("siege.page.riding_storm"))
+			elif order is CourierOrder.Terms and order.town == rec.town:
+				page.riding.append(Msg.make("siege.page.riding_terms"))
 	return page
+
+
+## What the camp can tell of the town's mind: its walls, the ways it is fed by, and what it last answered.
+## What it has left to eat and whom it waits for the camp does not know.
+static func __terms_lines(repo: DataRepository, state: GameState, rec: Siege) -> Array:
+	if rec.has_agreed():
+		return []   # `stands` tells the truce
+	var lines := []
+	if not TownWalls.is_fortified(repo, state, rec.town):
+		lines.append(Msg.make("siege.page.terms_open"))
+	elif rec.breach:
+		lines.append(Msg.make("siege.page.terms_breach"))
+	elif rec.closed_ways() == rec.entries.size():
+		lines.append(Msg.make("siege.page.terms_shut", {"day": rec.days + 1}))
+	else:
+		lines.append(Msg.make("siege.page.terms_fed", {"open": rec.entries.size() - rec.closed_ways()}))
+	var last := rec.terms
+	if last != null and not last.waits():
+		lines.append(Msg.make("siege.page.terms_refused" if last.answer == SiegeOffer.REFUSED else "siege.page.terms_off",
+			{"reason": last.reason, "days": state.absolute_day() - last.day}))
+	return lines
+
+
+## What can break the works of `rec`'s town, where that is not plain: engines do a citadel no harm, guns
+## break nothing before the realm has mastered the bombard, and then only some of them find room to fire.
+static func __what_breaks(repo: DataRepository, state: GameState, rec: Siege) -> Array:
+	var lines := []
+	if not TownWalls.is_fortified(repo, state, rec.town):
+		return lines
+	var ready := SiegeTactics.battery(repo, state, rec, rec.engines_built)
+	if ready.engine_damage <= 0:
+		lines.append(Msg.make("siege.page.engines_harmless"))
+	if ready.gun_damage <= 0:
+		lines.append(Msg.make("siege.page.guns_harmless"))
+	if ready.guns > 0:
+		lines.append(Msg.make("siege.page.guns_at_once", {"most": int(repo.bal("siege_guns_at_once")), "guns": ready.present}))
+	return lines
 
 
 ## What `with_men` men put to `tactic` before `town` get done, a message.
@@ -77,24 +127,27 @@ static func __blockade_buys(repo: DataRepository, state: GameState, rec: Siege, 
 
 
 static func __guns_buy(repo: DataRepository, state: GameState, rec: Siege, with_men: int) -> Dictionary:
-	if TownMilitia.works_rule(repo, state, rec.town).bombard_damage <= 0:
+	if not TownWalls.is_fortified(repo, state, rec.town):
 		return Msg.make("siege.buys.no_walls")
-	var have := rec.engines_built
-	for code: String in SiegeGround.stationed(repo, state, Siege.of_town(state, rec.town)):
-		have += SiegeTactics.fit_guns(repo, state, code)
+	var ready := SiegeTactics.battery(repo, state, rec, rec.engines_built)
+	var have := ready.guns + ready.engines
+	if have == 0 and ready.gun_damage <= 0 and (ready.present > 0 or ready.engine_damage <= 0):
+		return Msg.make("siege.buys.guns_harmless")
 	if have == 0:
-		return Msg.make("siege.buys.no_guns")
-	@warning_ignore("integer_division")
-	return Msg.make("siege.buys.crews", {"crewed": mini(with_men / int(repo.bal("siege_engine_crew")), have), "have": have})
+		return Msg.make("siege.buys.no_guns" if ready.engine_damage > 0 else "siege.buys.no_guns_only")
+	return Msg.make("siege.buys.crews" if ready.engines > 0 else "siege.buys.crews_guns", {"crewed": ready.manned(with_men), "have": have})
 
 
 static func __engines_buy(repo: DataRepository, state: GameState, rec: Siege, with_men: int) -> Dictionary:
-	if TownMilitia.works_rule(repo, state, rec.town).bombard_damage <= 0:
+	if not TownWalls.is_fortified(repo, state, rec.town):
 		return Msg.make("siege.buys.no_walls")
+	if TownMilitia.works_rule(repo, state, rec.town).engine_damage <= 0:
+		return Msg.make("siege.buys.no_harm")
 	if with_men <= 0:
 		return Msg.make("siege.buys.nothing")
 	var left := maxi(1, int(repo.bal("siege_engine_man_days")) - rec.engine_work)
-	return Msg.make("siege.buys.engine", {"days": ceili(float(left) / with_men), "gold": int(repo.bal("siege_engine_gold"))})
+	return Msg.make("siege.buys.engine", {"days": ceili(float(left) / with_men), "gold": int(repo.bal("siege_engine_gold")),
+		"daily": SiegeLetters.engines_a_day(repo, with_men)})
 
 
 static func __ladders_buy(repo: DataRepository, state: GameState, rec: Siege, with_men: int) -> Dictionary:
@@ -114,6 +167,11 @@ static func plan_quote(repo: DataRepository, state: GameState, town: String, all
 
 static func storm_quote(repo: DataRepository, state: GameState, town: String) -> Quote:
 	return __quote(repo, state, town, "SIEGE_ASSAULT", {"town": town})
+
+
+## The order that offers the town `offer` (SiegeOrders.offer_of).
+static func terms_quote(repo: DataRepository, state: GameState, town: String, offer: Dictionary) -> Quote:
+	return __quote(repo, state, town, "SIEGE_TERMS", offer.merged({"town": town}))
 
 
 static func __quote(repo: DataRepository, state: GameState, town: String, action: String, params: Dictionary) -> Quote:

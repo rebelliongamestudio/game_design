@@ -50,6 +50,8 @@ var _left_key: Array = []   # [order, figures, arms] the left page was last laid
 var _apart := false         # the figure shows the kit taken apart, not the drill
 var _fly: Tween
 var _full := false
+var __docked_y := 0.0   # where the scene stands the docked page
+var __docked_scale := 1.0   # and how large it draws it
 var _brief: Dictionary = {}   # the docked page last laid
 var _task_shown: Array = []   # what was last laid in %TaskOrders, worded
 
@@ -60,6 +62,8 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	visible = false
+	__docked_y = (%Docket as Control).position.y
+	__docked_scale = (%Docket as Control).scale.x
 	%Close.pressed.connect(close)
 	%DockClose.pressed.connect(close)
 	%Enlarge.pressed.connect(set_full.bind(false))   # the held-up book's − lays it back
@@ -113,10 +117,13 @@ func book_rect() -> Rect2:
 
 
 ## Each book takes its content's size: the docked one stands where the scene
-## puts it, the held-up one is centred at full size.
+## puts it, and as much higher as a long page needs to end on the screen, or smaller
+## if it is longer than the whole of it; the held-up one is centred at full size.
 func _place() -> void:
 	var docket: Control = %Docket
 	docket.size = (%DockBook as Control).get_combined_minimum_size()
+	docket.scale = Vector2.ONE * minf(__docked_scale, size.y / docket.size.y)
+	docket.position.y = clampf(size.y - docket.size.y * docket.scale.y, 0.0, __docked_y)
 	var folder: Control = %Folder
 	folder.size = (%Book as Control).get_combined_minimum_size()
 	folder.position = ((size - folder.size) * 0.5).max(Vector2.ZERO)

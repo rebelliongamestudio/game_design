@@ -87,6 +87,7 @@ func test_quote_reason_is_action_system_validate_for_every_formation() -> void:
 		assert_eq(quote.request.params.formation, shape)
 		assert_eq(quote.reason, actions.validate(ActionRequest.make("BATTLE_TASK", quote.request.params), f.state))
 	f.state.metrics.treasury = 2
+	f.state.metrics["lord_gold"] = 0.0
 	assert_eq(BattlePresentation.task_quote(f.repo, f.state, f.a, "defend").reason,
 		Msg.make("order.refused.task_no_fee"))
 

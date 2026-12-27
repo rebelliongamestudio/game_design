@@ -48,7 +48,8 @@ func test_a_stale_order_writes_a_receipt_that_says_so() -> void:
 	var ev := CourierArrivals.deliver(repo, s, c)
 	assert_eq(String(ev["type"]), "stale")
 	var m: Missive = s.missives.back()
-	assert_string_contains(Words.text(repo, s, m.fact("orders").told()), "set aside")
+	assert_eq(Words.text(repo, s, m.fact("orders").told()), "Stand", "the order that it is about")
+	assert_string_contains(Words.text(repo, s, m.fact("without_" + code).told()), "set aside")
 
 
 ## The reign's OPENING tick (tick 0, GameRoot's one call to session.run(&"next_tick")

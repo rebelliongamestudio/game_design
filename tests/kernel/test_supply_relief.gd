@@ -254,6 +254,19 @@ func test_one_letter_and_one_order_for_all_of_them() -> void:
 	assert_eq(MissiveBoard.orders_of(repo, s, letter), [], "the order is on its way")
 
 
+func test_the_page_says_and_offers_what_asking_for_each_does() -> void:
+	__stock(__near(s, codes[0])[1], codes, 40)
+	var letter := __letter()
+	var page := MissiveBoard.Page.new(repo, StateTx.trial(s), letter)
+	assert_eq([page.whole, page.facts.size(), page.orders], [false, 1, []], "what was written stands at once")
+	while not page.work(repo, s):
+		assert_eq(page.orders, [], "and the rest comes together")
+	assert_eq(page.facts.map(func(f: Missive.Fact) -> String: return Words.fact_line(repo, s, f)), __said(letter))
+	assert_eq(page.orders.map(func(o: OrderOffer) -> Dictionary: return o.to_dict()),
+		MissiveBoard.orders_of(repo, s, letter).map(func(o: OrderOffer) -> Dictionary: return o.to_dict()))
+	assert_eq([page.facts.size(), page.orders.size()], [2, 1], "the low stores and the next town; the order to it")
+
+
 func test_a_few_regiments_are_named() -> void:
 	s.supply_lines.erase(codes[2])
 	s.supply_lines.erase(codes[3])
@@ -290,6 +303,7 @@ func test_an_order_that_has_grown_old_is_refused() -> void:
 	var request := MissiveBoard.orders_of(repo, s, __letter())[0].request
 	var actions := ActionSystem.new(repo)
 	s.metrics["treasury"] = 1.0
+	s.metrics["lord_gold"] = 0.0
 	assert_eq(actions.validate(request, s)["key"], "order.refused.no_gold")
 	s.metrics["treasury"] = 1000.0
 	SupplyLine.edit_of(s, codes[1]).town = near[2]

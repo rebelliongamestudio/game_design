@@ -4,11 +4,51 @@ extends RefCounted
 ## MissiveLog keeps them.
 
 
+## A letter as the king opens it. What it takes long to work out, the towns that can take over from a low one and
+## the supply orders, comes a little at a time (`work`); till then `facts` are what was written, and `orders` none.
+class Page:
+	extends RefCounted
+	var facts: Array[Missive.Fact] = []
+	var orders: Array[OrderOffer] = []
+	## Whether all is there.
+	var whole: bool:
+		get: return __reading == null
+	var __reading: SupplyReading
+
+	## `then` is the state a letter on supplies is read from until the page is whole: a copy (`StateTx.trial`) for
+	## whoever lets days pass between its turns.
+	func _init(repo: DataRepository, then: GameState, m: Missive) -> void:
+		if m.supply != null:
+			facts = m.facts.duplicate()
+			__reading = SupplyReading.new(repo, then, m.supply)
+		else:
+			facts = MissiveBoard.facts_of(repo, then, m)
+			orders = MissiveBoard.orders_of(repo, then, m)
+
+	## Does a little more; true when the page is whole. Its orders are checked against `state` as it is then.
+	func work(repo: DataRepository, state: GameState) -> bool:
+		if __reading != null and __reading.step():
+			facts.append_array(__reading.facts)
+			orders = __reading.orders
+			ActionSystem.check_offers(orders, repo, state)
+			__reading = null
+		return whole
+
+	## The page in one go.
+	static func of(repo: DataRepository, state: GameState, m: Missive) -> Page:
+		var out := Page.new(repo, state, m)
+		while not out.work(repo, state):
+			pass
+		return out
+
+
 ## A letter's orders as the screen draws them, each checked against the
 ## state now. A letter about a faction keeps no orders: who stands in
 ## it and at what price changes, so they are the faction's now; so are the supply letter's, the
-## siege's, the missed pay's and the prices of the Spymaster's.
+## siege's, the battle's marches, the missed pay's and the prices of the Spymaster's.
 static func orders_of(repo: DataRepository, state: GameState, m: Missive) -> Array[OrderOffer]:
+	if m.supply != null:
+		return Page.of(repo, state, m).orders
 	var out: Array[OrderOffer] = []
 	if m.kind == "faction":
 		# one of an older save is about the realm's home
@@ -22,23 +62,22 @@ static func orders_of(repo: DataRepository, state: GameState, m: Missive) -> Arr
 		out = SiegeLetters.offers(repo, state, m)
 	elif m.kind == "pay_missed":
 		out = IdleRegiments.offers(repo, state)
-	elif m.supply != null:
-		out = ArmyLetters.offers(repo, state, m.supply)
 	else:
 		for kept in m.orders:
 			out.append(kept.copy())
 	ActionSystem.check_offers(out, repo, state)
+	if m.battle != null:
+		out.append_array(BattleLetters.offers(repo, state, m))
 	return out
 
 
 ## What a letter says, its facts as the screens show them: the letter's own, but for the page of a
-## bond that stands, whose figures are the realm's now (Bond.facts), and with a supply letter's the towns that
-## can take over from one that runs low (ArmyLetters.relief_facts).
+## bond that stands, whose figures are the realm's now (Bond.facts), with a supply letter's the towns that
+## can take over from one that runs low (SupplyReading), and with a receipt's the regiments that its
+## order still rides to (OrderLetters.riding).
 static func facts_of(repo: DataRepository, state: GameState, m: Missive) -> Array[Missive.Fact]:
 	if m.bond != null:
 		return Bond.facts(repo, state, m.bond)
-	if m.supply == null:
-		return m.facts
-	var out := m.facts.duplicate()
-	out.append_array(ArmyLetters.relief_facts(repo, state, m.supply))
-	return out
+	if m.kind in MissiveLog.RECEIPT_KINDS:
+		return m.facts + OrderLetters.riding(repo, state, m)
+	return m.facts if m.supply == null else Page.of(repo, state, m).facts

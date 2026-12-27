@@ -158,10 +158,9 @@ func __claim_entry() -> bool:
 		await overlays_ready
 	return true
 
-## Whatever the old reign left in the panels goes: the spy reports waiting or
-## open, the missive badge.
+## Whatever the old reign left on the screen goes; the letters' badge counts the new one's.
 func __reign_replaced() -> void:
-	reports.reset()
+	put_reign_away()
 	tools.refresh_missive_badge()
 
 ## The reign laid on the table (the title's map goes with it: _switch_to); the opening
@@ -239,7 +238,6 @@ func load_saved_reign() -> void:
 	if loaded != Kernel.Result.OK:
 		__say_in_pause(CampaignMessages.message(loaded, session.kernel.last_error_detail))
 		return
-	_pause_menu.visible = false
 	__reign_replaced()
 	__lay_reign()
 
@@ -299,7 +297,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("restart") and not _pause_menu.visible:
 		restart_reign()
 	elif event.is_action_pressed("ui_cancel"):
-		toggle_pause_menu()
+		# with no window over the map, what the player is doing there is given up first
+		if is_under_window() or not reign_screen().step_back():
+			toggle_pause_menu()
 
 ## The pause menu lives above every screen (built last, kept as a sibling
 ## that survives _switch_to's screen swaps). Its look is scenes/screens/pause_menu.tscn:
@@ -321,7 +321,7 @@ func _build_pause_menu() -> void:
 	__dev_tools.event_opened.connect(__hear_opened_event)
 	__dev_tools.ran_on.connect(__leave_the_talk)
 	_pause_menu.add_child(__dev_tools)
-	place_overlay(_pause_menu)
+	place_overlay(_pause_menu, func(new_state: State) -> void: if new_state == State.MENU: _pause_menu.hide())
 
 ## The event DEV MODE opened, heard at once.
 func __hear_opened_event() -> void:

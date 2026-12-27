@@ -1,5 +1,5 @@
 class_name LawsScreen
-extends Control
+extends MapPage
 ## The laws: LAWS in the bottom bar
 ## opens it over the map; it does NOT hold the clock — a decree may be given
 ## while time runs. Three pages (economy, politics, military), a row a law
@@ -9,11 +9,6 @@ extends Control
 ## closes it before the pause menu. The look is scenes/screens/laws_screen.tscn;
 ## the screen reads the state and computes nothing.
 
-## This view's session: the nearest provider above it, found once as the view
-## enters the tree (Session.of). A node used before it enters is handed it.
-var session: Session
-
-signal closed
 ## A decree was given (Decree or Send again): the result of the kernel's try_execute.
 signal decreed(outcome: OrderOutcome)
 
@@ -22,25 +17,17 @@ const PAGES := ["economy", "politics", "military"]
 
 var _page := "economy"
 var _rows: Array = []
-## A state change waits to be drawn (drained in _process, once a frame).
-var _dirty := false
 ## The law whose places the detail lists ("" while it is shut).
 var _detail_law := ""
 ## The reign the rows last read (its instance id): a new one forgets their
 ## chosen values and kept previews.
 var _reign := 0
-## What stands above the screen (GameRoot's pause menu and spy report): while
-## one shows, Esc is its, not the screen's.
-var above: Array[Control] = []
-
-
-func _enter_tree() -> void:
-	session = Session.of(self)
 
 
 ## Its nodes are the scene's: this wires them, puts in its words (locale
 ## law.*) and instances a row a law.
 func _ready() -> void:
+	super()
 	__word_heads()
 	%Close.pressed.connect(close)
 	%DetailClose.pressed.connect(_close_detail)
@@ -49,10 +36,6 @@ func _ready() -> void:
 		var b := page_button(pg)
 		b.pressed.connect(show_page.bind(pg))
 	_build_rows()
-	visibility_changed.connect(func() -> void:
-		if visible:
-			_refresh())
-	session.on(&"revision", func() -> void: _dirty = true)
 	show_page(_page)
 
 
@@ -97,19 +80,11 @@ func _build_rows() -> void:
 			_rows.append(rw)
 
 
-func open() -> void:
-	visible = true
-
-
 ## Closing forgets each row's chosen value: it opens again on the decrees.
-func close() -> void:
-	if not visible:
-		return
+func _put_away() -> void:
 	_close_detail()
 	for rw: LawRow in _rows:
 		rw.reset()
-	visible = false
-	closed.emit()
 
 
 ## Show `page`'s rows; the others hide.
@@ -124,16 +99,9 @@ func show_page(pg: String) -> void:
 		_refresh()
 
 
-func _process(_delta: float) -> void:
-	if _dirty and visible:
-		_dirty = false
-		_refresh()
-
-
 ## The shown page's rows read the state again (a hidden page's when shown),
 ## and the open list of places.
 func _refresh() -> void:
-	_dirty = false
 	if session.kernel.state == null:
 		return
 	if session.kernel.state.get_instance_id() != _reign:
@@ -160,20 +128,12 @@ func _places_signature() -> String:
 	return "%d|%d" % [MapOwnership.provinces_of(repo, session.kernel.state, realm).size(), land]
 
 
-## Esc closes the list of places, else the screen — before GameRoot's pause
-## menu (a child's _unhandled_input runs first), unless something above it
-## shows (the pause menu: Esc is the menu's).
-func _unhandled_input(event: InputEvent) -> void:
-	if not visible or not event.is_action_pressed("ui_cancel"):
-		return
-	for c: Control in above:
-		if c != null and c.visible:
-			return
+## Esc closes the list of places, else the page.
+func _step_back() -> void:
 	if _detail_law != "":
 		_close_detail()
 	else:
 		close()
-	get_viewport().set_input_as_handled()
 
 
 ## Give the order; a refusal is said in the news bar. A decree given is said

@@ -17,6 +17,8 @@ var __king_bridge := KingMapBridge.new()
 const STORY := "story_event"
 ## The speed the clock ran at as the story stopped it, 0 when it stood.
 var __speed_before := 0
+## Whether a faction took up arms in the scenes that hold the clock now.
+var __war_opened := false
 ## What stands on the talk sheet and is heard to its end before the story's event opens: a debate
 ## or the narration that was open as it came, or the event whose answer brought it (the stage has
 ## that next one in its queue).
@@ -39,6 +41,13 @@ func announce_waiting_matter() -> void:
 	var p := ConversationBeats.event_presenter(host.session.kernel.state, host.session.kernel.data)
 	if p != "":
 		host.session.publish_news(Msg.make("ui.shell.waits", {"character": p}))
+
+
+## Another reign begins: whom the news bar named, and the speed and the war a held scene kept, were the old one's.
+func forget_reign() -> void:
+	__announced_event = ""
+	__speed_before = 0
+	__war_opened = false
 
 
 ## Each frame: an event of the main story that waits before the crown opens the talk by itself, as a
@@ -68,14 +77,19 @@ func __story_waits() -> bool:
 	return EventSystem.is_story(host.session.kernel.data, PendingEvent.id_of(host.session.kernel.state.pending_event))
 
 
-## The clock held while the story's event waits, and let go as it was before.
+## The clock held while the story's event waits, and let go as it was before; it stands after the scenes in
+## which a faction took up arms, for the king has a war to order.
 func __hold_for_story() -> void:
 	var clock := host.session.clock
+	var kernel := host.session.kernel
+	if __story_waits() and FactionCourse.opens_war(kernel.data, PendingEvent.id_of(kernel.state.pending_event)):
+		__war_opened = true
 	if __story_waits() == clock.is_holding(STORY):
 		return
 	if clock.is_holding(STORY):
 		clock.release(STORY)
-		clock.set_speed(__speed_before)
+		clock.set_speed(0 if __war_opened else __speed_before)
+		__war_opened = false
 	else:
 		__speed_before = clock.speed
 		clock.hold(STORY)
@@ -92,8 +106,9 @@ func refresh_king_map() -> void:
 	if not view.has_meta("king_orders_bound"):
 		var menu := load("res://scenes/panels/king_order_menu.tscn").instantiate() as KingOrderMenu
 		screen.add_child(menu)
-		menu.follow(view, screen.find_child("ArmyOrders", true, false) as ArmyOrderMenu,
+		menu.follow(view, screen.army_orders(),
 			screen.find_child("SpyOrders", true, false) as SpyOrderMenu)
+		screen.king_orders = menu
 		view.set_meta("king_orders_bound", true)
 	if int(view.get_meta("battle_snapshot_revision", -1)) != host.battles.view_revision:
 		var battles := BattlePresentation.map_snapshot(host.session.kernel.data, host.session.kernel.state, host.session.kernel.data.resolve_realm("player_realm"))

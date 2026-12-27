@@ -15,3 +15,4 @@ ARMY_TASK_CANCEL,military,Recall an area task,none,0,none,0,0,,army_task_cancel,
 BATTLE_TASK_CANCEL,military,Cancel a unit task,none,0,none,0,0,,battle_task_cancel,0,no,params: request_id regiment battle_id; player cancellation takes effect on actual delivery
 SIEGE_PLAN,military,Divide the besiegers' men,none,0,none,0,0,,siege_plan,0,no,"params: town alloc {blockade bombard engines ladders: men}; the commander of the king's siege of that town follows it once he has it"
 SIEGE_ASSAULT,military,Storm the besieged town,none,0,none,0,0,,siege_assault,0,no,"params: town; refused while neither a breach nor the ladders open a way in"
+SIEGE_TERMS,military,Offer the besieged town terms,none,0,none,0,0,,siege_terms,0,no,"params: town, garrison (armed unarmed captive), spared, respite (0 or siege_terms_respite_days), gold; the town answers on the day they reach it (SiegeTerms)"

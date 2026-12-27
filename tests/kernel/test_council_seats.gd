@@ -103,6 +103,7 @@ func test_one_who_thinks_ill_of_the_king_will_not_serve() -> void:
 
 func test_the_price_must_be_in_the_purse() -> void:
 	state.metrics["treasury"] = OrderCost.gold_of(data, CouncilSeats.RECRUIT) + 1.0
+	state.metrics["lord_gold"] = 0.0
 	assert_eq(__why(QUEEN), "order.refused.no_gold")
 
 

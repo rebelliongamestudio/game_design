@@ -64,6 +64,7 @@ class Count:
 	const ALWAYS: Array[String] = ["participants", "fit", "wounded", "dead", "captured", "released"]
 	var participants := 0
 	var fit := 0
+	## Of this battle and still lying at its end: who came to it wounded is among the `participants` alone.
 	var wounded := 0
 	var dead := 0
 	var captured := 0
@@ -95,7 +96,7 @@ class PersonnelEntry:
 	const SOMETIMES: Array[String] = ["exit_counts", "outside_delta", "away_survivors"]
 	var unit_code := ""
 	var side := ""
-	var counts: Dictionary = {}   ## {personnel state: men} on entry
+	var counts: Dictionary = {}   ## {personnel state: men} on entry; who came wounded and healed since is fit (healed)
 	var identity := ""
 	var person_id := ""
 	var exit_counts: Dictionary = {}     ## as `counts`, when its unit left; {} while it fights
@@ -107,6 +108,12 @@ class PersonnelEntry:
 
 	func _sometimes() -> Array[String]:
 		return SOMETIMES
+
+	## `men` of the cohort's wounded are back in the ranks while it fights: those who came wounded first.
+	func healed(men: int) -> void:
+		var came := mini(men, int(counts["wounded"]))
+		counts["wounded"] = int(counts["wounded"]) - came
+		counts["fit"] = int(counts["fit"]) + came
 
 
 ## A unit as it entered a battle.

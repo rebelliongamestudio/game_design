@@ -20,6 +20,11 @@ static func works_of(repo: DataRepository, state: GameState, town: String) -> St
 	return "walls" if works == "town" and __stands(state, town) else works
 
 
+## The word for a town's works (works_of), a message.
+static func word(works: String) -> Dictionary:
+	return Msg.make("map.town_works." + ("open" if works == "town" else works))
+
+
 ## Whether walls or a citadel stand round it.
 static func is_fortified(repo: DataRepository, state: GameState, town: String) -> bool:
 	return works_of(repo, state, town) != "town"
@@ -86,13 +91,23 @@ static func most_exposed(repo: DataRepository, state: GameState) -> String:
 
 ## The gold a wall costs today: town_wall_gold, and what the realm's development makes of it.
 static func price(repo: DataRepository, state: GameState) -> int:
+	return price_at(repo, __development(repo, state, "town_wall_gold_permille"))
+
+
+## The same for a realm whose development moves it by so many permille.
+static func price_at(repo: DataRepository, permille: int) -> int:
 	@warning_ignore("integer_division")
-	return int(repo.bal("town_wall_gold")) * maxi(1000 + __development(repo, state, "town_wall_gold_permille"), 0) / 1000
+	return int(repo.bal("town_wall_gold")) * maxi(1000 + permille, 0) / 1000
 
 
 ## The days of work a wall begun today takes: town_wall_days, and what the realm's development makes of them.
 static func days_of_work(repo: DataRepository, state: GameState) -> int:
-	return maxi(int(repo.bal("town_wall_days")) + __development(repo, state, "town_wall_days"), 1)
+	return days_at(repo, __development(repo, state, "town_wall_days"))
+
+
+## The same for a realm whose development moves them by so many days.
+static func days_at(repo: DataRepository, more: int) -> int:
+	return maxi(int(repo.bal("town_wall_days")) + more, 1)
 
 
 static func __development(repo: DataRepository, state: GameState, channel: String) -> int:
