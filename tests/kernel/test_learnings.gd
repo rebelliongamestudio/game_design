@@ -143,6 +143,35 @@ func test_the_day_brings_the_letter() -> void:
 	assert_eq(Words.text(repo, s, letters[0].title), "Mastered: The Knights' Oath")
 
 
+## The day a choice opens has its letter, once, even if the score falls and comes back.
+func test_the_day_a_choice_opens_brings_the_letter() -> void:
+	var engine := TickEngine.new(repo)
+	var told := func() -> Array[Missive]: return s.missives.filter(func(m: Missive) -> bool: return m.kind == MissiveLog.LEARNING_OPEN)
+	assert_true(engine.advance_day(s) != null)
+	assert_eq(told.call().size(), 0)
+	__reach("renaissance")
+	assert_true(engine.advance_day(s) != null)
+	assert_eq(told.call().size(), 1)
+	var letter: Missive = told.call()[0]
+	assert_eq(letter.day, s.absolute_day(), "on the day the king has before him")
+	assert_eq(Words.text(repo, s, letter.title), "A choice for the realm to learn: the Renaissance")
+	assert_string_contains(Words.fact_line(repo, s, letter.facts[0]), "The Bombard, The Masons' School and The Printing House")
+	DevelopmentSystem.move(repo, s, player, "renaissance", -100, Msg.make("test"))
+	assert_true(engine.advance_day(s) != null)
+	__reach("renaissance")
+	assert_true(engine.advance_day(s) != null)
+	assert_eq(told.call().size(), 1, "told once")
+	__reach("chivalry")
+	assert_true(engine.advance_day(s) != null)
+	assert_eq(told.call().size(), 2, "the other side has its own")
+
+
+func test_a_choice_made_at_once_brings_no_letter() -> void:
+	__reach("renaissance")
+	sys.execute(__ask("bombard"), s)
+	assert_eq(Learnings.newly_open(repo, s), [] as Array[LearningRule])
+
+
 ## To the player's realm the bombard comes by the choice alone; the others have it with the tier and choose nothing.
 func test_the_bombard_is_the_kings_choice_and_the_others_tier() -> void:
 	var raider := repo.resolve_realm("raider_realm")

@@ -472,8 +472,7 @@ func _on_chosen(id: int) -> void:
 		__drill()
 		return
 	if id >= FOE_BASE and id < FOE_BASE + _foe_rows.size():
-		for request: ActionRequest in _foe_rows[id - FOE_BASE]["requests"]:
-			_run(request)
+		__send((_foe_rows[id - FOE_BASE]["requests"] as Array).map(func(request: ActionRequest) -> Array: return [request]))
 		return
 	if id >= RATE_BASE and id < RATE_BASE + SupplyLines.RATES.size():
 		_send_supply(int(SupplyLines.RATES[id - RATE_BASE]))
@@ -588,18 +587,27 @@ func _commit() -> void:
 	_set_aim("")
 	for why: Dictionary in refused:
 		session.publish_news(why)
+	__send(sends)
+
+
+## Gives each regiment its orders, one of `sends`, and says in one breath what came of them.
+func __send(sends: Array) -> void:
+	var given: Array[ArmyOrderNews.Given] = []
 	for reqs: Array in sends:
-		await __send(reqs)
+		given.append(await __give(reqs))
+	for line in ArmyOrderNews.lines(session, given):
+		session.publish_news(line)
 
 
-## `reqs` one after another, up to the first that is refused; the last one's news says what came of them.
-func __send(reqs: Array) -> void:
-	for req: ActionRequest in reqs.slice(0, reqs.size() - 1):
-		var sent: OrderOutcome = await session.ask(&"try_execute", [req])   # the first sends the courier, the rest ride with him
-		if not sent.ok:
-			session.publish_news(sent.error)
-			return
-	_run(reqs.back())
+## `reqs` one after another, up to the first that is refused; the last one given is what is told of. The
+## first sends the courier, the rest ride with him.
+func __give(reqs: Array) -> ArmyOrderNews.Given:
+	var last: ArmyOrderNews.Given = null
+	for req: ActionRequest in reqs:
+		last = ArmyOrderNews.Given.new(req, await session.ask(&"try_execute", [req]))
+		if not last.outcome.ok:
+			break
+	return last
 
 
 ## The aim is over and `drafts` stand on the table, each with the load and the supply town chosen
@@ -633,7 +641,7 @@ func __besiege() -> void:
 	if not drafting:
 		var reqs := ArmyOrderChecks.siege_reqs(session, many, town, _panel.chosen_carry(), _supply_choice)
 		_set_aim("")
-		__send(reqs)
+		__send([reqs])
 		return
 	var drafts: Dictionary[String, WarDraft] = {}
 	for c: String in many:
@@ -779,36 +787,13 @@ func _refusal_any(action_code: String, params: Dictionary = {}) -> Dictionary:
 ## Run an order for every unit in the menu's charge, each judged alone: its
 ## own action, courier and charge, and a refusal said aloud while the rest ride.
 func _run_each(action_code: String, extra: Dictionary) -> void:
-	for c: String in _codes:
-		var params := extra.duplicate()
-		params["regiment"] = c
-		_run(ActionRequest.make(action_code, params))
+	__send(_codes.map(func(c: String) -> Array: return [ActionRequest.make(action_code, extra.merged({"regiment": c}))]))
 
 
 ## Run an order and say what came of it in the news bar — a refusal has to be
 ## visible, or a greyed-out rule looks like a dead button.
 func _run(req: ActionRequest) -> void:
-	var outcome: OrderOutcome = await session.ask(&"try_execute", [req])
-	if not outcome.ok:
-		session.publish_news(outcome.error)
-		return
-	# A draft the order set aside is said even on a stopped clock.
-	for reason: Variant in outcome.reasons_under("war_draft"):
-		session.publish_news(reason)
-	# An order on a stopped clock waits for play — and since
-	# it rides by courier, who waits in the capital with it.
-	if session.clock.speed <= 0 and (req.action_code in ["ARMY_MARCH", "ARMY_GARRISON", "ARMY_STANCE", "ARMY_SEAT"] \
-			or req.action_code.begins_with("SUPPLY_")):
-		var code := String(req.params["regiment"])
-		if CourierSystem.carries_orders(Units.row(session.kernel.data, code, session.kernel.state)):
-			session.publish_news(Msg.make("ui.map.army.courier_will_ride", {"regiment": code}))
-			return
-		if req.action_code == "ARMY_MARCH":
-			session.publish_news(Msg.make("ui.map.army.will_set_out", {"regiment": code}))
-			return
-	var told := outcome.reasons_under("army")
-	if not told.is_empty():
-		session.publish_news(told[0])
+	__send([[req]])
 
 
 func _set_aim(code: String) -> void:
@@ -838,29 +823,33 @@ func _set_aim(code: String) -> void:
 	aiming_changed.emit(code)
 
 
-## Escape gives an aimed order up — the player changed their mind and should
-## not have to click the map to get out of it.
+## Escape while the menu is open. The menu is a window of its own and hears only its own keys: with it
+## shut the flow hears Escape, and asks the screen (ReignScreen.step_back).
 func _unhandled_input(event: InputEvent) -> void:
-	# A map that is hidden (the WAR ROOM closed, the LEDGER over the map) never
-	# takes Escape: only a map on screen lets its selection go.
-	var map_shown := _map == null or _map.is_visible_in_tree()
-	# a supply pick comes first: the selected regiment (a left click selects it
-	# before its menu opens) must not swallow the Escape that gives the pick up
-	if _supply_for != "" and event is InputEventKey and (event as InputEventKey).pressed \
-			and (event as InputEventKey).keycode == KEY_ESCAPE:
+	var key := event as InputEventKey
+	if key != null and key.pressed and key.keycode == KEY_ESCAPE and step_back():
+		get_viewport().set_input_as_handled()
+
+
+## Gives up one thing the player is doing with his regiments, the last begun first: a supply pick, an
+## aimed order, the stack that stands open, the regiments chosen. False when there is none. A map that
+## is hidden (the WAR ROOM closed, the LEDGER over the map) keeps its choice.
+func step_back() -> bool:
+	if _supply_for != "":
 		_end_supply_pick()
 		session.publish_news(Msg.make("ui.map.army.supply_withdrawn"))
-		get_viewport().set_input_as_handled()
-		return
-	if _aiming == "" and _map != null and map_shown and _map.selected_army() != "" and event is InputEventKey \
-			and (event as InputEventKey).pressed and (event as InputEventKey).keycode == KEY_ESCAPE:
-		_map.clear_selection()   # Escape lets the selected regiment go
-		get_viewport().set_input_as_handled()
-		return
-	if _aiming != "" and event is InputEventKey and (event as InputEventKey).pressed \
-			and (event as InputEventKey).keycode == KEY_ESCAPE:
+		return true
+	if _aiming != "":
 		_withdraw(Msg.make("ui.map.army.order_withdrawn"))
-		get_viewport().set_input_as_handled()
+		return true
+	if _map == null or not _map.is_visible_in_tree():
+		return false
+	if _map.close_stack():
+		return true
+	if _map.selected_army() == "":
+		return false
+	_map.clear_selection()
+	return true
 
 
 ## A right click on the ground while aiming (SpyOrderMenu hands it

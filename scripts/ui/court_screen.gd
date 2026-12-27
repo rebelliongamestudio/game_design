@@ -217,6 +217,9 @@ func council_handle() -> Button:
 func detail_panel() -> MapDetailPanel:
 	return _detail
 
+func army_orders() -> ArmyOrderMenu:
+	return %ArmyOrders
+
 
 func dashboard() -> RealmDashboard:
 	return _dashboard

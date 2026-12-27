@@ -120,6 +120,32 @@ func test_report_panel_only_renders_delivered_rows() -> void:
 	assert_false("ormation" in panel.get_node("%Summary").text.to_lower(), "formations are retired: the report prints none")
 	assert_false("wedge" in panel.get_node("%Summary").text.to_lower(), "nor the saved record's name")
 
+func test_the_result_names_what_the_king_staked() -> void:
+	var panel: Control = load("res://scenes/panels/battle_report_panel.tscn").instantiate()
+	add_child_autofree(panel)
+	var result := _result({"battle_id": 7, "place": "The ford", "duration_days": 3})
+	var view: BattleView = Rows.fill(BattleView.new(), {"detailed_reports": [result]})
+	panel.show_view(view, 7)
+	assert_false(panel.get_node("%Stakes").visible, "nothing was staked")
+	var old_state: GameState = session.kernel.state
+	var old_data: DataRepository = session.kernel.data
+	session.use_data(SuiteData.repo())
+	session.run(&"adopt_state", [SuiteData.campaign(session.kernel.data, 91)])
+	var id: String = session.kernel.state.characters.keys()[0]
+	result.stakes.assign([Rows.fill(BattleView.Stake.new(), {"kind": "duel_lost", "man": id, "enemy": id, "fate": "captured"}),
+		Rows.fill(BattleView.Stake.new(), {"kind": "banner_lost", "moved": [Msg.make("battle.moved.legitimacy", {"delta_signed": -6}),
+			Msg.make("battle.moved.councillors", {"n": 8, "delta_signed": -3})]})])
+	panel.show_view(view, 7)
+	var told: String = panel.get_node("%StakesText").text
+	assert_true(panel.get_node("%Stakes").visible)
+	assert_string_contains(told, Words.person_name(session.kernel.data, session.kernel.state, id) + " and was taken prisoner")
+	assert_string_contains(told, "Legitimacy −6; 8 councillors: opinion −3 each.")
+	panel.get_node("%Account").button_pressed = true
+	assert_false(panel.get_node("%Stakes").visible, "the account stands in its place")
+	assert_string_contains(panel.get_node("%Summary").text, "Legitimacy −6")
+	session.run(&"adopt_state", [old_state])
+	session.use_data(old_data)
+
 func test_read_only_dossier_keeps_character_identity_and_game_state() -> void:
 	var old_state: GameState = session.kernel.state
 	var old_data: DataRepository = session.kernel.data

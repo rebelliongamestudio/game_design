@@ -184,12 +184,16 @@ func raise_books_over_windows() -> void:
 		if above != null:
 			move_child(above, get_child_count() - 1)
 
+## Whether an overlay stands over the reign's screen, any but those that always lie beside the map.
+func is_under_window() -> bool:
+	var beside: Array[Node] = [_bottom_bar, _news_ticker, battles.strip, battles.orders]
+	return _overlays_in_order().any(func(o: Node) -> bool: return o != null and not o in beside and (o as CanvasItem).visible)
+
 ## Whether something stands over the reign's screen that the player reads, answers or works in: any
 ## overlay but those that always lie beside the map, a report still to open, a battle's question
 ## (its window may be put away for a look at the field), or the map on its way to the table.
 func is_covered() -> bool:
-	var beside: Array[Node] = [_bottom_bar, _news_ticker, battles.strip, battles.orders]
-	return _overlays_in_order().any(func(o: Node) -> bool: return o != null and not o in beside and (o as CanvasItem).visible) \
+	return is_under_window() \
 		or not reports.none_waiting() or not session.kernel.query(&"pending_decision").is_empty() \
 		or get_children().any(func(o: Node) -> bool: return o is TableLanding)
 
@@ -203,6 +207,17 @@ func _settle_overlay(o: Node, new_state: State) -> void:
 	if rule.is_valid():
 		rule.call(new_state)
 	move_child(o, get_child_count() - 1)
+
+
+## Another reign takes this one's place: every overlay is left as the title leaves it, whatever was
+## open over the map and whatever it held, and the shell's parts forget the old reign. The new one's
+## screen then brings back what lies beside the map, and a decision that waits opens its own window.
+## A window needs no word here, only a switch rule that shuts it on the title.
+func put_reign_away() -> void:
+	reports.reset()
+	day.forget_reign()
+	for o: Node in _overlays_in_order():
+		_settle_overlay(o, State.MENU)
 
 
 func _make_ledger() -> void:
@@ -229,6 +244,7 @@ func _make_missive() -> void:
 	_missive_screen.show_requested.connect(tools.on_missive_show)
 	_missive_screen.result_requested.connect(battles.open_result)
 	_missive_screen.siege_requested.connect(tools.open_siege)
+	_missive_screen.learning_requested.connect(tools.open_learning)
 	# the board shown marks every letter seen
 	_missive_screen.visibility_changed.connect(tools.mark_seen_if_shown)
 	session.on(&"missives_seen", tools.refresh_missive_badge.bind(false))

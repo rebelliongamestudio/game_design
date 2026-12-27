@@ -1,7 +1,7 @@
 class_name BattleLetters
 extends RefCounted
 ## When a battle writes to the king, and what each letter covers. It writes on the day it begins, a
-## day one of its units breaks and the day it ends. What happens between is held in
+## day one of its units breaks or leaves it with its march given up, and the day it ends. What happens between is held in
 ## `king_state.battle_untold` (battle id -> the events of those days) and told in the next letter, so
 ## nothing is lost and nothing is told twice.
 ## The report of each day is filed all the same for a king who is there
@@ -52,7 +52,7 @@ static func __route_battle(repo: DataRepository, state: GameState, id: int, toda
 		if event.has("place_x_m"):
 			place = event.duplicate(true)
 			break
-	var writes := today.any(tells)
+	var writes := today.any(tells) or today.any(__march_lost.bind(repo, state))
 	var there := __king_there(repo, state, id, today, place)
 	var unseen := held.filter(func(event: Dictionary) -> bool: return event.has("unseen"))
 	var told := fold(held + today)
@@ -107,6 +107,49 @@ static func __tokens(events: Array) -> Array:
 static func tells(e: Dictionary) -> bool:
 	return not String(e["kind"]) in QUIET \
 		or (e.get("left", []) as Array).any(func(l: Dictionary) -> bool: return l["why"] == "broken")
+
+
+## Whether a unit left in event `e` that will not go on with its march: the king may want to send it again.
+static func __march_lost(e: Dictionary, repo: DataRepository, state: GameState) -> bool:
+	return (e.get("left", []) as Array).any(func(l: Dictionary) -> bool:
+		return BattleMarch.given_up(repo, state, l["code"]) != CampSlots.NONE)
+
+
+## The orders a battle's letter offers: to march again, for each regiment that gave its march up and is
+## neither there nor on the way, each checked against the state now. While a march order rides to it the
+## letter says so in the order's place, so that nobody pays for it twice.
+static func offers(repo: DataRepository, state: GameState, letter: Missive) -> Array[OrderOffer]:
+	var out: Array[OrderOffer] = []
+	for fact in letter.facts:
+		if Msg.key_of(fact.told()) != "letter.battle.march_given_up":
+			continue
+		var told: Dictionary = fact.told()["params"]
+		var code: String = told["regiment"]
+		var bound := Vector2i(int(told["x_m"]), int(told["y_m"]))
+		var entry: Regiment = state.regiments.get(code)
+		if entry == null or __is_bound_for(repo, entry, bound):
+			continue
+		var to := MapCoords.metres_to_pack(repo, bound)
+		var offer := OrderOffer.make("ARMY_MARCH", {"regiment": code, "x": to.x, "y": to.y},
+			Msg.make("letter.order.march_again", {"regiment": code, "place": told["place"]}))
+		if not Msg.is_ok(HouseLevies.order_refusal(repo, state, offer.request)):
+			continue
+		ActionSystem.check_offers([offer], repo, state)
+		if CourierSystem.riding_march(state, code) != null:
+			offer.error = Msg.make("order.refused.march_rides", {"regiment": code,
+				"days": maxi(CourierSystem.days_left(repo, state, CourierSystem.pending_for(state, code)), 1)})
+			offer.label = offer.error
+		out.append(offer)
+	return out
+
+
+## Whether the regiment stands at `at` (whole metres) or marches there: at most as far from it as a battle
+## reaches, or in the camp round its town.
+static func __is_bound_for(repo: DataRepository, entry: Regiment, at: Vector2i) -> bool:
+	var reach := roundi(repo.bal("battle_contact_km") * 1000.0)
+	var town := ArmyTerrain.town_at(repo, MapCoords.metres_to_pack(repo, at))
+	return MapCoords.within_m(entry.at(), at, reach) or MapCoords.within_m(Vector2i(entry.dest_x_m, entry.dest_y_m), at, reach) \
+		or (town != "" and entry.camp_town == town)
 
 
 ## What was held for battle `id` and for the battles merged into it, oldest battle first; it is no

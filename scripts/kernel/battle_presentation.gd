@@ -101,6 +101,7 @@ static func detailed_reports(state: GameState, realm: String) -> Array[BattleVie
 				var result := BattleView.Result.new()
 				result.told = detail.clone() as KingReport.Told
 				result.received_day = report.received_day
+				result.stakes = BattleStakes.of_record(state.battle_records.get(str(detail.battle_id)))
 				var words: Variant = BattleReport.end_words(result.told.outcome.why)
 				if words != null:
 					result.told.outcome.reason = words
@@ -214,7 +215,8 @@ static func __event_view(repo: DataRepository, state: GameState, token: String) 
 	return out
 
 
-## The terms a host offers the town the king is in, and what either answer brings.
+## The terms a host offers the town the king is in, and what either answer brings; of terms that stood, that they
+## are off and why.
 static func __terms_view(repo: DataRepository, state: GameState, rec: Siege) -> DecisionView.Event:
 	var out := DecisionView.Event.new()
 	if rec == null or rec.terms == null:
@@ -226,6 +228,14 @@ static func __terms_view(repo: DataRepository, state: GameState, rec: Siege) -> 
 		"leaves": Msg.make({SiegeOffer.ARMED: "siege.terms.ask.armed", SiegeOffer.UNARMED: "siege.terms.ask.unarmed",
 			SiegeOffer.CAPTIVE: "siege.terms.ask.captive"}[rec.terms.garrison])}
 	out.title = Msg.make("siege.terms.ask.title", {"town": rec.town})
+	if rec.terms.stands():
+		var on := DecisionView.Option.new()
+		on.id = SiegeTerms.ON
+		on.label = Msg.make("siege.terms.off.on")
+		on.effects_text = Msg.make("siege.terms.ask.refuse_brings", about)
+		out.scene = Msg.make("siege.terms.off.scene", {"town": rec.town, "reason": SiegeTerms.undone(repo, state, rec)})
+		out.options.append(on)
+		return out
 	out.scene = Msg.make(MissiveLog.told_of(state, lead, "siege.terms.ask.scene"), about)
 	for choice: Array in [[SiegeTerms.ACCEPT, "siege.terms.ask.accept", "siege.terms.ask.accept_brings"],
 			[SiegeTerms.REFUSE, "siege.terms.ask.refuse", "siege.terms.ask.refuse_brings"]]:

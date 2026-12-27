@@ -17,7 +17,7 @@ const PASS := "pass"
 ## What the strength a strike took from the enemy is marked by (Battle.Modifier.token).
 const __STRUCK := ":struck"
 ## The line of a battle lost under the banner, a rite's line by its `rite`.
-const __BANNER_LOST := "banner_lost"
+const BANNER_LOST := "banner_lost"
 
 
 ## Whether the king has a rite to do: he is there. The enemy has none, nor has a king's commander.
@@ -134,7 +134,7 @@ static func settle_banner(repo: DataRepository, state: GameState, battle: Battle
 	var token := "banner:%d" % battle.id
 	BattleParley.charge_court(repo, state, token, Msg.make("battle.reason.rite_banner_lost"),
 		{"legitimacy": -int(repo.bal("rite_banner_lost_legitimacy")), "every": -int(repo.bal("rite_banner_lost_opinion"))}, effects)
-	var line := __line(state, battle, token, __BANNER_LOST, "", effects)
+	var line := __line(state, battle, token, BANNER_LOST, "", effects)
 	line["crown_side"] = BattleParley.other_side(winner)
 	return [line]
 

@@ -35,7 +35,9 @@ The game's UI is layer 4, the flow (`scripts/app/`), and layer 3, the game UI (`
 - the bottom bar and the news ticker;
 - the pause menu, and the Graphics page (`GraphicsPage`) that it and the title open.
 
-Each is placed with its rule for a screen switch (`place_overlay`), and `_overlays_in_order` is their stacking.
+Each is placed with its rule for a screen switch (`place_overlay`, or `set_switch_rule` for one made on first use), and `_overlays_in_order` is their stacking.
+
+**A window closes with its reign.** Every overlay's switch rule shuts it on the title (`State.MENU`), and what it holds of the clock goes with it, however it is hidden. When another reign takes the place of the one that is played (`GameShell.put_reign_away`: a new one, a load), the shell settles every overlay by that rule and then lays the new reign's screen, which brings back the bar, the news and the slips, and opens the question that waits in the new reign. So a new window needs its place in `_overlays_in_order` and its rule, and no word where a reign begins. What a part of the shell remembers of a reign besides, it forgets in the same call.
 
 **The map panel** is `MapScreen`'s: it puts a `Map3DView` in the screen's map panel, feeds it from the session, and connects the panels that open on its signals:
 
@@ -45,13 +47,15 @@ Each is placed with its rule for a screen switch (`place_overlay`), and `_overla
 
 The king's order menu (`KingOrderMenu`, with the spies' `SpyOrderMenu`) follows the same view; `ShellDay` adds it to the screen. The LEDGER has its own order menu (`LedgerOrderMenu`).
 
+**Escape** goes to whatever stands nearest the player. A window that answers it takes it in its own `_unhandled_input`, which runs before the flow's. With no window over the map (`GameShell.is_under_window`) the flow asks the reign screen to give up one thing (`ReignScreen.step_back`: an aimed order, an open stack, the regiments chosen), and only when there is none does it open the pause menu. An order menu is a `PopupMenu`, a window with keys of its own: shut, it hears none, so it answers through `step_back`.
+
 ## What can wait
 
 Work that need not be done in the frame that finds it goes through one class, `FrameShare` (`scripts/common/frame/`), so that several such works never fall into one frame together. `GameRoot` makes one node of it, which runs last of all `_process`; the screens reach it as `Session.frame_share`, the map as `Map3DContext.share`, from its feed. The camera, the walking pieces and the poses run before it and never go through it.
 
 - **A piece of work is a `FrameWork`**: what it is for, and one step that does a little and says whether it is done. The step is a method of its owner, never a lambda: the engine calls a lambda valid after its owner was freed, so the work would never be dropped (`tests/test_threads.gd`). Its owner makes it once, keeps the list of what is left, and hands it over with `FrameShare.soon`. A `FrameJob` is one whose labour a background thread does and whose only step takes the result. The labour is a class of its own (`FrameLabour`), made with the values it needs, since the main thread goes on writing the state meanwhile (`tests/test_threads.gd`). A work marked `from_next` gets its first step in the frame after the one that handed it over: for what a frame finds that is heavy already, as the one in which the camera leaps.
 - **Once a frame there is one common budget**: `frame_target_ms` less what the frame has taken, what the engine took last time between the scripts and the drawing, and what drawing that picture took, at most `frame_share_ms` (`balance.csv`). It goes first to what the player waits for (`NOW`), the nearest first, then to the day (`DAY`), then to what is made ahead (`AHEAD`). `NOW` and `DAY` get at least one step in every frame; on a late frame nothing is made ahead. After the first, a step begins only if one as long as the work's longest still fits. At most `frame_uploads` steps a frame hand the graphics card something whose price falls due only when the frame is drawn, a texture or letters (`FrameWork.uploads`). A batch of houses is filled within its step, so that step is timed and not counted.
-- **What is still waiting must look right meanwhile.** Its owner shows what it knew before: a regiment walks out yesterday's march, the ground keeps the last spell's weather, a figure on the top bar stands.
+- **What is still waiting must look right meanwhile.** Its owner shows what it knew before: a regiment walks out yesterday's march, the ground keeps the last spell's weather, a figure on the top bar stands, a letter on supplies says what was written until the next town is found.
 - **Without one the work is done at once** (a tool, a preview, a test of one part; `frame_share_ms` 0, as the suite sets it). What would only be made ahead is then not handed over at all (`FrameShare.shares`). A test of the sharing sets `steps_a_frame`, never a time.
 
 The frame a day ends in also delivers `month_closed` and `revision` to every screen, so what their handlers do adds up in it:
@@ -59,6 +63,7 @@ The frame a day ends in also delivers `month_closed` and `revision` to every scr
 - **What only a hint tells is worked out when the hint is shown**, in `_get_tooltip`, and again only once `kernel.revision` has moved (`OfferButton`: the price of an offer runs the order on a copy of the state).
 - **What a view reads from the whole state on `revision` waits for a share of a frame**, however little of it moved: the realm's card, the open card of a place, a page or a person on the map (`MapDetailPanel`), who waits in the council (`WaxSeal`), the month's figures (`TopBar`).
 - **An open card is read again, never patched.** The card keeps what it is of (`MapDetailPanel.shown`), not the figures it was drawn with. Each revision it reads them again and draws itself only if it says anything new; while the player holds a button down or has its list open it waits. So an order given from it needs no line of its own to show.
+- **What opens, opens in its place.** Another card opens at its head, and the one that stands keeps where the player had scrolled to (`MapDetailPanel.__open`). A panel that opens over the map lies inside the map's frame and beside the open column, not over it (`MarchConfirmPanel.room_of`). An order that a letter or a window asks for stands outside what scrolls, or whole within it.
 - **A view that fills itself on `revision` does not listen to `month_closed` too**: a month's close always moves the revision. `month_closed` is for who needs the month's report itself.
 
 ## Who owns what
@@ -80,6 +85,7 @@ The frame a day ends in also delivers `month_closed` and `revision` to every scr
 
 - **A panel that opens on a map click or a bottom-bar tab:** its scene in `scenes/panels/` and its script in `scripts/ui/` (or `scripts/ui/map/` for the map's cards and order menus). The screen or the shell connects it to the signal that opens it.
 - **A tool over the map:** made as an overlay (`overlay_steps`, `place_overlay`), opened through `ShellTools`.
+- **Any window over the screens:** an overlay in `_overlays_in_order` whose switch rule shuts it on the title ("The overlays").
 - **A new kind of reign screen:** extend `ReignScreen`, and implement what it declares.
 - **Words a node writes itself:** a `reword()` and the `_notification` that calls it (`I18N.md`, "Changing the language").
 - **After a change to a screen:** `tools/random_screens.gd` walks the screens by random presses (with `--map 1` the 3D map too) and finds what no test asks for; its header says how to run it and how to read it. `tools/screens/screen_sizes.gd` opens every screen at the window sizes players have, in one language, and measures what is cut off, covered, off the window or past the end of its list.

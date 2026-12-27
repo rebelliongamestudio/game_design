@@ -751,6 +751,27 @@ func test_the_least_covered_spot_wins_among_blocked_rects() -> void:
 	assert_lte(got, best + 1.0, "no corner is less covered")
 
 
+## The confirm lies inside the map's frame and beside an open column, wherever the march ends and however
+## much of the map its way covers.
+func test_the_confirm_stays_in_the_map_and_off_an_open_column() -> void:
+	var p := load("res://scenes/panels/march_confirm_panel.tscn").instantiate() as MarchConfirmPanel
+	add_child_autofree(p)
+	await wait_process_frames(2)
+	p.show()
+	var map := Rect2(20, 80, 1240, 580)
+	var column := Rect2(10, 70, 230, 600)
+	var blocked: Array[Rect2] = [column, Rect2(0, 0, 1280, 60)]
+	for tip: Vector2 in [Vector2(260, 500), Vector2(250, 90), Vector2(700, 640), Vector2(1250, 650)]:
+		p.place_near(tip, Rect2(tip, Vector2.ZERO).expand(Vector2(900, 200)), map, blocked)
+		var at := Rect2(p.global_position, p.size)
+		assert_true(map.encloses(at), "%s in the map for %s" % [at, tip])
+		assert_false(at.intersects(column), "%s off the column for %s" % [at, tip])
+	p.custom_minimum_size.y = 400.0   # it grows where it stands
+	p.reset_size()
+	await wait_process_frames(2)
+	assert_true(map.encloses(Rect2(p.global_position, p.size)), "and stays in it when it grows")
+
+
 func test_a_held_up_book_is_blocked_whole() -> void:
 	var screen := await _room()
 	var land := _land_piece(screen)

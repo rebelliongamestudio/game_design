@@ -202,8 +202,12 @@ func __take(axis: String, at: int) -> void:
 
 
 func __seal() -> void:
-	var outcome: OrderOutcome = await session.ask(&"try_execute", [__order(__held)])
-	if not outcome.ok:
+	var order := __order(__held)
+	var outcome: OrderOutcome = await session.ask(&"try_execute", [order])
+	if outcome.ok:
+		var thing := session.kernel.data.learnings[order.params["learning"]]
+		session.publish_news(Msg.make("ui.learning.begun", LearningWords.cost(thing).merged({"thing": thing.named()})))
+	else:
 		session.publish_news(outcome.error)
 	_refresh()
 	sealed.emit(outcome)

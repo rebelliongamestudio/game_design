@@ -628,6 +628,15 @@ func test_a_factions_letter_offers_the_orders_against_it() -> void:
 	var fact := ms.find_child("LetterFacts", true, false).get_child(0) as Label
 	var sight := (ms.find_child("FactsScroll", true, false) as Control).get_global_rect()
 	assert_true(sight.encloses(fact.get_global_rect()), "the orders leave the letter itself in sight: %s in %s" % [fact.get_global_rect(), sight])
+	assert_false((ms.find_child("FactsScroll", true, false) as Control).is_ancestor_of(gives), "nobody scrolls the letter to find what it asks")
+	var room := (ms.get_node("%OrdersScroll") as Control).get_global_rect()
+	for i in 2:
+		var order := (ms.find_child("LetterOrder_%d" % i, true, false) as Button).get_global_rect()
+		assert_true(room.encloses(order), "whole: %s in %s" % [order, room])
+	var fits := (ms.get_node("%LetterOrders") as Control).size.y <= room.size.y + 0.5
+	var lines := (ms.get_node("%LetterFacts") as Control).size.y
+	assert_true(fits or (ms.find_child("FactsScroll", true, false) as Control).size.y <= lines + 1.0,
+		"no order is hidden while the letter's lines leave room")
 	assert_false(gives.disabled, gives.tooltip_text)
 	gives.pressed.emit()
 	await wait_process_frames(3)
@@ -663,3 +672,42 @@ func test_a_letter_that_goes_on_fades_at_the_desks_foot() -> void:
 	scroll.scroll_vertical = 100000
 	await wait_process_frames(2)
 	assert_false(fade.visible, "the end is in sight")
+
+
+## The next town takes longer to find than a frame has: the letter opens with what was written, and what it
+## offers besides comes when it is found (FrameShare). Read again, it shows till then what it showed.
+func test_a_letter_on_supplies_opens_before_the_next_town_is_found() -> void:
+	session.run(&"start_campaign", [42])
+	var data := session.kernel.data
+	var id: int = session.fixture(func(st: GameState) -> Variant:
+		var code: String = st.regiments.keys().filter(func(c: String) -> bool:
+			return not Units.is_naval(data, c, st) and HouseMen.is_kings(data, st, c))[0]
+		var town := TownStores.nearest(data, Units.position_of(data, st, Units.row(data, code, st)), TownStores.realm_towns(data, st))
+		for other: String in TownStores.realm_towns(data, st):
+			st.town_stock[other] = TownStock.new(0, 0, 0)
+		st.supply_lines[code] = SupplyLines.new_record(town, 1000, 0)
+		SupplyLine.edit_of(st, code).state = SupplyLines.FLOWING
+		st.missives.clear()
+		ArmyLetters.file(data, st, SupplyLines.warn_day(data, st).filter(func(e: Dictionary) -> bool: return e["type"] == "town_low"))
+		return st.missives[0].id)
+	var r := _root()
+	await _enter(r)
+	var ms := r.missive_screen()
+	ms.visible = true
+	data.balance["frame_share_ms"] = 6.0
+	session.frame_share = autofree(FrameShare.new(data))
+	session.frame_share.steps_a_frame = 1
+	ms.select(id)
+	var written := ms.desk_text()
+	assert_false(written.contains("Next town"), written)
+	var frames := 0
+	while not ms.desk_text().contains("Next town") and frames < 200:
+		session.frame_share.share_out()
+		frames += 1
+	assert_between(frames, 1, 199, "a later frame finds it")
+	var whole := ms.desk_text()
+	assert_true(whole.begins_with(written), "what was written stands where it stood")
+	ms.refresh()
+	assert_eq(ms.desk_text(), whole, "read again, it says so at once")
+	data.balance["frame_share_ms"] = 0.0
+	session.frame_share = null

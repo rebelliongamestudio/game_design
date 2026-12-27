@@ -46,6 +46,11 @@ func believed_position(_code: String) -> Variant:
 	return null
 
 
+## Folds the stack of symbols that stands open; false when none does (the 3D map's alone has any).
+func close_stack() -> bool:
+	return false
+
+
 ## The order's confirm has opened: anything the view shows at the pointer goes.
 func confirm_opened() -> void:
 	pass

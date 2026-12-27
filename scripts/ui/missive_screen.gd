@@ -14,6 +14,8 @@ signal show_requested(subject: MapTarget)
 signal result_requested(battle_id: int)
 ## The siege a camp's letter tells of was asked for.
 signal siege_requested(town: String)
+## A letter on what the realm learns asks for the page LEARNING.
+signal learning_requested
 ## A note's press on the WAR ROOM's easel (board-only mode): the room opens
 ## the letter on the full board; the easel's own board never reads it.
 signal note_chosen(id: int)
@@ -71,10 +73,15 @@ func _ready() -> void:
 	# ui_missive_desk_painting_aspect, recomputed live as the column changes.
 	%DeskPainting.resized.connect(_fit_desk_painting)
 	%Letter.resized.connect(_fit_desk_painting)
+	%Letter.resized.connect(__fit_orders)
+	%LetterOrders.minimum_size_changed.connect(__fit_orders)
+	%LetterFacts.minimum_size_changed.connect(__fit_orders)
 	visibility_changed.connect(func() -> void:
 		if visible:
-			refresh())
-	# the bond's page tells the realm as it stands (MissiveBoard.page_of)
+			refresh()
+		else:
+			__page = null)   # opened again, the letter tells what is so then
+	# the bond's page tells the realm as it stands (MissiveBoard.Page)
 	session.on(&"revision", func() -> void:
 		if not visible or session.kernel.state == null:
 			return
@@ -108,6 +115,19 @@ func _fit_desk_painting() -> void:
 	h = minf(h, most)
 	if not is_equal_approx(%DeskPainting.custom_minimum_size.y, h):
 		%DeskPainting.custom_minimum_size.y = h
+
+
+## The orders stand under the letter's lines, not at the end of them, so that nobody has to scroll to learn
+## what he is asked for: as tall as they are, up to what the lines leave free, or ui_missive_orders_share
+## of the desk's height where that is more, and the rest scrolls.
+func __fit_orders() -> void:
+	%OrdersScroll.visible = %LetterOrders.get_child_count() > 0
+	var free: float = %Letter.size.y + %OrdersScroll.custom_minimum_size.y - %Letter.get_combined_minimum_size().y \
+		- %LetterFacts.get_combined_minimum_size().y
+	var h := minf(%LetterOrders.get_combined_minimum_size().y,
+		maxf(free, %Letter.size.y * session.kernel.data.bal("ui_missive_orders_share")))
+	if not is_equal_approx(%OrdersScroll.custom_minimum_size.y, h):
+		%OrdersScroll.custom_minimum_size.y = h
 
 
 ## The board alone, filling this control, for the WAR ROOM's easel: no
@@ -264,15 +284,7 @@ static func __chip(art: Texture2D, px: float, at: Vector2, off: Vector2) -> Text
 
 
 func _fill_desk() -> void:
-	# remove_child() BEFORE queue_free(), as
-	# refresh()'s note-clearing loop already does — a queue_free() alone
-	# leaves the old label in the tree (and in get_children()) until the
-	# deferred free actually runs, so get_child(0) right after a re-fill can
-	# still read the PREVIOUS call's label.
-	for box: Control in [%LetterFacts, %LetterOrders]:
-		for c in box.get_children():
-			box.remove_child(c)
-			c.queue_free()
+	__clear_page()
 	%LetterHint.visible = false
 	var m := MissiveLog.find(session.kernel.state, _selected)
 	%ShowOnMap.visible = m != null
@@ -283,15 +295,19 @@ func _fill_desk() -> void:
 		%LetterTitle.text = Words.say(session.kernel.data, session.kernel.state, "ui.missive.choose")
 		%LetterMeta.text = ""
 		%DeskPainting.visible = false
+		__page = null
 		return
 	# A letter about the LEDGER's books (an audit) has no place on the map:
-	# its button opens the LEDGER instead; one about a faction, the faction's page.
+	# its button opens the LEDGER instead; one about a faction, the faction's page;
+	# one on what the realm learns, the page LEARNING.
 	var opens := "ui.missive.show_on_map"
 	match m.subject.kind:
 		MapTarget.Kind.LEDGER:
 			opens = "ui.missive.open_ledger"
 		MapTarget.Kind.FACTION:
 			opens = "ui.missive.open_faction"
+	if m.kind in MissiveLog.LEARNING_KINDS:
+		opens = "ui.missive.open_learning"
 	%ShowOnMap.text = Words.say(session.kernel.data, session.kernel.state, opens)
 	%LetterTitle.text = Words.text(session.kernel.data, session.kernel.state, m.title)
 	%LetterMeta.text = "%s · %s" % [Words.text(session.kernel.data, session.kernel.state, Calendar.date_of_day(m.day)), Words.say(session.kernel.data, session.kernel.state, "ui.missive.column." + m.column)]
@@ -299,8 +315,49 @@ func _fill_desk() -> void:
 		if m.kind == "receipt" else null
 	%DeskPainting.texture = tex
 	%DeskPainting.visible = tex != null
+	__open_page(m)
+
+
+## What the letter on the desk says and offers, null for none. A letter on supplies takes longer to work out than a
+## frame has: it opens with what was written, and the towns that can take over follow with the orders some frames
+## later. The same letter read again shows till then what it showed before.
+var __page: MissiveBoard.Page
+var __page_id := -1
+var __read_on := FrameWork.new(FrameWork.For.NOW, __read_step)
+
+
+func __open_page(m: Missive) -> void:
+	var state := session.kernel.state
+	if m.supply != null and FrameShare.shares(session.frame_share):
+		state = StateTx.trial(state)   # days may pass before it is whole
+	var before := __page if __page_id == m.id else null
+	__page = MissiveBoard.Page.new(session.kernel.data, state, m)
+	__page_id = m.id
+	__lay_page(before if before != null and before.whole and not __page.whole else __page)
+	if not __page.whole:
+		FrameShare.soon(session.frame_share, __read_on)
+
+
+## The least that a turn of `__read_step` works (usec). A page has up to some 1,600 steps, most of them far shorter,
+## and a frame that is late gives one turn only.
+const READ_USEC := 2000
+
+
+## A little more of the letter on the desk; laid out once it is whole.
+func __read_step() -> bool:
+	if __page == null or session.kernel.state == null:
+		return true
+	var until := Time.get_ticks_usec() + READ_USEC
+	while not __page.work(session.kernel.data, session.kernel.state):
+		if Time.get_ticks_usec() >= until:
+			return false
+	__lay_page(__page)
+	return true
+
+
+func __lay_page(page: MissiveBoard.Page) -> void:
+	__clear_page()
 	# the facts in the letter's dark ink (the MissiveFact kind)
-	var page := MissiveBoard.page_of(session.kernel.data, session.kernel.state, m)
 	for f in page.facts:
 		var l := Label.new()
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -310,7 +367,19 @@ func _fill_desk() -> void:
 	_fill_orders(page.orders)
 
 
-## The letter's orders (MissiveBoard.Page), a button each below its facts on the same scroll, as a card's
+func __clear_page() -> void:
+	# remove_child() BEFORE queue_free(), as
+	# refresh()'s note-clearing loop already does — a queue_free() alone
+	# leaves the old label in the tree (and in get_children()) until the
+	# deferred free actually runs, so get_child(0) right after a re-fill can
+	# still read the PREVIOUS call's label.
+	for box: Control in [%LetterFacts, %LetterOrders]:
+		for c in box.get_children():
+			box.remove_child(c)
+			c.queue_free()
+
+
+## The letter's orders (MissiveBoard.Page), a button each below its facts (__fit_orders), as a card's
 ## orders are drawn (MapDetailPanel._fill_orders): grey with the refusal as its
 ## tooltip when the kernel would refuse it now.
 func _fill_orders(offers: Array[OrderOffer]) -> void:
@@ -328,6 +397,8 @@ func _fill_orders(offers: Array[OrderOffer]) -> void:
 		b.tooltip_text = Words.text(data, state, offer.hint if offer.allowed() and not offer.hint.is_empty() else offer.error)
 		b.pressed.connect(func() -> void: _give_order(offer.request))
 		%LetterOrders.add_child(b)
+	%OrdersScroll.scroll_vertical = 0
+	__fit_orders()
 
 
 ## A letter's order: through the session to the kernel, which validates and
@@ -348,4 +419,7 @@ func _show_on_map() -> void:
 	if m == null:
 		return
 	visible = false
-	show_requested.emit(m.subject)
+	if m.kind in MissiveLog.LEARNING_KINDS:
+		learning_requested.emit()
+	else:
+		show_requested.emit(m.subject)
