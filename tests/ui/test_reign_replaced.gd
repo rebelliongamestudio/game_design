@@ -34,6 +34,8 @@ func __load(root: GameRoot) -> void:
 ## Every overlay the shell knows, those made on first use too, so a window added later is asked as well.
 func test_no_overlay_of_the_old_reign_stands_over_a_loaded_one() -> void:
 	var root := await __saved_court()
+	root.tools.toggle_war_room()
+	root.ledger_screen().open()
 	root.battles.open_prisoners()
 	root.battles.open_result_of_the_day(-1)
 	root.battles.open_character_record(session.kernel.state.characters.keys()[0])
@@ -85,6 +87,21 @@ func test_a_loaded_reigns_own_parley_opens() -> void:
 	await __load(root)
 	assert_eq(__standing(root), ["BattleParleyPanel"], "the loaded reign's question, and nothing else")
 	assert_true(session.clock.is_holding("battle_decision"))
+
+
+## The desk standing open sees the letters of its own reign only.
+func test_a_load_under_the_open_desk_leaves_the_loaded_letters_uncounted_by_it() -> void:
+	session.fixture(func(s: GameState) -> void:
+		for i: int in 3:
+			MissiveLog.add(session.kernel.data, s, Missive.new("scout", "credible", 3, MapTarget.point(Vector2(500, 300)), "A letter")))
+	var unseen := MissiveLog.unseen(session.kernel.state)
+	assert_gt(unseen, 0)
+	var root := await __saved_court()
+	root.tools.toggle_missives()
+	assert_eq(root.bottom_bar().badge("MISSIVE"), 0, "the desk shown sees them all")
+	await __load(root)
+	assert_eq(MissiveLog.unseen(session.kernel.state), unseen, "the loaded reign's are unseen still")
+	assert_eq(root.bottom_bar().badge("MISSIVE"), unseen, "and the bookmark counts them at once")
 
 
 ## The strip is empty in a loaded reign, so who waits is named again though the old one had named them.
