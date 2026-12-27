@@ -2,7 +2,8 @@
 
 In the open Blender, on the clips' source (`README.md` beside this file): `exec()` this file, then
 `strip(folder, name, clip, frames, views)` writes one PNG, a row of frames a view, and `film(folder, name, clip)`
-writes every frame as `<name>_NNN.png`, its views side by side, for `ffmpeg` to join. Workbench, an orthographic
+writes every frame as `<name>_NNN.png`, its views side by side, for `ffmpeg` to join; `reel(folder, name, cuts)` does
+the same for several clips one after another, the camera still. Workbench, an orthographic
 camera `clip_cam` that follows the pelvis, the body's own colour map, a ground plane `clip_ground` with a 0.5 m
 checker so that a sliding foot shows. Nothing is saved in the file but that camera and that plane.
 """

@@ -14,7 +14,8 @@ fingers the same way, with its own five angles.
 - `shaft`: the right hand on the spear, the point out of the thumb's side.
 - `bar`: the left hand on the pavise's grip, the knuckles to the board and the fingers through the hollow behind the
   ridge, as a Roman shield is held. `roll` turns the hand about the bar: 0 with the forearm square to the board
-  (the palm on top of the bar), -90 with the forearm along the board, pointing down it (the arm hanging).
+  (the palm on top of the bar), -90 with the forearm along the board, pointing down it (the arm hanging). The
+  action is named by the roll's size, `GRIP_bar_30` for -30, and `clips.py` gives a roll by that size.
 """
 import math
 

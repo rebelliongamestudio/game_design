@@ -1,17 +1,26 @@
 """The spearman's clips, made on his rigged source from the captures the project has and from hand keys.
 
 In the open Blender, on the clips' source (`README.md` beside this file), with `__file__` set to this file's path:
-`exec()` this file, then a call a step: `captures(folder)`, the grips (`grip.py`), then a clip a call
-(`idle()`, `walk()`), then `gates(clips)`. Every clip is an action under the name the foot soldiers' contract
-gives it (`tools/units3d/infantry_arp/README.md`); the captures stay beside them as `CAP_*`, never shipped.
+`exec()` this file, then a call a step: `captures(folder)`, the grips (`grip.py`), then a clip a call (`idle()`,
+`walk()`, and `clip(name)` for each name of `CLIPS`), then `gates(clips)`. Every clip is an action under the name
+the foot soldiers' contract gives it (`tools/units3d/infantry_arp/README.md`) or, for what only a spearman does,
+the name `README.md` gives it; the captures stay beside them as `CAP_*`, never shipped.
 
 How a clip is put together:
-- **The body** is a capture: the legs, the pelvis and the trunk as the actor moved, a frame a key.
-- **The hands** take their fingers and their socket bone from a grip (`GRIP_*`), the same from first frame to last.
+- **The body** is a capture, or several laid end to end (`join()`): the legs, the pelvis and the trunk as the actor
+  moved, a frame a key. A capture retargeted onto this body hangs over the ground, so each frame is set down on it
+  (`settle()`).
+- **The hands** take their fingers and their socket bone from a grip (`GRIP_*`). The fist may slide along the
+  shaft and the pavise's hand may roll about its bar through a clip.
+- **The gear** is where the clip's poses have it (`POSES`): held from the chest, or standing on the ground. Between
+  two poses it goes the straight way, and what the clip lays over them (a thrust, a jolt) is added.
 - **The arms** are placed: each frame says where the spear and the pavise are in the world, and the upper arm,
-  forearm and hand that hold them there are found (two bones and an elbow that keeps its side) and keyed on the FK
-  controls. The spear may turn about its own shaft in the fist, so the turn that bends the wrist least is taken.
+  forearm and hand that hold them there are found (two bones and an elbow that keeps its side, and may swing out to
+  spare the wrist) and keyed on the FK controls. The spear may turn about its own shaft in the fist, so the turn
+  that bends the wrist least is taken.
 - **The feet** of a standing clip stay on the footprints of its first frame.
+- **A man who falls** lets go: from that frame his arms are the capture's again, and the socket bones carry the
+  spear and the pavise to the ground (`fall()`).
 
 The figure faces -Y; his right is -X. Metres, degrees, 30 frames a second. `c_spine_03.x` is never keyed: no
 capture keys it, so a key there would show in every clip.
@@ -28,8 +37,15 @@ exec(open(HERE.parent / "soldier_arp" / "hit_clips.py").read())      # ease, cur
 exec(open(HERE.parent / "soldier_arp" / "check_gear.py").read())     # _held_polys, _bvh
 
 PACK = "infantry/Pro Sword and Shield Pack/sword and shield "
-CAPTURES = {"CAP_STAND": ("general/Start Walking", False), "CAP_IDLE4": (PACK + "idle (4)", False),
-            "CAP_WALK": (PACK + "walk", True)}                           # name: (file, made in place)
+# The captures the clips are made of, name: (file in the motion folder, made in place).
+CAPTURES = {"CAP_STAND": ("general/Start Walking", False), "CAP_KNEEL": ("general/Kneeling Inspecting", False),
+            "CAP_WALK": (PACK + "walk", True)}
+CAPTURES.update({"CAP_" + name: (PACK + file, False) for name, file in (
+    ("IDLE4", "idle (4)"), ("BLOCK", "block"), ("BLOCK2", "block (2)"), ("BLOCK_IDLE", "block idle"),
+    ("CROUCH", "crouch"), ("CR_BLOCK", "crouch block"), ("CR_BLOCK_IDLE", "crouch block idle"), ("CR_IDLE", "crouch idle"),
+    ("CROUCHING", "crouching"), ("CROUCHING2", "crouching (2)"), ("ATTACK4", "attack (4)"),
+    ("IMPACT", "impact"), ("IMPACT2", "impact (2)"), ("IMPACT3", "impact (3)"),
+    ("DEATH", "death"), ("DEATH2", "death (2)"), ("POWER", "power up"))})
 GEAR = {".r": "Weapon", ".l": "Shield"}
 SPEAR_GRIP = 1.15                         # metres from the butt to the spear's origin
 TRUNK = ("c_root_master.x", "c_spine_01.x", "c_spine_02.x", "c_neck.x", "c_head.x", "c_shoulder.l", "c_shoulder.r")
@@ -426,15 +442,15 @@ POSES = {
                    up=(0.0, -0.94, -0.35), roll=20),
 }
 # A clip: the captures its body is, end to end (`parts`); the pose it starts in (`start`); the poses the gear is in
-# and the frame each is reached (`keys`; `spear` or `pavise` gives one of the two its own). `sway`: a capture whose trunk sway is laid on a held pose, and its share.
-# `blend`: frames over which one capture eases into the next (join()). `stand`: the feet stay on the first frame's
-# footprints. `turned`: degrees the trunk is turned to his left over the
-# feet, and degrees the gear is turned with it about the upright through the chest. `over`: what is laid on the poses, each (frame, value)
-# keys: `thrust` metres the spear goes along its own shaft, `lift` metres it rises, `pitch` degrees its point rises;
-# `back` metres the pavise comes toward him, `rise` metres it rises, `tilt` degrees its top comes toward him.
-# `fall`: the frame `at` which both hands let go, and where the gear then lies, metres over the ground from where
-# the clip started: `spear` the spear's origin and the way its point lies, `pavise` the board's foot and the way
-# its top lies (fall()).
+# and the frame each is reached (`keys`; `spear` or `pavise` gives one of the two its own). `sway`: a capture whose
+# trunk sway is laid on a held pose, and its share. `blend`: frames over which one capture eases into the next
+# (join()). `stand`: the feet stay on the first frame's footprints. `turned`: degrees the trunk is turned to his
+# left over the feet, and degrees the gear is turned with it about the upright through the chest. `over`: what is
+# laid on the poses, each (frame, value) keys: `thrust` metres the spear goes along its own shaft, `lift` metres it
+# rises, `pitch` degrees its point rises; `back` metres the pavise comes toward him, `rise` metres it rises, `tilt`
+# degrees its top comes toward him. `fall`: the frame `at` which both hands let go, and where the gear then lies,
+# metres over the ground from where the clip started: `spear` the spear's origin and the way its point lies,
+# `pavise` the board's foot and the way its top lies (fall()).
 CLIPS = {
     "STANDBY": dict(parts=(("CAP_IDLE4", range(1, 77)),), start="guard", keys=((1, "guard"),), loop=True),
     "DEFEND": dict(parts=(("CAP_BLOCK_IDLE", range(1, 43)),), start="wall", keys=((1, "wall"),), loop=True),
