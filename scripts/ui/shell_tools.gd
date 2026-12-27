@@ -294,6 +294,12 @@ func toggle_learning() -> void:
 	__toggle_page(host.learning_screen())
 
 
+## A letter's button: the page LEARNING, open whether it was or not.
+func open_learning() -> void:
+	if not host.learning_screen().visible:
+		toggle_learning()
+
+
 func toggle_books() -> void:
 	__toggle_page(host.books_screen())
 

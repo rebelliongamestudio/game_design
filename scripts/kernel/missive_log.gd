@@ -29,6 +29,13 @@ const INQUIRY := "inquiry"
 ## pushes it off (missive_keep_border), since it is also how the watch knows whom it has told of.
 const BORDER := "border_crossed"
 const BORDER_KINDS := [BORDER]
+## A choice of what the realm learns stands open, and a thing is mastered (Learnings): their button opens the
+## page LEARNING.
+const LEARNING_OPEN := "learning_open"
+const LEARNED := "learned"
+const LEARNING_KINDS := [LEARNING_OPEN, LEARNED]
+## Told on the news bar too, by their titles, the day they come.
+const NEWS_KINDS := [BORDER, LEARNING_OPEN, LEARNED]
 
 
 ## Which cap a kind of letter counts against: "supply", "battle", "law",

@@ -20909,6 +20909,9 @@ msgstr "The last arrives in (days)"
 msgid "letter.label.learned"
 msgstr "What the realm has learned"
 
+msgid "letter.label.learning_open"
+msgstr "The realm may learn"
+
 msgid "letter.label.left_field"
 msgstr "Left the field"
 
@@ -21629,6 +21632,9 @@ msgstr "The party the king held {character} against is no more. There is nobody 
 msgid "letter.text.learned"
 msgstr "{thing}. The work is done and the last of the gold is spent, and from today the realm has the use of it."
 
+msgid "letter.text.learning_open"
+msgstr "The score of {dev_axis} has come to {score}, and your realm can master one of three things: {things}. The choice waits for as long as the score holds, and the two you leave are closed for good."
+
 msgid "letter.text.person"
 msgstr "{character}"
 
@@ -21726,6 +21732,9 @@ msgstr "Battle report"
 #. {thing}: the name of what was mastered (The Bombard)
 msgid "letter.title.learned"
 msgstr "Mastered: {thing}"
+
+msgid "letter.title.learning_open"
+msgstr "A choice for the realm to learn: {dev_axis}"
 
 msgid "letter.title.left_unpaid"
 msgstr "House {house} takes its unpaid men home"
@@ -25441,6 +25450,9 @@ msgstr "The game cannot start: its data is missing or damaged.\n\n{why}\n\nInsta
 msgid "ui.learning.at_work"
 msgstr "At work until\n{done}"
 
+msgid "ui.learning.begun"
+msgstr "The realm begins to learn {thing_within}: {gold} gold paid, mastered in {months_as_months}."
+
 msgid "ui.learning.closed"
 msgstr "Closed to you"
 
@@ -26031,6 +26043,9 @@ msgstr "Ground truth"
 
 msgid "ui.missive.open_faction"
 msgstr "Open the faction's page"
+
+msgid "ui.missive.open_learning"
+msgstr "Open LEARNING"
 
 msgid "ui.missive.open_ledger"
 msgstr "Open the LEDGER"
