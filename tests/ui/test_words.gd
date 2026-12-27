@@ -121,7 +121,8 @@ const COMPUTED := ["chronicle.story.", "chronicle.stage.", "chronicle.end.", "ui
 	"ui.dossier.tab.", "ui.manors.column.", "intel.wealth.", "aid.occasion.", "ui.talk.opinion_word.", "ui.talk.costs_from.", "hazard.label.",
 	"law.value_", "law.channel_", "law.phrase_", "law.group_", "law.page_", "law.refusal_", "battle.duel.fate.", "battle.duel.worst.", "battle.duel.odds.",
 	"news.siege.", "revolt.reason.", "letter.text.revolt_", "battle.tactic.name.", "battle.tactic.about.", "battle.tactic.foe.", "ui.battle.tactics.",
-	"siege.tactic.", "siege.role.", "dev.mode.", "dev.kept_home.", "ui.learning.says.", "ui.learning.lawless."]
+	"siege.tactic.", "siege.role.", "dev.mode.", "dev.kept_home.", "council.vacancy.", "story.seat.",
+	"ui.learning.says.", "ui.learning.lawless."]
 ## The keys that only a save's history still holds, and what holds each (docs/design/I18N.md §3):
 ## they stay in every table, and the code names them no more.
 const RETIRED: Dictionary[String, String] = {
@@ -471,6 +472,11 @@ func test_every_code_word_is_in_the_table() -> void:
 		want.append("siege.tactic." + tactic)
 	for mode: String in HostMind.TARGETING + HostMind.HOMEWARD + [HostMind.MODE_ASSEMBLE, HostMind.MODE_TRUCE]:
 		want.append("dev.mode." + mode.to_lower())
+	for seat: String in repo.seats:
+		if repo.seats[seat].founding:
+			want.append("council.vacancy." + repo.seats[seat].vacancy_of)
+	for who: Dictionary in CouncilSeats.spoken_of(GameState.new()).values():
+		want.append_array([Msg.key_of(who), Msg.key_of(who).replace(".clerk", ".held")])
 	for why: String in ["road_closed", "tribute"]:   # ForeignCourts.keeps_home
 		want.append("dev.kept_home." + why)
 	for role: String in repo.ai_doctrines:

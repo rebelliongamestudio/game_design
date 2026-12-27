@@ -186,6 +186,34 @@ func test_the_marshal_offers_his_baton_and_hale_can_take_it() -> void:
 	assert_eq(__answer("stay"), "")
 
 
+## The Queen's list has a second text where her cousin does not sit in the Steward's seat, whoever does.
+func test_the_queens_list_without_her_cousin() -> void:
+	__party("obstruction", [CORINA, EDGAR, QUEEN])
+	EventEffects.apply("leave_court:char_steward:gone", s, data)
+	__raise([])
+	assert_eq(__month(), "c0_34o")
+	assert_eq(__answer("look"), "c0_34m")
+	assert_eq(__answer("keep"), "c0_34qc")
+	assert_eq(__answer("seal"), "c0_34n")
+	assert_eq(__offered("c0_34n"), ["van", "stay", "king"])
+	CouncilSeats.put(s, "marshal", NORA)
+	assert_eq(__offered("c0_34n"), ["van_baton", "stay", "king"], "she takes it from nobody")
+
+
+## The answers whose own condition holds.
+func __offered(event_id: String) -> Array:
+	return data.chapter_event_choices.filter(func(c: EventChoice) -> bool:
+		return c.event_id == event_id and (c.requires == "" or TriggerDsl.evaluate(c.requires, s, data))) \
+		.map(func(c: EventChoice) -> String: return c.choice_id)
+
+
+## W-01 has a Marshal to blame, or the king himself.
+func test_a_lost_town_without_a_marshal() -> void:
+	assert_eq(__offered("war_01"), ["rally", "blame"])
+	EventEffects.apply("leave_court:char_marshal:gone", s, data)
+	assert_eq(__offered("war_01"), ["rally", "own"])
+
+
 func test_everybody_who_went_has_a_scene_behind_the_opening() -> void:
 	__party("obstruction", [CORINA, EDGAR, BRANDT, QUEEN])
 	CouncilSeats.go_over(s, NORA)

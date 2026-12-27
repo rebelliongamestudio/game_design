@@ -2,3 +2,8 @@ candidate,seat,from_tick,requires,gold,put_forward_by,notes
 char_queen,chancellor,14,always,300,steward,"the best hand at the work of those who can be asked, and the Steward's kinswoman"
 char_lady_corina,chancellor,14,!flag=struck_first,250,marshal,"one of the lords; not after the crown's men sat down in her hall (C0-32, struck_first)"
 char_guildmaster_tessa,chancellor,14,always,200,chaplain,"no lord's daughter, and honest"
+char_princess,marshal,23,always,300,chaplain,"the best soldier at court, and the king's daughter"
+char_captain_hale,marshal,23,always,150,steward,"he has served at the border under every Marshal of this reign, and asks for little"
+char_queen,steward,23,always,300,chancellor,"brought up in the Weighhouse's own counting-house"
+char_guildmaster_tessa,steward,23,always,250,chaplain,"she keeps the Guildhall's books, and the guilds trust them"
+char_captain_hale,spymaster,23,always,150,marshal,"no hand at secrets, and the one man of whom nobody asks who pays him"

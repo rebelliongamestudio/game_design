@@ -34,6 +34,7 @@ func voice_event(event: PendingEvent, state: GameState, data: DataRepository, cb
 static func scene(event: PendingEvent, state: GameState, data: DataRepository) -> Variant:
 	var told: Variant = StorySource.scene_of(data, event.event_id)
 	if not Msg.is_ok(told):
+		(told["params"] as Dictionary).merge(CouncilSeats.spoken_of(state))
 		return told
 	# Legacy saves and hand-built test fixtures may carry a title_key whose
 	# line still lives in templates.csv; fall back to it before giving up.

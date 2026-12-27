@@ -44,6 +44,8 @@ extends RefCounted
 ##     name (character_traits.csv's label);
 ##   story_title, story_scene — an event id, its title / its scene from the
 ##     story documents in the current language (story_title, story_scene);
+##     A scene's own placeholders ({the_steward}: CouncilSeats.spoken_of) are filled from the message that
+##     carries it;
 ##   *_lower, *_upper — the name without the suffix, in lower / upper case;
 ##   *_from, *_to — shown as the name without the suffix, for a message that
 ##     names two of a kind (kingdom_from, kingdom_to; focus_from);
@@ -91,6 +93,8 @@ static func text(data: DataRepository, state: GameState, m: Variant) -> String:
 				filled[slot] = slots[slot]
 	if template.contains("}'s"):
 		template = __possessives(template, filled)
+	if params.has("story_scene"):   # the prose names who does an office's work, and the message says who it is
+		return template.format(filled).format(filled)
 	return template.format(filled)
 
 

@@ -30,6 +30,9 @@ func open_for(seat: String, at: Vector2) -> void:
 		add_item(Words.text(data, state, offer.label), i)
 		set_item_disabled(i, not offer.allowed())
 		set_item_tooltip(i, Words.text(data, state, Msg.make("ui.seal.ask_hint") if offer.allowed() else offer.error))
+	if __offers.is_empty():
+		add_item(Words.say(data, state, "ui.seal.nobody"))
+		set_item_disabled(0, true)
 	popup_on_parent(Rect2i(Vector2i(at.round()), Vector2i.ONE))
 
 
