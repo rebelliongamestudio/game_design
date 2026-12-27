@@ -483,6 +483,9 @@ func test_a_letters_orders_go_through_the_session() -> void:
 	summon = ms.find_child("LetterOrder_0", true, false) as Button
 	assert_true(summon.disabled, "drawn again: one summons at a time")
 	assert_ne(summon.tooltip_text, "")
+	var hint := ms.find_child("LetterHint", true, false) as Label
+	assert_true(hint.visible)
+	assert_string_contains(hint.text, "Harrow", "who rides with it, and for how long")
 	assert_false("SUMMON" in ms.desk_text(), "an order is not one of the letter's facts")
 
 

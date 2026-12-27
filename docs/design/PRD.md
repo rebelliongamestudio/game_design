@@ -37,7 +37,7 @@ The core architectural bet is unchanged: **the deterministic kernel decides ever
 
 - **Player:** strategy players who enjoy CK3-style character drama and King of Dragon Pass-style advisory councils, comfortable reading; solo dev playtest circle first.
 - **Platform:** desktop (macOS/Windows/Linux) via **Godot 4.x**, Steam-native path later.
-- **Session shape:** single-player campaign, save anytime. A tick is a **month of 30 days** (12 ticks a year, `Calendar.DAYS_PER_TICK`). Time runs **day by day** on the top bar's clock (`||` pause, `>` play, `2x`, `4x`); there is **no End Turn** — play is the only switch, the thirtieth day's end is the tick, an event of the main story opens by itself and holds the clock, and an ambient one waits with the councillor who brings it while the clock runs on. The prologue runs at most 36 months (`docs/design/PROLOGUE_ACTS.md` §2).
+- **Session shape:** single-player campaign, save anytime. A tick is a **month of 30 days** (12 ticks a year, `Calendar.DAYS_PER_TICK`). Time runs **day by day** on the top bar's clock (`||` pause, `>` play, `2x`, `4x`); there is **no End Turn** — play is the only switch, the thirtieth day's end is the tick, an event of the main story opens by itself and holds the clock, and an ambient one waits with the councillor who brings it while the clock runs on. The prologue runs at most 36 months, or 40 where the war with the Duke is still being fought (`docs/design/PROLOGUE_ACTS.md` §2).
 
 ## 4. Core loop
 
@@ -76,7 +76,7 @@ Build strictly in this order; each step is independently playtestable.
 **Status:** each step's own status below names the code or the issue it rests on; where the two disagree, the code is right and the line is to be mended. In short:
 
 - **Built**: Steps 2, 3 and 5, the houses' money and men (HE-1 to HE-3), the random events, and the beats of all three acts (Step 9) with the revolt and the deposition (Step 7).
-- **Built, with a piece missing**: Steps 1 and 4 (what an empty seat other than the Chancellor's costs, and who can be asked to it), Step 6 (the close waits for the revolt's war; the cards' pictures), Step 8 (of the king's sieges mining, terms and what the map shows; the aftermath that names what was prepared).
+- **Built, with a piece missing**: Steps 1 and 4 (what an empty seat other than the Chancellor's costs, and who can be asked to it), Step 6 (the cards' pictures), Step 8 (of the king's sieges mining, terms and what the map shows; the aftermath that names what was prepared).
 - **The largest part still open**: Step 10. The pictures of Acts II and III, of the random events and of the cards are not painted.
 
 The prologue can be played from the coronation to its close, or to the loss of the crown.
@@ -85,7 +85,7 @@ The prologue can be played from the coronation to its close, or to the loss of t
 
 | Missing | Requirement | Issue |
 |---|---|---|
-| The chapter's close waits for the end of the revolt's war; how often a king wins that war | CH-2, FS-3 | #1232 |
+| How often a king wins the revolt's war | FS-3 | #1232 |
 | A besieged town's terms, mining (with EV-36), ladders and breach on the map | Step 8 | #1336 |
 | The aftermath of the invasion names what was prepared | RD-2 | #1765 |
 | The story read through as reigns play it | Step 9 | #1763 |
@@ -107,7 +107,7 @@ Being built beside these requirements, and not counted below: the hired companie
 |---|---|---:|---:|---|
 | Base loop, council core, ambient events | BG, Steps 1–2, EV | 12 | 95% | Handlers and tests in place; of CS-1.5's phases Guided and Assisted, which is all the prologue has. |
 | Council politics | Steps 3–5, HE | 13 | 90% | The houses' purses, service, loans and gifts; debates with their scene; rivals, friends and blood feuds; the Duke's party and four that form by themselves, with the king's orders against them; arrest and exile |
-| Chapter story | Steps 6, 7, 9 | 22 | 90% | The beats of all three acts, the faction's six stages, the arcs' outcomes, the CHRONICLE and the close (C0-40). Missing: the close after the war (#1232), the read-through (#1763) |
+| Chapter story | Steps 6, 7, 9 | 22 | 90% | The beats of all three acts, the faction's six stages, the arcs' outcomes, the CHRONICLE and the close (C0-40). Missing: the read-through (#1763) |
 | Military | Step 8 | 20 | 90% | The invasion, the revolt's war, field battles with orders, tactics, envoys and the king's rite, sieges by both sides, garrisons and raids. The king takes towns by order from the screens (`tools/balance/siege_trial.gd`). Missing: #1336's terms, mining and map, #1765 |
 | Intelligence and LEDGER | L0, M1–M6 | 8 | 95% | Reports, belief, spies, missives; supply, workshop, governors, audit, industry and trade all execute, and the Spymaster can be set on one person (`COUNCIL_SYSTEM.md`, "The Spymaster's inquiry") |
 | 3D map look | AR-4, look route | 8 | 90% | The map, its towns with their castles, weather, day and night are built. Missing: the new soldiers (#1306) |
@@ -192,7 +192,7 @@ Full design in `game_story/RANDOM_EVENTS.md`.
 - **CH-4** The chapter's title card on campaign start, after the opening narration.
 - **CH-5** Pacing guardrails in data: dwell minimums, the forced rising of a faction that has come to obstruction, and a deadline. The prologue's are `docs/design/PROLOGUE_ACTS.md` §2 and §5.2.
 
-*Status: built, but for two pieces. CH-1: `ChapterArcs` keeps how far each arc has come, what moved it and how it ends (`data/story/chapter_arcs.csv`, `arc_stages.csv`, `arc_moves.csv`). CH-2: the close is C0-40, the lost game C0-35; that the close waits while the revolt is fought is #1232. CH-3: `Chronicle` (`docs/design/PROLOGUE_ACTS.md` §7.2). CH-4: the title card, like the other three, waits for its picture (#1767). CH-5: the dwell times (`faction_escalation.csv`), the deadline, and the Duke's rising from month 33 on (`forced_tick` in `factions.csv`). The opening narration from `game_story/chapter_0/game_start.md` is built; as moving pictures it is #1300.*
+*Status: built, but for the pictures. CH-1: `ChapterArcs` keeps how far each arc has come, what moved it and how it ends (`data/story/chapter_arcs.csv`, `arc_stages.csv`, `arc_moves.csv`). CH-2: the close is C0-40, which waits while the war with the Duke is fought, to month 40 at the latest; the lost game is C0-35. CH-3: `Chronicle` (`docs/design/PROLOGUE_ACTS.md` §7.2). CH-4: the title card, like the other three, waits for its picture (#1767). CH-5: the dwell times (`faction_escalation.csv`), the deadline, and the Duke's rising from month 33 on (`forced_tick` in `factions.csv`). The opening narration from `game_story/chapter_0/game_start.md` is built; as moving pictures it is #1300.*
 
 ### Step 7 — Faction stages 4–6, Tomas only
 

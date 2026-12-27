@@ -3710,6 +3710,9 @@ msgstr "她用红带子把卷册扎好，夹在胳膊底下。走到门口她才
 msgid "council.template.event_c0_40np_on.any.0.text"
 msgstr "她用红带子把卷册扎好，夹在胳膊底下。走到门口她才想起来，楼下有个人为了阴沟的事要见你，从九点等到现在。"
 
+msgid "council.template.event_c0_40npw_on.any.0.text"
+msgstr "她用红带子把卷册扎好，夹在胳膊底下。走到门口她才想起来，楼下有个人为了阴沟的事要见你，从九点等到现在。"
+
 msgid "council.template.event_c0_40ns_on.any.0.text"
 msgstr "她用红带子把卷册扎好，夹在胳膊底下。走到门口她才想起来，楼下有个人为了阴沟的事要见你，从九点等到现在。"
 
@@ -6408,6 +6411,9 @@ msgstr "30 天"
 
 msgid "data.chapter_arc.half_brother.1.reason"
 msgstr "国王与兄长言归于好"
+
+msgid "data.chapter_arc.half_brother.10.reason"
+msgstr "国王与兄长仍在对峙"
 
 msgid "data.chapter_arc.half_brother.2.reason"
 msgstr "Tomas 公爵起兵反对王室，被打败了"
@@ -12236,6 +12242,9 @@ msgid "data.chapter_choice.c0_40ne.on.label"
 msgstr "统治仍在继续"
 
 msgid "data.chapter_choice.c0_40np.on.label"
+msgstr "统治仍在继续"
+
+msgid "data.chapter_choice.c0_40npw.on.label"
 msgstr "统治仍在继续"
 
 msgid "data.chapter_choice.c0_40ns.on.label"
@@ -21565,6 +21574,9 @@ msgstr "命令已送达{regiment}。"
 msgid "news.courier.fuse"
 msgstr "给{regiment}的命令未能送达：信使始终没有找到他们。"
 
+msgid "news.courier.lapsed"
+msgstr "送到{regiment}的命令已无法执行。{why}"
+
 msgid "news.courier.leaves_capital"
 msgstr "一名信使离开都城，前往{regiment}。"
 
@@ -22784,6 +22796,9 @@ msgstr "{town}城下没有我们的军队。"
 msgid "order.refused.siege_storm_ordered"
 msgstr "强攻{town}的命令已经下达。"
 
+msgid "order.refused.siege_storm_rides"
+msgstr "强攻{town}的命令已在途中，约{days_as_days}后送到。"
+
 msgid "order.refused.spy_no_fee"
 msgstr "文书院付不起密探的路费"
 
@@ -23762,6 +23777,9 @@ msgstr "叛军占去了太多城镇"
 msgid "siege.buys.crews"
 msgstr "人手够操作 {have} 门炮械中的 {crewed} 门"
 
+msgid "siege.buys.crews_guns"
+msgstr "人手够操作 {have} 门火炮中的 {crewed} 门"
+
 msgid "siege.buys.engine"
 msgstr "{days_as_days}造一架，每架 {gold} 金"
 
@@ -23773,6 +23791,12 @@ msgstr "已造好"
 
 msgid "siege.buys.no_guns"
 msgstr "还没有火炮和器械"
+
+msgid "siege.buys.no_guns_only"
+msgstr "还没有火炮"
+
+msgid "siege.buys.no_harm"
+msgstr "对堡垒无用"
 
 msgid "siege.buys.no_walls"
 msgstr "此城没有城墙"
@@ -23806,6 +23830,12 @@ msgstr "{raider_realm}的{role}军"
 
 msgid "siege.host_rebels"
 msgstr "叛军"
+
+msgid "siege.page.engines_harmless"
+msgstr "攻城器械伤不了堡垒，只有火炮能轰破它。没有火炮，就只能架云梯强攻，或者等城里断粮。"
+
+msgid "siege.page.guns_at_once"
+msgstr "同时向一座城开火的火炮最多 {most} 门；我军现有 {guns} 门。"
 
 msgid "siege.page.riding_plan"
 msgstr "新的人手分派正在途中。"

@@ -255,8 +255,8 @@ static func stage_militia(session: Session, fight := false) -> String:
 ## The king's own siege (tests/crown_siege.gd) put into the session: two of his regiments near a walled
 ## enemy town he has a report of, or, `laid`, lying before it for some days with the men divided.
 ## Returns the siege; its unit `near` is the one to look at.
-static func stage_crown_siege(session: Session, laid: bool) -> CrownSiege:
-	var siege := CrownSiege.new("walls", session.kernel.data)
+static func stage_crown_siege(session: Session, laid: bool, works := "walls") -> CrownSiege:
+	var siege := CrownSiege.new(works, session.kernel.data)
 	var data := session.kernel.data
 	if laid:
 		siege.besiege([siege.near, siege.far])

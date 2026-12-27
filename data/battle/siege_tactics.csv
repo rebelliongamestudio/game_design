@@ -1,4 +1,4 @@
-works,stores_days,bombard_damage,ladder_man_days,notes
-town,30,0,0,"SiegeBlockade: a besieged town with no TownStores (any town but the crown's) opens with need x stores_days supply units by its works (citadel over walls over none, TownMilitia.works_of_town); need is its defenders' daily ration plus population x siege_civil_need_permille / 1000. bombard_damage (SiegeTactics.bombard): the integrity (of 1000) each crewed engine knocks off the works a day; an open town has no works to batter (0), a citadel stands it better than walls. ladder_man_days (SiegeTactics.make_ladders): the days of work of the men at the ladders until there are enough to storm these works; an open town needs none. 300 men make those for walls in 5 days"
-walls,60,40,1500,
-citadel,90,25,2400,
+works,stores_days,gun_damage,engine_damage,ladder_man_days,notes
+town,30,0,0,0,"SiegeBlockade: a besieged town with no TownStores (any town but the crown's) opens with need x stores_days supply units by its works (citadel over walls over none, TownMilitia.works_of_town); need is its defenders' daily ration plus population x siege_civil_need_permille / 1000. gun_damage and engine_damage (SiegeTactics.bombard): the integrity (of 1000) each crewed gun, and each crewed engine the men have built, knocks off the works a day; an open town has no works to batter (0); a citadel stands guns better than walls do, and engines do it no harm (0: none is built before it). At most siege_guns_at_once guns fire at a town. ladder_man_days (SiegeTactics.make_ladders): the days of work of the men at the ladders until there are enough to storm these works; an open town needs none. 300 men make those for walls in 5 days"
+walls,60,40,40,1500,
+citadel,90,25,0,2400,

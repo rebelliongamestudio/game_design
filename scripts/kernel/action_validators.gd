@@ -199,7 +199,7 @@ static func validate_siege(data: DataRepository, req: ActionRequest, state: Game
 	if req.target != "" or not alloc is Dictionary:
 		return Msg.make("order.refused.task_bad_params")
 	var why := SiegeOrders.plan_refusal(data, state, town, alloc as Dictionary) if req.action_code == "SIEGE_PLAN" \
-		else SiegeOrders.assault_refusal(data, state, town)
+		else SiegeOrders.storm_refusal(data, state, town)
 	if not Msg.is_ok(why):
 		return why
 	var lead := SiegeOrders.commander(data, state, town)
