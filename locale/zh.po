@@ -15064,6 +15064,9 @@ msgstr "附近我方军队"
 msgid "data.intel_fact.wealth.label"
 msgstr "财富"
 
+msgid "data.intel_fact.works.label"
+msgstr "城防"
+
 msgid "data.intel_fact.worth.label"
 msgstr "每月价值"
 

@@ -19,7 +19,8 @@ func _enter_tree() -> void:
 
 
 ## The dialog's look is scenes/panels/missive_report_popup.tscn (the letter's
-## parchment, report_letter.tres; the title face; Seal a Command).
+## parchment, report_letter.tres; the board letter's own dark inks, MissiveLetterTitle, MissiveLetterMeta and,
+## for each fact, MissiveFact; Seal a Command).
 func _ready() -> void:
 	%Seal.pressed.connect(func() -> void:
 		var r: Rect2 = %Window.get_global_rect()
@@ -63,6 +64,7 @@ func open(m: Missive) -> void:
 		var l := Label.new()
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.text = Words.fact_line(session.kernel.data, session.kernel.state, f)
+		l.theme_type_variation = &"MissiveFact"
 		%ReportFacts.add_child(l)
 	var tex := GameArt.table(GameArt.COURIER_PAINTINGS).of("spy") as Texture2D
 	%Painting.texture = tex

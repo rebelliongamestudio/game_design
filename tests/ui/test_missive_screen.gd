@@ -298,6 +298,16 @@ func test_the_board_and_the_report_wear_mains_window_look() -> void:
 	var title_font := UiPalette.role_font("title")
 	assert_eq(ms.get_node("%Title").get_theme_font("font"), title_font, "the board's title is a title")
 	assert_eq(rp.get_node("%ReportTitle").get_theme_font("font"), title_font, "the report's title is a title")
+	# the report is written in the inks of the same letter on the board
+	rp.open(Missive.new("spy", "rumour", 3, MapTarget.point(Vector2.ZERO), "A spy's report",
+		[Missive.Said.new("works", "Defences", "open")]))
+	for pair: Array in [["%ReportTitle", "%LetterTitle"], ["%ReportMeta", "%LetterMeta"], ["%ReportFacts", "%LetterFacts"]]:
+		var here: Node = rp.get_node(pair[0])
+		var label: Label = here as Label if here is Label else here.get_child(0) as Label
+		var there: Node = ms.get_node(pair[1])
+		var ink: Color = (there as Label).get_theme_color("font_color") if there is Label \
+			else ms.get_theme_color("font_color", "MissiveFact")
+		assert_eq(label.get_theme_color("font_color"), ink, pair[0])
 	assert_true((ms.get_node("%TruthPlaque") as Label).get_theme_stylebox("normal") is ScaledNineSlice,
 		"the plaque is its carved art")
 	ms.refresh()

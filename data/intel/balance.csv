@@ -19,7 +19,7 @@ missive_keep_battle,20,"battle reports (kind battle: a battle's beginning, each 
 missive_keep_receipt,20,"the couriers' receipts (kind receipt) sit in the truth column but are kept apart from missive_keep_per_column, so a campaign of orders never pushes the steward's monthly report (or an audit) off the board"
 spy_radius_km,25,a spy counts the troops within this distance of his point
 spy_credible_threshold,500,a quality roll (0..999 after spy_difficulty) at or above this files the report as highly credible; below is rumour
-spy_text_threshold,300,below this the holder / stance / wealth read "unclear"
+spy_text_threshold,300,below this what the Spymaster is asked to find out of a person comes back unclear (Inquiries)
 spy_width_best,100,"per mille half-width of an estimate at the best quality"
 spy_width_worst,450,per mille half-width at the worst quality
 spy_bias_max,300,"per mille: a rumour's whole report is shifted by up to this much, one sign for every fact"
