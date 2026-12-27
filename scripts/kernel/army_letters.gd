@@ -69,12 +69,17 @@ static func title(of: Array) -> Dictionary:
 		var name := Msg.make(NAMES[kind], {kind: one.get_slice("@", 1)})
 		if not name in names:
 			names.append(name)
-	var who: Variant = names[0]
+	return Msg.make(__title_key(String(of[0]).get_slice("@", 0)), {"who": whom(names)})
+
+
+## `names` (messages) in a title or a line of news: all of them, or of more than MOST_NAMES the first two and how
+## many follow.
+static func whom(names: Array) -> Dictionary:
 	if names.size() > MOST_NAMES:
-		who = Msg.make("letter.supply.and_more", {"items": names.slice(0, 2), "count": names.size() - 2})
-	elif names.size() > 1:
-		who = Msg.make("words.and", {"items": names.slice(0, -1), "last": names.back()})
-	return Msg.make(__title_key(String(of[0]).get_slice("@", 0)), {"who": who})
+		return Msg.make("letter.supply.and_more", {"items": names.slice(0, 2), "count": names.size() - 2})
+	if names.size() > 1:
+		return Msg.make("words.and", {"items": names.slice(0, -1), "last": names.back()})
+	return names[0]
 
 
 ## Where the letter leads on the map: the first place it is about, else its first regiment.

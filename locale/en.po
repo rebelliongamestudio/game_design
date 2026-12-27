@@ -20756,6 +20756,9 @@ msgstr "Over"
 msgid "letter.label.decree"
 msgstr "Decree"
 
+msgid "letter.label.delivered_to"
+msgstr "Reached"
+
 msgid "letter.label.duel"
 msgstr "Single combat"
 
@@ -20788,6 +20791,9 @@ msgstr "House {house} — fewest free days left"
 
 msgid "letter.label.free_days_regiments"
 msgstr "House {house} — regiments serving"
+
+msgid "letter.label.given"
+msgstr "Ordered on"
 
 msgid "letter.label.good_a_month"
 msgstr "{Good} a month"
@@ -21236,6 +21242,17 @@ msgstr "{items}"
 msgid "letter.plot.paid_house"
 msgstr "House {house}"
 
+msgid "letter.receipt.gone"
+msgstr "not delivered: the regiment is gone"
+
+msgid "letter.receipt.never_found"
+msgstr "not delivered: the courier never found it"
+
+msgid "letter.receipt.riding"
+msgid_plural "letter.receipt.riding"
+msgstr[0] "a courier is on the way, about {n} day"
+msgstr[1] "a courier is on the way, about {n} days"
+
 msgid "letter.report.needs"
 msgstr "This needs your hand, my lord: {matter}"
 
@@ -21622,6 +21639,9 @@ msgstr "Plunder: {who}"
 
 msgid "letter.title.receipt"
 msgstr "Receipt — {regiment}"
+
+msgid "letter.title.receipt_of"
+msgstr "Receipt — {who}"
 
 msgid "letter.title.revolt_drags_on"
 msgstr "The realm grows tired of the war: {faction}"
@@ -22232,6 +22252,30 @@ msgstr "The letter to {recipient} never arrived."
 
 msgid "news.courier.lost"
 msgstr "Orders to {regiment} undelivered: the regiment is gone."
+
+msgid "news.courier.many_delivered"
+msgstr "Orders delivered to {who}."
+
+msgid "news.courier.many_leave_capital"
+msgstr "Couriers leave the capital for {who}."
+
+msgid "news.courier.many_ride"
+msgstr "Couriers ride for {who}."
+
+msgid "news.courier.many_slow"
+msgstr "The couriers to {who} are held up by {weather_lower}."
+
+msgid "news.courier.many_stale"
+msgstr "Older orders to {who} came after newer ones and were set aside."
+
+msgid "news.courier.many_supply_delivered"
+msgstr "Supply orders for {who} delivered at {town}."
+
+msgid "news.courier.many_supply_leave_capital"
+msgstr "Couriers leave the capital for {town} with supply orders for {who}."
+
+msgid "news.courier.many_supply_ride"
+msgstr "Couriers ride for {town} with supply orders for {who}."
 
 msgid "news.courier.report_delivered"
 msgstr "The battle report from {place} has come."
@@ -25335,11 +25379,22 @@ msgstr "{regiment} — click a lit town to supply it from."
 msgid "ui.map.army.courier_will_ride"
 msgstr "A courier will ride for {regiment} when time runs."
 
+msgid "ui.map.army.couriers_ride"
+msgid_plural "ui.map.army.couriers_ride"
+msgstr[0] "Couriers ride for {who} {what}; about {n} day"
+msgstr[1] "Couriers ride for {who} {what}; about {n} days for the farthest"
+
+msgid "ui.map.army.couriers_will_ride"
+msgstr "Couriers will ride for {who} when time runs."
+
 msgid "ui.map.army.draft_struck"
 msgstr "{regiment}'s draft is struck out."
 
 msgid "ui.map.army.halt_pencilled"
 msgstr "A halt for {regiment} is pencilled in."
+
+msgid "ui.map.army.king_direct_to"
+msgstr "The king gives {who} the order directly, {what}"
 
 msgid "ui.map.army.march_given_up"
 msgstr "The march is given up."
