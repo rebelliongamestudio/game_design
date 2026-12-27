@@ -164,6 +164,9 @@ func test_the_alarm_waits_its_days_and_a_part_of_the_work() -> void:
 	Siege.edit_of(state, _id()).set_mine(500)
 	repo.battle_events[SiegeMine.EVENT].chance_permille = 1000
 	assert_true(SiegeMine.question(repo, state).is_empty(), "too short to fall in")
+	repo.battle_events.clear()
+	Siege.edit_of(state, _id()).set_mine(1500)
+	assert_true(SiegeMine.question(repo, state).is_empty(), "no such event, no danger")
 	assert_null(siege.record().tunnel, "and not looked at")
 
 

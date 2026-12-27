@@ -136,8 +136,10 @@ static func question(repo: DataRepository, state: GameState) -> Dictionary:
 
 
 ## Whether the mine of record `id` is looked at today: men dig it, far enough in, it has not been looked at
-## yet, and the last alarm is cooldown_days old.
+## yet, and the last alarm is cooldown_days old. Never where the data hold no such event.
 static func __may_give(repo: DataRepository, state: GameState, id: String) -> bool:
+	if not repo.battle_events.has(EVENT):
+		return false
 	var rec: Siege = state.sieges[id]
 	var rule := repo.battle_events[EVENT]
 	if rec.mine <= 0 or not wanted(repo, state, rec) or rec.has_agreed() or percent(repo, state, rec) < rule.threshold \
@@ -208,7 +210,7 @@ static func commander_choice(repo: DataRepository, state: GameState, id: String)
 	var best: BattleChoice = null
 	for option in options(repo, state, id):
 		var row := __row(repo, option.id)
-		if option.legal and (best == null or row.weight_for(character, morale) > best.weight_for(character, morale)):
+		if option.legal and (best == null or BattleEvents.weight_of(row, character, morale) > BattleEvents.weight_of(best, character, morale)):
 			best = row
 	return best.choice_id
 

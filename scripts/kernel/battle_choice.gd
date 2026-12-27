@@ -52,16 +52,6 @@ static func of(line: CsvLine) -> BattleChoice:
 	return out
 
 
-## How much it weighs with a commander left to himself: with what he is, null for nobody, and his unit's `unit_morale`.
-func weight_for(character: Character, unit_morale: int) -> int:
-	var weight := score + morale * (100 - unit_morale)
-	if character != null:
-		weight += boldness * int(character.attributes.get("boldness", 0))
-		weight += compassion * int(character.attributes.get("compassion", 0))
-		weight += martial * int(character.skills.get("sk_martial", 0))
-	return weight
-
-
 func named() -> Variant:
 	return said("label", label)
 

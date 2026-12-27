@@ -282,6 +282,17 @@ static func __moved(unit: String, metric: String, delta: int, why: Variant) -> B
 	return deed
 
 
+## How much `row` weighs with a commander left to himself: with what he is, null for nobody, and his
+## unit's `unit_morale`.
+static func weight_of(row: BattleChoice, character: Character, unit_morale: int) -> int:
+	var weight := row.score + row.morale * (100 - unit_morale)
+	if character != null:
+		weight += row.boldness * int(character.attributes.get("boldness", 0))
+		weight += row.compassion * int(character.attributes.get("compassion", 0))
+		weight += row.martial * int(character.skills.get("sk_martial", 0))
+	return weight
+
+
 ## Scores use the affected unit's real commander and own observable conditions only.
 static func commander_choice(repo: DataRepository, state: GameState, event: BattleEvent) -> String:
 	var character: Character = state.characters.get(UnitRoster.commander_of(state, event.unit)) as Character
@@ -294,7 +305,7 @@ static func commander_choice(repo: DataRepository, state: GameState, event: Batt
 			continue
 		var row := __choice(repo, event.event_id, option.id)
 		var morale := event.known_context.morale if event.known_context != null else 100
-		var score := row.weight_for(character, morale)
+		var score := weight_of(row, character, morale)
 		if score > best_score:
 			best_score = score
 			best = option.id
