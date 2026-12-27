@@ -82,6 +82,22 @@ func show_entry(code: String) -> void:
 			if art.get_width() < %Picture.custom_minimum_size.x else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	__point_at(entry.see)
 	(%PageScroll as ScrollContainer).scroll_vertical = 0
+	__bring_up(code)
+
+
+## Scrolls the list until the line of `code` stands in it, in its middle when it did not: a frame
+## later, for a list that has just been opened or sifted has its places only then.
+func __bring_up(code: String) -> void:
+	if not is_visible_in_tree():
+		return
+	await get_tree().process_frame
+	if code != __open_entry or not is_visible_in_tree():
+		return
+	var line := __rows[code]
+	var list: ScrollContainer = %ListScroll
+	var under := line.position.y - list.scroll_vertical
+	if line.visible and (under < 0.0 or under + line.size.y > list.size.y - UiPalette.data().bal("ui_card_scroll_fade_px")):
+		list.scroll_vertical = int(line.position.y - list.size.y / 2.0)
 
 
 ## The entry `code`, or null.
