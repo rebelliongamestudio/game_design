@@ -185,6 +185,7 @@ func test_minister_beats_skip_when_minister_is_elsewhere() -> void:
 
 func _conversation_at(location: String) -> ConversationScene:
 	session.run(&"start_campaign", [42])
+	give_model()
 	var report: TickReport = session.run(&"next_tick")
 	session.fixture(func(s: GameState) -> void: s.current_location = location)
 	var scene := _stage()

@@ -19,17 +19,48 @@ static func choices(repo: DataRepository, state: GameState) -> Array[LearningRul
 	return out
 
 
+## How many choices wait for the king: the tiers he stands on and has not chosen at.
+static func waiting(repo: DataRepository, state: GameState) -> int:
+	var tiers := {}
+	for rule in choices(repo, state):
+		tiers[Learning.key_of(rule.axis, rule.tier)] = true
+	return tiers.size()
+
+
+## What the king chose at one tier of `axis`, or null.
+static func chosen(state: GameState, axis: String, tier: int) -> Learning:
+	return state.learning.get(Learning.key_of(axis, tier))
+
+
+## The things of one tier of `axis`, in the table's order.
+static func at_tier(repo: DataRepository, axis: String, tier: int) -> Array[LearningRule]:
+	var out: Array[LearningRule] = []
+	for code in repo.learnings:
+		if repo.learnings[code].axis == axis and repo.learnings[code].tier == tier:
+			out.append(repo.learnings[code])
+	return out
+
+
+## What `code`, once mastered, brings on `channel`.
+static func worth(repo: DataRepository, code: String, channel: String) -> float:
+	var sum := 0.0
+	for row in repo.learning_effects:
+		if row.code == code and row.channel == channel:
+			sum += row.worth(repo)
+	return sum
+
+
 ## Why `code` cannot be chosen today, or Msg.ok(); its gold is the order's to ask.
 static func refusal(repo: DataRepository, state: GameState, code: String) -> Dictionary:
 	if not repo.learnings.has(code):
 		return Msg.make("order.refused.learning_unknown")
 	var rule := repo.learnings[code]
-	var chosen: Learning = state.learning.get(Learning.key_of(rule.axis, rule.tier))
-	if chosen != null:
-		return Msg.make("order.refused.learning_chosen", {"thing": repo.learnings[chosen.code].named() \
-			if repo.learnings.has(chosen.code) else chosen.code})
+	var made := chosen(state, rule.axis, rule.tier)
+	if made != null:
+		return Msg.make("order.refused.learning_chosen", {"thing": repo.learnings[made.code].named() \
+			if repo.learnings.has(made.code) else made.code})
 	if DevelopmentSystem.tier(state, repo.resolve_realm("player_realm"), rule.axis) < rule.tier:
-		return Msg.make("order.refused.learning_tier", {"dev_axis": rule.axis, "score": __score_of(repo, rule)})
+		return Msg.make("order.refused.learning_tier", {"dev_axis": rule.axis, "score": score_for(repo, rule.axis, rule.tier)})
 	return Msg.ok()
 
 
@@ -46,16 +77,16 @@ static func begin(repo: DataRepository, state: GameState, code: String) -> Chang
 static func settle_day(repo: DataRepository, state: GameState) -> Array[LearningRule]:
 	var out: Array[LearningRule] = []
 	for key in state.learning:
-		var chosen := state.learning[key]
-		if chosen.ready_day() == state.absolute_day() and repo.learnings.has(chosen.code):
-			EventState.edit_of(state).raise_flag(FLAG + chosen.code)
-			out.append(repo.learnings[chosen.code])
+		var made := state.learning[key]
+		if made.ready_day() == state.absolute_day() and repo.learnings.has(made.code):
+			EventState.edit_of(state).raise_flag(FLAG + made.code)
+			out.append(repo.learnings[made.code])
 	return out
 
 
-## The score the axis must come to for `rule`'s tier.
-static func __score_of(repo: DataRepository, rule: LearningRule) -> int:
+## The score `axis` must come to for its `tier`.
+static func score_for(repo: DataRepository, axis: String, tier: int) -> int:
 	for step in repo.development_axes:
-		if step.axis == rule.axis and step.tier == rule.tier:
+		if step.axis == axis and step.tier == tier:
 			return step.min_score
 	return DevelopmentSystem.SCORE_MAX

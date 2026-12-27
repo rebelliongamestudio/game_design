@@ -5846,7 +5846,7 @@ msgid "data.book.artillery.lines"
 msgstr "对重步兵：攻 {plate_attack_signed}%|对骑兵：攻 {horse_attack_signed}%，守 {horse_defence_signed}%|行军：每天 {gun_km} 公里"
 
 msgid "data.book.artillery.rule"
-msgstr "眼下说的就是射石炮：又短又粗，打的是石弹。它真正的用处是轰城墙。野战时炮摆在队伍后面，炮弹是平着飞的，所以自己的部队之间要给它留条道。路上数它最慢；敌人一到跟前，它很快就保不住了。"
+msgstr "眼下说的就是射石炮：又短又粗，打的是石弹。它真正的用处是轰城墙，不过要等王国掌握了它才行。野战时炮摆在队伍后面，炮弹是平着飞的，所以自己的部队之间要给它留条道。路上数它最慢；敌人一到跟前，它很快就保不住了。"
 
 msgid "data.book.artillery.title"
 msgstr "火炮"
@@ -23873,6 +23873,9 @@ msgstr "人手够操作 {have} 门火炮中的 {crewed} 门"
 msgid "siege.buys.engine"
 msgstr "{days_as_days}造一架，每架 {gold} 金，每天约 {daily} 金"
 
+msgid "siege.buys.guns_harmless"
+msgstr "没有射石炮，轰不开"
+
 msgid "siege.buys.ladders"
 msgstr "{days_as_days}后造好"
 
@@ -23926,6 +23929,9 @@ msgstr "攻城器械伤不了堡垒，只有火炮能轰破它。没有火炮，
 
 msgid "siege.page.guns_at_once"
 msgstr "同时向一座城开火的火炮最多 {most} 门；我军现有 {guns} 门。"
+
+msgid "siege.page.guns_harmless"
+msgstr "王国没有掌握射石炮，我军的火炮轰不开城墙，也轰不开堡垒。"
 
 msgid "siege.page.riding_plan"
 msgstr "新的人手分派正在途中。"
@@ -24378,14 +24384,26 @@ msgstr "法律"
 msgid "ui.book.section.manor"
 msgstr "庄园"
 
+msgid "ui.court.busy"
+msgstr "议会还在办你上一道命令，等它回话。"
+
 msgid "ui.court.cannot"
 msgstr "议会无法照办：{why}"
 
+msgid "ui.court.no_answer"
+msgstr "没有回音。解读你话语的 AI 模型连不上，所以什么命令也没有下达。请再试一次，或用按钮下令。"
+
+msgid "ui.court.no_model"
+msgstr "没有 AI 模型密钥，无人能读"
+
 msgid "ui.court.prompt_cap"
-msgstr "本月议会不再听取命令"
+msgstr "本月议会不再听取命令。"
 
 msgid "ui.court.reconvenes"
 msgstr "宫廷重新议事。"
+
+msgid "ui.court.unread"
+msgstr "回话读不出来，所以什么命令也没有下达。请再说一遍。"
 
 msgid "ui.dashboard.account"
 msgstr "总管的账目\n第 {year} 年{Season}"
@@ -24471,6 +24489,90 @@ msgstr "国王"
 
 msgid "ui.launch.no_data"
 msgstr "游戏无法启动：游戏数据缺失或已损坏。\n\n{why}\n\n重新安装也许能解决。"
+
+msgid "ui.learning.at_work"
+msgstr "正在兴办，到\n{done}"
+
+msgid "ui.learning.closed"
+msgstr "不能再选"
+
+msgid "ui.learning.foot.at_work"
+msgstr "{thing}正在兴办，{done}完成。"
+
+msgid "ui.learning.foot.keeps"
+msgstr "王国学会的东西不会丢，分数再跌也一样。"
+
+msgid "ui.learning.foot.mastered"
+msgstr "{thing_within}已经办成。"
+
+msgid "ui.learning.foot.price"
+msgstr "{thing}：今天付 {gold} 金，{months_as_months}后办成。"
+
+msgid "ui.learning.foot.rule"
+msgstr "你颁布的法律推动这两项。到 {at} 时，你从三样里选一样，让王国掌握。"
+
+msgid "ui.learning.foot.shuts"
+msgstr "没选的两样，从此不能再选。"
+
+msgid "ui.learning.foot.takes"
+msgstr "{one_within}和{other_within}从此不能再选，{dev_axis} −{points}。"
+
+msgid "ui.learning.harms.printing_house"
+msgstr "教会每月 {church_tenths}。"
+
+msgid "ui.learning.lawless.chivalry"
+msgstr "还没有法律推动它。比武大会、骑士团或重骑征召可以。"
+
+msgid "ui.learning.lawless.renaissance"
+msgstr "还没有法律推动它。赞助、行会特许状或宽容敕令可以。"
+
+msgid "ui.learning.mastered"
+msgstr "已经办成"
+
+msgid "ui.learning.month"
+msgstr "每月：{items}"
+
+msgid "ui.learning.moves"
+msgstr "{what} {points_signed}"
+
+msgid "ui.learning.price"
+msgstr "{gold} 金 · {months_as_months}"
+
+msgid "ui.learning.says.bombard"
+msgstr "围城时，你的炮能轰开城墙。"
+
+msgid "ui.learning.says.college_of_arms"
+msgstr "各家族的态度 {regard_signed}，召集时来的人更多。"
+
+msgid "ui.learning.says.couched_lance"
+msgstr "骑兵冲锋的力道强 {percent}%。"
+
+msgid "ui.learning.says.knights_oath"
+msgstr "部队士气跌到 {morale} 才溃逃，原为 {morale_before}。"
+
+msgid "ui.learning.says.masons_school"
+msgstr "筑城墙只要 {gold} 金、{days} 天，原为 {gold_before} 金、{days_before} 天。"
+
+msgid "ui.learning.says.printing_house"
+msgstr "正统性每月 {legitimacy_tenths}。"
+
+msgid "ui.learning.score_ahead"
+msgstr "{score} · 到 {at} 时可作第一次选择，还要 {months_as_months}"
+
+msgid "ui.learning.score_made"
+msgstr "{score} · 你已作出选择"
+
+msgid "ui.learning.score_open"
+msgstr "{score} · 现在可以选择"
+
+msgid "ui.learning.score_shut"
+msgstr "{score} · 到 {at} 时可作第一次选择"
+
+msgid "ui.learning.seal"
+msgstr "盖印：{gold} 金"
+
+msgid "ui.learning.untended"
+msgstr "疏于照管"
 
 msgid "ui.ledger.realm"
 msgstr "王国"
@@ -25237,6 +25339,9 @@ msgstr "地势"
 msgid "ui.scene.hud.bottom_bar.bar.row.laws.text"
 msgstr "法律"
 
+msgid "ui.scene.hud.bottom_bar.bar.row.learning.text"
+msgstr "技艺"
+
 msgid "ui.scene.hud.bottom_bar.bar.row.ledger.text"
 msgstr "账簿"
 
@@ -25921,6 +26026,18 @@ msgstr "军事"
 msgid "ui.scene.screens.laws_screen.frame.col.pages.politics.text"
 msgstr "政治"
 
+msgid "ui.scene.screens.learning_screen.page.chivalry.text"
+msgstr "骑士风尚"
+
+msgid "ui.scene.screens.learning_screen.page.close.text"
+msgstr "关闭"
+
+msgid "ui.scene.screens.learning_screen.page.renaissance.text"
+msgstr "文艺复兴"
+
+msgid "ui.scene.screens.learning_screen.page.title.text"
+msgstr "技艺"
+
 msgid "ui.scene.screens.ledger_screen.crumbs.back.text"
 msgstr "‹ 关闭"
 
@@ -26432,9 +26549,6 @@ msgstr "在本区域内走动不花时间。"
 
 msgid "ui.talk.move_title"
 msgstr "移步 — "
-
-msgid "ui.talk.not_followed"
-msgstr "议会没有听懂。（{why}）"
 
 msgid "ui.talk.nothing_yet"
 msgstr "尚无记录；此处说过的话，过后便会写下。"

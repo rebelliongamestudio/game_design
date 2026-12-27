@@ -91,7 +91,7 @@ The `kind` is the name; `args` the parameters in order. Replies:
 | War room | `plant_draft`, `plant_front`, `strike_draft`, `discard_drafts`, `restore_drafts`, `deploy_drafts` | the pencilled orders |
 | | `place_plan_piece`, `move_plan_piece`, `edit_plan_piece`, `remove_plan`, `clear_plans`, `draw_plan`, `reshape_plan`, `shift_plan`, `restyle_plan`, `restore_plans` | the annotations: a new id, `true`, or a count when the write landed (`Kernel.landed`) |
 | Letters | `mark_missive_read(id)`, `mark_missives_seen(id := -1)` | — / whether any was unseen |
-| | a letter's offered orders (`Missive.orders`): read with `MissiveBoard.orders_of`, each an `OrderOffer` checked against the state now, as a card's are, with what the king should know before he gives it in `hint`; a button sends its `request` by `try_execute` | — |
+| | a letter's offered orders (`Missive.orders`): read with `MissiveBoard.orders_of`, or with what the letter says by `MissiveBoard.page_of` where a screen draws both, each an `OrderOffer` checked against the state now, as a card's are, with what the king should know before he gives it in `hint`; a button sends its `request` by `try_execute` | — |
 | Council | `mark_matters_heard(ids, all := false)` | — ; the ministers `ids`, or with `all` the whole council, have been heard on the month's matters (`state.heard_ids`, `heard_all`; a month's close clears them) |
 | | `keep_council_phase(phase)` | whether anything changed; the phase of the council's help the king keeps whatever the month is, `""` to let it follow the months (`CouncilPhase`, `state.council_phase_kept`); bookkeeping, not an order |
 | DEV MODE | `dev_run_on(tick)` | an `Answer`; plays whole days until the month turns, events given their first answer and battles the commander's: asked again until `state.tick` is the month wanted (`DevOrders`). Refused, as the two below, while DEV MODE is off |
@@ -301,7 +301,9 @@ player's realm. Inside the kernel, `OrderPipeline.apply_order` executes the acti
 court reaction, charges the generic cost if nothing else cost anything, and returns the
 ledger lines that actually applied. The screen prints the narrative and then those
 lines, so an overreaching narrative shows as such. Low-stakes minister lines use
-`TemplateVoicer` (no call). Without an API key the game runs offline.
+`TemplateVoicer` (no call). Without an API key the game runs offline: `Session.has_model()`
+is false, and the line the player types on is closed and says so. A reply that does not come or cannot be read is a
+`CourtAnswer` whose `error` is a message for the player; what was wrong with it goes to the log.
 
 A council debate has a call of its own, `Session.voice_debate` → `Voicer.debate`: it returns the words of the two
 ministers (`DebateLines`), which the screen posts as `hear`, and nothing that changes the state.

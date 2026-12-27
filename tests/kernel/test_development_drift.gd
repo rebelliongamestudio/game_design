@@ -79,6 +79,23 @@ func test_pinned_at_bounds_logs_no_zero_line() -> void:
 	assert_eq(_score("renaissance"), 2)
 
 
+## What the king is told of a score to come (DevelopmentSystem.months_to) is what the months bring.
+func test_the_months_to_a_score_are_the_months_it_takes() -> void:
+	_undefault()
+	assert_eq(DevelopmentSystem.months_to(repo, s, "renaissance", 200), -1, "no law moves it")
+	_decree("patronage", "scholars")
+	_decree("guild_charter", "granted")
+	assert_eq(DevelopmentSystem.points_by_law(repo, s, "renaissance"), {"patronage": 5, "guild_charter": 3} as Dictionary[String, int])
+	assert_true(DevelopmentSystem.points_by_law(repo, s, "chivalry").is_empty())
+	var told := DevelopmentSystem.months_to(repo, s, "renaissance", 200)
+	var months := 0
+	while _score("renaissance") < 200:
+		_settle()
+		months += 1
+	assert_eq(told, months)
+	assert_eq(DevelopmentSystem.months_to(repo, s, "renaissance", 200), 0, "it has come")
+
+
 ## The month's lines of the player's realm (the foreign realms' follow theirs).
 func _settle() -> Array:
 	return DevelopmentSystem.settle_month(repo, s).filter(
