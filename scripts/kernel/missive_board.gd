@@ -23,7 +23,7 @@ static func page_of(repo: DataRepository, state: GameState, m: Missive) -> Page:
 ## A letter's orders as the screen draws them, each checked against the
 ## state now. A letter about a faction keeps no orders: who stands in
 ## it and at what price changes, so they are the faction's now; so are the supply letter's, the
-## siege's, the missed pay's and the prices of the Spymaster's.
+## siege's, the battle's marches, the missed pay's and the prices of the Spymaster's.
 static func orders_of(repo: DataRepository, state: GameState, m: Missive) -> Array[OrderOffer]:
 	return __orders(repo, state, m, __reliefs(repo, state, m))
 
@@ -48,6 +48,8 @@ static func __orders(repo: DataRepository, state: GameState, m: Missive, plans: 
 		for kept in m.orders:
 			out.append(kept.copy())
 	ActionSystem.check_offers(out, repo, state)
+	if m.battle != null:
+		out.append_array(BattleLetters.offers(repo, state, m))
 	return out
 
 

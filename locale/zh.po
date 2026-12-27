@@ -694,6 +694,36 @@ msgstr "战场上你有 {ours} 人；据探马估计，敌军约 {theirs} 人。
 msgid "battle.field_officers"
 msgstr "战地军官"
 
+msgid "battle.moved.chivalry"
+msgstr "骑士风尚 {delta_signed}"
+
+msgid "battle.moved.church"
+msgstr "教会好感 {delta_signed}"
+
+msgid "battle.moved.councillors"
+msgid_plural "battle.moved.councillors"
+msgstr[0] "{n} 位朝臣好感各 {delta_signed}"
+
+msgid "battle.moved.legitimacy"
+msgstr "正统性 {delta_signed}"
+
+msgid "battle.moved.morale"
+msgstr "{regiment}士气 {delta_signed}"
+
+msgid "battle.moved.morale_many"
+msgid_plural "battle.moved.morale_many"
+msgstr[0] "{n} 个军团士气 {delta_signed}"
+
+msgid "battle.moved.opinion"
+msgstr "{character}好感 {delta_signed}"
+
+msgid "battle.moved.opinion_many"
+msgid_plural "battle.moved.opinion_many"
+msgstr[0] "{n} 人好感各 {delta_signed}"
+
+msgid "battle.moved.prestige"
+msgstr "{character}威望 {delta_signed}"
+
 msgid "battle.outcome.attacker_checked"
 msgstr "攻方受阻"
 
@@ -19997,6 +20027,12 @@ msgstr "{raider_realm}在{place}附近的人马已掉头回国。"
 msgid "letter.battle.host_news_withdraw_rebels"
 msgstr "{place}附近的叛军已掉头返回自己的领地。"
 
+msgid "letter.battle.march_given_up"
+msgstr "{regiment}放弃了前往{place}的行军。"
+
+msgid "letter.battle.march_goes_on"
+msgstr "{regiment}继续向{place}行军。"
+
 #. {prisoners}: a count
 msgid "letter.battle.militia_fallen_freed"
 msgstr "{town}已无人看管民兵手里的{prisoners}名俘虏，他们都已脱身。"
@@ -20159,6 +20195,9 @@ msgstr "{town}已无守军：{raider_realm}的人马径直走进城来，见什�
 
 msgid "letter.battle.siege_undefended_rebels"
 msgstr "{town}已无守军：叛军径直走进城来，见什么拿什么。"
+
+msgid "letter.battle.staked"
+msgstr "{text}{clauses}。"
 
 msgid "letter.battle_event.metric"
 msgstr "{text}{metric}：{delta_signed}。"
@@ -20499,6 +20538,9 @@ msgstr "被收走的"
 msgid "letter.label.losses"
 msgstr "损失"
 
+msgid "letter.label.march"
+msgstr "行军"
+
 msgid "letter.label.morale"
 msgstr "士气"
 
@@ -20748,6 +20790,9 @@ msgstr "偿还 {gold} 金"
 
 msgid "letter.order.march"
 msgstr "行军"
+
+msgid "letter.order.march_again"
+msgstr "令{regiment}再次前往{place}"
 
 msgid "letter.order.seat"
 msgstr "进驻治所"
@@ -22532,6 +22577,9 @@ msgstr "你的私库买不起{manor}（{house}家族要价 {price} 金）"
 
 msgid "order.refused.house_keeps_province"
 msgstr "{house}家族不肯出让{manor}：那会使它失去{province}，而它的兵就驻在那里。"
+
+msgid "order.refused.march_rides"
+msgstr "给{regiment}的行军令已在途中，约{days_as_days}后送到。"
 
 msgid "order.refused.no_candidate"
 msgstr "眼下不能请这个人出任{seat_lower}"
@@ -25434,6 +25482,9 @@ msgstr "战俘、装备与补给"
 msgid "ui.report.section.settlements"
 msgstr "战后处置"
 
+msgid "ui.report.section.stakes"
+msgstr "两军交锋之前"
+
 msgid "ui.report.settlement"
 msgstr "{kind}。{why}"
 
@@ -25445,6 +25496,33 @@ msgstr "数目以战斗结束时为准；此后释放的俘虏列于文末。"
 
 msgid "ui.report.spoils"
 msgstr "战利品：{count}。"
+
+msgid "ui.report.stake.banner"
+msgstr "王旗在我军阵中升起。"
+
+msgid "ui.report.stake.banner_lost"
+msgstr "王旗之下，此战落败。"
+
+msgid "ui.report.stake.duel_declined"
+msgstr "{character_to}不肯与我方出阵的{character}交手。"
+
+msgid "ui.report.stake.duel_lost"
+msgstr "我方出阵的{character}败给了{character_to}，{character}{fate}。"
+
+msgid "ui.report.stake.duel_refused"
+msgstr "{character_to}叫阵求战，我方没有应战。"
+
+msgid "ui.report.stake.duel_won"
+msgstr "我方出阵的{character}击败了{character_to}，{character_to}{fate}。"
+
+msgid "ui.report.stake.pray"
+msgstr "国王与将士一同跪下祈祷。"
+
+msgid "ui.report.stake.raise"
+msgstr "国王将{character}册封为方旗骑士。"
+
+msgid "ui.report.stake.strike"
+msgstr "国王趁敌军尚未备战，下令立即进攻。"
 
 msgid "ui.report.storm.thrown_back"
 msgstr "对{name}的强攻被击退。"
@@ -25781,6 +25859,9 @@ msgstr "负伤"
 
 msgid "ui.scene.panels.battle_report_panel.center.window.body.scroll.summary.text"
 msgstr "尚无详细战报送达，也无人在当地目睹。"
+
+msgid "ui.scene.panels.battle_report_panel.center.window.body.stakes.stakestitle.text"
+msgstr "两军交锋之前"
 
 msgid "ui.scene.panels.battle_report_panel.center.window.body.title.text"
 msgstr "战斗"
