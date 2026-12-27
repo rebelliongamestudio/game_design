@@ -65,9 +65,17 @@ extends Node
 ##   --battle-rounds N   with --battle-arm: play on until the battle has fought N rounds
 ##                       before the first row. Without it the near row prices the two
 ##                       lines standing off; a mixed fight costs more (try 3).
-##   --march N           set N of the player's land regiments marching side by side
-##                       through the frame, from its west side, at each zoom
+##   --march N           set the N largest of the player's land regiments marching side by
+##                       side through the frame, from its west side, at each zoom
 ##                       (the dust, the walking pieces).
+##   --invasion          every host of the invasion stands in the field, whatever its day.
+##   --speeds 1,4,4,1    price PLAY instead of the layers: the zooms are gone through once at
+##                       each of these speeds of the clock, every layer on. Each row prints
+##                       its share of frames over SLOW_MS, the slowest of them with what fell in
+##                       each (_measure_play), and who is on the screen. The exit code is the
+##                       highest p95's against SLOW_MS. A crowded march (issue #1729):
+##                       --march 24 --invasion --speeds 1,4,4,1 --bal map3d_bench_mid_m=1000
+##   --frames N          the frames of a row (default FRAMES): p95 of 120 rests on six of them.
 ##   --switch LAYER      price ONE layer inside each row instead of every layer in
 ##                       rows of their own: it goes on and off in turn, SWITCHES times
 ##                       each, and the row prints both medians and the middle of the
@@ -159,6 +167,9 @@ const ZOOM_SETTLED_M := [100.0, 300.0, 1000.0, 4500.0]
 ## --days: a frame this long is printed; the frames before the first day, between two
 ## carries of the camera, and the distance it looks from.
 const STOP_MS := 50.0
+## --speeds: a frame longer than this is a slow one (60 frames a second), and how many are printed.
+const SLOW_MS := 16.7
+const SLOW_PRINTED := 6
 const DAYS_WARM := 600
 const DAY_END_FRAMES := 15  ## the frames after a day's end in which the map takes it up
 const CARRY_FRAMES := 900
@@ -199,7 +210,10 @@ var _rite_on := false
 var _rites := 0  ## the rites played so far (--switch RiteShow)
 ## --wall's or --wall-up's town ("" for none).
 var _wall := ""
-## --zoom: when the frame now running began to draw and had drawn (usec).
+## --speeds' passes, and --frames.
+var _speeds: Array[int] = []
+var _frames := FRAMES
+## --zoom, --speeds: when the frame now running began to draw and had drawn (usec).
 var _draw_from := 0
 var _draw_to := 0
 
@@ -235,6 +249,13 @@ func _ready() -> void:
 	var si := args.find("--switch")
 	if si >= 0 and si + 1 < args.size():
 		_switch = args[si + 1]
+	var pi := args.find("--speeds")
+	if pi >= 0 and pi + 1 < args.size():
+		for speed in args[pi + 1].split(","):
+			_speeds.append(int(speed))
+	var count_at := args.find("--frames")
+	if count_at >= 0 and count_at + 1 < args.size():
+		_frames = int(args[count_at + 1])
 	var di := args.find("--decree")
 	if di >= 0 and di + 1 < args.size():
 		_decree = args[di + 1]
@@ -366,17 +387,17 @@ func _ready() -> void:
 		return
 	if _battle == "":  # a staged battle would be fought meanwhile
 		await _open_as_a_player_does()
+	if args.has("--invasion"):
+		BattleStage.all_hosts(session)
+	if not _speeds.is_empty():
+		var slowest := await _measure_speeds()
+		_write_rows()
+		Map3DWorldCache.clear()  # the kept world leaks at exit otherwise
+		get_tree().quit(0 if slowest <= SLOW_MS else 3)
+		return
 	var worst := 0.0
 	for stop: Array in STOPS:
-		if _battle != "":
-			v.look_at_pack(Units.position_of(session.kernel.data, session.kernel.state, Units.row(session.kernel.data, _battle, session.kernel.state)),
-				session.kernel.data.bal(String(stop[1])))
-		elif _at.x >= 0.0:
-			v.look_at_pack(_at, session.kernel.data.bal(String(stop[1])))
-		else:
-			v.look_at_home(session.kernel.data.bal(String(stop[1])))
-		_send_decree()
-		_set_marching()
+		_go_to(stop)
 		worst = maxf(worst, await _measure("%s  all on" % stop[0]))
 		if _switch != "":
 			await _measure_switch(String(stop[0]))
@@ -400,6 +421,19 @@ func _ready() -> void:
 	_write_rows()
 	Map3DWorldCache.clear()  # the kept world leaks at exit otherwise
 	get_tree().quit(0 if worst <= budget else 3)
+
+
+## The view at `stop`, its decree sent and its columns set marching.
+func _go_to(stop: Array) -> void:
+	var at := session.kernel.data.bal(String(stop[1]))
+	if _battle != "":
+		_view.look_at_pack(Units.position_of(session.kernel.data, session.kernel.state, Units.row(session.kernel.data, _battle, session.kernel.state)), at)
+	elif _at.x >= 0.0:
+		_view.look_at_pack(_at, at)
+	else:
+		_view.look_at_home(at)
+	_send_decree()
+	_set_marching()
 
 
 ## Times FRAMES frames after WARM warm-up ones, one sample per frame taken
@@ -449,6 +483,57 @@ func _measure(plain_label: String) -> float:
 	_rows.append([str(get_window().size.x) + "x" + str(get_window().size.y), _tier, label,
 		median, _mean(frame_ms), _percentile(frame_ms, 0.95), calls, prims])
 	return median
+
+
+## --speeds: every stop at each speed of the clock; the highest p95 of all rows.
+func _measure_speeds() -> float:
+	__watch_the_draw()
+	print("script: input to the draw; draw: submitting it and any wait for the GPU; day: the hour of the day the frame ended at, and whether it was settling")
+	var worst := 0.0
+	for i in _speeds.size():
+		for stop: Array in STOPS:
+			session.clock.set_speed(_speeds[i])
+			_go_to(stop)
+			worst = maxf(worst, await _measure_play("%s %dx (pass %d)" % [stop[0], _speeds[i], i + 1]))
+	print("SLOWEST p95 %.2f ms, to stay under %.1f" % [worst, SLOW_MS])
+	return worst
+
+
+## One row of --speeds: its frames' times, the slowest with what fell in each, and who was on the screen. Returns its p95.
+func _measure_play(label: String) -> float:
+	var frames := (await _frames_of(WARM + _frames, _stir)).slice(WARM)
+	var ms := PackedFloat64Array(frames.map(func(f: Dictionary) -> float: return f["ms"]))
+	var p95 := _percentile(ms, 0.95)
+	print("%-24s median %6.2f ms  mean %6.2f ms  p95 %6.2f ms  over %.1f ms %d of %d  %s" % [label, _median(ms), _mean(ms), p95, SLOW_MS,
+		Array(ms).filter(func(m: float) -> bool: return m > SLOW_MS).size(), ms.size(), _on_screen()])
+	var highest := func(key: String) -> int: return int(frames.map(func(f: Dictionary) -> float: return f[key]).max())
+	_rows.append([str(get_window().size.x) + "x" + str(get_window().size.y), _tier, label, _median(ms), _mean(ms), p95,
+		highest.call("calls"), highest.call("prims")])
+	for i in frames.size():
+		frames[i]["frame"] = i
+	frames.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["ms"] > b["ms"])
+	for f: Dictionary in frames.slice(0, SLOW_PRINTED):
+		if f["ms"] > SLOW_MS:
+			print("  frame %4d  %6.1f ms  (script %6.1f, draw %6.1f)  draw calls %5d  day %.2f%s%s" % [f["frame"], f["ms"], f["script"], f["draw"],
+				f["calls"], f["hour"], "  settling" if f["settling"] > 0.0 else "", "  day turned" if f["day"] > 0.0 else ""])
+	return p95
+
+
+## The pieces on the screen with their figures, and the regiments on the march.
+func _on_screen() -> String:
+	var units := _view._units
+	var figures := 0
+	var boxes := units.screen_rects()
+	for code: String in boxes:
+		figures += units.built_piece(code).build.figures
+	var afoot := session.kernel.state.regiments.values().filter(func(r: Regiment) -> bool: return r.order == ArmySystem.ORDER_MARCH).size()
+	return "on screen %d units, %d figures; %d on the march; day %d%s" % [boxes.size(), figures, afoot, session.kernel.state.absolute_day(),
+		"; THE CLOCK STOOD: a battle asked" if session.clock.speed == 0 else ""]
+
+
+func __watch_the_draw() -> void:
+	RenderingServer.frame_pre_draw.connect(func() -> void: _draw_from = Time.get_ticks_usec())
+	RenderingServer.frame_post_draw.connect(func() -> void: _draw_to = Time.get_ticks_usec())
 
 
 ## --switch: the layer's price, by turning it on and off in turn within one stretch of frames.
@@ -534,8 +619,7 @@ func _measure_wall_up() -> void:
 
 ## --zoom: ZOOM_PASSES zooms from the farthest to the closest, then the settled poses.
 func _measure_zoom() -> void:
-	RenderingServer.frame_pre_draw.connect(func() -> void: _draw_from = Time.get_ticks_usec())
-	RenderingServer.frame_post_draw.connect(func() -> void: _draw_to = Time.get_ticks_usec())
+	__watch_the_draw()
 	var near := session.kernel.data.bal("map3d_zoom_min_m")
 	var far := _rig.max_distance()
 	print("script: input to the draw; draw: submitting it and any wait for the GPU; tiles: grass tiles laid in the frame; day: game days that ended in it")
@@ -762,6 +846,7 @@ func _frames_of(count: int, move: Callable) -> Array[Dictionary]:
 			"calls": float(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)),
 			"prims": float(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)),
 			"msaa": float(_view._viewport.msaa_3d), "day": float(session.kernel.state.absolute_day() - day),
+			"hour": session.clock.day_progress, "settling": float(session.clock.settling),
 			"tiles": float(_sward_tiles(sward).keys().filter(func(id: int) -> bool: return not tiles.has(id)).size())})
 	return out
 
@@ -789,7 +874,9 @@ func _set_marching() -> void:
 	var at := _view.context().to_pack(_view.context().cam.target)
 	session.fixture(func(st: GameState) -> void:
 		var n := 0
-		for r: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm")):
+		var largest := Units.regiments_of(repo, repo.resolve_realm("player_realm"))
+		largest.sort_custom(func(a: Unit, b: Unit) -> bool: return ArmySystem.fit_count(repo, st, a.regiment_code) > ArmySystem.fit_count(repo, st, b.regiment_code))
+		for r: Unit in largest:
 			var code := r.regiment_code
 			if n >= _march or r.is_naval or not st.regiments.has(code):
 				continue
