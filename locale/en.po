@@ -13602,6 +13602,7 @@ msgstr "the best evidence in the kingdom spent on wages"
 msgid "data.chapter_choice.war_05.spend.label"
 msgstr "Break the seal, and pay the army with it"
 
+#. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
 msgid "data.company.ravens.label"
 msgstr "The Raven Company"
 
