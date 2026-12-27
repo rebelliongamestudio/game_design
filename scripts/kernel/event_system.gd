@@ -17,7 +17,10 @@ func roll(state: GameState) -> PendingEvent:
 	if unheard != null and is_story(data, unheard.event_id):
 		return unheard
 	# chains first: due scheduled events fire regardless of the random roll.
-	if __open_due(state, unheard != null):
+	var due := __take_due(state, unheard != null)
+	if due != null:
+		if __fire_due(due, state) != null:
+			__put_off(unheard, state)
 		return state.pending_event
 	if unheard != null:
 		return unheard
@@ -32,20 +35,18 @@ func roll(state: GameState) -> PendingEvent:
 	var weights: Array = pool.map(func(event: StoryEvent) -> float: return event.weight)
 	return _fire(pool[state.rng.pick_weighted(weights)].event_id, state)
 
-## Opens the main story's beat that is due, on any day of the month; nothing else, and no die is thrown.
-func open_story(state: GameState) -> void:
-	if state.pending_event == null or not is_story(data, state.pending_event.event_id):
-		__open_due(state, true)
-
-
-## Opens the beat to open now, in the place of an ambient event that waits, which is put off; whether
-## one was due.
-func __open_due(state: GameState, only_story: bool) -> bool:
+## Opens the scheduled `event_id` today, before any other that is due and in the place of an ambient event
+## that waits, which is put off. A scene of the main story that lies before the king is answered first.
+func open_beat(state: GameState, event_id: String) -> void:
 	var unheard := state.pending_event
-	var due := __take_due(state, only_story)
-	if due != null and __fire_due(due, state) != null:
-		__put_off(unheard, state)
-	return due != null
+	if unheard != null and is_story(data, unheard.event_id):
+		return
+	var scheduled := EventState.edit_of(state).scheduled
+	for i in scheduled.size():
+		if scheduled[i].event_id == event_id:
+			if __fire_due(scheduled.pop_at(i), state) != null:
+				__put_off(unheard, state)
+			return
 
 
 ## Takes back the ambient event that waits where its matter was settled before the king answered it, as a

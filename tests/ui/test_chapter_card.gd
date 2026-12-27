@@ -206,7 +206,7 @@ func __lose_the_crown_again() -> void:
 
 
 func test_no_way_back_where_nothing_was_saved() -> void:
-	DirAccess.remove_absolute(session.save_path)
+	__pictures("")
 	await __through_the_opening()
 	DirAccess.remove_absolute(session.save_path)
 	await __lose_the_crown_again()

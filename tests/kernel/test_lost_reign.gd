@@ -56,6 +56,17 @@ func test_it_takes_the_place_of_an_ambient_matter() -> void:
 	assert_true(s.event_state.scheduled.any(func(beat: EventState.Beat) -> bool: return beat.event_id == AMBIENT), "which is put off")
 
 
+## The parley's and a rider's scene lie before the next council; the crown's loss comes first and leaves no other.
+func test_it_waits_behind_no_other_scene() -> void:
+	EventState.edit_of(s).schedule("c0_38w", s.tick)
+	EventState.edit_of(s).schedule("c0_34t", s.tick)
+	__out_of_patience()
+	__day()
+	assert_eq(__waits(), "c0_35")
+	assert_not_null(engine.events.apply_choice("door", s))
+	assert_eq(__waits(), "")
+
+
 func test_only_a_lost_war_opens_a_scene_within_the_month() -> void:
 	EventState.edit_of(s).schedule("c0_38w", s.tick)
 	__day()

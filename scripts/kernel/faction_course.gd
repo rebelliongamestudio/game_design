@@ -206,15 +206,21 @@ static func crown_is_lost(state: GameState) -> bool:
 	return state.factions.values().any(func(f: Faction) -> bool: return f.stage == DEPOSITION)
 
 
-## The faction brings its scene of a war that the king has lost today, and does not wait for the month's
-## council. False on any other day.
-static func bring_defeat(repo: DataRepository, state: GameState) -> bool:
+## The scene that the faction brings of a war the king has lost today, by its event; "" on any other day. It
+## waits neither for the month's council nor for a beat brought before it: the reign ends with it.
+static func bring_defeat(repo: DataRepository, state: GameState) -> String:
 	var revolt := state.revolt
 	if revolt == null or revolt.verdict != Revolt.LOST or revolt.ended_day != state.absolute_day() \
 			or not FactionSystem.stands(state, revolt.faction):
-		return false
-	__bring(repo, state, revolt.faction)
-	return true
+		return ""
+	var f := state.factions[revolt.faction]
+	for beat in repo.faction_beats:
+		if beat.faction_id != revolt.faction or beat.stage != "" or f.heard.has(beat.key()) or not beat.in_season(state.tick):
+			continue
+		for effect in EventEffects.apply("branch:" + beat.branch, state, repo):
+			f.heard[beat.key()] = state.tick
+			return (effect as Effect.Deed).about
+	return ""
 
 
 static func __set_stage(repo: DataRepository, state: GameState, faction: String, stage: String, reason: Variant) -> void:

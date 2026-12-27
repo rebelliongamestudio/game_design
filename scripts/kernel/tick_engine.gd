@@ -680,8 +680,9 @@ func _after_battles(state: GameState) -> void:
 
 ## A war lost today has its scene today.
 func __bring_defeat(state: GameState) -> void:
-	if FactionCourse.bring_defeat(data, state):
-		events.open_story(state)
+	var scene := FactionCourse.bring_defeat(data, state)
+	if scene != "":
+		events.open_beat(state, scene)
 
 ## The regiments that came to rest on the last day and were not told of before
 ## (ArmyMarch.untold_arrivals), for the news bar.
