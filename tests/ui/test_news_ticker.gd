@@ -302,3 +302,29 @@ func test_a_headline_keeps_the_name_of_a_person_since_gone() -> void:
 	TranslationServer.set_locale("en")
 	assert_string_contains(crawl, "Wat the Stranger")
 	assert_false(crawl.contains("char_stranger"), crawl)
+
+
+## The strip and its log tell of the reign that is played: a game loaded over another, and a new one,
+## begin with neither the old lines nor the old log.
+func test_another_reign_begins_with_an_empty_strip() -> void:
+	var ticker: NewsTicker = await _strip()
+	assert_true(session.run(&"save_campaign", [session.save_path, 1]))
+	for begin: Callable in [func() -> void: await _root_of(ticker).load_saved_reign(),
+			func() -> void: session.run(&"start_campaign", [7])]:
+		session.publish_news(Msg.model("The Raven Company has arrived."))
+		ticker.show_history(true)
+		assert_eq(ticker.history().size(), 1)
+		await begin.call()
+		await wait_process_frames(2)
+		assert_eq(ticker.items(), [])
+		assert_eq(ticker.crawl_label().text, "")
+		assert_true((ticker.get_node("Row/Crawl/Quiet") as Control).visible)
+		assert_eq(ticker.history(), [])
+		var log_lines := ticker.get_node("History/Scroll/Entries").get_children().map(func(l: Label) -> String: return l.text)
+		assert_eq(log_lines, [Words.say(session.kernel.data, session.kernel.state, "ui.ticker.none")], "the open log too")
+	session.publish_news(Msg.model("The first line of the new reign."))
+	assert_eq(ticker.items(), ["The first line of the new reign."])
+
+
+func _root_of(ticker: NewsTicker) -> GameRoot:
+	return ticker.get_parent() as GameRoot
