@@ -1,23 +1,37 @@
-person,from_tick,done_when,notes
-char_marshal,37,always,"the riders, the muster, the second wave and the revolt"
-char_steward,37,always,"the gap, the counting-house and every page of the close"
-char_spymaster,37,always,"the knife, the muster and the conspiracy"
-char_chaplain,37,always,"the gap, the sermons, the funeral and the valley's answer"
-char_chancellor,14,always,"the New Year's Council of month 13 settles who paid for the knife (C0-20K); from then on no scene has him in it, and others can be asked to his seat"
-char_queen,37,always,"C0-20, C0-22, C0-27 and the close: to the end of the chapter's third year"
-char_princess,37,always,"C0-22, the funeral, C0-33 and the revolt"
-char_duke_tomas,37,always,"every beat of his party, and his page of the close (C0-40)"
-char_captain_hale,37,always,the second wave and the revolt
-char_lady_ysolde,37,always,"the funeral (C0-31), the lament and the valley's answer (C0-38)"
-char_guildmaster_tessa,37,always,"C0-25G, the valley's answer (C0-38)"
-char_prophet_cassian,37,always,"the gap, the sermons, the valley's answer (C0-38)"
-char_lord_malvern,1,never,C0-30 takes him
-char_lady_corina,37,always,the chapter is over
-char_lady_corina,14,!faction>=half_brother:grumbling,she is in the scenes of the Duke's party and in none after it is over
-char_lady_corina,16,flag=petition_granted|petition_split|petition_refused&!faction_scene_waits,"the petition (C0-23) has been answered; the party's later scenes have a text without her (C0-32G, C0-37G)"
-char_lord_edgar,37,always,the chapter is over
-char_lord_edgar,23,flag=border_lost|border_burned|spears_turned|spears_never_came&!faction>=half_brother:grumbling,the council after the second wave (W-04) is over and so is the Duke's party
-char_lord_edgar,23,flag=border_lost|border_burned|spears_turned|spears_never_came&flag=petition_granted|petition_split|petition_refused&!faction_scene_waits,"W-04 is over and the petition (C0-23) answered; the party's later scenes have a text without him (C0-37G)"
-char_aymer,37,always,the chapter is over
-char_aymer,14,!faction>=half_brother:grumbling,"C0-33 comes while his father's party stands"
-char_bard_corvin,26,always,the lament behind the funeral of month 25 (C0-31F)
+person,from_tick,done_when,taken_when,notes
+char_marshal,37,flag=chapter_closed,flag=border_lost|border_burned|spears_turned|spears_never_came,"the riders, the muster, the second wave and the revolt; taken_when: the council after the second wave (W-04) is over, and from there on the scenes name the office and not the person"
+char_marshal,41,always,,the close comes in month 40 at the latest
+char_steward,37,flag=chapter_closed,flag=border_lost|border_burned|spears_turned|spears_never_came,"the gap, the counting-house and every page of the close; taken_when: the council after the second wave (W-04) is over, and from there on the scenes name the office and not the person"
+char_steward,41,always,,the close comes in month 40 at the latest
+char_spymaster,37,flag=chapter_closed,flag=border_lost|border_burned|spears_turned|spears_never_came,"the knife, the muster and the conspiracy; taken_when: the council after the second wave (W-04) is over, and from there on the scenes name the office and not the person"
+char_spymaster,41,always,,the close comes in month 40 at the latest
+char_chaplain,37,flag=chapter_closed,,"the gap, the sermons, the funeral and the valley's answer"
+char_chaplain,41,always,,the close comes in month 40 at the latest
+char_chancellor,14,always,,"the New Year's Council of month 13 settles who paid for the knife (C0-20K); from then on no scene has him in it, and others can be asked to his seat"
+char_queen,37,flag=chapter_closed,,"C0-20, C0-22, C0-27 and the close: to the end of the chapter's third year"
+char_queen,41,always,,the close comes in month 40 at the latest
+char_princess,37,flag=chapter_closed,,"C0-22, the funeral, C0-33 and the revolt"
+char_princess,41,always,,the close comes in month 40 at the latest
+char_duke_tomas,37,flag=chapter_closed&!revolt=half_brother:open,,"every beat of his party, his page of the close (C0-40), and the end of his war (C0-34V), which may come after the close"
+char_duke_tomas,41,!revolt=half_brother:open,,the close comes in month 40 at the latest
+char_captain_hale,37,flag=chapter_closed,,the second wave and the revolt
+char_captain_hale,41,always,,the close comes in month 40 at the latest
+char_lady_ysolde,37,flag=chapter_closed,,"the funeral (C0-31), the lament and the valley's answer (C0-38)"
+char_lady_ysolde,41,always,,the close comes in month 40 at the latest
+char_guildmaster_tessa,37,flag=chapter_closed,,"C0-25G, the valley's answer (C0-38)"
+char_guildmaster_tessa,41,always,,the close comes in month 40 at the latest
+char_prophet_cassian,37,flag=chapter_closed,,"the gap, the sermons, the valley's answer (C0-38)"
+char_prophet_cassian,41,always,,the close comes in month 40 at the latest
+char_lord_malvern,1,never,,C0-30 takes him
+char_lady_corina,37,flag=chapter_closed,,the chapter is over
+char_lady_corina,41,always,,the close comes in month 40 at the latest
+char_lady_corina,14,!faction>=half_brother:grumbling,,she is in the scenes of the Duke's party and in none after it is over
+char_lady_corina,16,flag=petition_granted|petition_split|petition_refused&!faction_scene_waits,,"the petition (C0-23) has been answered; the party's later scenes have a text without her (C0-32G, C0-37G)"
+char_lord_edgar,37,flag=chapter_closed,,the chapter is over
+char_lord_edgar,41,always,,the close comes in month 40 at the latest
+char_lord_edgar,23,flag=border_lost|border_burned|spears_turned|spears_never_came&!faction>=half_brother:grumbling,,the council after the second wave (W-04) is over and so is the Duke's party
+char_lord_edgar,23,flag=border_lost|border_burned|spears_turned|spears_never_came&flag=petition_granted|petition_split|petition_refused&!faction_scene_waits,,W-04 is over and the petition (C0-23) answered; the party's later scenes have a text without him (C0-37G)
+char_aymer,37,flag=chapter_closed,,the chapter is over
+char_aymer,41,always,,the close comes in month 40 at the latest
+char_aymer,14,!faction>=half_brother:grumbling,,C0-33 comes while his father's party stands
+char_bard_corvin,26,always,,the lament behind the funeral of month 25 (C0-31F)

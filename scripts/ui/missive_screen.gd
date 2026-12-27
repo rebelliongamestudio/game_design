@@ -295,22 +295,22 @@ func _fill_orders(m: Missive) -> void:
 		b.theme_type_variation = &"Command"
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.disabled = not offer.allowed()
-		b.tooltip_text = Words.text(data, state, offer.error)
+		b.tooltip_text = Words.text(data, state, offer.hint if offer.allowed() and not offer.hint.is_empty() else offer.error)
 		b.pressed.connect(func() -> void: _give_order(offer.request))
 		%LetterOrders.add_child(b)
 
 
 ## A letter's order: through the session to the kernel, which validates and
 ## executes it; then the desk is drawn again, so an order now refused is grey
-## with its reason. A refusal of this one (what refuses it came after the desk
-## was drawn) is said under the orders, as a card's is, until the desk is next
-## drawn (_fill_desk).
+## with its reason. What came of this one stands under the orders until the desk is next drawn
+## (_fill_desk): who rides with it and for how long, or the refusal of an order that something
+## has forbidden since the desk was drawn.
 func _give_order(request: ActionRequest) -> void:
 	var outcome: OrderOutcome = await session.ask(&"try_execute", [request])
 	refresh()
-	if not outcome.ok:
-		%LetterHint.text = Words.text(session.kernel.data, session.kernel.state, outcome.error)
-		%LetterHint.visible = %LetterHint.text != ""
+	var told := outcome.reasons_under("army") if outcome.ok else [outcome.error]
+	%LetterHint.text = "\n".join(told.map(func(line: Variant) -> String: return Words.text(session.kernel.data, session.kernel.state, line)))
+	%LetterHint.visible = %LetterHint.text != ""
 
 
 func _show_on_map() -> void:

@@ -62,6 +62,42 @@ func test_each_figure_says_what_it_buys() -> void:
 	assert_eq(rec.town, siege.town)
 
 
+## `works`: a siege of a town of these works, one of its two regiments with `guns` guns.
+func __besiege(works: String, guns: int) -> void:
+	siege = CrownSiege.new(works)
+	siege.besiege([siege.near])
+	siege.until_open()
+	siege.repo.balance["siege_engine_crew"] = 1.0
+	var row := Units.row(siege.repo, siege.near, siege.state).clone()
+	row.artillery = guns
+	siege.state.army_roster[siege.near] = row
+
+
+func __told() -> Array:
+	return _page(siege.near).stands.map(Msg.key_of)
+
+
+## The king sees on the page why engines are no use before a citadel, and how many of his guns fire.
+func test_a_citadel_wants_guns() -> void:
+	__besiege("citadel", 0)
+	assert_eq(_buys("engines", 100), Msg.make("siege.buys.no_harm"))
+	assert_eq(_buys("bombard", 100), Msg.make("siege.buys.no_guns_only"))
+	assert_has(__told(), "siege.page.engines_harmless")
+	assert_does_not_have(__told(), "siege.page.guns_at_once")
+
+
+func test_the_page_says_how_many_guns_fire() -> void:
+	__besiege("walls", 24)
+	assert_eq(_buys("bombard", 4), Msg.make("siege.buys.crews_guns", {"crewed": 4, "have": 10}))
+	assert_eq(_buys("bombard", 100), Msg.make("siege.buys.crews_guns", {"crewed": 10, "have": 10}))
+	var there := SiegeTactics.fit_guns(siege.repo, siege.state, siege.near)
+	assert_gt(there, 10)
+	assert_has(_page(siege.near).stands, Msg.make("siege.page.guns_at_once", {"most": 10, "guns": there}))
+	assert_does_not_have(__told(), "siege.page.engines_harmless")
+	Siege.edit_of(siege.state, Siege.of_town(siege.state, siege.town)).bombarded(2, 0, 0, 1000, false)
+	assert_eq(_buys("bombard", 100), Msg.make("siege.buys.crews", {"crewed": 12, "have": 12}), "engines need no room of theirs")
+
+
 func test_the_quotes_are_the_orders_with_their_price() -> void:
 	var plan := SiegePage.plan_quote(siege.repo, siege.state, siege.town, {"ladders": 100})
 	assert_eq(plan.reason, Msg.ok())

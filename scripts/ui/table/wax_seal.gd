@@ -80,7 +80,7 @@ signal councillor_chosen(id: String)
 ## The council in seat order (character ids) and who among them waits.
 var _council: Array[String] = []
 var _waiting: Array[String] = []
-## The empty chairs that can be filled (seat codes), after the councillors in the row.
+## The empty chairs on view (seat codes), after the councillors in the row.
 var __chairs: Array[String] = []
 
 func _enter_tree() -> void:
@@ -141,7 +141,7 @@ func refresh() -> void:
 			var id := String(session.kernel.state.council[seat])
 			if id != "" and session.kernel.state.characters.has(id) and not id in _council:
 				_council.append(id)
-		__chairs = CouncilSeats.to_fill(session.kernel.data, session.kernel.state)
+		__chairs = CouncilSeats.on_view(session.kernel.data, session.kernel.state)
 		# an event waiting to be heard is its presenter's matter until answered
 		if session.kernel.state.pending_event != null:
 			var p := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data)
@@ -333,7 +333,9 @@ func __in_row(at: Vector2) -> int:
 func _get_tooltip(at_position: Vector2) -> String:
 	var chair := chair_at(at_position)
 	if chair != "":
-		return Words.say(session.kernel.data, session.kernel.state, "ui.seal.empty_chair", {"seat": chair})
+		var can_ask := not CouncilSeats.open_rows(session.kernel.data, session.kernel.state, chair).is_empty()
+		return Words.say(session.kernel.data, session.kernel.state, "ui.seal.empty_chair" if can_ask else "ui.seal.nobody_to_ask",
+			{"seat": chair, "costs": session.kernel.data.seats[chair].vacancy_told()})
 	var id := councillor_at(at_position)
 	if id == "" or session == null or session.kernel.state == null:
 		return tooltip_text

@@ -30,7 +30,7 @@ const SUBJECTS: Dictionary[String, Array] = {
 	],
 	# who there is, their ties and minds
 	"people": [
-		"Belief", "CharacterFactory", "ClaimLedger", "CourtSpeech", "FamilyLosses", "KnowledgeBase",
+		"Belief", "CharacterFactory", "ClaimLedger", "CourtSpeech", "EmptySeats", "FamilyLosses", "KnowledgeBase",
 		"LocationSystem", "OpinionDrift", "RealmFeuds", "RelationshipGraph", "StoryPeople",
 	],
 	# money, houses, factions
@@ -92,7 +92,7 @@ const SUBJECTS: Dictionary[String, Array] = {
 	# orders and their checks
 	"orders": [
 		"ActionSystem", "ActionValidators", "ArmyAbreast", "AuditWriter", "CharacterTools", "CourierArrivals", "DevOrders",
-		"OrderLessons", "SuggestionGenerator", "WarDrafts", "WarFront",
+		"OrderLessons", "SuggestionGenerator", "SupplyRelief", "WarDrafts", "WarFront",
 	],
 	# the letters written for the king
 	"letters": [
