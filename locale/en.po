@@ -24429,7 +24429,7 @@ msgid "siege.page.terms_breach"
 msgstr "Its wall is broken, so it will hear terms."
 
 msgid "siege.page.terms_fed"
-msgstr "Its walls stand, and food still reaches it by some ways: {open}. While its walls stand, only hunger moves it to terms."
+msgstr "Its walls stand. Ways by which food still reaches it: {open}. While its walls stand, only hunger moves it to terms."
 
 msgid "siege.page.terms_off"
 msgstr "The last agreement with it is off: {reason}."
@@ -26657,7 +26657,7 @@ msgid "ui.scene.war_room.war_siege_orders.terms.speaks.text"
 msgstr "Its walls stand. While they do, only hunger moves it to terms."
 
 msgid "ui.scene.war_room.war_siege_orders.terms.termsbuttons.closeterms.text"
-msgstr "Back to the men's work"
+msgstr "Back"
 
 msgid "ui.scene.war_room.war_siege_orders.terms.termsbuttons.offerterms.text"
 msgstr "Offer these terms"

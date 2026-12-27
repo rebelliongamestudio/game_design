@@ -4,8 +4,8 @@ extends RefCounted
 ## answers and why, the days it waits for a relief, and the day its gates open.
 ##
 ## A town hears of terms only once it has come to something: its walls are broken, or a good part of
-## its food is gone and nobody comes to its help (an open town has no walls to lose: only hunger); of captivity only when it is nearly starving
-## (data/battle/siege_terms.csv). Then it weighs them in points (`weigh`, balance.csv siege_terms_*),
+## its food is gone and nobody comes to its help (an open town has no walls to lose: only hunger); of
+## captivity only when it is nearly starving (data/battle/siege_terms.csv). Then it weighs them in points (`weigh`, balance.csv siege_terms_*),
 ## with no dice: a town of the crown's by its commander, where its laws let him, or by the king
 ## himself if he is in it. While an agreement stands nobody storms, batters or mends; the ways stay
 ## shut. It is off when help from outside reaches the town, or when the gold does not come.
@@ -131,8 +131,8 @@ static func help_at(repo: DataRepository, state: GameState, rec: Siege) -> Array
 # --- The day of the terms ----------------------------------------------------------
 
 ## The terms of record `id` on this day of its siege: an offer that waits is answered, an agreement that a
-## relief or a missing payment undoes is off; while a relief still fights for it the gates stay shut. Events, named with `prefix`: terms_agreed, terms_refused and
-## terms_off. True when the gates open today.
+## relief or a missing payment undoes is off; while a relief still fights for it the gates stay shut.
+## Events, named with `prefix`: terms_agreed, terms_refused and terms_off. True when the gates open today.
 static func day(repo: DataRepository, state: GameState, id: String, prefix: String, lead: String, events: Array) -> bool:
 	var offer := state.sieges[id].terms
 	if offer == null:
@@ -169,7 +169,8 @@ static func __told(state: GameState, id: String, kind: String, lead: String) -> 
 
 
 ## The gates of record `id`'s town open as agreed: the gold is paid, a garrison that gives itself up is
-## the besieger's, and a king who was in the town rides out. Refused, with nothing moved, when nobody is there to take it.
+## the besieger's, and a king who was in the town rides out. Refused, with nothing moved, when nobody is
+## there to take it.
 static func open_gates(repo: DataRepository, state: GameState, id: String) -> Answer:
 	var rec: Siege = state.sieges[id]
 	var offer := rec.terms

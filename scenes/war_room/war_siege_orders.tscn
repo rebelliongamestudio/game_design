@@ -180,7 +180,7 @@ text = "Offer these terms"
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"FolioTab"
-text = "Back to the men's work"
+text = "Back"
 
 [node name="TermsQuote" type="Label" parent="Terms" unique_id=418822327]
 unique_name_in_owner = true

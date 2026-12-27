@@ -1,8 +1,8 @@
 class_name SiegeOrders
 extends RefCounted
 ## What the king tells the commander of his own siege: how to divide the men (SIEGE_PLAN), to storm the
-## town (SIEGE_ASSAULT) and what terms to offer it (SIEGE_TERMS). Each has a refusal that says why, and is asked again on the day it reaches
-## the camp, since the siege goes on while the courier rides.
+## town (SIEGE_ASSAULT) and what terms to offer it (SIEGE_TERMS). Each has a refusal that says why, and is
+## asked again on the day it reaches the camp, since the siege goes on while the courier rides.
 
 
 ## The crown's siege of `town` with a unit of its own at the town, null for none.

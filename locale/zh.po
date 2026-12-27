@@ -25868,7 +25868,7 @@ msgid "ui.scene.war_room.war_siege_orders.terms.speaks.text"
 msgstr "它的城墙仍在。城墙不破，只有断粮才能让它谈条件。"
 
 msgid "ui.scene.war_room.war_siege_orders.terms.termsbuttons.closeterms.text"
-msgstr "回到兵力分派"
+msgstr "返回"
 
 msgid "ui.scene.war_room.war_siege_orders.terms.termsbuttons.offerterms.text"
 msgstr "提出这些条件"
