@@ -22177,6 +22177,9 @@ msgstr "Orders delivered to {regiment}."
 msgid "news.courier.fuse"
 msgstr "Orders to {regiment} undelivered: the courier never found them."
 
+msgid "news.courier.lapsed"
+msgstr "The orders that reached {regiment} could no longer be obeyed. {why}"
+
 msgid "news.courier.leaves_capital"
 msgstr "A courier leaves the capital for {regiment}."
 
@@ -23480,6 +23483,9 @@ msgstr "No regiment of ours lies before {town}."
 
 msgid "order.refused.siege_storm_ordered"
 msgstr "The storm of {town} is already ordered."
+
+msgid "order.refused.siege_storm_rides"
+msgstr "The order to storm {town} is on the road; it arrives in about {days_as_days}."
 
 msgid "order.refused.siege_terms_gold"
 msgstr "No offer above {gold} gold would move the town further."

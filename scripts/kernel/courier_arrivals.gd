@@ -96,7 +96,8 @@ static func ride_ahead(repo: DataRepository, state: GameState, c: Courier) -> Ah
 ## ONE receipt naming them all; a supply order riding to its town files none
 ## (the supply dispatch tells of it). His event is "delivered" when any order
 ## was; a supply point that set its wagons rolling adds `supply` (SupplyLines'
-## set_out events, the day's dispatch).
+## set_out events, the day's dispatch). When none could be obeyed any more it adds `why`, the
+## last one's reason ("" where nothing says it).
 static func deliver(repo: DataRepository, state: GameState, c: Courier) -> Dictionary:
 	if c.is_king_report():
 		__hand_over_report(repo, state, c.first() as CourierOrder.Report)
@@ -120,6 +121,8 @@ static func deliver(repo: DataRepository, state: GameState, c: Courier) -> Dicti
 		if not done.set_out.is_empty():
 			rolling.append(done.set_out)
 	var ev := CourierSystem.event_of(Delivery.DELIVERED if delivered else type, c)
+	if ev["type"] == Delivery.LAPSED:
+		ev["why"] = said.back()
 	if not rolling.is_empty():
 		ev["supply"] = rolling
 	if c.to_town() == "" and said.any(func(t: Variant) -> bool: return not Msg.is_ok(t)):

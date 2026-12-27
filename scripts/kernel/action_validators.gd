@@ -205,7 +205,7 @@ static func validate_siege(data: DataRepository, req: ActionRequest, state: Game
 		"SIEGE_TERMS":
 			why = SiegeOrders.terms_refusal(data, state, town, SiegeOrders.offer_of(data, req.params))
 		_:
-			why = SiegeOrders.assault_refusal(data, state, town)
+			why = SiegeOrders.storm_refusal(data, state, town)
 	if not Msg.is_ok(why):
 		return why
 	var lead := SiegeOrders.commander(data, state, town)
