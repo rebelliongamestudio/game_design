@@ -1,0 +1,40 @@
+# THE BOOKS
+
+The game's reference, a tab in the bottom bar: a word the player does not know is found there at once, and an entry is worth reading for itself. It explains the rules and the time. How far the stories have come is the CHRONICLE's.
+
+An entry is a row of `data/screens/ui/book_entries.csv`, under one of five sections: battle, arms and gear, laws, manors, life and custom. The entries stand in the file's order. It changes nothing in the game and does not hold the clock.
+
+## What an entry holds
+
+| Part | Column | Every entry? |
+|---|---|---|
+| What it means for the player | `rule` | yes |
+| Its figures, a line each | `lines`, split by `\|` | where it has any |
+| What somebody of the realm wrote of it | `quote`, `quoted_from` | about two in three |
+| What is true of our own Middle Ages | `history`, `history_source` | few |
+| The entries it points at | `see` | where there are any |
+| A picture the game already has | `picture`: `army:`, `estate:` or `building:` and its key | where one fits |
+
+## How one is written
+
+**The rule**
+1. Two to four plain sentences, first what the thing means for the player.
+2. **No figure is written in the text.** The text names it (`{horse_attack_signed}`), and a row of `data/screens/ui/book_figures.csv` says which table holds it, so an entry follows the balance. What a placeholder ends in says how it is shown (`Words`).
+3. Only rules that are built. Each is checked against the code or its data before it is written.
+
+**The quotation**
+1. One or two sentences about one small thing that happened. It sums nothing up and teaches nothing.
+2. It comes from one of five books, each with its own voice:
+   - the royal armoury's book: talks too much, and is sorry for the gear;
+   - the Steward's old accounts: notes of several stewards, short, only sums;
+   - a monastery's journal: weather, harvests, who died;
+   - an old soldier, written down by somebody else: not quite to be trusted;
+   - cases of the market court: who was charged, and what they were fined.
+3. An entry with no good line has none. Lengths differ.
+4. It may touch the realm's history and never explains it. What the prologue does not show (`REALM_HISTORY.md` §6) is not in THE BOOKS either.
+
+**Our own Middle Ages**
+1. A paragraph of its own under its own head, apart from the realm.
+2. Every statement was read somewhere, and `history_source` says where. What cannot be found is not written.
+
+All of it is authored; no model writes an entry. `tests/kernel/test_books.gd` checks the figures, the links, the sources and both languages.

@@ -191,6 +191,7 @@ Full design in `game_story/RANDOM_EVENTS.md`.
 - **CH-1** Arc tracker: chapter arcs (`docs/design/PROLOGUE_ACTS.md` §1a) live in data (`data/story/chapter_arcs.csv`), each with kernel-checkable stage-advance and resolution conditions over metrics, faction state, event-chain outcomes, and character states. No arc logic hardcoded in scripts.
 - **CH-2** Chapter close: when the chapter's close condition holds, the kernel fires the authored chapter-close scene — a full-screen card + narration summarizing how each arc ended (outcome-keyed authored prose, model never writes it). Deposition fires the game-over close instead. The prologue's close condition, scene and game over are `docs/design/PROLOGUE_ACTS.md` §2 and §5 (C0-35, C0-40).
 - **CH-3** Arc visibility: the info tabs gain a CHRONICLE view listing each arc, its current stage, and what has moved it — same readable-causality rule as opinions.
+- **CH-3b** The game's reference: a tab, THE BOOKS, explains the terms, the rules and the customs of the time (`REFERENCE_BOOK.md`).
 - **CH-4** The chapter's title card on campaign start, after the opening narration.
 - **CH-5** Pacing guardrails in data: dwell minimums, forced escalation for an idle arc, and a deadline. The prologue's are `docs/design/PROLOGUE_ACTS.md` §2 and §5.2.
 
