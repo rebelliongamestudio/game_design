@@ -109,6 +109,9 @@ func params_of(code: String, state: GameState) -> Dictionary:
 				"town": of(open.keys().filter(func(t: String) -> bool: return Msg.is_ok(open[t])))}
 		SupplyRelief.ORDER:
 			var from := SupplyLines.town_of(state, unit)
+			var feeding := state.supply_lines.keys().filter(func(c: String) -> bool: return SupplyLines.state_of(state, c) == SupplyLines.FLOWING)
+			if not feeding.is_empty():
+				from = SupplyLines.town_of(state, of(feeding))
 			var plan := SupplyRelief.plan(repo, state, from)
 			return SupplyRelief.order_of(from, of(plan.shares)).params if not plan.shares.is_empty() \
 				else {"from": from, "town": of(TownStores.realm_towns(repo, state)), "regiments": [unit]}
