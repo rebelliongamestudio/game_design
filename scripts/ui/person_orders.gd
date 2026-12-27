@@ -119,6 +119,9 @@ func __price_of_removal() -> Array[Dictionary]:
 	var kin := Punishments.kin_of(data, state, __who).size()
 	if kin > 0:
 		out.append(Msg.make("ui.dossier.feud", {"n": kin}))
+	var seat := (state.characters[__who] as Character).seat
+	if seat != "":
+		out.append(data.seats[seat].vacancy_told())
 	return out
 
 

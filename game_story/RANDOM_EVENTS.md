@@ -71,7 +71,7 @@ All event selection is **engine math on the seeded RNG stream — the LLM never 
 **Choices:** ① Forbid it — both parties −4 *(resents: honor denied)*, court order preserved. ② Allow it — winner gains `honoured`-style glow, loser risks `maimed` or `disgraced` (weighted heavily toward wounded pride, per the no-rage-quit rule); unrest +2 (a man is badly hurt, and two houses have a feud). ③ Decree it be settled by wrestling before the whole court — both −2 dignity, court opinion +3, 150 gold (the stage and the guests), the story gets retold for years (recurrence guard: `once`).
 
 ### EV-04 · The Marshal's Parrot — `folk · mini · once · chain-starter`
-**Trigger:** Marshal seated, year 2+. **Scene:** A returning sea captain gifts the Marshal a parrot — which, it emerges at council, has learned to repeat fragments of whatever it hears. The Spymaster wants it strangled today. The court adores it.
+**Trigger:** Marshal seated, year 2+. **Scene:** A returning sea captain gifts the Marshal a parrot — which, it emerges at council, has learned to repeat fragments of whatever it hears. {The_spymaster} wants it strangled today. The court adores it.
 **Choices:** ① Keep it — court opinion +3; chain: in ~6 months the bird recites something compromising at the worst moment (small scandal, random minister −5). ② Give it to the church as a curiosity — Chaplain +4, Spymaster +2 *(approves: caution)*. ③ Strangle it — Spymaster +4, court opinion −3, `compassionate` ministers −3.
 
 ### EV-05 · A Petition of One — `realm · mini`
@@ -87,7 +87,7 @@ All event selection is **engine math on the seeded RNG stream — the LLM never 
 **Choices:** ① Fund patrols — gold upkeep, trade income +, merchants +. ② Raise the tariff to pay for the patrols — the irony is not lost on anyone; trade income short-term +, smuggling worsens (chain: EV-07b black market grows). ③ Hire the bandits as toll-keepers — `cynical` ministers +4 *(approves: realpolitik)*, `integrity`-heavy ministers −5, cheap, and genuinely effective. Story gold.
 
 ### EV-08 · The Two-Headed Calf — `folk · mini · once`
-**Trigger:** year 1+, weight 2. **Scene:** A calf with two heads is born in a border village. By the time the news reaches court it has become an omen: *two heads, two kings.* The Chaplain wants it burned. Your Steward notes, mildly, that scholars in the capital would pay to study it.
+**Trigger:** year 1+, weight 2. **Scene:** A calf with two heads is born in a border village. By the time the news reaches court it has become an omen: *two heads, two kings.* The Chaplain wants it burned. {The_steward} notes, mildly, that scholars in the capital would pay to study it.
 **Choices:** ① Burn it publicly — church opinion +3, `orthodoxy +40` signature, scholars sigh. ② Send it to the scholars — `orthodoxy −40`, small prestige with the learned, Chaplain −4 *(disapproves: omen indulged)*. ③ Eat it at a feast to show contempt for superstition — `bold` option; court half-scandalized, half-delighted; legitimacy +1 if it lands, peasant murmurs either way.
 
 ### EV-09 · The Bridge That Fell — `realm · mini · chain-starter`
@@ -115,7 +115,7 @@ All event selection is **engine math on the seeded RNG stream — the LLM never 
 **Choices:** ① Arrange it (`COURT_MARRIAGE`) — gold ++, kinship link formed (grievance transmits along it, per the relation rules), the noble −10 *(resents: blood cheapened)*, `noble_born` ministers −3, merchant favor +. ② Decline gracefully — nothing lost, merchant family notes the snub. ③ Counter-offer a lesser cousin — half the dowry, a tenth of the outrage.
 
 ### EV-15 · The King's Double — `folk · mini · once · chain-starter`
-**Trigger:** legitimacy > 40 (it's affectionate mockery, not sedition), year 2+. **Scene:** A tavern actor has been doing *you* — the walk, the pauses, the way you rub your ring when the Steward talks — and he is, reportedly, extremely good. Half the court has secretly been to see it.
+**Trigger:** legitimacy > 40 (it's affectionate mockery, not sedition), year 2+. **Scene:** A tavern actor has been doing *you* — the walk, the pauses, the way you rub your ring when {the_steward} talks — and he is, reportedly, extremely good. Half the court has secretly been to see it.
 **Choices:** ① Punish him — `temper` satisfied, court opinion −3, peasant contentment −2, the act becomes underground and sharper. ② Ignore it — nothing now; the act mellows into fondness (legitimacy +1 over time). ③ Hire him for the ceremonies you hate — court opinion +4, `vain` ministers scandalized then envious; chain: in ~12 months a visiting dignitary addresses the wrong king (`once` set-piece, pure comedy, small diplomatic wrinkle).
 
 ### EV-16 · Night of the Comet — `folk · template · once`
@@ -145,7 +145,7 @@ All event selection is **engine math on the seeded RNG stream — the LLM never 
 Threshold events for the development axes (development-axes spec 2026-10-12 §7, removed in b2e83ec; see git history): each fires off the crossing flag `DevelopmentSystem.move` raises, once per campaign, and is authored prose like the rest. A foreign crossing is named by the neighbour's SLOT (`dev_foreign_neighbor_realm_<axis>_up_1`).
 
 ### EV-21 · A Bombard at the Arsenal — `realm · template · once`
-**Trigger:** the player's realm has mastered the bombard (`REALM_LEARN`; the flag `learned_bombard`). weight 50. **Scene:** The master smith at the arsenal has cast a bombard, a great bronze throat that took three tries and a ruined furnace to pour. He asks you to come and see it fired. The Marshal is already there, walking round it twice; the Steward has brought a ledger and is not looking at the gun at all.
+**Trigger:** the player's realm has mastered the bombard (`REALM_LEARN`; the flag `learned_bombard`). weight 50. **Scene:** The master smith at the arsenal has cast a bombard, a great bronze throat that took three tries and a ruined furnace to pour. He asks you to come and see it fired. {The_marshal} is already there, walking round it twice; {the_steward} has brought a ledger and is not looking at the gun at all.
 **Choices:** ① Fire it before the court. ② Fund a second foundry. ③ Call it a costly toy.
 
 ### EV-22 · Scholars at Court — `realm · template · once`
@@ -161,11 +161,11 @@ Threshold events for the development axes (development-axes spec 2026-10-12 §7,
 **Choices:** ① Open the granaries. ② Send the watch in. ③ Say it will pass.
 
 ### EV-25 · A Tournament on the Green — `realm · template · once`
-**Trigger:** Chivalry tier 1 reached. weight 50. **Scene:** The young knights of the shire have asked leave to hold a tournament on the green below the castle. They have found banners from somewhere and each has a lady whose favour he claims to wear. The Marshal says it will train the lances. The Steward says it will eat the pantry.
+**Trigger:** Chivalry tier 1 reached. weight 50. **Scene:** The young knights of the shire have asked leave to hold a tournament on the green below the castle. They have found banners from somewhere and each has a lady whose favour he claims to wear. {The_marshal} says it will train the lances. {The_steward} says it will eat the pantry.
 **Choices:** ① Host it and give the prize. ② Allow it, at their own cost. ③ Forbid it as idle waste.
 
 ### EV-26 · A Ransom in the Old Way — `realm · template · once`
-**Trigger:** Chivalry tier 2 reached. weight 50. **Scene:** A knight of yours is taken in a border skirmish. His captor does not threaten him; he sends word politely that a ransom of the customary size will do, and that your man dines at his own table in the meantime. The Marshal says that is how it is done. The Steward asks how much 'customary' is.
+**Trigger:** Chivalry tier 2 reached. weight 50. **Scene:** A knight of yours is taken in a border skirmish. His captor does not threaten him; he sends word politely that a ransom of the customary size will do, and that your man dines at his own table in the meantime. {The_marshal} says that is how it is done. {The_steward} asks how much 'customary' is.
 **Choices:** ① Pay the ransom in full. ② Haggle, as one gentleman to another. ③ Let him stay where he is.
 
 ### EV-27 · The Knights Renew Their Oaths — `realm · template · once`
@@ -173,15 +173,15 @@ Threshold events for the development axes (development-axes spec 2026-10-12 §7,
 **Choices:** ① Give each a gift of harness. ② Take the oaths and give your thanks. ③ Bind them to the muster-roll.
 
 ### EV-28 · The Archers Go Unpaid — `realm · template · once`
-**Trigger:** The realm has fallen out of Chivalry tier 1. weight 50. **Scene:** Fewer of the young men ride, and fewer of the old ones can afford to. The knights complain of the price of a charger; the archers, who were sneered at on the green last spring, complain louder because they were not paid. The heavy horse is thinner than it was and the Marshal is counting heads again.
+**Trigger:** The realm has fallen out of Chivalry tier 1. weight 50. **Scene:** Fewer of the young men ride, and fewer of the old ones can afford to. The knights complain of the price of a charger; the archers, who were sneered at on the green last spring, complain louder because they were not paid. The heavy horse is thinner than it was and {the_marshal} is counting heads again.
 **Choices:** ① Pay the archers their arrears. ② Subsidise the heavy horse. ③ Accept a lighter host.
 
 ### EV-29 · An Embassy of Learned Men — `realm · template · once`
-**Trigger:** {neighbor_realm} crosses into Renaissance tier 1. weight 50. **Scene:** An embassy from {neighbor_realm} arrives with a train of carts and, among the carts, a printing-press wrapped in oilcloth, which they present with every courtesy as a gift between friends. The envoy speaks well of their new schools. The Spymaster, at your elbow, murmurs that he would like to know who taught the envoy to speak so well.
+**Trigger:** {neighbor_realm} crosses into Renaissance tier 1. weight 50. **Scene:** An embassy from {neighbor_realm} arrives with a train of carts and, among the carts, a printing-press wrapped in oilcloth, which they present with every courtesy as a gift between friends. The envoy speaks well of their new schools. {The_spymaster}, at your elbow, murmurs that he would like to know who taught the envoy to speak so well.
 **Choices:** ① Accept the gift and the friendship. ② Accept it, and take it apart. ③ Thank them and send it back.
 
 ### EV-30 · A Herald from the Warchief — `realm · template · once`
-**Trigger:** {raider_realm} crosses into Chivalry tier 1, and none of its hosts is over the border or holds a town. weight 50. **Scene:** A herald in a borrowed tabard rides up to your border post with a challenge from the warchief of {raider_realm}, who has taken knightly vows and wishes the world told so. He names a field, a day and a ransom for a captive he has no use for. The Marshal says the man means it. The Steward asks who taught a raider to write so politely.
+**Trigger:** {raider_realm} crosses into Chivalry tier 1, and none of its hosts is over the border or holds a town. weight 50. **Scene:** A herald in a borrowed tabard rides up to your border post with a challenge from the warchief of {raider_realm}, who has taken knightly vows and wishes the world told so. He names a field, a day and a ransom for a captive he has no use for. {The_marshal} says the man means it. {The_steward} asks who taught a raider to write so politely.
 **Choices:** ① Meet the challenge at the border. ② Offer a ransom for the captive. ③ Send the herald away unanswered.
 
 ---

@@ -274,7 +274,7 @@ func test_loss_event_is_scheduled_and_text_names_no_realm() -> void:
 
 
 ## The second fallen town has a text of its own, and from the third on only the letters tell;
-## with nobody in the Marshal's chair no council is asked whose fault it was.
+## with nobody in the Marshal's chair the second has only its letters.
 func test_a_town_after_a_town_is_not_told_in_the_same_words() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var sys := EventSystem.new(repo)
@@ -293,8 +293,9 @@ func test_a_town_after_a_town_is_not_told_in_the_same_words() -> void:
 	s = SuiteData.campaign(repo, 7)
 	EventState.edit_of(s).scheduled.clear()
 	s.council.erase("marshal")
+	EventState.edit_of(s).flags.append("town_lost_once")
 	DefeatSystem.on_town_lost(repo, s, String(_town_and_garrison(s)[0]), _host("main"))
-	assert_eq(__war_beat(sys, s), "", "no Marshal to answer for it")
+	assert_eq(__war_beat(sys, s), "", "no Marshal to answer for the second")
 
 
 ## The war beat that the month's council opens on, "" for none.

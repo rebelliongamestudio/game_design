@@ -50,6 +50,7 @@ Each province has weather in spells, by season and terrain. It slows couriers an
 - A regiment that runs short loses heart every day: slowly with under `army_supply_low_days` days of food, faster with none, when its men may also desert. One that is brought its whole ration that day, by its line or by the town it camps by, does neither, whatever it holds; its card still shows the empty stores, and it still marches and fights as one that has nothing in reserve.
 - A hungry column slows. On **enemy land**, the `plunder` law permits foraging; without it a unit forages anyway when supplies, morale or training fall below a line (desperate). Foraging strips the province's food for months, causes incidents, grievance and a Raided hazard; `no_havoc`, `protect_church`, `protect_women` soften it.
 - On **home land**, low morale, training and supplies, and pay two months behind (`ECONOMY_SYSTEM.md` §8), together cause **desertion**, scaled by the `desertion_penalty` law.
+- When a town can feed its supply lines for only a few days more (`supply_warn_town_days`), the Marshal writes, and his letter says who can take over: the nearest town behind the regiments whose road is open and that can feed them all for `supply_next_town_days`, or several towns where none can feed them all. One order in the letter moves all the regiments that draw on the town as the king reads it, each at the load it has; it costs a warrant and a courier for each. Where no town will do, the letter says whether a road is cut or the stores are too small.
 
 ## Battles
 

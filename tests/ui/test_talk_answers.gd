@@ -197,9 +197,12 @@ func __all_in_sight(stage: ConversationScene, answers: Array, where: String) -> 
 ## The two whose names run longest on an answer, in the language of the moment.
 func __longest_names() -> Array[String]:
 	var data := session.kernel.data
+	var each := {}
+	for id: String in data.founding.map(func(p: AuthoredPerson) -> String: return p.id) \
+			+ data.candidates.map(func(c: SeatCandidate) -> String: return c.candidate):
+		each[id] = true
 	var who: Array[String] = []
-	who.assign(data.founding.map(func(p: AuthoredPerson) -> String: return p.id)
-		+ data.candidates.map(func(c: SeatCandidate) -> String: return c.candidate))
+	who.assign(each.keys())
 	var font := PAPER.get_font("font", "TalkOption")
 	var size := PAPER.get_font_size("font_size", "TalkOption")
 	var width := func(id: String) -> float:
