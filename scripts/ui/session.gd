@@ -61,6 +61,9 @@ var save_path := "user://save.json"
 ## What the ministers have to explain of the king's orders (OrderLessons), oldest first, until a talk
 ## has said it (take_lessons). Not saved.
 var __untold: Array[OrderLessons.Said] = []
+## The advice the king has taken in a talk or at the court (SuggestionGenerator.order_key), each with the
+## day he took it. Not saved.
+var __advice_taken: Dictionary[String, int] = {}
 
 
 ## The answer to a typed order; refused where no answer came, or the month's orders are spent.
@@ -271,6 +274,7 @@ func __event(kind: StringName, payload: Variant) -> void:
 			__voice.reset()
 			__prompts_this_tick = 0
 			__untold.clear()
+			__advice_taken.clear()
 			__forget_debate(-1)
 			if kernel.state != null and String(payload) == "loaded" and kernel.state.resume_speed > 0:
 				# A loaded reign opens stopped; Space resumes at its saved speed.
@@ -287,6 +291,16 @@ func take_lessons(speaks: Callable) -> Array[OrderLessons.Said]:
 			out.append(lesson)
 			__untold.erase(lesson)
 	return out
+
+
+## The king has given the order that `request` advised.
+func note_advice_taken(request: ActionRequest) -> void:
+	__advice_taken[SuggestionGenerator.order_key(request)] = kernel.state.absolute_day()
+
+
+## The advice taken today (SuggestionGenerator.order_key): no minister offers it again before the day is out.
+func advice_taken_today() -> Array[String]:
+	return __advice_taken.keys().filter(func(key: String) -> bool: return __advice_taken[key] == kernel.state.absolute_day())
 
 
 # --- Campaign helpers -----------------------------------------------------------

@@ -71,7 +71,9 @@ The important architectural point: **the kernel decides who speaks and what they
 
 An answer that is already the law, or that the crown cannot give or pay for, is left out and the next takes its place.
 
-**No advice stands two months running.** An order proposed rests for `advice_rest_months` (`council/balance.csv`), taken or not; `GameState.advice` keeps when each was last proposed. The trouble itself is still spoken of every month it lasts.
+**A purchase is called dear before it is paid.** The Chancellor says that the factor's share makes it the dear way, how much comes into the stores and how far that still leaves them from the line they are weighed by; the price stands under the answer. The Steward's granary is offered for what the order does: so many goods, once (`granary_civil_gain`).
+
+**No advice stands two months running.** An order proposed rests for `advice_rest_months` (`council/balance.csv`), taken or not; `GameState.advice` keeps when each was last proposed. The trouble itself is still spoken of every month it lasts. An advice the king has taken is not offered to him again on the same day (`Session.advice_taken_today`).
 
 **In a quiet month** the standing menu fills up to two suggestions, the one proposed longest ago first: drill, a road, an endowment, scholars, a charter for the guilds, a tournament, the rumours answered.
 

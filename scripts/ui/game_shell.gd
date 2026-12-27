@@ -582,7 +582,7 @@ func audience_with(id: String) -> void:
 	if debate != null and debate.has(id):
 		beats.append_array(ConversationBeats.of_debate(debate))
 	if session.kernel.current_report != null:
-		for b in ConversationBeats.build(session.kernel.current_report, session.kernel.state, session.kernel.data):
+		for b in ConversationBeats.build(session.kernel.current_report, session.kernel.state, session.kernel.data, session.advice_taken_today()):
 			if b is ConversationBeats.OfMinister and b.portrait_id == id:
 				beats.append(b)
 	if beats.is_empty():
