@@ -95,6 +95,7 @@ func _init(repo: DataRepository) -> void:
 		&"move_to": __move_to, &"mark_missive_read": __mark_missive_read,
 		&"mark_missives_seen": __mark_missives_seen, &"mark_card_seen": __mark_card_seen, &"mark_matters_heard": __mark_matters_heard, &"keep_council_phase": __keep_council_phase, &"hear": __hear,
 		&"apply_order": __apply_order,
+		&"dev_run_on": __dev_run_on, &"dev_gold": __dev_gold, &"dev_event": __dev_event,
 		&"hold_day_before_month_end": __hold_day_before_month_end, &"fixture": __fixture,
 		&"adopt_state": __adopt_state,
 	}
@@ -415,6 +416,40 @@ func __apply_event_choice(choice_id: String) -> OrderOutcome.OfEvent:
 		__changed = true
 	return out
 
+## DEV MODE (DevOrders): plays the days on, the whole of each, until the month turns; `tick` is the month that is
+## wanted, so a caller asks again until it has come and shows the months go by meanwhile. What waits for an
+## answer gets one: an event its first, a battle's decision the commander's.
+func __dev_run_on(tick: int) -> Answer:
+	var refused := DevOrders.run_refusal(state, tick)
+	if not Msg.is_ok(refused):
+		return Answer.refused(refused)
+	__changed = true
+	DevOrders.answer_events(engine.events, state)
+	var month := state.tick
+	while state.tick == month:
+		var day := __advance_day()
+		if day.status == Progress.COMPLETE:
+			continue
+		if day.status != Progress.BLOCKED:
+			return Answer.refused(day.error)
+		var asked := day.decision
+		var answered := __resolve_battle_decision(String(asked["token"]), DevOrders.unattended_choice(data, state, asked))
+		if answered.status != DecisionReply.ACCEPTED:
+			return Answer.refused(Msg.make("dev.refused.no_answers", {"code": String(asked["kind"])}))
+	return Answer.new()
+
+## DEV MODE: `gold` for the treasury.
+func __dev_gold(gold: int) -> Answer:
+	return __dev_answer(DevOrders.give_gold(state, gold))
+
+## DEV MODE: the story's event `id`, now.
+func __dev_event(id: String) -> Answer:
+	return __dev_answer(DevOrders.open_event(engine.events, state, id) if engine != null else DevOrders.refusal(state))
+
+func __dev_answer(refused: Dictionary) -> Answer:
+	__changed = __changed or Msg.is_ok(refused)
+	return Answer.refused(refused)
+
 ## Tools only (tools/map3d/bench.gd): roll the day back to 1 once it passes
 ## `day_ceiling`, so a timed run never reaches the month's end. Replies
 ## whether it rolled back.
@@ -449,6 +484,7 @@ func __try_execute(req: ActionRequest) -> OrderOutcome:
 	if not Msg.is_ok(err):
 		return OrderOutcome.refused(req.action_code, err)
 	var outcome := engine.actions.execute(req, state)
+	engine.events.withdraw_settled(state)
 	__changed = true
 	return outcome
 
@@ -486,6 +522,7 @@ func __hear(speaker: String, text: String, heard_by: Array) -> bool:
 ## reaction through OrderPipeline. Replies OrderPipeline.apply_order's result.
 func __apply_order(answer: CourtAnswer) -> OrderPipeline.Done:
 	var out := OrderPipeline.apply_order(data, state, engine, answer, "order")
+	engine.events.withdraw_settled(state)
 	__changed = true
 	return out
 

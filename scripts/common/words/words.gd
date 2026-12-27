@@ -51,6 +51,8 @@ extends RefCounted
 ##     development axis, its name; tick — a month by its tick, as its season,
 ##     place in the season and year (Calendar.month);
 ##   phase — how a unit is fighting (BattleOrderRule.PHASES), its word;
+##   role — an enemy host's role (RaidHost.ROLE_*), its word ("siege.role.<code>"); a host with none is
+##     given by its own code, which stands as it is;
 ##   anything else — shown as it is (numbers, codes, raw ids such as code,
 ##     building_id, focus_id, market_id).
 ## A placeholder written with a capital first letter ({Flow}) gets the same
@@ -58,6 +60,7 @@ extends RefCounted
 ## one written with _lower ({kind_lower}) gets it in lower case, for a label
 ## that stands inside a sentence. One written with _as_days or _as_months
 ## ({days_as_days}) gets a number as a length of time: "1 day", "4 days".
+## In English a name that ends in s takes the apostrophe alone: "{realm}'s bows" is "Rebel Lords' bows".
 ## A message with a param `n` reads its key's plural form for n: the key must
 ## have one (msgid_plural in the table), or English shows the key.
 
@@ -83,7 +86,17 @@ static func text(data: DataRepository, state: GameState, m: Variant) -> String:
 		for slot: String in slots:
 			if not filled.has(slot):
 				filled[slot] = slots[slot]
+	if template.contains("}'s"):
+		template = __possessives(template, filled)
 	return template.format(filled)
+
+
+## `template` with an apostrophe alone behind each name that ends in s: "Rebel Lords' bows".
+static func __possessives(template: String, filled: Dictionary) -> String:
+	for name: String in filled:
+		if String(filled[name]).ends_with("s"):
+			template = template.replace("{%s}'s" % name, "{%s}'" % name)
+	return template
 
 
 ## A screen's own line: the table's `key` with `params`, worded as Words.text
@@ -306,7 +319,7 @@ static func args(data: DataRepository, state: GameState, params: Dictionary) -> 
 const RESERVED: Array[String] = ["regiment", "character", "manor", "building", "prereq", "land", "focus", "flow",
 	"kingdom", "market", "town", "province", "law", "arm", "law_label", "value_word", "channel", "law_phrase",
 	"band", "stance", "axis", "pool", "season", "rate", "rates", "seat", "trait", "column", "story_title", "story_scene", "good", "fate", "phase", "tactic",
-	"line_state", "dev_axis", "tick", "hazard"]
+	"line_state", "dev_axis", "tick", "hazard", "role"]
 
 
 static func __shown(data: DataRepository, state: GameState, name: String, value: Variant) -> String:
@@ -390,6 +403,8 @@ static func __shown(data: DataRepository, state: GameState, name: String, value:
 			return String(TranslationServer.translate("battle.tactic.name." + id))
 		"phase":
 			return String(TranslationServer.translate("battle.phase." + id))
+		"role":
+			return __or("siege.role." + id, id)
 		"line_state":
 			return String(TranslationServer.translate("supply.line." + id))
 		"dev_axis":

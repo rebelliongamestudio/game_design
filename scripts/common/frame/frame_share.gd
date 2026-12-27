@@ -4,12 +4,12 @@ extends Node
 ## one and hands it on through the Session; it runs last of all `_process`, when the camera, the
 ## walking pieces and the poses, which never go through it, have had what they need.
 ##
-## A frame has `frame_target_ms`. The share takes what is left of it, less what drawing the picture
-## took the last time, and never more than `frame_share_ms`: first what is needed now, the nearest
-## first, then the day, then what is made ahead. The first two get at least one step in every frame,
-## however late it is, so they always end; on a late frame nothing is made ahead. After the
-## first, a step begins only if one as long as the work's longest still fits. At most
-## `frame_uploads` steps a frame hand something to the graphics card.
+## A frame has `frame_target_ms`. The share takes what is left of it, less what the engine took the
+## last time between the scripts and the picture and to draw it, and never more than
+## `frame_share_ms`: first what is needed now, the nearest first, then the day, then what is made
+## ahead. The first two get at least one step in every frame, however late it is, so they always end;
+## on a late frame nothing is made ahead. After the first, a step begins only if one as long as the
+## work's longest still fits. At most `frame_uploads` steps a frame hand something to the graphics card.
 
 const LAST := 1000  ## its `process_priority`
 
@@ -19,6 +19,10 @@ var __repo: DataRepository
 var __works: Array[FrameWork] = []
 ## When this frame's `_process` began (usec).
 var __began := 0
+## When the last share was given out (usec), and the milliseconds from there to the drawing: the engine
+## hands on what the scripts moved, the figures' skeletons above all.
+var __shared_out := 0
+var __between_ms := 0.0
 ## The views whose drawing is counted against the frame, by instance id: one freed is dropped.
 var __drawn: Array[int] = []
 
@@ -55,11 +59,13 @@ func count(view: Viewport) -> void:
 
 func _enter_tree() -> void:
 	get_tree().process_frame.connect(__begin)
+	RenderingServer.frame_pre_draw.connect(__draw_begins)
 	count(get_viewport())
 
 
 func _exit_tree() -> void:
 	get_tree().process_frame.disconnect(__begin)
+	RenderingServer.frame_pre_draw.disconnect(__draw_begins)
 	for work in __works:
 		work.drop()
 	__works.clear()
@@ -69,8 +75,21 @@ func __begin() -> void:
 	__began = Time.get_ticks_usec()
 
 
+func __draw_begins() -> void:
+	if __shared_out > 0:   # not a frame drawn outside the loop, with no share before it
+		__between_ms = float(Time.get_ticks_usec() - __shared_out) / 1000.0
+		__shared_out = 0
+
+
+## The milliseconds since this frame's `_process` began: to a node that runs after this one
+## (`process_priority` over LAST), what every script has taken of the frame.
+func scripts_ms() -> float:
+	return float(Time.get_ticks_usec() - __began) / 1000.0
+
+
 func _process(_delta: float) -> void:
 	share_out()
+	__shared_out = Time.get_ticks_usec()
 
 
 ## One frame's steps.
@@ -81,7 +100,7 @@ func share_out() -> void:
 
 
 func __give_steps() -> void:
-	var left_ms := __repo.bal("frame_target_ms") - float(Time.get_ticks_usec() - __began) / 1000.0 - __draw_ms()
+	var left_ms := __repo.bal("frame_target_ms") - scripts_ms() - __between_ms - __draw_ms()
 	var until := Time.get_ticks_usec() + int(minf(left_ms, __repo.bal("frame_share_ms")) * 1000.0)
 	var uploads := int(__repo.bal("frame_uploads"))
 	var steps := 0

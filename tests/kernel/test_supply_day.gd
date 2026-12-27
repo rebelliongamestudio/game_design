@@ -608,6 +608,32 @@ func test_the_tick_engine_runs_the_day_and_keeps_its_events() -> void:
 	assert_true(_has(engine.day_supply, "opened", code))
 	assert_eq(String(SupplyLines.line(s, code).state), SupplyLines.FLOWING)
 
+## What the roads lose is worked out in one part of the day and read by its warnings in another.
+func test_a_marching_regiment_is_fed_in_parts_as_in_a_day_run_whole() -> void:
+	ArmyRoute.set_march_m(repo, s, code, MapManors.town_point_m(repo, town))
+	Regiment.edit_of(s, code).march.unset("departure")   # struck camp already
+	Regiment.edit_of(s, code).supplies = 0
+	@warning_ignore("integer_division")
+	_stock(town, SupplyLines.month_sent(repo, s, code, 1000, 0) / 4, 0, 0)   # a week of it
+	var ends: Array = []
+	for parts: int in [0, 1]:
+		var state := s.copy()
+		var engine := TickEngine.new(repo)
+		var told: Array = []
+		for day in 4:
+			var out := engine.resolve_day(state, false, parts)
+			while out.status == Progress.RUNNING or out.status == Progress.BLOCKED:
+				if out.status == Progress.BLOCKED:
+					engine.resolve_decision(state, String(out.decision["token"]), String(out.decision["choices"][0]))
+				out = engine.resolve_day(state, false, parts)
+			assert_eq(out.status, Progress.COMPLETE)
+			told.append(out.journal.supply)
+		assert_ne((state.regiments[code] as Regiment).at(), (s.regiments[code] as Regiment).at(), "it marched")
+		assert_gt(SupplyLines.line(state, code).m_arrived, 0, "its line fed it")
+		ends.append([SaveLoad.state_hash(state), told])
+	assert_true((ends[0][1] as Array).any(func(day: Array) -> bool: return _has(day, "town_low", code)), "the town runs low")
+	assert_eq(ends[1], ends[0])
+
 ## A land regiment of the realm standing in a realm town that is not the
 ## depot, other than the line's regiment, that eats at least a unit every
 ## day (a small unit's month spread over thirty days skips some); "" with none.

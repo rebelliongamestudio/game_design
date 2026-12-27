@@ -24,7 +24,7 @@ static func cloth_surface(mesh: MeshInstance3D) -> int:
 
 
 ## Puts `flag` (a realm's, Map3DNationalFlag.texture_for) on the banner of `figure`, an
-## instance of the scene; null leaves the scene's bare cloth (a realm with no flag art).
+## instance of the scene; null leaves the scene's bare cloth (no realm).
 ## Every commander of one realm shares one material.
 static func set_flag(figure: Node, flag: Texture2D) -> void:
 	for mesh: MeshInstance3D in Map3DUnits.meshes(figure):

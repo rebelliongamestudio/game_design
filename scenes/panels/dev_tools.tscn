@@ -1,0 +1,85 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="StyleBox" uid="uid://ddqos4gr6foy0" path="res://assets/2D/ui/panels/styles/leather_menu.tres" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/dev_tools.gd" id="2"]
+
+[node name="DevTools" type="PanelContainer"]
+custom_minimum_size = Vector2(340, 0)
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -360.0
+offset_right = -20.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("1")
+script = ExtResource("2")
+
+[node name="Col" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Col"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "Dev Mode"
+horizontal_alignment = 1
+
+[node name="MonthLabel" type="Label" parent="Col"]
+layout_mode = 2
+text = "Run on to"
+
+[node name="Month" type="OptionButton" parent="Col"]
+unique_name_in_owner = true
+layout_mode = 2
+clip_text = true
+fit_to_longest_item = false
+
+[node name="Run" type="Button" parent="Col"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Events get their first answer, battles the commander's. Press again to stop at the month's end."
+theme_type_variation = &"Command"
+text = "Run"
+
+[node name="GoldLabel" type="Label" parent="Col"]
+layout_mode = 2
+text = "Gold for the treasury"
+
+[node name="Gold" type="SpinBox" parent="Col"]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 1000.0
+max_value = 1000000.0
+step = 1000.0
+value = 10000.0
+
+[node name="Give" type="Button" parent="Col"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Command"
+text = "Give"
+
+[node name="EventLabel" type="Label" parent="Col"]
+layout_mode = 2
+text = "Story event"
+
+[node name="Event" type="OptionButton" parent="Col"]
+unique_name_in_owner = true
+layout_mode = 2
+clip_text = true
+fit_to_longest_item = false
+
+[node name="Open" type="Button" parent="Col"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Command"
+text = "Open"
+
+[node name="Said" type="Label" parent="Col"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3

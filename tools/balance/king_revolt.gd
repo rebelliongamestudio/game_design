@@ -1,0 +1,47 @@
+extends RefCounted
+## The revolt of a trial reign (tools/balance/king_play.gd): one that begins in a month of the trial's choosing,
+## and what is written down of any.
+
+const REBELS: Array[String] = ["char_lady_corina", "char_lord_edgar"]   ## each the lord of a landed house
+const FAR := 65   ## how far each who rises goes (commitment)
+const KingPlay := preload("res://tools/balance/king_play.gd")
+
+
+## The Duke's party takes up arms today with the lords of REBELS in it, whatever the story has made of it.
+## `nudge` moves its host as it moves the invader's (KingPlay.nudge). Who stands on which side that day:
+## {rebels, crown: men fit to fight, invaders: host -> its men}; {} where nobody rose.
+static func rise(repo: DataRepository, state: GameState, nudge: int) -> Dictionary:
+	if state.revolt != null:
+		return {}
+	var faction: String = repo.factions.keys()[0]
+	if not FactionSystem.stands(state, faction):
+		state.factions.erase(faction)   # the story has ended it
+		FactionSystem.found(repo, state, faction, "conspiracy", FAR, [])
+	for who in REBELS:
+		FactionSystem.join(state, faction, who, FAR, Msg.make("faction.reason.stronger"))
+	if not Revolts.open(repo, state, faction):
+		return {}
+	if nudge > 0:
+		KingPlay.move_columns(repo, state, state.revolt.host, nudge)
+	var invaders := {}
+	for host in HostMind.host_codes(state):
+		if host != state.revolt.host:
+			invaders[host] = __fit(repo, state, ArmySystem.live_regiments(repo, state, host))
+	return {"rebels": __fit(repo, state, ArmySystem.live_regiments(repo, state, state.revolt.host)),
+		"crown": __fit(repo, state, state.regiments.keys()), "invaders": invaders}
+
+
+## The reign's revolt, whoever began it: {day, seat, houses: in arms still, verdict ("" while it is fought), why: the code of
+## the reason, ended: the day, left: the days the realm still waits for the king}; {} for none.
+static func record(repo: DataRepository, state: GameState) -> Dictionary:
+	var war := state.revolt
+	if war == null:
+		return {}
+	var open := war.is_open()
+	return {"day": war.day, "seat": war.seat, "houses": war.houses.size(), "verdict": war.verdict,
+		"why": "" if open else Msg.key_of(war.reason), "ended": 0 if open else war.ended_day,
+		"left": RevoltClock.days_left(repo, state) if open else 0}
+
+
+static func __fit(repo: DataRepository, state: GameState, codes: Array) -> int:
+	return codes.reduce(func(sum: int, code: String) -> int: return sum + ArmySystem.fit_count(repo, state, code), 0)
