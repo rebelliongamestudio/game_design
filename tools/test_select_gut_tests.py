@@ -142,7 +142,7 @@ class SelectionTests(unittest.TestCase):
                  'tests/ui/test_words.gd', 'tests/map3d/test_map3d_structure.gd'}
         for path in ['scripts/ui/top_bar.gd', 'scripts/map3d/sward.gdshader', 'scripts/llm/openai_client.gd']:
             chosen = self.select(path)
-            self.assertTrue(any('--category source-scan' in job['scope'] for job in chosen['matrix']['include']), path)
+            self.assertTrue(any('source-scan' in job['name'] for job in chosen['matrix']['include']), path)
             self.assertLessEqual(scans, set(chosen['files']), path)
         # Every functional category holds them already, and a picture is no source.
         self.assertNotIn('source-scan', self.select('scripts/kernel/tick_engine.gd')['categories'])
@@ -237,34 +237,38 @@ class SelectionTests(unittest.TestCase):
             requested = json.loads(subprocess.check_output(command + ['--request-text', 'GUT_INCLUDE: simulation']))
             self.assertIn('simulation', requested['categories'])
 
-    def test_ci_machines_run_whole_categories_and_are_called_by_them(self):
+    def test_ci_machines_share_every_chosen_script_evenly(self):
         def files_of(*args):
             return json.loads(subprocess.check_output(['python3', 'tools/select_gut_tests.py', *args]))['files']
         chosen = self.select('scripts/kernel/army_system.gd')
         jobs = chosen['matrix']['include']
-        self.assertEqual(sorted(name for job in jobs for name in job['name'].split(', ')), chosen['categories'])
         self.assertNotIn('simulation', chosen['categories'])
-        run = []
-        for job in jobs:
-            names = job['name'].split(', ')
-            files = files_of(*job['scope'].split())
-            self.assertEqual(files, sorted(path for name in names for path in self.catalog[name]))
-            run.extend(files)
-        self.assertEqual(sorted(run), chosen['files'])
+        run = [job['scope'].split()[1::2] for job in jobs]
+        self.assertEqual(sorted(path for files in run for path in files), chosen['files'], 'each once')
+        times = [sum(map(selector.suite_seconds, files)) for files in run]
+        self.assertLessEqual(max(times) - min(times), 2 * max(map(selector.suite_seconds, chosen['files'])))
+        # a job is called by the categories of its scripts
+        for job, files in zip(jobs, run):
+            self.assertEqual({name.split(' ')[0] for name in job['name'].split(', ')}, set(map(selector.category_of, files)))
+        self.assertEqual(len({job['name'] for job in jobs}), len(jobs))
         # the Godots of one machine
         scope = jobs[0]['scope'].split()
         godots = [path for part in range(1, 5) for path in files_of(*scope, '--part', f'{part}/4')]
         self.assertEqual(sorted(godots), files_of(*scope))
 
+    def test_a_cut_through_a_category_is_told_in_the_jobs_names(self):
+        original, selector.MACHINE_SECONDS = selector.MACHINE_SECONDS, 100
+        times, selector.SUITE_TIMES = selector.SUITE_TIMES, {'default_seconds': 50, 'suites': {}}
+        try:
+            jobs = selector.machines(['a', 'b'], {'a': ['1', '2', '3'], 'b': ['3', '4']})
+        finally:
+            selector.MACHINE_SECONDS, selector.SUITE_TIMES = original, times
+        self.assertEqual(jobs, [{'name': 'a 1/2', 'scope': '--test 1 --test 2'},
+                                {'name': 'a 2/2, b', 'scope': '--test 3 --test 4'}])
+
     def test_small_categories_share_a_machine(self):
         self.assertEqual([job['name'] for job in selector.result(['war_room', 'ledger3d'], self.catalog)['matrix']['include']],
                          ['ledger3d, war_room'])
-        original = selector.MACHINE_SECONDS
-        selector.MACHINE_SECONDS = 0.001
-        try:
-            self.assertEqual(len(selector.result(['war_room', 'ledger3d'], self.catalog)['matrix']['include']), 2)
-        finally:
-            selector.MACHINE_SECONDS = original
         self.assertEqual(selector.result([], self.catalog)['matrix']['include'], [])
 
     def test_batches_pack_the_longest_suites_first_into_the_lightest_batch(self):
@@ -380,7 +384,7 @@ class SelectionTests(unittest.TestCase):
         self.assertIn('run-gut=true', lines)
         self.assertIn('tool-tests=true', lines)
         matrix = json.loads(lines.split('matrix=', 1)[1].splitlines()[0])
-        self.assertEqual({name for entry in matrix['include'] for name in entry['name'].split(', ')},
+        self.assertEqual({name.split(' ')[0] for entry in matrix['include'] for name in entry['name'].split(', ')},
                          set(json.loads(Path('tests/categories.json').read_text())['categories']))
 
     def test_a_part_is_one_of_n_that_all_have_scripts(self):
