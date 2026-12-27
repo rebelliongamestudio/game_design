@@ -125,6 +125,7 @@ func test_the_country_card_follows_conquest() -> void:
 ## The detail column's Ask drops the question into the order box; nothing sends.
 func test_map_ask_fills_the_order_box_without_sending() -> void:
 	session.run(&"start_campaign", [42])
+	give_model()
 	var screen := _screen()
 	await wait_process_frames(1)
 	var map := screen.map3d_view()

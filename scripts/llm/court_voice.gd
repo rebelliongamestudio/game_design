@@ -5,7 +5,7 @@ extends Node
 ## child and asks it for the voicer; nothing else holds the client.
 ## Kept out of the kernel so it holds the campaign, not network Nodes.
 
-var __client: Node
+var __client: OpenAIClient   ## null under a test's fake
 var __voicer: Voicer
 
 
@@ -18,6 +18,12 @@ func voicer() -> Voicer:
 		__voicer = Voicer.new(__client)
 		add_child(__voicer)
 	return __voicer
+
+
+## Whether there is a model to read what the player types: not without a key (OpenAIClient.load_config).
+func has_model() -> bool:
+	voicer()
+	return __client == null or not __client.offline()
 
 
 ## Tears down whatever seam the last reign left, real or fake, so the next
