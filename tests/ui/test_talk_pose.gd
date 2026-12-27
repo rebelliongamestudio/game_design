@@ -3,7 +3,8 @@ extends GutTest
 ## and what the answer applied, and the picture it falls back to.
 const SuiteData := preload("res://tests/suite_data.gd")
 
-const POSES := ["listening", "speaking", "pleased", "displeased", "angry", "afraid", "scheming"]
+const POSES := ["listening", "speaking", "pleased", "displeased", "angry", "afraid", "scheming",
+	"surprised", "worried", "amused", "sorrowful", "proud"]
 
 var data: DataRepository
 
@@ -16,7 +17,7 @@ func _person(traits: Array = []) -> Character:
 	c.traits = traits
 	return c
 
-func test_the_seven_poses_are_the_table() -> void:
+func test_the_poses_are_the_table() -> void:
 	var codes: Array = data.talk_poses.keys()
 	codes.sort()
 	var want := POSES.duplicate()
@@ -47,7 +48,7 @@ func test_the_bands_and_traits_name_known_poses_and_traits() -> void:
 		assert_true(data.talk_poses.has(row.pose), row.pose)
 		assert_true(data.talk_poses.has(row.becomes), row.becomes)
 
-## A pose authored on an event or chapter choice is one of the seven.
+## A pose authored on an event or chapter choice is a row of the table.
 func test_authored_poses_are_known() -> void:
 	var unknown: Array = []
 	var authored := 0
@@ -139,6 +140,11 @@ func test_a_missing_picture_falls_back() -> void:
 	assert_eq(TalkPose.resolve(data, "afraid", has.call(["displeased", "speaking"])), "listening")
 	assert_eq(TalkPose.resolve(data, "scheming", has.call(["speaking"])), "speaking")
 	assert_eq(TalkPose.resolve(data, "scheming", has.call([])), "listening")
+	assert_eq(TalkPose.resolve(data, "worried", has.call(["afraid"])), "afraid", "a person without the five later poses still reacts")
+	assert_eq(TalkPose.resolve(data, "sorrowful", has.call(["afraid"])), "afraid")
+	assert_eq(TalkPose.resolve(data, "amused", has.call(["pleased"])), "pleased")
+	assert_eq(TalkPose.resolve(data, "proud", has.call(["pleased"])), "pleased")
+	assert_eq(TalkPose.resolve(data, "surprised", has.call(["pleased"])), "listening")
 
 ## A person with no pose pictures installed draws their full figure for every
 ## pose; one with them draws their own.
