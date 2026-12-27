@@ -12,6 +12,8 @@ var session: Session
 signal show_requested(subject: MapTarget)
 ## A letter that tells a battle's end asks for its result.
 signal result_requested(battle_id: int)
+## The siege a camp's letter tells of was asked for.
+signal siege_requested(town: String)
 ## A note's press on the WAR ROOM's easel (board-only mode): the room opens
 ## the letter on the full board; the easel's own board never reads it.
 signal note_chosen(id: int)
@@ -60,6 +62,8 @@ func _ready() -> void:
 	%ShowOnMap.pressed.connect(_show_on_map)
 	%OpenResult.pressed.connect(func() -> void:
 		result_requested.emit(MissiveLog.find(session.kernel.state, _selected).battle.battle_id))
+	%OpenSiege.pressed.connect(func() -> void:
+		siege_requested.emit(MissiveLog.find(session.kernel.state, _selected).subject.code))
 	# The desk's painting follows its OWN width at
 	# ui_missive_desk_painting_aspect, recomputed live as the column changes.
 	%DeskPainting.resized.connect(_fit_desk_painting)
@@ -249,6 +253,8 @@ func _fill_desk() -> void:
 	var m := MissiveLog.find(session.kernel.state, _selected)
 	%ShowOnMap.visible = m != null
 	%OpenResult.visible = m != null and m.battle != null and m.battle.details != null
+	%OpenSiege.visible = m != null and m.kind == SiegeLetters.KIND \
+		and SiegeOrders.of(session.kernel.data, session.kernel.state, m.subject.code) != null
 	if m == null:
 		%LetterTitle.text = Words.say(session.kernel.data, session.kernel.state, "ui.missive.choose")
 		%LetterMeta.text = ""

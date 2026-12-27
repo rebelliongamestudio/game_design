@@ -194,3 +194,12 @@ func test_the_commander_reckons_the_odds_by_the_men_he_sees() -> void:
 	assert_eq(SiegeStorm.odds(repo, siege.state, id), odds)
 	siege.state.foes.clear()
 	assert_eq(SiegeStorm.known_odds(repo, siege.state, id), -1, "nobody defends it")
+
+
+func test_the_ways_to_the_siege_are_its_towns_card_and_its_besiegers() -> void:
+	_set_out("walls")
+	assert_eq(SiegeOrders.town_on_card(repo, siege.state, "burg", town), town)
+	assert_eq(SiegeOrders.town_on_card(repo, siege.state, "army", siege.near), town)
+	var other: String = siege.state.regiments.keys().filter(func(code: String) -> bool: return not code in [siege.near, siege.far])[0]
+	assert_eq(SiegeOrders.town_on_card(repo, siege.state, "army", other), "")
+	assert_eq(SiegeOrders.town_on_card(repo, siege.state, "province", town), "")
