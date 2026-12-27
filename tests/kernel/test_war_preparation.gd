@@ -143,11 +143,14 @@ func test_a_letter_of_another_town_or_of_the_crowns_own_siege_is_none() -> void:
 	assert_eq(__named(), "")
 
 
-func test_a_wall_that_did_not_save_its_town_has_a_line_of_its_own() -> void:
+func test_a_wall_that_did_not_save_its_town_is_not_named() -> void:
 	__wall(came - 5)
 	__fight(codes[0], false, came + 10, town)
 	s.town_losses.append(TownTake.Loss.lost(town, main, came + 11))
-	assert_eq(__named(), WarPreparation.WALL_FELL)
+	assert_eq(__named(), "")
+	__raise(codes[1])
+	__fight(codes[1])
+	assert_eq(__named(), WarPreparation.REGIMENT, "what told is")
 
 
 func test_a_raised_regiment_counts_where_it_held_a_field() -> void:
@@ -253,7 +256,7 @@ func test_the_first_that_is_true_is_named() -> void:
 
 
 func test_every_line_is_there_in_both_languages_with_its_names() -> void:
-	var params := {WarPreparation.WALL: {"town": town}, WarPreparation.WALL_FELL: {"town": town},
+	var params := {WarPreparation.WALL: {"town": town},
 		WarPreparation.REGIMENT: {"regiment": codes[0], "place": "the ford"},
 		WarPreparation.COMPANY: {"company": repo.companies.values()[0].named(), "place": "the ford"},
 		WarPreparation.HOUSE: {"house": "Hale", "place": "the ford"}, WarPreparation.ARTICLES: {}}

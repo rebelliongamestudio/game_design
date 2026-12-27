@@ -202,7 +202,7 @@ C0-29 reads what happened since they crossed (`war_br_after`). The first row tha
 | **They never came on** | `spears_never_came` | the hosts went home with no battle, no siege and no raid (W-04Q) | The hardest outcome and the quietest. The Steward has the cost of it |
 
 - **What the king had prepared is named** (`WarPreparation`, the `prepared_*` lines of `data/council/templates.csv`): behind the scene and before the answers, the Marshal says one thing more, about the first of these that is true of that war. Where his chair is empty, whoever speaks for it says it. Where none is true nobody says anything: the outcome already does.
-  1. A wall the crown paid for, to which a host came. One whose town was held comes before one whose town fell, which has a line of its own.
+  1. A wall the crown paid for, to which a host came and whose town did not fall. A wall that fell is not named: a host waits as long before it storms an open town.
   2. A regiment the crown raised, or a company it hired, that was still standing on a field the crown kept; of several fields, the one that cost the enemy most.
   3. A house summoned before the first host crossed, whose men fought on that service. Once they are home again the service is over, and it is not named.
   4. The articles of war, where men who follow them fought after the last courier could have brought them.

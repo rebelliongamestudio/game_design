@@ -4830,9 +4830,6 @@ msgstr "When it was over at {place}, {regiment} was still standing there, and th
 msgid "council.template.prepared_wall.any.0.text"
 msgstr "At {town} there was a wall in front of them, and there is a wall at {town} because you paid for one."
 
-msgid "council.template.prepared_wall_fell.any.0.text"
-msgstr "The wall you paid for did not save {town}. But they had to stop in front of it, and while they stood there they were nowhere else."
-
 msgid "council.template.promise_broken.any.0.text"
 msgstr "A promise has lapsed unkept. The court remembers that too."
 

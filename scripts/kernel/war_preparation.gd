@@ -5,12 +5,11 @@ extends RefCounted
 ## war the first counts, in the order of `of`. Read from what the state keeps (the records of its battles, the towns
 ## lost, the letters of its sieges); nothing is written. What the state no longer shows is not named.
 
-const WALL := "wall"            ## a wall the crown paid for, which a host came to: {town}
-const WALL_FELL := "wall_fell"  ## the same, and the town fell all the same: {town}
-const REGIMENT := "regiment"    ## one the crown raised held a field: {regiment, place}
-const COMPANY := "company"      ## a hired one did: {company, place}
-const HOUSE := "house"          ## a house called before the first host crossed fought: {house, place}
-const ARTICLES := "articles"    ## the articles of war stood, and were read to men who fought: {}
+const WALL := "wall"          ## a wall the crown paid for, which a host came to and whose town did not fall: {town}
+const REGIMENT := "regiment"  ## one the crown raised held a field: {regiment, place}
+const COMPANY := "company"    ## a hired one did: {company, place}
+const HOUSE := "house"        ## a house called before the first host crossed fought: {house, place}
+const ARTICLES := "articles"  ## the articles of war stood, and were read to men who fought: {}
 ## The article every version of them holds.
 const __ARTICLE := "obey_command"
 
@@ -79,17 +78,16 @@ static func __fights(repo: DataRepository, state: GameState, hosts: Array, came:
 	return out
 
 
-## One that kept its town before one that did not, each in the towns' code order.
+## The first, in the towns' code order, that a host came to and that kept its town. A wall that did not is not
+## named: a host waits as long before it storms an open town.
 static func __wall(state: GameState, hosts: Array, came: int, fights: Array[__Fight]) -> Named:
-	var fell := ""
 	for town in TownWalls.standing(state):
 		var since := maxi(state.town_walls[town].built, came)
-		if state.town_losses.any(func(loss: TownTake.Loss) -> bool:
-				return loss.town == town and loss.host in hosts and loss.day >= since):
-			fell = town if fell == "" else fell
-		elif __came_to(state, hosts, town, since, fights):
+		var fell := state.town_losses.any(func(loss: TownTake.Loss) -> bool:
+			return loss.town == town and loss.host in hosts and loss.day >= since)
+		if not fell and __came_to(state, hosts, town, since, fights):
 			return Named.new(WALL, {"town": town})
-	return Named.new(WALL_FELL, {"town": fell}) if fell != "" else null
+	return null
 
 
 ## Whether one of `hosts` lay before `town` or stormed it from the day `since`.

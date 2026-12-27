@@ -806,7 +806,6 @@ lesson_aid,,"Custom allows an aid on a few occasions, and once for each. Asked f
 lesson_dues_press,,"They have paid what they could, and they will remember being pressed. A house that thinks ill of you keeps back part of its dues, so if nothing else changes, the debt will grow again."
 lesson_dues_forgive,,"The debt is struck out, and they think better of you for it. A house that thinks ill of you keeps back part of its dues, so mind how this one regards you from now on."
 prepared_wall,,"At {town} there was a wall in front of them, and there is a wall at {town} because you paid for one."
-prepared_wall_fell,,"The wall you paid for did not save {town}. But they had to stop in front of it, and while they stood there they were nowhere else."
 prepared_regiment,,"When it was over at {place}, {regiment} was still standing there, and there was no such regiment until you raised it."
 prepared_company,,"{company} stood at {place} until it was over. They were paid to, and it was you who paid."
 prepared_house,,"House {house}'s men were there when it came to blows at {place}. That was your letter, and you sent it before anybody had crossed."

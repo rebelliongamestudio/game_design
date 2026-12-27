@@ -4604,9 +4604,6 @@ msgstr "{place}那一仗打完，{regiment}还站在那里。你下令招募之�
 msgid "council.template.prepared_wall.any.0.text"
 msgstr "他们到{town}的时候，迎面是一道城墙。那里有城墙，是因为你出钱修了一道。"
 
-msgid "council.template.prepared_wall_fell.any.0.text"
-msgstr "你出钱修的城墙没能保住{town}。可他们得先在墙外停下来，停在那里的日子，他们哪儿也去不了。"
-
 msgid "council.template.promise_broken.any.0.text"
 msgstr "一个承诺到期未履行。宫廷也会记住这件事。"
 
