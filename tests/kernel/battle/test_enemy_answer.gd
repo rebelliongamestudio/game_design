@@ -121,6 +121,63 @@ func test_he_draws_off_from_a_fight_he_would_not_take() -> void:
 	assert_eq(Msg.key_of(battle.side(_foes_side()).order.reason), "battle.reason.host_draws_off")
 
 
+## The fight he took with the units that met him: `more` of the crown's stand by to come up later.
+func _taken_on(more: int) -> Array:
+	_attacked()
+	var side := _foes_side()
+	var own := func(c: String) -> String: return BattleSystem.stance_of(s, c)
+	var met: Array = battle.side("def" if side == "att" else "att").units
+	for c: String in columns.slice(1):   # nobody he could call
+		Play.place(repo, s, c, camp - Vector2i(200000, 0), ArmySystem.ORDER_STANDBY)
+	repo.ai_doctrines["main"].engage_odds_permille = BattleRounds.odds_permille(
+		BattleRounds.side_power(repo, s, [columns[0]], own, true, met), BattleRounds.side_power(repo, s, met, own, false, [columns[0]]))
+	assert_true(EnemyAnswer.takes_fight(repo, s, battle, side), "a fight he would just take")
+	return Play.land_regiments(repo, 400).filter(func(c: String) -> bool: return not c in met).slice(0, more)
+
+
+func _come_up(codes: Array) -> void:
+	for i: int in codes.size():
+		Play.place(repo, s, codes[i], battle.at() + Vector2i(APART_M, 100 * (i + 1)), ArmySystem.ORDER_STANDBY)
+		Regiment.edit_of(s, codes[i]).morale = 90
+		assert_true(BattleContacts.join(repo, s, battle.id, codes[i], "def" if _foes_side() == "att" else "att"))
+	battle = s.battles[0]
+
+
+func test_he_does_not_give_up_a_fight_he_took_for_those_who_come_up_later() -> void:
+	var later := _taken_on(3)
+	s.day += 1
+	_come_up(later)
+	battle.ground.joined_day = s.absolute_day()
+	assert_true(EnemyAnswer.takes_fight(repo, s, battle, _foes_side()))
+	EnemyAi.step_day(repo, s)
+	assert_ne(s.battles[0].side(_foes_side()).order.kind, "retreat")
+
+
+func test_once_a_round_is_fought_he_weighs_all_who_stand_there() -> void:
+	var later := _taken_on(3)
+	s.day += 1
+	_come_up(later)
+	battle.ground.joined_day = s.absolute_day()
+	battle.rounds = 1
+	assert_false(EnemyAnswer.takes_fight(repo, s, battle, _foes_side()))
+	EnemyAi.step_day(repo, s)
+	assert_eq(s.battles[0].side(_foes_side()).order.kind, "retreat")
+
+
+func test_all_who_met_him_on_the_first_day_count() -> void:
+	_come_up(_taken_on(3))
+	assert_false(EnemyAnswer.takes_fight(repo, s, battle, _foes_side()))
+
+
+func test_when_those_who_met_him_are_gone_he_weighs_those_who_came() -> void:
+	var later := _taken_on(3)
+	var met: String = battle.side("def" if _foes_side() == "att" else "att").units[0]
+	s.day += 1
+	_come_up(later)
+	Regiment.edit_of(s, met).tie.battle_retreat = true
+	assert_false(EnemyAnswer.takes_fight(repo, s, battle, _foes_side()))
+
+
 func test_he_attacks_once_the_odds_are_his() -> void:
 	repo.ai_doctrines["main"].engage_odds_permille = 1001
 	_attacked()

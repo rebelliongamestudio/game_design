@@ -430,6 +430,7 @@ It answers as an army with a commander. Each morning the commander of a host wit
 
 - **If so** he calls those columns, the nearest first. They break camp, march, and join as they arrive, and when one breaks the next morning's look calls another.
 - **If not** he calls nobody and draws off, but not before the day on which the lines stand drawn up, so that the envoys ride first.
+- **Whom he weighs.** Until the first round is fought he counts only the units that met him on the day the battle began, as long as one of them stands: he means to strike before the crown's later units are up, and does not give up a fight he took because they have come. Once blows have fallen he weighs all who stand there.
 - **The host's work goes on**: at a town it besieges or holds the nearest columns stay, at least one and at least `garrison_permille` of its fit men. Afterwards the called go back to the target, the camp or the town.
 - A storm, a truce and the way home are not asked about.
 
