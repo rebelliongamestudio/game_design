@@ -1335,10 +1335,10 @@ func _process(_delta: float) -> void:
 			for order in _person_press:
 				(_root.battles.dossier.get_node(PersonOrders.BUTTONS[order]) as Button).pressed.emit()
 		# A march is given on a PAUSED clock: with --march3d
-		# the clock starts only once the order is in, as the player's play would.
+		# the clock starts only once the order is in (those of a selection are given one a frame), as the player's play would.
 		if _speed >= 0 and _march3d.x < 0.0 and _spy3d.is_empty():
 			_start_clock()
-	if _root != null and _frames == _march_at + _march_steps() + 4 and _speed >= 0 and _march3d.x >= 0.0 and _spy3d.is_empty():
+	if _root != null and _frames == _march_at + _march_steps() + (4 if _box3d.is_empty() else 60) and _speed >= 0 and _march3d.x >= 0.0 and _spy3d.is_empty():
 		_start_clock()
 	if _root != null and not _spy3d.is_empty():
 		_spy_step()
