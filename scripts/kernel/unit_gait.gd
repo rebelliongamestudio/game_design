@@ -150,7 +150,7 @@ static func run_bite(repo: DataRepository, state: GameState, code: String, base_
 
 
 ## Whether this substep runs: a saved run gait the unit can afford, paid now out
-## of `entry` (ArmyMarch.march_day_saved scales the step by run_step_m).
+## of `entry` (ArmyMarch.march_columns scales the step by run_step_m).
 static func pays_run(repo: DataRepository, state: GameState, code: String, entry: Regiment,
 		substeps: int) -> bool:
 	if entry.gait == null or entry.gait.mode != "run":

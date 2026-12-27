@@ -9,6 +9,7 @@ shader = ExtResource("1_ty26j")
 shader_parameter/water = Color(0.13, 0.27, 0.3, 1)
 shader_parameter/mouth_water = Color(0.17, 0.33, 0.36, 1)
 shader_parameter/sky = Color(0.6627451, 0.7490196, 0.8, 1)
+shader_parameter/sky_high = Color(0.18431373, 0.34509805, 0.47058824, 1)
 shader_parameter/ripples = ExtResource("2_m8pol")
 shader_parameter/ripple_m = 60.0
 shader_parameter/flow_m_s = 0.8

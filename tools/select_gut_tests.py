@@ -18,7 +18,7 @@ CATEGORIES = MANIFEST['categories']
 # Each suite's measured GUT seconds on a CI runner (tools/suite_times.py refreshes it).
 SUITE_TIMES = json.loads((ROOT / 'tests/suite_times.json').read_text())
 # The seconds of GUT one CI machine is given, more or less: its four Godots (TEST_PROCESSES) share them.
-MACHINE_SECONDS = 1400
+MACHINE_SECONDS = 1500
 
 
 def matches(path, patterns):
@@ -151,17 +151,40 @@ def suite_seconds(path):
     return SUITE_TIMES['suites'].get(path, SUITE_TIMES['default_seconds'])
 
 
-def batches(items, count, seconds=suite_seconds):
-    """Deal scripts, or whole categories, into `count` batches by measured time: longest first,
+def batches(items, count):
+    """Deal scripts into `count` batches by measured time: longest first,
     each to the batch with the least time so far (then the fewest items, then the lower
     index), so no batch is empty while items remain. Each batch
     keeps sorted order. Deterministic for given items and times."""
     loads, dealt = [0.0] * count, [[] for _ in range(count)]
-    for item in sorted(items, key=lambda i: (-seconds(i), i)):
+    for item in sorted(items, key=lambda i: (-suite_seconds(i), i)):
         i = min(range(count), key=lambda b: (loads[b], len(dealt[b]), b))
         dealt[i].append(item)
-        loads[i] += seconds(item)
+        loads[i] += suite_seconds(item)
     return [sorted(batch) for batch in dealt]
+
+
+def machines(names, groups):
+    """The CI jobs that run `names`. Their scripts stand in one row, category after category, and the row is cut into
+    stretches of equal time, one a machine: so all finish together, and each still runs few categories. A job
+    is called by them, and by which part of one it has where a cut went through it."""
+    row = [(name, path) for name in names for path in groups[name]]
+    owner = {path: name for name, path in reversed(row)}  # a script of two categories runs once
+    row = [(name, path) for name, path in row if owner[path] == name]
+    total = sum(suite_seconds(path) for _, path in row)
+    share = total / max(1, math.ceil(total / MACHINE_SECONDS)) or 1  # scripts of no time at all
+    stretches, before = {}, 0.0
+    for name, path in row:
+        middle = before + suite_seconds(path) / 2
+        stretches.setdefault(int(middle / share), {}).setdefault(name, []).append(path)
+        before += suite_seconds(path)
+    parts = {name: [i for i, stretch in stretches.items() if name in stretch] for name in names}
+
+    def called(name, i):
+        return name if len(parts[name]) == 1 else f'{name} {parts[name].index(i) + 1}/{len(parts[name])}'
+    return [{'name': ', '.join(called(name, i) for name in stretch),
+             'scope': ' '.join(f'--test {path}' for paths in stretch.values() for path in paths)}
+            for i, stretch in stretches.items()]
 
 
 def changed_paths(base, cwd=ROOT):
@@ -175,12 +198,7 @@ def result(categories, groups):
         groups = {**groups, SOURCE_SCAN: source_scans(groups)}
     names = sorted(name for name in categories if groups[name])
     files = sorted({path for name in names for path in groups[name]})
-    # A CI machine runs whole categories and is called by them; small ones share a machine.
-    seconds = {name: sum(map(suite_seconds, groups[name])) for name in names}
-    machines = min(len(names), max(1, math.ceil(sum(seconds.values()) / MACHINE_SECONDS)))
-    jobs = [{'name': ', '.join(batch), 'scope': ' '.join(f'--category {name}' for name in batch)}
-            for batch in (batches(names, machines, seconds.get) if names else [])]
-    return {'categories': names, 'files': files, 'matrix': {'include': jobs}, 'run_gut': bool(files)}
+    return {'categories': names, 'files': files, 'matrix': {'include': machines(names, groups)}, 'run_gut': bool(files)}
 
 
 def select(paths, groups, include=()):
@@ -288,9 +306,8 @@ def main():
         with args.github_output.open('a') as output:
             output.write(f"run-gut={str(chosen['run_gut']).lower()}\n")
             output.write(f"matrix={json.dumps(chosen['matrix'])}\n")
-            groups[SOURCE_SCAN] = source_scans(groups)
             for job in chosen['matrix']['include']:
-                times = [suite_seconds(path) for name in job['name'].split(', ') for path in groups[name]]
+                times = [suite_seconds(path) for path in job['scope'].split()[1::2]]
                 print(f"GUT {job['name']}: {sum(times):.0f} s of tests, the longest file {max(times):.0f} s", file=sys.stderr)
             output.write(f"tool-tests={str(chosen.get('tool_tests', False)).lower()}\n")
     print(json.dumps(chosen) if args.format == 'json' else '\n'.join(chosen['files']))

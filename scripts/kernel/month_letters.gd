@@ -231,7 +231,7 @@ static func __fewest_days(rows: Array) -> int:
 
 
 ## What is wrong with a regiment's food, one of MARSHAL_MATTERS, or "": nothing left, or under
-## army_supply_low_days in hand (ArmyStores.hunger_day takes morale for both); its line stopped; or it stands where no town feeds it, on no line, with less than
+## army_supply_low_days in hand (ArmyStores.hunger_day takes morale for both, unless its ration is brought); its line stopped; or it stands where no town feeds it, on no line, with less than
 ## lasts to the next report.
 static func __trouble_of(repo: DataRepository, state: GameState, row: Dictionary) -> String:
 	var code := String(row["code"])
