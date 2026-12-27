@@ -91,7 +91,7 @@ const SUBJECTS: Dictionary[String, Array] = {
 	# orders and their checks
 	"orders": [
 		"ActionSystem", "ActionValidators", "ArmyAbreast", "AuditWriter", "CharacterTools", "CourierArrivals",
-		"SuggestionGenerator", "WarDrafts", "WarFront",
+		"SuggestionGenerator", "SupplyRelief", "WarDrafts", "WarFront",
 	],
 	# the letters written for the king
 	"letters": [
