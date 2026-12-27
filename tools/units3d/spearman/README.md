@@ -17,9 +17,15 @@ Tripo sends 38 closed parts, 5.3 million triangles, with the mail modelled ring 
 1. `high(root)`: copies of the parts at 1.8 m, feet on the ground.
 2. `surface()`: one new closed skin a group of parts (`GROUPS`: helmet, head, coat, each arm, hand, leg, knee plate and shoe), smoothed, and cut where no ray from outside can reach. The parts meet in ragged cuts and the rings shatter under a collapse, so the collapse runs on these skins and not on Tripo's mesh.
 3. `reduce()`: each skin collapsed to its own budget in halves, its needles turned, shaded from its skin, and audited against it (the decimation skill's gate: slivers, deviation, flipped faces, parts lost). The mail under the skirt is a band built on the rings' outer reach.
-4. `unwrap()`, then `bake(folder, names)` a few groups a call, then `group_map(folder)`: colour, roughness, metal and normal of Tripo's parts on the new skin, each group lit only by its own parts, 4096.
-5. Outside Blender, `python3 tools/units3d/spearman/man_maps.py <folder>` writes `body_{base,mr,normal}.png`: gaps filled, and every texel given the metal and roughness of its material. Tripo marks cloth, leather and skin about a tenth metal and the mail a third; the script prints each material's values before and after.
+4. `unwrap()`, then `bake(folder, names)` a few groups a call, then `group_map(folder)`: colour, roughness and metal of Tripo's parts on the new skin, and the normal of their shape, each group lit only by its own parts, 4096.
+5. Outside Blender, `python3 tools/units3d/spearman/man_maps.py <folder>` writes `body_{base,mr,normal}.png`. Its header says what each material gets: steel as one sheet a piece, the mail as iron rings with dark gaps, a nap on the wool, grain on the leather, and the metal and roughness of each. It prints each material's values before and after.
 6. `dress(folder)` puts the finished maps on the groups to look at them.
+
+What Tripo's model cannot be trusted for, each found by looking at the result under a lit sky and not under flat grey light, where none of it shows:
+
+- Its atlas is thousands of patches a few centimetres wide, and its normal and roughness maps give each patch a level of its own: tiles on every plate. The normal is baked from the parts' shape alone, and only the fine variation of roughness is kept.
+- Its plates are coarse quads that its own normals make round. `high()` keeps those normals; a weld through bmesh drops them and the bake comes out faceted. The knee plates are hard quads even so, and take their normal from the skin (`SKIN_SHAPE`).
+- It paints the mail under the skirt white and red, and marks all mail a third metal.
 
 The straps behind the knees are part of the knee plates' skins: painted on the hose they baked to grey patches. The work file and the maps stay local, in `assets/3D/model_wip/blender_output/units/spearman/`.
 

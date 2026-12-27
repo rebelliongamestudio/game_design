@@ -31,6 +31,7 @@ GROUPS = {
 }
 HEM = 2                                  # the mail under the skirt: a band, not a remesh
 ONTO = {"coat": (31, 32, 34), "hem": (HEM,)}   # small parts baked onto a group
+SKIN_SHAPE = ("plate_r", "plate_l")      # Tripo models these as coarse hard quads: their normal is baked from the skin
 FINER = {"head": 1.5, "hand_r": 1.15, "hand_l": 1.15, "helmet": 1.15}                  # more texture than their area
 HIDDEN_FROM, HIDDEN_PATCH = 0.03, 0.003  # a hidden face lies this far (m) from any seen one, in a patch this big (m2)
 
@@ -78,7 +79,8 @@ def decikit():
 
 
 def high(root):
-    """Copies of the received parts, welded, at the man's size and on the ground: `hi_NN`."""
+    """Copies of the received parts at the man's size and on the ground: `hi_NN`. Their own normals are kept:
+    Tripo's plates are coarse quads that only its normals make round, and a bake from a rebuilt mesh is faceted."""
     c = _collection("man_high", True)
     parts = [o for o in root.children_recursive if o.type == "MESH"]
     zs = [(o.matrix_world @ Vector(b)).z for o in parts for b in o.bound_box]
@@ -88,11 +90,6 @@ def high(root):
         me = o.data.copy()
         me.transform(m @ o.matrix_world)
         c.objects.link(bpy.data.objects.new(f"hi_{int(o.name.split('_')[-1].split('.')[0]):02d}", me))
-        bm = bmesh.new()
-        bm.from_mesh(me)
-        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
-        bm.to_mesh(me)
-        bm.free()
     return len(parts)
 
 
@@ -141,6 +138,7 @@ def surface():
         bm = bmesh.new()
         for i in parts:
             bm.from_mesh(bpy.data.objects[f"hi_{i:02d}"].data)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
         if name == "leg_r":
             _knee_core(bm)
         me = bpy.data.meshes.new("tmp")
@@ -360,7 +358,9 @@ def _show(images, kind):
 
 
 def bake(maps, names=None, size=4096, kinds=("base", "rough", "metal", "hit", "normal")):
-    """Bake each group from its own parts alone, no margin (the maps' maker widens them): `man_<kind>.png`."""
+    """Bake each group from its own parts alone, no margin (the maps' maker widens them): `man_<kind>.png`.
+    The normal is the parts' shape alone. Tripo's atlas is thousands of patches a few centimetres wide, and its
+    normal and roughness maps give each patch a level of its own, which shows as tiles on a plate."""
     s = _scene()
     s.render.engine = "CYCLES"
     s.cycles.samples, s.cycles.use_denoising = 1, False
@@ -372,8 +372,10 @@ def bake(maps, names=None, size=4096, kinds=("base", "rough", "metal", "hit", "n
     src["rough"].colorspace_settings.name = src["metal"].colorspace_settings.name = "Non-Color"
     plain = next(m for m in bpy.data.materials if m.use_nodes and any(n.type == "TEX_IMAGE" and n.image == src["base"] for n in m.node_tree.nodes)
                  and not m.name.startswith("man_"))
-    hi, lo = bpy.data.collections["man_high"], bpy.data.collections["man_low"]
-    hi.hide_viewport = hi.hide_render = lo.hide_render = False
+    hi, lo, skin = (bpy.data.collections[n] for n in ("man_high", "man_low", "man_skin"))
+    hi.hide_viewport = hi.hide_render = lo.hide_render = skin.hide_viewport = skin.hide_render = False
+    for o in skin.objects:
+        o.hide_render = True
     target = bpy.data.materials.get("man_target") or bpy.data.materials.new("man_target")
     target.use_nodes = True
     node = next((n for n in target.node_tree.nodes if n.type == "TEX_IMAGE"), None) or target.node_tree.nodes.new("ShaderNodeTexImage")
@@ -388,11 +390,12 @@ def bake(maps, names=None, size=4096, kinds=("base", "rough", "metal", "hit", "n
         o.data.materials.clear()
         o.data.materials.append(target)
         parts = [bpy.data.objects[f"hi_{i:02d}"] for i in GROUPS.get(g, ((),))[0] + ONTO.get(g, ())]
-        _only(o)
-        for p in parts:
-            p.hide_render = False
-            p.select_set(True)
         for kind in kinds:
+            sources = [bpy.data.objects["rm_" + g]] if kind == "normal" and g in SKIN_SHAPE else parts
+            _only(o)
+            for p in sources:
+                p.hide_render = False
+                p.select_set(True)
             name = "man_" + kind
             img = bpy.data.images.get(name)
             if img is None:
@@ -400,22 +403,23 @@ def bake(maps, names=None, size=4096, kinds=("base", "rough", "metal", "hit", "n
                 img.generated_color = (0, 0, 0, 0)
                 img.colorspace_settings.name = "sRGB" if kind == "base" else "Non-Color"
             node.image = img
-            mat = plain if kind == "normal" else _show(src, kind)
-            for p in parts:
+            mat = _show(src, "shape") if kind == "normal" else _show(src, kind)
+            for p in sources:
                 p.data.materials.clear()
                 p.data.materials.append(mat)
             s.cycles.samples = 4 if kind == "normal" else 1
             bpy.ops.object.bake(type="NORMAL" if kind == "normal" else "EMIT")
-        for p in parts:
-            p.data.materials.clear()
-            p.data.materials.append(plain)
-            p.hide_render = True
+            for p in sources:
+                p.data.materials.clear()
+                if p in parts:
+                    p.data.materials.append(plain)
+                p.hide_render = True
         done.append(g)
     for kind in kinds:
         img = bpy.data.images["man_" + kind]
         img.filepath_raw, img.file_format = f"{maps}/man_{kind}.png", "PNG"
         img.save()
-    hi.hide_viewport = hi.hide_render = True
+    hi.hide_viewport = hi.hide_render = skin.hide_viewport = skin.hide_render = True
     return done
 
 
