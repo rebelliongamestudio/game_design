@@ -137,6 +137,7 @@ func _ready() -> void:
 	# column shows its own content.
 	_close_panel()
 	set_process(false)
+	__read_later.from_next = true   # a regiment's card weighs it against every other: not in the frame a day ends in
 	session.on(&"revision", __read_when_free)
 
 
