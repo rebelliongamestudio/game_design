@@ -54,7 +54,7 @@ static func raise(session: Session, arm: String, suffix: String) -> String:
 
 
 ## Stands every host of the pack at its camp today, whatever its camp_day, so a stage has every arm to fight.
-static func __all_hosts(session: Session) -> void:
+static func all_hosts(session: Session) -> void:
 	session.fixture(func(st: GameState) -> void:
 		for host in session.kernel.data.raid_hosts:
 			if not st.ai_hosts.has(host.host_code):
@@ -72,7 +72,7 @@ static func stage(session: Session, arm: String, foe_arm := "", skip := 0, apart
 		if not ArmyRoute.is_naval(session.kernel.data, session.kernel.state, code) and (arm == "" or code.ends_with("_" + arm)):
 			ours.append(code)
 	ours.sort()
-	__all_hosts(session)
+	all_hosts(session)
 	var foes := session.kernel.state.foes.keys().filter(func(c: String) -> bool: return foe_arm == "" or c.ends_with("_" + foe_arm))
 	foes.sort()
 	if apart_km > 1:  # the strongest of each: neither commander turns away from the other
@@ -207,7 +207,7 @@ static func _fits(session: Session, at: Vector2i, foe_at: Vector2i) -> bool:
 ## siege's assault is fought and the militia stands in its battle. Returns the
 ## militia's code ("" none).
 static func stage_militia(session: Session, fight := false) -> String:
-	__all_hosts(session)
+	all_hosts(session)
 	var repo: DataRepository = session.kernel.data
 	var s: GameState = session.kernel.state
 	var main := ""

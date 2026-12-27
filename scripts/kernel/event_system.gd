@@ -19,8 +19,8 @@ func roll(state: GameState) -> PendingEvent:
 	# chains first: due scheduled events fire regardless of the random roll.
 	var due := __take_due(state, unheard != null)
 	if due != null:
-		if __fire_due(due, state) != null and unheard != null:
-			EventState.edit_of(state).schedule(unheard.event_id, state.tick, unheard.note)
+		if __fire_due(due, state) != null:
+			__put_off(unheard, state)
 		return state.pending_event
 	if unheard != null:
 		return unheard
@@ -41,6 +41,22 @@ func withdraw_settled(state: GameState) -> void:
 	var waits := PendingEvent.id_of(state.pending_event)
 	if waits != "" and not is_story(data, waits) and __scene_of(waits, state) == "":
 		state.pending_event = null
+
+
+## Opens `event_id` now, whatever its month and its trigger (DevOrders); null when none of its answers
+## can be given. An event that waited opens again in its turn.
+func open(event_id: String, state: GameState) -> PendingEvent:
+	var unheard := state.pending_event
+	var opened := _fire(event_id, state)
+	if opened != null:
+		__put_off(unheard, state)
+	return opened
+
+
+## An event that another took the place of, on the queue again; null for none.
+func __put_off(unheard: PendingEvent, state: GameState) -> void:
+	if unheard != null:
+		EventState.edit_of(state).schedule(unheard.event_id, state.tick, unheard.note)
 
 
 ## Whether `event_id` is a beat of the main story (StoryEvent.is_story).

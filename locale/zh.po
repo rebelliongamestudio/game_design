@@ -16735,6 +16735,9 @@ msgstr "休战中"
 msgid "dev.mode.withdraw"
 msgstr "正在回师"
 
+msgid "dev.panel.treasury"
+msgstr "国库现有 {gold} 金"
+
 msgid "dev.person.mind"
 msgstr "实情：忠诚 {loyalty}，野心 {ambition}。"
 
@@ -16746,6 +16749,24 @@ msgstr "{manor}庄园"
 
 msgid "dev.place.town"
 msgstr "{town}"
+
+msgid "dev.reason.gold"
+msgstr "开发模式"
+
+msgid "dev.refused.month_past"
+msgstr "那个月份已经到了"
+
+msgid "dev.refused.no_answers"
+msgstr "{code}：现在没有可选的答复"
+
+msgid "dev.refused.no_event"
+msgstr "没有事件 {code}"
+
+msgid "dev.refused.no_reign"
+msgstr "统治尚未开始"
+
+msgid "dev.refused.off"
+msgstr "只在开发模式打开时可用"
 
 msgid "dev.regiment.no_word"
 msgstr "它上一场战斗的消息还没有送到你这里。"
@@ -21485,6 +21506,18 @@ msgstr "{tactic}：人数不是整数"
 msgid "siege.refused.too_many"
 msgstr "计划 {planned} 人，手头只有 {men} 人"
 
+msgid "siege.role.main"
+msgstr "主力"
+
+msgid "siege.role.raider"
+msgstr "劫掠"
+
+msgid "siege.role.rebel"
+msgstr "叛"
+
+msgid "siege.role.reserve"
+msgstr "后备"
+
 msgid "siege.royal_army"
 msgstr "{player_realm}的王家军队"
 
@@ -21804,6 +21837,9 @@ msgstr "人物档案 — {name}"
 
 msgid "ui.dossier.whispers"
 msgstr "花费 {gold} 金。王室正统性增加 {legitimacy}，密探总管的人会留意有谁在议论你。"
+
+msgid "ui.fps.cost"
+msgstr "{frame} 毫秒，脚本 {scripts} 毫秒\n绘制 {calls} 次，图元 {thousands} 千"
 
 msgid "ui.info.chaplain"
 msgstr "宫廷神父"
@@ -22911,6 +22947,30 @@ msgstr "因何而动"
 
 msgid "ui.scene.panels.country_panel.head.title.text"
 msgstr "王国"
+
+msgid "ui.scene.panels.dev_tools.col.eventlabel.text"
+msgstr "剧情事件"
+
+msgid "ui.scene.panels.dev_tools.col.give.text"
+msgstr "给"
+
+msgid "ui.scene.panels.dev_tools.col.goldlabel.text"
+msgstr "给国库的金"
+
+msgid "ui.scene.panels.dev_tools.col.monthlabel.text"
+msgstr "推进到"
+
+msgid "ui.scene.panels.dev_tools.col.open.text"
+msgstr "打开"
+
+msgid "ui.scene.panels.dev_tools.col.run.text"
+msgstr "推进"
+
+msgid "ui.scene.panels.dev_tools.col.run.tooltip_text"
+msgstr "事件一律选第一个答复，战斗由指挥官决定。再按一次，到月底就停。"
+
+msgid "ui.scene.panels.dev_tools.col.title.text"
+msgstr "开发模式"
 
 msgid "ui.scene.panels.law_row.grouptitle.text"
 msgstr "战场行为"
