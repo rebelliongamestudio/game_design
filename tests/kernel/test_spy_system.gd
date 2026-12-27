@@ -111,7 +111,30 @@ func test_the_column_and_the_facts() -> void:
 	assert_eq(Words.text(repo, s, good.fact("holder").told()), "House " + MapManors.owner_of(repo, s, f))
 	var bad := SpySystem.report(repo, s, _at(f), 200, 300)
 	assert_eq(bad.column, "rumour")
-	assert_eq(Words.text(repo, s, bad.fact("holder").told()), "unclear", "below spy_text_threshold")
+	for key in ["holder", "stance", "wealth"]:
+		assert_eq(bad.fact(key).told(), good.fact(key).told(), key + " is known to the whole country, however poor the spy")
+
+
+## A report on a town begins with its works, whatever the spy, and says of them, of the stance and of the
+## wealth what the town's card says.
+func test_a_report_on_a_town_begins_with_its_works_and_agrees_with_its_card() -> void:
+	var s := SuiteData.campaign(repo, 7)
+	var told := {}
+	var cells := MapEconomy.burg_cells(repo)
+	for code: String in cells:
+		if SpySystem.town_at(repo, cells[code]) != code or MapManors.province_of(repo, cells[code], s) in MapManors.controlled_provinces(repo, s):
+			continue
+		var works := TownWalls.works_of(repo, s, code)
+		if told.has(works):
+			continue
+		var letter := SpySystem.report(repo, s, _at(cells[code]), 50, -300)
+		assert_eq(letter.facts[0].key, "works", code)
+		told[works] = Words.fact_line(repo, s, letter.facts[0])
+		var card := MapCards.burg_card(repo, s, code)
+		for known in card.estimates:
+			if known.code in ["stance", "wealth"] and letter.fact(known.code) != null:
+				assert_eq(letter.fact(known.code).told(), known.text, "%s: %s" % [code, known.code])
+	assert_eq(told, {"town": "Defences: open", "walls": "Defences: walls", "citadel": "Defences: citadel"})
 
 
 func test_troops_near_the_point_split_own_and_foreign() -> void:

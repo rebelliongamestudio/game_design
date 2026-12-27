@@ -259,7 +259,7 @@ func test_the_page_says_and_offers_what_asking_for_each_does() -> void:
 	var letter := __letter()
 	var page := MissiveBoard.Page.new(repo, StateTx.trial(s), letter)
 	assert_eq([page.whole, page.facts.size(), page.orders], [false, 1, []], "what was written stands at once")
-	while not page.step(repo, s):
+	while not page.work(repo, s):
 		assert_eq(page.orders, [], "and the rest comes together")
 	assert_eq(page.facts.map(func(f: Missive.Fact) -> String: return Words.fact_line(repo, s, f)), __said(letter))
 	assert_eq(page.orders.map(func(o: OrderOffer) -> Dictionary: return o.to_dict()),

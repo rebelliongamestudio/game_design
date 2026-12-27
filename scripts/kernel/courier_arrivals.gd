@@ -51,11 +51,13 @@ static func ride_one(repo: DataRepository, state: GameState, c: Courier, today: 
 		return false
 	if CourierSystem.lost_his_unit(repo, state, c):
 		__lapse_warrants(repo, state, c, Msg.make("army.warrant.target_lost"))
+		OrderLetters.undelivered(state, c.target, c.issued, OrderLetters.asked_of(repo, state, c), Msg.make("letter.receipt.gone"))
 		events.append(CourierSystem.event_of("lost", c))
 		return false
 	c.days += 1
 	if c.days > int(repo.bal("courier_max_days")):
 		__lapse_warrants(repo, state, c, Msg.make("army.warrant.deadline_passed"))
+		OrderLetters.undelivered(state, c.target, c.issued, OrderLetters.asked_of(repo, state, c), Msg.make("letter.receipt.never_found"))
 		events.append(CourierSystem.spy_placed(repo, state, c, CourierSystem.event_of("fuse", c)))
 		return false
 	CourierSystem.aim_anew(repo, state, c)
@@ -92,8 +94,9 @@ static func ride_ahead(repo: DataRepository, state: GameState, c: Courier) -> Ah
 
 ## His orders take effect in the sequence they were given — each unless the
 ## column already obeys a NEWER one of its sort (a higher courier id), in
-## which case that one is set aside. A courier who reached the column files
-## ONE receipt naming them all; a supply order riding to its town files none
+## which case that one is set aside. What the column answers is one receipt with
+## all of them, and one with what the others answer who had the same order that
+## day (OrderLetters.file); a supply order riding to its town files none
 ## (the supply dispatch tells of it). His event is "delivered" when any order
 ## was; a supply point that set its wagons rolling adds `supply` (SupplyLines'
 ## set_out events, the day's dispatch). When none could be obeyed any more it adds `why`, the
@@ -110,6 +113,7 @@ static func deliver(repo: DataRepository, state: GameState, c: Courier) -> Dicti
 		HouseSummons.arrive(repo, state, (c.first() as CourierOrder.Summons).house)
 		return CourierSystem.event_of("delivered", c)
 	var said: Array = []
+	var asked := OrderLetters.asked_of(repo, state, c)
 	var type := Delivery.STALE
 	var delivered := false
 	var rolling: Array = []
@@ -125,8 +129,8 @@ static func deliver(repo: DataRepository, state: GameState, c: Courier) -> Dicti
 		ev["why"] = said.back()
 	if not rolling.is_empty():
 		ev["supply"] = rolling
-	if c.to_town() == "" and said.any(func(t: Variant) -> bool: return not Msg.is_ok(t)):
-		MissiveLog.add(repo, state, OrderLetters.receipt(repo, state, c.target, said))
+	if c.to_town() == "":
+		OrderLetters.file(repo, state, c.target, c.issued, asked, said, delivered)
 	return ev
 
 
@@ -163,9 +167,10 @@ static func deliver_local(repo: DataRepository, state: GameState, code: String, 
 		SupplyLines.order_set(state, code, supply.town, supply.rate, by_hand.id)
 	var sent := Sent.new()
 	sent.order_id = by_hand.id
+	by_hand.orders = [order]
+	var asked := OrderLetters.asked_of(repo, state, by_hand)
 	sent.obeyed = deliver_one(repo, state, by_hand, order, true)
-	if not Msg.is_ok(sent.obeyed.said):
-		MissiveLog.add(repo, state, OrderLetters.receipt(repo, state, code, [sent.obeyed.said]))
+	OrderLetters.file(repo, state, code, state.absolute_day(), asked, [sent.obeyed.said], sent.obeyed.type == Delivery.DELIVERED)
 	return sent
 
 
@@ -173,7 +178,7 @@ static func deliver_local(repo: DataRepository, state: GameState, code: String, 
 static func deliver_one(repo: DataRepository, state: GameState, c: Courier, order: CourierOrder, local := false) -> Delivery:
 	if order is CourierOrder.Warrant:
 		return __deliver_warrant(repo, state, c, order)
-	if order is CourierOrder.SiegePlan or order is CourierOrder.Assault:
+	if order is CourierOrder.SiegePlan or order is CourierOrder.Assault or order is CourierOrder.Terms:
 		return __deliver_siege(repo, state, c, order)
 	if order is CourierOrder.Supply or order is CourierOrder.Carry:
 		var supplied := SupplyLines.deliver(repo, state, c, order)
@@ -216,8 +221,11 @@ static func deliver_one(repo: DataRepository, state: GameState, c: Courier, orde
 ## An order for the king's siege, given to the commander there.
 static func __deliver_siege(repo: DataRepository, state: GameState, c: Courier, order: CourierOrder) -> Delivery:
 	var plan := order as CourierOrder.SiegePlan
+	var terms := order as CourierOrder.Terms
 	var why: Dictionary
-	if plan == null:
+	if terms != null:
+		why = SiegeOrders.take_terms(repo, state, terms.town, c.target, terms.offer)
+	elif plan == null:
 		why = SiegeOrders.take_assault(repo, state, (order as CourierOrder.Assault).town, c.target)
 	else:
 		var rec := Siege.at_town(state, plan.town)

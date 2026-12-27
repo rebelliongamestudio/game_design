@@ -2,19 +2,20 @@ extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 const Policies := preload("res://tools/balance/chapter0_policies.gd")
 ## Explicit opt-in: whole reigns played with no screen to the chapter's last month, each
-## council answered by a policy: all three stories have ended by then, and not all of them
-## before the second year is out (docs/design/PROLOGUE_ACTS.md §5.2). In every month each line
+## council answered by a policy: all three stories have ended by then, but for the brother's while his
+## war is still being fought, and not all of them before the second year is out (docs/design/PROLOGUE_ACTS.md §5.2). In every month each line
 ## of the CHRONICLE is true of the realm, and says nothing the king has not been told.
 
 const LAST_MONTH := 36
+const LAST_OF_THE_WAR := 40
 
 
-## Month by month, without the days between: no host crosses in such a reign.
+## Month by month, without the days between.
 func test_every_reign_has_three_endings_by_the_last_month() -> void:
 	for reign: Array in [["first", 42], ["last", 43], ["gentle", 44], ["random7", 45]]:
 		var player := Policies.new(SuiteData.repo())
 		player.start(reign[1])
-		while player.state().tick < LAST_MONTH and player.play_month() != null:
+		while __goes_on(player) and player.play_month() != null:
 			player.answer_council(reign[0])
 			__true(player, str(reign))
 			if player.state().tick <= 24:
@@ -26,7 +27,7 @@ func test_every_reign_has_three_endings_by_the_last_month() -> void:
 func test_a_reign_through_the_war_has_three_endings() -> void:
 	var player := Policies.new(SuiteData.loaded())
 	player.start(44)
-	while player.state().tick < LAST_MONTH:
+	while __goes_on(player):
 		var day := player.play_day()
 		if day.status != Progress.COMPLETE:
 			fail_test("stopped on day %d: %s" % [player.state().absolute_day(), day.error])
@@ -37,9 +38,21 @@ func test_a_reign_through_the_war_has_three_endings() -> void:
 	__ended(player, "gentle, day by day")
 
 
+## Whether the reign has months left to play: past the last one, only the brother's war keeps his story open.
+func __goes_on(player: Policies) -> bool:
+	var state := player.state()
+	if state.tick < LAST_MONTH:
+		return true
+	for arc: String in state.arcs:
+		if ChapterArcs.outcome_of(state, arc) == "":
+			assert_true(arc == "half_brother" and TriggerDsl.evaluate("revolt=half_brother:open", state, player.repo),
+				"%s in month %d" % [arc, state.tick])
+	return state.tick < LAST_OF_THE_WAR and not ChapterArcs.over(player.repo, state)
+
+
 func __ended(player: Policies, reign: String) -> void:
 	var state := player.state()
-	assert_eq(state.tick, LAST_MONTH, reign)
+	assert_between(state.tick, LAST_MONTH, LAST_OF_THE_WAR, reign)
 	assert_true(ChapterArcs.over(player.repo, state), "%s: %s" % [reign, StateRecord.save_table(state.arcs)])
 	gut.p("%s: %s" % [reign, state.arcs.keys().map(func(arc: String) -> String: return arc + " " + ChapterArcs.outcome_of(state, arc))])
 

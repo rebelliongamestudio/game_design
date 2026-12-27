@@ -9,7 +9,11 @@ extends RefCounted
 const KIND := "siege"
 ## The events that make a letter, in the order it tells them.
 const TOLD: Array[String] = ["siege_ours_begin", "siege_ours_breached", "siege_ours_ladders", "siege_ours_repulsed",
-	"siege_ours_taken", "siege_ours_lifted", "siege_ours_liberated"]
+	"siege_ours_terms_refused", "siege_ours_terms_agreed", "siege_ours_terms_off", "siege_ours_taken", "siege_ours_lifted", "siege_ours_liberated"]
+
+## A town taken on terms, by how its garrison left it.
+const OPENED: Dictionary[String, String] = {SiegeOffer.ARMED: "letter.siege.taken_terms_armed",
+	SiegeOffer.UNARMED: "letter.siege.taken_terms_unarmed", SiegeOffer.CAPTIVE: "letter.siege.taken_terms_captive"}
 
 
 ## Writes the letters of the day's siege `events`, a letter a town, towns in code order.
@@ -31,7 +35,7 @@ static func offers(repo: DataRepository, state: GameState, letter: Missive) -> A
 	var out: Array[OrderOffer] = []
 	var town := letter.subject.code
 	var rec := SiegeOrders.of(repo, state, town)
-	if rec != null and SiegeStorm.possible(repo, state, rec):
+	if rec != null and not rec.has_agreed() and SiegeStorm.possible(repo, state, rec):
 		var why := SiegeOrders.storm_refusal(repo, state, town)
 		out.append(OrderOffer.make("SIEGE_ASSAULT", {"town": town},
 			Msg.make("letter.order.storm_town", {"town": town}) if Msg.is_ok(why) else why))
@@ -96,8 +100,16 @@ static func __event_lines(e: Dictionary) -> Array:
 			return [Msg.make("letter.siege.ladders", {"town": town})]
 		"siege_ours_repulsed":
 			return [Msg.make("letter.siege.repulsed_ladders" if e["ladders"] else "letter.siege.repulsed", {"town": town})]
+		"siege_ours_terms_refused":
+			return [Msg.make("letter.siege.terms_refused", {"town": town, "reason": e["reason"]})]
+		"siege_ours_terms_off":
+			return [Msg.make("letter.siege.terms_off", {"town": town, "reason": e["reason"]})]
+		"siege_ours_terms_agreed":
+			# gates that open the same day are told as the town taken
+			return [Msg.make("letter.siege.terms_agreed", {"town": town, "days": int(e["days"])})] if int(e["days"]) > 0 else []
 		"siege_ours_taken":
-			var lines: Array = [Msg.make("letter.siege.yielded" if e.has("yielded") else "letter.siege.taken", {"town": town, "days": int(e["days"])})]
+			var how: String = OPENED[e["terms"]] if e.has("terms") else "letter.siege.yielded" if e.has("yielded") else "letter.siege.taken"
+			var lines: Array = [Msg.make(how, {"town": town, "days": int(e["days"])})]
 			if int(e["sack"]) > 0:
 				lines.append(Msg.make("letter.siege.sacked", {"town": town, "goods": int(e["sack"])}))
 			return lines
@@ -158,6 +170,9 @@ static func camp_lines(repo: DataRepository, state: GameState, rec: Siege) -> Ar
 	if not SiegeTactics.ladders_ready(repo, state, rec) and (days > 0 or rec.ladders > 0):
 		lines.append(Msg.make("letter.siege.ladders_days" if days > 0 else "letter.siege.ladders_part",
 			{"percent": SiegeTactics.ladders_percent(repo, state, rec), "days": days}))
+	if rec.has_agreed():
+		lines.append(Msg.make("letter.siege.truce", {"town": rec.town, "days": maxi(rec.terms.falls_on - state.absolute_day(), 0)}))
+		return lines
 	var odds := odds_words("letter.siege.odds", SiegeStorm.known_odds(repo, state, id))
 	if not Msg.is_ok(odds):
 		lines.append(odds)

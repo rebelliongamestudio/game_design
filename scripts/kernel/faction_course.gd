@@ -200,6 +200,12 @@ static func depose(repo: DataRepository, state: GameState, faction: String, reas
 	return true
 
 
+## Whether `event_id` is the scene in which a faction takes up arms.
+static func opens_war(repo: DataRepository, event_id: String) -> bool:
+	return repo.faction_beats.any(func(beat: FactionBeat) -> bool:
+		return beat.stage == OPEN_REVOLT and repo.branch_opens(beat.branch, event_id))
+
+
 ## The scene that the faction brings of a war the king has lost today, by its event; "" on any other day. It
 ## waits neither for the month's council nor for a beat brought before it.
 static func bring_defeat(repo: DataRepository, state: GameState) -> String:
@@ -292,6 +298,8 @@ static func __tell(repo: DataRepository, state: GameState, faction: String, news
 		return
 	f.told = f.stage
 	var letter := RealmLetters.faction_stage(repo, state, faction)
+	if RevoltReport.is_open(state, faction):
+		letter.facts.append_array(RevoltReport.facts(repo, state))
 	letter.facts.append_array(news)
 	MissiveLog.add(repo, state, letter)
 

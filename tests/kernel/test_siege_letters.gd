@@ -120,6 +120,9 @@ func test_each_end_has_its_own_words() -> void:
 	for case: Array in [
 			[_event("taken", {"days": 12, "sack": 0}), "siege_taken", ["letter.siege.taken"]],
 			[_event("taken", {"days": 12, "sack": 40}), "siege_taken", ["letter.siege.taken", "letter.siege.sacked"]],
+			[_event("taken", {"days": 12, "sack": 0, "terms": "unarmed"}), "siege_taken", ["letter.siege.taken_terms_unarmed"]],
+			[_event("terms_agreed", {"days": 10, "garrison": "armed", "reason": ""}), "siege_camp", ["letter.siege.terms_agreed"]],
+			[_event("terms_refused", {"days": 0, "garrison": "armed", "reason": Msg.make("siege.terms.no.walls")}), "siege_camp", ["letter.siege.terms_refused"]],
 			[_event("taken", {"days": 12, "sack": 0, "yielded": 1}), "siege_taken", ["letter.siege.yielded"]],
 			[_event("lifted", {"why": "recalled"}), "siege_lifted", ["letter.siege.lifted_recalled"]],
 			[_event("lifted", {"why": "lost"}), "siege_lifted", ["letter.siege.lifted_over"]],

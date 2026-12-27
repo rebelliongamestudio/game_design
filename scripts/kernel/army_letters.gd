@@ -23,7 +23,6 @@ const OF_PLACES: Dictionary[String, String] = {"town_dry": "town", "town_low": "
 ## The message that names a town, a province or a regiment in a title.
 const NAMES: Dictionary[String, String] = {"town": "words.town", "province": "words.province",
 	"regiment": "words.regiment"}
-const MOST_NAMES := 3  ## named in a title; of more, the first two and how many follow
 
 
 ## Writes a day's supply events (SupplyLines) and conduct events (ArmyConduct) to the king.
@@ -65,12 +64,7 @@ static func title(of: Array) -> Dictionary:
 		var name := Msg.make(NAMES[kind], {kind: one.get_slice("@", 1)})
 		if not name in names:
 			names.append(name)
-	var who: Variant = names[0]
-	if names.size() > MOST_NAMES:
-		who = Msg.make("letter.supply.and_more", {"items": names.slice(0, 2), "count": names.size() - 2})
-	elif names.size() > 1:
-		who = Msg.make("words.and", {"items": names.slice(0, -1), "last": names.back()})
-	return Msg.make(__title_key(String(of[0]).get_slice("@", 0)), {"who": who})
+	return Msg.make(__title_key(String(of[0]).get_slice("@", 0)), {"who": Msg.short_list(names)})
 
 
 ## Where the letter leads on the map: the first place it is about, else its first regiment.

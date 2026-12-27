@@ -11,7 +11,7 @@ var stage := ""
 var part := ""
 var order := 0
 var requires := ""     ## TriggerDsl, and only of what the king knows
-var figures_of := ""   ## an outcome of the arc whose rule's figures the text names; "" for none
+var figures_of := ""   ## an outcome of the arc whose rule's figures the text names, or `revolt` (Chronicle); "" for none
 var text := ""
 
 

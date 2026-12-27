@@ -64,8 +64,9 @@ func _garrison(scenario: String) -> Array:
 
 ## Sets the repository up for `scenario` BEFORE its campaign is made (every
 ## run of it shares the data): STRONG walls the chosen town and holds the
-## host's plan. Returns the town.
+## host's plan. The towns are stormed, not asked for terms. Returns the town.
 func _prepare(scenario: String) -> String:
+	Play.no_terms(repo)
 	var town := _chosen_town()
 	if scenario == "weak":
 		SuiteData.only_tier(repo, "defender_routed")

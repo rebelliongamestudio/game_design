@@ -1,0 +1,4 @@
+garrison,demand,food_permille,breach_opens,morale,notes
+armed,350,500,1,-1,"SiegeTerms.weigh: how the garrison leaves a town that opens its gates on terms. It hears of it once its food is at food_permille of what a town of its works holds (siege_tactics.csv stores_days) or less, or, where breach_opens is 1, once its walls are broken (an open town has none); then it accepts from `demand` points on (balance.csv siege_terms_*). morale: what is left to those who leave so, -1 for no change *(tune)*. armed: they march to their nearest town with their arms"
+unarmed,500,500,1,20,"without their arms: they reach their nearest town with little heart, and find arms again as it comes back"
+captive,650,150,0,-1,"all of them are the besieger's prisoners: only a town that is nearly starving hears of it"

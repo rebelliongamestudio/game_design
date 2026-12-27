@@ -88,3 +88,22 @@ func test_too_many_men_cannot_be_sent() -> void:
 	_spin("ladders").value = 200
 	assert_true((_block().get_node("%Divide") as Button).disabled, "all of them blockade already")
 	assert_ne((_block().get_node("%SiegeQuote") as Label).text, "")
+
+
+func test_terms_are_offered_as_the_clauses_stand() -> void:
+	panel.open_for(siege.near)
+	assert_false((_block().get_node("%Terms") as Control).visible, "the men's work first")
+	(_block().get_node("%OpenTerms") as Button).pressed.emit()
+	assert_true((_block().get_node("%Terms") as Control).visible)
+	assert_false((_block().get_node("%Works") as Control).visible, "one in place of the other")
+	var garrison := _block().get_node("%Terms").get_node("%Garrison") as OptionButton
+	assert_eq(garrison.item_count, SiegeOffer.GARRISON.size())
+	garrison.select(SiegeOffer.GARRISON.find(SiegeOffer.UNARMED))
+	garrison.item_selected.emit(garrison.selected)
+	panel.refresh()
+	assert_eq(garrison.get_selected_metadata(), SiegeOffer.UNARMED, "kept while it is not sent")
+	var offer := _block().get_node("%Terms").get_node("%OfferTerms") as Button
+	assert_false(offer.disabled, offer.tooltip_text)
+	offer.pressed.emit()
+	await wait_process_frames(3)
+	assert_eq(Siege.at_town(session.kernel.state, siege.town).terms.garrison, SiegeOffer.UNARMED)

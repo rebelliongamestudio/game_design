@@ -5,7 +5,7 @@ extends RefCounted
 
 
 ## A letter as the king opens it. What it takes long to work out, the towns that can take over from a low one and
-## the supply orders, comes a `step` at a time; till then `facts` are what was written, and `orders` none.
+## the supply orders, comes a little at a time (`work`); till then `facts` are what was written, and `orders` none.
 class Page:
 	extends RefCounted
 	var facts: Array[Missive.Fact] = []
@@ -16,7 +16,7 @@ class Page:
 	var __reading: SupplyReading
 
 	## `then` is the state a letter on supplies is read from until the page is whole: a copy (`StateTx.trial`) for
-	## whoever lets days pass between its steps.
+	## whoever lets days pass between its turns.
 	func _init(repo: DataRepository, then: GameState, m: Missive) -> void:
 		if m.supply != null:
 			facts = m.facts.duplicate()
@@ -26,7 +26,7 @@ class Page:
 			orders = MissiveBoard.orders_of(repo, then, m)
 
 	## Does a little more; true when the page is whole. Its orders are checked against `state` as it is then.
-	func step(repo: DataRepository, state: GameState) -> bool:
+	func work(repo: DataRepository, state: GameState) -> bool:
 		if __reading != null and __reading.step():
 			facts.append_array(__reading.facts)
 			orders = __reading.orders
@@ -37,7 +37,7 @@ class Page:
 	## The page in one go.
 	static func of(repo: DataRepository, state: GameState, m: Missive) -> Page:
 		var out := Page.new(repo, state, m)
-		while not out.step(repo, state):
+		while not out.work(repo, state):
 			pass
 		return out
 
@@ -70,9 +70,12 @@ static func orders_of(repo: DataRepository, state: GameState, m: Missive) -> Arr
 
 
 ## What a letter says, its facts as the screens show them: the letter's own, but for the page of a
-## bond that stands, whose figures are the realm's now (Bond.facts), and with a supply letter's the towns that
-## can take over from one that runs low (SupplyReading).
+## bond that stands, whose figures are the realm's now (Bond.facts), with a supply letter's the towns that
+## can take over from one that runs low (SupplyReading), and with a receipt's the regiments that its
+## order still rides to (OrderLetters.riding).
 static func facts_of(repo: DataRepository, state: GameState, m: Missive) -> Array[Missive.Fact]:
 	if m.bond != null:
 		return Bond.facts(repo, state, m.bond)
+	if m.kind in MissiveLog.RECEIPT_KINDS:
+		return m.facts + OrderLetters.riding(repo, state, m)
 	return m.facts if m.supply == null else Page.of(repo, state, m).facts

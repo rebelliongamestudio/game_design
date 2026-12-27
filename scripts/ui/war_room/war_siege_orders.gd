@@ -1,8 +1,9 @@
 class_name WarSiegeOrders
 extends VBoxContainer
 ## The siege's block on the docked folio of a unit that lies before an enemy town (SiegePage): how it
-## stands, the men's work with a figure each and what it buys, and the three orders, to divide the men
-## so, to storm and to lift the siege. What the player has set but not sent is kept while the days go by.
+## stands, the men's work with a figure each and what it buys, the orders to divide the men so, to storm
+## and to lift the siege; in place of the work, on a click, the terms for the town (WarSiegeTerms). What the
+## player has set but not sent is kept while the days go by.
 ## Its look is scenes/war_room/war_siege_orders.tscn.
 
 ## This view's session: the nearest provider above it (Session.of).
@@ -18,6 +19,9 @@ var session: Session
 @onready var _storm: Button = %Storm
 @onready var _lift: Button = %Lift
 @onready var _quote: Label = %SiegeQuote
+@onready var _buttons: HFlowContainer = %SiegeButtons
+@onready var _open_terms: Button = %OpenTerms
+@onready var _terms: WarSiegeTerms = %Terms
 
 var _town := ""
 var _shown: Array = []                    # the words last laid
@@ -33,6 +37,8 @@ func _ready() -> void:
 	_divide.pressed.connect(func() -> void: __send(__plan()))
 	_storm.pressed.connect(func() -> void: __send(SiegePage.storm_quote(__data(), __state(), _town)))
 	_lift.pressed.connect(func() -> void: __send(SiegePage.lift_quote(__data(), __state(), _town)))
+	_open_terms.pressed.connect(__turn.bind(true))
+	_terms.closed.connect(__turn.bind(false))
 
 
 func __data() -> DataRepository:
@@ -56,7 +62,9 @@ func show_for(code: String) -> bool:
 	var page := SiegePage.of(__data(), __state(), code)
 	var town := page.town if page != null else ""
 	if town != _town:
+		__turn(false)
 		_set.clear()
+		_terms.clear()
 	_town = town
 	visible = page != null
 	if page == null:
@@ -64,7 +72,7 @@ func show_for(code: String) -> bool:
 		_shown = []
 		return was_shown
 	__lay(page)
-	var now := [_title.text, _stands.text, _riding.text]
+	var now := [_title.text, _stands.text, _riding.text, _terms.said()]
 	var moved := now != _shown
 	_shown = now
 	return moved
@@ -83,7 +91,18 @@ func __lay(page: SiegePage) -> void:
 		var men := row.get_node("Men") as SpinBox
 		men.max_value = page.men
 		men.set_value_no_signal(_set.get(work.tactic, work.men))
+	_open_terms.disabled = page.terms.is_empty()   # a town that has agreed is offered nothing more
+	if _open_terms.disabled:
+		__turn(false)
+	_terms.lay(page)
 	__price()
+
+
+## Shows the terms, or the men's work.
+func __turn(to_terms: bool) -> void:
+	_terms.visible = to_terms
+	for part: Control in [_works, _idle, _buttons, _quote]:
+		part.visible = not to_terms
 
 
 ## The row of the `i`-th work, made once.
@@ -138,17 +157,29 @@ func __price() -> void:
 
 
 func __offer(button: Button, quote: SiegePage.Quote) -> void:
+	show_quote(session, button, quote)
+
+
+## `button` as `quote` leaves it: what it costs, or why it cannot be pressed, is its tooltip.
+static func show_quote(on: Session, button: Button, quote: SiegePage.Quote) -> void:
 	button.disabled = not Msg.is_ok(quote.reason)
-	button.tooltip_text = __words(quote.reason) if button.disabled else WarFolioPanel.cost_words(session, quote)
+	button.tooltip_text = Words.text(on.kernel.data, on.kernel.state, quote.reason) if button.disabled \
+		else WarFolioPanel.cost_words(on, quote)
 
 
-func __send(quote: SiegePage.Quote) -> void:
-	var why: Variant = quote.reason
+## Gives the orders of `quote`, one after another; Msg.ok(), or why the first that failed was refused.
+static func give(on: Session, quote: SiegePage.Quote) -> Dictionary:
+	var why: Dictionary = quote.reason
 	for request in quote.requests:
 		if not Msg.is_ok(why):
 			break
-		var outcome: OrderOutcome = await session.ask(&"try_execute", [request])
+		var outcome: OrderOutcome = await on.ask(&"try_execute", [request])
 		why = outcome.error
+	return why
+
+
+func __send(quote: SiegePage.Quote) -> void:
+	var why: Dictionary = await give(session, quote)
 	if not Msg.is_ok(why):
 		_quote.text = __words(why)
 		return
