@@ -82,6 +82,15 @@ func show_entry(code: String) -> void:
 			if art.get_width() < %Picture.custom_minimum_size.x else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	__point_at(entry.see)
 	(%PageScroll as ScrollContainer).scroll_vertical = 0
+	__bring_up.call_deferred(__rows[code])   # once the list has its places
+
+
+## Scrolls the list until `line` stands in it, in its middle when it did not.
+func __bring_up(line: Button) -> void:
+	var list: ScrollContainer = %ListScroll
+	var under := line.position.y - list.scroll_vertical
+	if line.visible and (under < 0.0 or under + line.size.y > list.size.y - UiPalette.data().bal("ui_card_scroll_fade_px")):
+		list.scroll_vertical = int(line.position.y - list.size.y / 2.0)
 
 
 ## The entry `code`, or null.

@@ -4,6 +4,7 @@
 [ext_resource type="StyleBox" uid="uid://v3vusure1mms" path="res://assets/2D/ui/panels/styles/leather_info.tres" id="2_leather"]
 [ext_resource type="StyleBox" uid="uid://llar7yyxc7o7" path="res://assets/2D/ui/war_table/styles/folio_page.tres" id="3_page"]
 [ext_resource type="StyleBox" path="res://assets/2D/ui/panels/styles/ledger_search.tres" id="4_search"]
+[ext_resource type="Script" uid="uid://d2hqhn80nix8s" path="res://scripts/ui/scroll_fade.gd" id="5_fade"]
 
 [node name="BooksScreen" type="Control" unique_id=1133929356]
 editor_description = "THE BOOKS: GameShell toggles it from the BOOKS tab. It never holds the clock. Its root and Dim let clicks through, and the frame stops short of the top bar and the bottom bar, so both stay usable while it is open. The list and the page are filled by BooksScreen."
@@ -79,6 +80,7 @@ placeholder_text = "Find…"
 clear_button_enabled = true
 
 [node name="ListScroll" type="ScrollContainer" parent="Frame/Col/Body/Index" unique_id=1437288503]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
@@ -234,3 +236,20 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 6
+
+[node name="ListFade" type="Control" parent="." node_paths=PackedStringArray("scroll")]
+editor_description = "Says that the list goes on below."
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("5_fade")
+scroll = NodePath("../Frame/Col/Body/Index/ListScroll")
+
+[node name="PageFade" type="Control" parent="." node_paths=PackedStringArray("scroll")]
+editor_description = "Says that the page goes on below."
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("5_fade")
+scroll = NodePath("../Frame/Col/Body/Page/PageScroll")
+metadata/paper_ground = Color(0.9137255, 0.8627451, 0.7529412, 1)
