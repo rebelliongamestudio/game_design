@@ -50,6 +50,7 @@ var _left_key: Array = []   # [order, figures, arms] the left page was last laid
 var _apart := false         # the figure shows the kit taken apart, not the drill
 var _fly: Tween
 var _full := false
+var __docked_y := 0.0   # where the scene stands the docked page
 var _brief: Dictionary = {}   # the docked page last laid
 var _task_shown: Array = []   # what was last laid in %TaskOrders, worded
 
@@ -60,6 +61,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	visible = false
+	__docked_y = (%Docket as Control).position.y
 	%Close.pressed.connect(close)
 	%DockClose.pressed.connect(close)
 	%Enlarge.pressed.connect(set_full.bind(false))   # the held-up book's − lays it back

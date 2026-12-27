@@ -25,13 +25,16 @@ static func route(repo: DataRepository, state: GameState, events: Array) -> void
 		__send(repo, state, town, news[town])
 
 
-## The orders a letter offers as the siege stands now: to storm the town, while there is a way in.
+## The orders a letter offers as the siege stands now: to storm the town, while there is a way in. Once that
+## is ordered it says so in the order's place, and when it arrives.
 static func offers(repo: DataRepository, state: GameState, letter: Missive) -> Array[OrderOffer]:
 	var out: Array[OrderOffer] = []
 	var town := letter.subject.code
 	var rec := SiegeOrders.of(repo, state, town)
 	if rec != null and SiegeStorm.possible(repo, state, rec):
-		out.append(OrderOffer.make("SIEGE_ASSAULT", {"town": town}, Msg.make("letter.order.storm_town", {"town": town})))
+		var why := SiegeOrders.storm_refusal(repo, state, town)
+		out.append(OrderOffer.make("SIEGE_ASSAULT", {"town": town},
+			Msg.make("letter.order.storm_town", {"town": town}) if Msg.is_ok(why) else why))
 	return out
 
 
@@ -128,7 +131,7 @@ static func camp_lines(repo: DataRepository, state: GameState, rec: Siege) -> Ar
 		Msg.make("letter.siege.ways", {"town": rec.town, "closed": rec.closed_ways(), "ways": rec.entries.size()}),
 		SiegeTactics.walls_word(repo, state, rec), __camp_state(repo, state, id)]
 	var cost := engines_a_day(repo, SiegeTactics.men_for(repo, state, id, "engines"))
-	if cost > 0:
+	if cost > 0 and TownWalls.is_fortified(repo, state, rec.town) and TownMilitia.works_rule(repo, state, rec.town).engine_damage > 0:
 		lines.append(Msg.make("letter.siege.engines_cost", {"gold": cost}))
 	var days := SiegeTactics.ladders_days(repo, state, rec, SiegeTactics.men_for(repo, state, id, "ladders"))
 	if not SiegeTactics.ladders_ready(repo, state, rec) and (days > 0 or rec.ladders > 0):

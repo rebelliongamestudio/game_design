@@ -70,6 +70,19 @@ func test_it_says_how_the_besiegers_are_and_what_the_engines_cost() -> void:
 	assert_eq(SiegeLetters.engines_a_day(siege.repo, 300), roundi(300.0 * siege.repo.bal("siege_engine_gold") / siege.repo.bal("siege_engine_man_days")))
 
 
+## No engine harms a citadel, so none is built or paid for before one.
+func test_no_engines_cost_is_told_before_a_citadel() -> void:
+	siege = CrownSiege.new("citadel")
+	siege.state.king_state.x_m -= 36000
+	siege.besiege([siege.near, siege.far])
+	siege.until_open()
+	Siege.edit_of(siege.state, Siege.of_town(siege.state, siege.town)).alloc = {"engines": 300}
+	var told := SiegeLetters.camp_lines(siege.repo, siege.state, Siege.of_town(siege.state, siege.town)).map(
+		func(m: Dictionary) -> String: return Msg.key_of(m))
+	assert_has(told, "letter.siege.camp_state")
+	assert_does_not_have(told, "letter.siege.engines_cost")
+
+
 func test_a_hosts_change_of_mode_is_no_letter_of_ours() -> void:
 	var before := _letters().size()
 	SiegeLetters.route(siege.repo, siege.state, [{"type": "host_mode", "host": "main", "mode": HostMind.MODE_WITHDRAW, "why": "", "day": 1}])

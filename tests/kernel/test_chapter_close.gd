@@ -19,6 +19,8 @@ const VALLEY := {"fed": "c0_40vf", "co_opted": "c0_40vg", "suppressed": "c0_40vs
 const WEST := {"border_lost|held": "c0_40wl", "border_lost|": "c0_40wr", "border_burned|": "c0_40wb",
 	"spears_turned|": "c0_40wt", "spears_never_came|": "c0_40wn"}
 const NORTH := {"north_acknowledged": "c0_40np", "emperor_answered": "c0_40ne", "letter_unanswered": "c0_40ns"}
+## The Protector's page for a close that comes after the winter (test_close_after_war.gd opens it).
+const NORTH_LATE := "c0_40npw"
 
 var data: DataRepository
 var s: GameState
@@ -83,7 +85,7 @@ func test_one_council_reads_the_five_pages_in_order() -> void:
 ## Pages that can stand in one close share no sentence, in either language; nor does a page
 ## with the line its answer brings.
 func test_no_sentence_is_said_twice() -> void:
-	var pages: Array[Array] = [ACT_ONE.values(), BROTHER.values(), VALLEY.values(), WEST.values(), NORTH.values()]
+	var pages: Array[Array] = [ACT_ONE.values(), BROTHER.values(), VALLEY.values(), WEST.values(), NORTH.values() + [NORTH_LATE]]
 	for lang: String in ["", "zh"]:
 		var scenes: Dictionary = data.event_scenes if lang == "" else StorySource.load_all_scenes(StorySource.locale_root(lang))
 		var said := {}   # sentence -> the page it stands on

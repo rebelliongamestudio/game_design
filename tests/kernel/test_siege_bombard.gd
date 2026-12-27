@@ -2,8 +2,8 @@ extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")
 ## What the works give in the assault (SiegeTactics.bombard, BattleStrength town:works): the engines men build
-## engines for gold, the bombard men crew them and the guns, each crewed engine
-## knocks bombard_damage off the walls a day, the defenders mend them, a built
+## engines for gold, the bombard men crew them and the guns, each crewed one
+## knocks its damage off the walls a day, the defenders mend them, a built
 ## engine wears out, and at siege_breach_integrity a section is down. In a town
 ## battle the defenders' works count as much as the walls still stand.
 
@@ -16,9 +16,9 @@ func before_each() -> void:
 
 ## --- helpers ----------------------------------------------------------------
 
-## A walled raider town besieged by one crown unit of 300 fit men with no guns,
-## its defenders trimmed to `defenders` fit men in all: {s, town, id, code, def}.
-func _walled(defenders: int) -> Dictionary:
+## A raider town of `works` besieged by one crown unit of 300 fit men with no guns, or by the one with
+## the most guns, whole, its defenders trimmed to `defenders` fit men in all: {s, town, id, code, def}.
+func _walled(defenders: int, works := "walls", guns := false) -> Dictionary:
 	var s := SuiteData.campaign(repo, 7)
 	repo = SuiteData.no_clearance(repo)
 	var raider := repo.resolve_realm("raider_realm")
@@ -26,19 +26,22 @@ func _walled(defenders: int) -> Dictionary:
 	towns.sort()
 	var town := ""
 	for t: String in towns:
-		if MapOwnership.town_holder(repo, s, t) == raider and TownWalls.works_of(repo, s, t) == "walls":
+		if MapOwnership.town_holder(repo, s, t) == raider and TownWalls.works_of(repo, s, t) == works:
 			town = t
 			break
-	assert_ne(town, "", "a walled raider town")
+	assert_ne(town, "", "a raider town of these works")
 	var code := ""
 	for c: String in Play.land_regiments(repo, 300):
-		if Units.row(repo, c).artillery == 0:
+		if guns and Units.row(repo, c).artillery > (Units.row(repo, code).artillery if code != "" else 0):
+			code = c
+		elif not guns and Units.row(repo, c).artillery == 0:
 			code = c
 			break
-	assert_ne(code, "", "a crown unit with no guns")
+	assert_ne(code, "", "a crown unit with guns, or with none")
 	Play.place(repo, s, code, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 	var id := SiegeOpening.open_units(repo, s, town, repo.resolve_realm("player_realm"), [code], "task_test")
-	_trim(s, code, 300)
+	if not guns:
+		_trim(s, code, 300)
 	var def: Array = ArmyGround.defenders_of(repo, s, town)
 	assert_false(def.is_empty(), "the town has defenders (its militia)")
 	_trim(s, def[0], defenders)
@@ -71,9 +74,11 @@ func _treasury(s: GameState) -> int:
 ## --- the data ----------------------------------------------------------------
 
 func test_the_rates_are_data() -> void:
-	assert_eq(repo.siege_tactics["town"].bombard_damage, 0, "an open town has no works to batter")
-	assert_eq(repo.siege_tactics["walls"].bombard_damage, 40)
-	assert_eq(repo.siege_tactics["citadel"].bombard_damage, 25, "a citadel's is smaller")
+	var rates := func(works: String) -> Array: return [repo.siege_tactics[works].gun_damage, repo.siege_tactics[works].engine_damage]
+	assert_eq(rates.call("town"), [0, 0], "an open town has no works to batter")
+	assert_eq(rates.call("walls"), [40, 40])
+	assert_eq(rates.call("citadel"), [25, 0], "a citadel stands guns better, and engines do it no harm")
+	assert_eq(int(repo.bal("siege_guns_at_once")), 10)
 	for key: String in ["siege_engine_man_days", "siege_engine_gold", "siege_engine_crew",
 			"siege_repair_per_100_men", "siege_engine_wear_days", "siege_breach_integrity"]:
 		assert_true(int(repo.bal(key)) > 0, key)
@@ -83,12 +88,12 @@ func test_the_rates_are_data() -> void:
 
 func test_batter_against_repair() -> void:
 	# walls 40 a crewed engine, 200 defenders would mend 20 a day
-	assert_eq(SiegeTactics.batter(1000, 0, 40, 20), 1000, "never above 1000")
-	assert_eq(SiegeTactics.batter(1000, 1, 40, 20), 980, "1000 − 40 + 20")
-	assert_eq(SiegeTactics.batter(940, 2, 40, 20), 880, "940 − 80 + 20")
-	assert_eq(SiegeTactics.batter(760, 3, 40, 20), 660, "760 − 120 + 20")
-	assert_eq(SiegeTactics.batter(100, 3, 40, 20), 0, "never below 0, and no repair at 0")
-	assert_eq(SiegeTactics.batter(0, 0, 40, 20), 0, "rubble is not mended")
+	assert_eq(SiegeTactics.batter(1000, 0, 20), 1000, "never above 1000")
+	assert_eq(SiegeTactics.batter(1000, 40, 20), 980, "1000 − 40 + 20")
+	assert_eq(SiegeTactics.batter(940, 80, 20), 880, "940 − 80 + 20")
+	assert_eq(SiegeTactics.batter(760, 120, 20), 660, "760 − 120 + 20")
+	assert_eq(SiegeTactics.batter(100, 120, 20), 0, "never below 0, and no repair at 0")
+	assert_eq(SiegeTactics.batter(0, 0, 20), 0, "rubble is not mended")
 
 
 func test_engines_against_repair_day_by_day_to_a_breach() -> void:
@@ -173,6 +178,52 @@ func test_a_built_engine_wears_out() -> void:
 	assert_eq(rec.engine_wear, 0, "the count restarts")
 	var last: Siege.Line = rec.history.back()
 	assert_eq(last.kind, "engine_worn")
+
+
+## However many guns and men are there, siege_guns_at_once of them fire; engines need none of that room.
+func test_at_most_ten_guns_fire_at_once() -> void:
+	var f := _walled(0, "walls", true)
+	var s: GameState = f["s"]
+	var id: String = f["id"]
+	var men := SiegeTactics.pool(repo, s, id)
+	var ready := SiegeTactics.battery(repo, s, s.sieges[id], 0)
+	assert_gt(ready.present, 10, "more guns than find room")
+	assert_eq([ready.guns, ready.manned(men), ready.harm(men)], [10, 10, 400], "ten guns at 40 each")
+	assert_eq(ready.harm(199), 360, "nine crews of 20 men")
+	ready = SiegeTactics.battery(repo, s, s.sieges[id], 2)
+	assert_eq([ready.manned(240), ready.engines_manned(240), ready.harm(240)], [12, 2, 480], "two engines beside them")
+	SiegeTactics.allocate(repo, s, id, {"bombard": men})
+	SiegeTactics.bombard(repo, s, id)
+	assert_eq(s.sieges[id].integrity, 600, "1000 − 10 × 40, and nobody mends")
+	assert_eq(s.sieges[id].engine_wear, 0, "guns never wear")
+
+
+## Before a citadel no engine is built or paid for, and one that stands there from before does nothing.
+func test_engines_do_a_citadel_no_harm() -> void:
+	var f := _walled(0, "citadel")
+	var s: GameState = f["s"]
+	var id: String = f["id"]
+	WorldLedger.apply(repo, s, "metrics.treasury", 1000.0, "test purse", "test")
+	var gold := _treasury(s)
+	Siege.edit_of(s, id).bombarded(3, 0, 0, 1000, false)
+	SiegeTactics.allocate(repo, s, id, {"engines": 200, "bombard": 100})
+	for i in 3:
+		SiegeTactics.bombard(repo, s, id)
+	var rec: Siege = s.sieges[id]
+	assert_eq([rec.integrity, rec.engines_built, rec.engine_work, rec.engine_wear], [1000, 3, 0, 0])
+	assert_eq(_treasury(s), gold, "no gold spent")
+
+
+func test_guns_break_a_citadel() -> void:
+	var f := _walled(0, "citadel", true)
+	var s: GameState = f["s"]
+	var id: String = f["id"]
+	SiegeTactics.allocate(repo, s, id, {"bombard": 200})
+	var days := 0
+	while not s.sieges[id].breach and days < 10:
+		SiegeTactics.bombard(repo, s, id)
+		days += 1
+	assert_eq([days, s.sieges[id].integrity], [4, 0], "ten guns at 25 each: 750, 500, 250, 0")
 
 
 func test_an_open_town_is_not_bombarded() -> void:

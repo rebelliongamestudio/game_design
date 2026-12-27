@@ -43,7 +43,19 @@ static func plan_refusal(repo: DataRepository, state: GameState, town: String, a
 	return Msg.ok() if Msg.is_blank(why) else why as Dictionary
 
 
-## Why the town cannot be ordered stormed now; Msg.ok() when it can.
+## Why the king cannot send the order to storm `town` now: what keeps the town from being stormed, or
+## the same order still on the road; Msg.ok() when he can.
+static func storm_refusal(repo: DataRepository, state: GameState, town: String) -> Dictionary:
+	var why := assault_refusal(repo, state, town)
+	if not Msg.is_ok(why):
+		return why
+	for courier in state.couriers:
+		if courier.orders.any(func(order: CourierOrder) -> bool: return order is CourierOrder.Assault and order.town == town):
+			return Msg.make("order.refused.siege_storm_rides", {"town": town, "days": maxi(CourierSystem.days_left(repo, state, courier), 1)})
+	return Msg.ok()
+
+
+## Why the town cannot be stormed on an order that is there; Msg.ok() when it can.
 static func assault_refusal(repo: DataRepository, state: GameState, town: String) -> Dictionary:
 	var rec := of(repo, state, town)
 	if rec == null:
