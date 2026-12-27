@@ -106,30 +106,42 @@ def _grip_values(side, name, roll=0.0):
     return out
 
 
+def _slid(rig, side, vals, slide):
+    """The grip `vals` with the gear moved `slide` metres back through the fist along its own long axis, which the
+    socket bone carries."""
+    sock = rig.data.bones["cc_weapon" + side]
+    q = Quaternion([vals[('pose.bones["cc_weapon%s"].rotation_quaternion' % side, i)] for i in range(4)])
+    gear = bpy.data.objects[GEAR[side]]
+    seat = (sock.matrix_local.inverted() @ rig.matrix_world.inverted() @ _rest_world(rig, gear)).to_3x3()
+    move = q.to_matrix() @ seat @ Vector((0, 0, -slide))
+    out = dict(vals)
+    for i in range(3):
+        out[('pose.bones["cc_weapon%s"].location' % side, i)] += move[i]
+    return out
+
+
 def grip(act, side, name, roll=0.0, slide=0.0):
     """Give `act` a grip from its first frame to its last. `roll`: degrees the pavise hand is turned about the grip
     bar (0 the forearm square to the board, 60 well down along it). `slide`: metres the fist holds the spear nearer
-    its point than the spear's origin."""
+    its point than the spear's origin. Either may be a list, a value a frame: the hand then shifts on the gear
+    through the clip."""
     rig = bpy.data.objects["rig"]
-    vals = _grip_values(side, name, roll)
     f0, f1 = map(int, act.frame_range)
+    moving = isinstance(roll, (list, tuple)) or isinstance(slide, (list, tuple))
+    frames = list(range(f0, f1 + 1)) if moving else [f0, f1]
+    at = lambda v, f: v[f - f0] if isinstance(v, (list, tuple)) else v
+    per = [_slid(rig, side, _grip_values(side, name, at(roll, f)), at(slide, f)) for f in frames]
     bag = next(cb for l in act.layers for s in l.strips for cb in s.channelbags)
-    for fc in [fc for fc in bag.fcurves if (fc.data_path, fc.array_index) in vals]:
+    for fc in [fc for fc in bag.fcurves if (fc.data_path, fc.array_index) in per[0]]:
         bag.fcurves.remove(fc)
-    if slide:
-        # the gear moves back through the fist along its own long axis, which the socket bone carries
-        sock = rig.data.bones["cc_weapon" + side]
-        q = Quaternion([vals[('pose.bones["cc_weapon%s"].rotation_quaternion' % side, i)] for i in range(4)])
-        gear = bpy.data.objects[GEAR[side]]
-        seat = (sock.matrix_local.inverted() @ rig.matrix_world.inverted() @ _rest_world(rig, gear)).to_3x3()
-        move = q.to_matrix() @ seat @ Vector((0, 0, -slide))
-        for i in range(3):
-            vals[('pose.bones["cc_weapon%s"].location' % side, i)] += move[i]
-    for (path, i), v in vals.items():
+    for path, i in per[0]:
         fc = bag.fcurves.new(path, index=i, group_name=path.split('"')[1])
-        fc.keyframe_points.insert(f0, v)
-        fc.keyframe_points.insert(f1, v)
-    return len(vals)
+        fc.keyframe_points.add(len(frames))
+        fc.keyframe_points.foreach_set("co", [c for f, vals in zip(frames, per) for c in (f, vals[(path, i)])])
+        for kp in fc.keyframe_points:
+            kp.interpolation = "LINEAR"
+        fc.update()
+    return len(per[0])
 
 
 def _rest_world(rig, gear):
@@ -171,9 +183,10 @@ def _aim(rig, name, rot, f):
     bpy.context.view_layer.update()
 
 
-def _reach(rig, side, target, pole):
+def _reach(rig, side, target, pole, swing=0.0):
     """The hand, elbow and wrist that hold the gear at the world matrix `target`, and what it costs the wrist:
-    (hand matrix, elbow, wrist, metres short, degrees bent, degrees twisted)."""
+    (hand matrix, elbow, wrist, metres short, degrees bent, degrees twisted). `swing`: degrees the elbow is swung
+    about the line from shoulder to wrist, + out to the side and up."""
     pb, to_rig = rig.pose.bones, rig.matrix_world.inverted()
     sock, hand, gear = pb["cc_weapon" + side], pb["hand" + side], bpy.data.objects[GEAR[side]]
     on_socket = sock.matrix.inverted() @ to_rig @ gear.matrix_world
@@ -186,6 +199,7 @@ def _reach(rig, side, target, pole):
     d = max(min(far, 0.999 * (A["l1"] + A["l2"])), abs(A["l1"] - A["l2"]) + 1e-4)
     ca = (A["l1"] ** 2 + d * d - A["l2"] ** 2) / (2 * A["l1"] * d)
     v = to_rig.to_3x3() @ Vector(pole)
+    v = Quaternion(u, math.radians(swing if side == ".l" else -swing)) @ v
     v = (v - u * v.dot(u)).normalized()
     E = S + (u * ca + v * math.sqrt(max(0.0, 1 - ca * ca))) * A["l1"]
     wrist = S + u * d
@@ -198,17 +212,34 @@ def _reach(rig, side, target, pole):
     return H, E, wrist, far - d, bend, twist
 
 
-def place(rig, side, target, f, pole=None):
-    """Key side `side`'s arm so that its gear stands at the world matrix `target` on frame f."""
+def _swing(rig, side, target, pole, state):
+    """The swing of the elbow that costs the wrist least, near the last frame's: an elbow lifted out to the side
+    untwists the forearm, and is itself a cost."""
+    def cost(sw):
+        _H, _E, _w, short, bend, twist = _reach(rig, side, target, pole, sw)
+        return bend ** 2 + 0.35 * twist ** 2 + 0.15 * sw ** 2 + 0.4 * (sw - state.get("swing" + side, sw)) ** 2 + 4e4 * short
+    best = min(range(-40, 81, 10), key=cost)
+    lo, mid, hi = cost(best - 5), cost(best), cost(best + 5)
+    curve = lo - 2 * mid + hi
+    return best + (max(-5.0, min(5.0, 2.5 * (lo - hi) / curve)) if curve > 1e-6 else 0.0)    # the low point of the curve through the three
+
+
+def place(rig, side, target, f, pole=None, state=None):
+    """Key side `side`'s arm so that its gear stands at the world matrix `target` on frame f. With a `state` the
+    elbow may swing (_swing()), and the state carries its swing to the next frame."""
     pb, A = rig.pose.bones, _arm(rig, side)
-    H, E, wrist, short, bend, twist = _reach(rig, side, target, pole or ELBOW[side])
+    pole = pole or ELBOW[side]
+    swing = 0.0
+    if state is not None:
+        swing = state["swing" + side] = _swing(rig, side, target, pole, state)
+    H, E, wrist, short, bend, twist = _reach(rig, side, target, pole, swing)
     S = pb["c_arm_fk" + side].head.copy()
     a, fo = (E - S).normalized(), (wrist - E).normalized()
     n = a.cross(fo).normalized()
     _aim(rig, "c_arm_fk" + side, _orient(a, n, A["na"]), f)
     _aim(rig, "c_forearm_fk" + side, _orient(fo, n, A["nf"]), f)
     _aim(rig, "c_hand_fk" + side, H.to_3x3(), f)
-    return dict(short=short, bend=bend, twist=twist)
+    return dict(short=short, bend=bend, twist=twist, swing=swing)
 
 
 def spear_at(point, direction, turn=0.0):
@@ -227,23 +258,32 @@ def pavise_at(point, facing, up=(0, 0, 1)):
     return Matrix.Translation(point) @ Matrix((y.cross(z), y, z)).transposed().to_4x4()
 
 
-def place_spear(rig, point, direction, f, pole=None, state=None):
+def place_spear(rig, point, direction, f, pole=None, state=None, swing=False):
     """Key the right arm so the spear's origin is at `point` and its point along `direction`. The shaft is round:
-    of all the turns about it the fist takes the one that bends and twists the wrist least, near the last frame's."""
+    of all the turns about it the fist takes the one that bends and twists the wrist least, near the last frame's.
+    `swing`: the elbow may swing too (_swing())."""
     state = state if state is not None else {}
-    best = None
-    for step, around in ((15, range(0, 360, 15)), (3, range(-12, 13, 3))):
-        centre = best[1] if best and step == 3 else 0
-        for t in around:
-            t = (centre + t) % 360
-            _H, _E, _w, short, bend, twist = _reach(rig, ".r", spear_at(point, direction, t), pole or ELBOW[".r"])
-            near = (t - state.get("turn", t) + 180) % 360 - 180
-            cost = bend ** 2 + 0.35 * twist ** 2 + 0.6 * near ** 2 + 4e4 * short
-            if best is None or cost < best[0]:
-                best = (cost, t)
-    state["turn"] = best[1]
-    out = place(rig, ".r", spear_at(point, direction, best[1]), f, pole)
-    out["turn"] = best[1]
+    pole = pole or ELBOW[".r"]
+
+    def turned(sw):
+        best = None
+        for step, around in ((15, range(0, 360, 15)), (3, range(-12, 13, 3))):
+            centre = best[1] if best and step == 3 else 0
+            for t in around:
+                t = (centre + t) % 360
+                _H, _E, _w, short, bend, twist = _reach(rig, ".r", spear_at(point, direction, t), pole, sw)
+                near = (t - state.get("turn", t) + 180) % 360 - 180
+                cost = bend ** 2 + 0.35 * twist ** 2 + 0.6 * near ** 2 + 4e4 * short
+                if best is None or cost < best[0]:
+                    best = (cost, t)
+        return best[1]
+
+    turn = turned(state.get("swing.r", 0.0))
+    if swing:
+        turn = turned(_swing(rig, ".r", spear_at(point, direction, turn), pole, state))
+    state["turn"] = turn
+    out = place(rig, ".r", spear_at(point, direction, turn), f, pole, state if swing else None)
+    out["turn"] = turn
     return out
 
 
@@ -350,6 +390,264 @@ def walk():
                         l_short=l["short"] * 1000, l_bend=l["bend"], l_twist=l["twist"]))
     out = {k: _worst(log, k) for k in log[0]}
     out["closed"] = round(_close(act, ARMS), 4)
+    return out
+
+
+PAVISE_FOOT = 0.656                       # metres from the pavise's foot to its grip bar
+SOCKETS = ("cc_weapon.l", "cc_weapon.r")
+# The poses the pack's captures start and end on, and the captures that lead to each from the guard.
+WAYS = {"guard": (), "wall": ("CAP_BLOCK",), "brace": ("CAP_CROUCH", "CAP_CR_BLOCK")}
+# Where the gear is in a pose. `fist` and `hold` are metres from the chest (the head of c_spine_02.x) to the fist
+# on the shaft and to the pavise's grip; `butt` and `foot` are metres over the ground from the point between the
+# ankles of the pose `on` to the spear's butt and to the pavise's foot, for gear that stands on the ground (the
+# shaft then runs from the butt through the fist, the board from its foot toward `hold`). `aim`: where the point
+# goes. `face`: where the painted side looks. `up`: where the board's top goes. `roll`: grip().
+POSES = {
+    "guard": dict(fist=(-0.31, 0.13, -0.30), aim=(0.06, -1.0, 0.10), hold=(0.16, -0.53, -0.25), face=(0.15, -0.99, 0.0), roll=40),
+    "wall": dict(fist=(-0.27, 0.16, 0.45), aim=(0.0, -1.0, -0.10), hold=(0.01, -0.58, -0.20), face=(0.0, -1.0, 0.0),
+                 up=(0.0, 0.06, 1.0), roll=35),
+    "brace": dict(on="brace", butt=(-0.62, 0.49), fist=(-0.54, -0.14, -0.31), foot=(-0.05, -1.00), hold=(-0.07, -0.86, -0.02),
+                  face=(0.0, -1.0, 0.0), roll=10),
+    "wide": dict(fist=(-0.56, 0.05, -0.28), aim=(0.25, -1.0, 0.40)),
+    "turtle": dict(on="wall", butt=(-0.48, -0.17), fist=(-0.44, -0.02, 0.05), hold=(-0.07, -0.16, 0.60), face=(0.0, -0.35, 0.94),
+                   up=(0.0, -0.94, -0.35), roll=20),
+}
+# A clip: the captures its body is, end to end (`parts`); the pose it starts in (`start`); the poses the gear is in
+# and the frame each is reached (`keys`; `spear` or `pavise` gives one of the two its own). `sway`: a capture whose trunk sway is laid on a held pose, and its share.
+# `stand`: the feet stay on the first frame's footprints. `turned`: degrees the trunk is turned to his left over the
+# feet, and degrees the gear is turned with it about the upright through the chest. `over`: what is laid on the poses, each (frame, value)
+# keys: `thrust` metres the spear goes along its own shaft, `lift` metres it rises, `pitch` degrees its point rises;
+# `back` metres the pavise comes toward him, `rise` metres it rises, `tilt` degrees its top comes toward him.
+CLIPS = {
+    "STANDBY": dict(parts=(("CAP_IDLE4", range(1, 77)),), start="guard", keys=((1, "guard"),), loop=True),
+    "DEFEND": dict(parts=(("CAP_BLOCK_IDLE", range(1, 43)),), start="wall", keys=((1, "wall"),), loop=True),
+    "TURTLE": dict(parts=(("CAP_BLOCK_IDLE", range(1, 43)),), start="wall", keys=((1, "turtle"),), loop=True),
+    "BRACE": dict(parts=(("CAP_CR_BLOCK_IDLE", [1] * 73),), start="brace", keys=((1, "brace"),), loop=True,
+                  sway=("CAP_CR_IDLE", 0.8), stand=True),
+    "BRACE_L": dict(parts=(("CAP_CR_BLOCK_IDLE", [1] * 73),), start="brace", keys=((1, "brace"),), loop=True,
+                    sway=("CAP_CR_IDLE", 0.8), stand=True, turned=(20, 30)),
+    "BRACE_R": dict(parts=(("CAP_CR_BLOCK_IDLE", [1] * 73),), start="brace", keys=((1, "brace"),), loop=True,
+                    sway=("CAP_CR_IDLE", 0.8), stand=True, turned=(-15, -25)),
+    "CROUCH_IN": dict(parts=(("CAP_CROUCH", range(1, 19)), ("CAP_CR_BLOCK", range(1, 16))), start="guard",
+                      keys=((1, "guard"), (26, "brace")), spear=((1, "guard"), (14, "wide"), (28, "brace"))),
+    "CROUCH_OUT": dict(parts=(("CAP_CROUCHING2", range(1, 14)), ("CAP_CROUCHING", range(1, 17))), start="brace",
+                       keys=((4, "brace"), (26, "guard")), spear=((2, "brace"), (11, "wide"), (18, "wide"), (27, "guard"))),
+}
+
+
+def _between(rig):
+    """The point on the ground between the two ankles, in the pose shown."""
+    W, pb = rig.matrix_world, rig.pose.bones
+    p = sum((W @ pb["c_foot_fk" + s].head for s in SIDES), Vector()) / 2
+    return Vector((p.x, p.y, 0.0))
+
+
+def _stood(src, f):
+    """Where the man of capture `src` stands on its frame f."""
+    rig = bpy.data.objects["rig"]
+    show(rig, bpy.data.actions[src])
+    bpy.context.scene.frame_set(f)
+    return _between(rig)
+
+
+def anchor(pose):
+    """Where a man in `pose` stands: the guard where its capture has him, another pose where the captures that
+    lead to it from the guard leave him. Every clip starts on its pose's anchor, so one clip ends where the next
+    begins."""
+    at = _stood("CAP_IDLE4", 1)
+    for src in WAYS[pose]:
+        f0, f1 = map(int, bpy.data.actions[src].frame_range)
+        at += _stood(src, f1) - _stood(src, f0)
+    return at
+
+
+def join(name, parts, start=None, blend=6):
+    """A new action `name` of captures laid end to end; `parts` are (capture, frames). Each part after the first is
+    moved over the ground so that its first frame stands where the part before left him, and that frame is dropped:
+    it is the pose the part before ended on. Two captures never meet on quite the same pose (the chest a few
+    centimetres off), so what is left of the difference is carried into the later part and eased out over `blend`
+    frames. `start`: where the first frame stands (anchor()); None leaves the first part where it was captured."""
+    rig = bpy.data.objects["rig"]
+    old = bpy.data.actions.get(name)
+    if old:
+        bpy.data.actions.remove(old)
+    to_bone = (rig.matrix_world.to_3x3() @ rig.data.bones["c_root_master.x"].matrix_local.to_3x3()).inverted()
+    laid, at = [], None
+    for k, (src, frames) in enumerate(parts):
+        frames = list(frames)
+        move = (start - _stood(src, frames[0]) if start is not None else Vector()) if k == 0 else at - _stood(src, frames[0])
+        at = _stood(src, frames[-1]) + move
+        laid.append((src, frames, to_bone @ move))
+    act = bpy.data.actions[parts[0][0]].copy()
+    act.name, act.use_fake_user = name, True
+    theirs = {src: {(fc.data_path, fc.array_index): fc for fc in curves(bpy.data.actions[src])} for src, _f, _m in laid}
+    mine = {(fc.data_path, fc.array_index): fc for fc in curves(act)}
+    vals = {}
+    for key in mine:
+        path, i = key
+        root = path == 'pose.bones["c_root_master.x"].location'
+        out = []
+        for k, (src, frames, move) in enumerate(laid):
+            part = [theirs[src][key].evaluate(f) + (move[i] if root else 0.0) for f in frames]
+            if k:
+                left = out[-1] - part[0]
+                if path.endswith("rotation_euler"):
+                    left = (left + math.pi) % (2 * math.pi) - math.pi          # the same turn, a whole circle apart
+                    part = [v + (out[-1] - part[0] - left) for v in part]
+                part = [v + left * (1 - ease(((0, 0.0), (blend, 1.0)), j)) for j, v in enumerate(part)][1:]
+            out.extend(part)
+        vals[key] = out
+    for key, fc in mine.items():
+        fc.keyframe_points.clear()
+        fc.keyframe_points.add(len(vals[key]))
+        fc.keyframe_points.foreach_set("co", [c for j, v in enumerate(vals[key], 1) for c in (j, v)])
+        for kp in fc.keyframe_points:
+            kp.interpolation = "LINEAR"
+        fc.update()
+    return act
+
+
+def settle(act):
+    """Set the lowest skin of every frame on the ground: a capture retargeted onto this body hangs over it, and the
+    lower the pose the more (4 cm in the guard, 11 in the crouch). The pelvis is moved; returns the most it was."""
+    rig, sc = bpy.data.objects["rig"], bpy.context.scene
+    body = next(o for o in bpy.data.objects if o.name.endswith("_body"))
+    to_bone = (rig.matrix_world.to_3x3() @ rig.data.bones["c_root_master.x"].matrix_local.to_3x3()).inverted()
+    show(rig, act)
+    f0, f1 = map(int, act.frame_range)
+    down = []
+    for f in range(f0, f1 + 1):
+        sc.frame_set(f)
+        ev = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        down.append(to_bone @ Vector((0, 0, -min((body.matrix_world @ v.co).z for v in ev.to_mesh().vertices))))
+        ev.to_mesh_clear()
+    for fc in curves(act):
+        if fc.data_path == 'pose.bones["c_root_master.x"].location':
+            for kp in fc.keyframe_points:
+                kp.co.y += down[int(round(kp.co.x)) - f0][fc.array_index]
+            fc.update()
+    return round(max(d.length for d in down), 4)
+
+
+def _spear(pose, chest, at):
+    """Where `pose` has the spear for a chest at `chest`: its origin, its direction, how far the fist has slid
+    toward the point, and where the elbow points. `at`: the anchors."""
+    P = POSES[pose]
+    fist = chest + Vector(P["fist"])
+    pole = Vector(P.get("pole.r", ELBOW[".r"]))
+    if "butt" in P:
+        butt = at[P["on"]] + Vector(P["butt"]).to_3d()
+        along = (fist - butt).normalized()
+        return [butt + along * SPEAR_GRIP, along, (fist - butt).length - SPEAR_GRIP, pole]
+    along = Vector(P["aim"]).normalized()
+    return [fist - along * P.get("slide", 0.0), along, P.get("slide", 0.0), pole]
+
+
+def _pavise(pose, chest, at):
+    """Where `pose` has the pavise: its grip, its facing, its top, the hand's roll, and where the elbow points."""
+    P = POSES[pose]
+    hold = chest + Vector(P["hold"])
+    pole = Vector(P.get("pole.l", ELBOW[".l"]))
+    if "foot" in P:
+        foot = at[P["on"]] + Vector(P["foot"]).to_3d()
+        up = (hold - foot).normalized()
+        return [foot + up * PAVISE_FOOT, Vector(P["face"]).normalized(), up, float(P["roll"]), pole]
+    return [hold, Vector(P["face"]).normalized(), Vector(P.get("up", (0, 0, 1))).normalized(), float(P["roll"]), pole]
+
+
+def _mix(a, b, u, turns):
+    """Between two answers of _spear() or of _pavise(): points and numbers go straight, the directions (the
+    places `turns`) turn."""
+    out = []
+    for i, (x, y) in enumerate(zip(a, b)):
+        if i in turns:
+            out.append(x.slerp(y, u) if x.angle(y) > 1e-4 else x.copy())
+        else:
+            out.append(x.lerp(y, u) if isinstance(x, Vector) else x + (y - x) * u)
+    return out
+
+
+def _span(keys, f):
+    """The pose before frame f, the pose after it and the eased share of the way between them."""
+    if f <= keys[0][0] or len(keys) == 1:
+        return keys[0][1], keys[0][1], 0.0
+    if f >= keys[-1][0]:
+        return keys[-1][1], keys[-1][1], 0.0
+    i = next(i for i in range(len(keys) - 1) if f <= keys[i + 1][0])
+    u = (f - keys[i][0]) / (keys[i + 1][0] - keys[i][0])
+    return keys[i][1], keys[i + 1][1], u * u * (3 - 2 * u)
+
+
+def clip(name, lag=1.5, rows=None):
+    """Build the clip `name` of CLIPS: the body of its captures, both grips, and the arms that hold the gear where
+    its poses have it. The gear follows the chest `lag` frames late. Returns the worst the arms had to do; a list
+    given as `rows` takes what they did on each frame."""
+    C = CLIPS[name]
+    rig, sc = bpy.data.objects["rig"], bpy.context.scene
+    at = {pose: anchor(pose) for pose in WAYS}
+    act = join(name, C["parts"], at[C["start"]])
+    if "sway" in C:
+        sway(act, *C["sway"])
+    settle(act)
+    show(rig, act)
+    _last.clear()
+    f0, f1 = map(int, act.frame_range)
+    W, pb = rig.matrix_world, rig.pose.bones
+    if C.get("stand"):
+        sc.frame_set(f0)
+        home = legs(rig)
+        for f in range(f0, f1 + 1):
+            sc.frame_set(f)
+            _stand(rig, home, legs(rig), f)
+    trunk, about = C.get("turned", (0.0, 0.0))
+    chest = []
+    for f in range(f0, f1 + 1):
+        sc.frame_set(f)
+        for name in ("c_spine_01.x", "c_spine_02.x") if trunk else ():
+            turn(rig, name, Quaternion((0, 0, 1), math.radians(trunk / 2)), f)
+        chest.append(W @ pb["c_spine_02.x"].head)
+    n, loop, over = f1 - f0, C.get("loop"), C.get("over", {})
+
+    def late(f):
+        t = (f - f0 - lag) % n if loop else max(0.0, f - f0 - lag)
+        i = int(t)
+        return chest[i].lerp(chest[min(i + 1, n)], t - i)
+
+    wanted = []
+    for f in range(f0, f1 + 1):
+        a, b, u = _span(C.get("spear", C["keys"]), f)
+        spear = _mix(_spear(a, late(f), at), _spear(b, late(f), at), u, (1,))
+        a, b, u = _span(C.get("pavise", C["keys"]), f)
+        pavise = _mix(_pavise(a, late(f), at), _pavise(b, late(f), at), u, (1, 2))
+        if about:
+            round_chest = Matrix.Translation(late(f)) @ Matrix.Rotation(math.radians(about), 4, "Z") @ Matrix.Translation(-late(f))
+            spear[0], pavise[0] = round_chest @ spear[0], round_chest @ pavise[0]
+            spear[1], pavise[1], pavise[2] = (round_chest.to_3x3() @ v for v in (spear[1], pavise[1], pavise[2]))
+        o = {k: ease(v, f) for k, v in over.items()}
+        level = spear[1].cross(Vector((0, 0, 1))).normalized()
+        spear[1] = Quaternion(level, math.radians(o.get("pitch", 0.0))) @ spear[1]
+        spear[0] = spear[0] + spear[1] * o.get("thrust", 0.0) + Vector((0, 0, o.get("lift", 0.0)))
+        across = pavise[2].cross(pavise[1]).normalized()
+        pavise[2] = Quaternion(across, math.radians(o.get("tilt", 0.0))) @ pavise[2]
+        pavise[1] = Quaternion(across, math.radians(o.get("tilt", 0.0))) @ pavise[1]
+        pavise[0] = pavise[0] - pavise[1] * o.get("back", 0.0) + Vector((0, 0, o.get("rise", 0.0)))
+        wanted.append((spear, pavise))
+    grip(act, ".r", "shaft", slide=[w[0][2] for w in wanted])
+    grip(act, ".l", "bar", roll=[w[1][3] for w in wanted])
+    show(rig, act)
+    state, log = {}, []
+    for f, (spear, pavise) in zip(range(f0, f1 + 1), wanted):
+        sc.frame_set(f)
+        r = place_spear(rig, spear[0], spear[1], f, pole=spear[3], state=state, swing=True)
+        l = place(rig, ".l", pavise_at(pavise[0], pavise[1], pavise[2]), f, pole=pavise[4], state=state)
+        log.append(dict(r_short=r["short"] * 1000, r_bend=r["bend"], r_twist=r["twist"], r_swing=r["swing"], turn=r["turn"],
+                        l_short=l["short"] * 1000, l_bend=l["bend"], l_twist=l["twist"], l_swing=l["swing"]))
+    if rows is not None:
+        rows.extend(log)
+    out = {k: _worst(log, k) for k in log[0]}
+    out["frames"] = f1 - f0 + 1
+    if loop:
+        out["closed"] = round(_close(act, ARMS + SOCKETS), 4)
     return out
 
 

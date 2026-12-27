@@ -142,3 +142,20 @@ def film(folder, name, clip, views=("front", "side", "q"), scale=3.2, size=(360,
         for p in row:
             os.remove(p)
     return f1 - f0
+
+
+def reel(folder, name, cuts, views=("front", "side", "q"), scale=3.2, size=(360, 480), height=1.0):
+    """Clips one after another as they would follow in the game, the camera still: `cuts` are (clip, first frame,
+    last frame). Writes `<folder>/<name>_NNN.png`; returns how many."""
+    sc, n = bpy.context.scene, 0
+    ground()
+    for clip, first, last in cuts:
+        use(clip)
+        for f in range(first, last + 1):
+            sc.frame_set(f)
+            row = [shot(os.path.join(folder, "_%s_%d.png" % (name, i)), v, (0, 0, height), scale, size) for i, v in enumerate(views)]
+            _join([row], os.path.join(folder, "%s_%03d.png" % (name, n)), views)
+            for p in row:
+                os.remove(p)
+            n += 1
+    return n
