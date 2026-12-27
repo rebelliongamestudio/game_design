@@ -112,13 +112,13 @@ func test_no_line_is_said_twice() -> void:
 	assert_eq(keys.size(), 4)
 
 
-## The next deed is spoken of when nobody has a line left for the largest.
-func test_the_largest_deed_first() -> void:
+## Two people one after the other on the same battle would sound like an echo.
+func test_the_largest_deed_first_and_each_once_before_any_twice() -> void:
 	TestDeeds.report(s, 1, false, 100)
 	TestDeeds.report(s, 2, false, 410)
 	assert_eq(__month(10).about, "battle:2")
-	assert_eq(__month(13).about, "battle:2")
-	assert_eq(__month(16).about, "battle:1")
+	assert_eq(__month(13).about, "battle:1")
+	assert_eq(__month(16).about, "battle:2")
 
 
 func test_who_sits_in_the_exiles_chair_speaks_of_their_work() -> void:

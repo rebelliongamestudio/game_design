@@ -10,31 +10,37 @@ const __SUCCESSOR := "own_seat"
 
 
 ## Chooses the remark of the month that begins and writes it down: about the largest deed that is
-## neither too fresh nor too old, by somebody who has a matter to bring this month.
+## neither too fresh nor too old, one nobody has spoken of before any other, by somebody who has a matter to bring this month.
 static func settle_month(repo: DataRepository, state: GameState, report: TickReport) -> void:
 	if not state.remarks.is_empty() and state.tick - state.remarks.back().tick < int(repo.bal("deed_rest_months")):
 		return
 	var seats := __with_a_matter(repo, state, report)
 	if seats.is_empty():
 		return
-	for deed in Deeds.standing(repo, state):
+	var deeds := Deeds.standing(repo, state).filter(func(deed: Deeds.Deed) -> bool:
 		var age := state.tick - deed.tick
-		if age < int(repo.bal("deed_from_months")) or age > int(repo.bal("deed_until_months")):
+		return age >= int(repo.bal("deed_from_months")) and age <= int(repo.bal("deed_until_months")))
+	for often in int(repo.bal("deed_most_remarks")):   # those nobody has spoken of yet come first
+		for deed: Deeds.Deed in deeds:
+			var said := state.remarks.filter(func(e: Change.Entry) -> bool: return e.about == deed.id)
+			if said.size() == often and __is_told(repo, state, deed, seats, said):
+				return
+
+
+## Whether one of `seats` has something new to say of `deed`, of which `said` was said before: it is
+## written down.
+static func __is_told(repo: DataRepository, state: GameState, deed: Deeds.Deed, seats: Array[String],
+		said: Array[Change.Entry]) -> bool:
+	for seat in seats:
+		var who := state.council[seat] as String
+		var line := __line(repo, state, deed, seat)
+		if line == "" or said.any(func(e: Change.Entry) -> bool: return e.source == who):
 			continue
-		var said := state.remarks.filter(func(e: Change.Entry) -> bool: return e.about == deed.id)
-		if said.size() >= int(repo.bal("deed_most_remarks")):
-			continue
-		for seat in seats:
-			var who := state.council[seat] as String
-			if said.any(func(e: Change.Entry) -> bool: return e.source == who):
-				continue
-			var line := __line(repo, state, deed, seat)
-			if line == "":
-				continue
-			var entry := Change.Entry.of(state.tick, deed.id, deed.kind, Msg.make(line, deed.params))
-			entry.source = who
-			ChangeLog.add(state.remarks, entry)
-			return
+		var entry := Change.Entry.of(state.tick, deed.id, deed.kind, Msg.make(line, deed.params))
+		entry.source = who
+		ChangeLog.add(state.remarks, entry)
+		return true
+	return false
 
 
 ## What `who` adds to their matter in the month `tick`, a message; "" for nothing.
