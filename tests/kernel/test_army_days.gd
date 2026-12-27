@@ -86,7 +86,7 @@ func test_one_that_was_brought_its_ration_today_loses_no_heart() -> void:
 	var entry := Regiment.edit_of(s, code)
 	entry.morale = 60
 	entry.supplies = 0
-	var today := SupplyLines.Today.new()
+	var today := SupplyToday.new()
 	today.day = s.absolute_day()
 	today.fed[code] = true
 	ArmyStores.hunger_day(repo, s, today)

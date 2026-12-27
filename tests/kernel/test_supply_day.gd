@@ -155,7 +155,7 @@ func _whole_rations(rate: int) -> int:
 	var days := 0
 	for d in range(1, Calendar.DAYS_PER_TICK + 1):
 		s.day = d
-		var today := SupplyLines.Today.new()
+		var today := SupplyToday.new()
 		SupplyLines.day_step(repo, s, today)
 		ArmyStores.eat_one(repo, s, Units.row(repo, code, s), Regiment.edit_of(s, code))
 		days += int(today.brought_ration(s, code))
@@ -171,9 +171,9 @@ func test_the_screens_say_what_morale_heads_by_on_a_line_that_feeds() -> void:
 	_stock(town, 100000, 0, 0)
 	SupplyLine.edit_of(s, code).rate = 1000
 	assert_true(SupplyLines.feeds(s, code))
-	assert_eq(ArmyStores.heart_score(repo, s, code, 0, _use()), 1000)
+	assert_eq(SupplyLines.heart_score(repo, s, code, 0, _use()), 1000)
 	SupplyLine.edit_of(s, code).rate = 800
-	assert_eq(ArmyStores.heart_score(repo, s, code, 0, _use()), 0)
+	assert_eq(SupplyLines.heart_score(repo, s, code, 0, _use()), 0)
 	SupplyLine.edit_of(s, code).rate = 1000
 	_stock(town, 0, 0, 0)
 	assert_false(SupplyLines.feeds(s, code), "a town with nothing left feeds nobody")

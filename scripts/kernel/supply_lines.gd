@@ -17,30 +17,22 @@ const FRONT := "front"
 const RATES := [800, 1000, 1200]
 
 
-## What the day's supply (`day_step`) found, for the parts of the same day that come after it. It is
-## handed on by TickEngine and never saved: on another day it says nothing.
-class Today:
-	extends RefCounted
-	var day := -1
-	## What each open line loses on its road, per mille.
-	var losses: Dictionary[String, int] = {}
-	## The regiments that were brought their whole ration, by their line or the town they camp by.
-	var fed: Dictionary[String, bool] = {}
-
-	func brought_ration(state: GameState, code: String) -> bool:
-		return day == state.absolute_day() and fed.has(code)
-
-
 ## The line of `code` to read, or null when it has none.
 static func line(state: GameState, code: String) -> SupplyLine:
 	return state.supply_lines.get(code) if state != null else null
 
 
 ## Whether `code`'s line stands to bring it its whole ration, as far as the crown knows: open, at a
-## load that covers it, from a town with stores left. For the screens; what the day really brought is `Today`'s.
+## load that covers it, from a town with stores left. For the screens; what the day really brought is `SupplyToday`'s.
 static func feeds(state: GameState, code: String) -> bool:
 	var ln := line(state, code)
 	return ln != null and ln.state == FLOWING and ln.rate >= 1000 and TownStores.stock_of(state, ln.town).total() > 0
+
+
+## The ArmyStores.supply_score a screen shows as what morale is heading by: whole for a regiment its
+## line feeds, whatever it holds.
+static func heart_score(repo: DataRepository, state: GameState, code: String, supplies: int, use_per_month: int) -> int:
+	return 1000 if feeds(state, code) else ArmyStores.supply_score(repo, supplies, use_per_month)
 
 
 ## The town `code`'s line draws on; "" when it has none.
@@ -788,7 +780,7 @@ static func __points_to(c: Courier) -> String:
 ## turns FRONT, never `restored`. `today` takes what the rest of the day reads of it. Returns the day's events {type, regiment,
 ## town, by?, at?, depot?, realm?} for the dispatches; the low / empty /
 ## town_low warnings are warn_day's, once the host has eaten.
-static func day_step(repo: DataRepository, state: GameState, today := Today.new()) -> Array:
+static func day_step(repo: DataRepository, state: GameState, today := SupplyToday.new()) -> Array:
 	today.day = state.absolute_day()
 	TownStores.reconcile(repo, state)
 	var events: Array = []
@@ -893,7 +885,7 @@ static func day_step(repo: DataRepository, state: GameState, today := Today.new(
 ## and none the next, is told of once. TickEngine runs it after the host has eaten the day.
 ## `today` holds what `day_step` found on the roads: nobody has moved since, and a road is dear
 ## to work out. The road of a line it does not name is worked out here.
-static func warn_day(repo: DataRepository, state: GameState, today := Today.new()) -> Array:
+static func warn_day(repo: DataRepository, state: GameState, today := SupplyToday.new()) -> Array:
 	var out: Array = []
 	var low := int(repo.bal("army_supply_low_days"))
 	var margin := int(repo.bal("supply_recovered_days"))

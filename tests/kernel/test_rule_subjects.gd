@@ -20,7 +20,7 @@ const SUBJECTS: Dictionary[String, Array] = {
 	"plain": [
 		"AzgaarJson", "BattleMapView", "BattleView", "CourtAnswer", "DayReply", "DecisionView", "Delivery",
 		"DevMode", "FactCard", "LedgerLink", "LedgerPicture", "LineCard", "ManorBar", "ManorFigure", "MissiveLog",
-		"MonthYield", "NameForge", "OrderQuote", "PrisonerView", "Progress", "TaskCoverage", "TaskView",
+		"MonthYield", "NameForge", "OrderQuote", "PrisonerView", "Progress", "SupplyToday", "TaskCoverage", "TaskView",
 	],
 	# the map, its manors, weather and works; what a law is
 	"land": [

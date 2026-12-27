@@ -158,7 +158,7 @@ static func wound_recovery(repo: DataRepository, wounded: int) -> int:
 ## wounded return, morale drifts toward its month_mark, training grows. The
 ## supplies are not spent here: eat_day eats the month a day at a
 ## time, so the stores fall under the player's eyes.
-static func settle_month(repo: DataRepository, state: GameState, today := SupplyLines.Today.new()) -> void:
+static func settle_month(repo: DataRepository, state: GameState, today := SupplyToday.new()) -> void:
 	recover_month(repo, state)
 	ensure(repo, state)
 	var codes := state.regiments.keys()

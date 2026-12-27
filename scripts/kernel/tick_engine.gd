@@ -46,7 +46,7 @@ const ROADS_A_PART := 2
 var __month_split: RealmEconomy.PurseSplit = null
 var __wealth_rates := {}
 ## What the day's supply leaves for the rest of the day.
-var __supply := SupplyLines.Today.new()
+var __supply := SupplyToday.new()
 ## The march of the substep under way (ArmyMarch.march_columns), null between two, and the roads the
 ## day's last substep has still to lay (ArmyMarch.lay_roads).
 var __march: MarchStep = null
@@ -314,7 +314,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			return __run_pieces([
 				func() -> void:
 					day_supply = SupplyLines.set_out_events(day_couriers)
-					__supply = SupplyLines.Today.new()
+					__supply = SupplyToday.new()
 					day_supply.append_array(SupplyLines.day_step(data, state, __supply)),
 				func() -> void:
 					ArmyStores.eat_day(data, state)
@@ -643,7 +643,7 @@ func _after_battles(state: GameState) -> void:
 	# refill their garrisons, the wagons roll, before the host eats.
 	# a supply warrant a courier delivered today sets its wagons out: said first
 	day_supply = SupplyLines.set_out_events(day_couriers)
-	__supply = SupplyLines.Today.new()
+	__supply = SupplyToday.new()
 	day_supply.append_array(SupplyLines.day_step(data, state, __supply))
 	# The host eats a day of its month.
 	ArmyStores.eat_day(data, state)

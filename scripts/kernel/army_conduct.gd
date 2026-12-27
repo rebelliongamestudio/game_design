@@ -244,7 +244,7 @@ static func settle_provinces(repo: DataRepository, state: GameState) -> void:
 ## provinces' month (day 30 only; the units' month is settle_units, from
 ## TickEngine.advance). Fleets, foes and units that eat nothing are skipped.
 ## Returns the events in the order made; mutates nothing but `state`. `today` says who was fed.
-static func day_step(repo: DataRepository, state: GameState, today := SupplyLines.Today.new()) -> Array:
+static func day_step(repo: DataRepository, state: GameState, today := SupplyToday.new()) -> Array:
 	var out: Array = []
 	var codes: Array = state.regiments.keys()
 	codes.sort()
