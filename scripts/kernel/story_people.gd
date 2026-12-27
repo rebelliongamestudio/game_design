@@ -11,6 +11,13 @@ static func needed(repo: DataRepository, state: GameState, person: String) -> bo
 		return state.tick >= need.from_tick and TriggerDsl.evaluate(need.done_when, state, repo))
 
 
+## Whether the king may take somebody the story needs away from the court (Punishments): its scenes have by
+## then a text without them.
+static func may_be_taken(repo: DataRepository, state: GameState, person: String) -> bool:
+	return repo.story_needs.has(person) and repo.story_needs[person].any(func(need: StoryNeed) -> bool:
+		return need.taken_when != "" and TriggerDsl.evaluate(need.taken_when, state, repo))
+
+
 ## Whether `move` moves somebody needed.
 static func moves_needed(repo: DataRepository, state: GameState, move: MenMove.OfCohort) -> bool:
 	var cohort: MilitaryCohort = state.military_cohorts.get(move.cohort_id)

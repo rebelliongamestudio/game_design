@@ -49,17 +49,17 @@ SUPPLY_POINT_CLEAR,gold:-1:the quartermaster's letter recalling the wagons,1,
 SUPPLY_CARRY_SET,gold:-1:the wagon-master's tally,1,
 ARMY_SEAT,gold:-1:the change of the watch,1,
 LAW_SET,gold:-1:the chancery drafts the decree,1,the law's own gold_cost and cost_ops (data/laws.csv) and one ordinary courier fee a courier are charged by the order itself
-BATTLE_FORMATION,gold:-1:the marshal prepares a formation warrant,1,Retired order: always refused before any cost
-BATTLE_ORDER,gold:-1:the marshal prepares a battlefield warrant,0,A remote courier or delivered bounty supplies the cost; otherwise the marshal fee applies
+BATTLE_FORMATION,gold:-1:the marshal's clerks write out a formation warrant,1,Retired order: always refused before any cost
+BATTLE_ORDER,gold:-1:the marshal's clerks write out a battlefield warrant,0,A remote courier or delivered bounty supplies the cost; otherwise the marshal fee applies
 PRISONER_PROPOSE,gold:-1:the prisoner agreement clerk,1,Charged once per successful proposal command
 PRISONER_RESPOND,gold:-1:the prisoner agreement clerk,1,Charged once per successful proposal command
 PRISONER_SETTLE,gold:-1:the prisoner agreement clerk,1,Charged once per successful proposal command
-BATTLE_TASK,gold:-1:the marshal prepares a unit task warrant,1,Each new task pays filing once plus a new courier when needed
-BATTLE_TASK_CANCEL,gold:-1:the marshal prepares a unit task cancellation,1,Each new cancellation pays filing once plus a new courier when needed
-ARMY_TASK,gold:-1:the marshal prepares an area task warrant,1,"Each new area task pays filing once plus one courier fee per unit beyond the king command radius that no waiting courier already serves"
-ARMY_TASK_CANCEL,gold:-1:the marshal prepares an area task recall,1,"A recall is a new revision: filing once plus a courier fee per unit it must ride to"
+BATTLE_TASK,gold:-1:the marshal's clerks write out a unit task warrant,1,Each new task pays filing once plus a new courier when needed
+BATTLE_TASK_CANCEL,gold:-1:the marshal's clerks write out a unit task cancellation,1,Each new cancellation pays filing once plus a new courier when needed
+ARMY_TASK,gold:-1:the marshal's clerks write out an area task warrant,1,"Each new area task pays filing once plus one courier fee per unit beyond the king command radius that no waiting courier already serves"
+ARMY_TASK_CANCEL,gold:-1:the marshal's clerks write out an area task recall,1,"A recall is a new revision: filing once plus a courier fee per unit it must ride to"
 SIEGE_PLAN,gold:-1:the marshal's clerks write out the division,1,Filing once plus a courier to the siege's commander when he is beyond the king's range
-SIEGE_ASSAULT,gold:-1:the marshal seals the order to storm,1,"Filing once plus a courier to the siege's commander when he is beyond the king's range; the storm eats its own rations"
+SIEGE_ASSAULT,gold:-1:the marshal's clerks seal the order to storm,1,"Filing once plus a courier to the siege's commander when he is beyond the king's range; the storm eats its own rations"
 DUES_PRESS,gold:-2:the letter under the great seal,1,
 DUES_FORGIVE,gold:-2:the letter under the great seal,1,
 HOUSE_SUMMON,none,0,the ordinary courier's fee (courier_kinds) is charged by the order itself

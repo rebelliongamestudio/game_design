@@ -500,6 +500,13 @@ func test_what_each_answer_to_the_conspiracy_does() -> void:
 		assert_eq(GameState.from_dict(JSON.parse_string(JSON.stringify(one.to_dict()))).factions[PARTY].over_tick, f.over_tick)
 
 
+## The answers on offer in C0-32.
+func __c0_32(state: GameState) -> Array:
+	return data.chapter_event_choices.filter(func(c: EventChoice) -> bool:
+		return c.event_id == "c0_32" and (c.requires == "" or TriggerDsl.evaluate(c.requires, state, data))) \
+		.map(func(c: EventChoice) -> String: return c.choice_id)
+
+
 ## The book in Quill's strongbox is dear to a king he does not like, and the knife is
 ## asked about where it was seen: one form of each answer is on offer.
 func test_the_strongbox_and_the_knife_are_settled() -> void:
@@ -510,10 +517,11 @@ func test_the_strongbox_and_the_knife_are_settled() -> void:
 		one.metrics["treasury"] = 5000.0
 		EventState.edit_of(one).flags.append_array(case[0])
 		one.characters["char_spymaster"].opinion = case[1]
-		var offered: Array = data.chapter_event_choices.filter(func(c: EventChoice) -> bool:
-			return c.event_id == "c0_32" and (c.requires == "" or TriggerDsl.evaluate(c.requires, one, data))) \
-			.map(func(c: EventChoice) -> String: return c.choice_id)
+		var offered := __c0_32(one)
 		assert_eq(offered, [case[2], case[3], "strike", "concede"], str(case))
+		if "c0_ledger_quill" in case[0]:
+			CouncilSeats.put(one, "spymaster", "char_captain_hale")
+			assert_eq(__c0_32(one), ["arrest_no_book", case[3], "strike", "concede"], "the book went with Quill")
 
 
 ## A duke taken in the night leads no regiment, and is given none.

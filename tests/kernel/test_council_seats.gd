@@ -135,7 +135,7 @@ func test_a_month_with_the_chair_empty_and_one_with_it_taken() -> void:
 	assert_false(spoken.call(TickEngine.new(data).advance(kept)), "taken")
 	var skill := float((kept.characters[QUEEN] as Character).skills["sk_admin"]) * data.seats[SEAT].capacity_per_skill
 	assert_almost_eq(float(kept.metrics["admin_capacity"]) - float(state.metrics["admin_capacity"]),
-		data.bal("chancellor_vacancy_penalty") + skill, 0.001)
+		-data.seats[SEAT].vacancy_amount + skill, 0.001)
 
 
 ## Who sits in the chair speaks for it and is found at the table.
@@ -171,3 +171,70 @@ func test_the_first_chancellors_scene_is_not_the_next_ones() -> void:
 	assert_false(TriggerDsl.evaluate("holds=chancellor:char_chancellor", state, data))
 	EventEffects.apply("flag:c0_knife_hunt;branch:c0_br_knife", state, data)
 	assert_has(state.event_state.scheduled.map(func(beat: EventState.Beat) -> String: return beat.event_id), "c0_20kc")
+
+
+## The month's figures of a crown with `seat` empty, and those of one that keeps its minister.
+func __month_without(seat: String) -> Array[Dictionary]:
+	var full := SuiteData.campaign(data, 42)
+	full.metrics["army_quality"] = 60.0
+	full.metrics["legitimacy"] = data.bal("drift_baseline")
+	var lacks := full.copy()
+	EventEffects.apply("leave_court:%s:gone" % lacks.council[seat], lacks, data)
+	TickEngine.new(data).advance(full)
+	TickEngine.new(data).advance(lacks)
+	return [lacks.metrics, full.metrics]
+
+
+func test_what_an_empty_seat_costs_each_month() -> void:
+	var m := __month_without("marshal")
+	assert_almost_eq(float(m[0]["army_quality"]), (60.0 - data.bal("army_decay")) * 0.85, 0.001)
+	assert_almost_eq(float(m[1]["army_quality"]), 60.0 - data.bal("army_decay"), 0.001)
+	m = __month_without("chaplain")
+	assert_almost_eq(float(m[1]["legitimacy"]) - float(m[0]["legitimacy"]), 0.5, 0.001)
+
+
+## The tax the top bar foretells is the tax the month brings, and the month says what the empty seat lost of it.
+func test_without_a_steward_a_tenth_of_the_tax_is_lost() -> void:
+	state = SuiteData.campaign(data, 42)
+	var before := RealmEconomy.purses(data, state)
+	EventEffects.apply("leave_court:%s:gone" % state.council["steward"], state, data)
+	var after := RealmEconomy.purses(data, state)
+	assert_eq([after.lord_uncounted, after.crown_uncounted], [before.lord.tax / 10, before.crown.tax / 10])
+	assert_eq([after.lord.tax + after.lord_uncounted, after.crown.tax + after.crown_uncounted], [before.lord.tax, before.crown.tax])
+	assert_gt(after.crown_uncounted, 0)
+	var report := TickEngine.new(data).advance(state)
+	var lost := report.metric_deltas.filter(func(d: Change.OfMetric) -> bool:
+		return d.metric == "treasury" and Msg.key_of(d.reason) == "world.month.empty_seat")
+	assert_eq(lost.map(func(d: Change.OfMetric) -> int: return int(d.delta)), [-after.crown_uncounted])
+
+
+## The army is not drilled away under the floor its own lapse stops at.
+func test_an_army_without_a_marshal_keeps_its_floor() -> void:
+	EventEffects.apply("leave_court:%s:gone" % state.council["marshal"], state, data)
+	state.metrics["army_quality"] = data.bal("army_floor") + 1.0
+	TickEngine.new(data).advance(state)
+	assert_almost_eq(float(state.metrics["army_quality"]), data.bal("army_floor"), 0.001)
+
+
+func test_a_full_council_costs_nothing() -> void:
+	state = SuiteData.campaign(data, 42)
+	assert_eq(CouncilSeats.vacant(data, state).size(), 0)
+	for seat: String in data.seats:
+		if data.seats[seat].founding:
+			assert_ne(Words.text(data, state, data.seats[seat].vacancy_told()), "")
+			assert_false(Words.text(data, state, data.seats[seat].vacancy_told()).begins_with("council."), seat)
+
+
+## Whoever takes a second office leaves the first: nobody sits twice.
+func test_the_captain_can_have_one_of_two_seats() -> void:
+	state.tick = 23
+	for seat: String in ["marshal", "spymaster"]:
+		EventEffects.apply("leave_court:%s:gone" % state.council[seat], state, data)
+	const HALE := "char_captain_hale"
+	assert_eq(__why(HALE, "marshal"), "")
+	assert_true(ActionSystem.new(data).execute(__ask(HALE, "spymaster"), state).ok)
+	assert_eq(String(state.council["spymaster"]), HALE)
+	assert_eq(__why(HALE, "marshal"), "order.refused.has_a_seat")
+	EventEffects.apply("seat:%s:marshal:he was handed the baton" % HALE, state, data)
+	assert_eq([String(state.council["marshal"]), state.council.has("spymaster")], [HALE, false])
+	assert_eq(CouncilSeats.on_view(data, state), ["chancellor", "spymaster"] as Array[String], "his old chair is on view with nobody to ask")
