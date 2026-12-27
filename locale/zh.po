@@ -20695,6 +20695,12 @@ msgstr "我军已在{town}城下扎营，围攻开始。"
 msgid "letter.siege.breached"
 msgstr "我军的器械打破了{town}的城墙，缺口已容得下士兵冲入。"
 
+msgid "letter.siege.camp_state"
+msgstr "各团中存粮最少的还够吃{days_as_days}，士气最低的为 {morale}。"
+
+msgid "letter.siege.engines_cost"
+msgstr "造攻城器械的人每天约花国库 {gold} 金。"
+
 msgid "letter.siege.ladders"
 msgstr "攻打{town}城墙的云梯已经造好。"
 
@@ -23036,6 +23042,9 @@ msgstr "添加途经点"
 msgid "order.route.besiege.hint"
 msgstr "草案：议会决议盖印之后，部队开到城下扎营，开始围城"
 
+msgid "order.route.besiege.hint_now"
+msgstr "各部开到城下扎营围城。连信使在内共 {fee} 金"
+
 msgid "order.route.besiege.label"
 msgstr "围攻{town}"
 
@@ -23769,7 +23778,7 @@ msgid "siege.buys.crews_guns"
 msgstr "人手够操作 {have} 门火炮中的 {crewed} 门"
 
 msgid "siege.buys.engine"
-msgstr "{days_as_days}造一架，每架 {gold} 金"
+msgstr "{days_as_days}造一架，每架 {gold} 金，每天约 {daily} 金"
 
 msgid "siege.buys.guns_harmless"
 msgstr "没有射石炮，轰不开"
@@ -24472,6 +24481,12 @@ msgstr "+{units} / 月"
 
 msgid "ui.map.card.rate_tip"
 msgstr "{name} — 每月 {units} 单位，为{pool_name}物资带来价值 {gold} 金的收入"
+
+msgid "ui.map.card.takes_own_gold"
+msgstr "从你自己的私库支取 {gold} 金，支取后还剩 {left} 金。"
+
+msgid "ui.map.card.takes_treasury"
+msgstr "从国库支取 {gold} 金，支取后还剩 {left} 金。"
 
 msgid "ui.map.card.the_host"
 msgstr "大军 — 全部军团"
@@ -25576,6 +25591,9 @@ msgstr "战俘与协议"
 msgid "ui.scene.panels.realm_dashboard.scroll.body.hosthead.text"
 msgstr "¶ 大军"
 
+msgid "ui.scene.panels.realm_dashboard.scroll.body.orders.text"
+msgstr "赈济、赠金、借贷与协助金"
+
 msgid "ui.scene.panels.realm_dashboard.scroll.body.peoplehead.text"
 msgstr "¶ 百姓"
 
@@ -25773,6 +25791,9 @@ msgstr "确凿事实"
 
 msgid "ui.scene.screens.missive_screen.frame.col.body.desk.letter.openresult.text"
 msgstr "查看战果"
+
+msgid "ui.scene.screens.missive_screen.frame.col.body.desk.letter.opensiege.text"
+msgstr "围城"
 
 msgid "ui.scene.screens.missive_screen.frame.col.body.desk.letter.showonmap.text"
 msgstr "在地图上显示"
@@ -26088,6 +26109,9 @@ msgstr "第 {year} 年{Season} {month} 的总管报告已送达。"
 
 msgid "ui.shell.waits"
 msgstr "{character}等着向您禀报一件事。"
+
+msgid "ui.siege.open"
+msgstr "围城"
 
 msgid "ui.skill.sk_admin"
 msgstr "政务"
@@ -26565,6 +26589,9 @@ msgstr "图幅 {id} · {name}"
 
 msgid "ui.war.sheet_plain"
 msgstr "图幅 {id}"
+
+msgid "ui.war.sheet_too_far"
+msgstr "{id} 离桌上的图幅太远：桌面最多铺相连的 {cells} 幅。请先收回一枚标记。"
 
 msgid "ui.war.siege.idle"
 msgstr "闲置：{men} 人中的 {idle} 人"

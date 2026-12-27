@@ -63,6 +63,21 @@ func test_it_opens_docked_as_one_small_page_with_the_room_free_around_it() -> vo
 	assert_eq(panel.get_node("%Figure").get_parent(), panel.get_node("%DockFigSlot"), "the figure is on the small page")
 
 
+## A page longer than the room under its corner stands higher, and ends on the screen.
+func test_a_long_docked_page_stands_higher() -> void:
+	panel.open_for(code)
+	await wait_process_frames(2)
+	var stood := panel.book_rect()
+	panel.size.y = stood.end.y - 20.0
+	panel.open_for(code)
+	await wait_process_frames(2)
+	assert_almost_eq(panel.book_rect().end.y, panel.size.y, 0.5)
+	panel.size.y = 640.0
+	panel.open_for(code)
+	await wait_process_frames(2)
+	assert_eq(panel.book_rect().position, stood.position, "a short one goes back to its corner")
+
+
 func test_the_docked_page_reads_the_brief_and_follows_the_state() -> void:
 	panel.open_for(code)
 	var b := WarFolio.brief(session.kernel.data, session.kernel.state, code)

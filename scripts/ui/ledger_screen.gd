@@ -23,6 +23,7 @@ signal closed
 signal ask_requested(text: String)
 ## A regiment's card asks for the host's list, which stands in the screen's own column.
 signal host_requested
+signal siege_requested(town: String)
 ## A person's name on the card, or one like it (MapDetailPanel.person_requested).
 signal person_requested(id: String)
 
@@ -62,6 +63,7 @@ func _ready() -> void:
 	_card.ask_enabled = true
 	_card.ask_requested.connect(func(text: String) -> void: ask_requested.emit(text))
 	_card.host_requested.connect(func() -> void: host_requested.emit())
+	_card.siege_requested.connect(siege_requested.emit)
 	_card.person_requested.connect(func(id: String) -> void: person_requested.emit(id))
 	_card.visibility_changed.connect(__lay_column)
 	_view.sphere_selected.connect(_on_sphere)
