@@ -217,6 +217,7 @@ func _make_missive() -> void:
 	_missive_screen.show_requested.connect(tools.on_missive_show)
 	_missive_screen.result_requested.connect(battles.open_result)
 	_missive_screen.siege_requested.connect(tools.open_siege)
+	_missive_screen.learning_requested.connect(tools.open_learning)
 	# the board shown marks every letter seen
 	_missive_screen.visibility_changed.connect(tools.mark_seen_if_shown)
 	session.on(&"missives_seen", tools.refresh_missive_badge.bind(false))
