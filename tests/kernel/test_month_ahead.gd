@@ -59,7 +59,7 @@ func test_a_treasury_under_nothing_that_the_month_fills() -> void:
 
 
 ## The tribute, the last payment of the month, finds only what is left.
-func test_with_a_loan_due_and_a_tribute() -> void:
+func test_with_a_tribute_to_pay() -> void:
 	var s := __reign(-51.0, 0)
 	ForeignCourts.set_tribute(repo, s, repo.resolve_realm("neighbor_realm"), 90000, 3)
 	__assert_foretold(s, [1])
