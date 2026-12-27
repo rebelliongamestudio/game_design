@@ -122,6 +122,28 @@ A minister's button is never the only way to an order: what he proposes can be g
 
 `RealmOrders` and `CouncilSeats.offers` make the offers of the last four.
 
+## Deeds remembered
+
+Months after the king did something, a councillor who comes to him about something else ends with one sentence about it, and explains nothing. It moves no figure, and nothing on the screen marks it (`Deeds`, `Remarks`).
+
+| Deed | Who has a line about it |
+|---|---|
+| a battle lost | the Marshal, the Steward |
+| a battle won | the Marshal, the Spymaster |
+| a town lost, or a province gone over to the rebels | the Chancellor, the Steward |
+| a town taken | the Steward, the Chaplain |
+| somebody in the king's cells | the Spymaster |
+| somebody sent into exile | the Spymaster, and whoever now sits in the chair they left |
+| the monastery's wax money stopped (C0-22W) | the Steward, the Chaplain |
+
+- **When.** At the month's close, 6 to 24 months after the deed, at most once in 3 months across the whole council, and a deed at most twice, each time by somebody else.
+- **By whom.** Only a councillor who has a matter that month: a concern, or an order to propose that answers one. If nobody has, nothing is said.
+- **Which.** The largest first, then the newest: a battle weighs its dead, everything else a fixed number of them. A battle with fewer than 60 dead is no deed. No random number decides anything.
+- **Only what is so.** The king must have a report of the battle, and names and numbers come from it. A town won back is no longer spoken of as lost, nor somebody let go as a prisoner.
+- **The words** are written by hand, one sentence each, without a judgement of the king: the rows `deed_<kind>_<seat>` of `data/council/templates.csv`. A line is said once in a reign; when there is no new one, nobody speaks. A new line for a deed is a new row. A new fact of the story becomes a deed when it has a row under its flag's name.
+
+What was said, when and by whom is saved (`GameState.remarks`). The numbers are the `deed_*` rows of `data/council/balance.csv`.
+
 ## Scaffolding decay
 
 The council teaches in the first year and helps less as the king learns.

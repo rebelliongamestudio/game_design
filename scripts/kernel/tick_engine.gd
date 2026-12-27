@@ -880,6 +880,7 @@ func __month_turn(state: GameState, r: TickReport) -> void:
 		MissiveLog.add(data, state, steward_letter)
 	r.suggestions = suggestions.generate(state, r.concerns, r.income("treasury"))
 	SuggestionGenerator.remember(state, r.suggestions)
+	Remarks.settle_month(data, state, r)
 	r.event = events.roll(state)
 	MilitaryRoster.forget_spent(state)
 	r.purses = Purses.close_month(state)

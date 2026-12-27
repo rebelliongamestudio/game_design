@@ -119,3 +119,26 @@ func test_the_treasury_months_concern_names_the_day_it_runs_dry() -> void:
 	var text := _said(_beat_of("char_steward", ConversationBeats.build(r, s, data)).text, s)
 	assert_string_contains(text, Words.text(data, s, Calendar.date(5)))
 	assert_false(text.contains("missing template"), text)
+
+
+## A word about what the king once did stands behind that minister's matter, in its month alone,
+## however often the beat is built again.
+func test_a_remark_ends_its_ministers_matter() -> void:
+	var s := SuiteData.campaign(data, 42)
+	s.tick = 10
+	var r := TickReport.new()
+	r.tick = 10
+	r.concerns = [{"seat": "steward", "metric": "grain", "told": "grain", "value": 10.0, "line": 20.0},
+		{"seat": "marshal", "metric": "army_quality", "told": "army_quality", "value": 10.0, "line": 20.0}]
+	var remark := Msg.make("council.template.deed_wax_stopped_steward.any.0.text")
+	var said := Change.Entry.of(10, "wax_stopped:wax_stopped:2", "wax_stopped", remark)
+	said.source = "char_steward"
+	ChangeLog.add(s.remarks, said)
+	for again in 2:
+		var beats := ConversationBeats.build(r, s, data)
+		var lines: Array = _beat_of("char_steward", beats).text
+		assert_eq(lines.back(), remark)
+		assert_eq(lines.count(remark), 1)
+		assert_false(remark in (_beat_of("char_marshal", beats).text as Array))
+	r.tick = 11
+	assert_false(remark in (_beat_of("char_steward", ConversationBeats.build(r, s, data)).text as Array))
