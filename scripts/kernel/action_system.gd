@@ -135,7 +135,7 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 			return ActionValidators.validate_task(data, req, state, task_target_observed)
 		"ARMY_TASK", "ARMY_TASK_CANCEL":
 			return ActionValidators.validate_army_task(data, req, state)
-		"SIEGE_PLAN", "SIEGE_ASSAULT":
+		"SIEGE_PLAN", "SIEGE_ASSAULT", "SIEGE_TERMS":
 			return ActionValidators.validate_siege(data, req, state)
 		"BATTLE_FORMATION":
 			return ActionValidators.validate_formation(data, req, state)
@@ -776,6 +776,10 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			var town := String(req.params["town"])
 			_send_courier(state, effects, SiegeOrders.commander(data, state, town), CourierOrder.Assault.new(town),
 				Msg.make("outcome.carry.siege_assault", {"town": town}))
+		"SIEGE_TERMS":
+			var town := String(req.params["town"])
+			_send_courier(state, effects, SiegeOrders.commander(data, state, town),
+				CourierOrder.Terms.new(town, SiegeOrders.offer_of(data, req.params)), Msg.make("outcome.carry.siege_terms", {"town": town}))
 		"ARMY_STANCE":
 			var code := String(req.params["regiment"])
 			var stance := String(req.params["stance"])

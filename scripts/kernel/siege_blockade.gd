@@ -245,11 +245,11 @@ static func yields(repo: DataRepository, state: GameState, id: String) -> bool:
 		and CampLaws.value(repo, state, "quarter", String(besiegers[0])) == "give"
 
 
-## The hand-over with no terms: every defender's fit and wounded become
-## captives of the first stationed besieger (PrisonerSystem.capture, reason
-## "<town> yielded to hunger"), and the prisoners they held pass to it.
+## The garrison gives itself up: every defender's fit and wounded become
+## captives of the first stationed besieger (PrisonerSystem.capture, with `reason`),
+## and the prisoners they held pass to it.
 ## Nothing moves when the capture cannot be made.
-static func hand_over(repo: DataRepository, state: GameState, id: String) -> Answer:
+static func hand_over(repo: DataRepository, state: GameState, id: String, reason: Dictionary) -> Answer:
 	var town: String = state.sieges[id].town
 	var besiegers := SiegeGround.stationed(repo, state, id)
 	besiegers.sort()
@@ -267,7 +267,7 @@ static func hand_over(repo: DataRepository, state: GameState, id: String) -> Ans
 	if changes.is_empty():
 		return Answer.refused(Msg.diag("siege_blockade.no_one_left_to_yield"))
 	var out := PrisonerSystem.capture(repo, state, PrisonerSystem.Capture.new("siege_yield:%s:%d" % [id, state.absolute_day()], 0,
-		{captor: 1}, changes, Msg.make("army.personnel.siege_yield", {"town": town})))
+		{captor: 1}, changes, reason))
 	if not out.is_ok():
 		return out
 	var controllers: Array[String] = [captor]

@@ -254,6 +254,9 @@ msgstr "No one is left to guard the prisoners, and they go home: {regiment}"
 msgid "army.personnel.rebelled"
 msgstr "The commander rose against the crown"
 
+msgid "army.personnel.siege_terms"
+msgstr "{town} opened its gates on terms"
+
 msgid "army.personnel.siege_yield"
 msgstr "{town} yielded to hunger"
 
@@ -5361,6 +5364,9 @@ msgstr "A letter from the camp before {town}"
 msgid "courier.order.siege_plan"
 msgstr "The men's division before {town}"
 
+msgid "courier.order.siege_terms"
+msgstr "Terms for {town}"
+
 msgid "courier.order.stance"
 msgstr "Stance orders: {stance_label}"
 
@@ -5655,6 +5661,9 @@ msgstr "Storm the besieged town"
 
 msgid "data.action.siege_plan.label"
 msgstr "Divide the besiegers' men"
+
+msgid "data.action.siege_terms.label"
+msgstr "Offer the besieged town terms"
 
 msgid "data.action.spy_mission.label"
 msgstr "Send out the whisperers"
@@ -16774,6 +16783,9 @@ msgstr "the marshal's clerks seal the order to storm"
 msgid "data.order_cost.siege_plan.cost.0"
 msgstr "the marshal's clerks write out the division"
 
+msgid "data.order_cost.siege_terms.cost.0"
+msgstr "the chancery seals the terms"
+
 msgid "data.order_cost.spy_mission.cost.0"
 msgstr "whispers about the crown's whisperers"
 
@@ -20469,6 +20481,12 @@ msgstr "{town} has fallen to {raider_realm}'s host after {days_as_days} of siege
 msgid "letter.battle.siege_fallen_slain_rebels"
 msgstr "{town} has fallen to the rebels after {days_as_days} of siege. Not one of the garrison is left standing."
 
+msgid "letter.battle.siege_fallen_terms"
+msgstr "{town} has opened its gates to {raider_realm}'s host on terms, after {days_as_days} of siege. The garrison marches out as agreed."
+
+msgid "letter.battle.siege_fallen_terms_rebels"
+msgstr "{town} has opened its gates to the rebels on terms, after {days_as_days} of siege. The garrison marches out as agreed."
+
 msgid "letter.battle.siege_ladders"
 msgstr "{raider_realm}'s host has made its ladders before {town}. It can storm the walls on any day."
 
@@ -20510,6 +20528,24 @@ msgstr "{town}'s stores are spent. {raider_realm}'s host will not wait for bette
 
 msgid "letter.battle.siege_starving_rebels"
 msgstr "{town}'s stores are spent. The rebels will not wait for better odds against hungry men."
+
+msgid "letter.battle.siege_terms_agreed"
+msgstr "{town} has agreed to open its gates to {raider_realm}'s host in {days_as_days}, unless help reaches it first."
+
+msgid "letter.battle.siege_terms_agreed_rebels"
+msgstr "{town} has agreed to open its gates to the rebels in {days_as_days}, unless help reaches it first."
+
+msgid "letter.battle.siege_terms_off"
+msgstr "The agreement between {town} and {raider_realm}'s host is off: {reason}."
+
+msgid "letter.battle.siege_terms_off_rebels"
+msgstr "The agreement between {town} and the rebels is off: {reason}."
+
+msgid "letter.battle.siege_terms_refused"
+msgstr "{raider_realm}'s host offered {town} terms to open its gates. The garrison has refused: {reason}."
+
+msgid "letter.battle.siege_terms_refused_rebels"
+msgstr "The rebels offered {town} terms to open its gates. The garrison has refused: {reason}."
 
 msgid "letter.battle.siege_undefended"
 msgstr "No garrison holds {town} any more: {raider_realm}'s men walk in and take what they find."
@@ -21182,6 +21218,9 @@ msgstr "we storm {town} tomorrow"
 msgid "letter.order.siege_plan"
 msgstr "the men before {town} are divided as you order"
 
+msgid "letter.order.siege_terms"
+msgstr "our herald takes your terms to {town}"
+
 msgid "letter.order.stance"
 msgstr "Stance: {stance_label}, from the next day"
 
@@ -21307,6 +21346,27 @@ msgstr "We are {men} fit men before the town, with siege engines: {engines}."
 
 msgid "letter.siege.taken"
 msgstr "{town} is yours after {days_as_days} of siege. Our regiments hold it."
+
+msgid "letter.siege.taken_terms_armed"
+msgstr "{town} has opened its gates on your terms, after {days_as_days} of siege. Its garrison has marched out with its arms. The town is yours, and our regiments hold it."
+
+msgid "letter.siege.taken_terms_captive"
+msgstr "{town} has opened its gates on your terms, after {days_as_days} of siege. Its garrison has given itself up and is in our hands. The town is yours, and our regiments hold it."
+
+msgid "letter.siege.taken_terms_unarmed"
+msgstr "{town} has opened its gates on your terms, after {days_as_days} of siege. Its garrison has laid down its arms and gone. The town is yours, and our regiments hold it."
+
+msgid "letter.siege.terms_agreed"
+msgstr "{town} takes your terms. Its gates open in {days_as_days}, unless help reaches it first."
+
+msgid "letter.siege.terms_off"
+msgstr "The agreement with {town} is off: {reason}."
+
+msgid "letter.siege.terms_refused"
+msgstr "{town} refuses your terms: {reason}."
+
+msgid "letter.siege.truce"
+msgstr "{town} is to open its gates in {days_as_days}. Until then we keep the ways shut, and nobody shoots or storms."
 
 msgid "letter.siege.ways"
 msgstr "We hold {closed} of the {ways} ways into the town."
@@ -23516,6 +23576,9 @@ msgstr "That security is worth only {gold} gold"
 msgid "order.refused.seize_disabled"
 msgstr "Seizing manors is not permitted"
 
+msgid "order.refused.siege_agreed"
+msgstr "{town} has agreed to open its gates. We keep to that."
+
 msgid "order.refused.siege_no_way_in"
 msgstr "The walls of {town} stand and there are no ladders: nobody can storm it yet."
 
@@ -23527,6 +23590,18 @@ msgstr "The storm of {town} is already ordered."
 
 msgid "order.refused.siege_storm_rides"
 msgstr "The order to storm {town} is on the road; it arrives in about {days_as_days}."
+
+msgid "order.refused.siege_terms_gold"
+msgstr "No offer above {gold} gold would move the town further."
+
+msgid "order.refused.siege_terms_quarter"
+msgstr "The army's laws allow no prisoners: nobody would give himself up to it."
+
+msgid "order.refused.siege_terms_same"
+msgstr "{town} has just refused these very terms. Asking again is no use for another {days_as_days}."
+
+msgid "order.refused.siege_terms_unpaid"
+msgstr "The treasury does not hold the {gold} gold you would promise."
 
 msgid "order.refused.spy_no_fee"
 msgstr "The chancery cannot pay a spy to ride"
@@ -24116,6 +24191,9 @@ msgstr "with the order to storm {town}"
 msgid "outcome.carry.siege_plan"
 msgstr "with the men's division before {town}"
 
+msgid "outcome.carry.siege_terms"
+msgstr "with terms for {town}"
+
 msgid "outcome.carry.stance"
 msgstr "with a new battle stance ({stance_label})"
 
@@ -24296,6 +24374,9 @@ msgstr "the Spymaster looks into {character}, and will write by {day}"
 
 msgid "outcome.king.journey"
 msgstr "the king begins a journey from his present position"
+
+msgid "outcome.king.leaves_town"
+msgstr "the king leaves {town}, which opens its gates to the enemy"
 
 msgid "outcome.king.movement_order"
 msgstr "the king's movement order"
@@ -24680,6 +24761,30 @@ msgstr "A new division of the men is on the road."
 msgid "siege.page.riding_storm"
 msgstr "The order to storm is on the road."
 
+msgid "siege.page.riding_terms"
+msgstr "Terms for the town are on the road."
+
+msgid "siege.page.terms_breach"
+msgstr "Its wall is broken, so it will hear terms."
+
+msgid "siege.page.terms_fed"
+msgstr "Its walls stand. Ways by which food still reaches it: {open}. While its walls stand, only hunger moves it to terms."
+
+msgid "siege.page.terms_off"
+msgstr "The last agreement with it is off: {reason}."
+
+msgid "siege.page.terms_open"
+msgstr "It has no walls to lose, so only hunger moves it to terms."
+
+msgid "siege.page.terms_refused"
+msgstr "It last refused our terms because {reason} ({days_as_days} ago)."
+
+msgid "siege.page.terms_shut"
+msgstr "Its walls stand, but no food reaches it: this is day {day} of the siege. While its walls stand, only hunger moves it to terms."
+
+msgid "siege.page.terms_wait"
+msgstr "The town has our terms and answers before the day is out."
+
 msgid "siege.reason.liberated"
 msgstr "liberated: {by} retook {town} from {occupier}"
 
@@ -24725,6 +24830,69 @@ msgstr "the ladders"
 
 msgid "siege.tactic.mine"
 msgstr "the mine"
+
+msgid "siege.terms.ask.accept"
+msgstr "Open the gates"
+
+msgid "siege.terms.ask.accept_brings"
+msgstr "The enemy takes {town}. The garrison goes to our nearest town, and you leave with your life and your freedom."
+
+msgid "siege.terms.ask.armed"
+msgstr "The garrison may march out with its arms."
+
+msgid "siege.terms.ask.captive"
+msgstr "The garrison must give itself up."
+
+msgid "siege.terms.ask.fed"
+msgstr "The town still has food."
+
+msgid "siege.terms.ask.refuse"
+msgstr "Hold the town"
+
+msgid "siege.terms.ask.refuse_brings"
+msgstr "The enemy may storm {town} on any day: strength {attack} against our {defend}."
+
+msgid "siege.terms.ask.scene"
+msgstr "{raider_realm}'s host sends a herald to the gate of {town}. It asks for the town. {leaves} {walls} {food} You are in the town yourself, so the answer is yours to give."
+
+msgid "siege.terms.ask.scene_rebels"
+msgstr "The rebels send a herald to the gate of {town}. They ask for the town. {leaves} {walls} {food} You are in the town yourself, so the answer is yours to give."
+
+msgid "siege.terms.ask.starving"
+msgstr "The town has nothing left to eat."
+
+msgid "siege.terms.ask.title"
+msgstr "Terms for {town}"
+
+msgid "siege.terms.ask.unarmed"
+msgstr "The garrison may go, but without its arms."
+
+msgid "siege.terms.no.bread"
+msgstr "it still has food"
+
+msgid "siege.terms.no.fight"
+msgstr "it means to fight on"
+
+msgid "siege.terms.no.hard"
+msgstr "it would open its gates, but not on terms this hard"
+
+msgid "siege.terms.no.king"
+msgstr "the king forbade it"
+
+msgid "siege.terms.no.law"
+msgstr "the king's laws forbid a garrison to give up its town"
+
+msgid "siege.terms.no.relief"
+msgstr "it expects help to come"
+
+msgid "siege.terms.no.walls"
+msgstr "its walls are whole and it has food"
+
+msgid "siege.terms.off.gold"
+msgstr "the gold that was promised was not there"
+
+msgid "siege.terms.off.relieved"
+msgstr "help has reached the town"
 
 msgid "siege.walls.breached"
 msgstr "Its walls are breached."
@@ -26990,6 +27158,9 @@ msgstr "Divide the men so"
 msgid "ui.scene.war_room.war_siege_orders.siegebuttons.lift.text"
 msgstr "Lift the siege"
 
+msgid "ui.scene.war_room.war_siege_orders.siegebuttons.openterms.text"
+msgstr "Terms for the town"
+
 msgid "ui.scene.war_room.war_siege_orders.siegebuttons.storm.text"
 msgstr "Storm the town"
 
@@ -27007,6 +27178,33 @@ msgstr "ready in 8 days"
 
 msgid "ui.scene.war_room.war_siege_orders.works.workproto.work.text"
 msgstr "the ladders"
+
+msgid "ui.scene.war_room.war_siege_terms.clauses.garrison.tooltip_text"
+msgstr "How the garrison leaves the town"
+
+msgid "ui.scene.war_room.war_siege_terms.clauses.goldrow.goldlabel.text"
+msgstr "Gold for the town"
+
+msgid "ui.scene.war_room.war_siege_terms.clauses.respite.tooltip_text"
+msgstr "When the gates open"
+
+msgid "ui.scene.war_room.war_siege_terms.clauses.townfate.tooltip_text"
+msgstr "What becomes of the town"
+
+msgid "ui.scene.war_room.war_siege_terms.speaks.text"
+msgstr "Its walls stand. While they do, only hunger moves it to terms."
+
+msgid "ui.scene.war_room.war_siege_terms.termsbuttons.closeterms.text"
+msgstr "Back"
+
+msgid "ui.scene.war_room.war_siege_terms.termsbuttons.offerterms.text"
+msgstr "Offer these terms"
+
+msgid "ui.scene.war_room.war_siege_terms.termsquote.text"
+msgstr "2 gold filing + 3 gold courier. Takes effect when the courier arrives."
+
+msgid "ui.scene.war_room.war_siege_terms.termstitle.text"
+msgstr "Terms for the town"
 
 msgid "ui.scene.war_room.war_tool_roll.row.sides.ours.arrow.tooltip_text"
 msgstr "Arrow (1): select our regiments, then draw their march — the route follows the stroke"
@@ -27676,6 +27874,27 @@ msgstr "{id} lies too far from the sheets on the table, which takes {cells} in o
 msgid "ui.war.siege.idle"
 msgstr "Without work: {idle} of {men} men"
 
+msgid "ui.war.siege.terms_armed"
+msgstr "The garrison leaves with its arms"
+
+msgid "ui.war.siege.terms_at_once"
+msgstr "The gates open at once"
+
+msgid "ui.war.siege.terms_captive"
+msgstr "The garrison gives itself up"
+
+msgid "ui.war.siege.terms_no_promise"
+msgstr "No promise for the town"
+
+msgid "ui.war.siege.terms_respite"
+msgstr "The gates open in {days_as_days} if no help comes"
+
+msgid "ui.war.siege.terms_spared"
+msgstr "The town is not sacked"
+
+msgid "ui.war.siege.terms_unarmed"
+msgstr "The garrison leaves without its arms"
+
 msgid "ui.war.siege.title"
 msgstr "The siege of {town}"
 
@@ -28304,6 +28523,9 @@ msgstr "House {house}'s money for the men it did not send"
 
 msgid "world.reason.siege_engine"
 msgstr "siege engine before {town}"
+
+msgid "world.reason.siege_terms"
+msgstr "paid to {town} for its gates"
 
 msgid "world.reason.spoils"
 msgstr "spoils: {host} routed at {place}"
