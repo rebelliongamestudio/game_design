@@ -4455,7 +4455,7 @@ msgid "council.template.lesson_manor_build.any.0.text"
 msgstr "钱现在就付了，完工之前什么都不会有。建成以后，它月月出力，不用你再吩咐。"
 
 msgid "council.template.lesson_manor_buy.any.0.text"
-msgstr "王室的庄园，税进你自己的钱袋，不进国库。上面已有的东西也归你，还可以再建。"
+msgstr "王室的庄园，税进你自己的私库，不进国库。上面已有的东西也归你，还可以再建。"
 
 msgid "council.template.lesson_march.any.0.text"
 msgstr "你不在附近的时候，命令要靠信使送，送到那天他们才动身。他们吃随身带的，也吃补给线送来的，派远路之前先看看补给。"
@@ -22654,7 +22654,7 @@ msgid "order.refused.none_idle"
 msgstr "眼下没有王室军团白白驻在外面"
 
 msgid "order.refused.own_gold_low"
-msgstr "{house}家族的钱袋里只有 {have} 金"
+msgstr "{house}家族的私库里只有 {have} 金"
 
 msgid "order.refused.recruit_company"
 msgstr "佣兵团不收本国的新兵"
@@ -22738,7 +22738,7 @@ msgid "order.refused.off_map"
 msgstr "那里超出地图"
 
 msgid "order.refused.own_purse_would_do"
-msgstr "{refused}。你自己的钱袋里有 {own_gold} 金"
+msgstr "{refused}。你自己的私库里有 {own_gold} 金"
 
 msgid "order.refused.prisoner_all_must_accept"
 msgstr "须各方都接受，方可履行。"
@@ -23876,7 +23876,7 @@ msgid "outcome.own_gold.given"
 msgstr "送进国库"
 
 msgid "outcome.own_gold.received"
-msgstr "{house}家族钱袋的赠金"
+msgstr "{house}家族私库的赠金"
 
 msgid "outcome.paid_for"
 msgstr "支付{action_label}的费用"
