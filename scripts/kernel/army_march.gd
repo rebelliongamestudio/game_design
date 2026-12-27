@@ -4,6 +4,13 @@ extends RefCounted
 ## gives way or halts before a blocker, arrives, and its state is published
 ## for the map. Writes only the march entries it is handed.
 
+## What a walk changes of a regiment, and what breaking camp does: its own fields and its march's.
+const __PLACE: Array[String] = ["x_m", "y_m", "dest_x_m", "dest_y_m", "order"]
+const __ROAD: Array[String] = ["route_m", "waypoints_m", "waited", "waited_day", "wait_on", "halted_by", "halt_day",
+	"halt_aim_m", "road_blocked_by", "gone_round"]
+const __CAMP: Array[String] = ["camp_state"]
+const __BREAKING_CAMP: Array[String] = ["departure", "moved_day"]
+
 ## One DAY of marching for every regiment under a march order, in code order,
 ## the player's first and then the foes' (GameState.foes).
 ## Each arrival settles at once (ArmyGround.settle: first come, first in).
@@ -285,149 +292,179 @@ static func day_walk_budget(repo: DataRepository, state: GameState, code: String
 ## regiments as that phase found them (DayColumn), and they are written as they walk.
 static func march_day_saved(repo: DataRepository, state: GameState, pace_divisor: int,
 		substep_index: int, columns: Dictionary[String, DayColumn]) -> Array:
+	var step := begin_step(repo, state, pace_divisor, substep_index, columns, {} as Dictionary[String, bool])
+	march_columns(repo, state, step, step.codes.size())
+	lay_roads(repo, state, step.roads_due, step.roads_due.size())
+	return step.arrived
+
+
+## A substep's march of the `columns`, none of them moved yet (march_columns). `roads_due` gathers
+## the roads that lay_roads owes when the day's last substep has marched.
+static func begin_step(repo: DataRepository, state: GameState, pace_divisor: int, substep_index: int,
+		columns: Dictionary[String, DayColumn], roads_due: Dictionary[String, bool]) -> MarchStep:
 	ArmySystem.ensure(repo, state)
+	var step := MarchStep.new()
 	if columns.is_empty():
-		return []   # no column marches today: the ground would go unread (~4 ms a substep)
-	var arrived: Array = []
-	var ground := MarchGround.of(repo, state)
+		return step   # no column marches today: the ground would go unread (~4 ms a substep)
+	step.pace_divisor = pace_divisor
+	step.substep_index = substep_index
+	step.columns = columns
+	step.roads_due = roads_due
+	step.ground = MarchGround.of(repo, state)
 	for table: Dictionary in [state.regiments, state.foes]:
 		var codes: Array = table.keys().filter(func(c: Variant) -> bool: return columns.has(String(c)))
 		codes.sort()
-		for value: Variant in codes:
-			var code := String(value)
-			if entry_of(state, code) == null:
-				ground.moved(code, null)
-				continue
-			var saved := columns[code]
-			if saved.march_step == ([state.absolute_day(), substep_index] as Array[int]):
-				ground.moved(code, entry_of(state, code))
-				continue
-			var current := Regiment.edit_of(state, code)
-			if not current.tie.battle_retreat and current.tie.disengaging != 1:
-				var bounded_now := BattleTaskSystem.credit_pursuit(repo, state, code, 0)
-				if bounded_now or BattleTaskSystem.is_bounded(state, code):
-					if current.order == ArmySystem.ORDER_MARCH:
-						BattleContacts.halt(state, code)
-					ArmyRoute.clear_route(current)
-					__drop_departure(current)
-					UnitGait.refresh(repo, state, code, current)
-					retire_column(saved, current)
-					ground.moved(code, current)
-					continue
-			if not Units.may_withdraw(state, code) or current.tie.captured:
-				saved.x_m = current.x_m
-				saved.y_m = current.y_m
-				saved.order = ArmySystem.ORDER_GARRISON
-				ground.moved(code, current)
-				continue
-			var command_changed := current.order_id != saved.order_id \
-				or current.order != saved.order \
-				or current.dest_x_m != saved.dest_x_m \
-				or current.dest_y_m != saved.dest_y_m
+		step.codes.append_array(codes)
+	return step
+
+
+## The next `count` columns of `step` walk their share of the substep.
+static func march_columns(repo: DataRepository, state: GameState, step: MarchStep, count: int) -> void:
+	var until := mini(step.next + count, step.codes.size())
+	while step.next < until:
+		__march_column(repo, state, step, step.codes[step.next])
+		step.next += 1
+
+
+## Lays the road of `count` of the regiments in `due` from where they stand now, and takes them out of it:
+## one sent another way walks today's road to its end, and its new one starts there.
+static func lay_roads(repo: DataRepository, state: GameState, due: Dictionary[String, bool], count: int) -> void:
+	for code: String in due.keys().slice(0, count):
+		due.erase(code)
+		var entry := entry_of(state, code)
+		if entry != null and entry.order == ArmySystem.ORDER_MARCH:
+			ArmyRoute.resume_road(repo, state, code)
+
+
+static func __march_column(repo: DataRepository, state: GameState, step: MarchStep, code: String) -> void:
+	var ground := step.ground
+	var pace_divisor := step.pace_divisor
+	var substep_index := step.substep_index
+	if entry_of(state, code) == null:
+		ground.moved(code, null)
+		return
+	var saved := step.columns[code]
+	if saved.march_step == ([state.absolute_day(), substep_index] as Array[int]):
+		ground.moved(code, entry_of(state, code))
+		return
+	var current := Regiment.edit_of(state, code)
+	if not current.tie.battle_retreat and current.tie.disengaging != 1:
+		var bounded_now := BattleTaskSystem.credit_pursuit(repo, state, code, 0)
+		if bounded_now or BattleTaskSystem.is_bounded(state, code):
+			if current.order == ArmySystem.ORDER_MARCH:
+				BattleContacts.halt(state, code)
+			ArmyRoute.clear_route(current)
+			__drop_departure(current)
 			UnitGait.refresh(repo, state, code, current)
-			var budget := saved.day_budget_m
-			if budget <= 0 or not CampSystem.can_march_entry(current, state.absolute_day()):
-				ground.moved(code, current)
-				continue
-			var walked_today := saved.day_walked_m
-			@warning_ignore("integer_division")
-			var step_budget := budget / maxi(pace_divisor, 1)
-			if substep_index < budget % maxi(pace_divisor, 1):
-				step_budget += 1
-			if substep_index == pace_divisor - 1:
-				step_budget = maxi(step_budget, budget - walked_today)
-			# a running substep, paid first; packing is never shortened
-			if saved.order == ArmySystem.ORDER_MARCH \
-					and UnitGait.pays_run(repo, state, code, current, pace_divisor):
-				step_budget = UnitGait.run_step_m(repo, step_budget)
-			var was_packing := __packing(current)
-			var walked := march_one(repo, state, code, saved, state.absolute_day(), ground,
-				pace_divisor, substep_index, budget, step_budget)
-			saved.day_walked_m = walked_today + walked.metres
-			if saved.march.moved_day == state.absolute_day():
-				current.march.moved_day = state.absolute_day()
-			if not command_changed:
-				__copy_keys(current, saved, ["camp_state", "departure", "moved_day"])
-				if was_packing and not __packing(current):
-					ArmyGround.leave(repo, state, code)
-			elif walked.metres > 0:
-				# the newer order found it where the day began and may have settled it there
-				ArmyGround.leave(repo, state, code)
-			if walked.arrived:
-				if state.regiments.has(code):
-					var halted_by := saved.march.halted_by
-					if command_changed:
-						current.x_m = saved.x_m
-						current.y_m = saved.y_m
-						if current.order == ArmySystem.ORDER_GARRISON and Battle.of(state, code) == null:
-							current.dest_x_m = current.x_m
-							current.dest_y_m = current.y_m
-							ArmyGround.settle(repo, state, code)
-					else:
-						_publish_march_state(current, saved)
-						if Battle.of(state, code) == null and (halted_by == "" or not ground.enemies(code, halted_by)):
-							ArmyGround.settle(repo, state, code, saved.at() if halted_by != "" else CampSlots.NONE)
-						var before := ground.unit(halted_by)
-						if before != null:
-							current.facing_deg = ArmyRoute.facing_to(saved.at(), before.at)
-						if current.hold_after != null:
-							var hold := current.hold_after
-							current.hold_after = null
-							current.facing_deg = posmod(hold.facing, 360)
-							if hold.id >= current.stance_order_id:
-								ArmyRoute.apply_hold(current, hold.stance, -1, hold.id)
-						var draft := WarDraft.of(state, code)
-						if draft != null and draft.only_halts():
-							WarDraft.strike(state, code)
-				else:
-					var halted_by := saved.march.halted_by
-					if Battle.of(state, code) == null and halted_by != "" and not ground.enemies(code, halted_by):
-						# The halt made the halt point its destination (halt_before): round that, the column stays
-						# where it is. It takes a slot round the point it was bound for.
-						var halt_aim := saved.march.halt_aim_m
-						var aim := Vector2i(int(halt_aim[0]), int(halt_aim[1]))
-						spread_foe(repo, state, code, saved, aim, ground)
-					if command_changed:
-						current.x_m = saved.x_m
-						current.y_m = saved.y_m
-					else:
-						_publish_march_state(current, saved)
-				if state.regiments.has(code):
-					arrived.append(code)
-				if command_changed:
-					retire_column(saved, current)
-				else:
-					_publish_march_state(saved, current)
-			else:
-				if command_changed:
-					current.x_m = saved.x_m
-					current.y_m = saved.y_m
-					if substep_index >= pace_divisor - 1 and current.order == ArmySystem.ORDER_GARRISON and Battle.of(state, code) == null:
-						current.dest_x_m = current.x_m
-						current.dest_y_m = current.y_m
-						ArmyGround.settle(repo, state, code)
-						retire_column(saved, current)
-				else:
-					_publish_march_state(current, saved)
-			if command_changed and current.order == ArmySystem.ORDER_MARCH:
-				# Today's saved walk moved the start of tomorrow's newly ordered road.
-				var here := current.at()
-				var dest := Vector2i(current.dest_x_m, current.dest_y_m)
-				var waypoints := StateRecord.from_pairs(current.march.waypoints_m)
-				var route := ArmyRoute.route_m_of(repo, here, waypoints, dest, ArmyRoute.is_naval(repo, state, code))
-				if not waypoints.is_empty() or route.size() > 1:
-					current.march.route_m = StateRecord.to_pairs(route)
-				else:
-					current.march.unset("route_m")
-			# pursuit bounds: a bound reached halts the march, today's saved walk included
-			if not current.tie.battle_retreat and current.tie.disengaging != 1 \
-					and BattleTaskSystem.credit_pursuit(repo, state, code, walked.metres, walked.stopped_by):
-				ArmyRoute.clear_route(current)
-				retire_column(saved, current)
-			saved.march_step = [state.absolute_day(), substep_index]
-			UnitGait.refresh(repo, state, code, current)
+			retire_column(saved, current)
 			ground.moved(code, current)
-	return arrived
+			return
+	if not Units.may_withdraw(state, code) or current.tie.captured:
+		saved.x_m = current.x_m
+		saved.y_m = current.y_m
+		saved.order = ArmySystem.ORDER_GARRISON
+		ground.moved(code, current)
+		return
+	var command_changed := current.order_id != saved.order_id \
+		or current.order != saved.order \
+		or current.dest_x_m != saved.dest_x_m \
+		or current.dest_y_m != saved.dest_y_m
+	UnitGait.refresh(repo, state, code, current)
+	var budget := saved.day_budget_m
+	if budget <= 0 or not CampSystem.can_march_entry(current, state.absolute_day()):
+		ground.moved(code, current)
+		return
+	var walked_today := saved.day_walked_m
+	@warning_ignore("integer_division")
+	var step_budget := budget / maxi(pace_divisor, 1)
+	if substep_index < budget % maxi(pace_divisor, 1):
+		step_budget += 1
+	if substep_index == pace_divisor - 1:
+		step_budget = maxi(step_budget, budget - walked_today)
+	# a running substep, paid first; packing is never shortened
+	if saved.order == ArmySystem.ORDER_MARCH \
+			and UnitGait.pays_run(repo, state, code, current, pace_divisor):
+		step_budget = UnitGait.run_step_m(repo, step_budget)
+	var was_packing := __packing(current)
+	var walked := march_one(repo, state, code, saved, state.absolute_day(), ground,
+		pace_divisor, substep_index, budget, step_budget)
+	saved.day_walked_m = walked_today + walked.metres
+	if saved.march.moved_day == state.absolute_day():
+		current.march.moved_day = state.absolute_day()
+	if not command_changed:
+		current.take(saved, __CAMP)
+		current.march.take(saved.march, __BREAKING_CAMP)
+		if was_packing and not __packing(current):
+			ArmyGround.leave(repo, state, code)
+	elif walked.metres > 0:
+		# the newer order found it where the day began and may have settled it there
+		ArmyGround.leave(repo, state, code)
+	if walked.arrived:
+		if state.regiments.has(code):
+			var halted_by := saved.march.halted_by
+			if command_changed:
+				current.x_m = saved.x_m
+				current.y_m = saved.y_m
+				if current.order == ArmySystem.ORDER_GARRISON and Battle.of(state, code) == null:
+					current.dest_x_m = current.x_m
+					current.dest_y_m = current.y_m
+					ArmyGround.settle(repo, state, code)
+			else:
+				_publish_march_state(current, saved)
+				if Battle.of(state, code) == null and (halted_by == "" or not ground.enemies(code, halted_by)):
+					ArmyGround.settle(repo, state, code, saved.at() if halted_by != "" else CampSlots.NONE)
+				var before := ground.unit(halted_by)
+				if before != null:
+					current.facing_deg = ArmyRoute.facing_to(saved.at(), before.at)
+				if current.hold_after != null:
+					var hold := current.hold_after
+					current.hold_after = null
+					current.facing_deg = posmod(hold.facing, 360)
+					if hold.id >= current.stance_order_id:
+						ArmyRoute.apply_hold(current, hold.stance, -1, hold.id)
+				var draft := WarDraft.of(state, code)
+				if draft != null and draft.only_halts():
+					WarDraft.strike(state, code)
+		else:
+			var halted_by := saved.march.halted_by
+			if Battle.of(state, code) == null and halted_by != "" and not ground.enemies(code, halted_by):
+				# The halt made the halt point its destination (halt_before): round that, the column stays
+				# where it is. It takes a slot round the point it was bound for.
+				var halt_aim := saved.march.halt_aim_m
+				var aim := Vector2i(int(halt_aim[0]), int(halt_aim[1]))
+				spread_foe(repo, state, code, saved, aim, ground)
+			if command_changed:
+				current.x_m = saved.x_m
+				current.y_m = saved.y_m
+			else:
+				_publish_march_state(current, saved)
+		if state.regiments.has(code):
+			step.arrived.append(code)
+		if command_changed:
+			retire_column(saved, current)
+		else:
+			_publish_march_state(saved, current)
+	else:
+		if command_changed:
+			current.x_m = saved.x_m
+			current.y_m = saved.y_m
+			if substep_index >= pace_divisor - 1 and current.order == ArmySystem.ORDER_GARRISON and Battle.of(state, code) == null:
+				current.dest_x_m = current.x_m
+				current.dest_y_m = current.y_m
+				ArmyGround.settle(repo, state, code)
+				retire_column(saved, current)
+		else:
+			_publish_march_state(current, saved)
+	if command_changed and current.order == ArmySystem.ORDER_MARCH:
+		step.roads_due[code] = true   # today's saved walk moved the start of tomorrow's newly ordered road
+	# pursuit bounds: a bound reached halts the march, today's saved walk included
+	if not current.tie.battle_retreat and current.tie.disengaging != 1 \
+			and BattleTaskSystem.credit_pursuit(repo, state, code, walked.metres, walked.stopped_by):
+		ArmyRoute.clear_route(current)
+		retire_column(saved, current)
+	saved.march_step = [state.absolute_day(), substep_index]
+	UnitGait.refresh(repo, state, code, current)
+	ground.moved(code, current)
 
 
 ## The stored record of `code` to read; null for neither side's.
@@ -441,23 +478,12 @@ static func __packing(entry: Regiment) -> bool:
 
 static func __drop_departure(entry: Regiment) -> void:
 	entry.march.departure = null
-## Make `to` carry each of `keys` as `from` does: saved where `from` saves it, gone where not.
-static func __copy_keys(to: Regiment, from: Regiment, keys: Array[String]) -> void:
-	var source := from.to_dict()
-	var taken := {}
-	for key in keys:
-		if key in to:
-			to.unset(key)
-		else:
-			to.march.unset(key)
-		if source.has(key):
-			taken[key] = source[key]
-	to.read(taken)
 
 
+## `current` is where the walk left `marched`: its place, its order, its road and what it met.
 static func _publish_march_state(current: Regiment, marched: Regiment) -> void:
-	__copy_keys(current, marched, ["x_m", "y_m", "dest_x_m", "dest_y_m", "order", "route_m", "waypoints_m",
-			"waited", "waited_day", "wait_on", "halted_by", "halt_day", "halt_aim_m", "road_blocked_by", "gone_round"])
+	current.take(marched, __PLACE)
+	current.march.take(marched.march, __ROAD)
 
 
 ## The column is done for the day: it stands where `current` does.
