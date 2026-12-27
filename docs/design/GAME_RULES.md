@@ -50,7 +50,7 @@ Each province has weather in spells, by season and terrain. It slows couriers an
 - **The army's quality** on the realm's page is the mean training of the land regiments that take the king's orders today, by men: the crown's own, a hired company, and a house's while they serve him. Nothing writes it: it rises as they are trained and sinks when men who never drilled join them. The militia of a town is not in it.
 - **A drill** (`LEVY_RAISE`) trains all of them at once by `drill_training` points, none past `drill_training_most`. Not those who fight or hold a town under siege; one on the march, before a town of the enemy's or cut off from its supply does drill. It costs `drill_gold_per_1000` for every 1,000 men who drill, the supplies of its row in `order_costs.csv` and `drill_unrest` unrest, needs no courier, and can be given again after its `cooldown_ticks`. When nobody would gain by it, it is refused.
 - **Answers to events** train the same regiments, or let them go slack (`training:<points>`), wherever they stand; no answer takes one under `forage_training_floor`.
-- **It wears off**: a point every `army_training_wear_months` months, for every regiment of the realm, down to what it opened with; a hired company keeps what it came with.
+- **It wears off**: a point every `army_training_wear_months` months, for every regiment of the realm, down to what it opened with; a hired company keeps what it came with. While the Marshal's seat is empty the regiments under the king's orders lose a share of theirs each month too, down to the same (`COUNCIL_SYSTEM.md`, "Filling a seat").
 - The Marshal worries when the army's quality is under his line in `concerns.csv`, from the month the council hears of the muster in the west.
 
 ## Supply, hunger and conduct

@@ -61,18 +61,36 @@ static func shift(repo: DataRepository, state: GameState, points: int, why: Vari
 
 
 ## The month's wear: every army_training_wear_months months (0: never) each regiment of the realm, a
-## house's at home too, loses a point of what it learned. It keeps what it began with: army_start_training,
-## a hired company its own.
+## house's at home too, loses a point of what it learned. It keeps what it began with (__began).
 static func wear_month(repo: DataRepository, state: GameState, why: Variant) -> Change.OfMetric:
 	var every := int(repo.bal("army_training_wear_months"))
 	var led := under_orders(repo, state)
 	var before := __mean(repo, state, led)
 	if every > 0 and state.tick % every == 0:
 		for code: String in state.regiments:
-			var company := Companies.of_unit(repo, state, code)
-			if (state.regiments[code] as Regiment).training > (company.training if company != null else int(repo.bal("army_start_training"))):
+			if (state.regiments[code] as Regiment).training > __began(repo, state, code):
 				Regiment.edit_of(state, code).training -= 1
 	return __change(before, __mean(repo, state, led), why)
+
+
+## A month in which nobody sees to the army, for the Marshal's seat is empty (EmptySeats): each regiment
+## under the king's orders loses `share` percent of its training, to the nearest point and never past
+## what it began with. 0: nothing is lost.
+static func untended_month(repo: DataRepository, state: GameState, share: float, why: Variant) -> Change.OfMetric:
+	var led := under_orders(repo, state)
+	var before := __mean(repo, state, led)
+	for code in led:
+		var now := (state.regiments[code] as Regiment).training
+		var left := maxi(now - roundi(float(now) * share / 100.0), __began(repo, state, code))
+		if left < now:
+			Regiment.edit_of(state, code).training = left
+	return __change(before, __mean(repo, state, led), why)
+
+
+## The training a regiment joins with: army_start_training, a hired company its own.
+static func __began(repo: DataRepository, state: GameState, code: String) -> int:
+	var company := Companies.of_unit(repo, state, code)
+	return company.training if company != null else int(repo.bal("army_start_training"))
 
 
 static func __move(repo: DataRepository, state: GameState, codes: Array[String], points: int, most: int, why: Variant) -> Change.OfMetric:

@@ -284,7 +284,7 @@ func test_somebody_is_asked_to_the_empty_chair_by_the_seal() -> void:
 	var at: Vector2 = seal.mini_centres()[seal.council_ids().size()]
 	assert_eq(seal.chair_at(at), "chancellor")
 	assert_eq(seal.councillor_at(at), "")
-	assert_eq(seal._get_tooltip(at), "The chancellor's chair is empty\nAsk somebody to take it")
+	assert_eq(seal._get_tooltip(at), "The chancellor's chair is empty\nWhile the seat is empty the crown has 3 administrative capacity less.\nAsk somebody to take it")
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
@@ -306,6 +306,19 @@ func test_somebody_is_asked_to_the_empty_chair_by_the_seal() -> void:
 	seal.refresh()
 	assert_eq(seal.chairs(), [] as Array[String])
 	assert_true(QUEEN in seal.council_ids())
+
+
+func test_a_chair_with_nobody_to_ask_says_so() -> void:
+	session.fixture(func(s: GameState) -> void:
+		for row in session.kernel.data.candidates:
+			(s.characters[row.candidate] as Character).seat = "chaplain")
+	var seal := __seal()
+	assert_eq(seal.chairs(), ["chancellor"] as Array[String])
+	var at: Vector2 = seal.mini_centres()[seal.council_ids().size()]
+	assert_string_contains(seal._get_tooltip(at), "Nobody can be asked to take it now")
+	var menu: SeatMenu = seal.get_node("%SeatMenu")
+	menu.open_for("chancellor", Vector2.ZERO)
+	assert_eq([menu.item_count, menu.get_item_text(0), menu.is_item_disabled(0)], [1, "Nobody can be asked now", true])
 
 
 func test_a_chair_nobody_can_be_asked_to_yet_is_not_shown() -> void:

@@ -951,12 +951,14 @@ func __month_income(state: GameState, r: TickReport) -> void:
 	began_withholding = HouseContract.settle_month(data, state, p.houses)
 	# Two purses. The LORD's: the tax of the manors the player's house holds and
 	# the goods of the provinces it controls, in full.
-	_apply(r, state, "lord_gold", float(p.lord.tax), Msg.make("world.month.lord_tax"))
+	_apply(r, state, "lord_gold", float(p.lord.tax + p.lord_uncounted), Msg.make("world.month.lord_tax"))
+	_apply(r, state, "lord_gold", float(-p.lord_uncounted), Msg.make("world.month.empty_seat"))
 	_apply(r, state, "lord_strategic", float(p.lord.strategic), Msg.make("world.month.lord_strategic"))
 	_apply(r, state, "lord_civil", float(p.lord.civil), Msg.make("world.month.lord_civil"))
 	# The CROWN's treasury and stores: the houses' dues, and its share of every
 	# other province's goods.
-	_apply(r, state, "treasury", float(p.crown.tax), Msg.make("world.month.crown_tax"))
+	_apply(r, state, "treasury", float(p.crown.tax + p.crown_uncounted), Msg.make("world.month.crown_tax"))
+	_apply(r, state, "treasury", float(-p.crown_uncounted), Msg.make("world.month.empty_seat"))
 	_apply(r, state, "strategic", float(p.crown.strategic),
 		Msg.make("world.month.crown_strategic"))
 	_apply(r, state, "grain", float(p.crown.civil), Msg.make("world.month.crown_civil"))
@@ -1003,8 +1005,7 @@ func _drift(state: GameState, r: TickReport) -> void:
 		var ch: Character = state.characters[state.council["chancellor"]]
 		var capacity_bonus_per_skill: float = data.seats["chancellor"].capacity_per_skill
 		cap += ch.skills["sk_admin"] * capacity_bonus_per_skill
-	else:
-		cap -= data.bal("chancellor_vacancy_penalty")
+	cap += EmptySeats.vacancy_cost(data, state, "admin_capacity")
 	# an empty seat and a strong faction together may take more than there is
 	cap = maxf(0.0, cap + FactionSystem.admin_capacity(data, state))
 	_set_metric(r, m, "admin_capacity", cap, Msg.make("world.month.admin"))
@@ -1028,10 +1029,13 @@ func _drift(state: GameState, r: TickReport) -> void:
 	_drift_toward(r, state, "peasant_contentment", data.bal("drift_baseline"), data.bal("contentment_drift"), Msg.make("world.month.life_goes_on"))
 	var name_rate := "legitimacy_mend" if m["legitimacy"] < data.bal("drift_baseline") else "legitimacy_drift"
 	_drift_toward(r, state, "legitimacy", data.bal("drift_baseline"), data.bal(name_rate), Msg.make("world.month.memory_settles"))
+	_apply(r, state, "legitimacy", EmptySeats.vacancy_cost(data, state, "legitimacy"), Msg.make("world.month.empty_seat"))
 	_drift_toward(r, state, "church_opinion", data.bal("drift_baseline"), data.bal("church_drift"), Msg.make("world.month.sermons_soften"))
-	var worn := ArmyTraining.wear_month(data, state, Msg.make("world.month.drills_lapse"))
-	if worn.delta != 0.0:
-		r.metric_deltas.append(worn)
+	for moved: Change.OfMetric in [
+			ArmyTraining.wear_month(data, state, Msg.make("world.month.drills_lapse")),
+			ArmyTraining.untended_month(data, state, -EmptySeats.vacancy_cost(data, state, ArmyTraining.FIGURE), Msg.make("world.month.empty_seat"))]:
+		if moved.delta != 0.0:
+			r.metric_deltas.append(moved)
 	# what the month's orders, laws and events summed to is cut only here, so that they weigh against one another
 	for metric: String in m:
 		if WorldLedger.in_points(data, metric):
