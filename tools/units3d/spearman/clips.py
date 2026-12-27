@@ -35,6 +35,10 @@ SPEAR_GRIP = 1.15                         # metres from the butt to the spear's 
 TRUNK = ("c_root_master.x", "c_spine_01.x", "c_spine_02.x", "c_neck.x", "c_head.x", "c_shoulder.l", "c_shoulder.r")
 ELBOW = {".r": (-0.45, 0.55, -0.70), ".l": (0.45, 0.55, -0.70)}        # where an elbow points: down, back and out
 TURN_RATE = 24.0                          # degrees a frame the fist may turn about the shaft as it changes its grip
+GRAVITY = 9.81 / 30 ** 2                  # metres a frame a frame
+TOSS = 0.035                              # metres a frame the spear is going up as the fist lets it go
+TOPPLE = 26                               # frames a pavise let go takes to lie flat
+LET_GO = 6                                # frames the arms take from the gear they held back to the capture
 _last = {}                                # the Euler angles a control was last keyed with, so the next key is near them
 
 
@@ -413,6 +417,8 @@ POSES = {
     "brace": dict(on="brace", butt=(-0.62, 0.49), fist=(-0.54, -0.14, -0.31), foot=(-0.05, -1.00), hold=(-0.07, -0.86, -0.02),
                   face=(0.0, -1.0, 0.0), roll=10),
     "wide": dict(fist=(-0.56, 0.05, -0.28), aim=(0.25, -1.0, 0.40)),
+    "aside": dict(fist=(-0.40, 0.10, -0.30), aim=(-0.12, -1.0, 0.15)),
+    "raised": dict(fist=(-0.42, -0.12, 0.32), aim=(0.10, -0.20, 1.0)),
     "high": dict(fist=(-0.42, 0.18, 0.14), aim=(0.02, -1.0, 0.0)),
     "kneel": dict(on="guard", butt=(-0.56, -0.30), fist=(-0.50, -0.25, 0.25), foot=(0.41, -0.22), hold=(0.34, -0.24, 0.0),
                   face=(1.0, 0.0, 0.0), roll=20),
@@ -426,6 +432,9 @@ POSES = {
 # feet, and degrees the gear is turned with it about the upright through the chest. `over`: what is laid on the poses, each (frame, value)
 # keys: `thrust` metres the spear goes along its own shaft, `lift` metres it rises, `pitch` degrees its point rises;
 # `back` metres the pavise comes toward him, `rise` metres it rises, `tilt` degrees its top comes toward him.
+# `fall`: the frame `at` which both hands let go, and where the gear then lies, metres over the ground from where
+# the clip started: `spear` the spear's origin and the way its point lies, `pavise` the board's foot and the way
+# its top lies (fall()).
 CLIPS = {
     "STANDBY": dict(parts=(("CAP_IDLE4", range(1, 77)),), start="guard", keys=((1, "guard"),), loop=True),
     "DEFEND": dict(parts=(("CAP_BLOCK_IDLE", range(1, 43)),), start="wall", keys=((1, "wall"),), loop=True),
@@ -456,6 +465,33 @@ CLIPS = {
                   keys=((6, "guard"), (28, "kneel"), (68, "kneel"), (90, "guard")),
                   over=dict(back=((1, 0.0), (12, -0.22), (20, -0.22), (28, 0.0), (68, 0.0), (75, -0.22), (83, -0.22), (90, 0.0)),
                             rise=((1, 0.0), (12, 0.10), (20, 0.10), (28, 0.0), (68, 0.0), (75, 0.10), (83, 0.10), (90, 0.0)))),
+    "BLOCK": dict(parts=(("CAP_BLOCK", range(1, 19)), ("CAP_BLOCK_IDLE", [1] * 6), ("CAP_BLOCK2", range(1, 17))), start="guard",
+                  keys=((1, "guard"), (14, "wall"), (24, "wall"), (38, "guard")),
+                  spear=((1, "guard"), (12, "aside"), (26, "aside"), (38, "guard")),
+                  over=dict(back=((1, 0.0), (7, -0.12), (13, 0.0), (26, 0.0), (32, -0.12), (38, 0.0)))),
+    "BLOCK_2": dict(parts=(("CAP_BLOCK", range(1, 19)), ("CAP_IMPACT", range(1, 23)), ("CAP_BLOCK2", range(1, 17))), start="guard",
+                    keys=((1, "guard"), (14, "wall"), (40, "wall"), (54, "guard")),
+                    spear=((1, "guard"), (12, "aside"), (42, "aside"), (54, "guard")),
+                    over=dict(back=((1, 0.0), (7, -0.12), (13, 0.0), (42, 0.0), (48, -0.12), (54, 0.0)),
+                              rise=((19, 0.0), (22, 0.05), (34, 0.0)), tilt=((19, 0.0), (22, 15.0), (26, 6.0), (36, 0.0)),
+                              pitch=((19, 0.0), (22, 8.0), (27, 3.0), (36, 0.0)))),
+    "HIT": dict(parts=(("CAP_IMPACT2", range(1, 31)),), start="guard", keys=((1, "guard"),),
+                over=dict(lift=((1, 0.0), (5, 0.10), (13, -0.10), (24, -0.03), (30, 0.0)),
+                          pitch=((1, 0.0), (5, 10.0), (13, -6.0), (24, 0.0)),
+                          rise=((1, 0.0), (5, 0.06), (13, -0.04), (24, -0.02), (30, 0.0)),
+                          back=((1, 0.0), (8, 0.0), (14, -0.10), (20, -0.06), (28, 0.0)),
+                          tilt=((1, 0.0), (6, 8.0), (14, -5.0), (26, 0.0)))),
+    "HIT_2": dict(parts=(("CAP_IMPACT3", range(1, 23)),), start="guard", keys=((1, "guard"),),
+                  over=dict(lift=((1, 0.0), (8, 0.08), (18, 0.0)), pitch=((1, 0.0), (7, 14.0), (13, 6.0), (21, 0.0)),
+                            rise=((1, 0.0), (8, 0.10), (12, 0.20), (18, 0.05), (22, 0.0)), tilt=((1, 0.0), (5, 10.0), (10, 0.0)),
+                            back=((1, 0.0), (6, 0.0), (12, -0.10), (17, -0.05), (22, 0.0)))),
+    "DEATH": dict(parts=(("CAP_DEATH", range(1, 71)),), start="guard", keys=((1, "guard"),),
+                  fall=dict(at=7, spear=((-0.55, -0.50), (0.2, -1.0)), pavise=((0.18, -0.60), (0.05, -1.0)))),
+    "DEATH_2": dict(parts=(("CAP_DEATH2", range(1, 119)),), start="guard", keys=((1, "guard"),),
+                    fall=dict(at=12, spear=((-0.95, -0.45), (-0.1, -1.0)), pavise=((0.50, -0.45), (0.87, -0.5)))),
+    "CHEER": dict(parts=(("CAP_POWER", range(1, 73)),), start="guard", keys=((1, "guard"),),
+                  spear=((1, "guard"), (20, "raised"), (52, "raised"), (70, "guard")),
+                  over=dict(lift=((20, 0.0), (25, 0.08), (30, 0.0), (35, 0.08), (40, 0.0), (45, 0.08), (50, 0.0)))),
     "CROUCH_IN": dict(parts=(("CAP_CROUCH", range(1, 19)), ("CAP_CR_BLOCK", range(1, 16))), start="guard",
                       keys=((1, "guard"), (26, "brace")), spear=((1, "guard"), (14, "wide"), (28, "brace"))),
     "CROUCH_OUT": dict(parts=(("CAP_CROUCHING2", range(1, 14)), ("CAP_CROUCHING", range(1, 17))), start="brace",
@@ -606,6 +642,71 @@ def _span(keys, f):
     return keys[i][1], keys[i + 1][1], u * u * (3 - 2 * u)
 
 
+def _rests(gear, world, low=0.0):
+    """The gear's world matrix `world`, lifted or lowered until its lowest corner is `low` over the ground."""
+    return Matrix.Translation((0, 0, low - min((world @ Vector(c)).z for c in gear.bound_box))) @ world
+
+
+def _let_go(rig, hold, u, f):
+    """Key the arms on frame f between the pose `hold` they held the gear in and the capture's, the share `u` of the
+    way to the capture."""
+    u = u * u * (3 - 2 * u)
+    for name, q in hold.items():
+        p = rig.pose.bones[name]
+        q = q.slerp(p.matrix_basis.to_quaternion(), u)
+        if p.rotation_mode == "QUATERNION":
+            p.rotation_quaternion = q
+            p.keyframe_insert("rotation_quaternion", frame=f, group=name)
+        else:
+            p.rotation_euler = q.to_euler(p.rotation_mode, _last.get(name, p.rotation_euler))
+            _last[name] = p.rotation_euler.copy()
+            p.keyframe_insert("rotation_euler", frame=f, group=name)
+
+
+def fall(rig, spec, home, f1):
+    """The gear let go on frame `spec["at"]` and lying on the ground by the end: the socket bones are keyed, a frame
+    a key, so that the spear is tossed, drops and lies where `spec["spear"]` has it, and the pavise drops on its foot
+    and topples to where `spec["pavise"]` has it. `home`: where the clip started."""
+    sc, W, pb = bpy.context.scene, rig.matrix_world, rig.pose.bones
+    at = spec["at"]
+    sc.frame_set(at)
+    gear = {s: bpy.data.objects[GEAR[s]] for s in GEAR}
+    was = {s: g.matrix_world.copy() for s, g in gear.items()}
+    seat = {s: (W @ pb["cc_weapon" + s].matrix).inverted() @ was[s] for s in GEAR}
+    (x, y), (dx, dy) = spec["spear"]
+    spear = _rests(gear[".r"], spear_at(home + Vector((x, y, 0)), (dx, dy, 0)))
+    (x, y), (dx, dy) = spec["pavise"]
+    flat = pavise_at(Vector(), (0, 0, -1), (dx, dy, 0))
+    foot_end = home + Vector((x, y, 0))
+    foot_was = was[".l"] @ Vector((0, 0, -PAVISE_FOOT))
+    low_was = min((was[".l"] @ Vector(c)).z for c in gear[".l"].bound_box)
+    z0, z1 = was[".r"].translation.z, spear.translation.z
+    flight = (TOSS + math.sqrt(TOSS ** 2 + 2 * GRAVITY * max(0.0, z0 - z1))) / GRAVITY
+    last = {}
+    for f in range(at + 1, f1 + 1):
+        t = f - at
+        u = min(1.0, t / flight)
+        p = was[".r"].translation.lerp(spear.translation, u)
+        p.z = max(z1, z0 + TOSS * t - GRAVITY * t * t / 2) if u < 1 else z1
+        m = Matrix.Translation(p) @ was[".r"].to_quaternion().slerp(spear.to_quaternion(), u).to_matrix().to_4x4()
+        want = {".r": _rests(gear[".r"], m, max(0.0, min((m @ Vector(c)).z for c in gear[".r"].bound_box)))}
+        u = min(1.0, t / TOPPLE)
+        turn_to = was[".l"].to_quaternion().slerp(flat.to_quaternion(), u * u).to_matrix()
+        foot = foot_was.lerp(foot_end, u * u * (3 - 2 * u))
+        m = Matrix.Translation(foot + turn_to @ Vector((0, 0, PAVISE_FOOT))) @ turn_to.to_4x4()
+        want[".l"] = _rests(gear[".l"], m, max(0.0, low_was - GRAVITY * t * t / 2))
+        sc.frame_set(f)
+        for s, m in want.items():
+            sock = pb["cc_weapon" + s]
+            sock.matrix = W.inverted() @ m @ seat[s].inverted()
+            bpy.context.view_layer.update()
+            if s in last and sock.rotation_quaternion.dot(last[s]) < 0:
+                sock.rotation_quaternion.negate()
+            last[s] = sock.rotation_quaternion.copy()
+            sock.keyframe_insert("location", frame=f, group=sock.name)
+            sock.keyframe_insert("rotation_quaternion", frame=f, group=sock.name)
+
+
 def clip(name, lag=1.5, rows=None):
     """Build the clip `name` of CLIPS: the body of its captures, both grips, and the arms that hold the gear where
     its poses have it. The gear follows the chest `lag` frames late. Returns the worst the arms had to do; a list
@@ -663,13 +764,23 @@ def clip(name, lag=1.5, rows=None):
     grip(act, ".r", "shaft", slide=[w[0][2] for w in wanted])
     grip(act, ".l", "bar", roll=[w[1][3] for w in wanted])
     show(rig, act)
-    state, log = {}, []
+    state, log, hold = {}, [], {}
+    held = C["fall"]["at"] if "fall" in C else f1
     for f, (spear, pavise) in zip(range(f0, f1 + 1), wanted):
         sc.frame_set(f)
+        if f > held:
+            if f <= held + LET_GO:
+                _let_go(rig, hold, (f - held) / LET_GO, f)
+            continue
         r = place_spear(rig, spear[0], spear[1], f, pole=spear[3], state=state, swing=True)
         l = place(rig, ".l", pavise_at(pavise[0], pavise[1], pavise[2]), f, pole=pavise[4], state=state)
         log.append(dict(r_short=r["short"] * 1000, r_bend=r["bend"], r_twist=r["twist"], r_swing=r["swing"], turn=r["turn"],
                         l_short=l["short"] * 1000, l_bend=l["bend"], l_twist=l["twist"], l_swing=l["swing"]))
+        if f == held:
+            hold = {n: pb[n].matrix_basis.to_quaternion() for n in ARMS}
+    if "fall" in C:
+        settle(act)                       # the arms are the capture's again, and a hand may be the lowest of him
+        fall(rig, C["fall"], at[C["start"]], f1)
     if rows is not None:
         rows.extend(log)
     out = {k: _worst(log, k) for k in log[0]}
