@@ -17,9 +17,12 @@ func before_each() -> void:
 ## --- helpers ----------------------------------------------------------------
 
 ## A raider town of `works` besieged by one crown unit of 300 fit men with no guns, or by the one with
-## the most guns, whole, its defenders trimmed to `defenders` fit men in all: {s, town, id, code, def}.
-func _walled(defenders: int, works := "walls", guns := false) -> Dictionary:
+## the most guns, whole, its defenders trimmed to `defenders` fit men in all: {s, town, id, code, def}. The
+## crown's realm has mastered the bombard, if `mastered`.
+func _walled(defenders: int, works := "walls", guns := false, mastered := true) -> Dictionary:
 	var s := SuiteData.campaign(repo, 7)
+	if mastered:
+		SuiteData.master(repo, s, "bombard")
 	repo = SuiteData.no_clearance(repo)
 	var raider := repo.resolve_realm("raider_realm")
 	var towns: Array = repo.burgs.keys()
@@ -224,6 +227,36 @@ func test_guns_break_a_citadel() -> void:
 		SiegeTactics.bombard(repo, s, id)
 		days += 1
 	assert_eq([days, s.sieges[id].integrity], [4, 0], "ten guns at 25 each: 750, 500, 250, 0")
+
+
+## Until his realm has mastered the bombard the king's guns take nothing off walls or a citadel, and are
+## served by nobody: the men who would crew them serve the engines.
+func test_without_the_bombard_the_crowns_guns_break_nothing() -> void:
+	for works: String in ["walls", "citadel"]:
+		var f := _walled(0, works, true, false)
+		var s: GameState = f["s"]
+		var id: String = f["id"]
+		var ready := SiegeTactics.battery(repo, s, s.sieges[id], 0)
+		assert_eq([ready.present > 10, ready.guns, ready.harm(400)], [true, 0, 0], works)
+		SiegeTactics.allocate(repo, s, id, {"bombard": 200})
+		SiegeTactics.bombard(repo, s, id)
+		assert_eq(s.sieges[id].integrity, 1000, works)
+		assert_eq(SiegeTactics.battery(repo, s, s.sieges[id], 2).harm(40), 80 if works == "walls" else 0, "two engines on " + works)
+		SuiteData.master(repo, s, "bombard")
+		SiegeTactics.bombard(repo, s, id)
+		assert_lt(s.sieges[id].integrity, 1000, "mastered: " + works)
+
+
+## Another realm chooses nothing: its guns break walls from the first Renaissance tier on.
+func test_another_realms_guns_break_walls_by_its_tier() -> void:
+	var s := SuiteData.campaign(repo, 7)
+	var raider := repo.resolve_realm("raider_realm")
+	var crown := repo.resolve_realm("player_realm")
+	var town: String = repo.burgs.keys().filter(func(t: String) -> bool: return TownWalls.works_of(repo, s, t) == "walls")[0]
+	assert_eq(SiegeTactics.gun_damage(repo, s, raider, town), 40 if DevelopmentSystem.tier(s, raider, "renaissance") > 0 else 0)
+	for realm: String in [raider, crown]:
+		DevelopmentSystem.move(repo, s, realm, "renaissance", 300, Msg.make("test"))
+	assert_eq([SiegeTactics.gun_damage(repo, s, raider, town), SiegeTactics.gun_damage(repo, s, crown, town)], [40, 0])
 
 
 func test_an_open_town_is_not_bombarded() -> void:

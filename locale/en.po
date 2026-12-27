@@ -6087,7 +6087,7 @@ msgid "data.book.artillery.lines"
 msgstr "Against heavy infantry: attack {plate_attack_signed}%|Against cavalry: attack {horse_attack_signed}%, defence {horse_defence_signed}%|On the march: {gun_km} km a day"
 
 msgid "data.book.artillery.rule"
-msgstr "For now this means the bombard: a short, fat gun that throws stone balls. Its real work is walls. In the field the guns stand behind the line, and they shoot straight, so leave a lane between your own units. They are the slowest thing on the road, and lost quickly once an enemy reaches them."
+msgstr "For now this means the bombard: a short, fat gun that throws stone balls. Its real work is walls, once your realm has mastered it. In the field the guns stand behind the line, and they shoot straight, so leave a lane between your own units. They are the slowest thing on the road, and lost quickly once an enemy reaches them."
 
 msgid "data.book.artillery.title"
 msgstr "Guns"
@@ -24492,6 +24492,9 @@ msgstr "crews for {crewed} of {have} guns"
 msgid "siege.buys.engine"
 msgstr "an engine in {days_as_days}, {gold} gold each"
 
+msgid "siege.buys.guns_harmless"
+msgstr "no use without the Bombard"
+
 msgid "siege.buys.ladders"
 msgstr "ready in {days_as_days}"
 
@@ -24545,6 +24548,9 @@ msgstr "Siege engines do a citadel no harm: only guns break one. Without guns it
 
 msgid "siege.page.guns_at_once"
 msgstr "At most {most} guns find room to fire at a town at once; we have {guns} here."
+
+msgid "siege.page.guns_harmless"
+msgstr "Our guns cannot break walls or a citadel: your realm has not mastered the Bombard."
 
 msgid "siege.page.riding_plan"
 msgstr "A new division of the men is on the road."

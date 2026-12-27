@@ -1,5 +1,6 @@
 extends GutTest
 const CrownSiege := preload("res://tests/crown_siege.gd")
+const SuiteData := preload("res://tests/suite_data.gd")
 ## The page of the king's own siege (SiegePage): whose it is, what the men's work buys, and the orders
 ## it offers with their price.
 
@@ -62,9 +63,12 @@ func test_each_figure_says_what_it_buys() -> void:
 	assert_eq(rec.town, siege.town)
 
 
-## `works`: a siege of a town of these works, one of its two regiments with `guns` guns.
-func __besiege(works: String, guns: int) -> void:
+## `works`: a siege of a town of these works by one regiment with `guns` guns; the realm has mastered the
+## bombard, if `mastered`.
+func __besiege(works: String, guns: int, mastered := true) -> void:
 	siege = CrownSiege.new(works)
+	if mastered:
+		SuiteData.master(siege.repo, siege.state, "bombard")
 	siege.besiege([siege.near])
 	siege.until_open()
 	siege.repo.balance["siege_engine_crew"] = 1.0
@@ -84,6 +88,25 @@ func test_a_citadel_wants_guns() -> void:
 	assert_eq(_buys("bombard", 100), Msg.make("siege.buys.no_guns_only"))
 	assert_has(__told(), "siege.page.engines_harmless")
 	assert_does_not_have(__told(), "siege.page.guns_at_once")
+	assert_does_not_have(__told(), "siege.page.guns_harmless")
+
+
+## A king whose realm has not mastered the bombard is told so before any works, whether or not he has
+## brought guns, and before an open town he is not.
+func test_the_page_says_that_guns_want_the_bombard() -> void:
+	__besiege("citadel", 0, false)
+	assert_has(__told(), "siege.page.guns_harmless")
+	assert_eq(_buys("bombard", 100), Msg.make("siege.buys.guns_harmless"))
+	__besiege("walls", 24, false)
+	assert_has(__told(), "siege.page.guns_harmless")
+	assert_does_not_have(__told(), "siege.page.guns_at_once")
+	assert_eq(_buys("bombard", 100), Msg.make("siege.buys.guns_harmless"))
+	Siege.edit_of(siege.state, Siege.of_town(siege.state, siege.town)).bombarded(2, 0, 0, 1000, false)
+	assert_eq(_buys("bombard", 100), Msg.make("siege.buys.crews", {"crewed": 2, "have": 2}), "the men serve the engines")
+	__besiege("walls", 0, false)
+	assert_eq(_buys("bombard", 100), Msg.make("siege.buys.no_guns"))
+	__besiege("town", 24, false)
+	assert_does_not_have(__told(), "siege.page.guns_harmless")
 
 
 func test_the_page_says_how_many_guns_fire() -> void:

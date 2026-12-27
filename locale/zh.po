@@ -5828,7 +5828,7 @@ msgid "data.book.artillery.lines"
 msgstr "对重步兵：攻 {plate_attack_signed}%|对骑兵：攻 {horse_attack_signed}%，守 {horse_defence_signed}%|行军：每天 {gun_km} 公里"
 
 msgid "data.book.artillery.rule"
-msgstr "眼下说的就是射石炮：又短又粗，打的是石弹。它真正的用处是轰城墙。野战时炮摆在队伍后面，炮弹是平着飞的，所以自己的部队之间要给它留条道。路上数它最慢；敌人一到跟前，它很快就保不住了。"
+msgstr "眼下说的就是射石炮：又短又粗，打的是石弹。它真正的用处是轰城墙，不过要等王国掌握了它才行。野战时炮摆在队伍后面，炮弹是平着飞的，所以自己的部队之间要给它留条道。路上数它最慢；敌人一到跟前，它很快就保不住了。"
 
 msgid "data.book.artillery.title"
 msgstr "火炮"
@@ -23771,6 +23771,9 @@ msgstr "人手够操作 {have} 门火炮中的 {crewed} 门"
 msgid "siege.buys.engine"
 msgstr "{days_as_days}造一架，每架 {gold} 金"
 
+msgid "siege.buys.guns_harmless"
+msgstr "没有射石炮，轰不开"
+
 msgid "siege.buys.ladders"
 msgstr "{days_as_days}后造好"
 
@@ -23824,6 +23827,9 @@ msgstr "攻城器械伤不了堡垒，只有火炮能轰破它。没有火炮，
 
 msgid "siege.page.guns_at_once"
 msgstr "同时向一座城开火的火炮最多 {most} 门；我军现有 {guns} 门。"
+
+msgid "siege.page.guns_harmless"
+msgstr "王国没有掌握射石炮，我军的火炮轰不开城墙，也轰不开堡垒。"
 
 msgid "siege.page.riding_plan"
 msgstr "新的人手分派正在途中。"
