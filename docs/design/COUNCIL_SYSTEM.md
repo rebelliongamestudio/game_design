@@ -278,9 +278,9 @@ The feud is the sharpest tool in the box. Executing a troublesome noble solves t
 
 ## Factions
 
-*Built: Tomas's faction as far as conspiracy, and those that form by themselves as far as obstruction* (`FactionSystem`, `GameState.factions`; #1120, #1132, #1145, #1231, #1247). The king's two orders against it are built too (`FactionOrders`). Open revolt is built in the kernel, and is not yet brought about by the game ("Open revolt", below). Not built: stage 6. PRD §6 Steps 5 and 7 schedule them.
+*Built: Tomas's faction to the end, and those that form by themselves as far as obstruction* (`FactionSystem`, `GameState.factions`; #1120, #1132, #1145, #1231, #1233, #1247). The king's two orders against it are built too (`FactionOrders`). So are the Duke's open revolt ("Open revolt", below) and the deposition of a king who loses it. PRD §6 Steps 5 and 7 schedule them.
 
-A faction has a row in `data/council/factions.csv`: the highest stage it may stand at (`stage_cap`), and its leader, or for one that forms by itself the grievance it stands for. `data/council/faction_beats.csv` names the story branch it brings before the council at a stage, and the month before which it does not. An event founds the Duke's party (`PROLOGUE_ACTS.md` §7.3); the others form by themselves (below).
+A faction has a row in `data/council/factions.csv`: the highest stage it may stand at (`stage_cap`), the month from which it takes up arms however strong it is, once it has come to a given stage (`forced_tick`, `forced_from`), and its leader, or for one that forms by itself the grievance it stands for. `data/council/faction_beats.csv` names the story branch it brings before the council at a stage, and the month before which it does not. An event founds the Duke's party (`PROLOGUE_ACTS.md` §7.3); the others form by themselves (below).
 
 **Commitment** is how far a member will go, 0 to 100. Each month it moves 2 toward his resolve: 50, plus half of (his tie to the leader − his opinion of the king); the leader's own tie counts as 50. So whatever moves an opinion, a reward or a broken promise, works on the faction by itself, slowly; only a blood feud does not yield to it. A member below 25 leaves, and one whom an event takes out of it is not drawn in again; the leader never does, and a faction whose leader dies or leaves the court is over. Once a month the faction draws in the one person of the king's family, the nobility or the council with the highest resolve, among those who sit at the council or have a tie to its leader, if it is 60 or more, his loyalty at most 45 and his ambition at least 45. He begins at 40.
 
@@ -357,9 +357,9 @@ The other numbers are the `grievance_*` and `faction_found_*` rows of `data/coun
 
 ### Open revolt
 
-*Built in the kernel (`Revolts`, `EnemyMuster`, `GameState.revolt`; #1232). Not built: its scenes (#1233). No reign meets a revolt yet: a faction's `stage_cap` stops before it.*
+*Built (`Revolts`, `EnemyMuster`, `GameState.revolt`; its scenes are C0-34 and C0-35, `PROLOGUE_ACTS.md` §5.1).*
 
-A faction takes up arms by its houses, on one day, and no die is thrown.
+A faction takes up arms when it has the power for the stage, or when the story waits no longer (`forced_tick`), and never a second time. It does so by its houses, on one day, and no die is thrown.
 
 - **Who rises**: each house that holds land in the realm and has an open member in the faction. A hidden member at 60 commitment or more (`faction_moderate_commitment`) comes into the open that day; any other stays hidden, and out of it. The crown's own house is never one, so the Duke brings no land, and a faction without a landed house cannot rise. The house of the most committed member comes first, and the chief town of its first province is the rebels' seat.
 - **The land**: the provinces those houses control pass to the rebel realm, each with its reason. Dues, summonses, taxes and laws stop there by themselves. A town that an invader holds stays the invader's.

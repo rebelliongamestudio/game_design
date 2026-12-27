@@ -8,6 +8,8 @@ var faction_id := ""
 var label := ""
 var leader := ""           ## a person's id, "" where the reign decides who leads it (FactionSystem.leader_of)
 var stage_cap := 0         ## the highest rank of a stage it may stand at
+var forced_tick := 0       ## from this month on it takes up arms, however strong it is, once it stands at `forced_from` or past it; 0 for never
+var forced_from := ""      ## a stage
 var enforced_by := ""      ## TriggerDsl; while it holds, its houses pay their dues and read out the decrees
 var bargain_after := ""    ## the stage whose beat tells the king what it wants; he can deal with it from then on
 var axis := ""             ## what the grievance is about, one of AuthoredPerson.AXES; "" for one of the story's
@@ -21,6 +23,8 @@ static func of(line: CsvLine) -> FactionRule:
 	out.label = line.text("label")
 	out.leader = line.text("leader")
 	out.stage_cap = line.whole("stage_cap")
+	out.forced_tick = line.whole("forced_tick")
+	out.forced_from = line.text("forced_from")
 	out.enforced_by = line.text("enforced_by")
 	out.bargain_after = line.text("bargain_after")
 	out.axis = line.text("axis")

@@ -247,6 +247,14 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 				if gone != "" and not Character.LEFT_COURT in state.characters[gone].flags:
 					MilitaryCommanders.relieve(state, gone, why)
 					results.append(Effect.Deed.new("leave_court", CouncilSeats.vacate(state, gone), gone, why))
+			"seat":
+				# seat:<who>:<seat>:<reason> — the king gives a person of his court a council
+				# seat, whoever had it (CouncilSeats.put). Nothing where they are not at court
+				# or are somebody's prisoner.
+				var raised := _resolve(p[1], state)
+				if raised != "" and FactionSystem.at_court(state, raised) and not MilitaryIndex.is_captive(state, raised):
+					CouncilSeats.put(state, p[2], raised)
+					results.append(Effect.Deed.new("seated", p[2], raised, why))
 			"hold":
 				# hold:<who>:<reason> — the crown holds the person from now on: in a
 				# cell where they have left the court (`leave_court`), else at court
@@ -394,7 +402,7 @@ static func __answer_loan(data: DataRepository, state: GameState, called: CrownL
 const REASON_AT := {"metric": 3, "gold": 2, "law": 3, "world": 3, "attribute": 4, "opinion": 3,
 	"rel": 4, "leave_court": 2, "return_court": 2, "hold": 2, "free": 2, "die": 2, "harvest_works": 1,
 	"faction_join": 4, "go_over": 4, "faction_commit": 4, "faction_leave": 3, "faction_end": 2,
-	"faction_depose": 2, "revolt_end": 2, "revolt_go_home": 2, "revolt_march": 1}
+	"faction_depose": 2, "seat": 3, "revolt_end": 2, "revolt_go_home": 2, "revolt_march": 1}
 
 
 ## Op `n`'s own reason: its line of the table, the text as written when no table

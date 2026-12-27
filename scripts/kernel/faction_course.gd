@@ -209,9 +209,13 @@ static func __set_stage(repo: DataRepository, state: GameState, faction: String,
 
 ## One stage up once it has stood out the stage's months and has the next one's
 ## power, never past the faction's cap, nor past a stage whose beat the king has yet
-## to hear; one stage down when it has lost the power of its own.
+## to hear; one stage down when it has lost the power of its own. It takes up arms once
+## (Revolts.open), by its power or because the story waits no longer; one without a landed house stays
+## where it stands.
 static func __settle_stage(repo: DataRepository, state: GameState, faction: String) -> void:
 	var f := state.factions[faction]
+	if __is_forced(repo, state, faction) and Revolts.open(repo, state, faction):
+		return
 	var at := repo.faction_stages[f.stage]
 	var power := power_of(repo, state, faction)
 	var next := FactionSystem.stage_after(repo, faction, f.stage)
@@ -223,10 +227,41 @@ static func __settle_stage(repo: DataRepository, state: GameState, faction: Stri
 		to = next
 	if to == null:
 		return
+	if to.stage_code == OPEN_REVOLT:
+		if not __has_risen(state, faction):
+			Revolts.open(repo, state, faction)
+		return
 	FactionSystem.log_line(state, f, "stage", "", to.rank - at.rank,
 		Msg.make("faction.reason.stronger" if to == next else "faction.reason.weaker"))
 	f.stage = to.stage_code
 	f.stage_tick = state.tick
+
+
+## Whether the story makes `faction` take up arms this month, strong enough or not (FactionRule.forced_tick).
+static func __is_forced(repo: DataRepository, state: GameState, faction: String) -> bool:
+	var rule := repo.factions[faction]
+	return rule.forced_tick > 0 and state.tick >= rule.forced_tick and not __has_risen(state, faction) \
+		and repo.faction_stages[state.factions[faction].stage].rank >= repo.faction_stages[rule.forced_from].rank \
+		and not __waits(repo, state, faction, state.factions[faction].stage)
+
+
+## Whether `faction` has taken up arms before, however that war ended.
+static func __has_risen(state: GameState, faction: String) -> bool:
+	return state.revolt != null and state.revolt.faction == faction
+
+
+## The stage `faction` stood at before the one it stands at now, "" where it has moved nowhere.
+static func stage_before(repo: DataRepository, state: GameState, faction: String) -> String:
+	var f: Faction = state.factions.get(faction)
+	if f == null:
+		return ""
+	for i in range(f.history.size() - 1, -1, -1):
+		if String(f.history[i]["kind"]) == "stage":
+			var rank := repo.faction_stages[f.stage].rank - int(f.history[i]["delta"])
+			for stage: String in repo.faction_stages:
+				if repo.faction_stages[stage].rank == rank:
+					return stage
+	return ""
 
 
 ## The letter about a stage the king has not been told of, where it can be seen:

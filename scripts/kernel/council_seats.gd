@@ -65,9 +65,7 @@ static func fill(repo: DataRepository, state: GameState, params: Dictionary) -> 
 	var seat := String(params["seat"])
 	var who := String(params["candidate"])
 	var passed_over := open_rows(repo, state, seat).filter(func(row: SeatCandidate) -> bool: return row.candidate != who)
-	MilitaryCommanders.relieve(state, who, Msg.make("army.personnel.called_to_council"))
-	state.council[seat] = who
-	(state.characters[who] as Character).seat = seat
+	put(state, seat, who)
 	var out: Array[Effect] = [Effect.Deed.new("seated", seat, who,
 			Msg.make("outcome.council.seated", {"character": who, "seat": seat})),
 		OpinionDrift.move(state, who, int(repo.bal("recruit_opinion")), Msg.make("opinion.reason.seated", {"seat": seat}))]
@@ -75,6 +73,19 @@ static func fill(repo: DataRepository, state: GameState, params: Dictionary) -> 
 		out.append(OpinionDrift.move(state, row.candidate, int(repo.bal("recruit_passed_over_opinion")),
 			Msg.make("opinion.reason.seat_went_to", {"seat": seat, "character": who})))
 	return out
+
+
+## `who` has `seat` from now on, and leaves the command and the seat they had. Whoever held it stays at
+## court without one.
+static func put(state: GameState, seat: String, who: String) -> void:
+	var c: Character = state.characters[who]
+	MilitaryCommanders.relieve(state, who, Msg.make("army.personnel.called_to_council"))
+	if String(state.council.get(c.seat, "")) == who:
+		state.council.erase(c.seat)
+	if state.council.has(seat):
+		(state.characters[state.council[seat]] as Character).seat = ""
+	state.council[seat] = who
+	c.seat = seat
 
 
 ## Takes `who` off the court (Character.LEFT_COURT) and out of the council; the
