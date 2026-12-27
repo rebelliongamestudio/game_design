@@ -51,7 +51,8 @@ extends RefCounted
 ##     names two of a kind (kingdom_from, kingdom_to; focus_from);
 ##   line_state — a supply line's state (SupplyLines), its word; dev_axis — a
 ##     development axis, its name; tick — a month by its tick, as its season,
-##     place in the season and year (Calendar.month);
+##     days and year (Calendar.month); month — a month's place in its season
+##     (Calendar.MONTH_ORDINALS), as its days (31–60); a number stays;
 ##   phase — how a unit is fighting (BattleOrderRule.PHASES), its word;
 ##   role — an enemy host's role (RaidHost.ROLE_*), its word ("siege.role.<code>"); a host with none is
 ##     given by its own code, which stands as it is;
@@ -336,7 +337,7 @@ static func args(data: DataRepository, state: GameState, params: Dictionary) -> 
 const RESERVED: Array[String] = ["regiment", "character", "manor", "building", "prereq", "land", "focus", "flow",
 	"kingdom", "market", "town", "province", "law", "arm", "law_label", "value_word", "channel", "law_phrase",
 	"band", "stance", "axis", "pool", "season", "rate", "rates", "seat", "trait", "column", "story_title", "story_scene", "good", "fate", "phase", "tactic",
-	"line_state", "dev_axis", "tick", "hazard", "role"]
+	"line_state", "dev_axis", "tick", "month", "hazard", "role"]
 
 
 static func __shown(data: DataRepository, state: GameState, name: String, value: Variant) -> String:
@@ -429,6 +430,9 @@ static func __shown(data: DataRepository, state: GameState, name: String, value:
 			return String(TranslationServer.translate("development.axis." + id))
 		"tick":
 			return text(data, state, Calendar.month(int(value)))
+		"month":
+			# joined, so that no line breaks inside the span
+			return Calendar.month_days(id).replace("–", "\u2060–\u2060") if id in Calendar.MONTH_ORDINALS else id
 		"story_title":
 			return story_title(data, id)
 		"story_scene":

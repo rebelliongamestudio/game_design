@@ -75,7 +75,7 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 	if req.action_code == CouncilDebates.RULE:   # its cooldown is the council's rest: no debate stands in it
 		return CouncilDebates.refusal(state, req.params)
 	if state.cooldowns.get(req.action_code, 0) > state.tick:
-		return Msg.make("order.refused.cooldown", {"action": rule.named(), "tick": int(state.cooldowns[req.action_code])})
+		return Msg.make("order.refused.cooldown", {"action": rule.named(), "date": Calendar.date(int(state.cooldowns[req.action_code]), 1)})
 	# The cost row's gold counts too (the clerks' fees, the factor's fee...),
 	# so an order never leaves the chest below zero.
 	var needs := __treasury_price(req) + OrderCost.gold_of(data, req.action_code)

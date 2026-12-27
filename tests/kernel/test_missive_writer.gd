@@ -70,8 +70,7 @@ func test_every_settled_month_files_one_steward_report_exact_to_the_economy() ->
 	var m: Missive = reports[0]
 	assert_eq(m.column, "truth")
 	assert_eq((m.fact("tax_total") as Missive.Exact).exact, expect, "exact against RealmEconomy for the settled month")
-	assert_string_contains(Words.text(repo, s, m.title), "%s %s" % [Calendar.season_name(tick),
-		Calendar.MONTH_ORDINALS[Calendar.month_ordinal_in_season(tick) - 1]])
+	assert_string_ends_with(Words.text(repo, s, m.title), Words.text(repo, s, Calendar.month(tick)))
 
 
 ## Three months of the same season do not share one title ("Steward's report

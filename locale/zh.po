@@ -1206,7 +1206,7 @@ msgid "calendar.date"
 msgstr "第 {year} 年{Season}第 {day} 日"
 
 msgid "calendar.month"
-msgstr "第 {year} 年{Season} {month}"
+msgstr "第 {year} 年{Season}第 {month} 日"
 
 msgid "calendar.season.autumn"
 msgstr "秋季"
@@ -1705,7 +1705,7 @@ msgid "card.list"
 msgstr "{items}"
 
 msgid "card.log.loan"
-msgstr "借款 {change_signed} · 第 {year} 年{Season} {month}"
+msgstr "借款 {change_signed} · 第 {year} 年{Season}第 {month} 日"
 
 msgid "card.months_left"
 msgid_plural "card.months_left"
@@ -21216,7 +21216,7 @@ msgid "letter.title.loan_due"
 msgstr "{lender}：借款将到期"
 
 msgid "letter.title.monthly"
-msgstr "总管的报告 — 第 {year} 年{Season} {month}"
+msgstr "总管的报告 — 第 {year} 年{Season}第 {month} 日"
 
 msgid "letter.title.plunder"
 msgstr "劫掠：{who}"
@@ -21261,7 +21261,7 @@ msgid "letter.title.supply_empty"
 msgstr "断粮：{who}"
 
 msgid "letter.title.supply_month"
-msgstr "元帅的补给报告 — 第 {year} 年{Season} {month}"
+msgstr "元帅的补给报告 — 第 {year} 年{Season}第 {month} 日"
 
 msgid "letter.title.wall_stands"
 msgstr "{town}的城墙建成了"
@@ -22249,7 +22249,7 @@ msgid "order.limit.law_plunder"
 msgstr "现行掠夺法令禁止该部队掠夺。"
 
 msgid "order.refused.aid_too_soon"
-msgstr "各家族不到一年前才缴过惯例外的协助金，要到{month}才能再征。"
+msgstr "各家族不到一年前才缴过惯例外的协助金，要到{date}才能再征。"
 
 msgid "order.refused.already_governs"
 msgstr "他已在掌管{flow}"
@@ -22366,7 +22366,7 @@ msgid "order.refused.commander_promised"
 msgstr "{reason}（无限期）。"
 
 msgid "order.refused.commander_promised_until"
-msgstr "{reason}（至绝对第 {day} 天，含当天）。"
+msgstr "{reason}（到{day}结束为止）。"
 
 msgid "order.refused.company_engaged"
 msgstr "{company}正在交战或守在被围的城里，走不了"
@@ -22393,7 +22393,7 @@ msgid "order.refused.company_yours"
 msgstr "已在为你效力，或正在路上"
 
 msgid "order.refused.cooldown"
-msgstr "“{action_lower}”为时过早：{tick}之前不能再下此令"
+msgstr "“{action_lower}”为时过早：{date}之前不能再下此令"
 
 msgid "order.refused.courier_fee"
 msgstr "文书院付不起派信使前往{regiment}的费用"
@@ -22540,7 +22540,7 @@ msgid "order.refused.law_bad_value"
 msgstr "{value} 不是{law_label}的可选值"
 
 msgid "order.refused.law_cooldown"
-msgstr "{law_label}刚刚改过：{tick}之前不能再改"
+msgstr "{law_label}刚刚改过：{date}之前不能再改"
 
 msgid "order.refused.law_no_gold"
 msgstr "文书院付不起信使的费用"
@@ -24644,7 +24644,7 @@ msgid "ui.court.unread"
 msgstr "回话读不出来，所以什么命令也没有下达。请再说一遍。"
 
 msgid "ui.dashboard.account"
-msgstr "总管的账目\n第 {year} 年{Season}"
+msgstr "总管的账目\n{date}"
 
 msgid "ui.dashboard.no_souls"
 msgstr "王室自己的土地上没有人口记录。"
@@ -25260,7 +25260,7 @@ msgid "ui.military.no_count"
 msgstr "无"
 
 msgid "ui.military.observed"
-msgstr " · 第 {day} 天观察"
+msgstr " · 见于{date}"
 
 msgid "ui.military.people"
 msgstr "{count} 人"
@@ -25502,7 +25502,7 @@ msgid "ui.report.hint_wrong"
 msgstr "{name}战前看错了，以为他们会用“{how}”。"
 
 msgid "ui.report.item"
-msgstr "{place} — 第 {day} 天"
+msgstr "{place} — {date}"
 
 msgid "ui.report.named_captive"
 msgstr "具名俘虏：{name}"
@@ -25520,7 +25520,7 @@ msgid "ui.report.order"
 msgstr "{order} — {status}。{why}"
 
 msgid "ui.report.participant"
-msgstr "{who}，由{commander}统领；第 {day} 天到场。"
+msgstr "{who}，由{commander}统领；{date}到场。"
 
 msgid "ui.report.payment"
 msgstr "{who}得 {captor} 金；王室得 {crown} 金。{why}"
@@ -25529,7 +25529,7 @@ msgid "ui.report.received"
 msgstr "报告收于{date}。"
 
 msgid "ui.report.reinforcement"
-msgstr "增援：{who}，第 {day} 天。{why}"
+msgstr "增援：{who}，{date}。{why}"
 
 msgid "ui.report.released"
 msgstr "{count} 人获释归乡。"
@@ -26759,7 +26759,7 @@ msgid "ui.shell.month_closes"
 msgstr "本月结算：国库 {crown_signed} 金，你的私库 {lord_signed} 金。"
 
 msgid "ui.shell.report_in"
-msgstr "第 {year} 年{Season} {month} 的总管报告已送达。"
+msgstr "第 {year} 年{Season}第 {month} 日的总管报告已送达。"
 
 msgid "ui.shell.waits"
 msgstr "{character}等着向您禀报一件事。"
@@ -26929,6 +26929,9 @@ msgstr "  — 你在这里"
 
 msgid "ui.ticker.none"
 msgstr "尚未听到任何消息。"
+
+msgid "ui.top.date_tip"
+msgstr "{date}\n本月到{closes}结束时结账。"
 
 msgid "ui.top.metric_tip"
 msgstr "{name} — 上月 {last}，本月约 +{monthly}"
@@ -27947,10 +27950,10 @@ msgid "card.field.voice"
 msgstr "代言人"
 
 msgid "card.log.dues"
-msgstr "欠税 {change_signed} · 第 {year} 年{Season} {month}"
+msgstr "欠税 {change_signed} · 第 {year} 年{Season}第 {month} 日"
 
 msgid "card.log.regard"
-msgstr "态度 {change_signed} · 第 {year} 年{Season} {month}"
+msgstr "态度 {change_signed} · 第 {year} 年{Season}第 {month} 日"
 
 msgid "card.no_voice"
 msgstr "宫廷中无人代言"
@@ -28234,7 +28237,7 @@ msgid "house.reason.paid_men"
 msgstr "付给其兵员 {gold} 金军饷"
 
 msgid "card.log.pay"
-msgstr "家财 {change_signed} · 第 {year} 年{Season} {month}"
+msgstr "家财 {change_signed} · 第 {year} 年{Season}第 {month} 日"
 
 msgid "card.field.men"
 msgstr "兵员"
@@ -28294,7 +28297,7 @@ msgid "data.order_cost.aid_ask.cost.0"
 msgstr "加盖国玺的信函"
 
 msgid "card.log.aid"
-msgstr "协助金 {change_signed} · 第 {year} 年{Season} {month}"
+msgstr "协助金 {change_signed} · 第 {year} 年{Season}第 {month} 日"
 
 msgid "world.reason.aid"
 msgstr "{house}家族的协助金（{occasion}）"
@@ -28345,10 +28348,10 @@ msgid "house.reason.unknown"
 msgstr "朝廷不知缘由"
 
 msgid "card.log.plot"
-msgstr "家财 {change_signed} · 第 {year} 年{Season} {month}"
+msgstr "家财 {change_signed} · 第 {year} 年{Season}第 {month} 日"
 
 msgid "card.log.plot_unknown"
-msgstr "家财 {change_signed} · 第 {year} 年{Season} {month}"
+msgstr "家财 {change_signed} · 第 {year} 年{Season}第 {month} 日"
 
 msgid "letter.title.plot_found"
 msgstr "{kingdom}一直在暗中资助一个家族"

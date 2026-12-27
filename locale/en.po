@@ -20775,7 +20775,7 @@ msgid "letter.label.bond_contentment"
 msgstr "Contentment"
 
 msgid "letter.label.bond_due"
-msgstr "The council reads the figures in"
+msgstr "The council reads the figures on"
 
 msgid "letter.label.bond_grain"
 msgstr "Civil goods"
@@ -22841,7 +22841,7 @@ msgid "order.refused.aid_not_yet"
 msgstr "The houses cannot be asked for this aid yet: {occasion}"
 
 msgid "order.refused.aid_too_soon"
-msgstr "The houses gave an aid outside custom less than a year ago. They can be asked again from {month}."
+msgstr "The houses gave an aid outside custom less than a year ago. They can be asked again from {date}."
 
 msgid "order.refused.already_governs"
 msgstr "He already governs {flow}"
@@ -22961,7 +22961,7 @@ msgid "order.refused.commander_promised"
 msgstr "{reason} (indefinite)."
 
 msgid "order.refused.commander_promised_until"
-msgstr "{reason} (through absolute day {day}, inclusive)."
+msgstr "{reason} (to the end of {day})."
 
 msgid "order.refused.company_engaged"
 msgstr "{company} cannot leave a battle or a besieged town"
@@ -22988,7 +22988,7 @@ msgid "order.refused.company_yours"
 msgstr "Already in your service or on the road to it"
 
 msgid "order.refused.cooldown"
-msgstr "Too soon to {action_lower} again: not before {tick}"
+msgstr "Too soon to {action_lower} again: not before {date}"
 
 msgid "order.refused.counter_bad_offer"
 msgstr "Offer House {house} gold, a manor of the crown's, or its unpaid dues"
@@ -23159,7 +23159,7 @@ msgid "order.refused.law_bad_value"
 msgstr "{value} is not a value of {law_label}"
 
 msgid "order.refused.law_cooldown"
-msgstr "{law_label} was changed too lately: not again before {tick}"
+msgstr "{law_label} was changed too lately: not again before {date}"
 
 msgid "order.refused.law_no_gold"
 msgstr "The chancery cannot pay the couriers"
@@ -25396,7 +25396,7 @@ msgid "ui.court.unread"
 msgstr "The answer that came could not be read, so nothing was ordered. Say it again."
 
 msgid "ui.dashboard.account"
-msgstr "The steward's account\n{Season} of year {year}"
+msgstr "The steward's account\n{date}"
 
 msgid "ui.dashboard.no_souls"
 msgstr "No souls are counted in the crown's own land."
@@ -26047,7 +26047,7 @@ msgid "ui.military.no_count"
 msgstr "No"
 
 msgid "ui.military.observed"
-msgstr " · observed day {day}"
+msgstr " · seen {date}"
 
 msgid "ui.military.people"
 msgstr "{count} people"
@@ -26298,7 +26298,7 @@ msgstr "{name} was wrong before the battle: he looked for “{how}”."
 
 #. the battle report panel's own lines (BattleReportPanel; I18N step 22d4)
 msgid "ui.report.item"
-msgstr "{place} — day {day}"
+msgstr "{place} — {date}"
 
 msgid "ui.report.named_captive"
 msgstr "Named captive: {name}"
@@ -26316,7 +26316,7 @@ msgid "ui.report.order"
 msgstr "{order} — {status}. {why}"
 
 msgid "ui.report.participant"
-msgstr "{who}, under {commander}; on the field from day {day}."
+msgstr "{who}, under {commander}; on the field from {date}."
 
 msgid "ui.report.payment"
 msgstr "{who} received {captor} gold; crown received {crown} gold. {why}"
@@ -26325,7 +26325,7 @@ msgid "ui.report.received"
 msgstr "Report received {date}."
 
 msgid "ui.report.reinforcement"
-msgstr "Reinforcement: {who}, day {day}. {why}"
+msgstr "Reinforcement: {who}, {date}. {why}"
 
 msgid "ui.report.released"
 msgstr "{count} men set free."
@@ -27773,6 +27773,9 @@ msgstr "  — you are here"
 
 msgid "ui.ticker.none"
 msgstr "Nothing has been heard yet."
+
+msgid "ui.top.date_tip"
+msgstr "{date}\nThe month closes at the end of {closes}."
 
 msgid "ui.top.metric_tip"
 msgstr "{name} — last month {last}, this month brings about +{monthly}"
