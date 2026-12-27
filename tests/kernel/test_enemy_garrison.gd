@@ -7,6 +7,7 @@ const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")
 const HOLD_DAYS := 40
 const GARRISON_PERMILLE := 250
+const HOME_DAYS := 30
 
 var repo: DataRepository
 var main: String
@@ -20,6 +21,7 @@ func before_each() -> void:
 	for role: String in repo.ai_doctrines:
 		repo.ai_doctrines[role].hold_days = 0
 		repo.ai_doctrines[role].garrison_permille = 0
+		repo.ai_doctrines[role].garrison_home_days = 0
 	main = Play.host(repo, "main")
 	repo.ai_doctrines["main"].hold_days = HOLD_DAYS
 	repo.ai_doctrines["main"].garrison_permille = GARRISON_PERMILLE
@@ -143,6 +145,54 @@ func test_a_garrison_never_sets_out() -> void:
 	_think_after(s, HOLD_DAYS * 3)
 	assert_eq(s.ai_hosts[garrison].mode, HostMind.MODE_HOLD)
 	assert_eq(s.ai_hosts.keys().filter(func(h: String) -> bool: return EnemyGarrison.is_garrison(s, h)), [garrison])
+
+
+## A garrison left in the town, whose host was still in the field `days` after that, and then turned for home.
+func _left_alone(days := 5) -> GameState:
+	repo.ai_doctrines["main"].garrison_home_days = HOME_DAYS
+	var s := _taken()
+	_think_after(s, HOLD_DAYS)
+	_think_after(s, days)
+	HostMind.set_mode(s, main, HostMind.MODE_RETREAT, EnemyAi.BEATEN, [])
+	return s
+
+
+func test_it_goes_home_some_time_after_its_host() -> void:
+	var s := _left_alone()
+	assert_eq(_think_after(s, HOME_DAYS - 1), [])
+	assert_eq(s.ai_hosts[garrison].mode, HostMind.MODE_HOLD, "the days count from the last its host was in the field")
+	var events := _think_after(s, 1)
+	assert_eq(s.ai_hosts[garrison].mode, HostMind.MODE_WITHDRAW)
+	assert_eq(events.filter(func(e: Dictionary) -> bool: return e["host"] == garrison).size(), 1)
+	var told := HostSieges.settle_day(repo, s, []).filter(func(e: Dictionary) -> bool: return e.get("kind", "") == "siege_liberated")
+	assert_eq(told.size(), 1, "the crown is told it has its town again")
+	assert_false(s.occupations.has(town))
+
+
+func test_a_host_that_comes_again_in_time_keeps_its_garrison() -> void:
+	var s := _left_alone()
+	_think_after(s, HOME_DAYS - 1)
+	HostMind.set_mode(s, main, HostMind.MODE_ADVANCE, "", [])
+	_think_after(s, 1)
+	HostMind.set_mode(s, main, HostMind.MODE_RETREAT, EnemyAi.BEATEN, [])
+	_think_after(s, HOME_DAYS - 1)
+	assert_eq(s.ai_hosts[garrison].mode, HostMind.MODE_HOLD, "the days begin anew")
+	_think_after(s, 1)
+	assert_eq(s.ai_hosts[garrison].mode, HostMind.MODE_WITHDRAW)
+
+
+func test_a_garrison_besieged_by_the_crown_does_not_slip_away() -> void:
+	var s := _left_alone()
+	var ours: String = s.regiments.keys()[0]
+	Play.place(repo, s, ours, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
+	var siege := Siege.opened(town, repo.resolve_realm("player_realm"), SiegeSystem.kingdom_of(repo, s, garrison), s.absolute_day(), true)
+	siege.add_units([ours])
+	s.sieges["a siege"] = siege
+	_think_after(s, HOME_DAYS * 2)
+	assert_eq(s.ai_hosts[garrison].mode, HostMind.MODE_HOLD)
+	s.sieges.erase("a siege")
+	_think_after(s, 1)
+	assert_eq(s.ai_hosts[garrison].mode, HostMind.MODE_WITHDRAW)
 
 
 func test_the_crown_is_told_it_goes_on() -> void:
