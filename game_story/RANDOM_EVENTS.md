@@ -145,7 +145,7 @@ All event selection is **engine math on the seeded RNG stream — the LLM never 
 Threshold events for the development axes (development-axes spec 2026-10-12 §7, removed in b2e83ec; see git history): each fires off the crossing flag `DevelopmentSystem.move` raises, once per campaign, and is authored prose like the rest. A foreign crossing is named by the neighbour's SLOT (`dev_foreign_neighbor_realm_<axis>_up_1`).
 
 ### EV-21 · A Bombard at the Arsenal — `realm · template · once`
-**Trigger:** Renaissance tier 1 reached. weight 50. **Scene:** The master smith at the arsenal has cast a bombard, a great bronze throat that took three tries and a ruined furnace to pour. He asks you to come and see it fired. {The_marshal} is already there, walking round it twice; {the_steward} has brought a ledger and is not looking at the gun at all.
+**Trigger:** the player's realm has mastered the bombard (`REALM_LEARN`; the flag `learned_bombard`). weight 50. **Scene:** The master smith at the arsenal has cast a bombard, a great bronze throat that took three tries and a ruined furnace to pour. He asks you to come and see it fired. {The_marshal} is already there, walking round it twice; {the_steward} has brought a ledger and is not looking at the gun at all.
 **Choices:** ① Fire it before the court. ② Fund a second foundry. ③ Call it a costly toy.
 
 ### EV-22 · Scholars at Court — `realm · template · once`

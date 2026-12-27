@@ -134,6 +134,17 @@ theme_override_styles/hover = ExtResource("12_knsv6")
 theme_override_styles/hover_pressed = ExtResource("13_c1bjh")
 text = "RELIGION"
 
+[node name="Books" type="Button" parent="Bar/Row" unique_id=1602781443]
+layout_mode = 2
+size_flags_vertical = 0
+focus_mode = 0
+theme_type_variation = &"Bookmark"
+theme_override_styles/normal = ExtResource("10_wmmex")
+theme_override_styles/pressed = ExtResource("11_o8v57")
+theme_override_styles/hover = ExtResource("12_knsv6")
+theme_override_styles/hover_pressed = ExtResource("13_c1bjh")
+text = "THE BOOKS"
+
 [node name="Missive" type="Button" parent="Bar/Row" unique_id=1141053688]
 layout_mode = 2
 size_flags_vertical = 0

@@ -190,6 +190,10 @@ var law_effects: Array[LawEffect] = []
 var development_axes: Array[DevelopmentTier] = []
 ## data/realm/development_tier_effects.csv in file order, the order the month's ledger names them.
 var development_tier_effects: Array[TierEffect] = []
+## data/realm/learning.csv by code, in file order: what the king may have his realm learn (Learnings).
+var learnings: Dictionary[String, LearningRule] = {}
+## data/realm/learning_effects.csv in file order.
+var learning_effects: Array[LearningEffect] = []
 ## data/realm/honour_bound_options.csv: law_code -> [values] a realm at the
 ## `honour_bound` flag may not decree.
 var honour_bound_options: Dictionary = {}
@@ -222,6 +226,9 @@ var weather_kinds: Dictionary[String, WeatherKind] = {}
 var weather_odds: Dictionary = {}
 ## data/world/landmark_names.csv: kind ("high"|"low") -> patterns in file order.
 var landmark_names: Dictionary = {}
+## The entries of THE BOOKS in their order, each with its figures (data/screens/ui/book_entries.csv,
+## book_figures.csv).
+var book_entries: Array[BookEntry] = []
 ## data/economy/manor_buildings.csv by building_code, with what each eats (building_inputs.csv).
 var manor_buildings: Dictionary[String, BuildingRule] = {}
 ## data/economy/goods_economy.csv by good_code, and goods_economy_defaults.csv by tag for a

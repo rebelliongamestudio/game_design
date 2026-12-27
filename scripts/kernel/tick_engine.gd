@@ -224,9 +224,11 @@ func _offer_parley(state: GameState, id: int) -> Progress:
 	return offer
 
 
-## The day's work on the manors' buildings and the towns' walls. Returns the buildings finished; a wall
-## that stands is told by letter.
+## The day's work on the manors' buildings and the towns' walls, and what the realm learns. Returns the
+## buildings finished; a wall that stands and a thing mastered are told by letter.
 func __work_day(state: GameState) -> Array:
+	for thing in Learnings.settle_day(data, state):
+		MissiveLog.add(data, state, RealmLetters.mastered(data, state, thing))
 	for town in TownWalls.work_day(data, state):
 		MissiveLog.add(data, state, RealmLetters.wall_stands(state, town))
 	return ManorBuildings.advance_works(data, state)
@@ -869,7 +871,8 @@ func __month_laws(state: GameState, r: TickReport) -> void:
 	DevelopmentSystem.settle_month(data, state)
 	# Their tier effects pay AFTER the settlement, so a tier reached this month
 	# pays this month.
-	for line in DevelopmentSystem.month_lines(data, state):
+	for line in DevelopmentSystem.month_lines(data, state,
+			Units.cavalry_heads(data, data.resolve_realm("player_realm"), state)):
 		_apply(r, state, line.metric, line.delta, line.reason)
 
 
