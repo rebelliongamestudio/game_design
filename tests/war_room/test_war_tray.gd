@@ -257,6 +257,14 @@ func test_the_view_lays_the_held_cells_and_its_arrows_move_every_marker() -> voi
 	assert_eq(view.sheet_key(), str(a), "one marker, one sheet as before")
 	assert_almost_eq(view.table_width(), repo.bal("war_table_w_m"), 0.0001)
 	var flight := float(WarToss.plan(Vector3.ZERO, Vector3.ONE, 1, WarToss.rules(repo))["duration"])
+	watch_signals(view)
+	var far := 0
+	for other: Dictionary in WarSheets.series(repo):
+		if WarSheets.union(repo, [a, int(other["index"])])["cols"] * WarSheets.union(repo, [a, int(other["index"])])["rows"] > int(repo.bal("war_tray_max")):
+			far = int(other["index"])
+	view.toss_to(far)
+	assert_false(view.tossing())
+	assert_signal_emitted(view, "sheet_refused", "a cell too far off says so")
 	view.toss_to(b)
 	assert_true(view.tossing())
 	await wait_until(func() -> bool: return view.sheet_key() == "%d+%d" % [mini(a, b), maxi(a, b)] and not view.tossing() and not view.rolling(), flight + repo.bal("war_sheet_swap_s") + 2.0)

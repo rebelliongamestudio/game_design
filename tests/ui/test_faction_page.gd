@@ -73,6 +73,8 @@ func test_an_order_from_the_page_draws_it_again() -> void:
 	assert_false(buy.disabled, buy.tooltip_text)
 	buy.pressed.emit()
 	await wait_process_frames(2)
+	_order(p, "FACTION_SPLIT_" + EDGAR).pressed.emit()   # much gold: the second press gives it
+	await wait_process_frames(2)
 	assert_eq(p.shown_faction(), PARTY)
 	assert_null(_order(p, "FACTION_SPLIT_" + EDGAR))
 	assert_string_contains(_words_of(p), "Lord Edgar Harrow left: bought away for")

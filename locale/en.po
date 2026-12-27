@@ -1090,6 +1090,15 @@ msgstr "Your knights are bound by their honour: they will not strike an enemy wh
 msgid "battle.stance_next"
 msgstr "{stance_now}, {stance_next} from tomorrow"
 
+msgid "battle.storm.odds"
+msgstr "We are about {ours} against {theirs}, their walls counted."
+
+msgid "battle.storm.ours"
+msgstr "We storm {town} {way}."
+
+msgid "battle.storm.theirs"
+msgstr "The enemy storms {town} {way}."
+
 msgid "battle.tactic.about.advance"
 msgstr "They press forward in step, and give up some of their guard."
 
@@ -3927,6 +3936,9 @@ msgstr "She ties the roll with red tape, and puts it under her arm. At the door 
 msgid "council.template.event_c0_40np_on.any.0.text"
 msgstr "She ties the roll with red tape, and puts it under her arm. At the door she remembers that there is a man downstairs about the drains, and that he has been waiting since nine."
 
+msgid "council.template.event_c0_40npw_on.any.0.text"
+msgstr "She ties the roll with red tape, and puts it under her arm. At the door she remembers that there is a man downstairs about the drains, and that he has been waiting since nine."
+
 msgid "council.template.event_c0_40ns_on.any.0.text"
 msgstr "She ties the roll with red tape, and puts it under her arm. At the door she remembers that there is a man downstairs about the drains, and that he has been waiting since nine."
 
@@ -6675,6 +6687,9 @@ msgstr "30 days"
 #. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
 msgid "data.chapter_arc.half_brother.1.reason"
 msgstr "the king and his brother made their peace"
+
+msgid "data.chapter_arc.half_brother.10.reason"
+msgstr "the king and his brother still stand against each other"
 
 msgid "data.chapter_arc.half_brother.2.reason"
 msgstr "Duke Tomas took up arms against the crown, and was beaten"
@@ -12505,6 +12520,9 @@ msgid "data.chapter_choice.c0_40ne.on.label"
 msgstr "The reign goes on"
 
 msgid "data.chapter_choice.c0_40np.on.label"
+msgstr "The reign goes on"
+
+msgid "data.chapter_choice.c0_40npw.on.label"
 msgstr "The reign goes on"
 
 msgid "data.chapter_choice.c0_40ns.on.label"
@@ -21162,6 +21180,12 @@ msgstr "We have sat down before {town} and the siege has begun."
 msgid "letter.siege.breached"
 msgstr "Our engines have broken the walls of {town}. There is a breach that men can go through."
 
+msgid "letter.siege.camp_state"
+msgstr "The worst fed of our regiments has food for {days_as_days}, and the lowest morale among them is {morale}."
+
+msgid "letter.siege.engines_cost"
+msgstr "The men who make the engines use about {gold} gold a day of the treasury."
+
 msgid "letter.siege.ladders"
 msgstr "The ladders for the walls of {town} are made."
 
@@ -21194,6 +21218,9 @@ msgstr "The storm of {town} was thrown back and the ladders are lost. We must ma
 
 msgid "letter.siege.sacked"
 msgstr "The men sacked the town: goods worth {goods} go to your war stores."
+
+msgid "letter.siege.storm_cost"
+msgstr "It cost us {dead} dead, {wounded} wounded and {captured} taken."
 
 msgid "letter.siege.storm_goes_in"
 msgstr "The storm is ordered and goes in."
@@ -23691,6 +23718,9 @@ msgstr "Add waypoint"
 msgid "order.route.besiege.hint"
 msgstr "A draft: the units march to camps before the town and besiege it, once the council's resolutions are sealed"
 
+msgid "order.route.besiege.hint_now"
+msgstr "The units march to camps before the town and besiege it. {fee} gold, couriers and all"
+
 msgid "order.route.besiege.label"
 msgstr "Besiege {town}"
 
@@ -24481,7 +24511,7 @@ msgid "siege.buys.crews_guns"
 msgstr "crews for {crewed} of {have} guns"
 
 msgid "siege.buys.engine"
-msgstr "an engine in {days_as_days}, {gold} gold each"
+msgstr "an engine in {days_as_days}, {gold} gold each, about {daily} gold a day"
 
 msgid "siege.buys.ladders"
 msgstr "ready in {days_as_days}"
@@ -24603,6 +24633,15 @@ msgstr "Its walls are whole."
 
 msgid "siege.walls.worn"
 msgstr "Its walls are battered, but hold."
+
+msgid "siege.way_in.breach"
+msgstr "through the breach"
+
+msgid "siege.way_in.ladders"
+msgstr "over the walls on ladders"
+
+msgid "siege.way_in.open"
+msgstr "by its unwalled streets"
 
 msgid "sighting.ago"
 msgid_plural "sighting.ago"
@@ -24847,6 +24886,9 @@ msgstr "The lines stand formed and no one has ridden out. You may send a champio
 
 msgid "ui.battle.riding"
 msgstr "A courier rides with: {order}."
+
+msgid "ui.battle.storm_of"
+msgstr "The storm of {place}"
 
 msgid "ui.battle.strength_unknown"
 msgstr "Strength unknown"
@@ -25224,6 +25266,12 @@ msgstr "{name} — {units} units a month, worth {gold} gold to the {pool_name} g
 
 msgid "ui.map.card.realm_page"
 msgstr "{what}\nClick to open the realm's page."
+
+msgid "ui.map.card.takes_own_gold"
+msgstr "It takes {gold} gold from your own purse and leaves {left}."
+
+msgid "ui.map.card.takes_treasury"
+msgstr "It takes {gold} gold from the treasury and leaves {left}."
 
 msgid "ui.map.card.the_host"
 msgstr "The Host — all regiments"
@@ -25760,6 +25808,15 @@ msgstr "The counts are as the battle ended; prisoners freed since are told at th
 msgid "ui.report.spoils"
 msgstr "Battlefield spoils: {count}."
 
+msgid "ui.report.storm.thrown_back"
+msgstr "The storm of {name} was thrown back."
+
+msgid "ui.report.storm.won"
+msgstr "We won the storm of {name}."
+
+msgid "ui.report.storm_of"
+msgstr "The storm of {place}"
+
 msgid "ui.report.supplies"
 msgstr "{who} supplies: {before} → {after}."
 
@@ -25990,12 +26047,6 @@ msgstr "Received battlefield agreements appear here."
 
 msgid "ui.scene.panels.battle_encounter_panel.center.window.body.notice.text"
 msgstr "Our troops have met the enemy. Review the field before the fighting begins."
-
-msgid "ui.scene.panels.battle_encounter_panel.center.window.body.resumehint.text"
-msgstr "The clock will remain paused. Resume when you are ready."
-
-msgid "ui.scene.panels.battle_encounter_panel.center.window.body.scrollhint.text"
-msgstr "Scroll to review all troops and battlefield agreements."
 
 msgid "ui.scene.panels.battle_encounter_panel.center.window.body.title.text"
 msgstr "Enemy contact"
@@ -26351,6 +26402,9 @@ msgstr "Prisoners and agreements"
 msgid "ui.scene.panels.realm_dashboard.scroll.body.hosthead.text"
 msgstr "¶ THE HOST"
 
+msgid "ui.scene.panels.realm_dashboard.scroll.body.orders.text"
+msgstr "Relief, gifts, loans and aids"
+
 msgid "ui.scene.panels.realm_dashboard.scroll.body.peoplehead.text"
 msgstr "¶ THE PEOPLE"
 
@@ -26548,6 +26602,9 @@ msgstr "Ground truth"
 
 msgid "ui.scene.screens.missive_screen.frame.col.body.desk.letter.openresult.text"
 msgstr "Open the battle's result"
+
+msgid "ui.scene.screens.missive_screen.frame.col.body.desk.letter.opensiege.text"
+msgstr "The siege"
 
 msgid "ui.scene.screens.missive_screen.frame.col.body.desk.letter.showonmap.text"
 msgstr "Show on Map"
@@ -26868,6 +26925,9 @@ msgstr "The steward's report for {Season} {month}, Year {year} is in."
 #. the shell's own news lines (GameShell; I18N step 22d5)
 msgid "ui.shell.waits"
 msgstr "{character} waits to put a matter before you."
+
+msgid "ui.siege.open"
+msgstr "The siege"
 
 msgid "ui.skill.sk_admin"
 msgstr "Admin"
@@ -27357,6 +27417,9 @@ msgstr "Sheet {id} · {name}"
 
 msgid "ui.war.sheet_plain"
 msgstr "Sheet {id}"
+
+msgid "ui.war.sheet_too_far"
+msgstr "{id} lies too far from the sheets on the table, which takes {cells} in one block. Take a marker back first."
 
 msgid "ui.war.siege.idle"
 msgstr "Without work: {idle} of {men} men"

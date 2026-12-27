@@ -44,6 +44,11 @@ func _march(code: String, at: Vector2i, to: Vector2i) -> void:
 	entry.dest_y_m = to.y
 
 
+func _march_by(code: String, at: Vector2i, by: Vector2i, to: Vector2i) -> void:
+	_march(code, at, to)
+	Regiment.edit_of(state, code).march.route_m = StateRecord.to_pairs([by, to])
+
+
 func _met() -> bool:
 	state.battles.clear()
 	state.contact_refused = {}
@@ -90,6 +95,20 @@ func test_only_a_march_toward_him_faces_a_foe() -> void:
 	assert_false(_met(), "he passes by")
 	_stand(foe, AT + Vector2i(5000, 0))
 	assert_true(_met(), "but in contact nobody asks which way he goes")
+
+
+## A road that bends toward a foe for a while, round somebody or by the lie of the land, is no march on him.
+func test_a_march_that_ends_elsewhere_faces_nobody_on_the_way() -> void:
+	var by := AT + Vector2i(3000, 0)
+	_stand(foe, AT + Vector2i(11000, 0))
+	_march_by(own, AT, by, by + Vector2i(0, 30000))
+	assert_eq(BattleApproach.way_of(state, own), Vector2(3000, 0), "this stretch leads straight at him")
+	assert_false(_met(), "but the march ends elsewhere")
+	_march_by(own, AT, by, AT + Vector2i(30000, 3000))
+	assert_true(_met(), "this one goes on past him")
+	_march_by(own, AT, by, by + Vector2i(0, 30000))
+	_stand(foe, AT + Vector2i(5000, 0))
+	assert_true(_met(), "in contact nobody asks where he was going")
 
 
 func test_who_is_on_his_way_out_is_not_faced_from_afar() -> void:

@@ -83,6 +83,28 @@ func test_the_kings_storm_is_fought_and_takes_the_town() -> void:
 	assert_eq(MapOwnership.town_holder(repo, siege.state, town), repo.resolve_realm("player_realm"))
 
 
+## The notice of the king's storm says how his men go in and what the commander gives them.
+func test_the_notice_of_a_storm_names_it() -> void:
+	_set_out("town")
+	var way := SiegeStorm.way_in(repo, siege.state, siege.record())
+	assert_eq(way, Msg.make("siege.way_in.open"))
+	assert_eq(siege.give(_storm()), Msg.ok())
+	siege.day()
+	assert_true(siege.record().assault, "it goes in on the morrow")
+	SiegeStorm.day(repo, siege.state, [])   # the morning of it, before a blow is struck
+	var battle := BattleContacts.battle_at(siege.state, town)
+	assert_not_null(battle)
+	var told := BattlePresentation.decision(repo, siege.state, {"kind": "encounter", "battle_id": battle.id, "token": "t"}) as DecisionView.Encounter
+	assert_eq(told.storm, Msg.make("battle.storm.ours", {"town": town, "way": way}))
+	var odds := SiegeStorm.fought_odds(repo, siege.state, battle)
+	assert_eq(told.odds, SiegeLetters.odds_words("battle.storm.odds", odds))
+	battle.town = ""
+	told = BattlePresentation.decision(repo, siege.state, {"kind": "encounter", "battle_id": battle.id, "token": "t"}) as DecisionView.Encounter
+	assert_eq([told.storm, told.odds], ["", ""], "a battle in the field is no storm")
+	siege.record().breach = true
+	assert_eq(SiegeStorm.way_in(repo, siege.state, siege.record()), Msg.make("siege.way_in.breach"))
+
+
 func test_a_storm_thrown_back_waits_for_another_order() -> void:
 	_set_out("town")
 	SuiteData.only_tier(repo, "attacker_routed")
@@ -172,3 +194,12 @@ func test_the_commander_reckons_the_odds_by_the_men_he_sees() -> void:
 	assert_eq(SiegeStorm.odds(repo, siege.state, id), odds)
 	siege.state.foes.clear()
 	assert_eq(SiegeStorm.known_odds(repo, siege.state, id), -1, "nobody defends it")
+
+
+func test_the_ways_to_the_siege_are_its_towns_card_and_its_besiegers() -> void:
+	_set_out("walls")
+	assert_eq(SiegeOrders.town_on_card(repo, siege.state, "burg", town), town)
+	assert_eq(SiegeOrders.town_on_card(repo, siege.state, "army", siege.near), town)
+	var other: String = siege.state.regiments.keys().filter(func(code: String) -> bool: return not code in [siege.near, siege.far])[0]
+	assert_eq(SiegeOrders.town_on_card(repo, siege.state, "army", other), "")
+	assert_eq(SiegeOrders.town_on_card(repo, siege.state, "province", town), "")

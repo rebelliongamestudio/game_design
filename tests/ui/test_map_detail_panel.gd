@@ -234,7 +234,9 @@ func test_a_manor_card_buys_the_manor_from_its_button() -> void:
 	assert_false(buy.disabled)
 	assert_true(buy.text.begins_with("Buy"), "a command, in title case (ui_command_style)")
 	buy.pressed.emit()
-	await wait_process_frames(1)
+	await wait_process_frames(2)
+	(p.actions_box().get_child(0) as Button).pressed.emit()   # much gold: the second press gives it
+	await wait_process_frames(2)
 	assert_true(MapManors.is_crowns(session.kernel.data, session.kernel.state, cell), "the order ran")
 	assert_eq(p.card_stats.text_of("manor_owner"), "The crown", "the card redrew from the new state")
 	# The purchase alone does not hand the crown the whole province (its

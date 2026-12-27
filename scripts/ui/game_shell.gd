@@ -196,6 +196,7 @@ func _make_ledger() -> void:
 	_ledger_screen.closed.connect(sync_map_view)
 	_ledger_screen.ask_requested.connect(tools.on_ledger_ask)
 	_ledger_screen.host_requested.connect(tools.on_ledger_host)
+	_ledger_screen.siege_requested.connect(tools.open_siege)
 	_ledger_screen.person_requested.connect(battles.open_character_record)
 	place_overlay(_ledger_screen, func(_s: State) -> void: _ledger_screen.close())
 	get_viewport().size_changed.connect(tools.fit_ledger)
@@ -212,6 +213,7 @@ func _make_missive() -> void:
 	_missive_screen = new_overlay("res://scenes/screens/missive_screen.tscn", "MissiveScreen", true)
 	_missive_screen.show_requested.connect(tools.on_missive_show)
 	_missive_screen.result_requested.connect(battles.open_result)
+	_missive_screen.siege_requested.connect(tools.open_siege)
 	# the board shown marks every letter seen
 	_missive_screen.visibility_changed.connect(tools.mark_seen_if_shown)
 	session.on(&"missives_seen", tools.refresh_missive_badge.bind(false))
@@ -474,10 +476,13 @@ func reign_screen() -> ReignScreen:
 	return current_screen as ReignScreen
 
 func _switch_to(new_state: State) -> void:
+	var seen: Map3DCameraView = null   # the reign's next screen looks where this one did
 	if current_screen != null:
 		# the old screen dies at the frame's end, the new one loads now: its
 		# 3D world goes back to Map3DWorldCache first, to be re-parented
 		if reign_screen() != null and reign_screen().map3d_view() != null:
+			if reign_screen().map3d_view().context() != null:
+				seen = reign_screen().map3d_view().context().cam
 			reign_screen().map3d_view().release_world()
 		# the title's goes whole to the reign's first screen, which takes it as it is made
 		if current_screen is MainMenu and new_state != State.MENU:
@@ -509,8 +514,11 @@ func _switch_to(new_state: State) -> void:
 		screen.military_panel().prisoners_requested.connect(battles.open_prisoners)
 		screen.military_panel().battle_reports_requested.connect(battles.open_reports)
 		screen.detail_panel().person_requested.connect(battles.open_character_record)
+		screen.detail_panel().siege_requested.connect(tools.open_siege)
 		screen.set_military_view(_army_view)
 	sync_map_view()
+	if seen != null and screen != null and screen.map3d_view() != null:
+		screen.map3d_view().look_from(seen)
 	# Overlays stay above screens across swaps: bottom bar, then info and
 	# the LEDGER, with the pause menu topmost.
 	for o: Node in _overlays_in_order():

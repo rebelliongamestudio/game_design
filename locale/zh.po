@@ -1052,6 +1052,15 @@ msgstr "你的骑士恪守荣誉，不肯袭击尚未备战的敌人。"
 msgid "battle.stance_next"
 msgstr "{stance_now}，明日起{stance_next}"
 
+msgid "battle.storm.odds"
+msgstr "连城防算在内，我军与守军约为 {ours} 比 {theirs}。"
+
+msgid "battle.storm.ours"
+msgstr "我军{way}强攻{town}。"
+
+msgid "battle.storm.theirs"
+msgstr "敌军{way}强攻{town}。"
+
 msgid "battle.tactic.about.advance"
 msgstr "全队齐步压上，防守会松一些。"
 
@@ -3699,6 +3708,9 @@ msgid "council.template.event_c0_40ne_on.any.0.text"
 msgstr "她用红带子把卷册扎好，夹在胳膊底下。走到门口她才想起来，楼下有个人为了阴沟的事要见你，从九点等到现在。"
 
 msgid "council.template.event_c0_40np_on.any.0.text"
+msgstr "她用红带子把卷册扎好，夹在胳膊底下。走到门口她才想起来，楼下有个人为了阴沟的事要见你，从九点等到现在。"
+
+msgid "council.template.event_c0_40npw_on.any.0.text"
 msgstr "她用红带子把卷册扎好，夹在胳膊底下。走到门口她才想起来，楼下有个人为了阴沟的事要见你，从九点等到现在。"
 
 msgid "council.template.event_c0_40ns_on.any.0.text"
@@ -6399,6 +6411,9 @@ msgstr "30 天"
 
 msgid "data.chapter_arc.half_brother.1.reason"
 msgstr "国王与兄长言归于好"
+
+msgid "data.chapter_arc.half_brother.10.reason"
+msgstr "国王与兄长仍在对峙"
 
 msgid "data.chapter_arc.half_brother.2.reason"
 msgstr "Tomas 公爵起兵反对王室，被打败了"
@@ -12227,6 +12242,9 @@ msgid "data.chapter_choice.c0_40ne.on.label"
 msgstr "统治仍在继续"
 
 msgid "data.chapter_choice.c0_40np.on.label"
+msgstr "统治仍在继续"
+
+msgid "data.chapter_choice.c0_40npw.on.label"
 msgstr "统治仍在继续"
 
 msgid "data.chapter_choice.c0_40ns.on.label"
@@ -20686,6 +20704,12 @@ msgstr "我军已在{town}城下扎营，围攻开始。"
 msgid "letter.siege.breached"
 msgstr "我军的器械打破了{town}的城墙，缺口已容得下士兵冲入。"
 
+msgid "letter.siege.camp_state"
+msgstr "各团中存粮最少的还够吃{days_as_days}，士气最低的为 {morale}。"
+
+msgid "letter.siege.engines_cost"
+msgstr "造攻城器械的人每天约花国库 {gold} 金。"
+
 msgid "letter.siege.ladders"
 msgstr "攻打{town}城墙的云梯已经造好。"
 
@@ -20718,6 +20742,9 @@ msgstr "对{town}的强攻被击退，云梯尽失。要重新造好才能再次
 
 msgid "letter.siege.sacked"
 msgstr "士兵洗劫了城镇：价值 {goods} 的物资归入您的军需储备。"
+
+msgid "letter.siege.storm_cost"
+msgstr "此战我军阵亡 {dead} 人，负伤 {wounded} 人，被俘 {captured} 人。"
 
 msgid "letter.siege.storm_goes_in"
 msgstr "强攻的命令已下，部队即将出击。"
@@ -23027,6 +23054,9 @@ msgstr "添加途经点"
 msgid "order.route.besiege.hint"
 msgstr "草案：议会决议盖印之后，部队开到城下扎营，开始围城"
 
+msgid "order.route.besiege.hint_now"
+msgstr "各部开到城下扎营围城。连信使在内共 {fee} 金"
+
 msgid "order.route.besiege.label"
 msgstr "围攻{town}"
 
@@ -23760,7 +23790,7 @@ msgid "siege.buys.crews_guns"
 msgstr "人手够操作 {have} 门火炮中的 {crewed} 门"
 
 msgid "siege.buys.engine"
-msgstr "{days_as_days}造一架，每架 {gold} 金"
+msgstr "{days_as_days}造一架，每架 {gold} 金，每天约 {daily} 金"
 
 msgid "siege.buys.ladders"
 msgstr "{days_as_days}后造好"
@@ -23881,6 +23911,15 @@ msgstr "城墙完好。"
 
 msgid "siege.walls.worn"
 msgstr "城墙已有破损，但仍守得住。"
+
+msgid "siege.way_in.breach"
+msgstr "从城墙缺口"
+
+msgid "siege.way_in.ladders"
+msgstr "架云梯翻墙"
+
+msgid "siege.way_in.open"
+msgstr "从不设城墙的街巷"
 
 msgid "sighting.ago"
 msgid_plural "sighting.ago"
@@ -24101,6 +24140,9 @@ msgstr "两军已列阵，尚无人出阵。你可派一名勇士出阵，向对
 
 msgid "ui.battle.riding"
 msgstr "信使正送去：{order}。"
+
+msgid "ui.battle.storm_of"
+msgstr "强攻{place}"
 
 msgid "ui.battle.strength_unknown"
 msgstr "兵力不明"
@@ -24457,6 +24499,12 @@ msgstr "+{units} / 月"
 
 msgid "ui.map.card.rate_tip"
 msgstr "{name} — 每月 {units} 单位，为{pool_name}物资带来价值 {gold} 金的收入"
+
+msgid "ui.map.card.takes_own_gold"
+msgstr "从你自己的私库支取 {gold} 金，支取后还剩 {left} 金。"
+
+msgid "ui.map.card.takes_treasury"
+msgstr "从国库支取 {gold} 金，支取后还剩 {left} 金。"
 
 msgid "ui.map.card.the_host"
 msgstr "大军 — 全部军团"
@@ -24973,6 +25021,15 @@ msgstr "数目以战斗结束时为准；此后释放的俘虏列于文末。"
 msgid "ui.report.spoils"
 msgstr "战利品：{count}。"
 
+msgid "ui.report.storm.thrown_back"
+msgstr "对{name}的强攻被击退。"
+
+msgid "ui.report.storm.won"
+msgstr "我军强攻{name}得胜。"
+
+msgid "ui.report.storm_of"
+msgstr "强攻{place}"
+
 msgid "ui.report.supplies"
 msgstr "{who}补给：{before} → {after}。"
 
@@ -25200,12 +25257,6 @@ msgstr "收到的战场协议会显示在这里。"
 
 msgid "ui.scene.panels.battle_encounter_panel.center.window.body.notice.text"
 msgstr "我军已与敌军遭遇。开战之前，请先察看战场。"
-
-msgid "ui.scene.panels.battle_encounter_panel.center.window.body.resumehint.text"
-msgstr "时间将保持暂停。准备好后再继续。"
-
-msgid "ui.scene.panels.battle_encounter_panel.center.window.body.scrollhint.text"
-msgstr "滚动可查看全部军队与战场协议。"
 
 msgid "ui.scene.panels.battle_encounter_panel.center.window.body.title.text"
 msgstr "与敌接触"
@@ -25561,6 +25612,9 @@ msgstr "战俘与协议"
 msgid "ui.scene.panels.realm_dashboard.scroll.body.hosthead.text"
 msgstr "¶ 大军"
 
+msgid "ui.scene.panels.realm_dashboard.scroll.body.orders.text"
+msgstr "赈济、赠金、借贷与协助金"
+
 msgid "ui.scene.panels.realm_dashboard.scroll.body.peoplehead.text"
 msgstr "¶ 百姓"
 
@@ -25758,6 +25812,9 @@ msgstr "确凿事实"
 
 msgid "ui.scene.screens.missive_screen.frame.col.body.desk.letter.openresult.text"
 msgstr "查看战果"
+
+msgid "ui.scene.screens.missive_screen.frame.col.body.desk.letter.opensiege.text"
+msgstr "围城"
 
 msgid "ui.scene.screens.missive_screen.frame.col.body.desk.letter.showonmap.text"
 msgstr "在地图上显示"
@@ -26073,6 +26130,9 @@ msgstr "第 {year} 年{Season} {month} 的总管报告已送达。"
 
 msgid "ui.shell.waits"
 msgstr "{character}等着向您禀报一件事。"
+
+msgid "ui.siege.open"
+msgstr "围城"
 
 msgid "ui.skill.sk_admin"
 msgstr "政务"
@@ -26550,6 +26610,9 @@ msgstr "图幅 {id} · {name}"
 
 msgid "ui.war.sheet_plain"
 msgstr "图幅 {id}"
+
+msgid "ui.war.sheet_too_far"
+msgstr "{id} 离桌上的图幅太远：桌面最多铺相连的 {cells} 幅。请先收回一枚标记。"
 
 msgid "ui.war.siege.idle"
 msgstr "闲置：{men} 人中的 {idle} 人"
