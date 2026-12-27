@@ -52,8 +52,9 @@ static func __orders(repo: DataRepository, state: GameState, m: Missive, plans: 
 
 
 ## What a letter says, its facts as the screens show them: the letter's own, but for the page of a
-## bond that stands, whose figures are the realm's now (Bond.facts), and with a supply letter's the towns that
-## can take over from one that runs low (ArmyLetters.relief_facts).
+## bond that stands, whose figures are the realm's now (Bond.facts), with a supply letter's the towns that
+## can take over from one that runs low (ArmyLetters.relief_facts), and with a receipt's the regiments that its
+## order still rides to (OrderLetters.riding).
 static func facts_of(repo: DataRepository, state: GameState, m: Missive) -> Array[Missive.Fact]:
 	return __facts(repo, state, m, __reliefs(repo, state, m))
 
@@ -61,6 +62,8 @@ static func facts_of(repo: DataRepository, state: GameState, m: Missive) -> Arra
 static func __facts(repo: DataRepository, state: GameState, m: Missive, plans: Array[SupplyRelief.Plan]) -> Array[Missive.Fact]:
 	if m.bond != null:
 		return Bond.facts(repo, state, m.bond)
+	if m.kind in MissiveLog.RECEIPT_KINDS:
+		return m.facts + OrderLetters.riding(repo, state, m)
 	if m.supply == null:
 		return m.facts
 	var out := m.facts.duplicate()

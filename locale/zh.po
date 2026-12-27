@@ -20400,6 +20400,9 @@ msgstr "所争之事"
 msgid "letter.label.decree"
 msgstr "法令"
 
+msgid "letter.label.delivered_to"
+msgstr "已送达"
+
 msgid "letter.label.duel"
 msgstr "阵前单挑"
 
@@ -20426,6 +20429,9 @@ msgstr "已发展到"
 
 msgid "letter.label.fed_town"
 msgstr "{town}"
+
+msgid "letter.label.given"
+msgstr "下令日期"
 
 msgid "letter.label.good_a_month"
 msgstr "每月{Good}"
@@ -20803,6 +20809,16 @@ msgstr "在外每月 {here} 金，在驻地 {home} 金"
 msgid "letter.places"
 msgstr "{items}"
 
+msgid "letter.receipt.gone"
+msgstr "未能送达：该军团已不复存在"
+
+msgid "letter.receipt.never_found"
+msgstr "未能送达：信使始终没有找到他们"
+
+msgid "letter.receipt.riding"
+msgid_plural "letter.receipt.riding"
+msgstr[0] "信使在途，约 {n} 天"
+
 msgid "letter.report.needs"
 msgstr "陛下，这件事要您拿主意：{matter}"
 
@@ -21135,6 +21151,9 @@ msgstr "劫掠：{who}"
 
 msgid "letter.title.receipt"
 msgstr "回执 — {regiment}"
+
+msgid "letter.title.receipt_of"
+msgstr "回执 — {who}"
 
 msgid "letter.title.revolt_drags_on"
 msgstr "举国厌战——{faction}"
@@ -21732,6 +21751,30 @@ msgstr "给{recipient}的信件始终没有送到。"
 
 msgid "news.courier.lost"
 msgstr "给{regiment}的命令未能送达：该军团已不复存在。"
+
+msgid "news.courier.many_delivered"
+msgstr "命令已送达{who}。"
+
+msgid "news.courier.many_leave_capital"
+msgstr "信使们离开都城，前往{who}。"
+
+msgid "news.courier.many_ride"
+msgstr "信使们前往{who}。"
+
+msgid "news.courier.many_slow"
+msgstr "前往{who}的信使因{weather_lower}受阻。"
+
+msgid "news.courier.many_stale"
+msgstr "给{who}的旧命令晚于新命令到达，已作废。"
+
+msgid "news.courier.many_supply_delivered"
+msgstr "给{who}的补给命令已送达{town}。"
+
+msgid "news.courier.many_supply_leave_capital"
+msgstr "信使们携{who}的补给命令离开都城，前往{town}。"
+
+msgid "news.courier.many_supply_ride"
+msgstr "信使们携{who}的补给命令前往{town}。"
 
 msgid "news.courier.report_delivered"
 msgstr "{place}的战报已送达。"
@@ -24755,11 +24798,21 @@ msgstr "{regiment} — 点击亮起的城镇，由它供给。"
 msgid "ui.map.army.courier_will_ride"
 msgstr "时间一走，信使便会前往{regiment}。"
 
+msgid "ui.map.army.couriers_ride"
+msgid_plural "ui.map.army.couriers_ride"
+msgstr[0] "信使们前往{who}，{what}；最远的约 {n} 天"
+
+msgid "ui.map.army.couriers_will_ride"
+msgstr "时间一走，信使们便会前往{who}。"
+
 msgid "ui.map.army.draft_struck"
 msgstr "{regiment}的草案已划去。"
 
 msgid "ui.map.army.halt_pencilled"
 msgstr "已记下{regiment}的停止令。"
+
+msgid "ui.map.army.king_direct_to"
+msgstr "国王当面向{who}下令：{what}"
 
 msgid "ui.map.army.march_given_up"
 msgstr "已放弃此次行军。"
