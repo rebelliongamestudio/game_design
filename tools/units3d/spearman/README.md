@@ -38,6 +38,17 @@ The straps behind the knees are part of the knee plates' skins: painted on the h
 - **The gate** (`gate()`): no bare vertex, none over four bones, none whose weights do not add to one, no leg vertex on the other leg's bones.
 - `pose(name)` sets one of three test poses on the FK controls with both fists closed; `pose()` is the rest pose. The fists are closed by a plain curl: the true grip is made with the clips.
 
+## The realm's colour
+
+Coat and pavise are red in the pictures; on the map each realm dyes them its own colour, as it does the infantryman's tabard (`scenes/map3d/materials/unit_realm_tint.gdshader`: where a mask is white, the realm's colour in the texel's own light and shade about `tunic_luminance`). The two map scripts write the masks beside their maps and print that luminance:
+
+| Mask | White where | `tunic_luminance` |
+| --- | --- | --- |
+| `body_tint.png` (`man_maps.py`) | the red wool of the coat, its sleeves and skirt, and the collar; not hose, leather, mail or steel | 0.041 |
+| `spearman_gear_tint.png` (`gear_maps.py`) | the paint on the pavise's face, to where it runs under the leather binding; scratches and worn patches included | 0.113 |
+
+The paint is nearly three times as light as the wool. One tint material has one luminance, so under one material the pavise would draw far lighter than the coat: the game file needs a material for each (as the commander has for tunic and trapper), or the masks' texels brought to one level when the 2048 atlas is made. The masks are in each map's own layout and move to the atlas with the maps.
+
 ## The gear
 
 1. `python3 tools/units3d/spearman/gear_maps.py <pictures> <output>` writes the atlas: colour, normal and roughness-metal, 1024 each. The pictures are local, in `assets/3D/model_wip/comfy-out/units/spearman/`; `PICTURES` names them.
