@@ -70,6 +70,7 @@ func _ready() -> void:
 	%Letter.resized.connect(_fit_desk_painting)
 	%Letter.resized.connect(__fit_orders)
 	%LetterOrders.minimum_size_changed.connect(__fit_orders)
+	%LetterFacts.minimum_size_changed.connect(__fit_orders)
 	visibility_changed.connect(func() -> void:
 		if visible:
 			refresh())
@@ -110,11 +111,14 @@ func _fit_desk_painting() -> void:
 
 
 ## The orders stand under the letter's lines, not at the end of them, so that nobody has to scroll to learn
-## what he is asked for: as tall as they are, up to ui_missive_orders_share of the desk's height, and the
-## rest scrolls.
+## what he is asked for: as tall as they are, up to what the lines leave free, or ui_missive_orders_share
+## of the desk's height where that is more, and the rest scrolls.
 func __fit_orders() -> void:
-	var h := minf(%LetterOrders.get_combined_minimum_size().y, %Letter.size.y * session.kernel.data.bal("ui_missive_orders_share"))
 	%OrdersScroll.visible = %LetterOrders.get_child_count() > 0
+	var free: float = %Letter.size.y + %OrdersScroll.custom_minimum_size.y - %Letter.get_combined_minimum_size().y \
+		- %LetterFacts.get_combined_minimum_size().y
+	var h := minf(%LetterOrders.get_combined_minimum_size().y,
+		maxf(free, %Letter.size.y * session.kernel.data.bal("ui_missive_orders_share")))
 	if not is_equal_approx(%OrdersScroll.custom_minimum_size.y, h):
 		%OrdersScroll.custom_minimum_size.y = h
 

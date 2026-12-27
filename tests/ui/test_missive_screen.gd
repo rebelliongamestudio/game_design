@@ -552,7 +552,9 @@ func test_a_factions_letter_offers_the_orders_against_it() -> void:
 	assert_true(sight.encloses(fact.get_global_rect()), "the orders leave the letter itself in sight: %s in %s" % [fact.get_global_rect(), sight])
 	assert_false((ms.find_child("FactsScroll", true, false) as Control).is_ancestor_of(gives), "nobody scrolls the letter to find what it asks")
 	var room := (ms.get_node("%OrdersScroll") as Control).get_global_rect()
-	assert_true(room.encloses(gives.get_global_rect()), "the first order is whole: %s in %s" % [gives.get_global_rect(), room])
+	for i in 3:
+		var order := (ms.find_child("LetterOrder_%d" % i, true, false) as Button).get_global_rect()
+		assert_true(room.encloses(order), "a short letter leaves room for every order: %s in %s" % [order, room])
 	assert_false(gives.disabled, gives.tooltip_text)
 	gives.pressed.emit()
 	await wait_process_frames(3)
