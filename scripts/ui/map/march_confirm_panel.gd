@@ -4,7 +4,7 @@ extends PanelContainer
 ## the march goes, a row for each carried load (data/army/army_carry_loads.csv)
 ## with its arrival day, its supplies and the days they last — "runs N days short"
 ## when the stores would not cover the march — the current load pressed, then
-## Confirm, Besiege (in the WAR ROOM, for a march that ends at an enemy town),
+## Confirm, Besiege (for a march that ends at an enemy town),
 ## Add waypoint, Cancel. It does not close on a click away: the map stays
 ## live so the route can be bent under it. A march drawn for several
 ## regiments in the WAR ROOM lists each (%Regiments, a tick to leave one out, a

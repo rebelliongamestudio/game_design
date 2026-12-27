@@ -51,6 +51,14 @@ func _order(p: MapDetailPanel, code: String) -> Button:
 			return b as Button
 	return null
 
+## Gives the order as the player does: one that takes much gold wants a second press (test_open_card.gd).
+func _give(p: MapDetailPanel, code: String) -> void:
+	_order(p, code).pressed.emit()
+	await wait_process_frames(2)
+	if _order(p, code) != null and _order(p, code).text.begins_with("Press again"):
+		_order(p, code).pressed.emit()
+		await wait_process_frames(2)
+
 func _owe(gold: int) -> void:
 	session.fixture(func(s: GameState) -> void: HouseBook.edit_of(s, HOUSE).unpaid = gold)
 
@@ -233,7 +241,7 @@ func test_a_house_regiments_card_names_its_house_and_offers_its_summons() -> voi
 	summon.pressed.emit()
 	await wait_process_frames(2)
 	assert_eq(_state().houses[HOUSE].summons.regiments, [code], "that regiment only")
-	link.pressed.emit()
+	(p.find_child("HouseLink_army_house", true, false) as Button).pressed.emit()
 	await wait_process_frames(1)
 	assert_eq(p.shown_house(), HOUSE)
 
@@ -423,13 +431,12 @@ func test_a_refusal_is_read_under_a_long_log() -> void:
 	assert_true(scroll.get_global_rect().grow(1.0).encloses(p.hint_label().get_global_rect()), "the reason is in sight")
 
 
-func test_an_order_to_a_house_that_is_gone_closes_the_page() -> void:
+func test_the_page_of_a_house_that_is_gone_closes() -> void:
 	var p := await _panel()
 	_owe(90)
 	p.show_house(HOUSE)
 	await wait_process_frames(1)
 	session.fixture(func(s: GameState) -> void: s.houses.erase(HOUSE))
-	_order(p, "DUES_PRESS").pressed.emit()
 	await wait_process_frames(2)
 	assert_false(p.has_content(), "no page for a house without a record")
 	assert_eq(p.shown_house(), "")
@@ -549,8 +556,7 @@ func test_the_page_shows_what_the_crown_owes_and_offers_borrow_and_repay() -> vo
 	var repay := _order(p, "LOAN_REPAY")
 	assert_not_null(repay)
 	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 1000000.0)
-	repay.pressed.emit()
-	await wait_process_frames(2)
+	await _give(p, "LOAN_REPAY")
 	assert_eq(_state().loans, [])
 	assert_eq(_value(p, "you_owe"), "0 gold")
 	assert_eq(_value(p, "due"), "")
@@ -590,8 +596,7 @@ func test_a_house_in_a_faction_says_so_and_can_be_bought_away() -> void:
 	assert_not_null(buy)
 	assert_false(buy.disabled, buy.tooltip_text)
 	assert_string_contains(buy.text.to_lower(), "lord edgar")
-	buy.pressed.emit()
-	await wait_process_frames(2)
+	await _give(p, "FACTION_SPLIT")
 	assert_false(_state().factions["half_brother"].members.has("char_lord_edgar"))
 	assert_null(_order(p, "FACTION_SPLIT"), "the page drawn again")
 

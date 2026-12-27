@@ -222,6 +222,11 @@ func menu_codes() -> Array:
 	return out
 
 
+## The building chosen in the dropdown, "" without one.
+func chosen() -> String:
+	return "" if menu == null or menu.selected < 0 else String(menu_codes()[menu.selected])
+
+
 ## Choose a building in the dropdown as a player would; false when it is not
 ## offered or cannot be built yet.
 func select(code: String) -> bool:

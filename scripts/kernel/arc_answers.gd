@@ -1,10 +1,11 @@
 class_name ArcAnswers
 extends RefCounted
-## The king's answers that move a story of the chapter: a row of data/story/arc_moves.csv.
+## The king's answers, and his orders, that move a story of the chapter: a row of data/story/arc_moves.csv.
 
 var arc_id := ""
 var events: Array[String] = []    ## one scene's texts, any of which may come
 var choices: Array[String] = []   ## the answers that move the story; every one where there is none
+var orders: Array[String] = []    ## the orders that do, by their action code
 
 
 static func of(line: CsvLine) -> ArcAnswers:
@@ -12,6 +13,7 @@ static func of(line: CsvLine) -> ArcAnswers:
 	out.arc_id = line.text("arc_id")
 	out.events = line.parts("events")
 	out.choices = line.parts("choices")
+	out.orders = line.parts("orders")
 	return out
 
 

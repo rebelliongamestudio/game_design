@@ -57,6 +57,9 @@ class RealmMonth extends RefCounted:
 class PurseSplit extends RefCounted:
 	var lord := MonthYield.new()
 	var crown := MonthYield.new()
+	## What an empty Steward's seat loses of the tax: already off `lord.tax` and `crown.tax`.
+	var lord_uncounted := 0
+	var crown_uncounted := 0
 	var houses: Dictionary[String, HouseContract.Month] = {}
 
 ## Provinces recomputed in this process: a test and bench seam, never read by
@@ -316,6 +319,13 @@ static func purses(repo: DataRepository, state: GameState) -> PurseSplit:
 			obstructing[family].dues_withheld_permille if obstructing.has(family) else 0)
 		out.houses[family] = m
 		out.crown.tax += m.paid
+	var lost := -int(EmptySeats.vacancy_cost(repo, state, "tax_income"))
+	@warning_ignore("integer_division")  # whole gold
+	out.lord_uncounted = out.lord.tax * lost / 100
+	@warning_ignore("integer_division")
+	out.crown_uncounted = out.crown.tax * lost / 100
+	out.lord.tax -= out.lord_uncounted
+	out.crown.tax -= out.crown_uncounted
 	out.lord.strategic = month.crown.strategic
 	out.lord.civil = month.crown.civil
 	out.crown.strategic = int(roundf(share * float(month.whole.strategic - month.crown.strategic)))

@@ -7,6 +7,7 @@ extends RefCounted
 var request: ActionRequest
 var label: Dictionary        ## what the order says, a message
 var short: Dictionary        ## the same for a narrow button, a message; the label where it has no shorter one
+var hint := {}               ## what is worth knowing before it is given, a message; {} for nothing
 var error := Msg.ok()        ## why it is refused now, Msg.ok() when it may be given (ActionSystem.check_offers)
 
 
@@ -22,14 +23,16 @@ static func make(code: String, params: Dictionary, p_label: Dictionary) -> Order
 
 ## One of its own to check, of an offer that others hold.
 func copy() -> OrderOffer:
-	return make(request.action_code, request.params.duplicate(true), label.duplicate(true))
+	var one := make(request.action_code, request.params.duplicate(true), label.duplicate(true))
+	one.hint = hint.duplicate(true)
+	return one
 
 
 func allowed() -> bool:
 	return Msg.is_ok(error)
 
 
-## A letter keeps the request and the words: whether it may be given is asked
+## A letter keeps the request and the words: whether it may be given is asked, and its hint worked out,
 ## when the letter is read.
 func to_dict() -> Dictionary:
 	return {"action_code": request.action_code, "params": request.params.duplicate(true), "label": label.duplicate(true)}

@@ -25,13 +25,16 @@ static func route(repo: DataRepository, state: GameState, events: Array) -> void
 		__send(repo, state, town, news[town])
 
 
-## The orders a letter offers as the siege stands now: to storm the town, while there is a way in.
+## The orders a letter offers as the siege stands now: to storm the town, while there is a way in. Once that
+## is ordered it says so in the order's place, and when it arrives.
 static func offers(repo: DataRepository, state: GameState, letter: Missive) -> Array[OrderOffer]:
 	var out: Array[OrderOffer] = []
 	var town := letter.subject.code
 	var rec := SiegeOrders.of(repo, state, town)
 	if rec != null and SiegeStorm.possible(repo, state, rec):
-		out.append(OrderOffer.make("SIEGE_ASSAULT", {"town": town}, Msg.make("letter.order.storm_town", {"town": town})))
+		var why := SiegeOrders.storm_refusal(repo, state, town)
+		out.append(OrderOffer.make("SIEGE_ASSAULT", {"town": town},
+			Msg.make("letter.order.storm_town", {"town": town}) if Msg.is_ok(why) else why))
 	return out
 
 
@@ -70,6 +73,8 @@ static func __facts(repo: DataRepository, state: GameState, town: String, events
 		for e: Dictionary in events:
 			if e["kind"] == kind:
 				lines.append_array(__event_lines(e))
+				if kind == "siege_ours_repulsed":
+					lines.append_array(__cost_lines(state, town))
 	var rec := SiegeOrders.of(repo, state, town)
 	if rec != null:
 		lines.append_array(camp_lines(repo, state, rec))
@@ -102,6 +107,42 @@ static func __event_lines(e: Dictionary) -> Array:
 	return [Msg.make("letter.siege.lost_again", {"town": town})]
 
 
+## The commander's `odds` (SiegeStorm.known_odds, per mille) in the message `key`: tenths, he knows it no
+## nearer; Msg.ok() when nobody defends the town.
+static func odds_words(key: String, odds: int) -> Dictionary:
+	var ours := clampi(roundi(odds / 100.0), 1, 9)
+	return Msg.make(key, {"ours": ours, "theirs": 10 - ours}) if odds >= 0 else Msg.ok()
+
+
+## What the storm of `town` that ended today cost the crown, a line; none when no battle there ended.
+static func __cost_lines(state: GameState, town: String) -> Array:
+	var fought: BattleRecord = null
+	for record: BattleRecord in state.battle_records.values():
+		if record.town == town and record.end_day == state.absolute_day() and (fought == null or record.battle_id > fought.battle_id):
+			fought = record
+	if fought == null:
+		return []
+	var men := fought.personnel.att
+	return [Msg.make("letter.siege.storm_cost", {"dead": men.dead, "wounded": men.wounded, "captured": men.captured})]
+
+
+## The gold `men` who make engines take a day, one day with another.
+static func engines_a_day(repo: DataRepository, men: int) -> int:
+	return roundi(repo.bal("siege_engine_gold") * men / maxf(1.0, repo.bal("siege_engine_man_days")))
+
+
+## How the besiegers themselves are: the days the worst fed unit still has food for and the lowest morale
+## among them, a line.
+static func __camp_state(repo: DataRepository, state: GameState, id: String) -> Dictionary:
+	var days := ArmyStores.NO_ONE_EATS
+	var morale := 100
+	for code: String in SiegeGround.stationed(repo, state, id):
+		var entry := state.regiments[code]
+		days = mini(days, ArmyStores.days_in_hand(entry.supplies, ArmyStores.supply_use(repo, Units.row(repo, code, state), state)))
+		morale = mini(morale, entry.morale)
+	return Msg.make("letter.siege.camp_state", {"days": days, "morale": morale})
+
+
 ## How it stands before the town, as the camp sees it.
 static func camp_lines(repo: DataRepository, state: GameState, rec: Siege) -> Array:
 	var id := Siege.of_town(state, rec.town)
@@ -109,15 +150,17 @@ static func camp_lines(repo: DataRepository, state: GameState, rec: Siege) -> Ar
 	var lines: Array = [Msg.make("letter.siege.strength_engines" if rec.engines_built > 0 else "letter.siege.strength",
 		{"men": men, "engines": rec.engines_built}),
 		Msg.make("letter.siege.ways", {"town": rec.town, "closed": rec.closed_ways(), "ways": rec.entries.size()}),
-		SiegeTactics.walls_word(repo, state, rec)]
+		SiegeTactics.walls_word(repo, state, rec), __camp_state(repo, state, id)]
+	var cost := engines_a_day(repo, SiegeTactics.men_for(repo, state, id, "engines"))
+	if cost > 0 and TownWalls.is_fortified(repo, state, rec.town) and TownMilitia.works_rule(repo, state, rec.town).engine_damage > 0:
+		lines.append(Msg.make("letter.siege.engines_cost", {"gold": cost}))
 	var days := SiegeTactics.ladders_days(repo, state, rec, SiegeTactics.men_for(repo, state, id, "ladders"))
 	if not SiegeTactics.ladders_ready(repo, state, rec) and (days > 0 or rec.ladders > 0):
 		lines.append(Msg.make("letter.siege.ladders_days" if days > 0 else "letter.siege.ladders_part",
 			{"percent": SiegeTactics.ladders_percent(repo, state, rec), "days": days}))
-	var odds := SiegeStorm.known_odds(repo, state, id)
-	if odds >= 0:
-		var ours := clampi(roundi(odds / 100.0), 1, 9)   # tenths: he knows it no nearer
-		lines.append(Msg.make("letter.siege.odds", {"ours": ours, "theirs": 10 - ours}))
+	var odds := odds_words("letter.siege.odds", SiegeStorm.known_odds(repo, state, id))
+	if not Msg.is_ok(odds):
+		lines.append(odds)
 	if rec.assault_due or rec.assault:
 		lines.append(Msg.make("letter.siege.storm_goes_in"))
 	elif SiegeStorm.possible(repo, state, rec):

@@ -38,6 +38,39 @@ func test_the_block_stands_only_for_a_unit_of_the_siege() -> void:
 	assert_false(_block().visible)
 
 
+## Each way to the siege's page asks for it by its town: the town's card, a besieger's and the camp's letter.
+func test_the_cards_and_the_letter_lead_to_the_siege() -> void:
+	var card: MapDetailPanel = load("res://scenes/panels/map_detail_panel.tscn").instantiate()
+	add_child_autofree(card)
+	watch_signals(card)
+	for shown: FactCard in [MapCards.burg_card(siege.repo, session.kernel.state, siege.town), MapRegiments.army_card(siege.repo, siege.near, session.kernel.state)]:
+		card.show_card(shown)
+		var button := card.get_node("Col/DetailSiege") as Button
+		assert_true(button.visible)
+		button.pressed.emit()
+		assert_signal_emitted_with_parameters(card, "siege_requested", [siege.town])
+	card.show_card(MapCards.burg_card(siege.repo, session.kernel.state, siege.repo.burgs.keys().filter(func(t: String) -> bool: return t != siege.town)[0]))
+	assert_false((card.get_node("Col/DetailSiege") as Button).visible, "no other town has one")
+	card.show_card(MapCards.burg_card(siege.repo, session.kernel.state, siege.town))
+	card.show_list("A list", [])
+	assert_false((card.get_node("Col/DetailSiege") as Button).visible, "nor has a list")
+	var board: MissiveScreen = load("res://scenes/screens/missive_screen.tscn").instantiate()
+	add_child_autofree(board)
+	watch_signals(board)
+	var letter: Missive = session.kernel.state.missives.filter(func(m: Missive) -> bool: return m.kind == SiegeLetters.KIND)[-1] \
+		if session.kernel.state.missives.any(func(m: Missive) -> bool: return m.kind == SiegeLetters.KIND) else null
+	if letter == null:   # the king is away: the camp's letter still rides
+		var id: int = session.fixture(func(s: GameState) -> Variant: return MissiveLog.add(siege.repo, s, Missive.new(SiegeLetters.KIND,
+			"credible", s.absolute_day(), MapTargets.on_map(siege.repo, MapTarget.burg(siege.town)), "The camp", [])))
+		letter = MissiveLog.find(session.kernel.state, id)
+	board.select(letter.id)
+	await wait_process_frames(1)
+	var way := board.get_node("%OpenSiege") as Button
+	assert_true(way.visible)
+	way.pressed.emit()
+	assert_signal_emitted_with_parameters(board, "siege_requested", [siege.town])
+
+
 func test_the_figures_are_sent_as_the_division() -> void:
 	panel.open_for(siege.near)
 	_spin("blockade").value = 300

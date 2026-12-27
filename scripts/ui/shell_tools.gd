@@ -135,6 +135,7 @@ func toggle_war_room() -> void:
 		map.item_rect_changed.connect(fit_war_room)
 	var wide := war_room_rect()
 	var map_view := screen.map3d_view()
+	var places := __places_of(map_view.selected_armies() if map_view != null else [])
 	# the screen as it lies now: the scroll covers it as it comes down
 	var cover := WarScrollReveal.capture(host.get_viewport(), wide)
 	if map_view != null:
@@ -148,9 +149,35 @@ func toggle_war_room() -> void:
 	# over them like a hanging scroll.
 	host.war_room_screen().position = wide.position
 	host.war_room_screen().size = wide.size
-	host.war_room_screen().open()
+	host.war_room_screen().open(places)
 	host.battles.refresh_encounter()
 	WarScrollReveal.play(host, wide, cover, true, host.session.kernel.data.bal("war_unroll_s"), host.session.kernel.data.bal("war_unroll_roller_px"))
+
+
+## Where the chosen `codes` stand and where each is bound for, pack px: the room opens on both.
+func __places_of(codes: Array) -> Array[Vector2]:
+	var data := host.session.kernel.data
+	var state := host.session.kernel.state
+	var out: Array[Vector2] = []
+	for code: String in codes:
+		var entry := Units.record(state, code)
+		if entry == null:
+			continue
+		out.append(MapCoords.metres_to_pack(data, entry.at()))
+		if entry.order == ArmySystem.ORDER_MARCH:
+			out.append(MapCoords.metres_to_pack(data, Vector2i(entry.dest_x_m, entry.dest_y_m)))
+	return out
+
+
+## "The siege": the WAR ROOM, open at the page the siege of `town` is commanded from.
+func open_siege(town: String) -> void:
+	if host.state == GameShell.State.MENU:
+		return
+	if not host.war_room_screen().visible:
+		toggle_war_room()
+	else:
+		__step_aside_for(host.war_room_screen())
+	host.war_room_screen().show_siege(town)
 
 
 func fit_war_room() -> void:

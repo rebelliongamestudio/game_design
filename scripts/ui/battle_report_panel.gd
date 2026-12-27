@@ -148,9 +148,9 @@ func __foe_tactics() -> PackedStringArray:
 
 ## Who holds the field, when it was fought, and the table.
 func __fill_result() -> void:
-	%Title.text = __line("ui.report.battle_at", {"place": _report.place})
+	%Title.text = __line("ui.report.storm_of" if __stormed() else "ui.report.battle_at", {"place": _report.place})
+	%Verdict.text = __line(__verdict(), {"name": _report.outcome.town_label})
 	BookTerm.mark(%Fled, session, "window:fled")
-	%Verdict.text = __line(__verdict())
 	%When.text = __line("ui.report.when", {"days": _report.duration_days, "from": Calendar.date_of_day(_report.start_day),
 		"to": Calendar.date_of_day(_report.end_day)})
 	%When.visible = true
@@ -176,7 +176,15 @@ func __verdict() -> String:
 	var winner := _report.outcome.winner
 	if winner == "" or _report.participants.is_empty():
 		return "ui.report.field.none"
-	return "ui.report.field.own" if _report.participants[0].side == winner else "ui.report.field.foe"
+	var own := _report.participants[0].side == winner
+	if __stormed():
+		return "ui.report.storm.won" if own else "ui.report.storm.thrown_back"
+	return "ui.report.field.own" if own else "ui.report.field.foe"
+
+
+## Whether our men stormed a town: at one they attack in no other way (BattleContacts).
+func __stormed() -> bool:
+	return _report.outcome.town != "" and not _report.participants.is_empty() and _report.participants[0].side == "att"
 
 
 func _unit(code: String) -> String:

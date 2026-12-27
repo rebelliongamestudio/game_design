@@ -22,15 +22,15 @@ const SUBJECTS: Dictionary[String, Array] = {
 		"DevMode", "FactCard", "LedgerLink", "LedgerPicture", "LineCard", "ManorBar", "ManorFigure", "MissiveLog",
 		"MonthYield", "NameForge", "OrderQuote", "PrisonerView", "Progress", "SupplyToday", "TaskCoverage", "TaskView",
 	],
-	# the map, its manors, weather and works; what a law is
+	# the map, its manors, weather and works; what a law is; the realm's development
 	"land": [
-		"Elevation", "Governance", "Hazards", "IndustrySystem", "LawSystem", "ManorBuildings", "ManorEconomy",
+		"DevelopmentSystem", "Elevation", "Governance", "Hazards", "IndustrySystem", "LawSystem", "Learnings", "ManorBuildings", "ManorEconomy",
 		"ManorFocus", "ManorNames", "MapEconomy", "MapIndex", "MapManors", "MapOwnership", "MapTerrain",
 		"MarchAbroad", "ProvinceRoads", "RealmBorders", "TownWalls", "WarMarks", "Weather", "WorldFigures", "WorldRules",
 	],
 	# who there is, their ties and minds
 	"people": [
-		"Belief", "CharacterFactory", "ClaimLedger", "CourtSpeech", "FamilyLosses", "KnowledgeBase",
+		"Belief", "CharacterFactory", "ClaimLedger", "CourtSpeech", "EmptySeats", "FamilyLosses", "KnowledgeBase",
 		"LocationSystem", "OpinionDrift", "RealmFeuds", "RelationshipGraph", "StoryPeople",
 	],
 	# money, houses, factions
@@ -40,7 +40,7 @@ const SUBJECTS: Dictionary[String, Array] = {
 	# units, their men and stores; the towns' stores and trade, loans, and the realms abroad
 	"force": [
 		"ArmyPower", "ArmySeats", "ArmySplit", "ArmyStores", "ArmySystem", "ArmyTerrain", "BattleMatchup",
-		"CampLaws", "CampSlots", "CrownLoans", "Desertion", "DevelopmentSystem", "ForeignCourts", "GoodsFactor", "HouseMen",
+		"CampLaws", "CampSlots", "CrownLoans", "Desertion", "ForeignCourts", "GoodsFactor", "HouseMen",
 		"LawEffects", "LordGoods", "MarketSystem", "MilitaryCommanders", "MilitaryPopulation", "MilitaryQuality",
 		"MilitaryRoster", "PrisonerBurden", "PrisonerSystem", "RealmLetters", "SiegeGround", "TownStores", "Units",
 		"WorkshopSystem",
@@ -92,7 +92,7 @@ const SUBJECTS: Dictionary[String, Array] = {
 	# orders and their checks
 	"orders": [
 		"ActionSystem", "ActionValidators", "ArmyAbreast", "AuditWriter", "CharacterTools", "CourierArrivals", "DevOrders",
-		"OrderLessons", "SuggestionGenerator", "WarDrafts", "WarFront",
+		"OrderLessons", "SuggestionGenerator", "SupplyRelief", "WarDrafts", "WarFront",
 	],
 	# the letters written for the king
 	"letters": [

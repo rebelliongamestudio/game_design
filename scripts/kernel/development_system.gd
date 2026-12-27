@@ -337,23 +337,39 @@ static func _file(state: GameState, steps: Array[Step]) -> void:
 	state.recent_outcomes.append(outcome)
 
 
-# --- tier effects ---------------------------------------------------
+# --- effects ---------------------------------------------------
 
-## The rows of both axes at the realm's CONFIRMED tier, only that tier's own
-## (the table lists each tier's full modifier, so tiers do not add up), for one
-## channel, in file order.
-static func effect_rows(repo: DataRepository, state: GameState, realm: String, channel: String) -> Array[TierEffect]:
-	var out: Array[TierEffect] = []
+## Everything the realm's development does to it today: the rows of both axes at its CONFIRMED tier, only
+## that tier's own (the table lists each tier's full modifier, so tiers do not add up), in file order,
+## then, in the player's realm, the rows of what it has mastered (Learning.mastered).
+static func __in_force(repo: DataRepository, state: GameState, realm: String) -> Array[DevelopmentEffect]:
+	var out: Array[DevelopmentEffect] = []
 	for r in repo.development_tier_effects:
-		if r.channel != channel:
-			continue
 		if r.tier == tier(state, realm, r.axis):
+			out.append(r)
+	out.append_array(__mastered(repo, state, realm))
+	return out
+
+
+static func __mastered(repo: DataRepository, state: GameState, realm: String) -> Array[LearningEffect]:
+	var out: Array[LearningEffect] = []
+	if state.learning.is_empty() or realm != repo.resolve_realm("player_realm"):
+		return out
+	var codes := Learning.mastered(state)
+	for r in repo.learning_effects:
+		if r.code in codes:
 			out.append(r)
 	return out
 
 
-static func _sum_permille(repo: DataRepository, state: GameState, realm: String, channel: String,
-		target: String) -> int:
+## The one place a rule asks what development is worth to a realm: the rows in force for one channel, of
+## its tiers and of what it has mastered.
+static func effect_rows(repo: DataRepository, state: GameState, realm: String, channel: String) -> Array[DevelopmentEffect]:
+	return __in_force(repo, state, realm).filter(func(r: DevelopmentEffect) -> bool: return r.channel == channel)
+
+
+## What those rows come to together, in whole points of the channel; `target` "" counts them all.
+static func total(repo: DataRepository, state: GameState, realm: String, channel: String, target := "") -> int:
 	var sum := 0
 	for r in effect_rows(repo, state, realm, channel):
 		if target == "" or r.target == target:
@@ -367,61 +383,57 @@ static func arm_permille(repo: DataRepository, state: GameState, realm: String) 
 	var out: Dictionary = {}
 	for arm: String in repo.arms:
 		# No state (a state-less host): no development, every arm at 1000.
-		out[arm] = 1000 if state == null else maxi(0, 1000 + _sum_permille(repo, state, realm, "arm_power_permille", arm))
+		out[arm] = 1000 if state == null else maxi(0, 1000 + total(repo, state, realm, "arm_power_permille", arm))
 	return out
 
 
-## Whether the realm's confirmed tiers carry a `flag` row of that name: a flag
-## row holds from the tier it appears at upward (like `unlock`).
+## Whether the realm has the `flag` of that name: a tier's holds from the tier it appears at upward (like
+## an `unlock`), a mastered thing's for good.
 static func flag(repo: DataRepository, state: GameState, realm: String, name: String) -> bool:
-	for r in repo.development_tier_effects:
-		if r.channel == "flag" and r.target == name \
-				and r.tier <= tier(state, realm, r.axis):
-			return true
-	return false
+	return name in __gained(repo, state, realm, "flag")
 
 
-## The ids of the `unlock` rows at tiers up to the confirmed tier, per axis.
-static func unlocked(repo: DataRepository, state: GameState, realm: String) -> Array:
-	var out: Array = []
+## What the realm has unlocked: the targets of its `unlock` rows. What the king may choose to learn comes to
+## his own realm by the choice alone, whatever its tier; to the others, who choose nothing, by the tier.
+static func unlocked(repo: DataRepository, state: GameState, realm: String) -> Array[String]:
+	return __gained(repo, state, realm, "unlock")
+
+
+static func __gained(repo: DataRepository, state: GameState, realm: String, channel: String) -> Array[String]:
+	var out: Array[String] = []
+	var chooses := realm == repo.resolve_realm("player_realm")
 	for r in repo.development_tier_effects:
-		if r.channel == "unlock" and r.tier <= tier(state, realm, r.axis) \
-				and not out.has(r.target):
+		if r.channel == channel and r.tier <= tier(state, realm, r.axis) and not r.target in out \
+				and not (chooses and repo.learnings.has(r.target)):
+			out.append(r.target)
+	for r in __mastered(repo, state, realm):
+		if r.channel == channel and not r.target in out:
 			out.append(r.target)
 	return out
 
 
-## The cavalry heads of the player realm's regiments.
-static func cavalry_heads(repo: DataRepository, state: GameState) -> int:
-	var heads := 0
-	for reg: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), state):
-		heads += reg.cavalry
-	return heads
-
-
 ## The month's ledger lines of the player realm:
-## every monthly metric-channel row at the confirmed tiers (one rounding, to
-## tenths), then the cavalry upkeep on the treasury (whole gold, one rounding;
-## no line without cavalry or at 0 gold). TickEngine.advance calls this AFTER
-## settle_month, so a tier reached this month pays this month.
-static func month_lines(repo: DataRepository, state: GameState) -> Array[Change.OfMetric]:
+## every monthly metric-channel row in force (one rounding, to
+## tenths), then the upkeep of its `horse`, the cavalry heads of its regiments (Units.cavalry_heads), on the
+## treasury (whole gold, one rounding; no line without cavalry or at 0 gold). TickEngine.advance calls this
+## AFTER settle_month, so a tier reached this month pays this month.
+static func month_lines(repo: DataRepository, state: GameState, horse: int) -> Array[Change.OfMetric]:
 	var player := repo.resolve_realm("player_realm")
 	var out: Array[Change.OfMetric] = []
-	for r in repo.development_tier_effects:
-		if not r.monthly or r.tier != tier(state, player, r.axis):
+	for r in __in_force(repo, state, player):
+		if not r.monthly:
 			continue
 		var delta := roundf(r.worth(repo) * 10.0) / 10.0
 		if delta != 0.0:
 			out.append(Change.OfMetric.new(r.channel, delta, r.explained()))
-	var heads := cavalry_heads(repo, state)
-	if heads > 0:
+	if horse > 0:
 		var rows := effect_rows(repo, state, player, "cavalry_upkeep_permille")
-		var milli := _sum_permille(repo, state, player, "cavalry_upkeep_permille", "")
+		var milli := total(repo, state, player, "cavalry_upkeep_permille")
 		# Whole integers, one rounding at the end, half away from zero.
-		var num := roundi(repo.bal("dev_cavalry_upkeep_per_head")) * heads * milli
+		var num := roundi(repo.bal("dev_cavalry_upkeep_per_head")) * horse * milli
 		@warning_ignore("integer_division")  # whole gold, rounded half away from zero
 		var gold := (absi(num) + 500) / 1000 * (1 if num >= 0 else -1)
 		if gold != 0:
 			out.append(Change.OfMetric.new("treasury", -float(gold), Msg.make("development.reason.cavalry_upkeep",
-					{"why": rows[0].explained(), "heads": heads})))
+					{"why": rows[0].explained(), "heads": horse})))
 	return out

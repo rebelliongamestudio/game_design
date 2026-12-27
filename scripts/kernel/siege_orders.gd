@@ -13,6 +13,13 @@ static func of(repo: DataRepository, state: GameState, town: String) -> Siege:
 	return state.sieges[id]
 
 
+## The town whose siege the crown can command from the card of `kind` and `code` (a town's, or a
+## besieger's own); "" for any other card.
+static func town_on_card(repo: DataRepository, state: GameState, kind: String, code: String) -> String:
+	var town := code if kind == "burg" else (SiegeGround.investing(state, code) if kind == "army" else "")
+	return town if town != "" and of(repo, state, town) != null else ""
+
+
 ## The unit whose commander leads the siege, whom its orders reach: of those stationed at the town the
 ## one with the most fit men, ties in code order. "" for no siege.
 static func commander(repo: DataRepository, state: GameState, town: String) -> String:
@@ -36,7 +43,19 @@ static func plan_refusal(repo: DataRepository, state: GameState, town: String, a
 	return Msg.ok() if Msg.is_blank(why) else why as Dictionary
 
 
-## Why the town cannot be ordered stormed now; Msg.ok() when it can.
+## Why the king cannot send the order to storm `town` now: what keeps the town from being stormed, or
+## the same order still on the road; Msg.ok() when he can.
+static func storm_refusal(repo: DataRepository, state: GameState, town: String) -> Dictionary:
+	var why := assault_refusal(repo, state, town)
+	if not Msg.is_ok(why):
+		return why
+	for courier in state.couriers:
+		if courier.orders.any(func(order: CourierOrder) -> bool: return order is CourierOrder.Assault and order.town == town):
+			return Msg.make("order.refused.siege_storm_rides", {"town": town, "days": maxi(CourierSystem.days_left(repo, state, courier), 1)})
+	return Msg.ok()
+
+
+## Why the town cannot be stormed on an order that is there; Msg.ok() when it can.
 static func assault_refusal(repo: DataRepository, state: GameState, town: String) -> Dictionary:
 	var rec := of(repo, state, town)
 	if rec == null:

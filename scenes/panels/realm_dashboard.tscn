@@ -129,6 +129,13 @@ layout_mode = 2
 theme_type_variation = &"DashCaption"
 text = "host"
 
+[node name="Orders" type="Button" parent="Scroll/Body" unique_id=1318240977]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"CardCommandSmall"
+text = "Relief, gifts, loans and aids"
+autowrap_mode = 3
+
 [node name="TemperHead" type="Label" parent="Scroll/Body" unique_id=1331021231]
 layout_mode = 2
 theme_type_variation = &"DashSection"

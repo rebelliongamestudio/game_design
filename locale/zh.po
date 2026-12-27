@@ -1052,6 +1052,15 @@ msgstr "你的骑士恪守荣誉，不肯袭击尚未备战的敌人。"
 msgid "battle.stance_next"
 msgstr "{stance_now}，明日起{stance_next}"
 
+msgid "battle.storm.odds"
+msgstr "连城防算在内，我军与守军约为 {ours} 比 {theirs}。"
+
+msgid "battle.storm.ours"
+msgstr "我军{way}强攻{town}。"
+
+msgid "battle.storm.theirs"
+msgstr "敌军{way}强攻{town}。"
+
 msgid "battle.tactic.about.advance"
 msgstr "全队齐步压上，防守会松一些。"
 
@@ -1437,6 +1446,9 @@ msgstr "土地"
 
 msgid "card.field.last_known_near"
 msgstr "最后已知位置"
+
+msgid "card.field.learned"
+msgstr "王国的技艺"
 
 msgid "card.field.manors"
 msgstr "庄园"
@@ -2892,7 +2904,7 @@ msgid "council.template.event_c0_22w_strike.any.0.text"
 msgstr "她画了一道线把它划掉，那是整本账里最直的一道线。一个月后她告诉你，没有人写信来抱怨。她的口气不像在报喜。不知哪里的一座修道院少了四十磅蜡，却宁可不提。"
 
 msgid "council.template.event_c0_23_grant.any.0.text"
-msgstr "Corina 夫人向你道谢，好像这主意是你自己想出来的。总管开始算这一下要少收多少，算到一半停了，把石板翻了过去。站在你面前的人里，只有你兄长露出失望的神色，而且一闪就没了。"
+msgstr "Corina 夫人向你道谢，好像这主意是你自己想出来的。{The_steward}开始算这一下要少收多少，算到一半停了，把石板翻了过去。站在你面前的人里，只有你兄长露出失望的神色，而且一闪就没了。"
 
 msgid "council.template.event_c0_23_meadow.any.0.text"
 msgstr "你说，草场那件事你早就想了结了。刚才并没有人提过草场。Edgar 勋爵看了看 Corina 夫人，又盯着天花板看了更久，然后说，反正他的牛早就在那儿了。当天下午他就回家去了。文书放回垫子上，两枚印里有一枚，背后已经没有人了。"
@@ -2919,7 +2931,7 @@ msgid "council.template.event_c0_23p_refuse.any.0.text"
 msgstr "没有人争辩。Corina 夫人行了屈膝礼，Edgar 勋爵戴上手套，你兄长谢你这样耐心地听完。这一次他亲自从垫子上拿起文书，照原来的折痕折好，收进外衣里。他的神情，像是刚拿到了一张收据。"
 
 msgid "council.template.event_c0_24_honours.any.0.text"
-msgstr "原来他们当中有一位，一直想做个什么地方的守护，另一位想要条金链子戴，至于链子底下挂的是什么，倒都不太在意。总管把钱点了出来。不到一个星期，那六十个人找对了桥，大家都说路好走多了。你兄长为此向你道贺。没有人许过他什么，这一点他也没有提。"
+msgstr "原来他们当中有一位，一直想做个什么地方的守护，另一位想要条金链子戴，至于链子底下挂的是什么，倒都不太在意。{The_steward}把钱点了出来。不到一个星期，那六十个人找对了桥，大家都说路好走多了。你兄长为此向你道贺。没有人许过他什么，这一点他也没有提。"
 
 msgid "council.template.event_c0_24_name_it.any.0.text"
 msgstr "你说，那条路上只有一座桥，你兄长从九岁起，每年秋天都要从上面走一趟。屋里安静极了。他看着你，这一回没有备好什么中听的话，然后他笑了，说他都忘了你记性有多好。桌上的信被收了起来。有两三个人忽然想起家里还有人在等。"
@@ -2928,7 +2940,7 @@ msgid "council.template.event_c0_24_officers.any.0.text"
 msgstr "他们两人一组上路，带着一个书记和一只钱箱，到哪里都受到周到的接待，住的是马厩楼上那一间。晚饭时，他们在厅堂里站着，把你的法令从头到尾念一遍。从那以后，该缴的钱一文不少。跟着送来的还有不少消息，说的是谁和谁一起吃过饭；消息里的那些人，已经不再写漂亮的信了，什么信都不写了。"
 
 msgid "council.template.event_c0_24w_honours.any.0.text"
-msgstr "原来他们当中有一位，一直想做个什么地方的守护，另一位想要条金链子戴，至于链子底下挂的是什么，倒都不太在意。总管把钱点了出来。不到一个星期，那六十个人找对了桥，大家都说路好走多了。你兄长为此向你道贺。没有人许过他什么，这一点他也没有提。"
+msgstr "原来他们当中有一位，一直想做个什么地方的守护，另一位想要条金链子戴，至于链子底下挂的是什么，倒都不太在意。{The_steward}把钱点了出来。不到一个星期，那六十个人找对了桥，大家都说路好走多了。你兄长为此向你道贺。没有人许过他什么，这一点他也没有提。"
 
 msgid "council.template.event_c0_24w_name_it.any.0.text"
 msgstr "你说，那条路上只有一座桥，你兄长从九岁起，每年秋天都要从上面走一趟。屋里安静极了。他看着你，这一回没有备好什么中听的话，然后他笑了，说他都忘了你记性有多好。桌上的信被收了起来。有两三个人忽然想起家里还有人在等。"
@@ -3048,7 +3060,7 @@ msgid "council.template.event_c0_31_speak.any.0.text"
 msgstr "你说，他遇见了一个对数字一窍不通的王子，教会了他四个。说出口来，也没有多少，后排的老妇人却听哭了。有一件事你没有说。没有人问你那是什么。"
 
 msgid "council.template.event_c0_31_supper.any.0.text"
-msgstr "你把他留下的事摆在桌上，就摆在菜盘之间，等到上奶酪的时候，已经分完了。元帅接过领主之间的争执，总管接过信件，宫廷神父接过十一名老仆，在这之前，没有人知道他一直养着他们。你右手边的那把椅子没有人坐。他们都注意到了。"
+msgstr "你把他留下的事摆在桌上，就摆在菜盘之间，等到上奶酪的时候，已经分完了。{The_marshal}接过领主之间的争执，{the_steward}接过信件，宫廷神父接过十一名老仆，在这之前，没有人知道他一直养着他们。你右手边的那把椅子没有人坐。他们都注意到了。"
 
 msgid "council.template.event_c0_31_tomas.any.0.text"
 msgstr "他说得很好。他一向说得很好。他说，Malvern 是一个懂得王冠价钱的人，说到这里他停了一下，看了看那口棺木，你的好几位领主点了点头。走出教堂墓地的时候，你看见有多少人走在他身边。"
@@ -3078,7 +3090,7 @@ msgid "council.template.event_c0_31n_speak.any.0.text"
 msgstr "你说，他遇见了一个对数字一窍不通的王子，教会了他四个。说出口来，也没有多少，后排的老妇人却听哭了。有一件事你没有说。没有人问你那是什么。"
 
 msgid "council.template.event_c0_31n_supper.any.0.text"
-msgstr "你把他留下的事摆在桌上，就摆在菜盘之间，等到上奶酪的时候，已经分完了。元帅接过领主之间的争执，总管接过信件，宫廷神父接过十一名老仆，在这之前，没有人知道他一直养着他们。你右手边的那把椅子没有人坐。他们都注意到了。"
+msgstr "你把他留下的事摆在桌上，就摆在菜盘之间，等到上奶酪的时候，已经分完了。{The_marshal}接过领主之间的争执，{the_steward}接过信件，宫廷神父接过十一名老仆，在这之前，没有人知道他一直养着他们。你右手边的那把椅子没有人坐。他们都注意到了。"
 
 msgid "council.template.event_c0_31n_tomas.any.0.text"
 msgstr "他说得很好。他一向说得很好。他说，Malvern 是一个懂得王冠价钱的人，说到这里他停了一下，看了看那口棺木，你的好几位领主点了点头。走出教堂墓地的时候，你看见有多少人走在他身边。"
@@ -3099,7 +3111,7 @@ msgid "council.template.event_c0_31s_stay.any.0.text"
 msgstr "花了将近一个钟头。那六个人从来没有在国王眼前干过这个活，所以干得格外整齐。等你抬起头来，议会的人已经进去了，Nora 还没有。"
 
 msgid "council.template.event_c0_31s_supper.any.0.text"
-msgstr "你把他留下的事摆在桌上，就摆在菜盘之间，等到上奶酪的时候，已经分完了。元帅接过领主之间的争执，总管接过信件，宫廷神父接过十一名老仆，在这之前，没有人知道他一直养着他们。你右手边的那把椅子没有人坐。他们都注意到了。"
+msgstr "你把他留下的事摆在桌上，就摆在菜盘之间，等到上奶酪的时候，已经分完了。{The_marshal}接过领主之间的争执，{the_steward}接过信件，宫廷神父接过十一名老仆，在这之前，没有人知道他一直养着他们。你右手边的那把椅子没有人坐。他们都注意到了。"
 
 msgid "council.template.event_c0_31sn_send_home.any.0.text"
 msgstr "他们把车赶来了，却没有指望真能用上。他家族里的几个年轻人走在车旁，帽子都戴在头上。走到路拐弯的地方，其中一个摘下了帽子，隔得太远，你看不出那是为了你们当中的哪一个。"
@@ -3108,13 +3120,13 @@ msgid "council.template.event_c0_31sn_stay.any.0.text"
 msgstr "花了将近一个钟头。那六个人从来没有在国王眼前干过这个活，所以干得格外整齐。等你抬起头来，议会的人已经进去了，Nora 还没有。"
 
 msgid "council.template.event_c0_31sn_supper.any.0.text"
-msgstr "你把他留下的事摆在桌上，就摆在菜盘之间，等到上奶酪的时候，已经分完了。元帅接过领主之间的争执，总管接过信件，宫廷神父接过十一名老仆，在这之前，没有人知道他一直养着他们。你右手边的那把椅子没有人坐。他们都注意到了。"
+msgstr "你把他留下的事摆在桌上，就摆在菜盘之间，等到上奶酪的时候，已经分完了。{The_marshal}接过领主之间的争执，{the_steward}接过信件，宫廷神父接过十一名老仆，在这之前，没有人知道他一直养着他们。你右手边的那把椅子没有人坐。他们都注意到了。"
 
 msgid "council.template.event_c0_31t_speak.any.0.text"
 msgstr "你说，他遇见了一个对数字一窍不通的王子，教会了他四个。说出口来，也没有多少，后排的老妇人却听哭了。有一件事你没有说。Nora 就在你身旁，她听出了你没有说。"
 
 msgid "council.template.event_c0_31t_supper.any.0.text"
-msgstr "你把他留下的事摆在桌上，就摆在菜盘之间，等到上奶酪的时候，已经分完了。元帅接过领主之间的争执，总管接过信件，宫廷神父接过十一名老仆，在这之前，没有人知道他一直养着他们。你右手边的那把椅子没有人坐。他们都注意到了。"
+msgstr "你把他留下的事摆在桌上，就摆在菜盘之间，等到上奶酪的时候，已经分完了。{The_marshal}接过领主之间的争执，{the_steward}接过信件，宫廷神父接过十一名老仆，在这之前，没有人知道他一直养着他们。你右手边的那把椅子没有人坐。他们都注意到了。"
 
 msgid "council.template.event_c0_31t_tomas.any.0.text"
 msgstr "他说得很好。他一向说得很好。他说，Malvern 是一个懂得王冠价钱的人，说到这里他停了一下，看了看那口棺木，你的好几位领主点了点头。走出教堂墓地的时候，你看见有多少人走在他身边。"
@@ -3123,7 +3135,7 @@ msgid "council.template.event_c0_31tn_speak.any.0.text"
 msgstr "你说，他遇见了一个对数字一窍不通的王子，教会了他四个。说出口来，也没有多少，后排的老妇人却听哭了。有一件事你没有说。Nora 就在你身旁，她听出了你没有说。"
 
 msgid "council.template.event_c0_31tn_supper.any.0.text"
-msgstr "你把他留下的事摆在桌上，就摆在菜盘之间，等到上奶酪的时候，已经分完了。元帅接过领主之间的争执，总管接过信件，宫廷神父接过十一名老仆，在这之前，没有人知道他一直养着他们。你右手边的那把椅子没有人坐。他们都注意到了。"
+msgstr "你把他留下的事摆在桌上，就摆在菜盘之间，等到上奶酪的时候，已经分完了。{The_marshal}接过领主之间的争执，{the_steward}接过信件，宫廷神父接过十一名老仆，在这之前，没有人知道他一直养着他们。你右手边的那把椅子没有人坐。他们都注意到了。"
 
 msgid "council.template.event_c0_31tn_tomas.any.0.text"
 msgstr "他说得很好。他一向说得很好。他说，Malvern 是一个懂得王冠价钱的人，说到这里他停了一下，看了看那口棺木，你的好几位领主点了点头。走出教堂墓地的时候，你看见有多少人走在他身边。"
@@ -3136,6 +3148,9 @@ msgstr "这本账在 Quill 手里放了快两年，一点没受潮。他只要�
 
 msgid "council.template.event_c0_32_arrest_book_dear.any.0.text"
 msgstr "这本账在 Quill 手里放了快两年。他报了一个数目，说你兄长当初也肯出这个价。你付了钱。账本对着你兄长的空椅子当众念了出来，一页接一页，全是河谷的粮食，没有人问凭什么抓他。倒是有一两个人问，你是什么时候知道的。"
+
+msgid "council.template.event_c0_32_arrest_no_book.any.0.text"
+msgstr "他们找到他时，他正在吃晚饭，他问能不能让他吃完。没有人告诉过队长遇上晚饭该怎么办，队长就让他吃了。到了早上，宫里就再也没有谁去过 Ashvale 了。马车退回了车匠那里，车匠想知道，帘子的钱该找谁要。"
 
 msgid "council.template.event_c0_32_concede.any.0.text"
 msgstr "第二把椅子抬了进来，摆在你的旁边。光是商量椅子该有多高，就用了一个上午。从今以后，每道命令都要签两个名字，你兄长为此练过很久，字写得漂亮极了。他当着你的面亲手烧掉文书，向你道谢，看样子是真心的。Nora 公主问，她该向哪一个行礼。"
@@ -3164,6 +3179,9 @@ msgstr "这本账在 Quill 手里放了快两年，一点没受潮。他只要�
 msgid "council.template.event_c0_32c_arrest_book_dear.any.0.text"
 msgstr "这本账在 Quill 手里放了快两年。他报了一个数目，说你兄长当初也肯出这个价。你付了钱。账本对着你兄长的空椅子当众念了出来，一页接一页，全是河谷的粮食，没有人问凭什么抓他。倒是有一两个人问，你是什么时候知道的。"
 
+msgid "council.template.event_c0_32c_arrest_no_book.any.0.text"
+msgstr "他们找到他时，他正在吃晚饭，他问能不能让他吃完。没有人告诉过队长遇上晚饭该怎么办，队长就让他吃了。到了早上，宫里就再也没有谁去过 Ashvale 了。马车退回了车匠那里，车匠想知道，帘子的钱该找谁要。"
+
 msgid "council.template.event_c0_32c_concede.any.0.text"
 msgstr "第二把椅子抬了进来，摆在你的旁边。光是商量椅子该有多高，就用了一个上午。从今以后，每道命令都要签两个名字，你兄长为此练过很久，字写得漂亮极了。他当着你的面亲手烧掉文书，向你道谢，看样子是真心的。Nora 公主问，她该向哪一个行礼。"
 
@@ -3191,6 +3209,9 @@ msgstr "这本账在 Quill 手里放了快两年，一点没受潮。他只要�
 msgid "council.template.event_c0_32cg_arrest_book_dear.any.0.text"
 msgstr "这本账在 Quill 手里放了快两年。他报了一个数目，说你兄长当初也肯出这个价。你付了钱。账本对着你兄长的空椅子当众念了出来，一页接一页，全是河谷的粮食，没有人问凭什么抓他。倒是有一两个人问，你是什么时候知道的。"
 
+msgid "council.template.event_c0_32cg_arrest_no_book.any.0.text"
+msgstr "他们找到他时，他正在吃晚饭，他问能不能让他吃完。没有人告诉过队长遇上晚饭该怎么办，队长就让他吃了。到了早上，宫里就再也没有谁去过 Ashvale 了。马车退回了车匠那里，车匠想知道，帘子的钱该找谁要。"
+
 msgid "council.template.event_c0_32cg_concede.any.0.text"
 msgstr "第二把椅子抬了进来，摆在你的旁边。光是商量椅子该有多高，就用了一个上午。从今以后，每道命令都要签两个名字，你兄长为此练过很久，字写得漂亮极了。他当着你的面亲手烧掉文书，向你道谢，看样子是真心的。Nora 公主问，她该向哪一个行礼。"
 
@@ -3214,6 +3235,9 @@ msgstr "这本账在 Quill 手里放了快两年，一点没受潮。他只要�
 
 msgid "council.template.event_c0_32g_arrest_book_dear.any.0.text"
 msgstr "这本账在 Quill 手里放了快两年。他报了一个数目，说你兄长当初也肯出这个价。你付了钱。账本对着你兄长的空椅子当众念了出来，一页接一页，全是河谷的粮食，没有人问凭什么抓他。倒是有一两个人问，你是什么时候知道的。"
+
+msgid "council.template.event_c0_32g_arrest_no_book.any.0.text"
+msgstr "他们找到他时，他正在吃晚饭，他问能不能让他吃完。没有人告诉过队长遇上晚饭该怎么办，队长就让他吃了。到了早上，宫里就再也没有谁去过 Ashvale 了。马车退回了车匠那里，车匠想知道，帘子的钱该找谁要。"
 
 msgid "council.template.event_c0_32g_concede.any.0.text"
 msgstr "第二把椅子抬了进来，摆在你的旁边。光是商量椅子该有多高，就用了一个上午。从今以后，每道命令都要签两个名字，你兄长为此练过很久，字写得漂亮极了。他当着你的面亲手烧掉文书，向你道谢，看样子是真心的。Nora 公主问，她该向哪一个行礼。"
@@ -3366,13 +3390,13 @@ msgid "council.template.event_c0_34d_send.any.0.text"
 msgstr "Hale 亲自送到最后一道岗哨，交给对面的一个小兵，那孩子没来得及想就向他敬了礼。没有带话。两天后，他又在那座山坡上看见了她，剑佩在身上。她拔出来，顺着剑身看了看，他说，然后抬起头，朝山坡望了很久。他站的地方，她是看不见的。他觉得她知道。"
 
 msgid "council.template.event_c0_34k_break.any.0.text"
-msgstr "不过是根鹅毛，折断的声音比你指望的要小。Hale 队长还是点了点头，他从早上起就盼着有人弄断点什么。总管把两截捡起来，想找个地方放。最后它们进了她那只盒子，里面全是些扔了可惜的东西。"
+msgstr "不过是根鹅毛，折断的声音比你指望的要小。Hale 队长还是点了点头，他从早上起就盼着有人弄断点什么。{The_steward}把两截捡起来，想找个地方放。最后它们进了她那只盒子，里面全是些扔了可惜的东西。"
 
 msgid "council.template.event_c0_34k_return.any.0.text"
-msgstr "你把笔放回它来时的盒子里。总管问，要不要附上一句话。你说他会明白的。四天后，笔到了 Ashvale。听说他先看了看有没有人用过，然后把它收进了抽屉。跟你说这件事的人讲，是放进哪一个抽屉，他挑了好一会儿。"
+msgstr "你把笔放回它来时的盒子里。{The_steward}问，要不要附上一句话。你说他会明白的。四天后，笔到了 Ashvale。听说他先看了看有没有人用过，然后把它收进了抽屉。跟你说这件事的人讲，是放进哪一个抽屉，他挑了好一会儿。"
 
 msgid "council.template.event_c0_34k_sign.any.0.text"
-msgstr "这支笔写起来顺手极了。你用它一连签了十一封信，总管挨封撒上吸墨的沙子，没有提这支笔是从哪里来的。签到最后一封，笔尖已经有点软了。信使赶在天黑前出了城。路上他们总会碰见 Ashvale 的信使，那些人要去的，也是这几家。"
+msgstr "这支笔写起来顺手极了。你用它一连签了十一封信，{the_steward}挨封撒上吸墨的沙子，没有提这支笔是从哪里来的。签到最后一封，笔尖已经有点软了。信使赶在天黑前出了城。路上他们总会碰见 Ashvale 的信使，那些人要去的，也是这几家。"
 
 msgid "council.template.event_c0_34m_hale.any.0.text"
 msgstr "Hale 接过去，像是接了别人家的孩子。他问该拿哪儿，Brandt 教他：夹在左边胳膊底下，右手好空出来；别拿它指人。然后他向权杖敬了个礼，他从前用不着这么做。他下楼去，看有什么活可以派给他。他要求去管仓库。"
@@ -3381,7 +3405,7 @@ msgid "council.template.event_c0_34m_keep.any.0.text"
 msgstr "他先看了它一会儿。然后他拿起来，夹回胳膊底下，它一向就在那儿，又叫人把地图拿来。他没有提他们的左翼。到最后，他自己把话说回来了。他不打那儿，他说。要是真的，用了它他会羞愧；要是假的，他就是个傻瓜。"
 
 msgid "council.template.event_c0_34m_write.any.0.text"
-msgstr "他当场就写了，站着写的，也是四行。他没有再读一遍，封蜡他请总管来封，因为他不想自己动手。信上说，他告诉你，来信收到了；母亲的坟该修一修，Edgar 离得近，还是他去吧。他签的是全名。他从前从来不这么签。"
+msgstr "他当场就写了，站着写的，也是四行。他没有再读一遍，封蜡他请{the_steward}来封，因为他不想自己动手。信上说，他告诉你，来信收到了；母亲的坟该修一修，Edgar 离得近，还是他去吧。他签的是全名。他从前从来不这么签。"
 
 msgid "council.template.event_c0_34n_king.any.0.text"
 msgstr "她看着你，一直看到能断定你是当真的。然后她点点头，把图给了你，指给你看渡口左边哪一段不好走。不到一个钟头，你的马就牵来了。她亲自替你扶着马镫，这本来不是她该做的事。要是他问起来，她说，那匹小马活到了三十岁。"
@@ -3390,10 +3414,13 @@ msgid "council.template.event_c0_34n_stay.any.0.text"
 msgstr "她把图折得很小。她问，是不是有哪里画错了，你说画得很好。最后用的就是它，只挪动了两个日子。他们商量的时候，她站在你椅子后面，那是你要她站的地方，她只纠正过他们一次，是那个渡口。小马的事，她没有再提。"
 
 msgid "council.template.event_c0_34n_van.any.0.text"
-msgstr "她说了声谢谢，像是有人替她递了盐，然后到底还是得坐下来。她要带轻骑兵，她说，家里有孩子的人一个也不带，要是办得到的话。不大办得到。那张图她带走了，总管只好追出去，要回那份请愿书。"
+msgstr "她说了声谢谢，像是有人替她递了盐，然后到底还是得坐下来。她要带轻骑兵，她说，家里有孩子的人一个也不带，要是办得到的话。不大办得到。那张图她带走了，{the_steward}只好追出去，要回那份请愿书。"
+
+msgid "council.template.event_c0_34n_van_baton.any.0.text"
+msgstr "她说了声谢谢，像是有人替她递了盐，然后到底还是得坐下来。她要带轻骑兵，她说，家里有孩子的人一个也不带，要是办得到的话。不大办得到。那张图她带走了，{the_steward}只好追出去，要回那份请愿书。"
 
 msgid "council.template.event_c0_34o_look.any.0.text"
-msgstr "大门敞开了一个星期。来的人成百上千，先擦擦脚，再看你吃饭。制革坊来的一个女人要看看你的舌头。厨房给每个人都盛了汤。最后一天，有些人明摆着是来过的，总管也放他们进来了。如今九个教区都知道，国王胃口很好。"
+msgstr "大门敞开了一个星期。来的人成百上千，先擦擦脚，再看你吃饭。制革坊来的一个女人要看看你的舌头。厨房给每个人都盛了汤。最后一天，有些人明摆着是来过的，{the_steward}也放他们进来了。如今九个教区都知道，国王胃口很好。"
 
 msgid "council.template.event_c0_34o_nail.any.0.text"
 msgstr "你的那张短一些，上面说国王很好，还写了日期，是当天的。有好几天，两张告示并排挂着，人们站在前面，读完这张读那张，像在挑马。在你兄长自己的一座镇子里，有人用炭在底下添了一句：两个里头总有一个病了。"
@@ -3411,31 +3438,40 @@ msgid "council.template.event_c0_34q_sign.any.0.text"
 msgstr "总管替你指了地方。你在最底下签了名，就在那个墨点下面，又写上日期。派了个人骑好马给她送去，附了一张收条请她签。不到一个星期，收条回来了，签好了。角上有一行极小的字：几点钟送到，封蜡完好。"
 
 msgid "council.template.event_c0_34qa_away.any.0.text"
-msgstr "她在底下画了一道线，写上“转下页”，一页记满了就是这么写的。她从侧门出去，单子也带走了。后来总管过来收拾桌子，发现那支笔留了下来。"
+msgstr "她在底下画了一道线，写上“转下页”，一页记满了就是这么写的。她从侧门出去，单子也带走了。后来{the_steward}过来收拾桌子，发现那支笔留了下来。"
 
 msgid "council.template.event_c0_34qa_cost.any.0.text"
-msgstr "她问数目是多少。没有人算过，她就坐在桌边自己算，议会等着。数目不小。她填上，签了名，又把单子转过来，请你核对。其中四千可以马上付，她说。剩下的，她想，总有一间屋子吧。总管陪她下去，那天没有再上来。"
+msgstr "她问数目是多少。没有人算过，她就坐在桌边自己算，议会等着。数目不小。她填上，签了名，又把单子转过来，请你核对。其中四千可以马上付，她说。剩下的，她想，总有一间屋子吧。{The_steward}陪她下去，那天没有再上来。"
 
 msgid "council.template.event_c0_34qa_stay.any.0.text"
-msgstr "她考虑了一下。空着不算数目，她说，不过注明缘由，也可以留。她在旁边写了几个极小的字，吸干了墨，没有给你看。然后她把单子卷起来，问总管，床单桌布都是怎么弄的。总管从她走的那天早上起，就等着跟她说这个了。"
+msgstr "她考虑了一下。空着不算数目，她说，不过注明缘由，也可以留。她在旁边写了几个极小的字，吸干了墨，没有给你看。然后她把单子卷起来，问{old_steward}，床单桌布都是怎么弄的。{Old_steward}从她走的那天早上起，就等着跟她说这个了。"
+
+msgid "council.template.event_c0_34qc_ask.any.0.text"
+msgstr "你挑了一小张纸来写，免得看着像国书。哪一栏。底下只签了名字，别的头衔都没写。{the_steward}说，那一家吃晚饭的时候，信都是念出来听的。没有回信。过了十天，你听说她去过她家的账房，问一样东西两边都该算的时候，照规矩怎么记。"
+
+msgid "council.template.event_c0_34qc_seal.any.0.text"
+msgstr "蜡还没有化开，广场上就站满了人。宅子扫得干干净净，炉火都熄了，钥匙在门厅的桌上排成一排，挂着标签。库房里有三千，还有一张条子，上面写着：三千。{The_steward}还是把它们都数了一遍。然后她出来，在广场上一直站到门关上。"
+
+msgid "council.template.event_c0_34qc_sign.any.0.text"
+msgstr "{The_steward}替你指了地方。你在最底下签了名，就在那个墨点下面，又写上日期。派了个人骑好马给她送去，附了一张收条请她签。不到一个星期，收条回来了，签好了。角上有一行极小的字：几点钟送到，封蜡完好。"
 
 msgid "council.template.event_c0_34qh_away.any.0.text"
-msgstr "她在底下画了一道线，写上“转下页”，一页记满了就是这么写的。她从侧门出去，单子也带走了。后来总管过来收拾桌子，发现那支笔留了下来。"
+msgstr "她在底下画了一道线，写上“转下页”，一页记满了就是这么写的。她从侧门出去，单子也带走了。后来{the_steward}过来收拾桌子，发现那支笔留了下来。"
 
 msgid "council.template.event_c0_34qh_cost.any.0.text"
-msgstr "她问数目是多少。没有人算过，她就坐在桌边自己算，议会等着。数目不小。她填上，签了名，又把单子转过来，请你核对。其中四千可以马上付，她说。剩下的，她想，总有一间屋子吧。总管陪她下去，那天没有再上来。"
+msgstr "她问数目是多少。没有人算过，她就坐在桌边自己算，议会等着。数目不小。她填上，签了名，又把单子转过来，请你核对。其中四千可以马上付，她说。剩下的，她想，总有一间屋子吧。{The_steward}陪她下去，那天没有再上来。"
 
 msgid "council.template.event_c0_34qh_stay.any.0.text"
-msgstr "她考虑了一下。空着不算数目，她说，不过注明缘由，也可以留。她在旁边写了几个极小的字，吸干了墨，没有给你看。然后她把单子卷起来，问总管，床单桌布都是怎么弄的。总管从她走的那天早上起，就等着跟她说这个了。有人去广场对面，把门上的封蜡揭下来。她说蜡要留着，单子上记着呢。"
+msgstr "她考虑了一下。空着不算数目，她说，不过注明缘由，也可以留。她在旁边写了几个极小的字，吸干了墨，没有给你看。然后她把单子卷起来，问{old_steward}，床单桌布都是怎么弄的。{Old_steward}从她走的那天早上起，就等着跟她说这个了。有人去广场对面，把门上的封蜡揭下来。她说蜡要留着，单子上记着呢。"
 
 msgid "council.template.event_c0_34qs_away.any.0.text"
-msgstr "她在底下画了一道线，写上“转下页”，一页记满了就是这么写的。她从侧门出去，单子也带走了。后来总管过来收拾桌子，发现那支笔留了下来。"
+msgstr "她在底下画了一道线，写上“转下页”，一页记满了就是这么写的。她从侧门出去，单子也带走了。后来{the_steward}过来收拾桌子，发现那支笔留了下来。"
 
 msgid "council.template.event_c0_34qs_cost.any.0.text"
-msgstr "她问数目是多少。没有人算过，她就坐在桌边自己算，议会等着。数目不小。她填上，签了名，又把单子转过来，请你核对。其中四千可以马上付，她说。剩下的，她想，总有一间屋子吧。总管陪她下去，那天没有再上来。"
+msgstr "她问数目是多少。没有人算过，她就坐在桌边自己算，议会等着。数目不小。她填上，签了名，又把单子转过来，请你核对。其中四千可以马上付，她说。剩下的，她想，总有一间屋子吧。{The_steward}陪她下去，那天没有再上来。"
 
 msgid "council.template.event_c0_34qs_stay.any.0.text"
-msgstr "她考虑了一下。空着不算数目，她说，不过注明缘由，也可以留。她在旁边写了几个极小的字，吸干了墨，没有给你看。然后她把单子卷起来，问总管，床单桌布都是怎么弄的。总管从她走的那天早上起，就等着跟她说这个了。"
+msgstr "她考虑了一下。空着不算数目，她说，不过注明缘由，也可以留。她在旁边写了几个极小的字，吸干了墨，没有给你看。然后她把单子卷起来，问{old_steward}，床单桌布都是怎么弄的。{Old_steward}从她走的那天早上起，就等着跟她说这个了。"
 
 msgid "council.template.event_c0_34s_cloak.any.0.text"
 msgstr "斗篷由卫兵送上去。Edgar 等着，看楼上有没有东西带下来，没有，他就把那匹空马掉了个头，在那个院子里，这很费工夫。对不住，他对马说。吃晚饭的时候，那孩子披着斗篷。他问，父亲身体好不好；谁也没想到要问。当天夜里，你兄长的旗离开了营地。"
@@ -3447,7 +3483,7 @@ msgid "council.template.event_c0_34sg_cloak.any.0.text"
 msgstr "斗篷由卫兵送上去。老人等着，看楼上有没有东西带下来，没有。他问你，那孩子是不是还不吃洋葱。你不知道。没关系，他说。他紧了紧鞍袋的带子，把那匹空马掉了个头。吃晚饭的时候，Aymer 披着斗篷。当天夜里，你兄长的旗离开了营地。"
 
 msgid "council.template.event_c0_34sg_horse.any.0.text"
-msgstr "他们扶他上鞍的时候，总管就在上马石上点数。两千，差一枚。老人翻出自己的口袋，补上了。他们不紧不慢地出了城门，斗篷几乎拖到马镫。同一天，你兄长的旗离开了营地。他再没有什么要等的了，家里也没有勺子了。"
+msgstr "他们扶他上鞍的时候，{The_steward}就在上马石上点数。两千，差一枚。老人翻出自己的口袋，补上了。他们不紧不慢地出了城门，斗篷几乎拖到马镫。同一天，你兄长的旗离开了营地。他再没有什么要等的了，家里也没有勺子了。"
 
 msgid "council.template.event_c0_34sh_cloak.any.0.text"
 msgstr "斗篷由卫兵送上去。老人等着，看楼上有没有东西带下来，没有。他问你，那孩子是不是还不吃洋葱。你不知道。没关系，他说，把那匹空马掉了个头。吃晚饭的时候，Aymer 披着斗篷。当天夜里，你兄长的旗离开了营地。"
@@ -3465,7 +3501,7 @@ msgid "council.template.event_c0_34t_home.any.0.text"
 msgstr "他要弄清楚自己没有听错。没有人问？没有人问。他掏出那个本子看了看，好像不知道现在还拿它做什么。然后他把桌子折起来。有一条腿卡住了，你扶着，他来推。到了晚上，两边都在拆帐篷，互相盯了一个月的人，在互相借木槌。你兄长回家去了。他没有再到朝里来，也没有人叫他别来。"
 
 msgid "council.template.event_c0_34v_block.any.0.text"
-msgstr "靴子怎么也穿不回去，外面下着雨，他到底还是穿着袜子出去的。总管拿着那张纸，上面记着他说勋爵们和他们手下人的那些话。他问她，是不是都写上了。没有花多少工夫。总得有人去告诉 Aymer，议会里的人低头看着自己的手，看了好一会儿，才定下来是谁。"
+msgstr "靴子怎么也穿不回去，外面下着雨，他到底还是穿着袜子出去的。{The_steward}拿着那张纸，上面记着他说勋爵们和他们手下人的那些话。他问她，是不是都写上了。没有花多少工夫。总得有人去告诉 Aymer，议会里的人低头看着自己的手，看了好一会儿，才定下来是谁。"
 
 msgid "council.template.event_c0_34v_border.any.0.text"
 msgstr "是匹普通的棕马，他叫着马夫的名字道了谢。Hale 的人把他送到界石。他在那儿下了马，其实用不着，自己走了过去，到了那边再骑上。有人听见他说，看着也没什么两样。过了一个月，来了一封信，封蜡上是别人家的纹章。写的多半是那边的饭菜。"
@@ -3474,7 +3510,7 @@ msgid "council.template.event_c0_34v_cell.any.0.text"
 msgstr "给他的是带窗户的那一间。靴子送下去了，他把它们靠墙并排放好，没有穿。议会重新坐下。他自己那把椅子，打仗的头一个星期就搬出去了，没有人记得搬到哪儿去了。下午他派人上来问，能不能给他一支蜡烛。天黑以前就送到了。"
 
 msgid "council.template.event_c0_34va_block.any.0.text"
-msgstr "Aymer 什么也没有说。他扶着父亲的胳膊，一直扶到楼梯口，卫兵只好开口请他放手。早上下着雨。你兄长是穿着袜子出去的，手里拎着那双小靴子。他请总管务必把靴子还给那孩子，天冷，他用得着。"
+msgstr "Aymer 什么也没有说。他扶着父亲的胳膊，一直扶到楼梯口，卫兵只好开口请他放手。早上下着雨。你兄长是穿着袜子出去的，手里拎着那双小靴子。他请{the_steward}务必把靴子还给那孩子，天冷，他用得着。"
 
 msgid "council.template.event_c0_34va_border.any.0.text"
 msgstr "Aymer 的靴子还给他了，Hale 队长另外替你兄长找了一双合脚的。那孩子问，能不能让他送到界石。到了那儿，两个人都下了马，站着说了一会儿话，没有人听见说的是什么。回来的路上，Aymer 骑得很慢。卫兵没有催他，因为他已经不归谁看着了。"
@@ -3582,7 +3618,7 @@ msgid "council.template.event_c0_38b_shod.any.0.text"
 msgstr "他穿着一双借来的鞋来了，大了一号，就这样从中殿的这一头走到那一头，在街上都听得见。走到讲坛底下，他从鞋里迈了出来。他把鞋留在那里，并排摆好，鞋尖朝墙，然后走了上去。"
 
 msgid "council.template.event_c0_38d_may_ask.any.0.text"
-msgstr "到了第一个星期一，他说了哪里不对，然后往旁边站开，等着，等的工夫够一个人走上四级台阶。没有人走上来。他向那个空着的位置道了谢，很有礼貌，叫的是你的名字。总管说，大家都笑了。不是好的那种笑。"
+msgstr "到了第一个星期一，他说了哪里不对，然后往旁边站开，等着，等的工夫够一个人走上四级台阶。没有人走上来。他向那个空着的位置道了谢，很有礼貌，叫的是你的名字。{the_steward}说，大家都笑了。不是好的那种笑。"
 
 msgid "council.template.event_c0_38d_write_it.any.0.text"
 msgstr "它写进了案卷，夹在一份磨坊租约和一条通行权中间，一共四行。书记官问，这该叫什么，没有人知道。到了第一个星期一，派去的是宫廷神父。他输了，哑着嗓子回来，玩得很高兴，只是不肯承认。"
@@ -3591,7 +3627,7 @@ msgid "council.template.event_c0_38f_ask_him.any.0.text"
 msgstr "你们两个人走过院子要多久，他就想了多久。有一座桥，他说。还有 Mandford 的几口井。走到大门的时候已经有十一件了，他扳着手指头一件一件地数，看上去年轻了十岁。"
 
 msgid "council.template.event_c0_38f_count_stores.any.0.text"
-msgstr "总管把钥匙递给他，好像钥匙烫手似的。他去了两天，回来时一身灰，然后走到集市十字碑前，把看见的告诉大家，一袋也不差。王室的数字，他们从前也听过。只是从来没有从一个他们相信的人嘴里听过。"
+msgstr "{The_steward}把钥匙递给他，好像钥匙烫手似的。他去了两天，回来时一身灰，然后走到集市十字碑前，把看见的告诉大家，一袋也不差。王室的数字，他们从前也听过。只是从来没有从一个他们相信的人嘴里听过。"
 
 msgid "council.template.event_c0_38f_holiday.any.0.text"
 msgstr "这一天不是哪位圣徒的日子，也没有谁加冕，起先大家不知道该拿它怎么办。到了傍晚，磨坊工在一种没有规则的比赛里赢了织工，还有人趁 Cassian 睡着，给他穿上了鞋。他挨家挨户问到天黑，想弄清楚是谁干的。"
@@ -3615,7 +3651,7 @@ msgid "council.template.event_c0_38s_read_names.any.0.text"
 msgstr "用的时间没有你想的那么长。宫廷神父还是念得很慢，一户一户地念；有的人家，再没有谁能告诉他姓什么，他就念那块地的名字。你坐在最前面。没有人看你。过了一阵子你才注意到，为了不看你，他们费了多大的力气。"
 
 msgid "council.template.event_c0_38s_send_corn.any.0.text"
-msgstr "大车没有带卫兵就下去了。整整一天，车停在街上，篷布掀开着，没有人走近。总管说，他们以为这是个圈套。第二天早上，一个老妇人拿走了一袋，看了看赶车的人，然后又走回来，替她的邻居拿了一袋。"
+msgstr "大车没有带卫兵就下去了。整整一天，车停在街上，篷布掀开着，没有人走近。{the_steward}说，他们以为这是个圈套。第二天早上，一个老妇人拿走了一袋，看了看赶车的人，然后又走回来，替她的邻居拿了一袋。"
 
 msgid "council.template.event_c0_38sh_leave_him.any.0.text"
 msgstr "下一个星期一，宫廷神父带着他想得出的最难的问题下去了。问的是约伯，他为它熬了半夜。Cassian 对他说，他相信教会是对的。神父待满了一个钟头，两个人的话都由他一个人来说。"
@@ -3624,13 +3660,13 @@ msgid "council.template.event_c0_38sh_let_him_out.any.0.text"
 msgstr "他们打开了门，他还待在原处，直到有人想起来告诉他，门开着。他从院子里走出去。到了大门口，他停下来，把王室的告示从头一个字读到最后一个字。然后他在台阶上坐下，动手解开他们给他穿的那双鞋。"
 
 msgid "council.template.event_c0_38w_send_it.any.0.text"
-msgstr "这不够，装车的人个个都知道不够，还是一袋一袋地装了上去。总管跟着最后一辆车下去。她带回来的是空袋子，叠好了，数目也对。她说，他们把袋子都洗过了。"
+msgstr "这不够，装车的人个个都知道不够，还是一袋一袋地装了上去。{The_steward}跟着最后一辆车下去。她带回来的是空袋子，叠好了，数目也对。她说，他们把袋子都洗过了。"
 
 msgid "council.template.event_c0_38w_stand_in_line.any.0.text"
 msgstr "你站了两个钟头，前面是个车夫，后面是个寡妇，没有人请你往门口挪一挪，过了一阵子，你决定把这当作一番好意。轮到你的时候，桌上是半只面包。面包师的妻子问你，家里还有没有别人。你说有。她把另外半只也给了你。"
 
 msgid "council.template.event_c0_38w_wait.any.0.text"
-msgstr "人人都说是的，然后都去看窗外。宫廷神父问，在那以前，他该对大家说什么。没有别人回答，总管就说，说它就要来了。他把这句话记了下来。他说，比这更少的东西，他也拿来讲过道。"
+msgstr "人人都说是的，然后都去看窗外。宫廷神父问，在那以前，他该对大家说什么。没有别人回答，{the_steward}就说，说它就要来了。他把这句话记了下来。他说，比这更少的东西，他也拿来讲过道。"
 
 msgid "council.template.event_c0_39_emperor.any.0.text"
 msgstr "信只有四行。你希望他一切都好，又问起了那些窗户。你还没有封口，使节 Kolev 就先读了，这是她不该做的；她把信塞进自己的手套里，没有放进装女王文书的袋子。她什么也没有答应你。"
@@ -3672,6 +3708,9 @@ msgid "council.template.event_c0_40ne_on.any.0.text"
 msgstr "她用红带子把卷册扎好，夹在胳膊底下。走到门口她才想起来，楼下有个人为了阴沟的事要见你，从九点等到现在。"
 
 msgid "council.template.event_c0_40np_on.any.0.text"
+msgstr "她用红带子把卷册扎好，夹在胳膊底下。走到门口她才想起来，楼下有个人为了阴沟的事要见你，从九点等到现在。"
+
+msgid "council.template.event_c0_40npw_on.any.0.text"
 msgstr "她用红带子把卷册扎好，夹在胳膊底下。走到门口她才想起来，楼下有个人为了阴沟的事要见你，从九点等到现在。"
 
 msgid "council.template.event_c0_40ns_on.any.0.text"
@@ -3759,10 +3798,10 @@ msgid "council.template.event_ev_03_wrestle.any.0.text"
 msgstr "你下令此事于正午当着满朝以摔跤了结。有失体面，令人捧腹，却正是大厅所需要的宣泄。"
 
 msgid "council.template.event_ev_04_church.any.0.text"
-msgstr "那只鸟作为供学者研究的稀奇之物送到了礼拜堂。宫廷神父很高兴；密探总管松了一口气。"
+msgstr "那只鸟作为供学者研究的稀奇之物送到了礼拜堂。宫廷神父很高兴；{the_spymaster}松了一口气。"
 
 msgid "council.template.event_ev_04_keep.any.0.text"
-msgstr "鹦鹉留了下来，此后每次议会都蹲在元帅肩头。密探总管嘟囔着管不住的舌头，不论长没长羽毛。"
+msgstr "鹦鹉留了下来，此后每次议会都蹲在元帅肩头。{The_spymaster}嘟囔着管不住的舌头，不论长没长羽毛。"
 
 msgid "council.template.event_ev_04_strangle.any.0.text"
 msgstr "鹦鹉被悄悄处置了，没来得及复述更糟的话。宫廷为它哀悼的程度，似乎超出了常理。"
@@ -3786,7 +3825,7 @@ msgid "council.template.event_ev_06_ration.any.0.text"
 msgstr "整个冬天都削减口粮。粮仓撑住了；村子里怨声载道。"
 
 msgid "council.template.event_ev_07_hire.any.0.text"
-msgstr "你雇那些强盗去收过路税。厚颜无耻，花费低廉，而且效果正如密探总管所料。"
+msgstr "你雇那些强盗去收过路税。厚颜无耻，花费低廉，而且效果正如{the_spymaster}所料。"
 
 msgid "council.template.event_ev_07_patrols.any.0.text"
 msgstr "巡逻队沿海岸大道出发。商人们心怀感激，有一季的工夫，交过路税时都痛快了些。"
@@ -3807,7 +3846,7 @@ msgid "council.template.event_ev_09_builder_pays.any.0.text"
 msgstr "工匠被迫自掏腰包，无需审判。这很省钱，也很不公，行会两样都会记住。"
 
 msgid "council.template.event_ev_09_inquiry.any.0.text"
-msgstr "一场彻查把工程预算翻了个底朝天，查出有人伸手进了钱箱；钱追了回来，只是总管的颜面受了些损失。"
+msgstr "一场彻查把工程预算翻了个底朝天，查出有人伸手进了钱箱；钱追了回来，只是{the_steward}为这件事难受了很久。"
 
 msgid "council.template.event_ev_09_rebuild.any.0.text"
 msgstr "你悄悄重建，不问缘由。宫廷松了一口气。在某个地方，一本账簿又被悄悄改写了一遍。"
@@ -3885,13 +3924,13 @@ msgid "council.template.event_ev_17_stand.any.0.text"
 msgstr "你站稳脚跟，亲自迎上冲撞。一次心跳之间便已结束，而元帅会把这个故事讲上许多年。"
 
 msgid "council.template.event_ev_18_default.any.0.text"
-msgstr "你干脆赖账。金子留在你的国库里；债主不会忘记。总管双手抱住了头。"
+msgstr "你干脆赖账。金子留在你的国库里；债主不会忘记。{The_steward}双手抱住了头。"
 
 msgid "council.template.event_ev_18_pay.any.0.text"
 msgstr "你全额还清了债务。国库叫苦不迭，但你的信用——和你的名声——依然完好。"
 
 msgid "council.template.event_ev_18_renegotiate.any.0.text"
-msgstr "总管与代理人谈成了新条件。利息涨了，但危机暂且延后。"
+msgstr "{The_steward}与代理人谈成了新条件。利息涨了，但危机暂且延后。"
 
 msgid "council.template.event_ev_19_exile.any.0.text"
 msgstr "你把孩子送往国外。麻烦随他而去，关于他的故事却没有。"
@@ -3912,10 +3951,10 @@ msgid "council.template.event_ev_20_hold_throne.any.0.text"
 msgstr "你办了宴会，却没有让出自己的座位。这多少有些不得要领，宫廷也默默这样认为。"
 
 msgid "council.template.event_ev_21_fire.any.0.text"
-msgstr "你下令开炮。炮弹飞出很远，宫廷则从硝烟前退得更远。元帅脸上的笑容至今没有停过。"
+msgstr "你下令开炮。炮弹飞出很远，宫廷则从硝烟前退得更远。{The_marshal}脸上的笑容至今没有停过。"
 
 msgid "council.template.event_ev_21_found.any.0.text"
-msgstr "你出资建了第二座铸造厂。军械库从黎明起便锤声不绝，总管在账簿里添了一栏。"
+msgstr "你出资建了第二座铸造厂。军械库从黎明起便锤声不绝，{the_steward}在账簿里添了一栏。"
 
 msgid "council.template.event_ev_21_shelve.any.0.text"
 msgstr "你说这是件昂贵的玩具，让人推到军械库后面。宫廷神父赞同。铁匠不肯原谅。"
@@ -3939,7 +3978,7 @@ msgid "council.template.event_ev_23_terms.any.0.text"
 msgstr "你开出价码后才授予。他们付了钱，也记住了自己付了多少。"
 
 msgid "council.template.event_ev_24_grain.any.0.text"
-msgstr "你打开了粮仓。人群带着面包回家，总管拉长了脸。"
+msgstr "你打开了粮仓。人群带着面包回家，{the_steward}拉长了脸。"
 
 msgid "council.template.event_ev_24_wait.any.0.text"
 msgstr "你说风波会过去。它过了好几个星期才过去。"
@@ -3969,16 +4008,16 @@ msgid "council.template.event_ev_27_charge.any.0.text"
 msgstr "你让他们的誓言与点兵名册绑在一起。书记官把一切都记了下来。"
 
 msgid "council.template.event_ev_27_gifts.any.0.text"
-msgstr "你赐给每位骑士一套马具。誓言声音洪亮，总管默默计算着花费。"
+msgstr "你赐给每位骑士一套马具。誓言声音洪亮，{the_steward}默默计算着花费。"
 
 msgid "council.template.event_ev_27_words.any.0.text"
 msgstr "你接受了誓言，只以感谢回报。他们跪下；有几个人起身时冷淡了些。"
 
 msgid "council.template.event_ev_28_accept.any.0.text"
-msgstr "你接受了一支较轻的军队。元帅什么也没说，这与说了很多并无分别。"
+msgstr "你接受了一支较轻的军队。{The_marshal}什么也没说，这与说了很多并无分别。"
 
 msgid "council.template.event_ev_28_horse.any.0.text"
-msgstr "你出资补贴重骑兵。账单很大，总管对此默不作声。"
+msgstr "你出资补贴重骑兵。账单很大，{the_steward}对此默不作声。"
 
 msgid "council.template.event_ev_28_pay.any.0.text"
 msgstr "你补发了弓兵的欠饷。他们回到靶场，骑士们的讥笑也少了些。"
@@ -3999,7 +4038,7 @@ msgid "council.template.event_ev_30_ransom.any.0.text"
 msgstr "你提出为俘虏付赎金。两个宫廷花了一整个冬天，写着措辞极为谨慎的信。"
 
 msgid "council.template.event_ev_30_refuse.any.0.text"
-msgstr "你没有答复就打发走了传令官。此事了结，元帅却记在心里。"
+msgstr "你没有答复就打发走了传令官。此事了结，{the_marshal}却记在心里。"
 
 msgid "council.template.event_ev_37_books.any.0.text"
 msgstr "你叫人把账本搬来。账本装了四筐，有些页还淋过雨。这得做上一个月，当场就有人动手了。你早就留意到，正在算账的人是不跟邻座说话的。"
@@ -4040,8 +4079,11 @@ msgstr "你说，王室爱压哪里就压哪里。没有人争辩。书又用布
 msgid "council.template.event_war_01_blame.any.0.text"
 msgstr "元帅当着整个议会的面听完，什么也没有说。其他人庆幸不是自己；但谁也不会忘记，那本来可能是自己。"
 
+msgid "council.template.event_war_01_own.any.0.text"
+msgstr "谁也没有料到，好一阵子，大家都不知道该往哪里看。随后，{the_steward}把那一页最上面留着写名字的一行划掉，议会接着商量下一座城。宫廷神父在楼梯上为这件事谢了你。只有他一个人谢了。"
+
 msgid "council.template.event_war_01_rally.any.0.text"
-msgstr "你把议会留在桌边，直到掌灯时分，每个部门都带着任务离开。到了早晨，骑手已奔向仍未陷落的城镇，元帅也不再盯着那扇门。"
+msgstr "你把议会留在桌边，直到掌灯时分，每个部门都带着任务离开。到了早晨，骑手已奔向仍未陷落的城镇，{the_marshal}也不再盯着那扇门。"
 
 msgid "council.template.event_war_02e_lords.any.0.text"
 msgstr "边疆的领主们自己修好了门。他们被告知那不算什么，于是回信说，很高兴听到这话。"
@@ -4254,13 +4296,13 @@ msgid "council.template.event_war_04tn_keep_spoils.any.0.text"
 msgstr "到了傍晚，营地里就有了买卖的集市：大多是靴子，还有多得出奇的勺子。宫廷神父从头走到尾，从另一头出来，什么也没有买。"
 
 msgid "council.template.event_war_05_keep.any.0.text"
-msgstr "它被抬进库房，放在总管最老的账簿后面，只有三个人知道它在哪里。Quill 要求和那个船夫的记号单独待十分钟，还要一支蜡烛。他回来的时候，像是收到了一份礼物。"
+msgstr "它被抬进库房，放在总管最老的账簿后面，只有三个人知道它在哪里。{The_spymaster}要求和那个船夫的记号单独待十分钟，还要一支蜡烛。他回来的时候，像是收到了一份礼物。"
 
 msgid "council.template.event_war_05_show.any.0.text"
 msgstr "她看了那枚封蜡好一会儿。她说，这是一件非常好的仿制品。不过她还是签了字，字迹清清楚楚；箱子由她自己的卫兵押送北上，而每一个看着它穿过院子的人都明白了那是什么。"
 
 msgid "council.template.event_war_05_spend.any.0.text"
-msgstr "箱盖掀开，果然如她所说，全是新的，而且多得很。不到一个星期，它就流进了西部大道上的每一家酒馆。Quill 说，这样的东西是装不回箱子里的；他说的不只是钱。"
+msgstr "箱盖掀开，果然如她所说，全是新的，而且多得很。不到一个星期，它就流进了西部大道上的每一家酒馆。{the_spymaster}说，这样的东西是装不回箱子里的；他说的不只是钱。"
 
 msgid "council.template.lesson_aid.any.0.text"
 msgstr "按惯例，能收协助金的场合就那么几个，每个只有一次。为别的事开口，金子一样多，可每个家族都会记在心里。"
@@ -4433,6 +4475,9 @@ msgstr "法令已盖印，信使奔赴每一个须遵行的地方。"
 msgid "council.template.outcome_levy_raise.any.0.text"
 msgstr "军士们在每一块草地上操练常备军。"
 
+msgid "council.template.outcome_realm_learn.any.0.text"
+msgstr "文书院封好了命令，第一笔金当天就拨了出去。"
+
 msgid "council.template.outcome_recruit_courtier.any.0.text"
 msgstr "侍童掸去空椅子上的灰，到了傍晚，已经有人坐在上面。"
 
@@ -4526,11 +4571,17 @@ msgstr "给我钱，我给您一支令人生畏的军队。{tradeoff}"
 msgid "council.template.pitch_raise_tax.any.0.text"
 msgstr "把税率提高一点。{tradeoff}"
 
+msgid "council.template.pitch_recruit_char_captain_hale.any.0.text"
+msgstr "Hale 队长在议会上说的，从来都只是他亲眼看见的。请他入席吧。{tradeoff}"
+
 msgid "council.template.pitch_recruit_char_guildmaster_tessa.any.0.text"
 msgstr "Tessa 行会长一周里平息的争吵，比我们一季还多。请她入席吧。{tradeoff}"
 
 msgid "council.template.pitch_recruit_char_lady_corina.any.0.text"
 msgstr "Corina 夫人治理着 Ashvale，那里没有人敢迟迟不回话。请她入席吧。{tradeoff}"
+
+msgid "council.template.pitch_recruit_char_princess.any.0.text"
+msgstr "每一处驻军的队长，Nora 公主都叫得出名字，他们也都认得她。请她入席吧。{tradeoff}"
 
 msgid "council.template.pitch_recruit_char_queen.any.0.text"
 msgstr "王后是在账房里长大的，我们给她看过的每一页她都读完了。请她入席吧。{tradeoff}"
@@ -4631,11 +4682,17 @@ msgstr "征召士兵，好好操练。"
 msgid "council.template.reply_raise_tax.any.0.text"
 msgstr "提高税率。怨言由我来承受。"
 
+msgid "council.template.reply_recruit_char_captain_hale.any.0.text"
+msgstr "去把 Hale 队长找来。先让他坐下，再告诉他。"
+
 msgid "council.template.reply_recruit_char_guildmaster_tessa.any.0.text"
 msgstr "派人去行会大厅请 Tessa 行会长，告诉她是为了一把椅子的事。"
 
 msgid "council.template.reply_recruit_char_lady_corina.any.0.text"
 msgstr "给 Corina 夫人写信。她愿意的话，椅子就是她的。"
+
+msgid "council.template.reply_recruit_char_princess.any.0.text"
+msgstr "派人去叫我女儿。不，算了，我自己下去问她。"
 
 msgid "council.template.reply_recruit_char_queen.any.0.text"
 msgstr "那我去请王后，而且要郑重地请。"
@@ -4924,6 +4981,21 @@ msgstr "易怒"
 
 msgid "council.trait.wrathful.notes"
 msgstr "可能把议会上的争执升级为私仇。"
+
+msgid "council.vacancy.admin_capacity"
+msgstr "席位空着时，王室的政务能力减少 {amount}。"
+
+msgid "council.vacancy.army_quality"
+msgstr "席位空着时，军队素质每月下降 {amount}%。"
+
+msgid "council.vacancy.legitimacy"
+msgstr "席位空着时，正统性每月减少 {amount}。"
+
+msgid "council.vacancy.no_conspiracy_warnings"
+msgstr "席位空着时，没有人替王室提防阴谋。"
+
+msgid "council.vacancy.tax_income"
+msgstr "席位空着时，每月的税收会流失 {amount}%。"
 
 msgid "courier.card.arrives"
 msgid_plural "courier.card.arrives"
@@ -5260,6 +5332,9 @@ msgstr "履行战俘协议"
 msgid "data.action.realm_gift.label"
 msgstr "向外国赠金"
 
+msgid "data.action.realm_learn.label"
+msgstr "让王国学一门技艺"
+
 msgid "data.action.recruit_courtier.label"
 msgstr "填补议事会的空席"
 
@@ -5289,6 +5364,9 @@ msgstr "撤销军团的补给点"
 
 msgid "data.action.supply_point_set.label"
 msgstr "为军团指定补给点"
+
+msgid "data.action.supply_town_change.label"
+msgstr "更换军团的补给城镇"
 
 msgid "data.action.town_wall.label"
 msgstr "为城镇筑墙"
@@ -6333,6 +6411,9 @@ msgstr "30 天"
 
 msgid "data.chapter_arc.half_brother.1.reason"
 msgstr "国王与兄长言归于好"
+
+msgid "data.chapter_arc.half_brother.10.reason"
+msgstr "国王与兄长仍在对峙"
 
 msgid "data.chapter_arc.half_brother.2.reason"
 msgstr "Tomas 公爵起兵反对王室，被打败了"
@@ -9238,6 +9319,27 @@ msgstr "账本对着他的空椅子当众念了出来"
 msgid "data.chapter_choice.c0_32.arrest_book_dear.label"
 msgstr "抓他，你保险箱里的那本账，我出钱买"
 
+msgid "data.chapter_choice.c0_32.arrest_no_book.effects.0"
+msgstr "从自家饭桌旁被带进了牢房"
+
+msgid "data.chapter_choice.c0_32.arrest_no_book.effects.2"
+msgstr "为首的人连夜被捕"
+
+msgid "data.chapter_choice.c0_32.arrest_no_book.effects.3"
+msgstr "从自家饭桌旁被带进了牢房"
+
+msgid "data.chapter_choice.c0_32.arrest_no_book.effects.4"
+msgstr "公爵被抓，她的信也一并落了网"
+
+msgid "data.chapter_choice.c0_32.arrest_no_book.effects.5"
+msgstr "有王室血脉的人在夜里被带走"
+
+msgid "data.chapter_choice.c0_32.arrest_no_book.effects.6"
+msgstr "只凭旁人的话就抓了自己的兄长"
+
+msgid "data.chapter_choice.c0_32.arrest_no_book.label"
+msgstr "今晚就把我兄长抓起来"
+
 msgid "data.chapter_choice.c0_32.concede.effects.1"
 msgstr "他的椅子摆到了国王旁边，用不着再结党了"
 
@@ -9399,6 +9501,27 @@ msgstr "账本对着他的空椅子当众念了出来"
 
 msgid "data.chapter_choice.c0_32c.arrest_book_dear.label"
 msgstr "抓他，你保险箱里的那本账，我出钱买"
+
+msgid "data.chapter_choice.c0_32c.arrest_no_book.effects.0"
+msgstr "从自家饭桌旁被带进了牢房"
+
+msgid "data.chapter_choice.c0_32c.arrest_no_book.effects.2"
+msgstr "为首的人连夜被捕"
+
+msgid "data.chapter_choice.c0_32c.arrest_no_book.effects.3"
+msgstr "从自家饭桌旁被带进了牢房"
+
+msgid "data.chapter_choice.c0_32c.arrest_no_book.effects.4"
+msgstr "公爵被抓，她的信也一并落了网"
+
+msgid "data.chapter_choice.c0_32c.arrest_no_book.effects.5"
+msgstr "有王室血脉的人在夜里被带走"
+
+msgid "data.chapter_choice.c0_32c.arrest_no_book.effects.6"
+msgstr "银子连同封印都当众摆了出来"
+
+msgid "data.chapter_choice.c0_32c.arrest_no_book.label"
+msgstr "今晚就把我兄长抓起来"
 
 msgid "data.chapter_choice.c0_32c.concede.effects.1"
 msgstr "他的椅子摆到了国王旁边，用不着再结党了"
@@ -9562,6 +9685,27 @@ msgstr "账本对着他的空椅子当众念了出来"
 msgid "data.chapter_choice.c0_32cg.arrest_book_dear.label"
 msgstr "抓他，你保险箱里的那本账，我出钱买"
 
+msgid "data.chapter_choice.c0_32cg.arrest_no_book.effects.0"
+msgstr "从自家饭桌旁被带进了牢房"
+
+msgid "data.chapter_choice.c0_32cg.arrest_no_book.effects.2"
+msgstr "为首的人连夜被捕"
+
+msgid "data.chapter_choice.c0_32cg.arrest_no_book.effects.3"
+msgstr "从自家饭桌旁被带进了牢房"
+
+msgid "data.chapter_choice.c0_32cg.arrest_no_book.effects.4"
+msgstr "公爵被抓，她的信也一并落了网"
+
+msgid "data.chapter_choice.c0_32cg.arrest_no_book.effects.5"
+msgstr "有王室血脉的人在夜里被带走"
+
+msgid "data.chapter_choice.c0_32cg.arrest_no_book.effects.6"
+msgstr "银子连同封印都当众摆了出来"
+
+msgid "data.chapter_choice.c0_32cg.arrest_no_book.label"
+msgstr "今晚就把我兄长抓起来"
+
 msgid "data.chapter_choice.c0_32cg.concede.effects.1"
 msgstr "他的椅子摆到了国王旁边，用不着再结党了"
 
@@ -9702,6 +9846,27 @@ msgstr "账本对着他的空椅子当众念了出来"
 
 msgid "data.chapter_choice.c0_32g.arrest_book_dear.label"
 msgstr "抓他，你保险箱里的那本账，我出钱买"
+
+msgid "data.chapter_choice.c0_32g.arrest_no_book.effects.0"
+msgstr "从自家饭桌旁被带进了牢房"
+
+msgid "data.chapter_choice.c0_32g.arrest_no_book.effects.2"
+msgstr "为首的人连夜被捕"
+
+msgid "data.chapter_choice.c0_32g.arrest_no_book.effects.3"
+msgstr "从自家饭桌旁被带进了牢房"
+
+msgid "data.chapter_choice.c0_32g.arrest_no_book.effects.4"
+msgstr "公爵被抓，她的信也一并落了网"
+
+msgid "data.chapter_choice.c0_32g.arrest_no_book.effects.5"
+msgstr "有王室血脉的人在夜里被带走"
+
+msgid "data.chapter_choice.c0_32g.arrest_no_book.effects.6"
+msgstr "只凭旁人的话就抓了自己的兄长"
+
+msgid "data.chapter_choice.c0_32g.arrest_no_book.label"
+msgstr "今晚就把我兄长抓起来"
 
 msgid "data.chapter_choice.c0_32g.concede.effects.1"
 msgstr "他的椅子摆到了国王旁边，用不着再结党了"
@@ -10603,6 +10768,15 @@ msgstr "王储骑在最前面"
 msgid "data.chapter_choice.c0_34n.van.label"
 msgstr "你去。前锋归你"
 
+msgid "data.chapter_choice.c0_34n.van_baton.effects.1"
+msgstr "前锋给了她"
+
+msgid "data.chapter_choice.c0_34n.van_baton.effects.2"
+msgstr "王储骑在最前面"
+
+msgid "data.chapter_choice.c0_34n.van_baton.label"
+msgstr "你去。前锋归你"
+
 msgid "data.chapter_choice.c0_34o.look.effects.0"
 msgstr "半城的人都看过国王吃饭了"
 
@@ -10713,6 +10887,39 @@ msgstr "王后跟着叛军走了，又回来吃晚饭"
 
 msgid "data.chapter_choice.c0_34qa.stay.label"
 msgstr "空着吧。你留下"
+
+msgid "data.chapter_choice.c0_34qc.ask.effects.1"
+msgstr "他写信来问，底下只签了名字"
+
+msgid "data.chapter_choice.c0_34qc.ask.effects.2"
+msgstr "国王问了她，他算哪一栏"
+
+msgid "data.chapter_choice.c0_34qc.ask.effects.3"
+msgstr "国王还没有答复叛乱的家族，先给它写了信"
+
+msgid "data.chapter_choice.c0_34qc.ask.label"
+msgstr "写信问她，我算哪一栏"
+
+msgid "data.chapter_choice.c0_34qc.seal.effects.1"
+msgstr "她娘家宅子的库房里存的"
+
+msgid "data.chapter_choice.c0_34qc.seal.effects.2"
+msgstr "她父亲家的门上，贴着他的封蜡"
+
+msgid "data.chapter_choice.c0_34qc.seal.effects.3"
+msgstr "国王封了她娘家的宅子"
+
+msgid "data.chapter_choice.c0_34qc.seal.label"
+msgstr "把广场对面她娘家的宅子封了"
+
+msgid "data.chapter_choice.c0_34qc.sign.effects.1"
+msgstr "单子上缺一个数目，他就签了字"
+
+msgid "data.chapter_choice.c0_34qc.sign.effects.2"
+msgstr "国王把自己家里料理得清清楚楚"
+
+msgid "data.chapter_choice.c0_34qc.sign.label"
+msgstr "签字认可，给她送去"
 
 msgid "data.chapter_choice.c0_34qh.away.effects.1"
 msgstr "她回娘家去了"
@@ -12037,6 +12244,9 @@ msgstr "统治仍在继续"
 msgid "data.chapter_choice.c0_40np.on.label"
 msgstr "统治仍在继续"
 
+msgid "data.chapter_choice.c0_40npw.on.label"
+msgstr "统治仍在继续"
+
 msgid "data.chapter_choice.c0_40ns.on.label"
 msgstr "统治仍在继续"
 
@@ -12102,6 +12312,15 @@ msgstr "王室归咎于自己的将领"
 
 msgid "data.chapter_choice.war_01.blame.label"
 msgstr "把陷落归咎于元帅"
+
+msgid "data.chapter_choice.war_01.own.effects.0"
+msgstr "国王把过错揽到了自己身上"
+
+msgid "data.chapter_choice.war_01.own.effects.1"
+msgstr "国王承认丢了一座城"
+
+msgid "data.chapter_choice.war_01.own.label"
+msgstr "说这座城本该由你守住"
 
 msgid "data.chapter_choice.war_01.rally.effects.0"
 msgstr "为仍未陷落的城镇派骑兵、发军饷"
@@ -15319,6 +15538,48 @@ msgstr "士兵佩戴国王的标记"
 msgid "data.law_effect.wear_badges.on.treasury.0.reason"
 msgstr "徽记用布：按受此法约束的每 1,000 人计"
 
+msgid "data.learning.bombard.label"
+msgstr "射石炮"
+
+msgid "data.learning.college_of_arms.label"
+msgstr "纹章院"
+
+msgid "data.learning.couched_lance.label"
+msgstr "夹枪冲锋"
+
+msgid "data.learning.knights_oath.label"
+msgstr "骑士誓约"
+
+msgid "data.learning.masons_school.label"
+msgstr "石匠学堂"
+
+msgid "data.learning.printing_house.label"
+msgstr "印书坊"
+
+msgid "data.learning_effect.bombard.unlock.bombard.reason"
+msgstr "铸炮师为王室铸造射石炮"
+
+msgid "data.learning_effect.college_of_arms.house_regard.any.reason"
+msgstr "纹章院记着每个家族的姓名与盾徽"
+
+msgid "data.learning_effect.couched_lance.charge_permille.any.reason"
+msgstr "骑兵夹枪冲锋"
+
+msgid "data.learning_effect.knights_oath.break_morale.any.reason"
+msgstr "骑士们立誓不离战场"
+
+msgid "data.learning_effect.masons_school.town_wall_days.any.reason"
+msgstr "石匠学堂派来自己的人"
+
+msgid "data.learning_effect.masons_school.town_wall_gold_permille.any.reason"
+msgstr "石匠学堂派来自己的人"
+
+msgid "data.learning_effect.printing_house.church_opinion.any.reason"
+msgstr "印书坊印了教会不愿见到的书"
+
+msgid "data.learning_effect.printing_house.legitimacy.any.reason"
+msgstr "印书坊把王室的话传到各地"
+
 msgid "data.ledger_action.builds.governor_set.0.label"
 msgstr "交给"
 
@@ -16007,22 +16268,22 @@ msgid "data.order_cost.army_stance.cost.0"
 msgstr "元帅的常备命令"
 
 msgid "data.order_cost.army_task.cost.0"
-msgstr "元帅拟写区域任务军令"
+msgstr "元帅的书记官拟写区域任务军令"
 
 msgid "data.order_cost.army_task_cancel.cost.0"
-msgstr "元帅拟写区域任务召回令"
+msgstr "元帅的书记官拟写区域任务召回令"
 
 msgid "data.order_cost.battle_formation.cost.0"
-msgstr "元帅拟写阵形军令"
+msgstr "元帅的书记官拟写阵形军令"
 
 msgid "data.order_cost.battle_order.cost.0"
-msgstr "元帅拟写战场军令"
+msgstr "元帅的书记官拟写战场军令"
 
 msgid "data.order_cost.battle_task.cost.0"
-msgstr "元帅拟写部队任务军令"
+msgstr "元帅的书记官拟写部队任务军令"
 
 msgid "data.order_cost.battle_task_cancel.cost.0"
-msgstr "元帅拟写部队任务取消令"
+msgstr "元帅的书记官拟写部队任务取消令"
 
 msgid "data.order_cost.build_economic.cost.0"
 msgstr "总管为这笔开支发愁"
@@ -16124,7 +16385,7 @@ msgid "data.order_cost.seat_unlock.cost.0"
 msgstr "新席位的陈设与津贴"
 
 msgid "data.order_cost.siege_assault.cost.0"
-msgstr "元帅封签强攻令"
+msgstr "元帅的书记官封签强攻令"
 
 msgid "data.order_cost.siege_plan.cost.0"
 msgstr "元帅的书记官誊写兵力分派"
@@ -18688,6 +18949,9 @@ msgstr "{Army_name}：{men} 人，{mode_name}"
 msgid "development.reason.cavalry_upkeep"
 msgstr "{why}（{heads} 名骑兵）"
 
+msgid "development.reason.learning_chosen"
+msgstr "王国选了另一边的技艺：{thing}"
+
 msgid "development.reason.ruler_favours"
 msgstr "{character}偏重{dev_axis}"
 
@@ -20076,6 +20340,9 @@ msgstr "缘由"
 msgid "letter.label.last_days"
 msgstr "最后一名送达（天）"
 
+msgid "letter.label.learned"
+msgstr "学成的技艺"
+
 msgid "letter.label.left_field"
 msgstr "离开战场"
 
@@ -20123,6 +20390,13 @@ msgstr "损失"
 
 msgid "letter.label.morale"
 msgstr "士气"
+
+msgid "letter.label.next_town"
+msgstr "接替的城镇"
+
+msgid "letter.label.next_town_rest"
+msgid_plural "letter.label.next_town_rest"
+msgstr[0] "其余 {n} 个军团"
 
 msgid "letter.label.no_battle"
 msgstr "未交战"
@@ -20240,6 +20514,9 @@ msgstr "与上月相比"
 
 msgid "letter.label.tax_total"
 msgstr "您所有省份的税收（金）"
+
+msgid "letter.label.tax_uncounted"
+msgstr "其中因总管席位空缺而流失"
 
 msgid "letter.label.tie_side"
 msgstr "{character}"
@@ -20379,14 +20656,25 @@ msgstr "停驻"
 msgid "letter.order.storm_town"
 msgstr "强攻{town}"
 
+msgid "letter.order.supply_all"
+msgid_plural "letter.order.supply_all"
+msgstr[0] "{n} 个军团都改由{town}供给"
+
 msgid "letter.order.supply_from"
 msgstr "由{town}以 {times}× 供给"
+
+msgid "letter.order.supply_hint"
+msgstr "每个军团派一名信使，共 {gold} 金。信使到达之前，原来的补给照旧。"
 
 msgid "letter.order.supply_more"
 msgstr "由{town}加量供给{regiment}"
 
 msgid "letter.order.supply_regiment"
 msgstr "由{town}供给{regiment}"
+
+msgid "letter.order.supply_some"
+msgid_plural "letter.order.supply_some"
+msgstr[0] "其中 {n} 个军团改由{town}供给"
 
 msgid "letter.order.supply_withdrawn"
 msgstr "补给点已撤销"
@@ -20415,6 +20703,12 @@ msgstr "我军已在{town}城下扎营，围攻开始。"
 
 msgid "letter.siege.breached"
 msgstr "我军的器械打破了{town}的城墙，缺口已容得下士兵冲入。"
+
+msgid "letter.siege.camp_state"
+msgstr "各团中存粮最少的还够吃{days_as_days}，士气最低的为 {morale}。"
+
+msgid "letter.siege.engines_cost"
+msgstr "造攻城器械的人每天约花国库 {gold} 金。"
 
 msgid "letter.siege.ladders"
 msgstr "攻打{town}城墙的云梯已经造好。"
@@ -20448,6 +20742,9 @@ msgstr "对{town}的强攻被击退，云梯尽失。要重新造好才能再次
 
 msgid "letter.siege.sacked"
 msgstr "士兵洗劫了城镇：价值 {goods} 的物资归入您的军需储备。"
+
+msgid "letter.siege.storm_cost"
+msgstr "此战我军阵亡 {dead} 人，负伤 {wounded} 人，被俘 {captured} 人。"
 
 msgid "letter.siege.storm_goes_in"
 msgstr "强攻的命令已下，部队即将出击。"
@@ -20521,8 +20818,27 @@ msgstr "{regiment}的补给已不足 {days_as_days}（{fed}）。"
 msgid "letter.supply.low_all"
 msgstr "{regiments}的补给已不足 {days_as_days}（{fed}）。"
 
+msgid "letter.supply.next_town_all"
+msgstr "{town}的存粮够他们吃 {days_as_days}。"
+
+msgid "letter.supply.next_town_one"
+msgstr "{town}的存粮够它吃 {days_as_days}。"
+
+msgid "letter.supply.next_town_some"
+msgid_plural "letter.supply.next_town_some"
+msgstr[0] "{town}的存粮够其中 {n} 个军团吃 {days_as_days}。"
+
 msgid "letter.supply.no_point"
 msgstr "没有补给点"
+
+msgid "letter.supply.no_town_cut"
+msgstr "{town}的存粮够接替，但道路被切断了。"
+
+msgid "letter.supply.no_town_far"
+msgstr "后方没有别的城镇在补给车队能到的范围内。"
+
+msgid "letter.supply.no_town_small"
+msgstr "后方没有城镇有足够的存粮接替。"
 
 msgid "letter.supply.opened"
 msgstr "{town}的大车已抵达{regiment}。"
@@ -20541,6 +20857,14 @@ msgstr "{town}的存粮已空：驻军改由{from}供给。"
 
 msgid "letter.supply.town_low"
 msgstr "{town}只能再供给{regiment} {days_as_days}。"
+
+msgid "letter.supply.town_low_many"
+msgid_plural "letter.supply.town_low_many"
+msgstr[0] "{town}供着 {n} 个军团，存粮只够再吃 {days_as_days}。"
+
+msgid "letter.supply.town_low_many_today"
+msgid_plural "letter.supply.town_low_many_today"
+msgstr[0] "{town}供着 {n} 个军团，存粮已撑不到明天。"
 
 msgid "letter.text.beside_parted"
 msgstr "{items}。到{date}为止（含当日），原先同营的叛军不会攻击他们。"
@@ -20568,6 +20892,9 @@ msgstr "{reason}（{change_signed}）"
 
 msgid "letter.text.kin_let_go"
 msgstr "国王扣住{character}，为的是牵制那一党。如今那一党已经散了，扣着人再没有用处，看守都撤了。"
+
+msgid "letter.text.learned"
+msgstr "{thing}。工夫下足了，最后一笔金也花出去了；从今天起，王国用得上它了。"
 
 msgid "letter.text.person"
 msgstr "{character}"
@@ -20650,8 +20977,11 @@ msgstr "{character}获释"
 msgid "letter.title.king_report"
 msgstr "战报"
 
+msgid "letter.title.learned"
+msgstr "学成了：{thing}"
+
 msgid "letter.title.levy_ended"
-msgstr "元帅：{town}的征召已终止"
+msgstr "元帅的书记官：{town}的征召已终止"
 
 msgid "letter.title.loan_defaulted"
 msgstr "{lender}：借款未能偿还"
@@ -21249,6 +21579,9 @@ msgstr "命令已送达{regiment}。"
 
 msgid "news.courier.fuse"
 msgstr "给{regiment}的命令未能送达：信使始终没有找到他们。"
+
+msgid "news.courier.lapsed"
+msgstr "送到{regiment}的命令已无法执行。{why}"
 
 msgid "news.courier.leaves_capital"
 msgstr "一名信使离开都城，前往{regiment}。"
@@ -21968,6 +22301,15 @@ msgstr "{law_label}已是：{value_word_lower}"
 msgid "order.refused.law_unknown"
 msgstr "没有这条法律：{law_id}"
 
+msgid "order.refused.learning_chosen"
+msgstr "这一项王国已经选定了：{thing}"
+
+msgid "order.refused.learning_tier"
+msgstr "{dev_axis}要先达到 {score}"
+
+msgid "order.refused.learning_unknown"
+msgstr "没有这样一门技艺"
+
 msgid "order.refused.lender_short"
 msgstr "{lender}最多只能借出 {gold} 金"
 
@@ -22037,6 +22379,12 @@ msgstr "议事会里没有这个席位"
 msgid "order.refused.no_tribute"
 msgstr "并未向{kingdom}纳贡"
 
+msgid "order.refused.none_draw_on"
+msgstr "没有您的军团靠{town}供给。"
+
+msgid "order.refused.not_drawing"
+msgstr "{regiment}已不再靠{town}供给。"
+
 msgid "order.refused.punish_bad_mode"
 msgstr "对廷臣可以当众训斥、关进牢房，或者流放"
 
@@ -22051,6 +22399,9 @@ msgstr "{character}已经关在你的牢房里"
 
 msgid "order.refused.punish_king"
 msgstr "国王不能处罚自己"
+
+msgid "order.refused.punish_no_faction"
+msgstr "据你所知，{character}不属于任何派系；没有缘由，不能抓一位大臣"
 
 msgid "order.refused.punish_no_successor"
 msgstr "再没有别人可以出任{seat_lower}，{character}只能留任"
@@ -22451,6 +22802,9 @@ msgstr "{town}城下没有我们的军队。"
 msgid "order.refused.siege_storm_ordered"
 msgstr "强攻{town}的命令已经下达。"
 
+msgid "order.refused.siege_storm_rides"
+msgstr "强攻{town}的命令已在途中，约{days_as_days}后送到。"
+
 msgid "order.refused.spy_no_fee"
 msgstr "文书院付不起密探的路费"
 
@@ -22699,6 +23053,9 @@ msgstr "添加途经点"
 
 msgid "order.route.besiege.hint"
 msgstr "草案：议会决议盖印之后，部队开到城下扎营，开始围城"
+
+msgid "order.route.besiege.hint_now"
+msgstr "各部开到城下扎营围城。连信使在内共 {fee} 金"
 
 msgid "order.route.besiege.label"
 msgstr "围攻{town}"
@@ -23172,6 +23529,12 @@ msgstr "国王安全撤离；战斗照常继续"
 msgid "outcome.king.withdraws_from_battle"
 msgstr "国王安全撤出战斗"
 
+msgid "outcome.learning.begun"
+msgstr "{thing}：{days} 天后学成"
+
+msgid "outcome.learning.paid"
+msgstr "{thing}的花费"
+
 msgid "outcome.levy.drilled"
 msgstr "新征召兵操练完毕"
 
@@ -23284,6 +23647,14 @@ msgstr[0] "一名密探前往{place}；约 {n} 天"
 
 msgid "outcome.spy.rumours_answered"
 msgstr "流言已悄悄平息"
+
+msgid "outcome.supply.town_change"
+msgid_plural "outcome.supply.town_change"
+msgstr[0] "{n} 个军团改由{town}供给"
+
+msgid "outcome.supply.town_change_paid"
+msgid_plural "outcome.supply.town_change_paid"
+msgstr[0] "为 {n} 个军团签发凭令、派出信使"
 
 msgid "outcome.supply.wagons_leave"
 msgstr "{regiment}的大车离开{town}，需 {days_as_days}"
@@ -23415,8 +23786,11 @@ msgstr "叛军占去了太多城镇"
 msgid "siege.buys.crews"
 msgstr "人手够操作 {have} 门炮械中的 {crewed} 门"
 
+msgid "siege.buys.crews_guns"
+msgstr "人手够操作 {have} 门火炮中的 {crewed} 门"
+
 msgid "siege.buys.engine"
-msgstr "{days_as_days}造一架，每架 {gold} 金"
+msgstr "{days_as_days}造一架，每架 {gold} 金，每天约 {daily} 金"
 
 msgid "siege.buys.ladders"
 msgstr "{days_as_days}后造好"
@@ -23426,6 +23800,12 @@ msgstr "已造好"
 
 msgid "siege.buys.no_guns"
 msgstr "还没有火炮和器械"
+
+msgid "siege.buys.no_guns_only"
+msgstr "还没有火炮"
+
+msgid "siege.buys.no_harm"
+msgstr "对堡垒无用"
 
 msgid "siege.buys.no_walls"
 msgstr "此城没有城墙"
@@ -23459,6 +23839,12 @@ msgstr "{raider_realm}的{role}军"
 
 msgid "siege.host_rebels"
 msgstr "叛军"
+
+msgid "siege.page.engines_harmless"
+msgstr "攻城器械伤不了堡垒，只有火炮能轰破它。没有火炮，就只能架云梯强攻，或者等城里断粮。"
+
+msgid "siege.page.guns_at_once"
+msgstr "同时向一座城开火的火炮最多 {most} 门；我军现有 {guns} 门。"
 
 msgid "siege.page.riding_plan"
 msgstr "新的人手分派正在途中。"
@@ -23526,6 +23912,15 @@ msgstr "城墙完好。"
 msgid "siege.walls.worn"
 msgstr "城墙已有破损，但仍守得住。"
 
+msgid "siege.way_in.breach"
+msgstr "从城墙缺口"
+
+msgid "siege.way_in.ladders"
+msgstr "架云梯翻墙"
+
+msgid "siege.way_in.open"
+msgstr "从不设城墙的街巷"
+
 msgid "sighting.ago"
 msgid_plural "sighting.ago"
 msgstr[0] "{n} 天前"
@@ -23568,6 +23963,24 @@ msgstr "{line} — 约 {men} 人"
 
 msgid "story.scene"
 msgstr "{story_scene}"
+
+msgid "story.seat.marshal.clerk"
+msgstr "元帅的书记官"
+
+msgid "story.seat.marshal.held"
+msgstr "元帅"
+
+msgid "story.seat.spymaster.clerk"
+msgstr "密探总管的书记官"
+
+msgid "story.seat.spymaster.held"
+msgstr "密探总管"
+
+msgid "story.seat.steward.clerk"
+msgstr "总管的书记官"
+
+msgid "story.seat.steward.held"
+msgstr "总管"
 
 msgid "story.title"
 msgstr "{story_title}"
@@ -23727,6 +24140,9 @@ msgstr "两军已列阵，尚无人出阵。你可派一名勇士出阵，向对
 
 msgid "ui.battle.riding"
 msgstr "信使正送去：{order}。"
+
+msgid "ui.battle.storm_of"
+msgstr "强攻{place}"
 
 msgid "ui.battle.strength_unknown"
 msgstr "兵力不明"
@@ -24086,6 +24502,12 @@ msgstr "+{units} / 月"
 
 msgid "ui.map.card.rate_tip"
 msgstr "{name} — 每月 {units} 单位，为{pool_name}物资带来价值 {gold} 金的收入"
+
+msgid "ui.map.card.takes_own_gold"
+msgstr "从你自己的私库支取 {gold} 金，支取后还剩 {left} 金。"
+
+msgid "ui.map.card.takes_treasury"
+msgstr "从国库支取 {gold} 金，支取后还剩 {left} 金。"
 
 msgid "ui.map.card.the_host"
 msgstr "大军 — 全部军团"
@@ -24602,6 +25024,15 @@ msgstr "数目以战斗结束时为准；此后释放的俘虏列于文末。"
 msgid "ui.report.spoils"
 msgstr "战利品：{count}。"
 
+msgid "ui.report.storm.thrown_back"
+msgstr "对{name}的强攻被击退。"
+
+msgid "ui.report.storm.won"
+msgstr "我军强攻{name}得胜。"
+
+msgid "ui.report.storm_of"
+msgstr "强攻{place}"
+
 msgid "ui.report.supplies"
 msgstr "{who}补给：{before} → {after}。"
 
@@ -24829,12 +25260,6 @@ msgstr "收到的战场协议会显示在这里。"
 
 msgid "ui.scene.panels.battle_encounter_panel.center.window.body.notice.text"
 msgstr "我军已与敌军遭遇。开战之前，请先察看战场。"
-
-msgid "ui.scene.panels.battle_encounter_panel.center.window.body.resumehint.text"
-msgstr "时间将保持暂停。准备好后再继续。"
-
-msgid "ui.scene.panels.battle_encounter_panel.center.window.body.scrollhint.text"
-msgstr "滚动可查看全部军队与战场协议。"
 
 msgid "ui.scene.panels.battle_encounter_panel.center.window.body.title.text"
 msgstr "与敌接触"
@@ -25190,6 +25615,9 @@ msgstr "战俘与协议"
 msgid "ui.scene.panels.realm_dashboard.scroll.body.hosthead.text"
 msgstr "¶ 大军"
 
+msgid "ui.scene.panels.realm_dashboard.scroll.body.orders.text"
+msgstr "赈济、赠金、借贷与协助金"
+
 msgid "ui.scene.panels.realm_dashboard.scroll.body.peoplehead.text"
 msgstr "¶ 百姓"
 
@@ -25387,6 +25815,9 @@ msgstr "确凿事实"
 
 msgid "ui.scene.screens.missive_screen.frame.col.body.desk.letter.openresult.text"
 msgstr "查看战果"
+
+msgid "ui.scene.screens.missive_screen.frame.col.body.desk.letter.opensiege.text"
+msgstr "围城"
 
 msgid "ui.scene.screens.missive_screen.frame.col.body.desk.letter.showonmap.text"
 msgstr "在地图上显示"
@@ -25587,13 +26018,19 @@ msgid "ui.seal.bubble"
 msgstr "陛下，有事禀报。"
 
 msgid "ui.seal.empty_chair"
-msgstr "{seat_lower}之位空着\n点击请人入席"
+msgstr "{seat_lower}之位空着\n{costs}\n点击请人入席"
 
 msgid "ui.seal.enter"
 msgstr "进入议会"
 
 msgid "ui.seal.has_matter"
 msgstr "有事要向您禀报"
+
+msgid "ui.seal.nobody"
+msgstr "眼下没有人可请"
+
+msgid "ui.seal.nobody_to_ask"
+msgstr "{seat_lower}之位空着\n{costs}\n眼下没有人可请"
 
 msgid "ui.seal.tip"
 msgstr "{name} — {office}\n好感 {opinion}"
@@ -25696,6 +26133,9 @@ msgstr "第 {year} 年{Season} {month} 的总管报告已送达。"
 
 msgid "ui.shell.waits"
 msgstr "{character}等着向您禀报一件事。"
+
+msgid "ui.siege.open"
+msgstr "围城"
 
 msgid "ui.skill.sk_admin"
 msgstr "政务"
@@ -26173,6 +26613,9 @@ msgstr "图幅 {id} · {name}"
 
 msgid "ui.war.sheet_plain"
 msgstr "图幅 {id}"
+
+msgid "ui.war.sheet_too_far"
+msgstr "{id} 离桌上的图幅太远：桌面最多铺相连的 {cells} 幅。请先收回一枚标记。"
 
 msgid "ui.war.siege.idle"
 msgstr "闲置：{men} 人中的 {idle} 人"
@@ -26687,6 +27130,9 @@ msgstr "王国各家族上缴的税"
 msgid "world.month.drills_lapse"
 msgstr "操练荒废"
 
+msgid "world.month.empty_seat"
+msgstr "议会席位空缺"
+
 msgid "world.month.floor"
 msgstr "储备不能低于零"
 
@@ -26913,7 +27359,7 @@ msgid "letter.label.house_withheld"
 msgstr "{house}家族 — 扣留的税"
 
 msgid "letter.title.dues"
-msgstr "总管的信 — 税被扣留"
+msgstr "总管的书记官来信 — 税被扣留"
 
 msgid "order.refused.house_cannot_pay"
 msgstr "{house}家族付不起 {price} 金的庄园价款"
@@ -27095,7 +27541,7 @@ msgid "data.action.house_send_home.label"
 msgstr "遣回某家族的军团"
 
 msgid "letter.title.pay_missed"
-msgstr "元帅：军饷拖欠了"
+msgstr "元帅的书记官：军饷拖欠了"
 
 msgid "letter.label.pay_owed"
 msgstr "王室欠下的军饷"
@@ -27116,7 +27562,7 @@ msgid "letter.label.left_owed"
 msgstr "{house}家族 — 王室欠他们的军饷"
 
 msgid "letter.title.free_days_ending"
-msgstr "元帅：{house}家族的无偿役期将尽"
+msgstr "元帅的书记官：{house}家族的无偿役期将尽"
 
 msgid "letter.label.free_days_left"
 msgstr "{house}家族 — 无偿役期最短者尚余"

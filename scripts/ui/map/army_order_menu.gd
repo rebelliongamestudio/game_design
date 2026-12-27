@@ -322,7 +322,7 @@ func _open_confirm(at: Vector2) -> void:
 func _price() -> void:
 	if _panel == null or _aiming == "" or _pending.x < 0.0:
 		return
-	_panel.show_siege(ArmyOrderChecks.siege_row(session, _marching(), __town_at_end()) if drafting else {})
+	_panel.show_siege(ArmyOrderChecks.siege_row(session, _marching(), __town_at_end(), drafting, _panel.chosen_carry(), _supply_choice))
 	if drafting:
 		_panel.show_commit(ArmyOrderChecks.route_row(session, "commit_draft"))
 		return
@@ -589,15 +589,17 @@ func _commit() -> void:
 	for why: Dictionary in refused:
 		session.publish_news(why)
 	for reqs: Array in sends:
-		var ok := true
-		for req: ActionRequest in reqs.slice(0, reqs.size() - 1):
-			var sent: OrderOutcome = await session.ask(&"try_execute", [req])   # the first sends the courier, the rest ride with him; the march's news follows
-			if not sent.ok:
-				session.publish_news(sent.error)
-				ok = false
-				break
-		if ok:
-			_run(reqs.back())
+		await __send(reqs)
+
+
+## `reqs` one after another, up to the first that is refused; the last one's news says what came of them.
+func __send(reqs: Array) -> void:
+	for req: ActionRequest in reqs.slice(0, reqs.size() - 1):
+		var sent: OrderOutcome = await session.ask(&"try_execute", [req])   # the first sends the courier, the rest ride with him
+		if not sent.ok:
+			session.publish_news(sent.error)
+			return
+	_run(reqs.back())
 
 
 ## The aim is over and `drafts` stand on the table, each with the load and the supply town chosen
@@ -621,11 +623,17 @@ func __town_at_end() -> String:
 	return ArmyTerrain.town_at(session.kernel.data, _pending) if _pending.x >= 0.0 else ""
 
 
-## Besiege: a draft for each marching unit to besiege the town at the march's end.
+## Besiege: the marching units are ordered to besiege the town at the march's end, together; in the WAR
+## ROOM, a draft for each.
 func __besiege() -> void:
 	var town := __town_at_end()
 	var many := _marching()
-	if not drafting or town == "" or many.is_empty():
+	if town == "" or many.is_empty():
+		return
+	if not drafting:
+		var reqs := ArmyOrderChecks.siege_reqs(session, many, town, _panel.chosen_carry(), _supply_choice)
+		_set_aim("")
+		__send(reqs)
 		return
 	var drafts: Dictionary[String, WarDraft] = {}
 	for c: String in many:

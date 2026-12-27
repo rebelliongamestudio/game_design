@@ -106,7 +106,9 @@ static func headline(repo: DataRepository, e: Dictionary) -> Variant:
 		"stale":
 			return Msg.make("news.courier.stale", {"regiment": regiment})
 		"lapsed":
-			return Msg.make("news.courier.seat_lapsed", {"regiment": regiment})
+			if Msg.is_blank(e.get("why", "")):
+				return Msg.make("news.courier.seat_lapsed", {"regiment": regiment})
+			return Msg.make("news.courier.lapsed", {"regiment": regiment, "why": e["why"]})
 		"lost":
 			return Msg.make("news.courier.lost", {"regiment": regiment})
 		"fuse":

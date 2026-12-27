@@ -9,6 +9,8 @@ const CROWD := "hungry_crowd"
 const CASSIAN := "char_prophet_cassian"
 const SPEARS := "spears"
 const LAST_MONTH := 36
+## The last month of a story that waits for a war still being fought (PROLOGUE_ACTS.md §5.2).
+const LAST_OF_THE_WAR := 40
 
 var data: DataRepository
 var s: GameState
@@ -139,11 +141,15 @@ func test_a_copy_of_the_state_has_stories_of_its_own() -> void:
 	assert_eq(s.arcs[CROWD].months_held["fed"], 1)
 
 
-## Every story's last rule holds always from the last month, so none can stay open.
+## Every story's last rule holds always from the last month, so none can stay open. The brother's comes
+## later, for the war he may still be fighting; without one his story ends with the others.
 func test_every_story_has_a_last_rule() -> void:
 	for arc: String in ChapterArcs.ids(data):
 		var last := ChapterArcs.rules_of(data, arc)[-1]
-		assert_eq([last.requires, last.from_tick, last.run_months], ["always", LAST_MONTH, 1], arc)
+		assert_eq([last.requires, last.from_tick, last.run_months],
+			["always", LAST_OF_THE_WAR if arc == BROTHER else LAST_MONTH, 1], arc)
+	var before: ArcEnding = ChapterArcs.rules_of(data, BROTHER)[-2]
+	assert_eq([before.requires, before.from_tick, before.run_months], ["!revolt=half_brother:open", LAST_MONTH, 1])
 
 
 ## An ended story brings its scene before the council once, in the month of arc_beats.csv or

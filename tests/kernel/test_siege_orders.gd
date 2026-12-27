@@ -83,6 +83,28 @@ func test_the_kings_storm_is_fought_and_takes_the_town() -> void:
 	assert_eq(MapOwnership.town_holder(repo, siege.state, town), repo.resolve_realm("player_realm"))
 
 
+## The notice of the king's storm says how his men go in and what the commander gives them.
+func test_the_notice_of_a_storm_names_it() -> void:
+	_set_out("town")
+	var way := SiegeStorm.way_in(repo, siege.state, siege.record())
+	assert_eq(way, Msg.make("siege.way_in.open"))
+	assert_eq(siege.give(_storm()), Msg.ok())
+	siege.day()
+	assert_true(siege.record().assault, "it goes in on the morrow")
+	SiegeStorm.day(repo, siege.state, [])   # the morning of it, before a blow is struck
+	var battle := BattleContacts.battle_at(siege.state, town)
+	assert_not_null(battle)
+	var told := BattlePresentation.decision(repo, siege.state, {"kind": "encounter", "battle_id": battle.id, "token": "t"}) as DecisionView.Encounter
+	assert_eq(told.storm, Msg.make("battle.storm.ours", {"town": town, "way": way}))
+	var odds := SiegeStorm.fought_odds(repo, siege.state, battle)
+	assert_eq(told.odds, SiegeLetters.odds_words("battle.storm.odds", odds))
+	battle.town = ""
+	told = BattlePresentation.decision(repo, siege.state, {"kind": "encounter", "battle_id": battle.id, "token": "t"}) as DecisionView.Encounter
+	assert_eq([told.storm, told.odds], ["", ""], "a battle in the field is no storm")
+	siege.record().breach = true
+	assert_eq(SiegeStorm.way_in(repo, siege.state, siege.record()), Msg.make("siege.way_in.breach"))
+
+
 func test_a_storm_thrown_back_waits_for_another_order() -> void:
 	_set_out("town")
 	SuiteData.only_tier(repo, "attacker_routed")
@@ -116,6 +138,38 @@ func test_a_courier_carries_it_to_the_commander_there() -> void:
 	assert_eq(siege.record().alloc.get("blockade"), 100)
 
 
+## The king sees that his order to storm is on its way and when it arrives, and cannot pay for it twice.
+func test_one_order_to_storm_rides_at_a_time() -> void:
+	_set_out("town")
+	repo.balance["king_command_radius_m"] = 1.0
+	repo.balance["courier_base_km_per_day"] = 20.0
+	assert_eq(siege.give(_storm()), Msg.ok())
+	var days := CourierSystem.days_left(repo, siege.state, siege.state.couriers[0])
+	var rides := Msg.make("order.refused.siege_storm_rides", {"town": town, "days": days})
+	var paid := float(siege.state.metrics["treasury"])
+	assert_eq(siege.give(_storm()), rides)
+	assert_eq([siege.state.couriers.size(), float(siege.state.metrics["treasury"])], [1, paid], "nobody else sent, nothing paid")
+	assert_eq(siege.give(_plan({"blockade": 100})), Msg.ok(), "another order rides all the same")
+	var letter := Missive.new(SiegeLetters.KIND, "credible", siege.state.absolute_day(), MapTargets.on_map(repo, MapTarget.burg(town)), "", [])
+	var offer := MissiveBoard.orders_of(repo, siege.state, letter)[0]
+	assert_eq([offer.label, offer.error], [rides, rides], "every letter that offers the storm says so in its place")
+	for _i: int in 10:   # the days he was told are a fair day's
+		if siege.record().assault_due:
+			break
+		siege.day()
+	assert_eq(siege.give(_storm()), Msg.make("order.refused.siege_storm_ordered", {"town": town}), "it is there")
+
+
+## The news of an order that came too late says which and why.
+func test_a_lapsed_order_says_why() -> void:
+	_set_out("walls")
+	var rider := Courier.new(900, "", SiegeOrders.commander(repo, siege.state, town))
+	rider.orders.append(CourierOrder.Assault.new(town))
+	var told := CourierArrivals.deliver(repo, siege.state, rider)
+	assert_eq(CourierNews.headline(repo, told), Msg.make("news.courier.lapsed", {"regiment": rider.target,
+		"why": Msg.make("order.refused.siege_no_way_in", {"town": town})}))
+
+
 func test_an_order_is_asked_again_when_it_arrives() -> void:
 	_set_out("walls")
 	var lead := SiegeOrders.commander(repo, siege.state, town)
@@ -140,3 +194,12 @@ func test_the_commander_reckons_the_odds_by_the_men_he_sees() -> void:
 	assert_eq(SiegeStorm.odds(repo, siege.state, id), odds)
 	siege.state.foes.clear()
 	assert_eq(SiegeStorm.known_odds(repo, siege.state, id), -1, "nobody defends it")
+
+
+func test_the_ways_to_the_siege_are_its_towns_card_and_its_besiegers() -> void:
+	_set_out("walls")
+	assert_eq(SiegeOrders.town_on_card(repo, siege.state, "burg", town), town)
+	assert_eq(SiegeOrders.town_on_card(repo, siege.state, "army", siege.near), town)
+	var other: String = siege.state.regiments.keys().filter(func(code: String) -> bool: return not code in [siege.near, siege.far])[0]
+	assert_eq(SiegeOrders.town_on_card(repo, siege.state, "army", other), "")
+	assert_eq(SiegeOrders.town_on_card(repo, siege.state, "province", town), "")

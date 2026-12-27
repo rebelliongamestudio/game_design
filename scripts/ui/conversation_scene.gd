@@ -128,6 +128,8 @@ func _ready() -> void:
 	_country_panel = CountryPanel.attach(%MinisterPanel.get_node("MVBox"))
 	# The realm at a glance, when the Crown asks for it.
 	_dashboard = RealmDashboard.attach(%MinisterPanel.get_node("MVBox"))
+	_dashboard.page_requested.connect(func() -> void:
+		_detail.show_realm(session.kernel.data.resolve_realm("player_realm")))
 	# The rest of the facts column: the host while
 	# it is open, and the card of whatever was clicked.
 	_military = MilitaryPanel.attach(%MinisterPanel.get_node("MVBox"))
@@ -1497,7 +1499,7 @@ func _resolve_event(out: OrderOutcome.OfEvent, since: int) -> void:
 		_beats.insert(_index + 1, ConversationBeats.OfEvent.of(next))
 	await _react(since, out.pose)
 	_say("herald", TemplateVoicer.line(session.kernel.data,
-		"event_%s_%s" % [out.event_id, out.choice_id], [], session.kernel.state.tick))
+		"event_%s_%s" % [out.event_id, out.choice_id], [], session.kernel.state.tick, CouncilSeats.spoken_of(session.kernel.state)))
 	# A law the answer decreed: which, how many couriers and how long they ride.
 	# A loan it answered: what was paid, or the new terms. The king setting out: to whom.
 	# The bond he gave: where its page lies.

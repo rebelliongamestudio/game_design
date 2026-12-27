@@ -29,10 +29,10 @@ func test_seed_gives_every_realm_start_scores_and_tier_zero() -> void:
 			assert_eq(DevelopmentSystem.tier(s, r, axis), 0)
 
 func test_tier_for_hysteresis() -> void:
-	assert_eq(DevelopmentSystem.tier_for(repo, "renaissance", 240, 1), 1)
-	assert_eq(DevelopmentSystem.tier_for(repo, "renaissance", 229, 1), 0)
-	assert_eq(DevelopmentSystem.tier_for(repo, "renaissance", 249, 0), 0)
-	assert_eq(DevelopmentSystem.tier_for(repo, "renaissance", 250, 0), 1)
+	assert_eq(DevelopmentSystem.tier_for(repo, "renaissance", 190, 1), 1)
+	assert_eq(DevelopmentSystem.tier_for(repo, "renaissance", 179, 1), 0)
+	assert_eq(DevelopmentSystem.tier_for(repo, "renaissance", 199, 0), 0)
+	assert_eq(DevelopmentSystem.tier_for(repo, "renaissance", 200, 0), 1)
 	assert_eq(DevelopmentSystem.tier_for(repo, "renaissance", 760, 1), 3)
 
 func test_move_clamps_and_returns_applied_delta() -> void:
@@ -48,7 +48,7 @@ func test_move_clamps_and_returns_applied_delta() -> void:
 	assert_null(DevelopmentSystem.move(repo, s, player, "renaissance", 5, "test"))
 
 func test_move_sets_crossing_flag_once_per_crossing() -> void:
-	s.development[player]["renaissance"] = 240
+	s.development[player]["renaissance"] = 190
 	var r := DevelopmentSystem.move(repo, s, player, "renaissance", 20, "a school")
 	assert_eq(r.from, "0")
 	assert_eq(r.to, "1")
@@ -57,7 +57,7 @@ func test_move_sets_crossing_flag_once_per_crossing() -> void:
 	DevelopmentSystem.move(repo, s, player, "renaissance", 5, "more")
 	assert_eq(_flags().count("dev_renaissance_up_1"), 1)
 	var f := _foreign()
-	s.development[f]["chivalry"] = 240
+	s.development[f]["chivalry"] = 190
 	DevelopmentSystem.move(repo, s, f, "chivalry", 20, "a tourney")
 	var slot := ""
 	for sl: String in ["raider_realm", "neighbor_realm", "empire_realm"]:

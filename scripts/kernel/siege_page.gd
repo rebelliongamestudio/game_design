@@ -42,7 +42,7 @@ static func of(repo: DataRepository, state: GameState, code: String) -> SiegePag
 	for tactic: String in AiDoctrine.SIEGE_TACTICS:
 		if tactic != SiegeTactics.MINE:
 			page.works.append(Work.new(tactic, SiegeTactics.men_for(repo, state, id, tactic)))
-	page.stands.assign(SiegeLetters.camp_lines(repo, state, rec))
+	page.stands.assign(SiegeLetters.camp_lines(repo, state, rec) + __what_breaks(repo, state, rec))
 	for courier in state.couriers:
 		for order in courier.orders:
 			if order is CourierOrder.SiegePlan and order.town == rec.town:
@@ -50,6 +50,20 @@ static func of(repo: DataRepository, state: GameState, code: String) -> SiegePag
 			elif order is CourierOrder.Assault and order.town == rec.town:
 				page.riding.append(Msg.make("siege.page.riding_storm"))
 	return page
+
+
+## What can break the works of `rec`'s town, where that is not plain: engines do a citadel no harm, and
+## only some of the guns find room to fire.
+static func __what_breaks(repo: DataRepository, state: GameState, rec: Siege) -> Array:
+	var lines := []
+	if not TownWalls.is_fortified(repo, state, rec.town):
+		return lines
+	var ready := SiegeTactics.battery(repo, state, rec, rec.engines_built)
+	if ready.engine_damage <= 0:
+		lines.append(Msg.make("siege.page.engines_harmless"))
+	if ready.guns > 0:
+		lines.append(Msg.make("siege.page.guns_at_once", {"most": int(repo.bal("siege_guns_at_once")), "guns": ready.present}))
+	return lines
 
 
 ## What `with_men` men put to `tactic` before `town` get done, a message.
@@ -77,24 +91,25 @@ static func __blockade_buys(repo: DataRepository, state: GameState, rec: Siege, 
 
 
 static func __guns_buy(repo: DataRepository, state: GameState, rec: Siege, with_men: int) -> Dictionary:
-	if TownMilitia.works_rule(repo, state, rec.town).bombard_damage <= 0:
+	if not TownWalls.is_fortified(repo, state, rec.town):
 		return Msg.make("siege.buys.no_walls")
-	var have := rec.engines_built
-	for code: String in SiegeGround.stationed(repo, state, Siege.of_town(state, rec.town)):
-		have += SiegeTactics.fit_guns(repo, state, code)
+	var ready := SiegeTactics.battery(repo, state, rec, rec.engines_built)
+	var have := ready.guns + ready.engines
 	if have == 0:
-		return Msg.make("siege.buys.no_guns")
-	@warning_ignore("integer_division")
-	return Msg.make("siege.buys.crews", {"crewed": mini(with_men / int(repo.bal("siege_engine_crew")), have), "have": have})
+		return Msg.make("siege.buys.no_guns" if ready.engine_damage > 0 else "siege.buys.no_guns_only")
+	return Msg.make("siege.buys.crews" if ready.engines > 0 else "siege.buys.crews_guns", {"crewed": ready.manned(with_men), "have": have})
 
 
 static func __engines_buy(repo: DataRepository, state: GameState, rec: Siege, with_men: int) -> Dictionary:
-	if TownMilitia.works_rule(repo, state, rec.town).bombard_damage <= 0:
+	if not TownWalls.is_fortified(repo, state, rec.town):
 		return Msg.make("siege.buys.no_walls")
+	if TownMilitia.works_rule(repo, state, rec.town).engine_damage <= 0:
+		return Msg.make("siege.buys.no_harm")
 	if with_men <= 0:
 		return Msg.make("siege.buys.nothing")
 	var left := maxi(1, int(repo.bal("siege_engine_man_days")) - rec.engine_work)
-	return Msg.make("siege.buys.engine", {"days": ceili(float(left) / with_men), "gold": int(repo.bal("siege_engine_gold"))})
+	return Msg.make("siege.buys.engine", {"days": ceili(float(left) / with_men), "gold": int(repo.bal("siege_engine_gold")),
+		"daily": SiegeLetters.engines_a_day(repo, with_men)})
 
 
 static func __ladders_buy(repo: DataRepository, state: GameState, rec: Siege, with_men: int) -> Dictionary:

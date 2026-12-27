@@ -224,9 +224,11 @@ func _offer_parley(state: GameState, id: int) -> Progress:
 	return offer
 
 
-## The day's work on the manors' buildings and the towns' walls. Returns the buildings finished; a wall
-## that stands is told by letter.
+## The day's work on the manors' buildings and the towns' walls, and what the realm learns. Returns the
+## buildings finished; a wall that stands and a thing mastered are told by letter.
 func __work_day(state: GameState) -> Array:
+	for thing in Learnings.settle_day(data, state):
+		MissiveLog.add(data, state, RealmLetters.mastered(data, state, thing))
 	for town in TownWalls.work_day(data, state):
 		MissiveLog.add(data, state, RealmLetters.wall_stands(state, town))
 	return ManorBuildings.advance_works(data, state)
@@ -339,6 +341,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 				func() -> void: ArmyPay.unpaid_leave(data, state),
 				func() -> void: Companies.step_day(data, state),
 				func() -> void: Revolts.step_day(data, state),
+				func() -> void: __bring_defeat(state),
 			], in_parts)
 		"REPORTS":
 			var host_news := MissiveWriter.host_news(data, state, day_ai)
@@ -670,9 +673,16 @@ func _after_battles(state: GameState) -> void:
 	ArmyPay.unpaid_leave(data, state)
 	Companies.step_day(data, state)
 	Revolts.step_day(data, state)
+	__bring_defeat(state)
 	# day_supply holds all of the day's supply news now
 	ArmyLetters.file(data, state, day_supply + day_conduct)
 	Inquiries.step_day(data, state)
+
+## A war lost today has its scene today.
+func __bring_defeat(state: GameState) -> void:
+	var scene := FactionCourse.bring_defeat(data, state)
+	if scene != "":
+		events.open_beat(state, scene)
 
 ## The regiments that came to rest on the last day and were not told of before
 ## (ArmyMarch.untold_arrivals), for the news bar.
@@ -869,7 +879,8 @@ func __month_laws(state: GameState, r: TickReport) -> void:
 	DevelopmentSystem.settle_month(data, state)
 	# Their tier effects pay AFTER the settlement, so a tier reached this month
 	# pays this month.
-	for line in DevelopmentSystem.month_lines(data, state):
+	for line in DevelopmentSystem.month_lines(data, state,
+			Units.cavalry_heads(data, data.resolve_realm("player_realm"), state)):
 		_apply(r, state, line.metric, line.delta, line.reason)
 
 
@@ -948,12 +959,14 @@ func __month_income(state: GameState, r: TickReport) -> void:
 	began_withholding = HouseContract.settle_month(data, state, p.houses)
 	# Two purses. The LORD's: the tax of the manors the player's house holds and
 	# the goods of the provinces it controls, in full.
-	_apply(r, state, "lord_gold", float(p.lord.tax), Msg.make("world.month.lord_tax"))
+	_apply(r, state, "lord_gold", float(p.lord.tax + p.lord_uncounted), Msg.make("world.month.lord_tax"))
+	_apply(r, state, "lord_gold", float(-p.lord_uncounted), Msg.make("world.month.empty_seat"))
 	_apply(r, state, "lord_strategic", float(p.lord.strategic), Msg.make("world.month.lord_strategic"))
 	_apply(r, state, "lord_civil", float(p.lord.civil), Msg.make("world.month.lord_civil"))
 	# The CROWN's treasury and stores: the houses' dues, and its share of every
 	# other province's goods.
-	_apply(r, state, "treasury", float(p.crown.tax), Msg.make("world.month.crown_tax"))
+	_apply(r, state, "treasury", float(p.crown.tax + p.crown_uncounted), Msg.make("world.month.crown_tax"))
+	_apply(r, state, "treasury", float(-p.crown_uncounted), Msg.make("world.month.empty_seat"))
 	_apply(r, state, "strategic", float(p.crown.strategic),
 		Msg.make("world.month.crown_strategic"))
 	_apply(r, state, "grain", float(p.crown.civil), Msg.make("world.month.crown_civil"))
@@ -1000,8 +1013,7 @@ func _drift(state: GameState, r: TickReport) -> void:
 		var ch: Character = state.characters[state.council["chancellor"]]
 		var capacity_bonus_per_skill: float = data.seats["chancellor"].capacity_per_skill
 		cap += ch.skills["sk_admin"] * capacity_bonus_per_skill
-	else:
-		cap -= data.bal("chancellor_vacancy_penalty")
+	cap += EmptySeats.vacancy_cost(data, state, "admin_capacity")
 	# an empty seat and a strong faction together may take more than there is
 	cap = maxf(0.0, cap + FactionSystem.admin_capacity(data, state))
 	_set_metric(r, m, "admin_capacity", cap, Msg.make("world.month.admin"))
@@ -1025,9 +1037,13 @@ func _drift(state: GameState, r: TickReport) -> void:
 	_drift_toward(r, state, "peasant_contentment", data.bal("drift_baseline"), data.bal("contentment_drift"), Msg.make("world.month.life_goes_on"))
 	var name_rate := "legitimacy_mend" if m["legitimacy"] < data.bal("drift_baseline") else "legitimacy_drift"
 	_drift_toward(r, state, "legitimacy", data.bal("drift_baseline"), data.bal(name_rate), Msg.make("world.month.memory_settles"))
+	_apply(r, state, "legitimacy", EmptySeats.vacancy_cost(data, state, "legitimacy"), Msg.make("world.month.empty_seat"))
 	_drift_toward(r, state, "church_opinion", data.bal("drift_baseline"), data.bal("church_drift"), Msg.make("world.month.sermons_soften"))
 	if m["army_quality"] > data.bal("army_floor"):
 		_apply(r, state, "army_quality", -data.bal("army_decay"), Msg.make("world.month.drills_lapse"))
+		var untended := float(m["army_quality"]) * EmptySeats.vacancy_cost(data, state, "army_quality") / 100.0
+		_apply(r, state, "army_quality", minf(0.0, maxf(untended, data.bal("army_floor") - float(m["army_quality"]))),
+			Msg.make("world.month.empty_seat"))
 	# what the month's orders, laws and events summed to is cut only here, so that they weigh against one another
 	for metric: String in m:
 		if WorldLedger.in_points(data, metric):

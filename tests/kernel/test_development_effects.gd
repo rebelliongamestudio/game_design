@@ -35,7 +35,7 @@ func test_month_lines_follow_confirmed_tier() -> void:
 	_row("renaissance", 2, "church_opinion", "", "-0.5", "monthly")
 	_row("renaissance", 2, "treasury", "", "10", "monthly")
 	_tier("renaissance", 2)
-	var lines := DevelopmentSystem.month_lines(repo, s)
+	var lines := DevelopmentSystem.month_lines(repo, s, Units.cavalry_heads(repo, player, s))
 	assert_eq(lines.size(), 2)
 	assert_eq(lines[0].metric, "church_opinion")
 	assert_almost_eq(lines[0].delta, -0.5, 0.001)
@@ -43,7 +43,7 @@ func test_month_lines_follow_confirmed_tier() -> void:
 	assert_eq(lines[1].metric, "treasury")
 	assert_almost_eq(lines[1].delta, 10.0, 0.001)
 	_tier("renaissance", 0)
-	assert_eq(DevelopmentSystem.month_lines(repo, s).size(), 0)
+	assert_eq(DevelopmentSystem.month_lines(repo, s, Units.cavalry_heads(repo, player, s)).size(), 0)
 
 
 func test_cavalry_upkeep_whole_gold() -> void:
@@ -51,7 +51,7 @@ func test_cavalry_upkeep_whole_gold() -> void:
 	_row("chivalry", 1, "cavalry_upkeep_permille", "", "500", "permanent")
 	_tier("chivalry", 1)
 	_cavalry(400)
-	var lines := DevelopmentSystem.month_lines(repo, s)
+	var lines := DevelopmentSystem.month_lines(repo, s, Units.cavalry_heads(repo, player, s))
 	assert_eq(lines.size(), 1)
 	assert_eq(lines[0].metric, "treasury")
 	assert_almost_eq(lines[0].delta, -400.0, 0.001)
@@ -63,7 +63,7 @@ func test_no_cavalry_no_upkeep_line() -> void:
 	_row("chivalry", 1, "cavalry_upkeep_permille", "", "500", "permanent")
 	_tier("chivalry", 1)
 	_cavalry(0)
-	assert_eq(DevelopmentSystem.month_lines(repo, s).size(), 0)
+	assert_eq(DevelopmentSystem.month_lines(repo, s, Units.cavalry_heads(repo, player, s)).size(), 0)
 
 
 func test_arm_permille_sums_and_floors() -> void:

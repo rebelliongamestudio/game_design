@@ -29,7 +29,7 @@ static func faces(repo: DataRepository, state: GameState, own: String, foe: Stri
 static func __faces_from(repo: DataRepository, state: GameState, own: String, foe: String, at: Vector2i,
 		way: Vector2, there: Vector2i, his_way: Vector2) -> bool:
 	if not MapCoords.within_m(at, there, sight_m(repo)) \
-			or not (comes_on(repo, way, at, there) or comes_on(repo, his_way, there, at)) \
+			or not (__comes_on(repo, state, own, way, at, there) or __comes_on(repo, state, foe, his_way, there, at)) \
 			or not draws_up(state, own) or not draws_up(state, foe) \
 			or ArmyGround.garrison_town(repo, state, own) != "":
 		return false
@@ -37,19 +37,32 @@ static func __faces_from(repo: DataRepository, state: GameState, own: String, fo
 	return grid == null or grid.clear(at, there, [grid.cell_of(at), grid.cell_of(there)])
 
 
-## Whether a march going `way` from `at` leads toward `there`: within `battle_sight_ahead_deg` of the
-## straight way to him.
-static func comes_on(repo: DataRepository, way: Vector2, at: Vector2i, there: Vector2i) -> bool:
+## Whether `code`, going `way` from `at`, marches on `there`: both the stretch it walks and the end of its
+## march lie toward him. A road that only bends his way, round a camp or by the lie of the land, does not.
+static func __comes_on(repo: DataRepository, state: GameState, code: String, way: Vector2, at: Vector2i, there: Vector2i) -> bool:
+	if not __toward(repo, way, at, there):
+		return false
+	var entry := __today_of(state, code)
+	return __toward(repo, Vector2(Vector2i(entry.dest_x_m, entry.dest_y_m) - at), at, there)
+
+
+## Whether `way` from `at` lies within `battle_sight_ahead_deg` of the straight way to `there`; ZERO leads nowhere.
+static func __toward(repo: DataRepository, way: Vector2, at: Vector2i, there: Vector2i) -> bool:
 	return way != Vector2.ZERO and at != there \
 		and absf(way.angle_to(Vector2(there - at))) <= deg_to_rad(repo.bal("battle_sight_ahead_deg"))
 
 
+## The march `code` is on. While the day runs it is the one it set out on (DayColumn): one sent another
+## way walks that from tomorrow.
+static func __today_of(state: GameState, code: String) -> Regiment:
+	if state.day_resolution != null and state.day_resolution.march_entries.has(code):
+		return state.day_resolution.march_entries[code]
+	return Units.record(state, code)
+
+
 ## The way `code` goes today, along the next stretch of its road; ZERO for one that stands or packs.
-## While the day runs it is the road it set out on (DayColumn): one sent another way walks it from tomorrow.
 static func way_of(state: GameState, code: String) -> Vector2:
-	var entry := Units.record(state, code)
-	if entry != null and state.day_resolution != null and state.day_resolution.march_entries.has(code):
-		entry = state.day_resolution.march_entries[code]
+	var entry := __today_of(state, code)
 	if entry == null or entry.order != ArmySystem.ORDER_MARCH \
 			or not CampSystem.can_march_entry(entry, state.absolute_day()):
 		return Vector2.ZERO
