@@ -97,7 +97,7 @@ const SUBJECTS: Dictionary[String, Array] = {
 	# the letters written for the king
 	"letters": [
 		"ArmyLetters", "BattleEnvoysView", "BattleLetters", "BattlePresentation", "BattleRiteView", "MissiveBoard", "MissiveWriter",
-		"MonthLetters", "SiegeLetters",
+		"MonthLetters", "SiegeLetters", "SupplyReading",
 	],
 	# what a page or a card shows
 	"pages": [
