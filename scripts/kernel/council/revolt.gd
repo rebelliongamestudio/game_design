@@ -55,7 +55,8 @@ func is_open() -> bool:
 	return verdict == ""
 
 
-## Whether no month moves the stage of `p_faction`: it is in arms, or it has won.
+## Whether no month moves the stage of `p_faction`: it is in arms, or its war is over and the scene of the end,
+## which ends the faction or deposes the king, is still to be answered. After terms the faction is over already.
 static func keeps_stage(state: GameState, p_faction: String) -> bool:
-	return state.revolt != null and state.revolt.faction == p_faction and state.revolt.verdict in ["", LOST]
+	return state.revolt != null and state.revolt.faction == p_faction and state.revolt.verdict != TERMS
 

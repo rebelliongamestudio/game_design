@@ -84,13 +84,18 @@ func test_nor_does_anything_follow_the_king_who_signs() -> void:
 	__ends_with(__play(33, 42, {}, {"c0_34": "pen"}), 33, "c0_35s")
 
 
-func test_the_close_comes_with_the_end_of_the_war() -> void:
-	for month: int in [36, 37, 38, 39]:
+## The council that hears of the victory judges the Duke and those who went with him; the roll is read in the next.
+## A victory heard of in month 41 has no council after it before the chapter's last.
+func test_the_close_comes_the_month_after_the_victory() -> void:
+	for month: int in [35, 36, 37, 38, 39, 40, 41]:
 		before_each()
-		var pages := __closed(__play(34, 42, {month: __end(Revolt.WON)}))
-		assert_eq(pages.keys(), [month], "in the council that hears of the victory, once")
-		assert_has(pages[month], "c0_40tv")
-		assert_eq((pages[month] as Array)[-1], "c0_40np" if month == 36 else "c0_40npw")
+		var read := __play(month, 42, {month: __end(Revolt.WON)})
+		assert_has(read[month], "c0_34v")
+		var pages := __closed(read)
+		var told := mini(month + 1, 41)
+		assert_eq(pages.keys(), [told], "won in month %d" % month)
+		assert_has(pages.get(told, []), "c0_40tv")
+		assert_eq((pages.get(told, [""]) as Array)[-1], "c0_40np" if told == 36 else "c0_40npw")
 
 
 ## The Duke comes under a white cloth, and everybody goes home or he is given half. The terms are made in the
