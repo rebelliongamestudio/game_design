@@ -21,8 +21,10 @@ const SUBSTEP_ORDER: Array[String] = ["MARCH", "RECONCILE", "KING", "HOST_ARRIVA
 const DAY_BATTLE_ORDER: Array[String] = ["CONTACT", "ENCOUNTER_DECISION", "BATTLE_STEP"]
 const LEGACY_PHASES: Array[String] = ["prepare", "encounters", "battles", "finish"]
 const PROTOCOL := 4
-## The kind of the one question a day waits on outside its battles: a town of the king's, he in it, is offered terms (SiegeTerms).
+## The kind of a question a day waits on outside its battles: a town of the king's, he in it, is offered terms (SiegeTerms).
 const SIEGE_QUESTION := "siege_terms"
+## The kind of another: his own mine before a town he besieges begins to give way (SiegeMine).
+const SIEGE_EVENT := "siege_event"
 
 const ALWAYS: Array[String] = ["day", "absolute_day", "month_end", "phase", "substep_index",
 	"phase_cursor", "battle_ids", "battle_index", "battle_step", "substep_battle_ids",
@@ -43,7 +45,7 @@ var substep_count := DEFAULT_SUBSTEP_COUNT
 var battle_step := ""  ## in a substep: "contacted", then "fighting"; "" before its march
 var battle_ids: Array[int] = []  ## the battles that fight in this substep, `battle_index` the next
 var battle_index := 0
-var substep_battle_ids: Array[int] = []  ## the battles that began in this substep
+var substep_battle_ids: Array[int] = []  ## the battles begun in this substep that stop the clock (BattleStruggle)
 var processed_battle_ids: Array[int] = []  ## the battles that have fought today
 var over_battle_ids: Array[int] = []  ## in an older save: battles that ended today
 var acknowledged_encounters: Array[int] = []  ## the battles whose beginning the king has seen
@@ -202,7 +204,7 @@ static func __battle_cursor_error(tx: Dictionary) -> Variant:
 				return Msg.diag("day_resolution.saved_battle_cursor_disagrees_processed")
 	var pending: Dictionary = tx["pending_decision"]
 	if not pending.is_empty():
-		if String(pending.get("kind", "")) == SIEGE_QUESTION:
+		if String(pending.get("kind", "")) in [SIEGE_QUESTION, SIEGE_EVENT]:
 			return "" if tx["phase"] == "SIEGES" else Msg.diag("day_resolution.saved_siege_question_outside_sieges")
 		if step == "" or not __whole_cursor(pending.get("battle_id", -1)):
 			return Msg.diag("day_resolution.saved_decision_no_active_battle")

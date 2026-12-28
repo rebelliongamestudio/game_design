@@ -12,6 +12,10 @@ var town := ""
 ## The two regiments lie before a town of `works`.
 func _set_out(works: String) -> void:
 	siege = CrownSiege.new(works)
+	__lie_before_it()
+
+
+func __lie_before_it() -> void:
 	repo = siege.repo
 	town = siege.town
 	siege.besiege([siege.near, siege.far])
@@ -47,7 +51,6 @@ func test_an_order_needs_a_siege_of_ours() -> void:
 func test_the_plan_is_refused_with_its_reason() -> void:
 	_set_out("walls")
 	assert_eq(siege.give(_plan({"blockade": _pool() + 1})), Msg.make("siege.refused.too_many", {"planned": _pool() + 1, "men": _pool()}))
-	assert_eq(siege.give(_plan({"mine": 10})), Msg.make("order.refused.not_built", {"action": SiegeTactics.word("mine")}), "no mines yet")
 	assert_eq(Msg.key_of(siege.give(_plan({"ladders": -1}))), "siege.refused.not_whole")
 	assert_eq(siege.record().alloc, {}, "nothing changed")
 
@@ -203,3 +206,79 @@ func test_the_ways_to_the_siege_are_its_towns_card_and_its_besiegers() -> void:
 	var other: String = siege.state.regiments.keys().filter(func(code: String) -> bool: return not code in [siege.near, siege.far])[0]
 	assert_eq(SiegeOrders.town_on_card(repo, siege.state, "army", other), "")
 	assert_eq(SiegeOrders.town_on_card(repo, siege.state, "province", town), "")
+
+
+# --- A storm wants food -------------------------------------------------------------
+
+func _feed(supplies: int, codes: Array = [siege.near, siege.far]) -> void:
+	for code: String in codes:
+		Regiment.edit_of(siege.state, code).supplies = supplies
+
+
+func _told_off() -> Array:
+	return siege.engine.day_siege.filter(func(e: Dictionary) -> bool: return e["kind"] == "siege_ours_storm_off")
+
+
+func test_an_army_without_food_is_refused_the_storm() -> void:
+	_set_out("town")
+	var full := siege.state.regiments[siege.far].supplies
+	var hungry := Msg.make("order.refused.siege_storm_no_food", {"town": town})
+	_feed(0)
+	var paid := float(siege.state.metrics["treasury"])
+	assert_eq(siege.give(_storm()), hungry)
+	assert_eq(float(siege.state.metrics["treasury"]), paid, "and nothing is paid")
+	assert_eq(SiegePage.storm_quote(repo, siege.state, town).reason, hungry, "the page says it before the order is given")
+	var letter := Missive.new(SiegeLetters.KIND, "credible", siege.state.absolute_day(), MapTargets.on_map(repo, MapTarget.burg(town)), "", [])
+	assert_eq(MissiveBoard.orders_of(repo, siege.state, letter)[0].error, hungry, "and so does the letter")
+	var said := SiegeLetters.camp_lines(repo, siege.state, siege.record()).map(func(line: Dictionary) -> String: return Msg.key_of(line))
+	assert_has(said, "letter.siege.awaits_food")
+	assert_does_not_have(said, "letter.siege.awaits_order")
+	var rider := Courier.new(900, "", SiegeOrders.commander(repo, siege.state, town))
+	assert_eq(CourierArrivals.deliver_one(repo, siege.state, rider, CourierOrder.Assault.new(town)).type, Delivery.LAPSED, "nor on arrival")
+	_feed(full, [siege.far])
+	assert_eq(siege.give(_storm()), Msg.ok(), "one regiment with food can storm")
+
+
+func test_only_those_with_food_go_in() -> void:
+	_set_out("town")
+	assert_eq(siege.give(_storm()), Msg.ok())
+	siege.day()
+	_feed(0, [siege.near])
+	SiegeStorm.day(repo, siege.state, [])
+	assert_eq(BattleContacts.battle_at(siege.state, town).att.codes(), [siege.far])
+
+
+func test_a_storm_that_is_ordered_is_off_when_the_food_runs_out() -> void:
+	_set_out("town")
+	assert_eq(siege.give(_storm()), Msg.ok())
+	siege.day()
+	assert_true(siege.record().assault, "it goes in on the morrow")
+	_feed(0)
+	siege.day()
+	assert_true(siege.state.battles.is_empty(), "nobody goes to the wall")
+	assert_eq([siege.record().assault_due, siege.record().assault], [false, false], "it is off, and wants a new order")
+	assert_eq(_told_off().map(func(e: Dictionary) -> bool: return e["fought"]), [false])
+	siege.day()
+	assert_eq(_told_off(), [], "told once")
+
+
+func test_a_storm_under_way_is_broken_off_when_nobody_in_it_has_food() -> void:
+	siege = CrownSiege.new()
+	siege.at_a_garrisoned_town()
+	__lie_before_it()
+	Siege.edit_of(siege.state, Siege.of_town(siege.state, town)).breach = true
+	for guard: String in ArmyGround.defenders_of(repo, siege.state, town):
+		Regiment.edit_of(siege.state, guard).stance = "hold"
+	SuiteData.only_tier(repo, "attacker_checked")
+	assert_eq(siege.give(_storm()), Msg.ok())
+	siege.day()
+	siege.day()
+	assert_eq(siege.state.battles.size(), 1, "they fight")
+	_feed(0)
+	siege.day()
+	assert_true(siege.state.battles.is_empty(), "nobody stands at the wall for days")
+	var ends := siege.engine.day_battles.filter(func(e: Dictionary) -> bool: return e["kind"] == "end")
+	assert_eq(ends.map(func(e: Dictionary) -> Array: return [e["why"], e["winner"]]), [[BattleSystem.NO_FOOD, ""]])
+	assert_eq(_told_off().map(func(e: Dictionary) -> bool: return e["fought"]), [true])
+	assert_not_null(siege.record(), "the siege goes on")
+	assert_eq([siege.record().assault_due, siege.record().assault], [false, false])

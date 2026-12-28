@@ -11,7 +11,8 @@ only — paid-plan outputs are ours (Tripo terms §5.2.2), free-tier ones are Tr
 | Tripo generation | by hand, in Tripo's web studio: single image, high-detail model, texture 2K, de-lighting ON, PBR, private |
 | GLB | `assets/3D/model_wip/tripo_inbox/buildings/<type>/tripo/<type>_tripo[_vN].glb` (git-ignored, ~100k triangles) |
 
-`JOBS` in `tripo_houses.py` names each game type's source, its yaw (the door to -Y), its
+`JOBS` in `tripo_houses.py` still holds the cottages and the byre, which the game now takes from
+`tools/map3d/palaces/`: running `export_all` would overwrite them. It names each type's source, its yaw (the door to -Y), its
 triangle budget, its atlas size and whether its roof takes the runtime's roof tints.
 
 ## Run (in the open Blender, through the Blender MCP)
@@ -19,7 +20,7 @@ triangle budget, its atlas size and whether its roof takes the runtime's roof ti
 ```python
 T = {}; exec(open("<repo>/tools/map3d/tripo_houses/tripo_houses.py").read(), T)
 T["load_all"]()      # every source into the scene Tripo_Houses, fitted to its footprint
-T["build_all"]()     # reduce, split, uv, bake, footing, grime — about a minute for all 14
+T["build_all"]()     # reduce, split, uv, bake, footing, grime
 T["arrange"]()       # each source with its game model in front of it, for the look
 T["export_all"]()    # assets/3D/buildings/<type>/<type>.glb, the CSV's sizes, houses.json
 ```

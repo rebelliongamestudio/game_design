@@ -1,6 +1,6 @@
 # The prologue in three acts
 
-The story structure of the MVP's one chapter: what each act tells, the 36-month calendar, the beats, how Act I hands over to the rest, and what the story asks of the systems. Act I as built is `CHAPTER_0.md`; the systems are PRD §6 and `GAME_RULES.md`. **Built: the beats of Act I and their variants (§3.6), Act II's own beats (C0-20 to C0-27; §4), Tomas's faction to its open revolt (§7.3), the two beats that turn it into Act III (C0-30, C0-31), the conspiracy found out (C0-32), the open revolt and the deposition (C0-34, C0-35), the north's letter that points past the chapter (C0-39), the hungry crowd's last scene (C0-38), the chapter's close (C0-40), the two waves of the invasion (§3.5), the war beats W-01 to W-05 (the second wave's two, C0-28 and C0-29, are W-03 and W-04, and twist 1 is W-05), the law thread of those beats (§6c), and how the three arcs end (§1a, §5.2). Everything else here is design**, issue #650.
+The story structure of the MVP's one chapter: what each act tells, the 36-month calendar, the beats, how Act I hands over to the rest, and what the story asks of the systems. Act I as built is `CHAPTER_0.md`; the systems are PRD §6 and `GAME_RULES.md`. **Built, and described here as it plays: the beats of Act I and their variants (§3.6), Act II's own beats (C0-20 to C0-27; §4), Tomas's faction to its open revolt (§7.3), the two beats that turn it into Act III (C0-30, C0-31), the conspiracy found out (C0-32), the open revolt and the deposition (C0-34, C0-35), the north's letter that points past the chapter (C0-39), the hungry crowd's last scene (C0-38), the chapter's close (C0-40), the two waves of the invasion (§3.5), the war beats W-01 to W-05 (the second wave's two, C0-28 and C0-29, are W-03 and W-04, and twist 1 is W-05), the law thread of those beats (§6c), and how the three arcs end (§1a, §5.2).** What is not built is marked where it stands; its pictures are PRD §6's (AR-2, AR-3).
 
 Every number marked *(tune)* is a starting value for `data/`, not a rule.
 
@@ -201,6 +201,13 @@ C0-29 reads what happened since they crossed (`war_br_after`). The first row tha
 | **The spears turned** | `spears_turned` | no town fell, and they fought, besieged or raided | Glory, and whose it is. Where they left the crown a field it is the king's if he stood there (W-04TK), or else Nora's if a unit of hers held it or he gave her the west (W-04TN), or else, where a host was beaten on it, the Marshal's (W-04TM). Where they left none it is nobody's (W-04T). Tomas is held in check |
 | **They never came on** | `spears_never_came` | the hosts went home with no battle, no siege and no raid (W-04Q) | The hardest outcome and the quietest. The Steward has the cost of it |
 
+- **What the king had prepared is named** (`WarPreparation`, the `prepared_*` lines of `data/council/templates.csv`): behind the scene and before the answers, the Marshal says one thing more, about the first of these that is true of that war. Where his chair is empty, whoever speaks for it says it. Where none is true nobody says anything: the outcome already does.
+  1. A wall the crown paid for, to which a host came and whose town did not fall. A wall that fell is not named: a host waits as long before it storms an open town.
+  2. A regiment the crown raised, or a company it hired, that was still standing on a field the crown kept; of several fields, the one that cost the enemy most.
+  3. A house summoned before the first host crossed, whose men fought on that service. Once they are home again the service is over, and it is not named.
+  4. The articles of war, where men who follow them fought after the last courier could have brought them.
+
+  All of it is read from what the state already keeps. A siege that ended without a storm is known by its letter, so one whose letters have left the board is not named.
 - **The time is up** `war_aftermath_days` after the last host crossed (62, *tune*: the last day of month 22), so that C0-29 opens in month 23 whatever the war is doing. In trial runs with no orders the main host takes a town on day 604 and holds it, so a king who does nothing hears *the border lost*.
 - **Every outcome is survivable.** A town still held when C0-29 plays stays held, and can be retaken in Act III; the arc is resolved as *lost*, and the chapter's close says so (§5.3).
 - **Readiness is what the player does on the map**: recruiting, garrisons, works, supply, laws. No order exists only to raise readiness (PRD RD-2).
@@ -379,7 +386,7 @@ PRD §6's order stands; this is the content its steps deliver.
 
 ## 9. Testing
 
-`tests/kernel/test_chapter_zero.gd`'s exhaustive walk grows to the three acts and checks:
+What has to hold, and what `tests/kernel/test_chapter_zero.gd`'s walk of the acts is there to check:
 - every beat and every variant is reachable, and no path plays a scene whose stated facts are false for it (each row of §3.6 both ways);
 - every outcome of every arc is reachable, and every path closes the chapter by month 36, or by month 40 where the war with the Duke is still being fought, or ends in the deposition;
 - no game over before month 25, and every deposition is preceded by the petition and the obstruction;

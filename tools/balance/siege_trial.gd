@@ -2,7 +2,7 @@ extends SceneTree
 ## The king's own siege of an enemy town, played by orders alone from the spy to the fall, to weigh how
 ## long a siege lasts, how long an army can sit before a town and how often the enemy relieves it (#1336):
 ##   Godot --headless --path . -s tools/balance/siege_trial.gd [-- --seeds 1,2,3 --from 110
-##       --plans hunger,ladders,engines,guns --works walls --nth 1,2 --army 6 --odds 50 --days 40 --king rides|stays --feed all|letters --terms armed|unarmed|captive[:respite]
+##       --plans hunger,ladders,engines,guns,mine --works walls --nth 1,2 --army 6 --odds 50 --days 40 --king rides|stays --feed all|letters --terms armed|unarmed|captive[:respite]
 ##       --set key=value,key=value --relief main=3000,raider=1500 --learned bombard --out FILE --saves DIR --trace --twin 20]
 ##
 ## The realm lives to the day `--from` with no order but the cheapest answer to each event, once a seed;
@@ -42,6 +42,7 @@ const PLANS: Dictionary[String, Dictionary] = {
 	"ladders": {"blockade": 500, "ladders": 500},
 	"engines": {"blockade": 400, "bombard": 200, "engines": 400},
 	"guns": {"blockade": 500, "bombard": 500},
+	"mine": {"blockade": 700, "mine": 300},
 	"mixed": {"blockade": 400, "bombard": 100, "ladders": 250, "engines": 250},
 }
 const SPY_DAYS := 45      ## how long he waits for a spy's letter
@@ -284,7 +285,7 @@ func __goes_on() -> bool:
 	__out["error"] = __day()
 	if __out["error"] != "":
 		return false
-	return __look(__state().battle_records.values().slice(fought))
+	return __look(__state().battle_records.slice(fought))
 
 
 ## The king joins the first of the army that is out of its town, unless he stays at home.
@@ -316,7 +317,9 @@ func __feed() -> void:
 		if letter.supply == null or letter.day < state.absolute_day() - 1:
 			continue
 		for offer in MissiveBoard.orders_of(__repo, state, letter):
-			if Msg.is_ok(offer.error) and String(offer.request.params.get("regiment", "")) in __codes:
+			var of: Array = offer.request.params.get("regiments", [offer.request.params.get("regiment", "")])
+			if Msg.is_ok(offer.error) and offer.request.action_code.begins_with("SUPPLY_") \
+					and of.any(func(code: String) -> bool: return code in __codes):
 				__order(offer.request)
 
 
@@ -333,6 +336,7 @@ func __divide(plan: String) -> void:
 		done.append("engines")
 	if rec.breach:
 		done.append("bombard")
+		done.append(SiegeTactics.MINE)
 	for tactic in done:
 		if shares.has(tactic):
 			shares["blockade"] += shares[tactic]

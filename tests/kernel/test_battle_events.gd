@@ -55,7 +55,7 @@ func test_event_is_saved_and_reward_is_once() -> void:
 	var event: Dictionary = api.offer(f.repo, f.state, 430).decision
 	assert_eq(event.event_id, "ev_31")
 	assert_eq(int(event.draw), draw)
-	assert_eq(int(f.state.battle_events[event.token].draw), draw)
+	assert_eq(int(BattleEvent.find(f.state, event.token).draw), draw)
 	assert_eq(int(f.battle.happenings.event_checks[str(f.state.absolute_day())].draw), draw)
 	assert_eq(f.state.rng.to_dict(), expected_rng.to_dict(), "one opportunity consumes exactly one shared-stream draw")
 	var rng: Dictionary = f.state.rng.to_dict()
@@ -82,7 +82,7 @@ func test_invalid_choice_keeps_event_and_legal_fallback() -> void:
 	var event: Dictionary = api.offer(f.repo, f.state, 430).decision
 	f.state.metrics.treasury = 0.0
 	assert_eq(api.choose(f.repo, f.state, event.token, "rally").status, "invalid")
-	assert_eq(f.state.battle_events[event.token].selected, "")
+	assert_eq(BattleEvent.find(f.state, event.token).selected, "")
 	assert_eq(api.choose(f.repo, f.state, event.token, "contract").status, "accepted")
 
 func test_no_trigger_and_no_event_do_not_reroll() -> void:
@@ -112,8 +112,8 @@ func test_reward_respects_reservations_and_reports_actual_clamp() -> void:
 	_only(f, "ev_31")
 	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
 	f.state.metrics.treasury = 10.0
-	f.state.battle_orders.test = BattleOrder.new()
-	f.state.battle_orders.test.reserved_gold = 4
+	f.state.battle_orders.append(BattleOrder.new(BattleOrder.Request.new("test")))
+	BattleOrder.find(f.state, "test").reserved_gold = 4
 	assert_eq(Purses.available_gold(f.state), 6)
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "rally").status, "invalid")
 	f.state.battle_orders.clear()
@@ -196,7 +196,7 @@ func test_authority_is_frozen_across_king_arrival_departure_and_save() -> void:
 	f.state.king_state.x_m = 0
 	assert_eq(BattleEvents.offer(f.repo, f.state, 430).event.selected, remote.event.selected)
 	assert_ne(SaveLoad.state_hash(f.state), before, "only king position changed")
-	assert_eq(f.state.battle_events[remote.event.token].received_day, -1)
+	assert_eq(BattleEvent.find(f.state, remote.event.token).received_day, -1)
 
 func test_local_decision_revalidates_before_consuming_day_token() -> void:
 	var f := _fixture()
@@ -359,7 +359,7 @@ func test_reports_route_each_battle_and_only_arrival_publishes_frozen_receipts()
 	for id: int in [430, 431]:
 		var token := "test-report-%d" % id
 		var receipt := {"choice": "organize", "reason": "The commander obeyed the agreement.", "effects": [], "day": 10}
-		state.battle_events[token] = BattleEvent.from_dict({"token": token, "battle_id": id, "event_id": "ev_32", "selected": "organize", "authority": "commander", "received_day": -1, "receipt": receipt})
+		state.battle_events.append(BattleEvent.from_dict({"token": token, "battle_id": id, "event_id": "ev_32", "selected": "organize", "authority": "commander", "received_day": -1, "receipt": receipt}))
 		fights.append({"kind": "battle_event", "battle_id": id, "token": token, "event_id": "ev_32", "receipt": receipt.duplicate(true),
 			"att": [f.code], "def": [f.battle.def.units[0]], "unit": f.code, "town": "", "place_x_m": 120000, "place_y_m": id - 430})
 		fights.append({"kind": "break", "battle_id": id, "codes": [f.code], "att": [f.code], "def": [f.battle.def.units[0]],
@@ -381,11 +381,11 @@ func test_reports_route_each_battle_and_only_arrival_publishes_frozen_receipts()
 	state.day = 12
 	CourierArrivals.deliver(f.repo, state, courier)
 	assert_eq(state.king_state.battle_reports.size(), 1)
-	assert_eq(state.battle_events["test-report-430"].received_day, 12)
-	assert_eq(state.battle_events["test-report-431"].received_day, -1)
+	assert_eq(BattleEvent.find(state, "test-report-430").received_day, 12)
+	assert_eq(BattleEvent.find(state, "test-report-431").received_day, -1)
 	state.battles.clear()
 	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
-	assert_eq(restored.battle_events["test-report-430"].receipt.choice, "organize")
+	assert_eq(BattleEvent.find(restored, "test-report-430").receipt.choice, "organize")
 
 ## A day's events may carry no place: the letter still says where, and a king who
 ## stands there needs no courier.
@@ -400,7 +400,8 @@ func test_a_day_whose_events_carry_no_place_is_reported_from_the_battle() -> voi
 		state.king_state.x_m = 480000
 		state.king_state.y_m = 310000
 		if over:
-			state.battle_records["430"] = BattleRecord.from_dict(f.battle.to_dict())
+			state.battle_records.append(BattleRecord.from_dict(f.battle.to_dict()))
+			state.battle_records[0].battle_id = 430
 			state.battles.clear()
 		else:   # he rides with his unit, which stands off the battle's place
 			var drawn := Regiment.edit_of(state, f.code)
@@ -432,7 +433,7 @@ func test_report_rides_two_real_days_and_json_resume_does_not_publish_early() ->
 	f.repo.balance.courier_base_km_per_day = 100
 	f.repo.road_speed.sea = 1000
 	var token := "two-day-report"
-	state.battle_events[token] = BattleEvent.from_dict({"received_day": -1, "selected": "organize", "event_id": "ev_32", "receipt": {"reason": "The commander held the nobles."}})
+	state.battle_events.append(BattleEvent.from_dict({"token": token, "received_day": -1, "selected": "organize", "event_id": "ev_32", "receipt": {"reason": "The commander held the nobles."}}))
 	var payload := {"battle_id": 430, "day": 10, "event_tokens": [token], "title": "Frozen report", "facts": [Missive.Said.new("decision", "Decision", "The commander held the nobles.").to_dict()]}
 	var courier := CourierSystem.dispatch_king_report(f.repo, state, 430, KingReport.from_dict(payload),
 		{"place_x_m": 200000, "place_y_m": 0})
@@ -441,14 +442,14 @@ func test_report_rides_two_real_days_and_json_resume_does_not_publish_early() ->
 	state.day = 11
 	CourierArrivals.ride_day(f.repo, state)
 	assert_eq(state.missives.size(), 0)
-	assert_eq(state.battle_events[token].received_day, -1)
+	assert_eq(BattleEvent.find(state, token).received_day, -1)
 	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
 	state.battles.clear()
 	state.day = 12
 	CourierArrivals.ride_day(f.repo, state)
 	assert_eq(state.couriers.size(), 0)
 	assert_eq(state.missives.size(), 1)
-	assert_eq(state.battle_events[token].received_day, 12)
+	assert_eq(BattleEvent.find(state, token).received_day, 12)
 	assert_eq(state.king_state.battle_reports[0].title, "Frozen report")
 
 func test_failed_round_retry_keeps_one_event_and_one_paid_receipt() -> void:
@@ -539,7 +540,7 @@ func test_missing_or_captured_target_has_contextual_zero_cost_report_fallback() 
 			"removed": f.state.regiments.erase(f.code)
 			"captured": Regiment.edit_of(f.state, f.code).tie.captured = true
 			"battle_ended": f.state.battles.clear()
-		var options := BattleEvents.choices_for(f.repo, f.state, f.state.battle_events[event.token])
+		var options := BattleEvents.choices_for(f.repo, f.state, BattleEvent.find(f.state, event.token))
 		var legal: Array = options.filter(func(option: DecisionView.Option) -> bool: return option.legal)
 		assert_eq(options.size(), 1, change + " projects only the terminal report")
 		assert_eq(legal.size(), 1, change)
@@ -549,7 +550,7 @@ func test_missing_or_captured_target_has_contextual_zero_cost_report_fallback() 
 		assert_eq(int(f.state.metrics.treasury), 100)
 		assert_eq(engine.resolve_decision(f.state, event.token, "report").status, "accepted")
 		assert_eq(int(f.state.metrics.treasury), 100)
-		assert_eq(f.state.battle_events[event.token].receipt.effects[0].cancelled, true)
+		assert_eq(BattleEvent.find(f.state, event.token).receipt.effects[0].cancelled, true)
 		assert_true(event.token in f.state.day_resolution.consumed_tokens)
 
 func test_local_charge_law_revoked_keeps_ordered_safe_fallback() -> void:
@@ -574,7 +575,7 @@ func test_tunnel_authorship_defines_material_reroute_and_declared_risk_boundary(
 	assert_gt(choices.continue.risk_permille, 0)
 	assert_ne(choices.continue.risk_text, "")
 	_only(f, "ev_36")
-	assert_eq(BattleEvents.offer(f.repo, f.state, 430).status, "none", "P6 connects the real engineering trigger")
+	assert_eq(BattleEvents.offer(f.repo, f.state, 430).status, "none", "the siege asks it itself (SiegeMine)")
 
 
 func test_destroy_abandoned_food_respects_authored_amount_cap() -> void:
@@ -605,14 +606,14 @@ func test_noble_charge_cannot_resume_a_routed_line_and_fallback_preserves_retrea
 	var warrant := BattleOrder.Request.new("routed-charge", Drawn.ID, "att", "attack", 0, {"regiment": f.code})
 	var refusal := BattleOrders.refusal(f.repo, f.state, warrant)
 	assert_eq(refusal, Msg.make("order.refused.warrant_side_broken"))
-	var options := BattleEvents.choices_for(f.repo, f.state, f.state.battle_events[event.token])
+	var options := BattleEvents.choices_for(f.repo, f.state, BattleEvent.find(f.state, event.token))
 	var charge: DecisionView.Option = options.filter(func(option: DecisionView.Option) -> bool: return option.id == "charge")[0]
 	assert_false(charge.legal)
 	assert_eq(charge.reason, refusal)
 	var before := SaveLoad.state_hash(f.state)
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "charge").status, "invalid")
 	assert_eq(SaveLoad.state_hash(f.state), before, "The refused charge applies no cost, modifier or action")
-	assert_eq(BattleEvents.commander_choice(f.repo, f.state, f.state.battle_events[event.token]), "organize")
+	assert_eq(BattleEvents.commander_choice(f.repo, f.state, BattleEvent.find(f.state, event.token)), "organize")
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "organize").status, "accepted")
 	assert_eq(BattleOrders.kind(f.battle, "att"), "retreat")
 	assert_true(f.state.regiments[f.code].tie.battle_retreat)

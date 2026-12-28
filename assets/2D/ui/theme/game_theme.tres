@@ -1,5 +1,6 @@
 [gd_resource type="Theme" format=3 uid="uid://b4xbt0npqul2u"]
 
+[ext_resource type="StyleBox" path="res://assets/2D/ui/panels/styles/leather_list.tres" id="leather_list"]
 [ext_resource type="FontVariation" path="res://assets/fonts/roles/tab.tres" id="1_el5ut"]
 [ext_resource type="FontVariation" path="res://assets/fonts/roles/header.tres" id="1_on7wr"]
 [ext_resource type="FontVariation" path="res://assets/fonts/roles/figures.tres" id="2_8x4xl"]
@@ -9,6 +10,34 @@
 [ext_resource type="FontVariation" path="res://assets/fonts/roles/title.tres" id="5_yfb1m"]
 [ext_resource type="FontFile" uid="uid://c6ls7st1l1uc1" path="res://assets/fonts/CrimsonPro.ttf" id="8_66g1x"]
 [ext_resource type="FontVariation" path="res://assets/fonts/chinese.tres" id="han"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_listhover"]
+bg_color = Color(0.8784314, 0.73333335, 0.41568628, 0.14)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="Gradient" id="Gradient_stud"]
+offsets = PackedFloat32Array(0, 0.55, 0.72)
+colors = PackedColorArray(0.94, 0.82, 0.52, 1, 0.72, 0.57, 0.29, 1, 0.72, 0.57, 0.29, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_stud"]
+gradient = SubResource("Gradient_stud")
+width = 12
+height = 12
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Gradient_nostud"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_nostud"]
+gradient = SubResource("Gradient_nostud")
+width = 12
+height = 12
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_8x4xl"]
 
@@ -768,6 +797,13 @@ CardMenu/font_sizes/font_size = 12
 CardMenuPopup/base_type = &"PopupMenu"
 CardMenuPopup/constants/icon_max_width = 20
 CardMenuPopup/font_sizes/font_size = 13
+CardMenuPopup/colors/font_color = Color(0.93333334, 0.8901961, 0.79607844, 1)
+CardMenuPopup/colors/font_hover_color = Color(0.8784314, 0.73333335, 0.41568628, 1)
+CardMenuPopup/colors/font_disabled_color = Color(0.5411765, 0.49019608, 0.40784314, 1)
+CardMenuPopup/styles/panel = ExtResource("leather_list")
+CardMenuPopup/styles/hover = SubResource("StyleBoxFlat_listhover")
+CardMenuPopup/icons/radio_checked = SubResource("GradientTexture2D_stud")
+CardMenuPopup/icons/radio_unchecked = SubResource("GradientTexture2D_nostud")
 CardPlus/base_type = &"Label"
 CardPlus/colors/font_color = Color(0.5411765, 0.49019608, 0.40784314, 1)
 CardPlus/font_sizes/font_size = 16
@@ -884,6 +920,9 @@ InfoLabel/base_type = &"Label"
 InfoLabel/colors/font_color = Color(0.7490196, 0.68235296, 0.56078434, 1)
 Label/colors/font_color = Color(0.93333334, 0.8901961, 0.79607844, 1)
 Label/constants/line_spacing = 0
+LawMenuPopup/base_type = &"CardMenuPopup"
+LawMenuPopup/constants/v_separation = 5
+LawMenuPopup/font_sizes/font_size = 18
 LedgerMatch/base_type = &"Button"
 LedgerMatch/colors/font_color = Color(0.93333334, 0.8901961, 0.79607844, 1)
 LedgerMatch/colors/font_hover_color = Color(0.8784314, 0.73333335, 0.41568628, 1)

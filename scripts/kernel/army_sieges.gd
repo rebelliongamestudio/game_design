@@ -31,13 +31,10 @@ static func order_for(repo: DataRepository, state: GameState, codes: Array, town
 		"known_target_id": town, "encounter_policy": ""})
 
 
-## The tasks that have a unit besieging `town` or on the road to it, by id.
+## The tasks that have a unit besieging `town` or on the road to it, in the order they were given.
 static func tasks_at(state: GameState, town: String) -> Array[ArmyTask]:
-	var ids := state.army_tasks.keys()
-	ids.sort()
 	var out: Array[ArmyTask] = []
-	for id: String in ids:
-		var task := state.army_tasks[id]
+	for task in state.army_tasks:
 		if task.live_units().any(func(code: String) -> bool:
 				return ArmyTasks.besieging(state, code) == town and ArmyTasks.current(state, code) == task):
 			out.append(task)
@@ -60,7 +57,7 @@ static func muster(repo: DataRepository, state: GameState) -> void:
 	var player := repo.resolve_realm("player_realm")
 	for id: String in state.sieges.keys():
 		var rec: Siege = state.sieges[id]
-		if rec.attacker != player or not state.army_tasks.has(rec.task_id):
+		if rec.attacker != player or ArmyTask.find(state, rec.task_id) == null:
 			continue
 		var told: Array = ordered.get(rec.town, [])
 		if rec.units.any(func(code: String) -> bool: return not code in told):

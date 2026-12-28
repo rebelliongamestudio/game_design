@@ -95,14 +95,14 @@ func test_two_effective_day_ends_pause_and_resume_without_catching_up() -> void:
 	var code := _recruit(request)
 	RecruitmentSystem.step_day(repo, state)
 	assert_eq(MilitaryRoster.fit(state, code), 0)
-	assert_eq(state.recruitment_projects[request.request_id].worked_days, 1)
+	assert_eq(RecruitmentProject.find(state, request.request_id).worked_days, 1)
 	var before := SaveLoad.state_hash(state)
 	RecruitmentSystem.step_day(repo, state)
 	assert_eq(SaveLoad.state_hash(state), before)
 	state.day += 1
 	MapOwnership.set_owner(repo, state, province, repo.resolve_realm("raider_realm"), "fixture town lost")
 	RecruitmentSystem.step_day(repo, state)
-	assert_eq(state.recruitment_projects[request.request_id].status, "paused")
+	assert_eq(RecruitmentProject.find(state, request.request_id).status, "paused")
 	assert_eq(MilitaryRoster.fit(state, code), 0)
 	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
 	MapOwnership.set_owner(repo, state, province, repo.resolve_realm("player_realm"), "fixture town regained")
@@ -167,7 +167,7 @@ func test_completed_calendar_days_finish_assembly_once_through_day_transaction()
 ## Pays for the levy; answers the regiment its people join.
 func _recruit(form: RecruitmentProject.Request) -> String:
 	assert_eq(RecruitmentSystem.recruit(repo, state, form).error, Msg.ok())
-	return state.recruitment_projects[form.request_id].quote.unit_code
+	return RecruitmentProject.find(state, form.request_id).quote.unit_code
 
 func _ready_unit(total := 400) -> String:
 	request.total = total
@@ -215,8 +215,8 @@ func test_reinforcements_end_when_the_regiment_has_surrendered() -> void:
 	Regiment.edit_of(state, code).tie.captured = true
 	state.day += 1
 	RecruitmentSystem.step_day(repo, state)
-	assert_eq(state.recruitment_projects["reinforce"].status, "ended")
-	assert_eq(Msg.key_of(state.recruitment_projects["reinforce"].pause_reason), "order.refused.regiment_surrendered")
+	assert_eq(RecruitmentProject.find(state, "reinforce").status, "ended")
+	assert_eq(Msg.key_of(RecruitmentProject.find(state, "reinforce").pause_reason), "order.refused.regiment_surrendered")
 
 func test_reinforcements_pause_while_the_target_is_away_and_go_on_without_its_commander() -> void:
 	var code := _ready_unit()
@@ -226,16 +226,16 @@ func test_reinforcements_pause_while_the_target_is_away_and_go_on_without_its_co
 	Regiment.edit_of(state, code).camp_town = ""
 	state.day += 1
 	RecruitmentSystem.step_day(repo, state)
-	assert_eq(state.recruitment_projects["reinforce"].worked_days, 0)
-	assert_eq(state.recruitment_projects["reinforce"].status, "paused")
+	assert_eq(RecruitmentProject.find(state, "reinforce").worked_days, 0)
+	assert_eq(RecruitmentProject.find(state, "reinforce").status, "paused")
 	Regiment.edit_of(state, code).order = ArmySystem.ORDER_GARRISON
 	Regiment.edit_of(state, code).camp_town = town
 	var commander_cohort := String(state.military_rosters[code]["commander_cohort_id"])
 	assert_true(MilitaryRoster.transition(repo, state, "officer-wound", [MenMove.OfCohort.new(commander_cohort, "fit", "wounded", 1)], "fixture commander wounded").is_ok())
 	state.day += 1
 	RecruitmentSystem.step_day(repo, state)
-	assert_eq(state.recruitment_projects["reinforce"].worked_days, 1, "the recruits muster on without the officer")
-	assert_eq(state.recruitment_projects["reinforce"].status, "assembling")
+	assert_eq(RecruitmentProject.find(state, "reinforce").worked_days, 1, "the recruits muster on without the officer")
+	assert_eq(RecruitmentProject.find(state, "reinforce").status, "assembling")
 
 func test_fleet_crews_assemble_at_real_water_and_can_receive_port_reinforcements() -> void:
 	var ports := repo.burgs.keys()
@@ -296,7 +296,7 @@ func test_paid_reinforcement_keeps_its_people_after_later_casualties_and_reports
 	var code := _ready_unit(300)
 	var req := _reinforcement(code, 300, 100)
 	_recruit(req)
-	assert_eq(state.recruitment_projects["reinforce"].quote.composition.to_dict(),
+	assert_eq(RecruitmentProject.find(state, "reinforce").quote.composition.to_dict(),
 		{"commoners": 255, "noble_troops": 45, "commander": 0})
 	var treasury := int(state.metrics["treasury"])
 	var commoners := "recruit:" + request.request_id + ":commoners"
@@ -305,7 +305,7 @@ func test_paid_reinforcement_keeps_its_people_after_later_casualties_and_reports
 	for day: int in 2:
 		state.day += 1
 		RecruitmentSystem.step_day(repo, state)
-	var project := state.recruitment_projects["reinforce"]
+	var project := RecruitmentProject.find(state, "reinforce")
 	assert_eq(project.status, "complete", "later casualty drift cannot strand a valid paid contract")
 	assert_eq(MilitaryRoster.living(state, code), 330)
 	assert_eq(project.completion_composition[code].to_dict(),
@@ -346,7 +346,7 @@ func test_released_commander_is_civilian_and_reenlists_only_after_promise_and_ne
 	assert_true(captured.is_ok(), str(captured.error))
 	var selections: Array = []
 	for id: String in captured.batch_ids:
-		var batch: PrisonerBatch = state.prisoner_batches[id]
+		var batch: PrisonerBatch = PrisonerBatch.find(state, id)
 		selections.append({"batch_id": id, "count": batch.held(), "named_ids": batch.named_ids})
 	var proposal := {"id": "named_release", "kind": "release", "money": 0,
 		"batches": selections, "parties": {"proposer": enemy, "payer": ""},
@@ -356,7 +356,7 @@ func test_released_commander_is_civilian_and_reenlists_only_after_promise_and_ne
 	var old_opinion := person.opinion
 	var settled := PrisonerDisposition.settle(repo, state, proposal.id)
 	assert_true(settled.is_ok(), str(settled.error))
-	assert_eq(state.prisoner_proposals["named_release"].result.released, 60)
+	assert_eq(PrisonerProposal.find(state, "named_release").result.released, 60)
 	assert_eq(person.opinion, old_opinion, "Enemy release must not credit the player ruler")
 	var enemy_ruler := DevelopmentSystem.ruler_of(repo, state, enemy)
 	assert_not_null(enemy_ruler)
@@ -414,7 +414,7 @@ func test_all_arms_reserve_living_headroom_before_payment() -> void:
 		req.total = 100
 		var gold := int(state.metrics.treasury)
 		_recruit(req)
-		assert_eq(state.recruitment_projects[req.request_id].quote.gold, 240, "95 commoners at2 +5 nobles at10; serving officer has no new fee")
+		assert_eq(RecruitmentProject.find(state, req.request_id).quote.gold, 240, "95 commoners at2 +5 nobles at10; serving officer has no new fee")
 		assert_eq(int(state.metrics.treasury), gold - 240)
 		before = SaveLoad.state_hash(state)
 		assert_eq(RecruitmentSystem.recruit(repo, state, req).error, Msg.ok())
@@ -454,7 +454,7 @@ func test_pending_new_unit_survives_real_save_load_and_migration() -> void:
 	RecruitmentSystem.step_day(repo, state)
 	state.day += 1
 	RecruitmentSystem.step_day(repo, state)
-	assert_eq(state.recruitment_projects[request.request_id].status, "complete")
+	assert_eq(RecruitmentProject.find(state, request.request_id).status, "complete")
 	assert_eq(MilitaryRoster.fit(state, code), 600)
 
 func test_legacy_paid_new_fleet_is_partitioned_and_completes_once() -> void:
@@ -478,7 +478,7 @@ func test_legacy_paid_new_fleet_is_partitioned_and_completes_once() -> void:
 	repo.balance.army_living_cap_men = 3000
 	var unit := _recruit(request)
 	repo.balance.army_living_cap_men = 1000
-	assert_eq(state.recruitment_projects[request.request_id].quote.gold, 2711, "2375 commoners +125 nobles×2 +25 ships×3 +11 officer fee")
+	assert_eq(RecruitmentProject.find(state, request.request_id).quote.gold, 2711, "2375 commoners +125 nobles×2 +25 ships×3 +11 officer fee")
 	var gold := int(state.metrics.treasury)
 	var residents := state.world.duplicate(true)
 	MilitaryMigration.edit_of(state).living_cap_version = 0
@@ -500,7 +500,7 @@ func test_legacy_paid_new_fleet_is_partitioned_and_completes_once() -> void:
 	assert_true(migrated.is_ok(), str(migrated.error))
 	if not migrated.is_ok(): return
 	assert_eq(MilitaryReorganization.reconcile(repo, state).status, Progress.COMPLETE)
-	var project := state.recruitment_projects[request.request_id]
+	var project := RecruitmentProject.find(state, request.request_id)
 	var codes := project.units()
 	assert_eq(codes.size(), 4)
 	for code: String in codes:
@@ -508,7 +508,7 @@ func test_legacy_paid_new_fleet_is_partitioned_and_completes_once() -> void:
 		assert_false(state.army_roster.has(code), "reserved new detachments are not deployed before completion")
 	var reserved := SaveLoad.state_hash(state)
 	var saved := state.to_dict()
-	saved["recruitment_projects"][request.request_id].erase("equipment_by_unit")
+	saved["recruitment_projects"][0].erase("equipment_by_unit")
 	var missing_gear := GameState.from_dict(saved)
 	var missing_hash := SaveLoad.state_hash(missing_gear)
 	assert_false(MilitaryBootstrap.migrate(repo, missing_gear).is_ok(), "split paid reservations must not load without their equipment allocation")
@@ -520,7 +520,7 @@ func test_legacy_paid_new_fleet_is_partitioned_and_completes_once() -> void:
 	RecruitmentSystem.step_day(repo, state)
 	state.day += 1
 	RecruitmentSystem.step_day(repo, state)
-	project = state.recruitment_projects[request.request_id]
+	project = RecruitmentProject.find(state, request.request_id)
 	assert_eq(project.status, "complete", str(project.pause_reason))
 	var parts: Array = codes.map(func(code: String) -> String: return state.army_roster[code].label)
 	assert_eq(parts.map(func(name: String) -> String: return name.get_slice(" ", name.get_slice_count(" ") - 1)),
@@ -561,11 +561,11 @@ func test_pending_new_save_requires_the_original_paid_contract_and_unique_cohort
 	request.commander_id = RecruitmentSystem.available_commanders(repo, state, "infantry")[0]
 	assert_eq(RecruitmentSystem.recruit(repo, state, request).error, Msg.ok())
 	var original := state.to_dict()
-	var code := state.recruitment_projects[request.request_id].quote.unit_code
+	var code := RecruitmentProject.find(state, request.request_id).quote.unit_code
 	for patch: Dictionary in [{"quote": {}}, {"request": {}}, {"cohort_ids": ["missing"]}, {"worked_days": -1},
 		{"equipment_by_unit": {code: {"infantry": 601}}}, {"equipment_by_unit": {}}]:
 		var saved := original.duplicate(true)
-		saved["recruitment_projects"][request.request_id].merge(patch, true)
+		saved["recruitment_projects"][0].merge(patch, true)
 		state = GameState.from_dict(saved)
 		var before := SaveLoad.state_hash(state)
 		assert_false(MilitaryBootstrap.migrate(repo, state).is_ok(), str(patch))
@@ -648,7 +648,7 @@ func _named(id: String, total: int) -> String:
 	var form: RecruitmentProject.Request = request.clone()
 	form.request_id = id
 	form.total = total
-	var busy: Array = state.recruitment_projects.values().map(func(p: RecruitmentProject) -> String: return p.request.commander_id)
+	var busy: Array = state.recruitment_projects.map(func(p: RecruitmentProject) -> String: return p.request.commander_id)
 	var ids := repo.commissions.keys()
 	ids.sort()
 	for other: String in ids:

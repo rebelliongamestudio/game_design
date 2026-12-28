@@ -29,11 +29,10 @@ static func snapshot(repo: DataRepository, state: GameState, realm: String) -> B
 		out.reports.append(line)
 	out.detailed_reports = detailed_reports(state, realm)
 	out.prisoners = prisoner_view(repo, state, realm)
-	for token: String in state.battle_events:
-		var record := state.battle_events[token]
+	for record in state.battle_events:
 		if record.received_day < 0 or record.selected == "": continue
 		var line := BattleView.Line.new()
-		line.token = token
+		line.token = record.token
 		line.battle_id = record.battle_id
 		line.day = record.day
 		line.received_day = record.received_day
@@ -62,7 +61,7 @@ static func __field(repo: DataRepository, state: GameState, battle: Battle, real
 	if field.units.is_empty():
 		return null
 	field.id = battle.id
-	field.place = MapManors.field_label(repo, state, battle.town, battle.at())
+	field.place = BattleStruggle.name_of(repo, state, battle)
 	field.action = BattleOrders.kind(battle, side)
 	field.agreements = BattleRules.summary(repo, battle)
 	field.orders = order_options(repo, state, battle, side, field.units[0].code)
@@ -101,7 +100,7 @@ static func detailed_reports(state: GameState, realm: String) -> Array[BattleVie
 				var result := BattleView.Result.new()
 				result.told = detail.clone() as KingReport.Told
 				result.received_day = report.received_day
-				result.stakes = BattleStakes.of_record(state.battle_records.get(str(detail.battle_id)))
+				result.stakes = BattleStakes.of_record(BattleRecord.find(state, detail.battle_id))
 				var words: Variant = BattleReport.end_words(result.told.outcome.why)
 				if words != null:
 					result.told.outcome.reason = words
@@ -138,9 +137,8 @@ static func detailed_reports(state: GameState, realm: String) -> Array[BattleVie
 ## The proposals of `realm` that were carried out, and it knows it.
 static func __known_settlements(state: GameState, realm: String) -> Array[PrisonerProposal]:
 	var out: Array[PrisonerProposal] = []
-	for id: String in state.prisoner_proposals:
-		var proposal: PrisonerProposal = state.prisoner_proposals[id]
-		if realm in proposal.frozen.required_parties and PrisonerCommunications.projection(state, id).result != null:
+	for proposal in state.prisoner_proposals:
+		if realm in proposal.frozen.required_parties and PrisonerCommunications.projection(state, proposal.request.id).result != null:
 			out.append(proposal)
 	return out
 
@@ -173,6 +171,9 @@ static func decision(repo: DataRepository, state: GameState, pending: Dictionary
 		out = __event_view(repo, state, String(pending.get("token", "")))
 	elif kind == SiegeTerms.KIND:
 		out = __terms_view(repo, state, state.sieges.get(String(pending.get("siege", ""))))
+	elif kind == SiegeMine.KIND:
+		out = __story_view(repo, SiegeMine.EVENT)
+		(out as DecisionView.Event).options = SiegeMine.options(repo, state, String(pending["siege"]))
 	elif kind == BattleParley.KIND:
 		out = __parley_view(repo, state, pending)
 	elif kind == BattleTacticChoice.KIND:
@@ -204,15 +205,20 @@ static func __encounter_view(repo: DataRepository, state: GameState, battle_id: 
 
 
 static func __event_view(repo: DataRepository, state: GameState, token: String) -> DecisionView.Event:
+	var record := BattleEvent.find(state, token)
+	var out := __story_view(repo, record.event_id if record != null else "")
+	if record != null:
+		out.options = BattleEvents.choices_for(repo, state, record)
+	return out
+
+
+## Event `id` as the story tells it, with no answers yet.
+static func __story_view(repo: DataRepository, id: String) -> DecisionView.Event:
 	var out := DecisionView.Event.new()
-	var record: BattleEvent = state.battle_events.get(token)
-	var id := record.event_id if record != null else ""
 	out.event_id = id
 	out.title = StorySource.title_of(repo, id, Msg.make("battle.title.decision"))   # a data title, or a message
 	out.scene = StorySource.scene_of(repo, id)
 	out.art_key = repo.battle_events[id].art_key if repo.battle_events.has(id) else ""
-	if record != null:
-		out.options = BattleEvents.choices_for(repo, state, record)
 	return out
 
 
@@ -313,7 +319,7 @@ static func __parley_view(repo: DataRepository, state: GameState, pending: Dicti
 	var foe := BattleParley.best_fighter(state, BattleParley.champions(repo, state, battle, "def" if crown == "att" else "att")) if called == "" else called
 	var margin := int(repo.bal("duel_odds_word_margin_permille"))
 	out.step = String(pending.get("step", "duel"))
-	out.place = MapManors.field_label(repo, state, battle.town, battle.at())
+	out.place = BattleStruggle.name_of(repo, state, battle)
 	out.place_pack = MapCoords.metres_to_pack(repo, battle.at())
 	out.enemy = man_view(repo, state, called) if called != "" else null
 	for choice: String in pending.get("choices", []):
@@ -354,8 +360,7 @@ static func man_view(repo: DataRepository, state: GameState, id: String) -> Batt
 
 static func warrants(state: GameState, id: int) -> Array[BattleOrder]:
 	var out: Array[BattleOrder] = []
-	for token: String in state.battle_orders:
-		var order: BattleOrder = state.battle_orders[token]
+	for order in state.battle_orders:
 		if order.is_of(state, id):
 			out.append(order.clone() as BattleOrder)
 	return out
@@ -398,7 +403,7 @@ static func task_view(repo: DataRepository, state: GameState, code: String) -> T
 			continue
 		var out := TaskView.new()
 		out.battle_id = battle.id
-		out.place = MapManors.field_label(repo, state, battle.town, battle.at())
+		out.place = BattleStruggle.name_of(repo, state, battle)
 		for task: String in repo.battle_behaviors:
 			out.tasks.append(TaskView.Pick.new(task, BattleOrderRule.word(repo, task)))
 		for enemy: String in battle.side("def" if side == "att" else "att").units:
@@ -553,7 +558,7 @@ static func __rings(repo: DataRepository, state: GameState, realm: String) -> Ar
 static func __site(repo: DataRepository, state: GameState, battle: Battle, seen: Array) -> BattleMapView.Site:
 	var site := BattleMapView.Site.new()
 	site.id = battle.id
-	site.place = MapManors.field_label(repo, state, battle.town, battle.at())
+	site.place = BattleStruggle.name_of(repo, state, battle)
 	site.at_pack = MapCoords.metres_to_pack(repo, battle.at())
 	site.units.assign((battle.att.units + battle.def.units).filter(func(code: String) -> bool:
 		return not Units.is_foe(state, code) or DevMode.on or code in seen))
@@ -590,10 +595,10 @@ static func custody_observations(repo: DataRepository, state: GameState, realm: 
 	var batches: Array[PrisonerBatch] = []
 	var observed_day := state.absolute_day()
 	if battle_id < 0:
-		batches.assign(state.prisoner_batches.values())
+		batches.assign(state.prisoner_batches)
 	else:
 		var told: Array[BattleRecord.Custody] = []
-		var record: BattleRecord = state.battle_records.get(str(battle_id))
+		var record := BattleRecord.find(state, battle_id)
 		if record != null and record.holds("custody"):
 			told = record.custody
 			observed_day = record.end_day
@@ -660,7 +665,7 @@ static func prisoner_view(repo: DataRepository, state: GameState, realm: String)
 	# A holder gone from the roster, a militia sent home, is never near the king again: its town tells who has them now.
 	for row: KingReport.CustodyReading in known.values():
 		if row.holder_code == "" or Units.row(repo, row.holder_code, state) != null: continue
-		var batch: PrisonerBatch = state.prisoner_batches[row.id]
+		var batch := PrisonerBatch.find(state, row.id)
 		row.holder_code = batch.holder_code
 		var holder := Units.row(repo, row.holder_code, state)
 		row.holder_label = holder.label if holder != null else Msg.make("battle.prisoner.released")
@@ -674,12 +679,11 @@ static func prisoner_view(repo: DataRepository, state: GameState, realm: String)
 		out.current_count += row.count
 		out.historical_captured += row.historical_count
 		if row.count > 0: out.batches.append(row)
-	for id: String in state.prisoner_proposals:
-		var proposal: PrisonerProposal = state.prisoner_proposals[id]
+	for proposal in state.prisoner_proposals:
 		if realm in proposal.frozen.required_parties:
-			out.proposals.append(__proposal_view(repo, state, proposal, id))
+			out.proposals.append(__proposal_view(repo, state, proposal, proposal.request.id))
 	var next := state.prisoner_proposals.size() + 1
-	while state.prisoner_proposals.has("prisoner-ui:%d" % next): next += 1
+	while PrisonerProposal.find(state, "prisoner-ui:%d" % next) != null: next += 1
 	out.next_proposal_id = "prisoner-ui:%d" % next
 	for code: String in repo.kingdoms:
 		out.realm_labels[code] = repo.realm_named(code)

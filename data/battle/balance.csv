@@ -29,6 +29,9 @@ siege_engine_man_days,300,bombardment (SiegeTactics.bombard): man-days of the pl
 siege_engine_gold,50,"bombardment: gold an engine costs when it is finished, from the crown's treasury (WorldLedger, reason siege engine before <town>) or an AI host's plunder; short of it, the finished work waits"
 siege_engine_crew,20,bombardment: bombard men an engine (a built one or a fit gun of a stationed artillery unit) needs to fire; men short of a full crew idle it
 siege_guns_at_once,10,"bombardment: the guns that find room to fire at a town at once, however many the besiegers bring (SiegeTactics.battery); engines need none of it"
+siege_mine_men_at_once,200,"the mine (SiegeMine): the men who find room to dig at once, however many the besiegers put to it *(tune)*"
+siege_mine_gold,150,"the mine: what one under town walls costs from the first day to the last, paid day by day by its share of the work from the crown's treasury; a day that cannot be paid is not dug. A host pays nothing *(tune)*"
+siege_mine_collapse_dead,40,"the mine: the men who die when it falls in on them, of those at work *(tune)*"
 siege_repair_per_100_men,10,"bombardment: integrity (of 1000) the defenders mend a day per 100 of their fit men, while the works stand above 0, never above 1000; 200 men mend 20 a day, half of one engine's damage on walls"
 siege_engine_wear_days,20,"bombardment: every this many days a built engine fires, one built engine is lost; guns never wear"
 siege_breach_integrity,200,"bombardment: a section is down (the record's breach 1, for good) once integrity falls to this or below; in a town battle the breach counts the works as 0 (BattleStrength town:works)"
@@ -166,3 +169,6 @@ battle_hint_least_permille,500,battle tactics: the least the hint is ever right
 battle_hint_most_permille,850,battle tactics: the most the hint is ever right
 battle_hint_sure_martial,65,battle tactics: martial skill from which the commander sounds certain of his hint
 battle_hint_unsure_martial,35,battle tactics: martial skill under which he only guesses
+battle_struggle_km,30,"battle names and stops (BattleStruggle), first guess: a battle this near one before it with the same foe belongs to its struggle"
+battle_struggle_days,10,"battle names and stops (BattleStruggle), first guess: a struggle goes on while the next battle begins within this many days of the end of one before it"
+battle_stop_odds_permille,400,"battle stops (BattleStruggle): a battle in which the crown's share of the power, as its commander sees it, is this or less stops the clock wherever it is; the foe then has the odds at which a house marches on an enemy (house_engage_odds_permille)"

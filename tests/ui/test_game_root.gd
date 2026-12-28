@@ -953,3 +953,18 @@ func test_the_status_lines_follow_a_change_of_language() -> void:
 	assert_eq(english, "No saved realm found.")
 	assert_eq(title_said, no_save)
 	assert_eq(pause_said, nothing)
+
+
+## The pause menu, where the settings are, says what a model key is for while there is none.
+func test_the_pause_menu_says_once_what_a_key_is_for() -> void:
+	var r := _root()
+	await wait_process_frames(2)
+	r.current_screen.start_requested.emit()
+	await wait_process_frames(2)
+	var note := r.pause_menu().get_node("Panel/Col/KeyNote") as Label
+	r.toggle_pause_menu()
+	assert_true(note.is_visible_in_tree())
+	r.toggle_pause_menu()
+	give_model()
+	r.toggle_pause_menu()
+	assert_false(note.visible, "with one there is nothing to say")

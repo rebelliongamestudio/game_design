@@ -89,6 +89,8 @@ func test_every_term_is_a_name_of_the_game() -> void:
 	for sec in data.manor_card_sections:
 		for key: String in sec.keys:
 			named["fact:" + key] = true
+	for name: String in ["morale", "supplies", "in_hand", "line"]:
+		named["fact:war.folio.label." + name] = true
 	for term: String in data.book_terms:
 		assert_not_null(BookEntry.by_code(data, data.book_terms[term]), term)
 		var code := term.get_slice(":", 1)
@@ -106,9 +108,9 @@ func test_every_term_is_a_name_of_the_game() -> void:
 			"axis":
 				assert_true(code in DevelopmentTier.AXES, term)
 			"tactic":
-				assert_true(data.battle_tactics.has(code), term)
+				assert_true(data.battle_tactics.has(code) or code in AiDoctrine.SIEGE_TACTICS, term)
 			"window":
-				assert_true(code in ["envoys", "champions", "fled"], term)
+				assert_true(code in ["envoys", "champions", "fled", "arms", "siege", "prisoners", "ransom"], term)
 			_:
 				fail_test("%s is of no kind" % term)
 

@@ -406,7 +406,7 @@ func __battle(sizes: PackedStringArray) -> void:
 	__root.battles.orders.hide()
 	var id := view.battles[0].id
 	for day in 60:   # fought to its end, every question answered by its first choice
-		if __session.kernel.state.battle_records.has(str(id)):
+		if BattleRecord.find(__session.kernel.state, id) != null:
 			break
 		var asked: Dictionary = __session.kernel.query(&"pending_decision")
 		if not asked.is_empty():

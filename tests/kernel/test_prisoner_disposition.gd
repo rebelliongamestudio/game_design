@@ -43,7 +43,7 @@ func _add_unit(code: String, realm: String, count: int, identity: String) -> voi
 func _settled(id: String) -> PrisonerProposal.Settlement:
 	var done := PrisonerDisposition.settle(repo, state, id)
 	assert_true(done.is_ok(), str(done.error))
-	return state.prisoner_proposals[id].result
+	return PrisonerProposal.find(state, id).result
 
 func _proposal(id := "ransom52", count := 10) -> Dictionary:
 	return {"id": id, "kind": "ransom", "batches": [{"batch_id": batch_id, "count": count, "wounded_count": 0}],
@@ -58,11 +58,11 @@ func test_a_purse_below_nothing_is_a_purse_with_nothing_in_it() -> void:
 	state.world[_treasury(buyer)] = -0.5
 	var result := PrisonerDisposition.propose(repo, state, _proposal())
 	assert_true(result.is_ok(), str(result.error))
-	assert_eq(state.prisoner_proposals.ransom52.valuation.affordable_gold, 0)
+	assert_eq(PrisonerProposal.find(state, "ransom52").valuation.affordable_gold, 0)
 
 
 func test_settlement_releases_once_to_civilians() -> void:
-	var history := StateRecord.save_table(state.battle_records)
+	var history := StateRecord.save_list(state.battle_records)
 	var people := int(WorldFigures.value_of(repo, state, WorldField.people_path(province, "rural_population")))
 	var available := MilitaryPopulation.available(repo, state, province, "rural_population")
 	_accepted(_proposal())
@@ -78,7 +78,7 @@ func test_settlement_releases_once_to_civilians() -> void:
 	assert_eq(int(WorldFigures.value_of(repo, state, WorldField.people_path(province, "rural_population"))), people)
 	assert_eq(MilitaryRoster.living(state, "source"), 0)
 	assert_eq(MilitaryRoster.living(state, "holder"), 20)
-	assert_eq(StateRecord.save_table(state.battle_records), history)
+	assert_eq(StateRecord.save_list(state.battle_records), history)
 	var before := state.to_dict()
 	assert_eq(_settled("ransom52"), result)
 	assert_eq(state.to_dict(), before)
@@ -151,7 +151,7 @@ func test_release_retains_origin_after_conquest_and_does_not_duplicate_history()
 	proposal.kind = "release"
 	proposal.money = 0
 	proposal.parties.payer = ""
-	var history := StateRecord.save_table(state.battle_records)
+	var history := StateRecord.save_list(state.battle_records)
 	assert_true(PrisonerDisposition.propose(repo, state, proposal).is_ok())
 	MapOwnership.set_owner(repo, state, province, seller, "Origin conquered")
 	var residents := int(WorldFigures.value_of(repo, state, WorldField.people_path(province, "rural_population")))
@@ -160,9 +160,9 @@ func test_release_retains_origin_after_conquest_and_does_not_duplicate_history()
 	assert_eq(state.military_cohorts.source.source_province, province)
 	assert_eq(int(WorldFigures.value_of(repo, state, WorldField.people_path(province, "rural_population"))), residents)
 	assert_eq(PrisonerSystem.held_counts(state, "holder").total(), 0)
-	assert_eq(StateRecord.save_table(state.battle_records), history)
-	assert_eq(state.prisoner_batches[batch_id].initial_count, 60)
-	assert_eq(state.prisoner_batches[batch_id].disposition, "released")
+	assert_eq(StateRecord.save_list(state.battle_records), history)
+	assert_eq(PrisonerBatch.find(state, batch_id).initial_count, 60)
+	assert_eq(PrisonerBatch.find(state, batch_id).disposition, "released")
 
 func test_invalid_shapes_never_create_proposals() -> void:
 	for field: String in ["money", "count", "duplicate", "names", "wounds", "terms", "buyer"]:
@@ -188,21 +188,22 @@ func test_partial_wounds_and_multi_holder_rounding_preserve_captor_credit() -> v
 	_accepted(proposal)
 	var result := _settled(proposal.id)
 	assert_eq(result.released, 8)
-	assert_eq(state.prisoner_batches[batch_id].wounded_subset, 4)
-	assert_eq(state.prisoner_batches[batch_id].nobles, 52)
+	assert_eq(PrisonerBatch.find(state, batch_id).wounded_subset, 4)
+	assert_eq(PrisonerBatch.find(state, batch_id).nobles, 52)
 	assert_eq(result.payments[0].captor_gold, 30)
 	assert_eq(result.payments[0].crown_gold, 71)
 	assert_eq(state.military_cohorts.source.wounded, 0)
-	var older := state.prisoner_batches[batch_id].to_dict()
+	var older := PrisonerBatch.find(state, batch_id).to_dict()
 	older.erase("captor_code")   # An older save predates explicit captor credit.
-	state.prisoner_batches[batch_id] = PrisonerBatch.new()
-	state.prisoner_batches[batch_id].read(older)
+	var read_back := PrisonerBatch.new()
+	read_back.read(older)
+	state.prisoner_batches[state.prisoner_batches.find(PrisonerBatch.find(state, batch_id))] = read_back
 	_add_unit("next_holder", seller, 20, "commoner")
 	assert_true(PrisonerSystem.holder_defeated(repo, state, "holder", ["next_holder"], "transfer").is_ok())
 	proposal = _proposal("after_transfer", 1)
 	_accepted(proposal)
 	_settled(proposal.id)
-	var frozen := state.prisoner_proposals[String(proposal.id)].frozen.batches[batch_id]
+	var frozen := PrisonerProposal.find(state, String(proposal.id)).frozen.batches[batch_id]
 	assert_eq([frozen.captor_code, frozen.holder_code], ["holder", "next_holder"])
 
 func test_multi_holder_gross_is_apportioned_once_and_receiver_overflow_is_atomic() -> void:
@@ -257,7 +258,7 @@ func test_ransom_reference_uses_identity_wealth_and_actual_payment_capacity() ->
 	state.world[_treasury(buyer)] = 100
 	var result := PrisonerDisposition.propose(repo, state, proposal)
 	assert_true(result.is_ok(), str(result.error))
-	var valuation := state.prisoner_proposals["valuation"].valuation
+	var valuation := PrisonerProposal.find(state, "valuation").valuation
 	assert_eq(valuation.asking_gold, 238, "3*(2+50) + 1*(2+80)")
 	assert_eq(valuation.affordable_gold, 100)
 	assert_eq(int(WorldFigures.value_of(repo, state, _treasury(buyer))), 100)

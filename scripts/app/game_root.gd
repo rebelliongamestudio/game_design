@@ -266,6 +266,7 @@ func _land_on_table() -> void:
 func _process(delta: float) -> void:
 	day.refresh_king_map()
 	day.bring_story()
+	battles.bring_decision()
 	if day.time_may_run():
 		session.clock.step(delta, reports.none_waiting, day.on_day_ended)
 
@@ -318,7 +319,7 @@ func _build_pause_menu() -> void:
 	__council_help = GameSettings.menu_button("", __turn_council_help, "CouncilHelp")
 	for b: Button in [__council_help] + game_settings.buttons() + [quit_button()]:
 		col.add_child(b)
-		col.move_child(b, _pause_status.get_index())
+		col.move_child(b, col.get_node("KeyNote").get_index())
 	__dev_tools = load("res://scenes/panels/dev_tools.tscn").instantiate()
 	__dev_tools.event_opened.connect(__hear_opened_event)
 	__dev_tools.ran_on.connect(__leave_the_talk)
@@ -462,6 +463,7 @@ func toggle_pause_menu() -> void:
 	__say_in_pause(Msg.ok())
 	__word_council_help()
 	__offer_save()
+	(_pause_menu.get_node("Panel/Col/KeyNote") as Label).visible = not session.has_model()
 	_pause_menu.visible = not _pause_menu.visible
 	__dev_tools.refresh()
 

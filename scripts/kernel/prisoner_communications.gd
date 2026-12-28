@@ -25,7 +25,7 @@ class Court:
 
 ## Null when there is no such proposal.
 static func projection(state: GameState, id: String) -> Known:
-	var proposal: PrisonerProposal = state.prisoner_proposals.get(id)
+	var proposal := PrisonerProposal.find(state, id)
 	if proposal == null:
 		return null
 	var known := Known.new()
@@ -67,7 +67,7 @@ static func propose(repo: DataRepository, state: GameState, raw: Dictionary) -> 
 ## The crown's own answer to a proposal, which it knows at once.
 static func respond(state: GameState, id: String, realm: String, accepted: bool) -> Answer:
 	var answer := PrisonerDisposition.respond(state, id, realm, accepted)
-	var proposal: PrisonerProposal = state.prisoner_proposals.get(id)
+	var proposal := PrisonerProposal.find(state, id)
 	if answer.is_ok() and proposal.communications != null and proposal.status != "fulfilled" \
 			and proposal.communications.visible_status in ["proposed", "accepted"]:
 		PrisonerProposal.edit_of(state, id).communications.visible_status = proposal.status
@@ -82,7 +82,7 @@ static func fulfill(repo: DataRepository, state: GameState, id: String) -> Priso
 	done.error = __would_settle(repo, state, id).error
 	if not done.is_ok():
 		return done
-	var proposal: PrisonerProposal = state.prisoner_proposals[id]
+	var proposal := PrisonerProposal.find(state, id)
 	var remote: Array[String] = []
 	var word := PrisonerProposal.Fulfillment.new()
 	word.reason = proposal.request.reason
@@ -183,7 +183,7 @@ static func ride(repo: DataRepository, state: GameState, c: Courier, today: int,
 	if not Msg.is_blank(failure) and (c.first() as CourierOrder.Letter).is_homeward():
 		# A lost return leg cannot tell the king the decision or execution result.
 		for order: CourierOrder.Letter in c.orders:
-			if not state.prisoner_proposals.has(order.proposal_id):
+			if PrisonerProposal.find(state, order.proposal_id) == null:
 				continue
 			var letters := PrisonerProposal.edit_of(state, order.proposal_id).communications
 			letters.tell("unconfirmed", Msg.make("prisoner.courier_overdue"))
@@ -245,7 +245,7 @@ static func __decision(repo: DataRepository, state: GameState, proposal: Prisone
 static func __arrive(repo: DataRepository, state: GameState, c: Courier, order: CourierOrder.Letter,
 		failure: Variant) -> CourierOrder.Letter:
 	var id := order.proposal_id
-	if not state.prisoner_proposals.has(id):
+	if PrisonerProposal.find(state, id) == null:
 		return null
 	match order.phase:
 		"offer":

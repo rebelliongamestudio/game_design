@@ -8,7 +8,7 @@ extends RefCounted
 ##   province_<code>       a house seated in a province with no town
 ## A house's seat is its FIRST province by province_id among those
 ## MapManors.house_name_of gives it. The crown resolves through
-## player_setup.house_was, so renaming the royal family keeps its arms.
+## GameState.house_was, so renaming the royal family keeps its arms.
 ##
 ## A NEW MAP NEEDS NO NEW ARMS: which art a key wears is
 ##   1. maps/<id>/arms_bindings.csv, when it pins the key;
@@ -79,7 +79,7 @@ static func seat_province(repo: DataRepository, state: GameState, family: String
 		return ""
 	var name := family
 	if state != null and family == MapManors.crown(state):
-		var was := String(state.player_setup.get("house_was", ""))
+		var was := state.house_was
 		if was != "":
 			name = was
 	return String(_seat_table(repo).get(name, ""))

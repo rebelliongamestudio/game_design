@@ -18,10 +18,10 @@ var martial := 0
 var compassion := 0
 var effects_text := ""
 var reason := ""
-## Of a tunnel under a siege, whose trigger is not built.
+## Of the danger in a siege's mine (SiegeMine):
 var material := ""
-var material_units := 0
-var progress_loss := 0
+var material_units := 0      ## whole gold's worth of it
+var progress_loss := 0       ## per cent of the work done
 var risk_permille := 0
 var risk_text := ""
 

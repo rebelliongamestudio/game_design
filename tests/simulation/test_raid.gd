@@ -36,7 +36,7 @@ func _day(seen: Dictionary) -> void:
 		var token := String(d["token"])
 		var choice := Play.unattended_choice(data, _state(), d)
 		if choice == "":
-			choice = BattleEvents.commander_choice(data, _state(), _state().battle_events[token])
+			choice = BattleEvents.commander_choice(data, _state(), BattleEvent.find(_state(), token))
 		session.run(&"resolve_battle_decision", [token, choice])
 		out = session.run(&"advance_day")
 	assert_eq(String(out.status), "complete", "day %d" % _state().absolute_day())

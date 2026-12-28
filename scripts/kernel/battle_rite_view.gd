@@ -10,7 +10,7 @@ static func asked(repo: DataRepository, state: GameState, battle: Battle, pendin
 	var crown := BattleParley.crown_side(state, battle)
 	var out := DecisionView.Rite.new()
 	out.step = BattleKingsRite.STEP
-	out.place = MapManors.field_label(repo, state, battle.town, battle.at())
+	out.place = BattleStruggle.name_of(repo, state, battle)
 	out.place_pack = MapCoords.metres_to_pack(repo, battle.at())
 	out.king = BattlePresentation.man_view(repo, state, "you")
 	out.enemy = BattlePresentation.man_view(repo, state, BattleEnvoys.speaker(repo, state, battle, BattleParley.other_side(crown)))

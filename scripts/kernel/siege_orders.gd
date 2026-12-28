@@ -37,8 +37,6 @@ static func commander(repo: DataRepository, state: GameState, town: String) -> S
 static func plan_refusal(repo: DataRepository, state: GameState, town: String, alloc: Dictionary) -> Dictionary:
 	if of(repo, state, town) == null:
 		return Msg.make("order.refused.siege_none", {"town": town})
-	if alloc.has(SiegeTactics.MINE):
-		return Msg.make("order.refused.not_built", {"action": SiegeTactics.word(SiegeTactics.MINE)})
 	var why: Variant = SiegeTactics.refusal(alloc, SiegeTactics.pool(repo, state, Siege.of_town(state, town)))
 	return Msg.ok() if Msg.is_blank(why) else why as Dictionary
 
@@ -66,6 +64,8 @@ static func assault_refusal(repo: DataRepository, state: GameState, town: String
 		return Msg.make("order.refused.siege_storm_ordered", {"town": town})
 	if not SiegeStorm.possible(repo, state, rec):
 		return Msg.make("order.refused.siege_no_way_in", {"town": town})
+	if not SiegeStorm.has_food(repo, state, Siege.of_town(state, town)):
+		return Msg.make("order.refused.siege_storm_no_food", {"town": town})
 	return Msg.ok()
 
 

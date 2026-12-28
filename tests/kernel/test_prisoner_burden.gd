@@ -31,7 +31,7 @@ func _hold(commoners: int = 50, nobles: int = 10, wounded: int = 20) -> void:
 	var batch := PrisonerBatch.new()
 	batch.read({"id": "burden", "holder_code": code, "commoners": commoners, "nobles": nobles,
 		"wounded_subset": wounded, "disposition": "held"})
-	state.prisoner_batches = {"burden": batch}
+	state.prisoner_batches = [batch] as Array[PrisonerBatch]
 
 func test_food_weights_count_captive_wounds_once_and_follow_current_holder() -> void:
 	var reg := Units.row(repo, code, state)

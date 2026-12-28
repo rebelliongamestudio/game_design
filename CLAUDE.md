@@ -4,15 +4,17 @@ Text-first, LLM-narrated grand strategy game: rule a kingdom for ~60 years throu
 
 ## Design documents (the source of truth)
 
+`docs/README.md` lists every document by what you need it for.
+
 - `docs/design/PRD.md` — scope of the first playable build and the build order (§6).
 - `docs/design/GAME_RULES.md` — how the game plays as built: time, the king and his couriers, laws, regiments, supply, battles, prisoners, the enemy, sieges and raids, sight and intelligence, development axes, the screens.
 - `docs/design/COUNCIL_SYSTEM.md` — the council: mechanics and formulas.
 - `docs/design/MANOR_SYSTEM.md` — manors, houses, purses, focus, buildings.
-- `docs/design/ECONOMY_SYSTEM.md` — the feudal contract: house purses, dues and the house page (built); summons and pay, loans, diplomacy (design).
+- `docs/design/ECONOMY_SYSTEM.md` — the feudal contract: house purses and dues, summons and pay, loans, diplomacy, an empty treasury.
 - `docs/design/CHAPTER_0.md` + `game_story/chapter_0/` — the prologue's first act as built, which is the tutorial.
 - `docs/design/PROLOGUE_ACTS.md` — the prologue in three acts: the calendar, the beats of Acts II and III, the two waves of the invasion, and what the story needs from the systems.
 - `docs/design/REALM_HISTORY.md` — what happened before the reign, what it left behind, who knows what, and how much of it the prologue shows.
-- `docs/design/BATTLE_PARLEY.md` — the rites before a field battle (envoys, champions, the king's rite); the duel and the envoys are built (`GAME_RULES.md`, "Battles"), the rite is design.
+- `docs/design/BATTLE_PARLEY.md` — the rites before a field battle: envoys, champions, the king's rite.
 - `docs/design/REFERENCE_BOOK.md` — THE BOOKS, the game's own reference: what an entry holds and how one is written.
 - `docs/design/ART_DIRECTION.md` — the project's aesthetic principles; add each new art ruling there.
 - `docs/design/DATA_ARCHITECTURE.md` — the data layers and the schema of `data/` and `GameState`.
@@ -36,7 +38,7 @@ Text-first, LLM-narrated grand strategy game: rule a kingdom for ~60 years throu
 6. **Territory is state.** The map pack ships the starting border; who holds a province, a manor or a town now is game state, so conquest redraws borders, labels and land with no new art.
 7. **A save is one JSON file**: `GameState.to_dict()`, read back bit-exact by `from_dict`. This fixes the on-disk format only. In memory, state may use typed classes, indexes or whatever structure the code needs, as long as `to_dict` / `from_dict` round-trip bit-exact.
 8. **Every order carries a cost**: explicit (gold, grain, population) or hidden (opinion, relationship, attribute), from `data/realm/order_costs.csv`. A typed order is ONE model call returning a narrative and its impacts; the screen prints the narrative, then the ledger lines that actually applied, so an overreaching narrative is visible as such.
-9. **Cost discipline.** Clicked suggestions bypass the model. Low-stakes minister lines use trait-tinted templates with no call. The flagship model is only for rare confrontation and betrayal scenes.
+9. **Cost discipline.** Clicked suggestions bypass the model. Low-stakes minister lines use trait-tinted templates with no call.
 10. **The screen divides by kind.** The LEFT column is FACTS (the realm, the hovered country, whatever is clicked on the map), hidden until something is chosen; the RIGHT is PEOPLE (the council and the record of what was said). The talk is the **audience window** over the map; events and the opening narration stand in it. A map click never displaces the talk.
 11. **The economy is whole gold, rounded once, at the manor.** Provinces and the realm are sums.
 12. **Time flows; there is no End Turn.** A month is 30 days; the clock runs continuously, Space pauses, and an order never starts the clock.

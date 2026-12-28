@@ -1010,9 +1010,9 @@ func __tally() -> Dictionary:
 ## The day's news: battles that ended, towns that changed hands, manors that were plundered.
 func __look() -> void:
 	var s := __state()
-	for id: String in s.battle_records:
-		if not __battles.has(id):
-			__count_battle(id, s.battle_records[id])
+	for record in s.battle_records:
+		if not __battles.has(str(record.battle_id)):
+			__count_battle(str(record.battle_id), record)
 	var held := {}
 	for town: String in s.occupations:
 		if s.occupations[town].from == __realm:

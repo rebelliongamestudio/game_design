@@ -361,7 +361,7 @@ func test_the_letter_knows_a_militia_that_has_stood_down() -> void:
 		assert_eq(by_key["left@999.1." + code]["params"]["unit"], name)
 		if ended:
 			assert_eq(by_key["end@999"]["key"], "letter.battle.battle_end_withdrawn", "the enemy drew off, not we")
-			assert_eq(String(s.battle_records["999"].participants.filter(
+			assert_eq(String(BattleRecord.find(s, 999).participants.filter(
 				func(p: BattleRecord.Participant) -> bool: return p.code == code)[0].label), name)
 		else:
 			var record := BattleReport.snapshot(repo, s, 999)
@@ -487,7 +487,7 @@ func test_prisoners_of_a_militia_pass_to_the_regiment_at_the_town() -> void:
 		var f := _crown_town_with_prisoners()
 		var s: GameState = f.s
 		var code: String = f.code
-		var cohort: String = s.prisoner_batches.values()[0].source_cohort
+		var cohort: String = s.prisoner_batches[0].source_cohort
 		var keeper := String(Play.land_regiments(repo)[0])
 		if beside:
 			Play.place(repo, s, keeper, Play.town_m(repo, f.town), ArmySystem.ORDER_GARRISON)

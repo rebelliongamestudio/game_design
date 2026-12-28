@@ -85,6 +85,63 @@ func test_an_older_save_s_prisoners_are_marked() -> void:
 	assert_eq(SaveLoad.state_hash(GameState.from_dict(read.to_dict())), SaveLoad.state_hash(read))
 
 
+## A save before version 14 kept these lists as tables, each row under its id; three kinds of row did not
+## carry it themselves. It loads as today's save of the same state does.
+func test_an_older_save_s_tables_load_as_lists() -> void:
+	var s := SuiteData.campaign(data, 42)
+	var town: String = TownStores.realm_towns(data, s)[0]
+	for id in [1, 2]:
+		s.battle_events.append(BattleEvent.from_dict({"token": "e%d" % id, "day": id}))
+		s.battle_records.append(BattleRecord.from_dict({"battle_id": id}))
+		s.battle_orders.append(BattleOrder.new(BattleOrder.Request.new("w%d" % id)))
+		s.army_tasks.append(ArmyTask.new("AT%d" % id))
+		var levy := RecruitmentProject.new()
+		levy.request.request_id = "r%d" % id
+		s.recruitment_projects.append(levy)
+		var batch := PrisonerBatch.new()
+		batch.id = "b%d" % id
+		s.prisoner_batches.append(batch)
+		var proposal := PrisonerProposal.new()
+		proposal.request.id = "p%d" % id
+		s.prisoner_proposals.append(proposal)
+		var group := ArmyGroup.new()
+		group.id = str(id)
+		s.army_groups.append(group)
+	s.town_walls.append(TownWall.new(town, 3, 90))
+	s.learning.append(Learning.of(data.learnings["bombard"], 5))
+	s.family_name = "Rex"
+	var now := s.to_dict()
+	var old := now.duplicate(true)
+	old["version"] = 13
+	var id_of := {"battle_events": func(row: Dictionary) -> String: return row["token"],
+		"battle_records": func(row: Dictionary) -> String: return str(int(row["battle_id"])),
+		"battle_orders": func(row: Dictionary) -> String: return row["request"]["id"],
+		"army_tasks": func(row: Dictionary) -> String: return row["id"],
+		"recruitment_projects": func(row: Dictionary) -> String: return row["request"]["request_id"],
+		"prisoner_batches": func(row: Dictionary) -> String: return row["id"],
+		"prisoner_proposals": func(row: Dictionary) -> String: return row["request"]["id"],
+		"army_groups": func(row: Dictionary) -> String: return __take(row, "id"),
+		"town_walls": func(row: Dictionary) -> String: return __take(row, "town"),
+		"learning": func(row: Dictionary) -> String: return "%s:%s" % [__take(row, "axis"), GameState.decode_values(__take(row, "tier"))]}
+	for list: String in id_of:
+		var table := {}
+		for row: Dictionary in old[list]:
+			table[id_of[list].call(row)] = row
+		old[list] = table
+	old["player_setup"] = {"first_name": "Anne", "family_name": __take(old, "family_name"), "house_was": __take(old, "house_was")}
+	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(old))).to_dict()
+	now = GameState.from_dict(JSON.parse_string(JSON.stringify(now))).to_dict()
+	for key: String in now:
+		assert_eq(back[key], now[key], key)
+
+
+## `key` out of `row`, which has it no more.
+func __take(row: Dictionary, key: String) -> Variant:
+	var held: Variant = row[key]
+	row.erase(key)
+	return held
+
+
 ## A record line is a message with whole-number params (the year, the gold):
 ## after a save and a load, through JSON that hands every number back as a
 ## float, the state hashes the same (invariant 7).

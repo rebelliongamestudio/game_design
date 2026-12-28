@@ -46,7 +46,7 @@ func test_raise_a_heavy_regiment() -> void:
 	assert_eq(quote.build_days, 8, "plate takes eight days")
 	var result := actions.execute(req, state)
 	assert_true(result.ok, str(result.to_dict()))
-	var code := state.recruitment_projects["raise-heavy"].quote.unit_code
+	var code := RecruitmentProject.find(state, "raise-heavy").quote.unit_code
 	var engine := TickEngine.new(repo)
 	for day: int in 7:
 		assert_eq(engine.resolve_day(state).status, "complete")

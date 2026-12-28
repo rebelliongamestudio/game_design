@@ -193,13 +193,13 @@ func test_an_ai_siege_plans_by_its_doctrine_each_day() -> void:
 	var first := SiegeTactics.pool(repo, s, id)
 	assert_eq(first, ArmySystem.fit_count(repo, s, cols[0]), "the first column alone")
 	SiegeTactics.day(repo, s, id)
-	assert_eq((s.sieges[id] as Siege).alloc, SiegeTactics.plan(repo.ai_doctrines["main"], first))
+	assert_eq((s.sieges[id] as Siege).alloc, SiegeMine.spare(repo, s, s.sieges[id], SiegeTactics.plan(repo.ai_doctrines["main"], first)))
 	if cols.size() > 1:
 		Play.place(repo, s, cols[1], Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
 		var both := SiegeTactics.pool(repo, s, id)
 		assert_eq(both, first + ArmySystem.fit_count(repo, s, cols[1]), "the arrival adds its men")
 		SiegeTactics.day(repo, s, id)
-		assert_eq((s.sieges[id] as Siege).alloc, SiegeTactics.plan(repo.ai_doctrines["main"], both), "planned afresh")
+		assert_eq((s.sieges[id] as Siege).alloc, SiegeMine.spare(repo, s, s.sieges[id], SiegeTactics.plan(repo.ai_doctrines["main"], both)), "planned afresh")
 	assert_eq((s.sieges[id] as Siege).history.size(), 0, "a fresh plan cuts nothing")
 
 

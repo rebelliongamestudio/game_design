@@ -80,6 +80,7 @@ func show_for(code: String) -> bool:
 
 func __lay(page: SiegePage) -> void:
 	_title.text = __say("ui.war.siege.title", {"town": page.town})
+	BookTerm.mark(_title, session, "window:siege")
 	_stands.text = " ".join(page.stands.map(__words))
 	_riding.text = "\n".join(page.riding.map(__words))
 	_riding.visible = not page.riding.is_empty()
@@ -87,7 +88,9 @@ func __lay(page: SiegePage) -> void:
 		var work := page.works[i]
 		var row := __row(i)
 		row.set_meta("tactic", work.tactic)
-		(row.get_node("Work") as Label).text = __words(work.label)
+		var named := row.get_node("Work") as Label
+		named.text = __words(work.label)
+		BookTerm.mark(named, session, "tactic:" + work.tactic)
 		var men := row.get_node("Men") as SpinBox
 		var given: int = _set.get(work.tactic, work.men)
 		men.set_value_no_signal(mini(given, page.men))   # first, or a lower maximum cuts the figure and tells of it as of the player's hand

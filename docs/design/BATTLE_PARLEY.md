@@ -6,9 +6,9 @@ Every number marked *(tune)* is a starting value for `data/`, not a rule.
 
 ## 1. Why
 
-Today two lines form, stand silent for one day and fight. The notice at contact offers no choice but to go on. The battlefield agreements are settled by law without the player, and heralds are almost never seen.
+Without the rites two lines form, stand silent for a day and fight, and the player can only go on.
 
-The stand-off should be the tense, ceremonious moment before a medieval battle, and a moment the player plays: an enemy with a name speaks, a noble rides out, the king does one thing in front of his men. It ties the battlefield to the council, because the choice of who rides out is a choice about a house, a rival or a friend.
+The stand-off is the tense, ceremonious moment before a medieval battle, and a moment the player plays: an enemy with a name speaks, a noble rides out, the king does one thing in front of his men. It ties the battlefield to the council, because the choice of who rides out is a choice about a house, a rival or a friend.
 
 **Goals**
 - Every large battle opens with something to decide, and the decision can change the battle.

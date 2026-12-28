@@ -97,7 +97,7 @@ func test_a_choice_costs_its_gold_and_the_other_score_and_closes_the_tier() -> v
 	assert_eq(int(s.metrics["treasury"]), 20000 - rule.gold, "its price and no fee")
 	assert_eq(DevelopmentSystem.score(s, player, "chivalry"), chivalry + rule.other_score)
 	assert_eq(s.development_log[-1].reason["key"], "development.reason.learning_chosen")
-	assert_eq(s.learning.keys(), ["renaissance:1"])
+	assert_eq([s.learning.size(), s.learning[0].axis, s.learning[0].tier], [1, "renaissance", 1])
 	for code: String in ["bombard", "masons_school", "printing_house"]:
 		assert_eq(__refusal(code), "order.refused.learning_chosen", code)
 	__reach("chivalry")
@@ -117,7 +117,7 @@ func test_the_outcome_says_what_was_paid_begun_and_lost() -> void:
 func test_it_is_mastered_on_its_day_for_good() -> void:
 	__reach("renaissance")
 	sys.execute(__ask("bombard"), s)
-	var ready := s.learning["renaissance:1"].ready_day()
+	var ready := Learnings.chosen(s, "renaissance", 1).ready_day()
 	assert_eq(ready, s.absolute_day() + repo.learnings["bombard"].days)
 	for i in repo.learnings["bombard"].days:
 		assert_eq(Learning.mastered(s), [] as Array[String])
@@ -135,7 +135,7 @@ func test_it_is_mastered_on_its_day_for_good() -> void:
 ## The engine's day tells it by letter, once.
 func test_the_day_brings_the_letter() -> void:
 	SuiteData.master(repo, s, "knights_oath")
-	s.learning["chivalry:1"].begun += 1
+	Learnings.chosen(s, "chivalry", 1).begun += 1
 	var engine := TickEngine.new(repo)
 	for i in 3:
 		assert_true(engine.advance_day(s) != null)
@@ -209,7 +209,7 @@ func test_the_masons_school_walls_a_town_cheaper_and_sooner() -> void:
 	assert_eq([TownWalls.price(repo, s), TownWalls.days_of_work(repo, s)], [2800, 60])
 	var town := TownWalls.most_exposed(repo, s)
 	assert_true(sys.execute(ActionRequest.make("TOWN_WALL", {"town": town}), s).ok)
-	assert_eq([int(s.metrics["treasury"]), s.town_walls[town].days], [20000 - 2800, 60])
+	assert_eq([int(s.metrics["treasury"]), TownWall.find(s, town).days], [20000 - 2800, 60])
 
 
 func test_the_college_of_arms_raises_every_houses_regard() -> void:
@@ -262,7 +262,7 @@ func test_a_save_keeps_it_and_an_older_one_has_chosen_nothing() -> void:
 	var saved := s.to_dict()
 	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(saved)))
 	assert_eq(JSON.stringify(back.to_dict()), JSON.stringify(saved))
-	assert_eq([back.learning["renaissance:1"].code, back.learning["renaissance:1"].ready_day()],
-		["bombard", s.learning["renaissance:1"].ready_day()])
+	assert_eq([Learnings.chosen(back, "renaissance", 1).code, Learnings.chosen(back, "renaissance", 1).ready_day()],
+		["bombard", Learnings.chosen(s, "renaissance", 1).ready_day()])
 	saved.erase("learning")
 	assert_eq(GameState.from_dict(saved).learning.size(), 0)

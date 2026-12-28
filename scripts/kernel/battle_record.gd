@@ -144,6 +144,10 @@ class Participant:
 	var commander: Variant = ""   ## its commander's name, a message
 	var tactic := ""
 
+	## Whether it was still on the field when the battle ended.
+	func stayed() -> bool:
+		return exit_supplies == null
+
 	func _sometimes() -> Array[String]:
 		return super() + (["fled", "commander", "tactic"] as Array[String])
 
@@ -208,6 +212,35 @@ func _new_part(field: String) -> StateRecord:
 		"hint":
 			return Battle.Hint.new()
 	return super._new_part(field)
+
+
+## The side that kept the field (side_that_kept), "" for neither.
+func kept_by() -> String:
+	if outcome == null:
+		return ""
+	return side_that_kept(rounds, outcome.winner, outcome.why == "withdrawn", participants.filter(func(unit: Participant) -> bool:
+		return unit.stayed()).map(func(unit: Participant) -> String: return unit.side))
+
+
+## The side that kept the field of a battle, "" for neither. No field is lost where no round was fought,
+## whoever its end names the winner. Else it is the winner's, or, where it ended `withdrawn`
+## (BattleSystem's quiet end, which names no winner), the side's with a unit that did not draw off when
+## every unit of the other did: `stood` has the side of each unit that stayed.
+static func side_that_kept(rounds_fought: int, winner: String, withdrawn: bool, stood: Array) -> String:
+	if rounds_fought == 0:
+		return ""
+	if winner != "" or not withdrawn:
+		return winner
+	var standing := Battle.SIDES.filter(func(side: String) -> bool: return side in stood)
+	return String(standing[0]) if standing.size() == 1 else ""
+
+
+## What the battle `id` came to, null while it is not over or when there is none.
+static func find(state: GameState, id: int) -> BattleRecord:
+	for record in state.battle_records:
+		if record.battle_id == id:
+			return record
+	return null
 
 
 static func from_dict(d: Dictionary) -> BattleRecord:

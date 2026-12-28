@@ -113,13 +113,13 @@ func test_the_same_message_reads_in_another_language() -> void:
 ## under one is named by its code, which the data's completeness test below
 ## checks, not by a literal.
 const COMPUTED := ["chronicle.story.", "chronicle.stage.", "chronicle.end.", "ui.book.section.", "ui.book.from.",
-	"army.order.", "army.arm.", "army.morale.", "goods.pool.", "order.limit.", "opinion.stance.", "ideology.axis.", "ideology.quarrel.", "calendar.season.", "letter.label.supply_", "letter.label.conduct_", "letter.supply.", "letter.battle.", "letter.battle.envoys_opening_", "letter.battle.envoys_agreed_", "letter.battle.envoys_parted_",
+	"army.order.", "army.arm.", "army.morale.", "goods.pool.", "order.limit.", "opinion.stance.", "ideology.axis.", "ideology.quarrel.", "calendar.season.", "letter.label.supply_", "letter.label.conduct_", "letter.supply.", "letter.now.leaving_", "letter.battle.", "letter.battle.envoys_opening_", "letter.battle.envoys_agreed_", "letter.battle.envoys_parted_",
 	"battle.envoys.opening.", "battle.envoys.agreed.", "battle.envoys.parted.", "battle.envoys.answer.", "battle.envoys.follows.", "battle.envoys.price.", "battle.rite.answer.", "battle.moved.", "ui.report.stake.",
 	"ui.recruit.status.", "card.store.", "card.field.", "order.tradeoff.", "order.route.", "order.supply.", "ui.war.legend.", "ui.war.pennant.", "ui.war.plan.colour.", "ui.missive.column.", "ui.menu.number.", "ui.speaker.", "ui.scene.", "opinion.tie.type.",
 	"army.terrain.", "battle.outcome.", "battle.phase.", "supply.line.", "development.axis.", "battle.policy.", "battle.warrant_status.", "prisoner.status.", "card.king.travel.", "ui.settings.quality.", "ui.settings.daylight.",
 	"army.strength.", "army.compass.", "map.town_group.", "map.town_type.", "map.town_works.", "map.province_form.", "map.realm_form.", "ui.skill.", "ui.skill_short.",
 	"ui.dossier.tab.", "ui.manors.column.", "intel.wealth.", "aid.occasion.", "ui.talk.opinion_word.", "ui.talk.costs_from.", "hazard.label.",
-	"law.value_", "law.channel_", "law.phrase_", "law.group_", "law.page_", "law.refusal_", "battle.duel.fate.", "battle.duel.worst.", "battle.duel.odds.",
+	"law.does.", "law.figure.", "law.untouched.", "law.value_", "law.channel_", "law.phrase_", "law.group_", "law.page_", "law.refusal_", "battle.duel.fate.", "battle.duel.worst.", "battle.duel.odds.",
 	"news.siege.", "revolt.reason.", "revolt.way.", "letter.text.revolt_", "battle.tactic.name.", "battle.tactic.about.", "battle.tactic.foe.", "ui.battle.tactics.",
 	"siege.tactic.", "siege.role.", "dev.mode.", "dev.kept_home.", "council.vacancy.", "story.seat.",
 	"ui.learning.says.", "ui.learning.lawless."]
@@ -597,19 +597,6 @@ func test_no_line_names_a_kingdom() -> void:
 			assert_false(name != "" and String(table[k]).to_lower().contains(name), "%s names %s" % [k, kingdom.label])
 
 
-## The laws screen's summaries, word for word.
-func test_law_effect_summaries_read_as_before() -> void:
-	var said := func(law: String, value: String) -> String:
-		return " · ".join(Words.each(repo, state, LawEffects.summary(repo, law, value)))
-	assert_eq(said.call("plunder", "allow"),
-		"Morale +2 · Contentment −0.4/month · Church −0.2/month · Legitimacy −0.1/month · A standing order")
-	assert_eq(said.call("plunder", "forbid"), "")
-	assert_eq(said.call("register_prisoners", "on"),
-		"Treasury −2/month per 1,000 men · Legitimacy +0.1/month · A standing order")
-	assert_eq(said.call("truce_days", "on"), "Church +0.3/month · Pace −50‰ · Chivalry +1/month")
-	assert_eq(said.call("justice_severity", "4"), "Unrest −2 per point, once · Contentment −2 per point, once")
-
-
 ## A law at a value: the table's own phrase, else one built from its label.
 func test_law_phrases_and_values() -> void:
 	assert_eq(Words.law_phrase(repo, "ransom", "ransom"), "ransom captives")
@@ -652,8 +639,8 @@ func test_states_axes_months_and_law_values_are_words() -> void:
 ## Figures in tenths, plurals and lists.
 func test_figures_plurals_and_lists() -> void:
 	var r := func(key: String, p: Dictionary) -> String: return Words.text(repo, state, Msg.make(key, p))
-	assert_eq(r.call("law.effect.monthly", {"channel": "peasant_contentment", "amount_figure_tenths": -4}), "Contentment −0.4/month")
-	assert_eq(r.call("law.effect.mark", {"channel": "morale_mark", "amount_figure_tenths": 20}), "Morale +2")
+	assert_eq(r.call("law.amount", {"amount_figure_tenths": -4}), "−0.4")
+	assert_eq(r.call("law.amount", {"amount_figure_tenths": 20}), "+2")
 	assert_eq(r.call("law.reason.flat", {"law_phrase": "ransom:ransom", "channel": "treasury", "amount_tenths": 20, "why": "fees"}),
 		"ransom captives: treasury +2.0 (fees)")
 	assert_eq(r.call("words.days", {"n": 1}), "1 day")

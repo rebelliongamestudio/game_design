@@ -74,9 +74,8 @@ func test_a_second_order_waits_for_the_answer_to_the_first() -> void:
 	assert_eq(_say("And the gate.").error, Msg.make("ui.court.busy"))
 
 
-## Without a key nobody reads what he types: the line is closed and says so beforehand, and a card
-## has no Ask.
-func test_without_a_model_the_line_says_so_beforehand() -> void:
+## Without a key nobody reads what he types: there is no line to write on, and a card has no Ask.
+func test_without_a_model_there_is_no_line_to_write_on() -> void:
 	session.run(&"start_campaign", [42])   # the reign takes the fake away, and the suite has no key
 	assert_false(session.has_model())
 	for scene: String in ["court", "conversation"]:
@@ -86,9 +85,8 @@ func test_without_a_model_the_line_says_so_beforehand() -> void:
 			(screen as ConversationScene).start([ConversationBeats.OfMinister.of("char_chancellor", "My lord.")] as Array[ConversationBeats.Beat], TickReport.new())
 		await wait_process_frames(2)
 		var line: LineEdit = (screen as ConversationScene).text_box() if screen is ConversationScene else (screen as CourtScreen).free_text
-		assert_false(line.editable, scene)
-		assert_false(screen.is_occupied(), scene + ": a closed line is no order under way, and holds nothing back")
-		assert_eq(line.placeholder_text, Words.say(session.kernel.data, null, "ui.court.no_model"), scene)
+		assert_false(line.visible and line.get_parent_control().visible, scene)
+		assert_false(screen.is_occupied(), scene + ": a line that is not there is no order under way, and holds nothing back")
 		screen.detail_panel().show_target(MapTarget.burg(session.kernel.data.capital_of(session.kernel.data.resolve_realm("player_realm")).code))
 		assert_false(screen.detail_panel().ask_button().visible, scene)
 		screen.queue_free()

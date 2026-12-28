@@ -82,7 +82,8 @@ func test_deserters_and_plunder_gather_apart_from_supplies() -> void:
 		"Plunder: %s and %s" % [_label(2), _province()], "Supplies: %s" % _label(0)])
 	assert_eq(s.missives.map(func(m: Missive) -> int: return m.facts.size()), [2, 2, 1])
 	assert_eq(s.missives[0].column, "credible", "the Marshal's word, not a count")
-	assert_eq(MissiveBoard.orders_of(repo, s, s.missives[0]), [], "a supply order is no answer to deserters")
+	assert_false(MissiveBoard.orders_of(repo, s, s.missives[0]).any(func(o: OrderOffer) -> bool:
+		return o.request.action_code.begins_with("SUPPLY_")), "their towns feed them")
 
 
 func test_mass_desertion_and_havoc_write_at_once() -> void:
@@ -166,3 +167,151 @@ func test_a_hungry_regiment_in_the_field_is_offered_a_town_that_feeds_it() -> vo
 	SupplyLine.edit_of(s, code).state = SupplyLines.FLOWING
 	offered = MissiveBoard.orders_of(repo, s, s.missives[0])
 	assert_eq(int(offered[0].request.params["rate"]), 1200, "more from the town that feeds it")
+
+
+## Puts regiment `i` in the field beside its town, off every line, with `days` of food.
+func _in_field(i: int, days := 0) -> void:
+	var code: String = codes[i]
+	var entry := Regiment.edit_of(s, code)
+	entry.camp_town = ""
+	@warning_ignore("integer_division")  # a day's food, whole
+	entry.supplies = ArmyStores.supply_use(repo, Units.row(repo, code, s), s) * days / Calendar.DAYS_PER_TICK + (1 if days > 0 else 0)
+	s.supply_lines.erase(code)
+	assert_eq(SupplyLines.home_town(repo, s, code), "")
+
+
+## The lines of `m` for today: `now_` a regiment's numbers, `today_` what is wrong and what helps.
+func _now(m: Missive, key := "now_") -> Array:
+	return MissiveBoard.facts_of(repo, s, m).filter(func(f: Missive.Fact) -> bool: return f.key.begins_with(key)) \
+		.map(func(f: Missive.Fact) -> String: return Words.fact_line(repo, s, f))
+
+
+func _stores(days: int) -> void:
+	for town: String in towns:
+		s.town_stock[town] = TownStock.new(100000 if days > 0 else 0, 0, 0)
+	TownStores.sync_metrics(repo, s)
+
+
+func test_each_hungry_regiment_has_a_line_and_one_order_feeds_them() -> void:
+	_stores(100)
+	for i in 5:
+		_in_field(i, 2 if i == 0 else 0)
+	ArmyLetters.file(repo, s, range(5).map(func(i: int) -> Dictionary: return _event("empty", i)))
+	var said := _now(s.missives[0])
+	assert_eq(said.size(), 5)
+	for i in 5:
+		assert_string_starts_with(said[i], "%s: %d men, " % [_label(i), ArmySystem.fit_count(repo, s, codes[i])])
+	for wrong: String in _now(s.missives[0], "today_"):
+		assert_string_contains(wrong, "No town supplies them. ")
+		assert_string_contains(wrong, " can feed them for ")
+	assert_string_contains(said[0], "with food for 2 days")
+	assert_string_contains(said[1], "no food left")
+	var offers := MissiveBoard.orders_of(repo, s, s.missives[0])
+	var sent: Array = []
+	for offer in offers:
+		assert_eq(offer.request.action_code, SupplyRelief.ORDER)
+		assert_true(offer.allowed(), Words.text(repo, s, offer.error))
+		sent.append_array(offer.request.params["regiments"])
+	sent.sort()
+	assert_eq(sent, codes.slice(0, 5), "an order for each")
+	for offer in offers:
+		assert_true(ActionSystem.new(repo).execute(offer.request, s).ok)
+	assert_eq(MissiveBoard.orders_of(repo, s, s.missives[0]), [])
+	assert_string_contains(_now(s.missives[0], "today_")[0], "is still on its way")
+
+
+func test_a_regiment_no_town_can_feed_is_called_back() -> void:
+	_stores(0)
+	var refuge: String = towns.back()
+	s.town_stock[refuge] = TownStock.new(1, 0, 0)
+	_in_field(0)
+	ArmyLetters.file(repo, s, [_event("empty")])
+	var offers := MissiveBoard.orders_of(repo, s, s.missives[0])
+	assert_eq(offers.map(func(o: OrderOffer) -> String: return o.request.action_code), ["ARMY_MARCH"])
+	assert_true(offers[0].allowed(), Words.text(repo, s, offers[0].error))
+	assert_eq(Words.text(repo, s, offers[0].label), "Call %s back to %s" % [_label(0), repo.burgs[refuge].label])
+	assert_string_contains(_now(s.missives[0], "today_")[0], "Called back to %s" % repo.burgs[refuge].label)
+
+
+func test_deserters_are_counted_with_the_cause() -> void:
+	_stores(100)
+	_in_field(0)
+	Regiment.edit_of(s, codes[0]).morale = 5
+	Regiment.edit_of(s, codes[0]).desertion.deserters = 38
+	Regiment.edit_of(s, codes[0]).house_service.owed_months = 2
+	ArmyLetters.file(repo, s, [_event("deserting")])
+	assert_string_contains(_now(s.missives[0])[0], "Deserted so far: 38.")
+	assert_string_starts_with(_now(s.missives[0], "today_")[0], "Today: More will go: their morale is down to 5, they have nothing to eat and they have had no full pay for 2 months.")
+	assert_eq(MissiveBoard.orders_of(repo, s, s.missives[0]).map(func(o: OrderOffer) -> String: return o.request.action_code),
+		[SupplyRelief.ORDER, "LAW_SET"])
+	Regiment.edit_of(s, codes[0]).morale = 80
+	Regiment.edit_of(s, codes[0]).house_service.owed_months = 0
+	Regiment.edit_of(s, codes[0]).supplies = 100000
+	assert_string_contains(_now(s.missives[0], "today_")[0], "No more are leaving.")
+
+
+## The decree in the letter is the order of the laws page: its price told and paid, its refusals the same.
+func test_the_decree_to_hang_costs_and_is_refused_as_any_other() -> void:
+	_stores(100)
+	_in_field(0)
+	Regiment.edit_of(s, codes[0]).morale = 5
+	ArmyLetters.file(repo, s, [_event("deserting")])
+	var quote := LawDecrees.preview(repo, s, ArmyPlight.LAW, ArmyPlight.HARSHEST)
+	var price := quote.gold + quote.fee
+	assert_gt(price, 0)
+	s.metrics["treasury"] = price - 1
+	var poor := _decree()
+	assert_false(poor.allowed(), "no gold for it")
+	assert_eq(poor.error, LawDecrees.refusal(repo, s, ArmyPlight.LAW, ArmyPlight.HARSHEST))
+	s.metrics["treasury"] = price + 100
+	var decree := _decree()
+	assert_true(decree.allowed(), Words.text(repo, s, decree.error))
+	assert_string_contains(Words.text(repo, s, decree.hint), "%d gold in all" % price)
+	assert_true(ActionSystem.new(repo).execute(decree.request, s).ok)
+	assert_eq(int(s.metrics["treasury"]), 100, "it pays what it said")
+	assert_eq(LawSystem.decreed(repo, s, ArmyPlight.LAW), ArmyPlight.HARSHEST)
+	assert_null(_decree(), "it is the law already")
+	s.law_decree.erase(ArmyPlight.LAW)
+	LawSystem.mirror(s, ArmyPlight.LAW, "fine")
+	assert_eq(_decree().error["key"], "order.refused.law_cooldown", "changed too lately")
+
+
+func _decree() -> OrderOffer:
+	for offer in MissiveBoard.orders_of(repo, s, s.missives[0]):
+		if offer.request.action_code == "LAW_SET":
+			return offer
+	return null
+
+
+func test_what_is_true_of_all_is_said_once() -> void:
+	_stores(100)
+	for i in 3:
+		_in_field(i)
+		Regiment.edit_of(s, codes[i]).morale = 60 + i
+	ArmyLetters.file(repo, s, range(3).map(func(i: int) -> Dictionary: return _event("deserting", i)))
+	assert_eq(_now(s.missives[0], "today_").size(), 1, "their morale differs, but it drives nobody away")
+	assert_eq(_now(s.missives[0]).size(), 3)
+
+
+## An old letter offers nothing for a regiment that is gone.
+func test_a_regiment_that_is_no_more() -> void:
+	_stores(100)
+	_in_field(0)
+	ArmyLetters.file(repo, s, [_event("empty"), _event("deserting")])
+	s.regiments.erase(codes[0])
+	for m in s.missives:
+		assert_eq(_now(m), ["%s: This regiment is no more." % _label(0)])
+		assert_eq(MissiveBoard.orders_of(repo, s, m), [])
+
+
+func test_plunder_and_havoc_of_one_day_are_one_letter() -> void:
+	ArmyLetters.file(repo, s, [_event("forage_unlawful", 0), _event("forage_havoc", 0), _event("forage_unlawful", 1)])
+	assert_eq(_titles(), ["Havoc: %s" % _province(), "Plunder: %s" % _label(1)])
+	assert_eq(s.missives[0].facts.size(), 2)
+
+
+func test_the_order_for_the_unfed_refuses_one_that_is_fed() -> void:
+	_in_field(0)
+	s.supply_lines[codes[0]] = SupplyLines.new_record(towns[0], 1000, 0)
+	var request := ActionRequest.make(SupplyRelief.ORDER, {"from": "", "town": towns[0], "regiments": [codes[0]]})
+	assert_eq(ActionSystem.new(repo).validate(request, s)["key"], "order.refused.is_fed")

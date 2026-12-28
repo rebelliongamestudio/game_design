@@ -187,7 +187,7 @@ static func order_said(repo: DataRepository, state: GameState, order: CourierOrd
 			return Msg.make("letter.order.siege_plan", {"town": (order as CourierOrder.SiegePlan).town})
 		"ARMY_TASK":
 			var warrant := order as CourierOrder.AreaWarrant
-			var task := ArmyTasks.task_of(state, warrant.army_task_id)
+			var task := ArmyTask.find(state, warrant.army_task_id)
 			var given := task.numbered(warrant.task_revision) if task != null else null
 			if given != null:
 				return ArmyTasks.reached_words(repo, given, warrant.task_revision)

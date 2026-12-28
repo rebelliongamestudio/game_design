@@ -96,6 +96,24 @@ func add(lines: Array[Change.OfMetric]) -> void:
 	effects.append_array(lines)
 
 
+## By how much the order moved each person's opinion of the king, all its lines together: id -> points.
+func judged() -> Dictionary[String, float]:
+	var sums: Dictionary[String, float] = {}
+	for change in opinions():
+		sums[change.character_id] = sums.get(change.character_id, 0.0) + change.delta
+	return sums
+
+
+## Every line that moved somebody's opinion of the king: the order's own, then what the council thinks.
+func opinions() -> Array[Change.OfOpinion]:
+	var lines: Array[Change.OfOpinion] = []
+	for effect: Effect in effects + (drift as Array):
+		var change := effect as Change.OfOpinion
+		if change != null and change.to == "":
+			lines.append(change)
+	return lines
+
+
 ## What moved under one metric.
 func under(metric: String) -> Array[Change.OfMetric]:
 	var lines: Array[Change.OfMetric] = []
