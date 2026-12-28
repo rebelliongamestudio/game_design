@@ -6044,6 +6044,21 @@ msgstr "派他们去打步兵。人手里拿得动的家伙，要劈开盾墙，
 msgid "data.book.axemen.title"
 msgstr "斧兵"
 
+msgid "data.book.bombard.history"
+msgstr "1460 年，苏格兰国王詹姆斯二世围攻罗克斯堡城堡，一门炮炸了膛，把他炸死了。"
+
+msgid "data.book.bombard.lines"
+msgstr "同时能对一座城开火的炮：{guns} 门|办成要 {gold} 金、{wait_as_months}|骑士风尚 {other_signed}"
+
+msgid "data.book.bombard.quote"
+msgstr "书记官问，能不能放进屋里。我们先带他看了门，再带他看了炮。"
+
+msgid "data.book.bombard.rule"
+msgstr "你的炮要轰得开城墙，得先掌握它。军中也许早就有炮，野战照旧能打。可是摆到城下，王国没掌握这门本事之前，伤不了城防一分。断粮、攻城器械和梯子，从来用不着它。"
+
+msgid "data.book.bombard.title"
+msgstr "射石炮"
+
 msgid "data.book.breaking.quote"
 msgstr "你去问，个个都说自己是最后一个跑的。我大概是第九个。"
 
@@ -6110,6 +6125,15 @@ msgstr "每座庄园只专一样，能专什么，由地说了算。你自己的
 msgid "data.book.chief_good.title"
 msgstr "主要物产"
 
+msgid "data.book.chivalry.lines"
+msgstr "骑士团：每月 {orders_signed}，比武大会：{lists_signed}，重骑征召：{levy_signed}|饶降、赎金、休战日、使节不可侵犯：各 {mercy_signed}|到 {at} 以后，每月国库 {gold_signed}，教会 {church_signed}，民心 {villages_figure_tenths}|到 {at} 以后，骑兵和步兵 {knights_figure_tenths}%，弓兵和火炮 {bows_figure_tenths}%"
+
+msgid "data.book.chivalry.rule"
+msgstr "你的王国守骑士规矩守得有多紧。军中的法律每个月推着它走，它自己每个月也会退回去一点，直到退回起点。头一次到 {at} 时，你从三样里选一样让王国掌握：夹枪冲锋、纹章院、骑士誓约。教会和村里人都看得惯这样的王国。骑兵和步兵稍微能打一些，弓兵和火炮稍差一些。再往上走很远，骑士的规矩就连你也一起管了。"
+
+msgid "data.book.chivalry.title"
+msgstr "骑士风尚"
+
 msgid "data.book.church_policy.lines"
 msgstr "捐赠：国库 {given_signed}，教会 {thanks_signed}|什一税：国库 {taken_signed}，教会 {grudge_signed}"
 
@@ -6133,6 +6157,36 @@ msgstr "步兵盾挨着盾，站住了等。最难打垮，也最少伤人，要
 
 msgid "data.book.closed_up.title"
 msgstr "龟缩防御"
+
+msgid "data.book.college_of_arms.history"
+msgstr "1484 年，理查三世给了英格兰的纹章官一张特许状，还在伦敦给了他们一所房子放书册。下一位国王亨利七世，把那所房子送给了自己的母亲。"
+
+msgid "data.book.college_of_arms.lines"
+msgstr "各家族对王室的态度：{regard_signed}，长久有效|办成要 {gold} 金、{wait_as_months}|文艺复兴 {other_signed}"
+
+msgid "data.book.college_of_arms.quote"
+msgstr "送来两面盾，画的是同一只鸟。其中一位老爷如今说，他那只是鹤。两面都是我画的，那不是鹤。"
+
+msgid "data.book.college_of_arms.rule"
+msgstr "王室养着的一班纹章官，把每个家族的姓名和盾徽一一记下来。各家因此更看得起你，而且一直如此。喜欢你的家族，扣下的贡赋少，你召集时派来的人也多。"
+
+msgid "data.book.college_of_arms.title"
+msgstr "纹章院"
+
+msgid "data.book.couched_lance.history"
+msgstr "拜占庭的公主安娜·科穆宁娜写过：骑在马上的法兰克人能把巴比伦的城墙撞出一个洞；一下了马，谁都能拿他取乐。"
+
+msgid "data.book.couched_lance.lines"
+msgstr "被冲锋撞上的部队，损失 {harder_signed}%|办成要 {gold} 金、{wait_as_months}|文艺复兴 {other_signed}"
+
+msgid "data.book.couched_lance.quote"
+msgstr "他们叫我把枪夹在胳膊底下，别的交给马。马站住了。"
+
+msgid "data.book.couched_lance.rule"
+msgstr "把骑枪紧紧夹在腋下，整匹马的分量都压在枪尖上。骑兵冲锋时，被撞上的人损失更重。只有冲的那一下管用：两边绞在一起以后，它就不起作用了；攻城时也没有人冲锋。"
+
+msgid "data.book.couched_lance.title"
+msgstr "夹枪冲锋"
 
 msgid "data.book.crown_manors.lines"
 msgstr "修了路：税 {road_signed}%|卖回给原来的家族：值价的 {sold}%"
@@ -6263,6 +6317,21 @@ msgstr "挡骑兵最好的兵。骑兵撞上来时，守得住，也还得了手
 msgid "data.book.infantry.title"
 msgstr "步兵"
 
+msgid "data.book.knights_oath.history"
+msgstr "编年史家傅华萨说，14 世纪法国有个星辰骑士团，团里的骑士发誓，打仗时后退绝不超过四阿庞，没过多久就有九十多人为此送了命。不过传下来的团规里，找不到这一条。"
+
+msgid "data.book.knights_oath.lines"
+msgstr "部队溃逃的那条士气线，比原来低 {lower} 点|办成要 {gold} 金、{wait_as_months}|文艺复兴 {other_signed}"
+
+msgid "data.book.knights_oath.quote"
+msgstr "我们都发了誓。后来有人问，战场到哪儿算完，没人知道。"
+
+msgid "data.book.knights_oath.rule"
+msgstr "你的骑士在王座前立誓，绝不离开战场，身边的兵也就跟着留下。王国的每支部队，不论骑马步行，士气低到从前早就跑了的地步，现在还会接着打。只是士气该掉多快，还是掉多快。"
+
+msgid "data.book.knights_oath.title"
+msgstr "骑士誓约"
+
 msgid "data.book.manor.lines"
 msgstr "能盖的房子：{slots} 座，有城镇的再多 {extra} 座"
 
@@ -6274,6 +6343,21 @@ msgstr "最小的一块地。有人住，交税，出一样主要物产，而且
 
 msgid "data.book.manor.title"
 msgstr "庄园"
+
+msgid "data.book.masons_school.history"
+msgstr "1459 年，德意志各地的石匠在雷根斯堡开会，写下了行规。其中一条是：没当满学徒的人，谁也不许教他。"
+
+msgid "data.book.masons_school.lines"
+msgstr "筑一座城墙：金 {gold_less_signed}%，工期 {days_less_signed} 天|办成要 {gold} 金、{wait_as_months}|骑士风尚 {other_signed}"
+
+msgid "data.book.masons_school.quote"
+msgstr "石匠问，墙砌在哪儿。院长拿手一指。他们请他再指一遍。"
+
+msgid "data.book.masons_school.rule"
+msgstr "王室自己的石匠，聚在一处教出来。给没有城墙的镇子筑墙，花钱少，完工也早。已经立着的城墙，它帮不上忙。"
+
+msgid "data.book.masons_school.title"
+msgstr "石匠学堂"
 
 msgid "data.book.militia.lines"
 msgstr "对步兵：攻 {foot_attack_signed}%，守 {foot_defence_signed}%|守城墙：{walls_signed}%"
@@ -6344,6 +6428,21 @@ msgstr "一条军中法令，管的是军队能不能在敌人的地里就地找
 msgid "data.book.plunder.title"
 msgstr "掠夺"
 
+msgid "data.book.printing_house.history"
+msgstr "1492 年，德意志的修道院院长约翰内斯·特里特米乌斯写了一本书，叫修士们继续用手抄书，说印出来的书永远比不上。1494 年，这本书印了出来。"
+
+msgid "data.book.printing_house.lines"
+msgstr "每月：正统性 {name_figure_tenths}，教会 {church_figure_tenths}|办成要 {gold} 金、{wait_as_months}|骑士风尚 {other_signed}"
+
+msgid "data.book.printing_house.quote"
+msgstr "印坊主说，那个字是伙计排错的。伙计不识字。两人都罚。"
+
+msgid "data.book.printing_house.rule"
+msgstr "一台印书机，把同一页纸送到每一座城，上面写着你的话。你的正统性逐月见长。印书坊也印教会不想让人读到的东西，这笔账，教会同样每个月都记在你头上。"
+
+msgid "data.book.printing_house.title"
+msgstr "印书坊"
+
 msgid "data.book.quarter.lines"
 msgstr "饶，全军照办时：正统性每月 {give_legitimacy_figure_tenths}，教会每月 {give_church_figure_tenths}|不饶，全军照办时：正统性每月 {refuse_legitimacy_figure_tenths}|不饶：照办的部队士气 {refuse_morale_signed}"
 
@@ -6376,6 +6475,18 @@ msgstr "一条军中法令，管的是抓来的俘虏怎么办。按老规矩，
 
 msgid "data.book.ransom.title"
 msgstr "赎金"
+
+msgid "data.book.renaissance.lines"
+msgstr "赞助学者：每月 {scholars_signed}，赞助宫廷：{court_signed}|行会特许状：{charter_signed}，宽容敕令：{edict_signed}，军械库造射石炮：{arsenal_signed}|到 {at} 以后，每月国库 {gold_signed}，教会 {church_signed}，民心 {villages_figure_tenths}|到 {at} 以后，火炮 {guns_figure_tenths}%"
+
+msgid "data.book.renaissance.quote"
+msgstr "学者一名：房一间，蜡烛一支，面包。他还要第二间房，放书。"
+
+msgid "data.book.renaissance.rule"
+msgstr "你的王国在学问、手艺和火炮这条路上走了多远。你的法律每个月推着它走，它自己每个月也会退回去一点，直到退回起点。头一次到 {at} 时，你从三样里选一样让王国掌握：射石炮、石匠学堂、印书坊。走到这一步的王国，进账多些，炮打得好些，教会和村里人却没那么喜欢它。"
+
+msgid "data.book.renaissance.title"
+msgstr "文艺复兴"
 
 msgid "data.book.seals.history"
 msgstr "圣奥尔本斯修道院的院长下葬那天，他的大印要拿到祭坛前，当着众人用锤子敲碎。1479 年阿拉贡国王胡安二世下葬时，他的一枚印也是这样敲碎的。"
@@ -24820,6 +24931,9 @@ msgstr "旧时风物"
 
 msgid "ui.book.section.laws"
 msgstr "法律"
+
+msgid "ui.book.section.learning"
+msgstr "技艺"
 
 msgid "ui.book.section.manor"
 msgstr "庄园"

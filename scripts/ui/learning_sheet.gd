@@ -45,7 +45,7 @@ func _ready() -> void:
 func show_thing(repo: DataRepository, rule: LearningRule, now: Stand, held: bool, below: String) -> void:
 	__stand = now
 	__held = held
-	%Picture.texture = UiPalette.load_art("res://assets/2D/icons/learning/%s.png" % rule.code)
+	%Picture.texture = picture_of(rule.code)
 	%Name.text = LearningWords.named(repo, rule)
 	%Says.text = LearningWords.says(repo, rule)
 	%Harms.text = LearningWords.harms(repo, rule)
@@ -65,6 +65,15 @@ func show_thing(repo: DataRepository, rule: LearningRule, now: Stand, held: bool
 
 func stand() -> Stand:
 	return __stand
+
+
+## The thing's name on the sheet, which can lead to THE BOOKS (LearningScreen, BookTerm).
+func name_label() -> Label:
+	return %Name
+
+
+static func picture_of(code: String) -> Texture2D:
+	return UiPalette.load_art("res://assets/2D/icons/learning/%s.png" % code)
 
 
 func _draw() -> void:

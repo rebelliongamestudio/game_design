@@ -6309,6 +6309,21 @@ msgstr "Send them at foot. Nothing else a man can carry opens a shield wall like
 msgid "data.book.axemen.title"
 msgstr "Axemen"
 
+msgid "data.book.bombard.history"
+msgstr "James II of Scotland was besieging Roxburgh Castle in 1460 when a cannon burst and killed him."
+
+msgid "data.book.bombard.lines"
+msgstr "Guns that find room to fire at one town: {guns}|To master it: {gold} gold, done in {wait_as_months}|Chivalry {other_signed}"
+
+msgid "data.book.bombard.quote"
+msgstr "The clerk asked whether it could be kept indoors. We showed him the door first, and then we showed him the gun."
+
+msgid "data.book.bombard.rule"
+msgstr "What your guns need before they can break walls. Your army may have guns already, and in the field they fight as they always did. Set before a town they do its works no harm, until your realm has mastered this. Hunger, siege engines and ladders never needed it."
+
+msgid "data.book.bombard.title"
+msgstr "The bombard"
+
 msgid "data.book.breaking.quote"
 msgstr "Ask anybody and he was the last to run. I was about the ninth."
 
@@ -6375,6 +6390,15 @@ msgstr "Each manor works at one thing, and the land decides what it can be. You 
 msgid "data.book.chief_good.title"
 msgstr "A manor's chief good"
 
+msgid "data.book.chivalry.lines"
+msgstr "Sworn orders: {orders_signed} a month, tournaments: {lists_signed}, the heavy levy: {levy_signed}|Quarter, ransom, truce days and safe envoys: {mercy_signed} each|From {at} on, every month: treasury {gold_signed}, the Church {church_signed}, contentment {villages_figure_tenths}|From {at} on: cavalry and infantry {knights_figure_tenths}%, archers and guns {bows_figure_tenths}%"
+
+msgid "data.book.chivalry.rule"
+msgstr "How closely your realm keeps to the knights' way. The laws of the camp move the score every month, and a little of it fades by itself, back toward where it began. The first time it reaches {at}, you choose one of three things for your realm to master: the couched lance, the college of arms or the knights' oath. The Church and the villages approve of such a realm. Its horse and foot fight a little better, its archers and guns a little worse. Climb much higher, and the knights' customs bind you too."
+
+msgid "data.book.chivalry.title"
+msgstr "Chivalry"
+
 msgid "data.book.church_policy.lines"
 msgstr "Endow: treasury {given_signed}, the Church {thanks_signed}|Tithe: treasury {taken_signed}, the Church {grudge_signed}"
 
@@ -6398,6 +6422,36 @@ msgstr "Foot stand shield to shield and wait. They are the hardest to break and 
 
 msgid "data.book.closed_up.title"
 msgstr "Closing up"
+
+msgid "data.book.college_of_arms.history"
+msgstr "Richard III gave the English heralds a charter in 1484, and a house in London to keep their books in. The next king, Henry VII, gave the house to his mother."
+
+msgid "data.book.college_of_arms.lines"
+msgstr "Every house's regard for the crown: {regard_signed}, for good|To master it: {gold} gold, done in {wait_as_months}|Renaissance {other_signed}"
+
+msgid "data.book.college_of_arms.quote"
+msgstr "Two shields came in with the same bird. One of the gentlemen now says that his is a stork. I painted them both, and it is not a stork."
+
+msgid "data.book.college_of_arms.rule"
+msgstr "Heralds in the crown's pay, who write down the name and the shield of every house. Every house thinks better of you for it, and goes on doing so. A house that likes you keeps back less of its dues, and sends more men when you summon them."
+
+msgid "data.book.college_of_arms.title"
+msgstr "The college of arms"
+
+msgid "data.book.couched_lance.history"
+msgstr "Anna Komnene, the daughter of a Byzantine emperor, wrote that a Frank on horseback would make a hole in the walls of Babylon, and that once he was off his horse anybody could make sport of him."
+
+msgid "data.book.couched_lance.lines"
+msgstr "What a charge costs the men it strikes: {harder_signed}%|To master it: {gold} gold, done in {wait_as_months}|Renaissance {other_signed}"
+
+msgid "data.book.couched_lance.quote"
+msgstr "They told me to hold it under my arm and leave the rest to the horse. The horse stopped."
+
+msgid "data.book.couched_lance.rule"
+msgstr "The lance held tight under the arm, with the weight of the horse behind it. When your horse charge, the men they strike lose more. It matters only in the charge itself: once the lines are locked it changes nothing, and nobody charges at a town."
+
+msgid "data.book.couched_lance.title"
+msgstr "The couched lance"
 
 msgid "data.book.crown_manors.lines"
 msgstr "With a road: tax {road_signed}%|Sold back to its old house: {sold}% of its worth"
@@ -6528,6 +6582,21 @@ msgstr "The best arm against horse. When the charge hits them they hold, and hit
 msgid "data.book.infantry.title"
 msgstr "Infantry"
 
+msgid "data.book.knights_oath.history"
+msgstr "The chronicler Froissart says that the knights of the Star, a French order of the 1300s, swore never to flee more than four arpents from a battle, and that more than ninety of them soon died of it. The rule is not in the statutes of the order that have come down to us."
+
+msgid "data.book.knights_oath.lines"
+msgstr "A unit of yours runs at a morale {lower} points lower than before|To master it: {gold} gold, done in {wait_as_months}|Renaissance {other_signed}"
+
+msgid "data.book.knights_oath.quote"
+msgstr "We all swore it. Then somebody asked how far the field went, and nobody knew."
+
+msgid "data.book.knights_oath.rule"
+msgstr "Your knights have sworn before the crown not to leave the field, and the men beside them stay as well. Every unit of your realm, on foot or mounted, goes on fighting when its morale is so low that it would have run before. Their morale falls as fast as it ever did."
+
+msgid "data.book.knights_oath.title"
+msgstr "The knights' oath"
+
 msgid "data.book.manor.lines"
 msgstr "Room for buildings: {slots}, and {extra} more where there is a town"
 
@@ -6539,6 +6608,21 @@ msgstr "The smallest piece of land there is. People live on it, it pays tax, it 
 
 msgid "data.book.manor.title"
 msgstr "The manor"
+
+msgid "data.book.masons_school.history"
+msgstr "The stonemasons of the German lands met at Regensburg in 1459 and wrote down their rules. One of them forbade a member to teach anybody who had not served his time as an apprentice."
+
+msgid "data.book.masons_school.lines"
+msgstr "A town's wall: gold {gold_less_signed}%, work {days_less_signed} days|To master it: {gold} gold, done in {wait_as_months}|Chivalry {other_signed}"
+
+msgid "data.book.masons_school.quote"
+msgstr "The masons asked where the wall should go. Father Abbot pointed. They have asked him to point again."
+
+msgid "data.book.masons_school.rule"
+msgstr "Your own masons, taught in one place. When you wall an open town, it costs you less and is finished sooner. It does nothing for walls that already stand."
+
+msgid "data.book.masons_school.title"
+msgstr "The masons' school"
 
 msgid "data.book.militia.lines"
 msgstr "Against infantry: attack {foot_attack_signed}%, defence {foot_defence_signed}%|Defending walls: {walls_signed}%"
@@ -6610,6 +6694,21 @@ msgstr "A law of the camp: whether your army may live off the enemy's land. Allo
 msgid "data.book.plunder.title"
 msgstr "Plunder"
 
+msgid "data.book.printing_house.history"
+msgstr "In 1492 Johannes Trithemius, a German abbot, wrote a book telling his monks to go on copying by hand, because printed books would never be as good. In 1494 it was printed."
+
+msgid "data.book.printing_house.lines"
+msgstr "Every month: legitimacy {name_figure_tenths}, the Church {church_figure_tenths}|To master it: {gold} gold, done in {wait_as_months}|Chivalry {other_signed}"
+
+msgid "data.book.printing_house.quote"
+msgstr "The printer blamed the boy for the wrong word. The boy cannot read. Both fined."
+
+msgid "data.book.printing_house.rule"
+msgstr "A press sends the same page to every town, with your word on it. Your legitimacy grows month by month. The press also prints what the Church would rather nobody read, and the Church holds that against you every month as well."
+
+msgid "data.book.printing_house.title"
+msgstr "The printing house"
+
 msgid "data.book.quarter.lines"
 msgstr "Give, if the whole army follows it: legitimacy {give_legitimacy_figure_tenths} a month, the Church {give_church_figure_tenths} a month|Refuse, if the whole army follows it: legitimacy {refuse_legitimacy_figure_tenths} a month|Refuse: the morale of each unit that follows it {refuse_morale_signed}"
 
@@ -6642,6 +6741,18 @@ msgstr "A law of the camp: what becomes of the prisoners you take. By custom the
 
 msgid "data.book.ransom.title"
 msgstr "Ransom"
+
+msgid "data.book.renaissance.lines"
+msgstr "Patronage of scholars: {scholars_signed} a month, of the court: {court_signed}|A guild charter: {charter_signed}, an edict of tolerance: {edict_signed}, bombards for the arsenal: {arsenal_signed}|From {at} on, every month: treasury {gold_signed}, the Church {church_signed}, contentment {villages_figure_tenths}|From {at} on: guns {guns_figure_tenths}%"
+
+msgid "data.book.renaissance.quote"
+msgstr "For one scholar: a room, a candle, bread. He has asked for a second room, for the books."
+
+msgid "data.book.renaissance.rule"
+msgstr "How far your realm has gone toward scholars, crafts and guns. Your laws move the score every month, and a little of it fades by itself, back toward where it began. The first time it reaches {at}, you choose one of three things for your realm to master: the bombard, the masons' school or the printing house. A realm that stands so high takes in more gold and shoots better, and the Church and the villages like it less."
+
+msgid "data.book.renaissance.title"
+msgstr "Renaissance"
 
 msgid "data.book.seals.history"
 msgstr "At St Albans, when an abbot was buried, his great seal was brought before the altar and broken with a hammer in front of the people. In 1479 the same was done to a seal of King Joan II of Aragon at his burial."
@@ -25576,6 +25687,9 @@ msgstr "Life and custom"
 
 msgid "ui.book.section.laws"
 msgstr "Laws"
+
+msgid "ui.book.section.learning"
+msgstr "Learning"
 
 msgid "ui.book.section.manor"
 msgstr "Manors"
