@@ -19,7 +19,8 @@ extends RefCounted
 ##     reason in OpinionDrift's form "lost <town> to the raiders (opposes, <axis>)";
 ##  4. the beat: the fixed-prose chapter beat EVENT_ID is scheduled for the
 ##     next roll (event_state.scheduled, as a chain's `schedule:` op does),
-##     unless one already waits there. Its scene is about the raider realm, so a
+##     unless one already waits there. The branch of its own name (chapter_branches.csv) says as
+##     it opens which text tells of it, or none. Its scene is about the raider realm, so a
 ##     town the rebels take brings none: the letters tell of it.
 ##
 ## Once per loss: GameState.town_losses keeps a TownTake.Loss; the same key
@@ -30,9 +31,9 @@ const EVENT_ID := "war_01"
 ## Every beat the kernel fires off the war (WarBeats' too); EventSystem opens a
 ## due one after the council's chain beat is answered.
 const BEAT_PREFIX := "war_"
-## The war beats this system schedules (a test holds chapter_events' war_*
+## The war beats this system schedules, the second in the first's place (its branch) (a test holds chapter_events' war_*
 ## rows to this list: no dead war beat).
-const BEATS := [EVENT_ID]
+const BEATS := [EVENT_ID, "war_01b"]
 const SIGNATURE := "BATTLE_LOST"
 const SOURCE := "defeat"
 

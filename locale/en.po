@@ -4481,6 +4481,12 @@ msgstr "Nobody had expected it, and for some time nobody knows where to look. Th
 msgid "council.template.event_war_01_rally.any.0.text"
 msgstr "You keep the council at the table until the lamps are lit, and every office leaves with a task. By morning the riders are out to the towns that still stand, and {the_marshal} has stopped looking at the door."
 
+msgid "council.template.event_war_01b_answer.any.0.text"
+msgstr "{The_marshal} says: I do not know. It is said clearly, so that everybody can hear. When the council is over {the_marshal} calls the rider down into the yard, and the two of them stand there talking for a long time."
+
+msgid "council.template.event_war_01b_ask.any.0.text"
+msgstr "He passed some of them on the road, he says. One family had a cart, and on the cart there was a clock, and it was going. He made way for them. {The_steward} asks how many there were, and he says that he did not count, because he was in a hurry to bring the news. A column is added at the edge of the page, and left empty for now."
+
 msgid "council.template.event_war_02e_lords.any.0.text"
 msgstr "The lords of the march mend their own doors. They have been told that it was nothing, and they write back to say that they are glad to hear it."
 
@@ -12804,6 +12810,27 @@ msgstr "the king faced his council after the fall"
 
 msgid "data.chapter_choice.war_01.rally.label"
 msgstr "Rally the council — the towns that stand will be held"
+
+msgid "data.chapter_choice.war_01b.answer.effects.0"
+msgstr "blamed before the council for the fall of a town"
+
+msgid "data.chapter_choice.war_01b.answer.effects.1"
+msgstr "the crown blamed its own captain"
+
+msgid "data.chapter_choice.war_01b.answer.label"
+msgstr "That is for the Marshal to answer"
+
+msgid "data.chapter_choice.war_01b.ask.effects.0"
+msgstr "food and a roof for those who got out"
+
+msgid "data.chapter_choice.war_01b.ask.effects.1"
+msgstr "the king stood by his captains after the fall"
+
+msgid "data.chapter_choice.war_01b.ask.effects.2"
+msgstr "the king faced his council after the fall"
+
+msgid "data.chapter_choice.war_01b.ask.label"
+msgstr "Ask him now"
 
 msgid "data.chapter_choice.war_02e.lords.effects.0"
 msgstr "the western manors left to mend themselves"
@@ -23097,6 +23124,9 @@ msgstr "House {house} gave you no short answer to bargain over, or its answer al
 msgid "order.refused.courier_fee"
 msgstr "The chancery cannot pay a courier to ride for {regiment}"
 
+msgid "order.refused.crown_lost"
+msgstr "The crown is lost, and nobody takes your orders any longer."
+
 msgid "order.refused.debate_bad_side"
 msgstr "Rule for {character}, for {character_to}, or for neither"
 
@@ -27199,6 +27229,12 @@ msgstr "The Books"
 
 msgid "ui.scene.screens.chapter_card.col.continue.text"
 msgstr "Continue"
+
+msgid "ui.scene.screens.chapter_card.col.ends.load.text"
+msgstr "Load Game"
+
+msgid "ui.scene.screens.chapter_card.col.ends.totitle.text"
+msgstr "Back to the title"
 
 msgid "ui.scene.screens.conversation.audiencelayer.stage.talksheet.sheetrow.choicesside.continuebutton.text"
 msgstr "Wave them on"

@@ -24,12 +24,18 @@ func show_due() -> void:
 		return
 	if __card == null:
 		__make()
-	__card.open(kernel.data, due)
+	__card.open(kernel.data, due, FileAccess.file_exists(host.session.save_path))
 	host.raise_from(__card)
 
 
 func stands() -> bool:
 	return __card != null and __card.visible
+
+
+## Says on the card that stands why the saved reign would not open.
+func say(said: Dictionary) -> void:
+	if stands():
+		__card.say(said)
 
 
 ## The card's screen, or null before the first.
@@ -41,6 +47,8 @@ func __make() -> void:
 	__card = host.new_overlay("res://scenes/screens/chapter_card.tscn", "ChapterCard") as ChapterCard
 	__card.above = [host.report_popup(), host.pause_menu()]
 	__card.passed.connect(__on_passed)
+	__card.load_asked.connect(host.load_saved_reign)
+	__card.title_asked.connect(host.restart_reign)
 	host.place_overlay(__card, func(_s: GameShell.State) -> void: __card.close())
 
 
