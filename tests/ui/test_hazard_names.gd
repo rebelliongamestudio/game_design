@@ -56,13 +56,13 @@ func test_a_new_reign_tells_what_lies_on_the_crowns_land() -> void:
 	root.begin_new_reign()
 	await wait_until(func() -> bool: return root.current_screen is ConversationScene, 5.0)
 	await wait_process_frames(2)
-	var told: Array = root.news_ticker().items().filter(func(line: String) -> bool: return "开始" in line)
-	var names: Array = ["dearth", "wighamnian_revolters", "botfordan_avalanche"].map(func(id: String) -> String:
+	var expected: Array = ["dearth", "wighamnian_revolters", "botfordan_avalanche"].map(func(id: String) -> String:
 		return Words.text(session.kernel.data, session.kernel.state,
-			Msg.make("hazard.news.over", {"hazard": session.kernel.state.hazards[id].label})).trim_suffix("已经过去。"))
-	assert_eq(told.size(), names.size(), str(told))
-	for i in mini(told.size(), names.size()):
-		assert_string_starts_with(told[i], names[i])
+			Msg.make("hazard.news.began", {"hazard": session.kernel.state.hazards[id].label})))
+	var told: Array = root.news_ticker().items().filter(func(line: String) -> bool: return "不太平" in line)
+	assert_eq(told.size(), expected.size(), str(told))
+	for i in mini(told.size(), expected.size()):
+		assert_string_starts_with(told[i], expected[i])
 	session.run(&"restart")
 
 

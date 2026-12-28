@@ -5268,7 +5268,7 @@ msgid "courier.order.warrant"
 msgstr "战场军令：{kind_lower}"
 
 msgid "courier.said.no_commander"
-msgstr "出发需要一名合格的指挥官"
+msgstr "没有统领带队出发"
 
 msgid "courier.said.stale"
 msgstr "已有更新的命令：此令搁置"
@@ -18914,8 +18914,14 @@ msgstr "粮食配给"
 msgid "data.world_field.metrics_legitimacy.label"
 msgstr "正统性"
 
+msgid "data.world_field.metrics_lord_civil.label"
+msgstr "你的民用物资"
+
 msgid "data.world_field.metrics_lord_gold.label"
 msgstr "你的金子"
+
+msgid "data.world_field.metrics_lord_strategic.label"
+msgstr "你的战略物资"
 
 msgid "data.world_field.metrics_peasant_contentment.label"
 msgstr "民心"
@@ -19281,7 +19287,7 @@ msgid "hazard.label.raid"
 msgstr "对{manor}的劫掠"
 
 msgid "hazard.news.began"
-msgstr "{hazard}已经开始（{hazard_kind}）。"
+msgstr "你的土地上不太平：{hazard}。"
 
 msgid "hazard.news.more"
 msgstr "另有{places}处也不太平。"
@@ -20966,6 +20972,9 @@ msgstr "未能送达：信使始终没有找到他们"
 msgid "letter.receipt.riding"
 msgid_plural "letter.receipt.riding"
 msgstr[0] "信使在途，约 {n} 天"
+
+msgid "letter.report.mind"
+msgstr "陛下，这件事请您留意：{matter}"
 
 msgid "letter.report.needs"
 msgstr "陛下，这件事要您拿主意：{matter}"
@@ -22781,7 +22790,7 @@ msgid "order.refused.militia_stays"
 msgstr "城镇民兵从不离开城墙。"
 
 msgid "order.refused.needs_commander"
-msgstr "{regiment}出发前需要一名合格的统领"
+msgstr "{regiment}没有统领，无法出发。请在它的卡片上点“大军”，再到“募兵与补员”里选一名统领"
 
 msgid "order.refused.no_building"
 msgstr "没有这种建筑：{building_id}"
@@ -26415,7 +26424,7 @@ msgid "ui.scene.screens.info_screen.panel.col.closebutton.text"
 msgstr "关闭"
 
 msgid "ui.scene.screens.info_screen.panel.col.nothingyet.text"
-msgstr "还没有什么可记的。统治才刚刚开始。"
+msgstr "这里要记的几桩大事，还没有一桩开头。你至今听到的，都在信件里。"
 
 msgid "ui.scene.screens.laws_screen.detail.col.detailbuttons.detailclose.text"
 msgstr "关闭"

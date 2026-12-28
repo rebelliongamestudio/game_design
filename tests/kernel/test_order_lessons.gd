@@ -95,6 +95,15 @@ func test_an_order_that_moved_nothing_says_no_figures() -> void:
 	assert_eq(lesson.changes, [])
 
 
+## Every pool of the king's own is called what the top bar calls it.
+func test_what_moved_is_called_by_its_name() -> void:
+	var outcome := OrderOutcome.new("MANOR_BUILD")
+	outcome.effects = [Change.OfMetric.new("lord_civil", -125.0, Msg.legacy("built")),
+		Change.OfMetric.new("lord_strategic", -20.0, Msg.legacy("built")), Change.OfMetric.new("treasury", -1.0, Msg.legacy("filed"))]
+	assert_eq(Words.text(data, state, OrderLessons.of(data, state, null, {}, outcome).changes[0]),
+		"So far this has moved: your civil goods down 125, your strategic goods down 20, treasury down 1.")
+
+
 func test_it_names_whom_the_order_pleased_and_displeased() -> void:
 	var outcome := OrderOutcome.new("ROYAL_RELIEF")
 	var marshal: String = state.council["marshal"]
