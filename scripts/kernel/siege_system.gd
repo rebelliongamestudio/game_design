@@ -537,14 +537,16 @@ static func siege_day(repo: DataRepository, state: GameState, lead: String, id: 
 	if __opens_its_gates(repo, state, sid, k, lead, id, hosts, events):
 		return []
 	var truce := state.sieges[sid].has_agreed()
-	# the men's plan for today (SiegeTactics), the engines and the
+	# the men's plan for today (SiegeTactics), the mine (SiegeMine), the engines and the
 	# bombardment against the repair, the ladders (none of it while the town
 	# has agreed to terms), then the blockade's day: entries close, the stores
 	# move, and a starving garrison may yield under the laws, handing the town over
 	SiegeTactics.day(repo, state, sid)
 	var stormable := SiegeStorm.possible(repo, state, state.sieges[sid])
 	var whole := not state.sieges[sid].breach
+	var dug := state.sieges[sid].mine
 	if not truce:
+		SiegeMine.dig(repo, state, sid)
 		SiegeTactics.bombard(repo, state, sid)
 		SiegeTactics.make_ladders(repo, state, sid)
 	var blockade := SiegeBlockade.day(repo, state, sid)
@@ -564,8 +566,9 @@ static func siege_day(repo: DataRepository, state: GameState, lead: String, id: 
 		begin["kind"] = k + "begin"
 		events.append(begin)
 	events.append(day)
+	__tell_mine(state, rec, k, lead, dug, events)
 	if whole and rec.breach:
-		events.append({"kind": k + "breached", "host": lead, "town": town, "day": today})
+		events.append({"kind": k + "breached", "host": lead, "town": town, "day": today, "mined": SiegeMine.ready(repo, state, rec)})
 	elif not stormable and SiegeStorm.possible(repo, state, rec):
 		events.append({"kind": k + "ladders", "host": lead, "town": town, "day": today})
 	var guns := SiegeTactics.guns_line(rec)
@@ -586,6 +589,20 @@ static func siege_day(repo: DataRepository, state: GameState, lead: String, id: 
 	# tomorrow's battles: an owed assault, or the assault still being fought
 	rec.arm_assault(rec.assault_due or _assault_running(state, town, hosts, units))
 	return []
+
+
+## What is told of the mine today, dug `before` this day: to the king every answer to its danger; to a town of
+## his that the enemy has begun to dig, and that his mine fell in.
+static func __tell_mine(state: GameState, rec: Siege, prefix: String, lead: String, before: int, events: Array) -> void:
+	var about := {"host": lead, "town": rec.town, "day": state.absolute_day()}
+	for line in SiegeMine.told_today(state, rec):
+		if prefix == OURS:
+			events.append(about.merged({"kind": prefix + "tunnel", "reason": line.reason}))
+		elif line.kind == SiegeMine.COLLAPSED:
+			events.append(about.merged({"kind": prefix + "mine_fell"}))
+			return
+	if prefix != OURS and before == 0 and rec.mine > 0:
+		events.append(about.merged({"kind": prefix + "mining"}))
 
 
 ## The day of the terms put to the town of record `sid` (SiegeTerms.day); true when it opened its gates and fell.

@@ -47,7 +47,7 @@ static func sections(repo: DataRepository, state: GameState, code: String) -> Ar
 ## The DOCKED folio's single page (the book shrinks to the
 ## room's upper-left): the regiment's name and the rows an officer reads at a
 ## glance — heads by arm, morale, stores with their days, the line, the ground,
-## the order and the pace. {title, rows: [{label, text}]}; gated by Intel like
+## the order and the pace. {title, rows: [{label, text, code}]}; gated by Intel like
 ## sections (a regiment not fully known gives only its headcount word).
 static func brief(repo: DataRepository, state: GameState, code: String) -> Dictionary:
 	var reg := Units.row(repo, code, state)
@@ -132,9 +132,9 @@ static func conduct_rows(repo: DataRepository, state: GameState, code: String) -
 
 
 ## A folio row: its label and text, each a String or a message (Msg) the
-## screen words with Words.text.
-static func _row(label: Variant, text: Variant) -> Dictionary:
-	return {"label": label, "text": text}
+## screen words with Words.text; `code` is the arm a row of its own is about, "" for the others.
+static func _row(label: Variant, text: Variant, code := "") -> Dictionary:
+	return {"label": label, "text": text, "code": code}
 
 
 static func arms_of(repo: DataRepository, state: GameState, code: String) -> Array:
@@ -178,7 +178,7 @@ static func _composition(repo: DataRepository, state: GameState, code: String, _
 	# the dead and the deserted are no longer under arms
 	var rows: Array = [_row(Msg.make("war.folio.label.under_arms"), WarRoom.group(ArmySystem.living_count(repo, state, code)))]
 	for a: Dictionary in arms_of(repo, state, code):
-		rows.append(_row(arm_label(repo, String(a["arm"])), WarRoom.group(int(a["heads"]))))
+		rows.append(_row(arm_label(repo, String(a["arm"])), WarRoom.group(int(a["heads"])), String(a["arm"])))
 	var wounded := ArmySystem.wounded_count(repo, state, code)
 	rows.append(_row(Msg.make("war.folio.label.fit"), WarRoom.group(ArmySystem.fit_count(repo, state, code))))
 	rows.append(_row(Msg.make("war.folio.label.wounded"), WarRoom.group(wounded)))
@@ -304,7 +304,7 @@ static func _ground(repo: DataRepository, state: GameState, code: String, reg: U
 			@warning_ignore("integer_division")
 			var attacks := t.attack / 10
 			rows.append(_row(arm_label(repo, String(a["arm"])), Msg.make("war.folio.terrain_fight", {
-				"defend": defends, "attack": attacks})))
+				"defend": defends, "attack": attacks}), String(a["arm"])))
 	rows.append(_row(Msg.make("war.folio.label.weather"), Weather.describe_kind(repo, Weather.at(repo, state, at, state.absolute_day()))))
 	return rows
 
