@@ -99,7 +99,7 @@ static func __muster(repo: DataRepository, state: GameState) -> void:
 ## at its camp leaves it while that holds too little (HostDepots.is_ready). A host under a truce eats
 ## its own supplies and does nothing else; the day after its last it is in
 ## ADVANCE again. A host in the field then
-##  1. reserves its day-end meal (assembling and town-holding hosts are fed locally);
+##  1. reserves its day-end meal (an assembling host is fed by its own realm);
 ##  2. in a HostMind.TARGETING mode, turns to RETREAT when should_retreat gives a reason,
 ##     else to WITHDRAW once its doctrine's leave_after_days have passed since
 ##     its appear_day;
@@ -151,8 +151,7 @@ static func step_day(repo: DataRepository, state: GameState) -> Array:
 				continue
 			mode = HostMind.MODE_ADVANCE
 			HostMind.set_mode(state, code, mode, "the truce is out", events)
-		if mode != HostMind.MODE_HOLD:
-			mind.owe_meal(today)
+		mind.owe_meal(today)
 		if mode in HostMind.TARGETING:
 			var why := should_retreat(repo, state, code, true)
 			if why != "":

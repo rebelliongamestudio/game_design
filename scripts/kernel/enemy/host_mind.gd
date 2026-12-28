@@ -13,7 +13,8 @@ extends StateRecord
 ## Its days, -1 until they happen: `meal_due_day` and `meal_eaten_day` (EnemyHostMarch), and the
 ## war beats' `came_on_day`, `field_lost_day`, `beat_day` and `after_day`, with `field_held_by`,
 ## who kept such a field (WarBeats). `returns` is how often it has come home to set out again (EnemyMuster).
-## `units`: the supply units in the depot at its camp, -1 for a host that has none on record (HostDepots).
+## `units`: the supply units in the depot at its camp, -1 for a host that has none on record (HostDepots); `cut`:
+## where the road it eats by is cut, null while it is open (HostRoad).
 ##
 ## The keys an old save kept here stay in `extra` until SiegeOpening.migrate takes them.
 
@@ -49,7 +50,7 @@ const FOR_GOOD := 1 << 30
 const ALWAYS: Array[String] = ["mode", "target_kind", "target_id", "think_day", "plunder"]
 const SOMETIMES: Array[String] = ["parent", "kept_home", "meal_due_day", "meal_eaten_day", "deployment",
 	"siege_id", "raided", "parley_after_day", "came_on_day", "field_lost_day", "field_held_by", "beat_day",
-	"after_day", "returns", "units"]
+	"after_day", "returns", "units", "cut"]
 
 var mode := ""
 var target_kind := ""
@@ -73,6 +74,7 @@ var after_day := -1
 ## How many times it has come home to set out again (EnemyMuster), of those its doctrine counts.
 var returns := 0
 var units := -1
+var cut: Cut = null
 
 
 ## A host's columns coming up before `town`: complete once one of them stands there.
@@ -90,6 +92,21 @@ class Deployment:
 
 	func _sometimes() -> Array[String]:
 		return SOMETIMES
+
+
+## Where the crown cuts a host's road: the point of the road, whole metres, and the regiment that stands by it.
+class Cut:
+	extends StateRecord
+	const ALWAYS: Array[String] = ["x_m", "y_m", "by"]
+	var x_m := 0
+	var y_m := 0
+	var by := ""
+
+	func _always() -> Array[String]:
+		return ALWAYS
+
+	func at() -> Vector2i:
+		return Vector2i(x_m, y_m)
 
 
 ## A host's raid on one manor: the days it has lived off it and the gold it has taken.
@@ -111,8 +128,8 @@ func _sometimes() -> Array[String]:
 	return SOMETIMES
 
 
-func _new_part(_field: String) -> StateRecord:
-	return Deployment.new()
+func _new_part(field: String) -> StateRecord:
+	return Cut.new() if field == "cut" else Deployment.new()
 
 
 static func make(in_mode: String, kind := "", id := "", day := 0, of_host := "") -> HostMind:
@@ -329,6 +346,20 @@ func ate(day: int) -> void:
 func put_depot(held: int) -> void:
 	touch()
 	units = held
+
+
+## Its road is cut at `at` by the crown's regiment `by`.
+func road_cut(at: Vector2i, by: String) -> void:
+	touch()
+	cut = Cut.new()
+	cut.x_m = at.x
+	cut.y_m = at.y
+	cut.by = by
+
+
+func road_open() -> void:
+	touch()
+	cut = null
 
 
 ## `gold` more in the plunder, or less of it.

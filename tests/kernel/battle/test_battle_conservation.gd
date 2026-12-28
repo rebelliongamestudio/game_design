@@ -95,6 +95,7 @@ func test_shared_meal_phase_charges_current_holder_once() -> void:
 	var enemy_before: int = f.state.foes[f.enemy].supplies
 	EnemyAi.step_day(f.repo, f.state)
 	assert_eq(f.state.foes[f.enemy].supplies, enemy_before, "AI anticipates its meal without charging before surrender")
+	HostMind.edit_of(f.state, host).put_depot(0)   # no wagons come (HostRoad)
 	assert_true(PrisonerSystem.capture(f.repo, f.state, PrisonerSystem.Capture.new("meal-captives", 5551, {f.enemy: 1},
 		[MenMove.OfCohort.new(String(f.code) + ":common", "fit", "captured_current", 60)], "Receiving prisoners before meal")).is_ok())
 	var expected := ArmyStores.day_bite(ArmyStores.supply_use(f.repo, Units.row(f.repo, f.enemy, f.state), f.state), 30)

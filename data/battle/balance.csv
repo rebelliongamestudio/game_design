@@ -66,6 +66,7 @@ battle_context_pursuit_permille,1500,Lawful attack pursuit causes this share of 
 battle_context_arm_threshold_permille,500,Fit equipment share needed for ranged or shock context
 battle_retreat_morale_loss,5,One morale loss when a real withdrawal starts
 host_depot_refill_days,20,"the depot at a host's camp (HostDepots): the days of the whole host its realm brings there at each month's end, up to the doctrine's depot_days (ai_doctrines.csv). Under thirty, so a host that stays over the border empties it, open road or not *(tune)*"
+host_ration_reach_m,36000,"the enemy's road (HostRoad): the wagons that come to a host feed its columns within this many metres of the one they come to; a column farther off eats what it carries. As far as from one side of the camps round a town to the other (twice army_spread_reach_m), so that nobody who keeps a town goes without *(tune)*"
 host_set_out_days,30,"the depot at a host's camp (HostDepots): the days of the whole host it must hold before the host sets out from there *(tune)*"
 muster_morale_day,1,"the morale a column of a host that musters in the land (EnemyMuster) regains in a day at its camp, up to army_morale_fed"
 battle_retreat_supply_loss_permille,100,Carried stores abandoned when withdrawal starts

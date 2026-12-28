@@ -4,8 +4,8 @@ extends RefCounted
 ## doctrine's `hold_days` (data/battle/ai_doctrines.csv, 0: it holds for good) and
 ## something within reach is worth taking, it leaves a garrison there and sets out
 ## with the rest; until then it holds on and looks again every ai_think_days. It
-## has lived off the town meanwhile, so it sets out with the food a host crosses
-## the border with, a host with a depot as far as that goes (HostDepots).
+## sets out with what it carries: its road and the town have filled that meanwhile,
+## or not (HostRoad).
 ##
 ## The garrison is a host of its own in GameState.ai_hosts, its `parent` the host
 ## that left it, whose row and doctrine it has (HostMind.row_of): it HOLDs the town,
@@ -40,10 +40,6 @@ static func move_on(repo: DataRepository, state: GameState, host: String, events
 	var stay := __who_stays(repo, state, host, held.town)
 	if stay.is_empty():
 		return
-	if HostDepots.has_one(repo, state, host):
-		HostDepots.stock_up(repo, state, host)
-	else:
-		EnemyHostMarch.fill_stores(repo, state, host)
 	var pick := EnemyTargets.choose_target(repo, state, host)
 	if pick.is_empty():
 		return

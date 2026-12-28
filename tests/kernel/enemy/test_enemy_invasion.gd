@@ -193,15 +193,15 @@ func test_scout_report_names_a_credible_estimate() -> void:
 
 func test_the_minds_run_once_a_day_through_the_tick() -> void:
 	# nothing within reach: every host withdraws where it stands (its home),
-	# so it eats each day where it stands, the same ground every day
+	# and the foray, which no road feeds, eats of its own there, the same ground every day
 	repo.balance["ai_target_reach_km"] = 0.0
 	var engine := TickEngine.new(repo)
 	var s := _opened(engine)
-	var main := _host("main")
+	var foray := _host("raider")
 	var appear := _first_appear()
 	_play_through(engine, s, appear)
-	assert_eq(String(s.ai_hosts[main].mode), "WITHDRAW", "nothing worth taking: home")
-	var c0: String = HostMind.regiments_of(s, main)[0]
+	assert_eq(String(s.ai_hosts[foray].mode), "WITHDRAW", "nothing worth taking: home")
+	var c0: String = HostMind.regiments_of(s, foray)[0]
 	var use := ArmyStores.supply_use(repo, Units.row(repo, c0), s)
 	var before := int(s.foes[c0].supplies)
 	var last := Calendar.DAYS_PER_TICK + 2      # through the thirtieth day's tick
