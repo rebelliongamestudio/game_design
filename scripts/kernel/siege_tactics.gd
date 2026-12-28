@@ -12,6 +12,8 @@ extends RefCounted
 ## Nobody digs a mine yet: the men an enemy's doctrine puts to it do nothing, and the king's order may put none.
 const MINE := "mine"
 const CUT_ORDER := ["engines", "ladders", "mine", "bombard", "blockade"]
+## What a realm has unlocked once its guns break a town's works (DevelopmentSystem.unlocked).
+const BREAKING_GUN := "bombard"
 
 
 ## The men unit `code` gives a siege of `town` today: its fit men less its
@@ -211,38 +213,117 @@ static func fit_guns(repo: DataRepository, state: GameState, code: String) -> in
 	return guns * mini(cap, ArmySystem.fit_count(repo, state, code)) / cap
 
 
-## The works after a day: `crewed` engines knock `damage` each off `integrity`
-## (never below 0), then the defenders mend `repair` while it stands above 0
-## (never above 1000).
-static func batter(integrity: int, crewed: int, damage: int, repair: int) -> int:
-	var left := maxi(0, integrity - maxi(0, crewed) * maxi(0, damage))
+## What stands ready to fire at a town's works (battery).
+class Battery:
+	extends RefCounted
+	var present := 0   ## the besiegers' guns whose crews still stand
+	var guns := 0      ## those of them that find room to fire
+	var engines := 0   ## the engines built
+	var gun_damage := 0
+	var engine_damage := 0
+	var crew := 1      ## the men one of them needs
+
+	## How many of them `men` can serve, the guns first.
+	func manned(men: int) -> int:
+		@warning_ignore("integer_division")
+		return mini(guns + engines, men / crew)
+
+	func engines_manned(men: int) -> int:
+		return maxi(manned(men) - guns, 0)
+
+	## What they knock off the works in a day.
+	func harm(men: int) -> int:
+		return mini(manned(men), guns) * gun_damage + engines_manned(men) * engine_damage
+
+
+## The guns and engines that can fire at the town of `rec` with `built` engines standing before it: of the
+## guns at most siege_guns_at_once, and of either none that does its works no harm.
+static func battery(repo: DataRepository, state: GameState, rec: Siege, built: int) -> Battery:
+	var out := Battery.new()
+	out.crew = maxi(1, int(repo.bal("siege_engine_crew")))
+	out.gun_damage = gun_damage(repo, state, rec.attacker, rec.town)
+	out.engine_damage = TownMilitia.works_rule(repo, state, rec.town).engine_damage
+	for code: String in SiegeGround.stationed(repo, state, Siege.of_town(state, rec.town)):
+		out.present += fit_guns(repo, state, code)
+	out.guns = mini(out.present, int(repo.bal("siege_guns_at_once"))) if out.gun_damage > 0 else 0
+	out.engines = built if out.engine_damage > 0 else 0
+	return out
+
+
+## What one gun of `realm` knocks off the works of `town` in a day: nothing until the realm has the
+## bombard (DevelopmentSystem.unlocked). Whether a realm's guns can break a town's works is asked here
+## and nowhere else.
+static func gun_damage(repo: DataRepository, state: GameState, realm: String, town: String) -> int:
+	if not BREAKING_GUN in DevelopmentSystem.unlocked(repo, state, realm):
+		return 0
+	return TownMilitia.works_rule(repo, state, town).gun_damage
+
+
+## The works after a day: `harm` is knocked off `integrity` (never below 0), then
+## the defenders mend `repair` while it stands above 0 (never above 1000).
+static func batter(integrity: int, harm: int, repair: int) -> int:
+	var left := maxi(0, integrity - maxi(0, harm))
 	return mini(1000, left + maxi(0, repair)) if left > 0 else 0
 
 
+## One day of fire at a town's works against the defenders who mend them.
+class WallDay:
+	extends RefCounted
+	var harm := 0      ## what the fire knocks off, of 1000
+	var repair := 0    ## what the defenders could mend
+	var left := 0      ## the works that evening
+	var days := -1     ## the days of such fire till they are breached, -1 when that never comes
+
+	func is_undone() -> bool:
+		return repair >= harm
+
+	## What they do mend of it.
+	func mended() -> int:
+		return mini(repair, harm)
+
+
+## The day of `men` at the guns and engines of `ready` before the town of `rec`: the one place that sets the
+## fire against the mending.
+static func wall_day(repo: DataRepository, state: GameState, rec: Siege, ready: Battery, men: int) -> WallDay:
+	var out := WallDay.new()
+	out.harm = ready.harm(men)
+	@warning_ignore("integer_division")
+	out.repair = SiegeSystem.garrison_fit(repo, state, rec.town) * int(repo.bal("siege_repair_per_100_men")) / 100
+	out.left = batter(rec.integrity, out.harm, out.repair)
+	if not out.is_undone():
+		out.days = maxi(ceili(float(rec.integrity - int(repo.bal("siege_breach_integrity"))) / (out.harm - out.repair)), 1)
+	return out
+
+
+## The defenders who can just mend all that `harm` knocks off in a day.
+static func menders_for(repo: DataRepository, harm: int) -> int:
+	return ceili(harm * 100.0 / repo.bal("siege_repair_per_100_men"))
+
+
 ## Record `id`'s engines and bombardment today (SiegeSystem.siege_day, after
-## the plan, before the blockade). A town with no works to batter
-## (siege_tactics.csv bombard_damage 0) spends nothing. Else: the engines men's
-## work builds engines (siege_engine_man_days each, siege_engine_gold paid on
+## the plan, before the blockade). A town whose works neither guns nor engines harm
+## (an open one; a citadel before a realm whose guns break nothing, gun_damage) spends nothing. Else: the
+## engines men's work builds engines, where engines do harm (siege_engine_man_days each, siege_engine_gold paid on
 ## finishing — the crown's treasury, an AI record's leading host's plunder;
 ## short of it the work waits at one engine); the bombard men crew the
-## stationed fit guns first, then the built engines (siege_engine_crew each);
-## the walls take crewed × bombard_damage and the defenders mend
-## garrison_fit × siege_repair_per_100_men / 100 (batter); every
+## guns that find room first, then the built engines (battery, siege_engine_crew each);
+## the walls take what those do (Battery.harm) and the defenders mend
+## garrison_fit × siege_repair_per_100_men / 100 (wall_day); every
 ## siege_engine_wear_days a built engine fired, one is lost; integrity at
 ## siege_breach_integrity or below sets breach 1 for good. Each built, worn
 ## engine and the breach is a reasoned `history` line.
 static func bombard(repo: DataRepository, state: GameState, id: String) -> void:
 	var rec: Siege = state.sieges[id]
 	var town := rec.town
-	var damage := TownMilitia.works_rule(repo, state, town).bombard_damage
-	if damage <= 0:
+	var by_engines := TownMilitia.works_rule(repo, state, town).engine_damage > 0
+	if not by_engines and gun_damage(repo, state, rec.attacker, town) <= 0:
 		return
 	var lines: Array[Siege.Line] = []
 	var today := state.absolute_day()
 	var need := maxi(1, int(repo.bal("siege_engine_man_days")))
 	var built := rec.engines_built
-	var work := rec.engine_work + men_for(repo, state, id, "engines")
-	while work >= need:
+	var work := rec.engine_work + (men_for(repo, state, id, "engines") if by_engines else 0)
+	while by_engines and work >= need:
 		if not _pay_engine(repo, state, rec):
 			work = need
 			break
@@ -250,16 +331,12 @@ static func bombard(repo: DataRepository, state: GameState, id: String) -> void:
 		work -= need
 		lines.append(Siege.Line.of_engines(today, "engine_built", built,
 			Msg.make("siege.history.engine_built", {"count": built, "town": town})))
-	var guns := 0
-	for c: String in SiegeGround.stationed(repo, state, id):
-		guns += fit_guns(repo, state, c)
-	@warning_ignore("integer_division")
-	var crewed := mini(guns + built, men_for(repo, state, id, "bombard") / maxi(1, int(repo.bal("siege_engine_crew"))))
-	@warning_ignore("integer_division")
-	var repair := SiegeSystem.garrison_fit(repo, state, town) * int(repo.bal("siege_repair_per_100_men")) / 100
-	var integrity := batter(rec.integrity, crewed, damage, repair)
+	var ready := battery(repo, state, rec, built)
+	var gunners := men_for(repo, state, id, "bombard")
+	var integrity := wall_day(repo, state, rec, ready, gunners).left
+	lines.append_array(__guns_lines(repo, state, rec, ready, gunners))
 	var wear := rec.engine_wear
-	if crewed > guns and built > 0:
+	if ready.engines_manned(gunners) > 0:
 		wear += 1
 		if wear >= maxi(1, int(repo.bal("siege_engine_wear_days"))):
 			built -= 1
@@ -273,6 +350,48 @@ static func bombard(repo: DataRepository, state: GameState, id: String) -> void:
 	rec = Siege.edit_of(state, id)
 	rec.bombarded(built, work, wear, integrity, breached)
 	rec.add_lines(lines)
+
+
+## The history's line on a day the crown's guns come to a siege whose men serve them, or are gone from it;
+## none on any other. Guns that fight in the storm are not gone.
+static func __guns_lines(repo: DataRepository, state: GameState, rec: Siege, ready: Battery, gunners: int) -> Array[Siege.Line]:
+	var last := guns_line(rec)
+	var here := last != null and last.kind == Siege.GUNS_HERE
+	var today := state.absolute_day()
+	if rec.attacker != repo.resolve_realm("player_realm") or gunners <= 0 or here == (ready.present > 0):
+		return []
+	if ready.present > 0:
+		var most := ""
+		for code in rec.units:
+			if most == "" or fit_guns(repo, state, code) > fit_guns(repo, state, most):
+				most = code
+		return [Siege.Line.of_guns(today, Siege.GUNS_HERE, Msg.make("siege.history.guns_here", {"regiment": most, "town": rec.town}))]
+	var code: String = (last.reason as Dictionary)["params"]["regiment"]
+	if Battle.of(state, code) != null:
+		return []
+	return [Siege.Line.of_guns(today, Siege.GUNS_LEFT, __why_guns_left(repo, state, code, rec.town))]
+
+
+## The last line of `rec`'s history that says whether the guns are there, null for none.
+static func guns_line(rec: Siege) -> Siege.Line:
+	for i in range(rec.history.size() - 1, -1, -1):
+		if rec.history[i].kind in [Siege.GUNS_HERE, Siege.GUNS_LEFT]:
+			return rec.history[i]
+	return null
+
+
+static func __why_guns_left(repo: DataRepository, state: GameState, code: String, town: String) -> Dictionary:
+	var entry: Regiment = state.regiments.get(code)
+	var key := "letter.siege.guns_left"
+	if entry == null:
+		key = "letter.siege.guns_lost"
+	elif entry.supplies <= 0:
+		key = "letter.siege.guns_hungry"
+	elif entry.tie.battle_retreat or entry.tie.disengaging != 0:
+		key = "letter.siege.guns_fell_back"
+	elif fit_guns(repo, state, code) == 0:
+		key = "letter.siege.guns_unserved"
+	return Msg.make(key, {"regiment": code, "town": town})
 
 
 ## Pays one engine's siege_engine_gold for record `rec`: the crown's from its

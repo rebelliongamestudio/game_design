@@ -1,4 +1,5 @@
 extends "res://tests/ui/war_room_court.gd"
+const CrownSiege := preload("res://tests/crown_siege.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 ## The WAR ROOM tab opens the plotting room over the map:
 ## its sheets, its pieces, the margin, the board on the easel.
@@ -88,6 +89,35 @@ func test_a_picked_piece_opens_its_folio_docked_and_no_card() -> void:
 	assert_false(folio.visible, "letting the piece go closes its book")
 	await wait_process_frames(1)
 	assert_almost_eq(slip.offset_left, 16.0, 0.01, "and the slip has its corner back")
+
+
+## The room opens on the ground the player was busy with, and "The siege" opens it at the siege's page.
+func test_the_room_opens_on_the_chosen_army_and_on_a_siege() -> void:
+	var r: GameRoot = await _court()
+	var siege := CrownSiege.new("walls", session.kernel.data)
+	siege.besiege([siege.near, siege.far])
+	siege.until_open()
+	session.run(&"adopt_state", [siege.state])
+	var data := session.kernel.data
+	r.tools.open_siege(siege.town)
+	await wait_process_frames(3)
+	var screen := r.war_room_screen()
+	assert_true(screen.visible)
+	assert_true(screen.view().sheet_rect().has_point(data.burgs[siege.town].at), "the town's own sheet")
+	var folio := screen.get_node("%Folio") as WarFolioPanel
+	assert_eq(folio.code(), SiegeOrders.commander(data, session.kernel.state, siege.town))
+	assert_true((folio.get_node("%SiegeOrders") as Control).visible)
+	var there: Array[Vector2] = [data.burgs[siege.town].at]
+	var series := WarSheets.series(data)
+	var sheet := WarSheets.sheet_of(data, there[0])
+	for next: int in WarSheets.neighbours(data, sheet).values():
+		there.append((series[next]["cell"] as Rect2).get_center())
+		break
+	assert_eq(there.size(), 2, "a sheet beside it")
+	screen.view().lay_over(there)
+	await wait_process_frames(2)
+	assert_true(screen.view().shows(there), "both on one table")
+	assert_eq(screen.view().sheet_index(), sheet)
 
 
 func test_after_the_room_the_courts_own_card_still_lands_in_the_column() -> void:

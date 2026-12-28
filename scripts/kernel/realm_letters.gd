@@ -42,11 +42,21 @@ static func wall_stands(state: GameState, town: String) -> Missive:
 		Msg.make("letter.title.wall_stands", {"town": town}), facts)
 
 
+## The letter on the day the king may choose what his realm learns at the tier of `rule` (Learnings).
+static func learning_open(repo: DataRepository, state: GameState, rule: LearningRule) -> Missive:
+	var things := Learnings.at_tier(repo, rule.axis, rule.tier)
+	var said := Msg.make("letter.text.learning_open", {"dev_axis": rule.axis, "score": Learnings.score_for(repo, rule.axis, rule.tier),
+		"things": Msg.list(things.map(func(thing: LearningRule) -> Dictionary: return thing.named()))})
+	return Missive.new(MissiveLog.LEARNING_OPEN, "truth", state.absolute_day(), MapManors.home_target(repo, state),
+		Msg.make("letter.title.learning_open", {"dev_axis": rule.axis}),
+		[Missive.Said.new("learning_open", Msg.make("letter.label.learning_open"), said)])
+
+
 ## The letter on the day the realm has mastered `thing` (Learnings).
 static func mastered(repo: DataRepository, state: GameState, thing: LearningRule) -> Missive:
 	var facts: Array[Missive.Fact] = [
 		Missive.Said.new("learned", Msg.make("letter.label.learned"), Msg.make("letter.text.learned", {"thing": thing.named()}))]
-	return Missive.new("learned", "truth", state.absolute_day(), MapManors.home_target(repo, state),
+	return Missive.new(MissiveLog.LEARNED, "truth", state.absolute_day(), MapManors.home_target(repo, state),
 		Msg.make("letter.title.learned", {"thing": thing.named()}), facts)
 
 
@@ -63,8 +73,13 @@ static func faction_stage(repo: DataRepository, state: GameState, faction: Strin
 	var facts: Array[Missive.Fact] = [Missive.Said.new("stage", Msg.make("letter.label.faction_stage"), repo.faction_stages[f.stage].named()),
 		Missive.Said.new("members", Msg.make("letter.label.faction_members"), Msg.make("words.items",
 			{"items": seen.map(func(who: String) -> Dictionary: return Msg.make("letter.text.faction_member", {"character": who}))}))]
+	var in_arms: Array[String] = []
+	if state.revolt != null and state.revolt.is_open() and state.revolt.faction == faction:
+		in_arms = state.revolt.houses
 	var obstructing := FactionSystem.obstructing(repo, state)
-	for family in obstructing:
+	for family: String in obstructing:
+		if family in in_arms:
+			continue   # there is nothing left that it only holds back
 		var how := obstructing[family]
 		@warning_ignore("integer_division")  # whole per cent
 		var said := {"percent": how.dues_withheld_permille / 10}
@@ -84,6 +99,11 @@ static func revolt_over(repo: DataRepository, state: GameState) -> Missive:
 		Missive.Said.new("reason", Msg.make("letter.label.revolt_why"), state.revolt.reason)]
 	return Missive.new("faction", "truth", state.absolute_day(), MapTarget.faction(state.revolt.faction),
 		Msg.make("letter.title.revolt_over", {"faction": repo.factions[state.revolt.faction].named()}), facts)
+
+
+## Whether `letter` tells that a revolt is over.
+static func tells_the_wars_end(letter: Missive) -> bool:
+	return Msg.key_of(letter.title) == "letter.title.revolt_over"
 
 
 ## The realm waits `days` more for the king to have a success against the rebels, and what would be one

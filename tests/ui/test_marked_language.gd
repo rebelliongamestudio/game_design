@@ -228,7 +228,7 @@ func test_the_screens_write_no_english_of_their_own() -> void:
 	r.current_screen.enter_court(null)
 	await wait_process_frames(2)
 	found.append_array(_offences(r))
-	for tab: String in ["MANORS", "CHRONICLE", "FAMILIES", "LAWS", "RELIGION", "BOOKS", "MISSIVE"]:
+	for tab: String in ["MANORS", "CHRONICLE", "FAMILIES", "LAWS", "LEARNING", "RELIGION", "BOOKS", "MISSIVE"]:
 		r.bottom_bar().button(tab).pressed.emit()
 		await wait_process_frames(2)
 		found.append_array(_offences(r).map(func(o: String) -> String: return tab + " / " + o))
@@ -283,7 +283,7 @@ func test_an_open_screen_follows_a_change_of_language() -> void:
 		"HOUSE": func() -> void: card.show_house(String(session.kernel.data.house_bindings.values()[0])),
 		"REGIMENT": func() -> void: card.show_target(MapTarget.regiment(_land_regiment())),
 		"MANORS": tab.bind("MANORS"), "CHRONICLE": tab.bind("CHRONICLE"), "FAMILIES": tab.bind("FAMILIES"),
-		"LAWS": tab.bind("LAWS"), "RELIGION": tab.bind("RELIGION"), "BOOKS": tab.bind("BOOKS"), "MISSIVE": tab.bind("MISSIVE"),
+		"LAWS": tab.bind("LAWS"), "LEARNING": tab.bind("LEARNING"), "RELIGION": tab.bind("RELIGION"), "BOOKS": tab.bind("BOOKS"), "MISSIVE": tab.bind("MISSIVE"),
 		"LETTER": func() -> void: r.missive_screen().select(letter.id),
 		"SPY REPORT": func() -> void: (r.find_child("MissiveReportPopup", true, false) as MissiveReportPopup).open(letter),
 		"WAR ROOM": r.tools.toggle_war_room, "FOLIO": func() -> void: r.war_room_screen().view().piece_selected.emit(_land_regiment()),
@@ -311,8 +311,8 @@ func test_an_open_stage_and_news_log_follow_a_change_of_language() -> void:
 	for i in 60:
 		if session.kernel.state.pending_event != null:
 			break
-		session.fixture(func(s: GameState) -> void:   # the marshal has a matter whichever month it is
-			s.metrics["army_quality"] = 30.0
+		session.fixture(func(s: GameState) -> void:   # the spymaster has a matter whichever month it is
+			s.metrics["legitimacy"] = 30.0
 			s.advice.clear())
 		session.run(&"next_tick")
 	var data := session.kernel.data
@@ -320,8 +320,8 @@ func test_an_open_stage_and_news_log_follow_a_change_of_language() -> void:
 	assert_not_null(state.pending_event, "an event waits within two months")
 	var report := session.kernel.current_report
 	var matters := ConversationBeats.build(report, state, data).filter(func(b: ConversationBeats.Beat) -> bool:
-		return b is ConversationBeats.OfMinister and b.portrait_id == String(state.council["marshal"]) and not b.suggestions.is_empty())
-	assert_eq(matters.size(), 1, "the marshal speaks, with an option to offer")
+		return b is ConversationBeats.OfMinister and b.portrait_id == String(state.council["spymaster"]) and not b.suggestions.is_empty())
+	assert_eq(matters.size(), 1, "the spymaster speaks, with an option to offer")
 	var r: GameRoot = load("res://scenes/game_root.tscn").instantiate()
 	add_child_autofree(r)
 	await wait_process_frames(2)

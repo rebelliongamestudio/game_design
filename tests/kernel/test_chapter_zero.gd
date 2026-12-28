@@ -62,31 +62,33 @@ const LONGEST := 24 + 5
 
 ## The last beats built: their answers schedule nothing.
 const LAST := [EMPTY_SEAL, GRAVESIDE, "c0_39", "c0_39c", "c0_39s", "c0_38f", "c0_38fh", "c0_38g", "c0_38b", "c0_38d",
-	"c0_38s", "c0_38sh", "c0_38w", "c0_40np", "c0_40ne", "c0_40ns"]
+	"c0_38s", "c0_38sh", "c0_38w", "c0_40np", "c0_40npw", "c0_40ne", "c0_40ns"]
 
 ## The chapter's close (C0-40), read behind the letter: page -> the facts it tells, "!" for
-## one it denies. How the king's brother and the war ended is not on the chain's paths, so
-## the walk takes each of their endings.
+## one it denies. How the king's brother and the war ended, and whether the winter is over, is not on the
+## chain's paths, so the walk takes each of them.
 const CLOSE := "c0_br_close"
 const REVOLT := "revolt=half_brother:"
 const TOWN_HELD := "town_held=main|reserve|raider"
-const BROTHERS_ENDS := [["arc:half_brother:reconciled"], ["arc:half_brother:crushed"], ["arc:half_brother:conceded"],
+const WINTER := "season=winter"
+const BROTHERS_ENDS := [["arc:half_brother:reconciled"], ["arc:half_brother:crushed"], ["arc:half_brother:conceded", "tomas_regent"],
 	["arc:half_brother:marginalized", "arc1_marginalized"], ["arc:half_brother:marginalized"], ["arc:half_brother:unsettled"],
 	["arc:half_brother:crushed", REVOLT + "won"], ["arc:half_brother:marginalized", "revolt_terms"],
 	["arc:half_brother:unsettled", REVOLT + "open"]]
 const WARS_ENDS := [["arc:spears:border_lost", TOWN_HELD], ["arc:spears:border_lost"], ["arc:spears:border_burned"],
 	["arc:spears:spears_turned"], ["arc:spears:spears_never_came"]]
+const SEASONS := [[WINTER], []]
 const CLOSE_TELLS := {"c0_40j": ["c0_end_just"], "c0_40c": ["c0_end_compromise"], "c0_40i": ["c0_end_iron"],
 	"c0_40w": ["c0_end_winter"], "c0_40tr": ["arc:half_brother:reconciled"], "c0_40tc": ["arc:half_brother:crushed", "!" + REVOLT + "won"],
-	"c0_40tv": ["arc:half_brother:crushed", REVOLT + "won"], "c0_40tp": ["arc:half_brother:marginalized", "revolt_terms"],
+	"c0_40tv": ["arc:half_brother:crushed", REVOLT + "won"], "c0_40tp": ["revolt_terms"],
 	"c0_40to": ["arc:half_brother:unsettled", REVOLT + "open"],
-	"c0_40tg": ["arc:half_brother:conceded"], "c0_40th": ["arc:half_brother:marginalized", "arc1_marginalized"],
+	"c0_40tg": ["tomas_regent"], "c0_40th": ["arc:half_brother:marginalized", "arc1_marginalized"],
 	"c0_40td": ["arc:half_brother:marginalized", "!arc1_marginalized", "!revolt_terms"],
 	"c0_40tu": ["arc:half_brother:unsettled", "!" + REVOLT + "open"],
 	"c0_40vf": ["arc:hungry_crowd:fed"], "c0_40vg": ["arc:hungry_crowd:co_opted"], "c0_40vs": ["arc:hungry_crowd:suppressed"],
 	"c0_40wl": ["arc:spears:border_lost", TOWN_HELD], "c0_40wr": ["arc:spears:border_lost", "!" + TOWN_HELD],
 	"c0_40wb": ["arc:spears:border_burned"], "c0_40wt": ["arc:spears:spears_turned"], "c0_40wn": ["arc:spears:spears_never_came"],
-	"c0_40np": ["north_acknowledged"], "c0_40ne": ["emperor_answered"], "c0_40ns": ["letter_unanswered"]}
+	"c0_40np": ["north_acknowledged", WINTER], "c0_40npw": ["north_acknowledged", "!" + WINTER], "c0_40ne": ["emperor_answered"], "c0_40ns": ["letter_unanswered"]}
 
 ## C0-20's variants by the act close that earns each (§4), and the same with
 ## Ysolde sent north.
@@ -231,7 +233,7 @@ func test_effect_ops_are_known_and_of_the_right_arity() -> void:
 	# A colon inside a reason silently truncates downstream (EventEffects
 	# indexes positionally), so wrong arity must fail loud here.
 	var arity := {"metric": 3, "gold": 3, "opinion": 4, "schedule": 3, "flag": 2,
-		"promise": 4, "world": 4, "rel": 5, "attribute": 5, "branch": 2, "leave_court": 3, "clear_flag": 2, "hazard": 2,
+		"promise": 4, "world": 4, "training": 3, "rel": 5, "attribute": 5, "branch": 2, "leave_court": 3, "clear_flag": 2, "hazard": 2,
 		"manor_work": 2, "show_manor": 2, "harvest_works": 2, "decree": 3, "learn": 4,
 		"return_court": 3, "hold": 3, "free": 3, "go_over": 5, "die": 3, "king_rides": 1, "bond": 2,
 		"faction_found": 5, "faction_join": 5, "faction_commit": 5, "faction_leave": 4, "faction_end": 3,
@@ -419,8 +421,7 @@ func test_hush_money_cannot_buy_the_bond() -> void:
 ## Beats whose illustration is planned (event_art.csv, prompts.csv) but not yet
 ## rendered and installed: a local session renders them (ComfyUI) and installs
 ## them with install_map_art.py events, then takes them off this list.
-const PENDING_INSTALL: Array[String] = ["c0_20j", "c0_20jn", "c0_20c", "c0_20cn", "c0_20i", "c0_20in",
-	"c0_20w", "c0_20wn", "c0_20k", "c0_20kc", "c0_21", "c0_21s", "c0_22",
+const PENDING_INSTALL: Array[String] = ["c0_21", "c0_21s", "c0_22",
 	"c0_25", "c0_25g", "c0_25l", "c0_25m", "c0_25u", "c0_26", "c0_26h", "c0_30", "c0_31", "c0_31n",
 	"c0_31t", "c0_31tn", "c0_31s", "c0_31sn", "c0_31f", "c0_31g", "c0_31c", "c0_31q", "c0_39", "c0_39c", "c0_39s",
 	"c0_23", "c0_23c", "c0_23p", "c0_24", "c0_24w", "c0_27", "c0_27w", "c0_27k", "c0_32", "c0_32c", "c0_32q",
@@ -430,7 +431,7 @@ const PENDING_INSTALL: Array[String] = ["c0_20j", "c0_20jn", "c0_20c", "c0_20cn"
 	"c0_38f", "c0_38fh", "c0_38g", "c0_38b", "c0_38d", "c0_38s", "c0_38sh", "c0_38w",
 	"c0_40j", "c0_40c", "c0_40i", "c0_40w", "c0_40tr", "c0_40tc", "c0_40th", "c0_40td", "c0_40tg", "c0_40tu",
 	"c0_40vf", "c0_40vg", "c0_40vs", "c0_40wl", "c0_40wr", "c0_40wb", "c0_40wt", "c0_40wn",
-	"c0_40np", "c0_40ne", "c0_40ns",
+	"c0_40np", "c0_40npw", "c0_40ne", "c0_40ns",
 	"c0_34", "c0_34a", "c0_34k", "c0_34o", "c0_34m", "c0_34b", "c0_34q", "c0_34qc", "c0_34d", "c0_34n", "c0_34s", "c0_34sh", "c0_34sg", "c0_34t", "c0_34v",
 	"c0_34va", "c0_34qa", "c0_34qs", "c0_34qh", "c0_34bm", "c0_34bl", "c0_34bx", "c0_34vn", "c0_35", "c0_35n", "c0_35s", "c0_40tv", "c0_40tp", "c0_40to",
 	"war_03w", "war_03h", "war_03r", "war_03ws", "war_03hs", "war_03rs",
@@ -1532,14 +1533,15 @@ func __walk_the_close(letter: String, flags: Facts, way: String, bond_kept: bool
 	for valley: String in __endings_open_to(flags, s):
 		for brother: Array in BROTHERS_ENDS:
 			for war: Array in WARS_ENDS:
-				var told := Facts.new(flags.known.merged({"arc:%s:%s" % [CROWD, valley]: true}), flags.asked)
-				for fact: String in brother + war:
-					told.known[fact] = true
-				for rule: BranchRule in data.chapter_branches[CLOSE]:
-					if _holds(rule.requires, told, bond_kept, s):
-						to[rule.event_id] = true
-						closed += _walk(rule.event_id, told.known, way, bond_kept, s, walked, depth + 1)
-						break
+				for season: Array in SEASONS:
+					var told := Facts.new(flags.known.merged({"arc:%s:%s" % [CROWD, valley]: true}), flags.asked)
+					for fact: String in brother + war + season:
+						told.known[fact] = true
+					for rule: BranchRule in data.chapter_branches[CLOSE]:
+						if _holds(rule.requires, told, bond_kept, s):
+							to[rule.event_id] = true
+							closed += _walk(rule.event_id, told.known, way, bond_kept, s, walked, depth + 1)
+							break
 	return closed
 
 
@@ -1876,7 +1878,7 @@ func _holds(expr: String, flags: Facts, bond_kept: bool, s: GameState) -> bool:
 			got = flags.has(c)
 		elif c.begins_with("arc="):
 			got = flags.has("arc:" + c.substr(4))
-		elif c.begins_with("town_held=") or c.begins_with(REVOLT) or c in [QUEEN_SEEN, QUEEN_LEFT]:
+		elif c.begins_with("town_held=") or c.begins_with(REVOLT) or c in [QUEEN_SEEN, QUEEN_LEFT, WINTER]:
 			got = flags.has(c)
 		elif c.begins_with("seat_filled="):
 			got = not flags.has("gone:char_" + c.substr(12))

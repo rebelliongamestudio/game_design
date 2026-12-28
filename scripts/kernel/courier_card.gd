@@ -54,6 +54,8 @@ static func __order_words(repo: DataRepository, state: GameState, c: Courier, or
 		return Msg.make("courier.order.siege_plan", {"town": order.town})
 	if order is CourierOrder.Assault:
 		return Msg.make("courier.order.siege_assault", {"town": order.town})
+	if order is CourierOrder.Terms:
+		return Msg.make("courier.order.siege_terms", {"town": order.town})
 	if order is CourierOrder.BattleWarrant:
 		var warrant: BattleOrder = state.battle_orders.get(order.battle_order_id)
 		return Msg.make("courier.order.warrant", {"kind": BattleOrderRule.word(repo, warrant.request.kind if warrant != null else "")})

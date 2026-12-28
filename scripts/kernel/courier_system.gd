@@ -97,6 +97,20 @@ static func dispatch_spy(repo: DataRepository, state: GameState, to_px: Vector2)
 	return __set_out(repo, state, CourierKind.SPY, "", CourierOrder.new("SPY_SEND"), KingSystem.origin(repo, state), to_px)
 
 
+## The spy on his road to the place `to_px` stands in (the same cell, or the very point off any cell),
+## the first there when several ride; null for none.
+static func spy_bound_for(repo: DataRepository, state: GameState, to_px: Vector2) -> Courier:
+	var cell := MapEconomy.cell_at(repo, to_px)
+	var first: Courier = null
+	for c in state.couriers:
+		if c.kind != CourierKind.SPY or (first != null and first.id <= c.id):
+			continue
+		var aim := MapCoords.metres_to_pack(repo, c.aim())
+		if aim.is_equal_approx(to_px) or (cell >= 0 and MapEconomy.cell_at(repo, aim) == cell):
+			first = c
+	return first
+
+
 ## A battle report rides from the battle to the king's current position. Its
 ## route is refreshed at each day-end from the courier's actual current point.
 static func dispatch_king_report(repo: DataRepository, state: GameState, battle_id: int,

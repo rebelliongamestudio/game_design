@@ -39,6 +39,7 @@ class CountedHud extends Map3DHud:
 	func badges() -> Map3DHudBadges: return real.badges()
 	func landmarks() -> Map3DHudLandmarks: return real.landmarks()
 	func battles() -> Map3DHudBattles: return real.battles()
+	func sieges() -> Map3DHudSieges: return real.sieges()
 
 
 ## The picker reading the counted HUD with the regiments far out (symbols).

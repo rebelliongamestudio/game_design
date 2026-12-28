@@ -12,16 +12,16 @@ const TONES := ["respectful", "neutral", "curt", "flattering", "threatening", "d
 static func parse_order(json_text: String, data: DataRepository, state: GameState) -> CourtAnswer:
 	var parsed: Variant = JSON.parse_string(json_text)
 	if not parsed is Dictionary:
-		return CourtAnswer.refused("not valid JSON")
+		return __unread("not valid JSON")
 	var impacts: Variant = parsed.get("impacts", parsed)
 	if not impacts is Dictionary:
-		return CourtAnswer.refused("impacts must be an object")
+		return __unread("impacts must be an object")
 	var answer := CourtAnswer.new()
 	var why := __read_actions(answer, impacts.get("actions", []), data)
 	if why == "":
 		why = __read_reaction(answer, impacts.get("court_reaction", null), data)
 	if why != "":
-		return CourtAnswer.refused(why)
+		return __unread(why)
 	answer.narrative = String(parsed.get("narrative", "")).strip_edges().left(int(data.bal("order_narrative_max_chars")))
 	var world: Variant = impacts.get("world", [])
 	if world is Array:
@@ -32,6 +32,12 @@ static func parse_order(json_text: String, data: DataRepository, state: GameStat
 	# An empty reply (no words, no actions, no impacts) is not an error: the
 	# screens fall back to "So noted."
 	return answer
+
+
+## A reply no rule can use: the player is told that it was not read, the log what was wrong with it.
+static func __unread(what: String) -> CourtAnswer:
+	print("The model's reply to a typed order was refused: ", what)
+	return CourtAnswer.refused(Msg.make("ui.court.unread"))
 
 
 ## The two speeches of a council debate; null unless both are there. Whatever else the reply

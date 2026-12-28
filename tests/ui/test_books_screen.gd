@@ -124,3 +124,70 @@ func test_the_list_goes_to_the_open_entry() -> void:
 	books.show_entry(session.kernel.data.book_entries[0].code)
 	await wait_process_frames(3)
 	assert_true(list.get_global_rect().encloses(books.row(session.kernel.data.book_entries[0].code).get_global_rect()))
+
+
+func test_a_laws_name_opens_its_entry_over_the_laws() -> void:
+	var r := await __court()
+	var books := r.books_screen()
+	await __click(r, r.bottom_bar().button("LAWS"))
+	r.laws_screen().row("tariff_rate").choice().select(1)
+	r.laws_screen().row("tariff_rate").choice().item_selected.emit(1)
+	await wait_process_frames(2)   # what the value does is told under the row
+	var name_label: Label = r.laws_screen().row("tariff_rate").get_node("%Label")
+	assert_string_contains(name_label.tooltip_text, "The tariff", "its tooltip says where it leads")
+	await __click(r, name_label)
+	assert_true(books.visible)
+	assert_eq(books.open_entry(), "tariff")
+	await __key(r, KEY_ESCAPE)
+	assert_false(books.visible)
+	assert_true(r.laws_screen().visible, "the laws are there again")
+	assert_eq(r.laws_screen().row("tariff_rate").choice().selected, 1, "with the value chosen")
+	await __click(r, name_label)
+	await __click(r, r.bottom_bar().button("LAWS"))
+	assert_false(books.visible)
+	assert_true(r.laws_screen().visible, "the tab under the book brings its page back")
+	await __click(r, name_label)
+	await __click(r, r.bottom_bar().button("BOOKS"))
+	assert_false(books.visible, "their own tab shuts THE BOOKS alone")
+	assert_true(r.laws_screen().visible)
+
+
+func test_a_name_with_no_entry_leads_nowhere() -> void:
+	var r := await __court()
+	await __click(r, r.bottom_bar().button("LAWS"))
+	await __click(r, r.laws_screen().page_button("politics"))
+	var name_label: Label = r.laws_screen().row("tolerance").get_node("%Label")
+	assert_eq(BookTerm.entry_of(name_label), "")
+	assert_eq(name_label.tooltip_text, "")
+	await __click(r, name_label)
+	assert_false(r.books_screen().visible)
+
+
+func test_a_cards_names_open_their_entries() -> void:
+	var r := await __court()
+	var card: MapDetailPanel = r.reign_screen().detail_panel()
+	var regiment: Unit = Units.regiments_of(session.kernel.data, session.kernel.data.resolve_realm("player_realm"),
+		session.kernel.state).filter(func(u: Unit) -> bool: return not u.is_naval)[0]
+	card.show_target(MapTarget.regiment(regiment.regiment_code))
+	await wait_process_frames(2)
+	var row: Control = card.find_child("Field_army_morale", true, false)
+	await __click(r, row.get_meta("field_label"))
+	assert_eq(r.books_screen().open_entry(), "breaking")
+	assert_true(r.books_screen().visible)
+	assert_true(card.visible, "the card stays")
+	r.books_screen().close()
+	var cell: int = MapManors.manors_of_house(session.kernel.data, session.kernel.state,
+		MapManors.crown(session.kernel.state), session.kernel.data.resolve_realm("player_realm"))[0]
+	session.fixture(func(s: GameState) -> void: s.manor_buildings[str(cell)] = ["mill"])
+	card.show_target(MapTarget.manor(cell))
+	await wait_process_frames(2)
+	var slot: Control = card.find_child("Slot_mill", true, false)
+	(card.find_child("CardScroll", true, false) as ScrollContainer).ensure_control_visible(slot)   # below the card's fold
+	await wait_process_frames(2)
+	await __click(r, slot)
+	assert_eq(r.books_screen().open_entry(), "mill", "a building in its slot")
+	r.books_screen().close()
+	(card.find_child("CardScroll", true, false) as ScrollContainer).scroll_vertical = 0
+	await wait_process_frames(2)
+	await __click(r, (card.find_child("Row_manor_focus", true, false) as Control).get_child(1))
+	assert_eq(r.books_screen().open_entry(), "chief_good")

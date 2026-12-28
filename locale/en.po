@@ -254,6 +254,9 @@ msgstr "No one is left to guard the prisoners, and they go home: {regiment}"
 msgid "army.personnel.rebelled"
 msgstr "The commander rose against the crown"
 
+msgid "army.personnel.siege_terms"
+msgstr "{town} opened its gates on terms"
+
 msgid "army.personnel.siege_yield"
 msgstr "{town} yielded to hunger"
 
@@ -562,7 +565,7 @@ msgid "battle.duel.fate.killed"
 msgstr "killed"
 
 msgid "battle.duel.fate.unhorsed"
-msgstr "thrown from his horse"
+msgstr "unhorsed"
 
 msgid "battle.duel.fate.wounded"
 msgstr "carried off wounded"
@@ -723,6 +726,39 @@ msgstr "Your men on the field: {ours}. The enemy's, as your scouts reckon: about
 #. a battle's words (BattlePresentation; I18N step 21c)
 msgid "battle.field_officers"
 msgstr "The field officers"
+
+msgid "battle.moved.chivalry"
+msgstr "Chivalry {delta_signed}"
+
+msgid "battle.moved.church"
+msgstr "Church opinion {delta_signed}"
+
+msgid "battle.moved.councillors"
+msgid_plural "battle.moved.councillors"
+msgstr[0] "{n} councillor: opinion {delta_signed}"
+msgstr[1] "{n} councillors: opinion {delta_signed} each"
+
+msgid "battle.moved.legitimacy"
+msgstr "Legitimacy {delta_signed}"
+
+msgid "battle.moved.morale"
+msgstr "{regiment}: morale {delta_signed}"
+
+msgid "battle.moved.morale_many"
+msgid_plural "battle.moved.morale_many"
+msgstr[0] "{n} regiment: morale {delta_signed}"
+msgstr[1] "{n} regiments: morale {delta_signed}"
+
+msgid "battle.moved.opinion"
+msgstr "{character}: opinion {delta_signed}"
+
+msgid "battle.moved.opinion_many"
+msgid_plural "battle.moved.opinion_many"
+msgstr[0] "{n} person: opinion {delta_signed}"
+msgstr[1] "{n} people: opinion {delta_signed} each"
+
+msgid "battle.moved.prestige"
+msgstr "{character}: prestige {delta_signed}"
 
 msgid "battle.outcome.attacker_checked"
 msgstr "attacker checked"
@@ -1089,6 +1125,15 @@ msgstr "Your knights are bound by their honour: they will not strike an enemy wh
 
 msgid "battle.stance_next"
 msgstr "{stance_now}, {stance_next} from tomorrow"
+
+msgid "battle.storm.odds"
+msgstr "We are about {ours} against {theirs}, their walls counted."
+
+msgid "battle.storm.ours"
+msgstr "We storm {town} {way}."
+
+msgid "battle.storm.theirs"
+msgstr "The enemy storms {town} {way}."
 
 msgid "battle.tactic.about.advance"
 msgstr "They press forward in step, and give up some of their guard."
@@ -1557,6 +1602,24 @@ msgstr "Regard"
 msgid "card.field.regiments"
 msgstr "Regiments"
 
+msgid "card.field.revolt_houses"
+msgstr "In arms"
+
+msgid "card.field.revolt_land"
+msgstr "Their land"
+
+msgid "card.field.revolt_men"
+msgstr "Their men"
+
+msgid "card.field.revolt_over"
+msgstr "The war is over"
+
+msgid "card.field.revolt_until"
+msgstr "Time left"
+
+msgid "card.field.revolt_why"
+msgstr "Why"
+
 msgid "card.field.road"
 msgstr "Road"
 
@@ -1587,6 +1650,9 @@ msgstr "Sighted"
 msgid "card.field.slots"
 msgstr "Slots"
 
+msgid "card.field.spy_rides"
+msgstr "Our spy"
+
 msgid "card.field.stance"
 msgstr "Stance"
 
@@ -1599,11 +1665,41 @@ msgstr "Stores last"
 msgid "card.field.supply_lines"
 msgstr "Supply lines"
 
+msgid "card.field.taken_brings"
+msgstr "Brings"
+
+msgid "card.field.taken_by"
+msgstr "By"
+
+msgid "card.field.taken_from"
+msgstr "From"
+
+msgid "card.field.taken_garrison"
+msgstr "Garrison"
+
+msgid "card.field.taken_kept"
+msgstr "Yours while"
+
+msgid "card.field.taken_since"
+msgstr "Since"
+
+msgid "card.field.taken_stores"
+msgstr "Stores"
+
+msgid "card.field.taken_walls"
+msgstr "Walls"
+
+msgid "card.field.taken_war"
+msgstr "The war"
+
 msgid "card.field.tax"
 msgstr "Tax"
 
 msgid "card.field.terrain"
 msgstr "Terrain"
+
+msgid "card.field.to_besiege"
+msgstr "To besiege it"
 
 msgid "card.field.toll"
 msgstr "Toll this month"
@@ -1946,6 +2042,21 @@ msgid_plural "card.realm.tribute"
 msgstr[0] "{gold} gold a month, {n} month left"
 msgstr[1] "{gold} gold a month, {n} months left"
 
+msgid "card.revolt.house"
+msgstr "House {house}"
+
+msgid "card.revolt.land_and_towns"
+msgstr "{lands}; towns taken from you: {count}"
+
+msgid "card.revolt.men"
+msgstr "about {men} when last seen"
+
+msgid "card.revolt.men_unseen"
+msgstr "nobody has seen them yet"
+
+msgid "card.revolt.until"
+msgstr "until {date} ({days_as_days})"
+
 msgid "card.road.stands"
 msgstr "{gold} gold a month, since {tick}"
 
@@ -1969,6 +2080,15 @@ msgstr "{percent} per cent made"
 msgid "card.siege.ladders_ready"
 msgstr "made"
 
+msgid "card.siege.march_there"
+msgstr "March your units here and choose Besiege"
+
+msgid "card.siege.spy_first"
+msgstr "First, a spy's report"
+
+msgid "card.siege.spy_rides"
+msgstr "Once the spy has written"
+
 msgid "card.siege.ways"
 msgstr "{closed} of {ways} closed"
 
@@ -1977,6 +2097,9 @@ msgstr "{figure_signed}"
 
 msgid "card.slots_taken"
 msgstr "{used} of {of} taken"
+
+msgid "card.spy.days"
+msgstr "on the road, there in about {days_as_days}"
 
 msgid "card.store.buys_at"
 msgstr "{pct}% over the market"
@@ -2062,6 +2185,41 @@ msgid "card.supply.riding_tip"
 msgid_plural "card.supply.riding_tip"
 msgstr[0] "The first wagons from {town} arrive in {n} day"
 msgstr[1] "The first wagons from {town} arrive in {n} days"
+
+msgid "card.taken.brings_them"
+msgstr "nothing to you while they hold it"
+
+msgid "card.taken.brings_us"
+msgstr "nothing yet: its province is still theirs"
+
+msgid "card.taken.garrison"
+msgid_plural "card.taken.garrison"
+msgstr[0] "{n} unit, {men} men fit to fight"
+msgstr[1] "{n} units, {men} men fit to fight"
+
+msgid "card.taken.kept"
+msgstr "a unit of yours that can fight stays in it"
+
+msgid "card.taken.since"
+msgstr "{date} (day {day})"
+
+msgid "card.taken.stores"
+msgstr "none of yours: your men live off what a supply line brings"
+
+msgid "card.taken.walls.citadel"
+msgstr "a citadel, held by your men"
+
+msgid "card.taken.walls.town"
+msgstr "none"
+
+msgid "card.taken.walls.walls"
+msgstr "standing, held by your men"
+
+msgid "card.taken.wins"
+msgstr "held for {days_as_days}, it wins the war"
+
+msgid "card.taken.wins_with_others"
+msgstr "won once you hold the chief town of every province that rose for {days_as_days}; this is one"
 
 msgid "card.terrain_coast"
 msgstr "{terrain} · coast"
@@ -2205,6 +2363,18 @@ msgstr "{weather} — {roads}"
 
 msgid "card.work"
 msgstr "{Building} ({days_as_days} to go{artisans})"
+
+#. Under a WORK button: what all the manor's goods are worth a month now, what they would be worth, and from when.
+msgid "card.work.changes"
+msgstr "Goods a month: {worth_from} gold now, {worth_to} in {ticks_as_months}"
+
+#. The hint of a WORK button.
+msgid "card.work.hint"
+msgstr "Now {units_from} {good_from} a month; all the manor's goods are worth {worth_from} gold.\nAfter {ticks_as_months} {units_to} {good_to} a month; all its goods worth {worth_to} gold. The new work begins from nothing and grows month by month."
+
+#. Said under a WORK button after the first press, before the second gives the order.
+msgid "card.work.loses"
+msgstr "This throws away the settled work ({focus_lower}): goods worth {worth_from} gold a month fall to {worth_to} at once. If you turn back, that begins from nothing too."
 
 msgid "chronicle.answer"
 msgstr "{story_title}. You said: {answer}"
@@ -2469,7 +2639,7 @@ msgid "council.template.audience_open.schemer.0.text"
 msgstr "Majesty. A private word — how pleasant. Who else knows we are speaking?"
 
 msgid "council.template.concern_army_quality.any.0.text"
-msgstr "The levies grow soft. Quality stands at {value} — I would not march them far."
+msgstr "Your men are half trained. The army's quality stands at {value} — I would not march them far."
 
 msgid "council.template.concern_church_opinion.any.0.text"
 msgstr "The pulpits grow cold toward us. The church's regard stands at {value}."
@@ -2504,6 +2674,27 @@ msgstr "I have heard them in the villages, my lord. They no longer ask for much;
 
 msgid "council.template.concern_peasant_contentment_bond.any.0.text"
 msgstr "The people's contentment stands at {value}, my lord. The bond asks for more than {line}, and a full granary does not count for it."
+
+msgid "council.template.concern_revolt_beaten.any.0.text"
+msgstr "Their host is beaten, my lord. Take {town}, where they mustered, before they can gather again, and the war is over."
+
+msgid "council.template.concern_revolt_capital.any.0.text"
+msgstr "The rebels are at the walls of {town}, my lord. If the capital falls, the crown falls with it. Whatever else we are doing, we march there first."
+
+msgid "council.template.concern_revolt_seen.any.0.text"
+msgstr "The rebels were last seen near {place}, about {men} of them. Let us bring our regiments together before we give battle. Sent one at a time, they will be beaten one at a time."
+
+msgid "council.template.concern_revolt_time.any.0.text"
+msgstr "The lords who have not chosen a side are counting the days, my lord. They will wait for you until {day}. Take one of the rebels' chief towns and hold it, or bring one of their houses home, and they will wait longer."
+
+msgid "council.template.concern_revolt_time_short.any.0.text"
+msgstr "You have until {day}, my lord. If you have no chief town of theirs by then, and no house of theirs has come home, nobody will fight for your crown any longer."
+
+msgid "council.template.concern_revolt_unseen.any.0.text"
+msgstr "I cannot tell you where the rebels are, my lord. They mustered at {town}. Let me have eyes on that road before we march down it."
+
+msgid "council.template.concern_revolt_unseen_anywhere.any.0.text"
+msgstr "I cannot tell you where the rebels are, my lord. Let me have eyes on the roads before we march down one of them."
 
 msgid "council.template.concern_treasury.any.0.text"
 msgstr "The treasury holds {value} gold. Our obligations do not shrink to match."
@@ -3927,6 +4118,9 @@ msgstr "She ties the roll with red tape, and puts it under her arm. At the door 
 msgid "council.template.event_c0_40np_on.any.0.text"
 msgstr "She ties the roll with red tape, and puts it under her arm. At the door she remembers that there is a man downstairs about the drains, and that he has been waiting since nine."
 
+msgid "council.template.event_c0_40npw_on.any.0.text"
+msgstr "She ties the roll with red tape, and puts it under her arm. At the door she remembers that there is a man downstairs about the drains, and that he has been waiting since nine."
+
 msgid "council.template.event_c0_40ns_on.any.0.text"
 msgstr "She ties the roll with red tape, and puts it under her arm. At the door she remembers that there is a man downstairs about the drains, and that he has been waiting since nine."
 
@@ -4299,6 +4493,12 @@ msgstr "Nobody had expected it, and for some time nobody knows where to look. Th
 msgid "council.template.event_war_01_rally.any.0.text"
 msgstr "You keep the council at the table until the lamps are lit, and every office leaves with a task. By morning the riders are out to the towns that still stand, and {the_marshal} has stopped looking at the door."
 
+msgid "council.template.event_war_01b_answer.any.0.text"
+msgstr "{The_marshal} says: I do not know. It is said clearly, so that everybody can hear. When the council is over {the_marshal} calls the rider down into the yard, and the two of them stand there talking for a long time."
+
+msgid "council.template.event_war_01b_ask.any.0.text"
+msgstr "He passed some of them on the road, he says. One family had a cart, and on the cart there was a clock, and it was going. He made way for them. {The_steward} asks how many there were, and he says that he did not count, because he was in a hurry to bring the news. A column is added at the edge of the page, and left empty for now."
+
 msgid "council.template.event_war_02e_lords.any.0.text"
 msgstr "The lords of the march mend their own doors. They have been told that it was nothing, and they write back to say that they are glad to hear it."
 
@@ -4528,7 +4728,7 @@ msgid "council.template.lesson_dismiss.any.0.text"
 msgstr "They have been paid up to today, and that is one bill less every month. You can hire them again, but you would pay the whole price once more and wait for them to come."
 
 msgid "council.template.lesson_drill.any.0.text"
-msgstr "The drill shows in the army's quality, and it wears off a little every month. The villages do not love it, so I would wait until the figure has sunk before we do it again."
+msgstr "The men fight the better for it, and it shows in the army's quality. It wears off slowly, and whoever joins you later has not had it. The villages do not love a drill."
 
 msgid "council.template.lesson_dues_forgive.any.0.text"
 msgstr "The debt is struck out, and they think better of you for it. A house that thinks ill of you keeps back part of its dues, so mind how this one regards you from now on."
@@ -4546,7 +4746,7 @@ msgid "council.template.lesson_faction_split.any.0.text"
 msgstr "They are one member fewer, and weaker by whatever that one brought them. Their leader knows whose gold it was, and will hold it against you."
 
 msgid "council.template.lesson_goods_buy.any.0.text"
-msgstr "The factor puts his own share on top of the price, so this is the dear way to fill the stores. Keep it for a month when there is no other."
+msgstr "The dear part is the factor's own share. What the stores still want, the harvest and the grain law bring for less."
 
 msgid "council.template.lesson_goods_sell.any.0.text"
 msgstr "The more the factor has lying with him, the less he pays, and his price recovers as he sells it on. A little every month brings more than a great deal at once."
@@ -4714,10 +4914,10 @@ msgid "council.template.pitch_build_road.any.0.text"
 msgstr "A road pays for itself, given time. {tradeoff}"
 
 msgid "council.template.pitch_buy_grain.any.0.text"
-msgstr "There is grain to be had abroad, for coin. {tradeoff}"
+msgstr "There is grain to be had abroad, but it is the dear way to fill the stores: the factor puts his own share on top of the price. {tradeoff}"
 
 msgid "council.template.pitch_buy_grain_bond.any.0.text"
-msgstr "There is grain to be had abroad, my lord, but it is the bond's gold that would pay for it. {tradeoff}"
+msgstr "There is grain to be had abroad, my lord, but it is the dear way, and it is the bond's gold that would pay for it. {tradeoff}"
 
 msgid "council.template.pitch_charter_guilds.any.0.text"
 msgstr "The guilds want a charter. Give them one. {tradeoff}"
@@ -4837,7 +5037,7 @@ msgid "council.template.promise_kept.any.0.text"
 msgstr "Your word, kept. The court takes note."
 
 msgid "council.template.reply_build_granary.any.0.text"
-msgstr "Commission the granary. The realm eats tomorrow because we build today."
+msgstr "Commission the granary. A little is better than nothing."
 
 msgid "council.template.reply_build_road.any.0.text"
 msgstr "Build the road. Trade must move."
@@ -4906,7 +5106,7 @@ msgid "council.template.reply_quiet_rumors.any.0.text"
 msgstr "Send your whisperers. Quietly."
 
 msgid "council.template.reply_raise_levies.any.0.text"
-msgstr "Raise the levies. Drill them well."
+msgstr "Drill the regiments, and drill them well."
 
 msgid "council.template.reply_raise_tax.any.0.text"
 msgstr "Raise the rate. I will bear the grumbling."
@@ -5310,6 +5510,9 @@ msgstr "A letter from the camp before {town}"
 msgid "courier.order.siege_plan"
 msgstr "The men's division before {town}"
 
+msgid "courier.order.siege_terms"
+msgstr "Terms for {town}"
+
 msgid "courier.order.stance"
 msgstr "Stance orders: {stance_label}"
 
@@ -5332,7 +5535,7 @@ msgid "courier.order.warrant"
 msgstr "Battlefield warrant: {kind_lower}"
 
 msgid "courier.said.no_commander"
-msgstr "Departure requires an eligible commander"
+msgstr "Nobody is there to lead it out"
 
 msgid "courier.said.stale"
 msgstr "Newer orders stand: this one is set aside"
@@ -5605,6 +5808,9 @@ msgstr "Storm the besieged town"
 msgid "data.action.siege_plan.label"
 msgstr "Divide the besiegers' men"
 
+msgid "data.action.siege_terms.label"
+msgstr "Offer the besieged town terms"
+
 msgid "data.action.spy_mission.label"
 msgstr "Send out the whisperers"
 
@@ -5620,7 +5826,6 @@ msgstr "Withdraw a regiment's supply point"
 msgid "data.action.supply_point_set.label"
 msgstr "Give a regiment a supply point"
 
-#. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
 msgid "data.action.supply_town_change.label"
 msgstr "Change the town that supplies regiments"
 
@@ -5711,10 +5916,13 @@ msgid "data.arc_text.half_brother.obstruction.stands.2.text"
 msgstr "The houses around your brother never refuse you anything. They keep back part of their dues, lay your decrees in a drawer, and take their time when you call for their men."
 
 msgid "data.arc_text.half_brother.open_revolt.help.1.text"
-msgstr "This is settled in the field. Bring your regiments together before you fight, hold the capital, and beat their host."
+msgstr "This is settled in the field. Bring your regiments together before you fight, hold the capital, and beat their host. A chief town of theirs that you take and hold, or a house that comes home, buys you time."
 
 msgid "data.arc_text.half_brother.open_revolt.stands.1.text"
-msgstr "Your brother's party has taken up arms. The houses that rose with him hold their land against you, and their regiments are in the field."
+msgstr "Your brother's party has taken up arms. The houses that rose with him hold their land against you, and their regiments are in the field. The realm waits for you until {date}."
+
+msgid "data.arc_text.half_brother.open_revolt.stands.2.text"
+msgstr "Your brother's party took up arms against you. The fighting is over, and what follows from it is not settled yet."
 
 msgid "data.arc_text.half_brother.petition.help.1.text"
 msgstr "Hear what they ask before you settle anything. Until then there is nothing you can give them."
@@ -6099,7 +6307,7 @@ msgid "data.book.artillery.lines"
 msgstr "Against heavy infantry: attack {plate_attack_signed}%|Against cavalry: attack {horse_attack_signed}%, defence {horse_defence_signed}%|On the march: {gun_km} km a day"
 
 msgid "data.book.artillery.rule"
-msgstr "For now this means the bombard: a short, fat gun that throws stone balls. Its real work is walls. In the field the guns stand behind the line, and they shoot straight, so leave a lane between your own units. They are the slowest thing on the road, and lost quickly once an enemy reaches them."
+msgstr "For now this means the bombard: a short, fat gun that throws stone balls. Its real work is walls, once your realm has mastered it. In the field the guns stand behind the line, and they shoot straight, so leave a lane between your own units. They are the slowest thing on the road, and lost quickly once an enemy reaches them."
 
 msgid "data.book.artillery.title"
 msgstr "Guns"
@@ -6115,6 +6323,21 @@ msgstr "Send them at foot. Nothing else a man can carry opens a shield wall like
 
 msgid "data.book.axemen.title"
 msgstr "Axemen"
+
+msgid "data.book.bombard.history"
+msgstr "James II of Scotland was besieging Roxburgh Castle in 1460 when a cannon burst and killed him."
+
+msgid "data.book.bombard.lines"
+msgstr "Guns that find room to fire at one town: {guns}|To master it: {gold} gold, done in {wait_as_months}|Chivalry {other_signed}"
+
+msgid "data.book.bombard.quote"
+msgstr "The clerk asked whether it could be kept indoors. We showed him the door first, and then we showed him the gun."
+
+msgid "data.book.bombard.rule"
+msgstr "What your guns need before they can break walls. Your army may have guns already, and in the field they fight as they always did. Set before a town they do its works no harm, until your realm has mastered this. Hunger, siege engines and ladders never needed it."
+
+msgid "data.book.bombard.title"
+msgstr "The bombard"
 
 msgid "data.book.breaking.quote"
 msgstr "Ask anybody and he was the last to run. I was about the ninth."
@@ -6182,6 +6405,15 @@ msgstr "Each manor works at one thing, and the land decides what it can be. You 
 msgid "data.book.chief_good.title"
 msgstr "A manor's chief good"
 
+msgid "data.book.chivalry.lines"
+msgstr "Sworn orders: {orders_signed} a month, tournaments: {lists_signed}, the heavy levy: {levy_signed}|Quarter, ransom, truce days and safe envoys: {mercy_signed} each|From {at} on, every month: treasury {gold_signed}, the Church {church_signed}, contentment {villages_figure_tenths}|From {at} on: cavalry and infantry {knights_figure_tenths}%, archers and guns {bows_figure_tenths}%"
+
+msgid "data.book.chivalry.rule"
+msgstr "How closely your realm keeps to the knights' way. The laws of the camp move the score every month, and a little of it fades by itself, back toward where it began. The first time it reaches {at}, you choose one of three things for your realm to master: the couched lance, the college of arms or the knights' oath. The Church and the villages approve of such a realm. Its horse and foot fight a little better, its archers and guns a little worse. Climb much higher, and the knights' customs bind you too."
+
+msgid "data.book.chivalry.title"
+msgstr "Chivalry"
+
 msgid "data.book.church_policy.lines"
 msgstr "Endow: treasury {given_signed}, the Church {thanks_signed}|Tithe: treasury {taken_signed}, the Church {grudge_signed}"
 
@@ -6205,6 +6437,36 @@ msgstr "Foot stand shield to shield and wait. They are the hardest to break and 
 
 msgid "data.book.closed_up.title"
 msgstr "Closing up"
+
+msgid "data.book.college_of_arms.history"
+msgstr "Richard III gave the English heralds a charter in 1484, and a house in London to keep their books in. The next king, Henry VII, gave the house to his mother."
+
+msgid "data.book.college_of_arms.lines"
+msgstr "Every house's regard for the crown: {regard_signed}, for good|To master it: {gold} gold, done in {wait_as_months}|Renaissance {other_signed}"
+
+msgid "data.book.college_of_arms.quote"
+msgstr "Two shields came in with the same bird. One of the gentlemen now says that his is a stork. I painted them both, and it is not a stork."
+
+msgid "data.book.college_of_arms.rule"
+msgstr "Heralds in the crown's pay, who write down the name and the shield of every house. Every house thinks better of you for it, and goes on doing so. A house that likes you keeps back less of its dues, and sends more men when you summon them."
+
+msgid "data.book.college_of_arms.title"
+msgstr "The college of arms"
+
+msgid "data.book.couched_lance.history"
+msgstr "Anna Komnene, the daughter of a Byzantine emperor, wrote that a Frank on horseback would make a hole in the walls of Babylon, and that once he was off his horse anybody could make sport of him."
+
+msgid "data.book.couched_lance.lines"
+msgstr "What a charge costs the men it strikes: {harder_signed}%|To master it: {gold} gold, done in {wait_as_months}|Renaissance {other_signed}"
+
+msgid "data.book.couched_lance.quote"
+msgstr "They told me to hold it under my arm and leave the rest to the horse. The horse stopped."
+
+msgid "data.book.couched_lance.rule"
+msgstr "The lance held tight under the arm, with the weight of the horse behind it. When your horse charge, the men they strike lose more. It matters only in the charge itself: once the lines are locked it changes nothing, and nobody charges at a town."
+
+msgid "data.book.couched_lance.title"
+msgstr "The couched lance"
 
 msgid "data.book.crown_manors.lines"
 msgstr "With a road: tax {road_signed}%|Sold back to its old house: {sold}% of its worth"
@@ -6335,6 +6597,21 @@ msgstr "The best arm against horse. When the charge hits them they hold, and hit
 msgid "data.book.infantry.title"
 msgstr "Infantry"
 
+msgid "data.book.knights_oath.history"
+msgstr "The chronicler Froissart says that the knights of the Star, a French order of the 1300s, swore never to flee more than four arpents from a battle, and that more than ninety of them soon died of it. The rule is not in the statutes of the order that have come down to us."
+
+msgid "data.book.knights_oath.lines"
+msgstr "A unit of yours runs at a morale {lower} points lower than before|To master it: {gold} gold, done in {wait_as_months}|Renaissance {other_signed}"
+
+msgid "data.book.knights_oath.quote"
+msgstr "We all swore it. Then somebody asked how far the field went, and nobody knew."
+
+msgid "data.book.knights_oath.rule"
+msgstr "Your knights have sworn before the crown not to leave the field, and the men beside them stay as well. Every unit of your realm, on foot or mounted, goes on fighting when its morale is so low that it would have run before. Their morale falls as fast as it ever did."
+
+msgid "data.book.knights_oath.title"
+msgstr "The knights' oath"
+
 msgid "data.book.manor.lines"
 msgstr "Room for buildings: {slots}, and {extra} more where there is a town"
 
@@ -6346,6 +6623,21 @@ msgstr "The smallest piece of land there is. People live on it, it pays tax, it 
 
 msgid "data.book.manor.title"
 msgstr "The manor"
+
+msgid "data.book.masons_school.history"
+msgstr "The stonemasons of the German lands met at Regensburg in 1459 and wrote down their rules. One of them forbade a member to teach anybody who had not served his time as an apprentice."
+
+msgid "data.book.masons_school.lines"
+msgstr "A town's wall: gold {gold_less_signed}%, work {days_less_signed} days|To master it: {gold} gold, done in {wait_as_months}|Chivalry {other_signed}"
+
+msgid "data.book.masons_school.quote"
+msgstr "The masons asked where the wall should go. Father Abbot pointed. They have asked him to point again."
+
+msgid "data.book.masons_school.rule"
+msgstr "Your own masons, taught in one place. When you wall an open town, it costs you less and is finished sooner. It does nothing for walls that already stand."
+
+msgid "data.book.masons_school.title"
+msgstr "The masons' school"
 
 msgid "data.book.militia.lines"
 msgstr "Against infantry: attack {foot_attack_signed}%, defence {foot_defence_signed}%|Defending walls: {walls_signed}%"
@@ -6417,6 +6709,21 @@ msgstr "A law of the camp: whether your army may live off the enemy's land. Allo
 msgid "data.book.plunder.title"
 msgstr "Plunder"
 
+msgid "data.book.printing_house.history"
+msgstr "In 1492 Johannes Trithemius, a German abbot, wrote a book telling his monks to go on copying by hand, because printed books would never be as good. In 1494 it was printed."
+
+msgid "data.book.printing_house.lines"
+msgstr "Every month: legitimacy {name_figure_tenths}, the Church {church_figure_tenths}|To master it: {gold} gold, done in {wait_as_months}|Chivalry {other_signed}"
+
+msgid "data.book.printing_house.quote"
+msgstr "The printer blamed the boy for the wrong word. The boy cannot read. Both fined."
+
+msgid "data.book.printing_house.rule"
+msgstr "A press sends the same page to every town, with your word on it. Your legitimacy grows month by month. The press also prints what the Church would rather nobody read, and the Church holds that against you every month as well."
+
+msgid "data.book.printing_house.title"
+msgstr "The printing house"
+
 msgid "data.book.quarter.lines"
 msgstr "Give, if the whole army follows it: legitimacy {give_legitimacy_figure_tenths} a month, the Church {give_church_figure_tenths} a month|Refuse, if the whole army follows it: legitimacy {refuse_legitimacy_figure_tenths} a month|Refuse: the morale of each unit that follows it {refuse_morale_signed}"
 
@@ -6449,6 +6756,18 @@ msgstr "A law of the camp: what becomes of the prisoners you take. By custom the
 
 msgid "data.book.ransom.title"
 msgstr "Ransom"
+
+msgid "data.book.renaissance.lines"
+msgstr "Patronage of scholars: {scholars_signed} a month, of the court: {court_signed}|A guild charter: {charter_signed}, an edict of tolerance: {edict_signed}, bombards for the arsenal: {arsenal_signed}|From {at} on, every month: treasury {gold_signed}, the Church {church_signed}, contentment {villages_figure_tenths}|From {at} on: guns {guns_figure_tenths}%"
+
+msgid "data.book.renaissance.quote"
+msgstr "For one scholar: a room, a candle, bread. He has asked for a second room, for the books."
+
+msgid "data.book.renaissance.rule"
+msgstr "How far your realm has gone toward scholars, crafts and guns. Your laws move the score every month, and a little of it fades by itself, back toward where it began. The first time it reaches {at}, you choose one of three things for your realm to master: the bombard, the masons' school or the printing house. A realm that stands so high takes in more gold and shoots better, and the Church and the villages like it less."
+
+msgid "data.book.renaissance.title"
+msgstr "Renaissance"
 
 msgid "data.book.seals.history"
 msgstr "At St Albans, when an abbot was buried, his great seal was brought before the altar and broken with a hammer in front of the people. In 1479 the same was done to a seal of King Joan II of Aragon at his burial."
@@ -6652,6 +6971,15 @@ msgstr "The Ranks"
 msgid "data.card_section.realm.label"
 msgstr "The Realm"
 
+msgid "data.card_section.revolt.label"
+msgstr "The War"
+
+msgid "data.card_section.revolt_loses.label"
+msgstr "You Lose When"
+
+msgid "data.card_section.revolt_wins.label"
+msgstr "You Win When"
+
 msgid "data.card_section.siege.label"
 msgstr "The Siege"
 
@@ -6660,6 +6988,9 @@ msgstr "War Stores"
 
 msgid "data.card_section.supply.label"
 msgstr "Supply"
+
+msgid "data.card_section.taken.label"
+msgstr "Taken by Arms"
 
 msgid "data.card_section.town.label"
 msgstr "The Town"
@@ -6690,6 +7021,12 @@ msgstr "30 days"
 #. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
 msgid "data.chapter_arc.half_brother.1.reason"
 msgstr "the king and his brother made their peace"
+
+msgid "data.chapter_arc.half_brother.10.reason"
+msgstr "the king and his brother still stand against each other"
+
+msgid "data.chapter_arc.half_brother.11.reason"
+msgstr "the king and his brother still stand against each other"
 
 msgid "data.chapter_arc.half_brother.2.reason"
 msgstr "Duke Tomas took up arms against the crown, and was beaten"
@@ -12522,6 +12859,9 @@ msgstr "The reign goes on"
 msgid "data.chapter_choice.c0_40np.on.label"
 msgstr "The reign goes on"
 
+msgid "data.chapter_choice.c0_40npw.on.label"
+msgstr "The reign goes on"
+
 msgid "data.chapter_choice.c0_40ns.on.label"
 msgstr "The reign goes on"
 
@@ -12608,6 +12948,27 @@ msgstr "the king faced his council after the fall"
 
 msgid "data.chapter_choice.war_01.rally.label"
 msgstr "Rally the council — the towns that stand will be held"
+
+msgid "data.chapter_choice.war_01b.answer.effects.0"
+msgstr "blamed before the council for the fall of a town"
+
+msgid "data.chapter_choice.war_01b.answer.effects.1"
+msgstr "the crown blamed its own captain"
+
+msgid "data.chapter_choice.war_01b.answer.label"
+msgstr "That is for the Marshal to answer"
+
+msgid "data.chapter_choice.war_01b.ask.effects.0"
+msgstr "food and a roof for those who got out"
+
+msgid "data.chapter_choice.war_01b.ask.effects.1"
+msgstr "the king stood by his captains after the fall"
+
+msgid "data.chapter_choice.war_01b.ask.effects.2"
+msgstr "the king faced his council after the fall"
+
+msgid "data.chapter_choice.war_01b.ask.label"
+msgstr "Ask him now"
 
 msgid "data.chapter_choice.war_02e.lords.effects.0"
 msgstr "the western manors left to mend themselves"
@@ -14729,7 +15090,7 @@ msgid "data.icon.army_quality.label"
 msgstr "Army"
 
 msgid "data.icon.army_quality.tooltip"
-msgstr "How well drilled the levies are. Drills lapse without fresh levies."
+msgstr "How well the men under your orders are trained. It counts in battle and on the march. A drill raises it; it wears off slowly, and untrained men lower it."
 
 msgid "data.icon.army_strength.label"
 msgstr "Strength"
@@ -15353,6 +15714,9 @@ msgstr "Our troops nearby"
 
 msgid "data.intel_fact.wealth.label"
 msgstr "Wealth"
+
+msgid "data.intel_fact.works.label"
+msgstr "Defences"
 
 msgid "data.intel_fact.worth.label"
 msgstr "Worth a month"
@@ -16702,6 +17066,9 @@ msgstr "the marshal's clerks seal the order to storm"
 
 msgid "data.order_cost.siege_plan.cost.0"
 msgstr "the marshal's clerks write out the division"
+
+msgid "data.order_cost.siege_terms.cost.0"
+msgstr "the chancery seals the terms"
 
 msgid "data.order_cost.spy_mission.cost.0"
 msgstr "whispers about the crown's whisperers"
@@ -19043,8 +19410,14 @@ msgstr "Grain rationing"
 msgid "data.world_field.metrics_legitimacy.label"
 msgstr "Legitimacy"
 
+msgid "data.world_field.metrics_lord_civil.label"
+msgstr "Your civil goods"
+
 msgid "data.world_field.metrics_lord_gold.label"
 msgstr "Your gold"
+
+msgid "data.world_field.metrics_lord_strategic.label"
+msgstr "Your strategic goods"
 
 msgid "data.world_field.metrics_peasant_contentment.label"
 msgstr "Peasant contentment"
@@ -19421,13 +19794,13 @@ msgid "hazard.label.raid"
 msgstr "raid on {manor}"
 
 msgid "hazard.news.began"
-msgstr "The {hazard} has begun ({hazard_kind})."
+msgstr "Trouble on your land: the {hazard}."
 
 msgid "hazard.news.more"
 msgstr "And trouble in {places} more places."
 
 msgid "hazard.news.over"
-msgstr "The {hazard} is over."
+msgstr "The trouble with the {hazard} is over."
 
 msgid "hazard.news.the"
 msgstr "the {hazard}"
@@ -19500,6 +19873,21 @@ msgstr "the realm"
 
 msgid "ideology.axis.tax_incidence"
 msgstr "tax incidence"
+
+msgid "ideology.quarrel.centralism"
+msgstr "how far the crown's power should reach"
+
+msgid "ideology.quarrel.expansionism"
+msgstr "whether the border should move outward"
+
+msgid "ideology.quarrel.militarism"
+msgstr "how much weight the army should have"
+
+msgid "ideology.quarrel.orthodoxy"
+msgstr "how strictly the faith should be kept"
+
+msgid "ideology.quarrel.tax_incidence"
+msgstr "who should pay"
 
 msgid "intel.about"
 msgstr "≈ {figure}"
@@ -20307,6 +20695,12 @@ msgstr "{raider_realm}'s men near {place} have turned for home."
 msgid "letter.battle.host_news_withdraw_rebels"
 msgstr "The rebels near {place} have turned back for their own lands."
 
+msgid "letter.battle.march_given_up"
+msgstr "{regiment} has given up its march to {place}."
+
+msgid "letter.battle.march_goes_on"
+msgstr "{regiment} goes on with its march to {place}."
+
 #. {prisoners}: a count
 msgid "letter.battle.militia_fallen_freed"
 msgstr "Nobody was left in {town} to guard the prisoners its militia held, {prisoners} in all, and they went free."
@@ -20398,6 +20792,12 @@ msgstr "{town} has fallen to {raider_realm}'s host after {days_as_days} of siege
 msgid "letter.battle.siege_fallen_slain_rebels"
 msgstr "{town} has fallen to the rebels after {days_as_days} of siege. Not one of the garrison is left standing."
 
+msgid "letter.battle.siege_fallen_terms"
+msgstr "{town} has opened its gates to {raider_realm}'s host on terms, after {days_as_days} of siege. The garrison marches out as agreed."
+
+msgid "letter.battle.siege_fallen_terms_rebels"
+msgstr "{town} has opened its gates to the rebels on terms, after {days_as_days} of siege. The garrison marches out as agreed."
+
 msgid "letter.battle.siege_ladders"
 msgstr "{raider_realm}'s host has made its ladders before {town}. It can storm the walls on any day."
 
@@ -20440,11 +20840,32 @@ msgstr "{town}'s stores are spent. {raider_realm}'s host will not wait for bette
 msgid "letter.battle.siege_starving_rebels"
 msgstr "{town}'s stores are spent. The rebels will not wait for better odds against hungry men."
 
+msgid "letter.battle.siege_terms_agreed"
+msgstr "{town} has agreed to open its gates to {raider_realm}'s host in {days_as_days}, unless help reaches it first."
+
+msgid "letter.battle.siege_terms_agreed_rebels"
+msgstr "{town} has agreed to open its gates to the rebels in {days_as_days}, unless help reaches it first."
+
+msgid "letter.battle.siege_terms_off"
+msgstr "The agreement between {town} and {raider_realm}'s host is off: {reason}."
+
+msgid "letter.battle.siege_terms_off_rebels"
+msgstr "The agreement between {town} and the rebels is off: {reason}."
+
+msgid "letter.battle.siege_terms_refused"
+msgstr "{raider_realm}'s host offered {town} terms to open its gates. The garrison has refused: {reason}."
+
+msgid "letter.battle.siege_terms_refused_rebels"
+msgstr "The rebels offered {town} terms to open its gates. The garrison has refused: {reason}."
+
 msgid "letter.battle.siege_undefended"
 msgstr "No garrison holds {town} any more: {raider_realm}'s men walk in and take what they find."
 
 msgid "letter.battle.siege_undefended_rebels"
 msgstr "No garrison holds {town} any more: the rebels walk in and take what they find."
+
+msgid "letter.battle.staked"
+msgstr "{text} {clauses}."
 
 msgid "letter.battle_event.metric"
 msgstr "{text} {metric}: {delta_signed}."
@@ -20605,7 +21026,7 @@ msgid "letter.label.bond_contentment"
 msgstr "Contentment"
 
 msgid "letter.label.bond_due"
-msgstr "The council reads the figures in"
+msgstr "The council reads the figures on"
 
 msgid "letter.label.bond_grain"
 msgstr "Civil goods"
@@ -20688,6 +21109,9 @@ msgstr "Over"
 msgid "letter.label.decree"
 msgstr "Decree"
 
+msgid "letter.label.delivered_to"
+msgstr "Reached"
+
 msgid "letter.label.duel"
 msgstr "Single combat"
 
@@ -20721,6 +21145,9 @@ msgstr "House {house} — fewest free days left"
 msgid "letter.label.free_days_regiments"
 msgstr "House {house} — regiments serving"
 
+msgid "letter.label.given"
+msgstr "Ordered on"
+
 msgid "letter.label.good_a_month"
 msgstr "{Good} a month"
 
@@ -20750,6 +21177,9 @@ msgstr "The last arrives in (days)"
 
 msgid "letter.label.learned"
 msgstr "What the realm has learned"
+
+msgid "letter.label.learning_open"
+msgstr "The realm may learn"
 
 msgid "letter.label.left_field"
 msgstr "Left the field"
@@ -20801,6 +21231,9 @@ msgstr "Taken for it"
 
 msgid "letter.label.losses"
 msgstr "Losses"
+
+msgid "letter.label.march"
+msgstr "The march"
 
 msgid "letter.label.morale"
 msgstr "Morale"
@@ -20871,6 +21304,9 @@ msgstr "Report"
 msgid "letter.label.result"
 msgstr "Result"
 
+msgid "letter.label.revolt_lose"
+msgstr "You lose when"
+
 msgid "letter.label.revolt_needs"
 msgstr "What would hold it"
 
@@ -20882,6 +21318,9 @@ msgstr "It waits until"
 
 msgid "letter.label.revolt_why"
 msgstr "Why"
+
+msgid "letter.label.revolt_win"
+msgstr "You win when"
 
 msgid "letter.label.rite"
 msgstr "The king's rite"
@@ -21096,6 +21535,9 @@ msgstr "Repay {gold} gold"
 msgid "letter.order.march"
 msgstr "March"
 
+msgid "letter.order.march_again"
+msgstr "March {regiment} to {place} again"
+
 msgid "letter.order.seat"
 msgstr "Take the seat"
 
@@ -21104,6 +21546,9 @@ msgstr "we storm {town} tomorrow"
 
 msgid "letter.order.siege_plan"
 msgstr "the men before {town} are divided as you order"
+
+msgid "letter.order.siege_terms"
+msgstr "our herald takes your terms to {town}"
 
 msgid "letter.order.stance"
 msgstr "Stance: {stance_label}, from the next day"
@@ -21162,6 +21607,20 @@ msgstr "{items}"
 msgid "letter.plot.paid_house"
 msgstr "House {house}"
 
+msgid "letter.receipt.gone"
+msgstr "not delivered: the regiment is gone"
+
+msgid "letter.receipt.never_found"
+msgstr "not delivered: the courier never found it"
+
+msgid "letter.receipt.riding"
+msgid_plural "letter.receipt.riding"
+msgstr[0] "a courier is on the way, about {n} day"
+msgstr[1] "a courier is on the way, about {n} days"
+
+msgid "letter.report.mind"
+msgstr "Mind this, my lord: {matter}"
+
 msgid "letter.report.needs"
 msgstr "This needs your hand, my lord: {matter}"
 
@@ -21176,6 +21635,45 @@ msgstr "We have sat down before {town} and the siege has begun."
 
 msgid "letter.siege.breached"
 msgstr "Our engines have broken the walls of {town}. There is a breach that men can go through."
+
+msgid "letter.siege.camp_state"
+msgstr "The worst fed of our regiments has food for {days_as_days}, and the lowest morale among them is {morale}."
+
+msgid "letter.siege.engines_cost"
+msgstr "The men who make the engines use about {gold} gold a day of the treasury."
+
+msgid "letter.siege.fire_tells"
+msgstr "What we fire knocks down {harm} per cent of the walls in a day, and the garrison mends {mended}. At this rate they are breached in {days_as_days}."
+
+msgid "letter.siege.fire_undone"
+msgstr "What we fire knocks down {harm} per cent of the walls in a day, and the garrison mends all of it."
+
+msgid "letter.siege.fire_wants_fewer"
+msgstr "More men at the guns would not help: about {men} defenders can mend all that is knocked down. Hunger, once every way in is shut, or a storm would leave them fewer."
+
+msgid "letter.siege.fire_wants_guns"
+msgstr "With {guns} guns firing, as many as find room here, it would be more than they can mend."
+
+msgid "letter.siege.fire_wants_men"
+msgstr "With {men} men at the guns it would be more than they can mend."
+
+msgid "letter.siege.guns_fell_back"
+msgstr "Our guns are gone from {town}: {regiment} broke off and fell back."
+
+msgid "letter.siege.guns_hungry"
+msgstr "Our guns are gone from {town}: {regiment} has nothing left to eat and has left the siege."
+
+msgid "letter.siege.guns_left"
+msgstr "Our guns are gone from {town}: {regiment} has marched off."
+
+msgid "letter.siege.guns_lost"
+msgstr "Our guns before {town} are lost with {regiment}."
+
+msgid "letter.siege.guns_none"
+msgstr "{men} men are set to the guns, and no gun stands here."
+
+msgid "letter.siege.guns_unserved"
+msgstr "Our guns before {town} are silent: too few men of {regiment} are left to serve them."
 
 msgid "letter.siege.ladders"
 msgstr "The ladders for the walls of {town} are made."
@@ -21210,6 +21708,9 @@ msgstr "The storm of {town} was thrown back and the ladders are lost. We must ma
 msgid "letter.siege.sacked"
 msgstr "The men sacked the town: goods worth {goods} go to your war stores."
 
+msgid "letter.siege.storm_cost"
+msgstr "It cost us {dead} dead, {wounded} wounded and {captured} taken."
+
 msgid "letter.siege.storm_goes_in"
 msgstr "The storm is ordered and goes in."
 
@@ -21221,6 +21722,27 @@ msgstr "We are {men} fit men before the town, with siege engines: {engines}."
 
 msgid "letter.siege.taken"
 msgstr "{town} is yours after {days_as_days} of siege. Our regiments hold it."
+
+msgid "letter.siege.taken_terms_armed"
+msgstr "{town} has opened its gates on your terms, after {days_as_days} of siege. Its garrison has marched out with its arms. The town is yours, and our regiments hold it."
+
+msgid "letter.siege.taken_terms_captive"
+msgstr "{town} has opened its gates on your terms, after {days_as_days} of siege. Its garrison has given itself up and is in our hands. The town is yours, and our regiments hold it."
+
+msgid "letter.siege.taken_terms_unarmed"
+msgstr "{town} has opened its gates on your terms, after {days_as_days} of siege. Its garrison has laid down its arms and gone. The town is yours, and our regiments hold it."
+
+msgid "letter.siege.terms_agreed"
+msgstr "{town} takes your terms. Its gates open in {days_as_days}, unless help reaches it first."
+
+msgid "letter.siege.terms_off"
+msgstr "The agreement with {town} is off: {reason}."
+
+msgid "letter.siege.terms_refused"
+msgstr "{town} refuses your terms: {reason}."
+
+msgid "letter.siege.truce"
+msgstr "{town} is to open its gates in {days_as_days}. Until then we keep the ways shut, and nobody shoots or storms."
 
 msgid "letter.siege.ways"
 msgstr "We hold {closed} of the {ways} ways into the town."
@@ -21391,7 +21913,7 @@ msgid "letter.text.bond_under_not"
 msgstr "{now}, and it must stay under {line}: {by} too high"
 
 msgid "letter.text.debate_axis"
-msgstr "{axis}"
+msgstr "{axis_as_quarrel}"
 
 msgid "letter.text.faction_lays_aside"
 msgstr "holds back {percent}% of its dues, lays your decrees aside in its provinces, and is slow to answer a summons"
@@ -21415,6 +21937,9 @@ msgstr "The party the king held {character} against is no more. There is nobody 
 msgid "letter.text.learned"
 msgstr "{thing}. The work is done and the last of the gold is spent, and from today the realm has the use of it."
 
+msgid "letter.text.learning_open"
+msgstr "The score of {dev_axis} has come to {score}, and your realm can master one of three things: {things}. The choice waits for as long as the score holds, and the two you leave are closed for good."
+
 msgid "letter.text.person"
 msgstr "{character}"
 
@@ -21429,6 +21954,9 @@ msgstr "A chief town of the rebels taken and held, or a rebel house come home. W
 
 msgid "letter.text.revolt_terms"
 msgstr "Both sides have agreed on terms. The land that rose is the crown's again, and its regiments come home."
+
+msgid "letter.text.revolt_ways"
+msgstr "{lines}"
 
 msgid "letter.text.revolt_won"
 msgstr "The king has won. The land that rose is the crown's again, and what is left of its regiments comes home."
@@ -21510,6 +22038,9 @@ msgstr "Battle report"
 msgid "letter.title.learned"
 msgstr "Mastered: {thing}"
 
+msgid "letter.title.learning_open"
+msgstr "A choice for the realm to learn: {dev_axis}"
+
 msgid "letter.title.left_unpaid"
 msgstr "House {house} takes its unpaid men home"
 
@@ -21536,6 +22067,9 @@ msgstr "Plunder: {who}"
 
 msgid "letter.title.receipt"
 msgstr "Receipt — {regiment}"
+
+msgid "letter.title.receipt_of"
+msgstr "Receipt — {who}"
 
 msgid "letter.title.revolt_drags_on"
 msgstr "The realm grows tired of the war: {faction}"
@@ -21576,6 +22110,9 @@ msgstr "Out of supplies: {who}"
 msgid "letter.title.supply_month"
 msgstr "Marshal's supply report — {Season} {month}, Year {year}"
 
+msgid "letter.title.town_lost"
+msgstr "{town} is lost"
+
 msgid "letter.title.wall_stands"
 msgstr "The wall of {town} stands"
 
@@ -21607,11 +22144,11 @@ msgid "manor.bars.estimate"
 msgstr "≈ {people_lo}–{people_hi} people (a spy's estimate)"
 
 msgid "manor.bars.estimate_worth"
-msgstr "≈ {people_lo}–{people_hi} people · ≈ {worth_lo}–{worth_hi} gold a month (a spy's estimate)"
+msgstr "≈ {people_lo}–{people_hi} people · tax and goods worth ≈ {worth_lo}–{worth_hi} gold a month (a spy's estimate)"
 
 #. a manor's bars in words, for its hover (ManorBars.words_of; I18N step 24b)
 msgid "manor.bars.exact"
-msgstr "{people} people · {worth} gold a month"
+msgstr "{people} people · tax and goods worth {worth} gold a month"
 
 msgid "manor.idle"
 msgstr "idle"
@@ -22102,6 +22639,12 @@ msgstr "Militia"
 msgid "map.within"
 msgstr "{inner}, {outer}"
 
+msgid "map.within_ours"
+msgstr "{inner}, {outer}. Yours by arms."
+
+msgid "map.within_theirs"
+msgstr "{inner}, {outer}. In the enemy's hands."
+
 msgid "model.text"
 msgstr "{text}"
 
@@ -22132,6 +22675,9 @@ msgstr "Orders delivered to {regiment}."
 msgid "news.courier.fuse"
 msgstr "Orders to {regiment} undelivered: the courier never found them."
 
+msgid "news.courier.lapsed"
+msgstr "The orders that reached {regiment} could no longer be obeyed. {why}"
+
 msgid "news.courier.leaves_capital"
 msgstr "A courier leaves the capital for {regiment}."
 
@@ -22143,6 +22689,30 @@ msgstr "The letter to {recipient} never arrived."
 
 msgid "news.courier.lost"
 msgstr "Orders to {regiment} undelivered: the regiment is gone."
+
+msgid "news.courier.many_delivered"
+msgstr "Orders delivered to {who}."
+
+msgid "news.courier.many_leave_capital"
+msgstr "Couriers leave the capital for {who}."
+
+msgid "news.courier.many_ride"
+msgstr "Couriers ride for {who}."
+
+msgid "news.courier.many_slow"
+msgstr "The couriers to {who} are held up by {weather_lower}."
+
+msgid "news.courier.many_stale"
+msgstr "Older orders to {who} came after newer ones and were set aside."
+
+msgid "news.courier.many_supply_delivered"
+msgstr "Supply orders for {who} delivered at {town}."
+
+msgid "news.courier.many_supply_leave_capital"
+msgstr "Couriers leave the capital for {town} with supply orders for {who}."
+
+msgid "news.courier.many_supply_ride"
+msgstr "Couriers ride for {town} with supply orders for {who}."
 
 msgid "news.courier.report_delivered"
 msgstr "The battle report from {place} has come."
@@ -22518,7 +23088,7 @@ msgid "opinion.tie.type.rival"
 msgstr "rival"
 
 msgid "order.army.drill.hint"
-msgstr "Every regiment drills, not this one alone. The army's quality rises by {quality} and unrest by {unrest}."
+msgstr "Every regiment under your orders drills, not this one alone, except those in a battle or a town under siege.\nEach gains {training} training, up to {most}, and fights the better for it. Unrest rises by {unrest}."
 
 msgid "order.army.drill.label"
 msgstr "Drill the whole army · {gold} gold, {goods} strategic goods"
@@ -22567,7 +23137,7 @@ msgid "order.refused.aid_not_yet"
 msgstr "The houses cannot be asked for this aid yet: {occasion}"
 
 msgid "order.refused.aid_too_soon"
-msgstr "The houses gave an aid outside custom less than a year ago. They can be asked again from {month}."
+msgstr "The houses gave an aid outside custom less than a year ago. They can be asked again from {date}."
 
 msgid "order.refused.already_governs"
 msgstr "He already governs {flow}"
@@ -22687,7 +23257,7 @@ msgid "order.refused.commander_promised"
 msgstr "{reason} (indefinite)."
 
 msgid "order.refused.commander_promised_until"
-msgstr "{reason} (through absolute day {day}, inclusive)."
+msgstr "{reason} (to the end of {day})."
 
 msgid "order.refused.company_engaged"
 msgstr "{company} cannot leave a battle or a besieged town"
@@ -22714,7 +23284,7 @@ msgid "order.refused.company_yours"
 msgstr "Already in your service or on the road to it"
 
 msgid "order.refused.cooldown"
-msgstr "Too soon to {action_lower} again: not before {tick}"
+msgstr "Too soon to {action_lower} again: not before {date}"
 
 msgid "order.refused.counter_bad_offer"
 msgstr "Offer House {house} gold, a manor of the crown's, or its unpaid dues"
@@ -22725,11 +23295,14 @@ msgstr "House {house} gave you no short answer to bargain over, or its answer al
 msgid "order.refused.courier_fee"
 msgstr "The chancery cannot pay a courier to ride for {regiment}"
 
+msgid "order.refused.crown_lost"
+msgstr "The crown is lost, and nobody takes your orders any longer."
+
 msgid "order.refused.debate_bad_side"
 msgstr "Rule for {character}, for {character_to}, or for neither"
 
 msgid "order.refused.decree_reserved_rewards"
-msgstr "The treasury cannot spend the reserved battlefield rewards on this decree."
+msgstr "The treasury cannot spend the reserved battlefield rewards on this decree"
 
 msgid "order.refused.faction_asks_nothing"
 msgstr "{Faction} asks for nothing that you have not given"
@@ -22885,7 +23458,7 @@ msgid "order.refused.law_bad_value"
 msgstr "{value} is not a value of {law_label}"
 
 msgid "order.refused.law_cooldown"
-msgstr "{law_label} was changed too lately: not again before {tick}"
+msgstr "{law_label} was changed too lately: not again before {date}"
 
 msgid "order.refused.law_no_gold"
 msgstr "The chancery cannot pay the couriers"
@@ -22961,6 +23534,9 @@ msgstr "{Manor} lies in the wildlands: no house holds it, so nobody can sell it"
 msgid "order.refused.march_into_sea"
 msgstr "{regiment} cannot march into the sea"
 
+msgid "order.refused.march_rides"
+msgstr "An order to march is on the road to {regiment}; it arrives in about {days_as_days}."
+
 msgid "order.refused.march_through_sea"
 msgstr "{regiment} cannot march through the sea"
 
@@ -22969,7 +23545,7 @@ msgid "order.refused.militia_stays"
 msgstr "A town's militia never leaves its walls."
 
 msgid "order.refused.needs_commander"
-msgstr "{regiment} needs an eligible commander before departure"
+msgstr "{regiment} has nobody to lead it out. Press The Host on its card, then Recruit & reinforce, and choose a commander there."
 
 msgid "order.refused.no_building"
 msgstr "No such building: {building_id}"
@@ -23049,6 +23625,9 @@ msgstr "No tribute is paid to {kingdom}"
 msgid "order.refused.no_troops"
 msgstr "{regiment} has no one under arms to march"
 
+msgid "order.refused.nobody_to_drill"
+msgstr "No regiment of yours would gain by a drill now: each is as good as a drill can make it, or is in a battle or under siege"
+
 msgid "order.refused.no_workshop"
 msgstr "{manor} has no war workshop"
 
@@ -23090,6 +23669,9 @@ msgstr "That is off the map"
 
 msgid "order.refused.own_gold_low"
 msgstr "House {house}'s purse holds only {have} gold"
+
+msgid "order.refused.own_purse_would_do"
+msgstr "{refused}. Your own purse holds {own_gold} gold"
 
 msgid "order.refused.prisoner_all_must_accept"
 msgstr "Every required party must accept before fulfillment."
@@ -23146,7 +23728,7 @@ msgid "order.refused.prisoner_no_capital"
 msgstr "The recipient has no held bound capital for this offer."
 
 msgid "order.refused.prisoner_no_fee"
-msgstr "The treasury cannot afford the prisoner clerk's fee."
+msgstr "The treasury cannot afford the prisoner clerk's fee"
 
 msgid "order.refused.prisoner_no_payer_needed"
 msgstr "Exchange and free release do not have a payer."
@@ -23185,7 +23767,7 @@ msgid "order.refused.prisoner_postage_failed"
 msgstr "The prisoner's entire postage could not be paid."
 
 msgid "order.refused.prisoner_postage_unaffordable"
-msgstr "The treasury cannot afford the prisoner's ordinary courier."
+msgstr "The treasury cannot afford the prisoner's ordinary courier"
 
 msgid "order.refused.prisoner_price_only_ransom"
 msgstr "Only a ransom has a positive whole-gold price."
@@ -23335,16 +23917,16 @@ msgid "order.refused.recruit_request_reused"
 msgstr "Recruitment request ID already belongs to another order."
 
 msgid "order.refused.recruit_reserved_rewards"
-msgstr "The recruitment price would spend reserved battlefield rewards."
+msgstr "The recruitment price would spend reserved battlefield rewards"
 
 msgid "order.refused.recruit_short_both"
-msgstr "{first} {second}"
+msgstr "{first}. {second}"
 
 msgid "order.refused.recruit_short_civilians"
-msgstr "There are not enough eligible civilians at this origin ({available} available)."
+msgstr "There are not enough eligible civilians at this origin ({available} available)"
 
 msgid "order.refused.recruit_short_gold"
-msgstr "The treasury cannot pay the full recruitment price ({gold} gold)."
+msgstr "The treasury cannot pay the full recruitment price ({gold} gold)"
 
 msgid "order.refused.recruit_town_lost"
 msgstr "The origin or assembly town is no longer held by the crown."
@@ -23424,6 +24006,9 @@ msgstr "That security is worth only {gold} gold"
 msgid "order.refused.seize_disabled"
 msgstr "Seizing manors is not permitted"
 
+msgid "order.refused.siege_agreed"
+msgstr "{town} has agreed to open its gates. We keep to that."
+
 msgid "order.refused.siege_no_way_in"
 msgstr "The walls of {town} stand and there are no ladders: nobody can storm it yet."
 
@@ -23433,11 +24018,29 @@ msgstr "No regiment of ours lies before {town}."
 msgid "order.refused.siege_storm_ordered"
 msgstr "The storm of {town} is already ordered."
 
+msgid "order.refused.siege_storm_rides"
+msgstr "The order to storm {town} is on the road; it arrives in about {days_as_days}."
+
+msgid "order.refused.siege_terms_gold"
+msgstr "No offer above {gold} gold would move the town further."
+
+msgid "order.refused.siege_terms_quarter"
+msgstr "The army's laws allow no prisoners: nobody would give himself up to it."
+
+msgid "order.refused.siege_terms_same"
+msgstr "{town} has just refused these very terms. Asking again is no use for another {days_as_days}."
+
+msgid "order.refused.siege_terms_unpaid"
+msgstr "The treasury does not hold the {gold} gold you would promise"
+
 msgid "order.refused.spy_no_fee"
 msgstr "The chancery cannot pay a spy to ride"
 
 msgid "order.refused.spy_own_lands"
 msgstr "The crown's own lands need no spy"
+
+msgid "order.refused.spy_rides"
+msgstr "A spy is already on the road to {place}; he is there in about {days_as_days}."
 
 msgid "order.refused.spy_too_far"
 msgstr "No spy could get there within {max_days_as_days} (about {days_as_days})"
@@ -23476,7 +24079,7 @@ msgstr "Only our own land units with men under arms can take an area task."
 
 #. P6.1c refusal: filing plus courier fees exceed the available gold
 msgid "order.refused.task_cannot_pay"
-msgstr "The chancery cannot pay for this task and its couriers."
+msgstr "The chancery cannot pay for this task and its couriers"
 
 #. P6.1b refusal: destroy needs its object kind in known_target_id
 msgid "order.refused.task_destroy_no_kind"
@@ -23486,7 +24089,7 @@ msgid "order.refused.task_has_no_target"
 msgstr "A unit task has no separate character target."
 
 msgid "order.refused.task_no_fee"
-msgstr "The chancery cannot pay for this unit task."
+msgstr "The chancery cannot pay for this unit task"
 
 #. P6.1c refusal: a revision or recall names a task that is not on file
 msgid "order.refused.task_no_task"
@@ -23517,6 +24120,12 @@ msgstr "{town} is not held by a realm we are at war with."
 #. P6.1b refusal: a siege needs a KNOWN town in the circle
 msgid "order.refused.task_siege_no_town"
 msgstr "No town you know of lies within the circle."
+
+msgid "order.refused.task_siege_spy_rides"
+msgstr "A spy is on the road to {town}, about {days_as_days} away. It can be besieged once he has written."
+
+msgid "order.refused.task_siege_unknown"
+msgstr "No spy has written from {town} yet: send one first."
 
 #. P6.1c refusal: nothing is left to revise or recall
 msgid "order.refused.task_task_over"
@@ -23644,7 +24253,7 @@ msgid "order.refused.warrant_army_unable"
 msgstr "A regiment there can no longer take this order."
 
 msgid "order.refused.warrant_cannot_reserve"
-msgstr "The treasury cannot set aside the reward promised."
+msgstr "The treasury cannot set aside the reward promised"
 
 msgid "order.refused.warrant_forbidden"
 msgstr "The law, or the terms agreed on the field, forbid it: {kind_lower}."
@@ -23662,7 +24271,7 @@ msgid "order.refused.warrant_no_battle"
 msgstr "That battle is over."
 
 msgid "order.refused.warrant_no_gold"
-msgstr "The treasury cannot pay for this order and the reward it promises."
+msgstr "The treasury cannot pay for this order and the reward it promises"
 
 msgid "order.refused.warrant_no_request_id"
 msgstr "A battle warrant needs a stable request id."
@@ -23699,6 +24308,9 @@ msgstr "Add waypoint"
 
 msgid "order.route.besiege.hint"
 msgstr "A draft: the units march to camps before the town and besiege it, once the council's resolutions are sealed"
+
+msgid "order.route.besiege.hint_now"
+msgstr "The units march to camps before the town and besiege it. {fee} gold, couriers and all"
 
 msgid "order.route.besiege.label"
 msgstr "Besiege {town}"
@@ -23857,6 +24469,12 @@ msgstr "{goods} civil goods into the stores; at this pace that leaves the purse 
 msgid "order.tradeoff.charter_guilds"
 msgstr "The crafts grow month by month; the guilds hold the Steward to account."
 
+msgid "order.tradeoff.dear_grain"
+msgstr "{goods} civil goods into the stores. {what}"
+
+msgid "order.tradeoff.dear_grain_bond"
+msgstr "{goods} civil goods into the stores. {what} The purse would hold {purse} gold when the bond falls due, and it asks for {line}."
+
 msgid "order.tradeoff.ease_tax"
 msgstr "Costs income; cools the villages fastest."
 
@@ -23884,6 +24502,9 @@ msgstr "{goods} gold of your own goods to the villages. {what}"
 #. a suggestion's tradeoff, by its pitch key (SuggestionGenerator; I18N step 24b)
 msgid "order.tradeoff.grain_ration"
 msgstr "Stretches stores through winter; the villages will grumble."
+
+msgid "order.tradeoff.granary_once"
+msgstr "It comes stocked with {goods} civil goods, once; it brings no more after that."
 
 msgid "order.tradeoff.harsh_justice"
 msgstr "Order through fear; contentment pays for it."
@@ -23913,7 +24534,7 @@ msgid "order.tradeoff.quiet_rumors"
 msgstr "Coin for whispers; the talk in the taverns turns kinder."
 
 msgid "order.tradeoff.raise_levies"
-msgstr "Gold and grumbling; the ranks fill out."
+msgstr "Gold and grumbling. It adds no men, but each fights the better."
 
 msgid "order.tradeoff.raise_tax"
 msgstr "Gold now; unrest creeps up while the rate stays high."
@@ -23932,6 +24553,15 @@ msgstr "{gold} gold into the treasury; what is sold is not there in a bad year. 
 
 msgid "order.tradeoff.sell_own_goods"
 msgstr "{gold} gold into the treasury; what you sell cannot build on your manors. {why}"
+
+msgid "order.tradeoff.stores_enough"
+msgstr "That brings them to the {stores_line} we need."
+
+msgid "order.tradeoff.stores_short"
+msgstr "That still leaves them {short} short of the {stores_line} we need."
+
+msgid "order.tradeoff.stores_short_bond"
+msgstr "At this pace that still leaves them {short} short of the {stores_line} the bond will ask for."
 
 msgid "order.tradeoff.tithe_church"
 msgstr "Quick silver; Father Odo will not thank you."
@@ -24017,6 +24647,9 @@ msgstr "with the order to storm {town}"
 
 msgid "outcome.carry.siege_plan"
 msgstr "with the men's division before {town}"
+
+msgid "outcome.carry.siege_terms"
+msgstr "with terms for {town}"
 
 msgid "outcome.carry.stance"
 msgstr "with a new battle stance ({stance_label})"
@@ -24199,6 +24832,9 @@ msgstr "the Spymaster looks into {character}, and will write by {day}"
 msgid "outcome.king.journey"
 msgstr "the king begins a journey from his present position"
 
+msgid "outcome.king.leaves_town"
+msgstr "the king leaves {town}, which opens its gates to the enemy"
+
 msgid "outcome.king.movement_order"
 msgstr "the king's movement order"
 
@@ -24220,10 +24856,10 @@ msgid "outcome.learning.paid"
 msgstr "{thing}: its price"
 
 msgid "outcome.levy.drilled"
-msgstr "fresh levies drilled"
+msgstr "the regiments drilled"
 
 msgid "outcome.levy.resented"
-msgstr "villages resent the levy"
+msgstr "the villages resent the drill"
 
 msgid "outcome.loan.borrowed"
 msgstr "{gold} gold borrowed from {lender}, {repay} gold owed by {date}"
@@ -24483,11 +25119,47 @@ msgstr "their host was beaten in the field and the town they mustered at taken"
 msgid "revolt.reason.towns_lost"
 msgstr "the rebels hold too much of the realm"
 
+msgid "revolt.way.capital_lost"
+msgstr "They take {town}, your capital."
+
+msgid "revolt.way.land_taken"
+msgstr "You hold the chief town of every province that rose for {days_as_days}."
+
+msgid "revolt.way.no_army"
+msgstr "They have no regiment left that can fight."
+
+msgid "revolt.way.nobody_left"
+msgstr "Every house that rose has come home."
+
+msgid "revolt.way.out_of_patience"
+msgstr "The day the realm waits until comes, and you have neither taken and held a chief town of theirs nor brought a house home. Each success moves that day on."
+
+msgid "revolt.way.seat_held"
+msgstr "You hold {town} for {days_as_days}."
+
+msgid "revolt.way.seat_taken"
+msgstr "Their host is beaten in the field and you take {town}, where they mustered."
+
+msgid "revolt.way.towns_lost"
+msgstr "They hold {count} of your towns for {days_as_days}."
+
 msgid "siege.buys.crews"
 msgstr "crews for {crewed} of {have} guns and engines"
 
+msgid "siege.buys.crews_guns"
+msgstr "crews for {crewed} of {have} guns"
+
 msgid "siege.buys.engine"
-msgstr "an engine in {days_as_days}, {gold} gold each"
+msgstr "an engine in {days_as_days}, {gold} gold each, about {daily} gold a day"
+
+msgid "siege.buys.fire"
+msgstr "{crews}: {harm}% of the walls a day, {mended}% mended"
+
+msgid "siege.buys.fire_undone"
+msgstr "{crews}: {harm}% of the walls a day, all mended"
+
+msgid "siege.buys.guns_harmless"
+msgstr "no use without the Bombard"
 
 msgid "siege.buys.ladders"
 msgstr "ready in {days_as_days}"
@@ -24496,7 +25168,13 @@ msgid "siege.buys.ladders_ready"
 msgstr "ready"
 
 msgid "siege.buys.no_guns"
-msgstr "no guns or engines yet"
+msgstr "no guns or engines here"
+
+msgid "siege.buys.no_guns_only"
+msgstr "no guns here"
+
+msgid "siege.buys.no_harm"
+msgstr "no use against a citadel"
 
 msgid "siege.buys.no_walls"
 msgstr "no walls here"
@@ -24519,6 +25197,9 @@ msgstr "siege engine {count} built before {town}"
 msgid "siege.history.engine_worn"
 msgstr "a siege engine before {town} worn out: {left} left"
 
+msgid "siege.history.guns_here"
+msgstr "the guns of {regiment} fire at {town}"
+
 msgid "siege.history.ladders_lost"
 msgstr "the storm of {town} is thrown back and its ladders are lost"
 
@@ -24531,11 +25212,44 @@ msgstr "{raider_realm}'s {role} host"
 msgid "siege.host_rebels"
 msgstr "the rebels' host"
 
+msgid "siege.page.engines_harmless"
+msgstr "Siege engines do a citadel no harm: only guns break one. Without guns it falls to ladders or to hunger."
+
+msgid "siege.page.guns_at_once"
+msgstr "At most {most} guns find room to fire at a town at once; we have {guns} here."
+
+msgid "siege.page.guns_harmless"
+msgstr "Our guns cannot break walls or a citadel: your realm has not mastered the Bombard."
+
 msgid "siege.page.riding_plan"
 msgstr "A new division of the men is on the road."
 
 msgid "siege.page.riding_storm"
 msgstr "The order to storm is on the road."
+
+msgid "siege.page.riding_terms"
+msgstr "Terms for the town are on the road."
+
+msgid "siege.page.terms_breach"
+msgstr "Its wall is broken, so it will hear terms."
+
+msgid "siege.page.terms_fed"
+msgstr "Its walls stand. Ways by which food still reaches it: {open}. While its walls stand, only hunger moves it to terms."
+
+msgid "siege.page.terms_off"
+msgstr "The last agreement with it is off: {reason}."
+
+msgid "siege.page.terms_open"
+msgstr "It has no walls to lose, so only hunger moves it to terms."
+
+msgid "siege.page.terms_refused"
+msgstr "It last refused our terms because {reason} ({days_as_days} ago)."
+
+msgid "siege.page.terms_shut"
+msgstr "Its walls stand, but no food reaches it: this is day {day} of the siege. While its walls stand, only hunger moves it to terms."
+
+msgid "siege.page.terms_wait"
+msgstr "The town has our terms and answers before the day is out."
 
 msgid "siege.reason.liberated"
 msgstr "liberated: {by} retook {town} from {occupier}"
@@ -24583,6 +25297,75 @@ msgstr "the ladders"
 msgid "siege.tactic.mine"
 msgstr "the mine"
 
+msgid "siege.terms.ask.accept"
+msgstr "Open the gates"
+
+msgid "siege.terms.ask.accept_brings"
+msgstr "The enemy takes {town}. The garrison goes to our nearest town, and you leave with your life and your freedom."
+
+msgid "siege.terms.ask.armed"
+msgstr "The garrison may march out with its arms."
+
+msgid "siege.terms.ask.captive"
+msgstr "The garrison must give itself up."
+
+msgid "siege.terms.ask.fed"
+msgstr "The town still has food."
+
+msgid "siege.terms.ask.refuse"
+msgstr "Hold the town"
+
+msgid "siege.terms.ask.refuse_brings"
+msgstr "The enemy may storm {town} on any day: strength {attack} against our {defend}."
+
+msgid "siege.terms.ask.scene"
+msgstr "{raider_realm}'s host sends a herald to the gate of {town}. It asks for the town. {leaves} {walls} {food} You are in the town yourself, so the answer is yours to give."
+
+msgid "siege.terms.ask.scene_rebels"
+msgstr "The rebels send a herald to the gate of {town}. They ask for the town. {leaves} {walls} {food} You are in the town yourself, so the answer is yours to give."
+
+msgid "siege.terms.ask.starving"
+msgstr "The town has nothing left to eat."
+
+msgid "siege.terms.ask.title"
+msgstr "Terms for {town}"
+
+msgid "siege.terms.ask.unarmed"
+msgstr "The garrison may go, but without its arms."
+
+msgid "siege.terms.no.bread"
+msgstr "it still has food"
+
+msgid "siege.terms.no.fight"
+msgstr "it means to fight on"
+
+msgid "siege.terms.no.hard"
+msgstr "it would open its gates, but not on terms this hard"
+
+msgid "siege.terms.no.king"
+msgstr "the king forbade it"
+
+msgid "siege.terms.no.law"
+msgstr "the king's laws forbid a garrison to give up its town"
+
+msgid "siege.terms.no.relief"
+msgstr "it expects help to come"
+
+msgid "siege.terms.no.walls"
+msgstr "its walls are whole and it has food"
+
+msgid "siege.terms.off.gold"
+msgstr "the gold that was promised was not there"
+
+msgid "siege.terms.off.on"
+msgstr "Continue"
+
+msgid "siege.terms.off.relieved"
+msgstr "help has reached the town"
+
+msgid "siege.terms.off.scene"
+msgstr "The agreement to open the gates of {town} is off: {reason}. The gates stay shut."
+
 msgid "siege.walls.breached"
 msgstr "Its walls are breached."
 
@@ -24597,6 +25380,15 @@ msgstr "Its walls are whole."
 
 msgid "siege.walls.worn"
 msgstr "Its walls are battered, but hold."
+
+msgid "siege.way_in.breach"
+msgstr "through the breach"
+
+msgid "siege.way_in.ladders"
+msgstr "over the walls on ladders"
+
+msgid "siege.way_in.open"
+msgstr "by its unwalled streets"
 
 msgid "sighting.ago"
 msgid_plural "sighting.ago"
@@ -24842,6 +25634,9 @@ msgstr "The lines stand formed and no one has ridden out. You may send a champio
 msgid "ui.battle.riding"
 msgstr "A courier rides with: {order}."
 
+msgid "ui.battle.storm_of"
+msgstr "The storm of {place}"
+
 msgid "ui.battle.strength_unknown"
 msgstr "Strength unknown"
 
@@ -24887,6 +25682,9 @@ msgstr "Told by an old soldier"
 msgid "ui.book.from.steward"
 msgstr "The Steward's old accounts"
 
+msgid "ui.book.open_tip"
+msgstr "Click to read “{title}” in THE BOOKS"
+
 msgid "ui.book.quote"
 msgstr "“{words}”"
 
@@ -24905,20 +25703,35 @@ msgstr "Life and custom"
 msgid "ui.book.section.laws"
 msgstr "Laws"
 
+msgid "ui.book.section.learning"
+msgstr "Learning"
+
 msgid "ui.book.section.manor"
 msgstr "Manors"
+
+msgid "ui.court.busy"
+msgstr "The council is still at your last order. Wait for its answer."
 
 msgid "ui.court.cannot"
 msgstr "The council cannot: {why}"
 
+msgid "ui.court.no_answer"
+msgstr "No answer came. The AI model that reads your words could not be reached, so nothing was ordered. Try again, or use the buttons."
+
+msgid "ui.court.no_model"
+msgstr "No AI model key: nobody can read this"
+
 msgid "ui.court.prompt_cap"
-msgstr "the council will hear no more orders this month"
+msgstr "The council will hear no more orders this month."
 
 msgid "ui.court.reconvenes"
 msgstr "The court reconvenes."
 
+msgid "ui.court.unread"
+msgstr "The answer that came could not be read, so nothing was ordered. Say it again."
+
 msgid "ui.dashboard.account"
-msgstr "The steward's account\n{Season} of year {year}"
+msgstr "The steward's account\n{date}"
 
 msgid "ui.dashboard.no_souls"
 msgstr "No souls are counted in the crown's own land."
@@ -25004,6 +25817,94 @@ msgstr "The king"
 msgid "ui.launch.no_data"
 msgstr "The game cannot start: its data is missing or damaged.\n\n{why}\n\nInstalling it again may help."
 
+#. the page of what the realm learns (LearningScreen, LearningSheet, LearningWords)
+msgid "ui.learning.at_work"
+msgstr "At work until\n{done}"
+
+msgid "ui.learning.begun"
+msgstr "The realm begins to learn {thing_within}: {gold} gold paid, mastered in {months_as_months}."
+
+msgid "ui.learning.closed"
+msgstr "Closed to you"
+
+msgid "ui.learning.foot.at_work"
+msgstr "{thing} is at work until {done}."
+
+msgid "ui.learning.foot.keeps"
+msgstr "What the realm has learned it keeps, even if the score falls again."
+
+msgid "ui.learning.foot.mastered"
+msgstr "Your realm has mastered {thing_within}."
+
+msgid "ui.learning.foot.price"
+msgstr "{thing}: {gold} gold today, done in {months_as_months}."
+
+msgid "ui.learning.foot.rule"
+msgstr "The laws you decree move both scores. At {at} you choose one of three for your realm to master."
+
+msgid "ui.learning.foot.shuts"
+msgstr "The two you leave are closed to you for good."
+
+msgid "ui.learning.foot.takes"
+msgstr "It closes {one_within} and {other_within} to you for good, and takes {points} from {dev_axis}."
+
+msgid "ui.learning.harms.printing_house"
+msgstr "The church {church_tenths} a month."
+
+msgid "ui.learning.lawless.chivalry"
+msgstr "No law of yours moves it. Tournaments, knightly orders or the heavy levy would."
+
+msgid "ui.learning.lawless.renaissance"
+msgstr "No law of yours moves it. Patronage, a guild charter or an edict of tolerance would."
+
+msgid "ui.learning.mastered"
+msgstr "Mastered"
+
+msgid "ui.learning.month"
+msgstr "Each month: {items}"
+
+msgid "ui.learning.moves"
+msgstr "{what} {points_signed}"
+
+msgid "ui.learning.price"
+msgstr "{gold} gold · {months_as_months}"
+
+msgid "ui.learning.says.bombard"
+msgstr "Your guns can break a town's walls in a siege."
+
+msgid "ui.learning.says.college_of_arms"
+msgstr "Every house's regard {regard_signed}, so more of its men come when you summon them."
+
+msgid "ui.learning.says.couched_lance"
+msgstr "A charge of your horse strikes {percent}% harder."
+
+msgid "ui.learning.says.knights_oath"
+msgstr "Your men break and flee at morale {morale}, not at {morale_before}."
+
+msgid "ui.learning.says.masons_school"
+msgstr "Walling a town costs {gold} gold and {days} days, not {gold_before} and {days_before}."
+
+msgid "ui.learning.says.printing_house"
+msgstr "Legitimacy {legitimacy_tenths} a month."
+
+msgid "ui.learning.score_ahead"
+msgstr "{score} · the first choice opens at {at}, in {months_as_months}"
+
+msgid "ui.learning.score_made"
+msgstr "{score} · your choice is made"
+
+msgid "ui.learning.score_open"
+msgstr "{score} · a choice stands open"
+
+msgid "ui.learning.score_shut"
+msgstr "{score} · the first choice opens at {at}"
+
+msgid "ui.learning.seal"
+msgstr "Seal it: {gold} gold"
+
+msgid "ui.learning.untended"
+msgstr "untended"
+
 msgid "ui.ledger.realm"
 msgstr "Realm"
 
@@ -25074,6 +25975,14 @@ msgstr "{regiment} awaits its orders — click where to send it."
 msgid "ui.map.army.battlefield_orders"
 msgstr "Battlefield orders…"
 
+msgid "ui.map.army.besiege_here"
+msgid_plural "ui.map.army.besiege_here"
+msgstr[0] "Besiege this town with the unit you chose…"
+msgstr[1] "Besiege this town with the {n} units you chose…"
+
+msgid "ui.map.army.besiege_here_hint"
+msgstr "Opens the march there: you choose Besiege in its window, or only to march"
+
 msgid "ui.map.army.click_lit_town"
 msgstr "Click a lit town of the realm."
 
@@ -25086,14 +25995,33 @@ msgstr "{regiment} — click a lit town to supply it from."
 msgid "ui.map.army.courier_will_ride"
 msgstr "A courier will ride for {regiment} when time runs."
 
+msgid "ui.map.army.couriers_ride"
+msgid_plural "ui.map.army.couriers_ride"
+msgstr[0] "Couriers ride for {who} {what}; about {n} day"
+msgstr[1] "Couriers ride for {who} {what}; about {n} days for the farthest"
+
+msgid "ui.map.army.couriers_will_ride"
+msgstr "Couriers will ride for {who} when time runs."
+
 msgid "ui.map.army.draft_struck"
 msgstr "{regiment}'s draft is struck out."
 
 msgid "ui.map.army.halt_pencilled"
 msgstr "A halt for {regiment} is pencilled in."
 
+msgid "ui.map.army.king_direct_to"
+msgstr "The king gives {who} the order directly, {what}"
+
 msgid "ui.map.army.march_given_up"
 msgstr "The march is given up."
+
+msgid "ui.map.army.march_here"
+msgid_plural "ui.map.army.march_here"
+msgstr[0] "March the unit you chose here…"
+msgstr[1] "March the {n} units you chose here…"
+
+msgid "ui.map.army.march_here_hint"
+msgstr "Opens the march there: its days, its load and its cost, to confirm"
 
 msgid "ui.map.army.march_pencilled"
 msgstr "{regiment}'s march is pencilled in."
@@ -25118,8 +26046,19 @@ msgstr "The order is withdrawn."
 msgid "ui.map.army.refused_one"
 msgstr "{regiment}: {why}"
 
+msgid "ui.map.army.send_spy"
+msgstr "Send a spy"
+
 msgid "ui.map.army.siege_pencilled"
 msgstr "The siege of {town} is pencilled in."
+
+msgid "ui.map.army.stay_houses"
+msgstr "Not going: {regiments}. A house's men march only once you summon the house."
+
+msgid "ui.map.army.stay_houses_many"
+msgid_plural "ui.map.army.stay_houses_many"
+msgstr[0] "Not going: {n} house regiment. A house's men march only once you summon the house."
+msgstr[1] "Not going: {n} house regiments. A house's men march only once you summon the house."
 
 msgid "ui.map.army.sub_arrives"
 msgid_plural "ui.map.army.sub_arrives"
@@ -25161,6 +26100,9 @@ msgid_plural "ui.map.army_group.form"
 msgstr[0] "Form army — {n} regiment"
 msgstr[1] "Form army — {n} regiments"
 
+msgid "ui.map.army_group.form_hint"
+msgstr "Only your own regiments can form an army, not a house's."
+
 msgid "ui.map.army_group.km_day"
 msgstr "{km} km a day"
 
@@ -25180,7 +26122,7 @@ msgid "ui.map.bars.estimate"
 msgstr "A spy's estimate"
 
 msgid "ui.map.bars.gold"
-msgstr "Gold a month"
+msgstr "Tax and goods a month"
 
 msgid "ui.map.bars.people"
 msgstr "People"
@@ -25190,7 +26132,7 @@ msgstr "BUILD"
 
 #. An entry of the menu of buildings a manor may raise: its cost in civil goods, its days
 msgid "ui.map.build_entry"
-msgstr "{building_upper} — {civil} civil, {days}d"
+msgstr "{building_upper} — {civil} civil, {days}d: {brings}"
 
 msgid "ui.map.card.faction_page"
 msgstr "{what}\nClick to open the faction's page."
@@ -25218,6 +26160,12 @@ msgstr "{name} — {units} units a month, worth {gold} gold to the {pool_name} g
 
 msgid "ui.map.card.realm_page"
 msgstr "{what}\nClick to open the realm's page."
+
+msgid "ui.map.card.takes_own_gold"
+msgstr "It takes {gold} gold from your own purse and leaves {left}."
+
+msgid "ui.map.card.takes_treasury"
+msgstr "It takes {gold} gold from the treasury and leaves {left}."
 
 msgid "ui.map.card.the_host"
 msgstr "The Host — all regiments"
@@ -25332,6 +26280,9 @@ msgstr "contentment {value_tenths} a month"
 msgid "ui.map.yield.defence"
 msgstr "defence {value_signed}"
 
+msgid "ui.map.yield.eats"
+msgstr "uses up {units} {good} a month"
+
 msgid "ui.map.yield.gold"
 msgstr "{gold_signed} gold a month"
 
@@ -25358,6 +26309,10 @@ msgstr "tax {pct_signed}%"
 
 msgid "ui.map.yield.unrest"
 msgstr "unrest {value_tenths} a month"
+
+#. What a war workshop does.
+msgid "ui.map.yield.workshop"
+msgstr "turns civil goods into strategic ones each month, at the rate you set"
 
 msgid "ui.menu.caption_place"
 msgstr "{place}, seat of House {house}"
@@ -25450,7 +26405,7 @@ msgid "ui.military.no_count"
 msgstr "No"
 
 msgid "ui.military.observed"
-msgstr " · observed day {day}"
+msgstr " · seen {date}"
 
 msgid "ui.military.people"
 msgstr "{count} people"
@@ -25497,6 +26452,9 @@ msgstr "Ground truth"
 msgid "ui.missive.open_faction"
 msgstr "Open the faction's page"
 
+msgid "ui.missive.open_learning"
+msgstr "Open LEARNING"
+
 msgid "ui.missive.open_ledger"
 msgstr "Open the LEDGER"
 
@@ -25511,6 +26469,12 @@ msgstr "The {building} at {manor} is complete."
 
 msgid "ui.news.stands_idle"
 msgstr "The {building} at {manor} stands {how}."
+
+msgid "ui.own_gold.go"
+msgstr "Give your own gold"
+
+msgid "ui.own_gold.go_hint"
+msgstr "The realm's page, where your own gold goes to the treasury"
 
 msgid "ui.prisoner.accepted"
 msgstr "accepted"
@@ -25692,7 +26656,7 @@ msgstr "{name} was wrong before the battle: he looked for “{how}”."
 
 #. the battle report panel's own lines (BattleReportPanel; I18N step 22d4)
 msgid "ui.report.item"
-msgstr "{place} — day {day}"
+msgstr "{place} — {date}"
 
 msgid "ui.report.named_captive"
 msgstr "Named captive: {name}"
@@ -25710,7 +26674,7 @@ msgid "ui.report.order"
 msgstr "{order} — {status}. {why}"
 
 msgid "ui.report.participant"
-msgstr "{who}, under {commander}; on the field from day {day}."
+msgstr "{who}, under {commander}; on the field from {date}."
 
 msgid "ui.report.payment"
 msgstr "{who} received {captor} gold; crown received {crown} gold. {why}"
@@ -25719,7 +26683,7 @@ msgid "ui.report.received"
 msgstr "Report received {date}."
 
 msgid "ui.report.reinforcement"
-msgstr "Reinforcement: {who}, day {day}. {why}"
+msgstr "Reinforcement: {who}, {date}. {why}"
 
 msgid "ui.report.released"
 msgstr "{count} men set free."
@@ -25742,6 +26706,9 @@ msgstr "PRISONERS, EQUIPMENT AND SUPPLIES"
 msgid "ui.report.section.settlements"
 msgstr "SINCE THE BATTLE"
 
+msgid "ui.report.section.stakes"
+msgstr "BEFORE THE LINES MET"
+
 msgid "ui.report.settlement"
 msgstr "{kind}. {why}"
 
@@ -25753,6 +26720,42 @@ msgstr "The counts are as the battle ended; prisoners freed since are told at th
 
 msgid "ui.report.spoils"
 msgstr "Battlefield spoils: {count}."
+
+msgid "ui.report.stake.banner"
+msgstr "The royal banner flew over our men."
+
+msgid "ui.report.stake.banner_lost"
+msgstr "The field was lost under the royal banner."
+
+msgid "ui.report.stake.duel_declined"
+msgstr "{character_to} would not ride against our champion {character}."
+
+msgid "ui.report.stake.duel_lost"
+msgstr "Our champion {character} lost to {character_to} and was {fate}."
+
+msgid "ui.report.stake.duel_refused"
+msgstr "{character_to} called for a champion, and we sent none."
+
+msgid "ui.report.stake.duel_won"
+msgstr "Our champion {character} bested {character_to}, who was {fate}."
+
+msgid "ui.report.stake.pray"
+msgstr "The king knelt and prayed with his men."
+
+msgid "ui.report.stake.raise"
+msgstr "The king raised {character} to banneret."
+
+msgid "ui.report.stake.strike"
+msgstr "The king struck before the enemy was ready."
+
+msgid "ui.report.storm.thrown_back"
+msgstr "The storm of {name} was thrown back."
+
+msgid "ui.report.storm.won"
+msgstr "We won the storm of {name}."
+
+msgid "ui.report.storm_of"
+msgstr "The storm of {place}"
 
 msgid "ui.report.supplies"
 msgstr "{who} supplies: {before} → {after}."
@@ -25795,6 +26798,9 @@ msgstr "HEIGHTS"
 
 msgid "ui.scene.hud.bottom_bar.bar.row.laws.text"
 msgstr "LAWS"
+
+msgid "ui.scene.hud.bottom_bar.bar.row.learning.text"
+msgstr "LEARNING"
 
 msgid "ui.scene.hud.bottom_bar.bar.row.ledger.text"
 msgstr "LEDGER"
@@ -25985,12 +26991,6 @@ msgstr "Received battlefield agreements appear here."
 msgid "ui.scene.panels.battle_encounter_panel.center.window.body.notice.text"
 msgstr "Our troops have met the enemy. Review the field before the fighting begins."
 
-msgid "ui.scene.panels.battle_encounter_panel.center.window.body.resumehint.text"
-msgstr "The clock will remain paused. Resume when you are ready."
-
-msgid "ui.scene.panels.battle_encounter_panel.center.window.body.scrollhint.text"
-msgstr "Scroll to review all troops and battlefield agreements."
-
 msgid "ui.scene.panels.battle_encounter_panel.center.window.body.title.text"
 msgstr "Enemy contact"
 
@@ -26087,6 +27087,9 @@ msgstr "Wounded"
 msgid "ui.scene.panels.battle_report_panel.center.window.body.scroll.summary.text"
 msgstr "No detailed battle report has been delivered or witnessed locally."
 
+msgid "ui.scene.panels.battle_report_panel.center.window.body.stakes.stakestitle.text"
+msgstr "Before the lines met"
+
 msgid "ui.scene.panels.battle_report_panel.center.window.body.title.text"
 msgstr "The battle"
 
@@ -26171,6 +27174,18 @@ msgstr "Effects: once: unrest −2.0 per point"
 msgid "ui.scene.panels.law_row.notes.notescol.preview.text"
 msgstr "20 couriers · 40 gold · order 1 gold · 9 days at most"
 
+msgid "ui.scene.panels.learning_sheet.face.words.does.harms.text"
+msgstr "The church −0.5 a month."
+
+msgid "ui.scene.panels.learning_sheet.face.words.does.says.text"
+msgstr "Walling a town costs 2,800 gold and 60 days, not 4,000 and 90."
+
+msgid "ui.scene.panels.learning_sheet.face.words.foot.text"
+msgstr "3,000 gold · 4 months"
+
+msgid "ui.scene.panels.learning_sheet.face.words.name.text"
+msgstr "The Masons' School"
+
 msgid "ui.scene.panels.manor_master_panel.filters.scope.text"
 msgstr "The Realm"
 
@@ -26228,6 +27243,15 @@ msgstr "runs 3 days short"
 msgid "ui.scene.panels.march_confirm_panel.body.rows.rowproto.stores.text"
 msgstr "240 supplies"
 
+msgid "ui.scene.panels.march_confirm_panel.body.siegewants.sendspy.text"
+msgstr "Send a spy"
+
+msgid "ui.scene.panels.march_confirm_panel.body.siegewants.siegewhy.text"
+msgstr "No spy has written from Hallow Ford yet"
+
+msgid "ui.scene.panels.march_confirm_panel.body.staying.text"
+msgstr "Not going: 6th (Walborough) Foot"
+
 msgid "ui.scene.panels.march_confirm_panel.body.sub.text"
 msgstr "182 km · 2 waypoints"
 
@@ -26266,6 +27290,9 @@ msgstr "Recruit & reinforce"
 
 msgid "ui.scene.panels.military_panel.scroll.body.regimentshead.text"
 msgstr "REGIMENTS"
+
+msgid "ui.scene.panels.missive_report_popup.center.window.row.col.opensiege.text"
+msgstr "The siege"
 
 msgid "ui.scene.panels.missive_report_popup.center.window.row.col.seal.text"
 msgstr "Seal"
@@ -26345,6 +27372,9 @@ msgstr "Prisoners and agreements"
 msgid "ui.scene.panels.realm_dashboard.scroll.body.hosthead.text"
 msgstr "¶ THE HOST"
 
+msgid "ui.scene.panels.realm_dashboard.scroll.body.orders.text"
+msgstr "Relief, gifts, loans and aids"
+
 msgid "ui.scene.panels.realm_dashboard.scroll.body.peoplehead.text"
 msgstr "¶ THE PEOPLE"
 
@@ -26392,6 +27422,12 @@ msgstr "The Books"
 
 msgid "ui.scene.screens.chapter_card.col.continue.text"
 msgstr "Continue"
+
+msgid "ui.scene.screens.chapter_card.col.ends.load.text"
+msgstr "Load Game"
+
+msgid "ui.scene.screens.chapter_card.col.ends.totitle.text"
+msgstr "Back to the title"
 
 msgid "ui.scene.screens.conversation.audiencelayer.stage.talksheet.sheetrow.choicesside.continuebutton.text"
 msgstr "Wave them on"
@@ -26445,7 +27481,7 @@ msgid "ui.scene.screens.info_screen.panel.col.closebutton.text"
 msgstr "Close"
 
 msgid "ui.scene.screens.info_screen.panel.col.nothingyet.text"
-msgstr "Nothing to tell yet. The reign has only begun."
+msgstr "None of the stories written here has opened yet. What you have been told so far is among your letters."
 
 msgid "ui.scene.screens.laws_screen.detail.col.detailbuttons.detailclose.text"
 msgstr "Close"
@@ -26482,6 +27518,42 @@ msgstr "Military"
 
 msgid "ui.scene.screens.laws_screen.frame.col.pages.politics.text"
 msgstr "Politics"
+
+msgid "ui.scene.screens.learning_screen.page.chivalry.text"
+msgstr "Chivalry"
+
+msgid "ui.scene.screens.learning_screen.page.chivalrymonth.text"
+msgstr "Each month: scholars +5, guild charter +3, untended −1"
+
+msgid "ui.scene.screens.learning_screen.page.chivalryscore.text"
+msgstr "158 · the first choice opens at 200, in 7 months"
+
+msgid "ui.scene.screens.learning_screen.page.close.text"
+msgstr "Close"
+
+msgid "ui.scene.screens.learning_screen.page.foot.aside.text"
+msgstr "It closes the Bombard and the Printing House to you for good, and takes 20 from chivalry."
+
+msgid "ui.scene.screens.learning_screen.page.foot.refused.text"
+msgstr "Cannot afford it (needs 3,000 gold)"
+
+msgid "ui.scene.screens.learning_screen.page.foot.rule.text"
+msgstr "The Masons' School: 3,000 gold today, done in 4 months."
+
+msgid "ui.scene.screens.learning_screen.page.renaissance.text"
+msgstr "Renaissance"
+
+msgid "ui.scene.screens.learning_screen.page.renaissancemonth.text"
+msgstr "Each month: scholars +5, guild charter +3, untended −1"
+
+msgid "ui.scene.screens.learning_screen.page.renaissancescore.text"
+msgstr "158 · the first choice opens at 200, in 7 months"
+
+msgid "ui.scene.screens.learning_screen.page.seal.text"
+msgstr "Seal it: 3,000 gold"
+
+msgid "ui.scene.screens.learning_screen.page.title.text"
+msgstr "Learning"
 
 msgid "ui.scene.screens.ledger_screen.crumbs.back.text"
 msgstr "‹ Close"
@@ -26543,6 +27615,9 @@ msgstr "Ground truth"
 msgid "ui.scene.screens.missive_screen.frame.col.body.desk.letter.openresult.text"
 msgstr "Open the battle's result"
 
+msgid "ui.scene.screens.missive_screen.frame.col.body.desk.letter.opensiege.text"
+msgstr "The siege"
+
 msgid "ui.scene.screens.missive_screen.frame.col.body.desk.letter.showonmap.text"
 msgstr "Show on Map"
 
@@ -26600,22 +27675,22 @@ msgstr "Resolutions of the Council"
 msgid "ui.scene.war_room.war_deploy_scroll.scrollbutton.tooltip_text"
 msgstr "Resolutions of the Council"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.docktitle.text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.docktitle.text"
 msgstr "Regiment"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.taskorders.taskbuttons.canceltask.text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.taskorders.taskbuttons.canceltask.text"
 msgstr "Cancel task"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.taskorders.taskbuttons.sendtask.text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.taskorders.taskbuttons.sendtask.text"
 msgstr "Send task"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.taskorders.taskheader.text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.taskorders.taskheader.text"
 msgstr "Battle task"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.taskorders.taskpicks.target.tooltip_text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.taskorders.taskpicks.target.tooltip_text"
 msgstr "Against"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.taskorders.taskpicks.task.tooltip_text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.taskorders.taskpicks.task.tooltip_text"
 msgstr "Task"
 
 msgid "ui.scene.war_room.war_folio.docket.dockbook.tooltip_text"
@@ -26672,6 +27747,9 @@ msgstr "Divide the men so"
 msgid "ui.scene.war_room.war_siege_orders.siegebuttons.lift.text"
 msgstr "Lift the siege"
 
+msgid "ui.scene.war_room.war_siege_orders.siegebuttons.openterms.text"
+msgstr "Terms for the town"
+
 msgid "ui.scene.war_room.war_siege_orders.siegebuttons.storm.text"
 msgstr "Storm the town"
 
@@ -26689,6 +27767,33 @@ msgstr "ready in 8 days"
 
 msgid "ui.scene.war_room.war_siege_orders.works.workproto.work.text"
 msgstr "the ladders"
+
+msgid "ui.scene.war_room.war_siege_terms.clauses.garrison.tooltip_text"
+msgstr "How the garrison leaves the town"
+
+msgid "ui.scene.war_room.war_siege_terms.clauses.goldrow.goldlabel.text"
+msgstr "Gold for the town"
+
+msgid "ui.scene.war_room.war_siege_terms.clauses.respite.tooltip_text"
+msgstr "When the gates open"
+
+msgid "ui.scene.war_room.war_siege_terms.clauses.townfate.tooltip_text"
+msgstr "What becomes of the town"
+
+msgid "ui.scene.war_room.war_siege_terms.speaks.text"
+msgstr "Its walls stand. While they do, only hunger moves it to terms."
+
+msgid "ui.scene.war_room.war_siege_terms.termsbuttons.closeterms.text"
+msgstr "Back"
+
+msgid "ui.scene.war_room.war_siege_terms.termsbuttons.offerterms.text"
+msgstr "Offer these terms"
+
+msgid "ui.scene.war_room.war_siege_terms.termsquote.text"
+msgstr "2 gold filing + 3 gold courier. Takes effect when the courier arrives."
+
+msgid "ui.scene.war_room.war_siege_terms.termstitle.text"
+msgstr "Terms for the town"
 
 msgid "ui.scene.war_room.war_tool_roll.row.sides.ours.arrow.tooltip_text"
 msgstr "Arrow (1): select our regiments, then draw their march — the route follows the stroke"
@@ -26863,6 +27968,9 @@ msgstr "The steward's report for {Season} {month}, Year {year} is in."
 msgid "ui.shell.waits"
 msgstr "{character} waits to put a matter before you."
 
+msgid "ui.siege.open"
+msgstr "The siege"
+
 msgid "ui.skill.sk_admin"
 msgstr "Admin"
 
@@ -26965,9 +28073,6 @@ msgstr "Movement within the region costs no time."
 msgid "ui.talk.move_title"
 msgstr "MOVE — "
 
-msgid "ui.talk.not_followed"
-msgstr "The council doesn't follow. ({why})"
-
 #. the conversation's own lines (ConversationScene; I18N step 22d5)
 msgid "ui.talk.nothing_yet"
 msgstr "Nothing is set down yet; what is said here is written when it has passed."
@@ -27033,6 +28138,9 @@ msgstr "  — you are here"
 msgid "ui.ticker.none"
 msgstr "Nothing has been heard yet."
 
+msgid "ui.top.date_tip"
+msgstr "{date}\nThe month closes at the end of {closes}."
+
 msgid "ui.top.metric_tip"
 msgstr "{name} — last month {last}, this month brings about +{monthly}"
 
@@ -27050,6 +28158,12 @@ msgstr "By your own orders and answers, not in the monthly figure:"
 
 msgid "ui.top.purse_rest"
 msgstr "{amount_signed} in {count} smaller lines"
+
+msgid "ui.top.short_tip"
+msgstr "{name} — this month brings {brings_signed}, last month {last}"
+
+msgid "ui.top.short_unpaid"
+msgstr "{gold} gold of the men's pay will still be owed at its end"
 
 msgid "ui.war.deploy.besiege"
 msgstr "{who} → besieges {town}"
@@ -27352,8 +28466,32 @@ msgstr "Sheet {id} · {name}"
 msgid "ui.war.sheet_plain"
 msgstr "Sheet {id}"
 
+msgid "ui.war.sheet_too_far"
+msgstr "{id} lies too far from the sheets on the table, which takes {cells} in one block. Take a marker back first."
+
 msgid "ui.war.siege.idle"
 msgstr "Without work: {idle} of {men} men"
+
+msgid "ui.war.siege.terms_armed"
+msgstr "The garrison leaves with its arms"
+
+msgid "ui.war.siege.terms_at_once"
+msgstr "The gates open at once"
+
+msgid "ui.war.siege.terms_captive"
+msgstr "The garrison gives itself up"
+
+msgid "ui.war.siege.terms_no_promise"
+msgstr "No promise for the town"
+
+msgid "ui.war.siege.terms_respite"
+msgstr "The gates open in {days_as_days} if no help comes"
+
+msgid "ui.war.siege.terms_spared"
+msgstr "The town is not sacked"
+
+msgid "ui.war.siege.terms_unarmed"
+msgstr "The garrison leaves without its arms"
 
 msgid "ui.war.siege.title"
 msgstr "The siege of {town}"
@@ -27983,6 +29121,9 @@ msgstr "House {house}'s money for the men it did not send"
 
 msgid "world.reason.siege_engine"
 msgstr "siege engine before {town}"
+
+msgid "world.reason.siege_terms"
+msgstr "paid to {town} for its gates"
 
 msgid "world.reason.spoils"
 msgstr "spoils: {host} routed at {place}"

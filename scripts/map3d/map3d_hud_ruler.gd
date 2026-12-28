@@ -92,14 +92,15 @@ func _draw_aim() -> void:
 			var t: Variant = on_ground(_along(world, d / k))
 			if t != null:
 				ticks.append(t)
-	# ONE arrival day: the courier's ride, then the march over the ground and
-	# the weather it will meet
-	var days := 0
+	# ONE arrival day: the confirm's own while it stands; till then the courier's ride, then the march
+	# over the ground and the weather it will meet
+	var days := src.aim.days
 	var st := src.game.state()
-	if st != null and ArmyRoute.day_march_m(repo, st, code) > 0:
-		var ride := _courier_eta(code)
-		days = ride + MarchForecast.march_days_between(repo, st, code,
-			Units.position_of(repo, st, reg), to_px, st.absolute_day() + ride, Array(wps))
+	var pacer := src.aim.pacer if src.aim.pacer != "" else code
+	if days <= 0 and st != null and ArmyRoute.day_march_m(repo, st, pacer) > 0:
+		var ride := _courier_eta(pacer)
+		days = ride + MarchForecast.march_days_between(repo, st, pacer,
+			Units.position_of(repo, st, Units.row(repo, pacer, st)), to_px, st.absolute_day() + ride, Array(wps))
 	var text := MapRuler.reading(total, Map3DGeometry.map_unit(ctx.repo.map_info, ctx.meta))
 	if days > 0:
 		text += " · " + Words.say(repo, null, "words.days", {"n": days})

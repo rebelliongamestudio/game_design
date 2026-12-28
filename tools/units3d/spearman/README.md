@@ -4,11 +4,11 @@ The new foot soldier of #1306: a man, a spear and a tall hand pavise, each made 
 
 | Part | Made by | State |
 | --- | --- | --- |
-| the man, 18,398 triangles | Tripo's model (`tools/art_pipeline/tripo_jobs.csv`: `units/no-rigging`, `spearman`), reduced and baked by `man.py` and `man_maps.py`, rigged by `rig.py` | rigged, the gear in his hands; no clips |
+| the man, 18,518 triangles | Tripo's model (`tools/art_pipeline/tripo_jobs.csv`: `units/no-rigging`, `spearman`), reduced and baked by `man.py` and `man_maps.py`, rigged by `rig.py` | rigged, the gear in his hands, 22 clips (`clips.py`) |
 | the spear, 276 triangles | `gear.py` | built |
 | the pavise, 1,148 triangles | `gear.py` | built |
 
-Together 19,822 triangles, inside the foot soldier's 15,000 to 20,000. Still to do: the clips, one 2048 atlas and the game file (`tools/units3d/infantry_arp/README.md`).
+Together 19,942 triangles, inside the foot soldier's 15,000 to 20,000. Still to do: one 2048 atlas and the game file (`tools/units3d/infantry_arp/README.md`).
 
 ## The man
 
@@ -31,12 +31,91 @@ The straps behind the knees are part of the knee plates' skins: painted on the h
 
 ## The rig
 
-`rig.py`, in the open Blender on the joined body (`Infantry_body`, its face attribute `part` naming the group), a step a call: Auto-Rig Pro's human skeleton from markers at measured joints, the limbs' reference bones set on those joints, match and bind; then `sides()` (a part of one side follows no bone of the other), `pin()` and `sockets()`. The names are the foot soldiers' contract: rig `rig`, 68 deform bones, the gear `Weapon` and `Shield` on `cc_weapon.r` and `cc_weapon.l`.
+`rig.py`, in the open Blender on the joined body (`Infantry_body`, its face attribute `part` naming the group), a step a call: Auto-Rig Pro's human skeleton from markers at measured joints, the limbs' reference bones set on those joints, match and bind; then `sides()` (a part of one side follows no bone of the other), `pin()`, `sockets()`, `armpits()`, `sleeves()`, `skirt()` and `rim()`. The names are the foot soldiers' contract: rig `rig`, 68 deform bones, the gear `Weapon` and `Shield` on `cc_weapon.r` and `cc_weapon.l`.
 
-- **Pinned whole**: the helmet to the head, the cuirass (the coat's vertices whose texels are metal) to the upper spine, each knee plate half to the thigh and half to the shin.
+- **Pinned whole**: the helmet to the head, the cuirass (the coat's vertices whose texels are metal) to the upper spine. A knee plate bends at the knee: over 56 cm from the ground it follows the thigh, under 44 the shin, and between them it eases from one to the other. All of it on both bones alike stood off a bent knee as a loose shell.
 - **The sockets** sit in the middle of the closed fist, found from the knuckles. A fist holds a bar across the forearm: the spear's shaft and the pavise's grip lie along the fist. The pavise's grip is a horizontal bar, so the shield hand is turned palm down to hold the board upright; a clip for it must do the same.
+- **The armpits** (`armpits()`): the coat and each sleeve are open tubes that meet at the armhole's rim, so an arm that moves leaves the rim and shows the hollow body and the hollow sleeve. Each opening gets a lid of the coat's wool, 120 triangles in all: over the coat's armhole a shallow dome that follows what the rim follows (the collar bone and the spine, never the arm), over the sleeve's mouth a lid that follows the sleeve, and a patch over a small hole in the left sleeve. A lid's corners lie 5 mm behind the rim and 3 mm under the part's own surface, each following the rim vertex beside it. The lids take their colour from an even patch of the dyed wool in the body's maps, so they are inside the realm's mask. They are joined after the body's own vertices: the body's vertex order stands, and a clip made before them plays as it did.
+- **The sleeves** (`sleeves()`): a sleeve's head lies under the cuirass, so from 19 cm off the midline inward it follows the cuirass's own bone and eases into the arm's own bones by 30 cm. A sleeve that followed the upper arm from its root swung out from under the plate and stood beside the body; one that followed the collar bone came through the plate's edge. The short sleeve of wool ends at the elbow and belongs to the upper arm: nothing of it follows the forearm, so a bent elbow drags no corner of the cuff up.
+- **The skirt** (`skirt()`): each side of the coat's skirt follows its own thigh (shared evenly on the midline), and from the hip down to 80 cm over the ground the thighs take most of what the bind gave the trunk, so a thigh that rises lifts the cloth over it. Between the thighs the front hangs from the hips (on the midline, at the hem, 0.7 of the thighs' share goes back to the hips; nothing from 11 cm off the midline outward), so in a crouch the cloth falls between the knees. The two edges of the slit at the front share both thighs alike, so the slit stays shut. What the skirt covers moves as its outer cloth does: its lining, the mail hem, and the hose from 72 cm up. What shows when the skirt is lifted is drawn with the wool patch of the armpits' lids, so it reads as cloth: the lining, the hose behind the hem (from 74 cm up), the hem's row of mail behind the cloth's edge (a face of the hem that reaches over 74.5 cm), and any face of the outer cloth whose own texels are not dyed wool.
+- **The rim** (`rim()`): the three rings of cloth round the cuirass's steel follow the cuirass wholly, 0.75 and 0.40, from the steel outward, so no edge tears open beside the plate and no cloth under the plate's edge comes through it when a shoulder is thrown back.
 - **The gate** (`gate()`): no bare vertex, none over four bones, none whose weights do not add to one, no leg vertex on the other leg's bones.
 - `pose(name)` sets one of three test poses on the FK controls with both fists closed; `pose()` is the rest pose. The fists are closed by a plain curl: the true grip is made with the clips.
+
+## The realm's colour
+
+Coat and pavise are red in the pictures; on the map each realm dyes them its own colour, as it does the infantryman's tabard (`scenes/map3d/materials/unit_realm_tint.gdshader`: where a mask is white, the realm's colour in the texel's own light and shade about `tunic_luminance`). The two map scripts write the masks beside their maps and print that luminance:
+
+| Mask | White where | `tunic_luminance` |
+| --- | --- | --- |
+| `body_tint.png` (`man_maps.py`) | the red wool of the coat, its sleeves and skirt, and the collar; not hose, leather, mail or steel | 0.041 |
+| `spearman_gear_tint.png` (`gear_maps.py`) | the paint on the pavise's face, to where it runs under the leather binding; scratches and worn patches included | 0.113 |
+
+The paint is nearly three times as light as the wool. One tint material has one luminance, so under one material the pavise would draw far lighter than the coat: the game file needs a material for each (as the commander has for tunic and trapper), or the masks' texels brought to one level when the 2048 atlas is made. The masks are in each map's own layout and move to the atlas with the maps.
+
+## The clips
+
+`grip.py`, `clips.py` and `clips_view.py`, in the open Blender on the rigged source, a step a call; each file's header says how. Every clip is an action on the rig, 30 frames a second, from frame 1. Nothing is generated: the bodies are the motion captures the project has (the sword and shield pack, and two general ones), retargeted as the swordsman's are (`tools/units3d/soldier_arp/retarget.py`), and what the spear and the pavise do is keyed here.
+
+1. `captures(folder)` retargets the captures of `CAPTURES` from the local motion folder onto the rig, as `CAP_*`.
+2. `grip.py`: `solve("shaft")`, `solve("shaft_over")` and `solve("bar", roll)` close each hand on what it holds and write `GRIP_shaft`, `GRIP_shaft_over` and `GRIP_bar_0`, `_30`, `_60`. No clip closes a fist by itself. The shaft lies slanted across the palm, 30 degrees off the knuckles, as a hand holds a pole: its point leaves the fist on the thumb's side (`shaft`), or on the little finger's side for a spear carried over the shoulder (`shaft_over`).
+3. `clip(name)` for each name of `CLIPS`.
+4. `gates(names)` measures each clip; `clips_view.py` draws it (`strip()` a row of frames a view, `film()` every frame, `reel()` several clips one after another with the camera still), in the file's own materials, world and light: a figure is judged in the materials the game shows (`docs/design/ART_DIRECTION.md`, "How art is judged").
+
+A clip of `CLIPS` is a row of a table: the captures its body is, laid end to end; the pose it starts in; the poses the gear is in and the frame each is reached; and what is laid over them (a thrust, a jolt, a fall, a turn of the trunk). `POSES` says where the spear and the pavise are in a pose, from the chest or standing on the ground.
+
+The arms are found from the hands (`docs/design/ART_DIRECTION.md`, "Realism, not toy": an arm bends at its joints). A hand stands in line with its forearm, so the hand says where the elbow is; the gear gives way up to 8 cm (3 for a pavise on the ground, which never goes down or toward his legs) to put that elbow an upper arm's length from the shoulder, and only what is left bends the wrist. Of the ways a hand can hold its gear (the spear turned about its own shaft, the fist slid along a spear that stands, the pavise's hand rolled about its bar, the elbow swung) `clip()` takes the one that keeps the wrist straight, the forearm least turned from its rest and the elbow where a man's is. A wrist leans to the little finger only in the wind-up of a thrust. Three more things cost: an upper arm turned about itself past what the project's captures show a shoulder do (30 degrees inward, 80 outward from the rest pose's), which wrings the sleeve; an elbow that hangs nearer than 30 cm to the midline, which lays the upper arm on the cuirass; a forearm inside the trunk.
+
+The spear's origin, where a fist holds it, is 0.83 m from the butt: a third of its length. A spear that stands on the ground is held where a straight wrist can hold an upright shaft, at chest height, the forearm rising to the fist.
+
+| Clip | Frames | The body | The spear and the pavise |
+| --- | --- | --- | --- |
+| `IDLE`, the game's GARRISON, loop | 76 | a man standing (`Start Walking`, first frame) with the sway of `idle (4)` | the spear upright, its butt on the ground, the fist at chest height; the pavise hanging at the left side |
+| `ROAD`, the game's MARCH, loop | 36 | `Standard Walk`, in place: a man walking upright | the spear carried upright before the right shoulder, its point up and a little back; the pavise hanging at the left side |
+| `WALK`, the advance on a foe, loop | 34 | `walk`, in place | the spear levelled at the right hip; the pavise upright before the left side |
+| `STANDBY`, loop | 76 | `idle (4)` | the guard: the spear levelled at the hip, the pavise before the left side |
+| `DEFEND`, loop | 42 | `block idle` | the shield wall: the pavise square before him, the spear levelled at the right hip, as in the guard, its point past the pavise's right edge |
+| `WALL_HIT` | 22 | `impact` (it starts and ends in the wall) | the pavise jolted back at its top, the spear's point thrown up |
+| `TURTLE`, loop | 42 | `block idle` | the pavise flat overhead, lying across him with its top to his left, the elbow out to the side under it; the spear upright on the ground |
+| `BRACE`, `BRACE_L`, `BRACE_R`, loops | 73 | `crouch block idle` (first frame) with the sway of `crouch idle`; for a flank the trunk turned 20 degrees left or 15 right | the pavise planted before him, the spear braced from the ground past its edge; for a flank both turned 22 degrees left or 12 right |
+| `CROUCH_IN` | 32 | `crouch`, then `crouch block` | guard to brace: the pavise is set down by frame 16, before he has sunk behind it; the spear swings round the outside of the right knee |
+| `CROUCH_OUT` | 28 | `crouching (2)`, then `crouching` | brace to guard: the pavise stays planted until he is half up (frame 14) |
+| `ATTACK` | 34 | the guard held still, the trunk turned 17 degrees back and 24 forward, bowed 9, the pelvis driven 0.20 m forward over the standing feet | the low thrust: the fist drawn back to the hip, then the arm straightened down and forward; the point travels level, 0.76 m in five frames |
+| `ATTACK_2` | 34 | the same, the trunk kept upright | the thrust rising from the hip to breast height past the pavise's right edge, 0.70 m |
+| `BLOCK` | 38 | `block`, `block idle` held, `block (2)` | the pavise raised to the wall and back, the spear drawn aside |
+| `BLOCK_2` | 54 | `block`, `impact`, `block (2)` | the same, with a blow taken on the pavise |
+| `HIT` | 30 | `impact (2)` | carried with the body, thrown up and dropped |
+| `HIT_2` | 22 | `impact (3)` | the same, the pavise lifted over the knee that comes up |
+| `DEATH` | 70 | `death`: backward, 1.3 m | let go on frame 7: the spear drops before him, the pavise topples forward on its face |
+| `DEATH_2` | 118 | `death (2)`: to the knees, then forward, 1.1 m | let go on frame 8: the spear drops at his right, the pavise topples to his left |
+| `CHEER` | 72 | `power up` | the spear brought up through a port and held aloft across him, the fist over the helmet, pumped three times |
+| `KNEEL` | 93 | `Kneeling Inspecting`, eased from and to the guard over 20 frames | the spear upright on the ground at his right, the pavise standing at his left, 40 frames held |
+
+`ROAD` is the march: a man walking a road, the trunk upright. `WALK` is the advance on a foe, the first of the battle design's clips for the spear: the pack's man leans 10 to 13 degrees forward on bent knees (its `walk (2)` leans more), which on a road reads as an attack. The export gives `ROAD` the name MARCH; `WALK` keeps a name of its own.
+
+What the clips are held to, and what `gates()` reads on the work file:
+
+- **On the ground.** A capture retargeted onto this body hangs over the ground, 4 cm in the guard and 11 in the crouch, so `settle()` sets the lowest skin of every frame on it: every clip reads 0 mm. `WALK` and `ROAD` are walked in place, so their feet travel under the man. The pavise never goes into the ground between two poses.
+- **No gear in the body, no spear in the pavise**: no frame of any clip.
+- **Loops close**: the last frame is the first within half a degree on every deform bone.
+- **Feet.** The standing loops and the thrusts slide under 0.3 mm a frame. A clip that steps keeps the shuffle of its capture, up to 43 mm in its worst frame (70 in a death); the reading counts an ankle that turns over a planted toe, so part of it is no slide.
+- **No snap.** The largest turns of a bone in one frame are the drive of the two thrusts (the upper arm, 59 and 81 degrees: an arm straightened in two frames, and in `ATTACK_2` the forearm turned 75 degrees in one of them), the left forearm where the two captures of `CROUCH_IN` meet (44), and the head in `HIT_2` (31: the capture's head keeps 0.4 of its turn, its neck 0.6, since the blow folds the capture's head onto its shoulder).
+- **The arms**, by the measures `clip(name, rows=[])` returns a frame: how far each wrist leans or bends, how far each forearm is turned, how far each elbow is bent. The loops, the thrusts' right hand and `KNEEL` stay within 7 degrees at the wrist.
+- **An art review before a clip is shown** (`docs/design/ART_DIRECTION.md`, "How art is judged"): six views of the frames that matter (`strip()`), judged by a reviewer who sees only the pictures.
+
+What is weak:
+
+- The guard and the wall are the pack's stances, a wide lunge.
+- With the wrist in line and the shaft slanted across the palm, a straight arm cannot lie along a level spear: at the reach of `ATTACK` the arm slants about 45 degrees down to a fist at the thigh. It reads as a hard low thrust, not as an arm punched out along the shaft; an arm along the shaft would lean the wrist about 25 degrees.
+- The wall holds the spear low, as the guard does. An overarm hold (`shaft_over`, which no clip uses) puts the arm straight up over the helmet when the wrist is kept in line and the upper arm unwrung, and reads as broken.
+- The left wrist leans 10 to 14 degrees on the pavise's bar in the wall, the blocks, the hits, the thrusts, `KNEEL` and the two crouch clips, and 19 in `CHEER`; the right wrist 17 for three frames of `HIT` and 12 in the wind-up of `ATTACK`. In the raising and lowering of the spear in `CHEER` the right forearm is turned over 80 degrees for three frames.
+- In `CROUCH_IN` and `CROUCH_OUT` the left arm is nearly straight for about 0.4 s, and in `CROUCH_OUT` the left shoulder rises to the jaw: the pack's man holds a small shield before his face, and the pavise stands a metre ahead of him.
+- The fingers of the slanted grip look loose round the shaft from the left side.
+- The fist's turn about the shaft at the end of a thrust is not the guard's: the last frame's forearm is turned 17 degrees, the first's 3.
+- `BRACE_R` turns less than `BRACE_L`: turned further, the spear's butt goes under the body.
+- A death keys the socket bones away from the hands, so the export must carry their motion as it carries a bone's.
+- The model, not the clips: the back plate's edge at the right arm-hole is ragged, and in `HIT_2` a sliver of cloth still shows at it; the mail sleeve is a spindle 12 cm thick at the elbow whose middle line lies 2 to 3 cm off the bone, so a straight forearm can read as bowed; the hose under a knee plate is pale in the map; the head has no neck under the collar, so a head thrown far back opens the collar; in the crouch the cuirass, one stiff sheet, sinks into the lap.
+- `KNEEL` is a capture of a man looking at the ground: it reads as bowed low more than as prayer.
 
 ## The gear
 

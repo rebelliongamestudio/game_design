@@ -1,29 +1,19 @@
 class_name BooksScreen
-extends Control
+extends MapPage
 ## THE BOOKS: the game's reference (BookEntry). BOOKS in the bottom bar opens it over the map; it
 ## does not hold the clock. The entries stand on the left under their sections, the open one on the
 ## right: its rule, its figures as the tables hold them now, what somebody of the realm wrote of it,
 ## what is true of our own Middle Ages, and the entries it points at. Esc closes it before the pause
 ## menu. The look is scenes/screens/books_screen.tscn; the screen changes nothing.
 
-## This view's session: the nearest provider above it, found once as the view
-## enters the tree (Session.of). A node used before it enters is handed it.
-var session: Session
-
-## What stands above the screen (the pause menu and a spy's report): while one shows, Esc is its.
-var above: Array[Control] = []
-
 var __open_entry := ""
 var __rows: Dictionary[String, Button] = {}     ## an entry's code -> its line in the list
 var __heads: Dictionary[String, Label] = {}     ## a section -> its head in the list
 
 
-func _enter_tree() -> void:
-	session = Session.of(self)
-
-
 ## Its nodes are the scene's: this wires them and makes a line for each entry.
 func _ready() -> void:
+	super()
 	%Close.pressed.connect(close)
 	(%Find as LineEdit).text_changed.connect(func(_text: String) -> void: __sift())
 	(%Find as LineEdit).text_submitted.connect(func(_text: String) -> void: __open_first())
@@ -48,12 +38,13 @@ func reword() -> void:
 
 
 func open() -> void:
-	visible = true
+	super()
 	show_entry(__open_entry)
 
 
-func close() -> void:
-	visible = false
+## Nothing here follows the state: an entry's figures come from the tables, and a page being read stays where it is.
+func _refresh() -> void:
+	pass
 
 
 ## Opens the entry `code` on the page; one there is none of changes nothing.
@@ -102,10 +93,7 @@ func __bring_up(code: String) -> void:
 
 ## The entry `code`, or null.
 func entry_of(code: String) -> BookEntry:
-	for entry in session.kernel.data.book_entries:
-		if entry.code == code:
-			return entry
-	return null
+	return BookEntry.by_code(session.kernel.data, code)
 
 
 func __make_list() -> void:
@@ -169,7 +157,7 @@ func __point_at(codes: Array[String]) -> void:
 	%See.visible = not codes.is_empty()
 
 
-## The art `picture` names: "army:<piece>", "estate:<focus>_<tier>" or "building:<code>".
+## The art `picture` names: "army:<piece>", "estate:<focus>_<tier>", "building:<code>" or "learning:<code>".
 func __art(picture: String) -> Texture2D:
 	var key := picture.get_slice(":", 1)
 	match picture.get_slice(":", 0):
@@ -179,6 +167,8 @@ func __art(picture: String) -> Texture2D:
 			return GameArt.table(GameArt.ESTATE_PAINTINGS).of(key) as Texture2D
 		"building":
 			return ResourceIconSet.texture_of("bld_" + key)
+		"learning":
+			return LearningSheet.picture_of(key)
 	return null
 
 
@@ -188,18 +178,6 @@ func __said(entry: BookEntry, column: String) -> String:
 
 func __say(key: String, params: Dictionary) -> String:
 	return Words.say(session.kernel.data, session.kernel.state, key, params)
-
-
-## Esc closes it, before the pause menu (a child's _unhandled_input runs first), unless something
-## above it shows.
-func _unhandled_input(event: InputEvent) -> void:
-	if not visible or not event.is_action_pressed("ui_cancel"):
-		return
-	for c: Control in above:
-		if c != null and c.visible:
-			return
-	close()
-	get_viewport().set_input_as_handled()
 
 
 ## Test seams.

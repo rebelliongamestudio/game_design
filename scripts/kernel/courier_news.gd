@@ -12,9 +12,10 @@ extends RefCounted
 ## reached. A decree's couriers set aside, lost or out of time in the batch
 ## are ONE counted line ("N couriers of the decree on <law> were set aside"),
 ## a lone one its `headline`, and one that a house lays aside is said by its place — so an event that overrides a riding decree is
-## no flood. Every other courier is said by `headline`. The lines are
-## messages.
+## no flood. The regiments that couriers of one batch leave for, reach or are held up on the way to
+## alike are ONE line too (TOGETHER). Every other courier is said by `headline`. The lines are messages.
 static func news(repo: DataRepository, events: Array) -> Array:
+	var alike := __alike(repo, events)
 	var counts := {}
 	var missed := {}  # law#decree_id -> [set aside, lost or out of time]
 	for e: Dictionary in events:
@@ -33,8 +34,13 @@ static func news(repo: DataRepository, events: Array) -> Array:
 	for e: Dictionary in events:
 		if not e.has("law"):
 			var line: Variant = headline(repo, e)
-			if not Msg.is_blank(line):
+			if Msg.is_blank(line):
+				continue
+			var names: Array = alike.get(__but_for_whom(line), [])
+			if names.size() < 2:
 				out.append(line)
+			elif names[0] == line["params"]["regiment"]:
+				out.append(__together(line, names))
 			continue
 		var law := String(e["law"])
 		var k := "%s#%d" % [String(e["law"]), int(e.get("decree_id", 0))]
@@ -64,6 +70,42 @@ static func news(repo: DataRepository, events: Array) -> Array:
 			else:
 				out.append(Msg.make("news.decree.reached", p))
 	return out.filter(func(l: Variant) -> bool: return not Msg.is_blank(l))
+
+
+## The lines that several regiments share, by the key of one regiment's: the same with {who} for {regiment}.
+const TOGETHER: Dictionary[String, String] = {
+	"news.courier.leaves_capital": "news.courier.many_leave_capital", "news.courier.rides": "news.courier.many_ride",
+	"news.courier.delivered": "news.courier.many_delivered", "news.courier.stale": "news.courier.many_stale",
+	"news.courier.slow": "news.courier.many_slow",
+	"news.courier.supply_leaves_capital": "news.courier.many_supply_leave_capital",
+	"news.courier.supply_rides": "news.courier.many_supply_ride",
+	"news.courier.supply_delivered": "news.courier.many_supply_delivered"}
+
+
+## The regiments of the headlines of `events` that are alike but for the regiment (__but_for_whom), in order.
+static func __alike(repo: DataRepository, events: Array) -> Dictionary[Dictionary, Array]:
+	var out: Dictionary[Dictionary, Array] = {}
+	for e: Dictionary in events:
+		var line: Variant = headline(repo, e) if not e.has("law") else ""
+		if TOGETHER.has(Msg.key_of(line)):
+			var of: Array = out.get_or_add(__but_for_whom(line), [])
+			if not line["params"]["regiment"] in of:
+				of.append(line["params"]["regiment"])
+	return out
+
+
+static func __but_for_whom(line: Variant) -> Dictionary:
+	var rest: Dictionary = (line as Dictionary).duplicate(true) if Msg.is_message(line) else {}
+	if not rest.is_empty():
+		rest["params"].erase("regiment")
+	return rest
+
+
+## `line` said of all the regiments `codes`.
+static func __together(line: Dictionary, codes: Array) -> Dictionary:
+	var said: Dictionary = __but_for_whom(line)["params"]
+	said["who"] = Msg.short_list(codes.map(func(code: String) -> Dictionary: return Msg.make("words.regiment", {"regiment": code})))
+	return Msg.make(TOGETHER[line["key"]], said)
 
 
 ## The news bar's line for a ride_day event, a message ("" for none).
@@ -106,7 +148,9 @@ static func headline(repo: DataRepository, e: Dictionary) -> Variant:
 		"stale":
 			return Msg.make("news.courier.stale", {"regiment": regiment})
 		"lapsed":
-			return Msg.make("news.courier.seat_lapsed", {"regiment": regiment})
+			if Msg.is_blank(e.get("why", "")):
+				return Msg.make("news.courier.seat_lapsed", {"regiment": regiment})
+			return Msg.make("news.courier.lapsed", {"regiment": regiment, "why": e["why"]})
 		"lost":
 			return Msg.make("news.courier.lost", {"regiment": regiment})
 		"fuse":

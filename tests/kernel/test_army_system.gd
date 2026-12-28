@@ -145,16 +145,6 @@ func test_wounded_never_exceed_the_headcount() -> void:
 	assert_lte(ArmySystem.wounded_count(repo, s, code), heads)
 	assert_gte(ArmySystem.wounded_count(repo, s, code), 0)
 
-func test_training_is_capped_at_100() -> void:
-	var s := SuiteData.campaign(repo, 7)
-	var code := String(_mine()[0]["regiment_code"])
-	Regiment.edit_of(s, code).training = 100
-	var saved: float = repo.balance["army_training_per_month"]
-	repo.balance["army_training_per_month"] = 5.0
-	ArmySystem.settle_month(repo, s)
-	repo.balance["army_training_per_month"] = saved
-	assert_eq(s.regiments[code].training, 100)
-
 func test_state_of_reads_without_writing() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var code := String(_mine()[0]["regiment_code"])

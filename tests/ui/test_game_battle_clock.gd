@@ -2,6 +2,7 @@ extends SessionTest
 
 const SuiteData := preload("res://tests/suite_data.gd")
 const Scenario := preload("res://tests/fixtures/battle_scenario.gd")
+const BattleStage := preload("res://tools/screens/battle_stage.gd")
 
 var old_data: DataRepository
 
@@ -38,6 +39,54 @@ func test_encounter_acknowledgement_runs_the_clock_on_at_its_speed() -> void:
 	assert_eq(session.kernel.state.day, 10, "selection itself consumes no day")
 	assert_eq(session.run(&"advance_day").status, "complete")
 	assert_eq(session.kernel.state.day, 11)
+
+## A battle he looked at first begins before him: slowly to the end of its first whole day, then as before.
+func test_a_battle_looked_at_begins_slowly() -> void:
+	var root: GameRoot = load("res://scenes/game_root.tscn").instantiate()
+	add_child_autofree(root)
+	await wait_process_frames(2)
+	root.set_process(false)
+	root._switch_to(GameShell.State.COURT)
+	await wait_process_frames(2)
+	session.kernel.data.balance["time_day_seconds"] = 8.0
+	(root.current_screen as CourtScreen).enter_council()
+	session.clock.set_speed(4)
+	root._process(2.1)
+	var panel: BattleEncounterPanel = root.get_node("BattleEncounterPanel")
+	assert_true(panel.visible)
+	(panel.find_child("Deploy", true, false) as Button).pressed.emit()
+	assert_false((root.current_screen as CourtScreen).council_open(), "the talk is out of the field's way")
+	(root.battles.strip.get_node("%Back") as Button).pressed.emit()
+	assert_true(panel.visible)
+	(panel.find_child("Continue", true, false) as Button).pressed.emit()
+	assert_eq(session.clock.speed, 1)
+	root._process(0.0)
+	assert_eq([session.kernel.state.day, session.clock.speed], [11, 1], "the day of the contact is over, its first whole day is not")
+	root._process(8.1)
+	assert_eq([session.kernel.state.day, session.clock.speed], [12, 4])
+
+
+## The king's own storm is seen though he goes straight on: the talk away, its first whole day slow.
+func test_the_kings_own_storm_begins_slowly_on_continue() -> void:
+	var siege := BattleStage.stage_crown_siege(session, true)
+	session.fixture(func(st: GameState) -> void:
+		var rec := Siege.edit_of(st, Siege.of_town(st, siege.town))
+		rec.breach = true
+		rec.arm_assault(true))
+	var root: GameRoot = load("res://scenes/game_root.tscn").instantiate()
+	add_child_autofree(root)
+	await wait_process_frames(2)
+	root.set_process(false)
+	root._switch_to(GameShell.State.COURT)
+	await wait_process_frames(2)
+	(root.current_screen as CourtScreen).enter_council()
+	session.clock.set_speed(4)
+	var out: DayReply = session.run(&"advance_day")
+	assert_eq(Battle.by_id(session.kernel.state, int(out.decision.get("battle_id", -1))).town, siege.town)
+	(root.get_node("BattleEncounterPanel").find_child("Continue", true, false) as Button).pressed.emit()
+	assert_eq(session.clock.speed, 1)
+	assert_false((root.current_screen as CourtScreen).council_open())
+
 
 func test_encounter_stops_catchup_and_resumes_without_a_second_day_fee() -> void:
 	var root: GameRoot = load("res://scenes/game_root.tscn").instantiate()

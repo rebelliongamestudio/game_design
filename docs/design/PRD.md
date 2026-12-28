@@ -37,7 +37,7 @@ The core architectural bet is unchanged: **the deterministic kernel decides ever
 
 - **Player:** strategy players who enjoy CK3-style character drama and King of Dragon Pass-style advisory councils, comfortable reading; solo dev playtest circle first.
 - **Platform:** desktop (macOS/Windows/Linux) via **Godot 4.x**, Steam-native path later.
-- **Session shape:** single-player campaign, save anytime. A tick is a **month of 30 days** (12 ticks a year, `Calendar.DAYS_PER_TICK`). Time runs **day by day** on the top bar's clock (`||` pause, `>` play, `2x`, `4x`); there is **no End Turn** — play is the only switch, the thirtieth day's end is the tick, an event of the main story opens by itself and holds the clock, and an ambient one waits with the councillor who brings it while the clock runs on. The prologue runs at most 36 months (`docs/design/PROLOGUE_ACTS.md` §2).
+- **Session shape:** single-player campaign, save anytime. A tick is a **month of 30 days** (12 ticks a year, `Calendar.DAYS_PER_TICK`). Time runs **day by day** on the top bar's clock (`||` pause, `>` play, `2x`, `4x`); there is **no End Turn** — play is the only switch, the thirtieth day's end is the tick, an event of the main story opens by itself and holds the clock, and an ambient one waits with the councillor who brings it while the clock runs on. The prologue runs at most 36 months, or 40 where the war with the Duke is still being fought (`docs/design/PROLOGUE_ACTS.md` §2).
 
 ## 4. Core loop
 
@@ -76,7 +76,7 @@ Build strictly in this order; each step is independently playtestable.
 **Status:** each step's own status below names the code or the issue it rests on; where the two disagree, the code is right and the line is to be mended. In short:
 
 - **Built**: Steps 2, 3 and 5, the houses' money and men (HE-1 to HE-3), the random events, and the beats of all three acts (Step 9) with the revolt and the deposition (Step 7).
-- **Built, with a piece missing**: Steps 1 and 4 (what an empty seat other than the Chancellor's costs, and who can be asked to it), Step 6 (the close waits for the revolt's war; the cards' pictures), Step 8 (of the king's sieges mining, terms and what the map shows; the aftermath that names what was prepared).
+- **Built, with a piece missing**: Steps 1 and 4 (what an empty seat other than the Chancellor's costs, and who can be asked to it), Step 6 (the cards' pictures), Step 8 (of the king's sieges mining and what the map shows; the aftermath that names what was prepared).
 - **The largest part still open**: Step 10. The pictures of Acts II and III, of the random events and of the cards are not painted.
 
 The prologue can be played from the coronation to its close, or to the loss of the crown.
@@ -85,8 +85,8 @@ The prologue can be played from the coronation to its close, or to the loss of t
 
 | Missing | Requirement | Issue |
 |---|---|---|
-| The chapter's close waits for the end of the revolt's war; how often a king wins that war | CH-2, FS-3 | #1232 |
-| A besieged town's terms, mining (with EV-36), ladders and breach on the map | Step 8 | #1336 |
+| How often a king wins the revolt's war | FS-3 | #1232 |
+| Mining before a besieged town (with EV-36), ladders and breach on the map | Step 8 | #1336 |
 | The aftermath of the invasion names what was prepared | RD-2 | #1765 |
 | The story read through as reigns play it | Step 9 | #1763 |
 | The pictures of Acts II and III, the revolt's among them | AR-2 | #1639 |
@@ -99,7 +99,7 @@ The prologue can be played from the coronation to its close, or to the loss of t
 | Balance, measured by whole reigns | §9 | #1343 |
 | People play it: on Windows, then five who have never seen it | §9 | #1770 |
 
-Being built beside these requirements, and not counted below: the hired companies' price (#1635), what the realm learns (#1638), what the drill is for (#1717), the letter that offers the next supply town (#1725), ten guns before a town (#1753) and supply in wagon trains (#1757, design).
+Being built beside these requirements, and not counted below: the hired companies' price (#1635), what the drill is for (#1717), the letter that offers the next supply town (#1725), ten guns before a town (#1753) and supply in wagon trains (#1757, design).
 
 **MVP completion: about 87%.** The percentages and weights are a judgement from the evidence named in each row, not a measurement; read the total as ±10 points. What is left is mostly pictures and proving, which the weights count lightly.
 
@@ -107,8 +107,8 @@ Being built beside these requirements, and not counted below: the hired companie
 |---|---|---:|---:|---|
 | Base loop, council core, ambient events | BG, Steps 1–2, EV | 12 | 95% | Handlers and tests in place; of CS-1.5's phases Guided and Assisted, which is all the prologue has. |
 | Council politics | Steps 3–5, HE | 13 | 90% | The houses' purses, service, loans and gifts; debates with their scene; rivals, friends and blood feuds; the Duke's party and four that form by themselves, with the king's orders against them; arrest and exile |
-| Chapter story | Steps 6, 7, 9 | 22 | 90% | The beats of all three acts, the faction's six stages, the arcs' outcomes, the CHRONICLE and the close (C0-40). Missing: the close after the war (#1232), the read-through (#1763) |
-| Military | Step 8 | 20 | 90% | The invasion, the revolt's war, field battles with orders, tactics, envoys and the king's rite, sieges by both sides, garrisons and raids. The king takes towns by order from the screens (`tools/balance/siege_trial.gd`). Missing: #1336's terms, mining and map, #1765 |
+| Chapter story | Steps 6, 7, 9 | 22 | 90% | The beats of all three acts, the faction's six stages, the arcs' outcomes, the CHRONICLE and the close (C0-40). Missing: the read-through (#1763) |
+| Military | Step 8 | 20 | 90% | The invasion, the revolt's war, field battles with orders, tactics, envoys and the king's rite, sieges by both sides, garrisons and raids. The king takes towns by order from the screens (`tools/balance/siege_trial.gd`). Missing: #1336's mining and map, #1765 |
 | Intelligence and LEDGER | L0, M1–M6 | 8 | 95% | Reports, belief, spies, missives; supply, workshop, governors, audit, industry and trade all execute, and the Spymaster can be set on one person (`COUNCIL_SYSTEM.md`, "The Spymaster's inquiry") |
 | 3D map look | AR-4, look route | 8 | 90% | The map, its towns with their castles, weather, day and night are built. Missing: the new soldiers (#1306) |
 | Screens and HUD | Goals | 5 | 90% | Every screen exists, the siege's page, the faction's page and the CHRONICLE among them. Missing: more faces in a talk (#1598) |
@@ -192,7 +192,7 @@ Full design in `game_story/RANDOM_EVENTS.md`.
 - **CH-4** The chapter's title card on campaign start, after the opening narration.
 - **CH-5** Pacing guardrails in data: dwell minimums, the forced rising of a faction that has come to obstruction, and a deadline. The prologue's are `docs/design/PROLOGUE_ACTS.md` §2 and §5.2.
 
-*Status: built, but for two pieces. CH-1: `ChapterArcs` keeps how far each arc has come, what moved it and how it ends (`data/story/chapter_arcs.csv`, `arc_stages.csv`, `arc_moves.csv`). CH-2: the close is C0-40, the lost game C0-35; that the close waits while the revolt is fought is #1232. CH-3: `Chronicle` (`docs/design/PROLOGUE_ACTS.md` §7.2). CH-4: the title card, like the other three, waits for its picture (#1767). CH-5: the dwell times (`faction_escalation.csv`), the deadline, and the Duke's rising from month 33 on (`forced_tick` in `factions.csv`). The opening narration from `game_story/chapter_0/game_start.md` is built; as moving pictures it is #1300.*
+*Status: built, but for the pictures. CH-1: `ChapterArcs` keeps how far each arc has come, what moved it and how it ends (`data/story/chapter_arcs.csv`, `arc_stages.csv`, `arc_moves.csv`). CH-2: the close is C0-40, which waits while the war with the Duke is fought, to month 40 at the latest; the lost game is C0-35. CH-3: `Chronicle` (`docs/design/PROLOGUE_ACTS.md` §7.2). CH-4: the title card, like the other three, waits for its picture (#1767). CH-5: the dwell times (`faction_escalation.csv`), the deadline, and the Duke's rising from month 33 on (`forced_tick` in `factions.csv`). The opening narration from `game_story/chapter_0/game_start.md` is built; as moving pictures it is #1300.*
 
 ### Step 7 — Faction stages 4–6, Tomas only
 
@@ -206,12 +206,12 @@ Full design in `game_story/RANDOM_EVENTS.md`.
 ### Step 8 — Raid defense
 
 - **RD-1** The {raider_realm}'s invasion is fought by the simulation, not resolved by a formula: enemy hosts, raids and sieges (`EnemyAi`, `RaidSystem`, `SiegeSystem`), day-resolved battles, commanders, the king in the field, camps, terms, prisoners and reports (`GAME_RULES.md`). The story reads the outcome from the state (`docs/design/PROLOGUE_ACTS.md` §4.1).
-- **RD-2** Readiness is what the player does on the map before the raid: recruiting (`LEVY_RAISE`), garrisons, works, supply and laws. No order exists only to raise readiness. The outcome narration names what was prepared ("the levies raised in the winter held the ford").
+- **RD-2** Readiness is what the player does on the map before the raid: recruiting (`ARMY_RECRUIT`), drill (`LEVY_RAISE`), garrisons, works, supply and laws. No order exists only to raise readiness. The outcome narration names what was prepared ("the levies raised in the winter held the ford").
 - **RD-3** Every outcome is survivable; "disaster" scars metrics and the Chronicle but never ends the campaign (the fairness rule EV-3 extended to raids).
 
 *Status: RD-1 built: `EnemyAi`, `EnemyGarrison`, `RaidSystem`, `SiegeSystem`, `BattleSystem`, tactics, envoys and the king's rite (`BattleKingsRite`). RD-2: the orders on the map are built, and C0-28 and C0-29 open the invasion and tell its aftermath from the state (`docs/design/PROLOGUE_ACTS.md` §4.1), but no text of C0-29 names what was prepared (#1765). RD-3 holds: a lost town costs the crown and never ends the campaign (`DefeatSystem`).*
 
-*The king's own sieges are built: the order, the plan of the men, the storm, the commander's letters, the siege's page and the town's card (`SiegeOrders`, `SiegePage`, `SiegeStorm`; `GAME_RULES.md`, "Sieges"). Missing are a town's terms, mining, and ladders and breach on the map (#1336). The area tasks *raid* and *destroy* are refused (`ActionSystem.UNBUILT_TASKS`); no requirement names them.*
+*The king's own sieges are built: the order, the plan of the men, the storm, the commander's letters, the terms, the siege's page and the town's card (`SiegeOrders`, `SiegePage`, `SiegeStorm`, `SiegeTerms`; `GAME_RULES.md`, "Sieges"). Missing are mining, and ladders and breach on the map (#1336). The area tasks *raid* and *destroy* are refused (`ActionSystem.UNBUILT_TASKS`); no requirement names them.*
 
 ### Step 9 — The prologue's event chains
 
@@ -224,7 +224,7 @@ Full design in `game_story/RANDOM_EVENTS.md`.
 ### Step 10 — Art integration pass
 
 - **AR-1 Cast art.** Final full-body portrait for every character of the prologue: the five ministers, the royal family (queen, princess, Duke Tomas, Lady Ysolde), court and city figures (Hale, Corina, Edgar, Malvern, Tessa, Cassian, Corvin), and the foreign cast (Osric, Isabeau, Petra, Emperor Constans). *Status: done for the whole cast of 21 (`data/council/founding_council.csv` + `data/council/roles.csv`). The pipeline is `assets/imagegen/`: one library `K-` entry per character in `docs/references/art_prompt_library.md`, `assets/imagegen/cast_art.csv`, `install_map_art.py cast` → `assets/2D/portraits/cast/<id>.png` (chip) and `assets/2D/portraits/cast/full/<id>.png` (figure), colour kept. Aymer, who enters with C0-33, has no portrait yet (#1769).*
-- **AR-2 Event art.** One illustration per chain event of the prologue and per ambient event it uses, shown in the event popup where the placeholder frame sits today. Same pipeline; a shared default per event category is acceptable as fallback during development but **no placeholder may be visible at MVP sign-off**. *Status: in part. Act I's 22 beats with their variants, C0-22E and C0-22W, and the war beats W-01 and W-02 (`assets/2D/events/illustrations/`) and the six battle events (`assets/2D/events/battle/`) have illustrations. The other beats of Acts II and III have none: their prompts are written (`V-58` to `V-81` and, for the revolt, `V-83` to `V-89`, `docs/references/art_prompt_library.md`) and not rendered (#1639). The random events have neither (#1768).*
+- **AR-2 Event art.** One illustration per chain event of the prologue and per ambient event it uses, shown in the event popup where the placeholder frame sits today. Same pipeline; a shared default per event category is acceptable as fallback during development but **no placeholder may be visible at MVP sign-off**. *Status: in part. Act I's 22 beats with their variants, C0-20 with its variants, C0-22E and C0-22W, and the war beats W-01 and W-02 (`assets/2D/events/illustrations/`) and the six battle events (`assets/2D/events/battle/`) have illustrations. The other beats of Acts II and III have none: their prompts are written (`V-59` to `V-81` and, for the revolt, `V-83` to `V-89`, `docs/references/art_prompt_library.md`) and not rendered (#1639). The random events have neither (#1768).*
 - **AR-3 Chapter cards.** The prologue's four cards (`docs/design/PROLOGUE_ACTS.md` §7.2): title, Act I close, chapter close (variant art or tinting per outcome mix is a stretch goal) and game over. *Status: the screen and the rows of all four are built; no card is shown until it has its picture (#1767).*
 - **AR-4** The world map is done and interactive in all gameplay screens, and is the standing bar for art finish: nothing shipped in the prologue should look less finished than the map view. *Status: the campaign map is the 3D Terrain3D map, the only map (`scripts/map3d/`), with clickable towns and provinces, live borders, weather and regiment pieces. Every arm has a model of its own (`assets/3D/units/army_models.tres`), the gun with its crew and the spy (#662) included; new ones for the foot, the horse and the archers are #1306.*
 

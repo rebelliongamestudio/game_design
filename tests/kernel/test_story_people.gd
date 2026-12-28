@@ -9,6 +9,9 @@ const Drawn := preload("res://tests/fixtures/battle_drawn_up.gd")
 
 const SIX: Array[String] = ["char_captain_hale", "char_princess", "char_duke_tomas", "char_lady_corina", "char_lord_edgar", "char_lord_malvern"]
 const PROLOGUE_MONTHS := 36
+## The last month the chapter can close in, where the war with the Duke is still being fought.
+const LAST_CLOSE := 41
+const DUKE := "char_duke_tomas"
 const AYMER := "char_aymer"
 const PARTY := "half_brother"
 const TITLES := ["Lord", "Lady", "Duke", "Queen", "Princess", "Captain", "Ser", "Father", "Master", "Guildmaster", "King"]
@@ -30,10 +33,24 @@ func test_who_is_needed_until_when() -> void:
 	for who: String in data.commissions:
 		assert_eq(data.story_needs.has(who), who in SIX or who == AYMER, who)
 	assert_true(FactionSystem.found(data, s, PARTY, "petition", 50, []))
-	for month: int in [1, PROLOGUE_MONTHS, PROLOGUE_MONTHS + 1]:
-		s.tick = month
-		for who: String in SIX:
-			assert_eq(StoryPeople.needed(data, s, who), month <= PROLOGUE_MONTHS or who == "char_lord_malvern", "%s, month %d" % [who, month])
+	for closed: bool in [false, true]:
+		for month: int in [1, PROLOGUE_MONTHS, PROLOGUE_MONTHS + 1, LAST_CLOSE, LAST_CLOSE + 1]:
+			s.tick = month
+			var over := month > LAST_CLOSE or closed and month > PROLOGUE_MONTHS
+			for who: String in SIX:
+				assert_eq(StoryPeople.needed(data, s, who), not over or who == "char_lord_malvern", "%s, month %d, closed: %s" % [who, month, closed])
+		EventState.edit_of(s).raise_flag("chapter_closed")
+
+
+## The end of his war speaks of the Duke, and it may come after the close.
+func test_the_duke_is_needed_while_his_war_is_fought() -> void:
+	assert_true(FactionSystem.found(data, s, PARTY, "obstruction", 70, ["char_lady_corina", "char_lord_edgar"]))
+	Revolts.open(data, s, PARTY)
+	EventState.edit_of(s).raise_flag("chapter_closed")
+	s.tick = LAST_CLOSE + 1
+	assert_eq([StoryPeople.needed(data, s, DUKE), StoryPeople.needed(data, s, "char_captain_hale")], [true, false])
+	Revolts.end(data, s, Revolt.WON, Msg.make("faction.reason.stronger"))
+	assert_false(StoryPeople.needed(data, s, DUKE))
 
 
 ## The lords who are only in the scenes of the Duke's party are needed as long as it stands, and
@@ -155,7 +172,7 @@ func test_a_round_that_wounds_and_kills_everybody() -> void:
 
 
 func test_nobody_is_spared_once_the_story_is_done_with_them() -> void:
-	s.tick = PROLOGUE_MONTHS + 1
+	s.tick = LAST_CLOSE + 1
 	var code := __command_of("char_princess")
 	var place := __place_of("char_princess")
 	__kill(code, MilitaryRoster.fit(s, code))

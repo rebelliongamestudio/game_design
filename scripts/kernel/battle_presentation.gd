@@ -101,6 +101,7 @@ static func detailed_reports(state: GameState, realm: String) -> Array[BattleVie
 				var result := BattleView.Result.new()
 				result.told = detail.clone() as KingReport.Told
 				result.received_day = report.received_day
+				result.stakes = BattleStakes.of_record(state.battle_records.get(str(detail.battle_id)))
 				var words: Variant = BattleReport.end_words(result.told.outcome.why)
 				if words != null:
 					result.told.outcome.reason = words
@@ -170,16 +171,35 @@ static func decision(repo: DataRepository, state: GameState, pending: Dictionary
 	var out: DecisionView
 	if kind == "battle_event":
 		out = __event_view(repo, state, String(pending.get("token", "")))
+	elif kind == SiegeTerms.KIND:
+		out = __terms_view(repo, state, state.sieges.get(String(pending.get("siege", ""))))
 	elif kind == BattleParley.KIND:
 		out = __parley_view(repo, state, pending)
 	elif kind == BattleTacticChoice.KIND:
 		out = __tactics_view(repo, state, battle_id)
 	else:
-		out = DecisionView.Encounter.new()
+		out = __encounter_view(repo, state, battle_id)
 	out.token = String(pending.get("token", ""))
 	out.kind = kind
 	out.battle_id = battle_id
 	out.selected = String(pending.get("selected", ""))
+	return out
+
+
+static func __encounter_view(repo: DataRepository, state: GameState, battle_id: int) -> DecisionView.Encounter:
+	var out := DecisionView.Encounter.new()
+	var battle := Battle.by_id(state, battle_id)
+	var siege := Siege.at_town(state, battle.town) if battle != null and battle.town != "" else null
+	if siege == null:
+		return out
+	var ours := state.regiments.has(battle.att.units[0])
+	if ours != (siege.attacker == repo.resolve_realm("player_realm")):
+		return out   # those who attack are not those who besiege it
+	out.storm = Msg.make("battle.storm.ours" if ours else "battle.storm.theirs",
+		{"town": battle.town, "way": SiegeStorm.way_in(repo, state, siege)})
+	out.ours = ours
+	if ours:
+		out.odds = SiegeLetters.odds_words("battle.storm.odds", SiegeStorm.fought_odds(repo, state, battle))
 	return out
 
 
@@ -193,6 +213,38 @@ static func __event_view(repo: DataRepository, state: GameState, token: String) 
 	out.art_key = repo.battle_events[id].art_key if repo.battle_events.has(id) else ""
 	if record != null:
 		out.options = BattleEvents.choices_for(repo, state, record)
+	return out
+
+
+## The terms a host offers the town the king is in, and what either answer brings; of terms that stood, that they
+## are off and why.
+static func __terms_view(repo: DataRepository, state: GameState, rec: Siege) -> DecisionView.Event:
+	var out := DecisionView.Event.new()
+	if rec == null or rec.terms == null:
+		return out
+	var lead := SiegeGround.lead_of(repo, state, rec.town)
+	var about := {"town": rec.town, "defend": SiegeSystem.defend_power(repo, state, rec.town),
+		"attack": SiegeSystem.attack_power(repo, state, rec.town), "walls": SiegeTactics.walls_word(repo, state, rec),
+		"food": Msg.make("siege.terms.ask.starving" if SiegeSystem.starving(repo, state, rec.town) else "siege.terms.ask.fed"),
+		"leaves": Msg.make({SiegeOffer.ARMED: "siege.terms.ask.armed", SiegeOffer.UNARMED: "siege.terms.ask.unarmed",
+			SiegeOffer.CAPTIVE: "siege.terms.ask.captive"}[rec.terms.garrison])}
+	out.title = Msg.make("siege.terms.ask.title", {"town": rec.town})
+	if rec.terms.stands():
+		var on := DecisionView.Option.new()
+		on.id = SiegeTerms.ON
+		on.label = Msg.make("siege.terms.off.on")
+		on.effects_text = Msg.make("siege.terms.ask.refuse_brings", about)
+		out.scene = Msg.make("siege.terms.off.scene", {"town": rec.town, "reason": SiegeTerms.undone(repo, state, rec)})
+		out.options.append(on)
+		return out
+	out.scene = Msg.make(MissiveLog.told_of(state, lead, "siege.terms.ask.scene"), about)
+	for choice: Array in [[SiegeTerms.ACCEPT, "siege.terms.ask.accept", "siege.terms.ask.accept_brings"],
+			[SiegeTerms.REFUSE, "siege.terms.ask.refuse", "siege.terms.ask.refuse_brings"]]:
+		var option := DecisionView.Option.new()
+		option.id = choice[0]
+		option.label = Msg.make(choice[1])
+		option.effects_text = Msg.make(choice[2], about)
+		out.options.append(option)
 	return out
 
 
@@ -432,7 +484,9 @@ static func __change_percent(permille: int) -> int:
 ## crown sees.
 static func map_snapshot(repo: DataRepository, state: GameState, realm: String) -> BattleMapView:
 	var out := BattleMapView.new()
-	if state == null or state.battles.is_empty() or realm != repo.resolve_realm("player_realm"): return out
+	if state == null or realm != repo.resolve_realm("player_realm"): return out
+	out.sieges.assign(__rings(repo, state, realm))
+	if state.battles.is_empty(): return out
 	var seen := Sight.seen_foes(repo, state)
 	for battle: Battle in state.battles:
 		var meeting := BattleEnvoysView.meeting(repo, state, battle)
@@ -478,6 +532,23 @@ static func map_snapshot(repo: DataRepository, state: GameState, realm: String) 
 				if herald != "":
 					out.battle_signals.append(__flag(id, side, "herald", herald))
 	return out
+
+## The sieges the crown lays or suffers, in the order of their towns.
+static func __rings(repo: DataRepository, state: GameState, realm: String) -> Array[BattleMapView.Ring]:
+	var out: Array[BattleMapView.Ring] = []
+	for id: String in state.sieges:
+		var rec := state.sieges[id]
+		if not realm in [rec.attacker, rec.defender] or not SiegeSystem.record_active(repo, state, id):
+			continue
+		var ring := BattleMapView.Ring.new()
+		ring.town = rec.town
+		ring.at_pack = repo.burgs[rec.town].at
+		ring.ways = rec.entries.size()
+		ring.closed = rec.closed_ways()
+		out.append(ring)
+	out.sort_custom(func(a: BattleMapView.Ring, b: BattleMapView.Ring) -> bool: return a.town < b.town)
+	return out
+
 
 static func __site(repo: DataRepository, state: GameState, battle: Battle, seen: Array) -> BattleMapView.Site:
 	var site := BattleMapView.Site.new()

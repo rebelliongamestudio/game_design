@@ -16,7 +16,8 @@ extends StateRecord
 ## The bombardment: `engines_built`, `engine_work`, `engine_wear`, `breach`
 ## (SiegeTactics.bombard). The storm: `ladders` (the man-days of work in them,
 ## SiegeTactics.make_ladders) and `quiet_days` (days of siege since it opened or was last
-## stormed). The blockade: `entries` and `stores` (SiegeBlockade).
+## stormed). The blockade: `entries` and `stores` (SiegeBlockade). The besieger's last offer to the
+## town and its answer: `terms` (SiegeTerms).
 ##
 ## An old save lacks the plan, the bombardment and the blockade; such a record reads them at
 ## rest and saves them once they are set. A new record holds all of them from its opening.
@@ -26,13 +27,17 @@ extends StateRecord
 const ALWAYS: Array[String] = ["town", "attacker", "defender", "hosts", "units", "task_id", "opened_day", "days",
 	"integrity", "assault", "assault_due", "starved", "militia", "woken"]
 const SOMETIMES: Array[String] = ["alloc", "history", "engines_built", "engine_work", "engine_wear", "breach",
-	"ladders", "quiet_days", "plan_order", "entries", "stores"]
+	"ladders", "quiet_days", "plan_order", "entries", "stores", "terms"]
 ## The figures an old save kept on the host minds (SiegeOpening.migrate erases them).
 const LEGACY := ["siege_progress", "siege_days", "siege_town", "assault", "assault_due", "starved"]
 
 ## Two groups of a town's entries (Entry.group) that no convoy uses: the open country and the sea.
 const COUNTRYSIDE := "countryside"
 const SEA := "searoutes"
+
+## Two kinds of a line of its history (Line.kind): the crown's guns are served before the town, or gone from it.
+const GUNS_HERE := "guns_here"
+const GUNS_LEFT := "guns_left"
 
 var town := ""
 var attacker := ""
@@ -63,6 +68,8 @@ var plan_order := 0
 var entries: Dictionary[String, Entry] = {}
 ## A town with no TownStores: its food left, supply units; a crown town keeps 0.
 var stores := 0
+## Null while the besieger has offered none.
+var terms: SiegeOffer = null
 
 
 ## A way into the town (SiegeBlockade.entries_of): its route's group, its point in whole metres,
@@ -95,7 +102,8 @@ class Entry:
 ## A reasoned line of the siege's history (SiegeTactics), of one `kind`: a cut of the men's
 ## plan (`alloc_cut`: `tactic`, `from` and `to` men), an engine built or worn (`engine_built`,
 ## `engine_worn`: `engines`, how many stand after it), the breach (`breach`: `integrity`), the
-## ladders ready or lost in a storm thrown back (`ladders_ready`, `ladders_lost`).
+## ladders ready or lost in a storm thrown back (`ladders_ready`, `ladders_lost`), the crown's guns come or
+## gone (GUNS_HERE, GUNS_LEFT).
 ## A line saves only the fields its kind has.
 class Line:
 	extends StateRecord
@@ -142,6 +150,10 @@ class Line:
 	static func of_ladders(today: int, what: String, why: Variant) -> Line:
 		return __line(today, what, why)
 
+	## The crown's guns come or gone: GUNS_HERE or GUNS_LEFT.
+	static func of_guns(today: int, what: String, why: Variant) -> Line:
+		return __line(today, what, why)
+
 	static func __line(today: int, what: String, why: Variant) -> Line:
 		var l := Line.new()
 		l.day = today
@@ -159,6 +171,10 @@ func _always() -> Array[String]:
 
 func _sometimes() -> Array[String]:
 	return SOMETIMES
+
+
+func _new_part(field: String) -> StateRecord:
+	return SiegeOffer.new() if field == "terms" else super._new_part(field)
 
 
 static func from_dict(d: Dictionary) -> Siege:
@@ -270,6 +286,11 @@ func closed_ways() -> int:
 ## Whether the blockade's entries and stores are set (an old save's record has neither).
 func has_blockade() -> bool:
 	return holds("entries")
+
+
+## Whether the town has agreed to open its gates and nobody fights for it meanwhile.
+func has_agreed() -> bool:
+	return terms != null and terms.stands()
 
 
 ## The walls as a battle sees them: 0 once breached.
@@ -432,6 +453,19 @@ func set_stores(food: int) -> void:
 	touch()
 	stores = food
 	_hold("stores")
+
+
+## `offer` reaches the town today; `starving`: it has nothing left to eat.
+func put_terms(offer: SiegeOffer, today: int, starving: bool) -> void:
+	touch()
+	terms = offer.clone()
+	terms.reach(today, starving)
+
+
+## The terms, to write what came of them.
+func write_terms() -> SiegeOffer:
+	touch()
+	return terms
 
 
 func add_woken(codes: Array) -> void:

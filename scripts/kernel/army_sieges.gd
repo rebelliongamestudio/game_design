@@ -11,6 +11,17 @@ static func can_besiege(repo: DataRepository, state: GameState, realm: String, t
 	return holder != "" and RealmFeuds.new(repo).at_war(realm, holder)
 
 
+## Why nobody can be sent to besiege `town`, a town of a realm we are at war with: the crown has no report
+## of it, with the spy on his way to it when there is one; Msg.ok() when it can be.
+static func unknown_refusal(repo: DataRepository, state: GameState, town: String) -> Dictionary:
+	if ArmyTasks.known_town(repo, state, town):
+		return Msg.ok()
+	var spy := CourierSystem.spy_bound_for(repo, state, repo.burgs[town].at)
+	if spy != null:
+		return Msg.make("order.refused.task_siege_spy_rides", {"town": town, "days": maxi(CourierSystem.days_left(repo, state, spy), 1)})
+	return Msg.make("order.refused.task_siege_unknown", {"town": town})
+
+
 ## The order that `codes` besiege `town`: an area task whose circle is the town's own reach.
 static func order_for(repo: DataRepository, state: GameState, codes: Array, town: String) -> ActionRequest:
 	var at := MapManors.town_point_m(repo, town)

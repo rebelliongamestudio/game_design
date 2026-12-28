@@ -366,6 +366,7 @@ func test_the_manor_card_offers_the_orders_the_crown_can_give() -> void:
 	assert_false(other.estimates.is_empty(), "the fogged card carries what is known instead")
 	# Poor: the button stays but carries its reason.
 	state.metrics["treasury"] = 0.0
+	state.metrics["lord_gold"] = 0.0
 	var poor := MapCards.manor_card(real, state, theirs)
 	assert_eq(Msg.key_of(poor.actions[0].error), "order.refused.no_gold")
 	# A spy the treasury cannot afford is disabled too:

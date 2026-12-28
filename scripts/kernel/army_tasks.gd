@@ -152,6 +152,10 @@ static func preview(repo: DataRepository, state: GameState, realm: String, task:
 	if kind == "destroy" and target == "":
 		return Preview.refused(Msg.make("order.refused.task_destroy_no_kind"))
 	if kind == "siege":
+		if target != "" and ArmySieges.can_besiege(repo, state, realm, target):
+			var unknown := ArmySieges.unknown_refusal(repo, state, target)
+			if not Msg.is_ok(unknown):
+				return Preview.refused(unknown)
 		if towns.is_empty():
 			return Preview.refused(Msg.make("order.refused.task_siege_no_town"))
 		if target != "" and not target in towns:
@@ -307,12 +311,19 @@ static func receive(repo: DataRepository, state: GameState, id: String, revision
 		stop_travel(state, unit)
 	if not given.cancel:
 		Regiment.edit_of(state, unit).unset("follow_foe")
+		BattleMarch.forget(state, unit)
 	var status := Receipt.CANCELLED if given.cancel else Receipt.RECEIVED
 	member.status = status if revision == task.newest() else ArmyTask.Member.PENDING
-	var said := Msg.make("army.task.recall_reached", {"revision": revision}) if given.cancel \
-		else Msg.make("army.task.task_reached", {"kind": TaskKind.name_of(repo, given.kind), "revision": revision})
+	var said := reached_words(repo, given, revision)
 	task.note(today, revision, status, unit, said)
 	return Receipt.new(status, said)
+
+
+## What a unit says that `given`, a task's `revision`, has reached.
+static func reached_words(repo: DataRepository, given: ArmyTask.Revision, revision: int) -> Dictionary:
+	if given.cancel:
+		return Msg.make("army.task.recall_reached", {"revision": revision})
+	return Msg.make("army.task.task_reached", {"kind": TaskKind.name_of(repo, given.kind), "revision": revision})
 
 
 ## The revision `unit` is acting on; null when it received none, or was recalled or released.

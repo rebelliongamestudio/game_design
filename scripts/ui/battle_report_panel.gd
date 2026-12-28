@@ -25,7 +25,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	%Close.pressed.connect(close)
-	%Account.toggled.connect(func(on: bool) -> void: %Scroll.visible = on)
+	%Account.toggled.connect(func(_on: bool) -> void: __fold_account())
 	%Report.item_selected.connect(_selected)
 
 ## A language change words this again: Godot tells every node in the tree
@@ -70,18 +70,24 @@ func show_view(view: BattleView, only := -1) -> void:
 	var previous: int = -1 if opened else %Report.selected
 	%Report.clear()
 	for result in _reports:
-		%Report.add_item(Words.say(session.kernel.data, session.kernel.state, "ui.report.item", {"place": result.told.place, "day": _number(result.told.end_day)}))
+		%Report.add_item(Words.say(session.kernel.data, session.kernel.state, "ui.report.item", {"place": result.told.place, "date": __date(result.told.end_day)}))
 	%Report.visible = _reports.size() > 1
 	for part: Control in [%Verdict, %When, %Losses, %Account]:
 		part.visible = not _reports.is_empty()
-	%Scroll.visible = _reports.is_empty() or %Account.button_pressed
 	if _reports.is_empty():
 		%Title.text = Words.say(session.kernel.data, session.kernel.state, "ui.report.title")
 		%Summary.text = Words.say(session.kernel.data, session.kernel.state, "ui.report.none")
+		__fold_account()
 	else:
 		%Report.select(_reports.size() - 1 if previous < 0 else mini(previous, _reports.size() - 1))
 		_selected(%Report.selected)
 	show()
+
+## The account stands in the place of what the king staked, which is told in it too: the window is no
+## taller than the smallest screen.
+func __fold_account() -> void:
+	%Scroll.visible = _reports.is_empty() or %Account.button_pressed
+	%Stakes.visible = not %Scroll.visible and %StakesText.text != ""
 
 func _selected(index: int) -> void:
 	if index < 0 or index >= _reports.size(): return
@@ -92,14 +98,19 @@ func _selected(index: int) -> void:
 	if _result.received_day > 0: lines.append(__line("ui.report.received", {"date": Calendar.date_of_day(_result.received_day)}))
 	var freed := _report.personnel.own.released
 	if freed > 0: lines.append(__line("ui.report.released", {"count": freed}))
+	var staked := __stakes()
+	%StakesText.text = "\n".join(staked)
+	if not staked.is_empty():
+		lines.append(__line("ui.report.section.stakes"))
+		lines.append_array(staked)
 	lines.append_array(__foe_tactics())
 	lines.append(__line("ui.report.section.participants"))
 	for unit in _report.participants:
 		lines.append(__line("ui.report.participant", {"who": unit.label if unit.holds("label") else __line("ui.report.the_regiment"),
-			"commander": unit.commander if unit.holds("commander") else __line("ui.report.field_officers"), "day": _number(unit.day)}))
+			"commander": unit.commander if unit.holds("commander") else __line("ui.report.field_officers"), "date": __date(unit.day)}))
 		if unit.tactic != "": lines[-1] += " " + __line("ui.report.tactic", {"how": Msg.make("battle.tactic.name." + unit.tactic)})
 	for arrival in _report.reinforcements:
-		lines.append(__line("ui.report.reinforcement", {"who": _unit(arrival.unit), "day": _number(arrival.day), "why": arrival.reason}))
+		lines.append(__line("ui.report.reinforcement", {"who": _unit(arrival.unit), "date": __date(arrival.day), "why": arrival.reason}))
 	lines.append(__line("ui.report.section.command"))
 	for order in _report.orders:
 		lines.append(__line("ui.report.order", {"order": _order_name(order.request.kind),
@@ -119,7 +130,8 @@ func _selected(index: int) -> void:
 	lines.append(__line("ui.report.section.outcome"))
 	var outcome := _report.outcome
 	lines.append(_said(outcome.reason) if outcome.holds("reason") else outcome.why if outcome.why != "" else __line("ui.report.no_result"))
-	if outcome.holds("winner_label"): lines.append(__line("ui.report.victorious", {"who": outcome.winner_label}))
+	if __stormed(): lines.append(__line(__verdict(), {"name": outcome.town_label}))
+	elif outcome.holds("winner_label"): lines.append(__line("ui.report.victorious", {"who": outcome.winner_label}))
 	if outcome.town_label != "": lines.append(__line("ui.report.town", {"name": outcome.town_label}))
 	for change in _report.family_changes: lines.append(__line("ui.report.family_change", {"name": __line("ui.report.family_standing"), "delta": _number(change.delta), "why": change.reason}))
 	lines.append(__line("ui.report.section.settlements"))
@@ -129,10 +141,19 @@ func _selected(index: int) -> void:
 		if settlement.holds("strategic"): lines.append(__line("ui.report.spoils", {"count": _number(settlement.strategic)}))
 		for payment in settlement.payments: lines.append(__line("ui.report.payment", {"who": _unit(payment.holder_code), "captor": _number(payment.captor_gold), "crown": _number(payment.crown_gold), "why": payment.reason}))
 	%Summary.text = "\n\n".join(lines)
+	__fold_account()
 
 ## A line of the report: the screen's `key` with `params`, their messages worded.
 func __line(key: String, params := {}) -> String:
 	return Words.say(session.kernel.data, session.kernel.state, key, params)
+
+## What the king staked before the lines met, each with what it brought or cost.
+func __stakes() -> PackedStringArray:
+	var lines := PackedStringArray()
+	for stake in _result.stakes:
+		var said := Msg.make("ui.report.stake." + stake.kind, {"character": stake.man, "character_to": stake.enemy, "fate": stake.fate})
+		lines.append(_said(said) if stake.moved.is_empty() else __line("letter.battle.staked", {"text": said, "clauses": stake.moved}))
+	return lines
 
 ## The tactics the foe was seen to use, and whether the commander's word before the battle was right.
 func __foe_tactics() -> PackedStringArray:
@@ -148,8 +169,9 @@ func __foe_tactics() -> PackedStringArray:
 
 ## Who holds the field, when it was fought, and the table.
 func __fill_result() -> void:
-	%Title.text = __line("ui.report.battle_at", {"place": _report.place})
-	%Verdict.text = __line(__verdict())
+	%Title.text = __line("ui.report.storm_of" if __stormed() else "ui.report.battle_at", {"place": _report.place})
+	%Verdict.text = __line(__verdict(), {"name": _report.outcome.town_label})
+	BookTerm.mark(%Fled, session, "window:fled")
 	%When.text = __line("ui.report.when", {"days": _report.duration_days, "from": Calendar.date_of_day(_report.start_day),
 		"to": Calendar.date_of_day(_report.end_day)})
 	%When.visible = true
@@ -170,12 +192,21 @@ func __figure(value: Variant) -> String:
 	return _number(value)
 
 
-## The line that says whose the field is.
+## The line that says whose the field is. A storm of ours has two ends: the town won, or the storm
+## thrown back, whoever drew off and whether or not a blow was struck.
 func __verdict() -> String:
 	var winner := _report.outcome.winner
+	var own := not _report.participants.is_empty() and _report.participants[0].side == winner
+	if __stormed():
+		return "ui.report.storm.won" if own else "ui.report.storm.thrown_back"
 	if winner == "" or _report.participants.is_empty():
 		return "ui.report.field.none"
-	return "ui.report.field.own" if _report.participants[0].side == winner else "ui.report.field.foe"
+	return "ui.report.field.own" if own else "ui.report.field.foe"
+
+
+## Whether our men stormed a town: at one they attack in no other way (BattleContacts).
+func __stormed() -> bool:
+	return _report.outcome.town != "" and not _report.participants.is_empty() and _report.participants[0].side == "att"
 
 
 func _unit(code: String) -> String:
@@ -184,6 +215,11 @@ func _unit(code: String) -> String:
 			return Words.text(session.kernel.data, session.kernel.state, unit.label) if unit.holds("label") \
 				else __line("ui.report.the_regiment")
 	return __line("ui.report.reported_regiment")
+
+## The date of an absolute day; an older report may hold none.
+func __date(day: int) -> Dictionary:
+	return Calendar.date_of_day(day) if day > 0 else Msg.make("ui.report.not_reported")
+
 
 func _number(value: Variant) -> String:
 	if value is KingReport.Bounds:

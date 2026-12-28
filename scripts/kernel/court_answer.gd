@@ -4,8 +4,8 @@ extends RefCounted
 ## words do (PRD BG-4). ResponseValidator makes it of the model's text and lets in
 ## only what a rule allows; the kernel takes it as the `apply_order` command.
 
-## Why the text could not be used, for the developer; "" when it could. The rest is then empty.
-var error := ""
+## Why there is no answer, a message for the player; Msg.ok() when there is one. The rest is then empty.
+var error := Msg.ok()
 ## The speaker's own words, which the screen prints; "" when nothing was said.
 var narrative := ""
 var actions: Array[ActionRequest] = []
@@ -19,7 +19,7 @@ var promises: Array[Promise] = []
 
 
 ## An answer that could not be had or read, and why.
-static func refused(why: String) -> CourtAnswer:
+static func refused(why: Dictionary) -> CourtAnswer:
 	var answer := CourtAnswer.new()
 	answer.error = why
 	return answer

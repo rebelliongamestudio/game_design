@@ -20,7 +20,8 @@ const COURT_SCENE := preload("res://scenes/screens/court.tscn")
 ## The overlays made at launch and the first screen's panels, read on
 ## worker threads (BootLoads).
 const OVERLAY_SCENES := ["res://scenes/screens/ledger_screen.tscn", "res://scenes/screens/war_room_screen.tscn",
-	"res://scenes/screens/missive_screen.tscn", "res://scenes/screens/laws_screen.tscn", "res://scenes/screens/books_screen.tscn",
+	"res://scenes/screens/missive_screen.tscn", "res://scenes/screens/laws_screen.tscn",
+	"res://scenes/screens/learning_screen.tscn", "res://scenes/screens/books_screen.tscn",
 	"res://scenes/panels/missive_report_popup.tscn", "res://scenes/screens/info_screen.tscn",
 	"res://scenes/hud/bottom_bar.tscn", "res://scenes/hud/news_ticker.tscn", "res://scenes/screens/pause_menu.tscn",
 	# and the first screen's panels, made as the reign begins
@@ -38,6 +39,8 @@ var _recruitment_panel: Control
 ## The laws: toggled by its tab; it never
 ## holds the clock.
 var _laws_screen: LawsScreen
+## What the realm learns: toggled by its tab, as the laws are.
+var _learning_screen: LearningScreen
 ## THE BOOKS, the game's reference: toggled by its tab; it never holds the clock.
 var _books_screen: BooksScreen
 var _report_popup: MissiveReportPopup
@@ -84,7 +87,7 @@ var _overlays_made := false
 ## The overlay steps in the order they were always made; each is one frame
 ## when stepwise. Heavy ones stand alone (measured).
 func overlay_steps() -> Array[Callable]:
-	return [_make_ledger, _make_war_room, _make_missive, _make_laws, _make_books, _make_report_popup, _make_info,
+	return [_make_ledger, _make_war_room, _make_missive, _make_laws, _make_learning, _make_books, _make_report_popup, _make_info,
 		_make_bottom_bar, _make_news_ticker, _make_fps_counter, _build_pause_menu, _finish_overlays]
 
 # --- Boot -------------------------------------------------------------------
@@ -154,7 +157,7 @@ func __shown_off_title(o: CanvasItem) -> Callable:
 ## The overlays bottom to top: the stacking order every raise restores.
 func _overlays_in_order() -> Array[Node]:
 	return [_bottom_bar, _news_ticker, battles.strip, battles.orders, _info_screen, _ledger_screen, _war_room_screen,
-		_missive_screen, _laws_screen, _books_screen, _recruitment_panel, battles.encounter, battles.parley, battles.tactics, battles.panel, battles.report_panel, battles.prisoner_panel, battles.dossier, cards.card(), _report_popup, _pause_menu, _graphics_page]
+		_missive_screen, _laws_screen, _learning_screen, _books_screen, _recruitment_panel, battles.encounter, battles.parley, battles.tactics, battles.panel, battles.report_panel, battles.prisoner_panel, battles.dossier, cards.card(), _report_popup, _pause_menu, _graphics_page]
 
 ## Puts the overlays back in their stacking order, topmost last.
 func raise_overlays() -> void:
@@ -169,12 +172,28 @@ func raise_from(o: Node) -> void:
 		if above != null:
 			move_child(above, get_child_count() - 1)
 
+## THE BOOKS over a battle's window that is open, for a name on it was clicked: its place in the
+## order is under them. What always lies on top stays there; `raise_overlays` puts all back.
+func raise_books_over_windows() -> void:
+	var order := _overlays_in_order()
+	var windows := order.slice(order.find(_books_screen) + 1, order.find(_report_popup))
+	if not windows.any(func(o: Node) -> bool: return o != null and (o as CanvasItem).visible):
+		return
+	move_child(_books_screen, get_child_count() - 1)
+	for above: Node in order.slice(order.find(_report_popup)):
+		if above != null:
+			move_child(above, get_child_count() - 1)
+
+## Whether an overlay stands over the reign's screen, any but those that always lie beside the map.
+func is_under_window() -> bool:
+	var beside: Array[Node] = [_bottom_bar, _news_ticker, battles.strip, battles.orders]
+	return _overlays_in_order().any(func(o: Node) -> bool: return o != null and not o in beside and (o as CanvasItem).visible)
+
 ## Whether something stands over the reign's screen that the player reads, answers or works in: any
 ## overlay but those that always lie beside the map, a report still to open, a battle's question
 ## (its window may be put away for a look at the field), or the map on its way to the table.
 func is_covered() -> bool:
-	var beside: Array[Node] = [_bottom_bar, _news_ticker, battles.strip, battles.orders]
-	return _overlays_in_order().any(func(o: Node) -> bool: return o != null and not o in beside and (o as CanvasItem).visible) \
+	return is_under_window() \
 		or not reports.none_waiting() or not session.kernel.query(&"pending_decision").is_empty() \
 		or get_children().any(func(o: Node) -> bool: return o is TableLanding)
 
@@ -190,12 +209,24 @@ func _settle_overlay(o: Node, new_state: State) -> void:
 	move_child(o, get_child_count() - 1)
 
 
+## Another reign takes this one's place: every overlay is left as the title leaves it, whatever was
+## open over the map and whatever it held, and the shell's parts forget the old reign. The new one's
+## screen then brings back what lies beside the map, and a decision that waits opens its own window.
+## A window needs no word here, only a switch rule that shuts it on the title.
+func put_reign_away() -> void:
+	reports.reset()
+	day.forget_reign()
+	for o: Node in _overlays_in_order():
+		_settle_overlay(o, State.MENU)
+
+
 func _make_ledger() -> void:
 	_ledger_screen = new_overlay("res://scenes/screens/ledger_screen.tscn", "LedgerScreen")
 	_ledger_screen.show_requested.connect(tools.on_ledger_show)
 	_ledger_screen.closed.connect(sync_map_view)
 	_ledger_screen.ask_requested.connect(tools.on_ledger_ask)
 	_ledger_screen.host_requested.connect(tools.on_ledger_host)
+	_ledger_screen.siege_requested.connect(tools.open_siege)
 	_ledger_screen.person_requested.connect(battles.open_character_record)
 	place_overlay(_ledger_screen, func(_s: State) -> void: _ledger_screen.close())
 	get_viewport().size_changed.connect(tools.fit_ledger)
@@ -212,6 +243,8 @@ func _make_missive() -> void:
 	_missive_screen = new_overlay("res://scenes/screens/missive_screen.tscn", "MissiveScreen", true)
 	_missive_screen.show_requested.connect(tools.on_missive_show)
 	_missive_screen.result_requested.connect(battles.open_result)
+	_missive_screen.siege_requested.connect(tools.open_siege)
+	_missive_screen.learning_requested.connect(tools.open_learning)
 	# the board shown marks every letter seen
 	_missive_screen.visibility_changed.connect(tools.mark_seen_if_shown)
 	session.on(&"missives_seen", tools.refresh_missive_badge.bind(false))
@@ -221,6 +254,11 @@ func _make_laws() -> void:
 	_laws_screen = new_overlay("res://scenes/screens/laws_screen.tscn", "LawsScreen", true)
 	place_overlay(_laws_screen, func(_s: State) -> void: _laws_screen.close())
 
+func _make_learning() -> void:
+	_learning_screen = new_overlay("res://scenes/screens/learning_screen.tscn", "LearningScreen", true)
+	place_overlay(_learning_screen, func(_s: State) -> void: _learning_screen.close())
+	session.on(&"revision", tools.refresh_learning_badge)
+
 func _make_books() -> void:
 	_books_screen = new_overlay("res://scenes/screens/books_screen.tscn", "BooksScreen", true)
 	place_overlay(_books_screen, func(_s: State) -> void: _books_screen.close())
@@ -228,6 +266,7 @@ func _make_books() -> void:
 func _make_report_popup() -> void:
 	_report_popup = new_overlay("res://scenes/panels/missive_report_popup.tscn", "MissiveReportPopup", true)
 	_report_popup.sealed.connect(reports.on_sealed)
+	_report_popup.siege_requested.connect(tools.open_siege)
 	place_overlay(_report_popup, __report_popup_on_switch)
 
 ## Only a switch to MENU forces the report shut (a reset already emptied
@@ -256,6 +295,7 @@ func _make_news_ticker() -> void:
 	_news_ticker = new_overlay("res://scenes/hud/news_ticker.tscn", "NewsTicker", true)
 	place_overlay(_news_ticker, __shown_off_title(_news_ticker))
 	_bottom_bar.slip_moved.connect(_news_ticker.place_on_table)
+	session.own_page_requested.connect(tools.show_own_page)
 
 func _make_fps_counter() -> void:
 	_fps_counter = load("res://scenes/hud/fps_counter.tscn").instantiate()
@@ -269,8 +309,12 @@ func _finish_overlays() -> void:
 	battles.make_tactics()
 	battles.make_panel()
 	battles.make_strip()
-	_laws_screen.above = [_report_popup, _pause_menu]
-	_books_screen.above = [_report_popup, _pause_menu]
+	for page: MapPage in tools.pages():
+		page.above.assign([_report_popup, _pause_menu])
+	session.book_requested.connect(tools.open_book)
+	_books_screen.visibility_changed.connect(func() -> void:
+		if not _books_screen.visible:
+			raise_overlays())
 	raise_overlays()
 
 
@@ -289,7 +333,7 @@ func fps_counter() -> FpsCounter:
 	return _fps_counter
 
 # --- The tools over the map --------------------------------------------------
-# LEDGER, WAR ROOM, MISSIVE, LAWS and THE BOOKS lie over the map one at a time: each
+# LEDGER, WAR ROOM, MISSIVE, LAWS, LEARNING and THE BOOKS lie over the map one at a time: each
 # toggle passes the same door and puts the others (and the info screen) away.
 
 
@@ -311,6 +355,10 @@ func laws_screen() -> LawsScreen:
 	return _laws_screen
 
 
+func learning_screen() -> LearningScreen:
+	return _learning_screen
+
+
 func books_screen() -> BooksScreen:
 	return _books_screen
 
@@ -320,7 +368,7 @@ func report_popup() -> MissiveReportPopup:
 
 
 ## Bottom bar routing: HEIGHTS and MANORS switch the map's view (closing
-## every overlay); LEDGER, WAR ROOM, MISSIVE, LAWS and BOOKS toggle their screens;
+## every overlay); LEDGER, WAR ROOM, MISSIVE, LAWS, LEARNING and BOOKS toggle their screens;
 ## the rest open their info table.
 func _on_bottom_tab(tab: String) -> void:
 	if tab != "WAR ROOM" and tools.room_must_ask():
@@ -329,16 +377,14 @@ func _on_bottom_tab(tab: String) -> void:
 	match tab:
 		"HEIGHTS":
 			_info_screen.hide()
-			_laws_screen.close()
-			_books_screen.close()
+			tools.shut_pages()
 			_ledger_screen.close()
 			_war_room_screen.close()
 			_missive_screen.visible = false
 			set_height_view(not _height_view)
 		"MANORS":
 			_info_screen.hide()
-			_laws_screen.close()
-			_books_screen.close()
+			tools.shut_pages()
 			_ledger_screen.close()
 			_war_room_screen.close()
 			_missive_screen.visible = false
@@ -356,14 +402,15 @@ func _on_bottom_tab(tab: String) -> void:
 			tools.toggle_missives()
 		"LAWS":
 			tools.toggle_laws()
+		"LEARNING":
+			tools.toggle_learning()
 		"BOOKS":
 			tools.toggle_books()
 		_:
 			_ledger_screen.close()
 			_war_room_screen.close()
 			_missive_screen.visible = false
-			_laws_screen.close()
-			_books_screen.close()
+			tools.shut_pages()
 			_info_screen.show_tab(tab)
 
 ## Turn the relief view on or off everywhere: the
@@ -401,11 +448,13 @@ func set_manor_view(on: bool) -> void:
 func manor_view() -> bool:
 	return _manor_view
 
-## Take the player to a manor: the MANORS layer lit and its card open.
+## Take the player to a manor, as an answer asked: the MANORS layer lit and its card open, and time to
+## look at it (ShellDay.look_at_the_land).
 func show_manor(cell: int) -> void:
 	set_manor_view(true)
 	if current_screen is CourtScreen:
 		(current_screen as CourtScreen).show_manor(cell)
+		day.look_at_the_land()
 
 ## The host in the current screen's LEFT column (the regiments are always on
 ## the map and the host opens from a regiment's card): the root's switch for it.
@@ -474,10 +523,13 @@ func reign_screen() -> ReignScreen:
 	return current_screen as ReignScreen
 
 func _switch_to(new_state: State) -> void:
+	var seen: Map3DCameraView = null   # the reign's next screen looks where this one did
 	if current_screen != null:
 		# the old screen dies at the frame's end, the new one loads now: its
 		# 3D world goes back to Map3DWorldCache first, to be re-parented
 		if reign_screen() != null and reign_screen().map3d_view() != null:
+			if reign_screen().map3d_view().context() != null:
+				seen = reign_screen().map3d_view().context().cam
 			reign_screen().map3d_view().release_world()
 		# the title's goes whole to the reign's first screen, which takes it as it is made
 		if current_screen is MainMenu and new_state != State.MENU:
@@ -496,6 +548,7 @@ func _switch_to(new_state: State) -> void:
 			var stage := CONVERSATION_SCENE.instantiate() as ConversationScene
 			stage.finished.connect(_on_conversation_finished)
 			stage.manor_requested.connect(show_manor)
+			stage.manor_promised.connect(day.stand_the_clock)
 			stage.audience_requested.connect(audience_with)
 			current_screen = stage
 		State.COURT:
@@ -509,8 +562,13 @@ func _switch_to(new_state: State) -> void:
 		screen.military_panel().prisoners_requested.connect(battles.open_prisoners)
 		screen.military_panel().battle_reports_requested.connect(battles.open_reports)
 		screen.detail_panel().person_requested.connect(battles.open_character_record)
+		screen.detail_panel().siege_requested.connect(tools.open_siege)
 		screen.set_military_view(_army_view)
+	if screen is CourtScreen:
+		(screen as CourtScreen).set_manor_view(_manor_view)   # the list with the colours
 	sync_map_view()
+	if seen != null and screen != null and screen.map3d_view() != null:
+		screen.map3d_view().look_from(seen)
 	# Overlays stay above screens across swaps: bottom bar, then info and
 	# the LEDGER, with the pause menu topmost.
 	for o: Node in _overlays_in_order():
@@ -545,7 +603,7 @@ func audience_with(id: String) -> void:
 	if debate != null and debate.has(id):
 		beats.append_array(ConversationBeats.of_debate(debate))
 	if session.kernel.current_report != null:
-		for b in ConversationBeats.build(session.kernel.current_report, session.kernel.state, session.kernel.data):
+		for b in ConversationBeats.build(session.kernel.current_report, session.kernel.state, session.kernel.data, session.advice_taken_today()):
 			if b is ConversationBeats.OfMinister and b.portrait_id == id:
 				beats.append(b)
 	if beats.is_empty():
@@ -593,7 +651,8 @@ func open_recruitment() -> void:
 		set_switch_rule(_recruitment_panel, func(_s: State) -> void: _recruitment_panel.close())
 		_recruitment_panel.above.append(_report_popup)
 		_recruitment_panel.above.append(_pause_menu)
-		_laws_screen.above.append(_recruitment_panel)
+		for page: MapPage in tools.pages():
+			page.above.append(_recruitment_panel)
 	_recruitment_panel.open()
 	raise_overlays()
 
@@ -620,6 +679,14 @@ func _apply_dev_mode() -> void:
 ## Connects the title's Take the Throne and Continue the Chronicle to entering a
 ## reign (GameRoot).
 func _wire_title(_menu: Node) -> void:
+	pass
+
+## The saved reign in the place of this one (GameRoot).
+func load_saved_reign() -> void:
+	pass
+
+## Back to the title (GameRoot).
+func restart_reign() -> void:
 	pass
 
 ## One of overlay_steps(): the pause menu (GameRoot).

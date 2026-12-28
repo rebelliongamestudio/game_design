@@ -18,6 +18,7 @@ func _grid_texts(p: MapDetailPanel) -> Array[String]:
 
 func test_a_town_gets_a_card() -> void:
 	session.run(&"start_campaign", [42])
+	give_model()
 	var p := _panel()
 	await wait_process_frames(1)
 	var realm := session.kernel.data.kingdoms[session.kernel.data.resolve_realm("player_realm")]
@@ -234,7 +235,9 @@ func test_a_manor_card_buys_the_manor_from_its_button() -> void:
 	assert_false(buy.disabled)
 	assert_true(buy.text.begins_with("Buy"), "a command, in title case (ui_command_style)")
 	buy.pressed.emit()
-	await wait_process_frames(1)
+	await wait_process_frames(2)
+	(p.actions_box().get_child(0) as Button).pressed.emit()   # much gold: the second press gives it
+	await wait_process_frames(2)
 	assert_true(MapManors.is_crowns(session.kernel.data, session.kernel.state, cell), "the order ran")
 	assert_eq(p.card_stats.text_of("manor_owner"), "The crown", "the card redrew from the new state")
 	# The purchase alone does not hand the crown the whole province (its
@@ -246,7 +249,7 @@ func test_a_manor_card_buys_the_manor_from_its_button() -> void:
 	for b in p.actions_box().get_children():
 		after.append((b as Button).text.get_slice(" ", 0) if b is Button else String(b.name))
 	assert_has(after, "Sell")
-	assert_has(after, "BuildRow", "the buildings are one dropdown (2026-09-14)")
+	assert_not_null(p.card_slots.menu, "the buildings are one dropdown")
 
 ## A spy the treasury cannot afford is disabled too
 ## — the same treatment as every other card button, shown here
@@ -306,7 +309,10 @@ func test_a_manor_card_shows_its_slots_and_a_build_fills_one() -> void:
 	assert_ne(code, "", "something can be built on the crown's manor")
 	var rule := session.kernel.data.manor_buildings[code]
 	assert_true(p.card_slots.select(code))
-	assert_true(p.card_slots.menu.get_item_text(p.card_slots.menu.selected).ends_with("d"), "the days are on the entry")
+	assert_string_contains(p.card_slots.menu.get_item_text(p.card_slots.menu.selected), " %dd: " % rule.build_days,
+		"the days are on the entry, and what it brings after them")
+	assert_eq((p.card_slots.menu.get_parent().get_node("Brings") as Label).text, CardSlots.building_tooltip(session.kernel.data, code),
+		"what the chosen one brings is said whole under the menu")
 	assert_string_contains(p.card_slots.menu.get_item_tooltip(p.card_slots.menu.selected), rule.label,
 		"the entry says what the building yields")
 	assert_eq(p.card_slots.menu.tooltip_text, p.card_slots.menu.get_item_text(p.card_slots.menu.selected),
