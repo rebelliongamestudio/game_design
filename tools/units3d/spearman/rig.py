@@ -58,6 +58,9 @@ SKIRT_HIP = (0.93, 0.80, 0.3)
 SLIT, SLIT_TOP = 0.05, 0.97
 LEG_UNDER = (0.72, 0.80)
 LINING_UV = 0.8                            # the lining's share of the wool patch (ARMPIT_UV)
+WOOL = (0.12, 2.0)                         # a texel of the base map is dyed wool: its red over this, and over this many times its green
+PATCH_UNDER = 0.88                         # metres over the ground under which the outer cloth is looked over: clear of the belt's shade
+HOSE_WOOL = 0.74                           # metres over the ground from which the hose, behind the hem, is drawn as the lining
 RIM = (0.75, 0.40)                         # the cuirass's share of the first and the second ring of cloth round its steel
 
 
@@ -499,9 +502,21 @@ def _skirt_cloth(me, part):
     return outer, lining
 
 
+def _dyed(me, p, wool):
+    """Whether the face `p` is dyed wool in the base map wherever it is sampled: its middle, and toward each corner
+    and each edge's middle."""
+    uv = [Vector(me.uv_layers[0].data[lp].uv) for lp in p.loop_indices]
+    mid = sum(uv, Vector((0, 0))) / len(uv)
+    points = [mid] + [mid.lerp(c, 0.8) for c in uv] + [mid.lerp((a + b) / 2, 0.8) for a, b in zip(uv, uv[1:] + uv[:1])]
+    size = wool.shape[0]
+    return all(wool[min(size - 1, int(q.y * size)), min(size - 1, int(q.x * size))] for q in points)
+
+
 def skirt():
     """The slit at the skirt's front stays shut, and what the skirt covers moves with it, so no thigh comes
-    through the cloth (SKIRT_*, SLIT, LEG_UNDER). The lining is drawn as wool: a lining that shows is cloth."""
+    through the cloth (SKIRT_*, SLIT, LEG_UNDER). What shows when the skirt is lifted is drawn as wool, from the
+    patch of the armpits' lids: the lining, the hose behind the hem (HOSE_WOOL), and any face of the outer cloth
+    whose own texels are not dyed wool (WOOL, PATCH_UNDER)."""
     body = _body()
     me = body.data
     part, weights = _part_of_vertex(me), _weights(body, _deform())
@@ -564,9 +579,25 @@ def skirt():
     inside, uv = set(lining), me.uv_layers[0].data
     face = np.zeros(len(me.polygons), int)
     me.attributes["part"].data.foreach_get("value", face)
+    img = bpy.data.images["body_base.png"]
+    px = np.empty(img.size[0] * img.size[1] * 4, np.float32)
+    img.pixels.foreach_get(px)
+    px = px.reshape(img.size[1], img.size[0], 4)                 # row 0 is v = 0
+    wool = (px[..., 0] > WOOL[0]) & (px[..., 0] > WOOL[1] * px[..., 1])
+    done.update(lined=0, patched=0, hose_lined=0)
     for p in me.polygons:
-        if face[p.index] != PARTS.index("coat") or not all(i in inside for i in p.vertices):
+        low = min(me.vertices[i].co.z for i in p.vertices)
+        if face[p.index] in (PARTS.index("leg_r"), PARTS.index("leg_l")):
+            kind = "hose_lined" if low > HOSE_WOOL else None
+        elif face[p.index] != PARTS.index("coat"):
+            kind = None
+        elif all(i in inside for i in p.vertices):
+            kind = "lined"
+        else:
+            kind = "patched" if p.center.z < PATCH_UNDER and not _dyed(me, p, wool) else None
+        if kind is None:
             continue
+        done[kind] += 1
         for lp in p.loop_indices:
             co = me.vertices[me.loops[lp].vertex_index].co
             turn, out = math.atan2(co.y, co.x), min(1.0, max(0.0, (co.z - 0.68) / (SKIRT_TOP - 0.68)))

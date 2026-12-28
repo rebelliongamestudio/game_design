@@ -59,7 +59,7 @@ GIVE = 0.03                               # the same for a pavise that stands on
 COCK = 6.0                                # degrees a wrist may lean to the little finger's side when no clip says more
 TWIST = 80.0                              # degrees a forearm may turn either way from the rest pose's, the thumb to the front
 UPPER = (-30.0, 80.0)                     # degrees an upper arm may turn about itself from the rest pose's: inward, outward
-CLEAR = 0.27                              # metres from the midline an elbow that hangs keeps, clear of the cuirass
+CLEAR = 0.30                              # metres from the midline an elbow that hangs keeps, clear of the cuirass
 GIRTH = (0.235, 0.21)                     # metres a forearm keeps from the trunk's axis: to the side, to the front or back
 SWINGS = (0, -15, 15, -30, 30, -45, 45, -60, 60)                       # degrees an elbow is tried swung (_arm_for())
 TURN_RATE = 24.0                          # degrees a frame the fist may turn about the shaft as it changes its grip
@@ -120,6 +120,18 @@ def sway(act, src, share):
         for kp in fc.keyframe_points:
             kp.co.y += share * (other.evaluate(f0 + (kp.co.x - 1) % (f1 - f0)) - mean)
         fc.update()
+
+
+def calm(act, shares):
+    """These bones keep only their share of what they turn from the first frame: a capture's blow folds the head
+    onto the shoulder, further than a neck in a collar goes."""
+    for fc in curves(act):
+        bone = fc.data_path.split('"')[1] if '"' in fc.data_path else ""
+        if bone in shares and "rotation" in fc.data_path:
+            first = fc.keyframe_points[0].co.y
+            for kp in fc.keyframe_points:
+                kp.co.y = first + shares[bone] * (kp.co.y - first)
+            fc.update()
 
 
 def _grip_values(side, name, roll=0.0):
@@ -453,8 +465,8 @@ POSES = {
                   roll=55),
     "guard": dict(fist=(-0.288, 0.067, -0.248), aim=(0.06, -1.0, 0.10), hold=(0.16, -0.53, -0.25), face=(0.15, -0.99, 0.0),
                   roll=40),
-    "wall": dict(fist=(-0.40, 0.13, 0.62), aim=(0.05, -1.0, -0.30), hold=(0.016, -0.577, -0.17), face=(0.0, -1.0, 0.0),
-                 roll=35, **{"lift.r": 0.30}),
+    "wall": dict(fist=(-0.34, 0.07, -0.22), aim=(-0.02, -1.0, 0.12), hold=(0.016, -0.577, -0.17), face=(0.0, -1.0, 0.0),
+                 roll=35),
     "brace": dict(on="brace", butt=(-0.62, 0.49), fist=(-0.59, -0.19, -0.11), foot=(0.05, -0.98), hold=(0.03, -0.84, -0.07),
                   face=(0.0, -1.0, 0.0), roll=10),
     "chamber": dict(fist=(-0.26, 0.17, -0.15), aim=(0.06, -1.0, 0.06)),
@@ -465,7 +477,7 @@ POSES = {
     "port": dict(fist=(-0.50, 0.03, 0.18), aim=(0.08, -0.6, 1.6), **{"lift.r": 0.30}),
     "chamber_up": dict(fist=(-0.26, 0.13, -0.15), aim=(0.05, -1.0, 0.18)),
     "reach_up": dict(fist=(-0.30, -0.40, -0.20), aim=(0.04, -1.0, 0.30)),
-    "kneel": dict(on="guard", butt=(-0.62, -0.30), fist=(-0.52, -0.25, 0.10), foot=(0.56, -0.32), hold=(0.49, -0.34, 0.05),
+    "kneel": dict(on="guard", butt=(-0.62, -0.30), fist=(-0.52, -0.25, 0.10), foot=(0.59, -0.32), hold=(0.52, -0.34, 0.05),
                   face=(0.766, -0.643, 0.0), roll=20),
     # Overhead, the pavise lies across him, its top to his left: the elbow stands out to the side under it, and
     # the upper arm is not turned past what a shoulder allows.
@@ -494,7 +506,7 @@ CLIPS = {
     # The advance on a foe: the pack's guarded walk, in place, the spear levelled.
     "WALK": dict(parts=(("CAP_WALK", range(1, 35)),), start="guard", keys=((1, "level"),), loop=True),
     "STANDBY": dict(parts=(("CAP_IDLE4", range(1, 77)),), start="guard", keys=((1, "guard"),), loop=True),
-    "DEFEND": dict(parts=(("CAP_BLOCK_IDLE", range(1, 43)),), start="wall", keys=((1, "wall"),), loop=True, grip="shaft_over"),
+    "DEFEND": dict(parts=(("CAP_BLOCK_IDLE", range(1, 43)),), start="wall", keys=((1, "wall"),), loop=True),
     "TURTLE": dict(parts=(("CAP_BLOCK_IDLE", range(1, 43)),), start="wall", keys=((1, "turtle"),), loop=True),
     "BRACE": dict(parts=(("CAP_CR_BLOCK_IDLE", [1] * 73),), start="brace", keys=((1, "brace"),), loop=True,
                   sway=("CAP_CR_IDLE", 0.8), stand=True),
@@ -522,7 +534,7 @@ CLIPS = {
                                cock=((1, 6.0), (9, 22.0), (11, 22.0), (14, 10.0), (15, 6.0), (33, 6.0)),
                                back=((1, 0.0), (9, -0.05), (15, -0.08), (20, -0.08), (33, 0.0)),
                                rise=((1, 0.0), (9, -0.04), (20, -0.04), (33, 0.0)))),
-    "WALL_HIT": dict(parts=(("CAP_IMPACT", range(1, 23)),), start="wall", keys=((1, "wall"),), grip="shaft_over",
+    "WALL_HIT": dict(parts=(("CAP_IMPACT", range(1, 23)),), start="wall", keys=((1, "wall"),),
                      over=dict(rise=((1, 0.0), (4, 0.05), (16, 0.0)),
                                tilt=((1, 0.0), (4, 15.0), (8, 6.0), (18, 0.0)),
                                pitch=((1, 0.0), (4, 8.0), (9, 3.0), (18, 0.0)),
@@ -548,8 +560,9 @@ CLIPS = {
                           back=((1, 0.0), (8, 0.0), (14, -0.10), (20, -0.06), (28, 0.0)),
                           tilt=((1, 0.0), (6, 8.0), (14, -5.0), (26, 0.0)))),
     "HIT_2": dict(parts=(("CAP_IMPACT3", range(1, 23)),), start="guard", keys=((1, "guard"),),
+                  calm={"c_head.x": 0.4, "c_neck.x": 0.6},
                   over=dict(lift=((1, 0.0), (8, 0.08), (18, 0.0)), pitch=((1, 0.0), (7, 14.0), (13, 6.0), (21, 0.0)),
-                            rise=((1, 0.0), (8, 0.10), (12, 0.20), (18, 0.05), (22, 0.0)), tilt=((1, 0.0), (5, 10.0), (10, 0.0)),
+                            rise=((1, 0.0), (8, 0.13), (12, 0.23), (18, 0.05), (22, 0.0)), tilt=((1, 0.0), (5, 10.0), (10, 0.0)),
                             back=((1, 0.0), (6, 0.0), (12, -0.10), (17, -0.05), (22, 0.0)))),
     "DEATH": dict(parts=(("CAP_DEATH", range(1, 71)),), start="guard", keys=((1, "guard"),),
                   fall=dict(at=7, spear=((-0.55, -0.50), (0.2, -1.0)), pavise=((0.18, -0.60), (0.05, -1.0)))),
@@ -787,6 +800,8 @@ def clip(name, lag=1.5, rows=None):
     act = join(name, C["parts"], at[C["start"]], C.get("blend", 6))
     if "sway" in C:
         sway(act, *C["sway"])
+    if "calm" in C:
+        calm(act, C["calm"])
     settle(act)
     show(rig, act)
     _last.clear()
