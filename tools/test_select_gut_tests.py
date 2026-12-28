@@ -39,7 +39,7 @@ class SelectionTests(unittest.TestCase):
     def test_map_art_and_ui_route_to_consumers(self):
         self.assertIn('map3d', self.select('assets/3D/units/knight/knight.glb')['categories'])
         self.assertIn('ui', self.select('scripts/ui/top_bar.gd')['categories'])
-        self.assertIn('kernel-military', self.select('scripts/kernel/army_conduct.gd')['categories'])
+        self.assertIn('kernel-military', self.select('scripts/kernel/regiments/army_conduct.gd')['categories'])
         self.assertEqual(self.select('export_presets.cfg')['categories'], [selector.category_of('tests/kernel/test_export_files.gd')])
 
     def test_every_route_leads_from_files_that_exist(self):
@@ -59,23 +59,23 @@ class SelectionTests(unittest.TestCase):
         path = self.catalog['simulation'][0]
         self.assertEqual(self.select(path)['categories'], ['source-scan'])
         self.assertIn('simulation', self.select(path, include=['simulation'])['categories'])
-        self.assertNotIn('tests/kernel/test_determinism.gd', self.select('scripts/kernel/tick_engine.gd')['files'])
+        self.assertNotIn('tests/kernel/test_determinism.gd', self.select('scripts/kernel/month/tick_engine.gd')['files'])
 
     def test_a_change_to_the_rules_plays_the_campaign_scenarios(self):
-        for path in ['scripts/kernel/battle_pairs.gd', 'scripts/kernel/house_levies.gd', 'data/battle/balance.csv']:
+        for path in ['scripts/kernel/battle/battle_pairs.gd', 'scripts/kernel/regiments/house_levies.gd', 'data/battle/balance.csv']:
             self.assertIn('gameplay', self.select(path)['categories'], path)
         for path in ['scripts/ui/top_bar.gd', 'scripts/map3d/map3d_view.gd']:
             self.assertNotIn('gameplay', self.select(path)['categories'], path)
 
     def test_a_change_that_runs_every_category_fits_the_jobs_that_run_at_once(self):
-        self.assertLessEqual(len(self.select('scripts/kernel/tick_engine.gd')['matrix']['include']) + 1, 20)  # and tool-tests
+        self.assertLessEqual(len(self.select('scripts/kernel/month/tick_engine.gd')['matrix']['include']) + 1, 20)  # and tool-tests
 
     def test_campaign_scenarios_are_classified_by_content_not_kernel_folder(self):
         for name in ['army_clearance', 'raid', 'siege', 'invasion_end_to_end', 'sighting_invasion']:
-            self.assertIn(f'tests/kernel/test_{name}.gd', self.catalog['gameplay'])
+            self.assertIn(f'test_{name}.gd', [Path(p).name for p in self.catalog['gameplay']])
 
     def test_year_long_garrison_campaign_requires_simulation_opt_in(self):
-        path = 'tests/kernel/test_supply_garrisons.gd'
+        path = 'tests/kernel/march/test_supply_garrisons.gd'
         self.assertIn(path, self.catalog['simulation'])
         self.assertNotIn(path, self.select('scripts/kernel/supply_system.gd')['files'])
         self.assertIn(path, self.select('README.md', include=['simulation'])['files'])
@@ -84,15 +84,15 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(set(self.select('scripts/llm/openai_client.gd')['categories']), {'kernel-core', 'ui', 'source-scan'})
 
     def test_conduct_unit_neighbors_survive_extraction(self):
-        self.assertIn('tests/kernel/test_army_conduct_day.gd', self.catalog['kernel-military'])
+        self.assertIn('tests/kernel/regiments/test_army_conduct_day.gd', self.catalog['kernel-military'])
         self.assertIn('tests/simulation/test_conduct_replay.gd', self.catalog['simulation'])
-        unit = Path('tests/kernel/test_army_conduct_day.gd').read_text()
+        unit = Path('tests/kernel/regiments/test_army_conduct_day.gd').read_text()
         self.assertNotIn('func test_twenty_four_months_twice_identical', unit)
         self.assertEqual(unit.count('\nfunc test_'), 12)
 
     def test_deleted_test_still_selects_surviving_category(self):
         chosen = self.select('tests/kernel/test_army_deleted.gd')
-        self.assertIn('tests/kernel/test_army_conduct_day.gd', chosen['files'])
+        self.assertIn('tests/kernel/regiments/test_army_conduct_day.gd', chosen['files'])
         self.assertNotIn('tests/kernel/test_army_deleted.gd', chosen['files'])
 
     def test_new_test_subsystem_fails_conservatively(self):
@@ -145,7 +145,7 @@ class SelectionTests(unittest.TestCase):
             self.assertTrue(any('source-scan' in job['name'] for job in chosen['matrix']['include']), path)
             self.assertLessEqual(scans, set(chosen['files']), path)
         # Every functional category holds them already, and a picture is no source.
-        self.assertNotIn('source-scan', self.select('scripts/kernel/tick_engine.gd')['categories'])
+        self.assertNotIn('source-scan', self.select('scripts/kernel/month/tick_engine.gd')['categories'])
         self.assertNotIn('source-scan', self.select('assets/3D/units/knight/knight.glb')['categories'])
         job = json.loads(subprocess.check_output(
             ['python3', 'tools/select_gut_tests.py', '--category', 'source-scan']))
@@ -240,7 +240,7 @@ class SelectionTests(unittest.TestCase):
     def test_ci_machines_share_every_chosen_script_evenly(self):
         def files_of(*args):
             return json.loads(subprocess.check_output(['python3', 'tools/select_gut_tests.py', *args]))['files']
-        chosen = self.select('scripts/kernel/army_system.gd')
+        chosen = self.select('scripts/kernel/force/army_system.gd')
         jobs = chosen['matrix']['include']
         self.assertNotIn('simulation', chosen['categories'])
         run = [job['scope'].split()[1::2] for job in jobs]
@@ -355,7 +355,7 @@ class SelectionTests(unittest.TestCase):
                      'assets/3D/terrain/beria/bake/houses.csv', 'tools/units3d/archer_arp/march_transplant.py']:
             self.assertTrue(selector.tool_tests_needed([path]), path)
         self.assertFalse(selector.tool_tests_needed([]))
-        self.assertFalse(selector.tool_tests_needed(['scripts/ui/top_bar.gd', 'scripts/kernel/tick_engine.gd',
+        self.assertFalse(selector.tool_tests_needed(['scripts/ui/top_bar.gd', 'scripts/kernel/month/tick_engine.gd',
                                                      'data/council/balance.csv', 'tools/daily_report.py', 'README.md']))
 
     def test_every_python_test_runs_in_one_of_the_two_jobs(self):

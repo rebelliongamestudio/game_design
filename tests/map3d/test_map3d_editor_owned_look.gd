@@ -237,13 +237,14 @@ func test_the_lines_draw_what_their_tres_say() -> void:
 
 
 func test_no_script_reads_a_key_that_went_to_the_editor() -> void:
-	for dir: String in ["res://scripts/map3d", "res://scripts/ui", "res://scripts/kernel", "res://tools/map3d"]:
-		for f: String in DirAccess.get_files_at(dir):
-			if not f.ends_with(".gd"):
-				continue
-			var text := SourceCode.of(dir.path_join(f))
-			for prefix: String in GONE:
-				assert_false(text.contains('"%s' % prefix), "%s reads a %s* key, which is the editor's now" % [f, prefix])
+	var paths := SourceCode.scripts()
+	for f: String in DirAccess.get_files_at("res://tools/map3d"):
+		if f.ends_with(".gd"):
+			paths.append("res://tools/map3d/" + f)
+	for path: String in paths:
+		var text := SourceCode.of(path)
+		for prefix: String in GONE:
+			assert_false(text.contains('"%s' % prefix), "%s reads a %s* key, which is the editor's now" % [path, prefix])
 
 
 func _assert_material_holds(live: ShaderMaterial, key: String, at_least := 10) -> void:

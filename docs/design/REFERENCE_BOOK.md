@@ -47,4 +47,4 @@ They stand on the map's cards, the sheet of the law in hand, the LEARNING page (
 1. A paragraph of its own under its own head, apart from the realm.
 2. Every statement was read somewhere, and `history_source` says where. What cannot be found is not written.
 
-All of it is authored; no model writes an entry. `tests/kernel/test_books.gd` checks the figures, the links, the sources, the names that lead here and both languages.
+All of it is authored; no model writes an entry. `tests/kernel/pages/test_books.gd` checks the figures, the links, the sources, the names that lead here and both languages.
