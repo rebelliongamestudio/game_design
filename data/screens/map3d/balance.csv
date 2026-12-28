@@ -31,7 +31,7 @@ map_altitude_gain,0,terrain: extra brightening from sea level to the summit — 
 map_terrain_blend,1,terrain: 1 = ring vertices blend the cells around them (soft painterly land); 0 = flat colour per cell with crisp edges
 map_river_taper_gamma,1.4,"terrain: how a river thins along its course: a point at the SOURCE, widest at the mouth, swelling as t^gamma. 1 swells evenly; higher stays fine longer"
 map_route_smoothing_steps,3,terrain: B-spline samples per segment on a road or trail — the pack stores routes as raw polylines and a wide stroke makes every kink obvious
-map_manor_house_sat,0.45,"manors view (MANOR_SYSTEM.md §6): saturation of a house's colour, whose hue comes from its name"
+map_manor_house_sat,0.45,"manors view (docs/design/economy/manors.md, ""The MANORS view""): saturation of a house's colour, whose hue comes from its name"
 map_manor_house_val,0.88,manors view: value (brightness) of a house's colour
 map_manor_crown_deep,0.25,manors view: how far the crown's manors deepen from the realm colour toward manor_rich
 map_manor_foreign_pale,0.65,manors view: how far manors outside the crown's realm fade toward manor_pale

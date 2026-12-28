@@ -22,7 +22,7 @@ the LLM persona prompts are written from. Skills vocabulary:
   crown's manors and arms still resolve. "Aldric Valorin" is the default.
 - **Lord of one province**: besides the realm, the king
   personally controls the capital's province, with its own purse — see
-  `MANOR_SYSTEM.md`.
+  `docs/design/economy/houses_and_purses.md`, "The king's two purses".
 - **House:** Valorin, the royal line of {player_realm}. Your first wife, of House
   O-kala, died years ago; your second marriage merged the crown with the
   Weighhouse banking clan.

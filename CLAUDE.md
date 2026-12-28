@@ -9,8 +9,7 @@ Text-first, LLM-narrated grand strategy game: rule a kingdom for ~60 years throu
 - `docs/design/PRD.md` — scope of the first playable build and the build order (§6).
 - `docs/design/GAME_RULES.md` — how the game plays as built: time, the king and his couriers, laws, regiments, supply, battles, prisoners, the enemy, sieges and raids, sight and intelligence, development axes, the screens.
 - `docs/design/COUNCIL_SYSTEM.md` — the council: mechanics and formulas.
-- `docs/design/MANOR_SYSTEM.md` — manors, houses, purses, focus, buildings.
-- `docs/design/ECONOMY_SYSTEM.md` — the feudal contract: house purses and dues, summons and pay, loans, diplomacy, an empty treasury.
+- `docs/design/economy/README.md` — the economy, a page per job: manors, buildings, houses and purses, the houses' men and pay, credit and diplomacy, trade, an empty treasury.
 - `docs/design/CHAPTER_0.md` + `game_story/chapter_0/` — the prologue's first act as built, which is the tutorial.
 - `docs/design/PROLOGUE_ACTS.md` — the prologue in three acts: the calendar, the beats of Acts II and III, the two waves of the invasion, and what the story needs from the systems.
 - `docs/design/REALM_HISTORY.md` — what happened before the reign, what it left behind, who knows what, and how much of it the prologue shows.
