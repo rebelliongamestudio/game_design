@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft v2.0. The MVP is **one complete chapter, the prologue** (Chapter 0), **with every feature, all of its art and all of its gameplay**: nothing placeholder, nothing "for later" inside it. It has three acts, in which the three arcs of §7 play (`docs/design/PROLOGUE_ACTS.md`); the first is the tutorial (`docs/design/CHAPTER_0.md`). What of it is built, and what is missing, is §6. There is no other chapter in the MVP |
+| **Status** | The MVP is **one complete chapter, the prologue** (Chapter 0), **with every feature, all of its art and all of its gameplay**: nothing placeholder, nothing "for later" inside it. It has three acts, in which the three arcs of §7 play (`docs/design/PROLOGUE_ACTS.md`); the first is the tutorial (`docs/design/CHAPTER_0.md`). What of it is built, and what is missing, is §6. There is no other chapter in the MVP |
 | **Author** | Yumeng Zhang |
 | **Scope** | The prologue, fully functional and fully illustrated: base loop + Council System through faction stage 6 (Tomas only) + chapter framework + raid defense + all of the prologue's art |
 | **Source design** | `docs/design/COUNCIL_SYSTEM.md`, `docs/design/MANOR_SYSTEM.md`, `game_story/RANDOM_EVENTS.md`, `game_story/chapter_0/game_start.md` + the data CSVs in `data/` (all paths from the repository root) |
@@ -99,7 +99,7 @@ The prologue can be played from the coronation to its close, or to the loss of t
 | Balance, measured by whole reigns | §9 | #1343 |
 | People play it: on Windows, then five who have never seen it | §9 | #1770 |
 
-Being built beside these requirements, and not counted below: the hired companies' price (#1635), what the drill is for (#1717), the letter that offers the next supply town (#1725), ten guns before a town (#1753) and supply in wagon trains (#1757, design).
+Designed beside these requirements, and not counted below: supply in wagon trains (#1757).
 
 **MVP completion: about 87%.** The percentages and weights are a judgement from the evidence named in each row, not a measurement; read the total as ±10 points. What is left is mostly pictures and proving, which the weights count lightly.
 
@@ -112,7 +112,7 @@ Being built beside these requirements, and not counted below: the hired companie
 | Intelligence and LEDGER | L0, M1–M6 | 8 | 95% | Reports, belief, spies, missives; supply, workshop, governors, audit, industry and trade all execute, and the Spymaster can be set on one person (`COUNCIL_SYSTEM.md`, "The Spymaster's inquiry") |
 | 3D map look | AR-4, look route | 8 | 90% | The map, its towns with their castles, weather, day and night are built. Missing: the new soldiers (#1306) |
 | Screens and HUD | Goals | 5 | 90% | Every screen exists, the siege's page, the faction's page and the CHRONICLE among them. Missing: more faces in a talk (#1598) |
-| Art integration | Step 10 | 8 | 50% | The cast but Aymer, every unit's model, the pictures of Act I and of the battle events: 24 of the chapter's 55 pictures. Missing: the other 31 (#1639), the 33 random events' (#1768), the cards' (#1767), Aymer (#1769), the opening (#1300) |
+| Art integration | Step 10 | 8 | 50% | The cast but Aymer, every unit's model, the pictures of Act I and of the battle events. Missing: most of Acts II and III (#1639), the random events' (#1768), the cards' (#1767), Aymer (#1769), the opening (#1300) |
 | Balance, performance, export | §9, §11 | 4 | 60% | Whole reigns are measured (`tools/balance/kings.gd`) and most of what they found is mended, but not yet with the revolt in them (#1343). The game is exported: `export_presets.cfg` holds macOS, Windows and Linux, and CI builds and plays the pack once a day and starts the Windows game in its window (`docs/architecture/CI.md`). No person has yet played it on a Windows machine, and no fresh player at all (#1770) |
 
 **Formations.** The kernel stops at the regiment (`CLAUDE.md`, "Code architecture"): a battle's units stand in cells (`BattleCells`), and each figure's place, the eight tactics' shapes included, is the 3D map's (`Map3DFormation`, `data/battle/tactics.csv`; rules in `GAME_RULES.md`, "Battles").
@@ -244,7 +244,7 @@ Act I as built, the tutorial, is `docs/design/CHAPTER_0.md`. The arcs' openings 
 
 **Provider:** OpenAI API, raw HTTP from Godot (`HTTPRequest`); no official GDScript SDK exists.
 
-**Model tiers** (GPT-5.6 family after the July 2026 price cuts; re-verify before implementation). The tier defaults live in `OpenAIClient.load_config` (`model_order` `gpt-5.6-luna`, `model_voice` `gpt-5.6-terra`) and are overridden by `.env` (`LLM_MODEL` for both tiers or `LLM_MODEL_ORDER` / `LLM_MODEL_VOICE`; `.env.example` documents the keys) and then by `user://config.json`:
+**Model tiers** (GPT-5.6 family). The tier defaults live in `OpenAIClient.load_config` (`model_order` `gpt-5.6-luna`, `model_voice` `gpt-5.6-terra`) and are overridden by `.env` (`LLM_MODEL` for both tiers or `LLM_MODEL_ORDER` / `LLM_MODEL_VOICE`; `.env.example` documents the keys) and then by `user://config.json`:
 
 | Call | Model | Frequency | Notes |
 |---|---|---|---|

@@ -17,9 +17,9 @@ Money is power. A king short of money must bargain with the houses that have it,
 
 **It has failed if** the player must approve routine payments every month; if a house refuses and the player cannot see why; if ignoring the houses is the best way to play; or if bankruptcy ends the campaign by itself.
 
-## 2. What is there today
+## 2. What the design started from
 
-Measured on the beria pack, seed 44, at the opening:
+The opening as it was before stage 1, measured on the beria pack, seed 44. What the game does now is §4 to §9:
 
 | Fact | Figure |
 |---|---|
@@ -33,7 +33,7 @@ Measured on the beria pack, seed 44, at the opening:
 | Men raised from the other houses' land | 23,027 (82%), from nine houses |
 | Regiments raised from a single province | 54 of 55 |
 
-Three more facts shape the design. No rule makes an empty treasury hurt the army. A foreign realm's stance is a fixed row of the map pack. Four of the nine other houses with soldiers have no voice at court at all, so opinion alone cannot carry a house's memory.
+Three more facts shaped the design. No rule made an empty treasury hurt the army (now §8). A foreign realm's stance was a fixed row of the map pack (now §7). Four of the nine other houses with soldiers have no voice at court at all, so opinion alone cannot carry a house's memory (§4.2).
 
 ## 3. Approaches considered
 

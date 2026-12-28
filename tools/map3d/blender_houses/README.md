@@ -1,10 +1,9 @@
 # The settlement houses' Blender kit
 
-The shipped houses are Tripo 3D generations, processed by `tools/map3d/tripo_houses/`. That
-route execs `kit.py` here for `export()` (fit to the row's `footprint_m`, write
+`tools/map3d/tripo_houses/`, which builds the dovecote, execs `kit.py` here for `export()` (fit to the row's `footprint_m`, write
 `assets/3D/buildings/<type>/<type>.glb`, record `width_m` / `depth_m` / `height_m` in the CSV
 and `tris` in `houses.json`), the footings, the grime and `TEX`, the folder of tinted textures
-`textures.py` makes. The hand-modelled houses the kit was first written for are no longer built.
+`textures.py` makes. Every other building is made by hand without Blender (`tools/map3d/README.md`, "How the shipped meshes are made").
 
 ## Rebuild the textures
 

@@ -12,7 +12,7 @@ You are a new king. Rule for years through ministers who have their own opinions
 
 An AI model can voice the characters. It never decides what happens: the game's own rules do.
 
-**Status: in development.** We are building the prologue, a complete first chapter. Its first act is playable.
+**Status: in development.** The prologue, a complete first chapter, can be played from the coronation to its close. Much of its art is still to come.
 
 ## Run it
 
@@ -59,8 +59,8 @@ More: [Game rules](docs/design/GAME_RULES.md)
 
 The goal is one finished chapter, the prologue: three years, three acts, a few hours of play.
 
-- **Built:** the 3D map, armies and battles, the economy, laws, spies and letters, talking to the court, the story's first act, and the invasion.
-- **Not yet:** ministers debating each other, factions, the second and third acts, and the chapter's ending.
+- **Built:** the 3D map, armies, battles and sieges, the economy, laws, spies and letters, ministers who argue and form factions, and the story of all three acts with its endings.
+- **Not yet:** the pictures of the second and third acts and of the random events, new soldier models, and play-tests by people who have never seen the game.
 
 More: [Product plan](docs/design/PRD.md), [the three acts](docs/design/PROLOGUE_ACTS.md), [Act I](docs/design/CHAPTER_0.md) *(Chinese; all spoilers)*
 </details>
@@ -80,7 +80,7 @@ The simulation, called the **kernel**, runs without any graphics. Only it may ch
 
 Each row may use the rows below it, never the ones above. Numbers to tune are in the tables in `data/`, not in code.
 
-More: [Architecture and rules](CLAUDE.md) (written for AI agents, but the best map of the code)
+More: [Architecture and rules](CLAUDE.md) (written for AI agents, but the best map of the code), [every document, by what you need](docs/README.md)
 </details>
 
 <details>
