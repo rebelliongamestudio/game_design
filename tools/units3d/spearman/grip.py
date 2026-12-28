@@ -189,13 +189,14 @@ def _finger(h, chain, to_gear, held, gear, sink):
     return best
 
 
-def _thumb(h, to_gear, gear, others, sink):
-    """The thumb closed over the index and middle fingers: five angles, each tried in turn from several starts."""
+def _thumb(h, to_gear, gear, others, sink, aim=None):
+    """The thumb closed over the index and middle fingers: five angles, each tried in turn from several starts.
+    `aim`: where its tip goes instead, for gear too thick for the fingers to come round under the thumb."""
     chain, r = h["chains"]["thumb"], h["chains"]["thumb"]["radii"]
     index, middle = others["index"], others["middle"]
     bar = to_gear.inverted().translation
     rest = (index[1][2] + middle[1][2]) / 2                         # over the two fingers' last joints
-    rest = rest + (rest - bar).normalized() * (index[0][1] + r[2])
+    rest = rest + (rest - bar).normalized() * (index[0][1] + r[2]) if aim is None else aim
     solid = [(p, rr[k]) for rr, pts in others.values() for k, p in _samples(pts)]
 
     def cost(a):

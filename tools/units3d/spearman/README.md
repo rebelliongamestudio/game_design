@@ -57,7 +57,7 @@ The paint is nearly three times as light as the wool. One tint material has one 
 1. `captures(folder)` retargets the captures of `CAPTURES` from the local motion folder onto the rig, as `CAP_*`.
 2. `grip.py`: `solve("shaft")` and `solve("bar", roll)` close each hand on what it holds and write `GRIP_shaft` and `GRIP_bar_0`, `_30`, `_60`. No clip closes a fist by itself.
 3. `idle()`, `walk()`, then `clip(name)` for each name of `CLIPS`.
-4. `gates(names)` measures each clip; `clips_view.py` draws it (`strip()` a row of frames a view, `film()` every frame, `reel()` several clips one after another with the camera still).
+4. `gates(names)` measures each clip; `clips_view.py` draws it (`strip()` a row of frames a view, `film()` every frame, `reel()` several clips one after another with the camera still; with `REAL` set, under the file's own light with the materials' maps, where Workbench lights every surface alike).
 
 A clip of `CLIPS` is a row of a table: the captures its body is, laid end to end; the pose it starts in; the poses the gear is in and the frame each is reached; and what is laid over them (a thrust, a jolt, a fall). `POSES` says where the spear and the pavise are in a pose, from the chest or standing on the ground. The arms are found from that, a frame a key.
 

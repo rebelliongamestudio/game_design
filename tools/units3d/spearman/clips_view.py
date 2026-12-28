@@ -6,6 +6,9 @@ writes every frame as `<name>_NNN.png`, its views side by side, for `ffmpeg` to 
 the same for several clips one after another, the camera still. Workbench, an orthographic
 camera `clip_cam` that follows the pelvis, the body's own colour map, a ground plane `clip_ground` with a 0.5 m
 checker so that a sliding foot shows. Nothing is saved in the file but that camera and that plane.
+
+Workbench lights every surface alike, so it shows motion and no material. Set `REAL` to judge materials: EEVEE,
+the materials' own maps, the scene's own world and lights.
 """
 import math
 import os
@@ -16,6 +19,8 @@ from mathutils import Vector
 
 VIEWS = {"front": (0, -1, 0.12), "side": (-1, 0, 0.12), "left": (1, 0, 0.12), "back": (0, 1, 0.12), "top": (0, -0.01, 1),
          "q": (-0.65, -1, 0.35), "ql": (0.65, -1, 0.35), "play": (-0.35, -1, 0.9)}
+REAL = False        # pictures with the materials' own maps under the scene's light, and not Workbench
+REAL_SAMPLES = 16
 
 
 def use(clip):
@@ -50,6 +55,9 @@ def ground(show=True):
         for k, g in enumerate((0.24, 0.33)):       # Workbench draws a material without a texture in its viewport colour
             mat = bpy.data.materials.new("clip_ground_%d" % k)
             mat.diffuse_color = (g, g * 0.97, g * 0.9, 1)
+            for node in mat.node_tree.nodes if mat.node_tree else ():      # and EEVEE in its shader's
+                if node.type == "BSDF_PRINCIPLED":
+                    node.inputs["Base Color"].default_value = mat.diffuse_color
             me.materials.append(mat)
         for k, p in enumerate(me.polygons):
             p.material_index = (k // n + k % n) % 2
@@ -69,10 +77,14 @@ def shot(path, view="front", centre=(0, 0, 1.0), scale=3.0, size=(480, 640), sol
     cam.location = c + v * 30
     cam.rotation_euler = (c - cam.location).to_track_quat("-Z", "Y").to_euler()
     cam.data.ortho_scale = scale
-    sc.render.engine = "BLENDER_WORKBENCH"
-    sh = sc.display.shading
-    sh.light, sh.color_type = "STUDIO", ("MATERIAL" if solid else "TEXTURE")
-    sh.show_cavity, sh.show_shadows, sh.show_xray = True, False, False
+    if REAL:
+        sc.render.engine = "BLENDER_EEVEE"
+        sc.eevee.taa_render_samples = REAL_SAMPLES
+    else:
+        sc.render.engine = "BLENDER_WORKBENCH"
+        sh = sc.display.shading
+        sh.light, sh.color_type = "STUDIO", ("MATERIAL" if solid else "TEXTURE")
+        sh.show_cavity, sh.show_shadows, sh.show_xray = True, False, False
     sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = size[0], size[1], 100
     sc.render.film_transparent = False
     sc.render.image_settings.file_format = "PNG"

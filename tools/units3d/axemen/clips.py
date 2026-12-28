@@ -1,22 +1,23 @@
 """The axemen's clips that the battle design and the king's rite ask for and their game file does not hold yet.
 
 In the open Blender, on the axemen's rigged source (`README.md` beside this file), with `__file__` set to this
-file's path: `exec()` this file, call `kneeling(folder)` once with the local motion folder, then a call a clip
-(`wall_hit()`, `wall_chop()`, `turtle()`, `kneel()`), then `gates(names)`, `arms(names)` and `touches(name)`.
-Every clip is an action on the rig, 30 frames a second, from frame 1, beside the ones the source has; nothing the
-source holds is changed.
+file's path: `exec()` this file, call `dress(folder)` with the folder `maps.py` wrote and `grip()` once, then
+`kneeling(folder)` with the local motion folder, then a call a clip (`wall_hit()`, `wall_chop()`, `turtle()`,
+`kneel()`), then `gates(names)`, `arms(names)` and `touches(name)`. Every clip is an action on the rig, 30 frames a
+second, from frame 1, beside the ones the source has. Of what the source holds, `dress()` changes two images'
+files and `grip()` the axe hand's fingers and the axe's seat in the hand, in every clip alike.
 
 How a clip is put together:
 - **It starts where the game's clips stand.** The wall clips start and end on the first frame of `DEFEND`, the wall
-  the game plays, on its footprints; the kneel starts and ends on the first frame of `STANDBY`, and the turtle is
-  `STANDBY`'s loop.
+  the game's file holds, on its footprints; the kneel starts and ends on the first frame of `STANDBY`, and the
+  turtle is `STANDBY`'s loop.
 - **The body** is an actor's where the pack's actor does what the axeman does. A capture is not played from its
   own pose: what it does after its first frame is laid on the pose the clip stands in (`lay()`), so a blow taken on
   the shield is the actor's, on the axeman's own wall, and the kneeling actor's stir is on the axeman's own kneel.
-- **The arms** are an actor's too where one exists: the chop is the arm of the axeman's own `ATTACK`, led in from
-  the cocked axe of the wall and back to it (`lead()`). Where no capture holds the pose (a shield overhead, a
-  shield lowered beside a knee), the arm is posed first and the gear follows the hand (`pose_arm()`): the upper arm
-  and the forearm each point where the pose says, the hand lies in line with the forearm, and the forearm is turned
+- **A striking arm is one chain**, keyed joint by joint as the chest sees it (`_chain()`, `CHOP`): the trunk
+  carries it, the shoulder leads, and the elbow and the wrist each follow the joint above.
+- **An arm that holds a pose is posed first** and the gear follows the hand (`pose_arm()`): the upper arm and the
+  forearm each point where the pose says, the hand lies in line with the forearm, and the forearm is turned
   about its own length, counted from the neutral turn (the thumb up with the forearm forward). A hand that is only
   moved keeps its bend and its turn (`carry()`).
 - **The feet** of a standing clip stay on the footprints of its first frame (`stand()`). The kneel's legs are placed:
@@ -29,12 +30,15 @@ import math
 from pathlib import Path
 
 import bpy
-from mathutils import Euler, Matrix, Quaternion, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 HERE = Path(__file__).resolve().parent
 exec(open(HERE.parent / "soldier_arp" / "hit_clips.py").read())          # ease, curves, show, legs, reach, set_leg, SIDES
 SPEAR = {"__file__": str(HERE.parent / "spearman" / "clips.py")}
 exec(open(SPEAR["__file__"]).read(), SPEAR)                               # take, captures, settle, gates, _stand, _aim, _orient, _arm
+
+GRIP = {"__file__": str(HERE.parent / "spearman" / "grip.py")}
+exec(open(GRIP["__file__"]).read(), GRIP)                                 # hand, _finger, _thumb, _joints, _signed
 
 TRUNK = ("c_root_master.x", "c_spine_01.x", "c_spine_02.x", "c_neck.x", "c_head.x", "c_shoulder.l", "c_shoulder.r")
 ARM = {s: ("c_arm_fk" + s, "c_forearm_fk" + s, "c_hand_fk" + s) for s in SIDES}
@@ -71,35 +75,6 @@ def lay(act, src, frames, bones, share=1.0, zero=None):
             i = int(round(kp.co.x)) - 1
             kp.co.y += (share[i] if isinstance(share, (list, tuple)) else share) * (other.evaluate(frames[i]) - rest)
         fc.update()
-
-
-def lead(act, src, frames, bones, weight):
-    """Lead `bones` of `act` toward what `src` holds: frame i goes the share `weight[i - 1]` of the way to `src`'s
-    frame `frames[i - 1]`, a rotation the short way round and a place straight."""
-    rig = bpy.data.objects["rig"]
-    theirs = {(fc.data_path, fc.array_index): fc for fc in curves(bpy.data.actions[src])}
-    mine = {(fc.data_path, fc.array_index): fc for fc in curves(act)}
-    for bone in bones:
-        order = rig.pose.bones[bone].rotation_mode
-        for prop, n in (("location", 3), ("rotation_euler", 3), ("rotation_quaternion", 4)):
-            path = 'pose.bones["%s"].%s' % (bone, prop)
-            a_fc, b_fc = [mine.get((path, i)) for i in range(n)], [theirs.get((path, i)) for i in range(n)]
-            if None in a_fc or None in b_fc:
-                continue
-            last = None
-            for k, (f, w) in enumerate(zip(frames, weight)):
-                a, b = [fc.keyframe_points[k].co.y for fc in a_fc], [fc.evaluate(f) for fc in b_fc]
-                if prop == "rotation_euler":
-                    q = Euler(a, order).to_quaternion().slerp(Euler(b, order).to_quaternion(), w)
-                    v = last = q.to_euler(order, last or Euler(a, order))
-                elif prop == "rotation_quaternion":
-                    v = Quaternion(a).slerp(Quaternion(b), w)
-                else:
-                    v = [x + (y - x) * w for x, y in zip(a, b)]
-                for i, fc in enumerate(a_fc):
-                    fc.keyframe_points[k].co.y = v[i]
-            for fc in a_fc:
-                fc.update()
 
 
 def stand(act, home=None):
@@ -298,42 +273,80 @@ def wall_hit(share=1.0, back=0.14, steady=0.35, faced=0.7):
     return {"ankle_mm": round(miss * 1000, 2), "elbow_least": round(least)}
 
 
-def wall_chop(body=0.5, steady=0.6, aside=0.06, inward=8.0, top=14.0, back=0.6, elbow=((0.6, 0.55, 0.58), 0.7), aim=0.05,
-              draw=(24.0, 26.0, 0.13, -0.04), press=(9.0, 8.0, 0.09, 0.04), cock=42.0):
+# The axe arm through the chop, as one chain in the chest's own frame: (frame, degrees) keys of each joint.
+# The shoulder leads and each joint down the arm follows it: the elbow is still closing when the upper arm starts
+# down (frame 7 to 9) and opens only as the upper arm arrives; the wrist lets go last.
+CHOP = {
+    # the shoulder girdle: lifted with the raised arm, then brought forward (negative: back) with the blow
+    "shrug": ((1, 0), (2, 0), (6, 10), (8, 10), (10, 3), (11, 0), (30, 0)),
+    "reach": ((1, 0), (2, 0), (6, -6), (8, -6), (10, 8), (11, 14), (15, 14), (26, 0), (30, 0)),
+    # the arm's upright plane, to his right of the chest's front
+    "side": ((1, 53), (2, 53), (6, 12), (8, 10), (11, -22), (15, -22), (26, 53), (30, 53)),
+    # the upper arm above the level
+    "lift": ((1, -20), (2, -20), (6, 50), (7, 52), (8, 42), (9, 22), (10, 2), (11, -10), (13, -19), (15, -18), (26, -20), (30, -20)),
+    # the elbow
+    "bend": ((1, 137), (2, 137), (6, 78), (7, 82), (8, 90), (9, 84), (10, 64), (11, 32), (13, 28), (15, 30), (20, 100), (26, 137), (30, 137)),
+    # the forearm about its length, from neutral: the axe lies back across the arm's plane until the drive turns it in
+    "roll": ((1, -110), (2, -110), (6, -72), (8, -62), (10, -22), (11, 0), (15, 0), (19, -30), (26, -110), (30, -110)),
+    # the wrist, + toward the little finger
+    "cock": ((1, 20), (2, 20), (6, -3), (8, -6), (9, -6), (10, 6), (11, 30), (13, 34), (15, 34), (20, 20), (30, 20)),
+}
+CHOP_OWN = ((1, 0), (4, 1), (26, 1), (30, 0))      # how far the arm is the chain's and not the wall's
+
+
+def _chest(rig):
+    """The chest's own front, right and up in the world, in the pose shown."""
+    W, pb = rig.matrix_world, rig.pose.bones
+    right = W @ pb["c_arm_fk.r"].head - W @ pb["c_arm_fk.l"].head
+    up = (W @ pb["c_neck.x"].head - W @ pb["c_spine_01.x"].head).normalized()
+    front = up.cross(right).normalized()
+    return front, front.cross(up).normalized(), up
+
+
+def _chain(rig, f, shrug, reach, side, lift, bend, roll, cock):
+    """Key the axe arm on frame f as one chain, as the chest sees it. The shoulder girdle is lifted `shrug` degrees
+    and brought `reach` degrees forward from where the pose has it; the arm swings in an upright plane that stands
+    `side` degrees to his right of the chest's front: the upper arm `lift` degrees above the level in it, the
+    elbow bent `bend`, the forearm turned `roll` from neutral and the wrist let go `cock` toward the little finger."""
+    front, right, up = _chest(rig)
+    girdle = Quaternion(up, math.radians(reach)) @ Quaternion(front, -math.radians(shrug))
+    turn(rig, "c_shoulder.r", girdle, f)
+    ahead = front * math.cos(math.radians(side)) + right * math.sin(math.radians(side))
+    way = lambda deg: ahead * math.cos(math.radians(deg)) + up * math.sin(math.radians(deg))
+    return _pose(rig, ".r", f, way(lift), way(lift + bend), roll, (0.0, cock))
+
+
+def wall_chop(body=0.5, steady=0.6, aside=0.06, draw=(24.0, 26.0, 0.13, -0.04), press=(9.0, 8.0, 0.09, 0.04), arm=None):
     """WALL_CHOP: a chop from behind the shield. From the wall of `DEFEND`'s first frame, where the axe is cocked on
     the shoulder: the axe goes up and back, comes down past the shield's right edge and is drawn back to the
     shoulder. 30 frames, the blow on the eleventh.
 
-    The arm is the arm of the axeman's own `ATTACK` at its chop: led from the cocked axe `back` of the way to
-    that chop's frame `top` (all the way, the actor's arm swings wide of a man in a rank), where the elbow is
-    bent and the axe lies back over the shoulder, and the whole arm turned at the shoulder until the upper arm
-    points `elbow[1]` of the way to `elbow[0]` (the figure's own directions), the elbow up before him and not
-    out at his side; then all the way into its drive (to frame 19) in four frames and its blow held four, then
-    led back. The elbow is kept `cock` degrees more bent over the top than the actor's and straightens in the
-    drive, so the forearm is thrown and the arm is not a stiff lever. The arm is turned `inward` degrees about
-    the upright through the shoulder for the turn the trunk does not make. Through the blow the hand is turned
-    at the wrist about the upright until the haft points `aim` to his left of straight ahead (a share of its
-    length), so the axe lands on the man before him and stays there.
+    The arm is one chain, keyed in the chest's own frame (`arm`, `CHOP` by default), so the trunk carries it and
+    each joint follows the one above it. The elbow rises before him with the forearm and the axe laid back over
+    the shoulder; the upper arm starts down first and the elbow closes a little more behind it, the axe left
+    behind; then the elbow opens as the upper arm arrives, and the wrist lets go last, on the blow. After the blow
+    the arm sinks a little further, then the elbow folds and brings the axe back to the shoulder. The first and
+    last frames are the wall's own: over the first and last four frames the arm goes over from the wall's to
+    the chain's (`CHOP_OWN`).
 
     The body gathers the blow and then puts its weight in it. As the axe goes back he is drawn back with it,
     `draw`: degrees the trunk leans back, degrees the right shoulder goes back, metres the pelvis goes back
     over the rear foot and metres it goes up (negative: he sits), the chest more than the waist and the head
     left on the foe. As the axe comes down he presses in, `press`: degrees forward, degrees the right shoulder
     comes through, metres the pelvis goes forward and metres down onto the front foot; he settles a little in
-    the hold. In the drive the trunk also takes `body` of what `ATTACK`'s trunk does from its guard.
+    the hold. In the drive the trunk also takes `body` of what the trunk of the axeman's `ATTACK` does from
+    its guard.
 
     The shield hand is held `steady` of the way where the wall has it, so the trunk turns behind the shield and
     does not carry it aside. It goes `aside` metres to his left and a little forward as the axe goes up, to
     give the arm room past its right edge, and further forward before the trunk as it presses in. The feet
     stay on the wall's footprints."""
     rig, sc = bpy.data.objects["rig"], bpy.context.scene
-    W, pb = rig.matrix_world, rig.pose.bones
-    axe = bpy.data.objects["Weapon"]
+    pb = rig.pose.bones
+    arm = arm or CHOP
     frames = range(1, 31)
-    at = [ease(((1, top), (6, top), (7, top + 0.3), (11, 19), (15, 20), (30, 23)), f) for f in frames]
-    much = [ease(((1, 0), (6, back), (9, 1), (15, 1), (26, 0), (30, 0)), f) for f in frames]
+    at = [ease(((1, 14), (6, 14), (11, 19), (15, 20), (30, 23)), f) for f in frames]
     act = held("WALL_CHOP", "DEFEND", [1] * 30)
-    lead(act, "ATTACK", at, ARM[".r"] + ("c_shoulder.r", "cc_weapon.r"), much)
     drive = [body * ease(((1, 0), (6, 0), (11, 1), (15, 1), (26, 0), (30, 0)), f) for f in frames]
     lay(act, "ATTACK", at, TRUNK[:5], drive, zero=1)
     show(rig, act)
@@ -351,29 +364,24 @@ def wall_chop(body=0.5, steady=0.6, aside=0.06, inward=8.0, top=14.0, back=0.6, 
         turn(rig, "c_neck.x", Quaternion((0, 0, 1), -yaw * 0.6), f)
         _nod(rig, "c_head.x", -press[0] * p * 0.8, f)
     miss = stand(act)
-    for f in frames:
+    for f in frames[1:-1]:
         sc.frame_set(f)
-        share = ease(((1, 0), (7, 0.3), (11, 1), (15, 1), (26, 0), (30, 0)), f)
-        turn(rig, "c_arm_fk.r", Quaternion((0, 0, 1), math.radians(inward) * share), f)
-        w = elbow[1] * ease(((1, 0), (5, 1), (8, 1), (10, 0)), f)
-        if w > 0:
-            S, E = (W @ pb[n].head for n in ARM[".r"][:2])
-            turn(rig, "c_arm_fk.r", Quaternion().slerp((E - S).rotation_difference(W.to_3x3() @ _fig(elbow[0])), w), f)
-        more = cock * ease(((6, 0), (8, 1), (9, 1), (10, 0.6), (11, 0)), f)
-        if more > 0:
-            S, E, H = (W @ pb[n].head for n in ARM[".r"])
-            turn(rig, "c_forearm_fk.r", Quaternion((E - S).cross(H - E).normalized(), math.radians(more)), f)
+        wall = {n: pb[n].matrix_basis.to_quaternion() for n in ARM[".r"]}
+        _chain(rig, f, *(ease(arm[k], f) for k in ("shrug", "reach", "side", "lift", "bend", "roll", "cock")))
+        own = ease(CHOP_OWN, f)
+        if own < 1:
+            for n in ARM[".r"]:
+                q = wall[n].slerp(pb[n].matrix_basis.to_quaternion(), own)
+                if pb[n].rotation_mode == "QUATERNION":
+                    pb[n].rotation_quaternion = q
+                    pb[n].keyframe_insert("rotation_quaternion", frame=f, group=n)
+                else:
+                    pb[n].rotation_euler = q.to_euler(pb[n].rotation_mode, pb[n].rotation_euler)
+                    pb[n].keyframe_insert("rotation_euler", frame=f, group=n)
+            bpy.context.view_layer.update()
     gone, out = (-aside, 0.04, 0), (-aside, 0.04 + press[2] + 0.06, 0)     # aside for the arm, then out before the trunk
     room = _path(((1, (0, 0, 0)), (2, (0, 0, 0)), (6, gone), (8, gone), (11, out), (15, out), (24, (0, 0, 0)), (30, (0, 0, 0))), frames)
     least = carry(act, ".l", room, steady)
-    show(rig, act)
-    for f in frames:
-        w = ease(((8, 0), (11, 1), (16, 1), (23, 0)), f)
-        if w > 0:
-            sc.frame_set(f)
-            haft = (axe.matrix_world.to_3x3() @ Vector((0, 1, 0))).to_2d().normalized()
-            to = Vector((aim, -1)).normalized()
-            turn(rig, "c_hand_fk.r", Quaternion((0, 0, 1), math.atan2(haft.cross(to), haft.dot(to)) * w), f)
     return {"ankle_mm": round(miss * 1000, 2), "elbow_least": round(least)}
 
 
@@ -392,7 +400,7 @@ def _nod(rig, name, degrees, f):
 
 
 def turtle(low=0.10, shrug=28.0, duck=(18.0, 18.0), upper=(-0.133, 0.754, 0.643), fore=(0.75, -0.433, 0.5), twist=-60.0, give=2.0,
-           axe=((0.40, 0.0, -0.92), (0.0, 0.75, -0.66), -20.0)):
+           axe=((0.46, 0.0, -0.92), (0.06, 0.75, -0.66), -20.0)):
     """TURTLE: the shield overhead, a loop. The guard of `STANDBY`, breath and all: the pelvis `low` metres lower,
     the left shoulder shrugged `shrug` degrees, the neck and the head ducked `duck` degrees, and the shield arm
     posed first: the upper arm up, out and forward along `upper`, the forearm in over the head along `fore` (the
@@ -436,7 +444,7 @@ def _frame(along, up):
 
 
 def kneel(turned=34.0, bow=(0.0, 10.0, 14.0, 12.0), shield=((-0.30, 0.25, -0.92), (-0.10, 0.93, -0.35), 0.0),
-          axe=((0.12, -0.30, -0.95), (0.05, 0.40, -0.91), 0.0), life=0.5):
+          axe=((0.20, -0.30, -0.95), (0.12, 0.40, -0.91), 0.0), life=0.5):
     """KNEEL: down on the right knee, held, and up again, for the king's rite. 93 frames from the guard of
     `STANDBY`'s first frame and back to it; the knee is down from frame 30 to frame 64, and he takes two frames
     longer to rise than to go down.
@@ -511,6 +519,139 @@ def kneel(turned=34.0, bow=(0.0, 10.0, 14.0, 12.0), shield=((-0.30, 0.25, -0.92)
     much = [life * min(ease(KNEEL, f), ease(((30, 0.0), (36, 1.0), (58, 1.0), (64, 0.0)), f)) for f in range(1, n + 1)]
     lay(act, "CAP_KNEEL", [max(1, min(61, f - 29)) for f in range(1, n + 1)], TRUNK[1:5], much, zero=1)
     return {"ankle_mm": round(worst * 1000, 2), "ball_mm": round((W @ pb["toes_01.r"].head - ball).length * 1000, 1)}
+
+
+MAPS = {"body_mr_new": "body_mr.png", "HandAxe_mr": "HandAxe_mr.png"}     # the source's images, and the maps of maps.py
+
+
+def dress(folder):
+    """Point the body's and the axe's roughness and metal images at the maps `maps.py` wrote into `folder`."""
+    for name, f in MAPS.items():
+        im = bpy.data.images[name]
+        if im.packed_file:
+            im.unpack(method="REMOVE")
+        im.filepath, im.source = str(Path(folder) / f), "FILE"
+        im.reload()
+    return {name: tuple(bpy.data.images[name].size) for name in MAPS}
+
+
+HAFT = Vector((-0.005, 0, 0))             # the haft's middle line in the axe's own frame: along Y through this point
+SWELL = -0.010                            # where the haft starts to swell to its butt knob, on the axe's own Y
+GIVE = 0.007                              # metres the hand's flesh gives on the wood
+BACKS = (0.0, 0.005, 0.010, 0.015, 0.020, 0.025, 0.030, 0.035)   # metres from the knuckles toward the wrist a haft may lie
+
+
+def _in_hand(rig, axe, clip, f):
+    """The axe as `clip` holds it on frame `f`, carried to the hand at rest (its matrix in the armature's space),
+    and where the clip has the axe's socket then."""
+    show(rig, bpy.data.actions[clip])
+    bpy.context.scene.frame_set(f)
+    pb = rig.pose.bones
+    return (rig.data.bones["hand.r"].matrix_local @ pb["hand.r"].matrix.inverted() @ rig.matrix_world.inverted() @ axe.matrix_world,
+            pb["cc_weapon.r"].location.copy())
+
+
+def grip(clips=None, holds=(("DEFEND", 1), ("ATTACK", 1)), give=GIVE):
+    """The axe hand closed on the haft, in every clip (`clips`: names, or every action that keys the axe's socket).
+
+    The source's clips hold the axe in one open fist, the haft through the knuckles and 23 mm inside the palm's
+    skin. Here the haft is laid across the palm, turned as the clips have it and as near the palm as its skin lets
+    it, and the fingers and the thumb close on it by the spearman's solver (`spearman/grip.py`).
+
+    The haft is 40 mm thick and the model's fingers are 73 mm long and 22 mm thick, so fingers that only touch
+    the wood come a third of the way round it and read as a hand laid on the haft. The hand's flesh gives `give`
+    metres on the wood instead: the palm and the pads press that far into it, which no camera sees, and the
+    fingers come half round. The thumb cannot lie over fingers that end on the far side of the haft; it comes
+    round the other way and ends on the wood before the index and middle fingers' tips.
+
+    The clips hold the haft at two places, a third up it and at its butt (`holds`: a clip and frame of each). At
+    the butt the source has the two last fingers on the swell of the knob; the hand goes up the haft until the
+    little finger is off it (`SWELL`), a key by its share of the way between the two holds. The fingers close on
+    the thicker of the two places, so one fist serves every clip and no cut between clips moves a finger. Every
+    clip gets the same fist and the same seat, so a clip still starts where another ends. Calling it again
+    changes nothing. Returns what was found."""
+    rig, axe = bpy.data.objects["rig"], bpy.data.objects["Weapon"]
+    keep = rig.animation_data.action
+    h = GRIP["hand"](".r")
+    (choke, at_choke), (butt, at_butt) = (_in_hand(rig, axe, c, f) for c, f in holds)
+    little = h["chains"]["pinky"]
+    up = max(0.0, SWELL - ((butt.inverted() @ little["first"].translation).y - little["radii"][0]))
+    butt = butt @ Matrix.Translation((0, -up, 0))                            # the hand that far up the haft
+    wood = GRIP["_signed"]([v.co.copy() for v in axe.data.vertices], [tuple(p.vertices) for p in axe.data.polygons])
+    other = butt.inverted() @ choke
+    both = lambda q: min(wood(q), wood(other @ q))
+    pressed = lambda q: both(q) + give
+    turn3, sink = choke.to_3x3(), GRIP["SINK"] + give
+    mid = Vector((HAFT.x, (choke.inverted() @ h["knuckle"]).y, HAFT.z))      # the haft's middle line beside the knuckles
+    axis, r3 = turn3 @ Vector((0, 1, 0)), h["chains"]["thumb"]["radii"][2]
+    best = None
+    for back in BACKS:
+        origin = None
+        for step in range(71):                                               # nearer the palm until its skin is in the wood
+            at = h["knuckle"] - h["to_tips"] * back + h["out"] * (0.070 - 0.001 * step) - turn3 @ mid
+            at += axis * (choke.translation - at).dot(axis)                  # where along the haft is the clips'
+            to_gear = (Matrix.Translation(at) @ turn3.to_4x4()).inverted()
+            if origin is not None and min(both(to_gear @ p) for p in h["palm_points"]) < -sink:
+                break
+            origin = at
+        to_gear = (Matrix.Translation(origin) @ turn3.to_4x4()).inverted()
+        fingers = {f: GRIP["_finger"](h, h["chains"][f], to_gear, pressed, both, sink) for f in GRIP["FINGERS"]}
+        others = {}
+        for f in GRIP["FINGERS"]:
+            ch, a = h["chains"][f], fingers[f][1]
+            others[f] = (ch["radii"], GRIP["_joints"](ch, ((ch["closes"] * a[0], 0, a[3]), ch["closes"] * a[1], ch["closes"] * a[2])))
+        # the thumb comes round the other way and ends on the wood before the index and middle fingers' tips
+        tips = (others["index"][1][3] + others["middle"][1][3]) / 2
+        foot = to_gear.inverted() @ mid
+        foot = foot + axis * (tips - foot).dot(axis)
+        out, round_it = (tips - foot).normalized(), axis.cross(tips - foot).normalized()
+        if round_it.dot(h["chains"]["thumb"]["first"].translation - tips) < 0:
+            round_it = -round_it
+        on = (others["index"][0][2] + r3) / (tips - foot).length                # a finger's and the thumb's thickness on
+        out = out * math.cos(on) + round_it * math.sin(on)
+        near, far = 0.0, 0.08
+        for _ in range(24):
+            half = (near + far) / 2
+            near, far = (half, far) if pressed(to_gear @ (foot + out * half)) < r3 else (near, half)
+        thumb = GRIP["_thumb"](h, to_gear, both, others, sink, foot + out * far)
+        total = sum(c for c, _a in fingers.values())
+        if best is None or total + thumb[0] < best[0] + best[5][0]:
+            best = (total, back, origin, to_gear, fingers, thumb)
+    total, back, origin, to_gear, fingers, thumb = best
+    turns = {}
+    for f in GRIP["FINGERS"]:
+        ch, a = h["chains"][f], fingers[f][1]
+        for n, x in zip(ch["names"], a):
+            turns[n] = (ch["closes"] * x, 0.0, a[3] if n == ch["names"][0] else 0.0)
+    ch, a = h["chains"]["thumb"], thumb[1]
+    turns[ch["names"][0]], turns[ch["names"][1]], turns[ch["names"][2]] = tuple(a[:3]), (a[3], 0, 0), (a[4], 0, 0)
+    to_socket = rig.data.bones["cc_weapon.r"].matrix_local.to_3x3().inverted()
+    moved, lifted = to_socket @ (origin - choke.translation), to_socket @ (turn3 @ Vector((0, -up, 0)))
+    span = at_butt - at_choke
+    socket, done = 'pose.bones["cc_weapon.r"].location', []
+    for act in bpy.data.actions:
+        mine = sorted((fc for fc in curves(act) if fc.data_path == socket), key=lambda fc: fc.array_index)
+        if len(mine) != 3 or (clips is not None and act.name not in clips):
+            continue
+        share = lambda x: max(0.0, min(1.0, (Vector([fc.evaluate(x) for fc in mine]) - at_choke).dot(span) / span.length_squared))
+        shares = {round(k.co.x, 3): share(k.co.x) for fc in mine for k in fc.keyframe_points}
+        for fc in curves(act):
+            n = _bone(fc)
+            if fc.data_path != socket and not (n in turns and fc.data_path.endswith("rotation_euler")):
+                continue
+            for k in fc.keyframe_points:
+                if fc.data_path == socket:
+                    y = k.co.y + moved[fc.array_index] + lifted[fc.array_index] * shares[round(k.co.x, 3)]
+                else:
+                    y = turns[n][fc.array_index]
+                k.handle_left.y, k.handle_right.y, k.co.y = k.handle_left.y + y - k.co.y, k.handle_right.y + y - k.co.y, y
+            fc.update()
+        done.append(act.name)
+    show(rig, keep)
+    return dict(clips=len(done), back_mm=round(back * 1000), moved_mm=[round(x * 1000, 1) for x in origin - choke.translation],
+                up_mm=round(up * 1000, 1), cost=round(total, 2), thumb=round(thumb[0], 2),
+                bends={f: [round(math.degrees(x)) for x in fingers[f][1]] for f in GRIP["FINGERS"]},
+                thumb_turns=[round(math.degrees(x)) for x in thumb[1]])
 
 
 def touches(clip):
