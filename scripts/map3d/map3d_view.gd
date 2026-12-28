@@ -38,6 +38,7 @@ var _scene_path := ""
 @onready var _king: Map3DKing = $Viewport/World/King
 @onready var _dust: Map3DLayerDust = $Viewport/World/Dust
 @onready var _couriers: Map3DLayerCouriers = $Viewport/World/Couriers
+@onready var _town_carts: Map3DLayerTownCarts = $Viewport/World/TownCarts
 @onready var _sky: Map3DSky = $Viewport/World/Environment
 @onready var _sun: Map3DSun = $Viewport/World/Sun
 @onready var _display: TextureRect = $Display
@@ -246,6 +247,7 @@ func _load_world() -> bool:
 	apply_battle_snapshot(_battle_snapshot)
 	_dust.bind(_ctx, _ctx.cam, _ctx.game, _weather, _qual); _units.hear(_dust.ground)  # the dust the columns raise, the ground their feet sound on
 	_couriers.bind(_ctx, _ctx.cam, _ctx.game)
+	_town_carts.bind(_ctx, _ctx.cam, _ctx.game, _units)
 	_sync_unit_mode()
 	_ctx.settle_ground()
 	_markers.build()
@@ -381,6 +383,7 @@ func _process(delta: float) -> void:
 		_king.step(delta)
 		if _units.step(delta): _hud.refresh()  # the routes and the glow follow walking pieces
 		if _couriers.step(delta): _hud.refresh()  # the couriers' roads and counters follow them
+		_town_carts.step()  # to the columns as they are drawn
 		var st: GameState = _ctx.game.state() if live else null
 		daylight.step(delta, _ctx.game.clock_speed(), st.absolute_day() - 1.0 + _ctx.game.day_share() if st != null else -1.0, _sun)
 		daylight.show(_sun, _sky)
@@ -445,6 +448,8 @@ func pick_at(pos: Vector2) -> MapTarget: return _picker.pick_at(pos) if _loaded 
 ## A click's pick shown to the far symbols first: true when it opened a stack of them (Map3DHudArmies).
 func opens_stack(picked: MapTarget) -> bool: return _loaded and _hud.armies().opens_stack(picked)
 func close_stack() -> bool: return _loaded and _hud.armies().close_stack()
+## A day has ended: what of its supply the map shows (Map3DLayerTownCarts).
+func show_supply(events: Array) -> void: _town_carts.show_day(events)
 ## The king's order menu's "observe": the camera follows him.
 func observe_king() -> void: if _king != null: _king.observe()
 

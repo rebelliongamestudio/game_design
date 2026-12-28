@@ -18,6 +18,8 @@ king_observing,all,OBSERVE,60,0.3,"the king is told to look the land over, until
 king_standing,all,STANDBY,20,0.3,the king stands otherwise
 courier_galloping,all,GALLOP,100,0.3,"a courier rides while the clock runs, his pace set to the ground he covers"
 courier_waiting,all,IDLE,20,0.3,a courier on a stopped clock or not yet set out
+town_cart_going,all,WALK,100,0.3,"a town's cart on its way to a column or home, its pace set to the ground it covers"
+town_cart_standing,all,IDLE,20,0.3,a town's cart beside the column it feeds or on a stopped clock
 commander_gallop,all,MARCH,100,0.3,a regiment's mounted commander gallops: ahead of cavalry or to keep his place in a battle block
 commander_walk,all,MARCH_WALK,100,0.3,"he walks his horse: ahead of foot, or round with his men as they turn in place"
 commander_fighting,all,COMMAND,80,0.3,"he commands his battle block while it fights, and does his part in the king's rite before it (Map3DRiteShow)"

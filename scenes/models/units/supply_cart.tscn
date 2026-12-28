@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/models/units/spy.tscn" id="horse"]
+[ext_resource type="PackedScene" path="res://assets/3D/units/supply_cart/supply_cart.glb" id="cart"]
+[ext_resource type="PackedScene" path="res://assets/3D/units/supply_cart/supply_wheels.glb" id="wheels"]
+[ext_resource type="PackedScene" path="res://assets/3D/units/supply_cart/supply_load.glb" id="load"]
+[ext_resource type="Texture2D" path="res://assets/3D/buildings/town_kit/merchants_atlas.jpg" id="atlas"]
+[ext_resource type="Texture2D" path="res://assets/3D/buildings/town_kit/merchants_nrm.jpg" id="nrm"]
+
+[sub_resource type="StandardMaterial3D" id="timber"]
+resource_name = "supply_cart_timber"
+albedo_texture = ExtResource("atlas")
+roughness = 0.9
+normal_enabled = true
+normal_texture = ExtResource("nrm")
+
+[sub_resource type="StandardMaterial3D" id="sacks"]
+resource_name = "supply_cart_sacks"
+albedo_color = Color(1, 0.89, 0.68, 1)
+albedo_texture = ExtResource("atlas")
+roughness = 0.95
+normal_enabled = true
+normal_texture = ExtResource("nrm")
+
+[node name="SupplyCart" type="Node3D"]
+editor_description = "The cart a town sends to a column that marches past it (Map3DLayerTownCarts): a man on the horse in the shafts, the cart, its wheels, which the layer turns by the ground it covers, and its sacks, which the layer hides once they are handed over. It faces -Z; its middle stands between the horse and the axle. The cart is built by tools/units3d/supply_cart/build.py in the figures' metres; its size and stride are data/screens/map3d/courier_art.csv `cart`."
+
+[node name="Horse" parent="." instance=ExtResource("horse")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.55)
+
+[node name="Cart" parent="." instance=ExtResource("cart")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.55)
+
+[node name="supply_cart_export" parent="Cart" index="0"]
+surface_material_override/0 = SubResource("timber")
+
+[node name="Wheels" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 1.55)
+
+[node name="Mesh" parent="Wheels" instance=ExtResource("wheels")]
+
+[node name="supply_wheels_export" parent="Wheels/Mesh" index="0"]
+surface_material_override/0 = SubResource("timber")
+
+[node name="Load" parent="." instance=ExtResource("load")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.55)
+
+[node name="supply_load_export" parent="Load" index="0"]
+surface_material_override/0 = SubResource("sacks")

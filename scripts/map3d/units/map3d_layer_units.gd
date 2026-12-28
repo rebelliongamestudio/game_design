@@ -472,6 +472,14 @@ func shown_positions() -> Dictionary: return _walk.shown_positions()
 func drawn_positions() -> Dictionary: return symbol_positions() if mode.symbols else shown_positions()
 
 
+## Whether `code`'s piece still walks out the day before: its new one is not reckoned yet.
+func owes_day(code: String) -> bool: return _walk.owes(code)
+## That day is reckoned before the others': something waits for where the piece will be.
+func hurry_day(code: String) -> void: _walk.hurry(code)
+## Where `code`'s piece will be at the `share` of the day it walks, world XZ; where it stands, without one.
+func place_on_day(code: String, share: float) -> Vector2: return _walk.place_at(code, share)
+
+
 ## Strategic routes use the live admitted anchor while models are hidden.
 func symbol_positions() -> Dictionary:
 	if ctx == null:

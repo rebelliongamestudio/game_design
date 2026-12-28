@@ -24296,6 +24296,9 @@ msgstr "沿用现有补给点：不下新命令"
 msgid "order.supply.march_keep.label"
 msgstr "{town}（当前）"
 
+msgid "order.supply.march_no_town.label"
+msgstr "没有城镇能派大车跟随这次行军。最接近的是{why}"
+
 msgid "order.supply.march_none.hint"
 msgstr "军团不依靠任何城镇：只靠随身携带的补给"
 
@@ -26042,6 +26045,9 @@ msgstr "{units} 补给"
 msgid "ui.map.supply_line"
 msgid_plural "ui.map.supply_line"
 msgstr[0] "{n} 天 · {units} 补给"
+
+msgid "ui.map.way_towns"
+msgstr "沿途由{who}补给"
 
 msgid "ui.map.yield.church"
 msgstr "教会每月 {value_tenths}"
