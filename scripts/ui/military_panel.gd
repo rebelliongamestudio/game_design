@@ -124,7 +124,7 @@ func refresh() -> void:
 		if reading != null:
 			said = Words.say(data, state, "ui.military.people", {"count": RealmDashboard.compact(reg_size)})
 			if KnownStrength.awaits_report(data, state, code):
-				said += Words.say(data, state, "ui.military.observed", {"day": reading.day})
+				said += Words.say(data, state, "ui.military.observed", {"date": Calendar.date_of_day(reading.day)})
 			else:
 				said += _equipment_note(data, r, main_arm)
 		var reg_row := BarChart.Row.new(short(r.label), reg_size, said,

@@ -201,7 +201,7 @@ static func refusal_of(repo: DataRepository, state: GameState, law: String, val:
 	var until := int(state.law_cooldown.get(law, 0))
 	if not resend and until > state.tick:
 		var days := (until - state.tick - 1) * Calendar.DAYS_PER_TICK + Calendar.DAYS_PER_TICK - state.day + 1
-		return Refusal.make(Msg.make("order.refused.law_cooldown", {"law_label": law, "tick": until}), "cooldown", days)
+		return Refusal.make(Msg.make("order.refused.law_cooldown", {"law_label": law, "date": Calendar.date(until, 1)}), "cooldown", days)
 	var n := recipients(repo, state, law, resend).size()
 	if n == 0:
 		return Refusal.make(Msg.make("order.refused.law_no_recipient"), "no_recipient")

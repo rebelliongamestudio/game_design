@@ -221,7 +221,7 @@ func test_the_pay_of_its_men_stands_in_the_log() -> void:
 		HouseContract.log_line(session.kernel.data, s, HOUSE, "pay", -25, Msg.make("house.reason.paid_men", {"gold": 25})))
 	p.show_house(HOUSE)
 	await wait_process_frames(1)
-	assert_eq(_log(p)[0], ["paid its men 25 gold", "purse −25 · Spring II, Year 1"])
+	assert_eq(_log(p)[0], ["paid its men 25 gold", "purse −25 · Spring 31\u2060–\u206060, Year 1"])
 
 
 ## A regiment's card says whose it is; a house's leads to its page and offers
@@ -327,7 +327,7 @@ func test_press_from_the_page_redraws_it() -> void:
 	assert_eq(p.title_label().text, "House " + HOUSE, "the house, not the manor it was opened from")
 	assert_eq(_value(p, "owes_you"), "0 gold")
 	assert_eq(_value(p, "memory"), "−10")
-	assert_eq(_log(p)[0], ["pressed for 90 gold of unpaid dues", "regard −10 · Spring I, Year 1"])
+	assert_eq(_log(p)[0], ["pressed for 90 gold of unpaid dues", "regard −10 · Spring 1\u2060–\u206030, Year 1"])
 	assert_true(_order(p, "DUES_PRESS").disabled)
 
 
@@ -343,9 +343,9 @@ func test_the_newest_six_entries_stand_newest_first() -> void:
 	await wait_process_frames(1)
 	var told := _log(p)
 	assert_eq(told.size(), 6)
-	assert_eq(told[0], ["withheld dues of 30 gold (regard −12)", "owes +30 · Autumn II, Year 1"])
-	assert_eq(told[1][1], "regard −6 · Autumn I, Year 1")
-	assert_eq(told[5][1], "regard −2 · Spring III, Year 1")
+	assert_eq(told[0], ["withheld dues of 30 gold (regard −12)", "owes +30 · Autumn 31\u2060–\u206060, Year 1"])
+	assert_eq(told[1][1], "regard −6 · Autumn 1\u2060–\u206030, Year 1")
+	assert_eq(told[5][1], "regard −2 · Spring 61\u2060–\u206090, Year 1")
 
 
 ## Pay and withheld dues come every month: each takes one row, its newest, so

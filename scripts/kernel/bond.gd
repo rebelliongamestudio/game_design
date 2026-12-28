@@ -77,10 +77,10 @@ static func lines(repo: DataRepository, state: GameState, branch: String) -> Arr
 
 
 ## What is written on the page of the bond that stands, `terms`: each line with where the realm is
-## today, or was in the reckoning's month once that has come, a figure the road no longer asks for, and the month it is read.
+## today, or was in the reckoning's month once that has come, a figure the road no longer asks for, and the day it is read.
 static func facts(repo: DataRepository, state: GameState, terms: Missive.Terms) -> Array[Missive.Fact]:
 	var out := __figures(repo, state, terms.branches[0])
-	out.append(Missive.Said.new("due", Msg.make("letter.label.bond_due"), Calendar.month(terms.due_tick)))
+	out.append(Missive.Said.new("due", Msg.make("letter.label.bond_due"), Calendar.date(terms.due_tick, 1)))
 	return out
 
 

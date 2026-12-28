@@ -48,12 +48,18 @@ static func date(tick: int, day_in_tick: int = DAYS_PER_TICK) -> Dictionary:
 	return Msg.make("calendar.date", {"season": season_name(tick),
 		"day": day_of_season(tick, day_in_tick), "year": year_of(tick)})
 
-## The month of a tick, a message: the season's code, its place in the season and the year.
+## A whole month, by its tick, a message: the season's code, its place in the season (Words' `month` param
+## words it by its days: month_days) and the year. What falls on one day of it is told by that day (date).
 static func month(tick: int) -> Dictionary:
 	return Msg.make("calendar.month", {"season": season_name(tick),
 		"month": MONTH_ORDINALS[month_ordinal_in_season(tick) - 1], "year": year_of(tick)})
 
 const MONTH_ORDINALS := ["I", "II", "III"]
+
+## The days of its season that the month `ordinal` (MONTH_ORDINALS) spans, as a date counts them: "31–60".
+static func month_days(ordinal: String) -> String:
+	var last := (MONTH_ORDINALS.find(ordinal) + 1) * DAYS_PER_TICK
+	return "%d–%d" % [last - DAYS_PER_TICK + 1, last]
 
 ## A tick's place among its season's three months, 1..3 (the steward's
 ## report needs a title unique to its month, not just its
