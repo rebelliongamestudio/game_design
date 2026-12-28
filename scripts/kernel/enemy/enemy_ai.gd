@@ -95,7 +95,8 @@ static func __muster(repo: DataRepository, state: GameState) -> void:
 ## row) sets out on that day's end: ASSEMBLE becomes ADVANCE, unless
 ## ForeignCourts.keeps_home keeps it home that day; then its mind keeps the
 ## reason (kept_home) and it stays assembled for good. A host that musters (EnemyMuster)
-## also gathers its days first, and again when it has come home or was beaten in its camp. A host under a truce eats
+## also gathers its days first, and again when it has come home or was beaten in its camp, and no host with a depot
+## at its camp leaves it while that holds too little (HostDepots.is_ready). A host under a truce eats
 ## its own supplies and does nothing else; the day after its last it is in
 ## ADVANCE again. A host in the field then
 ##  1. reserves its day-end meal (assembling and town-holding hosts are fed locally);
@@ -115,6 +116,7 @@ static func __muster(repo: DataRepository, state: GameState) -> void:
 static func step_day(repo: DataRepository, state: GameState) -> Array:
 	var events: Array = []
 	__muster(repo, state)
+	HostDepots.ensure(repo, state)
 	EnemyHostMarch.ensure_deployments(repo, state, events)
 	EnemyAnswer.look(repo, state)
 	var today := state.absolute_day()
