@@ -65,7 +65,7 @@ static func build_chart(chart: MeshInstance3D, repo: DataRepository, font: Font,
 	for col in range(0, g.x, every):
 		var cx := (minf(MapCoords.cell_rect(repo, Vector2i(col, 0), deg).get_center().x, w) / w - 0.5) * size.x
 		var letters := MapCoords.column_letters(col)
-		var l := _label(letters, font, repo.war_palette["chart_label"],
+		var l := _label(letters, font, LookTables.all().war_palette["chart_label"],
 			Vector3(cx, -(size.y * 0.5 + margin + _extent(font, letters, font_px, pixel_m).y * 0.5), lift), font_px, pixel_m, false)
 		l.set_meta("axis", "col")
 		l.set_meta("n", col)
@@ -73,7 +73,7 @@ static func build_chart(chart: MeshInstance3D, repo: DataRepository, font: Font,
 	for row in range(0, g.y, every):
 		var cy := (0.5 - minf(MapCoords.cell_rect(repo, Vector2i(0, row), deg).get_center().y, h) / h) * size.y
 		var figure := str(row + 1)
-		var l := _label(figure, font, repo.war_palette["chart_label"],
+		var l := _label(figure, font, LookTables.all().war_palette["chart_label"],
 			Vector3(-(size.x * 0.5 + margin + _extent(font, figure, font_px, pixel_m).x * 0.5), cy, lift), font_px, pixel_m, false)
 		l.set_meta("axis", "row")
 		l.set_meta("n", row)
@@ -160,7 +160,7 @@ static func lay_arrows(parent: Node3D, repo: DataRepository, tray: WarTray, lead
 		var moved := tray.shifted(tray.cell_of(to) - tray.cell_of(lead))
 		if moved.is_empty():
 			continue
-		var a := _label("%s %s" % [SIDES[side], WarSheets.union(repo, moved)["id"]], font, repo.war_palette["ink"],
+		var a := _label("%s %s" % [SIDES[side], WarSheets.union(repo, moved)["id"]], font, LookTables.all().war_palette["ink"],
 			places[side], int(repo.bal("war_arrow_font_px")), repo.bal("war_arrow_pixel_m"), true)
 		a.set_meta("sheet", to)
 		parent.add_child(a)

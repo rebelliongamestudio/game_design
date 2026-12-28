@@ -94,9 +94,9 @@ war_br_after,9,host_came_on=main|reserve,war_04t,0
 war_br_after,10,always,war_04q,0
 war_br_chest,1,host_beaten=main|reserve&!flag=c0_smuggling_cut,war_05,0
 war_br_chest,2,always,,0
-c0_br_letter,1,flag=war_silver_found,c0_39s,8
-c0_br_letter,2,flag=c0_smuggling_cut,c0_39c,8
-c0_br_letter,3,always,c0_39,8
+c0_br_letter,1,flag=war_silver_found,c0_39s,6
+c0_br_letter,2,flag=c0_smuggling_cut,c0_39c,6
+c0_br_letter,3,always,c0_39,6
 c0_br_petition,1,law>=tax_rate:4,c0_23,0
 c0_br_petition,2,!law=church_policy:endow,c0_23c,0
 c0_br_petition,3,always,c0_23p,0
@@ -115,6 +115,10 @@ c0_br_conspiracy,3,flag=queen_secret,c0_32q,0
 c0_br_conspiracy,4,seat_filled=spymaster&action_since=SPY_MISSION:6&!at_court=char_lady_corina,c0_32g,0
 c0_br_conspiracy,5,seat_filled=spymaster&action_since=SPY_MISSION:6,c0_32,0
 c0_br_conspiracy,6,always,,0
+c0_br_horses,1,revolt=half_brother:open,,0
+c0_br_horses,2,heard=c0_32|c0_32c|c0_32q|c0_32g|c0_32cg,,0
+c0_br_horses,3,faction>=half_brother:obstruction&heard=c0_24|c0_24w,c0_32s,0
+c0_br_horses,4,always,,0
 c0_br_cousins,1,revolt=half_brother:open,,0
 c0_br_cousins,2,!flag=aymer_resentful&!faction>=half_brother:conspiracy,,0
 c0_br_cousins,3,flag=nora_told,c0_33,0

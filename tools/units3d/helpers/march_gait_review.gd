@@ -38,7 +38,7 @@ func _run() -> void:
 	var fwd := float(_arg("--forward", "-1"))  # the installed piece faces -Z
 	DirAccess.make_dir_recursive_absolute(out)
 	var repo := DataRepository.load_all("res://data")
-	var art := repo.army_art[arm]
+	var art := LookTables.all().army_art[arm]
 	var knots := art.phase_map
 	if variant == "raw":
 		knots = PackedFloat64Array()

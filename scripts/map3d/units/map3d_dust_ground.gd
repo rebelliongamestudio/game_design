@@ -43,7 +43,7 @@ func bind(ctx: Map3DContext, weather: Map3DLayerWeather) -> void:
 	_weather = weather
 	_of_id.clear()
 	_tread_of_id.clear()
-	var kinds := ctx.repo.map3d_ground_kinds
+	var kinds := Map3DTables.all().ground_kinds
 	for id in kinds.size():
 		var ground: GroundKind = kinds.get(id)
 		var tread := ground.tread if ground != null else GRASS

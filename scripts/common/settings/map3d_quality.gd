@@ -14,8 +14,8 @@ static var forced := ""
 
 
 ## The high one's for a tier the table lacks.
-static func row(repo: DataRepository, tier: String) -> GraphicsTier:
-	var found: GraphicsTier = repo.graphics_quality.get(tier, repo.graphics_quality.get("high"))
+static func row(tier: String) -> GraphicsTier:
+	var found: GraphicsTier = LookTables.all().graphics_quality.get(tier, LookTables.all().graphics_quality.get("high"))
 	return found if found != null else GraphicsTier.new()
 
 
@@ -90,5 +90,5 @@ static func next_setting(current: String) -> String:
 
 
 ## `tier`'s row with `overrides` set over single values (the bench's --render-scale).
-static func merged(repo: DataRepository, tier: String, overrides: Dictionary = {}) -> GraphicsTier:
-	return row(repo, tier).changed(overrides)
+static func merged(tier: String, overrides: Dictionary = {}) -> GraphicsTier:
+	return row(tier).changed(overrides)

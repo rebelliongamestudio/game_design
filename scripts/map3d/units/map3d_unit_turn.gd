@@ -60,7 +60,7 @@ static func pivot(repo: DataRepository, piece: Map3DPiece, yaw: float, want: flo
 	if piece.turn == null:
 		var d := angle_difference(yaw, want)
 		var degs := roundi(rad_to_deg(d))
-		var rule := Map3DLocomotionPolicy.policy(repo, piece.build.model)
+		var rule := Map3DLocomotionPolicy.policy(piece.build.model)
 		var clip := "PIVOT_RIGHT" if degs < 0 else "PIVOT_LEFT"  # a positive pack turn (clockwise) is RIGHT
 		var len_s := clip_s(piece, clip)
 		if absi(degs) < int(repo.bal("map3d_unit_pivot_min_deg")) or rule.error != "" or len_s <= 0.0:
@@ -73,7 +73,7 @@ static func pivot(repo: DataRepository, piece: Map3DPiece, yaw: float, want: flo
 		made.udeg = -mini(degs, 179) * 1000000
 		made.clip = clip
 		made.s = minf(len_s, repo.bal("map3d_unit_pivot_max_s"))
-		made.solve = _provider(repo, piece, rule)
+		made.solve = _provider(piece, rule)
 		piece.turn = made
 	var turn := piece.turn
 	turn.t += delta
@@ -87,8 +87,8 @@ static func pivot(repo: DataRepository, piece: Map3DPiece, yaw: float, want: flo
 ## The turn -> pose solve of `piece`'s arm: its installed policy's provider (`rule`), or — an arm
 ## whose army_art.csv `pivot` is `own` (the artillery: its policy row is still the stand-in
 ## infantry's and does not cover its gun crew) — its model's own PIVOT clips (Map3DOwnPivot).
-static func _provider(repo: DataRepository, piece: Map3DPiece, rule: Map3DLocomotionPolicy.Policy) -> Callable:
-	var own := repo.figure_art(piece.build.model).own_pivot
+static func _provider(piece: Map3DPiece, rule: Map3DLocomotionPolicy.Policy) -> Callable:
+	var own := LookTables.all().figure_art(piece.build.model).own_pivot
 	return Map3DOwnPivot.solve if own else rule.solve
 
 
@@ -152,11 +152,11 @@ static func step_figure(repo: DataRepository, piece: Map3DPiece, child: Map3DPie
 		return  # walking or standing, or giving way to horse: nothing to step, nothing to hand back
 	var anim: AnimationPlayer = child.build.anims[0]
 	var degs := 0 if turn.is_empty() else roundi(rad_to_deg(angle_difference(turn[0], turn[1])))
-	var rule := Map3DLocomotionPolicy.policy(repo, piece.build.model)
+	var rule := Map3DLocomotionPolicy.policy(piece.build.model)
 	# its piece told to walk first (the layer's MARCH, played on every figure, would start a posed one)
 	if anim.has_meta("duel") or not piece.lag.running or piece.battle.hurried or rule.error != "" \
 			or absi(degs) < int(repo.bal("map3d_unit_pivot_min_deg")) or piece.clip.action != "MARCH":
-		_release(child, anim, rule, repo.map3d_animation, piece.build.model)
+		_release(child, anim, rule, Map3DTables.all().animation, piece.build.model)
 		return
 	var clip := "PIVOT_RIGHT" if degs < 0 else "PIVOT_LEFT"
 	var name := Map3DAnimator.clip_named(anim, clip)
@@ -178,7 +178,7 @@ static func step_figure(repo: DataRepository, piece: Map3DPiece, child: Map3DPie
 	if fig.pivot.is_empty():  # the pose it stands in, eased out of (the solve seeks this figure's player)
 		fig.ease = [clock, range(skeleton.get_bone_count()).map(skeleton.get_bone_pose)]
 		fig.pivot = name
-	if not _solve(key, _provider(repo, piece, rule), anim, skeleton, name).ok:
+	if not _solve(key, _provider(piece, rule), anim, skeleton, name).ok:
 		return
 	fig.posed = key
 	Provider.seek(anim, skeleton, name, float(key[3]) * anim.get_animation(name).length)

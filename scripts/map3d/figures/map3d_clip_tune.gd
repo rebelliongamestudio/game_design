@@ -6,14 +6,14 @@ extends RefCounted
 ## with its piece's figure key (`Map3DPieceBuild.model`), so a figure whose guard in a fight is not
 ## the clip it stands a garrison in has its own row.
 
-var rows: Dictionary[String, Array] = {}  ## DataRepository.map3d_animation
+var rows: Dictionary[String, Array] = {}  ## Map3DTables.animation
 var rest_min_s := 0.0  ## the shortest guard between two clips of a chain
 var rest_max_s := 0.0  ## the longest
 
 
 static func of(repo: DataRepository) -> Map3DClipTune:
 	var out := Map3DClipTune.new()
-	out.rows = repo.map3d_animation
+	out.rows = Map3DTables.all().animation
 	out.rest_min_s = repo.bal("map3d_unit_chain_rest_min_s")
 	out.rest_max_s = repo.bal("map3d_unit_chain_rest_max_s")
 	return out

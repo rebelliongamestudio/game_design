@@ -49,7 +49,7 @@ flowchart TB
 
 ### 2.1 定义层：`data/*.csv`（87 张，按领域）
 
-全部由 `DataRepository`（`scripts/kernel/base/data_repository.gd`）在启动时读入内存；`data/` 下有 `.gdignore`，Godot 不会把它们当翻译文件导入。**设计数值只能放在这里，不能写死在脚本里。**
+规则读的表由 `DataRepository`（`scripts/kernel/base/data_repository.gd`）在启动时读入内存；只有画面读的表由 `LookTables`（`scripts/common/look/`，界面和各个视图共用）和 `Map3DTables`（`scripts/map3d/base/`，只有 3D 地图用）在第一次用到时读一次。`data/` 下有 `.gdignore`，Godot 不会把它们当翻译文件导入。**设计数值只能放在这里，不能写死在脚本里。**
 
 | 领域 | 主要表（行数） | 主键 | 主要读者 |
 | --- | --- | --- | --- |
@@ -395,7 +395,7 @@ LEDGER 星图（`Ledger.galaxy`）同样只画认知：官员报给你的数字�
 
 | 你改了 | 还要做 |
 | --- | --- |
-| `data/*.csv` 的数值或新行 | 重启游戏；`./run_tests.sh`。新加的列在读这张表的类里读：在 `DataLoad`（地图包是 `MapPackLoader`）里搜表名，就能找到这个类（`KERNEL_INTERNALS.md` §2） |
+| `data/*.csv` 的数值或新行 | 重启游戏；`./run_tests.sh`。新加的列在读这张表的类里读：在 `scripts/` 里搜表名（`DataLoad`、`MapPackLoader`、`LookTables` 或 `Map3DTables`），就能找到这个类（`KERNEL_INTERNALS.md` §2） |
 | `GameState` 加字段 | 加进 `to_dict` / `from_dict`（浮点要过 `_encode_values`），给旧存档一个默认值；需要时提高 `SAVE_VERSION` |
 | 一种新的状态变化 | 写一本带 `reason` 的日志（`Array[Change.Entry]`，见 `ChangeLog`），或复用现有的（`manor_log`、`territory_log`、`world_log`、`opinion_log`） |
 | 参与 `RealmEconomy.province_key` 的东西 | 新的经济输入必须进缓存键，否则缓存不会失效。`economy_check_full` 设为 1 可以每月全量核对缓存 |

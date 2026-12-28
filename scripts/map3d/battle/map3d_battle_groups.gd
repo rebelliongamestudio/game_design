@@ -275,7 +275,7 @@ static func sync(repo: DataRepository, reg: Unit, piece: Map3DPiece, sampled: Sa
 		var files := PackedInt32Array(range(Map3DBlock.full(repo)).map(
 			func(slot: int) -> int: return Map3DBlock.place_of(repo, battle.tactic, slot).file))
 		duels.lose(Map3DFall.step_up(previous, sampled.groups.size(), files),
-			repo.figure_art(piece.build.model), Map3DDuelTune.of(repo), battle.id)
+			LookTables.all().figure_art(piece.build.model), Map3DDuelTune.of(repo), battle.id)
 	var groups: Array[Map3DPiece.Group] = []
 	var anims: Array = []
 	for group in sampled.groups:
@@ -345,7 +345,7 @@ static func lane_m(ctx: Map3DContext) -> float:
 static func shape_of(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece, tactic := "") -> Map3DBlock.Shape:
 	var figure := piece.battle.groups[0].figure.build
 	var rider := Map3DCommanderRider.of_piece(piece)
-	return Map3DBlock.shape_of(ctx.repo, figure, ctx.repo.figure_art(piece.build.model),
+	return Map3DBlock.shape_of(ctx.repo, figure, LookTables.all().figure_art(piece.build.model),
 		scale_of(ctx, cam, figure.reference_height_m, figure.size), lane_m(ctx), rider.room_m() if rider != null else 0.0,
 		piece.battle.closed, tactic if tactic != "" else piece.battle.tactic)
 
@@ -415,7 +415,7 @@ static func place(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece, an
 		easing = easing or fig.walking
 		marching = marching or (fig.walking and not fig.step_up)
 		Map3DUnitTurn.step_figure(repo, piece, child)  # its turn in place is stepped
-		pace_walk(repo.map3d_animation, piece, child, k, "%s:%d" % [root.name, group.slot])
+		pace_walk(Map3DTables.all().animation, piece, child, k, "%s:%d" % [root.name, group.slot])
 		if not fig.walking:
 			fig.step_up = false
 		var stand := [xz, yaw, k]
@@ -488,7 +488,7 @@ static func ride_on(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece, 
 		var fig := child.figure
 		var gallops := Map3DBattleRide.stand(rider, ride.t, turn_s, fig.at)
 		fig.walking = gallops or not fig.at.turn.is_empty()
-		__gait(repo.map3d_animation, piece, child, march, gallops, ride.pace * speed, i)
+		__gait(Map3DTables.all().animation, piece, child, march, gallops, ride.pace * speed, i)
 		if not fig.walking and rider.still:
 			continue
 		__seat_moving(ctx, child, k, i, not fig.walking or rider.still)
@@ -532,7 +532,7 @@ static func __gait(rows: Dictionary[String, Array], piece: Map3DPiece, child: Ma
 ## The box `piece` covers on screen, design px (no area: none of it before the camera), and
 ## its `figure_rects`, each drawn soldier's own: a click on one picks its unit where blocks overlap on screen
 ## (Map3DPicker.figure_at). Read off where `place` stood the figures.
-static func boxes(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece) -> Rect2:
+static func boxes(cam: Map3DCameraView, piece: Map3DPiece) -> Rect2:
 	var box := Rect2()
 	var figure_rects: Array[Rect2] = []
 	var px := cam.viewport_px_scale()

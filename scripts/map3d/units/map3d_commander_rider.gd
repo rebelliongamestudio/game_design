@@ -176,7 +176,7 @@ static func sync(repo: DataRepository, piece: Map3DPiece, reg: Unit, flags: ArtT
 	rider._piece = piece
 	rider._code = reg.regiment_code
 	rider._turn = deg_to_rad(layer.turn_deg_per_s)
-	rider._gallops = repo.figure_art(piece.build.model).commander_gallops
+	rider._gallops = LookTables.all().figure_art(piece.build.model).commander_gallops
 	rider._stood = []
 	rider._rest = []
 	Map3DCommanderFigure.set_flag(rider._figure,
@@ -337,7 +337,7 @@ func let_go(layer: Node3D) -> Map3DRally.Leaver:
 	var pace := _gait_m(_gallops)
 	_figure.reparent(layer)
 	var man := Map3DRally.Leaver.new(_figure, _anim)
-	man.clip = Map3DAnimator.clip_named(_anim, Map3DAnimator.row_of(_repo.map3d_animation, _gait).action)
+	man.clip = Map3DAnimator.clip_named(_anim, Map3DAnimator.row_of(Map3DTables.all().animation, _gait).action)
 	man.speed = pace * _figure.global_basis.get_scale().x
 	return man
 
@@ -555,7 +555,7 @@ func _stand_in() -> float:
 ## His clip for `situation`.
 func _clip_of(situation: String) -> Clip:
 	if not _clips.has(situation):  # looked up once, not every frame
-		_clips[situation] = Clip.new(Map3DAnimator.row_of(_repo.map3d_animation, situation), _anim)
+		_clips[situation] = Clip.new(Map3DAnimator.row_of(Map3DTables.all().animation, situation), _anim)
 	return _clips[situation]
 
 

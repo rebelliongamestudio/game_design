@@ -305,7 +305,7 @@ func _settlement_at(pos: Vector2) -> Array:
 ## The province at a pack pixel (the province index bitmap), "" off the land.
 func province_at(pack_px: Vector2) -> String:
 	if _province_image == null:
-		var path := ctx.repo.province_texture_path
+		var path := ctx.repo.pack().province_texture
 		if path == "" or not ResourceLoader.exists(path):
 			return ""
 		_province_image = (load(path) as Texture2D).get_image()
@@ -320,7 +320,7 @@ func province_at(pack_px: Vector2) -> String:
 ## map's edge or land no manor covers.
 func cell_at(pack_px: Vector2) -> int:
 	if _cell_image == null:
-		var path := ctx.repo.cell_texture_path
+		var path := ctx.repo.pack().cell_texture
 		if path == "" or not ResourceLoader.exists(path):
 			return -1
 		_cell_image = (load(path) as Texture2D).get_image()

@@ -210,7 +210,7 @@ func fill_rates(rates: Array[FactCard.Output], into: VBoxContainer = null, heade
 			pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 			pic.custom_minimum_size = Vector2(ICON_PX, ICON_PX) - (Vector2(2, 2) if per_month else Vector2.ZERO)
 			if coloured == null:
-				pic.modulate = ManorBadges.tag_color(host.session.kernel.data, r.tag)
+				pic.modulate = ManorBadges.tag_color(r.tag)
 			pic.mouse_filter = Control.MOUSE_FILTER_PASS
 			pic.tooltip_text = tip
 			row.add_child(pic)

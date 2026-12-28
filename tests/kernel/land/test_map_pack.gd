@@ -15,13 +15,13 @@ func test_default_pack_loads_with_its_world_and_art() -> void:
 	assert_false(repo.kingdoms.is_empty(), "pack supplies kingdoms")
 	assert_false(repo.provinces.is_empty(), "pack supplies provinces")
 	assert_false(repo.burgs.is_empty(), "pack supplies burgs")
-	assert_true(ResourceLoader.exists(repo.index_texture_path),
-		"hit-test bitmap exists: " + repo.index_texture_path)
+	assert_true(ResourceLoader.exists(repo.pack().index_texture),
+		"hit-test bitmap exists: " + repo.pack().index_texture)
 	# The sea's distance field is baked by the importer beside
 	# the index bitmaps, at the canvas size, so the bands line up with the land.
-	assert_true(ResourceLoader.exists(repo.sea_texture_path),
-		"sea distance field exists: " + repo.sea_texture_path)
-	var field: Image = (load(repo.sea_texture_path) as Texture2D).get_image()
+	assert_true(ResourceLoader.exists(repo.pack().sea_texture),
+		"sea distance field exists: " + repo.pack().sea_texture)
+	var field: Image = (load(repo.pack().sea_texture) as Texture2D).get_image()
 	assert_eq(field.get_width(), int(repo.map_info["width"]), "field is canvas-wide")
 	assert_eq(field.get_height(), int(repo.map_info["height"]), "field is canvas-high")
 
@@ -169,8 +169,8 @@ func test_the_pack_names_every_land_cell_as_a_manor() -> void:
 
 func test_the_cell_index_finds_each_land_cell_under_its_centre() -> void:
 	var repo := _fresh()
-	assert_true(ResourceLoader.exists(repo.cell_texture_path), "cell index exists: " + repo.cell_texture_path)
-	var img: Image = (load(repo.cell_texture_path) as Texture2D).get_image()
+	assert_true(ResourceLoader.exists(repo.pack().cell_texture), "cell index exists: " + repo.pack().cell_texture)
+	var img: Image = (load(repo.pack().cell_texture) as Texture2D).get_image()
 	assert_eq(img.get_width(), int(repo.map_info["width"]))
 	assert_eq(img.get_height(), int(repo.map_info["height"]))
 	var checked := 0

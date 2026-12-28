@@ -70,7 +70,7 @@ func apply_snapshot(snapshot: Map3DSnapshot) -> void:
 		_origin_m = position_m(share)
 		_start_share = share
 		var anim: AnimationPlayer = _anim()
-		var command := Map3DAnimator.clip_named(anim, Map3DAnimator.row_of(ctx.repo.map3d_animation,
+		var command := Map3DAnimator.clip_named(anim, Map3DAnimator.row_of(Map3DTables.all().animation,
 			Map3DSituations.KING_COMMANDING).action) if anim != null else ""
 		_command_s = anim.get_animation(command).length if command != "" else 0.0
 	elif day != _day or key.slice(0, 2) != _route_key.slice(0, 2):
@@ -97,7 +97,7 @@ func observe() -> void:
 func row_for(moving: bool) -> FigureClip:
 	if moving:
 		_observing = false
-	return Map3DAnimator.pick(ctx.repo.map3d_animation, Map3DSituations.king(moving, _command_s > 0.0, _observing))
+	return Map3DAnimator.pick(Map3DTables.all().animation, Map3DSituations.king(moving, _command_s > 0.0, _observing))
 
 func screen_rect() -> Rect2:
 	return _rect
@@ -162,7 +162,7 @@ func step(delta: float) -> void:
 	if anim != null:
 		var row := row_for(moving)
 		if part != null and part.situation != "":
-			row = Map3DAnimator.row_of(ctx.repo.map3d_animation, part.situation)
+			row = Map3DAnimator.row_of(Map3DTables.all().animation, part.situation)
 		var action := row.action
 		var clip := Map3DAnimator.clip_named(anim, action)
 		if clip != "":
@@ -211,7 +211,7 @@ func __behind(block: Map3DPiece, k: float) -> Vector2:
 ## The model metres a second his gallop covers.
 func __gallop_m() -> float:
 	var anim := _anim()
-	var clip := Map3DAnimator.clip_named(anim, Map3DAnimator.row_of(ctx.repo.map3d_animation, Map3DSituations.KING_RIDING).action) if anim != null else ""
+	var clip := Map3DAnimator.clip_named(anim, Map3DAnimator.row_of(Map3DTables.all().animation, Map3DSituations.KING_RIDING).action) if anim != null else ""
 	return stride_m / anim.get_animation(clip).length if clip != "" else stride_m
 
 

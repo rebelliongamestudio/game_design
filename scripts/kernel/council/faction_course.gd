@@ -269,9 +269,27 @@ static func __settle_stage(repo: DataRepository, state: GameState, faction: Stri
 ## Whether the story makes `faction` take up arms this month, strong enough or not (FactionRule.forced_tick).
 static func __is_forced(repo: DataRepository, state: GameState, faction: String) -> bool:
 	var rule := repo.factions[faction]
-	return rule.forced_tick > 0 and state.tick >= rule.forced_tick and not __has_risen(state, faction) \
-		and repo.faction_stages[state.factions[faction].stage].rank >= repo.faction_stages[rule.forced_from].rank \
+	return rule.forced_tick > 0 and state.tick >= rule.forced_tick \
+		and (rule.forced_until == 0 or state.tick <= rule.forced_until) and not __has_risen(state, faction) \
+		and __months_past(repo, state.factions[faction], rule.forced_from, state.tick) >= rule.forced_after \
 		and not __waits(repo, state, faction, state.factions[faction].stage)
+
+
+## How many months `f` has stood at `stage` or past it without falling below, -1 where it stands below it now.
+static func __months_past(repo: DataRepository, f: Faction, stage: String, tick: int) -> int:
+	var least := repo.faction_stages[stage].rank
+	var rank := repo.faction_stages[f.stage].rank
+	if rank < least:
+		return -1
+	var since := f.stage_tick
+	for i in range(f.history.size() - 1, -1, -1):
+		since = mini(since, int(f.history[i]["tick"]))
+		if String(f.history[i]["kind"]) != "stage":
+			continue
+		rank -= int(f.history[i]["delta"])
+		if rank < least:
+			break
+	return tick - since
 
 
 ## Whether `faction` has taken up arms before, however that war ended.

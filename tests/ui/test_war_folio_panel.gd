@@ -378,7 +378,7 @@ func _arm_button(arm: String) -> Button:
 
 func test_an_arms_button_wears_its_icon_drawn_in_ink() -> void:
 	panel.open_for(code)
-	var ink: Color = session.kernel.data.war_palette["ink"]
+	var ink: Color = LookTables.all().war_palette["ink"]
 	for b: Button in panel.get_node("%Arms").get_children():
 		assert_not_null(b.icon, "arm %s has its icon" % b.get_meta("arm"))
 		var bytes := b.icon.get_image().get_data()   # every mip level: a small draw shows the lower ones

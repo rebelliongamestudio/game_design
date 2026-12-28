@@ -3,30 +3,25 @@ const SuiteData := preload("res://tests/suite_data.gd")
 ## Map3DHouseApron: the dirt / brick skirt round a house's foot,
 ## its kind from data and its size from the mesh's footprint.
 
-var _repo: DataRepository
-
-
-func before_all() -> void:
-	_repo = SuiteData.repo()
 
 
 func test_kind_follows_the_settlement_group_from_data() -> void:
-	assert_eq(Map3DHouseApron.kind_of("village", _repo), "dirt")
+	assert_eq(Map3DHouseApron.kind_of("village"), "dirt")
 	for g in ["fort", "town", "city", "capital"]:
-		assert_eq(Map3DHouseApron.kind_of(g, _repo), "brick", g)
-	assert_eq(Map3DHouseApron.kind_of("nowhere", _repo), "")
+		assert_eq(Map3DHouseApron.kind_of(g), "brick", g)
+	assert_eq(Map3DHouseApron.kind_of("nowhere"), "")
 
 
 func test_every_kind_a_group_names_has_a_row() -> void:
-	for g: String in _repo.map3d_settlements:
-		assert_true(_repo.map3d_aprons.has(Map3DHouseApron.kind_of(g, _repo)), g)
+	for g: String in Map3DTables.all().settlements:
+		assert_true(Map3DTables.all().aprons.has(Map3DHouseApron.kind_of(g)), g)
 
 
 func test_only_buildings_wear_one() -> void:
-	assert_true(Map3DHouseApron.wears("cottage_a", _repo))
-	assert_true(Map3DHouseApron.wears("palace", _repo))
+	assert_true(Map3DHouseApron.wears("cottage_a"))
+	assert_true(Map3DHouseApron.wears("palace"))
 	for t in ["wall", "wall_tower", "pier", "cog"]:
-		assert_false(Map3DHouseApron.wears(t, _repo), t)
+		assert_false(Map3DHouseApron.wears(t), t)
 
 
 func test_corners_hand_computed() -> void:

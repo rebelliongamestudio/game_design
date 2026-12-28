@@ -100,7 +100,7 @@ func marked_burgs() -> Array:
 	if _marked.is_empty():
 		var out: Array = []
 		for code: String in repo.burgs:
-			if repo.map3d_settlements.has(repo.burgs[code].group):
+			if Map3DTables.all().settlements.has(repo.burgs[code].group):
 				out.append(code)
 		out.sort()
 		# shared, cached: callers read it, never mutate it

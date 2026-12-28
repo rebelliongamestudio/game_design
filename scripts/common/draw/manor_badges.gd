@@ -56,7 +56,7 @@ static func place(repo: DataRepository, manors: Array, with_label: bool) -> Arra
 		m.texture = tex
 		m.glyph = glyph
 		m.rect = whole
-		m.ring = tag_color(repo, tag)
+		m.ring = tag_color(tag)
 		out.append(m)
 	return out
 
@@ -65,15 +65,15 @@ static func place(repo: DataRepository, manors: Array, with_label: bool) -> Arra
 static func draw(ci: CanvasItem, repo: DataRepository, badges: Array) -> void:
 	if badges.is_empty():
 		return
-	var disc := MapPalette.named(repo, "manor_badge")
-	var chip := MapPalette.named(repo, "manor_label_bg")
-	var ink := MapPalette.named(repo, "manor_label_ink")
+	var disc := MapPalette.named("manor_badge")
+	var chip := MapPalette.named("manor_label_bg")
+	var ink := MapPalette.named("manor_label_ink")
 	# The chip's number: its own key (a dark chip with light
 	# figures), the outline ink when a palette has none.
-	var text_ink := MapPalette.named(repo, "manor_label_text") if repo.palette.has("manor_label_text") else ink
+	var text_ink := MapPalette.named("manor_label_text") if LookTables.all().palette.has("manor_label_text") else ink
 	# A good with no art draws its category glyph on the disc: its own key, so a
 	# dark chip never takes the glyph dark with it.
-	var glyph_ink := MapPalette.named(repo, "manor_badge_glyph") if repo.palette.has("manor_badge_glyph") else chip
+	var glyph_ink := MapPalette.named("manor_badge_glyph") if LookTables.all().palette.has("manor_badge_glyph") else chip
 	var ring_w := repo.bal("map_manor_ring_px")
 	var icon_frac := repo.bal("map_manor_icon_frac")
 	var font := UiPalette.body_font()
@@ -100,8 +100,8 @@ static func draw(ci: CanvasItem, repo: DataRepository, badges: Array) -> void:
 
 ## The colour a good's category wears (data/screens/ui/goods_palette.csv) — the badge's
 ## ring, and the manor card's output icons.
-static func tag_color(data: DataRepository, tag: String) -> Color:
-	var hex := String(data.goods_palette.get(tag, ""))
+static func tag_color(tag: String) -> Color:
+	var hex := String(LookTables.all().goods_palette.get(tag, ""))
 	return Color(hex) if hex != "" else UiPalette.TEXT_MUTED
 
 

@@ -9,7 +9,7 @@ func test_a_preview_context_needs_no_game() -> void:
 	assert_not_null(ctx.repo)
 	assert_not_null(ctx.game.state(), "a blank state, not session.kernel.state")
 	assert_false(is_same(ctx.game.state(), session.kernel.state))
-	assert_eq(ctx.qual.q(), Map3DQuality.row(ctx.repo, "high"))
+	assert_eq(ctx.qual.q(), Map3DQuality.row("high"))
 
 
 func test_no_build_means_no_meta_and_a_placeholder() -> void:

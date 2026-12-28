@@ -2,7 +2,6 @@ extends GutTest
 ## The front ranks' blows, the pure part (Map3DDuel): which arms duel, and each pair's hashed turns.
 
 const Fixture := preload("res://tests/map3d/piece_fixture.gd")
-const SuiteData := preload("res://tests/suite_data.gd")
 static var ART := Fixture.art({"duel": "STRIKE:ATTACK;SLASH|BLOCK:BLOCK|HIT:HIT|DEATH:DEATH",
 	"contact": "ATTACK:0.4;SLASH:0.35;BLOCK:0.3;HIT:0.1"})
 
@@ -29,20 +28,19 @@ func test_an_arm_without_its_duel_clips_does_not_duel() -> void:
 
 
 func test_the_installed_infantry_duels_and_falls() -> void:
-	var repo := SuiteData.repo()
 	var root := (load("res://assets/3D/units/infantry/infantry.glb") as PackedScene).instantiate()
 	add_child_autofree(root)
 	var anim := Map3DUnits.find_anim(root)
-	assert_true(Map3DDuel.duels(repo.army_art["infantry"], anim), "every STRIKE / BLOCK / HIT clip installed with its contact")
-	for clip: String in repo.army_art["infantry"].duel["DEATH"]:
+	assert_true(Map3DDuel.duels(LookTables.all().army_art["infantry"], anim), "every STRIKE / BLOCK / HIT clip installed with its contact")
+	for clip: String in LookTables.all().army_art["infantry"].duel["DEATH"]:
 		assert_ne(Map3DAnimator.clip_named(anim, clip), "", "%s is installed: a lost duellist falls" % clip)
-	for clip: String in repo.army_art["infantry"].contact:
-		var share := float(repo.army_art["infantry"].contact[clip])
+	for clip: String in LookTables.all().army_art["infantry"].contact:
+		var share := float(LookTables.all().army_art["infantry"].contact[clip])
 		assert_true(share > 0.0 and share < 1.0, "%s meets inside its clip" % clip)
 	# its steps in, out and up walk the installed MARCH at its measured stride, backing away backwards
 	var march := Map3DAnimator.clip_named(anim, "MARCH")
 	assert_ne(march, "", "the combat walk is installed")
-	assert_gt(repo.army_art["infantry"].stride_m, 0.0, "with its stride, so a step is paced")
+	assert_gt(LookTables.all().army_art["infantry"].stride_m, 0.0, "with its stride, so a step is paced")
 	anim.play(march)
 	anim.seek(0.2, true)
 	anim.speed_scale = -1.0
@@ -120,13 +118,12 @@ func test_timing_names_the_contact() -> void:
 ## A kept answer is the one worked out afresh, and a figure that changes in anything the answer
 ## reads (its row's cells, its height) gets a new one.
 func test_a_pairs_spacing_read_back_is_the_one_worked_out_afresh() -> void:
-	var repo := SuiteData.repo()
 	var figure := func(model: String, h: float, model_h: float, box: Vector2) -> Map3DDuellist:
 		var child := Map3DPiece.new()
 		child.build.height_m = model_h
 		child.build.extent = box
 		var f := Map3DDuellist.new(model)
-		f.art = repo.army_art[model]
+		f.art = LookTables.all().army_art[model]
 		f.h = h
 		f.child = child
 		return f

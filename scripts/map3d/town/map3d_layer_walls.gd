@@ -266,7 +266,7 @@ func __next() -> bool:
 			job.code = code
 			job.carved = carved
 			job.stage = stage
-			var works := Map3DTownWall.works(crown_line(code) if __crowned.has(code) else __of.get(code, []), ctx.repo.map3d_houses[Map3DTownWall.CURTAIN].footprint_m, ctx.height_at)
+			var works := Map3DTownWall.works(crown_line(code) if __crowned.has(code) else __of.get(code, []), Map3DTables.all().houses[Map3DTownWall.CURTAIN].footprint_m, ctx.height_at)
 			works = Map3DTownWall.in_building(works, stage)
 			if works.runs.is_empty():
 				__walls[code] = Wall.new()

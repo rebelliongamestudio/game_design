@@ -178,7 +178,7 @@ static func presenter_of(event: PendingEvent, state: GameState, data: DataReposi
 	var known: StoryEvent = data.events_by_id.get(event.event_id)
 	var category := known.category if known != null else ""
 	for key in [event.event_id, category]:
-		var seat := String(data.event_presenters.get(key, ""))
+		var seat := String(LookTables.all().event_presenters.get(key, ""))
 		var holder := _seat_char(seat, state) if seat != "" else ""
 		if holder != "" and state.characters.has(holder):
 			return holder
