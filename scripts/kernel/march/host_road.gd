@@ -42,16 +42,25 @@ static func of(repo: DataRepository, state: GameState, host: String, foes: Suppl
 	var mind := HostMind.of(state, host)
 	if mind == null or mind.mode == HostMind.MODE_ASSEMBLE or not has_one(repo, state, host):
 		return null
-	var out := HostRoad.new()
-	out.lead = lead_of(repo, state, host)
-	if out.lead == "":
+	var leads_to := lead_of(repo, state, host)
+	if leads_to == "":
 		return null
 	var occ := Occupation.behind(state, host)
-	out.town = occ.town if occ != null else ""
+	var out := along(repo, state, host, occ.town if occ != null else "", MapCoords.metres_to_pack(repo, state.foes[leads_to].at()), foes)
+	if out != null:
+		out.lead = leads_to
+	return out
+
+
+## The road of `host` to the point `to` (PACK px) through the town `taken`, "" for none; null where it has neither a camp nor a
+## town to eat from. It has no `lead`.
+static func along(repo: DataRepository, state: GameState, host: String, taken: String, to: Vector2,
+		foes: SupplyLines.Foes = null) -> HostRoad:
+	var out := HostRoad.new()
+	out.town = taken
 	var from_camp := HostDepots.has_one(repo, state, HostMind.parent_of(state, host))
 	if out.town == "" and not from_camp:
 		return null
-	var to := MapCoords.metres_to_pack(repo, state.foes[out.lead].at())
 	var through := MapManors.burg_px(repo, out.town) if out.town != "" else to
 	if from_camp:
 		out.camp_leg = __leg(repo, state, HostMind.row_of(repo, state, host).start_px, through)

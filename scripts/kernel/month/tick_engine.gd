@@ -328,7 +328,8 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 					day_supply.append_array(SupplyLines.day_step(data, state, __supply)),
 				func() -> void:
 					ArmyStores.eat_day(data, state)
-					EnemyHostMarch.eat_day(data, state),
+					day_ai.append_array(EnemyHostMarch.eat_day(data, state))
+					__keep_host_events(state),
 				func() -> void: ArmyStores.hunger_day(data, state, __supply),
 				func() -> void:
 					day_conduct = ArmyConduct.day_step(data, state, __supply)
@@ -352,6 +353,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 				func() -> void: __bring_defeat(state),
 			], in_parts)
 		"REPORTS":
+			day_ai.append_array(EnemyFood.from_spies(day_couriers) + EnemyFood.note_day(data, state))
 			var host_news := MissiveWriter.host_news(data, state, day_ai)
 			if host_news != null:
 				MissiveLog.add(data, state, host_news)
@@ -664,7 +666,11 @@ func _after_battles(state: GameState) -> void:
 	day_supply.append_array(SupplyLines.day_step(data, state, __supply))
 	# The host eats a day of its month.
 	ArmyStores.eat_day(data, state)
-	EnemyHostMarch.eat_day(data, state)
+	var foes_food := EnemyHostMarch.eat_day(data, state) + EnemyFood.from_spies(day_couriers) + EnemyFood.note_day(data, state)
+	var food_news := MissiveWriter.host_news(data, state, foes_food)
+	if food_news != null:
+		MissiveLog.add(data, state, food_news)
+	day_ai.append_array(foes_food)
 	# A hungry host loses heart every day.
 	ArmyStores.hunger_day(data, state, __supply)
 	# Living off the land and desertion: after the meal, so the warnings below

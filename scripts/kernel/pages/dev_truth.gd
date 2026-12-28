@@ -114,6 +114,10 @@ static func of_host(repo: DataRepository, state: GameState, code: String) -> Arr
 	if mind.target_id != "" and mind.mode in HostMind.TARGETING:
 		out.append(__target(repo, state, host, mind))
 	out.append_array(__waits_for(repo, state, host, mind))
+	if HostDepots.has_one(repo, state, host):
+		out.append(Msg.make("dev.host.food", {"depot": HostDepots.days_left(repo, state, host), "days": HostHunger.days_of(repo, state, host)}))
+	if mind.cut != null:
+		out.append(Msg.make("dev.host.road_cut", {"regiment": mind.cut.by}))
 	out.append_array(__turns_home(repo, state, host, mind))
 	if mind.plunder > 0:
 		out.append(Msg.make("dev.host.plunder", {"gold": Msg.grouped(mind.plunder)}))
@@ -186,8 +190,10 @@ static func __turns_home(repo: DataRepository, state: GameState, host: String, m
 		return out
 	var doctrine := HostMind.doctrine_of(repo, state, host)
 	var morale := {"morale": ArmyStores.mean_morale(repo, state, host), "least": doctrine.retreat_morale}
-	out.append(Msg.make("dev.host.turns_home_disheartened", morale) if mind.mode == HostMind.MODE_HOLD \
-		else Msg.make("dev.host.turns_home", morale.merged({"days": ArmyStores.least_days(repo, state, host),
+	if HostRoad.has_one(repo, state, host):
+		out.append(Msg.make("dev.host.turns_home_starved", morale.merged({"most": int(repo.bal("host_empty_days")), "empty": mind.empty_days})))
+	else:
+		out.append(Msg.make("dev.host.turns_home", morale.merged({"days": ArmyStores.least_days(repo, state, host),
 			"least_days": int(repo.bal("ai_retreat_supply_days"))})))
 	var row := HostMind.row_of(repo, state, host)
 	if doctrine.leave_after_days > 0 and row != null:
