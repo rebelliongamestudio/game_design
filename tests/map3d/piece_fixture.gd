@@ -83,7 +83,7 @@ static func art_error(cells: Dictionary) -> String:
 
 static func __art_line(cells: Dictionary) -> CsvLine:
 	var row := {"piece": "", "stand_deg": "0", "size": "1", "stride_m": "0", "rank_depth": "", "exact_pace": "0", "steps": "",
-		"spacing": "", "crowd_spacing": "", "chains": "", "phase_map": "", "duel": "", "contact": "", "reach": "", "commander_gallops": "",
+		"spacing": "", "crowd_spacing": "", "step_stride_m": "", "chains": "", "phase_map": "", "duel": "", "contact": "", "reach": "", "commander_gallops": "",
 		"pivot": "", "torch": ""}
 	row.merge(cells, true)
 	var line := CsvLine.new("a test's art", PackedStringArray(row.keys()))

@@ -69,7 +69,7 @@ flowchart TB
 | 典籍 | `book_entries`（词条）、`book_figures`（词条里的每个数字读自哪张表的哪一格）、`book_terms`（界面上哪个名词点开哪一条） | `code` / `entry` + `name` / `term` | `BookEntry`、`BookFigure`、`BooksScreen`、`BookTerm`（写法见 `REFERENCE_BOOK.md`） |
 | 地图包注册 | `maps.csv`（1） | `map_id` | `DataRepository.default_pack_id()`、`tools/packs.py` |
 
-`map3d_animation.csv` 决定 3D 地图上的小人在每种情境下播哪个动作：每行是一个情境（`Map3DSituations` 里列出的代码，如 `marching`、`stance_hold`、`volley_loose`）、适用的兵种（`all` 或 `army_art` 的一个 piece）、动作（片段名，或 `army_art` duel 列里的一类片段，如 `HIT`、`DEATH`）、优先级（同时成立时高者胜）和混合时间。某个兵种自己的一行优先于 `all` 那一行：枪兵（`spearman`）在战斗中的守势（守住方阵、连击之间、决斗回合之间、转身结束）是平端长枪的 `STANDBY`，驻防时仍是 `GARRISON`。代码只算出情境，`Map3DAnimator.pick` 查表；`test_map3d_animation_table.gd` 检查表和解析器、模型两边对得上。
+`map3d_animation.csv` 决定 3D 地图上的小人在每种情境下播哪个动作：每行是一个情境（`Map3DSituations` 里列出的代码，如 `marching`、`stance_hold`、`volley_loose`）、适用的兵种（`all` 或 `army_art` 的一个 piece）、动作（片段名，或 `army_art` duel 列里的一类片段，如 `HIT`、`DEATH`）、优先级（同时成立时高者胜）和混合时间。某个兵种自己的一行优先于 `all` 那一行：枪兵（`spearman`）在战斗中的守势（守住方阵、连击之间、决斗回合之间、转身结束）是平端长枪的 `STANDBY`，驻防时仍是 `GARRISON`；他在战斗中走位用平端长枪的 `WALK`，走大路仍是 `MARCH`。战斗中走位的片段不是 `MARCH` 的兵种，在 `army_art.csv` 的 `step_stride_m` 填这个片段自己的步幅（空着就按 `MARCH` 走）。代码只算出情境，`Map3DAnimator.pick` 查表；`test_map3d_animation_table.gd` 检查表和解析器、模型两边对得上。
 
 `data/battle/tactics.csv` 是八个战术（兵种、进攻或坚守、攻防千分比、骑兵要不要对方侧面无人），`tactic_matchups.csv` 是一个战术的攻击对另一个战术值多少；读它们的是 `BattleTactics`。`data/screens/map3d/tactic_places.csv` 是每个战术里十二个兵各站在哪、朝向哪：地图（`Map3DBlock`）和按钮上的小图（`TacticPicture`）读同一张表。
 
