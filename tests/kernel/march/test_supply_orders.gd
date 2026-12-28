@@ -1,5 +1,6 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
+const Play := preload("res://tests/invasion_play.gd")
 ## Supply orders ride by courier.
 
 var repo: DataRepository
@@ -76,14 +77,13 @@ func test_carry_rides_to_the_regiment_and_sets_the_load() -> void:
 	_run_until_no_couriers()
 	assert_eq(ArmyStores.carry_of(repo, s.regiments[code]), 30)
 
-func test_king_in_command_range_sets_supply_load_without_courier_fee() -> void:
+func test_a_unit_in_a_battle_takes_its_supply_load_without_a_courier() -> void:
 	var code := _land()
 	var pos := MapCoords.pack_to_metres(repo, Units.position_of(repo, s, Units.row(repo, code)))
 	Regiment.edit_of(s, code).x_m = pos.x
 	Regiment.edit_of(s, code).y_m = pos.y
 	Regiment.edit_of(s, code).camp_town = ""
-	s.king_state.x_m = pos.x
-	s.king_state.y_m = pos.y
+	Play.in_battle(s, [code])
 	var req := ActionRequest.make("SUPPLY_CARRY_SET", {"regiment": code, "days": 30})
 	assert_eq(actions.validate(req, s), Msg.ok())
 	var before := float(s.metrics["treasury"])
@@ -92,7 +92,7 @@ func test_king_in_command_range_sets_supply_load_without_courier_fee() -> void:
 	assert_true(s.couriers.is_empty())
 	assert_eq(before - float(s.metrics["treasury"]), OrderCost.gold_of(repo, "SUPPLY_CARRY_SET"))
 
-func test_local_column_warrant_starts_the_supply_line_immediately() -> void:
+func test_the_supply_order_of_a_unit_in_a_battle_starts_its_line_at_once() -> void:
 	var code := ""
 	var town := ""
 	var codes: Array = s.regiments.keys()
@@ -101,9 +101,6 @@ func test_local_column_warrant_starts_the_supply_line_immediately() -> void:
 		var reg := Units.row(repo, candidate, s)
 		if reg == null or reg.is_naval:
 			continue
-		var pos := MapCoords.pack_to_metres(repo, Units.position_of(repo, s, reg))
-		s.king_state.x_m = pos.x
-		s.king_state.y_m = pos.y
 		var ahead := SupplyLines.mark_ahead(repo, s, candidate, SupplyLines.eligibility(repo, s, candidate))
 		var towns: Array = ahead.keys()
 		towns.sort()
@@ -115,6 +112,7 @@ func test_local_column_warrant_starts_the_supply_line_immediately() -> void:
 		if town != "":
 			break
 	assert_ne(town, "", "an eligible town lies behind the column")
+	Play.in_battle(s, [code])
 	var req := ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": town,
 		"rate": 1000, "with_column": true})
 	assert_eq(actions.validate(req, s), Msg.ok())
@@ -338,8 +336,6 @@ func test_an_order_for_a_town_that_fell_on_the_way_leaves_the_line_that_works() 
 
 ## The same with the column's own courier: the regiment's receipt says it, and no second letter.
 func test_an_order_with_the_columns_courier_says_it_in_the_receipt() -> void:
-	s.king_state.x_m = 0
-	s.king_state.y_m = 0
 	var of := _ordered_to_another_town(true)
 	assert_eq(s.couriers.size(), 1, "it rides")
 	_falls(of[2])

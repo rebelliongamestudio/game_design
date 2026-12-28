@@ -67,6 +67,12 @@ static func days_for(repo: DataRepository, kind: String, need: int) -> int:
 	return maxi(1, (need + b - 1) / b)
 
 
+## Whether an order to `code` takes no courier: it is a unit of the crown's in a battle, and every order
+## of a battle is the player's, at once.
+static func needs_none(state: GameState, code: String) -> bool:
+	return state.regiments.has(code) and Battle.of(state, code) != null
+
+
 ## Send a courier of `kind` with `order` for regiment `code` — or hand it to
 ## the courier already waiting to ride there (`joinable`). Charges nothing:
 ## the fee is ActionSystem's ledger line, paid only for a new courier.
@@ -88,13 +94,13 @@ static func dispatch_to(repo: DataRepository, state: GameState, kind: String, co
 		waiting = Courier.edit_of(state, waiting.id)
 		waiting.orders.append(order)
 		return waiting
-	return __set_out(repo, state, kind, code, order, KingSystem.origin(repo, state), to_px)
+	return __set_out(repo, state, kind, code, order, RealmRear.of(repo, state), to_px)
 
 
 ## A spy bound for a point: a courier whose target is
 ## the point itself; his road is set once and never re-aimed.
 static func dispatch_spy(repo: DataRepository, state: GameState, to_px: Vector2) -> Courier:
-	return __set_out(repo, state, CourierKind.SPY, "", CourierOrder.new("SPY_SEND"), KingSystem.origin(repo, state), to_px)
+	return __set_out(repo, state, CourierKind.SPY, "", CourierOrder.new("SPY_SEND"), RealmRear.of(repo, state), to_px)
 
 
 ## The spy on his road to the place `to_px` stands in (the same cell, or the very point off any cell),
@@ -111,14 +117,14 @@ static func spy_bound_for(repo: DataRepository, state: GameState, to_px: Vector2
 	return first
 
 
-## A letter of no battle rides from `from_m` to the king's current position. Its route is refreshed at
-## each day-end from the courier's actual current point.
+## A letter of no battle rides from `from_m` to the king in his capital, or in the realm's rear once that
+## is lost (RealmRear): its road is made anew the day the rear moves (aim_anew).
 static func dispatch_letter(repo: DataRepository, state: GameState, letter: Missive, from_m: Vector2i) -> Courier:
 	var order := CourierOrder.Report.new(-1, null, MapManors.field_label(repo, state,
 		letter.subject.code if letter.subject.kind == MapTarget.Kind.BURG else "", from_m))
 	order.letter = letter
 	return __set_out(repo, state, CourierKind.KING_REPORT, "", order,
-		MapCoords.metres_to_pack(repo, from_m), MapCoords.metres_to_pack(repo, KingSystem.position(state)))
+		MapCoords.metres_to_pack(repo, from_m), RealmRear.of(repo, state))
 
 
 ## A new courier with `order`, who leaves `from` today for `to`, pack px.
@@ -174,7 +180,7 @@ static func days_left(repo: DataRepository, state: GameState, c: Courier) -> int
 ## Days a spy sent now would ride to reach `to_px`, the route and today's
 ## weather held (SPY_SEND's refusal past the fuse).
 static func spy_eta_days(repo: DataRepository, state: GameState, to_px: Vector2) -> int:
-	var from := KingSystem.origin(repo, state)
+	var from := RealmRear.of(repo, state)
 	var path := RoadGraph.ride_between(repo, from, to_px)
 	return days_for(repo, CourierKind.SPY, need_along(repo, state, MapCoords.pack_to_metres(repo, from),
 		path, state.absolute_day()))
@@ -187,7 +193,7 @@ static func eta_days(repo: DataRepository, state: GameState, kind: String, code:
 	var reg := Units.row(repo, code, state)
 	if reg == null:
 		return 0
-	var from := KingSystem.origin(repo, state)
+	var from := RealmRear.of(repo, state)
 	var path := RoadGraph.ride_between(repo, from, Units.position_of(repo, state, reg))
 	return days_for(repo, kind, need_along(repo, state, MapCoords.pack_to_metres(repo, from),
 		path, state.absolute_day()))
@@ -196,7 +202,7 @@ static func eta_days(repo: DataRepository, state: GameState, kind: String, code:
 ## Days for a courier sent now to reach `to_px` (a supply town: the supply
 ## orders ride to the town, not the column) — eta_days to a place.
 static func eta_days_to(repo: DataRepository, state: GameState, kind: String, to_px: Vector2) -> int:
-	var from := KingSystem.origin(repo, state)
+	var from := RealmRear.of(repo, state)
 	var path := RoadGraph.ride_between(repo, from, to_px)
 	return days_for(repo, kind, need_along(repo, state, MapCoords.pack_to_metres(repo, from),
 		path, state.absolute_day()))
@@ -214,10 +220,10 @@ static func lost_his_unit(repo: DataRepository, state: GameState, c: Courier) ->
 		or Units.record_or_start(repo, state, c.target) == null)
 
 
-## Turns his road after whomever he rides to: the king, or a column that has moved.
+## Turns his road after whomever he rides to: the king, whose capital may be lost, or a column that has moved.
 static func aim_anew(repo: DataRepository, state: GameState, c: Courier) -> void:
 	if c.is_king_report():
-		var king := KingSystem.position(state)
+		var king := RealmRear.at_m(repo, state)
 		if king != c.aim():
 			c.aim_at(king)
 			c.path = RoadGraph.ride_between(repo, MapCoords.metres_to_pack(repo, c.at()), MapCoords.metres_to_pack(repo, king))

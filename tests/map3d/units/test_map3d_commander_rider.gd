@@ -37,7 +37,7 @@ func _clip(rider: Map3DCommanderRider) -> String:
 	return String(rider._anim.current_animation).get_file()
 
 
-func test_a_commanded_unit_leads_and_the_kings_own_does_not() -> void:
+func test_a_commanded_unit_leads_the_kings_own_too() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
 	var royal := 0
@@ -47,9 +47,7 @@ func test_a_commanded_unit_leads_and_the_kings_own_does_not() -> void:
 		if reg.is_royal:
 			royal += 1
 			assert_true(led, "the fixture's royal unit has its commander in the engine")
-			assert_false(Map3DCommanderRider.leads(reg, state), "the royal piece is the king himself")
-		else:
-			assert_eq(Map3DCommanderRider.leads(reg, state), led, code)
+		assert_eq(Map3DCommanderRider.leads(reg, state), led, code)
 	assert_gt(royal, 0)
 	assert_false(Map3DCommanderRider.leads(Unit.from_row({"regiment_code": "nobody"}), state), "no roster, no commander")
 	assert_false(Map3DCommanderRider.leads(Unit.from_row({"regiment_code": "nobody"}), null), "the editor's preview has no state")
@@ -138,9 +136,7 @@ func test_he_stands_alone_ahead_of_the_first_rank_and_takes_no_place() -> void:
 			continue  # a fleet has no piece
 		var rider := Map3DCommanderRider.of_piece(piece)
 		if reg.is_royal:
-			assert_null(rider, "no commander figure on the king's own unit")
 			seen["royal"] = true
-			continue
 		if UnitRoster.commander_of(state, code) == "":
 			assert_null(rider, code + " has no commander: no figure")
 			seen["leaderless"] = true
@@ -188,11 +184,11 @@ func test_he_stands_alone_ahead_of_the_first_rank_and_takes_no_place() -> void:
 		var cloth := Map3DFigureFront.source_of(mesh.get_surface_override_material(Map3DCommanderFigure.cloth_surface(mesh))) as BaseMaterial3D
 		assert_eq(cloth.albedo_texture, Map3DNationalFlag.texture_for(repo, layer.realm_flags, reg.kingdom_code))
 		assert_not_null(cloth.albedo_texture, "the crown's realm has flag art")
-		# marching: the walk ahead of foot, the gallop ahead of cavalry
+		# marching: the walk ahead of foot, the gallop ahead of horse
 		var arm := String(piece.build.model)
 		piece.clip.action = "MARCH"
 		rider.stand()
-		assert_eq(_clip(rider), "MARCH" if arm == "cavalry" else "MARCH_WALK", arm)
+		assert_eq(_clip(rider), "MARCH" if arm in ["cavalry", "royal"] else "MARCH_WALK", arm)
 		seen[arm] = true
 		# a click on him is a click on his unit: the picker's ray test walks the piece's meshes, his too
 		# (he stands ahead of every man, so a ray straight down on him meets nobody else)

@@ -1,54 +1,11 @@
 class_name ActionValidators
 extends RefCounted
-## The per-kind checks behind ActionSystem.validate: the king's moves, a
+## The per-kind checks behind ActionSystem.validate: a
 ## regiment's march and place, army and battle tasks and their warrants and
 ## replays, formations and stances, supply, laws and manors, and a courier's
 ## fee. Static and pure; each takes the repository first. ActionSystem.validate
 ## and validate_place dispatch to them, and execute reads the warrants and
 ## replays.
-
-static func validate_king_move(data: DataRepository, req: ActionRequest) -> Dictionary:
-	if not req.params.has("x_m") or not req.params.has("y_m"):
-		return Msg.make("order.refused.king_needs_coords")
-	for key: String in ["x_m", "y_m"]:
-		var value: Variant = req.params[key]
-		if not value is int:
-			return Msg.make("order.refused.king_coord_not_whole", {"field": key})
-	var route: Array = req.params.get("route_m", [])
-	if route.size() > int(data.bal("army_march_waypoints_max")) + 1:
-		return Msg.make("order.refused.king_route_too_long")
-	var points: Array = route.duplicate()
-	if points.is_empty() or points.back() != Vector2i(int(req.params["x_m"]), int(req.params["y_m"])):
-		points.append(Vector2i(int(req.params["x_m"]), int(req.params["y_m"])))
-	for p: Variant in points:
-		if not p is Vector2i:
-			return Msg.make("order.refused.king_route_not_whole")
-		var px := MapCoords.metres_to_pack(data, p)
-		if px.x < 0.0 or px.y < 0.0 or px.x >= float(data.map_info.get("width", 0)) \
-				or px.y >= float(data.map_info.get("height", 0)):
-			return Msg.make("order.refused.king_route_off_map")
-	return Msg.ok()
-
-
-static func validate_king_follow(data: DataRepository, req: ActionRequest, state: GameState) -> Dictionary:
-	var code := String(req.params.get("regiment", ""))
-	var reg := Units.row(data, code, state)
-	if reg == null or Units.is_foe(state, code) \
-			or reg.kingdom_code != data.resolve_realm("player_realm"):
-		return Msg.make("order.refused.king_follow_not_friendly")
-	var live_entry: Regiment = state.regiments.get(code)
-	var camp_town := live_entry.camp_town if live_entry != null else reg.camp_town
-	if not state.army_roster.has(code) or camp_town != "":
-		return Msg.make("order.refused.king_follow_not_in_field")
-	if ArmyRoute.base_pace_km(data, reg) <= 0:
-		return Msg.make("order.refused.king_follow_no_troops")
-	return Msg.ok()
-
-
-static func validate_king_safe_departure(data: DataRepository, req: ActionRequest, state: GameState) -> Dictionary:
-	var battle_id := int(req.params.get("battle_id", -1))
-	return Msg.make("order.refused.king_not_at_battle") if not KingSystem.present(data, state, battle_id) else Msg.ok()
-
 
 static func validate_army(data: DataRepository, req: ActionRequest, state: GameState, check_purse := true) -> Dictionary:
 	var code := String(req.params.get("regiment", ""))
@@ -349,7 +306,7 @@ static func validate_supply(data: DataRepository, req: ActionRequest, state: Gam
 	if reg.is_naval:
 		return Msg.make("order.refused.fleet_no_supply", {"regiment": code})
 	var local_ok := (req.action_code == "SUPPLY_CARRY_SET" or (req.action_code == "SUPPLY_POINT_SET"
-		and bool(req.params.get("with_column", false)))) and KingSystem.can_command(data, state, code)
+		and bool(req.params.get("with_column", false)))) and CourierSystem.needs_none(state, code)
 	var ride := OrderCost.gold_of(data, req.action_code) + float(fee_for(data, state, code, local_ok))
 	if Purses.available_gold(state) < ride:
 		return Purses.too_dear(state, ride, Msg.make("order.refused.courier_fee", {"regiment": code}))
@@ -619,7 +576,7 @@ static func validate_manor(data: DataRepository, req: ActionRequest, state: Game
 ## The fee an order for `code` would pay its courier now: none when it would
 ## ride with one already waiting to set out (CourierSystem.joinable).
 static func fee_for(data: DataRepository, state: GameState, code: String, local_ok := true) -> int:
-	if local_ok and KingSystem.can_command(data, state, code):
+	if local_ok and CourierSystem.needs_none(state, code):
 		return 0
 	if CourierSystem.joinable(state, CourierKind.ORDINARY, code) != null:
 		return 0

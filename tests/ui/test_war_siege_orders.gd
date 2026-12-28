@@ -79,6 +79,16 @@ func test_the_cards_and_the_letter_lead_to_the_siege() -> void:
 	assert_signal_emitted_with_parameters(board, "siege_requested", [siege.town])
 
 
+## The order just given goes to the siege's commander, and is there.
+func _comes() -> void:
+	await wait_process_frames(3)
+	session.fixture(func(s: GameState) -> void:
+		assert_false(s.couriers.is_empty(), "a courier has it")
+		while not s.couriers.is_empty():
+			CourierArrivals.deliver(session.kernel.data, s, s.couriers.pop_front()))
+	await wait_process_frames(3)
+
+
 func test_the_figures_are_sent_as_the_division() -> void:
 	panel.open_for(siege.near)
 	_spin("blockade").value = 300
@@ -86,7 +96,7 @@ func test_the_figures_are_sent_as_the_division() -> void:
 	panel.refresh()
 	assert_eq(int(_spin("ladders").value), 200, "kept while it is not sent")
 	(_block().get_node("%Divide") as Button).pressed.emit()
-	await wait_process_frames(3)
+	await _comes()
 	assert_eq(Siege.at_town(session.kernel.state, siege.town).alloc["ladders"], 200)
 	assert_eq(Siege.at_town(session.kernel.state, siege.town).alloc["blockade"], 300)
 
@@ -147,5 +157,5 @@ func test_terms_are_offered_as_the_clauses_stand() -> void:
 	var offer := _block().get_node("%Terms").get_node("%OfferTerms") as Button
 	assert_false(offer.disabled, offer.tooltip_text)
 	offer.pressed.emit()
-	await wait_process_frames(3)
+	await _comes()
 	assert_eq(Siege.at_town(session.kernel.state, siege.town).terms.garrison, SiegeOffer.UNARMED)

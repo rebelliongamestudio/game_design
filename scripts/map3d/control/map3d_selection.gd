@@ -7,9 +7,8 @@ extends RefCounted
 
 ## What is selected now, null when nothing is any more.
 signal object_selected(target: MapTarget)
-## A regiment's order menu, a click on the king, a committed march's end ring.
+## A regiment's order menu, a committed march's end ring.
 signal army_menu_requested(code: String, at: Vector2)
-signal king_menu_requested(at: Vector2)
 signal route_clicked(code: String, at: Vector2)
 ## Where on the pack a left click landed: an order being aimed needs the ground.
 signal ground_clicked(pack_px: Vector2, screen_px: Vector2)
@@ -30,17 +29,16 @@ var qual: Map3DQualityView
 var lines: Map3DLayerLines
 var markers: Map3DLayerSettlements
 ## The order being aimed (a click that ends an aim selects nothing), what a
-## point names, the HUD's counters and stacks, and the king's piece.
+## point names, the HUD's counters and stacks.
 var aim: Map3DAim
 var picker: Map3DPicker
 var hud: Map3DHud
-var king_piece: Map3DKing
 ## What is selected, null for nothing; a regiment with those selected together with it.
 var target: MapTarget
 
 
 func bind(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_game: Map3DGameView, p_lines: Map3DLayerLines, p_markers: Map3DLayerSettlements,
-		p_aim: Map3DAim, p_picker: Map3DPicker, p_hud: Map3DHud, p_king: Map3DKing,
+		p_aim: Map3DAim, p_picker: Map3DPicker, p_hud: Map3DHud,
 		p_qual: Map3DQualityView = null) -> void:
 	ctx = p_ctx
 	cam = p_cam
@@ -51,7 +49,6 @@ func bind(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_game: Map3DGameView, p_
 	aim = p_aim
 	picker = p_picker
 	hud = p_hud
-	king_piece = p_king
 
 
 ## A left click at `pos` (design px): its ground goes out (an aimed order wants
@@ -70,10 +67,6 @@ func select_at(pos: Vector2) -> void:
 func right_click(pos: Vector2) -> bool:
 	var picked := picker.pick_at(pos)
 	if _opens_stack(picked): return true
-	if picked != null and picked.kind == MapTarget.Kind.KING:
-		select(picked)
-		king_menu_requested.emit(pos)
-		return true
 	if picked != null and picked.kind == MapTarget.Kind.REGIMENT:
 		army_menu_requested.emit(picked.code, pos)
 		return true
@@ -89,11 +82,6 @@ func toggle_at(pos: Vector2) -> void: toggle_pick(picker.pick_at(pos))
 
 
 func _opens_stack(picked: MapTarget) -> bool: return hud != null and hud.armies().opens_stack(picked)
-
-
-func _select_king(on: bool) -> void:
-	if king_piece != null:
-		king_piece.selected = on
 
 
 ## A left click. On one of the player's regiments it selects him AND opens
@@ -114,9 +102,6 @@ func click(picked: MapTarget, pos: Vector2) -> void:
 		MapTarget.Kind.REGIMENT:
 			select(picked)
 			army_menu_requested.emit(picked.code, pos)
-		MapTarget.Kind.KING:
-			select(picked)
-			king_menu_requested.emit(pos)
 		_:
 			select(picked)
 
@@ -132,12 +117,11 @@ func select(picked: MapTarget) -> void:
 		__set_target(picked)
 
 
-## Every mark of the selection follows it: the king's glow, the settlement's
+## Every mark of the selection follows it: the settlement's
 ## ring, the land's outline, the pieces' glow; then the card.
 func __set_target(to: MapTarget) -> void:
 	var outlined := __outlined(target) or __outlined(to)
 	target = to
-	_select_king(to != null and to.kind == MapTarget.Kind.KING)
 	_show_ring(to.code if to != null and to.kind == MapTarget.Kind.BURG else "")
 	if outlined and ctx != null:
 		redraw()

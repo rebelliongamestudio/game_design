@@ -33,21 +33,8 @@ func test_hidden_position_and_personnel_do_not_change_task_view() -> void:
 	assert_eq(JSON.stringify(Rows.of(BattlePresentation.task_view(f.repo, restored, f.a))), before,
 		"JSON reload must preserve the same known task view")
 
-func test_locally_observed_personnel_refresh_the_target_menu() -> void:
-	var f := _fixture()
-	f.state.king_state.x_m = int(f.state.foes[f.enemy].x_m)
-	f.state.king_state.y_m = int(f.state.foes[f.enemy].y_m)
-	assert_true(KnownStrength.local_unit(f.repo, f.state, f.enemy))
-	assert_eq(BattlePresentation.task_view(f.repo, f.state, f.a).targets.size(), 1)
-	_remove_fit(f)
-	assert_eq(BattlePresentation.task_view(f.repo, f.state, f.a).targets.size(), 0)
-
 func test_hidden_capture_does_not_change_the_target_menu() -> void:
 	var f := _fixture()
 	var before := JSON.stringify(Rows.of(BattlePresentation.task_view(f.repo, f.state, f.a)))
 	Regiment.edit_of(f.state, f.enemy).tie.captured = true
 	assert_eq(JSON.stringify(Rows.of(BattlePresentation.task_view(f.repo, f.state, f.a))), before)
-	f.state.king_state.x_m = int(f.state.foes[f.enemy].x_m)
-	f.state.king_state.y_m = int(f.state.foes[f.enemy].y_m)
-	assert_eq(BattlePresentation.task_view(f.repo, f.state, f.a).targets.size(), 0,
-		"Direct observation refreshes a captured target")

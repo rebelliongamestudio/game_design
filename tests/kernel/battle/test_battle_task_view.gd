@@ -12,8 +12,6 @@ func _fixture() -> Dictionary:
 	var at := MapCoords.pack_to_metres(repo, Units.position_of(repo, state, Units.row(repo, String(codes[0]), state)))
 	state.battles = [Battle.from_dict({"id": 944, "att": [codes[0], codes[1]], "def": [enemy], "rounds": 0,
 		"town": "", "place_x_m": at.x, "place_y_m": at.y})]
-	state.king_state.x_m = 100000000
-	state.king_state.y_m = 100000000
 	state.metrics.treasury = 100
 	return {"repo": repo, "state": state, "a": String(codes[0]), "b": String(codes[1]),
 		"spare": String(codes[2]), "enemy": enemy}

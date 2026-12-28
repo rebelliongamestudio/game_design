@@ -20,12 +20,9 @@ func before_each() -> void:
 	b = String(codes[1])
 	DevMode.on = false
 	actions = ActionSystem.new(repo)
-	repo.balance["king_command_radius_m"] = 1.0
 	s.metrics["treasury"] = 100
 	var at := _at(a)
-	s.king_state.x_m = at.x
-	s.king_state.y_m = at.y
-	# B stands 50 km from A, beyond the (shrunk) command radius
+	Play.in_battle(s, [a])   # it takes its orders at once; b, 50 km from it, by courier
 	Regiment.edit_of(s, b).x_m = at.x + 50000
 	Regiment.edit_of(s, b).y_m = at.y
 
@@ -54,8 +51,8 @@ func _unit(id: String, code: String) -> ArmyTask.Member:
 
 
 func test_issue_pays_once_local_unit_receives_far_unit_waits_for_its_courier() -> void:
-	assert_true(KingSystem.can_command(repo, s, a))
-	assert_false(KingSystem.can_command(repo, s, b))
+	assert_true(CourierSystem.needs_none(s, a))
+	assert_false(CourierSystem.needs_none(s, b))
 	var req := _req("r1")
 	assert_eq(actions.validate(req, s), Msg.ok())
 	var out := actions.execute(req, s)
@@ -188,8 +185,7 @@ func test_a_lost_courier_leaves_the_unit_pending_with_a_reason() -> void:
 
 
 func test_two_remote_units_pay_a_courier_each_and_the_preview_agrees() -> void:
-	var at := _at(a)
-	Regiment.edit_of(s, a).x_m = at.x + 90000
+	s.battles.clear()
 	var req := _req("r1")
 	var quote := ArmyTasks.preview(repo, s, repo.resolve_realm("player_realm"), req.params)
 	assert_true(quote.is_ok(), str(quote.error))

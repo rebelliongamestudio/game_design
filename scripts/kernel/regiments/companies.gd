@@ -219,10 +219,6 @@ static func __leave(repo: DataRepository, state: GameState, company: String, why
 	BattleTaskSystem.clear(state, code, reason)
 	SupplyLines.retire(state, code)
 	ArmyGroups.leave(repo, state, code, reason)
-	if state.king_state != null and state.king_state.follow_code == code:
-		var king := King.edit_of(state)
-		king.halt()
-		king.follow_code = ""
 	for town: String in state.town_seat.keys():
 		if String(state.town_seat[town]) == code:
 			state.town_seat.erase(town)

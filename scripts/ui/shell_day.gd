@@ -2,7 +2,7 @@ class_name ShellDay
 extends RefCounted
 ## The day as the player meets it: whether time may run, a finished day's news
 ## and letters, the month's close, a work's milestones, the matter waiting on
-## the table, the main story's event that opens by itself, and the king's map kept up with the
+## the table, the main story's event that opens by itself, and the map kept up with the
 ## state. GameShell makes one (`day`); the flow asks it each frame (`bring_story`, `time_may_run`,
 ## `on_day_ended`).
 
@@ -10,9 +10,8 @@ extends RefCounted
 var host: GameShell
 ## The waiting event last named on the news bar ("tick|event_id"): once a month.
 var __announced_event := ""
-## The king's and his couriers' snapshot for the map, made again only when the
-## state moved.
-var __king_bridge := KingMapBridge.new()
+## The camps' snapshot for the map, made again only when the state moved.
+var __camp_bridge := CampMapBridge.new()
 ## Who holds the clock while an event of the main story waits (PlayClock.hold).
 const STORY := "story_event"
 ## The speed the clock ran at as the story stopped it, 0 when it stood.
@@ -128,57 +127,50 @@ func __hold_for_story() -> void:
 		clock.hold(STORY)
 
 
-## The map of the current screen kept up with the state: the king's order menu
-## bound once, the battles' and the king's snapshots handed on when they moved.
-func refresh_king_map() -> void:
+## The map of the current screen kept up with the state: the battles' and the camps' snapshots
+## handed on when they moved.
+func refresh_map() -> void:
 	var screen := host.reign_screen()
 	if host.session.kernel.state == null or screen == null:
 		return
 	var view := screen.map3d_view()
 	if view == null: return
-	if not view.has_meta("king_orders_bound"):
-		var menu := load("res://scenes/panels/king_order_menu.tscn").instantiate() as KingOrderMenu
-		screen.add_child(menu)
-		menu.follow(view, screen.army_orders(),
-			screen.find_child("SpyOrders", true, false) as SpyOrderMenu)
-		screen.king_orders = menu
-		view.set_meta("king_orders_bound", true)
 	if int(view.get_meta("battle_snapshot_revision", -1)) != host.battles.view_revision:
 		var battles := BattlePresentation.map_snapshot(host.session.kernel.data, host.session.kernel.state, host.session.kernel.data.resolve_realm("player_realm"))
 		view.apply_battle_snapshot(battles)
 		host.battles.show_fields(battles.fields)
 		view.set_meta("battle_snapshot_revision", host.battles.view_revision)
-	# A view that has none yet gets the king's at once; it stands meanwhile in the day before.
-	if not view.has_meta("king_snapshot_revision"):
-		__king_step()
+	# A view that has none yet gets the camps' at once; it stands meanwhile in the day before.
+	if not view.has_meta("camp_snapshot_revision"):
+		__camp_step()
 	elif not host.session.clock.settling \
-			and __king_bridge.is_stale(host.session.kernel.state, host.game_settings.dev_mode(), host.session.kernel.revision):
-		FrameShare.soon(host.session.frame_share, __king_work)
+			and __camp_bridge.is_stale(host.session.kernel.state, host.game_settings.dev_mode(), host.session.kernel.revision):
+		FrameShare.soon(host.session.frame_share, __camp_work)
 	else:
-		__show_king(view)
+		__show_camps(view)
 
 
-## The king's snapshot made again for a state that moved: a day's preview, several milliseconds.
-var __king_work := FrameWork.new(FrameWork.For.DAY, __king_step)
+## The camps' snapshot made again for a state that moved.
+var __camp_work := FrameWork.new(FrameWork.For.DAY, __camp_step)
 
 
-func __king_step() -> bool:
+func __camp_step() -> bool:
 	var screen := host.reign_screen()
 	var view: Map3DView = screen.map3d_view() if screen != null else null
 	if view == null or host.session.kernel.state == null:
 		return true
 	if view.context() != null:
-		__king_bridge.sight = view.context().game.sight
-	__king_bridge.make(host.session.kernel.data, host.session.kernel.state, host.game_settings.dev_mode(), host.session.kernel.revision)
-	__show_king(view)
+		__camp_bridge.sight = view.context().game.sight
+	__camp_bridge.make(host.session.kernel.data, host.session.kernel.state, host.game_settings.dev_mode(), host.session.kernel.revision)
+	__show_camps(view)
 	return true
 
 
 ## The snapshot last made on `view`, when it is not that view's already.
-func __show_king(view: Map3DView) -> void:
-	if int(view.get_meta("king_snapshot_revision", -1)) != __king_bridge.revision:
-		view.apply_snapshot(__king_bridge.snapshot())
-		view.set_meta("king_snapshot_revision", __king_bridge.revision)
+func __show_camps(view: Map3DView) -> void:
+	if int(view.get_meta("camp_snapshot_revision", -1)) != __camp_bridge.revision:
+		view.apply_snapshot(__camp_bridge.snapshot())
+		view.set_meta("camp_snapshot_revision", __camp_bridge.revision)
 
 
 ## Time runs on the court or the conversation, on a running clock, with the

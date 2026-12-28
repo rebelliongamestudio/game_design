@@ -28,11 +28,6 @@ const VOLLEY_LOOSE := "volley_loose"
 const ARROW_STRUCK := "arrow_struck"
 ## A figure taken out of its group.
 const FALLEN := "fallen"
-## The king (king).
-const KING_RIDING := "king_riding"
-const KING_COMMANDING := "king_commanding"
-const KING_OBSERVING := "king_observing"
-const KING_STANDING := "king_standing"
 ## A courier (courier).
 const COURIER_GALLOPING := "courier_galloping"
 const COURIER_WAITING := "courier_waiting"
@@ -64,7 +59,7 @@ const FIGURE_RELEASED := "figure_released"
 ## The codes every table needs a row for (a stance's row is optional).
 const REQUIRED := [MARCHING, GARRISONED, STANDBY, FIGURE_STEPPING, FIGURE_HALTED,
 	VOLLEY_LOOSE, ARROW_STRUCK, FALLEN,
-	KING_RIDING, KING_COMMANDING, KING_OBSERVING, KING_STANDING, COURIER_GALLOPING, COURIER_WAITING,
+	COURIER_GALLOPING, COURIER_WAITING,
 	TOWN_CART_GOING, TOWN_CART_STANDING,
 	COMMANDER_GALLOP, COMMANDER_WALK, COMMANDER_FIGHTING, COMMANDER_STANDING,
 	RALLY_CLOSING, LEAVING_FIELD, TURN_WALKING_OFF, TURN_SETTLED,
@@ -98,19 +93,6 @@ static func regiment(walking: bool, order: String, stance: String, battle_action
 ## stride), or held, or too slow to show a step.
 static func figure(walking: bool, rate: float) -> String:
 	return FIGURE_STEPPING if walking and absf(rate) >= 0.05 else FIGURE_HALTED
-
-
-## The king: riding his road, giving an order (`commanding`: his order's clip
-## still has time to run), told to look the land over, or standing.
-static func king(moving: bool, commanding: bool, observing: bool) -> Array:
-	var out: Array = [KING_STANDING]
-	if moving:
-		out.append(KING_RIDING)
-	if commanding:
-		out.append(KING_COMMANDING)
-	if observing:
-		out.append(KING_OBSERVING)
-	return out
 
 
 ## A courier: galloping while he rides on a running clock, else waiting.

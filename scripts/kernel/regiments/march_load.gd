@@ -38,7 +38,7 @@ static func of(repo: DataRepository, state: GameState, code: String, dest_px: Ve
 		return out
 	var use := ArmyStores.supply_use(repo, reg, state)
 	var ride := CourierSystem.eta_days(repo, state, CourierKind.ORDINARY, code) \
-		if CourierSystem.carries_orders(reg) and not KingSystem.can_command(repo, state, code) else 0
+		if CourierSystem.carries_orders(reg) and not CourierSystem.needs_none(state, code) else 0
 	var topped := SupplyLines.home_town(repo, state, code) != ""
 	var held := entry.supplies
 	var all_use := use

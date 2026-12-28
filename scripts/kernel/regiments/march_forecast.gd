@@ -102,7 +102,7 @@ static func arrival_days(repo: DataRepository, state: GameState, code: String, d
 		return 0
 	if ride < 0:
 		ride = CourierSystem.eta_days(repo, state, CourierKind.ORDINARY, code) if CourierSystem.carries_orders(reg) \
-			and not KingSystem.can_command(repo, state, code) else 0
+			and not CourierSystem.needs_none(state, code) else 0
 	var from := from_px if from_px.x >= 0.0 else Units.position_of(repo, state, reg)
 	# the march walked over its own ground and weather, from the day it starts
 	return ride + march_days_between(repo, state, code, from, dest_px,

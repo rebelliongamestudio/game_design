@@ -73,15 +73,6 @@ func _field_lost_to(code: String, columns := 99) -> Dictionary:
 			return {"code": c, "side": "att", "why": "rout"})}
 
 
-func _king_at(at: Vector2i) -> void:
-	s.king_state.x_m = at.x
-	s.king_state.y_m = at.y
-
-
-func _far_from(at: Vector2i) -> Vector2i:
-	return at + Vector2i(int(repo.bal("king_battle_reach_m")) * 4, 0)
-
-
 ## A unit of the crown's that Nora does not lead.
 func _not_noras() -> String:
 	for code: String in Play.land_regiments(repo):
@@ -132,28 +123,17 @@ func test_the_scene_knows_noras_place_and_the_column_that_stayed_home() -> void:
 			assert_eq(_beat(), "war_03" + nora.substr(5, 1) + ("s" if short else ""), "%s, short: %s" % [nora, short])
 
 
-## The king's ride is a journey on the map: to the regiment of his nearest the enemy.
-func test_the_king_rides_to_his_army() -> void:
+## That he rides to his army is the story's: the answer sets its flag and moves nothing on the map.
+func test_the_kings_ride_is_a_flag_of_the_story() -> void:
 	_crossed()
-	var before := KingSystem.position(s)
-	var done := EventEffects.apply("king_rides", s, repo)
-	assert_eq(done.size(), 1)
-	assert_eq(String(done[0]["kind"]), "king_rides")
-	var code := String(done[0]["reason"]["params"]["regiment"])
-	assert_true(HouseMen.is_kings(repo, s, code), code + " takes his orders")
-	assert_ne(s.king_state.travel_state, "stationary")
-	KingSystem.step_day(repo, s)
-	var there := Vector2(Units.at_m(repo, s, code))
-	assert_lt(Vector2(KingSystem.position(s)).distance_to(there), Vector2(before).distance_to(there), "a day nearer")
-
-
-func test_a_king_already_with_a_regiment_stays_with_it() -> void:
-	var code := _not_noras()
-	Play.place(repo, s, code, KingSystem.position(s), ArmySystem.ORDER_STANDBY)
-	Regiment.edit_of(s, code).camp_town = ""
-	assert_true(KingSystem.follow(repo, s, code).is_ok())
-	EventEffects.apply("king_rides", s, repo)
-	assert_eq(s.king_state.follow_code, code)
+	for scene: String in SPEARS:
+		var rides := s.copy()
+		var events := TickEngine.new(repo).events
+		assert_not_null(events.open(scene, rides), scene)
+		var regiments := StateRecord.save_table(rides.regiments)
+		assert_not_null(events.apply_choice("ride", rides), scene)
+		assert_has(rides.event_state.flags, "spears_rode", scene)
+		assert_eq(StateRecord.save_table(rides.regiments), regiments, scene)
 
 
 ## --- when C0-29 comes -----------------------------------------------------------
@@ -262,8 +242,8 @@ func test_the_field_is_whose_it_was() -> void:
 	for who: String in codes:
 		before_each()
 		_crossed()
-		var at := Units.at_m(repo, s, codes[who])
-		_king_at(at if who == "king" else _far_from(at))
+		if who == "king":
+			EventState.edit_of(s).flags.append("spears_rode")
 		if who == "west":
 			EventState.edit_of(s).flags.append("nora_west")
 		_all_home()
@@ -272,7 +252,6 @@ func test_the_field_is_whose_it_was() -> void:
 	assert_ne(hers, "", "Nora leads a regiment")
 	before_each()
 	_crossed()
-	_king_at(_far_from(Units.at_m(repo, s, hers)))
 	_all_home()
 	assert_eq(_beat([_field_lost_to(hers)]), "war_04tn", "her regiment held it")
 	assert_has(s.ai_hosts[main].field_held_by, "char_princess")
@@ -280,15 +259,13 @@ func test_the_field_is_whose_it_was() -> void:
 
 ## A field left by a small part of the host is no defeat of the host, but whoever kept it kept it.
 func test_a_small_field_beats_no_host_and_is_still_whose_it_was() -> void:
-	for king: bool in [true, false]:
+	for hers: bool in [true, false]:
 		before_each()
 		_crossed()
-		var stayed := _not_noras()
-		var at := Units.at_m(repo, s, stayed)
-		_king_at(at if king else _far_from(at))
+		var stayed := _noras() if hers else _not_noras()
 		var end := _field_lost_to(stayed, 1)
 		_all_home()
-		assert_eq(_beat([end]), "war_04tk" if king else "war_04t", "the king there: %s" % king)
+		assert_eq(_beat([end]), "war_04tn" if hers else "war_04t", "Nora there: %s" % hers)
 		assert_false(EnemyAi.beaten(repo, s, RaidHost.ROLE_MAIN))
 
 
@@ -297,7 +274,6 @@ func test_only_who_stayed_held_the_field() -> void:
 	_crossed()
 	var hers := _noras()
 	var stayed := _not_noras()
-	_king_at(_far_from(Units.at_m(repo, s, stayed)))
 	var end := _field_lost_to(stayed)
 	(end["def"] as Array).append(hers)
 	(end["left"] as Array).append({"code": hers, "side": "def", "why": "rout"})

@@ -202,7 +202,7 @@ it began, which finds a field set from outside or without a `touch()`.
 
 **A battle is written down twice.** While it is fought it is a `Battle`; once over it is a
 `BattleRecord`, the truth, never changed after. What a realm is told is a filtered copy
-(`BattleReport.for_realm`), which a rider carries to the king. The screens read the reports he
+(`BattleReport.for_realm`), which the king has the day it is written. The screens read the reports he
 has (`BattlePresentation`), never the kernel's record.
 
 **A purse moves through `Purses` alone** (`purses.gd`): the crown's `treasury`, `strategic` and
@@ -270,7 +270,7 @@ fifth.
    (`phase_cursor`, `substep_index`, `battle_ids`, `battle_index`, `battle_step`,
    `pending_decision`, `consumed_tokens`) and its `journal`. A day that blocks
    on a decision is saved half-done and resumes exactly there, across a save. Phase
-   names and order are part of the save protocol (`protocol_version` 4; 3 is still
+   names and order are part of the save protocol (`protocol_version` 5; 3 and 4 are still
    read); `DayResolution.refusal` says why this build cannot go on with a saved day.
 3. **Receipts** (replay logs): an operation that spends or reserves saves its request
    (or the request's digest) and result under an id. A repeat returns the result; a

@@ -8,7 +8,7 @@ extends RefCounted
 ## - day20: the opening after 20 resolved days.
 ## - battle: a field battle under way (tests/fixtures/battle_scenario.gd).
 ## - paused_day: a day transaction stopped on an encounter decision, saved
-##   mid-day (the setup of test_king_system's encounter-pause test).
+##   mid-day.
 
 const SuiteData := preload("res://tests/suite_data.gd")
 const BattleScenario := preload("res://tests/fixtures/battle_scenario.gd")

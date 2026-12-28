@@ -73,10 +73,9 @@ var _bearing := 0.0  ## and the way it lies from their middle: it goes round the
 var _men: Dictionary[int, Vector2] = {}  ## where his block's men stood when he last did (_stands_of)
 
 
-## Whether a unit's piece gets the figure: a commander is appointed and it is not the king's own
-## unit, whose rider is the king himself.
+## Whether a unit's piece gets the figure: a commander is appointed.
 static func leads(reg: Unit, state: GameState) -> bool:
-	if state == null or reg.is_royal:
+	if state == null:
 		return false
 	return UnitRoster.commander_of(state, reg.regiment_code) != ""
 

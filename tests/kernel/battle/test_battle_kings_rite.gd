@@ -23,7 +23,6 @@ func _field() -> Dictionary:
 		c.attributes.merge({"boldness": 0, "temper": 0, "prestige": 50}, true)
 	for code: String in f.battle.att.units + f.battle.def.units:
 		Regiment.edit_of(s, code).morale = 60
-	King.edit_of(s).stand(Units.at_m(f.repo, s, String(f.battle.def.units[0])) + Vector2i(200000, 0))
 	return f
 
 

@@ -1803,29 +1803,6 @@ msgstr "House {house}"
 msgid "card.house.party"
 msgstr "{Faction}: {character}"
 
-msgid "card.king.on_road"
-msgid_plural "card.king.on_road"
-msgstr[0] "On the road — {n} waypoint ahead."
-msgstr[1] "On the road — {n} waypoints ahead."
-
-msgid "card.king.travel.following"
-msgstr "Following"
-
-msgid "card.king.travel.rendezvous"
-msgstr "Rendezvous"
-
-msgid "card.king.travel.safe_departure"
-msgstr "Safe departure"
-
-msgid "card.king.travel.stationary"
-msgstr "Stationary"
-
-msgid "card.king.travel.travelling"
-msgstr "Travelling"
-
-msgid "card.king.with"
-msgstr "With {who}"
-
 msgid "card.kingdom.capital"
 msgstr "Capital: {town}"
 
@@ -5826,15 +5803,6 @@ msgstr "Send a house's regiments home"
 
 msgid "data.action.house_summon.label"
 msgstr "Summon a house's regiments"
-
-msgid "data.action.king_follow.label"
-msgstr "Join a regiment"
-
-msgid "data.action.king_move.label"
-msgstr "Move the king"
-
-msgid "data.action.king_safe_departure.label"
-msgstr "Withdraw the king safely"
 
 msgid "data.action.law_set.label"
 msgstr "Decree a law"
@@ -11492,10 +11460,10 @@ msgstr "the crown's Marshal writes to a rebel"
 msgid "data.chapter_choice.c0_34m.write.label"
 msgstr "Write back to him"
 
-msgid "data.chapter_choice.c0_34n.king.effects.1"
+msgid "data.chapter_choice.c0_34n.king.effects.0"
 msgstr "he will do it himself"
 
-msgid "data.chapter_choice.c0_34n.king.effects.2"
+msgid "data.chapter_choice.c0_34n.king.effects.1"
 msgstr "the king goes to meet his brother himself"
 
 msgid "data.chapter_choice.c0_34n.king.label"
@@ -13283,19 +13251,19 @@ msgstr "the crown asked an invader for his price"
 msgid "data.chapter_choice.war_03h.parley.label"
 msgstr "Send Envoy Kolev to ask him his price"
 
-msgid "data.chapter_choice.war_03h.ride.effects.2"
+msgid "data.chapter_choice.war_03h.ride.effects.1"
 msgstr "the king rode out to meet the war"
 
-msgid "data.chapter_choice.war_03h.ride.effects.3"
+msgid "data.chapter_choice.war_03h.ride.effects.2"
 msgstr "the king gone from the capital in a war"
 
-msgid "data.chapter_choice.war_03h.ride.effects.4"
+msgid "data.chapter_choice.war_03h.ride.effects.3"
 msgstr "the king with his army"
 
-msgid "data.chapter_choice.war_03h.ride.effects.5"
+msgid "data.chapter_choice.war_03h.ride.effects.4"
 msgstr "left in the chair while her father rides"
 
-msgid "data.chapter_choice.war_03h.ride.effects.6"
+msgid "data.chapter_choice.war_03h.ride.effects.5"
 msgstr "the king gone to the war"
 
 msgid "data.chapter_choice.war_03h.ride.label"
@@ -13349,19 +13317,19 @@ msgstr "the crown asked an invader for his price"
 msgid "data.chapter_choice.war_03hs.parley.label"
 msgstr "Send Envoy Kolev to ask him his price"
 
-msgid "data.chapter_choice.war_03hs.ride.effects.2"
+msgid "data.chapter_choice.war_03hs.ride.effects.1"
 msgstr "the king rode out to meet the war"
 
-msgid "data.chapter_choice.war_03hs.ride.effects.3"
+msgid "data.chapter_choice.war_03hs.ride.effects.2"
 msgstr "the king gone from the capital in a war"
 
-msgid "data.chapter_choice.war_03hs.ride.effects.4"
+msgid "data.chapter_choice.war_03hs.ride.effects.3"
 msgstr "the king with his army"
 
-msgid "data.chapter_choice.war_03hs.ride.effects.5"
+msgid "data.chapter_choice.war_03hs.ride.effects.4"
 msgstr "left in the chair while her father rides"
 
-msgid "data.chapter_choice.war_03hs.ride.effects.6"
+msgid "data.chapter_choice.war_03hs.ride.effects.5"
 msgstr "the king gone to the war"
 
 msgid "data.chapter_choice.war_03hs.ride.label"
@@ -13415,19 +13383,19 @@ msgstr "the crown asked an invader for his price"
 msgid "data.chapter_choice.war_03r.parley.label"
 msgstr "Send Envoy Kolev to ask him his price"
 
-msgid "data.chapter_choice.war_03r.ride.effects.2"
+msgid "data.chapter_choice.war_03r.ride.effects.1"
 msgstr "the king rode out to meet the war"
 
-msgid "data.chapter_choice.war_03r.ride.effects.3"
+msgid "data.chapter_choice.war_03r.ride.effects.2"
 msgstr "the king gone from the capital in a war"
 
-msgid "data.chapter_choice.war_03r.ride.effects.4"
+msgid "data.chapter_choice.war_03r.ride.effects.3"
 msgstr "the king with his army"
 
-msgid "data.chapter_choice.war_03r.ride.effects.5"
+msgid "data.chapter_choice.war_03r.ride.effects.4"
 msgstr "her father in the field with his captains"
 
-msgid "data.chapter_choice.war_03r.ride.effects.6"
+msgid "data.chapter_choice.war_03r.ride.effects.5"
 msgstr "the king gone to the war"
 
 msgid "data.chapter_choice.war_03r.ride.label"
@@ -13481,19 +13449,19 @@ msgstr "the crown asked an invader for his price"
 msgid "data.chapter_choice.war_03rs.parley.label"
 msgstr "Send Envoy Kolev to ask him his price"
 
-msgid "data.chapter_choice.war_03rs.ride.effects.2"
+msgid "data.chapter_choice.war_03rs.ride.effects.1"
 msgstr "the king rode out to meet the war"
 
-msgid "data.chapter_choice.war_03rs.ride.effects.3"
+msgid "data.chapter_choice.war_03rs.ride.effects.2"
 msgstr "the king gone from the capital in a war"
 
-msgid "data.chapter_choice.war_03rs.ride.effects.4"
+msgid "data.chapter_choice.war_03rs.ride.effects.3"
 msgstr "the king with his army"
 
-msgid "data.chapter_choice.war_03rs.ride.effects.5"
+msgid "data.chapter_choice.war_03rs.ride.effects.4"
 msgstr "her father in the field with his captains"
 
-msgid "data.chapter_choice.war_03rs.ride.effects.6"
+msgid "data.chapter_choice.war_03rs.ride.effects.5"
 msgstr "the king gone to the war"
 
 msgid "data.chapter_choice.war_03rs.ride.label"
@@ -13547,19 +13515,19 @@ msgstr "the crown asked an invader for his price"
 msgid "data.chapter_choice.war_03w.parley.label"
 msgstr "Send Envoy Kolev to ask him his price"
 
-msgid "data.chapter_choice.war_03w.ride.effects.2"
+msgid "data.chapter_choice.war_03w.ride.effects.1"
 msgstr "the king rode out to meet the war"
 
-msgid "data.chapter_choice.war_03w.ride.effects.3"
+msgid "data.chapter_choice.war_03w.ride.effects.2"
 msgstr "the king gone from the capital in a war"
 
-msgid "data.chapter_choice.war_03w.ride.effects.4"
+msgid "data.chapter_choice.war_03w.ride.effects.3"
 msgstr "the king with his army"
 
-msgid "data.chapter_choice.war_03w.ride.effects.5"
+msgid "data.chapter_choice.war_03w.ride.effects.4"
 msgstr "her father in the field and her command left to her"
 
-msgid "data.chapter_choice.war_03w.ride.effects.6"
+msgid "data.chapter_choice.war_03w.ride.effects.5"
 msgstr "the king gone to the war"
 
 msgid "data.chapter_choice.war_03w.ride.label"
@@ -13613,19 +13581,19 @@ msgstr "the crown asked an invader for his price"
 msgid "data.chapter_choice.war_03ws.parley.label"
 msgstr "Send Envoy Kolev to ask him his price"
 
-msgid "data.chapter_choice.war_03ws.ride.effects.2"
+msgid "data.chapter_choice.war_03ws.ride.effects.1"
 msgstr "the king rode out to meet the war"
 
-msgid "data.chapter_choice.war_03ws.ride.effects.3"
+msgid "data.chapter_choice.war_03ws.ride.effects.2"
 msgstr "the king gone from the capital in a war"
 
-msgid "data.chapter_choice.war_03ws.ride.effects.4"
+msgid "data.chapter_choice.war_03ws.ride.effects.3"
 msgstr "the king with his army"
 
-msgid "data.chapter_choice.war_03ws.ride.effects.5"
+msgid "data.chapter_choice.war_03ws.ride.effects.4"
 msgstr "her father in the field and her command left to her"
 
-msgid "data.chapter_choice.war_03ws.ride.effects.6"
+msgid "data.chapter_choice.war_03ws.ride.effects.5"
 msgstr "the king gone to the war"
 
 msgid "data.chapter_choice.war_03ws.ride.label"
@@ -17223,12 +17191,6 @@ msgstr "the chancery's letters of appointment"
 
 msgid "data.order_cost.guard_adjust.cost.0"
 msgstr "the guard's wages"
-
-msgid "data.order_cost.king_follow.cost.0"
-msgstr "the king's road provisions"
-
-msgid "data.order_cost.king_move.cost.0"
-msgstr "the king's road provisions"
 
 msgid "data.order_cost.law_set.cost.0"
 msgstr "the chancery drafts the decree"
@@ -23946,42 +23908,6 @@ msgstr "The Spymaster is still looking into {character}, and takes one person at
 msgid "order.refused.is_fed"
 msgstr "{regiment} has a town that feeds it, or an order for one on its way."
 
-msgid "order.refused.king_coord_not_whole"
-msgstr "{field} must be a whole metre coordinate"
-
-msgid "order.refused.king_follow_no_troops"
-msgstr "A regiment without troops cannot be followed"
-
-msgid "order.refused.king_follow_not_friendly"
-msgstr "The king can only follow a friendly regiment"
-
-msgid "order.refused.king_follow_not_in_field"
-msgstr "The king can only follow a regiment in the field"
-
-msgid "order.refused.king_needs_coords"
-msgstr "KING_MOVE needs whole metre x_m and y_m coordinates"
-
-msgid "order.refused.king_no_destination"
-msgstr "The king needs a destination."
-
-msgid "order.refused.king_no_reason"
-msgstr "A reason is required for the king's journey."
-
-msgid "order.refused.king_no_refuge"
-msgstr "No reachable safe refuge can be found from this battle."
-
-msgid "order.refused.king_not_at_battle"
-msgstr "The king is not present at that battle"
-
-msgid "order.refused.king_route_not_whole"
-msgstr "King route points must be whole metre coordinates"
-
-msgid "order.refused.king_route_off_map"
-msgstr "The king's route leaves the map"
-
-msgid "order.refused.king_route_too_long"
-msgstr "The king's route has too many waypoints"
-
 msgid "order.refused.law_bad_value"
 msgstr "{value} is not a value of {law_label}"
 
@@ -25387,24 +25313,6 @@ msgstr[1] "{n} regiments of House {house}'s march home"
 msgid "outcome.inquiry.begun"
 msgstr "the Spymaster looks into {character}, and will write by {day}"
 
-msgid "outcome.king.journey"
-msgstr "the king begins a journey from his present position"
-
-msgid "outcome.king.leaves_town"
-msgstr "the king leaves {town}, which opens its gates to the enemy"
-
-msgid "outcome.king.movement_order"
-msgstr "the king's movement order"
-
-msgid "outcome.king.rides_to_join"
-msgstr "the king rides to join {regiment}"
-
-msgid "outcome.king.withdraws"
-msgstr "the king withdraws safely; the battle continues unchanged"
-
-msgid "outcome.king.withdraws_from_battle"
-msgstr "the king withdraws safely from battle"
-
 #. {thing}: the name of what was chosen (The Bombard)
 msgid "outcome.learning.begun"
 msgstr "{thing}: mastered in {days} days"
@@ -26384,9 +26292,6 @@ msgstr "Standing"
 msgid "ui.info.street_preacher"
 msgstr "Street preacher"
 
-msgid "ui.king.title"
-msgstr "The king"
-
 msgid "ui.launch.no_data"
 msgstr "The game cannot start: its data is missing or damaged.\n\n{why}\n\nInstalling it again may help."
 
@@ -26747,33 +26652,6 @@ msgid "ui.map.days"
 msgid_plural "ui.map.days"
 msgstr[0] "{n} day"
 msgstr[1] "{n} days"
-
-msgid "ui.map.king.cancel"
-msgstr "Cancel"
-
-msgid "ui.map.king.confirm"
-msgstr "Confirm · {gold} gold"
-
-msgid "ui.map.king.follow"
-msgstr "Follow {who} · {gold} gold"
-
-msgid "ui.map.king.issue_orders"
-msgstr "Issue regiment orders…"
-
-msgid "ui.map.king.leave"
-msgstr "Leave regiment · {gold} gold"
-
-msgid "ui.map.king.observe"
-msgstr "Observe"
-
-msgid "ui.map.king.pause_to_choose"
-msgstr "Pause the clock to choose a destination."
-
-msgid "ui.map.king.safe_departure"
-msgstr "Safe departure · {gold} gold"
-
-msgid "ui.map.king.travel"
-msgstr "Travel… · {gold} gold"
 
 msgid "ui.map.legend"
 msgstr "Legend"

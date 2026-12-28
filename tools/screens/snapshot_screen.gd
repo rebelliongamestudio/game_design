@@ -242,7 +242,7 @@ var _march3d := Vector2(-1, -1)
 ## --summoned: every house regiment serves the king from the first day, so that he may order them all.
 var _summoned := false
 ## --purses TREASURY,OWN[,OWED]: the crown's gold, the king's own, and the pay owed to each regiment. --refused
-## news|page: the king is told to ride and the treasury cannot pay it, said in the news as his menu says it; `page`
+## news|page: a regiment is told to march and the treasury cannot pay the courier, said in the news; `page`
 ## then presses the news bar's way to his own gold. --town open: the crown's first town without a wall.
 ## --score AXIS=N: the realm's score on AXIS (renaissance, chivalry) stands at N. --learnt CODE: that thing
 ## (data/realm/learning.csv) is mastered on the first day played.
@@ -1507,8 +1507,10 @@ func _process(_delta: float) -> void:
 			and _root.current_screen.map3d_view() != null:
 		_march3d_step(_frames - _march_at)
 	if _root != null and _refused != "" and _frames == 8:
-		var at := KingSystem.position(session.kernel.state)
-		var told: OrderOutcome = session.run(&"try_execute", [ActionRequest.make("KING_MOVE", {"x_m": at.x, "y_m": at.y, "route_m": [at]})])
+		var code: String = session.kernel.state.regiments.keys().filter(func(c: String) -> bool:
+			return HouseMen.is_kings(session.kernel.data, session.kernel.state, c) and Units.can_fight(session.kernel.data, session.kernel.state, c))[0]
+		var at := MapCoords.metres_to_pack(session.kernel.data, session.kernel.state.regiments[code].at()) + Vector2(20, 0)
+		var told: OrderOutcome = session.run(&"try_execute", [ActionRequest.make("ARMY_MARCH", {"regiment": code, "x": at.x, "y": at.y})])
 		session.publish_news(told.error)
 	if _root != null and _refused == "page" and _frames == 12:
 		_root.news_ticker().give_button().pressed.emit()
@@ -1656,7 +1658,7 @@ func _lay_town_carts() -> void:
 ## regiment that has one, then the kernel's own day step (which breaks it).
 func _lay_supply_front() -> void:
 	var repo := session.kernel.data
-	var rear := KingSystem.rear(repo, session.kernel.state)
+	var rear := RealmRear.of(repo, session.kernel.state)
 	var towns: Array = TownStores.realm_towns(repo, session.kernel.state)
 	towns.sort()
 	for r: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), session.kernel.state):

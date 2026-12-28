@@ -4,7 +4,7 @@ The game's UI is layer 4, the flow (`scripts/app/`), and layer 3, the game UI (`
 
 ## The rule
 
-1. **The UI reads the kernel through a session and writes it only by orders.** A node finds its `Session` in the scene tree (`Session.of`, in `_enter_tree`). It reads the kernel's state and asks through the session (`ask`, `run`). A change is a command on the kernel's queue (`send`, `run`; an order is an `ActionRequest`). How the queues work is in `KERNEL_INTERFACE.md` §3. A UI node holds no game fact of its own: it reads the state, and reads it again when the session says the kernel moved (`session.on(&"revision", …)`). A copy made only to show something (`KingMapBridge`'s prediction of the king's day) is never written back.
+1. **The UI reads the kernel through a session and writes it only by orders.** A node finds its `Session` in the scene tree (`Session.of`, in `_enter_tree`). It reads the kernel's state and asks through the session (`ask`, `run`). A change is a command on the kernel's queue (`send`, `run`; an order is an `ActionRequest`). How the queues work is in `KERNEL_INTERFACE.md` §3. A UI node holds no game fact of its own: it reads the state, and reads it again when the session says the kernel moved (`session.on(&"revision", …)`). A copy made only to show something (the camps `CampMapBridge` copies for the map) is never written back.
 2. **Views draw and signal; screens decide.** A display module reads no session and names no screen. Its screen hands it what to draw:
    - the 3D map: `Map3DView.feed`, wired by `MapScreen`;
    - the war room: `WarRoomView.bind`, by `WarRoomScreen`;
@@ -45,7 +45,7 @@ Each is placed with its rule for a screen switch (`place_overlay`, or `set_switc
 - the hovered country (`CountryPanel`);
 - the regiments' order menu (`ArmyOrderMenu`).
 
-The king's order menu (`KingOrderMenu`, with the spies' `SpyOrderMenu`) follows the same view; `ShellDay` adds it to the screen. The LEDGER has its own order menu (`LedgerOrderMenu`).
+The spies' order menu (`SpyOrderMenu`) follows the same view. The LEDGER has its own order menu (`LedgerOrderMenu`).
 
 **Escape** goes to whatever stands nearest the player. A window that can be shut answers it as its Close does, in its own `_unhandled_input`, which runs before the flow's. With no window over the map (`GameShell.is_under_window`) the flow asks the reign screen to give up one thing (`ReignScreen.step_back`: an aimed order, an open stack, the regiments chosen), and only when there is none does it open the pause menu. An order menu is a `PopupMenu`, a window with keys of its own: shut, it hears none, so it answers through `step_back`.
 

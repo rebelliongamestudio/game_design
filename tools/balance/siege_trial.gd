@@ -2,14 +2,14 @@ extends SceneTree
 ## The king's own siege of an enemy town, played by orders alone from the spy to the fall, to weigh how
 ## long a siege lasts, how long an army can sit before a town and how often the enemy relieves it (#1336):
 ##   Godot --headless --path . -s tools/balance/siege_trial.gd [-- --seeds 1,2,3 --from 110
-##       --plans hunger,ladders,engines,guns,mine --works walls --nth 1,2 --army 6 --odds 50 --days 40 --king rides|stays --feed all|letters --terms armed|unarmed|captive[:respite]
+##       --plans hunger,ladders,engines,guns,mine --works walls --nth 1,2 --army 6 --odds 50 --days 40 --feed all|letters --terms armed|unarmed|captive[:respite]
 ##       --set key=value,key=value --relief main=3000,raider=1500 --learned bombard --out FILE --saves DIR --trace --twin 20]
 ##
 ## The realm lives to the day `--from` with no order but the cheapest answer to each event, once a seed;
 ## every plan starts from that day (`--saves` keeps it in DIR for other runs). Then the king sends a spy to the
 ## nearest enemy town of `--works`, or the `--nth` nearest, and another spy when none has written; orders the
-## `--army` strongest of his own regiments to besiege it, for `guns` those with guns before all others, and
-## rides with the first of them; feeds every regiment that has under LOW_DAYS of food from the town the marshal
+## `--army` strongest of his own regiments to besiege it, for `guns` those with guns before all others;
+## feeds every regiment that has under LOW_DAYS of food from the town the marshal
 ## would name (`--feed letters`: only takes what his letters offer); divides the men as the plan
 ## says (PLANS) as soon as the siege opens and again when a tenth of them has come or gone or a work is done;
 ## offers the town the terms of `--terms` whenever he may; and orders the storm when the town can be stormed and his commander gives him `--odds` in a hundred. Every
@@ -228,7 +228,7 @@ func __learn_of_a_town(nth: int) -> bool:
 func __nearest_town(nth: int) -> String:
 	var wanted := __arg("--works", "walls")
 	var player := __repo.resolve_realm("player_realm")
-	var from := Vector2i(__state().king_state.x_m, __state().king_state.y_m)
+	var from := RealmRear.at_m(__repo, __state())
 	var towns := __repo.burgs.keys().filter(func(town: String) -> bool:
 		return TownWalls.works_of(__repo, __state(), town) == wanted and ArmySieges.can_besiege(__repo, __state(), player, town))
 	var ranked := towns.map(func(town: String) -> Array: return [MapCoords.dist2(from, MapManors.town_point_m(__repo, town)), town])
@@ -280,23 +280,11 @@ func __strongest(most: int, guns: bool) -> Array:
 ## it stopped or the siege is over.
 func __goes_on() -> bool:
 	__feed()
-	__ride()
 	var fought := __state().battle_records.size()
 	__out["error"] = __day()
 	if __out["error"] != "":
 		return false
 	return __look(__state().battle_records.slice(fought))
-
-
-## The king joins the first of the army that is out of its town, unless he stays at home.
-func __ride() -> void:
-	if __arg("--king", "rides") != "rides" or __state().king_state.follow_code in __codes:
-		return
-	for code: String in __codes:
-		var ride := ActionRequest.make("KING_FOLLOW", {"regiment": code})
-		if Msg.is_ok(__king.kernel.engine.actions.validate(ride, __state())):
-			__order(ride)
-			return
 
 
 ## The orders for the army's supply: what the marshal would offer each regiment that is low, or only what
