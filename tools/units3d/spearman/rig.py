@@ -40,26 +40,36 @@ ARMPIT_PATCH = 8                           # corners of the flat patch over a sm
 ARMPIT_BEHIND, ARMPIT_UNDER = 0.005, 0.003  # a lid's edge: metres behind the rim, metres under the part's surface
 ARMPIT_UV = (0.20642, 0.61804, 0.0090)     # an even patch of dyed wool in the body's maps: u, v, radius
 # A sleeve's head lies under the cuirass. From SLEEVE[0] metres off the midline inward it follows the trunk in the
-# shares SLEEVE_TRUNK, so it stays under the plate when the arm moves; out to SLEEVE[1] it eases into the arm's bones.
+# shares SLEEVE_TRUNK, the cuirass's own, so it stays under the plate when the arm and the collar bone move; out to
+# SLEEVE[1] it eases into the arm's bones. The short sleeve of wool ends at the elbow and belongs to the upper arm:
+# what the bind gave the forearm's bones (SLEEVE_FORE) of it goes to SLEEVE_UPPER, so a bent elbow drags no corner
+# of the cuff up with the forearm.
 SLEEVE = (0.165, 0.30)
-SLEEVE_TRUNK = {"spine_02.x": 0.7, "shoulder": 0.3}
+SLEEVE_TRUNK = {"spine_02.x": 1.0}
 SLEEVE_ARM = ("c_arm_twist_offset", "arm_stretch", "forearm_stretch", "forearm_twist")
+SLEEVE_FORE, SLEEVE_UPPER = ("forearm_stretch", "forearm_twist", "hand"), "arm_stretch"
 # The skirt is the coat under SKIRT_TOP (metres over the ground). Its outer cloth looks away from the upright
 # through SKIRT_AXIS (x, y). Each side of it follows its own thigh: what the bind gave the other thigh goes to its
 # own from SKIRT_SIDE metres off the midline outward, and is shared evenly on the midline, so a thigh that rises
 # lifts the cloth over it; and from SKIRT_HIP[0] down to SKIRT_HIP[1] (metres over the ground) the trunk keeps less
 # of the cloth, down to the share SKIRT_HIP[2] of what the bind gave it, the thighs taking the rest, so a knee that
-# comes up to the chest carries the cloth and does not come through it. The two edges of the slit at its front, within SLIT metres of the midline and under
+# comes up to the chest carries the cloth and does not come through it. Between the thighs the front of the skirt
+# hangs from the hips: on the midline, at the hem, the thighs give SKIRT_HANG[0] of their share back to the trunk,
+# and nothing from SKIRT_HANG[1] metres off the midline outward, so in a crouch the cloth falls between the knees
+# and one does not look under it. The two edges of the slit at its front, within SLIT metres of the midline and under
 # SLIT_TOP, share both thighs alike, so the slit stays shut. What the skirt covers moves as its outer cloth does: its
 # lining, the mail hem, and the hose from LEG_UNDER[0] up, wholly from LEG_UNDER[1].
 SKIRT_TOP, SKIRT_AXIS, SKIRT_OUT = 1.00, (0.0, 0.005), 0.15
 SKIRT_SIDE = 0.10
 SKIRT_HIP = (0.93, 0.80, 0.3)
+SKIRT_HANG = (0.7, 0.11)
+HIPS = "root.x"
 SLIT, SLIT_TOP = 0.05, 0.97
 LEG_UNDER = (0.72, 0.80)
 LINING_UV = 0.8                            # the lining's share of the wool patch (ARMPIT_UV)
 WOOL = (0.12, 2.0)                         # a texel of the base map is dyed wool: its red over this, and over this many times its green
 PATCH_UNDER = 0.88                         # metres over the ground under which the outer cloth is looked over: clear of the belt's shade
+HEM_WOOL = 0.745                           # metres over the ground from which the mail hem's faces, behind the cloth's edge, are drawn as wool
 HOSE_WOOL = 0.74                           # metres over the ground from which the hose, behind the hem, is drawn as the lining
 RIM = (0.75, 0.40)                         # the cuirass's share of the first and the second ring of cloth round its steel
 
@@ -264,6 +274,26 @@ def _steel(me, part):
             u, v = uv[lp.index].uv
             votes.setdefault(lp.vertex_index, []).append(metal[min(size - 1, int(v * size)), min(size - 1, int(u * size))])
     return [i for i, m in votes.items() if np.mean(m) > .5 and me.vertices[i].co.z > 0.97]
+
+
+def _wool(img="body_base.png"):
+    """Where the base map is dyed wool (WOOL): rows of texels, row 0 at v = 0."""
+    img = bpy.data.images[img]
+    px = np.empty(img.size[0] * img.size[1] * 4, np.float32)
+    img.pixels.foreach_get(px)
+    px = px.reshape(img.size[1], img.size[0], 4)
+    return (px[..., 0] > WOOL[0]) & (px[..., 0] > WOOL[1] * px[..., 1])
+
+
+def _woolly(me, part, names):
+    """The vertices of these parts most of whose texels are dyed wool."""
+    wool, uv, votes = _wool(), me.uv_layers[0].data, {}
+    size = wool.shape[0]
+    for lp in me.loops:
+        if PARTS[part[lp.vertex_index]] in names:
+            u, v = uv[lp.index].uv
+            votes.setdefault(lp.vertex_index, []).append(wool[min(size - 1, int(v * size)), min(size - 1, int(u * size))])
+    return [i for i, m in votes.items() if np.mean(m) > .5]
 
 
 def sockets():
@@ -487,7 +517,16 @@ def sleeves():
         trunk = {(n if n.endswith(".x") else n + side): w for n, w in SLEEVE_TRUNK.items()}
         _set(body, i, _shares([_mixed(trunk, arm, t)]))
         done += 1
-    return done
+    weights, cuff = _weights(body, _deform()), 0
+    for i in _woolly(me, part, ("arm_l", "arm_r")):
+        side = ".l" if me.vertices[i].co.x > 0 else ".r"
+        fore = sum(w for n, w in weights[i].items() if n in [b + side for b in SLEEVE_FORE])
+        if fore > 1e-4:
+            kept = {n: w for n, w in weights[i].items() if n not in [b + side for b in SLEEVE_FORE]}
+            kept[SLEEVE_UPPER + side] = kept.get(SLEEVE_UPPER + side, 0) + fore
+            _set(body, i, kept)
+            cuff += 1
+    return done, cuff
 
 
 def _skirt_cloth(me, part):
@@ -515,7 +554,7 @@ def _dyed(me, p, wool):
 def skirt():
     """The slit at the skirt's front stays shut, and what the skirt covers moves with it, so no thigh comes
     through the cloth (SKIRT_*, SLIT, LEG_UNDER). What shows when the skirt is lifted is drawn as wool, from the
-    patch of the armpits' lids: the lining, the hose behind the hem (HOSE_WOOL), and any face of the outer cloth
+    patch of the armpits' lids: the lining, the hose and the hem's mail behind the cloth's edge (HOSE_WOOL, HEM_WOOL), and any face of the outer cloth
     whose own texels are not dyed wool (WOOL, PATCH_UNDER)."""
     body = _body()
     me = body.data
@@ -544,6 +583,13 @@ def skirt():
         if legs < 1e-4:
             sided["thigh_twist" + mine], legs = 1e-4, 1e-4
         sided = {n: (w * (1 + given / legs) if n[-2:] in (".l", ".r") else w * (1 - given / max(trunk, 1e-6))) for n, w in sided.items()}
+        near = min(1.0, abs(co.x) / SKIRT_HANG[1])
+        front = min(1.0, max(0.0, (SKIRT_AXIS[1] - co.y - 0.02) / 0.06))
+        hang = SKIRT_HANG[0] * (1 - near * near * (3 - 2 * near)) * low * front
+        if hang > 0:
+            back = sum(w for n, w in sided.items() if n[-2:] in (".l", ".r")) * hang
+            sided = {n: (w * (1 - hang) if n[-2:] in (".l", ".r") else w) for n, w in sided.items()}
+            sided[HIPS] = sided.get(HIPS, 0) + back
         weights[i] = _shares([{n: w for n, w in sided.items() if w > 1e-4}])
         _set(body, i, weights[i])
     first = {i: dict(weights[i]) for i in outer}
@@ -579,16 +625,14 @@ def skirt():
     inside, uv = set(lining), me.uv_layers[0].data
     face = np.zeros(len(me.polygons), int)
     me.attributes["part"].data.foreach_get("value", face)
-    img = bpy.data.images["body_base.png"]
-    px = np.empty(img.size[0] * img.size[1] * 4, np.float32)
-    img.pixels.foreach_get(px)
-    px = px.reshape(img.size[1], img.size[0], 4)                 # row 0 is v = 0
-    wool = (px[..., 0] > WOOL[0]) & (px[..., 0] > WOOL[1] * px[..., 1])
-    done.update(lined=0, patched=0, hose_lined=0)
+    wool = _wool()
+    done.update(lined=0, patched=0, hose_lined=0, hem_lined=0)
     for p in me.polygons:
         low = min(me.vertices[i].co.z for i in p.vertices)
         if face[p.index] in (PARTS.index("leg_r"), PARTS.index("leg_l")):
             kind = "hose_lined" if low > HOSE_WOOL else None
+        elif face[p.index] == PARTS.index("hem"):
+            kind = "hem_lined" if p.center.z > HEM_WOOL else None
         elif face[p.index] != PARTS.index("coat"):
             kind = None
         elif all(i in inside for i in p.vertices):
