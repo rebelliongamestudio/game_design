@@ -266,5 +266,6 @@ func test_the_opening_news_of_many_hazards_ends_in_one_line_for_the_rest() -> vo
 	var news := Hazards.opening_news(repo, state)
 	assert_eq(news.size(), most)
 	assert_eq(String(news[0]["params"]["hazard"]), "Raiders", "the worst first")
+	assert_eq(Words.text(repo, state, news[0]), "Trouble on your land: the Raiders.", "it was there before the reign")
 	assert_eq(news[-1]["key"], "hazard.news.more")
 	assert_eq(int(news[-1]["params"]["places"]), there.size() - (most - 1))

@@ -14,7 +14,7 @@ func _a_month_with_two_matters() -> Array[String]:
 	session.run(&"start_campaign", [42])
 	session.fixture(func(s: GameState) -> void:
 		s.metrics["church_opinion"] = 30.0
-		s.metrics["army_quality"] = 40.0)
+		s.metrics["legitimacy"] = 30.0)
 	session.run(&"next_tick")
 	if session.kernel.state.pending_event != null:
 		session.run(&"apply_event_choice", [session.kernel.state.pending_event.choices[0].choice_id])

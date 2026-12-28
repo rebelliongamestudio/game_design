@@ -30,8 +30,10 @@ func __door(retry: Callable) -> bool:
 	return true
 
 
-## Puts every tool but `keep` away, and the info screen.
-func __step_aside_for(keep: Node) -> void:
+## Puts every tool but `keep` (null for none) away, and the info screen. True when THE BOOKS lay over `keep`, opened
+## from a name on it (open_book): its tab then brings it back instead of shutting it.
+func __step_aside_for(keep: Control) -> bool:
+	var uncovered := keep != null and keep != host.books_screen() and keep.visible and host.books_screen().visible
 	if keep != host.missive_screen():
 		host.missive_screen().visible = false
 	shut_pages(keep)
@@ -40,6 +42,7 @@ func __step_aside_for(keep: Node) -> void:
 		host.ledger_screen().close()
 	if keep != host.war_room_screen():
 		host.war_room_screen().close()
+	return uncovered
 
 
 ## LEDGER: the realm's ontology,
@@ -213,7 +216,8 @@ func on_ledger_host() -> void:
 func toggle_missives() -> void:
 	if not __door(toggle_missives):
 		return
-	__step_aside_for(host.missive_screen())
+	if __step_aside_for(host.missive_screen()):
+		return   # only uncovered: the letter that was being read is still on the desk
 	if host.missive_screen().visible:
 		host.missive_screen().visible = false
 	else:
@@ -307,15 +311,28 @@ func open_learning() -> void:
 
 
 func toggle_books() -> void:
+	if host.books_screen().visible:   # what it was opened over (open_book) stays
+		host.books_screen().close()
+		return
 	__toggle_page(host.books_screen())
+
+
+## THE BOOKS at `entry`, for a name on a screen was clicked (Session.book_requested). They lie over
+## what is open, which stays as it is and is there again when they close.
+func open_book(entry: String) -> void:
+	if host.state == GameShell.State.MENU:
+		return
+	host.books_screen().show_entry(entry)
+	host.books_screen().open()
+	host.raise_books_over_windows()
 
 
 ## Opens or shuts `page` as MISSIVE is; the other tools step aside.
 func __toggle_page(page: MapPage) -> void:
 	if not __door(__toggle_page.bind(page)):
 		return
-	__step_aside_for(page)
-	if page.visible:
+	var uncovered := __step_aside_for(page)
+	if page.visible and not uncovered:
 		page.close()
 	else:
 		page.open()

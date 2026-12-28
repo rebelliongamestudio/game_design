@@ -58,6 +58,7 @@ func setup(law_id: String, titled: bool, gapped := false) -> void:
 	var repo := session.kernel.data
 	var d := LawSystem.def(repo, law_id)
 	%Label.text = Words.law_label(repo, law_id)
+	BookTerm.mark(%Label, session, "law:" + law_id)
 	var group := d.group
 	%GroupTitle.visible = titled and group != ""
 	%GroupGap.visible = titled and gapped and group != ""

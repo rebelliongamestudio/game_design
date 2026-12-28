@@ -93,10 +93,7 @@ func __bring_up(code: String) -> void:
 
 ## The entry `code`, or null.
 func entry_of(code: String) -> BookEntry:
-	for entry in session.kernel.data.book_entries:
-		if entry.code == code:
-			return entry
-	return null
+	return BookEntry.by_code(session.kernel.data, code)
 
 
 func __make_list() -> void:
@@ -160,7 +157,7 @@ func __point_at(codes: Array[String]) -> void:
 	%See.visible = not codes.is_empty()
 
 
-## The art `picture` names: "army:<piece>", "estate:<focus>_<tier>" or "building:<code>".
+## The art `picture` names: "army:<piece>", "estate:<focus>_<tier>", "building:<code>" or "learning:<code>".
 func __art(picture: String) -> Texture2D:
 	var key := picture.get_slice(":", 1)
 	match picture.get_slice(":", 0):
@@ -170,6 +167,8 @@ func __art(picture: String) -> Texture2D:
 			return GameArt.table(GameArt.ESTATE_PAINTINGS).of(key) as Texture2D
 		"building":
 			return ResourceIconSet.texture_of("bld_" + key)
+		"learning":
+			return LearningSheet.picture_of(key)
 	return null
 
 

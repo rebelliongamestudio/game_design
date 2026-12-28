@@ -3,10 +3,11 @@ extends SceneTree
 ## change to how its hosts fight:
 ##   Godot --headless --path . -s tools/balance/war_sweep.gd -- --wave foray|invasion
 ##       [--crown houses|field] [--seeds 1,2,3] [--days N] [--saves DIR] [--prepare]
-##       [--set host_beaten_permille=1,host_call_days=3] [--walled] [--trace]
+##       [--set host_beaten_permille=1,host_call_days=3] [--walled] [--training 30] [--trace]
 ## `--crown houses`: nobody gives an order, the houses defend their land. `--crown field`: every
 ## house serves the king, and the ARMY strongest units stand together near the border when the wave
 ## crosses and strike in a body at the nearest column they see (__strike).
+## With it, `--training` is how well the men who serve him are drilled as the wave crosses; the hosts keep theirs.
 ## The realm before the wave is the same whatever the hosts do later, so `--prepare` plays each seed
 ## to the day before the crossing and keeps it in DIR; a run with `--saves DIR` starts from there.
 ## Two checkouts read the same files, so both meet the same realm.
@@ -184,6 +185,9 @@ func __raise(state: GameState) -> Array:
 	var army: Array = units.slice(0, ARMY).map(func(row: Array) -> String: return row[1])
 	for code: String in army:
 		Play.arrive(__repo, state, code, __muster)
+	if "--training" in __args:
+		for code in ArmyTraining.under_orders(__repo, state):
+			Regiment.edit_of(state, code).training = int(__option("--training", ""))
 	return army
 
 

@@ -122,12 +122,17 @@ func test_the_clock_buttons_set_the_speed_and_the_date_reads_the_day() -> void:
 	var t := _bar()
 	await wait_process_frames(1)
 	assert_string_contains(t.find_child("DateLabel", true, false).text, "Year 1")
-	# the day on the brass dial (its tooltip the full date), the season and
-	# year written beside it
+	# the day of the season on the brass dial, the season and year written beside it: the date
+	# as a letter of the day writes it, a season's second month too
+	session.fixture(func(s: GameState) -> void:
+		s.tick = 2
+		s.day = 2)
+	t.refresh()
 	var dial: BrassDial = t.find_child("DateDial", true, false)
 	assert_not_null(dial, "the date is a brass dial")
-	assert_eq(dial.day, session.kernel.state.day)
-	assert_eq(dial.tooltip_text, Words.text(null, null, Calendar.date(session.kernel.state.tick, session.kernel.state.day)))
+	assert_eq(dial.day, 32)
+	assert_string_starts_with(dial.tooltip_text, Words.text(null, null, Calendar.date_of_day(session.kernel.state.absolute_day())))
+	assert_string_contains(dial.tooltip_text, "Spring 60, Year 1", "and the day the month closes")
 	assert_string_contains(t.find_child("DateLabel", true, false).text,
 		Calendar.season_name(session.kernel.state.tick))
 	assert_not_null(t.clock_button(0))

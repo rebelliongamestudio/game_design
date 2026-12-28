@@ -51,6 +51,9 @@ extends RefCounted
 ## order it the day the regiment has left its town, and from another town when it breaks or its town has nothing left
 ## and the regiment is under FED_DAYS days in hand. A regiment whose morale is under MORALE they send home, and send again if it stops on the road.
 ##
+## Every king but the random one gives of his own gold when an order is refused for want of it in the treasury and the
+## refusal names his own purse.
+##
 ## When the marshal writes that the men are unpaid, all but the quiet king and the five with one habit give the orders his letter
 ## offers: the men who stand in the field for nothing go home.
 ##
@@ -100,6 +103,9 @@ var player: Policies
 var without: Array[String] = []
 ## The only orders he gives ([] for all of his).
 var only: Array[String] = []
+## The policy he answers the events by in place of his own (ANSWERS), "" for his own: the captain answers the Duke's
+## petition so harshly that nobody rises, and with "cheapest" he fights the revolt that the quiet king has.
+var policy := ""
 ## The reign's nudge, 0 for none. The day the main host first stands in its camp, each of its columns is moved by up
 ## to NUDGE_M, by a throw of this number: that early, as a king may come to blows with it before it sets out. It is no
 ## order of the king's and changes no rule: the war takes another course by it, so several nudges of one seed show how
@@ -108,6 +114,9 @@ var nudge := 0
 ## What he has his realm learn besides what his kind does (LearningRule.code): he decrees LEARN_LAWS and chooses each
 ## of these once it is open to him and the gold is there; "none" decrees and chooses nothing. [] for none of it.
 var learn: Array[String] = []
+## Months between two drills of the army, whatever kind of king he is: 4 is whenever he may (the order's rest),
+## 0 none of his own accord.
+var drill_every := 0
 ## The month in which a revolt begins whatever the story has made of it (KingRevolt.rise), 0 for none. The reign then
 ## ends with that war.
 var rising := 0
@@ -160,7 +169,8 @@ func play(king: String, seed_value: int, months: int) -> Dictionary:
 		player.run(&"keep_council_phase", [CouncilPhase.GUIDED])
 	player.run(&"next_tick")   # the opening month, as GameRoot opens it
 	__random = RandomOrders.new(repo, seed_value * 7919)
-	var out := {"king": king, "seed": seed_value, "months": months, "without": without, "only": only, "nudge": nudge, "rising": rising, "learn": learn, "start": __figures(),
+	var out := {"king": king, "seed": seed_value, "months": months, "without": without, "only": only, "policy": policy, "nudge": nudge, "rising": rising, "learn": learn,
+		"drill_every": drill_every, "start": __figures(),
 		"month": [], "year": {}, "gold": {}}
 	out["error"] = __reign(king, months, out)
 	out.merge({"nudged_on": __nudged_on, "orders": __orders, "battles": __tally(), "fights": __fights, "men_lost": __men_lost, "war": __war, "turns": __turns, "events": __events,
@@ -232,7 +242,7 @@ func __reign(king: String, months: int, out: Dictionary) -> String:
 			for line in player.kernel.current_report.metric_deltas:
 				if line.metric in FIGURES:
 					__because(line.metric, Msg.key_of(line.reason), line.delta)
-			(out["month"] as Array).append(__figures())
+			(out["month"] as Array).append(__figures().merged({"army_quality": snappedf(ArmyTraining.quality(repo, __state()), 0.1)}))
 			__scores.append(DevelopmentTier.AXES.map(func(axis: String) -> int: return DevelopmentSystem.score(__state(), __realm, axis)))
 			if month % 12 == 0 or month == months:
 				out["year"][str(month)] = __full_row()
@@ -317,10 +327,11 @@ func __rule(king: String) -> void:
 		if s.absolute_day() % LOOK_EVERY == 0 or __random.towns.is_empty():
 			__random.look_round(s)
 		for i in RANDOM_ORDERS:
-			__order(__random.order(s, player.kernel.engine.actions))
+			__order(__random.order(s, player.kernel.engine.actions), false)
 		return
 	if s.day == 2:
 		__learn()
+		__drill()
 		if not king in ["quiet", "warden", "asker", "almoner", "mason", "castellan"]:
 			__heed_the_pay()
 		match king:
@@ -358,7 +369,7 @@ func __answer(king: String) -> void:
 		if king == "random":
 			choice = (__random.of(event.choices) as PendingEvent.Choice).choice_id
 		else:
-			choice = player.pick_of(ANSWERS[king], player.rows_of(event.event_id, event.choices), 0).choice_id
+			choice = player.pick_of(ANSWERS[king] if policy == "" else policy, player.rows_of(event.event_id, event.choices), 0).choice_id
 		if __fork_months > 0 and event.choices.size() > 1 and __state().tick >= __fork_from and __state().tick <= __fork_to:
 			__fork(king, choice)
 		if event.event_id in ["c0_12", "c0_12p"]:
@@ -379,12 +390,14 @@ func __read_bond() -> void:
 	var branch: String = page.bond.branches[0]
 	var figures := Bond.figures_for(__state(), branch)
 	for line in Bond.lines(repo, __state(), branch):
-		if not line.holds(__state(), figures):
+		if not line.holds(__state(), repo, figures):
 			__missed.append(line.metric)
 
 
 ## Gives an order and writes down what it moved; false when it was refused or is left out.
-func __order(request: ActionRequest) -> bool:
+## Gives an order and writes down how it went. A king who `heeds` what a refusal tells him gives of his own gold where
+## the treasury is short (__gives_his_own) and orders again.
+func __order(request: ActionRequest, heeds := true) -> bool:
 	if request.action_code in without or not only.is_empty() and not request.action_code in only:
 		return false
 	var before := __figures()
@@ -398,11 +411,24 @@ func __order(request: ActionRequest) -> bool:
 			var by: float = after[figure] - before[figure]
 			if not is_zero_approx(by):
 				row["moved"][figure] = snappedf(float(row["moved"].get(figure, 0.0)) + by, 0.01)
+	elif heeds and __gives_his_own(done.error):
+		return __order(request)
 	return done.ok
 
 
+## Whether the rules let him give this order, once he has given of his own gold what the treasury is short of.
 func __may(request: ActionRequest) -> bool:
-	return Msg.is_ok(player.kernel.engine.actions.validate(request, __state()))
+	var error := player.kernel.engine.actions.validate(request, __state())
+	while __gives_his_own(error):
+		error = player.kernel.engine.actions.validate(request, __state())
+	return Msg.is_ok(error)
+
+
+## Whether `refusal` says that his own purse would pay, and he has given the treasury some of it: the smaller of the
+## two gifts that the realm's page offers, or all he has where that is less.
+func __gives_his_own(refusal: Dictionary) -> bool:
+	return Purses.own_would_do(refusal) and __order(ActionRequest.make("TREASURY_GIFT",
+		{"gold": mini(int(repo.bal("own_gold_gift_step")), int(__state().metrics["lord_gold"]))}))
 
 
 ## Gives the orders the marshal's letter on missed pay offers: the men who stand in the field for nothing go home.
@@ -414,6 +440,14 @@ func __heed_the_pay() -> void:
 	for offer in MissiveBoard.orders_of(repo, s, letters[-1]):
 		if Msg.is_ok(offer.error):
 			__order(offer.request)
+
+
+## The whole army at drill, when his habit has it so and the order is his to give.
+func __drill() -> void:
+	var last := __state().event_state.last_action(RealmOrders.DRILL)
+	var order := ActionRequest.make(RealmOrders.DRILL)
+	if drill_every > 0 and (last < 0 or __state().tick - last >= drill_every) and __may(order):
+		__order(order)
 
 
 func __take_advice() -> void:

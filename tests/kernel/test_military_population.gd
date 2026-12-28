@@ -159,7 +159,7 @@ func _service_refusal_reference(state: GameState, person: String) -> Dictionary:
 			var until_day := int(promise["until_day"])
 			var said := Msg.legacy(String(promise["reason"]))
 			return Msg.make("order.refused.commander_promised", {"reason": said}) if until_day == 0 \
-				else Msg.make("order.refused.commander_promised_until", {"reason": said, "day": until_day})
+				else Msg.make("order.refused.commander_promised_until", {"reason": said, "day": Calendar.date_of_day(until_day)})
 	return Msg.ok()
 
 
@@ -181,7 +181,7 @@ func test_service_refusal_looks_the_person_up_and_answers_the_same() -> void:
 	ledger.military_cohorts["cohort_01500"] = MilitaryCohort.from_dict({"person_id": "ser", "civilian_promises": [promise.call("Open oath", 3, 0)]})
 	ledger.military_cohorts["cohort_00050"] = MilitaryCohort.from_dict({"person_id": "dame", "civilian_promises": [promise.call("Open oath", 3, 0)]})
 	assert_eq(MilitaryPopulation.service_refusal(ledger, "ser"), Msg.make("order.refused.commander_promised_until",
-		{"reason": Msg.legacy("Harvest oath"), "day": today + 3}),
+		{"reason": Msg.legacy("Harvest oath"), "day": Calendar.date_of_day(today + 3)}),
 		"the first cohort by id that still holds a promise (cohort_00900), and its first live promise")
 	for person: String in ["ser", "dame", "other_3", "nobody", ""]:
 		assert_eq(MilitaryPopulation.service_refusal(ledger, person), _service_refusal_reference(ledger, person), person)

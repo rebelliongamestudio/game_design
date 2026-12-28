@@ -27,16 +27,18 @@ static func growth_index(repo: DataRepository, good: String, tick: int) -> int:
 ## What the chief good yields this month: {good, units} — people / 1000 x
 ## yield_per_1000 x land value x the settling-in ramp x (1 + the buildings'
 ## output bonus) x growth x the hazards' yield there (Hazards.yield_permille),
-## rounded. {"", 0} for land that works nothing.
+## rounded. {"", 0} for land that works nothing. For a chief good it might be set to, `works` names that
+## good and `settled` says how far it has settled in.
 static func focus_units(repo: DataRepository, state: GameState, cell: int, people: int,
-		tick: int) -> Dictionary:
-	var code := ManorFocus.focus_of(repo, state, cell)
+		tick: int, works := "", settled := 1.0) -> Dictionary:
+	var code := works if works != "" else ManorFocus.focus_of(repo, state, cell)
 	var focus: FocusRule = repo.manor_focus.get(code)
 	if focus == null:
 		return {"good": "", "units": 0}
 	var good := focus.good_code
 	var exact := float(people) / 1000.0 * focus.yield_per_1000 \
-		* MapManors.land_value_of(repo, cell) * ManorFocus.focus_ramp(repo, state, cell) \
+		* MapManors.land_value_of(repo, cell) \
+		* (settled if works != "" else ManorFocus.focus_ramp(repo, state, cell)) \
 		* (1.0 + ManorBuildings.yields_of(repo, state, cell).output) \
 		* float(growth_index(repo, good, tick)) / 1000.0
 	if state != null:
@@ -79,9 +81,9 @@ static func road_tax(repo: DataRepository, state: GameState, cell: int, people: 
 ## production rows for its burg, each x growth x (1 + Σ their output).
 ## The rates are the manor's province's in force (`rates_of`); a caller that
 ## walks a province's manors passes them as `rates`, resolved once, and each
-## manor's `people` from the province's table (MapManors.people_table).
+## manor's `people` from the province's table (MapManors.people_table). `works` and `settled` as in focus_units.
 static func line_of(repo: DataRepository, state: GameState, cell: int, tick: int,
-		rates := Vector2i(-1, -1), people := -1) -> Dictionary:
+		rates := Vector2i(-1, -1), people := -1, works := "", settled := 1.0) -> Dictionary:
 	if rates.x < 0:
 		rates = rates_of(repo, state, MapManors.province_of(repo, cell, state))
 	if people < 0:
@@ -92,7 +94,7 @@ static func line_of(repo: DataRepository, state: GameState, cell: int, tick: int
 			and state.province_road.has(MapManors.province_of(repo, cell, state)) and MapManors.is_crowns(repo, state, cell):
 		road = road_tax(repo, state, cell, people, rates)
 	var units: Dictionary = {}
-	var f := focus_units(repo, state, cell, people, tick)
+	var f := focus_units(repo, state, cell, people, tick, works, settled)
 	if int(f["units"]) > 0:
 		units[f["good"]] = int(f["units"])
 	var made := ManorBuildings.building_output_of(repo, state, cell)

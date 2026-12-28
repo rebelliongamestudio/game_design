@@ -6,7 +6,7 @@ extends SceneTree
 ##
 ##   Godot --headless --path . -s tools/balance/kings.gd -- [--kings quiet,steward] [--seeds 1,2,3,4,5]
 ##         [--months 36] [--out FILE] [--without ACTION,ACTION] [--only ACTION] [--bal key=value,key=value] [--answers MONTHS [--from 1]]
-##         [--nudges 0,1,2,3] [--rising MONTH] [--learn bombard,knights_oath]
+##         [--nudges 0,1,2,3] [--rising MONTH] [--learn bombard,knights_oath] [--policy cheapest] [--drill MONTHS]
 ##
 ## `--nudges` plays each reign once for each number: 0 as it is, any other with the enemy's main host moved by a few
 ## hundred metres as it gathers in its camp (KingPlay.nudge). One reign a seed cannot tell a rule from luck.
@@ -14,6 +14,9 @@ extends SceneTree
 ## ends with that war. The line's `revolt` says how any revolt went, `rose` who stood where when this one began.
 ## `--learn` has every king decree two laws a side besides and choose these of learning.csv as they open; `--learn none`
 ## decrees the laws and chooses nothing, to compare with.
+## `--policy` has the kings answer the events by that policy of chapter0_policies.gd in place of their own: a king who
+## fights, but whose answers let the story's own revolt come, is `--kings captain --policy cheapest`.
+## `--drill 4` has each king drill the army on top of his other habits, every so many months.
 ## `--answers 3` plays every event's answers too, each from the same save and three months on, and writes a line an
 ## event with the figures behind each answer in place of the reign's line: that takes ten times as long,
 ## and `--from 7 --months 12` tries only the events of those months, so that it can be split.
@@ -57,7 +60,9 @@ func _initialize() -> void:
 	reign.without.assign(Array(__arg("--without", "").split(",", false)))
 	reign.only.assign(Array(__arg("--only", "").split(",", false)))
 	reign.learn.assign(Array(__arg("--learn", "").split(",", false)))
+	reign.policy = __arg("--policy", "")
 	reign.rising = int(__arg("--rising", "0"))
+	reign.drill_every = int(__arg("--drill", "0"))
 	var failed := false
 	for seed_value in __arg("--seeds", "1,2,3,4,5").split(",", false):
 		for king in kings:

@@ -172,6 +172,18 @@ func raise_from(o: Node) -> void:
 		if above != null:
 			move_child(above, get_child_count() - 1)
 
+## THE BOOKS over a battle's window that is open, for a name on it was clicked: its place in the
+## order is under them. What always lies on top stays there; `raise_overlays` puts all back.
+func raise_books_over_windows() -> void:
+	var order := _overlays_in_order()
+	var windows := order.slice(order.find(_books_screen) + 1, order.find(_report_popup))
+	if not windows.any(func(o: Node) -> bool: return o != null and (o as CanvasItem).visible):
+		return
+	move_child(_books_screen, get_child_count() - 1)
+	for above: Node in order.slice(order.find(_report_popup)):
+		if above != null:
+			move_child(above, get_child_count() - 1)
+
 ## Whether an overlay stands over the reign's screen, any but those that always lie beside the map.
 func is_under_window() -> bool:
 	var beside: Array[Node] = [_bottom_bar, _news_ticker, battles.strip, battles.orders]
@@ -299,6 +311,10 @@ func _finish_overlays() -> void:
 	battles.make_strip()
 	for page: MapPage in tools.pages():
 		page.above.assign([_report_popup, _pause_menu])
+	session.book_requested.connect(tools.open_book)
+	_books_screen.visibility_changed.connect(func() -> void:
+		if not _books_screen.visible:
+			raise_overlays())
 	raise_overlays()
 
 
@@ -432,11 +448,13 @@ func set_manor_view(on: bool) -> void:
 func manor_view() -> bool:
 	return _manor_view
 
-## Take the player to a manor: the MANORS layer lit and its card open.
+## Take the player to a manor, as an answer asked: the MANORS layer lit and its card open, and time to
+## look at it (ShellDay.look_at_the_land).
 func show_manor(cell: int) -> void:
 	set_manor_view(true)
 	if current_screen is CourtScreen:
 		(current_screen as CourtScreen).show_manor(cell)
+		day.look_at_the_land()
 
 ## The host in the current screen's LEFT column (the regiments are always on
 ## the map and the host opens from a regiment's card): the root's switch for it.
@@ -530,6 +548,7 @@ func _switch_to(new_state: State) -> void:
 			var stage := CONVERSATION_SCENE.instantiate() as ConversationScene
 			stage.finished.connect(_on_conversation_finished)
 			stage.manor_requested.connect(show_manor)
+			stage.manor_promised.connect(day.stand_the_clock)
 			stage.audience_requested.connect(audience_with)
 			current_screen = stage
 		State.COURT:
@@ -545,6 +564,8 @@ func _switch_to(new_state: State) -> void:
 		screen.detail_panel().person_requested.connect(battles.open_character_record)
 		screen.detail_panel().siege_requested.connect(tools.open_siege)
 		screen.set_military_view(_army_view)
+	if screen is CourtScreen:
+		(screen as CourtScreen).set_manor_view(_manor_view)   # the list with the colours
 	sync_map_view()
 	if seen != null and screen != null and screen.map3d_view() != null:
 		screen.map3d_view().look_from(seen)
@@ -582,7 +603,7 @@ func audience_with(id: String) -> void:
 	if debate != null and debate.has(id):
 		beats.append_array(ConversationBeats.of_debate(debate))
 	if session.kernel.current_report != null:
-		for b in ConversationBeats.build(session.kernel.current_report, session.kernel.state, session.kernel.data):
+		for b in ConversationBeats.build(session.kernel.current_report, session.kernel.state, session.kernel.data, session.advice_taken_today()):
 			if b is ConversationBeats.OfMinister and b.portrait_id == id:
 				beats.append(b)
 	if beats.is_empty():
@@ -658,6 +679,14 @@ func _apply_dev_mode() -> void:
 ## Connects the title's Take the Throne and Continue the Chronicle to entering a
 ## reign (GameRoot).
 func _wire_title(_menu: Node) -> void:
+	pass
+
+## The saved reign in the place of this one (GameRoot).
+func load_saved_reign() -> void:
+	pass
+
+## Back to the title (GameRoot).
+func restart_reign() -> void:
 	pass
 
 ## One of overlay_steps(): the pause menu (GameRoot).

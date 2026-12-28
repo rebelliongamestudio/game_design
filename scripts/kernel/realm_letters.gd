@@ -101,6 +101,11 @@ static func revolt_over(repo: DataRepository, state: GameState) -> Missive:
 		Msg.make("letter.title.revolt_over", {"faction": repo.factions[state.revolt.faction].named()}), facts)
 
 
+## Whether `letter` tells that a revolt is over.
+static func tells_the_wars_end(letter: Missive) -> bool:
+	return Msg.key_of(letter.title) == "letter.title.revolt_over"
+
+
 ## The realm waits `days` more for the king to have a success against the rebels, and what would be one
 ## (RevoltClock). About the faction.
 static func revolt_drags_on(repo: DataRepository, state: GameState, days: int) -> Missive:

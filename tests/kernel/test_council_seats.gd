@@ -111,6 +111,7 @@ func test_the_price_must_be_in_the_purse() -> void:
 ## no more of it when the chair is taken.
 func test_the_council_raises_the_empty_chair() -> void:
 	TownWalls.begin(data, state, TownWalls.most_exposed(data, state))   # or the Marshal speaks of the open towns too
+	__train(state, 30)   # men who are drilled: the Marshal has no worry of his own
 	var concerns := ConcernScanner.scan(state, data)
 	assert_eq(concerns.map(func(c: Dictionary) -> String: return c["metric"]), [ConcernScanner.EMPTY_SEATS])
 	var advice := __advice()
@@ -177,19 +178,28 @@ func test_the_first_chancellors_scene_is_not_the_next_ones() -> void:
 ## The month's figures of a crown with `seat` empty, and those of one that keeps its minister.
 func __month_without(seat: String) -> Array[Dictionary]:
 	var full := SuiteData.campaign(data, 42)
-	full.metrics["army_quality"] = 60.0
+	__train(full, 40)
 	full.metrics["legitimacy"] = data.bal("drift_baseline")
 	var lacks := full.copy()
 	EventEffects.apply("leave_court:%s:gone" % lacks.council[seat], lacks, data)
 	TickEngine.new(data).advance(full)
 	TickEngine.new(data).advance(lacks)
-	return [lacks.metrics, full.metrics]
+	var out: Array[Dictionary] = []
+	for s: GameState in [lacks, full]:
+		out.append({"legitimacy": s.metrics["legitimacy"], ArmyTraining.FIGURE: ArmyTraining.quality(data, s)})
+	return out
+
+
+## Every regiment under the king's orders, trained to `points`.
+func __train(s: GameState, points: int) -> void:
+	for code in ArmyTraining.under_orders(data, s):
+		Regiment.edit_of(s, code).training = points
 
 
 func test_what_an_empty_seat_costs_each_month() -> void:
 	var m := __month_without("marshal")
-	assert_almost_eq(float(m[0]["army_quality"]), (60.0 - data.bal("army_decay")) * 0.85, 0.001)
-	assert_almost_eq(float(m[1]["army_quality"]), 60.0 - data.bal("army_decay"), 0.001)
+	assert_almost_eq(float(m[1]["army_quality"]), 40.0, 1.001, "at most the month's wear")
+	assert_eq(float(m[0]["army_quality"]), roundf(float(m[1]["army_quality"]) * 0.85))
 	m = __month_without("chaplain")
 	assert_almost_eq(float(m[1]["legitimacy"]) - float(m[0]["legitimacy"]), 0.5, 0.001)
 
@@ -209,12 +219,12 @@ func test_without_a_steward_a_tenth_of_the_tax_is_lost() -> void:
 	assert_eq(lost.map(func(d: Change.OfMetric) -> int: return int(d.delta)), [-after.crown_uncounted])
 
 
-## The army is not drilled away under the floor its own lapse stops at.
+## No regiment sinks under the training it began with for want of a Marshal.
 func test_an_army_without_a_marshal_keeps_its_floor() -> void:
 	EventEffects.apply("leave_court:%s:gone" % state.council["marshal"], state, data)
-	state.metrics["army_quality"] = data.bal("army_floor") + 1.0
+	__train(state, int(data.bal("army_start_training")) + 1)
 	TickEngine.new(data).advance(state)
-	assert_almost_eq(float(state.metrics["army_quality"]), data.bal("army_floor"), 0.001)
+	assert_eq(ArmyTraining.quality(data, state), data.bal("army_start_training"))
 
 
 func test_a_full_council_costs_nothing() -> void:

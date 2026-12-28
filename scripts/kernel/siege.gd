@@ -36,6 +36,10 @@ const LEGACY := ["siege_progress", "siege_days", "siege_town", "assault", "assau
 const COUNTRYSIDE := "countryside"
 const SEA := "searoutes"
 
+## Two kinds of a line of its history (Line.kind): the crown's guns are served before the town, or gone from it.
+const GUNS_HERE := "guns_here"
+const GUNS_LEFT := "guns_left"
+
 var town := ""
 var attacker := ""
 var defender := ""
@@ -102,8 +106,8 @@ class Entry:
 ## A reasoned line of the siege's history (SiegeTactics), of one `kind`: a cut of the men's
 ## plan (`alloc_cut`: `tactic`, `from` and `to` men), an engine built or worn (`engine_built`,
 ## `engine_worn`: `engines`, how many stand after it), the breach (`breach`: `integrity`), the
-## ladders ready or lost in a storm thrown back (`ladders_ready`, `ladders_lost`), the answer to a mine's
-## danger and what came of it (`tunnel_…`, SiegeMine.LINES).
+## ladders ready or lost in a storm thrown back (`ladders_ready`, `ladders_lost`), the crown's guns come or
+## gone (GUNS_HERE, GUNS_LEFT), the answer to a mine's danger and what came of it (`tunnel_…`, SiegeMine.LINES).
 ## A line saves only the fields its kind has.
 class Line:
 	extends StateRecord
@@ -151,6 +155,10 @@ class Line:
 		return __line(today, what, why)
 
 	static func of_tunnel(today: int, what: String, why: Variant) -> Line:
+		return __line(today, what, why)
+
+	## The crown's guns come or gone: GUNS_HERE or GUNS_LEFT.
+	static func of_guns(today: int, what: String, why: Variant) -> Line:
 		return __line(today, what, why)
 
 	static func __line(today: int, what: String, why: Variant) -> Line:

@@ -134,7 +134,12 @@ static func __guns_buy(repo: DataRepository, state: GameState, rec: Siege, with_
 		return Msg.make("siege.buys.guns_harmless")
 	if have == 0:
 		return Msg.make("siege.buys.no_guns" if ready.engine_damage > 0 else "siege.buys.no_guns_only")
-	return Msg.make("siege.buys.crews" if ready.engines > 0 else "siege.buys.crews_guns", {"crewed": ready.manned(with_men), "have": have})
+	var crews := Msg.make("siege.buys.crews" if ready.engines > 0 else "siege.buys.crews_guns", {"crewed": ready.manned(with_men), "have": have})
+	var day := SiegeTactics.wall_day(repo, state, rec, ready, with_men)
+	if day.harm <= 0 or rec.breach:
+		return crews
+	var said := {"crews": crews, "harm": SiegeLetters.percent_of(day.harm), "mended": SiegeLetters.percent_of(day.mended())}
+	return Msg.make("siege.buys.fire_undone" if day.is_undone() else "siege.buys.fire", said)
 
 
 static func __engines_buy(repo: DataRepository, state: GameState, rec: Siege, with_men: int) -> Dictionary:

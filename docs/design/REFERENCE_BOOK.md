@@ -2,7 +2,7 @@
 
 The game's reference, a tab in the bottom bar: a word the player does not know is found there at once, and an entry is worth reading for itself. It explains the rules and the time. How far the stories have come is the CHRONICLE's.
 
-An entry is a row of `data/screens/ui/book_entries.csv`, under one of five sections: battle, arms and gear, laws, manors, life and custom. The entries stand in the file's order. It changes nothing in the game and does not hold the clock.
+An entry is a row of `data/screens/ui/book_entries.csv`, under one of six sections: battle, arms and gear, laws, learning, manors, life and custom. The entries stand in the file's order. It changes nothing in the game and does not hold the clock.
 
 ## What an entry holds
 
@@ -11,9 +11,19 @@ An entry is a row of `data/screens/ui/book_entries.csv`, under one of five secti
 | What it means for the player | `rule` | yes |
 | Its figures, a line each | `lines`, split by `\|` | where it has any |
 | What somebody of the realm wrote of it | `quote`, `quoted_from` | about two in three |
-| What is true of our own Middle Ages | `history`, `history_source` | few |
+| What is true of our own Middle Ages | `history`, `history_source` | about one in three |
 | The entries it points at | `see` | where there are any |
-| A picture the game already has | `picture`: `army:`, `estate:` or `building:` and its key | where one fits |
+| A picture the game already has | `picture`: `army:`, `estate:`, `building:` or `learning:` and its key | where one fits |
+
+## How a name leads to one
+
+A name on a card or a page that has an entry carries a dotted line under it; a click opens the entry. `data/screens/ui/book_terms.csv` says which name leads where, by the code the game already uses for it: `fact:`, `good:`, `building:`, `law:`, `learning:`, `axis:`, `tactic:` or `window:`. A name with no row leads nowhere.
+
+- On a card the name leads to THE BOOKS and the value beside it to a page (a person, a house, a manor).
+- THE BOOKS lie over what is open. Closed, they leave it as it was, a choice half made included.
+- A name gets a row only if its entry explains it. A near match is worse than none.
+
+They stand on the map's cards, the laws page, the LEARNING page (a sheet that can be taken is taken by a press anywhere; its name leads on once it is in hand), the choice of tactics, the parley and a battle's result. A new place marks its names with `BookTerm.mark`.
 
 ## How one is written
 
@@ -37,4 +47,4 @@ An entry is a row of `data/screens/ui/book_entries.csv`, under one of five secti
 1. A paragraph of its own under its own head, apart from the realm.
 2. Every statement was read somewhere, and `history_source` says where. What cannot be found is not written.
 
-All of it is authored; no model writes an entry. `tests/kernel/test_books.gd` checks the figures, the links, the sources and both languages.
+All of it is authored; no model writes an entry. `tests/kernel/test_books.gd` checks the figures, the links, the sources, the names that lead here and both languages.

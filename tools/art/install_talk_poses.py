@@ -17,7 +17,9 @@ row, its width the median silhouette width 40-100 px (pose-art px) below it.
 Where the silhouette is not the head (a raised hood, a broad hat), give the
 face read by eye instead: `--face ID=EYE,CHIN:EYE,CHIN`, the eye line and the
 chin's foot in `<id>.png` px and then in the listening picture's px. The scale
-is then the face's height and the chins line up.
+is then the face's height and the chins line up. Two people are installed so, and
+without it their older pictures change too: `--face char_queen=146,207:195,270`
+and `--face char_spymaster=142,207:157,255`.
 
 Needs Pillow and numpy.
 Usage:  python3 tools/art/install_talk_poses.py WORK_DIR ID [ID ...] [--face ID=E,C:E,C] [--dry-run]

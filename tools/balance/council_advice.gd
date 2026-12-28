@@ -59,7 +59,7 @@ func __reign(player: Policies, policy: String, months: int, seed_value: int) -> 
 				return "%s:%s" % [s["seat"], s["pitch_key"]])
 			var m := player.state().metrics
 			print("%s,%d,%d,%d,%.1f,%.1f,%.1f,%.1f,%.1f,%s,%s" % [policy, player.state().tick, int(m["treasury"]),
-				int(m["grain"]), m["unrest"], m["peasant_contentment"], m["church_opinion"], m["army_quality"],
+				int(m["grain"]), m["unrest"], m["peasant_contentment"], m["church_opinion"], ArmyTraining.quality(player.kernel.data, player.state()),
 				m["legitimacy"], " ".join(concerns), " ".join(orders)])
 			orders.sort()
 			var now := " ".join(orders)

@@ -1,5 +1,6 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
+const Play := preload("res://tests/invasion_play.gd")
 ## The threshold events of the development axes: ev_22..ev_30 fire off the
 ## crossing flags DevelopmentSystem.move raises, ev_21 off the bombard mastered (Learnings).
 
@@ -42,8 +43,9 @@ func _row(id: String) -> StoryEvent:
 	return repo.events_by_id[id]
 
 
+## The flag its trigger opens with; what else the trigger asks comes behind an `&`.
 func _flag_of(id: String) -> String:
-	return _row(id).trigger.trim_prefix("flag=")
+	return _row(id).trigger.get_slice("&", 0).trim_prefix("flag=")
 
 
 func test_ten_events_with_the_agreed_shape() -> void:
@@ -168,6 +170,23 @@ func test_monthly_foreign_step_raises_the_flag_and_the_event() -> void:
 	fired.sort()
 	assert_eq(fired, ["ev_29", "ev_30"])
 	assert_eq(_roll(), "")
+
+
+## A herald with a friendly challenge does not come from a realm that is at war with the crown.
+func test_the_challenge_waits_until_the_raiders_are_out_of_the_realm() -> void:
+	var raider := repo.resolve_realm("raider_realm")
+	s.development[raider]["chivalry"] = 190
+	DevelopmentSystem.move(repo, s, raider, "chivalry", 20, "vows")
+	assert_true(_flags().has(_flag_of("ev_30")))
+	var host := Play.host(repo, RaidHost.ROLE_RAIDER)
+	s.ai_hosts[host].mode = HostMind.MODE_ADVANCE
+	assert_eq(_roll(), "", "its riders are over the border")
+	s.ai_hosts[host].mode = HostMind.MODE_ASSEMBLE
+	var town: String = TownStores.realm_towns(repo, s)[0]
+	s.occupations[town] = Occupation.make(town, raider, player, "", host, "", s.absolute_day(), {})
+	assert_eq(_roll(), "", "it holds a town of the crown's")
+	s.occupations.erase(town)
+	assert_eq(_roll(), "ev_30")
 
 
 func test_no_prose_names_a_kingdom() -> void:
