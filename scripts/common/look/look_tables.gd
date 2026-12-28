@@ -52,8 +52,8 @@ static var __all: LookTables = null
 static func all() -> LookTables:
 	if __all == null:
 		__all = LookTables.new()
-		if not __all.__read():
-			push_error(DataRepository.last_error)
+		var whole := __all.__read()
+		assert(whole, DataRepository.last_error)
 	return __all
 
 
