@@ -18,7 +18,7 @@ This folder also holds the axeman's surface maps for the work file (`maps.py`, "
 `clips.py`, in the open Blender on the axemen's rigged source (`assets/3D/model_wip/blender_output/infantry/infantry_handaxe_shield.blend`, local, saved under another name first: the source is not written to), a step a call; its header says how. Every clip is an action on the rig, 30 frames a second, from frame 1, beside the ones the source has. Nothing is generated: the bodies are the axeman's own clips and the motion captures the project has, and what the axe and the shield do is keyed here. The method is the spearman's (`tools/units3d/spearman/README.md`, "The clips"), and its helpers are read from his `clips.py` and from `tools/units3d/soldier_arp/hit_clips.py`.
 
 1. `dress(folder)` points the body's and the axe's roughness and metal images at the maps of `maps.py`; `grip()` closes the axe hand on the haft in every clip the source has. Both come first: the new clips are copied from the source's.
-2. `guard()` gives the wall of `DEFEND` its axe arm, and `untwist(clip, side)` takes the wring out of both arms of every clip the game file holds; `strikes()` then gives the axe arm of the six strikes an axeman's wrist. They come before the new clips too, which stand on `DEFEND` and `STANDBY`.
+2. `guard()` gives the wall of `DEFEND` its axe arm, and `untwist(clip, side)` takes the wring out of both arms of every clip the game file holds; `strikes()` then gives the axe arm of the six strikes an axeman's wrist. They come before the new clips too, which stand on `DEFEND` and `STANDBY`. `cheer()` gives `CHEER` its axe arm ("The arm that is lifted").
 3. `kneeling(folder)` retargets the kneeling actor from the local motion folder onto the rig, as `CAP_KNEEL`.
 4. `wall_hit()`, `wall_chop()`, `turtle()`, `kneel()`: a call a clip. Each takes the values it was made with as its defaults.
 5. `gates(names)`, `arms(names)`, `wrung(names, side)` and `touches(name)` measure each clip; the spearman's `clips_view.py` draws it in the file's own materials, world and light (its world and `lookdev_sun`; `preview_sun` is hidden from the render), so the surfaces show as they are.
@@ -28,15 +28,15 @@ This folder also holds the axeman's surface maps for the work file (`maps.py`, "
 | --- | --- | --- | --- |
 | `WALL_HIT` | 22 | the wall of `DEFEND`'s first frame, with what the trunk and head of the pack's actor do as a blow lands on his shield (`impact`), eased out so that it ends on the wall | the shield driven 14 cm back to the chest on the fifth frame and pushed out again, the elbow bent throughout and the wrist keeping its face to the front; the axe upright before the shoulder as in the wall |
 | `WALL_CHOP` | 30 | the wall. As the axe goes back he sits back over the rear foot, the pelvis 13 cm back and 4 cm down, the trunk stretched back and the right shoulder back; as it comes down he presses in, the pelvis 12 cm forward of the wall and 5 cm down onto the front foot, with half of what the trunk of the axeman's `ATTACK` does in its drive | the axe arm is one chain, keyed joint by joint in the chest's own frame (`CHOP`): the fist rises beside the head, the forearm upright, and the axe is laid back over the right shoulder, away from the foe; the upper arm starts down first and the elbow closes a little more behind it; the elbow opens as the upper arm arrives and the wrist lets go last, the blow on the eleventh frame, held four frames, drawn back by the folding elbow. The shield stays before him, goes 6 cm aside for the arm and out before the trunk as it presses in |
-| `TURTLE`, loop | 76 | the guard of `STANDBY`, breath and all: the pelvis 10 cm lower, the left shoulder shrugged, the neck and head ducked | the shield flat over the helmet, the elbow out and forward; the axe low before the right thigh, its head forward. Both arms give a little once a loop |
-| `KNEEL` | 93 | from `STANDBY`'s first frame down on the right knee, the left foot on its footprint, the head bowed; held from frame 30 to 64; up again, leaning over the front foot. Through the hold the trunk takes half of the kneeling actor's stir | the shield lowered to stand beside the raised knee; the axe arm hanging, the axe low and level beside the knee that is down |
+| `TURTLE`, loop | 76 | the guard of `STANDBY`, breath and all: the pelvis 10 cm lower, the left shoulder shrugged, the neck and head ducked | the shield flat over the helmet, the elbow out and forward; the axe arm bent at his side, the thumb up, the axe ready at his right, its head forward and under the shield's rim. Both arms give a little once a loop |
+| `KNEEL` | 93 | from `STANDBY`'s first frame down on the right knee, the left foot on its footprint, the head bowed; held from frame 30 to 64; up again, leaning over the front foot. Through the hold the trunk takes half of the kneeling actor's stir | the shield lowered to stand beside the raised knee; the axe arm lowered with the elbow bent and the thumb up, the axe low before him, clear of his thighs |
 
 How a clip is put together:
 
 - **It starts where the game's clips stand.** The wall clips start and end on the first frame of `DEFEND`, the kneel on the first frame of `STANDBY`, to the last bone; the turtle is `STANDBY`'s loop. So the game can cut from the standing clip to the new one and back with no step.
 - **A capture is laid on the axeman's own pose**, not played from its own (`lay()`): what the actor does after his first frame, on the pose the clip stands in. The actor's stance is not the axeman's, and his shield is not where the wall has it.
-- **A striking arm is one chain, and the shoulder leads it.** The chop's arm is keyed as the chest sees it (`_chain()`): the upright plane it swings in, the upper arm's lift in that plane, the elbow, the forearm's turn and the wrist, a curve each. The trunk carries the whole arm, and each joint moves after the one above it: in the drive, over the ninth, tenth and eleventh frames, the upper arm turns 27, 31 and 32 degrees, the forearm 20, 44 and 54, the axe 27, 58 and 78: the upper arm is at its speed first, and each joint below it comes later and faster. The elbow is bent 62 degrees at the top, closes to 90 as the upper arm starts down, and opens to 74 and then 52 at the blow; it is never under 50. The axe's head goes up to 1.70 m over the ground and is laid back 0.46 m behind him at that height; it comes over at 1.65 m and down to 1.06 m, 0.94 m before him, and sinks to 0.94 m in the hold as the wrist lets go.
-- **The axe goes back over the right shoulder.** In the wall he stands side-on, the shield's shoulder to the foe, and the wind-up draws him further round. An arm lifted straight before such a chest would lay the axe across the helmet, behind his back. So at the top the arm's plane is turned 24 degrees across the chest, toward the foe (`side` in `CHOP`): the fist stands beside the head at its height, the forearm upright, and the axe lies back level over the right shoulder, away from the foe, the wrist let go 20 degrees toward the thumb. The forearm is turned 30 degrees from neutral at the most. The plane is turned no further and the upper arm lifted no higher (32 degrees over the level) than the sleeve bears: see "What is weak".
+- **A striking arm is one chain, and the shoulder leads it.** The chop's arm is keyed as the chest sees it (`_chain()`): the upright plane it swings in, the upper arm's lift in that plane, the elbow, the forearm's turn and the wrist, a curve each. The trunk carries the whole arm, and each joint moves faster than the one above it: in the drive, over the ninth, tenth and eleventh frames, the upper arm turns 29, 35 and 31 degrees, the forearm 31, 47 and 52, the axe hand 34, 58 and 76. The elbow is bent 76 degrees at the top, closes to 94 as the upper arm starts down, and opens to 73 and then 51 at the blow. The axe's head is laid back 0.31 m behind him at 1.61 m over the ground; it comes over at 1.83 m and down to 1.05 m, 1.15 m before him, and sinks to 0.88 m in the hold.
+- **The shoulder goes up with the arm.** At the top of the wind-up the girdle is lifted 24 degrees, the elbow stands out at his right with the upper arm 20 degrees over the level, and the forearm is upright, turned 15 degrees from neutral at the most; the axe lies back over him, away from the foe, the wrist let go 20 degrees toward the thumb. See "The arm that is lifted" for why the arm goes no further across the chest.
 - **An arm that holds a pose is posed first.** Where no capture holds the pose (a shield overhead, a shield beside a knee, an axe hanging), the arm is posed first and the gear follows the hand (`pose_arm()`): the upper arm and the forearm each point where the pose says, the hand lies in line with the forearm, and the forearm's turn is counted from neutral. A hand that is only moved keeps its bend and its turn (`carry()`).
 - **A strike is gathered by the whole body.** In the wind-up the trunk stretches back a little, the striking shoulder back and the weight on the back foot, the head left on the foe; in the drive it presses forward and down onto the front foot. The chop's waist leans 10 degrees forward in the wall, 4 at the top of the wind-up and 19 at the blow, and the chest goes further back than the waist; its shoulders turn 65 degrees between the two; the rear knee bends 24 degrees more as he sits back, the front knee 25 more as he presses in; the head travels 25 cm back and then 50 forward.
 - **The feet of a standing clip stay on the footprints of its first frame** (`stand()`). The kneel's legs are placed: the right foot turns on the ball of the foot, which never moves, and the knee comes down ahead of it.
@@ -47,19 +47,18 @@ What the clips are held to, and what the checks read on the work file:
 - **No gear in the body, no axe in the shield**: no frame of any clip (`touches()`).
 - **The ends.** `WALL_HIT`, `WALL_CHOP` and `KNEEL` start and end 0.0 degrees and 0.0 mm from the frame they stand on. `TURTLE`'s last frame is its first within 0.5 degrees.
 - **Feet.** The three standing clips slide 0 mm. The kneel reads 10.5 mm in its worst frame: the right ankle turning over the ball of the foot, which moves 0.0 mm.
-- **No snap.** The largest turn of a bone in one frame is the axe hand at the blow of the chop, 78 degrees. `WALL_HIT` 13, `KNEEL` 7, `TURTLE` 0.5.
-- **Arms** (`arms()`). The arms posed here keep the hand in line with the forearm (0 degrees in the turtle and in the kneel's hold) and the forearm within 40 degrees of neutral. The shield arm's elbow is bent 93 degrees or more through both wall clips. The axe hand is bent at the wrist in the wall's guard, 20 degrees toward the little finger, which stands the axe upright, and in the chop: 20 degrees toward the thumb in the wind-up, 30 toward the little finger at the blow and 34 after it, where `ATTACK` has 55. The axe arm's elbow is bent 50 degrees or more through the chop.
-- **No arm is wrung** (`wrung()`). From the rest pose's, the axe hand is turned about its forearm 64 degrees at the most (the top of the chop), the shield hand 71 (the turtle); no elbow is turned about itself more than 8 degrees, but the kneel's shield arm on its first frames, 41, which is `STANDBY`'s.
+- **No snap.** The largest turn of a bone in one frame is the axe hand at the blow of the chop, 76 degrees. `WALL_HIT` 13, `KNEEL` 7, `TURTLE` 0.5.
+- **Arms** (`arms()`). The arms posed here keep the hand in line with the forearm (0 degrees in the turtle and in the kneel's hold) and the forearm within 40 degrees of neutral. The shield arm's elbow is bent 93 degrees or more through both wall clips. The axe hand is bent at the wrist in the wall's guard, 19 degrees toward the little finger, which stands the axe upright, in `CHEER`, 16 the same way, and in the chop: 20 degrees toward the thumb in the wind-up, 29 toward the little finger at the blow and 33 after it. The axe arm's elbow is bent 49 degrees or more through the chop.
+- **No arm is wrung** (`wrung()`). From the rest pose's, the axe hand is turned about its forearm 49 degrees at the most (the top of the chop), the shield hand 71 (the turtle); no elbow is turned about itself more than 8 degrees, but the kneel's shield arm on its first frames, 41, which is `STANDBY`'s.
 
 What is weak:
 
 - The wall is `DEFEND`'s, and the clips join it: its shield hand is bent 35 degrees off the forearm (37 at the most in `WALL_HIT`). Both wall clips carry that.
 - The round shield, 62 cm across, covers the head and the left shoulder in the turtle and no more. In the kneel it cannot reach the ground at this arm's length; it stands beside the knee, in the hand.
 - The model's mail skirt and belt break up over a raised thigh (the turtle's crouch, the kneel), and its sleeve bunches at the armpit under the raised shield arm. Those are the model's skin, not the clips'.
-- The body's shoulder does not bear a high arm. Each small shoulder plate is part of the one skin, and a lifted arm bent it across its middle until it hid; `tools/units3d/infantry_arp/shoulder.py` now hinges it at the neck and lifts the rest as one piece ("The shoulder plates"). What stays: with the arm straight overhead (`CHEER`) the arm itself covers most of the plate, and the sleeve still bags at the armpit. Measured as how far the skin's edges round the shoulder joint are drawn out from the rest pose's (the 95th percentile), before the plates were hinged: the chop 1.51 at the most, the game's own `DEFEND` 1.53, `ATTACK` 1.57 and `CHEER` 2.31. A wind-up with the arm higher or further across the chest read 1.93 and was given up for that.
-- At the top of the chop the sleeve and the fist pass the helmet's brim at 6 cm; `ATTACK` passes it at 3. In a picture from the side the two can overlap.
+- The body's shoulder does not bear a high arm: see "The arm that is lifted". The sleeve still bags at the armpit.
+- At the top of the chop the haft passes close over the helmet's crown behind it; it touches it on no frame.
 - The turtle only breathes; a man hit under it has no clip. Its raised sleeve comes to the helmet's brim.
-- In the kneel's hold the axe is level in a hand that hangs: the grip holds the haft square to the forearm.
 - `WALL_HIT`'s name ends in `HIT`, and the game finds a clip by the end of its name (`Map3DAnimator.clip_named`). `HIT` comes before it in the file's list, so `HIT` still answers a hit and the name is kept; the spearman's file keeps the same names.
 - The export carries the socket bones' keys: the source's clips hold the haft at two places, a third up it and at its butt, and `HIT_2` moves between them (47 mm in the written file).
 
@@ -120,6 +119,21 @@ What is left:
 - The shield hand is the captures': bent off its forearm 48 degrees in `ATTACK`, 59 in `ATTACK_VAR1`, 72 in `ATTACK_2` and 70 in `TURN_180_2`. Bringing it back moves the shield.
 - Outside the strikes the axe hand is bent 52 degrees to its little finger in `DEATH_2`, as he falls, and 40 in `HIT_3`.
 
+## The arm that is lifted
+
+The game skins a body linearly: a sleeve vertex goes to the average of where its bones would take it. The upper arm hangs on the shoulder girdle and on itself, so the further the arm is turned against the girdle, the thinner the sleeve; at 180 degrees the two cancel and it closes to a point. Blender's own skinning on this file keeps the volume and does not show it, so an arm is judged on the exported file. The least width left of the sleeve between shoulder and elbow, against the rest pose's (the thinnest slice, any frame), and the most the arm is turned against the girdle:
+
+| Clip | Width before | Width now | Turned before | Turned now |
+| --- | --- | --- | --- | --- |
+| `CHEER` | 0.24 | 0.89 | 178 | 79 |
+| `WALL_CHOP` | 0.49 | 0.68 | 127 | 97 |
+| `TURTLE` | 0.70 | 0.90 | 109 | 71 |
+| `KNEEL` | 0.77 | 0.90 | 65 | 51 |
+
+So a raised arm here lifts the girdle with it (`shrug` in `_chain()`), keeps the elbow out at his right, and does not go up straight or across the chest. `cheer()` gives `CHEER` such an arm: the capture throws the arm up from the upper arm alone; here it goes from the clip's first frame to `CHEERS` and back, the forearm and the hand a frame and two behind the upper arm, and he throws the axe up twice in the hold. The trunk, the head, the legs and the shield arm are the capture's.
+
+Helper bones between the girdle and the arm, new weights and another bind pose were each tried on the exported file and take a fifth of the fault away in `CHEER` and a third in the chop at the best; the pose is what mends it. The six strikes still have it for a few frames (`ATTACK` 0.36 of the width, `ATTACK_VAR1` 0.35), at the speed of the blow.
+
 ## The shoulder plates
 
 `plates()` of `tools/units3d/infantry_arp/shoulder.py` (the body is the infantry's) weighs each shoulder plate as one piece hinged at the neck: the two fifths of it next to the neck still run from the shoulder girdle to the arm, and the rest takes half of the upper arm's swing, which is what its outer edge had. The plate so tilts down with a hanging arm as before and lifts with a raised one without folding. How far the stiff part of a plate leaves its own shape (the largest distance of a vertex from the best fit of the rest pose's plate), in millimetres:
@@ -135,7 +149,11 @@ What is left:
 
 It changes the weights of 39 vertices a side and nothing else; a plate vertex keeps four influences. A plate made wholly stiff (one set of weights for all of it) was tried and given up: with the arm down its edge stood off the sleeve and the skin between them showed as a tear, and its edge by the neck see-sawed and dragged the mail there into streaks.
 
-The axemen's work file and game file have it. The infantry's and the heavy infantry's files, which share the body, do not yet.
+The axemen's work file and game file have it. The infantry's, which share the body, do not yet.
+
+## The rings of the mail
+
+The mail is the infantry's: `tools/units3d/infantry_arp/README.md`, "The rings of the mail".
 
 ## The surfaces
 
@@ -145,7 +163,7 @@ The axemen's work file and game file have it. The infantry's and the heavy infan
 | --- | --- | --- | --- |
 | cloth | 0.92 | 0 | 0.87 |
 | leather, the green jerkin and the brown straps | 0.68, 0.66 | 0 | 0.58, 0.56 |
-| mail | 0.50 | 1 | 0.42 |
+| mail (the game file has its own: `game_export.py`) | 0.50 | 1 | 0.42 |
 | plate | 0.36 | 1 | 0.40 |
 | the axe's iron | 0.46 | 1 | metal 0.18 |
 | the axe's haft and its wrap | 0.76, 0.72 | 0 | 0.39, 0.58 |
@@ -160,25 +178,25 @@ The body's kinds come from the infantry's class map (`body_class.npy` in the sou
 - **The thumb comes round the other way** and ends on the wood before the index and middle fingers' tips: it cannot lie over fingers that end on the far side of the haft.
 - **Off the knob.** The clips hold the haft at two places, a third up it and at its butt. At the butt the source has the two last fingers on the swell of the knob; the hand goes 34 mm up the haft, so the little finger sits on the knob's shoulder, and a clip that moves between the two places (`HIT_2`) goes there by its share of the way. The fingers close on the thicker of the two places, so one fist serves every clip and no cut between clips moves a finger.
 
-The axe lies 21 mm from where the source has it in the hand, so the turtle's and the kneel's axe arms stand a little further out, to keep the butt clear of the thigh. The shield hand is the source's: its thumb stands up behind the shield, and the game export folds it down (`tools/units3d/infantry_arp/game_export.py`, `thumb_tip`).
+The axe lies 21 mm from where the source has it in the hand, The shield hand is the source's: its thumb stands up behind the shield, and the game export folds it down (`tools/units3d/infantry_arp/game_export.py`, `thumb_tip`).
 
 ## The game file
 
-`game_export.py` is the foot soldiers' export (`tools/units3d/infantry_arp/game_export.py`) with the axemen's values: the four clips above join the infantry's twenty under their own names, `TURTLE` loops, and the four are set on the ground as the game skins them (`SETTLE`; `KNEEL` stood 5 mm off it). It runs headless on the last stage of the work file (`axemen_clips_21_shoulder.blend`) and saves nothing:
+`game_export.py` is the foot soldiers' export (`tools/units3d/infantry_arp/game_export.py`) with the axemen's values: the four clips above join the infantry's twenty under their own names, `TURTLE` loops, and the four are set on the ground as the game skins them (`SETTLE`; `KNEEL` stood 5 mm off it). It runs headless on the last stage of the work file (`axemen_clips_23_arms.blend`) and saves nothing:
 
 ```
-Blender -b -y axemen_clips_21_shoulder.blend --python tools/units3d/axemen/game_export.py -- ROOT OUT.json
+Blender -b -y axemen_clips_23_arms.blend --python tools/units3d/axemen/game_export.py -- ROOT OUT.json
 Blender -b --factory-startup --python tools/units3d/axemen/check_glb.py -- GLB OUT.json
 ```
 
 The export looks for the body's classes beside the file it runs on, so the stage's `textures/` folder holds a copy of the infantry's `body_class.npy`. `check_glb.py` is the spearman's round trip of the written file with the axemen's clips; its `problems` are empty for the installed file. The strikes, the hits and the walk are captures that lunge or hop, so their lowest skin leaves the ground (`LEAPS`: 3.8 to 49.2 mm, in the file before this one as in this); every other clip stands within 2 mm of it.
 
-Installing follows `tools/units3d/infantry_arp/README.md`: the pivot pair is appended from the committed solve (`tests/fixtures/axemen_pivot_mapping.json`, `tools/units3d/soldier_arp/pivot.py`), the file and its three atlas maps are copied into `assets/3D/units/axemen/`, `TURTLE` has its loop in `axemen.glb.import`, and one import pass follows. The tunic mask is the infantry's and is not installed.
+Installing follows `tools/units3d/infantry_arp/README.md`: the pivot pair is appended from the committed solve (`tests/fixtures/axemen_pivot_mapping.json`, `tools/units3d/soldier_arp/pivot.py`), whose axe hand `regrip.py` first gives the clips' fist and seat (the solve was made over the source's open hand), the file and its three atlas maps are copied into `assets/3D/units/axemen/`, `TURTLE` has its loop in `axemen.glb.import`, and one import pass follows. The tunic mask is the infantry's and is not installed.
 
-What the file holds: 24 clips and the pivot pair, 9,105 triangles, 70 bones, rest height 1.636 m. The walk's `stride_m` 1.4838 and `steps` 0.2121;0.9091 are the file's before it, so the axemen's row of `army_art.csv` stands; the keys of the twenty clips are as many as before, so the duel's `contact` shares stand. The duel's `reach` is measured off the installed strikes (`tests/map3d/duel/test_duel_reach.gd`), and with the hand in line with the forearm the axe's head lands 4 to 6 cm nearer: the longest blow reaches 1.69 m, where it reached 1.73. The axe passes the leg at 0.49 m in the walk (0.51 before `grip()` moved the axe in the hand). The colour and normal maps are the installed ones byte for byte; the metal and roughness map is `maps.py`'s.
+What the file holds: 24 clips and the pivot pair, 9,105 triangles, 70 bones, rest height 1.636 m. The walk's `stride_m` 1.4838 and `steps` 0.2121;0.9091 are the file's before it, so the axemen's row of `army_art.csv` stands; the keys of the twenty clips are as many as before, so the duel's `contact` shares stand. The duel's `reach` is measured off the installed strikes (`tests/map3d/duel/test_duel_reach.gd`), and with the hand in line with the forearm the axe's head lands 4 to 6 cm nearer: the longest blow reaches 1.69 m, where it reached 1.73. The axe passes the leg at 0.49 m in the walk (0.51 before `grip()` moved the axe in the hand). The three atlas maps are the infantry's body with `maps.py`'s surfaces and the plain mail under the rings.
 
 `review.gd` draws the installed figure as the map draws him, in a realm's dye beside the infantryman, at each strike's contact share and in the four new clips (the spearman's look check with the axeman's rows).
 
 ## The work files
 
-Local, in `assets/3D/model_wip/blender_output/units/axemen/`: a copy of the source and a stage a step. The last one holds the four clips and `CAP_KNEEL`, the fist of `grip()` in every clip and the maps of `maps.py`, which lie in `textures/` beside it.
+Local, in `assets/3D/model_wip/blender_output/units/axemen/`: a copy of the source and a stage a step. The last one holds the four clips and `CAP_KNEEL`, the fist of `grip()` in every clip, the shoulder plates and the maps of `maps.py`, which lie in `textures/` beside it.
