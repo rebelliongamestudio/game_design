@@ -904,6 +904,28 @@ func aim_for(code: String) -> Dictionary:
 	return why
 
 
+## The row of a right click on the ground at `pack_px` that sends the units chosen on the map there
+## (SpyOrderMenu shows it beside the spy); {} with none of the player's chosen.
+func march_here_row(pack_px: Vector2) -> Dictionary:
+	return {} if session.kernel.state == null else ArmyOrderChecks.march_here_row(session, __chosen(), pack_px)
+
+
+## Those units aimed at `pack_px` and the confirm opened at `at`, as MARCH and a click there would.
+func march_here(pack_px: Vector2, at: Vector2) -> void:
+	var going: Array = ArmyOrderChecks.who_goes(session, drafting, __chosen())["going"]
+	if going.is_empty() or not Msg.is_ok(ArmyOrderChecks.paused_reason(session)):
+		return
+	_code = String(going[0])
+	_codes = __chosen()
+	_set_aim(_code)
+	_on_ground(pack_px, at)
+
+
+## The player's own of the units chosen on the map.
+func __chosen() -> Array:
+	return _map.selected_armies().filter(func(code: String) -> bool: return session.kernel.state.regiments.has(code)) if _map != null else []
+
+
 ## The supply point pick: the map lights
 ## the towns the regiment may draw from, the next click names one, its rate is asked.
 func _start_supply_pick(code: String) -> void:
