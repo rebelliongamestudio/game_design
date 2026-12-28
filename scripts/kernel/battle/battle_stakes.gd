@@ -46,6 +46,11 @@ static func of_force(line: Dictionary) -> String:
 	return choice + ("_won" if line["won"] else "_failed")
 
 
+## The letter's sentence of a small force's `line`, with what it moved.
+static func force_letter(line: Dictionary, place: Variant) -> Dictionary:
+	return letter(line, MissiveLog.letter_words("small_force_" + of_force(line), {"place": place}))
+
+
 static func __of_line(line: Dictionary) -> BattleView.Stake:
 	var out := BattleView.Stake.new()
 	out.moved = __moved(line)

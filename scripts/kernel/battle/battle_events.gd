@@ -329,14 +329,14 @@ static func _trigger(repo: DataRepository, state: GameState, battle: Battle, rul
 				"wounded":
 					matches = BattleOrders.kind(battle, side) == "retreat" and ArmySystem.wounded_count(repo, state, code) >= rule.threshold and entry.order == "march" and not ArmyRoute.path_of(entry).is_empty()
 				"supplies":
-					matches = not _food_source(repo, state, battle, side, code).is_empty()
+					matches = not food_source(repo, state, battle, side, code).is_empty()
 			if matches:
 				var out := Trigger.new()
 				out.rule = rule
 				out.unit = code
 				out.side = side
 				if rule.trigger == "supplies":
-					out.food_source = _food_source(repo, state, battle, side, code)
+					out.food_source = food_source(repo, state, battle, side, code)
 				return out
 	return null
 
@@ -358,7 +358,8 @@ static func _reserves(repo: DataRepository, state: GameState, battle: Battle, si
 	return out
 
 
-static func _food_source(repo: DataRepository, state: GameState, battle: Battle, side: String, unit: String) -> String:
+## The stores left on the field by the other side that `unit` may take or burn today; "" for none.
+static func food_source(repo: DataRepository, state: GameState, battle: Battle, side: String, unit: String) -> String:
 	var ids: Array = battle.flight.abandoned_supplies.keys()
 	ids.sort()
 	for id: String in ids:

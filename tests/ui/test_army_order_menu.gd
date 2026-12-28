@@ -1,5 +1,6 @@
 extends SessionTest
 const SuiteData := preload("res://tests/suite_data.gd")
+const Drawn := preload("res://tests/fixtures/battle_drawn_up.gd")
 ## The regiment's right-click orders: the menu's rows are
 ## data, MARCH is AIMED — the menu only arms the map and the next click on
 ## the ground is the destination — and every order goes through
@@ -854,3 +855,29 @@ func test_the_confirm_says_who_stays_and_what_a_siege_wants_first() -> void:
 	assert_eq(state.couriers.size(), 1)
 	assert_false(panel.spy_button().visible, "one is on his road")
 	assert_string_contains(panel.get_node("%SiegeWhy").text, "on the road")
+
+
+## A hundred and fifty men sent where a thousand of the enemy were seen: the confirm warns of them before
+## the order is given. Two hundred men are sent there with no warning.
+func test_the_confirm_warns_a_small_force_of_an_enemy_it_could_not_retreat_from() -> void:
+	session.run(&"start_campaign", [42])
+	session.clock.set_speed(0)
+	var data := session.kernel.data
+	var state := session.kernel.state
+	var own: Unit = Units.regiments_of(data, data.resolve_realm("player_realm"), state).filter(func(r: Unit) -> bool:
+		return not r.is_naval and HouseMen.is_kings(data, state, r.regiment_code) and CourierSystem.carries_orders(r))[0]
+	var foe := String(state.foes.keys()[0])
+	var to := Units.position_of(data, state, own) + Vector2(12, 0)
+	for men: int in [150, 200]:
+		session.fixture(func(s: GameState) -> void:
+			Drawn.set_arm(data, s, own.regiment_code, "infantry", men)
+			Sighting.record(s, foe, Sighting.make(Sighting.KIND_UNIT, foe, MapCoords.pack_to_metres(data, to), 1, Sighting.SPY, 1000)))
+		_map.selection = [own.regiment_code]
+		_map.army_menu_requested.emit(own.regiment_code, Vector2(10, 10))
+		_menu.hide()
+		_menu.id_pressed.emit(0)
+		_map.ground_clicked.emit(to, Vector2(20, 20))
+		var danger: Label = _menu.shown_confirm().get_node("%Danger")
+		assert_eq(danger.visible, men < 200)
+		if men < 200:
+			assert_eq(danger.text, Words.say(data, state, "battle.small_force.march_warning", {"men": 150, "foes": 1000}))

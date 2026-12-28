@@ -284,7 +284,7 @@ static func battle_report(repo: DataRepository, state: GameState, events: Array)
 					BattleStakes.letter(e, BattleRiteView.letter(e, place))))
 			SmallForceFate.KIND:
 				facts.append(Missive.Said.new("force@%d.%d.%s" % [id, int(state.absolute_day()), BattleStakes.of_force(e)], Msg.make("letter.label.small_force"),
-					BattleStakes.letter(e, MissiveLog.letter_words("small_force_" + BattleStakes.of_force(e), {"place": place}))))
+					BattleStakes.force_letter(e, place)))
 			"duel":
 				facts.append(Missive.Said.new("duel@%d.%d" % [id, int(state.absolute_day())], Msg.make("letter.label.duel"),
 					BattleStakes.letter(e, _duel_words(e, place))))

@@ -181,6 +181,6 @@ func test_men_who_harry_leave_the_enemys_stores_alone() -> void:
 	f.battle.conduct.tactics = {f.att[0]: SmallForce.HARRY}
 	var at := Units.at_m(f.repo, f.state, f.att[0])
 	f.battle.flight.abandoned_supplies["left"] = {"unit": f.def[0], "side": "def", "x_m": at.x, "y_m": at.y, "amount": 50}
-	assert_eq(BattleEvents._food_source(f.repo, f.state, f.battle, "att", f.att[0]), "")
+	assert_eq(BattleEvents.food_source(f.repo, f.state, f.battle, "att", f.att[0]), "")
 	f.battle.conduct.tactics = {f.att[0]: "advance"}
-	assert_eq(BattleEvents._food_source(f.repo, f.state, f.battle, "att", f.att[0]), "left")
+	assert_eq(BattleEvents.food_source(f.repo, f.state, f.battle, "att", f.att[0]), "left")
