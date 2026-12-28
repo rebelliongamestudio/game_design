@@ -9,10 +9,10 @@ const WORLD := {"m_per_px": 50.0, "pack_origin": [-64000.0, -23220.0], "pack_px"
 
 ## The scripts that go over the pack's kingdoms themselves, and why each may.
 const OVER_ALL: Dictionary[String, String] = {
-	"res://scripts/kernel/map_pack_loader.gd": "adds the realms without land behind the others",
-	"res://scripts/kernel/map_ownership.gd": "says which are in play",
-	"res://scripts/kernel/foreign_courts.gd": "leaves the rebels out by their slot: they are no court even with land",
-	"res://scripts/kernel/battle_presentation.gd": "a name for any party of a prisoners' agreement, looked up by its code",
+	"res://scripts/kernel/land/map_pack_loader.gd": "adds the realms without land behind the others",
+	"res://scripts/kernel/land/map_ownership.gd": "says which are in play",
+	"res://scripts/kernel/force/foreign_courts.gd": "leaves the rebels out by their slot: they are no court even with land",
+	"res://scripts/kernel/letters/battle_presentation.gd": "a name for any party of a prisoners' agreement, looked up by its code",
 	"res://scripts/common/art/house_arms.gd": "deals out the arms once, for whoever comes",
 	"res://scripts/common/art/map_palette.gd": "deals out the colours once, for whoever comes",
 	"res://scripts/map3d/map3d_name_cuts.gd": "cuts the letters ahead, shown to nobody",

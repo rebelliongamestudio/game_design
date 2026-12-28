@@ -1,0 +1,121 @@
+# tests/kernel/pages/test_ledger_open_schema.gd
+extends GutTest
+const SuiteData := preload("res://tests/suite_data.gd")
+## Nodes and edges are added, changed or removed at any time, in data:
+## a new type, a new link type,
+## single nodes and edges written down — with no code.
+
+var data: DataRepository
+var s: GameState
+
+
+func before_each() -> void:
+	data = SuiteData.repo()
+	s = SuiteData.campaign(data, 42)
+
+
+func _add_shrines() -> void:
+	data.ledger_types.append(SuiteData.filled(LedgerType.new(), {"type_id": "shrine", "layer": "things", "lenses": ["economy", "all"] as Array[String],
+		"label": "Shrines", "instances": "static", "status": "live", "milestone": "",
+		"cluster": "court", "fold_to": "", "star": "instance", "hub": true}))
+	data.ledger_links.append(SuiteData.filled(LedgerLinkType.new(), {"link_id": "venerates", "from_type": "character", "to_type": "shrine", "verb": "venerates",
+		"lenses": ["court", "all"] as Array[String], "status": "live", "resolver": "static",
+		"governor_seat": "", "governor_kind": "", "milestone": "", "look": "tie"}))
+	data.ledger_static_nodes.append(SuiteData.filled(LedgerStaticNode.new(), {"node_id": "shrine:saint_odo", "type_id": "shrine", "label": "Shrine of St Odo",
+		"note": "Pilgrims leave coin here."}))
+	data.ledger_static_nodes.append(SuiteData.filled(LedgerStaticNode.new(), {"node_id": "shrine:old_oak", "type_id": "shrine", "label": "The Old Oak",
+		"note": "Older than the realm."}))
+	data.ledger_static_links.append(SuiteData.filled(LedgerStaticLink.new(), {"link_id": "venerates", "from": "character:you", "to": "shrine:saint_odo", "flow": 40,
+		"note": ""}))
+
+
+func _has_link(g: LedgerPicture, id: String) -> bool:
+	return g.links.any(func(l: LedgerLink) -> bool: return l.id == id)
+
+
+func test_a_type_and_its_nodes_written_down_appear_with_no_code() -> void:
+	_add_shrines()
+	assert_eq(Ledger.validate(data), [] as Array[String], "the added rows validate")
+	var g := Ledger.galaxy(data, s, {})
+	assert_not_null(g.star("shrine:saint_odo"))
+	assert_not_null(g.star("shrine:old_oak"))
+	assert_true(_has_link(g, "venerates|character:you|shrine:saint_odo"))
+	assert_eq(g.star("shrine:saint_odo").cluster, "court")
+	assert_eq(g.star("shrine:saint_odo").label, "Shrine of St Odo")
+
+
+func test_changing_a_row_changes_the_node_and_the_edge() -> void:
+	_add_shrines()
+	data.ledger_static_nodes[-2].label = "Shrine of St Odo the Younger"
+	data.ledger_static_links[-1].flow = 55
+	var g := Ledger.galaxy(data, s, {})
+	assert_eq(g.star("shrine:saint_odo").label, "Shrine of St Odo the Younger")
+	for l in g.links:
+		if l.id == "venerates|character:you|shrine:saint_odo":
+			assert_eq(l.flow(), 55)
+
+
+func test_removing_the_rows_removes_them() -> void:
+	_add_shrines()
+	data.ledger_static_links.pop_back()
+	data.ledger_static_nodes.pop_back()
+	var g := Ledger.galaxy(data, s, {})
+	assert_false(_has_link(g, "venerates|character:you|shrine:saint_odo"), "the edge's row is gone")
+	assert_null(g.star("shrine:old_oak"), "the node's row is gone")
+	assert_not_null(g.star("shrine:saint_odo"), "the other stays")
+
+
+func test_an_edge_to_someone_who_no_longer_exists_is_not_drawn() -> void:
+	_add_shrines()
+	data.ledger_static_links.append(SuiteData.filled(LedgerStaticLink.new(), {"link_id": "venerates", "from": "character:nobody", "to": "shrine:old_oak", "flow": 5,
+		"note": ""}))
+	var g := Ledger.galaxy(data, s, {})
+	assert_null(g.star("character:nobody"))
+	assert_false(_has_link(g, "venerates|character:nobody|shrine:old_oak"))
+
+
+func test_validate_names_a_row_pointing_at_nothing() -> void:
+	data.ledger_static_nodes.append(SuiteData.filled(LedgerStaticNode.new(), {"node_id": "idol:gold", "type_id": "idol", "label": "Idol", "note": ""}))
+	data.ledger_static_links.append(SuiteData.filled(LedgerStaticLink.new(), {"link_id": "worships", "from": "character:you", "to": "idol:gold", "flow": -1, "note": ""}))
+	var errors := Ledger.validate(data)
+	assert_has(errors, "static node idol:gold: unknown type idol")
+	assert_has(errors, "static link worships: unknown link type")
+
+
+func test_a_static_node_has_a_card() -> void:
+	_add_shrines()
+	var g := Ledger.galaxy(data, s, {})
+	var card := LedgerCards.entry(data, s, "shrine:saint_odo", g)
+	assert_eq(String(card.title), "Shrine of St Odo")
+	assert_has(card.lines, "Pilgrims leave coin here.")
+
+
+## Folding is open only as far as the code can
+## place a star — validate names a row that folds into anything but a
+## province, a foldable type nothing places in a province, and a governed
+## flow's type that folds (its threads carry a governor's word).
+func test_validate_refuses_what_cannot_fold() -> void:
+	_add_shrines()
+	data.ledger_types[-1].fold_to = "house"
+	assert_has(Ledger.validate(data), "shrine: folds into house; only a province can be folded into")
+	data.ledger_types[-1].fold_to = "province"
+	assert_has(Ledger.validate(data), "shrine: folds into a province, but nothing places a shrine in one")
+	data.ledger_types[-1].fold_to = ""
+	assert_eq(Ledger.validate(data), [] as Array[String], "unfolded again, it validates")
+	var flow_type: String = data.ledger_governance.values()[0].ledger_type
+	for r in data.ledger_types:
+		if r.type_id == flow_type:
+			r.fold_to = "province"
+	assert_has(Ledger.validate(data),
+		"%s: a governed flow (ledger_governance.csv) must not fold" % flow_type)
+
+
+## A cluster row names a ledger_palette.csv colour and a
+## ledger_lenses.csv lens — a message, never a crash where it is drawn.
+func test_validate_names_a_clusters_unknown_colour_and_lens() -> void:
+	var c := data.ledger_clusters[0]
+	c.colour = "no_such_colour"
+	c.lens = "no_such_lens"
+	var errors := Ledger.validate(data)
+	assert_has(errors, "cluster %s: unknown colour no_such_colour" % c.cluster)
+	assert_has(errors, "cluster %s: unknown lens no_such_lens" % c.cluster)

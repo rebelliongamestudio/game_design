@@ -4,8 +4,8 @@ extends GutTest
 
 const SourceCode := preload("res://tests/source_code.gd")
 
-const ALLOWED := ["res://scripts/kernel/army_split.gd", "res://scripts/kernel/data_repository.gd",
-	"res://scripts/kernel/map_pack_loader.gd"]
+const ALLOWED := ["res://scripts/kernel/force/army_split.gd", "res://scripts/kernel/base/data_repository.gd",
+	"res://scripts/kernel/land/map_pack_loader.gd"]
 const NEEDLES := ["opening_regiments", "repo.regiments", "data.regiments"]
 
 

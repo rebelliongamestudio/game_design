@@ -1,6 +1,6 @@
 extends SessionTest
 ## The chapter's cards in the game (ChapterCard, ShellCards): each comes at its place in a
-## played reign, once, also after a save is loaded there. tests/kernel/test_chapter_cards.gd
+## played reign, once, also after a save is loaded there. tests/kernel/council/test_chapter_cards.gd
 ## holds the rules of when a card is due.
 
 const PICTURE := "events/illustrations/c0_01.png"

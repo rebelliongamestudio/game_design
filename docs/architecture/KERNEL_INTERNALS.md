@@ -5,7 +5,7 @@ subsystems and the rules that keep it deterministic. For calling the kernel from
 outside, read `KERNEL_INTERFACE.md`. For the data schema and lineage at design level,
 read `docs/design/DATA_ARCHITECTURE.md`.
 
-The kernel is `scripts/kernel/`: about 140 files. Its one entry is `Kernel`
+The kernel is `scripts/kernel/`, one folder for each subject (§1). Its one entry is `Kernel`
 (`kernel.gd`), which holds the running campaign and is the only code that writes it
 (`KERNEL_INTERFACE.md` §2).
 
@@ -39,13 +39,13 @@ The kernel is `scripts/kernel/`: about 140 files. Its one entry is `Kernel`
   record's. A record that needs one number of a rule is handed it by its caller. A function
   that only passes a call on, a getter, an interface with one implementation or a signal does
   not take a reference away, it hides it. There is no exception (issue #1536).
-- **The rules stand in subjects, and the subjects in an order**: a rule names its own subject and
-  those before it (`tests/kernel/test_rule_subjects.gd`, whose list `SUBJECTS` says which file
-  stands where; there are no folders for them). Lowest first:
+- **The rules stand in subjects, and the subjects in an order**: a subject is a folder, and a rule
+  names its own subject and those before it (`tests/kernel/test_rule_subjects.gd`). The rows and
+  records a subject is about stand in its folder with its rules. Lowest first:
 
   | Subject | What it is |
   |---|---|
-  | plain | values that name no rule, and the letters' store. Each subject writes its own letters into it |
+  | base | the state and what holds and saves it, the tables' reader, dates, messages, values that name no rule, and the letters' store. Each subject writes its own letters into it |
   | land, people, realm | the map and its manors; who there is; money, laws, houses, factions, the realms abroad |
   | force, march | units, their men, stores and pay; the ground, the way, the camps, supply |
   | post | the couriers' ride. What an arriving order does stands with the orders |
@@ -56,8 +56,9 @@ The kernel is `scripts/kernel/`: about 140 files. Its one entry is `Kernel`
   | letters, pages | what gathers the letters for the king; what a page shows |
   | month | the day, the month, the campaign |
 
-  Rules of one subject may name each other. A new rule's file is put in its subject in the test. What
-  still names a later subject is the test's list `LEFT`, which only shrinks (issue #1536): what only
+  Rules of one subject may name each other. `screens` holds the rows that only the screens and the 3D
+  map read, and no rule. `tests/kernel/` has the same folders; a guard over the whole kernel stands at
+  its top. What still names a later subject is the test's list `LEFT`, which only shrinks (issue #1536): what only
   looks into the state moves to the record it reads, a call moves up to its caller, or the caller
   hands the value in.
 - **The kernel stops at the regiment.** It keeps regiment-level state (position in
@@ -316,7 +317,7 @@ a clone (`StateRecord`, section 4). Unsaved caches start empty, the `StateCache`
 `grain`, the king's house's `lord_gold`, `lord_strategic` and `lord_civil`. `Purses.move` and
 `Purses.put` change the figure and count the move under its reason, so over a month a purse at
 the start plus its lines is the purse at the end; `tools/random_reign.gd` holds every reign to
-it, and `tests/kernel/test_purses.gd` an army's months. A reason that comes back every day is a
+it, and `tests/kernel/realm/test_purses.gd` an army's months. A reason that comes back every day is a
 message without the day's figures, or the month has a line a day. The last piece of the month's
 settlement hands the lines to `TickReport.purses` and the count begins again. The founding of a
 campaign is no move.
@@ -526,7 +527,7 @@ is asked of the kernel, and nothing saved, between two parts.
 
 `MonthAhead` tells what the month under way will do to the treasury by settling a copy with the same
 functions (`TickEngine.treasury_pieces`). A new line of the month that moves the treasury belongs in both lists;
-`tests/kernel/test_month_ahead.gd` compares them.
+`tests/kernel/month/test_month_ahead.gd` compares them.
 
 `LawAhead` tells what a law is worth now and at another value: it asks each rule that pays by a law, first on a copy
 where every courier has arrived (`LawDecrees.arrive_everywhere`), then on the state. A new rule that reads a law and

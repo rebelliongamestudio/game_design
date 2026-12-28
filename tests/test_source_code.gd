@@ -32,5 +32,5 @@ func test_a_long_string_is_passed_over() -> void:
 
 
 func test_every_line_keeps_its_number() -> void:
-	for path: String in ["res://tests/source_code.gd", "res://scripts/kernel/tick_engine.gd", "res://scripts/map3d/sward.gdshader"]:
+	for path: String in ["res://tests/source_code.gd", "res://scripts/kernel/month/tick_engine.gd", "res://scripts/map3d/sward.gdshader"]:
 		assert_eq(SourceCode.of(path).count("\n"), FileAccess.get_file_as_string(path).count("\n"), path)
