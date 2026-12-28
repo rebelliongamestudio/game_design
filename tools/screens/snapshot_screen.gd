@@ -2685,6 +2685,16 @@ func _tactics_step() -> void:
 		_tactic_step = 4
 		_moment("result")
 	if panel == null or not panel.visible:
+		if _tactic_step in [0, 3]:   # a letter that opened by itself stopped the clock: sealed, and the days run on
+			_tactic_next = _frames + 20
+			if _root.report_popup() != null and _root.report_popup().visible:
+				var seal := _root.report_popup().seal_button()
+				_real_click(seal, seal.size * 0.5)
+			elif session.clock.speed == 0 and session.kernel.query(&"pending_decision").is_empty():
+				_start_clock()
+			if _frames % 200 < 20:
+				print("tactics: frame %d day %d clock %d asked %s" % [_frames, session.kernel.state.absolute_day(), session.clock.speed,
+					session.kernel.query(&"pending_decision").get("kind", "-")])
 		if _tactic_step == 0 and String(session.kernel.query(&"pending_decision").get("kind", "")) == BattleParley.KIND:
 			var asked: Dictionary = session.kernel.query(&"pending_decision")
 			session.run(&"resolve_battle_decision", [String(asked["token"]), String(asked["choices"][-1])])
