@@ -260,7 +260,7 @@ func test_map_cards_build_no_sentences() -> void:
 ## or more outside a comment, but a courier card's field names (its card's
 ## keys, as a map card's are). Their words are Msg.make keys.
 const WAR_ROOM_BUILDERS := ["courier_card.gd", "war_folio.gd", "war_ground.gd", "war_piece_slip.gd", "war_room.gd",
-	"battle_presentation.gd", "order_pipeline.gd", "action_system.gd", "action_validators.gd", "king_system.gd",
+	"battle_presentation.gd", "order_pipeline.gd", "action_system.gd", "action_validators.gd",
 	"courier_system.gd", "courier_arrivals.gd", "courier_news.gd", "war_plans.gd", "prisoner_communications.gd",
 	"siege_tactics.gd", "siege_blockade.gd", "battle_report.gd", "battle_rules.gd", "battle_command.gd",
 	"family_losses.gd", "law_effects.gd", "development_system.gd"]
@@ -333,7 +333,7 @@ func test_battle_reasons_are_messages() -> void:
 ## and his pick label; two files hold no player text, each with its reason.
 const WORDED_UI_DIRS := ["res://scripts/ui", "res://scripts/app", "res://scripts/war_room",
 	"res://scripts/common/words", "res://scripts/common/settings"]
-const WORDED_UI_FILES := ["res://scripts/map3d/riders/map3d_king.gd", "res://scripts/map3d/control/map3d_picker.gd"]
+const WORDED_UI_FILES := ["res://scripts/map3d/control/map3d_picker.gd"]
 const NOT_WORDED := {
 	"res://scripts/app/user_dir_migration.gd": "names an old user folder on disk",
 	"res://scripts/common/settings/map3d_quality.gd": "matches graphics adapters by their names",

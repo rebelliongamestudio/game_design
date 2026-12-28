@@ -204,7 +204,7 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 		return state.occupations.values().any(func(o: Occupation) -> bool: return o.host in holders)
 	if c.begins_with("field_held_by="):
 		# field_held_by=<character id>:<host role>: that person led the crown on a
-		# field one of them left ("you" is the king)
+		# field one of them left
 		var led := c.substr(14).split(":")
 		return led.size() == 2 and HostMind.hosts_in(data, state, led[1]).any(func(h: String) -> bool:
 			return led[0] in state.ai_hosts[h].field_held_by)
@@ -255,8 +255,6 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 		var joined: Faction = state.factions.get(c.substr(11).get_slice(":", 0))
 		var person_in := c.get_slice(":", 1)
 		return joined != null and joined.stands() and joined.members.has(person_in) and not joined.members[person_in].hidden
-	if c == "king_with_army":
-		return state.king_state.travel_state == King.FOLLOWING
 	var line := metric_line(c)
 	if line != null:
 		return line.holds(state, data, figures)

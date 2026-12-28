@@ -6,15 +6,13 @@ extends RefCounted
 ## to MapTargets.on_map, where its place matters) and not changed afterwards, so it may be kept and
 ## shared.
 
-enum Kind { MANOR, PROVINCE, BURG, REGIMENT, STACK, COURIER, KING, BATTLE, ROUTE, LANDMARK, HOUSE, POINT, LEDGER, FACTION, REALM, PERSON }
+enum Kind { MANOR, PROVINCE, BURG, REGIMENT, STACK, COURIER, BATTLE, ROUTE, LANDMARK, HOUSE, POINT, LEDGER, FACTION, REALM, PERSON }
 
 ## No place on the map: a target that was only named, or a flow of the LEDGER.
 const NOWHERE := Vector2i(-1, -1)
-## The king's character code (GameState.council, roles.csv).
-const KING_CODE := "you"
 ## The kinds a letter may be about, by the word the save keeps.
 const SAVED_KINDS := {"manor": Kind.MANOR, "province": Kind.PROVINCE, "burg": Kind.BURG,
-	"regiment": Kind.REGIMENT, "point": Kind.POINT, "king": Kind.KING, "ledger": Kind.LEDGER,
+	"regiment": Kind.REGIMENT, "point": Kind.POINT, "ledger": Kind.LEDGER,
 	"faction": Kind.FACTION}
 
 var kind: Kind = Kind.POINT
@@ -68,10 +66,6 @@ static func stack(lead: String, members: Array) -> MapTarget:
 
 static func courier(courier_id: int) -> MapTarget:
 	return __of(Kind.COURIER, "", -1, courier_id)
-
-
-static func king() -> MapTarget:
-	return __of(Kind.KING, KING_CODE)
 
 
 static func battle(battle_id: int) -> MapTarget:

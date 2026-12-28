@@ -215,6 +215,40 @@ func test_a_walking_figure_marches_at_its_ground_pace() -> void:
 	assert_eq(anim.speed_scale, 1.0, "arrived, its clips play at their own speed")
 
 
+## A figure whose step is a clip of its own takes it up where its MARCH has come to, at that clip's own
+## stride (2 world m in 0.1 s at k 10: 2 / 0.1 / 10 × 1.1 / 1.5356 = 1.432665), and halts and stands in its guard.
+func test_a_spearman_steps_with_his_spear_levelled() -> void:
+	var root := (load("res://scenes/models/units/spearman.tscn") as PackedScene).instantiate() as Node3D
+	add_child_autofree(root)
+	var anim := Map3DUnits.find_anim(root)
+	var w := _walker()
+	var piece: Map3DPiece = w[0]
+	var child: Map3DPiece = w[1]
+	piece.build.model = "spearman"
+	child.build.anims = [anim]
+	child.build.step_stride_m = 1.5356
+	child.build.step_clip_s = 1.1
+	Map3DAnimator.play_from(anim, "MARCH", 0.0, 0.4)
+	var step := func(clock: float, z: float) -> void:
+		piece.battle.clock = clock
+		child.figure.at = Map3DPiece.Stand.new(Vector2(0, z), 0.0)
+		Groups.pace_walk(Map3DTables.all().animation, piece, child, 10.0)
+	step.call(0.0, 50.0)
+	step.call(0.1, 48.0)
+	assert_eq(anim.current_animation, "WALK")
+	assert_almost_eq(anim.current_animation_position / anim.current_animation_length, 0.4, 0.001, "the feet go on")
+	assert_almost_eq(anim.speed_scale, 1.432665, 0.0001, "at his own stride")
+	step.call(0.2, 48.0)
+	assert_eq(anim.current_animation, "STANDBY", "held back, he stands his levelled guard")
+	step.call(0.3, 46.0)
+	assert_eq(anim.current_animation, "WALK", "and steps off again")
+	piece.clip.action = "GARRISON"
+	child.figure.walking = false
+	Groups.pace_walk(Map3DTables.all().animation, piece, child, 10.0)
+	assert_eq(anim.current_animation, "GARRISON", "arrived, he takes his piece's own action")
+	assert_eq(anim.speed_scale, 1.0)
+
+
 func test_a_duellist_is_left_to_its_driver() -> void:
 	var w := _walker()
 	var anim: AnimationPlayer = w[2]

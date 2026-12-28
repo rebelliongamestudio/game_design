@@ -261,7 +261,7 @@ static func march_sends(session: Session, codes: Array, to: Vector2, places: Dic
 
 
 ## The gold `sends` take together: each order's own cost, and one courier a unit, who carries
-## all of the unit's orders (none where the king commands it himself).
+## all of the unit's orders (none while it is in a battle).
 static func gold_of_sends(session: Session, sends: Array) -> int:
 	var gold := 0
 	for reqs: Array in sends:

@@ -34,10 +34,7 @@ static func on_its_own(state: GameState, code: String) -> bool:
 ## regiment it names (`regiment`, or each of `unit_codes`) that is his realm's
 ## but not his: at home, summoned but not yet come, or marching home. A foe's
 ## or another realm's regiment passes here and meets the order's own refusal.
-## KING_FOLLOW passes: the king rides with the regiment, it takes no order.
 static func order_refusal(repo: DataRepository, state: GameState, req: ActionRequest) -> Dictionary:
-	if req.action_code == "KING_FOLLOW":
-		return Msg.ok()
 	var codes: Array = [req.params.get("regiment", "")]
 	var units: Variant = req.params.get("unit_codes", [])
 	if units is Array:

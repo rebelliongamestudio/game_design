@@ -28,7 +28,6 @@ func test_a_split_unit_keeps_the_cell_its_children_wait() -> void:
 	StateRecord.load_table({original: {"current_id": "charge", "orders": {"charge": {"status": "received", "request": {"task": "charge"}}}}}, state.unit_tasks)
 	Regiment.edit_of(state, original).tie.charge = Regiment.Charge.new()
 	Regiment.edit_of(state, original).extra["group_next_slot"] = 90
-	state.king_state.follow_code = original
 	var tasks := StateRecord.save_table(state.unit_tasks)
 	assert_eq(_reconcile().status, Progress.COMPLETE)
 	var children := _children()
@@ -41,7 +40,6 @@ func test_a_split_unit_keeps_the_cell_its_children_wait() -> void:
 	assert_eq(battle.extra["reports"], [{"unit": original, "loss": 9}])
 	assert_eq(state.battle_aliases, {"6": 7})
 	assert_eq(StateRecord.save_table(state.unit_tasks), tasks)
-	assert_eq(state.king_state.follow_code, original)
 	for code: String in children:
 		assert_false(state.regiments[code].tie.charge != null)
 		assert_false(state.regiments[code].extra.has("group_next_slot"))

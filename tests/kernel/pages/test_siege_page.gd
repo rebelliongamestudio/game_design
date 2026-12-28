@@ -183,8 +183,6 @@ func test_the_guns_that_march_off_are_told() -> void:
 	__besiege("walls", 24)
 	var id := Siege.of_town(siege.state, siege.town)
 	var at := Play.town_m(siege.repo, siege.town)
-	siege.state.king_state.x_m = at.x
-	siege.state.king_state.y_m = at.y
 	siege.repo.balance["siege_repair_per_100_men"] = 1000.0   # the walls stand
 	Siege.edit_of(siege.state, id).alloc = {"bombard": 20}
 	SiegeTactics.bombard(siege.repo, siege.state, id)
@@ -201,7 +199,9 @@ func test_the_guns_that_march_off_are_told() -> void:
 	var gone := events.filter(func(e: Dictionary) -> bool: return e["kind"] == "siege_ours_guns_left")
 	assert_eq(gone.map(func(e: Dictionary) -> Dictionary: return e["reason"]),
 		[Msg.make("letter.siege.guns_hungry", {"regiment": siege.near, "town": siege.town})])
+	siege.state.couriers.clear()
 	SiegeLetters.route(siege.repo, siege.state, gone)
+	CourierArrivals.deliver(siege.repo, siege.state, siege.state.couriers.pop_back())
 	var told: Array = siege.state.missives[-1].facts.map(func(f: Missive.Fact) -> Variant: return f.told())
 	assert_eq(told[0], gone[0]["reason"])
 	assert_has(told, Msg.make("letter.siege.guns_none", {"men": 20}))
@@ -221,7 +221,8 @@ func _buys_at(code: String) -> String:
 func test_the_quotes_are_the_orders_with_their_price() -> void:
 	var plan := SiegePage.plan_quote(siege.repo, siege.state, siege.town, {"ladders": 100})
 	assert_eq(plan.reason, Msg.ok())
-	assert_eq([plan.filing_gold, plan.courier_gold, plan.local], [int(OrderCost.gold_of(siege.repo, "SIEGE_PLAN")), 0, true])
+	assert_eq([plan.filing_gold, plan.courier_gold, plan.local], [int(OrderCost.gold_of(siege.repo, "SIEGE_PLAN")),
+		CourierSystem.fee_gold(siege.repo, CourierKind.ORDINARY), false])
 	assert_eq(siege.give(plan.requests[0]), Msg.ok())
 	assert_eq(_page(siege.near).works[3].men, 100)
 	assert_eq(SiegePage.storm_quote(siege.repo, siege.state, siege.town).reason,
@@ -229,7 +230,7 @@ func test_the_quotes_are_the_orders_with_their_price() -> void:
 
 
 func test_an_order_on_the_road_is_told() -> void:
-	siege.repo.balance["king_command_radius_m"] = 1.0
+	siege.rides = true
 	siege.give(SiegePage.plan_quote(siege.repo, siege.state, siege.town, {"ladders": 100}).requests[0])
 	assert_eq(_page(siege.near).riding, [Msg.make("siege.page.riding_plan")] as Array[Dictionary])
 

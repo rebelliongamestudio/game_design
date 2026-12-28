@@ -10,7 +10,7 @@ static func _camp(row: Dictionary) -> Map3DSnapshot.Camp:
 
 
 static func _day(row: Dictionary, committed := false) -> Map3DSnapshot:
-	var snapshot := Map3DSnapshot.new(null, [], 10)
+	var snapshot := Map3DSnapshot.new(10)
 	snapshot.camps["u"] = _camp(row)
 	snapshot.day_committed = committed
 	return snapshot
@@ -286,7 +286,7 @@ func test_an_abandoned_camp_stands_where_it_was_left() -> void:
 	var presenter := Map3DUnitCamps.new()
 	presenter._ground = Map3DCampGround.new()
 	var at := MapCoords.pack_to_metres(repo, Vector2(100, 100))
-	var snapshot := Map3DSnapshot.new(null, [], 10)
+	var snapshot := Map3DSnapshot.new(10)
 	snapshot.abandoned_camps = [at]
 	presenter.apply_snapshot(snapshot)
 	var step := Map3DQualityView.new(repo).road_step()
@@ -295,6 +295,6 @@ func test_an_abandoned_camp_stands_where_it_was_left() -> void:
 	assert_eq(presenter.empty[at].position, Vector3(100, 0, 100))
 	presenter.prune({})
 	assert_eq(presenter.empty.size(), 1, "it is no regiment's")
-	presenter.apply_snapshot(Map3DSnapshot.new(null, [], 11))
+	presenter.apply_snapshot(Map3DSnapshot.new(11))
 	presenter.sync_empty(layer, ctx, step, 1.0, 0.0)
 	assert_eq(presenter.empty.size(), 0)

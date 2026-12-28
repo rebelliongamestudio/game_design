@@ -290,7 +290,6 @@ func card_of(target: MapTarget) -> Variant:
 		MapTarget.Kind.FACTION: return FactionCards.card(repo, state, target.code)
 		MapTarget.Kind.REGIMENT: return MapRegiments.army_card(repo, target.code, state)
 		MapTarget.Kind.COURIER: return CourierCard.card(repo, state, target.id)
-		MapTarget.Kind.KING: return LineCard.new(Msg.make("ui.king.title"), MapObjects.king_lines(repo, state))
 		MapTarget.Kind.LANDMARK: return LineCard.new(MapTargets.label(repo, target, state), MapObjects.landmark_lines(repo, state, target.cell))
 	return null
 

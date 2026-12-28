@@ -19,8 +19,6 @@ var _map3d_military := false
 var _military: MilitaryPanel
 ## Whether the host holds the left column.
 var _military_view := false
-## The king's orders over this screen's map, once ShellDay has made them.
-var king_orders: KingOrderMenu
 
 
 func _enter_tree() -> void:
@@ -70,7 +68,7 @@ func is_occupied() -> bool:
 ## Escape over the map: gives up one thing the player is doing there, an order he aims, a stack he
 ## opened or the regiments he chose. False when there is none, and Escape opens the pause menu.
 func step_back() -> bool:
-	return (king_orders != null and king_orders.step_back()) or army_orders().step_back()
+	return army_orders().step_back()
 
 
 ## What stands over or beside the map, in global rects: the top bar, the council's

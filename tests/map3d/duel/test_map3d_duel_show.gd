@@ -280,9 +280,6 @@ func test_the_kernels_winner_wins_on_the_field() -> void:
 		for code: String in battle.side(side).units:
 			formed[code] = state.absolute_day()
 	battle.ground.formed_day = formed
-	var at := Units.at_m(repo, state, String(f["own"]))
-	state.king_state.x_m = at.x
-	state.king_state.y_m = at.y
 	repo.balance["duel_odds_min_permille"] = 1000  # the crown's champion wins
 	repo.balance["duel_odds_max_permille"] = 1000
 	repo.duel_fates = [SuiteData.filled(DuelFate.new(), {"fate": "killed", "weight": 1})] as Array[DuelFate]
@@ -418,33 +415,6 @@ func test_the_winners_line_cheers_at_the_fate() -> void:
 		assert_gt(float(times.min()), repo.bal("map3d_duel_ride_s") + repo.bal("map3d_duel_pass_s"), winner + ": at the fate, after the passes")
 		assert_lte(float(times.max()) - float(times.min()), repo.bal("map3d_duel_cheer_spread_s") + STEP, winner + ": within the spread")
 		assert_gt(float(times.max()), float(times.min()), winner + ": never all in step")
-
-
-## The king who rides with a regiment stands behind its line in a battle, as small as its men, and not
-## between the lines, where he would hide the envoys and the champions.
-func test_the_king_stands_behind_the_line_he_rides_with() -> void:
-	var f := _field()
-	var ctx: Map3DContext = f["ctx"]
-	var layer: Map3DLayerUnits = f["layer"]
-	var block := layer.built_piece(f["own"])
-	var at := Units.at_m(f["repo"], f["state"], f["own"])
-	var king := Map3DKing.new()
-	king.model = load("res://scenes/models/characters/king.tscn")
-	add_child_autofree(king)
-	king.bind(ctx, ctx.cam, ctx.game, layer)
-	var alone := King.from_dict({"x_m": at.x, "y_m": at.y, "travel_state": "stationary"})
-	king.apply_snapshot(Map3DSnapshot.new(alone))
-	king.step(STEP)
-	var tall := king.scale.y
-	var with_it := alone.clone()
-	with_it.follow_code = f["own"]
-	with_it.travel_state = King.FOLLOWING
-	king.apply_snapshot(Map3DSnapshot.new(with_it))
-	king.step(STEP)
-	var face := MapCoords.facing_vector(block.battle.facing_deg)
-	for group: Map3DPiece.Group in block.battle.groups:
-		assert_lt(_xz(king).dot(face), _xz(group.figure.build.node).dot(face), "behind every man of it")
-	assert_almost_eq(king.scale.y * ctx.repo.bal("map3d_piece_size"), tall, 0.01, "and a man among them")
 
 
 ## The envoys (BATTLE_PARLEY.md §5.1): while the king has the choice two riders come out and halt

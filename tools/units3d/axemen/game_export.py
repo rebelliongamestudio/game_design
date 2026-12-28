@@ -34,14 +34,9 @@ inf.LOOPS = inf.LOOPS | {"TURTLE"}
 inf.SETTLE = set(WAITING)
 
 
-def install(root):
-    """The axemen's files under `root`; what the infantry's install() returns."""
-    return inf.install(root)
-
-
 if __name__ == "__main__":
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    result = install(argv[0])
+    result = inf.install(argv[0])
     text = json.dumps(result, indent=1, default=str)
     if len(argv) > 1:
         Path(argv[1]).write_text(text)

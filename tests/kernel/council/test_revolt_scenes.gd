@@ -186,8 +186,8 @@ func test_a_party_rises_once() -> void:
 func test_each_king_wakes_to_his_own_opening() -> void:
 	assert_eq(__rise(), "c0_34", "he was at court, and nobody had found it out")
 	before_each()
-	s.king_state.travel_state = King.FOLLOWING
-	assert_eq(__rise(), "c0_34a", "he was with his army")
+	EventState.edit_of(s).flags.append("spears_rode")
+	assert_eq(__rise(), "c0_34a", "he had ridden to his army")
 	before_each()
 	__raise(["conspiracy_named"])
 	assert_eq(__rise(), "c0_34k", "he had named it")

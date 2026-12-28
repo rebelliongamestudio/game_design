@@ -87,7 +87,7 @@ static func fulfill(repo: DataRepository, state: GameState, id: String) -> Priso
 	var word := PrisonerProposal.Fulfillment.new()
 	word.reason = proposal.request.reason
 	for holder in proposal.frozen.holder_codes():
-		if KingSystem.can_command(repo, state, holder):
+		if CourierSystem.needs_none(state, holder):
 			word.reach(holder)
 		else:
 			remote.append(holder)
@@ -143,7 +143,7 @@ static func __send(repo: DataRepository, state: GameState, target: String, at: V
 		done.error = Msg.make("order.refused.prisoner_postage_failed")
 		return
 	done.effects.append(paid.in_order(true))
-	var from := MapCoords.pack_to_metres(repo, KingSystem.origin(repo, state))
+	var from := RealmRear.at_m(repo, state)
 	state.next_courier_id += 1
 	var c := Courier.new(state.next_courier_id, CourierKind.ORDINARY, target, from, at, state.absolute_day())
 	c.orders = [letter]
@@ -161,7 +161,7 @@ static func route(repo: DataRepository, c: Courier, at: Vector2i) -> void:
 static func prepare(repo: DataRepository, state: GameState, c: Courier) -> Variant:
 	var letter := c.first() as CourierOrder.Letter
 	if letter.is_homeward():
-		var king := KingSystem.position(state)
+		var king := RealmRear.at_m(repo, state)
 		if king != c.aim():
 			route(repo, c, king)
 	elif letter.phase == "fulfill":
@@ -205,7 +205,7 @@ static func ride(repo: DataRepository, state: GameState, c: Courier, today: int,
 	c.target = Courier.TO_KING
 	c.days = 0
 	c.day_m = 0
-	route(repo, c, KingSystem.position(state))
+	route(repo, c, RealmRear.at_m(repo, state))
 	return true
 
 

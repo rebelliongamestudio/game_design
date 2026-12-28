@@ -530,42 +530,6 @@ func test_ordinary_day_transaction_keeps_its_boundary_when_advance_resumes_it() 
 	assert_eq(state.metrics["treasury"], 100.0)
 	assert_true((resumed.report == null or resumed.report.metric_deltas.is_empty()), "no monthly ledger lines run for this saved day")
 
-func test_royal_budget_is_apportioned_once_and_survives_midday_json() -> void:
-	var data := SuiteData.open_country(SuiteData.repo())
-	var state := SuiteData.campaign(data, 42)
-	state.king_state = King.from_dict({"x_m": 0, "y_m": 0, "route": [[3001, 0]], "follow_code": "", "travel_state": "travelling", "last_advanced_day": 0})
-	state.day_resolution = DayResolution.begin(1, false)
-	for index in 3:
-		state.day_resolution.substep_index = index
-		KingSystem.step_substep(data, state)
-	assert_eq(state.day_resolution.king_budget, 3001)
-	assert_eq(KingSystem.position(state), Vector2i(901, 0), "301 + 300 + 300")
-	var loaded := BattleScenario.roundtrip(state)
-	for branch: GameState in [state, loaded]:
-		for index in range(3, 10):
-			branch.day_resolution.substep_index = index
-			KingSystem.step_substep(data, branch)
-		assert_eq(KingSystem.position(branch), Vector2i(3001, 0))
-		var before := branch.to_dict()
-		KingSystem.step_substep(data, branch)
-		assert_eq(branch.to_dict(), before, "retry of the last substep spends no budget twice")
-	assert_eq(loaded.to_dict(), state.to_dict())
-
-func test_king_follows_column_at_every_contact_boundary() -> void:
-	var data := SuiteData.flat_ground(SuiteData.repo())
-	var fixture := _march_fixture(data)
-	var state: GameState = fixture.state
-	var code: String = fixture.code
-	Regiment.edit_of(state, code).camp_town = ""
-	state.king_state = King.from_dict({"x_m": fixture.start.x, "y_m": fixture.start.y, "route": [], "follow_code": code, "travel_state": "following", "last_advanced_day": 0})
-	state.day_resolution = DayResolution.begin(state.day, false)
-	var budget := ArmyMarch.day_walk_budget(data, state, code)
-	for index in 10:
-		ArmyMarch.march_day(data, state, 10, index, true, [code], {code: budget})
-		state.day_resolution.substep_index = index
-		KingSystem.step_substep(data, state)
-		assert_eq(KingSystem.position(state), Vector2i(int(state.regiments[code].x_m), int(state.regiments[code].y_m)), "king synchronized before contact %d" % index)
-
 func test_unknown_protocol_cannot_mutate_any_saved_state() -> void:
 	var data := SuiteData.repo()
 	var state := SuiteData.campaign(data, 42)
@@ -586,7 +550,7 @@ func test_main_v3_mid_march_cursor_continues_without_replaying_metres() -> void:
 	var tx := DayResolution.begin(state.day, false, state.absolute_day())
 	tx.protocol_version = 3
 	tx.substep_protocol_version = 3
-	tx.substep_order.assign(DayResolution.LEGACY_SUBSTEP_ORDER)
+	tx.substep_order.assign(DayResolution.SUBSTEP_ORDERS[3])
 	tx.phase = "FIXED_TACTICAL_SUBSTEPS"
 	tx.phase_cursor = DayResolution.PHASES.find("FIXED_TACTICAL_SUBSTEPS")
 	tx.march_entries[code] = DayColumn.of_unit(state.regiments[code], 767)
@@ -658,7 +622,7 @@ func test_saved_battle_cursor_past_end_is_refused_atomically_in_v3_and_v4() -> v
 		var tx := DayResolution.begin(10, false, 10)
 		tx.protocol_version = version
 		tx.substep_protocol_version = version
-		tx.substep_order.assign(DayResolution.LEGACY_SUBSTEP_ORDER if version == 3 else DayResolution.SUBSTEP_ORDER)
+		tx.substep_order.assign(DayResolution.SUBSTEP_ORDERS[version])
 		tx.phase = "FIXED_TACTICAL_SUBSTEPS"
 		tx.phase_cursor = DayResolution.PHASES.find(tx.phase)
 		tx.substep_index = 9

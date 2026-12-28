@@ -132,22 +132,3 @@ func test_a_march_puts_up_the_fan_and_a_halt_takes_it_down() -> void:
 		session.fixture(func(st: GameState) -> void: Regiment.edit_of(st, code).order = order)
 		await wait_process_frames(3)
 		assert_eq(code in v._units.scout_codes(), order == ArmySystem.ORDER_MARCH, order)
-
-
-func test_the_king_at_rest_is_worked_out_when_something_changes() -> void:
-	var v := await _view()
-	var king := v._king
-	king.apply_snapshot(Map3DSnapshot.new(King.from_dict({"x_m": 1000, "y_m": 2000}), []))
-	king.step(0.1)
-	king.step(0.1)
-	var stood := king.position
-	king.position = Vector3.ZERO  # what a step that works nothing out leaves alone
-	king.step(0.1)
-	assert_eq(king.position, Vector3.ZERO, "at rest nothing is worked out")
-	var box := king.screen_rect()
-	v.look_at_pack(_at(_mine()) + Vector2(5, 5), NEAR_M)
-	king.step(0.1)
-	assert_ne(king.screen_rect(), box, "the camera moved: his box on the screen follows")
-	king.apply_snapshot(Map3DSnapshot.new(King.from_dict({"x_m": 9000, "y_m": 2000}), []))
-	king.step(0.1)
-	assert_ne(king.position, stood, "another place: he stands there")

@@ -208,8 +208,6 @@ func _surrender_fixture(survivor: int) -> Dictionary:
 	BattleMerge.day(f.repo, f.state)
 	var b: Battle = f.state.battles[0]
 	b.town = ""
-	f.state.king_state.x_m = 100000000
-	f.state.king_state.y_m = 100000000
 	for code: String in b.att.units + b.def.units:
 		_quarter(f, code, "give")
 	return f

@@ -84,6 +84,27 @@ static func solve(player: AnimationPlayer, skeleton: Skeleton3D, clip: String, t
 	return Pivot.sample_prepared(plan.rest, current, _op(plan, turn_udeg, phase), turn.contacts, turn.ends)
 
 
+## `pose` (a solved phase, `solve`) with the body above the legs as `clip` holds it at `at_s`: what a
+## figure that turns between two clips of a levelled weapon keeps, so that the weapon does not swing up and
+## down again for the turn. A bone above the legs that hangs on the rig's root and not on the hips goes with them.
+static func carry(player: AnimationPlayer, skeleton: Skeleton3D, pose: Dictionary, clip: String, at_s: float,
+		plan_path: String) -> Dictionary:
+	var plan := load_plan(plan_path)
+	var held := Provider.locals(player, skeleton, clip, at_s, plan.rest.pose())
+	var parents := {}
+	for bone in plan.rest.bones:
+		parents[bone.name] = bone.parent
+	var hips: String = parents[plan.rest.legs[0].hip]
+	var shift: Vector3 = (pose[hips] as Transform3D).origin - (held[hips] as Transform3D).origin
+	var out := pose.duplicate()
+	for name in plan.eased:
+		var bone: Transform3D = held[name]
+		if parents[name] == parents[hips]:
+			bone.origin += shift
+		out[name] = bone
+	return out
+
+
 ## The phase-independent part of a turn on this plan's model, built once and kept on the plan (at most
 ## TURNS_KEPT). Solving a turn's two ends
 ## costs as much as two phases of it.

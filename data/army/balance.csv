@@ -75,6 +75,9 @@ supply_warn_town_days,10,army supply: a supply town whose stores hold fewer days
 supply_next_town_days,30,"army supply: a town that is to take over from one that runs low can feed the regiments for this many days, with all that draw on it already"
 supply_recovered_days,3,"army supply: a regiment or a supply town is warned of again only after it held this many days more than the days it is warned at (army_supply_low_days, supply_warn_town_days)"
 army_letter_days,7,"the king's letters: a letter of gathered news of the army (its supplies, its deserters, its plunder) grows a line for each new piece of news for this many days, then the next one begins"
+way_feed_reach_km,15,"army supply: a column of the crown on the march in its own realm draws on the realm's towns that lie within this many km of where its day ends (TownsOnTheWay)"
+way_feed_room_days,3,"army supply: it asks for food only once its load lacks this many days of it, so that a town sends its carts every few days and not every day"
+way_feed_kept_days,30,"army supply: a town keeps back this many days of what the regiments that camp by it and the supply lines that draw on it eat, and gives those who pass only what it has beyond that"
 supply_told_days,90,the king's letters: an empty supply town whose regiments the realm feeds is told of again only after this many days
 ghost_keep_days,20,"the crown's sight: a ghost — where an enemy unit was last seen or reported, or where the border rumour put a host — is forgotten once older than this many days (kept at exactly this age). 20 keeps the rumour's ghost until the hosts have crossed and been seen"
 army_split_cap_men,600,"Legacy equipment-split reconstruction cap; new opening and paid entries use army_living_cap_men"
@@ -136,9 +139,6 @@ recruitment_eligible_permille,250,"Initial recruitment eligibility share of each
 recruitment_port_reach_m,4400,"Fleet crew reinforcements require a stationary receiving fleet within this radius of its assembly port's adjacent-water berth"
 army_noble_start_permille,50,"Opening noble personnel share including each named commander; initial calibration for the military ledger"
 army_noble_cap_permille,100,"Maximum noble share of a recruited ordinary unit including its commander; casualty survivors are not deleted to enforce this cap"
-king_travel_km_per_day,30,physical royal travel pace in clear metres per day
-king_command_radius_m,1000,"whole metres from the king within which a unit outside a battle takes his orders with no courier; one in a battle needs none; never based on the open screen"
-king_battle_reach_m,5000,"whole metres from the battle's place or from a crown unit in it within which the king himself is at it (KingSystem.attends): he can leave it safely, and the letters of a siege reach him at once; never based on the open screen"
 army_initial_noble_permille,0,Initial units have a commander and no additional noble backbone
 army_run_speed_permille,1200,"a running substep's ground speed over the walk of the same substep, after every walk modifier (UnitGait.run_step_m)"
 army_run_supply_permille,1300,"runners eat this share of their base meal for the time they run; the increment is paid per running substep after today's base is reserved, the fraction carried in run_supply_rem (UnitGait.run_substep)"
