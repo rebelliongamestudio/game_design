@@ -49,6 +49,11 @@ static func ensure_legacy(repo: DataRepository, state: GameState, code: String) 
 	camp.idle_days = int(repo.bal("camp_after_days"))
 	camp.build_progress = 1000
 
+## Whether the regiment is breaking its camp and may not march yet.
+static func is_packing(entry: Regiment) -> bool:
+	return entry.camp_state != null and entry.camp_state.phase == PACKING
+
+
 static func can_march(state: GameState, code: String, day: int) -> bool:
 	var table := _table(state, code)
 	if not table.has(code):

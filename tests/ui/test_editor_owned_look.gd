@@ -19,6 +19,7 @@ const SCRIPTS := ["res://scripts/ui/court_screen.gd", "res://scripts/ui/conversa
 	"res://scripts/ui/war_room/war_folio_panel.gd", "res://scripts/ui/war_room/war_deploy_scroll.gd",
 	"res://scripts/ui/war_room/war_leave_prompt.gd", "res://scripts/ui/info_screen.gd",
 	"res://scripts/ui/laws_screen.gd", "res://scripts/ui/books_screen.gd", "res://scripts/ui/law_row.gd",
+	"res://scripts/ui/learning_screen.gd", "res://scripts/ui/learning_sheet.gd",
 	"res://scripts/ui/battle_encounter_panel.gd", "res://scripts/ui/battle_panel.gd", "res://scripts/ui/battle_order_panel.gd",
 	"res://scripts/ui/prisoner_panel.gd", "res://scripts/ui/battle_report_panel.gd",
 	"res://scripts/ui/character_dossier.gd"]
@@ -80,6 +81,10 @@ const CODE_OWNED := {
 	"Detail/Over/ScrollFade": ["offset_left", "offset_top", "offset_right", "offset_bottom"],
 	"Detail/Col/CardScroll/CardBody/Stats": ["theme_override_constants/v_separation"],
 	"Detail/Col/CardScroll/CardBody/Head/Shield": ["texture", "color"],
+	# the page's scene says where the sheet hangs
+	"LearningSheet/": ["offset_left", "offset_top", "offset_right", "offset_bottom"],
+	# the picture of the thing the sheet is for
+	"LearningSheet/Face/Picture": ["texture"],
 	# the hovered kingdom's own colour
 	"Country/Head/Swatch": ["color"],
 	# the title's arms are the preview reign's crown's
@@ -145,6 +150,20 @@ func test_the_laws_screen_keeps_its_scenes_look() -> void:
 	var row := laws.row("tax_rate")
 	_assert_scene_holds(row, "res://scenes/panels/law_row.tscn", "LawRow/", 8)
 	assert_eq(row.choice().get_popup().theme_type_variation, &"CardMenuPopup")
+
+## The page of what the realm learns and one of its sheets.
+func test_the_learning_page_keeps_its_scenes_look() -> void:
+	var r := _root()
+	_start(r)
+	r._switch_to(GameShell.State.COURT)
+	r.current_screen.enter_court(null)
+	r.tools.toggle_learning()
+	await wait_process_frames(3)
+	var page := r.learning_screen()
+	assert_true(page.visible)
+	_assert_scene_holds(page, "res://scenes/screens/learning_screen.tscn", "Learning/")
+	_assert_scene_holds(page.sheets("renaissance")[0], "res://scenes/panels/learning_sheet.tscn", "LearningSheet/", 8)
+
 
 func test_the_books_keep_their_scenes_look() -> void:
 	var r := _root()

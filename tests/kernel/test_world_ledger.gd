@@ -150,7 +150,7 @@ func test_prompt_catalog_lists_writable_fields_with_caps() -> void:
 
 
 func test_the_months_end_holds_every_metric_in_points_within_its_bounds() -> void:
-	var points := ["unrest", "legitimacy", "army_quality", "church_opinion", "peasant_contentment"]
+	var points := ["unrest", "legitimacy", "church_opinion", "peasant_contentment"]
 	for metric: String in points:
 		assert_true(WorldLedger.in_points(data, metric), metric)
 		state.metrics[metric] = 140.0

@@ -146,6 +146,7 @@ var companies: Dictionary[String, CompanyRule] = {}
 var town_militia: Array[MilitiaRule] = []
 ## By a town's works (TownMilitia.works_rule).
 var siege_tactics: Dictionary[String, TownWorks] = {}
+var siege_terms: Dictionary[String, SiegeTermsRule] = {}
 ## data/battle/siege_entries.csv: route group (or "countryside") -> the
 ## raw share of a town's food an entry of it carries.
 var siege_entries: Dictionary = {}
@@ -229,6 +230,8 @@ var landmark_names: Dictionary = {}
 ## The entries of THE BOOKS in their order, each with its figures (data/screens/ui/book_entries.csv,
 ## book_figures.csv).
 var book_entries: Array[BookEntry] = []
+## data/screens/ui/book_terms.csv: a name the player sees, "<kind>:<code>" -> the entry it leads to.
+var book_terms: Dictionary[String, String] = {}
 ## data/economy/manor_buildings.csv by building_code, with what each eats (building_inputs.csv).
 var manor_buildings: Dictionary[String, BuildingRule] = {}
 ## data/economy/goods_economy.csv by good_code, and goods_economy_defaults.csv by tag for a

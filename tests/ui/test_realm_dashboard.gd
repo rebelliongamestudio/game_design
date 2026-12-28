@@ -143,3 +143,20 @@ func test_the_host_counts_live_people() -> void:
 		var code := regiment.regiment_code
 		total += ArmySystem.living_count(session.kernel.data, session.kernel.state, code)
 	assert_eq(dashboard.resource_text("army"), RealmDashboard.compact(total))
+
+
+## The way from the top bar's Crown to the relief, the gifts, the loans and the aids.
+func test_the_realms_card_leads_to_its_page() -> void:
+	session.run(&"start_campaign", [42])
+	clear_event()
+	for scene: String in ["court", "conversation"]:
+		var screen: ReignScreen = load("res://scenes/screens/%s.tscn" % scene).instantiate()
+		add_child_autofree(screen)
+		await wait_process_frames(2)
+		session.realm_card_requested.emit()
+		var button: Button = screen.find_child("Orders", true, false)
+		assert_true(button.is_visible_in_tree(), scene)
+		button.pressed.emit()
+		assert_eq(screen.detail_panel().shown_realm(), session.kernel.data.resolve_realm("player_realm"), scene)
+		screen.queue_free()
+		await wait_process_frames(1)

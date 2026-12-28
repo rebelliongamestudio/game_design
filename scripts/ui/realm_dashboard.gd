@@ -31,6 +31,8 @@ var _body: VBoxContainer
 ## Emitted when what is written on the card grows or shrinks (the war table
 ## sizes the report's paper to it).
 signal content_resized
+## The king asks for the realm's page, where its orders are (RealmCards).
+signal page_requested
 
 func _enter_tree() -> void:
 	session = Session.of(self)
@@ -49,6 +51,7 @@ func _ready() -> void:
 	_scroll = $Scroll
 	_body = $Scroll/Body
 	_body.minimum_size_changed.connect(func() -> void: content_resized.emit())
+	(_body.get_node("Orders") as Button).pressed.connect(func() -> void: page_requested.emit())
 	_title = _body.get_node("Title")
 	_sub = _body.get_node("Sub")
 	var named_figures: bool = session.kernel.data != null and float(session.kernel.data.balance.get("ui_dimension_labels", 0.0)) > 0.0
@@ -91,8 +94,7 @@ func refresh() -> void:
 	var state := session.kernel.state
 	var mine := data.resolve_realm("player_realm")
 	_title.text = data.kingdoms[mine].label if data.kingdoms.has(mine) else Words.say(session.kernel.data, session.kernel.state, "ui.dashboard.the_realm")
-	_sub.text = Words.say(session.kernel.data, session.kernel.state, "ui.dashboard.account", {"season": Calendar.season_name(state.tick),
-		"year": Calendar.year_of(state.tick)})
+	_sub.text = Words.say(session.kernel.data, session.kernel.state, "ui.dashboard.account", {"date": Calendar.date(state.tick, state.day)})
 	var m := state.metrics
 	var pop := _people_of_crown()
 	_resource_values["treasury"].text = UiPalette.format_int(int(m["treasury"]))
@@ -107,7 +109,7 @@ func refresh() -> void:
 	var temper: Array[BarChart.Row] = []
 	for key in TEMPER:
 		var label := Words.icon_label(data, key, key)
-		var value := float(m.get(key, 0.0))
+		var value := RealmFigures.now(data, state, key)
 		var color := UiPalette.ink("soft")
 		if key == "unrest" and ConcernScanner.worries(state, data, key, value):
 			color = UiPalette.ink("bad")

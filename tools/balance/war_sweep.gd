@@ -3,10 +3,11 @@ extends SceneTree
 ## change to how its hosts fight:
 ##   Godot --headless --path . -s tools/balance/war_sweep.gd -- --wave foray|invasion
 ##       [--crown houses|field] [--seeds 1,2,3] [--days N] [--saves DIR] [--prepare]
-##       [--set host_beaten_permille=1,host_call_days=3] [--trace]
+##       [--set host_beaten_permille=1,host_call_days=3] [--training 30] [--trace]
 ## `--crown houses`: nobody gives an order, the houses defend their land. `--crown field`: every
 ## house serves the king, and the ARMY strongest units stand together near the border when the wave
 ## crosses and strike in a body at the nearest column they see (__strike).
+## With it, `--training` is how well the men who serve him are drilled as the wave crosses; the hosts keep theirs.
 ## The realm before the wave is the same whatever the hosts do later, so `--prepare` plays each seed
 ## to the day before the crossing and keeps it in DIR; a run with `--saves DIR` starts from there.
 ## Two checkouts read the same files, so both meet the same realm.
@@ -97,7 +98,7 @@ func __war(state: GameState, days: int) -> String:
 	var army: Array = []
 	if __option("--crown", "houses") == "field":
 		army = __raise(state)
-	var tally := {"towns": 0, "won": 0, "lost": 0, "drawn": 0, "beaten": 0}
+	var tally := {"towns": 0, "won": 0, "lost": 0, "drawn": 0, "beaten": 0, "terms": 0, "refused": 0}
 	var turned := {}
 	var men := [__men(state, false), __men(state, true)]
 	while not __stopped and state.absolute_day() < last and not __over(state):
@@ -112,6 +113,8 @@ func __war(state: GameState, days: int) -> String:
 				tally["beaten"] += 1 if String(event["why"]).begins_with("beaten") else 0
 		for event: Dictionary in engine.day_siege:
 			tally["towns"] += 1 if event.get("kind", "") == "siege_fallen" else 0
+			tally["terms"] += 1 if event.get("kind", "") == "siege_fallen" and event.has("terms") else 0
+			tally["refused"] += 1 if event.get("kind", "") == "siege_terms_refused" else 0
 		for event: Dictionary in engine.day_battles:
 			if event.get("kind", "") in ["start", "end"] and "--trace" in OS.get_cmdline_user_args():
 				print("%s day %d %s" % [String(event["kind"]).to_upper(), state.absolute_day() - __crossing(), event])
@@ -121,8 +124,8 @@ func __war(state: GameState, days: int) -> String:
 	var held := state.occupations.size()
 	var won: bool = over and held == 0 and (tally["beaten"] > 0 or __option("--wave", "foray") == "invasion")
 	var decided: int = turned.values().max() if over and not turned.is_empty() else -1
-	return "%s, towns fell %d held %d, decided %s, beaten hosts %d, battles %d won %d lost %d drawn, men lost %d / %d, plunder %d" % [
-		"won" if won else ("lost" if over else "open"), tally["towns"], held,
+	return "%s, towns fell %d (on terms %d, refused %d) held %d, decided %s, beaten hosts %d, battles %d won %d lost %d drawn, men lost %d / %d, plunder %d" % [
+		"won" if won else ("lost" if over else "open"), tally["towns"], tally["terms"], tally["refused"], held,
 		"day %d month %d" % [decided - __crossing(), Calendar.tick_of_day(decided)] if decided >= 0 else "never",
 		tally["beaten"], tally["won"], tally["lost"], tally["drawn"],
 		men[0] - __men(state, false), men[1] - __men(state, true), EnemyAi.plunder_of(__repo, state, __roles)]
@@ -166,6 +169,9 @@ func __raise(state: GameState) -> Array:
 	var army: Array = units.slice(0, ARMY).map(func(row: Array) -> String: return row[1])
 	for code: String in army:
 		Play.arrive(__repo, state, code, __muster)
+	if "--training" in __args:
+		for code in ArmyTraining.under_orders(__repo, state):
+			Regiment.edit_of(state, code).training = int(__option("--training", ""))
 	return army
 
 

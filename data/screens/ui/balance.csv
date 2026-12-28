@@ -65,6 +65,7 @@ missive_fly_s,0.9,the envelope's flight to the Missive tab
 missive_fly_turns,2,whole turns the envelope spins in flight
 ui_missive_desk_painting_aspect,1.6,"the desk's %DeskPainting box (width / this = its drawn height), which follows the desk's own flexible width"
 ui_missive_desk_painting_share,0.46,"the most of the desk's height that %DeskPainting may take, on a window wide for its height"
+ui_missive_orders_share,0.4,"the desk's height that a letter's orders may take under its lines, however long the letter; where it is short they take what it leaves, and more of them scroll"
 ui_slot_idle_alpha,0.4,"LEDGER M5: the opacity of an IDLE building's art in the manor card's slot row (its inputs went unpaid; the word idle stands under it)"
 ui_slot_work_alpha,0.35,the opacity of a work in progress's art in the manor card's slot row
 ui_fps_right_px,104,"UI: DEV MODE's FPS counter — its right edge's inset from the window's right, design px: left of the top bar's MENU button"
@@ -160,6 +161,7 @@ war_plan_contact_km,3,WAR ROOM plans: a rake's tip this near a supposed piece re
 supply_rate_default,1000,"WAR ROOM draw orders: the rate (per mille, one of SupplyLines.RATES) a supply point chosen on the march's confirm runs at when the regiment has no line yet"
 war_confirm_route_weight,1000,"WAR ROOM march confirm: the route box covered by the confirm costs this many times a blocked rect (the key slip, the tool roll, the docked folio) covered, so the march is never hidden while any spot avoids it; well below the 1e9 sentinel that bars the panel from the tip itself"
 ui_card_field_gap_px,4,"UI: the gap between a fact card's label column and its values (design px; AR-4 step 2, the labels as wide as the card's widest, the values the rest)"
+ui_order_ask_gold,1000,"UI: an order on a card that takes this much gold from one purse, or more, is given by a second press; the first says its price"
 ui_column_slide_seconds,0.18,"UI: the left column is laid down on the map: it slides in from the screen's left edge over this many seconds, eased out, and back out eased in when nothing is chosen; 0 is a hard cut"
 ui_column_slide_clear_px,40,"UI: how far beyond the screen's left edge the sliding column starts and ends (design px), so its shadow is off the screen too"
 ui_card_army_gap_px,8,"UI: the space above and below an army's SELECT / DISBAND on the regiment card, setting the commands apart from the member list and from the regiment's own block (design px)"

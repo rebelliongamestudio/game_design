@@ -204,7 +204,8 @@ static func set_march_m(repo: DataRepository, state: GameState, code: String, de
 	entry.order = ArmySystem.ORDER_MARCH
 	CampSystem.request_departure(state, code, state.absolute_day(), march_already_done)
 	entry = Regiment.edit_of(state, code)
-	if entry.camp_state != null and entry.camp_state.phase == CampSystem.PACKING:
+	entry.march.departure = null   # an older march waits no longer
+	if CampSystem.is_packing(entry):
 		entry.march.departure = Regiment.Departure.new(dest, StateRecord.to_pairs(waypoints), state.absolute_day())
 	drop_hold(entry)
 	entry.unset("facing_deg")   # a column on the march faces its road

@@ -25,7 +25,7 @@ const SUBJECTS: Dictionary[String, Array] = {
 	# the map, its manors, weather and works; what a law is; the realm's development
 	"land": [
 		"DevelopmentSystem", "Elevation", "Governance", "Hazards", "IndustrySystem", "LawSystem", "Learnings", "ManorBuildings", "ManorEconomy",
-		"ManorFocus", "ManorNames", "MapEconomy", "MapIndex", "MapManors", "MapOwnership", "MapTerrain",
+		"ManorFocus", "ManorNames", "ManorWorkOffers", "MapEconomy", "MapIndex", "MapManors", "MapOwnership", "MapTerrain",
 		"MarchAbroad", "ProvinceRoads", "RealmBorders", "TownWalls", "WarMarks", "Weather", "WorldFigures", "WorldRules",
 	],
 	# who there is, their ties and minds
@@ -63,19 +63,19 @@ const SUBJECTS: Dictionary[String, Array] = {
 	"battle": [
 		"ArmyAttack", "BattleApproach", "BattleBreak", "BattleCells", "BattleCellsMigration", "BattleCharge", "BattleCommand",
 		"BattleContacts", "BattleDeployment", "BattleEngagement", "BattleEnvoys", "BattleEvents", "BattleFormation",
-		"BattleKingsRite", "BattleLines", "BattleMerge", "BattleOrders", "BattlePairs", "BattleParley", "BattleRanged", "BattleReport",
-		"BattleRetreat", "BattleRounds", "BattleRules", "BattleStrength", "BattleSystem", "BattleTacticChoice",
+		"BattleKingsRite", "BattleLines", "BattleMarch", "BattleMerge", "BattleOrders", "BattlePairs", "BattleParley", "BattleRanged", "BattleReport",
+		"BattleRetreat", "BattleRounds", "BattleRules", "BattleStakes", "BattleStrength", "BattleSystem", "BattleTacticChoice",
 		"BattleTacticUse", "BattleTactics", "BattleTaskSystem", "BattleWayRound", "EnemyAnswer",
 	],
 	# towns taken and held
 	"siege": [
-		"DefeatSystem", "SiegeBlockade", "SiegeOpening", "SiegeOrders", "SiegeStorm", "SiegeSystem", "SiegeTactics",
+		"DefeatSystem", "SiegeBlockade", "SiegeOpening", "SiegeOrders", "SiegeStorm", "SiegeSystem", "SiegeTactics", "SiegeTerms",
 	],
 	# what a regiment does in its day: marches, tasks, raising, pay, going home; the day of the battles
 	"regiments": [
-		"ArmyConduct", "ArmyGroups", "ArmyMarch", "ArmyPay", "ArmySieges", "ArmyTasks", "BattleDay", "Companies", "HouseLevies", "HouseSummons",
-		"HouseWayHome", "IdleRegiments", "MarchForecast", "MarchLoad", "MilitaryReorganization", "OrderLetters",
-		"PrisonerCommunications", "PrisonerDisposition", "RecruitmentSystem", "RegimentLetters", "UnitGait",
+		"ArmyConduct", "ArmyGroups", "ArmyMarch", "ArmyPay", "ArmySieges", "ArmyTasks", "ArmyTraining", "BattleDay", "Companies", "HouseLevies",
+		"HouseSummons", "HouseWayHome", "IdleRegiments", "MarchForecast", "MarchLoad", "MilitaryReorganization", "OrderLetters",
+		"PrisonerCommunications", "PrisonerDisposition", "RealmFigures", "RecruitmentSystem", "RegimentLetters", "UnitGait",
 	],
 	# what the enemy wants and does
 	"enemy": [
@@ -86,7 +86,7 @@ const SUBJECTS: Dictionary[String, Array] = {
 	"council": [
 		"Bond", "ChapterArcs", "ChapterCards", "ConcernScanner", "CouncilDebates", "CouncilLetters", "CouncilPhase", "CouncilSeats",
 		"CourtTies", "Deeds", "EventEffects", "EventSystem", "FactionCourse", "FactionFounding", "FactionOrders", "Grievances",
-		"Inquiries", "InquiryLetter", "OrderCosts", "Punishments", "RealmOrders", "Remarks", "RevoltClock", "RevoltHostage",
+		"Inquiries", "InquiryLetter", "OrderCosts", "Punishments", "RealmOrders", "Remarks", "RevoltClock", "RevoltHostage", "RevoltReport",
 		"Revolts", "TriggerDsl", "WarBeats",
 	],
 	# orders and their checks
@@ -97,17 +97,17 @@ const SUBJECTS: Dictionary[String, Array] = {
 	# the letters written for the king
 	"letters": [
 		"ArmyLetters", "BattleEnvoysView", "BattleLetters", "BattlePresentation", "BattleRiteView", "MissiveBoard", "MissiveWriter",
-		"MonthLetters", "SiegeLetters",
+		"MonthLetters", "SiegeLetters", "SupplyReading",
 	],
 	# what a page or a card shows
 	"pages": [
 		"Chronicle", "CourierCard", "DevTruth", "FactionCards", "Ledger", "LedgerCards", "LedgerFlows", "LedgerLinks", "LedgerResolvers",
-		"MapCards", "MapObjects", "MapRegiments", "RealmCards", "SiegePage", "WarEconomy", "WarFolio", "WarGround",
+		"MapCards", "MapObjects", "MapRegiments", "OccupationCard", "RealmCards", "SiegePage", "WarEconomy", "WarFolio", "WarGround",
 		"WarPieceSlip", "WarRoom",
 	],
 	# the day, the month and the campaign
 	"month": [
-		"CampaignFactory", "Kernel", "MilitaryBootstrap", "OrderPipeline", "TickEngine",
+		"CampaignFactory", "Kernel", "MilitaryBootstrap", "MonthAhead", "OrderPipeline", "TickEngine",
 	],
 }
 

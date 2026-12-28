@@ -48,7 +48,8 @@ func test_a_stale_order_writes_a_receipt_that_says_so() -> void:
 	var ev := CourierArrivals.deliver(repo, s, c)
 	assert_eq(String(ev["type"]), "stale")
 	var m: Missive = s.missives.back()
-	assert_string_contains(Words.text(repo, s, m.fact("orders").told()), "set aside")
+	assert_eq(Words.text(repo, s, m.fact("orders").told()), "Stand", "the order that it is about")
+	assert_string_contains(Words.text(repo, s, m.fact("without_" + code).told()), "set aside")
 
 
 ## The reign's OPENING tick (tick 0, GameRoot's one call to session.run(&"next_tick")
@@ -69,8 +70,7 @@ func test_every_settled_month_files_one_steward_report_exact_to_the_economy() ->
 	var m: Missive = reports[0]
 	assert_eq(m.column, "truth")
 	assert_eq((m.fact("tax_total") as Missive.Exact).exact, expect, "exact against RealmEconomy for the settled month")
-	assert_string_contains(Words.text(repo, s, m.title), "%s %s" % [Calendar.season_name(tick),
-		Calendar.MONTH_ORDINALS[Calendar.month_ordinal_in_season(tick) - 1]])
+	assert_string_ends_with(Words.text(repo, s, m.title), Words.text(repo, s, Calendar.month(tick)))
 
 
 ## Three months of the same season do not share one title ("Steward's report

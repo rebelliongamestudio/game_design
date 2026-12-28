@@ -23,10 +23,19 @@ func test_day_within_tick_advances() -> void:
 	assert_eq(Calendar.day_of_season(2, 1), 31)
 	assert_eq(Calendar.day_of_season(2, 30), 60)
 
-## The steward's report is titled by its month: the season plus the month's
-## place in it, Roman numerals (letter.title.monthly).
-func test_a_months_place_in_its_season() -> void:
+## A whole month (a steward's report, an entry of the chronicle) is told by its days, counted as every date
+## counts them, in both languages; an older save's month reads the same.
+func test_a_month_is_told_by_its_days() -> void:
 	assert_eq([1, 2, 3, 4, 13].map(func(t: int) -> int: return Calendar.month_ordinal_in_season(t)), [1, 2, 3, 1, 1])
+	assert_eq(Words.text(null, null, Calendar.month(1)), "Spring 1\u2060–\u206030, Year 1")
+	assert_eq(Words.text(null, null, Calendar.month(18)), "Summer 61\u2060–\u206090, Year 2")
+	var title := Msg.make("letter.title.monthly", {"season": "Spring", "month": "II", "year": 1})
+	assert_string_ends_with(Words.text(null, null, title), "Spring 31\u2060–\u206060, Year 1")
+	assert_eq(Words.say(null, null, "{month}", {"month": "1,200"}), "1,200", "a month's gold is a figure")
+	var was := TranslationServer.get_locale()
+	TranslationServer.set_locale("zh")
+	assert_eq(Words.text(null, null, Calendar.month(2)), "第 1 年春季第 31\u2060–\u206060 日")
+	TranslationServer.set_locale(was)
 
 
 func test_date_of_day_names_an_absolute_day() -> void:

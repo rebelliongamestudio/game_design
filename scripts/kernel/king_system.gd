@@ -215,6 +215,18 @@ static func morale_support(repo: DataRepository, state: GameState, code: String)
 static func safe_departure(repo: DataRepository, state: GameState, battle_id: int) -> Answer:
 	if not present(repo, state, battle_id):
 		return Answer.refused(Msg.make("order.refused.king_not_at_battle"))
+	return __withdraw(repo, state, "", Msg.make("outcome.king.withdraws_from_battle"))
+
+
+## The king leaves `town`, which opens its gates to the enemy, for the nearest other of his own; a king
+## who rides with a regiment goes where it goes.
+static func leave_town(repo: DataRepository, state: GameState, town: String) -> void:
+	if state.king_state.follow_code == "":
+		__withdraw(repo, state, town, Msg.make("outcome.king.leaves_town", {"town": town}))
+
+
+## Sends the king to the nearest town of his realm but `not_to` by a way that is clear.
+static func __withdraw(repo: DataRepository, state: GameState, not_to: String, reason: Dictionary) -> Answer:
 	var march_grid := MarchPath.of_pack(repo)
 	var realm := repo.resolve_realm("player_realm")
 	var burgs: Array = repo.burgs.keys()
@@ -223,7 +235,7 @@ static func safe_departure(repo: DataRepository, state: GameState, battle_id: in
 	var nearest := INF
 	var way: Array = []
 	for code: String in burgs:   # in code order: of two as near, the first
-		if MapOwnership.owner_of(repo, state, repo.burgs[code].province_code) != realm:
+		if code == not_to or MapOwnership.owner_of(repo, state, repo.burgs[code].province_code) != realm:
 			continue
 		var metres := MapManors.town_point_m(repo, code)
 		var route := ArmyRoute.route_m_of(repo, here, [], metres)
@@ -234,7 +246,7 @@ static func safe_departure(repo: DataRepository, state: GameState, battle_id: in
 			way = route
 	if way.is_empty():
 		return Answer.refused(Msg.make("order.refused.king_no_refuge"))
-	King.edit_of(state).set_out(way, King.SAFE_DEPARTURE, "", Msg.make("outcome.king.withdraws_from_battle"))
+	King.edit_of(state).set_out(way, King.SAFE_DEPARTURE, "", reason)
 	return Answer.new()
 
 

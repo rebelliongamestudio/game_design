@@ -65,9 +65,9 @@ static func validate_army(data: DataRepository, req: ActionRequest, state: GameS
 	# apart against the same treasury, the two could still drive it negative;
 	# this is MANOR_BUY's own pattern, gold_of summed with the extra spend), so an order the chest cannot
 	# cover in full is refused, not sent into the red.
-	if check_purse and CourierSystem.carries_orders(reg) and Purses.available_gold(state) \
-			< OrderCost.gold_of(data, req.action_code) + float(fee_for(data, state, code)):
-		return Msg.make("order.refused.courier_fee", {"regiment": code})
+	var ride := OrderCost.gold_of(data, req.action_code) + float(fee_for(data, state, code))
+	if check_purse and CourierSystem.carries_orders(reg) and Purses.available_gold(state) < ride:
+		return Purses.too_dear(state, ride, Msg.make("order.refused.courier_fee", {"regiment": code}))
 	if req.action_code == "ARMY_SEAT":
 		if not CourierSystem.carries_orders(reg):
 			return Msg.make("order.refused.seat_no_town", {"regiment": code})
@@ -186,8 +186,9 @@ static func validate_army_task(data: DataRepository, req: ActionRequest, state: 
 				return Msg.make("order.refused.task_task_units")
 			if task.live_units().is_empty():
 				return Msg.make("order.refused.task_task_over")
-	if Purses.available_gold(state) < OrderCost.gold_of(data, req.action_code) + ArmyTasks.courier_fees(data, state, codes):
-		return Msg.make("order.refused.task_cannot_pay")
+	var needs := OrderCost.gold_of(data, req.action_code) + ArmyTasks.courier_fees(data, state, codes)
+	if Purses.available_gold(state) < needs:
+		return Purses.too_dear(state, needs, Msg.make("order.refused.task_cannot_pay"))
 	return Msg.ok()
 
 
@@ -198,13 +199,20 @@ static func validate_siege(data: DataRepository, req: ActionRequest, state: Game
 	var alloc: Variant = req.params.get("alloc", {})
 	if req.target != "" or not alloc is Dictionary:
 		return Msg.make("order.refused.task_bad_params")
-	var why := SiegeOrders.plan_refusal(data, state, town, alloc as Dictionary) if req.action_code == "SIEGE_PLAN" \
-		else SiegeOrders.storm_refusal(data, state, town)
+	var why: Dictionary
+	match req.action_code:
+		"SIEGE_PLAN":
+			why = SiegeOrders.plan_refusal(data, state, town, alloc as Dictionary)
+		"SIEGE_TERMS":
+			why = SiegeOrders.terms_refusal(data, state, town, SiegeOrders.offer_of(data, req.params))
+		_:
+			why = SiegeOrders.storm_refusal(data, state, town)
 	if not Msg.is_ok(why):
 		return why
 	var lead := SiegeOrders.commander(data, state, town)
-	if Purses.available_gold(state) < OrderCost.gold_of(data, req.action_code) + float(fee_for(data, state, lead)):
-		return Msg.make("order.refused.courier_fee", {"regiment": lead})
+	var needs := OrderCost.gold_of(data, req.action_code) + float(fee_for(data, state, lead))
+	if Purses.available_gold(state) < needs:
+		return Purses.too_dear(state, needs, Msg.make("order.refused.courier_fee", {"regiment": lead}))
 	return Msg.ok()
 
 
@@ -252,8 +260,9 @@ static func validate_task(data: DataRepository, req: ActionRequest, state: GameS
 	if ArmySystem.realm_of(data, code, state) != data.resolve_realm("player_realm") \
 			or not CourierSystem.carries_orders(reg):
 		return Msg.make("order.refused.field_unit_not_yours")
-	if Purses.available_gold(state) < OrderCost.gold_of(data, req.action_code) + fee_for(data, state, code):
-		return Msg.make("order.refused.task_no_fee")
+	var needs := OrderCost.gold_of(data, req.action_code) + fee_for(data, state, code)
+	if Purses.available_gold(state) < needs:
+		return Purses.too_dear(state, needs, Msg.make("order.refused.task_no_fee"))
 	return Msg.ok()
 
 
@@ -289,7 +298,7 @@ static func validate_battle_order(data: DataRepository, req: ActionRequest, stat
 	var reserve := quote.reserved_gold
 	var filing := OrderCost.gold_of(data, req.action_code) if fee == 0 and reserve == 0 and req.params.get("kind", "") != "surrender" else 0.0
 	if reserve + fee + filing > 0 and Purses.available_gold(state) < reserve + fee + filing:
-		return Msg.make("order.refused.warrant_no_gold")
+		return Purses.too_dear(state, reserve + fee + filing, Msg.make("order.refused.warrant_no_gold"))
 	return Msg.ok()
 
 
@@ -321,9 +330,9 @@ static func validate_stance(data: DataRepository, req: ActionRequest, state: Gam
 		return Msg.make("order.refused.no_stance", {"stance": stance})
 	if req.params.has("facing") and (int(req.params["facing"]) < 0 or int(req.params["facing"]) > 359):
 		return Msg.make("order.refused.bad_facing", {"facing": str(req.params["facing"])})
-	if Purses.available_gold(state) < OrderCost.gold_of(data, req.action_code) \
-			+ float(fee_for(data, state, code)):
-		return Msg.make("order.refused.courier_fee", {"regiment": code})
+	var needs := OrderCost.gold_of(data, req.action_code) + float(fee_for(data, state, code))
+	if Purses.available_gold(state) < needs:
+		return Purses.too_dear(state, needs, Msg.make("order.refused.courier_fee", {"regiment": code}))
 	return Msg.ok()
 
 
@@ -341,9 +350,9 @@ static func validate_supply(data: DataRepository, req: ActionRequest, state: Gam
 		return Msg.make("order.refused.fleet_no_supply", {"regiment": code})
 	var local_ok := (req.action_code == "SUPPLY_CARRY_SET" or (req.action_code == "SUPPLY_POINT_SET"
 		and bool(req.params.get("with_column", false)))) and KingSystem.can_command(data, state, code)
-	if Purses.available_gold(state) < OrderCost.gold_of(data, req.action_code) \
-			+ float(fee_for(data, state, code, local_ok)):
-		return Msg.make("order.refused.courier_fee", {"regiment": code})
+	var ride := OrderCost.gold_of(data, req.action_code) + float(fee_for(data, state, code, local_ok))
+	if Purses.available_gold(state) < ride:
+		return Purses.too_dear(state, ride, Msg.make("order.refused.courier_fee", {"regiment": code}))
 	match req.action_code:
 		"SUPPLY_POINT_SET":
 			var rate := int(req.params.get("rate", 0))
@@ -381,7 +390,7 @@ static func validate_law(data: DataRepository, req: ActionRequest, state: GameSt
 	if not Msg.is_ok(why.error):
 		return why.error
 	if Purses.available_gold(state) < why.price:
-		return Msg.make("order.refused.decree_reserved_rewards")
+		return Purses.too_dear(state, why.price, Msg.make("order.refused.decree_reserved_rewards"))
 	return Msg.ok()
 
 
@@ -477,7 +486,7 @@ static func validate_manor(data: DataRepository, req: ActionRequest, state: Game
 			return Msg.make("order.refused.house_keeps_province", {"manor": cell, "house": asks["house"], "province": kept})
 		if how.kind == "foreign":
 			if Purses.available_gold(state) < price + needs:
-				return Msg.make("order.refused.manor_treasury_short", asks)
+				return Purses.too_dear(state, price + needs, Msg.make("order.refused.manor_treasury_short", asks))
 		elif float(state.metrics.get("lord_gold", 0.0)) < price:
 			return Msg.make("order.refused.manor_purse_short", asks)
 		return Msg.ok()

@@ -260,7 +260,7 @@ func test_tick_settles_foraging_after_the_regiments_month() -> void:
 	var e: Regiment = state.regiments[a]
 	assert_eq(ArmyStores.supply_score(repo, e.supplies, use), 1000, "the mark held")
 	assert_eq(e.morale, mark + 4, "drift(mark -> mark) = mark, then + 4 x 30 / 30")
-	assert_eq(e.training, 7, "10 - 3 x 30 / 30 (army_training_per_month 0)")
+	assert_eq(e.training, 7, "10 - 3 x 30 / 30")
 	assert_eq(ArmySystem.wounded_count(repo, state, a), 10, "1000 x 10 x 30 / 30000, after the month's recovery of 0")
 	assert_eq(e.provisions.forage_days, 0)
 

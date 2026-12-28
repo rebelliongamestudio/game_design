@@ -161,11 +161,12 @@ func test_every_plaque_reads_on_one_line_and_all_are_the_same_height() -> void:
 
 
 ## The tab counts letters not yet SEEN — showing the board
-## sees them all (each note keeps its own unread gold edge until selected),
+## sees them all (each note keeps its own unbroken seal until it is opened),
 ## and a letter landing while the board is open is seen at once.
 func test_showing_the_board_sees_the_letters_and_selecting_reads_one() -> void:
 	session.run(&"start_campaign", [42])
 	var id := _letter("credible")
+	var last := _letter("credible")
 	var r := _root()
 	await _enter(r)
 	r.tools.refresh_missive_badge()
@@ -175,6 +176,7 @@ func test_showing_the_board_sees_the_letters_and_selecting_reads_one() -> void:
 	assert_eq(r.bottom_bar().badge("MISSIVE"), 0, "the board shown: every letter seen")
 	assert_eq(r.bottom_bar().button("MISSIVE").text, "MISSIVE", "no count at none")
 	assert_false(bool(MissiveLog.find(session.kernel.state, id).opened), "seen is not read")
+	assert_true(bool(MissiveLog.find(session.kernel.state, last).opened), "but for the one on the desk")
 	var more := _letter("credible")
 	r.tools.refresh_missive_badge()
 	assert_eq(r.bottom_bar().badge("MISSIVE"), 0, "a letter landing on the open board is seen")
@@ -186,6 +188,72 @@ func test_showing_the_board_sees_the_letters_and_selecting_reads_one() -> void:
 	r.tools.refresh_missive_badge()
 	assert_eq(r.bottom_bar().badge("MISSIVE"), 1, "the board shut: a new letter counts")
 	assert_string_contains(r.missive_screen().desk_text(), "2,800–3,200")
+
+
+## The desk opens on the newest letter that has not been read, and each unread one is under seal.
+func test_the_desk_opens_on_the_first_unread_letter() -> void:
+	session.run(&"start_campaign", [42])
+	session.fixture(func(st: GameState) -> void: st.missives.clear())
+	var old := _letter("credible")
+	var warning := _letter("rumour")
+	var r := _root()
+	await _enter(r)
+	var ms := r.missive_screen()
+	r.tools.toggle_missives()
+	assert_eq(ms.selected(), warning)
+	assert_true(__sealed(ms, old))
+	assert_false(__sealed(ms, warning), "the letter on the desk is open")
+	var landed := _letter("credible")
+	r.tools.refresh_missive_badge()
+	assert_eq(ms.selected(), warning, "a letter that lands leaves the desk alone")
+	assert_true(__sealed(ms, landed))
+	r.tools.toggle_missives()
+	r.tools.toggle_missives()
+	assert_eq(ms.selected(), landed)
+	r.tools.toggle_missives()
+	r.tools.toggle_missives()
+	assert_eq(ms.selected(), old)
+	ms.select(warning)
+	r.tools.toggle_missives()
+	r.tools.toggle_missives()
+	assert_eq(ms.selected(), warning, "all read: the one that lay there last")
+
+
+## THE BOOKS opened from a name lie over the board: the tab brings the board back on the letter that
+## was being read, though an unread one waits.
+func test_the_tab_uncovers_the_board_on_the_letter_being_read() -> void:
+	session.run(&"start_campaign", [42])
+	session.fixture(func(st: GameState) -> void: st.missives.clear())
+	_letter("credible")
+	var reading := _letter("rumour")
+	var r := _root()
+	await _enter(r)
+	r.tools.toggle_missives()
+	assert_eq(r.missive_screen().selected(), reading)
+	session.book_requested.emit(session.kernel.data.book_entries[0].code)
+	assert_true(r.books_screen().visible)
+	assert_true(r.missive_screen().visible, "the board stays under them")
+	r.tools.toggle_missives()
+	assert_false(r.books_screen().visible)
+	assert_true(r.missive_screen().visible)
+	assert_eq(r.missive_screen().selected(), reading)
+	r.tools.toggle_missives()
+	assert_false(r.missive_screen().visible, "with nothing over it the tab shuts it")
+
+
+func __sealed(ms: MissiveScreen, id: int) -> bool:
+	return ms.find_child("Note%d" % id, true, false).has_node("Seal")
+
+
+## A report that opened by itself has been read: the desk does not open on it again.
+func test_a_report_read_in_its_dialog_is_read() -> void:
+	session.run(&"start_campaign", [42])
+	var r := _root()
+	await _enter(r)
+	var id := _letter("credible")
+	r.reports.on_new_missives([id])
+	assert_true(r.report_popup().visible)
+	assert_true(MissiveLog.find(session.kernel.state, id).opened)
 
 
 func test_show_on_map_closes_the_board() -> void:
@@ -298,6 +366,16 @@ func test_the_board_and_the_report_wear_mains_window_look() -> void:
 	var title_font := UiPalette.role_font("title")
 	assert_eq(ms.get_node("%Title").get_theme_font("font"), title_font, "the board's title is a title")
 	assert_eq(rp.get_node("%ReportTitle").get_theme_font("font"), title_font, "the report's title is a title")
+	# the report is written in the inks of the same letter on the board
+	rp.open(Missive.new("spy", "rumour", 3, MapTarget.point(Vector2.ZERO), "A spy's report",
+		[Missive.Said.new("works", "Defences", "open")]))
+	for pair: Array in [["%ReportTitle", "%LetterTitle"], ["%ReportMeta", "%LetterMeta"], ["%ReportFacts", "%LetterFacts"]]:
+		var here: Node = rp.get_node(pair[0])
+		var label: Label = here as Label if here is Label else here.get_child(0) as Label
+		var there: Node = ms.get_node(pair[1])
+		var ink: Color = (there as Label).get_theme_color("font_color") if there is Label \
+			else ms.get_theme_color("font_color", "MissiveFact")
+		assert_eq(label.get_theme_color("font_color"), ink, pair[0])
 	assert_true((ms.get_node("%TruthPlaque") as Label).get_theme_stylebox("normal") is ScaledNineSlice,
 		"the plaque is its carved art")
 	ms.refresh()
@@ -550,6 +628,15 @@ func test_a_factions_letter_offers_the_orders_against_it() -> void:
 	var fact := ms.find_child("LetterFacts", true, false).get_child(0) as Label
 	var sight := (ms.find_child("FactsScroll", true, false) as Control).get_global_rect()
 	assert_true(sight.encloses(fact.get_global_rect()), "the orders leave the letter itself in sight: %s in %s" % [fact.get_global_rect(), sight])
+	assert_false((ms.find_child("FactsScroll", true, false) as Control).is_ancestor_of(gives), "nobody scrolls the letter to find what it asks")
+	var room := (ms.get_node("%OrdersScroll") as Control).get_global_rect()
+	for i in 2:
+		var order := (ms.find_child("LetterOrder_%d" % i, true, false) as Button).get_global_rect()
+		assert_true(room.encloses(order), "whole: %s in %s" % [order, room])
+	var fits := (ms.get_node("%LetterOrders") as Control).size.y <= room.size.y + 0.5
+	var lines := (ms.get_node("%LetterFacts") as Control).size.y
+	assert_true(fits or (ms.find_child("FactsScroll", true, false) as Control).size.y <= lines + 1.0,
+		"no order is hidden while the letter's lines leave room")
 	assert_false(gives.disabled, gives.tooltip_text)
 	gives.pressed.emit()
 	await wait_process_frames(3)
@@ -585,3 +672,42 @@ func test_a_letter_that_goes_on_fades_at_the_desks_foot() -> void:
 	scroll.scroll_vertical = 100000
 	await wait_process_frames(2)
 	assert_false(fade.visible, "the end is in sight")
+
+
+## The next town takes longer to find than a frame has: the letter opens with what was written, and what it
+## offers besides comes when it is found (FrameShare). Read again, it shows till then what it showed.
+func test_a_letter_on_supplies_opens_before_the_next_town_is_found() -> void:
+	session.run(&"start_campaign", [42])
+	var data := session.kernel.data
+	var id: int = session.fixture(func(st: GameState) -> Variant:
+		var code: String = st.regiments.keys().filter(func(c: String) -> bool:
+			return not Units.is_naval(data, c, st) and HouseMen.is_kings(data, st, c))[0]
+		var town := TownStores.nearest(data, Units.position_of(data, st, Units.row(data, code, st)), TownStores.realm_towns(data, st))
+		for other: String in TownStores.realm_towns(data, st):
+			st.town_stock[other] = TownStock.new(0, 0, 0)
+		st.supply_lines[code] = SupplyLines.new_record(town, 1000, 0)
+		SupplyLine.edit_of(st, code).state = SupplyLines.FLOWING
+		st.missives.clear()
+		ArmyLetters.file(data, st, SupplyLines.warn_day(data, st).filter(func(e: Dictionary) -> bool: return e["type"] == "town_low"))
+		return st.missives[0].id)
+	var r := _root()
+	await _enter(r)
+	var ms := r.missive_screen()
+	ms.visible = true
+	data.balance["frame_share_ms"] = 6.0
+	session.frame_share = autofree(FrameShare.new(data))
+	session.frame_share.steps_a_frame = 1
+	ms.select(id)
+	var written := ms.desk_text()
+	assert_false(written.contains("Next town"), written)
+	var frames := 0
+	while not ms.desk_text().contains("Next town") and frames < 200:
+		session.frame_share.share_out()
+		frames += 1
+	assert_between(frames, 1, 199, "a later frame finds it")
+	var whole := ms.desk_text()
+	assert_true(whole.begins_with(written), "what was written stands where it stood")
+	ms.refresh()
+	assert_eq(ms.desk_text(), whole, "read again, it says so at once")
+	data.balance["frame_share_ms"] = 0.0
+	session.frame_share = null

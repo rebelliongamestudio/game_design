@@ -3,7 +3,7 @@ extends WordedRow
 ## An entry of THE BOOKS, the game's reference: a row of data/screens/ui/book_entries.csv, with the
 ## figures its text names (book_figures.csv). The entries stand in the file's order.
 
-const SECTIONS: Array[String] = ["battle", "arms", "laws", "manor", "customs"]
+const SECTIONS: Array[String] = ["battle", "arms", "laws", "learning", "manor", "customs"]
 ## The books of the realm a quotation can come from.
 const BOOKS: Array[String] = ["armoury", "steward", "monastery", "soldier", "court"]
 
@@ -41,9 +41,19 @@ static func of(line: CsvLine) -> BookEntry:
 	return out
 
 
+## The entry `code` of the realm's books, or null.
+static func by_code(repo: DataRepository, code: String) -> BookEntry:
+	for entry in repo.book_entries:
+		if entry.code == code:
+			return entry
+	return null
+
+
 ## The text of `column` as a message, with the figures as the tables hold them now.
 func told(repo: DataRepository, column: String) -> Variant:
 	var params := {}
 	for figure in figures:
-		params[figure.name] = figure.shown(repo)
+		var value: Variant = figure.shown(repo)
+		var plain := not (figure.name.ends_with("_signed") or figure.name.ends_with("_tenths"))
+		params[figure.name] = Msg.grouped(value) if plain and value is int and value >= 1000 else value
 	return said(column, get(column), params)

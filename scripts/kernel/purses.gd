@@ -6,6 +6,7 @@ extends RefCounted
 ## of a campaign (WorldLedger.seed_metrics) is no move.
 
 const ALL: Array[String] = ["treasury", "strategic", "grain", "lord_gold", "lord_strategic", "lord_civil"]
+const OWN_WOULD_DO := "order.refused.own_purse_would_do"
 
 
 ## Moves a metric by `delta`; a purse's move is counted. `by_king`: his own order or answer moved
@@ -43,3 +44,17 @@ static func available_gold(state: GameState) -> int:
 	for order: BattleOrder in state.battle_orders.values():
 		gold -= order.reserved_gold
 	return gold
+
+
+## An order the treasury cannot pay is refused: `said`, and the king's own purse with it when giving the treasury
+## some of that (TREASURY_GIFT) would pay the `needs`. Every such refusal goes through here.
+static func too_dear(state: GameState, needs: float, said: Dictionary) -> Dictionary:
+	var own := int(state.metrics.get("lord_gold", 0.0))
+	if available_gold(state) + own < needs:
+		return said
+	return Msg.make(OWN_WOULD_DO, {"refused": said, "own_gold": Msg.grouped(own)})
+
+
+## Whether the refusal names the king's own purse: a screen then offers the way to it.
+static func own_would_do(refusal: Variant) -> bool:
+	return Msg.key_of(refusal) == OWN_WOULD_DO

@@ -15,11 +15,11 @@ class MetricLine extends RefCounted:
 	var bound := 0.0
 
 	## `figures` (metric -> figure) stands before the realm's own of today.
-	func now(state: GameState, figures: Dictionary[String, float] = {}) -> float:
-		return figures[metric] if figures.has(metric) else float(state.metrics.get(metric, 0.0))
+	func now(state: GameState, data: DataRepository, figures: Dictionary[String, float] = {}) -> float:
+		return figures[metric] if figures.has(metric) else RealmFigures.now(data, state, metric)
 
-	func holds(state: GameState, figures: Dictionary[String, float] = {}) -> bool:
-		return now(state, figures) > bound if above else now(state, figures) < bound
+	func holds(state: GameState, data: DataRepository, figures: Dictionary[String, float] = {}) -> bool:
+		return now(state, data, figures) > bound if above else now(state, data, figures) < bound
 
 
 ## The clause as a MetricLine, null when it asks something else.
@@ -222,6 +222,10 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 			push_error("TriggerDsl: no such end of a revolt: " + c)
 			return false
 		return Revolts.stands(state, war[0], war[1], int(war[2]) if war.size() > 2 else 0)
+	if c.begins_with("revolt_due="):
+		# revolt_due=<won|lost> — the war still fought ends so tonight, as things stand
+		var due := Revolts.due_end(data, state)
+		return due != null and due.verdict == c.substr(11)
 	if c == "rebels_in_arms":
 		return Revolts.is_in_arms(data, state)
 	if c == "rebels_beaten":
@@ -255,7 +259,7 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 		return state.king_state.travel_state == King.FOLLOWING
 	var line := metric_line(c)
 	if line != null:
-		return line.holds(state, figures)
+		return line.holds(state, data, figures)
 	push_error("TriggerDsl: unknown clause: " + c)
 	return false
 

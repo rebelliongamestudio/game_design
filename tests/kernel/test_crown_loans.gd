@@ -176,6 +176,7 @@ func test_repay_is_refused_when_the_treasury_cannot_pay_it_all() -> void:
 	_rich_harrow()
 	_ok(ActionRequest.make("LOAN_BORROW", {"lender": "Harrow", "gold": 400, "security": {"manor": _manor_worth(400)}}))
 	s.metrics["treasury"] = 439.0
+	s.metrics["lord_gold"] = 0.0
 	var why := sys.validate(ActionRequest.make("LOAN_REPAY", {"loan": s.loans[0].id}), s)
 	assert_eq(String(why["key"]), "order.refused.loan_short")
 	assert_eq(_refused(ActionRequest.make("LOAN_REPAY", {"loan": 999})), "order.refused.no_such_loan")

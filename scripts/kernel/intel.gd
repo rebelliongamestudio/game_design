@@ -2,7 +2,7 @@ class_name Intel
 extends RefCounted
 ## The one place that decides what the player knows. A caller hands over the
 ## TRUE value and gets back what may be shown: exact for land the crown
-## controls; else the newest report's estimate; else, in the player's own
+## controls and for a town its men have taken; else the newest report's estimate; else, in the player's own
 ## realm, a word; else (abroad) only who holds it, the stance and a wealth
 ## word. DEV MODE (DevMode.on) sees everything.
 
@@ -27,6 +27,9 @@ static func known_level(repo: DataRepository, state: GameState, about: MapTarget
 	if about.kind == MapTarget.Kind.REGIMENT:
 		var reg := Units.row(repo, about.code, state)
 		return "full" if reg != null and reg.kingdom_code == realm else "basic"
+	if about.kind == MapTarget.Kind.BURG and state != null and state.occupations.has(about.code) \
+			and state.occupations[about.code].occupier == realm:
+		return "full"   # its men stand in it, whosever the land round it is
 	var prov := MapManors.province_at(repo, about, state)
 	if prov == "":
 		return "basic"
@@ -37,7 +40,8 @@ static func known_level(repo: DataRepository, state: GameState, about: MapTarget
 
 ## Each stance code's words: the code is what logic matches (Forage,
 ## SupplyLines' hostile stances), the word is what a screen shows.
-const STANCE_WORDS := {ForeignCourts.OUR_REALM: "diplomacy.stance.ours", "Enemy": "diplomacy.stance.enemy",
+const ENEMY := "Enemy"
+const STANCE_WORDS := {ForeignCourts.OUR_REALM: "diplomacy.stance.ours", ENEMY: "diplomacy.stance.enemy",
 	"Neutral": "diplomacy.stance.neutral", "Suspicion": "diplomacy.stance.suspicion",
 	"Rival": "diplomacy.stance.rival", "Friendly": "diplomacy.stance.friendly", "Ally": "diplomacy.stance.ally",
 	"Suzerain": "diplomacy.stance.suzerain", "Vassal": "diplomacy.stance.vassal",
@@ -171,7 +175,8 @@ static func fact(repo: DataRepository, state: GameState, about: MapTarget, key: 
 	var today := state.absolute_day() if state != null else 0
 	if lvl == "full":
 		return {"text": _show(repo, key, exact), "source": Msg.make("intel.source.own_records"), "day": today, "column": "truth"}
-	var m := estimate(repo, state, about, key)
+	# an enemy is an enemy to the whole country, whatever a spy wrote of his realm before
+	var m := estimate(repo, state, about, key) if key != "stance" or str(exact) != ENEMY else {}
 	if not m.is_empty():
 		return m
 	if key in ["holder", "stance", "wealth"]:

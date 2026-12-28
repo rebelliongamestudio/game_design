@@ -1,0 +1,385 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/learning_screen.gd" id="screen"]
+[ext_resource type="StyleBox" uid="uid://v3vusure1mms" path="res://assets/2D/ui/panels/styles/leather_info.tres" id="leather"]
+[ext_resource type="Script" path="res://scripts/ui/table/learning_tree.gd" id="tree"]
+[ext_resource type="PackedScene" path="res://scenes/panels/learning_sheet.tscn" id="sheet"]
+[ext_resource type="Script" uid="uid://bc5sd3g0mtq6o" path="res://scripts/ui/table/paper_style.gd" id="paper"]
+[ext_resource type="Texture2D" path="res://assets/2D/ui/war_table/vellum.jpg" id="vellum"]
+[ext_resource type="FontVariation" path="res://assets/fonts/roles/header.tres" id="header"]
+[ext_resource type="Texture2D" uid="uid://cnctm0nndn0qh" path="res://assets/2D/ui/panels/leather_grain_dark.png" id="grain"]
+
+[sub_resource type="Gradient" id="Gradient_gold"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.8862745, 0.7529412, 0.47058824, 1, 0.7254902, 0.54901963, 0.24705882, 1, 0.49019608, 0.3529412, 0.14117648, 1)
+
+[sub_resource type="StyleBox" id="Paper_1"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+script = ExtResource("paper")
+texture = ExtResource("vellum")
+tint = Color(0.98, 0.97, 0.94, 1)
+place = Vector2(0.05, 0.08)
+seed = 11
+tilt_deg = -0.5
+edge_px = 1.4
+rim_px = 8.0
+shadow_offset = Vector2(2, 5)
+shadow_alpha = 0.6
+shadow_soft = 3.0
+
+[sub_resource type="StyleBox" id="Paper_2"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+script = ExtResource("paper")
+texture = ExtResource("vellum")
+tint = Color(0.98, 0.97, 0.94, 1)
+place = Vector2(0.36, 0.12)
+seed = 23
+tilt_deg = 0.35
+edge_px = 1.4
+rim_px = 8.0
+shadow_offset = Vector2(2, 5)
+shadow_alpha = 0.6
+shadow_soft = 3.0
+
+[sub_resource type="StyleBox" id="Paper_3"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+script = ExtResource("paper")
+texture = ExtResource("vellum")
+tint = Color(0.98, 0.97, 0.94, 1)
+place = Vector2(0.62, 0.05)
+seed = 31
+tilt_deg = -0.25
+edge_px = 1.4
+rim_px = 8.0
+shadow_offset = Vector2(2, 5)
+shadow_alpha = 0.6
+shadow_soft = 3.0
+
+[sub_resource type="StyleBox" id="Paper_4"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+script = ExtResource("paper")
+texture = ExtResource("vellum")
+tint = Color(0.98, 0.97, 0.94, 1)
+place = Vector2(0.1, 0.55)
+seed = 43
+tilt_deg = 0.4
+edge_px = 1.4
+rim_px = 8.0
+shadow_offset = Vector2(2, 5)
+shadow_alpha = 0.6
+shadow_soft = 3.0
+
+[sub_resource type="StyleBox" id="Paper_5"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+script = ExtResource("paper")
+texture = ExtResource("vellum")
+tint = Color(0.98, 0.97, 0.94, 1)
+place = Vector2(0.42, 0.6)
+seed = 57
+tilt_deg = -0.35
+edge_px = 1.4
+rim_px = 8.0
+shadow_offset = Vector2(2, 5)
+shadow_alpha = 0.6
+shadow_soft = 3.0
+
+[sub_resource type="StyleBox" id="Paper_6"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+script = ExtResource("paper")
+texture = ExtResource("vellum")
+tint = Color(0.98, 0.97, 0.94, 1)
+place = Vector2(0.7, 0.52)
+seed = 61
+tilt_deg = 0.5
+edge_px = 1.4
+rim_px = 8.0
+shadow_offset = Vector2(2, 5)
+shadow_alpha = 0.6
+shadow_soft = 3.0
+
+[node name="LearningScreen" type="Control"]
+editor_description = "What the king has his realm learn (LearningScreen): the bookmark LEARNING opens it. It never holds the clock. Its root and Dim let clicks through, and the page stops short of the top bar (the clock) and the bottom bar (the bookmarks). The page is of one size, in the middle of the map; the tree is drawn for that size."
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("screen")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 64.0
+offset_bottom = -56.0
+mouse_filter = 2
+color = Color(0.02, 0.015, 0.01, 0.62)
+
+[node name="Page" type="Panel" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -580.0
+offset_top = -290.0
+offset_right = 580.0
+offset_bottom = 298.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("leather")
+
+[node name="Title" type="Label" parent="Page"]
+layout_mode = 0
+offset_left = 28
+offset_top = 12
+offset_right = 1132
+offset_bottom = 52
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 25
+text = "Learning"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RuleTop" type="ColorRect" parent="Page"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 55
+offset_right = 1132.0
+offset_bottom = 56
+mouse_filter = 2
+color = Color(0.7882353, 0.6431373, 0.3529412, 0.4)
+
+[node name="Tree" type="Control" parent="Page"]
+unique_name_in_owner = true
+editor_description = "The tree tooled into the leather (LearningTree), drawn for this page's size; `left` and `right` say how far each side is gilded (here for a look at it; LearningScreen sets them)."
+texture_repeat = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("tree")
+gold = SubResource("Gradient_gold")
+wear = ExtResource("grain")
+
+[node name="Renaissance" type="Label" parent="Page"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 296
+offset_top = 58
+offset_right = 296
+offset_bottom = 84
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.8784314, 0.73333335, 0.41568628, 1)
+theme_override_fonts/font = ExtResource("header")
+theme_override_font_sizes/font_size = 20
+text = "Renaissance"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RenaissanceScore" type="Label" parent="Page"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 28
+offset_top = 86
+offset_right = 564
+offset_bottom = 107
+theme_override_font_sizes/font_size = 16
+text = "158 · the first choice opens at 200, in 7 months"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RenaissanceMonth" type="Label" parent="Page"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 28
+offset_top = 106
+offset_right = 564
+offset_bottom = 146
+theme_override_colors/font_color = Color(0.7490196, 0.68235296, 0.56078434, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 14
+text = "Each month: scholars +5, guild charter +3, untended −1"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Chivalry" type="Label" parent="Page"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 864
+offset_top = 58
+offset_right = 864
+offset_bottom = 84
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.8784314, 0.73333335, 0.41568628, 1)
+theme_override_fonts/font = ExtResource("header")
+theme_override_font_sizes/font_size = 20
+text = "Chivalry"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ChivalryScore" type="Label" parent="Page"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 596
+offset_top = 86
+offset_right = 1132
+offset_bottom = 107
+theme_override_font_sizes/font_size = 16
+text = "158 · the first choice opens at 200, in 7 months"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ChivalryMonth" type="Label" parent="Page"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 596
+offset_top = 106
+offset_right = 1132
+offset_bottom = 146
+theme_override_colors/font_color = Color(0.7490196, 0.68235296, 0.56078434, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 14
+text = "Each month: scholars +5, guild charter +3, untended −1"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Renaissance1" parent="Page" instance=ExtResource("sheet")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 28.0
+offset_top = 190.0
+offset_right = 200.0
+offset_bottom = 454.0
+paper = SubResource("Paper_1")
+
+[node name="Renaissance2" parent="Page" instance=ExtResource("sheet")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 210.0
+offset_top = 190.0
+offset_right = 382.0
+offset_bottom = 454.0
+paper = SubResource("Paper_2")
+
+[node name="Renaissance3" parent="Page" instance=ExtResource("sheet")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 392.0
+offset_top = 190.0
+offset_right = 564.0
+offset_bottom = 454.0
+paper = SubResource("Paper_3")
+
+[node name="Chivalry1" parent="Page" instance=ExtResource("sheet")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 596.0
+offset_top = 190.0
+offset_right = 768.0
+offset_bottom = 454.0
+paper = SubResource("Paper_4")
+
+[node name="Chivalry2" parent="Page" instance=ExtResource("sheet")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 778.0
+offset_top = 190.0
+offset_right = 950.0
+offset_bottom = 454.0
+paper = SubResource("Paper_5")
+
+[node name="Chivalry3" parent="Page" instance=ExtResource("sheet")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 960.0
+offset_top = 190.0
+offset_right = 1132.0
+offset_bottom = 454.0
+paper = SubResource("Paper_6")
+
+[node name="RuleFoot" type="ColorRect" parent="Page"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 494
+offset_right = 1132.0
+offset_bottom = 495
+mouse_filter = 2
+color = Color(0.7882353, 0.6431373, 0.3529412, 0.4)
+
+[node name="Foot" type="VBoxContainer" parent="Page"]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 501.0
+offset_right = 752.0
+offset_bottom = 565.0
+theme_override_constants/separation = 0
+
+[node name="Rule" type="Label" parent="Page/Foot"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "The Masons' School: 3,000 gold today, done in 4 months."
+
+[node name="Aside" type="Label" parent="Page/Foot"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7490196, 0.68235296, 0.56078434, 1)
+theme_override_font_sizes/font_size = 15
+text = "It closes the Bombard and the Printing House to you for good, and takes 20 from chivalry."
+
+[node name="Refused" type="Label" parent="Page/Foot"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DeployBad"
+theme_override_font_sizes/font_size = 15
+text = "Cannot afford it (needs 3,000 gold)"
+
+[node name="Seal" type="Button" parent="Page"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 776.0
+offset_top = 510.0
+offset_right = 990.0
+offset_bottom = 552.0
+focus_mode = 0
+theme_type_variation = &"Primary"
+text = "Seal it: 3,000 gold"
+
+[node name="Close" type="Button" parent="Page"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1004.0
+offset_top = 510.0
+offset_right = 1128.0
+offset_bottom = 552.0
+focus_mode = 0
+theme_type_variation = &"Command"
+theme_override_font_sizes/font_size = 16
+text = "Close"

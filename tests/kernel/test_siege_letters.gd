@@ -32,6 +32,7 @@ func test_the_first_letter_says_how_it_stands_before_the_town() -> void:
 	assert_eq(_lines(letters[0]), ["letter.siege.begun", "letter.siege.strength", "letter.siege.ways", "siege.walls.whole",
 		"letter.siege.camp_state",
 		"letter.siege.odds"])
+	assert_true(MissiveBoard.opens_itself(letters[0]))
 
 
 func test_quiet_days_make_a_letter_a_week() -> void:
@@ -42,6 +43,7 @@ func test_quiet_days_make_a_letter_a_week() -> void:
 	var weeks := siege.record().days / 7 - first / 7
 	assert_eq(_letters().size() - before, weeks)
 	assert_false("letter.siege.begun" in _lines(_letters()[-1]))
+	assert_false(MissiveBoard.opens_itself(_letters()[-1]))
 
 
 func test_the_letter_offers_the_storm_while_there_is_a_way_in() -> void:
@@ -101,11 +103,28 @@ func test_it_says_how_many_days_the_ladders_want() -> void:
 		return Msg.key_of(line) == "letter.siege.ladders_days" and line["params"]["days"] == 3), str(told))
 
 
+func test_a_storm_thrown_back_says_what_it_cost() -> void:
+	var record := BattleRecord.new()
+	record.battle_id = 7
+	record.town = siege.town
+	record.end_day = siege.state.absolute_day()
+	record.personnel.att.dead = 120
+	record.personnel.att.wounded = 80
+	record.personnel.att.captured = 9
+	siege.state.battle_records["7"] = record
+	SiegeLetters.route(siege.repo, siege.state, [_event("repulsed", {"ladders": false})])
+	assert_eq(_lines(_letters()[-1]).slice(0, 2), ["letter.siege.repulsed", "letter.siege.storm_cost"])
+	assert_eq((_letters()[-1].facts[1] as Missive.Fact).told()["params"], {"dead": 120, "wounded": 80, "captured": 9})
+
+
 func test_each_end_has_its_own_words() -> void:
 	siege.state.sieges.clear()
 	for case: Array in [
 			[_event("taken", {"days": 12, "sack": 0}), "siege_taken", ["letter.siege.taken"]],
 			[_event("taken", {"days": 12, "sack": 40}), "siege_taken", ["letter.siege.taken", "letter.siege.sacked"]],
+			[_event("taken", {"days": 12, "sack": 0, "terms": "unarmed"}), "siege_taken", ["letter.siege.taken_terms_unarmed"]],
+			[_event("terms_agreed", {"days": 10, "garrison": "armed", "reason": ""}), "siege_camp", ["letter.siege.terms_agreed"]],
+			[_event("terms_refused", {"days": 0, "garrison": "armed", "reason": Msg.make("siege.terms.no.walls")}), "siege_camp", ["letter.siege.terms_refused"]],
 			[_event("taken", {"days": 12, "sack": 0, "yielded": 1}), "siege_taken", ["letter.siege.yielded"]],
 			[_event("lifted", {"why": "recalled"}), "siege_lifted", ["letter.siege.lifted_recalled"]],
 			[_event("lifted", {"why": "lost"}), "siege_lifted", ["letter.siege.lifted_over"]],
@@ -115,6 +134,7 @@ func test_each_end_has_its_own_words() -> void:
 		var letter: Missive = _letters()[-1]
 		assert_eq(letter.title["key"], "letter.title." + case[1])
 		assert_eq(_lines(letter), case[2])
+		assert_eq(MissiveBoard.opens_itself(letter), case[1] == "siege_taken", "the king is stopped for a town he has won")
 
 
 func test_it_rides_to_a_king_who_is_away() -> void:
@@ -135,3 +155,10 @@ func test_it_rides_to_a_king_who_is_away() -> void:
 	var told := _letters().filter(func(m: Missive) -> bool: return "letter.siege.repulsed_ladders" in _lines(m))
 	assert_eq(told.size(), 1)
 	assert_gt(told[0].day, rider.issued, "dated the day it came; its first line says the day it was written")
+
+
+## A war won gives the land back to the crown: nobody has lost the town he stood in.
+func test_a_town_that_is_the_crowns_again_is_not_told_as_lost() -> void:
+	var before := _letters().size()
+	SiegeLetters.route(siege.repo, siege.state, [_event("liberated", {"why": SiegeSystem.LAND_IS_OURS})])
+	assert_eq(_letters().size(), before)

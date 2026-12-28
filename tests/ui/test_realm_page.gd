@@ -102,8 +102,7 @@ func test_the_realm_page_offers_gift_tribute_and_borrow() -> void:
 	assert_string_contains(tribute.text, Msg.grouped(each))
 	assert_not_null(_order(p, "LOAN_BORROW"))
 	_rich()
-	tribute.pressed.emit()
-	await wait_process_frames(2)
+	await _give(p, "TRIBUTE_SET")
 	assert_eq(_state().realms[k].tribute.to_dict(), {"gold": each, "months_left": int(_data().bal("tribute_default_months"))})
 	assert_eq(p.shown_realm(), k, "the page is drawn again")
 	assert_string_contains(_value(p, "tribute"), Msg.grouped(each))
@@ -114,6 +113,15 @@ func test_the_realm_page_offers_gift_tribute_and_borrow() -> void:
 	assert_null(_state().realms[k].tribute)
 
 
+## Gives the order as the player does: one that takes much gold wants a second press (test_open_card.gd).
+func _give(p: MapDetailPanel, code: String) -> void:
+	_order(p, code).pressed.emit()
+	await wait_process_frames(2)
+	if _order(p, code) != null and _order(p, code).text.begins_with("Press again"):
+		_order(p, code).pressed.emit()
+		await wait_process_frames(2)
+
+
 func test_a_gift_from_the_page_moves_standing() -> void:
 	var p := await _panel()
 	_rich()
@@ -122,8 +130,7 @@ func test_a_gift_from_the_page_moves_standing() -> void:
 	var was := ForeignCourts.standing(_state(), k)
 	var gift := _order(p, "REALM_GIFT")
 	assert_false(gift.disabled, gift.tooltip_text)
-	gift.pressed.emit()
-	await wait_process_frames(2)
+	await _give(p, "REALM_GIFT")
 	assert_eq(ForeignCourts.standing(_state(), k), was + int(_data().bal("gift_points_per_month")))
 	assert_eq(_value(p, "standing"), Words.say(_data(), null, "card.signed",
 		{"figure_signed": ForeignCourts.standing(_state(), k)}))
@@ -154,8 +161,7 @@ func test_the_own_realm_page_lists_the_loans_and_offers_the_guilds() -> void:
 	assert_eq(_value(p, "owed"), "%s gold" % Msg.grouped(loan.repay))
 	var repay := _order(p, "LOAN_REPAY_%d" % loan.id)
 	assert_not_null(repay, "each loan its own repay")
-	repay.pressed.emit()
-	await wait_process_frames(2)
+	await _give(p, "LOAN_REPAY_%d" % loan.id)
 	assert_eq(_state().loans, [])
 
 

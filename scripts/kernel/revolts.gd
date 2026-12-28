@@ -99,7 +99,7 @@ static func end(repo: DataRepository, state: GameState, verdict: String, reason:
 	MissiveLog.add(repo, state, RealmLetters.revolt_over(repo, state))
 	if verdict == Revolt.LOST:
 		return
-	for province in __rebel_lands(repo, state):
+	for province in rebel_lands(repo, state):
 		__land_home(repo, state, province, Msg.make("territory.reason.revolt_over"))
 	for host in __hosts(state):
 		HostMind.set_mode(state, host, HostMind.MODE_WITHDRAW, "the revolt is over", [])
@@ -171,7 +171,7 @@ static func chief_towns_are_taken(repo: DataRepository, state: GameState, days: 
 	if state.revolt == null:
 		return false
 	var sides := [state.revolt.realm, repo.resolve_realm(__OUR_REALM)]
-	var towns := __rebel_lands(repo, state).map(func(province: String) -> String: return repo.provinces[province].capital_burg) \
+	var towns := rebel_lands(repo, state).map(func(province: String) -> String: return repo.provinces[province].capital_burg) \
 		.filter(func(town: String) -> bool: return repo.burgs.has(town) and MapOwnership.town_holder(repo, state, town) in sides)
 	return not towns.is_empty() and towns.all(func(town: String) -> bool: return __crown_has(repo, state, town, days))
 
@@ -193,10 +193,19 @@ static func is_beaten(state: GameState) -> bool:
 
 
 static func __judge(repo: DataRepository, state: GameState) -> void:
+	var line := due_end(repo, state)
+	if line != null:
+		end(repo, state, line.verdict, Msg.make("revolt.reason." + line.end_code))
+
+
+## The line by which the open revolt is over tonight as things stand; null while none holds.
+static func due_end(repo: DataRepository, state: GameState) -> RevoltEnd:
+	if state.revolt == null or not state.revolt.is_open():
+		return null
 	for line in repo.revolt_ends:
 		if TriggerDsl.evaluate(line.requires, state, repo):
-			end(repo, state, line.verdict, Msg.make("revolt.reason." + line.end_code))
-			return
+			return line
+	return null
 
 
 ## The families with a member in `faction`, each with the commitment of its most committed one, the
@@ -238,7 +247,8 @@ static func __lands_of(repo: DataRepository, state: GameState, family: String) -
 	return out
 
 
-static func __rebel_lands(repo: DataRepository, state: GameState) -> Array:
+## The provinces that are the rebels' now, sorted.
+static func rebel_lands(repo: DataRepository, state: GameState) -> Array:
 	var out: Array = repo.provinces.keys().filter(func(province: String) -> bool:
 		return MapOwnership.owner_of(repo, state, province) == state.revolt.realm)
 	out.sort()
@@ -438,7 +448,7 @@ static func __lose_houses(repo: DataRepository, state: GameState) -> void:
 		if goes.has(family):
 			continue
 		var why := Msg.make("territory.reason.came_home", {"house": family})
-		for province in __rebel_lands(repo, state).filter(func(p: String) -> bool: return __lord_of(repo, state, p) == family):
+		for province in rebel_lands(repo, state).filter(func(p: String) -> bool: return __lord_of(repo, state, p) == family):
 			__land_home(repo, state, province, why)
 		__strike_out(repo, state, family)
 		__court_home(state, family)
@@ -452,7 +462,7 @@ static func __strike_out(repo: DataRepository, state: GameState, family: String)
 	var led := revolt.houses[0] == family
 	revolt.houses.erase(family)
 	if led:
-		revolt.seat = "" if revolt.houses.is_empty() else __chief_town(repo, __rebel_lands(repo, state).filter(
+		revolt.seat = "" if revolt.houses.is_empty() else __chief_town(repo, rebel_lands(repo, state).filter(
 			func(province: String) -> bool: return __lord_of(repo, state, province) == revolt.houses[0]))
 
 

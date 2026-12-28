@@ -152,6 +152,7 @@ func _fill_living_title() -> void:
 	_status = %Status
 	(%StartGame as Button).pressed.connect(_start)
 	(%LoadGame as Button).pressed.connect(_on_load_pressed)
+	(%LoadGame as Button).disabled = not FileAccess.file_exists(session.save_path)   # nothing to go on with
 	if quit == null:
 		quit = _menu_button(Words.say(session.kernel.data, session.kernel.state, "ui.menu.quit"), func() -> void: get_tree().quit(), "QuittoDesktop")
 		quit.name = "Quit"

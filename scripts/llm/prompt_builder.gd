@@ -94,12 +94,12 @@ static func language() -> String:
 
 ## Compact kernel-truth snapshot for a typed order's reply ("how is my
 ## army?" must be answered from these, not hallucinated).
-static func realm_facts(state: GameState) -> String:
+static func realm_facts(state: GameState, data: DataRepository) -> String:
 	var parts: Array = []
 	for m in ["treasury", "grain", "unrest", "legitimacy", "army_quality",
 			"church_opinion", "peasant_contentment", "tax_income", "tax_rate"]:
-		if state.metrics.has(m):
-			parts.append("%s %d" % [m, int(state.metrics[m])])
+		if RealmFigures.has(state, m):
+			parts.append("%s %d" % [m, int(RealmFigures.now(data, state, m))])
 	return ", ".join(parts) + ". Season: %s, year %d." % [state.season(), state.year()]
 
 ## The single order call: the kernel-chosen speaker
@@ -149,7 +149,7 @@ Character ids for target/addressed: %s
 tone is one of respectful|neutral|curt|flattering|threatening|dismissive.%s
 promise_code in promises MUST be one of the legal action codes above.
 %s
-Current tick: %d.""" % [persona, realm_facts(state), catalog,
+Current tick: %d.""" % [persona, realm_facts(state, data), catalog,
 		WorldLedger.prompt_catalog(data, state), ids, event_ctx, language_line(), state.tick]
 	return {"system": system, "user": player_text}
 
@@ -166,9 +166,9 @@ Output ONLY a JSON object, no prose outside it, shaped exactly:
 - Two to four spoken sentences each, to the ruler, in that person's own voice and temper. No names before the words, no stage directions.
 - The second answers what the first has just said.
 - They argue. Nobody decides anything, promises anything, or tells of anything that has happened beyond the decision and the facts above.
-Write both in %s. %s""" % [Words.text(data, state, debate.label), Words.word("ideology.axis", debate.axis),
+Write both in %s. %s""" % [Words.text(data, state, debate.label), Words.word("ideology.quarrel", debate.axis),
 		persona_context(debate.favours, state, data), persona_context(debate.opposes, state, data),
-		realm_facts(state), language(), PLAIN_WORDS]
+		realm_facts(state, data), language(), PLAIN_WORDS]
 	return {"system": system, "user": "Let them speak."}
 
 

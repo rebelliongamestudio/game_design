@@ -100,7 +100,7 @@ static func preview(repo: DataRepository, state: GameState, request: BattleOrder
 			heads += MilitaryRoster.living(state, code)
 		quote.reserved_gold = reward_gold(repo, heads)
 	if quote.reserved_gold > 0 and quote.available_gold < quote.reserved_gold:
-		quote.error = Msg.make("order.refused.warrant_cannot_reserve")
+		quote.error = Purses.too_dear(state, quote.reserved_gold, Msg.make("order.refused.warrant_cannot_reserve"))
 	return quote
 
 

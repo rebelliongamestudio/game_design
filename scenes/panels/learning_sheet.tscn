@@ -1,0 +1,142 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/learning_sheet.gd" id="1_sheet"]
+[ext_resource type="StyleBox" path="res://assets/2D/ui/war_table/styles/learning_sheet.tres" id="2_paper"]
+[ext_resource type="FontVariation" path="res://assets/fonts/roles/header.tres" id="3_header"]
+[ext_resource type="Texture2D" uid="uid://b747ccpmsw8fp" path="res://assets/2D/ui/war_table/council_seal.png" id="4_seal"]
+[ext_resource type="Texture2D" path="res://assets/2D/icons/learning/masons_school.png" id="5_picture"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_sheet"]
+
+[node name="LearningSheet" type="Button"]
+editor_description = "A thing the realm may learn (LearningSheet). The whole sheet is the button; its vellum is the `paper` export, drawn under these nodes; LearningScreen fills it."
+custom_minimum_size = Vector2(172, 264)
+offset_right = 172.0
+offset_bottom = 264.0
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxEmpty_sheet")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_sheet")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_sheet")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_sheet")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_sheet")
+script = ExtResource("1_sheet")
+paper = ExtResource("2_paper")
+
+[node name="Face" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Picture" type="TextureRect" parent="Face"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 15.0
+offset_bottom = 83.0
+grow_horizontal = 2
+mouse_filter = 2
+texture = ExtResource("5_picture")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Words" type="VBoxContainer" parent="Face"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 11.0
+offset_top = 88.0
+offset_right = -11.0
+offset_bottom = -9.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Name" type="Label" parent="Face/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.47843137, 0.10980392, 0.09019608, 1)
+theme_override_constants/line_spacing = -4
+theme_override_fonts/font = ExtResource("3_header")
+theme_override_font_sizes/font_size = 18
+text = "The Masons' School"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Does" type="VBoxContainer" parent="Face/Words"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Says" type="Label" parent="Face/Words/Does"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.16862746, 0.12156863, 0.08235294, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 15
+text = "Walling a town costs 2,800 gold and 60 days, not 4,000 and 90."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Harms" type="Label" parent="Face/Words/Does"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.60784316, 0.17254902, 0.12156863, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 15
+text = "The church −0.5 a month."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Line" type="ColorRect" parent="Face/Words"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.47843137, 0.3529412, 0.22745098, 0.4)
+
+[node name="Foot" type="Label" parent="Face/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2901961, 0.21960784, 0.14901961, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 15
+text = "3,000 gold · 4 months"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="SealRoom" type="Control" parent="Face/Words"]
+unique_name_in_owner = true
+editor_description = "The room the wax seal takes at the foot of a chosen sheet."
+visible = false
+custom_minimum_size = Vector2(0, 9)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Seal" type="TextureRect" parent="Face"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -30.0
+offset_top = -20.0
+offset_right = 30.0
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("4_seal")
+expand_mode = 1
+stretch_mode = 5

@@ -64,6 +64,8 @@ func _ready() -> void:
 	_country_panel = CountryPanel.attach(%LogPanel.get_node("LVBox"))
 	# The left column's own content: the realm at a glance.
 	_dashboard = RealmDashboard.attach(%LogPanel.get_node("LVBox"))
+	_dashboard.page_requested.connect(func() -> void:
+		_detail.show_realm(session.kernel.data.resolve_realm("player_realm")))
 	# The rest of the facts column: the host while the military layer is on,
 	# and the card of whatever was clicked on the map.
 	_military = MilitaryPanel.attach(%LogPanel.get_node("LVBox"))
@@ -108,6 +110,7 @@ func _ready() -> void:
 	free_text = %FreeText
 	free_text.max_length = int(session.kernel.data.bal("prompt_max_chars"))
 	free_text.text_submitted.connect(_on_free_text_submitted)
+	__word_order_line()
 	_map_right = %MapPanel.offset_right
 	_set_right("")
 	%LogPanel.visible = false   # nothing is chosen yet: no slide out at the start
@@ -214,6 +217,9 @@ func council_handle() -> Button:
 func detail_panel() -> MapDetailPanel:
 	return _detail
 
+func army_orders() -> ArmyOrderMenu:
+	return %ArmyOrders
+
 
 func dashboard() -> RealmDashboard:
 	return _dashboard
@@ -293,11 +299,19 @@ func _notification(what: int) -> void:
 
 ## The suggestions in the current language; the log keeps the words it was written in.
 func reword() -> void:
+	__word_order_line()
 	if session.kernel.state == null:
 		return
 	for i in _suggestion_buttons.size():
 		if is_instance_valid(_suggestion_buttons[i]):
 			__word_suggestion(_suggestion_buttons[i], i)
+
+
+## Without a model nobody can read the line in the king's hand, and it says so before he writes.
+func __word_order_line() -> void:
+	if not session.has_model():
+		free_text.editable = false
+		free_text.placeholder_text = Words.say(session.kernel.data, session.kernel.state, "ui.court.no_model")
 
 
 func __word_suggestion(b: OfferButton, i: int) -> void:
@@ -325,6 +339,7 @@ func _on_suggestion(sug: Dictionary, btn: Button) -> void:
 		if session.kernel.current_report != null:   # one that no longer holds leaves the column
 			_render_suggestions(session.kernel.current_report)
 		return
+	session.note_advice_taken(sug["request"])
 	var line: String = TemplateVoicer.line_for(session.kernel.data,
 		"outcome_" + String(sug["request"].action_code), [], session.kernel.state.tick)
 	_log("herald", line + _promise_kept_suffix(outcome))
@@ -343,7 +358,7 @@ func _on_free_text_submitted(text: String) -> void:
 		free_text.clear()
 		_told_ms = Time.get_ticks_msec()
 		if not res.is_ok():
-			_log("herald", Words.say(session.kernel.data, session.kernel.state, "ui.court.cannot", {"why": res.error}))
+			_log("herald", Words.text(session.kernel.data, session.kernel.state, res.error))
 		else:
 			for done in res.done.executed:
 				if done is OrderOutcome.OfEvent:

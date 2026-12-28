@@ -111,7 +111,8 @@ static func side_for(state: GameState, b: Battle, code: String) -> String:
 ## (false) for an unknown battle or side, a battle whose round is still being
 ## written, a regiment with no state, one already in a battle, a side of the
 ## other allegiance, one that broke in this battle or is too worn to stand in
-## any (BattleBreak.worn), a side that is beaten, and one without room (`has_room`). A joiner halts, and takes an empty cell (BattleDeployment.lay_out).
+## any (BattleBreak.worn), a side that is beaten, and one without room (`has_room`). A joiner halts, its
+## march waiting (BattleMarch), and takes an empty cell (BattleDeployment.lay_out).
 static func join(repo: DataRepository, state: GameState, battle_id: int, code: String, side: String) -> bool:
 	var b := Battle.edit_of(state, battle_id)
 	if b == null or not side in Battle.SIDES or Units.record(state, code) == null \
@@ -135,7 +136,7 @@ static func join(repo: DataRepository, state: GameState, battle_id: int, code: S
 	arrival.day = state.absolute_day()
 	arrival.reason = Msg.make("battle.reason.joined")
 	b.happenings.reinforcement_evidence.append(arrival)
-	halt(state, code)
+	BattleMarch.halt(state, code)
 	BattleDeployment.lay_out(repo, state, b)
 	return true
 
@@ -262,6 +263,8 @@ static func detect(repo: DataRepository, state: GameState, events: Array, bound:
 			var bp := Battle.of(state, p)
 			if bf != null and bp != null:
 				continue    # both already fight: nothing moved, the reads stand
+			if bf == null and bp == null and not BattleApproach.begins(repo, state, p, f):
+				continue
 			if fields == null:
 				fields = _fields_sig(repo, state)
 			var key := p + "|" + f
@@ -533,9 +536,9 @@ static func start_battle(repo: DataRepository, state: GameState, p: String, f: S
 	_contact_doctrine(repo, state, b)
 	var turn := CampSlots.clearance_on(repo)   # the clearance's facing; none with the rule off
 	if not Units.record(state, p).tie.battle_retreat:
-		halt(state, p, Units.at_m(repo, state, f) if turn else Vector2i(-1, -1))
+		BattleMarch.halt(state, p, Units.at_m(repo, state, f) if turn else Vector2i(-1, -1))
 	if not Units.record(state, f).tie.battle_retreat:
-		halt(state, f, Units.at_m(repo, state, p) if turn else Vector2i(-1, -1))
+		BattleMarch.halt(state, f, Units.at_m(repo, state, p) if turn else Vector2i(-1, -1))
 	if BattleDeployment.standoff_on(repo, b):
 		b.ground.deployed_day = state.absolute_day()   # the day of contact draws nobody up; the next prepare_day does
 	else:

@@ -51,7 +51,8 @@ extends RefCounted
 ##     names two of a kind (kingdom_from, kingdom_to; focus_from);
 ##   line_state — a supply line's state (SupplyLines), its word; dev_axis — a
 ##     development axis, its name; tick — a month by its tick, as its season,
-##     place in the season and year (Calendar.month);
+##     days and year (Calendar.month); month — a month's place in its season
+##     (Calendar.MONTH_ORDINALS), as its days (31–60); a number stays;
 ##   phase — how a unit is fighting (BattleOrderRule.PHASES), its word;
 ##   role — an enemy host's role (RaidHost.ROLE_*), its word ("siege.role.<code>"); a host with none is
 ##     given by its own code, which stands as it is;
@@ -61,7 +62,9 @@ extends RefCounted
 ## name with its first letter in upper case, for a sentence that opens with it;
 ## one written with _lower ({kind_lower}) gets it in lower case, for a label
 ## that stands inside a sentence. One written with _as_days or _as_months
-## ({days_as_days}) gets a number as a length of time: "1 day", "4 days".
+## ({days_as_days}) gets a number as a length of time: "1 day", "4 days". One written with _within
+## ({thing_within}) gets it with its first letter small, for a name like "The Masons' School" inside a sentence.
+## {axis_as_quarrel} is what two ministers whom that axis divides disagree about ("ideology.quarrel.<code>").
 ## In English a name that ends in s takes the apostrophe alone: "{realm}'s bows" is "Rebel Lords' bows".
 ## A message with a param `n` reads its key's plural form for n: the key must
 ## have one (msgid_plural in the table), or English shows the key.
@@ -83,6 +86,10 @@ static func text(data: DataRepository, state: GameState, m: Variant) -> String:
 	var filled := args(data, state, params)
 	if template.contains("_as_days}") or template.contains("_as_months}"):
 		__add_spans(params, filled)
+	if template.contains("_within}"):
+		__add_within(filled)
+	if template.contains("{axis_as_quarrel}"):
+		filled["axis_as_quarrel"] = word("ideology.quarrel", str(params.get("axis", "")))
 	if template.contains("_realm}"):   # a realm slot (invariant 5): the map pack's name
 		var slots := data.realm_vars()
 		for slot: String in slots:
@@ -306,6 +313,14 @@ static func __add_spans(params: Dictionary, filled: Dictionary) -> void:
 			filled["%s_as_months" % k] = String(TranslationServer.translate_plural("words.months", "words.months", n)).format({"n": n})
 
 
+## Adds each value as it stands within a sentence, its first letter small, under its name with _within
+## ("the Masons' School" of a label "The Masons' School").
+static func __add_within(filled: Dictionary) -> void:
+	for name: String in filled.keys():
+		var shown: String = filled[name]
+		filled[name + "_within"] = shown.left(1).to_lower() + shown.substr(1)
+
+
 ## The placeholder values for `params`: every param by its own name, by its
 ## name with a capital first letter, and by its name with _lower.
 static func args(data: DataRepository, state: GameState, params: Dictionary) -> Dictionary:
@@ -325,7 +340,7 @@ static func args(data: DataRepository, state: GameState, params: Dictionary) -> 
 const RESERVED: Array[String] = ["regiment", "character", "manor", "building", "prereq", "land", "focus", "flow",
 	"kingdom", "market", "town", "province", "law", "arm", "law_label", "value_word", "channel", "law_phrase",
 	"band", "stance", "axis", "pool", "season", "rate", "rates", "seat", "trait", "column", "story_title", "story_scene", "good", "fate", "phase", "tactic",
-	"line_state", "dev_axis", "tick", "hazard", "role"]
+	"line_state", "dev_axis", "tick", "month", "hazard", "role"]
 
 
 static func __shown(data: DataRepository, state: GameState, name: String, value: Variant) -> String:
@@ -418,6 +433,9 @@ static func __shown(data: DataRepository, state: GameState, name: String, value:
 			return String(TranslationServer.translate("development.axis." + id))
 		"tick":
 			return text(data, state, Calendar.month(int(value)))
+		"month":
+			# joined, so that no line breaks inside the span
+			return Calendar.month_days(id).replace("–", "\u2060–\u2060") if id in Calendar.MONTH_ORDINALS else id
 		"story_title":
 			return story_title(data, id)
 		"story_scene":

@@ -274,7 +274,7 @@ static func next_known(repo: DataRepository, state: GameState, faction: String) 
 		return {}
 	var from := f.stage_tick + repo.faction_stages[f.told].least_ticks if f.stage == f.told else 0
 	return Msg.make("letter.text.faction_next", {"next": next.named(),
-		"date": Calendar.month(maxi(from, state.tick + 1))})
+		"date": Calendar.date(maxi(from, state.tick + 1), 1)})
 
 
 ## The factions the king knows `who` to stand in, sorted.

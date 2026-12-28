@@ -8,6 +8,8 @@ var request: ActionRequest
 var label: Dictionary        ## what the order says, a message
 var short: Dictionary        ## the same for a narrow button, a message; the label where it has no shorter one
 var hint := {}               ## what is worth knowing before it is given, a message; {} for nothing
+var changes := {}            ## what it changes, said under its words on a card's button, a message; {} for nothing
+var loses := {}              ## what it throws away for good, a message: such an order is asked for twice; {} for nothing
 var error := Msg.ok()        ## why it is refused now, Msg.ok() when it may be given (ActionSystem.check_offers)
 
 
@@ -25,6 +27,8 @@ static func make(code: String, params: Dictionary, p_label: Dictionary) -> Order
 func copy() -> OrderOffer:
 	var one := make(request.action_code, request.params.duplicate(true), label.duplicate(true))
 	one.hint = hint.duplicate(true)
+	one.changes = changes.duplicate(true)
+	one.loses = loses.duplicate(true)
 	return one
 
 
@@ -32,8 +36,8 @@ func allowed() -> bool:
 	return Msg.is_ok(error)
 
 
-## A letter keeps the request and the words: whether it may be given is asked, and its hint worked out,
-## when the letter is read.
+## A letter keeps the request and the words: whether it may be given is asked, and what else is said of it
+## worked out, when the letter is read.
 func to_dict() -> Dictionary:
 	return {"action_code": request.action_code, "params": request.params.duplicate(true), "label": label.duplicate(true)}
 
