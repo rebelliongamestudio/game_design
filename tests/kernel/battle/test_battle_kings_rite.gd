@@ -272,6 +272,26 @@ func test_a_struck_host_fights_the_first_round() -> void:
 			"the day tells a rite once, and nothing of none")
 
 
+## The crown's commander rides himself and is killed: another of its officers performs the rite.
+func test_a_commander_who_fell_in_the_duel_performs_no_rite() -> void:
+	var f := _field()
+	var s: GameState = f.state
+	f.repo.duel_fates = [SuiteData.filled(DuelFate.new(), {"fate": "killed", "weight": 1})] as Array[DuelFate]
+	f.repo.balance["duel_odds_min_permille"] = 0.0
+	f.repo.balance["duel_odds_max_permille"] = 0.0
+	f.repo.balance["duel_accept_odds_permille"] = 0.0
+	var fallen := String(f.men[0])
+	f.battle.def.commander = fallen
+	f.repo.commissions[fallen].story_cast = false
+	var asked := BattleParley.offer(f.repo, s, f.battle.id)
+	assert_eq(BattleParley.choose(f.repo, s, String(asked.decision["token"]), "champion:" + fallen).duel.fate, "killed")
+	var rite := BattleParley.offer(f.repo, s, f.battle.id).decision
+	assert_eq((BattlePresentation.decision(f.repo, s, rite) as DecisionView.Rite).leader.id, String(f.men[1]))
+	assert_eq(BattleParley.choose(f.repo, s, String(rite["token"]), "pray").status, "accepted")
+	var show: BattleMapView.RiteShow = BattlePresentation.map_snapshot(f.repo, s, f.repo.resolve_realm("player_realm")).rite_shows[0]
+	assert_eq(show.lead_code, BattleParley.unit_of(s, f.battle, "def", f.men[1]))
+
+
 func test_the_map_is_told_of_the_rite_on_its_day_only() -> void:
 	var f := _field()
 	var s: GameState = f.state

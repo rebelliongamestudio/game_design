@@ -93,7 +93,7 @@ class Duel:
 		return ALWAYS
 
 
-## What the king did before the lines went forward (BattleKingsRite).
+## The king's rite done before the lines went forward (BattleKingsRite).
 class KingsRite:
 	extends StateRecord
 	const ALWAYS: Array[String] = ["kind", "man", "effects"]

@@ -52,7 +52,7 @@ SUPPLY_CARRY_SET,gold:-1:the wagon-master's tally,1,
 ARMY_SEAT,gold:-1:the change of the watch,1,
 LAW_SET,gold:-1:the chancery drafts the decree,1,the law's own gold_cost and cost_ops (data/laws.csv) and one ordinary courier fee a courier are charged by the order itself
 BATTLE_FORMATION,gold:-1:the marshal's clerks write out a formation warrant,1,Retired order: always refused before any cost
-BATTLE_ORDER,gold:-1:the marshal's clerks write out a battlefield warrant,0,Pays filing once; a bounty is reserved on top of it
+BATTLE_ORDER,gold:-1:the marshal's clerks write out a battlefield warrant,0,A bounty supplies the cost; otherwise the marshal fee applies
 PRISONER_PROPOSE,gold:-1:the prisoner agreement clerk,1,Charged once per successful proposal command
 PRISONER_RESPOND,gold:-1:the prisoner agreement clerk,1,Charged once per successful proposal command
 PRISONER_SETTLE,gold:-1:the prisoner agreement clerk,1,Charged once per successful proposal command

@@ -231,7 +231,7 @@ func __show_men(view: DecisionView.Rite, men: Array) -> void:
 	%Decline.show()
 	__open_choice(view.enemy)
 
-## What the king did (`rite` of resolve_battle_decision's reply), with everything it moved.
+## The rite that was done (`rite` of resolve_battle_decision's reply), with everything it moved.
 func show_rite(rite: Dictionary) -> void:
 	__rite = rite
 	var view := BattleRiteView.result(session.kernel.data, session.kernel.state, rite)

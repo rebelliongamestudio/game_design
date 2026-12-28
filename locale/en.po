@@ -25987,9 +25987,6 @@ msgid_plural "ui.battle.cooldown"
 msgstr[0] "It can be given again in {n} day."
 msgstr[1] "It can be given again in {n} days."
 
-msgid "ui.battle.cost_courier"
-msgstr "{gold} gold for the courier"
-
 msgid "ui.battle.cost_reward"
 msgstr "{gold} gold in rewards"
 
@@ -26015,9 +26012,6 @@ msgstr "The men obey at once."
 #. a battle's slip over the map, and the name of its mark on the map
 msgid "ui.battle.field_at"
 msgstr "Battle at {place}"
-
-msgid "ui.battle.on_arrival"
-msgstr "Takes effect when the courier arrives."
 
 msgid "ui.battle.order_failed"
 msgstr "{order}: {status_lower}. {why}"

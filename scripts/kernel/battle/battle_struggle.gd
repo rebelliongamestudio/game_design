@@ -17,8 +17,8 @@ class __Fight:
 
 
 ## Whether `battle`, just begun, stops the clock and opens its window: the first contact of its struggle,
-## or one whose `odds` are bad for the crown (SiegeStorm.crown_odds). The player hears of any other by
-## its letter alone. False for a battle with none of the crown's in it.
+## or one whose `odds` are bad for the crown (SiegeStorm.crown_odds). Any other begins without a stop: the
+## player hears of it when it asks him something or ends. False for a battle with none of the crown's in it.
 static func stops_the_clock(repo: DataRepository, state: GameState, battle: Battle, odds: int) -> bool:
 	if not (battle.att.units + battle.def.units).any(func(code: String) -> bool: return state.regiments.has(code)):
 		return false

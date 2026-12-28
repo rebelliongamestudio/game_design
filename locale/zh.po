@@ -25234,9 +25234,6 @@ msgid "ui.battle.cooldown"
 msgid_plural "ui.battle.cooldown"
 msgstr[0] "{n} 天后可再次使用。"
 
-msgid "ui.battle.cost_courier"
-msgstr "信使费 {gold} 金"
-
 msgid "ui.battle.cost_reward"
 msgstr "赏金 {gold} 金"
 
@@ -25260,9 +25257,6 @@ msgstr "士兵立即照办。"
 
 msgid "ui.battle.field_at"
 msgstr "{place}之战"
-
-msgid "ui.battle.on_arrival"
-msgstr "信使抵达时生效。"
 
 msgid "ui.battle.order_failed"
 msgstr "{order}：{status_lower}。{why}"

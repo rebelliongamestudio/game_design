@@ -3,7 +3,7 @@ extends RefCounted
 ## The envoys before a field battle (docs/design/BATTLE_PARLEY.md §5.1): when they ride, what the
 ## enemy opens with, what the king may answer, what the enemy takes, and what an agreement does.
 ## BattleParley calls it before the champions' step. It draws nothing: every answer is a score.
-## The rules above `decision` are pure reads; `answer` and `unanswered` write.
+## The rules above `decision` are pure reads; `answer` writes.
 
 const STEP := "envoys"
 
@@ -63,10 +63,11 @@ static func may_go_home(repo: DataRepository, state: GameState, hosts: Array[Str
 	return HostMind.role_of(repo, state, leading_host(repo, state, hosts)) == RaidHost.ROLE_RAIDER
 
 
-## The one who speaks for `side`: its commander, else its ablest officer; "" for none.
+## The one who speaks for `side`: its commander while he still leads a unit of it (a duel may have cost
+## it him today), else its ablest officer; "" for none.
 static func speaker(repo: DataRepository, state: GameState, battle: Battle, side: String) -> String:
 	var person := battle.side(side).commander
-	return person if state.characters.has(person) \
+	return person if state.characters.has(person) and BattleParley.unit_of(state, battle, side, person) != "" \
 		else BattleCommand.select(state, BattleParley.champions(repo, state, battle, side), "")
 
 

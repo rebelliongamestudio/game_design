@@ -390,6 +390,20 @@ func test_the_king_sees_the_end_of_a_battle_his_men_have_run_from() -> void:
 	assert_false(KingSystem.attends_event(repo, state, end), "far from both")
 
 
+## He is at a battle when he is by one of the crown's units in it, however far off its place lies.
+func test_he_is_present_by_any_own_unit_not_only_the_battles_place() -> void:
+	var f := Scenario.formed(true)
+	var at := Units.at_m(f.repo, f.state, f.battle.def.units[0])
+	var radius := int(f.repo.bal("king_battle_reach_m"))
+	f.battle.spot.place_x_m = at.x + 50000
+	King.edit_of(f.state).stand(at + Vector2i(radius - 100, 0))
+	assert_true(KingSystem.attends(f.repo, f.state, f.battle))
+	King.edit_of(f.state).stand(at + Vector2i(-radius - 100, 0))
+	assert_false(f.battle.def.units.any(func(code: String) -> bool:
+		return Units.at_m(f.repo, f.state, code).x < at.x), "no unit nearer to him")
+	assert_false(KingSystem.attends(f.repo, f.state, f.battle))
+
+
 ## A unit in a battle takes its orders with no courier and is seen as it stands, the king far away;
 ## one out of a battle has them by courier, and so does a foe tell nothing more for it.
 func test_a_unit_in_a_battle_takes_orders_at_once_and_is_seen_wherever_the_king_is() -> void:

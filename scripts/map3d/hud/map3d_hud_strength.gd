@@ -5,9 +5,8 @@ extends Map3DHudPiece
 ## (`battle_unit_full_men`), so a weak unit's bar is short however full its block stands; a thin line
 ## runs on to the full length. A mark stands at what the unit brought, and the ground it has lost
 ## since is dark. It says what the crown knows and no more (KnownStrength): a foe's is cut into the
-## steps his strength is reckoned in; that of an own unit which has fought since the king last had
-## word of it is dimmed; one close to breaking wears a second, warning outline with a point at
-## either end. The look is these exports, edited on the Hud's Strength node in world_map_3d.tscn.
+## steps his strength is reckoned in; one close to breaking wears a second, warning outline with a
+## point at either end. The look is these exports, edited on the Hud's Strength node in world_map_3d.tscn.
 
 ## A full unit's bar: this share of the room of a battle cell, between these widths, design px.
 @export var width_share := 0.5
