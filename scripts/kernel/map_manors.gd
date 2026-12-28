@@ -201,6 +201,22 @@ static func owner_of(repo: DataRepository, state: GameState, cell_id: int) -> St
 		return String(state.manor_owner[str(cell_id)])
 	return default_owner(repo, state, cell_id)
 
+## The taken town with which a foe of the crown's holds manor `cell`: an occupation not the crown's
+## took it and its house still owns it; the month's strategic goods are then his (TownStores), not the
+## realm's. "" for none. The first in code order where two list it, so one town holds it.
+static func foe_town_of(repo: DataRepository, state: GameState, cell_id: int) -> String:
+	if state.occupations.is_empty():
+		return ""
+	var realm := repo.resolve_realm("player_realm")
+	var key := str(cell_id)
+	var found := ""
+	for town: String in state.occupations:
+		var occ: Occupation = state.occupations[town]
+		if occ.occupier != realm and occ.cells.has(key) and (found == "" or town < found) \
+				and owner_of(repo, state, cell_id) == occ.house:
+			found = town
+	return found
+
 static func is_crowns(repo: DataRepository, state: GameState, cell_id: int) -> bool:
 	var c := crown(state)
 	return c != "" and owner_of(repo, state, cell_id) == c

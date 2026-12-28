@@ -38,21 +38,10 @@ static func assault_armed(state: GameState, host: String) -> bool:
 	return rec != null and host in rec.hosts and rec.assault
 
 
-## The kingdom that occupies manor `cell` (took it with a town and holds it,
-## GameState.occupations), "" for none — such a manor is no target of the
-## crown's (target_held).
-static func occupier_of(state: GameState, cell: int) -> String:
-	var key := str(cell)
-	for town: String in state.occupations:
-		if state.occupations[town].cells.has(key):
-			return state.occupations[town].occupier
-	return ""
-
-
 ## True while the player's realm holds the target: a town it besieges, to relieve; a town's holder
 ## (MapOwnership.town_holder: its occupier while occupied, else its province's
 ## owner), a manor's province as it stands now (MapManors.province_of) — and no
-## one OCCUPIES that manor (occupier_of: a town taken by a siege
+## one OCCUPIES that manor (Occupation.occupier_of: a town taken by a siege
 ## and its manors around it are no target while the occupier holds them).
 static func target_held(repo: DataRepository, state: GameState, kind: String, id: String) -> bool:
 	var player := repo.resolve_realm("player_realm")
@@ -65,7 +54,7 @@ static func target_held(repo: DataRepository, state: GameState, kind: String, id
 	if not repo.manors.has(cell):
 		return false
 	return MapOwnership.owner_of(repo, state, MapManors.province_of(repo, cell, state)) == player \
-		and occupier_of(state, cell) == ""
+		and Occupation.occupier_of(state, cell) == ""
 
 
 ## The occupation the host `host` took (GameState.occupations, its `host`), null
@@ -395,7 +384,8 @@ static func _sack(repo: DataRepository, state: GameState, town: String, units: A
 ## back to its house before, "liberated: <by> retook <town> from <occupier>",
 ## and the occupation ends; else the town's manors (taken_cells) go to the
 ## attacker's ruling house, "taken by <by>: siege of <town>", and the town is
-## occupied (GameState.occupations, the houses before kept) once a manor moved.
+## occupied (GameState.occupations, the houses before kept) once a manor moved;
+## a foe of the crown's then holds what the town had in store (TownStores.hand_over).
 static func _occupy(repo: DataRepository, state: GameState, town: String, attacker: String, defender: String,
 		by: Variant, host: String) -> Variant:
 	var occ: Occupation = state.occupations.get(town)
@@ -413,13 +403,17 @@ static func _occupy(repo: DataRepository, state: GameState, town: String, attack
 		if MapManors.set_owner(repo, state, cell, house, Msg.make("manor.reason.taken_in_siege", {"by": by, "town": town})):
 			cells[str(cell)] = was
 	if not cells.is_empty():
-		state.occupations[town] = Occupation.make(town, attacker, defender, house, host, by, state.absolute_day(), cells)
+		var made := Occupation.make(town, attacker, defender, house, host, by, state.absolute_day(), cells)
+		state.occupations[town] = made
+		if attacker != repo.resolve_realm("player_realm"):
+			made.put_stores(TownStores.hand_over(repo, state, town))
 	return reason
 
 
 ## The occupation of `town` ends: each manor its house still holds goes back
 ## to the house it had (MapManors.set_owner with `reason`), in cell order; a
-## manor someone took back already stays as it is.
+## manor someone took back already stays as it is. What is left of the town's
+## stores is the crown's again (TownStores.hand_back).
 static func _give_back(repo: DataRepository, state: GameState, town: String, reason: Dictionary) -> void:
 	var occ: Occupation = state.occupations.get(town)
 	if occ == null:
@@ -432,6 +426,7 @@ static func _give_back(repo: DataRepository, state: GameState, town: String, rea
 		if MapManors.owner_of(repo, state, cell) == occ.house:
 			MapManors.set_owner(repo, state, cell, String(cells_was[key]), reason)
 	state.occupations.erase(town)
+	TownStores.hand_back(repo, state, town, occ.stores)
 
 
 ## The manors a capture of `town` takes: its own manor (MapManors.target_cell)

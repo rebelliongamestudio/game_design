@@ -7,6 +7,10 @@ extends RefCounted
 ## whole pool), the house's are a house's stock the crown may buy. A writer
 ## that moves those two metrics without touching a town is absorbed by
 ## reconcile(). Whole numbers, burg code order.
+##
+## A town a foe has taken is none of the realm's: what it held passes to him as
+## one number (Occupation.stores), the month's goods of the manors he holds go
+## there too, and what is left is the crown's when the occupation ends.
 
 const METRIC := {"crown": "strategic", "lord": "lord_strategic"}
 
@@ -29,10 +33,12 @@ static func gold_of_units(repo: DataRepository, units: int) -> int:
 	return maxi(units, 0) * int(repo.bal("army_supply_gold_permille")) / 1000
 
 
-## A burg whose province the player's kingdom holds now, whatever house holds it.
+## A burg whose province the player's kingdom holds now, whatever house holds it, and which no foe
+## has taken (MapOwnership.town_holder).
 static func is_realm_town(repo: DataRepository, state: GameState, burg: String) -> bool:
-	return repo.burgs.has(burg) and MapOwnership.owner_of(repo, state, repo.burgs[burg].province_code) \
-		== repo.resolve_realm("player_realm")
+	var realm := repo.resolve_realm("player_realm")
+	return repo.burgs.has(burg) and MapOwnership.owner_of(repo, state, repo.burgs[burg].province_code) == realm \
+		and MapOwnership.town_holder(repo, state, burg) == realm
 
 
 static func realm_towns(repo: DataRepository, state: GameState) -> Array:
@@ -71,7 +77,7 @@ static func nearest(repo: DataRepository, at: Vector2, towns: Array) -> String:
 ## code) — where a dry town's garrison draws on the crown's stores. Cached
 ## on who holds what.
 static func nearest_first(repo: DataRepository, state: GameState, burg: String) -> Array:
-	var key := hash([repo.get_instance_id(), state.province_owner.hash()])
+	var key := hash([repo.get_instance_id(), state.province_owner.hash(), Occupation.key_of(state)])
 	var near := _cache(state, "near")
 	if not near.has(key):
 		if near.size() > 16:
@@ -92,11 +98,14 @@ static func nearest_first(repo: DataRepository, state: GameState, burg: String) 
 	return out
 
 
-## cell -> burg for every manor of the realm: the nearest realm town of the
-## same province; a province with none sends to the nearest realm town
-## anywhere. Cached on what moves it.
+## cell -> burg for every manor of the realm that no foe holds (MapManors.foe_town_of):
+## the nearest realm town of the same province; a province with none sends to
+## the nearest realm town anywhere. Cached on what moves it.
 static func catchment(repo: DataRepository, state: GameState) -> Dictionary:
-	var key := hash([repo.get_instance_id(), state.manor_province.hash(), state.province_owner.hash()])
+	# who owns a manor matters only while a town is occupied
+	var owners := 0 if state.occupations.is_empty() else state.manor_owner.hash()
+	var key := hash([repo.get_instance_id(), state.manor_province.hash(), state.province_owner.hash(),
+		Occupation.key_of(state), owners])
 	var caught := _cache(state, "catchment")
 	if caught.has(key):
 		return caught[key]
@@ -117,7 +126,8 @@ static func catchment(repo: DataRepository, state: GameState) -> Dictionary:
 		if pool.is_empty():
 			continue
 		for cell: int in MapManors.manors_of_province(repo, prov, state):
-			out[cell] = nearest(repo, MapTerrain.cell_center(repo, repo.cells[cell]), pool)
+			if MapManors.foe_town_of(repo, state, cell) == "":
+				out[cell] = nearest(repo, MapTerrain.cell_center(repo, repo.cells[cell]), pool)
 	caught[key] = out
 	return out
 
@@ -200,27 +210,81 @@ static func sync_metrics(repo: DataRepository, state: GameState, reason := Msg.m
 		Purses.put(state, METRIC[pool], float(gold_of_units(repo, total(state, pool))), reason)
 
 
+## A foe has taken `town`: what its three pools hold is his as one, returned for the occupation to
+## keep; the town's entry goes, and the two metrics lose what was the crown's and the lord's there.
+static func hand_over(repo: DataRepository, state: GameState, town: String) -> int:
+	var before := __pool_gold(repo, state)
+	var units := stock_of(state, town).total()
+	state.town_stock.erase(town)
+	__lose(repo, state, before)
+	return units
+
+
+## `town`'s occupation has ended: the `units` its holder left are the crown's, in the town. A town
+## that is not the realm's keeps none.
+static func hand_back(repo: DataRepository, state: GameState, town: String, units: int) -> void:
+	if units <= 0 or not is_realm_town(repo, state, town):
+		return
+	var was := gold_of_units(repo, total(state, "crown"))
+	add(state, town, "crown", units)
+	Purses.move(state, METRIC["crown"], float(gold_of_units(repo, total(state, "crown")) - was),
+		Msg.make("world.month.stores_counted"))
+
+
+## A month's strategic goods of the manors a foe holds with the taken `town` (MapManors.foe_town_of),
+## in units; 0 for any other town.
+static func month_of_occupied(repo: DataRepository, state: GameState, town: String) -> int:
+	var occ: Occupation = state.occupations.get(town)
+	if occ == null:
+		return 0
+	var held: Array = []
+	for key: String in occ.cells:
+		if MapManors.foe_town_of(repo, state, int(key)) == town:
+			held.append(int(key))
+	var gold := 0
+	var lines := RealmEconomy.lines_table(repo, state, held)
+	for cell: int in lines:
+		gold += int((lines[cell] as Dictionary)["strategic"])
+	return gold * units_per_gold(repo)
+
+
+## The gold of each pool's units over the towns (pool -> gold).
+static func __pool_gold(repo: DataRepository, state: GameState) -> Dictionary[String, int]:
+	var out: Dictionary[String, int] = {}
+	for pool: String in METRIC:
+		out[pool] = gold_of_units(repo, total(state, pool))
+	return out
+
+
+## The metrics lose what the towns' pools have lost since they stood at `before`: what OTHER writers
+## did to them stays, for reconcile to absorb.
+static func __lose(repo: DataRepository, state: GameState, before: Dictionary[String, int]) -> void:
+	for pool: String in METRIC:
+		Purses.move(state, METRIC[pool], float(gold_of_units(repo, total(state, pool)) - before[pool]),
+			Msg.make("world.month.town_lost"))
+
+
 ## Absorb what other writers did to the two metrics: a rise
 ## lands in the depot, a fall is taken from the towns in proportion to their
 ## stock. Then the metrics are re-synced. A town the realm has lost takes its
 ## stores with it (its entry is erased first, and the metric follows the towns
-## down). A realm with no town keeps no strategic stores: a rise with no depot
-## to land in is dropped.
+## down); one a foe occupies gives them to him (Occupation.stores). A realm with
+## no town keeps no strategic stores: a rise with no depot to land in is dropped.
 static func reconcile(repo: DataRepository, state: GameState) -> void:
 	var upg := units_per_gold(repo)
-	var before: Dictionary = {}
-	for pool: String in METRIC:
-		before[pool] = gold_of_units(repo, total(state, pool))
+	var before := __pool_gold(repo, state)
+	var realm := repo.resolve_realm("player_realm")
 	var gone: Array = state.town_stock.keys()
 	gone.sort()
 	for b: String in gone:
-		if not is_realm_town(repo, state, b):
-			state.town_stock.erase(b)
+		if is_realm_town(repo, state, b):
+			continue
+		var occ: Occupation = state.occupations.get(b)
+		if occ != null and occ.occupier != realm:
+			Occupation.edit_of(state, b).put_stores(occ.stores + stock_of(state, b).total())
+		state.town_stock.erase(b)
+	__lose(repo, state, before)
 	for pool: String in METRIC:
-		# the metric less what the lost towns carried off: only what OTHER
-		# writers did to it is left to absorb
-		var lost: int = int(before[pool]) - gold_of_units(repo, total(state, pool))
-		Purses.move(state, METRIC[pool], -float(lost), Msg.make("world.month.town_lost"))
 		var want := maxi(int(state.metrics.get(METRIC[pool], 0.0)), 0)
 		var have := gold_of_units(repo, total(state, pool))
 		var diff := want - have
@@ -240,7 +304,8 @@ static func reconcile(repo: DataRepository, state: GameState) -> void:
 ## crown controls gives all of it to `lord`; any other realm manor's goods
 ## are split between `crown` (crown_share_permille of the realm's,
 ## apportioned over the towns by what reaches them, so the crown's sum
-## equals RealmEconomy.purses exactly) and `house` (the rest). By town.
+## equals RealmEconomy.purses exactly) and `house` (the rest). A manor a foe
+## holds gives the realm nothing (month_of_occupied). By town.
 static func month_inflow(repo: DataRepository, state: GameState) -> Dictionary[String, TownStock]:
 	var catch := catchment(repo, state)
 	var home := depot(repo, state)
@@ -255,7 +320,7 @@ static func month_inflow(repo: DataRepository, state: GameState) -> Dictionary[S
 		cells.sort()
 		for cell: int in cells:
 			var town := String(catch.get(cell, home))
-			if town == "":
+			if town == "" or MapManors.foe_town_of(repo, state, cell) != "":
 				continue
 			var g := int((lines[cell] as Dictionary)["strategic"])
 			if mine:
@@ -282,7 +347,9 @@ static func month_inflow(repo: DataRepository, state: GameState) -> Dictionary[S
 ## town (SiegeGround.besieged) takes each pool x its open share / 1000
 ## (SiegeBlockade.open_share); the crown's and the
 ## lord's goods its blockade keeps out land in the nearest realm town not
-## besieged (itself when there is none), the house's are lost.
+## besieged (itself when there is none), the house's are lost. A town a foe
+## occupies takes the month of the manors he holds (month_of_occupied) into
+## its occupation's stores.
 static func deposit_month(repo: DataRepository, state: GameState) -> void:
 	var upg := units_per_gold(repo)
 	var months := int(repo.bal("town_house_stock_months"))
@@ -303,6 +370,13 @@ static func deposit_month(repo: DataRepository, state: GameState) -> void:
 		var cap := row.house * months * upg
 		var s := TownStock.edit_of(state, t)
 		s.put("house", mini(s.house + house * upg, cap))
+	var held: Array = state.occupations.keys()
+	held.sort()
+	for t: String in held:
+		var got := month_of_occupied(repo, state, t)
+		if got > 0:
+			var occ := Occupation.edit_of(state, t)
+			occ.put_stores(occ.stores + got)
 
 
 ## The per-mille share of a town's inflow its blockade lets in: 1000 unless
