@@ -76,6 +76,8 @@ static func army_card(repo: DataRepository, code: String, state: GameState = nul
 	var sighted: Variant = Sight.card_line(repo, state, code)
 	if not Msg.is_blank(sighted):
 		card.say("sighted", sighted)
+	if state != null and state.foes.has(code):
+		EnemyFood.say_on(card, repo, state, state.foes[code].host)
 	if st != null:
 		# The ground, the height and the supply tier are the ground the
 		# regiment is on NOW, not the one the pack quartered it on: a column

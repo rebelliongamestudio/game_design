@@ -1446,6 +1446,18 @@ msgstr "{Building}"
 msgid "card.building_idle"
 msgstr "{Building} ({why})"
 
+msgid "card.camp.help"
+msgstr "The host in our land eats from this camp. A regiment of ours standing on its road stops the wagons."
+
+msgid "card.camp.over_the_border"
+msgstr "Beyond the border"
+
+msgid "card.camp.refill"
+msgstr "Each month, from {raider_realm}"
+
+msgid "card.camp.title"
+msgstr "The camp of {raider_realm}"
+
 msgid "card.changed_hands_crown"
 msgstr "to the crown, {tick} ({reason})"
 
@@ -1571,6 +1583,18 @@ msgstr "Buildings"
 msgid "card.field.buys_at"
 msgstr "Buys at"
 
+msgid "card.field.camp_days"
+msgstr "Days of food"
+
+msgid "card.field.camp_help"
+msgstr "What helps"
+
+msgid "card.field.camp_news"
+msgstr "News"
+
+msgid "card.field.camp_refill"
+msgstr "Refilled"
+
 msgid "card.field.carrying"
 msgstr "Carrying"
 
@@ -1624,6 +1648,21 @@ msgstr "Its strength"
 
 msgid "card.field.features"
 msgstr "Features"
+
+msgid "card.field.foe_doing"
+msgstr "Now"
+
+msgid "card.field.foe_food"
+msgstr "Food"
+
+msgid "card.field.foe_food_news"
+msgstr "News"
+
+msgid "card.field.foe_judgement"
+msgstr "The Marshal's view"
+
+msgid "card.field.foe_road"
+msgstr "Its road"
 
 msgid "card.field.free_days"
 msgstr "Free days left"
@@ -1854,6 +1893,51 @@ msgstr "{Focus}"
 
 msgid "card.focus_none"
 msgstr "none"
+
+msgid "card.foe_food.ample"
+msgstr "Enough"
+
+msgid "card.foe_food.judge_ample_cut"
+msgstr "It lives on what it carries. Hold the road, and within the month it will be short."
+
+msgid "card.foe_food.judge_ample_open"
+msgstr "Its wagons come and go. While that road is open, it will not leave for want of food."
+
+msgid "card.foe_food.judge_starving_cut"
+msgstr "Its fires are fewer and its men slip away. Hold the road, and it must go home."
+
+msgid "card.foe_food.judge_starving_open"
+msgstr "Its men go hungry, but bread is on the way. If the road stays open, it will recover."
+
+msgid "card.foe_food.judge_tight_cut"
+msgstr "It strips the land to eat. Hold the road, and it will soon be too weak to storm a town."
+
+msgid "card.foe_food.judge_tight_open"
+msgstr "It is short of food, but its wagons roll. Cut the road before it has filled its stores again."
+
+msgid "card.foe_food.road_cut"
+msgstr "Cut by {regiment}"
+
+msgid "card.foe_food.road_open"
+msgstr "Open"
+
+msgid "card.foe_food.stands"
+msgstr "Stands still, storms nothing"
+
+msgid "card.foe_food.starving"
+msgstr "Starving"
+
+msgid "card.foe_food.tight"
+msgstr "Short"
+
+msgid "card.foe_food.told_rumour"
+msgstr "A rumour, {ago}"
+
+msgid "card.foe_food.told_seen"
+msgstr "Seen {ago}"
+
+msgid "card.foe_food.told_spy"
+msgstr "A spy, {ago}"
 
 msgid "card.free_days"
 msgid_plural "card.free_days"
@@ -7090,6 +7174,12 @@ msgstr "In Your Cells"
 msgid "data.card_section.at_court.label"
 msgstr "At Court"
 
+msgid "data.card_section.camp.label"
+msgstr "The Depot"
+
+msgid "data.card_section.camp_help.label"
+msgstr "What Helps"
+
 msgid "data.card_section.contract.label"
 msgstr "The Contract"
 
@@ -7101,6 +7191,12 @@ msgstr "The Faction"
 
 msgid "data.card_section.faction_members.label"
 msgstr "Who Stands In It"
+
+msgid "data.card_section.foe_food.label"
+msgstr "Food"
+
+msgid "data.card_section.foe_judgement.label"
+msgstr "The Marshal's View"
 
 msgid "data.card_section.ground.label"
 msgstr "The Ground"
@@ -15881,6 +15977,9 @@ msgstr "Snow: slow going on every road"
 msgid "data.intel_fact.foe_columns.label"
 msgstr "Enemy columns nearby"
 
+msgid "data.intel_fact.foe_food_days.label"
+msgstr "Days of food in the enemy's camp"
+
 msgid "data.intel_fact.foe_losses.label"
 msgstr "Enemy losses"
 
@@ -19779,6 +19878,9 @@ msgstr "none"
 msgid "dev.host.beaten"
 msgstr "Beaten in the field on {date}."
 
+msgid "dev.host.food"
+msgstr "Its depot holds food for {depot_as_days}. Its columns carry {days_as_days}."
+
 msgid "dev.host.leaves"
 msgstr "Goes home on {date} in any case."
 
@@ -19800,6 +19902,9 @@ msgstr "Cannot storm the town yet: no breach and no ladders."
 msgid "dev.host.plunder"
 msgstr "Carries {gold} gold in plunder."
 
+msgid "dev.host.road_cut"
+msgstr "Its road is cut by {regiment}."
+
 msgid "dev.host.sets_out"
 msgstr "Sets out on {date}."
 
@@ -19818,8 +19923,8 @@ msgstr "Keeps a truce until {date}."
 msgid "dev.host.turns_home"
 msgstr "Goes home if its morale falls below {least} (now {morale}) or its food below {least_days_as_days} (now {days_as_days})."
 
-msgid "dev.host.turns_home_disheartened"
-msgstr "Goes home if its morale falls below {least} (now {morale})."
+msgid "dev.host.turns_home_starved"
+msgstr "Goes home if its morale falls below {least} (now {morale}), or after {most_as_days} on end without food (so far {empty})."
 
 msgid "dev.house.purse"
 msgstr "It really has {gold} gold."
@@ -21020,6 +21125,39 @@ msgstr "{text} The king offered a truce, and the enemy would not have it."
 msgid "letter.battle.envoys_unanswered"
 msgstr "{text} The king was not there, and his commander may grant no terms."
 
+msgid "letter.battle.host_food_ample"
+msgstr "{raider_realm}'s host near {place} has food enough again."
+
+msgid "letter.battle.host_food_ample_rebels"
+msgstr "The rebels near {place} have food enough again."
+
+msgid "letter.battle.host_food_road_cut"
+msgstr "{regiment} stands on the road that feeds {raider_realm}'s host near {place}. No wagons get through."
+
+msgid "letter.battle.host_food_road_cut_rebels"
+msgstr "{regiment} stands on the road that feeds the rebels near {place}. No wagons get through."
+
+msgid "letter.battle.host_food_road_found"
+msgstr "Our riders have found the road that feeds {raider_realm}'s host near {place}: its wagons come from the camp beyond the border. A regiment of ours standing on that road would stop them."
+
+msgid "letter.battle.host_food_road_open"
+msgstr "The road that feeds {raider_realm}'s host near {place} is open again, and its wagons roll."
+
+msgid "letter.battle.host_food_road_open_rebels"
+msgstr "The road that feeds the rebels near {place} is open again, and their wagons roll."
+
+msgid "letter.battle.host_food_starving"
+msgstr "{raider_realm}'s host near {place} is starving. It is too weak to storm a town."
+
+msgid "letter.battle.host_food_starving_rebels"
+msgstr "The rebels near {place} are starving. They are too weak to storm a town."
+
+msgid "letter.battle.host_food_tight"
+msgstr "{raider_realm}'s host near {place} is short of food, and its men strip the land to eat."
+
+msgid "letter.battle.host_food_tight_rebels"
+msgstr "The rebels near {place} are short of food, and strip the land to eat."
+
 msgid "letter.battle.host_news_advance"
 msgstr "{raider_realm}'s men have crossed the border near {place}."
 
@@ -21052,6 +21190,12 @@ msgstr "{raider_realm}'s host has sat down before {place}: the town is besieged.
 
 msgid "letter.battle.host_news_siege_rebels"
 msgstr "The rebels have sat down before {place}: the town is besieged."
+
+msgid "letter.battle.host_news_starved"
+msgstr "{raider_realm}'s host near {place} has had nothing to eat for days. It is going home."
+
+msgid "letter.battle.host_news_starved_rebels"
+msgstr "The rebels near {place} have had nothing to eat for days. They are turning back."
 
 msgid "letter.battle.host_news_title"
 msgstr "Word of the enemy"
@@ -21553,6 +21697,9 @@ msgstr "Houses' unpaid dues (gold)"
 
 msgid "letter.label.enemy"
 msgstr "The enemy"
+
+msgid "letter.label.enemy_food"
+msgstr "The enemy's food"
 
 msgid "letter.label.envoys"
 msgstr "The envoys"
@@ -26778,6 +26925,15 @@ msgid "ui.map.days"
 msgid_plural "ui.map.days"
 msgstr[0] "{n} day"
 msgstr[1] "{n} days"
+
+msgid "ui.map.enemy_camp"
+msgstr "Enemy camp"
+
+msgid "ui.map.enemy_road"
+msgstr "Enemy supply road"
+
+msgid "ui.map.enemy_road_news"
+msgstr "Enemy supply road · as of {ago}"
 
 msgid "ui.map.legend"
 msgstr "Legend"

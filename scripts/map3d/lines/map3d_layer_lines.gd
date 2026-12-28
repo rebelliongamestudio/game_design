@@ -38,6 +38,10 @@ const SUPPLY_BROKEN_HALO := preload("res://scenes/map3d/materials/lines/supply_b
 const SUPPLY_CUT := preload("res://scenes/map3d/materials/lines/supply_cut.tres")
 const SUPPLY_CUT_TICK := preload("res://scenes/map3d/materials/lines/supply_cut_tick.tres")
 const SUPPLY_CUT_HALO := preload("res://scenes/map3d/materials/lines/supply_cut_halo.tres")
+## The enemy's road (Map3DEnemyRoads): dark red on a pale edge, and in faint dashes beyond a cut.
+const ENEMY_ROAD := preload("res://scenes/map3d/materials/lines/enemy_road.tres")
+const ENEMY_ROAD_EDGE := preload("res://scenes/map3d/materials/lines/enemy_road_edge.tres")
+const ENEMY_ROAD_BEYOND := preload("res://scenes/map3d/materials/lines/enemy_road_beyond.tres")
 ## The px values a line's look gives in DESIGN px, scaled to the SubViewport.
 const PX_PARAMS := ["width_px", "dash_px", "gap_px", "lift_px"]
 

@@ -10,7 +10,8 @@ extends RefCounted
 ## heart (RETREAT): one that found nothing worth taking stays at home. Beaten in its camp, it gathers there
 ## anew. A reserve does not set out while its main host gathers.
 ##
-## It sets out with full stores, and the rebels eat what the land gives wherever their own realm holds it.
+## It sets out with full stores. A host with a depot at its camp takes them from there and does not set out while the
+## depot holds too little (HostDepots); the rebels eat what the land gives wherever their own realm holds it.
 ## At the camp its columns regain heart, `muster_morale_day` a day, and it does not set out under its
 ## doctrine's `muster_morale`: so a beaten one stays longer, and then its defeat is behind it. A garrison that
 ## comes home is the host's own columns again. Read from the state alone, no random number.
@@ -20,8 +21,10 @@ static func musters(repo: DataRepository, state: GameState, host: String) -> boo
 	return HostMind.doctrine_of(repo, state, host).muster_days > 0
 
 
-## Whether `host`, at its camp, is still gathering there.
+## Whether `host`, at its camp, is still gathering there: men, heart, or food in its depot.
 static func gathers(repo: DataRepository, state: GameState, host: String) -> bool:
+	if not HostDepots.is_ready(repo, state, host):
+		return true
 	var doctrine := HostMind.doctrine_of(repo, state, host)
 	var since := HostMind.of(state, host).think_day   # 0: it stands there as its row raised it, and has not been out
 	return doctrine.muster_days > 0 and since > 0 and (state.absolute_day() < since + doctrine.muster_days \
@@ -59,8 +62,8 @@ static func rest_day(repo: DataRepository, state: GameState, host: String) -> vo
 
 ## `host` sets out from its camp.
 static func set_out(repo: DataRepository, state: GameState, host: String) -> void:
+	__fill_stores(repo, state, host)
 	if musters(repo, state, host):
-		EnemyHostMarch.fill_stores(repo, state, host)
 		HostMind.edit_of(state, host).lost_field(-1)
 
 
@@ -69,7 +72,7 @@ static func set_out(repo: DataRepository, state: GameState, host: String) -> voi
 static func come_home(repo: DataRepository, state: GameState, host: String, events: Array) -> bool:
 	if not __may_come_again(repo, state, host) or not __all_home(repo, state, host):
 		return false
-	EnemyHostMarch.fill_stores(repo, state, host)
+	__fill_stores(repo, state, host)
 	if EnemyGarrison.is_garrison(state, host):
 		EnemyGarrison.rejoin(state, host)
 		return true
@@ -93,13 +96,22 @@ static func __may_come_again(repo: DataRepository, state: GameState, host: Strin
 	return mind.mode == HostMind.MODE_RETREAT and mind.returns < most
 
 
-## Whether the column `code` of `host` stands where its own people feed it: the rebels' alone. An army of the
-## invasion eats what it carries from its camp on.
+## Whether the column `code` of `host` stands where its own people feed it: the rebels on their own land, and a host of
+## the invasion at its camp. From there on that one eats what it carries and what its road brings (HostRoad).
 static func fed_by_the_land(repo: DataRepository, state: GameState, host: String, code: String) -> bool:
 	if not HostMind.is_rebels(state, host):
-		return false
+		return HostRoad.has_one(repo, state, host) and __is_home(repo, state, host, code)
 	var column := Units.row(repo, code, state)
 	return MapOwnership.owner_of(repo, state, ArmyTerrain.province_of(repo, state, column)) == column.kingdom_code
+
+
+## Each of the host's columns at its camp has at least the supplies it would start a campaign with: as far as its
+## depot goes, and where it musters with no depot, off the land.
+static func __fill_stores(repo: DataRepository, state: GameState, host: String) -> void:
+	if HostDepots.has_one(repo, state, host):
+		HostDepots.stock_up(repo, state, host)
+	elif musters(repo, state, host):
+		EnemyHostMarch.fill_stores(repo, state, host)
 
 
 static func __all_home(repo: DataRepository, state: GameState, host: String) -> bool:

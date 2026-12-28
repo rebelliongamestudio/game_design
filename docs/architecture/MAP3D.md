@@ -11,7 +11,7 @@
 5. **What is drawn where on screen belongs to the drawing parts.** That covers projection, ground height, animation, pose, and which clip follows which (#739's situation table). Each part answers its own screen footprint when asked, and nobody keeps a copy:
    - the regiments: `Map3DLayerUnits.screen_rects`, `drawn_positions`;
    - the couriers: `Map3DLayerCouriers.screen_rects`;
-   - the HUD's counters, badges, landmarks and route ends: `Map3DHud.armies()`, `badges()`, `landmarks()`.
+   - the HUD's counters, badges, landmarks, enemy camps and route ends: `Map3DHud.armies()`, `badges()`, `landmarks()`, `enemy_camps()`.
 
    Each footprint is a typed record, so a reader does not have to guess its keys:
    - `ArmyMark`: a counter (`ArmyCounter`), a far symbol (`Map3DSymbolMarker`) or a route end;
@@ -35,6 +35,7 @@ The decisions about what to show stay pure functions where a test can call them 
 | DEV MODE | `Map3DGameView.dev` | the view's `set_dev_mode` (it changes which regiments the map reads) |
 | The camps' snapshot | `Map3DUnitCamps` | the view's `apply_snapshot`, with a `Map3DSnapshot` (`CampMapBridge` makes it) |
 
+- **The enemy's supply roads and camps are what the kernel says the crown knows** (`EnemyFood.roads`, `known_camps`). `Map3DEnemyRoads` asks for them once a day, in a share of a frame, lays the lines and tells `Map3DHudEnemyCamps` where its plates and the news's age go. Neither reads a host's state.
 - **A unit's strength in a battle is `KnownStrength.of`** (the kernel's reading of what the crown knows). The block's figures (`Map3DBattleGroups`) and the bar over it (`Map3DHudStrength`) both draw from it, and nothing else on the map reads a fighting unit's men.
 - **The battles the crown knows are the `fields` of `BattlePresentation.map_snapshot`** (a `BattleMapView`, made for each call, so it is handed on and not copied). The screen hands the snapshot to `apply_battle_snapshot`; `Map3DHudBattles` draws a mark for each far out, and `look_at_battle(id)` frames one. The slips over the map (`BattleStrip`, a screen's) read the same sites, so mark and slip always name the same battles. Its `sieges` go the same way to the HUD piece `Sieges` (`Map3DHudSieges`).
 

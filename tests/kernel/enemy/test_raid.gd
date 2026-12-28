@@ -221,6 +221,23 @@ func test_plunder_feeds_the_host() -> void:
 	assert_eq(int(s.ai_hosts[h].plunder), plunder + t2 - food2, "what is not carried as food stays plunder")
 
 
+func test_a_province_that_foragers_stripped_feeds_the_raiders_the_less() -> void:
+	var got: Array[int] = []
+	for stripped: int in [0, 500, 1000]:
+		var s := SuiteData.campaign(repo, 11)
+		var h := _host("raider")
+		var cell := _manor(s, false, 200)
+		_raid(s, h, cell)
+		for c: String in HostMind.regiments_of(s, h):
+			Regiment.edit_of(s, c).supplies = 0
+		s.forage_stripped[MapManors.province_of(repo, cell, s)] = stripped
+		RaidSystem.day_take(repo, s, h)
+		got.append(_supplies(s, h))
+	assert_gt(got[0], 1)
+	@warning_ignore("integer_division")
+	assert_eq(got, [got[0], got[0] / 2, 0] as Array[int])
+
+
 ## --- the crown's books ------------------------------------------------
 
 func test_the_take_is_a_ledger_line_off_the_controlling_purse() -> void:

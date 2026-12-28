@@ -1399,6 +1399,18 @@ msgstr "{Building}"
 msgid "card.building_idle"
 msgstr "{Building}（{why}）"
 
+msgid "card.camp.help"
+msgstr "进入我国的大军靠这座营地吃粮。派一个团站到它的粮道上，粮车就过不去。"
+
+msgid "card.camp.over_the_border"
+msgstr "边境外"
+
+msgid "card.camp.refill"
+msgstr "每月由{raider_realm}运来"
+
+msgid "card.camp.title"
+msgstr "{raider_realm}的营地"
+
 msgid "card.changed_hands_crown"
 msgstr "{tick}归于王室（{reason}）"
 
@@ -1516,6 +1528,18 @@ msgstr "建筑"
 msgid "card.field.buys_at"
 msgstr "收购价"
 
+msgid "card.field.camp_days"
+msgstr "存粮天数"
+
+msgid "card.field.camp_help"
+msgstr "办法"
+
+msgid "card.field.camp_news"
+msgstr "消息"
+
+msgid "card.field.camp_refill"
+msgstr "补充"
+
 msgid "card.field.carrying"
 msgstr "携带"
 
@@ -1563,6 +1587,21 @@ msgstr "势力"
 
 msgid "card.field.features"
 msgstr "特征"
+
+msgid "card.field.foe_doing"
+msgstr "动向"
+
+msgid "card.field.foe_food"
+msgstr "存粮"
+
+msgid "card.field.foe_food_news"
+msgstr "消息"
+
+msgid "card.field.foe_judgement"
+msgstr "元帅的判断"
+
+msgid "card.field.foe_road"
+msgstr "粮道"
 
 msgid "card.field.ground"
 msgstr "地势"
@@ -1740,6 +1779,51 @@ msgstr "{Focus}"
 
 msgid "card.focus_none"
 msgstr "无"
+
+msgid "card.foe_food.ample"
+msgstr "充足"
+
+msgid "card.foe_food.judge_ample_cut"
+msgstr "它在吃随军带的粮。守住这条路，一个月之内它就会吃紧。"
+
+msgid "card.foe_food.judge_ample_open"
+msgstr "粮车照常往来。只要这条路通着，它不会因为缺粮离开。"
+
+msgid "card.foe_food.judge_starving_cut"
+msgstr "营火少了，士兵也在逃。守住这条路，它只能回家。"
+
+msgid "card.foe_food.judge_starving_open"
+msgstr "它的人在挨饿，但粮食正在运来。路一直通着，它就会缓过来。"
+
+msgid "card.foe_food.judge_tight_cut"
+msgstr "它在就地征粮。再守一阵，它就没有力气攻城了。"
+
+msgid "card.foe_food.judge_tight_open"
+msgstr "它缺粮，但粮车还在来。趁它没有补足，切断粮道。"
+
+msgid "card.foe_food.road_cut"
+msgstr "被{regiment}切断"
+
+msgid "card.foe_food.road_open"
+msgstr "畅通"
+
+msgid "card.foe_food.stands"
+msgstr "停在原地，不再攻城"
+
+msgid "card.foe_food.starving"
+msgstr "挨饿"
+
+msgid "card.foe_food.tight"
+msgstr "吃紧"
+
+msgid "card.foe_food.told_rumour"
+msgstr "{ago}，边境传闻"
+
+msgid "card.foe_food.told_seen"
+msgstr "{ago}，斥候目击"
+
+msgid "card.foe_food.told_spy"
+msgstr "{ago}，密探报告"
 
 msgid "card.gold"
 msgstr "{gold} 金"
@@ -6823,11 +6907,23 @@ msgstr "你关押的人"
 msgid "data.card_section.at_court.label"
 msgstr "在宫廷的人"
 
+msgid "data.card_section.camp.label"
+msgstr "粮仓"
+
+msgid "data.card_section.camp_help.label"
+msgstr "应对办法"
+
 msgid "data.card_section.faction.label"
 msgstr "派系"
 
 msgid "data.card_section.faction_members.label"
 msgstr "成员"
+
+msgid "data.card_section.foe_food.label"
+msgstr "粮草"
+
+msgid "data.card_section.foe_judgement.label"
+msgstr "元帅的判断"
 
 msgid "data.card_section.ground.label"
 msgstr "地势"
@@ -15586,6 +15682,9 @@ msgstr "雪：每条路都行进缓慢"
 msgid "data.intel_fact.foe_columns.label"
 msgstr "附近敌军纵队"
 
+msgid "data.intel_fact.foe_food_days.label"
+msgstr "敌军营地存粮天数"
+
 msgid "data.intel_fact.foe_losses.label"
 msgstr "敌军损失"
 
@@ -19444,6 +19543,9 @@ msgstr "无"
 msgid "dev.host.beaten"
 msgstr "{date}在野战中被击败。"
 
+msgid "dev.host.food"
+msgstr "营地粮仓还够吃 {depot_as_days}，各队带着 {days_as_days}的粮。"
+
 msgid "dev.host.leaves"
 msgstr "无论如何，{date}都会回师。"
 
@@ -19465,6 +19567,9 @@ msgstr "还不能强攻：城墙没有缺口，也没有云梯。"
 msgid "dev.host.plunder"
 msgstr "带着 {gold} 金的掠获。"
 
+msgid "dev.host.road_cut"
+msgstr "它的粮道被{regiment}切断。"
+
 msgid "dev.host.sets_out"
 msgstr "{date}出发。"
 
@@ -19483,8 +19588,8 @@ msgstr "休战至{date}。"
 msgid "dev.host.turns_home"
 msgstr "士气低于 {least}（现为 {morale}）或存粮不足 {least_days_as_days}（现为 {days_as_days}）就会回师。"
 
-msgid "dev.host.turns_home_disheartened"
-msgstr "士气低于 {least}（现为 {morale}）就会回师。"
+msgid "dev.host.turns_home_starved"
+msgstr "士气低于 {least}（现为 {morale}），或连续断粮 {most_as_days}（现为 {empty}）就会回师。"
 
 msgid "dev.house.purse"
 msgstr "实有家财 {gold} 金。"
@@ -20619,6 +20724,39 @@ msgstr "{text}国王提议休战，敌军不肯。"
 msgid "letter.battle.envoys_unanswered"
 msgstr "{text}国王不在场，指挥官无权答应任何条件。"
 
+msgid "letter.battle.host_food_ample"
+msgstr "{place}附近的{raider_realm}大军又有足够的粮食了。"
+
+msgid "letter.battle.host_food_ample_rebels"
+msgstr "{place}附近的叛军又有足够的粮食了。"
+
+msgid "letter.battle.host_food_road_cut"
+msgstr "{regiment}已经站在粮道上，{place}附近的{raider_realm}大军收不到粮车了。"
+
+msgid "letter.battle.host_food_road_cut_rebels"
+msgstr "{regiment}已经站在粮道上，{place}附近的叛军收不到粮车了。"
+
+msgid "letter.battle.host_food_road_found"
+msgstr "斥候查明了{place}附近{raider_realm}大军的粮道：粮车从边境外的营地运来。派一个团站到这条路上，粮车就过不去。"
+
+msgid "letter.battle.host_food_road_open"
+msgstr "{place}附近{raider_realm}大军的粮道又通了，粮车重新上路。"
+
+msgid "letter.battle.host_food_road_open_rebels"
+msgstr "{place}附近叛军的粮道又通了，粮车重新上路。"
+
+msgid "letter.battle.host_food_starving"
+msgstr "{place}附近的{raider_realm}大军正在挨饿，已经没有力气攻城。"
+
+msgid "letter.battle.host_food_starving_rebels"
+msgstr "{place}附近的叛军正在挨饿，已经没有力气攻城。"
+
+msgid "letter.battle.host_food_tight"
+msgstr "{place}附近的{raider_realm}大军粮食吃紧，正在就地征粮。"
+
+msgid "letter.battle.host_food_tight_rebels"
+msgstr "{place}附近的叛军粮食吃紧，正在就地征粮。"
+
 msgid "letter.battle.host_news_advance"
 msgstr "{raider_realm}的人马已在{place}附近越过边境。"
 
@@ -20651,6 +20789,12 @@ msgstr "{raider_realm}的大军已在{place}城前扎营：该城被围。"
 
 msgid "letter.battle.host_news_siege_rebels"
 msgstr "叛军已在{place}城前扎营：该城被围。"
+
+msgid "letter.battle.host_news_starved"
+msgstr "{place}附近的{raider_realm}大军断粮多日，正在撤军回家。"
+
+msgid "letter.battle.host_news_starved_rebels"
+msgstr "{place}附近的叛军断粮多日，正在往回撤。"
 
 msgid "letter.battle.host_news_title"
 msgstr "敌军消息"
@@ -21150,6 +21294,9 @@ msgstr "各家族仍欠您的税（金）"
 
 msgid "letter.label.enemy"
 msgstr "敌军"
+
+msgid "letter.label.enemy_food"
+msgstr "敌军粮草"
 
 msgid "letter.label.envoys"
 msgstr "使节"
@@ -25994,6 +26141,15 @@ msgstr "大军 — 全部军团"
 msgid "ui.map.days"
 msgid_plural "ui.map.days"
 msgstr[0] "{n} 天"
+
+msgid "ui.map.enemy_camp"
+msgstr "敌军营地"
+
+msgid "ui.map.enemy_road"
+msgstr "敌军粮道"
+
+msgid "ui.map.enemy_road_news"
+msgstr "敌军粮道 · {ago}的消息"
 
 msgid "ui.map.legend"
 msgstr "图例"

@@ -93,9 +93,12 @@ static func candidates(repo: DataRepository, state: GameState, host_code: String
 ## days in hand (ArmyStores.days_in_hand where it stands) less
 ## ai_retreat_supply_days — further, it would turn home hungry on the road
 ## (should_retreat) before it arrived — less ai_supply_margin_days (the whole-
-## unit meals can run a unit ahead of the even share). No live column: -1.
+## unit meals can run a unit ahead of the even share). A host with a depot is fed on its way (HostRoad), so it reckons
+## with what it set out with, whatever it holds today. No live column: -1.
 static func supply_reach_days(repo: DataRepository, state: GameState, host_code: String) -> int:
 	var least := ArmyStores.least_days(repo, state, host_code)
+	if least >= 0 and HostDepots.has_one(repo, state, HostMind.parent_of(state, host_code)):
+		least = int(repo.bal("army_start_supply_days"))
 	return -1 if least < 0 else least - int(repo.bal("ai_retreat_supply_days")) \
 		- int(repo.bal("ai_supply_margin_days"))
 

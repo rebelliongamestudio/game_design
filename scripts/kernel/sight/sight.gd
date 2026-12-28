@@ -434,6 +434,8 @@ static func ghost_card(repo: DataRepository, state: GameState, key: String) -> F
 	card.say("under_arms", men_text)
 	card.say("last_known_near", MapManors.place_label(repo, state, at))
 	card.say("sighted", line_of(repo, state, g))
+	var column: Regiment = state.foes.get(g.code)
+	EnemyFood.say_on(card, repo, state, g.code if g.kind == Sighting.KIND_HOST else column.host if column != null else "")
 	return card
 
 

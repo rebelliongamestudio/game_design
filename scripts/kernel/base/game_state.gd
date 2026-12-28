@@ -292,6 +292,8 @@ var houses: Dictionary[String, HouseBook] = {}
 var realms: Dictionary[String, ForeignRealm] = {}
 ## The crown's open loans (CrownLoans), by id order; loan_next_id is the id the next one takes.
 var loans: Array[CrownLoan] = []
+## What the crown was last told of each enemy host's food (EnemyFood), in the order in which they were first heard of.
+var enemy_food_news: Array[EnemyFoodNews] = []
 var loan_next_id: int = 0
 ## The custom occasions the crown has asked the houses for an aid on this
 ## reign (HouseContract.ask_aid), once each.
@@ -637,6 +639,8 @@ func to_dict() -> Dictionary:
 		saved["revolt"] = encode_values(revolt.to_dict())
 	if not deeds.is_empty():   # nor for these while there is nothing in them
 		saved["deeds"] = encode_values(StateRecord.save_list(deeds))
+	if not enemy_food_news.is_empty():
+		saved["enemy_food_news"] = encode_values(StateRecord.save_list(enemy_food_news))
 	if not remarks.is_empty():
 		saved["remarks"] = encode_values(StateRecord.save_list(remarks))
 	return saved
@@ -652,7 +656,7 @@ const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "militar
 	"war_drafts", "war_plans", "recent_outcomes", "town_losses", "town_takes", "ai_hosts", "sightings", "pending_event", "debate", "inquiry", "month_report", "revolt",
 	"recruitment_projects", "purse_month", "regiments", "foes", "battles", "supply_lines", "army_groups",
 	"battle_orders", "unit_tasks", "army_tasks", "battle_events", "battle_records", "battle_reports",
-	"houses", "realms", "loans", "promises", "caught", "hazards", "town_stock", "manor_works", "couriers", "missives",
+	"houses", "realms", "loans", "enemy_food_news", "promises", "caught", "hazards", "town_stock", "manor_works", "couriers", "missives",
 	"knowledge", "source_trust", "claims", "agent_memory", "scout_log",
 	"event_state", "law_decree", "law_in_force", "day_resolution", "military_migration",
 	"territory_log", "deeds", "remarks", "world_log", "manor_log", "development_log", "army_group_log", "army_roster"]
@@ -889,6 +893,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	# Saves from before the crown's loans carry none: it owes nothing.
 	StateRecord.load_list(decode_values(d.get("loans", [])), s.loans)
 	s.loan_next_id = int(d.get("loan_next_id", 0))
+	StateRecord.load_list(decode_values(d.get("enemy_food_news", [])), s.enemy_food_news)
 	# Saves from before the aids carry none: nothing has been asked.
 	s.aids_asked.assign(decode_values(d.get("aids_asked", [])))
 	s.aids_outside.assign(decode_values(d.get("aids_outside", [])))
