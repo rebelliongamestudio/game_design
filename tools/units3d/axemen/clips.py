@@ -298,22 +298,34 @@ def wall_hit(share=1.0, back=0.14, steady=0.35, faced=0.7):
     return {"ankle_mm": round(miss * 1000, 2), "elbow_least": round(least)}
 
 
-def wall_chop(body=0.5, steady=0.6, aside=0.06, inward=8.0, top=14.0, back=0.6, elbow=((0.6, 0.55, 0.58), 0.7), aim=0.05):
+def wall_chop(body=0.5, steady=0.6, aside=0.06, inward=8.0, top=14.0, back=0.6, elbow=((0.6, 0.55, 0.58), 0.7), aim=0.05,
+              draw=(24.0, 26.0, 0.13, -0.04), press=(9.0, 8.0, 0.09, 0.04), cock=42.0):
     """WALL_CHOP: a chop from behind the shield. From the wall of `DEFEND`'s first frame, where the axe is cocked on
     the shoulder: the axe goes up and back, comes down past the shield's right edge and is drawn back to the
-    shoulder. The right arm is the arm of the axeman's own `ATTACK` at its chop: led from the cocked axe `back`
-    of the way to that chop's frame `top` (all the way, the actor's arm swings wide of a man in a rank), where
-    the elbow is bent and the axe lies back over the shoulder, and the whole arm turned at the shoulder until
-    the upper arm points `elbow[1]` of the way to `elbow[0]` (the figure's own directions), the elbow up before
-    him and not out at his side; then all the way into its drive
-    (to frame 19, the elbow straightening) in four frames and its blow held four, then led back. The trunk takes
-    `body` of what `ATTACK`'s trunk does from its guard, and the arm is turned `inward` degrees about the upright
-    through the shoulder for the turn the trunk does not make. Through the blow the hand is turned at the wrist
-    about the upright until the haft points `aim` to his left of straight ahead (a share of its length), so the
-    axe lands on the man before him and stays there. The shield hand is held `steady` of the way where the wall
-    has it, so the trunk turns behind the shield and does not carry it aside, and goes `aside` metres to his left
-    and a little forward as the axe goes up, to give the arm room past its right edge; the feet stay on the
-    wall's footprints. 30 frames, the blow on the eleventh."""
+    shoulder. 30 frames, the blow on the eleventh.
+
+    The arm is the arm of the axeman's own `ATTACK` at its chop: led from the cocked axe `back` of the way to
+    that chop's frame `top` (all the way, the actor's arm swings wide of a man in a rank), where the elbow is
+    bent and the axe lies back over the shoulder, and the whole arm turned at the shoulder until the upper arm
+    points `elbow[1]` of the way to `elbow[0]` (the figure's own directions), the elbow up before him and not
+    out at his side; then all the way into its drive (to frame 19) in four frames and its blow held four, then
+    led back. The elbow is kept `cock` degrees more bent over the top than the actor's and straightens in the
+    drive, so the forearm is thrown and the arm is not a stiff lever. The arm is turned `inward` degrees about
+    the upright through the shoulder for the turn the trunk does not make. Through the blow the hand is turned
+    at the wrist about the upright until the haft points `aim` to his left of straight ahead (a share of its
+    length), so the axe lands on the man before him and stays there.
+
+    The body gathers the blow and then puts its weight in it. As the axe goes back he is drawn back with it,
+    `draw`: degrees the trunk leans back, degrees the right shoulder goes back, metres the pelvis goes back
+    over the rear foot and metres it goes up (negative: he sits), the chest more than the waist and the head
+    left on the foe. As the axe comes down he presses in, `press`: degrees forward, degrees the right shoulder
+    comes through, metres the pelvis goes forward and metres down onto the front foot; he settles a little in
+    the hold. In the drive the trunk also takes `body` of what `ATTACK`'s trunk does from its guard.
+
+    The shield hand is held `steady` of the way where the wall has it, so the trunk turns behind the shield and
+    does not carry it aside. It goes `aside` metres to his left and a little forward as the axe goes up, to
+    give the arm room past its right edge, and further forward before the trunk as it presses in. The feet
+    stay on the wall's footprints."""
     rig, sc = bpy.data.objects["rig"], bpy.context.scene
     W, pb = rig.matrix_world, rig.pose.bones
     axe = bpy.data.objects["Weapon"]
@@ -322,18 +334,37 @@ def wall_chop(body=0.5, steady=0.6, aside=0.06, inward=8.0, top=14.0, back=0.6, 
     much = [ease(((1, 0), (6, back), (9, 1), (15, 1), (26, 0), (30, 0)), f) for f in frames]
     act = held("WALL_CHOP", "DEFEND", [1] * 30)
     lead(act, "ATTACK", at, ARM[".r"] + ("c_shoulder.r", "cc_weapon.r"), much)
-    lay(act, "ATTACK", at, TRUNK[:5], [m * body for m in much], zero=1)
+    drive = [body * ease(((1, 0), (6, 0), (11, 1), (15, 1), (26, 0), (30, 0)), f) for f in frames]
+    lay(act, "ATTACK", at, TRUNK[:5], drive, zero=1)
+    show(rig, act)
+    for f in frames:
+        sc.frame_set(f)
+        b, p = ease(((1, 0), (6, 1), (8, 0.7), (10, 0)), f), ease(((8, 0), (11, 1), (13, 0.82), (15, 0.86), (26, 0), (30, 0)), f)
+        shift(rig, Vector((0, draw[2] * b - press[2] * p, draw[3] * b - press[3] * p)))
+        pb["c_root_master.x"].keyframe_insert("location", frame=f, group="c_root_master.x")
+        lean, yaw = press[0] * p - draw[0] * b, math.radians(press[1] * p - draw[1] * b)
+        turn(rig, "c_root_master.x", Quaternion((0, 0, 1), yaw * 0.35), f)
+        _nod(rig, "c_spine_01.x", lean * 0.35, f)
+        _nod(rig, "c_spine_02.x", lean * 0.65, f)
+        turn(rig, "c_spine_02.x", Quaternion((0, 0, 1), yaw * 0.65), f)
+        _nod(rig, "c_neck.x", draw[0] * b * 0.5 - press[0] * p * 0.6, f)
+        turn(rig, "c_neck.x", Quaternion((0, 0, 1), -yaw * 0.6), f)
+        _nod(rig, "c_head.x", -press[0] * p * 0.8, f)
     miss = stand(act)
     for f in frames:
         sc.frame_set(f)
         share = ease(((1, 0), (7, 0.3), (11, 1), (15, 1), (26, 0), (30, 0)), f)
         turn(rig, "c_arm_fk.r", Quaternion((0, 0, 1), math.radians(inward) * share), f)
-        w = elbow[1] * ease(((1, 0), (5, 1), (7, 1), (9, 0)), f)
+        w = elbow[1] * ease(((1, 0), (5, 1), (8, 1), (10, 0)), f)
         if w > 0:
             S, E = (W @ pb[n].head for n in ARM[".r"][:2])
             turn(rig, "c_arm_fk.r", Quaternion().slerp((E - S).rotation_difference(W.to_3x3() @ _fig(elbow[0])), w), f)
-    gone = (-aside, 0.04, 0)
-    room = _path(((1, (0, 0, 0)), (2, (0, 0, 0)), (6, gone), (15, gone), (24, (0, 0, 0)), (30, (0, 0, 0))), frames)
+        more = cock * ease(((6, 0), (8, 1), (9, 1), (10, 0.6), (11, 0)), f)
+        if more > 0:
+            S, E, H = (W @ pb[n].head for n in ARM[".r"])
+            turn(rig, "c_forearm_fk.r", Quaternion((E - S).cross(H - E).normalized(), math.radians(more)), f)
+    gone, out = (-aside, 0.04, 0), (-aside, 0.04 + press[2] + 0.06, 0)     # aside for the arm, then out before the trunk
+    room = _path(((1, (0, 0, 0)), (2, (0, 0, 0)), (6, gone), (8, gone), (11, out), (15, out), (24, (0, 0, 0)), (30, (0, 0, 0))), frames)
     least = carry(act, ".l", room, steady)
     show(rig, act)
     for f in frames:
