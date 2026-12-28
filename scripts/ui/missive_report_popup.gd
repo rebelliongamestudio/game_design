@@ -1,6 +1,6 @@
 class_name MissiveReportPopup
 extends Control
-## A letter that stops the clock, a spy's report or the first day of the king's siege: centred over the
+## A letter that stops the clock (MissiveBoard.opens_itself): centred over the
 ## map, the spy's painting beside his, and the letter; Seal closes it and hands its rect to the
 ## envelope flight, and under a siege's letter a second button opens the siege's page besides.
 
@@ -35,6 +35,13 @@ func __seal() -> void:
 	var r: Rect2 = %Window.get_global_rect()
 	visible = false
 	sealed.emit(r)
+
+
+## Esc seals the letter before it reaches the pause menu (Godot asks the last child first).
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		__seal()
+		get_viewport().set_input_as_handled()
 
 
 ## A language change words this again: Godot tells every node in the tree

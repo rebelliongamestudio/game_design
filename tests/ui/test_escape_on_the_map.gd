@@ -70,3 +70,40 @@ func test_the_kings_aimed_order_is_given_up() -> void:
 	await __escape()
 	assert_eq(king._mode, "")
 	assert_false(root.pause_menu().visible)
+
+
+## Every page that a bookmark opens goes on Escape, and only then does the menu open.
+func test_a_bookmarks_page_goes_before_the_menu() -> void:
+	var root := await __court()
+	for tab: String in ["CHRONICLE", "FAMILIES", "RELIGION", "LAWS", "LEARNING", "BOOKS", "MISSIVE"]:
+		root._on_bottom_tab(tab)
+		assert_true(root.is_under_window(), tab + " opens")
+		await __escape()
+		assert_false(root.is_under_window(), tab + " is shut")
+		assert_false(root.pause_menu().visible, "and the menu stays shut after " + tab)
+
+
+## A letter that opened by itself is sealed, one over the board before the board.
+func test_a_letter_that_opened_by_itself_is_sealed_first() -> void:
+	var root := await __court()
+	root._on_bottom_tab("MISSIVE")
+	var letter := Missive.new("spy", "truth", session.kernel.state.absolute_day(), null, Msg.legacy("A report"), [] as Array[Missive.Fact])
+	root.report_popup().open(letter)
+	root.raise_overlays()
+	await __escape()
+	assert_false(root.report_popup().visible)
+	assert_true(root.missive_screen().visible, "the board under it stands")
+	await __escape()
+	assert_false(root.missive_screen().visible)
+	assert_false(root.pause_menu().visible)
+
+
+func test_a_persons_page_goes_before_the_menu() -> void:
+	var root := await __court()
+	root.battles.open_character_record(String(session.kernel.state.council["marshal"]))
+	await __escape()
+	assert_false(root.battles.dossier.visible)
+	root.battles.open_prisoners()
+	await __escape()
+	assert_false(root.battles.prisoner_panel.visible)
+	assert_false(root.pause_menu().visible)

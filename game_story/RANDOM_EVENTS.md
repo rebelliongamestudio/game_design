@@ -76,7 +76,7 @@ All event selection is **engine math on the seeded RNG stream — the LLM never 
 
 ### EV-05 · A Petition of One — `realm · mini`
 **Trigger:** unrest > 30 or the severity of justice recently raised, and a Chancellor in the seat, whoever it is (the scene is the office's), weight 3. **Scene:** An old widow slips past the heralds and kneels before the throne: the local reeve has been taxing her village twice and pocketing the difference. The Chancellor stiffens — petitions have a *process*.
-**Choices:** ① Hear her now — peasant contentment +3, legitimacy +1, Chancellor −3 *(resents: process bypassed)*; reeve punished (small gold recovered). ② Send it through channels — Chancellor +2; chain: 50/50 the case dies in paperwork → village grievance (+unrest in that province). ③ Hang the reeve by sundown, unexamined — `tax_incidence −40, centralism +30` signature; bold, popular, and `integrity`-heavy ministers −4 *(disapproves: no trial)*.
+**Choices:** ① Hear her now — peasant contentment +3, legitimacy +1, Chancellor −3 *(resents: process bypassed)*; reeve punished (small gold recovered). ② Send it through channels — Chancellor +2; chain: 50/50 the case dies in paperwork → village grievance (+unrest in that province). ③ Hang the reeve by sundown, unexamined — `tax_incidence +40, centralism +30` signature; bold, popular, and `integrity`-heavy ministers −4 *(disapproves: no trial)*.
 
 ### EV-06 · Rats in the Granary — `realm · template`
 **Trigger:** the civil stores under 39,600, an autumn month, weight 4. **Scene:** The granary master reports droppings, gnawed sacks, and a cat found dead of overwork.
