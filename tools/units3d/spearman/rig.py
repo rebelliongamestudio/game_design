@@ -2,7 +2,8 @@
 
 In the open Blender, on `spearman_rig_00_body.blend` (the body `Infantry_body`, the gear `Weapon` and `Shield`),
 a step a call, because each of ARP's operators needs the live viewport and a settled scene:
-`smart()`, `detect()`, `fixrefs()`, `match_bind()`, `fill()`, `sides()`, `pin()`, `sockets()`, `armpits()`, `gate()`.
+`smart()`, `detect()`, `fixrefs()`, `match_bind()`, `fill()`, `sides()`, `pin()`, `sockets()`, `armpits()`, `sleeves()`,
+`skirt()`, `rim()`, `gate()`.
 The names are the contract all foot shares (`tools/units3d/infantry_arp/README.md`): rig `rig`, body `Infantry_body`,
 gear `Weapon` and `Shield` on the bones `cc_weapon.r` and `cc_weapon.l`.
 """
@@ -24,8 +25,12 @@ MARK = {"neck": (0, 0, 1.49), "chin": (0, 0, 1.545), "shoulder": (SHOULDER[0], 0
 PARTS = ("helmet", "head", "collar", "mailcollar", "coat", "arm_r", "arm_l", "hand_r", "hand_l", "belt", "leg_r", "leg_l",
          "plate_r", "plate_l", "shoe_r", "shoe_l", "hem")
 # a plate is one sheet: all of it follows these bones in these shares
-PIN = {"helmet": {"head.x": 1.0}, "plate_l": {"thigh_stretch.l": .5, "leg_stretch.l": .5},
-       "plate_r": {"thigh_stretch.r": .5, "leg_stretch.r": .5}}
+PIN = {"helmet": {"head.x": 1.0}}
+# A knee plate is a cup with a wing above and below: over KNEE_CUP[1] metres from the ground it follows the thigh,
+# under KNEE_CUP[0] the shin, and between them it eases from one to the other, so it wraps a knee that bends. All
+# of it on both bones alike stands off a bent knee as a loose shell.
+KNEE_CUP = (0.44, 0.56)
+KNEE = {"plate_l": ("thigh_stretch.l", "leg_stretch.l"), "plate_r": ("thigh_stretch.r", "leg_stretch.r")}
 CUIRASS = {"spine_02.x": 1.0}             # the steel of the coat: breast and back plate
 SOCKETS = {".r": "cc_weapon.r", ".l": "cc_weapon.l"}
 CURL = 62                                  # degrees a finger joint closes in the test poses
@@ -38,6 +43,39 @@ ARMPIT_LIDS = (("coat", 20, ((0.55, 0.020),), 0.030, 1), ("arm", 16, (), 0.020, 
 ARMPIT_PATCH = 8                           # corners of the flat patch over a small hole in a sleeve
 ARMPIT_BEHIND, ARMPIT_UNDER = 0.005, 0.003  # a lid's edge: metres behind the rim, metres under the part's surface
 ARMPIT_UV = (0.20642, 0.61804, 0.0090)     # an even patch of dyed wool in the body's maps: u, v, radius
+# A sleeve's head lies under the cuirass. From SLEEVE[0] metres off the midline inward it follows the trunk in the
+# shares SLEEVE_TRUNK, the cuirass's own, so it stays under the plate when the arm and the collar bone move; out to
+# SLEEVE[1] it eases into the arm's bones. The short sleeve of wool ends at the elbow and belongs to the upper arm:
+# what the bind gave the forearm's bones (SLEEVE_FORE) of it goes to SLEEVE_UPPER, so a bent elbow drags no corner
+# of the cuff up with the forearm.
+SLEEVE = (0.19, 0.30)
+SLEEVE_TRUNK = {"spine_02.x": 1.0}
+SLEEVE_ARM = ("c_arm_twist_offset", "arm_stretch", "forearm_stretch", "forearm_twist")
+SLEEVE_FORE, SLEEVE_UPPER = ("forearm_stretch", "forearm_twist", "hand"), "arm_stretch"
+# The skirt is the coat under SKIRT_TOP (metres over the ground). Its outer cloth looks away from the upright
+# through SKIRT_AXIS (x, y). Each side of it follows its own thigh: what the bind gave the other thigh goes to its
+# own from SKIRT_SIDE metres off the midline outward, and is shared evenly on the midline, so a thigh that rises
+# lifts the cloth over it; and from SKIRT_HIP[0] down to SKIRT_HIP[1] (metres over the ground) the trunk keeps less
+# of the cloth, down to the share SKIRT_HIP[2] of what the bind gave it, the thighs taking the rest, so a knee that
+# comes up to the chest carries the cloth and does not come through it. Between the thighs the front of the skirt
+# hangs from the hips: on the midline, at the hem, the thighs give SKIRT_HANG[0] of their share back to the trunk,
+# and nothing from SKIRT_HANG[1] metres off the midline outward, so in a crouch the cloth falls between the knees
+# and one does not look under it. The two edges of the slit at its front, within SLIT metres of the midline and under
+# SLIT_TOP, share both thighs alike, so the slit stays shut. What the skirt covers moves as its outer cloth does: its
+# lining, the mail hem, and the hose from LEG_UNDER[0] up, wholly from LEG_UNDER[1].
+SKIRT_TOP, SKIRT_AXIS, SKIRT_OUT = 1.00, (0.0, 0.005), 0.15
+SKIRT_SIDE = 0.10
+SKIRT_HIP = (0.93, 0.80, 0.3)
+SKIRT_HANG = (0.7, 0.11)
+HIPS = "root.x"
+SLIT, SLIT_TOP = 0.05, 0.97
+LEG_UNDER = (0.72, 0.80)
+LINING_UV = 0.8                            # the lining's share of the wool patch (ARMPIT_UV)
+WOOL = (0.12, 2.0)                         # a texel of the base map is dyed wool: its red over this, and over this many times its green
+PATCH_UNDER = 0.88                         # metres over the ground under which the outer cloth is looked over: clear of the belt's shade
+HEM_WOOL = 0.745                           # metres over the ground: a face of the mail hem that reaches over it is of the row behind the cloth's edge, and is drawn as wool
+HOSE_WOOL = 0.74                           # metres over the ground from which the hose, behind the hem, is drawn as the lining
+RIM = (1.0, 0.75, 0.40)                    # the cuirass's share of each ring of cloth round its steel, from the steel outward
 
 
 def _view3d():
@@ -209,8 +247,8 @@ def sides():
 
 
 def pin():
-    """The helmet, the knee plates and the cuirass each move as one sheet. The cuirass is the steel of the coat:
-    a vertex of it is one whose texels in the metal map (`body_mr.png`, blue) are metal."""
+    """The helmet and the cuirass each move as one sheet; a knee plate bends at the knee (KNEE_CUP). The cuirass is
+    the steel of the coat: a vertex of it is one whose texels in the metal map (`body_mr.png`, blue) are metal."""
     body = _body()
     me = body.data
     part, done = _part_of_vertex(me), {}
@@ -219,6 +257,23 @@ def pin():
         for i in idx:
             _set(body, int(i), shares)
         done[name] = len(idx)
+    for name, (thigh, shin) in KNEE.items():
+        idx = np.where(part == PARTS.index(name))[0]
+        for i in idx:
+            t = min(1.0, max(0.0, (me.vertices[int(i)].co.z - KNEE_CUP[0]) / (KNEE_CUP[1] - KNEE_CUP[0])))
+            t = t * t * (3 - 2 * t)
+            _set(body, int(i), {n: w for n, w in ((thigh, t), (shin, 1 - t)) if w > 1e-3})
+        done[name] = len(idx)
+    steel = _steel(me, part)
+    for i in steel:
+        _set(body, i, CUIRASS)
+    done["cuirass"] = len(steel)
+    _limit(body)
+    return done
+
+
+def _steel(me, part):
+    """The coat's vertices whose texels in the metal map are metal."""
     img = bpy.data.images["body_mr.png"]
     size = img.size[0]
     px = np.empty(size * size * 4, np.float32)
@@ -229,12 +284,27 @@ def pin():
         if part[lp.vertex_index] == PARTS.index("coat"):
             u, v = uv[lp.index].uv
             votes.setdefault(lp.vertex_index, []).append(metal[min(size - 1, int(v * size)), min(size - 1, int(u * size))])
-    steel = [i for i, m in votes.items() if np.mean(m) > .5 and me.vertices[i].co.z > 0.97]
-    for i in steel:
-        _set(body, i, CUIRASS)
-    done["cuirass"] = len(steel)
-    _limit(body)
-    return done
+    return [i for i, m in votes.items() if np.mean(m) > .5 and me.vertices[i].co.z > 0.97]
+
+
+def _wool(img="body_base.png"):
+    """Where the base map is dyed wool (WOOL): rows of texels, row 0 at v = 0."""
+    img = bpy.data.images[img]
+    px = np.empty(img.size[0] * img.size[1] * 4, np.float32)
+    img.pixels.foreach_get(px)
+    px = px.reshape(img.size[1], img.size[0], 4)
+    return (px[..., 0] > WOOL[0]) & (px[..., 0] > WOOL[1] * px[..., 1])
+
+
+def _woolly(me, part, names):
+    """The vertices of these parts most of whose texels are dyed wool."""
+    wool, uv, votes = _wool(), me.uv_layers[0].data, {}
+    size = wool.shape[0]
+    for lp in me.loops:
+        if PARTS[part[lp.vertex_index]] in names:
+            u, v = uv[lp.index].uv
+            votes.setdefault(lp.vertex_index, []).append(wool[min(size - 1, int(v * size)), min(size - 1, int(u * size))])
+    return [i for i, m in votes.items() if np.mean(m) > .5]
 
 
 def sockets():
@@ -427,6 +497,190 @@ def armpits():
     _only(ob, body)
     _run(bpy.ops.object.join)
     return dict(done=True, vertices=len(me.vertices) - before, triangles=len(faces), body=len(me.polygons))
+
+
+def _mixed(a, b, share):
+    """Two vertices' shares mixed: `share` of b, the rest of a."""
+    out = {n: w * (1 - share) for n, w in a.items()}
+    for n, w in b.items():
+        out[n] = out.get(n, 0) + w * share
+    return out
+
+
+def sleeves():
+    """A sleeve's head, and the armpit's cloth that follows the arm, stay under the cuirass (SLEEVE)."""
+    body = _body()
+    me = body.data
+    part, weights = _part_of_vertex(me), _weights(body, _deform())
+    lid = np.zeros(len(me.vertices), bool)
+    me.attributes["armpit"].data.foreach_get("value", lid)
+    done = 0
+    for i, v in enumerate(me.vertices):
+        side = ".l" if v.co.x > 0 else ".r"
+        arm = {n: w for n, w in weights[i].items() if n in [b + side for b in SLEEVE_ARM]}
+        sleeve = part[i] == PARTS.index("arm_l" if side == ".l" else "arm_r")
+        if not (sleeve or (lid[i] and arm)) or abs(v.co.x) >= SLEEVE[1]:
+            continue
+        t = min(1.0, max(0.0, (abs(v.co.x) - SLEEVE[0]) / (SLEEVE[1] - SLEEVE[0])))
+        t = t * t * (3 - 2 * t)
+        total = sum(arm.values())
+        arm = {n: w / total for n, w in arm.items()} if total > 0 else {SLEEVE_ARM[0] + side: 1.0}
+        trunk = {(n if n.endswith(".x") else n + side): w for n, w in SLEEVE_TRUNK.items()}
+        _set(body, i, _shares([_mixed(trunk, arm, t)]))
+        done += 1
+    weights, cuff = _weights(body, _deform()), 0
+    for i in _woolly(me, part, ("arm_l", "arm_r")):
+        side = ".l" if me.vertices[i].co.x > 0 else ".r"
+        fore = sum(w for n, w in weights[i].items() if n in [b + side for b in SLEEVE_FORE])
+        if fore > 1e-4:
+            kept = {n: w for n, w in weights[i].items() if n not in [b + side for b in SLEEVE_FORE]}
+            kept[SLEEVE_UPPER + side] = kept.get(SLEEVE_UPPER + side, 0) + fore
+            _set(body, i, kept)
+            cuff += 1
+    return done, cuff
+
+
+def _skirt_cloth(me, part):
+    """The skirt's vertices: its outer cloth and its lining."""
+    outer, lining = [], []
+    for i, v in enumerate(me.vertices):
+        if part[i] != PARTS.index("coat") or v.co.z >= SKIRT_TOP:
+            continue
+        off = Vector((v.co.x - SKIRT_AXIS[0], v.co.y - SKIRT_AXIS[1], 0))
+        out = off.length > 0.02 and v.normal.dot(off.normalized()) > SKIRT_OUT
+        (outer if out else lining).append(i)
+    return outer, lining
+
+
+def _dyed(me, p, wool):
+    """Whether the face `p` is dyed wool in the base map wherever it is sampled: its middle, and toward each corner
+    and each edge's middle."""
+    uv = [Vector(me.uv_layers[0].data[lp].uv) for lp in p.loop_indices]
+    mid = sum(uv, Vector((0, 0))) / len(uv)
+    points = [mid] + [mid.lerp(c, 0.8) for c in uv] + [mid.lerp((a + b) / 2, 0.8) for a, b in zip(uv, uv[1:] + uv[:1])]
+    size = wool.shape[0]
+    return all(wool[min(size - 1, int(q.y * size)), min(size - 1, int(q.x * size))] for q in points)
+
+
+def skirt():
+    """The slit at the skirt's front stays shut, and what the skirt covers moves with it, so no thigh comes
+    through the cloth (SKIRT_*, SLIT, LEG_UNDER). What shows when the skirt is lifted is drawn as wool, from the
+    patch of the armpits' lids: the lining, the hose and the hem's mail behind the cloth's edge (HOSE_WOOL, HEM_WOOL), and any face of the outer cloth
+    whose own texels are not dyed wool (WOOL, PATCH_UNDER)."""
+    body = _body()
+    me = body.data
+    part, weights = _part_of_vertex(me), _weights(body, _deform())
+    outer, lining = _skirt_cloth(me, part)
+    kd = KDTree(len(outer))
+    for k, i in enumerate(outer):
+        kd.insert(me.vertices[i].co, k)
+    kd.balance()
+    other = lambda n: n[:-2] + (".l" if n.endswith(".r") else ".r") if n[-2:] in (".l", ".r") else n
+    for i in outer:
+        co = me.vertices[i].co
+        t = min(1.0, abs(co.x) / SKIRT_SIDE)
+        own, mine = 0.5 + 0.5 * t * t * (3 - 2 * t), (".l" if co.x > 0 else ".r")
+        sided = {}
+        for n, w in weights[i].items():
+            if n[-2:] not in (".l", ".r"):
+                sided[n] = sided.get(n, 0) + w
+                continue
+            for name, share in ((n[:-2] + mine, own), (other(n[:-2] + mine), 1 - own)):
+                sided[name] = sided.get(name, 0) + w * share
+        low = min(1.0, max(0.0, (SKIRT_HIP[0] - co.z) / (SKIRT_HIP[0] - SKIRT_HIP[1])))
+        legs = sum(w for n, w in sided.items() if n[-2:] in (".l", ".r"))
+        trunk = sum(sided.values()) - legs
+        given = trunk * low * (1 - SKIRT_HIP[2])
+        if legs < 1e-4:
+            sided["thigh_twist" + mine], legs = 1e-4, 1e-4
+        sided = {n: (w * (1 + given / legs) if n[-2:] in (".l", ".r") else w * (1 - given / max(trunk, 1e-6))) for n, w in sided.items()}
+        near = min(1.0, abs(co.x) / SKIRT_HANG[1])
+        front = min(1.0, max(0.0, (SKIRT_AXIS[1] - co.y - 0.02) / 0.06))
+        hang = SKIRT_HANG[0] * (1 - near * near * (3 - 2 * near)) * low * front
+        if hang > 0:
+            back = sum(w for n, w in sided.items() if n[-2:] in (".l", ".r")) * hang
+            sided = {n: (w * (1 - hang) if n[-2:] in (".l", ".r") else w) for n, w in sided.items()}
+            sided[HIPS] = sided.get(HIPS, 0) + back
+        weights[i] = _shares([{n: w for n, w in sided.items() if w > 1e-4}])
+        _set(body, i, weights[i])
+    first = {i: dict(weights[i]) for i in outer}
+    for i in outer:
+        co = me.vertices[i].co
+        if abs(co.x) < SLIT and co.z < SLIT_TOP:
+            twin = outer[kd.find(Vector((-co.x, co.y, co.z)))[1]]
+            mirrored = {other(n): w for n, w in first[twin].items()}
+            weights[i] = _shares([_mixed(first[i], mirrored, 0.5 * (1 - abs(co.x) / SLIT))])
+            _set(body, i, weights[i])
+
+    def cloth(point):
+        near = {}
+        for _, k, d in kd.find_n(point, 4):
+            for n, w in weights[outer[k]].items():
+                near[n] = near.get(n, 0) + w / max(d, 1e-3) ** 2
+        total = sum(near.values())
+        return {n: w / total for n, w in near.items()}
+
+    done = dict(slit=sum(1 for i in outer if abs(me.vertices[i].co.x) < SLIT and me.vertices[i].co.z < SLIT_TOP),
+                lining=len(lining), hem=0, hose=0)
+    for i in lining:
+        _set(body, i, _shares([cloth(me.vertices[i].co)]))
+    for i, v in enumerate(me.vertices):
+        if part[i] == PARTS.index("hem"):
+            _set(body, i, _shares([cloth(v.co)]))
+            done["hem"] += 1
+        elif part[i] in (PARTS.index("leg_r"), PARTS.index("leg_l")) and v.co.z > LEG_UNDER[0]:
+            share = min(1.0, (v.co.z - LEG_UNDER[0]) / (LEG_UNDER[1] - LEG_UNDER[0]))
+            _set(body, i, _shares([_mixed(weights[i], cloth(v.co), share)]))
+            done["hose"] += 1
+    u, v, size = ARMPIT_UV
+    inside, uv = set(lining), me.uv_layers[0].data
+    face = np.zeros(len(me.polygons), int)
+    me.attributes["part"].data.foreach_get("value", face)
+    wool = _wool()
+    done.update(lined=0, patched=0, hose_lined=0, hem_lined=0)
+    for p in me.polygons:
+        low = min(me.vertices[i].co.z for i in p.vertices)
+        if face[p.index] in (PARTS.index("leg_r"), PARTS.index("leg_l")):
+            kind = "hose_lined" if low > HOSE_WOOL else None
+        elif face[p.index] == PARTS.index("hem"):
+            kind = "hem_lined" if max(me.vertices[i].co.z for i in p.vertices) > HEM_WOOL else None
+        elif face[p.index] != PARTS.index("coat"):
+            kind = None
+        elif all(i in inside for i in p.vertices):
+            kind = "lined"
+        else:
+            kind = "patched" if p.center.z < PATCH_UNDER and not _dyed(me, p, wool) else None
+        if kind is None:
+            continue
+        done[kind] += 1
+        for lp in p.loop_indices:
+            co = me.vertices[me.loops[lp].vertex_index].co
+            turn, out = math.atan2(co.y, co.x), min(1.0, max(0.0, (co.z - 0.68) / (SKIRT_TOP - 0.68)))
+            uv[lp].uv = (u + size * LINING_UV * out * math.cos(turn), v + size * LINING_UV * out * math.sin(turn))
+    me.update()
+    return done
+
+
+def rim():
+    """The cloth round the cuirass's steel follows the cuirass in part (RIM), so no edge tears open beside the plate."""
+    body = _body()
+    me = body.data
+    part, weights = _part_of_vertex(me), _weights(body, _deform())
+    steel = set(_steel(me, part))
+    near = {}
+    for e in me.edges:
+        a, b = e.vertices
+        near.setdefault(a, set()).add(b)
+        near.setdefault(b, set()).add(a)
+    cloth = (PARTS.index("coat"), PARTS.index("belt"))
+    seen, ring, done = set(steel), set(steel), []
+    for share in RIM:
+        ring = {j for i in ring for j in near[i] if j not in seen and part[j] in cloth}
+        seen |= ring
+        for i in ring:
+            _set(body, i, _shares([_mixed(weights[i], CUIRASS, share)]))
+        done.append(len(ring))
+    return done
 
 
 def gate():

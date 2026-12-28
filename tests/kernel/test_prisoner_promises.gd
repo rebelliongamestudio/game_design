@@ -97,7 +97,7 @@ func test_named_expiry_and_zero_promises_restore_service_eligibility() -> void:
 	_promise("old_officer", 1, state.absolute_day())
 	var refusal := MilitaryCommanders.candidate_error(repo, state, officer)
 	assert_eq(refusal, Msg.make("order.refused.commander_promised_until",
-		{"reason": Msg.legacy("Promised not to fight"), "day": state.absolute_day()}))
+		{"reason": Msg.legacy("Promised not to fight"), "day": Calendar.date_of_day(state.absolute_day())}))
 	state.day += 1
 	assert_eq(MilitaryCommanders.candidate_error(repo, state, officer), Msg.ok())
 	_promise("old_officer", 0, 0)

@@ -249,7 +249,7 @@ func test_a_manor_card_buys_the_manor_from_its_button() -> void:
 	for b in p.actions_box().get_children():
 		after.append((b as Button).text.get_slice(" ", 0) if b is Button else String(b.name))
 	assert_has(after, "Sell")
-	assert_has(after, "BuildRow", "the buildings are one dropdown (2026-09-14)")
+	assert_not_null(p.card_slots.menu, "the buildings are one dropdown")
 
 ## A spy the treasury cannot afford is disabled too
 ## — the same treatment as every other card button, shown here
@@ -309,7 +309,10 @@ func test_a_manor_card_shows_its_slots_and_a_build_fills_one() -> void:
 	assert_ne(code, "", "something can be built on the crown's manor")
 	var rule := session.kernel.data.manor_buildings[code]
 	assert_true(p.card_slots.select(code))
-	assert_true(p.card_slots.menu.get_item_text(p.card_slots.menu.selected).ends_with("d"), "the days are on the entry")
+	assert_string_contains(p.card_slots.menu.get_item_text(p.card_slots.menu.selected), " %dd: " % rule.build_days,
+		"the days are on the entry, and what it brings after them")
+	assert_eq((p.card_slots.menu.get_parent().get_node("Brings") as Label).text, CardSlots.building_tooltip(session.kernel.data, code),
+		"what the chosen one brings is said whole under the menu")
 	assert_string_contains(p.card_slots.menu.get_item_tooltip(p.card_slots.menu.selected), rule.label,
 		"the entry says what the building yields")
 	assert_eq(p.card_slots.menu.tooltip_text, p.card_slots.menu.get_item_text(p.card_slots.menu.selected),

@@ -22,7 +22,8 @@ static func mark(control: Control, session: Session, term: String, tip := "") ->
 			control.mouse_entered.connect(control.queue_redraw)
 			control.mouse_exited.connect(control.queue_redraw)
 	control.set_meta(ENTRY, entry)
-	control.mouse_filter = Control.MOUSE_FILTER_PASS   # the wheel goes on to the scroll it stands in
+	# the wheel goes on to the scroll it stands in; a label that leads nowhere now is no longer in the mouse's way
+	control.mouse_filter = Control.MOUSE_FILTER_IGNORE if entry == "" and tip == "" and control is Label else Control.MOUSE_FILTER_PASS
 	control.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if entry != "" else Control.CURSOR_ARROW
 	control.queue_redraw()
 	if entry != "":
@@ -48,12 +49,24 @@ static func __clicked(event: InputEvent, control: Control, session: Session) -> 
 static func __underline(label: Label) -> void:
 	if entry_of(label) == "" or label.text == "":
 		return
-	var first := label.get_character_bounds(0)
-	var last := label.get_character_bounds(label.text.length() - 1)
 	var on := Rect2(Vector2.ZERO, label.size).has_point(label.get_local_mouse_position())
 	var ink := Color(label.get_theme_color("font_color"), 0.95 if on else 0.6)
-	var y := last.end.y + 1.0   # clear of the feet of the letters
-	if label.clip_text:   # which cuts what is drawn, too
-		y = minf(y, label.size.y - 0.5)
-	var from := first.position.x if last.position.y == first.position.y else 0.0
-	label.draw_dashed_line(Vector2(from, y), Vector2(minf(last.end.x, label.size.x), y), ink, 1.0, DOT_PX)
+	for row in __rows(label):
+		var y := row.end.y + 1.0   # clear of the feet of the letters
+		if label.clip_text:   # which cuts what is drawn, too
+			y = minf(y, label.size.y - 0.5)
+		label.draw_dashed_line(Vector2(row.position.x, y), Vector2(minf(row.end.x, label.size.x), y), ink, 1.0, DOT_PX)
+
+
+## Where each line of the words stands in the label, wherever it is aligned.
+static func __rows(label: Label) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for at in label.text.length():
+		var one := label.get_character_bounds(at)
+		if one.size.x <= 0.0 or label.text[at] == " ":
+			continue
+		if not out.is_empty() and is_equal_approx(out[-1].position.y, one.position.y):
+			out[-1] = out[-1].merge(one)
+		else:
+			out.append(one)
+	return out

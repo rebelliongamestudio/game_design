@@ -12,6 +12,14 @@ const HIS_OWN := {"quiet": [], "steward": [], "builder": ["MANOR_BUILD"], "soldi
 	"gentle": ["LAW_SET"], "hard": ["LAW_SET"], "random": [], "mended": [], "dumper": ["MANOR_BUILD"], "warden": [], "asker": ["AID_ASK"], "almoner": ["ROYAL_RELIEF"], "mason": [], "castellan": [], "captain": ["ARMY_RECRUIT"], "hirer": [], "raiser": []}
 
 
+## The reign's treasury is empty every morning.
+class Penniless extends "res://tools/balance/chapter0_policies.gd":
+	func play_day() -> DayReply:
+		var day := super()
+		run(&"fixture", [func(live: GameState) -> void: Purses.put(live, "treasury", 0.0, Msg.ok())])
+		return day
+
+
 func test_each_king_reigns_and_the_same_seed_gives_the_same_reign(king: String = use_parameters(KingPlay.KINGS + KingPlay.PROBES)) -> void:
 	var player := KingPlay.new(SuiteData.loaded())
 	var reign := player.play(king, SEED, MONTHS)
@@ -61,3 +69,23 @@ func test_a_revolt_begins_in_the_month_asked_for_and_the_captain_goes_for_its_se
 	assert_gt(int((reign["orders"] as Dictionary).get("ARMY_TASK", {}).get("given", 0)), 0, "he sends his men to the town they muster at")
 	player.rising = 0
 	assert_eq(player.play("captain", SEED, MONTHS)["revolt"], {}, "nobody rises where it is not asked for")
+
+
+func test_a_king_answers_by_another_policy_when_told_and_the_reign_says_so() -> void:
+	var player := KingPlay.new(SuiteData.loaded())
+	var own := player.play("captain", SEED, 2)
+	player.policy = "cheapest"
+	var other := player.play("captain", SEED, 2)
+	assert_eq(other["error"], "")
+	assert_eq([own["policy"], other["policy"]], ["", "cheapest"])
+	assert_ne(other["events"], own["events"], "he answers otherwise")
+	assert_gt(int((other["orders"] as Dictionary).get("ARMY_RECRUIT", {}).get("given", 0)), 0, "and rules as before")
+
+
+func test_a_king_whose_treasury_is_empty_pays_his_orders_from_his_own_purse() -> void:
+	var player := KingPlay.new(SuiteData.loaded())
+	player.player = Penniless.new(SuiteData.loaded())
+	player.rising = 1
+	var orders: Dictionary = player.play("captain", SEED, 2)["orders"]
+	assert_gt(int(orders.get("TREASURY_GIFT", {}).get("given", 0)), 0, "he gives of his own gold")
+	assert_gt(int(orders.get("ARMY_TASK", {}).get("given", 0)), 0, "and his men go to the town the rebels muster at")

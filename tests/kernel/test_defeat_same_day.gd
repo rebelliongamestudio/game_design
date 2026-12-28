@@ -67,6 +67,20 @@ func test_it_waits_behind_no_other_scene() -> void:
 	assert_eq(__waits(), "c0_35")
 
 
+func test_nothing_is_ordered_and_nothing_follows_after_it() -> void:
+	var order := ActionRequest.make("KING_FOLLOW", {})
+	assert_ne(Msg.key_of(engine.actions.validate(order, s)), "order.refused.crown_lost")
+	__out_of_patience()
+	__day()
+	EventState.edit_of(s).schedule("c0_38w", s.tick)
+	assert_false(FactionCourse.crown_is_lost(s), "not before the answer")
+	assert_not_null(engine.events.apply_choice("door", s))
+	assert_true(FactionCourse.crown_is_lost(s))
+	assert_eq(__waits(), "", "the valley's scene lay before the same council")
+	assert_eq(Msg.key_of(engine.actions.validate(order, s)), "order.refused.crown_lost")
+	assert_eq(FactionOrders.offers(data, s, PARTY), [] as Array[OrderOffer], "and nothing is offered against the party")
+
+
 func test_only_a_lost_war_opens_a_scene_within_the_month() -> void:
 	EventState.edit_of(s).schedule("c0_38w", s.tick)
 	__day()

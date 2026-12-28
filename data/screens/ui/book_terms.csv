@@ -1,5 +1,5 @@
 term,entry,notes
-fact:infantry,infantry,"term: ""<kind>:<code>"" of a name the player sees, the code the screens already use: fact (a card's fact), good, building, law, tactic, window (a battle window's title or figure). entry: the entry of book_entries.csv a click on it opens. A name with no row here leads nowhere"
+fact:infantry,infantry,"term: ""<kind>:<code>"" of a name the player sees, the code the screens already use: fact (a card's fact), good, building, law, learning (a thing the realm masters), axis (a score of development), tactic, window (a battle window's title or figure). entry: the entry of book_entries.csv a click on it opens. A name with no row here leads nowhere"
 fact:heavy_infantry,heavy_infantry,
 fact:axemen,axemen,
 fact:militia,militia,
@@ -37,6 +37,14 @@ law:quarter,quarter,
 law:ransom,ransom,
 law:truce_days,vows,
 law:tournaments,vows,
+axis:renaissance,renaissance,
+axis:chivalry,chivalry,
+learning:bombard,bombard,
+learning:masons_school,masons_school,
+learning:printing_house,printing_house,
+learning:couched_lance,couched_lance,
+learning:college_of_arms,college_of_arms,
+learning:knights_oath,knights_oath,
 tactic:charge,charge,
 tactic:raid_rear,raid_rear,
 tactic:turtle,closed_up,

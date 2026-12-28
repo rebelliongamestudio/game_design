@@ -20,7 +20,7 @@ This folder also holds the axeman's surface maps for the work file (`maps.py`, "
 1. `dress(folder)` points the body's and the axe's roughness and metal images at the maps of `maps.py`; `grip()` closes the axe hand on the haft in every clip the source has. Both come first: the new clips are copied from the source's.
 2. `kneeling(folder)` retargets the kneeling actor from the local motion folder onto the rig, as `CAP_KNEEL`.
 3. `wall_hit()`, `wall_chop()`, `turtle()`, `kneel()`: a call a clip. Each takes the values it was made with as its defaults.
-4. `gates(names)`, `arms(names)` and `touches(name)` measure each clip; the spearman's `clips_view.py` draws it, with `REAL` set for pictures under the file's own light (its world and `lookdev_sun`, `preview_sun` hidden from the render) that show the surfaces as they are; Workbench lights every surface alike.
+4. `gates(names)`, `arms(names)` and `touches(name)` measure each clip; the spearman's `clips_view.py` draws it in the file's own materials, world and light (its world and `lookdev_sun`; `preview_sun` is hidden from the render), so the surfaces show as they are.
 
 | Clip | Frames | The body | The axe and the shield |
 | --- | --- | --- | --- |

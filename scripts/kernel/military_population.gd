@@ -40,7 +40,7 @@ static func service_refusal(state: GameState, person: String) -> Dictionary:
 			var said: Dictionary = why if Msg.is_message(why) else Msg.legacy(String(why))
 			first = id
 			refusal = Msg.make("order.refused.commander_promised", {"reason": said}) if until_day == 0 \
-				else Msg.make("order.refused.commander_promised_until", {"reason": said, "day": until_day})
+				else Msg.make("order.refused.commander_promised_until", {"reason": said, "day": Calendar.date_of_day(until_day)})
 			break
 	return refusal
 

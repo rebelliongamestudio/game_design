@@ -101,9 +101,21 @@ func test_every_term_is_a_name_of_the_game() -> void:
 				assert_true(data.manor_buildings.has(code), term)
 			"law":
 				assert_not_null(LawSystem.def(data, code), term)
+			"learning":
+				assert_true(data.learnings.has(code), term)
+			"axis":
+				assert_true(code in DevelopmentTier.AXES, term)
 			"tactic":
 				assert_true(data.battle_tactics.has(code), term)
 			"window":
 				assert_true(code in ["envoys", "champions", "fled"], term)
 			_:
 				fail_test("%s is of no kind" % term)
+
+
+## Both scores and everything the realm can master have an entry.
+func test_all_that_is_learned_has_an_entry() -> void:
+	for code: String in data.learnings:
+		assert_true(data.book_terms.has("learning:" + code), code)
+	for axis: String in DevelopmentTier.AXES:
+		assert_true(data.book_terms.has("axis:" + axis), axis)

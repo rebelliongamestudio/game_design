@@ -3,12 +3,10 @@
 In the open Blender, on the clips' source (`README.md` beside this file): `exec()` this file, then
 `strip(folder, name, clip, frames, views)` writes one PNG, a row of frames a view, and `film(folder, name, clip)`
 writes every frame as `<name>_NNN.png`, its views side by side, for `ffmpeg` to join; `reel(folder, name, cuts)` does
-the same for several clips one after another, the camera still. Workbench, an orthographic
-camera `clip_cam` that follows the pelvis, the body's own colour map, a ground plane `clip_ground` with a 0.5 m
-checker so that a sliding foot shows. Nothing is saved in the file but that camera and that plane.
-
-Workbench lights every surface alike, so it shows motion and no material. Set `REAL` to judge materials: EEVEE,
-the materials' own maps, the scene's own world and lights.
+the same for several clips one after another, the camera still. The pictures are rendered with the file's own
+materials, world and light (EEVEE), so wool reads as wool and steel as steel: a figure is judged in the materials
+the game shows. An orthographic camera `clip_cam` that follows the pelvis, a ground plane `clip_ground` with a
+0.5 m checker so that a sliding foot shows. Nothing is saved in the file but that camera and that plane.
 """
 import math
 import os
@@ -17,10 +15,9 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
+BACKDROP = (0.40, 0.43, 0.46)              # what stands behind the figure in a joined picture: the world lights him, unseen
 VIEWS = {"front": (0, -1, 0.12), "side": (-1, 0, 0.12), "left": (1, 0, 0.12), "back": (0, 1, 0.12), "top": (0, -0.01, 1),
          "q": (-0.65, -1, 0.35), "ql": (0.65, -1, 0.35), "play": (-0.35, -1, 0.9)}
-REAL = False        # pictures with the materials' own maps under the scene's light, and not Workbench
-REAL_SAMPLES = 16
 
 
 def use(clip):
@@ -52,24 +49,27 @@ def ground(show=True):
         faces = [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i)
                  for j in range(n) for i in range(n)]
         me.from_pydata(verts, [], faces)
-        for k, g in enumerate((0.24, 0.33)):       # Workbench draws a material without a texture in its viewport colour
+        for k, g in enumerate((0.24, 0.33)):
             mat = bpy.data.materials.new("clip_ground_%d" % k)
             mat.diffuse_color = (g, g * 0.97, g * 0.9, 1)
-            for node in mat.node_tree.nodes if mat.node_tree else ():      # and EEVEE in its shader's
-                if node.type == "BSDF_PRINCIPLED":
-                    node.inputs["Base Color"].default_value = mat.diffuse_color
             me.materials.append(mat)
         for k, p in enumerate(me.polygons):
             p.material_index = (k // n + k % n) % 2
         ob = bpy.data.objects.new("clip_ground", me)
         bpy.context.scene.collection.objects.link(ob)
         ob.hide_select = True
+    for mat in ob.data.materials:              # a render draws the node's colour, the viewport the material's own
+        mat.use_nodes = True
+        paint = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        paint.inputs["Base Color"].default_value = mat.diffuse_color
+        paint.inputs["Roughness"].default_value = 0.9
     ob.hide_render = ob.hide_viewport = not show
     return ob
 
 
 def shot(path, view="front", centre=(0, 0, 1.0), scale=3.0, size=(480, 640), solid=False):
-    """One picture of the pose shown. `scale`: metres across the picture's wider side."""
+    """One picture of the pose shown. `scale`: metres across the picture's wider side. `solid`: flat colours with
+    no light (Workbench), to read a shape apart from its paint."""
     sc = bpy.context.scene
     cam = _camera()
     v = Vector(VIEWS.get(view, view)).normalized()
@@ -77,17 +77,13 @@ def shot(path, view="front", centre=(0, 0, 1.0), scale=3.0, size=(480, 640), sol
     cam.location = c + v * 30
     cam.rotation_euler = (c - cam.location).to_track_quat("-Z", "Y").to_euler()
     cam.data.ortho_scale = scale
-    if REAL:
-        sc.render.engine = "BLENDER_EEVEE"
-        sc.eevee.taa_render_samples = REAL_SAMPLES
-    else:
-        sc.render.engine = "BLENDER_WORKBENCH"
-        sh = sc.display.shading
-        sh.light, sh.color_type = "STUDIO", ("MATERIAL" if solid else "TEXTURE")
-        sh.show_cavity, sh.show_shadows, sh.show_xray = True, False, False
+    sc.render.engine = "BLENDER_WORKBENCH" if solid else "BLENDER_EEVEE"
+    sh = sc.display.shading
+    sh.light, sh.color_type = "STUDIO", "MATERIAL"
+    sh.show_cavity, sh.show_shadows, sh.show_xray = True, False, False
     sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = size[0], size[1], 100
-    sc.render.film_transparent = False
-    sc.render.image_settings.file_format = "PNG"
+    sc.render.film_transparent = not solid
+    sc.render.image_settings.file_format, sc.render.image_settings.color_mode = "PNG", "RGBA"
     hidden = [o for o in bpy.data.objects if (o.name.startswith("cs_") or o.type in ("EMPTY", "ARMATURE")) and not o.hide_render]
     for o in hidden:
         o.hide_render = True
@@ -100,7 +96,7 @@ def shot(path, view="front", centre=(0, 0, 1.0), scale=3.0, size=(480, 640), sol
 
 
 def _join(rows, out, labels):
-    """Rows of equal pictures into one PNG, a label at each row's left."""
+    """Rows of equal pictures into one PNG, over BACKDROP where a picture is clear."""
     tiles = [[bpy.data.images.load(p, check_existing=False) for p in row] for row in rows]
     w, h = tiles[0][0].size
     cols = max(len(r) for r in tiles)
@@ -110,7 +106,10 @@ def _join(rows, out, labels):
             px = np.empty(w * h * 4, np.float32)
             img.pixels.foreach_get(px)
             y0 = (len(tiles) - 1 - j) * h
-            sheet[y0:y0 + h, i * w:(i + 1) * w] = px.reshape(h, w, 4)
+            px = px.reshape(h, w, 4)
+            px[..., :3] = px[..., :3] * px[..., 3:] + np.array(BACKDROP, np.float32) * (1 - px[..., 3:])
+            px[..., 3] = 1
+            sheet[y0:y0 + h, i * w:(i + 1) * w] = px
             bpy.data.images.remove(img)
     img = bpy.data.images.new("clip_sheet", w * cols, h * len(tiles))
     img.pixels.foreach_set(sheet.ravel())

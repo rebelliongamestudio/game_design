@@ -59,7 +59,7 @@ func test_every_answer_to_the_dukes_offer_writes_the_page() -> void:
 				"and the player is told where it lies")
 
 
-func test_the_page_holds_every_line_and_the_month_it_is_read() -> void:
+func test_the_page_holds_every_line_and_the_day_it_is_read() -> void:
 	__give()
 	var page := __page()
 	assert_eq(page.keys(), ["treasury", "grain", "unrest", "peasant_contentment", "due"])
@@ -68,7 +68,7 @@ func test_the_page_holds_every_line_and_the_month_it_is_read() -> void:
 	assert_string_contains(page["grain"], "39,600")
 	assert_string_contains(page["unrest"], "25")
 	assert_string_contains(page["peasant_contentment"], "45")
-	assert_eq(page["due"], Words.text(data, s, Calendar.month(11)))
+	assert_eq(page["due"], Words.text(data, s, Calendar.date(11, 1)))
 
 
 func test_the_page_tells_the_realm_as_it_stands() -> void:
