@@ -66,7 +66,10 @@ func params_of(code: String, state: GameState) -> Dictionary:
 		"KING_MOVE":
 			if chance(0.5) and battle >= 0: at = Units.at_m(repo, state, unit)
 			return {"x_m": at.x, "y_m": at.y}
-		"KING_FOLLOW", "SUPPLY_POINT_CLEAR": return {"regiment": unit}
+		"KING_FOLLOW", "SUPPLY_POINT_CLEAR", CampOrders.PITCH: return {"regiment": unit}
+		CampOrders.STRIKE, CampOrders.DRILL:
+			var encamped := state.regiments.keys().filter(func(c: String) -> bool: return CampSystem.lives_in(state.regiments[c]))
+			return {"regiment": of(encamped, unit)}
 		"KING_SAFE_DEPARTURE":
 			var beside := state.battles.filter(func(b: Battle) -> bool: return KingSystem.present(repo, state, b.id))
 			var near: Battle = of(beside, null)

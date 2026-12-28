@@ -9,6 +9,10 @@ const GROUND := {"road": "courier.ground.road", "trail": "courier.ground.trail",
 ## A courier's kind, by its code: the key of its word.
 const KINDS := {"ordinary": "courier.kind.ordinary", "secret": "courier.kind.secret"}
 
+## An order that is no more than its name, by its action: the key of its words.
+const PLAIN := {"ARMY_SEAT": "courier.order.seat", CampOrders.PITCH: "courier.order.camp",
+	CampOrders.STRIKE: "courier.order.camp_strike"}
+
 
 ## A courier's title, a message: where he rides and for what.
 static func title(repo: DataRepository, state: GameState, id: int) -> Dictionary:
@@ -78,7 +82,7 @@ static func __order_words(repo: DataRepository, state: GameState, c: Courier, or
 		return Msg.make("courier.order.summons")
 	if order is CourierOrder.Decree:   # "Decree: <law> → <value>"
 		return Msg.make("courier.decree", {"law_label": order.law, "value_word": order.value})
-	return Msg.make("courier.order.seat" if order.action_code == "ARMY_SEAT" else "courier.order.stand")
+	return Msg.make(String(PLAIN.get(order.action_code, "courier.order.stand")))
 
 
 ## "Rain ×0.85", or just "Clear": the province and manor cards say what the

@@ -159,6 +159,14 @@ static func attack_ended(repo: DataRepository, state: GameState, said: Dictionar
 	return letter
 
 
+## A regiment's letter that it could make no camp where it came to stand, and why.
+static func no_camp(repo: DataRepository, state: GameState, unpitched: CampSystem.Unpitched) -> Missive:
+	var letter := receipt(repo, state, unpitched.regiment, [unpitched.why])
+	letter.title = Msg.make("letter.title.no_camp", {"regiment": unpitched.regiment})
+	letter.facts[0].label = Msg.make("letter.label.report")
+	return letter
+
+
 ## A receipt's line for one order carried out: what the column now does.
 static func order_said(repo: DataRepository, state: GameState, order: CourierOrder) -> Dictionary:
 	match order.action_code:
@@ -169,6 +177,10 @@ static func order_said(repo: DataRepository, state: GameState, order: CourierOrd
 			return Msg.make("letter.order.march")
 		"ARMY_SEAT":
 			return Msg.make("letter.order.seat")
+		CampOrders.PITCH:
+			return Msg.make("letter.order.camp")
+		CampOrders.STRIKE:
+			return Msg.make("letter.order.camp_strike")
 		"ARMY_STANCE":
 			var stance := order as CourierOrder.Stance
 			var label: Variant = BattleSystem.stance_label(repo, stance.stance)

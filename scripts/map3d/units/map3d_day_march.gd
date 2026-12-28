@@ -37,6 +37,7 @@ static func of(repo: DataRepository, state: GameState, code: String, meta: Dicti
 		way.append(Map3DGeometry.pack_to_world(meta, MapCoords.metres_to_pack(repo, p)))
 	var out := Map3DDayMarch.new(start, way[way.size() - 1], share, way.slice(0, way.size() - 1))
 	out.ends = lerpf(share, 1.0, walked.share)
+	out.starts = minf(maxf(share, walked.starts), out.ends)
 	return out
 
 

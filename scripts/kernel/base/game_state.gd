@@ -988,12 +988,14 @@ func __mark_the_held() -> void:
 			who.flags.append(Character.LEFT_COURT)
 
 
-## The saved rows of a table of regiments without the keys of the retired figure model.
+## The saved rows of a table of regiments without the retired keys: the figure model's, and the
+## count of days by which a regiment had a camp before it had one of its own (Regiment.Camp).
 static func __without_bodies(rows: Dictionary) -> Dictionary:
 	for entry: Variant in rows.values():
 		if entry is Dictionary:
 			entry.erase("body_groups")
 			entry.erase("body_reconciliation")
+			entry.erase("hold_days")
 	return rows
 
 

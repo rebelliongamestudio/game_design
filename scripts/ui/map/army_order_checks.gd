@@ -269,3 +269,26 @@ static func gold_of_sends(session: Session, sends: Array) -> int:
 		for req: ActionRequest in reqs:
 			gold += int(OrderCost.gold_of(session.kernel.data, req.action_code))
 	return gold
+
+
+## A menu's row for one order to several units, {label, tip, off, requests}: its words with the `gold`
+## it takes from the treasury, what it does or why it is off, and one request for each unit that can obey.
+## `judged`: {request, why} of each unit.
+static func send_row(session: Session, label: Dictionary, hint: Dictionary, judged: Array, gold: int) -> Dictionary:
+	var able := __able(judged)
+	var data := session.kernel.data
+	var state := session.kernel.state
+	return {"label": Words.text(data, state, label if gold == 0 else Msg.make("order.foe.with_cost", {"order": label, "gold": gold})),
+		"tip": Words.text(data, state, hint if not able.is_empty() else judged[0]["why"]),
+		"off": able.is_empty(), "requests": able.map(func(j: Dictionary) -> ActionRequest: return j["request"])}
+
+
+## What is priced of `judged`: the requests of those that can obey, or of all where none can.
+static func sends_of(judged: Array) -> Array:
+	var able := __able(judged)
+	return (judged if able.is_empty() else able).filter(func(j: Dictionary) -> bool: return j["request"] != null) \
+		.map(func(j: Dictionary) -> Array: return [j["request"]])
+
+
+static func __able(judged: Array) -> Array:
+	return judged.filter(func(j: Dictionary) -> bool: return Msg.is_ok(j["why"]))

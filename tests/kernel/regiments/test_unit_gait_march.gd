@@ -236,7 +236,7 @@ func test_packing_is_not_shortened() -> void:
 	var f := _context_fixture("withdrawal")
 	var entry := Regiment.edit_of(f.state, f.code)
 	entry.tie.disengaging = 1
-	entry.camp_state = _camp({"phase": CampSystem.PACKING, "move_not_before_day": f.state.absolute_day() + 1})
+	entry.camp_state = _camp({"phase": CampSystem.PACKING, "build_progress": CampSystem.WHOLE})
 	_begin(f)
 	_substeps(f.repo, f.state, 0, 10)
 	assert_eq(_walked(f), 0)
@@ -416,7 +416,7 @@ func test_key_point_cannot_shorten_packing_or_start_an_undelivered_march() -> vo
 		var f := _key_point_fixture()
 		var entry := Regiment.edit_of(f.state, f.code)
 		if packing:
-			entry.camp_state = _camp({"phase": CampSystem.PACKING, "move_not_before_day": f.state.absolute_day() + 1})
+			entry.camp_state = _camp({"phase": CampSystem.PACKING, "build_progress": CampSystem.WHOLE})
 		else:
 			entry.order = ArmySystem.ORDER_GARRISON
 		_begin(f)

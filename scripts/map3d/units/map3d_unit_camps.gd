@@ -1,7 +1,7 @@
 class_name Map3DUnitCamps
 extends RefCounted
 ## Snapshot-only camp presentation. Facilities stay at the saved site, stand
-## plumb on their own ground and dismantle through the saved packing day. The first camp of a view
+## plumb on their own ground, and go up and come down with what the saved camp says stands. The first camp of a view
 ## has its ground worked out on a worker thread (Map3DCampGround) and is pitched once that is there.
 
 const FACILITIES := ["CommandTent", "TentA", "TentB", "SupplyCart", "Stores", "Watch"]
@@ -18,18 +18,18 @@ static func asset_key(phase: String) -> String:
 	return phase if phase in ["building", "camped", "packing"] else ""
 
 
-## Share of facilities still standing; packing never consults battle state.
-static func progress(camp: Map3DSnapshot.Camp, day: int, share: float, build_days: int) -> float:
-	var built := clampf(float(camp.stands.build_progress) / 1000.0, 0.0, 1.0)
+## The share of the facilities that stands at the day's `share`: a camp goes up, and comes down, from the
+## day's start on, a whole one in `work_days`; one that was told to only today begins tomorrow.
+static func progress(camp: Map3DSnapshot.Camp, day: int, share: float, work_days: float) -> float:
+	var stands := clampf(float(camp.stands.build_progress) / CampSystem.WHOLE, 0.0, 1.0)
+	var worked := share / maxf(work_days, 0.001) if camp.stands.last_updated_day < day else 0.0
 	match asset_key(camp.stands.phase):
 		"camped":
 			return 1.0
 		"building":
-			return minf(1.0, built + (0.0 if camp.under_attack else share / maxi(build_days, 1)))
+			return minf(1.0, stands + (0.0 if camp.under_attack else worked))
 		"packing":
-			var start := camp.stands.pack_start_day if camp.stands.pack_start_day >= 0 else day
-			var end := camp.stands.move_not_before_day if camp.stands.move_not_before_day >= 0 else start + 1
-			return built * (1.0 - clampf((float(day - start) + share) / maxi(end - start, 1), 0.0, 1.0))
+			return maxf(0.0, stands - worked)
 	return 0.0
 
 
@@ -89,7 +89,7 @@ func sync(layer: Node3D, ctx: Map3DContext, game: Map3DGameView, road_step: floa
 		node.set_meta("layout_key", layout_key)
 	var share := 1.0 if _snapshot.day_committed else maxf(game.share_of(_snapshot.absolute_day), 0.0)
 	var standing := progress(camped, _snapshot.absolute_day, share,
-		int(ctx.repo.bal("army_camp_build_days")))
+		ctx.repo.bal("army_camp_work_days"))
 	var facilities: Array = node.get_meta("facilities", [])
 	for i: int in facilities.size():
 		var f: Dictionary = facilities[i]

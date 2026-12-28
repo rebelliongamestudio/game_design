@@ -34,8 +34,7 @@ func _seed_hold_line() -> void:
 		e.camp_town = ""
 		var camp := Regiment.Camp.new()
 		camp.read({"phase": phase, "idle_days": 3, "build_progress": 1000 if phase != "building" else 0,
-			"pack_start_day": st.absolute_day(), "move_not_before_day": st.absolute_day() + 1,
-			"last_updated_day": st.absolute_day(), "site": {"x_m": metres.x, "y_m": metres.y}})
+			"last_updated_day": st.absolute_day() - 1, "site": {"x_m": metres.x, "y_m": metres.y}})
 		e.camp_state = camp
 		st.king_state = King.from_dict({"x_m": king_at.x, "y_m": king_at.y, "route": [], "follow_code": "",
 			"travel_state": "stationary", "last_advanced_day": st.absolute_day() - 1}))

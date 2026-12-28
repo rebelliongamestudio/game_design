@@ -193,7 +193,7 @@ func test_a_standing_regiment_reads_the_town_that_tops_it_up() -> void:
 
 ## The Order row: only the unit
 ## on a town's seat is its garrison; a unit camped round the town reads as
-## camped by it, one halted in the open as encamped in the field.
+## camped by it, one halted in the open as halted there or by the state of its camp.
 func test_the_order_row_tells_the_seat_from_the_camp_and_the_field() -> void:
 	var seated := ""
 	var camped := ""
@@ -214,7 +214,13 @@ func test_the_order_row_tells_the_seat_from_the_camp_and_the_field() -> void:
 	code = camped
 	assert_eq(_rows("march")["Order"], "Camped by the town")
 	Regiment.edit_of(state, camped).camp_town = ""   # settled in the open
-	assert_eq(_rows("march")["Order"], "Encamped in the field")
+	assert_eq(_rows("march")["Order"], "Halted in the field")
+	var camp := Regiment.edit_of(state, camped).camp_part()
+	camp.site = Regiment.Site.new(state.regiments[camped].at())
+	camp.build_progress = 400
+	for phase: String in WarFolio.CAMP_WORDS:
+		camp.phase = phase
+		assert_eq(_rows("march")["Order"], _said(WarFolio.order_word(WarFolio.CAMP_WORDS[phase])))
 
 
 func test_matchups_are_named_per_arm() -> void:
@@ -247,7 +253,7 @@ func test_the_readiness_row_gives_its_four_parts_and_hides_training() -> void:
 
 
 func test_every_order_has_a_word() -> void:
-	for order: String in [ArmySystem.ORDER_MARCH, ArmySystem.ORDER_GARRISON, ArmySystem.ORDER_STANDBY, "camp", "camped"]:
+	for order: String in [ArmySystem.ORDER_MARCH, ArmySystem.ORDER_GARRISON, ArmySystem.ORDER_STANDBY, "afield", "camped"] + WarFolio.CAMP_WORDS.values():
 		var key := "army.order." + order
 		assert_ne(String(TranslationServer.translate(key)), key, "the table words " + key)
 	assert_eq(WarFolio.order_word(ArmySystem.ORDER_GARRISON), Msg.make("army.order.garrison"))

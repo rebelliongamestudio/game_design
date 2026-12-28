@@ -36,11 +36,20 @@ static func pupils(repo: DataRepository, state: GameState) -> Array[String]:
 		return (state.regiments[code] as Regiment).training < most and not HouseLevies.engaged(repo, state, code))
 
 
-## What a drill costs today, in whole gold: drill_gold_per_1000 for the men of its pupils, rounded up to
+## What a drill costs today, in whole gold: drill_gold_per_1000 for the men who drill, rounded up to
 ## a full 10.
-@warning_ignore("integer_division")  # whole gold
 static func price(repo: DataRepository, state: GameState) -> int:
-	var milli := __men(repo, state, pupils(repo, state)) * int(repo.bal("drill_gold_per_1000"))
+	return __price(repo, state, pupils(repo, state))
+
+
+## The same for one regiment alone in its camp (CampOrders).
+static func price_of(repo: DataRepository, state: GameState, code: String) -> int:
+	return __price(repo, state, [code])
+
+
+@warning_ignore("integer_division")  # whole gold
+static func __price(repo: DataRepository, state: GameState, codes: Array[String]) -> int:
+	var milli := __men(repo, state, codes) * int(repo.bal("drill_gold_per_1000"))
 	return (milli + 9999) / 10000 * 10
 
 
@@ -51,7 +60,31 @@ static func refusal(repo: DataRepository, state: GameState) -> Dictionary:
 
 ## One drill: each pupil gains drill_training, up to drill_training_most.
 static func drill(repo: DataRepository, state: GameState, why: Variant) -> Change.OfMetric:
-	return __move(repo, state, pupils(repo, state), int(repo.bal("drill_training")), int(repo.bal("drill_training_most")), why)
+	return __drill(repo, state, pupils(repo, state), why)
+
+
+## The drill of one regiment alone in its camp: the same gain, up to the same most.
+static func drill_one(repo: DataRepository, state: GameState, code: String, why: Variant) -> Change.OfMetric:
+	return __drill(repo, state, [code], why)
+
+
+static func __drill(repo: DataRepository, state: GameState, codes: Array[String], why: Variant) -> Change.OfMetric:
+	return __move(repo, state, codes, int(repo.bal("drill_training")), int(repo.bal("drill_training_most")), why)
+
+
+## The day of those who live in a camp (CampSystem.finish_day), the enemy's too: a point for every
+## army_camp_training_days full days in it, up to drill_training_most.
+static func camp_day(repo: DataRepository, state: GameState) -> void:
+	var needs := maxi(1, int(repo.bal("army_camp_training_days")))
+	for table: Dictionary in [state.regiments, state.foes]:
+		for code: String in table:
+			var seen: Regiment = table[code]
+			if not CampSystem.lives_in(seen) or seen.camp_state.idle_days < needs:
+				continue
+			var entry := Regiment.edit_of(state, code)
+			entry.camp_state.idle_days = 0
+			if entry.training < int(repo.bal("drill_training_most")):
+				entry.training += 1
 
 
 ## An answer of the king's that trains his men or lets them go slack: every regiment under his orders

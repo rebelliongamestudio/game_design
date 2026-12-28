@@ -214,8 +214,7 @@ static func fall_back(repo: DataRepository, state: GameState, code: String, b: B
 		if stuck != null:
 			stuck.tie.withdrawal_reason = Msg.make("battle.reason.no_safe_destination")
 		return false
-	CampSystem.ensure_legacy(repo, state, code)
-	CampSystem.request_departure(state, code, state.absolute_day(), true)
+	CampSystem.request_departure(state, code, true)
 	ArmyRoute.aim_entry(repo, Regiment.edit_of(state, code), best_m, ArmyRoute.is_naval(repo, state, code), BattleWayRound.waypoints(repo, state, b, code, best_m))
 	BattleMarch.gave_up(state, code, bound)
 	if not Units.is_foe(state, code) and CampSystem.can_march(state, code, state.absolute_day()):

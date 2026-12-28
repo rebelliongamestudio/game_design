@@ -34,7 +34,7 @@
 | Left-click | select, and open its card: a province, a town, a regiment, a courier, the king, a landmark. From far out regiments are symbols; a click on a stack of them fans it out |
 | Left-drag | select every regiment of yours in the box; with **Shift**, add them |
 | Shift + click | add or remove one regiment |
-| Right-click | a regiment: its orders, and the drill of the whole army; the ground: send a spy there, with the days and the fee |
+| Right-click | a regiment: its orders, its camp in the field (make one, train in it, take it down), and the drill of the whole army; the ground: send a spy there, with the days and the fee |
 | **Esc** | step back: give up an order you are aiming, fold an open stack, let the regiments you chose go; with nothing to give up, the menu |
 
 - A card's **Ask the Council** puts a question about it in the order box; you send it.
