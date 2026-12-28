@@ -144,8 +144,8 @@ static func __past(row: ConcernRule, value: float, speaks_at: float) -> bool:
 	return value < speaks_at if row.below else value > speaks_at
 
 
-## The Steward's warning (ECONOMY_SYSTEM.md §8 step 1): at what a month leaves the
-## treasury (`a_month`, its income less the men's pay), it is
+## The Steward's warning (docs/design/economy/empty_treasury.md, "The steps", step 1): at what a month leaves
+## the treasury (`a_month`, its income less the men's pay), it is
 ## empty within steward_treasury_warn_months. `value` is the months it lasts
 ## (at least 1), `day` the end of the month it runs dry (a date); the sooner,
 ## the more severe. [] when the income covers the pay or it lasts longer.

@@ -2,7 +2,7 @@ extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")
 ## Explicit opt-in: the houses of the realm over 36 months with no order given
-## (docs/design/ECONOMY_SYSTEM.md §12), the days played as
+## (docs/design/economy/README.md, "What the balance keeps"), the days played as
 ## tools/balance/chapter0_numbers.gd plays them.
 
 const MONTHS := 36

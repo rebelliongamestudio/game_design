@@ -1,6 +1,6 @@
 class_name CrownLoans
 extends RefCounted
-## The crown's loans (docs/design/ECONOMY_SYSTEM.md §6.1): GameState.loans, the
+## The crown's loans (docs/design/economy/credit_and_diplomacy.md, "Loans"): GameState.loans, the
 ## only writer of it. A lender is named by one string: a house of the realm by
 ## its family, "guilds", or a foreign kingdom's code. A loan is answered at
 ## once. Its record is a CrownLoan, on a CrownLoan.Security.
@@ -316,7 +316,7 @@ static func owed_total(state: GameState) -> int:
 		sum += loan.owed()
 	return sum
 
-## The month's loans (§6.1, §8 step 5), settled after the crown's dues are in
+## The month's loans ("Default"), settled after the crown's dues are in
 ## and before the ministers are paid, in id order:
 ## - two months and one month before its term, the lender writes
 ##   (RealmLetters.loan_due), once each;

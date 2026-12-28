@@ -1,8 +1,8 @@
 class_name ForeignCourts
 extends RefCounted
-## Each foreign realm's standing toward the crown (docs/design/ECONOMY_SYSTEM.md
-## §7): how it moves, what gifts and tribute do to it, and what a realm does by it.
-## GameState.realms holds a ForeignRealm for each kingdom but the player's.
+## Each foreign realm's standing toward the crown (docs/design/economy/credit_and_diplomacy.md, "Standing"):
+## how it moves, what gifts and tribute do to it, and what a realm does by it. GameState.realms holds a
+## ForeignRealm for each kingdom but the player's.
 
 ## The own realm's stance code (no diplomacy row names it).
 const OUR_REALM := "ours"
@@ -60,7 +60,7 @@ static func locked(repo: DataRepository, state: GameState, kingdom: String) -> b
 	return state.absolute_day() < host_day + int(repo.bal("standing_lock_days")) \
 		or not __at_arms(repo, state, kingdom).is_empty()
 
-## The day's war (§7): a foreign realm at arms with the crown (__at_arms) falls to
+## The day's war: a foreign realm at arms with the crown (__at_arms) falls to
 ## standing_host_cross on the first such day (no lock running),
 ## and every such day restarts its lock: host_day is today.
 static func step_day(repo: DataRepository, state: GameState) -> void:
@@ -174,8 +174,8 @@ static func tribute_refusal(_repo: DataRepository, state: GameState, kingdom: St
 static func set_tribute(_repo: DataRepository, state: GameState, kingdom: String, gold: int, months: int) -> void:
 	ForeignRealm.edit_of(state, kingdom).tribute = null if gold <= 0 else ForeignRealm.Tribute.new(gold, months)
 
-## The month's tribute (§8: the last payment of the month, after the men's
-## pay): the treasury pays what it holds of it, never below zero, into the
+## The month's tribute (docs/design/economy/empty_treasury.md, "Who is paid first": the last payment of the
+## month, after the men's pay): the treasury pays what it holds of it, never below zero, into the
 ## realm's treasury. Paid in full, the tribute_row grows and keeps the tick,
 ## the standing rises by tribute_standing and legitimacy moves by
 ## tribute_legitimacy; short, or with no tribute set, the row breaks, and a
@@ -288,7 +288,7 @@ static func __realm_of_host(repo: DataRepository, state: GameState, host_code: S
 	var codes := HostMind.regiments_of(state, host_code)
 	return "" if codes.is_empty() else ArmySystem.realm_of(repo, String(codes[0]), state)
 
-## A plot (§7): a Rival or Enemy realm whose treasury holds more than
+## A plot ("Plots"): a Rival or Enemy realm whose treasury holds more than
 ## plot_spare_months of its month_income pays plot_permille of the excess,
 ## floored, to the house of the realm with the lowest regard (ties to the lower
 ## family name), its memory moved by plot_memory (HouseContract.paid_by_plot).

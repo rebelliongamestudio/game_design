@@ -1,5 +1,6 @@
 extends GutTest
-## HouseWayHome (ECONOMY_SYSTEM.md §5.2): a house's regiment that an enemy stops on its way home.
+## HouseWayHome (docs/design/economy/house_men.md, "The way home"): a house's regiment that an enemy stops on
+## its way home.
 
 const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")

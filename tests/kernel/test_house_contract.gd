@@ -1,5 +1,5 @@
 extends GutTest
-## HouseContract (ECONOMY_SYSTEM.md §4): the record of each house of the
+## HouseContract (docs/design/economy/houses_and_purses.md): the record of each house of the
 ## realm, its seed and its regard of the crown.
 
 const SuiteData := preload("res://tests/suite_data.gd")

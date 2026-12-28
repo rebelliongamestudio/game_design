@@ -229,7 +229,7 @@ func test_the_tick_takes_the_tolls() -> void:
 	assert_eq(found, tolls)
 
 ## The month's income the Steward weighs the pay against counts the tolls: the
-## dues, less the salaries, and every toll of the month (ECONOMY_SYSTEM.md §8).
+## dues, less the salaries, and every toll of the month (docs/design/economy/empty_treasury.md, "The steps").
 func test_the_stewards_income_counts_the_tolls() -> void:
 	HouseContract.ensure(data, s)
 	var crown := RealmEconomy.purses(data, s).crown

@@ -116,7 +116,7 @@ class Land extends FactCard:
 		return known == "full"
 
 
-## A manor's card (MANOR_SYSTEM.md §3).
+## A manor's card (docs/design/economy/manors.md, "The manor's card").
 class Manor extends Land:
 	var cell := -1
 	var estate := ""              ## "<focus>_<tier>", for its painting (CardArt); "" for none

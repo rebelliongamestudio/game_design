@@ -1,11 +1,10 @@
 class_name ArmyPay
 extends RefCounted
-## Soldiers' pay by the day and by who pays it (docs/design/ECONOMY_SYSTEM.md
-## §5.5, §8). Each living regiment and fleet of the player's realm counts its days
-## in `pay_days: {crown_home, crown_field, house_home, house_field}` on its
-## record in GameState.regiments; the month's end pays them and clears the
-## count. What the crown cannot pay stays on the regiment as `owed` (whole
-## gold) with `owed_months`, the months in a row it went short.
+## Soldiers' pay by the day and by who pays it (docs/design/economy/house_men.md, "Pay",
+## docs/design/economy/empty_treasury.md, "The steps"). Each living regiment and fleet of the player's realm
+## counts its days in `pay_days: {crown_home, crown_field, house_home, house_field}` on its record in
+## GameState.regiments; the month's end pays them and clears the count. What the crown cannot pay stays on
+## the regiment as `owed` (whole gold) with `owed_months`, the months in a row it went short.
 
 ## One whole gold in the units of `exact`: milli-gold x permille x days a month.
 const DIVISOR := Calendar.DAYS_PER_TICK * 1000 * 1000
@@ -106,7 +105,7 @@ static func settle_month(repo: DataRepository, state: GameState) -> Paid:
 	PersonnelReceipt.file(state, event_id, {"kind": "military_wages", "tick": state.tick})
 	return paid
 
-## The month's arrears (ECONOMY_SYSTEM.md §8 steps 2 and 4), after
+## The month's arrears (docs/design/economy/empty_treasury.md, "The steps", steps 2 and 4), after
 ## settle_month, once a month: while the crown owes any regiment, the marshal's
 ## letter (RegimentLetters.pay_missed) gives what is owed, how many regiments,
 ## and, when a serving house regiment is owed and has not yet gone, the day the
@@ -140,7 +139,7 @@ static func settle_arrears(repo: DataRepository, state: GameState) -> void:
 	unpaid_leave(repo, state)
 
 ## The houses take home their serving regiments the crown has owed pay for
-## army_unpaid_leave_months or more (ECONOMY_SYSTEM.md §8 step 4), by the
+## army_unpaid_leave_months or more (docs/design/economy/empty_treasury.md, "The steps", step 4), by the
 ## king's own HouseLevies.send_home with no thanks for an early return. One in
 ## a battle or a besieged town stays until that is over: this runs at the
 ## month's end and every day, so it goes the first day it is free. Each house

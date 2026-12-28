@@ -186,7 +186,7 @@ func test_a_house_buys_back_only_what_it_can_pay() -> void:
 	sys.execute(sell, s)
 	assert_eq(s.houses[buyer].purse, 0)
 
-# ---- a house keeps the land its soldiers stand on (ECONOMY_SYSTEM.md §5.1) ----
+# ---- a house keeps the land its soldiers stand on (docs/design/economy/manors.md, "Buying land") ----
 
 ## A province of the realm with an odd number of manors (three or more) whose
 ## own house has a record: the house holds one more than the crown, so one more

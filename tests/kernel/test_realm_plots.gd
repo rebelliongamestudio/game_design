@@ -1,5 +1,5 @@
 extends GutTest
-## Plots (ECONOMY_SYSTEM.md §7): a Rival or Enemy realm with money to spare
+## Plots (docs/design/economy/credit_and_diplomacy.md, "Plots"): a Rival or Enemy realm with money to spare
 ## pays the house with the lowest regard in ForeignCourts.settle_month, and a
 ## spymaster of skill finds who paid and who was paid.
 

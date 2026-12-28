@@ -235,7 +235,7 @@ static func province_card(repo: DataRepository, state: GameState, code: String) 
 		card.treasury += t.treasury
 	for i in mini(towns.size(), int(repo.bal("province_card_max_towns"))):
 		names.append(towns[i].label)
-	# Who holds the province's manors (MANOR_SYSTEM.md §4) — the crown's
+	# Who holds the province's manors (docs/design/economy/manors.md, "The manor's card") — the crown's
 	# own land is known in this detail; abroad it is not.
 	card.say("manors", holdings_text(repo, state, code))
 	var controller := MapManors.controller_of(repo, state, code)
@@ -291,7 +291,7 @@ static func __say_troubles(card: FactCard.Land, repo: DataRepository, state: Gam
 		card.say("changed_hands", Msg.make("card.changed_hands_province",
 			{"kingdom_from": moved.from, "kingdom_to": moved.to, "tick": moved.tick, "reason": moved.reason}))
 
-## The manor card (MANOR_SYSTEM.md §3): its facts, the same as icons with the
+## The manor card (docs/design/economy/manors.md, "The manor's card"): its facts, the same as icons with the
 ## whole in the tooltip (what the card shows), its slots, what it makes a
 ## month, and the orders the crown could give for it, each with ActionSystem's
 ## own reason when it cannot, so the column's buttons say why they are dim.
@@ -703,7 +703,7 @@ static func __reason_of(entry: Change.Entry) -> Variant:
 	return Msg.make("dev.unknown_to_the_king", {"said": entry.reason}) if DevMode.on else Msg.make("house.reason.unknown")
 
 
-## A house's page (docs/design/ECONOMY_SYSTEM.md §9): who speaks for it, its
+## A house's page (docs/design/economy/houses_and_purses.md, "The house's page"): who speaks for it, its
 ## regard of the crown and what makes it up, its purse as far as it is known
 ## (HouseContract.purse_known), its dues a month and what it owes, both exact;
 ## its men, exact (__say_men); what the crown owes it on its loans and,

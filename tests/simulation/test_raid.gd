@@ -1,8 +1,8 @@
 extends SessionTest
 ## Explicit opt-in: the foray of the prologue's first summer (beria, seed 48)
 ## played through the session as the game plays it, against the houses' men
-## (docs/design/ECONOMY_SYSTEM.md §5.2-5.3, PROLOGUE_ACTS.md §3.5). The king's
-## own regiments stand far from the western march, and a house's men are his
+## (docs/design/economy/house_men.md, "Defending their own land" and "The summons", PROLOGUE_ACTS.md §3.5).
+## The king's own regiments stand far from the western march, and a house's men are his
 ## only once summoned. Left alone, the march's houses meet the foray
 ## themselves; the border rumour's SUMMON brings the march's house's men to the
 ## king's hand in time to beat it.

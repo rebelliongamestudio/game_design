@@ -295,7 +295,7 @@ func _px_length(route: PackedVector2Array) -> float:
 		total += route[i - 1].distance_to(route[i])
 	return total
 
-## --- A house's men at home eat its stock (ECONOMY_SYSTEM.md §5.2) ---
+## --- A house's men at home eat its stock (docs/design/economy/house_men.md, "At home") ---
 
 ## A Harrow regiment camped by its town with nothing in hand, every other
 ## regiment topped up first, so only it draws on the next day_step.

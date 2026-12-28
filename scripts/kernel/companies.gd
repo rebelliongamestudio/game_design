@@ -1,10 +1,10 @@
 class_name Companies
 extends RefCounted
-## Soldiers for hire (docs/design/ECONOMY_SYSTEM.md §5.6): a company of data/army/companies.csv is paid
-## for, comes to the capital, serves as the crown's own men at its own rate of pay, and leaves when the
-## king sends it away or leaves it unpaid. It takes no people, arms or stores from the realm: its men
-## come from another realm's provinces. One at a time. GameState.companies keeps the service, Unit.company
-## says which regiment is one.
+## Soldiers for hire (docs/design/economy/house_men.md, "Soldiers for hire"): a company of
+## data/army/companies.csv is paid for, comes to the capital, serves as the crown's own men at its own rate
+## of pay, and leaves when the king sends it away or leaves it unpaid. It takes no people, arms or stores
+## from the realm: its men come from another realm's provinces. One at a time. GameState.companies keeps the
+## service, Unit.company says which regiment is one.
 
 const HIRE := "MERCENARY_HIRE"
 const DISMISS := "MERCENARY_DISMISS"
@@ -197,7 +197,8 @@ static func __arrive(repo: DataRepository, state: GameState, company: String) ->
 	var entry := ArmySystem.starting_state(repo, row, state)
 	entry.training = rule.training
 	entry.morale = rule.morale
-	# the crown's own and nobody's levy, as a regiment it recruited is (ECONOMY_SYSTEM.md §5.1)
+	# the crown's own and nobody's levy, as a regiment it recruited is (docs/design/economy/house_men.md,
+	# "Whose a regiment is")
 	entry.house_service.house = MapManors.crown(state)
 	entry.house_service.crown_raised = true
 	entry.house_service.free_days = int(repo.bal("house_free_days"))

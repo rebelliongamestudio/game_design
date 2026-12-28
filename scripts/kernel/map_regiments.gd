@@ -187,8 +187,8 @@ static func army_card(repo: DataRepository, code: String, state: GameState = nul
 	return card
 
 
-## Whose a land regiment of the player's realm is (ECONOMY_SYSTEM.md §5.1), the
-## first of its stats: the crown's own, or a house's, which leads to the house's
+## Whose a land regiment of the player's realm is (docs/design/economy/house_men.md, "Whose a regiment is"),
+## the first of its stats: the crown's own, or a house's, which leads to the house's
 ## page and brings the summons of this regiment. Nothing for any other regiment.
 static func __say_house(card: FactCard.Army, repo: DataRepository, state: GameState) -> void:
 	var code := card.code

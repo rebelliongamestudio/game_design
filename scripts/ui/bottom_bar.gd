@@ -19,7 +19,7 @@ const TABS := ["HEIGHTS", "MANORS",
 	"CHRONICLE", "FAMILIES", "LAWS", "LEARNING", "RELIGION", "BOOKS", "MISSIVE", "WAR ROOM", "LEDGER"]
 ## Tabs that stay lit while their view is on rather than opening an overlay
 ## (the regiments are always on the map, so they have none): HEIGHTS the
-## height ramp over the land, MANORS its theme (MANOR_SYSTEM.md §6: house
+## height ramp over the land, MANORS its theme (docs/design/economy/manors.md, "The MANORS view": house
 ## colours and the output badges),
 ## exclusive with HEIGHTS — GameShell keeps them so.
 const TOGGLES := ["HEIGHTS", "MANORS"]

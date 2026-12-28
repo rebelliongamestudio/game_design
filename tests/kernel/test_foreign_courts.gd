@@ -1,6 +1,6 @@
 extends GutTest
-## ForeignCourts (ECONOMY_SYSTEM.md §7): each foreign realm's standing toward
-## the crown, the band it shows, and ForeignCourts.stance_of reading it.
+## ForeignCourts (docs/design/economy/credit_and_diplomacy.md, "Standing"): each foreign realm's standing
+## toward the crown, the band it shows, and ForeignCourts.stance_of reading it.
 
 const SuiteData := preload("res://tests/suite_data.gd")
 

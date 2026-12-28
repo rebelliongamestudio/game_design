@@ -1,7 +1,7 @@
 class_name ManorPrice
 extends RefCounted
 ## Whether the crown may buy a manor and into which province, what it is worth, and what its house asks or
-## the crown gets for it (docs/design/MANOR_SYSTEM.md §5).
+## the crown gets for it (docs/design/economy/manors.md, "Price").
 
 
 ## How the crown may buy a manor (`purchase_of`), or why it may not.
@@ -76,7 +76,7 @@ static func purchase_of(repo: DataRepository, state: GameState, cell_id: int) ->
 
 
 ## What a manor is worth before anyone's feelings: people, output, buildings,
-## and the land — MANOR_SYSTEM.md §5. Every figure comes off the one integer
+## and the land — docs/design/economy/manors.md, "Price". Every figure comes off the one integer
 ## economy: whole people, and the units of goods the manor
 ## ships in a month as RealmEconomy has them cached — its chief good, its
 ## buildings' and its town's alike, which is what the ECONOMY column counts.

@@ -1,5 +1,5 @@
 extends GutTest
-## HouseSummons (ECONOMY_SYSTEM.md §5.3): the summons, the house's score and
+## HouseSummons (docs/design/economy/house_men.md, "The summons"): the summons, the house's score and
 ## its answer, and the HOUSE_SUMMON order riding to the house.
 
 const SuiteData := preload("res://tests/suite_data.gd")

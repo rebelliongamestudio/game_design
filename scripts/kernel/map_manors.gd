@@ -1,6 +1,6 @@
 class_name MapManors
 extends RefCounted
-## Manors as units (MANOR_SYSTEM.md): the land cells of
+## Manors as units (docs/design/economy/manors.md): the land cells of
 ## the pack, each with a name (political/manors.csv), a province, a HOUSE
 ## that holds it, a share of its province's people, buildings, rent, and a
 ## price. Kernel-pure and static, like MapOwnership, which it mirrors:

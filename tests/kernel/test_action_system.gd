@@ -72,7 +72,7 @@ func test_execute_applies_ideology_drift() -> void:
 	assert_string_contains(
 		Words.text(data, s, s.characters["char_chaplain"].opinion_log[-1].reason), "opposes, orthodoxy")
 
-## --- Manors (MANOR_SYSTEM.md §5) ------------------------------------------
+## --- Manors (docs/design/economy/manors.md) ------------------------------------------
 
 ## A manor in the crown's realm held by another house, and one the crown
 ## holds (its demesne), from the real pack.

@@ -1,6 +1,6 @@
 extends GutTest
-## HouseLevies (ECONOMY_SYSTEM.md §5.1, §5.4): whose a regiment is, and the
-## service and free days stored on its record.
+## HouseLevies (docs/design/economy/house_men.md, "Whose a regiment is" and "Service and the free days"):
+## whose a regiment is, and the service and free days stored on its record.
 
 const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")
@@ -111,7 +111,8 @@ func test_the_crown_taking_the_province_takes_its_regiment_at_the_months_end() -
 	assert_eq(int(s.regiments[code].house_service.free_days), 12, "its free days stay")
 
 ## The forty days are the regiment's for the year, whoever's it is: a province
-## that goes to the crown and back gives it no new ones (ECONOMY_SYSTEM.md §5.1).
+## that goes to the crown and back gives it no new ones (docs/design/economy/house_men.md,
+## "Whose a regiment is").
 func test_a_regiment_that_goes_to_the_crown_and_back_keeps_the_free_days_it_had_left() -> void:
 	var code := _harrow_regiment()
 	var province := Units.province_of(data, code, s)
@@ -253,7 +254,7 @@ func test_ensure_counts_a_captured_or_placeless_house_regiment_at_home() -> void
 	HouseLevies.ensure(data, s)
 	assert_eq(s.regiments[code].house_service.service.from_day, s.absolute_day(), "unless it marches")
 
-## The orders the king gives a regiment, each naming `code` (§5.2): the house
+## The orders the king gives a regiment, each naming `code` ("At home"): the house
 ## check runs before each order's own checks, so the rest of its params do not matter.
 func _orders_to(code: String) -> Array:
 	var out: Array = []
@@ -318,7 +319,7 @@ func test_a_house_regiment_at_home_stands_in_no_army_group() -> void:
 	Regiment.edit_of(s, code).house_service.service = Regiment.Service.new(s.absolute_day())
 	assert_true(ArmyGroups.eligible(data, s, code))
 
-## --- service, free days and sending home (§5.4) ---
+## --- service, free days and sending home ("Service and the free days") ---
 
 func _next_day() -> void:
 	s.day += 1
@@ -589,7 +590,7 @@ func test_a_revision_after_a_new_summons_leaves_the_released_unit_out() -> void:
 	assert_eq(s.army_tasks["AT90"].units[code].status, ArmyTask.Member.CANCELLED, "not pending again")
 	assert_eq(Array(s.army_tasks["AT90"].live_units()), [other])
 
-## --- A house's men at home defend its land (§5.2) ---
+## --- A house's men at home defend its land ("Defending their own land") ---
 
 ## Harrow's regiments that hold no seat, in regiments_of's order.
 func _harrow_free() -> Array:
@@ -900,7 +901,7 @@ func test_a_regiment_not_yet_come_raises_no_free_days_letter() -> void:
 	HouseLevies.step_day(data, s)
 	assert_true(_free_days_letters().is_empty())
 
-## --- summoned, before the king's first order (§5.2) ---
+## --- summoned, before the king's first order ("Defending their own land") ---
 
 ## Harrow's free regiments, summoned and come today, with a weaker foe on its
 ## land: [the regiments, the foe].

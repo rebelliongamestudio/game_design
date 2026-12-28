@@ -239,7 +239,7 @@ var remarks: Array[Change.Entry] = []
 var world: Dictionary = {}
 ## One line per ledger write, about the path; `to` where the field holds a word.
 var world_log: Array[Change.Entry] = []
-## Manors (MANOR_SYSTEM.md): cell id (as a String, for JSON) -> the family
+## Manors (docs/design/economy/manors.md): cell id (as a String, for JSON) -> the family
 ## holding it, ONLY for manors that changed hands — an absent manor still
 ## belongs to its province's house. Read through MapManors, never directly.
 var manor_owner: Dictionary = {}

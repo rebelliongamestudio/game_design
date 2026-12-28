@@ -80,7 +80,7 @@ func test_suggestions_carry_their_source() -> void:
 
 ## The Steward warns when the crown's month of pay, against the month's
 ## income, empties the treasury within steward_treasury_warn_months, with the
-## month's end it runs dry (ECONOMY_SYSTEM.md §8 step 1).
+## month's end it runs dry (docs/design/economy/empty_treasury.md, "The steps", step 1).
 func test_a_treasury_the_pay_empties_within_three_months_raises_the_steward() -> void:
 	var s := SuiteData.campaign(data, 42)
 	s.metrics["treasury"] = 1000.0

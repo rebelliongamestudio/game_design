@@ -604,7 +604,7 @@ func test_a_regiment_the_crown_recruits_in_a_houses_province_is_the_kings() -> v
 	assert_eq(HouseMen.house_of(repo, state, code), MapManors.crown(state))
 	assert_true(HouseMen.is_kings(repo, state, code))
 
-# ---- recruiting in a house's province (ECONOMY_SYSTEM.md §5.1) ----
+# ---- recruiting in a house's province (docs/design/economy/house_men.md, "Whose a regiment is") ----
 
 ## Points the request at a province of the realm that a house controls, with
 ## the assembly town the crown holds there; returns the house, "" when none.

@@ -2,8 +2,8 @@ extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")
 ## Explicit opt-in: the crown's credit and its standing abroad over the
-## campaign's first years (beria, seed 44; docs/design/ECONOMY_SYSTEM.md §12,
-## stage 3), each day played on a Kernel by its advance_day command. Every
+## campaign's first years (beria, seed 44; docs/design/economy/README.md, "What the balance keeps"),
+## each day played on a Kernel by its advance_day command. Every
 ## write goes through the kernel's queue: orders by try_execute, a test's own
 ## arrangement by the fixture command (docs/architecture/KERNEL_INTERFACE.md
 ## §2.2, §2.5).

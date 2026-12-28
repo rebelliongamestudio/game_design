@@ -428,7 +428,7 @@ func set_height_view(on: bool) -> void:
 func height_view() -> bool:
 	return _height_view
 
-## Turn the MANORS view on or off everywhere (MANOR_SYSTEM.md §6): the tab
+## Turn the MANORS view on or off everywhere (docs/design/economy/manors.md, "The MANORS view"): the tab
 ## lights up, the map colours every manor by the house that holds it, and
 ## the screen's LEFT column lists the manors (the Manor Master), with each
 ## working manor's output badge on the map (ECONOMY is folded in).

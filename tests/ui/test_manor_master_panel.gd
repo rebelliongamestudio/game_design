@@ -1,5 +1,5 @@
 extends SessionTest
-## The Manor Master (MANOR_SYSTEM.md §6): every manor in a sortable table in
+## The Manor Master (docs/design/economy/manors.md, "The MANORS view"): every manor in a sortable table in
 ## the LEFT column while the MANORS tab is lit; a row centres and rings the
 ## manor on the map, activating it opens the card.
 

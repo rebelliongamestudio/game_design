@@ -2,7 +2,7 @@ class_name ManorFocus
 extends RefCounted
 ## The chief good a manor works at: which focuses its land allows, its
 ## default, a change of focus and its ramp, and the rent, defence and output
-## that follow (docs/design/MANOR_SYSTEM.md).
+## that follow (docs/design/economy/manors.md, "The chief good").
 
 # ---- focus: the chief good a manor works at ---------------
 

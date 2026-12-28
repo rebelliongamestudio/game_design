@@ -1,7 +1,7 @@
 class_name ProvinceRoads
 extends RefCounted
-## The roads the king pays for, one to a province (MANOR_SYSTEM.md, "A province's road"). With its
-## road the crown's own manors of the province pay more tax (ManorEconomy.road_tax); what that comes
+## The roads the king pays for, one to a province (docs/design/economy/manors.md, "A province's road"). With
+## its road the crown's own manors of the province pay more tax (ManorEconomy.road_tax); what that comes
 ## to is worked out from the manors on each read. GameState.province_road says where there is one.
 
 const PROJECT := "road"

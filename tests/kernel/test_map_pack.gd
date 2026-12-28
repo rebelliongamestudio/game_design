@@ -142,7 +142,7 @@ func test_save_carries_the_map_id() -> void:
 	var round_tripped := GameState.from_dict(session.kernel.state.to_dict())
 	assert_eq(round_tripped.map_id, session.kernel.state.map_id, "and it survives the save")
 
-## The manor system (MANOR_SYSTEM.md §1): the pack names every land cell
+## The manor system (docs/design/economy/manors.md, "What a manor is"): the pack names every land cell
 ## once, codes and labels are unique, a burg's cell carries the burg's name,
 ## and the cell index returns each land cell's id under its centre.
 func test_the_pack_names_every_land_cell_as_a_manor() -> void:

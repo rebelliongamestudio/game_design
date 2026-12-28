@@ -1,7 +1,7 @@
 extends GutTest
-## The lord's own goods for the realm (LordGoods, MANOR_SYSTEM.md §5e, #1566): into the treasury, to the
-## people, to a town's army stores, all at the factor's price of the day. And his own gold for the treasury
-## (TREASURY_GIFT, #1637).
+## The lord's own goods for the realm (LordGoods, docs/design/economy/trade.md, "The king's own goods",
+## #1566): into the treasury, to the people, to a town's army stores, all at the factor's price of the day.
+## And his own gold for the treasury (TREASURY_GIFT, #1637).
 
 const SuiteData := preload("res://tests/suite_data.gd")
 const GIFT := 1000

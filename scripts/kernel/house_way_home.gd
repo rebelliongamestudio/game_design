@@ -1,6 +1,6 @@
 class_name HouseWayHome
 extends RefCounted
-## The way home of a house's regiment that an enemy shuts (docs/design/ECONOMY_SYSTEM.md §5.2).
+## The way home of a house's regiment that an enemy shuts (docs/design/economy/house_men.md, "The way home").
 ## Stopped by an enemy on its march home, outside its house's land, it is cut off (`cut_off` on its
 ## record in GameState.regiments, until it is home or no longer on its own, HouseLevies.on_its_own) and the king gets a
 ## letter that day. From then on it goes round the enemies it meets (MarchClearance.clearance). Only

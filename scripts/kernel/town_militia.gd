@@ -215,7 +215,8 @@ static func raise(repo: DataRepository, state: GameState, id: String) -> String:
 	entry.militia_town = town
 	var crown := defender == repo.resolve_realm("player_realm")
 	if crown:
-		# the king's wherever it was raised (ECONOMY_SYSTEM.md §5.1), from its first day as every regiment is
+		# the king's wherever it was raised (docs/design/economy/house_men.md, "Whose a regiment is"), from
+		# its first day as every regiment is
 		var service := entry.house_service
 		service.house = MapManors.crown(state)
 		service.free_days = int(repo.bal("house_free_days"))

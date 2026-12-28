@@ -1,6 +1,6 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
-## MapManors (MANOR_SYSTEM.md): manors as units — held by a house, their
+## MapManors (docs/design/economy/manors.md): manors as units — held by a house, their
 ## people a share of their province's, buildings, rent and a price — with
 ## hand-computed values over a tiny fixture pack.
 ##

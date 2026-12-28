@@ -1,8 +1,8 @@
 class_name LordGoods
 extends RefCounted
-## What the king gives of his own, as lord of his land (MANOR_SYSTEM.md §5e): his gold to the treasury
-## (TREASURY_GIFT), and his civil goods to the people or to the stores of a town of the realm
-## (GOODS_GIVE). A gift of goods goes through the factor's hands like a sale
+## What the king gives of his own, as lord of his land (docs/design/economy/trade.md,
+## "The king's own goods"): his gold to the treasury (TREASURY_GIFT), and his civil goods to the people or to
+## the stores of a town of the realm (GOODS_GIVE). A gift of goods goes through the factor's hands like a sale
 ## (GoodsFactor): it is worth what he would pay for it today, and it fills his barns, so giving and selling
 ## share one market and neither is without end.
 

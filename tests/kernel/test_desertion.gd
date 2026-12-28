@@ -60,7 +60,7 @@ func test_men_whose_ration_was_brought_today_do_not_leave_for_hunger() -> void:
 	assert_eq(Desertion.daily_loss(repo, state, code, true), 0)
 
 
-## Pay two months behind is a fourth line (ECONOMY_SYSTEM.md §8 step 3).
+## Pay two months behind is a fourth line (docs/design/economy/empty_treasury.md, "The steps", step 3).
 func test_two_months_unpaid_is_a_fourth_line() -> void:
 	Regiment.edit_of(state, code).house_service.owed_months = 1
 	assert_eq(Desertion.reasons(repo, state, code).size(), 0)

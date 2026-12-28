@@ -1,6 +1,6 @@
 extends SessionTest
-## A house's page in the LEFT column (ECONOMY_SYSTEM.md §9): reached from the
-## house's name on a manor's, a province's or a town's card, it says how the
+## A house's page in the LEFT column (docs/design/economy/houses_and_purses.md, "The house's page"): reached
+## from the house's name on a manor's, a province's or a town's card, it says how the
 ## house stands with the crown, what it owes, and takes the two orders on it.
 
 const HOUSE := "Harrow"
@@ -141,8 +141,8 @@ func test_the_page_says_how_the_house_stands() -> void:
 	assert_eq(_value(p, "you_owe"), "0 gold", "and no term with no loan")
 
 
-## Its men, exact (ECONOMY_SYSTEM.md §9): how many in how many regiments, how
-## many of those serve the king, and the fewest free days any of them has left.
+## Its men, exact (docs/design/economy/houses_and_purses.md, "The house's page"): how many in how many
+## regiments, how many of those serve the king, and the fewest free days any of them has left.
 func test_the_page_counts_the_houses_men() -> void:
 	var p := await _panel()
 	var data := session.kernel.data
@@ -349,7 +349,7 @@ func test_the_newest_six_entries_stand_newest_first() -> void:
 
 
 ## Pay and withheld dues come every month: each takes one row, its newest, so
-## the page still tells what the king did (ECONOMY_SYSTEM.md §9).
+## the page still tells what the king did (docs/design/economy/houses_and_purses.md, "The house's page").
 func test_monthly_pay_and_dues_take_one_row_each() -> void:
 	var p := await _panel()
 	session.fixture(func(s: GameState) -> void:
@@ -392,7 +392,7 @@ func test_a_refused_order_says_why_on_the_page() -> void:
 
 
 ## What a press would find is known: an empty coffer refuses it in words, with
-## no figure (ECONOMY_SYSTEM.md §9).
+## no figure (docs/design/economy/houses_and_purses.md, "What the king knows of a house").
 func test_an_empty_coffer_refuses_a_press_without_a_figure() -> void:
 	var p := await _panel()
 	_owe(90)
@@ -532,8 +532,8 @@ func test_the_page_fits_the_left_column() -> void:
 
 
 ## What the crown owes the house, its term, and the two orders on it
-## (ECONOMY_SYSTEM.md §9): [Borrow] against the crown's least valuable manor
-## worth the sum, [Repay] once a loan stands.
+## (docs/design/economy/credit_and_diplomacy.md, "A realm's page"): [Borrow] against the crown's least
+## valuable manor worth the sum, [Repay] once a loan stands.
 func test_the_page_shows_what_the_crown_owes_and_offers_borrow_and_repay() -> void:
 	var p := await _panel()
 	session.fixture(func(s: GameState) -> void: HouseBook.edit_of(s, HOUSE).purse = 100000)
