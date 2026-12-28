@@ -13,10 +13,10 @@ extends StateRecord
 
 ## The arms a unit counts its men in: the keys of military/unit_types.csv.
 const ARMS: Array[String] = ["infantry", "archers", "cavalry", "artillery", "fleet", "axemen",
-	"heavy_infantry", "militia", "spearman"]
+	"heavy_infantry", "militia", "spearman", "halberdier"]
 const ALWAYS: Array[String] = ["regiment_code", "kingdom_code", "province_code", "label", "x", "y",
 	"infantry", "archers", "cavalry", "artillery", "fleet", "axemen", "heavy_infantry", "militia",
-	"spearman", "is_naval", "is_royal", "parent_code", "camp_town"]
+	"spearman", "halberdier", "is_naval", "is_royal", "parent_code", "camp_town"]
 ## A unit split from another (MilitaryReorganization, TownMilitia, RecruitmentSystem), the figure a
 ## town's militia is drawn with, and its source parts: a save from before they were kept has no
 ## such key, and ArmySplit.saved_sources rebuilds them for it (`holds("source_parts")`). And the
@@ -40,6 +40,7 @@ var axemen := 0
 var heavy_infantry := 0
 var militia := 0
 var spearman := 0
+var halberdier := 0
 var is_naval := false
 var is_royal := false
 ## The regiment of the pack it was split from; "" for a fleet or a whole regiment.

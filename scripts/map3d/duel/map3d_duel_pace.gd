@@ -7,12 +7,12 @@ extends RefCounted
 static func claim(f: Map3DDuellist, clips: Map3DClipTune) -> void:
 	f.anim.set_meta("duel", true)
 	Map3DClipChain.stop(f.anim)
-	guard(f.anim, clips)
+	guard(f.anim, clips, f.piece.build.model)
 
 
-## A duellist stands his guard (map3d_animation.csv's duel_guard row).
-static func guard(anim: AnimationPlayer, clips: Map3DClipTune) -> void:
-	var row := clips.row(Map3DSituations.DUEL_GUARD)
+## A duellist stands his guard (map3d_animation.csv's duel_guard row, his figure `model`'s own if it has one).
+static func guard(anim: AnimationPlayer, clips: Map3DClipTune, model: String) -> void:
+	var row := clips.row(Map3DSituations.DUEL_GUARD, model)
 	if row.action != "":
 		start(anim, row.action, 0.0, row.blend_s, true)
 
@@ -23,14 +23,14 @@ static func hand_back(anim: AnimationPlayer, piece: Map3DPiece, key: String, cli
 	anim.speed_scale = 1.0
 	var action := piece.clip.action
 	if action == "":
-		guard(anim, clips)
+		guard(anim, clips, piece.build.model)
 		return
 	act(anim, piece, action, key, clips)
 
 
 ## Plays `action` on one figure of `piece`, its chain if it chains.
 static func act(anim: AnimationPlayer, piece: Map3DPiece, action: String, key: String, clips: Map3DClipTune) -> void:
-	Map3DAnimator.act([anim], action, clips.blend_s(Map3DSituations.FIGURE_RELEASED), key, clips.chain(piece, action))
+	Map3DAnimator.act([anim], action, clips.blend_s(Map3DSituations.FIGURE_RELEASED, piece.build.model), key, clips.chain(piece, action))
 
 
 ## A stepping figure's MARCH rate: its drawn step `moved` (world XZ) this frame

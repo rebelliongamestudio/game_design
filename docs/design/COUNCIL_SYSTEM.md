@@ -302,6 +302,11 @@ The faction's `enforced_by` stops the first two while it holds: for the Duke's, 
 
 **The council speaks of it** from the petition on (`concern_faction_stage`): the Chancellor, or the Spymaster where there is no Chancellor or the Chancellor stands in it. Whoever stands in it keeps silent, seen in it or not. The minister proposes the cheapest order against it that the crown can give: the member who costs least to buy away, else half of what it asks, else all of it.
 
+**The Marshal warns of an empty capital** (`CapitalGuard`): the king was told that a faction which can rise in arms stands at obstruction or past it, and nobody who can fight is in the capital. No order goes with it.
+
+- It is said once. A king who did not hear the Marshal that month hears it the next. It is said again only when the king was told that the faction had fallen back below obstruction, and it has come up to it once more.
+- A capital that the enemy holds or besieges is not spoken of so. Its siege has a letter of its own ([GAME_RULES.md](GAME_RULES.md), "The capital besieged").
+
 **Its page** (`FactionCards`) stands in the LEFT column, reached from the letter about it, from the page of a member's house and from a member's own. It says what the king knows and nothing else:
 
 - the stage he was last told of, what comes after it and from when, and what the faction asks for, once he has heard it;
@@ -364,7 +369,8 @@ A faction takes up arms when it has the power for the stage, or when the story w
 
 It makes war by the enemy's rules ([GAME_RULES.md](GAME_RULES.md), "The enemy"), with a doctrine of its own (`rebel` in `data/battle/ai_doctrines.csv`): it wants towns, never plunder, looks for what is weakly held, leaves a garrison in a town it took and turns to the next. Its own land feeds it. It hears no envoys.
 
-- It gathers at the seat first (`muster_days`), then sets out. **It does not go away**: hungry, beaten or with nothing worth taking in reach, it comes home, takes heart there and sets out again.
+- It gathers at the seat first (`muster_days`), then sets out. The letter of that day says which way it marches if the crown's men have it in sight, and that nobody can say if they do not; it never names the town the host has chosen.
+- **It does not go away**: hungry, beaten or with nothing worth taking in reach, it comes home, takes heart there and sets out again.
 - **While the king holds somebody who would go with one of them** (`RevoltHostage`; the Duke's son), the host stays in its camp for `revolt_hostage_days` from the rising instead. Let go in that time, he goes to his father and the host sets out at once. The king can let him go from his page. If the party is over without a war, he is let go at the month's end, and a letter says why.
 
 ### How it ends

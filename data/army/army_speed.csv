@@ -8,3 +8,4 @@ axemen,20,"the axemen are infantry-sized foot, so the infantry's value"
 heavy_infantry,16,"plate from helmet to tasset; slower than the infantry, so it slows a mixed host"
 militia,20,unarmoured foot; the infantry's value
 spearman,18,"a long spear and a tall pavise; slower than the infantry, quicker than plate"
+halberdier,18,"a tall pavise and a heavy iron head; the spearmen's value"

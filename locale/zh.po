@@ -20,6 +20,9 @@ msgstr "骑兵"
 msgid "army.arm.fleet"
 msgstr "舰船"
 
+msgid "army.arm.halberdier"
+msgstr "长戟兵"
+
 msgid "army.arm.heavy_infantry"
 msgstr "重步兵"
 
@@ -2423,6 +2426,9 @@ msgstr "您的兵操练不足，军队素质只有 {value}——我可不敢带�
 
 msgid "council.template.concern_church_opinion.any.0.text"
 msgstr "布道坛上对我们日渐冷淡。教会的好感只有 {value}。"
+
+msgid "council.template.concern_empty_capital.any.0.text"
+msgstr "陛下，{town} 城里连一个能打仗的人都没有。{faction}若是起兵，都城一丢，王位也就丢了。请留一个军团守在那里。"
 
 msgid "council.template.concern_empty_seat.any.0.text"
 msgstr "陛下，这张桌子旁有一把椅子空着，该它管的文书已经开始往我们几个手里送了。"
@@ -6353,14 +6359,23 @@ msgstr "城里各行当的师傅们。各家族都不肯借钱的时候，还可
 msgid "data.book.guilds.title"
 msgstr "行会"
 
+msgid "data.book.halberdier.lines"
+msgstr "对重步兵：攻 {plate_attack_signed}%，守 {plate_defence_signed}%|对骑兵：攻 {horse_attack_signed}%，守 {horse_defence_signed}%|对斧兵：守 {axe_defence_signed}%|一个人的兵器和甲：长戟兵 {halberd_gold} 金，步兵 {foot_gold} 金"
+
+msgid "data.book.halberdier.rule"
+msgstr "对付板甲就靠他们。戟尖专找甲缝，找不到缝就用斧刃劈开，打重步兵没有哪个兵种比他们划算。骑兵他们也顶得住，只是不如枪兵；高盾挡箭也好使。怕斧兵，盾墙会被劈开。"
+
+msgid "data.book.halberdier.title"
+msgstr "长戟兵"
+
 msgid "data.book.heavy_infantry.lines"
-msgstr "对骑兵：攻 {horse_attack_signed}%，守 {horse_defence_signed}%|对弓兵：守 {bow_defence_signed}%|对火炮：守 {gun_defence_signed}%|行军：每天 {plate_km} 公里，步兵 {foot_km} 公里"
+msgstr "对骑兵：攻 {horse_attack_signed}%，守 {horse_defence_signed}%|对弓兵：守 {bow_defence_signed}%|对火炮：守 {gun_defence_signed}%|对长戟兵：守 {halberd_defence_signed}%|行军：每天 {plate_km} 公里，步兵 {foot_km} 公里"
 
 msgid "data.book.heavy_infantry.quote"
 msgstr "从河边收回胸甲十六副，副副灌满了沙。学徒们从星期二倒到今天。说来惭愧，面包里也还吃得出沙子。"
 
 msgid "data.book.heavy_infantry.rule"
-msgstr "穿板甲的步兵。骑兵、箭、别的步兵，他们都顶得住。就是走得慢，跟他们一起行军的也都得慢下来。别让他们碰上火炮，火炮最爱打的就是挤成一团又走不快的人。"
+msgstr "穿板甲的步兵。骑兵、箭、别的步兵，他们都顶得住。就是走得慢，跟他们一起行军的也都得慢下来。别让他们碰上火炮，火炮最爱打的就是挤成一团又走不快的人；也别碰长戟兵，那兵器本来就是冲着板甲造的。"
 
 msgid "data.book.heavy_infantry.title"
 msgstr "重步兵"
@@ -15122,6 +15137,12 @@ msgstr "民用物资"
 msgid "data.icon.grain.tooltip"
 msgstr "以金计的民用物资：粮食、木材、布匹与器物。收成和你的省份每月将其充实；宫廷靠它吃用，建造也消耗它。"
 
+msgid "data.icon.halberdier.label"
+msgstr "长戟兵"
+
+msgid "data.icon.halberdier.tooltip"
+msgstr "长戟高盾的步兵。破板甲，没有比他们更强的。"
+
 msgid "data.icon.heavy_infantry.label"
 msgstr "重步兵"
 
@@ -15595,6 +15616,36 @@ msgstr "熨斗形盾"
 
 msgid "data.kit.cavalry.shield.note"
 msgstr "绿底白竖条；平时背在身后，警戒时挂于臂上"
+
+msgid "data.kit.halberdier.cuirass.label"
+msgstr "胸甲"
+
+msgid "data.kit.halberdier.cuirass.note"
+msgstr "钢制的前后胸甲，套在羊毛外衣上"
+
+msgid "data.kit.halberdier.halberd.label"
+msgstr "长戟"
+
+msgid "data.kit.halberdier.halberd.note"
+msgstr "白蜡木杆，暗色铁的斧刃、戟尖和背钩；2.2 米"
+
+msgid "data.kit.halberdier.helmet.label"
+msgstr "铁帽盔"
+
+msgid "data.kit.halberdier.helmet.note"
+msgstr "宽檐铁帽"
+
+msgid "data.kit.halberdier.mail.label"
+msgstr "锁子甲"
+
+msgid "data.kit.halberdier.mail.note"
+msgstr "袖子上和下摆里的铁环"
+
+msgid "data.kit.halberdier.shield.label"
+msgstr "大盾"
+
+msgid "data.kit.halberdier.shield.note"
+msgstr "木板拼的高盾，漆成本国的颜色；1.2 米"
 
 msgid "data.kit.heavy_infantry.clothes.label"
 msgstr "衣袖与马裤"
@@ -19256,6 +19307,9 @@ msgstr "骑兵"
 msgid "data.world_field.military_kingdoms___fleet.label"
 msgstr "舰队"
 
+msgid "data.world_field.military_kingdoms___halberdier.label"
+msgstr "长戟兵"
+
 msgid "data.world_field.military_kingdoms___heavy_infantry.label"
 msgstr "重步兵"
 
@@ -20521,6 +20575,12 @@ msgstr "{raider_realm}在{place}附近的人马已掉头回国。"
 msgid "letter.battle.host_news_withdraw_rebels"
 msgstr "{place}附近的叛军已掉头返回自己的领地。"
 
+msgid "letter.battle.host_way_seen"
+msgstr "我们的人望得见他们的一部分人马，正向{compass}行进。"
+
+msgid "letter.battle.host_way_unseen"
+msgstr "我们没有人望得见他们，说不准他们要去哪里。"
+
 msgid "letter.battle.march_given_up"
 msgstr "{regiment}放弃了前往{place}的行军。"
 
@@ -20719,6 +20779,24 @@ msgstr "一份战报送到国王手中。"
 
 msgid "letter.battle_spoils_at"
 msgstr "在{place}收缴战利品"
+
+msgid "letter.capital.help_coming"
+msgstr "援军就在附近，或者已在路上，守军也知道。他们不会那么容易开城。"
+
+msgid "letter.capital.help_none"
+msgstr "现在没有军团赶去。守军知道援军要来，就没那么容易开城。"
+
+msgid "letter.capital.help_none_no_terms"
+msgstr "现在没有军团赶去。"
+
+msgid "letter.capital.may_fall"
+msgstr "城几天之内就可能丢：被强攻打下，或者守军谈好条件开城。"
+
+msgid "letter.capital.may_fall_no_terms"
+msgstr "城几天之内就可能丢。你的军法不许守军交出城镇。"
+
+msgid "letter.capital.still_to_win"
+msgstr "保住{town}不等于打赢这场仗。"
 
 msgid "letter.company.left"
 msgstr "“两个月里，你用着我们的剑，我们只拿到你的空话。剑，我们带走了。”"
@@ -21354,6 +21432,9 @@ msgstr "进攻{foe}"
 msgid "letter.order.call_back"
 msgstr "召{regiment}回{town}"
 
+msgid "letter.order.call_back_days"
+msgstr "召{regiment}回城（{days_as_days}）"
+
 msgid "letter.order.carry"
 msgstr "携带 {days_as_days}补给"
 
@@ -21774,6 +21855,9 @@ msgstr "查账 — {Flow}"
 
 msgid "letter.title.bond"
 msgstr "Louthton 之约"
+
+msgid "letter.title.capital_besieged"
+msgstr "{town}被围"
 
 msgid "letter.title.company_came"
 msgstr "{company}到了"
@@ -22389,6 +22473,9 @@ msgstr "骑兵"
 
 msgid "map.unit_type.fleet.label"
 msgstr "舰队"
+
+msgid "map.unit_type.halberdier.label"
+msgstr "长戟兵"
 
 msgid "map.unit_type.heavy_infantry.label"
 msgstr "重步兵"

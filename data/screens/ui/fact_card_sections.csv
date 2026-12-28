@@ -9,7 +9,7 @@ trade,Trade,production|wealth|treasury,0,province|burg,"what the place makes (it
 siege,The Siege,besieged_by|siege_days|siege_ways|siege_walls|siege_ladders|to_besiege,0,burg,"a besieged town the crown sees: its own, or one it besieges; of an enemy's town, what it takes to besiege it"
 stores,War Stores,in_store|buys_at|supply_lines|stores_last,0,burg,a realm town's strategic stores
 military,Under Arms,regiments,1,province,"list 1: the value is a list (MapCards.LIST_SEP), one line an item, no label"
-ranks,The Ranks,sighted|last_known_near|army_house|army_total|army|infantry|heavy_infantry|axemen|militia|spearman|archers|cavalry|artillery|fleet|army_training|army_strength|battle_stance|army_morale|army_wounded|conduct.row_deserted,0,army,a regiment's stats as named rows like a province's; matched by the stat's label
+ranks,The Ranks,sighted|last_known_near|army_house|army_total|army|infantry|heavy_infantry|axemen|militia|spearman|halberdier|archers|cavalry|artillery|fleet|army_training|army_strength|battle_stance|army_morale|army_wounded|conduct.row_deserted,0,army,a regiment's stats as named rows like a province's; matched by the stat's label
 ground,The Ground,manor_province|army_terrain|army_height|army_weather|army_march,0,army,where the regiment stands and how fast it goes from there
 supply,Supply,army_supply_line|army_supply|conduct.row_foraging,0,army,
 intel,What We Know,spy_rides,0,province|burg|manor,"the spy on his road there, then the letters' rows (Intel): this heading stands over them when a card has any"

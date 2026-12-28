@@ -10,11 +10,11 @@ const Fixture := preload("res://tests/map3d/piece_fixture.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 const Tip := preload("res://tests/map3d/weapon_tip.gd")
 const ARMS := ["infantry", "axemen", "heavy_infantry", "militia", "archers", "cavalry"]
-## Figures whose `reach` is measured here though no arm wears them, so they stand in no pairing below. Two
+## Arms whose `reach` is measured here and which stand in no pairing below. Two
 ## blocks stand half of each one's longest blow from the middle (Map3DBlock.hold_of), which lands a blow in
 ## the chest only between weapons of nearly one length: the spearman's 2.2 m thrust ends up to 0.25 m past
-## the middle of a man with a short sword.
-const MEASURED_ONLY := ["spearman"]
+## the middle of a man with a short sword; the halberdier's is 0.3 m shorter.
+const MEASURED_ONLY := ["spearman", "halberdier"]
 var tune := _tune()
 const DT := 0.05
 const LANE := 155.0  ## one battle cell to the next, world metres (BattleCells.pitch_m)

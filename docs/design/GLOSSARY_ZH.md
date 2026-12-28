@@ -144,6 +144,7 @@ placeholders and checks are in `docs/design/I18N.md`.
 | archers, axemen, cavalry | 弓兵、斧兵、骑兵 | |
 | infantry, heavy infantry, militia | 步兵、重步兵、民兵 | |
 | spearmen | 枪兵 | the arm; their weapon is 长枪. A story's 长矛手 are armed men, not the arm |
+| halberdiers | 长戟兵 | the arm; their weapon is 长戟 |
 | artillery / fleet | 火炮 / 舰队 | ships: 舰船; a bombard: 射石炮 |
 | levy | 征召, 征召兵 | |
 | recruit / reinforce | 募兵 / 补员 | paid assembly: 集结 |

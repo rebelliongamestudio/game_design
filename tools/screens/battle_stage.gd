@@ -40,6 +40,8 @@ static func raise(session: Session, arm: String, suffix: String) -> String:
 	var request := {"request_id": "raise_" + suffix, "mode": "new", "arm": arm, "total": 600,
 		"source_province": session.kernel.data.burgs[towns[0]].province_code, "source_population_field": "rural_population",
 		"assembly_town": towns[0], "noble_permille": 0, "commander_id": officers[0]}
+	# The stage pays: the opening treasury does not hold the gear of every arm.
+	session.fixture(func(st: GameState) -> void: Purses.put(st, "treasury", 9000.0, "the stage"))
 	var done: OrderOutcome = session.run(&"try_execute", [ActionRequest.make("ARMY_RECRUIT", request)])
 	if not done.ok:
 		push_error("raise %s: %s" % [arm, done.error])

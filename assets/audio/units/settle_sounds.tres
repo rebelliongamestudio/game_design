@@ -7,6 +7,7 @@
 script = ExtResource("1_table")
 art = Dictionary[String, Resource]({
 "axemen": ExtResource("2_equip"),
+"halberdier": ExtResource("2_equip"),
 "heavy_infantry": ExtResource("2_equip"),
 "infantry": ExtResource("2_equip"),
 "militia": ExtResource("2_equip"),

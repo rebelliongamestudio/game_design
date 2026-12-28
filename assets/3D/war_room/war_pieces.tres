@@ -14,6 +14,7 @@ art = Dictionary[String, Resource]({
 "artillery": ExtResource("5_ctp2r"),
 "axemen": ExtResource("1_m3lp0"),
 "cavalry": ExtResource("3_8e73k"),
+"halberdier": ExtResource("1_m3lp0"),
 "heavy_infantry": ExtResource("1_m3lp0"),
 "infantry": ExtResource("1_m3lp0"),
 "militia": ExtResource("1_m3lp0"),
