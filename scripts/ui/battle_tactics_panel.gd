@@ -15,6 +15,11 @@ signal weighed(tactics: Dictionary, pointed: Dictionary)
 
 ## The code of the row of a whole small force, beside the regiments' own.
 const FORCE := "force"
+## How tall a tactic's picture stands, and how tall where the rows are as many as six regiments make: they
+## are all in sight then, with nothing to scroll to.
+const PICTURE_HEIGHT := 36.0
+const CROWDED_HEIGHT := 30.0
+const CROWDED_ROWS := 7
 
 ## This view's session (Session.of), found as it enters the tree.
 var session: Session
@@ -250,7 +255,7 @@ func __picture_button(option: DecisionView.TacticOption, group: ButtonGroup) -> 
 	button.theme_type_variation = &"CardFilter"
 	button.toggle_mode = true
 	button.button_group = group
-	button.custom_minimum_size = Vector2(48, 36)
+	button.custom_minimum_size = Vector2(48, CROWDED_HEIGHT if __all_rows().size() >= CROWDED_ROWS else PICTURE_HEIGHT)
 	button.disabled = not Msg.is_ok(option.reason)
 	button.accessibility_name = Words.say(session.kernel.data, session.kernel.state, "battle.tactic.name." + option.tactic)
 	var picture := TacticPicture.new()

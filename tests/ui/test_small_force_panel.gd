@@ -97,9 +97,14 @@ func test_a_large_force_sees_the_four_closed() -> void:
 
 func test_a_small_forces_choice_goes_with_leaving_the_rest_to_the_commander() -> void:
 	var panel: BattleTacticsPanel = await _to_choice(150, 200)
-	var window := (panel.find_child("Window", true, false) as Control).get_global_rect()
-	for button: String in ["ToBattle", "Leave"]:
-		assert_true(window.encloses((panel.find_child(button, true, false) as Control).get_global_rect()), button)
+	for locale: String in ["zh", "en"]:
+		TranslationServer.set_locale(locale)
+		await wait_process_frames(4)
+		var bar := (panel.find_child("Scroll", true, false) as ScrollContainer).get_v_scroll_bar()
+		assert_lte(bar.max_value, bar.page + 0.5, locale)
+		var window := (panel.find_child("Window", true, false) as Control).get_global_rect()
+		for button: String in ["ToBattle", "Leave"]:
+			assert_true(window.encloses((panel.find_child(button, true, false) as Control).get_global_rect()), "%s: %s" % [locale, button])
 	_click(_choice(panel, SmallForce.HARRY))
 	_click(panel.find_child("Leave", true, false))
 	await wait_until(func() -> bool: return not panel.visible, 3.0)
