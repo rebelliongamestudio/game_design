@@ -325,7 +325,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 		"SUPPLY_AND_CONDUCT":
 			return __run_pieces([
 				func() -> void:
-					day_supply = SupplyLines.set_out_events(day_couriers)
+					day_supply = SupplyLines.delivered_events(day_couriers)
 					__supply = SupplyToday.new()
 					day_supply.append_array(SupplyLines.day_step(data, state, __supply)),
 				func() -> void:
@@ -662,7 +662,7 @@ func _after_battles(state: GameState) -> void:
 	# The supply lines' day: the towns
 	# refill their garrisons, the wagons roll, before the host eats.
 	# a supply warrant a courier delivered today sets its wagons out: said first
-	day_supply = SupplyLines.set_out_events(day_couriers)
+	day_supply = SupplyLines.delivered_events(day_couriers)
 	__supply = SupplyToday.new()
 	day_supply.append_array(SupplyLines.day_step(data, state, __supply))
 	# The host eats a day of its month.

@@ -294,3 +294,60 @@ func test_the_town_estimate_is_the_supply_couriers_ride() -> void:
 	var c := _order_set(code, town, 1000)
 	assert_eq(CourierSystem.days_left(repo, s, c), eta)
 	assert_gt(eta, 0)
+
+
+## A regiment fed from one town, with an order for another riding to it: [regiment, town that feeds it, town ordered].
+func _ordered_to_another_town(with_column := false) -> Array[String]:
+	var code := _land()
+	var e := SupplyLines.mark_ahead(repo, s, code, SupplyLines.eligibility(repo, s, code))
+	var towns: Array = e.keys().filter(func(t: String) -> bool: return Msg.is_ok(e[t]))
+	towns.sort()
+	var feeds: String = towns[0]
+	var other: String = towns.filter(func(t: String) -> bool:
+		return repo.burgs[t].province_code != repo.burgs[feeds].province_code)[0]
+	s.supply_lines[code] = SupplyLines.new_record(feeds, 1000, 1)
+	SupplyLine.edit_of(s, code).state = SupplyLines.FLOWING
+	actions.execute(ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": other, "rate": 1200,
+		"with_column": with_column}), s)
+	return [code, feeds, other]
+
+
+func _falls(town: String) -> void:
+	MapOwnership.set_owner(repo, s, repo.burgs[town].province_code, repo.resolve_realm("raider_realm"), "a test conquest")
+
+
+## The town ordered falls while the courier rides: the line that works stays, and the Marshal writes why.
+func test_an_order_for_a_town_that_fell_on_the_way_leaves_the_line_that_works() -> void:
+	var of := _ordered_to_another_town()
+	_falls(of[2])
+	_run_until_no_couriers()
+	var ln := SupplyLines.line(s, of[0])
+	assert_not_null(ln, "still fed")
+	if ln == null:
+		return
+	assert_eq([ln.town, ln.state, ln.rate, ln.order_id], [of[1], SupplyLines.FLOWING, 1000, 1], "the line as it was")
+	assert_null(ln.pending, "the order is spent")
+	var said: Array = []
+	for m in s.missives:
+		if m.supply != null and "order_void@" + of[0] in m.supply.about:
+			said.append_array(m.facts.map(func(f: Missive.Fact) -> String: return Words.text(repo, s, f.told())))
+	assert_eq(said.filter(func(t: String) -> bool:
+		return t.contains(repo.burgs[of[1]].label) and t.contains("%s is no longer ours" % repo.burgs[of[2]].label)).size(), 1,
+		"one letter says what became of the order: %s" % [said])
+
+
+## The same with the column's own courier: the regiment's receipt says it, and no second letter.
+func test_an_order_with_the_columns_courier_says_it_in_the_receipt() -> void:
+	s.king_state.x_m = 0
+	s.king_state.y_m = 0
+	var of := _ordered_to_another_town(true)
+	assert_eq(s.couriers.size(), 1, "it rides")
+	_falls(of[2])
+	var ev := CourierArrivals.deliver(repo, s, s.couriers[0])
+	assert_eq(ev["type"], Delivery.LAPSED)
+	assert_false(ev.has("supply"), "no dispatch beside the receipt")
+	assert_eq(SupplyLines.town_of(s, of[0]), of[1])
+	var letter: Missive = s.missives.back()
+	assert_eq(letter.kind, "receipt")
+	assert_true(letter.facts.any(func(f: Missive.Fact) -> bool:
+		return Words.text(repo, s, f.told()).contains("%s is no longer ours" % repo.burgs[of[2]].label)))

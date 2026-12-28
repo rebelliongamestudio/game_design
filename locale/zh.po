@@ -5375,6 +5375,9 @@ msgstr "没有统领带队出发"
 msgid "courier.said.stale"
 msgstr "已有更新的命令：此令搁置"
 
+msgid "courier.said.supply_town_lost"
+msgstr "{town}已不归我们所有，仍由{town_from}照旧供给"
+
 msgid "courier.title.decree"
 msgstr "致{place}的法令"
 
@@ -21255,6 +21258,9 @@ msgstr "补给线已开通"
 msgid "letter.label.supply_order_lost"
 msgstr "命令遗失"
 
+msgid "letter.label.supply_order_void"
+msgstr "命令来迟"
+
 msgid "letter.label.supply_restored"
 msgstr "道路重新畅通"
 
@@ -21766,6 +21772,9 @@ msgstr "{town}的大车已抵达{regiment}。"
 
 msgid "letter.supply.order_lost"
 msgstr "给{regiment}的补给命令始终没有送到{town}。"
+
+msgid "letter.supply.order_void"
+msgstr "由{town}供养{regiment}的命令来迟了：{town}已不归我们所有。它仍由{town_from}照旧供给。"
 
 msgid "letter.supply.restored"
 msgstr "{town}至{regiment}的道路重新畅通。"
