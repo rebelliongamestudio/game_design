@@ -252,6 +252,7 @@ func _fill_brief() -> bool:
 		l.text = Words.text(session.kernel.data, session.kernel.state, row["label"])
 		l.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		l.theme_type_variation = &"FolioLabel"
+		BookTerm.mark(l, session, __term_of(row))
 		var v := Label.new()
 		v.text = Words.text(session.kernel.data, session.kernel.state, row["text"])
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -380,6 +381,12 @@ func brief_rows() -> Dictionary:
 	return out
 
 
+## What a row is about, as THE BOOKS know it (BookTerm): the arm it names, else its label's message key.
+static func __term_of(row: Dictionary) -> String:
+	var code := String(row["code"])
+	return "fact:" + (code if code != "" else Msg.key_of(row["label"]))
+
+
 ## Rebuild the right page; false when it would be the page already shown.
 func _fill_right() -> bool:
 	var secs := WarFolio.sections(session.kernel.data, session.kernel.state, _code)
@@ -439,6 +446,8 @@ func _section_box(s: Dictionary) -> VBoxContainer:
 	h.name = "Header"
 	h.text = Words.text(session.kernel.data, session.kernel.state, s["label"]).to_upper()
 	h.theme_type_variation = &"FolioHeader"
+	h.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN   # a click beside its words is not on it
+	BookTerm.mark(h, session, "window:" + String(s["key"]))
 	box.add_child(h)
 	var rows := GridContainer.new()
 	rows.name = "Rows"
@@ -456,6 +465,7 @@ func _section_box(s: Dictionary) -> VBoxContainer:
 		l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.theme_type_variation = &"FolioLabel"
+		BookTerm.mark(l, session, __term_of(row))
 		var v := Label.new()
 		v.text = Words.text(session.kernel.data, session.kernel.state, row["text"])
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
