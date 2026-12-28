@@ -203,7 +203,7 @@ func __show_rites(view: DecisionView.Rite) -> void:
 			continue
 		button.disabled = not Msg.is_ok(option.refused)
 		__add_card(button, __each([option.refused] if button.disabled else option.gains + option.price))
-	_first_man = view.king
+	_first_man = view.leader
 	__called = ""
 	__open_choice(view.enemy)
 
@@ -240,7 +240,7 @@ func show_rite(rite: Dictionary) -> void:
 	%Call.text = "\n".join(lines)
 	show_status("")
 	_clear_options()
-	_show_man(%Ours, view.man if view.man != null else view.king)
+	_show_man(%Ours, view.man if view.man != null else view.leader)
 	_show_man(%Theirs, null)
 	%GoOn.hide()
 	%ToBattle.show()

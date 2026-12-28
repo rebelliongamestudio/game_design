@@ -320,7 +320,7 @@ func _battle_letter(kind: String, battle_id: int, outcome := {"why": "rout_defen
 		return MissiveLog.add(session.kernel.data, st, letter))
 
 
-func test_the_end_of_an_attended_battle_opens_its_one_result() -> void:
+func test_the_end_of_a_battle_opens_its_one_result() -> void:
 	var r: GameRoot = await _root()
 	session.clock.set_speed(1)
 	var id := _battle_letter("battle", 7)
@@ -369,8 +369,8 @@ func test_two_battles_and_a_spy_open_one_after_the_other() -> void:
 	assert_false(r.reports.none_waiting(), "time waits for the last of them")
 
 
-## A distant battle's end comes by courier: its letter flies in like any other, and opens the result.
-func test_a_distant_battles_result_opens_from_its_letter() -> void:
+## A battle's report that a rider of an older save brings flies in like any other letter, and opens the result.
+func test_a_riders_report_opens_the_result_from_its_letter() -> void:
 	var r: GameRoot = await _root()
 	session.clock.set_speed(1)
 	var id := _battle_letter("king_report", 9)
