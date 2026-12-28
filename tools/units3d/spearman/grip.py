@@ -11,7 +11,12 @@ is three joints that bend one way; every setting of the three is tried, and the 
 or the palm and the least gap between the finger's pads and the gear. The thumb closes over the index and middle
 fingers the same way, with its own five angles.
 
-- `shaft`: the right hand on the spear, the point out of the thumb's side.
+- `shaft`: the right hand on the spear, the point out of the thumb's side. The shaft does not lie square across
+  the palm: it runs from the heel of the hand under the little finger to the root of the index finger, `SLANT`
+  degrees off the knuckles, as a hand holds a pole. So with the wrist straight the forearm stands about 55 degrees
+  to the spear and not square to it, and an arm can hold the spear level with its elbow bent behind the fist.
+- `shaft_over`: the same seat with the spear turned end for end, the point out of the little finger's side: the
+  hold for a spear carried over the shoulder.
 - `bar`: the left hand on the pavise's grip, the knuckles to the board and the fingers through the hollow behind the
   ridge, as a Roman shield is held. `roll` turns the hand about the bar: 0 with the forearm square to the board
   (the palm on top of the bar), -90 with the forearm along the board, pointing down it (the arm hanging). The
@@ -24,12 +29,13 @@ from mathutils import Euler, Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 FINGERS = ("index", "middle", "ring", "pinky")
-GEAR = {"shaft": (".r", "Weapon"), "bar": (".l", "Shield")}
+GEAR = {"shaft": (".r", "Weapon"), "shaft_over": (".r", "Weapon"), "bar": (".l", "Shield")}
 BAR_CENTRE = Vector((0, 0.018, 0))       # the middle of the pavise's grip, in the pavise's own frame
 SINK = 0.002                             # metres skin may press into wood
 REACH = ((0, 100), (0, 115), (0, 85))    # degrees each finger joint may bend
 LEAN = (-24, -16, -8, 0, 8, 16, 24)      # degrees a finger may lean sideways at its knuckle
-SINKS = {"shaft": SINK, "bar": 0.006}    # into the pavise as far as the middle of its boards, never out of its face
+SINKS = {"shaft": SINK, "shaft_over": SINK, "bar": 0.006}    # into the pavise as far as the middle of its boards, never out of its face
+SLANT = 30.0                             # degrees the shaft lies off the knuckles, its thumb end toward the fingertips
 
 
 def _signed(verts, faces):
@@ -132,8 +138,13 @@ def _seat(h, held, gear, name, roll, back, sink=SINK):
     near the palm as the palm's skin lets what is held (`held`: the shaft, or the pavise's grip without its boards)
     come. Returns the gear's matrix in the armature's space and how deep the palm stands in the whole gear."""
     u, d, n = h["along"], h["to_tips"], h["out"]
-    if name == "shaft":
-        frame = Matrix((d, u.cross(d), u)).transposed()              # the point out of the thumb's side
+    if name in ("shaft", "shaft_over"):
+        lean = math.radians(SLANT)
+        z = math.cos(lean) * u + math.sin(lean) * d                  # the shaft's thumb end toward the fingertips
+        x = math.cos(lean) * d - math.sin(lean) * u
+        if name == "shaft_over":
+            z = -z                                                   # the point out of the little finger's side
+        frame = Matrix((x, z.cross(x), z)).transposed()
         centre = Vector()
     else:
         y0, z0 = -d, -n                                              # the painted side beyond the knuckles
@@ -237,7 +248,7 @@ def solve(name, roll=0.0, backs=(-0.025, -0.020, -0.015, -0.010, -0.005, 0.0, 0.
     side, gear_name = GEAR[name]
     rig, ob = bpy.data.objects["rig"], bpy.data.objects[gear_name]
     gear = _signed([v.co.copy() for v in ob.data.vertices], [tuple(p.vertices) for p in ob.data.polygons])
-    held = gear if name == "shaft" else _signed(*_island(ob, BAR_CENTRE + Vector((0, 0.012, 0))))
+    held = gear if name != "bar" else _signed(*_island(ob, BAR_CENTRE + Vector((0, 0.012, 0))))
     h = hand(side)
     best = None
     for back in backs:
@@ -258,6 +269,9 @@ def solve(name, roll=0.0, backs=(-0.025, -0.020, -0.015, -0.010, -0.005, 0.0, 0.
     # the pose: the socket bone carries the gear from where the rig mounted it to its seat
     pb = rig.pose.bones
     socket = pb["cc_weapon" + side]
+    rig.animation_data_create()
+    keep = rig.animation_data.action
+    rig.animation_data.action = None                                # no clip may pose the rig while the rest pose is read
     was = {b.name: b.matrix_basis.copy() for b in pb}
     for b in pb:
         b.matrix_basis.identity()
@@ -272,14 +286,12 @@ def solve(name, roll=0.0, backs=(-0.025, -0.020, -0.015, -0.010, -0.005, 0.0, 0.
             turns[n] = (ch["closes"] * x, 0.0, a[3] if n == ch["names"][0] else 0.0)
     ch, a = h["chains"]["thumb"], thumb[1]
     turns[ch["names"][0]], turns[ch["names"][1]], turns[ch["names"][2]] = tuple(a[:3]), (a[3], 0, 0), (a[4], 0, 0)
-    label = "GRIP_" + name + ("" if name == "shaft" else "_%d" % round(-roll))
+    label = "GRIP_" + name + ("" if name != "bar" else "_%d" % round(-roll))
     old = bpy.data.actions.get(label)
     if old:
         bpy.data.actions.remove(old)
     act = bpy.data.actions.new(label)
     act.use_fake_user = True
-    rig.animation_data_create()
-    keep = rig.animation_data.action
     rig.animation_data.action = act
     for n, e in turns.items():
         pb[n].rotation_mode = "XYZ"
