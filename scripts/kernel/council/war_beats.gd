@@ -147,10 +147,8 @@ static func __host_of(state: GameState, code: String) -> String:
 
 ## The side that kept the field of the battle `end` closes (BattleRecord.side_that_kept), "" for neither.
 static func __field_kept_by(end: Dictionary) -> String:
-	var gone_codes: Array = (end["left"] as Array).map(func(l: Dictionary) -> String: return String(l["code"]))
-	var stood := Battle.SIDES.filter(func(side: String) -> bool:
-		return (end.get(side, []) as Array).any(func(code: String) -> bool: return not code in gone_codes))
-	return BattleRecord.side_that_kept(int(end["rounds"]), String(end["winner"]), end.get("why", "") == "withdrawn", stood)
+	return BattleRecord.side_that_kept(int(end["rounds"]), String(end["winner"]), end.get("why", "") == "withdrawn",
+		BattleRecord.sides_that_stood(end))
 
 
 ## Whether a host that crossed the border is over: it has no man left to fight,

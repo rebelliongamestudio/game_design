@@ -235,6 +235,13 @@ static func side_that_kept(rounds_fought: int, winner: String, withdrawn: bool, 
 	return String(standing[0]) if standing.size() == 1 else ""
 
 
+## The sides with a unit that did not draw off, by the day's `end` line of a battle.
+static func sides_that_stood(end: Dictionary) -> Array:
+	var gone: Array = (end["left"] as Array).map(func(row: Dictionary) -> String: return String(row["code"]))
+	return Battle.SIDES.filter(func(side: String) -> bool:
+		return (end.get(side, []) as Array).any(func(code: String) -> bool: return not code in gone))
+
+
 ## What the battle `id` came to, null while it is not over or when there is none.
 static func find(state: GameState, id: int) -> BattleRecord:
 	for record in state.battle_records:

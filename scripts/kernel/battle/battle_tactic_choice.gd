@@ -41,7 +41,9 @@ static func offer(repo: DataRepository, state: GameState, battle_id: int) -> Pro
 	for code: String in battle.att.units + battle.def.units:
 		if not code in mine:
 			__settle(repo, state, battle, code)
-	var first := not mine.is_empty() and not mine.any(func(code: String) -> bool: return battle.conduct.tactics.has(code))
+	# guns too, which a small force's one choice may be all there is of
+	var first := not mine.is_empty() and not (battle.att.units + battle.def.units).any(func(code: String) -> bool:
+		return state.regiments.has(code) and battle.conduct.tactics.has(code))
 	if first and battle.ground.joined_day < 0:
 		if battle.conduct.hint == null:
 			__draw_hint(repo, state, battle)

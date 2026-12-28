@@ -234,6 +234,50 @@ func test_a_field_held_is_the_commanders_honour() -> void:
 	assert_eq(int(lost.state.characters[lost.battle.att.commander].attributes["prestige"]), 50, "nothing for a field lost")
 
 
+## The enemy draws off from men sworn to stand: nobody is named the winner, but the field is theirs.
+func test_a_field_the_enemy_left_to_a_last_stand_is_held() -> void:
+	for rounds: int in [0, 2]:
+		var f := _field(150, 400)
+		_take(f, SmallForce.LAST_STAND)
+		f.battle.rounds = rounds
+		var events: Array = []
+		BattleSystem.close(f.repo, f.state, f.battle, "withdrawn", events, [{"code": f.def[0], "side": "def", "why": "withdrawn"}])
+		assert_eq(_of_kind(events, "end")[0]["winner"], "")
+		assert_eq(int(f.state.characters[f.battle.att.commander].attributes["prestige"]), 65 if rounds > 0 else 50, "%d rounds" % rounds)
+		assert_eq(_of_kind(events, SmallForceFate.KIND).size(), int(rounds > 0))
+
+
+## The lines wait a day longer for somebody who came late: the raid still tells on its number of rounds.
+func test_a_night_raid_counts_by_rounds_and_not_by_days() -> void:
+	for won: bool in [true, false]:
+		var f := _field(150, 200)
+		_surely(f, SmallForce.NIGHT_RAID, won)
+		_take(f, SmallForce.NIGHT_RAID)
+		var hurt: String = f.def[0] if won else f.att[0]
+		f.state.day += 4
+		var felt: Array = []
+		for round_before: int in 3:
+			f.battle.rounds = round_before
+			SmallForceFate.hold_raid(f.repo, f.state, f.battle)
+			felt.append(BattleEvents.factors(f.state, f.battle, hurt).size())
+			f.state.day += 1
+		assert_eq(felt, [1, 1, 0] if won else [1, 0, 0])
+
+
+## A unit ordered off, and one already on its way out, turn back when the force swears to stand.
+func test_a_last_stand_turns_back_who_was_leaving() -> void:
+	var f := _field(150, 200, ["infantry", "infantry", "infantry"])
+	Drawn.order(f, "off", f.att[0], "retreat")
+	BattleRetreat.start_retreat(f.repo, f.state, f.att[1], f.battle)
+	assert_true(BattleEngagement.leaving(f.state, f.battle, f.att[1]))
+	Drawn.set_arm(f.repo, f.state, f.def[0], "infantry", 400)
+	_take(f, SmallForce.LAST_STAND)
+	for code: String in f.att:
+		assert_false(BattleEngagement.leaving(f.state, f.battle, code), code)
+		assert_null(BattleTaskSystem.current(f.state, code))
+		assert_ne(BattleRounds.unit_action(f.repo, f.state, f.battle, code).kind, "retreat")
+
+
 func test_a_break_out_that_comes_off() -> void:
 	var f := _field(150, 400, ["infantry", "infantry"])
 	_surely(f, SmallForce.BREAK_OUT, true)

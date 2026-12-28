@@ -217,6 +217,7 @@ static func __day_without_a_fight(repo: DataRepository, state: GameState, b: Bat
 ## The round of `pairs`, drawn and priced before anybody loses a man: kept on the battle
 ## (`pending_round`) until its losses are written, so that a retry applies the same round.
 static func __plan_round(repo: DataRepository, state: GameState, b: Battle, pairs: Array[LinePair]) -> PendingRound:
+	SmallForceFate.hold_raid(repo, state, b)
 	var n := b.rounds + 1
 	var out := PendingRound.new()
 	var tier := PendingRound.Toll.new()
@@ -471,11 +472,12 @@ static func close(repo: DataRepository, state: GameState, b: Battle, why: String
 				winner = "def"
 			elif def.is_empty() and not att.is_empty():
 				winner = "att"
-	events.append({"kind": "end", "battle_id": b.id, "why": why, "winner": winner,
+	var end := {"kind": "end", "battle_id": b.id, "why": why, "winner": winner,
 		"att": att.duplicate(), "def": def.duplicate(), "rounds": b.rounds, "town": b.town,
-		"place_x_m": b.at().x, "place_y_m": b.at().y, "left": left.duplicate(true)})
+		"place_x_m": b.at().x, "place_y_m": b.at().y, "left": left.duplicate(true)}
+	events.append(end)
 	events.append_array(BattleKingsRite.settle_banner(repo, state, b, winner))
-	events.append_array(SmallForceFate.settle_end(repo, state, b, winner))
+	events.append_array(SmallForceFate.settle_end(repo, state, b, end))
 	BattleBreak.let_leavers_go(repo, state, b)
 	b.book.report_outcome = BattleRecord.Outcome.new(why, winner, b.town)
 	BattleReport.note(b, events)

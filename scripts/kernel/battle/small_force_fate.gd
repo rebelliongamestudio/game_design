@@ -20,6 +20,8 @@ static func take(repo: DataRepository, state: GameState, battle: Battle, choice:
 	for code in battle.side(crown).units:
 		if state.regiments.has(code):
 			battle.conduct.tactics[code] = choice
+	if choice == SmallForce.LAST_STAND:
+		__turn_back(state, battle, crown)
 	var won := chance < 0 or state.rng.randi_range(0, 999) < chance
 	var line := __line(state, battle, choice, won)
 	var events: Array = [line]
@@ -50,9 +52,12 @@ static func fall(repo: DataRepository, state: GameState, battle: Battle, code: S
 	__kill(repo, state, battle, id, __all(state, [code]), reason, SmallForce.LAST_STAND)
 
 
-## The end of `battle`, held by `winner` ("" for nobody): what a small force that kept the field has of it,
-## as the day's line; [] when none did.
-static func settle_end(repo: DataRepository, state: GameState, battle: Battle, winner: String) -> Array:
+## The end of `battle`, whose `end` is the day's line of it: what a small force that won it, or kept the field
+## when the enemy drew off, has of it, as another line; [] when none did.
+static func settle_end(repo: DataRepository, state: GameState, battle: Battle, end: Dictionary) -> Array:
+	var winner := String(end["winner"])
+	if winner == "":
+		winner = BattleRecord.side_that_kept(battle.rounds, "", end["why"] == "withdrawn", BattleRecord.sides_that_stood(end))
 	if winner == "":
 		return []
 	var won_by := ""
@@ -82,6 +87,16 @@ static func settle_end(repo: DataRepository, state: GameState, battle: Battle, w
 	return [line]
 
 
+## Who swears to stand stays: whoever had an order to leave or was on his way out turns back.
+static func __turn_back(state: GameState, battle: Battle, crown: String) -> void:
+	var reason := Msg.make("battle.tactic.refused.sworn")
+	if BattleOrders.kind(battle, crown) == "retreat":
+		battle.side(crown).order = Battle.Order.new("hold", reason)
+	for code in __crown_units(state, battle, crown):
+		BattleTaskSystem.clear(state, code, reason)
+		BattleRetreat.stop_withdrawal(state, code)
+
+
 static func __line(state: GameState, battle: Battle, choice: String, won: bool) -> Dictionary:
 	return {"kind": KIND, "battle_id": battle.id, "crown_side": BattleParley.crown_side(state, battle),
 		"choice": choice, "won": won, "held": false, "effects": [], "att": battle.att.codes(), "def": battle.def.codes(),
@@ -99,11 +114,20 @@ static func __raid(repo: DataRepository, state: GameState, battle: Battle, won: 
 		var modifier := Battle.Modifier.new()
 		modifier.token = "%s:%d:%d" % [KIND, battle.id, state.absolute_day()]
 		modifier.unit = code
-		# the first round is fought on the day the lines close
+		# the first round is fought on the day the lines close; a later one moves the day (hold_raid)
 		modifier.until_day = state.absolute_day() + int(repo.bal("battle_standoff_days")) + int(repo.bal("night_raid_%s_rounds" % way)) - 1
 		modifier.permille = int(repo.bal("night_raid_%s_permille" % way))
 		modifier.reason = reason
 		battle.happenings.event_modifiers.append(modifier)
+
+
+## Today's round of `battle` is about to be fought: what a night raid did lasts for its number of rounds,
+## however long the lines waited for a unit that came late.
+static func hold_raid(repo: DataRepository, state: GameState, battle: Battle) -> void:
+	for modifier in battle.happenings.event_modifiers:
+		if modifier.token.begins_with(KIND + ":"):
+			var way := "failed" if state.regiments.has(modifier.unit) else "won"
+			modifier.until_day = state.absolute_day() + int(repo.bal("night_raid_%s_rounds" % way)) - battle.rounds - 1
 
 
 ## The force is through: it leaves men and stores behind and makes for its nearest town.
