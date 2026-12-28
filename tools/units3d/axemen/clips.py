@@ -228,7 +228,10 @@ def gates(clips, loops=("TURTLE",)):
     """What a clip must pass, as the spearman's `gates()` reads it; its `spear` is the axe and its `pavise` the
     shield."""
     out = SPEAR["gates"](clips, loops=loops)
-    for r in out.values():
+    for clip, r in out.items():
+        if clip not in loops:
+            r.pop("seam_deg", None)                 # a spearman's clip of the same name may be a loop
+
         r["gear"] = {k.replace("spear", "axe").replace("pavise", "shield"): v for k, v in r["gear"].items()}
     return out
 
