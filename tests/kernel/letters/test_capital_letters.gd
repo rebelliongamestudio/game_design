@@ -109,13 +109,13 @@ func test_a_regiment_that_only_stands_near_is_help_and_can_still_be_called_in() 
 	assert_eq(MissiveBoard.orders_of(repo, s, __letters()[0])[0].request.params["regiment"], code)
 
 
-func test_a_garrison_that_may_not_give_up_its_town_is_not_said_to_make_terms() -> void:
+func test_a_law_on_yielding_changes_nothing_where_the_player_answers() -> void:
 	__rebels_rise()
 	var events := __besiege(s.revolt.host)
 	for code: String in ArmyGround.defenders_of(repo, s, capital):
 		s.law_in_force["unit:" + code] = LawsHeld.new({"own_surrender": LawVersion.new("forbid", 1)})
 	CapitalLetters.route(repo, s, events)
-	assert_eq(__lines(__letters()[0]).slice(1, 3), ["letter.capital.may_fall_no_terms", "letter.capital.help_none_no_terms"])
+	assert_eq(__lines(__letters()[0]).slice(1, 3), ["letter.capital.may_fall", "letter.capital.help_none"])
 
 
 func test_it_offers_to_call_back_the_regiments_that_are_nearest() -> void:

@@ -20781,16 +20781,16 @@ msgid "letter.battle_spoils_at"
 msgstr "在{place}收缴战利品"
 
 msgid "letter.capital.help_coming"
-msgstr "援军就在附近，或者已在路上，守军也知道。他们不会那么容易开城。"
+msgstr "援军就在附近，或者已在路上。"
 
 msgid "letter.capital.help_none"
-msgstr "现在没有军团赶去。守军知道援军要来，就没那么容易开城。"
+msgstr "现在没有军团赶去。"
 
 msgid "letter.capital.help_none_no_terms"
 msgstr "现在没有军团赶去。"
 
 msgid "letter.capital.may_fall"
-msgstr "城几天之内就可能丢：被强攻打下，或者守军谈好条件开城。"
+msgstr "城几天之内就可能丢：被强攻打下，或者你答应敌人的条件。"
 
 msgid "letter.capital.may_fall_no_terms"
 msgstr "城几天之内就可能丢。你的军法不许守军交出城镇。"

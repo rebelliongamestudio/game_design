@@ -21183,16 +21183,16 @@ msgid "letter.battle_spoils_at"
 msgstr "Battlefield spoils received at {place}"
 
 msgid "letter.capital.help_coming"
-msgstr "Help is near or on its way, and the garrison knows it. It will be slower to open its gates."
+msgstr "Help is near or on its way."
 
 msgid "letter.capital.help_none"
-msgstr "No regiment is on its way there. A garrison that knows help is coming is slower to open its gates."
+msgstr "No regiment is on its way there."
 
 msgid "letter.capital.help_none_no_terms"
 msgstr "No regiment is on its way there."
 
 msgid "letter.capital.may_fall"
-msgstr "The town may fall within days: by storm, or because the garrison opens the gates on terms."
+msgstr "The town may fall within days: by storm, or if you accept the enemy's terms."
 
 msgid "letter.capital.may_fall_no_terms"
 msgstr "The town may fall within days. Your laws forbid the garrison to give it up."
