@@ -8,12 +8,12 @@ extends RefCounted
 ## SiegeTactics.bombard's to write.
 ##
 ## Once a part of the way is dug the timbers may begin to give (EV-36, the row of phase BattleEventRule.SIEGE in
-## data/battle/battle_events.csv): the king is asked if he is with the besiegers (`question`), otherwise the
-## besiegers' commander answers by the same scores as in a battle. The day of the last look is kept
+## data/battle/battle_events.csv): the player is asked for a mine of the crown's (`question`), and a host's
+## commander answers for his by the same scores as in a battle. The day of the last look is kept
 ## (SiegeTunnel.checked), since the phase begins again after an answer.
 
 const EVENT := "ev_36"
-## The kind of the day's question to a king whose mine is about to give way.
+## The kind of the day's question to the player when a mine of the crown's is about to give way.
 const KIND := DayResolution.SIEGE_EVENT
 ## The kinds of the lines a mine's danger leaves in the siege's history (Siege.Line), by the choice's effect.
 const LINES: Dictionary[String, String] = {"shore": "tunnel_shored", "reroute": "tunnel_rerouted",
@@ -56,7 +56,7 @@ static func percent(repo: DataRepository, state: GameState, rec: Siege) -> int:
 	return mini(rec.mine * 100 / maxi(work_of(repo, state, rec.town), 1), 100)
 
 
-## Whether the besiegers of `rec` are the crown's, who pay for the mine and answer to the king.
+## Whether the besiegers of `rec` are the crown's: the treasury pays for the mine, and the player answers for it.
 static func __ours(repo: DataRepository, rec: Siege) -> bool:
 	return rec.attacker == repo.resolve_realm("player_realm")
 
@@ -114,7 +114,7 @@ static func __shoring(repo: DataRepository, state: GameState, rec: Siege) -> boo
 # --- The danger ----------------------------------------------------------------------
 
 ## The question the day waits on before its sieges are settled: the first siege, in the order of their ids,
-## whose mine begins to give way with the king there. A commander answers for himself. {} for none.
+## of the crown's whose mine begins to give way. A host's commander answers for himself. {} for none.
 static func question(repo: DataRepository, state: GameState) -> Dictionary:
 	var ids := state.sieges.keys()
 	ids.sort()
@@ -125,7 +125,7 @@ static func question(repo: DataRepository, state: GameState) -> Dictionary:
 			rec.write_tunnel().look(today)
 			if state.rng.randi_range(0, 999) < repo.battle_events[EVENT].chance_permille:
 				rec.write_tunnel().ask("siege-event:%s:%d" % [id, today], today)
-				if not king_there(repo, state, rec):
+				if not __ours(repo, rec):
 					__answer(repo, state, id, commander_choice(repo, state, id))
 		var tunnel := state.sieges[id].tunnel
 		if tunnel != null and tunnel.waits():
@@ -147,13 +147,6 @@ static func __may_give(repo: DataRepository, state: GameState, id: String) -> bo
 		return false
 	return rec.tunnel == null or rec.tunnel.checked < state.absolute_day() \
 		and (rec.tunnel.day < 0 or state.absolute_day() - rec.tunnel.day >= rule.cooldown_days)
-
-
-## Whether the king is himself with the besiegers of `rec`, and answers for the mine.
-static func king_there(repo: DataRepository, state: GameState, rec: Siege) -> bool:
-	var at := MapManors.town_point_m(repo, rec.town)
-	return __ours(repo, rec) \
-		and KingSystem.attends_event(repo, state, {"att": rec.units, "place_x_m": at.x, "place_y_m": at.y})
 
 
 static func __rows(repo: DataRepository) -> Array[BattleChoice]:
@@ -215,7 +208,7 @@ static func commander_choice(repo: DataRepository, state: GameState, id: String)
 	return best.choice_id
 
 
-## The king's answer to `pending`.
+## The player's answer to `pending`.
 static func choose(repo: DataRepository, state: GameState, pending: Dictionary, choice: String) -> DecisionReply:
 	var id := String(pending.get("siege", ""))
 	var rec: Siege = state.sieges.get(id)

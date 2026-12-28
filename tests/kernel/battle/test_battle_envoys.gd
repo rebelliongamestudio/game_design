@@ -9,10 +9,9 @@ const Play := preload("res://tests/invasion_play.gd")
 const PRICE := 200
 
 
-## A field battle of the crown against one unit of the `role` host, its lines formed, the king by.
-func _field(role: String, king := true) -> Dictionary:
+## A field battle of the crown against one unit of the `role` host, its lines formed.
+func _field(role: String) -> Dictionary:
 	var repo := SuiteData.with_standoff(SuiteData.loaded())
-	repo.balance["king_battle_reach_m"] = 10000
 	var s := Scenario.contact(repo, 10)
 	var foe := String(s.foes.keys()[0])
 	var own := String(Play.land_regiments(repo, 400)[0])
@@ -22,9 +21,6 @@ func _field(role: String, king := true) -> Dictionary:
 	repo.balance["envoys_price_permille"] = 0   # whatever its target yields, it asks the least
 	repo.balance["envoys_price_min"] = PRICE
 	s.metrics["treasury"] = 1000.0
-	var at := Units.at_m(repo, s, own) if king else Units.at_m(repo, s, own) + Vector2i(200000, 0)
-	s.king_state.x_m = at.x
-	s.king_state.y_m = at.y
 	return {"repo": repo, "state": s, "engine": TickEngine.new(repo), "own": own, "foe": foe, "host": host}
 
 
@@ -205,23 +201,13 @@ func test_a_poor_king_is_not_offered_what_he_cannot_pay() -> void:
 	assert_has(out.decision["choices"], "offer:pay:%d" % int(PRICE / 2.0), "the half he has, he may offer")
 
 
-func test_an_absent_kings_commander_grants_nothing_and_the_letter_says_what_was_asked() -> void:
-	var f := _field(RaidHost.ROLE_RAIDER, false)
+## The king half the realm away: his men on the field put the terms to him all the same.
+func test_the_terms_are_the_players_wherever_the_king_is() -> void:
+	var f := _field(RaidHost.ROLE_RAIDER)
 	_mind(f, "pay", true)
-	for i: int in 8:
-		var out := Play.day(f.engine, f.state, true)
-		assert_eq(out.status, "complete")
-		var told: Array = out.journal.battles.filter(func(e: Dictionary) -> bool: return e["kind"] == "envoys")
-		if told.is_empty():
-			continue
-		assert_eq(float(f.state.metrics["treasury"]), 1000.0)
-		assert_eq(String(f.state.ai_hosts[f.host].mode), HostMind.MODE_ADVANCE)
-		var letter := MissiveWriter.battle_report(f.repo, f.state, told)
-		var said := Words.text(f.repo, f.state, letter.facts[0].told())
-		assert_string_contains(said, str(PRICE))
-		assert_string_contains(said, "may grant no terms")
-		return
-	fail_test("no envoys within the days")
+	King.edit_of(f.state).stand(Units.at_m(f.repo, f.state, f.own) + Vector2i(400000, 0))
+	assert_eq(_answer(f, "accept")["reply"]["talk"]["agreed"], "paid_home")
+	assert_eq(float(f.state.metrics["treasury"]), 1000.0 - PRICE)
 
 
 ## The enemy's mind, on the shipped numbers: hunger and weakness make him ask, strength and
@@ -253,10 +239,6 @@ func _battle_letters(s: GameState) -> Array:
 ## Finishes the day, every question answered as the crown's men on the spot would.
 func _finish_day(f: Dictionary) -> void:
 	var out := Play.day(f.engine, f.state, true)
-	while out.status == "blocked" and out.decision["kind"] == "battle_event":
-		var token := String(out.decision["token"])
-		(f.engine as TickEngine).resolve_decision(f.state, token, BattleEvents.commander_choice(f.repo, f.state, BattleEvent.find(f.state, token)))
-		out = Play.day(f.engine, f.state, true)
 	assert_eq(out.status, "complete", str(out.error))
 
 

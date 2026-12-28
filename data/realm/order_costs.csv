@@ -52,12 +52,12 @@ SUPPLY_CARRY_SET,gold:-1:the wagon-master's tally,1,
 ARMY_SEAT,gold:-1:the change of the watch,1,
 LAW_SET,gold:-1:the chancery drafts the decree,1,the law's own gold_cost and cost_ops (data/laws.csv) and one ordinary courier fee a courier are charged by the order itself
 BATTLE_FORMATION,gold:-1:the marshal's clerks write out a formation warrant,1,Retired order: always refused before any cost
-BATTLE_ORDER,gold:-1:the marshal's clerks write out a battlefield warrant,0,A remote courier or delivered bounty supplies the cost; otherwise the marshal fee applies
+BATTLE_ORDER,gold:-1:the marshal's clerks write out a battlefield warrant,0,A bounty supplies the cost; otherwise the marshal fee applies
 PRISONER_PROPOSE,gold:-1:the prisoner agreement clerk,1,Charged once per successful proposal command
 PRISONER_RESPOND,gold:-1:the prisoner agreement clerk,1,Charged once per successful proposal command
 PRISONER_SETTLE,gold:-1:the prisoner agreement clerk,1,Charged once per successful proposal command
-BATTLE_TASK,gold:-1:the marshal's clerks write out a unit task warrant,1,Each new task pays filing once plus a new courier when needed
-BATTLE_TASK_CANCEL,gold:-1:the marshal's clerks write out a unit task cancellation,1,Each new cancellation pays filing once plus a new courier when needed
+BATTLE_TASK,gold:-1:the marshal's clerks write out a unit task warrant,1,Each new task pays filing once
+BATTLE_TASK_CANCEL,gold:-1:the marshal's clerks write out a unit task cancellation,1,Each new cancellation pays filing once
 ARMY_TASK,gold:-1:the marshal's clerks write out an area task warrant,1,"Each new area task pays filing once plus one courier fee per unit beyond the king command radius that no waiting courier already serves"
 ARMY_TASK_CANCEL,gold:-1:the marshal's clerks write out an area task recall,1,"A recall is a new revision: filing once plus a courier fee per unit it must ride to"
 SIEGE_PLAN,gold:-1:the marshal's clerks write out the division,1,Filing once plus a courier to the siege's commander when he is beyond the king's range

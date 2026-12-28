@@ -271,7 +271,7 @@ func _fill_task() -> bool:
 	var shown := _task_shown_by(view)
 	if shown == _task_shown:
 		if view != null:
-			_quote_task()   # the purse or the king's range may have moved the price
+			_quote_task()   # the purse may have moved
 		return false
 	_task_shown = shown
 	(%TaskOrders as Control).visible = view != null

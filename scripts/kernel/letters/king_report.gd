@@ -1,7 +1,7 @@
 class_name KingReport
 extends StateRecord
-## A battle report as a rider carries it to the king and as he keeps it (King.battle_reports):
-## what MissiveWriter.king_report_payload saw the day it set out, never changed after. A StateRecord.
+## A battle report as the king is given it and as he keeps it (King.battle_reports):
+## what MissiveWriter.king_report_payload saw that day, never changed after. A StateRecord.
 
 const ALWAYS: Array[String] = ["facts", "title", "settlements", "custody", "unit_readings", "battle_id", "day", "event_tokens"]
 ## `details` once the battle is over; `key` and `received_day` once it reaches him.

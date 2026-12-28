@@ -58,6 +58,7 @@ func test_details_freeze_and_preserve_600_accounting() -> void:
 func test_result_is_visible_on_delivery() -> void:
 	_capture()
 	BattleReport.snapshot(repo, state, 53)
+	state.battles.clear()
 	var payload := MissiveWriter.king_report_payload(repo, state, [{"kind": "end", "rounds": 2, "battle_id": 53, "why": "emptied", "winner": "att", "att": ["home"], "def": [], "town": "", "place_x_m": 1000000, "place_y_m": 1000000}])
 	payload.battle_id = 53
 	payload.day = state.absolute_day()
@@ -142,13 +143,8 @@ func test_a_record_without_the_fled_tells_only_what_it_holds() -> void:
 	assert_false(told.enemy.to_dict().has("fled"))
 	assert_false(told.own.to_dict().has("fled"))
 
-func test_remote_live_figures_are_private_and_prisoners_have_no_map_models() -> void:
+func test_a_unit_in_a_battle_is_seen_as_it_stands_and_prisoners_have_no_map_models() -> void:
 	_capture()
-	assert_true(KnownStrength.awaits_report(repo, state, "home"))
-	assert_null(KnownStrength.known_unit(repo, state, "home"))
-	assert_true(BattlePresentation.map_snapshot(repo, state, player).map_units.home in ["ATTACK", "DEFEND", "GARRISON"], "the map is told a clip and no figure")
-	state.king_state.x_m = 1000000
-	state.king_state.y_m = 1000000
 	assert_false(KnownStrength.awaits_report(repo, state, "home"))
 	assert_true(BattlePresentation.map_snapshot(repo, state, player).map_units.home in ["ATTACK", "DEFEND", "GARRISON"])
 	assert_eq(BattlePresentation.prisoner_view(repo, state, player).current_count, 60)
@@ -198,6 +194,7 @@ func _later_holder_defeat(controller_realm: String) -> KingReport:
 	state.military_cohorts.home.fit = 0
 	assert_false(BattleSystem.settle_defeated_holders(repo, state, later).has("error"))
 	BattleReport.snapshot(repo, state, 54)
+	state.battles.clear()
 	var payload := _terminal_payload(54)
 	assert_eq(BattlePresentation.prisoner_view(repo, state, player).batches[0].holder_code, "home", "Remote defeat remains unknown until delivery")
 	assert_eq(payload.custody.size(), 1, "B must report its change to A's captive batch")
@@ -244,6 +241,7 @@ func test_later_remote_holder_defeat_delivers_transfer_and_freezes_its_observati
 func test_remote_fulfillment_is_hidden_until_its_receipt_arrives() -> void:
 	_capture()
 	BattleReport.snapshot(repo, state, 53)
+	state.battles.clear()
 	var payload := KingReport.new()
 	payload.details = BattleReport.for_realm(repo, BattleRecord.find(state, 53), player)
 	payload.custody = BattlePresentation.custody_observations(repo, state, player, 53)

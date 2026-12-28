@@ -202,8 +202,6 @@ func _day(k: Kernel) -> void:
 		var decision: Dictionary = out.decision
 		var token := String(decision["token"])
 		var choice := Play.unattended_choice(repo, k.state, decision)
-		if choice == "":
-			choice = BattleEvents.commander_choice(repo, k.state, BattleEvent.find(k.state, token))
 		_run(k, &"resolve_battle_decision", [token, choice])
 		out = _run(k, &"advance_day")
 	if out.status != "complete":

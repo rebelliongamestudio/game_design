@@ -352,7 +352,7 @@ static func king_report_payload(repo: DataRepository, state: GameState, events: 
 		if id < 0: continue
 		var over := BattleRecord.find(state, id)
 		if event.get("kind", "") == "end" and over != null:
-			payload.details = BattleReport.for_realm(repo, over, realm, KingSystem.attends_event(repo, state, event))
+			payload.details = BattleReport.for_realm(repo, over, realm)
 		if event.get("kind", "") == "raid_spoils":
 			var spoils := KingReport.Settlement.new()
 			spoils.battle_id = id

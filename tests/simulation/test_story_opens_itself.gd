@@ -47,18 +47,31 @@ func __step() -> void:
 		await _click(root.report_popup().find_child("Seal", true, false) as Button)
 	elif root.battles.report_panel != null and root.battles.report_panel.visible:
 		await _click(root.battles.report_panel.find_child("Close", true, false) as Button)
-	elif not asked.is_empty():
-		if root.battles.encounter.visible:
-			await _click(root.battles.encounter.find_child("Continue", true, false) as Button)
-		else:
-			await session.ask(&"resolve_battle_decision", [String(asked["token"]), String(asked["choices"][0])])
-			root.battles.refresh_encounter()
+	elif not asked.is_empty() or root.battles.parley != null and root.battles.parley.visible:   # its last result asks nothing
+		var button := __battle_button()
+		if button != null:
+			await _click(button)
 	elif _stage() != null:
 		await __talk()
 	elif root.reign_screen().detail_panel().has_content():   # the land an answer sent him to see
 		await _click(root.reign_screen().detail_panel().close_button())
 	elif session.clock.speed == 0 and not session.clock.held:
 		await _click(root.reign_screen().top_bar().clock_button(4))
+
+
+## What he clicks in the window of a battle that stands: a result read, else its first answer.
+func __battle_button() -> Button:
+	var wanted := {root.battles.encounter: ["Continue"], root.battles.parley: ["GoOn", "ToBattle", "Options/*", "Answers/*"],
+		root.battles.tactics: ["ToBattle"], root.battles.panel: ["Choice*"]}
+	for window: Control in wanted:
+		if window == null or not window.visible:
+			continue
+		for name: String in wanted[window]:
+			var within := window.find_child(name.get_slice("/", 0), true, false) if "/" in name else window
+			for button: Button in within.find_children(name.get_file(), "Button", true, false):
+				if button.is_visible_in_tree() and not button.disabled:
+					return button
+	return null
 
 
 func __talk() -> void:

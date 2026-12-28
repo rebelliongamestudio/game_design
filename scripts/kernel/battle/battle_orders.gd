@@ -183,15 +183,12 @@ static func deliver(repo: DataRepository, state: GameState, id: String) -> Battl
 			return invalidate(repo, state, id, Msg.make("army.warrant.reward_gone"))
 		Purses.move(state, "treasury", -price, Msg.make("army.warrant.reward_paid"), true)
 		result.effects.append(Change.OfMetric.new("treasury", -price, Msg.make("army.warrant.reward_paid"), true))
-		var bonus := rule.morale_gain
-		if KingSystem.present(repo, state, battle.id):
-			bonus += rule.king_morale_bonus
 		for code: String in order.targets:
 			var entry := Regiment.edit_of(state, code)
 			if entry == null:
 				entry = Units.record_or_start(repo, state, code)   # not stored: nothing to keep
 			var before := entry.morale
-			entry.morale = clampi(before + bonus, 0, 100)
+			entry.morale = clampi(before + rule.morale_gain, 0, 100)
 			var cheered := Change.OfMetric.new("morale", entry.morale - before, Msg.make("army.warrant.reward_received"), true)
 			cheered.regiment = code
 			result.effects.append(cheered)

@@ -34,11 +34,10 @@ func __pick(panel: BattleOrderPanel, kind: String) -> void:
 
 func test_an_order_is_chosen_priced_and_given() -> void:
 	var panel := __panel()
-	panel.show_battle(__battle([__order("hold"), __order("inspire", {"courier_gold": 2, "reserved_gold": 7, "local": false})]))
+	panel.show_battle(__battle([__order("hold"), __order("inspire", {"reserved_gold": 7})]))
 	watch_signals(panel)
 	assert_true(panel.get_node("%Send").disabled, "the men hold already: there is nothing to give")
 	__pick(panel, "inspire")
-	assert_string_contains(panel.get_node("%Cost").text, "2 gold for the courier")
 	assert_string_contains(panel.get_node("%Cost").text, "7 gold in rewards")
 	panel.get_node("%Send").pressed.emit()
 	assert_signal_emitted_with_parameters(panel, "order_requested", ["own", 1, "inspire"])

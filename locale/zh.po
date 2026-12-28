@@ -602,7 +602,7 @@ msgid "battle.effect.hold"
 msgstr "防御 {defence_signed}%，士气下降减慢 {morale}%。坚守阵线，不追击。"
 
 msgid "battle.effect.inspire"
-msgstr "士气 +{morale}，国王在场再 +{king}。{resist_days_as_days}内士气下降减慢 {slower}%。{cooldown_days_as_days}内不能再次使用。"
+msgstr "士气 +{morale}。{resist_days_as_days}内士气下降减慢 {slower}%。{cooldown_days_as_days}内不能再次使用。"
 
 msgid "battle.effect.retreat"
 msgstr "全军沿道路离开战场，让出阵地，损失士气与存粮。拔营需要时间，敌人可能追击。"
@@ -926,7 +926,7 @@ msgid "battle.reason.militia_breaks"
 msgstr "民兵溃散回城"
 
 msgid "battle.reason.morale"
-msgstr "士气，以及国王是否在近旁"
+msgstr "士气"
 
 msgid "battle.reason.must_attack"
 msgstr "双方都不肯先动，进攻的一方只好上前"
@@ -953,7 +953,7 @@ msgid "battle.reason.resume_engagement"
 msgstr "重返先前的战斗"
 
 msgid "battle.reason.rite_banner"
-msgstr "国王在军前升起王旗。"
+msgstr "统兵之将以国王之名在军前升起王旗。"
 
 msgid "battle.reason.rite_banner_lost"
 msgstr "王旗之下，此战落败。"
@@ -962,16 +962,16 @@ msgid "battle.reason.rite_first_blow"
 msgstr "王军尚在跪祷，敌人占得先手。"
 
 msgid "battle.reason.rite_prayed"
-msgstr "战前，国王与将士一同跪下祈祷。"
+msgstr "战前，统兵之将以国王之名与将士一同跪下祈祷。"
 
 msgid "battle.reason.rite_raised"
-msgstr "国王在阵前将{character}册封为方旗骑士。"
+msgstr "{character}在阵前以国王之名受封为方旗骑士。"
 
 msgid "battle.reason.rite_slighted"
-msgstr "国王将{character}册封为方旗骑士，名望相当者却被略过。"
+msgstr "{character}受封为方旗骑士，名望相当者却被略过。"
 
 msgid "battle.reason.rite_struck"
-msgstr "传令官尚未归阵，国王便下令进攻。"
+msgstr "传令官尚未归阵，我军便已进攻。"
 
 msgid "battle.reason.side_action"
 msgstr "现行命令：{action_lower}"
@@ -6498,7 +6498,7 @@ msgid "data.book.parley.quote"
 msgstr "给敌方使者的辛苦钱，四便士。他走后少了一只银杯。"
 
 msgid "data.book.parley.rule"
-msgstr "两边列好了阵，敌人可能先派一骑过来：要钱，要停战，叫你的人离开战场，或者什么条件也不给。你可以答应，可以回绝，也可以自己开一次价。谈成了，这一仗就不打了。他怎么答，看他觉得自己有几成胜算，也看他的兵饿不饿。你得在场才谈得成，你不在，你的指挥官什么都不能答应。"
+msgstr "两边列好了阵，敌人可能先派一骑过来：要钱，要停战，叫你的人离开战场，或者什么条件也不给。你可以答应，可以回绝，也可以自己开一次价。谈成了，这一仗就不打了。他怎么答，看他觉得自己有几成胜算，也看他的兵饿不饿。"
 
 msgid "data.book.parley.title"
 msgstr "战前谈判"
@@ -20630,19 +20630,19 @@ msgid "letter.battle.raid_spoils"
 msgstr "{raider_realm}的败军把掠来的财物丢在了{place}的战场上：{spoils} 战略物资收入{player_realm}的储备。"
 
 msgid "letter.battle.rite_banner"
-msgstr "在{place}，两军交锋之前，王旗在国王身旁升起。"
+msgstr "在{place}，两军交锋之前，统兵之将以国王之名升起王旗。"
 
 msgid "letter.battle.rite_banner_lost"
 msgstr "{place}一战，王旗之下落败，举国都将听闻此事。"
 
 msgid "letter.battle.rite_pray"
-msgstr "在{place}，两军交锋之前，国王与将士一同跪下祈祷。"
+msgstr "在{place}，两军交锋之前，统兵之将以国王之名与将士一同跪下祈祷。"
 
 msgid "letter.battle.rite_raise"
-msgstr "在{place}，两军交锋之前，国王剪去{character}枪旗的燕尾，枪旗从此成为方旗。"
+msgstr "在{place}，两军交锋之前，{character}枪旗的燕尾以国王之名被剪去，枪旗从此成为方旗。"
 
 msgid "letter.battle.rite_strike"
-msgstr "在{place}，国王下令立即进攻，敌军措手不及。"
+msgstr "在{place}，我军奉国王之名立即进攻，敌军措手不及。"
 
 msgid "letter.battle.scout_doing_march"
 msgstr "正向{compass}行进"
@@ -20784,16 +20784,16 @@ msgid "letter.battle_spoils_at"
 msgstr "在{place}收缴战利品"
 
 msgid "letter.capital.help_coming"
-msgstr "援军就在附近，或者已在路上，守军也知道。他们不会那么容易开城。"
+msgstr "援军就在附近，或者已在路上。"
 
 msgid "letter.capital.help_none"
-msgstr "现在没有军团赶去。守军知道援军要来，就没那么容易开城。"
+msgstr "现在没有军团赶去。"
 
 msgid "letter.capital.help_none_no_terms"
 msgstr "现在没有军团赶去。"
 
 msgid "letter.capital.may_fall"
-msgstr "城几天之内就可能丢：被强攻打下，或者守军谈好条件开城。"
+msgstr "城几天之内就可能丢：被强攻打下，或者你答应敌人的条件。"
 
 msgid "letter.capital.may_fall_no_terms"
 msgstr "城几天之内就可能丢。你的军法不许守军交出城镇。"
@@ -23870,9 +23870,6 @@ msgstr "请指明任务要摧毁哪类目标。"
 msgid "order.refused.task_has_no_target"
 msgstr "部队任务没有单独的目标人物。"
 
-msgid "order.refused.task_no_fee"
-msgstr "文书院付不起此部队任务的费用"
-
 msgid "order.refused.task_no_task"
 msgstr "没有这项可更改的区域任务。"
 
@@ -24511,7 +24508,7 @@ msgid "outcome.courier.fee_to"
 msgstr "一名信使{what}"
 
 msgid "outcome.courier.king_direct"
-msgstr "国王当面向{regiment}下令：{what}"
+msgstr "命令当即送达{regiment}：{what}"
 
 msgid "outcome.courier.rides"
 msgid_plural "outcome.courier.rides"
@@ -25047,7 +25044,7 @@ msgid "siege.terms.ask.accept"
 msgstr "打开城门"
 
 msgid "siege.terms.ask.accept_brings"
-msgstr "敌军取得{town}。守军撤往我方最近的城镇，你也平安离开。"
+msgstr "敌军取得{town}。守军撤往我方最近的城镇。"
 
 msgid "siege.terms.ask.armed"
 msgstr "守军可以带着武器离城。"
@@ -25065,10 +25062,10 @@ msgid "siege.terms.ask.refuse_brings"
 msgstr "敌军随时可能强攻{town}：敌方实力 {attack}，我方 {defend}。"
 
 msgid "siege.terms.ask.scene"
-msgstr "{raider_realm}的大军派使者来到{town}城门前，要求交出此城。{leaves}{walls}{food}你本人就在城中，由你来答复。"
+msgstr "{raider_realm}的大军派使者来到{town}城门前，要求交出此城。{leaves}{walls}{food}城中守将请你答复。"
 
 msgid "siege.terms.ask.scene_rebels"
-msgstr "叛军派使者来到{town}城门前，要求交出此城。{leaves}{walls}{food}你本人就在城中，由你来答复。"
+msgstr "叛军派使者来到{town}城门前，要求交出此城。{leaves}{walls}{food}城中守将请你答复。"
 
 msgid "siege.terms.ask.starving"
 msgstr "城里已经断粮。"
@@ -25246,9 +25243,6 @@ msgid "ui.battle.cooldown"
 msgid_plural "ui.battle.cooldown"
 msgstr[0] "{n} 天后可再次使用。"
 
-msgid "ui.battle.cost_courier"
-msgstr "信使费 {gold} 金"
-
 msgid "ui.battle.cost_reward"
 msgstr "赏金 {gold} 金"
 
@@ -25272,9 +25266,6 @@ msgstr "士兵立即照办。"
 
 msgid "ui.battle.field_at"
 msgstr "{place}之战"
-
-msgid "ui.battle.on_arrival"
-msgstr "信使抵达时生效。"
 
 msgid "ui.battle.order_failed"
 msgstr "{order}：{status_lower}。{why}"
@@ -25336,10 +25327,10 @@ msgid "ui.battle.parley.refuse"
 msgstr "拒绝挑战"
 
 msgid "ui.battle.parley.rite_asked"
-msgstr "将士们都在看着你。两军交锋之前，你可以为他们做一件事。"
+msgstr "将士们等着国王的一句话。两军交锋之前，可以以你的名义为他们做一件事。"
 
 msgid "ui.battle.parley.rite_whom"
-msgstr "你要将谁的枪旗裁成方旗？"
+msgstr "以你的名义，将谁的枪旗裁成方旗？"
 
 msgid "ui.battle.parley.title"
 msgstr "两军对阵于{place}"
@@ -25348,7 +25339,7 @@ msgid "ui.battle.parley.title_envoys"
 msgstr "双方使节会于{place}"
 
 msgid "ui.battle.parley.title_rite"
-msgstr "国王立于{place}阵前"
+msgstr "{place}：国王阵前之举"
 
 msgid "ui.battle.parley.uncalled"
 msgstr "两军已列阵，尚无人出阵。你可派一名勇士出阵，向对方叫阵。"
@@ -25721,7 +25712,7 @@ msgid "ui.map.army.halt_pencilled"
 msgstr "已记下{regiment}的停止令。"
 
 msgid "ui.map.army.king_direct_to"
-msgstr "国王当面向{who}下令：{what}"
+msgstr "命令当即送达{who}：{what}"
 
 msgid "ui.map.army.march_given_up"
 msgstr "已放弃此次行军。"
@@ -27882,7 +27873,7 @@ msgid "ui.war.folio.cost_filing"
 msgstr "文书费 {gold} 金"
 
 msgid "ui.war.folio.delivered_here"
-msgstr "。当场送达：国王在近处指挥。"
+msgstr "。即刻生效。"
 
 msgid "ui.war.folio.front"
 msgstr "正面 ▲"

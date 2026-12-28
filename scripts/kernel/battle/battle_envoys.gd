@@ -3,7 +3,7 @@ extends RefCounted
 ## The envoys before a field battle (docs/design/BATTLE_PARLEY.md §5.1): when they ride, what the
 ## enemy opens with, what the king may answer, what the enemy takes, and what an agreement does.
 ## BattleParley calls it before the champions' step. It draws nothing: every answer is a score.
-## The rules above `decision` are pure reads; `answer` and `unanswered` write.
+## The rules above `decision` are pure reads; `answer` writes.
 
 const STEP := "envoys"
 
@@ -63,10 +63,11 @@ static func may_go_home(repo: DataRepository, state: GameState, hosts: Array[Str
 	return HostMind.role_of(repo, state, leading_host(repo, state, hosts)) == RaidHost.ROLE_RAIDER
 
 
-## The one who speaks for `side`: its commander, else its ablest officer; "" for none.
+## The one who speaks for `side`: its commander while he still leads a unit of it (a duel may have cost
+## it him today), else its ablest officer; "" for none.
 static func speaker(repo: DataRepository, state: GameState, battle: Battle, side: String) -> String:
 	var person := battle.side(side).commander
-	return person if state.characters.has(person) \
+	return person if state.characters.has(person) and BattleParley.unit_of(state, battle, side, person) != "" \
 		else BattleCommand.select(state, BattleParley.champions(repo, state, battle, side), "")
 
 
@@ -229,16 +230,6 @@ static func decision(repo: DataRepository, state: GameState, battle: Battle) -> 
 	return out
 
 
-## The talk with no king there to answer it: his commander may grant nothing. Returns the day's lines.
-static func unanswered(repo: DataRepository, state: GameState, battle: Battle) -> Array:
-	var asked := decision(repo, state, battle)
-	var line := __line(repo, state, battle, asked, "")
-	if not is_news(line):
-		return []
-	BattleReport.note(battle, [line])
-	return [line]
-
-
 ## The king's `choice` in `asked` (one of its choices), carried out. {talk: what was said and what
 ## it cost, over: whether the battle ended by it, events: the day's lines}.
 static func answer(repo: DataRepository, state: GameState, battle: Battle, asked: BattleRite.Choice, choice: String) -> Dictionary:
@@ -263,8 +254,7 @@ static func is_news(line: Dictionary) -> bool:
 	return String(line["opening"]) != DEFIANCE or String(line["choice"]).begins_with(OFFER)
 
 
-## The talk as the battle's report, the day and the window have it. `agreed` "" for no terms,
-## `choice` "" when no king answered.
+## The talk as the battle's report, the day and the window have it. `agreed` "" for no terms.
 static func __line(repo: DataRepository, state: GameState, battle: Battle, asked: BattleRite.Choice, choice: String) -> Dictionary:
 	var crown := BattleParley.crown_side(state, battle)
 	return {"kind": STEP, "battle_id": battle.id, "token": asked.token, "crown_side": crown,

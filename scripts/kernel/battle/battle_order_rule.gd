@@ -10,7 +10,6 @@ var kind := ""
 var label := ""
 var reserve_gold_per_1000 := 0           ## what a reward costs for a thousand men
 var morale_gain := 0
-var king_morale_bonus := 0               ## more where the king is present
 var cooldown_days := 0
 var attack_permille := 1000
 var defence_permille := 1000
@@ -26,7 +25,6 @@ static func of(line: CsvLine) -> BattleOrderRule:
 	out.label = line.text("label")
 	out.reserve_gold_per_1000 = line.whole("reserve_gold_per_1000")
 	out.morale_gain = line.whole("morale_gain")
-	out.king_morale_bonus = line.whole("king_morale_bonus")
 	out.cooldown_days = line.whole("cooldown_days")
 	out.attack_permille = line.whole("attack_permille")
 	out.defence_permille = line.whole("defence_permille")

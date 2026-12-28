@@ -46,8 +46,6 @@ static func result(repo: DataRepository, state: GameState, talk: Dictionary) -> 
 ## The talk as one line of the day's letter: what was asked, then how it ended.
 static func letter(line: Dictionary, place: Variant) -> Dictionary:
 	var text := opening_words("letter.battle.envoys_opening_", String(line["opening"]), String(line["enemy"]), place)
-	if String(line["choice"]) == "":
-		return Msg.make("letter.battle.envoys_unanswered", {"text": text})
 	if String(line["agreed"]) != "":
 		return Msg.make("letter.battle.envoys_agreed_" + String(line["agreed"]), {"text": text, "gold": int(line["gold"])})
 	return __parted("letter.battle.envoys_parted_", line, {"text": text})

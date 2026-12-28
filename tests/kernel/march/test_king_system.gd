@@ -83,6 +83,7 @@ func test_presence_uses_only_actual_battle_distance() -> void:
 	assert_false(KingSystem.present(repo, state, 74), "screen selection cannot invent presence")
 
 
+## A battle's report on the road in an older save, and any letter that rides to the king, goes where he is.
 func test_king_report_courier_tracks_king_and_survives_save_restore() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 42)
@@ -90,8 +91,7 @@ func test_king_report_courier_tracks_king_and_survives_save_restore() -> void:
 	var battle_place := Vector2i(120000, 85000)
 	state.king_state.x_m = 0
 	state.king_state.y_m = 0
-	var report := CourierSystem.dispatch_king_report(repo, state, battle_id, KingReport.new(),
-		{"battle_id": battle_id, "place_x_m": battle_place.x, "place_y_m": battle_place.y})
+	var report := ReportRider.send(repo, state, battle_id, KingReport.new(), battle_place)
 	assert_eq(report.at(), battle_place)
 	assert_eq(report.kind, CourierKind.KING_REPORT)
 	var first_route: Array = report.path.duplicate(true)
@@ -123,26 +123,11 @@ func test_king_report_courier_tracks_king_and_survives_save_restore() -> void:
 			"a courier arriving during retarget still files the report")
 
 
-func test_king_report_dispatch_uses_battle_event_after_battle_is_removed() -> void:
-	var repo := SuiteData.repo()
-	var state := SuiteData.campaign(repo, 42)
-	var battle_id := 78
-	var place := Vector2i(180000, 90000)
-	state.battles.assign([])
-	var courier := CourierSystem.dispatch_king_report(repo, state, battle_id, KingReport.new(),
-		{"battle_id": battle_id, "place_x_m": place.x, "place_y_m": place.y})
-	assert_eq(courier.at(), place,
-		"finished battle coordinates carried by the day's events remain usable")
-	assert_eq(state.couriers.size(), 1)
-
-
 func test_king_report_carries_authored_facts_without_dispatch_fee() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 42)
 	var facts := [Missive.Exact.new("casualties", "Our losses", 3).to_dict()]
-	var courier := CourierSystem.dispatch_king_report(repo, state, 82,
-		KingReport.from_dict({"title": "Battle of the Ford", "facts": facts}),
-		{"battle_id": 82, "place_x_m": 100000, "place_y_m": 100000})
+	var courier := ReportRider.send(repo, state, 82, KingReport.from_dict({"title": "Battle of the Ford", "facts": facts}), Vector2i(100000, 100000))
 	assert_eq(StateRecord.save_list((courier.first() as CourierOrder.Report).report.facts), facts)
 	var treasury := float(state.metrics["treasury"])
 	CourierArrivals.deliver(repo, state, courier)
@@ -258,31 +243,23 @@ func test_successful_safe_departure_changes_only_the_king_route() -> void:
 	assert_eq(Vector2i(int(last[0]), int(last[1])), refuge)
 
 
-func test_passive_king_support_is_derived_and_disappears_when_out_of_range() -> void:
+## The king's place lends his men no strength: a side is as strong with him beside it as without.
+func test_a_side_fights_no_better_for_the_king_beside_it() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 42)
 	var code := String(state.regiments.keys()[0])
-	var pos := MapCoords.pack_to_metres(repo, Units.position_of(repo, state,
-		Units.row(repo, code, state)))
-	state.king_state = King.from_dict({"x_m": pos.x, "y_m": pos.y, "route": [], "follow_code": "",
-		"travel_state": "stationary", "last_advanced_day": 0})
+	var at := Units.at_m(repo, state, code)
 	state.battles = [Battle.from_dict({"id": 98, "att": [code], "def": [], "start_day": state.absolute_day(),
-		"rounds": 0, "place_x_m": pos.x, "place_y_m": pos.y, "town": ""})]
-	state.king_state.x_m += int(repo.bal("king_command_radius_m")) + 1
-	var base := BattleRounds.side_power(repo, state, [code], func(_c: String) -> String: return "steady", true)
-	state.king_state.x_m = pos.x
-	var before_morale := int(state.regiments[code].morale)
-	var with_king := BattleRounds.side_power(repo, state, [code], func(_c: String) -> String: return "steady", true)
-	assert_gt(with_king, base)
-	assert_eq(int(state.regiments[code].morale), before_morale, "support is not accumulated in saved morale")
-	for i in 10:
-		assert_gt(BattleRounds.side_power(repo, state, [code], func(_c: String) -> String: return "steady", true), base)
-	assert_eq(int(state.regiments[code].morale), before_morale)
-	state.king_state.x_m += int(repo.bal("king_command_radius_m")) + 1
-	assert_eq(KingSystem.morale_support(repo, state, code), 0)
-	assert_eq(BattleRounds.side_power(repo, state, [code], func(_c: String) -> String: return "steady", true), base)
+		"rounds": 0, "place_x_m": at.x, "place_y_m": at.y, "town": ""})]
+	var steady := func(_c: String) -> String: return "steady"
+	King.edit_of(state).stand(at)
+	var beside := BattleRounds.side_power(repo, state, [code], steady, true)
+	King.edit_of(state).stand(at + Vector2i(400000, 0))
+	assert_eq(BattleRounds.side_power(repo, state, [code], steady, true), beside)
+
 
 const SuiteData := preload("res://tests/suite_data.gd")
+const ReportRider := preload("res://tests/fixtures/report_rider.gd")
 const Scenario := preload("res://tests/fixtures/battle_scenario.gd")
 const Play := preload("res://tests/invasion_play.gd")
 
@@ -413,32 +390,34 @@ func test_the_king_sees_the_end_of_a_battle_his_men_have_run_from() -> void:
 	assert_false(KingSystem.attends_event(repo, state, end), "far from both")
 
 
-## The king by one wing of his line: the other wing, however far along it, takes his orders with no
-## courier and is seen as it is. Ridden off beyond the reach, he has word of neither.
-func test_the_king_commands_and_sees_the_whole_line_of_the_battle_he_stands_at() -> void:
+## He is at a battle when he is by one of the crown's units in it, however far off its place lies.
+func test_he_is_present_by_any_own_unit_not_only_the_battles_place() -> void:
+	var f := Scenario.formed(true)
+	var at := Units.at_m(f.repo, f.state, f.battle.def.units[0])
+	var radius := int(f.repo.bal("king_battle_reach_m"))
+	f.battle.spot.place_x_m = at.x + 50000
+	King.edit_of(f.state).stand(at + Vector2i(radius - 100, 0))
+	assert_true(KingSystem.attends(f.repo, f.state, f.battle))
+	King.edit_of(f.state).stand(at + Vector2i(-radius - 100, 0))
+	assert_false(f.battle.def.units.any(func(code: String) -> bool:
+		return Units.at_m(f.repo, f.state, code).x < at.x), "no unit nearer to him")
+	assert_false(KingSystem.attends(f.repo, f.state, f.battle))
+
+
+## A unit in a battle takes its orders with no courier and is seen as it stands, the king far away;
+## one out of a battle has them by courier, and so does a foe tell nothing more for it.
+func test_a_unit_in_a_battle_takes_orders_at_once_and_is_seen_wherever_the_king_is() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 42)
 	var land := Play.land_regiments(repo, 400)
-	var near: String = land[0]
-	var far: String = land[1]
 	var foe: String = state.foes.keys()[0]
-	var reach := int(repo.bal("king_battle_reach_m"))
-	for code: String in [near, far, foe]:
-		Regiment.edit_of(state, code).x_m = 200000 + (0 if code == near else 3 * reach)
-		Regiment.edit_of(state, code).y_m = 200000
-	state.king_state.x_m = 200000 - reach
-	state.king_state.y_m = 200000
-	assert_false(KingSystem.can_command(repo, state, near), "out of a battle an order rides from here")
-	state.battles.assign([Battle.from_dict({"id": 73, "att": [foe], "def": [near, far], "place_x_m": 200000 + 2 * reach, "place_y_m": 200000})])
-	for code: String in [near, far]:
-		assert_true(KingSystem.can_command(repo, state, code))
-		assert_false(KnownStrength.awaits_report(repo, state, code))
+	King.edit_of(state).stand(Vector2i(9000000, 0))
+	assert_false(KingSystem.can_command(repo, state, land[0]), "out of a battle an order rides from here")
+	state.battles.assign([Battle.from_dict({"id": 73, "att": [foe], "def": [land[0]], "place_x_m": 200000, "place_y_m": 200000})])
+	assert_true(KingSystem.can_command(repo, state, land[0]))
+	assert_false(KnownStrength.awaits_report(repo, state, land[0]))
+	assert_false(KingSystem.can_command(repo, state, land[1]), "another unit is not in it")
 	assert_false(KnownStrength.local_unit(repo, state, foe), "a foe is seen no better for it")
-	assert_eq(KingSystem.morale_support(repo, state, near), 0, "the men take heart only when he is close")
-	state.king_state.x_m -= 1
-	for code: String in [near, far]:
-		assert_false(KingSystem.can_command(repo, state, code))
-		assert_true(KnownStrength.awaits_report(repo, state, code))
 
 
 ## A camp as a save holds it.

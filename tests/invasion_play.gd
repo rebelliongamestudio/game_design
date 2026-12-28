@@ -91,9 +91,9 @@ static func day(engine: TickEngine, s: GameState, acknowledge_encounters := fals
 
 
 ## The answer a run with nobody giving orders gives `decision`, for the tools that play unattended too
-## (DevOrders.unattended_choice); "" for a battle's event, which the caller answers.
+## (DevOrders.unattended_choice).
 static func unattended_choice(repo: DataRepository, s: GameState, decision: Dictionary) -> String:
-	return DevOrders.unattended_choice(repo, s, decision) if decision.get("kind", "") != BattleEvent.KIND else ""
+	return DevOrders.unattended_choice(repo, s, decision)
 
 
 ## The caller explicitly chooses whether these unattended trials acknowledge encounters.

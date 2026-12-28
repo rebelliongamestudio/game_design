@@ -2,9 +2,9 @@ extends GutTest
 const People := preload("res://tests/fixtures/military_people.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")
-## The battle report and the day hook: each local battlefield files its own
-## letter after the round; remote reports ride separately and publish only at
-## arrival. Numbers are the kernel's and words are locale/en.po `letter.battle.*`; a
+const ReportRider := preload("res://tests/fixtures/report_rider.gd")
+## The battle report and the day hook: each battlefield files its own
+## letter after the round, wherever the king is. Numbers are the kernel's and words are locale/en.po `letter.battle.*`; a
 ## calm day files nothing.
 
 var repo: DataRepository
@@ -90,29 +90,11 @@ func _meeting(seed_value := 7) -> Array:
 	var at := _spot(s, p)
 	_place(s, p, at)
 	_foe(s, f, at + Vector2i(1000, 0))
-	# These number/prose assertions observe the battle beside the king.
-	s.king_state.x_m = at.x
-	s.king_state.y_m = at.y
 	return [s, p, f]
 
 
-## This report trial explicitly answers local decisions from their current legal options.
 func _day(engine: TickEngine, s: GameState) -> TickEngine.Day:
-	var out := Play.day(engine, s, true)
-	while out.status == "blocked":
-		var decision := out.decision
-		assert_eq(String(decision["kind"]), "battle_event")
-		var event: BattleEvent = BattleEvent.find(s, String(decision["token"]))
-		var choice := BattleEvents.commander_choice(repo, s, event)
-		assert_ne(choice, "", "a lawful affordable choice is available")
-		if choice == "":
-			return out
-		var result := engine.resolve_decision(s, String(decision["token"]), choice)
-		assert_eq(String(result.status), "accepted")
-		if result.status != "accepted":
-			return out
-		out = Play.day(engine, s, true)
-	return out
+	return Play.day(engine, s, true)
 
 
 func _battle_letters(s: GameState) -> Array:
@@ -127,7 +109,7 @@ func _told(facts: Array[Missive.Fact]) -> String:
 	return "\n".join(facts.map(func(f: Missive.Fact) -> String: return Words.text(repo, null, f.told())))
 
 
-## The last report the king was handed at his battle.
+## The last report the king has of a battle.
 func _king_was_told(s: GameState) -> String:
 	return _told(s.king_state.battle_reports.back().facts)
 
@@ -159,7 +141,7 @@ func test_battle_day_writes_one_missive() -> void:
 	assert_eq(letters[0].column, "credible", "a battle report carries estimates of the foe: never ground truth")
 	assert_eq(letters[0].subject.kind, MapTarget.Kind.REGIMENT)
 	assert_eq(letters[0].subject.code, String(m[1]))
-	# the next day the battle goes on and nobody breaks: the king there has the
+	# the next day the battle goes on and nobody breaks: the king has the
 	# day's report in his battle panel, and no letter
 	_day(engine, s)
 	assert_eq(_battle_letters(s).size(), 1, "no letter on a day like the last")
@@ -207,25 +189,7 @@ func test_a_militia_gone_home_is_told_in_the_letter_of_the_battle_that_ended() -
 	assert_string_contains(_text_of(_battle_letters(s).filter(func(l: Missive) -> bool: return "is over" in _text_of(l))[0]), "gone home")
 
 
-func test_a_king_who_was_away_a_day_is_told_of_it_when_he_is_back() -> void:
-	_one_tier(100, 100, 500, -10, -10)
-	var m := _meeting()
-	var s: GameState = m[0]
-	var engine := TickEngine.new(repo)
-	_day(engine, s)
-	var at := KingSystem.position(s)
-	s.king_state.stand(Vector2i.ZERO)
-	_day(engine, s)
-	var before: int = s.king_state.battle_reports.size()
-	s.king_state.stand(at)
-	_day(engine, s)
-	assert_eq(s.king_state.battle_reports.size(), before + 1, "he had none while he was away")
-	assert_string_contains(_king_was_told(s), "Days 2 to 3 at")
-	_day(engine, s)
-	assert_string_contains(_king_was_told(s), "Day 4 at", "and only once")
-
-
-func test_two_remote_battles_send_separate_letters_on_actual_arrival() -> void:
+func test_two_battles_far_from_the_king_write_each_its_own_letter_at_once() -> void:
 	_one_tier(100, 100, 500, -10, -10)
 	var mine := _mine()
 	var theirs := _theirs()
@@ -239,41 +203,29 @@ func test_two_remote_battles_send_separate_letters_on_actual_arrival() -> void:
 	_place(s, mine[1], at + far)
 	_foe(s, theirs[0], at + Vector2i(1000, 0))
 	_foe(s, theirs[1], at + far + Vector2i(1000, 0))
-	s.king_state.x_m = at.x - far.x
-	s.king_state.y_m = at.y
+	King.edit_of(s).stand(at - far)
 	var engine := TickEngine.new(repo)
 	assert_eq(String(_day(engine, s).status), "complete")
 	assert_eq(s.battles.size(), 2, "two battles")
 	assert_eq(_round_events(engine.day_battles).size(), 2)
-	assert_eq(_battle_letters(s).size(), 0, "remote facts are not published immediately")
-	var couriers: Array = s.couriers.filter(func(c: Courier) -> bool: return c.kind == CourierKind.KING_REPORT)
-	assert_eq(couriers.size(), 2, "one physical report courier per battlefield")
-	for courier: Courier in couriers:
-		var fought := Battle.by_id(s, courier.first().battle_id)
-		var place := Words.text(repo, s, MapManors.field_label(repo, s, fought.town, fought.at()))
-		assert_ne(place, "")
-		assert_eq(Words.text(repo, s, CourierNews.headline(repo, CourierSystem.event_of("delivered", courier))),
-			"The battle report from %s has come." % place, "the news names the battle's place")
-	var expected: Array = []
-	for courier: Courier in couriers:
-		expected.append(courier.first().battle_id)
-		assert_eq(courier.first().report.battle_id, expected.back())
-	for day: int in int(repo.bal("courier_max_days")):
-		if s.couriers.is_empty():
-			break
-		if s.day == Calendar.DAYS_PER_TICK:
-			s.tick += 1
-			s.day = 1
-		else:
-			s.day += 1
-		CourierArrivals.ride_day(repo, s)
-	assert_true(s.couriers.is_empty(), "the actual report rides arrived")
-	var letters := Play.letters(s, "king_report")
-	assert_eq(letters.size(), 2, "two separate delivered battlefield reports")
-	var received: Array = s.king_state.battle_reports.map(func(report: KingReport) -> int: return report.battle_id)
-	expected.sort()
-	received.sort()
-	assert_eq(received, expected, "neither battlefield borrows the other's report route")
+	assert_false(s.couriers.any(func(c: Courier) -> bool: return c.kind == CourierKind.KING_REPORT), "nobody rides with a report")
+	var fought: Array = s.battles.map(func(b: Battle) -> int: return b.id)
+	var letters: Array = _battle_letters(s).map(func(m: Missive) -> int: return m.battle.battle_id)
+	var reports: Array = s.king_state.battle_reports.map(func(report: KingReport) -> int: return report.battle_id)
+	for ids: Array in [fought, letters, reports]:
+		ids.sort()
+	assert_eq(letters, fought)
+	assert_eq(reports, fought)
+
+
+## A battle's report still on the road in an older save: the news names its place as it comes.
+func test_the_news_of_a_reports_rider_names_the_battles_place() -> void:
+	var s := _campaign(7)
+	var rider := ReportRider.send(repo, s, 7, KingReport.new(), Vector2i(200000, 90000))
+	var place := Words.text(repo, s, MapManors.field_label(repo, s, "", Vector2i(200000, 90000)))
+	assert_ne(place, "")
+	assert_eq(Words.text(repo, s, CourierNews.headline(repo, CourierSystem.event_of("delivered", rider))),
+		"The battle report from %s has come." % place)
 
 
 func test_calm_day_writes_nothing() -> void:
@@ -563,7 +515,7 @@ func test_delivered_battle_reports_share_battle_cap_and_preserve_general_letters
 	for i: int in 4:
 		var payload := {"battle_id": 700 + i, "day": s.absolute_day(), "event_tokens": [],
 			"title": "Remote battle %d" % i, "facts": [Missive.Said.new("report", "Report", "The commander's battlefield report.").to_dict()]}
-		CourierSystem.dispatch_king_report(repo, s, 700 + i, KingReport.from_dict(payload), {"place_x_m": at.x, "place_y_m": at.y})
+		ReportRider.send(repo, s, 700 + i, KingReport.from_dict(payload), at)
 		CourierArrivals.ride_day(repo, s)
 	assert_true(s.couriers.is_empty(), "Reports were physically delivered beside the king")
 	assert_not_null(MissiveLog.find(s, spy), "Remote battle reports cannot evict spy intelligence")

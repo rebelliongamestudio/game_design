@@ -58,7 +58,7 @@ func test_orders_explain_reservation_cooldown_and_law() -> void:
 	assert_false(Msg.is_blank(inspire.effects_text))
 
 func test_reports_only_become_visible_on_receipt_and_never_expose_payload_state() -> void:
-	state.battle_events.append(BattleEvent.from_dict({"token":"private", "event_id":"ev_31", "battle_id":1, "day":8, "selected":"rally", "received_day":-1, "authority":"commander", "secret":999, "receipt":{"reason":"The line rallied."}}))
+	state.battle_events.append(BattleEvent.from_dict({"token":"private", "event_id":"ev_31", "battle_id":1, "day":8, "selected":"rally", "received_day":-1, "secret":999, "receipt":{"reason":"The line rallied."}}))
 	assert_eq(_view().reports.size(), 0)
 	state.king_state.battle_reports = [KingReport.from_dict({"battle_id":1,"day":8,"received_day":10,"title":"A report", "secret":55,
 		"facts":[Missive.Said.new("round", "Result", "Our line held.").to_dict()]})]
@@ -113,13 +113,13 @@ func test_a_seen_foe_in_a_fought_battle_fights_without_telling_its_order() -> vo
 	Regiment.edit_of(state, enemy).x_m = 90000000
 	assert_false(presentation.map_snapshot(repo, state, realm).map_units.has(enemy), "an unseen foe gets nothing")
 
-func test_remote_missing_reading_is_unknown_and_received_reading_is_frozen() -> void:
-	state.king_state = King.from_dict({"x_m": 10000000, "y_m": 10000000})
+## The king far away: each unit of the crown's in the battle is told as it stands today.
+func test_a_unit_in_a_battle_is_told_as_it_stands() -> void:
+	King.edit_of(state).stand(Vector2i(10000000, 10000000))
 	var code := String(state.battles[0].def.units[0])
-	assert_null(_view().battles[0].units[0].reading, "Unknown is not a fabricated zero")
 	state.king_state.battle_reports = [KingReport.from_dict({"unit_readings": {code: {"fit": 321, "wounded": 12, "morale": 70, "supplies": 89, "day": 8}}})]
 	var reading := _view().battles[0].units[0].reading
-	assert_eq([reading.fit, reading.day], [321, 8])
+	assert_eq([reading.fit, reading.day], [ArmySystem.fit_count(repo, state, code), state.absolute_day()])
 
 func test_later_received_settlements_and_fulfilled_receipts_join_by_battle_without_rewriting_details() -> void:
 	var realm := repo.resolve_realm("player_realm")

@@ -2,13 +2,13 @@ class_name BattleEvent
 extends StateRecord
 ## A battle's check for an event on one day, in GameState.battle_events under its token
 ## (BattleEvents): a day that brought none has `event_id` "". One that came says what it is about,
-## who answers it, what was chosen and what that did. A StateRecord.
+## what was chosen and what that did. A StateRecord.
 
 const KIND := "battle_event"
 
 const ALWAYS: Array[String] = ["token", "battle_id", "day", "event_id", "selected", "received_day"]
 const SOMETIMES: Array[String] = ["kind", "of_round", "draw", "unit", "side", "food_source",
-	"phase", "known_context", "authority", "commander_id", "choices", "reason", "receipt"]
+	"phase", "known_context", "commander_id", "choices", "reason", "receipt"]
 
 var token := ""
 var kind := ""              ## KIND, as a waiting decision names it
@@ -24,7 +24,6 @@ var side := ""
 var food_source := ""       ## the abandoned supplies it speaks of
 var phase := ""
 var known_context: Known = null
-var authority := ""         ## "king" or "commander"
 var commander_id := ""      ## the unit's commander, "" for none
 var choices: Array[String] = []   ## those that could be taken when it came
 var reason: Variant = ""    ## why the choice was taken, a message
