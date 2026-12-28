@@ -79,15 +79,22 @@ static func __battles(repo: DataRepository, state: GameState) -> Array[Deed]:
 
 
 ## Where a battle was as people say it: the town, else the manor whose land it was.
+static func field_of(repo: DataRepository, record: BattleRecord) -> Variant:
+	if record.town != "":
+		return repo.burg_label(record.town)
+	if record.place_x_m != null:
+		var cell := MapEconomy.cell_at(repo, MapCoords.metres_to_pack(repo, Vector2i(record.place_x_m, record.place_y_m)))
+		if MapManors.is_manor(repo, cell):
+			return MapManors.label_of(repo, cell)
+	return record.place
+
+
+## The field of a battle the king has a report of (field_of).
 static func __field(repo: DataRepository, state: GameState, told: KingReport.Told) -> Variant:
 	if told.outcome.town != "":
 		return repo.burg_label(told.outcome.town)
 	var record: BattleRecord = state.battle_records.get(str(told.battle_id))
-	if record != null and record.place_x_m != null:
-		var cell := MapEconomy.cell_at(repo, MapCoords.metres_to_pack(repo, Vector2i(record.place_x_m, record.place_y_m)))
-		if MapManors.is_manor(repo, cell):
-			return MapManors.label_of(repo, cell)
-	return told.place
+	return field_of(repo, record) if record != null else told.place
 
 
 static func __towns(repo: DataRepository, state: GameState) -> Array[Deed]:

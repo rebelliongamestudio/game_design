@@ -57,6 +57,9 @@ const HISTORY_CAP := 60
 ## all). Serials, not indices, because the cap drops lines off the front.
 var _said := 0
 var _beat_start := 0
+## How many lines the scene on the sheet opens with, the note before it and the word behind it among them:
+## until more is said it is read from its first word.
+var __scene_lines := 1
 var _report: TickReport
 ## Who the sheet's name line names (a speaker's name or code, as said lines
 ## carry it): their lines on the sheet need no name before them.
@@ -491,10 +494,9 @@ func _render_history() -> void:
 	# _render_beat, which has already run by the time the words land. What is
 	# said after that block (an answer's outcome, a typed word) is the newest
 	# line again.
-	var beat := current_beat() as ConversationBeats.OfEvent
 	var debate := current_beat() as ConversationBeats.OfDebate
-	# an event's note stands over its scene, and who has fallen out over the first one's words
-	var block := 2 if (beat != null and not beat.event.note.is_empty()) or (debate != null and not debate.is_answer) else 1
+	# who has fallen out stands over the first one's words
+	var block := 2 if debate != null and not debate.is_answer else __scene_lines
 	var one_block := speech.size() <= block and authored_scene_on()
 	_speech_to_newest = not one_block
 	%SpeechScroll.set_deferred("scroll_vertical", 0 if one_block else 1000000)
@@ -1188,6 +1190,7 @@ func _advance() -> void:
 		return
 	# A new beat opens a new exchange on the sheet; the record keeps the old.
 	_beat_start = _said
+	__scene_lines = 1
 	__explained = false
 	_sheet_speaker = b.speaker
 	_note_presenter(b)
@@ -1258,9 +1261,13 @@ func _play_event(matter: ConversationBeats.OfEvent) -> void:
 		# have its scene told after its outcome.
 		if _resolved_event:
 			return
+		var prepared := ConversationBeats.prepared(matter.event, session.kernel.state, session.kernel.data)
+		__scene_lines = 1 + int(not matter.event.note.is_empty()) + int(prepared != null)
 		if not matter.event.note.is_empty():   # what decided it, over the scene: the bond's lines (Bond.read)
 			_say("herald", matter.event.note)
-		_say(matter.speaker, res["said"]))
+		_say(matter.speaker, res["said"])
+		if prepared != null:
+			_say(prepared.speaker, prepared.text))
 	for choice in matter.event.choices:
 		var line := _add_reply(choice.label, _on_event_choice.bind(choice.choice_id))
 		line.set_meta("choice", choice.choice_id)

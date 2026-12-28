@@ -190,6 +190,19 @@ static func presenter_of(event: PendingEvent, state: GameState, data: DataReposi
 			return id
 	return ""
 
+## What a councillor adds to the scene that tells how the invasion ended, before the king answers it: the
+## preparation of his that told (WarPreparation). The Marshal says it, and without one whoever speaks for the
+## chair (ConcernScanner.speaker). Null for any other event, and where there is nothing to name.
+static func prepared(event: PendingEvent, state: GameState, data: DataRepository) -> OfMinister:
+	if event == null or not data.branch_opens(WarBeats.AFTER_BRANCH, event.event_id):
+		return null
+	var named := WarPreparation.of(data, state)
+	var who := _seat_char(ConcernScanner.speaker(state, data, "marshal"), state)
+	if named == null or not state.characters.has(who):
+		return null
+	return OfMinister.of(who, TemplateVoicer.line(data, "prepared_" + named.kind, state.characters[who].traits, state.tick, named.params))
+
+
 ## Composes the summary's lines (messages) at the moment it's shown (called from
 ## ConversationScene._advance, not from build): last-tick's already-decided
 ## outcomes (report.outcomes, prefixed once by council_summary_open) followed

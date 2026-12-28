@@ -4785,6 +4785,21 @@ msgstr "教会拿得出什一税。{tradeoff}"
 msgid "council.template.pitch_wall_town.any.0.text"
 msgstr "他们会先挑没有城墙的城下手，因为不费力气。趁还有时间，给一座城筑起墙来，再派人守在墙后。{tradeoff}"
 
+msgid "council.template.prepared_articles.any.0.text"
+msgstr "动手之前，条令已经念给士兵们听过，他们知道该听谁的命令。"
+
+msgid "council.template.prepared_company.any.0.text"
+msgstr "{company}在{place}一直站到打完。他们是拿钱办事，而出钱的人是你。"
+
+msgid "council.template.prepared_house.any.0.text"
+msgstr "在{place}动手的时候，{house}家族的人也在。是你写信召他们来的，那时候还没有一个敌人过境。"
+
+msgid "council.template.prepared_regiment.any.0.text"
+msgstr "{place}那一仗打完，{regiment}还站在那里。你下令招募之前，根本没有这支军团。"
+
+msgid "council.template.prepared_wall.any.0.text"
+msgstr "他们到{town}的时候，迎面是一道城墙。那里有城墙，是因为你出钱修了一道。"
+
 msgid "council.template.promise_broken.any.0.text"
 msgstr "一个承诺到期未履行。宫廷也会记住这件事。"
 
