@@ -48,7 +48,7 @@ const SCENES := {
 ## --battle-raise ARM first raises a unit of that arm through the recruitment order
 ## (BattleStage.raise; its code ends in the --battle-arm suffix) and --battle-foe SUFFIX
 ## picks the foe by its own suffix (an arm no realm fields fights their foot).
-## --battle-men OURS,THEIRS (with --battle-arm): so many fit men in each of the two units staged.
+## --battle-men OURS,THEIRS (with --battle-arm): so many fit men on each side of the battle staged.
 ## --tactic NAME clicks that choice in the tactics window for real, --tactic-point NAME then rests the pointer
 ## on another; --tactic-go clicks "To battle" after them. --shot-on tactic|battle|result is the moment the
 ## choice is made, the battle is sent off, the result opens.
@@ -2654,11 +2654,7 @@ func _stage_battle_encounter() -> void:
 	var own := BattleStage.stage_militia(session, _battle_case == "militia_fight") if militia else BattleStage.stage(session, _battle_arm, _battle_foe, _battle_skip, _battle_apart)
 	_battle_own = own
 	if own != "" and _battle_men.size() == 2:
-		session.fixture(func(st: GameState) -> void:
-			var fight := Battle.of(st, own)
-			var foe := String(fight.side("def" if own in fight.att.units else "att").units[0])
-			for of_unit: Array in [[own, int(_battle_men[0])], [foe, int(_battle_men[1])]]:
-				Drawn.set_arm(session.kernel.data, st, of_unit[0], "infantry", of_unit[1]))
+		session.fixture(func(st: GameState) -> void: __set_men(st, own))
 	# the staged unit was put on its ground, it did not march there: its piece is built anew, or its
 	# figures (and its commander with them) would walk in from its camp for the whole stand-off
 	var staged: Map3DLayerUnits = _root.current_screen.map3d_view()._units \
@@ -2674,6 +2670,24 @@ func _stage_battle_encounter() -> void:
 			var march := Units.record(session.kernel.state, own)
 			_at3d = MapCoords.metres_to_pack(session.kernel.data, Vector2i((Vector2(march.at()) + Vector2(march.dest_x_m, march.dest_y_m)) * 0.5))
 		_battle_frame = true
+
+
+## --battle-men: the crown's units near `own`, who come to the same field, have twenty men each and `own` the
+## rest of the first number; its foe has the second.
+func __set_men(st: GameState, own: String) -> void:
+	var data := session.kernel.data
+	var fight := Battle.of(st, own)
+	var foe := String(fight.side("def" if own in fight.att.units else "att").units[0])
+	var left := int(_battle_men[0])
+	for code: String in st.regiments:
+		if code == own or not MapCoords.within_m(Units.at_m(data, st, code), Units.at_m(data, st, own), 30000) \
+				or ArmyRoute.is_naval(data, st, code) or ArmySystem.living_count(data, st, code) <= 0:
+			continue
+		var arm: String = {BattleTactics.HORSE: "cavalry", BattleTactics.ARCHERS: "archers"}.get(BattleTacticUse.arm_of(data, st, code), "infantry")
+		Drawn.set_arm(data, st, code, arm, 20)
+		left -= 20
+	Drawn.set_arm(data, st, own, "infantry", left)
+	Drawn.set_arm(data, st, foe, "infantry", int(_battle_men[1]))
 
 
 ## The next real click or move in the tactics window (--tactic, --tactic-point, --tactic-go), or the parley
@@ -2722,7 +2736,7 @@ func _real_click_on(panel: Control, button: String) -> void:
 		push_error("no button %s in %s" % [button, panel.name])
 		return
 	_real_click(b, b.size * 0.5)
-	print("clicked %s at frame %d" % [button, _frames])
+	print("clicked %s at frame %d%s" % [button, _frames, ", answer " + (panel as BattleTacticsPanel).answer() if panel is BattleTacticsPanel else ""])
 
 
 ## The envoys' answer (--envoys, else no terms) by a real click, and when its result is read.
