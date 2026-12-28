@@ -25,7 +25,7 @@ static func warning(repo: DataRepository, state: GameState, codes: Array, way: A
 		most = maxi(most, there)
 	if not SmallForce.outnumbered(repo, ours, most):
 		return Msg.ok()
-	return Msg.make("battle.small_force.march_warning", {"men": ours, "foes": most})
+	return Msg.make("battle.small_force.march_warning", {"men": ours, "foes": Msg.grouped(most)})
 
 
 ## The enemy's units the crown knows of, by code: those it sees where they stand, the others by its last word of them.

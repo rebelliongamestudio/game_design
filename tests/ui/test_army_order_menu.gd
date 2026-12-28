@@ -880,4 +880,4 @@ func test_the_confirm_warns_a_small_force_of_an_enemy_it_could_not_retreat_from(
 		var danger: Label = _menu.shown_confirm().get_node("%Danger")
 		assert_eq(danger.visible, men < 200)
 		if men < 200:
-			assert_eq(danger.text, Words.say(data, state, "battle.small_force.march_warning", {"men": 150, "foes": 1000}))
+			assert_eq(danger.text, Words.say(data, state, "battle.small_force.march_warning", {"men": 150, "foes": "1,000"}))

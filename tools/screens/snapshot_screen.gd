@@ -1051,6 +1051,8 @@ func _march3d_step(o: int) -> void:
 					_real_click(mv, at)
 					print("march3d: confirm open=%s pending=%s waypoints=%s" % [menu.shown_confirm() != null,
 						menu.pending(), menu.waypoints()])
+					if menu.shown_confirm() != null and menu.shown_confirm().confirm_button().disabled:
+						print("march3d: refused: %s" % menu.shown_confirm().confirm_button().tooltip_text)
 			4:
 				if _march_confirm and k < _march_via.size() and menu.shown_confirm() != null:
 					var add := menu.shown_confirm().add_button()
