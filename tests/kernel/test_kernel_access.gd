@@ -21,13 +21,13 @@ static func _scripts_in(dir: String) -> PackedStringArray:
 	return out
 
 ## The war's classes by name:
-## each is a script at the top of scripts/kernel and RefCounted.
+## each is a script under scripts/kernel and RefCounted.
 const WAR_CLASSES := ["BattleSystem", "EnemyAi", "SiegeSystem", "RaidSystem", "DefeatSystem"]
 
 func test_the_war_classes_are_refcounted() -> void:
 	var decl := RegEx.create_from_string("(?m)^class_name\\s+([A-Za-z_][A-Za-z0-9_]*)")
 	var found := {}
-	for path in _scripts_in(ENGINE_DIR):
+	for path in _scripts_under(ENGINE_DIR):
 		var text := SourceCode.of(path)
 		var m := decl.search(text)
 		if m == null or not m.get_string(1) in WAR_CLASSES:
@@ -35,7 +35,7 @@ func test_the_war_classes_are_refcounted() -> void:
 		found[m.get_string(1)] = path
 		assert_true(text.contains("extends RefCounted"), path + " is RefCounted")
 	var missing: Array = WAR_CLASSES.filter(func(c: String) -> bool: return not found.has(c))
-	assert_eq(missing, [], "every war class is a script at the top of scripts/kernel")
+	assert_eq(missing, [], "every war class is a script under scripts/kernel")
 
 
 # --- The kernel's own rules (KERNEL_INTERFACE.md §1–§3) --------------------------

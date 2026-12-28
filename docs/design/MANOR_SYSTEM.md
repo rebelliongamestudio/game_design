@@ -405,8 +405,8 @@ load, numeric leaves through `_encode_values`. They were additive, so
 | `assets/maps/<id>/world_cell_index.png` | generated (`tools/bake_manors.gd`) |
 | `data/maps/<id>/political/manors.csv` | generated: one named manor per land cell (§1) |
 | `data/maps/<id>/place_names.csv`, `place_name_overrides.csv` | the names the player reads: made by `tools/map_import/name_places.py`, and written by hand |
-| `scripts/kernel/name_forge.gd`, `manor_names.gd` | the Markov name forge over the export's `nameBases`, and the manor table built with it |
-| `scripts/kernel/map_manors.gd`, `manor_economy.gd`, `realm_economy.gd` | the manor rules; one manor's month; the provinces' and realm's sums and the purses |
+| `scripts/kernel/base/name_forge.gd`, `scripts/kernel/land/manor_names.gd` | the Markov name forge over the export's `nameBases`, and the manor table built with it |
+| `scripts/kernel/land/map_manors.gd`, `manor_economy.gd`, `scripts/kernel/realm/realm_economy.gd` | the manor rules; one manor's month; the provinces' and realm's sums and the purses |
 | `data/world/maps.csv` | `cell_texture` column |
 | `data/economy/manor_buildings.csv` | the catalogue: `tier`, `land`, `prereq`, `build_days`, yields |
 | `data/economy/manor_focus.csv` | the twelve chief goods (`biomes`, `coast`, `yield_per_1000`, `switch_cost_gold`, `transition_ticks`, `default_on`) |
@@ -418,7 +418,7 @@ load, numeric leaves through `_encode_values`. They were additive, so
 
 ## 9. Tests (written before the code, hand-computed values)
 
-As built: `tests/kernel/test_map_manors.gd` (default owner, `set_owner`
+As built: `tests/kernel/land/test_map_manors.gd` (default owner, `set_owner`
 refusals and log, whole-people apportionment summing to the province, price,
 names, control, chief goods and the terrain default, slots, works and
 rushing), `test_manor_purchase.gd` (the `own` / `domestic` / `foreign`
