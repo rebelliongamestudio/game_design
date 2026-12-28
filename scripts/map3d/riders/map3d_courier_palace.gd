@@ -32,7 +32,7 @@ static func seat_of(repo: DataRepository, houses: Dictionary, origin_px: Vector2
 		var h: Map3DHouse = list[0] if not list.is_empty() else null
 		if h == null or h.rank != 0:
 			return null
-		var kind := repo.house_kind(h.type)
+		var kind := Map3DTables.all().house_kind(h.type)
 		if kind.role != "landmark":
 			return null
 		var side := maxf(kind.width_m, kind.depth_m)

@@ -839,7 +839,7 @@ func _show_figure() -> void:
 	_figure_pose = ""
 	_figure_drawn = ""
 	SpeakerDossier.fill_figure(%FigureArt, "")
-	var shown := who != null and pose_figure(TalkPose.opening(session.kernel.data, who), false)
+	var shown := who != null and pose_figure(TalkPose.opening(who), false)
 	%Figure.visible = shown
 
 ## Stands the person at the sheet in `pose` (TalkPose): its picture, or the one
@@ -848,7 +848,7 @@ func _show_figure() -> void:
 ## `fade`, else cuts in. False when they have no picture to stand in.
 func pose_figure(pose: String, fade := true) -> bool:
 	var data := session.kernel.data
-	var pic := TalkPose.picture(data, _figure_id, pose)
+	var pic := TalkPose.picture(_figure_id, pose)
 	_figure_pose = pose
 	var tex := pic["texture"] as Texture2D
 	if tex == null:
@@ -861,8 +861,8 @@ func pose_figure(pose: String, fade := true) -> bool:
 	for child in outgoing:
 		child.name = "OutgoingPortrait"
 	var art := SpeakerDossier.figure_rect(tex)
-	var to := TalkPose.shift(data, drawn)
-	var from := TalkPose.shift(data, _figure_drawn) if _figure_drawn != "" else to
+	var to := TalkPose.shift(drawn)
+	var from := TalkPose.shift(_figure_drawn) if _figure_drawn != "" else to
 	_figure_drawn = drawn
 	var secs := data.bal("ui_talk_pose_fade_s")
 	if not fade or outgoing.is_empty() or secs <= 0.0:
@@ -924,7 +924,7 @@ func _react(since: int, authored := "") -> void:
 	if who == null or not %Figure.visible:
 		return
 	var was := _figure_drawn
-	pose_figure(TalkPose.after(session.kernel.data, who, since, authored))
+	pose_figure(TalkPose.after(who, since, authored))
 	if _figure_drawn != was:
 		await get_tree().create_timer(session.kernel.data.bal("ui_talk_pose_fade_s")).timeout
 

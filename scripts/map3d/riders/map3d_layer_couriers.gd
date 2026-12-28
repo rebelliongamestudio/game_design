@@ -257,7 +257,7 @@ func _sync(piece: Rider, situation: String, pace: float) -> void:
 	var anim := piece.anim
 	if anim == null:
 		return
-	var row := Map3DAnimator.row_of(ctx.repo.map3d_animation, situation)
+	var row := Map3DAnimator.row_of(Map3DTables.all().animation, situation)
 	var action := row.action
 	var clip := Map3DAnimator.clip_named(anim, action)
 	if clip == "":
@@ -273,7 +273,7 @@ func _piece_of(c: Courier) -> Rider:
 	var id := c.id
 	if _pieces.has(id):
 		return _pieces[id]
-	var art := ctx.repo.courier_figure(c.kind)
+	var art := LookTables.all().courier_figure(c.kind)
 	var path := GameArt.path(GameArt.COURIER_MODELS, c.kind)
 	var scene := _scene(path) if path != "" else null
 	if scene == null:
@@ -284,7 +284,7 @@ func _piece_of(c: Courier) -> Rider:
 	Map3DFigureFront.apply(node)  # drawn over houses and woods
 	var span := Map3DUnits.model_size(node)
 	var anims := Map3DUnits.find_anim(node)
-	var gallop := Map3DAnimator.clip_named(anims, Map3DAnimator.row_of(ctx.repo.map3d_animation,
+	var gallop := Map3DAnimator.clip_named(anims, Map3DAnimator.row_of(Map3DTables.all().animation,
 		Map3DSituations.COURIER_GALLOPING).action) if anims != null else ""
 	var piece := Rider.new(node, anims)
 	piece.height_m = maxf(span.y, 0.01)

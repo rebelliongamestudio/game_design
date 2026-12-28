@@ -50,7 +50,7 @@ func test_a_supposed_piece_is_boxwood_on_its_sides_lacquer_with_a_pencilled_tag(
 		MapPalette.color_of(repo, _foreign()).darkened(repo.bal("war_base_darken")))
 	var tag := node.get_node("Tag") as Label3D
 	assert_eq(tag.text, "supposed · 2,000 horse")
-	assert_eq(tag.modulate, repo.war_palette["pencil"])
+	assert_eq(tag.modulate, LookTables.all().war_palette["pencil"])
 	assert_almost_eq((Vector2(node.position.x, node.position.z)).distance_to(
 		Vector2(view.table_point(_land()).x, view.table_point(_land()).z)), 0.0, 0.0001, "stood where it was set")
 
@@ -59,7 +59,7 @@ func test_unknown_wears_sable() -> void:
 	var id := WarPlans.edit_of(state).place(repo, "infantry", 1000, WarPlans.UNKNOWN, _land(), WarGround.on_land(repo, _land()), 0)
 	plans.update(state)
 	var mesh: MeshInstance3D = Map3DUnits.meshes(plans.piece(id).get_node("Piece"))[0]
-	assert_eq(mesh.get_instance_shader_parameter("lacquer"), repo.war_palette["plan_unknown"])
+	assert_eq(mesh.get_instance_shader_parameter("lacquer"), LookTables.all().war_palette["plan_unknown"])
 
 
 func test_built_and_freed_with_the_plans_and_rebuilt_for_a_new_side() -> void:

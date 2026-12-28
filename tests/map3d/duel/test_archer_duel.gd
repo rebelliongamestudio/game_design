@@ -5,7 +5,6 @@ extends GutTest
 ## archers never pair, and a lost archer falls with DEATH (Map3DDuel.duels).
 
 const Fixture := preload("res://tests/map3d/piece_fixture.gd")
-const SuiteData := preload("res://tests/suite_data.gd")
 static var FOOT := Fixture.art({"duel": "STRIKE:ATTACK;SLASH|BLOCK:BLOCK|HIT:HIT|DEATH:DEATH",
 	"contact": "ATTACK:0.4;SLASH:0.35;BLOCK:0.25;HIT:0.1"})
 var tune := Fixture.duel_tune()
@@ -36,7 +35,7 @@ func _battle(a: Array, b: Array) -> Array[Map3DDuelPairing.Fight]:
 
 
 func test_the_installed_archer_takes_blows_and_falls() -> void:
-	var art: FigureArt = SuiteData.repo().army_art["archers"]
+	var art: FigureArt = LookTables.all().army_art["archers"]
 	var root := (load("res://assets/3D/units/archers/archers.glb") as PackedScene).instantiate()
 	add_child_autofree(root)
 	var anim := Map3DUnits.find_anim(root)
@@ -50,7 +49,7 @@ func test_the_installed_archer_takes_blows_and_falls() -> void:
 
 
 func test_a_striking_foe_hits_the_archer_every_turn() -> void:
-	var archers: FigureArt = SuiteData.repo().army_art["archers"]
+	var archers: FigureArt = LookTables.all().army_art["archers"]
 	var a := [_fig("B", 0, Vector2(0, 10), archers)]  # the archers attack: turn 0 is theirs, yet they never strike
 	var b := [_fig("F", 0, Vector2(0, -10), FOOT)]
 	var driver := Map3DDuelDriver.new()
@@ -69,7 +68,7 @@ func test_a_striking_foe_hits_the_archer_every_turn() -> void:
 
 
 func test_archers_against_archers_keep_their_blocks() -> void:
-	var archers: FigureArt = SuiteData.repo().army_art["archers"]
+	var archers: FigureArt = LookTables.all().army_art["archers"]
 	var a := [_fig("B", 0, Vector2(0, 10), archers)]
 	var b := [_fig("C", 0, Vector2(0, -10), archers)]
 	var driver := Map3DDuelDriver.new()
@@ -78,7 +77,7 @@ func test_archers_against_archers_keep_their_blocks() -> void:
 
 
 func test_an_unpaired_archer_keeps_its_action() -> void:
-	var archers: FigureArt = SuiteData.repo().army_art["archers"]
+	var archers: FigureArt = LookTables.all().army_art["archers"]
 	var a := [_fig("F", 0, Vector2(0, 10), FOOT)]
 	var b := [_fig("B", 0, Vector2(-10, -10), archers), _fig("B", 1, Vector2(0, -10), archers), _fig("B", 2, Vector2(10, -10), archers)]
 	var driver := Map3DDuelDriver.new()
@@ -89,7 +88,7 @@ func test_an_unpaired_archer_keeps_its_action() -> void:
 
 
 func test_a_lost_archer_falls_with_death() -> void:
-	var archers: FigureArt = SuiteData.repo().army_art["archers"]
+	var archers: FigureArt = LookTables.all().army_art["archers"]
 	var node := Node3D.new()
 	var anim := AnimationPlayer.new()
 	var lib := AnimationLibrary.new()

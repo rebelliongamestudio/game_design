@@ -60,7 +60,7 @@ func test_fiction_kingdoms_are_on_the_map() -> void:
 func test_index_bitmap_decodes_each_kingdom_at_its_center() -> void:
 	# Paths come from the loaded map pack, so this test follows whichever
 	# map data/world/maps.csv points at rather than pinning one export's filenames.
-	var idx_tex: Texture2D = load(session.kernel.data.index_texture_path)
+	var idx_tex: Texture2D = load(session.kernel.data.pack().index_texture)
 	assert_not_null(idx_tex)
 	var img: Image = idx_tex.get_image()
 	for code in _landed():
@@ -80,7 +80,7 @@ func test_every_kingdom_has_border_loops() -> void:
 			assert_gte(loop.size(), 3, "%s: a loop needs 3+ points" % code)
 
 func test_border_points_hug_their_kingdom_in_the_bitmap() -> void:
-	var img: Image = (load(repo.index_texture_path) as Texture2D).get_image()
+	var img: Image = (load(repo.pack().index_texture) as Texture2D).get_image()
 	for code: String in repo.kingdoms:
 		var sid := repo.kingdoms[code].id
 		var off := 0
@@ -192,8 +192,8 @@ func test_a_hand_written_name_stands_over_the_imports() -> void:
 			assert_eq(repo.zones[code].label, String(row["label"]))
 
 func test_province_bitmap_decodes_each_province_at_its_center() -> void:
-	var img: Image = (load(repo.province_texture_path) as Texture2D).get_image()
-	var state_img: Image = (load(repo.index_texture_path) as Texture2D).get_image()
+	var img: Image = (load(repo.pack().province_texture) as Texture2D).get_image()
+	var state_img: Image = (load(repo.pack().index_texture) as Texture2D).get_image()
 	assert_eq(img.get_size(), state_img.get_size(), "province bitmap matches the state bitmap")
 	for code: String in repo.provinces:
 		var p := repo.provinces[code]
@@ -202,8 +202,8 @@ func test_province_bitmap_decodes_each_province_at_its_center() -> void:
 			"%s center pixel decodes to its province_id" % code)
 
 func test_biome_bitmap_marks_land_with_a_real_biome() -> void:
-	var img: Image = (load(repo.biome_texture_path) as Texture2D).get_image()
-	var state_img: Image = (load(repo.index_texture_path) as Texture2D).get_image()
+	var img: Image = (load(repo.pack().biome_texture) as Texture2D).get_image()
+	var state_img: Image = (load(repo.pack().index_texture) as Texture2D).get_image()
 	assert_eq(img.get_size(), state_img.get_size(), "biome bitmap matches the state bitmap")
 	for code in _landed():
 		var row := repo.kingdoms[code]
@@ -253,11 +253,11 @@ func test_coast_loops_match_the_packs_features() -> void:
 
 func test_terrain_palette_names_every_colour_the_map_draws() -> void:
 	for key in ["sea_deep", "sea_far", "sea_nearer", "sea_near", "lake", "coast_line", "river", "road", "trail"]:
-		assert_true(repo.terrain_palette.has(key), key)
+		assert_true(LookTables.all().terrain_palette.has(key), key)
 	for id: int in repo.biomes:
 		if id == 0:
 			continue
-		assert_true(repo.terrain_palette.has("biome_%d" % id),
+		assert_true(LookTables.all().terrain_palette.has("biome_%d" % id),
 			"biome %d (%s) has a land tint" % [id, repo.biomes[id].label])
 
 ## The terrain tables live in the same native space as the hit-test bitmaps.
@@ -265,7 +265,7 @@ func test_terrain_palette_names_every_colour_the_map_draws() -> void:
 ## biome bitmap under its centre. A shifted, scaled or mirrored terrain would
 ## fail this wholesale.
 func test_terrain_cells_share_the_bitmaps_coordinate_space() -> void:
-	var biome_img: Image = (load(repo.biome_texture_path) as Texture2D).get_image()
+	var biome_img: Image = (load(repo.pack().biome_texture) as Texture2D).get_image()
 	var checked := 0
 	var ids: Array = repo.cells.keys()
 	ids.sort()

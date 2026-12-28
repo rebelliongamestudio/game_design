@@ -40,7 +40,7 @@ static func bind(mat: ShaderMaterial, repo: DataRepository, sheet: Dictionary, t
 	mat.set_shader_parameter("neat_uv", Vector4((c.position.x - sheet_rect.position.x) / sheet_rect.size.x,
 		(c.position.y - sheet_rect.position.y) / sheet_rect.size.y,
 		(c.end.x - sheet_rect.position.x) / sheet_rect.size.x, (c.end.y - sheet_rect.position.y) / sheet_rect.size.y))
-	var pal: Dictionary = repo.war_palette
+	var pal: Dictionary = LookTables.all().war_palette
 	# the sheet is PARCHMENT, the folio's pages stay vellum
 	mat.set_shader_parameter("paper", pal.get("parchment", pal["paper"]))
 	mat.set_shader_parameter("paper_age", pal.get("parchment_age", pal["paper_age"]))
@@ -61,5 +61,5 @@ static func tin(repo: DataRepository) -> ShaderMaterial:
 	var mat := TIN.duplicate() as ShaderMaterial
 	for uniform: String in TIN_KEYS:
 		mat.set_shader_parameter(uniform, repo.bal(String(TIN_KEYS[uniform])))
-	mat.set_shader_parameter("tin", repo.war_palette["tin"])
+	mat.set_shader_parameter("tin", LookTables.all().war_palette["tin"])
 	return mat

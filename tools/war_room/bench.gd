@@ -81,7 +81,7 @@ func _ready() -> void:
 		view.swap_to(int(args[si + 1]))
 	for i in 20:
 		await get_tree().process_frame   # the sheet's ink paints over a few frames
-	var row := Map3DQuality.row(session.kernel.data, _tier)
+	var row := Map3DQuality.row(_tier)
 	var budget := row.bench_budget_ms
 	if "%dx%d" % [size.x, size.y] != row.bench_size:
 		print("WARNING: tier %s is gated at %s, not %dx%d" % [_tier, row.bench_size, size.x, size.y])

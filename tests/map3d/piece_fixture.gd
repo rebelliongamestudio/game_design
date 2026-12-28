@@ -118,7 +118,7 @@ static func fights(a: Array, b: Array, loose: Array = []) -> Array[Map3DDuelPair
 ## 0.2 s, no hit-stop. Its clips are the game's map3d_animation.csv rows.
 static func duel_tune() -> Map3DDuelTune:
 	var tune := Map3DDuelTune.new()
-	tune.clips.rows = preload("res://tests/suite_data.gd").repo().map3d_animation
+	tune.clips.rows = Map3DTables.all().animation
 	tune.clips.rest_min_s = 0.1
 	tune.clips.rest_max_s = 0.2
 	tune.rest_min_s = 0.2

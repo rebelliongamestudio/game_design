@@ -135,8 +135,7 @@ func test_his_arm_wears_him_and_a_unit_named_to_and_no_other() -> void:
 
 
 func test_the_spearman_strikes_duels_and_falls() -> void:
-	var repo: DataRepository = SuiteData.repo()
-	var art: FigureArt = repo.army_art["spearman"]
+	var art: FigureArt = LookTables.all().army_art["spearman"]
 	var node: Node = (load(GameArt.path(GameArt.ARMY_MODELS, "spearman")) as PackedScene).instantiate()
 	autofree(node)
 	var player := Map3DUnits.find_anim(node)

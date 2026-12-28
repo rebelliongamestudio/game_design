@@ -137,7 +137,7 @@ func open(places: Array[Vector2] = []) -> void:
 		confirm.visibility_changed.connect(_make_way)
 		session.on(&"revision", refresh)
 		(%Key as WarMarginKey).setup(session.kernel.data, _view)
-		_folio.set_tier(session.kernel.data, Map3DQuality.resolve_here(GameSettings.path))
+		_folio.set_tier(Map3DQuality.resolve_here(GameSettings.path))
 		_view.camera_moved.connect((%Key as WarMarginKey).queue_redraw)
 		(%Key as WarMarginKey).north_pressed.connect(_view.start_north)
 		var slip := %HoverSlip as WarHoverSlip
@@ -294,7 +294,7 @@ func set_tier(tier: String) -> void:
 	if not _bound:
 		return   # bind reads the tier itself
 	_view.set_tier(tier)
-	_folio.set_tier(session.kernel.data, tier)
+	_folio.set_tier(tier)
 
 
 func lay_sheet(index: int) -> void:

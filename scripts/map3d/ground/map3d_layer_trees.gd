@@ -208,11 +208,11 @@ func build(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_qual: Map3DQualityView
 	# photo cards (the 3D crowns read fake below a 20 km scale):
 	# drawn out to map3d_tree_card_far_m, then thinned
 	var cards := repo.bal("map3d_tree_cards") > 0.0 and ResourceLoader.exists(CROWN_ATLAS) \
-		and not repo.map3d_tree_species.is_empty()
+		and not Map3DTables.all().tree_species.is_empty()
 	# The clumps are kept between views (Map3DAssetCache's rule: ~0.5 s a
 	# screen swap), by every input they are made of; the nodes are this view's.
 	var look: Array = [path, FileAccess.get_modified_time(path), density, cards,
-		repo.map3d_tree_species.map(func(species: TreeSpecies) -> Array: return species.look())]
+		Map3DTables.all().tree_species.map(func(species: TreeSpecies) -> Array: return species.look())]
 	for k: String in ["map3d_tree_chunk_m", "map3d_tree_scale", "map3d_tree_size_spread", "map3d_tree_card_thin",
 			"map3d_tree_variants", "map3d_tree_thin_cell_m"]:
 		look.append(repo.bal(k))
@@ -336,7 +336,7 @@ func _plan(data: PackedFloat32Array, density: float, cards: bool) -> Plan:
 	var meshes := {}   # cards: crowns -> the mesh; else Vector3i(kind, variant, level) -> it
 	var reach := {}   # crowns -> how far the widest layout of as many reaches
 	var mat := _card_material() if cards else _material()
-	for species in repo.map3d_tree_species:
+	for species in Map3DTables.all().tree_species:
 		var kind := species.kind
 		tints[kind] = [species.tint_lo, species.tint_hi]
 		if not cards:

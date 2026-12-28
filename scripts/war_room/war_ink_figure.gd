@@ -101,10 +101,10 @@ func show_arm(repo: DataRepository, arm: String) -> PackedStringArray:
 	var whole := Map3DUnits.model_size(_model).y
 	var height := Map3DUnitRig.head_m(repo, _model, whole)   # the body, not the lance's tip
 	_material = INK.duplicate(true) as ShaderMaterial
-	_material.set_shader_parameter("ink", repo.war_palette["ink"])
-	_material.set_shader_parameter("paper", repo.war_palette["paper"])
+	_material.set_shader_parameter("ink", LookTables.all().war_palette["ink"])
+	_material.set_shader_parameter("paper", LookTables.all().war_palette["paper"])
 	_material.set_shader_parameter("stroke_px", _stroke_px * window_scale())
-	(_material.next_pass as ShaderMaterial).set_shader_parameter("ink", repo.war_palette["ink"])
+	(_material.next_pass as ShaderMaterial).set_shader_parameter("ink", LookTables.all().war_palette["ink"])
 	(_material.next_pass as ShaderMaterial).set_shader_parameter("width", whole * repo.bal("war_figure_outline_ratio"))
 	for m: MeshInstance3D in Map3DUnits.meshes(_model):
 		m.material_override = _material
@@ -132,7 +132,7 @@ func _show_glyph(repo: DataRepository, arm: String) -> void:
 	var art := ResourceIconSet.texture_of(arm)
 	var tex: Texture2D = null
 	if art != null:
-		tex = WarInkIcon.inked(art, repo.war_palette["ink"], repo.bal("war_ink_icon_light_keep"))
+		tex = WarInkIcon.inked(art, LookTables.all().war_palette["ink"], repo.bal("war_ink_icon_light_keep"))
 	_glyph_px = repo.bal("war_figure_glyph_px")
 	_fit_glyph()
 	_glyph.texture = tex
@@ -218,10 +218,10 @@ func show_parts_from(repo: DataRepository, arm: String, scene: PackedScene) -> b
 		_model.visible = false
 	_glyph.visible = false
 	_stroke_px = repo.bal("war_figure_stroke_px")
-	var ink: Color = repo.war_palette["ink"]
+	var ink: Color = LookTables.all().war_palette["ink"]
 	_parts_mat = INK.duplicate(true) as ShaderMaterial
 	_parts_mat.set_shader_parameter("ink", ink)
-	_parts_mat.set_shader_parameter("paper", repo.war_palette["paper"])
+	_parts_mat.set_shader_parameter("paper", LookTables.all().war_palette["paper"])
 	_parts_mat.set_shader_parameter("stroke_px", _stroke_px * window_scale())
 	(_parts_mat.next_pass as ShaderMaterial).set_shader_parameter("ink", ink)
 	var to_root := _parts.global_transform.affine_inverse()

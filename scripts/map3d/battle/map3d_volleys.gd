@@ -70,7 +70,7 @@ func shots_of(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, piec
 		var piece: Map3DPiece = pieces[code]
 		if not piece.in_battle() or code.begins_with(Sighting.GHOST_CODE):
 			continue
-		var share_at := float(ctx.repo.figure_art(piece.build.model).contact.get("ATTACK", -1.0))
+		var share_at := float(LookTables.all().figure_art(piece.build.model).contact.get("ATTACK", -1.0))
 		if share_at < 0.0:
 			continue
 		var battle := Battle.of(game.state(), code)
@@ -78,7 +78,7 @@ func shots_of(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, piec
 			continue  # it does not shoot: its piece's own action
 		var root := piece.build.node
 		var near: bool = root.is_visible_in_tree() and (eye == null or (eye as Vector3).distance_to(root.global_position) <= tune.near_m)
-		var targets := _targets(pieces, battle.def.units if code in battle.att.units else battle.att.units, root.global_position, ctx.repo,
+		var targets := _targets(pieces, battle.def.units if code in battle.att.units else battle.att.units, root.global_position,
 			tune.clips.action(Map3DSituations.ARROW_STRUCK))
 		for target in targets:
 			_under_fire[target.node] = true
@@ -148,7 +148,7 @@ func _hand_back(anim: Variant, piece: Map3DPiece, clips: Map3DClipTune) -> void:
 
 ## The nearest drawn foe piece among `foes` to `at`: its figures. `struck` is the
 ## kind of clip they answer an arrow with (map3d_animation.csv's arrow_struck row).
-static func _targets(pieces: Dictionary, foes: Array, at: Vector3, repo: DataRepository, struck: String) -> Array[Map3DArrow.Target]:
+static func _targets(pieces: Dictionary, foes: Array, at: Vector3, struck: String) -> Array[Map3DArrow.Target]:
 	var best: Map3DPiece = null
 	var best_d := INF
 	for foe: String in foes:
@@ -162,7 +162,7 @@ static func _targets(pieces: Dictionary, foes: Array, at: Vector3, repo: DataRep
 	var out: Array[Map3DArrow.Target] = []
 	if best == null:
 		return out
-	var clips: Array = repo.figure_art(best.build.model).duel.get(struck, [])
+	var clips: Array = LookTables.all().figure_art(best.build.model).duel.get(struck, [])
 	for g: Map3DPiece.Group in best.battle.groups:
 		var child := g.figure
 		var fig := child.build.node

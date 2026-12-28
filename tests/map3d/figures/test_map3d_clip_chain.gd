@@ -3,7 +3,6 @@ extends GutTest
 ## ATTACK_VAR1 by turns in battle, each figure its own order and pauses.
 
 const Fixture := preload("res://tests/map3d/piece_fixture.gd")
-const SuiteData := preload("res://tests/suite_data.gd")
 
 
 func test_chains_parse_from_the_row() -> void:
@@ -65,14 +64,13 @@ func test_a_figure_strikes_by_turns_and_leaves_the_chain_on_a_new_action() -> vo
 
 ## The installed infantry answers every action the map asks for, and its strikes play once.
 func test_the_infantry_answers_every_action_and_strikes_once() -> void:
-	var repo := SuiteData.repo()
 	var root := (load("res://assets/3D/units/infantry/infantry.glb") as PackedScene).instantiate()
 	var anim := Map3DUnits.find_anim(root)
 	assert_eq(Map3DAnimator.clip_named(anim, "MARCH"), "MARCH")
 	for action: String in ["GARRISON", "STANDBY", "DEFEND"]:
 		assert_eq(Map3DAnimator.clip_named(anim, action), action, action + " is its own authored loop")
 		assert_eq(anim.get_animation(action).loop_mode, Animation.LOOP_LINEAR, action + " loops")
-	var chains := repo.army_art["infantry"].chains
+	var chains := LookTables.all().army_art["infantry"].chains
 	assert_eq(chains.get("ATTACK", []), ["ATTACK", "SLASH", "ATTACK_VAR1", "ATTACK_2", "SLASH_2", "SLASH_3"])
 	for clip: String in chains["ATTACK"]:
 		var named := Map3DAnimator.clip_named(anim, clip)
@@ -85,10 +83,9 @@ func test_the_infantry_answers_every_action_and_strikes_once() -> void:
 ## The installed cavalry's chained strikes are in the model and play once (a looped
 ## clip never finishes: the chain would stand on it), from and back to a looping guard.
 func test_the_cavalry_strikes_once() -> void:
-	var repo := SuiteData.repo()
 	var root := (load("res://assets/3D/units/cavalry/cavalry.glb") as PackedScene).instantiate()
 	var anim := Map3DUnits.find_anim(root)
-	var clips: Array = repo.army_art["cavalry"].chains.get("ATTACK", [])
+	var clips: Array = LookTables.all().army_art["cavalry"].chains.get("ATTACK", [])
 	assert_eq(clips, ["ATTACK", "ATTACK_CLEAVE", "ATTACK_ARC", "ATTACK_THRUST", "ATTACK_CHOP"], "the five strikes are chained")
 	for clip: String in clips:
 		assert_eq(Map3DAnimator.clip_named(anim, clip), clip, clip + " is in the model")

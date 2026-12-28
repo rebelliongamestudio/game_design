@@ -38,8 +38,8 @@ const SKILL_COLORS := {
 }
 const SKILL_MAX := 20.0  # CharacterFactory clamps skills to 0..20
 
-## The look's own tables (DataRepository.load_look: palettes, fonts and the
-## ui_* balance values), loaded once. The look is the same for every session,
+## The look's own values (DataRepository.load_look: the ui_* balance values and
+## the resource icons), loaded once; its colours and letters are LookTables'. The look is the same for every session,
 ## so it is read here and not from a session: static helpers have no node to
 ## find one from, and the @tool look classes draw the same scenes in the
 ## editor. A test that changes a look value changes it here.
@@ -59,11 +59,8 @@ static func bad_color() -> Color:
 	return _chart_or("negative", NEGATIVE)
 
 static func _chart_or(key: String, fallback: Color) -> Color:
-	if data() != null:
-		var hex := String(data().chart_palette.get(key, ""))
-		if hex != "":
-			return Color(hex)
-	return fallback
+	var hex: String = LookTables.all().chart_palette.get(key, "")
+	return Color(hex) if hex != "" else fallback
 
 ## The ground a card is drawn on: the war table's paper when an ancestor is a
 ## paper column (meta "paper_ground"), else the leather (PANEL_BG) — for fades
@@ -78,11 +75,8 @@ static func card_ground(n: Node) -> Color:
 
 ## A WAR TABLE colour from data/screens/ui/ui_table_palette.csv (#rrggbb or #rrggbbaa).
 static func table_color(key: String, fallback := Color.MAGENTA) -> Color:
-	if data() != null:
-		var hex := String(data().ui_table_palette.get(key, ""))
-		if hex != "":
-			return Color(hex)
-	return fallback
+	var hex: String = LookTables.all().ui_table_palette.get(key, "")
+	return Color(hex) if hex != "" else fallback
 
 ## The INK a left-column card writes in, by role: the column is paper, so dark
 ## ink (ui_table_palette.csv). Roles: soft (body), muted (labels), dim (hints),
@@ -327,8 +321,7 @@ const _FALLBACK_FONTS := {
 
 ## How a role's letters are set, null where the data does not say.
 static func font_row(role: String) -> FontRole:
-	var repo := data()
-	return repo.ui_fonts.get(role) if repo != null else null
+	return LookTables.all().ui_fonts.get(role)
 
 ## The face for a role: its saved FontVariation.
 static func role_font(role: String) -> Font:
@@ -411,12 +404,12 @@ static func _load_font(path: String) -> Font:
 ## A chart colour by key (data/screens/ui/chart_palette.csv); cat_N falls back to the
 ## last categorical step rather than a made-up hue.
 static func chart_color(key: String) -> Color:
-	var hex := String(data().chart_palette.get(key, ""))
+	var hex := String(LookTables.all().chart_palette.get(key, ""))
 	if hex == "" and key.begins_with("cat_"):
 		var n := 1
-		while data().chart_palette.has("cat_%d" % (n + 1)):
+		while LookTables.all().chart_palette.has("cat_%d" % (n + 1)):
 			n += 1
-		hex = String(data().chart_palette.get("cat_%d" % n, ""))
+		hex = String(LookTables.all().chart_palette.get("cat_%d" % n, ""))
 	return Color(hex) if hex != "" else TEXT_MUTED
 
 ## A whole number with its thousands grouped ("13,272": "13272" beside "179k" would read as two different kinds of

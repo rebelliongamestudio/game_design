@@ -120,13 +120,13 @@ static func outline_px(repo: DataRepository) -> float:
 static func draw(ci: CanvasItem, repo: DataRepository, markers: Array, selected: Array = []) -> void:
 	if markers.is_empty():
 		return
-	var outline := MapPalette.named(repo, "army_outline")
-	var icon_bg := MapPalette.named(repo, "army_icon_bg")
-	var glyph_ink := MapPalette.named(repo, "army_glyph")
-	var count_ink := MapPalette.named(repo, "army_count_ink")
+	var outline := MapPalette.named("army_outline")
+	var icon_bg := MapPalette.named("army_icon_bg")
+	var glyph_ink := MapPalette.named("army_glyph")
+	var count_ink := MapPalette.named("army_count_ink")
 	# a dark token printed on the sheet, ringed in its realm's hue (the realm
 	# still tells the counters apart)
-	var token := MapPalette.named(repo, "army_count_box")
+	var token := MapPalette.named("army_count_box")
 	var line := outline_px(repo)
 	var glyph_frac := repo.bal("map_army_glyph_frac")
 	var font := UiPalette.body_font()
