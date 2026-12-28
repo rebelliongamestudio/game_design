@@ -17,7 +17,7 @@ older layout.
 | commander (a figure, not an arm) | `assets/3D/units/commander/commander.glb` | `commander_arp/` |
 | royal regiment (the king) | `assets/3D/units/royal/` | `royal_install/` |
 | courier | `assets/3D/units/courier/courier.glb` | model: `courier/` (`build.py` is the one command); rig and clips: `courier_rig/` |
-| spearman (in the making, not in the game: #1306) | none yet | `spearman/` |
+| spearman (a figure of his own; no arm wears him yet: #1306) | `assets/3D/units/spearman/` | `spearman/` (`game_export.py` over `infantry_arp/`'s) |
 | spy (rides as a courier) | `assets/3D/units/spy/spy.glb` | `spy_arp/` |
 | king and field camp | the camp scenes | `king_camp/` |
 

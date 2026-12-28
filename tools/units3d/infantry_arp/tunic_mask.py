@@ -39,6 +39,23 @@ def tunic_mask_tiles(cls, layout, size):
     return out
 
 
+def linear(c):
+    """sRGB values (0..1) as linear light."""
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+def srgb(c):
+    """Linear light as sRGB values (0..1)."""
+    c = np.clip(c, 0, 1)
+    return np.where(c <= 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055)
+
+
+def mean_luminance(rgb, mask):
+    """The mean linear luminance of the sRGB texels `rgb` where `mask` is over a half: what a tint material's
+    `tunic_luminance` is set to."""
+    return float((linear(rgb[..., :3]) @ np.array([0.2126, 0.7152, 0.0722]))[mask > 0.5].mean())
+
+
 def png_gray(a):
     """8-bit greyscale PNG bytes of `a` (values 0..1, rows bottom-up)."""
     px = np.clip(np.rint(a[::-1] * 255), 0, 255).astype(np.uint8)

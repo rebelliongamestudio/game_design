@@ -98,7 +98,15 @@ ATLAS = 2048
 REGION = {"body": (0.0, 0.0, 0.75, 0.75), "sword": (0.75, 0.0, 0.25, 0.5),
           "shield": (0.75, 0.5, 0.25, 0.5)}
 SOCKET = {"sword": "cc_weapon.r", "shield": "cc_weapon.l"}
+# How a source map's file name ends, per atlas: <part>_base, <part>_mr, <part>_normal. A part whose roughness and
+# metal come in an occlusion-roughness-metal picture (the same green and blue) ends in `_orm`.
+SUFFIX = {"albedo": ("base",), "mr": ("mr", "orm"), "n": ("normal",)}
 SEAM_FRAMES = 6                          # a loop's last frames that absorb its seam residual
+# Source clips whose every key is set on the ground by the skin the game draws (`_settle`). A source that
+# skins with Blender's preserved volume stands on a knee that is rounder than the game's linear blend makes
+# it, so the same keys hang over the ground in the game (the spearman's KNEEL, 17 mm). Not for a clip with a
+# contact lock, which sets its own soles, nor for a fall, whose dropped gear lies on the ground already.
+SETTLE = set()
 # The game atlas's metallic (B) as a share of the authored map: on the map's light a near-pure metal
 # mirrors the dark ground and woods round it and reads black; x0.45 keeps the steel lit grey with
 # its sheen (bracketed x0.3 / x0.45 / x0.6 in real-window shots).
@@ -168,14 +176,35 @@ def _skeleton(src, keep, parents, rest):
     return rig
 
 
+def _tiles(part):
+    """A part's place in the atlas as tiles: [((u, v, du, dv) of the part's own map, (u, v, du, dv) of the atlas)].
+    A plain rectangle in REGION is the whole map in one tile; a list there lays the map out in pieces (the
+    spearman's gear: tools/units3d/spearman/game_export.py)."""
+    region = REGION[part]
+    return [((0.0, 0.0, 1.0, 1.0), region)] if isinstance(region[0], (int, float)) else list(region)
+
+
 def _region_uv(obj, part):
-    u0, v0, du, dv = REGION[part]
+    """The part's UVs moved to its place in the atlas: each face goes with the tile its middle lies in."""
     uv = obj.data.uv_layers.active.data
     co = np.zeros(len(uv) * 2)
     uv.foreach_get("uv", co)
     co = co.reshape(-1, 2)
     assert co.min() > -1e-3 and co.max() < 1 + 1e-3, (part, co.min(), co.max())
-    co = np.c_[u0 + np.clip(co[:, 0], 0, 1) * du, v0 + np.clip(co[:, 1], 0, 1) * dv]
+    co = np.clip(co, 0, 1)
+    tiles = _tiles(part)
+    if len(tiles) == 1:
+        loops = [np.arange(len(co))]
+    else:
+        polys = obj.data.polygons
+        mid = np.array([co[list(p.loop_indices)].mean(0) for p in polys])
+        own = np.full(len(polys), -1)
+        for i, ((u, v, du, dv), _) in enumerate(tiles):
+            own[(own < 0) & (mid[:, 0] >= u) & (mid[:, 0] <= u + du) & (mid[:, 1] >= v) & (mid[:, 1] <= v + dv)] = i
+        assert (own >= 0).all(), (part, "faces outside every tile", int((own < 0).sum()))
+        loops = [np.array([l for p in polys if own[p.index] == i for l in p.loop_indices], int) for i in range(len(tiles))]
+    for ((u, v, du, dv), (a, b, da, db)), idx in zip(tiles, loops):
+        co[idx] = np.c_[a + (co[idx, 0] - u) / du * da, b + (co[idx, 1] - v) / dv * db]
     uv.foreach_set("uv", co.ravel())
     obj.data.uv_layers.active.name = "UVMap"
 
@@ -236,6 +265,25 @@ def _pixels(img, w, h):
     return a
 
 
+def _tile_px(tile):
+    """A tile's two rectangles in atlas pixels: where it lands (x, y, w, h), and the size the part's whole map
+    is scaled to so that the tile's piece of it is that large, with the piece's corner in that picture."""
+    (u, v, du, dv), (a, b, da, db) = tile
+    x, y, w, h = (int(round(q * ATLAS)) for q in (a, b, da, db))
+    full_w, full_h = int(round(w / du)), int(round(h / dv))
+    return (x, y, w, h), (full_w, full_h), (int(round(u * full_w)), int(round(v * full_h)))
+
+
+def _paste(atlas, img, part):
+    """The part's map laid into the atlas, tile by tile; returns the rectangles (x, y, w, h) it fills."""
+    out = []
+    for tile in _tiles(part):
+        (x, y, w, h), (full_w, full_h), (sx, sy) = _tile_px(tile)
+        atlas[y:y + h, x:x + w] = _pixels(img, full_w, full_h)[sy:sy + h, sx:sx + w]
+        out.append((x, y, w, h))
+    return out
+
+
 def _body_class():
     """The body's authored material classes (`textures/body_class.npy`: 1 green leather, 2 chain
     mail, 3 plate, scripts/matmaps.py), rows top-down."""
@@ -272,12 +320,11 @@ def _atlases(mat, out_dir):
         # every source map is <part>_{base,mr,normal}.png (body: the authored body_*.png, README)
         m = bpy.data.objects[name].data.materials[0]
         found = [n.image for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image
-                 and Path(n.image.filepath).stem.endswith("_" + suffix)]
+                 and Path(n.image.filepath).stem.endswith(tuple("_" + s for s in suffix))]
         assert len(found) == 1, (name, suffix, found)
         return found[0]
     parts = {"body": BODY, **GEAR}
-    sources = {kind: {part: src(obj, suffix) for part, obj in parts.items()}
-               for kind, suffix in (("albedo", "base"), ("mr", "mr"), ("n", "normal"))}
+    sources = {kind: {part: src(obj, suffix) for part, obj in parts.items()} for kind, suffix in SUFFIX.items()}
     files = {}
     cfg, mask = _polish_cfg(), None
     classes = BODY_CLASSES and (Path(bpy.data.filepath).parent / "textures/body_class.npy").exists()
@@ -287,11 +334,7 @@ def _atlases(mat, out_dir):
         if kind == "n":
             atlas[..., :3] = (0.5, 0.5, 1.0)
         for part, img in parts.items():
-            u0, v0, du, dv = REGION[part]
-            w, h = int(du * ATLAS), int(dv * ATLAS)
-            x, y = int(u0 * ATLAS), int(v0 * ATLAS)
-            if img is not None:
-                atlas[y:y + h, x:x + w] = _pixels(img, w, h)
+            x, y, w, h = _paste(atlas, img, part)[0]
             if part == "body" and classes:
                 if mask is None:
                     mask = _class_mask(w, h, 2)
@@ -390,6 +433,39 @@ def _foot_skin(src, foot, toe, keep):
         total = sum(w for _, w in rows)
         out.append([(n, w / total, inv[n] @ v.co) for n, w in rows])
     return out
+
+
+SKIN = {}
+
+
+def _skin(src, keep):
+    """The body's skin over the exported bones: its vertices (V, 3), their weights (V, B), each row adding
+    to one, and each bone's inverse rest."""
+    if BODY not in SKIN:
+        body = bpy.data.objects[BODY]
+        col = {g.index: keep.index(g.name) for g in body.vertex_groups if g.name in keep}
+        w = np.zeros((len(body.data.vertices), len(keep)))
+        for v in body.data.vertices:
+            for e in v.groups:
+                if e.group in col:
+                    w[v.index, col[e.group]] = e.weight
+        SKIN[BODY] = (np.array([v.co[:] for v in body.data.vertices]), w / w.sum(1, keepdims=True),
+                      [src.data.bones[n].matrix_local.inverted() for n in keep])
+    return SKIN[BODY]
+
+
+def _settle(src, keep, poses):
+    """Each key moved in height until the lowest point of the body, blended linearly as the game blends it,
+    is on the ground; returns the largest move."""
+    co, w, inv = _skin(src, keep)
+    worst = 0.0
+    for pose in poses:
+        rows = np.array([(pose[n] @ inv[i])[2][:] for i, n in enumerate(keep)])   # each bone's height row
+        low = float(((co @ rows[:, :3].T + rows[:, 3]) * w).sum(1).min())
+        for m in pose.values():
+            m.translation = m.translation - Vector((0.0, 0.0, low))
+        worst = max(worst, abs(low))
+    return round(worst, 4)
 
 
 def _turn(a, b):
@@ -569,6 +645,7 @@ def _lock_feet(src, clip, poses):
 
 
 POLISHED = {}
+SETTLED = {}
 
 
 def _polish_cfg():
@@ -658,6 +735,8 @@ def _poses(src, keep, clip):
             poses[i] = {b: Matrix.Identity(4).lerp(fix[b], w) @ m for b, m in poses[i].items()}
     _polish(src, keep, clip, poses)
     LOCKED[clip] = _lock_feet(src, clip, poses)
+    if clip in SETTLE:
+        SETTLED[clip] = _settle(src, keep, poses)
     return poses
 
 
@@ -729,7 +808,7 @@ def install(root, pivot_samples=None, pivot_seconds=None, arm=None):
         _key(rig, keep, poses, game)
         info["clips"][game] = {"source": clip, "frames": len(poses),
                                "loop": clip in LOOPS, "in_place": clip in IN_PLACE}
-        if clip == "WALK":
+        if game == "MARCH":
             info["march"] = _march_measure(src, poses, keep)
             info["march"]["lock"] = lock = LOCKED.get(clip)
             if lock and _lock_cfg(clip).get("stance"):
@@ -739,6 +818,8 @@ def install(root, pivot_samples=None, pivot_seconds=None, arm=None):
                 info["march"]["steps"] = sorted(lock[s]["touchdown"] for s in (".l", ".r"))
             info["march"]["blade_leg_gap"] = _blade_leg_gap(src, poses)
     info["polish"] = {"config": _polish_cfg(), "clips": POLISHED}
+    if SETTLED:
+        info["settled_m"] = SETTLED
     rig.rotation_euler.z = math.pi           # Blender -Y -> glTF +Z; the game's figures face -Z
     bpy.context.view_layer.update()
     for o in bpy.context.selected_objects:
