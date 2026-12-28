@@ -14,7 +14,7 @@ extends RefCounted
 ## (map3d_layer_rivers.gd, map3d_layer_roads.gd), the river, bridge and ribbon
 ## builders (map3d_rivers.gd, map3d_bridges.gd, map3d_borders.gd), the pack ->
 ## world maths and the route smoothing (map3d_geometry.gd,
-## scripts/kernel/map_geometry.gd), the context's heights (map3d_context.gd)
+## scripts/kernel/land/map_geometry.gd), the context's heights (map3d_context.gd)
 ## and the tier's steps (map3d_quality_view.gd).
 const FORMAT := 7
 const LAYERS := ["rivers", "roads", "trails", "bridges"]

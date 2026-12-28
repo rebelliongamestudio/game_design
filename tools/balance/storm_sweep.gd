@@ -3,7 +3,7 @@ extends SceneTree
 ##   Godot --headless --path . -s tools/balance/storm_sweep.gd [-- --seeds N --units 1,4,8
 ##       --works open,walls,citadel --feed --set battle_storm_columns=2 --defend walls=1500]
 ## The first `units` of the crown's three largest regiments garrison the town the host chose, the
-## rest of the army far off, the host keeping its plan (tests/kernel/test_invasion_end_to_end.gd,
+## rest of the army far off, the host keeping its plan (tests/kernel/month/test_invasion_end_to_end.gd,
 ## "stormed"). Prints a line a seed (the days of the siege, the first storm, the fall and the
 ## lifting, why the host left, the storm's rounds, the dead and wounded of each side, the most
 ## columns of the besieging hosts that camped at the town, and how many did as the first storm

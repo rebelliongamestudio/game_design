@@ -348,7 +348,7 @@ The chapter is the tutorial, so it teaches the laws. They are woven into existin
 ### 7.3 Factions (PRD Steps 5 and 7)
 - An event effect **founds a faction** *(built)*: `faction_found:<faction>:<stage>:<commitment>:<members>`, with a `?` before a member hidden from the player (the Queen under `coup_pending`). `faction_join` brings a person into it openly, `faction_leave` takes one out of it, `faction_commit` moves how far its members will go, and `faction_end` ends it. How a faction lives from month to month is `COUNCIL_SYSTEM.md`, "Factions".
 - **How far it goes**: the faction's `stage_cap` (`data/council/factions.csv`) is 5, open revolt. Deposition is C0-35's to set, where the war is lost.
-- **Dwell times** (`min_ticks_at_stage`, `data/council/faction_escalation.csv`, in months: 2, 5, 7, 3 for stages 1–4) keep the story's windows whatever the faction's power: petition no earlier than m15, obstruction no earlier than m18, **conspiracy no earlier than m25**, revolt no earlier than m28 (`tests/kernel/test_faction_escalation.gd`). The earliest month of each stage, for a faction founded in m13:
+- **Dwell times** (`min_ticks_at_stage`, `data/council/faction_escalation.csv`, in months: 2, 5, 7, 3 for stages 1–4) keep the story's windows whatever the faction's power: petition no earlier than m15, obstruction no earlier than m18, **conspiracy no earlier than m25**, revolt no earlier than m28 (`tests/kernel/realm/test_faction_escalation.gd`). The earliest month of each stage, for a faction founded in m13:
 
   | Founded at | Petition | Obstruction | Conspiracy | Revolt |
   |---|---|---|---|---|
@@ -386,7 +386,7 @@ PRD §6's order stands; this is the content its steps deliver.
 
 ## 9. Testing
 
-What has to hold, and what `tests/kernel/test_chapter_zero.gd`'s walk of the acts is there to check:
+What has to hold, and what `tests/kernel/council/test_chapter_zero.gd`'s walk of the acts is there to check:
 - every beat and every variant is reachable, and no path plays a scene whose stated facts are false for it (each row of §3.6 both ways);
 - every outcome of every arc is reachable, and every path closes the chapter by month 36, or by month 40 where the war with the Duke is still being fought, or ends in the deposition;
 - no game over before month 25, and every deposition is preceded by the petition and the obstruction;

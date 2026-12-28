@@ -20,7 +20,7 @@ func test_admitted_phase_hand_cases() -> void:
 
 func test_every_installed_arm_has_a_policy() -> void:
 	var repo := SuiteData.repo()
-	for arm: String in ["infantry", "archers", "cavalry", "artillery", "royal", "axemen", "heavy_infantry", "militia"]:
+	for arm: String in ["infantry", "archers", "cavalry", "artillery", "royal", "axemen", "heavy_infantry", "militia", "spearman"]:
 		var gait := Map3DLocomotionPolicy.policy(repo, arm)
 		assert_eq(gait.error, "", arm)
 

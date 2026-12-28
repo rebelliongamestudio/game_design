@@ -45,7 +45,7 @@ func _show(opened: Dictionary = {}) -> LedgerPicture:
 
 
 ## The data, the realm's units and what is opened (hashed) -> the galaxy read from them. What the
-## galaxy holds is tested in tests/kernel/test_ledger_galaxy.gd; here most tests draw the same one.
+## galaxy holds is tested in tests/kernel/pages/test_ledger_galaxy.gd; here most tests draw the same one.
 static var _galaxies := {}
 
 
