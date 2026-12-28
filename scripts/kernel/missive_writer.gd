@@ -314,7 +314,7 @@ static func battle_report(repo: DataRepository, state: GameState, events: Array)
 		head = declined_at
 	var pack := MapCoords.metres_to_pack(repo, Vector2i(int(head.get("place_x_m", 0)), int(head.get("place_y_m", 0))))
 	var subject := MapTarget.regiment(first_mine).placed(pack) if first_mine != "" else MapTarget.point(pack)
-	var title := MissiveLog.letter_words("battle_title", {"place": battle_place(repo, state, head)})
+	var title := MissiveLog.letter_words("battle_title", {"place": BattleStruggle.name_of_id(repo, state, first_battle, battle_place(repo, state, head))})
 	var fallen := events.filter(func(e: Dictionary) -> bool: return e["kind"] == FALLEN)
 	if not fallen.is_empty():
 		title = Msg.make("letter.title.town_lost", {"town": String(fallen[0]["town"])})
@@ -347,8 +347,9 @@ static func king_report_payload(repo: DataRepository, state: GameState, events: 
 	for event: Dictionary in events:
 		var id := int(event.get("battle_id", -1))
 		if id < 0: continue
-		if event.get("kind", "") == "end" and state.battle_records.has(str(id)):
-			payload.details = BattleReport.for_realm(repo, state.battle_records[str(id)], realm, KingSystem.attends_event(repo, state, event))
+		var over := BattleRecord.find(state, id)
+		if event.get("kind", "") == "end" and over != null:
+			payload.details = BattleReport.for_realm(repo, over, realm, KingSystem.attends_event(repo, state, event))
 		if event.get("kind", "") == "raid_spoils":
 			var spoils := KingReport.Settlement.new()
 			spoils.battle_id = id
@@ -362,8 +363,8 @@ static func king_report_payload(repo: DataRepository, state: GameState, events: 
 		var participants: Array = []
 		if active != null and not active.book.unit_entries.is_empty():
 			participants = active.book.unit_entries.values()
-		elif state.battle_records.has(str(id)):
-			participants = state.battle_records[str(id)].participants
+		elif over != null:
+			participants = over.participants
 		for row: BattleRecord.UnitEntry in participants:
 			codes[row.code] = true
 		for code: String in codes:
@@ -575,6 +576,8 @@ static func _end_key(repo: DataRepository, state: GameState, e: Dictionary, roun
 		return _withdrawn_key(repo, state, e)
 	if String(e["why"]) in BattleEnvoys.ENDS.values():
 		return "battle_end_" + String(e["why"])
+	if String(e["why"]) == BattleSystem.NO_FOOD:
+		return "battle_end_no_food"
 	if winner == "":
 		return "battle_end_none"
 	# who held the field: the winning side's regiments, as they fought (the

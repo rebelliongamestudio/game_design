@@ -25,7 +25,7 @@ class Pending:
 
 ## The levy `request` has already paid for, null when it is a new order.
 static func paid_for(state: GameState, request: Request) -> RecruitmentProject:
-	return state.recruitment_projects.get(request.request_id)
+	return RecruitmentProject.find(state, request.request_id)
 
 ## Msg.ok(), or why the order cannot be taken as it is written: a form that cannot be read, or
 ## one that comes under the id of another levy.
@@ -40,14 +40,13 @@ static func form_refusal(state: GameState, request: Request) -> Dictionary:
 ## equipment, so what was paid for must account for every one of them.
 static func pending_new_units(repo: DataRepository, state: GameState) -> Pending:
 	var pending := Pending.new()
-	for id: String in state.recruitment_projects:
-		var project := state.recruitment_projects[id]
+	for project in state.recruitment_projects:
 		if not project.is_open(): continue
 		var request := project.request
 		if not request.is_new(): continue
 		var quoted := project.quote
 		var codes := project.units()
-		if request.request_id != id or quoted.unit_code == "" or not quoted.unit_code in codes or project.cohort_ids.is_empty():
+		if quoted.unit_code == "" or not quoted.unit_code in codes or project.cohort_ids.is_empty():
 			return Pending.broken(Msg.diag("recruitment_system.saved_new_assembly_needs_original"))
 		if not project.status in [RecruitmentProject.ASSEMBLING, RecruitmentProject.PAUSED] or not repo.arms.has(request.arm) \
 				or quoted.arm != request.arm or not quoted.needs_commander or request.commander_id == "" \
@@ -82,7 +81,7 @@ static func pending_new_units(repo: DataRepository, state: GameState) -> Pending
 					officers += 1
 				referenced[cohort_id] = true
 				total += cohort.initial
-			pending.units[code] = id
+			pending.units[code] = request.request_id
 		if referenced.size() != project.cohort_ids.size() or total != request.total or officers != 1:
 			return Pending.broken(Msg.diag("recruitment_system.saved_new_assembly_conserve_paid_2"))
 	return pending
@@ -142,7 +141,7 @@ static func __quote_anew(repo: DataRepository, state: GameState, request: Reques
 			return Quote.refused(Msg.make("order.refused.recruit_replaces_commander"))
 	var cap_refusal := MilitaryRoster.capacity_error(repo, state, code, request.total)
 	if not Msg.is_ok(cap_refusal): return Quote.refused(cap_refusal)
-	for project: RecruitmentProject in state.recruitment_projects.values():
+	for project in state.recruitment_projects:
 		if project.is_open() and code in project.units():
 			return Quote.refused(Msg.make("order.refused.recruit_already_assembling"))
 	var rule: ArmRule = repo.arm_rules.get(arm)
@@ -269,19 +268,17 @@ static func recruit(repo: DataRepository, state: GameState, request: Request) ->
 	var paid := WorldLedger.apply(repo, candidate, "metrics.treasury", -offer.gold, why, "recruit:" + id, true)
 	if not paid.moved() or int(paid.delta) != -offer.gold:
 		return Answer.refused(Msg.make("order.refused.recruit_treasury_failed"))
-	candidate.recruitment_projects[id] = RecruitmentProject.of(request, offer,
+	candidate.recruitment_projects.append(RecruitmentProject.of(request, offer,
 		recruits.map(func(cohort: MilitaryCohort) -> String: return cohort.id), state.absolute_day(),
-		Change.OfMetric.new("treasury", -offer.gold, paid.reason, true))
+		Change.OfMetric.new("treasury", -offer.gold, paid.reason, true)))
 	_commit(tx)
 	return Answer.new()
 
 ## The day's end for every levy: one more day of mustering, or why it waits.
 static func step_day(repo: DataRepository, state: GameState) -> void:
 	var today := state.absolute_day()
-	var ids := state.recruitment_projects.keys()
-	ids.sort()
-	for id: String in ids:
-		var project := state.recruitment_projects[id]
+	for project in state.recruitment_projects:
+		var id := project.request.request_id
 		if not project.is_open() or project.last_processed_day >= today:
 			continue
 		var lost := __lost(repo, state, project)
@@ -379,7 +376,7 @@ static func __lost(repo: DataRepository, state: GameState, project: RecruitmentP
 ## the marshal writes. False, with nothing changed, when the people cannot be
 ## released.
 static func __end(repo: DataRepository, state: GameState, id: String, why: Dictionary) -> bool:
-	var project := state.recruitment_projects[id]
+	var project := RecruitmentProject.find(state, id)
 	var request := project.request
 	var town := request.assembly_town
 	var home := request.total
@@ -404,7 +401,7 @@ static func __end(repo: DataRepository, state: GameState, id: String, why: Dicti
 ## The levy's last day: its people take up their equipment and stand in their regiments. `state` is
 ## not to be kept when it is refused.
 static func __complete(repo: DataRepository, state: GameState, id: String) -> Answer:
-	var project := state.recruitment_projects[id]
+	var project := RecruitmentProject.find(state, id)
 	var request := project.request
 	var code := project.quote.unit_code
 	var town := request.assembly_town

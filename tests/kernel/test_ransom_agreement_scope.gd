@@ -53,7 +53,7 @@ func _request(f: Dictionary, holder: String, source: String, id := "scope") -> P
 func _capture(f: Dictionary, holder: String, source: String, id := "scope") -> PrisonerBatch:
 	var result := PrisonerSystem.capture(f.repo, f.state, _request(f, holder, source, id))
 	assert_true(result.is_ok(), str(result.error))
-	return f.state.prisoner_batches[result.batch_ids[0]]
+	return PrisonerBatch.find(f.state, result.batch_ids[0])
 
 func test_capture_protection_follows_each_original_pair_in_both_merge_orientations() -> void:
 	for survivor: int in [1, 2]:
@@ -94,14 +94,14 @@ func test_expiry_is_inclusive_and_capture_freezes_protection_through_json_and_re
 		assert_false(expired.ransom_protected, "a later capture gains no expired protection")
 		assert_false(Msg.is_ok(PrisonerDisposition.prisoner_refusal(f.repo, f.state, expired, "ransom")))
 		assert_true(PrisonerSystem.holder_defeated(f.repo, f.state, f.p1, [f.p2], "scope_transfer").is_ok())
-		assert_eq(f.state.prisoner_batches[batch.id].holder_code, f.p2)
-		assert_false(f.state.prisoner_batches[expired.id].ransom_protected, "transferring custody cannot create protection")
+		assert_eq(PrisonerBatch.find(f.state, batch.id).holder_code, f.p2)
+		assert_false(PrisonerBatch.find(f.state, expired.id).ransom_protected, "transferring custody cannot create protection")
 		f.state.battles.clear()
 		f.state = GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
 		var before: Dictionary = f.state.to_dict()
 		assert_eq(PrisonerSystem.capture(f.repo, f.state, request).batch_ids, [batch.id] as Array[String])
 		assert_eq(f.state.to_dict(), before, "saved receipt replays without another personnel move")
-		assert_eq(PrisonerDisposition.prisoner_refusal(f.repo, f.state, f.state.prisoner_batches[batch.id], "ransom"), Msg.ok(), "frozen protection outlives expiry and battle removal")
+		assert_eq(PrisonerDisposition.prisoner_refusal(f.repo, f.state, PrisonerBatch.find(f.state, batch.id), "ransom"), Msg.ok(), "frozen protection outlives expiry and battle removal")
 
 func test_named_custody_uses_its_assigned_holder_instead_of_another_receiver() -> void:
 	for survivor: int in [1, 2]:
@@ -120,7 +120,7 @@ func test_named_custody_uses_its_assigned_holder_instead_of_another_receiver() -
 		request.named_holders = {person.id: f.p2}
 		var result := PrisonerSystem.capture(f.repo, f.state, request)
 		assert_true(result.is_ok(), str(result.error))
-		var batch: PrisonerBatch = f.state.prisoner_batches[result.batch_ids[0]]
+		var batch: PrisonerBatch = PrisonerBatch.find(f.state, result.batch_ids[0])
 		assert_eq(batch.named_ids, [person.id] as Array[String])
 		assert_eq(batch.holder_code, f.p2)
 		assert_false(batch.ransom_protected, "a participating signatory cannot protect another holder's named captive")
@@ -149,9 +149,9 @@ func test_frozen_original_pair_can_negotiate_and_settle_after_battle_removal() -
 	assert_true(PrisonerDisposition.respond(f.state, proposal.id, payer, true).is_ok())
 	var result := PrisonerDisposition.settle(f.repo, f.state, proposal.id)
 	assert_true(result.is_ok(), str(result.error))
-	assert_eq(f.state.prisoner_proposals[proposal.id].result.released, 1)
-	assert_eq(f.state.prisoner_batches[batch.id].disposition, "released")
-	assert_eq(f.state.prisoner_batches[unrelated.id].disposition, "held")
+	assert_eq(PrisonerProposal.find(f.state, proposal.id).result.released, 1)
+	assert_eq(PrisonerBatch.find(f.state, batch.id).disposition, "released")
+	assert_eq(PrisonerBatch.find(f.state, unrelated.id).disposition, "held")
 	f.state = GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
 	before = f.state.to_dict()
 	assert_true(PrisonerDisposition.settle(f.repo, f.state, proposal.id).is_ok())

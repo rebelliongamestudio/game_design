@@ -56,7 +56,7 @@ func test_a_save_keeps_the_houses() -> void:
 
 func test_a_renamed_royal_house_owes_nothing() -> void:
 	var was := MapManors.crown(s)
-	s.player_setup["house_was"] = was
+	s.house_was = was
 	(s.characters["you"] as Character).family_name = "Newname"
 	var all := HouseContract.houses(data, s)
 	assert_false(was in all)

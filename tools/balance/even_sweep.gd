@@ -110,7 +110,7 @@ func __battle(mix: String, crown: String, seed_value: int) -> Dictionary:
 				var held := String(event["winner"])
 				out["why"] = event["why"]
 				out["rounds"] = event["rounds"]
-				for record: BattleRecord in state.battle_records.values():
+				for record in state.battle_records:
 					for side: String in Battle.SIDES:
 						out["dead"][side] = int(out["dead"].get(side, 0)) + record.personnel.side(side).dead
 				out["winner"] = "" if event["why"] in ["rounds", "withdrawn"] or (event.get(held, []) as Array).is_empty() else held

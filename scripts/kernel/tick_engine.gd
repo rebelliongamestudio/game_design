@@ -476,7 +476,10 @@ func __open_substep(state: GameState) -> void:
 	__keep_battle_events(today, contacts)
 	today.substep_battle_ids = []
 	for event: Dictionary in contacts:
-		if String(event.get("kind", "")) == "start":
+		if String(event.get("kind", "")) != "start":
+			continue
+		var begun := Battle.by_id(state, int(event["battle_id"]))
+		if BattleStruggle.stops_the_clock(data, state, begun, SiegeStorm.crown_odds(data, state, begun)):
 			today.substep_battle_ids.append(int(event["battle_id"]))
 	today.battle_step = "contacted"
 

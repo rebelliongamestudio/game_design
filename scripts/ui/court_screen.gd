@@ -110,7 +110,7 @@ func _ready() -> void:
 	free_text = %FreeText
 	free_text.max_length = int(session.kernel.data.bal("prompt_max_chars"))
 	free_text.text_submitted.connect(_on_free_text_submitted)
-	__word_order_line()
+	free_text.visible = session.has_model()   # without one nobody can read the line in the king's hand
 	_map_right = %MapPanel.offset_right
 	_set_right("")
 	%LogPanel.visible = false   # nothing is chosen yet: no slide out at the start
@@ -299,19 +299,11 @@ func _notification(what: int) -> void:
 
 ## The suggestions in the current language; the log keeps the words it was written in.
 func reword() -> void:
-	__word_order_line()
 	if session.kernel.state == null:
 		return
 	for i in _suggestion_buttons.size():
 		if is_instance_valid(_suggestion_buttons[i]):
 			__word_suggestion(_suggestion_buttons[i], i)
-
-
-## Without a model nobody can read the line in the king's hand, and it says so before he writes.
-func __word_order_line() -> void:
-	if not session.has_model():
-		free_text.editable = false
-		free_text.placeholder_text = Words.say(session.kernel.data, session.kernel.state, "ui.court.no_model")
 
 
 func __word_suggestion(b: OfferButton, i: int) -> void:

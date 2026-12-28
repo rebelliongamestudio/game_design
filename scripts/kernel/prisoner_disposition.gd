@@ -57,7 +57,7 @@ static func propose(repo: DataRepository, state: GameState, raw: Dictionary) -> 
 	if not asked.is_ok():
 		return asked
 	var terms := asked.terms
-	var old: PrisonerProposal = state.prisoner_proposals.get(terms.id)
+	var old := PrisonerProposal.find(state, terms.id)
 	if old != null:
 		return Answer.new() if old.request.to_dict() == terms.to_dict() \
 			else Answer.refused(Msg.make("order.refused.prisoner_id_reused"))
@@ -73,12 +73,12 @@ static func propose(repo: DataRepository, state: GameState, raw: Dictionary) -> 
 	proposal.request = terms
 	proposal.frozen = checked.custody
 	proposal.answer(terms.proposer, true)
-	state.prisoner_proposals[terms.id] = proposal
+	state.prisoner_proposals.append(proposal)
 	return Answer.new()
 
 
 static func respond(state: GameState, id: String, party: String, accepted: bool) -> Answer:
-	var proposal: PrisonerProposal = state.prisoner_proposals.get(id)
+	var proposal := PrisonerProposal.find(state, id)
 	if proposal == null:
 		return Answer.refused(Msg.make("order.refused.prisoner_no_proposal"))
 	if not party in proposal.frozen.required_parties:
@@ -96,7 +96,7 @@ static func respond(state: GameState, id: String, party: String, accepted: bool)
 ## it. What was done stands in the proposal's `result`.
 static func settle(repo: DataRepository, state: GameState, id: String) -> Done:
 	var done := Done.new()
-	var proposal: PrisonerProposal = state.prisoner_proposals.get(id)
+	var proposal := PrisonerProposal.find(state, id)
 	if proposal == null:
 		done.error = Msg.make("order.refused.prisoner_no_proposal")
 		return done
@@ -128,7 +128,7 @@ static func settle(repo: DataRepository, state: GameState, id: String) -> Done:
 		return done
 	for some in terms.batches:
 		result.released += some.count
-		result.civilians.append(__freed(some, tx.work.prisoner_batches[some.batch_id]))
+		result.civilians.append(__freed(some, PrisonerBatch.find(tx.work, some.batch_id)))
 	if terms.binds_them():
 		__take_promise(tx.work, proposal)
 	__tell_houses(repo, tx.work, proposal)
@@ -351,7 +351,7 @@ static func __look(repo: DataRepository, state: GameState, terms: PrisonerPropos
 	var holding := {}
 	var origins := {}
 	for some in terms.batches:
-		var batch: PrisonerBatch = state.prisoner_batches.get(some.batch_id)
+		var batch := PrisonerBatch.find(state, some.batch_id)
 		if batch == null or not batch.has_people(some):
 			return Msg.make("order.refused.prisoner_people_gone")
 		var names := batch.named_ids.duplicate()
@@ -424,8 +424,9 @@ static func prisoner_refusal(repo: DataRepository, state: GameState, batch: Pris
 	var battle_id := Battle.canonical(state, batch.battle_id)
 	var battle := Battle.by_id(state, battle_id)
 	var agreed := Battle.agreements(battle)
-	if battle == null and state.battle_records.has(str(battle_id)):
-		agreed = state.battle_records[str(battle_id)].agreements
+	var over := BattleRecord.find(state, battle_id)
+	if battle == null and over != null:
+		agreed = over.agreements
 	var cohort: MilitaryCohort = state.military_cohorts.get(batch.source_cohort)
 	var source := cohort.unit_code if cohort != null else ""
 	if source != "" and Battle.binds_in(agreed, "noble_ransom", "allow", state.absolute_day(),

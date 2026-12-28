@@ -38,7 +38,7 @@ func _issue(at: Vector2i, task_id := "") -> String:
 	return out.id
 
 func _unit() -> ArmyTask.Member:
-	return s.army_tasks[id].units[code]
+	return ArmyTask.find(s, id).units[code]
 
 func _at() -> Vector2i:
 	return Vector2i(s.regiments[code].x_m, s.regiments[code].y_m)
@@ -137,7 +137,7 @@ func test_a_day_that_says_nothing_new_adds_no_history() -> void:
 	Regiment.edit_of(s, code).x_m = center.x
 	Regiment.edit_of(s, code).y_m = center.y
 	ArmyTasks.step_day(repo, s)
-	var history := s.army_tasks[id].history
+	var history := ArmyTask.find(s, id).history
 	assert_eq(history.back().status, "awaiting_search")
 	assert_eq(history.back().day, s.absolute_day(), "the day it began to wait")
 	var lines := history.size()
@@ -188,7 +188,7 @@ func test_hidden_positions_do_not_change_travel_choice() -> void:
 	hidden.foes["unseen"] = Regiment.from_dict({"x_m": center.x, "y_m": center.y})
 	ArmyTasks.step_day(repo, s)
 	ArmyTasks.step_day(repo, hidden)
-	assert_eq(StateRecord.save_table(hidden.army_tasks), StateRecord.save_table(s.army_tasks))
+	assert_eq(StateRecord.save_list(hidden.army_tasks), StateRecord.save_list(s.army_tasks))
 	assert_eq(hidden.regiments[code].to_dict(), s.regiments[code].to_dict())
 
 func test_real_daily_march_reaches_circle_and_waits_without_search_completion() -> void:

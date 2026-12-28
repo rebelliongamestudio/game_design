@@ -438,7 +438,7 @@ func test_a_regiment_sent_home_carries_no_task_supply_or_carry_order() -> void:
 	HouseLevies.send_home(data, s, "Harrow", [code], false)
 	assert_false(s.supply_lines.has(code), "supply point")
 	assert_eq(int(s.regiments[code].carry_days), int(data.bal("army_carry_default_days")), "carry order")
-	assert_eq(Array(s.army_tasks["AT90"].live_units()), [other], "area task, the other still on it")
+	assert_eq(Array(ArmyTask.find(s, "AT90").live_units()), [other], "area task, the other still on it")
 	assert_null(ArmyTasks.acting(s, "AT90", code))
 	assert_null(BattleTaskSystem.current(s, code), "battle task")
 	assert_eq(s.unit_tasks[code].orders["bt2"].status, "invalid", "a battle task riding")
@@ -558,7 +558,7 @@ func _task_of_two(code: String, other: String, kind := "search") -> void:
 		task.units[unit].status = ArmyTask.Member.RECEIVED
 		task.units[unit].received_revision = 1
 		task.units[unit].received_day = 1
-	s.army_tasks["AT90"] = task
+	s.army_tasks.append(task)
 
 func test_a_task_revision_names_only_the_units_it_still_holds() -> void:
 	var two := _serving(s.absolute_day(), 40)
@@ -587,8 +587,8 @@ func test_a_revision_after_a_new_summons_leaves_the_released_unit_out() -> void:
 		"center_x_m": int(at.x_m), "center_y_m": int(at.y_m), "radius_m": 5000})
 	assert_true(issued.is_ok(), str(issued.error))
 	assert_eq(issued.units, [other])
-	assert_eq(s.army_tasks["AT90"].units[code].status, ArmyTask.Member.CANCELLED, "not pending again")
-	assert_eq(Array(s.army_tasks["AT90"].live_units()), [other])
+	assert_eq(ArmyTask.find(s, "AT90").units[code].status, ArmyTask.Member.CANCELLED, "not pending again")
+	assert_eq(Array(ArmyTask.find(s, "AT90").live_units()), [other])
 
 ## --- A house's men at home defend its land ("Defending their own land") ---
 
@@ -932,7 +932,7 @@ func test_an_area_task_is_an_order_and_a_load_of_food_is_not() -> void:
 	var free: Array = _summoned_and_raided()[0]
 	_task_of_two(String(free[0]), String(free[1]))
 	for code: String in free.slice(0, 2):
-		s.army_tasks["AT90"].units[code].received_day = s.absolute_day()
+		ArmyTask.find(s, "AT90").units[code].received_day = s.absolute_day()
 	var fed := String(free[2])
 	CourierArrivals.deliver_local(data, s, fed, CourierOrder.Carry.new(5))
 	assert_false(HouseLevies.on_its_own(s, String(free[0])), "on the king's task")

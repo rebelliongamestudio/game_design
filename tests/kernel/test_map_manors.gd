@@ -84,7 +84,7 @@ func _state() -> GameState:
 	s.rng = Rng.new(1)
 	s.tick = 3
 	s.metrics = {"tax_rate": 5.0, "tariff_rate": 3.0}
-	s.player_setup = {"first_name": "Anne", "family_name": "Rex", "flag": ""}
+	s.family_name = "Rex"
 	var steward := Character.new()
 	steward.id = "steward"
 	steward.family_name = "Valorin"
@@ -206,7 +206,7 @@ func test_a_houses_manors_follow_every_change_they_depend_on() -> void:
 	assert_eq(MapManors.manors_of_house(r, s, "Valorin", "k"), [1, 4])
 	s.province_owner["p"] = "k2"  # conquered
 	assert_eq(MapManors.manors_of_house(r, s, "Valorin", "k"), [])
-	s.player_setup["house_was"] = "Valorin"  # the crown was Valorin
+	s.house_was = "Valorin"  # the crown was Valorin
 	assert_eq(MapManors.manors_of_house(r, s, "Rex"), [1, 2, 4])
 	var you := Character.new()
 	you.id = "you"
@@ -220,7 +220,7 @@ func test_a_houses_manors_follow_every_change_they_depend_on() -> void:
 func test_a_renamed_royal_house_keeps_its_manors() -> void:
 	var r := _repo()
 	var s := _state()
-	s.player_setup["house_was"] = "Valorin"
+	s.house_was = "Valorin"
 	assert_eq(MapManors.owner_of(r, s, 1), "Rex", "bound to Valorin, which the crown was")
 	assert_true(MapManors.is_crowns(r, s, 1))
 	assert_eq(MapManors.owner_of(r, s, 4), "Wick", "another house is untouched")

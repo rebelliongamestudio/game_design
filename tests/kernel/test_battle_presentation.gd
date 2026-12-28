@@ -58,7 +58,7 @@ func test_orders_explain_reservation_cooldown_and_law() -> void:
 	assert_false(Msg.is_blank(inspire.effects_text))
 
 func test_reports_only_become_visible_on_receipt_and_never_expose_payload_state() -> void:
-	state.battle_events["private"] = BattleEvent.from_dict({"token":"private", "event_id":"ev_31", "battle_id":1, "day":8, "selected":"rally", "received_day":-1, "authority":"commander", "secret":999, "receipt":{"reason":"The line rallied."}})
+	state.battle_events.append(BattleEvent.from_dict({"token":"private", "event_id":"ev_31", "battle_id":1, "day":8, "selected":"rally", "received_day":-1, "authority":"commander", "secret":999, "receipt":{"reason":"The line rallied."}}))
 	assert_eq(_view().reports.size(), 0)
 	state.king_state.battle_reports = [KingReport.from_dict({"battle_id":1,"day":8,"received_day":10,"title":"A report", "secret":55,
 		"facts":[Missive.Said.new("round", "Result", "Our line held.").to_dict()]})]
@@ -129,10 +129,10 @@ func test_later_received_settlements_and_fulfilled_receipts_join_by_battle_witho
 			{"battle_id": 7, "settlements": [spoils], "received_day": 9},
 			{"battle_id": 7, "settlements": [spoils], "received_day": 9}]:
 		state.king_state.battle_reports.append(KingReport.from_dict(row))
-	StateRecord.load_table({
-		"paid": {"status": "fulfilled", "request": {"id": "paid", "kind": "ransom", "reason": "Agreed ransom"}, "frozen": {"required_parties": [realm]},
+	StateRecord.load_list([
+		{"status": "fulfilled", "request": {"id": "paid", "kind": "ransom", "reason": "Agreed ransom"}, "frozen": {"required_parties": [realm]},
 			"result": {"id": "paid", "released": 10, "reason": "Ransom paid", "civilians": [{"batch_id": "batch", "count": 10}]}},
-		"waiting": {"status": "accepted", "request": {"id": "waiting", "kind": "ransom", "reason": "Pending ransom"}, "frozen": {"required_parties": [realm]}}},
+		{"status": "accepted", "request": {"id": "waiting", "kind": "ransom", "reason": "Pending ransom"}, "frozen": {"required_parties": [realm]}}],
 		state.prisoner_proposals)
 	var before := SaveLoad.state_hash(state)
 	var reports: Array[BattleView.Result] = _view().detailed_reports

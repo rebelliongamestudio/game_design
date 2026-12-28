@@ -16,10 +16,8 @@ the LLM persona prompts are written from. Skills vocabulary:
   ascended with grand ambitions — and a court already running with hidden
   currents. You never speak through the LLM — you type or click; every other
   role answers you in character.
-- **Name:** the main menu's setup panel lets the player rename the king and
-  the royal family (`GameState.apply_player_setup`); every role of the old
-  family name follows, and `player_setup.house_was` keeps the old name so the
-  crown's manors and arms still resolve. "Aldric Valorin" is the default.
+- **Name:** Aldric Valorin. A save from the days when the player chose the names keeps
+  them (`GameState.family_name`, and `house_was` for the crown's manors and arms).
 - **Lord of one province**: besides the realm, the king
   personally controls the capital's province, with its own purse — see
   `docs/design/economy/houses_and_purses.md`, "The king's two purses".

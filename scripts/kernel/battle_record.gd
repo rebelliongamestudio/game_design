@@ -235,6 +235,14 @@ static func side_that_kept(rounds_fought: int, winner: String, withdrawn: bool, 
 	return String(standing[0]) if standing.size() == 1 else ""
 
 
+## What the battle `id` came to, null while it is not over or when there is none.
+static func find(state: GameState, id: int) -> BattleRecord:
+	for record in state.battle_records:
+		if record.battle_id == id:
+			return record
+	return null
+
+
 static func from_dict(d: Dictionary) -> BattleRecord:
 	var r := BattleRecord.new()
 	r.read(d)

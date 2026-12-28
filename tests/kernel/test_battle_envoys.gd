@@ -122,7 +122,7 @@ func test_a_foray_paid_goes_home_loaded_and_the_court_remembers() -> void:
 	assert_has(kinds, "end")
 	assert_does_not_have(kinds, "round", "nobody fought")
 	assert_false(f.state.ai_hosts[f.host].holds("field_lost_day"), "terms are no lost field")
-	assert_eq(JSON.stringify(StateRecord.save_table(Scenario.roundtrip(f.state).battle_records)), JSON.stringify(StateRecord.save_table(f.state.battle_records)),
+	assert_eq(JSON.stringify(StateRecord.save_list(Scenario.roundtrip(f.state).battle_records)), JSON.stringify(StateRecord.save_list(f.state.battle_records)),
 		"the record reads back from a save as it was written")
 
 
@@ -255,7 +255,7 @@ func _finish_day(f: Dictionary) -> void:
 	var out := Play.day(f.engine, f.state, true)
 	while out.status == "blocked" and out.decision["kind"] == "battle_event":
 		var token := String(out.decision["token"])
-		(f.engine as TickEngine).resolve_decision(f.state, token, BattleEvents.commander_choice(f.repo, f.state, f.state.battle_events[token]))
+		(f.engine as TickEngine).resolve_decision(f.state, token, BattleEvents.commander_choice(f.repo, f.state, BattleEvent.find(f.state, token)))
 		out = Play.day(f.engine, f.state, true)
 	assert_eq(out.status, "complete", str(out.error))
 
@@ -298,7 +298,7 @@ func test_a_truce_leaves_no_tactic_and_the_next_battle_asks_again() -> void:
 	var done := _answer(f, "accept")
 	assert_eq(done["reply"]["talk"]["agreed"], "truce")
 	var first := int(done["decision"]["battle_id"])
-	var record: Dictionary = f.state.battle_records[str(first)].to_dict()
+	var record: Dictionary = BattleRecord.find(f.state, first).to_dict()
 	assert_false((record["participants"] as Array).any(func(unit: Dictionary) -> bool: return unit.has("tactic")), "nobody chose one")
 	var engine: TickEngine = f.engine
 	var until := Units.record(f.state, f.foe).tie.let_go_until

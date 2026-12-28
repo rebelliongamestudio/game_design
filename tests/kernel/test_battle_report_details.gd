@@ -48,7 +48,7 @@ func test_details_freeze_and_preserve_600_accounting() -> void:
 	assert_eq(record.personnel.att.participants, 600)
 	assert_eq(record.personnel.att.fit + record.personnel.att.wounded + record.personnel.att.dead + record.personnel.att.captured, 600)
 	var frozen := JSON.stringify(record.to_dict())
-	var batch: PrisonerBatch = state.prisoner_batches.values()[0]
+	var batch: PrisonerBatch = state.prisoner_batches[0]
 	var selection := PrisonerBatch.Selection.new()
 	selection.batch_id = batch.id
 	selection.count = 10
@@ -75,7 +75,7 @@ func test_result_is_visible_on_delivery() -> void:
 	assert_eq(after.prisoners.current_count, 60)
 	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
 	assert_eq(_results(BattlePresentation.snapshot(repo, restored, player).detailed_reports), _results(after.detailed_reports))
-	PrisonerBatch.edit_of(state, state.prisoner_batches.keys()[0]).holder_code = "away"
+	PrisonerBatch.edit_of(state, state.prisoner_batches[0].id).holder_code = "away"
 	var stale := BattlePresentation.snapshot(repo, state, player)
 	assert_eq(stale.prisoners.batches[0].holder_code, "home", "An unreported transfer does not leak")
 	state.king_state.x_m = 1000000
@@ -90,7 +90,7 @@ func test_received_custody_tracks_actual_fulfilled_release_once() -> void:
 	sent.day = state.absolute_day()
 	sent.custody = BattlePresentation.custody_observations(repo, state, player, 53)
 	BattleEvents.receive_report(state, sent)
-	var batch: PrisonerBatch = state.prisoner_batches.values()[0]
+	var batch: PrisonerBatch = state.prisoner_batches[0]
 	var proposal := {"id": "p53-release", "kind": "release", "money": 0, "batches": [{"batch_id": batch.id, "count": 10, "wounded_count": 0}],
 		"parties": {"proposer": player, "payer": ""}, "terms": {}, "reason": "Ten return to civilian life"}
 	assert_true(PrisonerDisposition.propose(repo, state, proposal).is_ok())
@@ -103,7 +103,7 @@ func test_received_custody_tracks_actual_fulfilled_release_once() -> void:
 	assert_eq(view.proposals[0].status, "fulfilled")
 	assert_true(PrisonerDisposition.settle(repo, state, "p53-release").is_ok())
 	assert_eq(_prisoners(BattlePresentation.prisoner_view(repo, state, player)), _prisoners(view))
-	assert_eq(state.battle_records["53"].personnel.def.captured, 60)
+	assert_eq(BattleRecord.find(state, 53).personnel.def.captured, 60)
 
 func test_enemy_precision_is_an_estimate_and_snapshot_copies_are_detached() -> void:
 	state.military_cohorts.away.fit = 477
@@ -157,7 +157,7 @@ func test_called_off_battle_freezes_and_can_be_delivered() -> void:
 	var terminal := BattleRetreat.call_off(state, 53, repo)
 	assert_eq(terminal.kind, "end")
 	assert_eq(state.battles.size(), 0)
-	assert_eq(state.battle_records["53"].outcome.why, "called_off")
+	assert_eq(BattleRecord.find(state, 53).outcome.why, "called_off")
 	assert_eq(SiegeSystem.news([terminal]).size(), 1)
 	var payload := MissiveWriter.king_report_payload(repo, state, [terminal])
 	assert_eq(payload.details.battle_id, 53)
@@ -185,7 +185,7 @@ func _later_holder_defeat(controller_realm: String) -> KingReport:
 	BattleReport.snapshot(repo, state, 53)
 	var first := _terminal_payload(53)
 	BattleEvents.receive_report(state, first)
-	var original: String = JSON.stringify(state.battle_records["53"].to_dict())
+	var original: String = JSON.stringify(BattleRecord.find(state, 53).to_dict())
 	assert_eq(BattlePresentation.prisoner_view(repo, state, player).current_count, 60)
 	state.day += 1
 	Unit.edit_of(state, "away").kingdom_code = controller_realm
@@ -205,7 +205,7 @@ func _later_holder_defeat(controller_realm: String) -> KingReport:
 	assert_eq(payload.custody[0].battle_id, 53, "Capture attribution stays with A")
 	assert_eq(payload.custody[0].origin_label, repo.realm_label(enemy))
 	BattleEvents.receive_report(state, payload)
-	assert_eq(JSON.stringify(state.battle_records["53"].to_dict()), original)
+	assert_eq(JSON.stringify(BattleRecord.find(state, 53).to_dict()), original)
 	return payload
 
 func _terminal_payload(id: int) -> KingReport:
@@ -236,7 +236,7 @@ func test_later_remote_holder_defeat_delivers_transfer_and_freezes_its_observati
 	assert_eq(payload.custody[0].holder_realm_label, repo.realm_label(third))
 	assert_eq(BattlePresentation.prisoner_view(repo, state, player).batches[0].holder_code, "away")
 	var frozen := StateRecord.save_list(payload.custody)
-	PrisonerBatch.edit_of(state, state.prisoner_batches.keys()[0]).holder_code = "home"
+	PrisonerBatch.edit_of(state, state.prisoner_batches[0].id).holder_code = "home"
 	state.day += 1
 	assert_eq(StateRecord.save_list(_terminal_payload(54).custody), frozen, "B's terminal custody cannot reread a later transfer")
 	assert_eq(BattlePresentation.prisoner_view(repo, state, player).batches[0].holder_code, "away")
@@ -245,12 +245,12 @@ func test_remote_fulfillment_is_hidden_until_its_receipt_arrives() -> void:
 	_capture()
 	BattleReport.snapshot(repo, state, 53)
 	var payload := KingReport.new()
-	payload.details = BattleReport.for_realm(repo, state.battle_records["53"], player)
+	payload.details = BattleReport.for_realm(repo, BattleRecord.find(state, 53), player)
 	payload.custody = BattlePresentation.custody_observations(repo, state, player, 53)
 	payload.battle_id = 53
 	payload.day = state.absolute_day()
 	BattleEvents.receive_report(state, payload)
-	var batch: PrisonerBatch = state.prisoner_batches.values()[0]
+	var batch: PrisonerBatch = state.prisoner_batches[0]
 	var request := {"id":"receipt-gate","kind":"release","money":0,
 		"batches":[{"batch_id":batch.id,"count":10,"wounded_count":0}],
 		"parties":{"proposer":player,"payer":""},"terms":{},"reason":"Agreed civilian release"}

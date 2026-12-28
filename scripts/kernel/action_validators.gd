@@ -154,7 +154,7 @@ static func validate_army_task(data: DataRepository, req: ActionRequest, state: 
 		for key: Variant in req.params:
 			if not key in ["request_id", "task_id"]:
 				return bad
-		var task := ArmyTasks.task_of(state, task_id)
+		var task := ArmyTask.find(state, task_id)
 		if task == null:
 			return Msg.make("order.refused.task_no_task")
 		codes = task.live_units()
@@ -177,7 +177,7 @@ static func validate_army_task(data: DataRepository, req: ActionRequest, state: 
 			return shown.error
 		codes = (raw["unit_codes"] as Array).duplicate()
 		if task_id != "":
-			var task := ArmyTasks.task_of(state, task_id)
+			var task := ArmyTask.find(state, task_id)
 			var sorted := codes.duplicate()
 			sorted.sort()
 			if task == null:
@@ -274,7 +274,7 @@ static func battle_warrant(req: ActionRequest, state: GameState) -> BattleOrder.
 
 
 static func battle_replay(req: ActionRequest, state: GameState) -> OrderOutcome:
-	var order: BattleOrder = state.battle_orders.get(String(req.params.get("request_id", "")))
+	var order := BattleOrder.find(state, String(req.params.get("request_id", "")))
 	if order == null:
 		return null
 	if req.target != "" or order.request.params != req.params:

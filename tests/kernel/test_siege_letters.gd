@@ -111,10 +111,14 @@ func test_a_storm_thrown_back_says_what_it_cost() -> void:
 	record.personnel.att.dead = 120
 	record.personnel.att.wounded = 80
 	record.personnel.att.captured = 9
-	siege.state.battle_records["7"] = record
+	siege.state.battle_records.append(record)
 	SiegeLetters.route(siege.repo, siege.state, [_event("repulsed", {"ladders": false})])
 	assert_eq(_lines(_letters()[-1]).slice(0, 2), ["letter.siege.repulsed", "letter.siege.storm_cost"])
 	assert_eq((_letters()[-1].facts[1] as Missive.Fact).told()["params"], {"dead": 120, "wounded": 80, "captured": 9})
+	SiegeLetters.route(siege.repo, siege.state, [_event("storm_off", {"fought": true})])
+	assert_eq(_lines(_letters()[-1]).slice(0, 2), ["letter.siege.storm_broken_off", "letter.siege.storm_cost"])
+	SiegeLetters.route(siege.repo, siege.state, [_event("storm_off", {"fought": false})])
+	assert_eq(_lines(_letters()[-1]).slice(0, 2), ["letter.siege.storm_off", "letter.siege.strength"])
 
 
 func test_each_end_has_its_own_words() -> void:

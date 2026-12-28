@@ -230,8 +230,8 @@ func test_what_is_mastered_says_so() -> void:
 	var r: GameRoot = await __court(0, __bound("chivalry"))
 	session.run(&"try_execute", [ActionRequest.make(Learnings.ORDER, {"learning": "knights_oath"})])
 	session.fixture(func(s: GameState) -> void:
-		var days := session.kernel.data.learnings["knights_oath"].days
-		s.learning[Learning.key_of("chivalry", 1)] = Learning.new("knights_oath", s.absolute_day() - days, days))
+		var rule := session.kernel.data.learnings["knights_oath"]
+		s.learning = [Learning.of(rule, s.absolute_day() - rule.days)] as Array[Learning])
 	var page := await __open(r)
 	assert_eq(__stands(page, "chivalry")[2], LearningSheet.Stand.MASTERED)
 	assert_string_contains(page.foot_text(), "Your realm has mastered the Knights' Oath.")

@@ -74,7 +74,7 @@ static func __cohorts(repo: DataRepository, state: GameState, out: Array[String]
 
 static func __rosters(repo: DataRepository, state: GameState, out: Array[String]) -> void:
 	var assembling := {}
-	for project: RecruitmentProject in state.recruitment_projects.values():
+	for project in state.recruitment_projects:
 		if project.is_open():
 			for code in project.units():
 				assembling[code] = true
@@ -101,8 +101,8 @@ static func __rosters(repo: DataRepository, state: GameState, out: Array[String]
 static func __prisoners(repo: DataRepository, state: GameState, out: Array[String]) -> void:
 	var held := {}
 	var named := {}
-	for id: String in state.prisoner_batches:
-		var batch := state.prisoner_batches[id]
+	for batch in state.prisoner_batches:
+		var id := batch.id
 		var count := batch.commoners + batch.nobles
 		__want(out, (count > 0 or not batch.is_held()) and batch.is_held() == (batch.holder_code != ""), "batch %s is %s, with %d people, at '%s'" % [id, batch.disposition, count, batch.holder_code])
 		__want(out, batch.wounded_subset >= 0 and batch.wounded_subset <= count, "batch %s has %d wounded of %d" % [id, batch.wounded_subset, count])
@@ -187,8 +187,8 @@ static func __battles(repo: DataRepository, state: GameState, out: Array[String]
 
 
 static func __orders(_repo: DataRepository, state: GameState, out: Array[String]) -> void:
-	for id: String in state.battle_orders:
-		var order: BattleOrder = state.battle_orders[id]
+	for order in state.battle_orders:
+		var id := order.request.id
 		__want(out, order.reserved_gold >= 0 and (order.status == BattleOrder.PENDING or order.reserved_gold == 0),
 			"warrant %s is %s and keeps %d gold" % [id, order.status, order.reserved_gold])
 		if order.status == BattleOrder.PENDING:
@@ -197,9 +197,9 @@ static func __orders(_repo: DataRepository, state: GameState, out: Array[String]
 		var tasks: UnitTasks = state.unit_tasks[unit]
 		__want(out, tasks.current_id == "" or tasks.current() != null, "%s has the unknown task %s" % [unit, tasks.current_id])
 		__want(out, state.army_roster.has(unit) or __is_militia(unit), "a task of %s, which is no unit" % unit)   # the receipts outlive a militia
-	for id: String in state.army_tasks:
-		for unit: String in (state.army_tasks[id] as ArmyTask).units:
-			__want(out, state.army_roster.has(unit), "task %s is of %s, which is no unit" % [id, unit])
+	for task in state.army_tasks:
+		for unit in task.units:
+			__want(out, state.army_roster.has(unit), "task %s is of %s, which is no unit" % [task.id, unit])
 
 
 ## A unit may keep the seat of a town that fell this day: the next march clears it (ArmyGround.reconcile).
@@ -254,8 +254,9 @@ static func __revolt(repo: DataRepository, state: GameState, out: Array[String])
 
 static func __groups(repo: DataRepository, state: GameState, out: Array[String]) -> void:
 	var member_of := {}
-	for id: String in state.army_groups:
-		var members := state.army_groups[id].members
+	for group in state.army_groups:
+		var id := group.id
+		var members := group.members
 		__want(out, members.size() >= int(repo.bal("army_group_min_members")), "army %s has %d members" % [id, members.size()])
 		for code in members:
 			__want(out, state.regiments.has(code) and not member_of.has(code), "%s is in the armies %s and %s" % [code, member_of.get(code, "(none)"), id])

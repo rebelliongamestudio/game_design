@@ -21,7 +21,7 @@ func before_each() -> void:
 
 
 func _phase(task: ArmyTask, code: String) -> String:
-	return siege.state.army_tasks[task.id].units[code].phase
+	return ArmyTask.find(siege.state, task.id).units[code].phase
 
 
 func test_only_a_known_town_of_a_realm_at_war_can_be_besieged() -> void:
@@ -84,7 +84,7 @@ func test_a_regiment_halted_behind_a_camp_on_the_road_camps_with_the_others() ->
 	assert_true(CampSlots.is_clear(repo, ArmyGround.held_taken(repo, siege.state, far), at,
 		CampSlots.unit_radius(repo, Units.row(repo, far, siege.state))), "clear of everybody")
 	siege.day()
-	assert_eq(_phase(siege.state.army_tasks.values().back(), far), ArmyTask.Member.BESIEGING)
+	assert_eq(_phase(siege.state.army_tasks.back(), far), ArmyTask.Member.BESIEGING)
 
 
 func test_a_save_in_the_middle_plays_on_alike() -> void:
@@ -126,7 +126,7 @@ func test_a_newer_order_takes_a_regiment_out_of_the_siege() -> void:
 	assert_eq(siege.give(ActionRequest.make("ARMY_MARCH", {"regiment": near, "x": on_map.x, "y": on_map.y})), Msg.ok())
 	siege.day()
 	assert_eq(siege.record().units, [far])
-	assert_eq(siege.state.army_tasks[task.id].units[near].status, ArmyTask.Member.CANCELLED)
+	assert_eq(ArmyTask.find(siege.state, task.id).units[near].status, ArmyTask.Member.CANCELLED)
 	for _i: int in 3:
 		siege.day()
 	assert_eq(Vector2i(siege.state.regiments[near].dest_x_m, siege.state.regiments[near].dest_y_m), away, "and it is not called back")
@@ -249,12 +249,12 @@ func test_the_order_finds_a_regiment_that_leaves_a_battle() -> void:
 	var task := siege.besiege([near])
 	Regiment.edit_of(siege.state, near).tie.disengaging = 1
 	ArmyTasks.step_day(repo, siege.state)
-	assert_eq(Msg.key_of(siege.state.army_tasks[task.id].units[near].reason), "army.task.siege_travelling")
+	assert_eq(Msg.key_of(ArmyTask.find(siege.state, task.id).units[near].reason), "army.task.siege_travelling")
 	assert_ne(siege.state.regiments[near].order, ArmySystem.ORDER_MARCH, "it does not march yet")
 	Regiment.edit_of(siege.state, near).tie.unset("disengaging")
 	siege.until_open()
-	assert_eq(_phase(siege.state.army_tasks[task.id], near), ArmyTask.Member.BESIEGING)
-	for line in siege.state.army_tasks[task.id].history:
+	assert_eq(_phase(ArmyTask.find(siege.state, task.id), near), ArmyTask.Member.BESIEGING)
+	for line in ArmyTask.find(siege.state, task.id).history:
 		assert_false(Msg.is_blank(line.reason), "every line of its history says something: " + line.status)
 
 

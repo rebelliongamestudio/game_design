@@ -92,7 +92,7 @@ func test_paid_assembling_reservations_partition_without_receipt_or_gear_replay(
 	project.quote.gold = 99
 	project.cohort_ids = ["paid"]
 	var paid := [project.request.to_dict(), project.quote.to_dict()]
-	state.recruitment_projects["paid"] = project
+	state.recruitment_projects.append(project)
 	assert_eq(_reconcile().status, Progress.COMPLETE)
 	var children := _children()
 	if children.size() != 2: return
@@ -102,7 +102,7 @@ func test_paid_assembling_reservations_partition_without_receipt_or_gear_replay(
 			var cohort: MilitaryCohort = state.military_cohorts[id]
 			totals[i] += int(cohort.fit) + int(cohort.wounded)
 	assert_eq(totals, [501, 500])
-	project = state.recruitment_projects["paid"]
+	project = RecruitmentProject.find(state, "paid")
 	assert_eq(project.unit_codes, children)
 	assert_eq([project.request.to_dict(), project.quote.to_dict()], paid)
 	var gear := 0

@@ -412,6 +412,9 @@ msgstr "久战不决，攻方退去"
 msgid "army.warrant.end.emptied"
 msgstr "已无人可战"
 
+msgid "army.warrant.end.no_food"
+msgstr "攻城一方断粮"
+
 msgid "army.warrant.end.rout_attacker"
 msgstr "攻方溃败"
 
@@ -726,6 +729,9 @@ msgstr[0] "{n} 人好感各 {delta_signed}"
 
 msgid "battle.moved.prestige"
 msgstr "{character}威望 {delta_signed}"
+
+msgid "battle.name.again"
+msgstr "{place}（第{nth}次）"
 
 msgid "battle.outcome.attacker_checked"
 msgstr "攻方受阻"
@@ -19226,6 +19232,9 @@ msgstr "{Host_name}：{mode_name}。"
 msgid "dev.host.moves_on"
 msgstr "最早{date}从该城继续进军。"
 
+msgid "dev.host.no_food"
+msgstr "无法强攻：没有进攻所需的军粮。"
+
 msgid "dev.host.no_way_in"
 msgstr "还不能强攻：城墙没有缺口，也没有云梯。"
 
@@ -20235,6 +20244,9 @@ msgstr "{place}之战在第 {rounds} 天结束：{raider_realm}的大军占据�
 
 msgid "letter.battle.battle_end_lost_rebels"
 msgstr "{place}之战在第 {rounds} 天结束：叛军占据了战场，我军被击退。"
+
+msgid "letter.battle.battle_end_no_food"
+msgstr "{place}之战在第 {rounds} 天中止：攻城一方断粮，无力再战。"
 
 msgid "letter.battle.battle_end_none"
 msgstr "{place}之战在第 {rounds} 天结束：再没有人站着去争夺战场。"
@@ -21367,6 +21379,9 @@ msgstr "陛下，这件事要您拿主意：{matter}"
 msgid "letter.report.needs_too"
 msgstr "还有一件：{matter}"
 
+msgid "letter.siege.awaits_food"
+msgstr "城防已有可乘之处，但部队没有军粮，无法强攻。须等补给送到。"
+
 msgid "letter.siege.awaits_order"
 msgstr "我军随时可以强攻，静候您的命令。"
 
@@ -21457,11 +21472,17 @@ msgstr "对{town}的强攻被击退，云梯尽失。要重新造好才能再次
 msgid "letter.siege.sacked"
 msgstr "士兵洗劫了城镇：价值 {goods} 的物资归入您的军需储备。"
 
+msgid "letter.siege.storm_broken_off"
+msgstr "强攻{town}的部队断粮，无力再战，我已下令收兵。补给送到后，请您重新下令。"
+
 msgid "letter.siege.storm_cost"
 msgstr "此战我军阵亡 {dead} 人，负伤 {wounded} 人，被俘 {captured} 人。"
 
 msgid "letter.siege.storm_goes_in"
 msgstr "强攻的命令已下，部队即将出击。"
+
+msgid "letter.siege.storm_off"
+msgstr "部队断粮，无力强攻{town}，我已取消这次强攻。补给送到后，请您重新下令。"
 
 msgid "letter.siege.strength"
 msgstr "城下我军能战者 {men} 人。"
@@ -23594,6 +23615,9 @@ msgstr "{town}城墙完好，又没有云梯，眼下无法强攻。"
 msgid "order.refused.siege_none"
 msgstr "{town}城下没有我们的军队。"
 
+msgid "order.refused.siege_storm_no_food"
+msgstr "{town}城下的部队没有军粮，无法强攻。须先把补给送到。"
+
 msgid "order.refused.siege_storm_ordered"
 msgstr "强攻{town}的命令已经下达。"
 
@@ -25223,9 +25247,6 @@ msgstr "议会无法照办：{why}"
 
 msgid "ui.court.no_answer"
 msgstr "没有回音。解读你话语的 AI 模型连不上，所以什么命令也没有下达。请再试一次，或用按钮下令。"
-
-msgid "ui.court.no_model"
-msgstr "没有 AI 模型密钥，无人能读"
 
 msgid "ui.court.prompt_cap"
 msgstr "本月议会不再听取命令。"
@@ -27088,6 +27109,9 @@ msgstr "关闭"
 
 msgid "ui.scene.screens.missive_screen.frame.col.head.title.text"
 msgstr "信函"
+
+msgid "ui.scene.screens.pause_menu.panel.col.keynote.text"
+msgstr "有了 AI 模型密钥，你可以用自己的话向群臣下令。没有它，游戏也是完整的。"
 
 msgid "ui.scene.screens.pause_menu.panel.col.loadgame.text"
 msgstr "读取存档"

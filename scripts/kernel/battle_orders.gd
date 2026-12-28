@@ -105,7 +105,7 @@ static func preview(repo: DataRepository, state: GameState, request: BattleOrder
 
 
 static func issue(repo: DataRepository, state: GameState, request: BattleOrder.Request) -> Issued:
-	var old: BattleOrder = state.battle_orders.get(request.id)
+	var old := BattleOrder.find(state, request.id)
 	if old != null:
 		var was := old.request.to_dict()
 		if old.merge_remap != null:   # a merge moved the side; the courier's retry still names the original
@@ -121,13 +121,13 @@ static func issue(repo: DataRepository, state: GameState, request: BattleOrder.R
 	order.targets = Battle.by_id(state, request.battle_id).side(request.side).codes()
 	for code: String in order.targets:
 		order.target_counts[code] = MilitaryRoster.living(state, code)
-	state.battle_orders[request.id] = order
+	state.battle_orders.append(order)
 	return Issued.new(order)
 
 
 ## A warrant still on its way lapses for `reason`. The warrant `id` as it now stands, null for none.
 static func invalidate(_repo: DataRepository, state: GameState, id: String, reason: Variant) -> BattleOrder:
-	var order: BattleOrder = state.battle_orders.get(id)
+	var order := BattleOrder.find(state, id)
 	if order == null or order.status != BattleOrder.PENDING:
 		return order
 	order = BattleOrder.edit_of(state, id)
@@ -136,14 +136,14 @@ static func invalidate(_repo: DataRepository, state: GameState, id: String, reas
 
 
 static func end_battle(repo: DataRepository, state: GameState, battle_id: int, reason: Variant) -> void:
-	for id: String in state.battle_orders:
-		if (state.battle_orders[id] as BattleOrder).is_of(state, battle_id):
-			invalidate(repo, state, id, reason)
+	for order in state.battle_orders:
+		if order.is_of(state, battle_id):
+			invalidate(repo, state, order.request.id, reason)
 
 ## The warrant `id` reaches the field: it is carried out, refused or found void. The warrant as it
 ## then stands, null for none.
 static func deliver(repo: DataRepository, state: GameState, id: String) -> BattleOrder:
-	var order: BattleOrder = state.battle_orders.get(id)
+	var order := BattleOrder.find(state, id)
 	if order == null or order.status != BattleOrder.PENDING:
 		return order
 	var request := order.request

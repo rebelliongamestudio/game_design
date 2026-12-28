@@ -108,7 +108,7 @@ func _new_part(field: String) -> StateRecord:
 # --- Writing ---------------------------------------------------------------------
 
 ## The record to write in place of this one: itself, or a clone when it is shared. Its holder
-## stores the answer; edit and edit_at do that for a table and a list.
+## stores the answer; edit does that for a table, edit_in and edit_at for a list.
 func to_write() -> StateRecord:
 	return clone() if __shared else self
 
@@ -117,6 +117,11 @@ static func edit(table: Dictionary, key: Variant) -> StateRecord:
 	var record: StateRecord = (table[key] as StateRecord).to_write()
 	table[key] = record
 	return record
+
+
+## The same for `record`, one that `list` holds.
+static func edit_in(list: Array, record: StateRecord) -> StateRecord:
+	return edit_at(list, list.find(record)) if record != null else null
 
 
 static func edit_at(list: Array, i: int) -> StateRecord:
@@ -282,6 +287,15 @@ static func load_list(saved: Array, list: Array) -> void:
 	var of: Script = list.get_typed_script()
 	for d: Dictionary in saved:
 		list.append(__loaded(of.new(), d))
+
+
+## The same from the table a save before version 14 has in the list's place: each row under its id, which
+## goes into `id_field` where the row did not carry it itself.
+static func load_list_or_table(saved: Variant, list: Array, id_field := "") -> void:
+	if saved is Dictionary:
+		saved = (saved as Dictionary).keys().map(func(id: String) -> Dictionary:
+			return saved[id] if id_field == "" else (saved[id] as Dictionary).merged({id_field: id}))
+	load_list(saved, list)
 
 
 ## Points as the save has them: [[x, y], …] whole numbers.

@@ -34,7 +34,7 @@ static func offer(repo: DataRepository, state: GameState, battle_id: int) -> Off
 		var result := choose(repo, state, event.token, choice)
 		if result.status != DecisionReply.ACCEPTED:
 			return Offer.new(Progress.NONE)
-		event = state.battle_events[event.token]
+		event = BattleEvent.find(state, event.token)
 	if event.selected == "":
 		return Offer.new(Progress.BLOCKED, event.to_dict())
 	var told := Offer.new()
@@ -48,24 +48,24 @@ static func _offer_record(repo: DataRepository, state: GameState, battle_id: int
 	if battle == null:
 		return null
 	# A local unresolved offer survives a new day and the king's departure.
-	for saved: BattleEvent in state.battle_events.values():
+	for saved in state.battle_events:
 		if saved.battle_id == battle_id and saved.event_id != "" and saved.selected == "":
 			return saved
 	var token := "battle-event:%d:%d" % [battle_id, state.absolute_day()]
 	# a merged-in battle's offer for today (BattleMerge re-pointed it here) is today's check
-	for saved: BattleEvent in state.battle_events.values():
+	for saved in state.battle_events:
 		if saved.battle_id == battle_id and saved.day == state.absolute_day() and saved.token != token:
 			return saved if saved.event_id != "" else null
-	if state.battle_events.has(token):
-		var saved := state.battle_events[token]
-		return saved if saved.event_id != "" else null
+	var checked := BattleEvent.find(state, token)
+	if checked != null:
+		return checked if checked.event_id != "" else null
 	var record := BattleEvent.new()
 	record.token = token
 	record.kind = BattleEvent.KIND
 	record.battle_id = battle_id
 	record.day = state.absolute_day()
 	record.of_round = battle.rounds
-	state.battle_events[token] = record
+	state.battle_events.append(record)
 	var check := Battle.Check.new()
 	check.token = token
 	battle.happenings.event_checks[str(state.absolute_day())] = check
@@ -79,7 +79,7 @@ static func _offer_record(repo: DataRepository, state: GameState, battle_id: int
 		if rule.phase == BattleEventRule.SIEGE:
 			continue
 		var cooling := false
-		for previous: BattleEvent in state.battle_events.values():
+		for previous in state.battle_events:
 			if previous.battle_id == battle_id and previous.event_id == id \
 					and state.absolute_day() - previous.day < rule.cooldown_days:
 				cooling = true
@@ -131,7 +131,7 @@ static func _offer_record(repo: DataRepository, state: GameState, battle_id: int
 ## may not have one draws nothing.
 static func __due(repo: DataRepository, state: GameState, battle: Battle) -> bool:
 	var had := 0
-	for event: BattleEvent in state.battle_events.values():
+	for event in state.battle_events:
 		if event.battle_id != battle.id or event.event_id == "":
 			continue
 		had += 1
@@ -214,15 +214,16 @@ static func __choice(repo: DataRepository, event_id: String, choice: String) -> 
 
 
 static func choose(repo: DataRepository, state: GameState, token: String, choice: String) -> Reply:
-	if not state.battle_events.has(token) or state.battle_events[token].event_id == "":
+	var offered := BattleEvent.find(state, token)
+	if offered == null or offered.event_id == "":
 		return Reply.new(DecisionReply.STALE)
-	if state.battle_events[token].selected != "":
+	if offered.selected != "":
 		var again := Reply.new(DecisionReply.DUPLICATE)
-		var had := state.battle_events[token].receipt
+		var had := offered.receipt
 		again.receipt = had.clone() as BattleEvent.Receipt if had != null else null
 		return again
 	var legal := false
-	for option in choices_for(repo, state, state.battle_events[token]):
+	for option in choices_for(repo, state, offered):
 		if option.id == choice:
 			if not option.legal:
 				return Reply.new(DecisionReply.INVALID, option.reason)
@@ -467,5 +468,5 @@ static func receive_report(state: GameState, payload: KingReport) -> void:
 	received.keep("received_day")
 	King.edit_of(state).battle_reports.append(received)
 	for token in payload.event_tokens:
-		if state.battle_events.has(token):
+		if BattleEvent.find(state, token) != null:
 			BattleEvent.edit_of(state, token).received_day = state.absolute_day()

@@ -90,7 +90,7 @@ func give(request: ActionRequest) -> Dictionary:
 ## The task by which `codes` besiege the town.
 func besiege(codes: Array) -> ArmyTask:
 	give(order(town, codes))
-	return state.army_tasks[state.army_tasks.keys().back()]
+	return ArmyTask.find(state, state.army_tasks.back().id)
 
 
 func day() -> void:
