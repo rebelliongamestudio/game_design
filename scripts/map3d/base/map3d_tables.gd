@@ -21,7 +21,8 @@ var animation: Dictionary[String, Array] = {}
 var arm_gaits: Dictionary[String, ArmGait] = {}
 ## In the table's order (Map3DLayerTrees).
 var tree_species: Array[TreeSpecies] = []
-## data/screens/map3d/map3d_bake.csv as key -> number: the 3D build's own tuning. The bake
+## data/screens/map3d/map3d_bake.csv as key -> number: the 3D build's own tuning (its colours are
+## the bake's alone). The bake
 ## (tools/map3d/bake_world.py) reads this file; the runtime reads
 ## it too for the settlements' house clusters, so the two can never disagree
 ## about where a cluster ends.
@@ -77,7 +78,8 @@ func __read() -> bool:
 		and __lines("map3d_tree_species", func(line: CsvLine) -> void:
 			tree_species.append(TreeSpecies.of(line))) \
 		and __lines("map3d_bake", func(line: CsvLine) -> void:
-			bake[line.text("key")] = line.number("value"))
+			if line.text("value").is_valid_float():
+				bake[line.text("key")] = line.number("value"))
 
 
 static func __lines(table: String, build: Callable) -> bool:
