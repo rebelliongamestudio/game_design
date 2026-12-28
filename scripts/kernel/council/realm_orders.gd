@@ -8,6 +8,7 @@ extends RefCounted
 
 const DRILL := "LEVY_RAISE"
 const WORKS := "BUILD_ECONOMIC"
+const GRANARY := "granary"  ## the manor building (manor_buildings.csv)
 const WHISPERS := "SPY_MISSION"
 
 
@@ -23,14 +24,10 @@ static func drill_hint(repo: DataRepository) -> Dictionary:
 		"most": int(repo.bal("drill_training_most")), "unrest": int(repo.bal("drill_unrest"))})
 
 
-## The public works as the card of `province` offers them: a granary for the whole realm, and the
-## province's road while it has none and the crown holds manors there that it would help.
+## What the crown can have built in `province`, as its card offers it: a granary on a manor of its own there,
+## and the province's road while it has none and the crown holds manors there that it would help.
 static func works(repo: DataRepository, state: GameState, province: String) -> Array[OrderOffer]:
-	var gold := gold_of(repo, WORKS)
-	var granary := OrderOffer.make(WORKS, {"project": "granary"},
-		Msg.make("card.order.granary_full", {"gold": gold, "goods": int(repo.bal("granary_civil_gain"))}))
-	granary.short = Msg.make("card.order.granary", {"gold": gold})
-	var out: Array[OrderOffer] = [granary]
+	var out: Array[OrderOffer] = [granary(repo, state, province)]
 	var gain := ProvinceRoads.gain_of(repo, state, province)
 	if gain > 0 and not ProvinceRoads.stands(state, province):
 		var price := Msg.grouped(ProvinceRoads.price_of(repo, state, province))
@@ -39,6 +36,21 @@ static func works(repo: DataRepository, state: GameState, province: String) -> A
 		road.short = Msg.make("card.order.road", {"price": price})
 		out.append(road)
 	return out
+
+
+## The manor building `granary` begun on the crown's best manor for it, in `province` alone when one is named, at the
+## building's own price and days. Where no manor can take one the request names none, and is refused with the reason.
+static func granary(repo: DataRepository, state: GameState, province := "") -> OrderOffer:
+	var rule := repo.manor_buildings[GRANARY]
+	var short := Msg.make("card.order.granary", {"civil": rule.civil_cost})
+	var site := ManorBuildings.first_site(repo, state, GRANARY, province)
+	if site < 0:
+		return OrderOffer.make("MANOR_BUILD", {"building": GRANARY, "province": province}, short)
+	var offer := OrderOffer.make("MANOR_BUILD", {"building": GRANARY, "manor": MapManors.code_of(repo, site)},
+		Msg.make("card.order.granary_full", {"manor": site, "civil": rule.civil_cost, "days": rule.build_days,
+			"pct": roundi(rule.yields.output * 100.0), "goods": int(rule.yields.grain)}))
+	offer.short = short
+	return offer
 
 
 ## The Spymaster's people sent among the talk of the taverns.

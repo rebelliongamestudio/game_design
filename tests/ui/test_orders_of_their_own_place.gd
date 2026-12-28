@@ -78,6 +78,9 @@ func __place_of(req: ActionRequest) -> String:
 		RealmOrders.WORKS:
 			if MapCards.province_card(data, state, String(req.params.get("province", __home()))).actions.any(same):
 				return "the province's card"
+		"MANOR_BUILD":
+			if MapCards.province_card(data, state, __home()).actions.any(same):
+				return "the province's card"
 		RealmOrders.DRILL:
 			return "the army's menu" if same.call(RealmOrders.drill(data, state)) else ""
 		RealmOrders.WHISPERS:
@@ -186,22 +189,43 @@ func __works(panel: MapDetailPanel, project: String) -> Button:
 	return panel.actions_box().get_node_or_null("BUILD_ECONOMIC_" + project)
 
 
-func test_a_granary_is_built_from_the_provinces_card() -> void:
+func __granary(panel: MapDetailPanel) -> Button:
+	return panel.actions_box().get_node_or_null("MANOR_BUILD_" + RealmOrders.GRANARY)
+
+
+## The order begins the manor building of that name, which the manor's own card then shows.
+func test_a_granary_is_begun_from_the_provinces_card() -> void:
 	var panel := MapDetailPanel.create()
 	add_child_autofree(panel)
 	panel.show_province(__home())
-	var granary := __works(panel, "granary")
-	assert_string_contains(granary.text.to_upper(), "GRANARY — 60 GOLD")
-	assert_string_contains(granary.tooltip_text, "The crown's stores gain 60 civil goods")
+	var site := ManorBuildings.first_site(__data(), __state(), RealmOrders.GRANARY)
+	var granary := __granary(panel)
+	assert_string_contains(granary.text.to_upper(), "GRANARY — 100 OF YOUR CIVIL GOODS")
+	assert_string_contains(granary.tooltip_text, MapManors.label_of(__data(), site))
 	assert_false(granary.disabled)
 	var before: Dictionary = __state().metrics.duplicate()
 	granary.pressed.emit()
 	await wait_process_frames(2)
-	assert_eq(__state().metrics["treasury"], before["treasury"] - 60.0)
-	assert_eq(__state().metrics["grain"], before["grain"] + 60.0)
+	assert_eq(__state().metrics["lord_civil"], before["lord_civil"] - 100.0)
+	assert_eq(__state().metrics["grain"], before["grain"], "nothing is given at once")
 	assert_eq(__news.size(), 1)
-	assert_true(__works(panel, "granary").disabled, "the card is drawn again")
-	assert_string_contains(__works(panel, "granary").tooltip_text, "Too soon")
+	assert_true(ManorBuildings.is_building(__state(), site, RealmOrders.GRANARY))
+	var card := MapCards.manor_card(__data(), __state(), site)
+	assert_false(card.actions.any(func(o: OrderOffer) -> bool:
+		return o.request.action_code == "MANOR_BUILD" and o.request.params["building"] == RealmOrders.GRANARY), "it is begun there")
+
+
+## In a province where the king has no land for one the button stands grey, with the reason.
+func test_a_granary_that_no_manor_can_take_says_why() -> void:
+	var panel := MapDetailPanel.create()
+	add_child_autofree(panel)
+	var player := __data().resolve_realm("player_realm")
+	for code: String in __data().provinces:
+		if code != __home() and MapOwnership.owner_of(__data(), __state(), code) == player:
+			panel.show_province(code)
+			assert_true(__granary(panel).disabled)
+			assert_string_contains(__granary(panel).tooltip_text, "No manor of yours in %s can take a" % __data().provinces[code].label)
+			return
 
 
 func test_a_road_is_built_from_the_card_of_its_province() -> void:

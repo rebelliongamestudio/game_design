@@ -210,10 +210,10 @@ func test_another_order_or_another_card_forgets_the_first_press() -> void:
 
 func test_an_order_that_takes_little_goes_at_once() -> void:
 	panel.show_province(MapManors.home_province(session.kernel.data, __state()))
-	var gold := float(__state().metrics["treasury"])
-	__order("BUILD_ECONOMIC_granary").pressed.emit()
+	var goods := float(__state().metrics["lord_civil"])
+	__order("MANOR_BUILD_granary").pressed.emit()
 	await wait_process_frames(2)
-	assert_eq(float(__state().metrics["treasury"]), gold - 60.0)
+	assert_eq(float(__state().metrics["lord_civil"]), goods - 100.0)
 
 
 func __mouse(down: bool) -> void:

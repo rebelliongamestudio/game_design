@@ -70,7 +70,7 @@ The important architectural point: **the kernel decides who speaks and what they
 
 An answer that is already the law, or that the crown cannot give or pay for, is left out and the next takes its place.
 
-**A purchase is called dear before it is paid.** The Chancellor says that the factor's share makes it the dear way, how much comes into the stores and how far that still leaves them from the line they are weighed by; the price stands under the answer. The Steward's granary is offered for what the order does: so many goods, once (`granary_civil_gain`).
+**A purchase is called dear before it is paid.** The Chancellor says that the factor's share makes it the dear way, how much comes into the stores and how far that still leaves them from the line they are weighed by; the price stands under the answer. The Steward's granary is the manor building of that name ([MANOR_SYSTEM.md](MANOR_SYSTEM.md) §7), begun on the crown's best manor for it: the Steward names the manor, the goods and days it takes, what it brings a month and to whose stores, and, until the prologue's harvest is counted, what it adds there.
 
 **No advice stands two months running.** An order proposed rests for `advice_rest_months` (`council/balance.csv`), taken or not; `GameState.advice` keeps when each was last proposed. The trouble itself is still spoken of every month it lasts. An advice the king has taken is not offered to him again on the same day (`Session.advice_taken_today`).
 
@@ -131,7 +131,7 @@ A minister's button is never the only way to an order: what he proposes can be g
 | A faction's demand granted, or a member bought away | the faction's page, and the letter about it |
 | Walling a town (`TOWN_WALL`) | the card of an open town of the realm |
 | Drilling the army (`LEVY_RAISE`) | the menu of any land regiment of the realm; all who take the king's orders drill (`GAME_RULES.md`, "Drill") |
-| A granary (`BUILD_ECONOMIC`) | the card of any province of the realm; it fills the stores of the whole realm |
+| A granary (`MANOR_BUILD`) | the manor's own card, and the card of its province, which picks the manor |
 | A road (`BUILD_ECONOMIC`) | the card of the province it is built in (`MANOR_SYSTEM.md`, "A province's road") |
 | The Spymaster's whisperers (`SPY_MISSION`) | his own page |
 | Filling a seat (`RECRUIT_COURTIER`) | the empty chair in the council's row by the seal, shown from the first month in which anybody can be asked to it |

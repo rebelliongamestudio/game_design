@@ -133,6 +133,7 @@ const RETIRED: Dictionary[String, String] = {
 	"letter.label.province_strategic": "a line of the Steward's report, now one line a province",
 	"letter.label.province_tax": "a line of the Steward's report, now one line a province",
 	"letter.title.conduct": "the title of the Marshal's letters on deserters and plunder that names nobody",
+	"outcome.build.granary": "what that granary gave, as an older save's month report holds it",
 }
 ## The domains a key literal starts with.
 const DOMAINS := "(?:dev|chronicle|revolt|territory|ui|order|outcome|prisoner|siege|army|battle|news|sighting|supply|intel|diplomacy|hazard|campaign|conduct|law|courier|court|words|war|goods|legacy|manor|opinion|attribute|ideology|card|world|model|development|record|calendar|ledger|letter|story|map|house|realm|loan|faction)"
