@@ -101,13 +101,14 @@ func route() -> PackedVector2Array:
 	return out
 
 
-## Today's wagons for `host`: the town's stores first, then the depot, each as far as its road is open. A cut begun or ended is noted
-## on its mind.
-static func deliver_day(repo: DataRepository, state: GameState, host: String, foes: SupplyLines.Foes) -> void:
+## Today's wagons for `host`: the town's stores first, then the depot, each as far as its road is open. A cut begun or
+## ended is noted on its mind. The columns that were brought their day's whole ration, code -> true.
+static func deliver_day(repo: DataRepository, state: GameState, host: String, foes: SupplyLines.Foes) -> Dictionary[String, bool]:
+	var fed: Dictionary[String, bool] = {}
 	var road := of(repo, state, host, foes)
 	__note_cut(repo, state, host, road)
 	if road == null:
-		return
+		return fed
 	var columns := __within_reach(repo, state, host, road.lead)
 	var wants: Array = columns.map(func(code: String) -> int: return __wants(repo, state, code))
 	var need: int = wants.reduce(func(sum: int, units: int) -> int: return sum + units, 0)
@@ -127,6 +128,10 @@ static func deliver_day(repo: DataRepository, state: GameState, host: String, fo
 	for i in columns.size():
 		if int(shares[i]) > 0:
 			Regiment.edit_of(state, columns[i]).supplies += int(shares[i])
+		var ration := ArmyStores.day_bite(ArmyStores.supply_use(repo, Units.row(repo, columns[i], state), state), state.day)
+		if int(shares[i]) >= mini(ration, int(wants[i])):
+			fed[columns[i]] = true
+	return fed
 
 
 # --- inside ----------------------------------------------------------------------

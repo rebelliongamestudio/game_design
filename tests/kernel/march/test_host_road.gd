@@ -105,7 +105,7 @@ func test_an_open_road_feeds_it_and_the_depot_pays_the_loss_on_the_way() -> void
 func test_a_hungry_host_fills_its_trains_again_behind_an_open_road() -> void:
 	for code: String in HostMind.regiments_of(s, main):
 		@warning_ignore("integer_division")
-		Regiment.edit_of(s, code).supplies /= 4
+		Regiment.edit_of(s, code).supplies /= 2   # so much that it does not go hungry (HostHunger)
 	var days := __days_in_hand()
 	for i in 10:
 		__day()

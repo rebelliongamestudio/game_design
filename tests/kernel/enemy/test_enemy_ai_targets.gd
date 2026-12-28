@@ -246,13 +246,13 @@ func test_candidates_are_the_players_within_reach() -> void:
 	assert_gt(towns, 0, "towns are candidates too")
 
 
-## A host never chooses what it cannot reach on what it carries: a candidate
+## A foray, which no road feeds, never chooses what it cannot reach on what it carries: a candidate
 ## more march days away than its hungriest column's days in hand less
 ## ai_retreat_supply_days and ai_supply_margin_days is none (it would turn
 ## home hungry on the road; the margin covers the meals' whole-unit rounding).
 func test_a_target_beyond_the_hosts_supplies_is_no_candidate() -> void:
-	var s := _field(_appear(_host("main")))
-	var host := _host("main")
+	var s := _field(_appear(_host("raider")))
+	var host := _host("raider")
 	var full := EnemyTargets.candidates(repo, s, host)
 	assert_true(repo.balance.has("ai_supply_margin_days"), "the margin is a balance key")
 	if not repo.balance.has("ai_supply_margin_days"):
@@ -270,17 +270,19 @@ func test_a_target_beyond_the_hosts_supplies_is_no_candidate() -> void:
 	repo.balance["ai_supply_margin_days"] = _balance["ai_supply_margin_days"]
 	for c: Dictionary in full:
 		assert_lte(int(c["distance_days"]), horizon, "%s within the host's supplies" % c["id"])
-	# eight days in hand: only what lies within five days' march
+	# food for the way to the nearest target alone: only what lies no farther
+	var nearest: int = full.map(func(c: Dictionary) -> int: return c["distance_days"]).min()
+	var in_hand := nearest + floor_days
 	for c: String in HostMind.regiments_of(s, host):
 		var use := ArmyStores.supply_use(repo, Units.row(repo, c), s)
 		@warning_ignore("integer_division")
-		Regiment.edit_of(s, c).supplies = (use * 8 + 29) / 30
-	assert_eq(EnemyTargets.supply_reach_days(repo, s, host), 8 - floor_days)
+		Regiment.edit_of(s, c).supplies = (use * in_hand + 29) / 30
+	assert_eq(EnemyTargets.supply_reach_days(repo, s, host), nearest)
 	var short := EnemyTargets.candidates(repo, s, host)
-	assert_gt(short.size(), 0, "the pack has something within five days of the main host")
+	assert_gt(short.size(), 0, "the nearest is within its food")
 	assert_lt(short.size(), full.size(), "and something beyond")
 	for c: Dictionary in short:
-		assert_lte(int(c["distance_days"]), 8 - floor_days, "%s within eight days' supplies" % c["id"])
+		assert_lte(int(c["distance_days"]), nearest, "%s within its food" % c["id"])
 	EnemyAi.think(repo, s, host)
 	var mind: HostMind = s.ai_hosts[host]
 	var picked := false
@@ -499,11 +501,11 @@ func test_engage_threshold() -> void:
 
 
 func test_retreat_on_low_morale_and_on_hunger() -> void:
-	var host := _host("main")
+	var host := _host("raider")
 	var s := _field(_appear(host))
 	assert_eq(EnemyAi.should_retreat(repo, s, host), "", "a fresh host stays")
 	var live := ArmySystem.live_regiments(repo, s, host)
-	var floor_morale := repo.ai_doctrines["main"].retreat_morale
+	var floor_morale := repo.ai_doctrines["raider"].retreat_morale
 	for c: String in live:
 		Regiment.edit_of(s, c).morale = floor_morale
 	assert_eq(EnemyAi.should_retreat(repo, s, host), "", "at the floor it holds")

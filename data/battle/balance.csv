@@ -14,7 +14,7 @@ ai_think_days,3,enemy AI: a host chooses its target again every this many days
 ai_sight_km,40,enemy AI: a host sees the player's regiments and towns only this far
 ai_target_reach_km,150,enemy AI: candidate targets lie within this many km of the host
 ai_target_overlap_permille,1000,"enemy AI: the share of its score, per mille, a target loses when another (non-reserve) host has already chosen it; 1000 is a BAN: it scores 0 and EnemyTargets.rank never takes a target at 0, so two hosts never share one"
-ai_retreat_supply_days,3,enemy AI: a host with fewer days of supply than this retreats
+ai_retreat_supply_days,3,"enemy AI: a foray with fewer days of supply than this goes home; a host that lives off a road goes by host_empty_days"
 ai_supply_margin_days,1,"enemy AI: a host chooses no target more march days away than its days in hand less ai_retreat_supply_days less this margin (EnemyTargets.supply_reach_days): days_in_hand rounds down and the whole-unit daily meals can eat a unit more than the even share, so a target at the bare horizon would turn the host home at the gate"
 host_call_days,2,"enemy AI: a host with a column in a field battle counts on, and calls, its columns within this many days' march of it, breaking camp not counted (EnemyAnswer)"
 host_beaten_permille,333,"enemy AI: a host that loses a battle is beaten and goes home when its columns in it were at least this share, per mille, of its fit men; a smaller loss costs it those columns and nothing more (EnemyAnswer.beaten_by)"
@@ -66,6 +66,10 @@ battle_context_pursuit_permille,1500,Lawful attack pursuit causes this share of 
 battle_context_arm_threshold_permille,500,Fit equipment share needed for ranged or shock context
 battle_retreat_morale_loss,5,One morale loss when a real withdrawal starts
 host_depot_refill_days,20,"the depot at a host's camp (HostDepots): the days of the whole host its realm brings there at each month's end, up to the doctrine's depot_days (ai_doctrines.csv). Under thirty, so a host that stays over the border empties it, open road or not *(tune)*"
+host_forage_days,10,"a hungry host (HostHunger): with fewer days of food than this in hand, all its columns' together, it lives off the land besides *(tune)*"
+host_half_ration_days,5,"a hungry host: with fewer than this it goes on half rations, starts nothing and only defends itself *(tune)*"
+host_half_ration_permille,500,"a hungry host: the part of a day's food it then eats"
+host_empty_days,7,"a hungry host: after so many days on end with less than a day's food it goes home *(tune)*"
 host_ration_reach_m,36000,"the enemy's road (HostRoad): the wagons that come to a host feed its columns within this many metres of the one they come to; a column farther off eats what it carries. As far as from one side of the camps round a town to the other (twice army_spread_reach_m), so that nobody who keeps a town goes without *(tune)*"
 host_set_out_days,30,"the depot at a host's camp (HostDepots): the days of the whole host it must hold before the host sets out from there *(tune)*"
 muster_morale_day,1,"the morale a column of a host that musters in the land (EnemyMuster) regains in a day at its camp, up to army_morale_fed"

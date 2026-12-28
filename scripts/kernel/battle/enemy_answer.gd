@@ -194,8 +194,11 @@ static func __callable(repo: DataRepository, state: GameState, battle: Battle, s
 	return ranked.slice(0, room).map(func(row: Array) -> String: return row[1])
 
 
-## The free columns of `host` that its town does not need.
+## The free columns of `host` that its town does not need. A host on half rations calls nobody up (HostMind.is_weak).
 static func __spared(repo: DataRepository, state: GameState, host: String) -> Array:
+	var hungry := HostMind.of(state, host)
+	if hungry != null and hungry.is_weak():
+		return []
 	var free := ArmySystem.live_regiments(repo, state, host).filter(func(code: String) -> bool:
 		var tie := (state.foes[code] as Regiment).tie
 		return Battle.of(state, code) == null and tie.disengaging == 0 and tie.let_go.is_empty() \

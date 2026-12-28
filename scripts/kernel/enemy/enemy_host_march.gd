@@ -6,7 +6,7 @@ extends RefCounted
 ## where it marches.
 
 ## Deduct after all battles, from the current custody holders, once per day. What its road brings a host comes first
-## (HostRoad), so that it eats today's bread today.
+## (HostRoad), so that it eats today's bread today; then the day's hunger (HostHunger).
 static func eat_day(repo: DataRepository, state: GameState) -> void:
 	var foes: SupplyLines.Foes = null
 	for code: String in HostMind.host_codes(state):
@@ -16,16 +16,39 @@ static func eat_day(repo: DataRepository, state: GameState) -> void:
 		if HostRoad.has_one(repo, state, code):
 			if foes == null:
 				foes = HostRoad.blockers(repo, state)   # nobody moves while the hosts eat
-			HostRoad.deliver_day(repo, state, code, foes)
-		_eat(repo, state, code)
+			var fed := HostRoad.deliver_day(repo, state, code, foes)
+			_eat(repo, state, code, int(repo.bal("host_half_ration_permille")) if mind.is_weak() else 1000)
+			HostHunger.settle_day(repo, state, code, fed)
+		else:
+			_eat(repo, state, code)
 		HostMind.edit_of(state, code).ate(state.absolute_day())
 
-## A day's meal for every foe of the host (ArmyStores.eat_one).
-static func _eat(repo: DataRepository, state: GameState, host_code: String) -> void:
+## A day's meal for every foe of the host (ArmyStores.eat_one), `permille` of a whole one.
+static func _eat(repo: DataRepository, state: GameState, host_code: String, permille := 1000) -> void:
 	for c: String in HostMind.regiments_of(state, host_code):
 		var reg := Units.row(repo, c, state)
 		if reg != null and not EnemyMuster.fed_by_the_land(repo, state, host_code, c):
-			ArmyStores.eat_one(repo, state, reg, Regiment.edit_of(state, c))
+			ArmyStores.eat_one(repo, state, reg, Regiment.edit_of(state, c), permille)
+
+## `host` leaves the town it holds of its own will: its columns there fill their trains from the town's stores, and burn
+## what they cannot carry. A host beaten there has no time for it, and the crown finds the stores as they are.
+static func empty_town(repo: DataRepository, state: GameState, host: String) -> void:
+	var held := SiegeSystem.occupation_of_host(state, host)
+	if held == null or held.stores <= 0 or HostMind.of(state, host).field_lost_day >= 0:
+		return
+	var there := ArmySystem.live_regiments(repo, state, host).filter(func(code: String) -> bool:
+		return SiegeGround.at_town(repo, state, code, held.town))
+	if there.is_empty():
+		return
+	var rooms: Array = there.map(func(code: String) -> int:
+		return maxi(0, ArmyStores.max_units(repo, ArmyStores.supply_use(repo, Units.row(repo, code, state), state)) - state.foes[code].supplies))
+	var room: int = rooms.reduce(func(sum: int, units: int) -> int: return sum + units, 0)
+	var shares := MilitaryRoster.apportion(rooms, mini(room, held.stores))
+	for i in there.size():
+		if int(shares[i]) > 0:
+			Regiment.edit_of(state, there[i]).supplies += int(shares[i])
+	Occupation.edit_of(state, held.town).put_stores(0)
+
 
 ## Each of the host's columns has at least the supplies it would start a campaign with, off the land: the rebels'.
 static func fill_stores(repo: DataRepository, state: GameState, host: String) -> void:
