@@ -2424,6 +2424,9 @@ msgstr "您的兵操练不足，军队素质只有 {value}——我可不敢带�
 msgid "council.template.concern_church_opinion.any.0.text"
 msgstr "布道坛上对我们日渐冷淡。教会的好感只有 {value}。"
 
+msgid "council.template.concern_empty_capital.any.0.text"
+msgstr "陛下，{town} 城里连一个能打仗的人都没有。{faction}若是起兵，都城一丢，王位也就丢了。请留一个军团守在那里。"
+
 msgid "council.template.concern_empty_seat.any.0.text"
 msgstr "陛下，这张桌子旁有一把椅子空着，该它管的文书已经开始往我们几个手里送了。"
 

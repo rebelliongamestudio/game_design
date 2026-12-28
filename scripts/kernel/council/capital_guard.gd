@@ -1,0 +1,72 @@
+class_name CapitalGuard
+extends RefCounted
+## The council's warning of a capital with nobody to hold it, while the king knows that a party which can rise in
+## arms stands in his way (COUNCIL_SYSTEM.md, "The factions"). ConcernScanner says it, by a row of
+## data/council/concerns.csv. It is said once: `Faction.heard` keeps the month under SAID, until the party has
+## fallen back below WARNED_FROM and the king was told so. Read and settled without a random number.
+
+## What Faction.heard keeps the warning by.
+const SAID := "capital_empty"
+## The stage from which the party is a danger to the capital.
+const WARNED_FROM := "obstruction"
+const SEAT := "marshal"
+
+
+## The month that begins: whether the warning is made in it. Asked before the new month forgets who was heard.
+static func settle_month(repo: DataRepository, state: GameState) -> void:
+	for faction: String in state.factions:
+		var f := state.factions[faction]
+		if not f.stands() or __told_rank(repo, f) < repo.faction_stages[WARNED_FROM].rank or __went_unheard(repo, state, f):
+			f.heard.erase(SAID)
+	var danger := __danger(repo, state)
+	if danger != "" and not state.factions[danger].heard.has(SAID) and stands_empty(repo, state):
+		state.factions[danger].heard[SAID] = state.tick
+
+
+## The party the warning of this month is about, "" for none: it was made in this month and is still true.
+static func warned_of(repo: DataRepository, state: GameState) -> String:
+	var danger := __danger(repo, state)
+	return danger if danger != "" and state.factions[danger].heard.get(SAID, -1) == state.tick \
+		and stands_empty(repo, state) else ""
+
+
+## What the warning names besides the party.
+static func said(repo: DataRepository) -> Dictionary:
+	return {"town": __capital(repo)}
+
+
+## Whether the capital is the crown's, no siege lies before it, and no man who can fight is in it.
+static func stands_empty(repo: DataRepository, state: GameState) -> bool:
+	var town := __capital(repo)
+	return town != "" and ArmySeats.holds(repo, state, repo.resolve_realm("player_realm"), town) \
+		and Siege.at_town(state, town) == null and SiegeSystem.garrison_fit(repo, state, town) == 0
+
+
+static func __capital(repo: DataRepository) -> String:
+	var capital := repo.capital_of(repo.resolve_realm("player_realm"))
+	return capital.code if capital != null else ""
+
+
+## The first party, in the order of their ids, that can rise in arms, has not yet, and stands at WARNED_FROM or
+## past it as far as the king was told; "" for none.
+static func __danger(repo: DataRepository, state: GameState) -> String:
+	var ids := state.factions.keys()
+	ids.sort()
+	var arms := repo.faction_stages[FactionCourse.OPEN_REVOLT].rank
+	for faction: String in ids:
+		var f := state.factions[faction]
+		var rank := __told_rank(repo, f)
+		if f.stands() and repo.factions.has(faction) and repo.factions[faction].stage_cap >= arms \
+				and rank >= repo.faction_stages[WARNED_FROM].rank and rank < arms:
+			return faction
+	return ""
+
+
+static func __told_rank(repo: DataRepository, f: Faction) -> int:
+	return repo.faction_stages[f.told].rank if f.told != "" else 0
+
+
+## Whether it was said in the month that ends and the king did not hear the one who said it.
+static func __went_unheard(repo: DataRepository, state: GameState, f: Faction) -> bool:
+	return f.heard.get(SAID, -1) == state.tick - 1 and not state.heard_all \
+		and not state.council.get(ConcernScanner.speaker(state, repo, SEAT), "") in state.heard_ids

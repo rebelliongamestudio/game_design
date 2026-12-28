@@ -2657,6 +2657,9 @@ msgstr "Your men are half trained. The army's quality stands at {value} — I wo
 msgid "council.template.concern_church_opinion.any.0.text"
 msgstr "The pulpits grow cold toward us. The church's regard stands at {value}."
 
+msgid "council.template.concern_empty_capital.any.0.text"
+msgstr "My lord, there is not a man in {town} who can fight. If {faction} takes up arms and the capital falls, the crown falls with it. Let us keep a regiment there."
+
 msgid "council.template.concern_empty_seat.any.0.text"
 msgstr "There is an empty chair at this table, my lord, and its papers have begun to come to the rest of us."
 

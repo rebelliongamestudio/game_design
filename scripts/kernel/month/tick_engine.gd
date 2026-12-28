@@ -957,6 +957,7 @@ func __month_turn(state: GameState, r: TickReport) -> void:
 	FactionFounding.settle_month(data, state)
 	ChapterArcs.settle_month(data, state)
 	Bond.open_month(data, state)
+	CapitalGuard.settle_month(data, state)
 	r.concerns = ConcernScanner.today(state, data, r)
 	if steward_letter != null:
 		MonthLetters.steward_judges(state, steward_letter, r.concerns)
