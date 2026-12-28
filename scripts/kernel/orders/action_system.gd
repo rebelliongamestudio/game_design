@@ -76,8 +76,9 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 		return not_his
 	if req.action_code == CouncilDebates.RULE:   # its cooldown is the council's rest: no debate stands in it
 		return CouncilDebates.refusal(state, req.params)
-	if state.cooldowns.get(req.action_code, 0) > state.tick:
-		return Msg.make("order.refused.cooldown", {"action": rule.named(), "date": Calendar.date(int(state.cooldowns[req.action_code]), 1)})
+	var rest := __cooldown_key(req)
+	if state.cooldowns.get(rest, 0) > state.tick:
+		return Msg.make("order.refused.cooldown", {"action": rule.named(), "date": Calendar.date(int(state.cooldowns[rest]), 1)})
 	# The cost row's gold counts too (the clerks' fees, the factor's fee...),
 	# so an order never leaves the chest below zero.
 	var needs := __treasury_price(req, state) + OrderCost.gold_of(data, req.action_code)
@@ -117,6 +118,8 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 			return Companies.dismiss_refusal(data, state)
 		RealmOrders.DRILL:
 			return ArmyTraining.refusal(data, state)
+		CampOrders.DRILL:
+			return CampOrders.drill_refusal(data, state, regiment)
 		"BUILD_ECONOMIC":
 			if req.params.get("project", "") != ProvinceRoads.PROJECT:
 				return Msg.make("order.refused.bad_project")
@@ -130,7 +133,7 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 			return Punishments.free_refusal(data, state, req.target)
 		"MANOR_BUY", "MANOR_SELL", "MANOR_BUILD", "MANOR_SEIZE", "MANOR_FOCUS", "MANOR_DEMOLISH", "MANOR_RUSH", "WORKSHOP_RATE":
 			return ActionValidators.validate_manor(data, req, state, needs)
-		"ARMY_MARCH", "ARMY_GARRISON", "ARMY_SEAT":
+		"ARMY_MARCH", "ARMY_GARRISON", "ARMY_SEAT", CampOrders.PITCH, CampOrders.STRIKE:
 			return ActionValidators.validate_army(data, req, state)
 		"BATTLE_ORDER":
 			return ActionValidators.validate_battle_order(data, req, state)
@@ -482,7 +485,14 @@ func cost_of(req: ActionRequest, state: GameState) -> EventSystem.Cost:
 func __treasury_price(req: ActionRequest, state: GameState) -> float:
 	if req.action_code == RealmOrders.DRILL:
 		return float(ArmyTraining.price(data, state))   # by the men who drill
+	if req.action_code == CampOrders.DRILL:
+		return float(CampOrders.drill_price(data, state, str(req.params.get("regiment", ""))))
 	return data.actions[req.action_code].gold_cost(data)
+
+
+## What an order rests under in `state.cooldowns`: its code, and the drill of one regiment each for itself.
+func __cooldown_key(req: ActionRequest) -> String:
+	return "%s:%s" % [CampOrders.DRILL, req.params.get("regiment", "")] if req.action_code == CampOrders.DRILL else req.action_code
 
 
 ## The answer to a battle's or a task's order that was given before under the same request id: what
@@ -572,6 +582,10 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 		"LEVY_RAISE":
 			effects.append(ArmyTraining.drill(data, state, Msg.make("outcome.levy.drilled")))
 			_apply(state, effects, "unrest", data.bal("drill_unrest"), Msg.make("outcome.levy.resented"))
+		CampOrders.DRILL:
+			var code := String(req.params["regiment"])
+			effects.append(ArmyTraining.drill_one(data, state, code, Msg.make("outcome.camp.drill", {"regiment": code})))
+			effects.append(Effect.Note.new("army", Msg.make("outcome.camp.drilled", {"regiment": code, "training": state.regiments[code].training})))
 		"BUILD_ECONOMIC":
 			var province := ProvinceRoads.find(data, str(req.params["province"]))
 			var gain := ProvinceRoads.gain_of(data, state, province)
@@ -794,6 +808,9 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 		"ARMY_SEAT":
 			var code := String(req.params["regiment"])
 			_send_courier(state, effects, code, CourierOrder.new("ARMY_SEAT"), Msg.make("outcome.carry.seat"))
+		CampOrders.PITCH, CampOrders.STRIKE:
+			_send_courier(state, effects, String(req.params["regiment"]), CourierOrder.new(req.action_code),
+				Msg.make("outcome.carry.camp" if req.action_code == CampOrders.PITCH else "outcome.carry.camp_strike"))
 		"SUPPLY_POINT_SET":
 			__send_supply_point(state, effects, String(req.params["regiment"]), String(req.params["town"]),
 				int(req.params["rate"]), bool(req.params.get("with_column", false)))
@@ -984,7 +1001,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			effects.append_array(LordGoods.give_gold(state, int(req.params["gold"])))
 	var cd := rule.cooldown_ticks
 	if cd > 0:
-		state.cooldowns[req.action_code] = state.tick + cd
+		state.cooldowns[__cooldown_key(req)] = state.tick + cd
 	var drift := __judge(state, req.action_code, sig_params, decreed)
 	if req.action_code == FactionOrders.NEGOTIATE:   # the law is judged beside the bargain
 		drift.append_array(__judge(state, CourierOrder.Decree.ACTION, decreed, decreed))

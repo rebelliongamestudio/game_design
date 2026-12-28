@@ -13,7 +13,7 @@ const ALWAYS: Array[String] = ["morale", "wounded", "dead", "supplies", "carry_d
 	"x_m", "y_m", "dest_x_m", "dest_y_m", "order", "stance", "camp_town"]
 const SOMETIMES: Array[String] = ["host", "garrison_of", "militia_town", "received_laws",
 	"organization_reason", "order_id", "stance_order_id", "carry_order_id", "facing_deg",
-	"stance_next", "follow_foe", "hold_after", "camp_state", "gait", "hold_days", "event_march_after"]
+	"stance_next", "follow_foe", "hold_after", "camp_state", "gait", "event_march_after"]
 ## The fields that are the same on either side of the war (go_over).
 const __GOES_OVER: Array[String] = ["morale", "wounded", "dead", "supplies", "carry_days", "training",
 	"x_m", "y_m", "stance", "facing_deg"]
@@ -54,8 +54,6 @@ var stance_next := ""
 var follow_foe := ""
 ## What it does once its march is over, or null.
 var hold_after: HoldAfter = null
-## Days it has held its ground in camp (CampSystem.ensure_legacy).
-var hold_days := 0
 ## A battle event keeps it from marching before this day.
 var event_march_after := -1
 var camp_state: Camp = null
@@ -310,17 +308,19 @@ class Site:
 		return ALWAYS
 
 
-## The camp: its phase and the days of building, standing and packing.
+## The camp in the field (CampSystem): its phase, what stands of it and the days in it.
 class Camp:
 	extends StateRecord
-	const ALWAYS: Array[String] = ["phase", "idle_days", "build_progress", "pack_start_day",
-		"move_not_before_day", "last_updated_day"]
+	const ALWAYS: Array[String] = ["phase", "idle_days", "build_progress", "last_updated_day"]
 	const SOMETIMES: Array[String] = ["site"]
+	## The keys of an older save, whose camp came down in whole days.
+	const __RETIRED: Array[String] = ["pack_start_day", "move_not_before_day"]
 	var phase := "none"
+	## The days it has rested; in a camp, the full days lived in it since its men last learned by it.
 	var idle_days := 0
+	## What stands of it, per mille.
 	var build_progress := 0
-	var pack_start_day := -1
-	var move_not_before_day := -1
+	## The last day that is done with it: its work, and the count of its days, go on the day after.
 	var last_updated_day := -1
 	## Where it stands, or null before it has stood anywhere.
 	var site: Site = null
@@ -333,6 +333,12 @@ class Camp:
 
 	func _new_part(_field: String) -> StateRecord:
 		return Site.new()
+
+	func read(d: Dictionary) -> void:
+		var known := d.duplicate()
+		for key in __RETIRED:
+			known.erase(key)
+		super(known)
 
 	## Whether it stands at `at`: a camp is no shelter to a regiment away from it.
 	func stands_at(at: Vector2i) -> bool:

@@ -169,9 +169,18 @@ msgstr "starving"
 msgid "army.morale.well_fed"
 msgstr "well fed"
 
+msgid "army.order.afield"
+msgstr "Halted in the field"
+
 #. a GARRISON order camped by no town its kingdom holds (spec 2026-10-07-army-split-and-ground §4.1): it stands in the field, with neither works nor the town's supply
 msgid "army.order.camp"
-msgstr "Encamped in the field"
+msgstr "In camp in the field"
+
+msgid "army.order.camp_down"
+msgstr "Taking its camp down"
+
+msgid "army.order.camp_up"
+msgstr "Making its camp"
 
 #. a GARRISON order camped round a held town off its seat (spec 2026-10-07-army-split-and-ground §4.1): fed by the town, but only the seat's unit is its garrison
 msgid "army.order.camped"
@@ -5557,6 +5566,12 @@ msgstr "Orders to attack {foe}"
 msgid "courier.order.battle_report"
 msgstr "A battle report"
 
+msgid "courier.order.camp"
+msgstr "Orders to make camp"
+
+msgid "courier.order.camp_strike"
+msgstr "Orders to take the camp down"
+
 msgid "courier.order.carry"
 msgid_plural "courier.order.carry"
 msgstr[0] "Orders to carry {n} day"
@@ -5702,6 +5717,15 @@ msgstr "{field_lower} up {num}"
 
 msgid "data.action.aid_ask.label"
 msgstr "Ask the houses for an aid"
+
+msgid "data.action.army_camp.label"
+msgstr "Put a regiment into camp"
+
+msgid "data.action.army_camp_strike.label"
+msgstr "Take a regiment's camp down"
+
+msgid "data.action.army_drill.label"
+msgstr "Drill a regiment in its camp"
 
 msgid "data.action.army_garrison.label"
 msgstr "Halt a regiment where it stands"
@@ -17109,6 +17133,12 @@ msgstr "Works and Worth"
 msgid "data.order_cost.aid_ask.cost.0"
 msgstr "the letter under the great seal"
 
+msgid "data.order_cost.army_camp.cost.0"
+msgstr "stakes and rope for the camp"
+
+msgid "data.order_cost.army_camp_strike.cost.0"
+msgstr "the carters who load the camp"
+
 msgid "data.order_cost.army_garrison.cost.0"
 msgstr "the quartermaster's billets"
 
@@ -21907,6 +21937,12 @@ msgstr "Call {regiment} back to {town}"
 msgid "letter.order.call_back_days"
 msgstr "Call {regiment} back ({days_as_days})"
 
+msgid "letter.order.camp"
+msgstr "Make camp"
+
+msgid "letter.order.camp_strike"
+msgstr "Take the camp down"
+
 msgid "letter.order.carry"
 msgstr "Carry {days_as_days}"
 
@@ -22487,6 +22523,9 @@ msgstr "{lender}: a loan nears its term"
 
 msgid "letter.title.monthly"
 msgstr "Steward's report — {Season} {month}, Year {year}"
+
+msgid "letter.title.no_camp"
+msgstr "No camp — {regiment}"
 
 msgid "letter.title.pay_missed"
 msgstr "The Marshal's clerks: the men's pay is behind"
@@ -23525,11 +23564,29 @@ msgstr "puppet"
 msgid "opinion.tie.type.rival"
 msgstr "rival"
 
+msgid "order.army.camp.hint"
+msgstr "The regiment halts and makes a camp in half a day. In it the men defend better, lose less of their supplies on the road, and learn a little as they live there.\nA regiment left in peace for a week makes one by itself."
+
+msgid "order.army.camp.label"
+msgstr "Make camp"
+
+msgid "order.army.camp_strike.hint"
+msgstr "It takes half a day, and nothing is left there. A march does the same by itself before the regiment sets out."
+
+msgid "order.army.camp_strike.label"
+msgstr "Take the camp down"
+
 msgid "order.army.drill.hint"
 msgstr "Every regiment under your orders drills, not this one alone, except those in a battle or a town under siege.\nEach gains {training} training, up to {most}, and fights the better for it. Unrest rises by {unrest}."
 
 msgid "order.army.drill.label"
 msgstr "Drill the whole army · {gold} gold, {goods} strategic goods"
+
+msgid "order.army.train.hint"
+msgstr "This regiment alone drills at once and gains {training} training, up to {most}; no unrest comes of it.\nLiving in the camp teaches it 1 more every {days} days."
+
+msgid "order.army.train.label"
+msgstr "Train in this camp"
 
 msgid "order.company.dismiss"
 msgstr "SEND THEM AWAY — {gold} gold, their pay to this day"
@@ -23679,6 +23736,21 @@ msgstr "Not enough of your own civil goods for a {building} at {manor} ({need} n
 msgid "order.refused.building_underway"
 msgstr "A {building} is already being built at {manor}"
 
+msgid "order.refused.camp_at_town"
+msgstr "{regiment} is quartered at a town and needs no camp"
+
+msgid "order.refused.camp_coming_down"
+msgstr "{regiment} is taking its camp down already"
+
+msgid "order.refused.camp_in_battle"
+msgstr "{regiment} is in a battle"
+
+msgid "order.refused.camp_stands"
+msgstr "{regiment} has a camp already"
+
+msgid "order.refused.camp_too_steep"
+msgstr "The ground is too steep here for the camp of {regiment}"
+
 msgid "order.refused.commander_cannot_enlist"
 msgstr "This person cannot enlist as military personnel."
 
@@ -23742,6 +23814,12 @@ msgstr "Rule for {character}, for {character_to}, or for neither"
 msgid "order.refused.decree_reserved_rewards"
 msgstr "The treasury cannot spend the reserved battlefield rewards on this decree"
 
+msgid "order.refused.drill_known"
+msgstr "{regiment} has learned all that drill can teach"
+
+msgid "order.refused.drill_no_camp"
+msgstr "{regiment} must be in a finished camp to train"
+
 msgid "order.refused.faction_asks_nothing"
 msgstr "{Faction} asks for nothing that you have not given"
 
@@ -23771,6 +23849,9 @@ msgstr "This field unit is not yours to command."
 
 msgid "order.refused.fleet_inland"
 msgstr "{regiment} is a fleet and cannot be sent inland"
+
+msgid "order.refused.fleet_no_camp"
+msgstr "{regiment} is at sea and makes no camp"
 
 msgid "order.refused.fleet_no_stance"
 msgstr "{regiment} is a fleet: it takes no battle stance"
@@ -23993,6 +24074,9 @@ msgstr "No such building: {building_id}"
 
 msgid "order.refused.no_building_there"
 msgstr "There is no {building} at {manor}"
+
+msgid "order.refused.no_camp"
+msgstr "{regiment} has no camp"
 
 msgid "order.refused.no_candidate"
 msgstr "That person cannot be asked to the {seat_lower}'s seat now"
@@ -25072,11 +25156,23 @@ msgstr "a royal granary stocked"
 msgid "outcome.build.road"
 msgstr "the road in {province}: the crown's manors there bring {gold} gold more a month"
 
+msgid "outcome.camp.drill"
+msgstr "drilled in its camp"
+
+msgid "outcome.camp.drilled"
+msgstr "{regiment} drills in its camp: its training is {training} now"
+
 msgid "outcome.carry.area_recall"
 msgstr "with a recall of the area task"
 
 msgid "outcome.carry.area_task"
 msgstr "with an area task: {kind_lower}"
+
+msgid "outcome.carry.camp"
+msgstr "with orders to make camp"
+
+msgid "outcome.carry.camp_strike"
+msgstr "with orders to take the camp down"
 
 msgid "outcome.carry.carry_days"
 msgid_plural "outcome.carry.carry_days"

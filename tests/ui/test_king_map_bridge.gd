@@ -69,7 +69,6 @@ func test_camps_hide_unseen_enemies_and_keep_attacked_packing_progress() -> void
 	Regiment.edit_of(state, code).camp_state = camp
 	camp.phase = "packing"
 	camp.build_progress = 1
-	camp.pack_start_day = 3
 	state.battles.assign([Battle.from_dict({"id": 33, "att": [code], "def": [], "status": "active"})])
 	var bridge := Bridge.new()
 	var snapshot := bridge.make(repo, state)
@@ -194,8 +193,6 @@ func test_blocked_encounter_keeps_the_committed_king_and_camp_stationary() -> vo
 	var camp := Regiment.Camp.new()
 	camp.phase = "packing"
 	camp.build_progress = 1
-	camp.pack_start_day = state.absolute_day()
-	camp.move_not_before_day = state.absolute_day() + 1
 	Regiment.edit_of(state, mine).camp_state = camp
 	var here := MapCoords.pack_to_metres(repo, Units.position_of(repo, state,
 		Units.row(repo, mine, state)))

@@ -57,9 +57,6 @@ func test_receipt_starts_only_recipient_real_route_and_preserves_packing() -> vo
 	assert_eq(Units.at_m(f.repo, f.state, f.unit), f.at)
 	f.state.day += 1
 	ArmyMarch.march_day(f.repo, f.state)
-	assert_eq(Units.at_m(f.repo, f.state, f.unit), f.at, "a complete packing day")
-	f.state.day += 1
-	ArmyMarch.march_day(f.repo, f.state)
 	assert_ne(Units.at_m(f.repo, f.state, f.unit), f.at)
 	_fight(f)
 	assert_false(f.unit in f.battle.att.units, "real separation removes only this unit")

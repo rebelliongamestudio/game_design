@@ -167,8 +167,7 @@ func test_target_return_does_not_restart_bounded_task_or_leave_contact() -> void
 
 func test_packing_does_not_walk_or_spend_pursuit_distance() -> void:
 	var f := _fixture([Vector2i(900,100)], {"max_route_m": 250})
-	Regiment.edit_of(f.state, f.code).camp_state = _camp({"phase": CampSystem.PACKING,
-		"pack_start_day": f.state.absolute_day(), "move_not_before_day": f.state.absolute_day() + 2})
+	Regiment.edit_of(f.state, f.code).camp_state = _camp({"phase": CampSystem.PACKING, "build_progress": CampSystem.WHOLE})
 	_step(f, 800)
 	assert_eq(int(f.state.regiments[f.code].x_m), 100)
 	assert_eq(BattleTaskSystem.current(f.state, f.code).pursuit.route_m, 0)
@@ -281,7 +280,7 @@ func test_zero_walk_bound_cancels_saved_packing_departure() -> void:
 	var f := _fixture([Vector2i(900,100)], {"max_route_m": 250})
 	var e := Regiment.edit_of(f.state, f.code)
 	e.march.departure = Regiment.Departure.new(Vector2i(900, 100))
-	e.camp_state = _camp({"phase": CampSystem.PACKING, "move_not_before_day": f.state.absolute_day() + 2})
+	e.camp_state = _camp({"phase": CampSystem.PACKING, "build_progress": CampSystem.WHOLE})
 	assert_true(BattleTaskSystem.credit_pursuit(f.repo, f.state, f.code, 250))
 	e = f.state.regiments[f.code]
 	assert_false(e.march.departure != null)
