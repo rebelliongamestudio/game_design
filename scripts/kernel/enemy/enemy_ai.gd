@@ -214,7 +214,7 @@ static func arrival_substep(repo: DataRepository, state: GameState, march_entrie
 		if mode == HostMind.MODE_SIEGE and SiegeSystem.garrison_fit(repo, state, town) == 0:
 			occupation = EnemyHostMarch.occupation_column(repo, state, code, MapManors.target_point_m(repo, HostMind.KIND_TOWN, town))
 		for c: String in ArmySystem.live_regiments(repo, state, code):
-			if EnemyAnswer.on_its_way(state, c):
+			if EnemyAnswer.on_its_way(state, c) or EnemyHostMarch.bound_elsewhere(repo, state, c, town):
 				continue
 			if EnemyHostMarch.station_at_town(repo, state, c, town, occupation) and march_entries.has(c):
 				ArmyMarch.retire_column(march_entries[c], state.foes[c])
@@ -461,11 +461,12 @@ static func __truce_holds(state: GameState, host_code: String) -> bool:
 
 
 ## Halts every live column of the host that is in no battle where it stands
-## (order garrison, destination its own place).
-static func __halt(repo: DataRepository, state: GameState, host_code: String) -> Array[String]:
+## (order garrison, destination its own place), but those that are `away` on orders of their own.
+static func __halt(repo: DataRepository, state: GameState, host_code: String,
+		away: Dictionary[String, Vector2i] = {}) -> Array[String]:
 	var halted: Array[String] = []
 	for c: String in ArmySystem.live_regiments(repo, state, host_code):
-		if Battle.of(state, c) != null or state.foes[c].tie.disengaging == 1:
+		if Battle.of(state, c) != null or state.foes[c].tie.disengaging == 1 or away.has(c):
 			continue
 		var e := Regiment.edit_of(state, c)
 		e.order = ArmySystem.ORDER_GARRISON
@@ -505,8 +506,8 @@ static func _arrival_why(mode: String) -> String:
 	return "the target is no longer the enemy's"
 
 
-## Sends the columns called to a fight there (EnemyAnswer.called), and the host's others where its
-## mode wants them: ADVANCE, DEPLOYING, SIEGE and RAID for its target (the columns behind the first
+## Sends the columns called to a fight there (EnemyAnswer.called), those on an errand on it (HostErrands), and the
+## host's others where its mode wants them: ADVANCE, DEPLOYING, SIEGE and RAID for its target (the columns behind the first
 ## come up), RETREAT / WITHDRAW home (BattleRetreat.march_host_home), ASSEMBLE and HOLD back to the
 ## camp or the town a fight drew them from; any other mode, or ADVANCE with no target,
 ## leaves them. A host on half rations that was on its way to a target halts instead. A column in a battle is never ordered (an order would take it
@@ -522,10 +523,17 @@ static func march_host(repo: DataRepository, state: GameState, host_code: String
 	var called := EnemyAnswer.called(repo, state, host_code)
 	for c in called:
 		CampSystem.aim_with_camp_gate(repo, state, c, called[c])
+	var away := called.duplicate()
+	var errands := HostErrands.of_day(repo, state, host_code)
+	for c in errands:
+		if not called.has(c):
+			away[c] = errands[c]
+			if not HostErrands.is_there(repo, state, c, errands[c]) and not ArmyRoute.stands_halted(repo, state, c, state.foes[c], errands[c]):
+				CampSystem.aim_with_camp_gate(repo, state, c, errands[c])
 	if mode == HostMind.MODE_ASSEMBLE:
 		to = HostMind.home_m(repo, state, host_code)
 	elif mode == HostMind.MODE_ADVANCE and mind.is_weak():
-		__halt(repo, state, host_code)
+		__halt(repo, state, host_code, away)
 		return
 	elif mode in HostMind.TARGETING and mind.target_id != "":
 		to = EnemyRelief.point_m(repo, state, host_code, mind.target_id) if mind.target_kind == HostMind.KIND_RELIEF \
@@ -537,7 +545,7 @@ static func march_host(repo: DataRepository, state: GameState, host_code: String
 		occupation = EnemyHostMarch.occupation_column(repo, state, host_code, to)
 	for c: String in ArmySystem.live_regiments(repo, state, host_code):
 		var e: Regiment = state.foes[c]
-		if Battle.of(state, c) != null or called.has(c):
+		if Battle.of(state, c) != null or away.has(c):
 			continue
 		if e.tie.disengaging == 1:
 			continue

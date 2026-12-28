@@ -5,13 +5,14 @@ extends RefCounted
 ## battle. EnemyAi decides
 ## where it marches.
 
-## Deduct after all battles, from the current custody holders, once per day. What its road brings a host comes first
-## (HostRoad), so that it eats today's bread today; then the day's hunger (HostHunger).
+## Deduct after all battles, from the current custody holders, once per day. What the land gives the hungry (HostHunger)
+## and what its road brings a host (HostRoad) come first, so that it eats today's bread today; then the day's hunger.
 static func eat_day(repo: DataRepository, state: GameState) -> void:
+	HostHunger.forage_day(repo, state)
 	var foes: SupplyLines.Foes = null
 	for code: String in HostMind.host_codes(state):
 		var mind := HostMind.of(state, code)
-		if mind.meal_due_day != state.absolute_day() or mind.meal_eaten_day == state.absolute_day():
+		if not mind.eats_today(state.absolute_day()):
 			continue
 		if HostRoad.has_one(repo, state, code):
 			if foes == null:
@@ -56,6 +57,13 @@ static func fill_stores(repo: DataRepository, state: GameState, host: String) ->
 		var full := ArmySystem.starting_state(repo, Units.row(repo, code, state), state)
 		var entry := Regiment.edit_of(state, code)
 		entry.supplies = maxi(entry.supplies, full.supplies)
+
+
+## Whether `code` marches for a place outside `town`: it is on an errand (HostErrands), and does not stop there.
+static func bound_elsewhere(repo: DataRepository, state: GameState, code: String, town: String) -> bool:
+	var column := state.foes[code]
+	return column.order == ArmySystem.ORDER_MARCH and not MapCoords.within_m(Vector2i(column.dest_x_m, column.dest_y_m),
+		MapManors.target_point_m(repo, HostMind.KIND_TOWN, town), int(round(CampSlots.town_reach_m(repo, town))))
 
 
 ## Stop only arrived columns; distant frozen routes keep their daily budget.
