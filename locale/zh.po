@@ -1127,6 +1127,9 @@ msgstr "把握较大"
 msgid "battle.small_force.chance.poor"
 msgstr "把握不大"
 
+msgid "battle.small_force.march_warning"
+msgstr "这支部队只有 {men} 人，途经之处附近约有 {foes} 名敌军。一旦遇上就无法撤退，只能突围，或者死守。"
+
 msgid "battle.stance_next"
 msgstr "{stance_now}，明日起{stance_next}"
 

@@ -249,7 +249,8 @@ static func __plan_round(repo: DataRepository, state: GameState, b: Battle, pair
 			if not out.contexts.has(side):
 				out.contexts[side] = context
 			@warning_ignore("integer_division")
-			tier.unit_loss_permille[code] = int(came.loss_permille[code]) * context.loss_permille / 1000
+			tier.unit_loss_permille[code] = SmallForce.standing_loss_permille(repo, b, pair, code, came.eff,
+				int(came.loss_permille[code]) * context.loss_permille / 1000)
 			tier.unit_morale[code] = int(came.morale[code])
 			if BattleCharge.charging(repo, state, b, code, pair.faced(side)):
 				out.charged.append(code)

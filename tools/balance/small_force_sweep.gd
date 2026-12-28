@@ -1,7 +1,7 @@
 extends SceneTree
 ## The four choices of a small force of the crown's (SmallForce) against the enemies it may meet, for tuning
 ## their rows in data/battle/balance.csv and tactics.csv:
-##   Godot --headless --path . -s tools/balance/small_force_sweep.gd [-- --seeds N --set key=value,key=value]
+##   Godot --headless --path . -s tools/balance/small_force_sweep.gd [-- --seeds N --leader plain --foes 100,150 --set key=value,key=value]
 ## One unit of the crown's foot alone against one of the enemy's, in the kernel's own days from the choice to
 ## the end of the battle, the enemy's tactic each of the foot's in turn. Three leaders: poor (martial and
 ## boldness 30), plain (50) and able (75). A row a leader and an enemy, for each choice: the fields won in
@@ -11,7 +11,7 @@ extends SceneTree
 const SuiteData := preload("res://tests/suite_data.gd")
 const Drawn := preload("res://tests/fixtures/battle_drawn_up.gd")
 const OURS := 150
-const FOES: Array[int] = [100, 150, 200, 250, 300, 400, 600, 900]
+const FOES: Array[int] = [100, 150, 200, 300, 310, 400, 600, 900]
 const LEADERS := {"poor": 30, "plain": 50, "able": 75}
 const MORALE := 70
 const DAYS := 60
@@ -25,9 +25,14 @@ func _initialize() -> void:
 	if args.has("--set"):
 		for part: String in args[args.find("--set") + 1].split(","):
 			__set[part.get_slice("=", 0)] = float(part.get_slice("=", 1))
+	var enemies: Array[int] = FOES
+	if args.has("--foes"):
+		enemies.assign(Array(args[args.find("--foes") + 1].split(",")).map(func(men: String) -> int: return int(men)))
 	for leader: String in LEADERS:
+		if args.has("--leader") and args[args.find("--leader") + 1] != leader:
+			continue
 		print("\n%s leader, %d men: won %% / our men left %% / enemy lost %% / rounds" % [leader, OURS])
-		for foes: int in FOES:
+		for foes: int in enemies:
 			var pressed := foes > OURS * 2
 			var line := "  against %4d" % foes
 			for choice: String in ["eight"] + (SmallForce.DESPERATE if pressed else [SmallForce.HARRY, SmallForce.NIGHT_RAID] as Array[String]):
@@ -54,6 +59,7 @@ func __battle(choice: String, foes: int, skill: int, number: int) -> Array:
 		var entry := Regiment.edit_of(f.state, code)
 		entry.morale = MORALE
 		entry.training = 50
+		entry.stance = ArmySystem.STANCE_DEFAULT
 	# half of them met the crown on its way, half it met on theirs
 	if number % 2 == 1:
 		var came: Battle.Side = f.battle.att
@@ -67,7 +73,7 @@ func __battle(choice: String, foes: int, skill: int, number: int) -> Array:
 	var leader := __leader(f, skill)
 	f.battle.side(crown).commander = leader
 	var foot := BattleTactics.of_arm(f.repo, BattleTactics.FOOT)
-	f.battle.conduct.tactics = {f.def[0]: foot[(number / 2) % foot.size()]}
+	f.battle.conduct.tactics = {f.def[0]: foot[number / 2 % foot.size()]}
 	if choice == "eight":
 		f.battle.conduct.tactics[f.att[0]] = BattleTactics.choose(f.repo, foot, [BattleTactics.FOOT] as Array[String], skill, BattleOrders.kind(f.battle, crown))
 	else:
@@ -77,6 +83,7 @@ func __battle(choice: String, foes: int, skill: int, number: int) -> Array:
 			break
 		Drawn.next_day(f)
 		BattleDay.step(f.repo, f.state, Drawn.ID)
+		Drawn.flee(f)
 	var record := BattleRecord.find(f.state, Drawn.ID)
 	var won := record != null and record.outcome != null and record.outcome.winner == crown
 	return [100.0 * float(won), 100.0 * MilitaryRoster.living(f.state, f.att[0]) / OURS,

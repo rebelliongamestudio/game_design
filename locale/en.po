@@ -1169,6 +1169,9 @@ msgstr "A good chance"
 msgid "battle.small_force.chance.poor"
 msgstr "A poor chance"
 
+msgid "battle.small_force.march_warning"
+msgstr "This force has {men} men, and about {foes} of the enemy are near its way. It could not retreat from them: it would have to break out or die where it stands."
+
 msgid "battle.stance_next"
 msgstr "{stance_now}, {stance_next} from tomorrow"
 

@@ -36,15 +36,13 @@ func _soldier(f: Dictionary) -> String:
 
 ## Somebody the story still needs, now one of the first unit's men; who it is.
 func _raise_one_the_story_needs(f: Dictionary) -> String:
-	var ids: Array = f.repo.story_needs.keys().filter(func(id: String) -> bool:
-		return f.state.characters.has(id) and StoryPeople.needed(f.repo, f.state, id) and Msg.is_ok(Commanders.candidate_error(f.repo, f.state, id)))
+	var ids: Array = f.repo.story_needs.keys().filter(func(id: String) -> bool: return StoryPeople.needed(f.repo, f.state, id))
 	var origin: MilitaryCohort = f.state.military_cohorts[f.state.military_rosters[f.att[0]].cohort_ids[-1]]
 	var cohort := MilitaryCohort.of("fixture:needed", f.att[0], origin.source_province, origin.source_population_field, "noble", 1)
-	cohort.person_id = ids[0]
-	cohort.family_name = f.state.characters[ids[0]].family_name
 	Unit.edit_of(f.state, f.att[0]).set_men("infantry", 151)
 	var raised := MilitaryRoster.mobilize(f.repo, f.state, "fixture:needed:raised", [cohort], "Test captain")
 	assert_true(raised.is_ok(), str(raised.error))
+	f.state.military_cohorts["fixture:needed"].person_id = ids[0]
 	return ids[0]
 
 
@@ -69,6 +67,7 @@ func _fight_out(f: Dictionary, most := 60) -> Array:
 	for day: int in most:
 		Drawn.next_day(f)
 		events = BattleDay.step(f.repo, f.state, Drawn.ID).events
+		Drawn.flee(f)
 		if Battle.by_id(f.state, Drawn.ID) == null:
 			return events
 	return events
@@ -110,10 +109,10 @@ func test_the_whole_side_is_counted_and_not_one_unit() -> void:
 
 
 func test_the_enemy_counts_as_the_scouts_reckon_him() -> void:
-	var f := _field(150, 200)
-	var told := KnownStrength.of(f.repo, f.state, f.battle, f.def[0]).men
-	assert_eq(SmallForce.reckoned_foe(f.repo, f.state, f.battle), told)
-	assert_ne(told, 200, "a step of his strength bar, not his head count")
+	var f := _field(140, 270)
+	assert_eq(SmallForce.reckoned_foe(f.repo, f.state, f.battle), 300)
+	assert_eq(_open(f), [SmallForce.BREAK_OUT, SmallForce.LAST_STAND], "270 are not twice 140, but our men take them for 300")
+	assert_eq(_open(_field(60, 90)), [SmallForce.HARRY, SmallForce.NIGHT_RAID], "a handful is no host")
 
 
 func test_the_chances() -> void:
@@ -278,6 +277,7 @@ func test_a_last_stand_never_breaks_and_leaves_no_prisoner() -> void:
 		var fit: int = SmallForce.men(f.repo, f.state, f.battle, "att")
 		Drawn.next_day(f)
 		BattleDay.step(f.repo, f.state, Drawn.ID)
+		Drawn.flee(f)
 		if fit > 0 and Battle.by_id(f.state, Drawn.ID) != null:
 			assert_eq(f.battle.flight.routed_side, "", "day %d: nobody breaks while one of them stands" % days)
 	assert_gt(days, int(f.repo.bal("battle_max_rounds")), "no draw ends it")
@@ -343,3 +343,28 @@ func test_the_same_save_gives_the_same_end() -> void:
 				_fight_out(g, 4)
 			ends.append(JSON.stringify(g.state.to_dict(), "", true))
 		assert_true(ends[0] == ends[1], "%s: the same dice, the same end" % choice)
+
+
+func test_a_march_near_a_strong_enemy_is_warned_of() -> void:
+	var f := _field(150, 1000)
+	f.state.battles.clear()
+	for code: String in f.state.foes.keys():
+		if code != f.def[0]:
+			f.state.foes.erase(code)
+	f.state.sightings.clear()
+	var foe: Vector2i = f.state.foes[f.def[0]].at()
+	var away := foe + Vector2i(500000, 0)
+	var past: Array[Vector2i] = [foe + Vector2i(-60000, 9000), foe + Vector2i(60000, 9000)]
+	var far: Array[Vector2i] = [foe + Vector2i(-60000, 30000), foe + Vector2i(60000, 30000)]
+	var near := SmallForceMarch.warning(f.repo, f.state, f.att, past)
+	assert_eq(Msg.key_of(near), "battle.small_force.march_warning", "he stands in sight")
+	assert_eq(near["params"]["men"], 150)
+	assert_true(Msg.is_ok(SmallForceMarch.warning(f.repo, f.state, f.att, far)), "he is a long way off")
+	for code: String in f.state.regiments:
+		Drawn.stand(f.state, code, away)
+	assert_true(Msg.is_ok(SmallForceMarch.warning(f.repo, f.state, f.att, past)), "nobody has seen him: nothing gives him away")
+	Sighting.record(f.state, f.def[0], Sighting.make(Sighting.KIND_UNIT, f.def[0], foe, 1, Sighting.SPY, 300))
+	assert_true(Msg.is_ok(SmallForceMarch.warning(f.repo, f.state, f.att, past)), "a spy told of 300, no more than twice our number")
+	Drawn.set_arm(f.repo, f.state, f.att[0], "infantry", 200)
+	Sighting.record(f.state, f.def[0], Sighting.make(Sighting.KIND_UNIT, f.def[0], foe, 2, Sighting.SPY, 1000))
+	assert_true(Msg.is_ok(SmallForceMarch.warning(f.repo, f.state, f.att, past)), "200 men are no small force")

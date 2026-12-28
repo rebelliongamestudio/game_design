@@ -26,11 +26,18 @@ static func men(repo: DataRepository, state: GameState, battle: Battle, side: St
 		return sum + ArmySystem.fit_count(repo, state, code), 0)
 
 
-## The men of the side against the crown's as its scouts reckon them, never the true number.
+## The men of the side against the crown's as its scouts reckon them, never the true number: unit by unit the
+## number the map writes over each. The steps of his strength bar (KnownStrength) are too coarse here: one
+## step is more men than a small force has.
 static func reckoned_foe(repo: DataRepository, state: GameState, battle: Battle) -> int:
 	var foe := BattleParley.other_side(BattleParley.crown_side(state, battle))
 	return battle.side(foe).units.reduce(func(sum: int, code: String) -> int:
-		return sum + KnownStrength.of(repo, state, battle, code).men, 0)
+		return sum + about(repo, state, code), 0)
+
+
+## The men of the enemy's unit `code` as those who see it reckon them.
+static func about(repo: DataRepository, state: GameState, code: String) -> int:
+	return Sight.about(repo, Sight.men_of(repo, state, code), int(repo.bal("player_sight_estimate_quality")), 0)
 
 
 static func is_small(repo: DataRepository, ours: int) -> bool:
@@ -181,6 +188,16 @@ static func __awaits_choice(repo: DataRepository, state: GameState, battle: Batt
 ## Per mille of its losses that `code` takes: men who harry never stand to be hit.
 static func loss_permille(repo: DataRepository, battle: Battle, code: String) -> int:
 	return int(repo.bal("harry_loss_permille")) if harries(battle, code) else 1000
+
+
+## Per mille of its men that `code` loses in the fight `pair` that came to `eff`, where others would lose
+## `usual`: men sworn to stand do not run from a rout, and are cut down where they stand.
+static func standing_loss_permille(repo: DataRepository, battle: Battle, pair: LinePair, code: String, eff: int, usual: int) -> int:
+	if not sworn(battle, code):
+		return usual
+	var routed := BattleRounds.tier_of(repo, eff).rout
+	return maxi(usual, int(repo.bal("last_stand_overrun_loss_permille"))) \
+		if routed == ("attacker" if code in pair.fighters("att") else "defender") else usual
 
 
 ## The morale the round under way (`battle.pending_round`) costs `code` besides, for the men it has before it.
