@@ -210,6 +210,8 @@ func __follow_state() -> void:
 	__followed = now
 	__recut.what_for = FrameWork.For.DAY if shown else FrameWork.For.AHEAD
 	__follow.what_for = __recut.what_for
+	if __cut_due:  # first who is drawn, then their days: the days in hand would keep the cut from its turn
+		__follow.drop()
 	__owe_days()
 	if __cut_due:
 		FrameShare.soon(ctx.share, __recut)
