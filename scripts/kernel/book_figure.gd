@@ -72,6 +72,15 @@ func __held(repo: DataRepository) -> Variant:
 			for effect in repo.development_tier_effects:
 				if effect.axis == key[0] and effect.tier == int(key[1]) and effect.channel == key[2] and effect.target == key[3]:
 					return effect.worth(repo)
+		"development_axes":
+			for step in repo.development_axes:
+				if step.axis == key[0] and step.tier == int(key[1]):
+					return __of(step)
+		"learnings":
+			return __of(repo.learnings.get(row))
+		"learning_effects":
+			return Learnings.worth(repo, key[0], key[1]) \
+				if repo.learning_effects.any(func(e: LearningEffect) -> bool: return e.code == key[0] and e.channel == key[1]) else null
 	return null
 
 

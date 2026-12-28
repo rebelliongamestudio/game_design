@@ -237,6 +237,34 @@ func test_what_is_mastered_says_so() -> void:
 	assert_string_contains(page.foot_text(), "Your realm has mastered the Knights' Oath.")
 
 
+## A press anywhere on a sheet that can be taken takes it. The name of one in hand, or of one that cannot be
+## taken, opens its entry in THE BOOKS, and so do the heads of the two sides.
+func test_a_name_opens_its_entry_and_never_stands_in_the_way_of_a_choice() -> void:
+	var r: GameRoot = await __court(__bound("renaissance"))
+	var page := await __open(r)
+	var sheet := page.sheets("renaissance")[1]
+	await __click(r, sheet.name_label())
+	assert_false(r.books_screen().visible)
+	assert_true(page.seal_button().visible, "a press on its name takes it too")
+	await __click(r, sheet.name_label())
+	assert_true(r.books_screen().visible)
+	assert_eq(r.books_screen().open_entry(), "masons_school")
+	assert_true(page.visible, "THE BOOKS lie over the page")
+	await __escape(r)
+	assert_false(r.books_screen().visible)
+	assert_true(page.seal_button().visible, "what the king had in hand is in it still")
+	await __click(r, page.sheets("chivalry")[0].name_label())
+	assert_eq(r.books_screen().open_entry(), "couched_lance", "a shut sheet's name leads there at once")
+	await __escape(r)
+	await __click(r, page.get_node("%Chivalry"))
+	assert_eq(r.books_screen().open_entry(), "chivalry")
+	await __escape(r)
+	await __escape(r)
+	assert_false(page.seal_button().visible, "laid back")
+	await __click(r, sheet.name_label())
+	assert_true(page.seal_button().visible, "its name is free to be pressed again")
+
+
 func test_the_page_keeps_its_scenes_look() -> void:
 	var r: GameRoot = await __court()
 	var page := await __open(r)
