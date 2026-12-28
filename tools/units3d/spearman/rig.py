@@ -2,7 +2,8 @@
 
 In the open Blender, on `spearman_rig_00_body.blend` (the body `Infantry_body`, the gear `Weapon` and `Shield`),
 a step a call, because each of ARP's operators needs the live viewport and a settled scene:
-`smart()`, `detect()`, `fixrefs()`, `match_bind()`, `fill()`, `sides()`, `pin()`, `sockets()`, `armpits()`, `gate()`.
+`smart()`, `detect()`, `fixrefs()`, `match_bind()`, `fill()`, `sides()`, `pin()`, `sockets()`, `armpits()`, `sleeves()`,
+`skirt()`, `rim()`, `gate()`.
 The names are the contract all foot shares (`tools/units3d/infantry_arp/README.md`): rig `rig`, body `Infantry_body`,
 gear `Weapon` and `Shield` on the bones `cc_weapon.r` and `cc_weapon.l`.
 """
@@ -38,6 +39,20 @@ ARMPIT_LIDS = (("coat", 20, ((0.55, 0.020),), 0.030, 1), ("arm", 16, (), 0.020, 
 ARMPIT_PATCH = 8                           # corners of the flat patch over a small hole in a sleeve
 ARMPIT_BEHIND, ARMPIT_UNDER = 0.005, 0.003  # a lid's edge: metres behind the rim, metres under the part's surface
 ARMPIT_UV = (0.20642, 0.61804, 0.0090)     # an even patch of dyed wool in the body's maps: u, v, radius
+# A sleeve's head lies under the cuirass. From SLEEVE[0] metres off the midline inward it follows the trunk in the
+# shares SLEEVE_TRUNK, so it stays under the plate when the arm moves; out to SLEEVE[1] it eases into the arm's bones.
+SLEEVE = (0.165, 0.30)
+SLEEVE_TRUNK = {"spine_02.x": 0.7, "shoulder": 0.3}
+SLEEVE_ARM = ("c_arm_twist_offset", "arm_stretch", "forearm_stretch", "forearm_twist")
+# The skirt is the coat under SKIRT_TOP (metres over the ground). Its outer cloth looks away from the upright
+# through SKIRT_AXIS (x, y). The two edges of the slit at its front, within SLIT metres of the midline and under
+# SLIT_TOP, share both thighs, so the slit stays shut. What the skirt covers moves as its outer cloth does: its
+# lining, the mail hem, and the hose from LEG_UNDER[0] up, wholly from LEG_UNDER[1].
+SKIRT_TOP, SKIRT_AXIS, SKIRT_OUT = 1.00, (0.0, 0.005), 0.15
+SLIT, SLIT_TOP = 0.05, 0.97
+LEG_UNDER = (0.72, 0.80)
+LINING_UV = 0.8                            # the lining's share of the wool patch (ARMPIT_UV)
+RIM = (0.75, 0.40)                         # the cuirass's share of the first and the second ring of cloth round its steel
 
 
 def _view3d():
@@ -219,6 +234,16 @@ def pin():
         for i in idx:
             _set(body, int(i), shares)
         done[name] = len(idx)
+    steel = _steel(me, part)
+    for i in steel:
+        _set(body, i, CUIRASS)
+    done["cuirass"] = len(steel)
+    _limit(body)
+    return done
+
+
+def _steel(me, part):
+    """The coat's vertices whose texels in the metal map are metal."""
     img = bpy.data.images["body_mr.png"]
     size = img.size[0]
     px = np.empty(size * size * 4, np.float32)
@@ -229,12 +254,7 @@ def pin():
         if part[lp.vertex_index] == PARTS.index("coat"):
             u, v = uv[lp.index].uv
             votes.setdefault(lp.vertex_index, []).append(metal[min(size - 1, int(v * size)), min(size - 1, int(u * size))])
-    steel = [i for i, m in votes.items() if np.mean(m) > .5 and me.vertices[i].co.z > 0.97]
-    for i in steel:
-        _set(body, i, CUIRASS)
-    done["cuirass"] = len(steel)
-    _limit(body)
-    return done
+    return [i for i, m in votes.items() if np.mean(m) > .5 and me.vertices[i].co.z > 0.97]
 
 
 def sockets():
@@ -427,6 +447,126 @@ def armpits():
     _only(ob, body)
     _run(bpy.ops.object.join)
     return dict(done=True, vertices=len(me.vertices) - before, triangles=len(faces), body=len(me.polygons))
+
+
+def _mixed(a, b, share):
+    """Two vertices' shares mixed: `share` of b, the rest of a."""
+    out = {n: w * (1 - share) for n, w in a.items()}
+    for n, w in b.items():
+        out[n] = out.get(n, 0) + w * share
+    return out
+
+
+def sleeves():
+    """A sleeve's head, and the armpit's cloth that follows the arm, stay under the cuirass (SLEEVE)."""
+    body = _body()
+    me = body.data
+    part, weights = _part_of_vertex(me), _weights(body, _deform())
+    lid = np.zeros(len(me.vertices), bool)
+    me.attributes["armpit"].data.foreach_get("value", lid)
+    done = 0
+    for i, v in enumerate(me.vertices):
+        side = ".l" if v.co.x > 0 else ".r"
+        arm = {n: w for n, w in weights[i].items() if n in [b + side for b in SLEEVE_ARM]}
+        sleeve = part[i] == PARTS.index("arm_l" if side == ".l" else "arm_r")
+        if not (sleeve or (lid[i] and arm)) or abs(v.co.x) >= SLEEVE[1]:
+            continue
+        t = min(1.0, max(0.0, (abs(v.co.x) - SLEEVE[0]) / (SLEEVE[1] - SLEEVE[0])))
+        t = t * t * (3 - 2 * t)
+        total = sum(arm.values())
+        arm = {n: w / total for n, w in arm.items()} if total > 0 else {SLEEVE_ARM[0] + side: 1.0}
+        trunk = {(n if n.endswith(".x") else n + side): w for n, w in SLEEVE_TRUNK.items()}
+        _set(body, i, _shares([_mixed(trunk, arm, t)]))
+        done += 1
+    return done
+
+
+def _skirt_cloth(me, part):
+    """The skirt's vertices: its outer cloth and its lining."""
+    outer, lining = [], []
+    for i, v in enumerate(me.vertices):
+        if part[i] != PARTS.index("coat") or v.co.z >= SKIRT_TOP:
+            continue
+        off = Vector((v.co.x - SKIRT_AXIS[0], v.co.y - SKIRT_AXIS[1], 0))
+        out = off.length > 0.02 and v.normal.dot(off.normalized()) > SKIRT_OUT
+        (outer if out else lining).append(i)
+    return outer, lining
+
+
+def skirt():
+    """The slit at the skirt's front stays shut, and what the skirt covers moves with it, so no thigh comes
+    through the cloth (SKIRT_*, SLIT, LEG_UNDER). The lining is drawn as wool: a lining that shows is cloth."""
+    body = _body()
+    me = body.data
+    part, weights = _part_of_vertex(me), _weights(body, _deform())
+    outer, lining = _skirt_cloth(me, part)
+    kd = KDTree(len(outer))
+    for k, i in enumerate(outer):
+        kd.insert(me.vertices[i].co, k)
+    kd.balance()
+    other = lambda n: n[:-2] + (".l" if n.endswith(".r") else ".r") if n[-2:] in (".l", ".r") else n
+    first = {i: dict(weights[i]) for i in outer}
+    for i in outer:
+        co = me.vertices[i].co
+        if abs(co.x) < SLIT and co.z < SLIT_TOP:
+            twin = outer[kd.find(Vector((-co.x, co.y, co.z)))[1]]
+            mirrored = {other(n): w for n, w in first[twin].items()}
+            weights[i] = _shares([_mixed(first[i], mirrored, 0.5 * (1 - abs(co.x) / SLIT))])
+            _set(body, i, weights[i])
+
+    def cloth(point):
+        near = {}
+        for _, k, d in kd.find_n(point, 4):
+            for n, w in weights[outer[k]].items():
+                near[n] = near.get(n, 0) + w / max(d, 1e-3) ** 2
+        total = sum(near.values())
+        return {n: w / total for n, w in near.items()}
+
+    done = dict(slit=sum(1 for i in outer if abs(me.vertices[i].co.x) < SLIT and me.vertices[i].co.z < SLIT_TOP),
+                lining=len(lining), hem=0, hose=0)
+    for i in lining:
+        _set(body, i, _shares([cloth(me.vertices[i].co)]))
+    for i, v in enumerate(me.vertices):
+        if part[i] == PARTS.index("hem"):
+            _set(body, i, _shares([cloth(v.co)]))
+            done["hem"] += 1
+        elif part[i] in (PARTS.index("leg_r"), PARTS.index("leg_l")) and v.co.z > LEG_UNDER[0]:
+            share = min(1.0, (v.co.z - LEG_UNDER[0]) / (LEG_UNDER[1] - LEG_UNDER[0]))
+            _set(body, i, _shares([_mixed(weights[i], cloth(v.co), share)]))
+            done["hose"] += 1
+    u, v, size = ARMPIT_UV
+    inside, uv = set(lining), me.uv_layers[0].data
+    face = np.zeros(len(me.polygons), int)
+    me.attributes["part"].data.foreach_get("value", face)
+    for p in me.polygons:
+        if face[p.index] != PARTS.index("coat") or not all(i in inside for i in p.vertices):
+            continue
+        for lp in p.loop_indices:
+            co = me.vertices[me.loops[lp].vertex_index].co
+            turn, out = math.atan2(co.y, co.x), min(1.0, max(0.0, (co.z - 0.68) / (SKIRT_TOP - 0.68)))
+            uv[lp].uv = (u + size * LINING_UV * out * math.cos(turn), v + size * LINING_UV * out * math.sin(turn))
+    me.update()
+    return done
+
+
+def rim():
+    """The cloth round the cuirass's steel follows the cuirass in part (RIM), so no edge tears open beside the plate."""
+    body = _body()
+    me = body.data
+    part, weights = _part_of_vertex(me), _weights(body, _deform())
+    steel = set(_steel(me, part))
+    near = {}
+    for e in me.edges:
+        a, b = e.vertices
+        near.setdefault(a, set()).add(b)
+        near.setdefault(b, set()).add(a)
+    cloth = (PARTS.index("coat"), PARTS.index("belt"))
+    first = {j for i in steel for j in near[i] if j not in steel and part[j] in cloth}
+    second = {j for i in first for j in near[i] if j not in steel and j not in first and part[j] in cloth}
+    for ring, share in zip((first, second), RIM):
+        for i in ring:
+            _set(body, i, _shares([_mixed(weights[i], CUIRASS, share)]))
+    return dict(first=len(first), second=len(second))
 
 
 def gate():
