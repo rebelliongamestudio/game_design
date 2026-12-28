@@ -13,3 +13,7 @@ jungle,axemen,1000,1000,axes clear the undergrowth: no jungle penalty
 jungle,heavy_infantry,700,700,"plate is poor in rough, wet or close ground"
 marsh,heavy_infantry,800,800,
 forest,heavy_infantry,900,900,
+jungle,spearman,750,750,"a long spear and a tall shield catch among trees"
+forest,spearman,850,850,
+jungle,halberdier,750,750,"a long shaft and a tall shield catch among trees"
+forest,halberdier,900,900,"a shorter shaft than the spear's catches less"

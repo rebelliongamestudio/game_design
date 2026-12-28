@@ -83,7 +83,7 @@ func texture_for(repo: DataRepository, state: GameState, row: Dictionary, viewpo
 		widths["mark"] = repo.bal("war_mark_px")
 		widths["mark_reach_alpha"] = repo.bal("war_mark_reach_alpha")
 		widths["mark_reach"] = repo.bal("war_mark_reach_px")
-		painter.paint(WarSheetInk.strokes(repo, state, row, size.x, WarBake.of(repo)), repo.war_palette, widths, font)
+		painter.paint(WarSheetInk.strokes(repo, state, row, size.x, WarBake.of(repo)), LookTables.all().war_palette, widths, font)
 		viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 		await frame_done
 		if gen != _gen:
@@ -143,7 +143,7 @@ func fine_for(repo: DataRepository, state: GameState, row: Dictionary, viewport:
 	for k: String in FINE_PX:
 		widths[k] = repo.bal("war_fine_%s_px" % k)
 	widths["mark"] = repo.bal("war_fine_mark_px")
-	painter.paint(WarFinePrint.strokes(repo, state, row, size.x, WarBake.of(repo)), repo.war_palette, widths, font, false, true)
+	painter.paint(WarFinePrint.strokes(repo, state, row, size.x, WarBake.of(repo)), LookTables.all().war_palette, widths, font, false, true)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	await frame_done
 	if gen != _gen:
@@ -193,7 +193,7 @@ func intel_for(repo: DataRepository, state: GameState, row: Dictionary, viewport
 		widths[k if k != "label" else "intel_label"] = repo.bal("war_intel_%s_px" % k)
 	for k: String in INTEL_RATIOS:
 		widths[k] = repo.bal("war_intel_%s" % k)
-	painter.paint(strokes, repo.war_palette, widths, font, true)
+	painter.paint(strokes, LookTables.all().war_palette, widths, font, true)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	await frame_done
 	if gen != _gen:

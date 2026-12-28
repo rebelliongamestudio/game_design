@@ -1,5 +1,4 @@
 extends GutTest
-const SuiteData := preload("res://tests/suite_data.gd")
 const BuildTerrain := preload("res://tools/map3d/build_terrain.gd")
 ## Map3DGroundGrain: the ground's pictures calmed up close and the bare ground's relief over
 ## them, spliced into Terrain3D's shader, by the table of what each ground wears.
@@ -28,7 +27,7 @@ func test_the_relief_lies_under_the_weather() -> void:
 
 
 func test_every_ground_has_a_row() -> void:
-	var kinds := SuiteData.repo().map3d_ground_kinds
+	var kinds := Map3DTables.all().ground_kinds
 	assert_eq(kinds.size(), BuildTerrain.TEXTURES.size())
 	for id in BuildTerrain.TEXTURES.size():
 		assert_eq(kinds[id].texture if kinds.has(id) else "", String(BuildTerrain.TEXTURES[id][0]), "terrain texture %d" % id)
@@ -57,7 +56,7 @@ func test_a_tier_without_grain_keeps_the_pictures() -> void:
 	var mat := FakeMat.new()
 	var look := Map3DGroundLook.shared()
 	for tier: String in Map3DQuality.TIERS:
-		Map3DGroundGrain.set_quality(mat, look, Map3DQuality.row(SuiteData.repo(), tier))
+		Map3DGroundGrain.set_quality(mat, look, Map3DQuality.row(tier))
 		assert_eq(mat.params["grain"], 0.0 if tier == "low" else 1.0, tier)
 
 

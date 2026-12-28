@@ -17,7 +17,7 @@ func _init(p_repo: DataRepository, p_row := GraphicsTier.new()) -> void:
 
 ## The tier's row: the view's, or high's (today's look) when none is set.
 func q() -> GraphicsTier:
-	return row if row.tier != "" else Map3DQuality.row(repo, "high")
+	return row if row.tier != "" else Map3DQuality.row("high")
 
 
 ## The graphics tier's share of the window's pixels the 3D view renders at.

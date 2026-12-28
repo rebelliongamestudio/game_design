@@ -5,9 +5,8 @@ extends Map3DHudPiece
 ## (`battle_unit_full_men`), so a weak unit's bar is short however full its block stands; a thin line
 ## runs on to the full length. A mark stands at what the unit brought, and the ground it has lost
 ## since is dark. It says what the crown knows and no more (KnownStrength): a foe's is cut into the
-## steps his strength is reckoned in; that of an own unit which has fought since the king last had
-## word of it is dimmed; one close to breaking wears a second, warning outline with a point at
-## either end. The look is these exports, edited on the Hud's Strength node in world_map_3d.tscn.
+## steps his strength is reckoned in; one close to breaking wears a second, warning outline with a
+## point at either end. The look is these exports, edited on the Hud's Strength node in world_map_3d.tscn.
 
 ## A full unit's bar: this share of the room of a battle cell, between these widths, design px.
 @export var width_share := 0.5
@@ -25,8 +24,6 @@ extends Map3DHudPiece
 @export var mark := Color("f3eedf")
 @export var mark_out_px := 2.0
 @export var mark_px := 1.5
-## How much of a bar is seen when the unit has fought since the king last had word of it.
-@export var stale_alpha := 0.45
 ## The outline of a unit close to breaking: its colour, width, and the points at the bar's ends.
 @export var warn := Color("f2b233")
 @export var warn_px := 1.5
@@ -43,7 +40,6 @@ class Bar:
 	var brought := 0.0
 	var hue := Color()
 	var steps := 0  ## a foe's: how many steps a full unit is reckoned in; 0 an own unit
-	var stale := false
 	var shaken := false
 
 
@@ -102,7 +98,6 @@ func bars() -> Array[Bar]:
 		bar.brought = minf(reading.brought / full, 1.0)
 		bar.hue = MapPalette.color_of(ctx.repo, Units.realm_of(ctx.repo, code, src.game.state()))
 		bar.steps = int(ctx.repo.bal("battle_foe_strength_steps")) if reading.estimate else 0
-		bar.stale = reading.stale
 		bar.shaken = reading.shaken
 		out.append(bar)
 	out.sort_custom(func(a: Bar, b: Bar) -> bool: return a.at.y < b.at.y)
@@ -130,29 +125,24 @@ func _draw() -> void:
 
 
 func __draw_bar(bar: Bar) -> void:
-	var seen := stale_alpha if bar.stale else 1.0
 	var half := height_px / 2.0
 	var top := bar.at - Vector2(0.0, half)
 	var brought_px := bar.full_px * bar.brought
 	var men_px := bar.full_px * bar.men
-	draw_line(bar.at + Vector2(brought_px, 0.0), bar.at + Vector2(bar.full_px, 0.0), __seen(line_color, seen), ink_px, true)
+	draw_line(bar.at + Vector2(brought_px, 0.0), bar.at + Vector2(bar.full_px, 0.0), line_color, ink_px, true)
 	var body := Rect2(top, Vector2(brought_px, height_px))
-	draw_rect(body.grow(ink_px), __seen(ink, seen))
-	draw_rect(body, __seen(lost, seen))
-	draw_rect(Rect2(top, Vector2(men_px, height_px)), __seen(bar.hue, seen))
+	draw_rect(body.grow(ink_px), ink)
+	draw_rect(body, lost)
+	draw_rect(Rect2(top, Vector2(men_px, height_px)), bar.hue)
 	for i in range(1, bar.steps):
 		var x := bar.full_px * i / bar.steps
 		if x < brought_px - 0.5:
-			draw_line(top + Vector2(x, 0.0), top + Vector2(x, height_px), __seen(ink, seen), ink_px)
-	draw_line(top + Vector2(brought_px, -mark_out_px), top + Vector2(brought_px, height_px + mark_out_px), __seen(mark, seen), mark_px)
+			draw_line(top + Vector2(x, 0.0), top + Vector2(x, height_px), ink, ink_px)
+	draw_line(top + Vector2(brought_px, -mark_out_px), top + Vector2(brought_px, height_px + mark_out_px), mark, mark_px)
 	if bar.shaken:
 		var round_it := body.grow(ink_px + warn_px)
-		draw_rect(round_it, __seen(warn, seen), false, warn_px)
+		draw_rect(round_it, warn, false, warn_px)
 		for end: float in [-1.0, 1.0]:
 			var x := round_it.position.x if end < 0.0 else round_it.end.x
 			draw_colored_polygon(PackedVector2Array([Vector2(x, bar.at.y - warn_point_px), Vector2(x + end * warn_point_px, bar.at.y),
-				Vector2(x, bar.at.y + warn_point_px)]), __seen(warn, seen))
-
-
-static func __seen(color: Color, alpha: float) -> Color:
-	return Color(color, color.a * alpha)
+				Vector2(x, bar.at.y + warn_point_px)]), warn)

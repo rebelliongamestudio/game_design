@@ -1,5 +1,6 @@
 class_name ActionRequest
 extends RefCounted
+## An order as it is asked for: its code, what it is given and whom or what it is about.
 
 var action_code: String = ""
 var params: Dictionary = {}

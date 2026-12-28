@@ -8,7 +8,7 @@ The new foot soldier of #1306: a man, a spear and a tall hand pavise, each made 
 | the spear, 276 triangles | `gear.py` | built |
 | the pavise, 1,148 triangles | `gear.py` | built |
 
-Together 19,942 triangles, inside the foot soldier's 15,000 to 20,000. He is in the game as a figure of his own, `spearman`, that no arm wears yet ("The game file", below).
+Together 19,942 triangles, inside the foot soldier's 15,000 to 20,000. He is in the game as the spearman arm's piece, `spearman` ("The game file", below).
 
 ## The man
 
@@ -128,7 +128,7 @@ The shaft and its iron shoe are `pole(m, top)`, the part of a polearm a hand hol
 
 ## The game file
 
-He is installed as a figure of his own, `spearman`: `assets/3D/units/spearman/` (the file, one 2048 atlas in three maps, the realm's mask), `scenes/models/units/spearman.tscn`, and his rows in `army_models.tres`, `realm_tint.tres`, `unit_sounds.tres`, `settle_sounds.tres`, `army_art.csv`, `unit_locomotion.csv` and `units3d.json`. No arm wears him: a regiment is drawn with him only when its roster row names him as its `figure` (`Map3DFormation.figure_of`), and no roster row does. Whether he takes the infantry's place or stands beside it is not decided.
+He is installed as the spearman arm's piece, `spearman`: `assets/3D/units/spearman/` (the file, one 2048 atlas in three maps, the realm's mask), `scenes/models/units/spearman.tscn`, and his rows in `army_models.tres`, `realm_tint.tres`, `unit_sounds.tres`, `settle_sounds.tres`, `army_art.csv`, `unit_locomotion.csv` and `units3d.json`. The arm stands beside the infantry.
 
 ```
 /Applications/Blender.app/Contents/MacOS/Blender -b -y spearman_rig_06_skin.blend \
@@ -153,8 +153,8 @@ Which clips the game plays (`data/screens/map3d/map3d_animation.csv` names the c
 | Clip in the file | From | Played |
 | --- | --- | --- |
 | `MARCH` | `ROAD` | on the march, and a figure stepping to its place |
-| `GARRISON` | `IDLE` | under a garrison order, and as the guard a figure stands in a fight: between the strikes of a chain, between a duel's turns, held back on a late lane, as a turn ends |
-| `STANDBY` | `STANDBY` | standing otherwise: at the start, on arrival |
+| `GARRISON` | `IDLE` | under a garrison order: at ease, the spear upright |
+| `STANDBY` | `STANDBY` | standing otherwise (at the start, on arrival), and as his guard in a fight: holding a battle block, between the thrusts of a chain, between a duel's turns, held back on a late lane, as a turn ends. Every other figure's guard is its `GARRISON`; his is named by the rows of `data/screens/map3d/map3d_animation.csv` whose arm is `spearman` |
 | `DEFEND` | `DEFEND` | under the Hold stance, and defending in a battle |
 | `ATTACK`, `ATTACK_2` | the same | in the ranks, by turns (`chains`), and as the duel's strikes |
 | `BLOCK`, `BLOCK_2`, `HIT`, `HIT_2` | the same | in the front rank's duel |
@@ -171,8 +171,8 @@ What is weak in the game file:
 
 - The falls are not set on the ground as the game skins them: the dropped spear and pavise already lie on it, so the man is left as authored and parts of him are up to 19 mm off the ground in some keys of `DEATH_2`.
 - A bent elbow and knee are thinner than in the source, as on every figure the game skins linearly.
-- **His guard in a fight is the stand at ease.** The map plays `GARRISON` wherever a figure stands its guard, and his `GARRISON` is `IDLE`, the spear upright. His strikes, blocks and hits start and end on `STANDBY`'s footprints, 0.42 m from `GARRISON`'s, so between two thrusts he stands at ease and the blend slides his feet. Both blocks step: a foot travels 0.5 m in each. Naming `STANDBY` as `GARRISON` and `IDLE` as `STANDBY` in `game_export.py` would give him the levelled guard there; it changes how he stands in a town.
-- **His thrust is longer than the ground between two blocks.** Two blocks stand half of each one's longest blow from the middle (`Map3DBlock.hold_of`), so against a man with a short weapon the spear's tip ends about 0.1 m out behind him. `tests/map3d/duel/test_duel_reach.gd` measures his reach and keeps him out of its pairings for that reason; `tests/map3d/duel/test_map3d_duel_data.gd` does not hold his blocks to the guard's footprints.
+- **Both blocks step.** His strikes, blocks and hits start on the footprints of his guard in a fight (`STANDBY`). A foot travels 0.5 m in each block and ends 0.05 of the head's height (about 8 cm) from where the guard has it, which the blend back into the guard slides.
+- **His thrust is longer than the ground between two blocks.** Two blocks stand half of each one's longest blow from the middle (`Map3DBlock.hold_of`), so against a man with a short weapon the spear's tip ends about 0.1 m out behind him. `tests/map3d/duel/test_duel_reach.gd` measures his reach and keeps him out of its pairings for that reason; `tests/map3d/duel/test_map3d_duel_data.gd` holds his blocks to starting on the guard's footprints and ending by them, not to planted feet.
 - **Red stays red under the hat.** A patch of red cloth behind the ear lies outside the realm's mask (761 faces of the file lie on red cloth outside it, 0.047 m2, most of them here and under the belt), and the collar's dye is patchy against the neck. The mask is `man_maps.py`'s (`TINTED`).
 - A dark tear opens in the back of the right sleeve when the arm is raised (`CHEER`), and the mail hem under the skirt shows black gaps in a wide stance.
 - Beside the installed infantryman his mail reads as a print on a tube; at the hem it reads as fur.

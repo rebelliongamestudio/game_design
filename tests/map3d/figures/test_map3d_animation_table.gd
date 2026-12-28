@@ -15,15 +15,15 @@ func before_all() -> void:
 
 func test_every_required_situation_has_an_all_row() -> void:
 	for situation: String in Map3DSituations.REQUIRED:
-		assert_ne(Map3DAnimator.row_of(repo.map3d_animation, situation).action, "", situation + " has an `all` row")
+		assert_ne(Map3DAnimator.row_of(Map3DTables.all().animation, situation).action, "", situation + " has an `all` row")
 
 
 func test_every_row_is_a_situation_a_resolver_emits() -> void:
 	var stances: Array = repo.battle_stances.keys()
-	for situation: String in repo.map3d_animation:
+	for situation: String in Map3DTables.all().animation:
 		assert_true(Map3DSituations.known(situation, stances), situation + " is emitted by a resolver")
-		for row: FigureClip in repo.map3d_animation[situation]:
-			assert_true(row.arm == "all" or repo.army_art.has(row.arm), "%s's arm %s is an army model" % [situation, row.arm])
+		for row: FigureClip in Map3DTables.all().animation[situation]:
+			assert_true(row.arm == "all" or LookTables.all().army_art.has(row.arm), "%s's arm %s is an army model" % [situation, row.arm])
 			assert_gt(row.blend_s, -0.0001, situation + " blends over no negative time")
 
 
@@ -44,11 +44,11 @@ func test_every_action_is_a_clip_a_model_carries_or_a_kind_its_art_lists() -> vo
 			node.free()
 	assert_gt(players.size(), 5, "the unit, king and signal figures are found")
 	var kinds: Dictionary = {}  # every clip kind an arm's art lists (army_art.csv duel column)
-	for model: String in repo.army_art:
-		for kind: String in repo.army_art[model].duel:
+	for model: String in LookTables.all().army_art:
+		for kind: String in LookTables.all().army_art[model].duel:
 			kinds[kind] = true
-	for situation: String in repo.map3d_animation:
-		for row: FigureClip in repo.map3d_animation[situation]:
+	for situation: String in Map3DTables.all().animation:
+		for row: FigureClip in Map3DTables.all().animation[situation]:
 			var action := row.action
 			var found := kinds.has(action) or players.any(func(p: AnimationPlayer) -> bool: return Map3DAnimator.clip_named(p, action) != "")
 			assert_true(found, "%s's %s is a clip or a clip kind of some figure" % [situation, action])
@@ -58,7 +58,7 @@ func test_every_action_is_a_clip_a_model_carries_or_a_kind_its_art_lists() -> vo
 
 func test_the_regiment_picks_in_the_old_order() -> void:
 	var pick := func(walking: bool, order: String, stance: String, battle: String) -> String:
-		return Map3DAnimator.pick(repo.map3d_animation, Map3DSituations.regiment(walking, order, stance, battle)).action
+		return Map3DAnimator.pick(Map3DTables.all().animation, Map3DSituations.regiment(walking, order, stance, battle)).action
 	assert_eq(pick.call(true, ArmySystem.ORDER_MARCH, "", "DEFEND"), "MARCH", "walking wins over a battle's pose")
 	for action: String in ["ATTACK", "DEFEND", "GARRISON", "MARCH"]:
 		assert_eq(pick.call(false, ArmySystem.ORDER_STANDBY, "hold", action), action, "the battle's " + action + " wins over a stance")
@@ -75,3 +75,40 @@ func test_a_row_for_the_arm_wins_over_all() -> void:
 	assert_eq(Map3DAnimator.row_of(rows, "x", "infantry").action, "A")
 	assert_eq(Map3DAnimator.row_of(rows, "x").action, "A")
 	assert_eq(Map3DAnimator.pick(rows, ["nothing"]).action, "", "no situation with a row: nothing")
+
+
+## A figure whose guard in a fight is not the clip it stands a garrison in has its own rows: the spearman
+## holds a block, stands between his thrusts and takes a duel's turns with his spear levelled (his STANDBY),
+## and under a garrison order he stands at ease (his GARRISON). Every other figure plays the `all` rows.
+func test_the_spearmans_guard_in_a_fight_is_his_levelled_spear() -> void:
+	var rows := Map3DTables.all().animation
+	var fight := [Map3DSituations.DUEL_GUARD, Map3DSituations.CHAIN_GUARD, Map3DSituations.FIGURE_RELEASED,
+		Map3DSituations.FIGURE_HALTED, Map3DSituations.TURN_SETTLED, Map3DSituations.BATTLE_PREFIX + "garrison"]
+	for situation: String in fight:
+		assert_eq(Map3DAnimator.row_of(rows, situation, "spearman").action, "STANDBY", "the spearman's " + situation)
+		assert_eq(Map3DAnimator.row_of(rows, situation, "infantry").action, "GARRISON", "the infantry's " + situation)
+		assert_eq(Map3DAnimator.row_of(rows, situation, "spearman").blend_s, Map3DAnimator.row_of(rows, situation).blend_s,
+			situation + " blends as every figure's")
+		assert_eq(Map3DAnimator.row_of(rows, situation, "halberdier").action, "STANDBY", "the halberdier's, whose clips are the spearman's: " + situation)
+	var pick := func(order: String, battle: String) -> String:
+		return Map3DAnimator.pick(rows, Map3DSituations.regiment(false, order, "", battle), "spearman").action
+	assert_eq(pick.call(ArmySystem.ORDER_GARRISON, ""), "GARRISON", "in a town he stands at ease")
+	assert_eq(pick.call(ArmySystem.ORDER_STANDBY, "GARRISON"), "STANDBY", "a battle block of spearmen stands with spears levelled")
+	var tune := Map3DClipTune.of(repo)
+	assert_eq(tune.action(Map3DSituations.DUEL_GUARD, "spearman"), "STANDBY")
+	assert_eq(tune.action(Map3DSituations.DUEL_GUARD, "infantry"), "GARRISON")
+	assert_eq(tune.action(Map3DSituations.DUEL_GUARD), "GARRISON", "no figure named: every figure's row")
+	var piece := Map3DPiece.new()
+	piece.build = Map3DPieceBuild.new()
+	piece.build.model = "spearman"
+	piece.build.chains = {"ATTACK": ["ATTACK", "ATTACK_2"]}
+	assert_eq(tune.chain(piece, "ATTACK").guard, "STANDBY", "between the thrusts of a chain")
+	piece.build.model = "infantry"
+	assert_eq(tune.chain(piece, "ATTACK").guard, "GARRISON")
+	var root := (load("res://scenes/models/units/spearman.tscn") as PackedScene).instantiate() as Node3D
+	add_child_autofree(root)
+	var anim := Map3DUnits.find_anim(root)
+	Map3DDuelPace.guard(anim, tune, "spearman")
+	assert_eq(String(anim.current_animation), Map3DAnimator.clip_named(anim, "STANDBY"), "a duellist of his stands levelled")
+	Map3DDuelPace.guard(anim, tune, "infantry")
+	assert_eq(String(anim.current_animation), Map3DAnimator.clip_named(anim, "GARRISON"), "as another figure he would stand his GARRISON")

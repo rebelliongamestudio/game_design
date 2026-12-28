@@ -109,24 +109,24 @@ static func gather(ctx: Map3DContext, game: Map3DGameView, pieces: Dictionary) -
 	for id: int in battles:
 		for pair in Map3DBattleGroups.fights(ctx, game, battles[id]):
 			var fight := Map3DDuelPairing.Fight.new()
-			fight.a = __front(ctx.repo, pieces, pair.att)
-			fight.b = __front(ctx.repo, pieces, pair.def)
+			fight.a = __front(pieces, pair.att)
+			fight.b = __front(pieces, pair.def)
 			for side: String in Battle.SIDES:
 				for code: String in pair.fighters(side):
 					var storms: bool = pair.kind == "storm" and side == "att"
 					var mute: bool = code == pair.main(side) and pieces.has(code) \
-						and not ctx.repo.figure_art((pieces[code] as Map3DPiece).build.model).strikes()
+						and not LookTables.all().figure_art((pieces[code] as Map3DPiece).build.model).strikes()
 					if (storms or mute) and pieces.has(code) and not BattleLines.is_shooter(ctx.repo, st, code):
-						fight.loose.append_array(__front(ctx.repo, pieces, code, false))
+						fight.loose.append_array(__front(pieces, code, false))
 			out.append(fight)
 	for code: String in pieces:  # the horse out on their ride, at the men they have come to
 		var piece: Map3DPiece = pieces[code]
 		var ride := piece.battle.ride if piece.in_battle() else null
 		if ride != null and ride.t >= ride.first_blow and ride.t < ride.strikes.y:
 			var fight := Map3DDuelPairing.Fight.new()
-			fight.a = __standing(ctx.repo, pieces, code, true, func(group: Map3DPiece.Group) -> bool: return group.figure.figure.rider != null and group.figure.figure.rider.strikes)
+			fight.a = __standing(pieces, code, true, func(group: Map3DPiece.Group) -> bool: return group.figure.figure.rider != null and group.figure.figure.rider.strikes)
 			# those who have turned to them, and before a charge the front rank besides
-			fight.b = __standing(ctx.repo, pieces, ride.struck, true, func(group: Map3DPiece.Group) -> bool:
+			fight.b = __standing(pieces, ride.struck, true, func(group: Map3DPiece.Group) -> bool:
 				return not is_nan(group.figure.figure.look) or (ride.tactic in ["", "charge"] and group.place.rank == 0))
 			for f in fight.a:
 				f.at_once = true
@@ -135,17 +135,17 @@ static func gather(ctx: Map3DContext, game: Map3DGameView, pieces: Dictionary) -
 
 
 ## The front figures of `code`'s block that stand in their places; `duel`: only those that can duel.
-static func __front(repo: DataRepository, pieces: Dictionary, code: String, duel := true) -> Array[Map3DDuellist]:
-	return __standing(repo, pieces, code, duel, func(group: Map3DPiece.Group) -> bool: return group.role == "front" and group.figure.figure.rider == null)
+static func __front(pieces: Dictionary, code: String, duel := true) -> Array[Map3DDuellist]:
+	return __standing(pieces, code, duel, func(group: Map3DPiece.Group) -> bool: return group.role == "front" and group.figure.figure.rider == null)
 
 
 ## Those of `code`'s block whom `picked` names and who stand still; `duel`: only those that can duel.
-static func __standing(repo: DataRepository, pieces: Dictionary, code: String, duel: bool, picked: Callable) -> Array[Map3DDuellist]:
+static func __standing(pieces: Dictionary, code: String, duel: bool, picked: Callable) -> Array[Map3DDuellist]:
 	var out: Array[Map3DDuellist] = []
 	var piece: Map3DPiece = pieces.get(code)
 	if piece == null or not piece.in_battle():
 		return out
-	var art := repo.figure_art(piece.build.model)
+	var art := LookTables.all().figure_art(piece.build.model)
 	for group: Map3DPiece.Group in piece.battle.groups:
 		var child := group.figure
 		var fig := child.figure

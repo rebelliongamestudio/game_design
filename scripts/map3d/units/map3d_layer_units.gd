@@ -90,7 +90,7 @@ var __fans_of: Array = []  ## what the scouting fans were last cut from
 var _marks: Map3DTacticMarks  ## a tactic's places, laid while the player points at it
 var duel_show := Map3DDuelShow.new()  ## the champions' duel before a battle; Map3DInput hands it a click
 var envoy_show := Map3DEnvoyShow.new()  ## the envoys who meet between the lines before it
-var rite_show := Map3DRiteShow.new()  ## what the king does for his men before it; Map3DKing plays his own part
+var rite_show := Map3DRiteShow.new()  ## the king's rite before it, as the commander performs it
 
 
 func _init() -> void:
@@ -200,7 +200,7 @@ func preview_build(p_ctx: Map3DContext) -> void:
 ## Has the pieces follow the state when it moved. Until they have, they walk on in the day they know.
 func __follow_state() -> void:
 	var now := [game.state(), game.revision()]
-	__cut_due = Map3DUnitBuild.roster_key(ctx, game) != _build.roster_was
+	__cut_due = Map3DUnitBuild.roster_key(game) != _build.roster_was
 	if now[0] == null:
 		refresh()  # between two reigns nobody is drawn
 		return
@@ -494,7 +494,7 @@ func built_piece(code: String) -> Map3DPiece: return _build.pieces.get(code)  ##
 ## A battle's are cut here, once however often its figures were placed since.
 func screen_rects() -> Dictionary:
 	for code: String in _unboxed:
-		var box := BattleGroupsView.boxes(ctx, cam, _build.pieces[code])
+		var box := BattleGroupsView.boxes(cam, _build.pieces[code])
 		if box.has_area(): _rects[code] = box
 	_unboxed.clear()
 	return _rects

@@ -155,6 +155,10 @@ The monthly gold, goods and moods, and the wider trade, count only while the cro
 
 In the prologue a mill or a granary on the crown's grain land also adds to the first harvest ([PROLOGUE_ACTS.md](PROLOGUE_ACTS.md) §3.4).
 
+### Where the king names no manor
+
+`MANOR_BUILD` without a manor takes the crown's best for the building: its grain manor with the most people that can take it, in the province named if one is (`ManorBuildings.first_site`). The council's granary and the one on a province's card (`RealmOrders.granary`) are this order; where no manor can take one it is refused and says what a manor needs.
+
 ### Buildings that need goods
 
 Some buildings eat goods each month (`data/economy/building_inputs.csv`): a smithy needs iron, a brewery grain. They eat what their own manor makes first. At the month's end the king's own stores sell them the rest, at the good's price. A building whose whole bill the stores cannot pay stands **idle** the next month: it makes nothing, eats nothing and brings nothing, and the card says what it lacks. On another house's manor a building eats what the manor makes, buys nothing and never stands idle.

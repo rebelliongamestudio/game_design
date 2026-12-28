@@ -4,7 +4,7 @@ const Fixture := preload("res://tests/map3d/piece_fixture.gd")
 ## one steps its turn through its arm's pivot provider.
 
 const SuiteData := preload("res://tests/suite_data.gd")
-const ARMS := ["infantry", "heavy_infantry", "axemen", "militia", "archers", "spearman", "cavalry", "royal", "artillery"]
+const ARMS := ["infantry", "heavy_infantry", "axemen", "militia", "archers", "spearman", "halberdier", "cavalry", "royal", "artillery"]
 
 var _repo: DataRepository
 
@@ -116,8 +116,8 @@ func test_a_piece_off_screen_turns_without_the_provider() -> void:
 ## 0.446 * 0.7854 / 0.158 = 2.22 rad, the same half of a 45 degree turn half of that, and the
 ## left pair rolls against the right.
 func test_the_gun_crews_own_pivot_is_scaled_to_the_turn() -> void:
-	assert_true(_repo.army_art["artillery"].own_pivot)
-	assert_false(_repo.army_art["infantry"].own_pivot, "every other arm keeps its policy provider")
+	assert_true(LookTables.all().army_art["artillery"].own_pivot)
+	assert_false(LookTables.all().army_art["infantry"].own_pivot, "every other arm keeps its policy provider")
 	var piece := _piece("artillery")
 	var anim: AnimationPlayer = piece.build.anims[0]
 	var skeleton := Map3DLocomotionPolicy.skeleton(anim)

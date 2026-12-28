@@ -126,6 +126,10 @@ const COMPUTED := ["chronicle.story.", "chronicle.stage.", "chronicle.end.", "ui
 ## The keys that only a save's history still holds, and what holds each (docs/design/I18N.md §3):
 ## they stay in every table, and the code names them no more.
 const RETIRED: Dictionary[String, String] = {
+	"battle.reason.commander_chose": "the reason of a battlefield event a commander decided, held by old saves",
+	"battle.reason.unit_chose": "the reason of a battlefield event a unit decided, held by old saves",
+	"letter.capital.help_none_no_terms": "a line of the besieged capital's letter under a law on yielding, held by old saves",
+	"letter.capital.may_fall_no_terms": "a line of the besieged capital's letter under a law on yielding, held by old saves",
 	"letter.label.house_regard": "a line of the withheld dues' letter, now said in its first sentence",
 	"letter.label.house_withheld": "a line of the withheld dues' letter, now said in its first sentence",
 	"letter.label.province_civil": "a line of the Steward's report, now one line a province",
@@ -133,6 +137,7 @@ const RETIRED: Dictionary[String, String] = {
 	"letter.label.province_strategic": "a line of the Steward's report, now one line a province",
 	"letter.label.province_tax": "a line of the Steward's report, now one line a province",
 	"letter.title.conduct": "the title of the Marshal's letters on deserters and plunder that names nobody",
+	"outcome.build.granary": "what that granary gave, as an older save's month report holds it",
 }
 ## The domains a key literal starts with.
 const DOMAINS := "(?:dev|chronicle|revolt|territory|ui|order|outcome|prisoner|siege|army|battle|news|sighting|supply|intel|diplomacy|hazard|campaign|conduct|law|courier|court|words|war|goods|legacy|manor|opinion|attribute|ideology|card|world|model|development|record|calendar|ledger|letter|story|map|house|realm|loan|faction)"
@@ -511,7 +516,7 @@ func test_every_code_word_is_in_the_table() -> void:
 		want.append("prisoner.status." + status)
 	for travel: String in ["stationary", "travelling", "rendezvous", "following", "safe_departure"]:
 		want.append("card.king.travel." + travel)
-	for tier: String in repo.graphics_quality:
+	for tier: String in LookTables.all().graphics_quality:
 		want.append("ui.settings.quality." + tier)
 	for way: String in GameSettings.DAYLIGHTS:
 		want.append("ui.settings.daylight." + way)

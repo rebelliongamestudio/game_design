@@ -37,7 +37,7 @@ static func image(repo: DataRepository, relief: Image, ruling: Ruling, px: int) 
 	var w := float(repo.map_info.get("width", "1"))
 	var h := float(repo.map_info.get("height", "1"))
 	var ih := int(round(float(px) * h / w))
-	var pal: Dictionary = repo.war_palette
+	var pal: Dictionary = LookTables.all().war_palette
 	var paper: Color = pal.get("parchment", pal["paper"])
 	var img := _parchment(repo, relief, px, ih, paper, pal.get("parchment_age", pal["paper_age"]))
 	var k := float(px) / w
@@ -65,7 +65,7 @@ static func image(repo: DataRepository, relief: Image, ruling: Ruling, px: int) 
 static func wall_image(repo: DataRepository, relief: Image, px: int, aspect: float) -> Image:
 	var w := float(repo.map_info.get("width", "1"))
 	var h := float(repo.map_info.get("height", "1"))
-	var pal: Dictionary = repo.war_palette
+	var pal: Dictionary = LookTables.all().war_palette
 	var paper: Color = pal.get("parchment", pal["paper"])
 	var age: Color = pal.get("parchment_age", pal["paper_age"])
 	var ch := maxi(1, int(round(float(px) / aspect)))
@@ -110,7 +110,7 @@ static func _burn_rim(img: Image, ink: Color, reach: int, alpha: float) -> void:
 ## Rows `skip_from` to `skip_to` (excluded) stay blank, for a caller that covers them.
 static func _parchment(repo: DataRepository, relief: Image, px: int, ih: int, paper: Color, age: Color,
 		skip_from := 0, skip_to := 0) -> Image:
-	var pal: Dictionary = repo.war_palette
+	var pal: Dictionary = LookTables.all().war_palette
 	var sea_ink: Color = pal["sea_ink"]
 	var coast_ink := (pal["ink"] as Color).darkened(0.3)
 	var lit := paper.lightened(repo.bal("war_chart_land_lift"))
@@ -191,7 +191,7 @@ static func image_with_margin(repo: DataRepository, relief: Image, ruling: Rulin
 	if margin_px <= 0:
 		return map
 	map.clear_mipmaps()
-	var pal: Dictionary = repo.war_palette
+	var pal: Dictionary = LookTables.all().war_palette
 	var paper: Color = pal.get("parchment", pal["paper"])
 	var age: Color = pal.get("parchment_age", pal["paper_age"])
 	var out := Image.create(px + 2 * margin_px, map.get_height() + 2 * margin_px, false, Image.FORMAT_RGBA8)

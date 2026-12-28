@@ -141,8 +141,8 @@ func _place() -> void:
 
 
 ## The graphics tier reaches the figure's own viewport.
-func set_tier(repo: DataRepository, tier: String) -> void:
-	(%Figure as WarInkFigure).set_tier_row(Map3DQuality.row(repo, tier))
+func set_tier(tier: String) -> void:
+	(%Figure as WarInkFigure).set_tier_row(Map3DQuality.row(tier))
 
 
 func code() -> String:
@@ -271,7 +271,7 @@ func _fill_task() -> bool:
 	var shown := _task_shown_by(view)
 	if shown == _task_shown:
 		if view != null:
-			_quote_task()   # the purse or the king's range may have moved the price
+			_quote_task()   # the purse may have moved
 		return false
 	_task_shown = shown
 	(%TaskOrders as Control).visible = view != null
@@ -615,5 +615,5 @@ func _light_tab(clip: String) -> void:
 func _ink_icon(arm: String) -> Texture2D:
 	if not _inked.has(arm):
 		_inked[arm] = WarInkIcon.inked(ResourceIconSet.texture_of(arm),
-			session.kernel.data.war_palette["ink"], _px(session.kernel.data, "war_ink_icon_light_keep"))
+			LookTables.all().war_palette["ink"], _px(session.kernel.data, "war_ink_icon_light_keep"))
 	return _inked[arm]

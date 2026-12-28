@@ -1,6 +1,6 @@
 class_name Delivery
 extends RefCounted
-## What came of an order that reached its unit: what a receipt says of it, and the wagons it set rolling.
+## What came of an order that reached its unit: what a receipt says of it, and the supply news it made.
 
 const DELIVERED := "delivered"
 ## A newer order had come first.
@@ -9,7 +9,8 @@ const STALE := "stale"
 const LAPSED := "lapsed"
 var type := ""
 var said: Variant = ""  ## a message; "" or Msg.ok() for nothing
-var set_out: Dictionary = {}  ## the day's supply news (SupplyLines.set_out_news); {} for none
+## What the Marshal's letter on supplies tells of it (SupplyLines.deliver: set_out, order_void); {} for nothing.
+var supply: Dictionary = {}
 
 func _init(p_type := DELIVERED, p_said: Variant = "") -> void:
 	type = p_type

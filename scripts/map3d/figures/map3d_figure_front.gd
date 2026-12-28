@@ -10,15 +10,24 @@ extends RefCounted
 const FRONT := preload("res://scenes/map3d/materials/figure_front.tres")
 const _SOURCE := &"figure_front_source"
 
+## How much nearer or farther than `nearest_m` a figure must come before it goes or is back, metres:
+## one on the line does not flicker while the camera moves.
+const HOLD_M := 2.0
+
 static var _fronts: Dictionary = {}
 
 
-## Every mesh under `node` (a flag's own cloth, drawn by material_override, left alone).
-static func apply(node: Node) -> void:
+## Every mesh under `node` (a flag's own cloth, drawn by material_override, keeps its material).
+## `nearest_m`: a mesh whose middle is nearer the camera than this is not drawn at all (0: always
+## drawn). At the closest zoom the camera stands among the men, and one right before it would fill
+## the view. Whole, and not faded: a half clear man shows his own inside.
+static func apply(node: Node, nearest_m := 0.0) -> void:
 	if node is MeshInstance3D:
 		_apply_mesh(node as MeshInstance3D)
+		(node as MeshInstance3D).visibility_range_begin = nearest_m
+		(node as MeshInstance3D).visibility_range_begin_margin = HOLD_M if nearest_m > 0.0 else 0.0
 	for c in node.get_children():
-		apply(c)
+		apply(c, nearest_m)
 
 
 static func _apply_mesh(m: MeshInstance3D) -> void:

@@ -1,5 +1,4 @@
 key,value,notes
-build_cost,60,
 grain_release_amount,100,gold of civil goods opened to the villages by the release order
 grain_release_contentment,5,
 grain_ration_contentment,-3,
@@ -27,7 +26,6 @@ manor_tax_per_1000,2,"ECONOMY: whole gold a month a manor pays per 1 000 people 
 ration_gold_per_1000,1,ECONOMY: civil goods (gold) the court's provinces eat a month per 1 000 people; halved under the ration order
 harvest_civil_per_1000,6,"ECONOMY: civil goods (gold) the autumn harvest brings per 1 000 people of the crown's provinces, on top of the month's goods"
 economy_check_full,0,ECONOMY (architecture RK-1): 1 = after every settlement recompute every province from scratch and push_error on any that differs from the cache (debug only; slow)
-granary_civil_gain,60,ECONOMY: civil goods a new royal granary is stocked with
 goods_trade_spread,0.25,"ECONOMY: the factor's cut — buying a pool's goods costs gold x (1 + this), selling yields gold x (1 - this)"
 goods_factor_room,5000,"ECONOMY (first guess, #1565): the gold's worth of a pool's goods the factor holds at most; with full barns he buys nothing more. It grows with his trade (goods_factor_sells_on)"
 goods_factor_least_permille,200,"ECONOMY (first guess, #1565): what he gives with full barns, per mille of his full price; between empty and full it falls in a straight line"

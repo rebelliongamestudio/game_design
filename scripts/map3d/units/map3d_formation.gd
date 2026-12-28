@@ -159,7 +159,7 @@ static func piece(repo: DataRepository, scene: PackedScene, art: FigureArt, code
 ## TownMilitia.FIGURE), else its piece (Units.piece_of).
 static func figure_of(repo: DataRepository, reg: Unit) -> String:
 	var figure := reg.figure
-	return figure if repo.army_art.has(figure) else Units.piece_of(repo, reg)
+	return figure if LookTables.all().army_art.has(figure) else Units.piece_of(repo, reg)
 
 
 ## A regiment's piece (piece) from its figure's model (army_models.tres, loaded once
@@ -175,7 +175,7 @@ static func of_regiment(repo: DataRepository, reg: Unit, figures: int, gap: floa
 		Map3DWorldLoader.warn_once("units:" + path, "map3d units: no model at " + path)
 	if scene == null:
 		return null
-	var built := piece(repo, scene, repo.figure_art(model), reg.regiment_code, figures, gap)
+	var built := piece(repo, scene, LookTables.all().figure_art(model), reg.regiment_code, figures, gap)
 	if built == null:
 		return null
 	var b := built.build

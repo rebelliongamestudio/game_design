@@ -2,8 +2,8 @@ class_name BattleReportPanel
 extends Control
 ## The result of a battle, the one window for it: who holds the field, what each side brought and
 ## what became of it, the foe's figures as the crown reckons them (KnownStrength.of_record), and the
-## full account folded under them. It opens by itself when a battle the king attended ends, from the
-## letter of a battle he did not, and from the host's page, where a menu chooses among them all.
+## full account folded under them. It opens by itself when a battle that was fought ends, from
+## that battle's letter, and from the host's page, where a menu chooses among them all.
 
 ## Closed by the player; `from` is where the window stood, for its letter's flight.
 signal closed(from: Rect2)

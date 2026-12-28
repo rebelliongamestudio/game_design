@@ -10,15 +10,10 @@ const Play := preload("res://tests/invasion_play.gd")
 const DAYS := 8
 
 
-## A stand-off contact battle with the king beside the crown's line (his reach
-## takes in the line it deploys to).
+## A stand-off contact battle of the crown's; the king is where the campaign opens, far from it.
 func _field() -> Dictionary:
 	var repo := SuiteData.with_standoff(SuiteData.loaded())
-	repo.balance["king_battle_reach_m"] = 10000
 	var s := Scenario.contact(repo, 10)
-	var at := Units.at_m(repo, s, String(Play.land_regiments(repo, 400)[0]))
-	s.king_state.x_m = at.x
-	s.king_state.y_m = at.y
 	return {"repo": repo, "state": s, "engine": TickEngine.new(repo)}
 
 
@@ -56,12 +51,10 @@ func test_the_day_stops_on_the_parley_once_lines_stand() -> void:
 	assert_eq(engine.resolve_decision(s, String(decision["token"]), choice).status, "accepted")
 	assert_eq(engine.resolve_decision(s, String(decision["token"]), choice).status, "duplicate")
 	var done := engine.resolve_day(s)
-	assert_eq(done.decision.get("step"), "rite", "the king's own step comes last")
+	assert_eq(done.decision.get("step"), "rite", "the rite comes last")
 	while done.status == "blocked" and done.decision.get("step") != decision["step"]:
 		var other: Dictionary = done.decision
 		var answer: String = "pass" if other["kind"] == "parley" else Play.unattended_choice(f.repo, s, other)
-		if answer == "":
-			answer = BattleEvents.commander_choice(f.repo, s, BattleEvent.find(s, String(other["token"])))
 		engine.resolve_decision(s, String(other["token"]), answer)
 		done = engine.resolve_day(s)
 	assert_eq(done.status, "complete", "the answered parley lets the day finish")
@@ -70,14 +63,38 @@ func test_the_day_stops_on_the_parley_once_lines_stand() -> void:
 	assert_ne(String(next.decision.get("kind", "")), "parley", "the next day does not stop on a parley")
 
 
-func test_an_absent_kings_commander_answers_and_the_day_tells_it() -> void:
+## Every question of a battle is the player's, wherever the king is: with him half the realm away and
+## with him beside the line, the same day asks the same, step by step.
+func test_the_player_is_asked_the_same_wherever_the_king_is() -> void:
+	var asked: Array = []
+	for near: bool in [false, true]:
+		var f := _field()
+		var s: GameState = f.state
+		var line := Units.at_m(f.repo, s, String(Play.land_regiments(f.repo, 400)[0]))
+		King.edit_of(s).stand(line if near else line + Vector2i(400000, 0))
+		var steps: Array = []
+		for i: int in DAYS:
+			var out: TickEngine.Day = f.engine.resolve_day(s)
+			while out.status == "blocked":
+				steps.append([s.absolute_day(), out.decision["kind"], out.decision.get("step", ""), out.decision["choices"]])
+				f.engine.resolve_decision(s, String(out.decision["token"]), String(out.decision["choices"][0]))
+				out = f.engine.resolve_day(s)
+			assert_eq(out.status, "complete")
+		asked.append(steps)
+	assert_eq(asked[0], asked[1])
+	var kinds: Array = asked[0].map(func(step: Array) -> String: return step[2] if step[2] != "" else step[1])
+	for kind: String in ["encounter", "rite", "tactics"]:
+		assert_has(kinds, kind)
+
+
+func test_an_unattended_run_answers_as_the_commander_and_the_day_tells_it() -> void:
 	var repo := SuiteData.with_standoff(SuiteData.loaded())
 	var s := Scenario.contact(repo, 10)
 	var engine := TickEngine.new(repo)
 	var told: Array = []
 	for i: int in DAYS:
 		var out := Play.day(engine, s, true)
-		assert_eq(out.status, "complete", "day %d never stops on the parley" % s.absolute_day())
+		assert_eq(out.status, "complete", "day %d" % s.absolute_day())
 		if out.status != "complete":
 			return
 		told.append_array(out.journal.battles.filter(func(e: Dictionary) -> bool:
@@ -130,10 +147,6 @@ func test_merged_battle_keeps_its_duel_and_offers_no_second() -> void:
 	for code: String in gone.att.units + gone.def.units:
 		formed[code] = s.absolute_day()
 	gone.ground.formed_day = formed
-	var crown := BattleParley.crown_side(s, gone)
-	var at := Units.at_m(repo, s, String(gone.side(crown).units[0]))
-	s.king_state.x_m = at.x
-	s.king_state.y_m = at.y
 	var offer := BattleParley.offer(repo, s, gone.id)
 	assert_eq(offer.status, "blocked", "the absorbed battle's parley")
 	if offer.status != "blocked":
@@ -176,10 +189,10 @@ func test_unattended_invasion_runs_through_parleys() -> void:
 	assert_null(s.day_resolution, "no decision waits")
 	assert_gt(s.absolute_day(), last, "the run reached its last day")
 	gut.p("battle-days with a parley's record: %d" % parleys)
-	# the invasion's hosts may meet no field line unordered: the king's own parley, unattended
+	# the invasion's hosts may meet no field line unordered: a parley of the crown's, unattended
 	var f := _field()
 	for i: int in DAYS:
 		var out := Play.day(f.engine, f.state, true)
 		assert_ne(String(out.decision.get("kind", "")), "parley", "day %d" % f.state.absolute_day())
 	assert_true(not f.state.battles.is_empty() and f.state.battles[0].talk.rites != null,
-		"the king's parley was answered as the commander would")
+		"the parley was answered as the commander would")

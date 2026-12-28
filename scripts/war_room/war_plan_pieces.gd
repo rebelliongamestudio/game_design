@@ -67,7 +67,7 @@ func _stand(node: Node3D, pack_px: Vector2, facing_deg: int) -> void:
 	var figure := node.get_node_or_null("Piece") as Node3D
 	if figure != null:
 		var at := Vector2(node.position.x, node.position.z)
-		var art: FigureArt = _repo.figure_art(String(node.get_meta("arm", "")))
+		var art: FigureArt = LookTables.all().figure_art(String(node.get_meta("arm", "")))
 		figure.rotation.y = Map3DUnits.yaw_for(Vector2.from_angle(deg_to_rad(float(facing_deg))), at + Vector2(0.0, 1.0),
 			at, art.stand_deg)
 
@@ -88,12 +88,12 @@ func _build_plan(id: String, p: WarPlans.Piece) -> Node3D:
 		var figure := (_scenes[path] as PackedScene).instantiate() as Node3D
 		figure.name = "Piece"
 		figure.scale = Vector3.ONE * across
-		var lacquer: Color = _repo.war_palette["plan_unknown"] if p.side == WarPlans.UNKNOWN \
+		var lacquer: Color = LookTables.all().war_palette["plan_unknown"] if p.side == WarPlans.UNKNOWN \
 			else MapPalette.color_of(_repo, p.side).darkened(_repo.bal("war_base_darken"))
 		for m: MeshInstance3D in Map3DUnits.meshes(figure):
 			m.set_instance_shader_parameter("lacquer", lacquer)
 			m.set_instance_shader_parameter("blank", _repo.bal("war_plan_blank"))
-			m.set_instance_shader_parameter("boxwood", _repo.war_palette["plan_boxwood"])
+			m.set_instance_shader_parameter("boxwood", LookTables.all().war_palette["plan_boxwood"])
 			if m.mesh != null:
 				top = maxf(top, (m.transform * m.mesh.get_aabb()).end.y * across)
 		root.add_child(figure)
@@ -104,8 +104,8 @@ func _build_plan(id: String, p: WarPlans.Piece) -> Node3D:
 	tag.font_size = int(_repo.bal("war_tag_font_px"))
 	tag.pixel_size = (_repo.bal("war_piece_base_mm") / 1000.0) / _repo.bal("war_tag_width_px")
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	tag.modulate = _repo.war_palette["pencil"]
-	tag.outline_modulate = _repo.war_palette["paper"]
+	tag.modulate = LookTables.all().war_palette["pencil"]
+	tag.outline_modulate = LookTables.all().war_palette["paper"]
 	tag.outline_size = int(_repo.bal("war_tag_outline_px"))
 	tag.visible = tags_shown()
 	tag.position = Vector3(across * _repo.bal("war_tag_offset"), top, 0.0)

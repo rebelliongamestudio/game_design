@@ -41,7 +41,7 @@ func test_heights_is_a_theme_of_its_own() -> void:
 ## A manor's pixel (a land cell in a province) with no settlement and no
 ## landmark within 60 pack px, and the manor it lies in.
 func _open_land() -> Dictionary:
-	var img := (load(session.kernel.data.cell_texture_path) as Texture2D).get_image()
+	var img := (load(session.kernel.data.pack().cell_texture) as Texture2D).get_image()
 	var near: Array = []
 	for b: Burg in session.kernel.data.burgs.values():
 		near.append(b.at)

@@ -84,12 +84,12 @@ func build() -> void:
 	groups.sort()
 	var by_size: Array = groups.duplicate()
 	by_size.sort_custom(func(a: String, b: String) -> bool:
-		var ra := drawn_px(ctx.repo.map3d_settlements[a])
-		var rb := drawn_px(ctx.repo.map3d_settlements[b])
+		var ra := drawn_px(Map3DTables.all().settlements[a])
+		var rb := drawn_px(Map3DTables.all().settlements[b])
 		return ra < rb if ra != rb else a < b)
 	var min_view_m := Map3DGeometry.settlement_dot_min_view_m(ctx.repo, ctx.meta, cam.view_size.y)
 	for group: String in groups:
-		var dot := ctx.repo.map3d_settlements[group]
+		var dot := Map3DTables.all().settlements[group]
 		var mesh := QuadMesh.new()
 		mesh.size = Vector2.ONE
 		mesh.material = _ring_material(dot.color, dot.ring_px, dot.line_px, dot.max_view_m,
@@ -136,7 +136,7 @@ func show_selected(code: String) -> void:
 	_selected_ring.visible = code != ""
 	if code == "":
 		return
-	var dot := ctx.repo.map3d_settlements[ctx.repo.burgs[code].group]
+	var dot := Map3DTables.all().settlements[ctx.repo.burgs[code].group]
 	_selected_ring.multimesh.set_instance_transform(0,
 		Transform3D(Basis.IDENTITY, ctx.burg_ground(code)))
 	var mat := _selected_ring.multimesh.mesh.surface_get_material(0) as ShaderMaterial

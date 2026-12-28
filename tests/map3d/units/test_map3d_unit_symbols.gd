@@ -455,10 +455,10 @@ func test_camera_only_model_refresh_does_not_rescan_admission_per_unit() -> void
 	var units := Map3DLayerUnits.new()
 	autofree(units)
 	units.bind(ctx, ctx.cam, sight)
-	var key := Map3DUnitBuild.roster_key(units.ctx, sight)
+	var key := Map3DUnitBuild.roster_key(sight)
 	for i: int in 10:
 		ctx.cam.distance = 100 + i
-		assert_eq(Map3DUnitBuild.roster_key(units.ctx, sight), key, "camera moves do not change roster inputs")
+		assert_eq(Map3DUnitBuild.roster_key(sight), key, "camera moves do not change roster inputs")
 	assert_lt(sight.calls, 3, "render refresh must not multiply the public sight scan by the unit count")
 
 

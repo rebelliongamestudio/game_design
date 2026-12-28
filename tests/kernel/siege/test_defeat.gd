@@ -24,23 +24,8 @@ func _mine() -> Array:
 	return Play.land_regiments(repo)
 
 
-## This unattended continuation trial explicitly answers each saved legal battle decision.
 func _day(engine: TickEngine, s: GameState) -> TickEngine.Day:
-	var out := Play.day(engine, s, true)
-	while out.status == "blocked":
-		var decision := out.decision
-		assert_eq(String(decision["kind"]), "battle_event")
-		var event: BattleEvent = BattleEvent.find(s, String(decision["token"]))
-		var choice := BattleEvents.commander_choice(repo, s, event)
-		assert_ne(choice, "", "a lawful affordable choice is available")
-		if choice == "":
-			return out
-		var result := engine.resolve_decision(s, String(decision["token"]), choice)
-		assert_eq(String(result.status), "accepted")
-		if result.status != "accepted":
-			return out
-		out = Play.day(engine, s, true)
-	return out
+	return Play.day(engine, s, true)
 
 
 func _host(role: String) -> String:

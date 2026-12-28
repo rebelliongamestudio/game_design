@@ -37,7 +37,7 @@ var leaving: Array[Map3DRally.Leaver] = []  ## men of units drawn no more, walki
 
 
 ## What the drawn set reads: the state, its day, its regiments (orders, stances, fronts), foes, sightings, the tactics weighed, DEV MODE.
-static func roster_key(ctx: Map3DContext, game: Map3DGameView) -> Array:
+static func roster_key(game: Map3DGameView) -> Array:
 	var st := game.state()  # native hashes see same-day edits; worked out once a kernel revision (Map3DGameView.per_revision)
 	return [st, game.per_revision(&"units", func() -> Array: return [st.absolute_day(), StateRecord.revision_of(st.regiments), StateRecord.revision_of(st.foes),
 		st.sightings.hash(), StateRecord.revision_of(st.sightings), st.army_roster.hash(), st.military_rosters.hash(), StateRecord.revision_of(st.military_rosters),
@@ -47,7 +47,7 @@ static func roster_key(ctx: Map3DContext, game: Map3DGameView) -> Array:
 
 ## Re-cut the drawn set when the state it reads moved; true when it did.
 func recut(ctx: Map3DContext, game: Map3DGameView) -> bool:
-	var key := roster_key(ctx, game)
+	var key := roster_key(game)
 	if key == roster_was:
 		return false
 	same_state = not roster_was.is_empty() and roster_was[0] == key[0]  # a loaded state walks nobody in
@@ -83,7 +83,7 @@ func _cut(ctx: Map3DContext, game: Map3DGameView) -> void:
 		if not pieces.has(key) and build(ctx, key, Units.row(ctx.repo, Sight.model_unit(
 				game.state(), String(g["kind"]), String(g["code"])), game.state()), men) != null:
 			Map3DCourierRide.fade((pieces[key] as Map3DPiece).build.node, ghost_alpha)
-			var ghost := Map3DAnimator.row_of(ctx.repo.map3d_animation, Map3DSituations.GHOST_STANDING)
+			var ghost := Map3DAnimator.row_of(Map3DTables.all().animation, Map3DSituations.GHOST_STANDING)
 			Map3DUnitAction.play_row(ctx.repo, key, pieces[key], ghost.action, ghost.blend_s)
 		if pieces.has(key):
 			drawn[key] = true

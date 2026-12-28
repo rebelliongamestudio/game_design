@@ -68,7 +68,7 @@ func test_the_cards_have_no_tangents_and_their_shader_names_none() -> void:
 
 func test_a_species_layout_wears_its_own_row() -> void:
 	var drawn := 0
-	for r in SuiteData.repo().map3d_tree_species:
+	for r in Map3DTables.all().tree_species:
 		if not r.enabled:
 			continue
 		drawn += 1
@@ -85,13 +85,13 @@ func test_a_species_layout_wears_its_own_row() -> void:
 
 func test_a_species_has_map3d_tree_variants_layouts_that_differ() -> void:
 	var repo := SuiteData.repo()
-	var row := repo.map3d_tree_species[0]
+	var row := Map3DTables.all().tree_species[0]
 	var seen := {}
 	for v in int(repo.bal("map3d_tree_variants")):
 		seen[Map3DTreeCards.layout(row, v).centres] = true
 	assert_eq(seen.size(), int(repo.bal("map3d_tree_variants")))
 	assert_eq(Map3DTreeCards.layout(row, 0).centres, Map3DTreeCards.layout(row, 0).centres, "the same every time")
-	assert_ne(Map3DTreeCards.layout(repo.map3d_tree_species[1], 0).centres, Map3DTreeCards.layout(row, 0).centres,
+	assert_ne(Map3DTreeCards.layout(Map3DTables.all().tree_species[1], 0).centres, Map3DTreeCards.layout(row, 0).centres,
 		"two species never share a layout")
 
 
@@ -99,7 +99,7 @@ func test_a_species_has_map3d_tree_variants_layouts_that_differ() -> void:
 ## variant, and each names in its colour's alpha the line of the book its own layout stands on.
 func test_clumps_of_as_many_crowns_share_a_multimesh() -> void:
 	var repo := SuiteData.repo()
-	var drawn := repo.map3d_tree_species.filter(func(r: TreeSpecies) -> bool: return r.enabled)
+	var drawn := Map3DTables.all().tree_species.filter(func(r: TreeSpecies) -> bool: return r.enabled)
 	var data := PackedFloat32Array()
 	for i in 200:
 		data.append_array([10.0 + i * 9.0, 0.0, 10.0 + (i * 37) % 1900, 0.0, 1.0, float(drawn[i % drawn.size()].kind)])
@@ -150,7 +150,7 @@ func test_a_gardens_tree_keeps_its_card_inside_the_walls() -> void:
 	if not FileAccess.file_exists(bake + "/trees.bin") or not FileAccess.file_exists(bake + "/houses.csv"):
 		pending("the pack has no build")
 		return
-	var own := repo.map3d_tree_species.filter(func(r: TreeSpecies) -> bool: return r.habit == "garden")
+	var own := Map3DTables.all().tree_species.filter(func(r: TreeSpecies) -> bool: return r.habit == "garden")
 	assert_eq(own.size(), 1, "one species of habit garden")
 	var species: TreeSpecies = own[0]
 	var reach := 0.0  # how far a card of the species reaches from its foot, in its own metres
@@ -159,7 +159,7 @@ func test_a_gardens_tree_keeps_its_card_inside_the_walls() -> void:
 		assert_eq(layout.halves.size(), 1, "one crown")
 		reach = maxf(reach, Vector2(layout.centres[0].x, layout.centres[0].z).length() + layout.halves[0])
 	var largest := repo.bal("map3d_tree_scale") * (1.0 + repo.bal("map3d_tree_size_spread"))
-	var garden := repo.map3d_houses["garden"]
+	var garden := Map3DTables.all().houses["garden"]
 	var half := Vector2(garden.width_m, garden.depth_m) * 0.5  # across, and the way it faces
 	var gardens: Array = []
 	for rows: Array in Map3DHouses.load_csv(bake + "/houses.csv").values():

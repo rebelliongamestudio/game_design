@@ -54,7 +54,7 @@ static func bind(repo: DataRepository, lights: Array[OmniLight3D]) -> void:
 		out = out.normalized() * repo.bal("war_candle_key_out_m") if key and out.length() > 0.0001 else Vector3.ZERO
 		var at := stick.position + out + Vector3(0.0, repo.bal("war_candle_key_y_m" if key else "war_candle_accent_y_m"), 0.0)
 		l.position = stick.transform.affine_inverse() * at
-		l.light_color = repo.war_palette["candle"]
+		l.light_color = LookTables.all().war_palette["candle"]
 		l.light_energy = repo.bal("war_candle_key_energy" if key else "war_candle_accent_energy")
 		l.omni_range = repo.bal("war_candle_key_range_m" if key else "war_candle_accent_range_m")
 		l.omni_attenuation = repo.bal("war_candle_key_attenuation" if key else "war_candle_accent_attenuation")

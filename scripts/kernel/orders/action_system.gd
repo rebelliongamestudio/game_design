@@ -118,10 +118,9 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 		RealmOrders.DRILL:
 			return ArmyTraining.refusal(data, state)
 		"BUILD_ECONOMIC":
-			if not req.params.get("project", "") in ["granary", ProvinceRoads.PROJECT]:
+			if req.params.get("project", "") != ProvinceRoads.PROJECT:
 				return Msg.make("order.refused.bad_project")
-			if __is_road(req):
-				return ProvinceRoads.refusal(data, state, str(req.params.get("province", "")))
+			return ProvinceRoads.refusal(data, state, str(req.params.get("province", "")))
 		"CHARACTER_REWARD":
 			if not req.params.get("mode", "gold") in ["gold"]:
 				return Msg.make("order.refused.bad_reward_mode")
@@ -479,16 +478,11 @@ func cost_of(req: ActionRequest, state: GameState) -> EventSystem.Cost:
 	return EventSystem.Cost.between(state, after, execute(req, after).effects)
 
 
-## A road is paid from the king's own purse, where its gain goes too, and not from the treasury.
-static func __is_road(req: ActionRequest) -> bool:
-	return req.action_code == "BUILD_ECONOMIC" and req.params.get("project", "") == ProvinceRoads.PROJECT
-
-
 ## The gold the order itself takes from the treasury, before the fee of its cost row.
 func __treasury_price(req: ActionRequest, state: GameState) -> float:
 	if req.action_code == RealmOrders.DRILL:
 		return float(ArmyTraining.price(data, state))   # by the men who drill
-	return 0.0 if __is_road(req) else data.actions[req.action_code].gold_cost(data)
+	return data.actions[req.action_code].gold_cost(data)
 
 
 ## The answer to a battle's or a task's order that was given before under the same request id: what
@@ -579,14 +573,11 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			effects.append(ArmyTraining.drill(data, state, Msg.make("outcome.levy.drilled")))
 			_apply(state, effects, "unrest", data.bal("drill_unrest"), Msg.make("outcome.levy.resented"))
 		"BUILD_ECONOMIC":
-			if req.params["project"] == "granary":
-				_apply(state, effects, "grain", data.bal("granary_civil_gain"), Msg.make("outcome.build.granary"))
-			else:
-				var province := ProvinceRoads.find(data, str(req.params["province"]))
-				var gain := ProvinceRoads.gain_of(data, state, province)
-				_apply(state, effects, "lord_gold", -float(ProvinceRoads.price_of(data, state, province)),
-					Msg.make("outcome.build.road", {"province": province, "gold": Msg.grouped(gain)}))
-				ProvinceRoads.build(state, province)
+			var province := ProvinceRoads.find(data, str(req.params["province"]))
+			var gain := ProvinceRoads.gain_of(data, state, province)
+			_apply(state, effects, "lord_gold", -float(ProvinceRoads.price_of(data, state, province)),
+				Msg.make("outcome.build.road", {"province": province, "gold": Msg.grouped(gain)}))
+			ProvinceRoads.build(state, province)
 		"SPY_MISSION":
 			_apply(state, effects, "legitimacy", data.bal("spy_legitimacy_gain"), Msg.make("outcome.spy.rumours_answered"))
 		"COUNCIL_CONSULT":
@@ -651,7 +642,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			MapManors.set_owner(data, state, cell, buyer, Msg.make("manor.reason.sold", {"family": buyer, "gold": int(price)}))
 			effects.append(Change.OfMetric.new("manor", -1.0, Msg.make("outcome.manor.passed", {"manor": cell, "family": buyer})))
 		"MANOR_BUILD":
-			var cell := ActionValidators.manor_of(data, req)
+			var cell := ActionValidators.build_site(data, req, state)
 			var building := String(req.params["building"])
 			var rises := data.manor_buildings[building]
 			var label := MapManors.label_of(data, cell)
@@ -1133,9 +1124,9 @@ func __send_supply_point(state: GameState, effects: Array[Effect], code: String,
 		Msg.make("outcome.carry.to_town_warrant", {"town": town}))
 	if sent.obeyed == null:
 		SupplyLines.order_set(state, code, town, rate, sent.order_id)
-	elif not sent.obeyed.set_out.is_empty():
+	elif sent.obeyed.type == Delivery.DELIVERED and not sent.obeyed.supply.is_empty():
 		effects.append(Effect.Note.new("army", Msg.make("outcome.supply.wagons_leave",
-			{"regiment": code, "town": town, "days": int(sent.obeyed.set_out["days"])})))
+			{"regiment": code, "town": town, "days": int(sent.obeyed.supply["days"])})))
 
 
 ## SUPPLY_TOWN_CHANGE: each regiment gets the supply point it would get by an order of its own, a warrant and a

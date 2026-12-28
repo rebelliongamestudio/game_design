@@ -1,5 +1,6 @@
 class_name BattleFormation
 extends RefCounted
+## How a side of a battle was drawn up, as older saves and the battle's report tell it.
 
 const DEFAULT := "double_rank"
 
@@ -42,8 +43,6 @@ static func context(repo: DataRepository, state: GameState, battle: Battle, side
 		out["training"] = mini(int(out["training"]), entry.training if entry != null else 0)
 		if ArmySystem.wounded_count(repo, state, code) > 0:
 			out["centre"] = "wounded:" + code
-		if not Units.is_foe(state, code) and KingSystem.attends(repo, state, battle):
-			out["centre"] = "king"
 	var other := "def" if side == "att" else "att"
 	out["flanked"] = BattleEngagement.flanked(repo, state, battle, members)
 	for code: String in battle.side(other).units:

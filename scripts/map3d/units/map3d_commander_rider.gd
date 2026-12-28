@@ -34,6 +34,7 @@ class Stand:
 		yaw = p_yaw
 
 
+var away := false  ## a show before the battle rides him out in its own figure (Map3DRiteShow): he is not drawn here
 var _repo: DataRepository
 var _ctx: Map3DContext
 var _cam: Map3DCameraView  ## the view his scale follows (Map3DLayerUnits.cam)
@@ -107,6 +108,19 @@ static func rear_of(points: PackedVector2Array, tails: PackedFloat32Array, face:
 	return front_of(points, tails, -face)
 
 
+## The place of a mounted figure `half_len` model metres long to its middle, drawn at `k`, behind the rear
+## rank of the battle block `piece` as its men are drawn, world XZ.
+static func behind(repo: DataRepository, piece: Map3DPiece, half_len: float, k: float) -> Vector2:
+	var face := MapCoords.facing_vector(piece.battle.lay_deg)
+	var points := PackedVector2Array()
+	var tails := PackedFloat32Array()
+	for group: Map3DPiece.Group in piece.battle.groups:
+		var figure := group.figure.build
+		points.append(Vector2(figure.node.global_position.x, figure.node.global_position.z))
+		tails.append(figure.bounds_model.end.z * figure.node.global_basis.get_scale().x)
+	return rear_of(points, tails, face) - face * lead_m(half_len, repo.bal("map3d_commander_rear_gap"), k)
+
+
 ## How far behind the rear rank his ground ends, world metres: `map3d_commander_rear_gap` of his own
 ## lengths clear, and his length.
 func room_m() -> float:
@@ -176,7 +190,7 @@ static func sync(repo: DataRepository, piece: Map3DPiece, reg: Unit, flags: ArtT
 	rider._piece = piece
 	rider._code = reg.regiment_code
 	rider._turn = deg_to_rad(layer.turn_deg_per_s)
-	rider._gallops = repo.figure_art(piece.build.model).commander_gallops
+	rider._gallops = LookTables.all().figure_art(piece.build.model).commander_gallops
 	rider._stood = []
 	rider._rest = []
 	Map3DCommanderFigure.set_flag(rider._figure,
@@ -237,7 +251,7 @@ func stand(delta := 0.0) -> void:
 		_from = null
 	# a battle block whose figures walk to their points: he comes in
 	# with them, at their gait — the gallop where his unit's arm gallops in, else the walk
-	visible = not battle or not _piece.battle.groups.is_empty()
+	visible = not away and (not battle or not _piece.battle.groups.is_empty())
 	_pace = _gait_m(_gallops and battle and not fight and _piece.battle.easing)
 	if not visible:
 		_drawn = false
@@ -337,7 +351,7 @@ func let_go(layer: Node3D) -> Map3DRally.Leaver:
 	var pace := _gait_m(_gallops)
 	_figure.reparent(layer)
 	var man := Map3DRally.Leaver.new(_figure, _anim)
-	man.clip = Map3DAnimator.clip_named(_anim, Map3DAnimator.row_of(_repo.map3d_animation, _gait).action)
+	man.clip = Map3DAnimator.clip_named(_anim, Map3DAnimator.row_of(Map3DTables.all().animation, _gait).action)
 	man.speed = pace * _figure.global_basis.get_scale().x
 	return man
 
@@ -555,7 +569,7 @@ func _stand_in() -> float:
 ## His clip for `situation`.
 func _clip_of(situation: String) -> Clip:
 	if not _clips.has(situation):  # looked up once, not every frame
-		_clips[situation] = Clip.new(Map3DAnimator.row_of(_repo.map3d_animation, situation), _anim)
+		_clips[situation] = Clip.new(Map3DAnimator.row_of(Map3DTables.all().animation, situation), _anim)
 	return _clips[situation]
 
 

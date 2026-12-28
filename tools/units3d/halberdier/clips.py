@@ -25,23 +25,19 @@ exec(open(HERE.parent / "spearman" / "clips.py").read())     # CLIPS, GEAR, curv
 
 BLADE = Vector((1.0, 0.0, 0.0))           # where the blade stands from the shaft, in the halberd's own frame
 CARRY = Vector((0.0, -0.6, -0.8))         # the way the blade is carried: he faces -Y, so forward and down
-HEAD_FROM = 1.0                           # metres up the shaft from the hand: over this, a vertex is the head's
+HEAD_FROM = 0.75                          # metres up the shaft from the hand: over this, a vertex is the head's
 
 
 def arm(blend, name="halberd"):
-    """`Weapon` takes the mesh `name` of the gear's file `blend`. The object, its socket bone and its seat on it
-    stay, so every grip and every clip holds the halberd where it held the spear. Returns its triangles."""
+    """`Weapon` takes the mesh `name` of the gear's file `blend`, with the halberd's own material and maps. The
+    object, its socket bone and its seat on it stay, so every grip and every clip holds the halberd where it held
+    the spear. Returns its triangles."""
     weapon = bpy.data.objects[GEAR[".r"]]
-    old = weapon.data
     with bpy.data.libraries.load(str(blend)) as (src, dst):
         dst.meshes = [name]
-    me = dst.meshes[0]
-    brought = me.materials[0]
-    me.materials[0] = old.materials[0]                         # the file's own material and maps, not a second copy
-    weapon.data = me
-    if brought.users == 0:
-        bpy.data.materials.remove(brought)
-    return sum(len(p.vertices) - 2 for p in me.polygons)
+    weapon.data = dst.meshes[0]
+    bpy.context.view_layer.update()                            # the new mesh's bounds, which a fall rests on
+    return sum(len(p.vertices) - 2 for p in weapon.data.polygons)
 
 
 def _turn(world, to):

@@ -18,6 +18,10 @@ static func _tune() -> Map3DDuelTune:
 	return out
 
 
+func after_each() -> void:
+	LookTables.forget()
+
+
 func _anim(clips: Array) -> AnimationPlayer:
 	var anim := AnimationPlayer.new()
 	var lib := AnimationLibrary.new()
@@ -229,7 +233,7 @@ func test_a_man_whose_block_moves_waits_for_no_body() -> void:
 func test_sync_shows_one_fall_for_each_figure_lost() -> void:
 	var repo: DataRepository = SuiteData.repo()
 	var driver := Map3DDuelDriver.new()
-	repo.army_art["probe_arm"] = ART
+	LookTables.all().army_art["probe_arm"] = ART
 	var men: Array = range(8).map(func(_i: int) -> Map3DPiece: return _child(["GARRISON", "ATTACK", "SLASH", "BLOCK", "HIT", "DEATH"]))
 	var piece := Fixture.battle(add_child_autofree(Node3D.new()), men)
 	piece.build.model = "probe_arm"

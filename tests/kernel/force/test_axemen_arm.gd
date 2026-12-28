@@ -12,16 +12,16 @@ func before_each() -> void:
 
 func test_axe_base_is_its_matchup_mean() -> void:
 	# ((1300+1000)/2 + (1100+900)/2 + (900+700)/2 + (1200+900)/2 + (1000+1000)/2 + (1100+900)/2
-	# + (1300+1100)/2) / 7
-	# = (1150 + 1000 + 800 + 1050 + 1000 + 1000 + 1200) / 7 = 7200 / 7 = 1028 (whole; the last term is its
-	# militia row)
-	assert_eq(ArmyPower.arm_base(repo, "", "axemen", 0), 1028)
+	# + (1300+1100)/2 + (1300+1100)/2 + (1300+1100)/2) / 9
+	# = (1150 + 1000 + 800 + 1050 + 1000 + 1000 + 1200 + 1200 + 1200) / 9 = 9600 / 9 = 1066 (whole; the last three terms
+	# are its militia, spearman and halberdier rows)
+	assert_eq(ArmyPower.arm_base(repo, "", "axemen", 0), 1066)
 
 
 func test_infantry_base_counts_its_axe_row() -> void:
-	# (1000 + 950 + 1250 + 1000 + (1000+800)/2 + (900+900)/2 + (1200+1100)/2) / 7 = 7150 / 7 = 1021 (whole)
-	# (the last terms are its heavy-infantry row and its militia row)
-	assert_eq(ArmyPower.arm_base(repo, "", "infantry", 0), 1021)
+	# (1000 + 950 + 1050 + 1000 + (1000+800)/2 + (900+900)/2 + (1200+1100)/2 + (900+1100)/2 + (1000+1000)/2) / 9
+	# = 8950 / 9 = 994 (whole; the last terms are its heavy-infantry, militia, spearman and halberdier rows)
+	assert_eq(ArmyPower.arm_base(repo, "", "infantry", 0), 994)
 
 
 func test_axe_forest_and_jungle() -> void:
@@ -49,9 +49,9 @@ func test_every_land_arm_has_its_rows() -> void:
 		assert_gt(rule.km_per_day, 0, arm + " army_speed")
 		assert_gt(rule.scout_km, 0, arm + " army_scouting")
 		assert_gt(rule.clear_m, 0, arm + " army_clearance")
-		assert_true(repo.arm_gaits.has(arm), arm + " unit_locomotion")
+		assert_true(Map3DTables.all().arm_gaits.has(arm), arm + " unit_locomotion")
 		assert_not_null(rule.split, arm + " army_split")
-		assert_true(repo.army_art.has(arm), arm + " army_art")
+		assert_true(LookTables.all().army_art.has(arm), arm + " army_art")
 
 
 func test_axe_has_its_own_figure_and_stand_in_art() -> void:

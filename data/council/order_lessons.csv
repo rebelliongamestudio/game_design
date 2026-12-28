@@ -12,7 +12,6 @@ patronage,LAW_SET,law,patronage,chancellor,
 guild_charter,LAW_SET,law,guild_charter,steward,
 tournaments,LAW_SET,law,tournaments,marshal,
 law,LAW_SET,,,chancellor,any other law
-granary,BUILD_ECONOMIC,project,granary,steward,
 road,BUILD_ECONOMIC,project,road,steward,
 drill,LEVY_RAISE,,,marshal,
 whispers,SPY_MISSION,,,spymaster,

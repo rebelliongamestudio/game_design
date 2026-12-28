@@ -19,7 +19,7 @@ Branch protection on `main` requires `harness-checks` and `gut-tests` and a PR f
 
 When a scheduled run has finished, `.github/workflows/daily-report.yml` runs `tools/daily_report.py`. What failed goes into one `bug` issue in Todo, "The full run on main fails": the tests, the run that first saw each, and the PRs merged since the run before that. The next run rewrites that list, and closes the issue when all of it passes.
 
-A failure that another open issue already deals with is left out when that issue has a line `Covers: tests/kernel/test_siege.gd` (a whole file, or `file::test`; several with commas). Only a collaborator's issue counts, since anyone can open one here.
+A failure that another open issue already deals with is left out when that issue has a line `Covers: tests/kernel/siege/test_siege.gd` (a whole file, or `file::test`; several with commas). Only a collaborator's issue counts, since anyone can open one here.
 
 A job that fails without naming a test, such as a crash or a deadline, is listed by the job's name. To see what the tool would say about a run, start the workflow by hand with the run's id: it only prints.
 

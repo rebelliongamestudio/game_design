@@ -5,10 +5,10 @@ half_brother,3,crushed,flag=arc1_crushed,13,1,Duke Tomas was taken for his plot 
 half_brother,4,marginalized,flag=revolt_terms,13,1,"Duke Tomas and his friends went home, and nobody was asked where he had been",C0-34T
 half_brother,5,marginalized,flag=arc1_marginalized,13,1,nobody of weight stands with Duke Tomas any more,C0-37
 half_brother,6,conceded,flag=tomas_regent,13,1,the king gave his brother half of the crown,"C0-32: he is neither beaten, nor without friends, nor reconciled"
-half_brother,7,crushed,revolt=half_brother:won,36,1,"Duke Tomas took up arms against the crown, and was beaten","the deadline comes before the council of C0-34V, which opens in the same month"
+half_brother,7,crushed,revolt=half_brother:won,41,1,"Duke Tomas took up arms against the crown, and was beaten","a war won in the days of month 40: the deadline comes before the council of C0-34V, whose answer ends the story in any month before (order 2)"
 half_brother,8,marginalized,!faction>=half_brother:obstruction,36,1,Duke Tomas's friends never went further than a petition,the deadline (PROLOGUE_ACTS.md §5.2)
-half_brother,9,unsettled,!revolt=half_brother:open,36,1,the king and his brother still stand against each other,the deadline with a faction at obstruction or beyond
-half_brother,10,unsettled,!revolt_due=lost,40,1,the king and his brother still stand against each other,"the deadline of a war still fought; not on the morning of the day it is lost, which brings the deposition (C0-35) and no close"
+half_brother,9,unsettled,!revolt=half_brother:open&!revolt=half_brother:won,36,1,the king and his brother still stand against each other,the deadline with a faction at obstruction or beyond
+half_brother,10,unsettled,!revolt_due=lost&!revolt=half_brother:won,40,1,the king and his brother still stand against each other,"the deadline of a war still fought; not on the morning of the day it is lost, which brings the deposition (C0-35) and no close"
 half_brother,11,unsettled,always,41,1,the king and his brother still stand against each other,the king turned the war on the day it was to be lost
 hungry_crowd,1,fed,grain>39600&peasant_contentment>45,25,6,the valley has had bread for half a year,the lines of the crown's bond (PROLOGUE_ACTS.md §1a and §3.4)
 hungry_crowd,2,co_opted,flag=gap_shared&flag=c0_charter&!flag=sermons_stopped&!flag=prophet_grievance&!held=char_prophet_cassian&unrest<40,25,3,Cassian's people feed their own with the crown's leave,"the guild has its charter, and the crown let it do its work"

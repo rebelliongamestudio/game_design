@@ -88,10 +88,11 @@ class EnvoyAnswer:
 	var price: Array = []
 
 
-## The one thing the king may do for his men (BattleRiteView.asked).
+## The king's rite before the lines go forward (BattleRiteView.asked).
 class Rite:
 	extends Called
-	var king: BattleView.Man = null
+	## The commander who performs it, null for none.
+	var leader: BattleView.Man = null
 	var options: Array[RiteAnswer] = []
 
 

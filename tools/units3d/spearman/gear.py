@@ -131,12 +131,14 @@ class Mesh:
         return faces
 
     def finish(self, name, material, sharp=42):
+        """The mesh as an object. An edge is sharp where its faces meet at more than `sharp` degrees; with
+        `sharp` None the edges keep what the builder set on them."""
         bm = self.bm
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
         for f in bm.faces:
             f.smooth = True
-        for e in bm.edges:
+        for e in bm.edges if sharp is not None else ():
             e.smooth = not (len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(sharp))
         me = bpy.data.meshes.new(name)
         bm.to_mesh(me)
@@ -250,8 +252,9 @@ def spear(material):
     return m.finish("spear", material, 50)
 
 
-def material(maps: Path):
-    mat = bpy.data.materials.get("spearman_gear") or bpy.data.materials.new("spearman_gear")
+def material(maps: Path, name="spearman_gear"):
+    """The one material of a piece of gear, `name`, on its three maps `<name>_{base,orm,normal}.png` in `maps`."""
+    mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     mat.use_nodes = True
     nt = mat.node_tree
     nt.nodes.clear()
@@ -260,8 +263,8 @@ def material(maps: Path):
     nt.links.new(bsdf.outputs[0], out.inputs[0])
 
     def tex(kind, colour):
-        old = bpy.data.images.get(f"spearman_gear_{kind}.png")
-        img = old or bpy.data.images.load(str(maps / f"spearman_gear_{kind}.png"))
+        old = bpy.data.images.get(f"{name}_{kind}.png")
+        img = old or bpy.data.images.load(str(maps / f"{name}_{kind}.png"))
         if old:
             img.reload()
         img.colorspace_settings.name = "sRGB" if colour else "Non-Color"

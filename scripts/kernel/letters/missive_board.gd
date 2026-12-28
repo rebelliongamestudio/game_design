@@ -43,10 +43,10 @@ class Page:
 
 
 ## Whether a letter stops the king and is laid before him as it comes: a spy's report, the first day of his
-## siege, a town he has taken, one the enemy has, and the end of a revolt.
+## siege, a town he has taken, one the enemy has, the first day of a siege of his capital, and the end of a revolt.
 static func opens_itself(m: Missive) -> bool:
 	return m.kind == "spy" or SiegeLetters.opens_itself(m) or RealmLetters.tells_the_wars_end(m) \
-		or MissiveWriter.tells_a_town_lost(m)
+		or MissiveWriter.tells_a_town_lost(m) or m.kind == CapitalLetters.KIND
 
 
 ## A letter's orders as the screen draws them, each checked against the
@@ -69,6 +69,8 @@ static func orders_of(repo: DataRepository, state: GameState, m: Missive) -> Arr
 		out = Inquiries.offers(repo, state, m)
 	elif m.kind == SiegeLetters.KIND:
 		out = SiegeLetters.offers(repo, state, m)
+	elif m.kind == CapitalLetters.KIND:
+		out = CapitalLetters.offers(repo, state)
 	elif m.kind == "pay_missed":
 		out = IdleRegiments.offers(repo, state)
 	else:

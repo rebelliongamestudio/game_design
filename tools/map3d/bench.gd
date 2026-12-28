@@ -82,8 +82,8 @@ extends Node
 ##                       pairs' differences. The machine drifts by more between rows
 ##                       than a small layer costs. FireShadows is the shadows of the
 ##                       fires (with --hour 0). RiteShow (with --battle-arm) is the royal
-##                       banner's rite before the staged battle, the dearest of them: the king
-##                       and a bearer riding out; the clock stands, as it does in play.
+##                       banner's rite before the staged battle, the dearest of them: the
+##                       commander and a bearer riding out; the clock stands, as it does in play.
 ##   --wall TOWN         the crown has walled that town (GameState.town_walls): frames it as --at does,
 ##                       so that --switch Walls prices the wall as it stands.
 ##   --wall-up TOWN      price the wall GOING UP instead: over that town, the frames after each of
@@ -348,7 +348,7 @@ func _ready() -> void:
 			if kv.size() == 2:
 				overrides[kv[0]] = kv[1]
 		v.set_quality(tier, overrides)
-	var row := Map3DQuality.row(session.kernel.data, tier)
+	var row := Map3DQuality.row(tier)
 	var budget := row.bench_budget_ms
 	if "%dx%d" % [size.x, size.y] != row.bench_size:
 		print("WARNING: tier %s is gated at %s, not %dx%d" % [tier, row.bench_size, size.x, size.y])
@@ -356,7 +356,7 @@ func _ready() -> void:
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	print("renderer %s / %s, window %s, tier %s render_scale %.2f, camera %s, sky %s" % [RenderingServer.get_current_rendering_method(),
 		RenderingServer.get_current_rendering_driver_name(), get_window().size, tier,
-		Map3DQuality.merged(session.kernel.data, tier, overrides).render_scale,
+		Map3DQuality.merged(tier, overrides).render_scale,
 		"PANNING (per-move CPU priced)" if _pan else "still (per-move CPU NOT priced)",
 		"held at %.1f h" % hour if hi >= 0 or not (args.has("--days") or args.has("--load")) else "turning"])
 	if args.has("--zoom"):
@@ -574,7 +574,7 @@ func __turn(on: bool) -> void:
 		_view.set_layer_visible(_switch, on)
 
 
-## The king rides out with the royal banner before the staged unit's line, or the show is ended.
+## The commander rides out with the royal banner before the staged unit's line, or the show is ended.
 func __play_rite(on: bool) -> void:
 	var units := _view._units
 	if _rite_on and units.rite_show.riders().is_empty():
@@ -587,7 +587,7 @@ func __play_rite(on: bool) -> void:
 	var row := BattleMapView.RiteShow.new()
 	row.key = "bench:%d" % _rites
 	row.kind = BattleKingsRite.BANNER
-	row.king_code = _battle
+	row.lead_code = _battle
 	row.realm = units.ctx.repo.resolve_realm("player_realm")
 	row.line_codes = [_battle]
 	units.rite_show.apply([row] as Array[BattleMapView.RiteShow], units._build.pieces)

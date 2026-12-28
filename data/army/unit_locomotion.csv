@@ -8,3 +8,4 @@ axemen,0.01904761904761905,0.01904761904761905,MARCH,0.01904761904761905,scripts
 heavy_infantry,0.01904761904761905,0.01904761904761905,MARCH,0.01904761904761905,scripts/map3d/figures/map3d_foot_pivot.gd,assets/3D/units/heavy_infantry/heavy_infantry_pivot_plan.json
 militia,0.01904761904761905,0.01904761904761905,MARCH,0.01904761904761905,scripts/map3d/figures/map3d_foot_pivot.gd,assets/3D/units/militia/militia_pivot_plan.json
 spearman,0.4857142857142857,0.4857142857142857,MARCH,0.4857142857142857,scripts/map3d/figures/map3d_foot_pivot.gd,assets/3D/units/spearman/spearman_pivot_plan.json
+halberdier,0.4857142857142857,0.4857142857142857,MARCH,0.4857142857142857,scripts/map3d/figures/map3d_foot_pivot.gd,assets/3D/units/halberdier/halberdier_pivot_plan.json

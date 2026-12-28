@@ -7,10 +7,13 @@ var tick: int = 0
 ## thirtieth day's end is the tick). Saved; an old save loads at day 1.
 var day: int = 1
 var rng: Rng
+## The realm's figures by name; `default_metrics` has every one. The purses move through Purses alone.
 var metrics: Dictionary = {}
 ## What moved each purse since the month began: purse -> PurseMonth (Purses).
 var purse_month: Dictionary[String, PurseMonth] = {}
+## Id -> Character.
 var characters: Dictionary = {}
+## Seat -> the id of who holds it; an empty seat is not in it.
 var council: Dictionary = {}
 ## What people feel for each other (Tie), found and changed through RelationshipGraph.
 var relationships: Array[Tie] = []
@@ -32,6 +35,7 @@ var king_state := King.new()
 ## Where the player stands (data/story/locations.csv). Moving within a region is
 ## free (LocationSystem); saved with everything else.
 var current_location: String = Location.DEFAULT
+## Order code -> the tick from which it may be given again.
 var cooldowns: Dictionary = {}
 var recent_outcomes: Array[OrderOutcome] = []
 var promises: Array[RoyalPromise] = []

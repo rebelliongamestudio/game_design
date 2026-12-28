@@ -252,17 +252,12 @@ static func validate_task(data: DataRepository, req: ActionRequest, state: GameS
 	if not Msg.is_ok(why):
 		return why
 	var code := String(req.params["regiment"])
-	# only of a unit the king sees himself: a refusal tells him nothing his couriers have not
-	if req.action_code == "BATTLE_TASK" and KingSystem.can_command(data, state, code) \
-			and BattleEngagement.leaving(state, Battle.of(state, code), code):
+	if req.action_code == "BATTLE_TASK" and BattleEngagement.leaving(state, Battle.of(state, code), code):
 		return Msg.make("order.refused.unit_task_leaving")
 	var reg := Units.row(data, code, state)
 	if ArmySystem.realm_of(data, code, state) != data.resolve_realm("player_realm") \
 			or not CourierSystem.carries_orders(reg):
 		return Msg.make("order.refused.field_unit_not_yours")
-	var needs := OrderCost.gold_of(data, req.action_code) + fee_for(data, state, code)
-	if Purses.available_gold(state) < needs:
-		return Purses.too_dear(state, needs, Msg.make("order.refused.task_no_fee"))
 	return Msg.ok()
 
 
@@ -401,6 +396,31 @@ static func manor_of(data: DataRepository, req: ActionRequest) -> int:
 	return MapManors.find(data, named)
 
 
+## The manor of a MANOR_BUILD: the one it names, else the crown's best for the building, in the province
+## it names if it does (ManorBuildings.first_site). -1 when there is none, or no such province.
+static func build_site(data: DataRepository, req: ActionRequest, state: GameState) -> int:
+	if __names_manor(req):
+		return manor_of(data, req)
+	var named := str(req.params.get("province", ""))
+	var province := ProvinceRoads.find(data, named)
+	return -1 if named != "" and province == "" else ManorBuildings.first_site(data, state, str(req.params.get("building", "")), province)
+
+
+static func __names_manor(req: ActionRequest) -> bool:
+	return str(req.params.get("manor", req.params.get("cell", ""))) != ""
+
+
+## Why no manor of the crown's can take the building that a MANOR_BUILD without a manor asks for.
+static func __no_site(data: DataRepository, req: ActionRequest) -> Dictionary:
+	var building := str(req.params.get("building", ""))
+	if not data.manor_buildings.has(building):
+		return Msg.make("order.refused.no_building", {"building_id": building})
+	var province := ProvinceRoads.find(data, str(req.params.get("province", "")))
+	if province == "":
+		return Msg.make("order.refused.no_site", {"building": building})
+	return Msg.make("order.refused.no_site_in", {"building": building, "province": province})
+
+
 ## The treasury's side of a
 ## GOODS_BUY (what it pays) or GOODS_SELL (what it gets), whole gold: at a
 ## realm market (`market`) that market's price (MarketSystem.buy_price
@@ -465,7 +485,9 @@ static func __house_keeps_province(data: DataRepository, state: GameState, cell:
 ## own cost; seizing is gated by manor_seize_enabled until the military
 ## system can resolve it.
 static func validate_manor(data: DataRepository, req: ActionRequest, state: GameState, needs: float) -> Dictionary:
-	var cell := manor_of(data, req)
+	var cell := build_site(data, req, state) if req.action_code == "MANOR_BUILD" else manor_of(data, req)
+	if cell < 0 and req.action_code == "MANOR_BUILD" and not __names_manor(req):
+		return __no_site(data, req)
 	if cell < 0:
 		return Msg.make("order.refused.no_manor", {"name": str(req.params.get("manor", req.params.get("cell", "")))})
 	var realm := data.resolve_realm("player_realm")

@@ -180,7 +180,7 @@ func _clear(ctx: Map3DContext, h: Map3DHouse, box: AABB, placed: Array) -> bool:
 		return false
 	var samples_a_side := int(ctx.repo.bal("map3d_house_ground_samples"))
 	var ground := Map3DHouses.ground_under(h, box, ctx.repo.bal("map3d_house_ground_inset"), samples_a_side, ctx.height_at)
-	if ground.y - ground.x > float(ctx.repo.map3d_bake["house_max_drop_m"]):
+	if ground.y - ground.x > float(Map3DTables.all().bake["house_max_drop_m"]):
 		return false
 	var origin := Vector2(float(ctx.meta["pack_origin"][0]), float(ctx.meta["pack_origin"][1]))
 	for p: Vector2 in Map3DHouses.footprint_grid(h, box, 1.0, samples_a_side):

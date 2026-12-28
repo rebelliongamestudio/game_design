@@ -23,7 +23,8 @@ Some documents are long. Search one for its heading rather than reading it throu
 | [PROLOGUE_ACTS.md](design/PROLOGUE_ACTS.md) | the three acts: calendar, beats, arcs, endings, and the event operations they use |
 | [CHAPTER_0.md](design/CHAPTER_0.md) *(Chinese)* | Act I: its story, the four figures, its endings, what each beat teaches |
 | [REALM_HISTORY.md](design/REALM_HISTORY.md) | what happened before the reign, and who knows it |
-| [role_player.md](design/role_player.md), [role_personality.md](design/role_personality.md), [role_skills.md](design/role_skills.md) | who is at court, and how a character with a trait or a skill speaks |
+| [role_player.md](design/role_player.md) | who is at court, what each of them knows, and what the model is told |
+| [role_voices.md](design/role_voices.md) | how a character with a trait, an attribute or a skill speaks, and which rules read it |
 | `game_story/` | the authored prose itself; the game loads these files |
 
 ## Scope and status

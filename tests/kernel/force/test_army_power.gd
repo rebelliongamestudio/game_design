@@ -245,20 +245,19 @@ func test_the_dead_never_recover() -> void:
 
 
 ## power_of_arms: a host of given arms with no state — no wounds, the float at 1000. By hand from the CSVs: archers'
-## base is the mean of (1200+800)/2, (1000+1000)/2, (800+700)/2, (1000+900)/2, (1200+800)/2, (900+800)/2, (1300+900)/2 =
-## 6650/7 = 950; training 10 -> 600, morale 75 -> 875; hills archers defend 1150; a citadel archers 2650.
+## base is the mean of (1200+800)/2, (1000+1000)/2, (800+700)/2, (1000+900)/2, (1200+800)/2, (900+800)/2, (1300+900)/2,
+## (800+900)/2, (800+900)/2 = 8350/9 = 927; training 10 -> 600, morale 75 -> 875; hills archers defend 1150; a citadel archers 2650.
 func test_power_of_arms_is_worked_by_hand() -> void:
 	var arms := {"archers": 2000}
-	# 2000 * 1000 milli-heads * 950 * 600 * 875 / 1000^3 = 997,500 -> ceil to 998
-	assert_eq(ArmyPower.power_of_arms(repo, arms, 2000, 10, 75, "defend", "plains", ""), 998)
-	# 997,500 * 1150 / 1000 = 1,147,125 -> ceil to 1148
-	assert_eq(ArmyPower.power_of_arms(repo, arms, 2000, 10, 75, "defend", "hills", ""), 1148)
+	# 2000 * 1000 milli-heads * 927 * 600 * 875 / 1000^3 = 973,350 -> ceil to 974
+	assert_eq(ArmyPower.power_of_arms(repo, arms, 2000, 10, 75, "defend", "plains", ""), 974)
+	# 973,350 * 1150 / 1000 = 1,119,352 -> ceil to 1120
+	assert_eq(ArmyPower.power_of_arms(repo, arms, 2000, 10, 75, "defend", "hills", ""), 1120)
 	# and behind a citadel's works: the terrain factor is 1150 * 2650 / 1000 = 3047,
-	# 997,500 * 3047 / 1000 = 3,039,382 -> 3040
-	assert_eq(ArmyPower.power_of_arms(repo, arms, 2000, 10, 75, "defend", "hills", "citadel"), 3040)
-	# works never help the attacker: hills archers attack 1050: 1,047,375 -> 1048
-	assert_eq(ArmyPower.power_of_arms(repo, arms, 2000, 10, 75, "attack", "hills", "citadel"), 1048)
-
+	# 973,350 * 3047 / 1000 = 2,965,797 -> 2966
+	assert_eq(ArmyPower.power_of_arms(repo, arms, 2000, 10, 75, "defend", "hills", "citadel"), 2966)
+	# works never help the attacker: hills archers attack 1050: 1,022,017 -> 1023
+	assert_eq(ArmyPower.power_of_arms(repo, arms, 2000, 10, 75, "attack", "hills", "citadel"), 1023)
 
 func test_power_on_is_power_of_arms_with_the_regiments_own_state() -> void:
 	# This checks the caller wiring; identity advantages have their own hand cases.

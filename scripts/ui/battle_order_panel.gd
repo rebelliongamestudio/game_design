@@ -142,13 +142,11 @@ func __fill_chosen() -> void:
 	var row := __row()
 	%Effects.text = Words.text(session.kernel.data, session.kernel.state, row.effects_text)
 	var costs: Array = []
-	if row.courier_gold > 0:
-		costs.append(__say("ui.battle.cost_courier", {"gold": row.courier_gold}))
 	if row.filing_gold > 0:
 		costs.append(__say("ui.battle.cost_writ", {"gold": row.filing_gold}))
 	if row.reserved_gold > 0:
 		costs.append(__say("ui.battle.cost_reward", {"gold": row.reserved_gold}))
-	var when := __say("ui.battle.executed_here" if row.local else "ui.battle.on_arrival")
+	var when := __say("ui.battle.executed_here")
 	# the last order given is what the men do, or what a courier brings them: it is not given again
 	var riding := __riding()
 	var stands := __chosen == (__battle.action if riding.is_empty() else riding[-1].request.kind)

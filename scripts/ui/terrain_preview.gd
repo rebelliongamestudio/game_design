@@ -35,9 +35,9 @@ func _draw() -> void:
 	var k := maxf(size.x / span.x, size.y / span.y)
 	var origin := size / 2.0 - _center * k
 	draw_rect(Rect2(Vector2.ZERO, size),
-		TerrainPaint.palette_color(session.kernel.data, "sea_deep", TerrainPaint.FALLBACK))
+		TerrainPaint.palette_color("sea_deep", TerrainPaint.FALLBACK))
 	draw_mesh(mesh, null, Transform2D(0.0, Vector2(k, k), 0.0, origin))
-	var coast := TerrainPaint.palette_color(session.kernel.data, "coast_line", TerrainPaint.FALLBACK)
+	var coast := TerrainPaint.palette_color("coast_line", TerrainPaint.FALLBACK)
 	var coast_width: float = session.kernel.data.bal("map_coast_width")
 	var frame := Rect2(Vector2.ZERO, size).grow(4.0)
 	for row: Dictionary in session.kernel.data.coasts:

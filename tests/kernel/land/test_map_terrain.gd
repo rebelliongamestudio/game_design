@@ -3,6 +3,10 @@ const SuiteData := preload("res://tests/suite_data.gd")
 ## The terrain the game draws itself: hand-computed colour
 ## and shading formulas over tiny fixture repos, no map pack needed.
 
+func after_each() -> void:
+	LookTables.forget()
+
+
 ## Two 10x10 land squares side by side: cell 1 at (0..10, 0..10) height 50,
 ## cell 2 at (10..20, 0..10) height 60. Light from the west by default.
 func _two_cells(light: Vector2 = Vector2(-1, 0), strength := 0.02,
@@ -11,7 +15,7 @@ func _two_cells(light: Vector2 = Vector2(-1, 0), strength := 0.02,
 	r.balance = {"map_relief_strength": strength, "map_relief_min": 0.5,
 		"map_relief_max": 1.5, "map_light_x": light.x, "map_light_y": light.y,
 		"map_altitude_gain": altitude_gain, "map_terrain_blend": 1.0}
-	r.terrain_palette = {"biome_1": "#808080", "sea_deep": "#000000",
+	LookTables.all().terrain_palette = {"biome_1": "#808080", "sea_deep": "#000000",
 		"sea_shallow": "#ffffff", "lake": "#0000ff"}
 	r.biomes = {1: SuiteData.filled(Biome.new(), {"biome_id": 1, "label": "Test", "color": "#ff0000"})}
 	r.vertices = {0: Vector2(0, 0), 1: Vector2(10, 0), 2: Vector2(10, 10),
@@ -84,7 +88,7 @@ func test_land_colour_is_the_biome_tint_times_the_shade() -> void:
 func test_unlisted_biome_falls_back_to_the_pack_colour() -> void:
 	var r := _two_cells()
 	r.cells[1]["neighbor_ids"] = PackedInt32Array()
-	r.terrain_palette.erase("biome_1")
+	LookTables.all().terrain_palette.erase("biome_1")
 	var c := TerrainPaint.cell_color(r, r.cells[1])
 	assert_almost_eq(c.r, 1.0, 0.0001)
 	assert_almost_eq(c.g, 0.0, 0.0001)
@@ -116,7 +120,7 @@ func _shore() -> DataRepository:
 	r.balance = {"map_relief_strength": 0.02, "map_relief_min": 0.5,
 		"map_relief_max": 1.5, "map_light_x": -1.0, "map_light_y": 0.0,
 		"map_altitude_gain": 0.0, "map_terrain_blend": 1.0}
-	r.terrain_palette = {"biome_1": "#ffffff", "biome_2": "#000000",
+	LookTables.all().terrain_palette = {"biome_1": "#ffffff", "biome_2": "#000000",
 		"sea_deep": "#0000ff", "sea_shallow": "#ffffff", "lake": "#00ff00"}
 	r.biomes = {1: SuiteData.filled(Biome.new(), {"color": "#ff0000"}), 2: SuiteData.filled(Biome.new(), {"color": "#ff0000"})}
 	r.vertices = {0: Vector2(0, 0), 1: Vector2(10, 0), 2: Vector2(0, 10),

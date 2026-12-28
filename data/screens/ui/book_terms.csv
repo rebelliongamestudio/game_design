@@ -1,5 +1,7 @@
 term,entry,notes
 fact:infantry,infantry,"term: ""<kind>:<code>"" of a name the player sees, the code the screens already use: fact (a card's fact), good, building, law, learning (a thing the realm masters), axis (a score of development), tactic (of a field battle or a siege), window (the title, a head or a figure of a window, the war room's folio included). entry: the entry of book_entries.csv a click on it opens. A name with no row here leads nowhere"
+fact:spearman,spearman,
+fact:halberdier,halberdier,
 fact:heavy_infantry,heavy_infantry,
 fact:axemen,axemen,
 fact:militia,militia,

@@ -221,19 +221,6 @@ static func cards_and_ground(repo: DataRepository, dir: String) -> bool:
 	if not DataCsv.read_lines(DataCsv.table_path(dir, "book_terms"), func(line: CsvLine) -> void:
 			repo.book_terms[line.text("term")] = line.text("entry")):
 		return false
-	if not DataCsv.read_lines(DataCsv.table_path(dir, "talk_poses"), func(line: CsvLine) -> void:
-			var one := PoseRule.of(line)
-			repo.talk_poses[one.pose] = one):
-		return false
-	if not DataCsv.read_lines(DataCsv.table_path(dir, "talk_pose_bands"), func(line: CsvLine) -> void:
-			repo.talk_pose_bands.append(PoseBand.of(line))):
-		return false
-	if not DataCsv.read_lines(DataCsv.table_path(dir, "talk_pose_traits"), func(line: CsvLine) -> void:
-			repo.talk_pose_traits.append(PoseTrait.of(line))):
-		return false
-	if not repo.load_if_present(DataCsv.table_path("res://data", "goods_palette"), ["tag", "color"],
-			func(r): repo.goods_palette[String(r["tag"])] = String(r["color"])):
-		return false
 	if not DataCsv.read_lines(DataCsv.table_path("res://data", "goods_economy"), func(line: CsvLine) -> void:
 			repo.goods_economy[line.text("good_code")] = GoodWorth.of(line)):
 		return false
@@ -257,43 +244,6 @@ static func cards_and_ground(repo: DataRepository, dir: String) -> bool:
 		return false
 	if not DataCsv.read_lines(DataCsv.table_path("res://data", "manor_estates"), func(line: CsvLine) -> void:
 			repo.manor_estates.append(ManorEstate.of(line))):
-		return false
-	if not DataCsv.read_lines(DataCsv.table_path("res://data", "map3d_settlements"), func(line: CsvLine) -> void:
-			var dot := SettlementDot.of(line)
-			repo.map3d_settlements[dot.group] = dot):
-		return false
-	if not DataCsv.read_lines(DataCsv.table_path("res://data", "map3d_aprons"), func(line: CsvLine) -> void:
-			var apron := HouseApron.of(line)
-			repo.map3d_aprons[apron.kind] = apron):
-		return false
-	if not DataCsv.read_lines(DataCsv.table_path("res://data", "map3d_fire_room"), func(line: CsvLine) -> void:
-			var room := FireRoom.of(line)
-			repo.map3d_fire_room[room.type] = room):
-		return false
-	if not DataCsv.read_lines(DataCsv.table_path("res://data", "map3d_ground_kinds"), func(line: CsvLine) -> void:
-			var ground := GroundKind.of(line)
-			repo.map3d_ground_kinds[ground.id] = ground):
-		return false
-	if not DataCsv.read_lines(DataCsv.table_path("res://data", "map3d_sward"), func(line: CsvLine) -> void:
-			repo.map3d_sward.append(SwardLevel.of(line))):
-		return false
-	if not DataCsv.read_lines(DataCsv.table_path("res://data", "map3d_houses"), func(line: CsvLine) -> void:
-			var house := HouseKind.of(line)
-			repo.map3d_houses[house.type] = house):
-		return false
-	if not DataCsv.read_lines(DataCsv.table_path("res://data", "map3d_animation"), func(line: CsvLine) -> void:
-			var clip := FigureClip.of(line)
-			var of_situation: Array[FigureClip] = []
-			(repo.map3d_animation.get_or_add(clip.situation, of_situation) as Array).append(clip)):
-		return false
-	if not DataCsv.read_lines(DataCsv.table_path("res://data", "map3d_tree_species"), func(line: CsvLine) -> void:
-			repo.map3d_tree_species.append(TreeSpecies.of(line))):
-		return false
-	if not repo.load_if_present(DataCsv.table_path("res://data", "map3d_bake"), ["key", "value"],
-			func(r): repo.map3d_bake[String(r["key"])] = float(r["value"])):
-		return false
-	if not DataCsv.read_lines(DataCsv.table_path("res://data", "graphics_quality"), func(line: CsvLine) -> void:
-			repo.graphics_quality[line.text("tier")] = GraphicsTier.of(line)):
 		return false
 	if not repo.load_if_present(DataCsv.table_path(dir, "army_terrain_biomes"), ["biome_id", "terrain"],
 			func(r): repo.army_terrain_biomes[int(r["biome_id"])] = String(r["terrain"])):
@@ -374,9 +324,6 @@ static func intel_and_battle(repo: DataRepository, dir: String) -> bool:
 		return false
 	if not repo.load_if_present(DataCsv.table_path(dir, "spy_difficulty"), ["key", "permille"],
 			func(r): repo.spy_difficulty[String(r["key"])] = int(r["permille"])):
-		return false
-	if not repo.load_if_present(DataCsv.table_path(dir, "event_presenters"), ["key", "seat"],
-			func(r): repo.event_presenters[String(r["key"])] = String(r["seat"])):
 		return false
 	if not repo.load_if_present(DataCsv.table_path(dir, "army_hostile_stances"), ["stance"],
 			func(r): repo.army_hostile_stances.append(String(r["stance"]))):
@@ -465,10 +412,6 @@ static func __load_battle(repo: DataRepository, dir: String) -> bool:
 				var task := BattleTaskKind.of(line)
 				repo.battle_behaviors[task.task] = task) \
 			and tactics(repo, DataCsv.table_path(dir, "tactics").get_base_dir()) \
-			and DataCsv.read_lines(DataCsv.table_path("res://data", "tactic_places"), func(line: CsvLine) -> void:
-				var places: Array[BlockPlace] = repo.places_of(line.text("tactic"))
-				places.append(BlockPlace.of(line))
-				repo.tactic_places[line.text("tactic")] = places) \
 			and DataCsv.read_lines(DataCsv.table_path(dir, "battle_events"), func(line: CsvLine) -> void:
 				var event := BattleEventRule.of(line)
 				repo.battle_events[event.event_id] = event) \
@@ -482,21 +425,8 @@ static func __load_battle(repo: DataRepository, dir: String) -> bool:
 	return true
 
 
-## What the figures on the 3D map are drawn and moved by.
-static func __load_figures(repo: DataRepository, dir: String) -> bool:
-	return DataCsv.read_lines(DataCsv.table_path(dir, "army_art"), func(line: CsvLine) -> void:
-			var art := FigureArt.of(line)
-			repo.army_art[art.piece] = art) \
-		and DataCsv.read_lines(DataCsv.table_path(dir, "courier_art"), func(line: CsvLine) -> void:
-			var art := FigureArt.of_rider(line)
-			repo.courier_art[art.piece] = art) \
-		and DataCsv.read_lines(DataCsv.table_path(dir, "unit_locomotion"), func(line: CsvLine) -> void:
-			var gait := ArmGait.of(line)
-			repo.arm_gaits[gait.arm] = gait)
-
-
 static func army_and_world(repo: DataRepository, dir: String) -> bool:
-	if not __load_army(repo, dir) or not __load_war_room(repo, dir) or not __load_figures(repo, dir):
+	if not __load_army(repo, dir) or not __load_war_room(repo, dir):
 		return false
 	repo.siege_entries.clear()
 	if not repo.load_if_present(DataCsv.table_path(dir, "siege_entries"), ["group", "entry_share"],
@@ -504,9 +434,6 @@ static func army_and_world(repo: DataRepository, dir: String) -> bool:
 		return false
 	if not repo.load_if_present(DataCsv.table_path(dir, "army_camp_blocked"), ["terrain"],
 			func(r): repo.army_camp_blocked[String(r["terrain"])] = true):
-		return false
-	if not repo.load_if_present(DataCsv.table_path(dir, "war_palette"), ["key", "color"],
-			func(r): repo.war_palette[String(r["key"])] = Color(String(r["color"]))):
 		return false
 	if not DataCsv.read_lines(DataCsv.table_path(dir, "workshop_rates"), func(line: CsvLine) -> void:
 			repo.workshop_rates.append(WorkshopRate.of(line))):
@@ -519,9 +446,6 @@ static func army_and_world(repo: DataRepository, dir: String) -> bool:
 				if not repo.landmark_names.has(k):
 					repo.landmark_names[k] = []
 				(repo.landmark_names[k] as Array).append(String(r["pattern"]))):
-		return false
-	if not repo.load_if_present(DataCsv.table_path(dir, "terrain_palette"), ["key", "color"],
-			func(r): repo.terrain_palette[r["key"]] = r["color"]):
 		return false
 	return true
 

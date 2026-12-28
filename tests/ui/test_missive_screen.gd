@@ -392,7 +392,7 @@ func test_the_desk_and_the_notes_write_in_the_letters_ink() -> void:
 	var ms: MissiveScreen = load("res://scenes/screens/missive_screen.tscn").instantiate()
 	add_child_autofree(ms)
 	ms.select(id)
-	var ink := MapPalette.named(session.kernel.data, "missive_ink")
+	var ink := MapPalette.named("missive_ink")
 	assert_eq(ms.get_node("%LetterTitle").get_theme_color("font_color"), ink, "the title")
 	assert_eq(ms.get_node("%LetterMeta").get_theme_color("font_color"), ink,
 		"the meta line in the letter's own ink (2026-09-30: the paler grey read out of place)")

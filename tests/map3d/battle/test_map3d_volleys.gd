@@ -11,7 +11,7 @@ var flat := func(_xz: Vector2) -> float: return 0.0
 
 static func _tune(hit_share := 0.0) -> Map3DVolleyTune:
 	var out := Map3DVolleyTune.new()
-	out.clips.rows = SuiteData.repo().map3d_animation
+	out.clips.rows = Map3DTables.all().animation
 	out.flight.speed_m = 50.0
 	out.flight.min_s = 1.0
 	out.flight.max_s = 3.0

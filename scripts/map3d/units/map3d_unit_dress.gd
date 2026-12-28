@@ -21,7 +21,7 @@ static func sync(repo: DataRepository, piece: Map3DPiece, reg: Unit, realm_flags
 	paint(piece, cloth_of(repo, reg), GameArt.table(GameArt.UNIT_REALM_TINT))
 	Map3DCommanderRider.sync(repo, piece, reg, realm_flags)
 	if piece.build.node != null:
-		Map3DFigureFront.apply(piece.build.node)  # drawn over houses and woods
+		Map3DFigureFront.apply(piece.build.node, repo.bal("map3d_figure_nearest_m"))  # drawn over houses and woods
 		Map3DUnitGround.shade(repo, piece)  # and seated on the ground by the shade at his feet
 
 
@@ -56,7 +56,7 @@ static func tint_of(repo: DataRepository, kingdom_code: String) -> Color:
 ## What the men of `reg` wear: their realm's colour, a hired company its own (company_<code> of the
 ## palette, as it stands there: a grey and a white have no hue to even out).
 static func cloth_of(repo: DataRepository, reg: Unit) -> Color:
-	return MapPalette.named(repo, "company_" + reg.company) if reg.company != "" else tint_of(repo, reg.kingdom_code)
+	return MapPalette.named("company_" + reg.company) if reg.company != "" else tint_of(repo, reg.kingdom_code)
 
 
 ## `overlay` in `colour`, its next passes too (the commander's trapper): the one copy every figure

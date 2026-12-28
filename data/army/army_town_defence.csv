@@ -20,3 +20,9 @@ citadel,heavy_infantry,2950,1000,
 town,militia,1100,1000,on their own walls the militia are worth the infantry's rows
 walls,militia,2200,1000,
 citadel,militia,2800,1000,
+town,spearman,1100,1000,the infantry's rows
+walls,spearman,2200,1000,
+citadel,spearman,2800,1000,
+town,halberdier,1100,1000,the infantry's rows
+walls,halberdier,2200,1000,
+citadel,halberdier,2800,1000,
