@@ -34,8 +34,8 @@ static var __all: Map3DTables = null
 static func all() -> Map3DTables:
 	if __all == null:
 		__all = Map3DTables.new()
-		if not __all.__read():
-			push_error(DataRepository.last_error)
+		var whole := __all.__read()
+		assert(whole, DataRepository.last_error)
 	return __all
 
 
