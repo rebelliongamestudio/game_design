@@ -21024,6 +21024,39 @@ msgstr "各团中存粮最少的还够吃{days_as_days}，士气最低的为 {mo
 msgid "letter.siege.engines_cost"
 msgstr "造攻城器械的人每天约花国库 {gold} 金。"
 
+msgid "letter.siege.fire_tells"
+msgstr "我军炮火一天打掉城墙的 {harm}%，守军修回 {mended}%。照此下去，{days_as_days}后打开缺口。"
+
+msgid "letter.siege.fire_undone"
+msgstr "我军炮火一天打掉城墙的 {harm}%，守军全部修回。"
+
+msgid "letter.siege.fire_wants_fewer"
+msgstr "再添人操炮也没有用：约 {men} 名守军就能把打掉的全部修回。封死所有道路使其断粮，或者强攻，才能让守军变少。"
+
+msgid "letter.siege.fire_wants_guns"
+msgstr "这里最多容得下 {guns} 门火炮同时开火；若能凑足，他们就修不过来了。"
+
+msgid "letter.siege.fire_wants_men"
+msgstr "若有 {men} 人操炮，他们就修不过来了。"
+
+msgid "letter.siege.guns_fell_back"
+msgstr "我军的火炮已撤离{town}：{regiment}溃退。"
+
+msgid "letter.siege.guns_hungry"
+msgstr "我军的火炮已撤离{town}：{regiment}断粮，已撤出围城。"
+
+msgid "letter.siege.guns_left"
+msgstr "我军的火炮已撤离{town}：{regiment}已经开拔。"
+
+msgid "letter.siege.guns_lost"
+msgstr "我军在{town}城下的火炮随{regiment}一同损失。"
+
+msgid "letter.siege.guns_none"
+msgstr "已派 {men} 人操炮，但这里没有火炮。"
+
+msgid "letter.siege.guns_unserved"
+msgstr "我军在{town}城下的火炮哑了：{regiment}剩下的人太少，无人操炮。"
+
 msgid "letter.siege.ladders"
 msgstr "攻打{town}城墙的云梯已经造好。"
 
@@ -24253,6 +24286,12 @@ msgstr "人手够操作 {have} 门火炮中的 {crewed} 门"
 msgid "siege.buys.engine"
 msgstr "{days_as_days}造一架，每架 {gold} 金，每天约 {daily} 金"
 
+msgid "siege.buys.fire"
+msgstr "{crews}：每天打掉城墙 {harm}%，守军修回 {mended}%"
+
+msgid "siege.buys.fire_undone"
+msgstr "{crews}：每天打掉城墙 {harm}%，守军全部修回"
+
 msgid "siege.buys.guns_harmless"
 msgstr "没有射石炮，轰不开"
 
@@ -24263,10 +24302,10 @@ msgid "siege.buys.ladders_ready"
 msgstr "已造好"
 
 msgid "siege.buys.no_guns"
-msgstr "还没有火炮和器械"
+msgstr "这里没有火炮和器械"
 
 msgid "siege.buys.no_guns_only"
-msgstr "还没有火炮"
+msgstr "这里没有火炮"
 
 msgid "siege.buys.no_harm"
 msgstr "对堡垒无用"
@@ -24291,6 +24330,9 @@ msgstr "{town}城前造成第 {count} 架攻城器械"
 
 msgid "siege.history.engine_worn"
 msgstr "{town}城前一架攻城器械报废：剩 {left} 架"
+
+msgid "siege.history.guns_here"
+msgstr "{regiment}的火炮向{town}开火"
 
 msgid "siege.history.ladders_lost"
 msgstr "对{town}的强攻被击退，云梯尽失"
