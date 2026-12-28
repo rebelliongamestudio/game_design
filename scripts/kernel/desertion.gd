@@ -6,6 +6,8 @@ extends RefCounted
 ## and the fraction carries in `desert_rem`; `deserters` is the sum so far.
 
 const SCALE := 100000
+## The law that says what becomes of a man who ran.
+const LAW := "desertion_penalty"
 
 
 static func _is_fleet(repo: DataRepository, state: GameState, code: String) -> bool:
@@ -38,7 +40,12 @@ static func reasons(repo: DataRepository, state: GameState, code: String, fed :=
 
 ## The law's multiplier, per mille: `desert_mult_<fine|lenient|hanging>`.
 static func multiplier_permille(repo: DataRepository, state: GameState, code: String) -> int:
-	return int(repo.bal("desert_mult_" + CampLaws.value(repo, state, "desertion_penalty", code)))
+	return permille_under(repo, CampLaws.value(repo, state, LAW, code))
+
+
+## The multiplier while the law stands at `value`, per mille.
+static func permille_under(repo: DataRepository, value: String) -> int:
+	return int(repo.bal("desert_mult_" + value))
 
 
 ## How many men a regiment lost to desertion so far (`deserters`), not counting other releases such as prisoners.

@@ -1,13 +1,13 @@
 class_name LawsScreen
 extends MapPage
-## The laws: LAWS in the bottom bar
-## opens it over the map; it does NOT hold the clock — a decree may be given
-## while time runs. Three pages (economy, politics, military), a row a law
-## (LawRow, scenes/panels/law_row.tscn), the military rows under their group
-## titles. Decree gives LAW_SET through the kernel's try_execute; Places opens the list
-## of places not yet told, a lost one offered again. Esc
-## closes it before the pause menu. The look is scenes/screens/laws_screen.tscn;
-## the screen reads the state and computes nothing.
+## The laws: LAWS in the bottom bar opens it over the map; it does NOT hold the clock, so a decree may be
+## given while time runs. Three pages (economy, politics, military), a row a law (LawRow,
+## scenes/panels/law_row.tscn), the military rows under their group titles. One law is in the king's hand, the
+## page's first until he takes another: the sheet beside the rows (LawSheet) says what it is worth now and at
+## the value he chose, the foot what the decree costs or why it cannot be sent, and Decree gives LAW_SET
+## through the kernel's try_execute. Places opens the list of places not yet told, a lost one offered again.
+## Esc closes it before the pause menu. The look is scenes/screens/laws_screen.tscn; the screen reads the
+## state and computes nothing.
 
 ## A decree was given (Decree or Send again): the result of the kernel's try_execute.
 signal decreed(outcome: OrderOutcome)
@@ -19,6 +19,18 @@ var _page := "economy"
 var _rows: Array = []
 ## The law whose places the detail lists ("" while it is shut).
 var _detail_law := ""
+## The law in the king's hand.
+var __held := ""
+## What the sheet says of it, kept until what a month's figures are read from changes: the kernel works a
+## month out twice for it, too much for every day of a running clock.
+var __ahead: LawAhead
+var __ahead_for := ""
+## What the decree would take, kept for the day: every courier's ride is worked out for it.
+var __quote: LawDecrees.Quote
+var __quote_for := ""
+## Who minds the decree just given and their words (a TemplateVoicer.line), until the king takes up another matter.
+var __against: LawJudgement.Objection
+var __said: Variant = ""
 ## The reign the rows last read (its instance id): a new one forgets their
 ## chosen values and kept previews.
 var _reign := 0
@@ -32,6 +44,7 @@ func _ready() -> void:
 	%Close.pressed.connect(close)
 	%DetailClose.pressed.connect(_close_detail)
 	%SendAgain.pressed.connect(_send_again)
+	%Decree.pressed.connect(func() -> void: _decree(__held, row(__held).chosen()))
 	for pg: String in PAGES:
 		var b := page_button(pg)
 		b.pressed.connect(show_page.bind(pg))
@@ -50,14 +63,17 @@ func reword() -> void:
 	__word_heads()
 	if _detail_law != "":
 		_fill_detail()
+	if visible and __held != "":
+		__write_sheet()
 
 
 func __word_heads() -> void:
 	%Title.text = _word("title")
 	for head: Array in [["LawHead", _word("law")], ["DecreedHead", _word("decreed")],
 			["DeliveryHead", _word("delivered")]]:
-		(get_node("Frame/Col/Heads/" + String(head[0])) as Label).text = String(head[1])
+		(get_node("%" + String(head[0])) as Label).text = String(head[1])
 	%SendAgain.text = _word("send_again")
+	%Decree.text = _word("decree")
 	for pg: String in PAGES:
 		page_button(pg).text = _word("page_" + pg)
 
@@ -75,7 +91,7 @@ func _build_rows() -> void:
 			%Rows.add_child(rw)
 			rw.setup(law, group != last, last != "")
 			last = group
-			rw.decree_pressed.connect(_decree)
+			rw.taken.connect(__take)
 			rw.places_pressed.connect(_show_places)
 			_rows.append(rw)
 
@@ -83,8 +99,33 @@ func _build_rows() -> void:
 ## Closing forgets each row's chosen value: it opens again on the decrees.
 func _put_away() -> void:
 	_close_detail()
+	__lay_down()
+
+
+## Nothing is chosen any more, and nobody speaks; the page's first law is in hand.
+func __lay_down() -> void:
 	for rw: LawRow in _rows:
 		rw.reset()
+	__against = null
+	__hold(String(LawSystem.codes_on(session.kernel.data, _page)[0]))
+
+
+func __hold(law: String) -> void:
+	__held = law
+	for rw: LawRow in _rows:
+		rw.hold(rw.law() == law)
+
+
+## The king takes a law in hand, or chooses a value of the one he has: the value chosen for another is
+## forgotten, and whoever spoke has been heard.
+func __take(law: String) -> void:
+	if law != __held:
+		row(__held).reset()
+		__hold(law)
+		__against = null
+	elif row(law).chosen() != LawSystem.decreed(session.kernel.data, session.kernel.state, law):
+		__against = null
+	_refresh()
 
 
 ## Show `page`'s rows; the others hide.
@@ -95,6 +136,8 @@ func show_page(pg: String) -> void:
 	for rw: LawRow in _rows:
 		rw.visible = LawSystem.def(session.kernel.data, rw.law()).tab == pg
 	_close_detail()
+	__lay_down()
+	%Scroll.scroll_vertical = 0
 	if visible:
 		_refresh()
 
@@ -106,14 +149,37 @@ func _refresh() -> void:
 		return
 	if session.kernel.state.get_instance_id() != _reign:
 		_reign = session.kernel.state.get_instance_id()
-		for rw: LawRow in _rows:
-			rw.reset()
+		__lay_down()
 	var places := _places_signature()
 	for rw: LawRow in _rows:
 		if rw.visible:
 			rw.refresh(places)
+	__write_sheet(places)
 	if _detail_law != "":
 		_fill_detail()
+
+
+## The sheet of the law in hand, and the foot under it.
+func __write_sheet(places := _places_signature()) -> void:
+	var repo := session.kernel.data
+	var state := session.kernel.state
+	var value := row(__held).chosen()
+	var asked := "%s|%s|%d|%s" % [__held, value, LawDecree.id_of(state, __held), places]
+	var month := "%s|%s|%d" % [asked, RealmEconomy.realm_signature(state), state.council.hash()]
+	if month != __ahead_for:
+		__ahead_for = month
+		__ahead = LawAhead.of(repo, state, __held, value)
+	var day := "%s|%d|%d|%d|%d" % [asked, state.tick, state.day, state.couriers.size(), int(state.metrics["treasury"])]
+	if day != __quote_for:
+		__quote_for = day
+		__quote = LawDecrees.preview(repo, state, __held, value)
+	%Sheet.show_law(repo, state, __ahead, __against, Words.text(repo, state, __said))
+	if __quote.key == "unchanged":
+		%Price.text = _word("choose")
+	else:
+		%Price.text = LawWords.price(__quote) if __quote.is_ok() else LawWords.refusal(repo, state, __quote)
+	%Decree.disabled = not __quote.is_ok()
+	%Decree.tooltip_text = LawWords.refusal(repo, state, __quote) if __quote.key == "unchanged" else ""
 
 
 ## Who a decree would be sent to, cheaply: the realm's provinces and land
@@ -142,7 +208,19 @@ func _decree(law: String, value: String) -> void:
 	var outcome: OrderOutcome = await session.ask(&"try_execute", [ActionRequest.make(CourierOrder.Decree.ACTION, {"law": law, "value": value})])
 	if not outcome.ok:
 		session.publish_news(outcome.error)
+	__hear(outcome)
 	decreed.emit(outcome)
+
+
+## The councillor who minds the decree most says so on the sheet, once, in a line of the templates.
+func __hear(outcome: OrderOutcome) -> void:
+	var state := session.kernel.state
+	__against = LawJudgement.objection(state, outcome)
+	if __against != null:
+		var who: Character = state.characters[__against.speaker]
+		__said = TemplateVoicer.line(session.kernel.data, "law_minds_" + __against.why, who.traits, state.tick,
+			{"law": outcome.params["law"]})
+	_refresh()
 
 
 func _show_places(law: String) -> void:
@@ -201,6 +279,19 @@ func row(law: String) -> LawRow:
 		if r.law() == law:
 			return r
 	return null
+
+## The law in the king's hand.
+func held() -> String:
+	return __held
+
+func sheet() -> LawSheet:
+	return %Sheet
+
+func decree_button() -> Button:
+	return %Decree
+
+func price_text() -> String:
+	return %Price.text
 
 func detail() -> Control:
 	return %Detail

@@ -28,6 +28,8 @@ Each province has weather in spells, by season and terrain. It slows couriers an
 - A decree costs gold and any listed costs, plus a fee per courier, and starts a cooldown. Re-sending to places that were missed costs only the fees.
 - A law's effects are table rows: one-off payments when a province's value changes (shared by population), monthly effects per unit or per army, or flags other systems read (e.g. `plunder`, `quarter`, `ransom`, `desertion_penalty`).
 - An event can impose a law at once everywhere, without couriers.
+- **What a law would do is told before it is decreed** (`LAWS` in the bottom bar, `LawsScreen`; the figures: `LawAhead`). One law is in the king's hand; its sheet sets the month as it is beside the month at the value he chose, once every courier has arrived: the dues to the treasury, the tax to his own purse and what the houses keep, and whatever else the law moves each month; what the men have of it while it stands; what is paid once as the word reaches the provinces; and whether contentment and legitimacy stay as they are. Under that are the people it would move, the one who minds most first, each with the points and, on hover, the reasons. A figure no rule can give is not shown, and a law whose figures do not say what it settles says so in a sentence.
+- **The councillor who minds a decree most says so once**, on the sheet, as soon as it is given: the seated one whose opinion of the king fell furthest (`LawJudgement.objection`), in a line of `data/council/templates.csv` (`law_minds_*`) for what weighed most with him: an axis and his side of it, a development axis, or the work it makes. No model call. Where nobody seated minds, nobody speaks.
 
 ## Regiments and the march
 

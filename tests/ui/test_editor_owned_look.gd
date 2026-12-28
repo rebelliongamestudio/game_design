@@ -135,7 +135,7 @@ func test_the_court_keeps_its_scenes_look() -> void:
 
 ## The laws screen and a row of it: code
 ## sets no look on either — only words, values, which rows and titles show and
-## which buttons are greyed. (A row's menu popup wears CardMenuPopup from code:
+## which buttons are greyed. (A row's menu popup wears LawMenuPopup from code:
 ## a popup is no scene node, so the scene cannot declare it.)
 func test_the_laws_screen_keeps_its_scenes_look() -> void:
 	var r := _root()
@@ -149,7 +149,8 @@ func test_the_laws_screen_keeps_its_scenes_look() -> void:
 	_assert_scene_holds(laws, "res://scenes/screens/laws_screen.tscn", "Laws/")
 	var row := laws.row("tax_rate")
 	_assert_scene_holds(row, "res://scenes/panels/law_row.tscn", "LawRow/", 8)
-	assert_eq(row.choice().get_popup().theme_type_variation, &"CardMenuPopup")
+	_assert_scene_holds(laws.sheet(), "res://scenes/panels/law_sheet.tscn", "LawSheet/")
+	assert_eq(row.choice().get_popup().theme_type_variation, &"LawMenuPopup")
 
 ## The page of what the realm learns and one of its sheets.
 func test_the_learning_page_keeps_its_scenes_look() -> void:

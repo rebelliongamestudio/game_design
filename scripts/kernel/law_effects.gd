@@ -162,6 +162,16 @@ static func __add_to(by_law: Dictionary, row: LawEffect, amount: int) -> void:
 	by_value[row.value] = int(by_value.get(row.value, 0)) + amount
 
 
+## The morale mark a unit gets from `law` while it follows `value`, in points.
+static func mark_of(repo: DataRepository, law: String, value: String) -> float:
+	return float((unit_rows(repo).marks.get(law, {}) as Dictionary).get(value, 0)) / 1000.0
+
+
+## What `law` at `value` adds to a unit's pace, per mille.
+static func pace_of(repo: DataRepository, law: String, value: String) -> int:
+	return int((unit_rows(repo).paces.get(law, {}) as Dictionary).get(value, 0))
+
+
 ## `a / b` rounded once, half away from zero (b > 0).
 static func _round_div(a: int, b: int) -> int:
 	@warning_ignore("integer_division")  # whole units, rounded half away from zero
@@ -246,12 +256,12 @@ static func phrase(law: String, value: String) -> Dictionary:
 ## under its value — rounded once to tenths; a whole pool's (treasury) amount
 ## is per 1,000 men under the value, rounded once to whole gold. A line that
 ## rounds to zero is skipped. TickEngine.advance
-## applies them after the regiments' month.
-static func month_lines(repo: DataRepository, state: GameState) -> Array[Change.OfMetric]:
+## applies them after the regiments' month. `only`: the lines of that law alone.
+static func month_lines(repo: DataRepository, state: GameState, only := "") -> Array[Change.OfMetric]:
 	var out: Array[Change.OfMetric] = []
 	var hosts := {}
 	for row in repo.law_effects:
-		if row.once:
+		if row.once or (only != "" and row.law_code != only):
 			continue
 		var law := row.law_code
 		var v := row.value
@@ -298,40 +308,3 @@ static func month_lines(repo: DataRepository, state: GameState) -> Array[Change.
 			why["delta_tenths"] = roundi(delta * 10.0)
 		out.append(Change.OfMetric.new(metric, delta, Msg.make("law.reason.army" if whole else "law.reason.army_tenths", why)))
 	return out
-
-
-## What `law` at `value` does, for the screen: one message a law_effects.csv
-## row, in file order (the screen joins them with " · "), each opening with its
-## channel's word: "Morale +2", "Contentment −0.4/month", "Treasury −2/month per
-## 1,000 men", "Pace −50‰", "Unrest −2 per point, once"; a row with no number is
-## its channel's word alone ("A standing order" for a flag). Whole figures lose
-## their ".0", others keep tenths. A range law's rows with no value hold at
-## every value. [] when the value does nothing.
-static func summary(repo: DataRepository, law: String, value: String) -> Array:
-	var d := LawSystem.def(repo, law)
-	if d == null:
-		return []
-	var is_range := d.is_range()
-	var parts: Array = []
-	for row in repo.law_effects:
-		if row.law_code != law:
-			continue
-		var v := row.value
-		if v != value and not (v == "" and is_range):
-			continue
-		var channel := row.channel
-		if channel == LawEffect.FLAG or row.amount == "":
-			parts.append(Msg.make("law.effect.word", {"channel": channel}))
-			continue
-		var p := {"channel": channel, "amount_figure_tenths": roundi(row.worth(repo) * 10.0)}
-		if channel == LawEffect.PACE:
-			parts.append(Msg.make("law.effect.pace", p))
-		elif channel == LawEffect.MARK:
-			parts.append(Msg.make("law.effect.mark", p))
-		elif row.once:
-			parts.append(Msg.make("law.effect.once_per_point" if v == "" and is_range else "law.effect.once", p))
-		elif channel in WHOLE_POOLS and row.share == LawEffect.ARMY:
-			parts.append(Msg.make("law.effect.monthly_per_1000", p))
-		else:
-			parts.append(Msg.make("law.effect.monthly", p))
-	return parts

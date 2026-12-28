@@ -507,18 +507,3 @@ func test_a_day_reconciles_the_laws() -> void:
 	MapOwnership.set_owner(repo, s, p, _another_kingdom(), "test: lost")
 	TickEngine.new(repo).advance_day(s)
 	assert_false(s.law_in_force.has(LawsHeld.PROVINCE_PREFIX + p), "the day's end forgot it")
-
-
-# --- the screen's words ------------------------------------------------------
-
-## The words themselves: tests/ui/test_words.gd (law effect summaries).
-func test_the_summary_spells_the_rows() -> void:
-	var allow := LawEffects.summary(repo, "plunder", "allow")
-	assert_eq(allow[0], Msg.make("law.effect.mark", {"channel": "morale_mark", "amount_figure_tenths": 20}))
-	assert_eq(allow[1], Msg.make("law.effect.monthly", {"channel": "peasant_contentment", "amount_figure_tenths": -4}))
-	assert_eq(allow.back(), Msg.make("law.effect.word", {"channel": "flag"}))
-	assert_eq(LawEffects.summary(repo, "plunder", "forbid"), [])
-	assert_eq(LawEffects.summary(repo, "register_prisoners", "on")[0],
-		Msg.make("law.effect.monthly_per_1000", {"channel": "treasury", "amount_figure_tenths": -20}))
-	assert_eq(LawEffects.summary(repo, "justice_severity", "4")[0],
-		Msg.make("law.effect.once_per_point", {"channel": "unrest", "amount_figure_tenths": -20}))
