@@ -626,12 +626,7 @@ static func manor_actions(repo: DataRepository, state: GameState, cell: int) -> 
 			Msg.make("card.order.sell", {"gold": roundi(ManorPrice.sell_price_of(repo, state, cell))})))
 		# The chief goods the land allows, less the one it works,
 		# ahead of the buildings: the choice the economy turns on.
-		var working := ManorFocus.focus_of(repo, state, cell)
-		for f: String in ManorFocus.focuses_for(repo, cell):
-			if f == working:
-				continue
-			specs.append(OrderOffer.make("MANOR_FOCUS", {"manor": code, "focus": f},
-				Msg.make("card.order.work", {"focus_upper": f, "gold": repo.manor_focus[f].switch_cost_gold})))
+		specs.append_array(ManorWorkOffers.of(repo, state, cell))
 		# Tier by tier, and only what the manor's ground takes:
 		# a quay is not offered inland. What still needs another building is
 		# offered with the reason as its error.

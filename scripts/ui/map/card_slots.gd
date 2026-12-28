@@ -101,9 +101,9 @@ func fill(card: FactCard.Manor) -> void:
 
 
 ## The buildings the manor may raise, as ONE dropdown:
-## each entry its art, name, civil cost and days; one still waiting on a
-## building it needs is disabled with the reason as its tooltip, the others
-## say what they yield. BUILD gives the chosen one.
+## each entry its art, name, civil cost, days and what it brings; one still waiting on a
+## building it needs is disabled with the reason as its tooltip. What the chosen one brings
+## stands whole under the menu. BUILD gives it.
 func add_menu(builds: Array[OrderOffer], into: Container) -> void:
 	var row := VBoxContainer.new()
 	row.name = "BuildRow"
@@ -125,7 +125,7 @@ func add_menu(builds: Array[OrderOffer], into: Container) -> void:
 		var code := String(offer.request.params["building"])
 		var rule := host.session.kernel.data.manor_buildings[code]
 		var text := Words.say(host.session.kernel.data, host.session.kernel.state, "ui.map.build_entry",
-			{"building_upper": code, "civil": rule.civil_cost, "days": rule.build_days})
+			{"building_upper": code, "civil": rule.civil_cost, "days": rule.build_days, "brings": brings(host.session.kernel.data, code)})
 		var tex := ResourceIcon.texture_of("bld_" + code)
 		if tex != null:
 			menu.add_icon_item(tex, text, i)
@@ -137,6 +137,11 @@ func add_menu(builds: Array[OrderOffer], into: Container) -> void:
 		menu.set_item_tooltip(i, err if err != "" else building_tooltip(host.session.kernel.data, code))
 		if err == "" and first_ok < 0:
 			first_ok = i
+	var said := Label.new()
+	said.name = "Brings"
+	said.theme_type_variation = &"CardTag"
+	said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	said.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var go := Button.new()
 	go.name = "BuildButton"
 	go.text = Words.say(host.session.kernel.data, host.session.kernel.state, "ui.map.build")
@@ -148,6 +153,7 @@ func add_menu(builds: Array[OrderOffer], into: Container) -> void:
 		menu.tooltip_text = menu.get_item_text(index) if index >= 0 else ""   # whole, where the column cuts it
 		var chosen: OrderOffer = menu.get_item_metadata(index) if index >= 0 else null
 		var err := Words.text(host.session.kernel.data, host.session.kernel.state, chosen.error) if chosen != null else Words.say(host.session.kernel.data, host.session.kernel.state, "ui.map.nothing_to_build")
+		said.text = building_tooltip(host.session.kernel.data, String(chosen.request.params["building"])) if chosen != null else ""
 		go.disabled = err != ""
 		go.tooltip_text = err if err != "" else building_tooltip(host.session.kernel.data, String(chosen.request.params["building"]))
 	menu.item_selected.connect(sync)
@@ -160,18 +166,17 @@ func add_menu(builds: Array[OrderOffer], into: Container) -> void:
 		if chosen.allowed():
 			give.call(chosen.request))
 	row.add_child(menu)
+	row.add_child(said)
 	row.add_child(go)
 	into.add_child(row)
 	self.menu = menu
 	button = go
 
 
-## What a building yields once it stands, for its menu entry and button:
-## "Mill — +6 grain a month, tax +5%, output +15%, +2 civil goods a month".
-static func building_tooltip(data: DataRepository, code: String) -> String:
-	var rule: BuildingRule = data.manor_buildings.get(code)
-	if rule == null:
-		return Words.say(data, null, "ui.map.yield.none", {"name": code})
+## What a building brings a month once it stands, and what it eats, each a message; for the war workshop,
+## whose rate the lord sets, what it does.
+static func brings(data: DataRepository, code: String) -> Array:
+	var rule := data.manor_buildings[code]
 	var yields := rule.yields
 	var parts: Array = []
 	if int(rule.produce_units) > 0 and rule.produce_good != "":
@@ -194,6 +199,20 @@ static func building_tooltip(data: DataRepository, code: String) -> String:
 		parts.append(Msg.make("ui.map.yield.unrest", {"value_tenths": roundi(yields.unrest * 10.0)}))
 	if yields.market != 0:
 		parts.append(Msg.make("ui.map.yield.market", {"gold": yields.market}))
+	if code == ManorBuildings.WORKSHOP:
+		parts.append(Msg.make("ui.map.yield.workshop"))
+	for need in rule.inputs:
+		parts.append(Msg.make("ui.map.yield.eats", {"units": need.units, "good": need.good}))
+	return parts
+
+
+## The same as one line, with the buildings it needs first:
+## "Mill — +6 grain a month, tax +5%, output +15%, +2 civil goods a month".
+static func building_tooltip(data: DataRepository, code: String) -> String:
+	var rule: BuildingRule = data.manor_buildings.get(code)
+	if rule == null:
+		return Words.say(data, null, "ui.map.yield.none", {"name": code})
+	var parts := brings(data, code)
 	var needs: Array = rule.prereqs.map(func(p: String) -> String: return Words.building_name(data, p).to_lower())
 	var name := Words.building_name(data, code)
 	var text := Words.say(data, null, "ui.map.yield.line", {"name": name, "items": parts}) if not parts.is_empty() else Words.say(data, null, "ui.map.yield.none", {"name": name})

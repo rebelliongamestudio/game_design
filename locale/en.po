@@ -2302,6 +2302,18 @@ msgstr "{weather} — {roads}"
 msgid "card.work"
 msgstr "{Building} ({days_as_days} to go{artisans})"
 
+#. Under a WORK button: what all the manor's goods are worth a month now, what they would be worth, and from when.
+msgid "card.work.changes"
+msgstr "Goods a month: {worth_from} gold now, {worth_to} in {ticks_as_months}"
+
+#. The hint of a WORK button.
+msgid "card.work.hint"
+msgstr "Now {units_from} {good_from} a month; all the manor's goods are worth {worth_from} gold.\nAfter {ticks_as_months} {units_to} {good_to} a month; all its goods worth {worth_to} gold. The new work begins from nothing and grows month by month."
+
+#. Said under a WORK button after the first press, before the second gives the order.
+msgid "card.work.loses"
+msgstr "This throws away the settled work ({focus_lower}): goods worth {worth_from} gold a month fall to {worth_to} at once. If you turn back, that begins from nothing too."
+
 msgid "chronicle.answer"
 msgstr "{story_title}. You said: {answer}"
 
@@ -21854,11 +21866,11 @@ msgid "manor.bars.estimate"
 msgstr "≈ {people_lo}–{people_hi} people (a spy's estimate)"
 
 msgid "manor.bars.estimate_worth"
-msgstr "≈ {people_lo}–{people_hi} people · ≈ {worth_lo}–{worth_hi} gold a month (a spy's estimate)"
+msgstr "≈ {people_lo}–{people_hi} people · tax and goods worth ≈ {worth_lo}–{worth_hi} gold a month (a spy's estimate)"
 
 #. a manor's bars in words, for its hover (ManorBars.words_of; I18N step 24b)
 msgid "manor.bars.exact"
-msgstr "{people} people · {worth} gold a month"
+msgstr "{people} people · tax and goods worth {worth} gold a month"
 
 msgid "manor.idle"
 msgstr "idle"
@@ -25771,7 +25783,7 @@ msgid "ui.map.bars.estimate"
 msgstr "A spy's estimate"
 
 msgid "ui.map.bars.gold"
-msgstr "Gold a month"
+msgstr "Tax and goods a month"
 
 msgid "ui.map.bars.people"
 msgstr "People"
@@ -25781,7 +25793,7 @@ msgstr "BUILD"
 
 #. An entry of the menu of buildings a manor may raise: its cost in civil goods, its days
 msgid "ui.map.build_entry"
-msgstr "{building_upper} — {civil} civil, {days}d"
+msgstr "{building_upper} — {civil} civil, {days}d: {brings}"
 
 msgid "ui.map.card.faction_page"
 msgstr "{what}\nClick to open the faction's page."
@@ -25929,6 +25941,9 @@ msgstr "contentment {value_tenths} a month"
 msgid "ui.map.yield.defence"
 msgstr "defence {value_signed}"
 
+msgid "ui.map.yield.eats"
+msgstr "uses up {units} {good} a month"
+
 msgid "ui.map.yield.gold"
 msgstr "{gold_signed} gold a month"
 
@@ -25955,6 +25970,10 @@ msgstr "tax {pct_signed}%"
 
 msgid "ui.map.yield.unrest"
 msgstr "unrest {value_tenths} a month"
+
+#. What a war workshop does.
+msgid "ui.map.yield.workshop"
+msgstr "turns civil goods into strategic ones each month, at the rate you set"
 
 msgid "ui.menu.caption_place"
 msgstr "{place}, seat of House {house}"

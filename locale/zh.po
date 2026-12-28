@@ -2080,6 +2080,15 @@ msgstr "{weather} — {roads}"
 msgid "card.work"
 msgstr "{Building}（还需 {days_as_days}{artisans}）"
 
+msgid "card.work.changes"
+msgstr "每月货物：现值 {worth_from} 金，{ticks_as_months}后 {worth_to} 金"
+
+msgid "card.work.hint"
+msgstr "现在每月 {units_from} {good_from}；全庄货物共值 {worth_from} 金。\n{ticks_as_months}后每月 {units_to} {good_to}；全庄货物共值 {worth_to} 金。新产业从零做起，逐月增长。"
+
+msgid "card.work.loses"
+msgstr "这会丢掉已经做熟的产业（{focus_lower}）：每月值 {worth_from} 金的货物，马上降到 {worth_to} 金。以后再改回来，也要从零做起。"
+
 msgid "chronicle.answer"
 msgstr "{story_title}。你的回答：{answer}"
 
@@ -21294,10 +21303,10 @@ msgid "manor.bars.estimate"
 msgstr "≈ {people_lo}–{people_hi} 人（密探估计）"
 
 msgid "manor.bars.estimate_worth"
-msgstr "≈ {people_lo}–{people_hi} 人 · 每月 ≈ {worth_lo}–{worth_hi} 金（密探估计）"
+msgstr "≈ {people_lo}–{people_hi} 人 · 税与货物每月共值 ≈ {worth_lo}–{worth_hi} 金（密探估计）"
 
 msgid "manor.bars.exact"
-msgstr "{people} 人 · 每月 {worth} 金"
+msgstr "{people} 人 · 税与货物每月共值 {worth} 金"
 
 msgid "manor.idle"
 msgstr "停工"
@@ -25005,7 +25014,7 @@ msgid "ui.map.bars.estimate"
 msgstr "密探的估计"
 
 msgid "ui.map.bars.gold"
-msgstr "每月收入（金）"
+msgstr "每月税与货物（金）"
 
 msgid "ui.map.bars.people"
 msgstr "人口"
@@ -25014,7 +25023,7 @@ msgid "ui.map.build"
 msgstr "建造"
 
 msgid "ui.map.build_entry"
-msgstr "{building_upper} — {civil} 民用，{days} 天"
+msgstr "{building_upper} — {civil} 民用，{days} 天：{brings}"
 
 msgid "ui.map.card.faction_page"
 msgstr "{what}\n点击查看该派系的页面。"
@@ -25142,6 +25151,9 @@ msgstr "民心每月 {value_tenths}"
 msgid "ui.map.yield.defence"
 msgstr "防御 {value_signed}"
 
+msgid "ui.map.yield.eats"
+msgstr "每月耗用 {units} {good}"
+
 msgid "ui.map.yield.gold"
 msgstr "每月 {gold_signed} 金"
 
@@ -25168,6 +25180,9 @@ msgstr "税收 {pct_signed}%"
 
 msgid "ui.map.yield.unrest"
 msgstr "动荡每月 {value_tenths}"
+
+msgid "ui.map.yield.workshop"
+msgstr "每月按你定的速率，把民用物资变成战略物资"
 
 msgid "ui.menu.caption_place"
 msgstr "{place}，{house}家族的治所"

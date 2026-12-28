@@ -39,7 +39,7 @@
 
 - A card's **Ask the Council** puts a question about it in the order box; you send it.
 - The card of a **province of yours** builds a granary for the realm, and the province's **road**: your own manors there bring you more gold, and the card says how much before you pay.
-- An order on a card that takes 1,000 gold or more asks for a **second press**: the first says what it costs and what is left.
+- An order on a card that takes 1,000 gold or more asks for a **second press**: the first says what it costs and what is left. So does turning a manor whose work is settled to another: the first press says what is lost.
 - A **house's name** on a card opens that house's page. A country's **stance** opens that realm's page: gifts, tribute and loans. Your own realm's page is where you grant the people a relief, give the treasury your own gold, borrow, and ask the houses for an aid: click the **Crown** in the top bar and take the button on the realm's card. When the treasury cannot pay for an order and your own purse could, the refusal says so and a button leads here. It holds the crown's debts too, and names whoever sits in your cells: click a name to let them go.
 - When lords band together against you, a letter says so. They need no Duke for it: ministers whom your decisions have crossed in the same way for a year find each other, and sooner or later hand you a petition. **Open the faction's page** from it: who stands in it, how far each will go and why, what it asks for, and what would weaken it. You can give it what it asks, all or half, or buy a member away. A member who thinks better of you cools without being paid, month by month.
 
@@ -55,7 +55,7 @@
 ## Land and money
 
 - Every piece of land is a **manor** held by a house. Open **MANORS**: the map is coloured by house and the left column lists them. Click a row to find a manor, double-click it for its card, or click the land itself.
-- On the card of your own manor: **BUILD** (paid in civil goods; it takes days and a slot), **HURRY** a building with gold, **WORK** to change its chief good, **SELL**, and the × on a slot to pull a building down. You build only in provinces you control, which means your house holds the most manors there.
+- On the card of your own manor: **BUILD** (paid in civil goods; it takes days and a slot), **HURRY** a building with gold, **WORK** to change its chief good (each button says what the manor's goods are worth now, what they would be, and after how many months), **SELL**, and the × on a slot to pull a building down. You build only in provinces you control, which means your house holds the most manors there.
 - **BUY** another house's manor from your own purse, in a province you control or one beside it. Land across the border can be bought where it touches the realm, and the crown's treasury pays.
 - A **house's page** says what it thinks of you and why, how rich it is as far as you know, what it owes and what men it has. A house that thinks ill of you withholds part of its dues. **PRESS** takes what it owes and is resented; **FORGIVE** strikes the debt out and is remembered kindly. The names of its people at court open their own pages, where you can set the **Spymaster** on them; on his own page you send out his whisperers.
 - Short of gold, you can **BORROW** from a house, the guilds or a foreign realm, against land or a town's revenue, or **ASK AN AID** of every house. A loan left unpaid costs you what you pledged.
