@@ -5,8 +5,8 @@ army_camp_defence_permille,200,provisional: full camp defence over base defendin
 army_camp_pack_defence_permille,100,provisional: packing-stage defence over base power
 army_camp_supply_loss_reduction_permille,100,provisional: reduction to existing incoming transport loss while camped; never grants food
 drill_gold_per_1000,250,"drill (LEVY_RAISE, ArmyTraining): gold for every 1,000 men who drill, the whole rounded up to 10"
-drill_training,6,drill: the training each regiment gains by one
-drill_training_most,40,"drill: it brings no regiment over this; a hired company comes with more of its own"
+drill_training,5,drill: the training each regiment gains by one
+drill_training_most,30,"drill: it brings no regiment over this; a hired company comes with more of its own"
 drill_unrest,2,drill: the unrest one costs
 army_start_morale,70,"regiments: morale a regiment starts with, 0..100; it does not change yet"
 army_start_training,10,regiments: the hidden training value a regiment starts with — militia

@@ -22207,7 +22207,7 @@ msgid "opinion.tie.type.rival"
 msgstr "对手"
 
 msgid "order.army.drill.hint"
-msgstr "听您号令的每个团都操练，不只这一个；正在交战或被围在城里的除外。每团训练增加 {training}，最高到 {most}，打起仗来更强。动荡增加 {unrest}。"
+msgstr "听您号令的每个团都操练，不只这一个；正在交战或被围在城里的除外。\n每团训练增加 {training}，最高到 {most}，打起仗来更强。动荡增加 {unrest}。"
 
 msgid "order.army.drill.label"
 msgstr "操练全军 · {gold}金，{goods} 战略物资"

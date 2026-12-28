@@ -14860,7 +14860,7 @@ msgid "data.icon.army_quality.label"
 msgstr "Army"
 
 msgid "data.icon.army_quality.tooltip"
-msgstr "How well the regiments under your orders are trained, the mean by men. It counts in battle and on the march. A drill raises it; it wears off slowly, and men who join you untrained lower it."
+msgstr "How well the men under your orders are trained. It counts in battle and on the march. A drill raises it; it wears off slowly, and untrained men lower it."
 
 msgid "data.icon.army_strength.label"
 msgstr "Strength"
@@ -22792,7 +22792,7 @@ msgid "opinion.tie.type.rival"
 msgstr "rival"
 
 msgid "order.army.drill.hint"
-msgstr "Every regiment under your orders drills, not this one alone, except those in a battle or a town under siege. Each gains {training} training, up to {most}, and fights the better for it. Unrest rises by {unrest}."
+msgstr "Every regiment under your orders drills, not this one alone, except those in a battle or a town under siege.\nEach gains {training} training, up to {most}, and fights the better for it. Unrest rises by {unrest}."
 
 msgid "order.army.drill.label"
 msgstr "Drill the whole army · {gold} gold, {goods} strategic goods"

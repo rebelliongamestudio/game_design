@@ -7,7 +7,7 @@ lord_strategic,Your strategic goods,swords,"Strategic goods your own provinces m
 lord_civil,Your civil goods,grain,"Civil goods your own provinces make — timber, cloth and food. You build with them on your own manors, and in the LEDGER you can sell them or give them away."
 population,People,people,Everyone in the realm's towns and countryside. Levies are drawn from them.
 army,Host,swords,"The realm's soldiers under arms, by regiment."
-army_quality,Army,swords,"How well the regiments under your orders are trained, the mean by men. It counts in battle and on the march. A drill raises it; it wears off slowly, and men who join you untrained lower it."
+army_quality,Army,swords,"How well the men under your orders are trained. It counts in battle and on the march. A drill raises it; it wears off slowly, and untrained men lower it."
 unrest,Unrest,flame,How close the villages are to rioting. Tax pressure and famine raise it.
 legitimacy,Legitimacy,crown,How firmly the court believes the crown is yours by right.
 peasant_contentment,Contentment,sun,The mood of the common folk.
