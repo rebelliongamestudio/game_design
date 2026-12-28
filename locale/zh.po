@@ -2398,7 +2398,7 @@ msgid "council.template.audience_open.schemer.0.text"
 msgstr "陛下，私下一谈——真叫人愉快。还有谁知道我们在说话？"
 
 msgid "council.template.concern_army_quality.any.0.text"
-msgstr "征召兵日渐松懈，素质只有 {value}——我可不敢带他们走远路。"
+msgstr "您的兵操练不足，军队素质只有 {value}——我可不敢带他们走远路。"
 
 msgid "council.template.concern_church_opinion.any.0.text"
 msgstr "布道坛上对我们日渐冷淡。教会的好感只有 {value}。"
@@ -4486,7 +4486,7 @@ msgid "council.template.lesson_dismiss.any.0.text"
 msgstr "军饷已经结到今天，往后每个月少了这一笔开支。以后还能再雇他们，不过定金要重新付一遍，人也要等些日子才到。"
 
 msgid "council.template.lesson_drill.any.0.text"
-msgstr "操练的成果看军队素质，往后每个月会退一点。村里人不喜欢操练，等这个数掉下去了再练不迟。"
+msgstr "练过的兵更能打，军队素质上看得出来。这本事会慢慢荒疏，往后加入的团也没有练过。村里人不喜欢操练。"
 
 msgid "council.template.lesson_dues_forgive.any.0.text"
 msgstr "这笔欠税一笔勾销，他们对你的看法会好些。对你不满的家族会扣下一部分税，所以往后多留意他们的态度。"
@@ -4849,7 +4849,7 @@ msgid "council.template.reply_quiet_rumors.any.0.text"
 msgstr "派出你的耳目。要悄悄地。"
 
 msgid "council.template.reply_raise_levies.any.0.text"
-msgstr "征召士兵，好好操练。"
+msgstr "让各团操练，好好地练。"
 
 msgid "council.template.reply_raise_tax.any.0.text"
 msgstr "提高税率。怨言由我来承受。"
@@ -14661,7 +14661,7 @@ msgid "data.icon.army_quality.label"
 msgstr "军队"
 
 msgid "data.icon.army_quality.tooltip"
-msgstr "征召兵的操练程度。没有新的征召，操练就会荒废。"
+msgstr "听您号令的各团训练如何，按人数平均。打仗和行军都看它。操练能提高它；不练会慢慢荒疏，没练过的团加入也会拉低它。"
 
 msgid "data.icon.army_strength.label"
 msgstr "实力"
@@ -22331,7 +22331,7 @@ msgid "opinion.tie.type.rival"
 msgstr "对手"
 
 msgid "order.army.drill.hint"
-msgstr "操练的是全军，不只这一个团。军队素质增加 {quality}，动荡增加 {unrest}。"
+msgstr "听您号令的每个团都操练，不只这一个；正在交战或被围在城里的除外。\n每团训练增加 {training}，最高到 {most}，打起仗来更强。动荡增加 {unrest}。"
 
 msgid "order.army.drill.label"
 msgstr "操练全军 · {gold}金，{goods} 战略物资"
@@ -22869,6 +22869,9 @@ msgstr "王国没有通往{kingdom}的商路"
 
 msgid "order.refused.no_troops"
 msgstr "{regiment}没有可以行军的在役人员"
+
+msgid "order.refused.nobody_to_drill"
+msgstr "眼下没有一个团能从操练中得益：要么已练到头，要么正在交战或被围"
 
 msgid "order.refused.no_workshop"
 msgstr "{manor}没有军工作坊"
@@ -23687,7 +23690,7 @@ msgid "order.tradeoff.quiet_rumors"
 msgstr "花钱买闲话；酒馆里的议论会变得和气。"
 
 msgid "order.tradeoff.raise_levies"
-msgstr "花金子，惹怨言；队伍得以补满。"
+msgstr "花金子，惹怨言。人数不增，但人人更能打。"
 
 msgid "order.tradeoff.raise_tax"
 msgstr "眼下有金子；税率高一天，动荡就涨一天。"
@@ -23970,10 +23973,10 @@ msgid "outcome.learning.paid"
 msgstr "{thing}的花费"
 
 msgid "outcome.levy.drilled"
-msgstr "新征召兵操练完毕"
+msgstr "各团操练完毕"
 
 msgid "outcome.levy.resented"
-msgstr "村庄对征召不满"
+msgstr "村庄对操练不满"
 
 msgid "outcome.loan.borrowed"
 msgstr "向{lender}借得 {gold} 金，须于{date}前偿还 {repay} 金"

@@ -217,6 +217,8 @@ func test_nobody_raises_what_the_king_was_not_told_of() -> void:
 
 
 func test_what_the_minister_says_names_the_faction_and_the_price() -> void:
+	for code in ArmyTraining.under_orders(data, s):
+		Regiment.edit_of(s, code).training = 30   # men who are drilled: the Marshal has no worry of his own
 	var report := TickReport.new()
 	report.concerns = ConcernScanner.scan(s, data)
 	report.suggestions = SuggestionGenerator.new(data, ActionSystem.new(data)).generate(s, report.concerns)

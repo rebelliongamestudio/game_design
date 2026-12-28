@@ -157,7 +157,7 @@ func refresh() -> void:
 	if state.characters.has(marshal_id):
 		var m: Character = state.characters[marshal_id]
 		lines.append(Words.say(data, state, "ui.military.marshal", {"name": Msg.person(marshal_id),
-			"martial": int(m.skills["sk_martial"]), "quality": int(state.metrics["army_quality"])}))
+			"martial": int(m.skills["sk_martial"]), "quality": int(ArmyTraining.quality(data, state))}))
 	var hale: Character = state.characters.get("char_captain_hale")
 	if hale != null:
 		lines.append(Words.say(data, state, "ui.military.guard_captain", {"name": Msg.person(hale.id)}))

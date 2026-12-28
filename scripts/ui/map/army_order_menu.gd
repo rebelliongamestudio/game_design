@@ -234,7 +234,7 @@ func __add_drill_row(code: String) -> void:
 	var reg := Units.row(data, code, state)
 	if reg == null or reg.is_naval or reg.kingdom_code != data.resolve_realm("player_realm"):
 		return
-	var offer := RealmOrders.drill(data)
+	var offer := RealmOrders.drill(data, state)
 	ActionSystem.check_offers([offer], data, state)
 	add_separator()
 	add_item(Words.text(data, state, offer.label), DRILL)
@@ -244,7 +244,7 @@ func __add_drill_row(code: String) -> void:
 
 
 func __drill() -> void:
-	var request := RealmOrders.drill(session.kernel.data).request
+	var request := RealmOrders.drill(session.kernel.data, session.kernel.state).request
 	var outcome: OrderOutcome = await session.ask(&"try_execute", [request])
 	session.publish_news(CourtWords.done(session.kernel.data, session.kernel.state, request.action_code) if outcome.ok else outcome.error)
 

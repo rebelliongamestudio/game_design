@@ -86,7 +86,7 @@ A minister who leaves the court or dies leaves an empty seat, and what it costs 
 | Empty seat | What it costs |
 |---|---|
 | Chancellor | 3 administrative capacity |
-| Marshal | 15% of the army's quality each month, down to `army_floor` |
+| Marshal | 15% of the army's quality each month: each regiment under the king's orders loses that share of its training, none past what it began with (`GAME_RULES.md`, "Drill") |
 | Steward | 10% of every month's tax, of the crown's dues and of the king's own manors |
 | Spymaster | nobody warns the crown of a conspiracy, and no inquiry can be made |
 | Chaplain | 0.5 legitimacy a month |
@@ -131,7 +131,7 @@ A minister's button is never the only way to an order: what he proposes can be g
 | A relief for the people (`ROYAL_RELIEF`) | the realm's own page, which the realm's card leads to (the top bar's Crown) |
 | A faction's demand granted, or a member bought away | the faction's page, and the letter about it |
 | Walling a town (`TOWN_WALL`) | the card of an open town of the realm |
-| Drilling the army (`LEVY_RAISE`) | the menu of any land regiment of the realm; it is the whole army that drills |
+| Drilling the army (`LEVY_RAISE`) | the menu of any land regiment of the realm; all who take the king's orders drill (`GAME_RULES.md`, "Drill") |
 | A granary (`BUILD_ECONOMIC`) | the card of any province of the realm; it fills the stores of the whole realm |
 | A road (`BUILD_ECONOMIC`) | the card of the province it is built in (`MANOR_SYSTEM.md`, "A province's road") |
 | The Spymaster's whisperers (`SPY_MISSION`) | his own page |

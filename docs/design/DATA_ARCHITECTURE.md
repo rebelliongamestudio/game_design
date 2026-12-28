@@ -119,7 +119,7 @@ erDiagram
 | --- | --- | --- | --- | --- |
 | `tick` / `day` | int | 月份（1 月 = 30 天）/ 月内第几天 | `TickEngine` | 是 |
 | `rng` | `Rng` | 唯一的种子化随机流 | 内核 | 是 |
-| `metrics` | metric → float | 王室三池（`treasury` / `strategic` / `grain`=民用）、领主三池（`lord_gold` / `lord_strategic` / `lord_civil`）、税率、关税、正统、动乱、军队素质、教会、民心等。全部键由 `default_metrics` 一处定义 | `TickEngine._apply`（每笔带理由）、`ActionSystem`；六个池只经 `Purses` | 是 |
+| `metrics` | metric → float | 王室三池（`treasury` / `strategic` / `grain`=民用）、领主三池（`lord_gold` / `lord_strategic` / `lord_civil`）、税率、关税、正统、动乱、教会、民心等（军队素质不在内：它是各团训练的平均，`ArmyTraining` 读时现算）。全部键由 `default_metrics` 一处定义 | `TickEngine._apply`（每笔带理由）、`ActionSystem`；六个池只经 `Purses` | 是 |
 | `purse_month` | 池 → {`lines`: [{`metric`, `delta`, `reason`}], `ordered`: 同形，只在有值时写入} | 六个池自本月初以来的进出，每个原因一行；`ordered` 是国王自己的命令和答复所动的。月末交给 `TickReport.purses` 并清空；旧存档没有此键，第一个月不全 | `Purses` | 是 |
 | `characters` / `council` | id → `Character` / seat → id | 人物：属性、技能、意识形态、特质、好感 + `opinion_log`、`attribute_log`、`flags` | `CharacterFactory`、`OpinionDrift`、动作 | 是 |
 | `relationships`、`knowledge`、`source_trust`、`claims`、`agent_memory` | 数组 / 字典 | 人际关系、谁知道什么事实、对消息来源的信任、待核实的说法、每个人记得听过什么 | `RelationshipGraph`、`KnowledgeBase`、`ClaimLedger`、`AgentMemory` | 是 |

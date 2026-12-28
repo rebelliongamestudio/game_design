@@ -2627,7 +2627,7 @@ msgid "council.template.audience_open.schemer.0.text"
 msgstr "Majesty. A private word — how pleasant. Who else knows we are speaking?"
 
 msgid "council.template.concern_army_quality.any.0.text"
-msgstr "The levies grow soft. Quality stands at {value} — I would not march them far."
+msgstr "Your men are half trained. The army's quality stands at {value} — I would not march them far."
 
 msgid "council.template.concern_church_opinion.any.0.text"
 msgstr "The pulpits grow cold toward us. The church's regard stands at {value}."
@@ -4716,7 +4716,7 @@ msgid "council.template.lesson_dismiss.any.0.text"
 msgstr "They have been paid up to today, and that is one bill less every month. You can hire them again, but you would pay the whole price once more and wait for them to come."
 
 msgid "council.template.lesson_drill.any.0.text"
-msgstr "The drill shows in the army's quality, and it wears off a little every month. The villages do not love it, so I would wait until the figure has sunk before we do it again."
+msgstr "The men fight the better for it, and it shows in the army's quality. It wears off slowly, and whoever joins you later has not had it. The villages do not love a drill."
 
 msgid "council.template.lesson_dues_forgive.any.0.text"
 msgstr "The debt is struck out, and they think better of you for it. A house that thinks ill of you keeps back part of its dues, so mind how this one regards you from now on."
@@ -5079,7 +5079,7 @@ msgid "council.template.reply_quiet_rumors.any.0.text"
 msgstr "Send your whisperers. Quietly."
 
 msgid "council.template.reply_raise_levies.any.0.text"
-msgstr "Raise the levies. Drill them well."
+msgstr "Drill the regiments, and drill them well."
 
 msgid "council.template.reply_raise_tax.any.0.text"
 msgstr "Raise the rate. I will bear the grumbling."
@@ -14952,7 +14952,7 @@ msgid "data.icon.army_quality.label"
 msgstr "Army"
 
 msgid "data.icon.army_quality.tooltip"
-msgstr "How well drilled the levies are. Drills lapse without fresh levies."
+msgstr "How well the men under your orders are trained. It counts in battle and on the march. A drill raises it; it wears off slowly, and untrained men lower it."
 
 msgid "data.icon.army_strength.label"
 msgstr "Strength"
@@ -22917,7 +22917,7 @@ msgid "opinion.tie.type.rival"
 msgstr "rival"
 
 msgid "order.army.drill.hint"
-msgstr "Every regiment drills, not this one alone. The army's quality rises by {quality} and unrest by {unrest}."
+msgstr "Every regiment under your orders drills, not this one alone, except those in a battle or a town under siege.\nEach gains {training} training, up to {most}, and fights the better for it. Unrest rises by {unrest}."
 
 msgid "order.army.drill.label"
 msgstr "Drill the whole army · {gold} gold, {goods} strategic goods"
@@ -23453,6 +23453,9 @@ msgstr "No tribute is paid to {kingdom}"
 
 msgid "order.refused.no_troops"
 msgstr "{regiment} has no one under arms to march"
+
+msgid "order.refused.nobody_to_drill"
+msgstr "No regiment of yours would gain by a drill now: each is as good as a drill can make it, or is in a battle or under siege"
 
 msgid "order.refused.no_workshop"
 msgstr "{manor} has no war workshop"
@@ -24360,7 +24363,7 @@ msgid "order.tradeoff.quiet_rumors"
 msgstr "Coin for whispers; the talk in the taverns turns kinder."
 
 msgid "order.tradeoff.raise_levies"
-msgstr "Gold and grumbling; the ranks fill out."
+msgstr "Gold and grumbling. It adds no men, but each fights the better."
 
 msgid "order.tradeoff.raise_tax"
 msgstr "Gold now; unrest creeps up while the rate stays high."
@@ -24682,10 +24685,10 @@ msgid "outcome.learning.paid"
 msgstr "{thing}: its price"
 
 msgid "outcome.levy.drilled"
-msgstr "fresh levies drilled"
+msgstr "the regiments drilled"
 
 msgid "outcome.levy.resented"
-msgstr "villages resent the levy"
+msgstr "the villages resent the drill"
 
 msgid "outcome.loan.borrowed"
 msgstr "{gold} gold borrowed from {lender}, {repay} gold owed by {date}"

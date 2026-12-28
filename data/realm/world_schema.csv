@@ -10,7 +10,7 @@ economy.kingdoms.player_realm.strategic,int,0,100000000,,1,30,metrics.strategic,
 economy.kingdoms.player_realm.civil,int,0,100000000,,1,30,metrics.grain,,Civil goods,
 metrics.unrest,float,0,100,,-1,5,,,Unrest,
 metrics.legitimacy,float,0,100,,1,3,,,Legitimacy,
-metrics.army_quality,float,0,100,,1,3,,,Army quality,
+metrics.army_quality,float,0,100,,1,0,,,Army quality,"read only: the mean training of the regiments under the king's orders, by men (ArmyTraining); a drill or an answer moves theirs"
 metrics.church_opinion,float,0,100,,1,3,,,Church opinion,
 metrics.peasant_contentment,float,0,100,,1,5,,,Peasant contentment,
 metrics.tax_rate,float,1,10,,0,0,,,Tax rate,engine-only: mirror of the decreed law tax_rate (LAW_SET)
