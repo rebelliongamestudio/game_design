@@ -565,6 +565,9 @@ static func siege_day(repo: DataRepository, state: GameState, lead: String, id: 
 		events.append({"kind": k + "breached", "host": lead, "town": town, "day": today})
 	elif not stormable and SiegeStorm.possible(repo, state, rec):
 		events.append({"kind": k + "ladders", "host": lead, "town": town, "day": today})
+	var guns := SiegeTactics.guns_line(rec)
+	if crown and guns != null and guns.kind == Siege.GUNS_LEFT and guns.day == today:
+		events.append({"kind": k + "guns_left", "host": lead, "town": town, "day": today, "reason": guns.reason})
 	if hungry and not rec.starved:
 		rec.mark_starved()
 		events.append({"kind": k + "starving", "host": lead, "town": town, "day": today})

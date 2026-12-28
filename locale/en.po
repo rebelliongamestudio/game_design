@@ -21388,6 +21388,36 @@ msgstr "The worst fed of our regiments has food for {days_as_days}, and the lowe
 msgid "letter.siege.engines_cost"
 msgstr "The men who make the engines use about {gold} gold a day of the treasury."
 
+msgid "letter.siege.fire_tells"
+msgstr "What we fire knocks down {harm} per cent of the walls in a day, and the garrison mends {mended}. At this rate they are breached in {days_as_days}."
+
+msgid "letter.siege.fire_undone"
+msgstr "What we fire knocks down {harm} per cent of the walls in a day, and the garrison mends all of it."
+
+msgid "letter.siege.fire_wants_fewer"
+msgstr "More men at the guns would not help: about {men} defenders can mend all that finds room to fire. Hunger, once every way in is shut, or a storm would leave them fewer."
+
+msgid "letter.siege.fire_wants_men"
+msgstr "With {men} men at the guns it would be more than they can mend."
+
+msgid "letter.siege.guns_fell_back"
+msgstr "Our guns are gone from {town}: {regiment} broke off and fell back."
+
+msgid "letter.siege.guns_hungry"
+msgstr "Our guns are gone from {town}: {regiment} has nothing left to eat and has left the siege."
+
+msgid "letter.siege.guns_left"
+msgstr "Our guns are gone from {town}: {regiment} has marched off."
+
+msgid "letter.siege.guns_lost"
+msgstr "Our guns before {town} are lost with {regiment}."
+
+msgid "letter.siege.guns_none"
+msgstr "{men} men are set to the guns, and no gun stands here."
+
+msgid "letter.siege.guns_unserved"
+msgstr "Our guns before {town} are silent: too few men of {regiment} are left to serve them."
+
 msgid "letter.siege.ladders"
 msgstr "The ladders for the walls of {town} are made."
 
@@ -24832,6 +24862,12 @@ msgstr "crews for {crewed} of {have} guns"
 msgid "siege.buys.engine"
 msgstr "an engine in {days_as_days}, {gold} gold each, about {daily} gold a day"
 
+msgid "siege.buys.fire"
+msgstr "{crews}: {harm}% of the walls a day, {mended}% mended"
+
+msgid "siege.buys.fire_undone"
+msgstr "{crews}: {harm}% of the walls a day, all mended"
+
 msgid "siege.buys.guns_harmless"
 msgstr "no use without the Bombard"
 
@@ -24842,10 +24878,10 @@ msgid "siege.buys.ladders_ready"
 msgstr "ready"
 
 msgid "siege.buys.no_guns"
-msgstr "no guns or engines yet"
+msgstr "no guns or engines here"
 
 msgid "siege.buys.no_guns_only"
-msgstr "no guns yet"
+msgstr "no guns here"
 
 msgid "siege.buys.no_harm"
 msgstr "no use against a citadel"
@@ -24870,6 +24906,9 @@ msgstr "siege engine {count} built before {town}"
 
 msgid "siege.history.engine_worn"
 msgstr "a siege engine before {town} worn out: {left} left"
+
+msgid "siege.history.guns_here"
+msgstr "the guns of {regiment} fire at {town}"
 
 msgid "siege.history.ladders_lost"
 msgstr "the storm of {town} is thrown back and its ladders are lost"

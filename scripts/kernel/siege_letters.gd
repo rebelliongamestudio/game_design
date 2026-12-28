@@ -8,7 +8,7 @@ extends RefCounted
 ## A letter's kind (Missive.kind); its subject is the town.
 const KIND := "siege"
 ## The events that make a letter, in the order it tells them.
-const TOLD: Array[String] = ["siege_ours_begin", "siege_ours_breached", "siege_ours_ladders", "siege_ours_repulsed",
+const TOLD: Array[String] = ["siege_ours_begin", "siege_ours_breached", "siege_ours_ladders", "siege_ours_guns_left", "siege_ours_repulsed",
 	"siege_ours_terms_refused", "siege_ours_terms_agreed", "siege_ours_terms_off", "siege_ours_taken", "siege_ours_lifted", "siege_ours_liberated"]
 
 ## A town taken on terms, by how its garrison left it.
@@ -104,6 +104,8 @@ static func __event_lines(e: Dictionary) -> Array:
 			return [Msg.make("letter.siege.breached", {"town": town})]
 		"siege_ours_ladders":
 			return [Msg.make("letter.siege.ladders", {"town": town})]
+		"siege_ours_guns_left":
+			return [e["reason"]]
 		"siege_ours_repulsed":
 			return [Msg.make("letter.siege.repulsed_ladders" if e["ladders"] else "letter.siege.repulsed", {"town": town})]
 		"siege_ours_terms_refused":
@@ -161,6 +163,31 @@ static func __camp_state(repo: DataRepository, state: GameState, id: String) -> 
 	return Msg.make("letter.siege.camp_state", {"days": days, "morale": morale})
 
 
+## What `men` at the guns do to the walls in a day, what the garrison mends of it before the camp's eyes, and
+## what would tip it: more men at the guns, or fewer in the town. None where nobody fires.
+static func __fire_lines(repo: DataRepository, state: GameState, rec: Siege, men: int) -> Array:
+	if men <= 0 or rec.breach or rec.has_agreed() or not TownWalls.is_fortified(repo, state, rec.town):
+		return []
+	var ready := SiegeTactics.battery(repo, state, rec, rec.engines_built)
+	if ready.guns + ready.engines == 0:
+		return [Msg.make("letter.siege.guns_none", {"men": men})] if ready.present == 0 else []
+	var day := SiegeTactics.wall_day(repo, state, rec, ready, men)
+	if day.harm <= 0:
+		return []
+	if not day.is_undone():
+		return [Msg.make("letter.siege.fire_tells", {"harm": percent_of(day.harm), "mended": percent_of(day.mended()), "days": day.days})]
+	var all := ready.crew * (ready.guns + ready.engines)
+	var most := SiegeTactics.wall_day(repo, state, rec, ready, all)
+	var tips := Msg.make("letter.siege.fire_wants_men", {"men": all}) if not most.is_undone() \
+		else Msg.make("letter.siege.fire_wants_fewer", {"men": SiegeTactics.menders_for(repo, most.harm)})
+	return [Msg.make("letter.siege.fire_undone", {"harm": percent_of(day.harm)}), tips]
+
+
+## A share of the works, whole per cent; 1 for any less.
+static func percent_of(works: int) -> int:
+	return maxi(roundi(works / 10.0), mini(works, 1))
+
+
 ## How it stands before the town, as the camp sees it.
 static func camp_lines(repo: DataRepository, state: GameState, rec: Siege) -> Array:
 	var id := Siege.of_town(state, rec.town)
@@ -168,7 +195,9 @@ static func camp_lines(repo: DataRepository, state: GameState, rec: Siege) -> Ar
 	var lines: Array = [Msg.make("letter.siege.strength_engines" if rec.engines_built > 0 else "letter.siege.strength",
 		{"men": men, "engines": rec.engines_built}),
 		Msg.make("letter.siege.ways", {"town": rec.town, "closed": rec.closed_ways(), "ways": rec.entries.size()}),
-		SiegeTactics.walls_word(repo, state, rec), __camp_state(repo, state, id)]
+		SiegeTactics.walls_word(repo, state, rec)]
+	lines.append_array(__fire_lines(repo, state, rec, SiegeTactics.men_for(repo, state, id, "bombard")))
+	lines.append(__camp_state(repo, state, id))
 	var cost := engines_a_day(repo, SiegeTactics.men_for(repo, state, id, "engines"))
 	if cost > 0 and TownWalls.is_fortified(repo, state, rec.town) and TownMilitia.works_rule(repo, state, rec.town).engine_damage > 0:
 		lines.append(Msg.make("letter.siege.engines_cost", {"gold": cost}))
