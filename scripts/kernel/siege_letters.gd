@@ -147,7 +147,7 @@ static func odds_words(key: String, odds: int) -> Dictionary:
 ## What the storm of `town` that ended today cost the crown, a line; none when no battle there ended.
 static func __cost_lines(state: GameState, town: String) -> Array:
 	var fought: BattleRecord = null
-	for record: BattleRecord in state.battle_records.values():
+	for record in state.battle_records:
 		if record.town == town and record.end_day == state.absolute_day() and (fought == null or record.battle_id > fought.battle_id):
 			fought = record
 	if fought == null:
@@ -173,8 +173,9 @@ static func __camp_state(repo: DataRepository, state: GameState, id: String) -> 
 	return Msg.make("letter.siege.camp_state", {"days": days, "morale": morale})
 
 
-## What `men` at the guns do to the walls in a day, what the garrison mends of it before the camp's eyes, and
-## what would tip it: more men at the guns, more guns, or fewer defenders. None where nobody fires.
+## What `men` at the guns do to the walls in a day, what the garrison mends of it before the camp's eyes and
+## the days to a breach, and what would shorten them: more men at the guns, or as many guns as find room.
+## None where nobody fires.
 static func __fire_lines(repo: DataRepository, state: GameState, rec: Siege, men: int) -> Array:
 	if men <= 0 or rec.breach or rec.has_agreed() or not TownWalls.is_fortified(repo, state, rec.town):
 		return []
@@ -184,17 +185,17 @@ static func __fire_lines(repo: DataRepository, state: GameState, rec: Siege, men
 	var day := SiegeTactics.wall_day(repo, state, rec, ready, men)
 	if day.harm <= 0:
 		return []
-	if not day.is_undone():
-		return [Msg.make("letter.siege.fire_tells", {"harm": percent_of(day.harm), "mended": percent_of(day.mended()), "days": day.days})]
-	var all := ready.crew * (ready.guns + ready.engines)
-	var most := SiegeTactics.wall_day(repo, state, rec, ready, all)
-	var room := int(repo.bal("siege_guns_at_once"))
-	var tips := Msg.make("letter.siege.fire_wants_fewer", {"men": SiegeTactics.menders_for(repo, most.harm)})
-	if not most.is_undone():
-		tips = Msg.make("letter.siege.fire_wants_men", {"men": all})
-	elif ready.gun_damage > 0 and most.harm + (room - ready.guns) * ready.gun_damage > most.repair:
-		tips = Msg.make("letter.siege.fire_wants_guns", {"guns": room})
-	return [Msg.make("letter.siege.fire_undone", {"harm": percent_of(day.harm)}), tips]
+	var lines := [Msg.make("letter.siege.fire_tells", {"harm": percent_of(day.harm), "mended": percent_of(day.repair), "days": day.days})]
+	var crews := ready.crew * (ready.guns + ready.engines)
+	var served := SiegeTactics.wall_day(repo, state, rec, ready, crews).days
+	if served < day.days:
+		return lines + [Msg.make("letter.siege.fire_wants_men", {"men": crews, "days": served})]
+	if ready.gun_damage > 0:
+		ready.guns = int(repo.bal("siege_guns_at_once"))
+		var full := SiegeTactics.wall_day(repo, state, rec, ready, ready.crew * (ready.guns + ready.engines)).days
+		if full < day.days:
+			lines.append(Msg.make("letter.siege.fire_wants_guns", {"guns": ready.guns, "days": full}))
+	return lines
 
 
 ## A share of the works, whole per cent; 1 for any less.

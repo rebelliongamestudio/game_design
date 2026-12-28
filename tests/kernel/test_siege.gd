@@ -952,6 +952,8 @@ func test_a_beaten_holding_host_still_pays_spoils_and_frees_the_town() -> void:
 		before[c] = MapManors.owner_of(repo, s, c)
 	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town))
 	assert_eq(String(s.ai_hosts[main].mode), "HOLD", "the town taken")
+	# the town's stores would come back with it (TownStores.hand_back): the sum below is the spoils'
+	Occupation.edit_of(s, town).put_stores(0)
 	s.ai_hosts[main].plunder = 600
 	# a fresh regiment of the crown's stands at the town; the foes attack it
 	# and the table routs them

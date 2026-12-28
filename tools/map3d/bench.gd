@@ -596,7 +596,7 @@ func __play_rite(on: bool) -> void:
 ## The wall of --wall's town with this share of its days done.
 func __work_on_wall(share: float) -> void:
 	session.fixture(func(s: GameState) -> void:
-		if not s.town_walls.has(_wall):
+		if TownWall.find(s, _wall) == null:
 			TownWalls.begin(session.kernel.data, s, _wall)
 		var wall := TownWall.edit_of(s, _wall)
 		while wall.done < wall.days * share:

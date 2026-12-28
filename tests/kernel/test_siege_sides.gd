@@ -115,6 +115,7 @@ func test_old_mind_occupation_migrates_once() -> void:
 	var s: GameState = f.s
 	var town: String = f.town
 	var occ := s.occupations[town].to_dict()
+	occ.erase("stores")  # a mind kept none: TownStores.reconcile hands the town's entry over
 	var mind: HostMind = s.ai_hosts[f.main]
 	mind.extra["occupied"] = (occ["cells"] as Dictionary).duplicate()
 	mind.extra["occupied_house"] = occ["house"]

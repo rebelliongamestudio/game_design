@@ -6,7 +6,7 @@ extends RefCounted
 ## price. Kernel-pure and static, like MapOwnership, which it mirrors:
 ##
 ## - The owner is a family name. "The crown" is the player's family
-##   (GameState.player_setup.family_name). A manor nobody has moved belongs
+##   (GameState.family_name). A manor nobody has moved belongs
 ##   to its province's house (MapManors.house_name_of), so the pack needs no
 ##   manor-owner table and a re-export changes nothing.
 ## - GameState.manor_owner holds ONLY manors that moved, as province_owner
@@ -178,11 +178,11 @@ static func crown(state: GameState) -> String:
 	var you: Character = state.characters.get("you", null)
 	if you != null and you.family_name.strip_edges() != "":
 		return you.family_name.strip_edges()
-	return String(state.player_setup.get("family_name", "")).strip_edges()
+	return state.family_name.strip_edges()
 
 ## The house a manor belongs to when nobody has moved it: its province's —
 ## and when that is the royal house under the name it had before character
-## creation renamed it (player_setup.house_was), it is the crown's.
+## creation renamed it (GameState.house_was), it is the crown's.
 static func default_owner(repo: DataRepository, state: GameState, cell_id: int) -> String:
 	return province_house(repo, state, province_of(repo, cell_id, state))
 
@@ -192,7 +192,7 @@ static func province_house(repo: DataRepository, state: GameState, province: Str
 	if province == "":
 		return ""
 	var house := house_name_of(repo, province)
-	if state != null and house != "" and house == String(state.player_setup.get("house_was", "")):
+	if state != null and house != "" and house == state.house_was:
 		return crown(state)
 	return house
 
@@ -200,6 +200,22 @@ static func owner_of(repo: DataRepository, state: GameState, cell_id: int) -> St
 	if state != null and state.manor_owner.has(str(cell_id)):
 		return String(state.manor_owner[str(cell_id)])
 	return default_owner(repo, state, cell_id)
+
+## The taken town with which a foe of the crown's holds manor `cell`: an occupation not the crown's
+## took it and its house still owns it; the month's strategic goods are then his (TownStores), not the
+## realm's. "" for none. The first in code order where two list it, so one town holds it.
+static func foe_town_of(repo: DataRepository, state: GameState, cell_id: int) -> String:
+	if state.occupations.is_empty():
+		return ""
+	var realm := repo.resolve_realm("player_realm")
+	var key := str(cell_id)
+	var found := ""
+	for town: String in state.occupations:
+		var occ: Occupation = state.occupations[town]
+		if occ.occupier != realm and occ.cells.has(key) and (found == "" or town < found) \
+				and owner_of(repo, state, cell_id) == occ.house:
+			found = town
+	return found
 
 static func is_crowns(repo: DataRepository, state: GameState, cell_id: int) -> bool:
 	var c := crown(state)
@@ -259,7 +275,7 @@ static func controller_of(repo: DataRepository, state: GameState, province_code:
 	if state == null:
 		return controller_among(repo, state, province_code, holdings_of_province(repo, state, province_code))
 	var sig := hash([repo.get_instance_id(), repo.manors.size(), state.manor_owner.hash(),
-		state.manor_province.hash(), crown(state), String(state.player_setup.get("house_was", ""))])
+		state.manor_province.hash(), crown(state), state.house_was])
 	var kept := _state_cache(state, "controller")
 	if int(kept.get("sig", 0)) != sig or not kept.has("of"):
 		kept["sig"] = sig
@@ -280,7 +296,7 @@ static func controller_among(repo: DataRepository, state: GameState, province_co
 	var best := ""
 	var most := -1
 	var home := house_name_of(repo, province_code)
-	if state != null and home == String(state.player_setup.get("house_was", "")):
+	if state != null and home == state.house_was:
 		home = crown(state)
 	var houses: Array = counts.keys()
 	houses.sort()
@@ -307,7 +323,7 @@ static func controlled_provinces(repo: DataRepository, state: GameState) -> Arra
 		return []
 	var c := StateCache.of(state, &"map_manors")
 	var sig := hash([repo.get_instance_id(), state.manor_owner.hash(), state.manor_province.hash(),
-		state.province_owner.hash(), crown(state), String(state.player_setup.get("house_was", ""))])
+		state.province_owner.hash(), crown(state), state.house_was])
 	if c.has("control") and int(c["control"]["sig"]) == sig:
 		return c["control"]["provinces"]
 	var out: Array = []
@@ -350,7 +366,7 @@ static func manors_of_house(repo: DataRepository, state: GameState, family: Stri
 		state.manor_owner.hash() if state != null else 0,
 		state.manor_province.hash() if state != null else 0,
 		state.province_owner.hash() if state != null else 0,
-		state.player_setup.hash() if state != null else 0, crown(state)]
+		[state.family_name, state.house_was].hash() if state != null else 0, crown(state)]
 	var cache := _state_cache(state, "house")
 	if cache.has(key):
 		return (cache[key] as Array).duplicate()

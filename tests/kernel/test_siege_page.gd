@@ -127,57 +127,55 @@ func test_the_page_says_how_many_guns_fire() -> void:
 	assert_eq(_crews(100), Msg.make("siege.buys.crews", {"crewed": 12, "have": 12}), "engines need no room of theirs")
 
 
-## Fire and mending side by side: the same guns against few defenders, then against as many as mend it all.
+## Fire and mending side by side: the same guns against few defenders, then against as many as could mend it all.
 func test_the_page_sets_the_fire_against_the_mending() -> void:
 	__besiege("walls", 24)
 	var id := Siege.of_town(siege.state, siege.town)
 	var harm := 10 * TownMilitia.works_rule(siege.repo, siege.state, siege.town).gun_damage
 	var inside := SiegeSystem.garrison_fit(siege.repo, siege.state, siege.town)
 	Siege.edit_of(siege.state, id).alloc = {"bombard": 10}
-	siege.repo.balance["siege_repair_per_100_men"] = harm * 50.0 / inside
-	var day := SiegeTactics.wall_day(siege.repo, siege.state, siege.record(), SiegeTactics.battery(siege.repo, siege.state, siege.record(), 0), 10)
-	assert_eq(day.harm, harm)
-	assert_between(day.repair, harm / 2 - 1, harm / 2)
-	assert_has(_page(siege.near).stands, Msg.make("letter.siege.fire_tells", {"harm": SiegeLetters.percent_of(harm),
-		"mended": SiegeLetters.percent_of(day.repair), "days": day.days}))
-	assert_eq(Msg.key_of(_buys("bombard", 10)), "siege.buys.fire")
 	var walls := siege.record().integrity
-	var days := 0
-	while not siege.record().breach and days < 40:
-		SiegeTactics.bombard(siege.repo, siege.state, id)
-		days += 1
-	assert_eq(days, day.days, "as many days as it said")
-	Siege.edit_of(siege.state, id).breach = false
-	Siege.edit_of(siege.state, id).integrity = walls
-	siege.repo.balance["siege_repair_per_100_men"] = ceilf(harm * 100.0 / inside) + 1.0
-	SiegeTactics.bombard(siege.repo, siege.state, id)
-	assert_eq(siege.record().integrity, walls, "nothing falls")
-	assert_eq(Msg.key_of(_buys("bombard", 10)), "siege.buys.fire_undone")
-	assert_has(_page(siege.near).stands, Msg.make("letter.siege.fire_undone", {"harm": SiegeLetters.percent_of(harm)}))
-	var enough := SiegeTactics.menders_for(siege.repo, harm)
-	assert_has(_page(siege.near).stands, Msg.make("letter.siege.fire_wants_fewer", {"men": enough}))
-	assert_lte(enough, inside)
+	for mended: Array in [[harm * 50.0 / inside, harm / 2], [harm * 1000.0 / inside, harm * 8 / 10]]:
+		siege.repo.balance["siege_repair_per_100_men"] = mended[0]
+		var day := SiegeTactics.wall_day(siege.repo, siege.state, siege.record(), SiegeTactics.battery(siege.repo, siege.state, siege.record(), 0), 10)
+		assert_eq(day.harm, harm)
+		assert_between(day.repair, mended[1] - 1, mended[1])
+		assert_has(_page(siege.near).stands, Msg.make("letter.siege.fire_tells", {"harm": SiegeLetters.percent_of(harm),
+			"mended": SiegeLetters.percent_of(day.repair), "days": day.days}))
+		assert_eq(Msg.key_of(_buys("bombard", 10)), "siege.buys.fire")
+		assert_false(__told().any(func(key: String) -> bool: return key.begins_with("letter.siege.fire_wants")), "all ten fire")
+		var days := 0
+		while not siege.record().breach and days < 40:
+			SiegeTactics.bombard(siege.repo, siege.state, id)
+			days += 1
+		assert_eq(days, day.days, "as many days as it said")
+		Siege.edit_of(siege.state, id).breach = false
+		Siege.edit_of(siege.state, id).integrity = walls
+
+
+## `tip` on the page: the days with all of `men` at `guns` guns, sooner than now.
+func __wants(tip: String, more: Dictionary, guns: int, men: int) -> void:
+	var ready := SiegeTactics.battery(siege.repo, siege.state, siege.record(), 0)
+	ready.guns = guns
+	var days := SiegeTactics.wall_day(siege.repo, siege.state, siege.record(), ready, men).days
+	assert_has(_page(siege.near).stands, Msg.make(tip, more.merged({"days": days})))
 
 
 ## With too few men at the guns, that is what is missing.
-func test_more_men_at_the_guns_would_tip_it() -> void:
+func test_more_men_at_the_guns_would_be_quicker() -> void:
 	__besiege("walls", 24)
-	var harm := TownMilitia.works_rule(siege.repo, siege.state, siege.town).gun_damage
 	Siege.edit_of(siege.state, Siege.of_town(siege.state, siege.town)).alloc = {"bombard": 1}
-	siege.repo.balance["siege_repair_per_100_men"] = ceilf(2.0 * harm * 100.0 / SiegeSystem.garrison_fit(siege.repo, siege.state, siege.town))
-	assert_has(_page(siege.near).stands, Msg.make("letter.siege.fire_wants_men", {"men": 10}))
+	__wants("letter.siege.fire_wants_men", {"men": 10}, 10, 10)
 
 
 ## With all of too few guns served, more guns are.
-func test_more_guns_would_tip_it() -> void:
+func test_more_guns_would_be_quicker() -> void:
 	__besiege("walls", 24)
 	var row := Units.row(siege.repo, siege.near, siege.state).clone()
 	row.artillery = 3
 	siege.state.army_roster[siege.near] = row
-	var harm := TownMilitia.works_rule(siege.repo, siege.state, siege.town).gun_damage
 	Siege.edit_of(siege.state, Siege.of_town(siege.state, siege.town)).alloc = {"bombard": 20}
-	siege.repo.balance["siege_repair_per_100_men"] = ceilf(5.0 * harm * 100.0 / SiegeSystem.garrison_fit(siege.repo, siege.state, siege.town))
-	assert_has(_page(siege.near).stands, Msg.make("letter.siege.fire_wants_guns", {"guns": 10}))
+	__wants("letter.siege.fire_wants_guns", {"guns": 10}, 10, 10)
 
 
 ## The guns that go are told the day they go, once, and what became of them; men left at the guns have none.

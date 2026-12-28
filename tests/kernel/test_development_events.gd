@@ -133,7 +133,7 @@ func test_the_bombards_event_waits_until_it_is_mastered() -> void:
 	assert_eq(_roll(), "")
 	Learnings.begin(repo, s, "bombard")
 	assert_eq(_roll(), "")
-	s.learning["renaissance:1"].begun -= repo.learnings["bombard"].days
+	Learnings.chosen(s, "renaissance", 1).begun -= repo.learnings["bombard"].days
 	Learnings.settle_day(repo, s)
 	assert_eq(_roll(), "ev_21")
 

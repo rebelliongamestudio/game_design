@@ -138,8 +138,7 @@ static func __guns_buy(repo: DataRepository, state: GameState, rec: Siege, with_
 	var day := SiegeTactics.wall_day(repo, state, rec, ready, with_men)
 	if day.harm <= 0 or rec.breach:
 		return crews
-	var said := {"crews": crews, "harm": SiegeLetters.percent_of(day.harm), "mended": SiegeLetters.percent_of(day.mended())}
-	return Msg.make("siege.buys.fire_undone" if day.is_undone() else "siege.buys.fire", said)
+	return Msg.make("siege.buys.fire", {"crews": crews, "harm": SiegeLetters.percent_of(day.harm), "mended": SiegeLetters.percent_of(day.repair)})
 
 
 static func __engines_buy(repo: DataRepository, state: GameState, rec: Siege, with_men: int) -> Dictionary:

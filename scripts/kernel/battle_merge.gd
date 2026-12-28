@@ -222,9 +222,9 @@ static func absorb(repo: DataRepository, state: GameState, survivor: Battle, gon
 			state.battle_aliases[key] = sid
 	state.battle_aliases[str(gid)] = sid
 	state.battles = state.battles.filter(func(x: Battle) -> bool: return x.id != gid)
-	for token: String in state.battle_events:   # offers made for the absorbed battle belong to the survivor now
-		if state.battle_events[token].battle_id == gid:
-			BattleEvent.edit_of(state, token).battle_id = sid
+	for offer in state.battle_events:   # offers made for the absorbed battle belong to the survivor now
+		if offer.battle_id == gid:
+			BattleEvent.edit_of(state, offer.token).battle_id = sid
 	BattleCommand.unify(repo, state, survivor, source, side_map)
 	var event := {"kind": "merge", "battle_id": sid, "absorbed": gid,
 		"reason": Msg.make("battle.reason.fronts_touched", {"battle_from": gid, "battle_to": sid})}
@@ -273,17 +273,14 @@ static func fold_standoff(survivor: Battle, gone: Battle, moved: Dictionary) -> 
 ## names the survivor side its units stand on; id, cost and courier are untouched. The
 ## first remap's `from_side` is kept, so a retry with the original request still matches.
 static func _remap_warrants(state: GameState, gid: int, side_map: Dictionary) -> void:
-	var ids: Array = state.battle_orders.keys()
-	ids.sort()
-	for id: String in ids:
-		var order: BattleOrder = state.battle_orders[id]
+	for order in state.battle_orders:
 		if order.status != BattleOrder.PENDING or Battle.canonical(state, order.request.battle_id) != gid:
 			continue
 		var from := order.request.side
 		var into := String(side_map.get(from, from))
 		if into == from:
 			continue
-		order = BattleOrder.edit_of(state, id)
+		order = BattleOrder.edit_of(state, order.request.id)
 		order.request.side = into
 		if order.merge_remap == null:
 			order.merge_remap = BattleOrder.Remap.new(order.request.battle_id, from)

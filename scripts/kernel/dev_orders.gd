@@ -68,7 +68,7 @@ static func unattended_choice(repo: DataRepository, state: GameState, decision: 
 		BattleTacticChoice.KIND:
 			return BattleTacticChoice.AS_PICKED
 		BattleEvent.KIND:
-			return BattleEvents.commander_choice(repo, state, state.battle_events.get(String(decision["token"])))
+			return BattleEvents.commander_choice(repo, state, BattleEvent.find(state, String(decision["token"])))
 		SiegeTerms.KIND:
 			var id := String(decision["siege"])
 			if state.sieges[id].terms.stands():

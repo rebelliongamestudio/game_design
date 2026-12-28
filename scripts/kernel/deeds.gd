@@ -93,7 +93,7 @@ static func field_of(repo: DataRepository, record: BattleRecord) -> Variant:
 static func __field(repo: DataRepository, state: GameState, told: KingReport.Told) -> Variant:
 	if told.outcome.town != "":
 		return repo.burg_label(told.outcome.town)
-	var record: BattleRecord = state.battle_records.get(str(told.battle_id))
+	var record := BattleRecord.find(state, told.battle_id)
 	return field_of(repo, record) if record != null else told.place
 
 

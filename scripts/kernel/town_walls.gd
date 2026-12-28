@@ -37,7 +37,7 @@ static func has_walls(repo: DataRepository, state: GameState, town: String) -> b
 
 ## The wall the crown is building round it, null for none. Read only.
 static func in_building(state: GameState, town: String) -> TownWall:
-	var wall: TownWall = state.town_walls.get(town) if state != null else null
+	var wall := TownWall.find(state, town) if state != null else null
 	return wall if wall != null and not wall.stands() else null
 
 
@@ -52,7 +52,9 @@ static func features_of(repo: DataRepository, state: GameState, town: String) ->
 ## The towns where a wall the crown paid for stands, in code order: what a drawing of the towns turns with.
 static func standing(state: GameState) -> Array[String]:
 	var out: Array[String] = []
-	out.assign(state.town_walls.keys().filter(func(town: String) -> bool: return __stands(state, town)))
+	for wall in state.town_walls:
+		if wall.stands():
+			out.append(wall.town)
 	out.sort()
 	return out
 
@@ -116,20 +118,22 @@ static func __development(repo: DataRepository, state: GameState, channel: Strin
 
 ## Begins a wall round `town`, which refusal() lets be walled.
 static func begin(repo: DataRepository, state: GameState, town: String) -> void:
-	state.town_walls[town] = TownWall.new(state.absolute_day(), days_of_work(repo, state))
+	state.town_walls.append(TownWall.new(town, state.absolute_day(), days_of_work(repo, state)))
 
 
 ## One day's work on every wall in building. Returns the towns whose wall stands with it, in code order.
 static func work_day(repo: DataRepository, state: GameState) -> Array[String]:
 	var towns: Array[String] = []
-	towns.assign(state.town_walls.keys().filter(func(town: String) -> bool:
-		return in_building(state, town) != null and __is_ours(repo, state, town) and Siege.at_town(state, town) == null))
+	for wall in state.town_walls:
+		if not wall.stands() and __is_ours(repo, state, wall.town) and Siege.at_town(state, wall.town) == null:
+			towns.append(wall.town)
 	towns.sort()
 	return towns.filter(func(town: String) -> bool: return TownWall.edit_of(state, town).work(state.absolute_day()))
 
 
 static func __stands(state: GameState, town: String) -> bool:
-	return state != null and state.town_walls.has(town) and state.town_walls[town].stands()
+	var wall := TownWall.find(state, town) if state != null else null
+	return wall != null and wall.stands()
 
 
 static func __is_ours(repo: DataRepository, state: GameState, town: String) -> bool:

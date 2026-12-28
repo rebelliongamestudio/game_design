@@ -91,7 +91,7 @@ func __day(engine: TickEngine, state: GameState) -> void:
 	var out := Play.day(engine, state, true)
 	while out.status == "blocked":
 		var token := String(out.decision["token"])
-		engine.resolve_decision(state, token, BattleEvents.commander_choice(__repo, state, state.battle_events[token]))
+		engine.resolve_decision(state, token, BattleEvents.commander_choice(__repo, state, BattleEvent.find(state, token)))
 		out = Play.day(engine, state, true)
 	if out.status != "complete":   # a day that does not end would be played for ever
 		push_error("war_sweep: day %d stopped: %s" % [state.absolute_day(), out.error])

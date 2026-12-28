@@ -76,8 +76,16 @@ static func taken(capture_id: String, cohort: MilitaryCohort, realm: String, hol
 	return batch
 
 
+## The batch `id`, null for none.
+static func find(state: GameState, id: String) -> PrisonerBatch:
+	for batch in state.prisoner_batches:
+		if batch.id == id:
+			return batch
+	return null
+
+
 static func edit_of(state: GameState, id: String) -> PrisonerBatch:
-	var batch: PrisonerBatch = StateRecord.edit(state.prisoner_batches, id)
+	var batch: PrisonerBatch = edit_in(state.prisoner_batches, find(state, id))
 	batch.touch()
 	return batch
 

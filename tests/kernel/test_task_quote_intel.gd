@@ -68,8 +68,8 @@ func test_unknown_target_own_condition_law_and_affordability_still_refuse() -> v
 	f.state.metrics["lord_gold"] = 0.0
 	assert_eq(_quote(f).reason, Msg.make("order.refused.task_no_fee"))
 	f.state.metrics.treasury = 3
-	f.state.battle_orders["reserved"] = BattleOrder.new()
-	f.state.battle_orders["reserved"].reserved_gold = 1
+	f.state.battle_orders.append(BattleOrder.new(BattleOrder.Request.new("reserved")))
+	BattleOrder.find(f.state, "reserved").reserved_gold = 1
 	assert_eq(_quote(f).reason, Msg.make("order.refused.task_no_fee"), "Reserved rewards cannot fund a quote")
 	f.state.battle_orders.clear()
 	f.state.metrics.treasury = 100

@@ -261,7 +261,7 @@ static func __deliver_warrant(repo: DataRepository, state: GameState, c: Courier
 				return Delivery.new(Delivery.DELIVERED, got.said)
 		return Delivery.new(Delivery.LAPSED, got.said)
 	if order is CourierOrder.BattleWarrant:
-		if not state.battle_orders.has(order.battle_order_id):
+		if BattleOrder.find(state, order.battle_order_id) == null:
 			return Delivery.new(Delivery.LAPSED, Msg.make("order.refused.warrant_unknown"))
 		var fought := BattleOrders.deliver(repo, state, order.battle_order_id)
 		return Delivery.new(Delivery.DELIVERED if fought.status == BattleOrder.DELIVERED else Delivery.LAPSED, fought.reason)

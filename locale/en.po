@@ -766,6 +766,10 @@ msgstr[1] "{n} people: opinion {delta_signed} each"
 msgid "battle.moved.prestige"
 msgstr "{character}: prestige {delta_signed}"
 
+#. A battle's name when its struggle had one or more at the same place before it; stands after "Battle at", "The storm of", "Field report:".
+msgid "battle.name.again"
+msgstr "{place}, no. {nth}"
+
 msgid "battle.outcome.attacker_checked"
 msgstr "attacker checked"
 
@@ -21881,17 +21885,11 @@ msgstr "The men who make the engines use about {gold} gold a day of the treasury
 msgid "letter.siege.fire_tells"
 msgstr "What we fire knocks down {harm} per cent of the walls in a day, and the garrison mends {mended}. At this rate they are breached in {days_as_days}."
 
-msgid "letter.siege.fire_undone"
-msgstr "What we fire knocks down {harm} per cent of the walls in a day, and the garrison mends all of it."
-
-msgid "letter.siege.fire_wants_fewer"
-msgstr "More men at the guns would not help: about {men} defenders can mend all that is knocked down. Hunger, once every way in is shut, or a storm would leave them fewer."
-
 msgid "letter.siege.fire_wants_guns"
-msgstr "With {guns} guns firing, as many as find room here, it would be more than they can mend."
+msgstr "With {guns} guns firing, as many as find room here, it would take {days_as_days}."
 
 msgid "letter.siege.fire_wants_men"
-msgstr "With {men} men at the guns it would be more than they can mend."
+msgstr "With {men} men at the guns it would take {days_as_days}."
 
 msgid "letter.siege.guns_fell_back"
 msgstr "Our guns are gone from {town}: {regiment} broke off and fell back."
@@ -25412,9 +25410,6 @@ msgstr "an engine in {days_as_days}, {gold} gold each, about {daily} gold a day"
 msgid "siege.buys.fire"
 msgstr "{crews}: {harm}% of the walls a day, {mended}% mended"
 
-msgid "siege.buys.fire_undone"
-msgstr "{crews}: {harm}% of the walls a day, all mended"
-
 msgid "siege.buys.guns_harmless"
 msgstr "no use without the Bombard"
 
@@ -26001,9 +25996,6 @@ msgstr "The council cannot: {why}"
 
 msgid "ui.court.no_answer"
 msgstr "No answer came. The AI model that reads your words could not be reached, so nothing was ordered. Try again, or use the buttons."
-
-msgid "ui.court.no_model"
-msgstr "No AI model key: nobody can read this"
 
 msgid "ui.court.prompt_cap"
 msgstr "The council will hear no more orders this month."
@@ -27952,6 +27944,9 @@ msgstr "Close"
 
 msgid "ui.scene.screens.missive_screen.frame.col.head.title.text"
 msgstr "Missives"
+
+msgid "ui.scene.screens.pause_menu.panel.col.keynote.text"
+msgstr "An AI model key lets you command the council in your own words. The game is whole without it."
 
 msgid "ui.scene.screens.pause_menu.panel.col.loadgame.text"
 msgstr "Load Game"

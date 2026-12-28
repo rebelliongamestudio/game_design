@@ -285,9 +285,17 @@ func clone() -> RecruitmentProject:
 
 # --- Writing ---------------------------------------------------------------------
 
-## The levy `id` of `state`, to be written (StateRecord.edit).
+## The levy that the order `id` paid for, null for none.
+static func find(state: GameState, id: String) -> RecruitmentProject:
+	for project in state.recruitment_projects:
+		if project.request.request_id == id:
+			return project
+	return null
+
+
+## The same, to be written (StateRecord.edit_in).
 static func edit_of(state: GameState, id: String) -> RecruitmentProject:
-	return edit(state.recruitment_projects, id) as RecruitmentProject
+	return edit_in(state.recruitment_projects, find(state, id)) as RecruitmentProject
 
 
 ## Day `day` is over for it: it goes on, or waits for `why` to pass.

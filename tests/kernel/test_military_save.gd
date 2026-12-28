@@ -11,7 +11,7 @@ func test_personnel_and_pending_recruitment_survive_json() -> void:
 			"initial": 210, "fit": 80, "wounded": 20, "captured_current": 60, "dead": 40, "released": 10, "stage": "active"}},
 		"military_events": {"battle:1:loss": {"request_digest": "d", "reason": "a loss",
 			"moves": [{"cohort_id": "cohort", "from": "fit", "to": "dead", "count": 40}]}},
-		"recruitment_projects": {"project": __levy().to_dict()},
+		"recruitment_projects": [__levy().to_dict()],
 		"military_migration": {"version": 1, "status": "main_v7_imported", "organization_version": 0,
 			"organization_pending": true, "unit_mapping": {"unit": ["unit", "unit_2"]}, "a_later_key": {"n": 1}},
 	}
@@ -21,7 +21,7 @@ func test_personnel_and_pending_recruitment_survive_json() -> void:
 	assert_not_null(loaded)
 	for key: String in fields:
 		var held: Variant = loaded.get(key)
-		assert_eq(held.to_dict() if held is StateRecord else StateRecord.save_table(held), fields[key], key)
+		assert_eq(held.to_dict() if held is StateRecord else StateRecord.save_list(held) if held is Array else StateRecord.save_table(held), fields[key], key)
 		assert_eq(loaded.to_dict().get(key), fields[key], key + " serializes")
 
 func test_old_save_starts_with_empty_personnel_facts() -> void:
@@ -30,7 +30,7 @@ func test_old_save_starts_with_empty_personnel_facts() -> void:
 		raw.erase(key)
 	var loaded := GameState.from_dict(raw)
 	for key: String in ["military_rosters", "military_cohorts", "military_events", "recruitment_projects"]:
-		assert_eq(loaded.get(key), {}, key + " awaits repository-aware migration")
+		assert_true(loaded.get(key).is_empty(), key + " awaits repository-aware migration")
 	assert_null(loaded.military_migration)
 
 

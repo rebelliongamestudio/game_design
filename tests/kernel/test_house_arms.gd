@@ -59,7 +59,8 @@ func test_a_province_without_a_town_keys_its_arms_by_its_code() -> void:
 func test_the_crown_keeps_its_arms_when_renamed() -> void:
 	var royal := _royal_family()
 	var s := GameState.new()
-	s.player_setup = {"first_name": "Anne", "family_name": "Aurel", "house_was": royal}
+	s.family_name = "Aurel"
+	s.house_was = royal
 	assert_eq(HouseArms.key_of_house(data, s, "Aurel"), HouseArms.key_of_house(data, null, royal))
 	assert_ne(HouseArms.key_of_house(data, s, "Aurel"), "")
 

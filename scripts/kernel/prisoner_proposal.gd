@@ -41,8 +41,16 @@ func _new_part(field: String) -> StateRecord:
 	return Letters.new()
 
 
+## The proposal `id`, null for none.
+static func find(state: GameState, id: String) -> PrisonerProposal:
+	for proposal in state.prisoner_proposals:
+		if proposal.request.id == id:
+			return proposal
+	return null
+
+
 static func edit_of(state: GameState, id: String) -> PrisonerProposal:
-	var proposal: PrisonerProposal = StateRecord.edit(state.prisoner_proposals, id)
+	var proposal: PrisonerProposal = edit_in(state.prisoner_proposals, find(state, id))
 	proposal.touch()
 	return proposal
 
