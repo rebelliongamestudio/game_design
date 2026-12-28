@@ -25,7 +25,7 @@ const SUBJECTS: Dictionary[String, Array] = {
 	# the map, its manors, weather and works; what a law is; the realm's development
 	"land": [
 		"DevelopmentSystem", "Elevation", "Governance", "Hazards", "IndustrySystem", "LawSystem", "Learnings", "ManorBuildings", "ManorEconomy",
-		"ManorFocus", "ManorNames", "MapEconomy", "MapIndex", "MapManors", "MapOwnership", "MapTerrain",
+		"ManorFocus", "ManorNames", "ManorWorkOffers", "MapEconomy", "MapIndex", "MapManors", "MapOwnership", "MapTerrain",
 		"MarchAbroad", "ProvinceRoads", "RealmBorders", "TownWalls", "WarMarks", "Weather", "WorldFigures", "WorldRules",
 	],
 	# who there is, their ties and minds
