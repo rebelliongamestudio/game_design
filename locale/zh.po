@@ -2427,6 +2427,9 @@ msgstr "您的兵操练不足，军队素质只有 {value}——我可不敢带�
 msgid "council.template.concern_church_opinion.any.0.text"
 msgstr "布道坛上对我们日渐冷淡。教会的好感只有 {value}。"
 
+msgid "council.template.concern_empty_capital.any.0.text"
+msgstr "陛下，{town} 城里连一个能打仗的人都没有。{faction}若是起兵，都城一丢，王位也就丢了。请留一个军团守在那里。"
+
 msgid "council.template.concern_empty_seat.any.0.text"
 msgstr "陛下，这张桌子旁有一把椅子空着，该它管的文书已经开始往我们几个手里送了。"
 
@@ -20572,6 +20575,12 @@ msgstr "{raider_realm}在{place}附近的人马已掉头回国。"
 msgid "letter.battle.host_news_withdraw_rebels"
 msgstr "{place}附近的叛军已掉头返回自己的领地。"
 
+msgid "letter.battle.host_way_seen"
+msgstr "我们的人望得见他们的一部分人马，正向{compass}行进。"
+
+msgid "letter.battle.host_way_unseen"
+msgstr "我们没有人望得见他们，说不准他们要去哪里。"
+
 msgid "letter.battle.march_given_up"
 msgstr "{regiment}放弃了前往{place}的行军。"
 
@@ -20770,6 +20779,24 @@ msgstr "一份战报送到国王手中。"
 
 msgid "letter.battle_spoils_at"
 msgstr "在{place}收缴战利品"
+
+msgid "letter.capital.help_coming"
+msgstr "援军就在附近，或者已在路上，守军也知道。他们不会那么容易开城。"
+
+msgid "letter.capital.help_none"
+msgstr "现在没有军团赶去。守军知道援军要来，就没那么容易开城。"
+
+msgid "letter.capital.help_none_no_terms"
+msgstr "现在没有军团赶去。"
+
+msgid "letter.capital.may_fall"
+msgstr "城几天之内就可能丢：被强攻打下，或者守军谈好条件开城。"
+
+msgid "letter.capital.may_fall_no_terms"
+msgstr "城几天之内就可能丢。你的军法不许守军交出城镇。"
+
+msgid "letter.capital.still_to_win"
+msgstr "保住{town}不等于打赢这场仗。"
 
 msgid "letter.company.left"
 msgstr "“两个月里，你用着我们的剑，我们只拿到你的空话。剑，我们带走了。”"
@@ -21405,6 +21432,9 @@ msgstr "进攻{foe}"
 msgid "letter.order.call_back"
 msgstr "召{regiment}回{town}"
 
+msgid "letter.order.call_back_days"
+msgstr "召{regiment}回城（{days_as_days}）"
+
 msgid "letter.order.carry"
 msgstr "携带 {days_as_days}补给"
 
@@ -21825,6 +21855,9 @@ msgstr "查账 — {Flow}"
 
 msgid "letter.title.bond"
 msgstr "Louthton 之约"
+
+msgid "letter.title.capital_besieged"
+msgstr "{town}被围"
 
 msgid "letter.title.company_came"
 msgstr "{company}到了"
