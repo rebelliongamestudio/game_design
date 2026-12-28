@@ -60,8 +60,18 @@ At each month's close the kernel looks for what is wrong in the realm (`ConcernS
 | The army | Marshal: drill | | |
 | The crown's name | Spymaster: answer the rumours | Marshal: envoys are safe | |
 | No open town walled before the invasion | Marshal: a wall for the most exposed one | | |
+| A town of ours in the enemy's hands | Marshal: besiege it, or call the house whose men are wanted for it | | |
 | An empty seat | the minister who would have one candidate | the minister who would have another | |
 | A faction | whoever speaks of it: the cheapest order against it | | |
+
+**A lost town is won back when there are the men for it** (`WinBack`). While a foreign host holds a town of the crown's, the Marshal takes the one with the fewest of the enemy about it and proposes the next step, before every other trouble.
+
+- **He counts what the king could know**: the enemy's men last seen within `win_back_reach_km` (20) of the town, and the king's regiments that could march today. Who holds a town's seat stays there, and so do a militia, those in a battle or a besieged town, and those who have lost heart.
+- **With half as many men again as the enemy** (`win_back_men_permille`, 1,500) *(tune)* he proposes the siege, by all of those regiments: the order the king gives in the WAR ROOM ([GAME_RULES.md](GAME_RULES.md), "The king besieges"). How the siege is pressed is the king's to order, on the siege's page.
+- **With fewer**, where the houses' men would make up the number, he proposes a summons to the house that would send most, one house a month. The other houses are the king's to call.
+- **He says nothing** of a town that nobody has seen lately, of one that there are not the men for, or while a siege of the king's is under way.
+- He says nothing of where the king is, and counts nothing by it. The rebels' towns are the revolt's ("Open revolt").
+- Once the council only reminds ("Scaffolding decay"), he still names the town and says whether there are the men; the order is the king's to find.
 
 **In a quiet month** a standing menu fills up to two suggestions, the one proposed longest ago first: drill, a road, an endowment, scholars, a charter for the guilds, a tournament, the rumours answered.
 
@@ -90,7 +100,7 @@ In the month in which the council stops proposing, its summary says so.
 
 **The first order of each kind is explained** (`OrderLessons`): what it has moved so far, whom it pleased most and whom it displeased most, then what follows from it and what to watch. The figures are the sums of the lines the order really filed, and the words are templates (`lesson_*`).
 
-- `data/council/order_lessons.csv` names the orders that are explained and who holds the matter. Whoever proposed the order this month explains it instead. An order the council can propose has a row. Orders in a battle or a siege, on a regiment's camp and between persons have none.
+- `data/council/order_lessons.csv` names the orders that are explained and who holds the matter. Whoever proposed the order this month explains it instead. An order the council can propose has a row. Orders in a battle or to a siege under way, on a regiment's camp and between persons have none.
 - A law with a row is a kind of its own; the others share one line. A law the story has already changed counts as given.
 - It stands in the talk as the minister's own words. After an order given in a talk, or in the council's column, it follows at once. After one given elsewhere, the minister says it when the king next faces them, or before the council's last word if they are in the room. It is said once, and what was not yet said is not saved.
 

@@ -2490,6 +2490,12 @@ msgstr "陛下，我说不出叛军现在在哪里。他们是在 {town} 集结�
 msgid "council.template.concern_revolt_unseen_anywhere.any.0.text"
 msgstr "陛下，我说不出叛军现在在哪里。发兵之前，先派人去各条路上看清楚。"
 
+msgid "council.template.concern_taken_town.any.0.text"
+msgstr "{town}还在他们手里，陛下，可不必一直这样。要夺回来，我们的人手是够的。"
+
+msgid "council.template.concern_taken_town_call.any.0.text"
+msgstr "{town}还在他们手里，陛下。靠眼下能派的人，夺不回来。各家的兵要是来了，就够了。"
+
 msgid "council.template.concern_treasury.any.0.text"
 msgstr "国库里有 {value} 金，而我们的开支并不会随之缩减。"
 
@@ -4569,6 +4575,9 @@ msgstr "会办妥的。下一次，陛下，请在盖印之前问我，不要在
 msgid "council.template.lesson_aid.any.0.text"
 msgstr "按惯例，能收协助金的场合就那么几个，每个只有一次。为别的事开口，金子一样多，可每个家族都会记在心里。"
 
+msgid "council.template.lesson_besiege.any.0.text"
+msgstr "每支军团接到命令就动身，先到的等后到的。有城墙的城，能守很久。那里带兵最多的人会给您写信；下一步要他怎么做，在那座城的围城页上吩咐。"
+
 msgid "council.template.lesson_church_policy.any.0.text"
 msgstr "给教会捐赠要花金子，换来它的好感；收什一税能进账，好感就会掉。日子一久，好感又会慢慢回到中间，感激和怨气都不会长久。"
 
@@ -4683,6 +4692,9 @@ msgstr "石匠完工之前，它还算不上城墙，那是几个月以后的事
 msgid "council.template.lesson_whispers.any.0.text"
 msgstr "我的人把最难听的闲话顶了回去，正统性好了一点。这东西挣得慢：派系要什么就全给什么，一次丢掉的比我一次挣回来的多。"
 
+msgid "council.template.outcome_army_task.any.0.text"
+msgstr "传令的人都出发了，每人包里装的是同一道命令。"
+
 msgid "council.template.outcome_build_economic.any.0.text"
 msgstr "已聘请测量师和石匠，工程开始。"
 
@@ -4724,6 +4736,9 @@ msgstr "车队从你自己的仓里满载而去，空车回来。"
 
 msgid "council.template.outcome_goods_sell.any.0.text"
 msgstr "经纪的车满载而去，钱箱也沉了些。"
+
+msgid "council.template.outcome_house_summon.any.0.text"
+msgstr "征召的信已经盖了印，信使带着它上路了。"
 
 msgid "council.template.outcome_law_effects.any.0.text"
 msgstr "信使所到之处，新法立刻见效。"
@@ -4863,6 +4878,12 @@ msgstr "教会拿得出什一税。{tradeoff}"
 msgid "council.template.pitch_wall_town.any.0.text"
 msgstr "他们会先挑没有城墙的城下手，因为不费力气。趁还有时间，给一座城筑起墙来，再派人守在墙后。{tradeoff}"
 
+msgid "council.template.pitch_win_back_besiege.any.0.text"
+msgstr "叫他们一起去，封住道路，把城围起来。{tradeoff}"
+
+msgid "council.template.pitch_win_back_call.any.0.text"
+msgstr "召一家领主出兵，等我们出发的时候，就有他们的人。{tradeoff}"
+
 msgid "council.template.prepared_articles.any.0.text"
 msgstr "动手之前，条令已经念给士兵们听过，他们知道该听谁的命令。"
 
@@ -4988,6 +5009,12 @@ msgstr "收取什一税。这一季教会拿得出来。"
 
 msgid "council.template.reply_wall_town.any.0.text"
 msgstr "去把石匠叫来。我要墙在他们来之前立起来。"
+
+msgid "council.template.reply_win_back_besiege.any.0.text"
+msgstr "去围城。那座城，我要拿回来。"
+
+msgid "council.template.reply_win_back_call.any.0.text"
+msgstr "给他们写信。这件事，我要用他们的人。"
 
 msgid "council.trait.amb_content.label"
 msgstr "知足"
@@ -24433,6 +24460,12 @@ msgstr "银子来得快；Odo 神父可不会感谢你。"
 
 msgid "order.tradeoff.wall_town"
 msgstr "国库出 {gold} 金，为{town}筑墙，{days} 天建成。"
+
+msgid "order.tradeoff.win_back_besiege"
+msgstr "派 {men} 人去围{town}。最近一次见到的敌人，在那一带约有 {foes} 人。"
+
+msgid "order.tradeoff.win_back_call"
+msgstr "征召{house}家族。最近一次见到的敌人，在{town}一带约有 {foes} 人。我们能派 {men} 人，要有 {wanted} 人才有把握。"
 
 msgid "outcome.army.draft_set_aside"
 msgstr "{regiment}在军议厅里的草案已搁置"

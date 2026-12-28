@@ -2724,6 +2724,12 @@ msgstr "I cannot tell you where the rebels are, my lord. They mustered at {town}
 msgid "council.template.concern_revolt_unseen_anywhere.any.0.text"
 msgstr "I cannot tell you where the rebels are, my lord. Let me have eyes on the roads before we march down one of them."
 
+msgid "council.template.concern_taken_town.any.0.text"
+msgstr "{town} is still in their hands, my lord, and it need not be. We have the men to take it back."
+
+msgid "council.template.concern_taken_town_call.any.0.text"
+msgstr "{town} is still in their hands, my lord, and we are too few to take it back. If the houses sent us their men, there would be enough of us."
+
 msgid "council.template.concern_treasury.any.0.text"
 msgstr "The treasury holds {value} gold. Our obligations do not shrink to match."
 
@@ -4803,6 +4809,9 @@ msgstr "It will be done. Next time, Majesty, ask me before you seal it and not a
 msgid "council.template.lesson_aid.any.0.text"
 msgstr "Custom allows an aid on a few occasions, and once for each. Asked for any other reason it brings the same gold, and every house holds it against you."
 
+msgid "council.template.lesson_besiege.any.0.text"
+msgstr "Each regiment sets out when the order reaches it, and those who come first wait for the rest. A town behind walls can hold out for a long time. He who leads the most men there will write to you, and the town's own page is where you tell him what to do next."
+
 msgid "council.template.lesson_church_policy.any.0.text"
 msgstr "A gift to the church costs gold and wins its regard; a tithe brings gold and loses it. That regard drifts back toward the middle over the years, so neither the thanks nor the grudge lasts for ever."
 
@@ -4917,6 +4926,9 @@ msgstr "It is no wall until the masons are done, and that is months away. A wall
 msgid "council.template.lesson_whispers.any.0.text"
 msgstr "My people have answered the worst of the talk, and the crown's legitimacy is a little better for it. It is slow to win: give a faction all it asks, and you lose more of it than I bring back in one go."
 
+msgid "council.template.outcome_army_task.any.0.text"
+msgstr "The riders are away, each with the same order in his bag."
+
 msgid "council.template.outcome_build_economic.any.0.text"
 msgstr "Surveyors and masons are engaged; work begins."
 
@@ -4958,6 +4970,9 @@ msgstr "The carts leave your own barns full and come back empty."
 
 msgid "council.template.outcome_goods_sell.any.0.text"
 msgstr "The factor's wagons go out full, and the chest is heavier for it."
+
+msgid "council.template.outcome_house_summon.any.0.text"
+msgstr "The summons is sealed, and a rider is on the road with it."
 
 msgid "council.template.outcome_law_effects.any.0.text"
 msgstr "Where the couriers reached, the new laws were felt at once."
@@ -5097,6 +5112,12 @@ msgstr "The church can spare a tithe. {tradeoff}"
 msgid "council.template.pitch_wall_town.any.0.text"
 msgstr "They will come to an open town first, because it costs them nothing. Put a wall round one while there is time, and men behind it. {tradeoff}"
 
+msgid "council.template.pitch_win_back_besiege.any.0.text"
+msgstr "Send them there together, and have them shut the roads and sit down before the town. {tradeoff}"
+
+msgid "council.template.pitch_win_back_call.any.0.text"
+msgstr "Call a house to arms, so that we have its men when we march. {tradeoff}"
+
 msgid "council.template.prepared_articles.any.0.text"
 msgstr "The men had heard the articles read before it came to blows, and they knew whose word they were to go by."
 
@@ -5222,6 +5243,12 @@ msgstr "Take the tithe. The church can spare it this season."
 
 msgid "council.template.reply_wall_town.any.0.text"
 msgstr "Send for the masons. I want the wall up before they come."
+
+msgid "council.template.reply_win_back_besiege.any.0.text"
+msgstr "Besiege it. I want that town back."
+
+msgid "council.template.reply_win_back_call.any.0.text"
+msgstr "Write to them. I want their men for this."
 
 msgid "council.trait.amb_content.label"
 msgstr "Content"
@@ -25111,6 +25138,14 @@ msgstr "Quick silver; Father Odo will not thank you."
 
 msgid "order.tradeoff.wall_town"
 msgstr "{gold} gold from the treasury for a wall round {town}. It stands in {days} days."
+
+#. {men}: those who would go. {foes}: the enemy's men last seen near the town
+msgid "order.tradeoff.win_back_besiege"
+msgstr "{men} men for the siege of {town}. About {foes} of the enemy were last seen near it."
+
+#. {house}: a house's name; {foes}: the enemy's men last seen near the town; {men}: those the king could send today; {wanted}: how many the Marshal wants
+msgid "order.tradeoff.win_back_call"
+msgstr "A summons to House {house}. About {foes} of the enemy were last seen near {town}. We have {men} men to send, and would want {wanted}."
 
 msgid "outcome.aid.asked"
 msgstr "The houses give {gold} gold ({occasion})"
