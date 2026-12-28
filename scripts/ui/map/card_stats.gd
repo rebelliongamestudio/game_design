@@ -149,7 +149,7 @@ func __row(st: FactCard.Stat, per_month := false) -> HBoxContainer:
 	name_l.theme_type_variation = &"CardStatName"
 	name_l.custom_minimum_size = Vector2(host.session.kernel.data.bal("ui_manor_row_label_px"), 0)
 	name_l.mouse_filter = Control.MOUSE_FILTER_PASS
-	name_l.tooltip_text = tip
+	BookTerm.mark(name_l, host.session, "fact:" + key, tip)
 	row.add_child(name_l)
 	if st.leads_to != null:
 		var link := host.page_link(key, Words.text(host.session.kernel.data, host.session.kernel.state, st.text), st.leads_to, tip)
@@ -227,7 +227,7 @@ func fill_rates(rates: Array[FactCard.Output], into: VBoxContainer = null, heade
 		name_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		name_l.mouse_filter = Control.MOUSE_FILTER_PASS
-		name_l.tooltip_text = tip
+		BookTerm.mark(name_l, host.session, "good:" + good, tip)
 		row.add_child(name_l)
 		var rate_l := Label.new()
 		rate_l.name = "Rate"

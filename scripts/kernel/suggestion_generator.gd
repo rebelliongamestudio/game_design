@@ -135,9 +135,10 @@ func _law_sug(state: GameState, seat: String, law: String, step: int, value: Str
 		return []
 	return [_sug(seat, ActionRequest.make(CourierOrder.Decree.ACTION, {"law": law, "value": to}), pitch_key)]
 
-## A suggestion; its tradeoff is the pitch's line order.tradeoff.<pitch_key>, with `said` for its params.
-func _sug(seat: String, req: ActionRequest, pitch_key: String, said: Dictionary = {}) -> Dictionary:
-	return {"seat": seat, "request": req, "pitch_key": pitch_key, "tradeoff": Msg.make("order.tradeoff." + pitch_key, said)}
+## A suggestion; its tradeoff is the line order.tradeoff.<told>, the pitch's own unless another is named,
+## with `said` for its params.
+func _sug(seat: String, req: ActionRequest, pitch_key: String, said: Dictionary = {}, told := "") -> Dictionary:
+	return {"seat": seat, "request": req, "pitch_key": pitch_key, "tradeoff": Msg.make("order.tradeoff." + (told if told != "" else pitch_key), said)}
 
 
 ## The cheapest order against a faction that the crown can give now: the member who costs
@@ -175,7 +176,8 @@ func _candidates_for(concern: Dictionary, state: GameState, treasury_income: Var
 		"grain":
 			return _law_sug(state, "steward", "grain_ration", 0, "ration", "grain_ration") \
 				+ __buy_grain(state, concern, treasury_income) \
-				+ [_sug("steward", ActionRequest.make("BUILD_ECONOMIC", {"project": "granary"}), "build_granary")]
+				+ [_sug("steward", ActionRequest.make("BUILD_ECONOMIC", {"project": "granary"}), "build_granary",
+					{"goods": Msg.grouped(int(data.bal("granary_civil_gain")))}, "granary_once")]
 		"treasury", "treasury_months":
 			return __own_gold(state, concern, treasury_income) + _law_sug(state, "steward", "tax_rate", 1, "", "raise_tax") \
 				+ _law_sug(state, "chancellor", "church_policy", 0, "tithe", "tithe_church") \
@@ -221,9 +223,10 @@ func __recruits(state: GameState) -> Array:
 	return out
 
 
-## The grain that would close the gap to the concern's line, as far as the purse goes. Where
-## the price leaves the purse short of the bond's gold, the offer says so and by how much;
-## once the bond's figures are noted no purchase counts for it, and none is offered.
+## The grain that would close the gap to the concern's line, as far as the purse goes; the offer says
+## how far from that line it leaves the stores. Where the price leaves the purse short of the bond's
+## gold, it says so and by how much; once the bond's figures are noted no purchase counts for it, and
+## none is offered.
 func __buy_grain(state: GameState, concern: Dictionary, treasury_income: Variant) -> Array:
 	if Bond.is_noted(state):
 		return []
@@ -232,16 +235,27 @@ func __buy_grain(state: GameState, concern: Dictionary, treasury_income: Variant
 	if gold == 0:
 		return []
 	var req := ActionRequest.make("GOODS_BUY", {"pool": "civil", "gold": gold})
-	var said := {"goods": Msg.grouped(gold)}
 	var purse: ConcernScanner.BondPurse = null
 	if treasury_income != null:
 		purse = ConcernScanner.bond_purse(state, data, int(treasury_income))
+	var said := {"goods": Msg.grouped(gold), "what": __stores_after(concern, gold, purse != null)}
 	if purse != null:
 		var left := purse.gold - ActionValidators.goods_trade_gold(data, req, state) - int(OrderCost.gold_of(data, req.action_code))
 		if left < purse.line:
 			said.merge({"purse": Msg.grouped(left), "line": Msg.grouped(purse.line)})
-			return [_sug("chancellor", req, "buy_grain_bond", said)]
-	return [_sug("chancellor", req, "buy_grain", said)]
+			return [_sug("chancellor", req, "buy_grain_bond", said, "dear_grain_bond")]
+	return [_sug("chancellor", req, "buy_grain", said, "dear_grain")]
+
+
+## How far from the concern's line `goods` more leave the stores: today, or on the day the bond falls
+## due, which is what its row weighs while the bond stands.
+func __stores_after(concern: Dictionary, goods: int, for_the_bond: bool) -> Dictionary:
+	var short := ceili(float(concern["line"]) - float(concern["value"])) - goods
+	var said := {"stores_line": Msg.grouped(int(concern["line"]))}
+	if short <= 0:
+		return Msg.make("order.tradeoff.stores_enough", said)
+	said["short"] = Msg.grouped(short)
+	return Msg.make("order.tradeoff.stores_short_bond" if for_the_bond else "order.tradeoff.stores_short", said)
 
 
 ## The king's own gold for the treasury, when it is about to miss the men's pay: what keeps the pay for as

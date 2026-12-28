@@ -108,3 +108,23 @@ func test_six_regiments_are_all_in_sight() -> void:
 		assert_lte(bar.max_value, bar.page + 0.5, locale)
 		var window := (panel.find_child("Window", true, false) as Control).get_global_rect()
 		assert_true(window.encloses((panel.find_child("ToBattle", true, false) as Control).get_global_rect()), locale)
+
+
+## The book lies over the window, and the window is there again with what was chosen.
+func test_a_tactics_name_opens_its_entry_over_the_window() -> void:
+	var panel: BattleTacticsPanel = await _to_tactics()
+	var root := panel.get_parent() as GameRoot
+	var books := root.books_screen()
+	var chosen := panel.answer()
+	var title: Label = panel.get_node("%Name")
+	assert_ne(BookTerm.entry_of(title), "", "the tactic told of has an entry")
+	_click(title)
+	await wait_process_frames(2)
+	assert_true(books.visible)
+	assert_eq(books.open_entry(), BookTerm.entry_of(title))
+	assert_gt(books.get_index(), panel.get_index(), "over the window")
+	assert_lt(books.get_index(), root.pause_menu().get_index(), "and under the pause menu")
+	books.close()
+	assert_lt(books.get_index(), panel.get_index(), "in its place again")
+	assert_true(panel.visible)
+	assert_eq(panel.answer(), chosen)

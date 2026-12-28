@@ -4,11 +4,11 @@ The new foot soldier of #1306: a man, a spear and a tall hand pavise, each made 
 
 | Part | Made by | State |
 | --- | --- | --- |
-| the man, 18,398 triangles | Tripo's model (`tools/art_pipeline/tripo_jobs.csv`: `units/no-rigging`, `spearman`), reduced and baked by `man.py` and `man_maps.py`, rigged by `rig.py` | rigged, the gear in his hands, 22 clips (`clips.py`) |
+| the man, 18,518 triangles | Tripo's model (`tools/art_pipeline/tripo_jobs.csv`: `units/no-rigging`, `spearman`), reduced and baked by `man.py` and `man_maps.py`, rigged by `rig.py` | rigged, the gear in his hands, 22 clips (`clips.py`) |
 | the spear, 276 triangles | `gear.py` | built |
 | the pavise, 1,148 triangles | `gear.py` | built |
 
-Together 19,822 triangles, inside the foot soldier's 15,000 to 20,000. Still to do: one 2048 atlas and the game file (`tools/units3d/infantry_arp/README.md`).
+Together 19,942 triangles, inside the foot soldier's 15,000 to 20,000. Still to do: one 2048 atlas and the game file (`tools/units3d/infantry_arp/README.md`).
 
 ## The man
 
@@ -31,12 +31,24 @@ The straps behind the knees are part of the knee plates' skins: painted on the h
 
 ## The rig
 
-`rig.py`, in the open Blender on the joined body (`Infantry_body`, its face attribute `part` naming the group), a step a call: Auto-Rig Pro's human skeleton from markers at measured joints, the limbs' reference bones set on those joints, match and bind; then `sides()` (a part of one side follows no bone of the other), `pin()` and `sockets()`. The names are the foot soldiers' contract: rig `rig`, 68 deform bones, the gear `Weapon` and `Shield` on `cc_weapon.r` and `cc_weapon.l`.
+`rig.py`, in the open Blender on the joined body (`Infantry_body`, its face attribute `part` naming the group), a step a call: Auto-Rig Pro's human skeleton from markers at measured joints, the limbs' reference bones set on those joints, match and bind; then `sides()` (a part of one side follows no bone of the other), `pin()`, `sockets()` and `armpits()`. The names are the foot soldiers' contract: rig `rig`, 68 deform bones, the gear `Weapon` and `Shield` on `cc_weapon.r` and `cc_weapon.l`.
 
 - **Pinned whole**: the helmet to the head, the cuirass (the coat's vertices whose texels are metal) to the upper spine, each knee plate half to the thigh and half to the shin.
 - **The sockets** sit in the middle of the closed fist, found from the knuckles. A fist holds a bar across the forearm: the spear's shaft and the pavise's grip lie along the fist. The pavise's grip is a horizontal bar, so the shield hand is turned palm down to hold the board upright; a clip for it must do the same.
+- **The armpits** (`armpits()`): the coat and each sleeve are open tubes that meet at the armhole's rim, so an arm that moves leaves the rim and shows the hollow body and the hollow sleeve. Each opening gets a lid of the coat's wool, 120 triangles in all: over the coat's armhole a shallow dome that follows what the rim follows (the collar bone and the spine, never the arm), over the sleeve's mouth a lid that follows the sleeve, and a patch over a small hole in the left sleeve. A lid's corners lie 5 mm behind the rim and 3 mm under the part's own surface, each following the rim vertex beside it. The lids take their colour from an even patch of the dyed wool in the body's maps, so they are inside the realm's mask. They are joined after the body's own vertices: the body's vertex order stands, and a clip made before them plays as it did.
 - **The gate** (`gate()`): no bare vertex, none over four bones, none whose weights do not add to one, no leg vertex on the other leg's bones.
 - `pose(name)` sets one of three test poses on the FK controls with both fists closed; `pose()` is the rest pose. The fists are closed by a plain curl: the true grip is made with the clips.
+
+## The realm's colour
+
+Coat and pavise are red in the pictures; on the map each realm dyes them its own colour, as it does the infantryman's tabard (`scenes/map3d/materials/unit_realm_tint.gdshader`: where a mask is white, the realm's colour in the texel's own light and shade about `tunic_luminance`). The two map scripts write the masks beside their maps and print that luminance:
+
+| Mask | White where | `tunic_luminance` |
+| --- | --- | --- |
+| `body_tint.png` (`man_maps.py`) | the red wool of the coat, its sleeves and skirt, and the collar; not hose, leather, mail or steel | 0.041 |
+| `spearman_gear_tint.png` (`gear_maps.py`) | the paint on the pavise's face, to where it runs under the leather binding; scratches and worn patches included | 0.113 |
+
+The paint is nearly three times as light as the wool. One tint material has one luminance, so under one material the pavise would draw far lighter than the coat: the game file needs a material for each (as the commander has for tunic and trapper), or the masks' texels brought to one level when the 2048 atlas is made. The masks are in each map's own layout and move to the atlas with the maps.
 
 ## The clips
 

@@ -130,6 +130,14 @@ func __fit_orders() -> void:
 		%OrdersScroll.custom_minimum_size.y = h
 
 
+## Esc closes the board before it reaches the pause menu (Godot asks the last child first); the WAR ROOM
+## answers for the one on its easel.
+func _unhandled_input(event: InputEvent) -> void:
+	if not _board_only and is_visible_in_tree() and event.is_action_pressed("ui_cancel"):
+		visible = false
+		get_viewport().set_input_as_handled()
+
+
 ## The board alone, filling this control, for the WAR ROOM's easel: no
 ## desk, no close, no dim.
 func set_board_only(on: bool) -> void:
