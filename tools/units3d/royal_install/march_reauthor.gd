@@ -16,10 +16,10 @@ extends SceneTree
 ## other bone, origin and scale is the native clip's; key KEYS is key 0, which closes the chains' seam.
 ## Rules and evidence: tools/units3d/royal_install/README.md ("The re-keyed MARCH").
 
-const Provider = preload("res://scripts/map3d/map3d_horse_pivot.gd")
+const Provider = preload("res://scripts/map3d/figures/map3d_horse_pivot.gd")
 const PLAN: String = "res://assets/3D/units/royal/royal_pivot_plan.json"
-const Shell = preload("res://scripts/map3d/map3d_pivot_provider.gd")
-const _Math = preload("res://scripts/map3d/map3d_cavalry_pivot_math.gd")
+const Shell = preload("res://scripts/map3d/figures/map3d_pivot_provider.gd")
+const _Math = preload("res://scripts/map3d/figures/map3d_cavalry_pivot_math.gd")
 
 static var KEYS: int = 64  # 120 fps import (royal.glb.import): the native-jets proof needs keys >= 5.12 ms apart; --keys N for a study
 const STANCE_M: float = 0.006  # a hoof whose sole is this close to the seated plane (or under it) stands

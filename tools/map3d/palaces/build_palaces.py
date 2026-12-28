@@ -12,7 +12,7 @@ and the door's pictures are drawn here too (assets/3D/buildings/palace_kit/). Ne
 
 Every piece is a CLOSED solid, a row of rings of the same number of points with a cap on either
 end (`Mason.solid`), and the pieces stand in one another. So no edge is open, however they meet
-(tests/map3d/test_map3d_houses_meshes.gd). UV is in metres over TILE_M, u level along the face and
+(tests/map3d/town/test_map3d_houses_meshes.gd). UV is in metres over TILE_M, u level along the face and
 v down it: every course runs level and the stone is as large as the town walls'.
 """
 import csv

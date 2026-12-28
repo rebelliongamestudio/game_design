@@ -13,7 +13,7 @@ Conventions:
     its longer ground span is data/screens/map3d/map3d_houses.csv's footprint_m: the packer
     was measured against those footprints and keeps working.
   * Every part is a CLOSED solid (box, prism, extrusion); parts may
-    interpenetrate. tests/map3d/test_map3d_houses_meshes.gd holds that no
+    interpenetrate. tests/map3d/town/test_map3d_houses_meshes.gd holds that no
     hole is wide enough to look through, so nothing may be left open.
   * Materials are KEYS of textures.py (tiling Poly Haven CC0 textures, tinted
     to the palette) plus "void" (a door or window's dark recess); a key's

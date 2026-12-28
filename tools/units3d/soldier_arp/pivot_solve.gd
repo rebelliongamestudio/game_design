@@ -3,7 +3,7 @@ extends SceneTree
 ## Godot --headless --path . -s tools/units3d/soldier_arp/pivot_solve.gd -- INPUTS.json OUT.json
 ## OUT is pivot.py's sample package: {"cases": [{turn_udeg, failures, frames: [{phase, pose}]}]}.
 
-const Pivot = preload("res://scripts/map3d/map3d_infantry_pivot.gd")
+const Pivot = preload("res://scripts/map3d/figures/map3d_infantry_pivot.gd")
 
 
 func _vector(a: Array) -> Vector3:
@@ -74,7 +74,7 @@ func _initialize() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var input: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0]))
 	var report: Dictionary = {"input_sha256": FileAccess.get_sha256(args[0]),
-		"helper_sha256": FileAccess.get_sha256("res://scripts/map3d/map3d_infantry_pivot.gd"), "cases": []}
+		"helper_sha256": FileAccess.get_sha256("res://scripts/map3d/figures/map3d_infantry_pivot.gd"), "cases": []}
 	for f: Dictionary in input.cases:
 		var rest := _rest(f.rest)
 		var op := _operation(f.op)

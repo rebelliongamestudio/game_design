@@ -9,7 +9,7 @@ is the step that makes such a census mean anything: glTF stores a vertex per
 face corner at every UV seam, so a freshly imported house has almost no
 shared edges and an unwelded census cheerfully reports "nothing wrong" about
 anything. Welding also gives
-the reading `tests/map3d/test_map3d_houses_meshes.gd` approximates by keying
+the reading `tests/map3d/town/test_map3d_houses_meshes.gd` approximates by keying
 edges on ROUNDED POSITION. Run this whenever that test reports something
 surprising, and trust this over a hand-rolled census.
 

@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://0x0t3ttl53os"]
 
-[ext_resource type="Shader" uid="uid://bi1d1n2agaect" path="res://scripts/map3d/road_line.gdshader" id="1_aov46"]
+[ext_resource type="Shader" uid="uid://bi1d1n2agaect" path="res://scripts/map3d/lines/road_line.gdshader" id="1_aov46"]
 [ext_resource type="Texture2D" uid="uid://dgtw7yvgyp2r7" path="res://assets/3D/terrain/textures_preview/rocky_trail_02_alb_ht.png" id="2_1f06p"]
 [ext_resource type="Texture2D" uid="uid://ox113onk6ddf" path="res://assets/3D/terrain/textures_preview/rocky_trail_02_nrm_rgh.png" id="3_wy1u2"]
 

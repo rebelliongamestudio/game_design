@@ -140,7 +140,7 @@ class SelectionTests(unittest.TestCase):
     def test_any_code_change_runs_the_tests_that_read_source(self):
         scans = {'tests/test_layers.gd', 'tests/kernel/test_message_guard.gd', 'tests/kernel/test_static_state.gd',
                  'tests/ui/test_words.gd', 'tests/map3d/test_map3d_structure.gd'}
-        for path in ['scripts/ui/top_bar.gd', 'scripts/map3d/sward.gdshader', 'scripts/llm/openai_client.gd']:
+        for path in ['scripts/ui/top_bar.gd', 'scripts/map3d/ground/sward.gdshader', 'scripts/llm/openai_client.gd']:
             chosen = self.select(path)
             self.assertTrue(any('source-scan' in job['name'] for job in chosen['matrix']['include']), path)
             self.assertLessEqual(scans, set(chosen['files']), path)
