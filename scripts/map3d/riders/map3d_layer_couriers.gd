@@ -281,7 +281,7 @@ func _piece_of(c: Courier) -> Rider:
 	var node := scene.instantiate() as Node3D
 	node.name = "Courier%d" % id
 	add_child(node)  # no owner: never saved into the authored scene
-	Map3DFigureFront.apply(node)  # drawn over houses and woods
+	Map3DFigureFront.apply(node, ctx.repo.bal("map3d_figure_nearest_m"))  # drawn over houses and woods
 	var span := Map3DUnits.model_size(node)
 	var anims := Map3DUnits.find_anim(node)
 	var gallop := Map3DAnimator.clip_named(anims, Map3DAnimator.row_of(Map3DTables.all().animation,
