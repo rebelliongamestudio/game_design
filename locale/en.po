@@ -3925,10 +3925,10 @@ msgid "council.template.event_c0_34t_away.any.0.text"
 msgstr "He nods. He had thought so, he says, but one ought to ask. He folds the table himself, and the servant takes the stools. Halfway across the field he turns round, and you both wait. It is only that the grass is wet, and he wanted to tell you not to stand about in it."
 
 msgid "council.template.event_c0_34t_half.any.0.text"
-msgstr "He sits down. For a while neither of you can think of anything to say, and you both look at the grass. Then he says that he will want the mornings. You had thought that he would want more. It is written out on the folding table, and the wind takes the first copy. Your daughter hears of it that evening. She asks which half."
+msgstr "He sits down. For a while neither of you can think of anything to say, and you both look at the grass. Then he says that he will want the mornings. You had thought that he would want more. It is written out on the folding table, and the wind takes the first copy. When your daughter hears of it, she asks which half."
 
 msgid "council.template.event_c0_34t_home.any.0.text"
-msgstr "He wants to be sure that he has heard you. Nobody? Nobody. He takes out his book and looks at it, and does not seem to know what it is for now. Then he folds up the table. One of the legs sticks, and you hold it while he pushes. By evening both camps are taking down their tents, and men who have been watching each other for a month are lending each other mallets. Your brother goes home. He does not come to court again, and nobody told him to stay away."
+msgstr "He wants to be sure that he has heard you. Nobody? Nobody. He takes out his book and looks at it, and does not seem to know what it is for now. Then he folds up the table. One of the legs sticks, and you hold it while he pushes. By evening both camps are taking down their tents, and men who have been watching each other all this time are lending each other mallets. Your brother goes home. He does not come to court again, and nobody told him to stay away."
 
 msgid "council.template.event_c0_34v_block.any.0.text"
 msgstr "The boots will not go on again, and it is raining, so he goes out in his stockings after all. {The_steward} has the sheet with what he said about the lords, and about their men. He asks her whether it is all there. It does not take long. Somebody has to tell Aymer, and the council looks at its hands for some time before it is settled who."
