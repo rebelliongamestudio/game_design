@@ -2,13 +2,13 @@
 
 In the open Blender, on the axemen's rigged source (`README.md` beside this file), with `__file__` set to this
 file's path: `exec()` this file, call `dress(folder)` with the folder `maps.py` wrote and `grip()` once, then
-`guard()` and `untwist(clip, side)` for both arms of every clip the game file holds, then `kneeling(folder)`
-with the local motion folder, then a call a clip (`wall_hit()`, `wall_chop()`, `turtle()`, `kneel()`), then
+`guard()` and `untwist(clip, side)` for both arms of every clip the game file holds and `strikes()`, then
+`kneeling(folder)` with the local motion folder, then a call a clip (`wall_hit()`, `wall_chop()`, `turtle()`, `kneel()`), then
 `gates(names)`, `arms(names)`, `wrung(names, side)` and `touches(name)`. Every clip is an action on the rig, 30
 frames a second, from frame 1, beside the ones the source has. Of what the source holds, `dress()` changes two
-images' files, `grip()` the axe hand's fingers and the axe's seat in the hand, in every clip alike, and `guard()`
-and `untwist()` the arms of the clips they are called on: the wall's axe arm, and the turn a capture left at the
-elbows.
+images' files, `grip()` the axe hand's fingers and the axe's seat in the hand, in every clip alike, and `guard()`,
+`untwist()` and `strikes()` the arms of the clips they are called on: the wall's axe arm, the turn a capture left
+at the elbows, and the wrist a sword's cut left the axe hand.
 
 How a clip is put together:
 - **It starts where the game's clips stand.** The wall clips start and end on the first frame of `DEFEND`, the wall
@@ -555,6 +555,83 @@ def untwist(clip, side=".r", ok=WRING):
     now = wrung([clip], side)[clip]
     return dict(hand=(round(was[0]), now[0]), elbow=(round(was[1]), now[1]), swing=(min(SWINGS[k] for k in picks), max(SWINGS[k] for k in picks)),
                 frames=keyed)
+
+
+WRIST = (18.0, 8.0)                       # degrees a striking hand bends off the forearm's line, whichever way, and the most it is let past that
+TURN = 0.35                               # the share of a wrist's mend that the axe takes, turning about its head
+HEAD = Vector((0, 0.45, 0))               # the middle of the axe's head, in the axe's own frame
+STRIKES = ("ATTACK", "ATTACK_2", "ATTACK_VAR1", "SLASH", "SLASH_2", "SLASH_3")   # the game's clips that swing the axe
+SWING = 45.0                              # degrees a striking forearm is let turn from the rest pose's: a swing shows the sleeve all round
+
+
+def _soft(x, most, give):
+    """x, which is not negative, kept under `most`: as it is under it, and past it at most `give` further."""
+    return x if x <= most else most + give * math.tanh((x - most) / give)
+
+
+def unhook(clip, side=".r", limits=WRIST, turn=TURN):
+    """Give the strikes of `clip` an axeman's wrist. The game file's strikes are captures of a sword: at the end
+    of a cut the arm is straight and the hand is bent 55 to 80 degrees off the forearm's line, toward its little
+    finger, so that the axe lies along the forearm as a blade would; no wrist bends so, and the forearm looks
+    broken at the hand. Here the hand is brought back until it is bent off the forearm's line no further than
+    `limits` let it (`WRIST`), which leaves the haft across the forearm as an axe is held. `turn` of the way the
+    axe turns, about its head, so the head stays where the cut has it; the rest of the way the forearm is brought
+    round behind the hand, and the elbow folds to let it: the upper arm points where the elbow then has to be,
+    and the wrist, with the axe, comes the little nearer the shoulder that the folded arm is shorter. The forearm
+    keeps the turn about itself it has at the elbow, so what the hand's turn then asks goes down the forearm,
+    where the rig's twist bone spreads it. Nothing is solved over the clip: each frame is its own, the limit is
+    soft, and the mend grows over a clip's first three frames and goes over its last three, so the clip starts
+    and ends where it did. A frame that is within the limits keeps its keys, and so does a clip.
+    Returns None for a clip that needs nothing; else the most the hand was bent off the forearm and is, the
+    least and the most the elbow was bent and is, the most the axe's head is moved (mm) and its haft turned, and
+    the frames keyed."""
+    rig, sc, act = bpy.data.objects["rig"], bpy.context.scene, bpy.data.actions[clip]
+    pb, rest, axe = rig.pose.bones, _rests(rig, side)[0], bpy.data.objects["Weapon"]
+    show(rig, act)
+    f0, f1 = map(int, act.frame_range)
+    rows = []
+    for f in range(f0, f1 + 1):
+        sc.frame_set(f)
+        S, E, H = (pb[n].head.copy() for n in ARM[side])
+        U, F, hand = (pb[n].matrix.to_3x3().normalized() for n in ARM[side])
+        a, fo, y = (E - S).normalized(), (H - E).normalized(), (hand @ Vector((0, 1, 0))).normalized()
+        bend = math.degrees(fo.angle(y))
+        rows.append(dict(f=f, S=S, H=H, U=U, F=F, hand=hand, a=a, fo=fo, y=y, l1=(E - S).length, l2=(H - E).length, bend=bend,
+                         head=rig.matrix_world.inverted() @ (axe.matrix_world @ HEAD),
+                         bent=math.degrees(a.angle(fo)), back=(bend - _soft(bend, *limits)) * min(1.0, (f - f0) / 3.0, (f1 - f) / 3.0)))
+    if all(r["bend"] - _soft(r["bend"], *limits) < 0.5 for r in rows):
+        return None
+    out = dict(bend=[0.0, 0.0], elbow=[(180.0, 0.0), (180.0, 0.0)], moved=0.0, turned=0.0, frames=0)
+    for r in rows:
+        fo, a, y, to = r["fo"], r["a"], r["y"], Vector((0, 0, 0))
+        if r["back"] > 0.05:
+            axis = r["fo"].cross(r["y"]).normalized()
+            turned = Quaternion(axis, -math.radians(r["back"] * turn)).to_matrix()        # the axe a little toward the forearm's line, about its head
+            fo = Quaternion(axis, math.radians(r["back"] * (1 - turn))) @ r["fo"]         # the forearm round behind the hand
+            H = r["head"] + turned @ (r["H"] - r["head"])
+            a = (H - fo * r["l2"] - r["S"]).normalized()                                  # the elbow as near where that puts it as the upper arm reaches
+            to = r["S"] + a * r["l1"] + fo * r["l2"] - H
+            U, F = r["a"].rotation_difference(a).to_matrix() @ r["U"], r["fo"].rotation_difference(fo).to_matrix() @ r["F"]
+            F, y = F @ Matrix.Rotation(math.radians(_twist(r["U"], r["F"], rest) - _twist(U, F, rest)), 3, "Y"), turned @ r["y"]
+            sc.frame_set(r["f"])
+            SPEAR["_last"].clear()                         # each control's angles stay near the clip's own on this frame
+            for n, M in zip(ARM[side], (U, F, turned @ r["hand"])):
+                SPEAR["_aim"](rig, n, M, r["f"])
+            out["frames"] += 1
+            out["turned"] = max(out["turned"], r["back"] * turn)
+        bent = math.degrees(a.angle(fo))
+        out["bend"] = [max(out["bend"][0], r["bend"]), max(out["bend"][1], math.degrees(fo.angle(y)))]
+        out["elbow"] = [(min(out["elbow"][0][0], r["bent"]), max(out["elbow"][0][1], r["bent"])), (min(out["elbow"][1][0], bent), max(out["elbow"][1][1], bent))]
+        out["moved"] = max(out["moved"], to.length * 1000)
+    return dict(bend=tuple(round(v) for v in out["bend"]), elbow=tuple(tuple(round(v) for v in e) for e in out["elbow"]),
+                head_mm=round(out["moved"]), haft=round(out["turned"]), frames=out["frames"])
+
+
+def strikes(clips=STRIKES):
+    """Mend the axe arm of the game's strikes, after `untwist()` has been through every clip: the forearm's turn
+    down to `SWING` (`untwist()`), then the wrist (`unhook()`). {clip: (what `untwist()` returns, what `unhook()`
+    returns)}."""
+    return {clip: (untwist(clip, ".r", SWING), unhook(clip)) for clip in clips}
 
 
 def _lift(rig, name, degrees, f):

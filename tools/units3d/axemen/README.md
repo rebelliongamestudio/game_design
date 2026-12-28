@@ -11,14 +11,14 @@ The axeman in the game is the infantry's body with the hand axe and the round sh
 
 The other two clips #908 asks of the axemen are in the game file: the shield wall in front is `DEFEND`, and the walk with the shield up is `MARCH`, which carries the shield before the chest. Of what the game plays today the axemen lack nothing: their file holds the same 22 clips as the other foot, and `data/screens/map3d/map3d_animation.csv` and the axemen's row of `army_art.csv` ask for no other name. `DEFEND` plays for a regiment that stands under the Hold stance on the map; in a drawn battle every man who is not striking stands in `GARRISON` (`scripts/map3d/map3d_unit_action.gd`), so the wall clips are for a battle that draws the wall, which no code does yet.
 
-This folder also holds the axeman's surface maps for the work file (`maps.py`, "The surfaces"), the fist that holds the axe (`grip()`, "The hand on the haft") and the arms of the game's clips, which a capture left wrung (`guard()`, `untwist()`, "The arms of the game's clips"); all three are in the work file only, until an export.
+This folder also holds the axeman's surface maps for the work file (`maps.py`, "The surfaces"), the fist that holds the axe (`grip()`, "The hand on the haft") and the arms of the game's clips, which a capture left wrung and a sword's cut left hooked at the wrist (`guard()`, `untwist()`, `strikes()`, "The arms of the game's clips"); all three are in the work file only, until an export.
 
 ## The clips
 
 `clips.py`, in the open Blender on the axemen's rigged source (`assets/3D/model_wip/blender_output/infantry/infantry_handaxe_shield.blend`, local, saved under another name first: the source is not written to), a step a call; its header says how. Every clip is an action on the rig, 30 frames a second, from frame 1, beside the ones the source has. Nothing is generated: the bodies are the axeman's own clips and the motion captures the project has, and what the axe and the shield do is keyed here. The method is the spearman's (`tools/units3d/spearman/README.md`, "The clips"), and its helpers are read from his `clips.py` and from `tools/units3d/soldier_arp/hit_clips.py`.
 
 1. `dress(folder)` points the body's and the axe's roughness and metal images at the maps of `maps.py`; `grip()` closes the axe hand on the haft in every clip the source has. Both come first: the new clips are copied from the source's.
-2. `guard()` gives the wall of `DEFEND` its axe arm, and `untwist(clip, side)` takes the wring out of both arms of every clip the game file holds. They come before the new clips too, which stand on `DEFEND` and `STANDBY`.
+2. `guard()` gives the wall of `DEFEND` its axe arm, and `untwist(clip, side)` takes the wring out of both arms of every clip the game file holds; `strikes()` then gives the axe arm of the six strikes an axeman's wrist. They come before the new clips too, which stand on `DEFEND` and `STANDBY`.
 3. `kneeling(folder)` retargets the kneeling actor from the local motion folder onto the rig, as `CAP_KNEEL`.
 4. `wall_hit()`, `wall_chop()`, `turtle()`, `kneel()`: a call a clip. Each takes the values it was made with as its defaults.
 5. `gates(names)`, `arms(names)`, `wrung(names, side)` and `touches(name)` measure each clip; the spearman's `clips_view.py` draws it in the file's own materials, world and light (its world and `lookdev_sun`; `preview_sun` is hidden from the render), so the surfaces show as they are.
@@ -64,7 +64,7 @@ What is weak:
 
 ## The arms of the game's clips
 
-`guard()` and `untwist()` in `clips.py` mend the arms of the 22 clips the game file holds, in the work file. Like the fist, the game sees it only when an export takes it.
+`guard()`, `untwist()` and `strikes()` in `clips.py` mend the arms of the 22 clips the game file holds, in the work file. Like the fist, the game sees it only when an export takes it.
 
 A capture laid on this rig leaves its turn about the arm's length where the retarget put it: at the elbow, where the forearm's control is turned about itself against the upper arm, up to 105 degrees in the axe arm (`ATTACK`, `SLASH`) and 124 in the shield arm (`ATTACK_VAR1`). An elbow is a hinge and does not turn, so the sleeve is wrung there. And `DEFEND` holds the axe upright by the helmet with the palm to his own face: the forearm is turned 146 degrees from the rest pose's, where a forearm turns some 80 either way.
 
@@ -76,12 +76,12 @@ What `wrung(clips, side)` reads, degrees from the rest pose's, before and after;
 | Clip | Axe arm, at the elbow | Axe hand about the forearm | Shield arm, at the elbow | Shield hand about the forearm |
 | --- | --- | --- | --- | --- |
 | `DEFEND` | 0 | 146 to 45 | 0 | 64 |
-| `ATTACK` | 105 to 45 | 94 to 69 | 89 to 45 | 8 to 45 |
-| `SLASH` | 105 to 45 | 12 to 60 | 48 to 42 | 6 to 7 |
-| `ATTACK_VAR1` | 88 to 45 | 44 | 124 to 45 | 44 to 64 |
+| `ATTACK` | 105 to 41 | 94 to 48 | 89 to 45 | 8 to 45 |
+| `SLASH` | 105 to 41 | 12 to 44 | 48 to 42 | 6 to 7 |
+| `ATTACK_VAR1` | 88 to 41 | 44 to 48 | 124 to 45 | 44 to 64 |
 | `ATTACK_2` | 32 | 27 | 85 to 45 | 13 to 40 |
-| `SLASH_2` | 77 to 45 | 9 to 24 | 69 to 45 | 8 to 26 |
-| `SLASH_3` | 102 to 45 | 17 to 52 | 50 to 43 | 22 |
+| `SLASH_2` | 77 to 41 | 9 to 28 | 69 to 45 | 8 to 26 |
+| `SLASH_3` | 102 to 41 | 17 to 47 | 50 to 43 | 22 |
 | `BLOCK` | 24 | 3 | 118 to 45 | 4 to 68 |
 | `BLOCK_2`, `BLOCK_3`, `BLOCK_4` | 24 or less | 4 or less | 96 to 99, to 45 | 4 or less, to 50 to 54 |
 | `HIT_2` | 47 to 42 | 5 to 3 | 89 to 45 | 2 to 45 |
@@ -89,12 +89,35 @@ What `wrung(clips, side)` reads, degrees from the rest pose's, before and after;
 | `DEATH` | 78 to 45 | 5 to 37 | 69 to 45 | 4 to 28 |
 | `DEATH_2` | 76 to 45 | 4 to 31 | 48 to 43 | 2 to 5 |
 
-On the mended clips the axe and the shield stand 0.00 mm and 0.00 degrees from where the clip had them, in every frame; each clip's largest turn of a bone in one frame is as it was (`BLOCK_3` 16.2 to 16.9 degrees, the others the same); and `touches()` reads the same, but for `ATTACK_VAR1`, which no longer has the shield in the body on two frames.
+`guard()` and `untwist()` leave the axe and the shield 0.00 mm and 0.00 degrees from where the clip had them, in every frame; each clip's largest turn of a bone in one frame is as it was (`BLOCK_3` 16.2 to 16.9 degrees, the others the same); and `touches()` reads the same, but for `ATTACK_VAR1`, which no longer has the shield in the body on two frames.
+
+### The strikes' wrist
+
+The six strikes (`STRIKES`) are captures of a sword. At the end of a cut the arm is straight and the axe hand is bent off the forearm's line, toward its little finger, 59 to 80 degrees, twice what a wrist does, so that the haft lies along the forearm as a blade would: 1 to 20 degrees off it at the least. It reads as a forearm broken at the hand. `strikes()` mends the axe arm of each in two steps:
+
+- `untwist(clip, ".r", SWING)` again, to 45 degrees instead of 70: a swing shows the sleeve all round, a guard does not.
+- `unhook(clip)` brings the hand back until it is bent off the forearm's line 18 degrees at the most, and no more than 8 past that (`WRIST`), whichever way it bends. A third of the way (`TURN`) the axe turns, about its head, so the head stays where the cut has it; the rest of the way the forearm is brought round behind the hand, and the elbow folds to let it, which takes the wrist and the axe a little nearer the shoulder. The forearm keeps the turn it has at the elbow. Each frame is its own; the mend grows over a clip's first three frames and goes over its last three, so every strike starts and ends where it did.
+
+A share of 0 keeps the axe's line exactly and folds the elbow up beside the shoulder; a share of 0.6 moves the head 8 to 14 cm and takes the axe through the shield in `SLASH`; at 0.35 the two cancel and the head hardly moves. Turning the hand alone, with the arm left as the capture has it, moves the head 24 to 38 cm: the axe stands up at the end of the cut, the blow does not land, and the axe goes through the shield and the body in `SLASH`, `SLASH_3` and `ATTACK_2`.
+
+| Clip | Hand off the forearm, most | Haft off the forearm, least | Head moved, most | Haft turned, most | Largest turn of a bone in a frame |
+| --- | --- | --- | --- | --- | --- |
+| `ATTACK` | 59 to 26 | 20 to 50 | 31 mm | 12 | 51.6 to 52.3 |
+| `ATTACK_2` | 71 to 26 | 13 to 50 | 35 mm | 16 | 75.8 |
+| `ATTACK_VAR1` | 75 to 26 | 15 to 50 | 36 mm | 17 | 73.4 to 65.2 |
+| `SLASH` | 80 to 26 | 3 to 50 | 26 mm | 19 | 87.5 |
+| `SLASH_2` | 66 to 26 | 13 to 50 | 36 mm | 14 | 55.7 to 48.6 |
+| `SLASH_3` | 75 to 26 | 1 to 50 | 33 mm | 17 | 63.7 to 54.1 |
+
+`touches()` on the strikes, before and after: `ATTACK`, `ATTACK_VAR1` and `SLASH_2` the same; `SLASH` has the axe at the shield on frame 33 instead of 31; `SLASH_3` has it at the body on frame 23 instead of 25; `ATTACK_2` has it at the shield on frame 7 as well as on 6, 14 and 15.
 
 What is left:
 
-- An elbow may still be turned 45 degrees, and the axe hand 69 about its forearm (`ATTACK`), the shield hand 68 (`BLOCK`).
-- The strikes are captures of a sword. At the end of a cut the axe hand is bent to its little finger 80 degrees in `SLASH` and 55 to 76 in the other five strikes, twice what a wrist does, so that the axe lies along the forearm as a blade would. Turning the hand back to 45 degrees takes the axe through the shield in the follow-through of `SLASH` and `SLASH_3`, so the wrists are the captures' still: to straighten them, the follow-throughs want making anew.
+- An elbow may still be turned 45 degrees (41 in the strikes), and the axe hand 48 about its forearm (`ATTACK`, `ATTACK_VAR1`), the shield hand 68 (`BLOCK`).
+- Where the strikes' arm is nearly straight, the fold `unhook()` gives the elbow is not the way the hand's turn would have it: in `ATTACK_VAR1` on frames 24 to 26 and in `SLASH_3` on frames 20 to 23 the elbow is bent 30 to 46 degrees in a plane that the forearm would have to turn 95 to 135 degrees from neutral to reach, and from the front the elbow of `ATTACK_VAR1` reads as bent in toward the body there. Swinging the forearm about the hand's line brings that to 106 to 127 degrees and no nearer, bends the elbow 50 degrees and moves the head 5 to 7 cm, so it is not done. To have these frames right, the cut wants making anew for an axe.
+- At the limit the haft is 50 degrees off the forearm; seen along the arm it can still read as lying on the sleeve (`ATTACK_VAR1` 31 and 38, `SLASH_3` 21).
+- The shield hand is the captures': bent off its forearm 48 degrees in `ATTACK`, 59 in `ATTACK_VAR1`, 72 in `ATTACK_2` and 70 in `TURN_180_2`. Bringing it back moves the shield.
+- Outside the strikes the axe hand is bent 52 degrees to its little finger in `DEATH_2`, as he falls, and 40 in `HIT_3`.
 
 ## The surfaces
 
