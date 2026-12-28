@@ -32,10 +32,10 @@ LEN, GRIP, SHAFT_R = G["SPEAR_LEN"], G["SPEAR_GRIP"], G["SHAFT_R"]
 SPIKE, EYE, LANGET = 0.32, 0.27, 0.34    # the top spike, the socket round the shaft, the straps down the shaft
 FOOT = LEN - SPIKE - EYE                 # the socket's foot, from the butt
 EYE_X, EYE_Y = 0.0195, 0.018             # half the socket's width, towards the blade and across it
-ROOT = (0.135, 0.215)                    # the blade's root on the socket: from, to, over the socket's foot
-WAIST = (0.085, 0.124, 0.232)            # the blade's narrowest: out from the shaft, its lower and upper side
-HORNS = ((0.195, 0.300), (0.198, 0.070)) # the edge's upper and lower end: out from the shaft, over the socket's foot
-BULGE, BEVEL, EDGE = 0.018, 0.024, 6     # the edge's curve, the width ground to it, its segments
+ROOT = (0.124, 0.216)                    # the blade's root on the socket: from, to, over the socket's foot
+WAIST = (0.080, 0.112, 0.236)            # the blade's narrowest: out from the shaft, its lower and upper side
+HORNS = ((0.190, 0.300), (0.182, 0.030)) # the edge's upper and lower end: out from the shaft, over the socket's foot
+BULGE, BEVEL, EDGE = 0.027, 0.024, 6     # the edge's curve, the width ground to it, its segments
 THICK = (0.0065, 0.0045, 0.0035)         # half the blade's thickness: at the root, at the waist, where the bevel starts
 FLUKE = (0.175, 0.205, 0.166)            # the back spike: its root's height, its reach from the shaft, its point's height
 STRAP = (0.007, 0.002, 0.0125, 0.0172)   # a langet: half its width, its chamfer, its foot in the shaft, its face
@@ -78,17 +78,17 @@ def head(m):
     skin = lambda rings: [f for a, b in zip(rings, rings[1:]) for f in m.bridge(a, b)]
     fan = lambda ring, tip, flip=False: [bm.faces.new((b, a, tip) if flip else (a, b, tip)) for a, b in zip(ring, ring[1:] + ring[:1])]
 
-    # the socket: a flat-sided sleeve, its foot drawn in to the shaft and its top lost in the spike's neck
+    # the socket: a flat-sided sleeve, its foot drawn in to the shaft, its top a low shoulder the spike stands in
     box = lambda h, sx, sy: [V(sx, sy, h), V(-sx, sy, h), V(-sx, -sy, h), V(sx, -sy, h)]
-    eye = skin([box(-.006, .012, .012), box(0, EYE_X, EYE_Y), box(EYE - .035, EYE_X, EYE_Y), box(EYE + .010, .006, .005)])
-    _lay(m, eye, (-EYE_X - EYE_Y, .04, EYE_X + EYE_Y, .96), (z - .006, 1.0, z + EYE + .010, .72))
+    eye = skin([box(-.006, .012, .012), box(0, EYE_X, EYE_Y), box(EYE - .012, EYE_X, EYE_Y), box(EYE + .004, .003, .003)])
+    _lay(m, eye, (-EYE_X - EYE_Y, .04, EYE_X + EYE_Y, .96), (z - .006, 1.0, z + EYE + .004, .72))
 
     # the spike: four-sided, a neck, a shoulder and a long taper
     lozenge = lambda h, wx, wy: [V(wx, 0, h), V(0, wy, h), V(-wx, 0, h), V(0, -wy, h)]
-    rings = [lozenge(EYE - .010, .009, .009), lozenge(EYE + .035, .0105, .0085), lozenge(EYE + .090, .024, .0075),
-             lozenge(EYE + .200, .0165, .0055)]
+    rings = [lozenge(EYE - .010, .009, .009), lozenge(EYE + .028, .0105, .0085), lozenge(EYE + .068, .027, .0075),
+             lozenge(EYE + .190, .0175, .0055)]
     spike = skin(rings) + fan(rings[-1], V(0, 0, EYE + SPIKE))
-    _lay(m, spike, (-.024, .04, .024, .96), (z + EYE - .010, .68, z + EYE + SPIKE, 0.0))
+    _lay(m, spike, (-.027, .04, .027, .96), (z + EYE - .010, .68, z + EYE + SPIKE, 0.0))
 
     # the blade: a plate that thins from the root to the bevel, ground from there to the edge
     edge, inner = _edge()
@@ -114,7 +114,7 @@ def head(m):
     # the fluke: a four-sided point at the back, a shoulder just clear of the socket
     h, reach, tip = FLUKE
     diamond = lambda x, a, b: [V(x, 0, h + a), V(x, b, h), V(x, 0, h - a), V(x, -b, h)]
-    rings = [diamond(-x0, .030, .0055), diamond(-.052, .034, .0068)]
+    rings = [diamond(-x0, .030, .0055), diamond(-.070, .034, .0068)]
     fluke = skin(rings) + fan(rings[-1], V(-reach, 0, tip))
     _lay(m, fluke, (-reach, .95, -x0, .50), (z + h - .034, .45, z + h + .034, .25))
 

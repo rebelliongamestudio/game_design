@@ -80,18 +80,17 @@ def face(name):
     turns, free, last = {}, 1.0, 0.0
     for f in range(f0, f1 + 1):
         world = was[f][1]
-        carried, off = _turn(world, CARRY)
         if f <= held:
+            carried, off = _turn(world, CARRY)
             free = min(free, off)
-        angle = _near(carried, last)
-        if f > held:
-            shaft = world.to_3x3().normalized() @ Vector((0, 0, 1))
-            level = shaft.cross(Vector((0, 0, 1)))
-            if level.length > 0.05:                             # a blade on its flat looks along the ground, either way
-                flat = min((_near(_turn(world, way)[0], angle) for way in (level, -level)), key=lambda a: abs(a - angle))
-                u = min(1.0, (f - held) / max(1, rest - held))
-                angle += (flat - angle) * u * u * (3 - 2 * u)
-        turns[f] = last = angle
+            turns[f] = last = lying = _near(carried, last)
+            continue
+        # let go, it keeps the turn it left the hand with and comes round to its flat, whichever flat is nearer
+        level = (world.to_3x3().normalized() @ Vector((0, 0, 1))).cross(Vector((0, 0, 1)))
+        if level.length > 0.05:
+            lying = min((_near(_turn(world, way)[0], lying) for way in (level, -level)), key=lambda a: abs(a - lying))
+        u = min(1.0, (f - held) / max(1, rest - held))
+        turns[f] = turns[held] + (lying - turns[held]) * u * u * (3 - 2 * u)
     made, quat, dirs = {}, None, []
     for f in range(f0, f1 + 1):
         world = was[f][1] @ Matrix.Rotation(turns[f], 4, "Z")
