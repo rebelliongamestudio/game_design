@@ -37,6 +37,7 @@ The king is king of the realm and lord of his own land, and the two are paid apa
 | **Goods** | the crown's part (`crown_share_permille`) of the goods of every province he does not control | all the goods of the provinces he controls, and the autumn harvest of their people |
 | **Pays for** | the ministers, soldiers' pay, the court's table, what an order costs, land across the border | land inside the realm, roads, buildings, hurrying a work, a new chief good |
 
+- The strategic goods of a manor that an enemy holds with a town he took go to neither: they are his ([GAME_RULES.md](GAME_RULES.md), "Supply, hunger and conduct").
 - With the Steward's seat empty, a part of the tax of both purses is never counted in (`vacancy_penalty` in `data/council/council_seats.csv`).
 - At the start his own purse holds what the towns of his provinces hold, and the treasury the crown's part of what the realm's other towns hold. The stores hold some months of their own income (the `start_*_months` rows).
 - He may give the treasury gold out of his own purse at any time, and never takes it back (§8, "The king's own gold"). What he does with his own goods is in §10, "The king's own goods".

@@ -252,11 +252,11 @@ static func tax_table(repo: DataRepository, state: GameState, cells: Array) -> D
 ## the laws in force too, so a courier's arrival turns it (the rate metrics
 ## stay for a state with no law state, which reads them).
 static func realm_signature(state: GameState) -> String:
-	return "%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d" % [state.tick, state.hazards_rev, state.manor_owner.hash(),
+	return "%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d" % [state.tick, state.hazards_rev, state.manor_owner.hash(),
 		state.manor_buildings.hash(), state.province_road.hash(), state.manor_focus.hash(), state.idle_buildings.hash(),
 		state.world.hash(),
 		state.province_owner.hash(), state.manor_province.hash(), StateRecord.revision_of_list(state.law_in_force.values()),
-		int(state.metrics.get("tax_rate", 0)), int(state.metrics.get("tariff_rate", 0))]
+		int(state.metrics.get("tax_rate", 0)), int(state.metrics.get("tariff_rate", 0)), Occupation.key_of(state)]
 
 ## Whether realm() (and so purses()) would answer from its cache: the realm
 ## is cut for this state and none of its provinces has gone stale since — a
@@ -289,6 +289,11 @@ static func realm(repo: DataRepository, state: GameState) -> RealmMonth:
 		for i in range(int(r[0]), int(r[1])):
 			var family := MapManors.owner_of(repo, state, c.cells[i])
 			out.tax_by_house[family] = out.tax_by_house.get(family, 0) + c.tax[i]
+			# a manor a foe holds sends him its strategic goods (TownStores), not the realm
+			if MapManors.foe_town_of(repo, state, c.cells[i]) != "":
+				out.whole.strategic -= c.strategic[i]
+				if code in mine:
+					out.crown.strategic -= c.strategic[i]
 	c.realm = out
 	c.realm_sig = sig
 	return out
@@ -303,9 +308,11 @@ static func tax_of_house(repo: DataRepository, state: GameState, family: String)
 ## (HouseContract.month), which make up the crown treasury's tax; what an
 ## enemy holds pays nobody. Strategic and civil goods split by who controls the province: the
 ## provinces the crown controls in full to the lord, crown_share_permille of
-## the rest to the crown. Whole gold; the settlement and the top bar both read
-## it here, so they never disagree. A house with no record reads as a purse of
-## 0 and its regard from opinion alone; a read never seeds.
+## the rest to the crown; the strategic goods of a manor a foe holds by
+## occupation (MapManors.foe_town_of) count in neither.
+## Whole gold; the settlement and the top bar both read it here, so they never
+## disagree. A house with no record reads as a purse of 0 and its regard from
+## opinion alone; a read never seeds.
 static func purses(repo: DataRepository, state: GameState) -> PurseSplit:
 	var month := realm(repo, state)
 	var share := repo.bal("crown_share_permille") / 1000.0

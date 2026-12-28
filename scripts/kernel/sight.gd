@@ -21,8 +21,7 @@ static func men_of(repo: DataRepository, state: GameState, unit: String) -> int:
 
 ## The points the crown sees from, whole metres: each land unit of the
 ## player's realm with men under arms (code order; a fleet sees nothing), then
-## each town the crown holds (TownStores.realm_towns, an occupied one not:
-## ArmySeats.holds).
+## each town the crown holds (TownStores.realm_towns, a taken one not).
 static func viewers_m(repo: DataRepository, state: GameState) -> Array:
 	var out: Array = []
 	var realm := repo.resolve_realm("player_realm")
@@ -38,8 +37,7 @@ static func viewers_m(repo: DataRepository, state: GameState) -> Array:
 		var e: Regiment = state.regiments[unit]
 		out.append(e.at())
 	for t: String in TownStores.realm_towns(repo, state):
-		if ArmySeats.holds(repo, state, realm, t):
-			out.append(MapManors.town_point_m(repo, t))
+		out.append(MapManors.town_point_m(repo, t))
 	return out
 
 

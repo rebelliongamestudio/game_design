@@ -21400,17 +21400,11 @@ msgstr "造攻城器械的人每天约花国库 {gold} 金。"
 msgid "letter.siege.fire_tells"
 msgstr "我军炮火一天打掉城墙的 {harm}%，守军修回 {mended}%。照此下去，{days_as_days}后打开缺口。"
 
-msgid "letter.siege.fire_undone"
-msgstr "我军炮火一天打掉城墙的 {harm}%，守军全部修回。"
-
-msgid "letter.siege.fire_wants_fewer"
-msgstr "再添人操炮也没有用：约 {men} 名守军就能把打掉的全部修回。封死所有道路使其断粮，或者强攻，才能让守军变少。"
-
 msgid "letter.siege.fire_wants_guns"
-msgstr "这里最多容得下 {guns} 门火炮同时开火；若能凑足，他们就修不过来了。"
+msgstr "这里最多容得下 {guns} 门火炮同时开火；若能凑足，只需{days_as_days}。"
 
 msgid "letter.siege.fire_wants_men"
-msgstr "若有 {men} 人操炮，他们就修不过来了。"
+msgstr "若有 {men} 人操炮，只需{days_as_days}。"
 
 msgid "letter.siege.guns_fell_back"
 msgstr "我军的火炮已撤离{town}：{regiment}溃退。"
@@ -24682,9 +24676,6 @@ msgstr "{days_as_days}造一架，每架 {gold} 金，每天约 {daily} 金"
 
 msgid "siege.buys.fire"
 msgstr "{crews}：每天打掉城墙 {harm}%，守军修回 {mended}%"
-
-msgid "siege.buys.fire_undone"
-msgstr "{crews}：每天打掉城墙 {harm}%，守军全部修回"
 
 msgid "siege.buys.guns_harmless"
 msgstr "没有射石炮，轰不开"
