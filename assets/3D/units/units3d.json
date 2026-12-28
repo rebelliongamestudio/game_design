@@ -626,5 +626,106 @@
   "stride_m": 1.7408,
   "tris": 19996,
   "weights": "ARP skin limited to 4; spear rigid on cc_weapon.r and pavise on cc_weapon.l, both sockets keyed in every clip (the falls drop them)"
+ },
+ "halberdier": {
+  "actions": {
+   "MARCH": [
+    0,
+    35
+   ],
+   "GARRISON": [
+    0,
+    75
+   ],
+   "STANDBY": [
+    0,
+    75
+   ],
+   "DEFEND": [
+    0,
+    41
+   ],
+   "ATTACK": [
+    0,
+    33
+   ],
+   "ATTACK_2": [
+    0,
+    33
+   ],
+   "BLOCK": [
+    0,
+    37
+   ],
+   "BLOCK_2": [
+    0,
+    53
+   ],
+   "HIT": [
+    0,
+    29
+   ],
+   "HIT_2": [
+    0,
+    21
+   ],
+   "DEATH": [
+    0,
+    69
+   ],
+   "DEATH_2": [
+    0,
+    117
+   ],
+   "CHEER": [
+    0,
+    71
+   ],
+   "WALK": [
+    0,
+    33
+   ],
+   "WALL_HIT": [
+    0,
+    21
+   ],
+   "TURTLE": [
+    0,
+    41
+   ],
+   "CROUCH_IN": [
+    0,
+    31
+   ],
+   "BRACE": [
+    0,
+    72
+   ],
+   "BRACE_L": [
+    0,
+    72
+   ],
+   "BRACE_R": [
+    0,
+    72
+   ],
+   "CROUCH_OUT": [
+    0,
+    27
+   ],
+   "KNEEL": [
+    0,
+    92
+   ]
+  },
+  "bones": 70,
+  "fps": 30,
+  "height_m": 2.199,
+  "kind": "humanoid",
+  "label": "Halberdier",
+  "source": "The spearman with a 2.2 m halberd in place of his spear: the same man, pavise, rig and 22 clips, one bone's keys more in each, which turn the blade: assets/3D/model_wip/blender_output/units/halberdier/halberdier_rig_02_short.blend (git-ignored), tools/units3d/halberdier/game_export.py over the spearman's. The halberdier arm's piece (army_models.tres halberdier); height_m is the rest box, the halberd held upright (the man is 1.79 m to the top of his hat). WALK, WALL_HIT, TURTLE, CROUCH_IN, BRACE, BRACE_L, BRACE_R, CROUCH_OUT and KNEEL are shipped and not yet played.",
+  "stride_m": 1.7408,
+  "tris": 19992,
+  "weights": "ARP skin limited to 4; halberd rigid on cc_weapon.r and pavise on cc_weapon.l, both sockets keyed in every clip (the falls drop them)"
  }
 }

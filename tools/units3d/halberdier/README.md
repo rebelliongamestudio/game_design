@@ -8,7 +8,7 @@ The spearman with a halberd in place of his spear (#1901): the same man, the sam
 | the blade's turn through the 22 clips | `clips.py` | keyed and measured on a copy of the spearman's clips' source |
 | the man, the pavise, the rig, the clips | the spearman's tools | the spearman's, unchanged |
 
-With the man (18,518) and the pavise (1,148) that is 19,938 triangles, inside the foot soldier's 15,000 to 20,000. His game file can be made ("The game file", below) and is not installed. The game holds no arm of this name: no row in `data/`, no rule. What the arm is in the game is open in #1901.
+With the man (18,518) and the pavise (1,148) that is 19,938 triangles, inside the foot soldier's 15,000 to 20,000. He is installed as the figure of the `halberdier` arm, whose numbers are in `data/army/`.
 
 Every step runs in the open Blender, a step a call; each file's header says how. Nothing is generated.
 
@@ -49,7 +49,6 @@ What is weak:
 - **A pavise and a halberd.** A halberd is a weapon for two hands. Held in one beside a pavise, it can only thrust with its spike, which is what every clip does; nothing chops or hooks.
 - **Standing, his fist is on the langets.** In `IDLE` the shaft is held at chest height, 0.6 m over the spear's grip, and the langets of the shorter halberd reach down through the fist. The fingers close over the iron, which stands 1.7 mm proud of the shaft; `gates()` leaves the holding hand out, so this is seen, not measured there.
 - **Standing, the blade is beside his helmet.** At the size a piece has in a battle, dark iron against a dark helmet hides the head, and the standing halberdier reads much like the spearman; on the march and levelled the head stands clear.
-- Nothing is looked at in Godot: the pictures are Blender's.
 
 ## The game file
 
@@ -57,6 +56,11 @@ What is weak:
 
 - **The atlas.** The body, the pavise and the row of small parts lie where the spearman's do, and the halberd's shaft and shoe read that row. The head's own map is laid at three quarters of its size, 1,080 pixels a metre, in two pieces side by side in the room between that row and the body (`_head_tiles()`).
 - **The rest box** is 2.199 m high, the halberd's point (the spearman's is 2.499): `army_art.csv` sizes a piece by it, so his `size` is the infantry's 0.62 times 2.199 / 1.6357, which is 0.834.
-- **Checked with the spearman's `check_glb.py`**, on a file written outside the game: `problems` is empty. `MARCH` slides 3 mm over a stance and `WALK` 5, as the spearman's do. The halberd's vertices in the file, in every third key of every clip, lie where the source has them, within 5 mm; `KNEEL` 18, by which the export sets that clip on the ground. So the blade's turn, keyed on the socket bone, is carried through every clip.
+- **Checked with the spearman's `check_glb.py`**: `problems` is empty. `MARCH` slides 3 mm over a stance and `WALK` 5, as the spearman's do. The halberd's vertices in the file, in every third key of every clip, lie where the source has them, within 5 mm; `KNEEL` 18, by which the export sets that clip on the ground. So the blade's turn, keyed on the socket bone, is carried through every clip.
 
-Still to do when he is installed: the steps the spearman's README names after the export (the import pass, his scene, the pivot pair, his rows in the figure tables), and the look on the map.
+Installed as the spearman is (`tools/units3d/spearman/README.md`, "The game file"), with these differences:
+
+- **The realm's mask** the export writes is the spearman's, byte for byte, so it is not shipped twice: `unit_realm_tint_halberdier.tres` lays his own atlas under the spearman's mask.
+- **The pivot pair** is solved on his own file with the spearman's values (`pivot_mapping.py --arm halberdier`): the body and `MARCH` are the same, the socket's keys are not. Plan `halberdier_pivot_plan.json`, fixture `tests/fixtures/halberdier_pivot_mapping.json`. An export writes the file without the pair.
+- **His `army_art.csv` row** is the spearman's but for `size` and `reach`.
+- **Borrowed from the infantry**, as the spearman's are: the card's painting, the war room's piece, the icon and the map's glyph.

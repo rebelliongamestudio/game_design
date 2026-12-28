@@ -40,7 +40,7 @@ func test_the_infantry_row_names_the_new_infantrys_clips() -> void:
 ## with a HIT clip of its own.
 func test_every_duelling_arm_has_its_rows_clips_installed() -> void:
 	var repo: DataRepository = SuiteData.repo()
-	for arm: String in ["infantry", "heavy_infantry", "axemen", "militia", "spearman", "archers", "cavalry"]:
+	for arm: String in ["infantry", "heavy_infantry", "axemen", "militia", "spearman", "halberdier", "archers", "cavalry"]:
 		var art: FigureArt = repo.army_art[arm]
 		var kinds := art.duel
 		var root := (load("res://scenes/models/units/%s.tscn" % arm) as PackedScene).instantiate() as Node3D
@@ -64,7 +64,7 @@ func test_every_duelling_arm_has_its_rows_clips_installed() -> void:
 ## never duel name theirs with no `contact` share, so `Map3DDuel.duels` keeps them out of the fight.
 func test_every_arm_that_can_be_struck_shows_it() -> void:
 	var repo: DataRepository = SuiteData.repo()
-	for arm: String in ["infantry", "heavy_infantry", "axemen", "militia", "spearman", "archers", "cavalry", "artillery", "royal"]:
+	for arm: String in ["infantry", "heavy_infantry", "axemen", "militia", "spearman", "halberdier", "archers", "cavalry", "artillery", "royal"]:
 		var art: FigureArt = repo.army_art[arm]
 		var root := (load("res://scenes/models/units/%s.tscn" % arm) as PackedScene).instantiate() as Node3D
 		add_child_autofree(root)
@@ -95,7 +95,7 @@ func test_every_arm_that_can_be_struck_shows_it() -> void:
 ## A block is taken on planted feet: the map never moves the man, so in every BLOCK clip of the shield
 ## arms neither foot travels over the ground by a hundredth of his height, summed from the first frame
 ## to the last, and both stand where the guard has them, or the blend out of and into it would slide them.
-## The spearman is not held to it: his blocks start on his levelled guard (his STANDBY), 0.42 m from the
+## The spearman and the halberdier are not held to it: their blocks start on the levelled guard (his STANDBY), 0.42 m from the
 ## footprints of his GARRISON, and step.
 func test_a_blocking_man_stands_on_the_guards_footprints() -> void:
 	var repo: DataRepository = SuiteData.repo()
@@ -129,7 +129,7 @@ func test_a_blocking_man_stands_on_the_guards_footprints() -> void:
 ## A foot soldier's fall ends on the ground, on its very last frame too: the body lies there until it fades.
 func test_a_fallen_foot_soldier_is_down_on_his_last_frame() -> void:
 	var repo: DataRepository = SuiteData.repo()
-	for arm: String in ["infantry", "heavy_infantry", "axemen", "militia", "spearman", "archers"]:
+	for arm: String in ["infantry", "heavy_infantry", "axemen", "militia", "spearman", "halberdier", "archers"]:
 		var root := (load("res://scenes/models/units/%s.tscn" % arm) as PackedScene).instantiate() as Node3D
 		add_child_autofree(root)
 		var anim := Map3DUnits.find_anim(root)

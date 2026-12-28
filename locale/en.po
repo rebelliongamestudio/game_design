@@ -35,6 +35,9 @@ msgstr "horse"
 msgid "army.arm.fleet"
 msgstr "ships"
 
+msgid "army.arm.halberdier"
+msgstr "halberds"
+
 msgid "army.arm.heavy_infantry"
 msgstr "heavy foot"
 
@@ -6610,14 +6613,23 @@ msgstr "The masters of the town trades, and somebody to borrow from when the hou
 msgid "data.book.guilds.title"
 msgstr "Guilds"
 
+msgid "data.book.halberdier.lines"
+msgstr "Against heavy infantry: attack {plate_attack_signed}%, defence {plate_defence_signed}%|Against cavalry: attack {horse_attack_signed}%, defence {horse_defence_signed}%|Against axemen: defence {axe_defence_signed}%|Arms and armour for one man: halberdiers {halberd_gold} gold, infantry {foot_gold}"
+
+msgid "data.book.halberdier.rule"
+msgstr "The answer to plate. The spike finds the gaps and the axe blade opens the rest, and no other arm gets as much out of heavy infantry. They can hold horse too, though spearmen do it better, and their tall shield is good against arrows. Axemen break their wall."
+
+msgid "data.book.halberdier.title"
+msgstr "Halberdiers"
+
 msgid "data.book.heavy_infantry.lines"
-msgstr "Against cavalry: attack {horse_attack_signed}%, defence {horse_defence_signed}%|Against archers: defence {bow_defence_signed}%|Against artillery: defence {gun_defence_signed}%|On the march: {plate_km} km a day, infantry {foot_km}"
+msgstr "Against cavalry: attack {horse_attack_signed}%, defence {horse_defence_signed}%|Against archers: defence {bow_defence_signed}%|Against artillery: defence {gun_defence_signed}%|Against halberdiers: defence {halberd_defence_signed}%|On the march: {plate_km} km a day, infantry {foot_km}"
 
 msgid "data.book.heavy_infantry.quote"
 msgstr "Sixteen breastplates back from the river, all of them full of sand. The boys have been shaking it out since Tuesday, and I am sorry to say we are still finding it in the bread."
 
 msgid "data.book.heavy_infantry.rule"
-msgstr "Foot in plate. They hold a line against horse, against arrows and against other foot. They are slow, and everybody who marches with them is slow too. Keep them away from guns, which like nothing better than a thick crowd that cannot hurry."
+msgstr "Foot in plate. They hold a line against horse, against arrows and against other foot. They are slow, and everybody who marches with them is slow too. Keep them away from guns, which like nothing better than a thick crowd that cannot hurry, and from halberdiers, whose weapon was made for plate."
 
 msgid "data.book.heavy_infantry.title"
 msgstr "Heavy infantry"
@@ -15378,6 +15390,12 @@ msgstr "Civil goods"
 msgid "data.icon.grain.tooltip"
 msgstr "Civil goods, in gold: food, timber, cloth and wares. The harvest and your provinces fill them each month; the court eats from them and building spends them."
 
+msgid "data.icon.halberdier.label"
+msgstr "Halberdiers"
+
+msgid "data.icon.halberdier.tooltip"
+msgstr "Halberdiers: halberds and tall shields. Nothing opens plate as well."
+
 msgid "data.icon.heavy_infantry.label"
 msgstr "Heavy infantry"
 
@@ -15856,6 +15874,36 @@ msgstr "Heater shield"
 
 msgid "data.kit.cavalry.shield.note"
 msgstr "green with a white pale; carried on his back, taken to the arm on guard"
+
+msgid "data.kit.halberdier.cuirass.label"
+msgstr "Breastplate"
+
+msgid "data.kit.halberdier.cuirass.note"
+msgstr "steel front and back plates over a wool coat"
+
+msgid "data.kit.halberdier.halberd.label"
+msgstr "Halberd"
+
+msgid "data.kit.halberdier.halberd.note"
+msgstr "axe blade, spike and fluke of dark iron on an ash shaft; 2.2 m"
+
+msgid "data.kit.halberdier.helmet.label"
+msgstr "Kettle hat"
+
+msgid "data.kit.halberdier.helmet.note"
+msgstr "a broad-brimmed iron hat"
+
+msgid "data.kit.halberdier.mail.label"
+msgstr "Mail"
+
+msgid "data.kit.halberdier.mail.note"
+msgstr "iron rings on the sleeves and under the skirt"
+
+msgid "data.kit.halberdier.shield.label"
+msgstr "Pavise"
+
+msgid "data.kit.halberdier.shield.note"
+msgstr "a tall shield of planks, painted in the realm's colour; 1.2 m"
 
 msgid "data.kit.heavy_infantry.clothes.label"
 msgstr "Sleeves and breeches"
@@ -19553,6 +19601,9 @@ msgstr "Cavalry"
 msgid "data.world_field.military_kingdoms___fleet.label"
 msgstr "Fleet"
 
+msgid "data.world_field.military_kingdoms___halberdier.label"
+msgstr "Halberdiers"
+
 msgid "data.world_field.military_kingdoms___heavy_infantry.label"
 msgstr "Heavy infantry"
 
@@ -22925,6 +22976,9 @@ msgstr "Cavalry"
 msgid "map.unit_type.fleet.label"
 msgstr "Fleet"
 
+msgid "map.unit_type.halberdier.label"
+msgstr "Halberdiers"
+
 msgid "map.unit_type.heavy_infantry.label"
 msgstr "Heavy infantry"
 
@@ -23931,11 +23985,11 @@ msgstr "No tribute is paid to {kingdom}"
 msgid "order.refused.no_troops"
 msgstr "{regiment} has no one under arms to march"
 
-msgid "order.refused.nobody_to_drill"
-msgstr "No regiment of yours would gain by a drill now: each is as good as a drill can make it, or is in a battle or under siege"
-
 msgid "order.refused.no_workshop"
 msgstr "{manor} has no war workshop"
+
+msgid "order.refused.nobody_to_drill"
+msgstr "No regiment of yours would gain by a drill now: each is as good as a drill can make it, or is in a battle or under siege"
 
 msgid "order.refused.none_draw_on"
 msgstr "No regiment of yours draws on {town}."

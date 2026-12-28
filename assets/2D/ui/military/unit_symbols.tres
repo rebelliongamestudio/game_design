@@ -31,6 +31,11 @@ glyphs = {
 "lines": [PackedVector2Array(0, -0.54, 0, 0.58), PackedVector2Array(-0.28, -0.25, 0.28, -0.25), PackedVector2Array(-0.55, 0.15, -0.4, 0.46, 0, 0.62, 0.4, 0.46, 0.55, 0.15), PackedVector2Array(-0.55, 0.15, -0.5, 0.42), PackedVector2Array(-0.55, 0.15, -0.26, 0.2), PackedVector2Array(0.55, 0.15, 0.5, 0.42), PackedVector2Array(0.55, 0.15, 0.26, 0.2)],
 "text": ""
 },
+"halberdier": {
+"fills": [],
+"lines": [PackedVector2Array(-0.48, -0.48, 0.48, 0.48), PackedVector2Array(-0.48, 0.48, 0.48, -0.48)],
+"text": ""
+},
 "heavy_infantry": {
 "fills": [PackedVector2Array(-0.38, -0.58, 0.38, -0.58, 0.38, 0.04, 0.22, 0.38, 0, 0.64, -0.22, 0.38, -0.38, 0.04)],
 "lines": [],
@@ -68,7 +73,7 @@ frames = {
 "hostile": PackedVector2Array(0, -1, 1, 0, 0, 1, -1, 0, 0, -1),
 "own": PackedVector2Array(-1, -1, 1, -1, 1, 1, -1, 1, -1, -1)
 }
-legend_keys = PackedStringArray("infantry", "heavy_infantry", "axemen", "militia", "spearman", "archers", "cavalry", "artillery", "fleet", "royal", "unknown", "own", "hostile", "ghost")
+legend_keys = PackedStringArray("infantry", "heavy_infantry", "axemen", "militia", "spearman", "halberdier", "archers", "cavalry", "artillery", "fleet", "royal", "unknown", "own", "hostile", "ghost")
 marker_size = Vector2(30, 24)
 line_px = 1.6
 frame_px = 2.6

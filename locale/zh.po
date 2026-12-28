@@ -20,6 +20,9 @@ msgstr "骑兵"
 msgid "army.arm.fleet"
 msgstr "舰船"
 
+msgid "army.arm.halberdier"
+msgstr "长戟兵"
+
 msgid "army.arm.heavy_infantry"
 msgstr "重步兵"
 
@@ -6344,14 +6347,23 @@ msgstr "城里各行当的师傅们。各家族都不肯借钱的时候，还可
 msgid "data.book.guilds.title"
 msgstr "行会"
 
+msgid "data.book.halberdier.lines"
+msgstr "对重步兵：攻 {plate_attack_signed}%，守 {plate_defence_signed}%|对骑兵：攻 {horse_attack_signed}%，守 {horse_defence_signed}%|对斧兵：守 {axe_defence_signed}%|一个人的兵器和甲：长戟兵 {halberd_gold} 金，步兵 {foot_gold} 金"
+
+msgid "data.book.halberdier.rule"
+msgstr "对付板甲就靠他们。戟尖专找甲缝，找不到缝就用斧刃劈开，打重步兵没有哪个兵种比他们划算。骑兵他们也顶得住，只是不如枪兵；高盾挡箭也好使。怕斧兵，盾墙会被劈开。"
+
+msgid "data.book.halberdier.title"
+msgstr "长戟兵"
+
 msgid "data.book.heavy_infantry.lines"
-msgstr "对骑兵：攻 {horse_attack_signed}%，守 {horse_defence_signed}%|对弓兵：守 {bow_defence_signed}%|对火炮：守 {gun_defence_signed}%|行军：每天 {plate_km} 公里，步兵 {foot_km} 公里"
+msgstr "对骑兵：攻 {horse_attack_signed}%，守 {horse_defence_signed}%|对弓兵：守 {bow_defence_signed}%|对火炮：守 {gun_defence_signed}%|对长戟兵：守 {halberd_defence_signed}%|行军：每天 {plate_km} 公里，步兵 {foot_km} 公里"
 
 msgid "data.book.heavy_infantry.quote"
 msgstr "从河边收回胸甲十六副，副副灌满了沙。学徒们从星期二倒到今天。说来惭愧，面包里也还吃得出沙子。"
 
 msgid "data.book.heavy_infantry.rule"
-msgstr "穿板甲的步兵。骑兵、箭、别的步兵，他们都顶得住。就是走得慢，跟他们一起行军的也都得慢下来。别让他们碰上火炮，火炮最爱打的就是挤成一团又走不快的人。"
+msgstr "穿板甲的步兵。骑兵、箭、别的步兵，他们都顶得住。就是走得慢，跟他们一起行军的也都得慢下来。别让他们碰上火炮，火炮最爱打的就是挤成一团又走不快的人；也别碰长戟兵，那兵器本来就是冲着板甲造的。"
 
 msgid "data.book.heavy_infantry.title"
 msgstr "重步兵"
@@ -15083,6 +15095,12 @@ msgstr "民用物资"
 msgid "data.icon.grain.tooltip"
 msgstr "以金计的民用物资：粮食、木材、布匹与器物。收成和你的省份每月将其充实；宫廷靠它吃用，建造也消耗它。"
 
+msgid "data.icon.halberdier.label"
+msgstr "长戟兵"
+
+msgid "data.icon.halberdier.tooltip"
+msgstr "长戟高盾的步兵。破板甲，没有比他们更强的。"
+
 msgid "data.icon.heavy_infantry.label"
 msgstr "重步兵"
 
@@ -15556,6 +15574,36 @@ msgstr "熨斗形盾"
 
 msgid "data.kit.cavalry.shield.note"
 msgstr "绿底白竖条；平时背在身后，警戒时挂于臂上"
+
+msgid "data.kit.halberdier.cuirass.label"
+msgstr "胸甲"
+
+msgid "data.kit.halberdier.cuirass.note"
+msgstr "钢制的前后胸甲，套在羊毛外衣上"
+
+msgid "data.kit.halberdier.halberd.label"
+msgstr "长戟"
+
+msgid "data.kit.halberdier.halberd.note"
+msgstr "白蜡木杆，暗色铁的斧刃、戟尖和背钩；2.2 米"
+
+msgid "data.kit.halberdier.helmet.label"
+msgstr "铁帽盔"
+
+msgid "data.kit.halberdier.helmet.note"
+msgstr "宽檐铁帽"
+
+msgid "data.kit.halberdier.mail.label"
+msgstr "锁子甲"
+
+msgid "data.kit.halberdier.mail.note"
+msgstr "袖子上和下摆里的铁环"
+
+msgid "data.kit.halberdier.shield.label"
+msgstr "大盾"
+
+msgid "data.kit.halberdier.shield.note"
+msgstr "木板拼的高盾，漆成本国的颜色；1.2 米"
 
 msgid "data.kit.heavy_infantry.clothes.label"
 msgstr "衣袖与马裤"
@@ -19217,6 +19265,9 @@ msgstr "骑兵"
 msgid "data.world_field.military_kingdoms___fleet.label"
 msgstr "舰队"
 
+msgid "data.world_field.military_kingdoms___halberdier.label"
+msgstr "长戟兵"
+
 msgid "data.world_field.military_kingdoms___heavy_infantry.label"
 msgstr "重步兵"
 
@@ -22350,6 +22401,9 @@ msgstr "骑兵"
 
 msgid "map.unit_type.fleet.label"
 msgstr "舰队"
+
+msgid "map.unit_type.halberdier.label"
+msgstr "长戟兵"
 
 msgid "map.unit_type.heavy_infantry.label"
 msgstr "重步兵"
