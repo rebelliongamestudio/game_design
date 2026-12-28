@@ -81,7 +81,7 @@ static func tally(state: GameState, battle: Battle, identity := "") -> BattleRec
 		var captured_here := 0
 		var released_captives := 0
 		var wounded_taken := 0
-		for batch: PrisonerBatch in state.prisoner_batches.values():
+		for batch in state.prisoner_batches:
 			if batch.source_cohort == id and Battle.canonical(state, batch.battle_id) == battle.id:
 				captured_here += batch.initial_count
 				released_captives += batch.released_count
@@ -120,8 +120,9 @@ static func fighter(repo: DataRepository, state: GameState, battle_id: int, code
 	var id := Battle.canonical(state, battle_id)
 	var fighting := Battle.by_id(state, id)
 	var entry: BattleRecord.UnitEntry = fighting.book.unit_entries.get(code) if fighting != null else null
-	if entry == null and state.battle_records.has(str(id)):
-		for unit in state.battle_records[str(id)].participants:
+	var over := BattleRecord.find(state, id)
+	if entry == null and over != null:
+		for unit in over.participants:
 			if unit.code == code:
 				entry = unit
 	if entry == null:
@@ -131,9 +132,9 @@ static func fighter(repo: DataRepository, state: GameState, battle_id: int, code
 ## Private kernel truth. Delivery/presentation never reads this storage directly. Null for no such
 ## battle.
 static func snapshot(repo: DataRepository, state: GameState, battle_id: int) -> BattleRecord:
-	var key := str(battle_id)
-	if state.battle_records.has(key):
-		return state.battle_records[key].clone() as BattleRecord
+	var written := BattleRecord.find(state, battle_id)
+	if written != null:
+		return written.clone() as BattleRecord
 	var battle := Battle.by_id(state, battle_id)
 	if battle == null:
 		return null
@@ -153,7 +154,7 @@ static func snapshot(repo: DataRepository, state: GameState, battle_id: int) -> 
 		record.reinforcements.append(arrival.clone() as Battle.Arrival)
 	record.custody = custody_batches(repo, state, battle_id)
 	record.keep("custody")
-	for batch: PrisonerBatch in state.prisoner_batches.values():
+	for batch in state.prisoner_batches:
 		if Battle.canonical(state, batch.battle_id) == battle_id:
 			var captured := BattleRecord.Captive.new()
 			captured.read(batch.to_dict())
@@ -189,8 +190,7 @@ static func snapshot(repo: DataRepository, state: GameState, battle_id: int) -> 
 		stores.before = unit.supplies
 		stores.after = int(unit.exit_supplies) if unit.exit_supplies != null else __supplies(state, unit.code)
 		record.supplies.append(stores)
-	for id: String in state.battle_orders:
-		var order: BattleOrder = state.battle_orders[id]
+	for order in state.battle_orders:
 		if not order.is_of(state, battle_id):
 			continue
 		record.orders.append(order.clone() as BattleOrder)
@@ -203,7 +203,7 @@ static func snapshot(repo: DataRepository, state: GameState, battle_id: int) -> 
 				gear.reason = handoff.reason
 				record.equipment.append(gear)
 	record.events = battle.book.report_events.duplicate(true)
-	for event: BattleEvent in state.battle_events.values():
+	for event in state.battle_events:
 		if event.battle_id == battle_id:
 			record.events.append(event.to_dict())
 	for change in battle.book.family_changes:
@@ -213,7 +213,7 @@ static func snapshot(repo: DataRepository, state: GameState, battle_id: int) -> 
 			record.agreements.append(parley.clone() as ParleyTerms)
 	if battle.book.report_outcome != null:
 		record.outcome = battle.book.report_outcome.clone() as BattleRecord.Outcome
-	state.battle_records[key] = record
+	state.battle_records.append(record)
 	return record.clone() as BattleRecord
 
 ## The fit men of unit `code` who fled, 0 when it did not break. They live to fight again, so they are
@@ -238,15 +238,12 @@ static func custody_batches(repo: DataRepository, state: GameState, battle_id: i
 			if not changed.has(id): changed[id] = []
 			if not realm in changed[id]: changed[id].append(realm)
 	var out: Array[BattleRecord.Custody] = []
-	var ids := state.prisoner_batches.keys()
-	ids.sort()
-	for id: String in ids:
-		var batch := state.prisoner_batches[id]
-		if Battle.canonical(state, batch.battle_id) != battle_id and not changed.has(id):
+	for batch in state.prisoner_batches:
+		if Battle.canonical(state, batch.battle_id) != battle_id and not changed.has(batch.id):
 			continue
 		var custody := BattleRecord.Custody.new()
 		custody.read(batch.to_dict())
-		custody.previous_holder_realms.assign(changed.get(id, []))
+		custody.previous_holder_realms.assign(changed.get(batch.id, []))
 		out.append(custody)
 	return out
 

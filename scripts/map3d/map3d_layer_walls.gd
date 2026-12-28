@@ -212,9 +212,8 @@ func __stages() -> Dictionary[String, int]:
 	var out: Dictionary[String, int] = {}
 	var state := game.state()
 	if state != null:
-		for code in state.town_walls:
-			var wall := state.town_walls[code]
-			out[code] = Map3DTownWall.stage_of(wall.done, wall.days)
+		for wall in state.town_walls:
+			out[wall.town] = Map3DTownWall.stage_of(wall.done, wall.days)
 	return out
 
 

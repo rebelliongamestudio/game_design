@@ -55,7 +55,7 @@ static func men_drawn(repo: DataRepository, state: GameState, code: String) -> i
 	if known != null:
 		return known.fit
 	var last: BattleRecord = null
-	for record: BattleRecord in state.battle_records.values():
+	for record in state.battle_records:
 		if record.participants.any(func(unit: Variant) -> bool: return unit.code == code) \
 				and (last == null or record.battle_id > last.battle_id):
 			last = record
@@ -132,7 +132,7 @@ static func word_is_on_its_way(repo: DataRepository, state: GameState, code: Str
 	for battle: Battle in state.battles:
 		for side: String in Battle.SIDES:
 			if code in battle.side(side).units: return true
-	for record: BattleRecord in state.battle_records.values():
+	for record in state.battle_records:
 		var involved := false
 		for row in record.participants:
 			if row.code == code: involved = true

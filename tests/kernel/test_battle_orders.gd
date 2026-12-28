@@ -76,7 +76,7 @@ func test_cancel_end_and_membership_release_only_unspent_reward() -> void:
 	f.state.battles.clear()
 	BattleOrders.deliver(f.repo, f.state, "end")
 	assert_eq(Purses.available_gold(f.state), 100)
-	assert_eq(f.state.battle_orders.end.status, "invalid")
+	assert_eq(BattleOrder.find(f.state, "end").status, "invalid")
 	f = _fixture()
 	BattleOrders.issue(f.repo, f.state, _order(f, "member", "inspire"))
 	f.battle.att.units.clear()
@@ -203,7 +203,7 @@ func test_lost_and_expired_couriers_release_reservations() -> void:
 			rider.days = int(f.repo.bal("courier_max_days"))
 		var events: Array = []
 		CourierArrivals.ride_one(f.repo, f.state, rider, f.state.absolute_day(), events)
-		assert_eq(f.state.battle_orders.lost.status, "invalid")
+		assert_eq(BattleOrder.find(f.state, "lost").status, "invalid")
 		assert_eq(int(f.state.metrics.treasury), 98)
 		assert_eq(Purses.available_gold(f.state), 98)
 
@@ -344,9 +344,9 @@ func test_free_local_surrender_survives_underfunded_reward_reservation() -> void
 		assert_true(actions.execute(request, f.state).ok)
 		assert_eq(int(f.state.metrics.treasury), 3)
 		assert_eq(f.state.couriers.size(), 0)
-		assert_eq(f.state.battle_orders["pending-reward"].status, "pending")
-		assert_eq(int(f.state.battle_orders["pending-reward"].reserved_gold), 7)
+		assert_eq(BattleOrder.find(f.state, "pending-reward").status, "pending")
+		assert_eq(int(BattleOrder.find(f.state, "pending-reward").reserved_gold), 7)
 		assert_eq(Purses.available_gold(f.state), -4)
-		assert_true(f.state.battle_orders.has("free-underfunded"))
-		if f.state.battle_orders.has("free-underfunded"):
-			assert_eq(f.state.battle_orders["free-underfunded"].status, "delivered" if accepts else "refused")
+		assert_true(BattleOrder.find(f.state, "free-underfunded") != null)
+		if BattleOrder.find(f.state, "free-underfunded") != null:
+			assert_eq(BattleOrder.find(f.state, "free-underfunded").status, "delivered" if accepts else "refused")

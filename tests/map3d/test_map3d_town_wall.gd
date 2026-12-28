@@ -263,9 +263,9 @@ func test_the_layer_follows_the_crowns_masons() -> void:
 	assert_null(layer.node_of(town), "an open town")
 	var size := 0.0
 	for done: int in [0, 25, 50, 75, 90]:
-		var wall := TownWall.new(1, 90)
+		var wall := TownWall.new(town, 1, 90)
 		wall.done = done
-		state.town_walls[town] = wall
+		state.town_walls = [wall] as Array[TownWall]
 		layer.finish()
 		var node := layer.node_of(town)
 		if done == 0:

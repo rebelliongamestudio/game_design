@@ -67,7 +67,7 @@ func _state() -> GameState:
 	s.rng = Rng.new(1)
 	s.tick = 0
 	s.metrics = {"tax_rate": 5.0, "tariff_rate": 3.0}
-	s.player_setup = {"first_name": "Anne", "family_name": "Rex", "flag": ""}
+	s.family_name = "Rex"
 	return s
 
 ## 1000 per mille at tick 0; 2 per mille compounding in integers: every

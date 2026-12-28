@@ -57,7 +57,7 @@ static func name_of_id(repo: DataRepository, state: GameState, id: int, missing:
 	var battle := Battle.by_id(state, id)
 	if battle != null:
 		return name_of(repo, state, battle)
-	var record: BattleRecord = state.battle_records.get(str(Battle.canonical(state, id)))
+	var record := BattleRecord.find(state, Battle.canonical(state, id))
 	return record.place if record != null and not Msg.is_blank(record.place) else missing
 
 
@@ -88,7 +88,7 @@ static func __fights(state: GameState) -> Array[__Fight]:
 			var source := battle.sources[key]
 			if source.spot != null:
 				out.append(__under_way(state, int(key), source.spot.at(), "", source.start_day, battle))
-	for record: BattleRecord in state.battle_records.values():
+	for record in state.battle_records:
 		if record.place_x_m == null:
 			continue
 		var fight := __Fight.new()

@@ -50,7 +50,7 @@ func _ride_all() -> void:
 
 
 func _unit(id: String, code: String) -> ArmyTask.Member:
-	return s.army_tasks[id].units[code]
+	return ArmyTask.find(s, id).units[code]
 
 
 func test_issue_pays_once_local_unit_receives_far_unit_waits_for_its_courier() -> void:
@@ -62,7 +62,7 @@ func test_issue_pays_once_local_unit_receives_far_unit_waits_for_its_courier() -
 	assert_true(out.ok, str(out.to_dict()))
 	assert_eq(int(s.metrics["treasury"]), 100 - 1 - 2, "one filing gold plus one courier fee (only B rides)")
 	assert_eq(s.couriers.size(), 1)
-	var id := String(s.army_tasks.keys()[0])
+	var id := s.army_tasks[0].id
 	assert_eq(_unit(id, a).status, "received")
 	assert_eq(_unit(id, a).received_revision, 1)
 	assert_eq(_unit(id, b).status, "pending")
@@ -71,18 +71,18 @@ func test_issue_pays_once_local_unit_receives_far_unit_waits_for_its_courier() -
 	assert_eq(_unit(id, b).status, "received")
 	assert_eq(_unit(id, b).received_revision, 1)
 	assert_gt(_unit(id, b).received_day, 0 - 1)
-	for h in s.army_tasks[id].history:
+	for h in ArmyTask.find(s, id).history:
 		assert_false(Msg.is_blank(h.reason), "every move has a reason")
 
 
 func test_reissue_gives_revision_two_and_a_late_revision_one_is_superseded() -> void:
 	actions.execute(_req("r1"), s)
-	var id := String(s.army_tasks.keys()[0])
+	var id := s.army_tasks[0].id
 	var again := _req("r2", {"task_id": id, "radius_m": 4000})
 	assert_eq(actions.validate(again, s), Msg.ok())
 	assert_true(actions.execute(again, s).ok)
 	assert_eq(s.army_tasks.size(), 1, "same task, next revision")
-	assert_eq(s.army_tasks[id].newest(), 2)
+	assert_eq(ArmyTask.find(s, id).newest(), 2)
 	assert_eq(_unit(id, a).received_revision, 2, "the near unit has the new circle at once")
 	assert_eq(_unit(id, b).received_revision, 0)
 	_ride_all()
@@ -97,7 +97,7 @@ func test_reissue_gives_revision_two_and_a_late_revision_one_is_superseded() -> 
 
 func test_an_older_revision_keeps_acting_until_the_new_one_arrives() -> void:
 	actions.execute(_req("r1"), s)
-	var id := String(s.army_tasks.keys()[0])
+	var id := s.army_tasks[0].id
 	_ride_all()
 	actions.execute(_req("r2", {"task_id": id, "radius_m": 5000}), s)
 	assert_eq(_unit(id, b).status, "pending")
@@ -109,7 +109,7 @@ func test_an_older_revision_keeps_acting_until_the_new_one_arrives() -> void:
 
 func test_cancel_is_a_revision_delivered_like_any_other() -> void:
 	actions.execute(_req("r1"), s)
-	var id := String(s.army_tasks.keys()[0])
+	var id := s.army_tasks[0].id
 	_ride_all()
 	var cancel := ActionRequest.make("ARMY_TASK_CANCEL", {"request_id": "c1", "task_id": id})
 	assert_eq(actions.validate(cancel, s), Msg.ok())
@@ -157,9 +157,9 @@ func test_exact_retry_returns_the_saved_result_without_paying_twice() -> void:
 
 func test_json_roundtrip_mid_ride_keeps_the_task_and_the_courier() -> void:
 	actions.execute(_req("r1"), s)
-	var id := String(s.army_tasks.keys()[0])
+	var id := s.army_tasks[0].id
 	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
-	assert_eq(StateRecord.save_table(saved.army_tasks), StateRecord.save_table(s.army_tasks))
+	assert_eq(StateRecord.save_list(saved.army_tasks), StateRecord.save_list(s.army_tasks))
 	assert_eq(saved.army_task_next_id, s.army_task_next_id)
 	assert_eq(saved.couriers.size(), 1)
 	s = saved
@@ -175,13 +175,13 @@ func test_json_roundtrip_mid_ride_keeps_the_task_and_the_courier() -> void:
 
 func test_a_lost_courier_leaves_the_unit_pending_with_a_reason() -> void:
 	actions.execute(_req("r1"), s)
-	var id := String(s.army_tasks.keys()[0])
+	var id := s.army_tasks[0].id
 	s.couriers[0].days = int(repo.bal("courier_max_days"))
 	CourierArrivals.ride_day(repo, s)
 	assert_true(s.couriers.is_empty())
 	assert_eq(_unit(id, b).status, "pending")
 	assert_eq(_unit(id, b).received_revision, 0)
-	var last: ArmyTask.Entry = s.army_tasks[id].history.back()
+	var last: ArmyTask.Entry = ArmyTask.find(s, id).history.back()
 	assert_eq(last.unit, b)
 	assert_eq(last.status, "lapsed")
 	assert_false(Msg.is_blank(last.reason))
@@ -215,7 +215,7 @@ func test_preview_still_says_courier_when_a_waiting_courier_saves_the_fee() -> v
 		var mixed := ArmyTasks.preview(repo, s, repo.resolve_realm("player_realm"),
 			_req("r2", {"unit_codes": codes}).params)
 		assert_true(mixed.courier, "any remote recipient needs courier delivery")
-	var id := String(s.army_tasks.keys()[0])
+	var id := s.army_tasks[0].id
 	var before := int(s.metrics["treasury"])
 	assert_true(actions.execute(_req("r2", {"task_id": id}), s).ok)
 	assert_eq(before - int(s.metrics["treasury"]), p.gold)
@@ -228,11 +228,11 @@ func test_preview_still_says_courier_when_a_waiting_courier_saves_the_fee() -> v
 ## An older save numbers a task's revisions by key and keeps the newest of them again beside them.
 func test_an_older_saves_task_acts_as_before() -> void:
 	actions.execute(_req("r1"), s)
-	var id := String(s.army_tasks.keys()[0])
+	var id := s.army_tasks[0].id
 	actions.execute(_req("r2", {"task_id": id, "radius_m": 4000}), s)
-	var now := s.army_tasks[id].to_dict()
+	var now := ArmyTask.find(s, id).to_dict()
 	var raw := s.to_dict()
-	var row: Dictionary = raw["army_tasks"][id]
+	var row: Dictionary = raw["army_tasks"][0]
 	var newest: Dictionary = row["revisions"][1]
 	row.merge({"unit_codes": [a, b], "revision": 2, "supply_floor": 0, "return_target": {}, "issued_day": newest["issued_day"]})
 	for field: String in ["kind", "center_x_m", "center_y_m", "radius_m", "known_target_id", "encounter_policy"]:
@@ -244,6 +244,6 @@ func test_an_older_saves_task_acts_as_before() -> void:
 	for request: Dictionary in row["requests"].values():
 		request["task_id"] = id
 	var old := GameState.from_dict(JSON.parse_string(JSON.stringify(raw)))
-	assert_eq(old.army_tasks[id].to_dict(), now)
-	assert_true(old.army_tasks[id].extra.is_empty())
+	assert_eq(ArmyTask.find(old, id).to_dict(), now)
+	assert_true(ArmyTask.find(old, id).extra.is_empty())
 	assert_eq(ArmyTasks.acting(old, id, a).radius_m, 4000)

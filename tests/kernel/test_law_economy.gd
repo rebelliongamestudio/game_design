@@ -217,7 +217,7 @@ func test_older_fixtures_still_work() -> void:
 	st.rng = Rng.new(1)
 	st.tick = 0
 	st.metrics = {"tax_rate": 5.0, "tariff_rate": 3.0}
-	st.player_setup = {"first_name": "Anne", "family_name": "Rex", "flag": ""}
+	st.family_name = "Rex"
 	assert_true(r.laws.is_empty())
 	assert_eq(ManorEconomy.line_of(r, st, 1, 0)["tax"], 30)
 	assert_eq(ManorEconomy.line_of(r, st, 2, 0)["tax"], 51)

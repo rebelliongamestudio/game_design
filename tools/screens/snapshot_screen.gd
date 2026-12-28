@@ -865,7 +865,7 @@ func _ready() -> void:
 				DevelopmentSystem.move(repo, s, realm, axis, int(_score.get_slice("=", 1)) - DevelopmentSystem.score(s, realm, axis), Msg.make("test"))
 			if _learnt != "":
 				var rule := repo.learnings[_learnt]
-				s.learning[Learning.key_of(rule.axis, rule.tier)] = Learning.new(_learnt, s.absolute_day() + 1 - rule.days, rule.days))
+				s.learning.append(Learning.of(rule, s.absolute_day() + 1 - rule.days)))
 	# the news bar's lines, so a run shows what the player was told
 	session.news_published.connect(func(said: Dictionary) -> void:
 		print("news [%s]: %s" % [Words.text(null, null, Calendar.date_of_day(NewsDate.day(session.kernel.state))) if session.kernel.state != null else "", Words.text(session.kernel.data, session.kernel.state, said)]))
@@ -1504,7 +1504,7 @@ func _process(_delta: float) -> void:
 			if _wall >= 0:
 				session.fixture(func(s: GameState) -> void:
 					TownWalls.begin(session.kernel.data, s, _town)
-					for day in mini(_wall, s.town_walls[_town].days):
+					for day in mini(_wall, TownWall.find(s, _town).days):
 						TownWall.edit_of(s, _town).work(s.absolute_day()))
 			var v3: Map3DView = _root.current_screen.map3d_view()
 			if v3 != null:

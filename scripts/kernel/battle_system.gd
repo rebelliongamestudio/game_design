@@ -62,7 +62,7 @@ static func place_of(state: GameState, id: int) -> Dictionary:
 	if battle != null:
 		return {} if battle.spot == null else {"town": battle.town,
 			"place_x_m": battle.spot.place_x_m, "place_y_m": battle.spot.place_y_m}
-	var record: BattleRecord = state.battle_records.get(str(Battle.canonical(state, id)))
+	var record := BattleRecord.find(state, Battle.canonical(state, id))
 	if record == null or record.place_x_m == null:
 		return {}
 	return {"town": record.town, "place_x_m": int(record.place_x_m), "place_y_m": int(record.place_y_m)}

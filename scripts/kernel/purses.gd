@@ -41,7 +41,7 @@ static func __count(state: GameState, metric: String, delta: float, reason: Vari
 ## The crown's gold less what its battle orders have set aside.
 static func available_gold(state: GameState) -> int:
 	var gold := int(state.metrics.get("treasury", 0))
-	for order: BattleOrder in state.battle_orders.values():
+	for order in state.battle_orders:
 		gold -= order.reserved_gold
 	return gold
 

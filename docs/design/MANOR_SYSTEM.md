@@ -33,11 +33,11 @@ once, at the manor (invariant 11).
   its record in `GameState.houses` (`HouseContract`, `ECONOMY_SYSTEM.md`
   §4). A manor's owner is a family-name string, and
   "the crown" is the player's family (`MapManors.crown`: the `you`
-  character's family name, else `GameState.player_setup.family_name`).
+  character's family name, else `GameState.family_name`).
 - **Default owner** of an unmoved manor = the house of its province
   (`MapManors.house_name_of`: the `house_bindings.csv` family, else a house
   named after the seat). When that house is the royal house under the name it
-  had before character creation renamed it (`player_setup.house_was`), the
+  had before character creation renamed it (`GameState.house_was`), the
   manor is the crown's. So the pack needs no ownership column: every manor
   starts with its province's house, exactly as province ownership starts
   from the pack.
@@ -60,7 +60,7 @@ once, at the manor (invariant 11).
 - **A house wears its seat's arms** (2026-09-15): `HouseArms`
   resolves a family to its first province by `province_id` and that
   province's capital town's generated arms; the crown through
-  `player_setup.house_was`. A pack with no arms of its own borrows installed
+  `GameState.house_was`. A pack with no arms of its own borrows installed
   arms from other packs, or pins them in an optional
   `data/maps/<id>/arms_bindings.csv` (2026-09-18). The manor card and
   each Manor Master row wear the holding house's arms.

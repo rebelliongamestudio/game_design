@@ -213,14 +213,15 @@ func test_completed_frozen_day_migrates_at_its_first_empty_boundary() -> void:
 func test_custody_proposal_and_release_still_resolve_original_cohort() -> void:
 	var realm: String = state.army_roster[original].kingdom_code
 	var batch := PrisonerBatch.taken("before", state.military_cohorts["common"], realm, original, 77, 0, 0, "taken")
-	state.prisoner_batches = {batch.id: batch}
-	state.prisoner_proposals["old"] = PrisonerProposal.new()
-	state.prisoner_proposals["old"].frozen.batches[batch.id] = batch.clone()
-	var batches := StateRecord.save_table(state.prisoner_batches)
-	var proposals := StateRecord.save_table(state.prisoner_proposals)
+	state.prisoner_batches = [batch] as Array[PrisonerBatch]
+	state.prisoner_proposals.append(PrisonerProposal.new())
+	state.prisoner_proposals[0].request.id = "old"
+	PrisonerProposal.find(state, "old").frozen.batches[batch.id] = batch.clone()
+	var batches := StateRecord.save_list(state.prisoner_batches)
+	var proposals := StateRecord.save_list(state.prisoner_proposals)
 	assert_eq(_reconcile().status, Progress.COMPLETE)
-	assert_eq(StateRecord.save_table(state.prisoner_batches), batches)
-	assert_eq(StateRecord.save_table(state.prisoner_proposals), proposals)
+	assert_eq(StateRecord.save_list(state.prisoner_batches), batches)
+	assert_eq(StateRecord.save_list(state.prisoner_proposals), proposals)
 	var all := PrisonerBatch.Selection.new()
 	all.batch_id = batch.id
 	all.count = 77
@@ -263,7 +264,7 @@ func test_paid_legacy_assembly_completes_once_after_json_and_split() -> void:
 		"noble_permille": 0, "source_province": origin, "source_population_field": "rural_population",
 		"assembly_town": town, "commander_id": state.military_rosters[original].commander_id})
 	assert_eq(RecruitmentSystem.recruit(repo, state, request).error, Msg.ok())
-	var gold := state.recruitment_projects["legacy-paid"].quote.gold
+	var gold := RecruitmentProject.find(state, "legacy-paid").quote.gold
 	repo.balance.army_living_cap_men = 1000
 	MilitaryMigration.edit_of(state).organization_pending = true
 	var chest: float = state.metrics.treasury
@@ -276,8 +277,8 @@ func test_paid_legacy_assembly_completes_once_after_json_and_split() -> void:
 	RecruitmentSystem.step_day(repo, state)
 	state.day += 1
 	RecruitmentSystem.step_day(repo, state)
-	assert_eq(state.recruitment_projects["legacy-paid"].status, "complete", str(state.recruitment_projects["legacy-paid"].pause_reason))
-	assert_eq(state.recruitment_projects["legacy-paid"].payment.delta, float(-gold))
+	assert_eq(RecruitmentProject.find(state, "legacy-paid").status, "complete", str(RecruitmentProject.find(state, "legacy-paid").pause_reason))
+	assert_eq(RecruitmentProject.find(state, "legacy-paid").payment.delta, float(-gold))
 	assert_eq(Roster.living(state, children[0]), 600)
 	assert_eq(Roster.living(state, children[1]), 600)
 	assert_eq(int(state.army_roster[children[0]].cavalry) + int(state.army_roster[children[1]].cavalry), 600)

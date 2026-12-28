@@ -142,12 +142,12 @@ static func __say_spy(card: FactCard, repo: DataRepository, state: GameState, at
 ## realm's, what a wall needs to be held and the order for one with its price and its days.
 static func __say_wall(card: FactCard.Land, repo: DataRepository, state: GameState) -> void:
 	var town := card.code
-	var wall := TownWalls.in_building(state, town)
-	if wall != null:
+	var wall := TownWall.find(state, town)
+	if wall != null and not wall.stands():
 		card.say("wall", Msg.make("card.wall.rests" if Siege.at_town(state, town) != null else "card.wall.in_building",
 			{"days": wall.days_left()}))
-	elif state.town_walls.has(town):
-		card.say("wall", Msg.make("card.wall.stands", {"date": Calendar.date_of_day(state.town_walls[town].built)}))
+	elif wall != null:
+		card.say("wall", Msg.make("card.wall.stands", {"date": Calendar.date_of_day(wall.built)}))
 	elif not TownWalls.is_fortified(repo, state, town) and MapOwnership.town_holder(repo, state, town) == repo.resolve_realm("player_realm"):
 		card.say("wall", Msg.make("card.wall.none"))
 		var terms := {"gold": Msg.grouped(TownWalls.price(repo, state)), "days": TownWalls.days_of_work(repo, state)}
