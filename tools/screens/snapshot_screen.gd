@@ -48,8 +48,19 @@ const SCENES := {
 ## --battle-raise ARM first raises a unit of that arm through the recruitment order
 ## (BattleStage.raise; its code ends in the --battle-arm suffix) and --battle-foe SUFFIX
 ## picks the foe by its own suffix (an arm no realm fields fights their foot).
+## --battle-men OURS,THEIRS (with --battle-arm): so many fit men in each of the two units staged.
+## --tactic NAME clicks that choice in the tactics window for real, --tactic-point NAME then rests the pointer
+## on another; --tactic-go clicks "To battle" after them. --shot-on tactic|battle|result is the moment the
+## choice is made, the battle is sent off, the result opens.
 const BattleStage := preload("res://tools/screens/battle_stage.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
+const Drawn := preload("res://tests/fixtures/battle_drawn_up.gd")
+var _battle_men := PackedStringArray()
+var _tactic := ""
+var _tactic_point := ""
+var _tactic_go := false
+var _tactic_step := 0       # 0 nothing yet, 1 chosen, 2 pointed at, 3 sent off, 4 the result has opened
+var _tactic_next := 0       # the frame of the next step
 var _battle_case := ""
 var _battle_arm := ""
 var _battle_raise := ""
@@ -494,6 +505,12 @@ func _ready() -> void:
 			_out = args[i + 1]
 		elif args[i] == "--battle-case":
 			_battle_case = args[i + 1]
+		elif args[i] == "--battle-men":
+			_battle_men = args[i + 1].split(",")
+		elif args[i] == "--tactic":
+			_tactic = args[i + 1]
+		elif args[i] == "--tactic-point":
+			_tactic_point = args[i + 1]
 		elif args[i] == "--battle-arm":
 			_battle_arm = args[i + 1]
 		elif args[i] == "--battle-raise":
@@ -790,6 +807,7 @@ func _ready() -> void:
 			if wh.size() == 2:
 				_res = Vector2i(int(wh[0]), int(wh[1]))
 		i += 1
+	_tactic_go = args.has("--tactic-go")
 	_war_room = args.has("--war-room")
 	_war_commit = args.has("--war-commit")
 	_war_box = args.has("--war-box") or args.has("--war-box-hold")
@@ -1303,6 +1321,8 @@ func _process(_delta: float) -> void:
 			_answer_rite(step)
 		elif _duel_fate != "" and not _duel_sent and _click_parley("champion_*"):
 			_duel_sent = true
+	if _tactic != "" and _root != null and _frames >= _tactic_next:
+		_tactics_step()
 	if _root != null and _pause_menu and _frames == 20:
 		_root.toggle_pause_menu()
 	if _root != null and _frames == _title_click_frame and _root.current_screen is MainMenu \
@@ -2633,6 +2653,12 @@ func _stage_battle_encounter() -> void:
 	var militia := _battle_case in ["militia", "militia_fight"]  # the siege that raises a town militia, framed on it
 	var own := BattleStage.stage_militia(session, _battle_case == "militia_fight") if militia else BattleStage.stage(session, _battle_arm, _battle_foe, _battle_skip, _battle_apart)
 	_battle_own = own
+	if own != "" and _battle_men.size() == 2:
+		session.fixture(func(st: GameState) -> void:
+			var fight := Battle.of(st, own)
+			var foe := String(fight.side("def" if own in fight.att.units else "att").units[0])
+			for of_unit: Array in [[own, int(_battle_men[0])], [foe, int(_battle_men[1])]]:
+				Drawn.set_arm(session.kernel.data, st, of_unit[0], "infantry", of_unit[1]))
 	# the staged unit was put on its ground, it did not march there: its piece is built anew, or its
 	# figures (and its commander with them) would walk in from its camp for the whole stand-off
 	var staged: Map3DLayerUnits = _root.current_screen.map3d_view()._units \
@@ -2648,6 +2674,46 @@ func _stage_battle_encounter() -> void:
 			var march := Units.record(session.kernel.state, own)
 			_at3d = MapCoords.metres_to_pack(session.kernel.data, Vector2i((Vector2(march.at()) + Vector2(march.dest_x_m, march.dest_y_m)) * 0.5))
 		_battle_frame = true
+
+
+## The next real click or move in the tactics window (--tactic, --tactic-point, --tactic-go), or the parley
+## before it passed over.
+func _tactics_step() -> void:
+	var panel := _root.find_child("BattleTacticsPanel", true, false) as BattleTacticsPanel
+	var result := _root.battles.report_panel
+	if _tactic_step == 3 and result != null and result.visible:
+		_tactic_step = 4
+		_moment("result")
+	if panel == null or not panel.visible:
+		if _tactic_step == 0 and String(session.kernel.query(&"pending_decision").get("kind", "")) == BattleParley.KIND:
+			var asked: Dictionary = session.kernel.query(&"pending_decision")
+			session.run(&"resolve_battle_decision", [String(asked["token"]), String(asked["choices"][-1])])
+			_start_clock()
+		return
+	_tactic_next = _frames + 20
+	if _tactic_step == 0:
+		_real_click_on(panel, _tactic)
+		_tactic_step = 1
+		if _tactic_point == "":
+			_moment("tactic")
+	elif _tactic_step == 1 and _tactic_point != "":
+		var at := panel.find_child(_tactic_point, true, false) as Control
+		_real_move(at, at.size * 0.5)
+		_tactic_step = 2
+		_moment("tactic")
+	elif _tactic_step < 3 and _tactic_go:
+		_real_click_on(panel, "ToBattle")
+		_tactic_step = 3
+		_moment("battle")
+
+
+func _real_click_on(panel: Control, button: String) -> void:
+	var b := panel.find_child(button, true, false) as Control
+	if b == null:
+		push_error("no button %s in %s" % [button, panel.name])
+		return
+	_real_click(b, b.size * 0.5)
+	print("clicked %s at frame %d" % [button, _frames])
 
 
 ## The envoys' answer (--envoys, else no terms) by a real click, and when its result is read.
