@@ -22,6 +22,10 @@ func asks_for_seat() -> bool:
 	return "crown_holds=seat" in requires
 
 
+func asks_for_chief_towns() -> bool:
+	return "crown_holds=chief_towns" in requires
+
+
 static func of(line: CsvLine) -> RevoltEnd:
 	var out := RevoltEnd.new()
 	out.end_code = line.text("end_code")

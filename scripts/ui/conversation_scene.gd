@@ -27,6 +27,8 @@ signal audience_requested(id: String)
 ## The answer just given sends the player to a manor on the map (an event's
 ## `show_manor` op): emitted right after `finished`.
 signal manor_requested(cell: int)
+## The answer just given sends the player to one, once he has read what came of it.
+signal manor_promised
 
 var _beats: Array[ConversationBeats.Beat] = []
 var _index := -1
@@ -1167,7 +1169,7 @@ func _advance() -> void:
 			_advance()
 			return
 	if b is ConversationBeats.OfMinister:   # an offer may have stopped holding while it waited
-		b = ConversationBeats.as_it_stands(b, session.kernel.current_report, session.kernel.state, session.kernel.data)
+		b = ConversationBeats.as_it_stands(b, session.kernel.current_report, session.kernel.state, session.kernel.data, session.advice_taken_today())
 		if b == null:
 			_advance()
 			return
@@ -1447,6 +1449,7 @@ func _on_quick_reply(sug: Dictionary) -> void:
 		_say("herald", outcome.error)
 		__drop_stale_offers()
 		return
+	session.note_advice_taken(sug["request"])
 	for child in _replies_box.get_children():
 		child.queue_free()
 	await _react(since)
@@ -1496,6 +1499,7 @@ func _resolve_event(out: OrderOutcome.OfEvent, since: int) -> void:
 		var deed := effect as Effect.Deed
 		if deed != null and deed.kind == "show_manor":
 			_manor_to_show = deed.manor
+			manor_promised.emit()
 	# A war beat the answer opened is the same council's next matter.
 	var next := session.kernel.state.pending_event
 	if next != null:

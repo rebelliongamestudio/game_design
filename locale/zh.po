@@ -1567,6 +1567,33 @@ msgstr "存粮可支撑"
 msgid "card.field.supply_lines"
 msgstr "补给线"
 
+msgid "card.field.taken_brings"
+msgstr "收入"
+
+msgid "card.field.taken_by"
+msgstr "攻占者"
+
+msgid "card.field.taken_from"
+msgstr "原属"
+
+msgid "card.field.taken_garrison"
+msgstr "驻军"
+
+msgid "card.field.taken_kept"
+msgstr "守住条件"
+
+msgid "card.field.taken_since"
+msgstr "攻占于"
+
+msgid "card.field.taken_stores"
+msgstr "存粮"
+
+msgid "card.field.taken_walls"
+msgstr "城防"
+
+msgid "card.field.taken_war"
+msgstr "战局"
+
 msgid "card.field.tax"
 msgstr "税收"
 
@@ -1943,6 +1970,40 @@ msgstr[0] "货车 {n} 天后到"
 msgid "card.supply.riding_tip"
 msgid_plural "card.supply.riding_tip"
 msgstr[0] "来自{town}的首批货车 {n} 天后抵达"
+
+msgid "card.taken.brings_them"
+msgstr "被占期间，王室分文不得"
+
+msgid "card.taken.brings_us"
+msgstr "暂无：所在省份仍属对方"
+
+msgid "card.taken.garrison"
+msgid_plural "card.taken.garrison"
+msgstr[0] "{n} 支部队，能作战的 {men} 人"
+
+msgid "card.taken.kept"
+msgstr "城中始终留有一支能作战的我方部队"
+
+msgid "card.taken.since"
+msgstr "{date}（第 {day} 天）"
+
+msgid "card.taken.stores"
+msgstr "没有我方存货，驻军全靠补给线"
+
+msgid "card.taken.walls.citadel"
+msgstr "堡垒，由我军把守"
+
+msgid "card.taken.walls.town"
+msgstr "没有城墙"
+
+msgid "card.taken.walls.walls"
+msgstr "城墙尚在，由我军把守"
+
+msgid "card.taken.wins"
+msgstr "守满 {days_as_days}，这场战争就赢了"
+
+msgid "card.taken.wins_with_others"
+msgstr "起兵各省的主城全部守满 {days_as_days}，这场战争就赢了；这里是其中一座"
 
 msgid "card.terrain_coast"
 msgstr "{terrain} · 海岸"
@@ -4437,7 +4498,7 @@ msgid "council.template.lesson_faction_split.any.0.text"
 msgstr "他们少了一个人，那人带来的势力也跟着没了。他们的首领知道是谁出的钱，会记在你账上。"
 
 msgid "council.template.lesson_goods_buy.any.0.text"
-msgstr "经纪会在价钱上再加一份自己的，所以买货填仓是贵办法，留到没有别的法子的月份再用。"
+msgstr "贵就贵在经纪自己的那一份。仓里还缺的，靠收成、靠粮食政策来补，都比买划算。"
 
 msgid "council.template.lesson_goods_sell.any.0.text"
 msgstr "经纪手里压的货越多，出价越低，等他卖掉一些，价钱又会回来。每个月卖一点，比一次卖一大批划算。"
@@ -4605,10 +4666,10 @@ msgid "council.template.pitch_build_road.any.0.text"
 msgstr "道路假以时日自会回本。{tradeoff}"
 
 msgid "council.template.pitch_buy_grain.any.0.text"
-msgstr "外头有粮可买，只要出得起钱。{tradeoff}"
+msgstr "外头有粮可买，只是这法子贵：经纪要在价钱上再加一份自己的。{tradeoff}"
 
 msgid "council.template.pitch_buy_grain_bond.any.0.text"
-msgstr "陛下，外头有粮可买，可花的是约定要的金子。{tradeoff}"
+msgstr "陛下，外头有粮可买，只是这法子贵，花的又是约定要的金子。{tradeoff}"
 
 msgid "council.template.pitch_charter_guilds.any.0.text"
 msgstr "行会想要一张特许状。给他们吧。{tradeoff}"
@@ -4713,7 +4774,7 @@ msgid "council.template.promise_kept.any.0.text"
 msgstr "你信守了诺言。宫廷看在眼里。"
 
 msgid "council.template.reply_build_granary.any.0.text"
-msgstr "建粮仓吧。今天我们动工，明天王国才有饭吃。"
+msgstr "建粮仓吧。能添一点是一点。"
 
 msgid "council.template.reply_build_road.any.0.text"
 msgstr "修路吧。贸易必须流通。"
@@ -6507,6 +6568,9 @@ msgstr "战争储备"
 
 msgid "data.card_section.supply.label"
 msgstr "补给"
+
+msgid "data.card_section.taken.label"
+msgstr "武力占领"
 
 msgid "data.card_section.town.label"
 msgstr "城镇"
@@ -19258,6 +19322,21 @@ msgstr "王国"
 msgid "ideology.axis.tax_incidence"
 msgstr "税负归属"
 
+msgid "ideology.quarrel.centralism"
+msgstr "王室的权力该管到哪里"
+
+msgid "ideology.quarrel.expansionism"
+msgstr "边境该不该往外推"
+
+msgid "ideology.quarrel.militarism"
+msgstr "军队该占多大的分量"
+
+msgid "ideology.quarrel.orthodoxy"
+msgstr "信仰该守得多严"
+
+msgid "ideology.quarrel.tax_incidence"
+msgstr "这笔账该由谁来付"
+
 msgid "intel.about"
 msgstr "≈ {figure}"
 
@@ -21093,7 +21172,7 @@ msgid "letter.text.beside_still"
 msgstr "{items}。他们有事在身，走不开，今日就可能遭叛军攻击。"
 
 msgid "letter.text.debate_axis"
-msgstr "{axis}"
+msgstr "{axis_as_quarrel}"
 
 msgid "letter.text.faction_lays_aside"
 msgstr "扣留 {percent}% 的税，在自家各省搁置你的法令，应召出兵也十分迟缓"
@@ -21262,6 +21341,9 @@ msgstr "断粮：{who}"
 
 msgid "letter.title.supply_month"
 msgstr "元帅的补给报告 — 第 {year} 年{Season} {month}"
+
+msgid "letter.title.town_lost"
+msgstr "{town}失守"
 
 msgid "letter.title.wall_stands"
 msgstr "{town}的城墙建成了"
@@ -21778,6 +21860,12 @@ msgstr "民兵"
 
 msgid "map.within"
 msgstr "{outer}，{inner}"
+
+msgid "map.within_ours"
+msgstr "{outer}，{inner}。已由我军攻占。"
+
+msgid "map.within_theirs"
+msgstr "{outer}，{inner}。已落入敌手。"
 
 msgid "model.text"
 msgstr "{text}"
@@ -23496,6 +23584,12 @@ msgstr "粮仓进 {goods} 民用物资；照现在的样子，到约定到期时
 msgid "order.tradeoff.charter_guilds"
 msgstr "百工逐月兴旺；行会会盯着总管的账。"
 
+msgid "order.tradeoff.dear_grain"
+msgstr "粮仓进 {goods} 民用物资。{what}"
+
+msgid "order.tradeoff.dear_grain_bond"
+msgstr "粮仓进 {goods} 民用物资。{what}到约定到期时国库只剩 {purse} 金，而约定要的是 {line}。"
+
 msgid "order.tradeoff.ease_tax"
 msgstr "损失收入；安抚村庄最快。"
 
@@ -23522,6 +23616,9 @@ msgstr "从你自己的仓里拨 {goods} 金的货给村子。{what}"
 
 msgid "order.tradeoff.grain_ration"
 msgstr "存粮能撑过冬天；村庄会有怨言。"
+
+msgid "order.tradeoff.granary_once"
+msgstr "粮仓落成时带来 {goods} 民用物资，只此一次，往后不再添。"
 
 msgid "order.tradeoff.harsh_justice"
 msgstr "以恐惧换秩序；代价是民心。"
@@ -23570,6 +23667,15 @@ msgstr "国库进 {gold} 金；卖掉的粮，荒年就没有了。{why}"
 
 msgid "order.tradeoff.sell_own_goods"
 msgstr "国库进 {gold} 金；卖掉的货，就不能用来在你的庄园建造。{why}"
+
+msgid "order.tradeoff.stores_enough"
+msgstr "这就够上要用的 {stores_line} 了。"
+
+msgid "order.tradeoff.stores_short"
+msgstr "离够用的 {stores_line} 还差 {short}。"
+
+msgid "order.tradeoff.stores_short_bond"
+msgstr "照现在的样子，离约定要的 {stores_line} 还差 {short}。"
 
 msgid "order.tradeoff.tithe_church"
 msgstr "银子来得快；Odo 神父可不会感谢你。"
@@ -26493,22 +26599,22 @@ msgstr "议会决议"
 msgid "ui.scene.war_room.war_deploy_scroll.scrollbutton.tooltip_text"
 msgstr "议会决议"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.docktitle.text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.docktitle.text"
 msgstr "军团"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.taskorders.taskbuttons.canceltask.text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.taskorders.taskbuttons.canceltask.text"
 msgstr "取消任务"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.taskorders.taskbuttons.sendtask.text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.taskorders.taskbuttons.sendtask.text"
 msgstr "下达任务"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.taskorders.taskheader.text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.taskorders.taskheader.text"
 msgstr "战斗任务"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.taskorders.taskpicks.target.tooltip_text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.taskorders.taskpicks.target.tooltip_text"
 msgstr "针对"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.taskorders.taskpicks.task.tooltip_text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.taskorders.taskpicks.task.tooltip_text"
 msgstr "任务"
 
 msgid "ui.scene.war_room.war_folio.docket.dockbook.tooltip_text"
