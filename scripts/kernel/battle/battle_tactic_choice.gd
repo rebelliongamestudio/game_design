@@ -12,6 +12,9 @@ const KIND := "tactics"
 ## unit of the crown that has a choice: "<unit>=<tactic>", joined by commas; of a small force it is one of
 ## SmallForce.CHOICES.
 const AS_PICKED := "commanders"
+## Before either answer: the tactics stand so, and the rest of the battle is the commander's
+## (Battle.Conduct.left_to_commander).
+const LEAVE := "leave:"
 
 
 ## The answer as taken, with the `events` it leaves the day: what a small force's choice did at once.
@@ -66,8 +69,9 @@ static func choose(repo: DataRepository, state: GameState, token: String, choice
 	var named := {}
 	for code: String in mine:
 		named[code] = pick(repo, state, battle, code)
-	if choice != AS_PICKED:
-		for part: String in choice.split(",", false):
+	var tactics := choice.trim_prefix(LEAVE)
+	if tactics != AS_PICKED:
+		for part: String in tactics.split(",", false):
 			var code := part.get_slice("=", 0)
 			var tactic := part.get_slice("=", 1)
 			if not code in mine:
@@ -80,17 +84,21 @@ static func choose(repo: DataRepository, state: GameState, token: String, choice
 			named[code] = tactic
 	for code: String in mine:
 		battle.conduct.tactics[code] = named[code]
+	battle.conduct.left_to_commander = choice.begins_with(LEAVE)
 	return Reply.new()
 
 
-## The one answer of a small force: AS_PICKED or one of its four, taken for all its units.
+## The one answer of a small force: AS_PICKED or one of its four, LEAVE before either; taken for all its units.
 static func __choose_for_force(repo: DataRepository, state: GameState, battle: Battle, choice: String) -> Reply:
-	var chosen := SmallForce.pick(repo, state, battle) if choice == AS_PICKED else choice
+	var chosen := choice.trim_prefix(LEAVE)
+	if chosen == AS_PICKED:
+		chosen = SmallForce.pick(repo, state, battle)
 	var offered := SmallForce.options(repo, state, battle).filter(func(row: DecisionView.TacticOption) -> bool: return row.tactic == chosen)
 	if offered.is_empty():
 		return Reply.new(DecisionReply.INVALID, Msg.make("battle.tactic.refused.force_small", {"men": int(repo.bal("small_force_men"))}))
 	if not Msg.is_ok(offered[0].reason):
 		return Reply.new(DecisionReply.INVALID, offered[0].reason)
+	battle.conduct.left_to_commander = choice.begins_with(LEAVE)   # before a break-out writes the battle's record
 	var out := Reply.new()
 	out.events = SmallForceFate.take(repo, state, battle, chosen)
 	return out

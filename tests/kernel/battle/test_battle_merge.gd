@@ -203,6 +203,19 @@ func test_the_lines_of_a_merged_battle_are_closed_if_either_were() -> void:
 	assert_eq(int(f.state.battles[0].ground.joined_day), 36)
 
 
+## The clock stopped for one of the two, or the player keeps one in hand: so it is for the whole.
+func test_a_merged_battle_is_quiet_or_left_only_if_both_were() -> void:
+	for other: bool in [false, true]:
+		var f := _fixture()
+		for conduct: Battle.Conduct in [f.b1.conduct, f.b2.conduct]:
+			conduct.quiet = other or conduct == f.b2.conduct
+			conduct.left_to_commander = conduct.quiet
+		BattleMerge.day(f.repo, f.state)
+		assert_eq(f.state.battles.size(), 1)
+		assert_eq(f.state.battles[0].conduct.quiet, other)
+		assert_eq(f.state.battles[0].conduct.left_to_commander, other)
+
+
 func test_a_decided_battle_does_not_merge() -> void:
 	for which: String in ["b1", "b2"]:
 		var f := _fixture()

@@ -2,7 +2,8 @@ class_name BattleTacticsPanel
 extends Control
 ## The stand-off's choice of tactics: it stands at the left edge of the map and leaves the field in
 ## view. A row for each regiment of the crown with its arm's tactics as pictures, each starting with
-## its commander's own pick, so "To battle" is one click. The tactic pointed at is told below, and why
+## its commander's own pick, so "To battle" is one click; "Leave the rest to the commander" is too, and
+## nothing later in this battle asks the player. The tactic pointed at is told below, and why
 ## it cannot be taken; the map lays its places on the ground and walks the men into a chosen one. It
 ## asks and shows; the kernel decides.
 ## A small force (SmallForce) has one row for all its men above those of its regiments, its four choices
@@ -31,6 +32,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	%ToBattle.pressed.connect(func() -> void: decision_selected.emit(__token, answer()))
+	%Leave.pressed.connect(func() -> void: decision_selected.emit(__token, BattleTacticChoice.LEAVE + answer()))
 	%AllAttack.pressed.connect(set_all.bind("attack"))
 	%AllHold.pressed.connect(set_all.bind("hold"))
 	for box: Control in [%Window, %Rows]:   # lines wrap only once laid out: fitted again when they have settled

@@ -136,6 +136,28 @@ func test_as_picked_is_the_commanders_own_choice() -> void:
 
 
 ## Guns alone have no tactic of their own, and are asked all the same.
+## "Leave the rest to the commander" goes with any of the four and with his own pick; a break-out ends the
+## battle in the answer, and its result waits as a letter all the same.
+func test_the_rest_may_be_left_to_the_commander() -> void:
+	for row: Array in [[200, SmallForce.HARRY], [200, BattleTacticChoice.AS_PICKED], [400, SmallForce.LAST_STAND], [400, SmallForce.BREAK_OUT]]:
+		for left: bool in [false, true]:
+			var f := _field(150, row[0])
+			var decision := _asked(f)
+			var id: int = decision["battle_id"]
+			Battle.edit_of(f.state, id).conduct.quiet = false
+			var reply := __answer(f, decision, (BattleTacticChoice.LEAVE if left else "") + String(row[1]))
+			assert_eq(reply.status, "accepted", str(row))
+			if row[1] == SmallForce.BREAK_OUT:
+				assert_null(Battle.by_id(f.state, id))
+				assert_eq(BattleRecord.find(f.state, id).quiet, left, "its result opens unless it was left to him")
+			else:
+				assert_eq(Battle.by_id(f.state, id).conduct.left_to_commander, left)
+	var g := _field(150, 200)
+	var asked := _asked(g)
+	assert_eq(__answer(g, asked, BattleTacticChoice.LEAVE + SmallForce.BREAK_OUT).status, "invalid")
+	assert_false(Battle.by_id(g.state, asked["battle_id"]).conduct.left_to_commander, "a refused answer leaves nothing")
+
+
 func test_a_force_of_guns_alone_is_asked() -> void:
 	var f := Drawn.field(SuiteData.with_standoff(SuiteData.repo()), 9471, ["artillery"], ["infantry"], 60)
 	for day: int in 4:

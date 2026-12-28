@@ -1,8 +1,8 @@
 class_name ShellReports
 extends RefCounted
 ## The letters waiting to open: those that open themselves (MissiveBoard.opens_itself) and the end of a battle
-## that was fought stop the clock and open, one at a time in id order, the first in the
-## shell's report dialog, the last as the battle's result; every other letter
+## that was fought, but for a quiet one (BattleRecord.quiet), stop the clock and open, one at a time in id
+## order, the first in the shell's report dialog, the last as the battle's result; every other letter
 ## flies an envelope to the MISSIVE tab. GameShell
 ## makes one (`reports`) and reaches its dialog, tab and news bar through `host`.
 
@@ -27,14 +27,14 @@ func __one_stands() -> bool:
 	return host.report_popup().visible or host.battles.result_of_the_day_stands()
 
 
-## The battle whose end letter `m` tells; -1 for any other letter. The letter of a field left on the
-## envoys' terms is a letter like the rest, and so is a report that a rider of an older save brings:
-## its result opens from it. Nobody fought over the first, and the parley window told its end.
+## The battle whose end letter `m` tells and which opens by itself; -1 for any other letter. The letter of a
+## quiet battle, or of a field left on the envoys' terms, is a letter like the rest, and so is a report that a
+## rider of an older save brings: its result opens from it.
 static func __fought_end(m: Missive) -> int:
 	if m.kind != "battle" or m.battle == null:
 		return -1
 	var details := m.battle.details
-	if details == null or details.outcome.why in BattleEnvoys.ENDS.values():
+	if details == null or details.quiet or details.outcome.why in BattleEnvoys.ENDS.values():
 		return -1
 	return m.battle.battle_id
 

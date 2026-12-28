@@ -176,3 +176,10 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Command"
 text = "To battle"
+
+[node name="Leave" type="Button" parent="Window/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "These tactics stand. He decides what comes up later in this battle, and its report comes as a letter."
+theme_type_variation = &"CardCommandSmall"
+text = "Leave the rest to the commander"

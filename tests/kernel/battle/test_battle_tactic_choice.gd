@@ -78,6 +78,26 @@ func test_a_choice_left_as_picked_is_the_commanders() -> void:
 	assert_false(f.battle.conduct.tactics.has(f.att[2]), "guns have none")
 
 
+## The tactics he set stand, and the rest is the commander's; the result of such a battle stays a letter.
+func test_the_rest_of_the_battle_may_be_left_to_the_commander() -> void:
+	for said: String in ["%s=turtle", BattleTacticChoice.AS_PICKED]:
+		for left: bool in [false, true]:
+			var f := _field(["infantry"], ["cavalry"])
+			var answer: String = said % f.att[0] if "%s" in said else said
+			assert_eq(_choose(f, (BattleTacticChoice.LEAVE if left else "") + answer).status, "accepted", answer)
+			assert_eq(f.battle.conduct.left_to_commander, left)
+			if said != BattleTacticChoice.AS_PICKED:
+				assert_eq(BattleTacticUse.of(f.battle, f.att[0]), "turtle")
+			for side: String in Battle.SIDES:
+				for code: String in f.battle.side(side).units:
+					BattleReport.enroll(f.state, f.battle, code, side)
+			var record := BattleReport.snapshot(f.repo, f.state, Drawn.ID)
+			assert_eq(BattleReport.for_realm(f.repo, record, String(f.repo.resolve_realm("player_realm"))).quiet, left)
+	var g := _field(["infantry"], ["cavalry"])
+	assert_eq(_choose(g, BattleTacticChoice.LEAVE + "%s=charge" % g.att[0]).status, "invalid")
+	assert_false(g.battle.conduct.left_to_commander, "a refused answer leaves nothing")
+
+
 func test_the_king_is_never_told_the_foes_tactic() -> void:
 	var f := _field(["infantry"], ["cavalry"])
 	var decision: Dictionary = _offer(f).decision

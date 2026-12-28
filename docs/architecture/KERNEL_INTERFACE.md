@@ -1,8 +1,8 @@
 # Kernel interface
 
-How code outside `scripts/kernel/` uses the simulation, and the rules kernel code
-follows when it changes the state. Read this before calling the kernel from a screen,
-a tool or a test. For how the kernel is built inside, read `KERNEL_INTERNALS.md`.
+How code outside `scripts/kernel/` uses the simulation, and what kernel code owes when it
+changes the state (section 7). Read this before calling the kernel from a screen, a tool or a
+test. How the kernel is built inside: `KERNEL_INTERNALS.md`.
 
 The **kernel** is the module that simulates every event and every calculation: the
 folder `scripts/kernel/`, entered through the class `Kernel`.
@@ -82,7 +82,7 @@ The `kind` is the name; `args` the parameters in order. Replies:
 | | `restart()` | — ; drops the reign |
 | Day | `advance_day(parts := 0)` | a `DayReply`: the day's news, `ticked` on a month's last, its `status` (`Progress`); with `parts` > 0, `RUNNING` until the day's last part (section 5) |
 | | `next_tick()` | `TickReport`, or `null` when a decision blocks the month |
-| | `resolve_battle_decision(token, choice)` | a `DecisionReply`: `ACCEPTED`, `DUPLICATE`, `STALE`, `INVALID` (its `error` says why) or `FAILED`, and the decision's `kind`; for a parley a `BattleParley.Reply`, whose `talk` says how the envoys' step ended (`BattleEnvoysView.result` puts it in messages), because the battle it ends is no longer in `battle_view`, and whose `rite` is what the king did (`BattleKingsRite.perform`), `{}` for nothing |
+| | `resolve_battle_decision(token, choice)` | a `DecisionReply`: `ACCEPTED`, `DUPLICATE`, `STALE`, `INVALID` (its `error` says why) or `FAILED`, and the decision's `kind`; for a parley a `BattleParley.Reply`, whose `talk` says how the envoys' step ended (`BattleEnvoysView.result` puts it in messages), because the battle it ends is no longer in `battle_view`, and whose `rite` is what the king did (`BattleKingsRite.perform`), `{}` for nothing; the answers to a choice of tactics are `BattleTacticChoice.choose`'s |
 | | `apply_event_choice(choice_id)` | an `OrderOutcome.OfEvent`: the event's `effects` (a `show_manor` deed names the manor the screen should open), the `drift` of opinions and the choice's authored `pose` (a `talk_poses.csv` code or `""`); `null` when no such choice waits |
 | Orders | `try_execute(req: ActionRequest)` | an `OrderOutcome`: what the order did, or refused with its reason; `validate` first, then `execute` |
 | | `form_army_group(codes)`, `disband_army_group(id)` | selection groups; bookkeeping, not orders |
@@ -99,6 +99,7 @@ The `kind` is the name; `args` the parameters in order. Replies:
 | | `dev_event(event_id)` | an `Answer`; the event stands before the crown whatever its month and trigger, one that waited opens again in its turn |
 | Chapter | `mark_card_seen(card_id)` | whether the player went on from the card (`ChapterCards`) for the first time |
 | Tests, tools | `fixture(edit: Callable)` | — ; `edit(state)` runs inside the step. `scripts/` never posts it |
+| | `adopt_state(state)` | — ; begins a reign on a state built elsewhere, as a load would. `scripts/` never posts it |
 | | `hold_day_before_month_end(day_ceiling)` | whether the day rolled back (`tools/map3d/bench.gd`) |
 
 What says whether something was done is an `Answer`: `is_ok()`, and `error`, the message why
@@ -107,7 +108,7 @@ not. One that brings something back is a small class that extends it, in its giv
 `status` and the `decision` it waits for.
 
 `Result.OK` is `0`: compare with `== Kernel.Result.OK`, never as a bool.
-`last_error_detail` is the kernel's reason, as data: a message, or a String from a source not moved yet (`docs/design/I18N.md` §9, step 22); `CampaignMessages` words it.
+`last_error_detail` is the kernel's reason, as data: a message, or a String that is itself data (`SaveLoad`'s code, a map id); `CampaignMessages` words it.
 
 ### 2.3 Queries
 
@@ -171,8 +172,7 @@ There is no global session. A view finds its own in the scene tree:
   it reads, as arguments.
 
 In `scripts/`, only `GameRoot` and `Session` make or provide a session; two sessions
-can run side by side, each on its own kernel (`tests/ui/test_session_lookup.gd`, which
-also checks that nothing names the old `Game` autoload).
+can run side by side, each on its own kernel (`tests/ui/test_session_lookup.gd`).
 
 ### 3.1 Sending and receiving
 
@@ -240,11 +240,10 @@ session.send(&"try_execute", [req], func(outcome: OrderOutcome) -> void: ...)
 `ActionSystem.validate(req, state) -> Dictionary` returns a message (`Msg`,
 `{key, params}`): `Msg.ok()` (key `""`) when the order is legal, else the refusal's key
 and its params. Test it with `Msg.is_ok(m)`; the screens word it with `Words.text`.
-`validate_place` is the same for a war-room pencil. Every field that carries the refusal
-on (`try_execute`'s `error`, `OrderPipeline`'s `rejected[].error`, `WarDrafts.review`'s
-`refusal`, a draft's `refused`, `WarFront.plant`'s `refused`, `MapObjects`' action
-`error`, the `reason` of a battle view's order) carries the message. How messages, keys and
+`validate_place` is the same for a war-room pencil. Whatever carries a refusal on (an
+`error`, a `refused`, a `reason`) carries this message. How messages, keys and
 translation tables work: `docs/design/I18N.md`.
+
 `ActionSystem.execute(req, state) -> OrderOutcome` returns what the order did: `ok`, or the
 `error` it was refused with; its `effects` in order, each an `Effect` with its `reason`; and
 the `drift` of opinions. `outcome.under("treasury")` answers what moved under one metric,
@@ -262,7 +261,7 @@ council feels about it, which drives opinion drift).
 |---|---|
 | Army | `ARMY_MARCH`, `ARMY_GARRISON`, `ARMY_STANCE`, `ARMY_SEAT`, `ARMY_RECRUIT`, `ARMY_TASK`, `ARMY_TASK_CANCEL`, `SIEGE_PLAN`, `SIEGE_ASSAULT`, `SIEGE_TERMS`, `LEVY_RAISE`, `MERCENARY_HIRE` (`company`), `MERCENARY_DISMISS` (no parameters) (`Companies`) |
 | Supply | `SUPPLY_POINT_SET`, `SUPPLY_TOWN_CHANGE`, `SUPPLY_POINT_CLEAR`, `SUPPLY_CARRY_SET`, `WORKSHOP_RATE` |
-| Battle | `BATTLE_ORDER`, `BATTLE_FORMATION`, `BATTLE_TASK`, `BATTLE_TASK_CANCEL` |
+| Battle | `BATTLE_ORDER`, `BATTLE_TASK`, `BATTLE_TASK_CANCEL` |
 | Prisoners | `PRISONER_PROPOSE`, `PRISONER_RESPOND`, `PRISONER_SETTLE` |
 | King | `KING_MOVE`, `KING_FOLLOW`, `KING_SAFE_DEPARTURE` |
 | Houses' men | `HOUSE_SUMMON` (`house`, optional `regiments`: rides by courier, answered on arrival by `HouseSummons`), `HOUSE_COUNTER` (`house`, `offer` = `gold`\|`manor`\|`forgive`, `gold` or `manor`: answered at once, once per short answer), `HOUSE_SEND_HOME` (`house`, optional `regiments`: they march home, `HouseLevies.send_home`), `CROWN_SEND_HOME` (no parameters: the crown's own that stand idle march home, `IdleRegiments.send_crown_home`) |
@@ -287,9 +286,8 @@ a kind leaves its list with the change that builds it (`test_unbuilt_orders.gd`)
 
 Orders that spend or reserve (recruitment, battle orders, battle and army tasks,
 prisoner actions) carry a request id. A repeated request returns the saved outcome
-and spends nothing; the same id with a different request is refused. The receipts
-live in the state (`military_events`, `battle_orders`, `unit_tasks`, `army_tasks`,
-`recruitment_projects`, `prisoner_events`).
+and spends nothing; the same id with a different request is refused. Where the receipts
+are kept: `KERNEL_INTERNALS.md` §5.
 
 ### 4.4 A typed order (the model)
 
@@ -367,93 +365,35 @@ A new `revision` says only that something changed. A view rebuilds when its key 
 when the revision moved: hashing the tables is the dearer part. The 3D map is fed the
 revision with the state (`MapScreen.feed_from`) and keeps its keys through
 `Map3DContext.per_revision`; a state with no kernel behind it (a test's, the title's
-preview) is fed none, and its keys are worked out on every read. For the typed tables:
+preview) is fed none, and its keys are worked out on every read.
 
-- `military_cohorts.hash()` sees every change: a stored cohort is replaced, never
-  edited in place.
-- `military_rosters` objects are edited in place: add `UnitRoster.revision`, which every
-  roster write bumps.
+A table of records needs `StateRecord.revision_of(table)` in the key (`revision_of_list` for
+a list): its own `hash()` sees only which records are in it, not that one was written. Only
+`military_cohorts.hash()` sees every change, because a stored cohort is replaced, never
+edited in place.
 
 ## 7. Changing the state from kernel code
 
-### 7.1 Every change has an owner and a reason
-
-- A table has owners; other systems call the owner's function. The owners of the
-  typed tables are enforced by source scans (section 7.3).
-- Every opinion change, land or manor move, world-ledger write and population change
-  carries a reason when it is made (invariant 4): `MapOwnership.set_owner(..., reason)`,
+- **A table has owners**; other systems call the owner's function.
+- **Every opinion change, land or manor move, world-ledger write and population change
+  carries its reason** when it is made (invariant 4): `MapOwnership.set_owner(..., reason)`,
   `WorldLedger.apply(repo, state, path, delta, reason, source)`,
   `Character.change_opinion(delta, reason, tick)`.
 
-### 7.2 All-or-nothing: `StateTx`
-
-```gdscript
-var tx := StateTx.begin(state)
-var work := tx.work                 # change this, never `state`
-if refused:
-	return refusal                  # not committed: rolled back when `tx` is freed
-tx.commit(["military_cohorts", "military_rosters", "metrics"])
-```
-
-- `work` copies every field except the journaled tables (`StateTx.JOURNALED`:
-  `military_cohorts`, `military_rosters`), which it shares with the live state.
-- `commit(fields)` writes back the copied fields named. A journaled table is already
-  live.
-- `rollback()`, or freeing an uncommitted transaction, undoes every journaled write.
-  In a loop, call `tx.rollback()` before `continue`: a loop local is freed only when it
-  is next assigned. `begin` raises a kernel error if another transaction is still open
-  on the same state.
-- A transaction may begin on another's `work`. Its commit hands the journal to the outer
-  transaction, which can still undo it.
-- A what-if that never commits takes `StateTx.trial(state)`, an independent copy.
-- Never copy a state through `from_dict(to_dict())` (`test_state_tx.gd` refuses it).
-
-### 7.3 The typed tables
-
-| Table | Element | Write rules |
-|---|---|---|
-| `military_cohorts` | `MilitaryCohort` | owners: `MilitaryRoster`, `MilitaryReorganization`, `MilitaryBootstrap`, `PrisonerDisposition`, `TownMilitia`, `GameState`. A stored cohort is replaced by an edited `clone()`, never edited in place. |
-| `military_rosters` | `UnitRoster` | only through its methods: `add_cohort`, `remove_cohort`, `set_cohorts`, `appoint`, `set_commander_cohort`, `set_living_cap`, `vacate`, `clear_vacancy` |
-
-Table entries are written only with `StateTx.put(table, key, value)`,
-`StateTx.drop(table, key)` and `StateTx.clear(table)`. Guards:
-`test_military_cohort.gd`, `test_unit_roster.gd`, `test_state_tx.gd`.
-
-Fields are read directly: `cohort.fit`, `cohort.count_of(status)`, `cohort.has_person()`,
-`roster.commander_id`. A typed record has no `get(key, default)`.
-
-### 7.4 Tests
-
-- Build typed records from dicts: `MilitaryCohort.from_dict({...})`,
-  `UnitRoster.from_dict({...})`.
-- Snapshot them by value: `GameState.cohorts_to_dict(state.military_cohorts)`,
-  `GameState.rosters_to_dict(state.military_rosters)`. A deep `duplicate()` of a table
-  of objects shares the objects.
-- A test that runs the kernel or puts a view in the tree extends `SessionTest` and uses
-  its `session` (section 3).
-- A campaign for a test: `SuiteData.campaign(repo, seed)` returns a copy of a cached
-  campaign; `SuiteData.repo()` a copy of the loaded data with the battle stand-off off,
-  `SuiteData.loaded()` one exactly as loaded.
+How a record is written (`StateRecord.edit`) is `KERNEL_INTERNALS.md` §4, a change that happens
+whole or not at all (`StateTx`) §5, and what a test builds its state with §9.
 
 ## 8. Saves
 
 | Call | Contract |
 |---|---|
-| `SaveLoad.save_game(state, path)` | `JSON.stringify(state.to_dict(), "\t", true, true)`: sorted keys, one file |
-| `SaveLoad.load_game(path)` | a `GameState` or `null`; `SaveLoad.last_error` is `"missing"`, `"corrupt"` or `"outdated"` |
-| `SaveLoad.state_hash(state)` | SHA-256 of the canonical JSON: the determinism check |
-| `GameState.to_dict()` / `GameState.from_dict(d, invalidate := true)` | the save format; `from_dict` returns `null` for a save newer than `SAVE_VERSION` |
+| `SaveLoad.save_game(state, path)` | one JSON file; every table in the order its keys were added, and read back in it |
+| `SaveLoad.load_game(path)` | a `GameState` or `null`; `SaveLoad.last_error` is `"missing"`, `"corrupt"` or `"outdated"`, `""` after a good load |
+| `SaveLoad.state_hash(state)` | SHA-256 of the save with its keys sorted: the determinism check |
+| `GameState.to_dict()` / `GameState.from_dict(d)` | the save format; `from_dict` returns `null` for a save newer than `SAVE_VERSION` |
 
 `SAVE_VERSION` and `MIN_SAVE_VERSION` stand in `game_state.gd`. Floats are written as `"f"` + 16 hex
 digits (the float64 bits), so a value reads back bit-exact. In memory the state may use
 any structure, as long as `to_dict` / `from_dict` round-trip bit-exact (invariant 7).
 
-## 9. Determinism
-
-Identical save + identical inputs give an identical state (`SaveLoad.state_hash`).
-For a caller this means:
-
-- every random draw comes from `state.rng` (`Rng`), never from `randi()` or the clock;
-- iteration over a table that decides an outcome is sorted, or follows insertion order;
-- the simulation reads no wall-clock time and no presentation value (`day_progress`,
-  the camera, a frame count).
+The same save and the same inputs give the same state (`KERNEL_INTERNALS.md` §8).

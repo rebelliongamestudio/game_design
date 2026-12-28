@@ -8,7 +8,7 @@ extends StateRecord
 const ALWAYS: Array[String] = ["battle_id", "start_day", "end_day", "rounds", "town", "personnel",
 	"identities", "entries", "reinforcements", "prisoners", "place", "duration_days", "participants",
 	"formations", "orders", "equipment", "supplies", "events", "family_changes"]
-const SOMETIMES: Array[String] = ["place_x_m", "place_y_m", "custody", "hint", "outcome", "agreements"]
+const SOMETIMES: Array[String] = ["place_x_m", "place_y_m", "custody", "hint", "outcome", "agreements", "quiet"]
 
 var battle_id := -1
 var start_day := 0
@@ -39,6 +39,8 @@ var outcome: Outcome = null   ## how it ended
 ## The parleys that bind after it (Battle.agreements): its own and those of the battles merged
 ## into it, each with its parties. An older record has none.
 var agreements: Array[ParleyTerms] = []
+## Its result does not open by itself: it began without stopping the clock, or the player left it to the commander.
+var quiet := false
 
 
 ## How a battle ended.

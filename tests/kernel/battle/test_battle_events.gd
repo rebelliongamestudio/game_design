@@ -188,6 +188,17 @@ func test_the_player_decides_wherever_the_king_is() -> void:
 	var loaded := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
 	assert_eq(BattleEvents.offer(f.repo, loaded, 430).decision, first.decision)
 
+func test_a_battle_left_to_the_commander_asks_nothing_and_says_who_decided() -> void:
+	var f := _fixture()
+	_only(f, "ev_31")
+	f.battle.conduct.left_to_commander = true
+	var told := BattleEvents.offer(f.repo, f.state, 430)
+	assert_ne(told.status, "blocked")
+	assert_ne(told.event.selected, "")
+	assert_has(["battle.reason.commander_chose", "battle.reason.unit_chose"], Msg.key_of(told.event.receipt.reason))
+	assert_eq(BattleEvents.offer(f.repo, f.state, 430).event.selected, told.event.selected, "decided once")
+
+
 func test_local_decision_revalidates_before_consuming_day_token() -> void:
 	var f := _fixture()
 	_only(f, "ev_31")

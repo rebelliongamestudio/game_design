@@ -93,3 +93,17 @@ func test_a_large_force_sees_the_four_closed() -> void:
 	assert_ne(_said(panel, "Refused"), "")
 	_choice(panel, SmallForce.HARRY).mouse_exited.emit()
 	assert_eq(_said(panel, "Refused"), "")
+
+
+func test_a_small_forces_choice_goes_with_leaving_the_rest_to_the_commander() -> void:
+	var panel: BattleTacticsPanel = await _to_choice(150, 200)
+	var window := (panel.find_child("Window", true, false) as Control).get_global_rect()
+	for button: String in ["ToBattle", "Leave"]:
+		assert_true(window.encloses((panel.find_child(button, true, false) as Control).get_global_rect()), button)
+	_click(_choice(panel, SmallForce.HARRY))
+	_click(panel.find_child("Leave", true, false))
+	await wait_until(func() -> bool: return not panel.visible, 3.0)
+	assert_false(panel.visible)
+	var conduct := session.kernel.state.battles[0].conduct
+	assert_true(conduct.tactics.values().has(SmallForce.HARRY))
+	assert_true(conduct.left_to_commander)

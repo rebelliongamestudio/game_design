@@ -485,7 +485,9 @@ func __open_substep(state: GameState) -> void:
 			continue
 		var begun := Battle.by_id(state, int(event["battle_id"]))
 		if BattleStruggle.stops_the_clock(data, state, begun, SiegeStorm.crown_odds(data, state, begun)):
-			today.substep_battle_ids.append(int(event["battle_id"]))
+			today.substep_battle_ids.append(begun.id)
+		else:
+			Battle.edit_of(state, begun.id).conduct.quiet = true
 	today.battle_step = "contacted"
 
 

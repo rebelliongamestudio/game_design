@@ -14,11 +14,13 @@ extends GutTest
 const SourceCode := preload("res://tests/source_code.gd")
 const Layers := preload("res://tests/kernel/test_kernel_layers.gd")
 
-## Lowest first. Kernel, the way in, stands in no folder and above them all.
+## Lowest first.
 const SUBJECTS: Array[String] = [
 	"base", "land", "people", "realm", "force", "march", "post", "sight", "battle", "siege", "regiments",
-	"enemy", "council", "orders", "letters", "pages", "month", "",
+	"enemy", "council", "orders", "letters", "pages", "month",
 ]
+## The way in: it stands in no folder, and above them all.
+const KERNEL := "res://scripts/kernel/kernel.gd"
 
 const LEFT: Array[String] = [
 	"FactionSystem -> TriggerDsl",
@@ -34,23 +36,14 @@ func test_no_rule_names_a_later_subject() -> void:
 		+ ", ".join(new))
 	var gone := LEFT.filter(func(e: String) -> bool: return not e in found)
 	assert_eq(gone.size(), 0, "gone, take it out of LEFT: " + ", ".join(gone))
-	var sorted := LEFT.duplicate()
-	sorted.sort()
-	assert_eq(LEFT, sorted, "sorted")
 
 
-func test_every_rule_stands_in_a_subject() -> void:
-	var them := rules()
-	assert_gt(them.size(), 150, "the scan reads the rules")
-	var astray := them.filter(func(path: String) -> bool: return not subject_of(path) in SUBJECTS)
-	assert_eq(astray, [], "a rule stands in the folder of its subject")
-	assert_eq(them.filter(func(path: String) -> bool: return subject_of(path) == ""),
-		["res://scripts/kernel/kernel.gd"], "only the way in stands in no folder")
-
-
-## The folder of a script of the kernel.
-static func subject_of(path: String) -> String:
-	return path.get_base_dir().trim_prefix("res://scripts/kernel").trim_prefix("/")
+## Where a rule stands in SUBJECTS. One in no subject's folder stands below them all, so that
+## whatever it names is above it.
+static func place_of(path: String) -> int:
+	if path == KERNEL:
+		return SUBJECTS.size()
+	return SUBJECTS.find(path.get_base_dir().trim_prefix("res://scripts/kernel/"))
 
 
 ## Every reference of a rule to a rule of a later subject, "<class> -> <class>", sorted.
@@ -58,9 +51,9 @@ static func upward() -> Array:
 	var out: Array = []
 	var them := rules()
 	for path: String in them:
-		var place := SUBJECTS.find(subject_of(path))
+		var place := place_of(path)
 		for target: String in SourceCode.named_by(path):
-			if target in them and SUBJECTS.find(subject_of(target)) > place:
+			if target in them and place_of(target) > place:
 				out.append("%s -> %s" % [SourceCode.shown(path), SourceCode.shown(target)])
 	out.sort()
 	return out

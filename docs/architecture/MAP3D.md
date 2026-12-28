@@ -39,6 +39,10 @@ The decisions about what to show stay pure functions where a test can call them 
 - **A unit's strength in a battle is `KnownStrength.of`** (the kernel's reading of what the crown knows). The block's figures (`Map3DBattleGroups`) and the bar over it (`Map3DHudStrength`) both draw from it, and nothing else on the map reads a fighting unit's men.
 - **The battles the crown knows are the `fields` of `BattlePresentation.map_snapshot`** (a `BattleMapView`, made for each call, so it is handed on and not copied). The screen hands the snapshot to `apply_battle_snapshot`; `Map3DHudBattles` draws a mark for each far out, and `look_at_battle(id)` frames one. The slips over the map (`BattleStrip`, a screen's) read the same sites, so mark and slip always name the same battles. Its `sieges` go the same way to the HUD piece `Sieges` (`Map3DHudSieges`).
 
+The HUD's pieces read their owners through `Map3DHudSources`, handed to `Map3DHud.bind`.
+
+## What is drawn, and when
+
 - **A small thing throws a shadow while it is high enough on the screen**, `balance.csv` `map3d_shadow_min_px` pixels of the 3D view, not by a height of the camera: `Map3DCameraView.shadow_reach_m` says how far off that is. The settlements' houses and small things, the farms and the flags are judged a batch at a time by `Map3DShadowCasters`, by the highest thing in the batch and its nearest side; the woods (`Map3DLayerTrees`) a square at a time, by a tree of middle height. The houses and the farms have the outer limits `map3d_house_shadow_m` and `map3d_house_shadow_view_m` besides.
 - **Each settlement has batches of its own, a house type each, up to `map3d_house_shadow_view_m`; farther out all share one batch a type.** Nearer, one batch over many settlements saves draw calls and still costs the graphics card more than it saves.
 - **A wall the crown pays for is drawn from the state, in the stages of its work** (`Map3DTownWall.STAGES`): `Map3DLayerWalls` follows `GameState.town_walls` once a revision and builds a further stage as work made ahead, along the line that `tools/map3d/bake_walls.py` found for that open town (`bake/town_walls.csv`, `Map3DContext.wall_line`). While that line has a wall on it, `Map3DLayerTrees` leaves out the trees that stand in it, and `Map3DLayerFires` finds the town's open fires again inside it. The houses and the fields stay as they were baked.
@@ -53,9 +57,9 @@ The decisions about what to show stay pure functions where a test can call them 
 - **A name that grows with the ground is lettered in one of a few sizes** (`MapLettering.cut_px`) and drawn that much smaller, because the engine cuts a font's letters anew for each size. `Map3DNameCuts` has them cut from the map's first frame on, under the title, one name a frame through `FrameShare` (`FrameWork.uploads`: they are cut in the drawing).
 - **What lies all over the land is cut into squares** (the woods, the farms, the bridges), a batch or a mesh for each, so that what is off the screen and out of the sun's shadow is not drawn.
 
-The HUD's pieces read their owners through `Map3DHudSources`, handed to `Map3DHud.bind`.
+## Inside the units layer and the duels
 
-The same rule holds inside a part that has grown several jobs.
+The rule holds inside a part that has several jobs, too.
 
 - **The units layer** (`Map3DLayerUnits`) coordinates; it owns the screen boxes. Its parts:
   - `Map3DUnitBuild` owns the pieces, the drawn set and the men leaving a battlefield. It says `piece_ready` and `dropped`.
@@ -103,12 +107,12 @@ The horse's ride on their tactic is a function of the day's share: `Map3DBattleR
 
 ## What a part is given
 
-A part gets the narrow views it reads, never the whole map. Here is where the context is in that narrowing (#770 step 4):
+A part gets the narrow views it reads, never the whole map. They are four:
 
 - **The graphics tier is `Map3DQualityView`.** It carries the row and the line, road and river steps. Only a part whose look or cost follows the tier gets it at `bind` or `build`. When none is given, the part takes high's (today's look). A static helper that needs a step takes the step itself, as a number: `Map3DSupplyLines.world`, `Map3DLayerRivers.arrays_for`, `Map3DLayerRoads.plan_for`, `Map3DUnitCamps.sync`.
 - **The game is `Map3DGameView`.** It holds the live state, the clock's speed, the day's share, the revision and whether the kernel is part-way through a day (`settling`: the units, the couriers and the king end the day on the roads they know, and `Map3DView` steps no other part that draws the state until it is done) (the screen's feed, `Map3DFeed`), plus DEV MODE and what the map may see of the regiments (`regiments`, `fogged`, `ghosts`, `couriers`). Only a part that draws the game gets it at `bind` or `build`. A HUD piece gets it through `Map3DHudSources.game`. A helper that reads the game takes it as an argument right after the context: `Map3DBattleGroups.sample`, `Map3DDuelDriver.gather`, `Map3DRouteEdit.control_points`, `Map3DSupplyLines.roads_world` / `lines_world` / `to_piece`, the units layer's parts, `Map3DVolleys`.
 - **The camera is `Map3DCameraView`.** It holds the Camera3D and the SubViewport, the view's size, the rig's pose (`Map3DCameraRig` writes it and emits `camera_moved`), the pixel scales, and what the camera makes of the ground and the settlements on screen (`project`, `ground_at`, `metres_per_pixel`, `shown_settlements`, `settlement_rects`, `pick_reach_px`). It reads the ground and the tier. The rig's height follows the wide ground (`Map3DWideGround`, the bake's heights averaged over about the camera's distance), not each hill, so the target is only near the middle of the screen: ask `project` or `ground_at` where a place shows. Only a part that projects or follows the camera gets it at `bind` or `build`. A HUD piece gets it through `Map3DHudSources.cam` (its `cam`). A helper that needs it takes it right after the context.
-- **What `Map3DContext` is now: the ground.** It holds the map pack (`repo`, `meta`, `bounds`), the built world and its terrain, the heights and the coordinates (`height_at`, `to_world`, `to_pack`, `ground_of_pack`, `pack_ground`, `cell_ground`, `burg_ground`), the marked settlements, the baked houses, and the water's ripples. It also assembles the three views (`qual`, `game`, `cam`): the view, the feed and the preview fill them through it. A part takes the context for the ground. It never reads the views through the context; it is given the ones it reads.
+- **The ground is `Map3DContext`.** It holds the map pack (`repo`, `meta`, `bounds`), the built world and its terrain, the heights and the coordinates (`height_at`, `to_world`, `to_pack`, `ground_of_pack`, `pack_ground`, `cell_ground`, `burg_ground`), the marked settlements, the baked houses, and the water's ripples. It also assembles the three views (`qual`, `game`, `cam`): the view, the feed and the preview fill them through it. A part takes the context for the ground. It never reads the views through the context; it is given the ones it reads.
 
 ## The two map views
 
