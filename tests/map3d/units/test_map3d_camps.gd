@@ -274,3 +274,27 @@ func test_a_camp_is_pitched_once_a_worker_has_found_its_ground() -> void:
 	repo.balance["frame_share_ms"] = 0.0
 	presenter.sync(layer, ctx, ctx.game, step, "u", null, Vector2.ZERO, 0.0, 1.0, 0.0)
 	assert_true(presenter.camps.has("u"))
+
+
+## A camp nobody lives in stands whole where it was left, and goes when the snapshot names it no more.
+func test_an_abandoned_camp_stands_where_it_was_left() -> void:
+	var repo := SuiteData.repo()
+	var ctx := Map3DContext.new(repo, {"m_per_px": 1.0, "pack_origin": [0, 0], "pack_px": [500, 500]})
+	ctx.height_fn = func(_p: Vector2) -> float: return 5.0
+	var layer := Node3D.new()
+	add_child_autofree(layer)
+	var presenter := Map3DUnitCamps.new()
+	presenter._ground = Map3DCampGround.new()
+	var at := MapCoords.pack_to_metres(repo, Vector2(100, 100))
+	var snapshot := Map3DSnapshot.new(null, [], 10)
+	snapshot.abandoned_camps = [at]
+	presenter.apply_snapshot(snapshot)
+	var step := Map3DQualityView.new(repo).road_step()
+	presenter.sync_empty(layer, ctx, step, 1.0, 0.0)
+	assert_eq(presenter.empty.keys(), [at])
+	assert_eq(presenter.empty[at].position, Vector3(100, 0, 100))
+	presenter.prune({})
+	assert_eq(presenter.empty.size(), 1, "it is no regiment's")
+	presenter.apply_snapshot(Map3DSnapshot.new(null, [], 11))
+	presenter.sync_empty(layer, ctx, step, 1.0, 0.0)
+	assert_eq(presenter.empty.size(), 0)

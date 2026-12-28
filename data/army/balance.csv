@@ -3,6 +3,8 @@ army_camp_idle_days,7,"camps: the days a regiment rests in the field before it g
 army_camp_siege_idle_days,2,"camps: the same for a regiment of the crown's that besieges a town, whose garrison in sight does not count"
 army_camp_work_days,0.5,"camps: the share of a day in which a whole camp goes up, and in which it comes down"
 army_camp_max_slope,500,"camps: no camp on a cell of the march grid (army_march_grid_px) that rises more than this, per mille (500 = 27 degrees; army_max_slope closes a cell to a march at 1000)"
+army_camp_abandoned_days,60,"camps: the days a finished camp that nobody lives in stands before it falls down"
+army_camp_move_in_m,2200,"camps: whoever halts within this many metres of an abandoned camp lives in it (the clearance radius of the widest regiment, army_clearance.csv)"
 army_camp_training_days,10,"camps: the full days lived in a camp that teach its men one point of training, up to drill_training_most"
 army_camp_defence_permille,200,"camps: a whole camp's defence over base defending power; one that goes up or comes down gives the share of it that stands"
 army_camp_supply_loss_reduction_permille,100,"camps: what a whole camp takes off the loss of its supplies on the road, per mille; it grants no food"

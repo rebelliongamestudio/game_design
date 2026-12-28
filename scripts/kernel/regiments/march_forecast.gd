@@ -38,7 +38,7 @@ static func march_days_between(repo: DataRepository, state: GameState, code: Str
 	var day := (state.absolute_day() if state != null else 0) if start_day < 0 else start_day
 	var unit := Regiment.of(state, code)
 	if unit != null and unit.camp_state != null and unit.x_m == a.x and unit.y_m == a.y:
-		entry.camp_state = CampSystem.forecast_departure(unit.camp_state, day)
+		entry.camp_state = CampSystem.forecast_departure(unit.camp_state)
 	return __days_walking(repo, state, code, entry, day, max_days)
 
 

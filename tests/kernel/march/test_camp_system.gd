@@ -316,8 +316,9 @@ func test_a_camp_of_which_nothing_stands_is_given_up_at_once() -> void:
 
 # --- The march --------------------------------------------------------------------------
 
-func test_a_march_waits_until_the_camp_is_down() -> void:
+func test_a_march_waits_for_a_camp_that_was_told_to_come_down() -> void:
 	__encamp()
+	CampSystem.strike(s, code, false)
 	ArmyRoute.set_march_m(repo, s, code, s.regiments[code].at() + Vector2i(30000, 0))
 	var entry: Regiment = s.regiments[code]
 	assert_true(CampSystem.is_packing(entry))
@@ -333,6 +334,7 @@ func test_a_march_waits_until_the_camp_is_down() -> void:
 
 func test_a_new_destination_does_not_begin_the_work_anew() -> void:
 	__encamp()
+	CampSystem.strike(s, code, false)
 	var origin: Vector2i = s.regiments[code].at()
 	ArmyRoute.set_march_m(repo, s, code, origin + Vector2i(30000, 0))
 	__steps(3)
@@ -342,16 +344,18 @@ func test_a_new_destination_does_not_begin_the_work_anew() -> void:
 
 func test_the_forecast_leaves_the_camp_alone() -> void:
 	__encamp()
-	var ahead := CampSystem.forecast_departure(__camp(), s.absolute_day())
-	assert_eq(ahead.phase, CampSystem.PACKING)
+	assert_eq(CampSystem.forecast_departure(__camp()).phase, CampSystem.NONE, "a march would leave it behind")
 	assert_eq(__camp().phase, CampSystem.CAMPED)
+	CampSystem.strike(s, code, false)
+	assert_eq(CampSystem.forecast_departure(__camp()).phase, CampSystem.PACKING, "and wait for this one")
 
 
-func test_the_whole_day_leaves_a_camp_and_walks_the_rest_of_the_day() -> void:
+func test_the_whole_day_takes_a_camp_down_and_walks_the_rest_of_the_day() -> void:
 	repo = SuiteData.flat_ground(SuiteData.no_clearance(repo))
 	var home: Vector2i = s.regiments[code].at()
 	var free := s.copy()
 	__encamp()
+	CampSystem.strike(s, code, false)
 	var engine := TickEngine.new(repo)
 	var walked: Array[int] = []
 	for state: GameState in [s, free]:

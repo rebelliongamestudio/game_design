@@ -208,7 +208,7 @@ static func __carry_out(repo: DataRepository, state: GameState, c: Courier, orde
 				return Delivery.new(Delivery.LAPSED, Msg.make("courier.said.no_commander"))
 			__leave_tasks(state, code)
 			var march := order as CourierOrder.March
-			ArmyRoute.set_march_m(repo, state, code, march.dest(), march.waypoints(), not local)
+			ArmyRoute.set_march_m(repo, state, code, march.dest(), march.waypoints())
 			if march.foe != "" and state.regiments.has(code):
 				Regiment.edit_of(state, code).follow_foe = march.foe
 		"ARMY_GARRISON":

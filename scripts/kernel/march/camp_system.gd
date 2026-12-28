@@ -4,7 +4,7 @@ extends RefCounted
 ## into one by itself, how a camp goes up and comes down, and what it gives. What stands of a camp is its
 ## `build_progress`, per mille; `army_camp_work_days` is the share of a day in which a whole one goes up or
 ## comes down, a part of it each tactical step (work_substep). Who may order it: CampOrders. What its men
-## learn in it: ArmyTraining.
+## learn in it: ArmyTraining. The camps nobody lives in: AbandonedCamps.
 
 const NONE := "none"
 const BUILDING := "building"
@@ -112,18 +112,29 @@ static func strike(state: GameState, code: String, today_is_over: bool) -> void:
 		__strike(entry.camp_state, state.absolute_day(), today_is_over)
 
 
-## A march was ordered: the camp comes down first, and the regiment sets out as soon as it has.
-static func request_departure(state: GameState, code: String, today_is_over: bool) -> void:
-	strike(state, code, today_is_over)
+## A march was ordered: the regiment sets out at once and leaves its camp standing (AbandonedCamps), or, of
+## one that is not finished, nothing. A camp it was told to take down it takes down first.
+static func request_departure(state: GameState, code: String) -> void:
+	var entry := Regiment.edit_of(state, code)
+	if entry != null and entry.camp_state != null and entry.camp_state.phase in [BUILDING, CAMPED]:
+		__leave(state, entry.camp_state)
 
 
-## `camp` as it would be with a march that begins on `day`; null for none.
-static func forecast_departure(camp: Regiment.Camp, day: int) -> Regiment.Camp:
+## `camp` as a march would find it; null for none.
+static func forecast_departure(camp: Regiment.Camp) -> Regiment.Camp:
 	if camp == null:
 		return null
 	var forecast := camp.clone() as Regiment.Camp
-	__strike(forecast, day, false)
+	if forecast.phase != PACKING:
+		__clear(forecast)
 	return forecast
+
+
+## The regiment is gone from `camp`: a finished one stays behind.
+static func __leave(state: GameState, camp: Regiment.Camp) -> void:
+	if camp.phase == CAMPED and camp.site != null:
+		AbandonedCamps.leave(state, camp.site.at())
+	__clear(camp)
 
 
 static func __strike(camp: Regiment.Camp, day: int, today_is_over: bool) -> void:
@@ -199,6 +210,8 @@ static func __go_up(repo: DataRepository, state: GameState, code: String, part: 
 		if not Msg.is_ok(why):
 			__clear(camp)
 			return why
+		if AbandonedCamps.near(repo, state, entry.at()):
+			return Msg.ok()   # one stands beside it: it moves in this evening
 		camp.site = Regiment.Site.new(entry.at())
 	camp.build_progress = mini(WHOLE, camp.build_progress + part)
 	if camp.build_progress == WHOLE:
@@ -241,9 +254,9 @@ static func can_march_entry(entry: Regiment, day: int) -> bool:
 	return camp.phase == BUILDING and camp.build_progress == 0 and camp.last_updated_day >= day
 
 
-## A column that nobody has to tell (a host's commander is in it) breaks camp and is aimed at `to`.
+## A column that nobody has to tell (a host's commander is in it) leaves its camp and is aimed at `to`.
 static func aim_with_camp_gate(repo: DataRepository, state: GameState, code: String, to: Vector2i) -> void:
-	request_departure(state, code, true)
+	request_departure(state, code)
 	ArmyRoute.aim_entry(repo, Regiment.edit_of(state, code), to, ArmyRoute.is_naval(repo, state, code))
 
 
@@ -261,7 +274,8 @@ static func stir(state: GameState, code: String, today_is_over: bool) -> void:
 
 
 ## The day's end: a regiment that rested has a day more behind it, and goes into camp when it has rested
-## long enough on ground that takes one; one in camp has lived a day more in it.
+## long enough on ground that takes one; one in camp has lived a day more in it; one that halted by an
+## abandoned camp lives in that. A camp whose regiment is gone from it, or has nobody left, stands abandoned.
 static func finish_day(repo: DataRepository, state: GameState, day: int) -> void:
 	var feuds := RealmFeuds.new(repo)
 	for table: Dictionary in [state.regiments, state.foes]:
@@ -276,10 +290,45 @@ static func finish_day(repo: DataRepository, state: GameState, day: int) -> void
 				camp.site = Regiment.Site.new(entry.at())
 				__rest(repo, state, code, camp, feuds)
 			elif camp.build_progress > 0 or camp.phase == CAMPED:
-				if not camp.stands_at(entry.at()) or is_quartered(repo, state, code):
-					__clear(camp)   # it was moved from its camp, or a town has taken it in
+				if not camp.stands_at(entry.at()) or is_quartered(repo, state, code) or __is_lost(repo, state, code):
+					__leave(state, camp)
 				elif camp.phase == CAMPED and Battle.of(state, code) == null:
 					camp.idle_days += 1
+	__move_in(repo, state, day)
+	AbandonedCamps.fall(repo, state)
+
+
+## Those that ended the day halted, with no finished camp of their own, live in the abandoned one they
+## halted by, where the ground they stand on takes a camp.
+static func __move_in(repo: DataRepository, state: GameState, day: int) -> void:
+	if state.abandoned_camps.is_empty():
+		return
+	var halted: Array[String] = []
+	for table: Dictionary in [state.regiments, state.foes]:
+		for code: String in table:
+			if __may_move_in(repo, state, code):
+				halted.append(code)
+	for code in AbandonedCamps.move_in(repo, state, halted):
+		var entry := Regiment.edit_of(state, code)
+		var camp := entry.camp_part()
+		camp.phase = CAMPED
+		camp.build_progress = WHOLE
+		camp.idle_days = 0
+		camp.last_updated_day = day
+		camp.site = Regiment.Site.new(entry.at())
+
+
+static func __may_move_in(repo: DataRepository, state: GameState, code: String) -> bool:
+	var entry := Regiment.of(state, code)
+	return entry.order != ArmySystem.ORDER_MARCH and (entry.camp_state == null or entry.camp_state.phase in [NONE, BUILDING]) \
+		and not Units.is_naval(repo, code, state) and Battle.of(state, code) == null \
+		and AbandonedCamps.near(repo, state, entry.at()) and not __is_lost(repo, state, code) \
+		and Msg.is_ok(ground_refusal(repo, state, code))
+
+
+## Whether nobody of the regiment is left who could live in a camp.
+static func __is_lost(repo: DataRepository, state: GameState, code: String) -> bool:
+	return Regiment.of(state, code).tie.captured or ArmySystem.living_count(repo, state, code) <= 0
 
 
 static func __rest(repo: DataRepository, state: GameState, code: String, camp: Regiment.Camp, feuds: RealmFeuds) -> void:
@@ -297,9 +346,9 @@ static func __rest(repo: DataRepository, state: GameState, code: String, camp: R
 ## Whether nothing kept the regiment from resting today.
 static func __is_idle(repo: DataRepository, state: GameState, code: String, feuds: RealmFeuds) -> bool:
 	var entry := Regiment.of(state, code)
-	if entry.order == ArmySystem.ORDER_MARCH or entry.march.moved_day == state.absolute_day() or entry.tie.captured \
+	if entry.order == ArmySystem.ORDER_MARCH or entry.march.moved_day == state.absolute_day() \
 			or Units.is_naval(repo, code, state) or Battle.of(state, code) != null \
-			or is_quartered(repo, state, code) or ArmySystem.living_count(repo, state, code) <= 0:
+			or is_quartered(repo, state, code) or __is_lost(repo, state, code):
 		return false
 	return SiegeGround.investing(state, code) != "" or not __sees_enemy(repo, state, code, feuds)
 

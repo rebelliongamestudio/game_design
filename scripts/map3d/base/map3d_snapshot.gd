@@ -18,6 +18,7 @@ class Camp:
 var king := King.new()  ## not placed: there is none to draw
 var king_path: Array = []  ## where the day takes him, whole metres; empty when he stands
 var camps: Dictionary[String, Camp] = {}  ## by regiment, those the crown sees
+var abandoned_camps: Array[Vector2i] = []  ## where a camp stands that nobody lives in, whole metres, as the crown knows
 var absolute_day := 0
 var day_committed := false  ## the day has moved him already: nothing of it is left to draw
 
