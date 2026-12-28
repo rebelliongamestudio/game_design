@@ -25,8 +25,12 @@ MARK = {"neck": (0, 0, 1.49), "chin": (0, 0, 1.545), "shoulder": (SHOULDER[0], 0
 PARTS = ("helmet", "head", "collar", "mailcollar", "coat", "arm_r", "arm_l", "hand_r", "hand_l", "belt", "leg_r", "leg_l",
          "plate_r", "plate_l", "shoe_r", "shoe_l", "hem")
 # a plate is one sheet: all of it follows these bones in these shares
-PIN = {"helmet": {"head.x": 1.0}, "plate_l": {"thigh_stretch.l": .5, "leg_stretch.l": .5},
-       "plate_r": {"thigh_stretch.r": .5, "leg_stretch.r": .5}}
+PIN = {"helmet": {"head.x": 1.0}}
+# A knee plate is a cup with a wing above and below: over KNEE_CUP[1] metres from the ground it follows the thigh,
+# under KNEE_CUP[0] the shin, and between them it eases from one to the other, so it wraps a knee that bends. All
+# of it on both bones alike stands off a bent knee as a loose shell.
+KNEE_CUP = (0.44, 0.56)
+KNEE = {"plate_l": ("thigh_stretch.l", "leg_stretch.l"), "plate_r": ("thigh_stretch.r", "leg_stretch.r")}
 CUIRASS = {"spine_02.x": 1.0}             # the steel of the coat: breast and back plate
 SOCKETS = {".r": "cc_weapon.r", ".l": "cc_weapon.l"}
 CURL = 62                                  # degrees a finger joint closes in the test poses
@@ -44,7 +48,7 @@ ARMPIT_UV = (0.20642, 0.61804, 0.0090)     # an even patch of dyed wool in the b
 # SLEEVE[1] it eases into the arm's bones. The short sleeve of wool ends at the elbow and belongs to the upper arm:
 # what the bind gave the forearm's bones (SLEEVE_FORE) of it goes to SLEEVE_UPPER, so a bent elbow drags no corner
 # of the cuff up with the forearm.
-SLEEVE = (0.165, 0.30)
+SLEEVE = (0.19, 0.30)
 SLEEVE_TRUNK = {"spine_02.x": 1.0}
 SLEEVE_ARM = ("c_arm_twist_offset", "arm_stretch", "forearm_stretch", "forearm_twist")
 SLEEVE_FORE, SLEEVE_UPPER = ("forearm_stretch", "forearm_twist", "hand"), "arm_stretch"
@@ -69,9 +73,9 @@ LEG_UNDER = (0.72, 0.80)
 LINING_UV = 0.8                            # the lining's share of the wool patch (ARMPIT_UV)
 WOOL = (0.12, 2.0)                         # a texel of the base map is dyed wool: its red over this, and over this many times its green
 PATCH_UNDER = 0.88                         # metres over the ground under which the outer cloth is looked over: clear of the belt's shade
-HEM_WOOL = 0.745                           # metres over the ground from which the mail hem's faces, behind the cloth's edge, are drawn as wool
+HEM_WOOL = 0.745                           # metres over the ground: a face of the mail hem that reaches over it is of the row behind the cloth's edge, and is drawn as wool
 HOSE_WOOL = 0.74                           # metres over the ground from which the hose, behind the hem, is drawn as the lining
-RIM = (0.75, 0.40)                         # the cuirass's share of the first and the second ring of cloth round its steel
+RIM = (1.0, 0.75, 0.40)                    # the cuirass's share of each ring of cloth round its steel, from the steel outward
 
 
 def _view3d():
@@ -243,8 +247,8 @@ def sides():
 
 
 def pin():
-    """The helmet, the knee plates and the cuirass each move as one sheet. The cuirass is the steel of the coat:
-    a vertex of it is one whose texels in the metal map (`body_mr.png`, blue) are metal."""
+    """The helmet and the cuirass each move as one sheet; a knee plate bends at the knee (KNEE_CUP). The cuirass is
+    the steel of the coat: a vertex of it is one whose texels in the metal map (`body_mr.png`, blue) are metal."""
     body = _body()
     me = body.data
     part, done = _part_of_vertex(me), {}
@@ -252,6 +256,13 @@ def pin():
         idx = np.where(part == PARTS.index(name))[0]
         for i in idx:
             _set(body, int(i), shares)
+        done[name] = len(idx)
+    for name, (thigh, shin) in KNEE.items():
+        idx = np.where(part == PARTS.index(name))[0]
+        for i in idx:
+            t = min(1.0, max(0.0, (me.vertices[int(i)].co.z - KNEE_CUP[0]) / (KNEE_CUP[1] - KNEE_CUP[0])))
+            t = t * t * (3 - 2 * t)
+            _set(body, int(i), {n: w for n, w in ((thigh, t), (shin, 1 - t)) if w > 1e-3})
         done[name] = len(idx)
     steel = _steel(me, part)
     for i in steel:
@@ -632,7 +643,7 @@ def skirt():
         if face[p.index] in (PARTS.index("leg_r"), PARTS.index("leg_l")):
             kind = "hose_lined" if low > HOSE_WOOL else None
         elif face[p.index] == PARTS.index("hem"):
-            kind = "hem_lined" if p.center.z > HEM_WOOL else None
+            kind = "hem_lined" if max(me.vertices[i].co.z for i in p.vertices) > HEM_WOOL else None
         elif face[p.index] != PARTS.index("coat"):
             kind = None
         elif all(i in inside for i in p.vertices):
@@ -662,12 +673,14 @@ def rim():
         near.setdefault(a, set()).add(b)
         near.setdefault(b, set()).add(a)
     cloth = (PARTS.index("coat"), PARTS.index("belt"))
-    first = {j for i in steel for j in near[i] if j not in steel and part[j] in cloth}
-    second = {j for i in first for j in near[i] if j not in steel and j not in first and part[j] in cloth}
-    for ring, share in zip((first, second), RIM):
+    seen, ring, done = set(steel), set(steel), []
+    for share in RIM:
+        ring = {j for i in ring for j in near[i] if j not in seen and part[j] in cloth}
+        seen |= ring
         for i in ring:
             _set(body, i, _shares([_mixed(weights[i], CUIRASS, share)]))
-    return dict(first=len(first), second=len(second))
+        done.append(len(ring))
+    return done
 
 
 def gate():
