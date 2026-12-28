@@ -730,23 +730,23 @@ The endings close the act and not the chain. The next council sits in month 13, 
 **Choices:** as C0-40VF.
 
 ### C0-40WL · The Chapter's Close — `chapter · template`
-**Trigger:** behind the valley's page (`c0_br_close_west`): the enemy came and was not driven out (`border_lost`), and still holds a town. **Scene:** The fourth sheet is the west's. The captains wrote it between them, and she has corrected the spelling. It has a town in it that pays its dues to {raider_realm}. She has kept the column open all the same, and she reads you what used to be in it. The captain who sits there now has written to her twice, to ask for the town's old books, so that he can do the thing properly. She has not answered him. It can be got back, the captains have put at the bottom. She did not have to correct that. He has had practice in writing it.
+**Trigger:** behind the valley's page (`c0_br_close_west`): the enemy holds a town of the crown's today, however the war was judged when it was over (C0-29): a town can fall after that. **Scene:** The fourth sheet is the west's. The captains wrote it between them, and she has corrected the spelling. It has a town in it that pays its dues to {raider_realm}. She has kept the column open all the same, and she reads you what used to be in it. The captain who sits there now has written to her twice, to ask for the town's old books, so that he can do the thing properly. She has not answered him. It can be got back, the captains have put at the bottom. She did not have to correct that. He has had practice in writing it.
 **Choices:** ① And the north? (the north's page (`c0_br_close_north`)).
 
 ### C0-40WR · The Chapter's Close — `chapter · template`
-**Trigger:** the same: `border_lost`, and no town is in the enemy's hands any longer. **Scene:** The fourth sheet is the west's. The captains wrote it between them, and she has corrected the spelling. The war there went on after it ought to have been over, and there was a council that sat down without a peace. He has not left that out. But tonight every town in the west has your colours on its wall, and he has put that at the very top, by itself, although it came last. She told him that a roll goes by the order of the days. He said that he knew it did.
+**Trigger:** the same: no town is in the enemy's hands today, and the war was judged `border_lost`. **Scene:** The fourth sheet is the west's. The captains wrote it between them, and she has corrected the spelling. The war there went on after it ought to have been over, and there was a council that sat down without a peace. He has not left that out. But tonight every town in the west has your colours on its wall, and he has put that at the very top, by itself, although it came last. She told him that a roll goes by the order of the days. He said that he knew it did.
 **Choices:** as C0-40WL.
 
 ### C0-40WB · The Chapter's Close — `chapter · template`
-**Trigger:** the same: `border_burned`. **Scene:** The fourth sheet is the west's. The captains wrote it between them, and she has corrected the spelling. They came, and they took what they could carry, and they were got rid of. The fighting is his, and it fills one side. The other side is hers. It has the barns and the roofs, a line to each, and she had to write small. People have gone back there to live. She knows it, she says, because they have begun to ask her for things again. It is mostly nails.
+**Trigger:** the same: `border_burned`, or a better end after which a town fell and came back. **Scene:** The fourth sheet is the west's. The captains wrote it between them, and she has corrected the spelling. They came, and they took what they could carry, and they were got rid of. The fighting is his, and it fills one side. The other side is hers. It has the barns and the roofs, a line to each, and she had to write small. People have gone back there to live. She knows it, she says, because they have begun to ask her for things again. It is mostly nails.
 **Choices:** as C0-40WL.
 
 ### C0-40WT · The Chapter's Close — `chapter · template`
-**Trigger:** the same: `spears_turned`. **Scene:** The fourth sheet is the west's. The captains wrote it between them, and it is four lines long. They came over the border, it says, and they were sent home, and no gate was opened to them. She asked him whether he would not like to say a little more. He took it away and thought about it for a day, and he brought it back with the date on it. There is another sheet sewn in behind, with names. She would like you to know that it is there, she says. She does not read it out.
+**Trigger:** the same: `spears_turned`, or `spears_never_came` and they fought, besieged or raided after all; no town fell. **Scene:** The fourth sheet is the west's. The captains wrote it between them, and it is four lines long. They came over the border, it says, and they were sent home, and no gate was opened to them. She asked him whether he would not like to say a little more. He took it away and thought about it for a day, and he brought it back with the date on it. There is another sheet sewn in behind, with names. She would like you to know that it is there, she says. She does not read it out.
 **Choices:** as C0-40WL.
 
 ### C0-40WN · The Chapter's Close — `chapter · template`
-**Trigger:** the same: `spears_never_came`. **Scene:** The fourth sheet is the west's, and there is hardly anything on it. There was going to be a war, and everybody was ready for it, and there was no battle. The captains were asked to write it up, and they sent her a list of what had been eaten. She has tried to say it better. A roll has no place in it for a thing that did not happen, she says, so she has put it under expenses. It is the largest sum on the page, and she finds that she does not mind it.
+**Trigger:** the same: `spears_never_came`, and nothing has come since. **Scene:** The fourth sheet is the west's, and there is hardly anything on it. There was going to be a war, and everybody was ready for it, and there was no battle. The captains were asked to write it up, and they sent her a list of what had been eaten. She has tried to say it better. A roll has no place in it for a thing that did not happen, she says, so she has put it under expenses. It is the largest sum on the page, and she finds that she does not mind it.
 **Choices:** as C0-40WL.
 
 ### C0-40NP · The Chapter's Close — `chapter · template`
@@ -952,10 +952,10 @@ The endings close the act and not the chain. The next council sits in month 13, 
 | `c0_br_close_valley` (its second) | `arc=hungry_crowd:fed` | C0-40VF, in the same council |
 | | `arc=hungry_crowd:co_opted` | C0-40VG |
 | | `always` | C0-40VS |
-| `c0_br_close_west` (its third) | `arc=spears:border_lost` **and** `town_held` of any host | C0-40WL, in the same council |
+| `c0_br_close_west` (its third) | `town_held` of any host | C0-40WL, in the same council |
 | | `arc=spears:border_lost` | C0-40WR |
-| | `arc=spears:border_burned` | C0-40WB |
-| | `arc=spears:spears_turned` | C0-40WT |
+| | `arc=spears:border_burned` **or** `town_lost=main\|reserve` (two rules) | C0-40WB |
+| | `arc=spears:spears_turned` **or** `host_came_on=main\|reserve` (two rules) | C0-40WT |
 | | `always` | C0-40WN |
 | `c0_br_close_north` (its fourth) | `flag=north_acknowledged` **and not** `season=winter` | C0-40NPW, in the same council |
 | | `flag=north_acknowledged` | C0-40NP |

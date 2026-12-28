@@ -211,11 +211,13 @@ c0_br_close_tomas,9,always,c0_40tu,0
 c0_br_close_valley,1,arc=hungry_crowd:fed,c0_40vf,0
 c0_br_close_valley,2,arc=hungry_crowd:co_opted,c0_40vg,0
 c0_br_close_valley,3,always,c0_40vs,0
-c0_br_close_west,1,arc=spears:border_lost&town_held=main|reserve|raider,c0_40wl,0
+c0_br_close_west,1,town_held=main|reserve|raider,c0_40wl,0
 c0_br_close_west,2,arc=spears:border_lost,c0_40wr,0
 c0_br_close_west,3,arc=spears:border_burned,c0_40wb,0
-c0_br_close_west,4,arc=spears:spears_turned,c0_40wt,0
-c0_br_close_west,5,always,c0_40wn,0
+c0_br_close_west,4,town_lost=main|reserve,c0_40wb,0
+c0_br_close_west,5,arc=spears:spears_turned,c0_40wt,0
+c0_br_close_west,6,host_came_on=main|reserve,c0_40wt,0
+c0_br_close_west,7,always,c0_40wn,0
 c0_br_close_north,1,flag=north_acknowledged&!season=winter,c0_40npw,0
 c0_br_close_north,2,flag=north_acknowledged,c0_40np,0
 c0_br_close_north,3,flag=emperor_answered,c0_40ne,0
