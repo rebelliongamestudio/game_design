@@ -101,7 +101,7 @@ func test_it_knows_of_a_regiment_on_its_way() -> void:
 func test_a_regiment_that_only_stands_near_is_help_and_can_still_be_called_in() -> void:
 	__rebels_rise()
 	var events := __besiege(s.revolt.host)
-	var code: String = Play.land_regiments(repo).filter(func(c: String) -> bool: return c != guard)[0]
+	var code: String = Play.land_regiments(repo).filter(func(c: String) -> bool: return c != guard and HouseMen.is_kings(repo, s, c))[0]
 	Play.place(repo, s, code, Play.town_m(repo, capital) + Vector2i(8000, 0), ArmySystem.ORDER_STANDBY)
 	Regiment.edit_of(s, code).tie.disengaging = 0
 	CapitalLetters.route(repo, s, events)

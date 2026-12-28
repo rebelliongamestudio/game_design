@@ -69,7 +69,7 @@ static func __on_its_way(repo: DataRepository, state: GameState, town: String, c
 static func __facts(repo: DataRepository, state: GameState, e: Dictionary) -> Array[Missive.Fact]:
 	var rec := Siege.at_town(state, String(e["town"]))
 	var no_terms := SiegeTerms.are_forbidden(repo, state, rec.town)
-	var out: Array[Missive.Fact] = [MissiveWriter._siege_fact(repo, state, e)]
+	var out: Array[Missive.Fact] = [MissiveWriter.siege_fact(repo, state, e)]
 	out.append(__sentence("fall", "letter.capital.may_fall_no_terms" if no_terms else "letter.capital.may_fall"))
 	if not SiegeTerms.relief_comes(repo, state, rec):
 		out.append(__sentence("help", "letter.capital.help_none_no_terms" if no_terms else "letter.capital.help_none"))

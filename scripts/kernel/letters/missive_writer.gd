@@ -237,7 +237,7 @@ static func battle_report(repo: DataRepository, state: GameState, events: Array)
 	var marches: Dictionary = {}  # the units whose march is told
 	for e: Dictionary in __stakes_first(events):
 		if String(e["kind"]).begins_with("siege_"):
-			facts.append(_siege_fact(repo, state, e))
+			facts.append(siege_fact(repo, state, e))
 			continue
 		if String(e["kind"]).begins_with("defeat_"):
 			facts.append(_defeat_fact(repo, e))
@@ -420,7 +420,7 @@ static func _militia_fact(repo: DataRepository, state: GameState, e: Dictionary)
 ## (siege_fallen_slain when no one of the garrison marched out, siege_fallen_terms when the town opened
 ## its gates on terms), siege_lifted, siege_liberated), the enemy's as told of his host
 ## (MissiveLog.told_of), with the town's name and the event's own figures.
-static func _siege_fact(repo: DataRepository, state: GameState, e: Dictionary) -> Missive.Fact:
+static func siege_fact(repo: DataRepository, state: GameState, e: Dictionary) -> Missive.Fact:
 	var kind := String(e["kind"])
 	if kind == "siege_fallen" and e.has("terms"):
 		kind = "siege_fallen_terms"
