@@ -206,7 +206,8 @@ static func _fed_from(town: String) -> Dictionary:
 ## The day's raid news (RaidSystem.news: raid_begin, raid_spoils) follows the
 ## same way (`letter.battle.raid_*`, the place and the event's figures); a
 ## letter of raid news alone is about the first raid's place. A fall's cost
-## (DefeatSystem: defeat_*) follows its siege_fallen line (`_defeat_fact`). A
+## (DefeatSystem: defeat_*) follows its siege_fallen line (`_defeat_fact`), and then what its land no longer
+## pays (MonthLetters.held_land). A
 ## crown town's militia gone home is siege news too (`_militia_fact`).
 static func battle_report(repo: DataRepository, state: GameState, events: Array) -> Missive:
 	var pick := state.absolute_day()   # names a declined fight's fact
@@ -244,6 +245,9 @@ static func battle_report(repo: DataRepository, state: GameState, events: Array)
 			continue
 		if String(e["kind"]).begins_with("defeat_"):
 			facts.append(_defeat_fact(repo, e))
+			var land := MonthLetters.held_land(repo, state, String(e["town"]))
+			if not Msg.is_ok(land):
+				facts.append(Missive.Said.new("held@" + String(e["town"]), Msg.make("letter.label.its_land"), land))
 			continue
 		if String(e["kind"]) == MILITIA_HOME:
 			facts.append(_militia_fact(repo, state, e))
