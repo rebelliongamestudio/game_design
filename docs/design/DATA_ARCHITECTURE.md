@@ -146,6 +146,7 @@ erDiagram
 | `forage_stripped`、`grievance`、`conduct_marks` | 省 → ‰ / 王国 → 点数 / 键 → 月份 | 被就地征粮刮薄的省、劫掠积下的怨恨（目前只显示）、每月一次的标记；部队另有 `forage`、`forage_days`、`deserted`、`desert_rem` | `ArmyConduct` | 是 |
 | `town_stock` | burg → `TownStock`（crown、lord、house，整补给单位） | 各己方城镇（省份属本国、城没被敌人占）自己的战略物资库存；`metrics.strategic` / `lord_strategic` 是 crown / lord 两项之和折成的金 | `TownStores`（月末存入、`reconcile`）、`SupplyLines`（每日扣减） | 是 |
 | `occupations` | burg → `Occupation`（`town`、`occupier`、`from`、`house`、`host`、`by`、`day`、`cells`；有值才写 `stores`） | 被占的城（两边都算）：谁占着、原属谁、庄园给了哪个家族、占领前各庄园的家族；`stores` 是敌人占着时城里他能吃的整补给单位（交接见 `GAME_RULES.md` 的 Supply 一节），王室自己占的城没有这个键。旧存档缺 `stores` 时为 0，城里还留着的 `town_stock` 条目当天并入 | `SiegeSystem`（占城、归还）、`TownStores`（`stores`） | 是 |
+| `abandoned_camps` | `AbandonedCamp` 的列表（`x_m`、`y_m`、`left_day`），按离开的先后 | 建成后没有人住的兵营：在哪里（整米）、哪天（绝对日）被留下。不记原来是谁的，双方都能住进去；有团住进去后这一条就没了，兵营成为那个团的 `camp_state`。何时倒塌由 `army_camp_abandoned_days` 算出，不存。LLM 不能改。旧存档缺此字段时为空 | `AbandonedCamps`（由 `CampSystem` 在离营时和每天结束时调用） | 是 |
 | `town_walls` | `TownWall` 的列表（`town`、`begun`、`days`，有值才写 `done`、`built`） | 只有王室花钱筑墙的城镇：何时下令、要多少天、已干多少天、哪天建成（没建成为 0）；其余城镇的城防由地图包决定。城镇易手后这一条仍在。旧存档缺此字段时为空 | `TownWalls`（`TOWN_WALL` 命令、每天的工程） | 是 |
 | `learning` | `Learning` 的列表（`axis`、`tier`、`code`、`begun`、`days`） | 只有玩家王国，只有选过的阶：国王让王国学什么（`learning.csv` 的 `code`）、哪天下令、要多少天。学成与否由这三项算出，不存；下令即定，之后不改。LLM 不能改。旧存档缺此字段时为空表 | `Learnings`（`REALM_LEARN` 命令） | 是 |
 | `supply_lines` | regiment code → {town, rate, state, 月计数…} | 每支部队至多一条补给线（ordered / riding / flowing / cut） | `SupplyLines`、补给命令送达 | 是 |

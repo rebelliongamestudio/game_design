@@ -29,6 +29,7 @@ var cols := 0
 var rows := 0
 var cell_m := 1          # metres of the pack's measure per cell
 var closed := PackedByteArray()
+var rise := PackedByteArray()        # the bake's bytes: the steepest rise per run in each cell, in hundredths, or WATER
 var water := PackedByteArray()       # 1 per WATER cell (open to a courier's grid, closed to a column's)
 var water_open := false              # true: water is no barrier (couriers and wagons), a scarp still is
 var shore: MarchShore = null         # the pack's coast; null for a grid built by hand and where water is open
@@ -116,6 +117,7 @@ static func build(repo: DataRepository, cols_: int, rows_: int, cell_m_: int, sl
 	g.rows = rows_
 	g.cell_m = maxi(1, cell_m_)
 	g._snap = int(repo.bal("army_march_snap_cells"))
+	g.rise = slopes
 	@warning_ignore("integer_division")  # hundredths of rise per run against per mille
 	var limit := int(repo.bal("army_max_slope")) / 10
 	g.closed.resize(cols_ * rows_)
@@ -142,6 +144,13 @@ func is_closed(c: Vector2i) -> bool:
 
 func is_water(c: Vector2i) -> bool:
 	return water[c.y * cols + c.x] == 1
+
+
+## The steepest rise per run in the cell under a point (whole metres), per mille; 0 on water.
+func rise_permille(m: Vector2i) -> int:
+	var c := cell_of(m)
+	var i := c.y * cols + c.x
+	return int(rise[i]) * 10 if i < rise.size() and rise[i] != WATER else 0
 
 
 ## A cell's centre in whole metres.

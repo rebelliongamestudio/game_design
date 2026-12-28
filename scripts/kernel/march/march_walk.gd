@@ -20,6 +20,8 @@ var stopped_by: Variant = ""
 var arrived := false
 ## The share of the day it walks: under 1 where a foe it sees stops it on the way. A forecast's only.
 var share := 1.0
+## The share of the day after which it sets out: its camp comes down first. A forecast's only.
+var starts := 0.0
 ## Whether its battle holds it, so that no later day of a forecast moves it.
 var held := false
 

@@ -39,6 +39,7 @@ granary,output_signed,manor_buildings,granary,output,0,100
 granary,grain_signed,manor_buildings,granary,grain,0,1
 mill,tax_signed,manor_buildings,mill,tax,0,100
 granary,sells,manor_buildings,granary,market,0,1
+granary,kept,manor_buildings,granary,lean,0,0.1
 hungry_gap,yield,hazard_kinds,Dearth,yield_permille,0,0.1
 hungry_gap,unrest_figure_tenths,hazard_kinds,Dearth,unrest,0,10
 hungry_gap,contentment_figure_tenths,hazard_kinds,Dearth,contentment,0,10

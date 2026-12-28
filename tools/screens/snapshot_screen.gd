@@ -2295,13 +2295,12 @@ func _draw_figure_anew() -> void:
 
 ## --hold-line N: N land
 ## regiments stood in the field (the --war-spread seeding), each holding its
-## ground in the hold stance facing south, held camp_after_days already, and
+## ground in the hold stance facing south, in its camp, and
 ## the 3D map pointed at their middle (--at3d unless given).
 func _seed_hold_line() -> void:
 	_war_spread = _hold_line
 	_seed_war_spread()
 	var mid := Vector2.ZERO
-	var hold_days := int(session.kernel.data.bal("camp_after_days"))
 	session.fixture(func(st: GameState) -> void:
 		for c: String in _war_spread_codes:
 			var e := Regiment.edit_of(st, c)
@@ -2310,7 +2309,10 @@ func _seed_hold_line() -> void:
 			e.dest_y_m = e.y_m
 			e.stance = _hold_stance
 			e.facing_deg = 90
-			e.hold_days = hold_days)
+			e.camp_state = Regiment.Camp.new()
+			e.camp_state.phase = CampSystem.CAMPED
+			e.camp_state.build_progress = CampSystem.WHOLE
+			e.camp_state.site = Regiment.Site.new(e.at()))
 	for c: String in _war_spread_codes:
 		mid += Units.position_of(session.kernel.data, session.kernel.state, Units.row(session.kernel.data, c, session.kernel.state))
 	if not _war_spread_codes.is_empty():

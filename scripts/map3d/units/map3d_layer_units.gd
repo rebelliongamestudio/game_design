@@ -86,6 +86,7 @@ var _selected: Array = []  ## the selected codes: their pieces glow (Map3DUnitGl
 var _moves := 0
 var __stands := 0  ## stands()
 var __fought := false  ## whether a piece stood in a battle at the last step
+var __foot_scale := 0.0  ## the scale of the men on foot, the largest a piece has had: an empty camp's size
 var __fans_of: Array = []  ## what the scouting fans were last cut from
 var _marks: Map3DTacticMarks  ## a tactic's places, laid while the player points at it
 var duel_show := Map3DDuelShow.new()  ## the champions' duel before a battle; Map3DInput hands it a click
@@ -433,9 +434,13 @@ func step(delta: float) -> bool:
 			continue
 		var piece: Map3DPiece = pieces[code]
 		var k := piece.seat.camp_scale if piece.seat.camp_scale > 0.0 else piece.build.node.basis.get_scale().x
+		if not piece.in_battle():
+			__foot_scale = maxf(__foot_scale, k)
 		_camps.sync(self, ctx, game, qual.road_step(), code, piece, _walk.position_of(code),
 			_walk.yaw_of(code), k * camp_size_ratio * (1.0 if piece.in_battle() else 1.0 / repo.bal("map3d_piece_size")), camp_back_m)
 	_camps.prune(pieces)
+	if __foot_scale > 0.0:
+		_camps.sync_empty(self, ctx, qual.road_step(), __foot_scale * camp_size_ratio / repo.bal("map3d_piece_size"), camp_back_m)
 	fires.step(self, pieces, _walk, delta)
 	if afoot:
 		stir()

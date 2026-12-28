@@ -1,11 +1,12 @@
 class_name Map3DUnitCamps
 extends RefCounted
 ## Snapshot-only camp presentation. Facilities stay at the saved site, stand
-## plumb on their own ground and dismantle through the saved packing day. The first camp of a view
+## plumb on their own ground, and go up and come down with what the saved camp says stands. The first camp of a view
 ## has its ground worked out on a worker thread (Map3DCampGround) and is pitched once that is there.
 
 const FACILITIES := ["CommandTent", "TentA", "TentB", "SupplyCart", "Stores", "Watch"]
 var camps: Dictionary = {}  ## code -> unowned runtime camp root
+var empty: Dictionary[Vector2i, Node3D] = {}  ## where an abandoned camp stands, whole metres -> its root
 var _snapshot := Map3DSnapshot.new()
 var _ground: Map3DCampGround  ## what the camps keep off, null until it is worked out
 
@@ -18,18 +19,18 @@ static func asset_key(phase: String) -> String:
 	return phase if phase in ["building", "camped", "packing"] else ""
 
 
-## Share of facilities still standing; packing never consults battle state.
-static func progress(camp: Map3DSnapshot.Camp, day: int, share: float, build_days: int) -> float:
-	var built := clampf(float(camp.stands.build_progress) / 1000.0, 0.0, 1.0)
+## The share of the facilities that stands at the day's `share`: a camp goes up, and comes down, from the
+## day's start on, a whole one in `work_days`; one that was told to only today begins tomorrow.
+static func progress(camp: Map3DSnapshot.Camp, day: int, share: float, work_days: float) -> float:
+	var stands := clampf(float(camp.stands.build_progress) / CampSystem.WHOLE, 0.0, 1.0)
+	var worked := share / maxf(work_days, 0.001) if camp.stands.last_updated_day < day else 0.0
 	match asset_key(camp.stands.phase):
 		"camped":
 			return 1.0
 		"building":
-			return minf(1.0, built + (0.0 if camp.under_attack else share / maxi(build_days, 1)))
+			return minf(1.0, stands + (0.0 if camp.under_attack else worked))
 		"packing":
-			var start := camp.stands.pack_start_day if camp.stands.pack_start_day >= 0 else day
-			var end := camp.stands.move_not_before_day if camp.stands.move_not_before_day >= 0 else start + 1
-			return built * (1.0 - clampf((float(day - start) + share) / maxi(end - start, 1), 0.0, 1.0))
+			return maxf(0.0, stands - worked)
 	return 0.0
 
 
@@ -63,33 +64,73 @@ func sync(layer: Node3D, ctx: Map3DContext, game: Map3DGameView, road_step: floa
 	if key == "" or camped.stands.site == null:
 		_drop(code)
 		return
-	if _ground == null:
-		_ground = ctx.clear_ground.find(ctx, road_step)
-	if _ground == null:
+	if not __finds_ground(ctx, road_step):
 		return
 	if not camps.has(code):
-		var path := GameArt.path(GameArt.CAMP_MODELS, key)
-		var scene := Map3DAssetCache.scene(path) if path != "" else null
-		if path != "" and scene == null:
-			Map3DWorldLoader.warn_once("units:" + path, "map3d units: no model at " + path)
-		var camp := scene.instantiate() as Node3D if scene != null else null
+		var camp := __pitch(layer, key, "Camp_" + code.replace(":", "_"))
 		if camp == null:
 			return
-		camp.name = "Camp_" + code.replace(":", "_")
-		layer.add_child(camp)  # no owner: never saved into the authored scene
 		camps[code] = camp
 	var node: Node3D = camps[code]
-	var at := ctx.to_world(MapCoords.metres_to_pack(ctx.repo, camped.stands.site.at()))
-	# A turn by the regiment must not move an already pitched camp either.
-	var layout_key := [at, k]
-	if node.get_meta("layout_key", []) != layout_key:
-		var anchor := behind(at, 0.0, back_m * k)
-		node.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * k), Vector3(anchor.x, 0.0, anchor.y))
-		_layout(ctx, node)
-		node.set_meta("layout_key", layout_key)
+	__settle(ctx, node, camped.stands.site.at(), k, back_m)
 	var share := 1.0 if _snapshot.day_committed else maxf(game.share_of(_snapshot.absolute_day), 0.0)
 	var standing := progress(camped, _snapshot.absolute_day, share,
-		int(ctx.repo.bal("army_camp_build_days")))
+		ctx.repo.bal("army_camp_work_days"))
+	__show(node, standing)
+
+
+## The camps nobody lives in, whole, each where it was left.
+func sync_empty(layer: Node3D, ctx: Map3DContext, road_step: float, k: float, back_m: float) -> void:
+	for at: Vector2i in empty.keys():
+		if not at in _snapshot.abandoned_camps:
+			empty[at].queue_free()
+			empty.erase(at)
+	if _snapshot.abandoned_camps.is_empty() or not __finds_ground(ctx, road_step):
+		return
+	for at in _snapshot.abandoned_camps:
+		if not empty.has(at):
+			var camp := __pitch(layer, asset_key("camped"), "EmptyCamp_%d_%d" % [at.x, at.y])
+			if camp == null:
+				return
+			empty[at] = camp
+		__settle(ctx, empty[at], at, k, back_m)
+		__show(empty[at], 1.0)
+
+
+## Whether the ground the camps keep off is worked out.
+func __finds_ground(ctx: Map3DContext, road_step: float) -> bool:
+	if _ground == null:
+		_ground = ctx.clear_ground.find(ctx, road_step)
+	return _ground != null
+
+
+## A camp's model under `layer`, null where there is none.
+func __pitch(layer: Node3D, key: String, called: String) -> Node3D:
+	var path := GameArt.path(GameArt.CAMP_MODELS, key)
+	var scene := Map3DAssetCache.scene(path) if path != "" else null
+	if path != "" and scene == null:
+		Map3DWorldLoader.warn_once("units:" + path, "map3d units: no model at " + path)
+	var camp := scene.instantiate() as Node3D if scene != null else null
+	if camp != null:
+		camp.name = called
+		layer.add_child(camp)  # no owner: never saved into the authored scene
+	return camp
+
+
+## Stands the camp `node` at `site`, whole metres, at the scale `k`. A turn by its regiment does not move it.
+func __settle(ctx: Map3DContext, node: Node3D, site: Vector2i, k: float, back_m: float) -> void:
+	var at := ctx.to_world(MapCoords.metres_to_pack(ctx.repo, site))
+	var layout_key := [at, k]
+	if node.get_meta("layout_key", []) == layout_key:
+		return
+	var anchor := behind(at, 0.0, back_m * k)
+	node.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * k), Vector3(anchor.x, 0.0, anchor.y))
+	_layout(ctx, node)
+	node.set_meta("layout_key", layout_key)
+
+
+## Shows the share `standing` of the camp's facilities.
+func __show(node: Node3D, standing: float) -> void:
 	var facilities: Array = node.get_meta("facilities", [])
 	for i: int in facilities.size():
 		var f: Dictionary = facilities[i]

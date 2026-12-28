@@ -167,8 +167,7 @@ func test_a_reaim_of_a_packing_march_keeps_its_packing() -> void:
 	var f := _fixture()
 	var e := Regiment.edit_of(f.state, f.a)
 	var camp := Regiment.Camp.new()
-	camp.read({"phase": CampSystem.PACKING, "idle_days": 5, "build_progress": 1000,
-		"pack_start_day": 3, "move_not_before_day": 4, "last_updated_day": -1, "site": {"x_m": BASE.x, "y_m": BASE.y}})
+	camp.read({"phase": CampSystem.PACKING, "build_progress": 600, "last_updated_day": -1, "site": {"x_m": BASE.x, "y_m": BASE.y}})
 	e.camp_state = camp
 	e.order = ArmySystem.ORDER_MARCH
 	e.dest_x_m = BASE.x + 900
@@ -177,7 +176,7 @@ func test_a_reaim_of_a_packing_march_keeps_its_packing() -> void:
 	BattleTaskSystem.track_day(f.repo, f.state)
 	assert_eq(_dest(f), BASE + Vector2i(5000, 0))
 	e = f.state.regiments[f.a]
-	assert_eq(int(e.camp_state.pack_start_day), 3)
+	assert_eq(e.camp_state.build_progress, 600)
 	assert_eq(int(e.march.departure.dest_x_m), BASE.x + 5000)
 
 func test_the_snapshot_survives_the_save() -> void:

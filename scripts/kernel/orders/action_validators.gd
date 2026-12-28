@@ -77,6 +77,11 @@ static func validate_army(data: DataRepository, req: ActionRequest, state: GameS
 		if ArmySeats.seat_of(data, state, town) == code:
 			return Msg.make("order.refused.seat_already_held", {"regiment": code, "town": town})
 		return Msg.ok()
+	if req.action_code == CampOrders.PITCH or req.action_code == CampOrders.STRIKE:
+		if not CourierSystem.carries_orders(reg):
+			return Msg.make("order.refused.fleet_no_camp", {"regiment": code})
+		return CampOrders.pitch_refusal(data, state, code) if req.action_code == CampOrders.PITCH \
+			else CampOrders.strike_refusal(state, code)
 	if req.action_code == "ARMY_GARRISON":
 		return Msg.ok()
 	if state.military_rosters.has(code) and not MilitaryCommanders.is_led(data, state, code):

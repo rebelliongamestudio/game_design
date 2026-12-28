@@ -4,12 +4,11 @@ extends RefCounted
 ## gives way or halts before a blocker, arrives, and its state is published
 ## for the map. Writes only the march entries it is handed.
 
-## What a walk changes of a regiment, and what breaking camp does: its own fields and its march's.
+## What a walk changes of a regiment: its own fields and its march's, and what setting out changes.
 const __PLACE: Array[String] = ["x_m", "y_m", "dest_x_m", "dest_y_m", "order"]
 const __ROAD: Array[String] = ["route_m", "waypoints_m", "waited", "waited_day", "wait_on", "halted_by", "halt_day",
 	"halt_aim_m", "road_blocked_by", "gone_round"]
-const __CAMP: Array[String] = ["camp_state"]
-const __BREAKING_CAMP: Array[String] = ["departure", "moved_day"]
+const __SETTING_OUT: Array[String] = ["departure", "moved_day"]
 
 ## One DAY of marching for every regiment under a march order, in code order,
 ## the player's first and then the foes' (GameState.foes).
@@ -234,8 +233,9 @@ static func day_walk_of(repo: DataRepository, state: GameState, code: String, gr
 	if share >= 1.0:
 		return walked
 	var road: Array = walked.passed + [walked.at]
-	var stopped := MarchRoute.walk(record.at(), road, mini(floori(today.metres * share), ceili(MarchRoute.length_from(record.at(), road))))
+	var stopped := MarchRoute.walk(record.at(), road, mini(floori(today.walked_m(share)), ceili(MarchRoute.length_from(record.at(), road))))
 	stopped.share = share
+	stopped.starts = walked.starts
 	return stopped
 
 
@@ -286,6 +286,9 @@ static func day_walk_budget(repo: DataRepository, state: GameState, code: String
 	if pace <= 0:
 		return 0
 	var left := MarchRoute.length_from(here, ArmyRoute.path_of(entry))
+	if CampSystem.is_packing(entry):   # the part of the day that its camp leaves it, at the day's pace
+		@warning_ignore("integer_division")  # whole metres
+		return mini(pace * CampSystem.marching_permille(repo, entry, state.absolute_day()) / CampSystem.WHOLE, ceili(left))
 	var days := int(ceil(float(left) / float(pace)))
 	if days <= 1:
 		return mini(pace, int(ceil(left)))
@@ -376,13 +379,14 @@ static func __march_column(repo: DataRepository, state: GameState, step: MarchSt
 		or current.dest_y_m != saved.dest_y_m
 	UnitGait.refresh(repo, state, code, current)
 	var budget := saved.day_budget_m
-	if budget <= 0 or not CampSystem.can_march_entry(current, state.absolute_day()):
+	if budget <= 0 or substep_index < saved.sets_out_at or not CampSystem.can_march_entry(current, state.absolute_day()):
 		ground.moved(code, current)
 		return
 	var walked_today := saved.day_walked_m
+	var steps := maxi(pace_divisor - saved.sets_out_at, 1)   # the steps left to it once its camp is down
 	@warning_ignore("integer_division")
-	var step_budget := budget / maxi(pace_divisor, 1)
-	if substep_index < budget % maxi(pace_divisor, 1):
+	var step_budget := budget / steps
+	if substep_index - saved.sets_out_at < budget % steps:
 		step_budget += 1
 	if substep_index == pace_divisor - 1:
 		step_budget = maxi(step_budget, budget - walked_today)
@@ -390,17 +394,13 @@ static func __march_column(repo: DataRepository, state: GameState, step: MarchSt
 	if saved.order == ArmySystem.ORDER_MARCH \
 			and UnitGait.pays_run(repo, state, code, current, pace_divisor):
 		step_budget = UnitGait.run_step_m(repo, step_budget)
-	var was_packing := CampSystem.is_packing(current)
 	var walked := march_one(repo, state, code, saved, state.absolute_day(), ground,
 		pace_divisor, substep_index, budget, step_budget)
 	saved.day_walked_m = walked_today + walked.metres
 	if saved.march.moved_day == state.absolute_day():
 		current.march.moved_day = state.absolute_day()
 	if not command_changed:
-		current.take(saved, __CAMP)
-		current.march.take(saved.march, __BREAKING_CAMP)
-		if was_packing and not CampSystem.is_packing(current):
-			ArmyGround.leave(repo, state, code)
+		current.march.take(saved.march, __SETTING_OUT)
 	elif walked.metres > 0:
 		# the newer order found it where the day began and may have settled it there
 		ArmyGround.leave(repo, state, code)
@@ -523,10 +523,14 @@ static func __walk_one(repo: DataRepository, state: GameState, code: String, ent
 			or entry.order != ArmySystem.ORDER_MARCH \
 			or Units.row(repo, code, state) == null:
 		return false
+	var divisor := maxi(pace_divisor, 1)
+	var awake := CampSystem.marching_permille(repo, entry, abs_day)
+	if divisor == 1 and awake > 0 and CampSystem.is_packing(entry):   # a whole day at once: its camp comes down first
+		today.starts = 1.0 - float(awake) / CampSystem.WHOLE
+		CampSystem.is_down(entry)
 	if not CampSystem.can_march_entry(entry, abs_day):
 		return false
 	var here := entry.at()
-	var divisor := maxi(pace_divisor, 1)
 	var full := 0
 	if step_budget >= 0:
 		full = step_budget
@@ -540,6 +544,9 @@ static func __walk_one(repo: DataRepository, state: GameState, code: String, ent
 			entry.carry_days if entry.carry_days > 0 else -1)
 		if daily_pace <= 0:
 			return false
+		if awake < CampSystem.WHOLE:
+			@warning_ignore("integer_division")
+			daily_pace = daily_pace * awake / CampSystem.WHOLE
 		@warning_ignore("integer_division") # legacy one-call day movement, or direct substep callers
 		full = daily_pace / divisor
 		if substep_index < daily_pace % divisor:
@@ -582,8 +589,6 @@ static func __walk_one(repo: DataRepository, state: GameState, code: String, ent
 					return false
 				today.passed = before_contact.slice(0, -1)
 				halt_before(entry, verdict.at, ground.unit(verdict.blocker), abs_day)
-				if entry.at() != here and CampSystem.is_packing(entry):
-					_release_camp_on_movement(entry)
 				return true
 			if verdict.kind == MarchClearance.Verdict.Kind.THROUGH:
 				through.append_array(verdict.members)
@@ -641,8 +646,6 @@ static func __walk_one(repo: DataRepository, state: GameState, code: String, ent
 			and (left <= full or after_walk <= 1.0 or final_rounding_arrival))):
 		entry.x_m = entry.dest_x_m
 		entry.y_m = entry.dest_y_m
-		if entry.at() != here:
-			_release_camp_on_movement(entry)
 		entry.march.moved_day = abs_day
 		entry.order = ArmySystem.ORDER_GARRISON          # arrived: it holds the ground it was sent to
 		ArmyRoute.clear_route(entry)
@@ -650,8 +653,6 @@ static func __walk_one(repo: DataRepository, state: GameState, code: String, ent
 		return true
 	entry.x_m = walked.at.x
 	entry.y_m = walked.at.y
-	if entry.at() != here:
-		_release_camp_on_movement(entry)
 	entry.march.moved_day = abs_day
 	today.passed = walked.passed
 	if not entry.march.route_m.is_empty() or detoured:
@@ -678,8 +679,6 @@ static func __remember_round(entry: Regiment, members: Array, ground: MarchGroun
 ## A pursuit limit stops advance at the physical point; camping must not snap
 ## it to a town slot or remove an encounter that is still in contact.
 static func _stop_pursuit(entry: Regiment, at: Vector2i, abs_day: int) -> void:
-	if entry.at() != at:
-		_release_camp_on_movement(entry)
 	entry.x_m = at.x
 	entry.y_m = at.y
 	entry.dest_x_m = at.x
@@ -688,13 +687,6 @@ static func _stop_pursuit(entry: Regiment, at: Vector2i, abs_day: int) -> void:
 	entry.march.moved_day = abs_day
 	ArmyRoute.clear_route(entry)
 	ArmyRoute.drop_hold(entry)
-	__drop_departure(entry)
-
-
-static func _release_camp_on_movement(entry: Regiment) -> void:
-	if not CampSystem.is_packing(entry):
-		return
-	CampSystem.departure_started(entry)
 	__drop_departure(entry)
 
 

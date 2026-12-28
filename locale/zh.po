@@ -148,8 +148,17 @@ msgstr "正在挨饿"
 msgid "army.morale.well_fed"
 msgstr "粮饷充足"
 
+msgid "army.order.afield"
+msgstr "在野外停驻"
+
 msgid "army.order.camp"
-msgstr "野外扎营"
+msgstr "住在野外的兵营里"
+
+msgid "army.order.camp_down"
+msgstr "正在拆除兵营"
+
+msgid "army.order.camp_up"
+msgstr "正在扎营"
 
 msgid "army.order.camped"
 msgstr "城镇旁扎营"
@@ -1799,7 +1808,7 @@ msgid "card.order.granary"
 msgstr "修建粮仓 — 你自己的 {civil} 民用物资"
 
 msgid "card.order.granary_full"
-msgstr "在{manor}修建粮仓 — 用你自己的 {civil} 民用物资，工期 {days_as_days}。建成后那里的收成多 {pct}%，你自己的库里每月另进 {goods} 民用物资。"
+msgstr "在{manor}修建粮仓 — 用你自己的 {civil} 民用物资，工期 {days_as_days}。建成后那里的收成多 {pct}%，荒年也至少收到平年的 {share}%；你自己的库里每月另进 {goods} 民用物资。"
 
 msgid "card.order.hurry"
 msgstr "加急{building_upper} — {gold} 金"
@@ -5323,6 +5332,12 @@ msgstr "进攻{foe}的命令"
 msgid "courier.order.battle_report"
 msgstr "战报"
 
+msgid "courier.order.camp"
+msgstr "扎营命令"
+
+msgid "courier.order.camp_strike"
+msgstr "拆除兵营的命令"
+
 msgid "courier.order.carry"
 msgid_plural "courier.order.carry"
 msgstr[0] "命令携带 {n} 天的补给"
@@ -5461,6 +5476,15 @@ msgstr "{character}因此更看重你。"
 
 msgid "court.lesson.up"
 msgstr "{field_lower}涨了{num}"
+
+msgid "data.action.army_camp.label"
+msgstr "让一个团扎营"
+
+msgid "data.action.army_camp_strike.label"
+msgstr "拆除一个团的兵营"
+
+msgid "data.action.army_drill.label"
+msgstr "在兵营中训练一个团"
 
 msgid "data.action.army_garrison.label"
 msgstr "命军团就地停驻"
@@ -6333,13 +6357,13 @@ msgid "data.book.grain_policy.title"
 msgstr "粮食政策"
 
 msgid "data.book.granary.lines"
-msgstr "出产 {output_signed}%|储备粮每月 {grain_signed}|王室每月能多卖的货：每类值 {sells} 金"
+msgstr "出产 {output_signed}%|荒年：至少收到平年的 {kept}%|你自己的存粮每月 {grain_signed}|王室每月能多卖的货：每类值 {sells} 金"
 
 msgid "data.book.granary.quote"
 msgstr "又闹老鼠。买猫两只，一只一便士。粮仓现有猫：一只。"
 
 msgid "data.book.granary.rule"
-msgstr "建在产粮食的庄园。它每月往王国的储备里送粮；有了地方存放，王室每月能卖掉的货也多一些。它救不了坏收成：到了荒年，地里还是长得少。"
+msgstr "建在产粮食的庄园。收进仓里的粮不会烂掉，所以荒年里那里的收成少损失一些。它每月往你自己的库里送粮；有了地方存放，王室每月能卖掉的货也多一些。"
 
 msgid "data.book.granary.title"
 msgstr "粮仓"
@@ -16796,6 +16820,12 @@ msgstr "每月"
 msgid "data.manor_section.works.label"
 msgstr "工程与价值"
 
+msgid "data.order_cost.army_camp.cost.0"
+msgstr "扎营的木桩和绳索"
+
+msgid "data.order_cost.army_camp_strike.cost.0"
+msgstr "装运兵营的车夫"
+
 msgid "data.order_cost.army_garrison.cost.0"
 msgstr "军需官安排营房"
 
@@ -21456,6 +21486,12 @@ msgstr "召{regiment}回{town}"
 msgid "letter.order.call_back_days"
 msgstr "召{regiment}回城（{days_as_days}）"
 
+msgid "letter.order.camp"
+msgstr "扎营"
+
+msgid "letter.order.camp_strike"
+msgstr "拆除兵营"
+
 msgid "letter.order.carry"
 msgstr "携带 {days_as_days}补给"
 
@@ -21948,6 +21984,9 @@ msgstr "{lender}：借款将到期"
 
 msgid "letter.title.monthly"
 msgstr "总管的报告 — 第 {year} 年{Season}第 {month} 日"
+
+msgid "letter.title.no_camp"
+msgstr "未能扎营 — {regiment}"
 
 msgid "letter.title.plunder"
 msgstr "劫掠：{who}"
@@ -22952,11 +22991,35 @@ msgstr "傀儡"
 msgid "opinion.tie.type.rival"
 msgstr "对手"
 
+msgid "order.army.camp.hint"
+msgstr "这个团停下来，用半天扎好兵营。住在营里防守更强，路上损耗的补给更少，士兵也会慢慢长进。\n安稳待满一周的团会自己扎营。"
+
+msgid "order.army.camp.label"
+msgstr "扎营"
+
+msgid "order.army.camp_strike.hint"
+msgstr "要用半天，什么也不留给别人。如果直接行军离开，空营会留在原地。"
+
+msgid "order.army.camp_strike.label"
+msgstr "拆除兵营"
+
 msgid "order.army.drill.hint"
 msgstr "听您号令的每个团都操练，不只这一个；正在交战或被围在城里的除外。\n每团训练增加 {training}，最高到 {most}，打起仗来更强。动荡增加 {unrest}。"
 
 msgid "order.army.drill.label"
 msgstr "操练全军 · {gold}金，{goods} 战略物资"
+
+msgid "order.army.march_out.hint"
+msgstr "再点地图上的目的地。士兵立刻出发，空营原地留 {days} 天：谁停在那里谁就能住进去，敌人也一样。"
+
+msgid "order.army.march_out.label"
+msgstr "离营行军…"
+
+msgid "order.army.train.hint"
+msgstr "只有这个团立刻操练，训练增加 {training}，最高到 {most}，不会引起动荡。\n住在营里，每 {days} 天还会再长 1 点。"
+
+msgid "order.army.train.label"
+msgstr "在兵营中训练"
 
 msgid "order.company.dismiss"
 msgstr "遣走他们 — {gold} 金，结清到今天的军饷"
@@ -23096,6 +23159,21 @@ msgstr "你自己的民用物资不足以在{manor}建造{building}（需要 {ne
 msgid "order.refused.building_underway"
 msgstr "{manor}已在建造{building}"
 
+msgid "order.refused.camp_at_town"
+msgstr "{regiment}驻在城镇，不需要扎营"
+
+msgid "order.refused.camp_coming_down"
+msgstr "{regiment}已经在拆除兵营"
+
+msgid "order.refused.camp_in_battle"
+msgstr "{regiment}正在交战"
+
+msgid "order.refused.camp_stands"
+msgstr "{regiment}已经有兵营了"
+
+msgid "order.refused.camp_too_steep"
+msgstr "这里太陡，{regiment}无法扎营"
+
 msgid "order.refused.commander_cannot_enlist"
 msgstr "此人不能作为军事人员入伍。"
 
@@ -23153,6 +23231,12 @@ msgstr "请选择支持{character}、支持{character_to}，或两边都不支�
 msgid "order.refused.decree_reserved_rewards"
 msgstr "国库不能把预留的战场赏金用于这道法令"
 
+msgid "order.refused.drill_known"
+msgstr "{regiment}已经学会了操练能教的一切"
+
+msgid "order.refused.drill_no_camp"
+msgstr "{regiment}要住进扎好的兵营才能训练"
+
 msgid "order.refused.faction_asks_nothing"
 msgstr "{Faction}要的，你都已经给了"
 
@@ -23182,6 +23266,9 @@ msgstr "这支野战部队不归你指挥。"
 
 msgid "order.refused.fleet_inland"
 msgstr "{regiment}是舰队，不能派往内陆"
+
+msgid "order.refused.fleet_no_camp"
+msgstr "{regiment}在海上，不能扎营"
 
 msgid "order.refused.fleet_no_stance"
 msgstr "{regiment}是舰队：没有战斗姿态"
@@ -23359,6 +23446,9 @@ msgstr "{house}家族不肯出让{manor}：那会使它失去{province}，而它
 
 msgid "order.refused.march_rides"
 msgstr "给{regiment}的行军令已在途中，约{days_as_days}后送到。"
+
+msgid "order.refused.no_camp"
+msgstr "{regiment}没有兵营"
 
 msgid "order.refused.no_candidate"
 msgstr "眼下不能请这个人出任{seat_lower}"
@@ -24294,10 +24384,10 @@ msgid "order.tradeoff.granary_once"
 msgstr "粮仓落成时带来 {goods} 民用物资，只此一次，往后不再添。"
 
 msgid "order.tradeoff.granary_harvest"
-msgstr "可以建在{manor}，工期 {days_as_days}。建成后那里的收成多 {pct}%，你自己的库里每月另进 {goods} 民用物资。要是赶在今年秋收前建成，王室存粮还能多收 {harvest}。"
+msgstr "可以建在{manor}，工期 {days_as_days}。建成后那里的收成多 {pct}%，荒年也至少收到平年的 {share}%；你自己的库里每月另进 {goods} 民用物资。要是赶在今年秋收前建成，王室存粮还能多收 {harvest}。"
 
 msgid "order.tradeoff.granary_works"
-msgstr "可以建在{manor}，工期 {days_as_days}。建成后那里的收成多 {pct}%，你自己的库里每月另进 {goods} 民用物资。"
+msgstr "可以建在{manor}，工期 {days_as_days}。建成后那里的收成多 {pct}%，荒年也至少收到平年的 {share}%；你自己的库里每月另进 {goods} 民用物资。"
 
 msgid "order.tradeoff.harsh_justice"
 msgstr "以恐惧换秩序；代价是民心。"
@@ -24408,11 +24498,23 @@ msgstr "王家粮仓储备完毕"
 msgid "outcome.build.road"
 msgstr "{province}的道路：王室在当地的庄园每月多收 {gold} 金"
 
+msgid "outcome.camp.drill"
+msgstr "在兵营中训练"
+
+msgid "outcome.camp.drilled"
+msgstr "{regiment}在兵营中训练：训练度现为 {training}"
+
 msgid "outcome.carry.area_recall"
 msgstr "携区域任务的召回令"
 
 msgid "outcome.carry.area_task"
 msgstr "携区域任务：{kind_lower}"
+
+msgid "outcome.carry.camp"
+msgstr "携扎营命令"
+
+msgid "outcome.carry.camp_strike"
+msgstr "携拆除兵营的命令"
 
 msgid "outcome.carry.carry_days"
 msgid_plural "outcome.carry.carry_days"
@@ -25979,6 +26081,9 @@ msgstr "每月耗用 {units} {good}"
 
 msgid "ui.map.yield.gold"
 msgstr "每月 {gold_signed} 金"
+
+msgid "ui.map.yield.lean"
+msgstr "荒年收成至少有平年的 {share}%"
 
 msgid "ui.map.yield.line"
 msgstr "{name} — {items}"

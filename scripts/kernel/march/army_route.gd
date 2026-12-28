@@ -91,14 +91,6 @@ static func piece_heading(repo: DataRepository, state: GameState, code: String) 
 	return h if h != Vector2.ZERO else facing_of(state, code)
 
 
-## Whether a regiment currently occupies its saved, fully built physical camp.
-static func camped(repo: DataRepository, state: GameState, code: String) -> bool:
-	var e: Regiment = state.regiments.get(code)
-	if e == null or e.camp_state == null or e.camp_state.phase != CampSystem.CAMPED:
-		return false
-	return e.camp_state.stands_at(e.at()) and ArmyGround.garrison_town(repo, state, code) == ""
-
-
 ## The order a regiment is under: "march", "garrison" or "standby" (no order).
 static func order_of(repo: DataRepository, state: GameState, code: String) -> String:
 	var entry := Units.record_or_start(repo, state, code)
@@ -193,16 +185,15 @@ static func set_march(repo: DataRepository, state: GameState, code: String, dest
 ## (`waypoints_m`); without, the way round any ground it cannot climb
 ## (MarchPath) — and when the straight line is clear, no route at all.
 static func set_march_m(repo: DataRepository, state: GameState, code: String, dest: Vector2i,
-		waypoints: Array = [], march_already_done := false) -> void:
+		waypoints: Array = []) -> void:
 	ArmySystem.ensure(repo, state)
 	if not state.regiments.has(code):
 		return
-	CampSystem.ensure_legacy(repo, state, code)
 	var entry := Regiment.edit_of(state, code)
 	entry.dest_x_m = dest.x
 	entry.dest_y_m = dest.y
 	entry.order = ArmySystem.ORDER_MARCH
-	CampSystem.request_departure(state, code, state.absolute_day(), march_already_done)
+	CampSystem.request_departure(state, code)
 	entry = Regiment.edit_of(state, code)
 	entry.march.departure = null   # an older march waits no longer
 	if CampSystem.is_packing(entry):

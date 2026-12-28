@@ -105,6 +105,21 @@ static func meet(repo: DataRepository, state: GameState) -> Array:
 	return met
 
 
+## Where the abandoned camps stand that the crown knows of, whole metres, in the order they were left: those
+## on its own land, and those in its `View`.
+static func abandoned_camps(repo: DataRepository, state: GameState) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if state.abandoned_camps.is_empty():
+		return out
+	var realm := repo.resolve_realm("player_realm")
+	var view := View.of(repo, state)
+	for camp in state.abandoned_camps:
+		var province := MapManors.province_of(repo, MapEconomy.cell_at(repo, MapCoords.metres_to_pack(repo, camp.at())), state)
+		if MapOwnership.owner_of(repo, state, province) == realm or view.sees(camp.at()):
+			out.append(camp.at())
+	return out
+
+
 ## --- Scouting ----------
 
 ## The sector a crown land unit scouts as it marches: {r_m (whole metres), arc_deg

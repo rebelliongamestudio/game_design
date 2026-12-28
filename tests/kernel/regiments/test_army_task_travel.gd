@@ -73,14 +73,16 @@ func test_received_revision_keeps_its_circle_until_replacement_arrives() -> void
 	ArmyTasks.step_day(repo, s)
 	assert_eq(_dest(), changed)
 
-func test_packing_and_json_retry_preserve_deadline() -> void:
-	Regiment.edit_of(s, code).camp_state = Regiment.from_dict({"camp_state": {"phase": CampSystem.CAMPED, "pack_start_day": -1,
-		"move_not_before_day": -1, "site": {"x_m": home.x, "y_m": home.y}}}).camp_state
+func test_a_retry_after_a_save_does_not_begin_the_packing_anew() -> void:
+	Regiment.edit_of(s, code).camp_state = Regiment.from_dict({"camp_state": {"phase": CampSystem.PACKING, "build_progress": 1000, "site": {"x_m": home.x, "y_m": home.y}}}).camp_state
 	_receive()
 	ArmyTasks.step_day(repo, s)
 	var day := s.absolute_day()
 	assert_false(CampSystem.can_march(s, code, day))
-	assert_true(CampSystem.can_march(s, code, day + 1))
+	assert_true(CampSystem.is_packing(s.regiments[code]))
+	CampSystem.work_substep(repo, s, 10)
+	var stands: int = s.regiments[code].camp_state.build_progress
+	assert_lt(stands, CampSystem.WHOLE)
 	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
 	var before := SaveLoad.state_hash(restored)
 	ArmyTasks.step_day(repo, restored)
@@ -88,7 +90,7 @@ func test_packing_and_json_retry_preserve_deadline() -> void:
 	s = restored
 	s.day += 1
 	ArmyTasks.step_day(repo, s)
-	assert_eq(int(s.regiments[code].camp_state.move_not_before_day), day + 1)
+	assert_eq(s.regiments[code].camp_state.build_progress, stands)
 
 func _grid(wall: bool) -> void:
 	repo.balance["army_march_grid_px"] = 1.0
@@ -204,12 +206,12 @@ func test_real_daily_march_reaches_circle_and_waits_without_search_completion() 
 	assert_eq(s.regiments[code].order, ArmySystem.ORDER_GARRISON)
 
 func test_recall_during_packing_cannot_restore_departure_on_later_day() -> void:
-	Regiment.edit_of(s, code).camp_state = Regiment.from_dict({"camp_state": {"phase": CampSystem.CAMPED, "pack_start_day": -1,
-		"move_not_before_day": -1, "site": {"x_m": home.x, "y_m": home.y}}}).camp_state
+	Regiment.edit_of(s, code).camp_state = Regiment.from_dict({"camp_state": {"phase": CampSystem.PACKING, "build_progress": 1000, "site": {"x_m": home.x, "y_m": home.y}}}).camp_state
 	_receive()
+	ArmyTasks.step_day(repo, s)
 	var engine := TickEngine.new(repo)
-	assert_eq(engine.resolve_day(s).status, "complete")
-	assert_eq(_at(), home, "the full packing day moves nothing")
+	assert_true(CampSystem.is_packing(s.regiments[code]))
+	assert_eq(_at(), home, "nothing moves before the camp is down")
 	assert_true(s.regiments[code].march.departure != null)
 	ArmyTasks.cancel(s, id)
 	_receive(2, "cancelled")
@@ -236,8 +238,7 @@ func test_new_revision_of_older_task_can_replace_newer_task_after_receipt() -> v
 	assert_eq(_dest(), revised, "issuance order includes revisions, not just task IDs")
 
 func test_battle_pause_discards_packed_search_departure_after_json() -> void:
-	Regiment.edit_of(s, code).camp_state = Regiment.from_dict({"camp_state": {"phase": CampSystem.CAMPED, "pack_start_day": -1,
-		"move_not_before_day": -1, "site": {"x_m": home.x, "y_m": home.y}}}).camp_state
+	Regiment.edit_of(s, code).camp_state = Regiment.from_dict({"camp_state": {"phase": CampSystem.PACKING, "build_progress": 1000, "site": {"x_m": home.x, "y_m": home.y}}}).camp_state
 	_receive()
 	ArmyTasks.step_day(repo, s)
 	assert_true(s.regiments[code].march.departure != null)

@@ -69,7 +69,6 @@ func test_camps_hide_unseen_enemies_and_keep_attacked_packing_progress() -> void
 	Regiment.edit_of(state, code).camp_state = camp
 	camp.phase = "packing"
 	camp.build_progress = 1
-	camp.pack_start_day = 3
 	state.battles.assign([Battle.from_dict({"id": 33, "att": [code], "def": [], "status": "active"})])
 	var bridge := Bridge.new()
 	var snapshot := bridge.make(repo, state)
@@ -79,6 +78,19 @@ func test_camps_hide_unseen_enemies_and_keep_attacked_packing_progress() -> void
 	var visible: Array = Map3DSight.new().regiments(repo, state, false).map(func(r: Unit) -> String: return r.regiment_code)
 	for shown: String in snapshot.camps:
 		assert_true(shown in visible)
+
+func test_the_snapshot_names_the_abandoned_camps_the_crown_knows_of() -> void:
+	var repo := SuiteData.repo()
+	var state := SuiteData.campaign(repo, 994)
+	var bridge := Bridge.new()
+	assert_eq(bridge.make(repo, state).abandoned_camps, [] as Array[Vector2i])
+	var at: Vector2i = state.regiments[state.regiments.keys()[0]].at()
+	AbandonedCamps.leave(state, at)
+	assert_eq(bridge.make(repo, state).abandoned_camps, [at] as Array[Vector2i])
+	state.tick = maxi(state.tick, 1) + ceili(repo.bal("army_camp_abandoned_days") / Calendar.DAYS_PER_TICK)
+	AbandonedCamps.fall(repo, state)
+	assert_eq(bridge.make(repo, state).abandoned_camps, [] as Array[Vector2i])
+
 
 func test_snapshot_rebuilds_when_a_paused_king_order_changes() -> void:
 	var repo := SuiteData.repo()
@@ -194,8 +206,6 @@ func test_blocked_encounter_keeps_the_committed_king_and_camp_stationary() -> vo
 	var camp := Regiment.Camp.new()
 	camp.phase = "packing"
 	camp.build_progress = 1
-	camp.pack_start_day = state.absolute_day()
-	camp.move_not_before_day = state.absolute_day() + 1
 	Regiment.edit_of(state, mine).camp_state = camp
 	var here := MapCoords.pack_to_metres(repo, Units.position_of(repo, state,
 		Units.row(repo, mine, state)))

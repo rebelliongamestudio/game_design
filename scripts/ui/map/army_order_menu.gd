@@ -46,8 +46,9 @@ signal drafts_planted(codes: Array)
 ## The route menu's ids, after the order rows'; CANCEL is the supply
 ## rates' Cancel row.
 const BATTLE := 500
-## The orders that name an enemy (ArmyFoeOrders): FOE_BASE + the row's place in `_foe_rows`.
-const FOE_BASE := 510
+## The orders that name an enemy or a camp (ArmyFoeOrders, ArmyCampOrders): ROW_BASE + the row's place in
+## `_order_rows`.
+const ROW_BASE := 510
 ## The drill of the whole army (RealmOrders.drill).
 const DRILL := 600
 const CANCEL := 101
@@ -78,8 +79,8 @@ var _code := ""
 ## The units this menu's orders go to: the map's selection when `_code` is
 ## in it, else [_code].
 var _codes: Array = []
-## The open menu's orders that name an enemy, ArmyFoeOrders' rows.
-var _foe_rows: Array = []
+## The open menu's rows of ArmyFoeOrders and ArmyCampOrders.
+var _order_rows: Array = []
 var _aiming := ""
 ## The aimed march's destination (pack px) while the confirm is asked;
 ## Vector2(-1, -1) when none waits.
@@ -175,15 +176,16 @@ func open_for(code: String, at: Vector2) -> void:
 		# the war room drafts only marches
 		if drafting and row.action_code != "ARMY_MARCH":
 			continue
-		add_item(Words.text(session.kernel.data, session.kernel.state, row.named()), i)
+		var out := ArmyCampOrders.march_out(session, _codes) if row.action_code == "ARMY_MARCH" else {}
+		add_item(Words.text(session.kernel.data, session.kernel.state, out.get("label", row.named())), i)
 		var why := _refusal_any(row.action_code, {})
 		set_item_disabled(i, not Msg.is_ok(why))
-		set_item_tooltip(i, Words.text(session.kernel.data, session.kernel.state, row.explained() if Msg.is_ok(why) else why))
+		set_item_tooltip(i, Words.text(session.kernel.data, session.kernel.state, out.get("hint", row.explained()) if Msg.is_ok(why) else why))
 	_add_supply_rows(code)
 	if Battle.of(session.kernel.state, code) != null and not drafting:
 		add_item(Words.say(session.kernel.data, session.kernel.state, "ui.map.army.battlefield_orders"), BATTLE)
 	if not drafting:
-		__add_foe_rows(ArmyFoeOrders.in_battle(session, _codes))
+		__add_order_rows(ArmyFoeOrders.in_battle(session, _codes) + ArmyCampOrders.rows(session, _codes))
 		__add_drill_row(code)
 	if item_count == 0:
 		return
@@ -204,17 +206,17 @@ func __open_attack(foe: String, at: Vector2) -> bool:
 	_codes = mine
 	_code = String(mine[0])
 	clear()
-	__add_foe_rows([ArmyFoeOrders.attack(session, mine, foe)])
+	__add_order_rows([ArmyFoeOrders.attack(session, mine, foe)])
 	_pop(at)
 	return true
 
 
-func __add_foe_rows(rows: Array) -> void:
-	_foe_rows = rows
+func __add_order_rows(rows: Array) -> void:
+	_order_rows = rows
 	for i in rows.size():
 		var row: Dictionary = rows[i]
-		add_item(String(row["label"]), FOE_BASE + i)
-		var at := get_item_index(FOE_BASE + i)
+		add_item(String(row["label"]), ROW_BASE + i)
+		var at := get_item_index(ROW_BASE + i)
 		set_item_disabled(at, bool(row["off"]))
 		set_item_tooltip(at, String(row["tip"]))
 
@@ -485,8 +487,8 @@ func _on_chosen(id: int) -> void:
 	if id == DRILL:
 		__drill()
 		return
-	if id >= FOE_BASE and id < FOE_BASE + _foe_rows.size():
-		__send((_foe_rows[id - FOE_BASE]["requests"] as Array).map(func(request: ActionRequest) -> Array: return [request]))
+	if id >= ROW_BASE and id < ROW_BASE + _order_rows.size():
+		__send((_order_rows[id - ROW_BASE]["requests"] as Array).map(func(request: ActionRequest) -> Array: return [request]))
 		return
 	if id >= RATE_BASE and id < RATE_BASE + SupplyLines.RATES.size():
 		_send_supply(int(SupplyLines.RATES[id - RATE_BASE]))

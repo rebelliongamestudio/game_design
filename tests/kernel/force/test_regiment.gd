@@ -8,7 +8,7 @@ func _row() -> Dictionary:
 		"camp_town": "", "order_id": 0, "route_m": [[1000, 2000], [1500, 2000]], "halted_by": "x",
 		"captured": true, "forage": "hay", "m_drawn": 3, "deserters": 2, "house": "ashvale",
 		"service": {"from_day": 4}, "camp_state": {"phase": "none", "idle_days": 0, "build_progress": 0,
-			"pack_start_day": -1, "move_not_before_day": -1, "last_updated_day": -1, "site": {"x_m": 1, "y_m": 2}},
+			"last_updated_day": -1, "site": {"x_m": 1, "y_m": 2}},
 		"gait": {"mode": "run", "reason": "pursuit", "until": "task_end"}, "deserted": 1}
 
 

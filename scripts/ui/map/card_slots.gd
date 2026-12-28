@@ -186,6 +186,8 @@ static func brings(data: DataRepository, code: String) -> Array:
 		parts.append(Msg.make("ui.map.yield.tax", {"pct_signed": roundi(yields.tax * 100.0)}))
 	if roundi(yields.output * 100.0) != 0:
 		parts.append(Msg.make("ui.map.yield.output", {"pct_signed": roundi(yields.output * 100.0)}))
+	if yields.lean != 0:
+		parts.append(Msg.make("ui.map.yield.lean", {"share": roundi(yields.lean / 10.0)}))
 	if yields.defence != 0.0:
 		parts.append(Msg.make("ui.map.yield.defence", {"value_signed": int(yields.defence)}))
 	if yields.gold != 0.0:
