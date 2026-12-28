@@ -2,7 +2,7 @@ class_name MissiveWriter
 extends RefCounted
 ## The letters that gather a day's events for the king: the marshal's supply and conduct dispatches, the
 ## battle report with its sieges and raids, and the hosts' news. Any other letter is written by its own
-## subject (KERNEL_INTERNALS.md §7); MissiveLog files them all.
+## subject (KERNEL_INTERNALS.md §1); MissiveLog files them all.
 
 ## The day's event of a town's militia gone home (TownMilitia.stand_down).
 const MILITIA_HOME := "militia_stood_down"
