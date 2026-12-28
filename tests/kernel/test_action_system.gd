@@ -401,7 +401,7 @@ func test_building_spends_civil_goods_and_rushing_spends_gold() -> void:
 
 ## The levy marches on strategic goods: its cost row charges them.
 func test_raising_levies_spends_strategic_goods() -> void:
-	s.metrics["treasury"] = 1000.0
+	s.metrics["treasury"] = 10000.0
 	s.metrics["strategic"] = 100.0
 	var out := sys.execute(ActionRequest.make("LEVY_RAISE"), s)
 	assert_true(out.ok)
@@ -413,7 +413,7 @@ func test_raising_levies_spends_strategic_goods() -> void:
 ## A pool a cost row draws on cannot go below empty: the order is refused
 ## before it is charged, never settled into a negative stock.
 func test_a_levy_on_an_empty_strategic_stock_is_refused() -> void:
-	s.metrics["treasury"] = 1000.0
+	s.metrics["treasury"] = 10000.0
 	s.metrics["strategic"] = 10.0
 	var why := sys.validate(ActionRequest.make("LEVY_RAISE"), s)
 	assert_eq(why, Msg.make("order.refused.no_goods", {"action": data.actions["LEVY_RAISE"].named(), "need": 20, "pool": "strategic", "have": 10}))

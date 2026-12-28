@@ -2,8 +2,8 @@
 class_name BrassDial
 extends Control
 ## THE WAR TABLE's date dial: a brass disc on the table
-## with the day of the month engraved on it; the season and year are written
-## beside it on the wood (the top bar's date label). Its tooltip is the full
+## with the day of the season engraved on it; the season and year are written
+## beside it on the wood (the top bar's date label). Its tooltip says the full
 ## date. Its look is edited on the node (scenes/hud/top_bar.tscn).
 
 @export var day := 1:
@@ -39,9 +39,9 @@ func _init() -> void:
 	if mouse_filter == Control.MOUSE_FILTER_STOP:
 		mouse_filter = Control.MOUSE_FILTER_PASS
 
-func set_day(d: int, full_date: String) -> void:
+func set_day(d: int, hint: String) -> void:
 	day = d
-	tooltip_text = full_date
+	tooltip_text = hint
 
 func _draw() -> void:
 	var r := minf(size.x, size.y) * 0.5

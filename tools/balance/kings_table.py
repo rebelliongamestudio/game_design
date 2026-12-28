@@ -51,6 +51,7 @@ def name_of(reign):
         without += f" with only {', '.join(reign['only'])}"
     revolt = f" with a revolt in month {reign['rising']}" if reign.get("rising") else ""
     answers = f" with {reign['policy']} answers" if reign.get("policy") else ""
+    without += f" with a drill every {reign['drill_every']} months" if reign.get("drill_every") else ""
     return reign["king"] + without + answers + revolt + (f" with {reign['bal']}" if reign.get("bal") else "")
 
 

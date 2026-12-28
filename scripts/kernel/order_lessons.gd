@@ -61,7 +61,7 @@ static func __moved(data: DataRepository, state: GameState, outcome: OrderOutcom
 	var sums: Dictionary[String, float] = {}
 	for effect in outcome.effects:
 		var change := effect as Change.OfMetric
-		if change != null and change.regiment == "" and state.metrics.has(change.metric):
+		if change != null and change.regiment == "" and RealmFigures.has(state, change.metric):
 			sums[change.metric] = sums.get(change.metric, 0.0) + change.delta
 	var items: Array = []
 	for metric in sums:

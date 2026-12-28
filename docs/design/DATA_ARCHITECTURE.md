@@ -56,7 +56,7 @@ flowchart TB
 | 平衡总表 | `balance.csv`（987） | `key` | 几乎所有系统，`data.bal("key")` |
 | 宫廷人物 | `founding_council`（5）、`roles`（584）、`character_traits`（45）、`council_seats`（9）、`relationships`（58）、`templates`（826）、`concerns`（14）、`candidates`（8）、`council_phases`（2，议会从哪个月起帮多少）、`order_lessons`（40，哪些命令第一次下达后有大臣讲解，由谁讲） | `id` / `trait_code` / `seat_code` | `CharacterFactory`、`OpinionDrift`、`RelationshipGraph`、对白模板、`ConcernScanner`、`CouncilSeats`、`CouncilPhase` |
 | 命令与成本 | `policy_actions_court_additions`（28）、`policy_actions_domain`（8）、`action_signatures`（34）、`order_costs`（38）、`metric_polarity`（16） | `action_code` / `metric` | `ActionRule`、`OrderCost`、`ActionSignature`（类）；`ActionSystem`、`OrderCosts`、`OrderPipeline` |
-| 世界账本与认知 | `world_schema`（43）、`world_rules`（8）、`facts`（9）、`intel_facts`（15） | `path` / `fact_code` | `WorldLedger`（LLM 能改什么、改多少）、`ClaimLedger`、`Intel` |
+| 世界账本与认知 | `world_schema`（49）、`world_rules`（8）、`facts`（9）、`intel_facts`（15） | `path` / `fact_code` | `WorldLedger`（LLM 能改什么、改多少）、`ClaimLedger`、`Intel` |
 | 事件 | `events`（34）、`event_choices`（102）、`chapter_events`（170）、`chapter_event_choices`（484）、`chapter_branches`（218）、`chapter_arcs`（25）、`arc_beats`（2）、`arc_stages`（12，每条故事线的各个阶段和进入条件）、`arc_moves`（51，哪些回答和哪些命令推动哪条故事线；`choices` 为空 = 每个回答，`orders` 为命令的代码）、`arc_texts`（50，编年史页上每个阶段怎么说：`part` 为 `stands` 现状或 `help` 国王能做什么，同一部分取 `order` 最小且 `requires` 成立的一行，`requires` 只能问国王已经知道的事；`figures_of` = 文中的数字取自哪个结局的条件）、`chapter_cards`（7）、`faction_escalation`（6）、`factions`（5；有 `axis` 和 `side` 的派系会自己形成，`leader` 为空，见 `COUNCIL_SYSTEM.md` "Factions that form by themselves"）、`faction_leverage`（12）、`faction_beats`（10）、`faction_demands`（6）、`revolt_commands`（2，谁起兵时带走哪些团）、`revolt_kin`（1，谁跟着叛军离开宫廷）、`revolt_ends`（7，叛乱何时算赢或算输）、`story_people`（22，剧情还需要谁：每行是一种「不再需要此人」的情形，从 `from_tick` 月起且 `done_when`（`TriggerDsl`）成立；一人可有几行，任一行成立即可；没有行的人剧情不需要，`never` = 一直需要；需要的人在战争中只会受伤，不会阵亡或被俘，国王也不能流放，见 `StoryPeople`）、`crown_proofs`（1，剧情让国王握有谁的罪证：`requires`（`TriggerDsl`）成立即有，流放时少损正统性，见 `Punishments`） | `event_id` / `choice_id` / `branch_id` | `EventSystem`、`EventEffects`、`TriggerDsl` |
 | 家族的兵 | `summons_answers`（5） | 行序（第一行 `min_score` 被分数达到的即为回答） | `HouseSummons` |
 | 外国的态度 | `standing_bands`（5） | 行序（从最高的 `min_standing` 往下；第一行被名望达到的即为所在档） | `ForeignCourts`、`ForeignCourts.stance_of` |
@@ -73,7 +73,7 @@ flowchart TB
 
 `data/battle/tactics.csv` 是八个战术（兵种、进攻或坚守、攻防千分比、骑兵要不要对方侧面无人），`tactic_matchups.csv` 是一个战术的攻击对另一个战术值多少；读它们的是 `BattleTactics`。`data/screens/map3d/tactic_places.csv` 是每个战术里十二个兵各站在哪、朝向哪：地图（`Map3DBlock`）和按钮上的小图（`TacticPicture`）读同一张表。
 
-`talk_poses.csv` 是会谈纸笺旁那个人的十二种姿态（`TalkPose`，#760）：每种姿态的退路（`falls_back_to`，缺图时退到哪一种，最终都退到 `listening`；惊讶、忧虑、似笑非笑、悲伤、自豪这五种只有开局的五位大臣有图，别人都走退路）和它让人物挪动的几个像素（鞠躬下沉、倾身向前）。`talk_pose_bands.csv` 按这一拍里内核实际施加的好感变化分档选姿态（第一条成立的行胜出，没有成立的行就是 `listening`）；`talk_pose_traits.csv` 让特质改换姿态（暴躁的人在别人不悦时发怒）。事件和章节选项表的 `pose` 列是作者为这一选项写定的呈报人姿态，空着就按好感变化选；内核原样带回（`EventSystem.apply_choice` 的 `pose`）。什么时候写，见 `game_story/RANDOM_EVENTS.md` 的 "Event anatomy"。姿态从状态推出，从不存档。
+`talk_poses.csv` 是会谈纸笺旁那个人的十二种姿态（`TalkPose`，#760）：每种姿态的退路（`falls_back_to`，缺图时退到哪一种，最终都退到 `listening`；惊讶、忧虑、似笑非笑、悲伤、自豪这五种只有开局的五位大臣和王后、科琳娜夫人、托马斯公爵、诺拉公主有图，别人都走退路）和它让人物挪动的几个像素（鞠躬下沉、倾身向前）。`talk_pose_bands.csv` 按这一拍里内核实际施加的好感变化分档选姿态（第一条成立的行胜出，没有成立的行就是 `listening`）；`talk_pose_traits.csv` 让特质改换姿态（暴躁的人在别人不悦时发怒）。事件和章节选项表的 `pose` 列是作者为这一选项写定的呈报人姿态，空着就按好感变化选；内核原样带回（`EventSystem.apply_choice` 的 `pose`）。什么时候写，见 `game_story/RANDOM_EVENTS.md` 的 "Event anatomy"。姿态从状态推出，从不存档。
 
 `data/` holds design values and the labels of data rows. Player text looked up by key (screen words, refusals, the words of events and reasons) is not here: it is in `locale/<lang>.po`, by the rule in `docs/design/I18N.md`.
 
@@ -119,7 +119,7 @@ erDiagram
 | --- | --- | --- | --- | --- |
 | `tick` / `day` | int | 月份（1 月 = 30 天）/ 月内第几天 | `TickEngine` | 是 |
 | `rng` | `Rng` | 唯一的种子化随机流 | 内核 | 是 |
-| `metrics` | metric → float | 王室三池（`treasury` / `strategic` / `grain`=民用）、领主三池（`lord_gold` / `lord_strategic` / `lord_civil`）、税率、关税、正统、动乱、军队素质、教会、民心等。全部键由 `default_metrics` 一处定义 | `TickEngine._apply`（每笔带理由）、`ActionSystem`；六个池只经 `Purses` | 是 |
+| `metrics` | metric → float | 王室三池（`treasury` / `strategic` / `grain`=民用）、领主三池（`lord_gold` / `lord_strategic` / `lord_civil`）、税率、关税、正统、动乱、教会、民心等（军队素质不在内：它是各团训练的平均，`ArmyTraining` 读时现算）。全部键由 `default_metrics` 一处定义 | `TickEngine._apply`（每笔带理由）、`ActionSystem`；六个池只经 `Purses` | 是 |
 | `purse_month` | 池 → {`lines`: [{`metric`, `delta`, `reason`}], `ordered`: 同形，只在有值时写入} | 六个池自本月初以来的进出，每个原因一行；`ordered` 是国王自己的命令和答复所动的。月末交给 `TickReport.purses` 并清空；旧存档没有此键，第一个月不全 | `Purses` | 是 |
 | `characters` / `council` | id → `Character` / seat → id | 人物：属性、技能、意识形态、特质、好感 + `opinion_log`、`attribute_log`、`flags` | `CharacterFactory`、`OpinionDrift`、动作 | 是 |
 | `relationships`、`knowledge`、`source_trust`、`claims`、`agent_memory` | 数组 / 字典 | 人际关系、谁知道什么事实、对消息来源的信任、待核实的说法、每个人记得听过什么 | `RelationshipGraph`、`KnowledgeBase`、`ClaimLedger`、`AgentMemory` | 是 |

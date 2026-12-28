@@ -4,11 +4,10 @@ army_camp_build_days,2,provisional: completed field days to build camp
 army_camp_defence_permille,200,provisional: full camp defence over base defending power
 army_camp_pack_defence_permille,100,provisional: packing-stage defence over base power
 army_camp_supply_loss_reduction_permille,100,provisional: reduction to existing incoming transport loss while camped; never grants food
-army_decay,0.3,per tick
-army_floor,20,
-levy_cost,40,
-levy_army_gain,8,
-levy_unrest,2,
+drill_gold_per_1000,250,"drill (LEVY_RAISE, ArmyTraining): gold for every 1,000 men who drill, the whole rounded up to 10"
+drill_training,5,drill: the training each regiment gains by one
+drill_training_most,30,"drill: it brings no regiment over this; a hired company comes with more of its own"
+drill_unrest,2,drill: the unrest one costs
 army_start_morale,70,"regiments: morale a regiment starts with, 0..100; it does not change yet"
 army_start_training,10,regiments: the hidden training value a regiment starts with — militia
 army_supply_per_head_permille,100,"regiments: supply units a head uses a month, per mille (5000 heads use 500 a month); eaten a day at a time (ArmyStores.eat_day), and the unit of every supply line and town store"
@@ -31,7 +30,7 @@ army_march_snap_cells,8,"march slope (MarchPath.nearest_open): a march that star
 army_max_slope,1000,"march slope: a land column never crosses a march-grid cell steeper than this, rise per run in per mille as the 3D map draws it (1000 = 45 degrees: the terrace scarps block, the ridged mountains and every gentle hill do not); MarchPath routes round it"
 army_morale_drift_per_month,6,LEDGER M1: points morale moves toward its mark a month
 army_wound_recovery_permille,200,"regiments: share of the wounded who return to the ranks each month, per mille, at least 1 while any are wounded"
-army_training_per_month,0,regiments: training gained each month (placeholder: none)
+army_training_wear_months,3,"regiments: every so many months one point of training wears off, down to army_start_training or to what a hired company came with; 0: never"
 army_float_permille,150,"regiments: how far a regiment's hidden attack/defence against an arm floats round its base each month, per mille"
 army_training_base_permille,500,regiments: the training factor of power at training 0
 army_training_step_permille,10,regiments: the training factor gained per point of training (100 -> 1500)
@@ -110,7 +109,7 @@ forage_hazard_strip_permille,500,foraging: stripped to this the province is Raid
 forage_hazard_strip_permille_protected,750,foraging: the same where a forager keeps the protect-the-church law
 forage_morale_month,4,"foraging: morale a unit gains for a full month of it, by its days"
 forage_training_month,3,foraging: training it loses for a full month
-forage_training_floor,5,the month's foraging never takes training below this (a unit already under it keeps what it has)
+forage_training_floor,5,"neither the month's foraging nor an answer of the king's takes training below this (a unit already under it keeps what it has)"
 forage_harass_permille,10,foraging: the share of its fit men wounded in a full month
 forage_protect_cut_permille,100,foraging: what each protection law a unit keeps takes off its yield
 forage_incident_legitimacy,3,"foraging: legitimacy lost in a month in which a unit under the king's orders forages unlawfully, once however many do"

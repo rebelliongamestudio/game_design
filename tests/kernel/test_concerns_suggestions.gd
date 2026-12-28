@@ -18,7 +18,9 @@ func __healthy() -> GameState:
 	s.council_phase_kept = CouncilPhase.GUIDED
 	s.metrics["treasury"] = 60000.0
 	s.metrics["grain"] = 60000.0
-	TownWalls.begin(data, s, TownWalls.most_exposed(data, s))   # a wall is ordered: the Marshal is quiet
+	TownWalls.begin(data, s, TownWalls.most_exposed(data, s))   # a wall is ordered and the men are drilled: the Marshal is quiet
+	for code in ArmyTraining.under_orders(data, s):
+		Regiment.edit_of(s, code).training = 30
 	return s
 
 

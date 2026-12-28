@@ -681,6 +681,14 @@ func _apply_dev_mode() -> void:
 func _wire_title(_menu: Node) -> void:
 	pass
 
+## The saved reign in the place of this one (GameRoot).
+func load_saved_reign() -> void:
+	pass
+
+## Back to the title (GameRoot).
+func restart_reign() -> void:
+	pass
+
 ## One of overlay_steps(): the pause menu (GameRoot).
 func _build_pause_menu() -> void:
 	pass

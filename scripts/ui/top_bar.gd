@@ -93,9 +93,12 @@ func reword() -> void:
 func refresh() -> void:
 	if session.kernel.state == null:
 		return
-	# the day on the brass (its tooltip the full date), the season and year on the wood
-	%DateDial.set_day(session.kernel.state.day,
-		Words.text(session.kernel.data, session.kernel.state, Calendar.date(session.kernel.state.tick, session.kernel.state.day)))
+	# the day of the season on the brass, the season and year on the wood: the date as every letter writes it;
+	# the hint has it whole, and the day the month closes
+	var tick := session.kernel.state.tick
+	%DateDial.set_day(Calendar.day_of_season(tick, session.kernel.state.day),
+		Words.say(session.kernel.data, session.kernel.state, "ui.top.date_tip",
+			{"date": Calendar.date(tick, session.kernel.state.day), "closes": Calendar.date(tick)}))
 	%DateLabel.text = Words.say(session.kernel.data, session.kernel.state, "calendar.season_year",
 		{"season": Calendar.season_name(session.kernel.state.tick), "year": Calendar.year_of(session.kernel.state.tick)})
 	# The crown's arms mark the lord's purse; without art the purse keeps the realm's colour and the

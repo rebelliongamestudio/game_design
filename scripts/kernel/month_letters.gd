@@ -39,12 +39,13 @@ static func __sentence(key: String, said: Dictionary) -> Missive.Fact:
 	return Missive.Said.new(key, "", said)
 
 
-## The report's opening: a sentence for each of `matters` (messages), or `well` when there is none.
-static func __opening(matters: Array[Dictionary], well: Dictionary) -> Array[Missive.Fact]:
+## The report's opening: a sentence for each of `matters` (messages), the first said as `first` says it, or
+## `well` when there is none.
+static func __opening(matters: Array[Dictionary], first: String, well: Dictionary) -> Array[Missive.Fact]:
 	var out: Array[Missive.Fact] = []
 	for i in matters.size():
 		out.append(__sentence("needs_%d" % i,
-			Msg.make("letter.report.needs" if i == 0 else "letter.report.needs_too", {"matter": matters[i]})))
+			Msg.make(first if i == 0 else "letter.report.needs_too", {"matter": matters[i]})))
 	if out.is_empty():
 		out.append(__sentence("well", well))
 	return out
@@ -159,14 +160,15 @@ static func steward(repo: DataRepository, state: GameState, tick: int) -> Missiv
 
 
 ## Opens the Steward's report, not yet filed, with what he says: the matters of his among the
-## month's `concerns` (ConcernScanner.scan, the gravest first), or that nothing needs the king.
+## month's `concerns` (ConcernScanner.scan, the gravest first), or that nothing needs the king. They are
+## figures to be minded: what to do about one is the council's to propose, not his letter's.
 static func steward_judges(state: GameState, letter: Missive, concerns: Array) -> void:
 	var matters: Array[Dictionary] = []
 	for concern: Dictionary in concerns:
 		if STEWARD_MATTERS.has(concern["told"]):
 			matters.append(Msg.make(String(STEWARD_MATTERS[concern["told"]]), {"day": concern["day"]} if concern.has("day") \
 				else {"value": Msg.num(int(concern["value"])), "line": Msg.num(int(concern["line"]))}))
-	var facts := __opening(matters, Msg.make("letter.steward.well",
+	var facts := __opening(matters, "letter.report.mind", Msg.make("letter.steward.well",
 		{"gold": Msg.num(int(state.metrics["treasury"])), "grain": Msg.num(int(state.metrics["grain"]))}))
 	facts.append_array(letter.facts)
 	letter.facts = facts
@@ -195,7 +197,7 @@ static func marshal(repo: DataRepository, state: GameState, tick: int, rows: Arr
 			"days": int(repo.bal("army_supply_low_days")) if matter == HUNGRY else __fewest_days(of_it)}))
 	sorted.append_array(others.filter(func(row: Dictionary) -> bool: return __fed_well_at(repo, state, row) == ""))
 	var fewest := __fewest_days(rows)
-	var facts := __opening(matters, Msg.make("letter.marshal.no_mouths") if fewest == ArmyStores.NO_ONE_EATS \
+	var facts := __opening(matters, "letter.report.needs", Msg.make("letter.marshal.no_mouths") if fewest == ArmyStores.NO_ONE_EATS \
 		else Msg.make("letter.marshal.well", {"days": fewest}))
 	facts.append_array(__supply_costs(rows))
 	for row: Dictionary in sorted:
