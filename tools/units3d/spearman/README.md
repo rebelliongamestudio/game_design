@@ -124,6 +124,8 @@ What is weak:
 
 The spear is 2.5 m long and the pavise 1.2 m high. The origin of each is where the hand holds it. The spear's point is up; the pavise's painted side faces -Y. `gear_maps.py` holds the atlas rectangles and the pavise's outline, and `gear.py` reads them from there, so the picture and the mesh cannot drift apart. The pavise's ridge, hollow, grip, strap and nails are geometry; the stitches and the joints of the boards are in the normal map.
 
+The shaft and its iron shoe are `pole(m, top)`, the part of a polearm a hand holds, the same under any head: the halberdier's halberd is built on it (`tools/units3d/halberdier/README.md`).
+
 ## The game file
 
 He is installed as a figure of his own, `spearman`: `assets/3D/units/spearman/` (the file, one 2048 atlas in three maps, the realm's mask), `scenes/models/units/spearman.tscn`, and his rows in `army_models.tres`, `realm_tint.tres`, `unit_sounds.tres`, `settle_sounds.tres`, `army_art.csv`, `unit_locomotion.csv` and `units3d.json`. No arm wears him: a regiment is drawn with him only when its roster row names him as its `figure` (`Map3DFormation.figure_of`), and no roster row does. Whether he takes the infantry's place or stands beside it is not decided.
