@@ -215,7 +215,9 @@ The province's card says what a road would bring before it is ordered, and what 
 (`MapManors.owner_of`); a manor an enemy holds pays nobody in the realm. Its
 goods follow the house that **controls its province**: the crown's provinces
 in full to the lord's stores, and `crown_share_permille` (200, a fifth) of
-every other province's to the crown's.
+every other province's to the crown's. The strategic goods of a manor a foe holds
+by occupation go to neither: they are his (`GAME_RULES.md`, "Supply, hunger and
+conduct").
 
 **The player's two purses, told apart everywhere.** The CROWN's treasury and
 stores — `metrics.treasury`, `strategic`, `grain` (the civil pool), marked

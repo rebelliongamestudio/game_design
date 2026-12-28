@@ -271,34 +271,36 @@ static func batter(integrity: int, harm: int, repair: int) -> int:
 class WallDay:
 	extends RefCounted
 	var harm := 0      ## what the fire knocks off, of 1000
-	var repair := 0    ## what the defenders could mend
+	var repair := 0    ## what the defenders mend
 	var left := 0      ## the works that evening
-	var days := -1     ## the days of such fire till they are breached, -1 when that never comes
-
-	func is_undone() -> bool:
-		return repair >= harm
-
-	## What they do mend of it.
-	func mended() -> int:
-		return mini(repair, harm)
+	var days := -1     ## the days of such fire till they are breached, -1 where nothing fires
 
 
 ## The day of `men` at the guns and engines of `ready` before the town of `rec`: the one place that sets the
-## fire against the mending.
+## fire against the mending. Under fire nobody mends everything: siege_harm_stays_permille of the day's harm
+## stays, however many the defenders are. On a day without fire they mend what they can.
 static func wall_day(repo: DataRepository, state: GameState, rec: Siege, ready: Battery, men: int) -> WallDay:
 	var out := WallDay.new()
 	out.harm = ready.harm(men)
 	@warning_ignore("integer_division")
 	out.repair = SiegeSystem.garrison_fit(repo, state, rec.town) * int(repo.bal("siege_repair_per_100_men")) / 100
+	if out.harm > 0:
+		out.repair = mini(out.repair, out.harm - ceili(out.harm * repo.bal("siege_harm_stays_permille") / 1000.0))
 	out.left = batter(rec.integrity, out.harm, out.repair)
-	if not out.is_undone():
-		out.days = maxi(ceili(float(rec.integrity - int(repo.bal("siege_breach_integrity"))) / (out.harm - out.repair)), 1)
+	if out.harm > out.repair:
+		out.days = __days_to_breach(repo, rec.integrity, out.harm, out.repair)
 	return out
 
 
-## The defenders who can just mend all that `harm` knocks off in a day.
-static func menders_for(repo: DataRepository, harm: int) -> int:
-	return ceili(harm * 100.0 / repo.bal("siege_repair_per_100_men"))
+## The days, one at least, until `integrity` is down to siege_breach_integrity, each day `harm` against `repair`.
+static func __days_to_breach(repo: DataRepository, integrity: int, harm: int, repair: int) -> int:
+	var breached := int(repo.bal("siege_breach_integrity"))
+	var left := batter(integrity, harm, repair)
+	var days := 1
+	while left > breached:
+		left = batter(left, harm, repair)
+		days += 1
+	return days
 
 
 ## Record `id`'s engines and bombardment today (SiegeSystem.siege_day, after
@@ -309,7 +311,7 @@ static func menders_for(repo: DataRepository, harm: int) -> int:
 ## short of it the work waits at one engine); the bombard men crew the
 ## guns that find room first, then the built engines (battery, siege_engine_crew each);
 ## the walls take what those do (Battery.harm) and the defenders mend
-## garrison_fit × siege_repair_per_100_men / 100 (wall_day); a mine that is under the walls
+## garrison_fit × siege_repair_per_100_men / 100, never the whole of the day's harm (wall_day); a mine that is under the walls
 ## (SiegeMine.ready) brings them down whatever the defenders have mended; every
 ## siege_engine_wear_days a built engine fired, one is lost; integrity at
 ## siege_breach_integrity or below sets breach 1 for good. Each built, worn

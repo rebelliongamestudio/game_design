@@ -96,7 +96,22 @@ ARMS = {'infantry': {}, 'heavy_infantry': {'CONTACT_UM': 22699, 'SEAM_UM': 1892}
         # planted patch at 160/420 (left, 9.3 mm) and the
         # right's own at the entry, 400/420 (4.9 mm: held where it stood, it does not slide); bounds at k 25.7242 (rest height 1.6433 m at size 0.62).
         'archers': {'CANONICAL_PHASE': 400 / 420, 'NEUTRAL_PHASE': 400 / 420, 'PLACE_NATIVE': True, 'FOOT_PHASES': (160 / 420, 400 / 420),
-                    'CONTACT_UM': 23325, 'SEAM_UM': 1944}}
+                    'CONTACT_UM': 23325, 'SEAM_UM': 1944},
+        # The spearman: the infantry's rig contract (`inf_rig`) walking his own upright road MARCH (36 keys), so
+        # its own events on a 420-phase scan. The thighs are most nearly parallel at 181/420 (5.6 deg, left sole
+        # planted), but the passing right sole trails 288 mm behind the left there, toes down, and a leg held on
+        # that frame cannot set it flat where it is (unreachable target at every turn; at 192/420, 10.3 deg, the
+        # right leg comes within 4.4 mm of its 833 mm at a 1 microdegree turn), while feet held under that frame's
+        # hips travel 78 mm (left) and 248 mm (right) along the ground whatever the turn. So the held frame and the
+        # entry/exit are the frame where the soles pass, 204/420 (key 17): the left planted at 0.0 mm, the right
+        # 14.6 mm up, 9 mm apart along the walk and 299 mm across, thighs 17.5 deg, the frame that leaves the held
+        # legs the most to spare (12.2 mm at the least, at 1 microdegree, 90 and 180 degree turns; 201/420 leaves
+        # 10.1 mm, 207/420 10.8 mm). The held feet stand where that frame's soles do (PLACE_NATIVE: neither travels
+        # along the ground at any turn), the left's shape its own at the entry, 204/420 (5.9 mm: held where it
+        # stood, it does not slide), the right's its flattest planted patch, 348/420 (6.7 mm); bounds at
+        # k 25.8395 (rest height 2.4988 m at size 0.947).
+        'spearman': {'CANONICAL_PHASE': 204 / 420, 'NEUTRAL_PHASE': 204 / 420, 'PLACE_NATIVE': True, 'FOOT_PHASES': (204 / 420, 348 / 420),
+                     'CONTACT_UM': 23221, 'SEAM_UM': 1936}}
 
 DEFAULTS = {k: globals()[k] for k in {k for a in ARMS.values() for k in a}}
 

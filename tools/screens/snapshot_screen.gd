@@ -448,6 +448,11 @@ var _war_plan_draw: Array = []   # --war-plan-draw [side:]kind,fx1,fy1,fx2,fy2[;
 var _war_spread := 0             # --war-spread N: N land regiments stood side by side near the focus
 var _hold_line := 0              # --hold-line N: N regiments stood in the field HOLDING a line facing south, the 3D map looked at them
 var _hold_stance := "hold"       # --hold-stance steady: the same stand in the block, not the line
+## --figure KEY[=PIECE]: every regiment whose piece is PIECE (infantry when not given) is drawn with the
+## figure KEY (its roster row's `figure`, an army_art.csv row with a model), from the start of the
+## campaign: a figure no arm wears yet is looked at on the real map, in a march, a line or a battle.
+var _figure := ""
+var _figure_piece := "infantry"
 var _war_box := false            # --war-box: the blue crayon, then a real plain drag box round them
 var _war_box_hold := false       # --war-box-hold: the same drag, the button kept down (the marquee in the shot)
 var _war_supply := false         # --war-supply: a real click on the nearest lit town while the confirm stands
@@ -716,6 +721,10 @@ func _ready() -> void:
 			_hold_line = int(args[i + 1])
 		elif args[i] == "--hold-stance":
 			_hold_stance = args[i + 1]
+		elif args[i] == "--figure":
+			_figure = args[i + 1].get_slice("=", 0)
+			if args[i + 1].contains("="):
+				_figure_piece = args[i + 1].get_slice("=", 1)
 		elif args[i] == "--war-plan-select":
 			_war_plan_select = args[i + 1]
 		elif args[i] == "--war-wait":
@@ -850,6 +859,8 @@ func _ready() -> void:
 		session.run(&"start_campaign", [_seed])
 	if _summoned:
 		session.fixture(func(s: GameState) -> void: SuiteData.summoned(session.kernel.data, s))
+	if _figure != "":
+		session.fixture(_wear_figure)
 	if not _purses.is_empty():
 		session.fixture(func(s: GameState) -> void:
 			s.metrics["treasury"] = float(_purses[0])
@@ -1436,6 +1447,8 @@ func _process(_delta: float) -> void:
 			var title := _root.current_screen.detail_panel().find_child("Title", true, false) as Label
 			print("click-courier: at=%s picked=%s card=%s" % [hit, cv.pick_at(hit),
 				title.text if title != null else "?"])
+	if _root != null and _frames == 5 and _figure != "" and session.kernel.state != null:
+		_draw_figure_anew()
 	if _root != null and _frames == 6 and _hold_line > 0 and session.kernel.state != null:
 		_seed_hold_line()
 	if _root != null and _frames == 8 and _zoom3d > 0.0 \
@@ -2253,6 +2266,36 @@ func _seed_war_spread() -> void:
 		_war_sheet = WarSheets.sheet_of(session.kernel.data, Units.position_of(session.kernel.data, session.kernel.state,
 			Units.row(session.kernel.data, String(_war_spread_codes[0]), session.kernel.state)))
 	print("war spread: ", _war_spread_codes)
+
+
+## --figure: the roster rows of the regiments whose piece is `_figure_piece` name `_figure`.
+func _wear_figure(state: GameState) -> void:
+	var repo := session.kernel.data
+	ArmySystem.ensure(repo, state)
+	var worn: Array = []
+	for code: String in state.army_roster.keys():
+		if Units.piece_of(repo, Units.row(repo, code, state)) == _figure_piece:
+			Unit.edit_of(state, code).figure = _figure
+			worn.append(code)
+	print("figure: %s worn by %d regiments (%s)" % [_figure, worn.size(), ", ".join(worn.slice(0, 6))])
+
+
+## --figure: a piece the title's map built before the roster named the figure is kept by its unit's code
+## (Map3DUnitBuild.piece_of), so each such piece is freed here and the drawn set cut anew.
+func _draw_figure_anew() -> void:
+	var view: Map3DView = _root.current_screen.map3d_view() if _root.current_screen.has_method("map3d_view") else null
+	if view == null:
+		return
+	var build: Map3DUnitBuild = view._units._build
+	var anew := 0
+	for code: String in build.pieces.keys():
+		var unit := Units.row(session.kernel.data, code, session.kernel.state)
+		if unit != null and unit.figure == _figure and build.pieces[code].build.model != _figure:
+			build.drop(code)
+			anew += 1
+	build.roster_was = []
+	build.recut(view._units.ctx, view._units.game)
+	print("figure: %d pieces drawn anew" % anew)
 
 
 ## --hold-line N: N land

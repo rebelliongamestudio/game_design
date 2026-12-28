@@ -3,7 +3,7 @@ extends GutTest
 
 const Loco = preload("res://scripts/map3d/map3d_foot_pivot.gd")
 const Provider = preload("res://scripts/map3d/map3d_pivot_provider.gd")
-const ARMS: Array[String] = ["infantry", "archers", "axemen", "heavy_infantry", "militia"]
+const ARMS: Array[String] = ["infantry", "archers", "axemen", "heavy_infantry", "militia", "spearman"]
 
 var _model: Node3D
 var _player: AnimationPlayer
