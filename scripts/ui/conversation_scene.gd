@@ -97,11 +97,14 @@ var _person_view := false
 const REPLY_REVEAL_STEP := 0.3
 ## How tall the talk box stands, design px: a minister's beat and the narration
 ## (one height, so it never jumps between pages), and the most an event's may
-## grow to with its longer prose, which scrolls from there on. How wide it lies
+## grow to with its longer prose, which is turned from there on (TalkPage): as far as leaves
+## the speaker's head and shoulders and the event's painting in sight above it. How wide it lies
 ## at most, centred on the map so that the map shows on every side of it. The
 ## scene's values (the layout is edited in the editor).
 @export var sheet_height := 224.0
-@export var event_sheet_height := 300.0
+@export var event_sheet_height := 455.0
+## How tall it stands while a debate's words are still to come.
+@export var waiting_sheet_height := 300.0
 @export var sheet_width := 950.0
 ## The least of the map left free at the box's sides, and beside the facts
 ## column while that lies over the map, design px.
@@ -311,15 +314,15 @@ func __place_stage() -> void:
 
 ## The talk box's height: the one height on every page, but an event's, or one on which an
 ## order is explained, grows with what is said on it, from there to event_sheet_height, and a debate's whose
-## words are still to come has that height from the start. The answers make it as
+## words are still to come stands waiting_sheet_height tall. The answers make it as
 ## tall as they all need, seen or not (_add_reply).
 func _fit_sheet() -> void:
 	var sheet: Control = %TalkSheet
 	var height := sheet_height
 	if _debate.waited_for_words():
-		height = event_sheet_height
+		height = waiting_sheet_height
 	elif __explained or current_beat() is ConversationBeats.OfEvent or current_beat() is ConversationBeats.OfDebate:
-		var round_the_words: float = sheet.size.y - %SpeechScroll.size.y
+		var round_the_words: float = sheet.size.y - %TalkPage.size.y
 		height = clampf(ceilf(round_the_words + _speech_label.get_content_height()), sheet_height, event_sheet_height)
 	sheet.custom_minimum_size = Vector2(0.0, height)
 
@@ -478,6 +481,7 @@ func _render_history() -> void:
 	_text_label.text = "\n".join(shown) if not shown.is_empty() else \
 		"[i][color=#%s]%s[/color][/i]" % [UiPalette.TEXT_DIM.to_html(false), Words.say(session.kernel.data, session.kernel.state, "ui.talk.nothing_yet")]
 	_speech_label.text = "\n\n".join(speech)
+	%TalkPage.written()
 	_scroll.set_deferred("scroll_vertical", 1000000)
 	# The record keeps growing and reads from its newest line. The audience
 	# window does too — EXCEPT while an event or the opening narration is on

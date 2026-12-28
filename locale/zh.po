@@ -26734,6 +26734,12 @@ msgstr "示意继续"
 msgid "ui.scene.screens.conversation.audiencelayer.stage.talksheet.sheetrow.wordsside.namerow.nameline.tooltip_text"
 msgstr "其人履历，见左栏"
 
+msgid "ui.scene.screens.conversation.audiencelayer.stage.talksheet.sheetrow.wordsside.talkpage.readon.text"
+msgstr "往下读"
+
+msgid "ui.scene.screens.conversation.audiencelayer.stage.talksheet.sheetrow.wordsside.talkpage.readon.tooltip_text"
+msgstr "下面还有文字"
+
 msgid "ui.scene.screens.conversation.audiencelayer.stage.talksheet.sheetrow.wordsside.talkrow.freetext.placeholder_text"
 msgstr "畅所欲言……"
 
