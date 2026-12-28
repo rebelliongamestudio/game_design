@@ -1,36 +1,36 @@
 class_name LawRow
 extends VBoxContainer
-## One law on the laws screen: its name,
-## the decreed value, how far the decree has got, what the chosen value does,
-## one menu of the law's values (a toggle's two, a choice's names, a range's
-## levels), the preview's cost or refusal beside it, Decree, and Places (the
-## list of places not yet told, the screen's). The look is
-## scenes/panels/law_row.tscn; this fills it from the kernel and computes
-## nothing: every figure is LawSystem's or LawEffects'.
+## One law on the laws screen: its name, the decreed value, how far the decree has got, one menu of the law's
+## values (a toggle's two, a choice's names, a range's levels), and Places (the list of places not yet told,
+## the screen's). The row in the king's hand is gilded; what its chosen value would do stands on the sheet
+## beside the rows (LawSheet). The look is scenes/panels/law_row.tscn; this fills it from the kernel and
+## computes nothing.
 ##
-## The preview works out every courier's ride, so it is kept until what it
-## reads changes (the chosen value, the day, the couriers, the decree, the
-## chest, and the screen's signature of who would be sent to: the realm's
-## provinces and land units); the delivery likewise.
+## The delivery counts every place and ride, so it is kept until what it reads changes (the day, the
+## couriers, the decree, and the screen's signature of who would be sent to).
 
 ## This view's session: the nearest provider above it, found once as the view
 ## enters the tree (Session.of). A node used before it enters is handed it.
 var session: Session
 
-## Decree pressed: the screen gives the order.
-signal decree_pressed(law: String, value: String)
+## The row was pressed, or a value chosen in its menu: the king takes the law in hand.
+signal taken(law: String)
 ## Places pressed: the screen opens the list of places not yet told.
 signal places_pressed(law: String)
 
+## The gilt of the row in hand: its ground and the edge at its left.
+@export var held_ground := Color(0.878, 0.733, 0.416, 0.1)
+@export var held_edge := Color("e0bb6a")
+@export var held_edge_px := 3.0
+
 var _law := ""
+var __held := false
 ## The row's group heading as setup last placed it (reword places it again).
 var __titled := false
 var __gapped := false
 ## The value chosen in the menu (a law's String); the decreed one until the
 ## player picks another.
 var _chosen := ""
-var _preview_key := ""
-var _preview: LawDecrees.Quote
 var _delivery_key := ""
 var _delivery: LawDecrees.Reach
 
@@ -39,9 +39,11 @@ func _enter_tree() -> void:
 	session = Session.of(self)
 
 
-## Its nodes are the scene's; Decree and Places speak through the signals.
+## Its nodes are the scene's; the row and Places speak through the signals.
 func _ready() -> void:
-	%Decree.pressed.connect(func() -> void: decree_pressed.emit(_law, _chosen))
+	%Line.gui_input.connect(__on_line_input)
+	%Line.item_rect_changed.connect(queue_redraw)
+	%Choice.pressed.connect(func() -> void: taken.emit(_law))
 	%Places.pressed.connect(func() -> void: places_pressed.emit(_law))
 	%Choice.item_selected.connect(_on_chosen)
 
@@ -49,7 +51,7 @@ func _ready() -> void:
 ## Fill the row for `law`: its name, its group's title when it is the first
 ## row of its group (`titled`) with the scene's gap above it when another group
 ## stands before it (`gapped`), its words, and the menu of its values. The
-## menu's popup wears the CardMenuPopup kind (a popup is no scene node, so it
+## menu's popup wears the LawMenuPopup kind (a popup is no scene node, so it
 ## cannot be authored; CardSlots' build menu does the same).
 func setup(law_id: String, titled: bool, gapped := false) -> void:
 	_law = law_id
@@ -62,10 +64,9 @@ func setup(law_id: String, titled: bool, gapped := false) -> void:
 	%GroupTitle.visible = titled and group != ""
 	%GroupGap.visible = titled and gapped and group != ""
 	%GroupTitle.text = _word("group_" + group) if group != "" else ""
-	%Decree.text = _word("decree")
 	%Places.text = _word("places")
 	var menu: OptionButton = %Choice
-	menu.get_popup().theme_type_variation = &"CardMenuPopup"
+	menu.get_popup().theme_type_variation = &"LawMenuPopup"
 	menu.clear()
 	for v: String in d.values():
 		menu.add_item(Words.value_word(v))
@@ -85,20 +86,30 @@ func reword() -> void:
 		return
 	setup(_law, __titled, __gapped)
 	_delivery_key = ""
-	_preview_key = ""
 	refresh()
 
 
-## Forget the chosen value and the kept preview and delivery (the screen
-## closed, or a new reign): the next refresh starts from the decree.
+## Forget the chosen value and the kept delivery (the king took another law in
+## hand, the screen closed, or a new reign): the next refresh starts from the decree.
 func reset() -> void:
 	_chosen = ""
-	_preview_key = ""
 	_delivery_key = ""
 
 
-## Read the state again: the decreed value, the delivery, the effects and the
-## preview of the chosen value (each recomputed only when what it reads moved).
+## Whether this is the law in the king's hand.
+func hold(held: bool) -> void:
+	__held = held
+	queue_redraw()
+
+
+func _draw() -> void:
+	if __held:
+		var line: Control = %Line
+		draw_rect(Rect2(line.position, line.size), held_ground)
+		draw_rect(Rect2(line.position, Vector2(held_edge_px, line.size.y)), held_edge)
+
+
+## Read the state again: the decreed value and the delivery.
 ## `places` is the screen's signature of the realm's recipients (provinces and
 ## land units held now), so a same-day change of either is read again.
 func refresh(places := "") -> void:
@@ -120,27 +131,7 @@ func refresh(places := "") -> void:
 	# Places only while something is outstanding: a courier riding, a place
 	# lost or not sent
 	%Places.visible = _delivery.riding.size() + _delivery.missing.size() > 0
-	var pkey := "%s|%s|%d|%d|%d|%d|%d|%s" % [_chosen, decreed, id, state.tick, state.day,
-		state.couriers.size(), int(float(state.metrics.get("treasury", 0.0))), places]
-	if pkey != _preview_key:
-		_preview_key = pkey
-		_preview = LawDecrees.preview(repo, state, _law, _chosen)
-	# The note under the row speaks only while the player decides: the chosen
-	# value's effects when it differs from the decree, its cost or the real
-	# reason it cannot be sent; the decreed value itself says nothing (the
-	# Decree button's tooltip says why it is greyed).
-	var differs := _chosen != decreed
-	var parts: Array = LawEffects.summary(repo, _law, _chosen) if differs else []
-	var summary := " · ".join(Words.each(repo, state, parts))
-	%Effects.text = "%s: %s" % [_word("effects"), summary] if summary != "" else ""
-	var refused := not _preview.is_ok()
-	var unchanged := _preview.key == "unchanged"
-	%Preview.text = "" if unchanged else (refusal_words(session.kernel.data, session.kernel.state, _preview) if refused else _cost_words(_preview))
-	%Decree.disabled = refused
-	%Decree.tooltip_text = refusal_words(session.kernel.data, session.kernel.state, _preview) if unchanged else ""
-	%Effects.visible = %Effects.text != ""
-	%Preview.visible = %Preview.text != ""
-	%Notes.visible = %Effects.visible or %Preview.visible
+	queue_redraw()
 
 
 ## "20 / 20 provinces"; "8 / 10 camps and 3 / 5 units in the field"; then
@@ -169,29 +160,16 @@ func _delivery_words(d: LawDecrees.Reach) -> String:
 	return text
 
 
-## A preview's refusal in the screen's words (law.refusal_<key>, a
-## cooldown's days filled in); the refusal's own message for a key the screen
-## has no words for (invalid).
-static func refusal_words(data: DataRepository, state: GameState, no: LawDecrees.Refusal) -> String:
-	var key := "law.refusal_" + no.key
-	if String(TranslationServer.translate(key)) == key:
-		return Words.text(data, state, no.error)
-	# only the cooldown counts days (its plural form reads n)
-	var params := {"n": no.days} if key == "law.refusal_cooldown" else {}
-	return Words.text(data, state, Msg.make(key, params))
-
-
-## "20 couriers · 40 gold · order 5 gold · 9 days at most".
-func _cost_words(quote: LawDecrees.Quote) -> String:
-	var n := quote.couriers
-	return "%d %s · %d %s · %s %d %s · %d %s" % [n, _word("courier") if n == 1 else _word("couriers"),
-		quote.fee, _word("gold"), _word("order"), quote.gold, _word("gold"),
-		quote.max_days, _word("days_at_most")]
-
-
 func _on_chosen(index: int) -> void:
 	_chosen = String(%Choice.get_item_metadata(index))
-	refresh()
+	taken.emit(_law)
+
+
+## A press anywhere on the row but its buttons.
+func __on_line_input(event: InputEvent) -> void:
+	var press := event as InputEventMouseButton
+	if press != null and press.pressed and press.button_index == MOUSE_BUTTON_LEFT:
+		taken.emit(_law)
 
 
 func _select(value: String) -> void:
@@ -207,15 +185,19 @@ static func _word(key: String) -> String:
 	return Words.word("law", key)
 
 
-## Test seams.
 func law() -> String:
 	return _law
 
+
+## The value chosen in the menu, the decreed one until the king picks another.
+func chosen() -> String:
+	return _chosen
+
+
+## Test seams.
+
 func choice() -> OptionButton:
 	return %Choice
-
-func decree_button() -> Button:
-	return %Decree
 
 func places_button() -> Button:
 	return %Places
@@ -228,9 +210,3 @@ func decreed_text() -> String:
 
 func delivery_text() -> String:
 	return %Delivery.text
-
-func effects_text() -> String:
-	return %Effects.text
-
-func preview_text() -> String:
-	return %Preview.text

@@ -1050,10 +1050,7 @@ func _drift(state: GameState, r: TickReport) -> void:
 	# The hazards' toll on the realm (a lean year's hunger, PROLOGUE_ACTS.md §3.4).
 	for toll in Hazards.realm_toll(data, state):
 		_apply(r, state, toll.metric, toll.delta, toll.reason)
-	# the tax in force across the realm, weighted by each province's people
-	# (laws), not the decreed mirror
-	var taxed := RealmEconomy.weighted_number(data, state, "tax_rate")
-	var unrest_delta: float = (taxed - data.bal("unrest_tax_pivot")) * data.bal("unrest_tax_pressure") - data.bal("unrest_decay")
+	var unrest_delta := RealmEconomy.tax_unrest(data, state)
 	if m["grain"] <= 0.0:
 		unrest_delta += data.bal("unrest_famine")
 	_apply(r, state, "unrest", unrest_delta, Msg.make("world.month.tax_pressure"))

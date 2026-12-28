@@ -237,6 +237,15 @@ static func preview(repo: DataRepository, state: GameState, law: String, val: St
 	return quote
 
 
+## What the council judges a decree of `law` from `was` to `value` by (OpinionDrift.row_for): a range law's
+## with the way it went.
+static func judged_by(repo: DataRepository, law: String, was: String, value: String) -> Dictionary:
+	var out := {"law": law, "value": value}
+	if LawSystem.def(repo, law).is_range():
+		out["delta"] = int(value) - int(was)
+	return out
+
+
 ## Decree `law` to `value` (validated by the caller): a new value is a new
 ## decree — the decree, its cooldown, the metric mirror — sent to every
 ## recipient; the standing value re-sends that decree, same id, to the places
@@ -366,15 +375,36 @@ static func deliver(repo: DataRepository, state: GameState, c: Courier) -> Dicti
 	if was != null and (was.decree_id > version.decree_id or was.same_as(version)):
 		ev["type"] = "stale"
 		return ev
-	# what the province followed until now (its entry, else the default)
-	var before := LawSystem.value(repo, state, law, key.trim_prefix(LawsHeld.PROVINCE_PREFIX)) \
-		if key.begins_with(LawsHeld.PROVINCE_PREFIX) else ""
-	LawsHeld.follow(state, key, law, version)
-	# the one-shots: paid here, once, only on a real change of value
-	if key.begins_with(LawsHeld.PROVINCE_PREFIX):
-		LawEffects.apply_lines(repo, state, LawEffects.once_lines(repo, state, law, before, version.value,
-			key.trim_prefix(LawsHeld.PROVINCE_PREFIX)))
+	LawEffects.apply_lines(repo, state, __take_up(repo, state, key, law, version))
 	return ev
+
+
+## The place `key` follows `version` from now on. Its one-shots, once, only on a real change of value; the
+## caller applies them.
+static func __take_up(repo: DataRepository, state: GameState, key: String, law: String, version: LawVersion) -> Array[Change.OfMetric]:
+	var province := key.trim_prefix(LawsHeld.PROVINCE_PREFIX) if key.begins_with(LawsHeld.PROVINCE_PREFIX) else ""
+	# what the province followed until now (its entry, else the default)
+	var before := LawSystem.value(repo, state, law, province) if province != "" else ""
+	LawsHeld.follow(state, key, law, version)
+	if province == "":
+		return []
+	return LawEffects.once_lines(repo, state, law, before, version.value, province)
+
+
+## As if every courier of a decree of `law` to `value` had arrived already: each place it is sent to follows
+## it but one whose house lays the king's decrees aside. For a copy of the state (LawAhead). The one-shots
+## the provinces would pay, not applied.
+static func arrive_everywhere(repo: DataRepository, state: GameState, law: String, value: String) -> Array[Change.OfMetric]:
+	var lines: Array[Change.OfMetric] = []
+	var to := recipients(repo, state, law)
+	var id := LawDecree.id_of(state, law) + 1
+	state.law_decree[law] = LawDecree.new(value, id, state.absolute_day())
+	LawSystem.mirror(state, law, value)
+	for r: Dictionary in to:
+		var key := String(r["scope_key"])
+		if not __lays_aside(repo, state, key):
+			lines.append_array(__take_up(repo, state, key, law, LawVersion.new(value, id)))
+	return lines
 
 
 ## How far the standing decree of `law` has got, the longest ride left with it.

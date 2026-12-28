@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/law_figure.gd" id="1_figure"]
+
+[node name="LawFigure" type="HBoxContainer"]
+editor_description = "A figure on a law's sheet (LawFigure): what, now, then. LawSheet instances one a figure; the ink of a gain and of a loss are its exports."
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+script = ExtResource("1_figure")
+
+[node name="What" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.16862746, 0.12156863, 0.08235294, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "Dues to the treasury"
+
+[node name="Now" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(64, 0)
+horizontal_alignment = 2
+theme_override_colors/font_color = Color(0.36078432, 0.27843139, 0.19215687, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "1,607"
+
+[node name="Then" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(64, 0)
+horizontal_alignment = 2
+theme_override_colors/font_color = Color(0.16862746, 0.12156863, 0.08235294, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "2,250"

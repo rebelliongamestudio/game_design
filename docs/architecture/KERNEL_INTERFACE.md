@@ -356,7 +356,7 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 | Supply | `SupplyLines.line`, `SupplyLines.road_between_px`, `SupplyRoad.of`, `SupplyRoad.months`, `SupplyRoad.route_px`, `RoadLoss.of` |
 | Letters | `MissiveLog.find`, `Calendar.date_of_day` |
 | World ledger | `WorldFigures.value_of(repo, state, path)` |
-| Laws | `LawSystem.def`, `CampLaws.received` |
+| Laws | `LawSystem.def`, `CampLaws.received`; what one would do at another value, `LawAhead.of` (it settles a copy: keep the answer until what it read changes); who minds a decree that was given, `LawJudgement.objection` |
 | War room | `WarDraft.of`, `WarDrafts.any`, `WarPlans.*`, `WarGround.side_at`, `WarGround.on_land`, `WarSheets.series`, `WarRoom.on_sheet`, `WarFront.*` |
 | Costs | `OrderCost.gold_of`, `OrderCosts.opinion_seats_of` |
 

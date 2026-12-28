@@ -76,14 +76,12 @@ static func __moved(data: DataRepository, state: GameState, outcome: OrderOutcom
 
 ## Whom the order pleased most, and whom it displeased most, beside the one who speaks.
 static func __judged(state: GameState, outcome: OrderOutcome, speaker: String) -> Array:
-	var sums: Dictionary[String, float] = {}
-	for effect: Effect in outcome.effects + (outcome.drift as Array):
-		var change := effect as Change.OfOpinion
-		if change != null and change.to == "" and change.character_id != speaker and state.characters.has(change.character_id):
-			sums[change.character_id] = sums.get(change.character_id, 0.0) + change.delta
+	var sums := outcome.judged()
 	var most := ""
 	var least := ""
 	for id in sums:
+		if id == speaker or not state.characters.has(id):
+			continue
 		if sums[id] > (sums[most] if most != "" else 0.0):
 			most = id
 		if sums[id] < (sums[least] if least != "" else 0.0):

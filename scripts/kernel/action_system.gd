@@ -1174,10 +1174,7 @@ func _decree(state: GameState, effects: Array[Effect], req: ActionRequest) -> Di
 	effects.append(Effect.Note.new("law", sent.reason))
 	if again:
 		return {"law": law, "resend": 1}
-	var out := {"law": law, "value": value}
-	if LawSystem.def(data, law).is_range():
-		out["delta"] = int(value) - int(sent.was)
-	return out
+	return LawDecrees.judged_by(data, law, str(sent.was), value)
 
 
 ## A supply courier's fee and the army line saying when he gets there.

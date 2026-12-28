@@ -4638,6 +4638,51 @@ msgstr "She looks at the seal for some time. It is a very good copy, she says. S
 msgid "council.template.event_war_05_spend.any.0.text"
 msgstr "The lid goes back, and it is all new, as she said, and there is a great deal of it. By the end of the week it is in every tavern on the western road. A thing like that cannot be put back in its box, {the_spymaster} says, and he does not only mean the money."
 
+msgid "council.template.law_minds_centralism_less.any.0.text"
+msgstr "The lords will read this and count what is left to them, Majesty. In their place I would do the same."
+
+msgid "council.template.law_minds_centralism_more.any.0.text"
+msgstr "It is your seal, Majesty. I only note that it gives away more than it keeps."
+
+msgid "council.template.law_minds_dev_chivalry.any.0.text"
+msgstr "Banners and oaths are fine to look at, Majesty. I would have given the day to something that lasts."
+
+msgid "council.template.law_minds_dev_renaissance.any.0.text"
+msgstr "You are putting your trust in books and workshops, Majesty. I would ask which of them can hold a gate."
+
+msgid "council.template.law_minds_expansionism_less.any.0.text"
+msgstr "The further we reach, Majesty, the thinner we are in the middle."
+
+msgid "council.template.law_minds_expansionism_more.any.0.text"
+msgstr "That keeps us at home, Majesty. Our neighbours will be glad to hear it."
+
+msgid "council.template.law_minds_militarism_less.any.0.text"
+msgstr "Somebody has to feed what you are arming, Majesty. I have not heard who."
+
+msgid "council.template.law_minds_militarism_more.any.0.text"
+msgstr "I would rather have had that in spears, Majesty. You will remember that I said so."
+
+msgid "council.template.law_minds_orthodoxy_less.any.0.text"
+msgstr "The altar has done well out of you today, Majesty. The rest of the table is still waiting."
+
+msgid "council.template.law_minds_orthodoxy_more.any.0.text"
+msgstr "The church will hear of this before your couriers are out of sight, Majesty. I wish it had been asked first."
+
+msgid "council.template.law_minds_tax_incidence_less.any.0.text"
+msgstr "You will find the lords slower to come the next time you call, Majesty. This will be why."
+
+msgid "council.template.law_minds_tax_incidence_more.any.0.text"
+msgstr "This comes out of the villages in the end, Majesty. I would have looked for it somewhere else."
+
+msgid "council.template.law_minds_tax_incidence_more.compassionate.0.text"
+msgstr "I know some of the doors they will knock on, Majesty. There is not much behind them."
+
+msgid "council.template.law_minds_trouble.any.0.text"
+msgstr "It will be done, Majesty. It is my people who will sit up over it, so forgive me if I do not smile."
+
+msgid "council.template.law_minds_trouble.blunt.0.text"
+msgstr "It will be done. Next time, Majesty, ask me before you seal it and not after."
+
 msgid "council.template.lesson_aid.any.0.text"
 msgstr "Custom allows an aid on a few occasions, and once for each. Asked for any other reason it brings the same gold, and every house holds it against you."
 
@@ -19708,8 +19753,14 @@ msgstr "rich"
 msgid "law.all_told"
 msgstr "Every place has been told."
 
+msgid "law.amount"
+msgstr "{amount_figure_tenths}"
+
 msgid "law.and"
 msgstr "and"
+
+msgid "law.at_the_table"
+msgstr "How the table would take it"
 
 msgid "law.camps"
 msgstr "camps"
@@ -19748,11 +19799,8 @@ msgstr "treasury"
 msgid "law.channel_unrest"
 msgstr "unrest"
 
-msgid "law.courier"
-msgstr "courier"
-
-msgid "law.couriers"
-msgstr "couriers"
+msgid "law.choose"
+msgstr "Choose another value to see what it would bring."
 
 msgid "law.couriers_riding"
 msgstr "couriers riding"
@@ -19762,9 +19810,6 @@ msgstr "day"
 
 msgid "law.days"
 msgstr "days"
-
-msgid "law.days_at_most"
-msgstr "days at most"
 
 msgid "law.decree"
 msgstr "Decree"
@@ -19778,35 +19823,92 @@ msgstr "Delivered"
 msgid "law.development_moved"
 msgstr "The laws and the lack of tending moved the realm along its two roads."
 
-msgid "law.effect.mark"
-msgstr "{Channel} {amount_figure_tenths}"
+msgid "law.does.battle_tactics"
+msgstr "Restrained, your regiments may neither charge nor pursue."
 
-msgid "law.effect.monthly"
-msgstr "{Channel} {amount_figure_tenths}/month"
+msgid "law.does.obey_command"
+msgstr "A hungry or unhappy regiment holds out longer before it takes food without leave."
 
-msgid "law.effect.monthly_per_1000"
-msgstr "{Channel} {amount_figure_tenths}/month per 1,000 men"
+msgid "law.does.own_surrender"
+msgstr "Whether your own men may lay down their arms, in battle or behind a town's walls."
 
-msgid "law.effect.once"
-msgstr "{Channel} {amount_figure_tenths}, once"
+msgid "law.does.plunder"
+msgstr "Whether your armies may live off enemy land and sack the towns they take."
 
-msgid "law.effect.once_per_point"
-msgstr "{Channel} {amount_figure_tenths} per point, once"
+msgid "law.does.prisoner_treatment"
+msgstr "What you hold to for common prisoners, when terms are made with the enemy in the field."
 
-msgid "law.effect.pace"
-msgstr "{Channel} {amount_figure_tenths}‰"
+msgid "law.does.protect_church"
+msgstr "A column that takes food from the land brings in less."
 
-msgid "law.effect.word"
-msgstr "{Channel}"
+msgid "law.does.protect_women"
+msgstr "A column that takes food from the land brings in less."
 
-msgid "law.effects"
-msgstr "Effects"
+msgid "law.does.quarter"
+msgstr "Whether an enemy who yields is spared."
+
+msgid "law.does.ransom"
+msgstr "Whether captives may be bought free."
+
+msgid "law.does.ransom_captor_share"
+msgstr "How much of a ransom goes to the regiment that holds the prisoner, out of every 1,000 gold."
+
+msgid "law.does.safe_withdrawal"
+msgstr "What you hold to for a side that leaves the field, when terms are made with the enemy."
+
+msgid "law.does.wounded_evacuation"
+msgstr "What you hold to for the wounded, when terms are made with the enemy in the field."
+
+msgid "law.each_month"
+msgstr "Each month"
 
 msgid "law.effects_paid"
 msgstr "the laws took hold where the couriers reached"
 
-msgid "law.gold"
-msgstr "gold"
+msgid "law.figure.church_opinion"
+msgstr "The church's regard"
+
+msgid "law.figure.deserters"
+msgstr "Desertion, against the usual"
+
+msgid "law.figure.dev_chivalry"
+msgstr "Chivalry"
+
+msgid "law.figure.dev_renaissance"
+msgstr "Renaissance"
+
+msgid "law.figure.dues"
+msgstr "Dues to the treasury"
+
+msgid "law.figure.grain"
+msgstr "Grain in the stores"
+
+msgid "law.figure.houses"
+msgstr "Kept by the houses"
+
+msgid "law.figure.legitimacy"
+msgstr "Legitimacy"
+
+msgid "law.figure.morale_mark"
+msgstr "The men's morale"
+
+msgid "law.figure.own_tax"
+msgstr "Tax to your own purse"
+
+msgid "law.figure.pace"
+msgstr "Pace on the march"
+
+msgid "law.figure.peasant_contentment"
+msgstr "Contentment"
+
+msgid "law.figure.ration"
+msgstr "Grain the court eats"
+
+msgid "law.figure.treasury"
+msgstr "Treasury"
+
+msgid "law.figure.unrest"
+msgstr "Unrest"
 
 msgid "law.group_arms"
 msgstr "Arms"
@@ -19836,14 +19938,20 @@ msgstr "Law"
 msgid "law.lost"
 msgstr "lost"
 
+msgid "law.nobody_minds"
+msgstr "Nobody at the table minds either way."
+
 msgid "law.not_sent"
 msgstr "not sent"
 
 msgid "law.not_told"
 msgstr "Not yet told"
 
-msgid "law.order"
-msgstr "order"
+msgid "law.now"
+msgstr "now"
+
+msgid "law.once"
+msgstr "Once, as the word reaches the provinces"
 
 #. the laws screen's fixed words (scripts/ui/laws_screen.gd, law_row.gd)
 msgid "law.page_economy"
@@ -19922,6 +20030,14 @@ msgstr "the truce of God kept"
 msgid "law.places"
 msgstr "Places"
 
+msgid "law.price"
+msgstr "{couriers} · {gold} gold · {days} at most"
+
+msgid "law.price_couriers"
+msgid_plural "law.price_couriers"
+msgstr[0] "{n} courier"
+msgstr[1] "{n} couriers"
+
 msgid "law.provinces"
 msgstr "provinces"
 
@@ -19983,11 +20099,23 @@ msgstr "{law_label}: {value_word}"
 msgid "law.send_again"
 msgstr "Send again"
 
+msgid "law.then"
+msgstr "then"
+
 msgid "law.title"
 msgstr "Laws"
 
 msgid "law.units_in_the_field"
 msgstr "units in the field"
+
+msgid "law.untouched.both"
+msgstr "Contentment and legitimacy stay as they are."
+
+msgid "law.untouched.contentment"
+msgstr "Contentment stays as it is."
+
+msgid "law.untouched.legitimacy"
+msgstr "Legitimacy stays as it is."
 
 msgid "law.value_allow"
 msgstr "Allow"
@@ -20067,6 +20195,9 @@ msgstr "Tithe"
 
 msgid "law.value_unrestricted"
 msgstr "Unrestricted"
+
+msgid "law.while_it_stands"
+msgstr "While it stands"
 
 #. a LEDGER card's link title or line (LedgerCards; I18N step 21, #547)
 msgid "ledger.card.account"
@@ -26795,26 +26926,56 @@ msgstr "Events get their first answer, battles the commander's. Press again to s
 msgid "ui.scene.panels.dev_tools.col.title.text"
 msgstr "Dev Mode"
 
+msgid "ui.scene.panels.law_face.name.text"
+msgstr "Mirella"
+
+msgid "ui.scene.panels.law_figure.what.text"
+msgstr "Dues to the treasury"
+
 msgid "ui.scene.panels.law_row.grouptitle.text"
 msgstr "Conduct in the field"
-
-msgid "ui.scene.panels.law_row.line.decree.text"
-msgstr "Decree"
-
-msgid "ui.scene.panels.law_row.line.delivery.text"
-msgstr "20 / 20 provinces"
 
 msgid "ui.scene.panels.law_row.line.label.text"
 msgstr "Tax rate"
 
-msgid "ui.scene.panels.law_row.line.places.text"
+msgid "ui.scene.panels.law_row.line.told.delivery.text"
+msgstr "20 / 20 provinces"
+
+msgid "ui.scene.panels.law_row.line.told.places.text"
 msgstr "Places"
 
-msgid "ui.scene.panels.law_row.notes.notescol.effects.text"
-msgstr "Effects: once: unrest −2.0 per point"
+msgid "ui.scene.panels.law_sheet.scroll.words.does.text"
+msgstr "Whether your men take prisoners."
 
-msgid "ui.scene.panels.law_row.notes.notescol.preview.text"
-msgstr "20 couriers · 40 gold · order 1 gold · 9 days at most"
+msgid "ui.scene.panels.law_sheet.scroll.words.month.heads.monthhead.text"
+msgstr "Each month"
+
+msgid "ui.scene.panels.law_sheet.scroll.words.month.heads.nowhead.text"
+msgstr "now"
+
+msgid "ui.scene.panels.law_sheet.scroll.words.month.heads.thenhead.text"
+msgstr "then"
+
+msgid "ui.scene.panels.law_sheet.scroll.words.month.standinghead.text"
+msgstr "While it stands"
+
+msgid "ui.scene.panels.law_sheet.scroll.words.name.text"
+msgstr "Tax rate"
+
+msgid "ui.scene.panels.law_sheet.scroll.words.objection.speech.spoken.said.text"
+msgstr "The villages will pay it, my lord."
+
+msgid "ui.scene.panels.law_sheet.scroll.words.objection.speech.spoken.speakername.text"
+msgstr "Mirella  −6"
+
+msgid "ui.scene.panels.law_sheet.scroll.words.once.oncehead.text"
+msgstr "Once, as the word arrives"
+
+msgid "ui.scene.panels.law_sheet.scroll.words.table.tablehead.text"
+msgstr "At the table"
+
+msgid "ui.scene.panels.law_sheet.scroll.words.untouched.text"
+msgstr "Contentment and legitimacy stay as they are."
 
 msgid "ui.scene.panels.learning_sheet.face.words.does.harms.text"
 msgstr "The church −0.5 a month."
@@ -27131,29 +27292,35 @@ msgstr "Province — 4 days\nProvince — lost"
 msgid "ui.scene.screens.laws_screen.detail.col.detailtitle.text"
 msgstr "Not yet told — Tax rate"
 
+msgid "ui.scene.screens.laws_screen.frame.col.body.hand.foot.decree.text"
+msgstr "Decree"
+
+msgid "ui.scene.screens.laws_screen.frame.col.body.hand.foot.price.text"
+msgstr "20 couriers · 41 gold · 9 days at most"
+
+msgid "ui.scene.screens.laws_screen.frame.col.body.list.heads.decreedhead.text"
+msgstr "Decreed"
+
+msgid "ui.scene.screens.laws_screen.frame.col.body.list.heads.deliveryhead.text"
+msgstr "Delivered"
+
+msgid "ui.scene.screens.laws_screen.frame.col.body.list.heads.lawhead.text"
+msgstr "Law"
+
+msgid "ui.scene.screens.laws_screen.frame.col.body.list.pages.economy.text"
+msgstr "Economy"
+
+msgid "ui.scene.screens.laws_screen.frame.col.body.list.pages.military.text"
+msgstr "Military"
+
+msgid "ui.scene.screens.laws_screen.frame.col.body.list.pages.politics.text"
+msgstr "Politics"
+
 msgid "ui.scene.screens.laws_screen.frame.col.head.close.text"
 msgstr "Close"
 
 msgid "ui.scene.screens.laws_screen.frame.col.head.title.text"
 msgstr "Laws"
-
-msgid "ui.scene.screens.laws_screen.frame.col.heads.decreedhead.text"
-msgstr "Decreed"
-
-msgid "ui.scene.screens.laws_screen.frame.col.heads.deliveryhead.text"
-msgstr "Delivered"
-
-msgid "ui.scene.screens.laws_screen.frame.col.heads.lawhead.text"
-msgstr "Law"
-
-msgid "ui.scene.screens.laws_screen.frame.col.pages.economy.text"
-msgstr "Economy"
-
-msgid "ui.scene.screens.laws_screen.frame.col.pages.military.text"
-msgstr "Military"
-
-msgid "ui.scene.screens.laws_screen.frame.col.pages.politics.text"
-msgstr "Politics"
 
 msgid "ui.scene.screens.learning_screen.page.chivalry.text"
 msgstr "Chivalry"
