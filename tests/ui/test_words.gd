@@ -471,7 +471,8 @@ func test_every_code_word_is_in_the_table() -> void:
 	for row: RoundTier in repo.battle_outcomes:
 		want.append("battle.outcome." + row.tier)
 	for tactic: String in repo.battle_tactics:
-		for part: String in ["name", "about", "foe"]:
+		# only the crown's side makes a small force's choices: nobody says them of a foe
+		for part: String in ["name", "about"] + ([] if repo.battle_tactics[tactic].arm == SmallForce.ARM else ["foe"]):
 			want.append("battle.tactic.%s.%s" % [part, tactic])
 	for sure: int in 3:
 		want.append("ui.battle.tactics.hint_%d" % sure)

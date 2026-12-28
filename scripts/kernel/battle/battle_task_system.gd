@@ -243,6 +243,10 @@ static func _refusal(repo: DataRepository, state: GameState, request: UnitTask.R
 		if not Msg.is_ok(why):
 			return why
 	var action := __action_of(repo, request)
+	if action == "retreat":
+		var closed := SmallForce.retreat_refusal(repo, state, battle, unit)
+		if not Msg.is_ok(closed):
+			return closed
 	if (request.max_route_m != 0 or request.region != "") and action != "pursue":
 		return Msg.make("order.refused.unit_task_bounds_not_pursuit")
 	for code in request.regions():

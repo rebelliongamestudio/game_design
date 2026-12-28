@@ -432,6 +432,9 @@ msgstr "The battle is over: {end}"
 msgid "army.warrant.deadline_passed"
 msgstr "The courier did not reach the field in time."
 
+msgid "army.warrant.end.broke_out"
+msgstr "the small force broke out"
+
 msgid "army.warrant.end.called_off"
 msgstr "called off"
 
@@ -461,6 +464,9 @@ msgstr "the town has fallen"
 
 msgid "army.warrant.end.truce"
 msgstr "the envoys agreed a truce"
+
+msgid "army.warrant.end.wiped_out"
+msgstr "the small force was wiped out"
 
 msgid "army.warrant.end.withdrawn"
 msgstr "both sides drew apart"
@@ -847,6 +853,12 @@ msgstr "The law or the terms agreed forbid an attack"
 msgid "battle.reason.attack_supplies"
 msgstr "Extra supplies eaten in a day of all-out attack"
 
+msgid "battle.reason.break_out_failed"
+msgstr "The break-out failed, and the force was cut off."
+
+msgid "battle.reason.broke_out"
+msgstr "The force broke out and left men and stores behind."
+
 msgid "battle.reason.by_ability"
 msgstr "as the ablest there"
 
@@ -949,6 +961,12 @@ msgstr "This regiment came up and joined the battle."
 msgid "battle.reason.keep_distance"
 msgstr "Keeping its distance from the enemy"
 
+msgid "battle.reason.last_stand_fell"
+msgstr "They fought to the last man."
+
+msgid "battle.reason.last_stand_held"
+msgstr "They had sworn to die where they stood, and they held the field."
+
 #. a battle's own reason, saved with the battle (BattleSystem, BattleTaskSystem, BattleEvents; I18N step 21c)
 msgid "battle.reason.legacy_round"
 msgstr "The day's fighting goes on under the order already given"
@@ -964,6 +982,15 @@ msgstr "The men's morale, and the king's presence if he is near"
 
 msgid "battle.reason.must_attack"
 msgstr "Neither side would come on, so the attackers go forward"
+
+msgid "battle.reason.night_raid_failed"
+msgstr "The night raid was discovered before it reached the camp."
+
+msgid "battle.reason.night_raid_held"
+msgstr "The field was won after a night raid."
+
+msgid "battle.reason.night_raid_won"
+msgstr "Our men fell on the enemy’s camp before dawn."
 
 msgid "battle.reason.no_order"
 msgstr "no order"
@@ -1133,6 +1160,15 @@ msgstr "Legitimacy −{legitimacy}, Chivalry −{chivalry}, the pious and honest
 msgid "battle.rite.refused.honour_bound"
 msgstr "Your knights are bound by their honour: they will not strike an enemy who is not ready."
 
+msgid "battle.small_force.chance.even"
+msgstr "An even chance"
+
+msgid "battle.small_force.chance.good"
+msgstr "A good chance"
+
+msgid "battle.small_force.chance.poor"
+msgstr "A poor chance"
+
 msgid "battle.stance_next"
 msgstr "{stance_now}, {stance_next} from tomorrow"
 
@@ -1148,11 +1184,23 @@ msgstr "The enemy storms {town} {way}."
 msgid "battle.tactic.about.advance"
 msgstr "They press forward in step, and give up some of their guard."
 
+msgid "battle.tactic.about.break_out"
+msgstr "They cut their way to our nearest town and leave men and stores behind. If it fails, nobody gets away."
+
 msgid "battle.tactic.about.charge"
 msgstr "A wedge, straight at the front. They need a day to form up again."
 
 msgid "battle.tactic.about.guard_flanks"
 msgstr "The rear ranks turn outward. Horse riding round them meet spears."
+
+msgid "battle.tactic.about.harry"
+msgstr "They keep loose, strike and draw off. Losses are lighter and the force may leave on any day, but a victory brings no plunder."
+
+msgid "battle.tactic.about.last_stand"
+msgstr "They fight to the last man. No order takes them out, and nobody is taken prisoner."
+
+msgid "battle.tactic.about.night_raid"
+msgstr "They fall on his camp before dawn. If it fails, they lose heart and begin the battle badly."
 
 msgid "battle.tactic.about.raid_rear"
 msgstr "They ride round an open side and fall on the men behind."
@@ -1196,11 +1244,23 @@ msgstr "their archers will loose in volleys"
 msgid "battle.tactic.name.advance"
 msgstr "Advance"
 
+msgid "battle.tactic.name.break_out"
+msgstr "Break out"
+
 msgid "battle.tactic.name.charge"
 msgstr "Charge the front"
 
 msgid "battle.tactic.name.guard_flanks"
 msgstr "Guard the flanks"
+
+msgid "battle.tactic.name.harry"
+msgstr "Harry"
+
+msgid "battle.tactic.name.last_stand"
+msgstr "Die where they stand"
+
+msgid "battle.tactic.name.night_raid"
+msgstr "Night raid"
 
 msgid "battle.tactic.name.raid_rear"
 msgstr "Raid the rear"
@@ -1220,14 +1280,32 @@ msgstr "Volleys"
 msgid "battle.tactic.refused.charge_barred"
 msgstr "The law or the terms agreed bar a charge"
 
+msgid "battle.tactic.refused.force_large"
+msgstr "Only a force of fewer than {men} men fights this way"
+
+msgid "battle.tactic.refused.force_not_outnumbered"
+msgstr "Only against an enemy of more than twice our number"
+
+msgid "battle.tactic.refused.force_outnumbered"
+msgstr "Only against an enemy of up to twice our number"
+
+msgid "battle.tactic.refused.force_small"
+msgstr "Fewer than {men} men are too few for a tactical formation"
+
 msgid "battle.tactic.refused.no_open_side"
 msgstr "The unit they face has men on both sides; there is no way round it"
+
+msgid "battle.tactic.refused.no_retreat"
+msgstr "The enemy has more than twice our number: this force must break out or die where it stands"
 
 msgid "battle.tactic.refused.not_yours"
 msgstr "That regiment is not yours to order"
 
 msgid "battle.tactic.refused.other_arm"
 msgstr "That regiment cannot fight that way"
+
+msgid "battle.tactic.refused.sworn"
+msgstr "They have sworn to die where they stand"
 
 msgid "battle.task.cancel"
 msgstr "Cancel task"

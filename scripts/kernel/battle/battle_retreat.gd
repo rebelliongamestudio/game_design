@@ -66,6 +66,8 @@ static func start_retreat(repo: DataRepository, state: GameState, code: String, 
 	entry = Regiment.edit_of(state, code)
 	entry.tie.battle_retreat = true
 	entry.tie.disengaging = 1
+	if SmallForce.harries(battle, code) and entry.tie.withdrawal_cause != "rout":
+		return true   # men who harry draw off as they please
 	var loss := int(repo.bal("battle_retreat_morale_loss"))
 	entry.morale = maxi(0, entry.morale - loss)
 	@warning_ignore("integer_division")
@@ -121,7 +123,8 @@ static func at_refuge(repo: DataRepository, state: GameState, code: String) -> b
 ## from the foe or has come to its refuge, where the pursuit stops and it camps. A broken one with
 ## nowhere to run is out of the battle where it stands. `odds`: code -> the odds it fought its
 ## round at; one that fought none has no odds to run from. `broke` marks one that broke here: the
-## day it broke has told so (BattleSystem's `break` event).
+## day it broke has told so (BattleSystem's `break` event). One to whom an ordinary retreat is closed
+## stays (SmallForce.retreat_refusal).
 static func exits(repo: DataRepository, state: GameState, b: Battle, odds := {}) -> Array:
 	var left: Array = []
 	for side: String in Battle.SIDES:
@@ -130,8 +133,11 @@ static func exits(repo: DataRepository, state: GameState, b: Battle, odds := {})
 		codes.sort()
 		var other := "def" if side == "att" else "att"
 		for code: String in codes:
-			var why := exit_why(repo, state, code, int(odds.get(code, 1000)))
 			var broken: bool = b.flight.broken.has(code)
+			if not broken and not Msg.is_ok(SmallForce.retreat_refusal(repo, state, b, code)):
+				keep.append(code)
+				continue
+			var why := exit_why(repo, state, code, int(odds.get(code, 1000)))
 			var ordered_off: bool = broken or BattleRounds.unit_action(repo, state, b, code).kind == "retreat"
 			if Regiment.militia_town_of(state, code) != "" and (why != "" or ordered_off):
 				# a militia leaves no other way: it breaks up where it stands

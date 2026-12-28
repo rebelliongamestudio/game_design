@@ -403,6 +403,9 @@ msgstr "战斗已结束：{end}"
 msgid "army.warrant.deadline_passed"
 msgstr "信使未能及时赶到战场。"
 
+msgid "army.warrant.end.broke_out"
+msgstr "小股部队突围而去"
+
 msgid "army.warrant.end.called_off"
 msgstr "双方罢战"
 
@@ -432,6 +435,9 @@ msgstr "城镇已陷落"
 
 msgid "army.warrant.end.truce"
 msgstr "双方使节议定休战"
+
+msgid "army.warrant.end.wiped_out"
+msgstr "小股部队全军覆没"
 
 msgid "army.warrant.end.withdrawn"
 msgstr "双方已脱离接触"
@@ -808,6 +814,12 @@ msgstr "法律或约定的条款不许进攻"
 msgid "battle.reason.attack_supplies"
 msgstr "全力进攻一日多耗的补给"
 
+msgid "battle.reason.break_out_failed"
+msgstr "突围失败，全队被截断。"
+
+msgid "battle.reason.broke_out"
+msgstr "部队突围而出，丢下了一些人和辎重。"
+
 msgid "battle.reason.by_ability"
 msgstr "因其才能最高"
 
@@ -910,6 +922,12 @@ msgstr "该军团赶到并加入战斗。"
 msgid "battle.reason.keep_distance"
 msgstr "与敌军保持距离"
 
+msgid "battle.reason.last_stand_fell"
+msgstr "他们战到了最后一人。"
+
+msgid "battle.reason.last_stand_held"
+msgstr "他们立誓死守，最后守住了战场。"
+
 msgid "battle.reason.legacy_round"
 msgstr "当日战斗仍按已下的命令进行"
 
@@ -924,6 +942,15 @@ msgstr "士气，以及国王是否在近旁"
 
 msgid "battle.reason.must_attack"
 msgstr "双方都不肯先动，进攻的一方只好上前"
+
+msgid "battle.reason.night_raid_failed"
+msgstr "夜袭还没摸到营地就被发觉了。"
+
+msgid "battle.reason.night_raid_held"
+msgstr "夜袭之后，打赢了这一仗。"
+
+msgid "battle.reason.night_raid_won"
+msgstr "天亮前，我军杀进了敌营。"
 
 msgid "battle.reason.no_order"
 msgstr "无命令"
@@ -1091,6 +1118,15 @@ msgstr "正统性 −{legitimacy}，骑士风尚 −{chivalry}，朝中虔诚正
 msgid "battle.rite.refused.honour_bound"
 msgstr "你的骑士恪守荣誉，不肯袭击尚未备战的敌人。"
 
+msgid "battle.small_force.chance.even"
+msgstr "成败各半"
+
+msgid "battle.small_force.chance.good"
+msgstr "把握较大"
+
+msgid "battle.small_force.chance.poor"
+msgstr "把握不大"
+
 msgid "battle.stance_next"
 msgstr "{stance_now}，明日起{stance_next}"
 
@@ -1106,11 +1142,23 @@ msgstr "敌军{way}强攻{town}。"
 msgid "battle.tactic.about.advance"
 msgstr "全队齐步压上，防守会松一些。"
 
+msgid "battle.tactic.about.break_out"
+msgstr "杀开一条路，撤往我方最近的城镇，会丢下一些人和辎重。要是失败，一个人也走不掉。"
+
 msgid "battle.tactic.about.charge"
 msgstr "排成楔形正面撞上去，之后要一天重新整队。"
 
 msgid "battle.tactic.about.guard_flanks"
 msgstr "后排转身朝外，绕过来的骑兵会撞上长矛。"
+
+msgid "battle.tactic.about.harry"
+msgstr "散开来打，打了就走。伤亡较轻，哪天都可以撤，但打赢了也没有缴获。"
+
+msgid "battle.tactic.about.last_stand"
+msgstr "战到最后一人。任何命令都调不走他们，也没有人会被俘。"
+
+msgid "battle.tactic.about.night_raid"
+msgstr "天亮前杀进敌营。要是失败，士气受挫，开战时也会吃亏。"
 
 msgid "battle.tactic.about.raid_rear"
 msgstr "从敌阵空出的一侧绕过去，袭击后面的人。"
@@ -1154,11 +1202,23 @@ msgstr "他们的弓箭手会齐射"
 msgid "battle.tactic.name.advance"
 msgstr "向前推进"
 
+msgid "battle.tactic.name.break_out"
+msgstr "突围撤离"
+
 msgid "battle.tactic.name.charge"
 msgstr "正面冲锋"
 
 msgid "battle.tactic.name.guard_flanks"
 msgstr "护住侧翼"
+
+msgid "battle.tactic.name.harry"
+msgstr "游斗"
+
+msgid "battle.tactic.name.last_stand"
+msgstr "宁死不降"
+
+msgid "battle.tactic.name.night_raid"
+msgstr "夜袭"
 
 msgid "battle.tactic.name.raid_rear"
 msgstr "绕后突袭"
@@ -1178,14 +1238,32 @@ msgstr "齐射"
 msgid "battle.tactic.refused.charge_barred"
 msgstr "法令或谈定的条件不许冲锋"
 
+msgid "battle.tactic.refused.force_large"
+msgstr "不足 {men} 人的部队才这样打"
+
+msgid "battle.tactic.refused.force_not_outnumbered"
+msgstr "敌军超过我军两倍时才能选"
+
+msgid "battle.tactic.refused.force_outnumbered"
+msgstr "敌军不超过我军两倍时才能选"
+
+msgid "battle.tactic.refused.force_small"
+msgstr "不足 {men} 人，摆不出战术阵型"
+
 msgid "battle.tactic.refused.no_open_side"
 msgstr "对面那支部队两侧都有人，绕不过去"
+
+msgid "battle.tactic.refused.no_retreat"
+msgstr "敌军超过我军两倍，这支部队只能突围，或者死守"
 
 msgid "battle.tactic.refused.not_yours"
 msgstr "那支部队不归你指挥"
 
 msgid "battle.tactic.refused.other_arm"
 msgstr "那支部队不会这样打"
+
+msgid "battle.tactic.refused.sworn"
+msgstr "他们已立誓死守"
 
 msgid "battle.task.cancel"
 msgstr "取消任务"
