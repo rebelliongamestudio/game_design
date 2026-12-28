@@ -45,10 +45,16 @@ SLEEVE = (0.165, 0.30)
 SLEEVE_TRUNK = {"spine_02.x": 0.7, "shoulder": 0.3}
 SLEEVE_ARM = ("c_arm_twist_offset", "arm_stretch", "forearm_stretch", "forearm_twist")
 # The skirt is the coat under SKIRT_TOP (metres over the ground). Its outer cloth looks away from the upright
-# through SKIRT_AXIS (x, y). The two edges of the slit at its front, within SLIT metres of the midline and under
-# SLIT_TOP, share both thighs, so the slit stays shut. What the skirt covers moves as its outer cloth does: its
+# through SKIRT_AXIS (x, y). Each side of it follows its own thigh: what the bind gave the other thigh goes to its
+# own from SKIRT_SIDE metres off the midline outward, and is shared evenly on the midline, so a thigh that rises
+# lifts the cloth over it; and from SKIRT_HIP[0] down to SKIRT_HIP[1] (metres over the ground) the trunk keeps less
+# of the cloth, down to the share SKIRT_HIP[2] of what the bind gave it, the thighs taking the rest, so a knee that
+# comes up to the chest carries the cloth and does not come through it. The two edges of the slit at its front, within SLIT metres of the midline and under
+# SLIT_TOP, share both thighs alike, so the slit stays shut. What the skirt covers moves as its outer cloth does: its
 # lining, the mail hem, and the hose from LEG_UNDER[0] up, wholly from LEG_UNDER[1].
 SKIRT_TOP, SKIRT_AXIS, SKIRT_OUT = 1.00, (0.0, 0.005), 0.15
+SKIRT_SIDE = 0.10
+SKIRT_HIP = (0.93, 0.80, 0.3)
 SLIT, SLIT_TOP = 0.05, 0.97
 LEG_UNDER = (0.72, 0.80)
 LINING_UV = 0.8                            # the lining's share of the wool patch (ARMPIT_UV)
@@ -505,6 +511,26 @@ def skirt():
         kd.insert(me.vertices[i].co, k)
     kd.balance()
     other = lambda n: n[:-2] + (".l" if n.endswith(".r") else ".r") if n[-2:] in (".l", ".r") else n
+    for i in outer:
+        co = me.vertices[i].co
+        t = min(1.0, abs(co.x) / SKIRT_SIDE)
+        own, mine = 0.5 + 0.5 * t * t * (3 - 2 * t), (".l" if co.x > 0 else ".r")
+        sided = {}
+        for n, w in weights[i].items():
+            if n[-2:] not in (".l", ".r"):
+                sided[n] = sided.get(n, 0) + w
+                continue
+            for name, share in ((n[:-2] + mine, own), (other(n[:-2] + mine), 1 - own)):
+                sided[name] = sided.get(name, 0) + w * share
+        low = min(1.0, max(0.0, (SKIRT_HIP[0] - co.z) / (SKIRT_HIP[0] - SKIRT_HIP[1])))
+        legs = sum(w for n, w in sided.items() if n[-2:] in (".l", ".r"))
+        trunk = sum(sided.values()) - legs
+        given = trunk * low * (1 - SKIRT_HIP[2])
+        if legs < 1e-4:
+            sided["thigh_twist" + mine], legs = 1e-4, 1e-4
+        sided = {n: (w * (1 + given / legs) if n[-2:] in (".l", ".r") else w * (1 - given / max(trunk, 1e-6))) for n, w in sided.items()}
+        weights[i] = _shares([{n: w for n, w in sided.items() if w > 1e-4}])
+        _set(body, i, weights[i])
     first = {i: dict(weights[i]) for i in outer}
     for i in outer:
         co = me.vertices[i].co

@@ -453,7 +453,7 @@ POSES = {
                   roll=55),
     "guard": dict(fist=(-0.288, 0.067, -0.248), aim=(0.06, -1.0, 0.10), hold=(0.16, -0.53, -0.25), face=(0.15, -0.99, 0.0),
                   roll=40),
-    "wall": dict(fist=(-0.40, 0.13, 0.62), aim=(0.20, -1.0, -0.40), hold=(0.016, -0.577, -0.17), face=(0.0, -1.0, 0.0),
+    "wall": dict(fist=(-0.40, 0.13, 0.62), aim=(0.05, -1.0, -0.30), hold=(0.016, -0.577, -0.17), face=(0.0, -1.0, 0.0),
                  roll=35, **{"lift.r": 0.30}),
     "brace": dict(on="brace", butt=(-0.62, 0.49), fist=(-0.59, -0.19, -0.11), foot=(0.05, -0.98), hold=(0.03, -0.84, -0.07),
                   face=(0.0, -1.0, 0.0), roll=10),
@@ -467,9 +467,10 @@ POSES = {
     "reach_up": dict(fist=(-0.30, -0.40, -0.20), aim=(0.04, -1.0, 0.30)),
     "kneel": dict(on="guard", butt=(-0.62, -0.30), fist=(-0.52, -0.25, 0.10), foot=(0.56, -0.32), hold=(0.49, -0.34, 0.05),
                   face=(0.766, -0.643, 0.0), roll=20),
-    # Overhead, the pavise's top is to his back: the board goes up as an arm lifts it from the guard.
-    "turtle": dict(on="wall", butt=(-0.60, -0.05), fist=(-0.62, 0.12, 0.05), hold=(-0.12, -0.40, 0.58),
-                   face=(0.071, -0.195, 0.978), up=(0.335, -0.919, -0.208), roll=20, **{"lift.l": 0.25}),
+    # Overhead, the pavise lies across him, its top to his left: the elbow stands out to the side under it, and
+    # the upper arm is not turned past what a shoulder allows.
+    "turtle": dict(on="wall", butt=(-0.60, -0.05), fist=(-0.62, 0.12, 0.05), hold=(-0.22, -0.40, 0.56),
+                   face=(0.204, -0.036, 0.978), up=(0.963, -0.169, -0.208), roll=50, **{"lift.l": 0.25}),
     "slope": dict(fist=(-0.41, -0.27, 0.12), aim=(0.0, 0.22, 1.0), hold=(0.45, -0.03, -0.40),
                   face=(0.94, -0.34, 0.0), up=(0.05, 0.0, 1.0), roll=60),
 }

@@ -77,6 +77,16 @@ The aesthetic principles, distilled from past rulings. Each is a judgement about
   bowed, pinched or wrung. The hand is turned as a real one holds that thing
   there (no palm shown to the foe under a spear held overhead), and an arm
   that lifts a shield overhead reads as an arm, its elbow out and forward.
+- **A sleeve is never wrung, and an arm at rest hangs clear.** An upper arm
+  turns about its own length no further than a shoulder does. At rest and on
+  the march it hangs with air between it and the trunk, and no forearm lies
+  in the body.
+- **A garment holds together.** A sleeve runs out from under the plate that
+  covers its head and stays joined to the trunk when the arm moves; a skirt
+  shows no hole and lets no limb through.
+- **A spear is held a third of its length from the butt** when it is carried
+  or levelled. A spear that stands on the ground is held where the wrist
+  stays straight.
 - **Carried equipment has weight and a secure grip.** A shield follows the
   stride in a continuous arc; rapid trembling reads as a broken attachment.
   A two-handed strike keeps BOTH hands on the weapon from the wind-up to the
@@ -356,6 +366,10 @@ The aesthetic principles, distilled from past rulings. Each is a judgement about
   close, judges the wrists, the forearms, the turn of each hand, the elbows
   and shoulders, the grip, and gear against the body. What the review calls
   broken is mended first; what stays weak is said with the showing.
+- A figure is judged in its real materials: the pictures and films of a
+  review are rendered with the model's own materials and light, the same
+  the game shows. A flat preview light makes wool look oily and hides what
+  the cloth is.
 - A ruling stands until it is reversed: do not bring back what was
   removed without being asked.
 
