@@ -370,6 +370,7 @@ const CODE_PARAMS := {
 	"ui.war.siege.title|town": "the besieged town's code",
 	"ui.learning.foot.takes|dev_axis": "the code of the axis whose score falls",
 	"ui.map.yield.produce|good": "the good's code",
+	"ui.map.yield.eats|good": "the good's code",
 	"ui.shell.report_in|month": "the month's place in its season, from the report's title, worded by its days",
 	"ui.shell.report_in|season": "the season's code, from the report's title",
 }

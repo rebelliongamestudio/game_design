@@ -200,7 +200,13 @@ buildings and town together) for the ECONOMY column.
 | `MANOR_FOCUS` | `manor, focus` | crown-held, province crown-controlled, focus allowed on the land, not the one it works, `lord_gold` ≥ `switch_cost_gold` | `manor_focus[cell] = {focus, since: tick}`; `lord_gold` −`switch_cost_gold` | `switch_cost_gold` + the reeve's 1 gold fee |
 
 The card shows "Chief good" and one `WORK <focus> — N gold` button per
-allowed focus it does not work; the Manor Master's tooltip names it.
+allowed focus it does not work (`ManorWorkOffers`); the Manor Master's tooltip
+names it. Each button says what all the manor's goods are worth a month now,
+what they would be worth with the new work settled in, and in how many months;
+its hint names the units. The figures are `ManorEconomy.line_of` for that
+focus, on today's people, buildings, growth and weather. A change that throws
+away work which yields something (`OrderOffer.loses`) is asked for once more,
+with what is lost said under the button; the second press gives it.
 
 ### 5b-1. A province's road
 
@@ -285,9 +291,10 @@ Every building yields once it stands (a test holds that): goods a month
 (fish, salt, wood, stone, iron, honey, wine, leather, cloth, tools, beer,
 ships, books, arms, preserved food, candles, grain) or its bonus columns. The
 card lists what the ground takes in one dropdown
-(`MapDetailPanel._add_build_menu`), each entry its `bld_<code>` art, cost and
-days, its tooltip what it yields; a building still waiting on another is
-shown disabled with the reason.
+(`CardSlots.add_menu`) under the slots at its head, above the facts, each entry
+its `bld_<code>` art, cost, days and what it brings and eats a month, and what
+the chosen one brings whole under the menu; a building still waiting on another
+is shown disabled with the reason.
 
 ### 5b. Time, works, slots and demolition (2026-09-13)
 

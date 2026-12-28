@@ -65,6 +65,8 @@ var _rates: VBoxContainer
 const STAT_COLUMNS := 4
 ## The manor's building slots row (CardSlots fills it).
 var _slots: HBoxContainer
+## What it may build and the order for it, under the slots at the card's head.
+var _build: VBoxContainer
 ## The card's facts, its slots and build menu, its painting (components).
 var card_stats: CardStats
 var card_slots: CardSlots
@@ -124,6 +126,7 @@ func _ready() -> void:
 	_stats = body.get_node("Stats")
 	_rates = body.get_node("Rates")
 	_slots = body.get_node("Slots")
+	_build = body.get_node("Build")
 	_features = body.get_node("Features")
 	_production = body.get_node("Production")
 	_money = body.get_node("Money")
@@ -163,7 +166,7 @@ func has_content() -> bool:
 func _open_panel() -> void:
 	# An empty section takes no room: the empty boxes' spacing
 	# pushes a foreign card's orders below the scroll's fold.
-	for box: Control in [_fields, _stats, _rates, _slots, _features, _production, _money, _actions, _lines]:
+	for box: Control in [_fields, _stats, _rates, _slots, _build, _features, _production, _money, _actions, _lines]:
 		box.visible = box.get_child_count() > 0
 	_open = true
 	show()
@@ -607,18 +610,22 @@ func _fill_orders(card: FactCard) -> void:
 		# The column's width is fixed (CLAUDE.md invariant 10): a long
 		# order wraps rather than pushing the column over the map.
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		button.pressed.connect(func() -> void: __press(offer.request))
+		button.pressed.connect(func() -> void: __press(offer))
 		_actions.add_child(button)
+		if offer.allowed() and not offer.hint.is_empty():
+			button.tooltip_text = Words.text(data, state, offer.hint)
 		if __is_asked(offer.request) and offer.allowed():
 			button.text = Words.say(data, state, "ui.dossier.press_again", {"order": button.text})
-			_actions.add_child(__price_note(offer.request))
+			_actions.add_child(__price_note(offer))
+		if not offer.changes.is_empty():
+			button.text += "\n" + Words.text(data, state, offer.changes)
 		# Foreign land's facts read "—", and the way to learn them stands
 		# close by: the spy is its first order.
 		if card is FactCard.Land and (card as FactCard.Land).known == "basic" and code == "SPY_SEND" \
 				and card.kingdom_code != data.resolve_realm("player_realm"):
 			_actions.move_child(button, 0)
 	if not builds.is_empty():
-		card_slots.add_menu(builds, _actions)
+		card_slots.add_menu(builds, _build)
 	__offer_own_gold(card)
 	_set_ask(Words.text(data, state, card.ask))
 	_open_panel()
@@ -973,19 +980,32 @@ const TAKEN_FROM := {"treasury": "ui.map.card.takes_treasury", "lord_gold": "ui.
 
 
 ## A press on a card's order. One that takes much gold at once (`ui_order_ask_gold`) is asked for again,
-## with its price and what is left said under the button; the second press gives it.
-func __press(request: ActionRequest) -> void:
-	if not __is_asked(request) and __gold_taken(request).values().any(func(gold: int) -> bool:
-			return gold >= int(session.kernel.data.bal("ui_order_ask_gold"))):
+## with its price and what is left said under the button, and so is one that throws something away
+## (OrderOffer.loses), which is said there too; the second press gives it.
+func __press(offer: OrderOffer) -> void:
+	var request := offer.request
+	if not __is_asked(request) and (not offer.loses.is_empty() or __is_much(__gold_taken(request))):
 		__asked = request
 		reword()
 		await get_tree().process_frame   # laid out, then brought into the scroll
 		var note := _actions.get_node_or_null("PriceNote") as Control
 		if note != null:
-			_scroll.ensure_control_visible(note)
+			__scroll_to(note)
 		return
 	__asked = null
 	_give_order(request)
+
+
+## `what` brought into the scroll, clear of the fade at its foot.
+func __scroll_to(what: Control) -> void:
+	_scroll.ensure_control_visible(what)
+	var under := what.get_global_rect().end.y - (_scroll.get_global_rect().end.y - session.kernel.data.bal("ui_card_scroll_fade_px"))
+	if under > 0.0:
+		_scroll.scroll_vertical += ceili(under)
+
+
+func __is_much(taken: Dictionary[String, int]) -> bool:
+	return taken.values().any(func(gold: int) -> bool: return gold >= int(session.kernel.data.bal("ui_order_ask_gold")))
 
 
 func __is_asked(request: ActionRequest) -> bool:
@@ -1003,12 +1023,16 @@ func __gold_taken(request: ActionRequest) -> Dictionary[String, int]:
 	return out
 
 
-func __price_note(request: ActionRequest) -> Label:
-	var taken := __gold_taken(request)
+## What the first press is answered with: what the order throws away, and much gold with what is left of it.
+func __price_note(offer: OrderOffer) -> Label:
+	var taken := __gold_taken(offer.request)
 	var state := session.kernel.state
-	var note := card_line("\n".join(taken.keys().map(func(purse: String) -> String:
+	var said: Array = [] if not __is_much(taken) else taken.keys().map(func(purse: String) -> String:
 		return Words.say(session.kernel.data, state, TAKEN_FROM[purse], {"gold": Msg.grouped(taken[purse]),
-			"left": Msg.grouped(int(state.metrics[purse]) - taken[purse])}))), &"CardTag")
+			"left": Msg.grouped(int(state.metrics[purse]) - taken[purse])}))
+	if not offer.loses.is_empty():
+		said.push_front(Words.text(session.kernel.data, state, offer.loses))
+	var note := card_line("\n".join(said), &"CardTag")
 	note.name = "PriceNote"
 	return note
 
@@ -1025,7 +1049,7 @@ func _give_order(request: ActionRequest) -> void:
 			return
 		__say_refusal(outcome.error)
 		await get_tree().process_frame   # laid out, then brought into the scroll
-		_scroll.ensure_control_visible(_hint)
+		__scroll_to(_hint)
 		return
 	if request.action_code == "SPY_SEND":
 		for reason: Variant in outcome.reasons_under("intel"):
@@ -1063,7 +1087,7 @@ func reword() -> void:
 
 func _clear() -> void:
 	__refusal = ""
-	for box in [_fields, _stats, _rates, _slots, _features, _production, _money, _lines, _actions]:
+	for box in [_fields, _stats, _rates, _slots, _build, _features, _production, _money, _lines, _actions]:
 		for child in box.get_children():
 			box.remove_child(child)
 			child.queue_free()
