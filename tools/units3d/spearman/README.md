@@ -162,10 +162,14 @@ Which clips the game plays (`data/screens/map3d/map3d_animation.csv` names the c
 
 A clip answers an action whose name its own ends with (`Map3DAnimator.clip_named`), so a new clip must not end with the name of one the map plays unless it sorts after it: `WALL_HIT` sorts after `HIT`.
 
-The look check is `review.gd` (its header has the command): the installed figure under the map's environment and sun in a realm's dye, beside the installed infantryman, and close on the arms, the shoulders and the hem. On the map itself, `tools/screens/snapshot_screen.gd --figure spearman` has the infantry regiments wear him for the shot.
+The look check is `review.gd` (its header has the command): the installed figure dressed, sized and drawn as a piece on the map is, under the map's environment and sun, beside the installed infantryman, close on the arms, the shoulders and the hem, and close on the dye in two realms. On the map itself, `tools/screens/snapshot_screen.gd --figure spearman` has the infantry regiments wear him for the shot.
 
 What is weak in the game file:
 
 - The falls are not set on the ground as the game skins them: the dropped spear and pavise already lie on it, so the man is left as authored and parts of him are up to 19 mm off the ground in some keys of `DEATH_2`.
 - A bent elbow and knee are thinner than in the source, as on every figure the game skins linearly.
-- In a block of men the upright spears of a rear rank stand through the pavises of the rank before, and the levelled spears of `STANDBY` and `DEFEND` reach 1.2 m past the pavise: `rank_depth` 2.33 gives a man the ground the infantryman has, not the ground a levelled spear needs.
+- **His guard in a fight is the stand at ease.** The map plays `GARRISON` wherever a figure stands its guard, and his `GARRISON` is `IDLE`, the spear upright. His strikes, blocks and hits start and end on `STANDBY`'s footprints, 0.42 m from `GARRISON`'s, so between two thrusts he stands at ease and the blend slides his feet. Both blocks step: a foot travels 0.5 m in each. Naming `STANDBY` as `GARRISON` and `IDLE` as `STANDBY` in `game_export.py` would give him the levelled guard there; it changes how he stands in a town.
+- **His thrust is longer than the ground between two blocks.** Two blocks stand half of each one's longest blow from the middle (`Map3DBlock.hold_of`), so against a man with a short weapon the spear's tip ends about 0.1 m out behind him. `tests/map3d/test_duel_reach.gd` measures his reach and keeps him out of its pairings for that reason; `tests/map3d/test_map3d_duel_data.gd` does not hold his blocks to the guard's footprints.
+- The left hand's knuckles come about 1 cm through the pavise's painted face, as the source holds it: a patch of skin on the board at the nearest zoom.
+- Stopping, starting and turning on the spot hold the frame of `MARCH` where the soles pass (204/420), thighs 17.5 degrees apart: the nearest to a stand his walk has that the held legs can reach.
+- His thrusts are unseen on the map: a field battle staged with `--figure spearman` shows his blocks standing and stepping.

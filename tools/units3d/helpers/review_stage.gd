@@ -4,11 +4,12 @@ extends RefCounted
 
 
 ## Grass-dark ground, the 3D map's environment and its sun's angle, energy and colour; the camera to place.
-## The sun's shadow is drawn out to `shadow_far` metres: the nearer, the finer its edge.
-static func stage(world: Node3D, shadow_far := 80.0) -> Camera3D:
+## The sun's shadow is drawn out to `shadow_far` metres: the nearer, the finer its edge. The ground is
+## `ground_m` metres across.
+static func stage(world: Node3D, shadow_far := 80.0, ground_m := 80.0) -> Camera3D:
 	var ground := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(80.0, 80.0)
+	plane.size = Vector2(ground_m, ground_m)
 	ground.mesh = plane
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.30, 0.34, 0.20)

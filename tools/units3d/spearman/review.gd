@@ -7,11 +7,15 @@ extends SceneTree
 ##
 ## Writes DIR/<NAME>.png for each row of SHOTS: a row of figures, each held at one share of one clip.
 ## `beside_*` stand him by the installed infantryman at the same scale in two realms' colours (wool, steel
-## and mail against a figure already judged); `close_*` are the arms, the shoulders and the hem. The sun's
-## shadow reaches 30 m here, so it is drawn finer than on the map: its edge is the stage's, not the game's.
+## and mail against a figure already judged); `close_*` are the arms, the shoulders and the hem, and
+## `close_dye_*` the realm's dye from the neck to the belt in two realms (collar, armholes, belt). The
+## figures stand at the size the map draws them (DRAWN) and are pulled towards the camera as a piece is
+## (Map3DFigureFront): the dye is an overlay pulled with its figure, and over a figure left where it stands
+## the overlay of his far side and of the coat's lining would be drawn over the near side, as dark patches.
 
 const Stage := preload("res://tools/units3d/helpers/review_stage.gd")
 
+const DRAWN := 25.84  ## world metres to a model metre on the map (army_art.csv `size` 0.947); cameras and gaps are in model metres
 const FRONT := 125.0  ## degrees: three-quarter on (the installed figures face -Z)
 const BACK := -55.0
 const SIDE := 90.0
@@ -21,6 +25,7 @@ const WIDE := [Vector3(0, 2.0, 14.0), Vector3(0, 1.0, 0), 30.0]
 const TALL := [Vector3(0, 2.2, 12.5), Vector3(0, 1.5, 0), 30.0]
 const CLOSE := [Vector3(0, 1.5, 5.6), Vector3(0, 1.2, 0), 30.0]
 const HEM := [Vector3(0, 0.9, 4.4), Vector3(0, 0.6, 0), 30.0]
+const DYE := [Vector3(0, 1.5, 3.3), Vector3(0, 1.25, 0), 30.0]
 
 ## name: [figures, yaw, metres between the figures, camera]; a figure is [model, realm slot, clip, share].
 const SHOTS := {
@@ -62,6 +67,12 @@ const SHOTS := {
 		SIDE, 2.6, CLOSE],
 	"close_hem_front": [[["spearman", "player_realm", "MARCH", 0.0], ["spearman", "player_realm", "MARCH", 0.5], ["spearman", "raider_realm", "DEFEND", 0.0]],
 		FRONT, 1.6, HEM],
+	"close_dye_front": [[["spearman", "player_realm", "GARRISON", 0.0], ["spearman", "neighbor_realm", "CHEER", 0.5]],
+		FRONT, 1.3, DYE],
+	"close_dye_back": [[["spearman", "player_realm", "GARRISON", 0.0], ["spearman", "neighbor_realm", "CHEER", 0.5]],
+		BACK, 1.3, DYE],
+	"close_dye_side": [[["spearman", "player_realm", "CHEER", 0.5], ["spearman", "neighbor_realm", "GARRISON", 0.0]],
+		SIDE, 1.3, DYE],
 	"close_hem_back": [[["spearman", "player_realm", "MARCH", 0.0], ["spearman", "player_realm", "MARCH", 0.5], ["spearman", "raider_realm", "DEFEND", 0.0]],
 		BACK, 1.6, HEM],
 }
@@ -78,7 +89,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	var world := Node3D.new()
 	root.add_child(world)
-	var cam := Stage.stage(world, 30.0)
+	var cam := Stage.stage(world, 30.0 * DRAWN, 80.0 * DRAWN)
 	var repo := DataRepository.load_all("res://data")
 	var tints := GameArt.table(GameArt.UNIT_REALM_TINT)
 	var models := GameArt.table(GameArt.ARMY_MODELS)
@@ -87,6 +98,7 @@ func _run() -> void:
 			continue
 		var shot: Array = SHOTS[name]
 		var row := Node3D.new()
+		row.scale = Vector3.ONE * DRAWN
 		world.add_child(row)
 		var figures: Array = shot[0]
 		for i in figures.size():
@@ -98,13 +110,14 @@ func _run() -> void:
 			b.figs = [fig]
 			b.model = String(figures[i][0])
 			Map3DUnitDress.dress(repo, Map3DPiece.new(b), repo.resolve_realm(String(figures[i][1])), tints)
+			Map3DFigureFront.apply(fig)
 		await process_frame  # an AnimationPlayer resolves its root only once in the tree
 		for i in figures.size():
 			Stage.pose(row.get_child(i) as Node3D, String(figures[i][2]), float(figures[i][3]))
 		var view: Array = shot[3]
 		cam.fov = float(view[2])
-		cam.position = view[0]
-		cam.look_at(view[1])
+		cam.position = (view[0] as Vector3) * DRAWN
+		cam.look_at((view[1] as Vector3) * DRAWN)
 		await Stage.shoot(self, "%s/%s.png" % [out, name])
 		row.queue_free()
 		await process_frame
