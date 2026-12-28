@@ -143,7 +143,7 @@ func test_a_copy_of_the_state_has_stories_of_its_own() -> void:
 
 ## Every story's last rule holds always from the last month, so none can stay open. The brother's comes
 ## later, for the war he may still be fighting, and a month later again where that war is to be lost on the
-## very day; without one his story ends with the others.
+## very day, or is won and the king has not answered its scene; without one his story ends with the others.
 func test_every_story_has_a_last_rule() -> void:
 	for arc: String in ChapterArcs.ids(data):
 		var last := ChapterArcs.rules_of(data, arc)[-1]
@@ -151,7 +151,8 @@ func test_every_story_has_a_last_rule() -> void:
 			["always", LAST_OF_THE_WAR + 1 if arc == BROTHER else LAST_MONTH, 1], arc)
 	var before := ChapterArcs.rules_of(data, BROTHER).slice(-3, -1).map(func(rule: ArcEnding) -> Array:
 		return [rule.requires, rule.from_tick, rule.run_months])
-	assert_eq(before, [["!revolt=half_brother:open", LAST_MONTH, 1], ["!revolt_due=lost", LAST_OF_THE_WAR, 1]])
+	assert_eq(before, [["!revolt=half_brother:open&!revolt=half_brother:won", LAST_MONTH, 1],
+		["!revolt_due=lost&!revolt=half_brother:won", LAST_OF_THE_WAR, 1]])
 
 
 ## An ended story brings its scene before the council once, in the month of arc_beats.csv or

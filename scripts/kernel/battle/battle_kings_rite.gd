@@ -1,12 +1,13 @@
 class_name BattleKingsRite
 extends RefCounted
-## The king's rite before a field battle (docs/design/BATTLE_PARLEY.md §5.3): the one thing a king who
-## is there does for his men once the champions have had their step. BattleParley offers it and hands
-## the king's answer on. It draws nothing. The rules above `perform` are pure reads.
+## The king's rite before a field battle (docs/design/BATTLE_PARLEY.md §5.3): the one thing done for the
+## crown's men once the champions have had their step. The player chooses it, and the commander of the
+## crown's side performs it in the king's name. BattleParley offers it and hands the answer on. It draws
+## nothing. The rules above `perform` are pure reads.
 
 const STEP := "rite"
 
-## The king's answers: "raise:<person>" to banneret, to pray with the men, to unfurl the
+## The answers: "raise:<person>" to banneret, to pray with the men, to unfurl the
 ## royal banner, to strike at once, or none.
 const RAISE := "raise:"
 const PRAY := "pray"
@@ -20,12 +21,7 @@ const __STRUCK := ":struck"
 const BANNER_LOST := "banner_lost"
 
 
-## Whether the king has a rite to do: he is there. The enemy has none, nor has a king's commander.
-static func due(repo: DataRepository, state: GameState, battle: Battle) -> bool:
-	return KingSystem.attends(repo, state, battle)
-
-
-## The rite's step of a parley, with the answers the king may give.
+## The rite's step of a parley, with the answers the player may give. The enemy has none.
 static func decision(repo: DataRepository, state: GameState, battle: Battle) -> BattleRite.Choice:
 	var out := BattleRite.Choice.new()
 	out.token = "parley:%d:%d:%s" % [battle.id, state.absolute_day(), STEP]
@@ -47,7 +43,7 @@ static func may_be_raised(repo: DataRepository, state: GameState, battle: Battle
 		func(id: String) -> bool: return not (state.characters[id] as Character).is_banneret())
 
 
-## Msg.ok() when the king may strike at once, else why not: his realm is honour bound, or its laws or
+## Msg.ok() when the crown may strike at once, else why not: its realm is honour bound, or its laws or
 ## an agreement bar the attack.
 static func strike_refusal(repo: DataRepository, state: GameState, battle: Battle) -> Dictionary:
 	if DevelopmentSystem.flag(repo, state, repo.resolve_realm("player_realm"), "honour_bound"):
@@ -57,7 +53,7 @@ static func strike_refusal(repo: DataRepository, state: GameState, battle: Battl
 	return Msg.ok()
 
 
-## The other noble commanders on the field who mind that the king raises `man`: those of as much
+## The other noble commanders on the field who mind that `man` is raised: those of as much
 ## prestige as he has, or more, and not of his house.
 static func slighted(repo: DataRepository, state: GameState, battle: Battle, man: String) -> Array[String]:
 	var raised: Character = state.characters[man]
@@ -73,15 +69,15 @@ static func prayer_morale(repo: DataRepository, state: GameState) -> int:
 	return int(repo.bal("rite_pray_morale")) + (int(repo.bal("rite_pray_pious_morale")) if pious else 0)
 
 
-## Whether the king struck at once and the enemy has not yet fought the round he is unready for: he
+## Whether the crown struck at once and the enemy has not yet fought the round he is unready for: he
 ## has no morning left in which to draw off (EnemyAnswer).
 static func struck(state: GameState, battle: Battle) -> bool:
 	return battle.happenings.event_modifiers.any(func(m: Battle.Modifier) -> bool:
 		return m.token.ends_with(__STRUCK) and m.until_day >= state.absolute_day())
 
 
-## The king's `choice` in `asked`, carried out: the day's line of it, with what it moved, as the
-## battle's report and the letter have it; {} when he does nothing.
+## The player's `choice` in `asked`, carried out: the day's line of it, with what it moved, as the
+## battle's report and the letter have it; {} when nothing is done.
 static func perform(repo: DataRepository, state: GameState, battle: Battle, asked: BattleRite.Choice, choice: String) -> Dictionary:
 	if choice == PASS:
 		return {}
@@ -139,7 +135,7 @@ static func settle_banner(repo: DataRepository, state: GameState, battle: Battle
 	return [line]
 
 
-## `gone` is folded into `survivor`: what the king did there stands for both, and a banner that flew
+## `gone` is folded into `survivor`: the rite done there stands for both, and a banner that flew
 ## over either flies over the whole line.
 static func fold(survivor: Battle, gone: Battle) -> void:
 	if gone.talk.rites == null or gone.talk.rites.king == null:
@@ -148,7 +144,7 @@ static func fold(survivor: Battle, gone: Battle) -> void:
 		survivor.talk.rites.king = gone.talk.rites.king.clone() as BattleRite.KingsRite
 
 
-## The king cuts the tails from the man's pennon: his regard and his house's, his prestige, his unit's
+## The tails are cut from the man's pennon: his regard and his house's, his prestige, his unit's
 ## heart, and the envy of those who stand as high.
 static func __raise(repo: DataRepository, state: GameState, battle: Battle, man: String, effects: Array) -> void:
 	var c: Character = state.characters[man]
@@ -169,7 +165,7 @@ static func __raise(repo: DataRepository, state: GameState, battle: Battle, man:
 		BattleParley.move_opinion(state, id, -int(repo.bal("rite_raise_slight_opinion")), passed, effects)
 
 
-## The king kneels with his men: they and the church take heart from it, and the enemy has the first blow.
+## The men kneel and pray: they and the church take heart from it, and the enemy has the first blow.
 static func __pray(repo: DataRepository, state: GameState, battle: Battle, token: String, effects: Array) -> void:
 	var crown := BattleParley.crown_side(state, battle)
 	var prayed := Msg.make("battle.reason.rite_prayed")
@@ -180,14 +176,14 @@ static func __pray(repo: DataRepository, state: GameState, battle: Battle, token
 	__first_round(repo, state, battle, token, int(repo.bal("rite_pray_foe_permille")), Msg.make("battle.reason.rite_first_blow"))
 
 
-## The royal banner goes up beside the king: every man takes heart, and loses it more slowly to the end
+## The royal banner goes up: every man takes heart, and loses it more slowly to the end
 ## of the battle (morale_decay_permille). The price is due if the field is lost (settle_banner).
 static func __unfurl(repo: DataRepository, state: GameState, battle: Battle, effects: Array) -> void:
 	BattleParley.move_morale(state, battle.side(BattleParley.crown_side(state, battle)).codes(),
 		int(repo.bal("rite_banner_morale")), Msg.make("battle.reason.rite_banner"), effects)
 
 
-## The king gives the word before the heralds are back: the enemy is unready, his hosts never talk
+## The word is given before the heralds are back: the enemy is unready, his hosts never talk
 ## with the crown again, and the honour of it is the crown's to lose.
 static func __strike(repo: DataRepository, state: GameState, battle: Battle, token: String, effects: Array) -> void:
 	var crown := BattleParley.crown_side(state, battle)

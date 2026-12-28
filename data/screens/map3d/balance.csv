@@ -71,7 +71,8 @@ map3d_camera_clear_m,15,"3D MAP camera: the least it stands over the highest gro
 map3d_camera_clear_band_share,0.5,"3D MAP camera: it begins to rise for such hills while still this share of its distance above that height, so that it eases over them"
 map3d_rotate_deg_per_px,0.25,3D MAP: middle-drag turns the view by this many degrees per screen px
 map3d_key_pan_screens_per_s,0.7,3D MAP: WASD / arrow keys pan this many view-heights a second
-map3d_near_m,20.0,3D MAP: the camera's near clip plane
+map3d_near_m,2.0,"3D MAP: the camera's near clip plane: at the closest zoom the camera stands among the men, lower than their heads, and whatever is nearer than this is cut open"
+map3d_figure_nearest_m,32.0,"3D MAP: a figure whose middle is nearer the camera than this is not drawn; at the closest zoom one man would fill the view"
 map3d_far_m,400000.0,3D MAP: the camera's far clip plane — past the sea plane's edge
 map3d_line_step_m,150.0,"3D MAP borders: borders and seams are resampled to a point every this many metres so they drape over the relief (a Terrain3D vertex is 20 m, a pack px 50 m)"
 map_manor_saturation,0.75,MANORS: every house colour's saturation is scaled by this before it washes the ground (ManorPalette.house_color); 1 is the colours as the palette gives them
@@ -320,13 +321,13 @@ map3d_envoy_ride_s,3.0,"Envoy show (view-only, Map3DEnvoyShow): real seconds the
 map3d_envoy_gap_lengths,0.4,"Envoy show (view-only): the clear ground between the two envoys' horses as they halt, along the way between the lines, in lengths of a horse"
 map3d_envoy_side_lengths,0.35,"Envoy show (view-only): how far to his own right of that way each envoy halts, in lengths of a horse, so that from behind a line neither hides the other"
 map3d_rite_show_s,20,"Rite show (view-only, Map3DRiteShow): the most real seconds the king's rite before a battle plays"
-map3d_rite_ride_pace,1.5,"Rite show (view-only): how fast the king and the banner's bearer ride out before the line and back, x the king's gallop's own pace (their hooves keep the ground)"
-map3d_rite_ground_lengths,2,"Rite show (view-only): how far before the first rank the king halts, in his horse's lengths"
-map3d_rite_side_lengths,0.9,"Rite show (view-only): how far beside the king the bearer of the royal banner rides, in the king's horse's lengths"
-map3d_rite_meet_lengths,0.25,"Rite show (view-only): the clear ground between the king and the banneret who halts before him, in lengths of a horse"
-map3d_rite_part_s,4,"Rite show (view-only): real seconds the king's part lasts: his INSPIRE or COMMAND clip once"
-map3d_rite_pray_s,5,"Rite show (view-only): real seconds the king stands before his men while they pray"
-map3d_parley_camera_m,1000,"Parley camera (view-only, ShellBattles opens the parley): rig distance in world metres (1 world m = 20 kernel m) at which the parley's window opens on the field: the stand-off lines stand about 3.4 km (170 world m) either side of the battle's place and the commanders about 180 world m. Measured in a real window (snapshot_screen --screen root --battle-case field --battle-arm foot --battle-skip 6 --battle-king --speed 2, 1280x720 x2): at 600 the near line touches the window's top edge when the lines face the camera; at 1000 both lines, their commanders and the ground between stand clear above the window as figures (scale bar 5 km); at 1500 the figures grow small; at 6000 they are symbols (scale bar 20 km). The lengthwise case binds: across the view the field fills a quarter of the width at 1000"
+map3d_rite_ride_pace,1.5,"Rite show (view-only): how fast the commander and the banner's bearer ride out before the line and back, x the commander's gallop's own pace (their hooves keep the ground)"
+map3d_rite_ground_lengths,2,"Rite show (view-only): how far before the first rank the commander halts, in his horse's lengths"
+map3d_rite_side_lengths,0.9,"Rite show (view-only): how far beside the commander the bearer of the royal banner rides, in the commander's horse's lengths"
+map3d_rite_meet_lengths,0.25,"Rite show (view-only): the clear ground between the commander and the banneret who halts before him, in lengths of a horse"
+map3d_rite_part_s,4,"Rite show (view-only): real seconds the commander's part lasts: his COMMAND clip once"
+map3d_rite_pray_s,5,"Rite show (view-only): real seconds the commander stands before his men while they pray"
+map3d_parley_camera_m,1000,"Parley camera (view-only, ShellBattles opens the parley): rig distance in world metres (1 world m = 20 kernel m) at which the parley's window opens on the field: the stand-off lines stand about 3.4 km (170 world m) either side of the battle's place and the commanders about 180 world m. Measured in a real window (snapshot_screen --screen root --battle-case field --battle-arm foot --battle-skip 6 --speed 2, 1280x720 x2): at 600 the near line touches the window's top edge when the lines face the camera; at 1000 both lines, their commanders and the ground between stand clear above the window as figures (scale bar 5 km); at 1500 the figures grow small; at 6000 they are symbols (scale bar 20 km). The lengthwise case binds: across the view the field fills a quarter of the width at 1000"
 map3d_battle_frame_share,0.75,"The camera turned to a battle (Map3DView.look_at_battle: Review deployment, the battle's entry over the map, its mark far out): the share of the view's shorter side within which every unit of the battle the crown sees stands, a battle cell of room round the outermost"
 map3d_parley_horn_db,0,"Parley sound (view-only, Map3DUnitSound.parley_call, GameArt.PARLEY_SOUNDS HORN): the horn that sounds from the crown's line as the champions ride out, over a marching loop's loudness at the same camera distance (Map3DUnitSound.gain_db), dB (the calls are levelled to -18 LUFS when cut, the loops to -20)"
 map3d_parley_cheer_db,0,"Parley sound (view-only, CHEER): the crown's line cheering its champion's win at the duel's fate, over a marching loop's loudness at the same camera distance, dB"

@@ -102,4 +102,5 @@ axemen,Axemen,swords,Axemen: shock foot that break shield walls and gates.
 heavy_infantry,Heavy infantry,shield,"Heavy infantry: plate-armoured foot. Slow and dear, hard to break, hardest behind walls."
 militia,Militia,shield,"Militia: townsmen under arms. Cheap and quick to raise, poor in the open, steady on their own walls."
 spearman,Spearmen,shield,"Spearmen: long spears and tall shields. Nothing holds a charge of horse as well."
+halberdier,Halberdiers,shield,"Halberdiers: halberds and tall shields. Nothing opens plate as well."
 letter,Letter,letter,"A sealed letter: a courier carrying your word."

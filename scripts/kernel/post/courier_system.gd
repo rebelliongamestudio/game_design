@@ -111,22 +111,8 @@ static func spy_bound_for(repo: DataRepository, state: GameState, to_px: Vector2
 	return first
 
 
-## A battle report rides from the battle to the king's current position. Its
-## route is refreshed at each day-end from the courier's actual current point.
-static func dispatch_king_report(repo: DataRepository, state: GameState, battle_id: int,
-		report: KingReport, battle_event: Dictionary = {}) -> Courier:
-	var battle := Battle.by_id(state, battle_id)
-	var told := battle_event.has("place_x_m")
-	if not told and battle == null:
-		return null
-	var from := Vector2i(int(battle_event.get("place_x_m", 0)), int(battle_event.get("place_y_m", 0))) if told else battle.at()
-	var place: Variant = MapManors.field_label(repo, state, String(battle_event.get("town", "")) if told else battle.town, from)
-	return __set_out(repo, state, CourierKind.KING_REPORT, "",
-		CourierOrder.Report.new(battle_id, report.clone() as KingReport, place),
-		MapCoords.metres_to_pack(repo, from), MapCoords.metres_to_pack(repo, KingSystem.position(state)))
-
-
-## A letter of no battle rides from `from_m` to the king as a battle's report does.
+## A letter of no battle rides from `from_m` to the king's current position. Its route is refreshed at
+## each day-end from the courier's actual current point.
 static func dispatch_letter(repo: DataRepository, state: GameState, letter: Missive, from_m: Vector2i) -> Courier:
 	var order := CourierOrder.Report.new(-1, null, MapManors.field_label(repo, state,
 		letter.subject.code if letter.subject.kind == MapTarget.Kind.BURG else "", from_m))

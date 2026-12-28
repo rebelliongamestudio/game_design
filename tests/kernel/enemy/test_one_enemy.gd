@@ -64,9 +64,7 @@ func _what_came(them: String, days: int) -> Dictionary:
 		_day()
 		out["seen"] = out["seen"] or them in Sight.seen_foes(repo, s)
 		out["fought"] = out["fought"] or Battle.of(s, them) != null
-	# the king is far away: the letter of the battle rides to him
-	out["letters"] = s.missives.slice(before).any(func(letter: Missive) -> bool: return letter.kind in ["contact", "scout", "king_report"]) \
-		or s.couriers.any(func(c: Courier) -> bool: return c.is_king_report())
+	out["letters"] = s.missives.slice(before).any(func(letter: Missive) -> bool: return letter.kind in ["contact", "scout", "battle"])
 	return out
 
 

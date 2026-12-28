@@ -21,7 +21,7 @@ static func sync(repo: DataRepository, piece: Map3DPiece, reg: Unit, realm_flags
 	paint(piece, cloth_of(repo, reg), GameArt.table(GameArt.UNIT_REALM_TINT))
 	Map3DCommanderRider.sync(repo, piece, reg, realm_flags)
 	if piece.build.node != null:
-		Map3DFigureFront.apply(piece.build.node)  # drawn over houses and woods
+		Map3DFigureFront.apply(piece.build.node, repo.bal("map3d_figure_nearest_m"))  # drawn over houses and woods
 		Map3DUnitGround.shade(repo, piece)  # and seated on the ground by the shade at his feet
 
 

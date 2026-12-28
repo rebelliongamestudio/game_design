@@ -30,23 +30,17 @@ func after_all() -> void:
 	Map3DWorldCache.clear()
 
 
-## The stand-off on, the king beside the crown's line (his reach takes in the
-## line it deploys to), so the parley stops for the player.
+## The stand-off on; the king is where the campaign opens, far from the crown's line.
 func before_each() -> void:
 	_locale = TranslationServer.get_locale()
 	old_data = session.kernel.data
 	var repo := SuiteData.with_standoff(SuiteData.open_country(SuiteData.repo()))
-	repo.balance["king_battle_reach_m"] = 10000
 	repo.balance["map3d_default"] = 1.0
 	repo.balance["time_day_seconds"] = 8.0
 	session.use_data(repo)
 	session.run(&"restart")
 	session.run(&"adopt_state", [Scenario.contact(repo, 10)])
 	session.run(&"adopt_state", [session.kernel.state])
-	var at := Units.at_m(repo, session.kernel.state, String(Play.land_regiments(repo, 400)[0]))
-	session.fixture(func(s: GameState) -> void:
-		s.king_state.x_m = at.x
-		s.king_state.y_m = at.y)
 
 
 func after_each() -> void:

@@ -201,10 +201,9 @@ func _offer_battle_event(state: GameState, id: int) -> Progress:
 	return offer
 
 
-## The battle's parley once its lines stand (BattleParley.offer): the king's choice blocks
-## the day; a challenge the commander settled, or the king's answered one, goes into the
-## day's battles once when it is news (BattleParley.is_news, as in its report), after what
-## the envoys said to an absent king's commander. The king's own talk with them went in as he
+## The battle's parley once its lines stand (BattleParley.offer): the player's choice blocks
+## the day; an answered challenge goes into the day's battles once when it is news
+## (BattleParley.is_news, as in its report). The talk with the envoys went in as it was
 ## answered (resolve_decision).
 func _offer_parley(state: GameState, id: int) -> Progress:
 	var offer := BattleParley.offer(data, state, id)
@@ -215,7 +214,6 @@ func _offer_parley(state: GameState, id: int) -> Progress:
 		var battle := Battle.by_id(state, id)
 		var token := battle.talk.rites.token
 		var today := DayResolution.edit_of(state)
-		today.journal.battles.append_array(offer.events)
 		if BattleParley.is_news(offer.duel) and not today.journal.has_battle_token(token):
 			var line := offer.duel.to_dict()
 			line.merge({"kind": "duel", "battle_id": id, "token": token, "crown_side": BattleParley.crown_side(state, battle),
@@ -297,8 +295,8 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 		"FIXED_TACTICAL_SUBSTEPS":
 			return _resolve_battles(state, in_parts)
 		"SIEGES":
-			# the king in a town that is offered terms, or whose mine gives way, is asked first; once he has
-			# answered, the phase begins again
+			# a town of the crown's that is offered terms, or a mine of the crown's that gives way, is put to
+			# the player first; once he has answered, the phase begins again
 			var asked := SiegeTerms.question(data, state)
 			if asked.is_empty():
 				asked = SiegeMine.question(data, state)
@@ -325,7 +323,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 		"SUPPLY_AND_CONDUCT":
 			return __run_pieces([
 				func() -> void:
-					day_supply = SupplyLines.set_out_events(day_couriers)
+					day_supply = SupplyLines.delivered_events(day_couriers)
 					__supply = SupplyToday.new()
 					day_supply.append_array(SupplyLines.day_step(data, state, __supply)),
 				func() -> void:
@@ -357,7 +355,9 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			var host_news := MissiveWriter.host_news(data, state, day_ai)
 			if host_news != null:
 				MissiveLog.add(data, state, host_news)
-			var fights: Array = day_battles + SiegeSystem.news(day_siege) + RaidSystem.news(day_raid)
+			CapitalLetters.route(data, state, day_siege)
+			var sieges := SiegeSystem.news(day_siege).filter(func(e: Dictionary) -> bool: return not CapitalLetters.tells(data, e))
+			var fights: Array = day_battles + sieges + RaidSystem.news(day_raid)
 			BattleLetters.route(data, state, fights)
 			SiegeLetters.route(data, state, day_siege)
 			ArmyLetters.file(data, state, day_supply + day_conduct)
@@ -660,7 +660,7 @@ func _after_battles(state: GameState) -> void:
 	# The supply lines' day: the towns
 	# refill their garrisons, the wagons roll, before the host eats.
 	# a supply warrant a courier delivered today sets its wagons out: said first
-	day_supply = SupplyLines.set_out_events(day_couriers)
+	day_supply = SupplyLines.delivered_events(day_couriers)
 	__supply = SupplyToday.new()
 	day_supply.append_array(SupplyLines.day_step(data, state, __supply))
 	# The host eats a day of its month.
@@ -957,6 +957,7 @@ func __month_turn(state: GameState, r: TickReport) -> void:
 	FactionFounding.settle_month(data, state)
 	ChapterArcs.settle_month(data, state)
 	Bond.open_month(data, state)
+	CapitalGuard.settle_month(data, state)
 	r.concerns = ConcernScanner.today(state, data, r)
 	if steward_letter != null:
 		MonthLetters.steward_judges(state, steward_letter, r.concerns)

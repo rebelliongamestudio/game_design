@@ -1,6 +1,7 @@
 extends GutTest
 const Personnel := preload("res://tests/kernel/personnel_helpers.gd")
 const Scenario := preload("res://tests/fixtures/battle_scenario.gd")
+const Play := preload("res://tests/invasion_play.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 const Bootstrap := preload("res://scripts/kernel/month/military_bootstrap.gd")
 const Roster := preload("res://scripts/kernel/force/military_roster.gd")
@@ -766,7 +767,7 @@ func test_main_v7_active_battle_import_resumes_engagement_without_replaying_roun
 	assert_eq(state.battles[0].rounds, 2, "the already processed saved round never replays")
 	assert_eq(state.day, 11)
 	var before_next: Dictionary = StateRecord.save_table(state.military_cohorts)
-	var next_day := engine.resolve_day(state)
+	var next_day := Play.day(engine, state, true)
 	assert_eq(next_day.status, "complete")
 	assert_eq(state.battles[0].rounds, 3, "the next legal day actually engages")
 	assert_ne(StateRecord.save_table(state.military_cohorts), before_next, "engagement applies its actual personnel losses")

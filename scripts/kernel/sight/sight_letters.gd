@@ -49,6 +49,18 @@ static func __sighting_letter(repo: DataRepository, state: GameState, rows: Arra
 		MissiveLog.letter_words(kind + "_title", {}), facts)
 
 
+## Where the men of `host` are bound, as far as the crown's own men see them, a message: the way the first of
+## them in sight marches, or that none is in sight. Msg.ok() while those in sight stand still.
+static func way_of(repo: DataRepository, state: GameState, host: String) -> Dictionary:
+	var in_sight := Sight.seen_foes(repo, state)
+	var seen := HostMind.regiments_of(state, host).filter(func(code: String) -> bool: return code in in_sight)
+	for code: String in seen:
+		var heading := ArmyRoute.heading_of(repo, state, code)
+		if heading != Vector2.ZERO:
+			return MissiveLog.letter_words("host_way_seen", {"compass": MapCoords.compass_words(MapCoords.facing_deg(heading))})
+	return MissiveLog.letter_words("host_way_unseen", {}) if seen.is_empty() else Msg.ok()
+
+
 ## The label of the kingdom a unit serves (its own realm slot, not a fixed one).
 static func __realm_word(repo: DataRepository, state: GameState, code: String) -> Variant:
 	return repo.realm_named(Units.realm_of(repo, code, state))

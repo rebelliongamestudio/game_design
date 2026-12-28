@@ -175,12 +175,10 @@ func test_duplicate_old_confirmation_does_not_hide_the_next_encounter() -> void:
 	assert_true(session.clock.is_holding("battle_decision"))
 	assert_eq(session.kernel.state.day_resolution.pending_decision["selected"], "")
 
-func test_local_battle_order_can_be_reissued_after_a_different_order() -> void:
+func test_a_battle_order_can_be_reissued_after_a_different_order() -> void:
 	session.fixture(func(st: GameState) -> void: BattleContacts.detect_contacts(session.kernel.data, st))
 	var battle: Battle = session.kernel.state.battles[0]
 	var code := String(battle.def.units[0])
-	session.fixture(func(s: GameState) -> void: s.king_state.x_m = session.kernel.state.regiments[code].x_m)
-	session.fixture(func(s: GameState) -> void: s.king_state.y_m = session.kernel.state.regiments[code].y_m)
 	var root: GameRoot = load("res://scenes/game_root.tscn").instantiate()
 	add_child_autofree(root)
 	await wait_process_frames(2)

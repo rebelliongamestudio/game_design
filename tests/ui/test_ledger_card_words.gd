@@ -45,6 +45,19 @@ func test_the_name_stands_where_the_language_puts_it() -> void:
 	assert_eq(said.call("kin"), "kin of Odo")
 
 
+## A tie's row in relationships.csv names what the second person is to the first ("liege": the one
+## the first is sworn to), and the card says what the first does to the second.
+func test_a_tie_is_said_from_the_right_end() -> void:
+	var said := func(from: String, to: String) -> String:
+		var kinds := data.relationships.filter(func(t: AuthoredTie) -> bool: return t.from_id == from and t.to_id == to)
+		return Words.text(data, s, Ledger.link_row(data, kinds[0].rel_type).does_to("Odo"))
+	assert_eq(said.call("char_captain_hale", "you"), "效忠于Odo")
+	assert_eq(said.call("char_queen_isabeau", "char_emperor"), "在幕后操纵Odo")
+	TranslationServer.set_locale("en")
+	assert_eq(said.call("char_captain_hale", "you"), "sworn to Odo")
+	assert_eq(said.call("char_queen_isabeau", "char_emperor"), "pulls the strings of Odo")
+
+
 ## No English word is left on a Chinese card but the names.
 func test_no_card_holds_an_english_word() -> void:
 	var names := PackNames.of(data, s)

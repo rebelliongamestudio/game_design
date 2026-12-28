@@ -1,8 +1,8 @@
 # From Comfy references to Tripo models
 
-New 3D models come from a picked Comfy image, through a saved workflow in Tripo Studio's Agentic Canvas, back into the open Blender. Only the Studio subscription is used: nothing here calls a Tripo API, CLI or MCP, which Tripo bills apart from the subscription. Generate on the **paid** plan only and set each model private: paid-plan outputs are ours (Tripo terms §5.2.2), free-tier ones are Tripo's.
+How a picked picture becomes a 3D model: the job table, the work in Tripo Studio, and the intake into Blender. New 3D models come from a picked Comfy image, through a saved workflow in Tripo Studio's Agentic Canvas, back into the open Blender. Only the Studio subscription is used: nothing here calls a Tripo API, CLI or MCP, which Tripo bills apart from the subscription. Generate on the **paid** plan only and set each model private: paid-plan outputs are ours (Tripo terms §5.2.2), free-tier ones are Tripo's. Hunyuan3D is not used, for its licence.
 
-**Buildings are not made this way.** They are built by hand, and Tripo's model is only the picture to model from: `docs/art_team/建筑模型验收标准.md`, "怎么做".
+**Buildings are not made this way.** They are built by hand, and Tripo's model is only the picture to model from, for size and proportion: `docs/art_team/建筑模型验收标准.md`, "怎么做".
 
 ## The line
 
@@ -46,7 +46,7 @@ The canvas's image input takes one picture: it has no batch input. A batch of si
 | `figure` | multiview front / left / back → model → segmentation into parts (the units' `parts.glb`) | Bridge |
 | `prop`, `ship` | written here when the first batch is made | |
 
-A kind whose game file keeps Tripo's own textures unchanged (the HD palaces) is marked "download".
+A kind whose game file keeps Tripo's own textures unchanged is marked "download".
 
 ## Intake (step 5)
 
@@ -64,4 +64,4 @@ It returns `{"filed": [(name, glb, "bridge" | "download")], "unmatched": [names]
 - One fused mesh with one UV map and one PBR material: base colour 4096, normal 2048, roughness and metallic 4096 (a single-image `building`: 52,165 triangles).
 - Normalised to 1 m on its longest side, Z up, origin at the centre of the base; not real-world scale (the kind's pipeline fits it).
 - The Bridge sends FBX, roughness and metallic as separate JPGs, and deletes its temp file after import; the exported GLB packs them into one metal-roughness texture. Studio's GLB download has the same geometry and is one conversion fewer.
-- A high-detail (H3.5) model from the workbench is another thing: about 5 million triangles in a few thousand loose parts, base colour, roughness and metallic at 4096, and a normal map that is flat, because every joint and tile is geometry. A building is not made from it: it is built by hand with this model as the picture for size and proportion (`docs/art_team/建筑模型验收标准.md`, 「怎么做」).
+- A high-detail (H3.5) model from the workbench is another thing: about 5 million triangles in a few thousand loose parts, base colour, roughness and metallic at 4096, and a normal map that is flat, because every joint and tile is geometry.

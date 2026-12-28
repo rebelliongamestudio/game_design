@@ -25,13 +25,12 @@ func _id() -> String:
 	return Siege.of_town(state, siege.town)
 
 
-## The mine half dug, and the timbers begin to give today.
-func _alarm(king_there := true) -> Dictionary:
+## The mine half dug, and the timbers begin to give today; the king is far away.
+func _alarm() -> Dictionary:
 	_dig()
 	Siege.edit_of(state, _id()).set_mine(1500)
 	repo.battle_events[SiegeMine.EVENT].chance_permille = 1000
-	var at := Play.town_m(repo, siege.town)
-	state.king_state.stand(at if king_there else at + Vector2i(400000, 0))
+	King.edit_of(state).stand(Play.town_m(repo, siege.town) + Vector2i(400000, 0))
 	return SiegeMine.question(repo, state)
 
 
@@ -77,7 +76,7 @@ func test_no_mine_under_a_citadel_or_an_open_town() -> void:
 		assert_eq(siege.record().mine, 0, works)
 
 
-func test_the_king_at_the_siege_is_asked_and_the_day_waits() -> void:
+func test_the_player_is_asked_and_the_day_waits() -> void:
 	_alarm()
 	state.sieges[_id()].tunnel = null
 	var day := siege.engine.resolve_day(state)
@@ -96,10 +95,10 @@ func test_the_king_at_the_siege_is_asked_and_the_day_waits() -> void:
 	assert_eq(SaveLoad.state_hash(saved), SaveLoad.state_hash(state))
 
 
-func test_the_commander_answers_for_an_absent_king() -> void:
-	assert_true(_alarm(false).is_empty())
-	assert_eq(siege.record().tunnel.choice, "shore", "the steadiest answer they can pay for")
-	assert_eq(_kinds().back(), "tunnel_shored")
+## What an unattended run answers, and a host's commander for his own mine.
+func test_a_commander_takes_the_steadiest_answer_he_can_pay_for() -> void:
+	assert_false(_alarm().is_empty())
+	assert_eq(SiegeMine.commander_choice(repo, state, _id()), "shore")
 
 
 func test_shoring_is_paid_and_stops_the_work_two_days() -> void:

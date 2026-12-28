@@ -126,6 +126,10 @@ const COMPUTED := ["chronicle.story.", "chronicle.stage.", "chronicle.end.", "ui
 ## The keys that only a save's history still holds, and what holds each (docs/design/I18N.md §3):
 ## they stay in every table, and the code names them no more.
 const RETIRED: Dictionary[String, String] = {
+	"battle.reason.commander_chose": "the reason of a battlefield event a commander decided, held by old saves",
+	"battle.reason.unit_chose": "the reason of a battlefield event a unit decided, held by old saves",
+	"letter.capital.help_none_no_terms": "a line of the besieged capital's letter under a law on yielding, held by old saves",
+	"letter.capital.may_fall_no_terms": "a line of the besieged capital's letter under a law on yielding, held by old saves",
 	"letter.label.house_regard": "a line of the withheld dues' letter, now said in its first sentence",
 	"letter.label.house_withheld": "a line of the withheld dues' letter, now said in its first sentence",
 	"letter.label.province_civil": "a line of the Steward's report, now one line a province",

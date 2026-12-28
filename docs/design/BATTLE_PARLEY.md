@@ -8,13 +8,13 @@ Every number marked *(tune)* is a starting value for `data/`, not a rule.
 
 Without the rites two lines form, stand silent for a day and fight, and the player can only go on.
 
-The stand-off is the tense, ceremonious moment before a medieval battle, and a moment the player plays: an enemy with a name speaks, a noble rides out, the king does one thing in front of his men. It ties the battlefield to the council, because the choice of who rides out is a choice about a house, a rival or a friend.
+The stand-off is the tense, ceremonious moment before a medieval battle, and a moment the player plays: an enemy with a name speaks, a noble rides out, one thing is done before the men in the king's name. It ties the battlefield to the council, because the choice of who rides out is a choice about a house, a rival or a friend.
 
 **Goals**
 - Every large battle opens with something to decide, and the decision can change the battle.
 - The player sees it happen on the 3D field, between the two lines.
 - The enemy commander is a person: his traits decide what he asks and what he accepts.
-- It makes riding with the army worth it.
+- The player has it in every battle of his, wherever the king is.
 
 **Not goals**
 - No ceremony replaces a battle. A duel never decides the war or sends an army home by its own rule.
@@ -48,9 +48,7 @@ The stand-off is the tense, ceremonious moment before a medieval battle, and a m
 - Battles that merge keep what is done: a merged battle that has had its parley does not open another.
 - The notice at first contact stays as it is (forces, "Review deployment", "Continue"). The parley is the second stop, when the lines stand.
 
-**Who decides.** As for battlefield events: the king if he is present, else the side's battle commander, by his traits, with no stop. A commander without the king may make or answer a challenge. He may not spend crown gold or give up the field, so the talk ends in nothing, and there is no rite. His choice and its result reach the king in the battle's report. The enemy's side is always decided by its battle commander.
-
-**Present** means within `king_battle_reach_m` of the battle's place or of any of the crown's units in it (`KingSystem.present`), here as for battlefield events, orders and safe departure: the lines stand 3 km off the place at the stand-off and 1.5 km off it once they have closed, so a king riding with his army counts.
+**Who decides.** As for battlefield events: the player, in every battle of the crown's, wherever the king is. The day waits for each answer. The enemy's side is always decided by its battle commander, by his traits.
 
 **Whom terms bind.** The terms bind every enemy host with a unit in the battle, and the crown's units in it. Where hosts of different roles share the field, the strictest sets what may be offered: main, then reserve, then raider.
 
@@ -98,11 +96,11 @@ Either side may call for single combat: the enemy by his traits (bold or wrathfu
 
 ### 5.3 The king's rite
 
-Only with the king present, after the duel, and only ONE:
+After the duel, and only ONE. The commander of the crown's side performs it in the king's name (`BattleEnvoys.speaker`), so the prices of §5.4 are the king's:
 
 | Rite | Gain | Price |
 |---|---|---|
-| **Raise a banneret** | the king cuts the tails from a knight's pennon, making it a square banner: the chosen noble and his house gain opinion, he gains prestige, his unit's morale rises. Once in a man's life | every other noble commander in the host of equal or higher prestige loses a little opinion |
+| **Raise a banneret** | the tails are cut from a knight's pennon, making it a square banner: the chosen noble and his house gain opinion, he gains prestige, his unit's morale rises. Once in a man's life | every other noble commander in the host of equal or higher prestige loses a little opinion |
 | **Kneel and pray** | morale to every unit, more in a pious realm; church opinion | the enemy gets the first blow: his side fights the first round stronger |
 | **Unfurl the royal banner** | the largest morale gain; units break later for this battle | if this battle is lost, the price in §5.4 |
 | **Strike now** | the crown's units are ordered to attack; the enemy, caught unready, fights the first round at 800 per mille of its strength *(tune)* and cannot draw off before it | Chivalry and the price in §5.4; barred to an honour-bound realm; that host never parleys with the crown again |
@@ -146,10 +144,10 @@ All values *(tune)*. A champion's own gain or loss of prestige (§5.2) stays: it
 - **Opening it moves the camera** to see both lines and the ground between; the player may move it freely after.
 - **The envoys** ride out from each commander's corner with a banner, meet, and ride back.
 - **The duel**: both champions ride out, salute, make one to three passes, and the fate is shown: a fall, a man led away, a man helped off, a body. The lines raise their weapons for the winner. At most about 15 seconds *(tune)*; one click ends it.
-- **The rite**: the king rides out before his line, does his part and rides back; one click ends it. As it plays now: for a prayer he faces his men and nobody moves; the banneret rides out to him and salutes, the king answers and the lines cheer; a rider under the realm's flag comes up beside him and the lines cheer; or the horn sounds and he gives the order toward the enemy. Still to be made: the front rank that kneels and rises, a kneeling knight whose pennon the king cuts into a banner, and a royal banner of its own.
-- **Sound**: the horn sounds as the champions ride out (not when the window opens), and the crown's line cheers or groans at the end of the duel by its champion's fate. The horn also sounds as the king orders the strike, and the lines cheer a banneret and the royal banner. There is no drum yet.
+- **The rite**: the commander of the crown's side rides out before his line, does his part and rides back; one click ends it. As it plays now: for a prayer he faces his men and nobody moves; the banneret rides out to him and salutes, he answers and the lines cheer (where the commander himself is raised, the king's herald rides out to do it); a rider under the realm's flag comes up beside him and the lines cheer; or the horn sounds and he gives the order toward the enemy. Still to be made: the front rank that kneels and rises, a kneeling knight whose pennon is cut into a banner, and a royal banner of its own.
+- **Sound**: the horn sounds as the champions ride out (not when the window opens), and the crown's line cheers or groans at the end of the duel by its champion's fate. The horn also sounds as the strike is ordered, and the lines cheer a banneret and the royal banner. There is no drum yet.
 - The kernel has already decided everything when the show begins. Skipping, reloading or looking away changes nothing.
-- The field keeps its rule, "a battle reads as a diagram you could sketch": only the envoys, the champions and the king ever leave their places.
+- The field keeps its rule, "a battle reads as a diagram you could sketch": only the envoys, the champions and the commander at his rite ever leave their places.
 
 ## 7. New art and sound
 
@@ -157,7 +155,7 @@ All values *(tune)*. A champion's own gain or loss of prestige (§5.2) stays: it
 |---|---|
 | 1 Duel | A champion on horseback: crest, surcoat and horse cloth in his house's or realm's arms, on the existing cavalry body and its attack, block, hit and fall clips; new clips for the salute and for being led away; a cheer for each foot arm; a horn, a cheer and a groan sound |
 | 2 Envoys | A herald with a tabard and a parley banner, replacing the courier figure that stands in for him, and the mounted commander under his realm's banner who stands in for each envoy: not made yet |
-| 3 Rites | Kneel and rise for each foot arm; the king cutting the pennon and a kneeling knight; a pennon and a banneret's banner; the royal banner with its bearer; drums: none made yet. The king's own clips, the champion's salute and the mounted commander under the realm's flag stand in for them |
+| 3 Rites | Kneel and rise for each foot arm; the commander cutting the pennon and a kneeling knight; a pennon and a banneret's banner; the royal banner with its bearer; drums: none made yet. The mounted commander's clips, the champion's salute and a second commander under the realm's flag stand in for them |
 
 House rules hold: game-budget models, dress that is real for about 1450, portraits from the existing cast. No painted event picture is needed.
 
@@ -166,7 +164,7 @@ House rules hold: game-budget models, dress that is real for about 1450, portrai
 - **The kernel decides and the map shows** (invariants 1, 3). Offers, scores, draws and effects are the kernel's, replied as codes and messages; the window's words live with the player's text. The map derives the show from the kernel's record and saves nothing.
 - **Deterministic** (invariant 2). The enemy's choices use no dice; the duel uses the kernel's one stream. A save made while a choice waits loads to the same choice.
 - **Every effect carries a reason** (invariant 4), **every cost is shown before it is paid** (invariant 8), **all values live in `data/`** (invariant 13).
-- It extends what exists: the battle decision that stops the clock, the commander's choice by traits, the prisoner, family-loss, wound and commander-vacancy rules. No second path beside them.
+- It extends what exists: the battle decision that stops the clock, the enemy commander's choice by traits, the prisoner, family-loss, wound and commander-vacancy rules. No second path beside them.
 - Authored lines never name a kingdom (invariant 5) and follow `I18N.md`.
 
 ## 9. Batches
@@ -179,7 +177,7 @@ Each is playable alone and is its own pull request or more.
 
 After batch 1 the question is whether the player wants to see a second duel. If not, rework it before batch 2.
 
-**How we know each works**: rules tested headless (who may ride, odds, fates, story characters, refusal, absent king, save and load mid-choice, merge); the opening invasion still lands its towns and beats on time with no orders given; a captured film of each show on the real map.
+**How we know each works**: rules tested headless (who may ride, odds, fates, story characters, refusal, a king far away, save and load mid-choice, merge); the opening invasion still lands its towns and beats on time with no orders given; a captured film of each show on the real map.
 
 ## 10. Left to the builder
 

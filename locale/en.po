@@ -35,6 +35,9 @@ msgstr "horse"
 msgid "army.arm.fleet"
 msgstr "ships"
 
+msgid "army.arm.halberdier"
+msgstr "halberds"
+
 msgid "army.arm.heavy_infantry"
 msgstr "heavy foot"
 
@@ -631,7 +634,7 @@ msgid "battle.effect.hold"
 msgstr "{defence_signed}% defence, and morale falls {morale}% slower. The line stands and does not pursue."
 
 msgid "battle.effect.inspire"
-msgstr "+{morale} morale, and +{king} more with the king present. Morale falls {slower}% slower for {resist_days_as_days}. It cannot be repeated for {cooldown_days_as_days}."
+msgstr "+{morale} morale. Morale falls {slower}% slower for {resist_days_as_days}. It cannot be repeated for {cooldown_days_as_days}."
 
 msgid "battle.effect.retreat"
 msgstr "The whole side leaves the field by the roads and gives up ground, morale and stores. Breaking camp takes its time, and the enemy may pursue."
@@ -963,7 +966,7 @@ msgid "battle.reason.militia_breaks"
 msgstr "The militia breaks up into its town"
 
 msgid "battle.reason.morale"
-msgstr "The men's morale, and the king's presence if he is near"
+msgstr "The men's morale"
 
 msgid "battle.reason.must_attack"
 msgstr "Neither side would come on, so the attackers go forward"
@@ -990,25 +993,25 @@ msgid "battle.reason.resume_engagement"
 msgstr "Back into the fight it was in"
 
 msgid "battle.reason.rite_banner"
-msgstr "The king raised the royal banner over his men."
+msgstr "The royal banner went up over the men in the king's name."
 
 msgid "battle.reason.rite_banner_lost"
 msgstr "The field was lost under the royal banner."
 
 msgid "battle.reason.rite_first_blow"
-msgstr "The king's side was on its knees: the enemy has the first blow."
+msgstr "The crown's men were on their knees: the enemy has the first blow."
 
 msgid "battle.reason.rite_prayed"
-msgstr "The king knelt and prayed with his men before the battle."
+msgstr "Their commander knelt and prayed with the men before the battle, in the king's name."
 
 msgid "battle.reason.rite_raised"
-msgstr "The king raised {character} to banneret on the field."
+msgstr "{character} was raised to banneret on the field, in the king's name."
 
 msgid "battle.reason.rite_slighted"
-msgstr "The king raised {character} to banneret and passed over others of as high a name."
+msgstr "{character} was raised to banneret, and others of as high a name were passed over."
 
 msgid "battle.reason.rite_struck"
-msgstr "The king struck before the heralds were back in their lines."
+msgstr "The crown's men struck before the heralds were back in their lines."
 
 msgid "battle.reason.side_action"
 msgstr "The order in force: {action_lower}"
@@ -2657,6 +2660,9 @@ msgstr "Your men are half trained. The army's quality stands at {value} — I wo
 msgid "council.template.concern_church_opinion.any.0.text"
 msgstr "The pulpits grow cold toward us. The church's regard stands at {value}."
 
+msgid "council.template.concern_empty_capital.any.0.text"
+msgstr "My lord, there is not a man in {town} who can fight. If {faction} takes up arms and the capital falls, the crown falls with it. Let us keep a regiment there."
+
 msgid "council.template.concern_empty_seat.any.0.text"
 msgstr "There is an empty chair at this table, my lord, and its papers have begun to come to the rest of us."
 
@@ -3925,10 +3931,10 @@ msgid "council.template.event_c0_34t_away.any.0.text"
 msgstr "He nods. He had thought so, he says, but one ought to ask. He folds the table himself, and the servant takes the stools. Halfway across the field he turns round, and you both wait. It is only that the grass is wet, and he wanted to tell you not to stand about in it."
 
 msgid "council.template.event_c0_34t_half.any.0.text"
-msgstr "He sits down. For a while neither of you can think of anything to say, and you both look at the grass. Then he says that he will want the mornings. You had thought that he would want more. It is written out on the folding table, and the wind takes the first copy. Your daughter hears of it that evening. She asks which half."
+msgstr "He sits down. For a while neither of you can think of anything to say, and you both look at the grass. Then he says that he will want the mornings. You had thought that he would want more. It is written out on the folding table, and the wind takes the first copy. When your daughter hears of it, she asks which half."
 
 msgid "council.template.event_c0_34t_home.any.0.text"
-msgstr "He wants to be sure that he has heard you. Nobody? Nobody. He takes out his book and looks at it, and does not seem to know what it is for now. Then he folds up the table. One of the legs sticks, and you hold it while he pushes. By evening both camps are taking down their tents, and men who have been watching each other for a month are lending each other mallets. Your brother goes home. He does not come to court again, and nobody told him to stay away."
+msgstr "He wants to be sure that he has heard you. Nobody? Nobody. He takes out his book and looks at it, and does not seem to know what it is for now. Then he folds up the table. One of the legs sticks, and you hold it while he pushes. By evening both camps are taking down their tents, and men who have been watching each other all this time are lending each other mallets. Your brother goes home. He does not come to court again, and nobody told him to stay away."
 
 msgid "council.template.event_c0_34v_block.any.0.text"
 msgstr "The boots will not go on again, and it is raining, so he goes out in his stockings after all. {The_steward} has the sheet with what he said about the lords, and about their men. He asks her whether it is all there. It does not take long. Somebody has to tell Aymer, and the council looks at its hands for some time before it is settled who."
@@ -5607,6 +5613,9 @@ msgstr "Nobody is there to lead it out"
 msgid "courier.said.stale"
 msgstr "Newer orders stand: this one is set aside"
 
+msgid "courier.said.supply_town_lost"
+msgstr "{town} is no longer ours, so the line from {town_from} stands as before"
+
 msgid "courier.title.decree"
 msgstr "Decree to {place}"
 
@@ -6619,14 +6628,23 @@ msgstr "The masters of the town trades, and somebody to borrow from when the hou
 msgid "data.book.guilds.title"
 msgstr "Guilds"
 
+msgid "data.book.halberdier.lines"
+msgstr "Against heavy infantry: attack {plate_attack_signed}%, defence {plate_defence_signed}%|Against cavalry: attack {horse_attack_signed}%, defence {horse_defence_signed}%|Against axemen: defence {axe_defence_signed}%|Arms and armour for one man: halberdiers {halberd_gold} gold, infantry {foot_gold}"
+
+msgid "data.book.halberdier.rule"
+msgstr "The answer to plate. The spike finds the gaps and the axe blade opens the rest, and no other arm gets as much out of heavy infantry. They can hold horse too, though spearmen do it better, and their tall shield is good against arrows. Axemen break their wall."
+
+msgid "data.book.halberdier.title"
+msgstr "Halberdiers"
+
 msgid "data.book.heavy_infantry.lines"
-msgstr "Against cavalry: attack {horse_attack_signed}%, defence {horse_defence_signed}%|Against archers: defence {bow_defence_signed}%|Against artillery: defence {gun_defence_signed}%|On the march: {plate_km} km a day, infantry {foot_km}"
+msgstr "Against cavalry: attack {horse_attack_signed}%, defence {horse_defence_signed}%|Against archers: defence {bow_defence_signed}%|Against artillery: defence {gun_defence_signed}%|Against halberdiers: defence {halberd_defence_signed}%|On the march: {plate_km} km a day, infantry {foot_km}"
 
 msgid "data.book.heavy_infantry.quote"
 msgstr "Sixteen breastplates back from the river, all of them full of sand. The boys have been shaking it out since Tuesday, and I am sorry to say we are still finding it in the bread."
 
 msgid "data.book.heavy_infantry.rule"
-msgstr "Foot in plate. They hold a line against horse, against arrows and against other foot. They are slow, and everybody who marches with them is slow too. Keep them away from guns, which like nothing better than a thick crowd that cannot hurry."
+msgstr "Foot in plate. They hold a line against horse, against arrows and against other foot. They are slow, and everybody who marches with them is slow too. Keep them away from guns, which like nothing better than a thick crowd that cannot hurry, and from halberdiers, whose weapon was made for plate."
 
 msgid "data.book.heavy_infantry.title"
 msgstr "Heavy infantry"
@@ -6747,7 +6765,7 @@ msgid "data.book.parley.quote"
 msgstr "To the enemy's herald, for his trouble: fourpence. One silver cup missing since."
 
 msgid "data.book.parley.rule"
-msgstr "When both lines stand drawn up, the enemy may send a rider first. He asks for gold, or for a truce, or tells your men to leave the field, or offers nothing at all. You can accept, refuse, or make one offer of your own. If you agree, nobody fights. His answer depends on how he rates his chances and on how hungry his men are. You have to be there: while you are away your commander may grant nothing."
+msgstr "When both lines stand drawn up, the enemy may send a rider first. He asks for gold, or for a truce, or tells your men to leave the field, or offers nothing at all. You can accept, refuse, or make one offer of your own. If you agree, nobody fights. His answer depends on how he rates his chances and on how hungry his men are."
 
 msgid "data.book.parley.title"
 msgstr "Talks before battle"
@@ -15417,6 +15435,12 @@ msgstr "Civil goods"
 msgid "data.icon.grain.tooltip"
 msgstr "Civil goods, in gold: food, timber, cloth and wares. The harvest and your provinces fill them each month; the court eats from them and building spends them."
 
+msgid "data.icon.halberdier.label"
+msgstr "Halberdiers"
+
+msgid "data.icon.halberdier.tooltip"
+msgstr "Halberdiers: halberds and tall shields. Nothing opens plate as well."
+
 msgid "data.icon.heavy_infantry.label"
 msgstr "Heavy infantry"
 
@@ -15895,6 +15919,36 @@ msgstr "Heater shield"
 
 msgid "data.kit.cavalry.shield.note"
 msgstr "green with a white pale; carried on his back, taken to the arm on guard"
+
+msgid "data.kit.halberdier.cuirass.label"
+msgstr "Breastplate"
+
+msgid "data.kit.halberdier.cuirass.note"
+msgstr "steel front and back plates over a wool coat"
+
+msgid "data.kit.halberdier.halberd.label"
+msgstr "Halberd"
+
+msgid "data.kit.halberdier.halberd.note"
+msgstr "axe blade, spike and fluke of dark iron on an ash shaft; 2.2 m"
+
+msgid "data.kit.halberdier.helmet.label"
+msgstr "Kettle hat"
+
+msgid "data.kit.halberdier.helmet.note"
+msgstr "a broad-brimmed iron hat"
+
+msgid "data.kit.halberdier.mail.label"
+msgstr "Mail"
+
+msgid "data.kit.halberdier.mail.note"
+msgstr "iron rings on the sleeves and under the skirt"
+
+msgid "data.kit.halberdier.shield.label"
+msgstr "Pavise"
+
+msgid "data.kit.halberdier.shield.note"
+msgstr "a tall shield of planks, painted in the realm's colour; 1.2 m"
 
 msgid "data.kit.heavy_infantry.clothes.label"
 msgstr "Sleeves and breeches"
@@ -16685,10 +16739,10 @@ msgid "data.ledger_link.kin.verb_other"
 msgstr "kin of {other}"
 
 msgid "data.ledger_link.liege.verb"
-msgstr "liege of"
+msgstr "sworn to"
 
 msgid "data.ledger_link.liege.verb_other"
-msgstr "liege of {other}"
+msgstr "sworn to {other}"
 
 msgid "data.ledger_link.marriage.verb"
 msgstr "married to"
@@ -16721,10 +16775,10 @@ msgid "data.ledger_link.pays_dues.verb_other"
 msgstr "pays dues to {other}"
 
 msgid "data.ledger_link.puppet.verb"
-msgstr "puppet of"
+msgstr "pulls the strings"
 
 msgid "data.ledger_link.puppet.verb_other"
-msgstr "puppet of {other}"
+msgstr "pulls the strings of {other}"
 
 msgid "data.ledger_link.rations.verb"
 msgstr "feeds"
@@ -19592,6 +19646,9 @@ msgstr "Cavalry"
 msgid "data.world_field.military_kingdoms___fleet.label"
 msgstr "Fleet"
 
+msgid "data.world_field.military_kingdoms___halberdier.label"
+msgstr "Halberdiers"
+
 msgid "data.world_field.military_kingdoms___heavy_infantry.label"
 msgstr "Heavy infantry"
 
@@ -20923,6 +20980,12 @@ msgstr "{raider_realm}'s men near {place} have turned for home."
 msgid "letter.battle.host_news_withdraw_rebels"
 msgstr "The rebels near {place} have turned back for their own lands."
 
+msgid "letter.battle.host_way_seen"
+msgstr "Our men can see some of them, marching toward the {compass}."
+
+msgid "letter.battle.host_way_unseen"
+msgstr "None of our men has them in sight, so nobody can say where they are bound."
+
 msgid "letter.battle.march_given_up"
 msgstr "{regiment} has given up its march to {place}."
 
@@ -20969,19 +21032,19 @@ msgid "letter.battle.raid_spoils"
 msgstr "{raider_realm}'s beaten host leaves its plunder on the field at {place}: {spoils} in strategic goods come into {player_realm}'s stores."
 
 msgid "letter.battle.rite_banner"
-msgstr "Before the lines met at {place}, the royal banner went up beside the king."
+msgstr "Before the lines met at {place}, the royal banner went up in the king's name."
 
 msgid "letter.battle.rite_banner_lost"
 msgstr "The field at {place} was lost under the royal banner, and the whole realm will hear of it."
 
 msgid "letter.battle.rite_pray"
-msgstr "Before the lines met at {place}, the king knelt and prayed with his men."
+msgstr "Before the lines met at {place}, the men knelt with their commander and prayed in the king's name."
 
 msgid "letter.battle.rite_raise"
-msgstr "Before the lines met at {place}, the king cut the tails from {character}'s pennon: it is a banneret's banner now."
+msgstr "Before the lines met at {place}, the tails were cut from {character}'s pennon in the king's name: it is a banneret's banner now."
 
 msgid "letter.battle.rite_strike"
-msgstr "At {place} the king gave the word to strike at once, and the enemy was caught unready."
+msgstr "At {place} the word was given in the king's name to strike at once, and the enemy was caught unready."
 
 msgid "letter.battle.scout_doing_march"
 msgstr "marching toward the {compass}"
@@ -21121,6 +21184,24 @@ msgstr "A battle report reaches the king."
 
 msgid "letter.battle_spoils_at"
 msgstr "Battlefield spoils received at {place}"
+
+msgid "letter.capital.help_coming"
+msgstr "Help is near or on its way."
+
+msgid "letter.capital.help_none"
+msgstr "No regiment is on its way there."
+
+msgid "letter.capital.help_none_no_terms"
+msgstr "No regiment is on its way there."
+
+msgid "letter.capital.may_fall"
+msgstr "The town may fall within days: by storm, or if you accept the enemy's terms."
+
+msgid "letter.capital.may_fall_no_terms"
+msgstr "The town may fall within days. Your laws forbid the garrison to give it up."
+
+msgid "letter.capital.still_to_win"
+msgstr "Saving {town} does not win the war."
 
 msgid "letter.company.left"
 msgstr "“You had our swords for two months and we had your word. We take our swords back.”"
@@ -21640,6 +21721,9 @@ msgstr "Line opened"
 msgid "letter.label.supply_order_lost"
 msgstr "Orders lost"
 
+msgid "letter.label.supply_order_void"
+msgstr "Order came too late"
+
 msgid "letter.label.supply_restored"
 msgstr "Road open again"
 
@@ -21819,6 +21903,9 @@ msgstr "Attack {foe}"
 
 msgid "letter.order.call_back"
 msgstr "Call {regiment} back to {town}"
+
+msgid "letter.order.call_back_days"
+msgstr "Call {regiment} back ({days_as_days})"
 
 msgid "letter.order.carry"
 msgstr "Carry {days_as_days}"
@@ -22205,6 +22292,9 @@ msgstr "The wagons from {town} have reached {regiment}."
 msgid "letter.supply.order_lost"
 msgstr "The supply orders for {regiment} never reached {town}."
 
+msgid "letter.supply.order_void"
+msgstr "The order to feed {regiment} from {town} came too late: {town} is no longer ours. Its line from {town_from} stands as before."
+
 msgid "letter.supply.restored"
 msgstr "The road from {town} to {regiment} is open again."
 
@@ -22315,6 +22405,9 @@ msgstr "Audit — {Flow}"
 
 msgid "letter.title.bond"
 msgstr "The Bond of the Louthton"
+
+msgid "letter.title.capital_besieged"
+msgstr "{town} is besieged"
 
 msgid "letter.title.company_came"
 msgstr "{company}: arrived at the capital"
@@ -22963,6 +23056,9 @@ msgstr "Cavalry"
 
 msgid "map.unit_type.fleet.label"
 msgstr "Fleet"
+
+msgid "map.unit_type.halberdier.label"
+msgstr "Halberdiers"
 
 msgid "map.unit_type.heavy_infantry.label"
 msgstr "Heavy infantry"
@@ -24442,9 +24538,6 @@ msgstr "Name what kind of object the task is to destroy."
 msgid "order.refused.task_has_no_target"
 msgstr "A unit task has no separate character target."
 
-msgid "order.refused.task_no_fee"
-msgstr "The chancery cannot pay for this unit task"
-
 #. P6.1c refusal: a revision or recall names a task that is not on file
 msgid "order.refused.task_no_task"
 msgstr "There is no such area task to change."
@@ -25111,7 +25204,7 @@ msgid "outcome.courier.fee_to"
 msgstr "a courier rides {what}"
 
 msgid "outcome.courier.king_direct"
-msgstr "The king gives {regiment} the order directly, {what}"
+msgstr "The order reaches {regiment} at once, {what}"
 
 msgid "outcome.courier.rides"
 msgid_plural "outcome.courier.rides"
@@ -25685,7 +25778,7 @@ msgid "siege.terms.ask.accept"
 msgstr "Open the gates"
 
 msgid "siege.terms.ask.accept_brings"
-msgstr "The enemy takes {town}. The garrison goes to our nearest town, and you leave with your life and your freedom."
+msgstr "The enemy takes {town}. The garrison goes to our nearest town."
 
 msgid "siege.terms.ask.armed"
 msgstr "The garrison may march out with its arms."
@@ -25703,10 +25796,10 @@ msgid "siege.terms.ask.refuse_brings"
 msgstr "The enemy may storm {town} on any day: strength {attack} against our {defend}."
 
 msgid "siege.terms.ask.scene"
-msgstr "{raider_realm}'s host sends a herald to the gate of {town}. It asks for the town. {leaves} {walls} {food} You are in the town yourself, so the answer is yours to give."
+msgstr "{raider_realm}'s host sends a herald to the gate of {town}. It asks for the town. {leaves} {walls} {food} The commander in the town asks for your answer."
 
 msgid "siege.terms.ask.scene_rebels"
-msgstr "The rebels send a herald to the gate of {town}. They ask for the town. {leaves} {walls} {food} You are in the town yourself, so the answer is yours to give."
+msgstr "The rebels send a herald to the gate of {town}. They ask for the town. {leaves} {walls} {food} The commander in the town asks for your answer."
 
 msgid "siege.terms.ask.starving"
 msgstr "The town has nothing left to eat."
@@ -25903,9 +25996,6 @@ msgid_plural "ui.battle.cooldown"
 msgstr[0] "It can be given again in {n} day."
 msgstr[1] "It can be given again in {n} days."
 
-msgid "ui.battle.cost_courier"
-msgstr "{gold} gold for the courier"
-
 msgid "ui.battle.cost_reward"
 msgstr "{gold} gold in rewards"
 
@@ -25931,9 +26021,6 @@ msgstr "The men obey at once."
 #. a battle's slip over the map, and the name of its mark on the map
 msgid "ui.battle.field_at"
 msgstr "Battle at {place}"
-
-msgid "ui.battle.on_arrival"
-msgstr "Takes effect when the courier arrives."
 
 msgid "ui.battle.order_failed"
 msgstr "{order}: {status_lower}. {why}"
@@ -25998,10 +26085,10 @@ msgid "ui.battle.parley.refuse"
 msgstr "Refuse the challenge"
 
 msgid "ui.battle.parley.rite_asked"
-msgstr "Your men look to you. You may do one thing for them before the lines go forward."
+msgstr "The men wait for a word from their king. One thing may be done for them in your name before the lines go forward."
 
 msgid "ui.battle.parley.rite_whom"
-msgstr "Whose pennon will you cut into a banner?"
+msgstr "Whose pennon shall be cut into a banner in your name?"
 
 msgid "ui.battle.parley.title"
 msgstr "The lines stand at {place}"
@@ -26010,7 +26097,7 @@ msgid "ui.battle.parley.title_envoys"
 msgstr "The envoys meet at {place}"
 
 msgid "ui.battle.parley.title_rite"
-msgstr "The king before his men at {place}"
+msgstr "The king's rite before the lines at {place}"
 
 msgid "ui.battle.parley.uncalled"
 msgstr "The lines stand formed and no one has ridden out. You may send a champion to call theirs out."
@@ -26391,7 +26478,7 @@ msgid "ui.map.army.halt_pencilled"
 msgstr "A halt for {regiment} is pencilled in."
 
 msgid "ui.map.army.king_direct_to"
-msgstr "The king gives {who} the order directly, {what}"
+msgstr "The order reaches {who} at once, {what}"
 
 msgid "ui.map.army.march_given_up"
 msgstr "The march is given up."
@@ -28645,7 +28732,7 @@ msgid "ui.war.folio.cost_filing"
 msgstr "{gold} gold filing"
 
 msgid "ui.war.folio.delivered_here"
-msgstr ". Delivered here: the king commands in range."
+msgstr ". Takes effect at once."
 
 #. drawn over the first rank of the folio's formation diagram; the arrow points to the front
 msgid "ui.war.folio.front"

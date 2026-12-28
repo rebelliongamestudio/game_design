@@ -15,3 +15,4 @@ army_quality,marshal,below,15,,0,14,,,always,army_quality,"every regiment opens 
 legitimacy,spymaster,below,40,,0,,,,always,legitimacy,
 empty_seats,chancellor,above,0.75,,0,14,,,always,empty_seat,"an empty seat somebody can be asked to (candidates.csv); so little past its line that a dearth or a riot is heard first"
 open_towns,marshal,above,0.95,,0,14,16,,always,open_towns,"no wall ordered yet, from the month the council hears of the muster while there is still time to finish one before the hosts cross in month 20; so little past its line that a dearth or a riot is heard first"
+empty_capital,marshal,above,0.5,,0,,,,always,empty_capital,"nobody who can fight is in the capital, and the king knows of a party at obstruction or past it that can rise in arms; said once (CapitalGuard)"

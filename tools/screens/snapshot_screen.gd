@@ -57,10 +57,7 @@ var _battle_foe := ""
 var _battle_apart := 1  ## --battle-apart KM
 var _battle_skip := 0  ## --battle-skip N: the field battle stands on the N-th next usable ground (BattleStage.stage)
 var _battle_frame := false
-## --battle-king: the king rides with the staged unit, as he does when he follows it, so the parley stops for him and
-## its window opens over the field (BATTLE_PARLEY.md §6) instead of the commander answering.
-var _battle_king := false
-## --duel-fate FATE (with --battle-king): the loser's fate drawn from FATE alone (every other row of
+## --duel-fate FATE: the loser's fate drawn from FATE alone (every other row of
 ## duel_fates.csv weighs nothing this run, as --bal overrides a balance value), and the parley window's
 ## first champion is sent by a real click, so the duel is fought and its show plays on the field.
 var _duel_fate := ""
@@ -68,14 +65,14 @@ var _duel_fate := ""
 ## standing before it is answered (default 0: as soon as its options stand).
 var _duel_at := 0
 var _duel_sent := false
-## --envoys ANSWER (with --battle-king): the parley window's answer to the envoys (a choice of
+## --envoys ANSWER: the parley window's answer to the envoys (a choice of
 ## BattleEnvoys: accept, offer:truce, offer:leave, offer:pay, refuse; offer:pay is whatever sum the
 ## window offers), sent by a real click from frame --duel-at on; the result is read for
 ## ENVOYS_READ_FRAMES, then "Go on" is clicked. Without it --duel-fate gives them no terms.
 var _envoys := ""
 var _envoys_read := -1  ## the frame "Go on" is clicked at, -1 for none
 const ENVOYS_READ_FRAMES := 90
-## --rite ANSWER (with --battle-king): no terms and no champion, then the king's rite by real clicks from
+## --rite ANSWER: no terms and no champion, then the king's rite by real clicks from
 ## frame --duel-at on: `wait` leaves its window standing, `raise` opens the men who may be raised,
 ## `raise_*` raises the first of them, and pray, banner, strike and pass are its other answers. Each window
 ## stands RITE_FRAMES before its click, so that --also can shoot them all in one run.
@@ -503,8 +500,6 @@ func _ready() -> void:
 			_battle_raise = args[i + 1]
 		elif args[i] == "--battle-foe":
 			_battle_foe = args[i + 1]
-		elif args[i] == "--battle-king":
-			_battle_king = true
 		elif args[i] == "--duel-fate":
 			_duel_fate = args[i + 1]
 		elif args[i] == "--envoys":
@@ -2638,13 +2633,6 @@ func _stage_battle_encounter() -> void:
 	var militia := _battle_case in ["militia", "militia_fight"]  # the siege that raises a town militia, framed on it
 	var own := BattleStage.stage_militia(session, _battle_case == "militia_fight") if militia else BattleStage.stage(session, _battle_arm, _battle_foe, _battle_skip, _battle_apart)
 	_battle_own = own
-	if _battle_king and own != "":
-		var at := Units.at_m(session.kernel.data, session.kernel.state, own)
-		session.fixture(func(s: GameState) -> void:
-			var king := King.edit_of(s)
-			king.stand(at)
-			king.follow_code = own
-			king.travel_state = King.FOLLOWING)
 	# the staged unit was put on its ground, it did not march there: its piece is built anew, or its
 	# figures (and its commander with them) would walk in from its camp for the whole stand-off
 	var staged: Map3DLayerUnits = _root.current_screen.map3d_view()._units \

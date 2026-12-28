@@ -1,56 +1,21 @@
 # The dovecote from Tripo 3D
 
-The dovecote is the one building with Tripo's shape. Every other one is built by hand (`tools/map3d/README.md`, "How the shipped meshes are made"), and so is every new one: `docs/art_team/建筑模型验收标准.md`, "怎么做". Generated on a **paid** plan
-only — paid-plan outputs are ours (Tripo terms §5.2.2), free-tier ones are Tripo's.
+How to build the dovecote again, the one building with Tripo's shape. Every other one is built by hand (`tools/map3d/README.md`, "How the shipped meshes are made"), and so is every new one.
 
 ## Sources
 
 | step | where |
 | --- | --- |
-| reference picture | `tools/map3d/gen_house_refs.py` (Z-Image and Qwen-Image-2512 side by side; Qwen was picked) → `assets/3D/model_wip/comfy-out/buildings/<type>/references/<type>_ref_<model>[_vN].png` |
+| reference picture | `tools/map3d/gen_house_refs.py` → `assets/3D/model_wip/comfy-out/buildings/<type>/references/<type>_ref_<model>[_vN].png` |
 | Tripo generation | by hand, in Tripo's web studio: single image, high-detail model, texture 2K, de-lighting ON, PBR, private |
-| GLB | `assets/3D/model_wip/tripo_inbox/buildings/<type>/tripo/<type>_tripo[_vN].glb` (git-ignored, ~100k triangles) |
+| GLB | `assets/3D/model_wip/tripo_inbox/buildings/dovecote/dovecote_tripo.glb` (git-ignored; about five million triangles, 4K PBR) |
 
-`JOBS` in `tripo_houses.py` still holds the cottages and the byre, which the game now takes from
-`tools/map3d/palaces/`: running `export_all` would overwrite them. It names each type's source, its yaw (the door to -Y), its
-triangle budget, its atlas size and whether its roof takes the runtime's roof tints.
+## Run
 
-## Run (in the open Blender, through the Blender MCP)
+In the open Blender, through the Blender MCP. `tripo_houses.py`'s last part does it (`ROUND` holds its numbers), in two halves with one step outside Blender between them, because Blender's Python has neither PIL nor scipy:
 
 ```python
 T = {}; exec(open("<repo>/tools/map3d/tripo_houses/tripo_houses.py").read(), T)
-T["load_all"]()      # every source into the scene Tripo_Houses, fitted to its footprint
-T["build_all"]()     # reduce, split, uv, bake, footing, grime
-T["arrange"]()       # each source with its game model in front of it, for the look
-T["export_all"]()    # assets/3D/buildings/<type>/<type>.glb, the CSV's sizes, houses.json
-```
-
-Then `Godot --headless --path . --import` (keep `project.godot` as it was: a headless
-import drops its renderer lines) and `tools/map3d/build_pack.sh` (the house table is part
-of the world's bake). A new type's `<type>.glb.import` must carry
-`meshes/force_disable_compression=true` like the others (copy one).
-
-## What it does, and the traps that shaped it
-
-* **A voxel shell before the collapse.** Straight onto Tripo's tile-by-tile roofs a 1%
-  collapse tore them into spikes; remeshed first (the footprint / 140, never over 0.2 m)
-  the surfaces are clean and closed, so no hole survives.
-* **One atlas, two surfaces.** Roof faces (normal rising past `ROOF_NZ`, above
-  `ROOF_ABOVE` of the height) are slot 0, the wall slot 1: Godot's glTF import leaves vertex
-  colour off on a mesh's first surface, and the wall carries the grime.
-* **The atlas is pre-filled** with the source texture's mean colour and never cleared: on
-  black, the gutters and missed texels bled black into every mip.
-* **The footing** is traced from the walls' cross-section `SLICE_Z` above the floor, and
-  takes its UVs from the wall's own foot only — the eaves' roof UVs painted it orange.
-
-## A round building from a high-detail generation: the dovecote
-
-The dovecote's source is a high-detail generation (about five million triangles, 4K PBR), filed as
-`assets/3D/model_wip/tripo_inbox/buildings/dovecote/dovecote_tripo.glb`. The last part of
-`tripo_houses.py` builds it (`ROUND` holds its numbers), in two halves with one step outside Blender
-between them, because Blender's Python has neither PIL nor scipy:
-
-```python
 T["round_load"]("dovecote")      # the source as dovecote_hd, on a free cell
 T["round_build"]("dovecote")     # the near level and the far levels' outlines, baked
 ```
@@ -64,9 +29,14 @@ T["round_finish"]("dovecote")    # the lantern, the second level, posts, footing
 T["round_export"]("dovecote")    # dovecote.glb, the CSV's sizes, houses.json
 ```
 
-It needs the decimation kit of the `blender-decimate-quality` skill (`DECIKIT`), as
-`tools/units3d/cavalry_arp/game_export.py` does. The model is worked in the source's own units, the
-building about 1 high, and comes to metres at export.
+Then `Godot --headless --path . --import`, and `tools/map3d/build_pack.sh` where the size has changed. A headless import can drop the renderer's lines of `project.godot`: leave that file as it was.
+
+**Never run `build_all` or `export_all`.** `JOBS` still holds the cottages and the byre, which the game now takes from `tools/map3d/cottages/`, and `export_all` would write over them.
+
+It needs the decimation kit of the `blender-decimate-quality` skill (`DECIKIT`). The model is worked in the source's own units, the
+building about 1 high, and comes to metres at export. What it takes from `tools/map3d/blender_houses/` is in that README.
+
+## What it does
 
 * **The near level** is the source's voxel shell collapsed in halving passes. The shell closes the
   pigeon holes, so they are cut in again: a ring of rays finds them on the source, and each is a
@@ -86,12 +56,7 @@ building about 1 high, and comes to metres at export.
 * **One mesh, eight surfaces**: each level's roof and wall, named `hh_roof<n>_dovecote` and
   `hh_wall<n>_dovecote` for `house_lods_import.gd`.
 
-**What a rebuild gives.** Run again on the same source, the build gives the same shape: every
-point of the near level outside the lantern lies where the installed model has it, and the levels
-come to 4,562 / 2,002 / 476 / 102 triangles against the installed 4,550 / 2,002 / 476 / 102 (the
-twelve are in the lantern's lids). The atlas does not come out the same: the packing of the islands
-turns on differences of a ten-millionth in the points, and those depend on where in the scene the
-model stands while it is cut. So a rebuild replaces the mesh and both pictures together.
+**What a rebuild gives.** The same shape, but not the same atlas: the packing of its islands turns on differences of a ten-millionth in the points, which depend on where in the scene the model stands while it is cut. So a rebuild replaces the mesh and both pictures together.
 
 **The kit's audit** (`round_finish` returns it) passes for the second level. For the near level
 against the shell it reports two things, and both are meant: the largest deviation is 2.2 % of the

@@ -66,6 +66,9 @@ static func supply_dispatch(repo: DataRepository, state: GameState, events: Arra
 			"town_dry":
 				words["from"] = SupplyLines.fed_from_words(repo, "" if bool(e.get("realm", false)) else String(e.get("depot", "")))
 				text = Msg.make("letter.supply.town_dry", words)
+			"order_void":
+				words["town_from"] = String(e["from"])
+				text = Msg.make("letter.supply.order_void", words)
 			_:   # opened, restored, cancelled, order_lost
 				text = Msg.make("letter.supply." + String(e["type"]), words)
 		facts.append(Missive.Said.new("supply_%d" % i, fact, text))
@@ -237,7 +240,7 @@ static func battle_report(repo: DataRepository, state: GameState, events: Array)
 	var marches: Dictionary = {}  # the units whose march is told
 	for e: Dictionary in __stakes_first(events):
 		if String(e["kind"]).begins_with("siege_"):
-			facts.append(_siege_fact(repo, state, e))
+			facts.append(siege_fact(repo, state, e))
 			continue
 		if String(e["kind"]).begins_with("defeat_"):
 			facts.append(_defeat_fact(repo, e))
@@ -349,7 +352,7 @@ static func king_report_payload(repo: DataRepository, state: GameState, events: 
 		if id < 0: continue
 		var over := BattleRecord.find(state, id)
 		if event.get("kind", "") == "end" and over != null:
-			payload.details = BattleReport.for_realm(repo, over, realm, KingSystem.attends_event(repo, state, event))
+			payload.details = BattleReport.for_realm(repo, over, realm)
 		if event.get("kind", "") == "raid_spoils":
 			var spoils := KingReport.Settlement.new()
 			spoils.battle_id = id
@@ -420,7 +423,7 @@ static func _militia_fact(repo: DataRepository, state: GameState, e: Dictionary)
 ## (siege_fallen_slain when no one of the garrison marched out, siege_fallen_terms when the town opened
 ## its gates on terms), siege_lifted, siege_liberated), the enemy's as told of his host
 ## (MissiveLog.told_of), with the town's name and the event's own figures.
-static func _siege_fact(repo: DataRepository, state: GameState, e: Dictionary) -> Missive.Fact:
+static func siege_fact(repo: DataRepository, state: GameState, e: Dictionary) -> Missive.Fact:
 	var kind := String(e["kind"])
 	if kind == "siege_fallen" and e.has("terms"):
 		kind = "siege_fallen_terms"
@@ -448,7 +451,8 @@ static func _siege_fact(repo: DataRepository, state: GameState, e: Dictionary) -
 ## The hosts' day (EnemyAi.step_day / think_day events) in ONE letter, a line
 ## per host that crossed the border (`host_advance`) or changed its mode
 ## (`host_mode`: SIEGE, RAID, WITHDRAW, RETREAT — `letter.battle.host_news_*`),
-## and one for a host that goes on from the town it holds (`left`, moves_on);
+## and one for a host that goes on from the town it holds (`left`, moves_on); behind the rebels' setting out,
+## the way they march (SightLetters.way_of);
 ## null when none of them is news. Where: a siege's or a raid's target, else the
 ## host's first column. No figure and no kernel reason (the enemy's morale and
 ## stores are not the crown's to read). Column `credible` when a siege or a raid
@@ -479,6 +483,10 @@ static func host_news(repo: DataRepository, state: GameState, events: Array) -> 
 			first_at = at
 		facts.append(Missive.Said.new("host@%s.%s" % [host, mode.to_lower()], Msg.make("letter.label.enemy"),
 			MissiveLog.letter_words(MissiveLog.told_of(state, host, "host_news_" + mode.to_lower()), {"place": MapManors.place_label(repo, state, at)})))
+		if mode == "ADVANCE" and HostMind.is_rebels(state, host):
+			var way := SightLetters.way_of(repo, state, host)
+			if not Msg.is_ok(way):
+				facts.append(Missive.Said.new("way@" + host, Msg.make("letter.label.enemy"), way))
 	if facts.is_empty():
 		return null
 	return Missive.new("host_news", "credible" if seen_close else "rumour", state.absolute_day(),

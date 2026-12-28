@@ -128,16 +128,3 @@ func test_due_only_once_formed_large_field_and_unfought() -> void:
 	f.repo.balance["parley_min_fit_men"] = 500
 	f.repo.balance["battle_standoff_days"] = 0
 	assert_false(BattleParley.due(f.repo, f.state, b))
-
-
-func test_present_near_any_own_unit_not_the_battle_place() -> void:
-	var f := _battle()
-	var crown := BattleParley.crown_side(f.state, f.battle)
-	var at := Units.at_m(f.repo, f.state, f.battle.side(crown).units[0])
-	var radius := int(f.repo.bal("king_battle_reach_m"))
-	f.battle.spot.place_x_m = at.x + 50000
-	f.state.king_state.x_m = at.x + radius - 100
-	f.state.king_state.y_m = at.y
-	assert_true(KingSystem.attends(f.repo, f.state, f.battle))
-	f.state.king_state.x_m = at.x + radius + 100
-	assert_false(KingSystem.attends(f.repo, f.state, f.battle))
