@@ -2810,7 +2810,7 @@ func _frozen_capture() -> void:
 		var revision: Array = []
 		var git_status := OS.execute("git", ["-C", ProjectSettings.globalize_path("res://"), "rev-parse", "HEAD"], revision)
 		var script_hashes: Dictionary = {}
-		for path: String in ["scripts/map3d/map3d_battle_groups.gd", "scripts/map3d/map3d_layer_units.gd", "tools/screens/snapshot_screen.gd"]:
+		for path: String in ["scripts/map3d/battle/map3d_battle_groups.gd", "scripts/map3d/units/map3d_layer_units.gd", "tools/screens/snapshot_screen.gd"]:
 			script_hashes[path] = FileAccess.get_sha256("res://" + path)
 		var canvas := view.get_global_transform_with_canvas()
 		var manifest := {"script_sha256": script_hashes, "elapsed_ms": Time.get_ticks_msec() - _capture_started_ms,

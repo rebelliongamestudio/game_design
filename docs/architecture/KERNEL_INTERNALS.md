@@ -152,7 +152,7 @@ The kernel is `scripts/kernel/`, one folder for each subject (§1). Its one entr
 - The rebels' realm is a kingdom of the pack that holds no land until a revolt gives it some. So a
   list of realms that a player or the model meets is made from `MapOwnership.realms_in_play` (it
   holds a province or has a host) or `RealmBorders.realms` (it has a border), never from
-  `repo.kingdoms`; `tests/map3d/test_realms_in_play.gd` holds every such list, and the few scripts
+  `repo.kingdoms`; `tests/map3d/base/test_realms_in_play.gd` holds every such list, and the few scripts
   that may go over all kingdoms. It is no foreign court, with land or without: `ForeignCourts.ensure`.
 - Design values live in `data/`, never in code (invariant 13).
 

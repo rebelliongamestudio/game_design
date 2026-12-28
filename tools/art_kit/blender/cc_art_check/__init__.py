@@ -6,7 +6,7 @@ regiment against the game's contract with three buttons: New template,
 Check, Export GLB (and Record preview for a unit). Everything it knows is in
 specs.json beside it, written by tools/art_kit/extract_specs.py from the
 repository's own tables and the models the game ships, so the checks are the
-game's own (tests/map3d/test_map3d_houses_meshes.gd's hole census, the
+game's own (tests/map3d/town/test_map3d_houses_meshes.gd's hole census, the
 runtime's `head` bone and clip names, tools/map3d/blender_houses/kit.py's
 export).
 
@@ -274,7 +274,7 @@ def _identity(ob, tol=1e-4):
 
 
 def _census(bm, scale):
-    """tests/map3d/test_map3d_houses_meshes.gd _manifold_check, on the same
+    """tests/map3d/town/test_map3d_houses_meshes.gd _manifold_check, on the same
     terms: triangles, edges keyed by position rounded to the millimetre at
     the size the game draws, a hole measured by its loop's box diagonal, a
     face flipped when two of its own edges disagree with their neighbours."""

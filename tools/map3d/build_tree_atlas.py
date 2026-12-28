@@ -3,7 +3,7 @@
   python3 tools/map3d/build_tree_atlas.py
 
 Every crown on the 3D
-map is a camera-facing PHOTO CARD (scripts/map3d/tree_card.gdshader) cut from
+map is a camera-facing PHOTO CARD (scripts/map3d/ground/tree_card.gdshader) cut from
 an aerial photograph of one real tree on white, rendered by the art pipeline
 (assets/imagegen/tree_crown_prompts.csv, Z-Image and Qwen-Image-2512 side by
 side). data/screens/map3d/map3d_tree_crowns.csv names each atlas cell's kind (0 broadleaf,

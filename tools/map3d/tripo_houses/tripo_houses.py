@@ -181,7 +181,7 @@ def _reduce(ob, budget, foot):
     loose tile gone, at foot * VOXEL_PER_M — then a collapse to the budget:
     straight onto Tripo's 100k-triangle tile-by-tile roofs, a 1% collapse
     tears them into spikes. The shell is also what closes the mesh, for
-    tests/map3d/test_map3d_houses_meshes.gd allows no hole a metre across.
+    tests/map3d/town/test_map3d_houses_meshes.gd allows no hole a metre across.
     The voxel is never coarser than VOXEL_MAX_M."""
     rm = ob.modifiers.new("shell", "REMESH")
     rm.mode = "VOXEL"

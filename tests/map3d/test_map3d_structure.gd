@@ -9,7 +9,7 @@ extends GutTest
 const SourceCode := preload("res://tests/source_code.gd")
 
 const VIEW := "res://scripts/map3d/map3d_view.gd"
-const ORDER_VIEW := "res://scripts/map3d/map3d_order_view.gd"
+const ORDER_VIEW := "res://scripts/map3d/control/map3d_order_view.gd"
 
 
 static func _scripts_under(dir: String, out: PackedStringArray) -> void:

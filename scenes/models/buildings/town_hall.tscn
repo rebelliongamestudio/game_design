@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/3D/buildings/town_hall/town_hall.glb" id="glb"]
-[ext_resource type="Shader" uid="uid://df10qlt7iekp8" path="res://scripts/map3d/house_surface.gdshader" id="house"]
+[ext_resource type="Shader" uid="uid://df10qlt7iekp8" path="res://scripts/map3d/town/house_surface.gdshader" id="house"]
 [ext_resource type="Texture2D" uid="uid://cmehfkcj7nfnx" path="res://assets/3D/buildings/town_wall/ashlar.jpg" id="ashlar"]
 [ext_resource type="Texture2D" uid="uid://wp820k6x5s7f" path="res://assets/3D/buildings/town_wall/ashlar_nrm.jpg" id="ashlar_nrm"]
 [ext_resource type="Texture2D" path="res://assets/3D/buildings/town_kit/merchants_atlas.jpg" id="atlas"]
