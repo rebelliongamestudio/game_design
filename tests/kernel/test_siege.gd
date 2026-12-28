@@ -286,6 +286,43 @@ func test_an_assault_with_no_battle_is_tried_again_and_never_sticks() -> void:
 	assert_null(SiegeSystem.record_of(s, main), "no record, so no flag, on a host that left")
 
 
+## A host without food storms no more than the king's men do: it neither owes a storm nor carries out the
+## one it owed, and goes in once it is fed.
+func test_a_host_without_food_does_not_storm() -> void:
+	var s := SuiteData.campaign(repo, 7)
+	Play.no_terms(repo)
+	Play.storm_rest(repo, 1)
+	var main := _host("main")
+	var g := String(_town_and_garrison(s)[1])
+	repo.burgs[_town_and_garrison(s)[0]].features.clear()   # an open town: stormed without ladders
+	var town := _besiege(s, main, [g])
+	_stocked(s, town)
+	HostSieges.settle_day(repo, s, [])
+	assert_true(SiegeSystem.record_of(s, main).assault, "armed")
+	var fed := {}
+	for code: String in HostMind.regiments_of(s, main):
+		fed[code] = s.foes[code].supplies
+		Regiment.edit_of(s, code).supplies = 0
+	assert_eq(BattleDay.settle_day(repo, s), [], "nobody goes in")
+	for _i: int in 2:
+		HostSieges.settle_day(repo, s, [])
+		assert_eq([SiegeSystem.record_of(s, main).assault_due, SiegeSystem.record_of(s, main).assault], [false, false])
+	for code: String in fed:
+		Regiment.edit_of(s, code).supplies = fed[code]
+	HostSieges.settle_day(repo, s, [])
+	assert_true(SiegeSystem.record_of(s, main).assault, "fed, it storms by its doctrine again")
+	_only_tier("stalemate")
+	var fight := BattleDay.settle_day(repo, s)
+	assert_eq(_of(fight, "start").size(), 1, "it goes in")
+	HostSieges.settle_day(repo, s, fight)
+	for code: String in fed:
+		Regiment.edit_of(s, code).supplies = 0
+	s.day += 1
+	fight = BattleDay.settle_day(repo, s)
+	assert_eq(_of(fight, "end").map(func(e: Dictionary) -> String: return e["why"]), [BattleSystem.NO_FOOD], "and breaks off")
+	assert_eq(_of(HostSieges.settle_day(repo, s, fight), "siege_repulsed"), [], "nobody threw it back")
+
+
 ## A storm that is over and has not taken the town is thrown back: told once, on the day it ends.
 func test_a_storm_thrown_back_is_told_once() -> void:
 	var s := SuiteData.campaign(repo, 7)

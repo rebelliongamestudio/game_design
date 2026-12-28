@@ -14,15 +14,23 @@ static func possible(repo: DataRepository, state: GameState, rec: Siege) -> bool
 
 
 ## Whether anybody who would storm the town of record `id` carries the food for it: a unit attacks only
-## on a full day's food and what an attack takes besides (BattleRounds.can_attack). Those whom a battle
-## at the town holds already count too. True where nobody is free to storm: it is not food he lacks.
+## on a full day's food and what an attack takes besides (BattleRounds.can_attack). Those already in the
+## storm count too. True where nobody is free to storm: it is not food that they lack.
 static func has_food(repo: DataRepository, state: GameState, id: String) -> bool:
 	var stormers := __stormers(repo, state, id)
-	var battle := BattleContacts.battle_at(state, state.sieges[id].town)
+	var battle := __under_way(repo, state, id)
 	if battle != null:
 		stormers = stormers + battle.att.units.filter(func(code: String) -> bool:
 			return BattleEngagement.stands(repo, state, battle, code))
 	return stormers.is_empty() or stormers.any(func(code: String) -> bool: return BattleRounds.can_attack(repo, state, code))
+
+
+## The battle in which the besiegers of record `id` storm its town, null for none.
+static func __under_way(repo: DataRepository, state: GameState, id: String) -> Battle:
+	var rec: Siege = state.sieges[id]
+	var battle := BattleContacts.battle_at(state, rec.town)
+	return battle if battle != null and battle.att.units.any(func(code: String) -> bool:
+		return ArmySystem.realm_of(repo, code, state) == rec.attacker) else null
 
 
 ## Whether the storm of record `id`, ordered or fought today, is off for want of food: somebody still
@@ -34,8 +42,9 @@ static func off_for_food(repo: DataRepository, state: GameState, id: String) -> 
 
 
 ## Whether the leading host of record `id` storms its town tomorrow. The town can be stormed, those who
-## would go in have the food for it, and either it starves, or the host has waited its doctrine's storm_rest_days since it sat down or last
-## stormed and its odds are at least the doctrine's storm_odds_permille.
+## would go in have the food for it, and either it starves, or the host has waited its doctrine's
+## storm_rest_days since it sat down or last stormed and its odds are at least the doctrine's
+## storm_odds_permille.
 static func wanted(repo: DataRepository, state: GameState, id: String) -> bool:
 	var rec: Siege = state.sieges[id]
 	if not possible(repo, state, rec) or not has_food(repo, state, id):
@@ -116,7 +125,7 @@ static func day(repo: DataRepository, state: GameState, events: Array) -> void:
 ## The storm of record `id` ends where its stormers stand, all of them without the food to attack: no
 ## side has won it. A battle in which a defender attacks goes on.
 static func __break_off(repo: DataRepository, state: GameState, id: String, events: Array) -> void:
-	var battle := BattleContacts.battle_at(state, state.sieges[id].town)
+	var battle := __under_way(repo, state, id)
 	if battle == null or battle.pending_round != null or (battle.att.units + battle.def.units).any(func(code: String) -> bool:
 			return BattleRounds.unit_action(repo, state, battle, code).kind == "attack"):
 		return
