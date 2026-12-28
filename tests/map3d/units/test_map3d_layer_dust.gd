@@ -199,7 +199,7 @@ func test_puffs_rise_at_the_figures_feet_and_the_cloud_behind_them() -> void:
 
 
 func test_low_draws_the_cloud_without_the_feet() -> void:
-	_dust.qual = Map3DQualityView.new(_ctx.repo, Map3DQuality.row(_ctx.repo, "low"))
+	_dust.qual = Map3DQualityView.new(_ctx.repo, Map3DQuality.row("low"))
 	_piece("r", 3, "cavalry")
 	_start("r")
 	_march("r", 3.0)
@@ -285,7 +285,7 @@ func test_the_ground_names_what_the_foot_sounds_on() -> void:
 ## Every ground texture's row says what it gives a march (map3d_ground_kinds.csv; that the rows
 ## are the build's textures in its order is test_map3d_ground_grain's).
 func test_every_ground_texture_has_its_share_and_tread() -> void:
-	var kinds := SuiteData.repo().map3d_ground_kinds
+	var kinds := Map3DTables.all().ground_kinds
 	var by_name: Dictionary[String, GroundKind] = {}
 	for id: int in kinds:
 		var ground := kinds[id]

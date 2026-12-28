@@ -71,8 +71,8 @@ func test_halberdiers_cost_three_gold_of_gear_and_seven_days() -> void:
 func test_halberdier_has_every_land_arm_row() -> void:
 	assert_true(repo.arms.has("halberdier"), "unit_types")
 	assert_eq(repo.arm_rules["halberdier"].clear_m, repo.arm_rules["infantry"].clear_m, "army_clearance")
-	assert_true(repo.army_art.has("halberdier"), "army_art")
-	assert_true(repo.arm_gaits.has("halberdier"), "unit_locomotion")
+	assert_true(LookTables.all().army_art.has("halberdier"), "army_art")
+	assert_true(Map3DTables.all().arm_gaits.has("halberdier"), "unit_locomotion")
 	assert_not_null(repo.arm_rules["halberdier"].split, "army_split")
 	assert_eq(String(TranslationServer.translate("army.arm.halberdier")), "halberds")
 	assert_eq(WarFolio.kit_of(repo, "halberdier").map(func(p: KitPiece) -> String: return p.part),

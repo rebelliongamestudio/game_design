@@ -6,7 +6,7 @@ func test_the_tier_sets_the_rooms_msaa_from_the_table() -> void:
 	var want := {0: Viewport.MSAA_DISABLED, 2: Viewport.MSAA_2X, 4: Viewport.MSAA_4X, 8: Viewport.MSAA_8X}
 	for tier: String in ["low", "high"]:
 		view.set_tier(tier)
-		var msaa := Map3DQuality.row(repo, tier).msaa
+		var msaa := Map3DQuality.row(tier).msaa
 		assert_eq(vp.msaa_3d, want[msaa], tier)
 
 
@@ -214,7 +214,7 @@ func test_one_key_candle_and_short_accents_from_the_balance_keys() -> void:
 	assert_gt(Vector2(key.global_position.x, key.global_position.z).length(),
 		Vector2(stick.position.x, stick.position.z).length(), "out beyond its corner: a raking light")
 	for l: OmniLight3D in lights:
-		assert_eq(l.light_color, repo.war_palette["candle"])
+		assert_eq(l.light_color, LookTables.all().war_palette["candle"])
 		if l != key:
 			assert_almost_eq(l.light_energy, repo.bal("war_candle_accent_energy"), 0.0001)
 			assert_almost_eq(l.omni_range, repo.bal("war_candle_accent_range_m"), 0.0001)
@@ -226,7 +226,7 @@ func test_the_tier_says_how_many_candles_cast_a_shadow_key_first() -> void:
 	var key := lights[WarRoomLights.key_index(repo, lights.size())]
 	for tier: String in ["low", "medium", "high", "ultra"]:
 		view.set_tier(tier)
-		var row := Map3DQuality.row(repo, tier)
+		var row := Map3DQuality.row(tier)
 		var want := row.war_candle_shadows
 		assert_gte(want, 0, "%s has the column" % tier)
 		want = mini(want, lights.size())

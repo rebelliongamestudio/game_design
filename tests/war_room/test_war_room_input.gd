@@ -334,7 +334,7 @@ func test_a_pennant_stands_where_the_order_goes_and_its_click_asks_the_route() -
 
 func test_the_hud_draws_rings_hints_a_marquee_and_the_live_layer_the_supply_road() -> void:
 	var hud: WarHud = view.get_node("%Hud")
-	var pal: Dictionary = repo.war_palette
+	var pal: Dictionary = LookTables.all().war_palette
 	hud.draw_state([], Rect2(), [], pal["plan_red"], pal["chalk"])
 	hud.set_supply([], pal["supply_route"])
 	assert_false(hud.drawing())
@@ -416,7 +416,7 @@ func test_the_huds_marks_are_put_away_while_the_board_holds_the_camera() -> void
 	view.select(code)
 	var hud := view.get_node("%Hud") as WarHud
 	# a selected piece glows on the table itself (no HUD ring): a lit town is the HUD's mark here
-	hud.set_supply([{"at": Vector2(5, 5), "lit": true}], repo.war_palette["supply_route"])
+	hud.set_supply([{"at": Vector2(5, 5), "lit": true}], LookTables.all().war_palette["supply_route"])
 	assert_true(hud.drawing(), "the HUD's marks are drawn over the table")
 	assert_true(hud.is_visible_in_tree())
 	view.board.enter()

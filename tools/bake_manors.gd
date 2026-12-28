@@ -65,9 +65,9 @@ func _init() -> void:
 	for burg_code: String in MapEconomy.burg_cells(repo):
 		burg_in[int(MapEconomy.burg_cells(repo)[burg_code])] = burg_code
 	# The file itself, not its imported copy: the import has just rewritten it.
-	var province_img := Image.load_from_file(ProjectSettings.globalize_path(repo.province_texture_path))
+	var province_img := Image.load_from_file(ProjectSettings.globalize_path(repo.pack().province_texture))
 	if province_img == null or province_img.is_empty():
-		push_error("bake_manors: cannot read " + repo.province_texture_path)
+		push_error("bake_manors: cannot read " + repo.pack().province_texture)
 		quit(1)
 		return
 	var specs: Array = []

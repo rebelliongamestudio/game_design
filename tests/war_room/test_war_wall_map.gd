@@ -49,11 +49,11 @@ func test_the_picture_is_every_pixel_mixed() -> void:
 
 func test_without_a_relief_bitmap_the_sheet_is_bare_parchment() -> void:
 	var repo := SuiteData.repo()
-	repo.relief_path = ""
+	repo.pack().relief_texture = ""
 	repo.balance["war_wall_map_rim_alpha"] = 0.0
 	repo.balance["war_parchment_mottle"] = 0.0
 	var img := _wall(repo, 2.5)
-	var paper: Color = repo.war_palette["parchment"]
+	var paper: Color = LookTables.all().war_palette["parchment"]
 	for p: Vector2i in [Vector2i(128, 51), Vector2i(60, 40), Vector2i(200, 60)]:
 		assert_eq(img.get_pixelv(p).to_html(false), paper.to_html(false), "no sea and no land at %s" % p)
 
@@ -61,7 +61,7 @@ func test_without_a_relief_bitmap_the_sheet_is_bare_parchment() -> void:
 ## The parchment ground of `size`, each pixel mixed from its blotch, its place in the
 ## sheet and the land under it, with nothing looked up.
 func _mixed(repo: DataRepository, size: Vector2i) -> Image:
-	var pal: Dictionary = repo.war_palette
+	var pal: Dictionary = LookTables.all().war_palette
 	var paper: Color = pal["parchment"]
 	var age: Color = pal["parchment_age"]
 	var sea: Color = pal["sea_ink"]
@@ -95,7 +95,7 @@ func _mixed(repo: DataRepository, size: Vector2i) -> Image:
 
 ## The pack's land, white above the waterline and black at it and below.
 func _land(repo: DataRepository) -> Image:
-	var relief := (load(repo.relief_path) as Texture2D).get_image()
+	var relief := (load(repo.pack().relief_texture) as Texture2D).get_image()
 	relief.clear_mipmaps()
 	relief.convert(Image.FORMAT_L8)
 	var bytes := relief.get_data()

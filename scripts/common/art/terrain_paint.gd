@@ -66,23 +66,23 @@ static func shade_of(repo: DataRepository, cell: Dictionary) -> float:
 	return relief * altitude
 
 ## A terrain_palette colour, or `fallback` when the key is not authored.
-static func palette_color(repo: DataRepository, key: String, fallback: Color) -> Color:
-	var hex := String(repo.terrain_palette.get(key, ""))
+static func palette_color(key: String, fallback: Color) -> Color:
+	var hex := String(LookTables.all().terrain_palette.get(key, ""))
 	return Color(hex) if hex != "" else fallback
 
 static func _land_tint(repo: DataRepository, cell: Dictionary) -> Color:
 	var bid := int(cell["biome_id"])
 	var pack_hex := repo.biomes[bid].color if repo.biomes.has(bid) else ""
-	return palette_color(repo, "biome_%d" % bid, Color(pack_hex) if pack_hex != "" else FALLBACK)
+	return palette_color("biome_%d" % bid, Color(pack_hex) if pack_hex != "" else FALLBACK)
 
 static func cell_color(repo: DataRepository, cell: Dictionary) -> Color:
 	var kind := String(cell.get("water", ""))
 	if kind == "lake":
-		return palette_color(repo, "lake", FALLBACK)
+		return palette_color("lake", FALLBACK)
 	if kind != "":
 		# The sea is not in the mesh (build skips it): its flat colour is
 		# TerrainPreview's ground under the land.
-		return palette_color(repo, "sea_deep", FALLBACK)
+		return palette_color("sea_deep", FALLBACK)
 	var s := shade_of(repo, cell)
 	var tint := _land_tint(repo, cell)
 	return Color(tint.r * s, tint.g * s, tint.b * s, 1.0)

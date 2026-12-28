@@ -17,7 +17,7 @@ func test_the_courier_kinds() -> void:
 	for kind: String in repo.courier_kinds:
 		assert_between(repo.courier_kinds[kind].speed_permille, 1, ordinary, kind + ": the ordinary rider is the fastest")
 		assert_gt(repo.courier_kinds[kind].fee_gold, 0, kind + " has a fee")
-		assert_true(repo.courier_art.has(kind), kind + " has an art row")
+		assert_true(LookTables.all().courier_art.has(kind), kind + " has an art row")
 
 
 func test_the_road_speeds() -> void:

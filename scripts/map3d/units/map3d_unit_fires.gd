@@ -105,7 +105,7 @@ func step(layer: Map3DLayerUnits, pieces: Dictionary, walk: Map3DUnitWalk, delta
 		if kind == Kind.STAND:
 			__camp(layer, code, piece, walk, lit)
 		else:
-			__arm(layer.ctx.repo, code, piece, lit)
+			__arm(code, piece, lit)
 
 
 func __put_out(code: String) -> void:
@@ -118,7 +118,7 @@ func __put_out(code: String) -> void:
 
 
 ## Torches in the hands of `piece`'s bearers.
-func __arm(repo: DataRepository, code: String, piece: Map3DPiece, lit: Lit) -> void:
+func __arm(code: String, piece: Map3DPiece, lit: Lit) -> void:
 	var men: Array[Node3D] = []
 	if piece.in_battle():
 		var rear := piece.battle.groups.filter(func(g: Map3DPiece.Group) -> bool: return g.role == "reserve")
@@ -127,7 +127,7 @@ func __arm(repo: DataRepository, code: String, piece: Map3DPiece, lit: Lit) -> v
 	else:
 		for i in range(0, piece.build.figs.size(), BEARERS):
 			men.append(piece.build.figs[i])
-	var hand := repo.figure_art(piece.build.model).torch
+	var hand := LookTables.all().figure_art(piece.build.model).torch
 	for man in men:
 		__torch(man, piece.build.model, hand, lit, piece.seat.camp_scale)
 	var rider := Map3DCommanderRider.of_piece(piece)

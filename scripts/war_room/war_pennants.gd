@@ -103,8 +103,8 @@ func _build(code: String, at: Vector2, status: String, issued: int, why := "") -
 	slip.font_size = int(_repo.bal("war_pennant_font_px"))
 	slip.pixel_size = h / _repo.bal("war_pennant_pixel_ratio")
 	slip.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	slip.modulate = _repo.war_palette["ink"]
-	slip.outline_modulate = _repo.war_palette["paper"]
+	slip.modulate = LookTables.all().war_palette["ink"]
+	slip.outline_modulate = LookTables.all().war_palette["paper"]
 	slip.outline_size = int(_repo.bal("war_pennant_outline_px"))
 	slip.position.y = h * _repo.bal("war_pennant_slip_y")
 	root.add_child(slip)

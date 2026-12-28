@@ -1,0 +1,124 @@
+class_name LookTables
+extends RefCounted
+## The tables more than one screen or view draws by and no rule of the kernel reads: colours, letters,
+## poses, figures, graphics tiers. They are the same for every campaign and never written in play, so
+## they are read once, on first use, and asked for here (`LookTables.all()`), not handed about. What
+## the 3D map alone draws by is Map3DTables. A test that changes a value calls `forget` after it.
+
+## data/screens/ui/political_palette.csv: key -> "#rrggbb". Realm slots, other_N for the
+## unbound kingdoms, and the named line colours (MapPalette). The render is
+## terrain only; the game paints every political colour from this table.
+var palette: Dictionary[String, String] = {}
+## data/screens/ui/chart_palette.csv: key -> "#rrggbb" for the dashboard's charts
+## (cat_1.. in fixed order, sequential, track); validated CVD-safe.
+var chart_palette: Dictionary[String, String] = {}
+## data/screens/ui/ui_table_palette.csv: key -> "#rrggbb[aa]" for the WAR TABLE chrome
+## (paper ink, brass, wax, the tally board, the table's light).
+var ui_table_palette: Dictionary[String, String] = {}
+## data/screens/ui/goods_palette.csv: a good's first tag -> the colour its province wears
+## in the ECONOMY view.
+var goods_palette: Dictionary[String, String] = {}
+## data/screens/ui/terrain_palette.csv: key -> "#rrggbb" for the terrain the game draws
+## itself (TerrainPaint): land tints per biome, sea, lake, and line colours.
+var terrain_palette: Dictionary[String, String] = {}
+## data/screens/war_room/war_palette.csv: key -> its colour in the WAR ROOM.
+var war_palette: Dictionary[String, Color] = {}
+## By role; the faces themselves are assets/fonts/roles/<role>.tres.
+var ui_fonts: Dictionary[String, FontRole] = {}
+## The title's entrance after the black of launch, in its table's order (MainMenu._enter).
+var title_entrance: Array[EntranceStep] = []
+## The talk sheet's poses by code (data/screens/ui/talk_poses.csv), the pose a beat's change
+## of opinion shows (talk_pose_bands.csv, in order) and the traits that turn one pose into
+## another (talk_pose_traits.csv, in order). TalkPose reads them.
+var talk_poses: Dictionary[String, PoseRule] = {}
+var talk_pose_bands: Array[PoseBand] = []
+var talk_pose_traits: Array[PoseTrait] = []
+## data/story/event_presenters.csv: an event id or an event category -> the council
+## seat whose holder brings that event before the crown
+## (every event waits on the table as a minister's matter); an id wins.
+var event_presenters: Dictionary[String, String] = {}
+## By tier: low, medium, high, ultra (Map3DQuality).
+var graphics_quality: Dictionary[String, GraphicsTier] = {}
+## An arm's piece, or a figure of its own (Map3DFormation.figure_of), -> its art (figure_art).
+var army_art: Dictionary[String, FigureArt] = {}
+## By the courier's kind (courier_figure); a kind with no row has no rider.
+var courier_art: Dictionary[String, FigureArt] = {}
+## tactic -> Array[BlockPlace], in the order of their slots (places_of).
+var tactic_places: Dictionary[String, Array] = {}
+
+static var __all: LookTables = null
+
+
+static func all() -> LookTables:
+	if __all == null:
+		__all = LookTables.new()
+		if not __all.__read():
+			push_error(DataRepository.last_error)
+	return __all
+
+
+## Reads them again on the next use.
+static func forget() -> void:
+	__all = null
+
+
+## How the figure of `model` is drawn, a blank one for a model the table lacks.
+func figure_art(model: String) -> FigureArt:
+	var art: FigureArt = army_art.get(model)
+	return art if art != null else FigureArt.new()
+
+
+## How a courier of `kind` is drawn, as figure_art.
+func courier_figure(kind: String) -> FigureArt:
+	var art: FigureArt = courier_art.get(kind)
+	return art if art != null else FigureArt.new()
+
+
+## The places of `tactic`'s block, none for one the table lacks.
+func places_of(tactic: String) -> Array[BlockPlace]:
+	var none: Array[BlockPlace] = []
+	return tactic_places.get(tactic, none)
+
+
+func __read() -> bool:
+	return __colours("political_palette", palette) \
+		and __colours("chart_palette", chart_palette) \
+		and __colours("ui_table_palette", ui_table_palette) \
+		and __colours("terrain_palette", terrain_palette) \
+		and __lines("goods_palette", func(line: CsvLine) -> void:
+			goods_palette[line.text("tag")] = line.text("color")) \
+		and __lines("war_palette", func(line: CsvLine) -> void:
+			war_palette[line.text("key")] = Color(line.text("color"))) \
+		and __lines("ui_fonts", func(line: CsvLine) -> void:
+			ui_fonts[line.text("role")] = FontRole.of(line)) \
+		and __lines("title_entrance", func(line: CsvLine) -> void:
+			title_entrance.append(EntranceStep.of(line))) \
+		and __lines("talk_poses", func(line: CsvLine) -> void:
+			var one := PoseRule.of(line)
+			talk_poses[one.pose] = one) \
+		and __lines("talk_pose_bands", func(line: CsvLine) -> void:
+			talk_pose_bands.append(PoseBand.of(line))) \
+		and __lines("talk_pose_traits", func(line: CsvLine) -> void:
+			talk_pose_traits.append(PoseTrait.of(line))) \
+		and __lines("event_presenters", func(line: CsvLine) -> void:
+			event_presenters[line.text("key")] = line.text("seat")) \
+		and __lines("graphics_quality", func(line: CsvLine) -> void:
+			graphics_quality[line.text("tier")] = GraphicsTier.of(line)) \
+		and __lines("army_art", func(line: CsvLine) -> void:
+			var art := FigureArt.of(line)
+			army_art[art.piece] = art) \
+		and __lines("courier_art", func(line: CsvLine) -> void:
+			var art := FigureArt.of_rider(line)
+			courier_art[art.piece] = art) \
+		and __lines("tactic_places", func(line: CsvLine) -> void:
+			var places := places_of(line.text("tactic"))
+			places.append(BlockPlace.of(line))
+			tactic_places[line.text("tactic")] = places)
+
+
+static func __lines(table: String, build: Callable) -> bool:
+	return DataCsv.read_lines(DataCsv.table_path("res://data", table), build)
+
+
+static func __colours(table: String, into: Dictionary[String, String]) -> bool:
+	return __lines(table, func(line: CsvLine) -> void: into[line.text("key")] = line.text("color"))

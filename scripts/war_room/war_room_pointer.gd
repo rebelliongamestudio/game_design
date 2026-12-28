@@ -101,7 +101,7 @@ func on_motion(mm: InputEventMouseMotion) -> void:
 ## The selection's marks (the pieces' glow, a hint's ring), the marquee, the
 ## hints, the marches' arrows, the pending route's rings, the supply pick.
 func redraw() -> void:
-	var pal: Dictionary = _repo.war_palette
+	var pal: Dictionary = LookTables.all().war_palette
 	var input := _view.plan_input()
 	var rings: Array = []
 	var ours: Array = []

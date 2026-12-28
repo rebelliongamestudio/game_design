@@ -36,7 +36,7 @@ func after_each() -> void:
 
 func _bake() -> void:
 	var ctx := Map3DContext.new(session.kernel.data, WORLD)
-	var row := Map3DQuality.row(session.kernel.data, "high")
+	var row := Map3DQuality.row("high")
 	var qual := Map3DQualityView.new(session.kernel.data, row)
 	var meshes := Map3DLayerBake.made(ctx, _dir, qual)
 	assert_eq(Map3DLayerBake.save(_dir, row, Map3DLayerBake.key(session.kernel.data, _dir, row), meshes), OK)
@@ -54,25 +54,25 @@ func _view() -> Map3DView:
 ## so two tiers share a bake exactly when they share those steps.
 func test_the_step_sets() -> void:
 	var re := RegEx.create_from_string("^r\\d+_v\\d+$")
-	for tier: String in session.kernel.data.graphics_quality:
-		var row := Map3DQuality.row(session.kernel.data, tier)
+	for tier: String in LookTables.all().graphics_quality:
+		var row := Map3DQuality.row(tier)
 		assert_not_null(re.search(Map3DLayerBake.step_set(row)), tier)
-		for other: String in session.kernel.data.graphics_quality:
-			var o := Map3DQuality.row(session.kernel.data, other)
+		for other: String in LookTables.all().graphics_quality:
+			var o := Map3DQuality.row(other)
 			var same := is_equal_approx(row.road_step_mul, o.road_step_mul) \
 				and is_equal_approx(row.river_step_mul, o.river_step_mul)
 			assert_eq(Map3DLayerBake.step_set(row) == Map3DLayerBake.step_set(o), same, tier + " / " + other)
 
 
 func test_the_key_follows_its_inputs() -> void:
-	var row := Map3DQuality.row(session.kernel.data, "high")
+	var row := Map3DQuality.row("high")
 	var k1 := Map3DLayerBake.key(session.kernel.data, _dir, row)
 	assert_eq(Map3DLayerBake.key(session.kernel.data, _dir, row), k1, "stable")
 	var was: float = session.kernel.data.balance["map3d_bridge_abut_m"]
 	session.kernel.data.balance["map3d_bridge_abut_m"] = float(was) + 1.0
 	assert_ne(Map3DLayerBake.key(session.kernel.data, _dir, row), k1)
 	session.kernel.data.balance["map3d_bridge_abut_m"] = was
-	assert_ne(Map3DLayerBake.key(session.kernel.data, _dir, Map3DQuality.row(session.kernel.data, "low")), k1)
+	assert_ne(Map3DLayerBake.key(session.kernel.data, _dir, Map3DQuality.row("low")), k1)
 
 
 func test_a_view_uses_a_matching_bake() -> void:

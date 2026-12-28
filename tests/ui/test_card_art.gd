@@ -2,7 +2,6 @@ extends GutTest
 ## CardArt finds a card's art from the keys the kernel's card carries
 ## (the kernel makes no art path).
 
-const SuiteData := preload("res://tests/suite_data.gd")
 
 func test_a_courier_wears_his_kinds_painting_or_the_foul_weather_one() -> void:
 	var own := GameArt.path(GameArt.COURIER_PAINTINGS, "ordinary")
@@ -18,8 +17,7 @@ func test_a_courier_wears_his_kinds_painting_or_the_foul_weather_one() -> void:
 
 
 func test_an_army_card_wears_its_pieces_painting() -> void:
-	var repo := SuiteData.repo()
-	for piece: String in repo.army_art:
+	for piece: String in LookTables.all().army_art:
 		assert_eq(CardArt.painting(_army(piece)),
 			GameArt.path(GameArt.ARMY_PAINTINGS, piece), piece)
 	assert_eq(CardArt.painting(_army("")), "", "a ghost with no piece")

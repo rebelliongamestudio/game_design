@@ -67,7 +67,7 @@ func build(p_ctx: Map3DContext, p_cam: Map3DCameraView) -> void:
 	position = Vector3(0.0, float(ctx.meta.get("sea_y", 0.0)), 0.0)
 	_mat = (SEA_MAT as ShaderMaterial).duplicate() as ShaderMaterial
 	_mat.render_priority = Map3DPriority.SEA
-	var tex_path := ctx.repo.sea_texture_path
+	var tex_path := ctx.repo.pack().sea_texture
 	if tex_path == "" or not ResourceLoader.exists(tex_path):
 		Map3DWorldLoader.warn_once("sea:" + tex_path,
 			"Map3DView: the pack's sea_texture (%s) is missing — the sea has no bands" % tex_path)
@@ -89,7 +89,7 @@ static func pack_params(p_ctx: Map3DContext) -> Dictionary:
 	var o: Array = p_ctx.meta["pack_origin"]
 	var out := {"pack_origin": Vector2(float(o[0]), float(o[1])),
 		"pack_px": Vector2(float(p[0]), float(p[1])), "m_per_px": float(p_ctx.meta["m_per_px"])}
-	var tex_path := p_ctx.repo.sea_texture_path
+	var tex_path := p_ctx.repo.pack().sea_texture
 	if tex_path != "" and ResourceLoader.exists(tex_path):
 		out["sea_distance"] = load(tex_path)
 	return out

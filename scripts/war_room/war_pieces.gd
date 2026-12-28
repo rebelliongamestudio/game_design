@@ -340,7 +340,7 @@ func _face(state: GameState, node: Node3D, code: String, heading: Vector2) -> vo
 		figures = node.get_node_or_null("Figures") as Node3D
 	if figures == null:
 		return
-	var art: FigureArt = _repo.figure_art(Units.piece_of(_repo, Units.row(_repo, code, state)))
+	var art: FigureArt = LookTables.all().figure_art(Units.piece_of(_repo, Units.row(_repo, code, state)))
 	var at := Vector2(node.position.x, node.position.z)
 	figures.rotation.y = Map3DUnits.yaw_for(heading, at + Vector2(0.0, 1.0), at, art.stand_deg)
 
@@ -380,7 +380,7 @@ func _build(state: GameState, code: String, naval: bool) -> Node3D:
 	plate.text = reg.label
 	plate.font_size = int(_repo.bal("war_plate_font_px"))
 	plate.pixel_size = side / _repo.bal("war_plate_width_px")
-	plate.modulate = _repo.war_palette["brass"]
+	plate.modulate = LookTables.all().war_palette["brass"]
 	plate.position = Vector3(0.0, base_h * 0.5, depth * 0.5 + inset)
 	root.add_child(plate)
 	var arms := Sprite3D.new()
@@ -415,8 +415,8 @@ func _tag(state: GameState, code: String, side: float, top: float, across: float
 	tag.font_size = int(_repo.bal("war_tag_font_px"))
 	tag.pixel_size = side / _repo.bal("war_tag_width_px")
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	tag.modulate = _repo.war_palette["ink"]
-	tag.outline_modulate = _repo.war_palette["paper"]
+	tag.modulate = LookTables.all().war_palette["ink"]
+	tag.outline_modulate = LookTables.all().war_palette["paper"]
 	tag.outline_size = int(_repo.bal("war_tag_outline_px"))
 	tag.visible = _tags_on
 	tag.position = Vector3(across * _repo.bal("war_tag_offset"), top, 0.0)
@@ -445,7 +445,7 @@ func _fill_wood(reg: Unit, path: String, into: Node3D) -> float:
 
 func _fill_figures(state: GameState, code: String, reg: Unit, into: Node3D) -> void:
 	var arm := Units.arm_of(_repo, reg)
-	var art: FigureArt = _repo.figure_art(arm)
+	var art: FigureArt = LookTables.all().figure_art(arm)
 	var model := GameArt.path(GameArt.ARMY_MODELS, arm)
 	if model == "" or not ResourceLoader.exists(model):
 		return

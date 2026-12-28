@@ -88,10 +88,10 @@ static func market_spots(market: Map3DStreets.Street) -> PackedVector3Array:
 
 func __file_houses(repo: DataRepository, houses: Dictionary) -> void:
 	for code: String in houses:
-		var paved := Map3DHouseApron.kind_of(repo.burgs[code].group if repo.burgs.has(code) else "", repo) == "brick"
+		var paved := Map3DHouseApron.kind_of(repo.burgs[code].group if repo.burgs.has(code) else "") == "brick"
 		var yard := repo.bal("map3d_sward_yard_paved_m" if paved else "map3d_sward_yard_m")
 		for h: Map3DHouse in houses[code]:
-			var kind := repo.house_kind(h.type)
+			var kind := Map3DTables.all().house_kind(h.type)
 			if kind.role == "wall":
 				continue  # it grows up to the stone
 			__file(h.at, kind.footprint_m * h.scale * 0.5 + yard)

@@ -886,7 +886,7 @@ func _ready() -> void:
 		for some in session.kernel.data.duel_fates:
 			some.weight = 1 if some.fate == _duel_fate else 0
 	for key: String in _pal:
-		session.kernel.data.terrain_palette[key] = _pal[key]
+		LookTables.all().terrain_palette[key] = _pal[key]
 	for st: Array in _sets:
 		if String(st[0]).begins_with("res://"):
 			var r: Resource = load(String(st[0]))

@@ -23,7 +23,7 @@ static func draw(ci: CanvasItem, data: DataRepository, bar: Bar, area: Vector2,
 		halo: Color = Color(0, 0, 0, 0)) -> void:
 	if bar == null:
 		return
-	var color := TerrainPaint.palette_color(data, "scale_bar", TerrainPaint.FALLBACK)
+	var color := TerrainPaint.palette_color("scale_bar", TerrainPaint.FALLBACK)
 	color.a = data.bal("map_scale_bar_alpha")
 	if color.a <= 0.0:
 		return

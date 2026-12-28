@@ -101,7 +101,7 @@ static func step(repo: DataRepository, piece: Map3DPiece, code: String, delta: f
 			Map3DDuelPace.hand_back(anim, piece, "%s:%d" % [code, i], Map3DClipTune.of(repo))
 			Map3DUnitRig.drop_pace(piece)  # he takes the piece's own pace again (Map3DUnitRig.keep_pace)
 			continue
-		var closing := Map3DAnimator.row_of(repo.map3d_animation, Map3DSituations.RALLY_CLOSING)
+		var closing := Map3DAnimator.row_of(Map3DTables.all().animation, Map3DSituations.RALLY_CLOSING)
 		var march := Map3DAnimator.clip_named(anim, closing.action)
 		if march != "" and piece.lag.running and anim.current_animation != march:
 			Map3DAnimator.play_from(anim, march, closing.blend_s, Map3DMarchLag.phase(code, i))
@@ -117,10 +117,10 @@ static func step(repo: DataRepository, piece: Map3DPiece, code: String, delta: f
 ## They go straight away from the foe they faced, so where the unit marched to is not told.
 static func leave(layer: Node3D, leaving: Array[Leaver], piece: Map3DPiece, code: String, dead: bool, repo: DataRepository,
 		duels: Map3DDuelDriver) -> void:
-	var art := repo.figure_art(piece.build.model)
+	var art := LookTables.all().figure_art(piece.build.model)
 	var away := Map3DUnits.facing_yaw(-MapCoords.facing_vector(piece.battle.facing_deg))
 	var hurry := repo.bal("map3d_leave_pace")
-	var action := Map3DAnimator.row_of(repo.map3d_animation, Map3DSituations.LEAVING_FIELD).action
+	var action := Map3DAnimator.row_of(Map3DTables.all().animation, Map3DSituations.LEAVING_FIELD).action
 	var fallen: Array[Map3DPiece] = []
 	for group: Map3DPiece.Group in piece.battle.groups:
 		var child := group.figure
@@ -164,7 +164,7 @@ static func step_leaving(repo: DataRepository, leaving: Array[Leaver], pieces: D
 			continue
 		var anim := man.anim
 		if man.clip != "" and anim.current_animation != man.clip:
-			Map3DAnimator.play(anim, man.clip, Map3DAnimator.row_of(repo.map3d_animation, Map3DSituations.LEAVING_FIELD).blend_s)
+			Map3DAnimator.play(anim, man.clip, Map3DAnimator.row_of(Map3DTables.all().animation, Map3DSituations.LEAVING_FIELD).blend_s)
 		var yaw := node.global_rotation.y
 		var now := rotate_toward(yaw, man.yaw, deg_to_rad(repo.bal("map3d_rally_turn_deg_per_s")) * delta)
 		node.global_rotate(Vector3.UP, now - yaw)

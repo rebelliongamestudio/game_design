@@ -93,7 +93,7 @@ func test_every_settlement_gets_a_marker_by_group() -> void:
 	var expected := {}
 	for code: String in session.kernel.data.burgs:
 		var g := session.kernel.data.burgs[code].group
-		if session.kernel.data.map3d_settlements.has(g):
+		if Map3DTables.all().settlements.has(g):
 			expected[g] = int(expected.get(g, 0)) + 1
 	var got := v._markers.counts()
 	assert_eq(got, expected)
@@ -105,7 +105,7 @@ func test_rings_take_their_size_from_the_table() -> void:
 	v.activate()
 	var mmi := v._world.get_node("Markers/Capital") as MultiMeshInstance3D
 	var mat := mmi.multimesh.mesh.surface_get_material(0) as ShaderMaterial
-	var dot := session.kernel.data.map3d_settlements["capital"]
+	var dot := Map3DTables.all().settlements["capital"]
 	assert_almost_eq(float(mat.get_shader_parameter("ring_px")), dot.ring_px, 0.001,
 		"design px at the headless render scale of 1")
 	assert_almost_eq(float(mat.get_shader_parameter("line_px")), dot.line_px, 0.001)
@@ -167,7 +167,7 @@ func test_the_selection_ring_falls_back_to_dot_px_for_every_group() -> void:
 		assert_true(markers.selected_visible(), group + "'s ring shows")
 		var mmi := v._world.get_node("Markers/Selected") as MultiMeshInstance3D
 		var mat := mmi.multimesh.mesh.surface_get_material(0) as ShaderMaterial
-		var dot := session.kernel.data.map3d_settlements[group]
+		var dot := Map3DTables.all().settlements[group]
 		var want_ring := dot.dot_px * 2.0 * k
 		assert_almost_eq(float(mat.get_shader_parameter("ring_px")), want_ring, 0.01,
 			group + "'s selection ring outer diameter, design px at render scale 1")
@@ -180,7 +180,7 @@ func test_a_far_village_carries_its_max_view_m_from_the_table() -> void:
 	v.activate()
 	var mmi := v._world.get_node("Markers/Village") as MultiMeshInstance3D
 	var mat := mmi.multimesh.mesh.surface_get_material(0) as ShaderMaterial
-	var dot := session.kernel.data.map3d_settlements["village"]
+	var dot := Map3DTables.all().settlements["village"]
 	assert_almost_eq(float(mat.get_shader_parameter("max_view_m")), dot.max_view_m, 0.001)
 	assert_almost_eq(float(mat.get_shader_parameter("fade_start")), Map3DLayerSettlements.fade_start(),
 		0.001, "the shader and pick_at read one fade start")
@@ -201,8 +201,8 @@ func test_every_tier_has_a_nonempty_draw_window() -> void:
 		session.kernel.data.bal("map_scale_bar_max_px"), session.kernel.data.bal("map3d_fov_deg"), 450.0)
 	var min_m := Map3DGeometry.settlement_dot_min_view_m(session.kernel.data, WORLD, 450.0)
 	var fade_start: float = Map3DLayerSettlements.fade_start()
-	for group: String in session.kernel.data.map3d_settlements:
-		var dot := session.kernel.data.map3d_settlements[group]
+	for group: String in Map3DTables.all().settlements:
+		var dot := Map3DTables.all().settlements[group]
 		var max_m := dot.max_view_m
 		assert_gt(minf(max_m * fade_start, ceiling), min_m,
 			group + "'s draw window (max_view_m x the ring's fade_start, capped at the "
@@ -233,7 +233,7 @@ func test_the_tier_materials_carry_the_computed_threshold_inside_the_reachable_r
 			"view height %d: the computed threshold must sit below the reachable ceiling" % h)
 		assert_gt(expected, session.kernel.data.bal("map3d_zoom_min_m"),
 			"view height %d: the computed threshold must sit above the closest zoom" % h)
-		for group: String in session.kernel.data.map3d_settlements:
+		for group: String in Map3DTables.all().settlements:
 			var mmi := v._world.get_node("Markers/%s" % group.capitalize()) as MultiMeshInstance3D
 			var mat := mmi.multimesh.mesh.surface_get_material(0) as ShaderMaterial
 			assert_almost_eq(float(mat.get_shader_parameter("min_view_m")), expected, 0.001,
@@ -440,7 +440,7 @@ func test_a_thinned_village_is_not_picked_at_a_far_zoom() -> void:
 ## A village with a province under it, whose tier ring is hidden at `at_m`
 ## and with no burg of a tier still shown at `at_m` within 150 pack px.
 func _lone_village(at_m: float) -> Dictionary:
-	var img := (load(session.kernel.data.province_texture_path) as Texture2D).get_image()
+	var img := (load(session.kernel.data.pack().province_texture) as Texture2D).get_image()
 	var fade := Map3DLayerSettlements.fade_start()
 	var codes: Array = session.kernel.data.burgs.keys()
 	codes.sort()
@@ -455,7 +455,7 @@ func _lone_village(at_m: float) -> Dictionary:
 			continue
 		var clear := true
 		for o: Burg in session.kernel.data.burgs.values():
-			var dot: SettlementDot = session.kernel.data.map3d_settlements.get(o.group)
+			var dot: SettlementDot = Map3DTables.all().settlements.get(o.group)
 			if dot == null or dot.max_view_m * fade <= at_m:
 				continue
 			if o.at.distance_to(px) < 150.0:
@@ -600,7 +600,7 @@ func _click(v: Map3DView, at: Vector2) -> void:
 
 ## A land pixel of some province with no settlement within 60 px of it.
 func _open_land() -> Dictionary:
-	var img := (load(session.kernel.data.province_texture_path) as Texture2D).get_image()
+	var img := (load(session.kernel.data.pack().province_texture) as Texture2D).get_image()
 	for y in range(40, img.get_height() - 40, 25):
 		for x in range(40, img.get_width() - 40, 25):
 			var pid := MapIndex.id_at(img, Vector2i(x, y))

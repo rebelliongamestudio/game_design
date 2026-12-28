@@ -111,8 +111,7 @@ func test_a_militia_wears_its_own_figure_and_no_other_unit_of_its_arm_does() -> 
 ## The front-rank duel and the falls, and its
 ## pivot pair.
 func test_the_militia_duels_and_falls() -> void:
-	var repo: DataRepository = SuiteData.repo()
-	var art: FigureArt = repo.army_art["militia"]
+	var art: FigureArt = LookTables.all().army_art["militia"]
 	var node: Node = (load(GameArt.path(GameArt.ARMY_MODELS, "militia")) as PackedScene).instantiate()
 	autofree(node)
 	var player: AnimationPlayer = node.find_child("AnimationPlayer", true, false)

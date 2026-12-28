@@ -1796,10 +1796,10 @@ msgid "card.order.free"
 msgstr "释放"
 
 msgid "card.order.granary"
-msgstr "修建粮仓 — {gold} 金"
+msgstr "修建粮仓 — 你自己的 {civil} 民用物资"
 
 msgid "card.order.granary_full"
-msgstr "修建粮仓 — 从国库支付 {gold} 金。王室存粮增加 {goods} 民用物资。"
+msgstr "在{manor}修建粮仓 — 用你自己的 {civil} 民用物资，工期 {days_as_days}。建成后那里的收成多 {pct}%，你自己的库里每月另进 {goods} 民用物资。"
 
 msgid "card.order.hurry"
 msgstr "加急{building_upper} — {gold} 金"
@@ -4596,9 +4596,6 @@ msgstr "这是从你自己的仓里出的，如今换成军用的物资，存在
 msgid "council.template.lesson_grain_ration.any.0.text"
 msgstr "配给能让存粮撑得更久，民心会降一些；开仓当时就能让人吃饱，可过冬的粮就少了。不管选哪样，秋收前都再看一眼存粮。"
 
-msgid "council.template.lesson_granary.any.0.text"
-msgstr "随粮仓来的物资已经入库，只有这一次。存粮要是还往下掉，就得买粮，或者改粮食政策。"
-
 msgid "council.template.lesson_guild_charter.any.0.text"
 msgstr "有了特许状，行会就肯教手艺，王国的学问每个月都会长一点。这要按年头看，别拿这一个月来断。"
 
@@ -4724,6 +4721,9 @@ msgstr "法令已盖印，信使奔赴每一个须遵行的地方。"
 
 msgid "council.template.outcome_levy_raise.any.0.text"
 msgstr "军士们在每一块草地上操练常备军。"
+
+msgid "council.template.outcome_manor_build.any.0.text"
+msgstr "工匠动身去庄园了，你自己的车队跟在后面，送去木料和石料。"
 
 msgid "council.template.outcome_realm_learn.any.0.text"
 msgstr "文书院封好了命令，第一笔金当天就拨了出去。"
@@ -4873,7 +4873,7 @@ msgid "council.template.promise_kept.any.0.text"
 msgstr "你信守了诺言。宫廷看在眼里。"
 
 msgid "council.template.reply_build_granary.any.0.text"
-msgstr "建粮仓吧。能添一点是一点。"
+msgstr "建粮仓吧。收上来的，就该留得住。"
 
 msgid "council.template.reply_build_road.any.0.text"
 msgstr "修路吧。贸易必须流通。"
@@ -23001,7 +23001,7 @@ msgid "order.refused.bad_pool"
 msgstr "pool 必须为 strategic|civil"
 
 msgid "order.refused.bad_project"
-msgstr "project 必须为 granary|road"
+msgstr "project 必须为 road"
 
 msgid "order.refused.bad_reward_mode"
 msgstr "mode 必须为 gold（第 1 阶段）"
@@ -23413,6 +23413,12 @@ msgstr "没有这个王国"
 
 msgid "order.refused.no_manor"
 msgstr "没有这座庄园：{name}"
+
+msgid "order.refused.no_site_in"
+msgstr "你在{province}没有庄园能建{building}：要在你控制的省里，是产粮的地，有空位，而且还没有{building}"
+
+msgid "order.refused.no_site"
+msgstr "你现在没有庄园能建{building}：要在你控制的省里，是产粮的地，有空位，而且还没有{building}"
 
 msgid "order.refused.no_realm_market"
 msgstr "王国没有编号为 {market_id} 的市场"
@@ -24229,6 +24235,12 @@ msgstr "存粮能撑过冬天；村庄会有怨言。"
 
 msgid "order.tradeoff.granary_once"
 msgstr "粮仓落成时带来 {goods} 民用物资，只此一次，往后不再添。"
+
+msgid "order.tradeoff.granary_harvest"
+msgstr "可以建在{manor}，工期 {days_as_days}。建成后那里的收成多 {pct}%，你自己的库里每月另进 {goods} 民用物资。要是赶在今年秋收前建成，王室存粮还能多收 {harvest}。"
+
+msgid "order.tradeoff.granary_works"
+msgstr "可以建在{manor}，工期 {days_as_days}。建成后那里的收成多 {pct}%，你自己的库里每月另进 {goods} 民用物资。"
 
 msgid "order.tradeoff.harsh_justice"
 msgstr "以恐惧换秩序；代价是民心。"

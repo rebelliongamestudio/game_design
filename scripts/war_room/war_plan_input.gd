@@ -769,8 +769,8 @@ func redraw_live() -> void:
 		_hud.clear_live()
 		return
 	var hr := _repo.bal("war_plan_handle_px")
-	_hud.show_live(ink, look, handles, _repo.war_palette["chalk"], hr, facing, _repo.bal("war_plan_facing_px"))
-	_hud.show_road(runs, _repo.war_palette["supply_route"], _repo.bal("war_supply_route_px"), _repo.bal("war_supply_route_dash_px"),
+	_hud.show_live(ink, look, handles, LookTables.all().war_palette["chalk"], hr, facing, _repo.bal("war_plan_facing_px"))
+	_hud.show_road(runs, LookTables.all().war_palette["supply_route"], _repo.bal("war_supply_route_px"), _repo.bal("war_supply_route_dash_px"),
 			exit_mark, int(_repo.bal("war_supply_exit_font_px")), int(_repo.bal("war_supply_exit_halo_px")),
 			_repo.bal("war_supply_exit_halo_alpha"))
 

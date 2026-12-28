@@ -45,7 +45,7 @@ func before_all() -> void:
 
 
 func _art(arm: String) -> FigureArt:
-	return SuiteData.repo().army_art[arm]
+	return LookTables.all().army_art[arm]
 
 
 func test_reach_is_measured_off_the_installed_clips() -> void:

@@ -60,7 +60,7 @@ static func context(pack_id: String, with_terrain: bool = false) -> Map3DContext
 	var ctx := Map3DContext.new(r, meta, world)
 	var blank := GameState.new()
 	ctx.game.state_fn = func() -> GameState: return blank
-	ctx.qual.row = Map3DQuality.row(r, "high")
+	ctx.qual.row = Map3DQuality.row("high")
 	ctx.cam.target = ctx.bounds.get_center()
 	ctx.cam.distance = r.bal("map3d_bench_mid_m")
 	return ctx

@@ -152,7 +152,7 @@ func __stand_marks() -> void:
 		var group := repo.burgs[code].group
 		if not kinds.has(group):
 			var kind := SettlementKind.new()
-			kind.dot = repo.map3d_settlements[group]
+			kind.dot = Map3DTables.all().settlements[group]
 			kinds[group] = kind
 			__kinds.append(kind)
 		var mark := SettlementMark.new()
