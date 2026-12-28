@@ -2684,7 +2684,7 @@ func _stage_battle_encounter() -> void:
 ## rest of the first number; its foe has the second.
 func __set_men(st: GameState, own: String) -> void:
 	var data := session.kernel.data
-	var fight := Battle.of(st, own)
+	var fight := Battle.edit_of(st, Battle.of(st, own).id)
 	var foe := String(fight.side("def" if own in fight.att.units else "att").units[0])
 	var left := int(_battle_men[0])
 	for code: String in st.regiments:
@@ -2696,6 +2696,11 @@ func __set_men(st: GameState, own: String) -> void:
 		left -= 1
 	Drawn.set_arm(data, st, own, "infantry", left)
 	Drawn.set_arm(data, st, foe, "infantry", int(_battle_men[1]))
+	fight.book.personnel_entries.clear()   # the result counts who came to the battle from these
+	fight.book.unit_entries.clear()
+	for side: String in Battle.SIDES:
+		for code: String in fight.side(side).units:
+			BattleReport.enroll(st, fight, code, side)
 
 
 ## The next real click or move in the tactics window (--tactic, --tactic-point, --tactic-go), or the parley
