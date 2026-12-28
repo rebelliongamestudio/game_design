@@ -357,7 +357,9 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			var host_news := MissiveWriter.host_news(data, state, day_ai)
 			if host_news != null:
 				MissiveLog.add(data, state, host_news)
-			var fights: Array = day_battles + SiegeSystem.news(day_siege) + RaidSystem.news(day_raid)
+			CapitalLetters.route(data, state, day_siege)
+			var sieges := SiegeSystem.news(day_siege).filter(func(e: Dictionary) -> bool: return not CapitalLetters.tells(data, e))
+			var fights: Array = day_battles + sieges + RaidSystem.news(day_raid)
 			BattleLetters.route(data, state, fights)
 			SiegeLetters.route(data, state, day_siege)
 			ArmyLetters.file(data, state, day_supply + day_conduct)
