@@ -61,3 +61,14 @@ func test_a_revolt_begins_in_the_month_asked_for_and_the_captain_goes_for_its_se
 	assert_gt(int((reign["orders"] as Dictionary).get("ARMY_TASK", {}).get("given", 0)), 0, "he sends his men to the town they muster at")
 	player.rising = 0
 	assert_eq(player.play("captain", SEED, MONTHS)["revolt"], {}, "nobody rises where it is not asked for")
+
+
+func test_a_king_answers_by_another_policy_when_told_and_the_reign_says_so() -> void:
+	var player := KingPlay.new(SuiteData.loaded())
+	var own := player.play("captain", SEED, 2)
+	player.policy = "cheapest"
+	var other := player.play("captain", SEED, 2)
+	assert_eq(other["error"], "")
+	assert_eq([own["policy"], other["policy"]], ["", "cheapest"])
+	assert_ne(other["events"], own["events"], "he answers otherwise")
+	assert_gt(int((other["orders"] as Dictionary).get("ARMY_RECRUIT", {}).get("given", 0)), 0, "and rules as before")

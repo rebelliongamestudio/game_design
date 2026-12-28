@@ -100,6 +100,9 @@ var player: Policies
 var without: Array[String] = []
 ## The only orders he gives ([] for all of his).
 var only: Array[String] = []
+## The policy he answers the events by in place of his own (ANSWERS), "" for his own: the captain answers the Duke's
+## petition so harshly that nobody rises, and with "cheapest" he fights the revolt that the quiet king has.
+var policy := ""
 ## The reign's nudge, 0 for none. The day the main host first stands in its camp, each of its columns is moved by up
 ## to NUDGE_M, by a throw of this number: that early, as a king may come to blows with it before it sets out. It is no
 ## order of the king's and changes no rule: the war takes another course by it, so several nudges of one seed show how
@@ -160,7 +163,7 @@ func play(king: String, seed_value: int, months: int) -> Dictionary:
 		player.run(&"keep_council_phase", [CouncilPhase.GUIDED])
 	player.run(&"next_tick")   # the opening month, as GameRoot opens it
 	__random = RandomOrders.new(repo, seed_value * 7919)
-	var out := {"king": king, "seed": seed_value, "months": months, "without": without, "only": only, "nudge": nudge, "rising": rising, "learn": learn, "start": __figures(),
+	var out := {"king": king, "seed": seed_value, "months": months, "without": without, "only": only, "policy": policy, "nudge": nudge, "rising": rising, "learn": learn, "start": __figures(),
 		"month": [], "year": {}, "gold": {}}
 	out["error"] = __reign(king, months, out)
 	out.merge({"nudged_on": __nudged_on, "orders": __orders, "battles": __tally(), "fights": __fights, "men_lost": __men_lost, "war": __war, "turns": __turns, "events": __events,
@@ -358,7 +361,7 @@ func __answer(king: String) -> void:
 		if king == "random":
 			choice = (__random.of(event.choices) as PendingEvent.Choice).choice_id
 		else:
-			choice = player.pick_of(ANSWERS[king], player.rows_of(event.event_id, event.choices), 0).choice_id
+			choice = player.pick_of(ANSWERS[king] if policy == "" else policy, player.rows_of(event.event_id, event.choices), 0).choice_id
 		if __fork_months > 0 and event.choices.size() > 1 and __state().tick >= __fork_from and __state().tick <= __fork_to:
 			__fork(king, choice)
 		if event.event_id in ["c0_12", "c0_12p"]:
