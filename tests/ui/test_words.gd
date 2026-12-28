@@ -337,7 +337,6 @@ static func _slots(slot: RegEx, forms: Array) -> Array:
 const CODE_PARAMS := {
 	"ui.menu.caption_when|season": "the season's code, capitalised by {Season}",
 	"ui.recruit.reinforce|regiment": "the regiment's code, shown by its name",
-	"ui.dashboard.account|season": "the season's code, worded and capitalised by {Season}",
 	"ui.war.deploy.supplied_from|town": "the supply town's code",
 	"ui.news.build_milestone|building": "the work's building code",
 	"ui.news.build_milestone|manor": "the manor's cell",
@@ -372,6 +371,7 @@ const CODE_PARAMS := {
 	"ui.learning.foot.takes|dev_axis": "the code of the axis whose score falls",
 	"ui.map.yield.produce|good": "the good's code",
 	"ui.map.yield.eats|good": "the good's code",
+	"ui.shell.report_in|month": "the month's place in its season, from the report's title, worded by its days",
 	"ui.shell.report_in|season": "the season's code, from the report's title",
 }
 
@@ -642,8 +642,8 @@ func test_states_axes_months_and_law_values_are_words() -> void:
 	assert_true(r.call("war.folio.line", {"line_state": SupplyLines.RIDING, "town": "", "km": 9}).begins_with("on the way from"))
 	assert_eq(r.call("opinion.reason.decreed_development", {"law": "patronage", "stance": "favours", "dev_axis": "renaissance"}),
 		"decreed patronage (favours development towards the Renaissance)")
-	assert_eq(r.call("order.refused.law_cooldown", {"law_label": "ransom", "tick": 2}),
-		"Ransom was changed too lately: not again before Spring II, Year 1")
+	assert_eq(r.call("order.refused.law_cooldown", {"law_label": "ransom", "date": Calendar.date(2, 1)}),
+		"Ransom was changed too lately: not again before Spring 31, Year 1")
 	assert_eq(r.call("order.refused.law_unchanged", {"law_label": "ransom", "value_word_lower": "ransom"}), "Ransom is already set to: ransom")
 	TranslationServer.set_locale("zh")
 	assert_eq(Words.law_phrase(repo, "quarter", "give"), "饶降：饶恕")

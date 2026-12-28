@@ -79,7 +79,7 @@ func __place_of(req: ActionRequest) -> String:
 			if MapCards.province_card(data, state, String(req.params.get("province", __home()))).actions.any(same):
 				return "the province's card"
 		RealmOrders.DRILL:
-			return "the army's menu" if same.call(RealmOrders.drill(data)) else ""
+			return "the army's menu" if same.call(RealmOrders.drill(data, state)) else ""
 		RealmOrders.WHISPERS:
 			return "the Spymaster's page" if same.call(RealmOrders.whispers()) else ""
 		CouncilSeats.RECRUIT:
@@ -149,15 +149,17 @@ func test_the_army_is_drilled_from_a_regiments_menu() -> void:
 	var menu := __army_menu()
 	menu.open_for(__crowns_regiment(), Vector2.ZERO)
 	var at := menu.get_item_index(ArmyOrderMenu.DRILL)
-	assert_eq(menu.get_item_text(at), "Drill the whole army · 40 gold, 20 strategic goods")
+	var price := ArmyTraining.price(__data(), __state())
+	assert_eq(menu.get_item_text(at), "Drill the whole army · %s gold, 20 strategic goods" % Msg.grouped(price))
 	assert_false(menu.is_item_disabled(at))
-	assert_eq(menu.get_item_tooltip(at), "Every regiment drills, not this one alone. The army's quality rises by 8 and unrest by 2.")
+	assert_eq(menu.get_item_tooltip(at), Words.text(__data(), __state(), RealmOrders.drill_hint(__data())))
+	var quality := ArmyTraining.quality(__data(), __state())
 	var before: Dictionary = __state().metrics.duplicate()
 	menu.id_pressed.emit(ArmyOrderMenu.DRILL)
 	await wait_process_frames(2)
-	assert_eq(__state().metrics["treasury"], before["treasury"] - 40.0, "it takes the gold it names")
+	assert_eq(__state().metrics["treasury"], before["treasury"] - float(price), "it takes the gold it names")
 	assert_eq(__state().metrics["strategic"], before["strategic"] - 20.0)
-	assert_eq(__state().metrics["army_quality"], before["army_quality"] + 8.0)
+	assert_almost_eq(ArmyTraining.quality(__data(), __state()), quality + __data().bal("drill_training"), 0.001)
 	assert_eq(__state().metrics["unrest"], before["unrest"] + 2.0)
 	assert_eq(__news.size(), 1, "and the news bar says so")
 	menu.open_for(__crowns_regiment(), Vector2.ZERO)
@@ -330,6 +332,6 @@ func test_the_places_speak_chinese() -> void:
 	TranslationServer.set_locale("zh")
 	var menu := __army_menu()
 	menu.open_for(__crowns_regiment(), Vector2.ZERO)
-	assert_eq(menu.get_item_text(menu.get_item_index(ArmyOrderMenu.DRILL)), "操练全军 · 40金，20 战略物资")
+	assert_eq(menu.get_item_text(menu.get_item_index(ArmyOrderMenu.DRILL)), "操练全军 · %s金，20 战略物资" % Msg.grouped(ArmyTraining.price(__data(), __state())))
 	var seal := __seal()
 	assert_string_contains(seal._get_tooltip(seal.mini_centres()[seal.council_ids().size()]), "空着")

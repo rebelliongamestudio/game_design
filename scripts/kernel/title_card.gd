@@ -8,7 +8,8 @@ var requires := ""   ## TriggerDsl
 var to_tick := 0     ## the last month it may still come, 0 for no end
 var title := ""
 var line := ""
-var picture := ""    ## a file under assets/2D/; a card with none is not shown
+var picture := ""    ## a file under assets/2D/; a card with none is not shown, unless it ends the reign
+var ends := false    ## the reign is over with it: nobody goes on from it
 
 
 static func of(row: CsvLine) -> TitleCard:
@@ -20,6 +21,7 @@ static func of(row: CsvLine) -> TitleCard:
 	out.title = row.text("title")
 	out.line = row.text("line")
 	out.picture = row.text("picture")
+	out.ends = row.yes("ends")
 	return out
 
 

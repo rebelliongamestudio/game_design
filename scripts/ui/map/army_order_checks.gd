@@ -66,6 +66,23 @@ static func who_goes(session: Session, drafting: bool, codes: Array) -> Dictiona
 	return {"going": going, "staying": staying}
 
 
+## The row that sends `codes` to `at`, {} for none: to besiege the town there where it is one of a realm we
+## are at war with. Greyed while the clock runs, and when none of them can take a march.
+static func march_here_row(session: Session, codes: Array, at: Vector2) -> Dictionary:
+	if codes.is_empty():
+		return {}
+	var data := session.kernel.data
+	var state := session.kernel.state
+	var going: Array = who_goes(session, false, codes)["going"]
+	var why := Msg.ok() if not going.is_empty() else refusal(session, false, "ARMY_MARCH", String(codes[0]))
+	var town := ArmyTerrain.town_at(data, at)
+	var siege := town != "" and ArmySieges.can_besiege(data, state, data.resolve_realm("player_realm"), town)
+	var said := {"n": maxi(going.size(), 1)}
+	return {"label": Words.say(data, state, "ui.map.army.besiege_here" if siege else "ui.map.army.march_here", said),
+		"hint": Words.say(data, state, "ui.map.army.besiege_here_hint" if siege else "ui.map.army.march_here_hint"),
+		"why": Words.text(data, state, why)}
+
+
 ## The confirm's lines on the units of the selection that stay (who_goes): the houses' own together,
 ## named while they are few, then each other one with its reason.
 static func staying_words(session: Session, staying: Dictionary[String, Dictionary]) -> String:
@@ -80,8 +97,20 @@ static func staying_words(session: Session, staying: Dictionary[String, Dictiona
 		lines.append(Words.say(data, state, "ui.map.army.stay_houses", {"regiments": MissiveWriter.names_of(of_houses)}))
 	for code in staying:
 		if not code in of_houses:
-			lines.append(Words.say(data, state, "ui.map.army.refused_one", {"regiment": code, "why": staying[code]}))
+			lines.append(Words.text(data, state, refused_one(code, staying[code])))
 	return "\n".join(lines)
+
+
+## What is said of `code`, one of several units, that an order was refused for `why`: the reason under the
+## unit's name, or alone where it names the unit itself.
+static func refused_one(code: String, why: Dictionary) -> Dictionary:
+	return why if __names(why, code) else Msg.make("ui.map.army.refused_one", {"regiment": code, "why": why})
+
+
+static func __names(said: Dictionary, code: String) -> bool:
+	var params: Dictionary = said.get("params", {})
+	return params.get("regiment") is String and params["regiment"] == code \
+		or params.values().any(func(one: Variant) -> bool: return Msg.is_message(one) and __names(one, code))
 
 
 ## The unit of `codes` that makes the least way in a day, "" for none: the days shown while a march of

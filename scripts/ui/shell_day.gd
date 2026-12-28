@@ -111,13 +111,13 @@ func __story_waits() -> bool:
 
 
 ## The clock held while the story's event waits, and let go as it was before; it stands after the scenes in
-## which a faction took up arms, for the king has a war to order.
+## which a faction took up arms, for the king has a war to order. Held for good once the crown is lost.
 func __hold_for_story() -> void:
 	var clock := host.session.clock
 	var kernel := host.session.kernel
 	if __story_waits() and FactionCourse.opens_war(kernel.data, PendingEvent.id_of(kernel.state.pending_event)):
 		__war_opened = true
-	if __story_waits() == clock.is_holding(STORY):
+	if (__story_waits() or FactionCourse.crown_is_lost(kernel.state)) == clock.is_holding(STORY):
 		return
 	if clock.is_holding(STORY):
 		clock.release(STORY)

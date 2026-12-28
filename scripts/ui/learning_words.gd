@@ -31,9 +31,9 @@ static func cost(rule: LearningRule) -> Dictionary:
 	return {"gold": Msg.grouped(rule.gold), "months": rule.days / Calendar.DAYS_PER_TICK}
 
 
-## The month in which what was `made` is done.
+## The day on which what was `made` is done.
 static func done_in(made: Learning) -> Dictionary:
-	return Calendar.month(Calendar.tick_of_day(made.ready_day()))
+	return Calendar.date_of_day(made.ready_day())
 
 
 static func __figures(repo: DataRepository, code: String) -> Dictionary:

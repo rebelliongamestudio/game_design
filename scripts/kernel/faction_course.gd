@@ -200,6 +200,12 @@ static func depose(repo: DataRepository, state: GameState, faction: String, reas
 	return true
 
 
+## Whether a faction has taken the crown: the reign is over. The king orders nothing any longer
+## (ActionSystem.validate), and no council follows (EventSystem).
+static func crown_is_lost(state: GameState) -> bool:
+	return state.factions.values().any(func(f: Faction) -> bool: return f.stage == DEPOSITION)
+
+
 ## Whether `event_id` is the scene in which a faction takes up arms.
 static func opens_war(repo: DataRepository, event_id: String) -> bool:
 	return repo.faction_beats.any(func(beat: FactionBeat) -> bool:

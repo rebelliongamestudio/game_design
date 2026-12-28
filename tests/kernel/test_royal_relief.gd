@@ -56,7 +56,7 @@ func test_the_realms_page_says_its_terms() -> void:
 		assert_string_contains(text, part)
 	sys.execute(first.request, s)
 	var again: OrderOffer = offer.call()
-	assert_string_contains(Words.text(data, s, again.error), Words.text(data, s, Calendar.month(s.tick + 12)))
+	assert_string_contains(Words.text(data, s, again.error), Words.text(data, s, Calendar.date(s.tick + 12, 1)))
 
 
 ## The Chaplain proposes it while the treasury stays over the Steward's line, and not beyond.

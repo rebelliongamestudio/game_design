@@ -30,14 +30,15 @@ func test_the_title_is_the_living_realm_layout() -> void:
 	assert_null(menu.find_child("LivingRealm", true, false), "no live map headless: the painted page")
 
 ## Continue the Chronicle (the same as Take the Throne):
-## with no save the title says so and stays; with one, the reign resumes and
+## with no save it cannot be pressed; with one, the reign resumes and
 ## the title's frame is laid on the court's table like a new reign's.
 func test_continue_without_a_save_stays_on_the_title() -> void:
-	var r := _root()
-	await wait_process_frames(2)
 	var path := session.save_path
 	session.save_path = "user://no_such_realm.json"
-	r.current_screen.row("LoadGame").pressed.emit()
+	var r := _root()
+	await wait_process_frames(2)
+	assert_true(r.current_screen.row("LoadGame").disabled, "nothing to go on with: it cannot be pressed")
+	r.current_screen.row("LoadGame").pressed.emit()   # a save lost since the title opened
 	await wait_process_frames(2)
 	session.save_path = path
 	assert_true(r.current_screen is MainMenu, "nothing to continue: the title stays")
@@ -56,6 +57,7 @@ func test_continue_the_chronicle_lays_the_map_on_the_table() -> void:
 	var img := Image.create(32, 18, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0.3, 0.5, 0.2))
 	session.landing_frame = ImageTexture.create_from_image(img)  # as the sweep would leave it
+	assert_false(r.current_screen.row("LoadGame").disabled, "there is a reign to go on with")
 	r.current_screen.row("LoadGame").pressed.emit()
 	await wait_process_frames(2)
 	assert_eq(r.state, GameShell.State.COURT, "the chronicle resumes at court")

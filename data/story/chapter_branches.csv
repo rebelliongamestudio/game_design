@@ -69,6 +69,10 @@ c0_br_lament,3,flag=gap_fed,c0_31f,0
 c0_br_lament,4,always,c0_31g,0
 c0_br_graveside,1,seat_filled=spymaster,c0_31q,1
 c0_br_graveside,2,always,,0
+war_01,1,flag=town_lost_again,,0
+war_01,2,flag=town_lost_once&!seat_filled=marshal,,0
+war_01,3,flag=town_lost_once,war_01b,0
+war_01,4,always,war_01,0
 war_br_foray,1,host_beaten=raider,war_02t,0
 war_br_foray,2,host_plunder=raider:50,war_02l,0
 war_br_foray,3,always,war_02e,0
