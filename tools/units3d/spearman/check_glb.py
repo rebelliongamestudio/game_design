@@ -6,7 +6,8 @@ Imports the file again and prints, as one JSON line after SPEARMAN_GLB: its bone
 keys; each loop's seam (how far its last key is from its first, the worst bone, in degrees and millimetres);
 where the skin's lowest point is over each clip (a standing man's soles are on the ground in every key; in the
 two walks a planted sole travels back at one speed, and what it drifts from that over a stance is the slide); and how far the
-spear and the pavise leave the fists (only the deaths let go). With EXPORT.json (what game_export.py wrote) it
+spear and the pavise leave the fists (only the deaths let go); and whether the shield hand can show on the
+pavise's painted face (`_behind_face`). With EXPORT.json (what game_export.py wrote) it
 also lists what differs from the export's own account of the clips. `problems` is empty for a file that may be
 installed.
 """
@@ -17,6 +18,8 @@ from pathlib import Path
 
 import bpy
 import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 LOOPS = ("MARCH", "GARRISON", "STANDBY", "DEFEND", "WALK", "TURTLE", "BRACE", "BRACE_L", "BRACE_R")
 WALKS = ("MARCH", "WALK")
@@ -28,6 +31,13 @@ GROUND_M = 0.002                             # how far the lowest skin of a stan
 SLIDE_M = 0.010                              # how far a planted sole may drift over one stance of a walk
 FEET = {".l": ("foot.l", "toes_01.l"), ".r": ("foot.r", "toes_01.r")}
 HANDS = {"cc_weapon.r": "hand.r", "cc_weapon.l": "hand.l"}
+PAVISE = "cc_weapon.l"
+NEAR_GRIP = 0.12                             # metres from the grip: the fist and the wrist
+# The map draws the inside of a triangle behind its surface (README, "The pavise's face"): by the depth pull
+# times the drawn size of a model metre times SAG, over twice the square of the camera's distance, where SAG
+# is the mean square distance from the point to the triangle's corners, each weighed by its share of the
+# point. 0.02 m2 is 1 mm at the closest zoom, and the fist is 8 mm and more behind the face.
+SAG_M2 = 0.02
 
 
 def _load(glb):
@@ -64,6 +74,27 @@ def _owned(body, bones):
                      if v.groups and names[max(v.groups, key=lambda e: e.weight).group] in bones])
 
 
+def _behind_face(co, tris, grip, back, near):
+    """How the body's vertices about the grip stand to the pavise's painted face, the outermost of its surfaces
+    away from the hand: how many stand in front of it, and the largest SAG of the face's triangles before them."""
+    tree = BVHTree.FromPolygons([Vector(v) for v in co], [tuple(t) for t in tris])
+    front, sag = 0, 0.0
+    for i in near:
+        at, tri = Vector(co[i]), None
+        while True:
+            hit = tree.ray_cast(at - back * 1e-5, -back, 2 * NEAR_GRIP)
+            if hit[0] is None:
+                break
+            at, tri = hit[0], tris[hit[2]]
+        if tri is None:
+            front += tree.ray_cast(Vector(co[i]) + back * 1e-5, back, 2 * NEAR_GRIP)[0] is not None
+            continue
+        corners = co[tri]
+        share = np.linalg.lstsq(np.vstack([corners.T, np.ones(3)]), np.append(np.array(at), 1.0), rcond=None)[0]
+        sag = max(sag, float(share @ ((corners - np.array(at)) ** 2).sum(1)))
+    return front, sag
+
+
 def _contacts(body, scn, f0, soles, n):
     """A walk's ground contacts off the skin: a sole is planted from one key to the next when it is on the
     ground at both; the deepest points of the first are followed to the second. The stride is the median
@@ -97,6 +128,9 @@ def check(glb, export=None):
     gear = _owned(body, tuple(HANDS))
     man = np.setdiff1d(np.arange(len(body.data.vertices)), gear)
     feet = {s: _owned(body, b) for s, b in FEET.items()}
+    shield = set(_owned(body, (PAVISE,)).tolist())
+    face = np.array([p.vertices[:] for p in body.data.polygons if set(p.vertices) <= shield])
+    assert face.shape[1] == 3, "the file's faces are triangles"
     out = {"bones": len(rig.data.bones), "tris": sum(len(p.vertices) - 2 for p in body.data.polygons),
            "gear_vertices": len(gear), "clips": {}, "problems": []}
     bad = out["problems"]
@@ -109,6 +143,7 @@ def check(glb, export=None):
         _set(rig, act)
         f0, f1 = map(int, act.frame_range)
         poses, low, soles, gap = [], [], {s: [] for s in feet}, {b: [] for b in HANDS}
+        through, sag = 0, 0.0
         for f in range(f0, f1 + 1):
             scn.frame_set(f)
             poses.append({b.name: b.matrix.copy() for b in rig.pose.bones})
@@ -119,8 +154,22 @@ def check(glb, export=None):
                 soles[s].append((float(co[idx, 2].min()), co[deep, :2].mean(0), deep))
             for sock, hand in HANDS.items():
                 gap[sock].append((poses[-1][hand].inverted() @ poses[-1][sock]).translation.copy())
+            if name not in LET_GO:
+                grip = (rig.matrix_world @ poses[-1][PAVISE]).translation      # the pavise's origin is its grip
+                board = co[sorted(shield)]
+                back = Vector(np.linalg.svd(board - board.mean(0))[2][2])      # across the boards
+                back *= 1.0 if (grip - Vector(board.mean(0))).dot(back) > 0 else -1.0   # the grip is behind them
+                near = man[np.linalg.norm(co[man] - np.array(grip), axis=1) < NEAR_GRIP]
+                front, here = _behind_face(co, face, grip, back, near)
+                through, sag = max(through, front), max(sag, here)
         row = {"keys": f1 - f0 + 1, "lowest_mm": [round(min(low) * 1000, 1), round(max(low) * 1000, 1)],
                "left_fists_m": {s: round(max((g - gap[s][0]).length for g in gap[s]), 3) for s in gap}}
+        if name not in LET_GO:
+            row["pavise"] = {"hand_vertices_in_front": through, "face_sag_m2": round(sag, 4)}
+            if through:
+                bad.append("%s: %d vertices of the hand stand in front of the pavise's face" % (name, through))
+            if sag > SAG_M2:
+                bad.append("%s: the pavise's face before the hand has a SAG of %.3f m2, over %.3f" % (name, sag, SAG_M2))
         if name in LOOPS:
             deg = max(math.degrees(poses[0][b].to_quaternion().rotation_difference(poses[-1][b].to_quaternion()).angle)
                       for b in poses[0])
