@@ -72,7 +72,7 @@ How a picture is made is in `assets/imagegen/README.md`. How a model is made and
 
 ### Zoom and scale
 
-- **Judge at the zoom the game is played at**, and name a zoom by the scale bar. A detail, a motion or a mark that only reads in a close-up does not exist for the player; check the nearest and the farthest zoom.
+- **Judge at the zoom the game is played at**, in real shots of the game, and name a zoom by the scale bar. A detail, a motion or a mark that only reads in a close-up does not exist for the player; check the nearest and the farthest zoom.
 - **At small sizes, silhouette and colour carry meaning, not detail.** One big legible sign beats many small ones. A figure's resting pose shows its kind's sign to the play camera (soldiers at rest hold their shields up, never edge-on at the side), and fine surface pattern such as mail is calmed until it reads as a material, not as speckle.
 - **What stands on the land shares one scale: twice life size.** Buildings, walls, trees, hedges and roads are the sizes of about 1450, doubled, so a church towers over its houses and an oak over a barn as they did. The ground's own pattern keeps that scale. Only the pieces and the rivers may be larger, for they must be found, and never so far that one reads as a different kind of thing.
 - **Sharp up close, clean from far, at any window size.**
