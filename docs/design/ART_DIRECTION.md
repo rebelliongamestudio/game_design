@@ -334,6 +334,12 @@ The aesthetic principles, distilled from past rulings. Each is a judgement about
   plump or idealised, and never haggard, scarred or ugly for grit. They are
   dressed by rank: the poor in coarse faded cloth, the great in good wool that
   is whole and well kept.
+- **In Acts II and III one light tells the scene.** It falls on the person or
+  the thing the scene is about; most of the picture stays in half-dark. The
+  people are caught in the middle of something, each with a different thought,
+  never lined up. The brush marks are a real painter's, laid on the finished
+  picture; no pass repaints the whole of it (`assets/imagegen/README.md`,
+  "Painted event art").
 - **Only the people the scene names are in it.** Nobody looks out at the
   player, and a wide scene keeps its figures small and far off.
 
