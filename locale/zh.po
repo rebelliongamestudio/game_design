@@ -16428,10 +16428,10 @@ msgid "data.ledger_link.kin.verb_other"
 msgstr "是{other}的亲属"
 
 msgid "data.ledger_link.liege.verb"
-msgstr "宗主"
+msgstr "宣誓效忠"
 
 msgid "data.ledger_link.liege.verb_other"
-msgstr "是{other}的宗主"
+msgstr "效忠于{other}"
 
 msgid "data.ledger_link.marriage.verb"
 msgstr "配偶"
@@ -16464,10 +16464,10 @@ msgid "data.ledger_link.pays_dues.verb_other"
 msgstr "以{other}向王室缴税"
 
 msgid "data.ledger_link.puppet.verb"
-msgstr "傀儡"
+msgstr "在幕后操纵"
 
 msgid "data.ledger_link.puppet.verb_other"
-msgstr "是{other}的傀儡"
+msgstr "在幕后操纵{other}"
 
 msgid "data.ledger_link.rations.verb"
 msgstr "供养"
