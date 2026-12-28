@@ -266,6 +266,7 @@ func _land_on_table() -> void:
 func _process(delta: float) -> void:
 	day.refresh_king_map()
 	day.bring_story()
+	battles.bring_decision()
 	if day.time_may_run():
 		session.clock.step(delta, reports.none_waiting, day.on_day_ended)
 

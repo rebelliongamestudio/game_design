@@ -66,7 +66,7 @@ func open(repo: DataRepository, state: GameState, decision: DecisionView) -> voi
 	%OwnForces.text = "\n".join(own)
 	%EnemyForces.text = "\n".join(enemy)
 	var field := BattlePresentation.snapshot(repo, state, repo.resolve_realm("player_realm")).field_of(battle.id)
-	show_decision(decision, Words.text(repo, state, MapManors.field_label(repo, state, battle.town, battle.at())),
+	show_decision(decision, Words.text(repo, state, BattleStruggle.name_of(repo, state, battle)),
 		field.agreements if field != null else "")
 
 func center_on(map_rect: Rect2) -> void:

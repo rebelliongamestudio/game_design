@@ -30,6 +30,8 @@ var __reviewed := ""
 var __looked_at := ""
 ## The battle whose orders stand open: -1 none. A decision covers them until it is answered.
 var __ordering := -1
+## Whether a battle's question waits for what the player is reading (__is_reading).
+var __put_off := false
 
 
 func _init(shell: GameShell) -> void:
@@ -162,6 +164,10 @@ func __end_review() -> void:
 func show_decision(pending: Dictionary) -> void:
 	if host.state == GameShell.State.MENU or encounter == null or host.session.kernel.state == null:
 		return
+	__put_off = __is_reading()
+	if __put_off:
+		encounter.hide()
+		return
 	# the session hands the raw pending decision; each window words what it shows
 	var decision := BattlePresentation.decision(host.session.kernel.data, host.session.kernel.state, pending)
 	var view := __battle_view()
@@ -188,6 +194,24 @@ func show_decision(pending: Dictionary) -> void:
 		encounter.open(host.session.kernel.data, host.session.kernel.state, decision)
 		__fit_encounter()
 	host.raise_overlays()
+
+
+## Each frame: a battle's question that waited for the player opens once he has closed what he was reading.
+## The clock is held for it all the while.
+func bring_decision() -> void:
+	if __put_off and not __is_reading():
+		__put_off = false
+		refresh_encounter()
+
+
+## Whether the player still has before him something to answer or to read: a scene of the talk with its
+## outcome, a card of the chapter, or a report.
+func __is_reading() -> bool:
+	var stage := host.current_screen as ConversationScene
+	if stage != null and stage.authored_scene_on() and not stage.is_put_off():
+		return true
+	return host.cards.stands() or [report_panel, host.report_popup()].any(
+		func(o: Control) -> bool: return o != null and o.visible)
 
 
 func __battle_view() -> BattleView:

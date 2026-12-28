@@ -766,6 +766,10 @@ msgstr[1] "{n} people: opinion {delta_signed} each"
 msgid "battle.moved.prestige"
 msgstr "{character}: prestige {delta_signed}"
 
+#. A battle's name when its struggle had one or more at the same place before it; stands after "Battle at", "The storm of", "Field report:".
+msgid "battle.name.again"
+msgstr "{place}, no. {nth}"
+
 msgid "battle.outcome.attacker_checked"
 msgstr "attacker checked"
 

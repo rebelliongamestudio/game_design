@@ -109,7 +109,7 @@ func __word() -> void:
 	var d := session.kernel.data
 	var s := session.kernel.state
 	var battle := Battle.by_id(s, __view.battle_id)
-	%Title.text = Words.say(d, s, "ui.battle.tactics.title", {"place": MapManors.field_label(d, s, battle.town, battle.at())})
+	%Title.text = Words.say(d, s, "ui.battle.tactics.title", {"place": BattleStruggle.name_of(d, s, battle)})
 	var hint := __view.hint
 	%Hint.visible = hint != null
 	if hint != null:

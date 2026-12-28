@@ -730,6 +730,9 @@ msgstr[0] "{n} 人好感各 {delta_signed}"
 msgid "battle.moved.prestige"
 msgstr "{character}威望 {delta_signed}"
 
+msgid "battle.name.again"
+msgstr "{place}（第{nth}次）"
+
 msgid "battle.outcome.attacker_checked"
 msgstr "攻方受阻"
 
