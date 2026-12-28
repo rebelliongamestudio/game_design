@@ -4413,13 +4413,13 @@ msgid "council.template.law_minds_centralism_less.any.0.text"
 msgstr "领主们读了这一道，会数一数自己手里还剩什么，陛下。换了我也会数。"
 
 msgid "council.template.law_minds_centralism_more.any.0.text"
-msgstr "印在您手里，陛下。我只说一句：这一道给出去的，比留下的多。"
+msgstr "印在你手里，陛下。我只说一句：这一道给出去的，比留下的多。"
 
 msgid "council.template.law_minds_dev_chivalry.any.0.text"
 msgstr "旗帜和誓言看着是好看，陛下。换了我，会把这一天花在更长久的事上。"
 
 msgid "council.template.law_minds_dev_renaissance.any.0.text"
-msgstr "您把指望放在书本和作坊上，陛下。我倒想问，它们哪一样守得住城门。"
+msgstr "你把指望放在书本和作坊上，陛下。我倒想问，它们哪一样守得住城门。"
 
 msgid "council.template.law_minds_expansionism_less.any.0.text"
 msgstr "手伸得越远，陛下，中间就越单薄。"
@@ -4428,19 +4428,19 @@ msgid "council.template.law_minds_expansionism_more.any.0.text"
 msgstr "这一道把我们拴在家里了，陛下。邻国听了会高兴的。"
 
 msgid "council.template.law_minds_militarism_less.any.0.text"
-msgstr "您在添置刀兵，陛下，总得有人供养。我还没听说是谁。"
+msgstr "你在添置刀兵，陛下，总得有人供养。我还没听说是谁。"
 
 msgid "council.template.law_minds_militarism_more.any.0.text"
 msgstr "这些我宁可换成长矛，陛下。请记得我说过。"
 
 msgid "council.template.law_minds_orthodoxy_less.any.0.text"
-msgstr "今天祭坛从您这里得了不少，陛下。这桌上其他人还等着呢。"
+msgstr "今天祭坛从你这里得了不少，陛下。这桌上其他人还等着呢。"
 
 msgid "council.template.law_minds_orthodoxy_more.any.0.text"
-msgstr "信使还没走远，教会就会听说，陛下。我真希望您先问过他们。"
+msgstr "信使还没走远，教会就会听说，陛下。我真希望你先问过他们。"
 
 msgid "council.template.law_minds_tax_incidence_less.any.0.text"
-msgstr "下次您召唤，领主们会来得慢一些，陛下。原因就在这里。"
+msgstr "下次你召唤，领主们会来得慢一些，陛下。原因就在这里。"
 
 msgid "council.template.law_minds_tax_incidence_more.any.0.text"
 msgstr "这笔账最后还是落到村子里，陛下。换了我，会到别处去找。"
