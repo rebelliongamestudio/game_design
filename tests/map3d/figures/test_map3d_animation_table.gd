@@ -75,3 +75,39 @@ func test_a_row_for_the_arm_wins_over_all() -> void:
 	assert_eq(Map3DAnimator.row_of(rows, "x", "infantry").action, "A")
 	assert_eq(Map3DAnimator.row_of(rows, "x").action, "A")
 	assert_eq(Map3DAnimator.pick(rows, ["nothing"]).action, "", "no situation with a row: nothing")
+
+
+## A figure whose guard in a fight is not the clip it stands a garrison in has its own rows: the spearman
+## holds a block, stands between his thrusts and takes a duel's turns with his spear levelled (his STANDBY),
+## and under a garrison order he stands at ease (his GARRISON). Every other figure plays the `all` rows.
+func test_the_spearmans_guard_in_a_fight_is_his_levelled_spear() -> void:
+	var rows := Map3DTables.all().animation
+	var fight := [Map3DSituations.DUEL_GUARD, Map3DSituations.CHAIN_GUARD, Map3DSituations.FIGURE_RELEASED,
+		Map3DSituations.FIGURE_HALTED, Map3DSituations.TURN_SETTLED, Map3DSituations.BATTLE_PREFIX + "garrison"]
+	for situation: String in fight:
+		assert_eq(Map3DAnimator.row_of(rows, situation, "spearman").action, "STANDBY", "the spearman's " + situation)
+		assert_eq(Map3DAnimator.row_of(rows, situation, "infantry").action, "GARRISON", "the infantry's " + situation)
+		assert_eq(Map3DAnimator.row_of(rows, situation, "spearman").blend_s, Map3DAnimator.row_of(rows, situation).blend_s,
+			situation + " blends as every figure's")
+	var pick := func(order: String, battle: String) -> String:
+		return Map3DAnimator.pick(rows, Map3DSituations.regiment(false, order, "", battle), "spearman").action
+	assert_eq(pick.call(ArmySystem.ORDER_GARRISON, ""), "GARRISON", "in a town he stands at ease")
+	assert_eq(pick.call(ArmySystem.ORDER_STANDBY, "GARRISON"), "STANDBY", "a battle block of spearmen stands with spears levelled")
+	var tune := Map3DClipTune.of(repo)
+	assert_eq(tune.action(Map3DSituations.DUEL_GUARD, "spearman"), "STANDBY")
+	assert_eq(tune.action(Map3DSituations.DUEL_GUARD, "infantry"), "GARRISON")
+	assert_eq(tune.action(Map3DSituations.DUEL_GUARD), "GARRISON", "no figure named: every figure's row")
+	var piece := Map3DPiece.new()
+	piece.build = Map3DPieceBuild.new()
+	piece.build.model = "spearman"
+	piece.build.chains = {"ATTACK": ["ATTACK", "ATTACK_2"]}
+	assert_eq(tune.chain(piece, "ATTACK").guard, "STANDBY", "between the thrusts of a chain")
+	piece.build.model = "infantry"
+	assert_eq(tune.chain(piece, "ATTACK").guard, "GARRISON")
+	var root := (load("res://scenes/models/units/spearman.tscn") as PackedScene).instantiate() as Node3D
+	add_child_autofree(root)
+	var anim := Map3DUnits.find_anim(root)
+	Map3DDuelPace.guard(anim, tune, "spearman")
+	assert_eq(String(anim.current_animation), Map3DAnimator.clip_named(anim, "STANDBY"), "a duellist of his stands levelled")
+	Map3DDuelPace.guard(anim, tune, "infantry")
+	assert_eq(String(anim.current_animation), Map3DAnimator.clip_named(anim, "GARRISON"), "as another figure he would stand his GARRISON")
