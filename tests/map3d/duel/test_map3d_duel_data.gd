@@ -91,10 +91,17 @@ func test_every_arm_that_can_be_struck_shows_it() -> void:
 ## A block is taken on planted feet: the map never moves the man, so in every BLOCK clip of the shield
 ## arms neither foot travels over the ground by a hundredth of his height, summed from the first frame
 ## to the last, and both stand where the guard has them, or the blend out of and into it would slide them.
-## The spearman and the halberdier are not held to it: their blocks start on their levelled guard (STANDBY), 0.42 m from the
-## footprints of their GARRISON, and step.
+## The guard is the clip the figure's own duel_guard row names (the spearman's is his levelled STANDBY,
+## and the halberdier's, whose clips are the same).
+## The spearman's blocks are authored with a step: they start on the guard's footprints, the feet between
+## are his clip's own, and they end within a twentieth of his height of where they began (8 cm at the worst
+## foot, which the blend back into the guard slides).
+const STEPS_IN_A_BLOCK := ["spearman", "halberdier"]
+const STEP_ENDS_WITHIN := 0.05
+
+
 func test_a_blocking_man_stands_on_the_guards_footprints() -> void:
-	for arm: String in ["infantry", "heavy_infantry", "axemen", "militia"]:
+	for arm: String in ["infantry", "heavy_infantry", "axemen", "militia", "spearman", "halberdier"]:
 		var root := (load("res://scenes/models/units/%s.tscn" % arm) as PackedScene).instantiate() as Node3D
 		add_child_autofree(root)
 		var anim := Map3DUnits.find_anim(root)
@@ -106,7 +113,7 @@ func test_a_blocking_man_stands_on_the_guards_footprints() -> void:
 			anim.play(clip)
 			anim.seek(t, true)
 			return feet.map(func(bone: int) -> Vector3: return bones.get_bone_global_pose(bone).origin * Vector3(1, 0, 1))
-		var guard: Array = at.call("GARRISON", 0.0)
+		var guard: Array = at.call(Map3DAnimator.row_of(Map3DTables.all().animation, Map3DSituations.DUEL_GUARD, arm).action, 0.0)
 		for clip: String in LookTables.all().army_art[arm].duel.get("BLOCK", []):
 			var length := anim.get_animation(clip).length
 			var last: Array = at.call(clip, 0.0)
@@ -118,7 +125,11 @@ func test_a_blocking_man_stands_on_the_guards_footprints() -> void:
 				for k in feet.size():
 					slid[k] += (now[k] as Vector3).distance_to(last[k]) / tall
 				last = now
-			assert_lt(float(slid.max()), 0.01, "%s %s slides a foot %.3f of his height" % [arm, clip, slid.max()])
+			if arm in STEPS_IN_A_BLOCK:
+				for k in feet.size():
+					assert_lt((last[k] as Vector3).distance_to(guard[k]) / tall, STEP_ENDS_WITHIN, "%s %s ends by the guard's footprints" % [arm, clip])
+			else:
+				assert_lt(float(slid.max()), 0.01, "%s %s slides a foot %.3f of his height" % [arm, clip, slid.max()])
 
 
 ## A foot soldier's fall ends on the ground, on its very last frame too: the body lies there until it fades.

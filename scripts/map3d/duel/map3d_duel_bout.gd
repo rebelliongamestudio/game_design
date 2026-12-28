@@ -122,8 +122,8 @@ static func advance(p: Pair, key: String, delta: float, running: bool, tune: Map
 			Map3DDuelPace.start(turn.target.anim, turn.reply, t - turn.timing.reply_at)
 		if not turn.guarded and t >= turn.timing.end:
 			turn.guarded = true
-			for anim: AnimationPlayer in anims:
-				Map3DDuelPace.guard(anim, tune.clips)
+			for f: Map3DDuellist in p.figs:
+				Map3DDuelPace.guard(f.anim, tune.clips, f.piece.build.model)
 		if t < turn.total:
 			break
 		p.t = t - turn.total
