@@ -66,6 +66,9 @@ static func supply_dispatch(repo: DataRepository, state: GameState, events: Arra
 			"town_dry":
 				words["from"] = SupplyLines.fed_from_words(repo, "" if bool(e.get("realm", false)) else String(e.get("depot", "")))
 				text = Msg.make("letter.supply.town_dry", words)
+			"order_void":
+				words["town_from"] = String(e["from"])
+				text = Msg.make("letter.supply.order_void", words)
 			_:   # opened, restored, cancelled, order_lost
 				text = Msg.make("letter.supply." + String(e["type"]), words)
 		facts.append(Missive.Said.new("supply_%d" % i, fact, text))

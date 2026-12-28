@@ -1124,9 +1124,9 @@ func __send_supply_point(state: GameState, effects: Array[Effect], code: String,
 		Msg.make("outcome.carry.to_town_warrant", {"town": town}))
 	if sent.obeyed == null:
 		SupplyLines.order_set(state, code, town, rate, sent.order_id)
-	elif not sent.obeyed.set_out.is_empty():
+	elif sent.obeyed.type == Delivery.DELIVERED and not sent.obeyed.supply.is_empty():
 		effects.append(Effect.Note.new("army", Msg.make("outcome.supply.wagons_leave",
-			{"regiment": code, "town": town, "days": int(sent.obeyed.set_out["days"])})))
+			{"regiment": code, "town": town, "days": int(sent.obeyed.supply["days"])})))
 
 
 ## SUPPLY_TOWN_CHANGE: each regiment gets the supply point it would get by an order of its own, a warrant and a

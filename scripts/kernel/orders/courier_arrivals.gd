@@ -98,8 +98,8 @@ static func ride_ahead(repo: DataRepository, state: GameState, c: Courier) -> Ah
 ## all of them, and one with what the others answer who had the same order that
 ## day (OrderLetters.file); a supply order riding to its town files none
 ## (the supply dispatch tells of it). His event is "delivered" when any order
-## was; a supply point that set its wagons rolling adds `supply` (SupplyLines'
-## set_out events, the day's dispatch). When none could be obeyed any more it adds `why`, the
+## was; a supply point adds what came of it as `supply` (SupplyLines.deliver, for
+## the day's dispatch). When none could be obeyed any more it adds `why`, the
 ## last one's reason ("" where nothing says it).
 static func deliver(repo: DataRepository, state: GameState, c: Courier) -> Dictionary:
 	if c.is_king_report():
@@ -116,19 +116,19 @@ static func deliver(repo: DataRepository, state: GameState, c: Courier) -> Dicti
 	var asked := OrderLetters.asked_of(repo, state, c)
 	var type := Delivery.STALE
 	var delivered := false
-	var rolling: Array = []
+	var supplies: Array = []
 	for order in c.orders:
 		var done := deliver_one(repo, state, c, order)
 		type = done.type
 		delivered = delivered or type == Delivery.DELIVERED
 		said.append(done.said)
-		if not done.set_out.is_empty():
-			rolling.append(done.set_out)
+		if not done.supply.is_empty():
+			supplies.append(done.supply)
 	var ev := CourierSystem.event_of(Delivery.DELIVERED if delivered else type, c)
 	if ev["type"] == Delivery.LAPSED:
 		ev["why"] = said.back()
-	if not rolling.is_empty():
-		ev["supply"] = rolling
+	if not supplies.is_empty():
+		ev["supply"] = supplies
 	if c.to_town() == "":
 		OrderLetters.file(repo, state, c.target, c.issued, asked, said, delivered)
 	return ev
@@ -182,7 +182,8 @@ static func deliver_one(repo: DataRepository, state: GameState, c: Courier, orde
 		return __deliver_siege(repo, state, c, order)
 	if order is CourierOrder.Supply or order is CourierOrder.Carry:
 		var supplied := SupplyLines.deliver(repo, state, c, order)
-		supplied.said = stale_said() if supplied.type == Delivery.STALE else OrderLetters.order_said(repo, state, order)
+		if supplied.type != Delivery.LAPSED:
+			supplied.said = stale_said() if supplied.type == Delivery.STALE else OrderLetters.order_said(repo, state, order)
 		return supplied
 	if order.action_code == "BATTLE_FORMATION":
 		# A formation courier from an old save arrives to retired formations.

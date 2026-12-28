@@ -254,10 +254,10 @@ static func news(repo: DataRepository, state: GameState, events: Array) -> Array
 	return out
 
 
-## The supply-point warrants delivered in a day's courier events whose
-## wagons now set out (CourierArrivals.deliver's `supply`), for the day's
-## supply dispatch.
-static func set_out_events(courier_events: Array) -> Array:
+## What a day's courier events made of the supply points they brought
+## (CourierArrivals.deliver's `supply`): wagons that set out, and orders that
+## came to nothing. For the day's supply dispatch.
+static func delivered_events(courier_events: Array) -> Array:
 	var out: Array = []
 	for e: Dictionary in courier_events:
 		out.append_array(e.get("supply", []))
@@ -508,8 +508,11 @@ static func order_set(state: GameState, code: String, town: String, rate: int, o
 ## courier's orders, his first when none is given) — at its town, or with the
 ## column's own courier. An older order than the line's
 ## newest is set aside; a SET for the town a flowing or cut line already
-## draws on changes only its rate. A SET that starts the wagons from the town
-## carries `set_out` (the day's supply dispatch: set_out_news).
+## draws on changes only its rate; one for another town that is no longer the
+## realm's lapses, and the line it was to replace stays as it is. What the
+## Marshal tells the king of it is `supply`: `set_out` when the wagons start
+## from the town, `order_void` when the order came to nothing (one that rode
+## with the column's courier says so in the regiment's receipt).
 static func deliver(repo: DataRepository, state: GameState, c: Courier, order: CourierOrder) -> Delivery:
 	var code := c.target
 	var id := c.id
@@ -533,6 +536,13 @@ static func deliver(repo: DataRepository, state: GameState, c: Courier, order: C
 				ln.order_id = id
 				ln.pending = null
 				return done
+			if p != null and p.order_id == id and not TownStores.is_realm_town(repo, state, p.town):
+				SupplyLine.edit_of(state, code).pending = null
+				done.type = Delivery.LAPSED
+				done.said = Msg.make("courier.said.supply_town_lost", {"town": p.town, "town_from": ln.town})
+				if (order as CourierOrder.Supply).to_town != "":
+					done.supply = {"type": "order_void", "regiment": code, "town": p.town, "from": ln.town}
+				return done
 			if p != null and p.order_id == id:
 				ln = _renewed(ln, p)
 				state.supply_lines[code] = ln
@@ -545,7 +555,7 @@ static func deliver(repo: DataRepository, state: GameState, c: Courier, order: C
 			var km := road_km(repo, road_px(repo, state, code, ln.town))
 			var days := wagon_days(repo, km)
 			ln.ready_day = state.absolute_day() + days
-			done.set_out = {"type": "set_out", "regiment": code, "town": ln.town, "days": days}
+			done.supply = {"type": "set_out", "regiment": code, "town": ln.town, "days": days}
 		"SUPPLY_POINT_CLEAR":
 			var ln := line(state, code)
 			if ln == null or ln.order_id > id:

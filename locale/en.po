@@ -5613,6 +5613,9 @@ msgstr "Nobody is there to lead it out"
 msgid "courier.said.stale"
 msgstr "Newer orders stand: this one is set aside"
 
+msgid "courier.said.supply_town_lost"
+msgstr "{town} is no longer ours, so the line from {town_from} stands as before"
+
 msgid "courier.title.decree"
 msgstr "Decree to {place}"
 
@@ -21718,6 +21721,9 @@ msgstr "Line opened"
 msgid "letter.label.supply_order_lost"
 msgstr "Orders lost"
 
+msgid "letter.label.supply_order_void"
+msgstr "Order came too late"
+
 msgid "letter.label.supply_restored"
 msgstr "Road open again"
 
@@ -22285,6 +22291,9 @@ msgstr "The wagons from {town} have reached {regiment}."
 
 msgid "letter.supply.order_lost"
 msgstr "The supply orders for {regiment} never reached {town}."
+
+msgid "letter.supply.order_void"
+msgstr "The order to feed {regiment} from {town} came too late: {town} is no longer ours. Its line from {town_from} stands as before."
 
 msgid "letter.supply.restored"
 msgstr "The road from {town} to {regiment} is open again."
