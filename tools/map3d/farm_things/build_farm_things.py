@@ -56,15 +56,16 @@ def haystack(k, h):
             timber(k.pale, at - (0.5, 0.0, 0.0), at + (0.5, 0.0, 0.0), 0.09, 0.09)
 
 
-def wheels(k, track, r):
-    """The cart's two wheels and their axle, built about the axle's middle, the axle along x."""
+def wheels(k, track, r, rim=12):
+    """The cart's two wheels and their axle, built about the axle's middle, the axle along x.
+    `rim`: the sides of a wheel's rim, seen near."""
     if near(2):
         round_x(k.oak, -track - 0.28, track + 0.28, 0.14, 4, TIMBER)
     for x in (-track, track):
         if not near(1):                                               # from far a wheel is a disc
             round_x(k.oak, x - 0.13, x + 0.13, r, of(8, 8, 8, 6), TIMBER)
             continue
-        hoop(k.oak, x - 0.13, x + 0.13, r - 0.26, r, of(12, 10), TIMBER)
+        hoop(k.oak, x - 0.13, x + 0.13, r - 0.26, r, of(rim, 10), TIMBER)
         round_x(k.oak, x - 0.3, x + 0.3, 0.27, 6, TIMBER)
         for i in range(of(6, 4)):
             a = math.tau * i / of(6, 4)

@@ -13,6 +13,7 @@ It faces -Z as every figure does. The horse before it stands at the shafts' end
 (scenes/models/units/supply_cart.tscn). Each part has one surface on the merchants' atlas
 (assets/3D/buildings/town_kit/), bound to its material in that scene.
 """
+import math
 import os
 import sys
 
@@ -30,6 +31,14 @@ SCALE = 0.5
 AXLE = 1.3                    # the wheels' middle over the ground, twice life size
 BED = (-2.7, 2.7)             # the bed's back and front
 SHAFTS = 7.2                  # how far before the axle they reach: to the horse's shoulder
+RIM = 24                      # the sides of a wheel's rim: it turns before the camera, so no corner may show
+HORSE = 3.1                   # how far before the cart's middle the horse stands (supply_cart.tscn), in metres
+# The harness lies round the horse's body as it is over his WALK and IDLE (spy.glb), in his own metres,
+# facing -z: the ring's middle, its way up, and (degrees from the top, how far from the middle) for one side.
+BACK = ((0.0, 1.25, 0.4), (0.0, 1.0, 0.0), ((0, 0.395), (15, 0.395), (30, 0.40), (45, 0.375), (60, 0.335), (75, 0.31), (90, 0.30)))
+COLLAR = ((0.0, 1.4, -0.515), (0.0, 0.908, 0.42),
+    ((0, 0.35), (20, 0.32), (40, 0.25), (60, 0.20), (90, 0.19), (115, 0.26), (135, 0.31), (160, 0.335), (180, 0.34)))
+TRACE = 5                     # the point of the collar the shaft's end is tied to
 OUT = os.path.join(ROOT, "assets", "3D", "units", "supply_cart")
 
 
@@ -40,13 +49,49 @@ def timbered(k):
     return hh.join(one(k.oak, "beam"), one(k.pale, "plank"))
 
 
+def shaft(side, z):
+    """The middle of a shaft at `z`: it narrows and rises towards the horse."""
+    far = (z - BED[0] - 0.2) / (SHAFTS - BED[0] - 0.2)
+    return (side * (0.95 - 0.09 * far), 1.7 + 0.35 * far, z)
+
+
+def by_the_horse(p):
+    """A point in the horse's metres, where he stands before the cart, in the cart's own."""
+    return (p[0] / SCALE, p[1] / SCALE, (HORSE - p[2]) / SCALE)
+
+
+def round_him(ring, side):
+    middle, up, points = ring
+    return [(side * r * math.sin(math.radians(a)), middle[1] + up[1] * r * math.cos(math.radians(a)),
+        middle[2] + up[2] * r * math.cos(math.radians(a))) for a, r in points]
+
+
+def strap(m, points, wide, thick):
+    placed = [by_the_horse(p) for p in points]
+    for a, b in zip(placed, placed[1:]):
+        timber(m, a, b, wide / SCALE, thick / SCALE, TIMBER)
+
+
+def harness():
+    """A strap over the horse's back that carries both shafts, and one from each shaft's end to his collar."""
+    m = Kit().oak
+    for s in (-1, 1):
+        strap(m, round_him(BACK, s) + [(s * 0.44, 1.03, 0.4)], 0.075, 0.02)
+        strap(m, round_him(COLLAR, s), 0.06, 0.05)
+        strap(m, [(s * 0.435, 1.04, -0.44), round_him(COLLAR, s)[TRACE]], 0.035, 0.03)
+        for z in (0.4, -0.44):                                       # the loops the shafts lie in
+            x, y, at = shaft(s, by_the_horse((0.0, 0.0, z))[2])
+            block(m, x - 0.125, x + 0.125, y - 0.135, y + 0.135, at - 0.075, at + 0.075, TIMBER)
+    return hh.lay(m.out[TIMBER], bp.TILE_M[TIMBER], *hh.MERCHANTS["iron"], grain=True)   # leather: the atlas's flat dark
+
+
 def cart():
     """The cart, its shafts towards +z and level, as they lie along a horse's sides."""
     k = Kit()
     back, front = BED
     block(k.pale, -1.25, 1.25, 1.6, 1.8, back, front)
     for s in (-1, 1):
-        timber(k.oak, (s * 0.95, 1.7, back + 0.2), (s * 0.86, 2.05, SHAFTS), 0.2, 0.22)
+        timber(k.oak, shaft(s, back + 0.2), shaft(s, SHAFTS), 0.2, 0.22)
         timber(k.oak, (s * 1.62, 2.95, back - 0.1), (s * 1.62, 2.95, front + 0.1), 0.15, 0.15)
         timber(k.pale, (s * 1.43, 2.38, back), (s * 1.43, 2.38, front), 0.09, 0.32)
         for i in range(6):
@@ -56,12 +101,12 @@ def cart():
         for y in (2.15, 2.75):
             timber(k.pale, (-1.45, y, z), (1.45, y, z), 0.09, 0.34)
     timber(k.oak, (-1.0, 1.95, front + 0.55), (1.0, 1.95, front + 0.55), 0.16, 0.16)   # the bar the shafts are tied by
-    return timbered(k)
+    return hh.join(timbered(k), harness())
 
 
 def wheels():
     k = Kit()
-    farm.wheels(k, 1.78, AXLE)
+    farm.wheels(k, 1.78, AXLE, RIM)
     return timbered(k)
 
 
