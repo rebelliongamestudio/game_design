@@ -25640,6 +25640,14 @@ msgstr "{regiment} awaits its orders — click where to send it."
 msgid "ui.map.army.battlefield_orders"
 msgstr "Battlefield orders…"
 
+msgid "ui.map.army.besiege_here"
+msgid_plural "ui.map.army.besiege_here"
+msgstr[0] "Besiege this town with the unit you chose…"
+msgstr[1] "Besiege this town with the {n} units you chose…"
+
+msgid "ui.map.army.besiege_here_hint"
+msgstr "Opens the march there: you choose Besiege in its window, or only to march"
+
 msgid "ui.map.army.click_lit_town"
 msgstr "Click a lit town of the realm."
 
@@ -25671,6 +25679,14 @@ msgstr "The king gives {who} the order directly, {what}"
 
 msgid "ui.map.army.march_given_up"
 msgstr "The march is given up."
+
+msgid "ui.map.army.march_here"
+msgid_plural "ui.map.army.march_here"
+msgstr[0] "March the unit you chose here…"
+msgstr[1] "March the {n} units you chose here…"
+
+msgid "ui.map.army.march_here_hint"
+msgstr "Opens the march there: its days, its load and its cost, to confirm"
 
 msgid "ui.map.army.march_pencilled"
 msgstr "{regiment}'s march is pencilled in."

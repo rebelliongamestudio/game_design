@@ -24882,6 +24882,13 @@ msgstr "{regiment}等待命令 — 点击要派往的地点。"
 msgid "ui.map.army.battlefield_orders"
 msgstr "战场命令…"
 
+msgid "ui.map.army.besiege_here"
+msgid_plural "ui.map.army.besiege_here"
+msgstr[0] "用选中的 {n} 支部队围攻此城……"
+
+msgid "ui.map.army.besiege_here_hint"
+msgstr "打开行军窗口：在那里选“围攻”，或只行军"
+
 msgid "ui.map.army.click_lit_town"
 msgstr "请点击王国中亮起的城镇。"
 
@@ -24912,6 +24919,13 @@ msgstr "国王当面向{who}下令：{what}"
 
 msgid "ui.map.army.march_given_up"
 msgstr "已放弃此次行军。"
+
+msgid "ui.map.army.march_here"
+msgid_plural "ui.map.army.march_here"
+msgstr[0] "选中的 {n} 支部队行军到此……"
+
+msgid "ui.map.army.march_here_hint"
+msgstr "打开行军窗口：天数、携带的补给与花费，确认后才下令"
 
 msgid "ui.map.army.march_pencilled"
 msgstr "已记下{regiment}的行军。"
