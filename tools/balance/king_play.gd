@@ -412,9 +412,9 @@ func __read_bond() -> void:
 
 
 ## Gives an order and writes down what it moved; false when it was refused or is left out.
-## Gives an order and writes down how it went. A king who `heeds` what a refusal tells him gives of his own gold where
+## Gives an order and writes down how it went. A king who `pays` gives of his own gold where
 ## the treasury is short (__gives_his_own) and orders again.
-func __order(request: ActionRequest, heeds := true) -> bool:
+func __order(request: ActionRequest, pays := true) -> bool:
 	if request.action_code in without or not only.is_empty() and not request.action_code in only:
 		return false
 	var before := __figures()
@@ -428,7 +428,7 @@ func __order(request: ActionRequest, heeds := true) -> bool:
 			var by: float = after[figure] - before[figure]
 			if not is_zero_approx(by):
 				row["moved"][figure] = snappedf(float(row["moved"].get(figure, 0.0)) + by, 0.01)
-	elif heeds and __gives_his_own(done.error):
+	elif pays and __gives_his_own(done.error):
 		return __order(request)
 	return done.ok
 
