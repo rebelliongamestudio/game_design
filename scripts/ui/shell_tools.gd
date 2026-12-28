@@ -30,10 +30,10 @@ func __door(retry: Callable) -> bool:
 	return true
 
 
-## Puts every tool but `keep` away, and the info screen. True when THE BOOKS lay over `keep`, opened
+## Puts every tool but `keep` (null for none) away, and the info screen. True when THE BOOKS lay over `keep`, opened
 ## from a name on it (open_book): its tab then brings it back instead of shutting it.
 func __step_aside_for(keep: Control) -> bool:
-	var uncovered := keep != host.books_screen() and keep.visible and host.books_screen().visible
+	var uncovered := keep != null and keep != host.books_screen() and keep.visible and host.books_screen().visible
 	if keep != host.missive_screen():
 		host.missive_screen().visible = false
 	shut_pages(keep)
