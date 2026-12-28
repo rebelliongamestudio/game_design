@@ -311,7 +311,8 @@ func test_a_host_without_food_does_not_storm() -> void:
 		Regiment.edit_of(s, code).supplies = fed[code]
 	HostSieges.settle_day(repo, s, [])
 	assert_true(SiegeSystem.record_of(s, main).assault, "fed, it storms by its doctrine again")
-	_only_tier("stalemate")
+	_only_tier("attacker_checked")
+	Regiment.edit_of(s, g).stance = "hold"
 	var fight := BattleDay.settle_day(repo, s)
 	assert_eq(_of(fight, "start").size(), 1, "it goes in")
 	HostSieges.settle_day(repo, s, fight)
@@ -321,6 +322,7 @@ func test_a_host_without_food_does_not_storm() -> void:
 	fight = BattleDay.settle_day(repo, s)
 	assert_eq(_of(fight, "end").map(func(e: Dictionary) -> String: return e["why"]), [BattleSystem.NO_FOOD], "and breaks off")
 	assert_eq(_of(HostSieges.settle_day(repo, s, fight), "siege_repulsed"), [], "nobody threw it back")
+	assert_false(SiegeSystem.record_of(s, main).assault, "nor does it go on tomorrow")
 
 
 ## A storm that is over and has not taken the town is thrown back: told once, on the day it ends.

@@ -12,6 +12,10 @@ var town := ""
 ## The two regiments lie before a town of `works`.
 func _set_out(works: String) -> void:
 	siege = CrownSiege.new(works)
+	__lie_before_it()
+
+
+func __lie_before_it() -> void:
 	repo = siege.repo
 	town = siege.town
 	siege.besiege([siege.near, siege.far])
@@ -260,8 +264,13 @@ func test_a_storm_that_is_ordered_is_off_when_the_food_runs_out() -> void:
 
 
 func test_a_storm_under_way_is_broken_off_when_nobody_in_it_has_food() -> void:
-	_set_out("town")
-	SuiteData.only_tier(repo, "stalemate")
+	siege = CrownSiege.new()
+	siege.at_a_garrisoned_town()
+	__lie_before_it()
+	Siege.edit_of(siege.state, Siege.of_town(siege.state, town)).breach = true
+	for guard: String in ArmyGround.defenders_of(repo, siege.state, town):
+		Regiment.edit_of(siege.state, guard).stance = "hold"
+	SuiteData.only_tier(repo, "attacker_checked")
 	assert_eq(siege.give(_storm()), Msg.ok())
 	siege.day()
 	siege.day()
