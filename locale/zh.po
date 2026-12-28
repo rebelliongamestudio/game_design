@@ -19258,6 +19258,21 @@ msgstr "王国"
 msgid "ideology.axis.tax_incidence"
 msgstr "税负归属"
 
+msgid "ideology.quarrel.centralism"
+msgstr "王室的权力该管到哪里"
+
+msgid "ideology.quarrel.expansionism"
+msgstr "边境该不该往外推"
+
+msgid "ideology.quarrel.militarism"
+msgstr "军队该占多大的分量"
+
+msgid "ideology.quarrel.orthodoxy"
+msgstr "信仰该守得多严"
+
+msgid "ideology.quarrel.tax_incidence"
+msgstr "这笔账该由谁来付"
+
 msgid "intel.about"
 msgstr "≈ {figure}"
 
@@ -21093,7 +21108,7 @@ msgid "letter.text.beside_still"
 msgstr "{items}。他们有事在身，走不开，今日就可能遭叛军攻击。"
 
 msgid "letter.text.debate_axis"
-msgstr "{axis}"
+msgstr "{axis_as_quarrel}"
 
 msgid "letter.text.faction_lays_aside"
 msgstr "扣留 {percent}% 的税，在自家各省搁置你的法令，应召出兵也十分迟缓"

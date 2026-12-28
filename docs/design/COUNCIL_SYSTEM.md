@@ -207,6 +207,8 @@ carries `health` `wealth` `prestige` `influence` (0–100) and `age`.)
 | `tax_incidence` | Burden the commons | Burden the nobles |
 | `expansionism` | Consolidate | Conquer |
 
+`tax_incidence` asks who carries the weight of a decision, not who gets the money. A deed that spares the commons, or feeds them at the crown's cost, is above 0, and so is one the lords pay for or lose by; a deed the commons pay for, or that leaves them hungry, is below 0, and so is one that spends the crown's gold on the lords. An answer in the story and an order or a law that do the same thing lie on the same side of every axis (`tests/kernel/test_story_leanings.gd`).
+
 Traits (see `character_traits.csv`) apply modifiers to attributes and skills at build time. (The trait rows carry no ideology columns, so the designed nudge to starting ideology is not built; ideology comes straight from each role's row.)
 
 ## The mechanic that makes arguments real
