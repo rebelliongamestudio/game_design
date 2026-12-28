@@ -89,6 +89,7 @@ func test_the_spearmans_guard_in_a_fight_is_his_levelled_spear() -> void:
 		assert_eq(Map3DAnimator.row_of(rows, situation, "infantry").action, "GARRISON", "the infantry's " + situation)
 		assert_eq(Map3DAnimator.row_of(rows, situation, "spearman").blend_s, Map3DAnimator.row_of(rows, situation).blend_s,
 			situation + " blends as every figure's")
+		assert_eq(Map3DAnimator.row_of(rows, situation, "halberdier").action, "STANDBY", "the halberdier's, whose clips are the spearman's: " + situation)
 	var pick := func(order: String, battle: String) -> String:
 		return Map3DAnimator.pick(rows, Map3DSituations.regiment(false, order, "", battle), "spearman").action
 	assert_eq(pick.call(ArmySystem.ORDER_GARRISON, ""), "GARRISON", "in a town he stands at ease")

@@ -11,9 +11,10 @@ func before_each() -> void:
 
 func test_spearman_base_is_its_matchup_mean() -> void:
 	# vs infantry (900+1100)/2, archers (900+1200)/2, cavalry (1300+1400)/2, artillery (1000+800)/2,
-	# axemen (900+800)/2, heavy infantry (800+900)/2, militia (1200+1200)/2, spearman (1000+1000)/2:
-	# (1000 + 1050 + 1350 + 900 + 850 + 850 + 1200 + 1000) / 8 = 8200 / 8 = 1025
-	assert_eq(ArmyPower.arm_base(repo, "", "spearman", 0), 1025)
+	# axemen (900+800)/2, heavy infantry (800+900)/2, militia (1200+1200)/2, spearman (1000+1000)/2,
+	# halberdier (1000+1100)/2:
+	# (1000 + 1050 + 1350 + 900 + 850 + 850 + 1200 + 1000 + 1050) / 9 = 9250 / 9 = 1027 (whole)
+	assert_eq(ArmyPower.arm_base(repo, "", "spearman", 0), 1027)
 
 
 func test_spearmen_beat_horse_as_no_other_arm_does() -> void:

@@ -37,7 +37,7 @@ func test_the_infantry_row_names_the_new_infantrys_clips() -> void:
 ## BLOCK and HIT has its `contact` share, and each arm that strikes takes a blow
 ## with a HIT clip of its own.
 func test_every_duelling_arm_has_its_rows_clips_installed() -> void:
-	for arm: String in ["infantry", "heavy_infantry", "axemen", "militia", "spearman", "archers", "cavalry"]:
+	for arm: String in ["infantry", "heavy_infantry", "axemen", "militia", "spearman", "halberdier", "archers", "cavalry"]:
 		var art: FigureArt = LookTables.all().army_art[arm]
 		var kinds := art.duel
 		var root := (load("res://scenes/models/units/%s.tscn" % arm) as PackedScene).instantiate() as Node3D
@@ -60,7 +60,7 @@ func test_every_duelling_arm_has_its_rows_clips_installed() -> void:
 ## figure's height off where the clip began and brings it back, and each plays once. The arms that
 ## never duel name theirs with no `contact` share, so `Map3DDuel.duels` keeps them out of the fight.
 func test_every_arm_that_can_be_struck_shows_it() -> void:
-	for arm: String in ["infantry", "heavy_infantry", "axemen", "militia", "spearman", "archers", "cavalry", "artillery", "royal"]:
+	for arm: String in ["infantry", "heavy_infantry", "axemen", "militia", "spearman", "halberdier", "archers", "cavalry", "artillery", "royal"]:
 		var art: FigureArt = LookTables.all().army_art[arm]
 		var root := (load("res://scenes/models/units/%s.tscn" % arm) as PackedScene).instantiate() as Node3D
 		add_child_autofree(root)
@@ -91,16 +91,17 @@ func test_every_arm_that_can_be_struck_shows_it() -> void:
 ## A block is taken on planted feet: the map never moves the man, so in every BLOCK clip of the shield
 ## arms neither foot travels over the ground by a hundredth of his height, summed from the first frame
 ## to the last, and both stand where the guard has them, or the blend out of and into it would slide them.
-## The guard is the clip the figure's own duel_guard row names (the spearman's is his levelled STANDBY).
+## The guard is the clip the figure's own duel_guard row names (the spearman's is his levelled STANDBY,
+## and the halberdier's, whose clips are the same).
 ## The spearman's blocks are authored with a step: they start on the guard's footprints, the feet between
 ## are his clip's own, and they end within a twentieth of his height of where they began (8 cm at the worst
 ## foot, which the blend back into the guard slides).
-const STEPS_IN_A_BLOCK := ["spearman"]
+const STEPS_IN_A_BLOCK := ["spearman", "halberdier"]
 const STEP_ENDS_WITHIN := 0.05
 
 
 func test_a_blocking_man_stands_on_the_guards_footprints() -> void:
-	for arm: String in ["infantry", "heavy_infantry", "axemen", "militia", "spearman"]:
+	for arm: String in ["infantry", "heavy_infantry", "axemen", "militia", "spearman", "halberdier"]:
 		var root := (load("res://scenes/models/units/%s.tscn" % arm) as PackedScene).instantiate() as Node3D
 		add_child_autofree(root)
 		var anim := Map3DUnits.find_anim(root)
@@ -133,7 +134,7 @@ func test_a_blocking_man_stands_on_the_guards_footprints() -> void:
 
 ## A foot soldier's fall ends on the ground, on its very last frame too: the body lies there until it fades.
 func test_a_fallen_foot_soldier_is_down_on_his_last_frame() -> void:
-	for arm: String in ["infantry", "heavy_infantry", "axemen", "militia", "spearman", "archers"]:
+	for arm: String in ["infantry", "heavy_infantry", "axemen", "militia", "spearman", "halberdier", "archers"]:
 		var root := (load("res://scenes/models/units/%s.tscn" % arm) as PackedScene).instantiate() as Node3D
 		add_child_autofree(root)
 		var anim := Map3DUnits.find_anim(root)
