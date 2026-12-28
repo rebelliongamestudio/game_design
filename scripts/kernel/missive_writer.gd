@@ -347,8 +347,9 @@ static func king_report_payload(repo: DataRepository, state: GameState, events: 
 	for event: Dictionary in events:
 		var id := int(event.get("battle_id", -1))
 		if id < 0: continue
-		if event.get("kind", "") == "end" and state.battle_records.has(str(id)):
-			payload.details = BattleReport.for_realm(repo, state.battle_records[str(id)], realm, KingSystem.attends_event(repo, state, event))
+		var over := BattleRecord.find(state, id)
+		if event.get("kind", "") == "end" and over != null:
+			payload.details = BattleReport.for_realm(repo, over, realm, KingSystem.attends_event(repo, state, event))
 		if event.get("kind", "") == "raid_spoils":
 			var spoils := KingReport.Settlement.new()
 			spoils.battle_id = id
@@ -362,8 +363,8 @@ static func king_report_payload(repo: DataRepository, state: GameState, events: 
 		var participants: Array = []
 		if active != null and not active.book.unit_entries.is_empty():
 			participants = active.book.unit_entries.values()
-		elif state.battle_records.has(str(id)):
-			participants = state.battle_records[str(id)].participants
+		elif over != null:
+			participants = over.participants
 		for row: BattleRecord.UnitEntry in participants:
 			codes[row.code] = true
 		for code: String in codes:

@@ -137,8 +137,8 @@ func test_reserved_gold_and_foreign_realm_cannot_fund_or_receive_task() -> void:
 	var f := _fixture()
 	var actions := ActionSystem.new(f.repo)
 	f.state.metrics.treasury = 3
-	f.state.battle_orders["promise"] = BattleOrder.new()
-	f.state.battle_orders["promise"].reserved_gold = 1
+	f.state.battle_orders.append(BattleOrder.new(BattleOrder.Request.new("promise")))
+	BattleOrder.find(f.state, "promise").reserved_gold = 1
 	assert_ne(actions.validate(_request(f, "reserved"), f.state), Msg.ok())
 	f.state.battle_orders.clear()
 	f.state.metrics.treasury = 100
@@ -280,8 +280,8 @@ func test_cancel_respects_reserved_gold_and_rejects_assignment_alias() -> void:
 	var f := _fixture()
 	var actions := ActionSystem.new(f.repo)
 	f.state.metrics.treasury = 3
-	f.state.battle_orders["reserved"] = BattleOrder.new()
-	f.state.battle_orders["reserved"].reserved_gold = 1
+	f.state.battle_orders.append(BattleOrder.new(BattleOrder.Request.new("reserved")))
+	BattleOrder.find(f.state, "reserved").reserved_gold = 1
 	var before: Dictionary = f.state.to_dict()
 	assert_false(actions.execute(_cancel(f, "reserved"), f.state).ok)
 	assert_eq(f.state.to_dict(), before)

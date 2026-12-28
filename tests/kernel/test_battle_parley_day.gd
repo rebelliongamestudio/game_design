@@ -61,7 +61,7 @@ func test_the_day_stops_on_the_parley_once_lines_stand() -> void:
 		var other: Dictionary = done.decision
 		var answer: String = "pass" if other["kind"] == "parley" else Play.unattended_choice(f.repo, s, other)
 		if answer == "":
-			answer = BattleEvents.commander_choice(f.repo, s, s.battle_events[String(other["token"])])
+			answer = BattleEvents.commander_choice(f.repo, s, BattleEvent.find(s, String(other["token"])))
 		engine.resolve_decision(s, String(other["token"]), answer)
 		done = engine.resolve_day(s)
 	assert_eq(done.status, "complete", "the answered parley lets the day finish")

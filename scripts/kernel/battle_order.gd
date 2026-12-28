@@ -214,9 +214,17 @@ func _new_part(_field: String) -> StateRecord:
 	return Remap.new()
 
 
-## The warrant `id`, for the one who writes it.
+## The warrant `id`, null for none.
+static func find(state: GameState, id: String) -> BattleOrder:
+	for order in state.battle_orders:
+		if order.request.id == id:
+			return order
+	return null
+
+
+## The same, for the one who writes it.
 static func edit_of(state: GameState, id: String) -> BattleOrder:
-	var order := edit(state.battle_orders, id) as BattleOrder
+	var order := edit_in(state.battle_orders, find(state, id)) as BattleOrder
 	order.touch()
 	return order
 

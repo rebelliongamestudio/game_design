@@ -39,7 +39,7 @@ func _run(closed: bool) -> Dictionary:
 		var out := Play.day(engine, s, true)
 		while out.status == "blocked":
 			var token := String(out.decision["token"])
-			engine.resolve_decision(s, token, BattleEvents.commander_choice(repo, s, s.battle_events[token]))
+			engine.resolve_decision(s, token, BattleEvents.commander_choice(repo, s, BattleEvent.find(s, token)))
 			out = Play.day(engine, s, true)
 		assert_eq(String(out.status), "complete", "day %d" % s.absolute_day())
 		while s.pending_event != null:

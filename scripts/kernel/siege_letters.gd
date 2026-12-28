@@ -147,7 +147,7 @@ static func odds_words(key: String, odds: int) -> Dictionary:
 ## What the storm of `town` that ended today cost the crown, a line; none when no battle there ended.
 static func __cost_lines(state: GameState, town: String) -> Array:
 	var fought: BattleRecord = null
-	for record: BattleRecord in state.battle_records.values():
+	for record in state.battle_records:
 		if record.town == town and record.end_day == state.absolute_day() and (fought == null or record.battle_id > fought.battle_id):
 			fought = record
 	if fought == null:

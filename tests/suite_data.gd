@@ -70,7 +70,7 @@ class CountingRepository extends DataRepository:
 ## The crown's realm has mastered `code` (LearningRule.code), from today on.
 static func master(data: DataRepository, state: GameState, code: String) -> void:
 	var rule := data.learnings[code]
-	state.learning[Learning.key_of(rule.axis, rule.tier)] = Learning.new(code, state.absolute_day() - rule.days, rule.days)
+	state.learning.append(Learning.of(rule, state.absolute_day() - rule.days))
 
 
 ## The battle stand-off on:

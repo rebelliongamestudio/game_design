@@ -422,12 +422,12 @@ func _prisoner_action(req: ActionRequest, state: GameState, commit: bool) -> Ord
 		if not req.params.get("parties") is Dictionary or req.params.parties.get("proposer") != player:
 			return OrderOutcome.refused(req.action_code, Msg.make("order.refused.prisoner_not_proposer"))
 	else:
-		var asked: PrisonerProposal = state.prisoner_proposals.get(id)
+		var asked := PrisonerProposal.find(state, id)
 		if asked == null or not player in asked.frozen.required_parties:
 			return OrderOutcome.refused(req.action_code, Msg.make("order.refused.prisoner_not_party"))
 		if command == "respond" and not req.params.get("accepted") is bool:
 			return OrderOutcome.refused(req.action_code, Msg.make("order.refused.prisoner_needs_acceptance"))
-	var known: PrisonerProposal = state.prisoner_proposals.get(id)
+	var known := PrisonerProposal.find(state, id)
 	if known != null and known.answered.has(command):
 		var paid_before := known.answered[command]
 		if not paid_before.is_for(req):
@@ -749,7 +749,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 				CourierOrder.BattleWarrant.new(warrant.id),
 				Msg.make("outcome.carry.warrant", {"kind": BattleOrderRule.word(data, String(req.params["kind"]))}))
 			if sent.obeyed != null:
-				effects.append_array(state.battle_orders[warrant.id].result.effects)
+				effects.append_array(BattleOrder.find(state, warrant.id).result.effects)
 		"BATTLE_TASK", "BATTLE_TASK_CANCEL":
 			var warrant := ActionValidators.task_warrant(data, req)
 			var issued := BattleTaskSystem.issue_task(data, state, warrant)
@@ -982,7 +982,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			var town := String(req.params["town"])
 			_apply(state, effects, "treasury", -float(TownWalls.price(data, state)), Msg.make("outcome.wall.paid", {"town": town}))
 			TownWalls.begin(data, state, town)
-			effects.append(Effect.Note.new("town", Msg.make("outcome.wall.begun", {"town": town, "days": state.town_walls[town].days})))
+			effects.append(Effect.Note.new("town", Msg.make("outcome.wall.begun", {"town": town, "days": TownWall.find(state, town).days})))
 		Learnings.ORDER:
 			effects.append_array(__learn(state, data.learnings[str(req.params["learning"])]))
 		"ROYAL_RELIEF":

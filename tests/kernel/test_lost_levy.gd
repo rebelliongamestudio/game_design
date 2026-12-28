@@ -70,13 +70,13 @@ func _regiment_with_levy() -> String:
 func _regiment() -> String:
 	assert_eq(RecruitmentSystem.recruit(repo, state, _order("raise", "new", "", officer)).error, Msg.ok())
 	_days(2)
-	var code := state.recruitment_projects["raise"].quote.unit_code
+	var code := RecruitmentProject.find(state, "raise").quote.unit_code
 	assert_eq(MilitaryRoster.living(state, code), 400)
 	return code
 
 
 func _levy() -> RecruitmentProject:
-	return state.recruitment_projects["levy"]
+	return RecruitmentProject.find(state, "levy")
 
 
 func _why() -> String:

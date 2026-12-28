@@ -236,10 +236,10 @@ func test_die_takes_a_person_from_court_and_command() -> void:
 func test_a_captive_who_dies_leaves_no_prisoner_behind() -> void:
 	var who := "char_lord_malvern"
 	var foe := __take_prisoner(who)
-	var batch: PrisonerBatch = s.prisoner_batches.values()[0]
+	var batch: PrisonerBatch = s.prisoner_batches[0]
 	EventEffects.apply("die:%s:he was old" % who, s, data)
 	assert_eq(PrisonerSystem.held_counts(s, foe).total(), 0, "nobody holds a dead man")
-	batch = s.prisoner_batches[batch.id]
+	batch = PrisonerBatch.find(s, batch.id)
 	assert_eq([batch.disposition, batch.holder_code, batch.named_ids.size(), batch.initial_count], ["dead", "", 0, 1])
 	assert_eq(TickEngine.new(data).resolve_day(s).status, "complete", "the next day ends")
 	assert_eq(SaveLoad.state_hash(GameState.from_dict(s.to_dict())), SaveLoad.state_hash(s))
@@ -252,7 +252,7 @@ func test_a_ransom_for_a_captive_who_died_is_refused() -> void:
 	var realm := ArmySystem.realm_of(data, foe, s)
 	var ours := data.resolve_realm("player_realm")
 	var asked := PrisonerDisposition.propose(data, s, {"id": "ransom", "kind": "ransom", "reason": "agreed", "money": 1,
-		"batches": [{"batch_id": s.prisoner_batches.keys()[0], "count": 1, "named_ids": [who]}],
+		"batches": [{"batch_id": s.prisoner_batches[0].id, "count": 1, "named_ids": [who]}],
 		"parties": {"proposer": realm, "payer": ours}})
 	assert_true(asked.is_ok(), str(asked.error))
 	PrisonerDisposition.respond(s, "ransom", ours, true)
@@ -297,7 +297,7 @@ func test_a_save_that_still_holds_a_dead_man_plays_on() -> void:
 	var kernel := Kernel.new(data)
 	kernel.post(&"load_campaign", [path])
 	kernel.step()
-	assert_eq(kernel.state.prisoner_batches.values()[0].disposition, "dead")
+	assert_eq(kernel.state.prisoner_batches[0].disposition, "dead")
 	assert_eq(TickEngine.new(data).resolve_day(GameState.from_dict(kernel.state.to_dict())).status, "complete")
 	DirAccess.remove_absolute(path)
 

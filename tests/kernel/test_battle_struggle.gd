@@ -95,7 +95,7 @@ func test_a_struggle_ends_with_time_and_with_another_foe() -> void:
 		var one := BattleRecord.Participant.new()
 		one.read(unit.to_dict())
 		record.participants.append(one)
-	state.battle_records[str(first.id)] = record
+	state.battle_records.append(record)
 	assert_false(BattleStruggle.stops_the_clock(repo, state, later, 500), "it goes on")
 	record.end_day -= 1
 	assert_true(BattleStruggle.stops_the_clock(repo, state, later, 500), "it was over")

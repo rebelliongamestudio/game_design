@@ -59,22 +59,24 @@ func __fight(code: String, won := true, day := came + 10, at_town := "", dead :=
 		if (row.side == "def") != won:
 			row.exit_supplies = 0
 		record.participants.append(row)
-	s.battle_records[str(record.battle_id)] = record
+	s.battle_records.append(record)
 	return record
 
 
 func __wall(built: int) -> void:
-	s.town_walls[town] = TownWall.new(1, 100)
-	s.town_walls[town].built = built
+	s.town_walls.append(TownWall.new(town, 1, 100))
+	TownWall.find(s, town).built = built
 
 
 func __raise(code: String, done := true) -> void:
+	var request := RecruitmentProject.Request.new()
+	request.request_id = code
 	var quote := RecruitmentProject.Quote.new()
 	quote.unit_code = code
-	var levy := RecruitmentProject.of(RecruitmentProject.Request.new(), quote, [], 5, Change.OfMetric.new())
+	var levy := RecruitmentProject.of(request, quote, [], 5, Change.OfMetric.new())
 	if done:
 		levy.complete(30, {})
-	s.recruitment_projects[code] = levy
+	s.recruitment_projects.append(levy)
 
 
 ## The house whose men `code` is, summoned on `sent` and there from `from_day`.
@@ -109,9 +111,9 @@ func test_a_wall_counts_where_a_host_came_to_it() -> void:
 	__fight(codes[0], true, came + 10, town)
 	assert_eq(__named(), WarPreparation.WALL)
 	assert_eq(WarPreparation.of(repo, s).params, {"town": town})
-	s.town_walls[town].built = came + 11
+	TownWall.find(s, town).built = came + 11
 	assert_eq(__named(), "", "it stood only after they had been there")
-	s.town_walls[town].built = 0
+	TownWall.find(s, town).built = 0
 	assert_eq(__named(), "", "a wall in building is none")
 
 
@@ -172,7 +174,7 @@ func test_a_raised_regiment_counts_where_it_held_a_field() -> void:
 
 func test_people_who_joined_an_old_regiment_raised_none() -> void:
 	__raise(codes[0])
-	s.recruitment_projects[codes[0]].request.mode = RecruitmentProject.Request.REINFORCE
+	RecruitmentProject.find(s, codes[0]).request.mode = RecruitmentProject.Request.REINFORCE
 	__fight(codes[0])
 	assert_eq(__named(), "")
 
@@ -247,7 +249,7 @@ func test_the_first_that_is_true_is_named() -> void:
 	s.companies[company] = CompanyService.of(came - 40, 8)
 	__fight(Companies.unit_of(s, company))
 	assert_eq(__named(), WarPreparation.COMPANY)
-	s.battle_records.erase("2")
+	s.battle_records.erase(BattleRecord.find(s, 2))
 	__raise(code)
 	assert_eq(__named(), WarPreparation.REGIMENT)
 	__wall(came - 5)

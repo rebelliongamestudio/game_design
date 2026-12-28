@@ -18,8 +18,8 @@ func before_each() -> void:
 		s.tick = Calendar.tick_of_day(HostMind.row_of(data, s, main).appear_day) + 1
 		HostMind.edit_of(s, main).mode = HostMind.MODE_WITHDRAW
 		town = TownStores.realm_towns(data, s)[0]
-		s.town_walls[town] = TownWall.new(1, 100)
-		s.town_walls[town].built = 200
+		s.town_walls.append(TownWall.new(town, 1, 100))
+		TownWall.find(s, town).built = 200
 		var siege := Siege.new()
 		siege.town = town
 		siege.hosts = [main]

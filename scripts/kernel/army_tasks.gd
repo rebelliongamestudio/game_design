@@ -201,24 +201,12 @@ static func courier_fees(repo: DataRepository, state: GameState, codes: Array) -
 
 ## ---- the saved order (ArmyTask) ----
 
-## The task `id`, null for none. To read; a writer takes it from ArmyTask.edit_of.
-static func task_of(state: GameState, id: String) -> ArmyTask:
-	return state.army_tasks.get(id)
-
-
 ## The task that request `rid` gave, changed or recalled; null for none.
 static func task_by_request(state: GameState, rid: String) -> ArmyTask:
-	for id: String in __ids(state):
-		var task := task_of(state, id)
+	for task in state.army_tasks:
 		if task.requests.has(rid):
 			return task
 	return null
-
-
-static func __ids(state: GameState) -> Array:
-	var ids := state.army_tasks.keys()
-	ids.sort()
-	return ids
 
 
 ## A revision given now, after every one there is.
@@ -226,7 +214,7 @@ static func __revision(state: GameState) -> ArmyTask.Revision:
 	var next := ArmyTask.Revision.new()
 	next.issued_day = state.absolute_day()
 	next.sequence = 1
-	for task: ArmyTask in state.army_tasks.values():
+	for task in state.army_tasks:
 		for before in task.revisions:
 			next.sequence = maxi(next.sequence, before.sequence + 1)
 	return next
@@ -242,7 +230,7 @@ static func issue(repo: DataRepository, state: GameState, task: Dictionary, requ
 	var codes: Array = (task["unit_codes"] as Array).duplicate()
 	codes.sort()
 	if id != "":
-		var old := task_of(state, id)
+		var old := ArmyTask.find(state, id)
 		if old == null:
 			return Issued.refused(Msg.make("order.refused.task_no_task"))
 		if Array(old.held_units()) != codes:
@@ -260,7 +248,7 @@ static func issue(repo: DataRepository, state: GameState, task: Dictionary, requ
 	if id == "":
 		state.army_task_next_id += 1
 		id = "AT%d" % state.army_task_next_id
-		state.army_tasks[id] = ArmyTask.new(id, codes)
+		state.army_tasks.append(ArmyTask.new(id, codes))
 		why = "army.task.new_awaits"
 	return __give(state, id, next, Msg.make(why, {"kind": TaskKind.name_of(repo, next.kind)}),
 		codes, request_id)
@@ -276,7 +264,7 @@ static func __give(state: GameState, id: String, next: ArmyTask.Revision, why: V
 
 ## A recall as the next revision.
 static func cancel(state: GameState, id: String, request_id := "") -> Issued:
-	var task := task_of(state, id)
+	var task := ArmyTask.find(state, id)
 	if task == null:
 		return Issued.refused(Msg.make("order.refused.task_no_task"))
 	var live := task.live_units()
@@ -294,7 +282,7 @@ static func cancel(state: GameState, id: String, request_id := "") -> Issued:
 ## Only a revision newer than the unit's own is taken, never by a released
 ## unit (release); a recall sets it cancelled.
 static func receive(repo: DataRepository, state: GameState, id: String, revision: int, unit: String) -> Receipt:
-	var task := task_of(state, id)
+	var task := ArmyTask.find(state, id)
 	if task == null or not task.units.has(unit) or task.numbered(revision) == null:
 		return Receipt.new(Receipt.INVALID, Msg.make("order.refused.task_no_task"))
 	task = ArmyTask.edit_of(state, id)
@@ -328,7 +316,7 @@ static func reached_words(repo: DataRepository, given: ArmyTask.Revision, revisi
 
 ## The revision `unit` is acting on; null when it received none, or was recalled or released.
 static func acting(state: GameState, id: String, unit: String) -> ArmyTask.Revision:
-	var task := task_of(state, id)
+	var task := ArmyTask.find(state, id)
 	if task == null or not task.units.has(unit) or task.units[unit].released:
 		return null
 	var given := task.numbered(task.units[unit].received_revision)
@@ -337,7 +325,7 @@ static func acting(state: GameState, id: String, unit: String) -> ArmyTask.Revis
 
 ## Whether a revision of any task, a recall included, reached `unit` on `day` or later.
 static func reached_since(state: GameState, unit: String, day: int) -> bool:
-	return state.army_tasks.values().any(func(task: ArmyTask) -> bool:
+	return state.army_tasks.any(func(task: ArmyTask) -> bool:
 		var member: ArmyTask.Member = task.units.get(unit)
 		return member != null and member.received_revision > 0 and member.received_day >= day)
 
@@ -347,11 +335,11 @@ static func reached_since(state: GameState, unit: String, day: int) -> bool:
 ## no revision still riding to it, and stops travelling. The task goes on for
 ## its other units.
 static func release(state: GameState, unit: String, reason: Variant) -> void:
-	for id: String in __ids(state):
-		var held: ArmyTask.Member = task_of(state, id).units.get(unit)
+	for given in state.army_tasks:
+		var held: ArmyTask.Member = given.units.get(unit)
 		if held == null or held.status == ArmyTask.Member.CANCELLED:
 			continue
-		var task := ArmyTask.edit_of(state, id)
+		var task := ArmyTask.edit_of(state, given.id)
 		task.units[unit].status = ArmyTask.Member.CANCELLED
 		task.units[unit].released = true
 		task.note(state.absolute_day(), task.newest(), ArmyTask.Member.CANCELLED, unit, reason)
@@ -359,7 +347,7 @@ static func release(state: GameState, unit: String, reason: Variant) -> void:
 
 ## A courier that will never arrive: the unit stays as it was, with the reason.
 static func lapse(state: GameState, id: String, revision: int, unit: String, reason: Variant) -> void:
-	var task := task_of(state, id)
+	var task := ArmyTask.find(state, id)
 	if task != null and task.units.has(unit) and revision > task.units[unit].received_revision:
 		ArmyTask.edit_of(state, id).note(state.absolute_day(), revision, "lapsed", unit, reason)
 
@@ -370,7 +358,7 @@ static func lapse(state: GameState, id: String, revision: int, unit: String, rea
 static func current(state: GameState, code: String) -> ArmyTask:
 	var owner: ArmyTask = null
 	var newest: Array[int] = []
-	for task: ArmyTask in state.army_tasks.values():
+	for task in state.army_tasks:
 		var member: ArmyTask.Member = task.units.get(code)
 		if member == null or member.received_revision <= 0 or member.released:
 			continue

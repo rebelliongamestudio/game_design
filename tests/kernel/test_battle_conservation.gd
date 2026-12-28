@@ -172,7 +172,7 @@ func test_battle_defeat_rescues_custody_before_removing_holder() -> void:
 	assert_eq(PrisonerSystem.held_counts(f.state, f.enemy).total(), 0)
 	assert_eq(int(f.state.military_cohorts[String(f.code) + ":common"].released), 60)
 	assert_true(f.state.battles.is_empty())
-	assert_true(f.state.battle_records.has("5551"))
+	assert_true(BattleRecord.find(f.state, 5551) != null)
 
 func test_outside_recovery_then_battle_deaths_never_create_negative_survivors() -> void:
 	var f := _fixture()
@@ -229,8 +229,8 @@ func test_day_entry_releases_prisoners_after_the_last_guard_is_lost_outside_batt
 	assert_eq(PrisonerSystem.held_counts(f.state, f.enemy).total(), 0)
 	assert_eq(int(f.state.military_cohorts[String(f.code) + ":common"].released), 60)
 	TickEngine.new(f.repo).resolve_day(restored)
-	for table: String in ["prisoner_batches", "prisoner_events"]:
-		assert_eq(StateRecord.save_table(restored.get(table)), StateRecord.save_table(f.state.get(table)))
+	assert_eq(StateRecord.save_list(restored.prisoner_batches), StateRecord.save_list(f.state.prisoner_batches))
+	assert_eq(StateRecord.save_table(restored.prisoner_events), StateRecord.save_table(f.state.prisoner_events))
 
 
 ## A crown unit with no stored row that surrenders is marked captured in its table, not in a row

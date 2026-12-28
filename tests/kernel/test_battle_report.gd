@@ -102,7 +102,7 @@ func _day(engine: TickEngine, s: GameState) -> TickEngine.Day:
 	while out.status == "blocked":
 		var decision := out.decision
 		assert_eq(String(decision["kind"]), "battle_event")
-		var event: BattleEvent = s.battle_events.get(String(decision["token"]))
+		var event: BattleEvent = BattleEvent.find(s, String(decision["token"]))
 		var choice := BattleEvents.commander_choice(repo, s, event)
 		assert_ne(choice, "", "a lawful affordable choice is available")
 		if choice == "":

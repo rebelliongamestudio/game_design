@@ -109,7 +109,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _next_id() -> String:
 	var id := ""
-	while id == "" or session.kernel.state.recruitment_projects.has(id) or session.kernel.state.army_roster.has("recruited:" + id):
+	while id == "" or RecruitmentProject.find(session.kernel.state, id) != null or session.kernel.state.army_roster.has("recruited:" + id):
 		id = "ui:%d:%d:%d" % [session.kernel.state.absolute_day(), session.kernel.state.recruitment_projects.size(), _serial]
 		_serial += 1
 	return id
@@ -191,7 +191,7 @@ func refresh_quote() -> void:
 			%Quote.text += "\n" + Words.say(repo, state, "ui.recruit.final_unit", {"commoners": final.commoners, "nobles": final.noble_troops, "commander": final.commander})
 	__show_companies()
 	var lines: Array[String] = []
-	for project: RecruitmentProject in state.recruitment_projects.values():
+	for project in state.recruitment_projects:
 		lines.append(Words.say(repo, state, "ui.recruit.project", {"name": _project_name(project), "status": Words.word("ui.recruit.status", project.status), "worked": project.worked_days, "days": project.quote.build_days}))
 		if not Msg.is_ok(project.pause_reason):
 			lines.append(Words.text(repo, state, project.pause_reason))

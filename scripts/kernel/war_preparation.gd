@@ -63,7 +63,7 @@ static func of(repo: DataRepository, state: GameState) -> Named:
 static func __fights(repo: DataRepository, state: GameState, hosts: Array, came: int) -> Array[__Fight]:
 	var crown := repo.resolve_realm("player_realm")
 	var out: Array[__Fight] = []
-	for record: BattleRecord in state.battle_records.values():
+	for record in state.battle_records:
 		if record.rounds == 0 or record.start_day < came:
 			continue
 		var theirs := record.participants.filter(func(unit: BattleRecord.Participant) -> bool:
@@ -82,7 +82,7 @@ static func __fights(repo: DataRepository, state: GameState, hosts: Array, came:
 ## named: a host waits as long before it storms an open town.
 static func __wall(state: GameState, hosts: Array, came: int, fights: Array[__Fight]) -> Named:
 	for town in TownWalls.standing(state):
-		var since := maxi(state.town_walls[town].built, came)
+		var since := maxi(TownWall.find(state, town).built, came)
 		var fell := state.town_losses.any(func(loss: TownTake.Loss) -> bool:
 			return loss.town == town and loss.host in hosts and loss.day >= since)
 		if not fell and __came_to(state, hosts, town, since, fights):
@@ -117,7 +117,7 @@ static func __is_told_of(state: GameState, town: String, since: int) -> bool:
 ## The raised regiment or the hired company that held a field, a regiment first.
 static func __raised(repo: DataRepository, state: GameState, fights: Array[__Fight]) -> Named:
 	var raised: Array[String] = []
-	for levy: RecruitmentProject in state.recruitment_projects.values():
+	for levy in state.recruitment_projects:
 		if levy.request.is_new() and levy.status == RecruitmentProject.COMPLETE:
 			raised.append_array(levy.units())
 	var hired: Dictionary[String, String] = {}   # its regiment -> the company

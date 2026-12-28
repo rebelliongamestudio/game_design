@@ -198,7 +198,8 @@ func test_one_who_holds_prisoners_stays() -> void:
 	batch.holder_code = them
 	batch.disposition = "held"
 	batch.commoners = 5
-	s.prisoner_batches["t1"] = batch
+	batch.id = "t1"
+	s.prisoner_batches.append(batch)
 	TownMilitia.send_back(repo, s)
 	assert_true(s.foes.has(them), "his captives need him where they are")
 	s.prisoner_batches.clear()

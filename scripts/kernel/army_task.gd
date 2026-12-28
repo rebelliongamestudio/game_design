@@ -154,9 +154,17 @@ func read(row: Dictionary) -> void:
 	super(known)
 
 
-## The task `id`, for the one who writes it.
+## The task `p_id`, null for none.
+static func find(state: GameState, p_id: String) -> ArmyTask:
+	for task in state.army_tasks:
+		if task.id == p_id:
+			return task
+	return null
+
+
+## The same, for the one who writes it.
 static func edit_of(state: GameState, p_id: String) -> ArmyTask:
-	var task := edit(state.army_tasks, p_id) as ArmyTask
+	var task := edit_in(state.army_tasks, find(state, p_id)) as ArmyTask
 	task.touch()
 	return task
 

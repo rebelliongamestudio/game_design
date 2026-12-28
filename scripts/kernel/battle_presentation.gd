@@ -29,11 +29,10 @@ static func snapshot(repo: DataRepository, state: GameState, realm: String) -> B
 		out.reports.append(line)
 	out.detailed_reports = detailed_reports(state, realm)
 	out.prisoners = prisoner_view(repo, state, realm)
-	for token: String in state.battle_events:
-		var record := state.battle_events[token]
+	for record in state.battle_events:
 		if record.received_day < 0 or record.selected == "": continue
 		var line := BattleView.Line.new()
-		line.token = token
+		line.token = record.token
 		line.battle_id = record.battle_id
 		line.day = record.day
 		line.received_day = record.received_day
@@ -101,7 +100,7 @@ static func detailed_reports(state: GameState, realm: String) -> Array[BattleVie
 				var result := BattleView.Result.new()
 				result.told = detail.clone() as KingReport.Told
 				result.received_day = report.received_day
-				result.stakes = BattleStakes.of_record(state.battle_records.get(str(detail.battle_id)))
+				result.stakes = BattleStakes.of_record(BattleRecord.find(state, detail.battle_id))
 				var words: Variant = BattleReport.end_words(result.told.outcome.why)
 				if words != null:
 					result.told.outcome.reason = words
@@ -138,9 +137,8 @@ static func detailed_reports(state: GameState, realm: String) -> Array[BattleVie
 ## The proposals of `realm` that were carried out, and it knows it.
 static func __known_settlements(state: GameState, realm: String) -> Array[PrisonerProposal]:
 	var out: Array[PrisonerProposal] = []
-	for id: String in state.prisoner_proposals:
-		var proposal: PrisonerProposal = state.prisoner_proposals[id]
-		if realm in proposal.frozen.required_parties and PrisonerCommunications.projection(state, id).result != null:
+	for proposal in state.prisoner_proposals:
+		if realm in proposal.frozen.required_parties and PrisonerCommunications.projection(state, proposal.request.id).result != null:
 			out.append(proposal)
 	return out
 
@@ -207,7 +205,7 @@ static func __encounter_view(repo: DataRepository, state: GameState, battle_id: 
 
 
 static func __event_view(repo: DataRepository, state: GameState, token: String) -> DecisionView.Event:
-	var record: BattleEvent = state.battle_events.get(token)
+	var record := BattleEvent.find(state, token)
 	var out := __story_view(repo, record.event_id if record != null else "")
 	if record != null:
 		out.options = BattleEvents.choices_for(repo, state, record)
@@ -362,8 +360,7 @@ static func man_view(repo: DataRepository, state: GameState, id: String) -> Batt
 
 static func warrants(state: GameState, id: int) -> Array[BattleOrder]:
 	var out: Array[BattleOrder] = []
-	for token: String in state.battle_orders:
-		var order: BattleOrder = state.battle_orders[token]
+	for order in state.battle_orders:
 		if order.is_of(state, id):
 			out.append(order.clone() as BattleOrder)
 	return out
@@ -598,10 +595,10 @@ static func custody_observations(repo: DataRepository, state: GameState, realm: 
 	var batches: Array[PrisonerBatch] = []
 	var observed_day := state.absolute_day()
 	if battle_id < 0:
-		batches.assign(state.prisoner_batches.values())
+		batches.assign(state.prisoner_batches)
 	else:
 		var told: Array[BattleRecord.Custody] = []
-		var record: BattleRecord = state.battle_records.get(str(battle_id))
+		var record := BattleRecord.find(state, battle_id)
 		if record != null and record.holds("custody"):
 			told = record.custody
 			observed_day = record.end_day
@@ -668,7 +665,7 @@ static func prisoner_view(repo: DataRepository, state: GameState, realm: String)
 	# A holder gone from the roster, a militia sent home, is never near the king again: its town tells who has them now.
 	for row: KingReport.CustodyReading in known.values():
 		if row.holder_code == "" or Units.row(repo, row.holder_code, state) != null: continue
-		var batch: PrisonerBatch = state.prisoner_batches[row.id]
+		var batch := PrisonerBatch.find(state, row.id)
 		row.holder_code = batch.holder_code
 		var holder := Units.row(repo, row.holder_code, state)
 		row.holder_label = holder.label if holder != null else Msg.make("battle.prisoner.released")
@@ -682,12 +679,11 @@ static func prisoner_view(repo: DataRepository, state: GameState, realm: String)
 		out.current_count += row.count
 		out.historical_captured += row.historical_count
 		if row.count > 0: out.batches.append(row)
-	for id: String in state.prisoner_proposals:
-		var proposal: PrisonerProposal = state.prisoner_proposals[id]
+	for proposal in state.prisoner_proposals:
 		if realm in proposal.frozen.required_parties:
-			out.proposals.append(__proposal_view(repo, state, proposal, id))
+			out.proposals.append(__proposal_view(repo, state, proposal, proposal.request.id))
 	var next := state.prisoner_proposals.size() + 1
-	while state.prisoner_proposals.has("prisoner-ui:%d" % next): next += 1
+	while PrisonerProposal.find(state, "prisoner-ui:%d" % next) != null: next += 1
 	out.next_proposal_id = "prisoner-ui:%d" % next
 	for code: String in repo.kingdoms:
 		out.realm_labels[code] = repo.realm_named(code)

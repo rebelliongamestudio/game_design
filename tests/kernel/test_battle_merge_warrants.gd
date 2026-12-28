@@ -49,7 +49,7 @@ func test_opposite_orientation_remaps_the_side_and_delivers() -> void:
 	var f := _fixture(true)
 	_warrant(f, "def")
 	BattleMerge.day(f.repo, f.state)
-	var rec: BattleOrder = f.state.battle_orders["w2"]
+	var rec: BattleOrder = BattleOrder.find(f.state, "w2")
 	assert_eq(rec.request.side, "att")
 	assert_eq(rec.merge_remap.from_side, "def")
 	assert_eq(rec.merge_remap.to_side, "att")
@@ -64,7 +64,7 @@ func test_same_orientation_changes_nothing() -> void:
 	var f := _fixture(false)
 	_warrant(f, "att")
 	BattleMerge.day(f.repo, f.state)
-	var rec: BattleOrder = f.state.battle_orders["w2"]
+	var rec: BattleOrder = BattleOrder.find(f.state, "w2")
 	assert_eq(rec.request.side, "att")
 	assert_null(rec.merge_remap)
 	assert_eq(BattleOrders.deliver(f.repo, f.state, "w2").status, "delivered")

@@ -127,8 +127,16 @@ static func from_dict(d: Dictionary) -> BattleEvent:
 	return e
 
 
-## The record under `token`, to write.
+## The event of `of_token`, null for none.
+static func find(state: GameState, of_token: String) -> BattleEvent:
+	for event in state.battle_events:
+		if event.token == of_token:
+			return event
+	return null
+
+
+## The same, to write.
 static func edit_of(state: GameState, of_token: String) -> BattleEvent:
-	var e := StateRecord.edit(state.battle_events, of_token) as BattleEvent
+	var e := edit_in(state.battle_events, find(state, of_token)) as BattleEvent
 	e.touch()
 	return e
