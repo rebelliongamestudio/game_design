@@ -18,5 +18,6 @@ func show_figure(figure: LawAhead.Figure, beside: bool) -> void:
 	%Then.add_theme_color_override(&"font_color", better if way > 0.0 else worse if way < 0.0 else ink)
 
 
-func text() -> String:
+## Test seam.
+func written() -> String:
 	return "%s %s %s" % [%What.text, %Now.text, %Then.text]

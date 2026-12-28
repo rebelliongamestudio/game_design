@@ -97,5 +97,5 @@ func __shown(of: Container) -> PackedStringArray:
 	var out: PackedStringArray = []
 	for line: LawFigure in of.get_children():
 		if line.visible:
-			out.append(line.text())
+			out.append(line.written())
 	return out
