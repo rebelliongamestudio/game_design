@@ -1808,7 +1808,7 @@ msgid "card.order.granary"
 msgstr "修建粮仓 — 你自己的 {civil} 民用物资"
 
 msgid "card.order.granary_full"
-msgstr "在{manor}修建粮仓 — 用你自己的 {civil} 民用物资，工期 {days_as_days}。建成后那里的收成多 {pct}%，你自己的库里每月另进 {goods} 民用物资。"
+msgstr "在{manor}修建粮仓 — 用你自己的 {civil} 民用物资，工期 {days_as_days}。建成后那里的收成多 {pct}%，荒年也至少收到平年的 {share}%；你自己的库里每月另进 {goods} 民用物资。"
 
 msgid "card.order.hurry"
 msgstr "加急{building_upper} — {gold} 金"
@@ -6354,13 +6354,13 @@ msgid "data.book.grain_policy.title"
 msgstr "粮食政策"
 
 msgid "data.book.granary.lines"
-msgstr "出产 {output_signed}%|储备粮每月 {grain_signed}|王室每月能多卖的货：每类值 {sells} 金"
+msgstr "出产 {output_signed}%|荒年：至少收到平年的 {kept}%|你自己的存粮每月 {grain_signed}|王室每月能多卖的货：每类值 {sells} 金"
 
 msgid "data.book.granary.quote"
 msgstr "又闹老鼠。买猫两只，一只一便士。粮仓现有猫：一只。"
 
 msgid "data.book.granary.rule"
-msgstr "建在产粮食的庄园。它每月往王国的储备里送粮；有了地方存放，王室每月能卖掉的货也多一些。它救不了坏收成：到了荒年，地里还是长得少。"
+msgstr "建在产粮食的庄园。收进仓里的粮不会烂掉，所以荒年里那里的收成少损失一些。它每月往你自己的库里送粮；有了地方存放，王室每月能卖掉的货也多一些。"
 
 msgid "data.book.granary.title"
 msgstr "粮仓"
@@ -24366,10 +24366,10 @@ msgid "order.tradeoff.granary_once"
 msgstr "粮仓落成时带来 {goods} 民用物资，只此一次，往后不再添。"
 
 msgid "order.tradeoff.granary_harvest"
-msgstr "可以建在{manor}，工期 {days_as_days}。建成后那里的收成多 {pct}%，你自己的库里每月另进 {goods} 民用物资。要是赶在今年秋收前建成，王室存粮还能多收 {harvest}。"
+msgstr "可以建在{manor}，工期 {days_as_days}。建成后那里的收成多 {pct}%，荒年也至少收到平年的 {share}%；你自己的库里每月另进 {goods} 民用物资。要是赶在今年秋收前建成，王室存粮还能多收 {harvest}。"
 
 msgid "order.tradeoff.granary_works"
-msgstr "可以建在{manor}，工期 {days_as_days}。建成后那里的收成多 {pct}%，你自己的库里每月另进 {goods} 民用物资。"
+msgstr "可以建在{manor}，工期 {days_as_days}。建成后那里的收成多 {pct}%，荒年也至少收到平年的 {share}%；你自己的库里每月另进 {goods} 民用物资。"
 
 msgid "order.tradeoff.harsh_justice"
 msgstr "以恐惧换秩序；代价是民心。"
@@ -26060,6 +26060,9 @@ msgstr "每月耗用 {units} {good}"
 
 msgid "ui.map.yield.gold"
 msgstr "每月 {gold_signed} 金"
+
+msgid "ui.map.yield.lean"
+msgstr "荒年收成至少有平年的 {share}%"
 
 msgid "ui.map.yield.line"
 msgstr "{name} — {items}"

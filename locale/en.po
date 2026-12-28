@@ -1968,7 +1968,7 @@ msgid "card.order.granary"
 msgstr "GRANARY — {civil} of your civil goods"
 
 msgid "card.order.granary_full"
-msgstr "BUILD A GRANARY at {manor} — {civil} civil goods of your own and {days_as_days} of work. Then the land there yields {pct}% more, and {goods} civil goods a month come to your own stores besides."
+msgstr "BUILD A GRANARY at {manor} — {civil} civil goods of your own and {days_as_days} of work. Then the land there yields {pct}% more, and at least {share}% of a common harvest in a lean year; {goods} civil goods a month come to your own stores besides."
 
 msgid "card.order.hurry"
 msgstr "HURRY {building_upper} — {gold}g"
@@ -6620,13 +6620,13 @@ msgid "data.book.grain_policy.title"
 msgstr "Grain policy"
 
 msgid "data.book.granary.lines"
-msgstr "Output {output_signed}%|Grain in the stores {grain_signed} a month|Goods the crown can sell: {sells} gold more a month of each kind"
+msgstr "Output {output_signed}%|In a lean year: at least {kept}% of a common harvest|Grain in your own stores {grain_signed} a month|Goods the crown can sell: {sells} gold more a month of each kind"
 
 msgid "data.book.granary.quote"
 msgstr "Rats again. Two cats bought, at a penny each. Cats now in the granary: one."
 
 msgid "data.book.granary.rule"
-msgstr "For a manor that grows food. It sends grain to the realm's stores, and with room to keep things the crown can sell more of its goods each month. It does not save a bad harvest: in a lean year the fields still give less."
+msgstr "For a manor that grows food. What is under its roof does not rot, so a lean year takes less of the harvest there. It sends grain to your own stores, and with room to keep things the crown can sell more of its goods each month."
 
 msgid "data.book.granary.title"
 msgstr "Granary"
@@ -25041,13 +25041,13 @@ msgid "order.tradeoff.grain_ration"
 msgstr "Stretches stores through winter; the villages will grumble."
 
 msgid "order.tradeoff.granary_harvest"
-msgstr "At {manor} it would take {days_as_days}. Then the land there yields {pct}% more, and {goods} civil goods a month come to your own stores besides. If it stands by this year's harvest, the crown's stores gain {harvest} more."
+msgstr "At {manor} it would take {days_as_days}. Then the land there yields {pct}% more, and at least {share}% of a common harvest in a lean year; {goods} civil goods a month come to your own stores besides. If it stands by this year's harvest, the crown's stores gain {harvest} more."
 
 msgid "order.tradeoff.granary_once"
 msgstr "It comes stocked with {goods} civil goods, once; it brings no more after that."
 
 msgid "order.tradeoff.granary_works"
-msgstr "At {manor} it would take {days_as_days}. Then the land there yields {pct}% more, and {goods} civil goods a month come to your own stores besides."
+msgstr "At {manor} it would take {days_as_days}. Then the land there yields {pct}% more, and at least {share}% of a common harvest in a lean year; {goods} civil goods a month come to your own stores besides."
 
 msgid "order.tradeoff.harsh_justice"
 msgstr "Order through fear; contentment pays for it."
@@ -26855,6 +26855,9 @@ msgstr "uses up {units} {good} a month"
 
 msgid "ui.map.yield.gold"
 msgstr "{gold_signed} gold a month"
+
+msgid "ui.map.yield.lean"
+msgstr "in a lean year at least {share}% of a common harvest"
 
 msgid "ui.map.yield.line"
 msgstr "{name} — {items}"
