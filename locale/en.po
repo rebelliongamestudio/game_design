@@ -441,6 +441,9 @@ msgstr "neither side could win; the attackers marched off"
 msgid "army.warrant.end.emptied"
 msgstr "no one is left to fight"
 
+msgid "army.warrant.end.no_food"
+msgstr "the stormers ran out of food"
+
 msgid "army.warrant.end.rout_attacker"
 msgstr "the attackers are routed"
 
@@ -19561,6 +19564,9 @@ msgstr "{Host_name}: {mode_name}."
 msgid "dev.host.moves_on"
 msgstr "Moves on from the town no sooner than {date}."
 
+msgid "dev.host.no_food"
+msgstr "Cannot storm the town: no food to attack on."
+
 msgid "dev.host.no_way_in"
 msgstr "Cannot storm the town yet: no breach and no ladders."
 
@@ -20636,6 +20642,9 @@ msgstr "The battle at {place} is over on its day {rounds}: {raider_realm}'s host
 
 msgid "letter.battle.battle_end_lost_rebels"
 msgstr "The battle at {place} is over on its day {rounds}: the rebels hold the field and ours are driven off."
+
+msgid "letter.battle.battle_end_no_food"
+msgstr "The battle at {place} is broken off on its day {rounds}: those who stormed the town have no food left to fight on."
 
 msgid "letter.battle.battle_end_none"
 msgstr "The battle at {place} is over on its day {rounds}: no one is left standing to claim the field."
@@ -21851,6 +21860,9 @@ msgstr "This needs your hand, my lord: {matter}"
 msgid "letter.report.needs_too"
 msgstr "And this: {matter}"
 
+msgid "letter.siege.awaits_food"
+msgstr "There is a way into the town, but the men have no food to storm on. Supplies must reach us first."
+
 msgid "letter.siege.awaits_order"
 msgstr "We can storm the town, and await your order."
 
@@ -21941,11 +21953,17 @@ msgstr "The storm of {town} was thrown back and the ladders are lost. We must ma
 msgid "letter.siege.sacked"
 msgstr "The men sacked the town: goods worth {goods} go to your war stores."
 
+msgid "letter.siege.storm_broken_off"
+msgstr "The men who stormed {town} have no food left to fight on, and I have broken off the storm. Once supplies reach us it needs a new order from you."
+
 msgid "letter.siege.storm_cost"
 msgstr "It cost us {dead} dead, {wounded} wounded and {captured} taken."
 
 msgid "letter.siege.storm_goes_in"
 msgstr "The storm is ordered and goes in."
+
+msgid "letter.siege.storm_off"
+msgstr "The men have no food left to storm {town} on, and I have called the storm off. Once supplies reach us it needs a new order from you."
 
 msgid "letter.siege.strength"
 msgstr "We are {men} fit men before the town."
@@ -24250,6 +24268,9 @@ msgstr "The walls of {town} stand and there are no ladders: nobody can storm it 
 
 msgid "order.refused.siege_none"
 msgstr "No regiment of ours lies before {town}."
+
+msgid "order.refused.siege_storm_no_food"
+msgstr "The men before {town} have no food to storm on. Supplies must reach them first."
 
 msgid "order.refused.siege_storm_ordered"
 msgstr "The storm of {town} is already ordered."

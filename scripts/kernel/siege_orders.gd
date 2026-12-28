@@ -64,6 +64,8 @@ static func assault_refusal(repo: DataRepository, state: GameState, town: String
 		return Msg.make("order.refused.siege_storm_ordered", {"town": town})
 	if not SiegeStorm.possible(repo, state, rec):
 		return Msg.make("order.refused.siege_no_way_in", {"town": town})
+	if not SiegeStorm.has_food(repo, state, Siege.of_town(state, town)):
+		return Msg.make("order.refused.siege_storm_no_food", {"town": town})
 	return Msg.ok()
 
 

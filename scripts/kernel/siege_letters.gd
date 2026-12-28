@@ -9,8 +9,8 @@ extends RefCounted
 const KIND := "siege"
 ## The events that make a letter, in the order it tells them.
 const TOLD: Array[String] = ["siege_ours_begin", "siege_ours_tunnel", "siege_ours_breached", "siege_ours_ladders", "siege_ours_guns_left",
-	"siege_ours_repulsed", "siege_ours_terms_refused", "siege_ours_terms_agreed", "siege_ours_terms_off", "siege_ours_taken",
-	"siege_ours_lifted", "siege_ours_liberated"]
+	"siege_ours_repulsed", "siege_ours_storm_off", "siege_ours_terms_refused", "siege_ours_terms_agreed", "siege_ours_terms_off",
+	"siege_ours_taken", "siege_ours_lifted", "siege_ours_liberated"]
 
 ## A town taken on terms, by how its garrison left it.
 const OPENED: Dictionary[String, String] = {SiegeOffer.ARMED: "letter.siege.taken_terms_armed",
@@ -89,7 +89,7 @@ static func __facts(repo: DataRepository, state: GameState, town: String, events
 		for e: Dictionary in events:
 			if e["kind"] == kind:
 				lines.append_array(__event_lines(e))
-				if kind == "siege_ours_repulsed":
+				if kind == "siege_ours_repulsed" or (kind == "siege_ours_storm_off" and e["fought"]):
 					lines.append_array(__cost_lines(state, town))
 	var rec := SiegeOrders.of(repo, state, town)
 	if rec != null:
@@ -116,6 +116,8 @@ static func __event_lines(e: Dictionary) -> Array:
 			return [e["reason"]]
 		"siege_ours_repulsed":
 			return [Msg.make("letter.siege.repulsed_ladders" if e["ladders"] else "letter.siege.repulsed", {"town": town})]
+		"siege_ours_storm_off":
+			return [Msg.make("letter.siege.storm_broken_off" if e["fought"] else "letter.siege.storm_off", {"town": town})]
 		"siege_ours_terms_refused":
 			return [Msg.make("letter.siege.terms_refused", {"town": town, "reason": e["reason"]})]
 		"siege_ours_terms_off":
@@ -230,5 +232,5 @@ static func camp_lines(repo: DataRepository, state: GameState, rec: Siege) -> Ar
 	if rec.assault_due or rec.assault:
 		lines.append(Msg.make("letter.siege.storm_goes_in"))
 	elif SiegeStorm.possible(repo, state, rec):
-		lines.append(Msg.make("letter.siege.awaits_order"))
+		lines.append(Msg.make("letter.siege.awaits_order" if SiegeStorm.has_food(repo, state, id) else "letter.siege.awaits_food"))
 	return lines

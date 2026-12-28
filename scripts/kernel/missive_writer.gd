@@ -575,6 +575,8 @@ static func _end_key(repo: DataRepository, state: GameState, e: Dictionary, roun
 		return _withdrawn_key(repo, state, e)
 	if String(e["why"]) in BattleEnvoys.ENDS.values():
 		return "battle_end_" + String(e["why"])
+	if String(e["why"]) == BattleSystem.NO_FOOD:
+		return "battle_end_no_food"
 	if winner == "":
 		return "battle_end_none"
 	# who held the field: the winning side's regiments, as they fought (the
