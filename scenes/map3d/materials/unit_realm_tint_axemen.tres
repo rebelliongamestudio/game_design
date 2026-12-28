@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://c4tdplom5lt4u" path="res://assets/3D/units/axemen/axemen_axemen_atlas.jpg" id="2_ndkwv"]
 [ext_resource type="Texture2D" uid="uid://wxm33fvgh0qq" path="res://assets/3D/units/axemen/axemen_axemen_atlas_mr.jpg" id="3_q8j8o"]
 [ext_resource type="Texture2D" uid="uid://d0jo64u68yeoj" path="res://assets/3D/units/axemen/axemen_axemen_atlas_n.jpg" id="4_li2p3"]
-[ext_resource type="Texture2D" uid="uid://b4db0uhpj43sf" path="res://assets/3D/units/infantry/infantry_tunic_mask.png" id="5_j1p1w"]
+[ext_resource type="Texture2D" path="res://assets/3D/units/axemen/axemen_tunic_mask.png" id="5_j1p1w"]
 
 [resource]
 render_priority = 1

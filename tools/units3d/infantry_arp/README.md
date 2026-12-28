@@ -222,7 +222,7 @@ ATTACK, the batch-2 clips with the axe grip). It keeps the contract and the auth
 so the export is the infantry's with ARM `axemen`: 9,105 tris, 70 bones, rest height 1.636 m,
 MARCH `stride_m` 1.4838 and `steps` 0.2121;0.9091 (the same walk: its legs match the infantry's to
 2e-7 m over a 420-phase capture), foot-lock offsets 36 / 41 mm, axe–leg gap 0.51 m. Its tunic mask
-is the infantry's byte for byte (not shipped twice); its realm tint is
+is the infantry's without the specks in the mail (`mail_maps.py`); its realm tint is
 `scenes/map3d/materials/unit_realm_tint_axemen.tres` (the overlay must read the figure's own atlas).
 Pivots: `pivot_mapping.py --arm axemen` with every infantry value; plan `axemen_pivot_plan.json`,
 fixture `tests/fixtures/axemen_pivot_mapping.json`. Scene `scenes/models/units/axemen.tscn` and the

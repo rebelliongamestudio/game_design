@@ -2,6 +2,18 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://cydpisrguph2n"
+path.s3tc="res://.godot/imported/infantry_mail_rings_n.png-c1d59189d0f522b13b0d36d97c5aed76.s3tc.ctex"
+path.etc2="res://.godot/imported/infantry_mail_rings_n.png-c1d59189d0f522b13b0d36d97c5aed76.etc2.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/3D/units/infantry/infantry_mail_rings_n.png"
+dest_files=["res://.godot/imported/infantry_mail_rings_n.png-c1d59189d0f522b13b0d36d97c5aed76.s3tc.ctex", "res://.godot/imported/infantry_mail_rings_n.png-c1d59189d0f522b13b0d36d97c5aed76.etc2.ctex"]
 
 [params]
 

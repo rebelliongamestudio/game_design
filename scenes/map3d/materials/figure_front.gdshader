@@ -32,7 +32,8 @@ void vertex() {
 }
 
 // The view-space normal `n` turned by the tangent-space `bump` of a tile laid by `uv`. The mesh's own tangents
-// follow its first map, so the tile's are read from how `uv` runs over the surface at `at`.
+// follow its first map, so the tile's are read from how `uv` runs over the surface at `at`. Where `uv` does not run
+// (a face the tile is not laid on has one point of it) `n` stays: a normal of no length draws the face black.
 vec3 bumped(vec3 n, vec3 bump, vec3 at, vec2 uv) {
 	vec3 px = dFdx(at);
 	vec3 py = dFdy(at);
@@ -43,8 +44,11 @@ vec3 bumped(vec3 n, vec3 bump, vec3 at, vec2 uv) {
 	float side = dot(cross(px, py), n) < 0.0 ? -1.0 : 1.0;
 	vec3 right = (a * ux.x + b * uy.x) * side;
 	vec3 up = -(a * ux.y + b * uy.y) * side;
-	float size = inversesqrt(max(max(dot(right, right), dot(up, up)), 1e-20));
-	return normalize((right * bump.x + up * bump.y) * size + n * bump.z);
+	float size = max(length(right), length(up));
+	if (size < 1e-9) {
+		return n;
+	}
+	return normalize((right * bump.x + up * bump.y) / size + n * bump.z);
 }
 
 void fragment() {
@@ -61,7 +65,7 @@ void fragment() {
 		vec2 at = UV2 * detail_scale;
 		ALBEDO *= mix(vec3(1.0), texture(detail_albedo, at).rgb, share);
 		vec3 bump = vec3(texture(detail_normal, at).rg * 2.0 - 1.0, 0.0);
-		bump.z = sqrt(max(1.0 - dot(bump.xy, bump.xy), 0.0));
+		bump.z = sqrt(max(1.0 - dot(bump.xy, bump.xy), 0.01));
 		NORMAL = normalize(mix(NORMAL, bumped(NORMAL, bump, VERTEX, UV2), share));
 	}
 	if (backlight_enabled) {
