@@ -25,12 +25,22 @@ theme_type_variation = &"HeaderLabel"
 text = "Conduct in the field"
 
 [node name="Line" type="HBoxContainer" parent="." unique_id=1823265510]
+unique_name_in_owner = true
+editor_description = "Pressed anywhere, it takes the law in hand (LawRow.taken); the row in hand is gilded by LawRow._draw."
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
+mouse_filter = 1
+mouse_default_cursor_shape = 2
 theme_override_constants/separation = 12
+
+[node name="Edge" type="Control" parent="Line"]
+editor_description = "Keeps the words off the gilt edge of the row in hand."
+layout_mode = 2
+mouse_filter = 2
 
 [node name="Label" type="Label" parent="Line" unique_id=1502011575]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 0)
+custom_minimum_size = Vector2(196, 0)
 layout_mode = 2
 theme_type_variation = &"InfoLabel"
 text = "Tax rate"
@@ -44,66 +54,42 @@ text = "5"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Delivery" type="Label" parent="Line" unique_id=589435258]
-unique_name_in_owner = true
+[node name="Told" type="VBoxContainer" parent="Line"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = -2
+
+[node name="Delivery" type="Label" parent="Line/Told" unique_id=589435258]
+unique_name_in_owner = true
+layout_mode = 2
 theme_type_variation = &"InfoHead"
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 17
 text = "20 / 20 provinces"
-vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Places" type="Button" parent="Line" unique_id=1923015330]
+[node name="Places" type="Button" parent="Line/Told" unique_id=1923015330]
 unique_name_in_owner = true
 editor_description = "Opens the laws screen's list of places not yet told (LawsScreen._show_places)."
 layout_mode = 2
-size_flags_vertical = 4
+size_flags_horizontal = 0
 focus_mode = 0
-theme_type_variation = &"Command"
+theme_type_variation = &"CardLink"
+theme_override_font_sizes/font_size = 16
 text = "Places"
 
 [node name="Choice" type="OptionButton" parent="Line" unique_id=1743929024]
 unique_name_in_owner = true
-editor_description = "Its items are the law's values (LawRow.setup: a toggle's two, a choice's names, a range's levels). Its popup wears the CardMenuPopup kind, set in code: a popup is no scene node."
+editor_description = "Its items are the law's values (LawRow.setup: a toggle's two, a choice's names, a range's levels). Its popup wears the LawMenuPopup kind, set in code: a popup is no scene node."
 custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
+size_flags_vertical = 4
 focus_mode = 0
 theme_type_variation = &"CardMenu"
 theme_override_font_sizes/font_size = 20
 fit_to_longest_item = false
-
-[node name="Decree" type="Button" parent="Line" unique_id=1267894580]
-unique_name_in_owner = true
-editor_description = "Greyed (disabled) by LawRow.refresh while the preview gives a refusal."
-layout_mode = 2
-size_flags_vertical = 4
-focus_mode = 0
-theme_type_variation = &"Command"
-text = "Decree"
-
-[node name="Notes" type="MarginContainer" parent="." unique_id=1699696751]
-unique_name_in_owner = true
-editor_description = "The row's note (the chosen value's effects, its cost or why it cannot be sent): LawRow.refresh hides it, and each label in it, while it has nothing to say, so a row gives its space back."
-layout_mode = 2
-theme_override_constants/margin_left = 232
-
-[node name="NotesCol" type="VBoxContainer" parent="Notes" unique_id=1102207834]
-layout_mode = 2
-theme_override_constants/separation = 0
-
-[node name="Effects" type="Label" parent="Notes/NotesCol" unique_id=1791916812]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"InfoHead"
-text = "Effects: once: unrest −2.0 per point"
-autowrap_mode = 3
-
-[node name="Preview" type="Label" parent="Notes/NotesCol" unique_id=2081693302]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"InfoLabel"
-text = "20 couriers · 40 gold · order 1 gold · 9 days at most"
-autowrap_mode = 3
 
 [node name="Rule" type="HSeparator" parent="." unique_id=2019839426]
 layout_mode = 2

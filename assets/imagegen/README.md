@@ -94,7 +94,7 @@ see `docs/art_team/README.md`.
 | File | Role |
 |---|---|
 | `generate.py` | The driver (stdlib only). Reads `prompts.csv` (or `--prompts-file`), fills a template, queues it, downloads the result. |
-| `prompts.csv` | Parsed from the library (882 rows: `id, chapter, dir, title, canvas, width, height, subject, appearance`). Rebuild with `--build-csv` after editing the library; never edit by hand. |
+| `prompts.csv` | Parsed from the library (`id, chapter, dir, title, canvas, width, height, subject, appearance`). Rebuild with `--build-csv` after editing the library; never edit by hand. |
 | `canvas.json` | The `[C-…]` canvas fragments (library §1.3 plus later ones: `C-ESTATE`, `C-ARMS`, `C-TOWN`, `C-TOWNFLAT`, `C-TILEWIDE`, `C-APPICON`, …). |
 | `STYLE_CORE.txt` / `NEGATIVE.txt` | Library appendix A / B: the v2 colour-pencil core for characters, UI icons and the estate paintings (event art: "Painted event art" below). |
 | `STYLE_CORE_<x>.txt` + `NEGATIVE_<x>.txt` | Other style cores; `--style-file` picks one and its negative pairs by name (`--negative-file` overrides). Present: `map_sepia` (greyscale D- map symbols; natural pieces — trees, hills, fields, marsh — need `--negative-file NEGATIVE_map_sepia_natural.txt` or churches creep in), `satellite_flat` (the biome ground tiles), `town_satblend` (the aerial settlements), `arms_matte` (house and kingdom arms), `app_icon` (X-01), `ui_vellum` (the U- panel plate), `town_ground` (the TG- ground of towns and villages, seen from four metres up: cobbles, flagstones, beaten earth). |
@@ -164,15 +164,25 @@ desktop's address; other flags pass through to generate.py. Edits are not split:
 
 Every file is sized by its USE (design px × the ~3x largest window scale), never one size for all.
 
-## Painted event art (V-35..V-57, V-82)
+## Painted event art (Act I: V-35..V-57, V-82; Acts II and III: from V-58)
 
-The chapter-0 event pictures are hand-painted illustrations (`docs/design/ART_DIRECTION.md`, "Event illustrations"), made in two passes on the desktop at full quality, entries in `event_painted_prompts.csv`:
+The chapter-0 event pictures are hand-painted illustrations (`docs/design/ART_DIRECTION.md`, "Event illustrations"). Those of Acts II and III are made as "Acts II and III" below says. Those of Act I are made in two passes on the desktop at full quality, entries in `event_painted_prompts.csv`:
 
 1. **Draw**: `generate.py --prompts-file event_painted_prompts.csv --ids V-xx --model qwen2512deskfull --style-file STYLE_CORE_event_painted.txt` for a room or a group, `STYLE_CORE_event_painted_wide.txt` for a landscape or a street (it names no people, so the model does not fill the foreground with faces), `STYLE_CORE_event_painted_women.txt` for a scene with no man in it (the room core speaks of stubble). Open a subject with "exactly N people, nobody else" when the model adds figures.
    **A named person comes from their portrait, not from words**: edit the render with `--model qwenedit_deskfull --images <render>,<portrait>`, the second image being the approved one in `assets/2D/portraits/cast/full/`, and an instruction that the person becomes exactly the one in image 2 and that everything else stays. In the game the talk box covers the lowest tenth of the band, so what the scene is about must stand above that; look at it in the window (`snapshot_screen.tscn -- --screen root --event <id>`). Where face, hands and that thing do not all fit, the picture needs more width, not a tighter cut: put it at the left of a flat grey frame of the band's shape, have the same model continue wall and table over the grey, and join only that new side to the original, which stays as it was (V-82).
 2. **Repaint**: `event_repaint.py pad` the render, edit it with `--model qwenedit_deskfull --images <padded> --instruction "$(cat event_repaint_instruction.txt)"` at the edit's own size (forcing `--canvas C-EVENT` on the edit turns the finish garish), then `event_repaint.py fit <padded> <repaint> out/events/V-xx_painted_final.png`. The edit zooms 3-7% into its input; the pad and the fit keep the framing.
 
 `event_art.csv` picks these with the seed cell `painted_final`; install with `install_map_art.py events`. V-37 and V-53 were drawn with the first draft of the room core, which spoke of the people in every scene.
+
+### Acts II and III
+
+The picture is drawn once and never repainted as a whole, because each whole-picture edit smooths the paint. Only parts are changed, and the brush marks come from a real painting. `event_paint.py` (numpy, OpenCV, SciPy) does the parts that need no model; its header gives the arguments.
+
+1. **Draw** as in step 1 above, with `--style-file STYLE_CORE_event_history.txt` (it has no negative of its own, so `NEGATIVE.txt` applies). The subject says where the one light falls and what stays in the dark, gives each person a different thing to do or look at, and names each object by its form of about 1450 ("squat pewter beakers", not "cups"). Draw four and pick by the composition.
+2. **Change the parts**, one at a time: each named person's face, then any object that is wrong. `event_paint.py cut` a square of 176 to 256 px round it; edit the square with `--model qwenedit_deskfull --images <square>[,<portrait's head>]` and an instruction that names the one thing that changes and says that everything else stays; `event_paint.py join` it back. Two faces in one edit get mixed up.
+3. **Lay on the paint**: `event_paint.py paint <picture> out/events/V-xx_painted_final.png <face> …`, each face as `X:Y:R`, so that it keeps more of its own detail. The brush marks are those of `event_paint_reference.jpg`, a part of Ilya Repin's *They Did Not Expect Him* (1884–1888, public domain, scan from Wikimedia Commons).
+
+Look at the result enlarged three times: faces, hands, the edges of each joined part.
 
 ## Arms
 

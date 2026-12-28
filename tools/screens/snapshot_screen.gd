@@ -110,6 +110,12 @@ var _root: GameRoot = null
 var _layer := ""
 ## --laws-page economy|politics|military (with --layer laws): the laws screen's page.
 var _laws_page := ""
+## --laws-choose LAW=VALUE (with --layer laws): that value chosen in the law's menu, so its sheet stands beside
+## the rows; --laws-menu leaves the menu open.
+var _laws_choose := ""
+var _laws_menu := false
+## --laws-give (with --laws-choose): the decree given by its button, so the councillor who minds it speaks.
+var _laws_give := false
 ## --laws-decree LAW=VALUE@DAYS (with --layer laws): decree that law, then run DAYS days, so the
 ## screen shows a decree part-way home.
 var _laws_decree := ""
@@ -319,7 +325,8 @@ var _supply_front_before := false   # --supply-front-before: the same line left 
 ## --supply-cut garrison|host|unseen (with --screen root): a regiment's supply road is cut by an enemy
 ## garrison, by a column of the main host, or by one the crown has not seen; the day's step finds it and
 ## the Marshal writes. Prints the regiment and the place, for --regiment, --look3d and the letter.
-## --supply-cut FILE.json: a save in which a road is cut, as it was played.
+## --supply-cut FILE.json: a save in which a road is cut, as it was played. --supply-cut none[:N]: five (N) of the king's
+## regiments stand in the field beside their towns with nothing to eat and no supply point; play a day for the letters.
 var _supply_cut := ""
 var _shot_frame := 40
 ## The Missive board and spies, all with --screen root:
@@ -522,6 +529,12 @@ func _ready() -> void:
 			_layer = args[i + 1]
 		elif args[i] == "--laws-page":
 			_laws_page = args[i + 1]
+		elif args[i] == "--laws-choose":
+			_laws_choose = args[i + 1]
+		elif args[i] == "--laws-menu":
+			_laws_menu = true
+		elif args[i] == "--laws-give":
+			_laws_give = true
 		elif args[i] == "--laws-decree":
 			_laws_decree = args[i + 1]
 		elif args[i] == "--speaker":
@@ -1331,6 +1344,8 @@ func _process(_delta: float) -> void:
 	# the gameplay chrome (top bar, bottom tabs, ticker) around a real screen.
 	if _lang != "" and _frames == 4:   # after the game's settings have set theirs
 		TranslationServer.set_locale(_lang)
+	if _laws_menu and _frames == 34:   # a menu opened earlier shuts as the window takes the focus
+		_root.laws_screen().row(_laws_choose.get_slice("=", 0)).choice().show_popup()
 	if _root != null and _frames == 4 and not _title:
 		_root._switch_to(GameShell.State.COURT)
 		_root.current_screen.enter_court(null)
@@ -1344,6 +1359,15 @@ func _process(_delta: float) -> void:
 			_root._on_bottom_tab(_layer.to_upper())
 			if _layer.to_upper() == "LAWS" and _laws_page != "":
 				_root._laws_screen.show_page(_laws_page)
+			if _laws_choose != "":
+				var wanted := _laws_choose.split("=")
+				var row := _root.laws_screen().row(wanted[0])
+				for item in row.choice().item_count:
+					if String(row.choice().get_item_metadata(item)) == wanted[1]:
+						row.choice().select(item)
+						row.choice().item_selected.emit(item)
+				if _laws_give:
+					_root.laws_screen().decree_button().pressed.emit()
 		if _manor != "" and _root.current_screen.has_method("detail_panel"):
 			var cell := MapManors.find(session.kernel.data, _manor) if _manor != "first" else int(MapManors.manors_of_house(
 				session.kernel.data, session.kernel.state, MapManors.crown(session.kernel.state), session.kernel.data.resolve_realm("player_realm"))[0])
@@ -1629,6 +1653,9 @@ func _lay_supply_cut() -> void:
 		for unit: String in session.kernel.state.supply_lines:
 			__tell_supply_cut(unit)
 		return
+	if _supply_cut.begins_with("none"):
+		session.fixture(__leave_hungry)
+		return
 	session.fixture(func(st: GameState) -> void:
 		var raider := repo.resolve_realm("raider_realm")
 		ForeignRealm.edit_of(st, raider).band = "Enemy"
@@ -1661,6 +1688,18 @@ func _lay_supply_cut() -> void:
 					Sighting.record(st, foes[0], Sighting.make(Sighting.KIND_UNIT, foes[0], at, st.absolute_day(), Sighting.SPY, 500))
 				if _cut_line(repo, st, unit, town):
 					return)
+
+
+func __leave_hungry(st: GameState) -> void:
+	var codes := st.regiments.keys().filter(func(code: String) -> bool:
+		return not Units.is_naval(session.kernel.data, code, st) and HouseMen.is_kings(session.kernel.data, st, code) \
+			and SupplyLines.home_town(session.kernel.data, st, code) != "")
+	codes.sort()
+	for code: String in codes.slice(0, int(_supply_cut.get_slice(":", 1)) if ":" in _supply_cut else 5):
+		var entry := Regiment.edit_of(st, code)
+		entry.camp_town = ""
+		entry.supplies = 0
+		st.supply_lines.erase(code)
 
 
 ## The first regiment 14 km beyond the town of `foe`'s garrison, fed by a realm town past it.

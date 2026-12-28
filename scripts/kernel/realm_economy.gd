@@ -401,6 +401,13 @@ static func weighted_number(repo: DataRepository, state: GameState, law: String)
 	return float(weighted) / float(people)
 
 
+## What the tax in force adds to the realm's unrest in a month, less what the villages forget in one: the
+## rate each province pays, weighted by its people, and not the decree still on the road.
+static func tax_unrest(repo: DataRepository, state: GameState) -> float:
+	return (weighted_number(repo, state, "tax_rate") - repo.bal("unrest_tax_pivot")) * repo.bal("unrest_tax_pressure") \
+		- repo.bal("unrest_decay")
+
+
 ## The people of the provinces the crown controls — the mouths the court's
 ## ration feeds and the harvest is counted by. Also read by the LEDGER.
 static func court_people(repo: DataRepository, state: GameState) -> int:

@@ -1146,7 +1146,7 @@ func __change_supply_town(state: GameState, effects: Array[Effect], town: String
 	var each: Array[Effect] = []
 	_apply(state, each, "treasury", -warrants, Msg.make("outcome.supply.town_change_paid", {"n": regiments.size(), "town": town}))
 	for code: String in regiments:
-		__send_supply_point(state, each, code, town, SupplyLines.line(state, code).rate, false)
+		__send_supply_point(state, each, code, town, SupplyRelief.rate_of(state, code), false)
 	effects.append(Change.OfMetric.new("treasury", -float(gold), Msg.make("outcome.supply.town_change_paid", {"n": regiments.size(), "town": town})))
 	effects.append(Effect.Note.new("army", Msg.make("outcome.supply.town_change", {"n": regiments.size(), "town": town})))
 
@@ -1180,10 +1180,7 @@ func _decree(state: GameState, effects: Array[Effect], req: ActionRequest) -> Di
 	effects.append(Effect.Note.new("law", sent.reason))
 	if again:
 		return {"law": law, "resend": 1}
-	var out := {"law": law, "value": value}
-	if LawSystem.def(data, law).is_range():
-		out["delta"] = int(value) - int(sent.was)
-	return out
+	return LawDecrees.judged_by(data, law, str(sent.was), value)
 
 
 ## A supply courier's fee and the army line saying when he gets there.

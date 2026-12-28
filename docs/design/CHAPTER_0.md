@@ -23,12 +23,12 @@ Beyond the King's Words — Chapter 0 Design Doc
 
 | 东西 | 在哪 |
 |---|---|
-| 63 段正文（第一幕 22 拍 + 8 个变体，第二幕 C0-20~C0-22（含 C0-22W、C0-22E）、C0-25、C0-26 共 22 段，第三幕开场 C0-30、C0-31 共 11 段；场景散文 + 标题） | `game_story/chapter_0/chapter_0_events.md`，**运行时加载** |
-| 54 行事件表（50 行序章，4 行战事） | `data/story/chapter_events.csv` |
-| 143 行选项表 | `data/story/chapter_event_choices.csv` |
-| 61 行分支表 | `data/story/chapter_branches.csv` |
-| 132 行结果台词 | `data/council/templates.csv`（`event_c0_*`） |
-| 21 张插图的 prompt（变体共用原拍的图） | `docs/references/art_prompt_library.md` §8.6（`V-35`~`V-55`）→ `assets/imagegen/event_art.csv` |
+| 三幕的正文（场景散文 + 标题）；战事的正文在同一文件夹的 `war_events.md` | `game_story/chapter_0/chapter_0_events.md`，**运行时加载** |
+| 事件表，三幕与战事同在一张 | `data/story/chapter_events.csv` |
+| 选项表 | `data/story/chapter_event_choices.csv` |
+| 分支表 | `data/story/chapter_branches.csv` |
+| 结果台词 | `data/council/templates.csv`（`event_c0_*`） |
+| 插图的 prompt（变体共用原拍的图） | `docs/references/art_prompt_library.md` §8.6 → `assets/imagegen/event_art.csv` |
 | 测试 | `tests/kernel/test_chapter_zero.gd` |
 
 **没有新的 ChapterRunner，也没有第二套事件格式。** 本作已经有一整套事件系统——`EventSystem` 取事件、`TriggerDsl` 判条件、`EventEffects` 执行效果、`StorySource` 读散文、会见窗显示、存档带着走。序章是**这套系统里的一条链**，不是它旁边的第二套东西。为此对内核只加了三样小东西：
@@ -47,7 +47,7 @@ Beyond the King's Words — Chapter 0 Design Doc
 
 情报总管奎尔报告：首都隔壁的**宾顿郡**——卢顿河谷，王室自己的瓦尔博弗省的邻郡——出现名为"麦捆兄弟会"的秘密结社，截获的信里写着"待到麦熟，粮仓当归于播种之人"。玩家的同父异母兄弟、自先王的战争以来一直掌管河谷粮仓钥匙的**托马斯公爵**，主动提出代为处理。他从容得过分。
 
-无论玩家选择镇压、暗查还是召见，都可能拿到同一件东西：一本手抄账簿。它揭示过去三年河谷的收成每年秋天都被瞒报了近四成，差额经**大法官奥德温·里夫**之手，沿河北运，卖给了先王死在其手里的北方女王。所谓秘密结社，只是磨坊工和织工私下凑粮互助，熬过两个饥荒冬天。账簿边缘有一行更细的蓝黑色笔迹——王的堂妹**伊索尔德**一直在用自己的嫁妆替磨坊工付粮钱，从没告诉过他。
+无论玩家选择镇压、暗查还是召见，都可能拿到同一件东西：一本手抄账簿。它揭示过去三年河谷的收成每年秋天都被瞒报了近四成，差额经**首相奥德温·里夫**之手，沿河北运，卖给了先王死在其手里的北方女王。所谓秘密结社，只是磨坊工和织工私下凑粮互助，熬过两个饥荒冬天。账簿边缘有一行更细的蓝黑色笔迹——王的堂妹**伊索尔德**一直在用自己的嫁妆替磨坊工付粮钱，从没告诉过他。
 
 托马斯随后要求继续掌管河谷粮仓，并且给了玩家一条退路：一个数字。留着钥匙，或者收回钥匙、用今年秋收的账目证明王室数得更准。御前会议记下四个数字。
 
@@ -68,12 +68,12 @@ Beyond the King's Words — Chapter 0 Design Doc
 | 莉安娜（妹妹，19） | **伊索尔德夫人**，27 岁，堂妹 | `char_lady_ysolde` | `beloved_of_crowds`、`trusting`、`vain`：会自掏嫁妆资助面包会、又不敢说的那种人 |
 | 玛尔塔（兄弟会首领，乳母） | **赤足者卡西安**，33 岁 | `char_prophet_cassian` | `game_start.md` 里在集镇上说"粮仓是满的，只是上了锁"的就是他；`firebrand_preacher`、`compassionate`、`lowborn`，好感 −40 |
 | 瓦伦（情报总管） | **奎尔** | `char_spymaster` | 就是情报总管席位本人 |
-| 奥斯瓦尔德（财务大臣，公爵的白手套） | **大法官奥德温·里夫** | `char_chancellor` | `venal`、`schemer`、`cynical`——`game_start.md` 里"每隔几年便添一处宅子"的正是他 |
-| （原稿没有） | **内府总管米蕾拉** | `char_steward` | `game_start.md` 里，她把首相报的数字另抄一份；`blunt`、`shrewd_trader`，和里夫关系恶劣——原有的宿怨直接变成剧情资产 |
+| 奥斯瓦尔德（财务大臣，公爵的白手套） | **首相奥德温·里夫** | `char_chancellor` | `venal`、`schemer`、`cynical`——`game_start.md` 里"每隔几年便添一处宅子"的正是他 |
+| （原稿没有） | **总管米蕾拉** | `char_steward` | `game_start.md` 里，她把首相报的数字另抄一份；`blunt`、`shrewd_trader`，和里夫关系恶劣——原有的宿怨直接变成剧情资产 |
 | 罗兰（侍卫统领） | **海尔上尉** | `char_captain_hale` | 他的 `veteran` 特质决定玩家**有没有**"先清场"这个选项（见 §9）|
 | （原稿没有） | **马尔文领主**，71 岁 | `char_lord_malvern` | `sickly`、忠诚、好感 70：教学关需要一个教官，而他活不到第三幕（C0-30） |
 | 东马克的求婚方 | **北方女王**（`{neighbor_realm}`），使节**佩特拉·科列夫** | `char_envoy_petra` | 地图包已经绑好的邻国和使节；`schemer`、`silver_tongued` |
-| 堂兄（叔父之子） | 托马斯之子**埃默**（王的侄子），17 岁 | `char_aymer` | 第一幕里只在"明君之始"出现，留下 `aymer_resentful` 标志；第三幕（C0-33）替父亲去找 Nora |
+| 堂兄（叔父之子） | 托马斯之子**埃默**（王的侄子），18 岁 | `char_aymer` | 第一幕里只在"明君之始"出现，留下 `aymer_resentful` 标志；第三幕（C0-33）替父亲去找 Nora |
 
 **没有"乳母"了。** 卡西安不是王的乳母，他是王童年household里见过的那个孩子长大后的样子——情感重量保留，但挂在一个游戏里真实存在、内核会追踪好感的人身上。
 
@@ -193,7 +193,7 @@ lord_gold 861    unrest 0           legitimacy 50   contentment 50
 | C0-11 | 秋收结算、四个数字怎么被读出来 |
 | C0-12 | 最后一个道德选择，没有标准答案 |
 
-链条空出来的月份（tick 4 的某些路线、以及每条路线之间）留给玩家在地图上**自己动手**。能动手的是国王自己名下的庄园：瓦尔博弗的十二座，其中七座产粮。C0-06M 选"带我去看"就会打开 MANORS 层和其中一座的卡片，用 `WORK` 按钮改主产、用 BUILD 菜单造磨坊和粮仓；这些订单不经过模型，直接走 the kernel's `try_execute` command。威克比和曼德福属于宾顿家族，国王在那里下不了命令。
+链条空出来的月份（tick 4 的某些路线、以及每条路线之间）留给玩家在地图上**自己动手**。能动手的是国王自己名下的庄园：瓦尔博弗的十二座，其中七座产粮。C0-06M 选"带我去看"就会打开 MANORS 层和其中一座的卡片，用 `WORK` 按钮改主产、用 BUILD 菜单造磨坊和粮仓；这些命令不经过模型，直接交给内核（`try_execute`）。威克比和曼德福属于宾顿家族，国王在那里下不了命令。
 
 **秋收算上自己的地。** C0-11 结算时，王室粮田上每一座已经建成的磨坊或粮仓给收成加 500，最多 3,500（`data/story/balance.csv` 的 `harvest_work_grain`、`harvest_works_cap`），在账上单独一行、写明来由。上限低于赈济河谷的净收益，所以经营得好能补上一部分，补不回一座关上的粮仓（`PROLOGUE_ACTS.md` §3.4）。
 
@@ -249,13 +249,13 @@ python3 assets/imagegen/install_map_art.py events        # → assets/2D/events/
 - 纹章只用地图包自己的（红底金浑天仪 / 红底银镰刀 / 一捆麦子）；
 - 画面里不能有文字——账簿、petition、旗帜最容易诱发，出图后专门查。
 
-人物美术**已经齐了**：本章出现的 10 个角色在 `assets/2D/portraits/cast/<id>.png`（96 px 头像）和 `assets/2D/portraits/cast/full/<id>.png`（1024 px 全身）都有，`cast_art.csv` 的 `K-` 映射早就建好。
+人物美术**已经齐了**：第一幕出现的角色在 `assets/2D/portraits/cast/<id>.png`（96 px 头像）和 `assets/2D/portraits/cast/full/<id>.png`（1024 px 全身）都有，`cast_art.csv` 的 `K-` 映射早就建好。
 
 ---
 
 ## 11. 还没做的
 
-第二、三幕，以及第一幕自己要改的地方（结局如何收束第一幕、饥年的数字和盟约的门槛、埃默的 CSV 行），设计在 `docs/design/PROLOGUE_ACTS.md`。第一幕已知的未决问题各是一个 GitHub issue，不列在这里。
+第一幕已经做完。第二、三幕也已建成，见 `docs/design/PROLOGUE_ACTS.md`；整章还缺什么，见 `docs/design/PRD.md` §6。
 
 下一章（MVP 之后）接进来只要在 `StorySource.DOCUMENTS` 加一份散文文档、在 `chapter_events.csv` 加一批该章的行，内核不用再动。
 

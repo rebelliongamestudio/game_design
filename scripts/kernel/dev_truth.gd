@@ -169,6 +169,8 @@ static func __storm(repo: DataRepository, state: GameState, host: String, mind: 
 	var rec: Siege = state.sieges[id]
 	if not SiegeStorm.possible(repo, state, rec):
 		return [Msg.make("dev.host.no_way_in")]
+	if not SiegeStorm.has_food(repo, state, id):
+		return [Msg.make("dev.host.no_food")]
 	var doctrine := HostMind.doctrine_of(repo, state, host)
 	@warning_ignore("integer_division")  # whole percent
 	return [Msg.make("dev.host.storms", {"rest": doctrine.storm_rest_days, "gone": rec.quiet_days,

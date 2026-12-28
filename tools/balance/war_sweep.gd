@@ -3,7 +3,7 @@ extends SceneTree
 ## change to how its hosts fight:
 ##   Godot --headless --path . -s tools/balance/war_sweep.gd -- --wave foray|invasion
 ##       [--crown houses|field] [--seeds 1,2,3] [--days N] [--saves DIR] [--prepare]
-##       [--set host_beaten_permille=1,host_call_days=3] [--training 30] [--trace]
+##       [--set host_beaten_permille=1,host_call_days=3] [--walled] [--training 30] [--trace]
 ## `--crown houses`: nobody gives an order, the houses defend their land. `--crown field`: every
 ## house serves the king, and the ARMY strongest units stand together near the border when the wave
 ## crosses and strike in a body at the nearest column they see (__strike).
@@ -16,7 +16,8 @@ extends SceneTree
 ## which goes home by itself, must have left beaten), the towns that fell, the day and month it was
 ## decided (the last host turned for home), the battles won and lost, the men lost on each side and
 ## the plunder. "open" is a war not over when the run ends, `--days` after the crossing.
-## A TURNED line tells when a host turned for home and why; `--trace` adds a line for each battle that begins or ends.
+## `--walled`: every open town of the crown has walls, as if the king had built them.
+## A SIEGE line tells what a host sits down before; a TURNED line when a host turned for home and why; `--trace` adds a line for each battle that begins or ends.
 ## `--set` plays with other values of `data/battle/balance.csv` and the other balance tables.
 
 const Play := preload("res://tests/invasion_play.gd")
@@ -53,9 +54,18 @@ func _initialize() -> void:
 			SaveLoad.save_game(state, path)
 			print("%s: day %d" % [path, state.absolute_day()])
 			continue
+		if "--walled" in __args:
+			__wall(state)
 		print("%s %s seed %s: %s" % [wave, __option("--crown", "houses"), seed_text,
 			__war(state, int(__option("--days", str(DAYS[wave]))))])
 	quit()
+
+
+## Walls round every open town the crown holds.
+func __wall(state: GameState) -> void:
+	for town: String in __repo.burgs:
+		if MapOwnership.town_holder(__repo, state, town) == __repo.resolve_realm("player_realm") and not TownWalls.is_fortified(__repo, state, town):
+			__repo.burgs[town].features.append("walls")
 
 
 func __option(name: String, fallback: String) -> String:
@@ -98,7 +108,8 @@ func __war(state: GameState, days: int) -> String:
 	var army: Array = []
 	if __option("--crown", "houses") == "field":
 		army = __raise(state)
-	var tally := {"towns": 0, "won": 0, "lost": 0, "drawn": 0, "beaten": 0, "terms": 0, "refused": 0}
+	var tally := {"towns": 0, "won": 0, "lost": 0, "drawn": 0, "beaten": 0, "terms": 0, "refused": 0,
+		"mines": 0, "mined": 0}
 	var turned := {}
 	var men := [__men(state, false), __men(state, true)]
 	while not __stopped and state.absolute_day() < last and not __over(state):
@@ -112,9 +123,13 @@ func __war(state: GameState, days: int) -> String:
 				print("TURNED day %d %s %s: %s" % [int(event["day"]) - __crossing(), event["host"], event["mode"], event["why"]])
 				tally["beaten"] += 1 if String(event["why"]).begins_with("beaten") else 0
 		for event: Dictionary in engine.day_siege:
+			if event.get("kind", "") == "siege_begin":
+				print("SIEGE day %d %s %s" % [state.absolute_day() - __crossing(), event["town"], TownWalls.works_of(__repo, state, event["town"])])
 			tally["towns"] += 1 if event.get("kind", "") == "siege_fallen" else 0
 			tally["terms"] += 1 if event.get("kind", "") == "siege_fallen" and event.has("terms") else 0
 			tally["refused"] += 1 if event.get("kind", "") == "siege_terms_refused" else 0
+			tally["mines"] += 1 if event.get("kind", "") == "siege_mining" else 0
+			tally["mined"] += 1 if event.get("kind", "") == "siege_breached" and event["mined"] else 0
 		for event: Dictionary in engine.day_battles:
 			if event.get("kind", "") in ["start", "end"] and "--trace" in OS.get_cmdline_user_args():
 				print("%s day %d %s" % [String(event["kind"]).to_upper(), state.absolute_day() - __crossing(), event])
@@ -124,8 +139,9 @@ func __war(state: GameState, days: int) -> String:
 	var held := state.occupations.size()
 	var won: bool = over and held == 0 and (tally["beaten"] > 0 or __option("--wave", "foray") == "invasion")
 	var decided: int = turned.values().max() if over and not turned.is_empty() else -1
-	return "%s, towns fell %d (on terms %d, refused %d) held %d, decided %s, beaten hosts %d, battles %d won %d lost %d drawn, men lost %d / %d, plunder %d" % [
+	return "%s, towns fell %d (on terms %d, refused %d) held %d, mines %d (through %d), decided %s, beaten hosts %d, battles %d won %d lost %d drawn, men lost %d / %d, plunder %d" % [
 		"won" if won else ("lost" if over else "open"), tally["towns"], tally["terms"], tally["refused"], held,
+		tally["mines"], tally["mined"],
 		"day %d month %d" % [decided - __crossing(), Calendar.tick_of_day(decided)] if decided >= 0 else "never",
 		tally["beaten"], tally["won"], tally["lost"], tally["drawn"],
 		men[0] - __men(state, false), men[1] - __men(state, true), EnemyAi.plunder_of(__repo, state, __roles)]

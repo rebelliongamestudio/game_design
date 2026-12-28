@@ -12,6 +12,7 @@ extends RefCounted
 ##  AFTER_BRANCH   in a later month, once every host that crossed is gone, or
 ##                 `war_aftermath_days` after SPEARS_BRANCH if they are not
 ##                 (§4.1, C0-29);
+##                 What the king had prepared is named in them: WarPreparation;
 ##  CHEST_BRANCH   opened by the answers to AFTER_BRANCH's beats (§6b, twist 1).
 ##
 ## Mind fields (HostMind, saved), each at rest until it happens:
@@ -144,19 +145,12 @@ static func __host_of(state: GameState, code: String) -> String:
 	return foe.host if foe != null else ""
 
 
-## The side that kept the field of the battle `end` closes, "" for neither. No field is lost where no
-## round was fought, whoever the end names its winner. Else it is the winner's, or, where the battle
-## ended "withdrawn" (BattleSystem's quiet end, which names no winner), the side's with a unit that
-## did not draw off when every unit of the other did.
+## The side that kept the field of the battle `end` closes (BattleRecord.side_that_kept), "" for neither.
 static func __field_kept_by(end: Dictionary) -> String:
-	if int(end["rounds"]) == 0:
-		return ""
-	if String(end["winner"]) != "" or end.get("why", "") != "withdrawn":
-		return String(end["winner"])
 	var gone_codes: Array = (end["left"] as Array).map(func(l: Dictionary) -> String: return String(l["code"]))
-	var standing := Battle.SIDES.filter(func(side: String) -> bool:
-		return (end[side] as Array).any(func(code: String) -> bool: return not code in gone_codes))
-	return String(standing[0]) if standing.size() == 1 else ""
+	var stood := Battle.SIDES.filter(func(side: String) -> bool:
+		return (end.get(side, []) as Array).any(func(code: String) -> bool: return not code in gone_codes))
+	return BattleRecord.side_that_kept(int(end["rounds"]), String(end["winner"]), end.get("why", "") == "withdrawn", stood)
 
 
 ## Whether a host that crossed the border is over: it has no man left to fight,

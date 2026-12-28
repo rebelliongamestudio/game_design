@@ -38,6 +38,14 @@ func test_the_block_stands_only_for_a_unit_of_the_siege() -> void:
 	assert_false(_block().visible)
 
 
+## The siege and its guns lead to THE BOOKS.
+func test_its_names_have_entries() -> void:
+	panel.open_for(siege.near)
+	assert_eq(BookTerm.entry_of(_block().get_node("%SiegeTitle") as Label), "siege")
+	assert_eq(BookTerm.entry_of(_spin("bombard").get_parent().get_node("Work") as Label), "artillery")
+	assert_eq(BookTerm.entry_of(_spin("ladders").get_parent().get_node("Work") as Label), "")
+
+
 ## Each way to the siege's page asks for it by its town: the town's card, a besieger's and the camp's letter.
 func test_the_cards_and_the_letter_lead_to_the_siege() -> void:
 	var card: MapDetailPanel = load("res://scenes/panels/map_detail_panel.tscn").instantiate()

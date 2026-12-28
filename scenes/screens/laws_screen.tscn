@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/ui/laws_screen.gd" id="1_cytqp"]
 [ext_resource type="StyleBox" uid="uid://v3vusure1mms" path="res://assets/2D/ui/panels/styles/leather_info.tres" id="2_1qs8v"]
 
+[ext_resource type="PackedScene" path="res://scenes/panels/law_sheet.tscn" id="3_sheet"]
+
 [sub_resource type="ButtonGroup" id="ButtonGroup_u0u4j"]
 
 [node name="LawsScreen" type="Control" unique_id=2110792862]
@@ -59,11 +61,21 @@ focus_mode = 0
 theme_type_variation = &"Command"
 text = "Close"
 
-[node name="Pages" type="HBoxContainer" parent="Frame/Col" unique_id=1267522472]
+[node name="Body" type="HBoxContainer" parent="Frame/Col"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 22
+
+[node name="List" type="VBoxContainer" parent="Frame/Col/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Pages" type="HBoxContainer" parent="Frame/Col/Body/List" unique_id=1267522472]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Economy" type="Button" parent="Frame/Col/Pages" unique_id=47828463]
+[node name="Economy" type="Button" parent="Frame/Col/Body/List/Pages" unique_id=47828463]
 unique_name_in_owner = true
 editor_description = "A page of the laws; LawsScreen.show_page shows its rows. Its word is locale law.page_<page>."
 layout_mode = 2
@@ -74,7 +86,7 @@ button_pressed = true
 button_group = SubResource("ButtonGroup_u0u4j")
 text = "Economy"
 
-[node name="Politics" type="Button" parent="Frame/Col/Pages" unique_id=1859496128]
+[node name="Politics" type="Button" parent="Frame/Col/Body/List/Pages" unique_id=1859496128]
 unique_name_in_owner = true
 editor_description = "A page of the laws; LawsScreen.show_page shows its rows. Its word is locale law.page_<page>."
 layout_mode = 2
@@ -84,7 +96,7 @@ toggle_mode = true
 button_group = SubResource("ButtonGroup_u0u4j")
 text = "Politics"
 
-[node name="Military" type="Button" parent="Frame/Col/Pages" unique_id=1977773633]
+[node name="Military" type="Button" parent="Frame/Col/Body/List/Pages" unique_id=1977773633]
 unique_name_in_owner = true
 editor_description = "A page of the laws; LawsScreen.show_page shows its rows. Its word is locale law.page_<page>."
 layout_mode = 2
@@ -94,44 +106,86 @@ toggle_mode = true
 button_group = SubResource("ButtonGroup_u0u4j")
 text = "Military"
 
-[node name="Rule" type="HSeparator" parent="Frame/Col" unique_id=451748498]
+[node name="Rule" type="HSeparator" parent="Frame/Col/Body/List" unique_id=451748498]
 layout_mode = 2
 
-[node name="Heads" type="HBoxContainer" parent="Frame/Col" unique_id=799812716]
+[node name="Heads" type="HBoxContainer" parent="Frame/Col/Body/List" unique_id=799812716]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="LawHead" type="Label" parent="Frame/Col/Heads" unique_id=53058022]
-custom_minimum_size = Vector2(220, 0)
+[node name="Edge" type="Control" parent="Frame/Col/Body/List/Heads"]
+editor_description = "Keeps the words off the gilt edge of the row in hand."
+layout_mode = 2
+mouse_filter = 2
+
+[node name="LawHead" type="Label" parent="Frame/Col/Body/List/Heads" unique_id=53058022]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(196, 0)
 layout_mode = 2
 theme_type_variation = &"InfoHead"
 text = "Law"
 
-[node name="DecreedHead" type="Label" parent="Frame/Col/Heads" unique_id=1275589392]
+[node name="DecreedHead" type="Label" parent="Frame/Col/Body/List/Heads" unique_id=1275589392]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(80, 0)
 layout_mode = 2
 theme_type_variation = &"InfoHead"
 text = "Decreed"
 horizontal_alignment = 1
 
-[node name="DeliveryHead" type="Label" parent="Frame/Col/Heads" unique_id=1335915928]
+[node name="DeliveryHead" type="Label" parent="Frame/Col/Body/List/Heads" unique_id=1335915928]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"InfoHead"
 text = "Delivered"
 
-[node name="Scroll" type="ScrollContainer" parent="Frame/Col" unique_id=1895898389]
+[node name="Scroll" type="ScrollContainer" parent="Frame/Col/Body/List" unique_id=1895898389]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="Rows" type="VBoxContainer" parent="Frame/Col/Scroll" unique_id=1234875115]
+[node name="Rows" type="VBoxContainer" parent="Frame/Col/Body/List/Scroll" unique_id=1234875115]
 unique_name_in_owner = true
 editor_description = "A LawRow (scenes/panels/law_row.tscn) a law, instanced by LawsScreen._build_rows in each page's file order."
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 0
+
+[node name="Hand" type="VBoxContainer" parent="Frame/Col/Body"]
+editor_description = "The law in the king's hand: its sheet, and under it what the decree takes and the button that gives it."
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Sheet" parent="Frame/Col/Body/Hand" instance=ExtResource("3_sheet")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Foot" type="HBoxContainer" parent="Frame/Col/Body/Hand"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Price" type="Label" parent="Frame/Col/Body/Hand/Foot"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InfoLabel"
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 17
+text = "20 couriers · 41 gold · 9 days at most"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Decree" type="Button" parent="Frame/Col/Body/Hand/Foot"]
+unique_name_in_owner = true
+editor_description = "Greyed (disabled) by LawsScreen while the preview gives a refusal."
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"Command"
+text = "Decree"
 
 [node name="Detail" type="PanelContainer" parent="." unique_id=262044696]
 unique_name_in_owner = true

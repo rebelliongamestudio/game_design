@@ -4,17 +4,16 @@
 > seats, the concern scan, suggestions, opinion drift, tone and promises,
 > the relationship graph's shocks and healing, the rivals and friends that
 > form by themselves, the council debates, the order that fills an empty seat,
-> the random events, the council's help by phases, and Tomas's faction as far as conspiracy.
-> **Not yet built:** the third phase of the council's help,
-> factions that form by themselves, the revolt and deposition,
-> assassination, aging and succession — those sections below are design
-> intent, marked where they stand; PRD §6 names the issue of each. Time: a tick
+> the random events, the council's help by phases, Tomas's faction to its revolt and the
+> deposition, the factions that form by themselves, arrest and exile, and the Spymaster's inquiry.
+> **Not yet built:** the third phase of the council's help, assassination, aging and
+> succession — those sections below are design intent, marked where they stand. Time: a tick
 > is a **MONTH of 30 days** (`Calendar.DAYS_PER_TICK`, 12 ticks a year); the
 > clock runs day by day under play/pause and there is no End Turn.
 
 ## The loop inverts
 
-Right now the loop is: player types → parse → execute → narrate. Adding the council makes it:
+The council speaks first, and the player answers it:
 
 ```
 the clock runs day by day; the 30th day's end is the tick (the month's settlement)
@@ -278,7 +277,7 @@ The order call's `impacts` carries a `court_reaction` block alongside `actions` 
 
 `tone` is an enum — `respectful` `neutral` `curt` `flattering` `threatening` `dismissive` — with **small clamped opinion deltas** (`ActionSystem.TONE_DELTAS`: +2 / 0 / −2 / +2 / −3 / −3, capped by `tone_delta_cap` 3). Deliberately small. Being nice in the text box should not substitute for actually giving people what they want. On the talk sheet a tone can only make the speaker look pleased or displeased (`TalkPose`); anger and fear come from the kernel's own changes.
 
-`promises` is the interesting one. If the player says "support me on this and I'll see you rewarded," the order call logs it with a deadline. A `promise_code` must be a real action code (`ResponseValidator` refuses anything else); a missing `tick_due` defaults to `promise_default_ticks` (12 — a year of months). Kept promises give `promise_kept_opinion` +15. **Broken promises are the single largest opinion penalty in the system** (`promise_broken_opinion` −25) and mark the character with a permanent `grudge` flag — the hook for faction affinity once factions exist. This is how you get emergent betrayal narratives without scripting them.
+`promises` is the interesting one. If the player says "support me on this and I'll see you rewarded," the order call logs it with a deadline. A `promise_code` must be a real action code (`ResponseValidator` refuses anything else); a missing `tick_due` defaults to `promise_default_ticks` (12 — a year of months). Kept promises give `promise_kept_opinion` +15. **Broken promises are the single largest opinion penalty in the system** (`promise_broken_opinion` −25) and mark the character with a permanent `grudge` flag, which no rule reads yet.
 
 ## Relationships
 

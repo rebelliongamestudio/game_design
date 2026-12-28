@@ -414,7 +414,7 @@ static func _militia_fact(repo: DataRepository, state: GameState, e: Dictionary)
 
 
 ## One line of siege news: `letter.battle.<kind>` (siege_begin as siege_sat_down, siege_starving,
-## siege_breached, siege_ladders, siege_repulsed (siege_repulsed_ladders when
+## siege_breached (siege_mined when a mine did it), siege_mining, siege_mine_fell, siege_ladders, siege_repulsed (siege_repulsed_ladders when
 ## the besiegers lost theirs in it), siege_terms_agreed, siege_terms_refused, siege_terms_off, siege_fallen
 ## (siege_fallen_slain when no one of the garrison marched out, siege_fallen_terms when the town opened
 ## its gates on terms), siege_lifted, siege_liberated), the enemy's as told of his host
@@ -425,6 +425,8 @@ static func _siege_fact(repo: DataRepository, state: GameState, e: Dictionary) -
 		kind = "siege_fallen_terms"
 	elif kind == "siege_fallen" and int(e.get("garrison_out", 1)) == 0:
 		kind = "siege_fallen_slain"     # no one of the garrison left to march out
+	if kind == "siege_breached" and bool(e.get("mined", false)):
+		kind = "siege_mined"
 	if kind == "siege_repulsed" and bool(e.get("ladders", false)):
 		kind = "siege_repulsed_ladders"
 	if kind == "siege_begin":
@@ -432,7 +434,7 @@ static func _siege_fact(repo: DataRepository, state: GameState, e: Dictionary) -
 	var town := String(e["town"])
 	var vars := {"town": repo.burg_label(town), "defend": int(e.get("defend", 0)), "days": int(e.get("days", 0)),
 		"ways": int(e.get("ways", 0)), "closed": int(e.get("closed", 0)), "reason": e.get("reason", "")}
-	return Missive.Said.new("%s@%s.%d" % [kind, town, int(e.get("day", 0))], Msg.make("letter.label.siege"),
+	return Missive.Said.new(MissiveLog.SIEGE_LINE % [kind, town, int(e.get("day", 0))], Msg.make("letter.label.siege"),
 		MissiveLog.letter_words(kind if kind.begins_with(SiegeSystem.OURS) else MissiveLog.told_of(state, String(e["host"]), kind), vars))
 
 
@@ -573,6 +575,8 @@ static func _end_key(repo: DataRepository, state: GameState, e: Dictionary, roun
 		return _withdrawn_key(repo, state, e)
 	if String(e["why"]) in BattleEnvoys.ENDS.values():
 		return "battle_end_" + String(e["why"])
+	if String(e["why"]) == BattleSystem.NO_FOOD:
+		return "battle_end_no_food"
 	if winner == "":
 		return "battle_end_none"
 	# who held the field: the winning side's regiments, as they fought (the
