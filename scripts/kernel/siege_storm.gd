@@ -87,6 +87,17 @@ static func fought_odds(repo: DataRepository, state: GameState, battle: Battle) 
 	return __seen_odds(repo, state, id, power)
 
 
+## The crown's odds in `battle`, just begun: of a storm of its own as his letter gives them, the walls
+## counted, and of any other as its commander there sees them (BattleStruggle.crown_odds).
+static func crown_odds(repo: DataRepository, state: GameState, battle: Battle) -> int:
+	var siege := Siege.at_town(state, battle.town) if battle.town != "" else null
+	if siege != null and siege.attacker == repo.resolve_realm("player_realm") and state.regiments.has(battle.att.units[0]):
+		var odds := fought_odds(repo, state, battle)
+		if odds >= 0:
+			return odds
+	return BattleStruggle.crown_odds(repo, state, battle)
+
+
 static func __seen_odds(repo: DataRepository, state: GameState, id: String, storms: int) -> int:
 	var def := 0
 	for code: String in ArmyGround.defenders_of(repo, state, state.sieges[id].town):

@@ -314,7 +314,7 @@ static func battle_report(repo: DataRepository, state: GameState, events: Array)
 		head = declined_at
 	var pack := MapCoords.metres_to_pack(repo, Vector2i(int(head.get("place_x_m", 0)), int(head.get("place_y_m", 0))))
 	var subject := MapTarget.regiment(first_mine).placed(pack) if first_mine != "" else MapTarget.point(pack)
-	var title := MissiveLog.letter_words("battle_title", {"place": battle_place(repo, state, head)})
+	var title := MissiveLog.letter_words("battle_title", {"place": BattleStruggle.name_of_id(repo, state, first_battle, battle_place(repo, state, head))})
 	var fallen := events.filter(func(e: Dictionary) -> bool: return e["kind"] == FALLEN)
 	if not fallen.is_empty():
 		title = Msg.make("letter.title.town_lost", {"town": String(fallen[0]["town"])})

@@ -62,7 +62,7 @@ static func __field(repo: DataRepository, state: GameState, battle: Battle, real
 	if field.units.is_empty():
 		return null
 	field.id = battle.id
-	field.place = MapManors.field_label(repo, state, battle.town, battle.at())
+	field.place = BattleStruggle.name_of(repo, state, battle)
 	field.action = BattleOrders.kind(battle, side)
 	field.agreements = BattleRules.summary(repo, battle)
 	field.orders = order_options(repo, state, battle, side, field.units[0].code)
@@ -321,7 +321,7 @@ static func __parley_view(repo: DataRepository, state: GameState, pending: Dicti
 	var foe := BattleParley.best_fighter(state, BattleParley.champions(repo, state, battle, "def" if crown == "att" else "att")) if called == "" else called
 	var margin := int(repo.bal("duel_odds_word_margin_permille"))
 	out.step = String(pending.get("step", "duel"))
-	out.place = MapManors.field_label(repo, state, battle.town, battle.at())
+	out.place = BattleStruggle.name_of(repo, state, battle)
 	out.place_pack = MapCoords.metres_to_pack(repo, battle.at())
 	out.enemy = man_view(repo, state, called) if called != "" else null
 	for choice: String in pending.get("choices", []):
@@ -406,7 +406,7 @@ static func task_view(repo: DataRepository, state: GameState, code: String) -> T
 			continue
 		var out := TaskView.new()
 		out.battle_id = battle.id
-		out.place = MapManors.field_label(repo, state, battle.town, battle.at())
+		out.place = BattleStruggle.name_of(repo, state, battle)
 		for task: String in repo.battle_behaviors:
 			out.tasks.append(TaskView.Pick.new(task, BattleOrderRule.word(repo, task)))
 		for enemy: String in battle.side("def" if side == "att" else "att").units:
@@ -561,7 +561,7 @@ static func __rings(repo: DataRepository, state: GameState, realm: String) -> Ar
 static func __site(repo: DataRepository, state: GameState, battle: Battle, seen: Array) -> BattleMapView.Site:
 	var site := BattleMapView.Site.new()
 	site.id = battle.id
-	site.place = MapManors.field_label(repo, state, battle.town, battle.at())
+	site.place = BattleStruggle.name_of(repo, state, battle)
 	site.at_pack = MapCoords.metres_to_pack(repo, battle.at())
 	site.units.assign((battle.att.units + battle.def.units).filter(func(code: String) -> bool:
 		return not Units.is_foe(state, code) or DevMode.on or code in seen))

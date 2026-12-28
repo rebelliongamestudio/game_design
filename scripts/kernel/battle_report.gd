@@ -164,7 +164,7 @@ static func snapshot(repo: DataRepository, state: GameState, battle_id: int) -> 
 				named.name = Msg.person(person)
 				captured.named.append(named)
 			record.prisoners.append(captured)
-	record.place = MapManors.field_label(repo, state, record.town, battle.at()) if repo != null else Msg.make("battle.report.the_field")
+	record.place = BattleStruggle.name_of(repo, state, battle) if repo != null else Msg.make("battle.report.the_field")
 	record.duration_days = maxi(1, record.end_day - record.start_day + 1)
 	for unit: BattleRecord.UnitEntry in battle.book.unit_entries.values():
 		var participant := BattleRecord.Participant.new()

@@ -169,3 +169,6 @@ battle_hint_least_permille,500,battle tactics: the least the hint is ever right
 battle_hint_most_permille,850,battle tactics: the most the hint is ever right
 battle_hint_sure_martial,65,battle tactics: martial skill from which the commander sounds certain of his hint
 battle_hint_unsure_martial,35,battle tactics: martial skill under which he only guesses
+battle_struggle_km,30,"battle names and stops (BattleStruggle), first guess: a battle this near one before it with the same foe belongs to its struggle"
+battle_struggle_days,10,"battle names and stops (BattleStruggle), first guess: a struggle goes on while the next battle begins within this many days of the end of one before it"
+battle_stop_odds_permille,400,"battle stops (BattleStruggle): a battle in which the crown's share of the power, as its commander sees it, is this or less stops the clock wherever it is; the foe then has the odds at which a house marches on an enemy (house_engage_odds_permille)"
