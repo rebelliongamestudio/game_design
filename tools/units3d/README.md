@@ -9,7 +9,7 @@ older layout.
 
 | Arm | Game file | Built by |
 | --- | --- | --- |
-| infantry, heavy infantry, axemen | `assets/3D/units/{infantry,heavy_infantry,axemen}/` | `infantry_arp/` |
+| infantry, heavy infantry | `assets/3D/units/{infantry,heavy_infantry}/` | `infantry_arp/` |
 | militia | `assets/3D/units/militia/militia.glb` | `militia_arp/` |
 | archers | `assets/3D/units/archers/` | `archer_parts/` |
 | cavalry | `assets/3D/units/cavalry/` | `cavalry_arp/` |
@@ -18,6 +18,7 @@ older layout.
 | royal regiment (the king) | `assets/3D/units/royal/` | `royal_install/` |
 | courier | `assets/3D/units/courier/courier.glb` | model: `courier/` (`build.py` is the one command); rig and clips: `courier_rig/` |
 | spearman | `assets/3D/units/spearman/` | `spearman/` (`game_export.py` over `infantry_arp/`'s) |
+| axemen (the infantry's body with the hand axe; their own clips, fist and surface maps: #1876) | `assets/3D/units/axemen/` | `axemen/` (`game_export.py` over `infantry_arp/`'s) |
 | spy (rides as a courier) | `assets/3D/units/spy/spy.glb` | `spy_arp/` |
 | king and field camp | the camp scenes | `king_camp/` |
 

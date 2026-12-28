@@ -20,7 +20,7 @@ the LLM persona prompts are written from. Skills vocabulary:
   them (`GameState.family_name`, and `house_was` for the crown's manors and arms).
 - **Lord of one province**: besides the realm, the king
   personally controls the capital's province, with its own purse — see
-  `MANOR_SYSTEM.md`.
+  `ECONOMY_SYSTEM.md` §3.
 - **House:** Valorin, the royal line of {player_realm}. Your first wife, of House
   O-kala, died years ago; your second marriage merged the crown with the
   Weighhouse banking clan.

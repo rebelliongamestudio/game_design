@@ -1,5 +1,5 @@
 extends GutTest
-## The lord's own goods for the realm (LordGoods, MANOR_SYSTEM.md §5e, #1566): into the treasury, to the
+## The lord's own goods for the realm (LordGoods, ECONOMY_SYSTEM.md §10, #1566): into the treasury, to the
 ## people, to a town's army stores, all at the factor's price of the day. And his own gold for the treasury
 ## (TREASURY_GIFT, #1637).
 

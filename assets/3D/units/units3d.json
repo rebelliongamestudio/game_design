@@ -112,7 +112,7 @@
   "height_m": 1.636,
   "kind": "humanoid",
   "label": "Axeman",
-  "source": "The infantry's Tripo soldier with the hand axe and round shield, rigged with Auto-Rig Pro and driven by the Mixamo sword-and-shield clips with the axe grip and the authored chop (ATTACK): assets/3D/model_wip/blender_output/infantry/infantry_handaxe_shield.blend (git-ignored), tools/units3d/infantry_arp/game_export.py ARM axemen; PIVOT_RIGHT / PIVOT_LEFT baked by tools/units3d/soldier_arp/pivot.py",
+  "source": "The infantry's Tripo soldier with the hand axe and round shield, rigged with Auto-Rig Pro and driven by the Mixamo sword-and-shield clips with the axe grip and the authored chop (ATTACK): assets/3D/model_wip/blender_output/infantry/infantry_handaxe_shield.blend (git-ignored), with the fist, the arms, the surface maps and the four clips of tools/units3d/axemen/ (WALL_HIT, WALL_CHOP, TURTLE, KNEEL), exported by tools/units3d/axemen/game_export.py; PIVOT_RIGHT / PIVOT_LEFT baked by tools/units3d/soldier_arp/pivot.py",
   "stride_m": 1.4838,
   "tris": 9105,
   "weights": "ARP skin limited to 4 influences; hand axe and shield rigid on cc_weapon.r / cc_weapon.l"

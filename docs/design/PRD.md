@@ -150,7 +150,7 @@ Designed beside these requirements, and not counted below: supply in wagon train
 
 ### House purses and dues, then service and pay (before Step 5)
 
-Full design in `ECONOMY_SYSTEM.md`. A faction lives on its houses' money and men, so stages 1 and 2 of its §11 come before Step 5.
+The rules are in `ECONOMY_SYSTEM.md`. A faction lives on its houses' money and men, so both stages come before Step 5.
 
 - **HE-1** Stage 1, purses and dues: each house of the realm has a purse, owes the crown dues, withholds them when its regard is low, and is read and answered on its page.
 - **HE-2** Stage 2, service and pay: a house's men come when the king summons them, and have to be paid.
@@ -168,7 +168,7 @@ Full design in `ECONOMY_SYSTEM.md`. A faction lives on its houses' money and men
 
 ### Credit and diplomacy (after Step 5)
 
-- **HE-3** Stage 3 of `ECONOMY_SYSTEM.md` §11: loans, aids, and each foreign realm's standing toward the crown.
+- **HE-3** Stage 3 (`ECONOMY_SYSTEM.md` §6, §7): loans, aids, and each foreign realm's standing toward the crown.
 
 *Status: built (#767): `CrownLoans` (`LOAN_BORROW`, `LOAN_REPAY`, `AID_ASK`) and `ForeignCourts` (`REALM_GIFT`, `TRIBUTE_SET`).*
 
