@@ -67,7 +67,7 @@ class OfSummary extends Beat:
 	pass
 
 
-static func build(report: TickReport, state: GameState, data: DataRepository) -> Array[Beat]:
+static func build(report: TickReport, state: GameState, data: DataRepository, taken: Array[String] = []) -> Array[Beat]:
 	var beats: Array[Beat] = []
 	if report.event != null:
 		beats.append(OfEvent.of(report.event))
@@ -104,6 +104,8 @@ static func build(report: TickReport, state: GameState, data: DataRepository) ->
 		# they stay available on the court screen's order bar.
 		if String(sug.get("source", "concern")) == "standing":
 			continue
+		if SuggestionGenerator.order_key(sug["request"]) in taken:
+			continue
 		var id := _seat_char(sug["seat"], state)
 		if id == "":
 			continue
@@ -122,10 +124,10 @@ static func build(report: TickReport, state: GameState, data: DataRepository) ->
 
 ## `beat` as it can be said now: a minister's matter is built again from the realm as it is,
 ## null when nothing is left for them to say; anything else is itself.
-static func as_it_stands(beat: OfMinister, report: TickReport, state: GameState, data: DataRepository) -> OfMinister:
+static func as_it_stands(beat: OfMinister, report: TickReport, state: GameState, data: DataRepository, taken: Array[String] = []) -> OfMinister:
 	if not beat.is_matter:
 		return beat
-	for b in build(report, state, data):
+	for b in build(report, state, data, taken):
 		if b is OfMinister and b.is_matter and b.portrait_id == beat.portrait_id:
 			return b
 	return null
@@ -145,11 +147,11 @@ static func __beat_of(id: String, begun: Dictionary[String, OfMinister]) -> OfMi
 
 ## The ministers this report would have speak, in the order they would —
 ## the WAR TABLE's seal shows them waiting to be heard.
-static func waiting(report: TickReport, state: GameState, data: DataRepository) -> Array[String]:
+static func waiting(report: TickReport, state: GameState, data: DataRepository, taken: Array[String] = []) -> Array[String]:
 	var out: Array[String] = []
 	if report == null:
 		return out
-	for beat in build(report, state, data):
+	for beat in build(report, state, data, taken):
 		if beat is OfMinister and not beat.portrait_id in out:
 			out.append(beat.portrait_id)
 	return out

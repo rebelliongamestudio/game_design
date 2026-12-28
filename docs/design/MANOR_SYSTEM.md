@@ -200,7 +200,13 @@ buildings and town together) for the ECONOMY column.
 | `MANOR_FOCUS` | `manor, focus` | crown-held, province crown-controlled, focus allowed on the land, not the one it works, `lord_gold` ≥ `switch_cost_gold` | `manor_focus[cell] = {focus, since: tick}`; `lord_gold` −`switch_cost_gold` | `switch_cost_gold` + the reeve's 1 gold fee |
 
 The card shows "Chief good" and one `WORK <focus> — N gold` button per
-allowed focus it does not work; the Manor Master's tooltip names it.
+allowed focus it does not work (`ManorWorkOffers`); the Manor Master's tooltip
+names it. Each button says what all the manor's goods are worth a month now,
+what they would be worth with the new work settled in, and in how many months;
+its hint names the units. The figures are `ManorEconomy.line_of` for that
+focus, on today's people, buildings, growth and weather. A change that throws
+away work which yields something (`OrderOffer.loses`) is asked for once more,
+with what is lost said under the button; the second press gives it.
 
 ### 5b-1. A province's road
 
@@ -229,7 +235,7 @@ house holds and the goods of the provinces it controls pay into it in full,
 with the autumn harvest (`harvest_civil_per_1000`) and the crown's buildings'
 `gold_per_tick` / `grain_per_tick`. Every other house of the realm has one
 purse, of gold alone (`ECONOMY_SYSTEM.md` §4.1); it pays its own men from it at the month's end, after its household, and each month's soldiers' pay is a `pay` line of the house's log (§5.5). `RealmEconomy.purses` is the
-one split the settlement (`TickEngine._settle_economy`) and the top bar read. At the
+one split the settlement (`TickEngine._settle_economy`) and the top bar read (for a treasury that cannot pay, the bar reads `MonthAhead`: `ECONOMY_SYSTEM.md` §8). At the
 start the lord's gold is what the controlled provinces' towns hold
 (`WorldLedger.crown_town_treasury` × `pack_treasury_scale` ×
 `start_lord_gold_scale`), the treasury the crown's share of the rest of the
@@ -285,9 +291,10 @@ Every building yields once it stands (a test holds that): goods a month
 (fish, salt, wood, stone, iron, honey, wine, leather, cloth, tools, beer,
 ships, books, arms, preserved food, candles, grain) or its bonus columns. The
 card lists what the ground takes in one dropdown
-(`MapDetailPanel._add_build_menu`), each entry its `bld_<code>` art, cost and
-days, its tooltip what it yields; a building still waiting on another is
-shown disabled with the reason.
+(`CardSlots.add_menu`) under the slots at its head, above the facts, each entry
+its `bld_<code>` art, cost, days and what it brings and eats a month, and what
+the chosen one brings whole under the menu; a building still waiting on another
+is shown disabled with the reason.
 
 ### 5b. Time, works, slots and demolition (2026-09-13)
 

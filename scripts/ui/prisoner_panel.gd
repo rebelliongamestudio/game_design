@@ -17,8 +17,20 @@ func _enter_tree() -> void:
 	session = Session.of(self)
 
 
+func __shut() -> void:
+	hide()
+	closed.emit()
+
+
+## Esc closes the window before it reaches the pause menu (Godot asks the last child first).
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		__shut()
+		get_viewport().set_input_as_handled()
+
+
 func _ready() -> void:
-	%Close.pressed.connect(func() -> void: hide(); closed.emit())
+	%Close.pressed.connect(__shut)
 	%Batch.item_selected.connect(_batch_selected)
 	%Reciprocal.item_selected.connect(_reciprocal_selected)
 	%Kind.item_selected.connect(_kind_selected)

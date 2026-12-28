@@ -88,3 +88,55 @@ func test_every_month_with_an_army_in_the_field_adds_up() -> void:
 				fed = fed or Msg.key_of(line.reason) == "world.month.army_supply"
 	assert_true(wages, "the men's wages are a line of the month")
 	assert_true(fed, "and so is what they ate")
+
+
+# --- An order the treasury cannot pay --------------------------------------------
+
+func test_the_refusal_names_his_own_purse_when_it_would_do() -> void:
+	var s := CampaignFactory.new_campaign(repo, 42)
+	var why := Msg.make("order.refused.law_no_gold")
+	s.metrics["treasury"] = -51.0
+	s.metrics["lord_gold"] = 12145.0
+	var said := Purses.too_dear(s, 1.0, why)
+	assert_true(Purses.own_would_do(said))
+	assert_eq(said["params"], {"refused": why, "own_gold": "12,145"})
+	s.metrics["lord_gold"] = 51.0
+	assert_eq(Purses.too_dear(s, 1.0, why), why, "the gold under nothing is wanted too")
+	s.metrics["lord_gold"] = 52.0
+	assert_true(Purses.own_would_do(Purses.too_dear(s, 1.0, why)))
+	assert_false(Purses.own_would_do(why))
+	assert_false(Purses.own_would_do(Msg.ok()))
+
+
+func test_a_king_with_an_empty_treasury_hears_it_of_his_ride() -> void:
+	var s := CampaignFactory.new_campaign(repo, 42)
+	s.metrics["treasury"] = -51.0
+	s.metrics["lord_gold"] = 12145.0
+	var at := KingSystem.position(s)
+	var ride := ActionRequest.make("KING_MOVE", {"x_m": at.x, "y_m": at.y, "route_m": [at]})
+	var said := ActionSystem.new(repo).validate(ride, s)
+	assert_true(Purses.own_would_do(said), str(said))
+	Purses.move(s, "treasury", 500.0, "a gift", true)
+	assert_false(Purses.own_would_do(ActionSystem.new(repo).validate(ride, s)))
+
+
+## Wherever the kernel refuses an order for want of the crown's gold, it goes through Purses.too_dear.
+func test_every_refusal_for_gold_goes_one_way() -> void:
+	var weighs := RegEx.create_from_string("Purses\\.available_gold\\(state\\) <|> Purses\\.available_gold\\(state\\)|available_gold < quote")
+	var found := 0
+	var offences: Array[String] = []
+	for file in DirAccess.get_files_at("res://scripts/kernel"):
+		if not file.ends_with(".gd") or file == "recruitment_system.gd":   # its quote joins two refusals, then asks
+			continue
+		var lines := FileAccess.get_file_as_string("res://scripts/kernel/" + file).split("\n")
+		for n in lines.size():
+			if weighs.search(lines[n]) == null:
+				continue
+			for line in lines.slice(n + 1, n + 9):
+				if line.contains("Msg.make(\"order.refused."):
+					found += 1
+					if not line.contains("Purses.too_dear("):
+						offences.append("%s:%d" % [file, n + 1])
+					break
+	assert_gt(found, 20, "the scan finds them")
+	assert_eq(offences, [])

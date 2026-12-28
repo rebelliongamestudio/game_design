@@ -263,6 +263,8 @@ static func detect(repo: DataRepository, state: GameState, events: Array, bound:
 			var bp := Battle.of(state, p)
 			if bf != null and bp != null:
 				continue    # both already fight: nothing moved, the reads stand
+			if bf == null and bp == null and not BattleApproach.begins(repo, state, p, f):
+				continue
 			if fields == null:
 				fields = _fields_sig(repo, state)
 			var key := p + "|" + f

@@ -514,3 +514,4 @@ func apply_battle_snapshot(snapshot: BattleMapView) -> void:
 		_units.apply_battle_snapshot(_battle_snapshot)
 	if _hud != null:
 		_hud.battles().set_fields(_battle_snapshot.fields)
+		_hud.sieges().set_rings(_battle_snapshot.sieges)

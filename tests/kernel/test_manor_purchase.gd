@@ -113,7 +113,9 @@ func test_buying_across_the_border_pays_from_the_treasury_and_annexes_the_manor(
 	var req := ActionRequest.make("MANOR_BUY", {"manor": cell})
 	s.metrics["lord_gold"] = 1000000.0
 	s.metrics["treasury"] = price - 1.0
-	assert_eq(Msg.key_of(sys.validate(req, s)), "order.refused.manor_treasury_short",
+	var short := sys.validate(req, s)
+	assert_true(Purses.own_would_do(short), "he may give the treasury the gold")
+	assert_eq(Msg.key_of(short["params"]["refused"]), "order.refused.manor_treasury_short",
 		"the lord's purse does not buy land abroad")
 	s.metrics["treasury"] = price + 1000.0
 	var outline_before := RealmBorders.of(data, s).outline_of(_realm()).duplicate(true)

@@ -762,6 +762,22 @@ func advance(state: GameState) -> TickReport:
 	return out.report if out.status == Progress.COMPLETE else null
 
 
+## What moves the treasury at the month's end, as the month settles it (__month_pieces), a piece at a time: for
+## a copy of the state and an engine of its own (MonthAhead), since it writes this one's report.
+func treasury_pieces(work: GameState) -> Array[Callable]:
+	last_month_report = TickReport.new()
+	return [
+		func() -> void: __month_income(work, last_month_report),
+		func() -> void: __month_costs(work, last_month_report),
+		func() -> void:
+			for line in MarketSystem.settle_month(data, work):
+				_apply(last_month_report, work, line.metric, line.delta, line.reason),
+		func() -> void: ArmyPay.settle_month(data, work),
+		func() -> void: ForeignCourts.settle_month(data, work),
+		func() -> void: __month_laws(work, last_month_report),
+	]
+
+
 func _settle_month(state: GameState) -> TickReport:
 	for piece: Callable in __month_pieces(state):
 		piece.call()
@@ -789,7 +805,7 @@ func __month_pieces(state: GameState) -> Array[Callable]:
 			ArmyPay.settle_month(data, state)
 			ArmyPay.settle_arrears(data, state)
 			Companies.settle_month(data, state)
-			ArmySystem.settle_month(data, state, __supply),   # wounded return, morale drifts toward what the stores just refilled allow, training grows
+			ArmySystem.settle_month(data, state, __supply),   # wounded return, morale drifts toward what the stores just refilled allow
 		func() -> void: __month_houses(state, last_month_report),
 		func() -> void: __month_laws(state, last_month_report),
 		func() -> void: __month_supply(state),
@@ -1046,11 +1062,11 @@ func _drift(state: GameState, r: TickReport) -> void:
 	_drift_toward(r, state, "legitimacy", data.bal("drift_baseline"), data.bal(name_rate), Msg.make("world.month.memory_settles"))
 	_apply(r, state, "legitimacy", EmptySeats.vacancy_cost(data, state, "legitimacy"), Msg.make("world.month.empty_seat"))
 	_drift_toward(r, state, "church_opinion", data.bal("drift_baseline"), data.bal("church_drift"), Msg.make("world.month.sermons_soften"))
-	if m["army_quality"] > data.bal("army_floor"):
-		_apply(r, state, "army_quality", -data.bal("army_decay"), Msg.make("world.month.drills_lapse"))
-		var untended := float(m["army_quality"]) * EmptySeats.vacancy_cost(data, state, "army_quality") / 100.0
-		_apply(r, state, "army_quality", minf(0.0, maxf(untended, data.bal("army_floor") - float(m["army_quality"]))),
-			Msg.make("world.month.empty_seat"))
+	for moved: Change.OfMetric in [
+			ArmyTraining.wear_month(data, state, Msg.make("world.month.drills_lapse")),
+			ArmyTraining.untended_month(data, state, -EmptySeats.vacancy_cost(data, state, ArmyTraining.FIGURE), Msg.make("world.month.empty_seat"))]:
+		if moved.delta != 0.0:
+			r.metric_deltas.append(moved)
 	# what the month's orders, laws and events summed to is cut only here, so that they weigh against one another
 	for metric: String in m:
 		if WorldLedger.in_points(data, metric):

@@ -14,12 +14,12 @@
 - The thirtieth day ends the **month**: taxes and goods are settled, ministers' concerns are scanned, and an event may come up.
 - **The main story comes to you.** Each of its events opens the talk by itself, and the clock stands still until you have answered; then it goes on as it was. If you are in a battle's window, a report or another screen, the event opens as soon as you are done there.
 - **Every other event waits.** The councillor who brings it has a marked portrait beside the council's seal until you click them, and the clock runs on. No second one comes while one waits; if an event of the main story comes up first, the waiting one comes again in a later month.
-- Some things do stop it: a spy's report opening, the first contact of a battle, a decision on a battlefield, and the WAR ROOM, the LEDGER and the recruitment window while they are open. Start it again yourself, except after a battle's first contact: Continue runs it on.
+- Some things do stop it: a spy's report opening, the first day of your siege, a town taken or lost, the end of a revolt, the first contact of a battle, a decision on a battlefield, and the WAR ROOM, the LEDGER and the recruitment window while they are open. Start it again yourself, except after a battle's first contact: Continue runs it on.
 - The **news slip** between the two groups of tabs reports the month's close, building progress, couriers and who waits for you. **Log** opens its history.
 
 ## The screen
 
-- **Top bar:** the date, the clock, the two purses and Menu. The **Crown's** purse is the realm's gold, strategic goods and civil goods: the other houses' dues fill it, and it pays the court and the army. **Your house's** purse takes your own manors' tax and pays for your land. The figure beside each pool is what the last month brought or cost it, the men's wages and food included; hover it for the reasons. What your own orders and answers moved is listed there apart, because no month brings it again. Click **Crown** for the realm at a glance.
+- **Top bar:** the date, the clock, the two purses and Menu. The **Crown's** purse is the realm's gold, strategic goods and civil goods: the other houses' dues fill it, and it pays the court and the army. **Your house's** purse takes your own manors' tax and pays for your land. The figure beside each pool is what the last month brought or cost it, the men's wages and food included; hover it for the reasons. While the Crown has no gold, or owes the men their pay, its figure is what this month will bring instead, and hovering it says how much pay will still be owed. What your own orders and answers moved is listed there apart, because no month brings it again. Click **Crown** for the realm at a glance.
 - **Left: facts.** The card of whatever you clicked. It is hidden until you choose something. While the column is open with no card in it, it shows the country under the cursor.
 - **Middle: the map.** The talk lies over its foot.
 - **Right: people.** The wax **seal** opens the council column, and beside it stand the councillors. Click one to talk to them.
@@ -39,8 +39,8 @@
 
 - A card's **Ask the Council** puts a question about it in the order box; you send it.
 - The card of a **province of yours** builds a granary for the realm, and the province's **road**: your own manors there bring you more gold, and the card says how much before you pay.
-- An order on a card that takes 1,000 gold or more asks for a **second press**: the first says what it costs and what is left.
-- A **house's name** on a card opens that house's page. A country's **stance** opens that realm's page: gifts, tribute and loans. Your own realm's page is where you grant the people a relief, give the treasury your own gold, borrow, and ask the houses for an aid: click the **Crown** in the top bar and take the button on the realm's card. It holds the crown's debts too, and names whoever sits in your cells: click a name to let them go.
+- An order on a card that takes 1,000 gold or more asks for a **second press**: the first says what it costs and what is left. So does turning a manor whose work is settled to another: the first press says what is lost.
+- A **house's name** on a card opens that house's page. A country's **stance** opens that realm's page: gifts, tribute and loans. Your own realm's page is where you grant the people a relief, give the treasury your own gold, borrow, and ask the houses for an aid: click the **Crown** in the top bar and take the button on the realm's card. When the treasury cannot pay for an order and your own purse could, the refusal says so and a button leads here. It holds the crown's debts too, and names whoever sits in your cells: click a name to let them go.
 - When lords band together against you, a letter says so. They need no Duke for it: ministers whom your decisions have crossed in the same way for a year find each other, and sooner or later hand you a petition. **Open the faction's page** from it: who stands in it, how far each will go and why, what it asks for, and what would weaken it. You can give it what it asks, all or half, or buy a member away. A member who thinks better of you cools without being paid, month by month.
 
 ## Speaking and giving orders
@@ -55,7 +55,7 @@
 ## Land and money
 
 - Every piece of land is a **manor** held by a house. Open **MANORS**: the map is coloured by house and the left column lists them. Click a row to find a manor, double-click it for its card, or click the land itself.
-- On the card of your own manor: **BUILD** (paid in civil goods; it takes days and a slot), **HURRY** a building with gold, **WORK** to change its chief good, **SELL**, and the × on a slot to pull a building down. You build only in provinces you control, which means your house holds the most manors there.
+- On the card of your own manor: **BUILD** (paid in civil goods; it takes days and a slot), **HURRY** a building with gold, **WORK** to change its chief good (each button says what the manor's goods are worth now, what they would be, and after how many months), **SELL**, and the × on a slot to pull a building down. You build only in provinces you control, which means your house holds the most manors there.
 - **BUY** another house's manor from your own purse, in a province you control or one beside it. Land across the border can be bought where it touches the realm, and the crown's treasury pays.
 - A **house's page** says what it thinks of you and why, how rich it is as far as you know, what it owes and what men it has. A house that thinks ill of you withholds part of its dues. **PRESS** takes what it owes and is resented; **FORGIVE** strikes the debt out and is remembered kindly. The names of its people at court open their own pages, where you can set the **Spymaster** on them; on his own page you send out his whisperers.
 - Short of gold, you can **BORROW** from a house, the guilds or a foreign realm, against land or a town's revenue, or **ASK AN AID** of every house. A loan left unpaid costs you what you pledged.
@@ -71,6 +71,7 @@
 ## Armies
 
 - **Marching.** Pause, click a regiment of yours, choose **March…**, then click where to send it. The panel shows how long the march takes for each load of supplies, and which town feeds it. **Add waypoint** or drag the line to bend the route, then **Confirm order**. Click the ring at a march's end to edit or cancel it.
+- **Sending them somewhere.** With your units selected, right-click the place and choose **March here**; on an enemy's town the row says **Besiege** it. The march's own window opens, and nothing is ordered until you confirm there.
 - **Attacking.** With your units selected, right-click an enemy you can see and choose **Attack**. They follow it as it moves and give battle when they reach it. If it is lost from sight, they stop where it was last seen, and their letter says so. In a battle, a regiment's own menu has **Pursue** and **Retreat**, each with its cost.
 - An order rides by courier, and takes effect only when it arrives, unless the king is close by. When he stands at a battle, his whole line there hears him at once.
 - **Supply.** The same menu gives a regiment a **supply point**, a town whose wagons follow it. In the field without one, it eats what it carries, then goes hungry.

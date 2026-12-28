@@ -179,6 +179,9 @@ static func news(events: Array) -> Array:
 			or k.begins_with("defeat_") or (k == "militia_stood_down" and bool(e.get("ours", false))))
 
 
+## Why the crown's occupation of a town ends (siege_ours_liberated) when it needs none any longer.
+const LAND_IS_OURS := "its province is the crown's again"
+
 const __HEADLINES: Array[String] = ["siege_begin", "siege_repulsed", "siege_lifted", "siege_fallen", "siege_liberated"]
 const __CAPITAL_HEADLINES: Array[String] = ["siege_begin", "siege_fallen"]
 
@@ -565,6 +568,9 @@ static func siege_day(repo: DataRepository, state: GameState, lead: String, id: 
 		events.append({"kind": k + "breached", "host": lead, "town": town, "day": today})
 	elif not stormable and SiegeStorm.possible(repo, state, rec):
 		events.append({"kind": k + "ladders", "host": lead, "town": town, "day": today})
+	var guns := SiegeTactics.guns_line(rec)
+	if crown and guns != null and guns.kind == Siege.GUNS_LEFT and guns.day == today:
+		events.append({"kind": k + "guns_left", "host": lead, "town": town, "day": today, "reason": guns.reason})
 	if hungry and not rec.starved:
 		rec.mark_starved()
 		events.append({"kind": k + "starving", "host": lead, "town": town, "day": today})
@@ -622,6 +628,16 @@ static func _fall(repo: DataRepository, state: GameState, lead: String, id: Stri
 		Siege.drop(state, x)
 
 
+## The crown's units that hold `town` for it: those on land with fit men that stand at it, in code order.
+static func holders_of(repo: DataRepository, state: GameState, town: String) -> Array[String]:
+	var out: Array[String] = []
+	out.assign(state.regiments.keys().filter(func(code: String) -> bool:
+		return not Units.is_naval(repo, code, state) and ArmySystem.fit_count(repo, state, code) > 0 \
+			and SiegeGround.at_town(repo, state, code, town)))
+	out.sort()
+	return out
+
+
 ## A town the crown occupies: when its manor is another house's again (taken
 ## back) or no land unit of the crown's with fit men stands at it, the crown
 ## holds it no more and its manors go back (_give_back, reason "liberated:
@@ -633,10 +649,8 @@ static func _crown_hold_day(repo: DataRepository, state: GameState, town: String
 	if cell >= 0 and occ.took_cell(cell) and MapManors.owner_of(repo, state, cell) != occ.house:
 		why = "the town was taken back"
 	elif MapOwnership.owner_of(repo, state, repo.province_of_burg(town)) == occ.occupier:
-		why = "its province is the crown's again"
-	elif not state.regiments.keys().any(func(c: Variant) -> bool:
-			return not Units.is_naval(repo, String(c), state) \
-				and ArmySystem.fit_count(repo, state, String(c)) > 0 and SiegeGround.at_town(repo, state, String(c), town)):
+		why = LAND_IS_OURS
+	elif holders_of(repo, state, town).is_empty():
 		why = "no unit left in the town"
 	if why == "":
 		return

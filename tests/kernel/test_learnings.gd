@@ -71,6 +71,7 @@ func test_nothing_is_open_below_the_tier() -> void:
 	assert_eq(Learnings.choices(repo, s).map(func(r: LearningRule) -> String: return r.code), ["bombard", "masons_school", "printing_house"])
 	assert_eq(__refusal("couched_lance"), "order.refused.learning_tier", "each side by its own score")
 	s.metrics["treasury"] = repo.learnings["bombard"].gold - 1.0
+	s.metrics["lord_gold"] = 0.0
 	assert_eq(__refusal("bombard"), "order.refused.no_gold")
 
 

@@ -135,7 +135,7 @@ static func __send(repo: DataRepository, state: GameState, target: String, at: V
 			return
 	var fee := CourierSystem.fee_gold(repo, CourierKind.ORDINARY)
 	if Purses.available_gold(state) < fee:
-		done.error = Msg.make("order.refused.prisoner_postage_unaffordable")
+		done.error = Purses.too_dear(state, fee, Msg.make("order.refused.prisoner_postage_unaffordable"))
 		return
 	var reason := Msg.make("world.reason.prisoner_postage")
 	var paid := WorldLedger.apply(repo, state, "metrics.treasury", -fee, reason, CourierOrder.Letter.ACTION, true)
