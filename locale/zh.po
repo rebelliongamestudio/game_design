@@ -26768,6 +26768,12 @@ msgstr "开战之后，战术不能再改。"
 msgid "ui.scene.panels.battle_tactics_panel.window.body.foot.tobattle.text"
 msgstr "开战"
 
+msgid "ui.scene.panels.battle_tactics_panel.window.body.leave.text"
+msgstr "余下的交给统兵之将"
+
+msgid "ui.scene.panels.battle_tactics_panel.window.body.leave.tooltip_text"
+msgstr "战术就按现在选的来。这一仗后面的事由他决定，战报写成信送来。"
+
 msgid "ui.scene.panels.character_dossier.audiencelayer.audiencecenter.audiencewindow.audiencecol.audiencebody.portraitside.dossierhead.opinionrow.opinioncaption.text"
 msgstr "好感"
 

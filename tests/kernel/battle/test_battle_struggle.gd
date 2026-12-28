@@ -40,8 +40,11 @@ func __stops(engine: TickEngine) -> Array[int]:
 func test_only_the_first_contact_of_a_struggle_stops_the_clock() -> void:
 	__two(20000)
 	var engine := TickEngine.new(repo)
-	assert_eq(__stops(engine).size(), 1)
+	var stopped := __stops(engine)
+	assert_eq(stopped.size(), 1)
 	assert_eq(state.battles.size(), 2, "both are fought")
+	for battle: Battle in state.battles:
+		assert_eq(battle.conduct.quiet, not battle.id in stopped, "its result waits as a letter")
 
 
 func test_two_far_from_each_other_are_two_struggles() -> void:

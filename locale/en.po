@@ -27576,6 +27576,12 @@ msgstr "Once the battle begins, no tactic can be changed."
 msgid "ui.scene.panels.battle_tactics_panel.window.body.foot.tobattle.text"
 msgstr "To battle"
 
+msgid "ui.scene.panels.battle_tactics_panel.window.body.leave.text"
+msgstr "Leave the rest to the commander"
+
+msgid "ui.scene.panels.battle_tactics_panel.window.body.leave.tooltip_text"
+msgstr "These tactics stand. He decides what comes up later in this battle, and its report comes as a letter."
+
 msgid "ui.scene.panels.character_dossier.audiencelayer.audiencecenter.audiencewindow.audiencecol.audiencebody.portraitside.dossierhead.opinionrow.opinioncaption.text"
 msgstr "Opinion"
 

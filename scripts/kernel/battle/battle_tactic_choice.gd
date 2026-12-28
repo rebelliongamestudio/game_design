@@ -9,6 +9,9 @@ const KIND := "tactics"
 ## The answer that takes every unit's own commander's pick. Any other answer names the tactic of each
 ## unit of the crown that has a choice: "<unit>=<tactic>", joined by commas.
 const AS_PICKED := "commanders"
+## Before either answer: the tactics stand so, and the rest of the battle is the commander's
+## (Battle.Conduct.left_to_commander).
+const LEAVE := "leave:"
 
 
 ## The choice may be made now: a field battle's lines stand drawn up and have not closed.
@@ -52,8 +55,9 @@ static func choose(repo: DataRepository, state: GameState, token: String, choice
 	var named := {}
 	for code: String in mine:
 		named[code] = pick(repo, state, battle, code)
-	if choice != AS_PICKED:
-		for part: String in choice.split(",", false):
+	var tactics := choice.trim_prefix(LEAVE)
+	if tactics != AS_PICKED:
+		for part: String in tactics.split(",", false):
 			var code := part.get_slice("=", 0)
 			var tactic := part.get_slice("=", 1)
 			if not code in mine:
@@ -66,6 +70,7 @@ static func choose(repo: DataRepository, state: GameState, token: String, choice
 			named[code] = tactic
 	for code: String in mine:
 		battle.conduct.tactics[code] = named[code]
+	battle.conduct.left_to_commander = choice.begins_with(LEAVE)
 	return DecisionReply.new()
 
 
