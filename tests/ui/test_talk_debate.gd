@@ -193,3 +193,13 @@ func test_every_axis_and_side_has_its_line() -> void:
 			for stance: String in ["for", "against"]:
 				var said := TemplateVoicer.line_for(session.kernel.data, "debate_%s_%s_%s" % [axis, leans, stance], [], 1)
 				assert_false(said.contains("missing template"), said)
+
+
+func test_the_letter_says_in_words_what_divides_them() -> void:
+	for axis: String in AuthoredPerson.AXES:
+		var debate := CouncilDebate.new()
+		debate.axis = axis
+		var letter := CouncilLetters.council_debate(debate)
+		var told: Array = letter.facts.map(func(fact: Missive.Fact) -> String: return Words.fact_line(session.kernel.data, session.kernel.state, fact))
+		assert_true(told.has("What divides them: %s" % Words.word("ideology.quarrel", axis)), str(told))
+		assert_ne(Words.word("ideology.quarrel", axis), "ideology.quarrel." + axis)

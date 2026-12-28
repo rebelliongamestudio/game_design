@@ -4678,7 +4678,7 @@ msgid "council.template.lesson_faction_split.any.0.text"
 msgstr "They are one member fewer, and weaker by whatever that one brought them. Their leader knows whose gold it was, and will hold it against you."
 
 msgid "council.template.lesson_goods_buy.any.0.text"
-msgstr "The factor puts his own share on top of the price, so this is the dear way to fill the stores. Keep it for a month when there is no other."
+msgstr "The dear part is the factor's own share. What the stores still want, the harvest and the grain law bring for less."
 
 msgid "council.template.lesson_goods_sell.any.0.text"
 msgstr "The more the factor has lying with him, the less he pays, and his price recovers as he sells it on. A little every month brings more than a great deal at once."
@@ -4846,10 +4846,10 @@ msgid "council.template.pitch_build_road.any.0.text"
 msgstr "A road pays for itself, given time. {tradeoff}"
 
 msgid "council.template.pitch_buy_grain.any.0.text"
-msgstr "There is grain to be had abroad, for coin. {tradeoff}"
+msgstr "There is grain to be had abroad, but it is the dear way to fill the stores: the factor puts his own share on top of the price. {tradeoff}"
 
 msgid "council.template.pitch_buy_grain_bond.any.0.text"
-msgstr "There is grain to be had abroad, my lord, but it is the bond's gold that would pay for it. {tradeoff}"
+msgstr "There is grain to be had abroad, my lord, but it is the dear way, and it is the bond's gold that would pay for it. {tradeoff}"
 
 msgid "council.template.pitch_charter_guilds.any.0.text"
 msgstr "The guilds want a charter. Give them one. {tradeoff}"
@@ -4954,7 +4954,7 @@ msgid "council.template.promise_kept.any.0.text"
 msgstr "Your word, kept. The court takes note."
 
 msgid "council.template.reply_build_granary.any.0.text"
-msgstr "Commission the granary. The realm eats tomorrow because we build today."
+msgstr "Commission the granary. A little is better than nothing."
 
 msgid "council.template.reply_build_road.any.0.text"
 msgstr "Build the road. Trade must move."
@@ -19650,6 +19650,21 @@ msgstr "the realm"
 msgid "ideology.axis.tax_incidence"
 msgstr "tax incidence"
 
+msgid "ideology.quarrel.centralism"
+msgstr "how far the crown's power should reach"
+
+msgid "ideology.quarrel.expansionism"
+msgstr "whether the border should move outward"
+
+msgid "ideology.quarrel.militarism"
+msgstr "how much weight the army should have"
+
+msgid "ideology.quarrel.orthodoxy"
+msgstr "how strictly the faith should be kept"
+
+msgid "ideology.quarrel.tax_incidence"
+msgstr "who should pay"
+
 msgid "intel.about"
 msgstr "≈ {figure}"
 
@@ -21638,7 +21653,7 @@ msgid "letter.text.bond_under_not"
 msgstr "{now}, and it must stay under {line}: {by} too high"
 
 msgid "letter.text.debate_axis"
-msgstr "{axis}"
+msgstr "{axis_as_quarrel}"
 
 msgid "letter.text.faction_lays_aside"
 msgstr "holds back {percent}% of its dues, lays your decrees aside in its provinces, and is slow to answer a summons"
@@ -24179,6 +24194,12 @@ msgstr "{goods} civil goods into the stores; at this pace that leaves the purse 
 msgid "order.tradeoff.charter_guilds"
 msgstr "The crafts grow month by month; the guilds hold the Steward to account."
 
+msgid "order.tradeoff.dear_grain"
+msgstr "{goods} civil goods into the stores. {what}"
+
+msgid "order.tradeoff.dear_grain_bond"
+msgstr "{goods} civil goods into the stores. {what} The purse would hold {purse} gold when the bond falls due, and it asks for {line}."
+
 msgid "order.tradeoff.ease_tax"
 msgstr "Costs income; cools the villages fastest."
 
@@ -24206,6 +24227,9 @@ msgstr "{goods} gold of your own goods to the villages. {what}"
 #. a suggestion's tradeoff, by its pitch key (SuggestionGenerator; I18N step 24b)
 msgid "order.tradeoff.grain_ration"
 msgstr "Stretches stores through winter; the villages will grumble."
+
+msgid "order.tradeoff.granary_once"
+msgstr "It comes stocked with {goods} civil goods, once; it brings no more after that."
 
 msgid "order.tradeoff.harsh_justice"
 msgstr "Order through fear; contentment pays for it."
@@ -24254,6 +24278,15 @@ msgstr "{gold} gold into the treasury; what is sold is not there in a bad year. 
 
 msgid "order.tradeoff.sell_own_goods"
 msgstr "{gold} gold into the treasury; what you sell cannot build on your manors. {why}"
+
+msgid "order.tradeoff.stores_enough"
+msgstr "That brings them to the {stores_line} we need."
+
+msgid "order.tradeoff.stores_short"
+msgstr "That still leaves them {short} short of the {stores_line} we need."
+
+msgid "order.tradeoff.stores_short_bond"
+msgstr "At this pace that still leaves them {short} short of the {stores_line} the bond will ask for."
 
 msgid "order.tradeoff.tithe_church"
 msgstr "Quick silver; Father Odo will not thank you."
@@ -25364,6 +25397,9 @@ msgstr "Told by an old soldier"
 
 msgid "ui.book.from.steward"
 msgstr "The Steward's old accounts"
+
+msgid "ui.book.open_tip"
+msgstr "Click to read “{title}” in THE BOOKS"
 
 msgid "ui.book.quote"
 msgstr "“{words}”"
@@ -27330,22 +27366,22 @@ msgstr "Resolutions of the Council"
 msgid "ui.scene.war_room.war_deploy_scroll.scrollbutton.tooltip_text"
 msgstr "Resolutions of the Council"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.docktitle.text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.docktitle.text"
 msgstr "Regiment"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.taskorders.taskbuttons.canceltask.text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.taskorders.taskbuttons.canceltask.text"
 msgstr "Cancel task"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.taskorders.taskbuttons.sendtask.text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.taskorders.taskbuttons.sendtask.text"
 msgstr "Send task"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.taskorders.taskheader.text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.taskorders.taskheader.text"
 msgstr "Battle task"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.taskorders.taskpicks.target.tooltip_text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.taskorders.taskpicks.target.tooltip_text"
 msgstr "Against"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.taskorders.taskpicks.task.tooltip_text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.taskorders.taskpicks.task.tooltip_text"
 msgstr "Task"
 
 msgid "ui.scene.war_room.war_folio.docket.dockbook.tooltip_text"

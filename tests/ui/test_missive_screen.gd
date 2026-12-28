@@ -219,6 +219,28 @@ func test_the_desk_opens_on_the_first_unread_letter() -> void:
 	assert_eq(ms.selected(), warning, "all read: the one that lay there last")
 
 
+## THE BOOKS opened from a name lie over the board: the tab brings the board back on the letter that
+## was being read, though an unread one waits.
+func test_the_tab_uncovers_the_board_on_the_letter_being_read() -> void:
+	session.run(&"start_campaign", [42])
+	session.fixture(func(st: GameState) -> void: st.missives.clear())
+	_letter("credible")
+	var reading := _letter("rumour")
+	var r := _root()
+	await _enter(r)
+	r.tools.toggle_missives()
+	assert_eq(r.missive_screen().selected(), reading)
+	session.book_requested.emit(session.kernel.data.book_entries[0].code)
+	assert_true(r.books_screen().visible)
+	assert_true(r.missive_screen().visible, "the board stays under them")
+	r.tools.toggle_missives()
+	assert_false(r.books_screen().visible)
+	assert_true(r.missive_screen().visible)
+	assert_eq(r.missive_screen().selected(), reading)
+	r.tools.toggle_missives()
+	assert_false(r.missive_screen().visible, "with nothing over it the tab shuts it")
+
+
 func __sealed(ms: MissiveScreen, id: int) -> bool:
 	return ms.find_child("Note%d" % id, true, false).has_node("Seal")
 

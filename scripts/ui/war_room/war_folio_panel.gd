@@ -39,6 +39,8 @@ signal placed
 @export var row_sep := 1
 @export var section_sep := 6
 @export var label_gap := 6
+## The smallest the docked page is drawn, as a share of the scene's own scale: a longer one is scrolled.
+@export_range(0.5, 1.0) var least_dock_share := 0.85
 
 ## False when the room owns Esc (it closes the book itself after the desk's chain).
 var escape_closes := true
@@ -85,6 +87,7 @@ func _ready() -> void:
 	# a wrapped row knows its height only once its column has a width: the page
 	# settles a frame after it is laid, and the docked book follows it
 	(%DockBook as Control).minimum_size_changed.connect(_place, CONNECT_DEFERRED)
+	(%DockBody as Control).minimum_size_changed.connect(_place, CONNECT_DEFERRED)   # it scrolls: its growth is not the book's
 	set_full(false)
 
 
@@ -117,11 +120,18 @@ func book_rect() -> Rect2:
 
 
 ## Each book takes its content's size: the docked one stands where the scene
-## puts it, and as much higher as a long page needs to end on the screen, or smaller
-## if it is longer than the whole of it; the held-up one is centred at full size.
+## puts it, and as much higher as a long page needs to end on the screen; one longer than the
+## whole of it is drawn a little smaller, no smaller than can be read (least_dock_share), and
+## scrolled for the rest; the held-up one is centred at full size.
 func _place() -> void:
 	var docket: Control = %Docket
-	docket.size = (%DockBook as Control).get_combined_minimum_size()
+	var book: Control = %DockBook
+	var scroll: ScrollContainer = %DockScroll
+	var around := book.get_combined_minimum_size().y - scroll.get_combined_minimum_size().y
+	# whole pixels: a hair more or less on each pass would ask for another without end
+	var room := maxf(floorf(size.y / (__docked_scale * least_dock_share) - around), 0.0)
+	scroll.custom_minimum_size.y = minf((%DockBody as Control).get_combined_minimum_size().y, room)
+	docket.size = book.get_combined_minimum_size()
 	docket.scale = Vector2.ONE * minf(__docked_scale, size.y / docket.size.y)
 	docket.position.y = clampf(size.y - docket.size.y * docket.scale.y, 0.0, __docked_y)
 	var folder: Control = %Folder
@@ -150,6 +160,7 @@ func open_for(code_id: String) -> void:
 	_fill_right()
 	_fill_left()
 	(%RightScroll as ScrollContainer).scroll_vertical = 0
+	(%DockScroll as ScrollContainer).scroll_vertical = 0
 	visible = true
 	_place.call_deferred()   # the new rows' size is known once they are laid out
 

@@ -216,7 +216,7 @@ func __tell() -> void:
 				continue
 			var tactic := option.tactic
 			%Name.text = Words.say(d, s, "battle.tactic.name." + tactic)
-			%Name.tooltip_text = Words.say(d, s, "ui.battle.tactics.pick") if unit.pick == tactic else ""
+			BookTerm.mark(%Name, session, "tactic:" + tactic, Words.say(d, s, "ui.battle.tactics.pick") if unit.pick == tactic else "")
 			%About.text = Words.say(d, s, "battle.tactic.about." + tactic)
 			var lines: PackedStringArray = [Words.say(d, s, "ui.battle.tactics.numbers", {
 				"attack_signed": __percent(option.attack_permille), "defence_signed": __percent(option.defence_permille)})]
