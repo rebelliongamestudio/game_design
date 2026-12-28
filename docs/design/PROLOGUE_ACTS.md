@@ -372,7 +372,7 @@ The chapter is the tutorial, so it teaches the laws. They are woven into existin
 
 ### 7.5 Content and art
 - 21 new beats for Acts II–III (C0-20 to C0-40 written, and the war chest W-05 behind C0-29), the foray's beat W-02, and eight Act I variants (§3.6): prose in `game_story/chapter_0/chapter_0_events.md` and `war_events.md`; choices, branches and outcome lines in `chapter_events.csv`, `chapter_event_choices.csv`, `chapter_branches.csv`, `templates.csv`.
-- Art: event illustrations by the existing `V-` pipeline, shared between a beat's variants; `V-83`–`V-89`, for C0-34 and C0-35, and `V-59`–`V-81`, for C0-21 to C0-25, C0-27, C0-26, C0-28 to C0-31 with its lament, C0-32, C0-33, C0-36, C0-37, C0-38, W-05, C0-39 and C0-40, are written and not rendered (`V-58`, the New Year's council of C0-20, is installed); 4 cards, and the portrait of **Aymer** (his `roles.csv` row is built; a `K-` library entry, chip and full figure are not).
+- Art: event illustrations by the existing `V-` pipeline, shared between a beat's variants; `V-83`–`V-89`, for C0-34 and C0-35, and `V-59`–`V-81`, for C0-21 to C0-25, C0-27, C0-26, C0-29, C0-30, the lament of C0-31, C0-32, C0-33, C0-36, C0-37, C0-38, W-05, C0-39 and C0-40, are written and not rendered, except the three that are installed: `V-58` (C0-20), `V-64` (C0-31 with C0-31Q) and `V-66` (C0-28); 4 cards, and the portrait of **Aymer** (his `roles.csv` row is built; a `K-` library entry, chip and full figure are not).
 
 ## 8. Order of work
 
