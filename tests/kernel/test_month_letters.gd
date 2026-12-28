@@ -167,13 +167,13 @@ func test_a_bad_month_of_the_stewards_opens_with_what_needs_the_king() -> void:
 	var concerns := ConcernScanner.scan(s, data, 0, 0)
 	var letter := _steward(concerns)
 	assert_eq(_keys(letter).slice(0, 3), ["needs_0", "needs_1", "tax_total"])
-	assert_string_contains(_said(letter, "needs_0"), "This needs your hand, my lord:")
+	assert_string_contains(_said(letter, "needs_0"), "Mind this, my lord:")
 	assert_string_contains(_said(letter, "needs_1"), "And this:")
 	var both := _said(letter, "needs_0") + _said(letter, "needs_1")
 	assert_string_contains(both, "the treasury is empty by")
 	assert_string_contains(both, "the crown's stores hold 10 grain")
 	TranslationServer.set_locale("zh")
-	assert_string_contains(_said(letter, "needs_0"), "要您拿主意")
+	assert_string_contains(_said(letter, "needs_0"), "请您留意")
 	_whole(letter)
 
 

@@ -16,11 +16,16 @@ const OPENED: Dictionary[String, String] = {SiegeOffer.ARMED: "letter.siege.take
 	SiegeOffer.UNARMED: "letter.siege.taken_terms_unarmed", SiegeOffer.CAPTIVE: "letter.siege.taken_terms_captive"}
 
 
+const __TAKEN := "letter.title.siege_taken"
+
+
 ## Writes the letters of the day's siege `events`, a letter a town, towns in code order.
 static func route(repo: DataRepository, state: GameState, events: Array) -> void:
 	var news: Dictionary[String, Array] = {}
 	for e: Dictionary in events:
 		var kind := String(e.get("kind", ""))   # a host's change of mode among them has none
+		if e.get("why", "") == SiegeSystem.LAND_IS_OURS:
+			continue   # nothing is lost: the letter of the war's end says whose the land is
 		if kind in TOLD or (kind == "siege_ours_day" and __due(repo, state, String(e["town"]))):
 			news.get_or_add(String(e["town"]), []).append(e)
 	var towns := news.keys()
@@ -29,10 +34,10 @@ static func route(repo: DataRepository, state: GameState, events: Array) -> void
 		__send(repo, state, town, news[town])
 
 
-## Whether `letter` tells that the siege has begun: the king is stopped and shown it, as he is a storm.
-static func tells_the_first_day(letter: Missive) -> bool:
-	return letter.kind == KIND and letter.facts.any(func(fact: Missive.Fact) -> bool:
-		return Msg.key_of(fact.told()) == "letter.siege.begun")
+## Whether `letter` tells that the siege has begun or that the town is the king's: he is stopped and shown it.
+static func opens_itself(letter: Missive) -> bool:
+	return letter.kind == KIND and (Msg.key_of(letter.title) == __TAKEN or letter.facts.any(
+		func(fact: Missive.Fact) -> bool: return Msg.key_of(fact.told()) == "letter.siege.begun"))
 
 
 ## The orders a letter offers as the siege stands now: to storm the town, while there is a way in. Once that
@@ -69,7 +74,7 @@ static func __title(events: Array, town: String) -> Dictionary:
 	for e: Dictionary in events:
 		match String(e["kind"]):
 			"siege_ours_taken":
-				return Msg.make("letter.title.siege_taken", {"town": town})
+				return Msg.make(__TAKEN, {"town": town})
 			"siege_ours_lifted":
 				return Msg.make("letter.title.siege_lifted", {"town": town})
 			"siege_ours_liberated":

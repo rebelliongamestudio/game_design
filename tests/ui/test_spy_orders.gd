@@ -87,6 +87,42 @@ func test_a_right_click_while_aiming_withdraws_the_aim_not_a_spy() -> void:
 	assert_true(spies.visible, "with no aim, the ground offers a spy again")
 
 
+## Units chosen, a right click where they are wanted: on an enemy town, to besiege it. The confirm opens
+## with all of them; nothing is ordered before it is pressed.
+func test_a_right_click_sends_the_chosen_units_there() -> void:
+	var data := session.kernel.data
+	var map := AimMap.new()
+	add_child_autofree(map)
+	var army := ArmyOrderMenu.new()
+	add_child_autofree(army)
+	army.follow(map)
+	var spies := SpyOrderMenu.new()
+	add_child_autofree(spies)
+	spies.follow(map, army)
+	map.ground_menu_requested.emit(_land(), Vector2(20, 20))
+	assert_eq(spies.item_count, 1, "nobody is chosen")
+	var mine: Array = Units.regiments_of(data, data.resolve_realm("player_realm"), session.kernel.state).map(
+		func(r: Unit) -> String: return r.regiment_code).filter(func(code: String) -> bool:
+			return Msg.is_ok(ArmyOrderChecks.refusal(session, false, "ARMY_MARCH", code))).slice(0, 2)
+	map.selection = mine
+	var town := data.capital_of(data.resolve_realm("raider_realm"))
+	map.ground_menu_requested.emit(town.at, Vector2(20, 20))
+	assert_eq(spies.item_count, 2)
+	assert_eq(spies.get_item_text(0), Words.say(data, session.kernel.state, "ui.map.army.besiege_here", {"n": 2}))
+	assert_eq(spies.get_item_id(1), SpyOrderMenu.SEND)
+	spies.hide()
+	spies.id_pressed.emit(SpyOrderMenu.MARCH)
+	assert_eq(army.aiming(), mine[0])
+	assert_eq(army.marching(), mine)
+	assert_true(army.shown_confirm().visible)
+	assert_eq(session.kernel.state.couriers.size(), 0)
+	army.withdraw_aim()
+	session.clock.set_speed(1)
+	map.ground_menu_requested.emit(town.at, Vector2(20, 20))
+	assert_true(spies.is_item_disabled(0), "a march is planned while time stands")
+	assert_false(spies.is_item_disabled(1))
+
+
 func test_the_row_names_all_the_gold_the_spy_takes() -> void:
 	var before := int(session.kernel.state.metrics["treasury"])
 	_map.ground_menu_requested.emit(_land(), Vector2(20, 20))

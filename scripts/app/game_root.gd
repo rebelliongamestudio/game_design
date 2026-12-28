@@ -134,8 +134,8 @@ func __show_title() -> void:
 # Four ways a reign replaces whatever ran before, each a public entry:
 #   begin_new_reign       the title's Take the Throne
 #   continue_saved_reign  the title's Continue the Chronicle
-#   load_saved_reign      the pause menu's Load Game
-#   restart_reign         the pause menu's Restart / the R key (back to the title)
+#   load_saved_reign      the pause menu's Load Game, and the lost reign's end card
+#   restart_reign         the pause menu's Restart / the R key / the end card (back to the title)
 # The title's two are guarded: one entry per launch black, and a click in the
 # launch's first frames waits for the overlays. The three that open a reign
 # clear the old one's panels (__reign_replaced) and end on the table
@@ -231,12 +231,14 @@ func continue_saved_reign() -> void:
 		return
 	__lay_reign()
 
-## Load Game from the pause menu: the court reconvenes on the loaded state,
+## Load Game from the pause menu or from the end of a lost reign: the court reconvenes on the loaded state,
 ## suggestions returning next tick; an event still pending opens or waits as it does in play.
 func load_saved_reign() -> void:
 	var loaded: Kernel.Result = await session.ask(&"load_campaign", [session.save_path])
 	if loaded != Kernel.Result.OK:
-		__say_in_pause(CampaignMessages.message(loaded, session.kernel.last_error_detail))
+		var why := CampaignMessages.message(loaded, session.kernel.last_error_detail)
+		__say_in_pause(why)
+		cards.say(why)
 		return
 	__reign_replaced()
 	__lay_reign()
@@ -459,6 +461,7 @@ func toggle_pause_menu() -> void:
 		return
 	__say_in_pause(Msg.ok())
 	__word_council_help()
+	__offer_save()
 	_pause_menu.visible = not _pause_menu.visible
 	__dev_tools.refresh()
 
@@ -480,6 +483,11 @@ func __word_council_help() -> void:
 	if state_now != null:
 		__council_help.text = Words.say(null, null, "ui.settings.council_help_first_year" if state_now.council_phase_kept == "" \
 			else "ui.settings.council_help_always")
+
+
+## A lost reign is not saved: it would take the place of the one saved reign the player can go back to.
+func __offer_save() -> void:
+	(_pause_menu.get_node("Panel/Col/SaveGame") as Button).visible = not FactionCourse.crown_is_lost(session.kernel.state)
 
 
 func _on_menu_save() -> void:

@@ -14,7 +14,7 @@
 - The thirtieth day ends the **month**: taxes and goods are settled, ministers' concerns are scanned, and an event may come up.
 - **The main story comes to you.** Each of its events opens the talk by itself, and the clock stands still until you have answered; then it goes on as it was. If you are in a battle's window, a report or another screen, the event opens as soon as you are done there.
 - **Every other event waits.** The councillor who brings it has a marked portrait beside the council's seal until you click them, and the clock runs on. No second one comes while one waits; if an event of the main story comes up first, the waiting one comes again in a later month.
-- Some things do stop it: a spy's report opening, the first day of your siege, the first contact of a battle, a decision on a battlefield, and the WAR ROOM, the LEDGER and the recruitment window while they are open. Start it again yourself, except after a battle's first contact: Continue runs it on.
+- Some things do stop it: a spy's report opening, the first day of your siege, a town taken or lost, the end of a revolt, the first contact of a battle, a decision on a battlefield, and the WAR ROOM, the LEDGER and the recruitment window while they are open. Start it again yourself, except after a battle's first contact: Continue runs it on.
 - The **news slip** between the two groups of tabs reports the month's close, building progress, couriers and who waits for you. **Log** opens its history.
 
 ## The screen
@@ -71,6 +71,7 @@
 ## Armies
 
 - **Marching.** Pause, click a regiment of yours, choose **March…**, then click where to send it. The panel shows how long the march takes for each load of supplies, and which town feeds it. **Add waypoint** or drag the line to bend the route, then **Confirm order**. Click the ring at a march's end to edit or cancel it.
+- **Sending them somewhere.** With your units selected, right-click the place and choose **March here**; on an enemy's town the row says **Besiege** it. The march's own window opens, and nothing is ordered until you confirm there.
 - **Attacking.** With your units selected, right-click an enemy you can see and choose **Attack**. They follow it as it moves and give battle when they reach it. If it is lost from sight, they stop where it was last seen, and their letter says so. In a battle, a regiment's own menu has **Pursue** and **Retreat**, each with its cost.
 - An order rides by courier, and takes effect only when it arrives, unless the king is close by. When he stands at a battle, his whole line there hears him at once.
 - **Supply.** The same menu gives a regiment a **supply point**, a town whose wagons follow it. In the field without one, it eats what it carries, then goes hungry.

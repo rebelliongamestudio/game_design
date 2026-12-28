@@ -70,7 +70,7 @@ func show_view(view: BattleView, only := -1) -> void:
 	var previous: int = -1 if opened else %Report.selected
 	%Report.clear()
 	for result in _reports:
-		%Report.add_item(Words.say(session.kernel.data, session.kernel.state, "ui.report.item", {"place": result.told.place, "day": _number(result.told.end_day)}))
+		%Report.add_item(Words.say(session.kernel.data, session.kernel.state, "ui.report.item", {"place": result.told.place, "date": __date(result.told.end_day)}))
 	%Report.visible = _reports.size() > 1
 	for part: Control in [%Verdict, %When, %Losses, %Account]:
 		part.visible = not _reports.is_empty()
@@ -107,10 +107,10 @@ func _selected(index: int) -> void:
 	lines.append(__line("ui.report.section.participants"))
 	for unit in _report.participants:
 		lines.append(__line("ui.report.participant", {"who": unit.label if unit.holds("label") else __line("ui.report.the_regiment"),
-			"commander": unit.commander if unit.holds("commander") else __line("ui.report.field_officers"), "day": _number(unit.day)}))
+			"commander": unit.commander if unit.holds("commander") else __line("ui.report.field_officers"), "date": __date(unit.day)}))
 		if unit.tactic != "": lines[-1] += " " + __line("ui.report.tactic", {"how": Msg.make("battle.tactic.name." + unit.tactic)})
 	for arrival in _report.reinforcements:
-		lines.append(__line("ui.report.reinforcement", {"who": _unit(arrival.unit), "day": _number(arrival.day), "why": arrival.reason}))
+		lines.append(__line("ui.report.reinforcement", {"who": _unit(arrival.unit), "date": __date(arrival.day), "why": arrival.reason}))
 	lines.append(__line("ui.report.section.command"))
 	for order in _report.orders:
 		lines.append(__line("ui.report.order", {"order": _order_name(order.request.kind),
@@ -215,6 +215,11 @@ func _unit(code: String) -> String:
 			return Words.text(session.kernel.data, session.kernel.state, unit.label) if unit.holds("label") \
 				else __line("ui.report.the_regiment")
 	return __line("ui.report.reported_regiment")
+
+## The date of an absolute day; an older report may hold none.
+func __date(day: int) -> Dictionary:
+	return Calendar.date_of_day(day) if day > 0 else Msg.make("ui.report.not_reported")
+
 
 func _number(value: Variant) -> String:
 	if value is KingReport.Bounds:

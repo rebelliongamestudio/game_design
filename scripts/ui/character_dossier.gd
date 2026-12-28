@@ -11,6 +11,13 @@ func _ready() -> void:
 		if visible:
 			dossier.orders.refresh())
 
+## Esc closes the window before it reaches the pause menu (Godot asks the last child first).
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		hide()
+		get_viewport().set_input_as_handled()
+
+
 func show_character(id: String) -> void:
 	if session.kernel.state == null or not session.kernel.state.characters.has(id): return
 	inspected_id = id

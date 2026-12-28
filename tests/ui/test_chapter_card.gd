@@ -137,3 +137,88 @@ func test_a_card_that_stands_follows_the_language() -> void:
 	TranslationServer.set_locale("en")
 	assert_eq(said, "序章")
 	assert_eq(__title(), "Prologue")
+
+
+## The king answers the scene of his deposition.
+func __lose_the_crown() -> void:
+	__pictures("")
+	await __through_the_opening()
+	assert_true(session.run(&"save_campaign", [session.save_path, session.clock.resume_speed]))
+	session.fixture(func(s: GameState) -> void:
+		s.tick = 34
+		FactionSystem.found(session.kernel.data, s, "half_brother", "obstruction", 70, ["char_lady_corina"])
+		Revolts.open(session.kernel.data, s, "half_brother")
+		Revolts.end(session.kernel.data, s, Revolt.LOST, Msg.make("faction.reason.stronger"))
+		EventState.edit_of(s).scheduled = [EventState.Beat.new("c0_35", 34)]
+		s.pending_event = null
+		EventSystem.new(session.kernel.data).roll(s))
+	session.clock.set_speed(4)
+	var stage := __talk()
+	root.day.bring_story()
+	stage._on_event_choice("door")
+	await get_tree().process_frame
+	assert_true(FactionCourse.crown_is_lost(session.kernel.state))
+	root.day.bring_story()
+	assert_false(root.day.time_may_run(), "no day runs while the talk is still read")
+	assert_false(stage.text_box().editable, "and nothing more is said")
+	assert_false(__may_save(), "nor saved")
+	stage.finished.emit()
+
+
+## Whether the pause menu, opened now, offers to save.
+func __may_save() -> bool:
+	root.toggle_pause_menu()
+	var offered := (root.pause_menu().get_node("Panel/Col/SaveGame") as Button).is_visible_in_tree()
+	root.toggle_pause_menu()
+	return offered
+
+
+func __button(id: String) -> Button:
+	return root.cards.card().get_node("%" + id) as Button
+
+
+func test_a_lost_reign_stands_still_under_its_end() -> void:
+	await __lose_the_crown()
+	assert_true(root.cards.stands(), "without a picture")
+	assert_false(__may_save(), "it would take the place of the one saved reign")
+	assert_eq(__title(), "The Crown Is Lost")
+	assert_eq([__button("Continue").visible, __button("Load").is_visible_in_tree(), __button("ToTitle").is_visible_in_tree()], [false, true, true])
+	for code: Key in [KEY_SPACE, KEY_ENTER, KEY_R]:
+		root.cards.card()._input(__key(code))
+		assert_true(root.cards.stands(), "no key passes it: %s" % OS.get_keycode_string(code))
+	__button("Continue").pressed.emit()
+	assert_true(root.cards.stands())
+	root.day.bring_story()
+	session.clock.set_speed(4)
+	assert_false(root.day.time_may_run())
+
+
+func test_the_saved_reign_or_the_title_from_the_end() -> void:
+	await __lose_the_crown()
+	__button("Load").pressed.emit()
+	await get_tree().process_frame
+	assert_false(root.cards.stands())
+	assert_false(FactionCourse.crown_is_lost(session.kernel.state), "the reign as it was saved")
+	root.day.bring_story()
+	assert_eq(session.clock.speed, 0, "it does not run off by itself")
+	assert_true(__may_save())
+	await __lose_the_crown_again()
+	__button("ToTitle").pressed.emit()
+	assert_eq(root.state, GameShell.State.MENU)
+	assert_false(root.cards.stands())
+
+
+func __lose_the_crown_again() -> void:
+	session.fixture(func(s: GameState) -> void:
+		FactionSystem.found(session.kernel.data, s, "half_brother", "obstruction", 70, ["char_lady_corina"])
+		s.factions["half_brother"].stage = FactionCourse.DEPOSITION)
+	root._on_conversation_finished()
+	assert_true(root.cards.stands())
+
+
+func test_no_way_back_where_nothing_was_saved() -> void:
+	__pictures("")
+	await __through_the_opening()
+	DirAccess.remove_absolute(session.save_path)
+	await __lose_the_crown_again()
+	assert_eq([__button("Load").visible, __button("ToTitle").is_visible_in_tree()], [false, true])

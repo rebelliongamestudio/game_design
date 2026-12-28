@@ -1206,7 +1206,7 @@ msgid "calendar.date"
 msgstr "第 {year} 年{Season}第 {day} 日"
 
 msgid "calendar.month"
-msgstr "第 {year} 年{Season} {month}"
+msgstr "第 {year} 年{Season}第 {month} 日"
 
 msgid "calendar.season.autumn"
 msgstr "秋季"
@@ -1567,6 +1567,33 @@ msgstr "存粮可支撑"
 msgid "card.field.supply_lines"
 msgstr "补给线"
 
+msgid "card.field.taken_brings"
+msgstr "收入"
+
+msgid "card.field.taken_by"
+msgstr "攻占者"
+
+msgid "card.field.taken_from"
+msgstr "原属"
+
+msgid "card.field.taken_garrison"
+msgstr "驻军"
+
+msgid "card.field.taken_kept"
+msgstr "守住条件"
+
+msgid "card.field.taken_since"
+msgstr "攻占于"
+
+msgid "card.field.taken_stores"
+msgstr "存粮"
+
+msgid "card.field.taken_walls"
+msgstr "城防"
+
+msgid "card.field.taken_war"
+msgstr "战局"
+
 msgid "card.field.tax"
 msgstr "税收"
 
@@ -1705,7 +1732,7 @@ msgid "card.list"
 msgstr "{items}"
 
 msgid "card.log.loan"
-msgstr "借款 {change_signed} · 第 {year} 年{Season} {month}"
+msgstr "借款 {change_signed} · 第 {year} 年{Season}第 {month} 日"
 
 msgid "card.months_left"
 msgid_plural "card.months_left"
@@ -1943,6 +1970,40 @@ msgstr[0] "货车 {n} 天后到"
 msgid "card.supply.riding_tip"
 msgid_plural "card.supply.riding_tip"
 msgstr[0] "来自{town}的首批货车 {n} 天后抵达"
+
+msgid "card.taken.brings_them"
+msgstr "被占期间，王室分文不得"
+
+msgid "card.taken.brings_us"
+msgstr "暂无：所在省份仍属对方"
+
+msgid "card.taken.garrison"
+msgid_plural "card.taken.garrison"
+msgstr[0] "{n} 支部队，能作战的 {men} 人"
+
+msgid "card.taken.kept"
+msgstr "城中始终留有一支能作战的我方部队"
+
+msgid "card.taken.since"
+msgstr "{date}（第 {day} 天）"
+
+msgid "card.taken.stores"
+msgstr "没有我方存货，驻军全靠补给线"
+
+msgid "card.taken.walls.citadel"
+msgstr "堡垒，由我军把守"
+
+msgid "card.taken.walls.town"
+msgstr "没有城墙"
+
+msgid "card.taken.walls.walls"
+msgstr "城墙尚在，由我军把守"
+
+msgid "card.taken.wins"
+msgstr "守满 {days_as_days}，这场战争就赢了"
+
+msgid "card.taken.wins_with_others"
+msgstr "起兵各省的主城全部守满 {days_as_days}，这场战争就赢了；这里是其中一座"
 
 msgid "card.terrain_coast"
 msgstr "{terrain} · 海岸"
@@ -2337,7 +2398,7 @@ msgid "council.template.audience_open.schemer.0.text"
 msgstr "陛下，私下一谈——真叫人愉快。还有谁知道我们在说话？"
 
 msgid "council.template.concern_army_quality.any.0.text"
-msgstr "征召兵日渐松懈，素质只有 {value}——我可不敢带他们走远路。"
+msgstr "您的兵操练不足，军队素质只有 {value}——我可不敢带他们走远路。"
 
 msgid "council.template.concern_church_opinion.any.0.text"
 msgstr "布道坛上对我们日渐冷淡。教会的好感只有 {value}。"
@@ -4190,6 +4251,12 @@ msgstr "谁也没有料到，好一阵子，大家都不知道该往哪里看。
 msgid "council.template.event_war_01_rally.any.0.text"
 msgstr "你把议会留在桌边，直到掌灯时分，每个部门都带着任务离开。到了早晨，骑手已奔向仍未陷落的城镇，{the_marshal}也不再盯着那扇门。"
 
+msgid "council.template.event_war_01b_answer.any.0.text"
+msgstr "{The_marshal}说，不知道。话说得很清楚，好让每个人都听见。散会以后，{the_marshal}把骑手叫到院子里，两个人站着谈了很久。"
+
+msgid "council.template.event_war_01b_ask.any.0.text"
+msgstr "他说，路上碰见过一些。有一家推着车，车上放着一座钟，还在走。他给他们让了路。{The_steward}问有多少人，他说他没有数，他急着来报信。那一页的边上添了一栏，先空着。"
+
 msgid "council.template.event_war_02e_lords.any.0.text"
 msgstr "边疆的领主们自己修好了门。他们被告知那不算什么，于是回信说，很高兴听到这话。"
 
@@ -4419,7 +4486,7 @@ msgid "council.template.lesson_dismiss.any.0.text"
 msgstr "军饷已经结到今天，往后每个月少了这一笔开支。以后还能再雇他们，不过定金要重新付一遍，人也要等些日子才到。"
 
 msgid "council.template.lesson_drill.any.0.text"
-msgstr "操练的成果看军队素质，往后每个月会退一点。村里人不喜欢操练，等这个数掉下去了再练不迟。"
+msgstr "练过的兵更能打，军队素质上看得出来。这本事会慢慢荒疏，往后加入的团也没有练过。村里人不喜欢操练。"
 
 msgid "council.template.lesson_dues_forgive.any.0.text"
 msgstr "这笔欠税一笔勾销，他们对你的看法会好些。对你不满的家族会扣下一部分税，所以往后多留意他们的态度。"
@@ -4437,7 +4504,7 @@ msgid "council.template.lesson_faction_split.any.0.text"
 msgstr "他们少了一个人，那人带来的势力也跟着没了。他们的首领知道是谁出的钱，会记在你账上。"
 
 msgid "council.template.lesson_goods_buy.any.0.text"
-msgstr "经纪会在价钱上再加一份自己的，所以买货填仓是贵办法，留到没有别的法子的月份再用。"
+msgstr "贵就贵在经纪自己的那一份。仓里还缺的，靠收成、靠粮食政策来补，都比买划算。"
 
 msgid "council.template.lesson_goods_sell.any.0.text"
 msgstr "经纪手里压的货越多，出价越低，等他卖掉一些，价钱又会回来。每个月卖一点，比一次卖一大批划算。"
@@ -4605,10 +4672,10 @@ msgid "council.template.pitch_build_road.any.0.text"
 msgstr "道路假以时日自会回本。{tradeoff}"
 
 msgid "council.template.pitch_buy_grain.any.0.text"
-msgstr "外头有粮可买，只要出得起钱。{tradeoff}"
+msgstr "外头有粮可买，只是这法子贵：经纪要在价钱上再加一份自己的。{tradeoff}"
 
 msgid "council.template.pitch_buy_grain_bond.any.0.text"
-msgstr "陛下，外头有粮可买，可花的是约定要的金子。{tradeoff}"
+msgstr "陛下，外头有粮可买，只是这法子贵，花的又是约定要的金子。{tradeoff}"
 
 msgid "council.template.pitch_charter_guilds.any.0.text"
 msgstr "行会想要一张特许状。给他们吧。{tradeoff}"
@@ -4713,7 +4780,7 @@ msgid "council.template.promise_kept.any.0.text"
 msgstr "你信守了诺言。宫廷看在眼里。"
 
 msgid "council.template.reply_build_granary.any.0.text"
-msgstr "建粮仓吧。今天我们动工，明天王国才有饭吃。"
+msgstr "建粮仓吧。能添一点是一点。"
 
 msgid "council.template.reply_build_road.any.0.text"
 msgstr "修路吧。贸易必须流通。"
@@ -4782,7 +4849,7 @@ msgid "council.template.reply_quiet_rumors.any.0.text"
 msgstr "派出你的耳目。要悄悄地。"
 
 msgid "council.template.reply_raise_levies.any.0.text"
-msgstr "征召士兵，好好操练。"
+msgstr "让各团操练，好好地练。"
 
 msgid "council.template.reply_raise_tax.any.0.text"
 msgstr "提高税率。怨言由我来承受。"
@@ -5207,7 +5274,7 @@ msgid "courier.order.warrant"
 msgstr "战场军令：{kind_lower}"
 
 msgid "courier.said.no_commander"
-msgstr "出发需要一名合格的指挥官"
+msgstr "没有统领带队出发"
 
 msgid "courier.said.stale"
 msgstr "已有更新的命令：此令搁置"
@@ -6507,6 +6574,9 @@ msgstr "战争储备"
 
 msgid "data.card_section.supply.label"
 msgstr "补给"
+
+msgid "data.card_section.taken.label"
+msgstr "武力占领"
 
 msgid "data.card_section.town.label"
 msgstr "城镇"
@@ -12460,6 +12530,27 @@ msgstr "城镇陷落后，国王直面议会"
 msgid "data.chapter_choice.war_01.rally.label"
 msgstr "振作议会——仍在手中的城镇要守住"
 
+msgid "data.chapter_choice.war_01b.answer.effects.0"
+msgstr "因城镇陷落在议会面前受责"
+
+msgid "data.chapter_choice.war_01b.answer.effects.1"
+msgstr "王室归咎于自己的将领"
+
+msgid "data.chapter_choice.war_01b.answer.label"
+msgstr "这话该由元帅来答"
+
+msgid "data.chapter_choice.war_01b.ask.effects.0"
+msgstr "给逃出来的人的口粮和住处"
+
+msgid "data.chapter_choice.war_01b.ask.effects.1"
+msgstr "城镇陷落后，国王与将领站在一起"
+
+msgid "data.chapter_choice.war_01b.ask.effects.2"
+msgstr "城镇陷落后，国王直面议会"
+
+msgid "data.chapter_choice.war_01b.ask.label"
+msgstr "现在就问他"
+
 msgid "data.chapter_choice.war_02e.lords.effects.0"
 msgstr "西部庄园只能自行修补"
 
@@ -14570,7 +14661,7 @@ msgid "data.icon.army_quality.label"
 msgstr "军队"
 
 msgid "data.icon.army_quality.tooltip"
-msgstr "征召兵的操练程度。没有新的征召，操练就会荒废。"
+msgstr "听您号令的各团训练如何，按人数平均。打仗和行军都看它。操练能提高它；不练会慢慢荒疏，没练过的团加入也会拉低它。"
 
 msgid "data.icon.army_strength.label"
 msgstr "实力"
@@ -18850,8 +18941,14 @@ msgstr "粮食配给"
 msgid "data.world_field.metrics_legitimacy.label"
 msgstr "正统性"
 
+msgid "data.world_field.metrics_lord_civil.label"
+msgstr "你的民用物资"
+
 msgid "data.world_field.metrics_lord_gold.label"
 msgstr "你的金子"
+
+msgid "data.world_field.metrics_lord_strategic.label"
+msgstr "你的战略物资"
 
 msgid "data.world_field.metrics_peasant_contentment.label"
 msgstr "民心"
@@ -19217,7 +19314,7 @@ msgid "hazard.label.raid"
 msgstr "对{manor}的劫掠"
 
 msgid "hazard.news.began"
-msgstr "{hazard}已经开始（{hazard_kind}）。"
+msgstr "你的土地上不太平：{hazard}。"
 
 msgid "hazard.news.more"
 msgstr "另有{places}处也不太平。"
@@ -19257,6 +19354,21 @@ msgstr "王国"
 
 msgid "ideology.axis.tax_incidence"
 msgstr "税负归属"
+
+msgid "ideology.quarrel.centralism"
+msgstr "王室的权力该管到哪里"
+
+msgid "ideology.quarrel.expansionism"
+msgstr "边境该不该往外推"
+
+msgid "ideology.quarrel.militarism"
+msgstr "军队该占多大的分量"
+
+msgid "ideology.quarrel.orthodoxy"
+msgstr "信仰该守得多严"
+
+msgid "ideology.quarrel.tax_incidence"
+msgstr "这笔账该由谁来付"
 
 msgid "intel.about"
 msgstr "≈ {figure}"
@@ -20888,6 +21000,9 @@ msgid "letter.receipt.riding"
 msgid_plural "letter.receipt.riding"
 msgstr[0] "信使在途，约 {n} 天"
 
+msgid "letter.report.mind"
+msgstr "陛下，这件事请您留意：{matter}"
+
 msgid "letter.report.needs"
 msgstr "陛下，这件事要您拿主意：{matter}"
 
@@ -21126,7 +21241,7 @@ msgid "letter.text.beside_still"
 msgstr "{items}。他们有事在身，走不开，今日就可能遭叛军攻击。"
 
 msgid "letter.text.debate_axis"
-msgstr "{axis}"
+msgstr "{axis_as_quarrel}"
 
 msgid "letter.text.faction_lays_aside"
 msgstr "扣留 {percent}% 的税，在自家各省搁置你的法令，应召出兵也十分迟缓"
@@ -21249,7 +21364,7 @@ msgid "letter.title.loan_due"
 msgstr "{lender}：借款将到期"
 
 msgid "letter.title.monthly"
-msgstr "总管的报告 — 第 {year} 年{Season} {month}"
+msgstr "总管的报告 — 第 {year} 年{Season}第 {month} 日"
 
 msgid "letter.title.plunder"
 msgstr "劫掠：{who}"
@@ -21294,7 +21409,10 @@ msgid "letter.title.supply_empty"
 msgstr "断粮：{who}"
 
 msgid "letter.title.supply_month"
-msgstr "元帅的补给报告 — 第 {year} 年{Season} {month}"
+msgstr "元帅的补给报告 — 第 {year} 年{Season}第 {month} 日"
+
+msgid "letter.title.town_lost"
+msgstr "{town}失守"
 
 msgid "letter.title.wall_stands"
 msgstr "{town}的城墙建成了"
@@ -21812,6 +21930,12 @@ msgstr "民兵"
 msgid "map.within"
 msgstr "{outer}，{inner}"
 
+msgid "map.within_ours"
+msgstr "{outer}，{inner}。已由我军攻占。"
+
+msgid "map.within_theirs"
+msgstr "{outer}，{inner}。已落入敌手。"
+
 msgid "model.text"
 msgstr "{text}"
 
@@ -22240,7 +22364,7 @@ msgid "opinion.tie.type.rival"
 msgstr "对手"
 
 msgid "order.army.drill.hint"
-msgstr "操练的是全军，不只这一个团。军队素质增加 {quality}，动荡增加 {unrest}。"
+msgstr "听您号令的每个团都操练，不只这一个；正在交战或被围在城里的除外。\n每团训练增加 {training}，最高到 {most}，打起仗来更强。动荡增加 {unrest}。"
 
 msgid "order.army.drill.label"
 msgstr "操练全军 · {gold}金，{goods} 战略物资"
@@ -22282,7 +22406,7 @@ msgid "order.limit.law_plunder"
 msgstr "现行掠夺法令禁止该部队掠夺。"
 
 msgid "order.refused.aid_too_soon"
-msgstr "各家族不到一年前才缴过惯例外的协助金，要到{month}才能再征。"
+msgstr "各家族不到一年前才缴过惯例外的协助金，要到{date}才能再征。"
 
 msgid "order.refused.already_governs"
 msgstr "他已在掌管{flow}"
@@ -22399,7 +22523,7 @@ msgid "order.refused.commander_promised"
 msgstr "{reason}（无限期）。"
 
 msgid "order.refused.commander_promised_until"
-msgstr "{reason}（至绝对第 {day} 天，含当天）。"
+msgstr "{reason}（到{day}结束为止）。"
 
 msgid "order.refused.company_engaged"
 msgstr "{company}正在交战或守在被围的城里，走不了"
@@ -22426,10 +22550,13 @@ msgid "order.refused.company_yours"
 msgstr "已在为你效力，或正在路上"
 
 msgid "order.refused.cooldown"
-msgstr "“{action_lower}”为时过早：{tick}之前不能再下此令"
+msgstr "“{action_lower}”为时过早：{date}之前不能再下此令"
 
 msgid "order.refused.courier_fee"
 msgstr "文书院付不起派信使前往{regiment}的费用"
+
+msgid "order.refused.crown_lost"
+msgstr "王冠已经易主，没有人再听你的命令了。"
 
 msgid "order.refused.debate_bad_side"
 msgstr "请选择支持{character}、支持{character_to}，或两边都不支持"
@@ -22573,7 +22700,7 @@ msgid "order.refused.law_bad_value"
 msgstr "{value} 不是{law_label}的可选值"
 
 msgid "order.refused.law_cooldown"
-msgstr "{law_label}刚刚改过：{tick}之前不能再改"
+msgstr "{law_label}刚刚改过：{date}之前不能再改"
 
 msgid "order.refused.law_no_gold"
 msgstr "文书院付不起信使的费用"
@@ -22726,7 +22853,7 @@ msgid "order.refused.militia_stays"
 msgstr "城镇民兵从不离开城墙。"
 
 msgid "order.refused.needs_commander"
-msgstr "{regiment}出发前需要一名合格的统领"
+msgstr "{regiment}没有统领，无法出发。请在它的卡片上点“大军”，再到“募兵与补员”里选一名统领"
 
 msgid "order.refused.no_building"
 msgstr "没有这种建筑：{building_id}"
@@ -22775,6 +22902,9 @@ msgstr "王国没有通往{kingdom}的商路"
 
 msgid "order.refused.no_troops"
 msgstr "{regiment}没有可以行军的在役人员"
+
+msgid "order.refused.nobody_to_drill"
+msgstr "眼下没有一个团能从操练中得益：要么已练到头，要么正在交战或被围"
 
 msgid "order.refused.no_workshop"
 msgstr "{manor}没有军工作坊"
@@ -23529,6 +23659,12 @@ msgstr "粮仓进 {goods} 民用物资；照现在的样子，到约定到期时
 msgid "order.tradeoff.charter_guilds"
 msgstr "百工逐月兴旺；行会会盯着总管的账。"
 
+msgid "order.tradeoff.dear_grain"
+msgstr "粮仓进 {goods} 民用物资。{what}"
+
+msgid "order.tradeoff.dear_grain_bond"
+msgstr "粮仓进 {goods} 民用物资。{what}到约定到期时国库只剩 {purse} 金，而约定要的是 {line}。"
+
 msgid "order.tradeoff.ease_tax"
 msgstr "损失收入；安抚村庄最快。"
 
@@ -23555,6 +23691,9 @@ msgstr "从你自己的仓里拨 {goods} 金的货给村子。{what}"
 
 msgid "order.tradeoff.grain_ration"
 msgstr "存粮能撑过冬天；村庄会有怨言。"
+
+msgid "order.tradeoff.granary_once"
+msgstr "粮仓落成时带来 {goods} 民用物资，只此一次，往后不再添。"
 
 msgid "order.tradeoff.harsh_justice"
 msgstr "以恐惧换秩序；代价是民心。"
@@ -23584,7 +23723,7 @@ msgid "order.tradeoff.quiet_rumors"
 msgstr "花钱买闲话；酒馆里的议论会变得和气。"
 
 msgid "order.tradeoff.raise_levies"
-msgstr "花金子，惹怨言；队伍得以补满。"
+msgstr "花金子，惹怨言。人数不增，但人人更能打。"
 
 msgid "order.tradeoff.raise_tax"
 msgstr "眼下有金子；税率高一天，动荡就涨一天。"
@@ -23603,6 +23742,15 @@ msgstr "国库进 {gold} 金；卖掉的粮，荒年就没有了。{why}"
 
 msgid "order.tradeoff.sell_own_goods"
 msgstr "国库进 {gold} 金；卖掉的货，就不能用来在你的庄园建造。{why}"
+
+msgid "order.tradeoff.stores_enough"
+msgstr "这就够上要用的 {stores_line} 了。"
+
+msgid "order.tradeoff.stores_short"
+msgstr "离够用的 {stores_line} 还差 {short}。"
+
+msgid "order.tradeoff.stores_short_bond"
+msgstr "照现在的样子，离约定要的 {stores_line} 还差 {short}。"
 
 msgid "order.tradeoff.tithe_church"
 msgstr "银子来得快；Odo 神父可不会感谢你。"
@@ -23858,10 +24006,10 @@ msgid "outcome.learning.paid"
 msgstr "{thing}的花费"
 
 msgid "outcome.levy.drilled"
-msgstr "新征召兵操练完毕"
+msgstr "各团操练完毕"
 
 msgid "outcome.levy.resented"
-msgstr "村庄对征召不满"
+msgstr "村庄对操练不满"
 
 msgid "outcome.loan.borrowed"
 msgstr "向{lender}借得 {gold} 金，须于{date}前偿还 {repay} 金"
@@ -24689,7 +24837,7 @@ msgid "ui.court.unread"
 msgstr "回话读不出来，所以什么命令也没有下达。请再说一遍。"
 
 msgid "ui.dashboard.account"
-msgstr "总管的账目\n第 {year} 年{Season}"
+msgstr "总管的账目\n{date}"
 
 msgid "ui.dashboard.no_souls"
 msgstr "王室自己的土地上没有人口记录。"
@@ -24927,6 +25075,13 @@ msgstr "{regiment}等待命令 — 点击要派往的地点。"
 msgid "ui.map.army.battlefield_orders"
 msgstr "战场命令…"
 
+msgid "ui.map.army.besiege_here"
+msgid_plural "ui.map.army.besiege_here"
+msgstr[0] "用选中的 {n} 支部队围攻此城……"
+
+msgid "ui.map.army.besiege_here_hint"
+msgstr "打开行军窗口：在那里选“围攻”，或只行军"
+
 msgid "ui.map.army.click_lit_town"
 msgstr "请点击王国中亮起的城镇。"
 
@@ -24957,6 +25112,13 @@ msgstr "国王当面向{who}下令：{what}"
 
 msgid "ui.map.army.march_given_up"
 msgstr "已放弃此次行军。"
+
+msgid "ui.map.army.march_here"
+msgid_plural "ui.map.army.march_here"
+msgstr[0] "选中的 {n} 支部队行军到此……"
+
+msgid "ui.map.army.march_here_hint"
+msgstr "打开行军窗口：天数、携带的补给与花费，确认后才下令"
 
 msgid "ui.map.army.march_pencilled"
 msgstr "已记下{regiment}的行军。"
@@ -25305,7 +25467,7 @@ msgid "ui.military.no_count"
 msgstr "无"
 
 msgid "ui.military.observed"
-msgstr " · 第 {day} 天观察"
+msgstr " · 见于{date}"
 
 msgid "ui.military.people"
 msgstr "{count} 人"
@@ -25547,7 +25709,7 @@ msgid "ui.report.hint_wrong"
 msgstr "{name}战前看错了，以为他们会用“{how}”。"
 
 msgid "ui.report.item"
-msgstr "{place} — 第 {day} 天"
+msgstr "{place} — {date}"
 
 msgid "ui.report.named_captive"
 msgstr "具名俘虏：{name}"
@@ -25565,7 +25727,7 @@ msgid "ui.report.order"
 msgstr "{order} — {status}。{why}"
 
 msgid "ui.report.participant"
-msgstr "{who}，由{commander}统领；第 {day} 天到场。"
+msgstr "{who}，由{commander}统领；{date}到场。"
 
 msgid "ui.report.payment"
 msgstr "{who}得 {captor} 金；王室得 {crown} 金。{why}"
@@ -25574,7 +25736,7 @@ msgid "ui.report.received"
 msgstr "报告收于{date}。"
 
 msgid "ui.report.reinforcement"
-msgstr "增援：{who}，第 {day} 天。{why}"
+msgstr "增援：{who}，{date}。{why}"
 
 msgid "ui.report.released"
 msgstr "{count} 人获释归乡。"
@@ -26299,6 +26461,12 @@ msgstr "典籍"
 msgid "ui.scene.screens.chapter_card.col.continue.text"
 msgstr "继续"
 
+msgid "ui.scene.screens.chapter_card.col.ends.load.text"
+msgstr "读取存档"
+
+msgid "ui.scene.screens.chapter_card.col.ends.totitle.text"
+msgstr "回到标题画面"
+
 msgid "ui.scene.screens.conversation.audiencelayer.stage.talksheet.sheetrow.choicesside.continuebutton.text"
 msgstr "示意继续"
 
@@ -26351,7 +26519,7 @@ msgid "ui.scene.screens.info_screen.panel.col.closebutton.text"
 msgstr "关闭"
 
 msgid "ui.scene.screens.info_screen.panel.col.nothingyet.text"
-msgstr "还没有什么可记的。统治才刚刚开始。"
+msgstr "这里要记的几桩大事，还没有一桩开头。你至今听到的，都在信件里。"
 
 msgid "ui.scene.screens.laws_screen.detail.col.detailbuttons.detailclose.text"
 msgstr "关闭"
@@ -26521,22 +26689,22 @@ msgstr "议会决议"
 msgid "ui.scene.war_room.war_deploy_scroll.scrollbutton.tooltip_text"
 msgstr "议会决议"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.docktitle.text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.docktitle.text"
 msgstr "军团"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.taskorders.taskbuttons.canceltask.text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.taskorders.taskbuttons.canceltask.text"
 msgstr "取消任务"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.taskorders.taskbuttons.sendtask.text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.taskorders.taskbuttons.sendtask.text"
 msgstr "下达任务"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.taskorders.taskheader.text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.taskorders.taskheader.text"
 msgstr "战斗任务"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.taskorders.taskpicks.target.tooltip_text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.taskorders.taskpicks.target.tooltip_text"
 msgstr "针对"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.taskorders.taskpicks.task.tooltip_text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.taskorders.taskpicks.task.tooltip_text"
 msgstr "任务"
 
 msgid "ui.scene.war_room.war_folio.docket.dockbook.tooltip_text"
@@ -26804,7 +26972,7 @@ msgid "ui.shell.month_closes"
 msgstr "本月结算：国库 {crown_signed} 金，你的私库 {lord_signed} 金。"
 
 msgid "ui.shell.report_in"
-msgstr "第 {year} 年{Season} {month} 的总管报告已送达。"
+msgstr "第 {year} 年{Season}第 {month} 日的总管报告已送达。"
 
 msgid "ui.shell.waits"
 msgstr "{character}等着向您禀报一件事。"
@@ -26974,6 +27142,9 @@ msgstr "  — 你在这里"
 
 msgid "ui.ticker.none"
 msgstr "尚未听到任何消息。"
+
+msgid "ui.top.date_tip"
+msgstr "{date}\n本月到{closes}结束时结账。"
 
 msgid "ui.top.metric_tip"
 msgstr "{name} — 上月 {last}，本月约 +{monthly}"
@@ -27992,10 +28163,10 @@ msgid "card.field.voice"
 msgstr "代言人"
 
 msgid "card.log.dues"
-msgstr "欠税 {change_signed} · 第 {year} 年{Season} {month}"
+msgstr "欠税 {change_signed} · 第 {year} 年{Season}第 {month} 日"
 
 msgid "card.log.regard"
-msgstr "态度 {change_signed} · 第 {year} 年{Season} {month}"
+msgstr "态度 {change_signed} · 第 {year} 年{Season}第 {month} 日"
 
 msgid "card.no_voice"
 msgstr "宫廷中无人代言"
@@ -28279,7 +28450,7 @@ msgid "house.reason.paid_men"
 msgstr "付给其兵员 {gold} 金军饷"
 
 msgid "card.log.pay"
-msgstr "家财 {change_signed} · 第 {year} 年{Season} {month}"
+msgstr "家财 {change_signed} · 第 {year} 年{Season}第 {month} 日"
 
 msgid "card.field.men"
 msgstr "兵员"
@@ -28339,7 +28510,7 @@ msgid "data.order_cost.aid_ask.cost.0"
 msgstr "加盖国玺的信函"
 
 msgid "card.log.aid"
-msgstr "协助金 {change_signed} · 第 {year} 年{Season} {month}"
+msgstr "协助金 {change_signed} · 第 {year} 年{Season}第 {month} 日"
 
 msgid "world.reason.aid"
 msgstr "{house}家族的协助金（{occasion}）"
@@ -28390,10 +28561,10 @@ msgid "house.reason.unknown"
 msgstr "朝廷不知缘由"
 
 msgid "card.log.plot"
-msgstr "家财 {change_signed} · 第 {year} 年{Season} {month}"
+msgstr "家财 {change_signed} · 第 {year} 年{Season}第 {month} 日"
 
 msgid "card.log.plot_unknown"
-msgstr "家财 {change_signed} · 第 {year} 年{Season} {month}"
+msgstr "家财 {change_signed} · 第 {year} 年{Season}第 {month} 日"
 
 msgid "letter.title.plot_found"
 msgstr "{kingdom}一直在暗中资助一个家族"
