@@ -25476,8 +25476,8 @@ msgstr "成算：{chance}"
 msgid "ui.battle.tactics.force_note"
 msgstr "不足 {men} 人，摆不出战术阵型。全队只做一个选择。"
 
-msgid "ui.battle.tactics.force_title"
-msgstr "人少，列不成阵"
+msgid "ui.battle.tactics.force_row"
+msgstr "不足 {men} 人时"
 
 msgid "ui.battle.tactics.hint_0"
 msgstr "{name}：“说不准，我猜{what}。”"

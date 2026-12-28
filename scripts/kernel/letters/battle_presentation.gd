@@ -287,6 +287,9 @@ static func __tactics_view(repo: DataRepository, state: GameState, battle_id: in
 	out.small = SmallForce.asked(repo, state, battle)
 	out.force = SmallForce.options(repo, state, battle)
 	for option in out.force:
+		option.stance = repo.battle_tactics[option.tactic].stance
+		option.attack_permille = repo.battle_tactics[option.tactic].attack_permille
+		option.defence_permille = repo.battle_tactics[option.tactic].defence_permille
 		var chance := SmallForce.chance_permille(repo, state, battle, option.tactic)
 		if out.small and Msg.is_ok(option.reason) and chance >= 0:
 			option.chance = SmallForce.chance_word(repo, chance)

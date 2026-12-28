@@ -26234,8 +26234,8 @@ msgstr "Chance: {chance}"
 msgid "ui.battle.tactics.force_note"
 msgstr "Fewer than {men} men cannot form a tactical formation. The whole force makes one choice."
 
-msgid "ui.battle.tactics.force_title"
-msgstr "Too few to form up"
+msgid "ui.battle.tactics.force_row"
+msgstr "Fewer than {men} men"
 
 msgid "ui.battle.tactics.hint_0"
 msgstr "{name}: “I may be wrong, but I think {what}.”"
