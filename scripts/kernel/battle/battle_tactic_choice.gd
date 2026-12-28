@@ -1,14 +1,17 @@
 class_name BattleTacticChoice
 extends RefCounted
 ## Choosing the tactics of a field battle. Once in the stand-off, after the parley and on its day, each
-## commander picks for his unit (BattleTactics.choose). Where the king attends, the day stops and he
-## may pick others for his own, with one hint of what the foe means to do. Then they are final: written
+## commander picks for his unit (BattleTactics.choose). The day stops, and the player may pick others for
+## the crown's, with one hint of what the foe means to do. Then they are final: written
 ## to `battle.conduct.tactics` once a unit, and again only for a unit that joins later, by its own commander.
 
 const KIND := "tactics"
 ## The answer that takes every unit's own commander's pick. Any other answer names the tactic of each
 ## unit of the crown that has a choice: "<unit>=<tactic>", joined by commas.
 const AS_PICKED := "commanders"
+## Before either answer: the tactics stand so, and the rest of the battle is the commander's
+## (Battle.Conduct.left_to_commander).
+const LEAVE := "leave:"
 
 
 ## The choice may be made now: a field battle's lines stand drawn up and have not closed.
@@ -19,7 +22,7 @@ static func due(repo: DataRepository, state: GameState, battle: Battle) -> bool:
 	return BattleDeployment.drawn_up(repo, state, battle)
 
 
-## Today's choice for `battle_id`: BLOCKED while the king has it, else
+## Today's choice for `battle_id`: BLOCKED while the player has it, else
 ## NONE, with a tactic written for every unit that had none.
 static func offer(repo: DataRepository, state: GameState, battle_id: int) -> Progress:
 	var battle := Battle.edit_of(state, battle_id)
@@ -32,7 +35,7 @@ static func offer(repo: DataRepository, state: GameState, battle_id: int) -> Pro
 		if not code in mine:
 			__settle(repo, state, battle, code)
 	var first := not mine.is_empty() and not mine.any(func(code: String) -> bool: return battle.conduct.tactics.has(code))
-	if first and not battle.ground.joined_day >= 0 and KingSystem.attends(repo, state, battle):
+	if first and battle.ground.joined_day < 0:
 		if battle.conduct.hint == null:
 			__draw_hint(repo, state, battle)
 		return Progress.new(Progress.BLOCKED, {"token": "tactics:%d:%d" % [battle_id, state.absolute_day()],
@@ -42,7 +45,7 @@ static func offer(repo: DataRepository, state: GameState, battle_id: int) -> Pro
 	return Progress.new(Progress.NONE)
 
 
-## The king's answer to the choice that waits on `token`: `accepted`, with every tactic written, or
+## The player's answer to the choice that waits on `token`: `accepted`, with every tactic written, or
 ## `invalid` with a reason, with nothing written.
 static func choose(repo: DataRepository, state: GameState, token: String, choice: String) -> DecisionReply:
 	var battle := Battle.edit_of(state, int(token.get_slice(":", 1)))
@@ -52,8 +55,9 @@ static func choose(repo: DataRepository, state: GameState, token: String, choice
 	var named := {}
 	for code: String in mine:
 		named[code] = pick(repo, state, battle, code)
-	if choice != AS_PICKED:
-		for part: String in choice.split(",", false):
+	var tactics := choice.trim_prefix(LEAVE)
+	if tactics != AS_PICKED:
+		for part: String in tactics.split(",", false):
 			var code := part.get_slice("=", 0)
 			var tactic := part.get_slice("=", 1)
 			if not code in mine:
@@ -66,6 +70,7 @@ static func choose(repo: DataRepository, state: GameState, token: String, choice
 			named[code] = tactic
 	for code: String in mine:
 		battle.conduct.tactics[code] = named[code]
+	battle.conduct.left_to_commander = choice.begins_with(LEAVE)
 	return DecisionReply.new()
 
 

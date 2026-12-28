@@ -1,9 +1,7 @@
 class_name ArmyFoeOrders
 extends RefCounted
 ## The order rows that name an enemy, as ArmyOrderMenu lays them: Attack on a foe the crown sees,
-## and Pursue and Retreat for units in a battle. A row is {label, tip, off, requests}: its words
-## with what sending it takes from the treasury (ArmyOrderChecks.gold_of_sends), why it is off or
-## what it does, and one request for each unit that can obey.
+## and Pursue and Retreat for units in a battle (ArmyOrderChecks.send_row).
 ## Static; each takes the menu's session.
 
 ## The battle tasks offered here (behaviors.csv) -> the row's words and what it does.
@@ -33,11 +31,5 @@ static func in_battle(session: Session, codes: Array) -> Array:
 
 
 static func __row(session: Session, label: Dictionary, hint: Dictionary, judged: Array) -> Dictionary:
-	var able := judged.filter(func(j: Dictionary) -> bool: return Msg.is_ok(j["why"]))
-	var data := session.kernel.data
-	var state := session.kernel.state
-	var sends := (judged if able.is_empty() else able).filter(func(j: Dictionary) -> bool: return j["request"] != null)
-	var gold := ArmyOrderChecks.gold_of_sends(session, sends.map(func(j: Dictionary) -> Array: return [j["request"]]))
-	return {"label": Words.text(data, state, label if gold == 0 else Msg.make("order.foe.with_cost", {"order": label, "gold": gold})),
-		"tip": Words.text(data, state, hint if not able.is_empty() else judged[0]["why"]),
-		"off": able.is_empty(), "requests": able.map(func(j: Dictionary) -> ActionRequest: return j["request"])}
+	return ArmyOrderChecks.send_row(session, label, hint, judged,
+		ArmyOrderChecks.gold_of_sends(session, ArmyOrderChecks.sends_of(judged)))

@@ -128,8 +128,8 @@ The state holds only what differs from the map pack, plus a log for each kind of
 
 ### 3.2 Save format
 
-`to_dict()` is the save (invariant 7): one JSON file, sorted keys, floats as `"f"` + 16
-hex digits. `SAVE_VERSION` stands in `game_state.gd` with what each version changed. `from_dict` migrates older saves: missing fields get
+`to_dict()` is the save (invariant 7): one JSON file, every table in the order its
+keys were added, floats as `"f"` + 16 hex digits. `SAVE_VERSION` stands in `game_state.gd` with what each version changed. `from_dict` migrates older saves: missing fields get
 defaults, a main-v7 military ledger waits, marked `import_main_v7` in `military_migration`,
 until `MilitaryBootstrap` has checked its counts, and removed body-layer keys are dropped. What only the data tables can fill, `load_campaign` adds
 once the state has loaded: each system's `ensure(data, state)` seeds what the save lacks
@@ -300,10 +300,10 @@ fifth.
 | `COURIERS` | couriers ride; a delivered order takes effect |
 | `AI_AND_SCOUT` | the enemy decides; houses defend their land |
 | `SIGHTING_AND_INTEL_REFRESH` | scouts look |
-| `FIXED_TACTICAL_SUBSTEPS` | `battle_substeps` times (default 10): columns march a slice, camps settle, new contacts are found (one may block for the player), every live battle steps once. Then `BattleSystem.finish_day` |
+| `FIXED_TACTICAL_SUBSTEPS` | `battle_substeps` times (default 10): columns march a slice, new contacts are found (one may block for the player), every live battle steps once, camps go up or come down by a part. Then `BattleSystem.finish_day` |
 | `SIEGES` | the king's questions about terms and mines (each may block), then every siege's day |
 | `RAIDS` | plunder, and the beat a foray leaves |
-| `CAMPS_AND_SIGHTING` | camps, and what the crown sees at the day's end |
+| `CAMPS_AND_SIGHTING` | the days of rest and of life in camp, and what the crown sees at the day's end |
 | `SUPPLY_AND_CONDUCT` | wagons, meals, hunger, conduct in camp, levies in training |
 | `DAILY_ECONOMY` | the realm's goods, foreign hosts in the land, the day's pay, the houses' men |
 | `REPORTS` | the day's letters |

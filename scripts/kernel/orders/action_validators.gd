@@ -77,6 +77,11 @@ static func validate_army(data: DataRepository, req: ActionRequest, state: GameS
 		if ArmySeats.seat_of(data, state, town) == code:
 			return Msg.make("order.refused.seat_already_held", {"regiment": code, "town": town})
 		return Msg.ok()
+	if req.action_code == CampOrders.PITCH or req.action_code == CampOrders.STRIKE:
+		if not CourierSystem.carries_orders(reg):
+			return Msg.make("order.refused.fleet_no_camp", {"regiment": code})
+		return CampOrders.pitch_refusal(data, state, code) if req.action_code == CampOrders.PITCH \
+			else CampOrders.strike_refusal(state, code)
 	if req.action_code == "ARMY_GARRISON":
 		return Msg.ok()
 	if state.military_rosters.has(code) and not MilitaryCommanders.is_led(data, state, code):
@@ -252,17 +257,12 @@ static func validate_task(data: DataRepository, req: ActionRequest, state: GameS
 	if not Msg.is_ok(why):
 		return why
 	var code := String(req.params["regiment"])
-	# only of a unit the king sees himself: a refusal tells him nothing his couriers have not
-	if req.action_code == "BATTLE_TASK" and KingSystem.can_command(data, state, code) \
-			and BattleEngagement.leaving(state, Battle.of(state, code), code):
+	if req.action_code == "BATTLE_TASK" and BattleEngagement.leaving(state, Battle.of(state, code), code):
 		return Msg.make("order.refused.unit_task_leaving")
 	var reg := Units.row(data, code, state)
 	if ArmySystem.realm_of(data, code, state) != data.resolve_realm("player_realm") \
 			or not CourierSystem.carries_orders(reg):
 		return Msg.make("order.refused.field_unit_not_yours")
-	var needs := OrderCost.gold_of(data, req.action_code) + fee_for(data, state, code)
-	if Purses.available_gold(state) < needs:
-		return Purses.too_dear(state, needs, Msg.make("order.refused.task_no_fee"))
 	return Msg.ok()
 
 

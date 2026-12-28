@@ -22,7 +22,6 @@ extends SceneTree
 
 const RandomOrders := preload("res://tools/random_orders.gd")
 const Measure := preload("res://tools/screens/screen_measure.gd")
-const InvasionPlay := preload("res://tests/invasion_play.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 const BattleScenario := preload("res://tests/fixtures/battle_scenario.gd")
 
@@ -371,12 +370,8 @@ func __popup(name: String) -> void:
 func __battle(sizes: PackedStringArray) -> void:
 	__session.run(&"restart")
 	var repo := SuiteData.with_standoff(SuiteData.open_country(SuiteData.repo()))
-	repo.balance["king_command_radius_m"] = 10000   # he stands by, so the parley asks him
 	__session.use_data(repo)
 	__session.run(&"adopt_state", [BattleScenario.contact(repo, 10)])
-	var beside := Units.at_m(repo, __session.kernel.state, String(InvasionPlay.land_regiments(repo, 400)[0]))
-	__session.fixture(func(st: GameState) -> void:
-		King.edit_of(st).stand(beside))
 	await __court()
 	var out: DayReply = null
 	for day in 5:

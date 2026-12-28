@@ -1,6 +1,7 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 const Drawn := preload("res://tests/fixtures/battle_drawn_up.gd")
+const ReportRider := preload("res://tests/fixtures/report_rider.gd")
 
 func _fixture() -> Dictionary:
 	var repo := SuiteData.repo()
@@ -174,29 +175,29 @@ func test_bold_commander_obeys_law_and_hidden_enemy_changes_are_inert() -> void:
 		foe.x_m = 99999999
 	assert_eq(BattleEvents.commander_choice(f.repo, f.state, event), chosen)
 	var offered := BattleEvents.offer(f.repo, f.state, Drawn.ID)
-	assert_eq(offered.status, "complete")
-	assert_eq(offered.event.selected, chosen)
-	assert_eq(offered.event.received_day, -1)
+	assert_eq(offered.status, "blocked", "the answer is the player's")
 
-func test_authority_is_frozen_across_king_arrival_departure_and_save() -> void:
+## The player decides wherever the king is, and the question outlives his riding off and a save.
+func test_the_player_decides_wherever_the_king_is() -> void:
 	var f := _fixture()
 	_only(f, "ev_31")
+	f.state.king_state.x_m = 10000000
 	var first := BattleEvents.offer(f.repo, f.state, 430)
 	assert_eq(first.status, "blocked")
-	f.state.king_state.x_m = 10000000
-	assert_eq(BattleEvents.offer(f.repo, f.state, 430).status, "blocked")
+	assert_eq(BattleEvents.offer(f.repo, f.state, 430).decision, first.decision)
 	var loaded := GameState.from_dict(JSON.parse_string(JSON.stringify(f.state.to_dict())))
 	assert_eq(BattleEvents.offer(f.repo, loaded, 430).decision, first.decision)
-	f = _fixture()
+
+func test_a_battle_left_to_the_commander_asks_nothing_and_says_who_decided() -> void:
+	var f := _fixture()
 	_only(f, "ev_31")
-	f.state.king_state.x_m = 10000000
-	var remote := BattleEvents.offer(f.repo, f.state, 430)
-	assert_eq(remote.status, "complete")
-	var before := SaveLoad.state_hash(f.state)
-	f.state.king_state.x_m = 0
-	assert_eq(BattleEvents.offer(f.repo, f.state, 430).event.selected, remote.event.selected)
-	assert_ne(SaveLoad.state_hash(f.state), before, "only king position changed")
-	assert_eq(BattleEvent.find(f.state, remote.event.token).received_day, -1)
+	f.battle.conduct.left_to_commander = true
+	var told := BattleEvents.offer(f.repo, f.state, 430)
+	assert_ne(told.status, "blocked")
+	assert_ne(told.event.selected, "")
+	assert_has(["battle.reason.commander_chose", "battle.reason.unit_chose"], Msg.key_of(told.event.receipt.reason))
+	assert_eq(BattleEvents.offer(f.repo, f.state, 430).event.selected, told.event.selected, "decided once")
+
 
 func test_local_decision_revalidates_before_consuming_day_token() -> void:
 	var f := _fixture()
@@ -347,48 +348,36 @@ func test_capture_revalidates_access_and_protected_withdrawal() -> void:
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "leave").status, "accepted")
 	assert_eq(int(f.battle.flight.abandoned_supplies.cache.amount), 25)
 
-func test_reports_route_each_battle_and_only_arrival_publishes_frozen_receipts() -> void:
+## Each battle has its own letter and report, filed the day itself wherever the king is; what is
+## written in them does not change after.
+func test_each_battle_is_reported_at_once_in_its_own_letter() -> void:
 	var f := _fixture()
 	var state: GameState = f.state
 	state.day = 10
 	state.couriers.clear()
 	state.missives.clear()
-	state.king_state.x_m = 0
-	state.king_state.y_m = 0
+	King.edit_of(state).stand(Vector2i(9000000, 0))
 	var fights: Array = []
 	for id: int in [430, 431]:
 		var token := "test-report-%d" % id
 		var receipt := {"choice": "organize", "reason": "The commander obeyed the agreement.", "effects": [], "day": 10}
-		state.battle_events.append(BattleEvent.from_dict({"token": token, "battle_id": id, "event_id": "ev_32", "selected": "organize", "authority": "commander", "received_day": -1, "receipt": receipt}))
+		state.battle_events.append(BattleEvent.from_dict({"token": token, "battle_id": id, "event_id": "ev_32", "selected": "organize", "received_day": -1, "receipt": receipt}))
 		fights.append({"kind": "battle_event", "battle_id": id, "token": token, "event_id": "ev_32", "receipt": receipt.duplicate(true),
 			"att": [f.code], "def": [f.battle.def.units[0]], "unit": f.code, "town": "", "place_x_m": 120000, "place_y_m": id - 430})
 		fights.append({"kind": "break", "battle_id": id, "codes": [f.code], "att": [f.code], "def": [f.battle.def.units[0]],
 			"town": "", "place_x_m": 120000, "place_y_m": id - 430})
 	BattleLetters.route(f.repo, state, fights)
-	assert_eq(state.couriers.size(), 2)
-	assert_eq(state.missives.size(), 0, "remote decisions do not file immediate battle letters")
-	assert_eq(state.king_state.battle_reports, [])
-	for courier in state.couriers:
-		var payload: KingReport = courier.first().report
-		assert_eq(payload.event_tokens.size(), 1)
-		assert_eq(payload.battle_id, int(courier.first().battle_id))
-		assert_eq(payload.facts.size(), 2, "no other battlefield's fact rides on this courier")
-	# Mutation after dispatch cannot rewrite the letter already on the road.
-	fights[0].receipt.reason = "CHANGED AFTER DISPATCH"
-	var frozen: KingReport = state.couriers[0].first().report
-	assert_false(str(frozen.to_dict()).contains("CHANGED AFTER DISPATCH"))
-	var courier: Courier = state.couriers[0]
-	state.day = 12
-	CourierArrivals.deliver(f.repo, state, courier)
-	assert_eq(state.king_state.battle_reports.size(), 1)
-	assert_eq(BattleEvent.find(state, "test-report-430").received_day, 12)
-	assert_eq(BattleEvent.find(state, "test-report-431").received_day, -1)
-	state.battles.clear()
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
-	assert_eq(BattleEvent.find(restored, "test-report-430").receipt.choice, "organize")
+	assert_eq(state.couriers.size(), 0, "nobody rides with them")
+	assert_eq(state.missives.map(func(m: Missive) -> int: return m.battle.battle_id), [430, 431])
+	assert_eq(state.king_state.battle_reports.map(func(r: KingReport) -> int: return r.battle_id), [430, 431])
+	for id: int in [430, 431]:
+		assert_eq(BattleEvent.find(state, "test-report-%d" % id).received_day, state.absolute_day())
+	for letter in state.missives:
+		assert_eq(letter.facts.size(), 2, "no other battlefield's fact stands in it")
+	fights[0].receipt.reason = "CHANGED AFTER"
+	assert_false(str(state.missives.map(func(m: Missive) -> Dictionary: return m.to_dict())).contains("CHANGED AFTER"))
 
-## A day's events may carry no place: the letter still says where, and a king who
-## stands there needs no courier.
+## A day's events may carry no place: the letter still says where.
 func test_a_day_whose_events_carry_no_place_is_reported_from_the_battle() -> void:
 	for over: bool in [false, true]:
 		var f := _fixture()
@@ -397,20 +386,12 @@ func test_a_day_whose_events_carry_no_place_is_reported_from_the_battle() -> voi
 		state.missives.clear()
 		f.battle.town = ""
 		f.battle.spot = Battle.Spot.new(Vector2i(480000, 310000))
-		state.king_state.x_m = 480000
-		state.king_state.y_m = 310000
 		if over:
 			state.battle_records.append(BattleRecord.from_dict(f.battle.to_dict()))
 			state.battle_records[0].battle_id = 430
 			state.battles.clear()
-		else:   # he rides with his unit, which stands off the battle's place
-			var drawn := Regiment.edit_of(state, f.code)
-			drawn.x_m = 700000
-			drawn.y_m = 310000
-			state.king_state.x_m = 700000
 		BattleLetters.route(f.repo, state, [{"kind": "join", "battle_id": 430, "side": "att", "code": f.code},
 			{"kind": "break", "battle_id": 430, "codes": [f.code]}])
-		assert_eq(state.couriers.size(), 0, "the king is there")
 		assert_eq(state.missives.size(), 1)
 		if state.missives.is_empty():
 			continue
@@ -420,6 +401,7 @@ func test_a_day_whose_events_carry_no_place_is_reported_from_the_battle() -> voi
 		assert_eq(Words.text(f.repo, state, letter.title), "Field report: " + place)
 		assert_string_ends_with(Words.text(f.repo, state, letter.facts[0].told()), " joined the attackers at %s." % place)
 
+## A battle's report that is on the road in an older save goes on riding, and publishes nothing early.
 func test_report_rides_two_real_days_and_json_resume_does_not_publish_early() -> void:
 	var f := _fixture()
 	var state: GameState = f.state
@@ -435,8 +417,7 @@ func test_report_rides_two_real_days_and_json_resume_does_not_publish_early() ->
 	var token := "two-day-report"
 	state.battle_events.append(BattleEvent.from_dict({"token": token, "received_day": -1, "selected": "organize", "event_id": "ev_32", "receipt": {"reason": "The commander held the nobles."}}))
 	var payload := {"battle_id": 430, "day": 10, "event_tokens": [token], "title": "Frozen report", "facts": [Missive.Said.new("decision", "Decision", "The commander held the nobles.").to_dict()]}
-	var courier := CourierSystem.dispatch_king_report(f.repo, state, 430, KingReport.from_dict(payload),
-		{"place_x_m": 200000, "place_y_m": 0})
+	var courier := ReportRider.send(f.repo, state, 430, KingReport.from_dict(payload), Vector2i(200000, 0))
 	courier.path = [[0, 0, "sea"]]
 	assert_eq(CourierSystem.days_left(f.repo, state, courier), 2)
 	state.day = 11

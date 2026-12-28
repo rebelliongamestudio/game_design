@@ -89,9 +89,8 @@ func _init() -> void:
 	quit(0)
 
 
-## One whole day with nobody giving orders: every encounter goes on, a parley is
-## answered as the commander would (Play.unattended_choice), and a battle's
-## decision is the commander's own (BattleEvents.commander_choice).
+## One whole day with nobody giving orders: every question is
+## answered as Play.unattended_choice has it.
 ## A day that does not complete is printed and ends the run with exit code 1.
 func _play_day(repo: DataRepository, engine: TickEngine, state: GameState, month_end := false) -> TickEngine.Day:
 	var out := engine.resolve_day(state, month_end)
@@ -99,8 +98,6 @@ func _play_day(repo: DataRepository, engine: TickEngine, state: GameState, month
 		var decision := out.decision
 		var token := String(decision["token"])
 		var choice := Play.unattended_choice(repo, state, decision)
-		if choice == "":
-			choice = BattleEvents.commander_choice(repo, state, BattleEvent.find(state, token))
 		var answered := engine.resolve_decision(state, token, choice)
 		if answered.status != DecisionReply.ACCEPTED:
 			print("Answer not taken: ", answered.status, " ", answered.error)

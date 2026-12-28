@@ -98,8 +98,8 @@ static func ride_ahead(repo: DataRepository, state: GameState, c: Courier) -> Ah
 ## all of them, and one with what the others answer who had the same order that
 ## day (OrderLetters.file); a supply order riding to its town files none
 ## (the supply dispatch tells of it). His event is "delivered" when any order
-## was; a supply point that set its wagons rolling adds `supply` (SupplyLines'
-## set_out events, the day's dispatch). When none could be obeyed any more it adds `why`, the
+## was; a supply point adds what came of it as `supply` (SupplyLines.deliver, for
+## the day's dispatch). When none could be obeyed any more it adds `why`, the
 ## last one's reason ("" where nothing says it).
 static func deliver(repo: DataRepository, state: GameState, c: Courier) -> Dictionary:
 	if c.is_king_report():
@@ -116,19 +116,19 @@ static func deliver(repo: DataRepository, state: GameState, c: Courier) -> Dicti
 	var asked := OrderLetters.asked_of(repo, state, c)
 	var type := Delivery.STALE
 	var delivered := false
-	var rolling: Array = []
+	var supplies: Array = []
 	for order in c.orders:
 		var done := deliver_one(repo, state, c, order)
 		type = done.type
 		delivered = delivered or type == Delivery.DELIVERED
 		said.append(done.said)
-		if not done.set_out.is_empty():
-			rolling.append(done.set_out)
+		if not done.supply.is_empty():
+			supplies.append(done.supply)
 	var ev := CourierSystem.event_of(Delivery.DELIVERED if delivered else type, c)
 	if ev["type"] == Delivery.LAPSED:
 		ev["why"] = said.back()
-	if not rolling.is_empty():
-		ev["supply"] = rolling
+	if not supplies.is_empty():
+		ev["supply"] = supplies
 	if c.to_town() == "":
 		OrderLetters.file(repo, state, c.target, c.issued, asked, said, delivered)
 	return ev
@@ -174,15 +174,24 @@ static func deliver_local(repo: DataRepository, state: GameState, code: String, 
 	return sent
 
 
-## Delivers one of a courier's orders to the unit he rides to; `local`: the king gives it himself.
+## Delivers one of a courier's orders to the unit he rides to; `local`: the king gives it himself. An order
+## it carries out breaks the rest that would bring it into camp (CampSystem.stir).
 static func deliver_one(repo: DataRepository, state: GameState, c: Courier, order: CourierOrder, local := false) -> Delivery:
+	var done := __carry_out(repo, state, c, order, local)
+	if done.type == Delivery.DELIVERED and c.to_town() == "":
+		CampSystem.stir(state, c.target, not local)
+	return done
+
+
+static func __carry_out(repo: DataRepository, state: GameState, c: Courier, order: CourierOrder, local: bool) -> Delivery:
 	if order is CourierOrder.Warrant:
 		return __deliver_warrant(repo, state, c, order)
 	if order is CourierOrder.SiegePlan or order is CourierOrder.Assault or order is CourierOrder.Terms:
 		return __deliver_siege(repo, state, c, order)
 	if order is CourierOrder.Supply or order is CourierOrder.Carry:
 		var supplied := SupplyLines.deliver(repo, state, c, order)
-		supplied.said = stale_said() if supplied.type == Delivery.STALE else OrderLetters.order_said(repo, state, order)
+		if supplied.type != Delivery.LAPSED:
+			supplied.said = stale_said() if supplied.type == Delivery.STALE else OrderLetters.order_said(repo, state, order)
 		return supplied
 	if order.action_code == "BATTLE_FORMATION":
 		# A formation courier from an old save arrives to retired formations.
@@ -199,7 +208,7 @@ static func deliver_one(repo: DataRepository, state: GameState, c: Courier, orde
 				return Delivery.new(Delivery.LAPSED, Msg.make("courier.said.no_commander"))
 			__leave_tasks(state, code)
 			var march := order as CourierOrder.March
-			ArmyRoute.set_march_m(repo, state, code, march.dest(), march.waypoints(), not local)
+			ArmyRoute.set_march_m(repo, state, code, march.dest(), march.waypoints())
 			if march.foe != "" and state.regiments.has(code):
 				Regiment.edit_of(state, code).follow_foe = march.foe
 		"ARMY_GARRISON":
@@ -214,6 +223,13 @@ static func deliver_one(repo: DataRepository, state: GameState, c: Courier, orde
 					Regiment.edit_of(state, code).order_id = c.id
 				return Delivery.new(Delivery.LAPSED)
 			BattleMarch.forget(state, code)
+		CampOrders.PITCH, CampOrders.STRIKE:
+			var why := CampOrders.strike(state, code, not local) if order.action_code == CampOrders.STRIKE \
+				else CampOrders.pitch(repo, state, code, not local)
+			if not Msg.is_ok(why):
+				return Delivery.new(Delivery.LAPSED, why)
+			if order.action_code == CampOrders.PITCH:
+				__leave_tasks(state, code)
 	if state.regiments.has(code):
 		Regiment.edit_of(state, code).order_id = c.id
 	return Delivery.new(Delivery.DELIVERED, OrderLetters.order_said(repo, state, order))

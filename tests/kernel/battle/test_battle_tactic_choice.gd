@@ -8,8 +8,8 @@ const Drawn := preload("res://tests/fixtures/battle_drawn_up.gd")
 const SEED := 9471
 
 
-## The first day both lines stand, before they close, with the king beside the field.
-func _field(att: Array, def: Array, king_there := true) -> Dictionary:
+## The first day both lines stand, before they close; the king is far from the field.
+func _field(att: Array, def: Array) -> Dictionary:
 	var f := Drawn.field(SuiteData.with_standoff(SuiteData.repo()), SEED, att, def)
 	for day: int in 4:
 		if BattleTacticChoice.due(f.repo, f.state, f.battle):
@@ -18,9 +18,7 @@ func _field(att: Array, def: Array, king_there := true) -> Dictionary:
 	var men: Array = f.state.characters.keys()
 	men.sort()
 	f.battle.att.commander = men[0]
-	var away := Vector2i.ZERO if king_there else Vector2i(400000, 0)
-	f.state.king_state.x_m = Drawn.PLACE.x + away.x
-	f.state.king_state.y_m = Drawn.PLACE.y + away.y
+	King.edit_of(f.state).stand(Drawn.PLACE + Vector2i(400000, 0))
 	return f
 
 
@@ -34,7 +32,7 @@ func _choose(f: Dictionary, choice: String) -> DecisionReply:
 
 ## The lines closed, with these tactics: code -> tactic.
 func _joined(att: Array, def: Array, tactics: Array) -> Dictionary:
-	var f := _field(att, def, false)
+	var f := _field(att, def)
 	f.battle.conduct.tactics = {}
 	for i: int in tactics.size():
 		f.battle.conduct.tactics[(f.att + f.def)[i]] = tactics[i]
@@ -71,13 +69,33 @@ func test_a_refused_choice_says_why_and_changes_nothing() -> void:
 	assert_eq(_choose(f, BattleTacticChoice.AS_PICKED).status, "accepted", "and he may still choose")
 
 
-func test_without_the_king_the_commanders_choose_and_no_day_stops() -> void:
-	var f := _field(["infantry", "archers", "artillery"], ["cavalry"], false)
-	assert_eq(_offer(f).status, "none")
+## What the player leaves as it is stands as the commanders picked it.
+func test_a_choice_left_as_picked_is_the_commanders() -> void:
+	var f := _field(["infantry", "archers", "artillery"], ["cavalry"])
+	assert_eq(_choose(f, BattleTacticChoice.AS_PICKED).status, "accepted")
 	for code: String in [f.att[0], f.att[1], f.def[0]]:
 		assert_eq(f.repo.battle_tactics[BattleTacticUse.of(f.battle, code)].arm, BattleTacticUse.arm_of(f.repo, f.state, code))
 	assert_false(f.battle.conduct.tactics.has(f.att[2]), "guns have none")
-	assert_null(f.battle.conduct.hint, "nobody is there to hear it")
+
+
+## The tactics he set stand, and the rest is the commander's; the result of such a battle stays a letter.
+func test_the_rest_of_the_battle_may_be_left_to_the_commander() -> void:
+	for said: String in ["%s=turtle", BattleTacticChoice.AS_PICKED]:
+		for left: bool in [false, true]:
+			var f := _field(["infantry"], ["cavalry"])
+			var answer: String = said % f.att[0] if "%s" in said else said
+			assert_eq(_choose(f, (BattleTacticChoice.LEAVE if left else "") + answer).status, "accepted", answer)
+			assert_eq(f.battle.conduct.left_to_commander, left)
+			if said != BattleTacticChoice.AS_PICKED:
+				assert_eq(BattleTacticUse.of(f.battle, f.att[0]), "turtle")
+			for side: String in Battle.SIDES:
+				for code: String in f.battle.side(side).units:
+					BattleReport.enroll(f.state, f.battle, code, side)
+			var record := BattleReport.snapshot(f.repo, f.state, Drawn.ID)
+			assert_eq(BattleReport.for_realm(f.repo, record, String(f.repo.resolve_realm("player_realm"))).quiet, left)
+	var g := _field(["infantry"], ["cavalry"])
+	assert_eq(_choose(g, BattleTacticChoice.LEAVE + "%s=charge" % g.att[0]).status, "invalid")
+	assert_false(g.battle.conduct.left_to_commander, "a refused answer leaves nothing")
 
 
 func test_the_king_is_never_told_the_foes_tactic() -> void:
@@ -184,14 +202,14 @@ func test_the_record_names_each_units_tactic_and_the_hint() -> void:
 	var realm := String(f.repo.resolve_realm("player_realm"))
 	assert_eq(BattleReport.for_realm(f.repo, record, realm).foe_tactics.size(), 0, "the lines never closed: nobody saw the foe's tactic")
 	record.rounds = 3
-	var told := BattleReport.for_realm(f.repo, record, realm, true)
+	var told := BattleReport.for_realm(f.repo, record, realm)
 	assert_eq(told.foe_tactics, [f.battle.conduct.tactics[f.def[0]]] as Array[String])
 	assert_eq(told.hint.did, f.battle.conduct.tactics[f.battle.conduct.hint.unit], "his word stands beside what they did")
 
 
-## Two foes, of whom our one unit meets the nearer: the courier's letter knows nothing of the other,
-## and a word about him is neither right nor wrong. The king on the field would have seen both.
-func test_a_report_from_afar_tells_only_the_tactics_our_men_met() -> void:
+## Two foes, of whom our one unit meets the nearer: the player sees his battles, so the report tells of
+## both.
+func test_the_report_tells_every_foes_tactic() -> void:
 	var f := _joined(["infantry"], ["infantry", "cavalry"], ["advance", "turtle", "charge"])
 	for side: String in Battle.SIDES:
 		for code: String in f.battle.side(side).units:
@@ -205,11 +223,6 @@ func test_a_report_from_afar_tells_only_the_tactics_our_men_met() -> void:
 	var end := {"kind": "end", "battle_id": Drawn.ID, "rounds": 1, "why": "", "winner": "", "town": "",
 		"place_x_m": Drawn.PLACE.x, "place_y_m": Drawn.PLACE.y}
 	BattleReport.snapshot(f.repo, f.state, Drawn.ID)
-	var letter := MissiveWriter.king_report_payload(f.repo, f.state, [end]).details
-	assert_eq(letter.foe_tactics, ["turtle"] as Array[String])
-	assert_null(letter.hint)
-	f.state.king_state.x_m = Drawn.PLACE.x
-	f.state.king_state.y_m = Drawn.PLACE.y
 	var seen := MissiveWriter.king_report_payload(f.repo, f.state, [end]).details
 	assert_eq(seen.foe_tactics, ["turtle", "charge"] as Array[String])
 	assert_eq(seen.hint.did, "charge")

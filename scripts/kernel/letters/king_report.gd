@@ -1,7 +1,7 @@
 class_name KingReport
 extends StateRecord
-## A battle report as a rider carries it to the king and as he keeps it (King.battle_reports):
-## what MissiveWriter.king_report_payload saw the day it set out, never changed after. A StateRecord.
+## A battle report as the king is given it and as he keeps it (King.battle_reports):
+## what MissiveWriter.king_report_payload saw that day, never changed after. A StateRecord.
 
 const ALWAYS: Array[String] = ["facts", "title", "settlements", "custody", "unit_readings", "battle_id", "day", "event_tokens"]
 ## `details` once the battle is over; `key` and `received_day` once it reaches him.
@@ -27,7 +27,7 @@ class Told:
 	const ALWAYS: Array[String] = ["battle_id", "start_day", "end_day", "duration_days", "rounds", "place",
 		"outcome", "participants", "personnel", "identities", "formations", "reinforcements", "orders",
 		"events", "prisoners", "equipment", "supplies", "family_changes"]
-	const SOMETIMES: Array[String] = ["foe_tactics", "hint"]
+	const SOMETIMES: Array[String] = ["foe_tactics", "hint", "quiet"]
 	var battle_id := -1
 	var start_day := 0
 	var end_day := 0
@@ -48,6 +48,7 @@ class Told:
 	var family_changes: Array[BattleRecord.Grief] = []
 	var foe_tactics: Array[String] = []   ## the tactics the foe was seen to use, each once
 	var hint: Hint = null   ## the commander's word, beside the truth
+	var quiet := false   ## its result does not open by itself (BattleRecord.quiet)
 
 	func _always() -> Array[String]:
 		return ALWAYS

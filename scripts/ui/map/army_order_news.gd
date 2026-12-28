@@ -21,7 +21,8 @@ const TOGETHER: Dictionary[String, String] = {
 	"outcome.courier.rides": "ui.map.army.couriers_ride", "outcome.courier.carries_too": "ui.map.army.couriers_ride",
 	"outcome.courier.king_direct": "ui.map.army.king_direct_to"}
 ## The orders that wait for play on a stopped clock, besides those of supply.
-const WAITING: Array[String] = ["ARMY_MARCH", "ARMY_GARRISON", "ARMY_STANCE", "ARMY_SEAT"]
+const WAITING: Array[String] = ["ARMY_MARCH", "ARMY_GARRISON", "ARMY_STANCE", "ARMY_SEAT",
+	CampOrders.PITCH, CampOrders.STRIKE]
 
 
 static func lines(session: Session, given: Array[Given]) -> Array[Dictionary]:

@@ -86,11 +86,12 @@ var _selected: Array = []  ## the selected codes: their pieces glow (Map3DUnitGl
 var _moves := 0
 var __stands := 0  ## stands()
 var __fought := false  ## whether a piece stood in a battle at the last step
+var __foot_scale := 0.0  ## the scale of the men on foot, the largest a piece has had: an empty camp's size
 var __fans_of: Array = []  ## what the scouting fans were last cut from
 var _marks: Map3DTacticMarks  ## a tactic's places, laid while the player points at it
 var duel_show := Map3DDuelShow.new()  ## the champions' duel before a battle; Map3DInput hands it a click
 var envoy_show := Map3DEnvoyShow.new()  ## the envoys who meet between the lines before it
-var rite_show := Map3DRiteShow.new()  ## what the king does for his men before it; Map3DKing plays his own part
+var rite_show := Map3DRiteShow.new()  ## the king's rite before it, as the commander performs it
 
 
 func _init() -> void:
@@ -209,6 +210,8 @@ func __follow_state() -> void:
 	__followed = now
 	__recut.what_for = FrameWork.For.DAY if shown else FrameWork.For.AHEAD
 	__follow.what_for = __recut.what_for
+	if __cut_due:  # first who is drawn, then their days: the days in hand would keep the cut from its turn
+		__follow.drop()
 	__owe_days()
 	if __cut_due:
 		FrameShare.soon(ctx.share, __recut)
@@ -433,9 +436,13 @@ func step(delta: float) -> bool:
 			continue
 		var piece: Map3DPiece = pieces[code]
 		var k := piece.seat.camp_scale if piece.seat.camp_scale > 0.0 else piece.build.node.basis.get_scale().x
+		if not piece.in_battle():
+			__foot_scale = maxf(__foot_scale, k)
 		_camps.sync(self, ctx, game, qual.road_step(), code, piece, _walk.position_of(code),
 			_walk.yaw_of(code), k * camp_size_ratio * (1.0 if piece.in_battle() else 1.0 / repo.bal("map3d_piece_size")), camp_back_m)
 	_camps.prune(pieces)
+	if __foot_scale > 0.0:
+		_camps.sync_empty(self, ctx, qual.road_step(), __foot_scale * camp_size_ratio / repo.bal("map3d_piece_size"), camp_back_m)
 	fires.step(self, pieces, _walk, delta)
 	if afoot:
 		stir()
@@ -465,6 +472,14 @@ func show_piece(piece: Map3DPiece, on: bool, animate := true) -> void: Map3DUnit
 func shown_positions() -> Dictionary: return _walk.shown_positions()
 ## Where each regiment is drawn, world XZ: its symbol far out, else its piece.
 func drawn_positions() -> Dictionary: return symbol_positions() if mode.symbols else shown_positions()
+
+
+## Whether `code`'s piece still walks out the day before: its new one is not reckoned yet.
+func owes_day(code: String) -> bool: return _walk.owes(code)
+## That day is reckoned before the others': something waits for where the piece will be.
+func hurry_day(code: String) -> void: _walk.hurry(code)
+## Where `code`'s piece will be at the `share` of the day it walks, world XZ; where it stands, without one.
+func place_on_day(code: String, share: float) -> Vector2: return _walk.place_at(code, share)
 
 
 ## Strategic routes use the live admitted anchor while models are hidden.

@@ -1,6 +1,7 @@
 extends GutTest
 ## BattlePresentation.task_view / task_quote: the WAR ROOM task block's facts.
 const SuiteData := preload("res://tests/suite_data.gd")
+const WarrantRider := preload("res://tests/fixtures/warrant_rider.gd")
 
 func _fixture() -> Dictionary:
 	var repo := SuiteData.repo()
@@ -40,33 +41,24 @@ func test_view_lists_tasks_and_opponents() -> void:
 	assert_null(view.current)
 	assert_eq(view.pending.size(), 0)
 
-func test_remote_quote_is_what_executing_it_spends_and_status_turns_received() -> void:
+## A task on the road in an older save is shown as waiting until its rider arrives.
+func test_a_task_on_the_road_shows_as_pending_until_it_is_received() -> void:
 	var f := _fixture()
-	var quote := BattlePresentation.task_quote(f.repo, f.state, f.a, "flank", f.enemy)
-	assert_eq(quote.reason, Msg.ok())
-	assert_eq([quote.filing_gold, quote.courier_gold, quote.local], [1, 2, false])
-	assert_true(_send(f, quote).ok)
-	assert_eq(int(f.state.metrics.treasury), 100 - 1 - 2, "the quote is the real spend")
+	WarrantRider.send(f.repo, f.state, BattlePresentation.task_quote(f.repo, f.state, f.a, "flank", f.enemy).request)
 	var view := BattlePresentation.task_view(f.repo, f.state, f.a)
 	assert_eq(view.pending.size(), 1)
 	assert_eq([_words(f, view.pending[0].task), _words(f, view.pending[0].target), view.pending[0].status],
 		["Flank attack", Units.label_of(f.repo, f.enemy, f.state), "pending"])
-	# a second task the same day joins the waiting courier: filing only, a fresh request id
-	var again := BattlePresentation.task_quote(f.repo, f.state, f.a, "defend")
-	assert_ne(again.request.params.request_id, quote.request.params.request_id)
-	assert_eq([again.filing_gold, again.courier_gold], [1, 0])
-	assert_true(_send(f, again).ok)
-	assert_eq(int(f.state.metrics.treasury), 96)
+	var again := BattlePresentation.task_quote(f.repo, f.state, f.a, "defend").request
+	assert_ne(again.params.request_id, f.state.unit_tasks[f.a].orders.keys()[0], "a fresh request id")
+	WarrantRider.send(f.repo, f.state, again)
 	assert_eq(CourierArrivals.deliver(f.repo, f.state, f.state.couriers[0]).type, "delivered")
 	view = BattlePresentation.task_view(f.repo, f.state, f.a)
 	assert_eq([_words(f, view.current.task), view.current.status], ["Steady defence", "received"])
 	assert_eq(view.pending.size(), 0)
 
-func test_local_quote_costs_filing_only_and_cancel_quotes_its_own_action() -> void:
+func test_a_quote_costs_its_filing_only_and_cancel_quotes_its_own_action() -> void:
 	var f := _fixture()
-	var at := MapCoords.pack_to_metres(f.repo, Units.position_of(f.repo, f.state, Units.row(f.repo, f.a, f.state)))
-	f.state.king_state.x_m = at.x
-	f.state.king_state.y_m = at.y
 	var quote := BattlePresentation.task_quote(f.repo, f.state, f.a, "defend")
 	assert_eq([quote.filing_gold, quote.courier_gold, quote.local], [1, 0, true])
 	assert_true(_send(f, quote).ok)
@@ -86,14 +78,14 @@ func test_quote_reason_is_action_system_validate_for_every_formation() -> void:
 		var quote := BattlePresentation.task_quote(f.repo, f.state, f.a, "defend", "", shape)
 		assert_eq(quote.request.params.formation, shape)
 		assert_eq(quote.reason, actions.validate(ActionRequest.make("BATTLE_TASK", quote.request.params), f.state))
-	f.state.metrics.treasury = 2
+	f.state.metrics.treasury = 0
 	f.state.metrics["lord_gold"] = 0.0
-	assert_eq(BattlePresentation.task_quote(f.repo, f.state, f.a, "defend").reason,
-		Msg.make("order.refused.task_no_fee"))
+	assert_eq(BattlePresentation.task_quote(f.repo, f.state, f.a, "defend").reason["key"],
+		"order.refused.no_gold")
 
 func test_lapsed_task_shows_its_reason() -> void:
 	var f := _fixture()
-	assert_true(_send(f, BattlePresentation.task_quote(f.repo, f.state, f.a, "flank", f.enemy)).ok)
+	WarrantRider.send(f.repo, f.state, BattlePresentation.task_quote(f.repo, f.state, f.a, "flank", f.enemy).request)
 	f.state.battles[0].talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}})
 	assert_eq(CourierArrivals.deliver(f.repo, f.state, f.state.couriers[0]).type, "lapsed")
 	var view := BattlePresentation.task_view(f.repo, f.state, f.a)

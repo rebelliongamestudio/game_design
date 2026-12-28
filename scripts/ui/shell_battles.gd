@@ -404,7 +404,7 @@ func open_result(battle_id: int) -> void:
 	host.raise_overlays()
 
 
-## The result of a battle the king attended, as the day that ended it closes: the clock is held
+## The result of a battle, as the day that ended it closes: the clock is held
 ## while it stands, and closing it sends its letter to the MISSIVE tab (ShellReports).
 func open_result_of_the_day(battle_id: int) -> void:
 	open_result(battle_id)

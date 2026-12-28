@@ -16,7 +16,6 @@
   "tests/kernel/march/test_army_ground.gd": 7.2,
   "tests/kernel/regiments/test_army_groups.gd": 1.9,
   "tests/kernel/force/test_army_height.gd": 1.5,
-  "tests/kernel/march/test_army_hold_days.gd": 2.0,
   "tests/kernel/regiments/test_army_march.gd": 11.1,
   "tests/kernel/force/test_army_morale.gd": 2.8,
   "tests/kernel/regiments/test_army_pay.gd": 8.7,

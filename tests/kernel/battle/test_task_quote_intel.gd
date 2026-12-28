@@ -2,6 +2,7 @@ extends GutTest
 ## A task quote can use current enemy condition only under royal observation.
 const ViewTests := preload("res://tests/kernel/battle/test_task_view_intel.gd")
 const Rows := preload("res://tests/view_rows.gd")
+const WarrantRider := preload("res://tests/fixtures/warrant_rider.gd")
 
 func _fixture() -> Dictionary:
 	var helper := ViewTests.new()
@@ -64,13 +65,13 @@ func test_unknown_target_own_condition_law_and_affordability_still_refuse() -> v
 	f.state.battles[0].talk.parley = ParleyTerms.from_dict({"agreed": {"ceasefire": {"policy": "protect"}}})
 	assert_eq(_quote(f).reason, Msg.make("order.refused.unit_task_forbidden"))
 	f.state.battles[0].talk.parley = null
-	f.state.metrics.treasury = 2
+	f.state.metrics.treasury = 0
 	f.state.metrics["lord_gold"] = 0.0
-	assert_eq(_quote(f).reason, Msg.make("order.refused.task_no_fee"))
-	f.state.metrics.treasury = 3
+	assert_eq(_quote(f).reason["key"], "order.refused.no_gold")
+	f.state.metrics.treasury = 1
 	f.state.battle_orders.append(BattleOrder.new(BattleOrder.Request.new("reserved")))
 	BattleOrder.find(f.state, "reserved").reserved_gold = 1
-	assert_eq(_quote(f).reason, Msg.make("order.refused.task_no_fee"), "Reserved rewards cannot fund a quote")
+	assert_eq(_quote(f).reason["key"], "order.refused.no_gold", "Reserved rewards cannot fund a quote")
 	f.state.battle_orders.clear()
 	f.state.metrics.treasury = 100
 	Regiment.edit_of(f.state, f.a).tie.captured = true
@@ -83,9 +84,9 @@ func test_received_law_and_delivery_revalidate_actual_condition() -> void:
 	f.state.law_in_force.clear()
 	var quote := _quote(f)
 	assert_eq(quote.reason, Msg.ok())
-	assert_true(ActionSystem.new(f.repo).execute(_request(quote), f.state).ok)
+	var courier := WarrantRider.send(f.repo, f.state, _request(quote))
 	var paid := int(f.state.metrics.treasury)
 	_remove_fit(f)
-	assert_eq(CourierArrivals.deliver(f.repo, f.state, f.state.couriers[0]).type, "lapsed")
+	assert_eq(CourierArrivals.deliver(f.repo, f.state, courier).type, "lapsed")
 	assert_eq(int(f.state.metrics.treasury), paid, "Delivery failure does not charge again")
 	assert_null(BattleTaskSystem.current(f.state, f.a))

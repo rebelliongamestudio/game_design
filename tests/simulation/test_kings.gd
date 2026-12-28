@@ -89,3 +89,15 @@ func test_a_king_whose_treasury_is_empty_pays_his_orders_from_his_own_purse() ->
 	var orders: Dictionary = player.play("captain", SEED, 2)["orders"]
 	assert_gt(int(orders.get("TREASURY_GIFT", {}).get("given", 0)), 0, "he gives of his own gold")
 	assert_gt(int(orders.get("ARMY_TASK", {}).get("given", 0)), 0, "and his men go to the town the rebels muster at")
+
+
+func test_a_king_who_heeds_the_warnings_sends_a_regiment_to_the_capital_he_has_left_empty() -> void:
+	var player := KingPlay.new(SuiteData.loaded())
+	player.rising = 1
+	var deaf := player.play("captain", SEED, 2)
+	player.heeds = true
+	var reign := player.play("captain", SEED, 2)
+	assert_eq(reign["error"], "")
+	assert_eq([deaf["heeds"], reign["heeds"], deaf["capital"]], [false, true, []])
+	assert_eq((reign["capital"] as Array).map(func(row: Array) -> String: return row[1]).count("guard"), 1, "one guard, and he keeps it")
+	assert_eq(JSON.stringify(player.play("captain", SEED, 2)), JSON.stringify(reign), "the same reign again")

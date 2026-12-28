@@ -34,6 +34,7 @@ class Stand:
 		yaw = p_yaw
 
 
+var away := false  ## a show before the battle rides him out in its own figure (Map3DRiteShow): he is not drawn here
 var _repo: DataRepository
 var _ctx: Map3DContext
 var _cam: Map3DCameraView  ## the view his scale follows (Map3DLayerUnits.cam)
@@ -105,6 +106,19 @@ static func front_of(points: PackedVector2Array, reaches: PackedFloat32Array, fa
 ## points' origin. `tails` is how far each figure reaches behind its place; the frame is front_of's.
 static func rear_of(points: PackedVector2Array, tails: PackedFloat32Array, face: Vector2) -> Vector2:
 	return front_of(points, tails, -face)
+
+
+## The place of a mounted figure `half_len` model metres long to its middle, drawn at `k`, behind the rear
+## rank of the battle block `piece` as its men are drawn, world XZ.
+static func behind(repo: DataRepository, piece: Map3DPiece, half_len: float, k: float) -> Vector2:
+	var face := MapCoords.facing_vector(piece.battle.lay_deg)
+	var points := PackedVector2Array()
+	var tails := PackedFloat32Array()
+	for group: Map3DPiece.Group in piece.battle.groups:
+		var figure := group.figure.build
+		points.append(Vector2(figure.node.global_position.x, figure.node.global_position.z))
+		tails.append(figure.bounds_model.end.z * figure.node.global_basis.get_scale().x)
+	return rear_of(points, tails, face) - face * lead_m(half_len, repo.bal("map3d_commander_rear_gap"), k)
 
 
 ## How far behind the rear rank his ground ends, world metres: `map3d_commander_rear_gap` of his own
@@ -237,7 +251,7 @@ func stand(delta := 0.0) -> void:
 		_from = null
 	# a battle block whose figures walk to their points: he comes in
 	# with them, at their gait — the gallop where his unit's arm gallops in, else the walk
-	visible = not battle or not _piece.battle.groups.is_empty()
+	visible = not away and (not battle or not _piece.battle.groups.is_empty())
 	_pace = _gait_m(_gallops and battle and not fight and _piece.battle.easing)
 	if not visible:
 		_drawn = false

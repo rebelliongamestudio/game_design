@@ -448,7 +448,7 @@ func test_later_substep_reinforcement_joins_after_round_and_fights_once_in_line(
 	# it walks to its cell battle_deploy_step_m a day, and fights on the day it stands in it
 	var fought := false
 	for day: int in 3:
-		var next := engine.resolve_day(state)
+		var next := Play.day(engine, state, true)
 		assert_eq(next.status, "complete")
 		var rounds: Array = next.journal.battles.filter(
 			func(event: Dictionary) -> bool: return int(event.get("battle_id", -1)) == battle_id and String(event.get("kind", "")) == "round")

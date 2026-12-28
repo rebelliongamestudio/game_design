@@ -201,10 +201,9 @@ func _offer_battle_event(state: GameState, id: int) -> Progress:
 	return offer
 
 
-## The battle's parley once its lines stand (BattleParley.offer): the king's choice blocks
-## the day; a challenge the commander settled, or the king's answered one, goes into the
-## day's battles once when it is news (BattleParley.is_news, as in its report), after what
-## the envoys said to an absent king's commander. The king's own talk with them went in as he
+## The battle's parley once its lines stand (BattleParley.offer): the player's choice blocks
+## the day; an answered challenge goes into the day's battles once when it is news
+## (BattleParley.is_news, as in its report). The talk with the envoys went in as it was
 ## answered (resolve_decision).
 func _offer_parley(state: GameState, id: int) -> Progress:
 	var offer := BattleParley.offer(data, state, id)
@@ -215,7 +214,6 @@ func _offer_parley(state: GameState, id: int) -> Progress:
 		var battle := Battle.by_id(state, id)
 		var token := battle.talk.rites.token
 		var today := DayResolution.edit_of(state)
-		today.journal.battles.append_array(offer.events)
 		if BattleParley.is_news(offer.duel) and not today.journal.has_battle_token(token):
 			var line := offer.duel.to_dict()
 			line.merge({"kind": "duel", "battle_id": id, "token": token, "crown_side": BattleParley.crown_side(state, battle),
@@ -272,7 +270,8 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 						BattleWayRound.look_ahead(data, state, code)
 					var unit: Regiment = table[code]
 					if unit.order == ArmySystem.ORDER_MARCH:
-						var column := DayColumn.of_unit(unit, ArmyMarch.day_walk_budget(data, state, code))
+						var column := DayColumn.of_unit(unit, ArmyMarch.day_walk_budget(data, state, code),
+							CampSystem.steps_to_come_down(data, unit, state.day_resolution.substep_count))
 						column.finish_today = column.day_budget_m >= int(ceil(MarchRoute.length_from(unit.at(),
 							ArmyRoute.path_of(unit))))
 						columns[code] = column
@@ -297,8 +296,8 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 		"FIXED_TACTICAL_SUBSTEPS":
 			return _resolve_battles(state, in_parts)
 		"SIEGES":
-			# the king in a town that is offered terms, or whose mine gives way, is asked first; once he has
-			# answered, the phase begins again
+			# a town of the crown's that is offered terms, or a mine of the crown's that gives way, is put to
+			# the player first; once he has answered, the phase begins again
 			var asked := SiegeTerms.question(data, state)
 			if asked.is_empty():
 				asked = SiegeMine.question(data, state)
@@ -320,12 +319,13 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			if state.day_resolution.protocol_version == 3:
 				KingSystem.step_day(data, state)
 			CampSystem.finish_day(data, state, state.absolute_day())
+			ArmyTraining.camp_day(data, state)
 			Sight.update(data, state)
 			TownMilitia.send_back(data, state)
 		"SUPPLY_AND_CONDUCT":
 			return __run_pieces([
 				func() -> void:
-					day_supply = SupplyLines.set_out_events(day_couriers)
+					day_supply = SupplyLines.delivered_events(day_couriers)
 					__supply = SupplyToday.new()
 					day_supply.append_array(SupplyLines.day_step(data, state, __supply)),
 				func() -> void:
@@ -421,6 +421,8 @@ func _resolve_battles(state: GameState, in_parts := false) -> Progress:
 				return fought
 			if in_parts and state.day_resolution.battle_index < state.day_resolution.battle_ids.size():
 				return Progress.new(Progress.RUNNING)
+		for camp in CampSystem.work_substep(data, state, state.day_resolution.substep_count):
+			MissiveLog.add(data, state, OrderLetters.no_camp(data, state, camp))
 		var over := state.day_resolution.over_battle_ids
 		if not over.is_empty():
 			state.battles = state.battles.filter(func(b: Battle) -> bool: return not b.id in over)
@@ -482,7 +484,9 @@ func __open_substep(state: GameState) -> void:
 			continue
 		var begun := Battle.by_id(state, int(event["battle_id"]))
 		if BattleStruggle.stops_the_clock(data, state, begun, SiegeStorm.crown_odds(data, state, begun)):
-			today.substep_battle_ids.append(int(event["battle_id"]))
+			today.substep_battle_ids.append(begun.id)
+		else:
+			Battle.edit_of(state, begun.id).conduct.quiet = true
 	today.battle_step = "contacted"
 
 
@@ -647,6 +651,7 @@ func _after_battles(state: GameState) -> void:
 	day_raid = RaidSystem.settle_day(data, state, day_battles)
 	# A line held another day, read after the stances have settled.
 	CampSystem.finish_day(data, state, state.absolute_day())
+	ArmyTraining.camp_day(data, state)
 	# the sieges' and the raids' mode changes (HostMind.set_mode's host_mode
 	# events) join the day's record of the hosts; their news is the battle letter's
 	day_ai.append_array(day_siege.filter(func(e: Dictionary) -> bool: return e.has("type")))
@@ -662,7 +667,7 @@ func _after_battles(state: GameState) -> void:
 	# The supply lines' day: the towns
 	# refill their garrisons, the wagons roll, before the host eats.
 	# a supply warrant a courier delivered today sets its wagons out: said first
-	day_supply = SupplyLines.set_out_events(day_couriers)
+	day_supply = SupplyLines.delivered_events(day_couriers)
 	__supply = SupplyToday.new()
 	day_supply.append_array(SupplyLines.day_step(data, state, __supply))
 	# The host eats a day of its month.

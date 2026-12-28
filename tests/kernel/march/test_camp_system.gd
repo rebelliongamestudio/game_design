@@ -1,312 +1,449 @@
 extends GutTest
+## A regiment's camp (CampSystem; GAME_RULES.md, "Camps"): the days of rest and what breaks them, how a
+## camp goes up and comes down, where none can stand, what it gives, and that a march waits for it.
+
 const SuiteData := preload("res://tests/suite_data.gd")
+const STEPS := 10
 
-func _state(phase := "camped") -> GameState:
-	var s := GameState.new()
-	s.regiments["u"] = Regiment.from_dict({"camp_state": {"phase": phase, "idle_days": 0, "build_progress": 0,
-		"pack_start_day": -1, "move_not_before_day": -1, "last_updated_day": -1, "site": {"x_m": 0, "y_m": 0}}})
-	return s
+var repo: DataRepository
+var s: GameState
+var code := ""
 
-func test_local_order_uses_one_full_day() -> void:
-	var s := _state()
-	CampSystem.request_departure(s, "u", 10, false)
-	assert_false(CampSystem.can_march(s, "u", 10))
-	assert_true(CampSystem.can_march(s, "u", 11))
 
-func test_late_order_packs_next_day() -> void:
-	var s := _state()
-	CampSystem.request_departure(s, "u", 10, true)
-	assert_false(CampSystem.can_march(s, "u", 11))
-	assert_true(CampSystem.can_march(s, "u", 12))
-
-func test_reissue_and_json_resume_keep_deadline() -> void:
-	var s := SuiteData.campaign(SuiteData.repo(), 3)
-	s.regiments["u"] = Regiment.from_dict({"camp_state": {"phase": "camped", "idle_days": 0, "build_progress": 1000,
-		"pack_start_day": -1, "move_not_before_day": -1, "last_updated_day": -1, "site": {"x_m": 0, "y_m": 0}}})
-	CampSystem.request_departure(s, "u", 10, true)
-	var deadline := int(s.regiments["u"].camp_state.move_not_before_day)
-	CampSystem.request_departure(s, "u", 11, true)
-	var restored := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
-	assert_eq(int(restored.regiments["u"].camp_state.move_not_before_day), deadline)
-	assert_true(CampSystem.can_march(restored, "u", deadline))
-
-func test_building_is_not_immediately_camped() -> void:
-	var s := _state("building")
-	CampSystem.request_departure(s, "u", 10, false)
-	assert_false(CampSystem.can_march(s, "u", 10))
-
-func test_no_camp_has_no_departure_delay() -> void:
-	var s := _state("none")
-	CampSystem.request_departure(s, "u", 10, true)
-	assert_true(CampSystem.can_march(s, "u", 10))
-
-func test_camp_progress_is_once_per_day_and_combat_pauses_it() -> void:
-	var repo: DataRepository = SuiteData.repo()
-	repo.balance["army_camp_idle_days"] = 2.0
-	repo.balance["army_camp_build_days"] = 2.0
-	var s := SuiteData.campaign(repo, 3)
-	s.regiments["u"] = Regiment.from_dict({"x_m": 1, "y_m": 1, "order": ArmySystem.ORDER_GARRISON})
-	CampSystem.finish_day(repo, s, 1)
-	assert_eq(s.regiments["u"].camp_state.idle_days, 1)
-	CampSystem.finish_day(repo, s, 1)
-	assert_eq(s.regiments["u"].camp_state.idle_days, 1, "same day is idempotent")
-	CampSystem.finish_day(repo, s, 2)
-	assert_eq(s.regiments["u"].camp_state.phase, CampSystem.BUILDING)
-	s.battles.append(Battle.from_dict({"id": 1, "att": ["u"], "def": ["foe"]}))
-	CampSystem.finish_day(repo, s, 3)
-	assert_eq(s.regiments["u"].camp_state.build_progress, 0, "combat does not clear or advance build")
-	s.battles.clear()
-	CampSystem.finish_day(repo, s, 4)
-	assert_eq(s.regiments["u"].camp_state.build_progress, 500)
-	CampSystem.finish_day(repo, s, 5)
-	assert_eq(s.regiments["u"].camp_state.phase, CampSystem.CAMPED)
-	assert_eq(CampSystem.defence_factor(repo, s, "u"), 1200)
-	CampSystem.request_departure(s, "u", 6, true)
-	s.battles.append(Battle.from_dict({"id": 2, "att": ["u"], "def": ["foe"]}))
-	CampSystem.finish_day(repo, s, 7)
-	assert_eq(s.regiments["u"].camp_state.pack_start_day, 7)
-	assert_eq(s.regiments["u"].camp_state.move_not_before_day, 8)
-
-func test_attack_preserves_pack_progress_and_reduced_defence() -> void:
-	var repo: DataRepository = SuiteData.repo()
-	var s := SuiteData.campaign(repo, 3)
-	s.regiments["u"] = Regiment.from_dict({"x_m": 10, "y_m": 20, "camp_state": {"phase": CampSystem.CAMPED,
-		"idle_days": 2, "build_progress": 1000, "pack_start_day": -1,
-		"move_not_before_day": -1, "last_updated_day": -1, "site": {"x_m": 10, "y_m": 20}}})
-	CampSystem.request_departure(s, "u", 10, true)
-	var start := int(s.regiments["u"].camp_state.pack_start_day)
-	var move_day := int(s.regiments["u"].camp_state.move_not_before_day)
-	s.battles.append(Battle.from_dict({"id": 1, "att": ["foe"], "def": ["u"]}))
-	CampSystem.finish_day(repo, s, 11)
-	assert_eq(s.regiments["u"].camp_state.phase, CampSystem.PACKING)
-	assert_eq(s.regiments["u"].camp_state.pack_start_day, start)
-	assert_eq(s.regiments["u"].camp_state.move_not_before_day, move_day)
-	assert_eq(CampSystem.defence_factor(repo, s, "u"), 1100)
-	assert_false(CampSystem.can_march(s, "u", 11))
-	assert_true(CampSystem.can_march(s, "u", 12))
-
-func test_camp_loss_reduction_only_changes_existing_transport_loss() -> void:
-	var repo: DataRepository = SuiteData.repo()
-	repo.balance["army_camp_supply_loss_reduction_permille"] = 100.0
-	var s := SuiteData.campaign(repo, 3)
-	s.regiments["u"] = Regiment.from_dict({"x_m": 10, "y_m": 20, "camp_state": {"phase": CampSystem.CAMPED,
-		"site": {"x_m": 10, "y_m": 20}}})
-	var reduced := CampSystem.reduced_supply_loss(repo, s, "u", 200)
-	assert_eq(reduced, 100)
-	assert_eq(90 + int(10 * (1000 - reduced) / 1000) - 10, 89)
-	assert_eq(CampSystem.reduced_supply_loss(repo, s, "missing", 200), 200)
-
-func test_player_and_foe_camp_states_advance_in_the_same_sorted_pass() -> void:
-	var repo: DataRepository = SuiteData.repo()
-	var s := GameState.new()
-	for code: String in ["u", "f"]:
-		var table: Dictionary = s.regiments if code == "u" else s.foes
-		table[code] = Regiment.from_dict({"x_m": 1, "y_m": 1, "order": ArmySystem.ORDER_GARRISON})
-	CampSystem.finish_day(repo, s, 1)
-	for code: String in ["u", "f"]:
-		var table: Dictionary = s.regiments if code == "u" else s.foes
-		assert_not_null(table[code].camp_state)
-		assert_eq(table[code].camp_state.idle_days, 1)
-
-func test_real_march_waits_at_camp_then_moves_after_deadline() -> void:
-	var repo: DataRepository = SuiteData.repo()
-	var s := SuiteData.campaign(repo, 3)
-	var code := ""
-	for c: String in s.regiments:
-		if not ArmyRoute.is_naval(repo, s, c):
-			code = c
-			break
-	assert_ne(code, "")
-	var e := Regiment.edit_of(s, code)
-	e.camp_state = _camp({"phase": CampSystem.CAMPED, "idle_days": 2, "build_progress": 1000,
-		"pack_start_day": -1, "move_not_before_day": -1, "last_updated_day": -1,
-		"site": {"x_m": int(e.x_m), "y_m": int(e.y_m)}})
-	var origin := Vector2i(int(e.x_m), int(e.y_m))
-	var dest := origin + Vector2i(3000, 0)
-	ArmyRoute.set_march_m(repo, s, code, dest)
-	ArmyMarch.march_day(repo, s)
-	e = s.regiments[code]
-	assert_eq(Vector2i(int(e.x_m), int(e.y_m)), origin)
-	s.day += 1
-	ArmyMarch.march_day(repo, s)
-	e = s.regiments[code]
-	assert_ne(Vector2i(int(e.x_m), int(e.y_m)), origin)
-
-func test_battle_keeps_due_departure_packing_and_saved() -> void:
-	var repo: DataRepository = SuiteData.repo()
-	var s := SuiteData.campaign(repo, 3)
-	var code := ""
-	for c: String in s.regiments:
-		if not ArmyRoute.is_naval(repo, s, c):
-			code = c
-			break
-	var e := Regiment.edit_of(s, code)
-	var origin := Vector2i(int(e.x_m), int(e.y_m))
-	e.camp_state = _camp({"phase": CampSystem.CAMPED, "idle_days": 2, "build_progress": 1000,
-		"pack_start_day": -1, "move_not_before_day": -1, "last_updated_day": -1,
-		"site": {"x_m": origin.x, "y_m": origin.y}})
-	ArmyRoute.set_march_m(repo, s, code, origin + Vector2i(3000, 0))
-	s.day += 1
-	s.battles.append(Battle.from_dict({"id": 1, "att": [code], "def": ["foe"]}))
-	ArmyMarch.march_day(repo, s)
-	e = s.regiments[code]
-	assert_eq(Vector2i(int(e.x_m), int(e.y_m)), origin)
-	assert_eq(e.camp_state.phase, CampSystem.PACKING)
-	assert_true(e.march.departure != null)
-
-func _march_fixture() -> Dictionary:
-	var repo: DataRepository = SuiteData.flat_ground(SuiteData.repo())
-	var s := SuiteData.campaign(repo, 3)
+func before_each() -> void:
+	repo = SuiteData.repo()
+	s = SuiteData.campaign(repo, 3)
 	s.foes.clear()
-	for arm in repo.arm_rules:
-		repo.arm_rules[arm].km_per_day = 1
-	for ground: String in repo.army_ground_speed:
-		repo.army_ground_speed[ground] = 1000
-	repo.balance["army_clearance_on"] = 0.0
-	var codes: Array = s.regiments.keys()
-	codes.sort()
-	var code := ""
-	for c: String in codes:
-		if not ArmyRoute.is_naval(repo, s, c):
-			code = c
+	s.ai_hosts.clear()
+	s.day = 1
+	for r: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), s):
+		if not r.is_naval and Regiment.militia_town_of(s, r.regiment_code) == "":
+			code = r.regiment_code
 			break
-	var e := Regiment.edit_of(s, code)
-	e.x_m = 1000000
-	e.y_m = 1000000
-	e.dest_x_m = 1000000
-	e.dest_y_m = 1000000
-	return {"repo": repo, "state": s, "code": code, "entry": e}
+	__put(code, __field())
 
-func test_march_preview_does_not_release_the_live_camp() -> void:
-	var f := _march_fixture()
-	var repo: DataRepository = f["repo"]
-	var s: GameState = f["state"]
-	var code := String(f["code"])
-	var e: Regiment = f["entry"]
-	var origin := Vector2i(int(e.x_m), int(e.y_m))
-	e.camp_state = _camp({"phase": CampSystem.CAMPED, "build_progress": 1000,
-		"pack_start_day": -1, "move_not_before_day": -1, "last_updated_day": -1,
-		"site": {"x_m": origin.x, "y_m": origin.y}})
-	ArmyRoute.set_march_m(repo, s, code, origin + Vector2i(3000, 0), [], true)
-	e = s.regiments[code]
-	s.day = int(e.camp_state.move_not_before_day)
-	var preview: Regiment = e.clone()
-	var ahead := ArmyMarch.march_ahead(repo, s, code, preview, MarchGround.of(repo, s)).at
-	assert_ne(ahead, origin, "the preview exercised departure movement")
-	e = s.regiments[code]
-	assert_eq(e.camp_state.phase, CampSystem.PACKING)
-	assert_true(e.march.departure != null, "forecasting never erases the saved order")
-	assert_eq(Vector2i(int(e.x_m), int(e.y_m)), origin)
 
-func test_stationary_camp_estimate_includes_two_late_packing_days() -> void:
-	var f := _march_fixture()
-	var repo: DataRepository = f["repo"]
-	var s: GameState = f["state"]
-	var code := String(f["code"])
-	var e: Regiment = f["entry"]
-	var origin := Vector2i(int(e.x_m), int(e.y_m))
-	var dest := origin + Vector2i(3000, 0)
-	e.camp_state = _camp({"phase": CampSystem.NONE, "build_progress": 0,
-		"pack_start_day": -1, "move_not_before_day": -1,
-		"site": {"x_m": origin.x, "y_m": origin.y}})
-	var walking_days := MarchForecast.march_days_between(repo, s, code,
-		MapCoords.metres_to_pack(repo, origin), MapCoords.metres_to_pack(repo, dest), s.absolute_day() + 2)
-	e = Regiment.edit_of(s, code)
-	e.camp_state.phase = CampSystem.CAMPED
-	var camp_days := MarchForecast.march_days_between(repo, s, code,
-		MapCoords.metres_to_pack(repo, origin), MapCoords.metres_to_pack(repo, dest))
-	assert_eq(camp_days, walking_days + 2)
+## A place in the open field that takes a camp, far from every town.
+func __field(steep := false, from_towns_m := 6000.0) -> Vector2i:
+	var centre := Units.at_m(repo, s, code)
+	for ring in range(2, 60):
+		for step in 24:
+			var at := centre + Vector2i((Vector2.from_angle(TAU * step / 24.0) * ring * 5000.0).round())
+			var px := MapCoords.metres_to_pack(repo, at)
+			if not MapEconomy.contains_land(repo, px) or __town_near(px, from_towns_m):
+				continue
+			if CampSystem.too_steep(repo, at) == steep:
+				return at
+	fail_test("no such place")
+	return centre
 
-func test_garrison_cancels_pending_departure_without_resetting_pack_deadline() -> void:
-	var f := _march_fixture()
-	var repo: DataRepository = f["repo"]
-	var s: GameState = f["state"]
-	var code := String(f["code"])
-	var e: Regiment = f["entry"]
-	var origin := Vector2i(int(e.x_m), int(e.y_m))
-	e.camp_state = _camp({"phase": CampSystem.CAMPED, "build_progress": 1000,
-		"pack_start_day": -1, "move_not_before_day": -1,
-		"site": {"x_m": origin.x, "y_m": origin.y}})
-	ArmyRoute.set_march_m(repo, s, code, origin + Vector2i(3000, 0), [], true)
-	e = s.regiments[code]
-	var deadline := int(e.camp_state.move_not_before_day)
-	ArmyRoute.set_garrison(repo, s, code)
-	e = s.regiments[code]
-	assert_false(e.march.departure != null)
-	assert_eq(int(e.camp_state.move_not_before_day), deadline)
-	s.day = deadline
-	ArmyMarch.march_day(repo, s)
-	e = s.regiments[code]
-	assert_eq(String(e.order), ArmySystem.ORDER_GARRISON)
-	assert_eq(Vector2i(int(e.x_m), int(e.y_m)), origin)
-	assert_eq(String(e.camp_state.phase), CampSystem.PACKING)
 
-func test_reaim_replaces_pending_destination_and_keeps_pack_deadline() -> void:
-	var f := _march_fixture()
-	var repo: DataRepository = f["repo"]
-	var s: GameState = f["state"]
-	var code := String(f["code"])
-	var e: Regiment = f["entry"]
-	var origin := Vector2i(int(e.x_m), int(e.y_m))
-	var old_dest := origin + Vector2i(3000, 0)
-	var new_dest := origin + Vector2i(0, 3000)
-	e.camp_state = _camp({"phase": CampSystem.CAMPED, "build_progress": 1000,
-		"pack_start_day": -1, "move_not_before_day": -1,
-		"site": {"x_m": origin.x, "y_m": origin.y}})
-	ArmyRoute.set_march_m(repo, s, code, old_dest, [], true)
-	e = s.regiments[code]
-	var deadline := int(e.camp_state.move_not_before_day)
-	e = Regiment.edit_of(s, code)
-	ArmyRoute.aim_entry(repo, e, new_dest)
-	e = s.regiments[code]
-	assert_eq(int(e.march.departure.dest_x_m), new_dest.x)
-	assert_eq(int(e.march.departure.dest_y_m), new_dest.y)
-	assert_eq(int(e.camp_state.move_not_before_day), deadline)
+func __town_near(px: Vector2, metres: float) -> bool:
+	var reach := maxf(metres / MapCoords.metres_per_pack_px(repo), 6.0)
+	return repo.burgs.values().any(func(b: Burg) -> bool: return b.at.distance_to(px) < reach)
 
-func test_clearance_halt_does_not_resume_the_departure_order() -> void:
-	var f := _march_fixture()
-	var repo: DataRepository = f["repo"]
-	var s: GameState = f["state"]
-	var code := String(f["code"])
-	var e: Regiment = f["entry"]
-	repo.balance["army_clearance_on"] = 1.0
-	for arm in repo.arm_rules:
-		repo.arm_rules[arm].km_per_day = 100
+
+func __put(unit: String, at: Vector2i) -> void:
+	var e := Regiment.edit_of(s, unit)
+	e.x_m = at.x
+	e.y_m = at.y
+	e.dest_x_m = at.x
+	e.dest_y_m = at.y
+	e.order = ArmySystem.ORDER_GARRISON
+	e.camp_town = ""
+	e.camp_state = null
+	for town: String in s.town_seat.keys():
+		if s.town_seat[town] == unit:
+			s.town_seat.erase(town)
+
+
+func __encamp(progress := CampSystem.WHOLE, phase := CampSystem.CAMPED) -> void:
+	var camp := Regiment.edit_of(s, code).camp_part()
+	camp.phase = phase
+	camp.build_progress = progress
+	camp.site = Regiment.Site.new(s.regiments[code].at())
+	camp.last_updated_day = s.absolute_day() - 1
+
+
+func __camp() -> Regiment.Camp:
+	return s.regiments[code].camp_state
+
+
+func __steps(n: int) -> Array[CampSystem.Unpitched]:
+	var out: Array[CampSystem.Unpitched] = []
+	for i in n:
+		out.append_array(CampSystem.work_substep(repo, s, STEPS))
+	return out
+
+
+## The camps' share of one whole day.
+func __day() -> void:
+	__steps(STEPS)
+	CampSystem.finish_day(repo, s, s.absolute_day())
+	ArmyTraining.camp_day(repo, s)
+	s.day += 1
+
+
+func __fight() -> void:
+	s.battles.append(Battle.from_dict({"id": 1, "att": ["foe"], "def": [code]}))
+
+
+func __foe_at(at: Vector2i) -> String:
 	var foe := String(ArmySystem.host_units(repo, s, repo.raid_hosts[0])[0])
 	s.foes[foe] = ArmySystem.starting_state(repo, Units.row(repo, foe))
-	for other: String in s.regiments:
-		if other != code:
-			Regiment.edit_of(s, other).x_m = -1000000
-			Regiment.edit_of(s, other).y_m = -1000000
-	var origin := Vector2i(1000000, 1000000)
-	e.x_m = origin.x
-	e.y_m = origin.y
-	var blocker := Regiment.edit_of(s, foe)
-	blocker.x_m = origin.x + 10000
-	blocker.y_m = origin.y
-	blocker.dest_x_m = origin.x + 10000
-	blocker.dest_y_m = origin.y
-	blocker.order = ArmySystem.ORDER_STANDBY
-	e.camp_state = _camp({"phase": CampSystem.CAMPED, "build_progress": 1000,
-		"pack_start_day": -1, "move_not_before_day": -1,
-		"site": {"x_m": origin.x, "y_m": origin.y}})
-	var destination := origin + Vector2i(30000, 0)
-	ArmyRoute.set_march_m(repo, s, code, destination)
-	e = s.regiments[code]
-	s.day = int(e.camp_state.move_not_before_day)
-	ArmyMarch.march_day(repo, s)
-	e = s.regiments[code]
-	assert_eq(String(e.order), ArmySystem.ORDER_GARRISON)
-	assert_ne(Vector2i(int(e.x_m), int(e.y_m)), origin)
-	assert_false(e.march.departure != null, "a clearance halt ends the deferred march intent")
+	__put_foe(foe, at)
+	return foe
+
+
+func __put_foe(foe: String, at: Vector2i) -> void:
+	var e := Regiment.edit_of(s, foe)
+	e.x_m = at.x
+	e.y_m = at.y
+	e.order = ArmySystem.ORDER_STANDBY
+
+
+# --- The days of rest -------------------------------------------------------------
+
+func test_seven_days_of_rest_and_half_a_day_of_work_make_a_camp() -> void:
+	assert_eq(int(repo.bal("army_camp_idle_days")), 7)
+	for i in 6:
+		__day()
+		assert_eq(__camp().phase, CampSystem.NONE)
+		assert_eq(__camp().idle_days, i + 1)
+	__day()
+	assert_eq(__camp().phase, CampSystem.BUILDING, "at the seventh day's end it begins")
+	__steps(4)
+	assert_eq(CampSystem.standing(s.regiments[code]), 800)
+	__steps(1)
+	assert_true(CampSystem.lives_in(s.regiments[code]), "half of the next day's steps")
+
+
+func test_a_day_is_counted_once() -> void:
+	CampSystem.finish_day(repo, s, s.absolute_day())
+	CampSystem.finish_day(repo, s, s.absolute_day())
+	assert_eq(__camp().idle_days, 1)
+
+
+func test_a_march_begins_the_count_anew() -> void:
+	for i in 3:
+		__day()
+	Regiment.edit_of(s, code).order = ArmySystem.ORDER_MARCH
+	__day()
+	assert_eq(__camp().idle_days, 0)
+	Regiment.edit_of(s, code).order = ArmySystem.ORDER_GARRISON
+	Regiment.edit_of(s, code).march.moved_day = s.absolute_day()
+	__day()
+	assert_eq(__camp().idle_days, 0, "nor is the day on which it halted a day of rest")
+	__day()
+	assert_eq(__camp().idle_days, 1)
+
+
+func test_a_battle_begins_the_count_anew_though_it_is_over_by_evening() -> void:
+	for i in 3:
+		__day()
+	__fight()
+	__steps(1)
+	s.battles.clear()
+	__steps(STEPS - 1)
+	CampSystem.finish_day(repo, s, s.absolute_day())
+	assert_eq(__camp().idle_days, 0)
+
+
+func test_an_order_carried_out_begins_the_count_anew() -> void:
+	for i in 3:
+		__day()
+	CourierArrivals.deliver_local(repo, s, code, CourierOrder.new("ARMY_GARRISON"))
+	assert_eq(__camp().idle_days, 0)
+	__day()
+	assert_eq(__camp().idle_days, 1, "the king's own order leaves the rest of the day")
+	CampSystem.stir(s, code, true)
+	__day()
+	assert_eq(__camp().idle_days, 0, "a courier's comes as the day ends")
+
+
+func test_an_enemy_in_sight_stops_the_count_and_leaves_a_camp_standing() -> void:
+	var here: Vector2i = s.regiments[code].at()
+	var sight := roundi(repo.bal("battle_sight_km") * 1000.0)
+	for i in 3:
+		__day()
+	var foe := __foe_at(here + Vector2i(sight - 100, 0))
+	__day()
+	assert_eq(__camp().idle_days, 0)
+	__put_foe(foe, here + Vector2i(sight + 100, 0))
+	__day()
+	assert_eq(__camp().idle_days, 1, "beyond that he disturbs nobody")
+	__encamp()
+	__put_foe(foe, here + Vector2i(sight - 100, 0))
+	__day()
+	assert_true(CampSystem.lives_in(s.regiments[code]))
+
+
+func test_the_enemys_regiments_keep_the_same_rule() -> void:
+	var foe := __foe_at(s.regiments[code].at() + Vector2i(roundi(repo.bal("battle_sight_km") * 1000.0) + 5000, 0))
+	__put_foe(foe, __field(false, repo.bal("army_spread_reach_m") * 1.5))
+	assert_false(CampSystem.is_quartered(repo, s, foe), "premise: no town near it")
+	s.regiments.clear()
+	for i in 7:
+		__day()
+	assert_eq(s.foes[foe].camp_state.phase, CampSystem.BUILDING)
+
+
+func test_a_besieger_goes_into_camp_after_two_days_with_the_garrison_in_sight() -> void:
+	assert_eq(int(repo.bal("army_camp_siege_idle_days")), 2)
+	var siege := Siege.new()
+	siege.units = [code]
+	siege.town = String(repo.burgs.keys()[0])
+	s.sieges["s1"] = siege
+	__foe_at(s.regiments[code].at() + Vector2i(500, 0))
+	__day()
+	CampSystem.stir(s, code, true)
+	assert_eq(__camp().idle_days, 1, "an order of the siege does not break its rest")
+	__day()
+	assert_eq(__camp().phase, CampSystem.BUILDING)
+
+
+# --- Where none can stand -----------------------------------------------------------
+
+func test_no_camp_on_steep_ground_by_itself_or_by_order() -> void:
+	__put(code, __field(true))
+	for i in 9:
+		__day()
+	assert_eq(__camp().phase, CampSystem.NONE)
+	assert_eq(Msg.key_of(CampOrders.pitch_refusal(repo, s, code)), "order.refused.camp_too_steep")
+
+
+func test_a_mountain_takes_no_camp_however_flat_the_grid_says_it_is() -> void:
+	var at := s.regiments[code].at()
+	assert_false(CampSystem.too_steep(repo, at))
+	repo.army_camp_blocked[ArmyTerrain.terrain_at(repo, MapCoords.metres_to_pack(repo, at))] = true
+	assert_true(CampSystem.too_steep(repo, at))
+
+
+func test_a_regiment_at_a_town_has_no_camp_and_loses_one_there() -> void:
+	var quartered := ""
+	for r: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), s):
+		if not r.is_naval and ArmyGround.garrison_town(repo, s, r.regiment_code) != "":
+			quartered = r.regiment_code
+			break
+	assert_ne(quartered, "", "premise")
+	code = quartered
+	for i in 9:
+		__day()
+	assert_eq(__camp().phase, CampSystem.NONE)
+	assert_eq(Msg.key_of(CampOrders.pitch_refusal(repo, s, code)), "order.refused.camp_at_town")
+	__encamp()
+	__day()
+	assert_eq(__camp().phase, CampSystem.NONE, "a town has taken it in")
+
+
+func test_a_camp_that_cannot_go_up_where_the_march_ended_is_told_once() -> void:
+	__put(code, __field(true))
+	CampSystem.pitch(s, code, false)
+	var failed := __steps(3)
+	assert_eq(failed.size(), 1)
+	assert_eq(failed[0].regiment, code)
+	assert_eq(Msg.key_of(failed[0].why), "order.refused.camp_too_steep")
+	assert_eq(__camp().phase, CampSystem.NONE)
+	var letter := OrderLetters.no_camp(repo, s, failed[0])
+	assert_eq(Msg.key_of(letter.title), "letter.title.no_camp")
+
+
+# --- Up and down ----------------------------------------------------------------------
+
+func test_what_stands_is_what_protects() -> void:
+	CampSystem.pitch(s, code, false)
+	assert_eq(CampSystem.defence_factor(repo, s, code), 1000)
+	__steps(2)
+	assert_eq(CampSystem.defence_factor(repo, s, code), 1080, "two fifths of 200")
+	__steps(3)
+	assert_eq(CampSystem.defence_factor(repo, s, code), 1200)
+	CampSystem.strike(s, code, false)
+	__steps(1)
+	assert_eq(CampSystem.defence_factor(repo, s, code), 1160)
+	Regiment.edit_of(s, code).x_m += 5000
+	assert_eq(CampSystem.defence_factor(repo, s, code), 1000, "away from it, nothing")
+
+
+func test_an_order_that_comes_as_the_day_ends_is_done_from_the_next() -> void:
+	CampSystem.pitch(s, code, true)
+	__steps(5)
+	assert_eq(CampSystem.standing(s.regiments[code]), 0)
 	s.day += 1
-	ArmyMarch.march_day(repo, s)
-	e = s.regiments[code]
-	assert_eq(String(e.order), ArmySystem.ORDER_GARRISON)
+	__steps(5)
+	assert_true(CampSystem.lives_in(s.regiments[code]))
 
 
-## A camp as a save holds it.
-func _camp(row: Dictionary) -> Regiment.Camp:
-	var camp := Regiment.Camp.new()
-	camp.read(row)
-	return camp
+func test_an_attack_stops_the_building_and_not_the_taking_down() -> void:
+	CampSystem.pitch(s, code, false)
+	__steps(2)
+	__fight()
+	__steps(3)
+	assert_eq(__camp().build_progress, 400, "nobody builds while he fights, and what stands stays")
+	s.battles.clear()
+	__steps(3)
+	assert_true(CampSystem.lives_in(s.regiments[code]))
+	CampSystem.strike(s, code, false)
+	__fight()
+	__steps(5)
+	assert_eq(__camp().phase, CampSystem.NONE)
+
+
+func test_nothing_is_left_of_a_camp_taken_down_and_the_rest_begins_anew() -> void:
+	__encamp()
+	CampSystem.strike(s, code, false)
+	assert_true(CampSystem.is_packing(s.regiments[code]))
+	__steps(5)
+	assert_eq(CampSystem.standing(s.regiments[code]), 0)
+	assert_eq(__camp().idle_days, 0)
+
+
+func test_a_camp_that_comes_down_can_be_put_up_again() -> void:
+	__encamp()
+	CampSystem.strike(s, code, false)
+	__steps(2)
+	assert_eq(__camp().build_progress, 600)
+	CampSystem.pitch(s, code, false)
+	__steps(2)
+	assert_true(CampSystem.lives_in(s.regiments[code]))
+
+
+func test_a_camp_of_which_nothing_stands_is_given_up_at_once() -> void:
+	CampSystem.pitch(s, code, false)
+	CampSystem.strike(s, code, false)
+	assert_eq(__camp().phase, CampSystem.NONE)
+	assert_true(CampSystem.can_march(s, code, s.absolute_day()))
+
+
+# --- The march --------------------------------------------------------------------------
+
+func test_a_march_waits_for_a_camp_that_was_told_to_come_down() -> void:
+	__encamp()
+	CampSystem.strike(s, code, false)
+	ArmyRoute.set_march_m(repo, s, code, s.regiments[code].at() + Vector2i(30000, 0))
+	var entry: Regiment = s.regiments[code]
+	assert_true(CampSystem.is_packing(entry))
+	assert_true(entry.march.departure != null)
+	assert_eq(CampSystem.steps_to_come_down(repo, entry, STEPS), 5)
+	assert_eq(CampSystem.marching_permille(repo, entry, s.absolute_day()), 500)
+	__steps(4)
+	assert_false(CampSystem.can_march(s, code, s.absolute_day()))
+	__steps(1)
+	assert_true(CampSystem.can_march(s, code, s.absolute_day()))
+	assert_null(s.regiments[code].march.departure)
+
+
+func test_a_new_destination_does_not_begin_the_work_anew() -> void:
+	__encamp()
+	CampSystem.strike(s, code, false)
+	var origin: Vector2i = s.regiments[code].at()
+	ArmyRoute.set_march_m(repo, s, code, origin + Vector2i(30000, 0))
+	__steps(3)
+	ArmyRoute.set_march_m(repo, s, code, origin + Vector2i(0, 30000))
+	assert_eq(__camp().build_progress, 400)
+
+
+func test_the_forecast_leaves_the_camp_alone() -> void:
+	__encamp()
+	assert_eq(CampSystem.forecast_departure(__camp()).phase, CampSystem.NONE, "a march would leave it behind")
+	assert_eq(__camp().phase, CampSystem.CAMPED)
+	CampSystem.strike(s, code, false)
+	assert_eq(CampSystem.forecast_departure(__camp()).phase, CampSystem.PACKING, "and wait for this one")
+
+
+func test_the_whole_day_takes_a_camp_down_and_walks_the_rest_of_the_day() -> void:
+	repo = SuiteData.flat_ground(SuiteData.no_clearance(repo))
+	var home: Vector2i = s.regiments[code].at()
+	var free := s.copy()
+	__encamp()
+	CampSystem.strike(s, code, false)
+	var engine := TickEngine.new(repo)
+	var walked: Array[int] = []
+	for state: GameState in [s, free]:
+		ArmyRoute.set_march_m(repo, state, code, home + Vector2i(200000, 0))
+		engine.resolve_day(state)
+		walked.append(roundi(Vector2(state.regiments[code].at() - home).length()))
+	assert_gt(walked[0], 0)
+	assert_almost_eq(float(walked[0]) / walked[1], 0.5, 0.06)
+	assert_eq(CampSystem.standing(s.regiments[code]), 0)
+
+
+func test_the_days_told_are_the_days_it_takes() -> void:
+	repo = SuiteData.flat_ground(SuiteData.no_clearance(repo))
+	SuiteData.summoned(repo, s)   # a house's men who do not serve would turn for home
+	for key: String in repo.weather_odds:
+		repo.weather_odds[key] = {"clear": 1}
+	var home: Vector2i = s.regiments[code].at()
+	var a_day := ArmyRoute.day_march_m(repo, s, code)
+	for tenths: int in [4, 14, 24]:   # the last tenths of the road fall in the half day the camp takes, or after it
+		__put(code, home)
+		__encamp()
+		CampSystem.strike(s, code, false)
+		@warning_ignore("integer_division")
+		var end := home + Vector2i(a_day * tenths / 10, 0)
+		var told := MarchForecast.march_days_between(repo, s, code, MapCoords.metres_to_pack(repo, home), MapCoords.metres_to_pack(repo, end))
+		ArmyRoute.set_march_m(repo, s, code, end)
+		var engine := TickEngine.new(repo)
+		var days := 0
+		while s.regiments[code].order == ArmySystem.ORDER_MARCH and days < 9:
+			engine.resolve_day(s)
+			days += 1
+		assert_eq(days, told, "%d tenths of a day's road" % tenths)
+
+
+# --- What it gives -----------------------------------------------------------------------
+
+func test_ten_full_days_in_a_camp_teach_a_point_up_to_the_most() -> void:
+	assert_eq(int(repo.bal("army_camp_training_days")), 10)
+	CampSystem.pitch(s, code, false)
+	var before: int = s.regiments[code].training
+	for i in 10:
+		__day()
+	assert_eq(s.regiments[code].training, before, "the day it goes up is no full day")
+	__day()
+	assert_eq(s.regiments[code].training, before + 1)
+	Regiment.edit_of(s, code).training = int(repo.bal("drill_training_most"))
+	for i in 10:
+		__day()
+	assert_eq(s.regiments[code].training, int(repo.bal("drill_training_most")))
+
+
+func test_a_company_that_came_with_more_keeps_it() -> void:
+	__encamp()
+	Regiment.edit_of(s, code).training = 55
+	for i in 11:
+		__day()
+	assert_eq(s.regiments[code].training, 55)
+
+
+func test_a_whole_camp_alone_loses_less_on_the_supply_road() -> void:
+	assert_eq(CampSystem.reduced_supply_loss(repo, s, code, 200), 200)
+	__encamp()
+	assert_eq(CampSystem.reduced_supply_loss(repo, s, code, 200), 100)
+	CampSystem.strike(s, code, false)
+	assert_eq(CampSystem.reduced_supply_loss(repo, s, code, 200), 200)
+	assert_eq(CampSystem.reduced_supply_loss(repo, s, "missing", 200), 200)
+
+
+# --- Saves --------------------------------------------------------------------------------
+
+func test_a_camp_half_up_goes_on_after_a_save() -> void:
+	CampSystem.pitch(s, code, false)
+	__steps(2)
+	s = GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	assert_eq(__camp().build_progress, 400)
+	__steps(3)
+	assert_true(CampSystem.lives_in(s.regiments[code]))
+
+
+func test_a_save_of_the_older_rule_loads() -> void:
+	__encamp()
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(s.to_dict()))
+	var row: Dictionary = saved["regiments"][code]
+	row["hold_days"] = 6
+	row["camp_state"].merge({"phase": "packing", "build_progress": 1000, "pack_start_day": 3, "move_not_before_day": 4}, true)
+	var loaded := GameState.from_dict(saved)
+	assert_true(CampSystem.is_packing(loaded.regiments[code]), "it goes on coming down")
+	var again: Dictionary = loaded.to_dict()["regiments"][code]
+	assert_false(again.has("hold_days"))
+	assert_false(again["camp_state"].has("pack_start_day"))
+	assert_false(again["camp_state"].has("move_not_before_day"))

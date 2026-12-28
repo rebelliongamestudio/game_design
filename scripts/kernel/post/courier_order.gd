@@ -2,7 +2,7 @@ class_name CourierOrder
 extends StateRecord
 ## What a courier carries, one of Courier.orders: an order for the unit or the place he rides to, a
 ## battle report for the king, or a letter. This class is the order that needs no more than its name
-## (ARMY_GARRISON, ARMY_SEAT, SPY_SEND); every other kind has a class of its own. A saved order
+## (ARMY_GARRISON, ARMY_SEAT, ARMY_CAMP, ARMY_CAMP_STRIKE, SPY_SEND); every other kind has a class of its own. A saved order
 ## becomes its own kind again in of_row.
 
 const ALWAYS: Array[String] = ["action_code"]
@@ -327,14 +327,14 @@ class Summons:
 		extra.erase("regiments")
 
 
-## KING_REPORT: a battle's letter to the king, from where it is fought, or a `letter` of no battle
-## (`battle_id` -1), whole.
+## KING_REPORT: a `letter` of no battle (`battle_id` -1), whole, or a battle's letter to the king from
+## where it is fought: those of an older save ride on, and none sets out now (BattleLetters).
 class Report:
 	extends CourierOrder
 	const OF: Array[String] = ["action_code", "battle_id", "report"]
 	const SOMETIMES: Array[String] = ["place", "letter"]
 	var battle_id := 0
-	var report := KingReport.new()   ## as BattleLetters writes it
+	var report := KingReport.new()   ## as BattleLetters wrote it
 	var place: Variant = ""   ## where the battle is, in words; "" in a report that set out before it was named
 	var letter: Missive = null
 

@@ -66,6 +66,9 @@ static func supply_dispatch(repo: DataRepository, state: GameState, events: Arra
 			"town_dry":
 				words["from"] = SupplyLines.fed_from_words(repo, "" if bool(e.get("realm", false)) else String(e.get("depot", "")))
 				text = Msg.make("letter.supply.town_dry", words)
+			"order_void":
+				words["town_from"] = String(e["from"])
+				text = Msg.make("letter.supply.order_void", words)
 			_:   # opened, restored, cancelled, order_lost
 				text = Msg.make("letter.supply." + String(e["type"]), words)
 		facts.append(Missive.Said.new("supply_%d" % i, fact, text))
@@ -349,7 +352,7 @@ static func king_report_payload(repo: DataRepository, state: GameState, events: 
 		if id < 0: continue
 		var over := BattleRecord.find(state, id)
 		if event.get("kind", "") == "end" and over != null:
-			payload.details = BattleReport.for_realm(repo, over, realm, KingSystem.attends_event(repo, state, event))
+			payload.details = BattleReport.for_realm(repo, over, realm)
 		if event.get("kind", "") == "raid_spoils":
 			var spoils := KingReport.Settlement.new()
 			spoils.battle_id = id

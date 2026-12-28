@@ -222,7 +222,7 @@ static func __story_view(repo: DataRepository, id: String) -> DecisionView.Event
 	return out
 
 
-## The terms a host offers the town the king is in, and what either answer brings; of terms that stood, that they
+## The terms a host offers a town of the crown's, and what either answer brings; of terms that stood, that they
 ## are off and why.
 static func __terms_view(repo: DataRepository, state: GameState, rec: Siege) -> DecisionView.Event:
 	var out := DecisionView.Event.new()
@@ -380,14 +380,12 @@ static func order_options(repo: DataRepository, state: GameState, battle: Battle
 		option.label = rule.named()
 		option.regiment = code
 		option.reserved_gold = BattleOrders.preview(repo, state, ActionValidators.battle_warrant(req, state)).reserved_gold
-		option.courier_gold = ActionValidators.fee_for(repo, state, code)
-		if option.courier_gold == 0 and option.reserved_gold == 0 and kind != "surrender":
+		if option.reserved_gold == 0 and kind != "surrender":
 			option.filing_gold = int(OrderCost.gold_of(repo, "BATTLE_ORDER"))
 		if kind == "inspire":
 			option.cooldown_days = maxi(0, battle.side(side).inspire_cooldown - state.absolute_day())
 		option.reason = actions.validate(req, state)
 		option.effects_text = effect_text(rule)
-		option.local = KingSystem.can_command(repo, state, code)
 		out.append(option)
 	return out
 
@@ -444,8 +442,7 @@ static func _task_row(repo: DataRepository, state: GameState, task: UnitTask) ->
 	return row
 
 ## The exact request and its validation using observable target condition:
-## the refusal, the filing gold, the courier fee (none when local or joining a
-## waiting courier) and whether it is delivered here. Task "cancel" cancels.
+## the refusal and the filing gold. It is delivered at once. Task "cancel" cancels.
 static func task_quote(repo: DataRepository, state: GameState, code: String, task: String,
 		target := "", formation := "") -> TaskView.Quote:
 	var quote := TaskView.Quote.new()
@@ -462,8 +459,7 @@ static func task_quote(repo: DataRepository, state: GameState, code: String, tas
 	quote.request = ActionRequest.make(action, params)
 	quote.reason = ActionSystem.new(repo).validate(ActionRequest.make(action, params), state, KnownStrength.local_unit(repo, state, target))
 	quote.filing_gold = int(OrderCost.gold_of(repo, action))
-	quote.courier_gold = ActionValidators.fee_for(repo, state, code)
-	quote.local = KingSystem.can_command(repo, state, code)
+	quote.local = true
 	return quote
 
 ## What a side action does, a message ("" for a kind with no words): each figure is a per cent of
@@ -473,7 +469,7 @@ static func effect_text(rule: BattleOrderRule) -> Variant:
 		"attack": return Msg.make("battle.effect.attack", {"attack_signed": __change_percent(rule.attack_permille), "defence_signed": __change_percent(rule.defence_permille),
 			"supply": rule.extra_supply_permille / 10})
 		"hold": return Msg.make("battle.effect.hold", {"defence_signed": __change_percent(rule.defence_permille), "morale": -__change_percent(rule.morale_decay_permille)})
-		"inspire": return Msg.make("battle.effect.inspire", {"morale": rule.morale_gain, "king": rule.king_morale_bonus, "slower": -__change_percent(rule.inspire_morale_decay_permille), "resist_days": rule.inspire_duration_days, "cooldown_days": rule.cooldown_days})
+		"inspire": return Msg.make("battle.effect.inspire", {"morale": rule.morale_gain, "slower": -__change_percent(rule.inspire_morale_decay_permille), "resist_days": rule.inspire_duration_days, "cooldown_days": rule.cooldown_days})
 		"retreat": return Msg.make("battle.effect.retreat")
 		"surrender": return Msg.make("battle.effect.surrender")
 	return ""

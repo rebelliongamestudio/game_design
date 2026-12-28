@@ -6,13 +6,12 @@ extends RefCounted
 ## A town hears of terms only once it has come to something: its walls are broken, or a good part of
 ## its food is gone and nobody comes to its help (an open town has no walls to lose: only hunger); of
 ## captivity only when it is nearly starving (data/battle/siege_terms.csv). Then it weighs them in points (`weigh`, balance.csv siege_terms_*),
-## with no dice: a town of the crown's by its commander, where its laws let him, or by the king
-## himself if he is in it. While an agreement stands nobody storms, batters or mends; the ways stay
+## with no dice. For a town of the crown's the player answers (`question`). While an agreement stands nobody storms, batters or mends; the ways stay
 ## shut. It is off when help that was not there on the day it agreed reaches the town, or when the gold does
 ## not come.
 
-## The kind of the day's question to a king in a town that is offered terms, and of its notice to him that
-## what he agreed to is off.
+## The kind of the day's question to the player when a town of the crown's is offered terms, and of its
+## notice to him that what he agreed to is off.
 const KIND := DayResolution.SIEGE_QUESTION
 const ACCEPT := "accept"
 const REFUSE := "refuse"
@@ -213,7 +212,7 @@ static func open_gates(repo: DataRepository, state: GameState, id: String) -> An
 	if offer.gold > 0:   # only the crown pays: a host offers none
 		WorldLedger.apply(repo, state, "metrics.treasury", -float(offer.gold),
 			Msg.make("world.reason.siege_terms", {"town": rec.town}), "siege_terms", true)
-	if king_answers(repo, state, rec):
+	if player_answers(repo, rec):
 		KingSystem.leave_town(repo, state, rec.town)
 	return Answer.new()
 
@@ -229,7 +228,7 @@ static func march_out(repo: DataRepository, state: GameState, code: String, plac
 		unit.morale = mini(unit.morale, left)
 
 
-# --- What a host offers, and the king in the town -----------------------------------
+# --- What a host offers, and the player's answer ------------------------------------
 
 ## A host that could storm the town of record `id` today offers terms first, if its doctrine has any
 ## (ai_doctrines.csv `terms_garrison`): once, and once more when the town has nothing left to eat. True when
@@ -244,34 +243,32 @@ static func host_offers(repo: DataRepository, state: GameState, id: String) -> b
 	return true
 
 
-## Whether the king is himself in the town of `rec`, one of his own: he answers for it.
-static func king_answers(repo: DataRepository, state: GameState, rec: Siege) -> bool:
-	return rec.defender == repo.resolve_realm("player_realm") and state.king_state.is_placed() \
-		and CampSlots.in_reach(repo, rec.town, KingSystem.position(state))
+## Whether the terms put to the town of `rec` are the player's to answer: it is one of the crown's.
+static func player_answers(repo: DataRepository, rec: Siege) -> bool:
+	return rec.defender == repo.resolve_realm("player_realm")
 
 
 ## The question the day waits on before its sieges are settled: the first town, in the order of its siege,
-## whose king is in it and has terms before him, or one of the king's whose agreement is off today, which he is
-## told once (`undone`; the day of its siege then ends it). A commander's agreement opens its gates the same
-## day, so one that still stood was the king's own word. {} for none.
+## of the crown's that has terms before it, or one whose agreement is off today, which he is told once
+## (`undone`; the day of its siege then ends it). {} for none.
 static func question(repo: DataRepository, state: GameState) -> Dictionary:
 	var ids := state.sieges.keys()
 	ids.sort()
 	for id: String in ids:
 		var rec: Siege = state.sieges[id]
-		if rec.terms == null:
+		if rec.terms == null or not player_answers(repo, rec):
 			continue
-		if rec.terms.waits() and king_answers(repo, state, rec):
+		if rec.terms.waits():
 			return {"token": "siege-terms:%s:%d" % [id, rec.terms.day], "kind": KIND, "siege": id,
 				"choices": [ACCEPT, REFUSE], "selected": ""}
 		var token := "siege-terms-off:%s:%d" % [id, state.absolute_day()]
-		if rec.terms.stands() and rec.defender == repo.resolve_realm("player_realm") \
+		if rec.terms.stands() \
 				and (state.day_resolution == null or not token in state.day_resolution.consumed_tokens) and not Msg.is_ok(undone(repo, state, rec)):
 			return {"token": token, "kind": KIND, "siege": id, "choices": [ON], "selected": ""}
 	return {}
 
 
-## The king's answer to `pending`.
+## The player's answer to `pending`.
 static func choose(repo: DataRepository, state: GameState, pending: Dictionary, choice: String) -> DecisionReply:
 	var rec: Siege = state.sieges.get(String(pending.get("siege", "")))
 	if rec == null or rec.terms == null or not (rec.terms.waits() or rec.terms.stands()):

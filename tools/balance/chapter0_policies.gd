@@ -141,8 +141,6 @@ func play_month() -> TickReport:
 func __answer(decision: Dictionary) -> void:
 	var token := String(decision["token"])
 	var choice := Play.unattended_choice(repo, state(), decision)
-	if choice == "":
-		choice = BattleEvents.commander_choice(repo, state(), BattleEvent.find(state(), token))
 	run(&"resolve_battle_decision", [token, choice])
 
 

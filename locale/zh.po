@@ -148,8 +148,17 @@ msgstr "正在挨饿"
 msgid "army.morale.well_fed"
 msgstr "粮饷充足"
 
+msgid "army.order.afield"
+msgstr "在野外停驻"
+
 msgid "army.order.camp"
-msgstr "野外扎营"
+msgstr "住在野外的兵营里"
+
+msgid "army.order.camp_down"
+msgstr "正在拆除兵营"
+
+msgid "army.order.camp_up"
+msgstr "正在扎营"
 
 msgid "army.order.camped"
 msgstr "城镇旁扎营"
@@ -602,7 +611,7 @@ msgid "battle.effect.hold"
 msgstr "防御 {defence_signed}%，士气下降减慢 {morale}%。坚守阵线，不追击。"
 
 msgid "battle.effect.inspire"
-msgstr "士气 +{morale}，国王在场再 +{king}。{resist_days_as_days}内士气下降减慢 {slower}%。{cooldown_days_as_days}内不能再次使用。"
+msgstr "士气 +{morale}。{resist_days_as_days}内士气下降减慢 {slower}%。{cooldown_days_as_days}内不能再次使用。"
 
 msgid "battle.effect.retreat"
 msgstr "全军沿道路离开战场，让出阵地，损失士气与存粮。拔营需要时间，敌人可能追击。"
@@ -926,7 +935,7 @@ msgid "battle.reason.militia_breaks"
 msgstr "民兵溃散回城"
 
 msgid "battle.reason.morale"
-msgstr "士气，以及国王是否在近旁"
+msgstr "士气"
 
 msgid "battle.reason.must_attack"
 msgstr "双方都不肯先动，进攻的一方只好上前"
@@ -953,7 +962,7 @@ msgid "battle.reason.resume_engagement"
 msgstr "重返先前的战斗"
 
 msgid "battle.reason.rite_banner"
-msgstr "国王在军前升起王旗。"
+msgstr "统兵之将以国王之名在军前升起王旗。"
 
 msgid "battle.reason.rite_banner_lost"
 msgstr "王旗之下，此战落败。"
@@ -962,16 +971,16 @@ msgid "battle.reason.rite_first_blow"
 msgstr "王军尚在跪祷，敌人占得先手。"
 
 msgid "battle.reason.rite_prayed"
-msgstr "战前，国王与将士一同跪下祈祷。"
+msgstr "战前，统兵之将以国王之名与将士一同跪下祈祷。"
 
 msgid "battle.reason.rite_raised"
-msgstr "国王在阵前将{character}册封为方旗骑士。"
+msgstr "{character}在阵前以国王之名受封为方旗骑士。"
 
 msgid "battle.reason.rite_slighted"
-msgstr "国王将{character}册封为方旗骑士，名望相当者却被略过。"
+msgstr "{character}受封为方旗骑士，名望相当者却被略过。"
 
 msgid "battle.reason.rite_struck"
-msgstr "传令官尚未归阵，国王便下令进攻。"
+msgstr "传令官尚未归阵，我军便已进攻。"
 
 msgid "battle.reason.side_action"
 msgstr "现行命令：{action_lower}"
@@ -1799,7 +1808,7 @@ msgid "card.order.granary"
 msgstr "修建粮仓 — 你自己的 {civil} 民用物资"
 
 msgid "card.order.granary_full"
-msgstr "在{manor}修建粮仓 — 用你自己的 {civil} 民用物资，工期 {days_as_days}。建成后那里的收成多 {pct}%，你自己的库里每月另进 {goods} 民用物资。"
+msgstr "在{manor}修建粮仓 — 用你自己的 {civil} 民用物资，工期 {days_as_days}。建成后那里的收成多 {pct}%，荒年也至少收到平年的 {share}%；你自己的库里每月另进 {goods} 民用物资。"
 
 msgid "card.order.hurry"
 msgstr "加急{building_upper} — {gold} 金"
@@ -3697,10 +3706,10 @@ msgid "council.template.event_c0_34t_away.any.0.text"
 msgstr "他点点头。他料到了，他说，不过总该问一声。桌子他自己折，凳子归仆人拿。走到半路，他又转过身来，你们俩都等着。其实没有别的事，草是湿的，他想叫你别在里面站太久。"
 
 msgid "council.template.event_c0_34t_half.any.0.text"
-msgstr "他坐了下来。有一阵子你们俩谁也想不出话说，都看着草地。然后他说，他要上午。你原以为他要的不止这些。文书就在折叠桌上写，头一份让风刮走了。当天晚上，你女儿听说了。她问，是哪一半。"
+msgstr "他坐了下来。有一阵子你们俩谁也想不出话说，都看着草地。然后他说，他要上午。你原以为他要的不止这些。文书就在折叠桌上写，头一份让风刮走了。你女儿后来听说了，问是哪一半。"
 
 msgid "council.template.event_c0_34t_home.any.0.text"
-msgstr "他要弄清楚自己没有听错。没有人问？没有人问。他掏出那个本子看了看，好像不知道现在还拿它做什么。然后他把桌子折起来。有一条腿卡住了，你扶着，他来推。到了晚上，两边都在拆帐篷，互相盯了一个月的人，在互相借木槌。你兄长回家去了。他没有再到朝里来，也没有人叫他别来。"
+msgstr "他要弄清楚自己没有听错。没有人问？没有人问。他掏出那个本子看了看，好像不知道现在还拿它做什么。然后他把桌子折起来。有一条腿卡住了，你扶着，他来推。到了晚上，两边都在拆帐篷，互相盯了这么些日子的人，在互相借木槌。你兄长回家去了。他没有再到朝里来，也没有人叫他别来。"
 
 msgid "council.template.event_c0_34v_block.any.0.text"
 msgstr "靴子怎么也穿不回去，外面下着雨，他到底还是穿着袜子出去的。{The_steward}拿着那张纸，上面记着他说勋爵们和他们手下人的那些话。他问她，是不是都写上了。没有花多少工夫。总得有人去告诉 Aymer，议会里的人低头看着自己的手，看了好一会儿，才定下来是谁。"
@@ -5320,6 +5329,12 @@ msgstr "进攻{foe}的命令"
 msgid "courier.order.battle_report"
 msgstr "战报"
 
+msgid "courier.order.camp"
+msgstr "扎营命令"
+
+msgid "courier.order.camp_strike"
+msgstr "拆除兵营的命令"
+
 msgid "courier.order.carry"
 msgid_plural "courier.order.carry"
 msgstr[0] "命令携带 {n} 天的补给"
@@ -5374,6 +5389,9 @@ msgstr "没有统领带队出发"
 
 msgid "courier.said.stale"
 msgstr "已有更新的命令：此令搁置"
+
+msgid "courier.said.supply_town_lost"
+msgstr "{town}已不归我们所有，仍由{town_from}照旧供给"
 
 msgid "courier.title.decree"
 msgstr "致{place}的法令"
@@ -5455,6 +5473,15 @@ msgstr "{character}因此更看重你。"
 
 msgid "court.lesson.up"
 msgstr "{field_lower}涨了{num}"
+
+msgid "data.action.army_camp.label"
+msgstr "让一个团扎营"
+
+msgid "data.action.army_camp_strike.label"
+msgstr "拆除一个团的兵营"
+
+msgid "data.action.army_drill.label"
+msgstr "在兵营中训练一个团"
 
 msgid "data.action.army_garrison.label"
 msgstr "命军团就地停驻"
@@ -6327,13 +6354,13 @@ msgid "data.book.grain_policy.title"
 msgstr "粮食政策"
 
 msgid "data.book.granary.lines"
-msgstr "出产 {output_signed}%|储备粮每月 {grain_signed}|王室每月能多卖的货：每类值 {sells} 金"
+msgstr "出产 {output_signed}%|荒年：至少收到平年的 {kept}%|你自己的存粮每月 {grain_signed}|王室每月能多卖的货：每类值 {sells} 金"
 
 msgid "data.book.granary.quote"
 msgstr "又闹老鼠。买猫两只，一只一便士。粮仓现有猫：一只。"
 
 msgid "data.book.granary.rule"
-msgstr "建在产粮食的庄园。它每月往王国的储备里送粮；有了地方存放，王室每月能卖掉的货也多一些。它救不了坏收成：到了荒年，地里还是长得少。"
+msgstr "建在产粮食的庄园。收进仓里的粮不会烂掉，所以荒年里那里的收成少损失一些。它每月往你自己的库里送粮；有了地方存放，王室每月能卖掉的货也多一些。"
 
 msgid "data.book.granary.title"
 msgstr "粮仓"
@@ -6495,7 +6522,7 @@ msgid "data.book.parley.quote"
 msgstr "给敌方使者的辛苦钱，四便士。他走后少了一只银杯。"
 
 msgid "data.book.parley.rule"
-msgstr "两边列好了阵，敌人可能先派一骑过来：要钱，要停战，叫你的人离开战场，或者什么条件也不给。你可以答应，可以回绝，也可以自己开一次价。谈成了，这一仗就不打了。他怎么答，看他觉得自己有几成胜算，也看他的兵饿不饿。你得在场才谈得成，你不在，你的指挥官什么都不能答应。"
+msgstr "两边列好了阵，敌人可能先派一骑过来：要钱，要停战，叫你的人离开战场，或者什么条件也不给。你可以答应，可以回绝，也可以自己开一次价。谈成了，这一仗就不打了。他怎么答，看他觉得自己有几成胜算，也看他的兵饿不饿。"
 
 msgid "data.book.parley.title"
 msgstr "战前谈判"
@@ -16428,10 +16455,10 @@ msgid "data.ledger_link.kin.verb_other"
 msgstr "是{other}的亲属"
 
 msgid "data.ledger_link.liege.verb"
-msgstr "宗主"
+msgstr "宣誓效忠"
 
 msgid "data.ledger_link.liege.verb_other"
-msgstr "是{other}的宗主"
+msgstr "效忠于{other}"
 
 msgid "data.ledger_link.marriage.verb"
 msgstr "配偶"
@@ -16464,10 +16491,10 @@ msgid "data.ledger_link.pays_dues.verb_other"
 msgstr "以{other}向王室缴税"
 
 msgid "data.ledger_link.puppet.verb"
-msgstr "傀儡"
+msgstr "在幕后操纵"
 
 msgid "data.ledger_link.puppet.verb_other"
-msgstr "是{other}的傀儡"
+msgstr "在幕后操纵{other}"
 
 msgid "data.ledger_link.rations.verb"
 msgstr "供养"
@@ -16789,6 +16816,12 @@ msgstr "每月"
 
 msgid "data.manor_section.works.label"
 msgstr "工程与价值"
+
+msgid "data.order_cost.army_camp.cost.0"
+msgstr "扎营的木桩和绳索"
+
+msgid "data.order_cost.army_camp_strike.cost.0"
+msgstr "装运兵营的车夫"
 
 msgid "data.order_cost.army_garrison.cost.0"
 msgstr "军需官安排营房"
@@ -20627,19 +20660,19 @@ msgid "letter.battle.raid_spoils"
 msgstr "{raider_realm}的败军把掠来的财物丢在了{place}的战场上：{spoils} 战略物资收入{player_realm}的储备。"
 
 msgid "letter.battle.rite_banner"
-msgstr "在{place}，两军交锋之前，王旗在国王身旁升起。"
+msgstr "在{place}，两军交锋之前，统兵之将以国王之名升起王旗。"
 
 msgid "letter.battle.rite_banner_lost"
 msgstr "{place}一战，王旗之下落败，举国都将听闻此事。"
 
 msgid "letter.battle.rite_pray"
-msgstr "在{place}，两军交锋之前，国王与将士一同跪下祈祷。"
+msgstr "在{place}，两军交锋之前，统兵之将以国王之名与将士一同跪下祈祷。"
 
 msgid "letter.battle.rite_raise"
-msgstr "在{place}，两军交锋之前，国王剪去{character}枪旗的燕尾，枪旗从此成为方旗。"
+msgstr "在{place}，两军交锋之前，{character}枪旗的燕尾以国王之名被剪去，枪旗从此成为方旗。"
 
 msgid "letter.battle.rite_strike"
-msgstr "在{place}，国王下令立即进攻，敌军措手不及。"
+msgstr "在{place}，我军奉国王之名立即进攻，敌军措手不及。"
 
 msgid "letter.battle.scout_doing_march"
 msgstr "正向{compass}行进"
@@ -20781,16 +20814,16 @@ msgid "letter.battle_spoils_at"
 msgstr "在{place}收缴战利品"
 
 msgid "letter.capital.help_coming"
-msgstr "援军就在附近，或者已在路上，守军也知道。他们不会那么容易开城。"
+msgstr "援军就在附近，或者已在路上。"
 
 msgid "letter.capital.help_none"
-msgstr "现在没有军团赶去。守军知道援军要来，就没那么容易开城。"
+msgstr "现在没有军团赶去。"
 
 msgid "letter.capital.help_none_no_terms"
 msgstr "现在没有军团赶去。"
 
 msgid "letter.capital.may_fall"
-msgstr "城几天之内就可能丢：被强攻打下，或者守军谈好条件开城。"
+msgstr "城几天之内就可能丢：被强攻打下，或者你答应敌人的条件。"
 
 msgid "letter.capital.may_fall_no_terms"
 msgstr "城几天之内就可能丢。你的军法不许守军交出城镇。"
@@ -21255,6 +21288,9 @@ msgstr "补给线已开通"
 msgid "letter.label.supply_order_lost"
 msgstr "命令遗失"
 
+msgid "letter.label.supply_order_void"
+msgstr "命令来迟"
+
 msgid "letter.label.supply_restored"
 msgstr "道路重新畅通"
 
@@ -21434,6 +21470,12 @@ msgstr "召{regiment}回{town}"
 
 msgid "letter.order.call_back_days"
 msgstr "召{regiment}回城（{days_as_days}）"
+
+msgid "letter.order.camp"
+msgstr "扎营"
+
+msgid "letter.order.camp_strike"
+msgstr "拆除兵营"
 
 msgid "letter.order.carry"
 msgstr "携带 {days_as_days}补给"
@@ -21767,6 +21809,9 @@ msgstr "{town}的大车已抵达{regiment}。"
 msgid "letter.supply.order_lost"
 msgstr "给{regiment}的补给命令始终没有送到{town}。"
 
+msgid "letter.supply.order_void"
+msgstr "由{town}供养{regiment}的命令来迟了：{town}已不归我们所有。它仍由{town_from}照旧供给。"
+
 msgid "letter.supply.restored"
 msgstr "{town}至{regiment}的道路重新畅通。"
 
@@ -21921,6 +21966,9 @@ msgstr "{lender}：借款将到期"
 
 msgid "letter.title.monthly"
 msgstr "总管的报告 — 第 {year} 年{Season}第 {month} 日"
+
+msgid "letter.title.no_camp"
+msgstr "未能扎营 — {regiment}"
 
 msgid "letter.title.plunder"
 msgstr "劫掠：{who}"
@@ -22925,11 +22973,35 @@ msgstr "傀儡"
 msgid "opinion.tie.type.rival"
 msgstr "对手"
 
+msgid "order.army.camp.hint"
+msgstr "这个团停下来，用半天扎好兵营。住在营里防守更强，路上损耗的补给更少，士兵也会慢慢长进。\n安稳待满一周的团会自己扎营。"
+
+msgid "order.army.camp.label"
+msgstr "扎营"
+
+msgid "order.army.camp_strike.hint"
+msgstr "要用半天，什么也不留给别人。如果直接行军离开，空营会留在原地。"
+
+msgid "order.army.camp_strike.label"
+msgstr "拆除兵营"
+
 msgid "order.army.drill.hint"
 msgstr "听您号令的每个团都操练，不只这一个；正在交战或被围在城里的除外。\n每团训练增加 {training}，最高到 {most}，打起仗来更强。动荡增加 {unrest}。"
 
 msgid "order.army.drill.label"
 msgstr "操练全军 · {gold}金，{goods} 战略物资"
+
+msgid "order.army.march_out.hint"
+msgstr "再点地图上的目的地。士兵立刻出发，空营原地留 {days} 天：谁停在那里谁就能住进去，敌人也一样。"
+
+msgid "order.army.march_out.label"
+msgstr "离营行军…"
+
+msgid "order.army.train.hint"
+msgstr "只有这个团立刻操练，训练增加 {training}，最高到 {most}，不会引起动荡。\n住在营里，每 {days} 天还会再长 1 点。"
+
+msgid "order.army.train.label"
+msgstr "在兵营中训练"
 
 msgid "order.company.dismiss"
 msgstr "遣走他们 — {gold} 金，结清到今天的军饷"
@@ -23069,6 +23141,21 @@ msgstr "你自己的民用物资不足以在{manor}建造{building}（需要 {ne
 msgid "order.refused.building_underway"
 msgstr "{manor}已在建造{building}"
 
+msgid "order.refused.camp_at_town"
+msgstr "{regiment}驻在城镇，不需要扎营"
+
+msgid "order.refused.camp_coming_down"
+msgstr "{regiment}已经在拆除兵营"
+
+msgid "order.refused.camp_in_battle"
+msgstr "{regiment}正在交战"
+
+msgid "order.refused.camp_stands"
+msgstr "{regiment}已经有兵营了"
+
+msgid "order.refused.camp_too_steep"
+msgstr "这里太陡，{regiment}无法扎营"
+
 msgid "order.refused.commander_cannot_enlist"
 msgstr "此人不能作为军事人员入伍。"
 
@@ -23126,6 +23213,12 @@ msgstr "请选择支持{character}、支持{character_to}，或两边都不支�
 msgid "order.refused.decree_reserved_rewards"
 msgstr "国库不能把预留的战场赏金用于这道法令"
 
+msgid "order.refused.drill_known"
+msgstr "{regiment}已经学会了操练能教的一切"
+
+msgid "order.refused.drill_no_camp"
+msgstr "{regiment}要住进扎好的兵营才能训练"
+
 msgid "order.refused.faction_asks_nothing"
 msgstr "{Faction}要的，你都已经给了"
 
@@ -23155,6 +23248,9 @@ msgstr "这支野战部队不归你指挥。"
 
 msgid "order.refused.fleet_inland"
 msgstr "{regiment}是舰队，不能派往内陆"
+
+msgid "order.refused.fleet_no_camp"
+msgstr "{regiment}在海上，不能扎营"
 
 msgid "order.refused.fleet_no_stance"
 msgstr "{regiment}是舰队：没有战斗姿态"
@@ -23332,6 +23428,9 @@ msgstr "{house}家族不肯出让{manor}：那会使它失去{province}，而它
 
 msgid "order.refused.march_rides"
 msgstr "给{regiment}的行军令已在途中，约{days_as_days}后送到。"
+
+msgid "order.refused.no_camp"
+msgstr "{regiment}没有兵营"
 
 msgid "order.refused.no_candidate"
 msgstr "眼下不能请这个人出任{seat_lower}"
@@ -23861,9 +23960,6 @@ msgstr "请指明任务要摧毁哪类目标。"
 msgid "order.refused.task_has_no_target"
 msgstr "部队任务没有单独的目标人物。"
 
-msgid "order.refused.task_no_fee"
-msgstr "文书院付不起此部队任务的费用"
-
 msgid "order.refused.task_no_task"
 msgstr "没有这项可更改的区域任务。"
 
@@ -24200,6 +24296,9 @@ msgstr "沿用现有补给点：不下新命令"
 msgid "order.supply.march_keep.label"
 msgstr "{town}（当前）"
 
+msgid "order.supply.march_no_town.label"
+msgstr "没有城镇能派大车跟随这次行军。最接近的是{why}"
+
 msgid "order.supply.march_none.hint"
 msgstr "军团不依靠任何城镇：只靠随身携带的补给"
 
@@ -24270,10 +24369,10 @@ msgid "order.tradeoff.granary_once"
 msgstr "粮仓落成时带来 {goods} 民用物资，只此一次，往后不再添。"
 
 msgid "order.tradeoff.granary_harvest"
-msgstr "可以建在{manor}，工期 {days_as_days}。建成后那里的收成多 {pct}%，你自己的库里每月另进 {goods} 民用物资。要是赶在今年秋收前建成，王室存粮还能多收 {harvest}。"
+msgstr "可以建在{manor}，工期 {days_as_days}。建成后那里的收成多 {pct}%，荒年也至少收到平年的 {share}%；你自己的库里每月另进 {goods} 民用物资。要是赶在今年秋收前建成，王室存粮还能多收 {harvest}。"
 
 msgid "order.tradeoff.granary_works"
-msgstr "可以建在{manor}，工期 {days_as_days}。建成后那里的收成多 {pct}%，你自己的库里每月另进 {goods} 民用物资。"
+msgstr "可以建在{manor}，工期 {days_as_days}。建成后那里的收成多 {pct}%，荒年也至少收到平年的 {share}%；你自己的库里每月另进 {goods} 民用物资。"
 
 msgid "order.tradeoff.harsh_justice"
 msgstr "以恐惧换秩序；代价是民心。"
@@ -24384,11 +24483,23 @@ msgstr "王家粮仓储备完毕"
 msgid "outcome.build.road"
 msgstr "{province}的道路：王室在当地的庄园每月多收 {gold} 金"
 
+msgid "outcome.camp.drill"
+msgstr "在兵营中训练"
+
+msgid "outcome.camp.drilled"
+msgstr "{regiment}在兵营中训练：训练度现为 {training}"
+
 msgid "outcome.carry.area_recall"
 msgstr "携区域任务的召回令"
 
 msgid "outcome.carry.area_task"
 msgstr "携区域任务：{kind_lower}"
+
+msgid "outcome.carry.camp"
+msgstr "携扎营命令"
+
+msgid "outcome.carry.camp_strike"
+msgstr "携拆除兵营的命令"
 
 msgid "outcome.carry.carry_days"
 msgid_plural "outcome.carry.carry_days"
@@ -24502,7 +24613,7 @@ msgid "outcome.courier.fee_to"
 msgstr "一名信使{what}"
 
 msgid "outcome.courier.king_direct"
-msgstr "国王当面向{regiment}下令：{what}"
+msgstr "命令当即送达{regiment}：{what}"
 
 msgid "outcome.courier.rides"
 msgid_plural "outcome.courier.rides"
@@ -25038,7 +25149,7 @@ msgid "siege.terms.ask.accept"
 msgstr "打开城门"
 
 msgid "siege.terms.ask.accept_brings"
-msgstr "敌军取得{town}。守军撤往我方最近的城镇，你也平安离开。"
+msgstr "敌军取得{town}。守军撤往我方最近的城镇。"
 
 msgid "siege.terms.ask.armed"
 msgstr "守军可以带着武器离城。"
@@ -25056,10 +25167,10 @@ msgid "siege.terms.ask.refuse_brings"
 msgstr "敌军随时可能强攻{town}：敌方实力 {attack}，我方 {defend}。"
 
 msgid "siege.terms.ask.scene"
-msgstr "{raider_realm}的大军派使者来到{town}城门前，要求交出此城。{leaves}{walls}{food}你本人就在城中，由你来答复。"
+msgstr "{raider_realm}的大军派使者来到{town}城门前，要求交出此城。{leaves}{walls}{food}城中守将请你答复。"
 
 msgid "siege.terms.ask.scene_rebels"
-msgstr "叛军派使者来到{town}城门前，要求交出此城。{leaves}{walls}{food}你本人就在城中，由你来答复。"
+msgstr "叛军派使者来到{town}城门前，要求交出此城。{leaves}{walls}{food}城中守将请你答复。"
 
 msgid "siege.terms.ask.starving"
 msgstr "城里已经断粮。"
@@ -25237,9 +25348,6 @@ msgid "ui.battle.cooldown"
 msgid_plural "ui.battle.cooldown"
 msgstr[0] "{n} 天后可再次使用。"
 
-msgid "ui.battle.cost_courier"
-msgstr "信使费 {gold} 金"
-
 msgid "ui.battle.cost_reward"
 msgstr "赏金 {gold} 金"
 
@@ -25263,9 +25371,6 @@ msgstr "士兵立即照办。"
 
 msgid "ui.battle.field_at"
 msgstr "{place}之战"
-
-msgid "ui.battle.on_arrival"
-msgstr "信使抵达时生效。"
 
 msgid "ui.battle.order_failed"
 msgstr "{order}：{status_lower}。{why}"
@@ -25327,10 +25432,10 @@ msgid "ui.battle.parley.refuse"
 msgstr "拒绝挑战"
 
 msgid "ui.battle.parley.rite_asked"
-msgstr "将士们都在看着你。两军交锋之前，你可以为他们做一件事。"
+msgstr "将士们等着国王的一句话。两军交锋之前，可以以你的名义为他们做一件事。"
 
 msgid "ui.battle.parley.rite_whom"
-msgstr "你要将谁的枪旗裁成方旗？"
+msgstr "以你的名义，将谁的枪旗裁成方旗？"
 
 msgid "ui.battle.parley.title"
 msgstr "两军对阵于{place}"
@@ -25339,7 +25444,7 @@ msgid "ui.battle.parley.title_envoys"
 msgstr "双方使节会于{place}"
 
 msgid "ui.battle.parley.title_rite"
-msgstr "国王立于{place}阵前"
+msgstr "{place}：国王阵前之举"
 
 msgid "ui.battle.parley.uncalled"
 msgstr "两军已列阵，尚无人出阵。你可派一名勇士出阵，向对方叫阵。"
@@ -25712,7 +25817,7 @@ msgid "ui.map.army.halt_pencilled"
 msgstr "已记下{regiment}的停止令。"
 
 msgid "ui.map.army.king_direct_to"
-msgstr "国王当面向{who}下令：{what}"
+msgstr "命令当即送达{who}：{what}"
 
 msgid "ui.map.army.march_given_up"
 msgstr "已放弃此次行军。"
@@ -25941,6 +26046,9 @@ msgid "ui.map.supply_line"
 msgid_plural "ui.map.supply_line"
 msgstr[0] "{n} 天 · {units} 补给"
 
+msgid "ui.map.way_towns"
+msgstr "沿途由{who}补给"
+
 msgid "ui.map.yield.church"
 msgstr "教会每月 {value_tenths}"
 
@@ -25958,6 +26066,9 @@ msgstr "每月耗用 {units} {good}"
 
 msgid "ui.map.yield.gold"
 msgstr "每月 {gold_signed} 金"
+
+msgid "ui.map.yield.lean"
+msgstr "荒年收成至少有平年的 {share}%"
 
 msgid "ui.map.yield.line"
 msgstr "{name} — {items}"
@@ -26768,6 +26879,12 @@ msgstr "开战之后，战术不能再改。"
 msgid "ui.scene.panels.battle_tactics_panel.window.body.foot.tobattle.text"
 msgstr "开战"
 
+msgid "ui.scene.panels.battle_tactics_panel.window.body.leave.text"
+msgstr "余下的交给统兵之将"
+
+msgid "ui.scene.panels.battle_tactics_panel.window.body.leave.tooltip_text"
+msgstr "战术就按现在选的来。这一仗后面的事由他决定，战报写成信送来。"
+
 msgid "ui.scene.panels.character_dossier.audiencelayer.audiencecenter.audiencewindow.audiencecol.audiencebody.portraitside.dossierhead.opinionrow.opinioncaption.text"
 msgstr "好感"
 
@@ -26944,6 +27061,9 @@ msgstr "由哪座城镇的大车跟随行军 — 也可点击地图上亮起的�
 
 msgid "ui.scene.panels.march_confirm_panel.body.title.text"
 msgstr "行军至 Hallow Ford"
+
+msgid "ui.scene.panels.march_confirm_panel.body.waytowns.text"
+msgstr "沿途由 Walborough、Castleton 和 Redckingin 补给"
 
 msgid "ui.scene.panels.military_panel.head.close.tooltip_text"
 msgstr "关闭"
@@ -27873,7 +27993,7 @@ msgid "ui.war.folio.cost_filing"
 msgstr "文书费 {gold} 金"
 
 msgid "ui.war.folio.delivered_here"
-msgstr "。当场送达：国王在近处指挥。"
+msgstr "。即刻生效。"
 
 msgid "ui.war.folio.front"
 msgstr "正面 ▲"

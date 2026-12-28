@@ -9,7 +9,7 @@ class Offer:
 	var event: BattleEvent = null
 
 
-## The king's or a commander's choice; `receipt` says what it did.
+## The choice, the player's or a commander's; `receipt` says what it did.
 class Reply:
 	extends DecisionReply
 
@@ -29,10 +29,8 @@ static func offer(repo: DataRepository, state: GameState, battle_id: int) -> Off
 	var event := _offer_record(repo, state, battle_id)
 	if event == null:
 		return Offer.new(Progress.NONE)
-	if event.selected == "" and event.authority == "commander":
-		var choice := commander_choice(repo, state, event)
-		var result := choose(repo, state, event.token, choice)
-		if result.status != DecisionReply.ACCEPTED:
+	if event.selected == "" and __is_left(state, battle_id):
+		if not choose(repo, state, event.token, commander_choice(repo, state, event)).is_ok():
 			return Offer.new(Progress.NONE)
 		event = BattleEvent.find(state, event.token)
 	if event.selected == "":
@@ -47,7 +45,7 @@ static func _offer_record(repo: DataRepository, state: GameState, battle_id: int
 	var battle := Battle.edit_of(state, battle_id)
 	if battle == null:
 		return null
-	# A local unresolved offer survives a new day and the king's departure.
+	# An unresolved offer survives a new day.
 	for saved in state.battle_events:
 		if saved.battle_id == battle_id and saved.event_id != "" and saved.selected == "":
 			return saved
@@ -115,7 +113,6 @@ static func _offer_record(repo: DataRepository, state: GameState, battle_id: int
 	record.known_context = BattleEvent.Known.new()
 	record.known_context.morale = state.regiments[record.unit].morale
 	StateRecord.load_table(StateRecord.save_table(state.sightings), record.known_context.observations)
-	record.authority = "king" if KingSystem.present(repo, state, battle_id) else "commander"
 	record.commander_id = UnitRoster.commander_of(state, record.unit)
 	for option in choices_for(repo, state, record):
 		if option.legal:
@@ -255,16 +252,8 @@ static func choose(repo: DataRepository, state: GameState, token: String, choice
 		battle.happenings.event_modifiers.append(modifier)
 	_apply_special(repo, state, battle, event, row, effects)
 	event.selected = choice
-	if event.authority == "king":
-		event.reason = reason
-	else:
-		var chose := {"choice": row.named(), "reason": reason}
-		if event.commander_id == "":
-			event.reason = Msg.make("battle.reason.unit_chose", chose)
-		else:
-			chose["character"] = event.commander_id
-			event.reason = Msg.make("battle.reason.commander_chose", chose)
-	event.received_day = state.absolute_day() if event.authority == "king" else -1
+	event.reason = __told_reason(event, row, reason) if __is_left(state, event.battle_id) else reason
+	event.received_day = state.absolute_day()
 	var receipt := BattleEvent.Receipt.new()
 	receipt.choice = choice
 	receipt.reason = event.reason
@@ -274,6 +263,21 @@ static func choose(repo: DataRepository, state: GameState, token: String, choice
 	var reply := Reply.new()
 	reply.receipt = receipt.clone() as BattleEvent.Receipt
 	return reply
+
+
+## Whether the player left the battle to its commander; not once it is gone, when an event may still wait.
+static func __is_left(state: GameState, battle_id: int) -> bool:
+	var battle := Battle.by_id(state, battle_id)
+	return battle != null and battle.conduct.left_to_commander
+
+
+## Why a battle left to its commander went on so: who gave the order, and his reason.
+static func __told_reason(event: BattleEvent, row: BattleChoice, reason: Variant) -> Dictionary:
+	var chose := {"choice": row.named(), "reason": reason}
+	if event.commander_id == "":
+		return Msg.make("battle.reason.unit_chose", chose)
+	chose["character"] = event.commander_id
+	return Msg.make("battle.reason.commander_chose", chose)
 
 
 static func __moved(unit: String, metric: String, delta: int, why: Variant) -> BattleEvent.Deed:
@@ -294,7 +298,8 @@ static func weight_of(row: BattleChoice, character: Character, unit_morale: int)
 	return weight
 
 
-## Scores use the affected unit's real commander and own observable conditions only.
+## What the affected unit's commander does in a battle left to him, and what an unattended run answers for
+## the player (DevOrders.unattended_choice): the scores use him and his own observable conditions only.
 static func commander_choice(repo: DataRepository, state: GameState, event: BattleEvent) -> String:
 	var character: Character = state.characters.get(UnitRoster.commander_of(state, event.unit)) as Character
 	var best := ""
@@ -443,7 +448,6 @@ static func _apply_special(repo: DataRepository, state: GameState, battle: Battl
 			food.destroyed = taken if row.effect == "destroy" else 0
 			effects.append(food)
 		"escort", "wait":
-			CampSystem.request_departure(state, unit, state.absolute_day() + row.duration_days, true)
 			var march_after := state.absolute_day() + row.duration_days + 1
 			Regiment.edit_of(state, unit).event_march_after = march_after
 			var waits := BattleEvent.Deed.new(unit, reason)

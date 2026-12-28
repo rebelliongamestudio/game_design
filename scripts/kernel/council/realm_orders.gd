@@ -48,7 +48,7 @@ static func granary(repo: DataRepository, state: GameState, province := "") -> O
 		return OrderOffer.make("MANOR_BUILD", {"building": GRANARY, "province": province}, short)
 	var offer := OrderOffer.make("MANOR_BUILD", {"building": GRANARY, "manor": MapManors.code_of(repo, site)},
 		Msg.make("card.order.granary_full", {"manor": site, "civil": rule.civil_cost, "days": rule.build_days,
-			"pct": roundi(rule.yields.output * 100.0), "goods": int(rule.yields.grain)}))
+			"pct": roundi(rule.yields.output * 100.0), "share": roundi(rule.yields.lean / 10.0), "goods": int(rule.yields.grain)}))
 	offer.short = short
 	return offer
 

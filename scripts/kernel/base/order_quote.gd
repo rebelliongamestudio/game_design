@@ -8,5 +8,5 @@ var reason: Variant = Msg.ok()
 ## The courier's fee, 0 for none.
 var courier_gold := 0
 var filing_gold := 0
-## Given where the king stands, with no courier.
+## Delivered at once, with no courier.
 var local := false

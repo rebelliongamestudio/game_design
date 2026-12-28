@@ -65,7 +65,7 @@ static func __today_of(state: GameState, code: String) -> Regiment:
 static func way_of(state: GameState, code: String) -> Vector2:
 	var entry := __today_of(state, code)
 	if entry == null or entry.order != ArmySystem.ORDER_MARCH \
-			or not CampSystem.can_march_entry(entry, state.absolute_day()):
+			or not CampSystem.can_march(state, code, state.absolute_day()):
 		return Vector2.ZERO
 	for point: Vector2i in ArmyRoute.path_of(entry):
 		if point != entry.at():

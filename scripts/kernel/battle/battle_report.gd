@@ -184,6 +184,7 @@ static func snapshot(repo: DataRepository, state: GameState, battle_id: int) -> 
 		if battle.side(side).formation != null:
 			record.formations[side] = battle.side(side).formation.clone() as Battle.Formation
 	record.hint = battle.conduct.hint.clone() as Battle.Hint if battle.conduct.hint != null else null
+	record.quiet = battle.conduct.quiet or battle.conduct.left_to_commander
 	for unit in record.participants:
 		var stores := BattleRecord.Stores.new()
 		stores.unit_code = unit.code
@@ -254,9 +255,8 @@ static func note(battle: Battle, events: Array) -> void:
 		if int(event.get("battle_id", -1)) == battle.id and not event in battle.book.report_events:
 			battle.book.report_events.append(event.duplicate(true))
 
-## Only this filtered copy may leave kernel truth in a report courier; null for a realm that did not
-## fight. `king_there`: `realm`'s king saw the field himself.
-static func for_realm(repo: DataRepository, record: BattleRecord, realm: String, king_there := false) -> KingReport.Told:
+## Only this filtered copy may leave kernel truth in a report; null for a realm that did not fight.
+static func for_realm(repo: DataRepository, record: BattleRecord, realm: String) -> KingReport.Told:
 	var out := KingReport.Told.new()
 	var side := ""
 	var own_codes: Array[String] = []
@@ -273,6 +273,7 @@ static func for_realm(repo: DataRepository, record: BattleRecord, realm: String,
 	out.end_day = record.end_day
 	out.duration_days = record.duration_days
 	out.rounds = record.rounds
+	out.quiet = record.quiet
 	out.place = record.place.duplicate(true) if record.place is Dictionary else record.place
 	__tell_outcome(repo, record.outcome, side, other, out.outcome)
 	out.personnel.own.read(record.personnel.side(side).to_dict())
@@ -292,7 +293,7 @@ static func for_realm(repo: DataRepository, record: BattleRecord, realm: String,
 	for row: Dictionary in record.events:
 		if row.has("event_id") and row.get("side", "") == side:
 			out.events.append(__choice(repo, row))
-	__tactics_seen(record, side, other, king_there, out)
+	__tactics_seen(record, side, other, out)
 	for captive in record.prisoners:
 		if captive.holder_code in own_codes or captive.origin_realm == realm:
 			out.prisoners.append(captive.clone() as BattleRecord.Captive)
@@ -336,18 +337,15 @@ static func __choice(repo: DataRepository, row: Dictionary) -> KingReport.Choice
 
 
 ## What `side` saw of the foe's tactics, nothing when no round was fought: each once, and the
-## commander's word beside the truth. A king on the field saw every unit; without him, only those
-## his men met (KnownStrength.met_in_record) are told of.
-static func __tactics_seen(record: BattleRecord, side: String, other: String, king_there: bool,
-		out: KingReport.Told) -> void:
+## commander's word beside the truth.
+static func __tactics_seen(record: BattleRecord, side: String, other: String, out: KingReport.Told) -> void:
 	if record.rounds == 0:
 		return
-	var met := KnownStrength.met_in_record(record, other)
 	var used := {}
 	var names := {}
 	for unit in record.participants:
 		if unit.side == other:
-			if unit.tactic != "" and (king_there or met.has(unit.code)):
+			if unit.tactic != "":
 				used[unit.code] = unit.tactic
 		else:
 			names[unit.commander_id] = unit.commander

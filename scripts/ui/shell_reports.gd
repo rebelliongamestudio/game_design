@@ -1,8 +1,8 @@
 class_name ShellReports
 extends RefCounted
 ## The letters waiting to open: those that open themselves (MissiveBoard.opens_itself) and the end of a battle
-## the king attended stop the clock and open, one at a time in id order, the first in the
-## shell's report dialog, the last as the battle's result; every other letter
+## that was fought, but for a quiet one (BattleRecord.quiet), stop the clock and open, one at a time in id
+## order, the first in the shell's report dialog, the last as the battle's result; every other letter
 ## flies an envelope to the MISSIVE tab. GameShell
 ## makes one (`reports`) and reaches its dialog, tab and news bar through `host`.
 
@@ -27,14 +27,14 @@ func __one_stands() -> bool:
 	return host.report_popup().visible or host.battles.result_of_the_day_stands()
 
 
-## The battle whose end letter `m` tells first-hand, the king having been there; -1 for any other
-## letter. A courier's report of a battle is a letter like the rest: its result opens from it. So is
-## the letter of a field left on the envoys' terms: nobody fought, and the parley window told the king.
-static func __attended_end(m: Missive) -> int:
+## The battle whose end letter `m` tells and which opens by itself; -1 for any other letter. The letter of a
+## quiet battle, or of a field left on the envoys' terms, is a letter like the rest, and so is a report that a
+## rider of an older save brings: its result opens from it.
+static func __fought_end(m: Missive) -> int:
 	if m.kind != "battle" or m.battle == null:
 		return -1
 	var details := m.battle.details
-	if details == null or details.outcome.why in BattleEnvoys.ENDS.values():
+	if details == null or details.quiet or details.outcome.why in BattleEnvoys.ENDS.values():
 		return -1
 	return m.battle.battle_id
 
@@ -44,7 +44,7 @@ func __tab_rect() -> Rect2:
 	return host.bottom_bar().button("MISSIVE").get_global_rect()
 
 
-## New letters from a day's step: one that opens itself (MissiveBoard) or an attended battle's end stops
+## New letters from a day's step: one that opens itself (MissiveBoard) or a fought battle's end stops
 ## the clock and opens (one at a time, in id order); a receipt or a
 ## monthly report flies a small envelope from the news bar and interrupts
 ## nothing. Nothing here ever restarts the clock.
@@ -57,7 +57,7 @@ func on_new_missives(ids: Array) -> void:
 			host.session.publish_news(m.facts[0].told())
 		elif RealmLetters.tells_the_wars_end(m):
 			host.session.publish_news(m.title)
-		if MissiveBoard.opens_itself(m) or __attended_end(m) >= 0:
+		if MissiveBoard.opens_itself(m) or __fought_end(m) >= 0:
 			host.session.clock.set_speed(0)
 			host.session.clock.forget_banked()  # no day runs in a burst behind the report
 			pending.append(id)
@@ -94,8 +94,8 @@ func __next() -> void:
 			# a report always opens on a stopped clock.
 			host.session.clock.set_speed(0)
 			host.session.clock.forget_banked()
-			if __attended_end(m) >= 0:
-				host.battles.open_result_of_the_day(__attended_end(m))
+			if __fought_end(m) >= 0:
+				host.battles.open_result_of_the_day(__fought_end(m))
 			else:
 				host.report_popup().open(m)
 			host.session.send(&"mark_missives_seen", [m.id])   # read in its dialog: the desk opens on another

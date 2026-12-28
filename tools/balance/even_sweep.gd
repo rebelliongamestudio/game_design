@@ -3,13 +3,13 @@ extends SceneTree
 ## holds, the crown or the enemy, and how many nobody wins:
 ##   Godot --headless --path . -s tools/balance/even_sweep.gd [-- --seeds N --from N
 ##       --mix mixed,foot,horse --set battle_tactic_stance_permille=40,battle_max_rounds=15
-##       --turned --flat --no-king --lines --rite pray --foe-men 750 --morale 50 --first-morale 90
+##       --turned --flat --lines --rite pray --foe-men 750 --morale 50 --first-morale 90
 ##       --training 30 --learned knights_oath --arms halberdier,heavy_infantry]
 ## Every unit has 600 men of one arm and 80 morale, other units and commanders each seed; each side
 ## fights by its commanders' picks. Every seed is played twice a mix, with the crown attacking and
 ## holding. The crown comes from the west, whose ground lies lower: `--turned` has it come from the
-## east, `--flat` makes all ground alike; `--no-king` leaves the king, whose presence lifts the crown's
-## men, at home. `--rite` is what the king does before each battle (an answer of BattleKingsRite), and the
+## east, `--flat` makes all ground alike.
+## `--rite` is the rite asked for before each battle (an answer of BattleKingsRite), and the
 ## last figure says in how many he did it. These units have no noble at their head who could be raised to
 ## banneret; `--first-morale`, the heart of the crown's first unit alone, stands for what that is worth in
 ## a fight. `--foe-men` and `--morale` give the enemy other numbers and the crown's men
@@ -140,7 +140,7 @@ func __day(engine: TickEngine, state: GameState) -> TickEngine.Day:
 	return out
 
 
-## The rite asked for where it is the king's to give; the envoys and the champions are sent back.
+## The rite asked for where one is offered; the envoys and the champions are sent back.
 func __parley_answer(asked: Dictionary) -> String:
 	var choices: Array = asked["choices"]
 	if String(asked["step"]) == BattleKingsRite.STEP and "--rite" in __args:
@@ -176,11 +176,6 @@ func __field(mix: String, crown: String, seed_value: int) -> GameState:
 		column.host = ""   # of no host: nobody weighs the fight each morning and draws off (EnemyAnswer)
 	state.ai_hosts.clear()
 	state.town_seat.clear()   # a unit that keeps its town's seat would fight in the field as if behind its walls (ArmySeats.seated_in)
-	if not "--no-king" in __args:
-		var king := King.edit_of(state)
-		king.stand(__spot + Vector2i(west * 4000, 0))
-		king.travel_state = King.FOLLOWING
-		king.follow_code = ours[0]
 	return state
 
 

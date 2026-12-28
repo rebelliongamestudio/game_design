@@ -82,8 +82,9 @@ extends Node
 ##                       pairs' differences. The machine drifts by more between rows
 ##                       than a small layer costs. FireShadows is the shadows of the
 ##                       fires (with --hour 0). RiteShow (with --battle-arm) is the royal
-##                       banner's rite before the staged battle, the dearest of them: the king
-##                       and a bearer riding out; the clock stands, as it does in play.
+##                       banner's rite before the staged battle, the dearest of them: the
+##                       commander and a bearer riding out; the clock stands, as it does in play. TownCarts
+##                       (with --march) is the carts of the three nearest towns going out to columns.
 ##   --wall TOWN         the crown has walled that town (GameState.town_walls): frames it as --at does,
 ##                       so that --switch Walls prices the wall as it stands.
 ##   --wall-up TOWN      price the wall GOING UP instead: over that town, the frames after each of
@@ -150,6 +151,7 @@ const SWITCHES := 16
 const SWITCH_FRAMES := 24
 const SWITCH_WARM := 45
 const RITE := "RiteShow"
+const TOWN_CARTS := "TownCarts"
 ## --zoom: the frames one zoom takes (the same poses every run, however slow a frame is),
 ## how many zooms, the slowest frames printed of each, and the heights priced settled.
 const ZOOM_FRAMES := 90
@@ -570,11 +572,13 @@ func __turn(on: bool) -> void:
 		Map3DFireShadows.on = on
 	elif _switch == RITE:
 		__play_rite(on)
+	elif _switch == TOWN_CARTS:
+		__send_carts(on)
 	else:
 		_view.set_layer_visible(_switch, on)
 
 
-## The king rides out with the royal banner before the staged unit's line, or the show is ended.
+## The commander rides out with the royal banner before the staged unit's line, or the show is ended.
 func __play_rite(on: bool) -> void:
 	var units := _view._units
 	if _rite_on and units.rite_show.riders().is_empty():
@@ -587,10 +591,26 @@ func __play_rite(on: bool) -> void:
 	var row := BattleMapView.RiteShow.new()
 	row.key = "bench:%d" % _rites
 	row.kind = BattleKingsRite.BANNER
-	row.king_code = _battle
+	row.lead_code = _battle
 	row.realm = units.ctx.repo.resolve_realm("player_realm")
 	row.line_codes = [_battle]
 	units.rite_show.apply([row] as Array[BattleMapView.RiteShow], units._build.pieces)
+
+
+## The towns nearest to the view send their carts to the columns of --march, as many as the map holds, or none are out.
+func __send_carts(on: bool) -> void:
+	var events: Array = []
+	var st := session.kernel.state
+	if on:
+		var at := _view.context().to_pack(_view.context().cam.target)
+		var towns := TownStores.realm_towns(session.kernel.data, st)
+		towns.sort_custom(func(a: String, b: String) -> bool: return session.kernel.data.burgs[a].at.distance_to(at) < session.kernel.data.burgs[b].at.distance_to(at))
+		var codes := st.regiments.keys().filter(func(c: String) -> bool: return st.regiments[c].order == ArmySystem.ORDER_MARCH)
+		for i in mini(3, codes.size()):
+			events.append({"type": TownsOnTheWay.FED, "regiment": codes[i], "town": towns[i], "units": 1000})
+		if events.is_empty():
+			push_error("no column marches: its row prices nothing (--march)")
+	_view.show_supply(events)
 
 
 ## The wall of --wall's town with this share of its days done.

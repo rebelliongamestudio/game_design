@@ -306,13 +306,13 @@ func test_the_first_day_of_his_siege_stops_the_king() -> void:
 
 
 ## A battle's result as the king holds it, and its letter of `kind`; the letter's id.
-func _battle_letter(kind: String, battle_id: int, outcome := {"why": "rout_defender", "winner": "att"}) -> int:
+func _battle_letter(kind: String, battle_id: int, outcome := {"why": "rout_defender", "winner": "att"}, quiet := false) -> int:
 	return session.fixture(func(st: GameState) -> Variant:
 		var details := {"battle_id": battle_id, "place": "The ford", "start_day": 0, "end_day": 1, "duration_days": 2,
 			"personnel": {"own": {"participants": 600, "fit": 430, "wounded": 70, "dead": 40, "captured": 60, "released": 0, "fled": 0},
 				"enemy": {"dead": {"lo": 20, "hi": 40}, "wounded": {"lo": 0, "hi": 0}, "captured": 5, "brought": 750, "fled": 500}},
 			"participants": [{"side": "att", "code": "x", "label": "First Foot", "commander": "A", "joined_day": 0}],
-			"outcome": outcome}
+			"outcome": outcome, "quiet": quiet}
 		var told := KingReport.from_dict({"battle_id": battle_id, "day": 1, "details": details})
 		BattleEvents.receive_report(st, told)
 		var letter := Missive.new(kind, "truth", 1, MapTarget.point(Vector2(500, 300)), "The ford", [])
@@ -320,7 +320,7 @@ func _battle_letter(kind: String, battle_id: int, outcome := {"why": "rout_defen
 		return MissiveLog.add(session.kernel.data, st, letter))
 
 
-func test_the_end_of_an_attended_battle_opens_its_one_result() -> void:
+func test_the_end_of_a_battle_opens_its_one_result() -> void:
 	var r: GameRoot = await _root()
 	session.clock.set_speed(1)
 	var id := _battle_letter("battle", 7)
@@ -355,6 +355,19 @@ func test_a_field_left_on_the_envoys_terms_opens_no_result() -> void:
 	assert_true(r.reports.none_waiting(), "the days go on")
 
 
+## It began without a stop, or was left to the commander: it interrupts nothing, and its letter opens the result.
+func test_a_quiet_battles_result_waits_in_its_letter() -> void:
+	var r: GameRoot = await _root()
+	session.clock.set_speed(1)
+	r.reports.on_new_missives([_battle_letter("battle", 7, {"why": "rout_defender", "winner": "att"}, true)])
+	assert_eq(session.clock.speed, 1, "no interruption")
+	assert_true(r.battles.report_panel == null or not r.battles.report_panel.visible)
+	session.clock.set_speed(0)
+	await wait_until(func() -> bool: return _flown(r), 2.0)
+	r.missive_screen().result_requested.emit(7)
+	assert_true(r.battles.report_panel.visible)
+
+
 func test_two_battles_and_a_spy_open_one_after_the_other() -> void:
 	var r: GameRoot = await _root()
 	var ids: Array = [_battle_letter("battle", 7), _spy_letter(), _battle_letter("battle", 8)]
@@ -369,8 +382,8 @@ func test_two_battles_and_a_spy_open_one_after_the_other() -> void:
 	assert_false(r.reports.none_waiting(), "time waits for the last of them")
 
 
-## A distant battle's end comes by courier: its letter flies in like any other, and opens the result.
-func test_a_distant_battles_result_opens_from_its_letter() -> void:
+## A battle's report that a rider of an older save brings flies in like any other letter, and opens the result.
+func test_a_riders_report_opens_the_result_from_its_letter() -> void:
 	var r: GameRoot = await _root()
 	session.clock.set_speed(1)
 	var id := _battle_letter("king_report", 9)

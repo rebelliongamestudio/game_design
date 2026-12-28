@@ -213,7 +213,7 @@ func test_marching_reinforcement_reaches_and_joins() -> void:
 	# it before the blocks there, and from there it must still be admitted.
 	var f := _fixture()
 	_stand(f, f.b, _at(f, f.a) + Vector2i(30000, 6000))
-	ArmyRoute.set_march_m(f.repo, f.state, f.b, Vector2i(int(f.battle.spot.place_x_m), int(f.battle.spot.place_y_m)), [], true)
+	ArmyRoute.set_march_m(f.repo, f.state, f.b, Vector2i(int(f.battle.spot.place_x_m), int(f.battle.spot.place_y_m)))
 	for i: int in 20:
 		if f.b in f.battle.att.units:
 			break
@@ -448,7 +448,7 @@ func test_a_march_out_of_a_battle_keeps_its_road() -> void:
 	for code: String in [f.a, f.b]:   # one on the other, as a battle leaves them
 		_stand(f, code, place + Vector2i(9000, 0))
 	var here := _at(f, f.a)
-	ArmyRoute.set_march_m(f.repo, f.state, f.a, here + Vector2i(80000, 0), [here + Vector2i(30000, 40000)], true)
+	ArmyRoute.set_march_m(f.repo, f.state, f.a, here + Vector2i(80000, 0), [here + Vector2i(30000, 40000)])
 	var entry := Regiment.edit_of(f.state, f.a)
 	entry.hold_after = Regiment.HoldAfter.new("hold", 90, 1)
 	BattleDay.step(f.repo, f.state, f.battle.id)

@@ -345,19 +345,29 @@ static func _march(repo: DataRepository, state: GameState, code: String, reg: Un
 	return rows
 
 
+## A regiment's camp in the field by its phase -> its word.
+const CAMP_WORDS := {CampSystem.BUILDING: "camp_up", CampSystem.CAMPED: "camp", CampSystem.PACKING: "camp_down"}
+
+
 ## What the unit does under `order`: of the units that stand, one before an enemy town besieges it,
-## the garrison is the seat's alone, and the rest are camped round their town or in the field.
+## the garrison is the seat's alone, and the rest are camped round their town, or stand in the field, in a
+## camp of their own there or not.
 static func __standing_word(repo: DataRepository, state: GameState, code: String, order: String) -> Dictionary:
 	if order != ArmySystem.ORDER_GARRISON or ArmySeats.seated_in(repo, state, code) != "":
 		return order_word(order)
 	var besieged := SiegeGround.investing(state, code)
 	if besieged != "":
 		return Msg.make("army.folio.besieging", {"town": besieged})
-	return order_word("camped" if ArmySeats.camped_by(repo, state, code) != "" else "camp")
+	if ArmySeats.camped_by(repo, state, code) != "":
+		return order_word("camped")
+	var entry: Regiment = state.regiments.get(code)
+	if entry == null or CampSystem.standing(entry) == 0:
+		return order_word("afield")
+	return order_word(String(CAMP_WORDS[entry.camp_state.phase]))
 
 
 ## The folio's word for a standing order (ArmySystem.ORDER_*, or the
-## garrison's "camp" / "camped"): a message, worded army.order.<order>.
+## garrison's "afield", "camped" and CAMP_WORDS): a message, worded army.order.<order>.
 static func order_word(order: String) -> Dictionary:
 	return Msg.make("army.order." + order)
 

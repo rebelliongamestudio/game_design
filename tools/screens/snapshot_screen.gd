@@ -57,10 +57,7 @@ var _battle_foe := ""
 var _battle_apart := 1  ## --battle-apart KM
 var _battle_skip := 0  ## --battle-skip N: the field battle stands on the N-th next usable ground (BattleStage.stage)
 var _battle_frame := false
-## --battle-king: the king rides with the staged unit, as he does when he follows it, so the parley stops for him and
-## its window opens over the field (BATTLE_PARLEY.md §6) instead of the commander answering.
-var _battle_king := false
-## --duel-fate FATE (with --battle-king): the loser's fate drawn from FATE alone (every other row of
+## --duel-fate FATE: the loser's fate drawn from FATE alone (every other row of
 ## duel_fates.csv weighs nothing this run, as --bal overrides a balance value), and the parley window's
 ## first champion is sent by a real click, so the duel is fought and its show plays on the field.
 var _duel_fate := ""
@@ -68,14 +65,14 @@ var _duel_fate := ""
 ## standing before it is answered (default 0: as soon as its options stand).
 var _duel_at := 0
 var _duel_sent := false
-## --envoys ANSWER (with --battle-king): the parley window's answer to the envoys (a choice of
+## --envoys ANSWER: the parley window's answer to the envoys (a choice of
 ## BattleEnvoys: accept, offer:truce, offer:leave, offer:pay, refuse; offer:pay is whatever sum the
 ## window offers), sent by a real click from frame --duel-at on; the result is read for
 ## ENVOYS_READ_FRAMES, then "Go on" is clicked. Without it --duel-fate gives them no terms.
 var _envoys := ""
 var _envoys_read := -1  ## the frame "Go on" is clicked at, -1 for none
 const ENVOYS_READ_FRAMES := 90
-## --rite ANSWER (with --battle-king): no terms and no champion, then the king's rite by real clicks from
+## --rite ANSWER: no terms and no champion, then the king's rite by real clicks from
 ## frame --duel-at on: `wait` leaves its window standing, `raise` opens the men who may be raised,
 ## `raise_*` raises the first of them, and pray, banner, strike and pass are its other answers. Each window
 ## stands RITE_FRAMES before its click, so that --also can shoot them all in one run.
@@ -312,6 +309,11 @@ var _trace_couriers := false
 var _supply_flow := Vector2.INF
 var _supply_flow_piece := ""
 var _supply_flow_code := ""
+## --town-carts TOWN,N,X,Y,TOX,TOY (with --screen root and --speed): N of the king's regiments, nearly out of food,
+## march side by side from the pack px X,Y past TOWN (a crown town's code, its stores filled) to TOX,TOY, so that the
+## day after they come within its reach the town's carts are on the map (Map3DLayerTownCarts), each party of
+## them printed. --follow3d frames the first of the regiments.
+var _town_carts := PackedStringArray()
 ## --follow3d M,F (with --supply-flow) frames that regiment's DRAWN piece M
 ## metres away every frame from frame F, so the ground runs under a held
 ## piece and its feet can be judged against it.
@@ -503,8 +505,6 @@ func _ready() -> void:
 			_battle_raise = args[i + 1]
 		elif args[i] == "--battle-foe":
 			_battle_foe = args[i + 1]
-		elif args[i] == "--battle-king":
-			_battle_king = true
 		elif args[i] == "--duel-fate":
 			_duel_fate = args[i + 1]
 		elif args[i] == "--envoys":
@@ -671,6 +671,8 @@ func _ready() -> void:
 			_supply_flow = Vector2(float(sf[0]), float(sf[1]))
 		elif args[i] == "--supply-flow-piece":
 			_supply_flow_piece = args[i + 1]
+		elif args[i] == "--town-carts":
+			_town_carts = args[i + 1].split(",")
 		elif args[i] == "--follow3d":
 			for part in args[i + 1].split(","):
 				_follow3d.append(float(part))
@@ -907,6 +909,8 @@ func _ready() -> void:
 		session.run(&"next_tick")
 	if _supply_flow != Vector2.INF:
 		_lay_supply_flow()
+	if not _town_carts.is_empty():
+		_lay_town_carts()
 	if _supply_front:
 		_lay_supply_front()
 	if _supply_cut != "":
@@ -1422,6 +1426,11 @@ func _process(_delta: float) -> void:
 		for j in range(0, _look3d.size(), 4):
 			if _frames == int(_look3d[j + 3]):
 				_root.current_screen.map3d_view().look_at_pack(Vector2(_look3d[j], _look3d[j + 1]), _look3d[j + 2])
+	if _root != null and not _town_carts.is_empty() and _frames % 60 == 0 and _root.current_screen is ReignScreen:
+		var carts := (_root.current_screen as ReignScreen).map3d_view()._town_carts
+		print("town-carts f%d: %s" % [_frames, carts.trips().map(func(trip: Map3DTownTrip) -> String:
+			return "%s to %s, %d carts, %d m%s" % [trip.town, trip.column, trip.carts, int(Map3DSupplyRoad.arc(trip.way)),
+				", from %.2f of the day, %s to %s" % [trip.begins, carts.ctx.to_pack(trip.way[0]), carts.ctx.to_pack(trip.way[trip.way.size() - 1])] if trip.goes() else ", none drawn"])])
 	if _root != null and _follow3d.size() == 2 and _frames >= int(_follow3d[1]) and _supply_flow_code != "" \
 			and _root.current_screen.has_method("map3d_view") \
 			and _root.current_screen.map3d_view() != null:
@@ -1615,6 +1624,32 @@ func _lay_supply_flow() -> void:
 		session.fixture(func(s: GameState) -> void: s.supply_lines[code] = rec)
 		print("supply-flow: %s at %s marching to %s, fed from %s" % [code, at, at + _supply_flow, cap])
 		return
+
+
+## --town-carts, as its flag says.
+func _lay_town_carts() -> void:
+	var repo := session.kernel.data
+	var town := _town_carts[0]
+	var from := Vector2(float(_town_carts[2]), float(_town_carts[3]))
+	var to := Vector2(float(_town_carts[4]), float(_town_carts[5]))
+	var aside := (to - from).normalized().orthogonal() * 2000.0 / float(MapCoords.metres_per_pack_px(repo))
+	var codes := session.kernel.state.regiments.keys().filter(func(c: String) -> bool:
+		return not Units.is_naval(repo, c, session.kernel.state) and ArmySystem.fit_count(repo, session.kernel.state, c) > 0)
+	codes.sort()
+	session.fixture(func(st: GameState) -> void:
+		st.town_stock[town] = TownStock.new(5000, 0, 0)
+		TownStores.sync_metrics(repo, st)
+		for i in int(_town_carts[1]):
+			var unit := Regiment.edit_of(st, codes[i])
+			var at := MapCoords.pack_to_metres(repo, from + aside * i)
+			unit.x_m = at.x
+			unit.y_m = at.y
+			unit.camp_town = ""
+			@warning_ignore("integer_division")
+			unit.supplies = ArmyStores.supply_use(repo, Units.row(repo, codes[i], st), st) / 6
+			ArmyRoute.set_march(repo, st, codes[i], to)
+			Regiment.edit_of(st, codes[i]).march.unset("departure"))  # struck camp already
+	_supply_flow_code = codes[0]
 
 
 ## --supply-front: a FLOWING line from a realm town ahead of the first land
@@ -2300,13 +2335,12 @@ func _draw_figure_anew() -> void:
 
 ## --hold-line N: N land
 ## regiments stood in the field (the --war-spread seeding), each holding its
-## ground in the hold stance facing south, held camp_after_days already, and
+## ground in the hold stance facing south, in its camp, and
 ## the 3D map pointed at their middle (--at3d unless given).
 func _seed_hold_line() -> void:
 	_war_spread = _hold_line
 	_seed_war_spread()
 	var mid := Vector2.ZERO
-	var hold_days := int(session.kernel.data.bal("camp_after_days"))
 	session.fixture(func(st: GameState) -> void:
 		for c: String in _war_spread_codes:
 			var e := Regiment.edit_of(st, c)
@@ -2315,7 +2349,10 @@ func _seed_hold_line() -> void:
 			e.dest_y_m = e.y_m
 			e.stance = _hold_stance
 			e.facing_deg = 90
-			e.hold_days = hold_days)
+			e.camp_state = Regiment.Camp.new()
+			e.camp_state.phase = CampSystem.CAMPED
+			e.camp_state.build_progress = CampSystem.WHOLE
+			e.camp_state.site = Regiment.Site.new(e.at()))
 	for c: String in _war_spread_codes:
 		mid += Units.position_of(session.kernel.data, session.kernel.state, Units.row(session.kernel.data, c, session.kernel.state))
 	if not _war_spread_codes.is_empty():
@@ -2638,13 +2675,6 @@ func _stage_battle_encounter() -> void:
 	var militia := _battle_case in ["militia", "militia_fight"]  # the siege that raises a town militia, framed on it
 	var own := BattleStage.stage_militia(session, _battle_case == "militia_fight") if militia else BattleStage.stage(session, _battle_arm, _battle_foe, _battle_skip, _battle_apart)
 	_battle_own = own
-	if _battle_king and own != "":
-		var at := Units.at_m(session.kernel.data, session.kernel.state, own)
-		session.fixture(func(s: GameState) -> void:
-			var king := King.edit_of(s)
-			king.stand(at)
-			king.follow_code = own
-			king.travel_state = King.FOLLOWING)
 	# the staged unit was put on its ground, it did not march there: its piece is built anew, or its
 	# figures (and its commander with them) would walk in from its camp for the whole stand-off
 	var staged: Map3DLayerUnits = _root.current_screen.map3d_view()._units \
