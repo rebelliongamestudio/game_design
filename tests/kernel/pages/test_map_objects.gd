@@ -168,7 +168,7 @@ func test_a_regiment_card_paints_its_piece_and_lists_its_arms() -> void:
 			assert_eq(piece, "royal")
 		else:
 			assert_eq(piece, Units.arm_of(session.kernel.data, r))
-		assert_true(session.kernel.data.army_art.has(piece), "%s has art" % piece)
+		assert_true(LookTables.all().army_art.has(piece), "%s has art" % piece)
 		assert_eq(card.piece, piece, "the card names its piece; CardArt finds the painting")
 		var keys: Dictionary = {}
 		for st in card.stats:
@@ -189,7 +189,7 @@ func test_a_regiment_card_paints_its_piece_and_lists_its_arms() -> void:
 	assert_gt(checked, 0)
 	assert_null(MapRegiments.army_card(session.kernel.data, "no_such_regiment"))
 	var arms := session.kernel.data.arms
-	for piece: String in session.kernel.data.army_art:
+	for piece: String in LookTables.all().army_art:
 		if not (arms.has(piece) or piece in ["fleet", "royal"]):
 			continue  # a figure only (the militia's): Units.piece_of never returns it, so no card shows it
 		assert_true(GameArt.table(GameArt.ARMY_PAINTINGS).of(piece) is Texture2D, "%s's card painting is installed" % piece)

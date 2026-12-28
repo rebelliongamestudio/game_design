@@ -77,8 +77,8 @@ func build(p_ctx: Map3DContext, p_cam: Map3DCameraView, themes: Map3DLayerThemes
 	_wind = get_node_or_null("../Wind") as Map3DLayerWind
 	_grain = -1.0
 	_kinds.resize(Map3DGroundGrain.SLOTS)
-	for id: int in ctx.repo.map3d_ground_kinds:
-		var ground := ctx.repo.map3d_ground_kinds[id]
+	for id: int in Map3DTables.all().ground_kinds:
+		var ground := Map3DTables.all().ground_kinds[id]
 		_kinds[id] = Vector4(ground.blade_h, ground.cover, ground.corn, ground.dry)
 	if themes.tint_material() != null:
 		_bare = Map3DSwardBare.new(ctx)
@@ -188,7 +188,7 @@ func __make_levels() -> void:
 	_eye = Vector3.INF
 	_turns = -1
 	_maps = -1
-	for row in ctx.repo.map3d_sward:
+	for row in Map3DTables.all().sward:
 		if _grain <= 0.0 or _grain < row.min_grain:
 			continue
 		var mat := MATERIAL.duplicate() as ShaderMaterial

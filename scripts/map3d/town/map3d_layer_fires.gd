@@ -242,8 +242,7 @@ func __find_next() -> void:
 		if not line.is_empty():
 			__lined[code] = true
 			rows = rows + line
-		__open[code] = Map3DTownFires.in_the_open(rows, burg.group if burg != null else "",
-			ctx.repo, ctx.height_at, ctx.clear_ground.find(ctx, qual.road_step()).clear, __market(code))
+		__open[code] = Map3DTownFires.in_the_open(rows, burg.group if burg != null else "", ctx.height_at, ctx.clear_ground.find(ctx, qual.road_step()).clear, __market(code))
 		__found.append_array(__open[code])
 	if __unfound.is_empty():
 		__stale = true

@@ -64,7 +64,7 @@ static func champion(ctx: Map3DContext, cam: Map3DCameraView, block: Map3DPiece,
 	var build := knight.build
 	var node := build.node
 	parent.add_child(node)  # no owner: never saved into the authored scene
-	var art := repo.figure_art(Map3DDuelShow.ARM)
+	var art := LookTables.all().figure_art(Map3DDuelShow.ARM)
 	var k := Map3DUnits.scale_for(repo, repo.bal("map3d_fov_deg"), cam.view_size.y,
 		Map3DGeometry.distance_for_bar(repo, ctx.meta, repo.bal("map3d_zoom_start_scale"), cam.view_size.y),
 		build.height_m, build.size)
@@ -93,7 +93,7 @@ static func champion(ctx: Map3DContext, cam: Map3DCameraView, block: Map3DPiece,
 	if player != null:
 		out.skeleton = Map3DLocomotionPolicy.skeleton(player)
 	if out.skeleton != null:
-		out.bones = Map3DRiderFall.rider(repo, out.skeleton)
+		out.bones = Map3DRiderFall.rider(out.skeleton)
 	return out
 
 
@@ -201,7 +201,7 @@ func play(repo: DataRepository, t: float, speed: float) -> void:
 	elif speed > 0.001:
 		situation = Map3DSituations.COMMANDER_WALK if walks else Map3DSituations.COMMANDER_GALLOP
 		rate = clampf(speed / maxf(walk if walks else gallop, 0.0001), repo.bal("map3d_unit_anim_min"), repo.bal("map3d_unit_anim_max"))
-	var row := Map3DAnimator.row_of(repo.map3d_animation, situation)
+	var row := Map3DAnimator.row_of(Map3DTables.all().animation, situation)
 	var action := doing.clip if doing != null else row.action
 	var began := doing.at if doing != null else -1.0
 	var named := Map3DAnimator.clip_named(anim, action)

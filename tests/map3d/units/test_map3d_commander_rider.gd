@@ -56,7 +56,7 @@ func test_a_commanded_unit_leads_and_the_kings_own_does_not() -> void:
 
 
 func test_the_clip_follows_the_units_action_and_arm() -> void:
-	var rows := SuiteData.repo().map3d_animation
+	var rows := Map3DTables.all().animation
 	var clip_for := func(action: String, in_battle: bool, gallops: bool, fight: bool) -> String:
 		return Map3DAnimator.row_of(rows, Map3DSituations.commander(action, in_battle, gallops, fight)).action
 	assert_eq(clip_for.call("MARCH", false, false, false), "MARCH_WALK", "he walks ahead of foot")
@@ -71,10 +71,9 @@ func test_the_clip_follows_the_units_action_and_arm() -> void:
 		assert_eq(clip_for.call(action, true, true, true), "COMMAND", action)
 	assert_eq(clip_for.call("ATTACK", true, false, false), "STANDBY", "the stand-off")
 	assert_eq(clip_for.call("MARCH", false, false, true), "MARCH_WALK", "only a battle block fights")
-	var repo := SuiteData.repo()
-	assert_true(repo.army_art["cavalry"].commander_gallops)
+	assert_true(LookTables.all().army_art["cavalry"].commander_gallops)
 	for arm: String in FOOT:
-		assert_false(repo.army_art[arm].commander_gallops, arm + " is led at the walk")
+		assert_false(LookTables.all().army_art[arm].commander_gallops, arm + " is led at the walk")
 
 
 func test_the_lead_is_his_gap_and_half_his_length() -> void:
@@ -118,9 +117,9 @@ func test_his_size_draws_his_horse_at_the_cavalrys_scale() -> void:
 	autofree(knight)
 	# a size draws the model box at size x the piece height: metres of world per model metre
 	var his := repo.bal("map3d_commander_size") / Map3DUnits.model_size(he).y
-	var theirs := repo.army_art["cavalry"].size / Map3DUnits.model_size(knight).y
+	var theirs := LookTables.all().army_art["cavalry"].size / Map3DUnits.model_size(knight).y
 	assert_almost_eq(his / theirs, 1.0, 0.001, "re-measure map3d_commander_size after a re-export of either model")
-	assert_eq(repo.bal("map3d_commander_gallop_stride_m"), repo.army_art["cavalry"].stride_m,
+	assert_eq(repo.bal("map3d_commander_gallop_stride_m"), LookTables.all().army_art["cavalry"].stride_m,
 		"his gallop is the cavalry's locked run")
 
 
@@ -555,7 +554,6 @@ func _ride_out(rider: Map3DCommanderRider) -> PackedVector2Array:
 
 func test_when_the_fight_begins_he_keeps_his_place_and_commands() -> void:
 	var f := _field()
-	var repo: DataRepository = f["repo"]
 	var state: GameState = f["state"]
 	var layer: Map3DLayerUnits = f["layer"]
 	var riders := {}

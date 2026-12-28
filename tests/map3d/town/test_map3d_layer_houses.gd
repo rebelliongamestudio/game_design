@@ -254,7 +254,7 @@ func test_houses_wear_their_own_colour_variants() -> void:
 func test_the_tint_arrays_are_the_bakes_palettes() -> void:
 	var node: Map3DLayerHouses = (load("res://scenes/map3d/map3d_world.tscn") as PackedScene) \
 		.instantiate().get_node("Houses")
-	var t := session.kernel.data.map3d_bake
+	var t := Map3DTables.all().bake
 	var walls: PackedColorArray = node.wall_tints
 	var roofs: PackedColorArray = node.roof_tints
 	var trims: PackedColorArray = node.trim_tints

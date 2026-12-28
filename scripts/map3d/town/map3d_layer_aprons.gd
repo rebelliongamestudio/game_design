@@ -113,7 +113,7 @@ func clear() -> void:
 
 func _build(code: String, rows: Array, boxes: Dictionary) -> MultiMeshInstance3D:
 	var group := ctx.repo.burgs[code].group if ctx.repo.burgs.has(code) else "village"
-	var kind := Map3DHouseApron.kind_of(group, ctx.repo)
+	var kind := Map3DHouseApron.kind_of(group)
 	var node := batch_of(rows, boxes, kind)
 	if node == null:
 		return null
@@ -128,12 +128,12 @@ func batch_of(rows: Array, boxes: Dictionary, kind: String) -> MultiMeshInstance
 	var mat := material_of(kind)
 	if mat == null:
 		return null
-	var apron := ctx.repo.map3d_aprons[kind]
+	var apron := Map3DTables.all().aprons[kind]
 	var buffer := PackedFloat32Array()
 	var ground := Rect2()
 	for h: Map3DHouse in rows:
 		var type := h.type
-		if not Map3DHouseApron.wears(type, ctx.repo) or not boxes.has(type):
+		if not Map3DHouseApron.wears(type) or not boxes.has(type):
 			continue
 		var c := Map3DHouseApron.corners(h, boxes[type], apron.margin_m)
 		ground = MapGeometry.bounds(c) if buffer.is_empty() else ground.merge(MapGeometry.bounds(c))
@@ -169,7 +169,7 @@ func material_of(kind: String) -> Material:
 		return _mats[kind]
 	var key := kind + "_material"
 	var look: Material = get(key) if key in self else null
-	if look == null or not ctx.repo.map3d_aprons.has(kind):
+	if look == null or not Map3DTables.all().aprons.has(kind):
 		Map3DWorldLoader.warn_once("aprons:" + kind,
 			"map3d aprons: no %s on the Aprons node — the %s aprons are not drawn" % [key, kind])
 		_mats[kind] = null
@@ -192,7 +192,7 @@ func _scale(kind: String) -> void:
 	var mat := _mats.get(kind) as ShaderMaterial
 	if mat == null:
 		return
-	mat.set_shader_parameter("lift_px", ctx.repo.map3d_aprons[kind].lift_px * cam.viewport_px_scale())
+	mat.set_shader_parameter("lift_px", Map3DTables.all().aprons[kind].lift_px * cam.viewport_px_scale())
 	mat.set_shader_parameter("px_per_dist", cam.px_per_dist())
 
 

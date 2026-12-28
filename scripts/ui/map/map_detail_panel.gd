@@ -952,7 +952,7 @@ func __fill_estimates(estimates: Array[FactCard.Estimate]) -> void:
 			_fields.add_child(_field_row(label, value))
 			last_tag = ""
 			continue
-		var colour := MapPalette.named(data, "intel_" + known.column)
+		var colour := MapPalette.named("intel_" + known.column)
 		value.add_theme_color_override("font_color", colour)  # the report's column, data
 		var source := Words.text(data, state, known.tag)
 		if source == last_tag:

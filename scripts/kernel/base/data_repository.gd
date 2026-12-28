@@ -35,58 +35,11 @@ var summons_answers: Array[SummonsAnswer] = []
 ## data/realm/standing_bands.csv in file order, highest min_standing first. A foreign realm's
 ## standing lies in the first band whose min_standing it reaches (ForeignCourts).
 var standing_bands: Array[StandingBand] = []
-## data/screens/ui/political_palette.csv: key -> "#rrggbb". Realm slots, other_N for the
-## unbound kingdoms, and the named line colours (MapPalette). The render is
-## terrain only; the game paints every political colour from this table.
-var palette: Dictionary = {}
-## data/screens/ui/chart_palette.csv: key -> "#rrggbb" for the dashboard's charts
-## (cat_1.. in fixed order, sequential, track); validated CVD-safe.
-var chart_palette: Dictionary = {}
-## data/screens/ui/ui_table_palette.csv: key -> "#rrggbb[aa]" for the WAR TABLE chrome
-## (paper ink, brass, wax, the tally board, the table's light).
-var ui_table_palette: Dictionary = {}
-## By role; the faces themselves are assets/fonts/roles/<role>.tres.
-var ui_fonts: Dictionary[String, FontRole] = {}
-## The title's entrance after the black of launch, in its table's order (MainMenu._enter).
-var title_entrance: Array[EntranceStep] = []
 ## The headings of the manor's card, and of a province's, a town's and a regiment's, in order.
 var manor_card_sections: Array[ManorCardSection] = []
 var fact_card_sections: Array[FactCardSection] = []
-## The talk sheet's poses by code (data/screens/ui/talk_poses.csv), the pose a beat's change
-## of opinion shows (talk_pose_bands.csv, in order) and the traits that turn one pose into
-## another (talk_pose_traits.csv, in order). TalkPose reads them.
-var talk_poses: Dictionary[String, PoseRule] = {}
-var talk_pose_bands: Array[PoseBand] = []
-var talk_pose_traits: Array[PoseTrait] = []
 ## By key: every resource, stat and arm the screens show as a glyph with a tooltip.
 var resource_icons: Dictionary[String, ResourceName] = {}
-## By burg group: the marker of its settlements (Map3DView).
-var map3d_settlements: Dictionary[String, SettlementDot] = {}
-## By kind (dirt, brick).
-var map3d_aprons: Dictionary[String, HouseApron] = {}
-## By building type, and `default` (Map3DTownFires).
-var map3d_fire_room: Dictionary[String, FireRoom] = {}
-## By terrain texture id.
-var map3d_ground_kinds: Dictionary[int, GroundKind] = {}
-## Nearest first.
-var map3d_sward: Array[SwardLevel] = []
-## By type (house_kind).
-var map3d_houses: Dictionary[String, HouseKind] = {}
-## situation -> Array[FigureClip] (Map3DAnimator.pick).
-var map3d_animation: Dictionary[String, Array] = {}
-## tactic -> Array[BlockPlace], in the order of their slots (places_of).
-var tactic_places: Dictionary[String, Array] = {}
-## In the table's order (Map3DLayerTrees).
-var map3d_tree_species: Array[TreeSpecies] = []
-## data/screens/map3d/map3d_bake.csv as key -> number: the 3D build's own tuning. The bake
-## (tools/map3d/bake_world.py) reads this file; the runtime reads
-## it too for the settlements' house clusters, so the two can never disagree
-## about where a cluster ends.
-var map3d_bake: Dictionary = {}
-## By tier: low, medium, high, ultra (Map3DQuality).
-var graphics_quality: Dictionary[String, GraphicsTier] = {}
-## An arm's piece, or a figure of its own (Map3DFormation.figure_of), -> its art (figure_art).
-var army_art: Dictionary[String, FigureArt] = {}
 ## data/army/army_terrain_biomes.csv: biome id -> the terrain a regiment on it
 ## stands on (ArmyTerrain.terrain_of).
 var army_terrain_biomes: Dictionary = {}
@@ -152,18 +105,12 @@ var siege_terms: Dictionary[String, SiegeTermsRule] = {}
 var siege_entries: Dictionary = {}
 ## The pack's, in the file's order. Cleared by MapPackLoader.load_map.
 var raid_hosts: Array[RaidHost] = []
-## data/story/event_presenters.csv: an event id or an event category -> the council
-## seat whose holder brings that event before the crown
-## (every event waits on the table as a minister's matter); an id wins.
-var event_presenters: Dictionary[String, String] = {}
 ## The weakest regiment's first (WarFolio.figures).
 var army_formations: Array[PieceFormation] = []
 ## How the game treats each arm, in the arms' own order (data/army/army_speed.csv's).
 var arm_rules: Dictionary[String, ArmRule] = {}
 ## By kind.
 var task_kinds: Dictionary[String, TaskKind] = {}
-## By arm (Map3DLocomotionPolicy).
-var arm_gaits: Dictionary[String, ArmGait] = {}
 ## data/army/army_camp_blocked.csv: terrain -> true where no unit makes camp (ArmyGround).
 var army_camp_blocked: Dictionary = {}
 ## The highest first (Elevation.tier_of).
@@ -172,8 +119,6 @@ var army_height_supply: Array[HeightTier] = []
 var army_morale_bands: Array[MoraleBand] = []
 ## By kind, in the file's order.
 var war_plan_kinds: Dictionary[String, StrokeKind] = {}
-## data/screens/war_room/war_palette.csv: key -> Color (WAR ROOM).
-var war_palette: Dictionary = {}
 ## The folio's drills, kit and sections, each in the file's order.
 var war_drills: Array[DrillKind] = []
 var war_equipment: Array[KitPiece] = []
@@ -213,8 +158,6 @@ var ledger_static_links: Array[LedgerStaticLink] = []
 var ledger_palette: Dictionary = {}
 ## data/ledger/ledger_governance.csv by flow_type (Governance).
 var ledger_governance: Dictionary[String, GovernedFlow] = {}
-## By the courier's kind (courier_figure); a kind with no row has no rider.
-var courier_art: Dictionary[String, FigureArt] = {}
 ## By key (SpySystem.fact_of).
 var intel_facts: Dictionary[String, IntelFact] = {}
 ## data/intel/spy_difficulty.csv: key -> per mille added to a spy's quality roll.
@@ -243,12 +186,6 @@ var manor_focus: Dictionary[String, FocusRule] = {}
 ## data/economy/manor_estates.csv in file order; MapObjects.estate_rows picks an industry's.
 var manor_estates: Array[ManorEstate] = []
 var estate_rows_cache: Dictionary = {}   ## focus code -> its estates, by people
-## data/screens/ui/goods_palette.csv: a good's first tag -> the colour its province wears
-## in the ECONOMY view.
-var goods_palette: Dictionary = {}
-## data/screens/ui/terrain_palette.csv: key -> "#rrggbb" for the terrain the game draws
-## itself (MapTerrain): land tints per biome, sea, lake, and line colours.
-var terrain_palette: Dictionary = {}
 ## The pool a month draws from, and the answers to its events, each in its file's order.
 var events: Array[StoryEvent] = []
 var events_by_id: Dictionary[String, StoryEvent] = {}
@@ -375,20 +312,7 @@ var coasts: Array[Dictionary] = []
 var maps: Dictionary[String, MapPack] = {}
 ## The currently loaded pack (MapPackLoader.load_map).
 var map_id: String = ""
-var index_texture_path: String = ""
-var province_texture_path: String = ""
-var biome_texture_path: String = ""
-## data/world/maps.csv sea_texture: world_sea_distance.png, every pixel its
-## distance to land in native px (MapIndex.bake_sea_distance); Map3DLayerSea.
-var sea_texture_path: String = ""
 
-## data/world/maps.csv relief_texture:
-## the pack's baked height field (MapIndex.bake_relief, tools/bake_relief.gd);
-## the war room's table and its chart read the land from it. "" when unbaked.
-var relief_path: String = ""
-## data/world/maps.csv cell_texture: world_cell_index.png, R | G<<8 = the land
-## cell under a pixel (white = water) — how a click finds its manor.
-var cell_texture_path: String = ""
 ## realm slot -> this map's kingdom_code (maps/<id>/realm_bindings.csv).
 var realm_bindings: Dictionary = {}
 ## province_code -> the authored house holding it (maps/<id>/house_bindings.csv,
@@ -463,42 +387,24 @@ static func map3d_dir_of(pack_id: String, maps_csv: String = MapPack.TABLE) -> S
 	var packs := MapPack.all(maps_csv)
 	return packs[pack_id].map3d_dir if packs.has(pack_id) else MapPack.built_in(pack_id)
 
-## Only what the interface's LOOK reads — balance, the palettes, the font
-## roles' sizes, the resource icons' words — for the editor, where the session is a placeholder and the @tool look classes (the war table's
-## paper, brass and seal, the icons) still draw their scenes. Null on failure.
+## Only the balance and the resource icons with their words, for the editor, where the session is a
+## placeholder and the @tool look classes (the war table's paper, brass and seal, the icons) still
+## draw their scenes (UiPalette.data). Null on failure.
 static func load_look(dir: String) -> DataRepository:
 	var repo := DataRepository.new()
 	if not DataCsv.check_index(dir):
 		return null
 	repo.balance = DataCsv.load_balance(dir)
-	if repo.balance.is_empty():
-		return null
-	if not repo._load_look_tables(dir):
-		return null
-	if not repo.__read_mirrored_tables(dir) or not repo.key_words(false):
+	if repo.balance.is_empty() or not repo.__read_icons(dir) \
+			or not repo.__read_mirrored_tables(dir) or not repo.key_words(false):
 		return null
 	return repo
 
-func _load_look_tables(dir: String) -> bool:
-	if not load_if_present(DataCsv.table_path(dir, "political_palette"), ["key", "color"],
-			func(r): palette[r["key"]] = r["color"]):
-		return false
-	if not load_if_present(DataCsv.table_path(dir, "chart_palette"), ["key", "color"],
-			func(r): chart_palette[r["key"]] = r["color"]):
-		return false
-	if not load_if_present(DataCsv.table_path(dir, "ui_table_palette"), ["key", "color"],
-			func(r): ui_table_palette[r["key"]] = r["color"]):
-		return false
-	if not DataCsv.read_lines(DataCsv.table_path(dir, "ui_fonts"), func(line: CsvLine) -> void:
-			ui_fonts[line.text("role")] = FontRole.of(line)):
-		return false
-	if not DataCsv.read_lines(DataCsv.table_path(dir, "title_entrance"), func(line: CsvLine) -> void:
-			title_entrance.append(EntranceStep.of(line))):
-		return false
-	if not DataCsv.read_lines(DataCsv.table_path(dir, "resource_icons"), func(line: CsvLine) -> void:
-			resource_icons[line.text("key")] = ResourceName.of(line)):
-		return false
-	return true
+
+func __read_icons(dir: String) -> bool:
+	return DataCsv.read_lines(DataCsv.table_path(dir, "resource_icons"), func(line: CsvLine) -> void:
+		resource_icons[line.text("key")] = ResourceName.of(line))
+
 
 static func load_all(dir: String) -> DataRepository:
 	var repo := DataRepository.new()
@@ -514,7 +420,7 @@ func _load(dir: String) -> bool:
 		return false
 	if not DataLoad.court_and_story(self, dir):
 		return false
-	if not _load_look_tables(dir):
+	if not __read_icons(dir):
 		return false
 	if not DataLoad.cards_and_ground(self, dir):
 		return false
@@ -638,30 +544,6 @@ func resolve_realm_slots() -> void:
 	# packs mid-session re-fills rather than compounding.
 	for id: String in event_scenes_authored:
 		event_scenes[id] = fill_realms(String(event_scenes_authored[id]))
-
-## How the figure of `model` is drawn, a blank one for a model the table lacks.
-func figure_art(model: String) -> FigureArt:
-	var art: FigureArt = army_art.get(model)
-	return art if art != null else FigureArt.new()
-
-
-## How a courier of `kind` is drawn, as figure_art.
-func courier_figure(kind: String) -> FigureArt:
-	var art: FigureArt = courier_art.get(kind)
-	return art if art != null else FigureArt.new()
-
-
-## A type of building, a blank one for a type the table lacks.
-func house_kind(type: String) -> HouseKind:
-	var kind: HouseKind = map3d_houses.get(type)
-	return kind if kind != null else HouseKind.new()
-
-
-## The places of `tactic`'s block, none for one the table lacks.
-func places_of(tactic: String) -> Array[BlockPlace]:
-	var none: Array[BlockPlace] = []
-	return tactic_places.get(tactic, none)
-
 
 ## Every choice the kernel may resolve — the random pool's and the scripted
 ## chapters'. Concatenated on the spot rather than cached, so a test fixture

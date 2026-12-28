@@ -64,12 +64,12 @@ class Body:
 ## where the group keeps one and there is room, on the `market` (its four corners) of a place that
 ## has one. A fire may stand nearer to stone and to a stall than to a house (`repo`'s
 ## map3d_fire_room). `clear`: whether a square of ground (world XZ) lies off the roads and the water.
-static func in_the_open(rows: Array, group: String, repo: DataRepository, height_at: Callable, clear: Callable,
+static func in_the_open(rows: Array, group: String, height_at: Callable, clear: Callable,
 		market := PackedVector2Array()) -> Array[Fire]:
 	var out: Array[Fire] = []
 	if rows.is_empty():
 		return out
-	var house := repo.map3d_fire_room[EVERY]
+	var house := Map3DTables.all().fire_room[EVERY]
 	var small_m := house.clear_m
 	var great_m := house.great_clear_m
 	var round: Array[Body] = []
@@ -79,8 +79,8 @@ static func in_the_open(rows: Array, group: String, repo: DataRepository, height
 		var at := h.at
 		if kind == Map3DTownWall.CURTAIN or kind == Map3DTownWall.GATE:
 			wall.append(at)
-		var own: FireRoom = repo.map3d_fire_room.get(kind, house)
-		var reach := repo.house_kind(kind).footprint_m * h.scale * 0.5
+		var own: FireRoom = Map3DTables.all().fire_room.get(kind, house)
+		var reach := Map3DTables.all().house_kind(kind).footprint_m * h.scale * 0.5
 		round.append(Body.new(at, reach, small_m - own.clear_m, great_m - own.great_clear_m))
 	var middle := round[0].at
 	if not wall.is_empty() and not Geometry2D.is_point_in_polygon(middle, wall):

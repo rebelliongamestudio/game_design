@@ -164,14 +164,14 @@ func bind(repo: DataRepository, state_fn: Callable, paused_fn: Callable, drawn_f
 	WarRoomLights.bind(repo, candles())
 	set_tier(Map3DQuality.resolve_here(GameSettings.path))
 	var env: WorldEnvironment = %Env
-	env.environment.background_color = repo.war_palette["background"]
+	env.environment.background_color = LookTables.all().war_palette["background"]
 	_relief = WarRoomTable.relief_of(repo)
 
 
 ## The graphics tier: the view renders at window px x its render scale, with
 ## its MSAA and anisotropy (graphics_quality.csv, as the 3D map).
 func set_tier(tier: String) -> void:
-	var row := Map3DQuality.row(st.repo, tier)
+	var row := Map3DQuality.row(tier)
 	_render_scale = row.render_scale
 	if is_node_ready():
 		Map3DEnvironment.apply_viewport_quality(_viewport, row)
@@ -687,7 +687,7 @@ func _update_detail() -> void:
 	widths["mark_reach"] = st.repo.bal("war_mark_reach_px") * ink_k
 	var row := _union
 	(%DetailInk as WarInkPainter).paint(WarSheetInk.strokes(st.repo, state(), row, w, WarBake.of(st.repo), r),
-		st.repo.war_palette, widths, lettering())
+		LookTables.all().war_palette, widths, lettering())
 	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_settle_detail(vp)
 	mat.set_shader_parameter("detail_tex", vp.get_texture())

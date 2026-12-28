@@ -47,9 +47,9 @@ static func raw_metres_of_relief(repo: DataRepository, value_0_255: float) -> fl
 ## The pack's relief bitmap, uncompressed; null when it has none. On the main
 ## thread: a texture gives its image through the rendering server.
 static func relief_of(repo: DataRepository) -> Image:
-	if repo.relief_path.is_empty() or not ResourceLoader.exists(repo.relief_path):
+	if repo.pack().relief_texture.is_empty() or not ResourceLoader.exists(repo.pack().relief_texture):
 		return null
-	var tex := load(repo.relief_path) as Texture2D
+	var tex := load(repo.pack().relief_texture) as Texture2D
 	var img := tex.get_image() if tex != null else null
 	if img != null and img.is_compressed():
 		img.decompress()

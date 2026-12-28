@@ -280,15 +280,15 @@ func test_a_unit_moved_or_turned_on_the_same_day_is_drawn_anew() -> void:
 	var layer := Map3DLayerUnits.new()
 	add_child_autofree(layer)
 	layer.bind(ctx, ctx.cam, ctx.game)
-	var key := Map3DUnitBuild.roster_key(layer.ctx, layer.ctx.game)
+	var key := Map3DUnitBuild.roster_key(layer.ctx.game)
 	var drawn: Array = Map3DBattleGroups.sample(ctx, ctx.game, code).key()
 	Regiment.edit_of(state, code).x_m += 30
-	assert_ne(Map3DUnitBuild.roster_key(layer.ctx, layer.ctx.game), key, "the unit's step is seen without camera motion")
+	assert_ne(Map3DUnitBuild.roster_key(layer.ctx.game), key, "the unit's step is seen without camera motion")
 	assert_ne(Map3DBattleGroups.sample(ctx, ctx.game, code).key(), drawn, "and its figures are placed anew")
-	key = Map3DUnitBuild.roster_key(layer.ctx, layer.ctx.game)
+	key = Map3DUnitBuild.roster_key(layer.ctx.game)
 	drawn = Map3DBattleGroups.sample(ctx, ctx.game, code).key()
 	Battle.edit_of(state, battle.id).ground.deployment_axis_deg = 37
-	assert_ne(Map3DUnitBuild.roster_key(layer.ctx, layer.ctx.game), key, "the way the lines face is seen too")
+	assert_ne(Map3DUnitBuild.roster_key(layer.ctx.game), key, "the way the lines face is seen too")
 	assert_ne(Map3DBattleGroups.sample(ctx, ctx.game, code).key(), drawn)
 	assert_eq(Map3DBattleGroups.sample(ctx, ctx.game, code).facing_deg, 37)
 
@@ -396,7 +396,7 @@ func test_group_mode_preserves_unit_seams() -> void:
 	assert_eq(piece.seat.camp_scale, camp_before)
 	var state_hash := SaveLoad.state_hash(state)
 	layer._build.live = [code]
-	layer._build.roster_was = Map3DUnitBuild.roster_key(layer.ctx, layer.ctx.game)
+	layer._build.roster_was = Map3DUnitBuild.roster_key(layer.ctx.game)
 	layer.shown = true
 	layer.step(0.0)
 	ctx.cam.camera_moved.emit()
@@ -625,9 +625,9 @@ func test_nonbattle_fit_count_and_same_day_recovery_rebuild() -> void:
 		assert_eq(piece.build.figures if piece != null else 0, int(want[i]), "fit=%d" % ns[i])
 	Personnel.replace(repo, state, code, 1000)
 	Personnel.move(repo, state, code, "fit", "wounded", 100)
-	var key: Array = Map3DUnitBuild.roster_key(layer.ctx, layer.ctx.game).duplicate(true)
+	var key: Array = Map3DUnitBuild.roster_key(layer.ctx.game).duplicate(true)
 	Personnel.move(repo, state, code, "wounded", "fit", 100)
-	assert_ne(Map3DUnitBuild.roster_key(layer.ctx, layer.ctx.game), key, "same-day fit changes invalidate ordinary formations")
+	assert_ne(Map3DUnitBuild.roster_key(layer.ctx.game), key, "same-day fit changes invalidate ordinary formations")
 	assert_eq(int(layer._build.piece_of(layer.ctx, layer.ctx.game, code).build.figures), 10)
 
 
@@ -758,7 +758,7 @@ func test_a_selected_block_has_one_ring() -> void:
 		assert_null(node.get_node_or_null(Map3DUnitGlow.NAME), "slot %d has no ring of his own" % int(group["slot"]))
 		var way := ring.global_transform.affine_inverse() * node.global_position
 		assert_lt(Vector2(way.x / half.x, way.z / half.y).length(), 1.0, "slot %d stands inside it" % int(group["slot"]))
-	Map3DBattleGroups.boxes(ctx, ctx.cam, piece)
+	Map3DBattleGroups.boxes(ctx.cam, piece)
 	assert_eq((piece.battle.figure_rects as Array).size(), (piece.battle.groups as Array).size(), "one pick box per drawn soldier")
 	Map3DBattleGroups.place(ctx, ctx.cam, piece, Vector2.ZERO, false)
 	assert_false(Map3DUnitGlow.shown(piece), "let go, it goes out")

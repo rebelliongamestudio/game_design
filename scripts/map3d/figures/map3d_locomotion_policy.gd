@@ -14,8 +14,8 @@ class Policy:
 	var solve := Callable()  ## its turn -> pose provider, bound to the arm's plan
 
 
-static func policy(repo: DataRepository, arm: String) -> Policy:
-	var gait: ArmGait = repo.arm_gaits.get(arm)
+static func policy(arm: String) -> Policy:
+	var gait: ArmGait = Map3DTables.all().arm_gaits.get(arm)
 	if gait == null:
 		return _refused("%s has no installed locomotion policy" % arm)
 	if not _cache.has(gait):

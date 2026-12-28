@@ -119,14 +119,14 @@ static func patch(code: String) -> String:
 
 
 ## Hand the ground `mat` (the patched Terrain3D material) the table and the look's relief.
-static func apply(mat: Object, repo: DataRepository, look: Map3DGroundLook) -> void:
+static func apply(mat: Object, look: Map3DGroundLook) -> void:
 	var relief := PackedVector4Array()
 	relief.resize(SLOTS)
 	relief.fill(Vector4(0.0, 0.0, 0.0, 1.0))  # a ground with no row keeps its picture
 	var loose := PackedFloat32Array()
 	loose.resize(SLOTS)
-	for id: int in repo.map3d_ground_kinds:
-		var ground := repo.map3d_ground_kinds[id]
+	for id: int in Map3DTables.all().ground_kinds:
+		var ground := Map3DTables.all().ground_kinds[id]
 		relief[id] = Vector4(ground.ridges, ground.clods, ground.stones, maxf(ground.calm, 1.0))
 		loose[id] = ground.loose
 	mat.call("set_shader_param", "grain_relief", relief)

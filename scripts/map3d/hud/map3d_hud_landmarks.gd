@@ -104,13 +104,12 @@ func _draw() -> void:
 	var list := marks()
 	if list.is_empty():
 		return
-	var repo := ctx.repo
 	var px := mark_px
 	var font := UiPalette.display_font()
 	var halo := Color((get_parent() as Map3DHud).halo_color, 1.0)
-	var text_ink := MapPalette.named(repo, "landmark_text")
-	var high_ink := MapPalette.named(repo, "landmark_high")
-	var low_ink := MapPalette.named(repo, "landmark_low")
+	var text_ink := MapPalette.named("landmark_text")
+	var high_ink := MapPalette.named("landmark_high")
+	var low_ink := MapPalette.named("landmark_low")
 	for mk: Map3DLandmarkMark in list:
 		var p := mk.pos
 		var h := px * 0.5

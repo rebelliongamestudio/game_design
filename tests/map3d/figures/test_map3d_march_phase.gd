@@ -89,9 +89,9 @@ func test_keep_pace_drives_each_figure_by_the_map() -> void:
 ## holds each planted hoof at the run's own constant 2.4224 model m a loop, so it is paced by
 ## stride_m like every other arm.
 func test_no_installed_arm_carries_a_phase_map() -> void:
-	for piece: String in repo.army_art:
-		assert_true(repo.army_art[piece].phase_map.is_empty(), piece)
-	assert_almost_eq(repo.army_art["cavalry"].stride_m, 2.4224, 1e-9)
+	for piece: String in LookTables.all().army_art:
+		assert_true(LookTables.all().army_art[piece].phase_map.is_empty(), piece)
+	assert_almost_eq(LookTables.all().army_art["cavalry"].stride_m, 2.4224, 1e-9)
 
 
 ## The cavalry MARCH keeps its dense keys through the import (cavalry.glb.import bakes at

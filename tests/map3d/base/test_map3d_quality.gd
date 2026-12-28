@@ -24,14 +24,14 @@ func after_each() -> void:
 
 func test_every_tier_has_a_row() -> void:
 	for tier: String in Map3DQuality.TIERS:
-		assert_true(session.kernel.data.graphics_quality.has(tier), tier)
-	assert_eq(Map3DQuality.row(session.kernel.data, "nonsense"), Map3DQuality.row(session.kernel.data, "high"))
+		assert_true(LookTables.all().graphics_quality.has(tier), tier)
+	assert_eq(Map3DQuality.row("nonsense"), Map3DQuality.row("high"))
 
 
 ## high is today's look: every multiplier 1 (balance.csv's own steps at the
 ## window's resolution), the clouds and shadows balance.csv's, the HUD unthrottled.
 func test_high_is_todays_look() -> void:
-	var r := Map3DQuality.row(session.kernel.data, "high")
+	var r := Map3DQuality.row("high")
 	for col: String in ["render_scale", "line_step_mul", "road_step_mul", "river_step_mul"]:
 		assert_eq(float(r.get(col)), 1.0, col)
 	var world := (load(Map3DEnvironment.WORLD_SCENE) as PackedScene).instantiate()
@@ -44,9 +44,9 @@ func test_high_is_todays_look() -> void:
 ## A cheaper tier never draws a line, road or river in FINER steps than a dearer one.
 func test_the_cheaper_tiers_take_longer_steps() -> void:
 	for col: String in ["line_step_mul", "road_step_mul", "river_step_mul"]:
-		var low := float(Map3DQuality.row(session.kernel.data, "low").get(col))
-		var med := float(Map3DQuality.row(session.kernel.data, "medium").get(col))
-		var high := float(Map3DQuality.row(session.kernel.data, "high").get(col))
+		var low := float(Map3DQuality.row("low").get(col))
+		var med := float(Map3DQuality.row("medium").get(col))
+		var high := float(Map3DQuality.row("high").get(col))
 		assert_gte(low, med, col + ": low over medium")
 		assert_gte(med, high, col + ": medium over high")
 
@@ -157,7 +157,7 @@ func test_the_tier_reaches_clouds_steps_and_shadows() -> void:
 	var v := _q_view()
 	v.set_quality("low")
 	var c := v.context()
-	var low := Map3DQuality.row(session.kernel.data, "low")
+	var low := Map3DQuality.row("low")
 	assert_almost_eq(v._qual.line_step(), session.kernel.data.bal("map3d_line_step_m") * low.line_step_mul, 0.01)
 	session.clock.set_speed(1)
 	v._process(0.1)
@@ -221,14 +221,14 @@ func test_the_graphics_page_remembers_the_tier() -> void:
 ## sky's own switch off, no tier turns it on.
 func test_a_tier_only_takes_effects_away() -> void:
 	var sky := _sky(true)
-	Map3DEnvironment.apply_effects_quality(sky, Map3DQuality.row(session.kernel.data, "low"))
+	Map3DEnvironment.apply_effects_quality(sky, Map3DQuality.row("low"))
 	assert_false(sky.environment.ssao_enabled, "low: no SSAO")
 	assert_false(sky.environment.ssil_enabled)
 	assert_true(sky.environment.fog_enabled, "the haze stays on every tier")
-	Map3DEnvironment.apply_effects_quality(sky, Map3DQuality.row(session.kernel.data, "high"))
+	Map3DEnvironment.apply_effects_quality(sky, Map3DQuality.row("high"))
 	assert_true(sky.environment.ssao_enabled)
 	var off := _sky(false)
-	Map3DEnvironment.apply_effects_quality(off, Map3DQuality.row(session.kernel.data, "ultra"))
+	Map3DEnvironment.apply_effects_quality(off, Map3DQuality.row("ultra"))
 	assert_false(off.environment.ssao_enabled, "the sky's own switch off wins over every tier")
 	sky.free()
 	off.free()
@@ -249,7 +249,7 @@ func test_the_finishing_effects_are_spent_up_close() -> void:
 	var vp := SubViewport.new()
 	var sky := _sky(true)
 	var env := sky.environment
-	var high := Map3DQuality.row(session.kernel.data, "high")
+	var high := Map3DQuality.row("high")
 	var edge := 4500.0
 	var balance := session.kernel.data.balance
 	var was: Variant = balance["map3d_close_effects_m"]
@@ -262,7 +262,7 @@ func test_the_finishing_effects_are_spent_up_close() -> void:
 	assert_eq(vp.msaa_3d, Viewport.MSAA_DISABLED, "far out: no MSAA")
 	assert_eq(vp.screen_space_aa, Viewport.SCREEN_SPACE_AA_SMAA, "but SMAA")
 	assert_false(env.ssao_enabled, "and no SSAO")
-	Map3DCloseEffects.apply(session.kernel.data, vp, sky, Map3DQuality.row(session.kernel.data, "ultra"), edge * 2.0)
+	Map3DCloseEffects.apply(session.kernel.data, vp, sky, Map3DQuality.row("ultra"), edge * 2.0)
 	assert_eq(vp.msaa_3d, Viewport.MSAA_DISABLED, "ultra spends its MSAA up close too")
 	assert_eq(vp.screen_space_aa, Viewport.SCREEN_SPACE_AA_SMAA, "with SMAA far out")
 	assert_false(env.ssao_enabled, "and no SSAO")
@@ -291,9 +291,9 @@ func test_the_view_holds_its_pixels_under_the_tiers_cap() -> void:
 	assert_almost_eq(Map3DQuality.px_scale(GraphicsTier.new(), 2.3625), 2.3625,
 		0.0001, "no cap: the whole window")
 	for tier: String in ["low", "medium", "high", "ultra"]:
-		assert_gt(Map3DQuality.row(session.kernel.data, tier).max_px_scale, 0.0, tier + " is capped")
-	assert_gte(Map3DQuality.row(session.kernel.data, "ultra").max_px_scale,
-		Map3DQuality.row(session.kernel.data, "high").max_px_scale, "ultra draws no fewer pixels than high")
+		assert_gt(Map3DQuality.row(tier).max_px_scale, 0.0, tier + " is capped")
+	assert_gte(Map3DQuality.row("ultra").max_px_scale,
+		Map3DQuality.row("high").max_px_scale, "ultra draws no fewer pixels than high")
 
 
 ## The view asks as its pieces walk, before the HUD's own turn in the frame.

@@ -76,7 +76,7 @@ func test_a_building_with_a_height_of_its_own_does_not_take_the_grounds() -> voi
 	var ground := func(_xz: Vector2) -> float: return 30.0
 	var box := AABB(Vector3(-4, 0, -8), Vector3(8, 20, 16))
 	var seat := func(row: Map3DHouse) -> float:
-		return Map3DHouses.seat_of(row, session.kernel.data.map3d_houses[row.type], box, 5.0, 2.0, 1.0, 3, 0.0, ground).y
+		return Map3DHouses.seat_of(row, Map3DTables.all().houses[row.type], box, 5.0, 2.0, 1.0, 3, 0.0, ground).y
 	assert_almost_eq(seat.call(rows[0]), 9.1, 0.001)
 	assert_almost_eq(seat.call(rows[1]), 30.0, 0.001)
 

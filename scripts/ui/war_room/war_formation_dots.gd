@@ -23,8 +23,8 @@ func _draw() -> void:
 		return
 	var gap := session.kernel.data.bal("war_formation_dot_gap_px")
 	var radius := session.kernel.data.bal("war_formation_dot_r_px")
-	var ink: Color = session.kernel.data.war_palette["ink"]
-	var rubric: Color = session.kernel.data.war_palette["rubric"]
+	var ink: Color = LookTables.all().war_palette["ink"]
+	var rubric: Color = LookTables.all().war_palette["rubric"]
 	var slots := deployment_slots()
 	if slots.is_empty():
 		return

@@ -30,8 +30,8 @@ func test_every_balance_key_the_room_reads_is_there() -> void:
 func test_the_palette_has_every_ink_the_room_draws() -> void:
 	for key in ["paper", "paper_age", "ink", "ink_faint", "contour_figure", "hazard_ink", "rubric", "sea_ink", "river_ink",
 			"chalk", "brass", "arrow", "candle", "background", "pencil", "plan_blue", "plan_blue_draft"]:
-		assert_true(repo.war_palette.has(key), key)
-		assert_true(repo.war_palette[key] is Color, key)
+		assert_true(LookTables.all().war_palette.has(key), key)
+		assert_true(LookTables.all().war_palette[key] is Color, key)
 
 
 func test_every_drill_names_a_known_clip_and_real_arms() -> void:

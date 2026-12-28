@@ -349,7 +349,7 @@ func __pose() -> void:
 		return
 	if __bearer_plays != situation:
 		__bearer_plays = situation
-		var row := Map3DAnimator.row_of(repo.map3d_animation, situation)
+		var row := Map3DAnimator.row_of(Map3DTables.all().animation, situation)
 		var clip := Map3DAnimator.clip_named(__bearer_anim, row.action)
 		if clip == "":
 			return

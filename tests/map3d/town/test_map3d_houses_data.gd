@@ -21,7 +21,7 @@ func before_all() -> void:
 
 
 func test_the_table_loads_and_every_row_is_well_formed() -> void:
-	var rows := session.kernel.data.map3d_houses
+	var rows := Map3DTables.all().houses
 	assert_gt(rows.size(), 6, "the type table has a usable set of houses")
 	for type: String in rows:
 		var r := rows[type]
@@ -32,7 +32,7 @@ func test_the_table_loads_and_every_row_is_well_formed() -> void:
 		assert_gt(r.height_m, 0.0, type + " has a height")
 		assert_true(GROUPS.has(r.min_group), type + " names a settlement group")
 		assert_true(SEATS.has(r.seat), type + " names a seat Map3DHouses.seat_of knows")
-		assert_true(session.kernel.data.terrain_palette.has(r.roof),
+		assert_true(LookTables.all().terrain_palette.has(r.roof),
 			type + "'s roof colour is in terrain_palette.csv")
 
 
@@ -41,8 +41,8 @@ func test_every_settlement_group_can_be_filled() -> void:
 	for group: String in GROUPS:
 		for role: String in ROLES:
 			var found := false
-			for type: String in session.kernel.data.map3d_houses:
-				var r := session.kernel.data.map3d_houses[type]
+			for type: String in Map3DTables.all().houses:
+				var r := Map3DTables.all().houses[type]
 				if r.role == role and _group_allows(group, r.min_group):
 					found = true
 			assert_true(found, group + " can be given a " + role)
@@ -53,9 +53,9 @@ func test_every_settlement_group_can_be_filled() -> void:
 ## are DataRepository.bal's to assert.
 func test_the_tuning_keys_exist() -> void:
 	for k: String in BAKE_KEYS:
-		assert_true(session.kernel.data.map3d_bake.has(k), "map3d_bake.csv has " + k)
-	for tier: String in session.kernel.data.graphics_quality:
-		assert_true(session.kernel.data.graphics_quality[tier].house_budget > 0, tier + " has a house_budget")
+		assert_true(Map3DTables.all().bake.has(k), "map3d_bake.csv has " + k)
+	for tier: String in LookTables.all().graphics_quality:
+		assert_true(LookTables.all().graphics_quality[tier].house_budget > 0, tier + " has a house_budget")
 
 
 func _group_allows(group: String, min_group: String) -> bool:
@@ -67,5 +67,5 @@ func _group_allows(group: String, min_group: String) -> bool:
 ## The bake turns the windmills' sails (tools/map3d/bake_works.py) into the wind the map draws.
 func test_the_windmills_are_baked_for_the_maps_wind() -> void:
 	var wind := Map3DLayerWind.new()
-	assert_eq(float(session.kernel.data.map3d_bake["windmill_wind_deg"]), wind.deg)
+	assert_eq(float(Map3DTables.all().bake["windmill_wind_deg"]), wind.deg)
 	wind.free()

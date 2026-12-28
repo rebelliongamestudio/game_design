@@ -65,8 +65,8 @@ func prepare(scene_path: String) -> void:
 	var origin: Array = ctx.meta.get("pack_origin", [0.0, 0.0])
 	mat.call("set_shader_param", "pack_origin", Vector2(float(origin[0]), float(origin[1])))
 	mat.call("set_shader_param", "m_per_px", float(ctx.meta.get("m_per_px", 50.0)))
-	if repo.cell_texture_path != "" and ResourceLoader.exists(repo.cell_texture_path):
-		mat.call("set_shader_param", "cell_index", load(repo.cell_texture_path))
+	if repo.pack().cell_texture != "" and ResourceLoader.exists(repo.pack().cell_texture):
+		mat.call("set_shader_param", "cell_index", load(repo.pack().cell_texture))
 	mat.call("set_shader_param", "tint_mix", 0.0)
 	# HEIGHTS: the ground's world height ramped through
 	# the look's heat_ramp, over 0..elevation_m_per_unit x
@@ -82,7 +82,7 @@ func prepare(scene_path: String) -> void:
 	Map3DGroundRelief.apply(_tint_mat, scene_path, look)
 	Map3DGroundEdge.apply(_tint_mat, look)
 	Map3DGroundBalk.apply(_tint_mat, scene_path, look)
-	Map3DGroundGrain.apply(_tint_mat, repo, look)
+	Map3DGroundGrain.apply(_tint_mat, look)
 	Map3DGroundPictures.apply(_tint_mat, look)
 	Map3DGroundWind.apply(_tint_mat)
 	apply_quality(qual.q())

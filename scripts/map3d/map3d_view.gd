@@ -231,7 +231,7 @@ func _load_world() -> bool:
 	_ctx.cam.window_scale_fn = _window_scale
 	_tier = Map3DQuality.resolve_here(GameSettings.path) if _tier == "" else _tier
 	_qual = _ctx.qual  # one tier for the context's pixel scale and every part that follows it
-	_qual.row = Map3DQuality.merged(_repo, _tier, _overrides)  # the layers read the steps
+	_qual.row = Map3DQuality.merged(_tier, _overrides)  # the layers read the steps
 	_world_slot.add_child(_built)
 	_rig.bind(_ctx, _ctx.cam)
 	_ctx.game.dev = _dev
@@ -318,7 +318,7 @@ func quality_tier() -> String: return _tier
 func _apply_quality() -> void:
 	if not _loaded:
 		return
-	_qual.row = Map3DQuality.merged(_repo, _tier, _overrides)
+	_qual.row = Map3DQuality.merged(_tier, _overrides)
 	_fit_viewport()  # the SubViewport's pixels, then every px uniform
 	Map3DEnvironment.apply_view_quality(_viewport, _sun, _ctx.terrain, _qual.row, _sky)
 	Map3DEnvironment.follow_camera(_repo, _sky, _sun, _ctx, _ctx.cam, _qual)
