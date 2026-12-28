@@ -2680,7 +2680,7 @@ func _stage_battle_encounter() -> void:
 		_battle_frame = true
 
 
-## --battle-men: the crown's units near `own`, who come to the same field, have twenty men each and `own` the
+## --battle-men: the crown's units near `own`, who may come to the same field, have one man each and `own` the
 ## rest of the first number; its foe has the second.
 func __set_men(st: GameState, own: String) -> void:
 	var data := session.kernel.data
@@ -2692,8 +2692,8 @@ func __set_men(st: GameState, own: String) -> void:
 				or ArmyRoute.is_naval(data, st, code) or ArmySystem.living_count(data, st, code) <= 0:
 			continue
 		var arm: String = {BattleTactics.HORSE: "cavalry", BattleTactics.ARCHERS: "archers"}.get(BattleTacticUse.arm_of(data, st, code), "infantry")
-		Drawn.set_arm(data, st, code, arm, 20)
-		left -= 20
+		Drawn.set_arm(data, st, code, arm, 1)
+		left -= 1
 	Drawn.set_arm(data, st, own, "infantry", left)
 	Drawn.set_arm(data, st, foe, "infantry", int(_battle_men[1]))
 
