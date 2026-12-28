@@ -402,11 +402,13 @@ static func settle_defeated_holders(repo: DataRepository, state: GameState, batt
 	return {"status": "applied"}
 
 
+## The end of a storm whose men have no food left to attack (SiegeStorm).
+const NO_FOOD := "no_food"
 ## A battle's end, by its code: the key of its words.
 const ENDS := {"town_fallen": "army.warrant.end.town_fallen", "called_off": "army.warrant.end.called_off",
 	"rout_attacker": "army.warrant.end.rout_attacker", "rout_defender": "army.warrant.end.rout_defender",
 	"emptied": "army.warrant.end.emptied", "withdrawn": "army.warrant.end.withdrawn",
-	"rounds": "army.warrant.end.draw", "truce": "army.warrant.end.truce",
+	NO_FOOD: "army.warrant.end.no_food", "rounds": "army.warrant.end.draw", "truce": "army.warrant.end.truce",
 	"terms_foe": "army.warrant.end.terms_foe", "terms_crown": "army.warrant.end.terms_crown"}
 
 

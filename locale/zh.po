@@ -409,6 +409,9 @@ msgstr "久战不决，攻方退去"
 msgid "army.warrant.end.emptied"
 msgstr "已无人可战"
 
+msgid "army.warrant.end.no_food"
+msgstr "攻城一方断粮"
+
 msgid "army.warrant.end.rout_attacker"
 msgstr "攻方溃败"
 
@@ -19172,6 +19175,9 @@ msgstr "{Host_name}：{mode_name}。"
 msgid "dev.host.moves_on"
 msgstr "最早{date}从该城继续进军。"
 
+msgid "dev.host.no_food"
+msgstr "无法强攻：没有进攻所需的军粮。"
+
 msgid "dev.host.no_way_in"
 msgstr "还不能强攻：城墙没有缺口，也没有云梯。"
 
@@ -20096,6 +20102,9 @@ msgstr "{place}之战在第 {rounds} 天结束：{raider_realm}的大军占据�
 
 msgid "letter.battle.battle_end_lost_rebels"
 msgstr "{place}之战在第 {rounds} 天结束：叛军占据了战场，我军被击退。"
+
+msgid "letter.battle.battle_end_no_food"
+msgstr "{place}之战在第 {rounds} 天中止：攻城一方断粮，无力再战。"
 
 msgid "letter.battle.battle_end_none"
 msgstr "{place}之战在第 {rounds} 天结束：再没有人站着去争夺战场。"
@@ -21129,6 +21138,9 @@ msgstr "陛下，这件事要您拿主意：{matter}"
 msgid "letter.report.needs_too"
 msgstr "还有一件：{matter}"
 
+msgid "letter.siege.awaits_food"
+msgstr "城防已有可乘之处，但部队没有军粮，无法强攻。须等补给送到。"
+
 msgid "letter.siege.awaits_order"
 msgstr "我军随时可以强攻，静候您的命令。"
 
@@ -21210,11 +21222,17 @@ msgstr "对{town}的强攻被击退，云梯尽失。要重新造好才能再次
 msgid "letter.siege.sacked"
 msgstr "士兵洗劫了城镇：价值 {goods} 的物资归入您的军需储备。"
 
+msgid "letter.siege.storm_broken_off"
+msgstr "强攻{town}的部队断粮，无力再战，我已下令收兵。补给送到后，请您重新下令。"
+
 msgid "letter.siege.storm_cost"
 msgstr "此战我军阵亡 {dead} 人，负伤 {wounded} 人，被俘 {captured} 人。"
 
 msgid "letter.siege.storm_goes_in"
 msgstr "强攻的命令已下，部队即将出击。"
+
+msgid "letter.siege.storm_off"
+msgstr "部队断粮，无力强攻{town}，我已取消这次强攻。补给送到后，请您重新下令。"
 
 msgid "letter.siege.strength"
 msgstr "城下我军能战者 {men} 人。"
@@ -23343,6 +23361,9 @@ msgstr "{town}城墙完好，又没有云梯，眼下无法强攻。"
 
 msgid "order.refused.siege_none"
 msgstr "{town}城下没有我们的军队。"
+
+msgid "order.refused.siege_storm_no_food"
+msgstr "{town}城下的部队没有军粮，无法强攻。须先把补给送到。"
 
 msgid "order.refused.siege_storm_ordered"
 msgstr "强攻{town}的命令已经下达。"

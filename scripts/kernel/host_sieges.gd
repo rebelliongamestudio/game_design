@@ -21,7 +21,8 @@ extends RefCounted
 ##     gate to occupy it; else the men's work, the blockade and hunger,
 ##     and when the leading host wants to storm (SiegeStorm.wanted) an assault is
 ##     owed, armed for tomorrow's battles (the flag stands while the assault's battle lasts,
-##     and an owed assault that found no battle is tried again the next day);
+##     and an owed assault that found no battle is tried again the next day; one
+##     whose stormers have all run out of food is off, SiegeStorm.off_for_food);
 ##  3. a HOLD host whose town's manor another house holds again (taken back),
 ##     or with no live column left, RETREATs; a host that took a town and
 ##     holds it no more gives the manors back (liberated);

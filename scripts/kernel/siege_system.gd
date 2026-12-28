@@ -19,7 +19,7 @@ extends RefCounted
 ## either side's); its holder (MapOwnership.town_holder) is the occupier until it is freed.
 
 ## The prefix of a crown besieger's events (siege_ours_begin, _day, _repulsed,
-## _taken, _lifted, _liberated).
+## _storm_off {fought}: no food for it, _taken, _lifted, _liberated).
 const OURS := "siege_ours_"
 
 ## The `siege` column of a tier (data/battle/battle_outcomes.csv) whose round takes the walls.
@@ -513,7 +513,13 @@ static func siege_day(repo: DataRepository, state: GameState, lead: String, id: 
 	if bool(a["breach"]) and __holds_out(repo, state, town):
 		a["breach"] = false
 		rec.owe_assault(true)
-	if bool(a["fought"]) and not bool(a["breach"]) and not rec.assault_due \
+	var no_food := (rec.assault or rec.assault_due) and not bool(a["breach"]) and SiegeStorm.off_for_food(repo, state, sid)
+	if no_food:
+		rec.owe_assault(false)
+		rec.arm_assault(false)
+		if crown:
+			events.append({"kind": k + "storm_off", "host": lead, "town": town, "day": today, "fought": bool(a["fought"])})
+	elif bool(a["fought"]) and not bool(a["breach"]) and not rec.assault_due \
 			and not _assault_running(state, town, hosts, units):
 		events.append({"kind": k + "repulsed", "host": lead, "town": town, "day": today, "ladders": rec.ladders > 0})
 		SiegeTactics.lose_ladders(state, sid)

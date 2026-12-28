@@ -13,12 +13,32 @@ static func possible(repo: DataRepository, state: GameState, rec: Siege) -> bool
 	return rec.breach or SiegeTactics.ladders_ready(repo, state, rec)
 
 
-## Whether the leading host of record `id` storms its town tomorrow. The town can be stormed, and
-## either it starves, or the host has waited its doctrine's storm_rest_days since it sat down or last
+## Whether anybody who would storm the town of record `id` carries the food for it: a unit attacks only
+## on a full day's food and what an attack takes besides (BattleRounds.can_attack). Those whom a battle
+## at the town holds already count too. True where nobody is free to storm: it is not food he lacks.
+static func has_food(repo: DataRepository, state: GameState, id: String) -> bool:
+	var stormers := __stormers(repo, state, id)
+	var battle := BattleContacts.battle_at(state, state.sieges[id].town)
+	if battle != null:
+		stormers = stormers + battle.att.units.filter(func(code: String) -> bool:
+			return BattleEngagement.stands(repo, state, battle, code))
+	return stormers.is_empty() or stormers.any(func(code: String) -> bool: return BattleRounds.can_attack(repo, state, code))
+
+
+## Whether the storm of record `id`, ordered or fought today, is off for want of food: somebody still
+## defends the town, nobody fights for it now, and nobody who would has the food (has_food).
+static func off_for_food(repo: DataRepository, state: GameState, id: String) -> bool:
+	var town := state.sieges[id].town
+	return BattleContacts.battle_at(state, town) == null and SiegeSystem.garrison_fit(repo, state, town) > 0 \
+		and not has_food(repo, state, id)
+
+
+## Whether the leading host of record `id` storms its town tomorrow. The town can be stormed, those who
+## would go in have the food for it, and either it starves, or the host has waited its doctrine's storm_rest_days since it sat down or last
 ## stormed and its odds are at least the doctrine's storm_odds_permille.
 static func wanted(repo: DataRepository, state: GameState, id: String) -> bool:
 	var rec: Siege = state.sieges[id]
-	if not possible(repo, state, rec):
+	if not possible(repo, state, rec) or not has_food(repo, state, id):
 		return false
 	if SiegeSystem.starving(repo, state, rec.town):
 		return true
@@ -81,13 +101,29 @@ static func __power(repo: DataRepository, state: GameState, id: String, code: St
 
 
 ## The day's storms: every record whose assault flag is up, a host's or the crown's, sends its
-## columns in, then the stormers of every battle at a town come up to the defenders.
+## columns in, then the stormers of every battle at a town come up to the defenders. One whose stormers
+## have all run out of food sends nobody, and a battle of theirs is broken off (__break_off).
 static func day(repo: DataRepository, state: GameState, events: Array) -> void:
 	var ids: Array = state.sieges.keys()
 	ids.sort()
 	for id: String in ids:
-		if state.sieges[id].assault:
+		if state.sieges[id].assault and has_food(repo, state, id):
 			__send(repo, state, id, events)
+		elif state.sieges[id].assault:
+			__break_off(repo, state, id, events)
+
+
+## The storm of record `id` ends where its stormers stand, all of them without the food to attack: no
+## side has won it. A battle in which a defender attacks goes on.
+static func __break_off(repo: DataRepository, state: GameState, id: String, events: Array) -> void:
+	var battle := BattleContacts.battle_at(state, state.sieges[id].town)
+	if battle == null or battle.pending_round != null or (battle.att.units + battle.def.units).any(func(code: String) -> bool:
+			return BattleRounds.unit_action(repo, state, battle, code).kind == "attack"):
+		return
+	battle = Battle.edit_of(state, battle.id)
+	BattleSystem.close(repo, state, battle, BattleSystem.NO_FOOD, events)
+	state.battles = state.battles.filter(func(b: Battle) -> bool: return b.id != battle.id)
+	ArmyGround.open_out(repo, state, battle.att.units + battle.def.units)
 
 
 ## The record's free stationed columns go in together, nearest to the town first, each against
@@ -114,10 +150,13 @@ static func __send(repo: DataRepository, state: GameState, id: String, events: A
 
 
 ## The columns of record `id` that would go in, nearest to the town first: the free stationed ones
-## that fight nowhere, the worn only when there is no other.
+## that fight nowhere, those without the food to attack, and then the worn, only when there is no other.
 static func __stormers(repo: DataRepository, state: GameState, id: String) -> Array:
 	var columns := __by_distance(repo, state, SiegeGround.stationed(repo, state, id).filter(__free.bind(repo, state)).filter(
 		func(c: String) -> bool: return Battle.of(state, c) == null), MapManors.town_point_m(repo, state.sieges[id].town))
+	var fed := columns.filter(func(c: String) -> bool: return BattleRounds.can_attack(repo, state, c))
+	if not fed.is_empty():
+		columns = fed
 	var fresh := columns.filter(func(c: String) -> bool: return not BattleBreak.worn(repo, state, c))
 	return columns if fresh.is_empty() else fresh
 
