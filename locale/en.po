@@ -27311,22 +27311,22 @@ msgstr "Resolutions of the Council"
 msgid "ui.scene.war_room.war_deploy_scroll.scrollbutton.tooltip_text"
 msgstr "Resolutions of the Council"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.docktitle.text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.docktitle.text"
 msgstr "Regiment"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.taskorders.taskbuttons.canceltask.text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.taskorders.taskbuttons.canceltask.text"
 msgstr "Cancel task"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.taskorders.taskbuttons.sendtask.text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.taskorders.taskbuttons.sendtask.text"
 msgstr "Send task"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.taskorders.taskheader.text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.taskorders.taskheader.text"
 msgstr "Battle task"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.taskorders.taskpicks.target.tooltip_text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.taskorders.taskpicks.target.tooltip_text"
 msgstr "Against"
 
-msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockbody.taskorders.taskpicks.task.tooltip_text"
+msgid "ui.scene.war_room.war_folio.docket.dockbook.dockpage.dockscroll.dockbody.taskorders.taskpicks.task.tooltip_text"
 msgstr "Task"
 
 msgid "ui.scene.war_room.war_folio.docket.dockbook.tooltip_text"
