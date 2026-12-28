@@ -29,7 +29,7 @@ Beyond the King's Words — Chapter 0 Design Doc
 | 分支表 | `data/story/chapter_branches.csv` |
 | 结果台词 | `data/council/templates.csv`（`event_c0_*`） |
 | 插图的 prompt（变体共用原拍的图） | `docs/references/art_prompt_library.md` §8.6 → `assets/imagegen/event_art.csv` |
-| 测试 | `tests/kernel/test_chapter_zero.gd` |
+| 测试 | `tests/kernel/council/test_chapter_zero.gd` |
 
 **没有新的 ChapterRunner，也没有第二套事件格式。** 本作已经有一整套事件系统——`EventSystem` 取事件、`TriggerDsl` 判条件、`EventEffects` 执行效果、`StorySource` 读散文、会见窗显示、存档带着走。序章是**这套系统里的一条链**，不是它旁边的第二套东西。为此对内核只加了三样小东西：
 
@@ -169,7 +169,7 @@ lord_gold 861    unrest 0           legitimacy 50   contentment 50
 
 **拖延换不来时间。** 第 11 个月（`bond_month`，`data/story/balance.csv`）一开始，内核就记下当天的四个数（`EventState.Reckoning`）；国王再晚作答，结局也按这四个数判。拖过这个月才听的秋收不算在内。
 
-**约定有一页纸，玩家随时能看。** C0-06（或 C0-06P）的每个答复都用 `bond:` 算子写下它：信件板“确凿事实”一栏里的 *The Bond of the Louthton*（`Bond`，`scripts/kernel/bond.gd`）。上面是四条线、王国**此刻**站在哪里、还差多少，以及议会在哪个月核对。线只有一处，就是 `chapter_branches.csv`；这一页照着当前这条路读：烧了磨坊，动乱的线变成 35，民心一行写着议会不再过问。顶栏没有的两个数（动乱、民心）也在这里。议会的台词里不出现数字（`COUNCIL_SYSTEM.md`），数字都在纸上。
+**约定有一页纸，玩家随时能看。** C0-06（或 C0-06P）的每个答复都用 `bond:` 算子写下它：信件板“确凿事实”一栏里的 *The Bond of the Louthton*（`Bond`，`scripts/kernel/council/bond.gd`）。上面是四条线、王国**此刻**站在哪里、还差多少，以及议会在哪个月核对。线只有一处，就是 `chapter_branches.csv`；这一页照着当前这条路读：烧了磨坊，动乱的线变成 35，民心一行写着议会不再过问。顶栏没有的两个数（动乱、民心）也在这里。议会的台词里不出现数字（`COUNCIL_SYSTEM.md`），数字都在纸上。
 
 清算那一刻（`c0_br_ending` 或 `c0_br_spared` 被读到时）这一页定格，写上当天的数字和结论。一个月后的结局场景在正文前面先点名是哪一条线断的、差多少，或者说约定守住了。
 

@@ -5,7 +5,7 @@ import unittest
 
 import daily_report as d
 
-SIEGE = 'tests/kernel/test_siege.gd'
+SIEGE = 'tests/kernel/siege/test_siege.gd'
 A, B = {'run': 1, 'sha': 'a' * 40, 'before': 'z' * 40}, {'run': 2, 'sha': 'b' * 40, 'before': 'a' * 40}
 
 

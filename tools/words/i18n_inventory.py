@@ -1,6 +1,6 @@
 """The player text the engine still writes itself (docs/design/I18N.md §10).
 
-Scans scripts/kernel/*.gd for string literals that read as English for the
+Scans the scripts under scripts/kernel/ for string literals that read as English for the
 player (two or more words) and sorts each by kind, from where it stands:
 
   validator  inside a String-returning function named *valid*/*refus*/*why*/
@@ -84,7 +84,7 @@ def _functions(path: str) -> list:
 def scan(root: str = ROOT) -> list:
     """[(kind, path, line, text)] for every counted literal."""
     rows = []
-    paths = sorted(glob.glob(os.path.join(root, "scripts", "kernel", "*.gd")))
+    paths = sorted(glob.glob(os.path.join(root, "scripts", "kernel", "**", "*.gd"), recursive=True))
     if not paths:
         # After a folder rename this would scan nothing and report 0.
         raise SystemExit("i18n_inventory: no scripts under scripts/kernel/")

@@ -5,20 +5,26 @@ extends GutTest
 ## older save stored goes through Msg.legacy, where it can be found.
 
 const SourceCode := preload("res://tests/source_code.gd")
+const Layers := preload("res://tests/kernel/test_kernel_layers.gd")
+const ACTIONS := "res://scripts/kernel/orders/action_system.gd"
 
-const ENGINE_DIR := "res://scripts/kernel"
-const ACTIONS := "res://scripts/kernel/action_system.gd"
+static var _files := {}   # file name -> path, of every script of the kernel
+
+
+## The kernel's scripts by file name, whatever folder they stand in.
+static func _engine() -> Dictionary:
+	if _files.is_empty():
+		for path: String in Layers.kernel_scripts():
+			_files[path.get_file()] = path
+	return _files
 
 
 func test_the_engine_translates_nothing() -> void:
 	var re := RegEx.create_from_string("\\btr(_n)?\\(|\\bTranslationServer\\b|\\batr(_n)?\\(")
 	var offences: Array = []
-	var d := DirAccess.open(ENGINE_DIR)
-	for f: String in d.get_files():
-		if not f.ends_with(".gd"):
-			continue
+	for f: String in _engine():
 		var n := 0
-		for line: String in SourceCode.of(ENGINE_DIR + "/" + f).split("\n"):
+		for line: String in SourceCode.of(_engine()[f]).split("\n"):
 			n += 1
 			if re.search(line) != null:
 				offences.append("%s:%d" % [f, n])
@@ -43,7 +49,7 @@ func test_the_validators_return_no_sentence() -> void:
 	var offences: Array = []
 	var seen: Array = []
 	var current := ""
-	for path: String in [ACTIONS, ENGINE_DIR + "/action_validators.gd"]:
+	for path: String in [ACTIONS, _engine()["action_validators.gd"]]:
 		var n := 0
 		for line: String in SourceCode.of(path).split("\n"):
 			n += 1
@@ -89,7 +95,7 @@ func test_the_moved_refusals_return_no_sentence() -> void:
 		var seen: Array = []
 		var current := ""
 		var n := 0
-		for line: String in SourceCode.of(ENGINE_DIR + "/" + file).split("\n"):
+		for line: String in SourceCode.of(_engine()[file]).split("\n"):
 			n += 1
 			var m := func_re.search(line)
 			if m != null:
@@ -107,12 +113,11 @@ func test_the_moved_refusals_return_no_sentence() -> void:
 ## save stored, or a reason passed on as given), so every call stands on a line that tests for it.
 func test_legacy_wraps_only_a_string_it_tested_for() -> void:
 	var offences: Array = []
-	var d := DirAccess.open(ENGINE_DIR)
-	for f: String in d.get_files():
-		if not f.ends_with(".gd") or f == "msg.gd":
+	for f: String in _engine():
+		if f == "msg.gd":
 			continue
 		var n := 0
-		for code: String in SourceCode.of(ENGINE_DIR + "/" + f).split("\n"):
+		for code: String in SourceCode.of(_engine()[f]).split("\n"):
 			n += 1
 			if code.contains("Msg.legacy(") and not (code.contains(" is String") or code.contains("Msg.is_message(")):
 				offences.append("%s:%d  %s" % [f, n, code.strip_edges()])
@@ -128,11 +133,8 @@ func test_legacy_wraps_only_a_string_it_tested_for() -> void:
 func test_opinion_and_attribute_reasons_are_never_sentences() -> void:
 	var sentence := RegEx.create_from_string("\"[^\"\\n]*\"")   # each string literal, left to right
 	var offences: Array = []
-	var d := DirAccess.open(ENGINE_DIR)
-	for f: String in d.get_files():
-		if not f.ends_with(".gd"):
-			continue
-		var code := SourceCode.of(ENGINE_DIR + "/" + f)
+	for f: String in _engine():
+		var code := SourceCode.of(_engine()[f])
 		for call: String in ["change_opinion(", "change_attribute(", "set_owner(", "annex(", "start_work(", "rush_work(", "demolish(", "set_focus(", "WorldLedger.apply(", "WorldLedger.set_enum(", "ArmyGroups.form(", "ArmyGroups.disband(", "ArmyGroups.leave(", "leave(repo, state, c,", "_log(repo, state, id,", "DevelopmentSystem.move(", "MilitaryRoster.mobilize(", "MilitaryRoster.transition(", "MilitaryRoster.transfer_units(", "MilitaryRoster.activate(", "assign_commander(", "Commanders.assign(", "clear_unfit(", ".vacate(", "_transition(state, record,", "_transition(state, previous,", "_note(state, task,", "_revise(state,"]:
 			var at := code.find(call)
 			while at >= 0:
@@ -164,7 +166,7 @@ func test_ledger_labels_are_never_sentences() -> void:
 	var offences: Array = []
 	var inside := false
 	var n := 0
-	for code: String in SourceCode.of(ENGINE_DIR + "/ledger_resolvers.gd").split("\n"):
+	for code: String in SourceCode.of(_engine()["ledger_resolvers.gd"]).split("\n"):
 		n += 1
 		if code.begins_with("static func ") or code.begins_with("func "):
 			inside = code.contains("_label_of_raw(")
@@ -182,11 +184,10 @@ func test_ledger_labels_are_never_sentences() -> void:
 ## with a space, or a "%"-format. A data table's label is a variable, so it passes.
 func test_letter_titles_and_labels_are_never_sentences() -> void:
 	var offences: Array = []
-	var d := DirAccess.open(ENGINE_DIR)
-	for f: String in d.get_files():
-		if not f.ends_with(".gd") or f == "missive.gd":
+	for f: String in _engine():
+		if f == "missive.gd":
 			continue
-		var code := SourceCode.of(ENGINE_DIR + "/" + f)
+		var code := SourceCode.of(_engine()[f])
 		for call: String in ["Missive.new(", "Missive.Said.new(", "Missive.Exact.new(", "Missive.Span.new(", "Missive.Audited.new(", "_sighting_letter("]:
 			var which := 4 if call == "Missive.new(" else (5 if call == "_sighting_letter(" else 1)
 			var at := code.find(call)
@@ -245,7 +246,7 @@ func test_map_cards_build_no_sentences() -> void:
 	var offences: Array = []
 	for f: String in CARD_BUILDERS:
 		var n := 0
-		for line: String in SourceCode.of(ENGINE_DIR + "/" + f).split("\n"):
+		for line: String in SourceCode.of(_engine()[f]).split("\n"):
 			n += 1
 			for m: RegExMatch in words.search_all(line):
 				var s := m.get_string(1)
@@ -260,9 +261,9 @@ func test_map_cards_build_no_sentences() -> void:
 ## keys, as a map card's are). Their words are Msg.make keys.
 const WAR_ROOM_BUILDERS := ["courier_card.gd", "war_folio.gd", "war_ground.gd", "war_piece_slip.gd", "war_room.gd",
 	"battle_presentation.gd", "order_pipeline.gd", "action_system.gd", "action_validators.gd", "king_system.gd",
-	"courier_system.gd", "courier_arrivals.gd", "courier_news.gd", "war_plans.gd", "prisoner_communications.gd", "siege_tactics.gd", "siege_blockade.gd",
-	"siege_record.gd", "battle_report.gd", "battle_rules.gd", "battle_command.gd", "family_losses.gd",
-	"law_effects.gd", "development_system.gd"]
+	"courier_system.gd", "courier_arrivals.gd", "courier_news.gd", "war_plans.gd", "prisoner_communications.gd",
+	"siege_tactics.gd", "siege_blockade.gd", "battle_report.gd", "battle_rules.gd", "battle_command.gd",
+	"family_losses.gd", "law_effects.gd", "development_system.gd"]
 
 
 ## A mirrored data cell (data/words/words.csv; I18N.md §4, "Data") never enters
@@ -279,11 +280,11 @@ const MIRRORED_READS := ["manor_buildings", "manor_focus", "ledger_governance", 
 
 func test_the_kernel_never_reads_a_mirrored_label() -> void:
 	var offences: Array = []
-	for path: String in DirAccess.get_files_at(ENGINE_DIR):
-		if not path.ends_with(".gd") or path in ["data_repository.gd", "data_load.gd", "map_pack_loader.gd"]:
+	for path: String in _engine():
+		if path in ["data_repository.gd", "data_load.gd", "map_pack_loader.gd"]:
 			continue
 		var n := 0
-		for code: String in SourceCode.of(ENGINE_DIR + "/" + path).split("\n"):
+		for code: String in SourceCode.of(_engine()[path]).split("\n"):
 			n += 1
 			if (code.contains("\"label\"") or code.contains("].label")) and MIRRORED_READS.any(func(s: String) -> bool: return code.contains(s)):
 				offences.append("%s:%d  %s" % [path, n, code.strip_edges()])
@@ -296,7 +297,7 @@ func test_the_war_room_builders_write_no_words() -> void:
 	var offences: Array = []
 	for f: String in WAR_ROOM_BUILDERS:
 		var n := 0
-		for code: String in SourceCode.of(ENGINE_DIR + "/" + f).split("\n"):
+		for code: String in SourceCode.of(_engine()[f]).split("\n"):
 			n += 1
 			if code.contains("push_error(") or code.contains("assert("):
 				continue
@@ -312,12 +313,11 @@ func test_the_war_room_builders_write_no_words() -> void:
 func test_battle_reasons_are_messages() -> void:
 	var set_reason := RegEx.create_from_string("(\"\\w*reason\"\\]?\\s*[:=]\\s*)\"[^\"]*[A-Za-z]{2,} [A-Za-z]{2,}")
 	var offences: Array = []
-	var d := DirAccess.open(ENGINE_DIR)
-	for f: String in d.get_files():
-		if not (f.begins_with("battle_") and f.ends_with(".gd")):
+	for f: String in _engine():
+		if not f.begins_with("battle_"):
 			continue
 		var n := 0
-		for line: String in SourceCode.of(ENGINE_DIR + "/" + f).split("\n"):
+		for line: String in SourceCode.of(_engine()[f]).split("\n"):
 			n += 1
 			if set_reason.search(line) != null:
 				offences.append("%s:%d" % [f, n])
@@ -374,15 +374,15 @@ func test_the_worded_screens_write_no_words() -> void:
 ## line that tests `is String` first, the model's words (`Msg.model`), an older
 ## save's text (`Msg.legacy`), or one of READ_AS_TEXT, each with its reason.
 const READ_AS_TEXT := {
-	"kernel/battle_events.gd|String(modifier.reason)": "an event modifier's reason is its data row's",
-	"kernel/belief.gd|String(veto[\"reason\"])": "a belief's veto is the model's own words",
-	"kernel/military_bootstrap.gd|String(receipt.get(\"reason\", \"\"))": "the line before refuses a reason that is not a String",
-	"kernel/missive_writer.gd|String(departure[\"why\"])": "a departure's why is a code",
-	"kernel/missive_writer.gd|String(l[\"why\"])": "a departure's why is a code",
-	"kernel/missive_writer.gd|String(e[\"why\"])": "a battle end's why is a code",
-	"kernel/prisoner_disposition.gd|String(request.reason)": "the reason the player typed for the terms",
-	"kernel/prisoner_disposition.gd|String(row.reason)": "a disposition's data row",
-	"kernel/raid_system.gd|String(l.get(\"why\", \"\"))": "a host's why is a code",
+	"kernel/battle/battle_events.gd|String(modifier.reason)": "an event modifier's reason is its data row's",
+	"kernel/people/belief.gd|String(veto[\"reason\"])": "a belief's veto is the model's own words",
+	"kernel/month/military_bootstrap.gd|String(receipt.get(\"reason\", \"\"))": "the line before refuses a reason that is not a String",
+	"kernel/letters/missive_writer.gd|String(departure[\"why\"])": "a departure's why is a code",
+	"kernel/letters/missive_writer.gd|String(l[\"why\"])": "a departure's why is a code",
+	"kernel/letters/missive_writer.gd|String(e[\"why\"])": "a battle end's why is a code",
+	"kernel/regiments/prisoner_disposition.gd|String(request.reason)": "the reason the player typed for the terms",
+	"kernel/regiments/prisoner_disposition.gd|String(row.reason)": "a disposition's data row",
+	"kernel/enemy/raid_system.gd|String(l.get(\"why\", \"\"))": "a host's why is a code",
 	"llm/response_validator.gd|String(imp.get(\"reason\", \"\"))": "the model's own words, before they become a message",
 	"ui/map/march_confirm_panel.gd|String(o.get(\"why\", \"\"))": "the menu's options carry worded Strings",
 }
@@ -427,7 +427,7 @@ func test_card_field_names_are_codes() -> void:
 	var offences: Array = []
 	for f: String in ["map_cards.gd", "map_regiments.gd", "courier_card.gd", "sighting.gd", "realm_cards.gd", "faction_cards.gd"]:
 		var n := 0
-		for line: String in SourceCode.of(ENGINE_DIR + "/" + f).split("\n"):
+		for line: String in SourceCode.of(_engine()[f]).split("\n"):
 			n += 1
 			if named.search(line) != null:
 				offences.append("%s:%d" % [f, n])
@@ -438,7 +438,7 @@ func test_card_field_names_are_codes() -> void:
 			if code.search(field) == null and en.get_message(StringName(field)) == &"":
 				offences.append("fact_card_sections.csv: " + field)
 	assert_eq(offences, [], "a card's fact is named by its code, or by the key of its label's line")
-	assert_false(SourceCode.of(ENGINE_DIR + "/map_manors.gd").contains("\"the open sea\""), "intel.open_sea")
+	assert_false(SourceCode.of(_engine()["map_manors.gd"]).contains("\"the open sea\""), "intel.open_sea")
 
 
 ## A siege's reasons are messages: no siege_*.gd file sets a
@@ -448,12 +448,11 @@ func test_card_field_names_are_codes() -> void:
 func test_siege_reasons_are_messages() -> void:
 	var set_reason := RegEx.create_from_string("(\"(\\w*reason|by)\"\\]?\\s*[:=]\\s*|var (reason|back|by) := )\"[^\"]*[A-Za-z]{2,} [A-Za-z]{2,}")
 	var offences: Array = []
-	var d := DirAccess.open(ENGINE_DIR)
-	for f: String in d.get_files():
-		if not (f.begins_with("siege_") and f.ends_with(".gd")):
+	for f: String in _engine():
+		if not f.begins_with("siege_"):
 			continue
 		var n := 0
-		for line: String in SourceCode.of(ENGINE_DIR + "/" + f).split("\n"):
+		for line: String in SourceCode.of(_engine()[f]).split("\n"):
 			n += 1
 			if set_reason.search(line) != null or line.contains("'s royal army"):
 				offences.append("%s:%d" % [f, n])
@@ -466,7 +465,7 @@ func test_the_months_reasons_are_messages() -> void:
 	var said := RegEx.create_from_string("_(apply|set_metric|drift_toward)\\(.*\"[^\"]*[A-Za-z]{2,} [A-Za-z]{2,}[^\"]*\"\\)")
 	var offences: Array = []
 	var n := 0
-	for line: String in SourceCode.of(ENGINE_DIR + "/tick_engine.gd").split("\n"):
+	for line: String in SourceCode.of(_engine()["tick_engine.gd"]).split("\n"):
 		n += 1
 		if said.search(line) != null:
 			offences.append("tick_engine.gd:%d" % n)
@@ -482,10 +481,9 @@ func test_news_and_sightings_read_no_template_rows() -> void:
 		if line.begins_with("raid_news_") or line.begins_with("sighting_") or line.begins_with("army_"):
 			rows.append(line.get_slice(",", 0))
 	assert_eq(rows, [], "news and sighting words live in locale/en.po")
-	var d := DirAccess.open(ENGINE_DIR)
 	var offences: Array = []
-	for f: String in d.get_files():
-		if f.ends_with(".gd") and SourceCode.of(ENGINE_DIR + "/" + f).contains("battle_words("):
+	for f: String in _engine():
+		if SourceCode.of(_engine()[f]).contains("battle_words("):
 			offences.append(f)
 	assert_eq(offences, [], "MissiveWriter.battle_words is gone: a line is Msg.make")
 
@@ -495,11 +493,8 @@ func test_news_and_sightings_read_no_template_rows() -> void:
 ## literal or a "%"-format. A map pack's label comes from its data row.
 func test_a_kernel_made_hazard_is_labelled_by_a_message() -> void:
 	var offences: Array = []
-	var d := DirAccess.open(ENGINE_DIR)
-	for f: String in d.get_files():
-		if not f.ends_with(".gd"):
-			continue
-		var code := SourceCode.of(ENGINE_DIR + "/" + f)
+	for f: String in _engine():
+		var code := SourceCode.of(_engine()[f])
 		var at := code.find("Hazards.add(")
 		while at >= 0:
 			var args := _args_of(code, code.find("(", at) + 1)
@@ -514,11 +509,12 @@ func test_a_kernel_made_hazard_is_labelled_by_a_message() -> void:
 ## The integrity and migration reasons are developer diagnostics:
 ## a file of DIAG_FILES returns no English reason — no `return "…"` and no
 ## `"error": "…"` holding words; it returns Msg.diag("<file>.<what>", params).
-const DIAG_FILES := ["day_resolution.gd", "military_bootstrap.gd", "campaign_factory.gd", "battle_groups.gd", "battle_group_migration.gd", "battle_deployment.gd",
-	"battle_group_geometry.gd", "battle_strength.gd", "battle_system.gd", "battle_rounds.gd", "battle_contacts.gd", "battle_retreat.gd", "military_reorganization.gd", "army_split.gd",
-	"military_roster.gd", "prisoner_system.gd", "recruitment_system.gd", "siege_tactics.gd",
-	"siege_blockade.gd", "siege_record.gd", "tick_engine.gd", "world_ledger.gd", "world_figures.gd", "battle_day.gd", "law_system.gd", "law_decrees.gd", "camp_laws.gd", "prisoner_disposition.gd",
-	"military_commanders.gd", "governance.gd", "workshop_system.gd", "market_system.gd", "industry_system.gd"]
+const DIAG_FILES := ["day_resolution.gd", "military_bootstrap.gd", "campaign_factory.gd", "battle_deployment.gd",
+	"battle_strength.gd", "battle_system.gd", "battle_rounds.gd", "battle_contacts.gd", "battle_retreat.gd",
+	"military_reorganization.gd", "army_split.gd", "military_roster.gd", "prisoner_system.gd", "recruitment_system.gd",
+	"siege_tactics.gd", "siege_blockade.gd", "tick_engine.gd", "world_ledger.gd", "world_figures.gd", "battle_day.gd",
+	"law_system.gd", "law_decrees.gd", "camp_laws.gd", "prisoner_disposition.gd", "military_commanders.gd",
+	"governance.gd", "workshop_system.gd", "market_system.gd", "industry_system.gd"]
 
 
 func test_integrity_reasons_are_diagnostics() -> void:
@@ -526,7 +522,7 @@ func test_integrity_reasons_are_diagnostics() -> void:
 	var offences: Array = []
 	for f: String in DIAG_FILES:
 		var n := 0
-		for line: String in SourceCode.of(ENGINE_DIR + "/" + f).split("\n"):
+		for line: String in SourceCode.of(_engine()[f]).split("\n"):
 			n += 1
 			if said.search(line) != null:
 				offences.append("%s:%d" % [f, n])

@@ -45,11 +45,11 @@ func test_the_lists_are_sorted_and_name_what_is_there() -> void:
 
 ## What the guard rests on: a row, a record and a rule are each told from their code.
 func test_a_file_is_put_in_its_layer() -> void:
-	assert_eq(layer_of("res://scripts/kernel/burg.gd"), TABLES, "a row")
-	assert_eq(layer_of("res://scripts/kernel/data_repository.gd"), TABLES)
-	assert_eq(layer_of("res://scripts/kernel/siege.gd"), STATE, "a record")
-	assert_eq(layer_of("res://scripts/kernel/crown_loan.gd"), STATE, "a record two classes down")
-	assert_eq(layer_of("res://scripts/kernel/siege_system.gd"), RULES)
+	assert_eq(layer_of("res://scripts/kernel/land/burg.gd"), TABLES, "a row")
+	assert_eq(layer_of("res://scripts/kernel/base/data_repository.gd"), TABLES)
+	assert_eq(layer_of("res://scripts/kernel/siege/siege.gd"), STATE, "a record")
+	assert_eq(layer_of("res://scripts/kernel/force/crown_loan.gd"), STATE, "a record two classes down")
+	assert_eq(layer_of("res://scripts/kernel/siege/siege_system.gd"), RULES)
 
 
 ## Every reference upward in the kernel, "<file> -> <class>", sorted.
