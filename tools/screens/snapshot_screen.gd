@@ -48,7 +48,8 @@ const SCENES := {
 ## --battle-raise ARM first raises a unit of that arm through the recruitment order
 ## (BattleStage.raise; its code ends in the --battle-arm suffix) and --battle-foe SUFFIX
 ## picks the foe by its own suffix (an arm no realm fields fights their foot).
-## --battle-men OURS,THEIRS (with --battle-arm): so many fit men on each side of the battle staged.
+## --battle-men OURS,THEIRS (with --battle-arm): so many fit men on each side of the battle staged;
+## with --march3d so many in the army that is sent, and so many of the enemy known near it.
 ## --tactic NAME clicks that choice in the tactics window for real, --tactic-point NAME then rests the pointer
 ## on another; --tactic-go clicks "To battle" after them. --shot-on tactic|battle|result is the moment the
 ## choice is made, the battle is sent off, the result opens.
@@ -1031,6 +1032,13 @@ func _march3d_step(o: int) -> void:
 		menu.hide()
 		menu.id_pressed.emit(0)
 		print("march3d: aiming=%s" % menu.aiming())
+		if _battle_men.size() == 2:   # so many men in the army sent, so many of the enemy known 5 km from it
+			var own := mv.selected_army()
+			session.fixture(func(st: GameState) -> void:
+				var foe := String(st.foes.keys()[0])
+				Drawn.set_arm(session.kernel.data, st, own, "infantry", int(_battle_men[0]))
+				Sighting.record(st, foe, Sighting.make(Sighting.KIND_UNIT, foe, Units.at_m(session.kernel.data, st, own) + Vector2i(5000, 0),
+					st.absolute_day(), Sighting.SPY, int(_battle_men[1]))))
 	elif o < _march_steps():
 		@warning_ignore("integer_division")
 		var k := (o - 4) / 6
