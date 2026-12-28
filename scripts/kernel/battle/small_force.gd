@@ -44,6 +44,11 @@ static func is_small(repo: DataRepository, ours: int) -> bool:
 	return ours < int(repo.bal("small_force_men"))
 
 
+## Whether the crown's side in `battle` is a small force that has its choice still to make.
+static func asked(repo: DataRepository, state: GameState, battle: Battle) -> bool:
+	return __awaits_choice(repo, state, battle) and is_small(repo, men(repo, state, battle, BattleParley.crown_side(state, battle)))
+
+
 ## Whether the enemy is more than twice our number; exactly twice is not.
 static func outnumbered(repo: DataRepository, ours: int, theirs: int) -> bool:
 	return theirs * 1000 > ours * int(repo.bal("small_force_outnumbered_permille"))
@@ -176,6 +181,11 @@ static func retreat_refusal(repo: DataRepository, state: GameState, battle: Batt
 	if is_small(repo, ours) and outnumbered(repo, ours, reckoned_foe(repo, state, battle)):
 		return Msg.make("battle.tactic.refused.no_retreat")
 	return Msg.ok()
+
+
+## Why `code` cannot lay down its arms; Msg.ok() when it can.
+static func surrender_refusal(battle: Battle, code: String) -> Dictionary:
+	return Msg.make("battle.tactic.refused.sworn") if sworn(battle, code) else Msg.ok()
 
 
 ## Whether the crown's side has its tactics still to choose: a field battle whose lines have not closed.

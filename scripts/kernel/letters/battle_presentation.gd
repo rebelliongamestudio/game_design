@@ -284,6 +284,13 @@ static func __tactics_view(repo: DataRepository, state: GameState, battle_id: in
 		unit.file = int(cell.get("file", 0))
 		unit.pick = BattleTacticChoice.pick(repo, state, battle, code)
 		out.units.append(unit)
+	out.small = SmallForce.asked(repo, state, battle)
+	out.force = SmallForce.options(repo, state, battle)
+	for option in out.force:
+		var chance := SmallForce.chance_permille(repo, state, battle, option.tactic)
+		if out.small and Msg.is_ok(option.reason) and chance >= 0:
+			option.chance = SmallForce.chance_word(repo, chance)
+	out.force_pick = SmallForce.pick(repo, state, battle)
 	out.hint = hint_view(repo, state, battle.conduct.hint)
 	return out
 

@@ -742,6 +742,9 @@ msgstr[0] "{n} 人好感各 {delta_signed}"
 msgid "battle.moved.prestige"
 msgstr "{character}威望 {delta_signed}"
 
+msgid "battle.moved.training"
+msgstr "{regiment}：训练 {delta_signed}"
+
 msgid "battle.name.again"
 msgstr "{place}（第{nth}次）"
 
@@ -20464,6 +20467,9 @@ msgstr "{text}"
 msgid "letter.battle.battle_declined"
 msgstr "{att}与{def}在{place}相遇，却无法在那里列阵，因此没有交战。"
 
+msgid "letter.battle.battle_end_broke_out"
+msgstr "{place}之战结束：我军冲出包围，正撤往最近的我方城镇。"
+
 msgid "letter.battle.battle_end_draw"
 msgstr "{place}之战在第 {rounds} 天中止：双方都未占据战场，各自喘息。"
 
@@ -20487,6 +20493,9 @@ msgstr "{place}没有开战：{raider_realm}的大军正在回国。"
 
 msgid "letter.battle.battle_end_truce"
 msgstr "{place}没有开战：双方休战。"
+
+msgid "letter.battle.battle_end_wiped_out"
+msgstr "{place}之战结束：我军突围不成，被敌军截住，无一人脱身。"
 
 msgid "letter.battle.battle_end_withdrawn"
 msgstr "{place}之战在第 {rounds} 天中止：{raider_realm}的大军撤兵回国，战场留在了{player_realm}的人手中。"
@@ -20851,6 +20860,30 @@ msgstr "{town}已无守军：{raider_realm}的人马径直走进城来，见什�
 
 msgid "letter.battle.siege_undefended_rebels"
 msgstr "{town}已无守军：叛军径直走进城来，见什么拿什么。"
+
+msgid "letter.battle.small_force_break_out_failed"
+msgstr "我军在{place}试图突围，去路被敌军截断。"
+
+msgid "letter.battle.small_force_break_out_won"
+msgstr "我军在{place}杀出重围，丢下了一些人和辎重。"
+
+msgid "letter.battle.small_force_harry"
+msgstr "我军在{place}人少，列不成阵，打了就走，与敌周旋。"
+
+msgid "letter.battle.small_force_last_stand"
+msgstr "我军在{place}立誓死守，宁死不降。"
+
+msgid "letter.battle.small_force_last_stand_held"
+msgstr "我军在{place}立誓死守，最后守住了战场。"
+
+msgid "letter.battle.small_force_night_raid_failed"
+msgstr "{place}的敌军早有防备：我军夜袭还没摸到营地就被击退。"
+
+msgid "letter.battle.small_force_night_raid_held"
+msgstr "夜袭之后，我军在{place}打赢了这一仗。"
+
+msgid "letter.battle.small_force_night_raid_won"
+msgstr "天亮前，我军在{place}杀进敌营。敌军开战之初必定阵脚不稳。"
 
 msgid "letter.battle.staked"
 msgstr "{text}{clauses}。"
@@ -21302,6 +21335,9 @@ msgstr "斥候"
 
 msgid "letter.label.siege"
 msgstr "围城"
+
+msgid "letter.label.small_force"
+msgstr "以寡敌众"
 
 msgid "letter.label.summons_faction"
 msgstr "它所站的那一派"
@@ -25434,6 +25470,15 @@ msgstr "强攻{place}"
 msgid "ui.battle.strength_unknown"
 msgstr "兵力不明"
 
+msgid "ui.battle.tactics.force_chance"
+msgstr "成算：{chance}"
+
+msgid "ui.battle.tactics.force_note"
+msgstr "不足 {men} 人，摆不出战术阵型。全队只做一个选择。"
+
+msgid "ui.battle.tactics.force_title"
+msgstr "人少，列不成阵"
+
 msgid "ui.battle.tactics.hint_0"
 msgstr "{name}：“说不准，我猜{what}。”"
 
@@ -26471,6 +26516,12 @@ msgstr "王旗在我军阵中升起。"
 msgid "ui.report.stake.banner_lost"
 msgstr "王旗之下，此战落败。"
 
+msgid "ui.report.stake.break_out_failed"
+msgstr "我军突围不成，被敌军截住，无一人脱身。"
+
+msgid "ui.report.stake.break_out_won"
+msgstr "我军杀出重围，丢下了一些人和辎重。"
+
 msgid "ui.report.stake.duel_declined"
 msgstr "{character_to}不肯与我方出阵的{character}交手。"
 
@@ -26482,6 +26533,24 @@ msgstr "{character_to}叫阵求战，我方没有应战。"
 
 msgid "ui.report.stake.duel_won"
 msgstr "我方出阵的{character}击败了{character_to}，{character_to}{fate}。"
+
+msgid "ui.report.stake.harry"
+msgstr "我军人少，列不成阵，打了就走。"
+
+msgid "ui.report.stake.last_stand"
+msgstr "我军立誓死守，宁死不降。"
+
+msgid "ui.report.stake.last_stand_held"
+msgstr "他们立誓死守，最后守住了战场。"
+
+msgid "ui.report.stake.night_raid_failed"
+msgstr "夜袭还没摸到营地就被发觉了。"
+
+msgid "ui.report.stake.night_raid_held"
+msgstr "夜袭之后，我军打赢了这一仗。"
+
+msgid "ui.report.stake.night_raid_won"
+msgstr "天亮前，我军杀进了敌营。"
 
 msgid "ui.report.stake.pray"
 msgstr "国王与将士一同跪下祈祷。"

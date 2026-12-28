@@ -373,7 +373,7 @@ static func _food_source(repo: DataRepository, state: GameState, battle: Battle,
 static func _can_take_food(repo: DataRepository, state: GameState, battle: Battle, side: String, unit: String,
 		source: String) -> bool:
 	var cache: Dictionary = battle.flight.abandoned_supplies.get(source, {})
-	if cache.is_empty() or int(cache.amount) <= 0:
+	if cache.is_empty() or int(cache.amount) <= 0 or SmallForce.harries(battle, unit):   # harriers take no plunder
 		return false
 	if not "pursue" in BattleRules.legal_actions(repo, state, battle.id, side):
 		return false

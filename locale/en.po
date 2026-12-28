@@ -778,6 +778,9 @@ msgstr[1] "{n} people: opinion {delta_signed} each"
 msgid "battle.moved.prestige"
 msgstr "{character}: prestige {delta_signed}"
 
+msgid "battle.moved.training"
+msgstr "{regiment}: training {delta_signed}"
+
 #. A battle's name when its struggle had one or more at the same place before it; stands after "Battle at", "The storm of", "Field report:".
 msgid "battle.name.again"
 msgstr "{place}, no. {nth}"
@@ -20866,6 +20869,9 @@ msgstr "{text}"
 msgid "letter.battle.battle_declined"
 msgstr "{att} and {def} met at {place} but could not draw up their lines there, so no battle was joined."
 
+msgid "letter.battle.battle_end_broke_out"
+msgstr "The battle at {place} is over: our men broke through the enemy's ring and are on their way to the nearest town of ours."
+
 msgid "letter.battle.battle_end_draw"
 msgstr "The battle at {place} is broken off on its day {rounds}: neither side has the field, and both draw breath."
 
@@ -20889,6 +20895,9 @@ msgstr "There was no battle at {place}: {raider_realm}'s host is on its way home
 
 msgid "letter.battle.battle_end_truce"
 msgstr "There was no battle at {place}: a truce holds."
+
+msgid "letter.battle.battle_end_wiped_out"
+msgstr "The battle at {place} is over: our men tried to break through and were cut off. Nobody got away."
 
 msgid "letter.battle.battle_end_withdrawn"
 msgstr "The battle at {place} is broken off on its day {rounds}: {raider_realm}'s host draws off for home, and {player_realm}'s men are left holding the field."
@@ -21253,6 +21262,30 @@ msgstr "No garrison holds {town} any more: {raider_realm}'s men walk in and take
 
 msgid "letter.battle.siege_undefended_rebels"
 msgstr "No garrison holds {town} any more: the rebels walk in and take what they find."
+
+msgid "letter.battle.small_force_break_out_failed"
+msgstr "Our men tried to cut their way out at {place}, and the enemy closed the road before them."
+
+msgid "letter.battle.small_force_break_out_won"
+msgstr "Our men cut their way out at {place}, leaving men and stores behind."
+
+msgid "letter.battle.small_force_harry"
+msgstr "Too few to form a line at {place}, our men strike and draw off."
+
+msgid "letter.battle.small_force_last_stand"
+msgstr "At {place} our men have sworn to die where they stand."
+
+msgid "letter.battle.small_force_last_stand_held"
+msgstr "Our men swore to die where they stood at {place}, and they hold the field."
+
+msgid "letter.battle.small_force_night_raid_failed"
+msgstr "The enemy at {place} was awake: our night raid was beaten off before it reached his camp."
+
+msgid "letter.battle.small_force_night_raid_held"
+msgstr "After the night raid, our men won the field at {place}."
+
+msgid "letter.battle.small_force_night_raid_won"
+msgstr "Before dawn our men broke into the enemy's camp at {place}. He will fight his first rounds shaken."
 
 msgid "letter.battle.staked"
 msgstr "{text} {clauses}."
@@ -21744,6 +21777,9 @@ msgstr "Scouts"
 
 msgid "letter.label.siege"
 msgstr "The siege"
+
+msgid "letter.label.small_force"
+msgstr "A small force"
 
 msgid "letter.label.summons_answer"
 msgstr "House {house} — its answer"
@@ -26192,6 +26228,15 @@ msgstr "The storm of {place}"
 msgid "ui.battle.strength_unknown"
 msgstr "Strength unknown"
 
+msgid "ui.battle.tactics.force_chance"
+msgstr "Chance: {chance}"
+
+msgid "ui.battle.tactics.force_note"
+msgstr "Fewer than {men} men cannot form a tactical formation. The whole force makes one choice."
+
+msgid "ui.battle.tactics.force_title"
+msgstr "Too few to form up"
+
 msgid "ui.battle.tactics.hint_0"
 msgstr "{name}: “I may be wrong, but I think {what}.”"
 
@@ -27276,6 +27321,12 @@ msgstr "The royal banner flew over our men."
 msgid "ui.report.stake.banner_lost"
 msgstr "The field was lost under the royal banner."
 
+msgid "ui.report.stake.break_out_failed"
+msgstr "Our men tried to cut their way out and were cut off. Nobody got away."
+
+msgid "ui.report.stake.break_out_won"
+msgstr "Our men cut their way out, leaving men and stores behind."
+
 msgid "ui.report.stake.duel_declined"
 msgstr "{character_to} would not ride against our champion {character}."
 
@@ -27287,6 +27338,24 @@ msgstr "{character_to} called for a champion, and we sent none."
 
 msgid "ui.report.stake.duel_won"
 msgstr "Our champion {character} bested {character_to}, who was {fate}."
+
+msgid "ui.report.stake.harry"
+msgstr "Our men were too few to form a line: they struck and drew off."
+
+msgid "ui.report.stake.last_stand"
+msgstr "Our men swore to die where they stood."
+
+msgid "ui.report.stake.last_stand_held"
+msgstr "They swore to die where they stood, and held the field."
+
+msgid "ui.report.stake.night_raid_failed"
+msgstr "Our night raid was found out before it reached the camp."
+
+msgid "ui.report.stake.night_raid_held"
+msgstr "After the night raid, our men won the field."
+
+msgid "ui.report.stake.night_raid_won"
+msgstr "Before dawn our men broke into the enemy's camp."
 
 msgid "ui.report.stake.pray"
 msgstr "The king knelt and prayed with his men."

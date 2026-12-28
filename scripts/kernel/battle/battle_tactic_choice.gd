@@ -4,11 +4,21 @@ extends RefCounted
 ## commander picks for his unit (BattleTactics.choose). The day stops, and the player may pick others for
 ## the crown's, with one hint of what the foe means to do. Then they are final: written
 ## to `battle.conduct.tactics` once a unit, and again only for a unit that joins later, by its own commander.
+## A small force of the crown's (SmallForce) makes one choice of its own four for all its units instead,
+## and SmallForceFate carries it out.
 
 const KIND := "tactics"
 ## The answer that takes every unit's own commander's pick. Any other answer names the tactic of each
-## unit of the crown that has a choice: "<unit>=<tactic>", joined by commas.
+## unit of the crown that has a choice: "<unit>=<tactic>", joined by commas; of a small force it is one of
+## SmallForce.CHOICES.
 const AS_PICKED := "commanders"
+
+
+## The answer as taken, with the `events` it leaves the day: what a small force's choice did at once.
+class Reply:
+	extends DecisionReply
+
+	var events: Array = []
 
 
 ## The choice may be made now: a field battle's lines stand drawn up and have not closed.
@@ -44,10 +54,12 @@ static func offer(repo: DataRepository, state: GameState, battle_id: int) -> Pro
 
 ## The player's answer to the choice that waits on `token`: `accepted`, with every tactic written, or
 ## `invalid` with a reason, with nothing written.
-static func choose(repo: DataRepository, state: GameState, token: String, choice: String) -> DecisionReply:
+static func choose(repo: DataRepository, state: GameState, token: String, choice: String) -> Reply:
 	var battle := Battle.edit_of(state, int(token.get_slice(":", 1)))
 	if battle == null:
-		return DecisionReply.new(DecisionReply.STALE)
+		return Reply.new(DecisionReply.STALE)
+	if SmallForce.asked(repo, state, battle):
+		return __choose_for_force(repo, state, battle, choice)
 	var mine := crown_units(repo, state, battle)
 	var named := {}
 	for code: String in mine:
@@ -57,30 +69,54 @@ static func choose(repo: DataRepository, state: GameState, token: String, choice
 			var code := part.get_slice("=", 0)
 			var tactic := part.get_slice("=", 1)
 			if not code in mine:
-				return DecisionReply.new(DecisionReply.INVALID, Msg.make("battle.tactic.refused.not_yours"))
+				return Reply.new(DecisionReply.INVALID, Msg.make("battle.tactic.refused.not_yours"))
 			var offered := options(repo, state, battle, code).filter(func(row: DecisionView.TacticOption) -> bool: return row.tactic == tactic)
 			if offered.is_empty():
-				return DecisionReply.new(DecisionReply.INVALID, Msg.make("battle.tactic.refused.other_arm"))
+				return Reply.new(DecisionReply.INVALID, Msg.make("battle.tactic.refused.other_arm"))
 			if not Msg.is_ok(offered[0].reason):
-				return DecisionReply.new(DecisionReply.INVALID, offered[0].reason)
+				return Reply.new(DecisionReply.INVALID, offered[0].reason)
 			named[code] = tactic
 	for code: String in mine:
 		battle.conduct.tactics[code] = named[code]
-	return DecisionReply.new()
+	return Reply.new()
 
 
-## The crown's own units in `battle` that have tactics to choose from, in code order.
+## The one answer of a small force: AS_PICKED or one of its four, taken for all its units.
+static func __choose_for_force(repo: DataRepository, state: GameState, battle: Battle, choice: String) -> Reply:
+	var chosen := SmallForce.pick(repo, state, battle) if choice == AS_PICKED else choice
+	var offered := SmallForce.options(repo, state, battle).filter(func(row: DecisionView.TacticOption) -> bool: return row.tactic == chosen)
+	if offered.is_empty():
+		return Reply.new(DecisionReply.INVALID, Msg.make("battle.tactic.refused.force_small", {"men": int(repo.bal("small_force_men"))}))
+	if not Msg.is_ok(offered[0].reason):
+		return Reply.new(DecisionReply.INVALID, offered[0].reason)
+	var out := Reply.new()
+	out.events = SmallForceFate.take(repo, state, battle, chosen)
+	return out
+
+
+## The crown's own units in `battle` that have tactics to choose from, in code order: of a small force that
+## has its choice still to make, all of them, guns too.
 static func crown_units(repo: DataRepository, state: GameState, battle: Battle) -> Array[String]:
 	var out: Array[String] = []
+	var force := SmallForce.asked(repo, state, battle)
 	for code: String in battle.att.units + battle.def.units:
-		if state.regiments.has(code) and BattleTacticUse.arm_of(repo, state, code) != "":
+		if state.regiments.has(code) and (force or BattleTacticUse.arm_of(repo, state, code) != ""):
 			out.append(code)
 	out.sort()
 	return out
 
 
-## The tactics of `code`'s arm, each with its code and why it cannot be taken today.
+## The tactics of `code`'s arm, each with its code and why it cannot be taken today: a small force that has
+## its choice still to make can form none of them.
 static func options(repo: DataRepository, state: GameState, battle: Battle, code: String) -> Array[DecisionView.TacticOption]:
+	var out := __of_its_arm(repo, state, battle, code)
+	if SmallForce.asked(repo, state, battle):
+		for option in out:
+			option.reason = SmallForce.formation_refusal(repo, SmallForce.men(repo, state, battle, BattleParley.crown_side(state, battle)))
+	return out
+
+
+static func __of_its_arm(repo: DataRepository, state: GameState, battle: Battle, code: String) -> Array[DecisionView.TacticOption]:
 	var out: Array[DecisionView.TacticOption] = []
 	var open := __side_open(battle, code)
 	var legal := BattleRules.legal_actions(repo, state, battle.id, Battle.side_of(battle, code), code)
@@ -100,7 +136,7 @@ static func options(repo: DataRepository, state: GameState, battle: Battle, code
 ## The tactic `code`'s commander picks of himself, "" for a unit with none.
 static func pick(repo: DataRepository, state: GameState, battle: Battle, code: String) -> String:
 	var offered: Array[String] = []
-	for row in options(repo, state, battle, code):
+	for row in __of_its_arm(repo, state, battle, code):
 		if Msg.is_ok(row.reason):
 			offered.append(row.tactic)
 	var stance := BattleOrders.kind(battle, Battle.side_of(battle, code))

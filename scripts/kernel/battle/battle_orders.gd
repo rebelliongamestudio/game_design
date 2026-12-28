@@ -79,6 +79,11 @@ static func refusal(repo: DataRepository, state: GameState, request: BattleOrder
 		return Msg.make("order.refused.warrant_tactics_set")
 	if battle.flight.routed_side == side and action in ["hold", "attack"]:
 		return Msg.make("order.refused.warrant_side_broken")
+	for member: String in battle.side(side).units:
+		var held := SmallForce.retreat_refusal(repo, state, battle, member) if action == "retreat" \
+			else SmallForce.surrender_refusal(battle, member) if action == "surrender" else Msg.ok()
+		if not Msg.is_ok(held):
+			return held
 	if action == "inspire" and battle.side(side).inspire_cooldown > state.absolute_day():
 		return Msg.make("order.refused.warrant_inspire_cooldown")
 	return Msg.ok()
