@@ -49,6 +49,12 @@ static func front_of(own: StandardMaterial3D) -> ShaderMaterial:
 	f.set_shader_parameter("normal_enabled", own.normal_enabled)
 	f.set_shader_parameter("normal_texture", own.normal_texture)
 	f.set_shader_parameter("normal_scale", own.normal_scale)
+	f.set_shader_parameter("detail_enabled", own.detail_enabled)
+	if own.detail_enabled:
+		f.set_shader_parameter("detail_mask", own.detail_mask)
+		f.set_shader_parameter("detail_albedo", own.detail_albedo)
+		f.set_shader_parameter("detail_normal", own.detail_normal)
+		f.set_shader_parameter("detail_scale", Vector2(own.uv2_scale.x, own.uv2_scale.y))
 	f.set_shader_parameter("backlight_enabled", own.backlight_enabled)
 	f.set_shader_parameter("backlight", own.backlight)
 	_fronts[own] = f

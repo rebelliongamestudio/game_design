@@ -241,6 +241,9 @@ the axe–leg gap, which is 0.49 m.
 fold them (`tools/units3d/axemen/README.md`, "The shoulder plates"). It is applied in the axemen's work
 file; the infantry's and the heavy infantry's sources and game files are as they were.
 
+`mail_maps.py` draws the body's mail as a repeating tile of rings and `mail_uv.py` lays the body's mail flat for it
+(`tools/units3d/axemen/README.md`, "The rings of the mail"). The axemen's export and scene use them.
+
 ## What another arm's export sets
 
 An arm on this contract with its own source runs this export from a script of its own that sets the
