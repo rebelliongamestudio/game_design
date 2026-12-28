@@ -2,7 +2,7 @@ class_name Intel
 extends RefCounted
 ## The one place that decides what the player knows. A caller hands over the
 ## TRUE value and gets back what may be shown: exact for land the crown
-## controls; else the newest report's estimate; else, in the player's own
+## controls and for a town its men have taken; else the newest report's estimate; else, in the player's own
 ## realm, a word; else (abroad) only who holds it, the stance and a wealth
 ## word. DEV MODE (DevMode.on) sees everything.
 
@@ -27,6 +27,9 @@ static func known_level(repo: DataRepository, state: GameState, about: MapTarget
 	if about.kind == MapTarget.Kind.REGIMENT:
 		var reg := Units.row(repo, about.code, state)
 		return "full" if reg != null and reg.kingdom_code == realm else "basic"
+	if about.kind == MapTarget.Kind.BURG and state != null and state.occupations.has(about.code) \
+			and state.occupations[about.code].occupier == realm:
+		return "full"   # its men stand in it, whosever the land round it is
 	var prov := MapManors.province_at(repo, about, state)
 	if prov == "":
 		return "basic"

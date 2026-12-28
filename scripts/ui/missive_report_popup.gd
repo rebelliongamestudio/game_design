@@ -1,6 +1,6 @@
 class_name MissiveReportPopup
 extends Control
-## A letter that stops the clock, a spy's report or the first day of the king's siege: centred over the
+## A letter that stops the clock (MissiveBoard.opens_itself): centred over the
 ## map, the spy's painting beside his, and the letter; Seal closes it and hands its rect to the
 ## envelope flight, and under a siege's letter a second button opens the siege's page besides.
 
