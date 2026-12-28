@@ -130,7 +130,7 @@ static func pace_walk(rows: Dictionary[String, Array], piece: Map3DPiece, child:
 	if anim.has_meta("duel") or march == "" or not fig.walking or (piece.clip.action != "MARCH" and not fig.step_up):
 		if not fig.paced.is_empty() and not anim.has_meta("duel"):
 			anim.speed_scale = 1.0
-			if piece.clip.action != "MARCH" and __walks(rows, piece.build.model, anim, march):
+			if piece.clip.action != "MARCH" and __plays_a_walk(rows, piece.build.model, anim, march):
 				Map3DAnimator.act([anim], piece.clip.action, Map3DAnimator.row_of(rows, Map3DSituations.FIGURE_HALTED, piece.build.model).blend_s, key)
 		fig.paced = []
 		return
@@ -147,11 +147,11 @@ static func pace_walk(rows: Dictionary[String, Array], piece: Map3DPiece, child:
 	var clip := Map3DAnimator.clip_named(anim, row.action)
 	if situation == Map3DSituations.FIGURE_HALTED:
 		anim.speed_scale = 1.0
-		if clip != "" and anim.current_animation != clip and __walks(rows, piece.build.model, anim, march):
+		if clip != "" and anim.current_animation != clip and __plays_a_walk(rows, piece.build.model, anim, march):
 			Map3DAnimator.play(anim, clip, row.blend_s)
 		return
 	if clip != "" and anim.current_animation != clip:
-		if __walks(rows, piece.build.model, anim, march):
+		if __plays_a_walk(rows, piece.build.model, anim, march):
 			Map3DAnimator.play_from(anim, clip, row.blend_s, anim.current_animation_position / anim.current_animation_length)
 		else:
 			Map3DAnimator.play(anim, clip, row.blend_s)
@@ -159,7 +159,7 @@ static func pace_walk(rows: Dictionary[String, Array], piece: Map3DPiece, child:
 
 
 ## Whether `anim` plays a walk of `model`'s: its `march`, or the clip it steps with in a battle.
-static func __walks(rows: Dictionary[String, Array], model: String, anim: AnimationPlayer, march: String) -> bool:
+static func __plays_a_walk(rows: Dictionary[String, Array], model: String, anim: AnimationPlayer, march: String) -> bool:
 	return march != "" and anim.current_animation in [march,
 		Map3DAnimator.clip_named(anim, Map3DAnimator.row_of(rows, Map3DSituations.FIGURE_STEPPING, model).action)]
 
