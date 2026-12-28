@@ -8,7 +8,7 @@ The spearman with a halberd in place of his spear (#1901): the same man, the sam
 | the blade's turn through the 22 clips | `clips.py` | keyed and measured on a copy of the spearman's clips' source |
 | the man, the pavise, the rig, the clips | the spearman's tools | the spearman's, unchanged |
 
-With the man (18,518) and the pavise (1,148) that is 19,938 triangles, inside the foot soldier's 15,000 to 20,000. Still to do: the game file, by the tool that makes the spearman's (`tools/units3d/spearman/README.md`, "The game file"). The game holds no arm of this name: no row in `data/`, no rule. What the arm is in the game, and whether its look stands, are open in #1901.
+With the man (18,518) and the pavise (1,148) that is 19,938 triangles, inside the foot soldier's 15,000 to 20,000. His game file can be made ("The game file", below) and is not installed. The game holds no arm of this name: no row in `data/`, no rule. What the arm is in the game is open in #1901.
 
 Every step runs in the open Blender, a step a call; each file's header says how. Nothing is generated.
 
@@ -44,10 +44,19 @@ What is measured, on all 22 clips:
 - **The head clears the ground and the man.** While a hand holds it, the head's iron comes no lower than 534 mm over the ground (`HIT`, frame 14) and no nearer the middle of his head than 395 mm (`IDLE`, frame 8).
 - **It clears the pavise and the body.** Over points 12 mm apart on the head and the langets, the nearest the head comes to the pavise is 39 mm (`TURTLE`), then 43 (`CROUCH_OUT`); in the wall 115, and 89 under a blow. The nearest it comes to the body is 168 mm (`IDLE`). The blade stands in front of the pavise in the wall, not at its edge.
 
-What is weak, or decided here and open in #1901:
+What is weak:
 
 - **A pavise and a halberd.** A halberd is a weapon for two hands. Held in one beside a pavise, it can only thrust with its spike, which is what every clip does; nothing chops or hooks.
 - **Standing, his fist is on the langets.** In `IDLE` the shaft is held at chest height, 0.6 m over the spear's grip, and the langets of the shorter halberd reach down through the fist. The fingers close over the iron, which stands 1.7 mm proud of the shaft; `gates()` leaves the holding hand out, so this is seen, not measured there.
 - **Standing, the blade is beside his helmet.** At the size a piece has in a battle, dark iron against a dark helmet hides the head, and the standing halberdier reads much like the spearman; on the march and levelled the head stands clear.
-- **The export.** Every clip now keys the socket bone a frame. The spearman's export keeps the two socket bones in the game's armature and hangs each piece of gear wholly on its own; that it carries a socket's keys through every clip, as it does through the deaths, is not tried with the halberd. The halberd's map is its own, so the figure's atlas needs a place for the head's part of it; the spearman's layout (`GEAR_TILES`) has none.
-- Nothing is looked at in Godot: the pictures are Blender's, in the file's own materials.
+- Nothing is looked at in Godot: the pictures are Blender's.
+
+## The game file
+
+`game_export.py` is the spearman's export (`tools/units3d/spearman/README.md`, "The game file") run with the halberdier's name and weapon, so the clips and their names in the game, the walks' contact lock, the pavise's cut face and the realm's colour are his. Its header has the command. It writes one skinned mesh `halberdier` of 19,992 triangles, 70 bones, 22 clips, one 2048 atlas in three maps and the realm's mask.
+
+- **The atlas.** The body, the pavise and the row of small parts lie where the spearman's do, and the halberd's shaft and shoe read that row. The head's own map is laid at three quarters of its size, 1,080 pixels a metre, in two pieces side by side in the room between that row and the body (`_head_tiles()`).
+- **The rest box** is 2.199 m high, the halberd's point (the spearman's is 2.499): `army_art.csv` sizes a piece by it, so his `size` is the infantry's 0.62 times 2.199 / 1.6357, which is 0.834.
+- **Checked with the spearman's `check_glb.py`**, on a file written outside the game: `problems` is empty. `MARCH` slides 3 mm over a stance and `WALK` 5, as the spearman's do. The halberd's vertices in the file, in every third key of every clip, lie where the source has them, within 5 mm; `KNEEL` 18, by which the export sets that clip on the ground. So the blade's turn, keyed on the socket bone, is carried through every clip.
+
+Still to do when he is installed: the steps the spearman's README names after the export (the import pass, his scene, the pivot pair, his rows in the figure tables), and the look on the map.
