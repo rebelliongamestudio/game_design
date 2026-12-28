@@ -25,7 +25,8 @@ extends RefCounted
 ##     whose stormers have all run out of food is off, SiegeStorm.off_for_food);
 ##  3. a HOLD host whose town's manor another house holds again (taken back),
 ##     or with no live column left, RETREATs; a host that took a town and
-##     holds it no more gives the manors back (liberated);
+##     holds it no more gives the manors back (liberated), and burns what it cannot carry of the
+##     town's stores unless it was beaten there (EnemyHostMarch.empty_town);
 ##  4. a host that left its siege any other way (beaten, hungry: EnemyAi) has
 ##     it told once as lifted.
 ## Every mode change is HostMind.set_mode's, its host_mode event ({type}) among
@@ -56,6 +57,7 @@ static func settle_day(repo: DataRepository, state: GameState, battle_events: Ar
 			__hold_day(repo, state, h, events)
 		else:
 			if SiegeSystem.occupation_of_host(state, h) != null:
+				EnemyHostMarch.empty_town(repo, state, h)
 				SiegeSystem.liberate(repo, state, h, mode.to_lower(), events)
 			if HostMind.of(state, h).siege_id != "":
 				SiegeSystem.lifted(repo, state, h, mode.to_lower(), events)

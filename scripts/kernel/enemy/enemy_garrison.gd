@@ -5,7 +5,7 @@ extends RefCounted
 ## something within reach is worth taking, it leaves a garrison there and sets out
 ## with the rest; until then it holds on and looks again every ai_think_days. It
 ## sets out with what it carries: its road and the town have filled that meanwhile,
-## or not (HostRoad).
+## or not (HostRoad). On half rations it goes nowhere (HostHunger).
 ##
 ## The garrison is a host of its own in GameState.ai_hosts, its `parent` the host
 ## that left it, whose row and doctrine it has (HostMind.row_of): it HOLDs the town,
@@ -32,7 +32,7 @@ static func move_on(repo: DataRepository, state: GameState, host: String, events
 	var days := HostMind.doctrine_of(repo, state, host).hold_days
 	var held := SiegeSystem.occupation_of_host(state, host)
 	var today := state.absolute_day()
-	if days <= 0 or held == null or is_garrison(state, host) or today - held.day < days \
+	if days <= 0 or held == null or is_garrison(state, host) or mind.is_weak() or today - held.day < days \
 			or today - mind.think_day < int(repo.bal("ai_think_days")):
 		return
 	mind = HostMind.edit_of(state, host)

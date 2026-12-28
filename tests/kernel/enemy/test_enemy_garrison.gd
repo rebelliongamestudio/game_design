@@ -96,11 +96,15 @@ func test_it_leaves_a_garrison_and_goes_for_the_next_target() -> void:
 
 func test_it_goes_on_with_what_it_carries_and_not_hungry() -> void:
 	var s := _taken()
-	for c: String in HostMind.regiments_of(s, main):
-		Regiment.edit_of(s, c).supplies = 0
+	var first: String = HostMind.regiments_of(s, main)[0]
+	Regiment.edit_of(s, first).supplies = 7
+	HostMind.edit_of(s, main).end_hungry("half")
 	_think_after(s, HOLD_DAYS)
-	assert_eq(s.ai_hosts[main].mode, HostMind.MODE_HOLD, "no target is in reach of an empty train")
-	assert_true(HostMind.regiments_of(s, main).all(func(c: String) -> bool: return s.foes[c].supplies == 0), "nobody fills it by magic")
+	assert_eq(s.ai_hosts[main].mode, HostMind.MODE_HOLD, "on half rations it goes nowhere")
+	HostMind.edit_of(s, main).end_hungry("")
+	_think_after(s, 0)
+	assert_eq(s.ai_hosts[main].mode, HostMind.MODE_ADVANCE)
+	assert_eq(s.foes[first].supplies, 7, "nobody fills its trains by magic")
 
 
 func test_the_town_stays_taken_while_the_host_is_away() -> void:

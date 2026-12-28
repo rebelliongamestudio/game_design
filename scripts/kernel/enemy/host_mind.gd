@@ -14,7 +14,8 @@ extends StateRecord
 ## war beats' `came_on_day`, `field_lost_day`, `beat_day` and `after_day`, with `field_held_by`,
 ## who kept such a field (WarBeats). `returns` is how often it has come home to set out again (EnemyMuster).
 ## `units`: the supply units in the depot at its camp, -1 for a host that has none on record (HostDepots); `cut`:
-## where the road it eats by is cut, null while it is open (HostRoad).
+## where the road it eats by is cut, null while it is open (HostRoad); `hunger`: how short of food it is (HUNGER), and
+## `empty_days`, for how many days on end it has had none (HostHunger).
 ##
 ## The keys an old save kept here stay in `extra` until SiegeOpening.migrate takes them.
 
@@ -36,6 +37,9 @@ const TARGETING := [MODE_ADVANCE, MODE_DEPLOYING, MODE_SIEGE, MODE_RAID, MODE_HO
 ## The modes of a host going home: it chooses nothing more.
 const HOMEWARD := [MODE_RETREAT, MODE_WITHDRAW]
 
+## How short of food a host is, from not at all to nothing left (HostHunger): it forages, it is on half rations.
+const HUNGER: Array[String] = ["", "forage", "half", "none"]
+
 ## What a target is.
 const KIND_TOWN := "town"
 const KIND_MANOR := "manor"
@@ -50,7 +54,7 @@ const FOR_GOOD := 1 << 30
 const ALWAYS: Array[String] = ["mode", "target_kind", "target_id", "think_day", "plunder"]
 const SOMETIMES: Array[String] = ["parent", "kept_home", "meal_due_day", "meal_eaten_day", "deployment",
 	"siege_id", "raided", "parley_after_day", "came_on_day", "field_lost_day", "field_held_by", "beat_day",
-	"after_day", "returns", "units", "cut"]
+	"after_day", "returns", "units", "cut", "hunger", "empty_days"]
 
 var mode := ""
 var target_kind := ""
@@ -75,6 +79,8 @@ var after_day := -1
 var returns := 0
 var units := -1
 var cut: Cut = null
+var hunger := ""
+var empty_days := 0
 
 
 ## A host's columns coming up before `town`: complete once one of them stands there.
@@ -332,6 +338,19 @@ func keep_home(why: String) -> void:
 
 # --- Its stores and purse --------------------------------------------------------
 
+## Whether it is too short of food to attack: it stands where it is and only defends itself.
+func is_weak() -> bool:
+	return HUNGER.find(hunger) >= HUNGER.find("half")
+
+
+## The day ends with the host as short of food as `rung` says (HUNGER), and with less than a day's food in hand
+## (`empty`) or not.
+func end_hungry(rung: String, empty := false) -> void:
+	touch()
+	hunger = rung
+	empty_days = empty_days + 1 if empty else 0
+
+
 func owe_meal(day: int) -> void:
 	touch()
 	meal_due_day = day
@@ -433,9 +452,12 @@ func field_was_held_by(leaders: Array[String]) -> void:
 	_hold("field_held_by")
 
 
-## It is home and gathers again from `day`; a `counted` time is one of those its doctrine allows.
+## It is home and gathers again from `day`; a `counted` time is one of those its doctrine allows. There its realm feeds
+## it: no road, no hunger.
 func muster_again(day: int, counted: bool) -> void:
 	aim("", "")
+	road_open()
+	end_hungry("")
 	think_on(day)
 	returns += 1 if counted else 0
 
