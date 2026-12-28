@@ -16736,10 +16736,10 @@ msgid "data.ledger_link.kin.verb_other"
 msgstr "kin of {other}"
 
 msgid "data.ledger_link.liege.verb"
-msgstr "liege of"
+msgstr "sworn to"
 
 msgid "data.ledger_link.liege.verb_other"
-msgstr "liege of {other}"
+msgstr "sworn to {other}"
 
 msgid "data.ledger_link.marriage.verb"
 msgstr "married to"
@@ -16772,10 +16772,10 @@ msgid "data.ledger_link.pays_dues.verb_other"
 msgstr "pays dues to {other}"
 
 msgid "data.ledger_link.puppet.verb"
-msgstr "puppet of"
+msgstr "pulls the strings"
 
 msgid "data.ledger_link.puppet.verb_other"
-msgstr "puppet of {other}"
+msgstr "pulls the strings of {other}"
 
 msgid "data.ledger_link.rations.verb"
 msgstr "feeds"
