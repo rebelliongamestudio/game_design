@@ -24,6 +24,7 @@ from mathutils.bvhtree import BVHTree
 LOOPS = ("MARCH", "GARRISON", "STANDBY", "DEFEND", "WALK", "TURTLE", "BRACE", "BRACE_L", "BRACE_R")
 WALKS = ("MARCH", "WALK")
 LET_GO = ("DEATH", "DEATH_2")
+LEAPS = ()                                   # clips whose lowest skin may leave the ground: a captured lunge or hop
 PIVOTS = ("PIVOT_LEFT", "PIVOT_RIGHT")       # appended after the export, from MARCH; measured by their own audit
 TRIS = (15000, 20000)
 SEAM = (0.05, 0.0005)                        # degrees, metres
@@ -177,7 +178,7 @@ def check(glb, export=None):
             row["seam"] = [round(deg, 4), round(mm * 1000, 3)]
             if deg > SEAM[0] or mm > SEAM[1]:
                 bad.append("%s does not close: %.3f degrees, %.2f mm" % (name, deg, mm * 1000))
-        if name not in LET_GO and name not in WALKS and max(abs(v) for v in low) > GROUND_M:
+        if name not in LET_GO + WALKS + LEAPS and max(abs(v) for v in low) > GROUND_M:
             bad.append("%s leaves the ground: lowest skin %.1f to %.1f mm" % (name, min(low) * 1000, max(low) * 1000))
         if name in LET_GO and min(low) < -0.01:
             bad.append("%s goes %.1f mm into the ground" % (name, -min(low) * 1000))
@@ -187,7 +188,7 @@ def check(glb, export=None):
             row.update(_contacts(body, scn, f0, soles, len(low) - 1))
             if row["slide_mm"] > SLIDE_M * 1000:
                 bad.append("%s slides: a planted sole drifts %.1f mm over its stance" % (name, row["slide_mm"]))
-            if max(abs(v) for v in low) > GROUND_M:
+            if name not in LEAPS and max(abs(v) for v in low) > GROUND_M:
                 bad.append("%s leaves the ground: lowest skin %.1f to %.1f mm" % (name, min(low) * 1000, max(low) * 1000))
         out["clips"][name] = row
     if export:

@@ -902,7 +902,7 @@ def clip(name, lag=1.5, rows=None):
     return out
 
 
-def gates(clips, stance=None):
+def gates(clips, stance=None, loops=()):
     """What a clip must pass, a line a clip: the lowest skin over the ground (min and max over the frames, mm), the
     most a foot slides a frame while it is down (mm), the largest turn any deform bone makes in one frame (degrees,
     with its bone and frame), how far the last frame is from the first (a loop, degrees), and the frames in which
@@ -912,7 +912,8 @@ def gates(clips, stance=None):
     of the loop each foot is down, `{clip: {".l": (from, to), ".r": (from, to)}}` in shares of the loop, as the
     export's `LOCK` does (`tools/units3d/infantry_arp/game_export.py`). What is measured then is how far each
     frame's step is from the median step (`slide_mm`) and the stride that median makes over the loop (`stride_m`);
-    the export sets those soles on the ground and on one speed."""
+    the export sets those soles on the ground and on one speed. `loops`: clips that are loops though no row of
+    `CLIPS` says so (another arm's, measured with this function)."""
     stance = stance or {}
     rig, sc = bpy.data.objects["rig"], bpy.context.scene
     body = next(o for o in bpy.data.objects if o.name.endswith("_body"))
@@ -968,7 +969,7 @@ def gates(clips, stance=None):
                  jump=jump, gear={k: tuple(v) for k, v in hits.items() if v[0]})
         if clip in stance:
             r["stride_m"] = round(median * (f1 - f0), 4)
-        if CLIPS.get(clip, {}).get("loop"):
+        if CLIPS.get(clip, {}).get("loop") or clip in loops:
             seam = max(min(a, 360 - a) for a in (math.degrees(x.rotation_difference(y).angle) for x, y in zip(quats[0], quats[-1])))
             r["seam_deg"] = round(seam, 2)
         out[clip] = r
