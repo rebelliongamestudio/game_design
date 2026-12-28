@@ -1057,10 +1057,7 @@ func selected_ids() -> Array:
 ## The input box states who it will reach, so the player is never guessing.
 func _refresh_target_hint() -> void:
 	var who := audience()
-	if not session.has_model():   # nobody can read it, and it says so before he writes
-		_free_text.editable = false
-		_free_text.placeholder_text = Words.say(session.kernel.data, session.kernel.state, "ui.court.no_model")
-	elif _selected_ids.is_empty():
+	if _selected_ids.is_empty():
 		_free_text.placeholder_text = Words.say(session.kernel.data, session.kernel.state, "ui.talk.to_everyone")
 	elif who.size() == 1:
 		_free_text.placeholder_text = Words.say(session.kernel.data, session.kernel.state, "ui.talk.to_one", {"name":
@@ -1245,9 +1242,9 @@ func _advance() -> void:
 	# via typed orders (OrderPipeline's EVENT_CHOICE branch). The box
 	# stays available on
 	# EVERY beat where people can be spoken to — minister, event and summary alike.
-	# Only the opening narration, which has its own continue option and no one to
-	# talk to, hides it.
-	%TalkRow.visible = not b is OpeningNarration.Page
+	# The opening narration, which has its own continue option and no one to
+	# talk to, hides it; and without a model nobody can read it, so it is not there.
+	%TalkRow.visible = session.has_model() and not b is OpeningNarration.Page
 	# The transcript keeps growing; a fresh beat reads from its newest line.
 	_scroll.set_deferred("scroll_vertical", 1000000)
 

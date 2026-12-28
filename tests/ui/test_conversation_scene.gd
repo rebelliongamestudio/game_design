@@ -214,10 +214,11 @@ func test_selection_gates_the_beats_reply_options() -> void:
 ## to talk to whoever is in the room.
 func test_prompt_box_available_on_summary_beat() -> void:
 	session.run(&"start_campaign", [42])
+	give_model()
 	var beats: Array[ConversationBeats.Beat] = [ConversationBeats.OfSummary.new()]
 	var c := _scene_with(beats, TickReport.new())
 	await wait_process_frames(2)
-	assert_true(c.text_box().visible,
+	assert_true(c.text_box().is_visible_in_tree(),
 		"the prompt box stays on the summary beat")
 
 ## with a person singled out, the box shows only the conversation between
