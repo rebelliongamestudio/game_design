@@ -82,7 +82,7 @@ func __finish() -> void:
 	facts.append_array(__each)
 	if __leave and LawSystem.decreed(__repo, __state, LAW) != HARSHEST:
 		var law := OrderOffer.make("LAW_SET", {"law": LAW, "value": HARSHEST}, Msg.make("letter.order.hang_deserters"))
-		law.hint = Msg.make("letter.order.hang_deserters_hint")
+		law.hint = Msg.make("letter.order.hang_deserters_hint", {"gold": LawDecrees.refusal_of(__repo, __state, LAW, HARSHEST).price})
 		orders.append(law)
 
 

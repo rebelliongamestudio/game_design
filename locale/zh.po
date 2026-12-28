@@ -21117,7 +21117,7 @@ msgid "letter.order.hang_deserters"
 msgstr "颁令：绞死逃兵"
 
 msgid "letter.order.hang_deserters_hint"
-msgstr "这是全国的逃兵之法。逃的人会少些；民心、王室声望和军心则月月为此受损。"
+msgstr "这是全国的逃兵之法，由信使传令，共 {gold} 金。逃的人会少些；民心、王室声望和军心则月月为此受损。"
 
 msgid "letter.order.house_home"
 msgstr "让{house}家族的军团回驻地"

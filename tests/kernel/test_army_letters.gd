@@ -250,6 +250,39 @@ func test_deserters_are_counted_with_the_cause() -> void:
 	assert_string_contains(_now(s.missives[0], "today_")[0], "No more are leaving.")
 
 
+## The decree in the letter is the order of the laws page: its price told and paid, its refusals the same.
+func test_the_decree_to_hang_costs_and_is_refused_as_any_other() -> void:
+	_stores(100)
+	_in_field(0)
+	Regiment.edit_of(s, codes[0]).morale = 5
+	ArmyLetters.file(repo, s, [_event("deserting")])
+	var quote := LawDecrees.preview(repo, s, ArmyPlight.LAW, ArmyPlight.HARSHEST)
+	var price := quote.gold + quote.fee
+	assert_gt(price, 0)
+	s.metrics["treasury"] = price - 1
+	var poor := _decree()
+	assert_false(poor.allowed(), "no gold for it")
+	assert_eq(poor.error, LawDecrees.refusal(repo, s, ArmyPlight.LAW, ArmyPlight.HARSHEST))
+	s.metrics["treasury"] = price + 100
+	var decree := _decree()
+	assert_true(decree.allowed(), Words.text(repo, s, decree.error))
+	assert_string_contains(Words.text(repo, s, decree.hint), "%d gold in all" % price)
+	assert_true(ActionSystem.new(repo).execute(decree.request, s).ok)
+	assert_eq(int(s.metrics["treasury"]), 100, "it pays what it said")
+	assert_eq(LawSystem.decreed(repo, s, ArmyPlight.LAW), ArmyPlight.HARSHEST)
+	assert_null(_decree(), "it is the law already")
+	s.law_decree.erase(ArmyPlight.LAW)
+	LawSystem.mirror(s, ArmyPlight.LAW, "fine")
+	assert_eq(_decree().error["key"], "order.refused.law_cooldown", "changed too lately")
+
+
+func _decree() -> OrderOffer:
+	for offer in MissiveBoard.orders_of(repo, s, s.missives[0]):
+		if offer.request.action_code == "LAW_SET":
+			return offer
+	return null
+
+
 func test_what_is_true_of_all_is_said_once() -> void:
 	_stores(100)
 	for i in 3:

@@ -21590,7 +21590,7 @@ msgid "letter.order.hang_deserters"
 msgstr "Decree: hang deserters"
 
 msgid "letter.order.hang_deserters_hint"
-msgstr "The desertion law of the whole realm. Fewer men run; the people, the crown's name and the men's morale pay for it every month."
+msgstr "The desertion law of the whole realm, sent by courier: {gold} gold in all. Fewer men run; the people, the crown's name and the men's morale pay for it every month."
 
 msgid "letter.order.house_home"
 msgstr "SEND HOUSE {house}'S MEN HOME"
