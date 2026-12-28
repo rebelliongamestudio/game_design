@@ -184,6 +184,7 @@ static func snapshot(repo: DataRepository, state: GameState, battle_id: int) -> 
 		if battle.side(side).formation != null:
 			record.formations[side] = battle.side(side).formation.clone() as Battle.Formation
 	record.hint = battle.conduct.hint.clone() as Battle.Hint if battle.conduct.hint != null else null
+	record.quiet = battle.conduct.quiet or battle.conduct.left_to_commander
 	for unit in record.participants:
 		var stores := BattleRecord.Stores.new()
 		stores.unit_code = unit.code
@@ -272,6 +273,7 @@ static func for_realm(repo: DataRepository, record: BattleRecord, realm: String)
 	out.end_day = record.end_day
 	out.duration_days = record.duration_days
 	out.rounds = record.rounds
+	out.quiet = record.quiet
 	out.place = record.place.duplicate(true) if record.place is Dictionary else record.place
 	__tell_outcome(repo, record.outcome, side, other, out.outcome)
 	out.personnel.own.read(record.personnel.side(side).to_dict())

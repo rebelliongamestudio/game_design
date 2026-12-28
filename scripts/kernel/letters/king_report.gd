@@ -27,7 +27,7 @@ class Told:
 	const ALWAYS: Array[String] = ["battle_id", "start_day", "end_day", "duration_days", "rounds", "place",
 		"outcome", "participants", "personnel", "identities", "formations", "reinforcements", "orders",
 		"events", "prisoners", "equipment", "supplies", "family_changes"]
-	const SOMETIMES: Array[String] = ["foe_tactics", "hint"]
+	const SOMETIMES: Array[String] = ["foe_tactics", "hint", "quiet"]
 	var battle_id := -1
 	var start_day := 0
 	var end_day := 0
@@ -48,6 +48,7 @@ class Told:
 	var family_changes: Array[BattleRecord.Grief] = []
 	var foe_tactics: Array[String] = []   ## the tactics the foe was seen to use, each once
 	var hint: Hint = null   ## the commander's word, beside the truth
+	var quiet := false   ## its result does not open by itself (BattleRecord.quiet)
 
 	func _always() -> Array[String]:
 		return ALWAYS

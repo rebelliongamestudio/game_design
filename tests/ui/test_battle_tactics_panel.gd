@@ -73,6 +73,16 @@ func test_the_tactic_clicked_is_the_one_fought_by() -> void:
 	assert_eq(_tactics()[unit.code], other)
 
 
+func test_the_rest_is_left_to_the_commander_in_one_click() -> void:
+	var panel: BattleTacticsPanel = await _to_tactics()
+	var unit := _asked().units[0]
+	_click(panel.find_child("Leave", true, false))
+	await wait_until(func() -> bool: return not panel.visible, 3.0)
+	assert_false(panel.visible, "it begins the battle too")
+	assert_eq(_tactics()[unit.code], unit.pick)
+	assert_true(session.kernel.state.battles[0].conduct.left_to_commander)
+
+
 func test_a_refused_tactic_cannot_be_clicked_and_says_why() -> void:
 	var panel: BattleTacticsPanel = await _to_tactics()
 	var view := _asked()
@@ -107,7 +117,8 @@ func test_six_regiments_are_all_in_sight() -> void:
 		var bar := (panel.find_child("Scroll", true, false) as ScrollContainer).get_v_scroll_bar()
 		assert_lte(bar.max_value, bar.page + 0.5, locale)
 		var window := (panel.find_child("Window", true, false) as Control).get_global_rect()
-		assert_true(window.encloses((panel.find_child("ToBattle", true, false) as Control).get_global_rect()), locale)
+		for button: String in ["ToBattle", "Leave"]:
+			assert_true(window.encloses((panel.find_child(button, true, false) as Control).get_global_rect()), "%s: %s" % [locale, button])
 
 
 ## The book lies over the window, and the window is there again with what was chosen.

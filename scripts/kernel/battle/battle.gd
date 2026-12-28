@@ -423,12 +423,16 @@ class Ground:
 ## What units are told one by one, and what the crown's commander advises.
 class Conduct:
 	extends StateRecord
-	const SOMETIMES: Array[String] = ["tactics", "hint", "unit_formations"]
+	const SOMETIMES: Array[String] = ["tactics", "hint", "unit_formations", "quiet", "left_to_commander"]
 	## {unit: tactic} once the choice was offered, {} included; null before.
 	var tactics: Variant = null
 	## One a battle, not one a side: the word of the crown's commander on one unit.
 	var hint: Hint = null
 	var unit_formations: Dictionary[String, Formation] = {}
+	## It began without stopping the clock (BattleStruggle.stops_the_clock).
+	var quiet := false
+	## The player leaves the rest of it to the crown's commander (BattleTacticChoice.LEAVE): its events are his.
+	var left_to_commander := false
 
 	## The tactics chosen so far; empty while none was offered.
 	func chosen() -> Dictionary:
