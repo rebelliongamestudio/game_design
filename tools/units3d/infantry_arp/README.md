@@ -210,7 +210,7 @@ Steps after the export:
 3. Scene: `make_scene.gd -- ARM` writes `scenes/models/units/<ARM>.tscn` (an inherited scene
    wearing the infantry scene's material with this arm's atlas) and its `army_models.tres` row; a
    script run drops the ext_resource UIDs, put them back and read `git diff`.
-4. Provider `scripts/map3d/map3d_foot_pivot.gd` and this plan, both named in
+4. Provider `scripts/map3d/figures/map3d_foot_pivot.gd` and this plan, both named in
    its `unit_locomotion.csv` row as above.
 
 ## The axemen (installed 2026-11-23)
@@ -231,6 +231,15 @@ fixture `tests/fixtures/axemen_pivot_mapping.json`. Scene `scenes/models/units/a
 the chop's impact (key 18 of 31, where the head stops), ATTACK_2 0.49, SLASH_2 0.53, SLASH_3 0.44;
 the rest are the infantry's (the same motions). Its atlas carries the infantry's plate re-author
 (2026-11-26, the same source maps), installed the texture-only way above.
+
+His game file is built by `tools/units3d/axemen/game_export.py` from the axemen's own work file, which
+holds this source's clips with the fist, the arms and the surface maps of `tools/units3d/axemen/`, and
+four clips more (`tools/units3d/axemen/README.md`, "The game file"). The values above hold for it, but
+the axe–leg gap, which is 0.49 m.
+
+`shoulder.py` weighs the body's two shoulder plates as pieces hinged at the neck, so a lifted arm does not
+fold them (`tools/units3d/axemen/README.md`, "The shoulder plates"). It is applied in the axemen's work
+file; the infantry's and the heavy infantry's sources and game files are as they were.
 
 ## What another arm's export sets
 

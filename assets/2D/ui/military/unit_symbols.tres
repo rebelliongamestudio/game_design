@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="Map3DUnitSymbols" format=3 uid="uid://bhatkc4k8ydku"]
 
 [ext_resource type="FontVariation" path="res://assets/fonts/roles/body.tres" id="1_gsduv"]
-[ext_resource type="Script" uid="uid://c2jjkasrar1ec" path="res://scripts/map3d/map3d_unit_symbols.gd" id="2_xyabr"]
+[ext_resource type="Script" uid="uid://c2jjkasrar1ec" path="res://scripts/map3d/units/map3d_unit_symbols.gd" id="2_xyabr"]
 
 [resource]
 script = ExtResource("2_xyabr")

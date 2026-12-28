@@ -8,7 +8,7 @@ extends GutTest
 const SourceCode := preload("res://tests/source_code.gd")
 
 ## Scripts that globalize a path to WRITE the build (never run in a shipped game).
-const WRITERS := ["res://scripts/map3d/map3d_layer_bake.gd"]
+const WRITERS := ["res://scripts/map3d/ground/map3d_layer_bake.gd"]
 
 
 func _scripts(dir: String, out: Array[String]) -> void:

@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://ciefg00r7g0g5"]
 
-[ext_resource type="Shader" uid="uid://pnqh0go6yqs4" path="res://scripts/map3d/tree_sway.gdshader" id="1_mo8qq"]
+[ext_resource type="Shader" uid="uid://pnqh0go6yqs4" path="res://scripts/map3d/ground/tree_sway.gdshader" id="1_mo8qq"]
 
 [resource]
 render_priority = 0

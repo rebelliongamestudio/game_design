@@ -7,7 +7,7 @@ extends SceneTree
 ## plane) striped every 0.25 m across the way it goes; the camera stands still. A planted hoof holds
 ## its place on the stripes; one that glides moves along them. --near frames the legs only.
 
-const Shell = preload("res://scripts/map3d/map3d_pivot_provider.gd")
+const Shell = preload("res://scripts/map3d/figures/map3d_pivot_provider.gd")
 
 
 func _initialize() -> void:

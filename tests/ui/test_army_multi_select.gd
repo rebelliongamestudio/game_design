@@ -3,7 +3,7 @@ const SuiteData := preload("res://tests/suite_data.gd")
 ## Several units selected at once on the 3D map (a left drag boxes, Shift adds, a
 ## right drag pans), and the order menu's orders riding to each of them — each its own
 ## action, its own courier and its own charge. Driven through the view's real input
-## path (Map3DView._gui_input), the way tests/map3d/test_map3d_military.gd clicks its
+## path (Map3DView._gui_input), the way tests/map3d/units/test_map3d_military.gd clicks its
 ## pieces, with the menu following the live view.
 
 const RunDir := preload("res://tests/run_dir.gd")

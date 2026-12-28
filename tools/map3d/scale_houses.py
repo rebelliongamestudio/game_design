@@ -15,7 +15,7 @@ It reads data/screens/map3d/map3d_houses.csv (footprint_m, the authored input) a
 assets/3D/buildings/houses.json (the built mesh's measured size), scales any
 type whose two disagree, and writes the new measured height_m back into both
 — the same writeback contract as kit.py's export(), which
-tests/map3d/test_map3d_houses_meshes.gd pins.
+tests/map3d/town/test_map3d_houses_meshes.gd pins.
 
 A uniform scale needs no change to NORMAL (unit vectors), TEXCOORD or the
 indices; only POSITION and its accessor min/max move.
@@ -113,7 +113,7 @@ def main():
         doc, blob = read_glb(path)
         # the manifest's `tris` is kit.py export()'s count BEFORE the glTF
         # export, and the exporter's own triangulation can move it by a few,
-        # which tests/map3d/test_map3d_houses_meshes.gd reads as a lie about the
+        # which tests/map3d/town/test_map3d_houses_meshes.gd reads as a lie about the
         # mesh. Count the exported INDICES instead: this tool has the file
         # open and the glTF's own numbers are the ones the game loads.
         tris = sum(doc["accessors"][prim["indices"]]["count"] // 3

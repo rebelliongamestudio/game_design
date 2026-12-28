@@ -2,7 +2,7 @@
 
 Find the row that matches your task and open that document alone. The invariants, the layers and the rules every change follows are in `CLAUDE.md` at the root.
 
-The long documents are being split into short pages by topic (issue #1897). Until then, search a long one for its heading rather than reading it through.
+Some documents are long. Search one for its heading rather than reading it through.
 
 ## The game: how it plays
 
@@ -11,8 +11,8 @@ The long documents are being split into short pages by topic (issue #1897). Unti
 | [how_to_play.md](design/how_to_play.md) | what is on the screen and which key or click does what |
 | [GAME_RULES.md](design/GAME_RULES.md) | a rule of time, couriers, laws, regiments, supply, battles, prisoners, the enemy, sieges, intelligence, development or a screen |
 | [BATTLE_PARLEY.md](design/BATTLE_PARLEY.md) | what happens between two armies before they fight: envoys, champions, the king's rite |
-| [MANOR_SYSTEM.md](design/MANOR_SYSTEM.md) | manors: who holds one, its price, its goods, its buildings |
-| [ECONOMY_SYSTEM.md](design/ECONOMY_SYSTEM.md) | the houses' purses and dues, their men and pay, loans, foreign realms, an empty treasury |
+| [MANOR_SYSTEM.md](design/MANOR_SYSTEM.md) | the land: manors, who holds one and who controls a province, its goods and price, roads, buildings |
+| [ECONOMY_SYSTEM.md](design/ECONOMY_SYSTEM.md) | the king's two purses, the houses' purses and dues, their men and pay, loans, foreign realms, an empty treasury, goods and trade |
 | [COUNCIL_SYSTEM.md](design/COUNCIL_SYSTEM.md) | what the council raises and why, opinion, debates, ties, factions, the revolt, arrest and exile |
 | [REFERENCE_BOOK.md](design/REFERENCE_BOOK.md) | how an entry of THE BOOKS, the game's own reference, is written |
 

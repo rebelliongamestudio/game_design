@@ -82,7 +82,7 @@ and flat. That overlay's `tunic_luminance` is the 0.041 this run prints (the tra
 is held EQUAL to the cavalry overlay's, which `tools/units3d/helpers/cloth_mask.py` prints from the same cloth: the
 horse is the cavalry's horse texel for texel, and on one anchor its trapper is the dye of the cavalry
 trappers beside him. Re-run both commands after a re-export; change the two anchors together or neither
-(`tests/map3d/test_map3d_commander_tint.gd` holds them equal).
+(`tests/map3d/units/test_map3d_commander_tint.gd` holds them equal).
 `Map3DCommanderFigure.set_tint` wears both.
 
 ## Look check
@@ -105,4 +105,4 @@ No pivot plan, no locomotion policy. `MARCH_WALK`'s stride is not locked by the
 exporter: it is measured off the installed clip and kept in `balance.csv` `map3d_commander_walk_stride_m`
 (re-measure after a re-export with the source folder's `scripts/m6_stride.py` on the installed GLB: the
 hind hooves' median planted speed times the clip's length; the size key `map3d_commander_size` too, which
-`tests/map3d/test_map3d_commander_rider.gd` checks against the model).
+`tests/map3d/units/test_map3d_commander_rider.gd` checks against the model).

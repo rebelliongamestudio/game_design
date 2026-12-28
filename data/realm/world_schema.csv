@@ -1,6 +1,6 @@
 path,type,min,max,enum_values,good_direction,llm_cap,alias_to,alias_scale_key,label,notes
 metrics.treasury,int,-100000000,100000000,,1,60,,,Treasury,gold in the crown's chest (the range is the pools': the month's settlement can carry it far past 100 000)
-metrics.lord_gold,int,-100000000,100000000,,1,0,,,Your gold,"the lord's own purse (MANOR_SYSTEM.md §5c), engine-only (llm_cap 0): RaidSystem debits a raid on a manor of a province the crown controls here, with its reason"
+metrics.lord_gold,int,-100000000,100000000,,1,0,,,Your gold,"the lord's own purse (ECONOMY_SYSTEM.md §3), engine-only (llm_cap 0): RaidSystem debits a raid on a manor of a province the crown controls here, with its reason"
 metrics.lord_strategic,int,-100000000,100000000,,1,0,,,Your strategic goods,"the strategic goods of the lord's own purse, engine-only (llm_cap 0)"
 metrics.lord_civil,int,-100000000,100000000,,1,0,,,Your civil goods,"the civil goods of the lord's own purse, engine-only (llm_cap 0)"
 metrics.grain,int,0,100000000,,1,30,,,Civil goods,"the CIVIL pool in whole gold: food, timber, cloth, wares; the harvest fills it, the court eats from it, building spends it"

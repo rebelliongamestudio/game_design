@@ -333,7 +333,7 @@ func test_battle_reasons_are_messages() -> void:
 ## and his pick label; two files hold no player text, each with its reason.
 const WORDED_UI_DIRS := ["res://scripts/ui", "res://scripts/app", "res://scripts/war_room",
 	"res://scripts/common/words", "res://scripts/common/settings"]
-const WORDED_UI_FILES := ["res://scripts/map3d/map3d_king.gd", "res://scripts/map3d/map3d_picker.gd"]
+const WORDED_UI_FILES := ["res://scripts/map3d/riders/map3d_king.gd", "res://scripts/map3d/control/map3d_picker.gd"]
 const NOT_WORDED := {
 	"res://scripts/app/user_dir_migration.gd": "names an old user folder on disk",
 	"res://scripts/common/settings/map3d_quality.gd": "matches graphics adapters by their names",

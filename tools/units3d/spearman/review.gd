@@ -82,6 +82,12 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+## The rows this check draws; another figure's check (tools/units3d/axemen/review.gd) extends this script and
+## names its own.
+func shots() -> Dictionary:
+	return SHOTS
+
+
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var out: String = args[args.find("--out") + 1]
@@ -93,10 +99,11 @@ func _run() -> void:
 	var repo := DataRepository.load_all("res://data")
 	var tints := GameArt.table(GameArt.UNIT_REALM_TINT)
 	var models := GameArt.table(GameArt.ARMY_MODELS)
-	for name: String in SHOTS:
+	var rows := shots()
+	for name: String in rows:
 		if not only.is_empty() and not only.has(name):
 			continue
-		var shot: Array = SHOTS[name]
+		var shot: Array = rows[name]
 		var row := Node3D.new()
 		row.scale = Vector3.ONE * DRAWN
 		world.add_child(row)

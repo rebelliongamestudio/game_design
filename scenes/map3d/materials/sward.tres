@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://scripts/map3d/sward.gdshader" id="1_sward"]
+[ext_resource type="Shader" path="res://scripts/map3d/ground/sward.gdshader" id="1_sward"]
 
 [resource]
 shader = ExtResource("1_sward")
