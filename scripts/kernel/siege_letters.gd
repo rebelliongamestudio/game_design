@@ -8,8 +8,9 @@ extends RefCounted
 ## A letter's kind (Missive.kind); its subject is the town.
 const KIND := "siege"
 ## The events that make a letter, in the order it tells them.
-const TOLD: Array[String] = ["siege_ours_begin", "siege_ours_breached", "siege_ours_ladders", "siege_ours_guns_left", "siege_ours_repulsed", "siege_ours_storm_off",
-	"siege_ours_terms_refused", "siege_ours_terms_agreed", "siege_ours_terms_off", "siege_ours_taken", "siege_ours_lifted", "siege_ours_liberated"]
+const TOLD: Array[String] = ["siege_ours_begin", "siege_ours_tunnel", "siege_ours_breached", "siege_ours_ladders", "siege_ours_guns_left",
+	"siege_ours_repulsed", "siege_ours_storm_off", "siege_ours_terms_refused", "siege_ours_terms_agreed", "siege_ours_terms_off",
+	"siege_ours_taken", "siege_ours_lifted", "siege_ours_liberated"]
 
 ## A town taken on terms, by how its garrison left it.
 const OPENED: Dictionary[String, String] = {SiegeOffer.ARMED: "letter.siege.taken_terms_armed",
@@ -106,7 +107,9 @@ static func __event_lines(e: Dictionary) -> Array:
 		"siege_ours_begin":
 			return [Msg.make("letter.siege.begun", {"town": town})]
 		"siege_ours_breached":
-			return [Msg.make("letter.siege.breached", {"town": town})]
+			return [Msg.make("letter.siege.mined" if e.get("mined", false) else "letter.siege.breached", {"town": town})]
+		"siege_ours_tunnel":
+			return [e["reason"]]
 		"siege_ours_ladders":
 			return [Msg.make("letter.siege.ladders", {"town": town})]
 		"siege_ours_guns_left":
@@ -216,6 +219,10 @@ static func camp_lines(repo: DataRepository, state: GameState, rec: Siege) -> Ar
 	if not SiegeTactics.ladders_ready(repo, state, rec) and (days > 0 or rec.ladders > 0):
 		lines.append(Msg.make("letter.siege.ladders_days" if days > 0 else "letter.siege.ladders_part",
 			{"percent": SiegeTactics.ladders_percent(repo, state, rec), "days": days}))
+	if rec.mine > 0 and SiegeMine.wanted(repo, state, rec):
+		var left := SiegeMine.days_left(repo, state, rec, SiegeTactics.men_for(repo, state, id, SiegeTactics.MINE))
+		lines.append(Msg.make("letter.siege.mine_days" if left > 0 else "letter.siege.mine_part",
+			{"percent": SiegeMine.percent(repo, state, rec), "days": left}))
 	if rec.has_agreed():
 		lines.append(Msg.make("letter.siege.truce", {"town": rec.town, "days": maxi(rec.terms.falls_on - state.absolute_day(), 0)}))
 		return lines

@@ -4,6 +4,9 @@ extends RefCounted
 ## data/battle/battle_events.csv. Its scene and title are the story's (StorySource), its answers
 ## BattleChoice.
 
+## The phase of an event that a siege asks (SiegeMine) and no battle does.
+const SIEGE := "siege"
+
 var event_id := ""
 var trigger := ""          ## BattleEvents.__trigger
 var art_key := ""

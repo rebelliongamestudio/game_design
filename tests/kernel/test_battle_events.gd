@@ -574,7 +574,7 @@ func test_tunnel_authorship_defines_material_reroute_and_declared_risk_boundary(
 	assert_gt(choices.continue.risk_permille, 0)
 	assert_ne(choices.continue.risk_text, "")
 	_only(f, "ev_36")
-	assert_eq(BattleEvents.offer(f.repo, f.state, 430).status, "none", "P6 connects the real engineering trigger")
+	assert_eq(BattleEvents.offer(f.repo, f.state, 430).status, "none", "the siege asks it itself (SiegeMine)")
 
 
 func test_destroy_abandoned_food_respects_authored_amount_cap() -> void:

@@ -9,9 +9,9 @@ extends RefCounted
 ## cut when the pool shrinks, in CUT_ORDER, each cut a reasoned line in the
 ## record's `history`. Whole men, fixed orders, no random number.
 
-## Nobody digs a mine yet: the men an enemy's doctrine puts to it do nothing, and the king's order may put none.
+## The men who dig (SiegeMine).
 const MINE := "mine"
-const CUT_ORDER := ["engines", "ladders", "mine", "bombard", "blockade"]
+const CUT_ORDER := ["engines", "ladders", MINE, "bombard", "blockade"]
 ## What a realm has unlocked once its guns break a town's works (DevelopmentSystem.unlocked).
 const BREAKING_GUN := "bombard"
 
@@ -108,7 +108,8 @@ static func plan(doctrine: AiDoctrine, men: int) -> Dictionary:
 
 
 ## Record `id`'s plan for today (SiegeSystem.siege_day, before the blockade):
-## an AI record plans its pool by its leading host's doctrine; a standing plan
+## an AI record plans its pool by its leading host's doctrine, those with nothing to dig at the
+## blockade (SiegeMine.spare); a standing plan
 ## (the crown's) is cut to the pool, each cut a line in `history`
 ## (a Siege.Line, alloc_cut).
 static func day(repo: DataRepository, state: GameState, id: String) -> void:
@@ -116,7 +117,7 @@ static func day(repo: DataRepository, state: GameState, id: String) -> void:
 	var men := pool(repo, state, id)
 	if rec.attacker != repo.resolve_realm("player_realm"):
 		var lead := SiegeGround.lead_of(repo, state, rec.town)
-		Siege.edit_of(state, id).set_plan(plan(HostMind.doctrine_of(repo, state, lead), men))
+		Siege.edit_of(state, id).set_plan(SiegeMine.spare(repo, state, rec, plan(HostMind.doctrine_of(repo, state, lead), men)))
 		return
 	if rec.alloc.is_empty():
 		return
@@ -308,7 +309,8 @@ static func menders_for(repo: DataRepository, harm: int) -> int:
 ## short of it the work waits at one engine); the bombard men crew the
 ## guns that find room first, then the built engines (battery, siege_engine_crew each);
 ## the walls take what those do (Battery.harm) and the defenders mend
-## garrison_fit × siege_repair_per_100_men / 100 (wall_day); every
+## garrison_fit × siege_repair_per_100_men / 100 (wall_day); a mine that is under the walls
+## (SiegeMine.ready) brings them down whatever the defenders have mended; every
 ## siege_engine_wear_days a built engine fired, one is lost; integrity at
 ## siege_breach_integrity or below sets breach 1 for good. Each built, worn
 ## engine and the breach is a reasoned `history` line.
@@ -316,7 +318,7 @@ static func bombard(repo: DataRepository, state: GameState, id: String) -> void:
 	var rec: Siege = state.sieges[id]
 	var town := rec.town
 	var by_engines := TownMilitia.works_rule(repo, state, town).engine_damage > 0
-	if not by_engines and gun_damage(repo, state, rec.attacker, town) <= 0:
+	if not by_engines and gun_damage(repo, state, rec.attacker, town) <= 0 and SiegeMine.work_of(repo, state, town) <= 0:
 		return
 	var lines: Array[Siege.Line] = []
 	var today := state.absolute_day()
@@ -343,10 +345,11 @@ static func bombard(repo: DataRepository, state: GameState, id: String) -> void:
 			wear = 0
 			lines.append(Siege.Line.of_engines(today, "engine_worn", built,
 				Msg.make("siege.history.engine_worn", {"town": town, "left": built})))
-	var breached := not rec.breach and integrity <= int(repo.bal("siege_breach_integrity"))
+	var mined := SiegeMine.ready(repo, state, rec)
+	var breached := not rec.breach and (mined or integrity <= int(repo.bal("siege_breach_integrity")))
 	if breached:
-		lines.append(Siege.Line.breached(today, integrity,
-			Msg.make("siege.history.breached", {"town": town, "integrity": integrity})))
+		lines.append(Siege.Line.breached(today, integrity, Msg.make("siege.history.mined", {"town": town}) if mined \
+			else Msg.make("siege.history.breached", {"town": town, "integrity": integrity})))
 	rec = Siege.edit_of(state, id)
 	rec.bombarded(built, work, wear, integrity, breached)
 	rec.add_lines(lines)

@@ -51,7 +51,6 @@ func test_an_order_needs_a_siege_of_ours() -> void:
 func test_the_plan_is_refused_with_its_reason() -> void:
 	_set_out("walls")
 	assert_eq(siege.give(_plan({"blockade": _pool() + 1})), Msg.make("siege.refused.too_many", {"planned": _pool() + 1, "men": _pool()}))
-	assert_eq(siege.give(_plan({"mine": 10})), Msg.make("order.refused.not_built", {"action": SiegeTactics.word("mine")}), "no mines yet")
 	assert_eq(Msg.key_of(siege.give(_plan({"ladders": -1}))), "siege.refused.not_whole")
 	assert_eq(siege.record().alloc, {}, "nothing changed")
 

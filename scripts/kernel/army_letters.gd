@@ -23,6 +23,7 @@ const OF_PLACES: Dictionary[String, String] = {"town_dry": "town", "town_low": "
 ## The message that names a town, a province or a regiment in a title.
 const NAMES: Dictionary[String, String] = {"town": "words.town", "province": "words.province",
 	"regiment": "words.regiment"}
+const PLUNDER: Array[String] = ["forage_unlawful", "forage_incident"]
 
 
 ## Writes a day's supply events (SupplyLines) and conduct events (ArmyConduct) to the king.
@@ -30,8 +31,12 @@ static func file(repo: DataRepository, state: GameState, events: Array) -> void:
 	var by_title: Dictionary[String, Array] = {}
 	for title_key: String in TITLES.values() + [SUPPLIES]:
 		by_title[title_key] = []
+	var havoc: Array = events.filter(func(e: Dictionary) -> bool: return e["type"] == "forage_havoc")
+	by_title[TITLES["forage_havoc"]].append_array(havoc)
 	for e: Dictionary in events:
-		if not __told(repo, state, e):
+		if e["type"] in PLUNDER and havoc.any(func(h: Dictionary) -> bool: return h["regiment"] == e["regiment"]):
+			by_title[TITLES["forage_havoc"]].append(e)   # one day's plunder is one letter
+		elif e["type"] != "forage_havoc" and not __told(repo, state, e):
 			by_title[__title_key(e["type"])].append(e)
 	for title_key: String in by_title:
 		var news: Array = by_title[title_key]
@@ -56,15 +61,18 @@ static func about(events: Array) -> Array[String]:
 	return out
 
 
-## The title of a letter about `of`: whose trouble it is.
+## The title of a letter about `of`: whose trouble it is, of the news that has this title.
 static func title(of: Array) -> Dictionary:
 	var names: Array = []
+	var title_key := __title_key(String(of[0]).get_slice("@", 0))
 	for one: String in of:
+		if __title_key(one.get_slice("@", 0)) != title_key:
+			continue
 		var kind := __named(one)
 		var name := Msg.make(NAMES[kind], {kind: one.get_slice("@", 1)})
 		if not name in names:
 			names.append(name)
-	return Msg.make(__title_key(String(of[0]).get_slice("@", 0)), {"who": Msg.short_list(names)})
+	return Msg.make(title_key, {"who": Msg.short_list(names)})
 
 
 ## Where the letter leads on the map: the first place it is about, else its first regiment.

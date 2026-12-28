@@ -37,8 +37,6 @@ static func commander(repo: DataRepository, state: GameState, town: String) -> S
 static func plan_refusal(repo: DataRepository, state: GameState, town: String, alloc: Dictionary) -> Dictionary:
 	if of(repo, state, town) == null:
 		return Msg.make("order.refused.siege_none", {"town": town})
-	if alloc.has(SiegeTactics.MINE):
-		return Msg.make("order.refused.not_built", {"action": SiegeTactics.word(SiegeTactics.MINE)})
 	var why: Variant = SiegeTactics.refusal(alloc, SiegeTactics.pool(repo, state, Siege.of_town(state, town)))
 	return Msg.ok() if Msg.is_blank(why) else why as Dictionary
 

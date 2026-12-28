@@ -76,7 +76,7 @@ Build strictly in this order; each step is independently playtestable.
 **Status:** each step's own status below names the code or the issue it rests on; where the two disagree, the code is right and the line is to be mended. In short:
 
 - **Built**: Steps 2, 3 and 5, the houses' money and men (HE-1 to HE-3), the random events, and the beats of all three acts (Step 9) with the revolt and the deposition (Step 7).
-- **Built, with a piece missing**: Steps 1 and 4 (what an empty seat other than the Chancellor's costs, and who can be asked to it), Step 6 (the cards' pictures), Step 8 (of the king's sieges mining and what the map shows; the aftermath that names what was prepared).
+- **Built, with a piece missing**: Steps 1 and 4 (what an empty seat other than the Chancellor's costs, and who can be asked to it), Step 6 (the cards' pictures), Step 8 (of the king's sieges what the map shows; the aftermath that names what was prepared).
 - **The largest part still open**: Step 10. The pictures of Acts II and III, of the random events and of the cards are not painted.
 
 The prologue can be played from the coronation to its close, or to the loss of the crown.
@@ -86,7 +86,7 @@ The prologue can be played from the coronation to its close, or to the loss of t
 | Missing | Requirement | Issue |
 |---|---|---|
 | How often a king wins the revolt's war | FS-3 | #1232 |
-| Mining before a besieged town (with EV-36), ladders and breach on the map | Step 8 | #1336 |
+| Ladders, the mine and the breach of a besieged town on the map | Step 8 | #1336 |
 | The aftermath of the invasion names what was prepared | RD-2 | #1765 |
 | The story read through as reigns play it | Step 9 | #1763 |
 | The pictures of Acts II and III, the revolt's among them | AR-2 | #1639 |
@@ -108,7 +108,7 @@ Being built beside these requirements, and not counted below: the hired companie
 | Base loop, council core, ambient events | BG, Steps 1–2, EV | 12 | 95% | Handlers and tests in place; of CS-1.5's phases Guided and Assisted, which is all the prologue has. |
 | Council politics | Steps 3–5, HE | 13 | 90% | The houses' purses, service, loans and gifts; debates with their scene; rivals, friends and blood feuds; the Duke's party and four that form by themselves, with the king's orders against them; arrest and exile |
 | Chapter story | Steps 6, 7, 9 | 22 | 90% | The beats of all three acts, the faction's six stages, the arcs' outcomes, the CHRONICLE and the close (C0-40). Missing: the read-through (#1763) |
-| Military | Step 8 | 20 | 90% | The invasion, the revolt's war, field battles with orders, tactics, envoys and the king's rite, sieges by both sides, garrisons and raids. The king takes towns by order from the screens (`tools/balance/siege_trial.gd`). Missing: #1336's mining and map, #1765 |
+| Military | Step 8 | 20 | 90% | The invasion, the revolt's war, field battles with orders, tactics, envoys and the king's rite, sieges by both sides, garrisons and raids. The king takes towns by order from the screens (`tools/balance/siege_trial.gd`). Missing: #1336's map, #1765 |
 | Intelligence and LEDGER | L0, M1–M6 | 8 | 95% | Reports, belief, spies, missives; supply, workshop, governors, audit, industry and trade all execute, and the Spymaster can be set on one person (`COUNCIL_SYSTEM.md`, "The Spymaster's inquiry") |
 | 3D map look | AR-4, look route | 8 | 90% | The map, its towns with their castles, weather, day and night are built. Missing: the new soldiers (#1306) |
 | Screens and HUD | Goals | 5 | 90% | Every screen exists, the siege's page, the faction's page and the CHRONICLE among them. Missing: more faces in a talk (#1598) |
@@ -181,7 +181,7 @@ Full design in `game_story/RANDOM_EVENTS.md`.
 - **EV-3** Fairness rule: no single event may cripple a campaign; severe outcomes only arrive at the end of a visible, chosen-into chain. Trait-gated options are shown/hidden deterministically — never hidden dice.
 - **EV-4** Event scene prose is **authored, never model-written** (`StorySource` reads `game_story/RANDOM_EVENTS.md` verbatim); events therefore cost no API calls to present.
 
-*Status: EV-1–EV-4 built (`EventSystem`, `TriggerDsl`, `EventEffects`), with 29 ambient events and the petitions of the factions that form by themselves (EV-37 to EV-40) in `data/story/events.csv`, and six battle events (EV-31–EV-36) in `data/battle/battle_events.csv`, their scenes in `game_story/RANDOM_EVENTS.md`. EV-36 waits for the mining of a siege, which is not built (#1336). An ambient event waits with the councillor who brings it, the clock running on, and is shown on the talk sheet once the player clicks them; an event of the chapter opens there by itself (`GAME_RULES.md`, "Time").*
+*Status: EV-1–EV-4 built (`EventSystem`, `TriggerDsl`, `EventEffects`), with 29 ambient events and the petitions of the factions that form by themselves (EV-37 to EV-40) in `data/story/events.csv`, and six battle events (EV-31–EV-36) in `data/battle/battle_events.csv`, their scenes in `game_story/RANDOM_EVENTS.md`. EV-36 is asked by a siege's mine, not by a battle (`SiegeMine`). An ambient event waits with the councillor who brings it, the clock running on, and is shown on the talk sheet once the player clicks them; an event of the chapter opens there by itself (`GAME_RULES.md`, "Time").*
 
 ### Step 6 — Chapter framework
 
@@ -211,7 +211,7 @@ Full design in `game_story/RANDOM_EVENTS.md`.
 
 *Status: RD-1 built: `EnemyAi`, `EnemyGarrison`, `RaidSystem`, `SiegeSystem`, `BattleSystem`, tactics, envoys and the king's rite (`BattleKingsRite`). RD-2: the orders on the map are built, and C0-28 and C0-29 open the invasion and tell its aftermath from the state (`docs/design/PROLOGUE_ACTS.md` §4.1), but no text of C0-29 names what was prepared (#1765). RD-3 holds: a lost town costs the crown and never ends the campaign (`DefeatSystem`).*
 
-*The king's own sieges are built: the order, the plan of the men, the storm, the commander's letters, the terms, the siege's page and the town's card (`SiegeOrders`, `SiegePage`, `SiegeStorm`, `SiegeTerms`; `GAME_RULES.md`, "Sieges"). Missing are mining, and ladders and breach on the map (#1336). The area tasks *raid* and *destroy* are refused (`ActionSystem.UNBUILT_TASKS`); no requirement names them.*
+*The king's own sieges are built: the order, the plan of the men, the storm, the commander's letters, the terms, the mine, the siege's page and the town's card (`SiegeOrders`, `SiegePage`, `SiegeStorm`, `SiegeTerms`, `SiegeMine`; `GAME_RULES.md`, "Sieges"). Missing are the ladders, the mine and the breach on the map (#1336). The area tasks *raid* and *destroy* are refused (`ActionSystem.UNBUILT_TASKS`); no requirement names them.*
 
 ### Step 9 — The prologue's event chains
 
