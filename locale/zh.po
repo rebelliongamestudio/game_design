@@ -1567,6 +1567,33 @@ msgstr "存粮可支撑"
 msgid "card.field.supply_lines"
 msgstr "补给线"
 
+msgid "card.field.taken_brings"
+msgstr "收入"
+
+msgid "card.field.taken_by"
+msgstr "攻占者"
+
+msgid "card.field.taken_from"
+msgstr "原属"
+
+msgid "card.field.taken_garrison"
+msgstr "驻军"
+
+msgid "card.field.taken_kept"
+msgstr "守住条件"
+
+msgid "card.field.taken_since"
+msgstr "攻占于"
+
+msgid "card.field.taken_stores"
+msgstr "存粮"
+
+msgid "card.field.taken_walls"
+msgstr "城防"
+
+msgid "card.field.taken_war"
+msgstr "战局"
+
 msgid "card.field.tax"
 msgstr "税收"
 
@@ -1943,6 +1970,40 @@ msgstr[0] "货车 {n} 天后到"
 msgid "card.supply.riding_tip"
 msgid_plural "card.supply.riding_tip"
 msgstr[0] "来自{town}的首批货车 {n} 天后抵达"
+
+msgid "card.taken.brings_them"
+msgstr "被占期间，王室分文不得"
+
+msgid "card.taken.brings_us"
+msgstr "暂无：所在省份仍属对方"
+
+msgid "card.taken.garrison"
+msgid_plural "card.taken.garrison"
+msgstr[0] "{n} 支部队，能作战的 {men} 人"
+
+msgid "card.taken.kept"
+msgstr "城中始终留有一支能作战的我方部队"
+
+msgid "card.taken.since"
+msgstr "{date}（第 {day} 天）"
+
+msgid "card.taken.stores"
+msgstr "没有我方存货，驻军全靠补给线"
+
+msgid "card.taken.walls.citadel"
+msgstr "堡垒，由我军把守"
+
+msgid "card.taken.walls.town"
+msgstr "没有城墙"
+
+msgid "card.taken.walls.walls"
+msgstr "城墙尚在，由我军把守"
+
+msgid "card.taken.wins"
+msgstr "守满 {days_as_days}，这场战争就赢了"
+
+msgid "card.taken.wins_with_others"
+msgstr "起兵各省的主城全部守满 {days_as_days}，这场战争就赢了；这里是其中一座"
 
 msgid "card.terrain_coast"
 msgstr "{terrain} · 海岸"
@@ -6507,6 +6568,9 @@ msgstr "战争储备"
 
 msgid "data.card_section.supply.label"
 msgstr "补给"
+
+msgid "data.card_section.taken.label"
+msgstr "武力占领"
 
 msgid "data.card_section.town.label"
 msgstr "城镇"
@@ -21287,6 +21351,9 @@ msgstr "断粮：{who}"
 msgid "letter.title.supply_month"
 msgstr "元帅的补给报告 — 第 {year} 年{Season} {month}"
 
+msgid "letter.title.town_lost"
+msgstr "{town}失守"
+
 msgid "letter.title.wall_stands"
 msgstr "{town}的城墙建成了"
 
@@ -21802,6 +21869,12 @@ msgstr "民兵"
 
 msgid "map.within"
 msgstr "{outer}，{inner}"
+
+msgid "map.within_ours"
+msgstr "{outer}，{inner}。已由我军攻占。"
+
+msgid "map.within_theirs"
+msgstr "{outer}，{inner}。已落入敌手。"
 
 msgid "model.text"
 msgstr "{text}"

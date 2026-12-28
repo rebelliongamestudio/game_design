@@ -1665,6 +1665,33 @@ msgstr "Stores last"
 msgid "card.field.supply_lines"
 msgstr "Supply lines"
 
+msgid "card.field.taken_brings"
+msgstr "Brings"
+
+msgid "card.field.taken_by"
+msgstr "By"
+
+msgid "card.field.taken_from"
+msgstr "From"
+
+msgid "card.field.taken_garrison"
+msgstr "Garrison"
+
+msgid "card.field.taken_kept"
+msgstr "Yours while"
+
+msgid "card.field.taken_since"
+msgstr "Since"
+
+msgid "card.field.taken_stores"
+msgstr "Stores"
+
+msgid "card.field.taken_walls"
+msgstr "Walls"
+
+msgid "card.field.taken_war"
+msgstr "The war"
+
 msgid "card.field.tax"
 msgstr "Tax"
 
@@ -2158,6 +2185,41 @@ msgid "card.supply.riding_tip"
 msgid_plural "card.supply.riding_tip"
 msgstr[0] "The first wagons from {town} arrive in {n} day"
 msgstr[1] "The first wagons from {town} arrive in {n} days"
+
+msgid "card.taken.brings_them"
+msgstr "nothing to you while they hold it"
+
+msgid "card.taken.brings_us"
+msgstr "nothing yet: its province is still theirs"
+
+msgid "card.taken.garrison"
+msgid_plural "card.taken.garrison"
+msgstr[0] "{n} unit, {men} men fit to fight"
+msgstr[1] "{n} units, {men} men fit to fight"
+
+msgid "card.taken.kept"
+msgstr "a unit of yours that can fight stays in it"
+
+msgid "card.taken.since"
+msgstr "{date} (day {day})"
+
+msgid "card.taken.stores"
+msgstr "none of yours: your men live off what a supply line brings"
+
+msgid "card.taken.walls.citadel"
+msgstr "a citadel, held by your men"
+
+msgid "card.taken.walls.town"
+msgstr "none"
+
+msgid "card.taken.walls.walls"
+msgstr "standing, held by your men"
+
+msgid "card.taken.wins"
+msgstr "held for {days_as_days}, it wins the war"
+
+msgid "card.taken.wins_with_others"
+msgstr "won once you hold the chief town of every province that rose for {days_as_days}; this is one"
 
 msgid "card.terrain_coast"
 msgstr "{terrain} · coast"
@@ -6782,6 +6844,9 @@ msgstr "War Stores"
 
 msgid "data.card_section.supply.label"
 msgstr "Supply"
+
+msgid "data.card_section.taken.label"
+msgstr "Taken by Arms"
 
 msgid "data.card_section.town.label"
 msgstr "The Town"
@@ -21847,6 +21912,9 @@ msgstr "Out of supplies: {who}"
 msgid "letter.title.supply_month"
 msgstr "Marshal's supply report — {Season} {month}, Year {year}"
 
+msgid "letter.title.town_lost"
+msgstr "{town} is lost"
+
 msgid "letter.title.wall_stands"
 msgstr "The wall of {town} stands"
 
@@ -22372,6 +22440,12 @@ msgstr "Militia"
 #. a place and the larger one it lies in, under a card's title
 msgid "map.within"
 msgstr "{inner}, {outer}"
+
+msgid "map.within_ours"
+msgstr "{inner}, {outer}. Yours by arms."
+
+msgid "map.within_theirs"
+msgstr "{inner}, {outer}. In the enemy's hands."
 
 msgid "model.text"
 msgstr "{text}"

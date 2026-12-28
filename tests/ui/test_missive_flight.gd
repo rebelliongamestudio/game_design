@@ -80,6 +80,32 @@ func test_a_spy_report_stops_the_clock_and_opens_the_dialog() -> void:
 		"the tab's label carries the count")
 
 
+## A town won, a town lost and a war's end are no notes on the board: the king is stopped and told.
+func test_a_town_taken_or_lost_and_a_wars_end_open_the_dialog() -> void:
+	var r: GameRoot = await _root()
+	var town := session.kernel.data.capital_of(session.kernel.data.resolve_realm("raider_realm")).code
+	var letters: Array[int] = session.fixture(func(st: GameState) -> Variant:
+		var data := session.kernel.data
+		var ids: Array[int] = []
+		var at := MapManors.town_point_m(data, town)
+		st.king_state.x_m = at.x
+		st.king_state.y_m = at.y
+		SiegeLetters.route(data, st, [{"kind": "siege_ours_taken", "town": town, "day": st.absolute_day(), "days": 12, "sack": 0}])
+		ids.append(st.missives[-1].id)
+		ids.append(MissiveLog.add(data, st, MissiveWriter.battle_report(data, st, [{"kind": "siege_fallen", "host": "main", "town": town,
+			"day": st.absolute_day(), "days": 9, "garrison_out": 1}])))
+		st.revolt = Revolt.of("half_brother", data.resolve_realm("rebel_realm"), st.absolute_day(), [], town)
+		st.revolt.verdict = Revolt.WON
+		st.revolt.reason = Msg.make("revolt.reason.seat_held")
+		ids.append(MissiveLog.add(data, st, RealmLetters.revolt_over(data, st)))
+		return ids)
+	session.clock.set_speed(4)
+	r.reports.on_new_missives(letters)
+	assert_eq(session.clock.speed, 0, "the clock stopped")
+	assert_true(r.report_popup().visible)
+	assert_eq(r.reports.pending, letters.slice(1), "each in its turn")
+
+
 ## The dialog is "centred over the map
 ## panel", not the window — with the fixed left column always on, the map
 ## panel's own centre sits well right of the window's, so a window-centred
