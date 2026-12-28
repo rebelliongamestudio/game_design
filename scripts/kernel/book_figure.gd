@@ -79,8 +79,9 @@ func __held(repo: DataRepository) -> Variant:
 		"learnings":
 			return __of(repo.learnings.get(row))
 		"learning_effects":
-			return Learnings.worth(repo, key[0], key[1]) \
-				if repo.learning_effects.any(func(e: LearningEffect) -> bool: return e.code == key[0] and e.channel == key[1]) else null
+			for effect in repo.learning_effects:
+				if effect.code == key[0] and effect.channel == key[1]:
+					return effect.worth(repo)
 	return null
 
 

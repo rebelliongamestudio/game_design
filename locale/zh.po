@@ -6089,7 +6089,7 @@ msgid "data.book.college_of_arms.lines"
 msgstr "各家族对王室的态度：{regard_signed}，长久有效|办成要 {gold} 金、{wait_as_months}|文艺复兴 {other_signed}"
 
 msgid "data.book.college_of_arms.quote"
-msgstr "送来两面盾，画的是同一只鸟。其中一位老爷如今说，他那只是鹳。两面都是我画的，那不是鹳。"
+msgstr "送来两面盾，画的是同一只鸟。其中一位老爷如今说，他那只是鹤。两面都是我画的，那不是鹤。"
 
 msgid "data.book.college_of_arms.rule"
 msgstr "王室养着的一班纹章官，把每个家族的姓名和盾徽一一记下来。各家因此更看得起你，而且一直如此。喜欢你的家族，扣下的贡赋少，你召集时派来的人也多。"
