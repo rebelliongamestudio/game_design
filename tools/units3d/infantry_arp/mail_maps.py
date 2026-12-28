@@ -1,11 +1,9 @@
 """The mail of the foot soldiers, drawn as rings: a repeating tile of linked rings and the mask of where it lies.
 
-  python3 tools/units3d/infantry_arp/mail_maps.py TEXTURES UNITS
-TEXTURES is the infantry source's folder of maps (`body_class.npy`, `body_base.png`), UNITS `assets/3D/units`.
-Writes into UNITS/infantry infantry_mail_rings.png (what the rings do to the colour under them: 1 on a wire's crown, dark between),
-infantry_mail_rings_n.png (their relief, OpenGL) and infantry_mail_mask.png (where the body's classes say mail, in the game atlas), and
-UNITS/axemen/axemen_tunic_mask.png, the infantry's dye mask without the specks it has in the mail: the realm's colour
-would show between the rings.
+  python3 tools/units3d/infantry_arp/mail_maps.py TEXTURES OUT_DIR
+TEXTURES is the infantry source's folder of maps (`body_class.npy`, `body_base.png`).
+Writes OUT_DIR/infantry_mail_rings.png (what the rings do to the colour under them: 1 on a wire's crown, dark between),
+infantry_mail_rings_n.png (their relief, OpenGL) and infantry_mail_mask.png (where the body's classes say mail, in the game atlas).
 The tile lies on the body's second UV map (mail_uv.py), whose unit is a metre: the scene's material repeats it
 `1 / TILE_M` times a metre. Mail is woven four in one: rows of rings, each row leaning the other way, every ring
 through two of the row above and two of the row below.
@@ -98,13 +96,10 @@ def mask(lab, base):
 
 
 if __name__ == "__main__":
-    source, units = Path(sys.argv[1]), Path(sys.argv[2])
-    folder = units / "infantry"
+    source, folder = Path(sys.argv[1]), Path(sys.argv[2])
     where = mask(np.load(source / "body_class.npy"), cv2.imread(str(source / "body_base.png")))
     colour, normal = rings()
     cv2.imwrite(str(folder / "infantry_mail_rings.png"), np.repeat((colour / colour.max() * 255).round().astype(np.uint8)[..., None], 3, -1))
     cv2.imwrite(str(folder / "infantry_mail_rings_n.png"), ((normal[..., ::-1] + 1) / 2 * 255).round().astype(np.uint8))
     cv2.imwrite(str(folder / "infantry_mail_mask.png"), (where * 255).round().astype(np.uint8))
-    dye = cv2.imread(str(folder / "infantry_tunic_mask.png"), cv2.IMREAD_GRAYSCALE)
-    cv2.imwrite(str(units / "axemen" / "axemen_tunic_mask.png"), (dye * (1 - where)).round().astype(np.uint8))
     print("MAIL_MAPS tile_m %.3f mean %.2f mask %.3f" % (TILE_M, (colour / colour.max()).mean(), where.mean()))

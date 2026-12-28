@@ -102,12 +102,10 @@ variable as JSON):
   the shoulder (blade at least 30° out of the mid-plane; an earlier export-time fix turned the
   wrist alone, a kinked wrist, 2026-11-17). Backup of the source before these edits:
   `infantry_shortsword_shield_before_2026-11-17.blend` beside it;
-- body value `body_lift` / `body_sat`: the colour of the authored classes multiplied (mail x1.35,
-  green leather x1.4 and its saturation x1.35, plate x1.15): on dark grass the dark mail and tunic
-  sank into the ground (mail x1.55 read chalky at play zoom);
-- mail (class 2 of the authored `textures/body_class.npy`): colour keeps 25 % of its ring contrast
-  against a 3 px box blur, the normal 12 % of its relief, roughness 30 % of its variation + 0.3
-  (less made it read oily in close-ups).
+- body value `body_lift` / `body_sat`: the colour of the authored classes multiplied
+  (green leather x1.4 and its saturation x1.35, plate x1.15): on dark grass the dark tunic sank into
+  the ground;
+- mail: plain under the tile of rings the scene's material lays ("The rings of the mail", below);
 
 - plate pieces (2026-11-26: the kettle hat's brim read as camouflage, and the helmet as painted
   cloth): the helmet, pauldrons and knee cops are classed plate by GEOMETRY, not colour
@@ -144,6 +142,17 @@ images comes out as it was). `pivot_mapping.py unpack` takes the samples out of 
 
 The new clips' loop modes are the `.glb.import` settings (STANDBY / DEFEND loop). Then the pivot
 pair is regenerated (below) and appended to the GLB.
+
+## The rings of the mail
+
+The body's map gives a mail ring some ten texels, and the source has no rings there but a black and white speckle. The rings are a small repeating tile instead, laid by the scene's material (`scenes/models/units/infantry.tscn` and `axemen.tscn`, the `detail_` fields) over the atlas:
+
+- `tools/units3d/infantry_arp/mail_maps.py` draws the tile, linked rings woven four in one, 15.5 mm from ring to ring (half as large again as real mail, so that it is seen): `infantry_mail_rings.png`, what it does to the colour, and `infantry_mail_rings_n.png`, its relief, 512 texels a side; and `infantry_mail_mask.png`, where the body's classes say mail and the dark blots in it that they call cloth.
+- `tools/units3d/infantry_arp/mail_uv.py` gives the body's mail a second UV map in metres: a tube an arm, a leg and the trunk, each opened where it is seen least and laid flat, its rows round the limb. The rings are 0.90 to 1.12 of their size over nine tenths of the mail; the rows are 8 degrees off round the limb in the middle case and 34 in the worst tenth. The mesh gains no triangle; some 435 vertices are split by the seams.
+- `game_export.py` leaves only light and dark in the atlas under the mail, no speckle and no relief, with one roughness and one share of metal, and takes the class map's specks of tunic inside the mail out of the tunic mask: dyed, they would show between the rings.
+- `figure_front.gdshader` lays the tile as the scene's material does, with the relief turned by the second map's own directions. A figure whose material has no detail pays nothing for it.
+
+The tile has mipmaps: from far off the rings run together into an even grey, where a speckle would shimmer. A source with no class map wears no such tile: the heavy infantry's plate soldier has no mail.
 
 ## Pivot clips
 
@@ -222,7 +231,7 @@ ATTACK, the batch-2 clips with the axe grip). It keeps the contract and the auth
 so the export is the infantry's with ARM `axemen`: 9,105 tris, 70 bones, rest height 1.636 m,
 MARCH `stride_m` 1.4838 and `steps` 0.2121;0.9091 (the same walk: its legs match the infantry's to
 2e-7 m over a 420-phase capture), foot-lock offsets 36 / 41 mm, axe–leg gap 0.51 m. Its tunic mask
-is the infantry's without the specks in the mail (`mail_maps.py`); its realm tint is
+is the infantry's byte for byte (not shipped twice); its realm tint is
 `scenes/map3d/materials/unit_realm_tint_axemen.tres` (the overlay must read the figure's own atlas).
 Pivots: `pivot_mapping.py --arm axemen` with every infantry value; plan `axemen_pivot_plan.json`,
 fixture `tests/fixtures/axemen_pivot_mapping.json`. Scene `scenes/models/units/axemen.tscn` and the
@@ -239,10 +248,7 @@ the axe–leg gap, which is 0.49 m.
 
 `shoulder.py` weighs the body's two shoulder plates as pieces hinged at the neck, so a lifted arm does not
 fold them (`tools/units3d/axemen/README.md`, "The shoulder plates"). It is applied in the axemen's work
-file; the infantry's and the heavy infantry's sources and game files are as they were.
-
-`mail_maps.py` draws the body's mail as a repeating tile of rings and `mail_uv.py` lays the body's mail flat for it
-(`tools/units3d/axemen/README.md`, "The rings of the mail"). The axemen's export and scene use them.
+file; the infantry's source and game file do not have it.
 
 ## What another arm's export sets
 

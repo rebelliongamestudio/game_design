@@ -39,20 +39,21 @@ func test_figure_wears_the_pulled_copy_of_its_own_material() -> void:
 	fresh.free()
 
 
-## The axeman's mail is a repeating tile on his second map: the pulled copy lays it as his own material does.
+## A foot soldier's mail is a repeating tile on his second map: the pulled copy lays it as his own material does.
 func test_the_rings_of_the_mail_go_with_the_pulled_copy() -> void:
-	var fig := (load("res://scenes/models/units/axemen.tscn") as PackedScene).instantiate()
-	add_child_autofree(fig)
-	var mesh := _first_mesh(fig)
-	var own := mesh.get_active_material(0) as StandardMaterial3D
-	assert_true(own.detail_enabled, "the scene's material lays the rings")
-	assert_true(mesh.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV2 != 0, "on the mesh's second map")
-	var worn := Map3DFigureFront.front_of(own)
-	assert_eq(worn.get_shader_parameter("detail_enabled"), true)
-	for map: String in ["detail_mask", "detail_albedo", "detail_normal"]:
-		assert_not_null(own.get(map), map)
-		assert_eq(worn.get_shader_parameter(map), own.get(map), map)
-	assert_eq(worn.get_shader_parameter("detail_scale"), Vector2(own.uv2_scale.x, own.uv2_scale.y), "as often a metre")
+	for arm: String in ["infantry", "axemen"]:
+		var fig := (load("res://scenes/models/units/%s.tscn" % arm) as PackedScene).instantiate()
+		add_child_autofree(fig)
+		var mesh := _first_mesh(fig)
+		var own := mesh.get_active_material(0) as StandardMaterial3D
+		assert_true(own.detail_enabled, "%s: the scene's material lays the rings" % arm)
+		assert_true(mesh.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV2 != 0, "%s: on the mesh's second map" % arm)
+		var worn := Map3DFigureFront.front_of(own)
+		assert_eq(worn.get_shader_parameter("detail_enabled"), true, arm)
+		for map: String in ["detail_mask", "detail_albedo", "detail_normal"]:
+			assert_not_null(own.get(map), "%s: %s" % [arm, map])
+			assert_eq(worn.get_shader_parameter(map), own.get(map), "%s: %s" % [arm, map])
+		assert_eq(worn.get_shader_parameter("detail_scale"), Vector2(own.uv2_scale.x, own.uv2_scale.y), "%s: as often a metre" % arm)
 	assert_eq(Map3DFigureFront.front_of(StandardMaterial3D.new()).get_shader_parameter("detail_enabled"), false, "no other figure pays for it")
 
 

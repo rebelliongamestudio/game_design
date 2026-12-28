@@ -38,7 +38,8 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import tunic_mask  # noqa: E402  (beside this script; Blender's --python does not add its folder)
+import mail_uv  # noqa: E402  (beside this script; Blender's --python does not add its folder)
+import tunic_mask  # noqa: E402
 
 # Shipped clips, then the front-rank duel's (Map3DDuel: BLOCK*, HIT*; Map3DFall:
 # DEATH*), appended after the first ten, then the line's CHEER for its champion (Map3DDuelShow;
@@ -130,16 +131,18 @@ GAME_METAL = 0.45
 # - MARCH's blade clears the knee in the .blend itself: the WALK sword arm swings out at the shoulder
 # (turning the wrist for it here would kink it); the export reports
 #   the blade's least distance to the legs (`march.blade_leg_gap`).
-# - Body value: on dark grass the dark mail and green tunic sink into the ground; `body_lift` multiplies the colour of each authored class (2 mail, 1 green leather,
-#   3 plate) and `body_sat` its saturation, so the limbs read off the turf (x1.55 on the mail reads
-#   chalky at play zoom; the tunic's richer green carries the rest).
-# - Mail (class 2 of the authored `textures/body_class.npy`) at play zoom reads as dark speckle: in it
-#   the colour keeps `mail_albedo` of its ring contrast against a `mail_blur_px` box blur, the normal
-#   `mail_normal` of its relief, the roughness `mail_rough` of its variation plus `mail_rough_add`.
+# - Body value: on dark grass the green tunic sinks into the ground; `body_lift` multiplies the colour of each authored class (1 green leather,
+#   3 plate) and `body_sat` its saturation, so the limbs read off the turf.
 POLISH = {"shield_tone": (1.25, 0.95), "shield_contrast": 0.55, "thumb_tip": (0.042, 0.09, -0.045),
-          "mail_blur_px": 3, "mail_albedo": 0.25, "mail_normal": 0.12, "mail_rough": 0.3,
-          "mail_rough_add": 0.3, "body_lift": {"2": 1.35, "1": 1.4, "3": 1.15},
+          "body_lift": {"1": 1.4, "3": 1.15},
           "body_sat": {"1": 1.35}, "body_value": 1.0}
+# The mail of a body with authored classes is drawn by the scene's material: a repeating tile of rings on the body's
+# second map, over the atlas (`mail_maps.py`, `mail_uv.py`). Under it the atlas holds only the mail's own light and
+# dark, without the source's speckle: its colour smoothed over MAIL_SMOOTH texels, one grey (MAIL_TINT), and brought
+# to MAIL_LIGHT (sRGB) as a whole; no relief; one roughness and one share of metal.
+MASK = Path(__file__).resolve().parents[3] / "assets/3D/units/infantry/infantry_mail_mask.png"
+MAIL_SMOOTH, MAIL_LIGHT, MAIL_ROUGH, MAIL_METAL = 12, 0.56, 0.44, 0.66
+MAIL_TINT = (1.0, 0.985, 0.95)            # iron: a grey a little to the warm, where the sky's light turns it blue
 THUMB = ("thumb1.l", "c_thumb2.l", "c_thumb3.l")
 
 
@@ -305,21 +308,34 @@ def _class_mask(w, h, k):
     return tunic_mask.class_mask(_body_class(), w, h, k)[..., None]
 
 
-def _calm_mail(kind, px, mask, cfg):
-    """Mail at play zoom: less ring contrast, flatter relief, steadier roughness (POLISH)."""
-    r = int(cfg["mail_blur_px"])
+def _classed():
+    """Whether the source body has authored material classes."""
+    return BODY_CLASSES and (Path(bpy.data.filepath).parent / "textures/body_class.npy").exists()
+
+
+def _mail_mask():
+    """The game atlas's mail mask over the body's place in it, rows bottom-up."""
+    im = bpy.data.images.load(str(MASK), check_existing=True)
+    im.colorspace_settings.name = "Non-Color"
+    w, h = im.size
+    px = np.array(im.pixels[:], np.float32).reshape(h, w, 4)[..., :1]
+    x, y, dw, dh = (int(round(v * ATLAS)) for v in REGION["body"])
+    return px[y:y + dh, x:x + dw]
+
+
+def _plain_mail(kind, px, m):
+    """The body's part of an atlas with its mail (`m`) made ready for the rings the material draws."""
     if kind == "albedo":
-        c = px[..., :3]; b = tunic_mask.box(c, r)
-        px[..., :3] = c + mask * ((b + (c - b) * cfg["mail_albedo"]) - c)
+        grey = px[..., :3].mean(-1, keepdims=True)
+        soft = tunic_mask.box(grey * m, MAIL_SMOOTH) / np.maximum(tunic_mask.box(m, MAIL_SMOOTH), 1e-3)
+        level = float((soft * m).sum() / m.sum())
+        new = np.clip(MAIL_LIGHT + (soft - level) * 1.2, 0.25, 0.85) * np.array(MAIL_TINT, np.float32)
+        px[..., :3] += m * (new - px[..., :3])
     elif kind == "n":
-        xy = 0.5 + (px[..., :2] - 0.5) * cfg["mail_normal"]
-        v = np.concatenate([xy * 2 - 1, (px[..., 2:3] * 2 - 1)], -1)
-        v[..., 2:3] = np.sqrt(np.clip(1 - (v[..., :2] ** 2).sum(-1, keepdims=True), 0, 1))
-        px[..., :3] = px[..., :3] + mask * ((v + 1) / 2 - px[..., :3])
-    elif kind == "mr":
-        g = px[..., 1:2]; b = tunic_mask.box(g, r)
-        calm = np.clip(b + (g - b) * cfg["mail_rough"] + cfg["mail_rough_add"], 0, 1)
-        px[..., 1:2] = g + mask * (calm - g)
+        px[..., :3] += m * (np.array((0.5, 0.5, 1.0), np.float32) - px[..., :3])
+    else:
+        px[..., 1:2] += m * (MAIL_ROUGH - px[..., 1:2])
+        px[..., 2:3] += m * (MAIL_METAL / GAME_METAL - px[..., 2:3])       # all metal is brought down after this
     return px
 
 
@@ -336,8 +352,8 @@ def _atlases(mat, out_dir):
     parts = {"body": BODY, **GEAR}
     sources = {kind: {part: src(obj, suffix) for part, obj in parts.items()} for kind, suffix in SUFFIX.items()}
     files = {}
-    cfg, mask = _polish_cfg(), None
-    classes = BODY_CLASSES and (Path(bpy.data.filepath).parent / "textures/body_class.npy").exists()
+    cfg = _polish_cfg()
+    classes = _classed()
     for kind, parts in sources.items():
         atlas = np.zeros((ATLAS, ATLAS, 4), np.float32)
         atlas[..., 3] = 1
@@ -346,12 +362,10 @@ def _atlases(mat, out_dir):
         for part, img in parts.items():
             x, y, w, h = _paste(atlas, img, part)[0]
             if part == "body" and classes:
-                if mask is None:
-                    mask = _class_mask(w, h, 2)
-                atlas[y:y + h, x:x + w] = _calm_mail(kind, atlas[y:y + h, x:x + w], mask, cfg)
+                atlas[y:y + h, x:x + w] = _plain_mail(kind, atlas[y:y + h, x:x + w], _mail_mask())
                 if kind == "albedo":
                     for k, lift in cfg["body_lift"].items():
-                        m = mask if int(k) == 2 else _class_mask(w, h, int(k))
+                        m = _class_mask(w, h, int(k))
                         px = atlas[y:y + h, x:x + w, :3]
                         lum = px.mean(2, keepdims=True)
                         sat = float(cfg["body_sat"].get(k, 1.0))
@@ -390,6 +404,9 @@ def _atlases(mat, out_dir):
         u0, v0, du, dv = REGION["body"]
         tunic = tunic_mask.tunic_mask_tiles(
             _body_class(), [(int(u0 * ATLAS), int(v0 * ATLAS), int(du * ATLAS), int(dv * ATLAS))], ATLAS)
+        # the class map has specks of the tunic inside the mail: dyed, they would show between the rings
+        mail, x, y = _mail_mask()[..., 0], int(u0 * ATLAS), int(v0 * ATLAS)
+        tunic[y:y + mail.shape[0], x:x + mail.shape[1]] *= 1 - mail
         (Path(out_dir) / (UNIT + "_tunic_mask.png")).write_bytes(tunic_mask.png_gray(tunic))
     nt = mat.node_tree
     bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
@@ -803,6 +820,8 @@ def install(root, pivot_samples=None, pivot_seconds=None, arm=None):
     out.mkdir(parents=True, exist_ok=True)
     scn = bpy.context.scene
     src = bpy.data.objects["rig"]
+    # laid out on the body as it was modelled, its arms and legs straight
+    laid = mail_uv.lay(bpy.data.objects[BODY], _mail_mask()[..., 0], src) if _classed() else None
     keep, parents = _keep(src)
     _set_action(src, REST[0]); scn.frame_set(REST[1]); bpy.context.view_layer.update()
     rest = {n: src.pose.bones[n].matrix.copy() for n in keep}
@@ -827,6 +846,8 @@ def install(root, pivot_samples=None, pivot_seconds=None, arm=None):
                 info["march"]["stride_m"] = round(lock["speed_m_per_frame"] * (len(poses) - 1), 4)
                 info["march"]["steps"] = sorted(lock[s]["touchdown"] for s in (".l", ".r"))
             info["march"]["blade_leg_gap"] = _blade_leg_gap(src, poses)
+    if laid:
+        info["mail"] = laid
     info["polish"] = {"config": _polish_cfg(), "clips": POLISHED}
     if SETTLED:
         info["settled_m"] = SETTLED

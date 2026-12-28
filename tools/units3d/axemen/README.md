@@ -149,18 +149,11 @@ Helper bones between the girdle and the arm, new weights and another bind pose w
 
 It changes the weights of 39 vertices a side and nothing else; a plate vertex keeps four influences. A plate made wholly stiff (one set of weights for all of it) was tried and given up: with the arm down its edge stood off the sleeve and the skin between them showed as a tear, and its edge by the neck see-sawed and dragged the mail there into streaks.
 
-The axemen's work file and game file have it. The infantry's and the heavy infantry's files, which share the body, do not yet.
+The axemen's work file and game file have it. The infantry's, which share the body, do not yet.
 
 ## The rings of the mail
 
-The body's map gives a mail ring some ten texels, and the source has no rings there but a black and white speckle. The rings are a small repeating tile instead, laid by the scene's material (`scenes/models/units/axemen.tscn`, the `detail_` fields) over the atlas:
-
-- `tools/units3d/infantry_arp/mail_maps.py` draws the tile, linked rings woven four in one, 15.5 mm from ring to ring (half as large again as real mail, so that it is seen): `infantry_mail_rings.png`, what it does to the colour, and `infantry_mail_rings_n.png`, its relief, 512 texels a side; and `infantry_mail_mask.png`, where the body's classes say mail and the dark blots in it that they call cloth. They lie beside the infantry's tunic mask. The axemen's own, `axemen_tunic_mask.png`, is that one without the specks it has in the mail, where the realm's colour would show between the rings.
-- `tools/units3d/infantry_arp/mail_uv.py` gives the body's mail a second UV map in metres: a tube an arm, a leg and the trunk, each opened where it is seen least and laid flat, its rows round the limb. The rings are 0.90 to 1.12 of their size over nine tenths of the mail; the rows are 8 degrees off round the limb in the middle case and 34 in the worst tenth. The mesh gains no triangle; 435 vertices are split by the seams.
-- `game_export.py` leaves only light and dark in the atlas under the mail, no speckle and no relief, with one roughness and one share of metal.
-- `figure_front.gdshader` lays the tile as the scene's material does, with the relief turned by the second map's own directions. A figure whose material has no detail pays nothing for it.
-
-The tile has mipmaps: from far off the rings run together into an even grey, where a speckle would shimmer. The infantry and the heavy infantry share the body and could wear the same tile; their files and scenes are not changed.
+The mail is the infantry's: `tools/units3d/infantry_arp/README.md`, "The rings of the mail".
 
 ## The surfaces
 
