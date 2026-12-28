@@ -3696,6 +3696,15 @@ msgstr "It is done in one night, and nobody is hurt. Lady Corina receives your o
 msgid "council.template.event_c0_32q_strike_harrow.any.0.text"
 msgstr "It is done in one night, and nobody is hurt, except for a steward who falls over a dog. Lord Edgar gives up his keys and asks for a receipt, and your captain writes him one. Your brother sits down to dinner on the second evening with eleven places laid, and eats all of the courses, and nobody comes."
 
+msgid "council.template.event_c0_32s_ask.any.0.text"
+msgstr "Deer, he says. He thinks about it. A great many deer, he says. The next day he sends round a set of shoes for Captain Hale's horse, and they fit."
+
+msgid "council.template.event_c0_32s_ours.any.0.text"
+msgstr "He does not ask anything else. The fire in the palace smithy is not let out that night. Hale has them make two sets as well. The second set, he says, he would be very glad never to need."
+
+msgid "council.template.event_c0_32s_smiths.any.0.text"
+msgstr "The smiths work for a week, and it is good work. By the eighth day every horse in your stables has new shoes, and the gentlemen's horses are still tied where they were, with nothing on their feet. Each of the gentlemen has written to ask whether a smith or two could be lent to him. They are very polite letters."
+
 msgid "council.template.event_c0_33_ask.any.0.text"
 msgstr "Nobody has asked him that before, and he needs a little time. He would like to stay, he says, if it is all the same to you. He would like a room that has no other door in it. By the end of the week he is keeping your letters in better order than they have ever been, and he has not once looked behind him when he comes in."
 
@@ -10729,6 +10738,36 @@ msgstr "a house entered by night, and no charge read"
 
 msgid "data.chapter_choice.c0_32q.strike_harrow.label"
 msgstr "Take Harrow first, and leave him alone at the table"
+
+msgid "data.chapter_choice.c0_32s.ask.effects.0"
+msgstr "asked, and not accused"
+
+msgid "data.chapter_choice.c0_32s.ask.effects.1"
+msgstr "the king had asked about the horses"
+
+msgid "data.chapter_choice.c0_32s.ask.effects.2"
+msgstr "the king asked about four hundred horses, and was told of deer"
+
+msgid "data.chapter_choice.c0_32s.ask.label"
+msgstr "I shall ask my brother what he means to hunt"
+
+msgid "data.chapter_choice.c0_32s.ours.effects.0"
+msgstr "iron, and smiths for the crown's horses"
+
+msgid "data.chapter_choice.c0_32s.ours.effects.1"
+msgstr "the horses shod, and the men kept ready"
+
+msgid "data.chapter_choice.c0_32s.ours.label"
+msgstr "Have our own horses shod as well"
+
+msgid "data.chapter_choice.c0_32s.smiths.effects.0"
+msgstr "every smith along the road, for a week"
+
+msgid "data.chapter_choice.c0_32s.smiths.effects.1"
+msgstr "their horses stood unshod, and the king had counted them"
+
+msgid "data.chapter_choice.c0_32s.smiths.label"
+msgstr "Hire every smith along that road"
 
 msgid "data.chapter_choice.c0_33.ask.effects.2"
 msgstr "her cousin was asked, for once"
@@ -23877,11 +23916,11 @@ msgstr "No tribute is paid to {kingdom}"
 msgid "order.refused.no_troops"
 msgstr "{regiment} has no one under arms to march"
 
-msgid "order.refused.nobody_to_drill"
-msgstr "No regiment of yours would gain by a drill now: each is as good as a drill can make it, or is in a battle or under siege"
-
 msgid "order.refused.no_workshop"
 msgstr "{manor} has no war workshop"
+
+msgid "order.refused.nobody_to_drill"
+msgstr "No regiment of yours would gain by a drill now: each is as good as a drill can make it, or is in a battle or under siege"
 
 msgid "order.refused.none_draw_on"
 msgstr "No regiment of yours draws on {town}."
