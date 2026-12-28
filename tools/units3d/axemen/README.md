@@ -11,21 +11,22 @@ The axeman in the game is the infantry's body with the hand axe and the round sh
 
 The other two clips #908 asks of the axemen are in the game file: the shield wall in front is `DEFEND`, and the walk with the shield up is `MARCH`, which carries the shield before the chest. Of what the game plays today the axemen lack nothing: their file holds the same 22 clips as the other foot, and `data/screens/map3d/map3d_animation.csv` and the axemen's row of `army_art.csv` ask for no other name. `DEFEND` plays for a regiment that stands under the Hold stance on the map; in a drawn battle every man who is not striking stands in `GARRISON` (`scripts/map3d/map3d_unit_action.gd`), so the wall clips are for a battle that draws the wall, which no code does yet.
 
-This folder also holds the axeman's surface maps for the work file (`maps.py`, "The surfaces") and the fist that holds the axe (`grip()`, "The hand on the haft"); both are in the work file only, until an export.
+This folder also holds the axeman's surface maps for the work file (`maps.py`, "The surfaces"), the fist that holds the axe (`grip()`, "The hand on the haft") and the arms of the game's clips, which a capture left wrung (`guard()`, `untwist()`, "The arms of the game's clips"); all three are in the work file only, until an export.
 
 ## The clips
 
 `clips.py`, in the open Blender on the axemen's rigged source (`assets/3D/model_wip/blender_output/infantry/infantry_handaxe_shield.blend`, local, saved under another name first: the source is not written to), a step a call; its header says how. Every clip is an action on the rig, 30 frames a second, from frame 1, beside the ones the source has. Nothing is generated: the bodies are the axeman's own clips and the motion captures the project has, and what the axe and the shield do is keyed here. The method is the spearman's (`tools/units3d/spearman/README.md`, "The clips"), and its helpers are read from his `clips.py` and from `tools/units3d/soldier_arp/hit_clips.py`.
 
 1. `dress(folder)` points the body's and the axe's roughness and metal images at the maps of `maps.py`; `grip()` closes the axe hand on the haft in every clip the source has. Both come first: the new clips are copied from the source's.
-2. `kneeling(folder)` retargets the kneeling actor from the local motion folder onto the rig, as `CAP_KNEEL`.
-3. `wall_hit()`, `wall_chop()`, `turtle()`, `kneel()`: a call a clip. Each takes the values it was made with as its defaults.
-4. `gates(names)`, `arms(names)` and `touches(name)` measure each clip; the spearman's `clips_view.py` draws it in the file's own materials, world and light (its world and `lookdev_sun`; `preview_sun` is hidden from the render), so the surfaces show as they are.
+2. `guard()` gives the wall of `DEFEND` its axe arm, and `untwist(clip, side)` takes the wring out of both arms of every clip the game file holds. They come before the new clips too, which stand on `DEFEND` and `STANDBY`.
+3. `kneeling(folder)` retargets the kneeling actor from the local motion folder onto the rig, as `CAP_KNEEL`.
+4. `wall_hit()`, `wall_chop()`, `turtle()`, `kneel()`: a call a clip. Each takes the values it was made with as its defaults.
+5. `gates(names)`, `arms(names)`, `wrung(names, side)` and `touches(name)` measure each clip; the spearman's `clips_view.py` draws it in the file's own materials, world and light (its world and `lookdev_sun`; `preview_sun` is hidden from the render), so the surfaces show as they are.
 
 | Clip | Frames | The body | The axe and the shield |
 | --- | --- | --- | --- |
-| `WALL_HIT` | 22 | the wall of `DEFEND`'s first frame, with what the trunk and head of the pack's actor do as a blow lands on his shield (`impact`), eased out so that it ends on the wall | the shield driven 14 cm back to the chest on the fifth frame and pushed out again, the elbow bent throughout and the wrist keeping its face to the front; the axe cocked on the shoulder as in the wall |
-| `WALL_CHOP` | 30 | the wall. As the axe goes back he sits back over the rear foot, the pelvis 13 cm back and 4 cm down, the trunk stretched back and the right shoulder back; as it comes down he presses in, the pelvis 12 cm forward of the wall and 5 cm down onto the front foot, with half of what the trunk of the axeman's `ATTACK` does in its drive | the axe arm is one chain, keyed joint by joint in the chest's own frame (`CHOP`): the elbow rises before him with the forearm upright and the axe laid back level over the shoulder; the upper arm starts down first and the elbow closes a little more behind it; the elbow opens as the upper arm arrives and the wrist lets go last, the blow on the eleventh frame, held four frames, drawn back by the folding elbow. The shield stays before him, goes 6 cm aside for the arm and out before the trunk as it presses in |
+| `WALL_HIT` | 22 | the wall of `DEFEND`'s first frame, with what the trunk and head of the pack's actor do as a blow lands on his shield (`impact`), eased out so that it ends on the wall | the shield driven 14 cm back to the chest on the fifth frame and pushed out again, the elbow bent throughout and the wrist keeping its face to the front; the axe upright before the shoulder as in the wall |
+| `WALL_CHOP` | 30 | the wall. As the axe goes back he sits back over the rear foot, the pelvis 13 cm back and 4 cm down, the trunk stretched back and the right shoulder back; as it comes down he presses in, the pelvis 12 cm forward of the wall and 5 cm down onto the front foot, with half of what the trunk of the axeman's `ATTACK` does in its drive | the axe arm is one chain, keyed joint by joint in the chest's own frame (`CHOP`): the fist rises beside the head, the forearm upright, and the axe is laid back over the right shoulder, away from the foe; the upper arm starts down first and the elbow closes a little more behind it; the elbow opens as the upper arm arrives and the wrist lets go last, the blow on the eleventh frame, held four frames, drawn back by the folding elbow. The shield stays before him, goes 6 cm aside for the arm and out before the trunk as it presses in |
 | `TURTLE`, loop | 76 | the guard of `STANDBY`, breath and all: the pelvis 10 cm lower, the left shoulder shrugged, the neck and head ducked | the shield flat over the helmet, the elbow out and forward; the axe low before the right thigh, its head forward. Both arms give a little once a loop |
 | `KNEEL` | 93 | from `STANDBY`'s first frame down on the right knee, the left foot on its footprint, the head bowed; held from frame 30 to 64; up again, leaning over the front foot. Through the hold the trunk takes half of the kneeling actor's stir | the shield lowered to stand beside the raised knee; the axe arm hanging, the axe low and level beside the knee that is down |
 
@@ -33,7 +34,8 @@ How a clip is put together:
 
 - **It starts where the game's clips stand.** The wall clips start and end on the first frame of `DEFEND`, the kneel on the first frame of `STANDBY`, to the last bone; the turtle is `STANDBY`'s loop. So the game can cut from the standing clip to the new one and back with no step.
 - **A capture is laid on the axeman's own pose**, not played from its own (`lay()`): what the actor does after his first frame, on the pose the clip stands in. The actor's stance is not the axeman's, and his shield is not where the wall has it.
-- **A striking arm is one chain, and the shoulder leads it.** The chop's arm is keyed as the chest sees it (`_chain()`): the upright plane it swings in, the upper arm's lift in that plane, the elbow, the forearm's turn and the wrist, a curve each. The trunk carries the whole arm, and each joint moves after the one above it: in the drive the upper arm turns fastest on the tenth frame (41 degrees), the forearm on the tenth and eleventh (48), the axe on the eleventh (73). The elbow is bent 78 degrees at the top, closes to 90 as the upper arm starts down, and opens to 63 and then 31 at the blow; it is never straight. The axe's head comes down from 1.8 m to 1.12 m over the ground, 1.1 m before him, and sinks to 0.93 m in the hold as the wrist lets go.
+- **A striking arm is one chain, and the shoulder leads it.** The chop's arm is keyed as the chest sees it (`_chain()`): the upright plane it swings in, the upper arm's lift in that plane, the elbow, the forearm's turn and the wrist, a curve each. The trunk carries the whole arm, and each joint moves after the one above it: in the drive, over the ninth, tenth and eleventh frames, the upper arm turns 27, 31 and 32 degrees, the forearm 20, 44 and 54, the axe 27, 58 and 78: the upper arm is at its speed first, and each joint below it comes later and faster. The elbow is bent 62 degrees at the top, closes to 90 as the upper arm starts down, and opens to 74 and then 52 at the blow; it is never under 50. The axe's head goes up to 1.70 m over the ground and is laid back 0.46 m behind him at that height; it comes over at 1.65 m and down to 1.06 m, 0.94 m before him, and sinks to 0.94 m in the hold as the wrist lets go.
+- **The axe goes back over the right shoulder.** In the wall he stands side-on, the shield's shoulder to the foe, and the wind-up draws him further round. An arm lifted straight before such a chest would lay the axe across the helmet, behind his back. So at the top the arm's plane is turned 24 degrees across the chest, toward the foe (`side` in `CHOP`): the fist stands beside the head at its height, the forearm upright, and the axe lies back level over the right shoulder, away from the foe, the wrist let go 20 degrees toward the thumb. The forearm is turned 30 degrees from neutral at the most. The plane is turned no further and the upper arm lifted no higher (32 degrees over the level) than the sleeve bears: see "What is weak".
 - **An arm that holds a pose is posed first.** Where no capture holds the pose (a shield overhead, a shield beside a knee, an axe hanging), the arm is posed first and the gear follows the hand (`pose_arm()`): the upper arm and the forearm each point where the pose says, the hand lies in line with the forearm, and the forearm's turn is counted from neutral. A hand that is only moved keeps its bend and its turn (`carry()`).
 - **A strike is gathered by the whole body.** In the wind-up the trunk stretches back a little, the striking shoulder back and the weight on the back foot, the head left on the foe; in the drive it presses forward and down onto the front foot. The chop's waist leans 10 degrees forward in the wall, 4 at the top of the wind-up and 19 at the blow, and the chest goes further back than the waist; its shoulders turn 65 degrees between the two; the rear knee bends 24 degrees more as he sits back, the front knee 25 more as he presses in; the head travels 25 cm back and then 50 forward.
 - **The feet of a standing clip stay on the footprints of its first frame** (`stand()`). The kneel's legs are placed: the right foot turns on the ball of the foot, which never moves, and the knee comes down ahead of it.
@@ -44,19 +46,55 @@ What the clips are held to, and what the checks read on the work file:
 - **No gear in the body, no axe in the shield**: no frame of any clip (`touches()`).
 - **The ends.** `WALL_HIT`, `WALL_CHOP` and `KNEEL` start and end 0.0 degrees and 0.0 mm from the frame they stand on. `TURTLE`'s last frame is its first within 0.5 degrees.
 - **Feet.** The three standing clips slide 0 mm. The kneel reads 10.5 mm in its worst frame: the right ankle turning over the ball of the foot, which moves 0.0 mm.
-- **No snap.** The largest turn of a bone in one frame is the axe hand at the blow of the chop, 74 degrees; `WALL_HIT` 13, `KNEEL` 7, `TURTLE` 0.5.
-- **Arms** (`arms()`). The arms posed here keep the hand in line with the forearm (0 degrees in the turtle and in the kneel's hold) and the forearm within 60 degrees of neutral. The shield arm's elbow is bent 93 degrees or more through both wall clips. The axe hand is bent at the wrist only in the chop: 34 degrees toward the little finger at the blow and after it, where `ATTACK` has 49.
+- **No snap.** The largest turn of a bone in one frame is the axe hand at the blow of the chop, 78 degrees. `WALL_HIT` 13, `KNEEL` 7, `TURTLE` 0.5.
+- **Arms** (`arms()`). The arms posed here keep the hand in line with the forearm (0 degrees in the turtle and in the kneel's hold) and the forearm within 40 degrees of neutral. The shield arm's elbow is bent 93 degrees or more through both wall clips. The axe hand is bent at the wrist in the wall's guard, 20 degrees toward the little finger, which stands the axe upright, and in the chop: 20 degrees toward the thumb in the wind-up, 30 toward the little finger at the blow and 34 after it, where `ATTACK` has 55. The axe arm's elbow is bent 50 degrees or more through the chop.
+- **No arm is wrung** (`wrung()`). From the rest pose's, the axe hand is turned about its forearm 64 degrees at the most (the top of the chop), the shield hand 71 (the turtle); no elbow is turned about itself more than 8 degrees, but the kneel's shield arm on its first frames, 41, which is `STANDBY`'s.
 
 What is weak:
 
-- The wall is `DEFEND`'s, kept as it is so that the clips join it: its shield hand is bent 35 degrees off the forearm (37 at the most in `WALL_HIT`), and its axe arm's forearm is turned 110 degrees from neutral. Both wall clips carry that.
+- The wall is `DEFEND`'s, and the clips join it: its shield hand is bent 35 degrees off the forearm (37 at the most in `WALL_HIT`). Both wall clips carry that.
 - The round shield, 62 cm across, covers the head and the left shoulder in the turtle and no more. In the kneel it cannot reach the ground at this arm's length; it stands beside the knee, in the hand.
 - The model's mail skirt and belt break up over a raised thigh (the turtle's crouch, the kneel), and its sleeve bunches at the armpit under the raised shield arm. Those are the model's skin, not the clips'.
-- In the chop's wind-up the chest stands almost side-on to the foe, the striking shoulder drawn back, so from the front the axe lies over the far side of the helmet and comes round with the trunk, not straight over the right shoulder.
+- The body's shoulder does not bear a high arm. The small shoulder plate is skinned with the sleeve, so it tilts and half hides whenever the arm is lifted over the shoulder, and the sleeve bags under it. Measured as how far the skin's edges round the shoulder joint are drawn out from the rest pose's (the 95th percentile), the chop reads 1.51 at the most, the game's own `DEFEND` 1.53, `ATTACK` 1.57 and `CHEER` 2.31. A wind-up with the arm higher or further across the chest read 1.93 and was given up for that. Mending it is a change of the body's weights, which the infantry and the heavy infantry share.
+- At the top of the chop the sleeve and the fist pass the helmet's brim at 6 cm; `ATTACK` passes it at 3. In a picture from the side the two can overlap.
 - The turtle only breathes; a man hit under it has no clip. Its raised sleeve comes to the helmet's brim.
 - In the kneel's hold the axe is level in a hand that hangs: the grip holds the haft square to the forearm.
 - `WALL_HIT`'s name ends in `HIT`, and the game finds a clip by the end of its name (`Map3DAnimator.clip_named`). `HIT` itself comes first in the list today; the name is to be settled when the clip is installed.
 - The export must carry the socket bones' keys: the source's clips hold the haft at two places, a third up it and at its butt, and `HIT_2` moves between them.
+
+## The arms of the game's clips
+
+`guard()` and `untwist()` in `clips.py` mend the arms of the 22 clips the game file holds, in the work file. Like the fist, the game sees it only when an export takes it.
+
+A capture laid on this rig leaves its turn about the arm's length where the retarget put it: at the elbow, where the forearm's control is turned about itself against the upper arm, up to 105 degrees in the axe arm (`ATTACK`, `SLASH`) and 124 in the shield arm (`ATTACK_VAR1`). An elbow is a hinge and does not turn, so the sleeve is wrung there. And `DEFEND` holds the axe upright by the helmet with the palm to his own face: the forearm is turned 146 degrees from the rest pose's, where a forearm turns some 80 either way.
+
+- `guard()` gives the wall its axe arm (`GUARD`): the elbow down by the ribs, the forearm forward and up, the thumb up, the axe upright before the right shoulder with its bit to the front, the fist at chest height. The hand is turned 45 degrees about the forearm there. Every other frame keeps what its arm did since the first, so the wall breathes as it did and its loop closes.
+- `untwist(clip, side)` keeps the shoulder, the wrist and the hand's turn in the world on every frame, so the axe and the shield do not move. The elbow's turn past 30 degrees is handed down the forearm to the wrist, where the rig's twist bone spreads it along the forearm as a forearm turns; an elbow is left with 45 at the most (`ROLL`). Where the hand would then be turned more than 70 degrees about the forearm (`WRING`), the whole arm is swung about the line from shoulder to wrist, the elbow lifted or dropped as a man does to turn his hand: the least that will do, changing little from frame to frame, none on a clip's first and last frame, and never bringing the elbow nearer the trunk. Only `ATTACK` needs a swing, up to 25 degrees. A frame that needs nothing keeps its keys, and so does a clip.
+
+What `wrung(clips, side)` reads, degrees from the rest pose's, before and after; a clip that is not listed reads the same or within 10 degrees:
+
+| Clip | Axe arm, at the elbow | Axe hand about the forearm | Shield arm, at the elbow | Shield hand about the forearm |
+| --- | --- | --- | --- | --- |
+| `DEFEND` | 0 | 146 to 45 | 0 | 64 |
+| `ATTACK` | 105 to 45 | 94 to 69 | 89 to 45 | 8 to 45 |
+| `SLASH` | 105 to 45 | 12 to 60 | 48 to 42 | 6 to 7 |
+| `ATTACK_VAR1` | 88 to 45 | 44 | 124 to 45 | 44 to 64 |
+| `ATTACK_2` | 32 | 27 | 85 to 45 | 13 to 40 |
+| `SLASH_2` | 77 to 45 | 9 to 24 | 69 to 45 | 8 to 26 |
+| `SLASH_3` | 102 to 45 | 17 to 52 | 50 to 43 | 22 |
+| `BLOCK` | 24 | 3 | 118 to 45 | 4 to 68 |
+| `BLOCK_2`, `BLOCK_3`, `BLOCK_4` | 24 or less | 4 or less | 96 to 99, to 45 | 4 or less, to 50 to 54 |
+| `HIT_2` | 47 to 42 | 5 to 3 | 89 to 45 | 2 to 45 |
+| `HIT_3` | 57 to 44 | 14 to 19 | 45 to 42 | 8 |
+| `DEATH` | 78 to 45 | 5 to 37 | 69 to 45 | 4 to 28 |
+| `DEATH_2` | 76 to 45 | 4 to 31 | 48 to 43 | 2 to 5 |
+
+On the mended clips the axe and the shield stand 0.00 mm and 0.00 degrees from where the clip had them, in every frame; each clip's largest turn of a bone in one frame is as it was (`BLOCK_3` 16.2 to 16.9 degrees, the others the same); and `touches()` reads the same, but for `ATTACK_VAR1`, which no longer has the shield in the body on two frames.
+
+What is left:
+
+- An elbow may still be turned 45 degrees, and the axe hand 69 about its forearm (`ATTACK`), the shield hand 68 (`BLOCK`).
+- The strikes are captures of a sword. At the end of a cut the axe hand is bent to its little finger 80 degrees in `SLASH` and 55 to 76 in the other five strikes, twice what a wrist does, so that the axe lies along the forearm as a blade would. Turning the hand back to 45 degrees takes the axe through the shield in the follow-through of `SLASH` and `SLASH_3`, so the wrists are the captures' still: to straighten them, the follow-throughs want making anew.
 
 ## The surfaces
 

@@ -2,10 +2,13 @@
 
 In the open Blender, on the axemen's rigged source (`README.md` beside this file), with `__file__` set to this
 file's path: `exec()` this file, call `dress(folder)` with the folder `maps.py` wrote and `grip()` once, then
-`kneeling(folder)` with the local motion folder, then a call a clip (`wall_hit()`, `wall_chop()`, `turtle()`,
-`kneel()`), then `gates(names)`, `arms(names)` and `touches(name)`. Every clip is an action on the rig, 30 frames a
-second, from frame 1, beside the ones the source has. Of what the source holds, `dress()` changes two images'
-files and `grip()` the axe hand's fingers and the axe's seat in the hand, in every clip alike.
+`guard()` and `untwist(clip, side)` for both arms of every clip the game file holds, then `kneeling(folder)`
+with the local motion folder, then a call a clip (`wall_hit()`, `wall_chop()`, `turtle()`, `kneel()`), then
+`gates(names)`, `arms(names)`, `wrung(names, side)` and `touches(name)`. Every clip is an action on the rig, 30
+frames a second, from frame 1, beside the ones the source has. Of what the source holds, `dress()` changes two
+images' files, `grip()` the axe hand's fingers and the axe's seat in the hand, in every clip alike, and `guard()`
+and `untwist()` the arms of the clips they are called on: the wall's axe arm, and the turn a capture left at the
+elbows.
 
 How a clip is put together:
 - **It starts where the game's clips stand.** The wall clips start and end on the first frame of `DEFEND`, the wall
@@ -99,7 +102,7 @@ def _fig(v):
 
 def _wrist(rig, side):
     """What the arm of `side` does in the pose shown: degrees the elbow is bent; degrees the hand is bent off the
-    forearm's line, toward the palm and toward the thumb; and degrees the forearm is turned from neutral (the palm
+    forearm's line, toward the palm and toward the little finger; and degrees the forearm is turned from neutral (the palm
     to the body's middle with the elbow bent), + palm down, None for an arm too straight to count it from."""
     W, pb = rig.matrix_world, rig.pose.bones
     S, E, H = (W @ pb[n].head for n in ARM[side])
@@ -108,8 +111,8 @@ def _wrist(rig, side):
     y, palm = hand @ Vector((0, 1, 0)), hand @ PALM
     sign = 1 if side == ".l" else -1
     palm = (palm - fo * palm.dot(fo)).normalized()
-    thumb = fo.cross(palm) * sign
-    bend = (math.degrees(math.atan2(y.dot(palm), y.dot(fo))), math.degrees(math.atan2(y.dot(thumb), y.dot(fo))))
+    little = fo.cross(palm) * sign
+    bend = (math.degrees(math.atan2(y.dot(palm), y.dot(fo))), math.degrees(math.atan2(y.dot(little), y.dot(fo))))
     hinge = up.cross(fo)
     if hinge.length < 0.2:
         return math.degrees(up.angle(fo)), bend, None
@@ -147,8 +150,8 @@ def _pose(rig, side, f, a, fo, twist, bend=(0.0, 0.0), rolls=(0.0, 0.0)):
     SPEAR["_aim"](rig, ARM[side][0], Matrix.Rotation(math.radians(rolls[0]), 3, a) @ SPEAR["_orient"](a, n, A["na"]), f)
     SPEAR["_aim"](rig, ARM[side][1], Matrix.Rotation(math.radians(rolls[1]), 3, fo) @ SPEAR["_orient"](fo, n, A["nf"]), f)
     across = Quaternion(fo, math.radians(twist) * sign) @ (n * sign)   # the palm's way, square to the forearm
-    thumb = fo.cross(across) * sign
-    y = (fo + across * math.tan(math.radians(bend[0])) + thumb * math.tan(math.radians(bend[1]))).normalized()
+    little = fo.cross(across) * sign
+    y = (fo + across * math.tan(math.radians(bend[0])) + little * math.tan(math.radians(bend[1]))).normalized()
     back = -(across - fo * (y.dot(across) / y.dot(fo))).normalized()    # the hand bone's z is the back of the hand
     SPEAR["_aim"](rig, ARM[side][2], Matrix((y.cross(back), y, back)).transposed(), f)
     return _wrist(rig, side)
@@ -157,7 +160,7 @@ def _pose(rig, side, f, a, fo, twist, bend=(0.0, 0.0), rolls=(0.0, 0.0)):
 def pose_arm(rig, side, f, upper, fore, twist, bend=(0.0, 0.0)):
     """Key the arm of `side` on frame f, the arm first: the upper arm along `upper` and the forearm along `fore`
     (the figure's own directions), the hand in line with the forearm and turned `twist` degrees from neutral (+ palm
-    down). `bend`: degrees the hand is bent off the forearm's line, toward the palm and toward the thumb, for the
+    down). `bend`: degrees the hand is bent off the forearm's line, toward the palm and toward the little finger, for the
     frames that wind up or strike."""
     W = rig.matrix_world.to_3x3()
     return _pose(rig, side, f, W @ _fig(upper), W @ _fig(fore), twist, bend)
@@ -279,20 +282,26 @@ def wall_hit(share=1.0, back=0.14, steady=0.35, faced=0.7):
 # The axe arm through the chop, as one chain in the chest's own frame: (frame, degrees) keys of each joint.
 # The shoulder leads and each joint down the arm follows it: the elbow is still closing when the upper arm starts
 # down (frame 7 to 9) and opens only as the upper arm arrives; the wrist lets go last.
+# In the wall he stands side-on, the shield's shoulder to the foe, and is drawn further round as the axe goes up.
+# So at the top the arm's plane is turned across the chest, toward the foe, but no further than the sleeve bears
+# (24 degrees, the upper arm 32 above the level: further across or higher and the skin of the shoulder is drawn
+# out more than the game's own `ATTACK` draws it, and the sleeve comes to the helmet's brim). The fist stands
+# beside the head at its height and the axe lies back over the right shoulder, the wrist let go toward the
+# thumb. The forearm stays within its own turn.
 CHOP = {
     # the shoulder girdle: lifted with the raised arm, then brought forward (negative: back) with the blow
-    "shrug": ((1, 0), (2, 0), (6, 10), (8, 10), (10, 3), (11, 0), (30, 0)),
-    "reach": ((1, 0), (2, 0), (6, -6), (8, -6), (10, 8), (11, 14), (15, 14), (26, 0), (30, 0)),
+    "shrug": ((1, 0), (2, 0), (6, 14), (8, 14), (10, 4), (11, 0), (30, 0)),
+    "reach": ((1, 0), (2, 0), (6, 0), (8, 0), (10, 8), (11, 14), (15, 14), (26, 0), (30, 0)),
     # the arm's upright plane, to his right of the chest's front
-    "side": ((1, 40), (2, 40), (6, 14), (8, 12), (11, -22), (15, -22), (26, 40), (30, 40)),
+    "side": ((1, 40), (6, -24), (8, -20), (11, -18), (15, -18), (26, 40), (30, 40)),
     # the upper arm above the level
-    "lift": ((1, -78), (2, -78), (6, 50), (7, 52), (8, 42), (9, 22), (10, 2), (11, -10), (13, -19), (15, -18), (26, -78), (30, -78)),
+    "lift": ((1, -78), (6, 32), (7, 32), (8, 26), (9, 14), (10, -4), (11, -32), (13, -40), (15, -39), (26, -78), (30, -78)),
     # the elbow
-    "bend": ((1, 126), (2, 126), (6, 78), (7, 82), (8, 90), (9, 84), (10, 64), (11, 32), (13, 28), (15, 30), (20, 90), (26, 126), (30, 126)),
+    "bend": ((1, 126), (6, 62), (7, 70), (8, 90), (9, 90), (10, 74), (11, 52), (13, 50), (15, 52), (20, 90), (26, 126), (30, 126)),
     # the forearm about its length, from neutral: the axe stays near the arm's own plane, the thumb up, all the way
-    "roll": ((1, -12), (2, -12), (6, -24), (8, -20), (10, -8), (11, 0), (15, 0), (26, -12), (30, -12)),
-    # the wrist, + toward the little finger
-    "cock": ((1, 20), (2, 20), (6, -3), (8, -6), (9, -6), (10, 6), (11, 30), (13, 34), (15, 34), (20, 20), (30, 20)),
+    "roll": ((1, -12), (6, -30), (8, -30), (10, -10), (11, 0), (15, 0), (26, -12), (30, -12)),
+    # the wrist, + toward the little finger: toward the thumb in the wind-up, which lays the axe further back
+    "cock": ((1, 20), (6, -20), (8, -16), (9, -8), (10, 6), (11, 30), (13, 34), (15, 34), (20, 20), (30, 20)),
 }
 CHOP_OWN = ((1, 0), (4, 1), (26, 1), (30, 0))      # how far the arm is the chain's and not the wall's
 
@@ -320,15 +329,15 @@ def _chain(rig, f, shrug, reach, side, lift, bend, roll, cock):
 
 
 def wall_chop(body=0.5, steady=0.6, aside=0.06, draw=(24.0, 26.0, 0.13, -0.04), press=(9.0, 8.0, 0.09, 0.04), arm=None):
-    """WALL_CHOP: a chop from behind the shield. From the wall of `DEFEND`'s first frame, where the axe is cocked on
-    the shoulder: the axe goes up and back, comes down past the shield's right edge and is drawn back to the
-    shoulder. 30 frames, the blow on the eleventh.
+    """WALL_CHOP: a chop from behind the shield. From the wall of `DEFEND`'s first frame, where the axe stands
+    upright before the shoulder: the axe goes up and back over the right shoulder, comes down past the shield's
+    right edge and is drawn back to its guard. 30 frames, the blow on the eleventh.
 
     The arm is one chain, keyed in the chest's own frame (`arm`, `CHOP` by default), so the trunk carries it and
-    each joint follows the one above it. The elbow rises before him with the forearm and the axe laid back over
-    the shoulder; the upper arm starts down first and the elbow closes a little more behind it, the axe left
-    behind; then the elbow opens as the upper arm arrives, and the wrist lets go last, on the blow. After the blow
-    the arm sinks a little further, then the elbow folds and brings the axe back to the shoulder. The first and
+    each joint follows the one above it. The fist rises beside the head, the forearm upright and the axe laid
+    back over the right shoulder; the upper arm starts down first and the elbow closes a little more behind it, the axe
+    left behind; then the elbow opens as the upper arm arrives, and the wrist lets go last, on the blow. After the
+    blow the arm sinks a little further, then the elbow folds and brings the axe back to its guard. The first and
     last frames are the wall's own: over the first and last four frames the arm goes over from the wall's to
     the chain's (`CHOP_OWN`).
 
