@@ -76,6 +76,8 @@ static func _offer_record(repo: DataRepository, state: GameState, battle_id: int
 	ids.sort()
 	for id: String in ids:
 		var rule := repo.battle_events[id]
+		if rule.phase == BattleEventRule.SIEGE:
+			continue
 		var cooling := false
 		for previous: BattleEvent in state.battle_events.values():
 			if previous.battle_id == battle_id and previous.event_id == id \
@@ -280,6 +282,17 @@ static func __moved(unit: String, metric: String, delta: int, why: Variant) -> B
 	return deed
 
 
+## How much `row` weighs with a commander left to himself: with what he is, null for nobody, and his
+## unit's `unit_morale`.
+static func weight_of(row: BattleChoice, character: Character, unit_morale: int) -> int:
+	var weight := row.score + row.morale * (100 - unit_morale)
+	if character != null:
+		weight += row.boldness * int(character.attributes.get("boldness", 0))
+		weight += row.compassion * int(character.attributes.get("compassion", 0))
+		weight += row.martial * int(character.skills.get("sk_martial", 0))
+	return weight
+
+
 ## Scores use the affected unit's real commander and own observable conditions only.
 static func commander_choice(repo: DataRepository, state: GameState, event: BattleEvent) -> String:
 	var character: Character = state.characters.get(UnitRoster.commander_of(state, event.unit)) as Character
@@ -292,11 +305,7 @@ static func commander_choice(repo: DataRepository, state: GameState, event: Batt
 			continue
 		var row := __choice(repo, event.event_id, option.id)
 		var morale := event.known_context.morale if event.known_context != null else 100
-		var score := row.score + row.morale * (100 - morale)
-		if character != null:
-			score += row.boldness * int(character.attributes.get("boldness", 0))
-			score += row.compassion * int(character.attributes.get("compassion", 0))
-			score += row.martial * int(character.skills.get("sk_martial", 0))
+		var score := weight_of(row, character, morale)
 		if score > best_score:
 			best_score = score
 			best = option.id
@@ -334,9 +343,6 @@ static func _trigger(repo: DataRepository, state: GameState, battle: Battle, rul
 					matches = BattleOrders.kind(battle, side) == "retreat" and ArmySystem.wounded_count(repo, state, code) >= rule.threshold and entry.order == "march" and not ArmyRoute.path_of(entry).is_empty()
 				"supplies":
 					matches = not _food_source(repo, state, battle, side, code).is_empty()
-				"tunnel":
-					# The siege's engineering owns the real trigger; a field battle never invents one.
-					matches = false
 			if matches:
 				var out := Trigger.new()
 				out.rule = rule
