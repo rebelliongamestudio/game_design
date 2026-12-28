@@ -284,13 +284,13 @@ CHOP = {
     "shrug": ((1, 0), (2, 0), (6, 10), (8, 10), (10, 3), (11, 0), (30, 0)),
     "reach": ((1, 0), (2, 0), (6, -6), (8, -6), (10, 8), (11, 14), (15, 14), (26, 0), (30, 0)),
     # the arm's upright plane, to his right of the chest's front
-    "side": ((1, 53), (2, 53), (6, 12), (8, 10), (11, -22), (15, -22), (26, 53), (30, 53)),
+    "side": ((1, 40), (2, 40), (6, 14), (8, 12), (11, -22), (15, -22), (26, 40), (30, 40)),
     # the upper arm above the level
-    "lift": ((1, -20), (2, -20), (6, 50), (7, 52), (8, 42), (9, 22), (10, 2), (11, -10), (13, -19), (15, -18), (26, -20), (30, -20)),
+    "lift": ((1, -78), (2, -78), (6, 50), (7, 52), (8, 42), (9, 22), (10, 2), (11, -10), (13, -19), (15, -18), (26, -78), (30, -78)),
     # the elbow
-    "bend": ((1, 137), (2, 137), (6, 78), (7, 82), (8, 90), (9, 84), (10, 64), (11, 32), (13, 28), (15, 30), (20, 100), (26, 137), (30, 137)),
-    # the forearm about its length, from neutral: the axe lies back across the arm's plane until the drive turns it in
-    "roll": ((1, -110), (2, -110), (6, -72), (8, -62), (10, -22), (11, 0), (15, 0), (19, -30), (26, -110), (30, -110)),
+    "bend": ((1, 126), (2, 126), (6, 78), (7, 82), (8, 90), (9, 84), (10, 64), (11, 32), (13, 28), (15, 30), (20, 90), (26, 126), (30, 126)),
+    # the forearm about its length, from neutral: the axe stays near the arm's own plane, the thumb up, all the way
+    "roll": ((1, -12), (2, -12), (6, -24), (8, -20), (10, -8), (11, 0), (15, 0), (26, -12), (30, -12)),
     # the wrist, + toward the little finger
     "cock": ((1, 20), (2, 20), (6, -3), (8, -6), (9, -6), (10, 6), (11, 30), (13, 34), (15, 34), (20, 20), (30, 20)),
 }
@@ -371,21 +371,181 @@ def wall_chop(body=0.5, steady=0.6, aside=0.06, draw=(24.0, 26.0, 0.13, -0.04), 
         sc.frame_set(f)
         wall = {n: pb[n].matrix_basis.to_quaternion() for n in ARM[".r"]}
         _chain(rig, f, *(ease(arm[k], f) for k in ("shrug", "reach", "side", "lift", "bend", "roll", "cock")))
-        own = ease(CHOP_OWN, f)
-        if own < 1:
-            for n in ARM[".r"]:
-                q = wall[n].slerp(pb[n].matrix_basis.to_quaternion(), own)
-                if pb[n].rotation_mode == "QUATERNION":
-                    pb[n].rotation_quaternion = q
-                    pb[n].keyframe_insert("rotation_quaternion", frame=f, group=n)
-                else:
-                    pb[n].rotation_euler = q.to_euler(pb[n].rotation_mode, pb[n].rotation_euler)
-                    pb[n].keyframe_insert("rotation_euler", frame=f, group=n)
-            bpy.context.view_layer.update()
+        _share(rig, wall, ease(CHOP_OWN, f), f)
     gone, out = (-aside, 0.04, 0), (-aside, 0.04 + press[2] + 0.06, 0)     # aside for the arm, then out before the trunk
     room = _path(((1, (0, 0, 0)), (2, (0, 0, 0)), (6, gone), (8, gone), (11, out), (15, out), (24, (0, 0, 0)), (30, (0, 0, 0))), frames)
     least = carry(act, ".l", room, steady)
     return {"ankle_mm": round(miss * 1000, 2), "elbow_least": round(least)}
+
+
+def _set(rig, name, q, f):
+    """Key control `name` on frame f turned `q` from its rest."""
+    p = rig.pose.bones[name]
+    if p.rotation_mode == "QUATERNION":
+        p.rotation_quaternion = q
+        p.keyframe_insert("rotation_quaternion", frame=f, group=name)
+    else:
+        p.rotation_euler = q.to_euler(p.rotation_mode, p.rotation_euler)
+        p.keyframe_insert("rotation_euler", frame=f, group=name)
+
+
+def _share(rig, was, share, f):
+    """Key the controls of `was` (name: the turn it had) on frame f `share` of the way from that turn to the one
+    they have now."""
+    if share >= 1:
+        return
+    pb = rig.pose.bones
+    for n, q in was.items():
+        _set(rig, n, q.slerp(pb[n].matrix_basis.to_quaternion(), share), f)
+    bpy.context.view_layer.update()
+
+
+def _twist(over, under, rest):
+    """Degrees the bone with turn `under` is turned about its own length against the bone with turn `over`, from
+    the rest pose's `rest` (all three in the armature's space, the last `under` as `over` sees it)."""
+    q = (rest.inverted() @ (over.inverted() @ under)).to_quaternion()
+    return (math.degrees(2 * math.atan2(q.y, q.w)) + 180) % 360 - 180
+
+
+def _rests(rig, side):
+    """The rest pose's forearm as the upper arm sees it, and its hand as the forearm sees it."""
+    b = [rig.pose.bones[n].bone.matrix_local.to_3x3() for n in ARM[side]]
+    return b[0].inverted() @ b[1], b[1].inverted() @ b[2]
+
+
+def _turns(rig, side):
+    """How far the arm of `side` is wrung in the pose shown, degrees from the rest pose's: the hand about the
+    forearm, the forearm about itself at the elbow, the upper arm about itself at the shoulder."""
+    pb = rig.pose.bones
+    U, F, H = (pb[n].matrix.to_3x3() for n in ARM[side])
+    over = pb[ARM[side][0]].parent
+    rest = _rests(rig, side)
+    return (_twist(F, H, rest[1]), _twist(U, F, rest[0]),
+            _twist(over.matrix.to_3x3(), U, over.bone.matrix_local.to_3x3().inverted() @ pb[ARM[side][0]].bone.matrix_local.to_3x3()))
+
+
+def wrung(clips, side=".r"):
+    """The most each clip wrings the arm of `side`, with the frame: {clip: (hand about the forearm, forearm about
+    itself, upper arm about itself)}, each (degrees, frame). The third is not to be read where the arm is lifted
+    far from its rest: a turn about the arm's length cannot be told from the lift there."""
+    rig, sc, out = bpy.data.objects["rig"], bpy.context.scene, {}
+    for clip in clips:
+        act = bpy.data.actions[clip]
+        show(rig, act)
+        rows = []
+        for f in range(int(act.frame_range[0]), int(act.frame_range[1]) + 1):
+            sc.frame_set(f)
+            rows.append((f,) + _turns(rig, side))
+        out[clip] = tuple((round(r[k]), r[0]) for k in (1, 2, 3) for r in [max(rows, key=lambda r: abs(r[k]))])
+    return out
+
+
+WRING = 70.0                              # degrees a forearm is let turn from the rest pose's; the spearman's TWIST is the wall
+ROLL = (30.0, 45.0)                       # degrees of turn at the elbow a clip keeps as it is, and the most it is left with
+SWINGS = tuple(range(-90, 91, 5))         # degrees the elbow is tried swung about the line from shoulder to wrist
+GUARD = {"side": 40.0, "lift": -78.0, "bend": 126.0, "roll": -12.0, "cock": 20.0}     # the wall's axe arm, as _chain() takes it
+
+
+def guard(clip="DEFEND", arm=GUARD):
+    """Give the wall its axe arm again. The game file's `DEFEND` holds the axe upright by the helmet with the palm
+    turned to his own face: the forearm is turned 145 degrees from the rest pose's, twice what a forearm does, and
+    the sleeve is wrung with it. Here the arm is `arm` on the first frame: the elbow down by the ribs, the forearm
+    forward and up, the thumb up, the axe upright before the shoulder with its bit to the front. Every other frame
+    keeps what its arm did since the first, so the clip breathes as it did and its loop still closes.
+    Returns the forearm's turn before and after."""
+    rig, sc = bpy.data.objects["rig"], bpy.context.scene
+    pb, act = rig.pose.bones, bpy.data.actions[clip]
+    show(rig, act)
+    frames = list(range(int(act.frame_range[0]), int(act.frame_range[1]) + 1))
+    had = {}
+    for f in frames:
+        sc.frame_set(f)
+        had[f] = {n: pb[n].matrix_basis.to_quaternion() for n in ARM[".r"]}
+    sc.frame_set(frames[0])
+    was = _turns(rig, ".r")[0]
+    _chain(rig, frames[0], 0.0, 0.0, **arm)
+    first, to = had[frames[0]], {n: pb[n].matrix_basis.to_quaternion() for n in ARM[".r"]}
+    for f in frames[1:]:
+        sc.frame_set(f)
+        for n in ARM[".r"]:
+            _set(rig, n, had[f][n] @ first[n].inverted() @ to[n], f)
+    return round(was), wrung([clip])[clip][0][0]
+
+
+def untwist(clip, side=".r", ok=WRING):
+    """Take the wring out of the arm of `side` in `clip`. A capture laid on this rig leaves the forearm's control
+    turned about its own length at the elbow, up to 104 degrees in `ATTACK`, which no elbow does: the sleeve is
+    wrung there. On every frame the shoulder, the wrist and the hand's turn in the world stay where the clip has
+    them, so the gear does not move, and a frame that needs nothing keeps its keys. The elbow's turn past `ROLL`
+    is handed down the forearm to the wrist, where the rig's twist bone spreads it as a forearm turns. Where the
+    hand would then be turned more than `ok` about the forearm, the whole arm is swung about the line from
+    shoulder to wrist, as a man lifts or drops his elbow to turn his hand: the least that will do, changing little
+    from frame to frame (the cheapest path through the whole clip, not each frame's own best), none on the first
+    and the last frame, and never bringing the elbow nearer the trunk than the clip has it.
+    Returns None for a clip that needs nothing; else the most the hand and the elbow were turned and are, the
+    swings, and the frames keyed."""
+    rig, sc = bpy.data.objects["rig"], bpy.context.scene
+    pb, act, rest = rig.pose.bones, bpy.data.actions[clip], _rests(rig, side)
+    show(rig, act)
+    rows = []
+    for f in range(int(act.frame_range[0]), int(act.frame_range[1]) + 1):
+        sc.frame_set(f)
+        T = SPEAR["_torso"](rig)
+        S, E, W = (pb[n].head.copy() for n in ARM[side])
+        U, F, H = (pb[n].matrix.to_3x3() for n in ARM[side])
+        rows.append(dict(f=f, S=S, E=E, W=W, U=U, F=F, H=H, trunk=(T["hips"], T["mid"]), hand=_twist(F, H, rest[1]), elbow=_twist(U, F, rest[0])))
+    was = max(abs(r["hand"]) for r in rows), max(abs(r["elbow"]) for r in rows)
+    if was[0] <= ok and was[1] <= ROLL[0]:
+        return None
+
+    def off(E, trunk):                                     # the elbow's distance from the trunk's middle line
+        along = (trunk[1] - trunk[0]).normalized()
+        d = E - trunk[0]
+        return (d - along * max(0.0, min((trunk[1] - trunk[0]).length, d.dot(along)))).length
+
+    step = [[((a - b) / 10.0) ** 2 for b in SWINGS] for a in SWINGS]
+    totals, back, found = [], [], []
+    for i, r in enumerate(rows):
+        over = abs(r["elbow"]) - ROLL[0]
+        keep = r["elbow"] if over <= 0 else math.copysign(ROLL[0] + (ROLL[1] - ROLL[0]) * math.tanh(over / (ROLL[1] - ROLL[0])), r["elbow"])
+        F = r["F"] @ Matrix.Rotation(math.radians(keep - r["elbow"]), 3, "Y")
+        axis, clear = (r["W"] - r["S"]).normalized(), min(0.19, off(r["E"], r["trunk"]))
+        costs, gots = [], []
+        for swing in SWINGS:
+            R = Matrix.Rotation(math.radians(swing), 3, axis)
+            E = r["S"] + R @ (r["E"] - r["S"])
+            twist = _twist(R @ F, r["H"], rest[1])
+            cost = ((max(0.0, abs(twist) - ok) / 4) ** 2 + ((E - r["E"]).length / 0.10) ** 2 + (swing / 90.0) ** 2
+                    + (max(0.0, clear - off(E, r["trunk"])) / 0.02) ** 2)
+            costs.append(cost if swing == 0 or 0 < i < len(rows) - 1 else float("inf"))
+            gots.append(dict(U=R @ r["U"], F=R @ F, twist=twist, moved=swing != 0 or keep != r["elbow"]))
+        if totals:
+            last, came = totals[-1], []
+            for k in range(len(SWINGS)):
+                j = min(range(len(SWINGS)), key=lambda j: last[j] + step[j][k])
+                costs[k] += last[j] + step[j][k]
+                came.append(j)
+            back.append(came)
+        totals.append(costs)
+        found.append(gots)
+    k = min(range(len(SWINGS)), key=lambda j: totals[-1][j])
+    picks = [k]
+    for came in reversed(back):                            # back along the cheapest path
+        k = came[k]
+        picks.append(k)
+    picks.reverse()
+    keyed = 0
+    for r, gots, k in zip(rows, found, picks):
+        if not gots[k]["moved"]:
+            continue
+        sc.frame_set(r["f"])
+        SPEAR["_last"].clear()                             # each control's angles stay near the clip's own on this frame
+        for n, M in zip(ARM[side], (gots[k]["U"], gots[k]["F"], r["H"])):
+            SPEAR["_aim"](rig, n, M, r["f"])
+        keyed += 1
+    now = wrung([clip], side)[clip]
+    return dict(hand=(round(was[0]), now[0]), elbow=(round(was[1]), now[1]), swing=(min(SWINGS[k] for k in picks), max(SWINGS[k] for k in picks)),
+                frames=keyed)
 
 
 def _lift(rig, name, degrees, f):
@@ -402,7 +562,7 @@ def _nod(rig, name, degrees, f):
     turn(rig, name, Quaternion(side, math.radians(degrees) * (1 if side.x > 0 else -1)), f)
 
 
-def turtle(low=0.10, shrug=28.0, duck=(18.0, 18.0), upper=(-0.133, 0.754, 0.643), fore=(0.75, -0.433, 0.5), twist=-60.0, give=2.0,
+def turtle(low=0.10, shrug=28.0, duck=(18.0, 18.0), upper=(-0.133, 0.754, 0.643), fore=(0.75, -0.433, 0.5), twist=-38.0, give=2.0,
            axe=((0.46, 0.0, -0.92), (0.06, 0.75, -0.66), -20.0)):
     """TURTLE: the shield overhead, a loop. The guard of `STANDBY`, breath and all: the pelvis `low` metres lower,
     the left shoulder shrugged `shrug` degrees, the neck and the head ducked `duck` degrees, and the shield arm
