@@ -156,7 +156,7 @@ static func step_figure(repo: DataRepository, piece: Map3DPiece, child: Map3DPie
 	# its piece told to walk first (the layer's MARCH, played on every figure, would start a posed one)
 	if anim.has_meta("duel") or not piece.lag.running or piece.battle.hurried or rule.error != "" \
 			or absi(degs) < int(repo.bal("map3d_unit_pivot_min_deg")) or piece.clip.action != "MARCH":
-		_release(child, anim, rule, Map3DTables.all().animation)
+		_release(child, anim, rule, Map3DTables.all().animation, piece.build.model)
 		return
 	var clip := "PIVOT_RIGHT" if degs < 0 else "PIVOT_LEFT"
 	var name := Map3DAnimator.clip_named(anim, clip)
@@ -195,9 +195,9 @@ static func step_figure(repo: DataRepository, piece: Map3DPiece, child: Map3DPie
 
 ## A battle figure's stepped turn is over (or given up): walking, it marches off from the MARCH
 ## phase the pivot ends on; standing, it eases from the pivot's end into its guard (map3d_animation.csv:
-## turn_walking_off, turn_settled).
+## turn_walking_off, turn_settled; its figure `model`'s own row where it has one).
 static func _release(child: Map3DPiece, anim: AnimationPlayer, rule: Map3DLocomotionPolicy.Policy,
-		rows: Dictionary[String, Array]) -> void:
+		rows: Dictionary[String, Array], model: String) -> void:
 	var fig := child.figure
 	if fig.pivot.is_empty():
 		return
@@ -207,12 +207,12 @@ static func _release(child: Map3DPiece, anim: AnimationPlayer, rule: Map3DLocomo
 	fig.ease = []
 	if anim.has_meta("duel"):
 		return
-	var off := Map3DAnimator.row_of(rows, Map3DSituations.turn_end(true))
+	var off := Map3DAnimator.row_of(rows, Map3DSituations.turn_end(true), model)
 	var march := Map3DAnimator.clip_named(anim, off.action)
 	if fig.walking and not march.is_empty():
 		Map3DAnimator.play_from(anim, march, off.blend_s, rule.phase)
 		return
-	var settled := Map3DAnimator.row_of(rows, Map3DSituations.turn_end(false))
+	var settled := Map3DAnimator.row_of(rows, Map3DSituations.turn_end(false), model)
 	Map3DAnimator.play_from(anim, pivot, 0.0, 1.0)
 	if settled.action != "":
 		Map3DAnimator.play(anim, Map3DAnimator.clip_named(anim, settled.action), settled.blend_s)

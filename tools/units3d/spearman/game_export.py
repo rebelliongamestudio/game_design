@@ -219,7 +219,7 @@ def install(root):
     assert scn.render.fps == FPS and scn.render.fps_base == 1.0, "the clips are made at 30 frames a second"
     lum = inf.tunic_mask.mean_luminance
     mask = _atlas_of(MASKS)[..., 0]
-    colour = _atlas_of({"body": "body_base.png", "spear": "spearman_gear_base.png"})[..., :3]
+    colour = _atlas_of({"body": "body_base.png", "pavise": "spearman_gear_base.png"})[..., :3]
     body = np.zeros_like(mask, bool)
     body[:_BODY, :_BODY] = True              # rows bottom-up: the body's 3/4 is the first rows
     wool, paint = lum(colour, mask * body), lum(colour, mask * ~body)

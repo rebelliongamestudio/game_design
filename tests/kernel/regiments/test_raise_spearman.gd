@@ -5,6 +5,8 @@ const SuiteData := preload("res://tests/suite_data.gd")
 var repo: DataRepository
 var state: GameState
 var request: Dictionary
+var arm := "spearman"  ## the suites of the other arms raised this way set these two (test_raise_halberdier.gd)
+var build_days := 6
 
 func before_each() -> void:
 	repo = SuiteData.repo()
@@ -24,13 +26,13 @@ func before_each() -> void:
 	state.metrics["treasury"] = 5000
 	repo.balance["recruitment_eligible_permille"] = 1000
 	state.world[WorldField.people_path(province, "rural_population")] = 1000
-	var officers := RecruitmentSystem.available_commanders(repo, state, "spearman")
-	assert_gt(officers.size(), 0, "a commander may lead spearmen")
-	request = {"request_id": "raise-spearmen", "mode": "new", "arm": "spearman", "total": 300,
+	var officers := RecruitmentSystem.available_commanders(repo, state, arm)
+	assert_gt(officers.size(), 0, "a commander may lead them")
+	request = {"request_id": "raise-them", "mode": "new", "arm": arm, "total": 300,
 		"source_province": province, "source_population_field": "rural_population", "assembly_town": town,
 		"noble_permille": 0, "commander_id": officers[0] if not officers.is_empty() else ""}
 
-func test_raise_a_spear_regiment() -> void:
+func test_raise_a_regiment() -> void:
 	# The opening's own cohorts draw on the same origins: start from an empty muster, as test_recruitment.
 	for table: Dictionary in [state.army_roster, state.regiments, state.foes, state.town_seat, state.military_rosters,
 			state.military_cohorts, state.military_events]:
@@ -42,21 +44,21 @@ func test_raise_a_spear_regiment() -> void:
 	assert_eq(actions.validate(req, state), Msg.ok())
 	var quote := RecruitmentSystem.quote(repo, state, RecruitmentProject.Request.of(request))
 	assert_eq(quote.error, Msg.ok())
-	assert_eq(quote.build_days, 6, "spearmen are raised in six days")
+	assert_eq(quote.build_days, build_days)
 	var result := actions.execute(req, state)
 	assert_true(result.ok, str(result.to_dict()))
-	var code := RecruitmentProject.find(state, "raise-spearmen").quote.unit_code
+	var code := RecruitmentProject.find(state, "raise-them").quote.unit_code
 	var engine := TickEngine.new(repo)
-	for day: int in 5:
+	for day: int in build_days - 1:
 		assert_eq(engine.resolve_day(state).status, "complete")
 		assert_eq(MilitaryRoster.fit(state, code), 0, "still assembling after day %d" % (day + 1))
 	assert_eq(engine.resolve_day(state).status, "complete")
 	assert_eq(MilitaryRoster.fit(state, code), 300)
 	var reg := Units.row(repo, code, state)
-	assert_eq(Units.arm_of(repo, reg), "spearman")
-	assert_gt(reg.spearman, 0)
+	assert_eq(Units.arm_of(repo, reg), arm)
+	assert_gt(int(reg.get(arm)), 0)
 
-func test_old_save_without_spearmen_loads() -> void:
+func test_old_save_without_the_arm_loads() -> void:
 	var data: Dictionary = JSON.parse_string(JSON.stringify(state.to_dict()))
 	_strip(data)
 	var loaded := GameState.from_dict(data)
@@ -68,12 +70,12 @@ func test_old_save_without_spearmen_loads() -> void:
 	assert_true(organization.is_ok(), str(organization.error))
 	for code: String in loaded.army_roster:
 		var reg := Units.row(repo, code, loaded)
-		assert_eq(reg.spearman, 0, code)
-		assert_ne(Units.arm_of(repo, reg), "spearman", code)
+		assert_eq(int(reg.get(arm)), 0, code)
+		assert_ne(Units.arm_of(repo, reg), arm, code)
 
 func _strip(value: Variant) -> void:
 	if value is Dictionary:
-		(value as Dictionary).erase("spearman")
+		(value as Dictionary).erase(arm)
 		for key: Variant in value:
 			_strip(value[key])
 	elif value is Array:
