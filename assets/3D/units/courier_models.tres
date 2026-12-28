@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://cg1tl0kqfsvyj" path="res://scenes/models/units/courier.tscn" id="1_yonvo"]
 [ext_resource type="PackedScene" uid="uid://b7ikoytswmtuw" path="res://scenes/models/units/spy.tscn" id="2_dmovn"]
+[ext_resource type="PackedScene" path="res://scenes/models/units/supply_cart.tscn" id="4_cart"]
 [ext_resource type="Script" uid="uid://rxtlmpvmfekl" path="res://scripts/common/art/art_table.gd" id="3_ei111"]
 
 [resource]
@@ -9,5 +10,6 @@ script = ExtResource("3_ei111")
 art = Dictionary[String, Resource]({
 "ordinary": ExtResource("1_yonvo"),
 "secret": ExtResource("1_yonvo"),
-"spy": ExtResource("2_dmovn")
+"spy": ExtResource("2_dmovn"),
+"cart": ExtResource("4_cart")
 })

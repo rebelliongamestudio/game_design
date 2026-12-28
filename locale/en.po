@@ -24973,6 +24973,9 @@ msgstr "The supply point it has: no new order"
 msgid "order.supply.march_keep.label"
 msgstr "{town} (now)"
 
+msgid "order.supply.march_no_town.label"
+msgstr "No town can send its wagons after this march. The nearest to it is {why}"
+
 msgid "order.supply.march_none.hint"
 msgstr "The regiment draws on no town: it lives on what it carries"
 
@@ -26838,6 +26841,9 @@ msgid_plural "ui.map.supply_line"
 msgstr[0] "{n} day · {units} supplies"
 msgstr[1] "{n} days · {units} supplies"
 
+msgid "ui.map.way_towns"
+msgstr "Fed on the way by {who}"
+
 msgid "ui.map.yield.church"
 msgstr "church {value_tenths} a month"
 
@@ -27875,6 +27881,9 @@ msgstr "The town whose wagons follow the march — or click a lit town on the ma
 
 msgid "ui.scene.panels.march_confirm_panel.body.title.text"
 msgstr "March to Hallow Ford"
+
+msgid "ui.scene.panels.march_confirm_panel.body.waytowns.text"
+msgstr "Fed on the way by Walborough, Castleton and Redckingin"
 
 msgid "ui.scene.panels.military_panel.head.close.tooltip_text"
 msgstr "Close"

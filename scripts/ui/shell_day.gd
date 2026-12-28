@@ -206,6 +206,9 @@ func on_day_ended(out: DayReply) -> void:
 	announce_milestones(before, works_progress())
 	for said: Dictionary in DayNews.lines(host.session.kernel.data, host.session.kernel.state, out):
 		host.session.publish_news(said)
+	var map := host.reign_screen().map3d_view() if host.reign_screen() != null else null
+	if map != null:
+		map.show_supply(out.supply)
 	var new_ids: Array = []
 	for id in range(out.missives_from + 1, host.session.kernel.state.next_missive_id + 1):
 		new_ids.append(id)

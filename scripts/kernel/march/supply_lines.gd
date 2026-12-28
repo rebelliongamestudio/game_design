@@ -576,7 +576,7 @@ static func deliver(repo: DataRepository, state: GameState, c: Courier, order: C
 ## (owed, not yet charged) and whole gold taken as it crosses — never past
 ## what the treasury holds. {got, house, house_gold}. `acc` is a line, or a regiment's
 ## provisions.
-static func _draw(repo: DataRepository, state: GameState, town: String, units: int, acc: StateRecord) -> Dictionary:
+static func draw_from_town(repo: DataRepository, state: GameState, town: String, units: int, acc: StateRecord) -> Dictionary:
 	var got := TownStores.take(state, town, "crown", units)
 	got += TownStores.take(state, town, "lord", units - got)
 	var want := units - got
@@ -684,9 +684,9 @@ static func _refill_in_town(repo: DataRepository, state: GameState, code: String
 		if room <= 0:
 			_wet(state, code)
 			return {}
-	var d := _draw(repo, state, held, room, entry.provisions)
+	var d := draw_from_town(repo, state, held, room, entry.provisions)
 	entry.supplies += int(d["got"])
-	_count_buy(repo, state, entry.provisions.month, held, d)
+	count_buy(repo, state, entry.provisions.month, held, d)
 	var rest := room - int(d["got"])
 	if rest <= 0:
 		_wet(state, code)
@@ -727,7 +727,7 @@ static func _wet(state: GameState, code: String) -> void:
 
 ## The month's purchases from the houses on `rec` (a line, or the regiment's month for a
 ## refill in town) for the marshal's report: m_buy (gold paid), m_bought (house -> units).
-static func _count_buy(repo: DataRepository, state: GameState, rec: StateRecord, town: String, d: Dictionary) -> void:
+static func count_buy(repo: DataRepository, state: GameState, rec: StateRecord, town: String, d: Dictionary) -> void:
 	rec.set("m_buy", int(rec.get("m_buy")) + int(d["house_gold"]))
 	if int(d["house"]) <= 0:
 		return
@@ -765,7 +765,7 @@ static func _deliver_line(repo: DataRepository, state: GameState, code: String, 
 	var whole := ln.rate * (1000 - int(g["skim"])) >= 1_000_000
 	if send <= 0:
 		return whole and quota <= 0
-	var d := _draw(repo, state, ln.town, send, ln)
+	var d := draw_from_town(repo, state, ln.town, send, ln)
 	var got := int(d["got"])
 	# In thousandths of a unit, each remainder carried on the line, so a
 	# month's small daily draws come to what SupplyRoad.months projects: the
@@ -790,7 +790,7 @@ static func _deliver_line(repo: DataRepository, state: GameState, code: String, 
 	ln.m_claimed += claimed
 	ln.m_skim += skimmed
 	ln.m_fee += fee
-	_count_buy(repo, state, ln, ln.town, d)
+	count_buy(repo, state, ln, ln.town, d)
 	return whole and got >= quota
 
 
@@ -835,7 +835,8 @@ static func __points_to(c: Courier) -> String:
 
 ## The day's supply for every regiment of the realm, in code order
 ## (TickEngine, after the couriers ride, before the host eats):
-## the town refills (a dry town's rest from the depot and the realm), then each line's
+## the town refills (a dry town's rest from the depot and the realm), what the towns give the columns
+## that pass them (TownsOnTheWay), then each line's
 ## state, interception and delivery. An ORDERED line, or a `pending` point,
 ## whose courier no longer rides (lost on the road) is dropped
 ## (_still_ordered). A line whose town lies AHEAD of its column (`front_of`)
@@ -863,6 +864,7 @@ static func day_step(repo: DataRepository, state: GameState, today := SupplyToda
 			today.fed[code] = true
 		if not dry.is_empty():
 			events.append(dry)
+	events.append_array(TownsOnTheWay.day_step(repo, state, today))
 	var riding := _riding_orders(state)
 	var lines: Array = state.supply_lines.keys()
 	lines.sort()

@@ -210,6 +210,8 @@ func __follow_state() -> void:
 	__followed = now
 	__recut.what_for = FrameWork.For.DAY if shown else FrameWork.For.AHEAD
 	__follow.what_for = __recut.what_for
+	if __cut_due:  # first who is drawn, then their days: the days in hand would keep the cut from its turn
+		__follow.drop()
 	__owe_days()
 	if __cut_due:
 		FrameShare.soon(ctx.share, __recut)
@@ -470,6 +472,14 @@ func show_piece(piece: Map3DPiece, on: bool, animate := true) -> void: Map3DUnit
 func shown_positions() -> Dictionary: return _walk.shown_positions()
 ## Where each regiment is drawn, world XZ: its symbol far out, else its piece.
 func drawn_positions() -> Dictionary: return symbol_positions() if mode.symbols else shown_positions()
+
+
+## Whether `code`'s piece still walks out the day before: its new one is not reckoned yet.
+func owes_day(code: String) -> bool: return _walk.owes(code)
+## That day is reckoned before the others': something waits for where the piece will be.
+func hurry_day(code: String) -> void: _walk.hurry(code)
+## Where `code`'s piece will be at the `share` of the day it walks, world XZ; where it stands, without one.
+func place_on_day(code: String, share: float) -> Vector2: return _walk.place_at(code, share)
 
 
 ## Strategic routes use the live admitted anchor while models are hidden.
