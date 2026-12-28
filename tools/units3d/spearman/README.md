@@ -8,7 +8,7 @@ The new foot soldier of #1306: a man, a spear and a tall hand pavise, each made 
 | the spear, 276 triangles | `gear.py` | built |
 | the pavise, 1,148 triangles | `gear.py` | built |
 
-Together 19,942 triangles, inside the foot soldier's 15,000 to 20,000. Still to do: one 2048 atlas and the game file (`tools/units3d/infantry_arp/README.md`).
+Together 19,942 triangles, inside the foot soldier's 15,000 to 20,000. He is in the game as a figure of his own, `spearman`, that no arm wears yet ("The game file", below).
 
 ## The man
 
@@ -18,7 +18,7 @@ Tripo sends 38 closed parts, 5.3 million triangles, with the mail modelled ring 
 2. `surface()`: one new closed skin a group of parts (`GROUPS`: helmet, head, coat, each arm, hand, leg, knee plate and shoe), smoothed, and cut where no ray from outside can reach. The parts meet in ragged cuts and the rings shatter under a collapse, so the collapse runs on these skins and not on Tripo's mesh.
 3. `reduce()`: each skin collapsed to its own budget in halves, its needles turned, shaded from its skin, and audited against it (the decimation skill's gate: slivers, deviation, flipped faces, parts lost). The mail under the skirt is a band built on the rings' outer reach.
 4. `unwrap()`, then `bake(folder, names)` a few groups a call, then `group_map(folder)`: colour, roughness and metal of Tripo's parts on the new skin, and the normal of their shape, each group lit only by its own parts, 4096.
-5. Outside Blender, `python3 tools/units3d/spearman/man_maps.py <folder>` writes `body_{base,mr,normal}.png`. Its header says what each material gets: steel as one sheet a piece, the mail as iron rings with dark gaps, a nap on the wool, grain on the leather, and the metal and roughness of each. It prints each material's values before and after.
+5. Outside Blender, `python3 tools/units3d/spearman/man_maps.py <folder>` writes `body_{base,mr,normal}.png`. Its header says what each material gets: steel as one sheet a piece in the installed infantryman's grey (`BARE_STEEL` is his helmet's colour, so the two stand in one steel), the mail as iron rings with dark gaps, a nap on the wool, grain on the leather, and the metal and roughness of each. It prints each material's values before and after.
 6. `dress(folder)` puts the finished maps on the groups to look at them.
 
 What Tripo's model cannot be trusted for, each found by looking at the result under a lit sky and not under flat grey light, where none of it shows:
@@ -51,7 +51,7 @@ Coat and pavise are red in the pictures; on the map each realm dyes them its own
 | `body_tint.png` (`man_maps.py`) | the red wool of the coat, its sleeves and skirt, and the collar; not hose, leather, mail or steel | 0.041 |
 | `spearman_gear_tint.png` (`gear_maps.py`) | the paint on the pavise's face, to where it runs under the leather binding; scratches and worn patches included | 0.113 |
 
-The paint is nearly three times as light as the wool. One tint material has one luminance, so under one material the pavise would draw far lighter than the coat: the game file needs a material for each (as the commander has for tunic and trapper), or the masks' texels brought to one level when the 2048 atlas is made. The masks are in each map's own layout and move to the atlas with the maps.
+The paint is nearly three times as light as the wool, and one tint material has one luminance: under it the pavise would draw far lighter than the coat. So the export scales the paint's texels, in linear light, to the wool's level as it lays the gear's map into the atlas, and one material with `tunic_luminance` 0.04 dyes both ("The game file"). The masks are in each map's own layout and move to the atlas with the maps.
 
 ## The clips
 
@@ -113,7 +113,7 @@ What is weak:
 - The fingers of the slanted grip look loose round the shaft from the left side.
 - The fist's turn about the shaft at the end of a thrust is not the guard's: the last frame's forearm is turned 17 degrees, the first's 3.
 - `BRACE_R` turns less than `BRACE_L`: turned further, the spear's butt goes under the body.
-- A death keys the socket bones away from the hands, so the export must carry their motion as it carries a bone's.
+- A death keys the socket bones away from the hands; the export carries their motion as it carries a bone's.
 - The model, not the clips: the back plate's edge at the right arm-hole is ragged, and in `HIT_2` a sliver of cloth still shows at it; the mail sleeve is a spindle 12 cm thick at the elbow whose middle line lies 2 to 3 cm off the bone, so a straight forearm can read as bowed; the hose under a knee plate is pale in the map; the head has no neck under the collar, so a head thrown far back opens the collar; in the crouch the cuirass, one stiff sheet, sinks into the lap.
 - `KNEEL` is a capture of a man looking at the ground: it reads as bowed low more than as prayer.
 
@@ -123,3 +123,59 @@ What is weak:
 2. In the open Blender, run `gear.py` and call `build(<output>)`. It makes `spear` and `pavise` in the scene `spearman_gear` and replaces only those two.
 
 The spear is 2.5 m long and the pavise 1.2 m high. The origin of each is where the hand holds it. The spear's point is up; the pavise's painted side faces -Y. `gear_maps.py` holds the atlas rectangles and the pavise's outline, and `gear.py` reads them from there, so the picture and the mesh cannot drift apart. The pavise's ridge, hollow, grip, strap and nails are geometry; the stitches and the joints of the boards are in the normal map.
+
+The shaft and its iron shoe are `pole(m, top)`, the part of a polearm a hand holds, the same under any head: the halberdier's halberd is built on it (`tools/units3d/halberdier/README.md`).
+
+## The game file
+
+He is installed as a figure of his own, `spearman`: `assets/3D/units/spearman/` (the file, one 2048 atlas in three maps, the realm's mask), `scenes/models/units/spearman.tscn`, and his rows in `army_models.tres`, `realm_tint.tres`, `unit_sounds.tres`, `settle_sounds.tres`, `army_art.csv`, `unit_locomotion.csv` and `units3d.json`. No arm wears him: a regiment is drawn with him only when its roster row names him as its `figure` (`Map3DFormation.figure_of`), and no roster row does. Whether he takes the infantry's place or stands beside it is not decided.
+
+```
+/Applications/Blender.app/Contents/MacOS/Blender -b -y spearman_rig_06_skin.blend \
+  --python tools/units3d/spearman/game_export.py -- ROOT [OUT.json]
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup \
+  --python tools/units3d/spearman/check_glb.py -- ROOT/assets/3D/units/spearman/spearman.glb [OUT.json]
+```
+
+`game_export.py` is the foot soldiers' export (`tools/units3d/infantry_arp/game_export.py`) run with his names: armature `inf_rig`, 68 deform bones and the two sockets, one skinned mesh `spearman` of 19,996 triangles (the source's 19,942 and the 54 the pavise's face is cut into), one material. `check_glb.py` reads the written file back in and must print an empty `problems` before the file is installed: bones and triangles, every clip's keys, each loop's seam, the soles on the ground in every key of a standing clip, the planted sole's slide in the two walks, the gear in the fists except in the falls, and the shield hand behind the pavise's painted face with no long triangle before it. Then, as for the other foot (`tools/units3d/infantry_arp/README.md`): copy the five files in, one `--import` pass, `make_scene.gd -- spearman`, and the pivot pair baked onto the file (`tools/units3d/soldier_arp/README.md`, "Pivot clips"; `pivot_mapping.py --arm spearman`, whose `ARMS` row holds his frame and why). An export writes the file without the pair, so the pair is made again after every export.
+
+What the export does that the infantry's does not:
+
+- **The atlas.** The body's map fills the lower-left three quarters. The gear's one 1024 map is laid in pieces (`GEAR_TILES`): the pavise's two faces texel for texel down the right-hand strip, the spearhead at half size beside them, the shaft and the small parts in a row along the top. Each face moves with the piece its UV lies in.
+- **The realm's colour.** The mask is the body's and the gear's masks laid where their maps are. The pavise's paint is scaled in linear light by 0.36 to the wool's level, so one tint material (`unit_realm_tint_spearman.tres`, `tunic_luminance` 0.04) dyes coat and pavise to one colour.
+- **The two walks.** `ROAD` (the game's MARCH) and `WALK` get the contact lock with stances measured on these clips: MARCH's left sole stands from 11/35 to 29/35 of the clip and the right the rest; the planted sole travels back at 49.7 mm a key (a stride of 1.7408 m) and the skinned sole is set on the ground (`skin_ground`). In the file MARCH's planted sole slides 3 mm over a stance and WALK's 5 mm.
+- **Standing on the ground as the game skins.** The source's armature preserves volume and the game's skin does not, so a bent knee is thinner in the game and a kneeling man exported as he is hovers. Every clip but the walks and the falls is set by its lowest skinned vertex (`SETTLE`): `KNEEL` by 18 mm, the others by under 0.3 mm.
+- **The pavise's face.** A figure on the map is drawn with its depth pulled towards the camera (`scenes/map3d/materials/figure_front.gdshaderinc`), the pull is set a vertex at a time, and a triangle's inside is drawn straight between its corners: the middle of a long triangle is drawn behind its surface, by the pull times the square of half its length over twice the square of the camera's distance. The source's face is strips the height of the ridge, 0.95 m, with the grip behind their middle, which at the closest zoom fall back there by the boards' whole thickness, 12 mm: the hand and the grip's ends showed on the paint of every pavise. The export cuts the ridge's front across at three heights about the grip (`CUT_Z`) and draws the board beside it from those cuts, 54 triangles, so nothing over the hand is longer than 0.28 m and falls back more than a millimetre. Apart from that, three vertices of the hand's first knuckle stand 6 mm through the ridge's wall in the source, in every clip; the export sets them 3 mm inside the wood (`TUCK`). Both are for the map only: the source is as it was.
+- **The rest pose** is `IDLE`'s first key, the spear upright: the rest box is 2.499 m high (the man is 1.79 m to the top of his hat). `army_art.csv` sizes a piece by that box, so his `size` 0.947 is the infantry's 0.62 times 2.4988 / 1.6357 and a metre of him is drawn as a metre of the infantry.
+
+Which clips the game plays (`data/screens/map3d/map3d_animation.csv` names the clip of each situation, the same for every figure):
+
+| Clip in the file | From | Played |
+| --- | --- | --- |
+| `MARCH` | `ROAD` | on the march, and a figure stepping to its place |
+| `GARRISON` | `IDLE` | under a garrison order, and as the guard a figure stands in a fight: between the strikes of a chain, between a duel's turns, held back on a late lane, as a turn ends |
+| `STANDBY` | `STANDBY` | standing otherwise: at the start, on arrival |
+| `DEFEND` | `DEFEND` | under the Hold stance, and defending in a battle |
+| `ATTACK`, `ATTACK_2` | the same | in the ranks, by turns (`chains`), and as the duel's strikes |
+| `BLOCK`, `BLOCK_2`, `HIT`, `HIT_2` | the same | in the front rank's duel |
+| `DEATH`, `DEATH_2` | the same | a fall |
+| `CHEER` | the same | at a duel's fate |
+| `PIVOT_LEFT`, `PIVOT_RIGHT` | made from `MARCH` (`tools/units3d/soldier_arp/README.md`, "Pivot clips") | turning on the spot |
+| `WALK`, `WALL_HIT`, `TURTLE`, `CROUCH_IN`, `BRACE`, `BRACE_L`, `BRACE_R`, `CROUCH_OUT`, `KNEEL` | the same | not yet: nothing on the map asks for them |
+
+A clip answers an action whose name its own ends with (`Map3DAnimator.clip_named`), so a new clip must not end with the name of one the map plays unless it sorts after it: `WALL_HIT` sorts after `HIT`.
+
+The look check is `review.gd` (its header has the command): the installed figure dressed, sized and drawn as a piece on the map is, under the map's environment and sun, beside the installed infantryman, close on the arms, the shoulders and the hem, and close on the dye in two realms. On the map itself, `tools/screens/snapshot_screen.gd --figure spearman` has the infantry regiments wear him for the shot.
+
+What is weak in the game file:
+
+- The falls are not set on the ground as the game skins them: the dropped spear and pavise already lie on it, so the man is left as authored and parts of him are up to 19 mm off the ground in some keys of `DEATH_2`.
+- A bent elbow and knee are thinner than in the source, as on every figure the game skins linearly.
+- **His guard in a fight is the stand at ease.** The map plays `GARRISON` wherever a figure stands its guard, and his `GARRISON` is `IDLE`, the spear upright. His strikes, blocks and hits start and end on `STANDBY`'s footprints, 0.42 m from `GARRISON`'s, so between two thrusts he stands at ease and the blend slides his feet. Both blocks step: a foot travels 0.5 m in each. Naming `STANDBY` as `GARRISON` and `IDLE` as `STANDBY` in `game_export.py` would give him the levelled guard there; it changes how he stands in a town.
+- **His thrust is longer than the ground between two blocks.** Two blocks stand half of each one's longest blow from the middle (`Map3DBlock.hold_of`), so against a man with a short weapon the spear's tip ends about 0.1 m out behind him. `tests/map3d/duel/test_duel_reach.gd` measures his reach and keeps him out of its pairings for that reason; `tests/map3d/duel/test_map3d_duel_data.gd` does not hold his blocks to the guard's footprints.
+- **Red stays red under the hat.** A patch of red cloth behind the ear lies outside the realm's mask (761 faces of the file lie on red cloth outside it, 0.047 m2, most of them here and under the belt), and the collar's dye is patchy against the neck. The mask is `man_maps.py`'s (`TINTED`).
+- A dark tear opens in the back of the right sleeve when the arm is raised (`CHEER`), and the mail hem under the skirt shows black gaps in a wide stance.
+- Beside the installed infantryman his mail reads as a print on a tube; at the hem it reads as fur.
+- Of the clips the map does not play, `TURTLE` holds the pavise overhead with the upright spear through it, and in `BRACE` the shaft runs under the crouched body.
+- Stopping, starting and turning on the spot hold the frame of `MARCH` where the soles pass (204/420), thighs 17.5 degrees apart: the nearest to a stand his walk has that the held legs can reach.
+- His thrusts are unseen on the map: a field battle staged with `--figure spearman` shows his blocks standing and stepping.

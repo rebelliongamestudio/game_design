@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dwljj31tvtiqn"]
 
-[ext_resource type="Script" uid="uid://btvbjraguj5lp" path="res://scripts/map3d/map3d_national_flag.gd" id="1_lhfen"]
-[ext_resource type="Shader" uid="uid://bpe61n6mkgqjg" path="res://scripts/map3d/national_flag.gdshader" id="2_lepic"]
+[ext_resource type="Script" uid="uid://btvbjraguj5lp" path="res://scripts/map3d/town/map3d_national_flag.gd" id="1_lhfen"]
+[ext_resource type="Shader" uid="uid://bpe61n6mkgqjg" path="res://scripts/map3d/town/national_flag.gdshader" id="2_lepic"]
 [ext_resource type="Texture2D" uid="uid://b6q8t5gx6xhn7" path="res://assets/2D/flags/realms/kelvarn.png" id="3_14jgg"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6onvr"]

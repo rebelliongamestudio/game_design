@@ -1,7 +1,7 @@
 extends "res://tests/ui/story_table.gd"
 ## An event of the main story opens the talk by itself and holds the clock until it is answered
 ## (ShellDay.bring_story, GAME_RULES.md "Time"). tests/simulation/test_story_opens_itself.gd plays
-## the whole chapter so; tests/kernel/test_event_system.gd holds what the kernel does with an
+## the whole chapter so; tests/kernel/council/test_event_system.gd holds what the kernel does with an
 ## ambient event in the story's way.
 
 const STORY := "c0_08"

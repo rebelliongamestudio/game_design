@@ -356,6 +356,9 @@ The aesthetic principles, distilled from past rulings. Each is a judgement about
   never lined up. The brush marks are a real painter's, laid on the finished
   picture; no pass repaints the whole of it (`assets/imagegen/README.md`,
   "Painted event art").
+- **An army is as large as the game makes it.** What one eye sees is a part of
+  one column on its road, a few hundred men with their carts, never a dark
+  mass that covers the hills.
 - **Only the people the scene names are in it.** Nobody looks out at the
   player, and a wide scene keeps its figures small and far off.
 

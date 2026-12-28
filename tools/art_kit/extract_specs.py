@@ -50,7 +50,7 @@ HOUSE_ATLAS = {"byre": 1024}
 OTHER_BUDGET, OTHER_ATLAS = 2200, 1024
 FPS = 30
 FOOTING_M = 18.0     # tools/map3d/blender_houses/kit.py FOOT_M
-HOLE_MAX_M = 1.0     # tests/map3d/test_map3d_houses_meshes.gd HOLE_MAX_M
+HOLE_MAX_M = 1.0     # tests/map3d/town/test_map3d_houses_meshes.gd HOLE_MAX_M
 GAP_MAX_M = 0.05     # the widest gap the closest camera does not show: about a pixel
 
 # Units: the ceilings, which are set here and nowhere else (docs/art_team/兵人模型验收标准.md

@@ -210,7 +210,7 @@ Steps after the export:
 3. Scene: `make_scene.gd -- ARM` writes `scenes/models/units/<ARM>.tscn` (an inherited scene
    wearing the infantry scene's material with this arm's atlas) and its `army_models.tres` row; a
    script run drops the ext_resource UIDs, put them back and read `git diff`.
-4. Provider `scripts/map3d/map3d_foot_pivot.gd` and this plan, both named in
+4. Provider `scripts/map3d/figures/map3d_foot_pivot.gd` and this plan, both named in
    its `unit_locomotion.csv` row as above.
 
 ## The axemen (installed 2026-11-23)
@@ -231,3 +231,33 @@ fixture `tests/fixtures/axemen_pivot_mapping.json`. Scene `scenes/models/units/a
 the chop's impact (key 18 of 31, where the head stops), ATTACK_2 0.49, SLASH_2 0.53, SLASH_3 0.44;
 the rest are the infantry's (the same motions). Its atlas carries the infantry's plate re-author
 (2026-11-26, the same source maps), installed the texture-only way above.
+
+His game file is built by `tools/units3d/axemen/game_export.py` from the axemen's own work file, which
+holds this source's clips with the fist, the arms and the surface maps of `tools/units3d/axemen/`, and
+four clips more (`tools/units3d/axemen/README.md`, "The game file"). The values above hold for it, but
+the axe–leg gap, which is 0.49 m.
+
+`shoulder.py` weighs the body's two shoulder plates as pieces hinged at the neck, so a lifted arm does not
+fold them (`tools/units3d/axemen/README.md`, "The shoulder plates"). It is applied in the axemen's work
+file; the infantry's and the heavy infantry's sources and game files are as they were.
+
+## What another arm's export sets
+
+An arm on this contract with its own source runs this export from a script of its own that sets the
+module's values first (`militia_arp/game_export.py`, `archer_parts/game_export.py`,
+`spearman/game_export.py`). Beside the clip table, the gear and the lock, five of them are about
+sources that are not laid out like the infantry's:
+
+- `SUFFIX`: the name endings of a part's three source maps (`_base`, `_mr` or `_orm`, `_normal`).
+- `REGION`: where a part's map goes in the atlas. A rectangle `(u, v, du, dv)` takes the whole map;
+  a list of `((u, v, du, dv) of the part's map, (u, v, du, dv) of the atlas)` lays the map in tiles,
+  and each face moves with the tile its UV middle lies in, so a face must lie inside one tile.
+- `SETTLE`: the source clips set on the ground as the game skins them. A source whose armature
+  preserves volume stands a bent knee thicker than the game's linear skin does, so a kneeling man
+  exported as he is hovers; each clip named here is lowered or raised whole by its lowest skinned
+  vertex over its frames. A walk is set by its lock (`skin_ground`), a fall is left as authored.
+- `GEAR_MESH`: a part's mesh as the game needs it, where the source's is right for Blender and not
+  for the map: a function per part, run on the export's copy before it is joined (the spearman's
+  pavise gets smaller triangles about its grip, `tools/units3d/spearman/README.md`, "The game file").
+- `FIT`: a function run on the joined mesh in the rest pose, for where the body and its gear meet
+  (the spearman's knuckle, which stands through the pavise's ridge in the source).

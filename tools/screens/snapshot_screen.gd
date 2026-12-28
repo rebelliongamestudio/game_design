@@ -110,6 +110,12 @@ var _root: GameRoot = null
 var _layer := ""
 ## --laws-page economy|politics|military (with --layer laws): the laws screen's page.
 var _laws_page := ""
+## --laws-choose LAW=VALUE (with --layer laws): that value chosen in the law's menu, so its sheet stands beside
+## the rows; --laws-menu leaves the menu open.
+var _laws_choose := ""
+var _laws_menu := false
+## --laws-give (with --laws-choose): the decree given by its button, so the councillor who minds it speaks.
+var _laws_give := false
 ## --laws-decree LAW=VALUE@DAYS (with --layer laws): decree that law, then run DAYS days, so the
 ## screen shows a decree part-way home.
 var _laws_decree := ""
@@ -442,6 +448,11 @@ var _war_plan_draw: Array = []   # --war-plan-draw [side:]kind,fx1,fy1,fx2,fy2[;
 var _war_spread := 0             # --war-spread N: N land regiments stood side by side near the focus
 var _hold_line := 0              # --hold-line N: N regiments stood in the field HOLDING a line facing south, the 3D map looked at them
 var _hold_stance := "hold"       # --hold-stance steady: the same stand in the block, not the line
+## --figure KEY[=PIECE]: every regiment whose piece is PIECE (infantry when not given) is drawn with the
+## figure KEY (its roster row's `figure`, an army_art.csv row with a model), from the start of the
+## campaign: a figure no arm wears yet is looked at on the real map, in a march, a line or a battle.
+var _figure := ""
+var _figure_piece := "infantry"
 var _war_box := false            # --war-box: the blue crayon, then a real plain drag box round them
 var _war_box_hold := false       # --war-box-hold: the same drag, the button kept down (the marquee in the shot)
 var _war_supply := false         # --war-supply: a real click on the nearest lit town while the confirm stands
@@ -518,6 +529,12 @@ func _ready() -> void:
 			_layer = args[i + 1]
 		elif args[i] == "--laws-page":
 			_laws_page = args[i + 1]
+		elif args[i] == "--laws-choose":
+			_laws_choose = args[i + 1]
+		elif args[i] == "--laws-menu":
+			_laws_menu = true
+		elif args[i] == "--laws-give":
+			_laws_give = true
 		elif args[i] == "--laws-decree":
 			_laws_decree = args[i + 1]
 		elif args[i] == "--speaker":
@@ -704,6 +721,10 @@ func _ready() -> void:
 			_hold_line = int(args[i + 1])
 		elif args[i] == "--hold-stance":
 			_hold_stance = args[i + 1]
+		elif args[i] == "--figure":
+			_figure = args[i + 1].get_slice("=", 0)
+			if args[i + 1].contains("="):
+				_figure_piece = args[i + 1].get_slice("=", 1)
 		elif args[i] == "--war-plan-select":
 			_war_plan_select = args[i + 1]
 		elif args[i] == "--war-wait":
@@ -838,6 +859,8 @@ func _ready() -> void:
 		session.run(&"start_campaign", [_seed])
 	if _summoned:
 		session.fixture(func(s: GameState) -> void: SuiteData.summoned(session.kernel.data, s))
+	if _figure != "":
+		session.fixture(_wear_figure)
 	if not _purses.is_empty():
 		session.fixture(func(s: GameState) -> void:
 			s.metrics["treasury"] = float(_purses[0])
@@ -853,7 +876,7 @@ func _ready() -> void:
 				DevelopmentSystem.move(repo, s, realm, axis, int(_score.get_slice("=", 1)) - DevelopmentSystem.score(s, realm, axis), Msg.make("test"))
 			if _learnt != "":
 				var rule := repo.learnings[_learnt]
-				s.learning[Learning.key_of(rule.axis, rule.tier)] = Learning.new(_learnt, s.absolute_day() + 1 - rule.days, rule.days))
+				s.learning.append(Learning.of(rule, s.absolute_day() + 1 - rule.days)))
 	# the news bar's lines, so a run shows what the player was told
 	session.news_published.connect(func(said: Dictionary) -> void:
 		print("news [%s]: %s" % [Words.text(null, null, Calendar.date_of_day(NewsDate.day(session.kernel.state))) if session.kernel.state != null else "", Words.text(session.kernel.data, session.kernel.state, said)]))
@@ -1321,6 +1344,8 @@ func _process(_delta: float) -> void:
 	# the gameplay chrome (top bar, bottom tabs, ticker) around a real screen.
 	if _lang != "" and _frames == 4:   # after the game's settings have set theirs
 		TranslationServer.set_locale(_lang)
+	if _laws_menu and _frames == 34:   # a menu opened earlier shuts as the window takes the focus
+		_root.laws_screen().row(_laws_choose.get_slice("=", 0)).choice().show_popup()
 	if _root != null and _frames == 4 and not _title:
 		_root._switch_to(GameShell.State.COURT)
 		_root.current_screen.enter_court(null)
@@ -1334,6 +1359,15 @@ func _process(_delta: float) -> void:
 			_root._on_bottom_tab(_layer.to_upper())
 			if _layer.to_upper() == "LAWS" and _laws_page != "":
 				_root._laws_screen.show_page(_laws_page)
+			if _laws_choose != "":
+				var wanted := _laws_choose.split("=")
+				var row := _root.laws_screen().row(wanted[0])
+				for item in row.choice().item_count:
+					if String(row.choice().get_item_metadata(item)) == wanted[1]:
+						row.choice().select(item)
+						row.choice().item_selected.emit(item)
+				if _laws_give:
+					_root.laws_screen().decree_button().pressed.emit()
 		if _manor != "" and _root.current_screen.has_method("detail_panel"):
 			var cell := MapManors.find(session.kernel.data, _manor) if _manor != "first" else int(MapManors.manors_of_house(
 				session.kernel.data, session.kernel.state, MapManors.crown(session.kernel.state), session.kernel.data.resolve_realm("player_realm"))[0])
@@ -1413,6 +1447,8 @@ func _process(_delta: float) -> void:
 			var title := _root.current_screen.detail_panel().find_child("Title", true, false) as Label
 			print("click-courier: at=%s picked=%s card=%s" % [hit, cv.pick_at(hit),
 				title.text if title != null else "?"])
+	if _root != null and _frames == 5 and _figure != "" and session.kernel.state != null:
+		_draw_figure_anew()
 	if _root != null and _frames == 6 and _hold_line > 0 and session.kernel.state != null:
 		_seed_hold_line()
 	if _root != null and _frames == 8 and _zoom3d > 0.0 \
@@ -1481,7 +1517,7 @@ func _process(_delta: float) -> void:
 			if _wall >= 0:
 				session.fixture(func(s: GameState) -> void:
 					TownWalls.begin(session.kernel.data, s, _town)
-					for day in mini(_wall, s.town_walls[_town].days):
+					for day in mini(_wall, TownWall.find(s, _town).days):
 						TownWall.edit_of(s, _town).work(s.absolute_day()))
 			var v3: Map3DView = _root.current_screen.map3d_view()
 			if v3 != null:
@@ -2232,6 +2268,36 @@ func _seed_war_spread() -> void:
 	print("war spread: ", _war_spread_codes)
 
 
+## --figure: the roster rows of the regiments whose piece is `_figure_piece` name `_figure`.
+func _wear_figure(state: GameState) -> void:
+	var repo := session.kernel.data
+	ArmySystem.ensure(repo, state)
+	var worn: Array = []
+	for code: String in state.army_roster.keys():
+		if Units.piece_of(repo, Units.row(repo, code, state)) == _figure_piece:
+			Unit.edit_of(state, code).figure = _figure
+			worn.append(code)
+	print("figure: %s worn by %d regiments (%s)" % [_figure, worn.size(), ", ".join(worn.slice(0, 6))])
+
+
+## --figure: a piece the title's map built before the roster named the figure is kept by its unit's code
+## (Map3DUnitBuild.piece_of), so each such piece is freed here and the drawn set cut anew.
+func _draw_figure_anew() -> void:
+	var view: Map3DView = _root.current_screen.map3d_view() if _root.current_screen.has_method("map3d_view") else null
+	if view == null:
+		return
+	var build: Map3DUnitBuild = view._units._build
+	var anew := 0
+	for code: String in build.pieces.keys():
+		var unit := Units.row(session.kernel.data, code, session.kernel.state)
+		if unit != null and unit.figure == _figure and build.pieces[code].build.model != _figure:
+			build.drop(code)
+			anew += 1
+	build.roster_was = []
+	build.recut(view._units.ctx, view._units.game)
+	print("figure: %d pieces drawn anew" % anew)
+
+
 ## --hold-line N: N land
 ## regiments stood in the field (the --war-spread seeding), each holding its
 ## ground in the hold stance facing south, held camp_after_days already, and
@@ -2744,7 +2810,7 @@ func _frozen_capture() -> void:
 		var revision: Array = []
 		var git_status := OS.execute("git", ["-C", ProjectSettings.globalize_path("res://"), "rev-parse", "HEAD"], revision)
 		var script_hashes: Dictionary = {}
-		for path: String in ["scripts/map3d/map3d_battle_groups.gd", "scripts/map3d/map3d_layer_units.gd", "tools/screens/snapshot_screen.gd"]:
+		for path: String in ["scripts/map3d/battle/map3d_battle_groups.gd", "scripts/map3d/units/map3d_layer_units.gd", "tools/screens/snapshot_screen.gd"]:
 			script_hashes[path] = FileAccess.get_sha256("res://" + path)
 		var canvas := view.get_global_transform_with_canvas()
 		var manifest := {"script_sha256": script_hashes, "elapsed_ms": Time.get_ticks_msec() - _capture_started_ms,

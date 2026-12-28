@@ -57,6 +57,9 @@ const HISTORY_CAP := 60
 ## all). Serials, not indices, because the cap drops lines off the front.
 var _said := 0
 var _beat_start := 0
+## How many lines the scene on the sheet opens with, the note before it and the word behind it among them:
+## until more is said it is read from its first word.
+var __scene_lines := 1
 var _report: TickReport
 ## Who the sheet's name line names (a speaker's name or code, as said lines
 ## carry it): their lines on the sheet need no name before them.
@@ -97,11 +100,14 @@ var _person_view := false
 const REPLY_REVEAL_STEP := 0.3
 ## How tall the talk box stands, design px: a minister's beat and the narration
 ## (one height, so it never jumps between pages), and the most an event's may
-## grow to with its longer prose, which scrolls from there on. How wide it lies
+## grow to with its longer prose, which is turned from there on (TalkPage): as far as leaves
+## the speaker's head and shoulders and the event's painting in sight above it. How wide it lies
 ## at most, centred on the map so that the map shows on every side of it. The
 ## scene's values (the layout is edited in the editor).
 @export var sheet_height := 224.0
-@export var event_sheet_height := 300.0
+@export var event_sheet_height := 455.0
+## How tall it stands while a debate's words are still to come.
+@export var waiting_sheet_height := 300.0
 @export var sheet_width := 950.0
 ## The least of the map left free at the box's sides, and beside the facts
 ## column while that lies over the map, design px.
@@ -311,15 +317,15 @@ func __place_stage() -> void:
 
 ## The talk box's height: the one height on every page, but an event's, or one on which an
 ## order is explained, grows with what is said on it, from there to event_sheet_height, and a debate's whose
-## words are still to come has that height from the start. The answers make it as
+## words are still to come stands waiting_sheet_height tall. The answers make it as
 ## tall as they all need, seen or not (_add_reply).
 func _fit_sheet() -> void:
 	var sheet: Control = %TalkSheet
 	var height := sheet_height
 	if _debate.waited_for_words():
-		height = event_sheet_height
+		height = waiting_sheet_height
 	elif __explained or current_beat() is ConversationBeats.OfEvent or current_beat() is ConversationBeats.OfDebate:
-		var round_the_words: float = sheet.size.y - %SpeechScroll.size.y
+		var round_the_words: float = sheet.size.y - %TalkPage.size.y
 		height = clampf(ceilf(round_the_words + _speech_label.get_content_height()), sheet_height, event_sheet_height)
 	sheet.custom_minimum_size = Vector2(0.0, height)
 
@@ -478,6 +484,7 @@ func _render_history() -> void:
 	_text_label.text = "\n".join(shown) if not shown.is_empty() else \
 		"[i][color=#%s]%s[/color][/i]" % [UiPalette.TEXT_DIM.to_html(false), Words.say(session.kernel.data, session.kernel.state, "ui.talk.nothing_yet")]
 	_speech_label.text = "\n\n".join(speech)
+	%TalkPage.written()
 	_scroll.set_deferred("scroll_vertical", 1000000)
 	# The record keeps growing and reads from its newest line. The audience
 	# window does too — EXCEPT while an event or the opening narration is on
@@ -487,10 +494,9 @@ func _render_history() -> void:
 	# _render_beat, which has already run by the time the words land. What is
 	# said after that block (an answer's outcome, a typed word) is the newest
 	# line again.
-	var beat := current_beat() as ConversationBeats.OfEvent
 	var debate := current_beat() as ConversationBeats.OfDebate
-	# an event's note stands over its scene, and who has fallen out over the first one's words
-	var block := 2 if (beat != null and not beat.event.note.is_empty()) or (debate != null and not debate.is_answer) else 1
+	# who has fallen out stands over the first one's words
+	var block := 2 if debate != null and not debate.is_answer else __scene_lines
 	var one_block := speech.size() <= block and authored_scene_on()
 	_speech_to_newest = not one_block
 	%SpeechScroll.set_deferred("scroll_vertical", 0 if one_block else 1000000)
@@ -1051,10 +1057,7 @@ func selected_ids() -> Array:
 ## The input box states who it will reach, so the player is never guessing.
 func _refresh_target_hint() -> void:
 	var who := audience()
-	if not session.has_model():   # nobody can read it, and it says so before he writes
-		_free_text.editable = false
-		_free_text.placeholder_text = Words.say(session.kernel.data, session.kernel.state, "ui.court.no_model")
-	elif _selected_ids.is_empty():
+	if _selected_ids.is_empty():
 		_free_text.placeholder_text = Words.say(session.kernel.data, session.kernel.state, "ui.talk.to_everyone")
 	elif who.size() == 1:
 		_free_text.placeholder_text = Words.say(session.kernel.data, session.kernel.state, "ui.talk.to_one", {"name":
@@ -1184,6 +1187,7 @@ func _advance() -> void:
 		return
 	# A new beat opens a new exchange on the sheet; the record keeps the old.
 	_beat_start = _said
+	__scene_lines = 1
 	__explained = false
 	_sheet_speaker = b.speaker
 	_note_presenter(b)
@@ -1238,9 +1242,9 @@ func _advance() -> void:
 	# via typed orders (OrderPipeline's EVENT_CHOICE branch). The box
 	# stays available on
 	# EVERY beat where people can be spoken to — minister, event and summary alike.
-	# Only the opening narration, which has its own continue option and no one to
-	# talk to, hides it.
-	%TalkRow.visible = not b is OpeningNarration.Page
+	# The opening narration, which has its own continue option and no one to
+	# talk to, hides it; and without a model nobody can read it, so it is not there.
+	%TalkRow.visible = session.has_model() and not b is OpeningNarration.Page
 	# The transcript keeps growing; a fresh beat reads from its newest line.
 	_scroll.set_deferred("scroll_vertical", 1000000)
 
@@ -1254,9 +1258,13 @@ func _play_event(matter: ConversationBeats.OfEvent) -> void:
 		# have its scene told after its outcome.
 		if _resolved_event:
 			return
+		var prepared := ConversationBeats.prepared(matter.event, session.kernel.state, session.kernel.data)
+		__scene_lines = 1 + int(not matter.event.note.is_empty()) + int(prepared != null)
 		if not matter.event.note.is_empty():   # what decided it, over the scene: the bond's lines (Bond.read)
 			_say("herald", matter.event.note)
-		_say(matter.speaker, res["said"]))
+		_say(matter.speaker, res["said"])
+		if prepared != null:
+			_say(prepared.speaker, prepared.text))
 	for choice in matter.event.choices:
 		var line := _add_reply(choice.label, _on_event_choice.bind(choice.choice_id))
 		line.set_meta("choice", choice.choice_id)

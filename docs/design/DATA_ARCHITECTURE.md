@@ -39,7 +39,7 @@ flowchart TB
 | --- | --- | --- | --- | --- |
 | L0 上游原料 | Azgaar 地图 JSON、提示词库、生成的原图、Tripo 原始模型、裁决 | `assets/maps/model_wip/<id>/*Full*.json`、`docs/references/`、`assets/3D/model_wip/`、`assets/2D/model_wip/`、`assets/maps/model_wip/`（git 忽略） | 人和外部工具 | 重新导入或重新安装 |
 | L1 定义层 | 规则和内容：所有数值、表、地图包、故事文本、美术 | `data/`、`data/maps/<id>/`、`assets/`、`game_story/` | 人、导入器、安装脚本、构建脚本 | 多数只要重启游戏；3D 外观相关的要重建世界（§6） |
-| L2 状态层 | 一局游戏此刻的样子 | `GameState`（`scripts/kernel/game_state.gd`）、`Character` | 只有内核（`Kernel` 经 `ActionSystem` / `TickEngine` / `WorldLedger`） | 新字段要进 `to_dict` / `from_dict` |
+| L2 状态层 | 一局游戏此刻的样子 | `GameState`（`scripts/kernel/base/game_state.gd`）、`Character` | 只有内核（`Kernel` 经 `ActionSystem` / `TickEngine` / `WorldLedger`） | 新字段要进 `to_dict` / `from_dict` |
 | L3 派生层 | 由 L1 + L2 算出来、可丢弃的结果 | `RealmEconomy` 缓存、`Intel`、`Ledger.galaxy`、`RealmBorders` 的边界线、3D 图层 | 内核和视图 | 不用管，输入变了自动重算 |
 | L4 输出 | 玩家看到的和存下来的 | 界面、3D 地图、新闻条、信件、存档 JSON、`TickReport` | 界面层（只读状态） | — |
 
@@ -49,12 +49,12 @@ flowchart TB
 
 ### 2.1 定义层：`data/*.csv`（87 张，按领域）
 
-全部由 `DataRepository`（`scripts/kernel/data_repository.gd`）在启动时读入内存；`data/` 下有 `.gdignore`，Godot 不会把它们当翻译文件导入。**设计数值只能放在这里，不能写死在脚本里。**
+全部由 `DataRepository`（`scripts/kernel/base/data_repository.gd`）在启动时读入内存；`data/` 下有 `.gdignore`，Godot 不会把它们当翻译文件导入。**设计数值只能放在这里，不能写死在脚本里。**
 
 | 领域 | 主要表（行数） | 主键 | 主要读者 |
 | --- | --- | --- | --- |
 | 平衡总表 | `balance.csv`（987） | `key` | 几乎所有系统，`data.bal("key")` |
-| 宫廷人物 | `founding_council`（5）、`roles`（584）、`character_traits`（45）、`council_seats`（9）、`relationships`（58）、`templates`（826）、`concerns`（14）、`candidates`（8）、`council_phases`（2，议会从哪个月起帮多少）、`order_lessons`（40，哪些命令第一次下达后有大臣讲解，由谁讲） | `id` / `trait_code` / `seat_code` | `CharacterFactory`、`OpinionDrift`、`RelationshipGraph`、对白模板、`ConcernScanner`、`CouncilSeats`、`CouncilPhase` |
+| 宫廷人物 | `founding_council`（5）、`roles`（584）、`character_traits`（45）、`council_seats`（9）、`relationships`（58）、`templates`（832）、`concerns`（14）、`candidates`（8）、`council_phases`（2，议会从哪个月起帮多少）、`order_lessons`（40，哪些命令第一次下达后有大臣讲解，由谁讲） | `id` / `trait_code` / `seat_code` | `CharacterFactory`、`OpinionDrift`、`RelationshipGraph`、对白模板、`ConcernScanner`、`CouncilSeats`、`CouncilPhase` |
 | 命令与成本 | `policy_actions_court_additions`（28）、`policy_actions_domain`（8）、`action_signatures`（34）、`order_costs`（38）、`metric_polarity`（16） | `action_code` / `metric` | `ActionRule`、`OrderCost`、`ActionSignature`（类）；`ActionSystem`、`OrderCosts`、`OrderPipeline` |
 | 世界账本与认知 | `world_schema`（49）、`world_rules`（8）、`facts`（9）、`intel_facts`（15） | `path` / `fact_code` | `WorldLedger`（LLM 能改什么、改多少）、`ClaimLedger`、`Intel` |
 | 事件 | `events`（34）、`event_choices`（102）、`chapter_events`（170）、`chapter_event_choices`（484）、`chapter_branches`（218）、`chapter_arcs`（25）、`arc_beats`（2）、`arc_stages`（12，每条故事线的各个阶段和进入条件）、`arc_moves`（51，哪些回答和哪些命令推动哪条故事线；`choices` 为空 = 每个回答，`orders` 为命令的代码）、`arc_texts`（50，编年史页上每个阶段怎么说：`part` 为 `stands` 现状或 `help` 国王能做什么，同一部分取 `order` 最小且 `requires` 成立的一行，`requires` 只能问国王已经知道的事；`figures_of` = 文中的数字取自哪个结局的条件）、`chapter_cards`（7）、`faction_escalation`（6）、`factions`（5；有 `axis` 和 `side` 的派系会自己形成，`leader` 为空，见 `COUNCIL_SYSTEM.md` "Factions that form by themselves"）、`faction_leverage`（12）、`faction_beats`（10）、`faction_demands`（6）、`revolt_commands`（2，谁起兵时带走哪些团）、`revolt_kin`（1，谁跟着叛军离开宫廷）、`revolt_ends`（7，叛乱何时算赢或算输）、`story_people`（22，剧情还需要谁：每行是一种「不再需要此人」的情形，从 `from_tick` 月起且 `done_when`（`TriggerDsl`）成立；一人可有几行，任一行成立即可；没有行的人剧情不需要，`never` = 一直需要；需要的人在战争中只会受伤，不会阵亡或被俘，国王也不能流放，见 `StoryPeople`）、`crown_proofs`（1，剧情让国王握有谁的罪证：`requires`（`TriggerDsl`）成立即有，流放时少损正统性，见 `Punishments`） | `event_id` / `choice_id` / `branch_id` | `EventSystem`、`EventEffects`、`TriggerDsl` |
@@ -143,9 +143,10 @@ erDiagram
 | `battles` | 数组，每场战斗一条 {`id`、双方 `att` / `def`（各一方：`units`，以及有值才写的 `order`（`{kind, reason}`，王令另带 `order_id`、`day`）、`commander`、`nominee`、`nominee_seq`、`formation`、`inspire_cooldown`、`inspire_until`、`brought`（带来过的部队，胜负按它数））、`cells`（部队 → {`line` 0 前排 / 1 后排, `file` −1/0/1}）、`cells_version`（1）、`formed_day`（部队 → 站进格子的日子）、`joined_day`（两军阵线合拢的日子）、`tactics`（部队 → `tactics.csv` 的一个战术，选定后不再改；炮兵没有）、`hint`（`{by, unit, tactic, sure}`：王室指挥官对敌方一支部队战术的猜测，每场只抽一次）、`broken`（部队 → 溃散的日子）与回合…；有部队撤退、又无人进攻（或进攻方够不着也无法再靠近）的那天起记 `quiet_since`（日），过 `battle_quiet_end_days` 天战斗结束} | 进行中的战斗（规则见 `GAME_RULES.md` 的 Battles；`data/battle/balance.csv` 的 `battle_cell_m`、`battle_break_morale`、`battle_max_rounds`、`battle_quiet_end_days`） | `BattleSystem` | 是 |
 | `king_state.battle_untold` | battle id → 事件数组（按天；国王不在场的日子带 `unseen`） | 一场战斗自上一封战报以来发生、还没有写进信里的事；写进下一封信或战斗消失后清除 | `BattleLetters.route` | 是 |
 | `forage_stripped`、`grievance`、`conduct_marks` | 省 → ‰ / 王国 → 点数 / 键 → 月份 | 被就地征粮刮薄的省、劫掠积下的怨恨（目前只显示）、每月一次的标记；部队另有 `forage`、`forage_days`、`deserted`、`desert_rem` | `ArmyConduct` | 是 |
-| `town_stock` | burg → `TownStock`（crown、lord、house，整补给单位） | 各己方城镇自己的战略物资库存；`metrics.strategic` / `lord_strategic` 是 crown / lord 两项之和折成的金 | `TownStores`（月末存入、`reconcile`）、`SupplyLines`（每日扣减） | 是 |
-| `town_walls` | burg → `TownWall`（`begun`、`days`，有值才写 `done`、`built`） | 只有王室花钱筑墙的城镇：何时下令、要多少天、已干多少天、哪天建成（没建成为 0）；其余城镇的城防由地图包决定。城镇易手后这一条仍在。旧存档缺此字段时为空表 | `TownWalls`（`TOWN_WALL` 命令、每天的工程） | 是 |
-| `learning` | `"<轴>:<阶>"`（如 `renaissance:1`）→ `Learning`（`code`、`begun`、`days`） | 只有玩家王国，只有选过的阶：国王让王国学什么（`learning.csv` 的 `code`）、哪天下令、要多少天。学成与否由这三项算出，不存；下令即定，之后不改。LLM 不能改。旧存档缺此字段时为空表 | `Learnings`（`REALM_LEARN` 命令） | 是 |
+| `town_stock` | burg → `TownStock`（crown、lord、house，整补给单位） | 各己方城镇（省份属本国、城没被敌人占）自己的战略物资库存；`metrics.strategic` / `lord_strategic` 是 crown / lord 两项之和折成的金 | `TownStores`（月末存入、`reconcile`）、`SupplyLines`（每日扣减） | 是 |
+| `occupations` | burg → `Occupation`（`town`、`occupier`、`from`、`house`、`host`、`by`、`day`、`cells`；有值才写 `stores`） | 被占的城（两边都算）：谁占着、原属谁、庄园给了哪个家族、占领前各庄园的家族；`stores` 是敌人占着时城里他能吃的整补给单位（交接见 `GAME_RULES.md` 的 Supply 一节），王室自己占的城没有这个键。旧存档缺 `stores` 时为 0，城里还留着的 `town_stock` 条目当天并入 | `SiegeSystem`（占城、归还）、`TownStores`（`stores`） | 是 |
+| `town_walls` | `TownWall` 的列表（`town`、`begun`、`days`，有值才写 `done`、`built`） | 只有王室花钱筑墙的城镇：何时下令、要多少天、已干多少天、哪天建成（没建成为 0）；其余城镇的城防由地图包决定。城镇易手后这一条仍在。旧存档缺此字段时为空 | `TownWalls`（`TOWN_WALL` 命令、每天的工程） | 是 |
+| `learning` | `Learning` 的列表（`axis`、`tier`、`code`、`begun`、`days`） | 只有玩家王国，只有选过的阶：国王让王国学什么（`learning.csv` 的 `code`）、哪天下令、要多少天。学成与否由这三项算出，不存；下令即定，之后不改。LLM 不能改。旧存档缺此字段时为空表 | `Learnings`（`REALM_LEARN` 命令） | 是 |
 | `supply_lines` | regiment code → {town, rate, state, 月计数…} | 每支部队至多一条补给线（ordered / riding / flowing / cut） | `SupplyLines`、补给命令送达 | 是 |
 | `couriers` / `next_courier_id` | `Courier` 的数组 | 路上的信使（编号越大命令越新） | `CourierSystem`、`CourierArrivals` | 是 |
 | `missives` / `next_missive_id` | `Missive` 的数组（见 `KERNEL_INTERNALS.md` §4） | 收到的信：回执、月报、密探报告、审计；一封信可带 `actions`（它提供的命令 `{action_code, params, label}`，屏幕按当时的状态校验后画成按钮）；元帅的信（补给、逃亡、劫掠）带 `about`（`<事件>@<城镇、省或军团>`），补给信的命令按读信时的状态现算（`SupplyReading`）；还没核对的约定那一页带 `bond`（`{branches, due_tick}`），内容按当时的状态读出（`MissiveBoard.facts_of`） | `MissiveLog`、`ArmyLetters` | 是 |

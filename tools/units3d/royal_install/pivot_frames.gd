@@ -8,12 +8,12 @@ extends SceneTree
 ## (positive turn = RIGHT, decreasing yaw), on a plane at the seat (the seated plane), lit by
 ## one sun. Frames 0 and N - 1 are the operation's ends; frame -1 is MARCH at the plan's phase.
 
-const PROVIDERS: Dictionary = {"royal": "res://scripts/map3d/map3d_horse_pivot.gd",
-	"cavalry": "res://scripts/map3d/map3d_horse_pivot.gd",
-	"militia": "res://scripts/map3d/map3d_foot_pivot.gd",
-	"archers": "res://scripts/map3d/map3d_foot_pivot.gd",
-	"artillery": "res://scripts/map3d/map3d_own_pivot.gd"}
-const Shell = preload("res://scripts/map3d/map3d_pivot_provider.gd")
+const PROVIDERS: Dictionary = {"royal": "res://scripts/map3d/figures/map3d_horse_pivot.gd",
+	"cavalry": "res://scripts/map3d/figures/map3d_horse_pivot.gd",
+	"militia": "res://scripts/map3d/figures/map3d_foot_pivot.gd",
+	"archers": "res://scripts/map3d/figures/map3d_foot_pivot.gd",
+	"artillery": "res://scripts/map3d/figures/map3d_own_pivot.gd"}
+const Shell = preload("res://scripts/map3d/figures/map3d_pivot_provider.gd")
 
 
 func _initialize() -> void:

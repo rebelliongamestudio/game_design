@@ -96,7 +96,7 @@ The bond's thresholds are set last, from those runs.
 **As built.**
 - **The lean year**: the reign begins under the hazard `Dearth` (`opens_reign` in `data/army/hazard_kinds.csv`, laid by `Hazards.open_reign`), whether or not the council is heard, over the manors of the player's realm whose chief good is grain, cattle or sheep. It lasts 8 months, so it ends in month 9 with the harvest. There the chief good yields 250‰, and each month the realm pays +1.5 unrest and −1.5 contentment, all from `data/army/hazard_kinds.csv`. The province card shows it with its months left.
 - **The granary opens short**: the crown's civil stores start at a quarter of its month (`start_crown_civil_months`, `data/realm/balance.csv`); the lord's own stores keep `start_civil_months`.
-- **The prices** of the costly answers were raised so the dearest road spends past the 6,000 the purse line leaves (`ECONOMY_SYSTEM.md` §11): the informers 1,500, the crown's clerk 2,000, the hunt 1,000, revoking the wardenship 4,500, half the keys 1,500, the charter's warehouse 1,500, the Marshal's ride 3,000, the treaty 2,500.
+- **The prices** of the costly answers were raised so the dearest road spends past the 6,000 the purse line leaves (`ECONOMY_SYSTEM.md` §12): the informers 1,500, the crown's clerk 2,000, the hunt 1,000, revoking the wardenship 4,500, half the keys 1,500, the charter's warehouse 1,500, the Marshal's ride 3,000, the treaty 2,500.
 - **The king's own land** (C0-06M, The Steward's Accounts): behind C0-06 or C0-06P, in the same council, the Steward shows the king that he holds seven grain manors with no mill or granary on any. *Show me* opens the MANORS layer on the card of one of them, *see to it* has her begin a mill there from the lord's stores, *another day* does nothing. At C0-11 each mill or granary standing on a grain manor of the crown's adds 500 to the harvest (`harvest_work_grain`), up to 3,500 (`harvest_works_cap`, both in `data/story/balance.csv`), as a ledger line of its own beside the valley's 12,000 or 2,000.
 - **What the works may not do**: the cap stays under what the valley's relief is worth (12,000 back for 6,000, against 2,000), so running the land well makes up for a part of a shut granary and never all of it.
 - **The bond**: `treasury>13500`, `grain>39600`, `unrest<25`, `peasant_contentment>45`, read as month 11 opens, whether or not the council has been answered so far; the chain itself reckons then on every road where no matter is left waiting for a month: C0-10 costs a month, and a road without it waits one more month after the harvest (`c0_br_reckoning`).
@@ -201,6 +201,13 @@ C0-29 reads what happened since they crossed (`war_br_after`). The first row tha
 | **The spears turned** | `spears_turned` | no town fell, and they fought, besieged or raided | Glory, and whose it is. Where they left the crown a field it is the king's if he stood there (W-04TK), or else Nora's if a unit of hers held it or he gave her the west (W-04TN), or else, where a host was beaten on it, the Marshal's (W-04TM). Where they left none it is nobody's (W-04T). Tomas is held in check |
 | **They never came on** | `spears_never_came` | the hosts went home with no battle, no siege and no raid (W-04Q) | The hardest outcome and the quietest. The Steward has the cost of it |
 
+- **What the king had prepared is named** (`WarPreparation`, the `prepared_*` lines of `data/council/templates.csv`): behind the scene and before the answers, the Marshal says one thing more, about the first of these that is true of that war. Where his chair is empty, whoever speaks for it says it. Where none is true nobody says anything: the outcome already does.
+  1. A wall the crown paid for, to which a host came and whose town did not fall. A wall that fell is not named: a host waits as long before it storms an open town.
+  2. A regiment the crown raised, or a company it hired, that was still standing on a field the crown kept; of several fields, the one that cost the enemy most.
+  3. A house summoned before the first host crossed, whose men fought on that service. Once they are home again the service is over, and it is not named.
+  4. The articles of war, where men who follow them fought after the last courier could have brought them.
+
+  All of it is read from what the state already keeps. A siege that ended without a storm is known by its letter, so one whose letters have left the board is not named.
 - **The time is up** `war_aftermath_days` after the last host crossed (62, *tune*: the last day of month 22), so that C0-29 opens in month 23 whatever the war is doing. In trial runs with no orders the main host takes a town on day 604 and holds it, so a king who does nothing hears *the border lost*.
 - **Every outcome is survivable.** A town still held when C0-29 plays stays held, and can be retaken in Act III; the arc is resolved as *lost*, and the chapter's close says so (§5.3).
 - **Readiness is what the player does on the map**: recruiting, garrisons, works, supply, laws. No order exists only to raise readiness (PRD RD-2).
@@ -341,7 +348,7 @@ The chapter is the tutorial, so it teaches the laws. They are woven into existin
 ### 7.3 Factions (PRD Steps 5 and 7)
 - An event effect **founds a faction** *(built)*: `faction_found:<faction>:<stage>:<commitment>:<members>`, with a `?` before a member hidden from the player (the Queen under `coup_pending`). `faction_join` brings a person into it openly, `faction_leave` takes one out of it, `faction_commit` moves how far its members will go, and `faction_end` ends it. How a faction lives from month to month is `COUNCIL_SYSTEM.md`, "Factions".
 - **How far it goes**: the faction's `stage_cap` (`data/council/factions.csv`) is 5, open revolt. Deposition is C0-35's to set, where the war is lost.
-- **Dwell times** (`min_ticks_at_stage`, `data/council/faction_escalation.csv`, in months: 2, 5, 7, 3 for stages 1–4) keep the story's windows whatever the faction's power: petition no earlier than m15, obstruction no earlier than m18, **conspiracy no earlier than m25**, revolt no earlier than m28 (`tests/kernel/test_faction_escalation.gd`). The earliest month of each stage, for a faction founded in m13:
+- **Dwell times** (`min_ticks_at_stage`, `data/council/faction_escalation.csv`, in months: 2, 5, 7, 3 for stages 1–4) keep the story's windows whatever the faction's power: petition no earlier than m15, obstruction no earlier than m18, **conspiracy no earlier than m25**, revolt no earlier than m28 (`tests/kernel/realm/test_faction_escalation.gd`). The earliest month of each stage, for a faction founded in m13:
 
   | Founded at | Petition | Obstruction | Conspiracy | Revolt |
   |---|---|---|---|---|
@@ -365,7 +372,7 @@ The chapter is the tutorial, so it teaches the laws. They are woven into existin
 
 ### 7.5 Content and art
 - 21 new beats for Acts II–III (C0-20 to C0-40 written, and the war chest W-05 behind C0-29), the foray's beat W-02, and eight Act I variants (§3.6): prose in `game_story/chapter_0/chapter_0_events.md` and `war_events.md`; choices, branches and outcome lines in `chapter_events.csv`, `chapter_event_choices.csv`, `chapter_branches.csv`, `templates.csv`.
-- Art: event illustrations by the existing `V-` pipeline, shared between a beat's variants; `V-83`–`V-89`, for C0-34 and C0-35, and `V-59`–`V-81`, for C0-21 to C0-25, C0-27, C0-26, C0-28 to C0-31 with its lament, C0-32, C0-33, C0-36, C0-37, C0-38, W-05, C0-39 and C0-40, are written and not rendered (`V-58`, the New Year's council of C0-20, is installed); 4 cards, and the portrait of **Aymer** (his `roles.csv` row is built; a `K-` library entry, chip and full figure are not).
+- Art: event illustrations by the existing `V-` pipeline, shared between a beat's variants; `V-83`–`V-89`, for C0-34 and C0-35, and `V-59`–`V-81`, for C0-21 to C0-25, C0-27, C0-26, C0-29, C0-30, the lament of C0-31, C0-32, C0-33, C0-36, C0-37, C0-38, W-05, C0-39 and C0-40, are written and not rendered, except the three that are installed: `V-58` (C0-20), `V-64` (C0-31 with C0-31Q) and `V-66` (C0-28); 4 cards, and the portrait of **Aymer** (his `roles.csv` row is built; a `K-` library entry, chip and full figure are not).
 
 ## 8. Order of work
 
@@ -379,7 +386,7 @@ PRD §6's order stands; this is the content its steps deliver.
 
 ## 9. Testing
 
-What has to hold, and what `tests/kernel/test_chapter_zero.gd`'s walk of the acts is there to check:
+What has to hold, and what `tests/kernel/council/test_chapter_zero.gd`'s walk of the acts is there to check:
 - every beat and every variant is reachable, and no path plays a scene whose stated facts are false for it (each row of §3.6 both ways);
 - every outcome of every arc is reachable, and every path closes the chapter by month 36, or by month 40 where the war with the Duke is still being fought, or ends in the deposition;
 - no game over before month 25, and every deposition is preceded by the petition and the obstruction;

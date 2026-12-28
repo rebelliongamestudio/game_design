@@ -156,11 +156,11 @@ func test_the_sheet_goes_to_what_the_answer_brought() -> void:
 	var c := _scene_with([ConversationBeats.OfEvent.of(session.kernel.state.pending_event)], report)
 	await wait_process_frames(6)
 	var bar := c.speech_scroll().get_v_scroll_bar()
-	assert_gt(bar.max_value, bar.page, "the scene is longer than the sheet")
-	assert_eq(c.speech_scroll().scroll_vertical, 0, "and is read from its first word")
+	assert_eq(c.speech_scroll().scroll_vertical, 0, "the scene is read from its first word")
 	c.reply_buttons()[0].pressed.emit()
 	await wait_until(func() -> bool: return "Grain policy" in c.said_text(), 1.0)
 	await wait_process_frames(6)
+	assert_gt(bar.max_value, bar.page, "all that is said is longer than the sheet")
 	assert_almost_eq(c.speech_scroll().scroll_vertical + bar.page, bar.max_value, 2.0, "the decree's line is in sight")
 
 
@@ -214,10 +214,11 @@ func test_selection_gates_the_beats_reply_options() -> void:
 ## to talk to whoever is in the room.
 func test_prompt_box_available_on_summary_beat() -> void:
 	session.run(&"start_campaign", [42])
+	give_model()
 	var beats: Array[ConversationBeats.Beat] = [ConversationBeats.OfSummary.new()]
 	var c := _scene_with(beats, TickReport.new())
 	await wait_process_frames(2)
-	assert_true(c.text_box().visible,
+	assert_true(c.text_box().is_visible_in_tree(),
 		"the prompt box stays on the summary beat")
 
 ## with a person singled out, the box shows only the conversation between
@@ -352,7 +353,7 @@ func test_long_event_content_scrolls_inside_fixed_box() -> void:
 	assert_almost_eq(box.size.y, c.event_sheet_height, 1.0, "and scrolls from there on")
 	c.speech_scroll().scroll_vertical = 0
 	await wait_process_frames(2)
-	assert_true((c.find_child("SpeechFade", true, false) as ScrollFade).visible, "whose foot shows that more lies below")
+	assert_true((c.get_node("%ReadOn") as Button).is_visible_in_tree(), "and a mark under the words says that there are more")
 	assert_not_null(c.speech_scroll(), "and its prose scrolls on it")
 	# (the figure's art is test_one_portrait_per_beat_and_continue_advances')
 

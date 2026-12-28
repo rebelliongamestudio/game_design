@@ -1,0 +1,310 @@
+class_name LawEffects
+extends RefCounted
+## What the laws do (rows in
+## data/realm/law_effects.csv, columns law_code, value, channel, target, amount,
+## timing, share, reason).
+##
+## A `once` row is a one-shot: paid when a province's courier CHANGES the value in force there to the row's value —
+## to pay it again the value must first change — its part of the old order's realm-wide total, apportioned over the
+## realm's provinces by people (`share=people`), so delivered everywhere the provinces pay the old total exactly. A
+## once-row of a RANGE law has no value: it is paid per point of change (justice severity 3 → 5 pays it twice; 5 →
+## 3 twice the other way). Its `channel` is the metric it moves.
+##
+## `amount` is a number, or a realm/balance.csv key (a leading "-" negates it), so
+## a one-shot can take its size from there (`church_endow_cost` …), the one
+## source.
+
+## The pseudo order the deliveries' lines are gathered under in
+## `state.recent_outcomes` (one a month; templates.csv `outcome_LAW_EFFECTS`).
+const OUTCOME := "LAW_EFFECTS"
+
+
+## The whole pools (root invariant 11, the economy is whole gold): a one-shot
+## on them is apportioned in whole units; every other channel in tenths.
+const WHOLE_POOLS := ["treasury", "grain"]
+
+
+## The realm's provinces -> their people (`RealmEconomy.people_of`): the
+## weights a one-shot is apportioned by. {} when the realm holds none.
+static func people_weights(repo: DataRepository, state: GameState) -> Dictionary:
+	var out := {}
+	for code: String in MapOwnership.provinces_of(repo, state, repo.resolve_realm("player_realm")):
+		out[code] = RealmEconomy.people_of(repo, state, code)
+	return out
+
+
+## A realm-wide `total` of `metric` split over the realm's provinces by their
+## people, largest remainder (`TownStores.apportion`: ties to the code that
+## sorts first, even when no one lives anywhere), in whole units for the whole
+## pools and tenths otherwise, so the provinces' lines sum to the total
+## exactly whatever order the couriers arrive in. code -> delta.
+static func apportion(repo: DataRepository, state: GameState, metric: String, total: float) -> Dictionary:
+	return apportion_by(metric, total, people_weights(repo, state))
+
+
+## `apportion` over given weights (code -> whole weight): whole units for the
+## whole pools, tenths otherwise; the sign re-applied to every part.
+static func apportion_by(metric: String, total: float, weights: Dictionary) -> Dictionary:
+	var scale := 1 if metric in WHOLE_POOLS else 10
+	var units := roundi(absf(total) * float(scale))
+	var dir := -1.0 if total < 0.0 else 1.0
+	var shares := TownStores.apportion(units, weights)
+	var out := {}
+	for code: String in shares:
+		out[code] = dir * float(int(shares[code])) / float(scale)
+	return out
+
+
+## The one-shot lines a province pays when its value of `law` changes from
+## `old_value` to `new_value`: each once-row's realm-wide total (a range
+## law's per point times the points of change) apportioned over the realm's
+## provinces by people (`apportion`), this province's part. [] when nothing
+## changed, no row applies, or the province is not the realm's.
+static func once_lines(repo: DataRepository, state: GameState, law: String, old_value: String,
+		new_value: String, province: String) -> Array[Change.OfMetric]:
+	var out: Array[Change.OfMetric] = []
+	var d := LawSystem.def(repo, law)
+	if d == null or old_value == new_value:
+		return out
+	var is_range := d.is_range()
+	var place := ""
+	for row in repo.law_effects:
+		if row.law_code != law or not row.once or row.share != LawEffect.PEOPLE:
+			continue
+		var total := 0.0
+		if is_range:
+			total = row.worth(repo) * float(int(new_value) - int(old_value))
+		elif row.value == new_value:
+			total = row.worth(repo)
+		else:
+			continue
+		var metric := row.channel
+		var delta := float(apportion(repo, state, metric, total).get(province, 0.0))
+		if is_zero_approx(delta):
+			continue
+		if place == "":
+			place = repo.province_label(province)
+		var whole := metric in WHOLE_POOLS
+		out.append(Change.OfMetric.new(metric, delta, Msg.make(
+			"law.reason.once" if whole else "law.reason.once_tenths", {
+				"law": law, "value_word_from": old_value, "value_word_to": new_value, "place": place,
+				"channel": metric, "amount_signed": roundi(delta), "amount_tenths": roundi(delta * 10.0),
+				"why": row.explained()})))
+	return out
+
+
+## Apply effect lines to the realm's metrics (no clamp: a metric in points
+## is clamped at the month's end) and gather them, with their reasons, under the month's
+## one LAW_EFFECTS outcome in `state.recent_outcomes`, which the month's report voices.
+static func apply_lines(repo: DataRepository, state: GameState, lines: Array[Change.OfMetric]) -> void:
+	if lines.is_empty():
+		return
+	for line in lines:
+		Purses.move(state, line.metric, line.delta, line.reason, true)
+	var at := state.recent_outcomes.rfind_custom(func(o: OrderOutcome) -> bool: return o.action_code == OUTCOME)
+	if at < 0:
+		at = state.recent_outcomes.size()
+		state.recent_outcomes.append(OrderOutcome.new(OUTCOME, Msg.make("law.effects_paid")))
+	(StateRecord.edit_at(state.recent_outcomes, at) as OrderOutcome).add(lines)
+
+
+## --- The military laws ------------------------------
+##
+## A `share=unit` row (channels `morale_mark`, `pace`) is paid by each land
+## unit of the realm on ITS value in force (`CampLaws.value`): its morale
+## mark (`unit_mark`, added to the mark its morale drifts toward) and its
+## pace (`unit_pace_permille`). A `share=army` row is a realm channel paid
+## monthly (`month_lines`), scaled by the share of the realm's land men under
+## the value (`army_share_permille`): one rounding per line, to tenths — or,
+## on a whole pool (treasury), to whole gold, where the row's amount is PER
+## 1,000 MEN under the value (amount x men / 1000). A `flag` row changes
+## nothing: its law is read by the system it governs through `CampLaws.value`.
+## Fleets follow no camp law: neutral for both unit channels and no man of the
+## host's shares.
+
+## The rows each unit pays on the value it follows, read once per repository: they are asked for
+## each unit each day.
+class UnitRows:
+	var rows: Array[LawEffect] = []       ## the table they were read from
+	var size := 0
+	var marks := {}                       ## law -> value -> thousandths of a morale mark, in the laws' order
+	var paces := {}                       ## law -> value -> per mille of the pace, likewise
+
+
+static func unit_rows(repo: DataRepository) -> UnitRows:
+	var kept := repo.derived_cache.bucket(&"law_effects")
+	var held: UnitRows = kept.get("unit_rows")
+	if held != null and is_same(held.rows, repo.law_effects) and held.size == repo.law_effects.size():
+		return held
+	var mark := {}
+	var pace := {}
+	for row in repo.law_effects:
+		if row.share != LawEffect.UNIT or row.once:
+			continue
+		if row.channel == LawEffect.MARK:
+			__add_to(mark, row, roundi(row.worth(repo) * 1000.0))
+		elif row.channel == LawEffect.PACE:
+			__add_to(pace, row, roundi(row.worth(repo)))
+	var out := UnitRows.new()
+	out.rows = repo.law_effects
+	out.size = repo.law_effects.size()
+	for law in repo.laws:
+		if mark.has(law):
+			out.marks[law] = mark[law]
+		if pace.has(law):
+			out.paces[law] = pace[law]
+	kept["unit_rows"] = out
+	return out
+
+
+static func __add_to(by_law: Dictionary, row: LawEffect, amount: int) -> void:
+	var by_value: Dictionary = by_law.get_or_add(row.law_code, {})
+	by_value[row.value] = int(by_value.get(row.value, 0)) + amount
+
+
+## The morale mark a unit gets from `law` while it follows `value`, in points.
+static func mark_of(repo: DataRepository, law: String, value: String) -> float:
+	return float((unit_rows(repo).marks.get(law, {}) as Dictionary).get(value, 0)) / 1000.0
+
+
+## What `law` at `value` adds to a unit's pace, per mille.
+static func pace_of(repo: DataRepository, law: String, value: String) -> int:
+	return int((unit_rows(repo).paces.get(law, {}) as Dictionary).get(value, 0))
+
+
+## `a / b` rounded once, half away from zero (b > 0).
+static func _round_div(a: int, b: int) -> int:
+	@warning_ignore("integer_division")  # whole units, rounded half away from zero
+	var q := (absi(a) * 2 + b) / (b * 2)
+	return -q if a < 0 else q
+
+
+## Whether `code` is a land unit of the realm, the only units a camp law binds
+## (never a foe in the field, GameState.foes).
+static func _bound(repo: DataRepository, state: GameState, code: String) -> bool:
+	var reg := Units.row(repo, code, state)
+	return reg != null and not Units.is_foe(state, code) and not reg.is_naval \
+		and reg.kingdom_code == repo.resolve_realm("player_realm")
+
+
+## The morale mark the camp laws add to `code`'s: the sum of its `morale_mark`
+## rows for the values it follows, rounded once to whole points (half away
+## from zero). 0 for a fleet or a unit not the realm's.
+static func unit_mark(repo: DataRepository, state: GameState, code: String) -> int:
+	if not _bound(repo, state, code):
+		return 0
+	var marks := unit_rows(repo).marks
+	var sum := 0
+	for law: String in marks:
+		sum += int((marks[law] as Dictionary).get(CampLaws.value(repo, state, law, code), 0))
+	return _round_div(sum, 1000)
+
+
+## `code`'s pace under the camp laws, per mille: 1000 plus its `pace` rows for
+## the values it follows (truce days on: -50). 1000 for a fleet or a unit not
+## the realm's. ArmyRoute.day_step_m and speed_km_per_day multiply by it.
+static func unit_pace_permille(repo: DataRepository, state: GameState, code: String) -> int:
+	if not _bound(repo, state, code):
+		return 1000
+	var paces := unit_rows(repo).paces
+	var out := 1000
+	for law: String in paces:
+		out += int((paces[law] as Dictionary).get(CampLaws.value(repo, state, law, code), 0))
+	return maxi(out, 0)
+
+
+## The realm's host under `law`: {total: its land men, men: value -> men,
+## units: value -> units}, the units walked in code order; a unit no courier
+## has told follows the default (`CampLaws.value`).
+static func _host(repo: DataRepository, state: GameState, law: String) -> Dictionary:
+	var men := {}
+	var units := {}
+	var total := 0
+	for r: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), state):
+		if r.is_naval:
+			continue
+		var n := ArmySystem.headcount(repo, r)
+		var v := CampLaws.value(repo, state, law, r.regiment_code)
+		men[v] = int(men.get(v, 0)) + n
+		units[v] = int(units.get(v, 0)) + 1
+		total += n
+	return {"total": total, "men": men, "units": units}
+
+
+static func _share_of(host: Dictionary, value: String) -> int:
+	var total := int(host["total"])
+	if total <= 0:
+		return 0
+	return _round_div(int((host["men"] as Dictionary).get(value, 0)) * 1000, total)
+
+
+## Per mille of the realm's land men (ArmySystem.headcount) whose unit
+## follows `value` of `law`, rounded once; 0 with no land men.
+static func army_share_permille(repo: DataRepository, state: GameState, law: String, value: String) -> int:
+	return _share_of(_host(repo, state, law), value)
+
+
+## A law at a value, for a reason line: a message whose `law_phrase` param
+## ("<law>:<value>") the screen words (Words: locale law.phrase_<law>_<value>
+## when it has one, else from the law's label).
+static func phrase(law: String, value: String) -> Dictionary:
+	return Msg.make("law.phrase", {"law_phrase": "%s:%s" % [law, value]})
+
+
+## The month's realm lines of the military laws: for each monthly
+## `share=army` row, in file order, its amount times the share of the land men
+## under its value — rounded once to tenths; a whole pool's (treasury) amount
+## is per 1,000 men under the value, rounded once to whole gold. A line that
+## rounds to zero is skipped. TickEngine.advance
+## applies them after the regiments' month. `only`: the lines of that law alone.
+static func month_lines(repo: DataRepository, state: GameState, only := "") -> Array[Change.OfMetric]:
+	var out: Array[Change.OfMetric] = []
+	var hosts := {}
+	for row in repo.law_effects:
+		if row.once or (only != "" and row.law_code != only):
+			continue
+		var law := row.law_code
+		var v := row.value
+		if row.share == LawEffect.FLAT:
+			# A civil law's metric row (tolerance's church): the whole amount a month
+			# while the decreed value is the row's. A flag and a `dev_*` row (paid
+			# by DevelopmentSystem, never a metric) are skipped.
+			var ch := row.channel
+			if ch == LawEffect.FLAG or row.on_axis() or not repo.laws.has(law) \
+					or LawSystem.decreed(repo, state, law) != v:
+				continue
+			var amt := row.worth(repo)
+			if is_zero_approx(amt):
+				continue
+			out.append(Change.OfMetric.new(ch, amt, Msg.make("law.reason.flat", {
+				"law_phrase": "%s:%s" % [law, v], "channel": ch, "amount_tenths": roundi(amt * 10.0),
+				"why": row.explained()})))
+			continue
+		if row.share != LawEffect.ARMY:
+			continue
+		if not repo.laws.has(law) or v == "":
+			continue
+		if not hosts.has(law):
+			hosts[law] = _host(repo, state, law)
+		var host: Dictionary = hosts[law]
+		var share := _share_of(host, v)
+		if share <= 0:
+			continue
+		var metric := row.channel
+		var milli := roundi(row.worth(repo) * 1000.0)
+		var whole := metric in WHOLE_POOLS
+		var delta := 0.0
+		if whole:
+			delta = float(_round_div(milli * int((host["men"] as Dictionary).get(v, 0)), 1000 * 1000))
+		else:
+			delta = float(_round_div(milli * share, 100 * 1000)) / 10.0
+		if is_zero_approx(delta):
+			continue
+		var n := int((host["units"] as Dictionary).get(v, 0))
+		var why := {"law_phrase": "%s:%s" % [law, v], "channel": metric, "n": n, "share": _round_div(share, 10)}
+		if whole:
+			why["delta_signed"] = roundi(delta)
+		else:
+			why["delta_tenths"] = roundi(delta * 10.0)
+		out.append(Change.OfMetric.new(metric, delta, Msg.make("law.reason.army" if whole else "law.reason.army_tenths", why)))
+	return out

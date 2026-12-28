@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://b1cusbxv0nlpo"]
 
-[ext_resource type="Shader" uid="uid://dm7ymifa4avog" path="res://scripts/map3d/march_dust.gdshader" id="1_5buj0"]
+[ext_resource type="Shader" uid="uid://dm7ymifa4avog" path="res://scripts/map3d/units/march_dust.gdshader" id="1_5buj0"]
 [ext_resource type="Texture2D" path="res://scenes/map3d/materials/dust_billows.tres" id="2_billow"]
 
 [resource]

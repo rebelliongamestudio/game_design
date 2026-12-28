@@ -1,6 +1,6 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
-const Roster := preload("res://scripts/kernel/military_roster.gd")
+const Roster := preload("res://scripts/kernel/force/military_roster.gd")
 var repo: DataRepository
 var state: GameState
 var original: String

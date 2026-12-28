@@ -68,6 +68,7 @@ func test_a_battle_looked_at_begins_slowly() -> void:
 
 ## The king's own storm is seen though he goes straight on: the talk away, its first whole day slow.
 func test_the_kings_own_storm_begins_slowly_on_continue() -> void:
+	session.kernel.data.balance["battle_stop_odds_permille"] = 1000   # a battle stands in the field already
 	var siege := BattleStage.stage_crown_siege(session, true)
 	session.fixture(func(st: GameState) -> void:
 		var rec := Siege.edit_of(st, Siege.of_town(st, siege.town))
@@ -188,3 +189,22 @@ func test_local_battle_order_can_be_reissued_after_a_different_order() -> void:
 		root.battles.on_order(code, battle.id, kind)
 		assert_eq(BattleOrders.kind(battle, "def"), kind)
 	assert_eq(session.kernel.state.battle_orders.size(), 3, "Three player commands need three durable warrant IDs")
+
+## A battle's window does not open over what the player is reading: it comes once that is closed, the clock held.
+func test_the_window_waits_until_the_reader_is_done() -> void:
+	var root: GameRoot = load("res://scenes/game_root.tscn").instantiate()
+	add_child_autofree(root)
+	await wait_process_frames(2)
+	root.set_process(false)
+	root._switch_to(GameShell.State.COURT)
+	await wait_process_frames(2)
+	root.report_popup().visible = true
+	session.run(&"advance_day")
+	var panel := root.battles.encounter
+	assert_false(panel.visible, "a report is open")
+	assert_true(session.clock.is_holding("battle_decision"))
+	root.battles.bring_decision()
+	assert_false(panel.visible, "and still is")
+	root.report_popup().visible = false
+	root.battles.bring_decision()
+	assert_true(panel.visible)

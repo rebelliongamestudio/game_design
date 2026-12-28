@@ -2,8 +2,8 @@ extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")
 ## Explicit opt-in: the crown's credit and its standing abroad over the
-## campaign's first years (beria, seed 44; docs/design/ECONOMY_SYSTEM.md §12,
-## stage 3), each day played on a Kernel by its advance_day command. Every
+## campaign's first years (beria, seed 44; docs/design/ECONOMY_SYSTEM.md §12),
+## each day played on a Kernel by its advance_day command. Every
 ## write goes through the kernel's queue: orders by try_execute, a test's own
 ## arrangement by the fixture command (docs/architecture/KERNEL_INTERFACE.md
 ## §2.2, §2.5).
@@ -234,7 +234,7 @@ func _day(k: Kernel) -> void:
 		var token := String(decision["token"])
 		var choice := Play.unattended_choice(repo, k.state, decision)
 		if choice == "":
-			choice = BattleEvents.commander_choice(repo, k.state, k.state.battle_events[token])
+			choice = BattleEvents.commander_choice(repo, k.state, BattleEvent.find(k.state, token))
 		_run(k, &"resolve_battle_decision", [token, choice])
 		out = _run(k, &"advance_day")
 	if out.status != "complete":

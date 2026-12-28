@@ -63,8 +63,8 @@ const CODE_OWNED := {
 	"AudienceLayer/Stage": ["offset_left", "offset_right"],
 	"AudienceLayer/Stage/TalkSheet": ["custom_minimum_size"],
 	"AudienceLayer/Stage/TalkSheet/SheetRow/WordsSide/NameRow/SeatRow/OpinionLine": ["theme_type_variation"],
-	# the fade at the foot of the words is placed each frame (ScrollFade)
-	"AudienceLayer/SpeechFade": ["offset_left", "offset_top", "offset_right", "offset_bottom"],
+	# the words end so that their last turn begins with a whole line (TalkPage)
+	"AudienceLayer/Stage/TalkSheet/SheetRow/WordsSide/TalkPage/SpeechScroll/SpeechLabel": ["custom_minimum_size"],
 	# the person card's opinion is good / bad by its sign (SpeakerDossier)
 	"MinisterPanel/MVBox/PersonCard/DossierHead/OpinionRow/OpinionValue": ["theme_override_colors/font_color"],
 	# the crown's arms and the house's colour are the live house's
@@ -135,7 +135,7 @@ func test_the_court_keeps_its_scenes_look() -> void:
 
 ## The laws screen and a row of it: code
 ## sets no look on either — only words, values, which rows and titles show and
-## which buttons are greyed. (A row's menu popup wears CardMenuPopup from code:
+## which buttons are greyed. (A row's menu popup wears LawMenuPopup from code:
 ## a popup is no scene node, so the scene cannot declare it.)
 func test_the_laws_screen_keeps_its_scenes_look() -> void:
 	var r := _root()
@@ -149,7 +149,8 @@ func test_the_laws_screen_keeps_its_scenes_look() -> void:
 	_assert_scene_holds(laws, "res://scenes/screens/laws_screen.tscn", "Laws/")
 	var row := laws.row("tax_rate")
 	_assert_scene_holds(row, "res://scenes/panels/law_row.tscn", "LawRow/", 8)
-	assert_eq(row.choice().get_popup().theme_type_variation, &"CardMenuPopup")
+	_assert_scene_holds(laws.sheet(), "res://scenes/panels/law_sheet.tscn", "LawSheet/")
+	assert_eq(row.choice().get_popup().theme_type_variation, &"LawMenuPopup")
 
 ## The page of what the realm learns and one of its sheets.
 func test_the_learning_page_keeps_its_scenes_look() -> void:

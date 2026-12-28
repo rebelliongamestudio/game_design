@@ -48,7 +48,7 @@ func stands(beat: ConversationBeats.OfDebate) -> bool:
 
 
 ## Whether the page on the sheet had to wait for its words: nobody knows then how long they
-## will be, and the sheet has its full height from the start (ConversationScene._fit_sheet).
+## will be, and the sheet stands at one height until they do (ConversationScene._fit_sheet).
 func waited_for_words() -> bool:
 	return __waited != null and __stage.current_beat() == __waited
 

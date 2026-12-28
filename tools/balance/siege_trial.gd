@@ -285,7 +285,7 @@ func __goes_on() -> bool:
 	__out["error"] = __day()
 	if __out["error"] != "":
 		return false
-	return __look(__state().battle_records.values().slice(fought))
+	return __look(__state().battle_records.slice(fought))
 
 
 ## The king joins the first of the army that is out of its town, unless he stays at home.

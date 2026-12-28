@@ -34,7 +34,7 @@ them are handed to 3D shaders, which is what makes the editor's "detect 3D"
 want to recompress them. Nothing to do by hand: `project.godot`'s
 `[importer_defaults] texture` sets `detect_3d/compress_to: 0` for the whole
 project, so a bitmap imported for the first time already has it, and
-`tests/map3d/test_map3d_look_assets.gd`'s
+`tests/map3d/base/test_map3d_look_assets.gd`'s
 `test_a_packs_bitmaps_are_data_and_are_never_recompressed` fails if any of a
 pack's bitmaps ever loses `compress/mode=0` or that flag. If it does fail,
 fix the `.import` — do not "fix" the test.

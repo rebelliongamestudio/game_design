@@ -1,0 +1,248 @@
+class_name Map3DHouses
+extends RefCounted
+## Which of a settlement's baked houses are shown, and where. Pure and static: the bake decided WHERE every house stands
+## AND HOW MANY (tools/map3d/bake_streets.py), never by its live population —
+## so this only decides WHICH settlements are near enough to build at all,
+## and drops whole settlements, farthest first, to stay inside the instance
+## budget. Never reaches for the session — tests/map3d/base/test_map3d_preview.gd
+## scans this directory for it.
+
+const COLUMNS := ["burg_code", "rank", "x_m", "z_m", "yaw_deg", "type", "scale", "height_scale"]
+
+
+## What the codes of the buildings that are no settlement's begin with in houses.csv: a farmstead's, its
+## manor's cell after it (tools/map3d/bake_farmsteads.py), and a mill's (tools/map3d/bake_works.py).
+const LONE: Array[String] = ["manor_", "mill_"]
+
+
+## Whether a code of houses.csv is a farmstead's or a mill's, not a settlement's.
+static func is_lone(code: String) -> bool:
+	return LONE.any(func(start: String) -> bool: return code.begins_with(start))
+
+
+## `all` of load_csv's groups that are farmsteads and mills, or, with `lone` false, the settlements'.
+static func only(all: Dictionary[String, Array], lone: bool) -> Dictionary[String, Array]:
+	var out: Dictionary[String, Array] = {}
+	for code: String in all:
+		if is_lone(code) == lone:
+			out[code] = all[code]
+	return out
+
+
+## The bake's houses.csv, grouped by burg and sorted by rank. A missing file
+## is {} — a build without houses draws none, as the other optional bake
+## inputs do. With `only`, that burg's rows alone.
+static func load_csv(path: String, only := "") -> Dictionary[String, Array]:
+	if not FileAccess.file_exists(path):
+		return {}
+	var rows := DataCsv.parse_csv(path, COLUMNS, only)
+	if DataRepository.last_error != "":
+		return {}
+	var out: Dictionary[String, Array] = {}
+	for r: Dictionary in rows:
+		var code := String(r["burg_code"])
+		if not out.has(code):
+			out[code] = [] as Array[Map3DHouse]
+		var h := Map3DHouse.new(String(r["type"]), Vector2(float(r["x_m"]), float(r["z_m"])), float(r["scale"]), float(r["yaw_deg"]))
+		h.burg_code = code
+		h.rank = int(r["rank"])
+		h.height_scale = float(r["height_scale"])
+		# a blank cell leaves the class's own
+		if String(r.get("stretch", "")) != "":
+			h.stretch = float(r["stretch"])
+		if String(r.get("wall", "")) != "":
+			h.wall = int(r["wall"])
+		if String(r.get("roof", "")) != "":
+			h.roof = int(r["roof"])
+		if String(r.get("y_m", "")) != "":
+			h.y = float(r["y_m"])
+		(out[code] as Array).append(h)
+	for code: String in out:
+		(out[code] as Array).sort_custom(func(a: Map3DHouse, b: Map3DHouse) -> bool: return a.rank < b.rank)
+	return out
+
+
+## The settlements to build now, nearest first (ties by code): those within
+## `view_m` until the next would pass `budget` houses — whole settlements are
+## dropped, never half a village. `burg_pos` is {code: world XZ}. One that IS
+## built shows every house the bake gave it.
+static func visible_burgs(houses: Dictionary, burg_pos: Dictionary, camera_xz: Vector2,
+		view_m: float, budget: int) -> Array:
+	var near: Array = []
+	for code: String in burg_pos:
+		var d := (burg_pos[code] as Vector2).distance_to(camera_xz)
+		if d > view_m or not houses.has(code):
+			continue
+		near.append({"code": code, "d": d})
+	near.sort_custom(func(a, b): return a["d"] < b["d"] if a["d"] != b["d"] else a["code"] < b["code"])
+	var out: Array = []
+	var used := 0
+	for e: Dictionary in near:
+		var want := (houses[e["code"]] as Array).size()
+		if used + want > budget:
+			break
+		out.append(e["code"])
+		used += want
+	return out
+
+
+## The ground under a house. A
+## building cannot tilt with the ground as a wargame piece does — walls stand
+## plumb — so it is seated by the HIGHEST ground anywhere under its footprint
+## (seat()); the downhill side, which that
+## leaves in the air, shows the stone footing every house mesh carries under
+## its walls (tools/map3d/blender_houses/kit.py FOOT_M), as on a real hillside.
+## Sampled over an n x n grid (footprint_grid): a crest between the corners would come
+## up through the floor. Vector3(lowest, highest, centre's); `height_at` world XZ -> m.
+static func ground_under(h: Map3DHouse, box: AABB, inset: float, samples: int,
+		height_at: Callable) -> Vector3:
+	var lo := INF
+	var hi := -INF
+	var pts := footprint_grid(h, box, inset, samples)
+	for c in pts:
+		var y := float(height_at.call(c))
+		lo = minf(lo, y)
+		hi = maxf(hi, y)
+	return Vector3(lo, hi, float(height_at.call(h.at)))
+
+
+## Where a house stands on ground_under's Vector3(lowest, highest, centre): its
+## highest ground plus `clear` (map3d_house_seat_clear_m: the drawn
+## Terrain3D surface is triangles between 20 m vertices, the sampled one
+## bilinear, and the two part by centimetres on a slope). With `door`, the ground
+## before its front door, it stands lower, one `step` over that, so that one walks
+## in from the street; the slope behind then covers the foot of its back wall, but
+## never more than `bury` of it. Returns Vector2(lowest, seat).
+static func seat(ground: Vector3, clear: float, door := INF, step := 0.0, bury := 0.0) -> Vector2:
+	var top := ground.y + clear
+	return Vector2(ground.x, clampf(door + step, top - bury, top))
+
+
+## The ground's spot a metre before the middle of a house's front (the mesh's +z), world XZ.
+static func door_xz(h: Map3DHouse, box: AABB) -> Vector2:
+	var out := Basis(Vector3.UP, deg_to_rad(h.yaw_deg)) * Vector3(0.0, 0.0, box.end.z * h.scale + 1.0)
+	return h.at + Vector2(out.x, out.z)
+
+
+## An n x n grid of world XZ points over a house's footprint (the mesh's own
+## AABB shrunk by `inset`, turned and scaled as the house is), corners
+## included; n below 2 is its centre alone.
+static func footprint_grid(h: Map3DHouse, box: AABB, inset: float, n: int) -> PackedVector2Array:
+	var at := h.at
+	var s := h.scale
+	var st: float = s * h.stretch
+	var turn := Basis(Vector3.UP, deg_to_rad(h.yaw_deg))
+	var c := box.get_center()
+	var hx := box.size.x * 0.5 * inset
+	var hz := box.size.z * 0.5 * inset
+	var out := PackedVector2Array()
+	if n < 2:
+		var w0: Vector3 = turn * (Vector3(c.x * st, 0, c.z * s))
+		out.append(at + Vector2(w0.x, w0.z))
+		return out
+	for i in n:
+		for j in n:
+			var u := -1.0 + 2.0 * float(i) / float(n - 1)
+			var v := -1.0 + 2.0 * float(j) / float(n - 1)
+			var w: Vector3 = turn * Vector3((c.x + u * hx) * st, 0, (c.z + v * hz) * s)
+			out.append(at + Vector2(w.x, w.z))
+	return out
+
+
+## Which of `count` variants a house wears (Map3DLayerHouses' tints,
+## not all one colour): a hash of where it stands and of
+## `salt` (0 the wall, 1 the roof, so the two vary apart), so a house keeps
+## its colours across every rebuild and every run. Pure.
+static func variant_of(h: Map3DHouse, count: int, salt: int) -> int:
+	if count <= 1:
+		return 0
+	var baked := (h.wall if salt == 0 else h.roof) if salt < 2 else -1
+	if baked >= 0:
+		return baked % count
+	var at := h.at
+	var x := int(roundf(at.x * 10.0))
+	var z := int(roundf(at.y * 10.0))
+	var k := (x * 73856093) ^ (z * 19349663) ^ (salt * 83492791)
+	k = (k ^ (k >> 13)) * 1274126177
+	return absi(k ^ (k >> 16)) % count
+
+
+## `tints` in order as LINEAR multipliers: the colours are sRGB, and a
+## multiplier on an sRGB albedo is its linear power on the linear one.
+static func tints_of(tints: PackedColorArray) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for c: Color in tints:
+		out.append(Vector3(pow(c.r, 2.2), pow(c.g, 2.2), pow(c.b, 2.2)))
+	if out.is_empty():
+		out.append(Vector3.ONE)
+	return out
+
+
+## Houses of `type` placed and packed for a MultiMesh, in row order. `seat_fn` gives a row's
+## (lowest, seat).
+static func pack(type: String, rows: Array, seat_fn: Callable, walls: int, roofs: int, trims: int = 1) -> Map3DHousePack:
+	var out := Map3DHousePack.new(type)
+	out.buffer.resize(rows.size() * Map3DHousePack.BUFFER_STRIDE)
+	for n in rows.size():
+		var h: Map3DHouse = rows[n]
+		var t := transform_of(h, (seat_fn.call(h) as Vector2).y)
+		out.transforms.append(t)
+		var o := n * Map3DHousePack.BUFFER_STRIDE
+		Map3DGeometry.write_transform(out.buffer, o, t)
+		out.buffer[o + 12] = float(variant_of(h, walls, 0))
+		out.buffer[o + 13] = float(variant_of(h, roofs, 1))
+		out.buffer[o + 14] = float(variant_of(h, trims, 2))
+	return out
+
+
+## The world transform of one baked row: yaw, scaled by `scale` (x also by
+## its `stretch`, along the house's own x) and vertically by `scale *
+## height_scale`, upright at `height` (Map3DHouses.seat). Pure.
+static func transform_of(h: Map3DHouse, height: float) -> Transform3D:
+	var at := h.at
+	var s := h.scale
+	var height_scale := h.height_scale
+	var turn := Basis(Vector3.UP, deg_to_rad(h.yaw_deg))
+	turn = turn * Basis.from_scale(Vector3(s * h.stretch,
+		s * height_scale, s))
+	return Transform3D(turn, Vector3(at.x, height, at.y))
+
+
+## Where a row of a type stands, Vector2(lowest, seat), by its table's `seat`
+## (data/screens/map3d/map3d_houses.csv): "sea" a pier's deck `deck_m` over the sea, "water"
+## a moored ship's waterline on it, "own" the height its row gives (a crane on its quay's walk, a
+## watermill at its river's water), "ground" a small thing (a stall, a barrel, a haystack) the
+## height of the ground at its middle: it follows the ground, with no footing, no pad and no step
+## under it, and the bake places it only where the ground hardly falls across it (map3d_bake.csv
+## ground_max_drop_m). Anything else stands on its highest ground (seat()), with a footing down to
+## the steepest plot's foot, a house or a church (role house, landmark) with its door at the
+## street. `box`:
+## the AABB. A "wall" row (HouseKind.has_model) is never seated.
+static func seat_of(h: Map3DHouse, kind: HouseKind, box: AABB, sea_y: float, deck_m: float,
+		inset: float, samples: int, clear: float, height_at: Callable, step := 0.0, bury := 0.0) -> Vector2:
+	match kind.seat:
+		"sea":
+			return Vector2(sea_y, sea_y + deck_m)
+		"water":
+			return Vector2(sea_y, sea_y)
+		"own":
+			return Vector2(h.y, h.y)
+		"ground":
+			var middle := float(height_at.call(h.at))
+			return Vector2(middle, middle)
+	var ground := ground_under(h, box, inset, samples, height_at)
+	if kind.role in ["house", "landmark"]:
+		return seat(ground, clear, float(height_at.call(door_xz(h, box))), step, bury)
+	return seat(ground, clear)
+
+
+## The first MeshInstance3D with a mesh in a house type's scene
+## (Map3DAssetCache.house_model).
+static func first_mesh_instance(node: Node) -> MeshInstance3D:
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		return node
+	for c in node.get_children():
+		var m := first_mesh_instance(c)
+		if m != null:
+			return m
+	return null

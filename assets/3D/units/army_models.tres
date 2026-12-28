@@ -9,6 +9,7 @@
 [ext_resource type="Script" uid="uid://rxtlmpvmfekl" path="res://scripts/common/art/art_table.gd" id="3_y4xoy"]
 [ext_resource type="PackedScene" uid="uid://cpqlbrtq06nvf" path="res://scenes/models/units/heavy_infantry.tscn" id="4_qet1l"]
 [ext_resource type="PackedScene" uid="uid://worw628ru4km" path="res://scenes/models/units/militia.tscn" id="5_qet1l"]
+[ext_resource type="PackedScene" uid="uid://d4a2karxybvsi" path="res://scenes/models/units/spearman.tscn" id="6_spear"]
 
 [resource]
 script = ExtResource("3_y4xoy")
@@ -20,5 +21,6 @@ art = Dictionary[String, Resource]({
 "heavy_infantry": ExtResource("4_qet1l"),
 "infantry": ExtResource("1_33jbd"),
 "militia": ExtResource("5_qet1l"),
-"royal": ExtResource("3_0vt4k")
+"royal": ExtResource("3_0vt4k"),
+"spearman": ExtResource("6_spear")
 })

@@ -136,7 +136,7 @@ pieces abreast at four phases of each clip, the infantry beside the STANDBY row,
 ## On the map
 
 `army_art.csv`'s `artillery` row, every number measured off the installed file
-(`tests/map3d/test_artillery_model.gd` holds them):
+(`tests/map3d/units/test_artillery_model.gd` holds them):
 
 - `size` 0.669: the infantry's 0.62 x this rest box's 1.7646 m over the infantry's 1.6357 m, so the gunner is
   drawn at the infantry's own scale (the gunner stands 1.77 m with his kettle hat).

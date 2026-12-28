@@ -412,6 +412,9 @@ msgstr "久战不决，攻方退去"
 msgid "army.warrant.end.emptied"
 msgstr "已无人可战"
 
+msgid "army.warrant.end.no_food"
+msgstr "攻城一方断粮"
+
 msgid "army.warrant.end.rout_attacker"
 msgstr "攻方溃败"
 
@@ -726,6 +729,9 @@ msgstr[0] "{n} 人好感各 {delta_signed}"
 
 msgid "battle.moved.prestige"
 msgstr "{character}威望 {delta_signed}"
+
+msgid "battle.name.again"
+msgstr "{place}（第{nth}次）"
 
 msgid "battle.outcome.attacker_checked"
 msgstr "攻方受阻"
@@ -4488,6 +4494,51 @@ msgstr "她看了那枚封蜡好一会儿。她说，这是一件非常好的仿
 msgid "council.template.event_war_05_spend.any.0.text"
 msgstr "箱盖掀开，果然如她所说，全是新的，而且多得很。不到一个星期，它就流进了西部大道上的每一家酒馆。{the_spymaster}说，这样的东西是装不回箱子里的；他说的不只是钱。"
 
+msgid "council.template.law_minds_centralism_less.any.0.text"
+msgstr "领主们读了这一道，会数一数自己手里还剩什么，陛下。换了我也会数。"
+
+msgid "council.template.law_minds_centralism_more.any.0.text"
+msgstr "印在你手里，陛下。我只说一句：这一道给出去的，比留下的多。"
+
+msgid "council.template.law_minds_dev_chivalry.any.0.text"
+msgstr "旗帜和誓言看着是好看，陛下。换了我，会把这一天花在更长久的事上。"
+
+msgid "council.template.law_minds_dev_renaissance.any.0.text"
+msgstr "你把指望放在书本和作坊上，陛下。我倒想问，它们哪一样守得住城门。"
+
+msgid "council.template.law_minds_expansionism_less.any.0.text"
+msgstr "手伸得越远，陛下，中间就越单薄。"
+
+msgid "council.template.law_minds_expansionism_more.any.0.text"
+msgstr "这一道把我们拴在家里了，陛下。邻国听了会高兴的。"
+
+msgid "council.template.law_minds_militarism_less.any.0.text"
+msgstr "你在添置刀兵，陛下，总得有人供养。我还没听说是谁。"
+
+msgid "council.template.law_minds_militarism_more.any.0.text"
+msgstr "这些我宁可换成长矛，陛下。请记得我说过。"
+
+msgid "council.template.law_minds_orthodoxy_less.any.0.text"
+msgstr "今天祭坛从你这里得了不少，陛下。这桌上其他人还等着呢。"
+
+msgid "council.template.law_minds_orthodoxy_more.any.0.text"
+msgstr "信使还没走远，教会就会听说，陛下。我真希望你先问过他们。"
+
+msgid "council.template.law_minds_tax_incidence_less.any.0.text"
+msgstr "下次你召唤，领主们会来得慢一些，陛下。原因就在这里。"
+
+msgid "council.template.law_minds_tax_incidence_more.any.0.text"
+msgstr "这笔账最后还是落到村子里，陛下。换了我，会到别处去找。"
+
+msgid "council.template.law_minds_tax_incidence_more.compassionate.0.text"
+msgstr "他们要去敲的门，有几扇我认得，陛下。门后头没剩多少东西。"
+
+msgid "council.template.law_minds_trouble.any.0.text"
+msgstr "会办妥的，陛下。熬夜的是我手下的人，我笑不出来，还请见谅。"
+
+msgid "council.template.law_minds_trouble.blunt.0.text"
+msgstr "会办妥的。下一次，陛下，请在盖印之前问我，不要在盖印之后。"
+
 msgid "council.template.lesson_aid.any.0.text"
 msgstr "按惯例，能收协助金的场合就那么几个，每个只有一次。为别的事开口，金子一样多，可每个家族都会记在心里。"
 
@@ -4784,6 +4835,21 @@ msgstr "教会拿得出什一税。{tradeoff}"
 
 msgid "council.template.pitch_wall_town.any.0.text"
 msgstr "他们会先挑没有城墙的城下手，因为不费力气。趁还有时间，给一座城筑起墙来，再派人守在墙后。{tradeoff}"
+
+msgid "council.template.prepared_articles.any.0.text"
+msgstr "动手之前，条令已经念给士兵们听过，他们知道该听谁的命令。"
+
+msgid "council.template.prepared_company.any.0.text"
+msgstr "{company}在{place}一直站到打完。他们是拿钱办事，而出钱的人是你。"
+
+msgid "council.template.prepared_house.any.0.text"
+msgstr "在{place}动手的时候，{house}家族的人也在。是你写信召他们来的，那时候还没有一个敌人过境。"
+
+msgid "council.template.prepared_regiment.any.0.text"
+msgstr "{place}那一仗打完，{regiment}还站在那里。你下令招募之前，根本没有这支军团。"
+
+msgid "council.template.prepared_wall.any.0.text"
+msgstr "他们到{town}的时候，迎面是一道城墙。那里有城墙，是因为你出钱修了一道。"
 
 msgid "council.template.promise_broken.any.0.text"
 msgstr "一个承诺到期未履行。宫廷也会记住这件事。"
@@ -19166,6 +19232,9 @@ msgstr "{Host_name}：{mode_name}。"
 msgid "dev.host.moves_on"
 msgstr "最早{date}从该城继续进军。"
 
+msgid "dev.host.no_food"
+msgstr "无法强攻：没有进攻所需的军粮。"
+
 msgid "dev.host.no_way_in"
 msgstr "还不能强攻：城墙没有缺口，也没有云梯。"
 
@@ -19553,8 +19622,14 @@ msgstr "富庶"
 msgid "law.all_told"
 msgstr "各地均已告知。"
 
+msgid "law.amount"
+msgstr "{amount_figure_tenths}"
+
 msgid "law.and"
 msgstr "和"
+
+msgid "law.at_the_table"
+msgstr "议事桌上的反应"
 
 msgid "law.camps"
 msgstr "处营地"
@@ -19592,11 +19667,8 @@ msgstr "国库"
 msgid "law.channel_unrest"
 msgstr "动荡"
 
-msgid "law.courier"
-msgstr "名信使"
-
-msgid "law.couriers"
-msgstr "名信使"
+msgid "law.choose"
+msgstr "另选一项，看看它会带来什么。"
 
 msgid "law.couriers_riding"
 msgstr "名信使在途"
@@ -19606,9 +19678,6 @@ msgstr "天"
 
 msgid "law.days"
 msgstr "天"
-
-msgid "law.days_at_most"
-msgstr "天以内送达"
 
 msgid "law.decree"
 msgstr "颁布"
@@ -19622,35 +19691,92 @@ msgstr "已送达"
 msgid "law.development_moved"
 msgstr "法律的影响和疏于照管，使王国沿着它的两条道路移动。"
 
-msgid "law.effect.mark"
-msgstr "{Channel} {amount_figure_tenths}"
+msgid "law.does.battle_tactics"
+msgstr "若加限制，你的部队既不得冲锋，也不得追击。"
 
-msgid "law.effect.monthly"
-msgstr "{Channel} {amount_figure_tenths}/月"
+msgid "law.does.obey_command"
+msgstr "部队挨饿或士气低落时，会多忍一阵才擅自征粮。"
 
-msgid "law.effect.monthly_per_1000"
-msgstr "{Channel} 每 1,000 人 {amount_figure_tenths}/月"
+msgid "law.does.own_surrender"
+msgstr "你的部队在战场上或守城时，是否可以放下武器投降。"
 
-msgid "law.effect.once"
-msgstr "{Channel} {amount_figure_tenths}，一次性"
+msgid "law.does.plunder"
+msgstr "你的军队可否在敌境就地劫掠、洗劫攻下的城镇。"
 
-msgid "law.effect.once_per_point"
-msgstr "{Channel} 每点 {amount_figure_tenths}，一次性"
+msgid "law.does.prisoner_treatment"
+msgstr "在战场上与敌人议定条款时，你对普通俘虏所持的立场。"
 
-msgid "law.effect.pace"
-msgstr "{Channel} {amount_figure_tenths}‰"
+msgid "law.does.protect_church"
+msgstr "就地征粮的部队拿到的粮食会少一些。"
 
-msgid "law.effect.word"
-msgstr "{Channel}"
+msgid "law.does.protect_women"
+msgstr "就地征粮的部队拿到的粮食会少一些。"
 
-msgid "law.effects"
-msgstr "效果"
+msgid "law.does.quarter"
+msgstr "敌人投降时，是否饶他性命。"
+
+msgid "law.does.ransom"
+msgstr "俘虏是否可以用钱赎回。"
+
+msgid "law.does.ransom_captor_share"
+msgstr "每 1,000 金的赎金里，有多少归看押俘虏的部队。"
+
+msgid "law.does.safe_withdrawal"
+msgstr "与敌人议定条款时，你对撤离战场的一方所持的立场。"
+
+msgid "law.does.wounded_evacuation"
+msgstr "在战场上与敌人议定条款时，你对伤员所持的立场。"
+
+msgid "law.each_month"
+msgstr "每月"
 
 msgid "law.effects_paid"
 msgstr "法律在信使抵达之处生效"
 
-msgid "law.gold"
-msgstr "金"
+msgid "law.figure.church_opinion"
+msgstr "教会好感"
+
+msgid "law.figure.deserters"
+msgstr "逃兵（与平常相比）"
+
+msgid "law.figure.dev_chivalry"
+msgstr "骑士风尚"
+
+msgid "law.figure.dev_renaissance"
+msgstr "文艺复兴"
+
+msgid "law.figure.dues"
+msgstr "各家族上缴国库"
+
+msgid "law.figure.grain"
+msgstr "王室存粮"
+
+msgid "law.figure.houses"
+msgstr "各家族自留"
+
+msgid "law.figure.legitimacy"
+msgstr "正统性"
+
+msgid "law.figure.morale_mark"
+msgstr "士兵士气"
+
+msgid "law.figure.own_tax"
+msgstr "你私库的税收"
+
+msgid "law.figure.pace"
+msgstr "行军速度"
+
+msgid "law.figure.peasant_contentment"
+msgstr "民心"
+
+msgid "law.figure.ration"
+msgstr "宫廷口粮"
+
+msgid "law.figure.treasury"
+msgstr "国库"
+
+msgid "law.figure.unrest"
+msgstr "动荡"
 
 msgid "law.group_arms"
 msgstr "军备"
@@ -19680,14 +19806,20 @@ msgstr "法律"
 msgid "law.lost"
 msgstr "失踪"
 
+msgid "law.nobody_minds"
+msgstr "议事桌上没有人在意。"
+
 msgid "law.not_sent"
 msgstr "未派出"
 
 msgid "law.not_told"
 msgstr "尚未告知"
 
-msgid "law.order"
-msgstr "下令"
+msgid "law.now"
+msgstr "现在"
+
+msgid "law.once"
+msgstr "法令送达各省时，一次性"
 
 msgid "law.page_economy"
 msgstr "经济"
@@ -19764,6 +19896,13 @@ msgstr "遵守上帝的休战"
 msgid "law.places"
 msgstr "地点"
 
+msgid "law.price"
+msgstr "{couriers} · {gold} 金 · 最多 {days}送达"
+
+msgid "law.price_couriers"
+msgid_plural "law.price_couriers"
+msgstr[0] "{n} 名信使"
+
 msgid "law.provinces"
 msgstr "个省份"
 
@@ -19820,11 +19959,23 @@ msgstr "{law_label}：{value_word}"
 msgid "law.send_again"
 msgstr "再次下发"
 
+msgid "law.then"
+msgstr "届时"
+
 msgid "law.title"
 msgstr "法律"
 
 msgid "law.units_in_the_field"
 msgstr "支野战部队"
+
+msgid "law.untouched.both"
+msgstr "民心和王室的正统性不受影响。"
+
+msgid "law.untouched.contentment"
+msgstr "民心不受影响。"
+
+msgid "law.untouched.legitimacy"
+msgstr "王室的正统性不受影响。"
 
 msgid "law.value_allow"
 msgstr "允许"
@@ -19903,6 +20054,9 @@ msgstr "什一税"
 
 msgid "law.value_unrestricted"
 msgstr "不受限制"
+
+msgid "law.while_it_stands"
+msgstr "法令有效期间"
 
 msgid "ledger.card.account"
 msgstr "{head} — {account}"
@@ -20090,6 +20244,9 @@ msgstr "{place}之战在第 {rounds} 天结束：{raider_realm}的大军占据�
 
 msgid "letter.battle.battle_end_lost_rebels"
 msgstr "{place}之战在第 {rounds} 天结束：叛军占据了战场，我军被击退。"
+
+msgid "letter.battle.battle_end_no_food"
+msgstr "{place}之战在第 {rounds} 天中止：攻城一方断粮，无力再战。"
 
 msgid "letter.battle.battle_end_none"
 msgstr "{place}之战在第 {rounds} 天结束：再没有人站着去争夺战场。"
@@ -21222,6 +21379,9 @@ msgstr "陛下，这件事要您拿主意：{matter}"
 msgid "letter.report.needs_too"
 msgstr "还有一件：{matter}"
 
+msgid "letter.siege.awaits_food"
+msgstr "城防已有可乘之处，但部队没有军粮，无法强攻。须等补给送到。"
+
 msgid "letter.siege.awaits_order"
 msgstr "我军随时可以强攻，静候您的命令。"
 
@@ -21240,17 +21400,11 @@ msgstr "造攻城器械的人每天约花国库 {gold} 金。"
 msgid "letter.siege.fire_tells"
 msgstr "我军炮火一天打掉城墙的 {harm}%，守军修回 {mended}%。照此下去，{days_as_days}后打开缺口。"
 
-msgid "letter.siege.fire_undone"
-msgstr "我军炮火一天打掉城墙的 {harm}%，守军全部修回。"
-
-msgid "letter.siege.fire_wants_fewer"
-msgstr "再添人操炮也没有用：约 {men} 名守军就能把打掉的全部修回。封死所有道路使其断粮，或者强攻，才能让守军变少。"
-
 msgid "letter.siege.fire_wants_guns"
-msgstr "这里最多容得下 {guns} 门火炮同时开火；若能凑足，他们就修不过来了。"
+msgstr "这里最多容得下 {guns} 门火炮同时开火；若能凑足，只需{days_as_days}。"
 
 msgid "letter.siege.fire_wants_men"
-msgstr "若有 {men} 人操炮，他们就修不过来了。"
+msgstr "若有 {men} 人操炮，只需{days_as_days}。"
 
 msgid "letter.siege.guns_fell_back"
 msgstr "我军的火炮已撤离{town}：{regiment}溃退。"
@@ -21312,11 +21466,17 @@ msgstr "对{town}的强攻被击退，云梯尽失。要重新造好才能再次
 msgid "letter.siege.sacked"
 msgstr "士兵洗劫了城镇：价值 {goods} 的物资归入您的军需储备。"
 
+msgid "letter.siege.storm_broken_off"
+msgstr "强攻{town}的部队断粮，无力再战，我已下令收兵。补给送到后，请您重新下令。"
+
 msgid "letter.siege.storm_cost"
 msgstr "此战我军阵亡 {dead} 人，负伤 {wounded} 人，被俘 {captured} 人。"
 
 msgid "letter.siege.storm_goes_in"
 msgstr "强攻的命令已下，部队即将出击。"
+
+msgid "letter.siege.storm_off"
+msgstr "部队断粮，无力强攻{town}，我已取消这次强攻。补给送到后，请您重新下令。"
 
 msgid "letter.siege.strength"
 msgstr "城下我军能战者 {men} 人。"
@@ -23449,6 +23609,9 @@ msgstr "{town}城墙完好，又没有云梯，眼下无法强攻。"
 msgid "order.refused.siege_none"
 msgstr "{town}城下没有我们的军队。"
 
+msgid "order.refused.siege_storm_no_food"
+msgstr "{town}城下的部队没有军粮，无法强攻。须先把补给送到。"
+
 msgid "order.refused.siege_storm_ordered"
 msgstr "强攻{town}的命令已经下达。"
 
@@ -24514,9 +24677,6 @@ msgstr "{days_as_days}造一架，每架 {gold} 金，每天约 {daily} 金"
 msgid "siege.buys.fire"
 msgstr "{crews}：每天打掉城墙 {harm}%，守军修回 {mended}%"
 
-msgid "siege.buys.fire_undone"
-msgstr "{crews}：每天打掉城墙 {harm}%，守军全部修回"
-
 msgid "siege.buys.guns_harmless"
 msgstr "没有射石炮，轰不开"
 
@@ -25078,9 +25238,6 @@ msgstr "议会无法照办：{why}"
 
 msgid "ui.court.no_answer"
 msgstr "没有回音。解读你话语的 AI 模型连不上，所以什么命令也没有下达。请再试一次，或用按钮下令。"
-
-msgid "ui.court.no_model"
-msgstr "没有 AI 模型密钥，无人能读"
 
 msgid "ui.court.prompt_cap"
 msgstr "本月议会不再听取命令。"
@@ -26464,26 +26621,56 @@ msgstr "事件一律选第一个答复，战斗由指挥官决定。再按一次
 msgid "ui.scene.panels.dev_tools.col.title.text"
 msgstr "开发模式"
 
+msgid "ui.scene.panels.law_face.name.text"
+msgstr "米蕾拉"
+
+msgid "ui.scene.panels.law_figure.what.text"
+msgstr "各家族上缴国库"
+
 msgid "ui.scene.panels.law_row.grouptitle.text"
 msgstr "战场行为"
-
-msgid "ui.scene.panels.law_row.line.decree.text"
-msgstr "颁布"
-
-msgid "ui.scene.panels.law_row.line.delivery.text"
-msgstr "20 / 20 个省份"
 
 msgid "ui.scene.panels.law_row.line.label.text"
 msgstr "税率"
 
-msgid "ui.scene.panels.law_row.line.places.text"
+msgid "ui.scene.panels.law_row.line.told.delivery.text"
+msgstr "20 / 20 个省份"
+
+msgid "ui.scene.panels.law_row.line.told.places.text"
 msgstr "地点"
 
-msgid "ui.scene.panels.law_row.notes.notescol.effects.text"
-msgstr "效果：一次性：动荡每点 −2.0"
+msgid "ui.scene.panels.law_sheet.scroll.words.does.text"
+msgstr "敌人投降时，是否饶他性命。"
 
-msgid "ui.scene.panels.law_row.notes.notescol.preview.text"
-msgstr "20 名信使 · 40 金 · 下令 1 金 · 9 天以内送达"
+msgid "ui.scene.panels.law_sheet.scroll.words.month.heads.monthhead.text"
+msgstr "每月"
+
+msgid "ui.scene.panels.law_sheet.scroll.words.month.heads.nowhead.text"
+msgstr "现在"
+
+msgid "ui.scene.panels.law_sheet.scroll.words.month.heads.thenhead.text"
+msgstr "届时"
+
+msgid "ui.scene.panels.law_sheet.scroll.words.month.standinghead.text"
+msgstr "法令有效期间"
+
+msgid "ui.scene.panels.law_sheet.scroll.words.name.text"
+msgstr "税率"
+
+msgid "ui.scene.panels.law_sheet.scroll.words.objection.speech.spoken.said.text"
+msgstr "这笔账最后还是落到村子里，陛下。"
+
+msgid "ui.scene.panels.law_sheet.scroll.words.objection.speech.spoken.speakername.text"
+msgstr "米蕾拉  −6"
+
+msgid "ui.scene.panels.law_sheet.scroll.words.once.oncehead.text"
+msgstr "法令送达各省时，一次性"
+
+msgid "ui.scene.panels.law_sheet.scroll.words.table.tablehead.text"
+msgstr "议事桌上的反应"
+
+msgid "ui.scene.panels.law_sheet.scroll.words.untouched.text"
+msgstr "民心和王室的正统性不受影响。"
 
 msgid "ui.scene.panels.manor_master_panel.filters.scope.text"
 msgstr "本王国"
@@ -26734,6 +26921,12 @@ msgstr "示意继续"
 msgid "ui.scene.screens.conversation.audiencelayer.stage.talksheet.sheetrow.wordsside.namerow.nameline.tooltip_text"
 msgstr "其人履历，见左栏"
 
+msgid "ui.scene.screens.conversation.audiencelayer.stage.talksheet.sheetrow.wordsside.talkpage.readon.text"
+msgstr "往下读"
+
+msgid "ui.scene.screens.conversation.audiencelayer.stage.talksheet.sheetrow.wordsside.talkpage.readon.tooltip_text"
+msgstr "下面还有文字"
+
 msgid "ui.scene.screens.conversation.audiencelayer.stage.talksheet.sheetrow.wordsside.talkrow.freetext.placeholder_text"
 msgstr "畅所欲言……"
 
@@ -26794,29 +26987,35 @@ msgstr "省份 — 4 天\n省份 — 失踪"
 msgid "ui.scene.screens.laws_screen.detail.col.detailtitle.text"
 msgstr "尚未告知 — 税率"
 
+msgid "ui.scene.screens.laws_screen.frame.col.body.hand.foot.decree.text"
+msgstr "颁布"
+
+msgid "ui.scene.screens.laws_screen.frame.col.body.hand.foot.price.text"
+msgstr "20 名信使 · 41 金 · 最多 9 天送达"
+
+msgid "ui.scene.screens.laws_screen.frame.col.body.list.heads.decreedhead.text"
+msgstr "已颁布"
+
+msgid "ui.scene.screens.laws_screen.frame.col.body.list.heads.deliveryhead.text"
+msgstr "已送达"
+
+msgid "ui.scene.screens.laws_screen.frame.col.body.list.heads.lawhead.text"
+msgstr "法律"
+
+msgid "ui.scene.screens.laws_screen.frame.col.body.list.pages.economy.text"
+msgstr "经济"
+
+msgid "ui.scene.screens.laws_screen.frame.col.body.list.pages.military.text"
+msgstr "军事"
+
+msgid "ui.scene.screens.laws_screen.frame.col.body.list.pages.politics.text"
+msgstr "政治"
+
 msgid "ui.scene.screens.laws_screen.frame.col.head.close.text"
 msgstr "关闭"
 
 msgid "ui.scene.screens.laws_screen.frame.col.head.title.text"
 msgstr "法律"
-
-msgid "ui.scene.screens.laws_screen.frame.col.heads.decreedhead.text"
-msgstr "已颁布"
-
-msgid "ui.scene.screens.laws_screen.frame.col.heads.deliveryhead.text"
-msgstr "已送达"
-
-msgid "ui.scene.screens.laws_screen.frame.col.heads.lawhead.text"
-msgstr "法律"
-
-msgid "ui.scene.screens.laws_screen.frame.col.pages.economy.text"
-msgstr "经济"
-
-msgid "ui.scene.screens.laws_screen.frame.col.pages.military.text"
-msgstr "军事"
-
-msgid "ui.scene.screens.laws_screen.frame.col.pages.politics.text"
-msgstr "政治"
 
 msgid "ui.scene.screens.learning_screen.page.chivalry.text"
 msgstr "骑士风尚"
@@ -26901,6 +27100,9 @@ msgstr "关闭"
 
 msgid "ui.scene.screens.missive_screen.frame.col.head.title.text"
 msgstr "信函"
+
+msgid "ui.scene.screens.pause_menu.panel.col.keynote.text"
+msgstr "有了 AI 模型密钥，你可以用自己的话向群臣下令。没有它，游戏也是完整的。"
 
 msgid "ui.scene.screens.pause_menu.panel.col.loadgame.text"
 msgstr "读取存档"

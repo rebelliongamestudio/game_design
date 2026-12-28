@@ -1,0 +1,320 @@
+# tests/kernel/pages/test_ledger_trade.gd
+extends GutTest
+const SuiteData := preload("res://tests/suite_data.gd")
+## The LEDGER lights industry and trade.
+
+var data: DataRepository
+var s: GameState
+var sys: ActionSystem
+
+func before_each() -> void:
+	data = SuiteData.repo()
+	s = SuiteData.campaign(data, 42)
+	sys = ActionSystem.new(data)
+
+## The picture's first link of `type` (that touches `id`, when one is given), or null.
+func _link(g: LedgerPicture, type: String, id: String = "") -> LedgerLink:
+	for l in g.links:
+		if l.type == type and (id == "" or l.touches(id)):
+			return l
+	return null
+
+func _links(g: LedgerPicture, type: String) -> Array:
+	return g.links.filter(func(l: LedgerLink) -> bool: return l.type == type)
+
+## The steward runs the tolls in full and honestly (carry 7).
+func _able_honest_steward() -> Character:
+	var c: Character = s.characters[String(s.council["steward"])]
+	c.skills["sk_steward"] = 16
+	c.opinion = 50
+	c.traits = []
+	c.attributes["integrity"] = 50
+	return c
+
+func _first_route() -> Dictionary:
+	return MarketSystem.routes(data, s)[0]
+
+## A type is built exactly when something reads it: no live link reaches a
+## planned type, and every live type is an end of some live link.
+func test_a_type_is_live_exactly_when_a_live_link_reads_it() -> void:
+	var live := {}
+	for r in data.ledger_types:
+		live[r.type_id] = r.status == "live"
+	var touched := {}
+	for r in data.ledger_links:
+		if r.status != "live":
+			continue
+		for end: String in [r.from_type, r.to_type]:
+			assert_true(live.get(end, false), "%s reaches a planned type %s" % [r.link_id, end])
+			touched[end] = true
+	for id: String in live:
+		if live[id]:
+			assert_true(touched.has(id), "%s is live with nothing reading it" % id)
+
+func test_a_route_is_its_toll() -> void:
+	var r := _first_route()
+	var l := _link(Ledger.galaxy(data, s, {}), "routes", "trade_route:" + String(r["kingdom"]))
+	assert_eq(l.flow(), int(r["claimed"]))
+	assert_eq(l.to, "type:gold")
+
+func test_an_honest_stewards_route_is_one_account_naming_both_sources() -> void:
+	_able_honest_steward()
+	var r := _first_route()
+	var l := _link(Ledger.galaxy(data, s, {}), "routes", "trade_route:" + String(r["kingdom"]))
+	assert_eq(l.accounts.size(), 1)
+	assert_string_contains(Words.text(data, s, l.accounts[0].source), "the treasury's own count")
+	assert_string_contains(Words.text(data, s, l.accounts[0].source), "Steward")
+
+func test_a_venal_steward_splits_the_route() -> void:
+	var st := _able_honest_steward()
+	st.traits = ["venal"]
+	var r := _first_route()
+	assert_gt(int(r["skimmed"]), 0, "a venal steward skims this route")
+	var l := _link(Ledger.galaxy(data, s, {}), "routes", "trade_route:" + String(r["kingdom"]))
+	assert_eq(l.accounts.size(), 2, "his word and the treasury's count")
+	assert_eq(l.accounts[0].value, int(r["claimed"]))
+	assert_eq(l.accounts[1].value, int(r["toll"]))
+
+func test_a_same_month_audit_stands_beside_the_venal_stewards_word() -> void:
+	var st := _able_honest_steward()
+	st.traits = ["venal"]
+	s.tick = 1   # orders are given from the reign's first month on
+	sys.execute(ActionRequest.make("LEDGER_AUDIT", {"flow": "trade_route"}), s)
+	var r := _first_route()
+	var l := _link(Ledger.galaxy(data, s, {}), "routes", "trade_route:" + String(r["kingdom"]))
+	assert_eq(l.accounts.size(), 2, "the audit agrees with the treasury and merges into it")
+	assert_string_contains(Words.text(data, s, l.accounts[1].source), "the audit of")
+
+func test_the_audit_letter_has_one_fact_per_route_and_the_total() -> void:
+	var facts := AuditWriter.facts(data, s, "trade_route")
+	var routes := MarketSystem.routes(data, s)
+	assert_eq(facts.size(), routes.size() + 1)
+	for i in routes.size():
+		assert_eq(String(facts[i]["key"]), "trade_route:" + String(routes[i]["kingdom"]))
+		assert_eq(int(facts[i]["exact"]), int(routes[i]["toll"]))
+		assert_eq(int(facts[i]["claimed"]), int(routes[i]["claimed"]))
+	assert_eq(String(facts[-1]["key"]), "total")
+
+func test_a_caught_steward_skims_the_trade_on_his_ego() -> void:
+	var st := _able_honest_steward()
+	st.traits = ["venal"]
+	s.skims[st.id] = {"trade_route": 12}
+	sys.execute(ActionRequest.make("LEDGER_AUDIT", {"flow": "trade_route"}), s)
+	var skims := _link(Ledger.galaxy(data, s, {}), "skims_trade", "character:" + st.id)
+	assert_not_null(skims, "caught, his skim is drawn")
+	assert_eq(skims.to, "type:trade_route")
+	assert_eq(skims.flow(), 12)
+
+func test_the_steward_governs_every_route() -> void:
+	var st: Character = s.characters[String(s.council["steward"])]
+	var g := Ledger.galaxy(data, s, {})
+	var ties := _links(g, "governs_trade")
+	assert_eq(ties.size(), MarketSystem.routes(data, s).size())
+	assert_true(ties.all(func(l: LedgerLink) -> bool: return l.from == "character:" + st.id))
+	var e := LedgerCards.entry(data, s, "character:" + st.id, g)
+	assert_true(Array(Words.each(data, s, e.lines)).any(func(t: String) -> bool: return t.begins_with("governs the trade tolls (")),
+		str(e.lines))
+
+func test_closing_and_reopening_a_route() -> void:
+	var k := String(_first_route()["kingdom"])
+	var close := ActionRequest.make("TRADE_ROUTE_SET", {"kingdom": k, "open": 0})
+	assert_eq(sys.validate(close, s), Msg.ok())
+	sys.execute(close, s)
+	assert_true(k in s.closed_routes)
+	assert_ne(sys.validate(close, s), Msg.ok(), "already closed")
+	sys.execute(ActionRequest.make("TRADE_ROUTE_SET", {"kingdom": k, "open": 1}), s)
+	assert_false(k in s.closed_routes)
+
+func test_a_route_that_is_not_there_or_a_bad_flag_is_refused() -> void:
+	var k := String(_first_route()["kingdom"])
+	assert_ne(sys.validate(ActionRequest.make("TRADE_ROUTE_SET", {"kingdom": "atlantis", "open": 0}), s), Msg.ok())
+	assert_ne(sys.validate(ActionRequest.make("TRADE_ROUTE_SET", {"kingdom": k, "open": 2}), s), Msg.ok())
+	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("TRADE_ROUTE_SET", {"kingdom": k, "open": 1}), s)),
+		"order.refused.trade_already_open")
+	# A missing or unknown kingdom is refused on its
+	# own, with player wording — never "no trade route to " with nothing
+	# after it (an empty label reads as a hole in the sentence).
+	assert_eq(sys.validate(ActionRequest.make("TRADE_ROUTE_SET", {"open": 0}), s),
+		Msg.make("order.refused.no_kingdom"))
+	assert_eq(sys.validate(ActionRequest.make("TRADE_ROUTE_SET", {"kingdom": "atlantis", "open": 0}), s),
+		Msg.make("order.refused.unknown_kingdom", {"kingdom": "atlantis"}))
+	# open must be exactly 0/1 or "0"/"1": int("abc") is silently 0 in
+	# GDScript, which must never read as a real CLOSE order — a string
+	# "0"/"1" is still accepted, since that is how a player-typed or
+	# LLM-proposed order can arrive.
+	assert_ne(sys.validate(ActionRequest.make("TRADE_ROUTE_SET", {"kingdom": k, "open": "abc"}), s), Msg.ok())
+	assert_eq(sys.validate(ActionRequest.make("TRADE_ROUTE_SET", {"kingdom": k, "open": "0"}), s), Msg.ok(),
+		"a string \"0\" is still a real close order")
+
+func test_closing_a_route_angers_the_guildmaster_with_a_reason() -> void:
+	var k := String(_first_route()["kingdom"])
+	var g: Character = s.characters[CrownLoans.GUILDMASTER]
+	var was := g.opinion
+	sys.execute(ActionRequest.make("TRADE_ROUTE_SET", {"kingdom": k, "open": 0}), s)
+	assert_eq(g.opinion, was + int(data.bal("trade_close_opinion")))
+	var label := MarketSystem.label_of(data, k)
+	assert_true(g.opinion_log.any(func(e: Change.Entry) -> bool:
+		return Words.text(data, s, e.reason) == "the crown closed the trade with " + label), str(StateRecord.save_list(g.opinion_log)))
+
+func test_a_closed_route_pays_nothing_on_the_ledger() -> void:
+	var k := String(_first_route()["kingdom"])
+	sys.execute(ActionRequest.make("TRADE_ROUTE_SET", {"kingdom": k, "open": 0}), s)
+	var g := Ledger.galaxy(data, s, {})
+	assert_eq(_link(g, "routes", "trade_route:" + k).flow(), 0)
+	var e := LedgerCards.entry(data, s, "trade_route:" + k, g)
+	assert_string_contains(Words.text(data, s, e.lines[0]), "Closed")
+
+func test_the_route_offers_close_audit_and_give() -> void:
+	var k := String(_first_route()["kingdom"])
+	var codes: Array = Ledger.actions_for(data, "trade_route:" + k, s).map(
+		func(a: LedgerOrder) -> String: return a.action_code)
+	assert_has(codes, "TRADE_ROUTE_SET")
+	var row := Ledger.actions_for(data, "trade_route:" + k, s)[0]
+	var params := row.params_on("trade_route:" + k)
+	assert_eq(String(params["kingdom"]), k, "a kingdom code stays a String")
+	var thread := "routes|trade_route:%s|type:gold" % k
+	var on_thread: Array = Ledger.actions_for(data, thread, s).map(
+		func(a: LedgerOrder) -> String: return a.action_code)
+	assert_has(on_thread, "LEDGER_AUDIT")
+	assert_has(on_thread, "GOVERNOR_SET")
+
+## The CLOSE order carries the tooltip its row of ledger_actions.csv gives,
+## naming what TRADE_ROUTE_SET takes; the OPEN order has none.
+func test_closing_a_route_says_what_it_costs() -> void:
+	var k := String(_first_route()["kingdom"])
+	var rows: Array = Ledger.actions_for(data, "trade_route:" + k, s)
+	var close: LedgerOrder = null
+	var open: LedgerOrder = null
+	for a: LedgerOrder in rows:
+		if Words.text(data, s, a.named()) == "Close the route":
+			close = a
+		elif Words.text(data, s, a.named()) == "Open the route":
+			open = a
+	assert_not_null(close)
+	assert_not_null(open)
+	assert_eq(Words.text(data, s, close.explained()),
+		"Stops this route's tolls. That kingdom's standing falls and the guildmaster thinks worse of the crown.")
+	assert_eq(Words.text(data, s, open.explained()), "")
+
+func test_a_route_and_a_market_are_named_by_the_live_labels() -> void:
+	var k := String(_first_route()["kingdom"])
+	assert_eq(Words.text(data, s, LedgerResolvers.label_of(data, s, "trade_route:" + k)), "Trade with " + MarketSystem.label_of(data, k))
+	assert_eq(Words.text(data, s, LedgerResolvers.label_of(data, s, "trade_route:atlantis")), "", "no such route")
+	var m := String(MarketSystem.realm_markets(data, s)[0])
+	var town := data.market_towns[m]
+	assert_eq(Words.text(data, s, LedgerResolvers.label_of(data, s, "market:" + m)),
+		"Market of " + data.burgs[town].label)
+
+func test_a_market_trades_its_value() -> void:
+	var m := String(MarketSystem.realm_markets(data, s)[0])
+	var g := Ledger.galaxy(data, s, {})
+	assert_eq(_link(g, "trades", "market:" + m).flow(), MarketSystem.market_value(data, m, "civil"))
+	assert_eq(_link(g, "trades_strategic", "market:" + m).flow(), MarketSystem.market_value(data, m, "strategic"))
+
+func test_a_market_offers_buying_and_not_selling_there() -> void:
+	var m := String(MarketSystem.realm_markets(data, s)[0])
+	var rows := Ledger.actions_for(data, "market:" + m, s)
+	var buy: Array = rows.filter(func(a: LedgerOrder) -> bool: return a.action_code == "GOODS_BUY")
+	assert_eq(buy.size(), 2, "civil and strategic")
+	assert_eq(rows.filter(func(a: LedgerOrder) -> bool: return a.action_code == "GOODS_SELL").size(), 0,
+		"selling at a market never beats the factor: not offered (Task 3 review ruling)")
+	var req := ActionRequest.make("GOODS_BUY", buy[0].params_on("market:" + m))
+	assert_eq(sys.validate(req, s), Msg.ok(), "the int market id from the LEDGER is accepted")
+
+func test_a_forge_eats_on_the_ledger() -> void:
+	var home := MapManors.home_province(data, s)
+	var cell := int(MapManors.manors_of_province(data, home, s)[0])
+	ManorBuildings.build(data, s, cell, "smithy", "a test forge")
+	var g := Ledger.galaxy(data, s, {home: true})
+	var forge := "building:%d:smithy" % cell
+	assert_not_null(_link(g, "consumes_strategic", forge), "iron is a strategic good")
+	var gold := 0
+	for row: Dictionary in IndustrySystem.plan(data, s):
+		if int(row["cell"]) == cell and String(row["code"]) == "smithy":
+			gold += int(row["gold"])
+	assert_eq(_link(g, "consumes_strategic", forge).flow(), gold)
+	assert_null(_link(g, "consumes", forge), "a forge eats no civil goods")
+
+func test_the_artisans_build_their_provinces_buildings() -> void:
+	var home := MapManors.home_province(data, s)
+	var cell := int(MapManors.manors_of_province(data, home, s)[0])
+	ManorBuildings.build(data, s, cell, "smithy", "a test forge")
+	var b := _link(Ledger.galaxy(data, s, {home: true}), "builds", "building:%d:smithy" % cell)
+	assert_eq(b.from, "artisans:" + home)
+	assert_eq(b.flow(), ManorBuildings.work_speed_permille(data, s, home) - 1000)
+	assert_eq(Words.text(data, s, LedgerResolvers.label_of(data, s, "artisans:" + home)),
+		"Artisans of " + data.provinces[home].label)
+
+## An artisans card for a province the crown does
+## not control carries no "Works go N% faster" head — it matches
+## work_speed_permille's own plain 1000‰ there and label_of's "".
+func test_an_uncontrolled_provinces_artisans_have_no_card_head() -> void:
+	var home := MapManors.home_province(data, s)
+	var foreign := ""
+	for p: String in data.provinces:
+		if p != home and not MapManors.controlled_provinces(data, s).has(p):
+			foreign = p
+			break
+	assert_ne(foreign, "", "the pack has an uncontrolled province")
+	var id := "artisans:" + foreign
+	var e := LedgerCards.entry(data, s, id, Ledger.galaxy(data, s, {}))
+	for line: String in Array(Words.each(data, s, e.lines)):
+		assert_false(String(line).begins_with("Works go"), str(e.lines))
+
+func test_a_work_in_hand_is_a_building_the_artisans_raise() -> void:
+	var home := MapManors.home_province(data, s)
+	var cell := int(MapManors.manors_of_province(data, home, s)[0])
+	assert_true(ManorBuildings.start_work(data, s, cell, "chapel", "a test work"))
+	var id := "building:%d:chapel" % cell
+	assert_false(Msg.is_blank(LedgerResolvers.label_of(data, s, id)), "a work in hand is named")
+	assert_not_null(_link(Ledger.galaxy(data, s, {home: true}), "builds", id))
+
+## The master of works governs the artisans' flow (the `works` Governance
+## flow); a fresh campaign seats none.
+func test_the_works_are_governed_once_given() -> void:
+	assert_eq(_links(Ledger.galaxy(data, s, {}), "governs_works"), [], "nobody has the works at the start")
+	var st := String(s.council["steward"])
+	sys.execute(ActionRequest.make("GOVERNOR_SET", {"flow": "works", "character": st}), s)
+	var home := MapManors.home_province(data, s)
+	ManorBuildings.build(data, s, int(MapManors.manors_of_province(data, home, s)[0]), "smithy", "a test forge")
+	var g := Ledger.galaxy(data, s, {})
+	assert_eq(_links(g, "governs_works").size(), MapManors.controlled_provinces(data, s).size())
+	assert_eq(_link(g, "builds", "artisans:" + home).governor, st, "the builds thread names the man given the works")
+
+## The `books` rule: the building works keep no books.
+func test_the_works_keep_no_books_to_audit() -> void:
+	var st := String(s.council["steward"])
+	sys.execute(ActionRequest.make("GOVERNOR_SET", {"flow": "works", "character": st}), s)
+	assert_eq(sys.validate(ActionRequest.make("LEDGER_AUDIT", {"flow": "works"}), s),
+		Msg.make("order.refused.audit_no_books", {"flow": "works"}))
+	assert_eq(sys.validate(ActionRequest.make("LEDGER_AUDIT", {"flow": "trade_route"}), s), Msg.ok())
+	assert_true(data.ledger_governance["trade_route"].books)
+	assert_false(data.ledger_governance["works"].books)
+
+func test_the_works_offer_no_audit() -> void:
+	var codes: Array = Ledger.actions_for(data, "builds|type:artisans|type:building", s).map(
+		func(a: LedgerOrder) -> String: return a.action_code)
+	assert_does_not_have(codes, "LEDGER_AUDIT")
+	assert_has(codes, "GOVERNOR_SET")
+
+func test_the_instances_are_listed() -> void:
+	var routes := LedgerResolvers.instances("trade_routes", data, s)
+	assert_eq(routes.size(), MarketSystem.routes(data, s).size())
+	assert_eq(LedgerResolvers.instances("markets", data, s).size(), MarketSystem.realm_markets(data, s).size())
+	assert_eq(LedgerResolvers.instances("artisans", data, s).size(),
+		MapManors.controlled_provinces(data, s).size())
+
+## A snapshot reads the industry plan and the routes once (the memo).
+func test_the_plans_are_memoised_for_one_snapshot_only() -> void:
+	LedgerResolvers.begin_memo()
+	var a := LedgerResolvers.industry_plan(data, s)
+	var r := LedgerResolvers.routes(data, s)
+	assert_true(is_same(a, LedgerResolvers.industry_plan(data, s)))
+	assert_true(is_same(r, LedgerResolvers.routes(data, s)))
+	LedgerResolvers.end_memo()
+	assert_false(LedgerResolvers.memo_active())
+
+func test_the_order_has_its_catalogue_rows() -> void:
+	assert_true(data.actions.has("TRADE_ROUTE_SET"))
+	assert_true(data.order_costs.has("TRADE_ROUTE_SET"), "invariant 8")
+	assert_false(OpinionDrift.signature_for(data, "TRADE_ROUTE_SET", {}).is_empty())

@@ -112,7 +112,7 @@
   "height_m": 1.636,
   "kind": "humanoid",
   "label": "Axeman",
-  "source": "The infantry's Tripo soldier with the hand axe and round shield, rigged with Auto-Rig Pro and driven by the Mixamo sword-and-shield clips with the axe grip and the authored chop (ATTACK): assets/3D/model_wip/blender_output/infantry/infantry_handaxe_shield.blend (git-ignored), tools/units3d/infantry_arp/game_export.py ARM axemen; PIVOT_RIGHT / PIVOT_LEFT baked by tools/units3d/soldier_arp/pivot.py",
+  "source": "The infantry's Tripo soldier with the hand axe and round shield, rigged with Auto-Rig Pro and driven by the Mixamo sword-and-shield clips with the axe grip and the authored chop (ATTACK): assets/3D/model_wip/blender_output/infantry/infantry_handaxe_shield.blend (git-ignored), with the fist, the arms, the surface maps and the four clips of tools/units3d/axemen/ (WALL_HIT, WALL_CHOP, TURTLE, KNEEL), exported by tools/units3d/axemen/game_export.py; PIVOT_RIGHT / PIVOT_LEFT baked by tools/units3d/soldier_arp/pivot.py",
   "stride_m": 1.4838,
   "tris": 9105,
   "weights": "ARP skin limited to 4 influences; hand axe and shield rigid on cc_weapon.r / cc_weapon.l"
@@ -525,5 +525,106 @@
    "horse": "ARP horse bind, legs straightened for the run",
    "rider": "ARP bind, skirt over the saddle"
   }
+ },
+ "spearman": {
+  "actions": {
+   "MARCH": [
+    0,
+    35
+   ],
+   "GARRISON": [
+    0,
+    75
+   ],
+   "STANDBY": [
+    0,
+    75
+   ],
+   "DEFEND": [
+    0,
+    41
+   ],
+   "ATTACK": [
+    0,
+    33
+   ],
+   "ATTACK_2": [
+    0,
+    33
+   ],
+   "BLOCK": [
+    0,
+    37
+   ],
+   "BLOCK_2": [
+    0,
+    53
+   ],
+   "HIT": [
+    0,
+    29
+   ],
+   "HIT_2": [
+    0,
+    21
+   ],
+   "DEATH": [
+    0,
+    69
+   ],
+   "DEATH_2": [
+    0,
+    117
+   ],
+   "CHEER": [
+    0,
+    71
+   ],
+   "WALK": [
+    0,
+    33
+   ],
+   "WALL_HIT": [
+    0,
+    21
+   ],
+   "TURTLE": [
+    0,
+    41
+   ],
+   "CROUCH_IN": [
+    0,
+    31
+   ],
+   "BRACE": [
+    0,
+    72
+   ],
+   "BRACE_L": [
+    0,
+    72
+   ],
+   "BRACE_R": [
+    0,
+    72
+   ],
+   "CROUCH_OUT": [
+    0,
+    27
+   ],
+   "KNEEL": [
+    0,
+    92
+   ]
+  },
+  "bones": 70,
+  "fps": 30,
+  "height_m": 2.499,
+  "kind": "humanoid",
+  "label": "Spearman",
+  "source": "The retainer in kettle hat, cuirass and wool coat with a 2.5 m spear and a 1.2 m pavise, built and rigged with Auto-Rig Pro in tools/units3d/spearman/ and driven by its own 22 clips: assets/3D/model_wip/blender_output/units/spearman/spearman_rig_06_skin.blend (git-ignored), tools/units3d/spearman/game_export.py over the foot soldiers' shared export. A figure of its own (army_models.tres spearman) that no arm wears yet; height_m is the rest box, the spear held upright (the man is 1.79 m to the top of his hat). WALK, WALL_HIT, TURTLE, CROUCH_IN, BRACE, BRACE_L, BRACE_R, CROUCH_OUT and KNEEL are shipped and not yet played.",
+  "stride_m": 1.7408,
+  "tris": 19996,
+  "weights": "ARP skin limited to 4; spear rigid on cc_weapon.r and pavise on cc_weapon.l, both sockets keyed in every clip (the falls drop them)"
  }
 }

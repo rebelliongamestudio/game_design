@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://cssg07dsy4wgl"]
 
-[ext_resource type="Shader" uid="uid://b31bx72hvhv10" path="res://scripts/map3d/unit_select_glow.gdshader" id="1_s3f85"]
+[ext_resource type="Shader" uid="uid://b31bx72hvhv10" path="res://scripts/map3d/units/unit_select_glow.gdshader" id="1_s3f85"]
 
 [resource]
 render_priority = 2
