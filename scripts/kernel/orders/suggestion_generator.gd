@@ -114,7 +114,7 @@ static func remember(state: GameState, suggestions: Array) -> void:
 ## of a purchase and the member bought out of a faction do not make a new one.
 static func order_key(req: ActionRequest) -> String:
 	var parts: Array[String] = [req.action_code]
-	for param: String in ["law", "value", "faction", "project", "pool", "candidate", "from", "to"]:
+	for param: String in ["law", "value", "faction", "project", "building", "pool", "candidate", "from", "to"]:
 		if req.params.has(param):
 			parts.append(str(req.params[param]))
 	return ":".join(parts)
@@ -176,8 +176,7 @@ func _candidates_for(concern: Dictionary, state: GameState, treasury_income: Var
 		"grain":
 			return _law_sug(state, "steward", "grain_ration", 0, "ration", "grain_ration") \
 				+ __buy_grain(state, concern, treasury_income) \
-				+ [_sug("steward", ActionRequest.make("BUILD_ECONOMIC", {"project": "granary"}), "build_granary",
-					{"goods": Msg.grouped(int(data.bal("granary_civil_gain")))}, "granary_once")]
+				+ __granary(state)
 		"treasury", "treasury_months":
 			return __own_gold(state, concern, treasury_income) + _law_sug(state, "steward", "tax_rate", 1, "", "raise_tax") \
 				+ _law_sug(state, "chancellor", "church_policy", 0, "tithe", "tithe_church") \
@@ -337,6 +336,17 @@ func __wall_town(state: GameState) -> Array:
 		return []
 	return [_sug("marshal", ActionRequest.make("TOWN_WALL", {"town": town}), "wall_town",
 		{"town": town, "gold": Msg.grouped(gold), "days": TownWalls.days_of_work(data, state)})]
+
+
+## A granary on the crown's best manor for one: what it costs, what it brings a month and to whose stores, and
+## what it adds to the crown's at the prologue's harvest. [] when no manor can take one.
+func __granary(state: GameState) -> Array:
+	var offer := RealmOrders.granary(data, state)
+	if not offer.request.params.has("manor"):
+		return []
+	var share := ManorBuildings.harvest_share(data, state)
+	return [_sug("steward", offer.request, "build_granary", offer.label["params"].merged({"harvest": Msg.grouped(share)}),
+		"granary_harvest" if share > 0 else "granary_works")]
 
 
 ## A road where it brings the king most, among those his own purse can pay. [] when there is none.

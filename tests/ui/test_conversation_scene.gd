@@ -725,11 +725,18 @@ func test_an_events_choice_tells_its_cost() -> void:
 	await wait_process_frames(3)
 	assert_eq(session.kernel.state.metrics["treasury"], -4400.0, "and that is what it takes")
 
+## A road, which the Steward frets over, with the gold for it in the king's purse.
+func __road() -> ActionRequest:
+	session.fixture(func(s: GameState) -> void: s.metrics["lord_gold"] = 60000.0)
+	return ActionRequest.make(RealmOrders.WORKS, {"project": ProvinceRoads.PROJECT,
+		"province": ProvinceRoads.sites(session.kernel.data, session.kernel.state)[0]})
+
+
 ## An option that spends the proposer's own goodwill writes its cost in
 ## rubric; one that does not, in plain ink.
 func test_a_cost_to_the_speakers_goodwill_is_written_in_rubric() -> void:
 	session.run(&"start_campaign", [42])
-	var dear := {"seat": "steward", "request": ActionRequest.make("BUILD_ECONOMIC", {"project": "granary"}),
+	var dear := {"seat": "steward", "request": __road(),
 		"pitch_key": "raise_levies", "tradeoff": "The treasury frets."}
 	var plain := {"seat": "marshal", "request": ActionRequest.make("LEVY_RAISE"),
 		"pitch_key": "raise_levies", "tradeoff": "Gold and grumbling."}
@@ -744,7 +751,7 @@ func test_a_cost_to_the_speakers_goodwill_is_written_in_rubric() -> void:
 ## what the player's answer did to their opinion with their face first (TalkPose).
 func test_the_speaker_opens_speaking_and_the_face_answers_the_cost() -> void:
 	session.run(&"start_campaign", [42])
-	var sug := {"seat": "steward", "request": ActionRequest.make("BUILD_ECONOMIC", {"project": "granary"}),
+	var sug := {"seat": "steward", "request": __road(),
 		"pitch_key": "raise_levies", "tradeoff": "The treasury frets."}
 	var c := _scene_with([
 		ConversationBeats.OfMinister.of("char_steward", "Coin?", [sug]),
@@ -757,7 +764,7 @@ func test_the_speaker_opens_speaking_and_the_face_answers_the_cost() -> void:
 	c.reply_buttons()[0].pressed.emit()
 	await wait_process_frames(3)
 	var change: int = session.kernel.state.characters["char_steward"].opinion - opinion0
-	assert_ne(change, 0, "the granary moved her")
+	assert_ne(change, 0, "the road moved her")
 	assert_eq(c.figure_pose(), TalkPose.banded(change))
 	assert_not_null(c.get_node("%FigureArt").get_node_or_null("FullArt"))
 	session.fixture(func(s: GameState) -> void: s.debate = null)   # the Marshal's quarrel with her over it would come next
@@ -777,7 +784,7 @@ func test_the_face_changes_before_the_outcome_line() -> void:
 		var path := CharacterPortrait.FULL_PNG_DIR + "char_steward__%s.png" % pose
 		paths.append(path)
 		UiPalette.art_cache[path] = ImageTexture.create_from_image(img)
-	var sug := {"seat": "steward", "request": ActionRequest.make("BUILD_ECONOMIC", {"project": "granary"}),
+	var sug := {"seat": "steward", "request": __road(),
 		"pitch_key": "raise_levies", "tradeoff": "The treasury frets."}
 	var c := _scene_with([ConversationBeats.OfMinister.of("char_steward", "Coin?", [sug])], TickReport.new())
 	await wait_process_frames(2)

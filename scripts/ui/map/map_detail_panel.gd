@@ -578,14 +578,14 @@ func __goods_box(card: FactCard.Land) -> VBoxContainer:
 ## The orders the card offers, a button each (the buildings one dropdown).
 func _fill_orders(card: FactCard) -> void:
 	# The orders the card offers stand outside the full/basic split: a foreign
-	# manor on the border offers its BUY. The buildings
+	# manor on the border offers its BUY. A manor's buildings
 	# are one dropdown, not a button apiece.
 	var builds: Array[OrderOffer] = []
 	var data := session.kernel.data
 	var state := session.kernel.state
 	for offer in card.actions:
 		var code := offer.request.action_code
-		if code == "MANOR_BUILD":
+		if code == "MANOR_BUILD" and card is FactCard.Manor:
 			builds.append(offer)
 			continue
 		var button := Button.new()

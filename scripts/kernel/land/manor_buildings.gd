@@ -101,10 +101,12 @@ static func grain_manors(repo: DataRepository, state: GameState) -> Array:
 		return a < b if people[a] == people[b] else people[a] > people[b])
 	return out
 
-## The first of the crown's grain manors where `building_code` can be begun today
-## (MANOR_BUILD's own rules but its price), -1 when there is none.
-static func first_site(repo: DataRepository, state: GameState, building_code: String) -> int:
+## The first of the crown's grain manors, in `province` alone when one is named, where
+## `building_code` can be begun today (MANOR_BUILD's own rules but its price), -1 when there is none.
+static func first_site(repo: DataRepository, state: GameState, building_code: String, province := "") -> int:
 	for cell: int in grain_manors(repo, state):
+		if province != "" and MapManors.province_of(repo, cell, state) != province:
+			continue
 		if MapManors.crown_controls(repo, state, MapManors.province_of(repo, cell, state)) \
 				and Msg.is_ok(building_blocked(repo, state, cell, building_code)) \
 				and not has_building(state, cell, building_code) \
@@ -121,6 +123,14 @@ static func grain_works(repo: DataRepository, state: GameState) -> int:
 			if repo.manor_buildings.has(code) and repo.manor_buildings[code].yields.grain > 0.0:
 				n += 1
 	return n
+
+## The civil goods that one more such work on them adds to the crown's stores at the prologue's harvest
+## (the op harvest_works), 0 once that is counted and past its cap.
+static func harvest_share(repo: DataRepository, state: GameState) -> int:
+	if "c0_harvest_counted" in state.event_state.flags:
+		return 0
+	var left := repo.bal("harvest_works_cap") - grain_works(repo, state) * repo.bal("harvest_work_grain")
+	return int(clampf(left, 0.0, repo.bal("harvest_work_grain")))
 
 # ---- slots and works (building takes time and room) ----------
 
