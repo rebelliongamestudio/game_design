@@ -112,6 +112,7 @@ func show_parley(view: DecisionView.Called) -> void:
 		__show_rites(view)
 		return
 	%Title.text = Words.say(d, s, "ui.battle.parley.title", {"place": _place()})
+	BookTerm.mark(%Title, session, "window:champions")
 	var enemy := view.enemy
 	__called = Words.say(d, s, "ui.battle.parley.called", {"name": enemy.name, "house": enemy.house}) \
 		if enemy != null else Words.say(d, s, "ui.battle.parley.uncalled")
@@ -161,6 +162,7 @@ func __open_choice(enemy: BattleView.Man) -> void:
 ## strength as the king knows it, and the answers side by side, so that all of them are in sight.
 func __show_envoys(view: DecisionView.Envoys) -> void:
 	%Title.text = Words.say(session.kernel.data, session.kernel.state, "ui.battle.parley.title_envoys", {"place": _place()})
+	BookTerm.mark(%Title, session, "window:envoys")
 	%Call.text = " ".join(__each(view.said))
 	_clear_options()
 	show_status("")
@@ -176,6 +178,7 @@ func __show_envoys(view: DecisionView.Envoys) -> void:
 ## one button of their own, and in the head the answer that does nothing.
 func __show_rites(view: DecisionView.Rite) -> void:
 	%Title.text = __say("ui.battle.parley.title_rite", {"place": _place()})
+	BookTerm.mark(%Title, session, "window:rite")
 	%Call.text = __say("ui.battle.parley.rite_asked")
 	_clear_options()
 	show_status("")

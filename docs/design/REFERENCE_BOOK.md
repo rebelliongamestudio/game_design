@@ -15,6 +15,16 @@ An entry is a row of `data/screens/ui/book_entries.csv`, under one of five secti
 | The entries it points at | `see` | where there are any |
 | A picture the game already has | `picture`: `army:`, `estate:` or `building:` and its key | where one fits |
 
+## How a name leads to one
+
+A name on a card or a page that has an entry carries a dotted line under it; a click opens the entry. `data/screens/ui/book_terms.csv` says which name leads where, by the code the game already uses for it: `fact:`, `good:`, `building:`, `law:`, `tactic:` or `window:`. A name with no row leads nowhere.
+
+- On a card the name leads to THE BOOKS and the value beside it to a page (a person, a house, a manor).
+- THE BOOKS lie over what is open. Closed, they leave it as it was, a choice half made included.
+- A name gets a row only if its entry explains it. A near match is worse than none.
+
+They stand on the map's cards, the laws page, the choice of tactics, the parley and a battle's result. A new place marks its names with `BookTerm.mark`.
+
 ## How one is written
 
 **The rule**
@@ -37,4 +47,4 @@ An entry is a row of `data/screens/ui/book_entries.csv`, under one of five secti
 1. A paragraph of its own under its own head, apart from the realm.
 2. Every statement was read somewhere, and `history_source` says where. What cannot be found is not written.
 
-All of it is authored; no model writes an entry. `tests/kernel/test_books.gd` checks the figures, the links, the sources and both languages.
+All of it is authored; no model writes an entry. `tests/kernel/test_books.gd` checks the figures, the links, the sources, the names that lead here and both languages.

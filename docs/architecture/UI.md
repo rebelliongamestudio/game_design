@@ -30,7 +30,7 @@ The game's UI is layer 4, the flow (`scripts/app/`), and layer 3, the game UI (`
 
 **The overlays** live above whichever screen shows. Most are made once at launch, one per frame (`GameShell.overlay_steps`), and kept across screen swaps:
 
-- the LEDGER, the WAR ROOM, the MISSIVE board, and the pages of LAWS, LEARNING and THE BOOKS (what they say: `docs/design/REFERENCE_BOOK.md`), each laid over the map panel. A page that a bookmark opens over the map and that holds no clock is a `MapPage` (`LawsScreen`, `LearningScreen`, `BooksScreen`): opening, shutting, Esc and reading the state again are there. The LEDGER covers the screen's left column too, so its cards stand in a column of its own (`LedgerScreen.card`);
+- the LEDGER, the WAR ROOM, the MISSIVE board, and the pages of LAWS, LEARNING and THE BOOKS (what they say: `docs/design/REFERENCE_BOOK.md`), each laid over the map panel. A name on any screen asks for its entry by `Session.book_requested`, marked by `BookTerm`, and `ShellTools.open_book` lays THE BOOKS over what is open. A page that a bookmark opens over the map and that holds no clock is a `MapPage` (`LawsScreen`, `LearningScreen`, `BooksScreen`): opening, shutting, Esc and reading the state again are there. The LEDGER covers the screen's left column too, so its cards stand in a column of its own (`LedgerScreen.card`);
 - the report popup and the info screen (`InfoScreen`: the tables of FAMILIES and RELIGION, and the CHRONICLE, a `ChronicleStory` for each story that has opened);
 - the bottom bar and the news ticker;
 - the pause menu, and the Graphics page (`GraphicsPage`) that it and the title open.
