@@ -1,6 +1,6 @@
-# The axemen's new clips
+# The axemen's clips
 
-The axeman in the game is the infantry's body with the hand axe and the round shield; `tools/units3d/infantry_arp/README.md`, "The axemen", says how his game file is built and what its 22 clips are. This folder makes the clips the battle design and the king's rite ask of him that the game file does not hold yet (#1876, under #1306). They are actions in a local work file. None is exported, none is in `assets/3D/units/axemen/`, and nothing in the game plays their names yet.
+The axeman in the game is the infantry's body with the hand axe and the round shield; `tools/units3d/infantry_arp/README.md`, "The axemen", says what he shares with the infantry. This folder makes the clips the battle design and the king's rite ask of him beyond the other foot's (#1876, under #1306), mends the arms of the clips he had, and builds his game file ("The game file"). The four clips below are in `assets/3D/units/axemen/axemen.glb`; nothing in the game plays their names yet.
 
 | Clip | What it is for |
 | --- | --- |
@@ -9,9 +9,9 @@ The axeman in the game is the infantry's body with the hand axe and the round sh
 | `TURTLE` | the shield overhead, for the ranks behind the front in the turtle (#908, package I) |
 | `KNEEL` | kneel and rise, for the king's rite before a battle (`docs/design/BATTLE_PARLEY.md`, §6 and §7) |
 
-The other two clips #908 asks of the axemen are in the game file: the shield wall in front is `DEFEND`, and the walk with the shield up is `MARCH`, which carries the shield before the chest. Of what the game plays today the axemen lack nothing: their file holds the same 22 clips as the other foot, and `data/screens/map3d/map3d_animation.csv` and the axemen's row of `army_art.csv` ask for no other name. `DEFEND` plays for a regiment that stands under the Hold stance on the map; in a drawn battle every man who is not striking stands in `GARRISON` (`scripts/map3d/map3d_unit_action.gd`), so the wall clips are for a battle that draws the wall, which no code does yet.
+The other two clips #908 asks of the axemen are in the game file: the shield wall in front is `DEFEND`, and the walk with the shield up is `MARCH`, which carries the shield before the chest. Of what the game plays today the axemen lack nothing: their file holds the 22 clips of the other foot, and `data/screens/map3d/map3d_animation.csv` and the axemen's row of `army_art.csv` ask for no other name. `DEFEND` plays for a regiment that stands under the Hold stance on the map; in a drawn battle every man who is not striking stands in `GARRISON` (`scripts/map3d/map3d_unit_action.gd`), so the wall clips are for a battle that draws the wall, which no code does yet.
 
-This folder also holds the axeman's surface maps for the work file (`maps.py`, "The surfaces"), the fist that holds the axe (`grip()`, "The hand on the haft") and the arms of the game's clips, which a capture left wrung and a sword's cut left hooked at the wrist (`guard()`, `untwist()`, `strikes()`, "The arms of the game's clips"); all three are in the work file only, until an export.
+This folder also holds the axeman's surface maps for the work file (`maps.py`, "The surfaces"), the fist that holds the axe (`grip()`, "The hand on the haft") and the arms of the game's clips, which a capture left wrung and a sword's cut left hooked at the wrist (`guard()`, `untwist()`, `strikes()`, "The arms of the game's clips"); the export takes all three into the game file.
 
 ## The clips
 
@@ -59,12 +59,12 @@ What is weak:
 - At the top of the chop the sleeve and the fist pass the helmet's brim at 6 cm; `ATTACK` passes it at 3. In a picture from the side the two can overlap.
 - The turtle only breathes; a man hit under it has no clip. Its raised sleeve comes to the helmet's brim.
 - In the kneel's hold the axe is level in a hand that hangs: the grip holds the haft square to the forearm.
-- `WALL_HIT`'s name ends in `HIT`, and the game finds a clip by the end of its name (`Map3DAnimator.clip_named`). `HIT` itself comes first in the list today; the name is to be settled when the clip is installed.
-- The export must carry the socket bones' keys: the source's clips hold the haft at two places, a third up it and at its butt, and `HIT_2` moves between them.
+- `WALL_HIT`'s name ends in `HIT`, and the game finds a clip by the end of its name (`Map3DAnimator.clip_named`). `HIT` comes before it in the file's list, so `HIT` still answers a hit and the name is kept; the spearman's file keeps the same names.
+- The export carries the socket bones' keys: the source's clips hold the haft at two places, a third up it and at its butt, and `HIT_2` moves between them (47 mm in the written file).
 
 ## The arms of the game's clips
 
-`guard()`, `untwist()` and `strikes()` in `clips.py` mend the arms of the 22 clips the game file holds, in the work file. Like the fist, the game sees it only when an export takes it.
+`guard()`, `untwist()` and `strikes()` in `clips.py` mend the arms of the clips the other foot shares with him, in the work file; the export takes them into the game file.
 
 A capture laid on this rig leaves its turn about the arm's length where the retarget put it: at the elbow, where the forearm's control is turned about itself against the upper arm, up to 105 degrees in the axe arm (`ATTACK`, `SLASH`) and 124 in the shield arm (`ATTACK_VAR1`). An elbow is a hinge and does not turn, so the sleeve is wrung there. And `DEFEND` holds the axe upright by the helmet with the palm to his own face: the forearm is turned 146 degrees from the rest pose's, where a forearm turns some 80 either way.
 
@@ -132,7 +132,7 @@ What is left:
 | the axe's iron | 0.46 | 1 | metal 0.18 |
 | the axe's haft and its wrap | 0.76, 0.72 | 0 | 0.39, 0.58 |
 
-The body's kinds come from the infantry's class map (`body_class.npy` in the source's textures); the axe has none and is classed by colour. The shield's map is kept. The game file is built from the source's maps by `tools/units3d/infantry_arp/game_export.py`, so the axeman in the game, and the infantry and heavy infantry who share the body, change only when an export takes these maps.
+The body's kinds come from the infantry's class map (`body_class.npy` in the source's textures); the axe has none and is classed by colour. The shield's map is kept. The export builds the axeman's own atlas from these maps (`assets/3D/units/axemen/axemen_axemen_atlas*.jpg`); the infantry's and the heavy infantry's atlases are their own files, built from the infantry's source maps, and do not change with them.
 
 ## The hand on the haft
 
@@ -143,6 +143,23 @@ The body's kinds come from the infantry's class map (`body_class.npy` in the sou
 - **Off the knob.** The clips hold the haft at two places, a third up it and at its butt. At the butt the source has the two last fingers on the swell of the knob; the hand goes 34 mm up the haft, so the little finger sits on the knob's shoulder, and a clip that moves between the two places (`HIT_2`) goes there by its share of the way. The fingers close on the thicker of the two places, so one fist serves every clip and no cut between clips moves a finger.
 
 The axe lies 21 mm from where the source has it in the hand, so the turtle's and the kneel's axe arms stand a little further out, to keep the butt clear of the thigh. The shield hand is the source's: its thumb stands up behind the shield, and the game export folds it down (`tools/units3d/infantry_arp/game_export.py`, `thumb_tip`).
+
+## The game file
+
+`game_export.py` is the foot soldiers' export (`tools/units3d/infantry_arp/game_export.py`) with the axemen's values: the four clips above join the infantry's twenty under their own names, `TURTLE` loops, and the four are set on the ground as the game skins them (`SETTLE`; `KNEEL` stood 5 mm off it). It runs headless on the last stage of the work file and saves nothing:
+
+```
+Blender -b -y axemen_clips_20_strikes.blend --python tools/units3d/axemen/game_export.py -- ROOT OUT.json
+Blender -b --factory-startup --python tools/units3d/axemen/check_glb.py -- GLB OUT.json
+```
+
+The export looks for the body's classes beside the file it runs on, so the stage's `textures/` folder holds a copy of the infantry's `body_class.npy`. `check_glb.py` is the spearman's round trip of the written file with the axemen's clips; its `problems` are empty for the installed file. The strikes, the hits and the walk are captures that lunge or hop, so their lowest skin leaves the ground (`LEAPS`: 3.8 to 49.2 mm, in the file before this one as in this); every other clip stands within 2 mm of it.
+
+Installing follows `tools/units3d/infantry_arp/README.md`: the pivot pair is appended from the committed solve (`tests/fixtures/axemen_pivot_mapping.json`, `tools/units3d/soldier_arp/pivot.py`), the file and its three atlas maps are copied into `assets/3D/units/axemen/`, `TURTLE` has its loop in `axemen.glb.import`, and one import pass follows. The tunic mask is the infantry's and is not installed.
+
+What the file holds: 24 clips and the pivot pair, 9,105 triangles, 70 bones, rest height 1.636 m. The walk's `stride_m` 1.4838 and `steps` 0.2121;0.9091 are the file's before it, so the axemen's row of `army_art.csv` stands; the keys of the twenty clips are as many as before, so the duel's `contact` shares stand. The duel's `reach` is measured off the installed strikes (`tests/map3d/test_duel_reach.gd`), and with the hand in line with the forearm the axe's head lands 4 to 6 cm nearer: the longest blow reaches 1.69 m, where it reached 1.73. The axe passes the leg at 0.49 m in the walk (0.51 before `grip()` moved the axe in the hand). The colour and normal maps are the installed ones byte for byte; the metal and roughness map is `maps.py`'s.
+
+`review.gd` draws the installed figure as the map draws him, in a realm's dye beside the infantryman, at each strike's contact share and in the four new clips (the spearman's look check with the axeman's rows).
 
 ## The work files
 
