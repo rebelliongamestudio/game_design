@@ -169,9 +169,18 @@ msgstr "starving"
 msgid "army.morale.well_fed"
 msgstr "well fed"
 
+msgid "army.order.afield"
+msgstr "Halted in the field"
+
 #. a GARRISON order camped by no town its kingdom holds (spec 2026-10-07-army-split-and-ground §4.1): it stands in the field, with neither works nor the town's supply
 msgid "army.order.camp"
-msgstr "Encamped in the field"
+msgstr "In camp in the field"
+
+msgid "army.order.camp_down"
+msgstr "Taking its camp down"
+
+msgid "army.order.camp_up"
+msgstr "Making its camp"
 
 #. a GARRISON order camped round a held town off its seat (spec 2026-10-07-army-split-and-ground §4.1): fed by the town, but only the seat's unit is its garrison
 msgid "army.order.camped"
@@ -1878,29 +1887,6 @@ msgstr "House {house}"
 msgid "card.house.party"
 msgstr "{Faction}: {character}"
 
-msgid "card.king.on_road"
-msgid_plural "card.king.on_road"
-msgstr[0] "On the road — {n} waypoint ahead."
-msgstr[1] "On the road — {n} waypoints ahead."
-
-msgid "card.king.travel.following"
-msgstr "Following"
-
-msgid "card.king.travel.rendezvous"
-msgstr "Rendezvous"
-
-msgid "card.king.travel.safe_departure"
-msgstr "Safe departure"
-
-msgid "card.king.travel.stationary"
-msgstr "Stationary"
-
-msgid "card.king.travel.travelling"
-msgstr "Travelling"
-
-msgid "card.king.with"
-msgstr "With {who}"
-
 msgid "card.kingdom.capital"
 msgstr "Capital: {town}"
 
@@ -2043,7 +2029,7 @@ msgid "card.order.granary"
 msgstr "GRANARY — {civil} of your civil goods"
 
 msgid "card.order.granary_full"
-msgstr "BUILD A GRANARY at {manor} — {civil} civil goods of your own and {days_as_days} of work. Then the land there yields {pct}% more, and {goods} civil goods a month come to your own stores besides."
+msgstr "BUILD A GRANARY at {manor} — {civil} civil goods of your own and {days_as_days} of work. Then the land there yields {pct}% more, and at least {share}% of a common harvest in a lean year; {goods} civil goods a month come to your own stores besides."
 
 msgid "card.order.hurry"
 msgstr "HURRY {building_upper} — {gold}g"
@@ -5641,6 +5627,12 @@ msgstr "Orders to attack {foe}"
 msgid "courier.order.battle_report"
 msgstr "A battle report"
 
+msgid "courier.order.camp"
+msgstr "Orders to make camp"
+
+msgid "courier.order.camp_strike"
+msgstr "Orders to take the camp down"
+
 msgid "courier.order.carry"
 msgid_plural "courier.order.carry"
 msgstr[0] "Orders to carry {n} day"
@@ -5787,6 +5779,15 @@ msgstr "{field_lower} up {num}"
 msgid "data.action.aid_ask.label"
 msgstr "Ask the houses for an aid"
 
+msgid "data.action.army_camp.label"
+msgstr "Put a regiment into camp"
+
+msgid "data.action.army_camp_strike.label"
+msgstr "Take a regiment's camp down"
+
+msgid "data.action.army_drill.label"
+msgstr "Drill a regiment in its camp"
+
 msgid "data.action.army_garrison.label"
 msgstr "Halt a regiment where it stands"
 
@@ -5886,15 +5887,6 @@ msgstr "Send a house's regiments home"
 
 msgid "data.action.house_summon.label"
 msgstr "Summon a house's regiments"
-
-msgid "data.action.king_follow.label"
-msgstr "Join a regiment"
-
-msgid "data.action.king_move.label"
-msgstr "Move the king"
-
-msgid "data.action.king_safe_departure.label"
-msgstr "Withdraw the king safely"
 
 msgid "data.action.law_set.label"
 msgstr "Decree a law"
@@ -6680,13 +6672,13 @@ msgid "data.book.grain_policy.title"
 msgstr "Grain policy"
 
 msgid "data.book.granary.lines"
-msgstr "Output {output_signed}%|Grain in the stores {grain_signed} a month|Goods the crown can sell: {sells} gold more a month of each kind"
+msgstr "Output {output_signed}%|In a lean year: at least {kept}% of a common harvest|Grain in your own stores {grain_signed} a month|Goods the crown can sell: {sells} gold more a month of each kind"
 
 msgid "data.book.granary.quote"
 msgstr "Rats again. Two cats bought, at a penny each. Cats now in the granary: one."
 
 msgid "data.book.granary.rule"
-msgstr "For a manor that grows food. It sends grain to the realm's stores, and with room to keep things the crown can sell more of its goods each month. It does not save a bad harvest: in a lean year the fields still give less."
+msgstr "For a manor that grows food. What is under its roof does not rot, so a lean year takes less of the harvest there. It sends grain to your own stores, and with room to keep things the crown can sell more of its goods each month."
 
 msgid "data.book.granary.title"
 msgstr "Granary"
@@ -11552,10 +11544,10 @@ msgstr "the crown's Marshal writes to a rebel"
 msgid "data.chapter_choice.c0_34m.write.label"
 msgstr "Write back to him"
 
-msgid "data.chapter_choice.c0_34n.king.effects.1"
+msgid "data.chapter_choice.c0_34n.king.effects.0"
 msgstr "he will do it himself"
 
-msgid "data.chapter_choice.c0_34n.king.effects.2"
+msgid "data.chapter_choice.c0_34n.king.effects.1"
 msgstr "the king goes to meet his brother himself"
 
 msgid "data.chapter_choice.c0_34n.king.label"
@@ -13343,19 +13335,19 @@ msgstr "the crown asked an invader for his price"
 msgid "data.chapter_choice.war_03h.parley.label"
 msgstr "Send Envoy Kolev to ask him his price"
 
-msgid "data.chapter_choice.war_03h.ride.effects.2"
+msgid "data.chapter_choice.war_03h.ride.effects.1"
 msgstr "the king rode out to meet the war"
 
-msgid "data.chapter_choice.war_03h.ride.effects.3"
+msgid "data.chapter_choice.war_03h.ride.effects.2"
 msgstr "the king gone from the capital in a war"
 
-msgid "data.chapter_choice.war_03h.ride.effects.4"
+msgid "data.chapter_choice.war_03h.ride.effects.3"
 msgstr "the king with his army"
 
-msgid "data.chapter_choice.war_03h.ride.effects.5"
+msgid "data.chapter_choice.war_03h.ride.effects.4"
 msgstr "left in the chair while her father rides"
 
-msgid "data.chapter_choice.war_03h.ride.effects.6"
+msgid "data.chapter_choice.war_03h.ride.effects.5"
 msgstr "the king gone to the war"
 
 msgid "data.chapter_choice.war_03h.ride.label"
@@ -13409,19 +13401,19 @@ msgstr "the crown asked an invader for his price"
 msgid "data.chapter_choice.war_03hs.parley.label"
 msgstr "Send Envoy Kolev to ask him his price"
 
-msgid "data.chapter_choice.war_03hs.ride.effects.2"
+msgid "data.chapter_choice.war_03hs.ride.effects.1"
 msgstr "the king rode out to meet the war"
 
-msgid "data.chapter_choice.war_03hs.ride.effects.3"
+msgid "data.chapter_choice.war_03hs.ride.effects.2"
 msgstr "the king gone from the capital in a war"
 
-msgid "data.chapter_choice.war_03hs.ride.effects.4"
+msgid "data.chapter_choice.war_03hs.ride.effects.3"
 msgstr "the king with his army"
 
-msgid "data.chapter_choice.war_03hs.ride.effects.5"
+msgid "data.chapter_choice.war_03hs.ride.effects.4"
 msgstr "left in the chair while her father rides"
 
-msgid "data.chapter_choice.war_03hs.ride.effects.6"
+msgid "data.chapter_choice.war_03hs.ride.effects.5"
 msgstr "the king gone to the war"
 
 msgid "data.chapter_choice.war_03hs.ride.label"
@@ -13475,19 +13467,19 @@ msgstr "the crown asked an invader for his price"
 msgid "data.chapter_choice.war_03r.parley.label"
 msgstr "Send Envoy Kolev to ask him his price"
 
-msgid "data.chapter_choice.war_03r.ride.effects.2"
+msgid "data.chapter_choice.war_03r.ride.effects.1"
 msgstr "the king rode out to meet the war"
 
-msgid "data.chapter_choice.war_03r.ride.effects.3"
+msgid "data.chapter_choice.war_03r.ride.effects.2"
 msgstr "the king gone from the capital in a war"
 
-msgid "data.chapter_choice.war_03r.ride.effects.4"
+msgid "data.chapter_choice.war_03r.ride.effects.3"
 msgstr "the king with his army"
 
-msgid "data.chapter_choice.war_03r.ride.effects.5"
+msgid "data.chapter_choice.war_03r.ride.effects.4"
 msgstr "her father in the field with his captains"
 
-msgid "data.chapter_choice.war_03r.ride.effects.6"
+msgid "data.chapter_choice.war_03r.ride.effects.5"
 msgstr "the king gone to the war"
 
 msgid "data.chapter_choice.war_03r.ride.label"
@@ -13541,19 +13533,19 @@ msgstr "the crown asked an invader for his price"
 msgid "data.chapter_choice.war_03rs.parley.label"
 msgstr "Send Envoy Kolev to ask him his price"
 
-msgid "data.chapter_choice.war_03rs.ride.effects.2"
+msgid "data.chapter_choice.war_03rs.ride.effects.1"
 msgstr "the king rode out to meet the war"
 
-msgid "data.chapter_choice.war_03rs.ride.effects.3"
+msgid "data.chapter_choice.war_03rs.ride.effects.2"
 msgstr "the king gone from the capital in a war"
 
-msgid "data.chapter_choice.war_03rs.ride.effects.4"
+msgid "data.chapter_choice.war_03rs.ride.effects.3"
 msgstr "the king with his army"
 
-msgid "data.chapter_choice.war_03rs.ride.effects.5"
+msgid "data.chapter_choice.war_03rs.ride.effects.4"
 msgstr "her father in the field with his captains"
 
-msgid "data.chapter_choice.war_03rs.ride.effects.6"
+msgid "data.chapter_choice.war_03rs.ride.effects.5"
 msgstr "the king gone to the war"
 
 msgid "data.chapter_choice.war_03rs.ride.label"
@@ -13607,19 +13599,19 @@ msgstr "the crown asked an invader for his price"
 msgid "data.chapter_choice.war_03w.parley.label"
 msgstr "Send Envoy Kolev to ask him his price"
 
-msgid "data.chapter_choice.war_03w.ride.effects.2"
+msgid "data.chapter_choice.war_03w.ride.effects.1"
 msgstr "the king rode out to meet the war"
 
-msgid "data.chapter_choice.war_03w.ride.effects.3"
+msgid "data.chapter_choice.war_03w.ride.effects.2"
 msgstr "the king gone from the capital in a war"
 
-msgid "data.chapter_choice.war_03w.ride.effects.4"
+msgid "data.chapter_choice.war_03w.ride.effects.3"
 msgstr "the king with his army"
 
-msgid "data.chapter_choice.war_03w.ride.effects.5"
+msgid "data.chapter_choice.war_03w.ride.effects.4"
 msgstr "her father in the field and her command left to her"
 
-msgid "data.chapter_choice.war_03w.ride.effects.6"
+msgid "data.chapter_choice.war_03w.ride.effects.5"
 msgstr "the king gone to the war"
 
 msgid "data.chapter_choice.war_03w.ride.label"
@@ -13673,19 +13665,19 @@ msgstr "the crown asked an invader for his price"
 msgid "data.chapter_choice.war_03ws.parley.label"
 msgstr "Send Envoy Kolev to ask him his price"
 
-msgid "data.chapter_choice.war_03ws.ride.effects.2"
+msgid "data.chapter_choice.war_03ws.ride.effects.1"
 msgstr "the king rode out to meet the war"
 
-msgid "data.chapter_choice.war_03ws.ride.effects.3"
+msgid "data.chapter_choice.war_03ws.ride.effects.2"
 msgstr "the king gone from the capital in a war"
 
-msgid "data.chapter_choice.war_03ws.ride.effects.4"
+msgid "data.chapter_choice.war_03ws.ride.effects.3"
 msgstr "the king with his army"
 
-msgid "data.chapter_choice.war_03ws.ride.effects.5"
+msgid "data.chapter_choice.war_03ws.ride.effects.4"
 msgstr "her father in the field and her command left to her"
 
-msgid "data.chapter_choice.war_03ws.ride.effects.6"
+msgid "data.chapter_choice.war_03ws.ride.effects.5"
 msgstr "the king gone to the war"
 
 msgid "data.chapter_choice.war_03ws.ride.label"
@@ -17193,6 +17185,12 @@ msgstr "Works and Worth"
 msgid "data.order_cost.aid_ask.cost.0"
 msgstr "the letter under the great seal"
 
+msgid "data.order_cost.army_camp.cost.0"
+msgstr "stakes and rope for the camp"
+
+msgid "data.order_cost.army_camp_strike.cost.0"
+msgstr "the carters who load the camp"
+
 msgid "data.order_cost.army_garrison.cost.0"
 msgstr "the quartermaster's billets"
 
@@ -17277,12 +17275,6 @@ msgstr "the chancery's letters of appointment"
 
 msgid "data.order_cost.guard_adjust.cost.0"
 msgstr "the guard's wages"
-
-msgid "data.order_cost.king_follow.cost.0"
-msgstr "the king's road provisions"
-
-msgid "data.order_cost.king_move.cost.0"
-msgstr "the king's road provisions"
 
 msgid "data.order_cost.law_set.cost.0"
 msgstr "the chancery drafts the decree"
@@ -22024,6 +22016,12 @@ msgstr "Call {regiment} back to {town}"
 msgid "letter.order.call_back_days"
 msgstr "Call {regiment} back ({days_as_days})"
 
+msgid "letter.order.camp"
+msgstr "Make camp"
+
+msgid "letter.order.camp_strike"
+msgstr "Take the camp down"
+
 msgid "letter.order.carry"
 msgstr "Carry {days_as_days}"
 
@@ -22604,6 +22602,9 @@ msgstr "{lender}: a loan nears its term"
 
 msgid "letter.title.monthly"
 msgstr "Steward's report — {Season} {month}, Year {year}"
+
+msgid "letter.title.no_camp"
+msgstr "No camp — {regiment}"
 
 msgid "letter.title.pay_missed"
 msgstr "The Marshal's clerks: the men's pay is behind"
@@ -23642,11 +23643,35 @@ msgstr "puppet"
 msgid "opinion.tie.type.rival"
 msgstr "rival"
 
+msgid "order.army.camp.hint"
+msgstr "The regiment halts and makes a camp in half a day. In it the men defend better, lose less of their supplies on the road, and learn a little as they live there.\nA regiment left in peace for a week makes one by itself."
+
+msgid "order.army.camp.label"
+msgstr "Make camp"
+
+msgid "order.army.camp_strike.hint"
+msgstr "It takes half a day, and nothing is left for anyone. If the regiment marches out instead, its camp stays standing."
+
+msgid "order.army.camp_strike.label"
+msgstr "Take the camp down"
+
 msgid "order.army.drill.hint"
 msgstr "Every regiment under your orders drills, not this one alone, except those in a battle or a town under siege.\nEach gains {training} training, up to {most}, and fights the better for it. Unrest rises by {unrest}."
 
 msgid "order.army.drill.label"
 msgstr "Drill the whole army · {gold} gold, {goods} strategic goods"
+
+msgid "order.army.march_out.hint"
+msgstr "Then click where on the map to send it. The men go at once and the camp stays standing, empty, for {days} days: whoever halts there lives in it, the enemy too."
+
+msgid "order.army.march_out.label"
+msgstr "March out…"
+
+msgid "order.army.train.hint"
+msgstr "This regiment alone drills at once and gains {training} training, up to {most}; no unrest comes of it.\nLiving in the camp teaches it 1 more every {days} days."
+
+msgid "order.army.train.label"
+msgstr "Train in this camp"
 
 msgid "order.company.dismiss"
 msgstr "SEND THEM AWAY — {gold} gold, their pay to this day"
@@ -23796,6 +23821,21 @@ msgstr "Not enough of your own civil goods for a {building} at {manor} ({need} n
 msgid "order.refused.building_underway"
 msgstr "A {building} is already being built at {manor}"
 
+msgid "order.refused.camp_at_town"
+msgstr "{regiment} is quartered at a town and needs no camp"
+
+msgid "order.refused.camp_coming_down"
+msgstr "{regiment} is taking its camp down already"
+
+msgid "order.refused.camp_in_battle"
+msgstr "{regiment} is in a battle"
+
+msgid "order.refused.camp_stands"
+msgstr "{regiment} has a camp already"
+
+msgid "order.refused.camp_too_steep"
+msgstr "The ground is too steep here for the camp of {regiment}"
+
 msgid "order.refused.commander_cannot_enlist"
 msgstr "This person cannot enlist as military personnel."
 
@@ -23859,6 +23899,12 @@ msgstr "Rule for {character}, for {character_to}, or for neither"
 msgid "order.refused.decree_reserved_rewards"
 msgstr "The treasury cannot spend the reserved battlefield rewards on this decree"
 
+msgid "order.refused.drill_known"
+msgstr "{regiment} has learned all that drill can teach"
+
+msgid "order.refused.drill_no_camp"
+msgstr "{regiment} must be in a finished camp to train"
+
 msgid "order.refused.faction_asks_nothing"
 msgstr "{Faction} asks for nothing that you have not given"
 
@@ -23888,6 +23934,9 @@ msgstr "This field unit is not yours to command."
 
 msgid "order.refused.fleet_inland"
 msgstr "{regiment} is a fleet and cannot be sent inland"
+
+msgid "order.refused.fleet_no_camp"
+msgstr "{regiment} is at sea and makes no camp"
 
 msgid "order.refused.fleet_no_stance"
 msgstr "{regiment} is a fleet: it takes no battle stance"
@@ -23975,42 +24024,6 @@ msgstr "The Spymaster is still looking into {character}, and takes one person at
 
 msgid "order.refused.is_fed"
 msgstr "{regiment} has a town that feeds it, or an order for one on its way."
-
-msgid "order.refused.king_coord_not_whole"
-msgstr "{field} must be a whole metre coordinate"
-
-msgid "order.refused.king_follow_no_troops"
-msgstr "A regiment without troops cannot be followed"
-
-msgid "order.refused.king_follow_not_friendly"
-msgstr "The king can only follow a friendly regiment"
-
-msgid "order.refused.king_follow_not_in_field"
-msgstr "The king can only follow a regiment in the field"
-
-msgid "order.refused.king_needs_coords"
-msgstr "KING_MOVE needs whole metre x_m and y_m coordinates"
-
-msgid "order.refused.king_no_destination"
-msgstr "The king needs a destination."
-
-msgid "order.refused.king_no_reason"
-msgstr "A reason is required for the king's journey."
-
-msgid "order.refused.king_no_refuge"
-msgstr "No reachable safe refuge can be found from this battle."
-
-msgid "order.refused.king_not_at_battle"
-msgstr "The king is not present at that battle"
-
-msgid "order.refused.king_route_not_whole"
-msgstr "King route points must be whole metre coordinates"
-
-msgid "order.refused.king_route_off_map"
-msgstr "The king's route leaves the map"
-
-msgid "order.refused.king_route_too_long"
-msgstr "The king's route has too many waypoints"
 
 msgid "order.refused.law_bad_value"
 msgstr "{value} is not a value of {law_label}"
@@ -24110,6 +24123,9 @@ msgstr "No such building: {building_id}"
 
 msgid "order.refused.no_building_there"
 msgstr "There is no {building} at {manor}"
+
+msgid "order.refused.no_camp"
+msgstr "{regiment} has no camp"
 
 msgid "order.refused.no_candidate"
 msgstr "That person cannot be asked to the {seat_lower}'s seat now"
@@ -25000,6 +25016,9 @@ msgstr "The supply point it has: no new order"
 msgid "order.supply.march_keep.label"
 msgstr "{town} (now)"
 
+msgid "order.supply.march_no_town.label"
+msgstr "No town can send its wagons after this march. The nearest to it is {why}"
+
 msgid "order.supply.march_none.hint"
 msgstr "The regiment draws on no town: it lives on what it carries"
 
@@ -25068,13 +25087,13 @@ msgid "order.tradeoff.grain_ration"
 msgstr "Stretches stores through winter; the villages will grumble."
 
 msgid "order.tradeoff.granary_harvest"
-msgstr "At {manor} it would take {days_as_days}. Then the land there yields {pct}% more, and {goods} civil goods a month come to your own stores besides. If it stands by this year's harvest, the crown's stores gain {harvest} more."
+msgstr "At {manor} it would take {days_as_days}. Then the land there yields {pct}% more, and at least {share}% of a common harvest in a lean year; {goods} civil goods a month come to your own stores besides. If it stands by this year's harvest, the crown's stores gain {harvest} more."
 
 msgid "order.tradeoff.granary_once"
 msgstr "It comes stocked with {goods} civil goods, once; it brings no more after that."
 
 msgid "order.tradeoff.granary_works"
-msgstr "At {manor} it would take {days_as_days}. Then the land there yields {pct}% more, and {goods} civil goods a month come to your own stores besides."
+msgstr "At {manor} it would take {days_as_days}. Then the land there yields {pct}% more, and at least {share}% of a common harvest in a lean year; {goods} civil goods a month come to your own stores besides."
 
 msgid "order.tradeoff.harsh_justice"
 msgstr "Order through fear; contentment pays for it."
@@ -25189,11 +25208,23 @@ msgstr "a royal granary stocked"
 msgid "outcome.build.road"
 msgstr "the road in {province}: the crown's manors there bring {gold} gold more a month"
 
+msgid "outcome.camp.drill"
+msgstr "drilled in its camp"
+
+msgid "outcome.camp.drilled"
+msgstr "{regiment} drills in its camp: its training is {training} now"
+
 msgid "outcome.carry.area_recall"
 msgstr "with a recall of the area task"
 
 msgid "outcome.carry.area_task"
 msgstr "with an area task: {kind_lower}"
+
+msgid "outcome.carry.camp"
+msgstr "with orders to make camp"
+
+msgid "outcome.carry.camp_strike"
+msgstr "with orders to take the camp down"
 
 msgid "outcome.carry.carry_days"
 msgid_plural "outcome.carry.carry_days"
@@ -25398,24 +25429,6 @@ msgstr[1] "{n} regiments of House {house}'s march home"
 
 msgid "outcome.inquiry.begun"
 msgstr "the Spymaster looks into {character}, and will write by {day}"
-
-msgid "outcome.king.journey"
-msgstr "the king begins a journey from his present position"
-
-msgid "outcome.king.leaves_town"
-msgstr "the king leaves {town}, which opens its gates to the enemy"
-
-msgid "outcome.king.movement_order"
-msgstr "the king's movement order"
-
-msgid "outcome.king.rides_to_join"
-msgstr "the king rides to join {regiment}"
-
-msgid "outcome.king.withdraws"
-msgstr "the king withdraws safely; the battle continues unchanged"
-
-msgid "outcome.king.withdraws_from_battle"
-msgstr "the king withdraws safely from battle"
 
 #. {thing}: the name of what was chosen (The Bombard)
 msgid "outcome.learning.begun"
@@ -26405,9 +26418,6 @@ msgstr "Standing"
 msgid "ui.info.street_preacher"
 msgstr "Street preacher"
 
-msgid "ui.king.title"
-msgstr "The king"
-
 msgid "ui.launch.no_data"
 msgstr "The game cannot start: its data is missing or damaged.\n\n{why}\n\nInstalling it again may help."
 
@@ -26769,33 +26779,6 @@ msgid_plural "ui.map.days"
 msgstr[0] "{n} day"
 msgstr[1] "{n} days"
 
-msgid "ui.map.king.cancel"
-msgstr "Cancel"
-
-msgid "ui.map.king.confirm"
-msgstr "Confirm · {gold} gold"
-
-msgid "ui.map.king.follow"
-msgstr "Follow {who} · {gold} gold"
-
-msgid "ui.map.king.issue_orders"
-msgstr "Issue regiment orders…"
-
-msgid "ui.map.king.leave"
-msgstr "Leave regiment · {gold} gold"
-
-msgid "ui.map.king.observe"
-msgstr "Observe"
-
-msgid "ui.map.king.pause_to_choose"
-msgstr "Pause the clock to choose a destination."
-
-msgid "ui.map.king.safe_departure"
-msgstr "Safe departure · {gold} gold"
-
-msgid "ui.map.king.travel"
-msgstr "Travel… · {gold} gold"
-
 msgid "ui.map.legend"
 msgstr "Legend"
 
@@ -26862,6 +26845,9 @@ msgid_plural "ui.map.supply_line"
 msgstr[0] "{n} day · {units} supplies"
 msgstr[1] "{n} days · {units} supplies"
 
+msgid "ui.map.way_towns"
+msgstr "Fed on the way by {who}"
+
 msgid "ui.map.yield.church"
 msgstr "church {value_tenths} a month"
 
@@ -26879,6 +26865,9 @@ msgstr "uses up {units} {good} a month"
 
 msgid "ui.map.yield.gold"
 msgstr "{gold_signed} gold a month"
+
+msgid "ui.map.yield.lean"
+msgstr "in a lean year at least {share}% of a common harvest"
 
 msgid "ui.map.yield.line"
 msgstr "{name} — {items}"
@@ -27920,6 +27909,9 @@ msgstr "The town whose wagons follow the march — or click a lit town on the ma
 
 msgid "ui.scene.panels.march_confirm_panel.body.title.text"
 msgstr "March to Hallow Ford"
+
+msgid "ui.scene.panels.march_confirm_panel.body.waytowns.text"
+msgstr "Fed on the way by Walborough, Castleton and Redckingin"
 
 msgid "ui.scene.panels.military_panel.head.close.tooltip_text"
 msgstr "Close"

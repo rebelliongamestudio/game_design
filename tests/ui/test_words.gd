@@ -446,7 +446,7 @@ func test_the_english_table_holds_exactly_the_keys_the_code_names() -> void:
 ## Every code a computed key is built from has its words.
 func test_every_code_word_is_in_the_table() -> void:
 	var want: Array = []
-	for o: String in [ArmySystem.ORDER_MARCH, ArmySystem.ORDER_GARRISON, ArmySystem.ORDER_STANDBY, "camp", "camped"]:
+	for o: String in [ArmySystem.ORDER_MARCH, ArmySystem.ORDER_GARRISON, ArmySystem.ORDER_STANDBY, "afield", "camped"] + WarFolio.CAMP_WORDS.values():
 		want.append("army.order." + o)
 	for pool: String in EventSystem.POOLS:
 		if pool != "treasury":  # its line is ui.talk.costs
@@ -512,8 +512,6 @@ func test_every_code_word_is_in_the_table() -> void:
 		want.append("battle.warrant_status." + status)
 	for status: String in ["proposed", "accepted", "rejected", "fulfilling", "fulfilled", "failed", "unconfirmed"]:
 		want.append("prisoner.status." + status)
-	for travel: String in ["stationary", "travelling", "rendezvous", "following", "safe_departure"]:
-		want.append("card.king.travel." + travel)
 	for tier: String in LookTables.all().graphics_quality:
 		want.append("ui.settings.quality." + tier)
 	for way: String in GameSettings.DAYLIGHTS:

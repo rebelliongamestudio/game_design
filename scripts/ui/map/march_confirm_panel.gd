@@ -3,7 +3,7 @@ extends PanelContainer
 ## The march's confirm, authored in scenes/panels/march_confirm_panel.tscn: where
 ## the march goes, a row for each carried load (data/army/army_carry_loads.csv)
 ## with its arrival day, its supplies and the days they last — "runs N days short"
-## when the stores would not cover the march — the current load pressed, then
+## when neither the stores nor the towns on the way (%WayTowns) would feed the march — the current load pressed, then
 ## Confirm, Besiege (for a march that ends at an enemy town),
 ## Add waypoint, Cancel. It does not close on a click away: the map stays
 ## live so the route can be bent under it. A march drawn for several
@@ -41,6 +41,7 @@ signal supply_chosen(town: String)
 @onready var _cancel: Button = %Cancel
 @onready var _regiments: VBoxContainer = %Regiments
 @onready var _reg_proto: Control = %RegimentProto
+@onready var _way_towns: Label = %WayTowns
 @onready var _supply_row: Control = %SupplyRow
 @onready var _supply_town: OptionButton = %SupplyTown
 @onready var _supply_figures: Label = %SupplyFigures
@@ -161,7 +162,7 @@ func show_group(rows: Array) -> void:
 
 
 ## The supply towns: [{town ("" no new point), label, why}] — a `why` greys
-## the town with its reason — `chosen` selected, `figures` under it; [] hides it.
+## the town with its reason — `chosen` selected, `figures` under it (or why no town will do); [] hides it.
 func show_supply(options: Array, chosen: String, figures: String) -> void:
 	_supply_town.clear()
 	_towns = []
@@ -343,7 +344,19 @@ func __keep_in_room() -> void:
 		global_position = global_position.clamp(__room.position, (__room.end - size).max(__room.position))
 
 
+## The towns that feed the march on its way under the load pressed, of `rows`; no line when none does.
+func __say_way_towns(rows: Array[MarchLoad]) -> void:
+	var towns: Array = []
+	for carried in rows:
+		if carried.days == _carry:
+			towns = carried.fed_by.map(func(town: String) -> Dictionary: return Msg.make("words.town", {"town": town}))
+	_way_towns.visible = not towns.is_empty()
+	if _way_towns.visible:
+		_way_towns.text = Words.say(session.kernel.data, session.kernel.state, "ui.map.way_towns", {"who": Msg.short_list(towns)})
+
+
 func _fill(rows: Array[MarchLoad]) -> void:
+	__say_way_towns(rows)
 	for row: Node in _rows.get_children():
 		if row != _proto:
 			_rows.remove_child(row)
@@ -362,6 +375,7 @@ func _fill(rows: Array[MarchLoad]) -> void:
 		pick_btn.toggled.connect(func(on: bool) -> void:
 			if on and _carry != days:
 				_carry = days
+				__say_way_towns(rows)
 				carry_changed.emit(days))
 		(row.get_node("Arrive") as Label).text = Words.say(session.kernel.data, session.kernel.state, "ui.map.days", {"n": carried.arrive})
 		# the load's days are its button; its supplies last them (MarchLoad.lasts)

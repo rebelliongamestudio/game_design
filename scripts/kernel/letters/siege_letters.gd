@@ -1,8 +1,8 @@
 class_name SiegeLetters
 extends RefCounted
 ## The commander's letters from the king's own siege (SiegeSystem's siege_ours_* events): one the day
-## something happens before the town, and one every siege_report_days while nothing does. A king who
-## is there reads it at once; to any other it rides, and tells what stood the day it set out. It says
+## something happens before the town, and one every siege_report_days while nothing does. It rides to the
+## king by courier, and tells what stood the day it set out. It says
 ## what a man sees from the camp, never what the town still has to eat or thinks of its chances.
 
 ## A letter's kind (Missive.kind); its subject is the town.
@@ -61,14 +61,9 @@ static func __due(repo: DataRepository, state: GameState, town: String) -> bool:
 
 static func __send(repo: DataRepository, state: GameState, town: String, events: Array) -> void:
 	var at := MapManors.town_point_m(repo, town)
-	var rec := Siege.at_town(state, town)
-	var units: Array = rec.units if rec != null else []
 	var letter := Missive.new(KIND, "credible", state.absolute_day(), MapTargets.on_map(repo, MapTarget.burg(town)),
 		__title(events, town), __facts(repo, state, town, events))
-	if KingSystem.attends_event(repo, state, {"att": units, "place_x_m": at.x, "place_y_m": at.y}):
-		MissiveLog.add(repo, state, letter)
-	else:
-		CourierSystem.dispatch_letter(repo, state, letter, at)
+	CourierSystem.dispatch_letter(repo, state, letter, at)
 
 
 static func __title(events: Array, town: String) -> Dictionary:

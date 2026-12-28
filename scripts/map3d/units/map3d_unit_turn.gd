@@ -16,7 +16,9 @@ const POSES_PER_S := 30.0  ## a step's pose is solved at most this often a secon
 
 const SOLVED_MAX := 2048  ## cached solves; past it the cache starts again
 
-static var solved: Dictionary[Array, Map3DPivotPose] = {}  ## [arm, clip, turn_udeg, phase] -> the provider's solve
+## [arm, clip, turn_udeg, phase] -> the provider's solve; with the clip of its step for a fifth, `step_figure`'s of a
+## figure that carries it
+static var solved: Dictionary[Array, Map3DPivotPose] = {}
 static var spent: Array = [-1, 0]  ## [process frame, battle solves made in it] (step_figure's budget)
 
 
@@ -144,6 +146,8 @@ static func grid_udeg(degs: int, step: int) -> int:
 ## stood in over `map3d_battle_pivot_blend_s` (the pivot starts from MARCH's hold, not its guard).
 ## The turn over, it marches off from the MARCH phase the pivot ends on, or takes its guard again
 ## (`_release`).
+## A figure whose step in a battle is not its MARCH turns with the body above its legs as that step
+## holds it (the provider's `carry`): the spearman's spear stays levelled through the turn.
 ## A duellist is its driver's; men who give way to horse (`Battle.hurried`) turn plainly.
 static func step_figure(repo: DataRepository, piece: Map3DPiece, child: Map3DPiece) -> void:
 	var fig := child.figure
@@ -166,6 +170,11 @@ static func step_figure(repo: DataRepository, piece: Map3DPiece, child: Map3DPie
 	var steps := repo.bal("map3d_battle_pivot_steps")
 	var key := [piece.build.model, clip, grid_udeg(degs, int(repo.bal("map3d_battle_pivot_step_deg"))),
 		roundf(float(turn[2]) * steps) / steps]
+	var step := ""  # the clip it carries through the turn
+	if child.build.step_clip_s > 0.0 and rule.carry.is_valid():
+		step = Map3DAnimator.clip_named(anim, Map3DAnimator.row_of(Map3DTables.all().animation, Map3DSituations.FIGURE_STEPPING,
+			piece.build.model).action)
+		key.append(step)
 	if fig.posed == key and anim.current_animation.is_empty() and fig.ease.is_empty():
 		return  # still on that phase step, its player not started since: nothing to set
 	if not solved.has(key):
@@ -178,8 +187,12 @@ static func step_figure(repo: DataRepository, piece: Map3DPiece, child: Map3DPie
 	if fig.pivot.is_empty():  # the pose it stands in, eased out of (the solve seeks this figure's player)
 		fig.ease = [clock, range(skeleton.get_bone_count()).map(skeleton.get_bone_pose)]
 		fig.pivot = name
-	if not _solve(key, _provider(piece, rule), anim, skeleton, name).ok:
+	var known := solved.has(key)
+	var made := _solve(key, _provider(piece, rule), anim, skeleton, name)
+	if not made.ok:
 		return
+	if not known and step != "":
+		made.pose = rule.carry.call(anim, skeleton, made.pose, step, rule.phase * anim.get_animation(step).length)
 	fig.posed = key
 	Provider.seek(anim, skeleton, name, float(key[3]) * anim.get_animation(name).length)
 	Provider.set_pose(skeleton, solved[key].pose)

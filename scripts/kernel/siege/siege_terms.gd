@@ -199,8 +199,8 @@ static func __told(state: GameState, id: String, kind: String, lead: String) -> 
 		"garrison": offer.garrison, "days": maxi(offer.falls_on - state.absolute_day(), 0), "reason": offer.reason}
 
 
-## The gates of record `id`'s town open as agreed: the gold is paid, a garrison that gives itself up is
-## the besieger's, and a king who was in the town rides out. Refused, with nothing moved, when nobody is
+## The gates of record `id`'s town open as agreed: the gold is paid, and a garrison that gives itself up is
+## the besieger's. Refused, with nothing moved, when nobody is
 ## there to take it.
 static func open_gates(repo: DataRepository, state: GameState, id: String) -> Answer:
 	var rec: Siege = state.sieges[id]
@@ -212,8 +212,6 @@ static func open_gates(repo: DataRepository, state: GameState, id: String) -> An
 	if offer.gold > 0:   # only the crown pays: a host offers none
 		WorldLedger.apply(repo, state, "metrics.treasury", -float(offer.gold),
 			Msg.make("world.reason.siege_terms", {"town": rec.town}), "siege_terms", true)
-	if player_answers(repo, rec):
-		KingSystem.leave_town(repo, state, rec.town)
 	return Answer.new()
 
 

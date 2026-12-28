@@ -68,7 +68,7 @@ func test_it_waits_behind_no_other_scene() -> void:
 
 
 func test_nothing_is_ordered_and_nothing_follows_after_it() -> void:
-	var order := ActionRequest.make("KING_FOLLOW", {})
+	var order := ActionRequest.make("ARMY_GARRISON", {})
 	assert_ne(Msg.key_of(engine.actions.validate(order, s)), "order.refused.crown_lost")
 	__out_of_patience()
 	__day()

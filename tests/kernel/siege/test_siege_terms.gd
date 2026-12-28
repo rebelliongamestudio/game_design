@@ -210,8 +210,8 @@ func test_an_old_save_has_nothing_offered() -> void:
 
 func test_a_courier_carries_the_terms() -> void:
 	_before_walls()
+	siege.rides = true
 	_feed(400)
-	repo.balance["king_command_radius_m"] = 1.0
 	assert_eq(siege.give(_request({"gold": 10})), Msg.ok())
 	assert_null(siege.record().terms, "not before he arrives")
 	var riding := []
@@ -247,7 +247,6 @@ func _king_besieged() -> void:
 	SiegeOpening.ensure_for(repo, state, main)
 	_break_the_wall()
 	Play.storm_rest(repo, 0)
-	King.edit_of(state).stand(Play.town_m(repo, town) + Vector2i(300000, 0))
 
 
 func _own_town() -> String:
@@ -259,10 +258,6 @@ func _own_town() -> String:
 				and TownWalls.is_fortified(repo, state, code):
 			return code
 	return ""
-
-
-func _king_inside() -> void:
-	King.edit_of(state).stand(Play.town_m(repo, town))
 
 
 func _of(events: Array, kind: String) -> Array:
@@ -278,33 +273,27 @@ func test_a_law_that_forbids_yielding_leaves_the_answer_to_the_player() -> void:
 	assert_eq(SiegeTerms.question(repo, state)["choices"], [SiegeTerms.ACCEPT, SiegeTerms.REFUSE])
 
 
-## A host offers terms before its storm, and they are the player's to answer wherever the king is: he
-## leaves a town that opens its gates only if he is in it.
+## A host offers terms before its storm, and they are the player's to answer.
 func test_a_hosts_terms_are_put_to_the_player_before_its_storm() -> void:
-	for inside: bool in [true, false]:
-		for choice: String in [SiegeTerms.ACCEPT, SiegeTerms.REFUSE]:
-			_king_besieged()
-			if inside:
-				_king_inside()
-			HostSieges.settle_day(repo, state)
-			assert_true(state.sieges[_id()].terms.waits(), "nobody answers for him")
-			assert_false(state.sieges[_id()].assault_due, "and no storm goes in meanwhile")
-			var pending := SiegeTerms.question(repo, state)
-			assert_eq(pending["kind"], SiegeTerms.KIND)
-			var view := BattlePresentation.decision(repo, state, pending) as DecisionView.Event
-			assert_eq(view.options.map(func(o: DecisionView.Option) -> String: return o.id), [SiegeTerms.ACCEPT, SiegeTerms.REFUSE])
-			assert_true(SiegeTerms.choose(repo, state, pending, choice).is_ok())
-			assert_true(SiegeTerms.question(repo, state).is_empty(), "once")
-			var was := state.king_state.travel_state
-			var events := HostSieges.settle_day(repo, state)
-			if choice == SiegeTerms.ACCEPT:
-				assert_eq(_of(events, "siege_fallen").size(), 1)
-				assert_eq(_of(events, "siege_fallen")[0]["terms"], "armed")
-				assert_true(_of(SiegeSystem.news(events), "siege_terms_agreed").is_empty(), "the fall tells it")
-				assert_eq(state.king_state.travel_state, King.SAFE_DEPARTURE if inside else was)
-			else:
-				assert_true(_of(events, "siege_fallen").is_empty())
-				assert_true(state.sieges[_id()].assault_due, "it storms")
+	for choice: String in [SiegeTerms.ACCEPT, SiegeTerms.REFUSE]:
+		_king_besieged()
+		HostSieges.settle_day(repo, state)
+		assert_true(state.sieges[_id()].terms.waits(), "nobody answers for him")
+		assert_false(state.sieges[_id()].assault_due, "and no storm goes in meanwhile")
+		var pending := SiegeTerms.question(repo, state)
+		assert_eq(pending["kind"], SiegeTerms.KIND)
+		var view := BattlePresentation.decision(repo, state, pending) as DecisionView.Event
+		assert_eq(view.options.map(func(o: DecisionView.Option) -> String: return o.id), [SiegeTerms.ACCEPT, SiegeTerms.REFUSE])
+		assert_true(SiegeTerms.choose(repo, state, pending, choice).is_ok())
+		assert_true(SiegeTerms.question(repo, state).is_empty(), "once")
+		var events := HostSieges.settle_day(repo, state)
+		if choice == SiegeTerms.ACCEPT:
+			assert_eq(_of(events, "siege_fallen").size(), 1)
+			assert_eq(_of(events, "siege_fallen")[0]["terms"], "armed")
+			assert_true(_of(SiegeSystem.news(events), "siege_terms_agreed").is_empty(), "the fall tells it")
+		else:
+			assert_true(_of(events, "siege_fallen").is_empty())
+			assert_true(state.sieges[_id()].assault_due, "it storms")
 
 
 func test_the_day_waits_for_the_players_answer() -> void:
@@ -339,7 +328,6 @@ func _camped_by() -> String:
 func test_who_stood_by_the_town_when_it_agreed_is_no_help_that_came() -> void:
 	for disengaging: int in [0, 2]:
 		_king_besieged()
-		_king_inside()
 		var by := _camped_by()
 		Regiment.edit_of(state, by).tie.disengaging = disengaging
 		HostSieges.settle_day(repo, state)
@@ -354,7 +342,6 @@ func test_who_stood_by_the_town_when_it_agreed_is_no_help_that_came() -> void:
 
 func test_an_agreement_of_the_kings_that_falls_through_stops_the_clock() -> void:
 	_king_besieged()
-	_king_inside()
 	Siege.edit_of(state, _id()).put_terms(_offer("armed", 10), state.absolute_day(), false)
 	Siege.edit_of(state, _id()).write_terms().agree(state.absolute_day(), SiegeTerms.there(repo, state, state.sieges[_id()]))
 	assert_true(SiegeTerms.question(repo, state).is_empty(), "it stands")

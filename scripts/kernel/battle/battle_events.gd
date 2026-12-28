@@ -449,7 +449,6 @@ static func _apply_special(repo: DataRepository, state: GameState, battle: Battl
 			food.destroyed = taken if row.effect == "destroy" else 0
 			effects.append(food)
 		"escort", "wait":
-			CampSystem.request_departure(state, unit, state.absolute_day() + row.duration_days, true)
 			var march_after := state.absolute_day() + row.duration_days + 1
 			Regiment.edit_of(state, unit).event_march_after = march_after
 			var waits := BattleEvent.Deed.new(unit, reason)
@@ -465,14 +464,14 @@ static func _consume_reinforcement(battle: Battle, unit: String) -> void:
 ## Called only at local observation or physical report arrival. Payload stays frozen.
 static func receive_report(state: GameState, payload: KingReport) -> void:
 	var key := "%d:%d" % [payload.battle_id, payload.day]
-	for prior in state.king_state.battle_reports:
+	for prior in state.battle_reports:
 		if prior.key == key:
 			return
 	var received := payload.clone() as KingReport
 	received.key = key
 	received.received_day = state.absolute_day()
 	received.keep("received_day")
-	King.edit_of(state).battle_reports.append(received)
+	state.battle_reports.append(received)
 	for token in payload.event_tokens:
 		if BattleEvent.find(state, token) != null:
 			BattleEvent.edit_of(state, token).received_day = state.absolute_day()

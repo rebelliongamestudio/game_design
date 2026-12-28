@@ -1,5 +1,6 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
+const Play := preload("res://tests/invasion_play.gd")
 ## ARMY_MARCH / ARMY_GARRISON send a courier.
 
 var repo: DataRepository
@@ -57,7 +58,7 @@ func test_the_order_rides_and_the_regiment_waits() -> void:
 	assert_eq(ArmyRoute.order_of(repo, s, code), ArmySystem.ORDER_MARCH, "delivered: now it marches")
 
 
-func test_king_in_command_range_delivers_army_order_without_a_courier_or_fee() -> void:
+func test_a_unit_in_a_battle_takes_its_order_without_a_courier_or_fee() -> void:
 	var s := SuiteData.summoned(repo, SuiteData.campaign(repo, 70))
 	var actions := ActionSystem.new(repo)
 	var r := _marcher()
@@ -69,8 +70,7 @@ func test_king_in_command_range_delivers_army_order_without_a_courier_or_fee() -
 	Regiment.edit_of(s, code).x_m = pos.x
 	Regiment.edit_of(s, code).y_m = pos.y
 	Regiment.edit_of(s, code).camp_town = ""
-	s.king_state.x_m = pos.x
-	s.king_state.y_m = pos.y
+	Play.in_battle(s, [code])
 	var dest := _land_near(s, r)
 	assert_ne(dest, Vector2.ZERO)
 	var dest_m := MapCoords.pack_to_metres(repo, dest)

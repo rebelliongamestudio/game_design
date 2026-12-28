@@ -62,11 +62,9 @@ func _put(e: Regiment, at: Vector2i) -> void:
 
 
 func _attack() -> void:
-	var at := Units.at_m(repo, s, code)
-	s.king_state.x_m = at.x   # the king beside it: no courier's ride
-	s.king_state.y_m = at.y
 	var out := engine.actions.execute(ActionRequest.make("ARMY_MARCH", {"regiment": code, "foe": foe}), s)
 	assert_true(out.ok, str(out.to_dict()))
+	CourierArrivals.deliver(repo, s, s.couriers.pop_back())
 	assert_eq(ArmyAttack.foe_of(s, code), foe, "the regiment is after him")
 
 
@@ -153,6 +151,7 @@ func test_any_other_order_ends_it() -> void:
 		_attack()
 		var params: Dictionary = (order["params"] as Dictionary).merged({"regiment": code})
 		assert_true(bool(engine.actions.execute(ActionRequest.make(String(order["action"]), params), s).ok))
+		CourierArrivals.deliver(repo, s, s.couriers.pop_back())
 		assert_eq(ArmyAttack.foe_of(s, code), "", String(order["action"]))
 
 

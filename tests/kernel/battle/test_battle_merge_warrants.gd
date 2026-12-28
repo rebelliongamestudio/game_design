@@ -32,8 +32,6 @@ func _fixture(flip: bool) -> Dictionary:
 	state.tick = 1
 	state.day = 7
 	state.metrics.treasury = 100
-	state.king_state.x_m = 100000000
-	state.king_state.y_m = 100000000
 	for b: Battle in state.battles:
 		BattleFormation.ensure(b)
 		BattleReport.enroll(state, b, String(b.att.units[0]), "att")
@@ -79,9 +77,6 @@ func test_retry_of_a_remapped_warrant_is_still_the_same_warrant() -> void:
 func test_presentation_reads_stored_ids_canonically() -> void:
 	var f := _fixture(true)
 	_warrant(f, "def")
-	var at := MapCoords.pack_to_metres(f.repo, Units.position_of(f.repo, f.state, Units.row(f.repo, f.p2, f.state)))
-	f.state.king_state.x_m = at.x
-	f.state.king_state.y_m = at.y
 	var quote := BattlePresentation.task_quote(f.repo, f.state, f.p2, "defend")
 	assert_eq(quote.reason, Msg.ok())
 	assert_true(ActionSystem.new(f.repo).execute(quote.request, f.state).ok)

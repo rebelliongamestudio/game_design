@@ -202,7 +202,7 @@ it began, which finds a field set from outside or without a `touch()`.
 
 **A battle is written down twice.** While it is fought it is a `Battle`; once over it is a
 `BattleRecord`, the truth, never changed after. What a realm is told is a filtered copy
-(`BattleReport.for_realm`), which a rider carries to the king. The screens read the reports he
+(`BattleReport.for_realm`), which the king has the day it is written. The screens read the reports he
 has (`BattlePresentation`), never the kernel's record.
 
 **A purse moves through `Purses` alone** (`purses.gd`): the crown's `treasury`, `strategic` and
@@ -270,7 +270,7 @@ fifth.
    (`phase_cursor`, `substep_index`, `battle_ids`, `battle_index`, `battle_step`,
    `pending_decision`, `consumed_tokens`) and its `journal`. A day that blocks
    on a decision is saved half-done and resumes exactly there, across a save. Phase
-   names and order are part of the save protocol (`protocol_version` 4; 3 is still
+   names and order are part of the save protocol (`protocol_version` 5; 3 and 4 are still
    read); `DayResolution.refusal` says why this build cannot go on with a saved day.
 3. **Receipts** (replay logs): an operation that spends or reserves saves its request
    (or the request's digest) and result under an id. A repeat returns the result; a
@@ -300,10 +300,10 @@ fifth.
 | `COURIERS` | couriers ride; a delivered order takes effect |
 | `AI_AND_SCOUT` | the enemy decides; houses defend their land |
 | `SIGHTING_AND_INTEL_REFRESH` | scouts look |
-| `FIXED_TACTICAL_SUBSTEPS` | `battle_substeps` times (default 10): columns march a slice, camps settle, new contacts are found (one may block for the player), every live battle steps once. Then `BattleSystem.finish_day` |
+| `FIXED_TACTICAL_SUBSTEPS` | `battle_substeps` times (default 10): columns march a slice, new contacts are found (one may block for the player), every live battle steps once, camps go up or come down by a part. Then `BattleSystem.finish_day` |
 | `SIEGES` | the king's questions about terms and mines (each may block), then every siege's day |
 | `RAIDS` | plunder, and the beat a foray leaves |
-| `CAMPS_AND_SIGHTING` | camps, and what the crown sees at the day's end |
+| `CAMPS_AND_SIGHTING` | the days of rest and of life in camp, and what the crown sees at the day's end |
 | `SUPPLY_AND_CONDUCT` | wagons, meals, hunger, conduct in camp, levies in training |
 | `DAILY_ECONOMY` | the realm's goods, foreign hosts in the land, the day's pay, the houses' men |
 | `REPORTS` | the day's letters |

@@ -166,7 +166,7 @@ func test_month_end_roundtrip_settles_once_with_same_report() -> void:
 	assert_eq(loaded.tick, 2)
 	assert_eq(loaded.day, 1)
 
-func test_camp_pack_deadline_survives_blocked_json_resume() -> void:
+func test_a_camp_comes_down_over_a_blocked_day_and_its_save() -> void:
 	var repo := SuiteData.flat_ground(SuiteData.repo())
 	var state: GameState = Scenario.contact(repo, 10)
 	var code := ""
@@ -177,13 +177,12 @@ func test_camp_pack_deadline_survives_blocked_json_resume() -> void:
 	assert_ne(code, "", "fixture leaves a regiment outside the encounter")
 	var entry := Regiment.edit_of(state, code)
 	var origin := Vector2i(int(entry.x_m), int(entry.y_m))
-	entry.camp_state = _camp({"phase": CampSystem.CAMPED, "idle_days": 2,
-		"build_progress": 1000, "pack_start_day": -1, "move_not_before_day": -1,
+	entry.camp_state = _camp({"phase": CampSystem.PACKING,
+		"build_progress": 1000,
 		"last_updated_day": -1, "site": {"x_m": origin.x, "y_m": origin.y}})
-	ArmyRoute.set_march_m(repo, state, code, origin + Vector2i(3000, 0), [], true)
+	ArmyRoute.set_march_m(repo, state, code, origin + Vector2i(3000, 0))
 	entry = state.regiments[code]
-	var start_day := int(entry.camp_state.pack_start_day)
-	var move_day := int(entry.camp_state.move_not_before_day)
+	assert_true(CampSystem.is_packing(entry))
 	var engine := TickEngine.new(repo)
 	assert_eq(engine.resolve_day(state).status, "blocked")
 	var before_retry := SaveLoad.state_hash(state)
@@ -192,8 +191,9 @@ func test_camp_pack_deadline_survives_blocked_json_resume() -> void:
 	var restored: GameState = Scenario.roundtrip(state)
 	restored.day_resolution.acknowledge(String(restored.day_resolution.pending_decision["token"]), "continue")
 	assert_eq(TickEngine.new(repo).resolve_day(restored).status, "complete")
-	assert_eq(int(restored.regiments[code].camp_state.pack_start_day), start_day)
-	assert_eq(int(restored.regiments[code].camp_state.move_not_before_day), move_day)
+	assert_eq(TickEngine.new(repo).resolve_day(state).status, "blocked")
+	assert_eq(restored.regiments[code].camp_state.phase, CampSystem.NONE)
+	assert_ne(restored.regiments[code].at(), origin, "and it has set out")
 
 
 ## The day's journal keeps where the day began (not a UI note in the

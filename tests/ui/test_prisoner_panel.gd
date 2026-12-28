@@ -221,7 +221,6 @@ func test_host_bars_and_summary_use_only_received_remote_readings() -> void:
 	session.use_data(SuiteData.no_clearance(SuiteData.open_country(SuiteData.repo())))
 	session.run(&"adopt_state", [preload("res://tests/fixtures/battle_scenario.gd").contact(session.kernel.data, 10)])
 	session.fixture(func(st: GameState) -> void: BattleContacts.detect_contacts(session.kernel.data, st))
-	session.fixture(func(s: GameState) -> void: s.king_state = King.from_dict({"x_m": 10000000, "y_m": 10000000}))
 	var code := String(session.kernel.state.battles[0].def.units[0])
 	session.fixture(func(st: GameState) -> void:
 		var record := BattleRecord.new()
@@ -241,7 +240,7 @@ func test_host_bars_and_summary_use_only_received_remote_readings() -> void:
 	assert_string_contains(panel.get_node("Scroll/Body/Summary").text.to_lower(), "unknown")
 	var unknown: Array = panel.regiments_chart().rows.filter(func(row: BarChart.Row) -> bool: return row.text.to_lower().contains("unknown"))
 	assert_eq(unknown.size(), 1)
-	session.fixture(func(s: GameState) -> void: s.king_state.battle_reports = [KingReport.from_dict({"unit_readings": {code: {"fit": 321, "wounded": 12, "morale": 70, "supplies": 89, "day": 8}}})])
+	session.fixture(func(s: GameState) -> void: s.battle_reports = [KingReport.from_dict({"unit_readings": {code: {"fit": 321, "wounded": 12, "morale": 70, "supplies": 89, "day": 8}}})])
 	panel.refresh()
 	var arms := _shown(panel.arms_chart())
 	var regs := _shown(panel.regiments_chart())

@@ -177,7 +177,7 @@ Each is playable alone and is its own pull request or more.
 
 After batch 1 the question is whether the player wants to see a second duel. If not, rework it before batch 2.
 
-**How we know each works**: rules tested headless (who may ride, odds, fates, story characters, refusal, a king far away, save and load mid-choice, merge); the opening invasion still lands its towns and beats on time with no orders given; a captured film of each show on the real map.
+**How we know each works**: rules tested headless (who may ride, odds, fates, story characters, refusal, save and load mid-choice, merge); the opening invasion still lands its towns and beats on time with no orders given; a captured film of each show on the real map.
 
 ## 10. Left to the builder
 

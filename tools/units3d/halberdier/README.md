@@ -63,4 +63,5 @@ Installed as the spearman is (`tools/units3d/spearman/README.md`, "The game file
 - **The realm's mask** the export writes is the spearman's, byte for byte, so it is not shipped twice: `unit_realm_tint_halberdier.tres` lays his own atlas under the spearman's mask.
 - **The pivot pair** is solved on his own file with the spearman's values (`pivot_mapping.py --arm halberdier`): the body and `MARCH` are the same, the socket's keys are not. Plan `halberdier_pivot_plan.json`, fixture `tests/fixtures/halberdier_pivot_mapping.json`. An export writes the file without the pair.
 - **His `army_art.csv` row** is the spearman's but for `size` and `reach`.
+- **His clips are played as the spearman's**, by rows of his own in `map3d_animation.csv`: levelled in a fight, where he guards with `STANDBY` and steps with `WALK`; upright on the road, with `MARCH`.
 - **Borrowed from the infantry**, as the spearman's are: the card's painting, the war room's piece, the icon and the map's glyph.

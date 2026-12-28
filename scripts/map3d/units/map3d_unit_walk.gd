@@ -22,6 +22,9 @@ var _owed: Array[String] = []  ## the pieces whose new day is still to be reckon
 func shown_positions() -> Dictionary: return _shown_xz
 func has_position(code: String) -> bool: return _shown_xz.has(code)
 func position_of(code: String, fallback := Vector2.ZERO) -> Vector2: return _shown_xz.get(code, fallback)
+## Where it will be at the `share` of the day it walks.
+func place_at(code: String, share: float) -> Vector2:
+	return _days[code].at(share) if _days.has(code) else position_of(code)
 ## Draw `code`'s piece at `xz` (a new piece, a ghost, a piece out of its battle).
 func put(code: String, xz: Vector2) -> void: _shown_xz[code] = xz
 func yaw_of(code: String) -> float: return float(_yaw.get(code, 0.0))
@@ -51,6 +54,13 @@ func next_owed() -> String:
 
 func owes(code: String) -> bool:
 	return _owed.has(code)
+
+
+## `code`'s day, if it is still owed, is the next to be reckoned.
+func hurry(code: String) -> void:
+	if owes(code):
+		_owed.erase(code)
+		_owed.push_front(code)
 
 
 ## Forget where every piece stood (a review tool lays them afresh).

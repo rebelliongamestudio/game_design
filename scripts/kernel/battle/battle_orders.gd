@@ -277,16 +277,11 @@ static func surrender(repo: DataRepository, state: GameState, battle: Battle, si
 		var custody := PrisonerSystem.holder_defeated(repo, candidate, code, controllers, "surrender_custody:" + id + ":" + code)
 		if not custody.is_ok():
 			return Surrendered.refused(custody.error)
-	var king_departure: BattleOrder.Departure = null
-	if KingSystem.present(repo, candidate, battle.id) and side == Battle.side_of(battle, String(codes[0])) \
-			and ArmySystem.realm_of(repo, String(codes[0]), state) == repo.resolve_realm("player_realm"):
-		var left := KingSystem.safe_departure(repo, candidate, battle.id)
-		king_departure = BattleOrder.Departure.new(left.error)
 	# Of what the work wrote on the battle only the book's personnel entries and family losses
 	# are taken, below. The capture moves the opinion of the captives' houses (FamilyLosses).
 	candidate.battles.assign(state.battles)
 	tx.commit(["military_cohorts", "military_rosters", "military_events", "prisoner_batches",
-		"prisoner_events", "king_state", "characters"])
+		"prisoner_events", "characters"])
 	battle = Battle.edit_of(state, battle.id)   # the commit may have moved the record
 	var taken: Array[MenMove.OfCohort] = moves.filter(func(move: MenMove.OfCohort) -> bool: return not StoryPeople.moves_needed(repo, state, move))
 	battle.book.personnel_entries.clear()
@@ -311,7 +306,6 @@ static func surrender(repo: DataRepository, state: GameState, battle: Battle, si
 	handoff.units = given_up
 	handoff.personnel = taken
 	handoff.batch_ids = moved.batch_ids
-	handoff.king_departure = king_departure
 	handoff.reason = reason
 	return Surrendered.new(handoff)
 

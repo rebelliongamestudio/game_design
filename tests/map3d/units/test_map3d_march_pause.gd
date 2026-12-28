@@ -168,6 +168,30 @@ func test_a_battle_snapshot_stirs_only_the_pieces_it_is_about() -> void:
 	assert_false(units._resting.has(_code), "nor does it go on fighting when the battle is gone")
 
 
+## Who is drawn changes while the pieces still get their day: with one step a frame the cut has its turn, and
+## every piece its day after it.
+func test_the_cut_is_not_kept_waiting_by_the_days_in_hand() -> void:
+	var units := _near_a_regiment()._units as Map3DLayerUnits
+	units.step(0.1)
+	var share: FrameShare = autofree(FrameShare.new(session.kernel.data))
+	share.steps_a_frame = 1
+	session.kernel.data.balance["frame_share_ms"] = 6.0
+	units.ctx.share = share
+	session.run(&"advance_day")
+	session.clock.set_banked(0.0)
+	units.step(0.1)
+	for i in 3:
+		share.share_out()  # the cut the new day asks for, and the first days after it
+	assert_false(units._walk._owed.is_empty(), "days are still to come")
+	units._build.roster_was = []
+	for i in units._build.pieces.size() + 4:
+		units.step(0.1)
+		share.share_out()
+	session.kernel.data.balance["frame_share_ms"] = 0.0
+	assert_eq(units._build.roster_was, Map3DUnitBuild.roster_key(units.game))
+	assert_eq(units._walk.next_owed(), "")
+
+
 ## A standing piece that waits for the new day stands on: it is asked again only once it has it.
 func test_a_piece_at_rest_rests_until_its_day_comes() -> void:
 	var units := _near_a_regiment()._units as Map3DLayerUnits

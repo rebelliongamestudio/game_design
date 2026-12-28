@@ -46,8 +46,6 @@ static func label(repo: DataRepository, target: MapTarget, state: GameState = nu
 static func realm_in(repo: DataRepository, target: MapTarget, state: GameState) -> String:
 	var realm := ""
 	match target.kind:
-		MapTarget.Kind.KING:
-			return repo.resolve_realm("player_realm")
 		MapTarget.Kind.REGIMENT, MapTarget.Kind.STACK:
 			realm = Units.realm_of(repo, target.code, state)
 		MapTarget.Kind.BURG, MapTarget.Kind.PROVINCE, MapTarget.Kind.MANOR, MapTarget.Kind.LANDMARK:

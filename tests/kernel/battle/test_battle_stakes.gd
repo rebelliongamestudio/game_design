@@ -56,9 +56,6 @@ func test_a_field_lost_under_the_banner_is_told_with_what_it_cost() -> void:
 	var s: GameState = f.state
 	var battle: Battle = f.battle
 	var realm := String(f.repo.resolve_realm("player_realm"))
-	var at := Units.at_m(f.repo, s, String(battle.def.units[0]))
-	s.king_state.x_m = at.x
-	s.king_state.y_m = at.y
 	for kind: String in ["duel", "rite"]:
 		var asked := BattleParley.offer(f.repo, s, battle.id)
 		assert_eq(asked.decision.get("step", ""), kind)

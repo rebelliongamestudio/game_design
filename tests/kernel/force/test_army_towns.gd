@@ -252,7 +252,7 @@ func test_a_halt_in_the_open_is_a_field_camp() -> void:
 	for row in rows:
 		if Words.text(repo, s, (row as Dictionary).get("label", "")) == "Order":
 			order = (row as Dictionary).get("text", "")
-	assert_eq(order, WarFolio.order_word("camp"), "the folio says it is encamped")
+	assert_eq(order, WarFolio.order_word("afield"), "the folio says it stands in the field")
 	# the morale mark: no garrison bonus in a field camp
 	var reg := Units.row(repo, code)
 	var use := ArmyStores.supply_use(repo, reg, s)

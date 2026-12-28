@@ -63,30 +63,6 @@ func test_the_day_stops_on_the_parley_once_lines_stand() -> void:
 	assert_ne(String(next.decision.get("kind", "")), "parley", "the next day does not stop on a parley")
 
 
-## Every question of a battle is the player's, wherever the king is: with him half the realm away and
-## with him beside the line, the same day asks the same, step by step.
-func test_the_player_is_asked_the_same_wherever_the_king_is() -> void:
-	var asked: Array = []
-	for near: bool in [false, true]:
-		var f := _field()
-		var s: GameState = f.state
-		var line := Units.at_m(f.repo, s, String(Play.land_regiments(f.repo, 400)[0]))
-		King.edit_of(s).stand(line if near else line + Vector2i(400000, 0))
-		var steps: Array = []
-		for i: int in DAYS:
-			var out: TickEngine.Day = f.engine.resolve_day(s)
-			while out.status == "blocked":
-				steps.append([s.absolute_day(), out.decision["kind"], out.decision.get("step", ""), out.decision["choices"]])
-				f.engine.resolve_decision(s, String(out.decision["token"]), String(out.decision["choices"][0]))
-				out = f.engine.resolve_day(s)
-			assert_eq(out.status, "complete")
-		asked.append(steps)
-	assert_eq(asked[0], asked[1])
-	var kinds: Array = asked[0].map(func(step: Array) -> String: return step[2] if step[2] != "" else step[1])
-	for kind: String in ["encounter", "rite", "tactics"]:
-		assert_has(kinds, kind)
-
-
 func test_an_unattended_run_answers_as_the_commander_and_the_day_tells_it() -> void:
 	var repo := SuiteData.with_standoff(SuiteData.loaded())
 	var s := Scenario.contact(repo, 10)

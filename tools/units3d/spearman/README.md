@@ -161,7 +161,8 @@ Which clips the game plays (`data/screens/map3d/map3d_animation.csv` names the c
 | `DEATH`, `DEATH_2` | the same | a fall |
 | `CHEER` | the same | at a duel's fate |
 | `PIVOT_LEFT`, `PIVOT_RIGHT` | made from `MARCH` (`tools/units3d/soldier_arp/README.md`, "Pivot clips") | turning on the spot |
-| `WALK`, `WALL_HIT`, `TURTLE`, `CROUCH_IN`, `BRACE`, `BRACE_L`, `BRACE_R`, `CROUCH_OUT`, `KNEEL` | the same | not yet: nothing on the map asks for them |
+| `WALK` | the same | his steps in a battle, at its own stride (`army_art.csv`, `step_stride_m`); where he turns on the spot there, the body above his legs is held as `WALK` holds it, so the spear stays level |
+| `WALL_HIT`, `TURTLE`, `CROUCH_IN`, `BRACE`, `BRACE_L`, `BRACE_R`, `CROUCH_OUT`, `KNEEL` | the same | not yet: nothing on the map asks for them |
 
 A clip answers an action whose name its own ends with (`Map3DAnimator.clip_named`), so a new clip must not end with the name of one the map plays unless it sorts after it: `WALL_HIT` sorts after `HIT`.
 

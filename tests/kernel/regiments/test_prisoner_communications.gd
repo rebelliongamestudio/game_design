@@ -6,12 +6,11 @@ func before_each() -> void:
 	repo.routes = {}
 	repo.rivers = {}
 	state.metrics.treasury = 100
-	state.king_state = King.from_dict({"x_m": 0, "y_m": 0})
-	repo.balance.king_command_radius_m = 1
 	state.battles.clear()  # the battle they were taken in is over
 	var cap := String(repo.kingdoms[buyer].capital_burg)
 	var at := MapCoords.metres_to_pack(repo, Vector2i(1000, 0))
 	repo.burgs[cap].at = at
+	repo.burgs[repo.kingdoms[seller].capital_burg].at = MapCoords.metres_to_pack(repo, Vector2i.ZERO)
 
 func _day() -> void:
 	CourierArrivals.ride_day(repo, state)
@@ -52,7 +51,6 @@ func test_production_offer_needs_return_delivery_before_consent() -> void:
 	assert_false(PrisonerProposal.find(state, "ransom52").consents.has(buyer))
 	assert_eq(_view().status, "proposed")
 	assert_false(_view().consents.has(buyer))
-	state.king_state.x_m = 5000
 	var preview := CourierArrivals.ride_ahead(repo, state, state.couriers[0])
 	assert_false(preview.points.is_empty())
 	_day()
@@ -103,7 +101,7 @@ func test_reciprocal_exchange_accepts_ten_for_ten_but_not_ten_for_nine() -> void
 	_day()
 	assert_eq(_view("unequal").status, "rejected")
 
-func test_remote_fulfillment_moves_money_once_and_receipt_follows_king() -> void:
+func test_remote_fulfillment_moves_money_once_and_its_receipt_rides_home() -> void:
 	_accepted(_proposal())
 	_move("holder", 1000)
 	var funds := int(state.metrics.treasury)
@@ -119,7 +117,6 @@ func test_remote_fulfillment_moves_money_once_and_receipt_follows_king() -> void
 	assert_eq(int(state.world[_treasury(buyer)]), 400)
 	assert_eq(_view().status, "fulfilling")
 	assert_null(_view().result, "Execution must not reveal an undelivered receipt")
-	state.king_state.x_m = 5000
 	_day()
 	assert_eq(_view().status, "fulfilled")
 	assert_eq(int(_view().result.released), 10)
@@ -259,6 +256,7 @@ func test_lawful_release_promise_accepts_and_is_enforced_at_fulfillment() -> voi
 	proposal.terms = {"no_fighting_until_day": state.absolute_day() + 30}
 	_accepted(proposal)
 	assert_true(_act("PRISONER_SETTLE", {"proposal_id": proposal.id}).ok)
+	_day()
 	assert_eq(int(state.military_cohorts.source.civilian_promises[0].count), 10)
 
 func test_return_leg_expiry_cannot_publish_response_or_receipt() -> void:
@@ -395,6 +393,8 @@ func test_an_older_saves_proposal_is_read_and_goes_on() -> void:
 func test_an_older_saves_settlement_is_read() -> void:
 	_accepted(_proposal())
 	assert_true(_act("PRISONER_SETTLE", {"proposal_id": "ransom52"}).ok)
+	_day()
+	_day()
 	var saved := state.to_dict()
 	var row: Dictionary = saved["prisoner_proposals"][0]
 	row.result.merge({"status": "fulfilled", "effects": [], "family_changes": [], "forgone_ransom": false})

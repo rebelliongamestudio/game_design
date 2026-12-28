@@ -17,7 +17,7 @@ static func snapshot(repo: DataRepository, state: GameState, realm: String) -> B
 	var pending := state.day_resolution.pending_decision if state.day_resolution != null else {}
 	if not pending.is_empty() and String(pending.get("selected", "")) == "":
 		out.decision = decision(repo, state, pending)
-	for report in state.king_state.battle_reports:
+	for report in state.battle_reports:
 		# the report's title and its facts' texts, each a message or a sentence
 		var line := BattleView.Line.new()
 		line.battle_id = report.battle_id
@@ -92,7 +92,7 @@ static func unit_phase(repo: DataRepository, state: GameState, battle: Battle, c
 static func detailed_reports(state: GameState, realm: String) -> Array[BattleView.Result]:
 	var reports: Dictionary[int, BattleView.Result] = {}
 	var batch_battles := {}
-	var received := state.king_state.battle_reports
+	var received := state.battle_reports
 	for report in received:
 		var detail := report.details
 		if detail != null:
@@ -415,10 +415,8 @@ static func task_view(repo: DataRepository, state: GameState, code: String) -> T
 		for task: String in repo.battle_behaviors:
 			out.tasks.append(TaskView.Pick.new(task, BattleOrderRule.word(repo, task)))
 		for enemy: String in battle.side("def" if side == "att" else "att").units:
-			# Remote battlefield membership names a target; only royal observation can filter its live condition.
-			if not KnownStrength.local_unit(repo, state, enemy) or (Units.can_fight(repo, state, enemy) \
-					and not Units.record(state, enemy).tie.captured):
-				out.targets.append(TaskView.Pick.new(enemy, Units.label_of(repo, enemy, state, enemy)))
+			# Who stands in the battle is known; what condition he is in is not, and is not told by leaving him out.
+			out.targets.append(TaskView.Pick.new(enemy, Units.label_of(repo, enemy, state, enemy)))
 		var given: UnitTasks = state.unit_tasks.get(code, UnitTasks.new())
 		var newest := -1
 		for id in given.orders:
@@ -467,7 +465,7 @@ static func task_quote(repo: DataRepository, state: GameState, code: String, tas
 	if action == "BATTLE_TASK":
 		params.merge({"task": task, "target_unit": target, "formation": formation})
 	quote.request = ActionRequest.make(action, params)
-	quote.reason = ActionSystem.new(repo).validate(ActionRequest.make(action, params), state, KnownStrength.local_unit(repo, state, target))
+	quote.reason = ActionSystem.new(repo).validate(ActionRequest.make(action, params), state, false)
 	quote.filing_gold = int(OrderCost.gold_of(repo, action))
 	quote.local = true
 	return quote
@@ -616,8 +614,7 @@ static func custody_observations(repo: DataRepository, state: GameState, realm: 
 		var holder := batch.holder_code
 		var holder_realm := ArmySystem.realm_of(repo, holder, state) if holder != "" else ""
 		var told_of := batch as BattleRecord.Custody
-		if holder_realm != realm and batch.origin_realm != realm and not (told_of != null and realm in told_of.previous_holder_realms) \
-				and not KnownStrength.local_unit(repo, state, holder):
+		if holder_realm != realm and batch.origin_realm != realm and not (told_of != null and realm in told_of.previous_holder_realms):
 			continue
 		var reading := KingReport.CustodyReading.new()
 		reading.id = batch.id
@@ -649,7 +646,7 @@ static func custody_observations(repo: DataRepository, state: GameState, realm: 
 
 static func prisoner_view(repo: DataRepository, state: GameState, realm: String) -> PrisonerView:
 	var known: Dictionary[String, KingReport.CustodyReading] = {}
-	for report in state.king_state.battle_reports:
+	for report in state.battle_reports:
 		for row in report.custody:
 			if not known.has(row.id) or row.observed_day > known[row.id].observed_day:
 				known[row.id] = row.clone() as KingReport.CustodyReading
@@ -665,7 +662,7 @@ static func prisoner_view(repo: DataRepository, state: GameState, realm: String)
 			row.named.assign(row.named.filter(func(person: BattleRecord.Named) -> bool: return not person.id in some.named_ids))
 	for row in custody_observations(repo, state, realm):
 		var observing := row.holder_code if row.holder_code != "" else row.captor_code
-		if not KnownStrength.local_unit(repo, state, observing): continue
+		if not KnownStrength.local_unit(state, observing): continue
 		row.current_verified = true
 		known[row.id] = row
 	# A holder gone from the roster, a militia sent home, is never near the king again: its town tells who has them now.

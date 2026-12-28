@@ -2,9 +2,8 @@ class_name Map3DPiece
 extends RefCounted
 ## A unit's piece on the 3D map: its build and one part for each file that keeps
 ## state on it. Each part is written only by its owner's functions; other files
-## read its fields or call its owner (docs/architecture/MAP3D.md). The king's
-## figure and a battle group's figure are pieces too. View-only: nothing reaches
-## the kernel.
+## read its fields or call its owner (docs/architecture/MAP3D.md). A battle
+## group's figure is a piece too. View-only: nothing reaches the kernel.
 
 ## What the piece is (Map3DPieceBuild): made once, only read after.
 var build: Map3DPieceBuild

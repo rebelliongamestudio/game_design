@@ -60,7 +60,7 @@ func test_the_men_are_divided_and_make_the_ladders() -> void:
 	var before := float(siege.state.metrics["treasury"])
 	assert_eq(siege.give(_storm()), Msg.make("order.refused.siege_no_way_in", {"town": town}), "no ladders, no breach")
 	assert_eq(siege.give(_plan({"ladders": 200})), Msg.ok())
-	assert_almost_eq(float(siege.state.metrics["treasury"]), before - OrderCost.gold_of(repo, "SIEGE_PLAN"), 0.01)
+	assert_almost_eq(float(siege.state.metrics["treasury"]), before - OrderCost.gold_of(repo, "SIEGE_PLAN") - CourierSystem.fee_gold(repo, CourierKind.ORDINARY), 0.01)
 	siege.day()
 	assert_eq(siege.record().ladders, 200, "a day's work a man")
 	repo.siege_tactics["walls"].ladder_man_days = 400
@@ -123,7 +123,8 @@ func test_a_storm_thrown_back_waits_for_another_order() -> void:
 
 func test_a_courier_carries_it_to_the_commander_there() -> void:
 	_set_out("town")
-	repo.balance["king_command_radius_m"] = 1.0
+	siege.rides = true
+	siege.state.couriers.clear()   # the letter that the siege is laid
 	var lead := SiegeOrders.commander(repo, siege.state, town)
 	var before := float(siege.state.metrics["treasury"])
 	assert_eq(siege.give(_plan({"blockade": 100})), Msg.ok())
@@ -144,8 +145,9 @@ func test_a_courier_carries_it_to_the_commander_there() -> void:
 ## The king sees that his order to storm is on its way and when it arrives, and cannot pay for it twice.
 func test_one_order_to_storm_rides_at_a_time() -> void:
 	_set_out("town")
-	repo.balance["king_command_radius_m"] = 1.0
-	repo.balance["courier_base_km_per_day"] = 20.0
+	siege.rides = true
+	siege.state.couriers.clear()   # the letter that the siege is laid
+	repo.balance["courier_base_km_per_day"] = 80.0
 	assert_eq(siege.give(_storm()), Msg.ok())
 	var days := CourierSystem.days_left(repo, siege.state, siege.state.couriers[0])
 	var rides := Msg.make("order.refused.siege_storm_rides", {"town": town, "days": days})

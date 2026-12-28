@@ -88,6 +88,40 @@ func test_a_quarter_turn_is_posed_by_the_provider_and_ends_on_its_saved_facing()
 		assert_true(child.figure.pivot.is_empty())
 
 
+## A figure that steps with a clip of its own keeps the body above its legs as that clip holds it: the
+## spearman's spear and the halberdier's halberd stay level through the turn, on the feet the provider solved.
+func test_a_spearman_and_a_halberdier_turn_with_the_shaft_levelled() -> void:
+	for arm: String in ["spearman", "halberdier"]:
+		var f := _figure(arm)
+		var child: Map3DPiece = f[1]
+		var anim: AnimationPlayer = f[2]
+		child.build.step_stride_m = 1.5356
+		child.build.step_clip_s = anim.get_animation("WALK").length
+		var skeleton := Map3DLocomotionPolicy.skeleton(anim)
+		var shaft := skeleton.find_bone("cc_weapon.r")
+		var rule := Map3DLocomotionPolicy.policy(arm)
+		var aim := func() -> Vector3: return skeleton.get_bone_global_pose(shaft).basis.y.normalized()
+		anim.play("WALK")
+		anim.seek(rule.phase * anim.get_animation("WALK").length, true)
+		var levelled: Vector3 = aim.call()
+		assert_lt(absf(levelled.y), 0.2, "%s: his step holds the shaft level (%.2f)" % [arm, levelled.y])
+		anim.play("STANDBY")
+		for phase: float in [0.25, 0.5, 0.75]:
+			await wait_process_frames(1)  # a new frame's budget
+			child.figure.at = Map3DBattleWalk.eased(Vector2.ZERO, 0.0, Vector2.ZERO, PI / 2, phase)
+			Map3DUnitTurn.step_figure(_repo, f[0], child)
+			f[0].battle.clock += 1.0  # past the ease out of his guard
+			Map3DUnitTurn.step_figure(_repo, f[0], child)
+			var key := [arm, "PIVOT_LEFT", -90000000, phase, "WALK"]
+			assert_true(Map3DUnitTurn.solved.has(key), "%s: kept apart from the road's solves" % arm)
+			assert_lt((aim.call() as Vector3).angle_to(levelled), deg_to_rad(1.0),
+				"%s: the shaft is held as in his step at %.2f of the turn" % [arm, phase])
+			var plain: Map3DPivotPose = rule.solve.call(anim, skeleton, "PIVOT_LEFT", -90000000, phase)
+			var kept: Dictionary = Map3DUnitTurn.solved[key].pose
+			for bone: String in ["root.x", "foot.l", "foot.r", "leg_stretch.l", "leg_stretch.r"]:
+				assert_eq(kept[bone], plain.pose[bone], "%s: %s is the turn's own" % [arm, bone])
+
+
 ## The turn over, a standing figure eases back into its guard and IS in it once the blend is done,
 ## not hung in the pivot's last pose.
 func test_a_standing_figure_is_back_in_its_guard_after_the_blend() -> void:

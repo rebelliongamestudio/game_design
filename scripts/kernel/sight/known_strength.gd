@@ -107,7 +107,7 @@ static func awaits_report(repo: DataRepository, state: GameState, code: String) 
 
 ## Whether the king has yet to hear how `code`'s last battle went.
 static func word_is_on_its_way(repo: DataRepository, state: GameState, code: String) -> bool:
-	if state == null or local_unit(repo, state, code): return false
+	if state == null or local_unit(state, code): return false
 	for battle: Battle in state.battles:
 		for side: String in Battle.SIDES:
 			if code in battle.side(side).units: return true
@@ -117,7 +117,7 @@ static func word_is_on_its_way(repo: DataRepository, state: GameState, code: Str
 			if row.code == code: involved = true
 		if not involved: continue
 		var received := false
-		for report in state.king_state.battle_reports:
+		for report in state.battle_reports:
 			if report.details != null and report.details.battle_id == record.battle_id: received = true
 		if not received: return true
 	return false
@@ -136,16 +136,13 @@ static func known_unit(repo: DataRepository, state: GameState, code: String) -> 
 		now.day = state.absolute_day()
 		return now
 	var known: KingReport.UnitReading = null
-	for report in state.king_state.battle_reports:
+	for report in state.battle_reports:
 		var reading: KingReport.UnitReading = report.unit_readings.get(code)
 		if reading != null and (known == null or reading.day > known.day):
 			known = reading.clone() as KingReport.UnitReading
 	return known
 
 
-## Whether `code` is seen as it stands, with no report to wait for: it is the crown's and in a battle,
-## or the king is by it.
-static func local_unit(repo: DataRepository, state: GameState, code: String) -> bool:
-	var unit := Units.record_or_start(repo, state, code)
-	return unit != null and (state.regiments.has(code) and Battle.of(state, code) != null
-		or MapCoords.within_m(KingSystem.position(state), unit.at(), int(repo.bal("king_command_radius_m"))))
+## Whether `code` is seen as it stands, with no report to wait for: it is the crown's and in a battle.
+static func local_unit(state: GameState, code: String) -> bool:
+	return CourierSystem.needs_none(state, code)

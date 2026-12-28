@@ -12,6 +12,7 @@ class Policy:
 	var error := ""  ## why it cannot be used, "" when it can
 	var phase := 0.0  ## the MARCH phase admitted to start, stop and hold
 	var solve := Callable()  ## its turn -> pose provider, bound to the arm's plan
+	var carry := Callable()  ## the provider's `carry`, bound to it too; none on a provider without one
 
 
 static func policy(arm: String) -> Policy:
@@ -44,6 +45,8 @@ static func _policy(gait: ArmGait) -> Policy:
 	var out := Policy.new()
 	out.phase = phase
 	out.solve = Callable(script, "solve").bind(gait.plan)
+	if (script as GDScript).get_script_method_list().any(func(m: Dictionary) -> bool: return m.name == "carry"):
+		out.carry = Callable(script, "carry").bind(gait.plan)
 	return out
 
 

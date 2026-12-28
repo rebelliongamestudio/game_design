@@ -1,5 +1,6 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
+const Play := preload("res://tests/invasion_play.gd")
 ## The march confirm's rows: one per carried load — the arrival day at its pace,
 ## the supplies a train of it holds, the days they last, and how many days short
 ## the column would fall.
@@ -67,13 +68,11 @@ func test_the_arrival_is_the_ride_and_the_march_at_the_loads_pace() -> void:
 	assert_gte((rows.back() as MarchLoad).march, rows[0].march, "the heaviest train is never the quicker")
 
 
-func test_local_command_march_rows_do_not_add_a_courier_day() -> void:
+func test_the_rows_of_a_unit_in_a_battle_add_no_courier_day() -> void:
 	var s := SuiteData.campaign(repo, 8)
 	var r := _marcher()
 	var code := r.regiment_code
-	var pos := MapCoords.pack_to_metres(repo, Units.position_of(repo, s, r))
-	s.king_state.x_m = pos.x
-	s.king_state.y_m = pos.y
+	Play.in_battle(s, [code])
 	var to := _far(s, r)
 	for row: MarchLoad in MarchLoad.of(repo, s, code, to, []):
 		assert_eq(row.arrive, MarchForecast.arrival_days(repo, s, code, to,

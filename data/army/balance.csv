@@ -1,9 +1,13 @@
 key,value,notes
-army_camp_idle_days,2,provisional: full idle field days before camp construction begins
-army_camp_build_days,2,provisional: completed field days to build camp
-army_camp_defence_permille,200,provisional: full camp defence over base defending power
-army_camp_pack_defence_permille,100,provisional: packing-stage defence over base power
-army_camp_supply_loss_reduction_permille,100,provisional: reduction to existing incoming transport loss while camped; never grants food
+army_camp_idle_days,7,"camps: the days a regiment rests in the field before it goes into camp by itself; a march, a battle, an order carried out or an enemy within battle_sight_km begins the count anew"
+army_camp_siege_idle_days,2,"camps: the same for a regiment of the crown's that besieges a town, whose garrison in sight does not count"
+army_camp_work_days,0.5,"camps: the share of a day in which a whole camp goes up, and in which it comes down"
+army_camp_max_slope,500,"camps: no camp on a cell of the march grid (army_march_grid_px) that rises more than this, per mille (500 = 27 degrees; army_max_slope closes a cell to a march at 1000)"
+army_camp_abandoned_days,60,"camps: the days a finished camp that nobody lives in stands before it falls down"
+army_camp_move_in_m,2200,"camps: whoever halts within this many metres of an abandoned camp lives in it (the clearance radius of the widest regiment, army_clearance.csv)"
+army_camp_training_days,10,"camps: the full days lived in a camp that teach its men one point of training, up to drill_training_most"
+army_camp_defence_permille,200,"camps: a whole camp's defence over base defending power; one that goes up or comes down gives the share of it that stands"
+army_camp_supply_loss_reduction_permille,100,"camps: what a whole camp takes off the loss of its supplies on the road, per mille; it grants no food"
 drill_gold_per_1000,250,"drill (LEVY_RAISE, ArmyTraining): gold for every 1,000 men who drill, the whole rounded up to 10"
 drill_training,5,drill: the training each regiment gains by one
 drill_training_most,30,"drill: it brings no regiment over this; a hired company comes with more of its own"
@@ -71,6 +75,9 @@ supply_warn_town_days,10,army supply: a supply town whose stores hold fewer days
 supply_next_town_days,30,"army supply: a town that is to take over from one that runs low can feed the regiments for this many days, with all that draw on it already"
 supply_recovered_days,3,"army supply: a regiment or a supply town is warned of again only after it held this many days more than the days it is warned at (army_supply_low_days, supply_warn_town_days)"
 army_letter_days,7,"the king's letters: a letter of gathered news of the army (its supplies, its deserters, its plunder) grows a line for each new piece of news for this many days, then the next one begins"
+way_feed_reach_km,15,"army supply: a column of the crown on the march in its own realm draws on the realm's towns that lie within this many km of where its day ends (TownsOnTheWay)"
+way_feed_room_days,3,"army supply: it asks for food only once its load lacks this many days of it, so that a town sends its carts every few days and not every day"
+way_feed_kept_days,30,"army supply: a town keeps back this many days of what the regiments that camp by it and the supply lines that draw on it eat, and gives those who pass only what it has beyond that"
 supply_told_days,90,the king's letters: an empty supply town whose regiments the realm feeds is told of again only after this many days
 ghost_keep_days,20,"the crown's sight: a ghost — where an enemy unit was last seen or reported, or where the border rumour put a host — is forgotten once older than this many days (kept at exactly this age). 20 keeps the rumour's ghost until the hosts have crossed and been seen"
 army_split_cap_men,600,"Legacy equipment-split reconstruction cap; new opening and paid entries use army_living_cap_men"
@@ -123,7 +130,6 @@ desert_mult_fine,1000,desertion: that share times this under the law's fine
 desert_mult_lenient,2000,desertion: times this under the lenient law
 desert_mult_hanging,400,desertion: times this under hanging
 desert_news_cumulative_permille,50,desertion: a second letter once a unit has lost this share of its strength to it
-camp_after_days,5,"a regiment settled in the hold stance, not marching and in no battle, for this many days in the field gets its camp model behind its line on the 3D map (ArmySystem.hold_day / camped; the count is capped here and reset by a march, a stance change or a battle); 0 never"
 army_clearance_on,1,"1 = no two land units stand nearer than the sum of their arms' radii (data/army/army_clearance.csv; MarchClearance, CampSlots.is_free); 0 turns the rule off (SuiteData.no_clearance)"
 army_clearance_touch_m,10,clearance: a column halted in front of a village or a unit counts as touching it within the two radii plus this many metres (BattleSystem._town_contact)
 army_spread_reach_m,17600,"a host column halted by a friendly unit within this many metres of its target takes the nearest free camp slot round the target (four pitches reach past the crown's outer camp ring, where a column facing an enemy camp halts) (ArmyMarch.march_day), so the whole host stands at the town instead of queueing down the road; a crown column halted short of a held town it was bound for camps by it within the same circle (ArmyGround.settle)"
@@ -133,9 +139,6 @@ recruitment_eligible_permille,250,"Initial recruitment eligibility share of each
 recruitment_port_reach_m,4400,"Fleet crew reinforcements require a stationary receiving fleet within this radius of its assembly port's adjacent-water berth"
 army_noble_start_permille,50,"Opening noble personnel share including each named commander; initial calibration for the military ledger"
 army_noble_cap_permille,100,"Maximum noble share of a recruited ordinary unit including its commander; casualty survivors are not deleted to enforce this cap"
-king_travel_km_per_day,30,physical royal travel pace in clear metres per day
-king_command_radius_m,1000,"whole metres from the king within which a unit outside a battle takes his orders with no courier; one in a battle needs none; never based on the open screen"
-king_battle_reach_m,5000,"whole metres from the battle's place or from a crown unit in it within which the king himself is at it (KingSystem.attends): he can leave it safely, and the letters of a siege reach him at once; never based on the open screen"
 army_initial_noble_permille,0,Initial units have a commander and no additional noble backbone
 army_run_speed_permille,1200,"a running substep's ground speed over the walk of the same substep, after every walk modifier (UnitGait.run_step_m)"
 army_run_supply_permille,1300,"runners eat this share of their base meal for the time they run; the increment is paid per running substep after today's base is reserved, the fraction carried in run_supply_rem (UnitGait.run_substep)"

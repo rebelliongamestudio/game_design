@@ -2,13 +2,13 @@
 
 In the open Blender, on the axemen's rigged source (`README.md` beside this file), with `__file__` set to this
 file's path: `exec()` this file, call `dress(folder)` with the folder `maps.py` wrote and `grip()` once, then
-`guard()` and `untwist(clip, side)` for both arms of every clip the game file holds and `strikes()`, then
+`guard()` and `untwist(clip, side)` for both arms of every clip the game file holds, `strikes()` and `cheer()`, then
 `kneeling(folder)` with the local motion folder, then a call a clip (`wall_hit()`, `wall_chop()`, `turtle()`, `kneel()`), then
 `gates(names)`, `arms(names)`, `wrung(names, side)` and `touches(name)`. Every clip is an action on the rig, 30
 frames a second, from frame 1, beside the ones the source has. Of what the source holds, `dress()` changes two
 images' files, `grip()` the axe hand's fingers and the axe's seat in the hand, in every clip alike, and `guard()`,
-`untwist()` and `strikes()` the arms of the clips they are called on: the wall's axe arm, the turn a capture left
-at the elbows, and the wrist a sword's cut left the axe hand.
+`untwist()`, `strikes()` and `cheer()` the arms of the clips they are called on: the wall's axe arm, the turn a
+capture left at the elbows, the wrist a sword's cut left the axe hand, and the arm a cheering man throws up.
 
 How a clip is put together:
 - **It starts where the game's clips stand.** The wall clips start and end on the first frame of `DEFEND`, the wall
@@ -19,6 +19,8 @@ How a clip is put together:
   the shield is the actor's, on the axeman's own wall, and the kneeling actor's stir is on the axeman's own kneel.
 - **A striking arm is one chain**, keyed joint by joint as the chest sees it (`_chain()`, `CHOP`): the trunk
   carries it, the shoulder leads, and the elbow and the wrist each follow the joint above.
+- **A lifted arm takes the shoulder girdle with it**, the elbow out at his right (`CHOP`, `CHEERS`): the game's skin
+  thins the sleeve as the upper arm turns against the girdle, to a point at 180 degrees.
 - **An arm that holds a pose is posed first** and the gear follows the hand (`pose_arm()`): the upper arm and the
   forearm each point where the pose says, the hand lies in line with the forearm, and the forearm is turned
   about its own length, counted from the neutral turn (the thumb up with the forearm forward). A hand that is only
@@ -283,23 +285,23 @@ def wall_hit(share=1.0, back=0.14, steady=0.35, faced=0.7):
 # The shoulder leads and each joint down the arm follows it: the elbow is still closing when the upper arm starts
 # down (frame 7 to 9) and opens only as the upper arm arrives; the wrist lets go last.
 # In the wall he stands side-on, the shield's shoulder to the foe, and is drawn further round as the axe goes up.
-# So at the top the arm's plane is turned across the chest, toward the foe, but no further than the sleeve bears
-# (24 degrees, the upper arm 32 above the level: further across or higher and the skin of the shoulder is drawn
-# out more than the game's own `ATTACK` draws it, and the sleeve comes to the helmet's brim). The fist stands
-# beside the head at its height and the axe lies back over the right shoulder, the wrist let go toward the
-# thumb. The forearm stays within its own turn.
+# At the top the elbow stands out at his right and the shoulder girdle is lifted with the arm, so the upper arm is
+# turned under 100 degrees against the girdle: the game's skin closes the sleeve to a point as that turn
+# nears 180. The upper arm is 20 degrees above the level, the forearm upright, the fist beside the head and the
+# axe laid back over the right shoulder, the wrist let go toward the thumb. The upper arm comes across, toward
+# the foe, only as it comes down.
 CHOP = {
     # the shoulder girdle: lifted with the raised arm, then brought forward (negative: back) with the blow
-    "shrug": ((1, 0), (2, 0), (6, 14), (8, 14), (10, 4), (11, 0), (30, 0)),
+    "shrug": ((1, 0), (2, 0), (6, 24), (8, 22), (10, 6), (11, 0), (30, 0)),
     "reach": ((1, 0), (2, 0), (6, 0), (8, 0), (10, 8), (11, 14), (15, 14), (26, 0), (30, 0)),
     # the arm's upright plane, to his right of the chest's front
-    "side": ((1, 40), (6, -24), (8, -20), (11, -18), (15, -18), (26, 40), (30, 40)),
+    "side": ((1, 40), (4, 30), (6, 12), (8, 8), (9, 2), (10, -8), (11, -18), (15, -18), (26, 40), (30, 40)),
     # the upper arm above the level
-    "lift": ((1, -78), (6, 32), (7, 32), (8, 26), (9, 14), (10, -4), (11, -32), (13, -40), (15, -39), (26, -78), (30, -78)),
+    "lift": ((1, -78), (6, 20), (7, 21), (8, 18), (9, 10), (10, -6), (11, -32), (13, -40), (15, -39), (26, -78), (30, -78)),
     # the elbow
-    "bend": ((1, 126), (6, 62), (7, 70), (8, 90), (9, 90), (10, 74), (11, 52), (13, 50), (15, 52), (20, 90), (26, 126), (30, 126)),
+    "bend": ((1, 126), (6, 76), (7, 82), (8, 94), (9, 90), (10, 74), (11, 52), (13, 50), (15, 52), (20, 90), (26, 126), (30, 126)),
     # the forearm about its length, from neutral: the axe stays near the arm's own plane, the thumb up, all the way
-    "roll": ((1, -12), (6, -30), (8, -30), (10, -10), (11, 0), (15, 0), (26, -12), (30, -12)),
+    "roll": ((1, -12), (6, -15), (8, -15), (10, -6), (11, 0), (15, 0), (26, -12), (30, -12)),
     # the wrist, + toward the little finger: toward the thumb in the wind-up, which lays the axe further back
     "cock": ((1, 20), (6, -20), (8, -16), (9, -8), (10, 6), (11, 30), (13, 34), (15, 34), (20, 20), (30, 20)),
 }
@@ -385,6 +387,42 @@ def wall_chop(body=0.5, steady=0.6, aside=0.06, draw=(24.0, 26.0, 0.13, -0.04), 
     room = _path(((1, (0, 0, 0)), (2, (0, 0, 0)), (6, gone), (8, gone), (11, out), (15, out), (24, (0, 0, 0)), (30, (0, 0, 0))), frames)
     least = carry(act, ".l", room, steady)
     return {"ankle_mm": round(miss * 1000, 2), "elbow_least": round(least)}
+
+
+# The axe arm of a man who cheers, at the top, as _chain() takes it: the shoulder girdle up with the arm, the upper arm
+# out to his right and little over the level, the forearm upright, the axe's head up.
+CHEERS = {"shrug": 25.0, "reach": 0.0, "side": 58.0, "lift": 20.0, "bend": 66.0, "roll": -10.0, "cock": 16.0}
+UP = ((1, 0.0), (3, 0.0), (14, 1.0), (43, 1.0), (56, 0.0), (60, 0.0))       # how far up the arm is, frame by frame
+SHAKE = ((15, 0.0), (20, -9.0), (26, 3.0), (32, -9.0), (38, 3.0), (43, 0.0))   # degrees the upper arm is let down and thrown up again
+
+
+def cheer(arm=CHEERS, up=UP, shake=SHAKE):
+    """Give `CHEER` its axe arm again; the trunk, the head, the legs and the shield arm stay the capture's. The
+    capture throws the arm straight up over the head from the upper arm alone: the shoulder girdle stays down and
+    the upper arm is turned 176 degrees against it, which no shoulder does, and the game's skin closes the sleeve to
+    a point there. Here the arm goes from the first frame's to `arm`, `up` of the way: the girdle is lifted with
+    it, the elbow stays out at his right, and the forearm and the hand follow the upper arm by one and two
+    frames; twice in the hold he throws the axe up (`shake`). Reads nothing of the arm but its first frame, so
+    calling it again changes nothing."""
+    rig, sc = bpy.data.objects["rig"], bpy.context.scene
+    pb, act = rig.pose.bones, bpy.data.actions["CHEER"]
+    show(rig, act)
+    first, last = map(int, act.frame_range)
+    sc.frame_set(first)
+    was = {n: pb[n].matrix_basis.to_quaternion() for n in ("c_shoulder.r",) + tuple(ARM[".r"])}
+    for f in range(first, last + 1):
+        sc.frame_set(f)
+        for n, q in was.items():
+            _set(rig, n, q, f)
+        bpy.context.view_layer.update()
+        if f in (first, last):
+            continue
+        _chain(rig, f, **{**arm, "lift": arm["lift"] + ease(shake, f)})
+        for lag, name in enumerate(("c_shoulder.r",) + tuple(ARM[".r"])):
+            to = pb[name].matrix_basis.to_quaternion()
+            _set(rig, name, was[name].slerp(to, ease(up, max(first, f - max(0, lag - 1)))), f)
+        bpy.context.view_layer.update()
+    return wrung(["CHEER"])["CHEER"]
 
 
 def _set(rig, name, q, f):
@@ -649,16 +687,16 @@ def _nod(rig, name, degrees, f):
 
 
 def turtle(low=0.10, shrug=28.0, duck=(18.0, 18.0), upper=(-0.133, 0.754, 0.643), fore=(0.75, -0.433, 0.5), twist=-38.0, give=2.0,
-           axe=((0.46, 0.0, -0.92), (0.06, 0.75, -0.66), -20.0)):
+           axe=((-0.04, 0.07, -1.0), (0.57, 0.79, -0.22), 0.0)):
     """TURTLE: the shield overhead, a loop. The guard of `STANDBY`, breath and all: the pelvis `low` metres lower,
     the left shoulder shrugged `shrug` degrees, the neck and the head ducked `duck` degrees, and the shield arm
     posed first: the upper arm up, out and forward along `upper`, the forearm in over the head along `fore` (the
     figure's own directions), the hand in line with it and turned `twist` from neutral, so the shield lies face up
     over the helmet. The arm gives `give` degrees under the shield's weight and takes it up again once a loop, the
     forearm a sixth of the loop after the upper arm. The axe arm is posed first too, `axe` (the upper arm's way,
-    the forearm's way, the turn from neutral): the upper arm down along the side, the forearm forward and down,
-    so that the axe lies low before the right thigh, its head forward, inside his own width (upright before the
-    chest it would stand in the shield); it gives half as much, a third of the loop after the shield arm. The
+    the forearm's way, the turn from neutral): the upper arm down along the side, the elbow bent, the forearm
+    before him with the thumb up, so that the axe stands ready at his right, its head forward and under the
+    shield's rim; it gives half as much, a third of the loop after the shield arm. The
     feet stay on the guard's footprints."""
     rig, sc = bpy.data.objects["rig"], bpy.context.scene
     n = int(bpy.data.actions["STANDBY"].frame_range[1])
@@ -693,7 +731,7 @@ def _frame(along, up):
 
 
 def kneel(turned=34.0, bow=(0.0, 10.0, 14.0, 12.0), shield=((-0.30, 0.25, -0.92), (-0.10, 0.93, -0.35), 0.0),
-          axe=((0.20, -0.30, -0.95), (0.12, 0.40, -0.91), 0.0), life=0.5):
+          axe=((0.03, -0.11, -0.99), (0.35, 0.68, -0.65), 0.0), life=0.5):
     """KNEEL: down on the right knee, held, and up again, for the king's rite. 93 frames from the guard of
     `STANDBY`'s first frame and back to it; the knee is down from frame 30 to frame 64, and he takes two frames
     longer to rise than to go down.
@@ -707,7 +745,8 @@ def kneel(turned=34.0, bow=(0.0, 10.0, 14.0, 12.0), shield=((-0.30, 0.25, -0.92)
     it takes `life` of what the trunk of the kneeling actor (`Kneeling Inspecting`, retargeted as `CAP_KNEEL`)
     does. Both arms are posed first, each (the upper arm's way, the forearm's way, the turn from neutral), the
     figure's own directions, the hand in line with the forearm: `shield` lowers the shield to stand beside the
-    raised knee, and `axe` lets the axe arm hang, the axe low and level beside the knee that is down."""
+    raised knee, and `axe` lowers the axe arm, the elbow bent and the thumb up, the axe low before him and clear of
+    his thighs."""
     rig, sc = bpy.data.objects["rig"], bpy.context.scene
     W, pb = rig.matrix_world, rig.pose.bones
     n = KNEEL[-1][0]

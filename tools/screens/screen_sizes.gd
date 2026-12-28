@@ -323,7 +323,7 @@ func __menus(land: Array) -> void:
 	await __frames(20)
 	for part: Vector2 in [Vector2(0.03, 0.03), Vector2(0.97, 0.03), Vector2(0.03, 0.97), Vector2(0.97, 0.97)]:
 		var at := v.size * part
-		for opened: Array in [["ARMY MENU", v.army_menu_requested.emit.bind(code, at)], ["KING MENU", v.king_menu_requested.emit.bind(at)],
+		for opened: Array in [["ARMY MENU", v.army_menu_requested.emit.bind(code, at)],
 				["SPY MENU", v.ground_menu_requested.emit.bind(here + Vector2(40, 10), at)]]:
 			(opened[1] as Callable).call()
 			await __frames(6)

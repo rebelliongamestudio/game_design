@@ -5,7 +5,7 @@ extends RefCounted
 
 ## Orders that lead to battles, prisoners and sales, given more often than the rest.
 const OFTEN: Array[String] = ["ARMY_MARCH", "ARMY_MARCH", "ARMY_MARCH", "ARMY_TASK", "BATTLE_TASK", "BATTLE_ORDER",
-	"HOUSE_SUMMON", "KING_MOVE", "ARMY_RECRUIT", "PRISONER_PROPOSE", "PRISONER_RESPOND", "PRISONER_SETTLE",
+	"HOUSE_SUMMON", "ARMY_RECRUIT", "PRISONER_PROPOSE", "PRISONER_RESPOND", "PRISONER_SETTLE",
 	"MANOR_BUY", "MANOR_SELL", "WORKSHOP_RATE", "GOODS_BUY"]
 const OFTEN_SHARE := 0.6
 ## How many times an order the kernel refuses is thrown again before it is given all the same.
@@ -63,14 +63,10 @@ func params_of(code: String, state: GameState) -> Dictionary:
 	var pack := MapCoords.metres_to_pack(repo, at)
 	var cell: int = of(crown_manors if chance(0.7) and not crown_manors.is_empty() else repo.cells.keys())
 	match code:
-		"KING_MOVE":
-			if chance(0.5) and battle >= 0: at = Units.at_m(repo, state, unit)
-			return {"x_m": at.x, "y_m": at.y}
-		"KING_FOLLOW", "SUPPLY_POINT_CLEAR": return {"regiment": unit}
-		"KING_SAFE_DEPARTURE":
-			var beside := state.battles.filter(func(b: Battle) -> bool: return KingSystem.present(repo, state, b.id))
-			var near: Battle = of(beside, null)
-			return {"battle_id": near.id if near != null else battle}
+		"SUPPLY_POINT_CLEAR", CampOrders.PITCH: return {"regiment": unit}
+		CampOrders.STRIKE, CampOrders.DRILL:
+			var encamped := state.regiments.keys().filter(func(c: String) -> bool: return CampSystem.lives_in(state.regiments[c]))
+			return {"regiment": of(encamped, unit)}
 		"ARMY_MARCH":
 			var seen := Sight.seen_foes(repo, state)
 			if not seen.is_empty() and chance(0.5): return {"regiment": unit, "foe": of(seen)}

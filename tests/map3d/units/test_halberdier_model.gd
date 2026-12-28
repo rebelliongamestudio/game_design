@@ -36,18 +36,18 @@ func test_one_mesh_on_the_foot_soldiers_rig_in_his_own_material() -> void:
 	assert_eq(mat.cull_mode, BaseMaterial3D.CULL_DISABLED, "the coat's skirt is open underneath: drawn two-sided")
 
 
-## The blade is keyed on the weapon's socket alone: the hand is where the spearman's is, in every clip.
+## The blade is keyed on the weapon's socket alone: the hand and the foot are where the spearman's are, in every clip.
 func test_the_blade_turns_in_the_fist_and_the_hand_stays_the_spearmans() -> void:
 	var his := _model("halberdier")
 	var spearman := _model("spearman")
 	var a := his.find_child("Skeleton3D", true, false) as Skeleton3D
 	var b := spearman.find_child("Skeleton3D", true, false) as Skeleton3D
 	var turned := 0.0
-	for clip: String in ["MARCH", "ATTACK", "DEFEND", "DEATH"]:
+	for clip: String in ["MARCH", "WALK", "ATTACK", "DEFEND", "DEATH"]:
 		for player: AnimationPlayer in [Map3DUnits.find_anim(his), Map3DUnits.find_anim(spearman)]:
 			player.play(clip)
 			player.seek(player.get_animation(clip).length * 0.4, true)
-		for bone: String in ["hand.r", "hand.l", "head"]:
+		for bone: String in ["hand.r", "hand.l", "head", "foot.l", "foot.r"]:
 			var at := a.get_bone_global_pose(a.find_bone(bone)).origin
 			assert_almost_eq(at.distance_to(b.get_bone_global_pose(b.find_bone(bone)).origin), 0.0, 0.002, "%s %s" % [clip, bone])
 		var mine := a.get_bone_global_pose(a.find_bone("cc_weapon.r")).basis.get_rotation_quaternion()
@@ -71,6 +71,8 @@ func test_his_arm_wears_him_at_the_spearmans_scale_and_dye() -> void:
 		var piece := Map3DFormation.of_regiment(repo, unit, 1, 1.6)
 		autofree(piece.build.node)
 		built.append(float(piece.build.size) / float(piece.build.height_m))
+		assert_almost_eq(piece.build.loop_m(), 1.5356, 1e-9, "%s: in a battle he steps with his WALK, at its stride" % arm)
+		assert_almost_eq(piece.build.loop_s(), 1.1, 0.001, "%s: 33 frames of it" % arm)
 	assert_almost_eq(built[0], built[1], 0.0005, "a metre of him is drawn as long as a metre of the spearman")
 	var tint := GameArt.table(GameArt.UNIT_REALM_TINT).of("halberdier") as ShaderMaterial
 	assert_eq((tint.get_shader_parameter("albedo_atlas") as Texture2D).resource_path, "res://assets/3D/units/halberdier/halberdier_halberdier_atlas.jpg",

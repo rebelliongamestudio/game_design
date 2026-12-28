@@ -147,6 +147,7 @@ A building works from the day it stands. What it brings is its row's columns:
 | `tax_bonus`, `output_bonus` | more tax; more of the chief good and of the town's trades |
 | `produce_good`, `produce_units` | goods of its own each month |
 | `gold_per_tick`, `grain_per_tick` | gold and civil goods each month for the king's own purse and stores |
+| `lean_yield_permille` | the least its manor brings in of its chief good, per mille of a common harvest, while a hazard such as a lean year lies on the land ([GAME_RULES.md](GAME_RULES.md)); a granary's half, whoever holds the manor |
 | `market_per_tick` | a wider trade for the factor, who then buys more at a better price ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §10) |
 | `church_bonus`, `contentment_per_tick`, `unrest_per_tick` | what the church and the people think, each month |
 | `defence_bonus` | the manor's defence |

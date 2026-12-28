@@ -69,6 +69,7 @@ extends RefCounted
 const Policies := preload("res://tools/balance/chapter0_policies.gd")
 const RandomOrders := preload("res://tools/random_orders.gd")
 const KingRevolt := preload("res://tools/balance/king_revolt.gd")
+const KingCapital := preload("res://tools/balance/king_capital.gd")
 
 const KINGS: Array[String] = ["quiet", "steward", "builder", "soldier", "gentle", "hard", "random", "mended"]
 const PROBES: Array[String] = ["dumper", "warden", "asker", "almoner", "mason", "castellan", "captain", "hirer", "raiser"]
@@ -120,6 +121,8 @@ var drill_every := 0
 ## The month in which a revolt begins whatever the story has made of it (KingRevolt.rise), 0 for none. The reign then
 ## ends with that war.
 var rising := 0
+## Whether he heeds what he is told of his capital (KingCapital), whatever kind of king he is.
+var heeds := false
 
 var __realm := ""
 var __fork_months := 0  ## how long each answer of an event is tried on a copy (answers); 0 for a plain reign
@@ -150,6 +153,7 @@ var __ending := ""
 var __nudged_on := 0   ## the day the host was moved, 0 before
 var __learned: Array = []   ## what he chose to learn: [month, code]
 var __scores: Array = []    ## each month's end: [Renaissance, Chivalry]
+var __capital: KingCapital  ## null for a king who does not heed
 var __rose := {}   ## who stood where on the day of `rising`; {} without it
 
 
@@ -161,7 +165,7 @@ func _init(data: DataRepository) -> void:
 
 ## One reign of `king` on `seed_value`, `months` long: {king, seed, months, start, month: a row for each month's
 ## end, year: {month: the fuller row at the end of each twelfth}, orders, battles, fights, men_lost, war, turns, why, minds, hosts, gold, events,
-## ending, missed, revolt (KingRevolt.record), rising, rose (KingRevolt.rise), learned (month, what), scores (each month's end: Renaissance, Chivalry), remarks (what the councillors said of his deeds: month, who, the deed, the words), state (a hash of the last state), error ("" or why it stopped)}.
+## ending, missed, revolt (KingRevolt.record), rising, rose (KingRevolt.rise), capital (KingCapital.done), learned (month, what), scores (each month's end: Renaissance, Chivalry), remarks (what the councillors said of his deeds: month, who, the deed, the words), state (a hash of the last state), error ("" or why it stopped)}.
 func play(king: String, seed_value: int, months: int) -> Dictionary:
 	__begin()
 	player.start(seed_value)
@@ -169,13 +173,13 @@ func play(king: String, seed_value: int, months: int) -> Dictionary:
 		player.run(&"keep_council_phase", [CouncilPhase.GUIDED])
 	player.run(&"next_tick")   # the opening month, as GameRoot opens it
 	__random = RandomOrders.new(repo, seed_value * 7919)
-	var out := {"king": king, "seed": seed_value, "months": months, "without": without, "only": only, "policy": policy, "nudge": nudge, "rising": rising, "learn": learn,
+	var out := {"king": king, "seed": seed_value, "months": months, "without": without, "only": only, "policy": policy, "nudge": nudge, "rising": rising, "heeds": heeds, "learn": learn,
 		"drill_every": drill_every, "start": __figures(),
 		"month": [], "year": {}, "gold": {}}
 	out["error"] = __reign(king, months, out)
 	out.merge({"nudged_on": __nudged_on, "orders": __orders, "battles": __tally(), "fights": __fights, "men_lost": __men_lost, "war": __war, "turns": __turns, "events": __events,
 		"why": __why, "minds": __minds(), "hosts": __hosts, "ending": __ending, "missed": __missed, "revolt": KingRevolt.record(repo, __state()), "rose": __rose,
-		"remarks": __remarks(), "learned": __learned, "scores": __scores,
+		"capital": __capital.done if __capital != null else [], "remarks": __remarks(), "learned": __learned, "scores": __scores,
 		"state": JSON.stringify(__state().to_dict()).sha256_text().left(16)})
 	return out
 
@@ -277,6 +281,7 @@ func __begin() -> void:
 	__learned = []
 	__scores = []
 	__rose = {}
+	__capital = KingCapital.new(repo) if heeds else null
 
 
 ## Moves the main host's columns once they stand in its camp (`nudge`).
@@ -344,6 +349,8 @@ func __rule(king: String) -> void:
 			"asker": __order(ActionRequest.make("AID_ASK", {"occasion": "other"}))
 			"almoner": __order(ActionRequest.make("ROYAL_RELIEF"))
 			"mason", "castellan": __wall()
+	if heeds:
+		__guard_the_capital()
 	if king in MARCHERS:
 		__feed()
 	if s.absolute_day() % WAR_EVERY == 0:
@@ -359,6 +366,16 @@ func __rule(king: String) -> void:
 			__attack()
 		elif king in ["warden", "castellan"]:
 			__watch()
+
+
+## Sends whom he is told of to his capital; they are called home when the war is over as all others are.
+func __guard_the_capital() -> void:
+	for row: Array in __capital.orders(__state(), __able_men()):
+		var march: ActionRequest = row[1]
+		var code: String = march.params["regiment"]
+		if __may(march) and __order(march):
+			__afield[code] = true
+			__capital.sent(__state(), row[0], code)
 
 
 ## Every matter before the council, answered on the day it comes.
@@ -395,9 +412,9 @@ func __read_bond() -> void:
 
 
 ## Gives an order and writes down what it moved; false when it was refused or is left out.
-## Gives an order and writes down how it went. A king who `heeds` what a refusal tells him gives of his own gold where
+## Gives an order and writes down how it went. A king who `pays` gives of his own gold where
 ## the treasury is short (__gives_his_own) and orders again.
-func __order(request: ActionRequest, heeds := true) -> bool:
+func __order(request: ActionRequest, pays := true) -> bool:
 	if request.action_code in without or not only.is_empty() and not request.action_code in only:
 		return false
 	var before := __figures()
@@ -411,7 +428,7 @@ func __order(request: ActionRequest, heeds := true) -> bool:
 			var by: float = after[figure] - before[figure]
 			if not is_zero_approx(by):
 				row["moved"][figure] = snappedf(float(row["moved"].get(figure, 0.0)) + by, 0.01)
-	elif heeds and __gives_his_own(done.error):
+	elif pays and __gives_his_own(done.error):
 		return __order(request)
 	return done.ok
 
@@ -605,7 +622,6 @@ func __besiege_the_seat() -> bool:
 	var at := MapManors.target_point_m(repo, HostMind.KIND_TOWN, seat)
 	if ours.is_empty() or before.is_empty() and __power(ours, "attack") <= __power(__foes_near(at), "defend"):
 		return not before.is_empty()
-	__ride_with(ours)
 	for code: String in ours:
 		__afield[code] = true
 	return __order(ActionRequest.make("ARMY_TASK", {"request_id": "siege %d" % s.absolute_day(), "kind": "siege",
@@ -736,7 +752,6 @@ func __attack() -> void:
 		__war["too_weak"] += 1
 		__go_home(false)
 		return
-	__ride_with(ours)
 	__close_in(ours, best, Units.at_m(repo, __state(), best[0]))
 
 
@@ -790,17 +805,6 @@ func __muster_place(at: Vector2i) -> Vector2i:
 			best = there
 			best_d = far
 	return best
-
-
-## The king joins the first of his regiments that is out of its town, and stays with it.
-func __ride_with(ours: Array) -> void:
-	if __state().king_state.follow_code in ours:
-		return
-	for code: String in ours:
-		var ride := ActionRequest.make("KING_FOLLOW", {"regiment": code})
-		if __may(ride):
-			__order(ride)
-			return
 
 
 func __nearest(code: String, foes: Array) -> String:
@@ -885,13 +889,14 @@ func __ready_men() -> Array:
 	return __able_men().filter(func(c: String) -> bool: return __state().regiments[c].morale >= MORALE)
 
 
-## The land regiments that take the king's orders today and can march, in code order.
+## The land regiments that take the king's orders today and can march, but for those kept for the capital, in code order.
 func __able_men() -> Array:
 	var s := __state()
+	var kept := __capital.kept() if __capital != null else []
 	var out: Array = s.regiments.keys().filter(func(c: String) -> bool:
 		return HouseMen.is_kings(repo, s, c) and Regiment.militia_town_of(s, c) == "" and Units.can_fight(repo, s, c) \
 			and not HouseLevies.engaged(repo, s, c) and s.regiments[c].tie.disengaging == 0 \
-			and not s.regiments[c].tie.captured)
+			and not s.regiments[c].tie.captured and not c in kept)
 	out.sort()
 	return out
 

@@ -148,7 +148,7 @@ static func __hand_over_report(repo: DataRepository, state: GameState, brought: 
 	if facts.is_empty():
 		facts.append(Missive.Said.new("battle_report", Msg.make("letter.label.report"), Msg.make("letter.battle_report_reached")))
 	var letter := Missive.new("king_report", "credible", state.absolute_day(),
-		MapTarget.king().placed(MapCoords.metres_to_pack(repo, KingSystem.position(state))),
+		MapTarget.point(RealmRear.of(repo, state)),
 		report.title if report.holds("title") else Msg.make("letter.title.king_report"), facts)
 	letter.battle = Missive.Fought.of_report(report)
 	MissiveLog.add(repo, state, letter)
@@ -174,8 +174,17 @@ static func deliver_local(repo: DataRepository, state: GameState, code: String, 
 	return sent
 
 
-## Delivers one of a courier's orders to the unit he rides to; `local`: the king gives it himself.
+## Delivers one of a courier's orders to the unit he rides to; `local`: no courier brings it
+## (CourierSystem.needs_none). An order it carries out breaks the rest that would bring it into camp
+## (CampSystem.stir).
 static func deliver_one(repo: DataRepository, state: GameState, c: Courier, order: CourierOrder, local := false) -> Delivery:
+	var done := __carry_out(repo, state, c, order, local)
+	if done.type == Delivery.DELIVERED and c.to_town() == "":
+		CampSystem.stir(state, c.target, not local)
+	return done
+
+
+static func __carry_out(repo: DataRepository, state: GameState, c: Courier, order: CourierOrder, local: bool) -> Delivery:
 	if order is CourierOrder.Warrant:
 		return __deliver_warrant(repo, state, c, order)
 	if order is CourierOrder.SiegePlan or order is CourierOrder.Assault or order is CourierOrder.Terms:
@@ -200,7 +209,7 @@ static func deliver_one(repo: DataRepository, state: GameState, c: Courier, orde
 				return Delivery.new(Delivery.LAPSED, Msg.make("courier.said.no_commander"))
 			__leave_tasks(state, code)
 			var march := order as CourierOrder.March
-			ArmyRoute.set_march_m(repo, state, code, march.dest(), march.waypoints(), not local)
+			ArmyRoute.set_march_m(repo, state, code, march.dest(), march.waypoints())
 			if march.foe != "" and state.regiments.has(code):
 				Regiment.edit_of(state, code).follow_foe = march.foe
 		"ARMY_GARRISON":
@@ -215,6 +224,13 @@ static func deliver_one(repo: DataRepository, state: GameState, c: Courier, orde
 					Regiment.edit_of(state, code).order_id = c.id
 				return Delivery.new(Delivery.LAPSED)
 			BattleMarch.forget(state, code)
+		CampOrders.PITCH, CampOrders.STRIKE:
+			var why := CampOrders.strike(state, code, not local) if order.action_code == CampOrders.STRIKE \
+				else CampOrders.pitch(repo, state, code, not local)
+			if not Msg.is_ok(why):
+				return Delivery.new(Delivery.LAPSED, why)
+			if order.action_code == CampOrders.PITCH:
+				__leave_tasks(state, code)
 	if state.regiments.has(code):
 		Regiment.edit_of(state, code).order_id = c.id
 	return Delivery.new(Delivery.DELIVERED, OrderLetters.order_said(repo, state, order))

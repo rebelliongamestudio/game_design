@@ -1,6 +1,6 @@
 extends RefCounted
 ## The king's own siege for a test: a quiet land with no enemy in the field, two of his regiments near
-## an enemy town that the crown has a report of, and he beside them, so his orders need no courier.
+## an enemy town that the crown has a report of. An order's courier arrives as it is given unless `rides`.
 
 const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")
@@ -11,6 +11,7 @@ var engine: TickEngine
 var town := ""
 var near := ""   ## 26 km from the town
 var far := ""    ## 60 km from it
+var rides := false   ## whether a courier takes his days on the road
 
 
 ## `works`: "town" (an open one), "walls" or "citadel". No regiment stands in it. `data`: a session's own,
@@ -28,7 +29,6 @@ func _init(works := "town", data: DataRepository = null) -> void:
 	__stand_before(__enemy_town(func(code: String) -> bool:
 		return TownWalls.works_of(repo, state, code) == works and __garrison(code).is_empty() \
 			and not SiegeSystem.taken_cells(repo, state, code).is_empty()))
-	repo.balance["king_command_radius_m"] = 100000.0
 	state.metrics["treasury"] = 1000
 
 
@@ -48,8 +48,6 @@ func __stand_before(code: String) -> void:
 	Play.park_army(repo, state, at)
 	Play.place(repo, state, near, at + Vector2i(26000, 0), ArmySystem.ORDER_GARRISON)
 	Play.place(repo, state, far, at + Vector2i(60000, 0), ArmySystem.ORDER_GARRISON)
-	state.king_state.x_m = at.x + 40000
-	state.king_state.y_m = at.y
 
 
 ## The first town of the raiders, in code order, that is `wanted`.
@@ -78,13 +76,22 @@ func order(target: String, codes: Array) -> ActionRequest:
 		"encounter_policy": ""})
 
 
-## `request` given and paid; its refusal, Msg.ok() when there is none.
+## `request` given, paid and, unless it `rides`, delivered; its refusal, Msg.ok() when there is none.
 func give(request: ActionRequest) -> Dictionary:
 	var actions := ActionSystem.new(repo)
 	var why := actions.validate(request, state)
 	if Msg.is_ok(why):
+		var road := state.couriers.size()
 		actions.execute(request, state)
+		while not rides and state.couriers.size() > road:
+			CourierArrivals.deliver(repo, state, state.couriers.pop_back())
 	return why
+
+
+## Everybody on the road, with an order or a letter, has come.
+func brought() -> void:
+	while not state.couriers.is_empty():
+		CourierArrivals.deliver(repo, state, state.couriers.pop_front())
 
 
 ## The task by which `codes` besiege the town.
