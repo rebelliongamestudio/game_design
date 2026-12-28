@@ -8,12 +8,20 @@ extends PanelContainer
 const FIGURE := preload("res://scenes/panels/law_figure.tscn")
 const FACE := preload("res://scenes/panels/law_face.tscn")
 
+## This view's session: the nearest provider above it, found once as the view enters the tree (Session.of).
+var session: Session
+
+
+func _enter_tree() -> void:
+	session = Session.of(self)
+
 
 ## `against`: who spoke against the decree of this law just given, null for none; `said` what they said.
 func show_law(repo: DataRepository, state: GameState, ahead: LawAhead, against: LawJudgement.Objection, said: String) -> void:
 	var stands := LawSystem.decreed(repo, state, ahead.law)
 	var chosen := ahead.value != stands
 	%Name.text = Words.law_label(repo, ahead.law)
+	BookTerm.mark(%Name, session, "law:" + ahead.law)   # here, not on its row: a press on the row takes the law in hand
 	%Change.text = "%s  →  %s" % [Words.value_word(stands), Words.value_word(ahead.value)] if chosen else Words.value_word(stands)
 	%Does.text = LawWords.does(ahead.law)
 	%Does.visible = %Does.text != ""
@@ -34,6 +42,11 @@ func show_law(repo: DataRepository, state: GameState, ahead: LawAhead, against: 
 	%Untouched.visible = %Untouched.text != ""
 	__write_table(repo, state, ahead, chosen)
 	__write_objection(repo, state, against, said)
+
+
+## The law's name, which leads to its entry in THE BOOKS.
+func title() -> Label:
+	return %Name
 
 
 static func __fill(into: Container, figures: Array[LawAhead.Figure], beside: bool) -> void:

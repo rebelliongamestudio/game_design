@@ -23,7 +23,7 @@ A name on a card or a page that has an entry carries a dotted line under it; a c
 - THE BOOKS lie over what is open. Closed, they leave it as it was, a choice half made included.
 - A name gets a row only if its entry explains it. A near match is worse than none.
 
-They stand on the map's cards, the laws page, the choice of tactics, the parley and a battle's result. A new place marks its names with `BookTerm.mark`.
+They stand on the map's cards, the sheet of the law in hand, the choice of tactics, the parley and a battle's result. A new place marks its names with `BookTerm.mark`.
 
 ## How one is written
 

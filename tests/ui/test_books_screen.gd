@@ -132,8 +132,8 @@ func test_a_laws_name_opens_its_entry_over_the_laws() -> void:
 	await __click(r, r.bottom_bar().button("LAWS"))
 	r.laws_screen().row("tariff_rate").choice().select(1)
 	r.laws_screen().row("tariff_rate").choice().item_selected.emit(1)
-	await wait_process_frames(2)   # what the value does is told under the row
-	var name_label: Label = r.laws_screen().row("tariff_rate").get_node("%Label")
+	await wait_process_frames(2)   # the sheet tells what the value does
+	var name_label := r.laws_screen().sheet().title()
 	assert_string_contains(name_label.tooltip_text, "The tariff", "its tooltip says where it leads")
 	await __click(r, name_label)
 	assert_true(books.visible)
@@ -156,7 +156,9 @@ func test_a_name_with_no_entry_leads_nowhere() -> void:
 	var r := await __court()
 	await __click(r, r.bottom_bar().button("LAWS"))
 	await __click(r, r.laws_screen().page_button("politics"))
-	var name_label: Label = r.laws_screen().row("tolerance").get_node("%Label")
+	await __click(r, r.laws_screen().row("tolerance").get_node("%Label"))
+	assert_eq(r.laws_screen().held(), "tolerance")
+	var name_label := r.laws_screen().sheet().title()
 	assert_eq(BookTerm.entry_of(name_label), "")
 	assert_eq(name_label.tooltip_text, "")
 	await __click(r, name_label)
