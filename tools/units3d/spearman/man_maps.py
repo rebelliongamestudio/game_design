@@ -6,7 +6,7 @@ and it stays dark and dull, so that the rings read as rings. Then each material 
 and, where a group mixes steel with cloth or leather, by colour:
 
 - steel: one sheet a piece. Tripo paints highlights into the colour; the piece keeps its fine detail on its mean
-  colour, drawn towards bare steel, with scratches and smudges in the roughness.
+  colour, drawn towards the installed infantryman's steel, with scratches and smudges in the roughness.
 - mail: the rings in the grey of worn iron, whatever colour Tripo gave them (it paints the mail under the skirt
   white and red).
 - cloth: fulled wool has no visible weave: a fine nap in the normal and the roughness, a faint mottle in the colour.
@@ -38,7 +38,9 @@ OF = {"helmet": "steel", "head": "skin", "collar": "cloth", "mailcollar": "mail"
       "plate_r": ("steel",), "plate_l": ("steel",), "shoe_r": "leather", "shoe_l": "leather", "hem": "mail"}
 GREY_BELOW, LEATHER_HUE = 0.20, (8, 24)   # saturation; OpenCV hue, half degrees
 DARK_SKIN = 70                            # of 255: no skin of a hand is darker
-BARE_STEEL, STEEL_PULL = (150, 150, 146), .55    # blue, green, red; how far a piece's mean colour goes towards it
+# The installed infantryman's helmet (blue, green, red), so that both wear one steel; how far a piece's mean
+# colour goes towards it
+BARE_STEEL, STEEL_PULL = (89, 90, 88), .75
 IRON, IRON_SPREAD = 118, 34               # the rings' grey of 255 and the spread of their own light and dark
 GAP = (16, 15, 15)                        # between the rings
 TINTED = ("coat", "arm_r", "arm_l", "collar")    # the groups that wear the realm's dyed wool

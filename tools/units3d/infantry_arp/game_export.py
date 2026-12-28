@@ -102,6 +102,12 @@ SOCKET = {"sword": "cc_weapon.r", "shield": "cc_weapon.l"}
 # metal come in an occlusion-roughness-metal picture (the same green and blue) ends in `_orm`.
 SUFFIX = {"albedo": ("base",), "mr": ("mr", "orm"), "n": ("normal",)}
 SEAM_FRAMES = 6                          # a loop's last frames that absorb its seam residual
+# A part's mesh as the game needs it, where that is not as the source has it: part -> function(mesh), called
+# on the export's copy in the part's own frame, before the part is joined to the body.
+GEAR_MESH = {}
+# The joined mesh fitted where the body and its gear meet: a function(mesh object), called in the rest pose,
+# the mesh in the world's frame, before it is skinned to the game's armature.
+FIT = None
 # Source clips whose every key is set on the ground by the skin the game draws (`_settle`). A source that
 # skins with Blender's preserved volume stands on a knee that is rounder than the game's linear blend makes
 # it, so the same keys hang over the ground in the game (the spearman's KNEEL, 17 mm). Not for a clip with a
@@ -228,6 +234,8 @@ def _mesh(src, rig):
         g0 = bpy.data.objects[name]
         g = g0.copy(); g.data = g0.data.copy()
         bpy.context.scene.collection.objects.link(g)
+        if part in GEAR_MESH:
+            GEAR_MESH[part](g.data)
         mw = g0.matrix_world.copy()
         g.parent = None
         g.data.transform(mw)
@@ -243,6 +251,8 @@ def _mesh(src, rig):
     vl.objects.active = body
     bpy.ops.object.join()
     body.name = UNIT; body.data.name = UNIT
+    if FIT:
+        FIT(body)
     for old, new in RENAME.items():
         if old in body.vertex_groups:
             body.vertex_groups[old].name = new

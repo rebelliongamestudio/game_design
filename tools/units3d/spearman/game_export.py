@@ -15,6 +15,8 @@ What differs from the infantry's export:
 - the realm's mask is the body's and the gear's masks laid where their maps are, and the pavise's paint is
   brought to the wool's level, since one tint material has one luminance;
 - no thumb fold and no shield tone: his grips are solved in the source, and the pavise is paint, not bare wood.
+- the pavise's painted face is cut into smaller triangles about the grip, for the map's depth pull, and the
+  shield hand's knuckle that stands through the ridge is set inside the wood.
 The captures (`CAP_*`) and the grips (`GRIP_*`) are never shipped.
 """
 import importlib.util
@@ -22,8 +24,11 @@ import json
 import sys
 from pathlib import Path
 
+import bmesh
 import bpy
 import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 HERE = Path(__file__).resolve().parent
 
@@ -36,7 +41,8 @@ def _load(name, path):
 
 
 inf = _load("infantry_game_export", HERE.parent / "infantry_arp/game_export.py")
-M = _load("spearman_gear", HERE / "gear.py").M      # the gear map's rectangles (gear_maps.py)
+gear = _load("spearman_gear", HERE / "gear.py")
+M = gear.M                               # the gear map's rectangles (gear_maps.py)
 
 FPS = 30
 inf.UNIT = "spearman"
@@ -100,6 +106,80 @@ MASKS = {"body": "body_tint.png", "spear": "spearman_gear_tint.png", "pavise": "
 LEVEL = {}                               # the paint's share of its own luminance, set by install()
 
 
+# The pavise's painted face in smaller triangles about the grip. The map draws a figure with each vertex's
+# depth pulled towards the camera and a triangle's inside drawn straight between its corners
+# (figure_front.gdshaderinc), so the middle of a long triangle is drawn behind its surface: by the pull times
+# the square of half the triangle's length, over twice the square of the camera's distance. The face's strips
+# run the height of the ridge, 0.95 m, and the grip is behind their middle: at the closest zoom they are drawn
+# 12 mm back there, the boards' whole thickness, and the hand and the grip's ends show on the paint. With the
+# ridge cut across at CUT_Z (the pavise's own frame: its origin at the grip, Z up) and the board beside it
+# drawn from those cuts, no triangle over the hand is longer than 0.28 m, which is under 1 mm back there.
+CUT_Z = (-0.07, 0.06, 0.19)
+
+
+def _on_front(face, uv):
+    """Whether a face of the pavise is painted in the front panel of the gear's map."""
+    x, y = M["FRONT"]
+    u0, u1, v0, v1 = x / _S, (x + M["PANEL_W"]) / _S, 1 - (y + M["PANEL_H"]) / _S, 1 - y / _S
+    return all(u0 <= l[uv].uv.x <= u1 and v0 <= l[uv].uv.y <= v1 for l in face.loops)
+
+
+def _finer_face(me):
+    """Cuts the front of the ridge across at CUT_Z; the boards' faces that gain a corner are drawn anew."""
+    half = gear.RIDGE[2] + 1e-4
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    uv = bm.loops.layers.uv.active
+    was = len(bm.calc_loop_triangles())
+    for z in CUT_Z:
+        ridge = [f for f in bm.faces if _on_front(f, uv) and all(abs(v.co.x) <= half for v in f.verts)]
+        geom = ridge + list({e for f in ridge for e in f.edges}) + list({v for f in ridge for v in f.verts})
+        bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-6, plane_co=(0, 0, z), plane_no=(0, 0, 1))
+    wide = [f for f in bm.faces if len(f.verts) > 4]
+    assert len(wide) == 2 and all(_on_front(f, uv) for f in wide), "one board each side of the ridge gains the cuts"
+    made = bmesh.ops.triangulate(bm, faces=wide, quad_method="BEAUTY", ngon_method="BEAUTY")["faces"]
+    assert min(f.calc_area() for f in made) > 1e-5, "a triangle of the board is flat along the ridge"
+    added = len(bm.calc_loop_triangles()) - was
+    FACE[:] = [[v.co.copy() for v in loops] for f in bm.faces if _on_front(f, uv)
+               for loops in ([l.vert for l in t] for t in bm.calc_loop_triangles() if t[0].face is f)]
+    bm.to_mesh(me)
+    bm.free()
+    return added
+
+
+# In the source the shield hand's first knuckle stands 6 mm through the ridge's wall, three vertices of it,
+# in every clip: the fist is closed on a grip that lies in the ridge's hollow. In Blender's picture that is a
+# speck; on the map it is a pale dot on every pavise of a wall. The body's vertices about the grip that stand
+# less than TUCK behind the painted face are set TUCK behind it, inside the wood, where neither side shows them.
+TUCK, NEAR_GRIP = 0.003, 0.12
+FACE = []                                # the painted face's triangles in the pavise's own frame (_finer_face)
+TUCKED = {}
+
+
+def _tuck_knuckle(body):
+    pavise = bpy.data.objects[inf.GEAR["pavise"]].matrix_world
+    back = (pavise.to_3x3() @ Vector((0, 1, 0))).normalized()     # the painted side is towards -Y (gear.py)
+    grip = pavise.translation
+    tree = BVHTree.FromPolygons([pavise @ c for t in FACE for c in t], [(i, i + 1, i + 2) for i in range(0, 3 * len(FACE), 3)])
+    gear = {body.vertex_groups[b].index for b in inf.SOCKET.values()}
+    moved = []
+    for v in body.data.vertices:
+        if (v.co - grip).length > NEAR_GRIP or any(g.group in gear for g in v.groups):
+            continue
+        hit = tree.ray_cast(v.co + back * NEAR_GRIP, -back, 2 * NEAR_GRIP)[0]
+        if hit is None:
+            continue
+        behind = (v.co - hit).dot(back)
+        if behind < TUCK:
+            v.co += back * (TUCK - behind)
+            moved.append(TUCK - behind)
+    TUCKED.update(vertices=len(moved), most_m=round(max(moved, default=0.0), 4))
+
+
+inf.GEAR_MESH = {"pavise": _finer_face}
+inf.FIT = _tuck_knuckle
+
+
 def _map(name):
     """A picture beside the source, as Blender holds it (rows bottom-up, 0..1)."""
     return bpy.data.images.load(str(Path(bpy.data.filepath).parent / name), check_existing=True)
@@ -153,6 +233,7 @@ def install(root):
                           "paint_luminance": round(paint, 4), "paint_level": round(wool / paint, 4),
                           "tunic_luminance": round(lum(px, mask), 3),
                           "coat": round(lum(px, mask * body), 4), "pavise": round(lum(px, mask * ~body), 4)}
+    info["tucked"] = dict(TUCKED)
     return info
 
 

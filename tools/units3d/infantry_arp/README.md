@@ -236,7 +236,7 @@ the rest are the infantry's (the same motions). Its atlas carries the infantry's
 
 An arm on this contract with its own source runs this export from a script of its own that sets the
 module's values first (`militia_arp/game_export.py`, `archer_parts/game_export.py`,
-`spearman/game_export.py`). Beside the clip table, the gear and the lock, three of them are about
+`spearman/game_export.py`). Beside the clip table, the gear and the lock, five of them are about
 sources that are not laid out like the infantry's:
 
 - `SUFFIX`: the name endings of a part's three source maps (`_base`, `_mr` or `_orm`, `_normal`).
@@ -247,3 +247,8 @@ sources that are not laid out like the infantry's:
   preserves volume stands a bent knee thicker than the game's linear skin does, so a kneeling man
   exported as he is hovers; each clip named here is lowered or raised whole by its lowest skinned
   vertex over its frames. A walk is set by its lock (`skin_ground`), a fall is left as authored.
+- `GEAR_MESH`: a part's mesh as the game needs it, where the source's is right for Blender and not
+  for the map: a function per part, run on the export's copy before it is joined (the spearman's
+  pavise gets smaller triangles about its grip, `tools/units3d/spearman/README.md`, "The game file").
+- `FIT`: a function run on the joined mesh in the rest pose, for where the body and its gear meet
+  (the spearman's knuckle, which stands through the pavise's ridge in the source).
