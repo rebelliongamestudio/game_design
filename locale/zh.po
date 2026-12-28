@@ -20916,7 +20916,10 @@ msgid "letter.siege.fire_undone"
 msgstr "我军炮火一天打掉城墙的 {harm}%，守军全部修回。"
 
 msgid "letter.siege.fire_wants_fewer"
-msgstr "再添人操炮也没有用：能开火的炮全开，约 {men} 名守军就修得回来。封死所有道路使其断粮，或者强攻，才能让守军变少。"
+msgstr "再添人操炮也没有用：约 {men} 名守军就能把打掉的全部修回。封死所有道路使其断粮，或者强攻，才能让守军变少。"
+
+msgid "letter.siege.fire_wants_guns"
+msgstr "这里最多容得下 {guns} 门火炮同时开火；若能凑足，他们就修不过来了。"
 
 msgid "letter.siege.fire_wants_men"
 msgstr "若有 {men} 人操炮，他们就修不过来了。"

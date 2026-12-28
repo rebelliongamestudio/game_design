@@ -168,6 +168,18 @@ func test_more_men_at_the_guns_would_tip_it() -> void:
 	assert_has(_page(siege.near).stands, Msg.make("letter.siege.fire_wants_men", {"men": 10}))
 
 
+## With all of too few guns served, more guns are.
+func test_more_guns_would_tip_it() -> void:
+	__besiege("walls", 24)
+	var row := Units.row(siege.repo, siege.near, siege.state).clone()
+	row.artillery = 3
+	siege.state.army_roster[siege.near] = row
+	var harm := TownMilitia.works_rule(siege.repo, siege.state, siege.town).gun_damage
+	Siege.edit_of(siege.state, Siege.of_town(siege.state, siege.town)).alloc = {"bombard": 20}
+	siege.repo.balance["siege_repair_per_100_men"] = ceilf(5.0 * harm * 100.0 / SiegeSystem.garrison_fit(siege.repo, siege.state, siege.town))
+	assert_has(_page(siege.near).stands, Msg.make("letter.siege.fire_wants_guns", {"guns": 10}))
+
+
 ## The guns that go are told the day they go, once, and what became of them; men left at the guns have none.
 func test_the_guns_that_march_off_are_told() -> void:
 	__besiege("walls", 24)

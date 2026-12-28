@@ -21395,7 +21395,10 @@ msgid "letter.siege.fire_undone"
 msgstr "What we fire knocks down {harm} per cent of the walls in a day, and the garrison mends all of it."
 
 msgid "letter.siege.fire_wants_fewer"
-msgstr "More men at the guns would not help: about {men} defenders can mend all that finds room to fire. Hunger, once every way in is shut, or a storm would leave them fewer."
+msgstr "More men at the guns would not help: about {men} defenders can mend all that is knocked down. Hunger, once every way in is shut, or a storm would leave them fewer."
+
+msgid "letter.siege.fire_wants_guns"
+msgstr "With {guns} guns firing, as many as find room here, it would be more than they can mend."
 
 msgid "letter.siege.fire_wants_men"
 msgstr "With {men} men at the guns it would be more than they can mend."

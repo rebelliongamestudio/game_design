@@ -164,7 +164,7 @@ static func __camp_state(repo: DataRepository, state: GameState, id: String) -> 
 
 
 ## What `men` at the guns do to the walls in a day, what the garrison mends of it before the camp's eyes, and
-## what would tip it: more men at the guns, or fewer in the town. None where nobody fires.
+## what would tip it: more men at the guns, more guns, or fewer defenders. None where nobody fires.
 static func __fire_lines(repo: DataRepository, state: GameState, rec: Siege, men: int) -> Array:
 	if men <= 0 or rec.breach or rec.has_agreed() or not TownWalls.is_fortified(repo, state, rec.town):
 		return []
@@ -178,8 +178,12 @@ static func __fire_lines(repo: DataRepository, state: GameState, rec: Siege, men
 		return [Msg.make("letter.siege.fire_tells", {"harm": percent_of(day.harm), "mended": percent_of(day.mended()), "days": day.days})]
 	var all := ready.crew * (ready.guns + ready.engines)
 	var most := SiegeTactics.wall_day(repo, state, rec, ready, all)
-	var tips := Msg.make("letter.siege.fire_wants_men", {"men": all}) if not most.is_undone() \
-		else Msg.make("letter.siege.fire_wants_fewer", {"men": SiegeTactics.menders_for(repo, most.harm)})
+	var room := int(repo.bal("siege_guns_at_once"))
+	var tips := Msg.make("letter.siege.fire_wants_fewer", {"men": SiegeTactics.menders_for(repo, most.harm)})
+	if not most.is_undone():
+		tips = Msg.make("letter.siege.fire_wants_men", {"men": all})
+	elif ready.gun_damage > 0 and most.harm + (room - ready.guns) * ready.gun_damage > most.repair:
+		tips = Msg.make("letter.siege.fire_wants_guns", {"guns": room})
 	return [Msg.make("letter.siege.fire_undone", {"harm": percent_of(day.harm)}), tips]
 
 
