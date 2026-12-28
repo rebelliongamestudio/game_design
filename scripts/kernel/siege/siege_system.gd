@@ -581,8 +581,8 @@ static func siege_day(repo: DataRepository, state: GameState, lead: String, id: 
 	if not crown and not truce and SiegeStorm.wanted(repo, state, sid):
 		if not SiegeTerms.host_offers(repo, state, sid):
 			rec.owe_assault(true)
-		elif not SiegeTerms.king_answers(repo, state, rec):
-			# the commander in the town answers at once; the king there is asked tomorrow
+		elif not SiegeTerms.player_answers(repo, rec):
+			# a town that is not the crown's answers at once; the player is asked tomorrow
 			if __opens_its_gates(repo, state, sid, k, lead, id, hosts, events):
 				return []
 			rec = Siege.edit_of(state, sid)

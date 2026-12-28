@@ -1,7 +1,7 @@
 class_name BattleRite
 extends StateRecord
-## Where the rites before a field battle stand (BattleParley): a choice waiting for the king,
-## the champions' step settled that day, or what the king himself did for his men.
+## Where the rites before a field battle stand (BattleParley): a choice waiting for the player,
+## the champions' step settled that day, or the king's rite.
 
 const SOMETIMES: Array[String] = ["pending", "day", "token", "duel", "king"]
 
@@ -10,7 +10,7 @@ var day := -1
 ## The settled choice's token; `pending` has its own.
 var token := ""
 var duel: Duel = null
-## null while the king has done nothing.
+## null while no rite has been done.
 var king: KingsRite = null
 
 
@@ -53,7 +53,7 @@ func _new_part(field: String) -> StateRecord:
 	return super._new_part(field)
 
 
-## A choice of the parley the king has not answered: the envoys' (`step` of BattleEnvoys, and
+## A choice of the parley the player has not answered: the envoys' (`step` of BattleEnvoys, and
 ## `called` the enemy's opening), the champions' (`called` the enemy's caller, "" for none) or the
 ## king's rite (BattleKingsRite).
 class Choice:

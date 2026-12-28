@@ -327,14 +327,14 @@ class Summons:
 		extra.erase("regiments")
 
 
-## KING_REPORT: a battle's letter to the king, from where it is fought, or a `letter` of no battle
-## (`battle_id` -1), whole.
+## KING_REPORT: a `letter` of no battle (`battle_id` -1), whole, or a battle's letter to the king from
+## where it is fought: those of an older save ride on, and none sets out now (BattleLetters).
 class Report:
 	extends CourierOrder
 	const OF: Array[String] = ["action_code", "battle_id", "report"]
 	const SOMETIMES: Array[String] = ["place", "letter"]
 	var battle_id := 0
-	var report := KingReport.new()   ## as BattleLetters writes it
+	var report := KingReport.new()   ## as BattleLetters wrote it
 	var place: Variant = ""   ## where the battle is, in words; "" in a report that set out before it was named
 	var letter: Missive = null
 

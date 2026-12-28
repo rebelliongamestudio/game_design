@@ -634,7 +634,7 @@ msgid "battle.effect.hold"
 msgstr "{defence_signed}% defence, and morale falls {morale}% slower. The line stands and does not pursue."
 
 msgid "battle.effect.inspire"
-msgstr "+{morale} morale, and +{king} more with the king present. Morale falls {slower}% slower for {resist_days_as_days}. It cannot be repeated for {cooldown_days_as_days}."
+msgstr "+{morale} morale. Morale falls {slower}% slower for {resist_days_as_days}. It cannot be repeated for {cooldown_days_as_days}."
 
 msgid "battle.effect.retreat"
 msgstr "The whole side leaves the field by the roads and gives up ground, morale and stores. Breaking camp takes its time, and the enemy may pursue."
@@ -966,7 +966,7 @@ msgid "battle.reason.militia_breaks"
 msgstr "The militia breaks up into its town"
 
 msgid "battle.reason.morale"
-msgstr "The men's morale, and the king's presence if he is near"
+msgstr "The men's morale"
 
 msgid "battle.reason.must_attack"
 msgstr "Neither side would come on, so the attackers go forward"
@@ -993,25 +993,25 @@ msgid "battle.reason.resume_engagement"
 msgstr "Back into the fight it was in"
 
 msgid "battle.reason.rite_banner"
-msgstr "The king raised the royal banner over his men."
+msgstr "The royal banner went up over the men in the king's name."
 
 msgid "battle.reason.rite_banner_lost"
 msgstr "The field was lost under the royal banner."
 
 msgid "battle.reason.rite_first_blow"
-msgstr "The king's side was on its knees: the enemy has the first blow."
+msgstr "The crown's men were on their knees: the enemy has the first blow."
 
 msgid "battle.reason.rite_prayed"
-msgstr "The king knelt and prayed with his men before the battle."
+msgstr "Their commander knelt and prayed with the men before the battle, in the king's name."
 
 msgid "battle.reason.rite_raised"
-msgstr "The king raised {character} to banneret on the field."
+msgstr "{character} was raised to banneret on the field, in the king's name."
 
 msgid "battle.reason.rite_slighted"
-msgstr "The king raised {character} to banneret and passed over others of as high a name."
+msgstr "{character} was raised to banneret, and others of as high a name were passed over."
 
 msgid "battle.reason.rite_struck"
-msgstr "The king struck before the heralds were back in their lines."
+msgstr "The crown's men struck before the heralds were back in their lines."
 
 msgid "battle.reason.side_action"
 msgstr "The order in force: {action_lower}"
@@ -6762,7 +6762,7 @@ msgid "data.book.parley.quote"
 msgstr "To the enemy's herald, for his trouble: fourpence. One silver cup missing since."
 
 msgid "data.book.parley.rule"
-msgstr "When both lines stand drawn up, the enemy may send a rider first. He asks for gold, or for a truce, or tells your men to leave the field, or offers nothing at all. You can accept, refuse, or make one offer of your own. If you agree, nobody fights. His answer depends on how he rates his chances and on how hungry his men are. You have to be there: while you are away your commander may grant nothing."
+msgstr "When both lines stand drawn up, the enemy may send a rider first. He asks for gold, or for a truce, or tells your men to leave the field, or offers nothing at all. You can accept, refuse, or make one offer of your own. If you agree, nobody fights. His answer depends on how he rates his chances and on how hungry his men are."
 
 msgid "data.book.parley.title"
 msgstr "Talks before battle"
@@ -21029,19 +21029,19 @@ msgid "letter.battle.raid_spoils"
 msgstr "{raider_realm}'s beaten host leaves its plunder on the field at {place}: {spoils} in strategic goods come into {player_realm}'s stores."
 
 msgid "letter.battle.rite_banner"
-msgstr "Before the lines met at {place}, the royal banner went up beside the king."
+msgstr "Before the lines met at {place}, the royal banner went up in the king's name."
 
 msgid "letter.battle.rite_banner_lost"
 msgstr "The field at {place} was lost under the royal banner, and the whole realm will hear of it."
 
 msgid "letter.battle.rite_pray"
-msgstr "Before the lines met at {place}, the king knelt and prayed with his men."
+msgstr "Before the lines met at {place}, the men knelt with their commander and prayed in the king's name."
 
 msgid "letter.battle.rite_raise"
-msgstr "Before the lines met at {place}, the king cut the tails from {character}'s pennon: it is a banneret's banner now."
+msgstr "Before the lines met at {place}, the tails were cut from {character}'s pennon in the king's name: it is a banneret's banner now."
 
 msgid "letter.battle.rite_strike"
-msgstr "At {place} the king gave the word to strike at once, and the enemy was caught unready."
+msgstr "At {place} the word was given in the king's name to strike at once, and the enemy was caught unready."
 
 msgid "letter.battle.scout_doing_march"
 msgstr "marching toward the {compass}"
@@ -24529,9 +24529,6 @@ msgstr "Name what kind of object the task is to destroy."
 msgid "order.refused.task_has_no_target"
 msgstr "A unit task has no separate character target."
 
-msgid "order.refused.task_no_fee"
-msgstr "The chancery cannot pay for this unit task"
-
 #. P6.1c refusal: a revision or recall names a task that is not on file
 msgid "order.refused.task_no_task"
 msgstr "There is no such area task to change."
@@ -25198,7 +25195,7 @@ msgid "outcome.courier.fee_to"
 msgstr "a courier rides {what}"
 
 msgid "outcome.courier.king_direct"
-msgstr "The king gives {regiment} the order directly, {what}"
+msgstr "The order reaches {regiment} at once, {what}"
 
 msgid "outcome.courier.rides"
 msgid_plural "outcome.courier.rides"
@@ -25772,7 +25769,7 @@ msgid "siege.terms.ask.accept"
 msgstr "Open the gates"
 
 msgid "siege.terms.ask.accept_brings"
-msgstr "The enemy takes {town}. The garrison goes to our nearest town, and you leave with your life and your freedom."
+msgstr "The enemy takes {town}. The garrison goes to our nearest town."
 
 msgid "siege.terms.ask.armed"
 msgstr "The garrison may march out with its arms."
@@ -25790,10 +25787,10 @@ msgid "siege.terms.ask.refuse_brings"
 msgstr "The enemy may storm {town} on any day: strength {attack} against our {defend}."
 
 msgid "siege.terms.ask.scene"
-msgstr "{raider_realm}'s host sends a herald to the gate of {town}. It asks for the town. {leaves} {walls} {food} You are in the town yourself, so the answer is yours to give."
+msgstr "{raider_realm}'s host sends a herald to the gate of {town}. It asks for the town. {leaves} {walls} {food} The commander in the town asks for your answer."
 
 msgid "siege.terms.ask.scene_rebels"
-msgstr "The rebels send a herald to the gate of {town}. They ask for the town. {leaves} {walls} {food} You are in the town yourself, so the answer is yours to give."
+msgstr "The rebels send a herald to the gate of {town}. They ask for the town. {leaves} {walls} {food} The commander in the town asks for your answer."
 
 msgid "siege.terms.ask.starving"
 msgstr "The town has nothing left to eat."
@@ -26085,10 +26082,10 @@ msgid "ui.battle.parley.refuse"
 msgstr "Refuse the challenge"
 
 msgid "ui.battle.parley.rite_asked"
-msgstr "Your men look to you. You may do one thing for them before the lines go forward."
+msgstr "The men wait for a word from their king. One thing may be done for them in your name before the lines go forward."
 
 msgid "ui.battle.parley.rite_whom"
-msgstr "Whose pennon will you cut into a banner?"
+msgstr "Whose pennon shall be cut into a banner in your name?"
 
 msgid "ui.battle.parley.title"
 msgstr "The lines stand at {place}"
@@ -26097,7 +26094,7 @@ msgid "ui.battle.parley.title_envoys"
 msgstr "The envoys meet at {place}"
 
 msgid "ui.battle.parley.title_rite"
-msgstr "The king before his men at {place}"
+msgstr "The king's rite before the lines at {place}"
 
 msgid "ui.battle.parley.uncalled"
 msgstr "The lines stand formed and no one has ridden out. You may send a champion to call theirs out."
@@ -26478,7 +26475,7 @@ msgid "ui.map.army.halt_pencilled"
 msgstr "A halt for {regiment} is pencilled in."
 
 msgid "ui.map.army.king_direct_to"
-msgstr "The king gives {who} the order directly, {what}"
+msgstr "The order reaches {who} at once, {what}"
 
 msgid "ui.map.army.march_given_up"
 msgstr "The march is given up."
@@ -28729,7 +28726,7 @@ msgid "ui.war.folio.cost_filing"
 msgstr "{gold} gold filing"
 
 msgid "ui.war.folio.delivered_here"
-msgstr ". Delivered here: the king commands in range."
+msgstr ". Takes effect at once."
 
 #. drawn over the first rank of the folio's formation diagram; the arrow points to the front
 msgid "ui.war.folio.front"

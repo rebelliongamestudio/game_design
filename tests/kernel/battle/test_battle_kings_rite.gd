@@ -8,9 +8,9 @@ const Play := preload("res://tests/invasion_play.gd")
 const HOST := "host_test"
 
 
-## Two units of the crown ("def") drawn up against one of HOST ("att"), the king by.
+## Two units of the crown ("def") drawn up against one of HOST ("att"), the king far away.
 ## Nobody calls a champion, and the men are plain: no traits, prestige 50.
-func _field(king := true) -> Dictionary:
+func _field() -> Dictionary:
 	var f := Scenario.formed(true)
 	var s: GameState = f.state
 	for code: String in f.battle.att.units:
@@ -23,9 +23,7 @@ func _field(king := true) -> Dictionary:
 		c.attributes.merge({"boldness": 0, "temper": 0, "prestige": 50}, true)
 	for code: String in f.battle.att.units + f.battle.def.units:
 		Regiment.edit_of(s, code).morale = 60
-	var at := Units.at_m(f.repo, s, String(f.battle.def.units[0])) + (Vector2i.ZERO if king else Vector2i(200000, 0))
-	s.king_state.x_m = at.x
-	s.king_state.y_m = at.y
+	King.edit_of(s).stand(Units.at_m(f.repo, s, String(f.battle.def.units[0])) + Vector2i(200000, 0))
 	return f
 
 
@@ -69,10 +67,6 @@ func test_the_step_follows_the_champions_and_waits_across_a_save() -> void:
 		assert_eq(BattleParley.choose(f.repo, s, String(asked["token"]), "pray").status, "accepted")
 		assert_eq(BattleParley.offer(f.repo, s, f.battle.id).status, "complete", "one rite a battle")
 	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(f.state), "the answer after a load")
-
-
-func test_nobody_is_asked_while_the_king_is_away() -> void:
-	assert_eq(_to_rite(_field(false)), {}, "a king's commander does no rite")
 
 
 func test_it_stands_alone_where_neither_side_has_a_man_to_send() -> void:
@@ -243,7 +237,6 @@ func test_an_honour_bound_realm_does_not_strike() -> void:
 ## has no such morning.
 func test_a_struck_host_fights_the_first_round() -> void:
 	var repo := SuiteData.with_standoff(SuiteData.loaded())
-	repo.balance.merge({"king_battle_reach_m": 10000}, true)
 	for doctrine in repo.ai_doctrines.values():
 		doctrine.engage_odds_permille = 1001   # it never likes the odds
 	for choice: String in ["pass", "strike"]:
@@ -252,9 +245,6 @@ func test_a_struck_host_fights_the_first_round() -> void:
 		var host := Play.host(repo, RaidHost.ROLE_RAIDER)
 		Regiment.edit_of(s, foe).host = host
 		s.ai_hosts[host] = HostMind.from_dict({"mode": HostMind.MODE_ADVANCE, "target_kind": "", "target_id": "", "think_day": 0, "plunder": 0})
-		var at := Units.at_m(repo, s, String(Play.land_regiments(repo, 400)[0]))
-		s.king_state.x_m = at.x
-		s.king_state.y_m = at.y
 		var engine := TickEngine.new(repo)
 		var told: Array = []
 		var asked := false
@@ -296,10 +286,10 @@ func test_the_map_is_told_of_the_rite_on_its_day_only() -> void:
 		var show: BattleMapView.RiteShow = shows.call(state)[0]
 		assert_eq([show.key, show.kind, show.realm], ["rite:%d" % f.battle.id, "raise", realm])
 		assert_eq(show.man_code, BattleParley.unit_of(s, f.battle, "def", f.men[1]))
-		assert_has(show.line_codes, show.king_code)
+		assert_has(show.line_codes, show.lead_code)
 		assert_eq(show.line_codes.size(), f.battle.def.units.size())
-	s.king_state.follow_code = String(f.battle.def.units[1])
-	assert_eq(shows.call(s)[0].king_code, String(f.battle.def.units[1]), "he stands before the men he rides with")
+	assert_eq(shows.call(s)[0].lead_code, BattleParley.unit_of(s, f.battle, "def", BattleEnvoys.speaker(f.repo, s, f.battle, "def")),
+		"the side's commander does it, before his own men")
 	f.battle["rounds"] = 1
 	assert_eq(shows.call(s).size(), 0, "not once they fight")
 	f.battle["rounds"] = 0

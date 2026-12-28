@@ -222,7 +222,7 @@ static func __story_view(repo: DataRepository, id: String) -> DecisionView.Event
 	return out
 
 
-## The terms a host offers the town the king is in, and what either answer brings; of terms that stood, that they
+## The terms a host offers a town of the crown's, and what either answer brings; of terms that stood, that they
 ## are off and why.
 static func __terms_view(repo: DataRepository, state: GameState, rec: Siege) -> DecisionView.Event:
 	var out := DecisionView.Event.new()
@@ -473,7 +473,7 @@ static func effect_text(rule: BattleOrderRule) -> Variant:
 		"attack": return Msg.make("battle.effect.attack", {"attack_signed": __change_percent(rule.attack_permille), "defence_signed": __change_percent(rule.defence_permille),
 			"supply": rule.extra_supply_permille / 10})
 		"hold": return Msg.make("battle.effect.hold", {"defence_signed": __change_percent(rule.defence_permille), "morale": -__change_percent(rule.morale_decay_permille)})
-		"inspire": return Msg.make("battle.effect.inspire", {"morale": rule.morale_gain, "king": rule.king_morale_bonus, "slower": -__change_percent(rule.inspire_morale_decay_permille), "resist_days": rule.inspire_duration_days, "cooldown_days": rule.cooldown_days})
+		"inspire": return Msg.make("battle.effect.inspire", {"morale": rule.morale_gain, "slower": -__change_percent(rule.inspire_morale_decay_permille), "resist_days": rule.inspire_duration_days, "cooldown_days": rule.cooldown_days})
 		"retreat": return Msg.make("battle.effect.retreat")
 		"surrender": return Msg.make("battle.effect.surrender")
 	return ""

@@ -4,15 +4,15 @@ extends RefCounted
 ## each answer gives and what it costs, and what came of it. Pure reads.
 
 
-## The waiting step for the parley's window: the king, the commander he faces, and each rite with its
-## gains and its price. A strike his honour or his laws bar is there too, with the reason.
+## The waiting step for the parley's window: the commander who performs the rite, the one he faces, and
+## each rite with its gains and its price. A strike that honour or the laws bar is there too, with the reason.
 static func asked(repo: DataRepository, state: GameState, battle: Battle, pending: Dictionary) -> DecisionView.Rite:
 	var crown := BattleParley.crown_side(state, battle)
 	var out := DecisionView.Rite.new()
 	out.step = BattleKingsRite.STEP
 	out.place = BattleStruggle.name_of(repo, state, battle)
 	out.place_pack = MapCoords.metres_to_pack(repo, battle.at())
-	out.king = BattlePresentation.man_view(repo, state, "you")
+	out.leader = BattlePresentation.man_view(repo, state, BattleEnvoys.speaker(repo, state, battle, crown))
 	out.enemy = BattlePresentation.man_view(repo, state, BattleEnvoys.speaker(repo, state, battle, BattleParley.other_side(crown)))
 	for choice: String in pending["choices"]:
 		var option := DecisionView.RiteAnswer.new()
@@ -36,10 +36,12 @@ static func asked(repo: DataRepository, state: GameState, battle: Battle, pendin
 	return out
 
 
-## What the king did, for the window (BattleKingsRite.perform's line).
+## What was done, for the window (BattleKingsRite.perform's line).
 static func result(repo: DataRepository, state: GameState, line: Dictionary) -> BattleView.RiteDone:
 	var out := BattleView.RiteDone.new()
-	out.king = BattlePresentation.man_view(repo, state, "you")
+	var battle := Battle.by_id(state, int(line["battle_id"]))
+	if battle != null:
+		out.leader = BattlePresentation.man_view(repo, state, BattleEnvoys.speaker(repo, state, battle, String(line["crown_side"])))
 	out.man = BattlePresentation.man_view(repo, state, String(line["man"]))
 	out.said = letter(line, MapManors.field_label(repo, state, String(line["town"]), Vector2i(int(line["place_x_m"]), int(line["place_y_m"]))))
 	for row: Dictionary in line["effects"]:
@@ -47,7 +49,7 @@ static func result(repo: DataRepository, state: GameState, line: Dictionary) -> 
 	return out
 
 
-## The rite the king did over `battle` today, before any round, for the map; null for none.
+## The rite done before `battle` today, before any round, for the map; null for none.
 static func show(repo: DataRepository, state: GameState, battle: Battle) -> BattleMapView.RiteShow:
 	var rites := battle.talk.rites
 	if battle.rounds != 0 or rites == null or rites.king == null or rites.day != state.absolute_day():
@@ -58,7 +60,9 @@ static func show(repo: DataRepository, state: GameState, battle: Battle) -> Batt
 	out.kind = rites.king.kind
 	var line: Array = battle.side(crown).units
 	out.line_codes.assign(line.filter(func(code: String) -> bool: return state.regiments.has(code)))
-	out.king_code = state.king_state.follow_code if state.king_state.follow_code in line else BattleEnvoysView.rides_from(state, battle, crown)
+	var leader := BattleEnvoys.speaker(repo, state, battle, crown)
+	var from := BattleParley.unit_of(state, battle, crown, leader)
+	out.lead_code = from if from != "" else String(line[0])
 	out.man_code = BattleParley.unit_of(state, battle, crown, rites.king.man) if rites.king.man != "" else ""
 	out.realm = repo.resolve_realm("player_realm")
 	return out

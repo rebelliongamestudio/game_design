@@ -2,20 +2,18 @@ class_name KnownStrength
 extends RefCounted
 ## What the crown knows of a unit's strength in a battle: the one number its block and its bar on
 ## the map are both drawn from, so counting the men drawn never tells more than the bar. And, once the
-## battle is over, what its report may tell of the foe: his numbers, and which of his units were met.
+## battle is over, what its report may tell of the foe's numbers.
 
 
 class Reading:
 	var men := 0  ## the men it has: an own unit's fit men, a foe's as the crown reckons them
 	var brought := 0  ## the men it brought to the battle, reckoned the same way
 	var estimate := false  ## a foe's: a step count, never a head count
-	var stale := false  ## an own unit that has fought since the king last had word of it
-	var shaken := false  ## an own unit close to breaking, as far as the king knows
+	var shaken := false  ## an own unit close to breaking
 
 
-## `code`'s strength in `battle`. A foe's is the seers' estimate (Sight.about) in whole steps. An
-## own unit out of the king's reach stands as its last report has it, before the first as it came (a
-## battle that never counted it in: as it is).
+## `code`'s strength in `battle`. A foe's is the seers' estimate (Sight.about) in whole steps; an own
+## unit's is what it has.
 static func of(repo: DataRepository, state: GameState, battle: Battle, code: String) -> Reading:
 	var out := Reading.new()
 	if Units.is_foe(state, code) and not DevMode.on:
@@ -25,17 +23,10 @@ static func of(repo: DataRepository, state: GameState, battle: Battle, code: Str
 		out.brought = maxi(out.men, __stepped(repo, came))
 		return out
 	out.brought = __brought(battle.book.personnel_entries, code, ["fit"])
-	var remote := not Units.is_foe(state, code) and out.brought > 0 and awaits_report(repo, state, code)
-	var known := known_unit(repo, state, code) if remote else null
-	# a round fought since the last word of it: what the king knows is no longer what stands
-	out.stale = remote and battle.rounds > 0 and int(battle.last_resolved_day) > (known.day if known != null else -1)
-	if remote and known == null:
-		out.men = out.brought
-		return out
-	out.men = known.fit if remote else ArmySystem.fit_count(repo, state, code)
+	out.men = ArmySystem.fit_count(repo, state, code)
 	out.brought = maxi(out.men, out.brought)
 	var record := Units.record_or_start(repo, state, code)
-	var morale := known.morale if remote else (record.morale if record != null else 0)
+	var morale := record.morale if record != null else 0
 	out.shaken = morale <= MilitaryQuality.break_morale(repo, state, code) + int(repo.bal("battle_shaken_margin"))
 	return out
 
@@ -76,18 +67,6 @@ static func of_record(repo: DataRepository, record: BattleRecord, side: String) 
 			out["brought"] += __stepped(repo, __brought(record.entries, unit.code, ["fit", "wounded"]))
 			if unit.fled != null:
 				out["fled"] = int(out.get("fled", 0)) + __stepped(repo, int(unit.fled))
-	return out
-
-
-## The units of the foe on `side` that our men met hand to hand in a battle, out of its record's rounds,
-## code -> true. One that only shot from behind his line, or never came to blows, is not among them.
-static func met_in_record(record: BattleRecord, side: String) -> Dictionary:
-	var out := {}
-	for event: Dictionary in record.events:
-		if event.get("kind", "") == "round":
-			for pair: Dictionary in event.get("pairs", []):
-				for code in LinePair.from_dict(pair).fighters(side):
-					out[code] = true
 	return out
 
 
@@ -164,10 +143,9 @@ static func known_unit(repo: DataRepository, state: GameState, code: String) -> 
 	return known
 
 
-## Whether the king sees unit `code` with his own eyes: he is by it, or it is his and he is at the
-## battle it fights in.
+## Whether `code` is seen as it stands, with no report to wait for: it is the crown's and in a battle,
+## or the king is by it.
 static func local_unit(repo: DataRepository, state: GameState, code: String) -> bool:
 	var unit := Units.record_or_start(repo, state, code)
-	return unit != null and (MapCoords.within_m(KingSystem.position(state),
-		unit.at(), int(repo.bal("king_command_radius_m")))
-		or KingSystem.attends_battle_of(repo, state, code))
+	return unit != null and (state.regiments.has(code) and Battle.of(state, code) != null
+		or MapCoords.within_m(KingSystem.position(state), unit.at(), int(repo.bal("king_command_radius_m"))))

@@ -201,10 +201,9 @@ func _offer_battle_event(state: GameState, id: int) -> Progress:
 	return offer
 
 
-## The battle's parley once its lines stand (BattleParley.offer): the king's choice blocks
-## the day; a challenge the commander settled, or the king's answered one, goes into the
-## day's battles once when it is news (BattleParley.is_news, as in its report), after what
-## the envoys said to an absent king's commander. The king's own talk with them went in as he
+## The battle's parley once its lines stand (BattleParley.offer): the player's choice blocks
+## the day; an answered challenge goes into the day's battles once when it is news
+## (BattleParley.is_news, as in its report). The talk with the envoys went in as it was
 ## answered (resolve_decision).
 func _offer_parley(state: GameState, id: int) -> Progress:
 	var offer := BattleParley.offer(data, state, id)
@@ -215,7 +214,6 @@ func _offer_parley(state: GameState, id: int) -> Progress:
 		var battle := Battle.by_id(state, id)
 		var token := battle.talk.rites.token
 		var today := DayResolution.edit_of(state)
-		today.journal.battles.append_array(offer.events)
 		if BattleParley.is_news(offer.duel) and not today.journal.has_battle_token(token):
 			var line := offer.duel.to_dict()
 			line.merge({"kind": "duel", "battle_id": id, "token": token, "crown_side": BattleParley.crown_side(state, battle),
@@ -297,8 +295,8 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 		"FIXED_TACTICAL_SUBSTEPS":
 			return _resolve_battles(state, in_parts)
 		"SIEGES":
-			# the king in a town that is offered terms, or whose mine gives way, is asked first; once he has
-			# answered, the phase begins again
+			# a town of the crown's that is offered terms, or a mine of the crown's that gives way, is put to
+			# the player first; once he has answered, the phase begins again
 			var asked := SiegeTerms.question(data, state)
 			if asked.is_empty():
 				asked = SiegeMine.question(data, state)

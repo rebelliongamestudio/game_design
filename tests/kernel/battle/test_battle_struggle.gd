@@ -1,5 +1,5 @@
 extends GutTest
-## Which battles stop the clock as they begin, how the king hears of the others, and what each is called
+## Which battles stop the clock as they begin, how the player hears of the others, and what each is called
 ## (docs/design/GAME_RULES.md, "The start of a battle").
 
 const SuiteData := preload("res://tests/suite_data.gd")
@@ -10,7 +10,7 @@ var repo: DataRepository
 var state: GameState
 
 
-## Two contacts on one day `apart_m` from each other, the king away from both and no odds bad enough.
+## Two contacts on one day `apart_m` from each other, and no odds bad enough.
 func __two(apart_m: int) -> void:
 	repo = SuiteData.open_country(SuiteData.with_standoff(SuiteData.loaded()))
 	repo.balance["battle_stop_odds_permille"] = 0
@@ -22,9 +22,6 @@ func __two(apart_m: int) -> void:
 	var second: String = foes.filter(func(code: String) -> bool:
 		return absi(state.foes[code].y_m - state.regiments[String(mine[0])].y_m) > 50000)[0]
 	Play.place(repo, state, second, at + Vector2i(1000, 0), ArmySystem.ORDER_STANDBY)
-	var king := King.edit_of(state)
-	king.stand(at + Vector2i(0, 400000))
-	assert_false(KingSystem.attends_event(repo, state, {"place_x_m": at.x, "place_y_m": at.y}), "the king is away")
 
 
 ## The battles a stop was made for in one day, each answered.
@@ -58,26 +55,18 @@ func test_bad_odds_stop_it_again() -> void:
 	assert_eq(__stops(TickEngine.new(repo)).size(), 2)
 
 
-func test_a_battle_the_king_is_at_stops_it() -> void:
-	__two(20000)
-	BattleContacts.detect_contacts(repo, state)
-	var later := state.battles[-1]
-	assert_false(BattleStruggle.stops_the_clock(repo, state, later, 500))
-	King.edit_of(state).stand(later.at())
-	assert_true(BattleStruggle.stops_the_clock(repo, state, later, 500))
-
-
-## The one that made no stop: its tag is on the map the same day, and its report is on the road.
-func test_the_king_hears_of_a_battle_that_made_no_stop() -> void:
+## The one that made no stop: its tag is on the map and its letter on the board the same day.
+func test_a_battle_that_made_no_stop_is_told_the_same_day() -> void:
 	__two(20000)
 	var stopped := __stops(TickEngine.new(repo))
 	var silent := state.battles.filter(func(b: Battle) -> bool: return not b.id in stopped)[0] as Battle
 	var crown := repo.resolve_realm("player_realm")
 	var sites: Array = BattlePresentation.map_snapshot(repo, state, crown).fields.map(func(s: BattleMapView.Site) -> int: return s.id)
 	assert_has(sites, silent.id)
-	var told := state.couriers.filter(func(c: Courier) -> bool:
-		return c.kind == CourierKind.KING_REPORT and (c.orders[0] as CourierOrder.Report).battle_id == silent.id)
-	assert_eq(told.size(), 1, "one rider brings its report")
+	var told := state.missives.filter(func(m: Missive) -> bool:
+		return m.kind == "battle" and m.battle != null and m.battle.battle_id == silent.id)
+	assert_eq(told.size(), 1)
+	assert_false(state.couriers.any(func(c: Courier) -> bool: return c.kind == CourierKind.KING_REPORT), "no rider brings it")
 
 
 func test_a_struggle_ends_with_time_and_with_another_foe() -> void:

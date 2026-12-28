@@ -229,16 +229,6 @@ static func decision(repo: DataRepository, state: GameState, battle: Battle) -> 
 	return out
 
 
-## The talk with no king there to answer it: his commander may grant nothing. Returns the day's lines.
-static func unanswered(repo: DataRepository, state: GameState, battle: Battle) -> Array:
-	var asked := decision(repo, state, battle)
-	var line := __line(repo, state, battle, asked, "")
-	if not is_news(line):
-		return []
-	BattleReport.note(battle, [line])
-	return [line]
-
-
 ## The king's `choice` in `asked` (one of its choices), carried out. {talk: what was said and what
 ## it cost, over: whether the battle ended by it, events: the day's lines}.
 static func answer(repo: DataRepository, state: GameState, battle: Battle, asked: BattleRite.Choice, choice: String) -> Dictionary:
@@ -263,8 +253,7 @@ static func is_news(line: Dictionary) -> bool:
 	return String(line["opening"]) != DEFIANCE or String(line["choice"]).begins_with(OFFER)
 
 
-## The talk as the battle's report, the day and the window have it. `agreed` "" for no terms,
-## `choice` "" when no king answered.
+## The talk as the battle's report, the day and the window have it. `agreed` "" for no terms.
 static func __line(repo: DataRepository, state: GameState, battle: Battle, asked: BattleRite.Choice, choice: String) -> Dictionary:
 	var crown := BattleParley.crown_side(state, battle)
 	return {"kind": STEP, "battle_id": battle.id, "token": asked.token, "crown_side": crown,

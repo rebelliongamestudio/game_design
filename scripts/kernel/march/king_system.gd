@@ -16,16 +16,17 @@ static func position(state: GameState) -> Vector2i:
 	return state.king_state.at()
 
 
-## Whether an order of the king's reaches his unit `code` with no courier: he is by it, or at the
-## battle it fights in.
+## Whether an order reaches the crown's unit `code` with no courier: it is in a battle, or the king is
+## by it.
 static func can_command(repo: DataRepository, state: GameState, code: String) -> bool:
 	var reg := Units.row(repo, code, state)
 	if reg == null or Units.is_foe(state, code) or not state.regiments.has(code):
 		return false
+	if Battle.of(state, code) != null:
+		return true
 	var target := MapCoords.pack_to_metres(repo,
 		Units.position_of(repo, state, reg))
-	return Vector2(position(state)).distance_to(Vector2(target)) <= int(repo.bal("king_command_radius_m")) \
-		or attends_battle_of(repo, state, code)
+	return Vector2(position(state)).distance_to(Vector2(target)) <= int(repo.bal("king_command_radius_m"))
 
 
 ## Set a route in whole metres. The final point is the destination; all prior
@@ -185,30 +186,10 @@ static func attends_event(repo: DataRepository, state: GameState, event: Diction
 		String(event.get("kind", "")) == "end", int(repo.bal("king_battle_reach_m")))
 
 
-## Whether the king is at the battle his unit `code` fights in; false for one in none and for a foe.
-static func attends_battle_of(repo: DataRepository, state: GameState, code: String) -> bool:
-	if not state.regiments.has(code):
-		return false
-	var battle := Battle.of(state, code)
-	return battle != null and attends(repo, state, battle)
-
-
 static func __within(repo: DataRepository, state: GameState, codes: Array, at: Vector2i, over: bool,
 		radius: int) -> bool:
 	return MapCoords.within_m(position(state), at, radius) or codes.any(func(code: String) -> bool:
 		return (state.regiments.has(code) or over and state.foes.has(code)) and MapCoords.within_m(position(state), Units.at_m(repo, state, code), radius))
-
-
-## A battle's passive royal morale support: the king close to it, within `king_command_radius_m`.
-## Derived on read, never stored.
-static func morale_support(repo: DataRepository, state: GameState, code: String) -> int:
-	var reg := Units.row(repo, code, state)
-	if reg == null or Units.is_foe(state, code):
-		return 0
-	var battle := Battle.of(state, code)
-	if battle == null or not __within(repo, state, battle.att.units + battle.def.units, battle.at(), false, int(repo.bal("king_command_radius_m"))):
-		return 0
-	return int(repo.bal("king_battle_morale_support"))
 
 
 ## The king withdraws safely without changing the battle or its regiments.
@@ -218,10 +199,10 @@ static func safe_departure(repo: DataRepository, state: GameState, battle_id: in
 	return __withdraw(repo, state, "", Msg.make("outcome.king.withdraws_from_battle"))
 
 
-## The king leaves `town`, which opens its gates to the enemy, for the nearest other of his own; a king
-## who rides with a regiment goes where it goes.
+## The king, if he is in `town`, leaves it for the nearest other of his own as it opens its gates to the
+## enemy; a king who rides with a regiment goes where it goes.
 static func leave_town(repo: DataRepository, state: GameState, town: String) -> void:
-	if state.king_state.follow_code == "":
+	if state.king_state.follow_code == "" and state.king_state.is_placed() and CampSlots.in_reach(repo, town, position(state)):
 		__withdraw(repo, state, town, Msg.make("outcome.king.leaves_town", {"town": town}))
 
 

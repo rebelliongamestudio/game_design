@@ -64,12 +64,12 @@ class EnvoyShow:
 	var enemy_realm := ""
 
 
-## What the king did for his men on this day (BattleRite.KingsRite), to be played once.
+## The king's rite done on this day (BattleRite.KingsRite), to be played once.
 class RiteShow:
 	extends RefCounted
 	var key := ""
 	var kind := ""
-	var king_code := ""  ## the unit before which he does it
+	var lead_code := ""  ## the unit of the commander who performs it, before which he does
 	var man_code := ""  ## the banneret's, "" for another rite
 	var realm := ""  ## the crown's, whose flag is unfurled
 	var line_codes: Array[String] = []  ## every unit of the crown's there
