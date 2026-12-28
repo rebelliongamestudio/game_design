@@ -156,7 +156,7 @@ func _run(k: Kernel, kind: StringName, args: Array = []) -> Variant:
 			return out["reply"]
 	return null
 
-## --- the reserve stays home (ECONOMY_SYSTEM.md §7 War; PROLOGUE_ACTS.md §4.1) ---
+## --- the reserve stays home (ECONOMY_SYSTEM.md §7.2; PROLOGUE_ACTS.md §4.1) ---
 
 func _host_row(code: String) -> RaidHost:
 	for row: RaidHost in data.raid_hosts:
