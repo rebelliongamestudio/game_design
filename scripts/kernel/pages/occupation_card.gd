@@ -21,6 +21,11 @@ static func under_the_name(repo: DataRepository, state: GameState, town: String,
 	return Msg.make(key, {"inner": inner, "outer": outer})
 
 
+## Whether `town` is held by arms, by either side.
+static func is_taken(repo: DataRepository, state: GameState, town: String) -> bool:
+	return __held(repo, state, town) != null
+
+
 ## Whether `town` is another realm's and the crown's men have taken it.
 static func is_ours(repo: DataRepository, state: GameState, town: String) -> bool:
 	var held := __held(repo, state, town)
