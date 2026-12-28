@@ -1,6 +1,6 @@
 extends GutTest
-## The letter of the day the crown's capital is besieged (CapitalLetters): it opens by itself, says how long the town
-## may hold and what else counts, and offers to call regiments back.
+## The letter of the day the crown's capital is besieged (CapitalLetters): it opens by itself, says that the town may
+## fall within days and what else counts, and offers to call regiments back.
 
 const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")
@@ -45,13 +45,6 @@ func __besiege(of: String) -> Array:
 	return HostSieges.settle_day(repo, s, [])
 
 
-## The capital has `units` of food, all of it in its stores.
-func __leave_food(units: int) -> void:
-	s.town_stock[capital] = TownStock.new(units)
-	for code: String in ArmyGround.defenders_of(repo, s, capital):
-		Regiment.edit_of(s, code).supplies = 0
-
-
 func __letters() -> Array:
 	return s.missives.filter(func(m: Missive) -> bool: return m.kind == CapitalLetters.KIND)
 
@@ -67,17 +60,10 @@ func __lines(m: Missive) -> Array:
 	return m.facts.map(func(f: Missive.Fact) -> String: return Msg.key_of(f.told()))
 
 
-func __words(m: Missive, key: String) -> String:
-	for f in m.facts:
-		if Msg.key_of(f.told()) == key:
-			return Words.text(repo, s, f.told())
-	return ""
-
-
 func test_the_rebels_siege_of_the_capital_opens_a_letter_of_its_own() -> void:
 	var m := __rebels_besiege()
 	assert_eq(m.title, Msg.make("letter.title.capital_besieged", {"town": capital}))
-	assert_eq(__lines(m), ["letter.battle.siege_sat_down_rebels", "letter.capital.food", "letter.capital.help_none",
+	assert_eq(__lines(m), ["letter.battle.siege_sat_down_rebels", "letter.capital.may_fall", "letter.capital.help_none",
 		"letter.capital.still_to_win", "letter.text.revolt_ways"])
 	assert_true(MissiveBoard.opens_itself(m))
 
@@ -85,7 +71,7 @@ func test_the_rebels_siege_of_the_capital_opens_a_letter_of_its_own() -> void:
 func test_a_foreign_host_makes_the_same_letter_without_the_war_to_win() -> void:
 	CapitalLetters.route(repo, s, __besiege(Play.host(repo, RaidHost.ROLE_MAIN)))
 	assert_eq(__letters().size(), 1)
-	assert_eq(__lines(__letters()[0]), ["letter.battle.siege_sat_down", "letter.capital.food", "letter.capital.help_none"])
+	assert_eq(__lines(__letters()[0]), ["letter.battle.siege_sat_down", "letter.capital.may_fall", "letter.capital.help_none"])
 	assert_true(MissiveBoard.opens_itself(__letters()[0]))
 
 
@@ -97,24 +83,6 @@ func test_another_town_and_the_days_after_make_none() -> void:
 	CapitalLetters.route(repo, s, events)
 	CapitalLetters.route(repo, s, HostSieges.settle_day(repo, s, []))
 	assert_eq(__letters(), [])
-
-
-func test_it_counts_the_days_of_food() -> void:
-	__rebels_rise()
-	var events := __besiege(s.revolt.host)
-	var need := SiegeBlockade.need(repo, s, capital)
-	assert_gt(need, 0)
-	__leave_food(need * 6 + need - 1)
-	CapitalLetters.route(repo, s, events)
-	assert_string_starts_with(__words(__letters()[0], "letter.capital.food"), "As things stand, the town has food for 6 days.")
-
-
-func test_a_town_with_nothing_left_says_so() -> void:
-	__rebels_rise()
-	var events := __besiege(s.revolt.host)
-	__leave_food(0)
-	CapitalLetters.route(repo, s, events)
-	assert_has(__lines(__letters()[0]), "letter.capital.food_none")
 
 
 func test_it_knows_of_a_regiment_on_its_way() -> void:
@@ -136,7 +104,7 @@ func test_a_garrison_that_may_not_give_up_its_town_is_not_said_to_make_terms() -
 	for code: String in ArmyGround.defenders_of(repo, s, capital):
 		s.law_in_force["unit:" + code] = LawsHeld.new({"own_surrender": LawVersion.new("forbid", 1)})
 	CapitalLetters.route(repo, s, events)
-	assert_eq(__lines(__letters()[0]).slice(1, 3), ["letter.capital.food_no_terms", "letter.capital.help_none_no_terms"])
+	assert_eq(__lines(__letters()[0]).slice(1, 3), ["letter.capital.may_fall_no_terms", "letter.capital.help_none_no_terms"])
 
 
 func test_it_offers_to_call_back_the_regiments_that_are_nearest() -> void:

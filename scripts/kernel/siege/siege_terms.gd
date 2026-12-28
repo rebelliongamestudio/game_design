@@ -82,27 +82,15 @@ static func weigh(repo: DataRepository, state: GameState, id: String, offer: Sie
 ## siege_terms_full_days of food.
 @warning_ignore("integer_division")  # whole days' food
 static func food_permille(repo: DataRepository, state: GameState, rec: Siege) -> int:
+	var units := rec.stores
 	var days := TownMilitia.works_rule(repo, state, rec.town).stores_days
 	if rec.defender == repo.resolve_realm("player_realm"):
 		days = int(repo.bal("siege_terms_full_days"))
+		units = TownStores.stock_of(state, rec.town).total()
+		for code: String in ArmyGround.defenders_of(repo, state, rec.town):
+			units += state.regiments[code].supplies
 	var full := SiegeBlockade.need(repo, state, rec.town) * days
-	return clampi(__food(repo, state, rec) * 1000 / full, 0, 1000) if full > 0 else 1000
-
-
-## The whole days the town of `rec` can eat from what it has now, if nothing more comes in.
-@warning_ignore("integer_division")  # whole days
-static func food_days(repo: DataRepository, state: GameState, rec: Siege) -> int:
-	return __food(repo, state, rec) / maxi(SiegeBlockade.need(repo, state, rec.town), 1)
-
-
-## What the town of `rec` has to eat, supply units (food_permille says whose).
-static func __food(repo: DataRepository, state: GameState, rec: Siege) -> int:
-	if rec.defender != repo.resolve_realm("player_realm"):
-		return rec.stores
-	var units := TownStores.stock_of(state, rec.town).total()
-	for code: String in ArmyGround.defenders_of(repo, state, rec.town):
-		units += state.regiments[code].supplies
-	return units
+	return clampi(units * 1000 / full, 0, 1000) if full > 0 else 1000
 
 
 ## The most gold that moves the town, whole tens.

@@ -20524,6 +20524,12 @@ msgstr "{raider_realm}在{place}附近的人马已掉头回国。"
 msgid "letter.battle.host_news_withdraw_rebels"
 msgstr "{place}附近的叛军已掉头返回自己的领地。"
 
+msgid "letter.battle.host_way_seen"
+msgstr "我们的人望得见他们的一部分人马，正向{compass}行进。"
+
+msgid "letter.battle.host_way_unseen"
+msgstr "我们没有人望得见他们，说不准他们要去哪里。"
+
 msgid "letter.battle.march_given_up"
 msgstr "{regiment}放弃了前往{place}的行军。"
 
@@ -20723,15 +20729,6 @@ msgstr "一份战报送到国王手中。"
 msgid "letter.battle_spoils_at"
 msgstr "在{place}收缴战利品"
 
-msgid "letter.capital.food"
-msgstr "照现在的情形，城里的粮食够吃 {days_as_days}。城也可能丢得更早：被强攻打下，或者守军谈好条件开城。"
-
-msgid "letter.capital.food_no_terms"
-msgstr "照现在的情形，城里的粮食够吃 {days_as_days}。敌人可能更早强攻。你的军法不许守军交出城镇。"
-
-msgid "letter.capital.food_none"
-msgstr "城里已经没有粮食。城随时可能丢：被强攻打下，或者守军谈好条件开城。"
-
 msgid "letter.capital.help_coming"
 msgstr "援军已在路上，守军也知道。他们不会那么容易开城。"
 
@@ -20740,6 +20737,12 @@ msgstr "现在没有军团赶去。守军知道援军要来，就没那么容易
 
 msgid "letter.capital.help_none_no_terms"
 msgstr "现在没有军团赶去。"
+
+msgid "letter.capital.may_fall"
+msgstr "城几天之内就可能丢：被强攻打下，或者守军谈好条件开城。"
+
+msgid "letter.capital.may_fall_no_terms"
+msgstr "城几天之内就可能丢。你的军法不许守军交出城镇。"
 
 msgid "letter.capital.still_to_win"
 msgstr "保住{town}不等于打赢这场仗。"

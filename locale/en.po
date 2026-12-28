@@ -20926,6 +20926,12 @@ msgstr "{raider_realm}'s men near {place} have turned for home."
 msgid "letter.battle.host_news_withdraw_rebels"
 msgstr "The rebels near {place} have turned back for their own lands."
 
+msgid "letter.battle.host_way_seen"
+msgstr "Our men can see some of them, marching toward the {compass}."
+
+msgid "letter.battle.host_way_unseen"
+msgstr "None of our men has them in sight, so nobody can say where they are bound."
+
 msgid "letter.battle.march_given_up"
 msgstr "{regiment} has given up its march to {place}."
 
@@ -21125,15 +21131,6 @@ msgstr "A battle report reaches the king."
 msgid "letter.battle_spoils_at"
 msgstr "Battlefield spoils received at {place}"
 
-msgid "letter.capital.food"
-msgstr "As things stand, the town has food for {days_as_days}. It may fall sooner: by storm, or because the garrison opens the gates on terms."
-
-msgid "letter.capital.food_no_terms"
-msgstr "As things stand, the town has food for {days_as_days}. It may be stormed sooner. Your laws forbid the garrison to give it up."
-
-msgid "letter.capital.food_none"
-msgstr "The town has no food left. It may fall on any day: by storm, or because the garrison opens the gates on terms."
-
 msgid "letter.capital.help_coming"
 msgstr "Help is on its way, and the garrison knows it. It will be slower to open its gates."
 
@@ -21142,6 +21139,12 @@ msgstr "No regiment is on its way there. A garrison that knows help is coming is
 
 msgid "letter.capital.help_none_no_terms"
 msgstr "No regiment is on its way there."
+
+msgid "letter.capital.may_fall"
+msgstr "The town may fall within days: by storm, or because the garrison opens the gates on terms."
+
+msgid "letter.capital.may_fall_no_terms"
+msgstr "The town may fall within days. Your laws forbid the garrison to give it up."
 
 msgid "letter.capital.still_to_win"
 msgstr "Saving {town} does not win the war."

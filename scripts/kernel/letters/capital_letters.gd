@@ -1,7 +1,7 @@
 class_name CapitalLetters
 extends RefCounted
 ## The letter of the day an enemy sits down before the crown's capital, a foreign host or the rebels: how it stands,
-## how long the town's food lasts and what may end it sooner, and whether help is on its way. It stops the clock
+## that the town may fall within days and by what, and whether help is on its way. It stops the clock
 ## and opens by itself (MissiveBoard.opens_itself), and offers to call regiments back. Of the rebels' siege it says
 ## too that the war is still to be won. The day's battle letter leaves this siege's beginning to it.
 
@@ -64,10 +64,8 @@ static func __to_call(repo: DataRepository, state: GameState, rec: Siege) -> Arr
 static func __facts(repo: DataRepository, state: GameState, e: Dictionary) -> Array[Missive.Fact]:
 	var rec := Siege.at_town(state, String(e["town"]))
 	var no_terms := SiegeTerms.are_forbidden(repo, state, rec.town)
-	var days := SiegeTerms.food_days(repo, state, rec)
 	var out: Array[Missive.Fact] = [MissiveWriter._siege_fact(repo, state, e)]
-	out.append(__sentence("food", "letter.capital.food_no_terms" if no_terms
-		else "letter.capital.food" if days > 0 else "letter.capital.food_none", {"days": days}))
+	out.append(__sentence("fall", "letter.capital.may_fall_no_terms" if no_terms else "letter.capital.may_fall"))
 	if not SiegeTerms.relief_comes(repo, state, rec):
 		out.append(__sentence("help", "letter.capital.help_none_no_terms" if no_terms else "letter.capital.help_none"))
 	elif not no_terms:

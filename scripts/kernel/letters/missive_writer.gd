@@ -448,7 +448,8 @@ static func _siege_fact(repo: DataRepository, state: GameState, e: Dictionary) -
 ## The hosts' day (EnemyAi.step_day / think_day events) in ONE letter, a line
 ## per host that crossed the border (`host_advance`) or changed its mode
 ## (`host_mode`: SIEGE, RAID, WITHDRAW, RETREAT — `letter.battle.host_news_*`),
-## and one for a host that goes on from the town it holds (`left`, moves_on);
+## and one for a host that goes on from the town it holds (`left`, moves_on); behind the rebels' setting out,
+## the way they march (SightLetters.way_of);
 ## null when none of them is news. Where: a siege's or a raid's target, else the
 ## host's first column. No figure and no kernel reason (the enemy's morale and
 ## stores are not the crown's to read). Column `credible` when a siege or a raid
@@ -479,6 +480,10 @@ static func host_news(repo: DataRepository, state: GameState, events: Array) -> 
 			first_at = at
 		facts.append(Missive.Said.new("host@%s.%s" % [host, mode.to_lower()], Msg.make("letter.label.enemy"),
 			MissiveLog.letter_words(MissiveLog.told_of(state, host, "host_news_" + mode.to_lower()), {"place": MapManors.place_label(repo, state, at)})))
+		if mode == "ADVANCE" and HostMind.is_rebels(state, host):
+			var way := SightLetters.way_of(repo, state, host)
+			if not Msg.is_ok(way):
+				facts.append(Missive.Said.new("way@" + host, Msg.make("letter.label.enemy"), way))
 	if facts.is_empty():
 		return null
 	return Missive.new("host_news", "credible" if seen_close else "rumour", state.absolute_day(),
