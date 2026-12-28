@@ -59,5 +59,10 @@ func test_importer_reads_the_game_arms_or_fails() -> void:
 	if spearman.size() == 1:
 		assert_eq(spearman[0], {"name": "spearman", "label": "Spearmen", "type": "melee", "rural": 0.25,
 			"urban": 0.2, "crew": 1, "power": 1.0, "separate": false})
+	var halberdier: Array = (defs.get("defs", []) as Array).filter(func(d: Dictionary) -> bool: return d["name"] == "halberdier")
+	assert_eq(halberdier.size(), 1)
+	if halberdier.size() == 1:
+		assert_eq(halberdier[0], {"name": "halberdier", "label": "Halberdiers", "type": "melee", "rural": 0.25,
+			"urban": 0.2, "crew": 1, "power": 1.0, "separate": false})
 	var missing: Dictionary = importer.call("game_arm_defs", "res://tests/fixtures/no_such_data")
 	assert_true(missing.has("error"), "a missing game_arms table fails the import")

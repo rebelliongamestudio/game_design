@@ -117,6 +117,7 @@ textures = Dictionary[String, Texture2D]({
 "heavy_infantry": ExtResource("icon_heavy_infantry"),
 "militia": ExtResource("icon_militia"),
 "spearman": ExtResource("12_a1ey1"),
+"halberdier": ExtResource("12_a1ey1"),
 "letter": ExtResource("icon_letter"),
 "archers": ExtResource("13_0so4y"),
 "army": ExtResource("6_mmcf5"),

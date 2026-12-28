@@ -4,7 +4,7 @@ extends SceneTree
 ##   Godot --headless --path . -s tools/balance/even_sweep.gd [-- --seeds N --from N
 ##       --mix mixed,foot,horse --set battle_tactic_stance_permille=40,battle_max_rounds=15
 ##       --turned --flat --no-king --lines --rite pray --foe-men 750 --morale 50 --first-morale 90
-##       --training 30 --learned knights_oath]
+##       --training 30 --learned knights_oath --arms halberdier,heavy_infantry]
 ## Every unit has 600 men of one arm and 80 morale, other units and commanders each seed; each side
 ## fights by its commanders' picks. Every seed is played twice a mix, with the crown attacking and
 ## holding. The crown comes from the west, whose ground lies lower: `--turned` has it come from the
@@ -14,6 +14,7 @@ extends SceneTree
 ## banneret; `--first-morale`, the heart of the crown's first unit alone, stands for what that is worth in
 ## a fight. `--foe-men` and `--morale` give the enemy other numbers and the crown's men
 ## another heart; `--training` gives the crown's men that training, and the enemy keeps what he opens with.
+## `--arms` sets arm against arm: all six of the crown's units are of the first, all six of the enemy's of the second.
 ## `--learned` is what the crown's realm has mastered (LearningRule.code). The dead of a tally
 ## are the crown's and the enemy's, a battle. `--set` plays with other values of the balance tables, `--lines` adds a line of JSON a battle.
 
@@ -164,11 +165,11 @@ func __field(mix: String, crown: String, seed_value: int) -> GameState:
 			state.foes.erase(code)
 	Play.park_army(__repo, state, __spot)
 	var west := 1 if "--turned" in __args else -1
-	__stand(state, ours, MIXES[mix], west, crown == "att", MEN, int(__option("--morale", str(MORALE))))
+	__stand(state, ours, __arms_of(mix, 0), west, crown == "att", MEN, int(__option("--morale", str(MORALE))))
 	for code: String in ours:
 		Regiment.edit_of(state, code).training = int(__option("--training", str(__repo.bal("army_start_training"))))
 	Regiment.edit_of(state, ours[0]).morale = int(__option("--first-morale", __option("--morale", str(MORALE))))
-	__stand(state, foes, MIXES[mix], -west, crown == "def", int(__option("--foe-men", str(MEN))), MORALE)
+	__stand(state, foes, __arms_of(mix, 1), -west, crown == "def", int(__option("--foe-men", str(MEN))), MORALE)
 	for code: String in foes:
 		var column := Regiment.edit_of(state, code)
 		column.extra["battle_plan"] = "attack" if crown == "def" else "hold"
@@ -181,6 +182,17 @@ func __field(mix: String, crown: String, seed_value: int) -> GameState:
 		king.travel_state = King.FOLLOWING
 		king.follow_code = ours[0]
 	return state
+
+
+## The arm of each unit of a side (0 the crown's, 1 the enemy's): the mix's, or the one `--arms` gives that side.
+func __arms_of(mix: String, side: int) -> Array:
+	var given := __option("--arms", "").split(",", false)
+	if given.is_empty():
+		return MIXES[mix]
+	var out := []
+	out.resize(UNITS)
+	out.fill(given[side])
+	return out
 
 
 ## Six of `codes` that can fight under a commander, other ones each seed.

@@ -112,6 +112,8 @@ ARMS = {'infantry': {}, 'heavy_infantry': {'CONTACT_UM': 22699, 'SEAM_UM': 1892}
         # k 25.8395 (rest height 2.4988 m at size 0.947).
         'spearman': {'CANONICAL_PHASE': 204 / 420, 'NEUTRAL_PHASE': 204 / 420, 'PLACE_NATIVE': True, 'FOOT_PHASES': (204 / 420, 348 / 420),
                      'CONTACT_UM': 23221, 'SEAM_UM': 1936}}
+# The halberdier is the spearman with another weapon: the same body, the same MARCH, a metre of him drawn as long.
+ARMS['halberdier'] = ARMS['spearman']
 
 DEFAULTS = {k: globals()[k] for k in {k for a in ARMS.values() for k in a}}
 

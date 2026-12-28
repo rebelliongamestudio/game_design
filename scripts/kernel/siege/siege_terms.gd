@@ -24,9 +24,7 @@ const ON := "continue"   ## the notice's one answer
 ## Why `offer` is refused by the town of record `id` as it stands, a message; Msg.ok() when it is taken.
 static func objection(repo: DataRepository, state: GameState, id: String, offer: SiegeOffer) -> Dictionary:
 	var rec: Siege = state.sieges[id]
-	var defenders := ArmyGround.defenders_of(repo, state, rec.town)
-	if rec.defender == repo.resolve_realm("player_realm") and not defenders.is_empty() \
-			and CampLaws.value(repo, state, "own_surrender", String(defenders[0])) == "forbid":
+	if rec.defender == repo.resolve_realm("player_realm") and are_forbidden(repo, state, rec.town):
 		return Msg.make("siege.terms.no.law")
 	var relief := relief_comes(repo, state, rec)
 	if __takes(repo, state, id, offer, relief):
@@ -40,6 +38,12 @@ static func objection(repo: DataRepository, state: GameState, id: String, offer:
 	if not rec.breach and food_permille(repo, state, rec) > repo.siege_terms[SiegeOffer.ARMED].food_permille:
 		return Msg.make("siege.terms.no.walls" if rec.integrity >= 1000 else "siege.terms.no.bread")
 	return Msg.make("siege.terms.no.relief" if relief else "siege.terms.no.fight")
+
+
+## Whether the laws of the garrison of `town`, one of the crown's, forbid it to give the town up.
+static func are_forbidden(repo: DataRepository, state: GameState, town: String) -> bool:
+	var defenders := ArmyGround.defenders_of(repo, state, town)
+	return not defenders.is_empty() and CampLaws.value(repo, state, "own_surrender", String(defenders[0])) == "forbid"
 
 
 ## Whether the town would take `offer`, with a relief on its way or not.
@@ -106,13 +110,16 @@ static func relief_comes(repo: DataRepository, state: GameState, rec: Siege) -> 
 			return mind.target_kind == HostMind.KIND_RELIEF and mind.target_id == rec.town \
 				and SiegeSystem.kingdom_of(repo, state, host) == rec.defender)
 	var inside := ArmyGround.defenders_of(repo, state, rec.town)
-	var at := MapManors.town_point_m(repo, rec.town)
-	var reach := int(repo.bal("army_spread_reach_m"))
 	return state.regiments.keys().any(func(code: String) -> bool:
-		var unit := state.regiments[code]
-		var bound := Vector2i(unit.dest_x_m, unit.dest_y_m) if unit.order == ArmySystem.ORDER_MARCH else unit.at()
-		return not code in inside and MapCoords.within_m(bound, at, reach) and Units.can_fight(repo, state, code) \
-			and not Units.is_naval(repo, code, state) and unit.tie.disengaging == 0)
+		return not code in inside and is_bound_for(repo, state, rec.town, code) and Units.can_fight(repo, state, code) \
+			and not Units.is_naval(repo, code, state) and state.regiments[code].tie.disengaging == 0)
+
+
+## Whether the crown's regiment `code` marches on `town`, or stands at it.
+static func is_bound_for(repo: DataRepository, state: GameState, town: String, code: String) -> bool:
+	var unit := state.regiments[code]
+	var bound := Vector2i(unit.dest_x_m, unit.dest_y_m) if unit.order == ArmySystem.ORDER_MARCH else unit.at()
+	return MapCoords.within_m(bound, MapManors.town_point_m(repo, town), int(repo.bal("army_spread_reach_m")))
 
 
 ## The help that has come to the town of `rec` since it agreed: men of its realm who were not there that day

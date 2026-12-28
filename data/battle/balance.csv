@@ -37,6 +37,7 @@ siege_harm_stays_permille,200,"bombardment: per mille of a day's harm that stays
 siege_engine_wear_days,20,"bombardment: every this many days a built engine fires, one built engine is lost; guns never wear"
 siege_breach_integrity,200,"bombardment: a section is down (the record's breach 1, for good) once integrity falls to this or below; in a town battle the breach counts the works as 0 (BattleStrength town:works)"
 siege_report_days,7,"the king's own siege: its commander writes every this many days of it when nothing else has made him write (SiegeLetters)"
+capital_call_back_most,4,"the letter of the day the capital is besieged: how many regiments at most it offers to call back, the nearest (CapitalLetters) *(tune)*"
 siege_terms_walls,400,"a town's answer to terms (SiegeTerms.weigh), in points: broken walls count this much, whole ones nothing, battered ones their share"
 siege_terms_hunger,600,"a town's answer to terms: an empty store counts this much, a full one nothing"
 siege_terms_full_days,20,"a town's answer to terms: the days of food, in its stores and with its garrison, with which a town of the king's counts as full; half of them is half its food *(tune)*"

@@ -1,6 +1,14 @@
 # THE BOOKS
 
-The game's reference, a tab in the bottom bar: a word the player does not know is found there at once, and an entry is worth reading for itself. It explains the rules and the time. How far the stories have come is the CHRONICLE's.
+This document holds how an entry of THE BOOKS is made: its parts, how a name on a screen leads to it, and how it is written.
+
+| Section | Open it for |
+|---|---|
+| What an entry holds | the parts and their columns |
+| How a name leads to one | the names on cards and pages that open an entry |
+| How one is written | the rule, the quotation, and what is true of our own Middle Ages |
+
+THE BOOKS are the game's reference, a tab in the bottom bar: a word the player does not know is found there at once, and an entry is worth reading for itself. They explain the rules and the time. How far the stories have come is the CHRONICLE's.
 
 An entry is a row of `data/screens/ui/book_entries.csv`, under one of six sections: battle, arms and gear, laws, learning, manors, life and custom. The entries stand in the file's order. It changes nothing in the game and does not hold the clock.
 
@@ -28,11 +36,13 @@ They stand on the map's cards, the sheet of the law in hand, the LEARNING page (
 ## How one is written
 
 **The rule**
+
 1. Two to four plain sentences, first what the thing means for the player.
 2. **No figure is written in the text.** The text names it (`{horse_attack_signed}`), and a row of `data/screens/ui/book_figures.csv` says which table holds it, so an entry follows the balance. What a placeholder ends in says how it is shown (`Words`).
 3. Only rules that are built. Each is checked against the code or its data before it is written.
 
 **The quotation**
+
 1. One or two sentences about one small thing that happened. It sums nothing up and teaches nothing.
 2. It comes from one of five books, each with its own voice:
    - the royal armoury's book: talks too much, and is sorry for the gear;
@@ -41,9 +51,10 @@ They stand on the map's cards, the sheet of the law in hand, the LEARNING page (
    - an old soldier, written down by somebody else: not quite to be trusted;
    - cases of the market court: who was charged, and what they were fined.
 3. An entry with no good line has none. Lengths differ.
-4. It may touch the realm's history and never explains it. What the prologue does not show (`REALM_HISTORY.md` §6) is not in THE BOOKS either.
+4. It may touch the realm's history and never explains it. What the prologue does not show ([REALM_HISTORY.md](REALM_HISTORY.md) §6) is not in THE BOOKS either.
 
 **Our own Middle Ages**
+
 1. A paragraph of its own under its own head, apart from the realm.
 2. Every statement was read somewhere, and `history_source` says where. What cannot be found is not written.
 
