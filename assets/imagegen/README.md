@@ -182,6 +182,8 @@ The picture is drawn once and never repainted as a whole, because each whole-pic
 2. **Change the parts**, one at a time: each named person's face, then any object that is wrong. `event_paint.py cut` a square of 176 to 256 px round it; edit the square with `--model qwenedit_deskfull --images <square>[,<portrait's head>]` and an instruction that names the one thing that changes and says that everything else stays; `event_paint.py join` it back. Two faces in one edit get mixed up.
 3. **Lay on the paint**: `event_paint.py paint <picture> out/events/V-xx_painted_final.png <face> …`, each face as `X:Y:R`, so that it keeps more of its own detail. The brush marks are those of `event_paint_reference.jpg`, a part of Ilya Repin's *They Did Not Expect Him* (1884–1888, public domain, scan from Wikimedia Commons).
 
+Where the faces and what the scene is about do not both stand in the band, make the picture wider: put it beside an empty strip that is filled with its own edge, mirrored and blurred, have the edit model finish that strip, and join only the strip. Scale a widened picture to 1920 px across before the paint goes on, or the band shows the brush marks too small (V-64).
+
 Look at the result enlarged three times: faces, hands, the edges of each joined part.
 
 ## Arms

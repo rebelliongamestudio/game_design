@@ -34,6 +34,8 @@ AMOUNT = 1.05           # how strongly the paint is laid on
 PATCH, STEP = 16, 4     # the patch of paint, and the grid it is laid on
 SAMPLES = 60000         # places of the reference that are searched
 RUN_ON = 0.35           # the cost of carrying on a neighbour's stroke, against a new place
+CHOICES = 48            # the best places each patch chooses among
+WORN = 0.25             # what each earlier use of a place adds to its cost, so that flat sky shows no pattern
 
 
 def cut(image: np.ndarray, x: int, y: int, r: int) -> np.ndarray:
@@ -120,7 +122,7 @@ def paint(image: np.ndarray, reference: np.ndarray, faces: list) -> np.ndarray:
     grid_x = range(0, padded.shape[1] - PATCH - 3, STEP)
     spots = [(y, x) for y in grid_y for x in grid_x]
     wanted = np.array([target.at(*s) for s in spots])
-    _, nearest = cKDTree(np.array([source.at(*p) for p in places])).query(wanted, k=4)
+    _, nearest = cKDTree(np.array([source.at(*p) for p in places])).query(wanted, k=CHOICES)
     ramp = np.hanning(PATCH + 2)[1:-1]
     window = np.outer(ramp, ramp).astype(np.float32) ** 2
     laid, weight = np.zeros_like(padded), np.zeros(padded.shape[:2], np.float32)
@@ -139,12 +141,11 @@ def paint(image: np.ndarray, reference: np.ndarray, faces: list) -> np.ndarray:
             if place[0] + PATCH + 4 >= rows or place[1] + PATCH + 4 >= cols:
                 continue
             total = (float(((source.at(*place) - wanted[i]) ** 2).sum()) + 6) * cost
-            if cost == 1.0:     # a place used often shows as a repeated pattern
-                total *= 1 + .5 * used[place[0] // 16, place[1] // 16] / 16
+            total *= 1 + WORN * used[place]
             if total < best_cost:
                 best, best_cost = place, total
         chosen.append(best)
-        used[best[0] // 16, best[1] // 16] += 1
+        used[best] += 1
         laid[y:y + PATCH, x:x + PATCH] += marks[best[0]:best[0] + PATCH, best[1]:best[1] + PATCH] * window[..., None]
         weight[y:y + PATCH, x:x + PATCH] += window
     laid = (laid / np.maximum(weight, 1e-4)[..., None])[PATCH:PATCH + h, PATCH:PATCH + w]
