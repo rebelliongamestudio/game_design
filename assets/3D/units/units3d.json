@@ -622,7 +622,7 @@
   "height_m": 2.499,
   "kind": "humanoid",
   "label": "Spearman",
-  "source": "The retainer in kettle hat, cuirass and wool coat with a 2.5 m spear and a 1.2 m pavise, built and rigged with Auto-Rig Pro in tools/units3d/spearman/ and driven by its own 22 clips: assets/3D/model_wip/blender_output/units/spearman/spearman_rig_06_skin.blend (git-ignored), tools/units3d/spearman/game_export.py over the foot soldiers' shared export. A figure of its own (army_models.tres spearman) that no arm wears yet; height_m is the rest box, the spear held upright (the man is 1.79 m to the top of his hat). WALK, WALL_HIT, TURTLE, CROUCH_IN, BRACE, BRACE_L, BRACE_R, CROUCH_OUT and KNEEL are shipped and not yet played.",
+  "source": "The retainer in kettle hat, cuirass and wool coat with a 2.5 m spear and a 1.2 m pavise, built and rigged with Auto-Rig Pro in tools/units3d/spearman/ and driven by its own 22 clips: assets/3D/model_wip/blender_output/units/spearman/spearman_rig_06_skin.blend (git-ignored), tools/units3d/spearman/game_export.py over the foot soldiers' shared export. The spearman arm's piece (army_models.tres spearman); height_m is the rest box, the spear held upright (the man is 1.79 m to the top of his hat). WALK, WALL_HIT, TURTLE, CROUCH_IN, BRACE, BRACE_L, BRACE_R, CROUCH_OUT and KNEEL are shipped and not yet played.",
   "stride_m": 1.7408,
   "tris": 19996,
   "weights": "ARP skin limited to 4; spear rigid on cc_weapon.r and pavise on cc_weapon.l, both sockets keyed in every clip (the falls drop them)"

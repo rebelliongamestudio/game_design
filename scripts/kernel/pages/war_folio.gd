@@ -363,8 +363,7 @@ static func order_word(order: String) -> Dictionary:
 
 
 ## Whether an arm has a figure of its own to drill: some war_drills row lists
-## it. The guns have none (army_art gives them the spearman as a map stand-in,
-## which the folio never shows), so the folio draws their icon instead.
+## it. The guns have none, so the folio draws their icon instead.
 static func modelled(repo: DataRepository, arm: String) -> bool:
 	for drill in repo.war_drills:
 		if arm in drill.arms:

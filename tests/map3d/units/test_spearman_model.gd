@@ -1,7 +1,7 @@
 extends GutTest
-## The spearman's figure as installed (tools/units3d/spearman/game_export.py) and as worn: a unit whose roster
-## row names him as its `figure` is drawn with scenes/models/units/spearman.tscn while its piece stays its
-## arm's (Map3DFormation.figure_of). No roster row names him yet.
+## The spearman's figure as installed (tools/units3d/spearman/game_export.py) and as worn: the spearman arm's
+## units are drawn with scenes/models/units/spearman.tscn, and a unit of another arm whose roster row names him
+## as its `figure` is too, while its piece stays its arm's (Map3DFormation.figure_of).
 
 const SuiteData := preload("res://tests/suite_data.gd")
 
@@ -109,7 +109,7 @@ func test_the_realm_tints_mask_covers_the_coat_and_the_pavise() -> void:
 	assert_almost_eq(float(tint.get_shader_parameter("tunic_luminance")), 0.04, 0.002)
 
 
-func test_a_unit_named_to_wear_him_does_and_no_other_does() -> void:
+func test_his_arm_wears_him_and_a_unit_named_to_and_no_other() -> void:
 	var repo: DataRepository = SuiteData.repo()
 	var plain := Unit.from_row({"regiment_code": "x", "organization_arm": "infantry", "is_royal": false, "is_naval": false})
 	var named := plain.clone()
@@ -117,9 +117,10 @@ func test_a_unit_named_to_wear_him_does_and_no_other_does() -> void:
 	named.figure = "spearman"
 	assert_eq(Map3DFormation.figure_of(repo, named), "spearman")
 	assert_eq(Units.piece_of(repo, named), "infantry", "card, footprint and bodies stay the arm's")
-	assert_eq(Map3DFormation.figure_of(repo, plain), "infantry", "no arm wears him")
-	for code: String in ArmySystem.roster(repo).keys():
-		assert_ne(ArmySystem.roster(repo)[code].figure, "spearman", code + ": no roster row names him")
+	assert_eq(Map3DFormation.figure_of(repo, plain), "infantry", "the infantry keeps its own")
+	var own := Unit.from_row({"regiment_code": "z", "organization_arm": "spearman", "is_royal": false, "is_naval": false})
+	assert_eq(Units.piece_of(repo, own), "spearman")
+	assert_eq(Map3DFormation.figure_of(repo, own), "spearman", "his arm wears him")
 	var built := Map3DFormation.of_regiment(repo, named, 1, 1.6)
 	autofree(built.build.node)
 	assert_eq(String(built.build.model), "spearman")
