@@ -193,8 +193,8 @@ func test_the_deadline_has_its_scene_too() -> void:
 ## The scene gives the council's first place to the chain's beat of the same month, and
 ## opens behind its answer.
 func test_the_scene_waits_behind_the_chain() -> void:
-	s.tick = 33
-	EventState.edit_of(s).scheduled = [EventState.Beat.new("c0_38w", 33), EventState.Beat.new("c0_39", 33)]
+	s.tick = 31
+	EventState.edit_of(s).scheduled = [EventState.Beat.new("c0_38w", 31), EventState.Beat.new("c0_39", 31)]
 	var events := EventSystem.new(data)
 	assert_eq(events.roll(s)["event_id"], "c0_39")
 	events.apply_choice("silence", s)
