@@ -25392,6 +25392,9 @@ msgstr "Told by an old soldier"
 msgid "ui.book.from.steward"
 msgstr "The Steward's old accounts"
 
+msgid "ui.book.open_tip"
+msgstr "Click to read “{title}” in THE BOOKS"
+
 msgid "ui.book.quote"
 msgstr "“{words}”"
 
