@@ -1,23 +1,28 @@
 """The spearman's clips, made on his rigged source from the captures the project has and from hand keys.
 
 In the open Blender, on the clips' source (`README.md` beside this file), with `__file__` set to this file's path:
-`exec()` this file, then a call a step: `captures(folder)`, the grips (`grip.py`), then a clip a call (`idle()`,
-`walk()`, and `clip(name)` for each name of `CLIPS`), then `gates(clips)`. Every clip is an action under the name
-the foot soldiers' contract gives it (`tools/units3d/infantry_arp/README.md`) or, for what only a spearman does,
-the name `README.md` gives it; the captures stay beside them as `CAP_*`, never shipped.
+`exec()` this file, then a call a step: `captures(folder)`, the grips (`grip.py`), `clip(name)` for each name of
+`CLIPS`, then `gates(names)`. Every clip is an action under the name the foot soldiers' contract gives it
+(`tools/units3d/infantry_arp/README.md`) or, for what only a spearman does, the name `README.md` gives it; the
+captures stay beside them as `CAP_*`, never shipped.
 
 How a clip is put together:
 - **The body** is a capture, or several laid end to end (`join()`): the legs, the pelvis and the trunk as the actor
   moved, a frame a key. A capture retargeted onto this body hangs over the ground, so each frame is set down on it
-  (`settle()`).
+  (`settle()`). A clip may turn, bow, lunge and sink the trunk over standing feet (a thrust has no capture).
 - **The hands** take their fingers and their socket bone from a grip (`GRIP_*`). The fist may slide along the
   shaft and the pavise's hand may roll about its bar through a clip.
 - **The gear** is where the clip's poses have it (`POSES`): held from the chest, or standing on the ground. Between
-  two poses it goes the straight way, and what the clip lays over them (a thrust, a jolt) is added.
-- **The arms** are placed: each frame says where the spear and the pavise are in the world, and the upper arm,
-  forearm and hand that hold them there are found (two bones and an elbow that keeps its side, and may swing out to
-  spare the wrist) and keyed on the FK controls. The spear may turn about its own shaft in the fist, so the turn
-  that bends the wrist least is taken.
+  two poses it goes the straight way, never into the ground, and what the clip lays over them (a thrust, a jolt)
+  is added.
+- **The arms** are found from the hand, not from the gear: a hand stands in line with its forearm, so where the
+  hand is says where the elbow is, and an arm bends only at the shoulder, the elbow and the wrist. The elbow is
+  seldom an upper arm's length from the shoulder, so the gear gives way a little (`REACH`, `GIVE`) and only what is
+  left bends the wrist. Of the ways a hand can hold its gear (the spear turned about its own shaft, the fist slid
+  along a spear that stands, the pavise's hand rolled about its bar, the elbow swung) the one is taken that keeps
+  the wrist straight, the forearm least turned from its rest and the elbow where a man's is (`_hold_spear()`,
+  `_hold_pavise()`, `_arm_for()`). A wrist leans to the little finger only where a clip says so: in the wind-up
+  of a thrust (`cock`).
 - **The feet** of a standing clip stay on the footprints of its first frame.
 - **A man who falls** lets go: from that frame his arms are the capture's again, and the socket bones carry the
   spear and the pavise to the ground (`fall()`).
@@ -49,7 +54,11 @@ CAPTURES.update({"CAP_" + name: (PACK + file, False) for name, file in (
 GEAR = {".r": "Weapon", ".l": "Shield"}
 SPEAR_GRIP = 1.15                         # metres from the butt to the spear's origin
 TRUNK = ("c_root_master.x", "c_spine_01.x", "c_spine_02.x", "c_neck.x", "c_head.x", "c_shoulder.l", "c_shoulder.r")
-ELBOW = {".r": (-0.45, 0.55, -0.70), ".l": (0.45, 0.55, -0.70)}        # where an elbow points: down, back and out
+REACH = 0.08                              # metres held gear may shift from where its pose has it, to keep the wrist straight
+GIVE = 0.03                               # the same for a pavise that stands on the ground: over the ground only
+COCK = 6.0                                # degrees a wrist may lean to the little finger's side when no clip says more
+TWIST = 80.0                              # degrees a forearm may turn either way from the rest pose's, the thumb to the front
+SWINGS = (0, -15, 15, -30, 30, -45, 45, -60, 60)                       # degrees an elbow is tried swung (_arm_for())
 TURN_RATE = 24.0                          # degrees a frame the fist may turn about the shaft as it changes its grip
 GRAVITY = 9.81 / 30 ** 2                  # metres a frame a frame
 TOSS = 0.035                              # metres a frame the spear is going up as the fist lets it go
@@ -112,8 +121,8 @@ def sway(act, src, share):
 
 def _grip_values(side, name, roll=0.0):
     """The finger and socket values of a grip; the pavise's are read between its solved rolls."""
-    if name == "shaft":
-        return {(fc.data_path, fc.array_index): fc.evaluate(1) for fc in curves(bpy.data.actions["GRIP_shaft"])}
+    if name != "bar":
+        return {(fc.data_path, fc.array_index): fc.evaluate(1) for fc in curves(bpy.data.actions["GRIP_" + name])}
     rolls = sorted(int(a.name.rsplit("_", 1)[1]) for a in bpy.data.actions if a.name.startswith("GRIP_bar_"))
     lo = max([r for r in rolls if r <= roll] or [rolls[0]])
     hi = min([r for r in rolls if r >= roll] or [rolls[-1]])
@@ -204,63 +213,106 @@ def _aim(rig, name, rot, f):
     bpy.context.view_layer.update()
 
 
-def _reach(rig, side, target, pole, swing=0.0):
-    """The hand, elbow and wrist that hold the gear at the world matrix `target`, and what it costs the wrist:
-    (hand matrix, elbow, wrist, metres short, degrees bent, degrees twisted). `swing`: degrees the elbow is swung
-    about the line from shoulder to wrist, + out to the side and up."""
-    pb, to_rig = rig.pose.bones, rig.matrix_world.inverted()
-    sock, hand, gear = pb["cc_weapon" + side], pb["hand" + side], bpy.data.objects[GEAR[side]]
-    on_socket = sock.matrix.inverted() @ to_rig @ gear.matrix_world
-    H = to_rig @ target @ on_socket.inverted() @ sock.matrix.inverted() @ hand.matrix
-    A = _arm(rig, side)
-    S = pb["c_arm_fk" + side].head.copy()
-    u = H.translation - S
+def _seat(rig, side, vals):
+    """Where a grip's values (_grip_values()) hold the gear: the gear's matrix in the hand bone's own frame."""
+    B, gear = rig.data.bones, bpy.data.objects[GEAR[side]]
+    sock, hand = B["cc_weapon" + side], B["hand" + side]
+    path = 'pose.bones["cc_weapon%s"].' % side
+    basis = (Matrix.Translation([vals[(path + "location", i)] for i in range(3)])
+             @ Quaternion([vals[(path + "rotation_quaternion", i)] for i in range(4)]).to_matrix().to_4x4())
+    return (hand.matrix_local.inverted() @ sock.matrix_local @ basis @ Matrix.Translation((0, sock.length, 0))
+            @ gear.matrix_parent_inverse @ gear.matrix_basis)
+
+
+def _torso(rig):
+    """The trunk on the frame shown, in the armature's space: both shoulders, the point between them, and the
+    ways to his left, to his front and up."""
+    pb = rig.pose.bones
+    r, l = pb["c_arm_fk.r"].head.copy(), pb["c_arm_fk.l"].head.copy()
+    across = (l - r).normalized()
+    front = across.cross(Vector((0, 0, 1))).normalized()
+    return {".r": r, ".l": l, "mid": (l + r) / 2, "across": across, "front": front, "up": front.cross(across)}
+
+
+def _arm_for(A, side, T, H, free, cock, lift, flat=False, swing=0.0, away=False):
+    """The arm that holds a hand at the matrix `H` (the armature's space), and what it costs. A hand stands in
+    line with its forearm, so the hand says where the elbow is: a forearm's length behind the wrist. The shoulder
+    is seldom an upper arm's length from there, so held gear may shift up to `free` metres to make it so (`flat`:
+    over the ground only; `away`: never down and never toward him, where his legs are), and what is left is taken
+    by the wrist. `swing`: degrees the elbow is swung about the
+    line from the shoulder to the wrist from where the hand has it, which bends the wrist: an arm that reaches far
+    cannot keep both its wrist straight and its forearm unturned. Returns the cost, the hand's matrix where the
+    arm holds it, the elbow, and the measures: `flex` degrees the wrist bends to the palm or the back of the hand,
+    `side` degrees it leans to the little finger, `twist` degrees the forearm is turned, `bent` degrees the elbow
+    is bent, `move` and `short` in metres.
+
+    What costs: a bent wrist; a wrist leaning more than `cock` degrees to the little finger, or at all to the
+    thumb; a forearm turned past TWIST; an elbow across the chest, behind the back, in the ribs or more than `lift`
+    metres over the shoulder; an arm nearly straight; gear moved; a hand that does not reach."""
+    S, l1, l2 = T[side], A["l1"], A["l2"]
+    out = T["across"] if side == ".l" else -T["across"]
+    R = H.to_3x3()
+    w, h = H.translation.copy(), R @ Vector((0, 1, 0))
+    q = w - h * l2 - S
+    move = Vector()
+    if free:
+        move = q.normalized() * max(-free, min(free, l1 - q.length))
+        if flat:
+            move.z = 0.0
+        if away:
+            move.z = max(move.z, 0.0)
+            move -= T["front"] * min(move.dot(T["front"]), 0.0)
+        w += move
+        q = w - h * l2 - S
+    u = w - S
     far = u.length
     u.normalize()
-    d = max(min(far, 0.999 * (A["l1"] + A["l2"])), abs(A["l1"] - A["l2"]) + 1e-4)
-    ca = (A["l1"] ** 2 + d * d - A["l2"] ** 2) / (2 * A["l1"] * d)
-    v = to_rig.to_3x3() @ Vector(pole)
-    v = Quaternion(u, math.radians(swing if side == ".l" else -swing)) @ v
-    v = (v - u * v.dot(u)).normalized()
-    E = S + (u * ca + v * math.sqrt(max(0.0, 1 - ca * ca))) * A["l1"]
+    d = max(min(far, 0.999 * (l1 + l2)), abs(l1 - l2) + 1e-4)
+    ca = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)
+    v = q - u * q.dot(u)
+    if v.length < 1e-5:
+        v = out - u * out.dot(u)
+    v.normalize()
+    if swing:
+        v = v * math.cos(math.radians(swing)) + u.cross(v) * math.sin(math.radians(swing))
+    E = S + (u * ca + v * math.sqrt(max(0.0, 1 - ca * ca))) * l1
     wrist = S + u * d
     fo = (wrist - E).normalized()
-    n = (E - S).cross(fo).normalized()
-    bend = math.degrees(fo.angle(H.to_3x3() @ Vector((0, 1, 0))))
-    hn = H.to_3x3() @ A["nh"]
+    own = R.transposed() @ fo                                   # the forearm in the hand's frame: its Y when they are in line
+    flex = math.degrees(math.atan2(own.z, own.y))
+    lean = math.degrees(math.atan2(own.x if side == ".l" else -own.x, own.y))
+    n = (E - S).cross(fo)
+    hn = R @ A["nh"]
     hn = (hn - fo * hn.dot(fo)).normalized()
+    bent = math.degrees((E - S).angle(fo))
+    share = max(0.0, min(1.0, (bent - 8.0) / 25.0))            # a straight arm has no hinge of its own: it takes the hand's
+    n = n.normalized() * share + hn * (1 - share) if n.length > 1e-6 else hn
+    n = n.normalized() if n.length > 1e-6 else hn
     twist = math.degrees(math.atan2(n.cross(hn).dot(fo), n.dot(hn)))
-    return H, E, wrist, far - d, bend, twist
+    e = E - S
+    side_of, ahead, over = e.dot(out), e.dot(T["front"]), e.dot(T["up"])
+    ribs = 0.21 - (E - T["mid"]).dot(out) if over < 0.02 and -0.12 < ahead < 0.14 else 0.0
+    cost = ((flex / 3) ** 2 + (max(0.0, lean - cock, -lean - 4.0) / 3) ** 2 + (lean / 20) ** 2
+            + (twist / 60) ** 2 + (max(0.0, abs(twist) - TWIST) / 4) ** 2
+            + (max(0.0, -0.03 - side_of) / 0.02) ** 2 + (max(0.0, -0.16 - ahead) / 0.03) ** 2
+            + (max(0.0, over - lift) / 0.03) ** 2 + (max(0.0, ribs) / 0.015) ** 2
+            + (0.0 if cock > 12 else (max(0.0, 30.0 - bent) / 10) ** 2)
+            + (move.length / 0.03) ** 2 + ((far - d) / 0.003) ** 2)
+    Hm = H.copy()
+    Hm.translation = wrist
+    return dict(cost=cost, H=Hm, E=E, hinge=n, flex=flex, side=lean, twist=twist, bent=bent, move=move.length, short=far - d,
+                shift=move)
 
 
-def _swing(rig, side, target, pole, state):
-    """The swing of the elbow that costs the wrist least, near the last frame's: an elbow lifted out to the side
-    untwists the forearm, and is itself a cost."""
-    def cost(sw):
-        _H, _E, _w, short, bend, twist = _reach(rig, side, target, pole, sw)
-        return bend ** 2 + 0.35 * twist ** 2 + 0.15 * sw ** 2 + 0.4 * (sw - state.get("swing" + side, sw)) ** 2 + 4e4 * short
-    best = min(range(-40, 81, 10), key=cost)
-    lo, mid, hi = cost(best - 5), cost(best), cost(best + 5)
-    curve = lo - 2 * mid + hi
-    return best + (max(-5.0, min(5.0, 2.5 * (lo - hi) / curve)) if curve > 1e-6 else 0.0)    # the low point of the curve through the three
-
-
-def place(rig, side, target, f, pole=None, state=None):
-    """Key side `side`'s arm so that its gear stands at the world matrix `target` on frame f. With a `state` the
-    elbow may swing (_swing()), and the state carries its swing to the next frame."""
+def _key_arm(rig, side, got, f):
+    """Key side `side`'s arm on frame f as _arm_for() found it: the upper arm to the elbow, the forearm to the wrist,
+    both turned so that the elbow bends as an elbow does, and the hand as the grip has it."""
     pb, A = rig.pose.bones, _arm(rig, side)
-    pole = pole or ELBOW[side]
-    swing = 0.0
-    if state is not None:
-        swing = state["swing" + side] = _swing(rig, side, target, pole, state)
-    H, E, wrist, short, bend, twist = _reach(rig, side, target, pole, swing)
     S = pb["c_arm_fk" + side].head.copy()
-    a, fo = (E - S).normalized(), (wrist - E).normalized()
-    n = a.cross(fo).normalized()
-    _aim(rig, "c_arm_fk" + side, _orient(a, n, A["na"]), f)
-    _aim(rig, "c_forearm_fk" + side, _orient(fo, n, A["nf"]), f)
-    _aim(rig, "c_hand_fk" + side, H.to_3x3(), f)
-    return dict(short=short, bend=bend, twist=twist, swing=swing)
+    upper, fore, n = (got["E"] - S).normalized(), (got["H"].translation - got["E"]).normalized(), got["hinge"]
+    _aim(rig, "c_arm_fk" + side, _orient(upper, n, A["na"]), f)
+    _aim(rig, "c_forearm_fk" + side, _orient(fore, n, A["nf"]), f)
+    _aim(rig, "c_hand_fk" + side, got["H"].to_3x3(), f)
 
 
 def spear_at(point, direction, turn=0.0):
@@ -279,36 +331,60 @@ def pavise_at(point, facing, up=(0, 0, 1)):
     return Matrix.Translation(point) @ Matrix((y.cross(z), y, z)).transposed().to_4x4()
 
 
-def place_spear(rig, point, direction, f, pole=None, state=None, swing=False):
-    """Key the right arm so the spear's origin is at `point` and its point along `direction`. The shaft is round:
-    of all the turns about it the fist takes the one that bends and twists the wrist least, near the last frame's.
-    `swing`: the elbow may swing too (_swing()), and the fist then changes its grip no faster than TURN_RATE."""
-    state = state if state is not None else {}
-    pole = pole or ELBOW[".r"]
+def _hold_spear(rig, T, seat, want, cock, last):
+    """The right arm for the spear `want` asks for (_spear()), on the frame shown. The shaft is round, so the fist
+    may sit at any turn about it; a spear that stands on the ground cannot shift, so the fist may sit higher or
+    lower on it instead. Of all of those the arm that costs least is taken (_arm_for()), near the last frame's:
+    the fist changes its turn no faster than TURN_RATE and does not creep along the shaft."""
+    origin, along, slide, planted, lift = want
+    A, base = _arm(rig, ".r"), rig.matrix_world.inverted() @ spear_at(origin, along)
+    free = 0.0 if planted > 0.999 else REACH
+    if last is None:
+        turns, off = range(0, 360, 6), 0.0
+        slides = [slide] if free else [slide + 0.01 * k for k in range(-30, 31)]
+    else:
+        turns, off = [last["turn"] + k for k in range(-int(TURN_RATE), int(TURN_RATE) + 1, 4)], last["slide"] - last["asked"]
+        slides = [slide + off] if free else [slide + off + 0.005 * k for k in (-2, -1, 0, 1, 2)]
+    best = None
+    for s in slides:
+        back = Matrix.Translation((0, 0, s)) @ seat
+        for t in turns:
+            H = base @ Matrix.Rotation(math.radians(t), 4, "Z") @ back
+            for swing in SWINGS:
+                got = _arm_for(A, ".r", T, H, free, cock, lift, swing=swing)
+                cost = got["cost"] + ((s - slide) / 0.25) ** 2
+                if last is not None:
+                    cost += (((t - last["turn"]) / 12.0) ** 2 + ((s - slide - off) / 0.004) ** 2
+                             + ((got["twist"] - last["twist"]) / 25.0) ** 2 + ((got["E"] - last["E"]).length / 0.10) ** 2)
+                if best is None or cost < best["cost"]:
+                    best = dict(got, cost=cost, turn=t, slide=s, asked=slide)
+                if swing == 0 and got["cost"] < 1.0:
+                    break                                     # a straight wrist on an arm at ease: no swing betters it
+    return best
 
-    def turned(sw):
-        best = None
-        for step, around in ((15, range(0, 360, 15)), (3, range(-12, 13, 3))):
-            centre = best[1] if best and step == 3 else 0
-            for t in around:
-                t = (centre + t) % 360
-                _H, _E, _w, short, bend, twist = _reach(rig, ".r", spear_at(point, direction, t), pole, sw)
-                near = (t - state.get("turn", t) + 180) % 360 - 180
-                cost = bend ** 2 + 0.35 * twist ** 2 + 0.6 * near ** 2 + 4e4 * short
-                if best is None or cost < best[0]:
-                    best = (cost, t)
-        return best[1]
 
-    turn = turned(state.get("swing.r", 0.0))
-    if swing:
-        turn = turned(_swing(rig, ".r", spear_at(point, direction, turn), pole, state))
-        if "turn" in state:
-            step = (turn - state["turn"] + 180) % 360 - 180
-            turn = (state["turn"] + max(-TURN_RATE, min(TURN_RATE, step))) % 360
-    state["turn"] = turn
-    out = place(rig, ".r", spear_at(point, direction, turn), f, pole, state if swing else None)
-    out["turn"] = turn
-    return out
+def _hold_pavise(rig, T, seats, want, last):
+    """The left arm for the pavise `want` asks for (_pavise()), on the frame shown. The hand may sit at any of the
+    solved rolls about the grip bar (`seats`: the roll and the gear's place in the hand); the one whose arm costs
+    least is taken, near the last frame's."""
+    hold, face, up, roll, planted, lift = want
+    A, base = _arm(rig, ".l"), rig.matrix_world.inverted() @ pavise_at(hold, face, up)
+    stands = planted > 0.999
+    best = None
+    for r, seat in seats.items():
+        if last is not None and abs(r - last["roll"]) > 5:
+            continue
+        for swing in SWINGS:
+            got = _arm_for(A, ".l", T, base @ seat, GIVE if stands else REACH, COCK, lift, flat=stands, swing=swing, away=True)
+            cost = got["cost"] + ((r - roll) / 90) ** 2
+            if last is not None:
+                cost += (((r - last["roll"]) / 4.0) ** 2 + ((got["twist"] - last["twist"]) / 25.0) ** 2
+                         + ((got["E"] - last["E"]).length / 0.10) ** 2)
+            if best is None or cost < best["cost"]:
+                best = dict(got, cost=cost, roll=r)
+            if swing == 0 and got["cost"] < 1.0:
+                break
+    return best
 
 
 def _stand(rig, home, pose, f):
@@ -321,57 +397,6 @@ def _stand(rig, home, pose, f):
 
 def _worst(log, key):
     return round(max(abs(r[key]) for r in log), 1)
-
-
-def idle(length=76):
-    """IDLE, the game's GARRISON: at ease. The spear upright in the right hand, its butt on the ground before the
-    right foot; the pavise hanging at the left side, its painted side out. The body is the first frame of the
-    capture that starts to walk (a man standing), with the trunk's sway of the pack's quiet idle laid on it."""
-    rig, sc = bpy.data.objects["rig"], bpy.context.scene
-    act = take("IDLE", "CAP_STAND", [1] * length)
-    sway(act, "CAP_IDLE4", 0.5)
-    hold = 1.32                                               # metres up the shaft the fist holds it
-    grip(act, ".r", "shaft", slide=hold - SPEAR_GRIP)
-    grip(act, ".l", "bar", roll=60)
-    show(rig, act)
-    _last.clear()
-    sc.frame_set(1)
-    home = legs(rig)
-    W, pb = rig.matrix_world, rig.pose.bones
-    chest0 = W @ pb["c_spine_02.x"].head
-    butt = Vector((-0.30, -0.24, 0.0))
-    fist0 = Vector((-0.33, -0.17, hold))
-    grip0 = Vector((0.385, 0.00, 0.83))
-    state, log = {}, []
-    for f in range(1, length + 1):
-        sc.frame_set(f)
-        miss = _stand(rig, home, legs(rig), f)
-        chest = W @ pb["c_spine_02.x"].head - chest0
-        up = (fist0 + chest * 0.9 - butt).normalized()        # the shaft stands on its butt and leans with the hand
-        r = place_spear(rig, butt + up * SPEAR_GRIP, up, f, state=state)
-        l = place(rig, ".l", pavise_at(grip0 + chest * 0.8, (0.94, -0.34, 0.0), (0.05, 0.0, 1.0)), f)
-        log.append(dict(miss=miss * 1000, r_short=r["short"] * 1000, r_bend=r["bend"], r_twist=r["twist"],
-                        l_short=l["short"] * 1000, l_bend=l["bend"], l_twist=l["twist"], turn=r["turn"]))
-    return {k: _worst(log, k) for k in log[0]}
-
-
-def _track(rig, act, bone):
-    """Where a bone's head is in the world on every frame of `act`."""
-    sc, out = bpy.context.scene, []
-    f0, f1 = map(int, act.frame_range)
-    for f in range(f0, f1 + 1):
-        sc.frame_set(f)
-        out.append(rig.matrix_world @ rig.pose.bones[bone].head)
-    return out
-
-
-def _ride(path, n, f, lag, share):
-    """How far a tracked point of a loop of n intervals is from its mean, `lag` frames before frame f: gear that
-    rides with the body follows it a little late and a little less, which is what gives it weight."""
-    mean = sum(path[:n], Vector()) / n
-    t = (f - 1 - lag) % n
-    i = int(t)
-    return (path[i].lerp(path[(i + 1) % n], t - i) - mean) * share
 
 
 def _close(act, bones):
@@ -389,34 +414,6 @@ def _close(act, bones):
 ARMS = tuple(n + s for s in (".l", ".r") for n in ("c_arm_fk", "c_forearm_fk", "c_hand_fk"))
 
 
-def walk():
-    """WALK, the advance on a foe (the march is `ROAD`): the pack's guarded walk under the trunk, made in place.
-    The spear levelled at the right hip, its point before him; the pavise upright before the left side on an arm
-    reached down and forward, a hand's breadth clear of the knees. Both ride with their shoulder, late and less,
-    and the spear's point dips as each step lands."""
-    rig, sc = bpy.data.objects["rig"], bpy.context.scene
-    act = take("WALK", "CAP_WALK", range(1, 35))
-    grip(act, ".r", "shaft")
-    grip(act, ".l", "bar", roll=55)
-    show(rig, act)
-    _last.clear()
-    n = 33                                                    # the capture's last frame is its first again
-    right, left = _track(rig, act, "c_arm_fk.r"), _track(rig, act, "c_arm_fk.l")
-    fist, hold = Vector((-0.29, 0.0, 0.88)), Vector((0.30, -0.43, 0.90))    # the board stands clear of the knees
-    state, log = {}, []
-    for f in range(1, 35):
-        sc.frame_set(f)
-        pitch = math.radians(4.0) + 1.2 * _ride(right, n, f, 4.0, 1.0).z
-        along = Vector((0.03, -math.cos(pitch), math.sin(pitch)))
-        r = place_spear(rig, fist + _ride(right, n, f, 2.0, 0.7), along, f, state=state)
-        l = place(rig, ".l", pavise_at(hold + _ride(left, n, f, 1.5, 0.7), (0.2, -0.98, 0.0)), f)
-        log.append(dict(r_short=r["short"] * 1000, r_bend=r["bend"], r_twist=r["twist"], turn=r["turn"],
-                        l_short=l["short"] * 1000, l_bend=l["bend"], l_twist=l["twist"]))
-    out = {k: _worst(log, k) for k in log[0]}
-    out["closed"] = round(_close(act, ARMS), 4)
-    return out
-
-
 PAVISE_FOOT = 0.656                       # metres from the pavise's foot to its grip bar
 SOCKETS = ("cc_weapon.l", "cc_weapon.r")
 # The poses the pack's captures start and end on, and the captures that lead to each from the guard.
@@ -427,61 +424,88 @@ WAYS = {"guard": (), "wall": ("CAP_BLOCK",), "brace": ("CAP_CROUCH", "CAP_CR_BLO
 # shaft then runs from the butt through the fist, the board from its foot toward `hold`). `aim`: where the point
 # goes. `face`: where the painted side looks. `up`: where the board's top goes. `roll`, `slide`: grip().
 POSES = {
-    "guard": dict(fist=(-0.31, 0.13, -0.30), aim=(0.06, -1.0, 0.10), hold=(0.16, -0.53, -0.25), face=(0.15, -0.99, 0.0), roll=40),
-    "wall": dict(fist=(-0.27, 0.16, 0.45), aim=(0.0, -1.0, -0.10), hold=(0.01, -0.58, -0.20), face=(0.0, -1.0, 0.0),
-                 roll=35),
-    "brace": dict(on="brace", butt=(-0.62, 0.49), fist=(-0.54, -0.14, -0.31), foot=(-0.05, -1.00), hold=(-0.07, -0.86, -0.02),
+    "ease": dict(on="guard", butt=(-0.29, -0.255), fist=(-0.34, -0.23, 0.10), hold=(0.376, -0.054, -0.406), face=(0.94, -0.34, 0.0),
+                 up=(0.05, 0.0, 1.0), roll=60),
+    "level": dict(fist=(-0.266, -0.052, -0.26), aim=(0.03, -1.0, 0.07), hold=(0.315, -0.408, -0.296), face=(0.2, -0.98, 0.0),
+                  roll=55),
+    "guard": dict(fist=(-0.288, 0.067, -0.248), aim=(0.06, -1.0, 0.10), hold=(0.16, -0.53, -0.25), face=(0.15, -0.99, 0.0),
+                  roll=40),
+    "wall": dict(fist=(-0.42, 0.17, 0.54), aim=(0.15, -1.0, -0.05), hold=(0.016, -0.577, -0.17), face=(0.0, -1.0, 0.0),
+                 roll=35, **{"lift.r": 0.12}),
+    "brace": dict(on="brace", butt=(-0.62, 0.49), fist=(-0.59, -0.19, -0.11), foot=(0.05, -0.98), hold=(0.03, -0.84, -0.07),
                   face=(0.0, -1.0, 0.0), roll=10),
-    "wide": dict(fist=(-0.56, 0.05, -0.28), aim=(0.25, -1.0, 0.40)),
-    "aside": dict(fist=(-0.40, 0.10, -0.30), aim=(-0.12, -1.0, 0.15)),
-    "raised": dict(fist=(-0.42, -0.12, 0.32), aim=(0.10, -0.20, 1.0)),
-    "high": dict(fist=(-0.42, 0.18, 0.14), aim=(0.02, -1.0, 0.0)),
-    "kneel": dict(on="guard", butt=(-0.56, -0.30), fist=(-0.50, -0.25, 0.25), foot=(0.41, -0.22), hold=(0.34, -0.24, 0.0),
-                  face=(1.0, 0.0, 0.0), roll=20),
-    "turtle": dict(on="wall", butt=(-0.48, -0.17), fist=(-0.44, -0.02, 0.05), hold=(-0.07, -0.16, 0.60), face=(0.0, -0.35, 0.94),
-                   up=(0.0, -0.94, -0.35), roll=20),
-    "slope": dict(fist=(-0.32, -0.24, -0.02), aim=(0.0, 0.30, 1.0), slide=-0.25, hold=(0.375, -0.06, -0.39),
+    "chamber": dict(fist=(-0.26, 0.17, -0.15), aim=(0.06, -1.0, 0.06)),
+    "reach": dict(fist=(-0.28, -0.36, -0.30), aim=(0.06, -1.0, 0.16)),
+    "wide": dict(fist=(-0.55, -0.15, -0.05), aim=(0.25, -1.0, 0.40)),
+    "aside": dict(fist=(-0.45, 0.05, -0.20), aim=(-0.12, -1.0, 0.15)),
+    "raised": dict(fist=(-0.14, 0.04, 0.66), aim=(0.766, 0.0, 0.643), **{"lift.r": 0.60}),
+    "port": dict(fist=(-0.50, 0.03, 0.18), aim=(0.08, -0.6, 1.6), **{"lift.r": 0.30}),
+    "chamber_up": dict(fist=(-0.26, 0.13, -0.15), aim=(0.05, -1.0, 0.18)),
+    "reach_up": dict(fist=(-0.30, -0.40, -0.20), aim=(0.04, -1.0, 0.30)),
+    "kneel": dict(on="guard", butt=(-0.62, -0.30), fist=(-0.52, -0.25, 0.10), foot=(0.56, -0.32), hold=(0.49, -0.34, 0.05),
+                  face=(0.766, -0.643, 0.0), roll=20),
+    # Overhead, the pavise's top is to his back: the board goes up as an arm lifts it from the guard.
+    "turtle": dict(on="wall", butt=(-0.60, -0.05), fist=(-0.62, 0.12, 0.05), hold=(-0.12, -0.40, 0.58),
+                   face=(0.071, -0.195, 0.978), up=(0.335, -0.919, -0.208), roll=20, **{"lift.l": 0.25}),
+    "slope": dict(fist=(-0.37, -0.34, 0.18), aim=(0.0, 0.30, 1.0), slide=-0.25, hold=(0.378, -0.043, -0.447),
                   face=(0.94, -0.34, 0.0), up=(0.05, 0.0, 1.0), roll=60),
 }
 # A clip: the captures its body is, end to end (`parts`); the pose it starts in (`start`); the poses the gear is in
 # and the frame each is reached (`keys`; `spear` or `pavise` gives one of the two its own). `sway`: a capture whose
 # trunk sway is laid on a held pose, and its share. `blend`: frames over which one capture eases into the next
 # (join()). `stand`: the feet stay on the first frame's footprints. `turned`: degrees the trunk is turned to his
-# left over the feet, and degrees the gear is turned with it about the upright through the chest. `over`: what is
-# laid on the poses, each (frame, value) keys: `thrust` metres the spear goes along its own shaft, `lift` metres it
-# rises, `pitch` degrees its point rises; `back` metres the pavise comes toward him, `rise` metres it rises, `tilt`
-# degrees its top comes toward him. `fall`: the frame `at` which both hands let go, and where the gear then lies,
+# left over the feet, and degrees the gear is turned with it about the upright through the chest. `grip`: the
+# right hand's grip, when not `shaft` (`grip.py`). `over`: what is laid on the poses, each (frame, value) keys:
+# `thrust` metres the spear goes along its own shaft, `lift` metres it rises, `pitch` degrees its point rises;
+# `back` metres the pavise comes toward him, `rise` metres it rises, `out` metres it goes to his left, `tilt`
+# degrees its top comes toward him;
+# `twist` degrees the trunk turns to his left and `bow` degrees it bows, the head staying on the foe; `lunge`
+# metres the pelvis goes forward and `sink` metres it goes down over the standing feet (`stand`); `cock` degrees
+# the right wrist may lean to the little finger, for a wind-up and a thrust. `fall`: the frame `at` which both hands let go, and where the gear then lies,
 # metres over the ground from where the clip started: `spear` the spear's origin and the way its point lies,
 # `pavise` the board's foot and the way its top lies (fall()).
 CLIPS = {
+    # The game's GARRISON: a man standing at ease, the spear upright on the ground, the pavise hanging at his side.
+    "IDLE": dict(parts=(("CAP_STAND", [1] * 76),), start="guard", keys=((1, "ease"),), loop=True, sway=("CAP_IDLE4", 0.5), stand=True),
+    # The advance on a foe: the pack's guarded walk, in place, the spear levelled.
+    "WALK": dict(parts=(("CAP_WALK", range(1, 35)),), start="guard", keys=((1, "level"),), loop=True),
     "STANDBY": dict(parts=(("CAP_IDLE4", range(1, 77)),), start="guard", keys=((1, "guard"),), loop=True),
-    "DEFEND": dict(parts=(("CAP_BLOCK_IDLE", range(1, 43)),), start="wall", keys=((1, "wall"),), loop=True),
+    "DEFEND": dict(parts=(("CAP_BLOCK_IDLE", range(1, 43)),), start="wall", keys=((1, "wall"),), loop=True, grip="shaft_over"),
     "TURTLE": dict(parts=(("CAP_BLOCK_IDLE", range(1, 43)),), start="wall", keys=((1, "turtle"),), loop=True),
     "BRACE": dict(parts=(("CAP_CR_BLOCK_IDLE", [1] * 73),), start="brace", keys=((1, "brace"),), loop=True,
                   sway=("CAP_CR_IDLE", 0.8), stand=True),
     "BRACE_L": dict(parts=(("CAP_CR_BLOCK_IDLE", [1] * 73),), start="brace", keys=((1, "brace"),), loop=True,
-                    sway=("CAP_CR_IDLE", 0.8), stand=True, turned=(20, 30)),
+                    sway=("CAP_CR_IDLE", 0.8), stand=True, turned=(20, 22)),
     "BRACE_R": dict(parts=(("CAP_CR_BLOCK_IDLE", [1] * 73),), start="brace", keys=((1, "brace"),), loop=True,
-                    sway=("CAP_CR_IDLE", 0.8), stand=True, turned=(-15, -25)),
-    "ATTACK": dict(parts=(("CAP_BLOCK", range(1, 19)), ("CAP_BLOCK2", range(1, 17))), start="guard", keys=((1, "guard"),),
-                   over=dict(thrust=((1, 0.0), (9, -0.14), (12, -0.12), (18, 0.24), (22, 0.24), (31, 0.0)),
-                             pitch=((1, 0.0), (10, 2.0), (18, -9.0), (23, -9.0), (31, 0.0)),
-                             back=((1, 0.0), (6, -0.12), (13, -0.12), (18, -0.04), (23, -0.04), (26, -0.12), (30, -0.12), (33, 0.0)),
-                             rise=((1, 0.0), (6, 0.06), (30, 0.06), (33, 0.0)))),
-    "ATTACK_2": dict(parts=(("CAP_ATTACK4", range(1, 32)),), start="guard", keys=((1, "guard"),),
-                     spear=((1, "guard"), (10, "high"), (21, "high"), (30, "guard")),
-                     over=dict(thrust=((1, 0.0), (9, 0.0), (12, -0.10), (16, 0.34), (18, 0.34), (23, 0.0)),
-                               pitch=((1, 0.0), (12, 0.0), (16, -3.0), (19, -3.0), (24, 0.0)),
-                               back=((1, 0.0), (5, -0.08), (11, -0.08), (15, 0.0)),
-                               rise=((1, 0.0), (5, 0.10), (11, 0.10), (15, 0.0)))),
-    "WALL_HIT": dict(parts=(("CAP_IMPACT", range(1, 23)),), start="wall", keys=((1, "wall"),),
+                    sway=("CAP_CR_IDLE", 0.8), stand=True, turned=(-15, -12)),
+    # A thrust is a wind-up, a drive of four frames with the trunk and the pelvis behind it, a hold and a recovery.
+    "ATTACK": dict(parts=(("CAP_IDLE4", [1] * 34),), start="guard", keys=((1, "guard"),), stand=True,
+                   spear=((1, "guard"), (9, "chamber"), (11, "chamber"), (15, "reach"), (19, "reach"), (33, "guard")),
+                   over=dict(thrust=((1, 0.0), (13, 0.0), (15, 0.03), (18, 0.0)),
+                             twist=((1, 0.0), (9, -16.0), (11, -17.0), (15, 24.0), (19, 22.0), (33, 0.0)),
+                             bow=((1, 0.0), (10, -3.0), (15, 9.0), (19, 8.0), (33, 0.0)),
+                             lunge=((1, 0.0), (10, -0.05), (15, 0.20), (19, 0.19), (33, 0.0)),
+                             sink=((1, 0.0), (10, 0.0), (15, 0.04), (19, 0.04), (33, 0.0)),
+                             cock=((1, 6.0), (9, 22.0), (11, 22.0), (14, 10.0), (15, 6.0), (33, 6.0)),
+                             back=((1, 0.0), (9, -0.05), (15, -0.10), (20, -0.10), (33, 0.0)))),
+    "ATTACK_2": dict(parts=(("CAP_IDLE4", [1] * 34),), start="guard", keys=((1, "guard"),), stand=True,
+                     spear=((1, "guard"), (9, "chamber_up"), (11, "chamber_up"), (15, "reach_up"), (19, "reach_up"), (33, "guard")),
+                     over=dict(thrust=((1, 0.0), (13, 0.0), (15, 0.03), (18, 0.0)),
+                               twist=((1, 0.0), (9, -14.0), (11, -16.0), (15, 22.0), (19, 20.0), (33, 0.0)),
+                               bow=((1, 0.0), (10, 2.0), (15, -3.0), (19, -2.0), (33, 0.0)),
+                               lunge=((1, 0.0), (10, -0.05), (15, 0.17), (19, 0.16), (33, 0.0)),
+                               sink=((1, 0.0), (10, 0.04), (15, -0.01), (19, 0.0), (33, 0.0)),
+                               cock=((1, 6.0), (9, 22.0), (11, 22.0), (14, 10.0), (15, 6.0), (33, 6.0)),
+                               back=((1, 0.0), (9, -0.05), (15, -0.08), (20, -0.08), (33, 0.0)),
+                               rise=((1, 0.0), (9, -0.04), (20, -0.04), (33, 0.0)))),
+    "WALL_HIT": dict(parts=(("CAP_IMPACT", range(1, 23)),), start="wall", keys=((1, "wall"),), grip="shaft_over",
                      over=dict(rise=((1, 0.0), (4, 0.05), (16, 0.0)),
                                tilt=((1, 0.0), (4, 15.0), (8, 6.0), (18, 0.0)),
                                pitch=((1, 0.0), (4, 8.0), (9, 3.0), (18, 0.0)),
                                lift=((1, 0.0), (5, 0.04), (16, 0.0)))),
     "KNEEL": dict(parts=(("CAP_IDLE4", [1] * 8), ("CAP_KNEEL", range(1, 62)), ("CAP_IDLE4", [1] * 26)), start="guard", blend=20,
                   keys=((6, "guard"), (28, "kneel"), (68, "kneel"), (90, "guard")),
-                  over=dict(back=((1, 0.0), (12, -0.22), (20, -0.22), (28, 0.0), (68, 0.0), (75, -0.22), (83, -0.22), (90, 0.0)),
+                  over=dict(back=((1, 0.0), (12, -0.10), (20, -0.10), (28, 0.0), (68, 0.0), (75, -0.10), (83, -0.10), (90, 0.0)),
                             rise=((1, 0.0), (12, 0.10), (20, 0.10), (28, 0.0), (68, 0.0), (75, 0.10), (83, 0.10), (90, 0.0)))),
     "BLOCK": dict(parts=(("CAP_BLOCK", range(1, 19)), ("CAP_BLOCK_IDLE", [1] * 6), ("CAP_BLOCK2", range(1, 17))), start="guard",
                   keys=((1, "guard"), (14, "wall"), (24, "wall"), (38, "guard")),
@@ -494,8 +518,8 @@ CLIPS = {
                               rise=((19, 0.0), (22, 0.05), (34, 0.0)), tilt=((19, 0.0), (22, 15.0), (26, 6.0), (36, 0.0)),
                               pitch=((19, 0.0), (22, 8.0), (27, 3.0), (36, 0.0)))),
     "HIT": dict(parts=(("CAP_IMPACT2", range(1, 31)),), start="guard", keys=((1, "guard"),),
-                over=dict(lift=((1, 0.0), (5, 0.10), (13, -0.10), (24, -0.03), (30, 0.0)),
-                          pitch=((1, 0.0), (5, 10.0), (13, -6.0), (24, 0.0)),
+                over=dict(lift=((1, 0.0), (5, 0.05), (13, -0.06), (24, -0.02), (30, 0.0)),
+                          pitch=((1, 0.0), (5, 7.0), (13, -5.0), (24, 0.0)),
                           rise=((1, 0.0), (5, 0.06), (13, -0.04), (24, -0.02), (30, 0.0)),
                           back=((1, 0.0), (8, 0.0), (14, -0.10), (20, -0.06), (28, 0.0)),
                           tilt=((1, 0.0), (6, 8.0), (14, -5.0), (26, 0.0)))),
@@ -506,16 +530,16 @@ CLIPS = {
     "DEATH": dict(parts=(("CAP_DEATH", range(1, 71)),), start="guard", keys=((1, "guard"),),
                   fall=dict(at=7, spear=((-0.55, -0.50), (0.2, -1.0)), pavise=((0.18, -0.60), (0.05, -1.0)))),
     "DEATH_2": dict(parts=(("CAP_DEATH2", range(1, 119)),), start="guard", keys=((1, "guard"),),
-                    fall=dict(at=12, spear=((-0.95, -0.45), (-0.1, -1.0)), pavise=((0.50, -0.45), (0.87, -0.5)))),
+                    fall=dict(at=8, spear=((-0.95, -0.45), (-0.1, -1.0)), pavise=((0.50, -0.45), (0.87, -0.5)))),
     "CHEER": dict(parts=(("CAP_POWER", range(1, 73)),), start="guard", keys=((1, "guard"),),
-                  spear=((1, "guard"), (20, "raised"), (52, "raised"), (70, "guard")),
-                  over=dict(lift=((20, 0.0), (25, 0.08), (30, 0.0), (35, 0.08), (40, 0.0), (45, 0.08), (50, 0.0)))),
+                  spear=((1, "guard"), (12, "port"), (22, "raised"), (52, "raised"), (61, "port"), (72, "guard")),
+                  over=dict(lift=((22, 0.0), (26, -0.10), (30, 0.0), (35, -0.10), (40, 0.0), (45, -0.10), (50, 0.0)))),
     # The game's MARCH: a man walking upright, the spear sloped back at his side.
     "ROAD": dict(parts=(("CAP_ROAD", range(1, 37)),), start="guard", keys=((1, "slope"),), loop=True),
     "CROUCH_IN": dict(parts=(("CAP_CROUCH", range(1, 19)), ("CAP_CR_BLOCK", range(1, 16))), start="guard",
-                      keys=((1, "guard"), (26, "brace")), spear=((1, "guard"), (14, "wide"), (28, "brace"))),
+                      keys=((1, "guard"), (16, "brace")), spear=((1, "guard"), (14, "wide"), (28, "brace"))),
     "CROUCH_OUT": dict(parts=(("CAP_CROUCHING2", range(1, 14)), ("CAP_CROUCHING", range(1, 17))), start="brace",
-                       keys=((4, "brace"), (26, "guard")), spear=((2, "brace"), (11, "wide"), (18, "wide"), (27, "guard"))),
+                       keys=((14, "brace"), (27, "guard")), spear=((2, "brace"), (11, "wide"), (18, "wide"), (27, "guard"))),
 }
 
 
@@ -614,29 +638,31 @@ def settle(act):
 
 
 def _spear(pose, chest, at):
-    """Where `pose` has the spear for a chest at `chest`: its origin, its direction, how far the fist has slid
-    toward the point, and where the elbow points. `at`: the anchors."""
+    """Where `pose` has the spear for a chest at `chest`: its origin, its direction, how far the fist sits toward
+    the point, whether it stands on the ground (1.0 or 0.0), and how far the elbow may rise over the shoulder.
+    `at`: the anchors."""
     P = POSES[pose]
     fist = chest + Vector(P["fist"])
-    pole = Vector(P.get("pole.r", ELBOW[".r"]))
+    lift = float(P.get("lift.r", 0.0))
     if "butt" in P:
         butt = at[P["on"]] + Vector(P["butt"]).to_3d()
         along = (fist - butt).normalized()
-        return [butt + along * SPEAR_GRIP, along, (fist - butt).length - SPEAR_GRIP, pole]
+        return [butt + along * SPEAR_GRIP, along, (fist - butt).length - SPEAR_GRIP, 1.0, lift]
     along = Vector(P["aim"]).normalized()
-    return [fist - along * P.get("slide", 0.0), along, P.get("slide", 0.0), pole]
+    return [fist - along * P.get("slide", 0.0), along, P.get("slide", 0.0), 0.0, lift]
 
 
 def _pavise(pose, chest, at):
-    """Where `pose` has the pavise: its grip, its facing, its top, the hand's roll, and where the elbow points."""
+    """Where `pose` has the pavise: its grip, its facing, its top, the hand's roll, whether it stands on the ground
+    (1.0 or 0.0), and how far the elbow may rise over the shoulder."""
     P = POSES[pose]
     hold = chest + Vector(P["hold"])
-    pole = Vector(P.get("pole.l", ELBOW[".l"]))
+    lift = float(P.get("lift.l", 0.0))
     if "foot" in P:
         foot = at[P["on"]] + Vector(P["foot"]).to_3d()
         up = (hold - foot).normalized()
-        return [foot + up * PAVISE_FOOT, Vector(P["face"]).normalized(), up, float(P["roll"]), pole]
-    return [hold, Vector(P["face"]).normalized(), Vector(P.get("up", (0, 0, 1))).normalized(), float(P["roll"]), pole]
+        return [foot + up * PAVISE_FOOT, Vector(P["face"]).normalized(), up, float(P["roll"]), 1.0, lift]
+    return [hold, Vector(P["face"]).normalized(), Vector(P.get("up", (0, 0, 1))).normalized(), float(P["roll"]), 0.0, lift]
 
 
 def _mix(a, b, u, turns):
@@ -742,27 +768,36 @@ def clip(name, lag=1.5, rows=None):
     _last.clear()
     f0, f1 = map(int, act.frame_range)
     W, pb = rig.matrix_world, rig.pose.bones
+    n, loop, over = f1 - f0, C.get("loop"), C.get("over", {})
     if C.get("stand"):
         sc.frame_set(f0)
         home = legs(rig)
         for f in range(f0, f1 + 1):
             sc.frame_set(f)
-            _stand(rig, home, legs(rig), f)
+            pose = legs(rig)
+            if "lunge" in over or "sink" in over:
+                shift(rig, Vector((0, -ease(over.get("lunge", ((f0, 0.0),)), f), -ease(over.get("sink", ((f0, 0.0),)), f))))
+            _stand(rig, home, pose, f)
     trunk, about = C.get("turned", (0.0, 0.0))
     chest = []
     for f in range(f0, f1 + 1):
         sc.frame_set(f)
-        for name in ("c_spine_01.x", "c_spine_02.x") if trunk else ():
-            turn(rig, name, Quaternion((0, 0, 1), math.radians(trunk / 2)), f)
+        yaw = ease(over["twist"], f) if "twist" in over else 0.0
+        bow = ease(over["bow"], f) if "bow" in over else 0.0
+        if trunk or yaw or bow:
+            across = _torso(rig)["across"]
+            for name, share in (("c_spine_01.x", 0.5), ("c_spine_02.x", 0.5), ("c_neck.x", -0.35), ("c_head.x", -0.35)):
+                whole = trunk if share > 0 else 0.0           # a trunk turned for the whole clip takes the head with it
+                turn(rig, name, Quaternion((0, 0, 1), math.radians((yaw + whole) * share))
+                     @ Quaternion(across, math.radians(bow * share)), f)
         chest.append(W @ pb["c_spine_02.x"].head)
-    n, loop, over = f1 - f0, C.get("loop"), C.get("over", {})
 
     def late(f):
         t = (f - f0 - lag) % n if loop else max(0.0, f - f0 - lag)
         i = int(t)
         return chest[i].lerp(chest[min(i + 1, n)], t - i)
 
-    wanted = []
+    wanted, shield = [], bpy.data.objects[GEAR[".l"]]
     for f in range(f0, f1 + 1):
         a, b, u = _span(C.get("spear", C["keys"]), f)
         spear = _mix(_spear(a, late(f), at), _spear(b, late(f), at), u, (1,))
@@ -779,23 +814,41 @@ def clip(name, lag=1.5, rows=None):
         across = pavise[2].cross(pavise[1]).normalized()
         pavise[2] = Quaternion(across, math.radians(-o.get("tilt", 0.0))) @ pavise[2]
         pavise[1] = Quaternion(across, math.radians(-o.get("tilt", 0.0))) @ pavise[1]
-        pavise[0] = pavise[0] - pavise[1] * o.get("back", 0.0) + Vector((0, 0, o.get("rise", 0.0)))
+        pavise[0] = pavise[0] - pavise[1] * o.get("back", 0.0) + Vector((0, 0, o.get("rise", 0.0))) + across * o.get("out", 0.0)
+        board = pavise_at(pavise[0], pavise[1], pavise[2])
+        pavise[0].z -= min(0.0, min((board @ Vector(c)).z for c in shield.bound_box))     # between two poses it never sinks into the ground
         wanted.append((spear, pavise))
-    grip(act, ".r", "shaft", slide=[w[0][2] for w in wanted])
-    grip(act, ".l", "bar", roll=[w[1][3] for w in wanted])
-    show(rig, act)
-    state, log, hold = {}, [], {}
+    kind = C.get("grip", "shaft")
+    seat = _seat(rig, ".r", _grip_values(".r", kind)).inverted()
+    seats = {r: _seat(rig, ".l", _grip_values(".l", "bar", r)).inverted() for r in range(0, 61, 5)}
     held = C["fall"]["at"] if "fall" in C else f1
-    for f, (spear, pavise) in zip(range(f0, f1 + 1), wanted):
+    found, last = {}, {}
+    for _round in range(2 if loop else 1):                    # a loop is gone round twice, so its first frame follows its last
+        for f in range(f0, held + 1):
+            sc.frame_set(f)
+            T = _torso(rig)
+            spear, pavise = wanted[f - f0]
+            cock = ease(over["cock"], f) if "cock" in over else COCK
+            last = {".r": _hold_spear(rig, T, seat, spear, cock, last.get(".r")), ".l": _hold_pavise(rig, T, seats, pavise, last.get(".l"))}
+            found[f] = last
+    if loop:
+        found[f1] = found[f0]
+    grip(act, ".r", kind, slide=[found[min(f, held)][".r"]["slide"] for f in range(f0, f1 + 1)])
+    grip(act, ".l", "bar", roll=[found[min(f, held)][".l"]["roll"] for f in range(f0, f1 + 1)])
+    show(rig, act)
+    log, hold = [], {}
+    for f in range(f0, f1 + 1):
         sc.frame_set(f)
         if f > held:
             if f <= held + LET_GO:
                 _let_go(rig, hold, (f - held) / LET_GO, f)
             continue
-        r = place_spear(rig, spear[0], spear[1], f, pole=spear[3], state=state, swing=True)
-        l = place(rig, ".l", pavise_at(pavise[0], pavise[1], pavise[2]), f, pole=pavise[4], state=state)
-        log.append(dict(r_short=r["short"] * 1000, r_bend=r["bend"], r_twist=r["twist"], r_swing=r["swing"], turn=r["turn"],
-                        l_short=l["short"] * 1000, l_bend=l["bend"], l_twist=l["twist"], l_swing=l["swing"]))
+        row = {}
+        for side in (".r", ".l"):
+            got = found[f][side]
+            _key_arm(rig, side, got, f)
+            row.update({side[1] + "_" + k: got[k] * (1000 if k in ("move", "short") else 1) for k in ("flex", "side", "twist", "bent", "move", "short")})
+        log.append(row)
         if f == held:
             hold = {n: pb[n].matrix_basis.to_quaternion() for n in ARMS}
     if "fall" in C:
@@ -803,14 +856,14 @@ def clip(name, lag=1.5, rows=None):
         fall(rig, C["fall"], at[C["start"]], f1)
     if rows is not None:
         rows.extend(log)
-    out = {k: _worst(log, k) for k in log[0]}
+    out = {k: (round(min(r[k] for r in log), 1) if k.endswith("bent") else _worst(log, k)) for k in log[0]}
     out["frames"] = f1 - f0 + 1
     if loop:
         out["closed"] = round(_close(act, ARMS + SOCKETS), 4)
     return out
 
 
-def gates(clips, loops=("IDLE", "WALK", "ROAD", "STANDBY", "DEFEND", "BRACE", "BRACE_L", "BRACE_R", "TURTLE"), stance=None):
+def gates(clips, stance=None):
     """What a clip must pass, a line a clip: the lowest skin over the ground (min and max over the frames, mm), the
     most a foot slides a frame while it is down (mm), the largest turn any deform bone makes in one frame (degrees,
     with its bone and frame), how far the last frame is from the first (a loop, degrees), and the frames in which
@@ -876,7 +929,7 @@ def gates(clips, loops=("IDLE", "WALK", "ROAD", "STANDBY", "DEFEND", "BRACE", "B
                  jump=jump, gear={k: tuple(v) for k, v in hits.items() if v[0]})
         if clip in stance:
             r["stride_m"] = round(median * (f1 - f0), 4)
-        if clip in loops:
+        if CLIPS.get(clip, {}).get("loop"):
             seam = max(min(a, 360 - a) for a in (math.degrees(x.rotation_difference(y).angle) for x, y in zip(quats[0], quats[-1])))
             r["seam_deg"] = round(seam, 2)
         out[clip] = r

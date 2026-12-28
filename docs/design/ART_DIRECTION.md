@@ -71,6 +71,12 @@ The aesthetic principles, distilled from past rulings. Each is a judgement about
   clip is a captured performance, never parts of different clips stitched
   together, and a correction moves the joint a person would move (an arm
   swings out at the shoulder; a wrist does not kink to carry a blade).
+- **An arm bends at its joints.** The hand continues the line of the forearm:
+  a wrist leans only where force is gathered, in the wind-up of a blow, and
+  then a little. From elbow to wrist a forearm is one straight bone, never
+  bowed, pinched or wrung. The hand is turned as a real one holds that thing
+  there (no palm shown to the foe under a spear held overhead), and an arm
+  that lifts a shield overhead reads as an arm, its elbow out and forward.
 - **Carried equipment has weight and a secure grip.** A shield follows the
   stride in a continuous arc; rapid trembling reads as a broken attachment.
   A two-handed strike keeps BOTH hands on the weapon from the wind-up to the
@@ -345,6 +351,11 @@ The aesthetic principles, distilled from past rulings. Each is a judgement about
   model goes to `main` before that look.
 - Real shots are judged at the playing zooms, and names a zoom by the
   scale bar.
+- A figure's motion passes an art review before it is shown: a reviewer who
+  sees only still frames of each clip, from six sides and with both arms
+  close, judges the wrists, the forearms, the turn of each hand, the elbows
+  and shoulders, the grip, and gear against the body. What the review calls
+  broken is mended first; what stays weak is said with the showing.
 - A ruling stands until it is reversed: do not bring back what was
   removed without being asked.
 

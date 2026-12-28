@@ -43,11 +43,13 @@ The straps behind the knees are part of the knee plates' skins: painted on the h
 `grip.py`, `clips.py` and `clips_view.py`, in the open Blender on the rigged source, a step a call; each file's header says how. Every clip is an action on the rig, 30 frames a second, from frame 1. Nothing is generated: the bodies are the motion captures the project has (the sword and shield pack, and two general ones), retargeted as the swordsman's are (`tools/units3d/soldier_arp/retarget.py`), and what the spear and the pavise do is keyed here.
 
 1. `captures(folder)` retargets the captures of `CAPTURES` from the local motion folder onto the rig, as `CAP_*`.
-2. `grip.py`: `solve("shaft")` and `solve("bar", roll)` close each hand on what it holds and write `GRIP_shaft` and `GRIP_bar_0`, `_30`, `_60`. No clip closes a fist by itself.
-3. `idle()`, `walk()`, then `clip(name)` for each name of `CLIPS`.
+2. `grip.py`: `solve("shaft")`, `solve("shaft_over")` and `solve("bar", roll)` close each hand on what it holds and write `GRIP_shaft`, `GRIP_shaft_over` and `GRIP_bar_0`, `_30`, `_60`. No clip closes a fist by itself. The shaft lies slanted across the palm, 30 degrees off the knuckles, as a hand holds a pole: its point leaves the fist on the thumb's side (`shaft`), or on the little finger's side for a spear carried over the shoulder (`shaft_over`).
+3. `clip(name)` for each name of `CLIPS`.
 4. `gates(names)` measures each clip; `clips_view.py` draws it (`strip()` a row of frames a view, `film()` every frame, `reel()` several clips one after another with the camera still).
 
-A clip of `CLIPS` is a row of a table: the captures its body is, laid end to end; the pose it starts in; the poses the gear is in and the frame each is reached; and what is laid over them (a thrust, a jolt, a fall). `POSES` says where the spear and the pavise are in a pose, from the chest or standing on the ground. The arms are found from that, a frame a key.
+A clip of `CLIPS` is a row of a table: the captures its body is, laid end to end; the pose it starts in; the poses the gear is in and the frame each is reached; and what is laid over them (a thrust, a jolt, a fall, a turn of the trunk). `POSES` says where the spear and the pavise are in a pose, from the chest or standing on the ground.
+
+The arms are found from the hands (`docs/design/ART_DIRECTION.md`, "Realism, not toy": an arm bends at its joints). A hand stands in line with its forearm, so the hand says where the elbow is; the gear gives way up to 8 cm (3 for a pavise on the ground, which never goes down or toward his legs) to put that elbow an upper arm's length from the shoulder, and only what is left bends the wrist. Of the ways a hand can hold its gear (the spear turned about its own shaft, the fist slid along a spear that stands, the pavise's hand rolled about its bar, the elbow swung) `clip()` takes the one that keeps the wrist straight, the forearm least turned from its rest and the elbow where a man's is. A wrist leans to the little finger only in the wind-up of a thrust.
 
 | Clip | Frames | The body | The spear and the pavise |
 | --- | --- | --- | --- |
@@ -55,42 +57,47 @@ A clip of `CLIPS` is a row of a table: the captures its body is, laid end to end
 | `ROAD`, the game's MARCH, loop | 36 | `Standard Walk`, in place: a man walking upright | the spear sloped back at the right side, its point up; the pavise hanging at the left side |
 | `WALK`, the advance on a foe, loop | 34 | `walk`, in place | the spear levelled at the right hip; the pavise upright before the left side |
 | `STANDBY`, loop | 76 | `idle (4)` | the guard: the spear levelled at the hip, the pavise before the left side |
-| `DEFEND`, loop | 42 | `block idle` | the shield wall: the pavise square before him, the spear overhand over its top |
-| `TURTLE`, loop | 42 | `block idle` | the pavise overhead, the spear upright on the ground |
-| `BRACE`, `BRACE_L`, `BRACE_R`, loops | 73 | `crouch block idle` (first frame) with the sway of `crouch idle`; for a flank the trunk turned 20 degrees left or 15 right | the pavise planted before him, the spear braced from the ground past its edge; for a flank both turned 30 degrees left or 25 right |
-| `CROUCH_IN` | 32 | `crouch`, then `crouch block` | guard to brace; the spear swings round the outside of the right knee |
-| `CROUCH_OUT` | 28 | `crouching (2)`, then `crouching` | brace to guard |
-| `ATTACK` | 33 | `block`, then `block (2)`: a step in and back | the low thrust from the hip, 0.38 m |
-| `ATTACK_2` | 31 | `attack (4)` | the high thrust: the fist drawn up beside the breast, the spear level at shoulder height past the pavise's right edge, 0.44 m |
+| `DEFEND`, loop | 42 | `block idle` | the shield wall: the pavise square before him, the spear overarm above the head (`shaft_over`), its point over the pavise's corner |
 | `WALL_HIT` | 22 | `impact` (it starts and ends in the wall) | the pavise jolted back at its top, the spear's point thrown up |
-| `KNEEL` | 93 | `Kneeling Inspecting`, eased from and to the guard over 20 frames | the spear upright on the ground at his right, the pavise standing at his left, 40 frames held |
+| `TURTLE`, loop | 42 | `block idle` | the pavise flat overhead on an upright forearm, the elbow out and forward; the spear upright on the ground |
+| `BRACE`, `BRACE_L`, `BRACE_R`, loops | 73 | `crouch block idle` (first frame) with the sway of `crouch idle`; for a flank the trunk turned 20 degrees left or 15 right | the pavise planted before him, the spear braced from the ground past its edge; for a flank both turned 22 degrees left or 12 right |
+| `CROUCH_IN` | 32 | `crouch`, then `crouch block` | guard to brace: the pavise is set down by frame 16, before he has sunk behind it; the spear swings round the outside of the right knee |
+| `CROUCH_OUT` | 28 | `crouching (2)`, then `crouching` | brace to guard: the pavise stays planted until he is half up (frame 14) |
+| `ATTACK` | 34 | the guard held still, the trunk turned 17 degrees back and 24 forward, bowed 9, the pelvis driven 0.20 m forward over the standing feet | the low thrust: the fist drawn back to the hip, then the arm straightened down and forward; the point travels level, 0.76 m in five frames |
+| `ATTACK_2` | 34 | the same, the trunk kept upright | the thrust rising from the hip to breast height past the pavise's right edge, 0.70 m |
 | `BLOCK` | 38 | `block`, `block idle` held, `block (2)` | the pavise raised to the wall and back, the spear drawn aside |
 | `BLOCK_2` | 54 | `block`, `impact`, `block (2)` | the same, with a blow taken on the pavise |
 | `HIT` | 30 | `impact (2)` | carried with the body, thrown up and dropped |
 | `HIT_2` | 22 | `impact (3)` | the same, the pavise lifted over the knee that comes up |
 | `DEATH` | 70 | `death`: backward, 1.3 m | let go on frame 7: the spear drops before him, the pavise topples forward on its face |
-| `DEATH_2` | 118 | `death (2)`: to the knees, then forward, 1.1 m | let go on frame 12: the spear drops at his right, the pavise topples to his left |
-| `CHEER` | 72 | `power up` | the spear raised upright and shaken three times |
+| `DEATH_2` | 118 | `death (2)`: to the knees, then forward, 1.1 m | let go on frame 8: the spear drops at his right, the pavise topples to his left |
+| `CHEER` | 72 | `power up` | the spear brought up through a port and held aloft across him, the fist over the helmet, pumped three times |
+| `KNEEL` | 93 | `Kneeling Inspecting`, eased from and to the guard over 20 frames | the spear upright on the ground at his right, the pavise standing at his left, 40 frames held |
 
 `ROAD` is the march: a man walking a road, the trunk upright. `WALK` is the advance on a foe, the first of the battle design's clips for the spear: the pack's man leans 10 to 13 degrees forward on bent knees (its `walk (2)` leans more), which on a road reads as an attack. The export gives `ROAD` the name MARCH; `WALK` keeps a name of its own.
 
 What the clips are held to, and what `gates()` reads on the work file:
 
-- **On the ground.** A capture retargeted onto this body hangs over the ground, 4 cm in the guard and 11 in the crouch, so `settle()` sets the lowest skin of every frame on it. Every clip made by `clip()` reads 0 mm; `IDLE` stands 1.6 mm in it. `WALK` is not set down: its soles are up to 32 mm over the ground, as captured, and the export locks its feet as it locks the swordsman's MARCH. `WALK` and `ROAD` are walked in place, so their feet travel under the man.
+- **On the ground.** A capture retargeted onto this body hangs over the ground, 4 cm in the guard and 11 in the crouch, so `settle()` sets the lowest skin of every frame on it: every clip reads 0 mm. `WALK` and `ROAD` are walked in place, so their feet travel under the man. The pavise never goes into the ground between two poses.
 - **No gear in the body, no spear in the pavise**: no frame of any clip.
 - **Loops close**: the last frame is the first within half a degree on every deform bone.
-- **Feet.** The standing loops slide under 0.3 mm a frame. A clip that steps keeps the shuffle of its capture, up to 43 mm in its worst frame (70 in a death); the reading counts an ankle that turns over a planted toe, so part of it is no slide.
-- **No snap.** The largest turn of a bone in one frame, 47 degrees, is the head thrown back in `HIT_2`. The arms' fastest are the thrust of `ATTACK_2` (37) and the raising of the spear in `CHEER` (35). Where two captures meet in `CROUCH_OUT` the left forearm steps 16.
+- **Feet.** The standing loops and the thrusts slide under 0.3 mm a frame. A clip that steps keeps the shuffle of its capture, up to 43 mm in its worst frame (70 in a death); the reading counts an ankle that turns over a planted toe, so part of it is no slide.
+- **No snap.** The largest turns of a bone in one frame are the drive of the two thrusts (the upper arm, 54 and 56 degrees: an arm straightened in two frames), the head thrown back in `HIT_2` (47) and the left forearm where the two captures of `CROUCH_IN` meet (44).
+- **The arms**, by the measures `clip(name, rows=[])` returns a frame: how far each wrist leans or bends, how far each forearm is turned, how far each elbow is bent. The loops, the thrusts' right hand and `KNEEL` stay within 7 degrees at the wrist.
+- **An art review before a clip is shown** (`docs/design/ART_DIRECTION.md`, "How art is judged"): six views of the frames that matter (`strip()`), judged by a reviewer who sees only the pictures.
 
 What is weak:
 
 - The guard and the wall are the pack's stances, a wide lunge.
-- `ATTACK_2` is not an overhand thrust: the grip made for the shaft holds it with the point out of the thumb's side, and that hand cannot follow a spear over the shoulder and forward without the wrist turning over. `DEFEND` holds it overhand, still.
-- The thrusts are short, and `ATTACK` shares its body with `BLOCK`.
-- The fist's turn about the shaft at the end of `ATTACK_2` is 12 degrees off the guard's.
-- In `KNEEL` and `CHEER` the forearm that holds the spear upright is twisted about 95 to 115 degrees from its rest, and in `HIT_2` the pavise's hand is 4 cm short of its bar for a few frames.
+- With the wrist in line and the shaft slanted across the palm, a straight arm cannot lie along a level spear: at the reach of `ATTACK` the arm slants about 45 degrees down to a fist at the thigh. It reads as a hard low thrust, not as an arm punched out along the shaft; an arm along the shaft would lean the wrist about 25 degrees.
+- `DEFEND` and `WALL_HIT` hold the spear the other way round in the fist than every other clip. A blend from one hold to the other turns the spear half round in the hand: over a cross-fade of 0.2 to 0.3 s it swings up to 106 degrees off its aim. The game needs a cut, or a clip of its own, between the two.
+- The left wrist leans 10 to 13 degrees on the pavise's bar in `WALL_HIT`, `BLOCK`, `BLOCK_2`, `HIT_2`, `CHEER` and part of `ATTACK_2`, 14 to 16 for a third of a second in the two crouch clips, and the right wrist 17 for three frames of `HIT`. In the raising and lowering of the spear in `CHEER` the right forearm is turned over 80 degrees for three frames and the right wrist leans 8 to 11 for five.
+- In `CROUCH_IN` and `CROUCH_OUT` the left arm is nearly straight for about 0.4 s, and in `CROUCH_OUT` the left shoulder rises to the jaw: the pack's man holds a small shield before his face, and the pavise stands a metre ahead of him.
+- The fingers of the slanted grip look loose round the shaft from the left side.
+- The fist's turn about the shaft at the end of a thrust is not the guard's: the last frame's forearm is turned 17 degrees, the first's 3.
 - `BRACE_R` turns less than `BRACE_L`: turned further, the spear's butt goes under the body.
 - A death keys the socket bones away from the hands, so the export must carry their motion as it carries a bone's.
+- The model, not the clips: the edges of the breastplate's arm-holes and of the sleeves tear at the armpit and the shoulder when the arm is raised; the mail sleeve is a spindle 12 cm thick at the elbow whose middle line lies 2 to 3 cm off the bone, so a straight forearm can read as bowed; a bright patch shows through the back of the coat's skirt; the knee plates gape in `KNEEL`.
 
 ## The gear
 
