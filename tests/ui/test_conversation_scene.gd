@@ -758,14 +758,14 @@ func test_the_speaker_opens_speaking_and_the_face_answers_the_cost() -> void:
 		ConversationBeats.OfMinister.of("char_chancellor", "A word.")], TickReport.new())
 	await wait_process_frames(2)
 	assert_eq(c.figure_pose(), "speaking")
-	assert_eq(c.figure_drawn_pose(), String(TalkPose.picture(session.kernel.data,
+	assert_eq(c.figure_drawn_pose(), String(TalkPose.picture(
 		"char_steward", "speaking")["pose"]), "her own speaking picture, or its fallback")
 	var opinion0: int = session.kernel.state.characters["char_steward"].opinion
 	c.reply_buttons()[0].pressed.emit()
 	await wait_process_frames(3)
 	var change: int = session.kernel.state.characters["char_steward"].opinion - opinion0
 	assert_ne(change, 0, "the road moved her")
-	assert_eq(c.figure_pose(), TalkPose.banded(session.kernel.data, change))
+	assert_eq(c.figure_pose(), TalkPose.banded(change))
 	assert_not_null(c.get_node("%FigureArt").get_node_or_null("FullArt"))
 	session.fixture(func(s: GameState) -> void: s.debate = null)   # the Marshal's quarrel with her over it would come next
 	c.continue_button().pressed.emit()
@@ -801,7 +801,7 @@ func test_the_face_changes_before_the_outcome_line() -> void:
 	assert_ne(c.said_text(), said0, "then the outcome is said")
 	assert_null(art.get_node_or_null("OutgoingPortrait"))
 	var full: Control = art.get_node("FullArt")
-	assert_eq(Vector2(full.offset_left, full.offset_top), TalkPose.shift(session.kernel.data, drawn))
+	assert_eq(Vector2(full.offset_left, full.offset_top), TalkPose.shift(drawn))
 	for path: String in paths:
 		UiPalette.art_cache.erase(path)
 

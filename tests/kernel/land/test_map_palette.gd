@@ -18,8 +18,8 @@ func test_every_kingdom_has_a_distinct_colour() -> void:
 
 func test_bound_realms_take_their_slots_colour() -> void:
 	for slot: String in data.realm_bindings:
-		if data.palette.has(slot):
-			assert_eq(MapPalette.color_of(data, data.resolve_realm(slot)), MapPalette.named(data, slot),
+		if LookTables.all().palette.has(slot):
+			assert_eq(MapPalette.color_of(data, data.resolve_realm(slot)), MapPalette.named(slot),
 				"%s wears the %s colour" % [data.resolve_realm(slot), slot])
 
 func test_realms_without_a_named_palette_take_other_colours_in_state_order() -> void:
@@ -29,16 +29,16 @@ func test_realms_without_a_named_palette_take_other_colours_in_state_order() -> 
 		return data.kingdoms[a].id < data.kingdoms[b].id)
 	for code: String in codes:
 		var slot := MapPalette.slot_of(data, code)
-		if slot != "" and data.palette.has(slot):
+		if slot != "" and LookTables.all().palette.has(slot):
 			continue
 		n += 1
-		assert_eq(MapPalette.color_of(data, code), MapPalette.named(data, "other_%d" % n))
+		assert_eq(MapPalette.color_of(data, code), MapPalette.named("other_%d" % n))
 	assert_gt(n, 0, "structural realm bindings do not claim a named palette")
 
 func test_line_colours_are_named() -> void:
 	for key in ["manor_line"]:
-		assert_ne(MapPalette.named(data, key), MapPalette.FALLBACK, key)
-	assert_eq(MapPalette.named(data, "no_such_key"), MapPalette.FALLBACK)
+		assert_ne(MapPalette.named(key), MapPalette.FALLBACK, key)
+	assert_eq(MapPalette.named("no_such_key"), MapPalette.FALLBACK)
 	assert_eq(MapPalette.color_of(data, "no_such_kingdom"), MapPalette.FALLBACK)
 
 ## A house's colour (MANOR_SYSTEM.md §6) comes from its name alone: the same
@@ -55,7 +55,7 @@ func test_a_house_colour_is_fixed_by_its_name() -> void:
 func test_structural_bindings_without_palette_do_not_recolour_the_map() -> void:
 	var structural: Dictionary = {}
 	for slot: String in data.realm_bindings:
-		if not data.palette.has(slot): structural[slot] = data.realm_bindings[slot]
+		if not LookTables.all().palette.has(slot): structural[slot] = data.realm_bindings[slot]
 	assert_gt(structural.size(), 0, "military realm slots exist without custom palette colours")
 	for slot: String in structural: data.realm_bindings.erase(slot)
 	MapPalette.forget_colors()

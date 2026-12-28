@@ -459,7 +459,7 @@ func test_a_reported_fact_wears_a_small_tag_under_its_estimate() -> void:
 	assert_true(value.text.begins_with("≈") and not value.text.contains("("), "the estimate alone: " + value.text)
 	assert_string_contains(tag.text, "spy")
 	assert_lt(tag.get_theme_font_size("font_size"), value.get_theme_font_size("font_size"), "the tag is small")
-	assert_eq(tag.get_theme_color("font_color"), MapPalette.named(session.kernel.data, "intel_credible"))
+	assert_eq(tag.get_theme_color("font_color"), MapPalette.named("intel_credible"))
 	assert_lt(label.size.x, cell_box.size.x, "the label column is only as wide as its words")
 	# one letter's facts name it once, under the first
 	var tags := p.fields().find_children("Estimate", "VBoxContainer", true, false).size()

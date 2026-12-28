@@ -49,7 +49,7 @@ flowchart TB
 
 ### 2.1 定义层：`data/*.csv`（87 张，按领域）
 
-全部由 `DataRepository`（`scripts/kernel/base/data_repository.gd`）在启动时读入内存；`data/` 下有 `.gdignore`，Godot 不会把它们当翻译文件导入。**设计数值只能放在这里，不能写死在脚本里。**
+规则读的表由 `DataRepository`（`scripts/kernel/base/data_repository.gd`）在启动时读入内存；只有画面读的表由 `LookTables`（`scripts/common/look/`，界面和各个视图共用）和 `Map3DTables`（`scripts/map3d/base/`，只有 3D 地图用）在第一次用到时读一次。`data/` 下有 `.gdignore`，Godot 不会把它们当翻译文件导入。**设计数值只能放在这里，不能写死在脚本里。**
 
 | 领域 | 主要表（行数） | 主键 | 主要读者 |
 | --- | --- | --- | --- |
@@ -395,7 +395,7 @@ LEDGER 星图（`Ledger.galaxy`）同样只画认知：官员报给你的数字�
 
 | 你改了 | 还要做 |
 | --- | --- |
-| `data/*.csv` 的数值或新行 | 重启游戏；`./run_tests.sh`。新加的列要在 `DataRepository` 里读；城镇、省、王国、兵种的列由 `Burg`、`Province`、`Kingdom`、`Arm` 和 `ArmRule` 读，货物、集市存货、城镇产出、地貌、地标、开局灾区、文化、宗教的列由 `GoodKind`、`MarketGood`、`TownOutput`、`Biome`、`MapMarker`、`HazardZone`、`Culture`、`Religion` 读，人物、任命、席位、特质的列由 `AuthoredPerson`、`Commission`、`CouncilSeat` 和 `CharacterTrait` 读，法律的列由 `LawRule` 和 `LawEffect` 读，建筑（连同它吃的货物）、主产、庄园等级的列由 `BuildingRule`、`FocusRule`、`ManorEstate` 读，发展轴的列由 `DevelopmentTier` 和 `TierEffect` 读，货物价值与工坊档位的列由 `GoodWorth`、`WorkshopRate` 读，派系各表的列由 `FactionRule`、`FactionStage`、`FactionLeverage`、`FactionDemand`、`FactionBeat` 读，LEDGER 各表的列由 `LedgerType`、`LedgerLinkType`、`LedgerOrder`、`LedgerLens`、`LedgerCluster`、`LedgerLoop`、`LedgerStaticNode`、`LedgerStaticLink`、`GovernedFlow` 读，开局关系、大臣台词、关切线的列由 `AuthoredTie`、`TemplateLine`、`ConcernRule` 读，开局事实、地点与区域的列由 `AuthoredFact`、`Location`、`Region` 读，对话姿态、外交姿态、召集答复的列由 `PoseRule`、`PoseBand`、`PoseTrait`、`StandingBand`、`SummonsAnswer` 读，事件与章节各表的列由 `StoryEvent`、`EventChoice`、`BranchRule`、`ArcEnding`、`ArcBeat`、`TitleCard` 读，天气、灾害、信使、情报、任务、围城、敌军方略、俘虏与谈判各表的列由 `WeatherKind`、`HazardKind`、`MarkHazard`、`CourierKind`、`IntelFact`、`TaskKind`、`TownWorks`、`MilitiaRule`、`AiDoctrine`、`PrisonerTerm`、`ParleyClause`、`DuelFate` 读，军队与战情室各表的列由 `HeightTier`、`MoraleBand`、`TrainingGrade`、`CarryLoad`、`FightFactor`、`MenuOrder`、`PieceFormation`、`MarkKind`、`StrokeKind`、`WorksGood`、`DrillKind`、`KitPiece`、`FolioSection` 读，战斗各表与来犯各军的列由 `RoundTier`、`StanceRule`、`BattleOrderRule`、`BattleTaskKind`、`TacticRule`、`BlockPlace`、`BattleEventRule`、`BattleChoice`、`FormationRule`、`RaidHost` 读，人物模型各表的列由 `FigureArt`、`ArmGait` 读，3D 地图各表的列由 `SettlementDot`、`HouseApron`、`FireRoom`、`GroundKind`、`SwardLevel`、`HouseKind`、`FigureClip`、`TreeSpecies` 读，庄园、地图包、贸易、世界账本、身份与界面各表的列由 `ManorPlace`、`MapPack`、`TradeDeal`、`WorldField`、`WorldRule`、`SoldierQuality`、`ManorCardSection`、`FactCardSection`、`ResourceName`、`FontRole`、`EntranceStep`、`GraphicsTier` 读（`KERNEL_INTERNALS.md` §2） |
+| `data/*.csv` 的数值或新行 | 重启游戏；`./run_tests.sh`。新加的列在读这张表的类里读：在 `scripts/` 里搜表名（`DataLoad`、`MapPackLoader`、`LookTables` 或 `Map3DTables`），就能找到这个类（`KERNEL_INTERNALS.md` §2） |
 | `GameState` 加字段 | 加进 `to_dict` / `from_dict`（浮点要过 `_encode_values`），给旧存档一个默认值；需要时提高 `SAVE_VERSION` |
 | 一种新的状态变化 | 写一本带 `reason` 的日志（`Array[Change.Entry]`，见 `ChangeLog`），或复用现有的（`manor_log`、`territory_log`、`world_log`、`opinion_log`） |
 | 参与 `RealmEconomy.province_key` 的东西 | 新的经济输入必须进缓存键，否则缓存不会失效。`economy_check_full` 设为 1 可以每月全量核对缓存 |
@@ -411,4 +411,4 @@ LEDGER 星图（`Ledger.galaxy`）同样只画认知：官员报给你的数字�
 
 ## 6. 代码位置
 
-内核各子系统的文件和职责见 [`KERNEL_INTERNALS.md`](../architecture/KERNEL_INTERNALS.md) §7；军事人员账本（cohort、roster、事务）见同一文档 §4–§5。构建管线：`tools/map_import/import_azgaar.gd`、`tools/bake_*.gd`、`tools/map3d/build_pack.sh`、`assets/imagegen/generate.py`、`assets/imagegen/install_map_art.py`、`tools/art_kit/`。
+内核按主题分文件夹，见 [`KERNEL_INTERNALS.md`](../architecture/KERNEL_INTERNALS.md) §1；每个文件做什么，写在它自己的开头。记录和事务见同一文档 §4–§5。构建管线：`tools/map_import/import_azgaar.gd`、`tools/bake_*.gd`、`tools/map3d/build_pack.sh`、`assets/imagegen/generate.py`、`assets/imagegen/install_map_art.py`、`tools/art_kit/`。

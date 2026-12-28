@@ -27,7 +27,7 @@ func before_all() -> void:
 
 ## The types drawn from a model of their own.
 func __modelled() -> Array:
-	var rows := session.kernel.data.map3d_houses
+	var rows := Map3DTables.all().houses
 	return rows.keys().filter(func(t: String) -> bool: return rows[t].has_model())
 
 
@@ -52,13 +52,13 @@ func test_every_mesh_loads_and_carries_geometry() -> void:
 ## jitter, times the lowest height_scale (map3d_bake.csv).
 var MIN_DRAWN_SCALE: float:
 	get:
-		var b: Dictionary = session.kernel.data.map3d_bake
+		var b: Dictionary = Map3DTables.all().bake
 		return b["farmstead_scale"] * (1.0 - b["house_scale_jitter"]) * b["house_height_min"]
 
 
 func test_every_mesh_stands_on_its_origin_at_the_claimed_size() -> void:
 	for type: String in __modelled():
-		var row := session.kernel.data.map3d_houses[type]
+		var row := Map3DTables.all().houses[type]
 		var mesh: Mesh = _meshes[type]
 		if mesh != null:
 			var aabb := mesh.get_aabb()
@@ -74,10 +74,10 @@ func test_every_mesh_stands_on_its_origin_at_the_claimed_size() -> void:
 			# is how far its low side stands over the ground there
 			match row.seat:
 				"highest":
-					assert_gt(footing * MIN_DRAWN_SCALE, session.kernel.data.map3d_bake["house_max_drop_m"],
+					assert_gt(footing * MIN_DRAWN_SCALE, Map3DTables.all().bake["house_max_drop_m"],
 						type + "'s footing reaches the bottom of the steepest plot")
 				"ground":
-					var fall: float = session.kernel.data.map3d_bake["ground_max_drop_m"]
+					var fall: float = Map3DTables.all().bake["ground_max_drop_m"]
 					assert_lte(footing, fall, type + " follows the ground: it has no footing under it")
 					assert_gte(footing, fall * 0.5, type + " goes far enough into the ground that its low side never floats")
 			assert_almost_eq(aabb.end.y, row.height_m, 0.6,

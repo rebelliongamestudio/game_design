@@ -511,7 +511,7 @@ func test_every_code_word_is_in_the_table() -> void:
 		want.append("prisoner.status." + status)
 	for travel: String in ["stationary", "travelling", "rendezvous", "following", "safe_departure"]:
 		want.append("card.king.travel." + travel)
-	for tier: String in repo.graphics_quality:
+	for tier: String in LookTables.all().graphics_quality:
 		want.append("ui.settings.quality." + tier)
 	for way: String in GameSettings.DAYLIGHTS:
 		want.append("ui.settings.daylight." + way)

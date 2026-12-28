@@ -29,14 +29,14 @@ static func cuts(least_px: float, most_px: float) -> PackedInt32Array:
 
 
 ## Parchment, its alpha the row's own (terrain_palette map_label_ink, #rrggbbaa).
-static func ink(repo: DataRepository) -> Color:
-	return TerrainPaint.palette_color(repo, "map_label_ink", TerrainPaint.FALLBACK)
+static func ink() -> Color:
+	return TerrainPaint.palette_color("map_label_ink", TerrainPaint.FALLBACK)
 
 
 ## The dark halo that lifts the name off the 3D map's ground, its alpha the
 ## row's own (terrain_palette map_label_halo).
-static func halo(repo: DataRepository) -> Color:
-	return TerrainPaint.palette_color(repo, "map_label_halo", TerrainPaint.FALLBACK)
+static func halo() -> Color:
+	return TerrainPaint.palette_color("map_label_halo", TerrainPaint.FALLBACK)
 
 
 ## A drawn string has no letter-spacing, and tracking is most of what makes a
@@ -79,8 +79,8 @@ static func draw_centred(ci: CanvasItem, repo: DataRepository, font: Font, text:
 		return false
 	var font_px := cut if cut > 0 else int(px)
 	var shrunk := px / cut if cut > 0 else 1.0
-	var ink_c := ink(repo)
-	var halo_c := halo(repo)
+	var ink_c := ink()
+	var halo_c := halo()
 	ink_c.a *= fade
 	halo_c.a *= fade
 	ci.draw_set_transform(box.position + Vector2(0, px), 0.0, Vector2.ONE * shrunk)

@@ -103,11 +103,11 @@ func ring_px() -> float:
 
 
 func _draw_counter(rect: Rect2, ink: Color) -> void:
-	draw_rect(rect, MapPalette.named(ctx.repo, "army_icon_bg"))
-	draw_rect(rect, MapPalette.named(ctx.repo, "army_outline"), false, 1.0)
+	draw_rect(rect, MapPalette.named("army_icon_bg"))
+	draw_rect(rect, MapPalette.named("army_outline"), false, 1.0)
 	draw_rect(Rect2(rect.position.x, rect.end.y - 2.0, rect.size.x, 2.0), ink)
 	ResourceIcon.draw_icon(self, "letter", rect.get_center(), rect.size.x * 0.8,
-		MapPalette.named(ctx.repo, "army_glyph"))
+		MapPalette.named("army_glyph"))
 
 
 func _screen_of(pack: Vector2) -> Variant:

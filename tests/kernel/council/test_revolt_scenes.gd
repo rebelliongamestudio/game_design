@@ -50,6 +50,7 @@ func __party(stage: String, members: Array = [CORINA, EDGAR]) -> Faction:
 		if f.stage == stage:
 			break
 		FactionSystem.log_line(s, f, "stage", "", 1, Msg.make("faction.reason.stronger"))
+		f.history[-1]["tick"] = s.tick - 5
 		f.stage = next
 	f.stage_tick = s.tick
 	for heard in EARLIER:
@@ -111,6 +112,42 @@ func test_the_party_rises_by_month_33_from_obstruction_on() -> void:
 		s.factions[PARTY].stage = stage
 		__month()
 		assert_eq(s.revolt != null, stage != "petition", stage)
+
+
+## The story forces a party that the king has been warned of for three months, and none after month 35.
+func test_the_forced_rising_waits_for_the_warning() -> void:
+	for case: Array in [["obstruction", 30, 33], ["obstruction", 31, 34], ["obstruction", 32, 35], ["obstruction", 33, 0],
+			["conspiracy", 30, 33], ["conspiracy", 32, 35]]:
+		assert_eq(__rises_in(case[0], case[1]), case[2], str(case))
+
+
+## A party that has fallen back from a conspiracy still obstructs: its months count from the first of them.
+func test_a_conspiracy_given_up_does_not_begin_the_warning_again() -> void:
+	s.tick = FORCED - 1
+	var f := __party("conspiracy")
+	FactionSystem.log_line(s, f, "stage", "", -1, Msg.make("faction.reason.weaker"))
+	f.stage = "obstruction"
+	f.stage_tick = s.tick
+	__month()
+	assert_not_null(s.revolt)
+
+
+## The month in which a party of too little power, at `stage` since it came to obstruction in month `since`,
+## is made to rise; 0 where it is not by month 38.
+func __rises_in(stage: String, since: int) -> int:
+	before_each()
+	s.tick = since
+	var f := __party(stage)
+	for line: Dictionary in f.history:
+		line["tick"] = since
+	for month in range(FORCED, 39):
+		var one := s.copy()
+		one.tick = month
+		one.factions[PARTY].stage_tick = month - 1 if stage == "conspiracy" else since
+		FactionCourse.settle_month(data, one)
+		if one.revolt != null:
+			return month
+	return 0
 
 
 func test_a_party_without_land_never_rises() -> void:

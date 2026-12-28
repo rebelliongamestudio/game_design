@@ -46,7 +46,6 @@ func _draw() -> void:
 	var box := rect()
 	if box.size.y <= 0.0:
 		return
-	var repo := ctx.repo
 	var x0 := box.position.x
 	var x1 := box.end.x
 	var ramp := Map3DGroundLook.shared().heat_ramp
@@ -58,7 +57,7 @@ func _draw() -> void:
 		draw_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y0),
 			Vector2(x1, y1), Vector2(x0, y1)]), PackedColorArray([c0, c0, c1, c1]))
 	var font := UiPalette.display_font()
-	var ink := MapPalette.named(repo, "landmark_text")
+	var ink := MapPalette.named("landmark_text")
 	var halo := Color((get_parent() as Map3DHud).halo_color, 1.0)
 	for t: Dictionary in ticks():
 		var y := float(t["y"])

@@ -16,8 +16,8 @@ func before_all() -> void:
 
 
 func test_every_type_names_a_scene_that_inherits_its_glb() -> void:
-	for type: String in repo.map3d_houses:
-		if not repo.map3d_houses[type].has_model():
+	for type: String in Map3DTables.all().houses:
+		if not Map3DTables.all().houses[type].has_model():
 			continue
 		var path := GameArt.path(GameArt.HOUSE_MODELS, type)
 		assert_eq(path.get_extension(), "tscn", type + " is drawn from its scene, not the bare .glb: " + path)
@@ -25,7 +25,7 @@ func test_every_type_names_a_scene_that_inherits_its_glb() -> void:
 			fail_test(type + " has no scene at " + path)
 			continue
 		# a building's scene under buildings/, a moored ship's under ships/ (role ship)
-		var kind := "ships" if repo.map3d_houses[type].role == "ship" else "buildings"
+		var kind := "ships" if Map3DTables.all().houses[type].role == "ship" else "buildings"
 		assert_true(path.begins_with("res://scenes/models/%s/" % kind), type + "'s scene is a scene, so it lives under scenes/: " + path)
 		var text := FileAccess.get_file_as_string(path)
 		var glb := "res://assets/3D/%s/%s/%s.glb" % [kind, type, type]
@@ -34,8 +34,8 @@ func test_every_type_names_a_scene_that_inherits_its_glb() -> void:
 
 
 func test_every_surface_wears_a_house_material_set_in_its_scene() -> void:
-	for type: String in repo.map3d_houses:
-		if not repo.map3d_houses[type].has_model():
+	for type: String in Map3DTables.all().houses:
+		if not Map3DTables.all().houses[type].has_model():
 			continue
 		var model := Map3DAssetCache.house_model(GameArt.path(GameArt.HOUSE_MODELS, type))
 		if model == null:
@@ -62,8 +62,8 @@ func test_every_surface_wears_a_house_material_set_in_its_scene() -> void:
 ## A colour picture is Basis Universal; a normal map keeps its detail in the card's own format.
 func test_the_textures_import_compressed_for_the_card_with_mipmaps() -> void:
 	var seen := {}
-	for type: String in repo.map3d_houses:
-		if not repo.map3d_houses[type].has_model():
+	for type: String in Map3DTables.all().houses:
+		if not Map3DTables.all().houses[type].has_model():
 			continue
 		var model := Map3DAssetCache.house_model(GameArt.path(GameArt.HOUSE_MODELS, type))
 		for mat in model.materials:
@@ -108,11 +108,11 @@ func test_the_map_draws_a_copy_of_the_scenes_materials_with_the_tints() -> void:
 ## every surface of a ship's scene turns its bob on, and nothing else does.
 func test_a_ship_and_only_a_ship_rides_the_swell() -> void:
 	var ships := 0
-	for type: String in repo.map3d_houses:
-		if not repo.map3d_houses[type].has_model():
+	for type: String in Map3DTables.all().houses:
+		if not Map3DTables.all().houses[type].has_model():
 			continue
 		var model := Map3DAssetCache.house_model(GameArt.path(GameArt.HOUSE_MODELS, type))
-		var is_ship := repo.map3d_houses[type].role == "ship"
+		var is_ship := Map3DTables.all().houses[type].role == "ship"
 		ships += int(is_ship)
 		for mat in model.materials:
 			var raw: Variant = (mat as ShaderMaterial).get_shader_parameter("bob_on") if mat is ShaderMaterial else null

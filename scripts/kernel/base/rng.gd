@@ -1,5 +1,6 @@
 class_name Rng
 extends RefCounted
+## The one seeded stream every draw of the simulation comes from; its position is saved.
 
 var _rng := RandomNumberGenerator.new()
 

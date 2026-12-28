@@ -45,6 +45,9 @@ msgstr "foot"
 msgid "army.arm.militia"
 msgstr "militia"
 
+msgid "army.arm.spearman"
+msgstr "spears"
+
 msgid "army.assembly.completed_with_survivors"
 msgstr "Completed the fixed paid assembly; the recorded composition includes surviving personnel."
 
@@ -3696,6 +3699,15 @@ msgstr "It is done in one night, and nobody is hurt. Lady Corina receives your o
 msgid "council.template.event_c0_32q_strike_harrow.any.0.text"
 msgstr "It is done in one night, and nobody is hurt, except for a steward who falls over a dog. Lord Edgar gives up his keys and asks for a receipt, and your captain writes him one. Your brother sits down to dinner on the second evening with eleven places laid, and eats all of the courses, and nobody comes."
 
+msgid "council.template.event_c0_32s_ask.any.0.text"
+msgstr "Deer, he says. He thinks about it. A great many deer, he says. The next day he sends round a set of shoes for Captain Hale's horse, and they fit."
+
+msgid "council.template.event_c0_32s_ours.any.0.text"
+msgstr "He does not ask anything else. The fire in the palace smithy is not let out that night. Hale has them make two sets as well. The second set, he says, he would be very glad never to need."
+
+msgid "council.template.event_c0_32s_smiths.any.0.text"
+msgstr "The smiths work for a week, and it is good work. By the eighth day every horse in your stables has new shoes, and the gentlemen's horses are still tied where they were, with nothing on their feet. Each of the gentlemen has written to ask whether a smith or two could be lent to him. They are very polite letters."
+
 msgid "council.template.event_c0_33_ask.any.0.text"
 msgstr "Nobody has asked him that before, and he needs a little time. He would like to stay, he says, if it is all the same to you. He would like a room that has no other door in it. By the end of the week he is keeping your letters in better order than they have ever been, and he has not once looked behind him when he comes in."
 
@@ -6410,10 +6422,10 @@ msgid "data.book.candles.title"
 msgstr "Candles and wax money"
 
 msgid "data.book.cavalry.lines"
-msgstr "Against archers: attack {bow_attack_signed}%, defence {bow_defence_signed}%|Against infantry: attack {foot_attack_signed}%, defence {foot_defence_signed}%|Against heavy infantry: attack {plate_attack_signed}%, defence {plate_defence_signed}%"
+msgstr "Against archers: attack {bow_attack_signed}%, defence {bow_defence_signed}%|Against spearmen: attack {spear_attack_signed}%, defence {spear_defence_signed}%|Against infantry: defence {foot_defence_signed}%|Against heavy infantry: attack {plate_attack_signed}%, defence {plate_defence_signed}%"
 
 msgid "data.book.cavalry.rule"
-msgstr "At its best against men who cannot stop it: archers, gunners, axemen, militia. Infantry standing its ground can. After a charge the riders need {rest_as_days} to form up before they charge again."
+msgstr "At its best against men who cannot stop it: archers, gunners, axemen, militia. Spearmen can, and are the worst thing to ride at. After a charge the riders need {rest_as_days} to form up before they charge again."
 
 msgid "data.book.cavalry.title"
 msgstr "Cavalry"
@@ -6632,13 +6644,10 @@ msgid "data.book.hungry_gap.title"
 msgstr "The hungry gap"
 
 msgid "data.book.infantry.lines"
-msgstr "Against cavalry: attack {horse_attack_signed}%, defence {horse_defence_signed}%|Against archers: attack {bow_attack_signed}%|Against axemen: defence {axe_defence_signed}%"
-
-msgid "data.book.infantry.quote"
-msgstr "Shafts are to be ash. Oak is heavy, and by the third day somebody has sawn his short."
+msgstr "Against cavalry: defence {horse_defence_signed}%|Against archers: attack {bow_attack_signed}%|Against axemen: defence {axe_defence_signed}%"
 
 msgid "data.book.infantry.rule"
-msgstr "The best arm against horse. When the charge hits them they hold, and hit back. They fear archers, who thin a slow line before it arrives, and axemen, who break up a shield wall."
+msgstr "The plain line, with short sword and round shield, and cheap to arm. When horse charge them they can stand, though spearmen do it far better. They fear archers, who thin a slow line before it arrives, and axemen, who break up a shield wall."
 
 msgid "data.book.infantry.title"
 msgstr "Infantry"
@@ -6841,6 +6850,18 @@ msgstr "Time alone does not take a town. It falls when its food is gone, when it
 
 msgid "data.book.siege.title"
 msgstr "Siege and storm"
+
+msgid "data.book.spearman.lines"
+msgstr "Against cavalry: attack {horse_attack_signed}%, defence {horse_defence_signed}%|Against archers: defence {bow_defence_signed}%|Against axemen: defence {axe_defence_signed}%|On the march: {spear_km} km a day, infantry {foot_km}"
+
+msgid "data.book.spearman.quote"
+msgstr "Shafts are to be ash. Oak is heavy, and by the third day somebody has sawn his short."
+
+msgid "data.book.spearman.rule"
+msgstr "The answer to horse. Nothing holds a charge as well as a long spear behind a tall shield, and the shield is good against arrows too. Against trained foot they are slow to do harm, axemen break their wall, and guns find a packed line easy to hit."
+
+msgid "data.book.spearman.title"
+msgstr "Spearmen"
 
 msgid "data.book.tariff.quote"
 msgstr "The carter said that the cloth was for his wife. There were eleven bolts of it. Fined."
@@ -10729,6 +10750,36 @@ msgstr "a house entered by night, and no charge read"
 
 msgid "data.chapter_choice.c0_32q.strike_harrow.label"
 msgstr "Take Harrow first, and leave him alone at the table"
+
+msgid "data.chapter_choice.c0_32s.ask.effects.0"
+msgstr "asked, and not accused"
+
+msgid "data.chapter_choice.c0_32s.ask.effects.1"
+msgstr "the king had asked about the horses"
+
+msgid "data.chapter_choice.c0_32s.ask.effects.2"
+msgstr "the king asked about four hundred horses, and was told of deer"
+
+msgid "data.chapter_choice.c0_32s.ask.label"
+msgstr "I shall ask my brother what he means to hunt"
+
+msgid "data.chapter_choice.c0_32s.ours.effects.0"
+msgstr "iron, and smiths for the crown's horses"
+
+msgid "data.chapter_choice.c0_32s.ours.effects.1"
+msgstr "the horses shod, and the men kept ready"
+
+msgid "data.chapter_choice.c0_32s.ours.label"
+msgstr "Have our own horses shod as well"
+
+msgid "data.chapter_choice.c0_32s.smiths.effects.0"
+msgstr "every smith along the road, for a week"
+
+msgid "data.chapter_choice.c0_32s.smiths.effects.1"
+msgstr "their horses stood unshod, and the king had counted them"
+
+msgid "data.chapter_choice.c0_32s.smiths.label"
+msgstr "Hire every smith along that road"
 
 msgid "data.chapter_choice.c0_33.ask.effects.2"
 msgstr "her cousin was asked, for once"
@@ -15546,6 +15597,12 @@ msgstr "Shanty town"
 msgid "data.icon.shanty.tooltip"
 msgstr "A shanty town outside the walls: the poor crowd in."
 
+msgid "data.icon.spearman.label"
+msgstr "Spearmen"
+
+msgid "data.icon.spearman.tooltip"
+msgstr "Spearmen: long spears and tall shields. Nothing holds a charge of horse as well."
+
 msgid "data.icon.strategic.label"
 msgstr "Strategic goods"
 
@@ -15900,11 +15957,11 @@ msgstr "Heater shield"
 msgid "data.kit.infantry.shield.note"
 msgstr "painted wood, green with a white pale"
 
-msgid "data.kit.infantry.spear.label"
-msgstr "Spear"
+msgid "data.kit.infantry.sword.label"
+msgstr "Short sword"
 
-msgid "data.kit.infantry.spear.note"
-msgstr "ash shaft, steel head; 2.6 m"
+msgid "data.kit.infantry.sword.note"
+msgstr "a plain short blade"
 
 msgid "data.kit.militia.helmet.label"
 msgstr "Kettle hat"
@@ -15929,6 +15986,36 @@ msgstr "Tunic"
 
 msgid "data.kit.militia.tunic.note"
 msgstr "belted wool to the knee, dyed in the realm's colour; trousers and leg wraps under it"
+
+msgid "data.kit.spearman.cuirass.label"
+msgstr "Breastplate"
+
+msgid "data.kit.spearman.cuirass.note"
+msgstr "steel front and back plates over a wool coat"
+
+msgid "data.kit.spearman.helmet.label"
+msgstr "Kettle hat"
+
+msgid "data.kit.spearman.helmet.note"
+msgstr "a broad-brimmed iron hat"
+
+msgid "data.kit.spearman.mail.label"
+msgstr "Mail"
+
+msgid "data.kit.spearman.mail.note"
+msgstr "iron rings on the sleeves and under the skirt"
+
+msgid "data.kit.spearman.shield.label"
+msgstr "Pavise"
+
+msgid "data.kit.spearman.shield.note"
+msgstr "a tall shield of planks, painted in the realm's colour; 1.2 m"
+
+msgid "data.kit.spearman.spear.label"
+msgstr "Long spear"
+
+msgid "data.kit.spearman.spear.note"
+msgstr "ash shaft, leaf-shaped head; 2.5 m"
 
 msgid "data.law.arsenal_decree.cost_ops.0"
 msgstr "the arsenal is re-ordered"
@@ -19514,6 +19601,9 @@ msgstr "Infantry"
 msgid "data.world_field.military_kingdoms___militia.label"
 msgstr "Militia"
 
+msgid "data.world_field.military_kingdoms___spearman.label"
+msgstr "Spearmen"
+
 msgid "data.world_field.opinion__.label"
 msgstr "Opinion of the ruler"
 
@@ -22883,6 +22973,9 @@ msgstr "Infantry"
 
 msgid "map.unit_type.militia.label"
 msgstr "Militia"
+
+msgid "map.unit_type.spearman.label"
+msgstr "Spearmen"
 
 #. a place and the larger one it lies in, under a card's title
 msgid "map.within"

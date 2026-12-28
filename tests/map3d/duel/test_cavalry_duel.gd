@@ -6,7 +6,6 @@ extends GutTest
 ## BLOCK or a HIT clip (never a frozen stand), and two riders strike by turns.
 
 const Fixture := preload("res://tests/map3d/piece_fixture.gd")
-const SuiteData := preload("res://tests/suite_data.gd")
 static var FOOT := Fixture.art({"duel": "STRIKE:ATTACK;SLASH|BLOCK:BLOCK|HIT:HIT|DEATH:DEATH",
 	"contact": "ATTACK:0.4;SLASH:0.35;BLOCK:0.25;HIT:0.1"})
 var tune := _tune()
@@ -41,7 +40,7 @@ func _fig(code: String, slot: int, xz: Vector2, art: FigureArt, clips: Array) ->
 
 
 func _rider(code: String, slot: int, xz: Vector2) -> Map3DDuellist:
-	return _fig(code, slot, xz, SuiteData.repo().army_art["cavalry"], ["GARRISON", "MARCH", "DEATH"] + RIDER_STRIKES + RIDER_BLOCKS + RIDER_HITS)
+	return _fig(code, slot, xz, LookTables.all().army_art["cavalry"], ["GARRISON", "MARCH", "DEATH"] + RIDER_STRIKES + RIDER_BLOCKS + RIDER_HITS)
 
 
 func _foot(code: String, slot: int, xz: Vector2) -> Map3DDuellist:
@@ -73,7 +72,7 @@ func _replied(seen: Dictionary) -> bool:
 
 
 func test_the_installed_rider_strikes_parries_and_takes_hits() -> void:
-	var art: FigureArt = SuiteData.repo().army_art["cavalry"]
+	var art: FigureArt = LookTables.all().army_art["cavalry"]
 	var root := (load("res://assets/3D/units/cavalry/cavalry.glb") as PackedScene).instantiate()
 	add_child_autofree(root)
 	var anim := Map3DUnits.find_anim(root)
@@ -120,7 +119,7 @@ func test_two_riders_strike_by_turns() -> void:
 
 
 func test_the_rider_charges_the_archers() -> void:
-	var archers: FigureArt = SuiteData.repo().army_art["archers"]
+	var archers: FigureArt = LookTables.all().army_art["archers"]
 	var a := [_fig("B", 0, Vector2(0, 10), archers, ["GARRISON", "MARCH", "ATTACK", "HIT", "HIT_2", "HIT_3", "DEATH"])]
 	var b := [_rider("K", 0, Vector2(0, -10))]
 	var out := _run(a, b, 120)

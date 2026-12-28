@@ -10,8 +10,8 @@ extends RefCounted
 const FALLBACK := Color(0.6, 0.6, 0.6)
 
 ## A named palette entry (map3d_border, manor_line, ...), or FALLBACK.
-static func named(data: DataRepository, key: String) -> Color:
-	var hex := String(data.palette.get(key, ""))
+static func named(key: String) -> Color:
+	var hex := String(LookTables.all().palette.get(key, ""))
 	return Color(hex) if hex != "" else FALLBACK
 
 ## A kingdom's colour cannot change while a pack is loaded — it is read from
@@ -56,19 +56,19 @@ static func color_of(data: DataRepository, kingdom_code: String) -> Color:
 
 static func _resolve_color(data: DataRepository, kingdom_code: String) -> Color:
 	var slot := slot_of(data, kingdom_code)
-	if slot != "" and data.palette.has(slot):
-		return named(data, slot)
+	if slot != "" and LookTables.all().palette.has(slot):
+		return named(slot)
 	var n := 0
 	for code: String in _in_state_order(data):
 		var other_slot := slot_of(data, code)
 		# A structural realm binding need not define a visual identity.
-		if other_slot != "" and data.palette.has(other_slot):
+		if other_slot != "" and LookTables.all().palette.has(other_slot):
 			continue
 		n += 1
 		if code == kingdom_code:
 			var key := "other_%d" % n
-			if data.palette.has(key):
-				return named(data, key)
+			if LookTables.all().palette.has(key):
+				return named(key)
 			break
 	var hex := data.kingdoms[kingdom_code].color if data.kingdoms.has(kingdom_code) else ""
 	return Color(hex) if hex != "" else FALLBACK

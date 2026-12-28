@@ -160,7 +160,7 @@ func test_steep_facility_footprints_are_refused_instead_of_perched_at_the_high_c
 	presenter._ground = Map3DCampGround.new()
 	var h := Map3DHouse.new("", Vector2(100, 100))
 	var box := AABB(Vector3(-5, 0, -5), Vector3(10, 2, 10))
-	var cap := float(repo.map3d_bake["house_max_drop_m"])
+	var cap := float(Map3DTables.all().bake["house_max_drop_m"])
 	ctx.height_fn = func(p: Vector2) -> float: return p.x * cap / 20.0
 	assert_true(presenter._clear(ctx, h, box, []), "drop is half the existing house cap")
 	ctx.height_fn = func(p: Vector2) -> float: return p.x * cap / 5.0

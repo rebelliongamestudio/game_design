@@ -29,6 +29,9 @@ msgstr "步兵"
 msgid "army.arm.militia"
 msgstr "民兵"
 
+msgid "army.arm.spearman"
+msgstr "枪兵"
+
 msgid "army.assembly.completed_with_survivors"
 msgstr "已完成既定的有偿集结；在册编制包含幸存人员。"
 
@@ -3462,6 +3465,15 @@ msgstr "一个晚上就办完了，没有人受伤。Corina 夫人穿着她第�
 msgid "council.template.event_c0_32q_strike_harrow.any.0.text"
 msgstr "一个晚上就办完了，没有人受伤，只有一个管家被狗绊了一跤。Edgar 勋爵交出钥匙，要一张收条，你的队长给他写了一张。第二天晚上，你兄长坐下来吃饭，桌上摆了十一副餐具。每一道菜他都吃了，一个客人也没有来。"
 
+msgid "council.template.event_c0_32s_ask.any.0.text"
+msgstr "鹿，他说。他想了想，又说，很多鹿。第二天他派人送来一副马掌，给 Hale 的马，大小正好。"
+
+msgid "council.template.event_c0_32s_ours.any.0.text"
+msgstr "他没有再问别的。当天夜里，王宫铁匠铺的炉子就没有熄。Hale 让他们也钉两副。第二副，他说，他很希望用不上。"
+
+msgid "council.template.event_c0_32s_smiths.any.0.text"
+msgstr "铁匠们干了一个星期，活干得很好。到第八天，你马厩里的马全换了新掌，老爷们的马还拴在原地，光着蹄子。他们都写了信来，问能不能借几个铁匠，信写得很客气。"
+
 msgid "council.template.event_c0_33_ask.any.0.text"
 msgstr "从前没有人这样问过他，他得想一想。要是你不介意，他想留下来，他说。他想要一间没有第二扇门的屋子。不到一个星期，你的信件就被他理得井井有条，从来没有这么整齐过；他进门的时候，也一次都没有回头看过。"
 
@@ -6144,10 +6156,10 @@ msgid "data.book.candles.title"
 msgstr "蜡烛与蜡钱"
 
 msgid "data.book.cavalry.lines"
-msgstr "对弓兵：攻 {bow_attack_signed}%，守 {bow_defence_signed}%|对步兵：攻 {foot_attack_signed}%，守 {foot_defence_signed}%|对重步兵：攻 {plate_attack_signed}%，守 {plate_defence_signed}%"
+msgstr "对弓兵：攻 {bow_attack_signed}%，守 {bow_defence_signed}%|对枪兵：攻 {spear_attack_signed}%，守 {spear_defence_signed}%|对步兵：守 {foot_defence_signed}%|对重步兵：攻 {plate_attack_signed}%，守 {plate_defence_signed}%"
 
 msgid "data.book.cavalry.rule"
-msgstr "专打拦不住它的人：弓兵、炮手、斧兵、民兵。站稳了的步兵拦得住它。冲锋之后，要 {rest_as_days}重新列队，才能再冲。"
+msgstr "专打拦不住它的人：弓兵、炮手、斧兵、民兵。枪兵拦得住，往他们的枪尖上撞最吃亏。冲锋之后，要 {rest_as_days}重新列队，才能再冲。"
 
 msgid "data.book.cavalry.title"
 msgstr "骑兵"
@@ -6366,13 +6378,10 @@ msgid "data.book.hungry_gap.title"
 msgstr "青黄不接"
 
 msgid "data.book.infantry.lines"
-msgstr "对骑兵：攻 {horse_attack_signed}%，守 {horse_defence_signed}%|对弓兵：攻 {bow_attack_signed}%|对斧兵：守 {axe_defence_signed}%"
-
-msgid "data.book.infantry.quote"
-msgstr "枪杆要白蜡木的。橡木重，走到第三天就有人偷偷锯短。"
+msgstr "对骑兵：守 {horse_defence_signed}%|对弓兵：攻 {bow_attack_signed}%|对斧兵：守 {axe_defence_signed}%"
 
 msgid "data.book.infantry.rule"
-msgstr "挡骑兵最好的兵。骑兵撞上来时，守得住，也还得了手。怕弓兵，队伍走得慢，没到跟前就先少了人；也怕斧兵，盾墙会被劈开。"
+msgstr "最寻常的步兵，短剑圆盾，装备便宜。骑兵冲上来，他们站得住，只是远不如枪兵。怕弓兵，队伍走得慢，没到跟前就先少了人；也怕斧兵，盾墙会被劈开。"
 
 msgid "data.book.infantry.title"
 msgstr "步兵"
@@ -6574,6 +6583,18 @@ msgstr "光靠耗日子，拿不下一座城。粮吃完了，最后的守军垮
 
 msgid "data.book.siege.title"
 msgstr "围城与强攻"
+
+msgid "data.book.spearman.lines"
+msgstr "对骑兵：攻 {horse_attack_signed}%，守 {horse_defence_signed}%|对弓兵：守 {bow_defence_signed}%|对斧兵：守 {axe_defence_signed}%|行军：每天 {spear_km} 公里，步兵 {foot_km} 公里"
+
+msgid "data.book.spearman.quote"
+msgstr "枪杆要白蜡木的。橡木重，走到第三天就有人偷偷锯短。"
+
+msgid "data.book.spearman.rule"
+msgstr "对付骑兵就靠他们。长枪架在高盾后面，没有什么比这更挡得住冲锋，盾牌挡箭也好使。碰上正经的步兵，他们很难伤到对方；斧头能劈开他们的阵，挤成一排又正合火炮的意。"
+
+msgid "data.book.spearman.title"
+msgstr "枪兵"
 
 msgid "data.book.tariff.quote"
 msgstr "赶车的说，这些布是给他老婆的。一共十一匹。罚。"
@@ -10444,6 +10465,36 @@ msgstr "夜里闯进一家宅邸，却没有宣读罪名"
 
 msgid "data.chapter_choice.c0_32q.strike_harrow.label"
 msgstr "先拿下 Harrow，留他一个人坐在桌边"
+
+msgid "data.chapter_choice.c0_32s.ask.effects.0"
+msgstr "国王是来问他，不是来指控他"
+
+msgid "data.chapter_choice.c0_32s.ask.effects.1"
+msgstr "国王问起了那些马"
+
+msgid "data.chapter_choice.c0_32s.ask.effects.2"
+msgstr "国王问的是四百匹马，听到的是鹿"
+
+msgid "data.chapter_choice.c0_32s.ask.label"
+msgstr "我去问问我兄长，他打算猎什么"
+
+msgid "data.chapter_choice.c0_32s.ours.effects.0"
+msgstr "铁料，还有给王室的马钉掌的铁匠"
+
+msgid "data.chapter_choice.c0_32s.ours.effects.1"
+msgstr "马钉好了掌，人也随时能走"
+
+msgid "data.chapter_choice.c0_32s.ours.label"
+msgstr "把我们的马也钉好"
+
+msgid "data.chapter_choice.c0_32s.smiths.effects.0"
+msgstr "沿路的铁匠，包了一个星期"
+
+msgid "data.chapter_choice.c0_32s.smiths.effects.1"
+msgstr "他们的马光着蹄子，国王也数过了"
+
+msgid "data.chapter_choice.c0_32s.smiths.label"
+msgstr "把沿路的铁匠都包下来"
 
 msgid "data.chapter_choice.c0_33.ask.effects.2"
 msgstr "总算有人问了她堂弟一声"
@@ -15251,6 +15302,12 @@ msgstr "棚户区"
 msgid "data.icon.shanty.tooltip"
 msgstr "城墙外的棚户区：穷人聚居于此。"
 
+msgid "data.icon.spearman.label"
+msgstr "枪兵"
+
+msgid "data.icon.spearman.tooltip"
+msgstr "长枪高盾的步兵。挡骑兵冲锋，没有比他们更强的。"
+
 msgid "data.icon.strategic.label"
 msgstr "战略物资"
 
@@ -15599,11 +15656,11 @@ msgstr "熨斗形盾"
 msgid "data.kit.infantry.shield.note"
 msgstr "彩绘木盾，绿底白竖条"
 
-msgid "data.kit.infantry.spear.label"
-msgstr "长矛"
+msgid "data.kit.infantry.sword.label"
+msgstr "短剑"
 
-msgid "data.kit.infantry.spear.note"
-msgstr "白蜡木杆，钢矛头；2.6 米"
+msgid "data.kit.infantry.sword.note"
+msgstr "朴素的短刃"
 
 msgid "data.kit.militia.helmet.label"
 msgstr "铁帽盔"
@@ -15628,6 +15685,36 @@ msgstr "束腰长衣"
 
 msgid "data.kit.militia.tunic.note"
 msgstr "束带毛呢长衣，长及膝部，染成本国颜色；内着长裤与绑腿"
+
+msgid "data.kit.spearman.cuirass.label"
+msgstr "胸甲"
+
+msgid "data.kit.spearman.cuirass.note"
+msgstr "钢制的前后胸甲，套在羊毛外衣上"
+
+msgid "data.kit.spearman.helmet.label"
+msgstr "铁帽盔"
+
+msgid "data.kit.spearman.helmet.note"
+msgstr "宽檐铁帽"
+
+msgid "data.kit.spearman.mail.label"
+msgstr "锁子甲"
+
+msgid "data.kit.spearman.mail.note"
+msgstr "袖子上和下摆里的铁环"
+
+msgid "data.kit.spearman.shield.label"
+msgstr "大盾"
+
+msgid "data.kit.spearman.shield.note"
+msgstr "木板拼的高盾，漆成本国的颜色；1.2 米"
+
+msgid "data.kit.spearman.spear.label"
+msgstr "长枪"
+
+msgid "data.kit.spearman.spear.note"
+msgstr "白蜡木杆，柳叶形枪头；2.5 米"
 
 msgid "data.law.arsenal_decree.cost_ops.0"
 msgstr "军械库重新安排订单"
@@ -19178,6 +19265,9 @@ msgstr "步兵"
 msgid "data.world_field.military_kingdoms___militia.label"
 msgstr "民兵"
 
+msgid "data.world_field.military_kingdoms___spearman.label"
+msgstr "枪兵"
+
 msgid "data.world_field.opinion__.label"
 msgstr "对君主的好感"
 
@@ -22308,6 +22398,9 @@ msgstr "步兵"
 
 msgid "map.unit_type.militia.label"
 msgstr "民兵"
+
+msgid "map.unit_type.spearman.label"
+msgstr "枪兵"
 
 msgid "map.within"
 msgstr "{outer}，{inner}"

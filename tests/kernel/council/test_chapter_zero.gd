@@ -425,7 +425,7 @@ const PENDING_INSTALL: Array[String] = ["c0_21", "c0_21s", "c0_22",
 	"c0_25", "c0_25g", "c0_25l", "c0_25m", "c0_25u", "c0_26", "c0_26h", "c0_30",
 	"c0_31f", "c0_31g", "c0_31c", "c0_39", "c0_39c", "c0_39s",
 	"c0_23", "c0_23c", "c0_23p", "c0_24", "c0_24w", "c0_27", "c0_27w", "c0_27k", "c0_32", "c0_32c", "c0_32q",
-	"c0_32g", "c0_32cg", "c0_37g", "c0_37se", "c0_37sc",
+	"c0_32g", "c0_32cg", "c0_32s", "c0_37g", "c0_37se", "c0_37sc",
 	"c0_33", "c0_33s", "c0_33d", "c0_33n",
 	"c0_36", "c0_36k", "c0_37", "c0_37s",
 	"c0_38f", "c0_38fh", "c0_38g", "c0_38b", "c0_38d", "c0_38s", "c0_38sh", "c0_38w",
@@ -806,7 +806,7 @@ const CLOSES := {"c0_13": "c0_end_just", "c0_13k": "c0_end_just", "c0_14": "c0_e
 ## The endings close the act and not the chain: each hands over to its own
 ## variant of the New Year's Council in month 13, the muster comes in 14, Nora
 ## in 15, the wax and the empty place on the deed in 17, the gap in 18, the Queen's counting-house in 20, Malvern's death in 24, his funeral and the lament in 25,
-## the Spymaster's word of it in 26 and the north's letter in 33. This realm is
+## the Spymaster's word of it in 26 and the north's letter in 31. This realm is
 ## quiet: no sermons; and its chest is short.
 func test_every_ending_opens_the_next_year() -> void:
 	for ending: String in ENDINGS:
@@ -815,7 +815,7 @@ func test_every_ending_opens_the_next_year() -> void:
 			var s := __council_of(ending, 12, ["c0_betrothal"] if north else [])
 			var sys := EventSystem.new(data)
 			var opened: Array = []
-			for tick: int in [12, 13, 14, 15, 17, 18, 20, 24, 25, 26, 33]:
+			for tick: int in [12, 13, 14, 15, 17, 18, 20, 24, 25, 26, 31]:
 				s.tick = tick
 				s.metrics["treasury"] = 3000.0
 				if tick > 12:
@@ -826,7 +826,7 @@ func test_every_ending_opens_the_next_year() -> void:
 			assert_eq(opened, [[12, ending], [13, String((NEW_YEAR[CLOSES[ending]] as Array)[1 if north else 0])],
 				[14, "c0_21"], [15, NORA], [17, WAX], [17, EMPTY_SEAL], [18, "c0_25u" if CLOSES[ending] == "c0_end_iron" else "c0_25"],
 				[20, "c0_27w" if CLOSES[ending] == "c0_end_winter" else "c0_27"],
-				[24, DEATH], [25, "c0_31tn" if north else "c0_31t"], [25, "c0_31f"], [26, GRAVESIDE], [33, "c0_39"]], said)
+				[24, DEATH], [25, "c0_31tn" if north else "c0_31t"], [25, "c0_31f"], [26, GRAVESIDE], [31, "c0_39"]], said)
 			assert_eq(s.event_state.scheduled, [], said)
 
 ## Quill's answer opens behind the New Year's Council, in the same month, where
@@ -1135,13 +1135,13 @@ func test_only_a_seated_spymaster_saw_them_at_the_gate() -> void:
 				if not seated:
 					EventEffects.apply("leave_court:spymaster:gone", s, data)
 				EventSystem.new(data).apply_choice(c.choice_id, s)
-				var letter := {"event_id": "c0_39", "due_tick": 33}
+				var letter := {"event_id": "c0_39", "due_tick": 31}
 				assert_eq(StateRecord.save_list(s.event_state.scheduled), [{"event_id": GRAVESIDE, "due_tick": 26}, letter] if seated else [letter],
 					"%s/%s, seated %s" % [lament, c.choice_id, seated])
 	for word: String in ["the Duke", "Princess Nora"]:
 		assert_true(__names(GRAVESIDE, word), word)
 
-## The north's letter comes in month 33 in the text the river road and the war
+## The north's letter comes in month 31 in the text the river road and the war
 ## chest earned, and whatever is answered Petra goes home with it.
 func test_the_letter_from_the_north() -> void:
 	for case: Array in [[[], "c0_39"], [["c0_smuggling_cut"], "c0_39c"], [["war_silver_found"], "c0_39s"],
@@ -1151,13 +1151,13 @@ func test_the_letter_from_the_north() -> void:
 			var s := __council_of(lament, 25, flags)
 			var sys := EventSystem.new(data)
 			sys.apply_choice(_choices_of(lament)[0].choice_id, s)
-			assert_has(StateRecord.save_list(s.event_state.scheduled), {"event_id": case[1], "due_tick": 33}, "%s, %s" % [lament, flags])
+			assert_has(StateRecord.save_list(s.event_state.scheduled), {"event_id": case[1], "due_tick": 31}, "%s, %s" % [lament, flags])
 	var answers := {"protector": "north_acknowledged", "emperor": "emperor_answered", "silence": "letter_unanswered"}
 	for letter: String in LETTERS:
 		for word: String in ["{empire_realm}", "Protector", "every window"]:
 			assert_true(__names(letter, word), letter + " " + word)
 		for choice: String in answers:
-			var s := __council_of(letter, 33)
+			var s := __council_of(letter, 31)
 			var before := {}
 			for who: String in ["char_queen_isabeau", "char_emperor"]:
 				before[who] = int(s.characters[who].opinion)

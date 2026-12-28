@@ -150,7 +150,7 @@ static func _rows(repo: DataRepository) -> int:
 
 ## The sepia ink on the war table's paper.
 func _ink() -> Color:
-	return _repo.war_palette["ink"]
+	return LookTables.all().war_palette["ink"]
 
 
 ## A four-point rose, its north point filled and lettered N, turned clockwise
@@ -181,7 +181,7 @@ func _draw_rose(c: Vector2, r: float, ink: Color) -> void:
 
 ## One legend mark in `r`: the stroke the painter lays for `key`.
 func _draw_mark(key: String, r: Rect2, ink: Color) -> void:
-	var pal: Dictionary = _repo.war_palette
+	var pal: Dictionary = LookTables.all().war_palette
 	var a := Vector2(r.position.x, r.get_center().y)
 	var b := Vector2(r.end.x, r.get_center().y)
 	var line := _repo.bal("war_key_line_px")

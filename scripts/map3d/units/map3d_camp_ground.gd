@@ -68,7 +68,7 @@ static func of(repo: DataRepository, meta: Dictionary, houses: Dictionary, sea: 
 	out.woods = Image.load_from_file(woods_path) if FileAccess.file_exists(woods_path) else null
 	for list: Array in houses.values():
 		for h: Map3DHouse in list:
-			var kind := repo.house_kind(h.type)
+			var kind := Map3DTables.all().house_kind(h.type)
 			var w := kind.width_m
 			var d := kind.depth_m
 			out.keep_off(Map3DHouseApron.corners(h, AABB(Vector3(-w * 0.5, 0, -d * 0.5), Vector3(w, 1, d)), 0.0))

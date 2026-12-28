@@ -5,8 +5,7 @@ const SuiteData := preload("res://tests/suite_data.gd")
 
 
 func test_every_courier_model_gallops_and_idles() -> void:
-	var repo := SuiteData.repo()
-	for kind: String in repo.courier_art:
+	for kind: String in LookTables.all().courier_art:
 		var path := GameArt.path(GameArt.COURIER_MODELS, kind)
 		assert_true(ResourceLoader.exists(path), path)
 		var node := (load(path) as PackedScene).instantiate()
@@ -15,15 +14,15 @@ func test_every_courier_model_gallops_and_idles() -> void:
 		assert_not_null(anim, path)
 		assert_ne(Map3DAnimator.clip_named(anim, "GALLOP"), "", path)
 		assert_ne(Map3DAnimator.clip_named(anim, "IDLE"), "", path)
-		assert_gt(repo.courier_art[kind].stride_m, 0.0, kind)
+		assert_gt(LookTables.all().courier_art[kind].stride_m, 0.0, kind)
 
 
 ## The gallop covers the ground he crosses however fast the clock runs: every gait has the one ceiling,
 ## balance's map3d_unit_anim_max, and the courier layer keeps none of its own.
 func test_a_couriers_hooves_keep_the_ground() -> void:
 	var repo := SuiteData.repo()
-	for kind: String in repo.courier_art:
-		var stride := repo.courier_art[kind].stride_m
+	for kind: String in LookTables.all().courier_art:
+		var stride := LookTables.all().courier_art[kind].stride_m
 		var speed := stride * 12.0  # model metres a second: 12 loops of a one-second clip
 		assert_almost_eq(Map3DUnitRig.march_rate(repo, speed, 1.0, 1.0, stride), 12.0, 1e-3, kind)
 	var couriers := Map3DLayerCouriers.new()

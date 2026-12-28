@@ -116,7 +116,7 @@ func _click(v: Map3DView, at: Vector2) -> void:
 ## A manor's pixel (a land cell in a province) with no settlement within
 ## 60 px, and the manor it lies in.
 func _open_land() -> Dictionary:
-	var img := (load(session.kernel.data.cell_texture_path) as Texture2D).get_image()
+	var img := (load(session.kernel.data.pack().cell_texture) as Texture2D).get_image()
 	for y in range(40, img.get_height() - 40, 25):
 		for x in range(40, img.get_width() - 40, 25):
 			var id := MapIndex.id_at(img, Vector2i(x, y))
