@@ -6,7 +6,7 @@ extends WordedRow
 
 ## gold cost formula name -> balance key
 const PRICES: Dictionary[String, String] = {
-	"build_cost": "build_cost", "spy_cost": "spy_cost",
+	"spy_cost": "spy_cost",
 	"formula_reward_cost": "reward_gold_cost",
 }
 

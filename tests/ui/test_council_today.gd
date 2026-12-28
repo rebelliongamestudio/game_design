@@ -119,7 +119,7 @@ func test_a_purchase_is_called_dear_and_says_what_the_stores_still_want() -> voi
 	assert_eq(_figure(stores, "short"), _figure(steward, "line") - _figure(steward, "value") - _figure(tradeoff, "goods"))
 
 
-## In the lean first month the line is another, and the granary is offered for what the order gives.
+## In the lean first month the line is another, and the granary is offered for its own price and what it brings.
 func test_the_first_advice_says_what_it_brings() -> void:
 	session.run(&"start_campaign", [42])
 	session.run(&"next_tick")
@@ -128,8 +128,9 @@ func test_the_first_advice_says_what_it_brings() -> void:
 	var said := {}
 	for sug: Dictionary in generator._candidates_for(concern, session.kernel.state):
 		said[sug["pitch_key"]] = Words.text(session.kernel.data, session.kernel.state, sug["tradeoff"])
-	var goods := int(session.kernel.data.bal("granary_civil_gain"))
-	assert_string_contains(said["build_granary"], "%d civil goods, once" % goods)
+	assert_string_contains(said["build_granary"], "it would take 25 days")
+	assert_string_contains(said["build_granary"], "the land there yields 5% more, and 3 civil goods a month come to your own stores")
+	assert_string_contains(said["build_granary"], "the crown's stores gain 500 more")
 	assert_string_contains(said["buy_grain"], "short of the 12,000 we need")
 
 

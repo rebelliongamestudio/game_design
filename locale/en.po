@@ -1953,10 +1953,10 @@ msgid "card.order.free"
 msgstr "LET GO"
 
 msgid "card.order.granary"
-msgstr "GRANARY — {gold} gold"
+msgstr "GRANARY — {civil} of your civil goods"
 
 msgid "card.order.granary_full"
-msgstr "BUILD A GRANARY — {gold} gold from the crown's treasury. The crown's stores gain {goods} civil goods."
+msgstr "BUILD A GRANARY at {manor} — {civil} civil goods of your own and {days_as_days} of work. Then the land there yields {pct}% more, and {goods} civil goods a month come to your own stores besides."
 
 msgid "card.order.hurry"
 msgstr "HURRY {building_upper} — {gold}g"
@@ -4827,9 +4827,6 @@ msgstr "It came out of your own barns, and it lies in that town now as stores fo
 msgid "council.template.lesson_grain_ration.any.0.text"
 msgstr "Rationing makes the stores last longer, and the people are less content for it. Opening the stores feeds them at once and leaves less for the winter. Either way, look at the stores again before the harvest."
 
-msgid "council.template.lesson_granary.any.0.text"
-msgstr "The goods that came with it are in the stores already, and it gives them only this once. If the stores go on falling, buy grain or change the grain law."
-
 msgid "council.template.lesson_guild_charter.any.0.text"
 msgstr "Chartered guilds teach their crafts, and the realm's learning grows a little every month for it. It adds up over years, so do not judge it by this one."
 
@@ -4955,6 +4952,9 @@ msgstr "The decree is sealed, and the couriers ride for every place that must ke
 
 msgid "council.template.outcome_levy_raise.any.0.text"
 msgstr "Sergeants drill the standing ranks on every green."
+
+msgid "council.template.outcome_manor_build.any.0.text"
+msgstr "Masons set out for the manor, and your own carts bring the timber and stone after them."
 
 msgid "council.template.outcome_realm_learn.any.0.text"
 msgstr "The chancery seals the order, and the first of the gold goes out the same day."
@@ -5104,7 +5104,7 @@ msgid "council.template.promise_kept.any.0.text"
 msgstr "Your word, kept. The court takes note."
 
 msgid "council.template.reply_build_granary.any.0.text"
-msgstr "Commission the granary. A little is better than nothing."
+msgstr "Commission the granary. What we reap, we should keep."
 
 msgid "council.template.reply_build_road.any.0.text"
 msgstr "Build the road. Trade must move."
@@ -23548,7 +23548,7 @@ msgid "order.refused.bad_pool"
 msgstr "pool must be strategic|civil"
 
 msgid "order.refused.bad_project"
-msgstr "project must be granary|road"
+msgstr "project must be road"
 
 msgid "order.refused.bad_reward_mode"
 msgstr "mode must be gold (slice 1)"
@@ -23930,6 +23930,12 @@ msgstr "No market of the realm is market {market_id}"
 
 msgid "order.refused.no_regiment"
 msgstr "No such regiment: {code}"
+
+msgid "order.refused.no_site"
+msgstr "No manor of yours can take a {building} now: it takes grain land in a province you control, with room to build and no {building} yet"
+
+msgid "order.refused.no_site_in"
+msgstr "No manor of yours in {province} can take a {building} now: it takes grain land in a province you control, with room to build and no {building} yet"
 
 msgid "order.refused.no_stance"
 msgstr "No such stance: {stance}"
@@ -24851,8 +24857,14 @@ msgstr "{goods} gold of your own goods to the villages. {what}"
 msgid "order.tradeoff.grain_ration"
 msgstr "Stretches stores through winter; the villages will grumble."
 
+msgid "order.tradeoff.granary_harvest"
+msgstr "At {manor} it would take {days_as_days}. Then the land there yields {pct}% more, and {goods} civil goods a month come to your own stores besides. If it stands by this year's harvest, the crown's stores gain {harvest} more."
+
 msgid "order.tradeoff.granary_once"
 msgstr "It comes stocked with {goods} civil goods, once; it brings no more after that."
+
+msgid "order.tradeoff.granary_works"
+msgstr "At {manor} it would take {days_as_days}. Then the land there yields {pct}% more, and {goods} civil goods a month come to your own stores besides."
 
 msgid "order.tradeoff.harsh_justice"
 msgstr "Order through fear; contentment pays for it."

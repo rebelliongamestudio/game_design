@@ -29,8 +29,9 @@ static func play_row(repo: DataRepository, code: String, piece: Map3DPiece, acti
 
 ## Pick and play `code`'s clip from its situations; `walking` whether it walks
 ## its march now, `battle_action` its battle's projected action ("" none). A battle block stands
-## ready (GARRISON) but for the blows of its front rank and the shots of its bows (Map3DDuelDriver,
-## Map3DVolleys), and for a gun or any other shooter the kernel has firing.
+## ready (the battle_garrison row: GARRISON, or the clip its figure's own row names) but for the
+## blows of its front rank and the shots of its bows (Map3DDuelDriver, Map3DVolleys), and for a gun
+## or any other shooter the kernel has firing.
 func sync(ctx: Map3DContext, game: Map3DGameView, code: String, piece: Map3DPiece, walking: bool, battle_action: String) -> void:
 	var st := game.state()
 	var order := ArmyRoute.order_of(ctx.repo, st, code) if st != null else ArmySystem.ORDER_STANDBY
