@@ -13,6 +13,7 @@ extends StateRecord
 ## Its days, -1 until they happen: `meal_due_day` and `meal_eaten_day` (EnemyHostMarch), and the
 ## war beats' `came_on_day`, `field_lost_day`, `beat_day` and `after_day`, with `field_held_by`,
 ## who kept such a field (WarBeats). `returns` is how often it has come home to set out again (EnemyMuster).
+## `units`: the supply units in the depot at its camp, -1 for a host that has none on record (HostDepots).
 ##
 ## The keys an old save kept here stay in `extra` until SiegeOpening.migrate takes them.
 
@@ -48,7 +49,7 @@ const FOR_GOOD := 1 << 30
 const ALWAYS: Array[String] = ["mode", "target_kind", "target_id", "think_day", "plunder"]
 const SOMETIMES: Array[String] = ["parent", "kept_home", "meal_due_day", "meal_eaten_day", "deployment",
 	"siege_id", "raided", "parley_after_day", "came_on_day", "field_lost_day", "field_held_by", "beat_day",
-	"after_day", "returns"]
+	"after_day", "returns", "units"]
 
 var mode := ""
 var target_kind := ""
@@ -71,6 +72,7 @@ var beat_day := -1
 var after_day := -1
 ## How many times it has come home to set out again (EnemyMuster), of those its doctrine counts.
 var returns := 0
+var units := -1
 
 
 ## A host's columns coming up before `town`: complete once one of them stands there.
@@ -321,6 +323,12 @@ func owe_meal(day: int) -> void:
 func ate(day: int) -> void:
 	touch()
 	meal_eaten_day = day
+
+
+## The depot at its camp holds `held` supply units from now on.
+func put_depot(held: int) -> void:
+	touch()
+	units = held
 
 
 ## `gold` more in the plunder, or less of it.

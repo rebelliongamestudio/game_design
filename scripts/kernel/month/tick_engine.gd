@@ -929,6 +929,8 @@ func __month_supply(state: GameState) -> void:
 		MissiveLog.add(data, state, MonthLetters.marshal(data, state, state.tick, supply_rows))
 	# The hazards take their month's toll.
 	month_hazard_news = ArmySystem.settle_hazards(data, state)
+	# The enemy's realm brings the month's food to the camps of its hosts.
+	HostDepots.settle_month(data, state)
 
 
 ## The tick moves; what follows belongs to the month that begins.

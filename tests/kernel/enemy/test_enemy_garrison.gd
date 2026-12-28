@@ -98,6 +98,7 @@ func test_it_sets_out_with_the_food_of_a_campaign() -> void:
 	var s := _taken()
 	for c: String in HostMind.regiments_of(s, main):
 		Regiment.edit_of(s, c).supplies = 0
+	HostDepots.ensure(repo, s)
 	_think_after(s, HOLD_DAYS)
 	assert_eq(s.ai_hosts[main].mode, HostMind.MODE_ADVANCE)
 	assert_true(ArmyStores.least_days(repo, s, main) >= int(repo.bal("army_start_supply_days")) - 1)
