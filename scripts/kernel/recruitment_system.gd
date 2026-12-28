@@ -387,8 +387,7 @@ static func __end(repo: DataRepository, state: GameState, id: String, why: Dicti
 			Msg.make("army.personnel.assembly_ended", {"town": town})).is_ok():
 		return false
 	var gear := project.quote.equipment * repo.arm_rules[project.quote.arm].hire.equipment_gold
-	var kept := TownStores.is_realm_town(repo, state, town) \
-		and ArmySeats.holds(repo, state, repo.resolve_realm("player_realm"), town)
+	var kept := TownStores.is_realm_town(repo, state, town)
 	if kept and gear > 0:
 		TownStores.add(state, town, "crown", gear * TownStores.units_per_gold(repo))
 		WorldLedger.apply(repo, state, "metrics.strategic", gear, Msg.make("world.reason.levy_gear", {"town": town}), "recruit:ended:" + id)
