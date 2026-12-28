@@ -95,9 +95,11 @@ func test_the_spearmans_guard_in_a_fight_is_his_levelled_spear() -> void:
 	assert_eq(pick.call(ArmySystem.ORDER_GARRISON, ""), "GARRISON", "in a town he stands at ease")
 	assert_eq(pick.call(ArmySystem.ORDER_STANDBY, "GARRISON"), "STANDBY", "a battle block of spearmen stands with spears levelled")
 	for situation: String in [Map3DSituations.FIGURE_STEPPING, Map3DSituations.TURN_WALKING_OFF]:
-		assert_eq(Map3DAnimator.row_of(rows, situation, "spearman").action, "WALK", "in a battle he steps with it levelled: " + situation)
+		for arm: String in ["spearman", "halberdier"]:
+			assert_eq(Map3DAnimator.row_of(rows, situation, arm).action, "WALK", "in a battle the %s steps with it levelled: %s" % [arm, situation])
 		assert_eq(Map3DAnimator.row_of(rows, situation, "infantry").action, "MARCH", "the infantry's " + situation)
-	assert_eq(Map3DAnimator.row_of(rows, Map3DSituations.MARCHING, "spearman").action, "MARCH", "on the road it is upright")
+	for arm: String in ["spearman", "halberdier"]:
+		assert_eq(Map3DAnimator.row_of(rows, Map3DSituations.MARCHING, arm).action, "MARCH", "on the road the %s holds it upright" % arm)
 	var tune := Map3DClipTune.of(repo)
 	assert_eq(tune.action(Map3DSituations.DUEL_GUARD, "spearman"), "STANDBY")
 	assert_eq(tune.action(Map3DSituations.DUEL_GUARD, "infantry"), "GARRISON")
