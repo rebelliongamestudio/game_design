@@ -47,7 +47,7 @@ Each is placed with its rule for a screen switch (`place_overlay`, or `set_switc
 
 The king's order menu (`KingOrderMenu`, with the spies' `SpyOrderMenu`) follows the same view; `ShellDay` adds it to the screen. The LEDGER has its own order menu (`LedgerOrderMenu`).
 
-**Escape** goes to whatever stands nearest the player. A window that answers it takes it in its own `_unhandled_input`, which runs before the flow's. With no window over the map (`GameShell.is_under_window`) the flow asks the reign screen to give up one thing (`ReignScreen.step_back`: an aimed order, an open stack, the regiments chosen), and only when there is none does it open the pause menu. An order menu is a `PopupMenu`, a window with keys of its own: shut, it hears none, so it answers through `step_back`.
+**Escape** goes to whatever stands nearest the player. A window that can be shut answers it as its Close does, in its own `_unhandled_input`, which runs before the flow's. With no window over the map (`GameShell.is_under_window`) the flow asks the reign screen to give up one thing (`ReignScreen.step_back`: an aimed order, an open stack, the regiments chosen), and only when there is none does it open the pause menu. An order menu is a `PopupMenu`, a window with keys of its own: shut, it hears none, so it answers through `step_back`.
 
 ## What can wait
 
@@ -75,8 +75,8 @@ The frame a day ends in also delivers `month_closed` and `revision` to every scr
 | The clock's speed, holds and banked days | `PlayClock`, one per session (`Session.clock`) |
 | What is left of each frame, and what the scripts took of it (`scripts_ms`: the FPS counter says it in DEV MODE) | `FrameShare`, one per game (below) |
 | Whether time may run | `ShellDay.time_may_run` |
-| When the main story's event opens by itself, and the clock's hold (`story_event`) while it waits | `ShellDay.bring_story`, asked each frame by the flow; what it waits for is `GameShell.is_covered` (any overlay that does not lie beside the map), so a new overlay is waited for without a word here |
-| The map view switches (height, manors, armies) | `GameShell` (`set_height_view`, `set_manor_view`, `set_army_view`), which passes them to the reign screen; `show_manor` lights the manors and opens one's card, asked for by an event's answer (`ConversationScene.manor_requested`) |
+| When the main story's event opens by itself, and the clock's hold (`story_event`) while it waits | `ShellDay.bring_story`, asked each frame by the flow; what it waits for is `GameShell.is_covered` (any overlay that does not lie beside the map), so a new overlay is waited for without a word here, and the card an answer opened on the map (`look_at_the_land`) |
+| The map view switches (height, manors, armies) | `GameShell` (`set_height_view`, `set_manor_view`, `set_army_view`), which passes them to the reign screen; `show_manor` lights the manors, opens one's card and has the story wait until it is closed, asked for by an event's answer (`ConversationScene.manor_requested`) |
 | The saved settings (language, music, the effects' loudness, quality, frame cap, day and night, DEV MODE) | `GameSettings`; the flow applies each change as GameSettings reports it. DEV MODE changes no state, so the flow has the open views read theirs again (`Session.redraw`). Its orders are sent by `DevTools`, the panel beside the pause menu |
 | The map's selection, aim and display state | the 3D map's owners (`MAP3D.md`, "Who owns what") |
 | Game facts | the kernel; the UI only reads them |
