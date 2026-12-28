@@ -290,18 +290,23 @@ func __point_away() -> void:
 	__weigh()
 
 
-## The chosen tactic of each regiment pressed and in gold, the others pale, one it cannot take faint.
+## The chosen tactic of each regiment pressed and in gold, the others pale, one it cannot take faint. A small
+## force's choices stand by name: one it can take is as light as any other button's words.
 func __mark() -> void:
 	for code: String in __buttons:
 		for tactic: String in __buttons[code]:
 			var button: Button = __buttons[code][tactic]
 			var chosen: bool = __chosen.get(code, "") == tactic
 			button.set_pressed_no_signal(chosen)
-			var ink := get_theme_color("font_color", "CardTitle") if chosen \
-				else get_theme_color("font_color", "CardHint" if button.disabled else "CardText") * Color(1, 1, 1, 0.4 if button.disabled else 0.7)
+			var named := button.get_node_or_null("Named") as Label
+			var ink := get_theme_color("font_color", "CardTitle")
+			if button.disabled:
+				ink = get_theme_color("font_color", "CardHint") * Color(1, 1, 1, 0.4)
+			elif not chosen:
+				ink = get_theme_color("font_color", "CardText") * Color(1, 1, 1, 0.7 if named == null else 1.0)
 			(button.get_node("Picture") as TacticPicture).set_ink(ink)
-			if button.has_node("Named"):
-				(button.get_node("Named") as Label).add_theme_color_override("font_color", ink if chosen or not button.disabled else Color(ink, 0.6))
+			if named != null:
+				named.add_theme_color_override("font_color", ink if not button.disabled else Color(ink, 0.6))
 
 
 ## The lines below the rows: the tactic's name, what its men do, its figures, whom it beats and loses
