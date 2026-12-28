@@ -37,6 +37,13 @@ func __seal() -> void:
 	sealed.emit(r)
 
 
+## Esc seals the letter before it reaches the pause menu (Godot asks the last child first).
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		__seal()
+		get_viewport().set_input_as_handled()
+
+
 ## A language change words this again: Godot tells every node in the tree
 ## (a node not ready yet words itself as it is built).
 func _notification(what: int) -> void:

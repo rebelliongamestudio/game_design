@@ -75,6 +75,7 @@ func fill(card: FactCard.Manor) -> void:
 			else:
 				column.add_child(box)
 				box.tooltip_text = label
+			BookTerm.mark(box, host.session, "building:" + code, box.tooltip_text)
 			if slot.pull_down != null:
 				var offer := slot.pull_down
 				var cross := Button.new()

@@ -128,6 +128,34 @@ func test_a_refused_offer_leaves_the_sheet() -> void:
 	assert_eq(_stage().reply_buttons().size(), asked.size() - 1, "and goes when it is refused")
 
 
+## What the king has just bought is not put to him again in the same breath, though the stores still want it.
+func test_advice_just_taken_is_not_offered_again_that_day() -> void:
+	session.fixture(func(s: GameState) -> void:
+		s.metrics["grain"] = 2000.0
+		s.metrics["treasury"] = 8000.0
+		s.advice.clear())
+	session.run(&"next_tick")
+	session.fixture(func(s: GameState) -> void:
+		s.debate = null
+		s.pending_event = null)
+	var chancellor := String(session.kernel.state.council["chancellor"])
+	await _hear(chancellor)
+	var buys := func(s: Dictionary) -> bool: return (s["request"] as ActionRequest).action_code == "GOODS_BUY"
+	var at := _matter_of(chancellor).suggestions.find_custom(buys)
+	assert_gte(at, 0, "the purchase is offered")
+	_stage().reply_buttons()[at].pressed.emit()
+	await wait_process_frames(5)
+	assert_true(ConversationBeats.build(session.kernel.current_report, session.kernel.state, session.kernel.data).any(
+		func(b: ConversationBeats.Beat) -> bool: return b is ConversationBeats.OfMinister and (b as ConversationBeats.OfMinister).suggestions.any(buys)),
+		"the stores still want it")
+	_stage().continue_button().pressed.emit()
+	await wait_process_frames(3)
+	await _hear(chancellor)
+	assert_false(_matter_of(chancellor).suggestions.any(buys), "but he does not ask twice")
+	session.fixture(func(s: GameState) -> void: s.day += 1)
+	assert_true(session.advice_taken_today().is_empty(), "tomorrow he may")
+
+
 func test_the_court_and_the_council_drop_it_too() -> void:
 	await _hear_the_event()
 	await _open_the_stores()
