@@ -885,11 +885,11 @@ func __month_houses(state: GameState, r: TickReport) -> void:
 	# What a house remembers of the month's service and pay, after the pay.
 	HouseLevies.settle_month(data, state)
 	# A house's regiments pass with the province they were raised from
-	# (docs/design/economy/house_men.md, "Whose a regiment is"), after the month's pay, so the days a house
-	# kept a regiment are charged to that house.
+	# (ECONOMY_SYSTEM.md §5.1), after the month's pay, so the days a house kept
+	# a regiment are charged to that house.
 	HouseLevies.settle_owners(data, state)
-	# The month abroad (docs/design/economy/credit_and_diplomacy.md, "Standing"): trade moves each foreign
-	# realm's standing and its treasury refills, after the men's pay; the tribute's
+	# The month abroad (ECONOMY_SYSTEM.md §7): trade moves each foreign realm's
+	# standing and its treasury refills, after the men's pay (§8); the tribute's
 	# treasury lines are the month's report's.
 	r.metric_deltas.append_array(ForeignCourts.settle_month(data, state))
 	# The columns that lived off the land settle their month right after it, so
@@ -1011,8 +1011,8 @@ func __month_costs(state: GameState, r: TickReport) -> void:
 	_set_metric(r, m, "tax_income", float(p.lord.tax + p.crown.tax), Msg.make("world.month.tax_income"))
 	# The court is the crown's: its ministers and its table.
 	var paid := RealmEconomy.salaries(data, state)
-	# Loans due are paid before the ministers (docs/design/economy/empty_treasury.md, "Who is paid first"),
-	# weighed against the month's income for the church, the tolls not yet in.
+	# Loans due are paid before the ministers (ECONOMY_SYSTEM.md §8), weighed
+	# against the month's income for the church, the tolls not yet in.
 	r.metric_deltas.append_array(CrownLoans.settle_month(data, state, p.crown.tax - paid))
 	_apply(r, state, "treasury", float(-paid), Msg.make("world.month.salaries"))
 	var people := RealmEconomy.court_people(data, state)

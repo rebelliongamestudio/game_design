@@ -1,9 +1,8 @@
 class_name IdleRegiments
 extends RefCounted
-## The regiments whose pay the crown could save (docs/design/economy/empty_treasury.md,
-## "Sending the idle home"): they stand in the realm, the crown pays them as men in the field (ArmyPay), and
-## no enemy is near. The marshal's letter on missed pay names the dearest (RegimentLetters.pay_missed) and
-## offers the orders that send them all home.
+## The regiments whose pay the crown could save (ECONOMY_SYSTEM.md §8): they stand in the realm, the
+## crown pays them as men in the field (ArmyPay), and no enemy is near. The marshal's letter on missed
+## pay names the dearest (RegimentLetters.pay_missed) and offers the orders that send them all home.
 
 ## The order that sends the crown's own among them home, all at once. It has no parameters.
 const CROWN_HOME := "CROWN_SEND_HOME"

@@ -107,8 +107,7 @@ static func __quote_anew(repo: DataRepository, state: GameState, request: Reques
 	if MapOwnership.owner_of(repo, state, province) != realm or not repo.burgs.has(town) \
 			or repo.burgs[town].province_code != province or not ArmySeats.holds(repo, state, realm, town):
 		return Quote.refused(Msg.make("order.refused.recruit_town_not_held"))
-	# docs/design/economy/house_men.md, "Whose a regiment is": in a house's province the crown recruits only
-	# at its regard
+	# ECONOMY_SYSTEM.md §5.1: in a house's province the crown recruits only at its regard
 	var holder := MapManors.controller_of(repo, state, province)
 	if holder in HouseContract.houses(repo, state) and HouseContract.regard(repo, state, holder) < int(repo.bal("recruit_house_min_regard")):
 		return Quote.refused(Msg.make("order.refused.recruit_house_regard", {"house": holder, "province": province}))
@@ -426,8 +425,7 @@ static func __complete(repo: DataRepository, state: GameState, id: String) -> An
 			state.army_roster[target] = row
 			var entry := ArmySystem.starting_state(repo, row)
 			entry.supplies = 0
-			# a regiment the crown recruited is the king's for good (docs/design/economy/house_men.md,
-			# "Whose a regiment is")
+			# a regiment the crown recruited is the king's for good (ECONOMY_SYSTEM.md §5.1)
 			var service := entry.house_service
 			service.house = MapManors.crown(state)
 			service.crown_raised = true

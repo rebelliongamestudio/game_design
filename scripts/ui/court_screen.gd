@@ -69,7 +69,7 @@ func _ready() -> void:
 	# The rest of the facts column: the host while the military layer is on,
 	# and the card of whatever was clicked on the map.
 	_military = MilitaryPanel.attach(%LogPanel.get_node("LVBox"))
-	# The Manor Master (docs/design/economy/manors.md, "The MANORS view"): the manors table while the
+	# The Manor Master (MANOR_SYSTEM.md §6): the manors table while the
 	# MANORS layer is lit. A row centres and rings the manor; activating it
 	# opens the card, which then takes the column until it closes.
 	_manor_master = ManorMasterPanel.attach(%LogPanel.get_node("LVBox"))
@@ -168,7 +168,7 @@ func toggle_realm_card() -> void:
 
 
 ## The MANORS tab (GameShell): the Manor Master takes the left column while
-## the manors are coloured by house on the map (docs/design/economy/manors.md, "The MANORS view").
+## the manors are coloured by house on the map (MANOR_SYSTEM.md §6).
 func set_manor_view(on: bool) -> void:
 	_manor_view = on
 	if on:

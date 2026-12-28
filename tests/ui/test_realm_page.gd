@@ -1,6 +1,6 @@
 extends SessionTest
-## A realm's page in the LEFT column (docs/design/economy/credit_and_diplomacy.md, "A realm's page"): reached
-## from the stance on a province's card, it says how a foreign realm stands with the
+## A realm's page in the LEFT column (ECONOMY_SYSTEM.md §7, §9): reached from
+## the stance on a province's card, it says how a foreign realm stands with the
 ## crown and takes the gift, the tribute and a loan from it; the player's own
 ## realm's page is the crown's credit: its loans, the guilds and the aids.
 

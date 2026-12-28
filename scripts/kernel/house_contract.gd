@@ -1,7 +1,7 @@
 class_name HouseContract
 extends RefCounted
 ## The houses of the player's realm and what each owes the crown
-## (docs/design/economy/houses_and_purses.md): GameState.houses holds a HouseBook
+## (docs/design/ECONOMY_SYSTEM.md §4): GameState.houses holds a HouseBook
 ## for each family but the crown's own.
 
 ## The families of the provinces the player's realm holds now, sorted, without
@@ -68,9 +68,10 @@ static func regards(repo: DataRepository, state: GameState, families: Array, mem
 static func standing_with_all(repo: DataRepository, state: GameState) -> int:
 	return DevelopmentSystem.total(repo, state, repo.resolve_realm("player_realm"), "house_regard")
 
-## A hostile realm's plot reaches the house (ForeignCourts, docs/design/economy/credit_and_diplomacy.md,
-## "Plots"): `gold` enters its purse, its memory moves by memory_delta within ±100, and its log keeps one
-## line with the true reason, which says whether the spymaster `found` out who paid.
+## A hostile realm's plot reaches the house (ForeignCourts, ECONOMY_SYSTEM.md
+## §7): `gold` enters its purse, its memory moves by memory_delta within ±100,
+## and its log keeps one line with the true reason, which says whether the
+## spymaster `found` out who paid.
 static func paid_by_plot(repo: DataRepository, state: GameState, family: String, gold: int,
 		memory_delta: int, reason: Dictionary, found: bool) -> void:
 	pay_in(repo, state, family, gold)
@@ -150,7 +151,7 @@ static func settle_month(repo: DataRepository, state: GameState, months: Diction
 
 ## Whether the family has a purse: a house of the realm, or one with a record
 ## that held land and lost it. Its purse is its own still: it is paid into and
-## paid out of (docs/design/economy/houses_and_purses.md, "A house's purse"), though no tax fills it.
+## paid out of (ECONOMY_SYSTEM.md §4.1), though no tax fills it.
 static func has_purse(repo: DataRepository, state: GameState, family: String) -> bool:
 	return state.houses.has(family) or family in houses(repo, state)
 
@@ -177,8 +178,8 @@ static func pay_out(repo: DataRepository, state: GameState, family: String, gold
 	HouseBook.edit_of(state, family).purse -= took
 	return took
 
-## The occasions the king may ask the houses for an aid on (docs/design/economy/credit_and_diplomacy.md,
-## "Aids"): the three of custom and "other", outside it.
+## The occasions the king may ask the houses for an aid on (ECONOMY_SYSTEM.md
+## §6.2): the three of custom and "other", outside it.
 const AID_OCCASIONS := ["knight", "ransom", "marriage", "other"]
 
 ## The occasion as the screens name it, a message.

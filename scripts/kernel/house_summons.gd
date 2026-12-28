@@ -1,9 +1,10 @@
 class_name HouseSummons
 extends RefCounted
-## The king's summons to a house and its answer (docs/design/economy/house_men.md, "The summons"). The
-## summons rides by an ordinary courier whose first order is {action_code: CourierOrder.Summons.ACTION,
-## house, regiments}; the house answers the day he arrives (arrive) and files its letter that day. The record
-## is the HouseBook.Summons in the house's book. The king may counter a short answer
+## The king's summons to a house and its answer (docs/design/ECONOMY_SYSTEM.md
+## §5.3). The summons rides by an ordinary courier whose first order is
+## {action_code: CourierOrder.Summons.ACTION, house, regiments}; the house answers the day he
+## arrives (arrive) and files its letter that day. The record is the
+## HouseBook.Summons in the house's book. The king may counter a short answer
 ## once (counter).
 
 

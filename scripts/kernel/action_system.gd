@@ -696,7 +696,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			effects.append(Effect.Note.new("manor", Msg.make("outcome.workshop.rate", {"manor": cell,
 				"rate_word": WorkshopSystem.rate_word(data, rate)})))
 		"MANOR_SEIZE":
-			# The skeleton (docs/design/economy/manors.md, "Seizing land"): the outcome is automatic success
+			# The skeleton (MANOR_SYSTEM.md §5): the outcome is automatic success
 			# until the military system can roll defence against the host.
 			var cell := ActionValidators.manor_of(data, req)
 			var label := MapManors.label_of(data, cell)
@@ -890,7 +890,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 				state.closed_routes.sort()
 				effects.append(Effect.Note.new("trade", Msg.make("outcome.trade.closed", {"kingdom": k})))
 				# The merchants' goodwill and the kingdom's standing
-				# (docs/design/economy/credit_and_diplomacy.md, "Standing").
+				# (ECONOMY_SYSTEM.md §7).
 				var closed := Msg.make("realm.reason.route_closed", {"kingdom": k})
 				effects.append(Change.OfMetric.new("standing", float(ForeignCourts.move(data, state, k, int(data.bal("standing_trade_closed")), closed)), closed))
 				if state.characters.has(CrownLoans.GUILDMASTER):

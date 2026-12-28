@@ -1,5 +1,5 @@
 extends GutTest
-## Loans (docs/design/economy/credit_and_diplomacy.md, "Loans"): CrownLoans, LOAN_BORROW and LOAN_REPAY.
+## Loans (ECONOMY_SYSTEM.md §6.1): CrownLoans, LOAN_BORROW and LOAN_REPAY.
 
 const SuiteData := preload("res://tests/suite_data.gd")
 const TimeBudget := preload("res://tests/time_budget.gd")

@@ -1,7 +1,7 @@
 class_name Desertion
 extends RefCounted
 ## Desertion: a land unit that is
-## broken, untrained, unfed or unpaid (docs/design/economy/empty_treasury.md, "The steps", step 3) loses men
+## broken, untrained, unfed or unpaid (ECONOMY_SYSTEM.md §8 step 3) loses men
 ## each day. Whole men, integers only: the rate is per 100000 of the fit men
 ## and the fraction carries in `desert_rem`; `deserters` is the sum so far.
 

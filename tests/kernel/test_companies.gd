@@ -1,6 +1,6 @@
 extends GutTest
-## Soldiers for hire (Companies, docs/design/economy/house_men.md, "Soldiers for hire"): the price, the day
-## they come, their pay, the warning, and the ways their service ends.
+## Soldiers for hire (Companies, ECONOMY_SYSTEM.md §5.6): the price, the day they come, their pay, the
+## warning, and the ways their service ends.
 
 const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")

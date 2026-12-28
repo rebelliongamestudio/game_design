@@ -2,7 +2,7 @@ class_name ManorBuildings
 extends RefCounted
 ## A manor's buildings: what stands, where a building may stand and what it
 ## needs first, its slots and the works in progress, demolition, and what the
-## buildings yield (docs/design/economy/buildings.md).
+## buildings yield (docs/design/MANOR_SYSTEM.md §7).
 
 const WORKSHOP := "war_workshop"
 

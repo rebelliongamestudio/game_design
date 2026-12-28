@@ -132,7 +132,7 @@ A minister's button is never the only way to an order: what he proposes can be g
 | Walling a town (`TOWN_WALL`) | the card of an open town of the realm |
 | Drilling the army (`LEVY_RAISE`) | the menu of any land regiment of the realm; all who take the king's orders drill (`GAME_RULES.md`, "Drill") |
 | A granary (`BUILD_ECONOMIC`) | the card of any province of the realm; it fills the stores of the whole realm |
-| A road (`BUILD_ECONOMIC`) | the card of the province it is built in (`docs/design/economy/manors.md`, "A province's road") |
+| A road (`BUILD_ECONOMIC`) | the card of the province it is built in (`MANOR_SYSTEM.md`, "A province's road") |
 | The Spymaster's whisperers (`SPY_MISSION`) | his own page |
 | Filling a seat (`RECRUIT_COURTIER`) | the empty chair in the council's row by the seal, shown from the first month in which anybody can be asked to it |
 
@@ -334,7 +334,7 @@ A stage takes from the crown's administrative capacity (`admin_capacity`; petiti
 
 **Open obstruction** is done by houses, never by chance: an order that fails has an author, a place and a remedy. While a faction stands at a stage that asks it of them (`dues_withheld_permille`, `summons`, `lays_decrees_aside` in `faction_escalation.csv`), each house with an open member in it, but the crown's own,
 
-- holds back half its dues, or more where its regard of the crown is worse than that (`docs/design/economy/houses_and_purses.md`, "Dues");
+- holds back half its dues, or more where its regard of the crown is worse than that (`ECONOMY_SYSTEM.md`);
 - lays the king's decrees aside: a courier who reaches a province it holds puts nothing in force there, the news and the laws screen say so, and the decree may be sent again once the house has come round;
 - answers a summons 40 points worse.
 

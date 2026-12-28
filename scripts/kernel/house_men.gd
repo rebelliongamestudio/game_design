@@ -1,7 +1,7 @@
 class_name HouseMen
 extends RefCounted
 ## The men of the houses: whose a regiment is and whether it takes the king's orders, and the days on which
-## an enemy stands in a house's land and no man of the king's does (docs/design/economy/house_men.md).
+## an enemy stands in a house's land and no man of the king's does (docs/design/ECONOMY_SYSTEM.md §5).
 
 
 ## The house a regiment belongs to: the one stored on its record, else the one
@@ -36,7 +36,7 @@ static func regiments_of(repo: DataRepository, state: GameState, family: String)
 	return ArmySystem.ordered(repo, state, out)
 
 
-## The house a regiment is given (docs/design/economy/house_men.md, "Whose a regiment is"): the crown's for a
+## The house a regiment is given (ECONOMY_SYSTEM.md §5.1): the crown's for a
 ## militia, a fleet, the royal household, the royal train and a regiment the
 ## crown recruited; else the controller of the province it was raised from,
 ## and when that is no house of the realm, the province's own house.

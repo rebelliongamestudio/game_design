@@ -1,6 +1,6 @@
 class_name ManorMasterPanel
 extends VBoxContainer
-## The Manor Master (docs/design/economy/manors.md, "The MANORS view"): every manor on
+## The Manor Master (MANOR_SYSTEM.md §6): every manor on
 ## the map in one sortable table — name, house, value, and on hover its
 ## province, people, tax and buildings — in the LEFT column
 ## while the MANORS layer is lit.

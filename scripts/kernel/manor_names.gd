@@ -1,6 +1,6 @@
 class_name ManorNames
 extends RefCounted
-## The manor table's names (docs/design/economy/manors.md, "What a manor is"): one proper, unique name per
+## The manor table's names (MANOR_SYSTEM.md §1): one proper, unique name per
 ## land cell. A cell with a burg is named after it ("Shole Manor"); every
 ## other cell gets a name forged in its culture's style by NameForge, seeded
 ## from the map seed and the cell id, so

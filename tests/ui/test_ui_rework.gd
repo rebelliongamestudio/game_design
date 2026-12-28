@@ -244,7 +244,7 @@ func test_transcript_names_are_colored_per_speaker() -> void:
 		"per-speaker color is stable")
 	assert_ne(ConversationScene.speaker_color("You"), c1)
 
-## The MANORS tab (docs/design/economy/manors.md, "The MANORS view") lights the manors view on the map —
+## The MANORS tab (MANOR_SYSTEM.md §6) lights the manors view on the map —
 ## house colours and the output badges — and is exclusive with HEIGHTS.
 func test_the_manors_tab_is_a_theme_exclusive_with_the_others() -> void:
 	session.run(&"start_campaign", [42])

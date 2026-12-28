@@ -184,7 +184,7 @@ static func settle_month(repo: DataRepository, state: GameState, today := Supply
 ## garrison's bonus; one camped round the town is fed by it but is not behind
 ## its walls. The camp laws it follows add their mark, and a regiment the
 ## crown left unpaid (owed_months > 0) army_morale_unpaid_mark
-## (docs/design/economy/empty_treasury.md, "The steps").
+## (ECONOMY_SYSTEM.md §8).
 static func month_mark(repo: DataRepository, state: GameState, code: String, fed := false) -> int:
 	var entry: Regiment = state.regiments[code]
 	var use := ArmyStores.supply_use(repo, Units.row(repo, code, state), state)

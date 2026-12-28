@@ -5,7 +5,7 @@
 | **Status** | The MVP is **one complete chapter, the prologue** (Chapter 0), **with every feature, all of its art and all of its gameplay**: nothing placeholder, nothing "for later" inside it. It has three acts, in which the three arcs of §7 play (`docs/design/PROLOGUE_ACTS.md`); the first is the tutorial (`docs/design/CHAPTER_0.md`). What of it is built, and what is missing, is §6. There is no other chapter in the MVP |
 | **Author** | Yumeng Zhang |
 | **Scope** | The prologue, fully functional and fully illustrated: base loop + Council System through faction stage 6 (Tomas only) + chapter framework + raid defense + all of the prologue's art |
-| **Source design** | `docs/design/COUNCIL_SYSTEM.md`, `docs/design/economy/README.md`, `game_story/RANDOM_EVENTS.md`, `game_story/chapter_0/game_start.md` + the data CSVs in `data/` (all paths from the repository root) |
+| **Source design** | `docs/design/COUNCIL_SYSTEM.md`, `docs/design/MANOR_SYSTEM.md`, `game_story/RANDOM_EVENTS.md`, `game_story/chapter_0/game_start.md` + the data CSVs in `data/` (all paths from the repository root) |
 
 ## 1. Vision
 
@@ -63,7 +63,7 @@ the thirtieth day ends the month = the tick
 ## 5. Requirements — base game skeleton (P0)
 
 - **BG-1 Tick engine.** Advances game state one tick at a time; a tick is a month (12 ticks/year, 30 days each); the clock steps `GameState.day` through the kernel's `advance_day` command and the month's end runs the tick; season/year/day display. *Built (`TickEngine`, `Calendar`).*
-- **BG-2 Kingdom state.** The metrics the council data references: treasury/gold, admin capacity, tax income, legitimacy, unrest, grain stores, army quality, church opinion, peasant contentment. Simple drift/production formulas — just enough signal for advisor concern scans to fire. *Built, and grown past the "just enough" bar: gold and goods now come from the **manor economy** (`ManorEconomy` / `RealmEconomy`, `docs/design/economy/README.md`) — whole gold rounded once at the manor, settled monthly into **two purses**: the crown's (`treasury`, `strategic`, `grain` = civil goods) and the lord's (`lord_gold`, `lord_strategic`, `lord_civil`) for the provinces the player's house controls.*
+- **BG-2 Kingdom state.** The metrics the council data references: treasury/gold, admin capacity, tax income, legitimacy, unrest, grain stores, army quality, church opinion, peasant contentment. Simple drift/production formulas — just enough signal for advisor concern scans to fire. *Built, and grown past the "just enough" bar: gold and goods now come from the **manor economy** (`ManorEconomy` / `RealmEconomy`, `docs/design/MANOR_SYSTEM.md`, `docs/design/ECONOMY_SYSTEM.md`) — whole gold rounded once at the manor, settled monthly into **two purses**: the crown's (`treasury`, `strategic`, `grain` = civil goods) and the lord's (`lord_gold`, `lord_strategic`, `lord_civil`) for the provinces the player's house controls.*
 - **BG-3 Action system.** Data-driven action taxonomy: `action_code`, params, admin cost, gold cost formula, cooldown, effect handler (pattern per `policy_actions_court_additions.csv`). Ships the 13 court actions plus the domain actions the founding five advise on (at minimum: the tax, grain, tariff, church and justice settings, `LEVY_RAISE`, `BUILD_ECONOMIC`, `SPY_MISSION`). The MVP's set is the actions built and those its build steps name; it needs no others. An action is designed where its system is: its row in `data/`, its rule in that system's document. *Status: built. The domain actions are the rows of `data/realm/policy_actions_domain.csv`, the court's and all others those of `data/council/policy_actions_court_additions.csv`; the tax, tariff, grain, church and justice settings are laws decreed by `LAW_SET` (`data/realm/laws.csv`). Of the 13 court actions ten execute; `COURT_MARRIAGE`, `GUARD_ADJUST` and `SEAT_UNLOCK` are data rows that are refused (`ActionSystem.UNBUILT`), and no step below names them. The manors' orders run from the map cards without the model. Every order carries a cost from `data/realm/order_costs.csv`. The Renaissance and Chivalry development axes (`GAME_RULES.md`) drift with the laws decreed and bound two mercy options at Chivalry tier 2.*
 - **BG-4 Parse → execute → narrate.** Free-text input parsed by LLM in one call into `{narrative, impacts: {actions, world, court_reaction}}` against a strict schema; the kernel validates every action, clamps every world delta to `data/realm/world_schema.csv`, and rejects anything else — the model can never invent an action the kernel can't do or move a field the schema does not list. The narrative and the ledger of what applied print together. *Built (`Voicer.order`, `ResponseValidator`, `OrderPipeline`).*
 - **BG-5 Save/load.** Entire game state — including chapter-arc state — serializes to one JSON save. All in-memory objects; no database. *Built (`SaveLoad`).*
@@ -150,7 +150,7 @@ Designed beside these requirements, and not counted below: supply in wagon train
 
 ### House purses and dues, then service and pay (before Step 5)
 
-The rules are in `docs/design/economy/houses_and_purses.md` and `docs/design/economy/house_men.md`. A faction lives on its houses' money and men, so both stages come before Step 5.
+The rules are in `ECONOMY_SYSTEM.md`. A faction lives on its houses' money and men, so both stages come before Step 5.
 
 - **HE-1** Stage 1, purses and dues: each house of the realm has a purse, owes the crown dues, withholds them when its regard is low, and is read and answered on its page.
 - **HE-2** Stage 2, service and pay: a house's men come when the king summons them, and have to be paid.
@@ -168,7 +168,7 @@ The rules are in `docs/design/economy/houses_and_purses.md` and `docs/design/eco
 
 ### Credit and diplomacy (after Step 5)
 
-- **HE-3** Stage 3 (`docs/design/economy/credit_and_diplomacy.md`): loans, aids, and each foreign realm's standing toward the crown.
+- **HE-3** Stage 3 (`ECONOMY_SYSTEM.md` §6, §7): loans, aids, and each foreign realm's standing toward the crown.
 
 *Status: built (#767): `CrownLoans` (`LOAN_BORROW`, `LOAN_REPAY`, `AID_ASK`) and `ForeignCourts` (`REALM_GIFT`, `TRIBUTE_SET`).*
 

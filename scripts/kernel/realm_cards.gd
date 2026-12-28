@@ -1,6 +1,6 @@
 class_name RealmCards
 extends RefCounted
-## A realm's page in the LEFT column (docs/design/economy/credit_and_diplomacy.md, "A realm's page"),
+## A realm's page in the LEFT column (docs/design/ECONOMY_SYSTEM.md §7, §9),
 ## a FactCard of kind "realm", its orders each validated. A foreign realm's page says how it
 ## stands with the crown and offers a gift, a tribute and a loan from it; the
 ## player's own realm's page is the crown's credit: its open loans, the guilds'

@@ -41,7 +41,7 @@ func test_line_colours_are_named() -> void:
 	assert_eq(MapPalette.named(data, "no_such_key"), MapPalette.FALLBACK)
 	assert_eq(MapPalette.color_of(data, "no_such_kingdom"), MapPalette.FALLBACK)
 
-## A house's colour (docs/design/economy/manors.md, "The MANORS view") comes from its name alone: the same
+## A house's colour (MANOR_SYSTEM.md §6) comes from its name alone: the same
 ## name, the same colour; another name, almost surely another hue.
 func test_a_house_colour_is_fixed_by_its_name() -> void:
 	var r := DataRepository.new()

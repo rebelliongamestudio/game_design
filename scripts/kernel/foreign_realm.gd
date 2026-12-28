@@ -3,7 +3,7 @@ extends StateRecord
 ## How one foreign realm stands toward the crown: a row of GameState.realms by its kingdom
 ## (ForeignCourts keeps them; the player's realm has none). A StateRecord
 ## (docs/architecture/KERNEL_INTERNALS.md §4): read it with `of`, write it on the one `edit_of`
-## hands out. The rules: docs/design/economy/credit_and_diplomacy.md, "Standing".
+## hands out. The rules: docs/design/ECONOMY_SYSTEM.md §7.
 
 const ALWAYS: Array[String] = ["standing", "band", "host_day", "gifts", "tribute_row", "log"]
 const SOMETIMES: Array[String] = ["tribute"]

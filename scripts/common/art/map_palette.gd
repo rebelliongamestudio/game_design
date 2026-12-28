@@ -22,7 +22,7 @@ static func named(data: DataRepository, key: String) -> Color:
 ## the same process cannot be served a stale colour.
 static var _color_cache: Dictionary = {}
 
-## A house's colour on the MANORS layer (docs/design/economy/manors.md, "The MANORS view"): a hue drawn
+## A house's colour on the MANORS layer (MANOR_SYSTEM.md §6): a hue drawn
 ## from the family name, so every house has a fixed colour with nothing
 ## authored, at the saturation and value balance.csv sets. The crown does
 ## not come through here — it wears its realm's colour.

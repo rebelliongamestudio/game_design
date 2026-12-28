@@ -646,7 +646,7 @@ static func fed_from_words(repo: DataRepository, from: String) -> Variant:
 ## (`supply_dry`);
 ## `supply_fed` keeps where it was fed from last (the depot, "" the realm's).
 ## A house's regiment not serving eats its house's stock in a town of its
-## house's provinces first, free (docs/design/economy/house_men.md, "At home"), then draws as every
+## house's provinces first, free (ECONOMY_SYSTEM.md §5.2), then draws as every
 ## regiment does; in another house's town or the crown's (its march home cut
 ## short: HouseLevies.step_day) that stock is not its house's, and it draws as
 ## every regiment does there too.

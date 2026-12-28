@@ -53,7 +53,7 @@ var _production: VBoxContainer
 var _money: VBoxContainer
 var _preview: TerrainPreview
 var _lines: VBoxContainer
-## The manor card's orders (docs/design/economy/manors.md, "The manor's card"): one button per action the
+## The manor card's orders (MANOR_SYSTEM.md §3): one button per action the
 ## card offers, dim with ActionSystem's reason as its tooltip when it cannot
 ## be given. A click runs the order through the kernel's try_execute — never the
 ## model — and redraws the card from the new state.

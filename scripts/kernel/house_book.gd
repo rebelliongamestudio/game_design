@@ -3,7 +3,7 @@ extends StateRecord
 ## What stands between the crown and one house of the realm: a row of GameState.houses by its
 ## family (HouseContract keeps them; the crown's own house has none). A StateRecord
 ## (docs/architecture/KERNEL_INTERNALS.md §4): read it with `of`, write it on the one `edit_of`
-## hands out. The rules: docs/design/economy/houses_and_purses.md, docs/design/economy/house_men.md.
+## hands out. The rules: docs/design/ECONOMY_SYSTEM.md §4, §5.
 
 const ALWAYS: Array[String] = ["purse", "unpaid", "memory", "enemy_days", "log"]
 const SOMETIMES: Array[String] = ["summons"]

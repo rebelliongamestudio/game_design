@@ -1,7 +1,6 @@
 extends GutTest
-## Gifts and tribute (docs/design/economy/credit_and_diplomacy.md, "Gifts and tribute",
-## docs/design/economy/empty_treasury.md, "Who is paid first"): REALM_GIFT and TRIBUTE_SET, and the tribute
-## ForeignCourts.settle_month pays after the men's pay.
+## Gifts and tribute (ECONOMY_SYSTEM.md §7, §8): REALM_GIFT and TRIBUTE_SET,
+## and the tribute ForeignCourts.settle_month pays after the men's pay.
 
 const SuiteData := preload("res://tests/suite_data.gd")
 
@@ -157,7 +156,7 @@ func _run(k: Kernel, kind: StringName, args: Array = []) -> Variant:
 			return out["reply"]
 	return null
 
-## --- the reserve stays home (docs/design/economy/credit_and_diplomacy.md, "Gifts and tribute"; PROLOGUE_ACTS.md §4.1) ---
+## --- the reserve stays home (ECONOMY_SYSTEM.md §7.2; PROLOGUE_ACTS.md §4.1) ---
 
 func _host_row(code: String) -> RaidHost:
 	for row: RaidHost in data.raid_hosts:

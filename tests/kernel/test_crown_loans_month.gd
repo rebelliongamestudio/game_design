@@ -1,7 +1,6 @@
 extends GutTest
-## Loans at the month (docs/design/economy/credit_and_diplomacy.md, "Default",
-## docs/design/economy/empty_treasury.md, "The steps", step 5): CrownLoans.settle_month, the lender's
-## letters, default and its security, and the church.
+## Loans at the month (ECONOMY_SYSTEM.md §6.1, §8 step 5): CrownLoans.settle_month,
+## the lender's letters, default and its security, and the church.
 
 const SuiteData := preload("res://tests/suite_data.gd")
 

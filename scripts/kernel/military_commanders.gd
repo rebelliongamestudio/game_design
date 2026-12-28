@@ -22,8 +22,7 @@ static func eligible_for_unit(repo: DataRepository, state: GameState, code: Stri
 	return __eligibility(repo, state, code, person).is_ok()
 
 ## Whether somebody leads regiment `code` where it is sent: an officer who may command it, or the
-## captain a hired company brings (docs/design/economy/house_men.md, "Soldiers for hire"), who is no person
-## of the court.
+## captain a hired company brings (ECONOMY_SYSTEM.md §5.6), who is no person of the court.
 static func is_led(repo: DataRepository, state: GameState, code: String) -> bool:
 	var unit := Units.row(repo, code, state)
 	if unit != null and unit.company != "":

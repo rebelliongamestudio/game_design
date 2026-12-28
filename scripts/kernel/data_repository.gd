@@ -405,7 +405,7 @@ var commands: Dictionary[String, Array] = {}
 var arms_bindings: Dictionary = {}
 ## By cell_id: one named manor per land cell (maps/<id>/political/manors.csv),
 ## forged by tools/bake_manors.gd (ManorNames); the pack's place_names.csv and
-## place_name_overrides.csv replace the labels. docs/design/economy/manors.md, "What a manor is".
+## place_name_overrides.csv replace the labels. MANOR_SYSTEM.md §1.
 var manors: Dictionary[int, ManorPlace] = {}
 ## manor_code -> cell_id, and lower-cased label -> cell_id, for orders that
 ## name a manor ("buy Ashcombe").

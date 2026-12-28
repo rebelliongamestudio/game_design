@@ -196,7 +196,7 @@ func test_other_objects_keep_their_lines() -> void:
 	p.show_target(null)
 	assert_false(p.visible)
 
-## A manor gets a card with its orders (docs/design/economy/manors.md, "The manor's card"): a BUY button
+## A manor gets a card with its orders (MANOR_SYSTEM.md §3): a BUY button
 ## for another house's manor, which runs the order through the session and redraws
 ## the card as the crown's, with SELL and BUILD buttons in its place.
 func test_a_manor_card_buys_the_manor_from_its_button() -> void:

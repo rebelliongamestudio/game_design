@@ -1,6 +1,5 @@
 extends GutTest
-## The houses' feudal aid (docs/design/economy/credit_and_diplomacy.md, "Aids"): AID_ASK,
-## HouseContract.ask_aid.
+## The houses' feudal aid (ECONOMY_SYSTEM.md §6.2): AID_ASK, HouseContract.ask_aid.
 
 const SuiteData := preload("res://tests/suite_data.gd")
 

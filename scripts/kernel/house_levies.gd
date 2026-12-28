@@ -1,9 +1,10 @@
 class_name HouseLevies
 extends RefCounted
-## Whose a regiment of the player's realm is (docs/design/economy/house_men.md, "Whose a regiment is" and
-## "Service and the free days"), stored on its record in GameState.regiments: `house` (a family; the crown's
-## is MapManors.crown), `free_days` (its free days left this year), `service: {from_day, warned?}` while
-## summoned (`warned`: the marshal's free-days letter counted it), `going_home` while it marches home,
+## Whose a regiment of the player's realm is (docs/design/ECONOMY_SYSTEM.md
+## §5.1, §5.4), stored on its record in GameState.regiments: `house` (a
+## family; the crown's is MapManors.crown), `free_days` (its free days left
+## this year), `service: {from_day, warned?}` while summoned (`warned`: the
+## marshal's free-days letter counted it), `going_home` while it marches home,
 ## `cut_off` (HouseWayHome) while an enemy shuts its way home,
 ## and `crown_raised` on a regiment the crown recruited.
 ##
@@ -16,7 +17,7 @@ extends RefCounted
 const PLACE_MARKS := ["order_id", "stance_order_id"]
 
 
-## Whether the regiment still defends its house's land by itself ("Defending their own land"): it
+## Whether the regiment still defends its house's land by itself (§5.2): it
 ## does not serve, or it was summoned and no order of the king's on its place,
 ## its fighting or an area task has reached it since (HouseSummons takes the
 ## marks of an earlier service off it). An order on its supplies leaves it so.
@@ -29,7 +30,7 @@ static func on_its_own(state: GameState, code: String) -> bool:
 		and not PLACE_MARKS.any(func(mark: String) -> bool: return int(entry.get(mark)) >= 0) \
 		and not ArmyTasks.reached_since(state, code, int(service.service.from_day))
 
-## Why the king may not give `req` ("At home"): the refusal for the first
+## Why the king may not give `req` (§5.2, §5.4): the refusal for the first
 ## regiment it names (`regiment`, or each of `unit_codes`) that is his realm's
 ## but not his: at home, summoned but not yet come, or marching home. A foe's
 ## or another realm's regiment passes here and meets the order's own refusal.
@@ -58,7 +59,7 @@ static func order_refusal(repo: DataRepository, state: GameState, req: ActionReq
 	return Msg.ok()
 
 ## Whether the regiment may not leave where it fights: it is in a battle, or
-## defends a town under siege (docs/design/economy/house_men.md, "Service and the free days").
+## defends a town under siege (ECONOMY_SYSTEM.md §5.4).
 static func engaged(repo: DataRepository, state: GameState, code: String) -> bool:
 	if Battle.of(state, code) != null:
 		return true
@@ -76,8 +77,8 @@ static func home_town(repo: DataRepository, state: GameState, code: String) -> S
 		town = repo.provinces[r.province_code].capital_burg
 	return town
 
-## The day of the house regiments (docs/design/economy/house_men.md, "Service and the free days"), after
-## ArmyPay's day, so the day a regiment spends its last free day is still its house's.
+## The day of the house regiments (ECONOMY_SYSTEM.md §5.4), after ArmyPay's
+## day, so the day a regiment spends its last free day is still its house's.
 ## On the first day of spring every regiment not serving gets house_free_days.
 ## A regiment going home stops serving once it no longer marches and is not
 ## engaged: in its home town, or wherever its march home ended (halted on the
@@ -135,8 +136,8 @@ static func __warn_free_days(repo: DataRepository, state: GameState) -> void:
 			Regiment.edit_of(state, c).house_service.service.warned = true
 		MissiveLog.add(repo, state, RegimentLetters.free_days_ending(repo, state, family, fewest, came.size()))
 
-## The king sends regiments of `family` home (docs/design/economy/house_men.md, "Service and the free days"):
-## each of `codes` that serves and is not engaged. One summoned but not yet come
+## The king sends regiments of `family` home (ECONOMY_SYSTEM.md §5.4): each
+## of `codes` that serves and is not engaged. One summoned but not yet come
 ## stops serving where it is; one that has come walks home (walk_home), where
 ## step_day ends its service. With `early_ok` the
 ## house remembers house_memory_sent_early once per summons (the `sent_early`
@@ -285,8 +286,8 @@ static func __serve_if_in_field(repo: DataRepository, state: GameState, code: St
 		entry.order_id = entry.order_given()   # a place mark: an order is on it now
 
 
-## A house's men defend its land by themselves (docs/design/economy/house_men.md,
-## "Defending their own land"), in AI_AND_SCOUT after the enemy thinks. A house's free regiments are those
+## A house's men defend its land by themselves (ECONOMY_SYSTEM.md §5.2), in
+## AI_AND_SCOUT after the enemy thinks. A house's free regiments are those
 ## on their own (on_its_own), not holding the seat of their home town (one a regiment fell back
 ## or was sent to is not its to keep), not engaged and not falling back from a
 ## battle. When the realm sees foes in the house's provinces

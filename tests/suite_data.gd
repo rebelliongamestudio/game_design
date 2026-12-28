@@ -159,8 +159,8 @@ static func own_records(state: GameState) -> GameState:
 
 
 ## `state` with every house regiment of the player's realm summoned and come
-## today and under the king's orders (docs/design/economy/house_men.md, "Service and the free days"; an order
-## of his has reached them, so they no longer defend their house's land by themselves): for a
+## today and under the king's orders (ECONOMY_SYSTEM.md §5.4; an order of his
+## has reached them, so they no longer defend their house's land by themselves): for a
 ## test of an order's own rules that gives the order to a house's regiment,
 ## or of the day loop moving one by hand, which a house's men at home would
 ## leave for home (HouseLevies.defend_day).

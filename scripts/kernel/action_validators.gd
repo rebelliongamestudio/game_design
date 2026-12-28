@@ -436,7 +436,7 @@ static func at_market(data: DataRepository, req: ActionRequest) -> Variant:
 	return Msg.make("outcome.goods.at_market", {"town": burg})
 
 
-## docs/design/economy/manors.md, "Buying land": the province a house would lose control of by
+## ECONOMY_SYSTEM.md §5.1: the province a house would lose control of by
 ## selling `cell` to the crown, or "". A house of the realm keeps it unless its
 ## regard is house_sell_keep_regard or more, or its unpaid dues pass
 ## house_sell_keep_dues_months months of its dues.
@@ -459,7 +459,7 @@ static func __house_keeps_province(data: DataRepository, state: GameState, cell:
 		return ""
 	return province
 
-## docs/design/economy/manors.md: a manor must exist and lie in the crown's realm; the
+## MANOR_SYSTEM.md §5: a manor must exist and lie in the crown's realm; the
 ## crown buys or seizes what it does not hold and sells or builds on what it
 ## does; a purchase or a building must be affordable on top of the order's
 ## own cost; seizing is gated by manor_seize_enabled until the military

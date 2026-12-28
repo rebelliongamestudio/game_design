@@ -1,6 +1,6 @@
 extends GutTest
-## ArmyPay (docs/design/economy/house_men.md, "Pay", docs/design/economy/empty_treasury.md, "The steps"): pay
-## counted by the day and by who pays it, the crown's arrears, the houses' purses.
+## ArmyPay (ECONOMY_SYSTEM.md §5.5, §8): pay counted by the day and by who
+## pays it, the crown's arrears, the houses' purses.
 
 const SuiteData := preload("res://tests/suite_data.gd")
 
@@ -107,8 +107,7 @@ func test_a_house_pays_its_men_at_home_from_its_purse() -> void:
 	assert_eq(int(s.metrics["treasury"]), 1000)
 
 ## Its regiments keep the house they had when an enemy takes its land, and the
-## house goes on paying them from what its purse holds (docs/design/economy/houses_and_purses.md,
-## "A house's purse").
+## house goes on paying them from what its purse holds (ECONOMY_SYSTEM.md §4.1).
 func test_a_house_that_lost_its_land_pays_its_men_while_its_purse_holds() -> void:
 	_men(harrow_reg, 1000)
 	_place(harrow_reg, crown_home)
@@ -261,7 +260,7 @@ func test_house_days_are_charged_to_the_house_that_kept_the_regiment() -> void:
 	assert_eq(pay.size(), 1)
 	assert_eq(pay[0].delta, -125.0, "the month's house days are Harrow's")
 
-## --- When the pay runs out (docs/design/economy/empty_treasury.md, "The steps", steps 2 and 4) ---------------
+## --- When the pay runs out (ECONOMY_SYSTEM.md §8 steps 2 and 4) ---------------
 
 func _letters(kind: String) -> Array:
 	return s.missives.filter(func(m: Missive) -> bool: return m.kind == kind)

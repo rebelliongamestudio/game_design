@@ -260,7 +260,7 @@ func test_grouped_puts_commas_between_thousands() -> void:
 	assert_eq(Msg.grouped(1000000), "1,000,000")
 	assert_eq(Msg.grouped(-5000), "-5,000")
 
-## --- Manors (docs/design/economy/manors.md, "The MANORS view") ----------------------------------------
+## --- Manors (MANOR_SYSTEM.md §3, §6) ----------------------------------------
 
 func _campaign() -> GameState:
 	return SuiteData.campaign(real, 42)
