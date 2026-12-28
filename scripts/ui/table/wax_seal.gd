@@ -154,7 +154,7 @@ func refresh() -> void:
 				if not id in _waiting:
 					_waiting.append(id)
 		if session.kernel.current_report != null and not session.kernel.state.heard_all:
-			for id in ConversationBeats.waiting(session.kernel.current_report, session.kernel.state, session.kernel.data):
+			for id in ConversationBeats.waiting(session.kernel.current_report, session.kernel.state, session.kernel.data, session.advice_taken_today()):
 				if not id in session.kernel.state.heard_ids and not id in _waiting:
 					_waiting.append(id)
 	var names: Array = []

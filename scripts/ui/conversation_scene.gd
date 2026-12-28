@@ -1167,7 +1167,7 @@ func _advance() -> void:
 			_advance()
 			return
 	if b is ConversationBeats.OfMinister:   # an offer may have stopped holding while it waited
-		b = ConversationBeats.as_it_stands(b, session.kernel.current_report, session.kernel.state, session.kernel.data)
+		b = ConversationBeats.as_it_stands(b, session.kernel.current_report, session.kernel.state, session.kernel.data, session.advice_taken_today())
 		if b == null:
 			_advance()
 			return
@@ -1447,6 +1447,7 @@ func _on_quick_reply(sug: Dictionary) -> void:
 		_say("herald", outcome.error)
 		__drop_stale_offers()
 		return
+	session.note_advice_taken(sug["request"])
 	for child in _replies_box.get_children():
 		child.queue_free()
 	await _react(since)

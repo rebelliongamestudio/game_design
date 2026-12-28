@@ -166,7 +166,7 @@ Output ONLY a JSON object, no prose outside it, shaped exactly:
 - Two to four spoken sentences each, to the ruler, in that person's own voice and temper. No names before the words, no stage directions.
 - The second answers what the first has just said.
 - They argue. Nobody decides anything, promises anything, or tells of anything that has happened beyond the decision and the facts above.
-Write both in %s. %s""" % [Words.text(data, state, debate.label), Words.word("ideology.axis", debate.axis),
+Write both in %s. %s""" % [Words.text(data, state, debate.label), Words.word("ideology.quarrel", debate.axis),
 		persona_context(debate.favours, state, data), persona_context(debate.opposes, state, data),
 		realm_facts(state, data), language(), PLAIN_WORDS]
 	return {"system": system, "user": "Let them speak."}

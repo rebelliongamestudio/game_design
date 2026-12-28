@@ -71,7 +71,9 @@ The important architectural point: **the kernel decides who speaks and what they
 
 An answer that is already the law, or that the crown cannot give or pay for, is left out and the next takes its place.
 
-**No advice stands two months running.** An order proposed rests for `advice_rest_months` (`council/balance.csv`), taken or not; `GameState.advice` keeps when each was last proposed. The trouble itself is still spoken of every month it lasts.
+**A purchase is called dear before it is paid.** The Chancellor says that the factor's share makes it the dear way, how much comes into the stores and how far that still leaves them from the line they are weighed by; the price stands under the answer. The Steward's granary is offered for what the order does: so many goods, once (`granary_civil_gain`).
+
+**No advice stands two months running.** An order proposed rests for `advice_rest_months` (`council/balance.csv`), taken or not; `GameState.advice` keeps when each was last proposed. The trouble itself is still spoken of every month it lasts. An advice the king has taken is not offered to him again on the same day (`Session.advice_taken_today`).
 
 **In a quiet month** the standing menu fills up to two suggestions, the one proposed longest ago first: drill, a road, an endowment, scholars, a charter for the guilds, a tournament, the rumours answered.
 
@@ -206,6 +208,8 @@ carries `health` `wealth` `prestige` `influence` (0–100) and `age`.)
 | `orthodoxy` | Tolerance | Religious rigour |
 | `tax_incidence` | Burden the commons | Burden the nobles |
 | `expansionism` | Consolidate | Conquer |
+
+`tax_incidence` asks who carries the weight of a decision, not who gets the money. A deed that spares the commons, or feeds them at the crown's cost, is above 0, and so is one the lords pay for or lose by; a deed the commons pay for, or that leaves them hungry, is below 0, and so is one that spends the crown's gold on the lords. An answer in the story and an order or a law that do the same thing lie on the same side of every axis (`tests/kernel/test_story_leanings.gd`).
 
 Traits (see `character_traits.csv`) apply modifiers to attributes and skills at build time. (The trait rows carry no ideology columns, so the designed nudge to starting ideology is not built; ideology comes straight from each role's row.)
 
