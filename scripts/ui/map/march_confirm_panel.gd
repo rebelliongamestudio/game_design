@@ -36,6 +36,7 @@ signal supply_chosen(town: String)
 @onready var _siege_wants: Control = %SiegeWants
 @onready var _siege_why: Label = %SiegeWhy
 @onready var _staying: Label = %Staying
+@onready var _danger: Label = %Danger
 @onready var _add: Button = %AddWaypoint
 @onready var _cancel: Button = %Cancel
 @onready var _regiments: VBoxContainer = %Regiments
@@ -121,6 +122,13 @@ func show_siege(besiege: Dictionary) -> void:
 func show_staying(text: String) -> void:
 	_staying.text = text
 	_staying.visible = text != ""
+	reset_size()
+
+
+## What the march risks on its way, before the order is given; "" for nothing.
+func show_danger(text: String) -> void:
+	_danger.text = text
+	_danger.visible = text != ""
 	reset_size()
 
 

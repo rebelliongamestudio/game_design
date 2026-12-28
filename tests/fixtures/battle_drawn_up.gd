@@ -75,6 +75,8 @@ static func stand(state: GameState, code: String, at: Vector2i) -> void:
 	for key: String in ["camp_town", "camp_state", "facing_deg"]:
 		entry.unset(key)
 	entry.march.departure = null
+
+
 ## The next day's deployment.
 static func next_day(f: Dictionary) -> void:
 	f.state.day += 1
@@ -116,6 +118,21 @@ static func fight(f: Dictionary) -> Dictionary:
 		if event["kind"] == "round":
 			return event
 	return {}
+
+
+## The day's march of whoever is on his way out, beaten or drawing off: he is far from every foe, so that
+## the battle can end.
+static func flee(f: Dictionary) -> void:
+	var battle := Battle.by_id(f.state, ID)
+	if battle == null:
+		return
+	for side: String in Battle.SIDES:
+		for code: String in battle.side(side).units:
+			if side != battle.flight.routed_side and not Units.record(f.state, code).tie.battle_retreat:
+				continue
+			var entry := Regiment.edit_of(f.state, code)
+			entry.x_m = PLACE.x + 60000
+			entry.y_m = PLACE.y + 60000
 
 
 ## Every fight costs both blocks `permille` of their men, all of them dead, no morale, and routs nobody.

@@ -328,6 +328,9 @@ func _price() -> void:
 		return
 	var who := ArmyOrderChecks.who_goes(session, drafting, _marching())
 	_panel.show_staying(ArmyOrderChecks.staying_words(session, who["staying"]) if _group.is_empty() and _marching().size() > 1 else "")
+	var lead := Units.row(session.kernel.data, _aiming, session.kernel.state)
+	_panel.show_danger(ArmyOrderChecks.danger_words(session, __going(), ArmyRoute.curve_px(session.kernel.data,
+		Units.position_of(session.kernel.data, session.kernel.state, lead), _waypoints, _pending, lead.is_naval)))
 	_panel.show_siege(ArmyOrderChecks.siege_row(session, __going(), __town_at_end(), drafting, _panel.chosen_carry(), _supply_choice))
 	_aim.days = __days_of(_panel.chosen_carry())
 	if drafting:

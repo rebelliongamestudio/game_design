@@ -183,7 +183,8 @@ static func powers(repo: DataRepository, state: GameState, battle: Battle, pair:
 
 ## What scales `code`'s losses in its fight. A foe who leaves is cut
 ## down (`pursuit`); a block that horse charges takes the `shock`; one that only shooters face is
-## `ranged`; the rest is `melee`. The battle's events may expose or cover a unit besides.
+## `ranged`; the rest is `melee`. The battle's events may expose or cover a unit besides, and one that
+## harries loses less (SmallForce).
 static func context(repo: DataRepository, state: GameState, battle: Battle, pair: LinePair, code: String) -> PendingRound.Context:
 	var side := Battle.side_of(battle, code)
 	var foes := pair.fighters("def" if side == "att" else "att")
@@ -198,6 +199,8 @@ static func context(repo: DataRepository, state: GameState, battle: Battle, pair
 	if kind == "shock":
 		@warning_ignore("integer_division")
 		scale = scale * BattleCharge.shock_permille(repo, state, foes) / 1000
+	@warning_ignore("integer_division")
+	scale = scale * SmallForce.loss_permille(repo, battle, code) / 1000
 	for modifier in battle.happenings.event_modifiers:
 		if modifier.unit == code and modifier.until_day >= state.absolute_day():
 			@warning_ignore("integer_division")

@@ -34,11 +34,14 @@ static func strength_permille(repo: DataRepository, own: String, foe: String, ac
 
 
 ## The tactics that `own` clearly beats (`strong`) and clearly loses to (`weak`) between even units:
-## those its odds stand at least `battle_tactic_edge_permille` above or below even against.
+## those its odds stand at least `battle_tactic_edge_permille` above or below even against. The choices
+## of a small force (SmallForce.ARM) are none of them.
 static func edges(repo: DataRepository, own: String) -> Dictionary:
 	var out := {"strong": [], "weak": []}
 	var edge := int(repo.bal("battle_tactic_edge_permille"))
 	for foe: String in repo.battle_tactics:
+		if repo.battle_tactics[foe].arm == SmallForce.ARM:
+			continue
 		var odds := BattleRounds.odds_permille(strength_permille(repo, own, foe), strength_permille(repo, foe, own))
 		if odds >= 500 + edge:
 			out["strong"].append(foe)

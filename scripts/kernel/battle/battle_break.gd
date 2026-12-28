@@ -22,16 +22,20 @@ static func worn(repo: DataRepository, state: GameState, code: String) -> bool:
 
 ## Breaks every unit still standing whose morale has fallen to its MilitaryQuality.break_morale, or which has
 ## no fit man left, or which a fight of the day routed (`routed`): it leaves its cell and takes to
-## the road. Returns them, sorted. One that already withdraws on an order does not break.
+## the road. Returns them, sorted. One that already withdraws on an order does not break, and one
+## sworn to stand (SmallForce) only when its last man has fallen.
 static func settle(repo: DataRepository, state: GameState, battle: Battle, routed: Array[String] = []) -> Array[String]:
 	var out: Array[String] = []
 	for code: String in battle.att.units + battle.def.units:
 		if BattleEngagement.leaving(state, battle, code):
 			continue
-		if ArmySystem.fit_count(repo, state, code) <= 0 or code in routed or worn(repo, state, code):
+		if ArmySystem.fit_count(repo, state, code) <= 0 \
+				or ((code in routed or worn(repo, state, code)) and not SmallForce.sworn(battle, code)):
 			out.append(code)
 	out.sort()
 	for code: String in out:
+		if SmallForce.sworn(battle, code):
+			SmallForceFate.fall(repo, state, battle, code)
 		battle.flight.broken[code] = state.absolute_day()
 		BattleLines.release(battle, code)
 		var r := Regiment.edit_of(state, code)
@@ -44,8 +48,10 @@ static func settle(repo: DataRepository, state: GameState, battle: Battle, route
 
 ## A side is beaten when half the units it brought have broken, or one of its units has and none is
 ## left standing. One that met the foe already worn is not among those it brought
-## (BattleContacts.start_battle).
+## (BattleContacts.start_battle). While somebody on it stands sworn (SmallForce) it is not beaten.
 static func beaten(repo: DataRepository, state: GameState, battle: Battle, side: String) -> bool:
+	if SmallForce.stands_sworn(repo, state, battle, side):
+		return false
 	var brought := battle.side(side).counted()
 	var gone := func(code: String) -> bool: return battle.flight.broken.has(code)
 	var broken := brought.filter(gone).size()
@@ -74,11 +80,12 @@ static func __standing(repo: DataRepository, state: GameState, battle: Battle, s
 
 
 ## Whether a field battle has fought its `battle_max_rounds` with both sides still on the field.
-## A storm of a town and a pursuit under way are not capped.
+## A storm of a town, a pursuit under way and a last stand (SmallForce) are not capped.
 static func draw_due(repo: DataRepository, state: GameState, battle: Battle) -> bool:
 	return battle.rounds >= int(repo.bal("battle_max_rounds")) and battle.town == "" \
 		and not battle.flight.routed_side != "" and not Battle.SIDES.any(func(side: String) -> bool:
-			return (battle.side(side).units as Array).is_empty() or BattleEngagement.side_leaves(state, battle, side))
+			return (battle.side(side).units as Array).is_empty() or BattleEngagement.side_leaves(state, battle, side) \
+				or SmallForce.stands_sworn(repo, state, battle, side))
 
 
 ## A draw: the attackers march off, let go by the defenders for `battle_disengage_days`; the

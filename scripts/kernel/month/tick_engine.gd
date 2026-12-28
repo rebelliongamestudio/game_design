@@ -88,11 +88,16 @@ func resolve_decision(state: GameState, token: String, choice: String) -> Decisi
 		talked.status = answered.status
 		talked.kind = answered.kind
 		return talked   # with the envoys' talk: the battle it may have ended is no longer there to ask
-	if asked == "battle_event" or asked == BattleTacticChoice.KIND or asked in [SiegeTerms.KIND, SiegeMine.KIND]:
+	if asked == BattleTacticChoice.KIND:
+		var taken := BattleTacticChoice.choose(data, state, token, choice)
+		if not taken.is_ok():
+			return taken
+		DayResolution.edit_of(state).journal.battles.append_array(taken.events)
+		DayResolution.edit_of(state).allow(choice)
+	elif asked == "battle_event" or asked in [SiegeTerms.KIND, SiegeMine.KIND]:
 		var result: DecisionReply = BattleEvents.choose(data, state, token, choice) if asked == "battle_event" \
 			else SiegeTerms.choose(data, state, pending, choice) if asked == SiegeTerms.KIND \
-			else SiegeMine.choose(data, state, pending, choice) if asked == SiegeMine.KIND \
-			else BattleTacticChoice.choose(data, state, token, choice)
+			else SiegeMine.choose(data, state, pending, choice)
 		if not result.is_ok():
 			return result
 		DayResolution.edit_of(state).allow(choice)

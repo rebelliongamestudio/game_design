@@ -71,7 +71,7 @@ flowchart TB
 
 `map3d_animation.csv` 决定 3D 地图上的小人在每种情境下播哪个动作：每行是一个情境（`Map3DSituations` 里列出的代码，如 `marching`、`stance_hold`、`volley_loose`）、适用的兵种（`all` 或 `army_art` 的一个 piece）、动作（片段名，或 `army_art` duel 列里的一类片段，如 `HIT`、`DEATH`）、优先级（同时成立时高者胜）和混合时间。某个兵种自己的一行优先于 `all` 那一行：枪兵（`spearman`）和长戟兵（`halberdier`）在战斗中的守势（守住方阵、连击之间、决斗回合之间、转身结束）是平端兵器的 `STANDBY`，驻防时仍是 `GARRISON`；他们在战斗中走位用平端兵器的 `WALK`，走大路仍是 `MARCH`。战斗中走位的片段不是 `MARCH` 的兵种，在 `army_art.csv` 的 `step_stride_m` 填这个片段自己的步幅（空着就按 `MARCH` 走）。代码只算出情境，`Map3DAnimator.pick` 查表；`test_map3d_animation_table.gd` 检查表和解析器、模型两边对得上。
 
-`data/battle/tactics.csv` 是八个战术（兵种、进攻或坚守、攻防千分比、骑兵要不要对方侧面无人），`tactic_matchups.csv` 是一个战术的攻击对另一个战术值多少；读它们的是 `BattleTactics`。`data/screens/map3d/tactic_places.csv` 是每个战术里十二个兵各站在哪、朝向哪：地图（`Map3DBlock`）和按钮上的小图（`TacticPicture`）读同一张表。
+`data/battle/tactics.csv` 是八个战术（兵种、进攻或坚守、攻防千分比、骑兵要不要对方侧面无人），加上小队的四个选择（兵种一栏写 `force`，由 `SmallForce` 读），`tactic_matchups.csv` 是一个战术的攻击对另一个战术值多少；读它们的是 `BattleTactics`。`data/screens/map3d/tactic_places.csv` 是每个战术里十二个兵各站在哪、朝向哪：地图（`Map3DBlock`）和按钮上的小图（`TacticPicture`）读同一张表。
 
 `talk_poses.csv` 是会谈纸笺旁那个人的十二种姿态（`TalkPose`，#760）：每种姿态的退路（`falls_back_to`，缺图时退到哪一种，最终都退到 `listening`；惊讶、忧虑、似笑非笑、悲伤、自豪这五种和前七种一样，开局的五位大臣和十五位有名有姓的角色都有图，别人都走退路）和它让人物挪动的几个像素（鞠躬下沉、倾身向前）。`talk_pose_bands.csv` 按这一拍里内核实际施加的好感变化分档选姿态（第一条成立的行胜出，没有成立的行就是 `listening`）；`talk_pose_traits.csv` 让特质改换姿态（暴躁的人在别人不悦时发怒）。事件和章节选项表的 `pose` 列是作者为这一选项写定的呈报人姿态，空着就按好感变化选；内核原样带回（`EventSystem.apply_choice` 的 `pose`）。什么时候写，见 `game_story/RANDOM_EVENTS.md` 的 "Event anatomy"。姿态从状态推出，从不存档。
 

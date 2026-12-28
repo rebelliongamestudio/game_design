@@ -282,6 +282,9 @@ static func battle_report(repo: DataRepository, state: GameState, events: Array)
 			BattleKingsRite.STEP:
 				facts.append(Missive.Said.new("rite@%d.%d" % [id, int(state.absolute_day())], Msg.make("letter.label.rite"),
 					BattleStakes.letter(e, BattleRiteView.letter(e, place))))
+			SmallForceFate.KIND:
+				facts.append(Missive.Said.new("force@%d.%d.%s" % [id, int(state.absolute_day()), BattleStakes.of_force(e)], Msg.make("letter.label.small_force"),
+					BattleStakes.force_letter(e, place)))
 			"duel":
 				facts.append(Missive.Said.new("duel@%d.%d" % [id, int(state.absolute_day())], Msg.make("letter.label.duel"),
 					BattleStakes.letter(e, _duel_words(e, place))))
@@ -584,8 +587,8 @@ static func _end_key(repo: DataRepository, state: GameState, e: Dictionary, roun
 		return _withdrawn_key(repo, state, e)
 	if String(e["why"]) in BattleEnvoys.ENDS.values():
 		return "battle_end_" + String(e["why"])
-	if String(e["why"]) == BattleSystem.NO_FOOD:
-		return "battle_end_no_food"
+	if String(e["why"]) in [BattleSystem.NO_FOOD, SmallForceFate.BROKE_OUT, SmallForceFate.WIPED_OUT]:
+		return "battle_end_" + String(e["why"])
 	if winner == "":
 		return "battle_end_none"
 	# who held the field: the winning side's regiments, as they fought (the
