@@ -21283,10 +21283,10 @@ msgid "letter.gold_change"
 msgstr "{gold_signed} gold"
 
 msgid "letter.held.ours"
-msgstr "The land that fell with {town} makes {tax} gold of tax, {strategic} strategic and {civil} civil goods a month. {share}% of it is yours now, and more the longer you hold the town: {last}% after {months} months. It goes to your own purse and stores."
+msgstr "The land that fell with {town} makes {tax} gold, {strategic} strategic and {civil} civil goods a month. {share}% of it is yours now, {last}% after {months} months. It goes to your own purse and stores."
 
 msgid "letter.held.theirs"
-msgstr "The land that fell with {town} pays your realm nothing now: {tax} gold of tax, {strategic} strategic and {civil} civil goods a month. Whoever holds the town gets {share}% of that, and more the longer he stays: {last}% after {months} months."
+msgstr "What the land there made, {tax} gold, {strategic} strategic and {civil} civil goods a month, no longer reaches your realm. Its holder takes {share}% of it now, {last}% after {months} months."
 
 msgid "letter.house"
 msgstr "House {house}"

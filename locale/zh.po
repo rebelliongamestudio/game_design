@@ -20880,10 +20880,10 @@ msgid "letter.gold_change"
 msgstr "{gold_signed} 金"
 
 msgid "letter.held.ours"
-msgstr "随{town}一起到手的土地，每月出产税收 {tax} 金、战略物资 {strategic}、民用物资 {civil}。眼下归您 {share}%，占得越久拿得越多，{months} 个月后为 {last}%。这些收入都进您自己的钱袋和库房。"
+msgstr "随{town}一起到手的土地，每月出产 {tax} 金、{strategic} 战略物资、{civil} 民用物资。眼下归您 {share}%，{months} 个月后为 {last}%，都进您自己的钱袋和库房。"
 
 msgid "letter.held.theirs"
-msgstr "随{town}一起丢掉的土地，每月出产税收 {tax} 金、战略物资 {strategic}、民用物资 {civil}，如今一分也交不到王国手里。占着城的人眼下拿走其中 {share}%，占得越久拿得越多，{months} 个月后为 {last}%。"
+msgstr "那里的土地每月出产 {tax} 金、{strategic} 战略物资、{civil} 民用物资，如今一分也到不了王国手里。占领者眼下拿走 {share}%，{months} 个月后为 {last}%。"
 
 msgid "letter.house"
 msgstr "{house}家族"
