@@ -71,7 +71,7 @@ map3d_camera_clear_m,15,"3D MAP camera: the least it stands over the highest gro
 map3d_camera_clear_band_share,0.5,"3D MAP camera: it begins to rise for such hills while still this share of its distance above that height, so that it eases over them"
 map3d_rotate_deg_per_px,0.25,3D MAP: middle-drag turns the view by this many degrees per screen px
 map3d_key_pan_screens_per_s,0.7,3D MAP: WASD / arrow keys pan this many view-heights a second
-map3d_near_m,20.0,3D MAP: the camera's near clip plane
+map3d_near_m,2.0,"3D MAP: the camera's near clip plane: at the closest zoom the camera stands among the men, lower than their heads, and whatever is nearer than this is cut open"
 map3d_far_m,400000.0,3D MAP: the camera's far clip plane — past the sea plane's edge
 map3d_line_step_m,150.0,"3D MAP borders: borders and seams are resampled to a point every this many metres so they drape over the relief (a Terrain3D vertex is 20 m, a pack px 50 m)"
 map_manor_saturation,0.75,MANORS: every house colour's saturation is scaled by this before it washes the ground (ManorPalette.house_color); 1 is the colours as the palette gives them
