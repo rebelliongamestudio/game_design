@@ -189,7 +189,8 @@ static func pace_permille(repo: DataRepository, state: GameState, at: Vector2) -
 
 
 ## A manor's chief good under the active hazards holding its cell, per mille
-## (1000 none): each kind's yield_permille, where `good` is one of its goods.
+## (1000 none): each kind's yield_permille, where `good` is one of its goods, and never less than the
+## manor's working buildings save of it (a granary: BuildingRule.Yield.lean).
 static func yield_permille(repo: DataRepository, state: GameState, cell: int, good: String) -> int:
 	var p := 1000
 	for id: String in at_cell(state, cell):
@@ -197,7 +198,7 @@ static func yield_permille(repo: DataRepository, state: GameState, cell: int, go
 		if good in k.goods:
 			@warning_ignore("integer_division")  # whole per mille
 			p = p * k.yield_permille / 1000
-	return p
+	return p if p == 1000 else maxi(p, ManorBuildings.yields_of(repo, state, cell).lean)
 
 
 ## The realm's toll this month: the lines of each active hazard whose kind takes

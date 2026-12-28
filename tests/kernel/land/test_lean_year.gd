@@ -77,6 +77,42 @@ func test_the_lean_year_takes_the_yield_of_food_land_and_gives_it_back() -> void
 	assert_eq(Hazards.yield_permille(repo, s, field, "grain"), 1000, "the harvest ends it")
 
 
+## A granary keeps half of a common harvest, on whosever land it stands, and changes no common year.
+func test_a_granary_saves_half_the_harvest_of_its_manor() -> void:
+	var s := __before_it()
+	s.tick = 1
+	var kept := repo.manor_buildings["granary"].yields.lean
+	assert_gt(kept, Hazards.kind_of(repo, "Dearth").yield_permille)
+	var crowns := ManorBuildings.grain_manors(repo, s)[0] as int
+	var others := -1
+	for cell: int in MapManors.manors_of_house(repo, s, HouseContract.houses(repo, s)[0], repo.resolve_realm("player_realm")):
+		if _good_of(s, cell) == "grain":
+			others = cell
+	var full := {}
+	for cell: int in [crowns, others]:
+		assert_ne(cell, -1)
+		ManorBuildings.build(repo, s, cell, "granary", "test")
+		full[cell] = __harvest(s, cell)
+	EventEffects.apply("hazard:Dearth", s, repo)
+	for cell: int in [crowns, others]:
+		assert_almost_eq(float(__harvest(s, cell)), full[cell] * kept / 1000.0, 1.0, "manor %d" % cell)
+		s.manor_buildings.erase(str(cell))
+		assert_eq(Hazards.yield_permille(repo, s, cell, "grain"), Hazards.kind_of(repo, "Dearth").yield_permille, "without it, as before")
+	assert_eq(Hazards.yield_permille(repo, s, crowns, "wood"), 1000, "what no hazard cuts is not raised")
+
+
+## The realm's month sees a granary finished in the lean year in the same tick.
+func test_a_granary_finished_in_the_lean_year_counts_at_once() -> void:
+	var s := SuiteData.campaign(repo, 44)
+	var before := RealmEconomy.purses(repo, s).lord.civil
+	ManorBuildings.build(repo, s, ManorBuildings.grain_manors(repo, s)[0], "granary", "test")
+	assert_gt(RealmEconomy.purses(repo, s).lord.civil, before + 40)
+
+
+func __harvest(s: GameState, cell: int) -> int:
+	return ManorEconomy.focus_units(repo, s, cell, MapManors.people_of(repo, s, cell), s.tick)["units"]
+
+
 func test_while_it_lasts_the_realm_pays_its_toll_each_month_with_its_reason() -> void:
 	var s := __before_it()
 	var engine := TickEngine.new(repo)

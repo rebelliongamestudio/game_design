@@ -129,7 +129,7 @@ func test_the_first_advice_says_what_it_brings() -> void:
 	for sug: Dictionary in generator._candidates_for(concern, session.kernel.state):
 		said[sug["pitch_key"]] = Words.text(session.kernel.data, session.kernel.state, sug["tradeoff"])
 	assert_string_contains(said["build_granary"], "it would take 25 days")
-	assert_string_contains(said["build_granary"], "the land there yields 5% more, and 3 civil goods a month come to your own stores")
+	assert_string_contains(said["build_granary"], "the land there yields 5% more, and at least 50% of a common harvest in a lean year")
 	assert_string_contains(said["build_granary"], "the crown's stores gain 500 more")
 	assert_string_contains(said["buy_grain"], "short of the 12,000 we need")
 
