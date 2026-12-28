@@ -4,7 +4,7 @@ infantry,cuirass,Breastplate,riveted plate over a padded coat
 infantry,arms,Arm harness,"vambraces, couters and gauntlets"
 infantry,legs,Leg harness,cuisses and knee plates over leather
 infantry,shield,Heater shield,"painted wood, green with a white pale"
-infantry,spear,Spear,"ash shaft, steel head; 2.6 m"
+infantry,sword,Short sword,"a plain short blade"
 archers,helmet,Sallet,"an open sallet, the face left bare to sight along a shaft"
 archers,cuirass,Jack,"a quilted jack with a steel plate at the breast"
 archers,shield,Buckler,"a small painted target slung at the back"
@@ -26,3 +26,8 @@ militia,helmet,Kettle hat,"a broad-brimmed iron hat over a linen coif"
 militia,tunic,Tunic,"belted wool to the knee, dyed in the realm's colour; trousers and leg wraps under it"
 militia,shield,Round shield,"planked wood with an iron boss"
 militia,sword,Short sword,"a plain short blade"
+spearman,helmet,Kettle hat,a broad-brimmed iron hat
+spearman,cuirass,Breastplate,"steel front and back plates over a wool coat"
+spearman,mail,Mail,"iron rings on the sleeves and under the skirt"
+spearman,spear,Long spear,"ash shaft, leaf-shaped head; 2.5 m"
+spearman,shield,Pavise,"a tall shield of planks, painted in the realm's colour; 1.2 m"

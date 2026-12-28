@@ -18,7 +18,7 @@ func _parts_scene() -> PackedScene:
 	var root := Node3D.new()
 	root.name = "Parts"
 	var spots := {"helmet": Vector3(0, 1.7, 0), "cuirass": Vector3(0, 1.2, 0),
-		"shield": Vector3(-0.5, 1.1, 0), "spear": Vector3(0.5, 1.2, 0)}
+		"shield": Vector3(-0.5, 1.1, 0), "sword": Vector3(0.5, 1.2, 0)}
 	for n: String in spots:
 		var m := MeshInstance3D.new()
 		m.name = n
@@ -46,7 +46,7 @@ func test_parts_fly_straight_out_from_the_centre() -> void:
 	assert_almost_eq((offs["core"] as Vector3).y, 0.5, 0.0001, "a part at the centre goes up")
 
 
-func test_archers_do_not_borrow_the_spearmans_parts() -> void:
+func test_archers_do_not_borrow_the_infantrys_parts() -> void:
 	assert_ne(WarExplode.parts_path("archers"), WarExplode.parts_path("infantry"), "Ruling 23")
 	assert_false(ResourceLoader.exists(WarExplode.parts_path("archers")), "no take-apart until they have their own model")
 	assert_eq(WarExplode.parts_path("infantry"), "res://assets/3D/units/infantry/infantry_parts.glb")
@@ -110,7 +110,7 @@ func test_each_kit_row_that_names_a_part_gets_its_label() -> void:
 	for row: KitPiece in WarFolio.kit_of(session.kernel.data, "infantry"):
 		var present := _part(row.part) != null
 		assert_eq(texts.has(row.label), present, "%s labelled iff its part exists" % row.part)
-	assert_eq(texts.size(), 4, "helmet, cuirass, shield and spear of the stand-in")
+	assert_eq(texts.size(), 4, "helmet, cuirass, shield and sword of the stand-in")
 
 
 func test_a_parts_name_and_note_read_in_the_current_language() -> void:

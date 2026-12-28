@@ -77,7 +77,7 @@ func test_an_entry_and_what_it_points_at() -> void:
 	await __click(r, books.row("infantry"))
 	assert_eq(books.open_entry(), "infantry")
 	assert_eq((books.get_node("%Title") as Label).text, "Infantry")
-	assert_string_contains((books.get_node("%Lines") as Label).text, "Against cavalry: attack +20%, defence +30%\n")
+	assert_string_contains((books.get_node("%Lines") as Label).text, "Against cavalry: defence +10%\n")
 	assert_true((books.get_node("%Picture") as TextureRect).visible, "it wears the arm's painting")
 	assert_false((books.get_node("%History") as Control).visible)
 	await __click(r, books.get_node("%Links").get_child(0))

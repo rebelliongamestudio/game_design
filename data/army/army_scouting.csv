@@ -7,3 +7,4 @@ fleet,0,0,"a fleet never scouts"
 axemen,15,120,"the axemen are infantry-sized foot, so the infantry's value"
 heavy_infantry,12,120,a slow column sees less far ahead
 militia,15,120,the infantry's value
+spearman,15,120,the infantry's value
