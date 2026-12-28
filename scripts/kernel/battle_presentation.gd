@@ -173,6 +173,9 @@ static func decision(repo: DataRepository, state: GameState, pending: Dictionary
 		out = __event_view(repo, state, String(pending.get("token", "")))
 	elif kind == SiegeTerms.KIND:
 		out = __terms_view(repo, state, state.sieges.get(String(pending.get("siege", ""))))
+	elif kind == SiegeMine.KIND:
+		out = __story_view(repo, SiegeMine.EVENT)
+		(out as DecisionView.Event).options = SiegeMine.options(repo, state, String(pending["siege"]))
 	elif kind == BattleParley.KIND:
 		out = __parley_view(repo, state, pending)
 	elif kind == BattleTacticChoice.KIND:
@@ -204,15 +207,20 @@ static func __encounter_view(repo: DataRepository, state: GameState, battle_id: 
 
 
 static func __event_view(repo: DataRepository, state: GameState, token: String) -> DecisionView.Event:
-	var out := DecisionView.Event.new()
 	var record: BattleEvent = state.battle_events.get(token)
-	var id := record.event_id if record != null else ""
+	var out := __story_view(repo, record.event_id if record != null else "")
+	if record != null:
+		out.options = BattleEvents.choices_for(repo, state, record)
+	return out
+
+
+## Event `id` as the story tells it, with no answers yet.
+static func __story_view(repo: DataRepository, id: String) -> DecisionView.Event:
+	var out := DecisionView.Event.new()
 	out.event_id = id
 	out.title = StorySource.title_of(repo, id, Msg.make("battle.title.decision"))   # a data title, or a message
 	out.scene = StorySource.scene_of(repo, id)
 	out.art_key = repo.battle_events[id].art_key if repo.battle_events.has(id) else ""
-	if record != null:
-		out.options = BattleEvents.choices_for(repo, state, record)
 	return out
 
 

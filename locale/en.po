@@ -254,6 +254,9 @@ msgstr "No one is left to guard the prisoners, and they go home: {regiment}"
 msgid "army.personnel.rebelled"
 msgstr "The commander rose against the crown"
 
+msgid "army.personnel.siege_mine"
+msgstr "buried when the mine before {town} fell in"
+
 msgid "army.personnel.siege_terms"
 msgstr "{town} opened its gates on terms"
 
@@ -6235,17 +6238,8 @@ msgstr "Dig on and take the risk"
 msgid "data.battle_choice.ev_36.continue.reason"
 msgstr "The commander knows the tunnel may fall, and digs on."
 
-msgid "data.battle_choice.ev_36.report.effects_text"
-msgstr "The moment has passed: nothing is spent and no one moves."
-
-msgid "data.battle_choice.ev_36.report.label"
-msgstr "Let it pass"
-
-msgid "data.battle_choice.ev_36.report.reason"
-msgstr "That regiment is no longer there, and the matter is closed."
-
 msgid "data.battle_choice.ev_36.reroute.effects_text"
-msgstr "Dig another way; lose 20 progress on the works."
+msgstr "Dig another way; a fifth of the work is lost."
 
 msgid "data.battle_choice.ev_36.reroute.label"
 msgstr "Change the tunnel route"
@@ -6254,7 +6248,7 @@ msgid "data.battle_choice.ev_36.reroute.reason"
 msgstr "The crew digs another way and gives up the unsafe tunnel."
 
 msgid "data.battle_choice.ev_36.shore.effects_text"
-msgstr "Pay 7 gold and 20 timber; stop work for shoring."
+msgstr "Pay 7 gold and 20 gold's worth of timber; nobody digs for two days."
 
 msgid "data.battle_choice.ev_36.shore.label"
 msgstr "Stop and shore the tunnel"
@@ -6263,7 +6257,7 @@ msgid "data.battle_choice.ev_36.shore.reason"
 msgstr "The dangerous tunnel work stops for shoring."
 
 msgid "data.battle_choice.ev_36.stop.effects_text"
-msgstr "Stop the tunnel; the crew and the gold are safe."
+msgstr "Give the tunnel up; the men are safe and all the work is lost."
 
 msgid "data.battle_choice.ev_36.stop.label"
 msgstr "Stop the dangerous work"
@@ -20932,6 +20926,24 @@ msgstr "The siege of {town} is lifted: {raider_realm}'s host has drawn off."
 msgid "letter.battle.siege_lifted_rebels"
 msgstr "The siege of {town} is lifted: the rebels have drawn off."
 
+msgid "letter.battle.siege_mine_fell"
+msgstr "{raider_realm}'s mine under the walls of {town} has fallen in on the men who dug it."
+
+msgid "letter.battle.siege_mine_fell_rebels"
+msgstr "The rebels' mine under the walls of {town} has fallen in on the men who dug it."
+
+msgid "letter.battle.siege_mined"
+msgstr "{raider_realm}'s mine has brought down the walls of {town}. The host can storm through the breach on any day."
+
+msgid "letter.battle.siege_mined_rebels"
+msgstr "The rebels' mine has brought down the walls of {town}. They can storm through the breach on any day."
+
+msgid "letter.battle.siege_mining"
+msgstr "{raider_realm}'s host has begun to dig a mine under the walls of {town}. The garrison cannot stop it from inside. A relief must drive the host off, or the garrison must march out and beat it."
+
+msgid "letter.battle.siege_mining_rebels"
+msgstr "The rebels have begun to dig a mine under the walls of {town}. The garrison cannot stop it from inside. A relief must drive them off, or the garrison must march out and beat them."
+
 msgid "letter.battle.siege_repulsed"
 msgstr "The storm of {town} is thrown back, and {raider_realm}'s host returns to its camps."
 
@@ -21368,6 +21380,12 @@ msgstr "No battle"
 msgid "letter.label.not_reached"
 msgstr "Not reached"
 
+msgid "letter.label.now"
+msgstr "Today"
+
+msgid "letter.label.now_of"
+msgstr "{who}, today"
+
 #. the date and the kind of a piece of news added to a letter later
 msgid "letter.label.on_date"
 msgstr "{date} · {label}"
@@ -21612,8 +21630,77 @@ msgstr "Nothing here needs you this month, my lord. Every regiment is fed, and n
 msgid "letter.marshal.where"
 msgstr "{town} · {times}× · {km} km"
 
+msgid "letter.now.and_then"
+msgstr "{first} {then}"
+
+msgid "letter.now.call_back"
+msgstr "Called back to {town}, they would eat from that town's stores."
+
+msgid "letter.now.camp_empty"
+msgstr "{town}, where they are camped, has no stores left."
+
+msgid "letter.now.camp_feeds"
+msgstr "{town}, where they are camped, feeds them."
+
+msgid "letter.now.cut"
+msgstr "The road from {town} is cut near {place} by {who}. {help}"
+
+msgid "letter.now.deserted"
+msgstr "Deserted so far: {men}."
+
+msgid "letter.now.fed"
+msgstr "The wagons from {town} bring their whole ration."
+
+msgid "letter.now.front"
+msgstr "{town} lies ahead of them, toward the enemy, and sends no wagons back."
+
+msgid "letter.now.gone"
+msgstr "This regiment is no more."
+
+msgid "letter.now.leaving"
+msgstr "More will go: {why}."
+
+msgid "letter.now.leaving_hunger"
+msgstr "they have nothing to eat"
+
+msgid "letter.now.leaving_morale"
+msgstr "their morale is down to {morale}"
+
+msgid "letter.now.leaving_training"
+msgstr "they are hardly trained"
+
+msgid "letter.now.leaving_unpaid"
+msgstr "they have had no full pay for {months_as_months}"
+
+msgid "letter.now.light_load"
+msgstr "{town} sends only {percent}% of what they eat."
+
+msgid "letter.now.men"
+msgstr "{men} men, with food for {days_as_days}."
+
+msgid "letter.now.men_no_food"
+msgstr "{men} men, and no food left."
+
+msgid "letter.now.no_town"
+msgstr "No town supplies them."
+
+msgid "letter.now.ordered"
+msgstr "The order to supply them from {town} is still on its way."
+
+msgid "letter.now.riding"
+msgstr "The first wagons from {town} are on the road."
+
+msgid "letter.now.stay"
+msgstr "No more are leaving."
+
+msgid "letter.now.town_low"
+msgstr "The stores of {town}, which feeds them, are running out."
+
 msgid "letter.order.attack"
 msgstr "Attack {foe}"
+
+msgid "letter.order.call_back"
+msgstr "Call {regiment} back to {town}"
 
 msgid "letter.order.carry"
 msgstr "Carry {days_as_days}"
@@ -21641,6 +21728,12 @@ msgstr "FORGIVE HOUSE {house}"
 
 msgid "letter.order.dues_press"
 msgstr "PRESS HOUSE {house}"
+
+msgid "letter.order.hang_deserters"
+msgstr "Decree: hang deserters"
+
+msgid "letter.order.hang_deserters_hint"
+msgstr "The desertion law of the whole realm, sent by courier: {gold} gold in all. Fewer men run; the people, the crown's name and the men's morale pay for it every month."
 
 msgid "letter.order.house_home"
 msgstr "SEND HOUSE {house}'S MEN HOME"
@@ -21811,6 +21904,15 @@ msgstr "We have left {town} as you ordered."
 
 msgid "letter.siege.lost_again"
 msgstr "None of our men hold {town} any more, and its manors have gone back to their houses."
+
+msgid "letter.siege.mine_days"
+msgstr "The mine is {percent} per cent dug and will be under the walls in {days_as_days}."
+
+msgid "letter.siege.mine_part"
+msgstr "The mine is {percent} per cent dug."
+
+msgid "letter.siege.mined"
+msgstr "Our mine has brought down the walls of {town}. There is a breach that men can go through."
 
 msgid "letter.siege.odds"
 msgstr "If we stormed now we would be about {ours} against {theirs}, their walls counted."
@@ -23533,6 +23635,9 @@ msgstr "{character} is not at your court, where the Spymaster's people could get
 
 msgid "order.refused.inquiry_under_way"
 msgstr "The Spymaster is still looking into {character}, and takes one person at a time"
+
+msgid "order.refused.is_fed"
+msgstr "{regiment} has a town that feeds it, or an order for one on its way."
 
 msgid "order.refused.king_coord_not_whole"
 msgstr "{field} must be a whole metre coordinate"
@@ -25283,6 +25388,12 @@ msgstr "ready in {days_as_days}"
 msgid "siege.buys.ladders_ready"
 msgstr "ready"
 
+msgid "siege.buys.mine"
+msgstr "done in {days_as_days}, {gold} gold a day; room for {most}"
+
+msgid "siege.buys.mine_done"
+msgstr "the walls are down"
+
 msgid "siege.buys.no_guns"
 msgstr "no guns or engines here"
 
@@ -25322,11 +25433,32 @@ msgstr "the storm of {town} is thrown back and its ladders are lost"
 msgid "siege.history.ladders_ready"
 msgstr "the ladders for the walls of {town} are ready"
 
+msgid "siege.history.mined"
+msgstr "the mine brings down the walls of {town}"
+
+msgid "siege.history.tunnel_collapsed"
+msgstr "The timbers in the mine before {town} began to give. We dug on, and it fell in: {dead} men are dead and all the work is lost."
+
+msgid "siege.history.tunnel_held"
+msgstr "The timbers in the mine before {town} began to give. We dug on, and the roof held."
+
+msgid "siege.history.tunnel_rerouted"
+msgstr "The timbers in the mine before {town} began to give. We dig another way, and a part of the work is lost."
+
+msgid "siege.history.tunnel_shored"
+msgstr "The timbers in the mine before {town} began to give. We shore them, and nobody digs for {days_as_days}."
+
+msgid "siege.history.tunnel_stopped"
+msgstr "The timbers in the mine before {town} began to give. We have given the mine up, and its men are at the blockade."
+
 msgid "siege.host"
 msgstr "{raider_realm}'s {role} host"
 
 msgid "siege.host_rebels"
 msgstr "the rebels' host"
+
+msgid "siege.mine.no_timber"
+msgstr "The crown's stores hold too little timber."
 
 msgid "siege.page.engines_harmless"
 msgstr "Siege engines do a citadel no harm: only guns break one. Without guns it falls to ladders or to hunger."
@@ -29273,6 +29405,12 @@ msgstr "House {house}'s money for the men it did not send"
 
 msgid "world.reason.siege_engine"
 msgstr "siege engine before {town}"
+
+msgid "world.reason.siege_mine"
+msgstr "the mine before {town}"
+
+msgid "world.reason.siege_shoring"
+msgstr "timber and pay to shore the mine before {town}"
 
 msgid "world.reason.siege_terms"
 msgstr "paid to {town} for its gates"

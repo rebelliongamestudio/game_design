@@ -224,9 +224,11 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		reword()
 
-## The Kind menu's entries by their terms' labels, and the open view, in the current
-## language (again on a language change).
+## The Kind menu's entries by their terms' labels, the names that lead to THE BOOKS, and the
+## open view, in the current language (again on a language change).
 func reword() -> void:
+	BookTerm.mark(%Title, session, "window:prisoners")
+	BookTerm.mark(%MoneyLabel, session, "window:ransom")
 	for i: int in KINDS.size():
 		%Kind.set_item_text(i, _kind_label(String(KINDS[i])))
 	if visible and _view != null:

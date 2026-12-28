@@ -193,3 +193,51 @@ func test_a_cards_names_open_their_entries() -> void:
 	await wait_process_frames(2)
 	await __click(r, (card.find_child("Row_manor_focus", true, false) as Control).get_child(1))
 	assert_eq(r.books_screen().open_entry(), "chief_good")
+
+
+## The folio's label that reads `text`, on the docked page or the held-up book.
+func __folio_label(folio: WarFolioPanel, under: String, text: String) -> Label:
+	for l: Label in folio.get_node(under).find_children("*", "Label", true, false):
+		if l.text == text:
+			return l
+	return null
+
+
+func test_the_folios_names_open_their_entries_over_the_war_room() -> void:
+	var r := await __court()
+	var books := r.books_screen()
+	await __click(r, r.bottom_bar().button("WAR ROOM"))
+	var folio: WarFolioPanel = r.war_room_screen().get_node("%Folio")
+	r.war_room_screen().view().select(String(WarRoom.pieces(session.kernel.data, session.kernel.state)[0]["code"]))
+	await wait_process_frames(3)
+	await __click(r, __folio_label(folio, "%DockRows", "Morale"))
+	assert_eq(books.open_entry(), "breaking")
+	assert_true(books.visible)
+	assert_false(folio.is_full(), "the click on the name is not one on the page")
+	await __key(r, KEY_ESCAPE)
+	assert_false(books.visible)
+	assert_true(folio.visible, "Esc closed the book alone")
+	assert_eq(BookTerm.entry_of(__folio_label(folio, "%DockRows", "Order")), "", "a name with no entry")
+	folio.set_full(true)
+	await wait_process_frames(3)
+	await __click(r, __folio_label(folio, "%Right", "ARMS AND ARMOUR"))
+	assert_eq(books.open_entry(), "armour")
+	await __key(r, KEY_ESCAPE)
+	assert_true(folio.is_full())
+	var arm: Dictionary = WarFolio.arms_of(session.kernel.data, session.kernel.state, folio.code())[0]
+	var named := __folio_label(folio, "%Right", Words.icon_label(session.kernel.data, String(arm["arm"])))
+	assert_eq(BookTerm.entry_of(named), String(arm["arm"]))
+
+
+func test_the_prisoner_windows_names_open_their_entry_over_it() -> void:
+	var r := await __court()
+	r.battles.open_prisoners()
+	await wait_process_frames(2)
+	var window := r.battles.prisoner_panel
+	for name: String in ["%Title", "%MoneyLabel"]:
+		await __click(r, window.get_node(name))
+		assert_eq(r.books_screen().open_entry(), "ransom", name)
+		assert_true(r.books_screen().visible)
+		await __key(r, KEY_ESCAPE)
+		assert_false(r.books_screen().visible)
+		assert_true(window.visible, "Esc closed the book alone")

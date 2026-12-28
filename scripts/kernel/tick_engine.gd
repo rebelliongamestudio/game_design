@@ -88,9 +88,10 @@ func resolve_decision(state: GameState, token: String, choice: String) -> Decisi
 		talked.status = answered.status
 		talked.kind = answered.kind
 		return talked   # with the envoys' talk: the battle it may have ended is no longer there to ask
-	if asked == "battle_event" or asked == BattleTacticChoice.KIND or asked == SiegeTerms.KIND:
+	if asked == "battle_event" or asked == BattleTacticChoice.KIND or asked in [SiegeTerms.KIND, SiegeMine.KIND]:
 		var result: DecisionReply = BattleEvents.choose(data, state, token, choice) if asked == "battle_event" \
 			else SiegeTerms.choose(data, state, pending, choice) if asked == SiegeTerms.KIND \
+			else SiegeMine.choose(data, state, pending, choice) if asked == SiegeMine.KIND \
 			else BattleTacticChoice.choose(data, state, token, choice)
 		if not result.is_ok():
 			return result
@@ -296,8 +297,11 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 		"FIXED_TACTICAL_SUBSTEPS":
 			return _resolve_battles(state, in_parts)
 		"SIEGES":
-			# the king in a town that is offered terms is asked first; once he has answered, the phase begins again
+			# the king in a town that is offered terms, or whose mine gives way, is asked first; once he has
+			# answered, the phase begins again
 			var asked := SiegeTerms.question(data, state)
+			if asked.is_empty():
+				asked = SiegeMine.question(data, state)
 			if not asked.is_empty():
 				DayResolution.edit_of(state).pending_decision = asked
 				return Progress.new(Progress.BLOCKED, asked)
