@@ -1,5 +1,7 @@
 # The cavalry re-rigged and re-animated (the king's method)
 
+**Superseded: the game's cavalry is built by `../cavalry_arp/`.** The code stays because `../courier_rig/` imports it. What follows describes this folder's own build.
+
 2026-10-06: 请使用 royal_rig_work 类似的方法，重新设计 cavalry 骑兵的动作 — on the **existing game
 mesh** (the 19k-tri knight with the hand-built lance and back shield, `cavalry_tripo_work.blend`), the
 **five lance clips**. Run in the open Blender through the MCP; the royal rig's helpers are exec'd

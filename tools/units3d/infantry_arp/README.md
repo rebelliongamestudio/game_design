@@ -1,6 +1,6 @@
 # Infantry: ARP short-sword + round-shield soldier (installed 2026-11-16)
 
-THE game infantry (and the artillery's stand-in): `assets/3D/units/infantry/infantry.glb`, drawn by
+The game's infantry: `assets/3D/units/infantry/infantry.glb`, drawn by
 `scenes/models/units/infantry.tscn`. It replaced the ARP knight (`tools/units3d/soldier_arp/`, spec
 2026-10-19-infantry-arp-knight-design (in git history)). Spec of this one:
 2026-11-16-infantry-arp-shortsword-design (in git history).

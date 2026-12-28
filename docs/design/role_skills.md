@@ -4,10 +4,11 @@ The skills vocabulary referenced by [role_player.md](role_player.md). Two
 layers, both canonical in CSV:
 
 1. **Numeric skills** — five 0–20 stats on every role (`data/council/roles.csv`,
-   `data/council/founding_council.csv`), meant for kernel formulas
-   ([COUNCIL_SYSTEM.md](COUNCIL_SYSTEM.md)). As built, only the
-   Chancellor's `sk_admin` enters a formula (admin capacity, `admin_base` +
-   `sk_admin` × `council_seats.csv` `capacity_bonus_per_skill`); all five
+   `data/council/founding_council.csv`). The kernel's rules read three:
+   the Chancellor's `sk_admin` (admin capacity), `sk_martial` (who commands, a
+   duel, a commander's tactics and pace) and `sk_intrigue` (the Spymaster's
+   inquiry, a plot found out); the last two are also
+   the weight a person brings to a faction. All five
    reach the persona prompt ("admin 12/20") and the person card's row of
    skill badges. The other uses in the table below are design intent.
 2. **Skill traits** — `ability`/`background` rows in
@@ -49,11 +50,11 @@ layers, both canonical in CSV:
 - **Shrewd Trader** — prices everything, including favors and apologies.
 - **Learned** — cites chronicles and treatises; corrects small factual errors
   even at bad moments.
-- **Master Duelist** *(new)* — carries the calm of someone who has never lost
+- **Master Duelist** — carries the calm of someone who has never lost
   a fight; lets steel finish sentences others start.
-- **Beloved of the Crowds** *(new)* — performs for an audience even in private
+- **Beloved of the Crowds** — performs for an audience even in private
   counsel; measures every choice by how the square will sing it.
-- **Firebrand Preacher** *(new)* — speaks in sermon cadence, scripture and
+- **Firebrand Preacher** — speaks in sermon cadence, scripture and
   fire; addresses kings exactly as he addresses beggars.
 
 ### Backgrounds
@@ -70,6 +71,6 @@ layers, both canonical in CSV:
 - **War Veteran** — old campaigns surface in every metaphor; hates wasting
   soldiers more than losing arguments.
 - **Royal Blood** — never forgets the succession order, and neither should you.
-- **Crowned Head** *(new)* — a sovereign in their own right; negotiates as an
+- **Crowned Head** — a sovereign in their own right; negotiates as an
   equal, concedes nothing without exchange, and cannot be commanded, recruited,
   or purged — only outmaneuvered.

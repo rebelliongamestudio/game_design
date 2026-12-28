@@ -20,7 +20,7 @@ the LLM persona prompts are written from. Skills vocabulary:
   the royal family (`GameState.apply_player_setup`); every role of the old
   family name follows, and `player_setup.house_was` keeps the old name so the
   crown's manors and arms still resolve. "Aldric Valorin" is the default.
-- **Lord of one province** (2026-09-13): besides the realm, the king
+- **Lord of one province**: besides the realm, the king
   personally controls the capital's province, with its own purse — see
   `MANOR_SYSTEM.md`.
 - **House:** Valorin, the royal line of {player_realm}. Your first wife, of House
@@ -35,14 +35,14 @@ Stored in the CSVs, per role:
 | Group | Metrics |
 |---|---|
 | Personality axes, 0–100 (drive kernel formulas) | ambition, loyalty, integrity, boldness, piety, compassion, vanity, temper, pragmatism |
-| Role-level metrics, 0–100 (stakes; kernel-visible, wired post-MVP) | health, wealth, prestige, influence |
-| Personal data | age (story-canonical where given: the king 40, Nora 19, Malvern 71) |
+| Role-level metrics, 0–100 | health (nought is death; it weighs in a duel), wealth, prestige, influence |
+| Personal data | age (story-canonical where given: the king 40, Nora 19, Malvern 71, Aymer 18) |
 
 Skills are a separate 0–20 scale (`sk_admin`, `sk_martial`, `sk_intrigue`,
 `sk_diplomacy`, `sk_steward`) — see [role_skills.md](role_skills.md).
 Trait rows in `character_traits.csv` shift both at build time.
 
-## The roster (21 roles)
+## The roster
 
 ### The royal family (category: player/family/relative)
 
@@ -53,6 +53,7 @@ Trait rows in `character_traits.csv` shift both at build time.
 | `char_princess` | Princess Nora O-kala | 19 | Your daughter by your late first wife — a fierce, formidable general serving with the army; your relationship is strained | Born Soldier, Bold, Master Duelist, Wrathful |
 | `char_duke_tomas` | Duke Tomas Valorin | 44 | Your half-brother. Openly covets the throne — an open secret. Close to the great nobles; controls the kingdom's technology development | Royal Blood, Ruthlessly Ambitious, Learned, Silver Tongued |
 | `char_lady_ysolde` | Lady Ysolde Valorin | 27 | Cousin; the court's social sun | Vain, Beloved of the Crowds, Trusting |
+| `char_aymer` | Lord Aymer Valorin | 18 | Duke Tomas's son, your nephew; comes to court in Act III (C0-33) | Royal Blood, Cautious, Patient |
 
 ### Council of ministers (category: council)
 
@@ -112,10 +113,8 @@ same rule as opinion deltas). At campaign start they are copied into the save
 - **LLM feed** — `PromptBuilder.persona_context(id, …)` serializes a role's
   current strongest edges (via `RelationshipGraph.ties_for`, worded) into that
   role's context window, so what the model roleplays always matches live state.
-- **In-game visual** — the bottom bar's RELATIONSHIP toggle opens the live
-  node-edge overlay (`RelationshipGraphScreen`): the king at center, the court ringed
-  around him, kin edges gold, friendships green, feuds red, thickness =
-  strength. It redraws on every state change.
+- **In the game** — the ties page of a person's record, and the LEDGER's Court
+  lens, show the live edges.
 
 ### Starting graph
 
@@ -175,7 +174,8 @@ graph TD
 ```
 
 (Solid = positive/kin, dotted = negative. Numbers are starting sentiments;
-the live values are in the save and on the RELATIONS screen.)
+the main edges only: every edge is a row of `relationships.csv`, and the live
+values are on the LEDGER's Court lens.)
 
 ## Story tensions the graph encodes
 
@@ -241,7 +241,7 @@ wronged character knows and the court will eventually learn.
 ## When the player meets these roles
 
 Time runs by the top bar's clock (a tick is a month of 30 days; play/pause,
-no End Turn — 2026-09-14). Roles interact with the player through two
+no End Turn). Roles interact with the player through two
 loops, both on the talk sheet:
 
 1. **The council:** at the month's end ministers brief, warn, and pitch real
@@ -255,8 +255,7 @@ loops, both on the talk sheet:
    fixed authored prose from `game_story/RANDOM_EVENTS.md`, never model-written; the
    pool casts non-council roles via `opinion:` and `rel:` effect ops — a
    demand from Tomas, a sermon by Cassian, an embassy from Petra, ill news
-   of Malvern's health (designed; the current pool is the 20 starter
-   events).
+   of Malvern's health.
 
 ## LLM context contract
 
@@ -281,6 +280,6 @@ Portraits come from the art library's `K-` chapter (one entry per character
 id, looks and clothing from its `**外貌**` line), mapped by
 `assets/imagegen/cast_art.csv` and installed by `assets/imagegen/install_map_art.py
 cast` into `assets/2D/portraits/cast/<id>.png` (96 px chip, `[C-BUST]`) and
-`assets/2D/portraits/cast/full/<id>.png` (660 px figure, `[C-FULL]`). They keep their
+`assets/2D/portraits/cast/full/<id>.png` (the full figure, `[C-FULL]`). They keep their
 colour. Roles without art render as seat-coloured initial chips. The talk sheet's top edge cuts the full figure
 at the waist.

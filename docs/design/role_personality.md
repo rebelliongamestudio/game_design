@@ -8,10 +8,13 @@ documenting its voice here.
 
 ## The nine axes (0–100)
 
-How to read a role's numbers when writing their dialogue. In the kernel
-today only `pragmatism` enters a formula (it damps opinion drift, see
-[COUNCIL_SYSTEM.md](COUNCIL_SYSTEM.md)); the rest shape the persona prompt,
-and trait rows shift them at build time.
+How to read a role's numbers when writing their dialogue. The kernel's rules
+read them too: `pragmatism` damps opinion drift, `ambition` and `loyalty`
+decide who may found a faction or join the Duke's, a low `integrity` lets a
+governor skim, `boldness` and `temper` make a commander call for a duel,
+`temper` turns a decision into a debate, `boldness`, `piety` and `integrity`
+colour how a minister takes the king's conduct before a battle, and
+`compassion` and `vanity` count in a battle's events. Trait rows shift them at build time.
 
 | Axis | Low (≤30) plays as | High (≥70) plays as |
 |---|---|---|
@@ -29,10 +32,11 @@ and trait rows shift them at build time.
 
 Paired traits are mutually exclusive (CSV `incompatible_with`; declared
 in the data, not checked by the kernel — the founding cast simply respects
-it). Kernel hooks built so far: **Paranoid** / **Trusting** shift how every
-claim is believed (`belief_trait_paranoid` −10 / `belief_trait_trusting`
-+10), and **Vain** takes a larger opinion gain from a reward
-(`reward_opinion_vain_bonus`). The other effects in the CSV's `notes` are
+it). Some traits change a rule by themselves: **Paranoid** / **Trusting** shift how
+every claim is believed (`belief_trait_paranoid` / `belief_trait_trusting`),
+**Vain** takes a larger opinion gain from a reward
+(`reward_opinion_vain_bonus`), and a condition of an event or a branch may ask
+for any of them (`trait_of=`). An effect named only in the CSV's `notes` is
 design intent.
 
 - **Ruthlessly Ambitious / Content** — every conversation is a rung on a

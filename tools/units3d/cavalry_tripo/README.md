@@ -1,4 +1,6 @@
-# The Tripo knight (the game's cavalry piece)
+# The Tripo knight
+
+**Superseded: the game's cavalry is built by `../cavalry_arp/`.** The code stays for the folders that still import it (`../README.md`, "Older pipelines"). What follows describes this folder's own build.
 
 > **Since 2026-10-06 the shipped rig and clips are `tools/units3d/cavalry_rig/`'s** (请使用 royal_rig_work
 > 类似的方法，重新设计 cavalry 骑兵的动作): it takes THIS pipeline's game mesh (`cavalry_tripo_work.blend`'s

@@ -1,6 +1,6 @@
 # The prologue in three acts
 
-The story structure of the MVP's one chapter: what each act tells, the 36-month calendar, the beats, how Act I hands over to the rest, and what the story asks of the systems. Act I as built is `CHAPTER_0.md`; the systems are PRD §6 and `GAME_RULES.md`. **Built: the beats of Act I and their variants (§3.6), Act II's own beats (C0-20 to C0-27; §4), Tomas's faction to its open revolt (§7.3), the two beats that turn it into Act III (C0-30, C0-31), the conspiracy found out (C0-32), the open revolt and the deposition (C0-34, C0-35), the north's letter that points past the chapter (C0-39), the hungry crowd's last scene (C0-38), the chapter's close (C0-40), the two waves of the invasion (§3.5), the war beats W-01 to W-05 (the second wave's two, C0-28 and C0-29, are W-03 and W-04, and twist 1 is W-05), the law thread of those beats (§6c), and how the three arcs end (§1a, §5.2). Everything else here is design**, issue #650.
+The story structure of the MVP's one chapter: what each act tells, the 36-month calendar, the beats, how Act I hands over to the rest, and what the story asks of the systems. Act I as built is `CHAPTER_0.md`; the systems are PRD §6 and `GAME_RULES.md`. **Built, and described here as it plays: the beats of Act I and their variants (§3.6), Act II's own beats (C0-20 to C0-27; §4), Tomas's faction to its open revolt (§7.3), the two beats that turn it into Act III (C0-30, C0-31), the conspiracy found out (C0-32), the open revolt and the deposition (C0-34, C0-35), the north's letter that points past the chapter (C0-39), the hungry crowd's last scene (C0-38), the chapter's close (C0-40), the two waves of the invasion (§3.5), the war beats W-01 to W-05 (the second wave's two, C0-28 and C0-29, are W-03 and W-04, and twist 1 is W-05), the law thread of those beats (§6c), and how the three arcs end (§1a, §5.2).** What is not built is marked where it stands; its pictures are PRD §6's (AR-2, AR-3).
 
 Every number marked *(tune)* is a starting value for `data/`, not a rule.
 
@@ -379,7 +379,7 @@ PRD §6's order stands; this is the content its steps deliver.
 
 ## 9. Testing
 
-`tests/kernel/test_chapter_zero.gd`'s exhaustive walk grows to the three acts and checks:
+What has to hold, and what `tests/kernel/test_chapter_zero.gd`'s walk of the acts is there to check:
 - every beat and every variant is reachable, and no path plays a scene whose stated facts are false for it (each row of §3.6 both ways);
 - every outcome of every arc is reachable, and every path closes the chapter by month 36, or by month 40 where the war with the Duke is still being fought, or ends in the deposition;
 - no game over before month 25, and every deposition is preceded by the petition and the obstruction;
