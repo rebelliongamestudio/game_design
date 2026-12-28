@@ -1,7 +1,7 @@
 class_name ArcMove
 extends StateRecord
-## Once that one of the chapter's stories moved: an answer of the king's, a new stage, or an
-## answer that brought one. A part of ChapterArc, made once and never written.
+## Once that one of the chapter's stories moved: an answer or an order of the king's, a new stage, or
+## an answer that brought one. A part of ChapterArc, made once and never written.
 
 const ALWAYS: Array[String] = ["tick"]
 const SOMETIMES: Array[String] = ["event_id", "choice_id", "stage", "reason"]
@@ -28,6 +28,11 @@ static func to_stage(month: int, to: String, why: Dictionary) -> ArcMove:
 	out.stage = to
 	out.reason = why
 	return out
+
+
+## An order of the king's, told as `said`.
+static func by_order(month: int, said: Dictionary) -> ArcMove:
+	return to_stage(month, "", said)
 
 
 func _always() -> Array[String]:

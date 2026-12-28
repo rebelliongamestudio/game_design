@@ -254,6 +254,35 @@ func test_the_newest_headline_is_seen_at_once() -> void:
 	assert_false("The steward's report of the second month." in ticker.items(), "the oldest falls off")
 
 
+## A refusal that names the king's own purse brings the way to the page where he gives the treasury gold, from
+## whatever lies over the map; the next news takes it away.
+func test_a_refusal_for_gold_leads_to_his_own_purse() -> void:
+	var ticker: NewsTicker = await _strip()
+	var r := _root_of(ticker)
+	session.fixture(func(s: GameState) -> void:
+		s.metrics["treasury"] = -51.0
+		s.metrics["lord_gold"] = 12145.0)
+	assert_false(ticker.give_button().visible)
+	session.publish_news(Purses.too_dear(session.kernel.state, 1.0, Msg.make("order.refused.law_no_gold")))
+	assert_eq(ticker.items()[0], "The chancery cannot pay the couriers. Your own purse holds 12,145 gold")
+	assert_true(ticker.give_button().visible)
+	assert_eq(ticker.give_button().text, "Give your own gold")
+	assert_string_starts_with(ticker.give_button().tooltip_text, ticker.items()[0] + "\n", "the strip is too short for all of it")
+	r.tools.toggle_laws()
+	assert_true(r.laws_screen().visible)
+	ticker.give_button().pressed.emit()
+	await wait_process_frames(2)
+	assert_false(r.laws_screen().visible, "the page is under it")
+	var card := r.reign_screen().detail_panel()
+	assert_true(card.is_visible_in_tree())
+	assert_true(card.actions_box().get_children().any(func(b: Node) -> bool: return b.name.begins_with("TREASURY_GIFT")))
+	assert_false(ticker.give_button().visible, "he is there")
+	session.publish_news(Purses.too_dear(session.kernel.state, 1.0, Msg.make("order.refused.law_no_gold")))
+	assert_true(ticker.give_button().visible)
+	session.publish_news(Msg.model("A minister has a new matter."))
+	assert_false(ticker.give_button().visible)
+
+
 ## A column that stops for another of the crown's, or gives it the road, is no news; one stopped
 ## by a foreign column is.
 func test_our_own_regiments_making_way_are_no_news() -> void:
@@ -302,3 +331,29 @@ func test_a_headline_keeps_the_name_of_a_person_since_gone() -> void:
 	TranslationServer.set_locale("en")
 	assert_string_contains(crawl, "Wat the Stranger")
 	assert_false(crawl.contains("char_stranger"), crawl)
+
+
+## The strip and its log tell of the reign that is played: a game loaded over another, and a new one,
+## begin with neither the old lines nor the old log.
+func test_another_reign_begins_with_an_empty_strip() -> void:
+	var ticker: NewsTicker = await _strip()
+	assert_true(session.run(&"save_campaign", [session.save_path, 1]))
+	for begin: Callable in [func() -> void: await _root_of(ticker).load_saved_reign(),
+			func() -> void: session.run(&"start_campaign", [7])]:
+		session.publish_news(Msg.model("The Raven Company has arrived."))
+		ticker.show_history(true)
+		assert_eq(ticker.history().size(), 1)
+		await begin.call()
+		await wait_process_frames(2)
+		assert_eq(ticker.items(), [])
+		assert_eq(ticker.crawl_label().text, "")
+		assert_true((ticker.get_node("Row/Crawl/Quiet") as Control).visible)
+		assert_eq(ticker.history(), [])
+		var log_lines := ticker.get_node("History/Scroll/Entries").get_children().map(func(l: Label) -> String: return l.text)
+		assert_eq(log_lines, [Words.say(session.kernel.data, session.kernel.state, "ui.ticker.none")], "the open log too")
+	session.publish_news(Msg.model("The first line of the new reign."))
+	assert_eq(ticker.items(), ["The first line of the new reign."])
+
+
+func _root_of(ticker: NewsTicker) -> GameRoot:
+	return ticker.get_parent() as GameRoot

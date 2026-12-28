@@ -99,13 +99,17 @@ static func chief_output(repo: DataRepository, state: GameState, cell: int, peop
 	return {"label": Msg.make("letter.label.good_a_month", {"good": String(chief["good"])}), "units": int(chief["units"])}
 
 
-## The report a spy at `at` files for quality q and bias (per mille). Pure.
+## The report a spy at `at` files for quality q and bias (per mille). Pure. What the whole country knows
+## of a place (its holder, the stance, its wealth in a word: Intel.fact, and the works round its town)
+## is told whatever his quality; only the figures are his estimate.
 static func report(repo: DataRepository, state: GameState, at: Vector2, q: int, bias: int) -> Missive:
 	var credible := q >= int(repo.bal("spy_credible_threshold"))
-	var sees_words := q >= int(repo.bal("spy_text_threshold"))
 	var facts: Array[Missive.Fact] = []
 	var cell := MapEconomy.cell_at(repo, at)
 	var about := MapTarget.point(at)
+	var seat := town_at(repo, cell) if cell >= 0 else ""
+	if seat != "":   # first: a siege is planned on it
+		facts.append(Missive.Said.new("works", _label(repo, "works"), TownWalls.word(TownWalls.works_of(repo, state, seat))))
 	if cell >= 0 and MapManors.is_manor(repo, cell):
 		about = MapTarget.manor(cell, MapManors.code_of(repo, cell)).placed(at)
 		var line := RealmEconomy.line_of(repo, state, cell)
@@ -114,7 +118,7 @@ static func report(repo: DataRepository, state: GameState, at: Vector2, q: int, 
 			facts.append(Missive.Span.new(key, _label(repo, key), int(lh[0]), int(lh[1])))
 			# A town in the cell: its own people too, under their own key
 			# — the town card reads this, never the manor's.
-			var town := town_at(repo, cell) if key == "people" else ""
+			var town := seat if key == "people" else ""
 			if town != "":
 				var tp := estimate(repo, repo.burgs[town].population,
 					q, bias, _round_to(repo, "town_people"))
@@ -134,11 +138,11 @@ static func report(repo: DataRepository, state: GameState, at: Vector2, q: int, 
 			var pl := estimate(repo, HouseContract.purse_of(state, holder), q, bias, _round_to(repo, "purse"))
 			facts.append(Missive.Span.new("purse@" + holder, Msg.make("letter.label.house_purse", {"house": holder}), int(pl[0]), int(pl[1])))
 		facts.append(Missive.Said.new("holder", _label(repo, "holder"),
-			Msg.make("letter.house", {"house": holder}) if sees_words and holder != "" else Intel.unclear()))
+			Msg.make("letter.house", {"house": holder}) if holder != "" else Intel.unclear()))
 		facts.append(Missive.Said.new("stance", _label(repo, "stance"),
-			Intel.stance_word(ForeignCourts.stance_of(repo, state, MapOwnership.owner_of(repo, state, prov))) if sees_words else Intel.unclear()))
+			Intel.stance_word(ForeignCourts.stance_of(repo, state, MapOwnership.owner_of(repo, state, prov)))))
 		facts.append(Missive.Said.new("wealth", _label(repo, "wealth"),
-			Intel.wealth_word(repo, Intel.wealth_tier(repo, state, prov)) if sees_words else Intel.unclear()))
+			Intel.wealth_word(repo, Intel.wealth_tier(repo, state, prov))))
 	var troops := troops_near(repo, state, at)
 	for key in ["troops_own", "troops_foreign"]:
 		var tl := estimate(repo, int(troops[key]), q, bias, _round_to(repo, key))

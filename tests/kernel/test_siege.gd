@@ -227,6 +227,7 @@ func test_a_besieged_garrison_is_fed_only_by_its_town() -> void:
 
 func test_assault_cadence() -> void:
 	var s := SuiteData.campaign(repo, 7)
+	Play.no_terms(repo)
 	Play.storm_rest(repo, 3)
 	var main := _host("main")
 	var g := String(_town_and_garrison(s)[1])
@@ -256,6 +257,7 @@ func test_assault_cadence() -> void:
 
 func test_an_assault_with_no_battle_is_tried_again_and_never_sticks() -> void:
 	var s := SuiteData.campaign(repo, 7)
+	Play.no_terms(repo)
 	Play.storm_rest(repo, 1)
 	var main := _host("main")
 	var g := String(_town_and_garrison(s)[1])
@@ -1225,6 +1227,7 @@ func test_a_siege_on_the_day_loop_wears_down_storms_and_takes_the_town() -> void
 	assert_eq(census.fit, crew_people, "actual host cohorts match equipment times crew")
 	assert_eq(legacy.fit, (legacy.equipment as Dictionary).values().reduce(func(a: int, b: Variant) -> int: return a + int(b), 0))
 	assert_gt(int(legacy.run.fell), 0, "the control is also a weak-garrison victory")
+	Play.no_terms(repo)
 	var before := _personnel_totals(s)
 	var first_line := s.world_log.size()
 	var run := _siege_run(engine, s, 25)

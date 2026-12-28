@@ -61,7 +61,9 @@ extends RefCounted
 ## name with its first letter in upper case, for a sentence that opens with it;
 ## one written with _lower ({kind_lower}) gets it in lower case, for a label
 ## that stands inside a sentence. One written with _as_days or _as_months
-## ({days_as_days}) gets a number as a length of time: "1 day", "4 days".
+## ({days_as_days}) gets a number as a length of time: "1 day", "4 days". One written with _within
+## ({thing_within}) gets it with its first letter small, for a name like "The Masons' School" inside a sentence.
+## {axis_as_quarrel} is what two ministers whom that axis divides disagree about ("ideology.quarrel.<code>").
 ## In English a name that ends in s takes the apostrophe alone: "{realm}'s bows" is "Rebel Lords' bows".
 ## A message with a param `n` reads its key's plural form for n: the key must
 ## have one (msgid_plural in the table), or English shows the key.
@@ -83,6 +85,10 @@ static func text(data: DataRepository, state: GameState, m: Variant) -> String:
 	var filled := args(data, state, params)
 	if template.contains("_as_days}") or template.contains("_as_months}"):
 		__add_spans(params, filled)
+	if template.contains("_within}"):
+		__add_within(filled)
+	if template.contains("{axis_as_quarrel}"):
+		filled["axis_as_quarrel"] = word("ideology.quarrel", str(params.get("axis", "")))
 	if template.contains("_realm}"):   # a realm slot (invariant 5): the map pack's name
 		var slots := data.realm_vars()
 		for slot: String in slots:
@@ -304,6 +310,14 @@ static func __add_spans(params: Dictionary, filled: Dictionary) -> void:
 				continue
 			filled["%s_as_days" % k] = String(TranslationServer.translate_plural("words.days", "words.days", n)).format({"n": n})
 			filled["%s_as_months" % k] = String(TranslationServer.translate_plural("words.months", "words.months", n)).format({"n": n})
+
+
+## Adds each value as it stands within a sentence, its first letter small, under its name with _within
+## ("the Masons' School" of a label "The Masons' School").
+static func __add_within(filled: Dictionary) -> void:
+	for name: String in filled.keys():
+		var shown: String = filled[name]
+		filled[name + "_within"] = shown.left(1).to_lower() + shown.substr(1)
 
 
 ## The placeholder values for `params`: every param by its own name, by its

@@ -9,6 +9,8 @@ extends RefCounted
 
 ## The story that a lost town belongs to: the invasion's.
 const __WAR := "spears"
+## In `figures_of` of arc_texts.csv: the figures of the open revolt.
+const __REVOLT := "revolt"
 ## The orders against a faction (FactionOrders) move each member; the story is moved once.
 const __ORDER := "faction.reason."
 
@@ -96,11 +98,14 @@ static func __said(repo: DataRepository, state: GameState, arc: String, stage: S
 	if first == null:
 		return Msg.ok()
 	return first.said("text", first.text) if first.figures_of == "" \
-		else Msg.make(first.words_key + ".text", __figures(repo, arc, first.figures_of))
+		else Msg.make(first.words_key + ".text", __figures(repo, state, arc, first.figures_of))
 
 
-## The figures an end asks for, each under its metric's name, and `months`, how long it has to last.
-static func __figures(repo: DataRepository, arc: String, outcome: String) -> Dictionary:
+## The figures an end asks for, each under its metric's name, and `months`, how long it has to last; of a war
+## with the faction the story is about (__REVOLT), the `date` until which the realm waits.
+static func __figures(repo: DataRepository, state: GameState, arc: String, outcome: String) -> Dictionary:
+	if outcome == __REVOLT:
+		return {"date": RevoltReport.last_day(repo, state)}
 	for rule in ChapterArcs.rules_of(repo, arc):
 		if rule.outcome != outcome:
 			continue

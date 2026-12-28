@@ -22,7 +22,7 @@ extends Node
 ## tests; a scan keeps every other scripts/ file on `send`
 ## (tests/kernel/test_kernel_access.gd).
 ##
-## The four UI-to-UI notifications below are not the kernel's.
+## The five UI-to-UI notifications below are not the kernel's.
 
 const PROVIDES := &"session"
 
@@ -33,8 +33,13 @@ signal news_published(said: Dictionary)
 signal menu_requested
 ## The TopBar's Crown asks for the realm's card in the facts column.
 signal realm_card_requested
+## The way to the player's own realm's page, where his own gold goes to the treasury (ShellTools.show_own_page): what a
+## refusal that names his purse offers (Purses.own_would_do).
+signal own_page_requested
 ## An army's order menu asks for its regiment's battle view; ShellBattles opens it.
 signal battle_view_requested(regiment: String)
+## A name on a screen asks for its entry in THE BOOKS (BookTerm); ShellTools opens it.
+signal book_requested(entry: String)
 
 ## The running kernel.
 var kernel: Kernel
@@ -58,6 +63,9 @@ var save_path := "user://save.json"
 ## What the ministers have to explain of the king's orders (OrderLessons), oldest first, until a talk
 ## has said it (take_lessons). Not saved.
 var __untold: Array[OrderLessons.Said] = []
+## The advice the king has taken in a talk or at the court (SuggestionGenerator.order_key), each with the
+## day he took it. Not saved.
+var __advice_taken: Dictionary[String, int] = {}
 
 
 ## The answer to a typed order; refused where no answer came, or the month's orders are spent.
@@ -268,6 +276,7 @@ func __event(kind: StringName, payload: Variant) -> void:
 			__voice.reset()
 			__prompts_this_tick = 0
 			__untold.clear()
+			__advice_taken.clear()
 			__forget_debate(-1)
 			if kernel.state != null and String(payload) == "loaded" and kernel.state.resume_speed > 0:
 				# A loaded reign opens stopped; Space resumes at its saved speed.
@@ -284,6 +293,16 @@ func take_lessons(speaks: Callable) -> Array[OrderLessons.Said]:
 			out.append(lesson)
 			__untold.erase(lesson)
 	return out
+
+
+## The king has given the order that `request` advised.
+func note_advice_taken(request: ActionRequest) -> void:
+	__advice_taken[SuggestionGenerator.order_key(request)] = kernel.state.absolute_day()
+
+
+## The advice taken today (SuggestionGenerator.order_key): no minister offers it again before the day is out.
+func advice_taken_today() -> Array[String]:
+	return __advice_taken.keys().filter(func(key: String) -> bool: return __advice_taken[key] == kernel.state.absolute_day())
 
 
 # --- Campaign helpers -----------------------------------------------------------
@@ -344,6 +363,11 @@ func __forget_debate(day: int) -> void:
 func use_client_for_tests(fake: Node) -> void:
 	__voice.use_client(fake)
 
+## Whether anybody can read what the player types: without a key for the model nobody can.
+func has_model() -> bool:
+	return __voice.has_model()
+
+
 ## A typed order: ONE model call (invariant 8). The words heard and the
 ## model's answer go to the kernel as commands (`hear`, `apply_order`).
 ## `speaker_hint`: the character the player faces; `audience`: everyone the
@@ -365,7 +389,7 @@ func submit_free_text(text: String, cb: Callable, speaker_hint: String = "",
 	var event_id := PendingEvent.id_of(kernel.state.pending_event)
 	__voice.voicer().order(text, speaker, kernel.state, kernel.data,
 		func(answer: CourtAnswer) -> void:
-			if answer.error != "":
+			if not Msg.is_ok(answer.error):
 				cb.call(OrderReply.none(answer.error))
 				return
 			var result := OrderReply.new()

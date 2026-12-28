@@ -365,12 +365,13 @@ class March:
 		"moved_day", "arrival_told", "travel_task_id", "run_supply_rem", "gone_round"]
 	var route_m: Array = []
 	var waypoints_m: Array = []
-	## The march ordered while its camp packs, or null.
+	## The march that waits while its camp packs or a battle holds it (BattleMarch), or null.
 	var departure: Departure = null
 	var halted_by := ""
 	var road_blocked_by := ""
 	var wait_on := ""
 	var halt_day := -1
+	## Where it was bound when it halted before a unit, or, with no `halted_by`, on the march it gave up (BattleMarch).
 	var halt_aim_m: Array = []
 	var waited := 0
 	var waited_day := -1

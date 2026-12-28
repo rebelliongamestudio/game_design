@@ -222,6 +222,7 @@ func test_a_defaulted_tariff_loan_may_be_cleared_early() -> void:
 	var left := loan.left
 	var req := ActionRequest.make("LOAN_REPAY", {"loan": loan.id})
 	s.metrics["treasury"] = float(left - 1)
+	s.metrics["lord_gold"] = 0.0
 	assert_eq(String(sys.validate(req, s)["key"]), "order.refused.loan_short")
 	s.metrics["treasury"] = float(left + 1000)
 	assert_true(Msg.is_ok(sys.validate(req, s)))

@@ -32,9 +32,9 @@ static func seen(state: GameState, card: String) -> bool:
 	return SEEN + card in state.event_state.flags
 
 
-## The player went on from the card. False for a card the table lacks, and for one seen before.
+## The player went on from the card. False for a card the table lacks, for one seen before, and for the end.
 static func mark_seen(repo: DataRepository, state: GameState, card: String) -> bool:
-	if seen(state, card) or not repo.chapter_cards.any(func(known: TitleCard) -> bool: return known.card_id == card):
+	if seen(state, card) or not repo.chapter_cards.any(func(known: TitleCard) -> bool: return known.card_id == card and not known.ends):
 		return false
 	EventState.edit_of(state).raise_flag(SEEN + card)
 	return true

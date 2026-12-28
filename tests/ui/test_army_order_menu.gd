@@ -478,6 +478,36 @@ func test_aim_for_then_ground_then_commit_runs_the_march() -> void:
 	assert_false(CourierSystem.pending_for(session.kernel.state, code) == null, "a courier rides with the order")
 
 
+## A march drawn to an enemy town on the map can be a siege, as an arrow in the WAR ROOM can: the button
+## names its gold and orders the siege at once.
+func test_a_march_to_an_enemy_town_may_besiege_it() -> void:
+	var data := session.kernel.data
+	var code := _marcher()
+	var raider := data.resolve_realm("raider_realm")
+	var towns := data.burgs.keys().filter(func(t: String) -> bool: return MapOwnership.town_holder(data, session.kernel.state, t) == raider)
+	towns.sort()
+	var town: String = towns[0]
+	session.fixture(func(s: GameState) -> void:
+		s.metrics["treasury"] = 5000.0
+		var facts: Array[Missive.Fact] = [Missive.Span.new("town_people", Msg.make("letter.label.siege"), 5000, 9000)]
+		MissiveLog.add(data, s, Missive.new("spy", "credible", s.absolute_day(),
+			MapTargets.on_map(data, MapTarget.manor(int(MapEconomy.burg_cells(data)[town]))), Msg.make("letter.title.king_report"), facts)))
+	assert_eq(_menu.aim_for(code), Msg.ok())
+	_map.ground_clicked.emit(data.burgs[town].at, Vector2(-1, -1))
+	var button := _menu.shown_confirm().siege_button()
+	assert_true(button.visible)
+	assert_false(button.disabled, button.tooltip_text)
+	var before := float(session.kernel.state.metrics["treasury"])
+	var fee := ArmyOrderChecks.siege_reqs(session, [code], town, -1, "").reduce(func(sum: int, req: ActionRequest) -> int:
+		return sum + int(OrderCost.gold_of(data, req.action_code)), ActionValidators.fee_for(data, session.kernel.state, code)) as int
+	assert_string_contains(button.tooltip_text, str(fee))
+	button.pressed.emit()
+	await wait_process_frames(3)
+	assert_eq(_menu.aiming(), "", "the route is put down")
+	assert_eq(session.kernel.state.army_tasks.values().map(func(t: ArmyTask) -> int: return t.units.size()), [1], "the siege is ordered")
+	assert_almost_eq(float(session.kernel.state.metrics["treasury"]), before - fee, 0.01)
+
+
 ## A map that is hidden never takes Escape (the closed WAR ROOM's view).
 class SelMap extends "res://tests/ui/fake_order_map.gd":
 	func _init() -> void:
@@ -773,3 +803,43 @@ func test_the_confirm_keeps_off_the_open_column() -> void:
 	assert_gt(route.size.x, 0.0, "both sides of the route have room")
 	assert_false(at.intersects(column), "%s over the column %s" % [at, column])
 	assert_false(at.intersects(route), "%s over the route %s" % [at, route])
+
+
+## A march of the king's own and of house regiments, aimed at an enemy town nobody has written of: the
+## confirm counts those who go and names those who stay, and its button sends the spy the siege wants first, once.
+func test_the_confirm_says_who_stays_and_what_a_siege_wants_first() -> void:
+	session.run(&"start_campaign", [42])
+	session.clock.set_speed(0)
+	var data := session.kernel.data
+	var state := session.kernel.state
+	var realm := data.resolve_realm("player_realm")
+	var land := Units.regiments_of(data, realm, state).filter(func(r: Unit) -> bool:
+		return not r.is_naval and ArmyRoute.base_pace_km(data, r) > 0 and CourierSystem.carries_orders(r))
+	var kings: Array = land.filter(func(r: Unit) -> bool: return HouseMen.is_kings(data, state, r.regiment_code)).slice(0, 2)
+	var theirs: Array = land.filter(func(r: Unit) -> bool: return not HouseMen.is_kings(data, state, r.regiment_code)).slice(0, 2)
+	assert_eq([kings.size(), theirs.size()], [2, 2])
+	var codes: Array = (theirs + kings).map(func(r: Unit) -> String: return r.regiment_code)
+	var towns := data.burgs.keys().filter(func(t: String) -> bool:
+		return MapOwnership.town_holder(data, state, t) == data.resolve_realm("raider_realm") and not ArmyTasks.known_town(data, state, t))
+	towns.sort()
+	var town: String = towns[0]
+	_map.selection = codes
+	_map.army_menu_requested.emit(codes[2], Vector2(10, 10))
+	_menu.hide()
+	_menu.id_pressed.emit(0)
+	_map.ground_clicked.emit(data.burgs[town].at, Vector2(20, 20))
+	var panel := _menu.shown_confirm()
+	assert_eq(panel.get_node("%Title").text, Words.say(data, state, "ui.map.army.march_title",
+		{"who": Words.say(data, state, "ui.map.army.units", {"n": 2}), "place": data.burg_label(town)}))
+	var staying: String = panel.get_node("%Staying").text
+	for r: Unit in theirs:
+		assert_string_contains(staying, Units.label_of(data, r.regiment_code, state))
+	assert_true(panel.siege_button().disabled)
+	assert_eq(panel.get_node("%SiegeWhy").text, Words.say(data, state, "order.refused.task_siege_unknown", {"town": town}))
+	assert_true(panel.spy_button().visible)
+	var shown: Dictionary = panel.shown_rows().filter(func(row: Dictionary) -> bool: return row["pressed"])[0]
+	assert_eq(shown["arrive"], Words.say(data, state, "words.days", {"n": _map.aim.days}), "the ruler reads the confirm's days")
+	panel.spy_button().pressed.emit()
+	assert_eq(state.couriers.size(), 1)
+	assert_false(panel.spy_button().visible, "one is on his road")
+	assert_string_contains(panel.get_node("%SiegeWhy").text, "on the road")

@@ -35,9 +35,30 @@ static func odds(repo: DataRepository, state: GameState, id: String) -> int:
 	return BattleRounds.odds_permille(__storm_power(repo, state, id), def)
 
 
+## How the storm of `rec`'s town goes in, a message: by the breach, over the walls on ladders, or into
+## an open town.
+static func way_in(repo: DataRepository, state: GameState, rec: Siege) -> Dictionary:
+	if rec.breach:
+		return Msg.make("siege.way_in.breach")
+	return Msg.make("siege.way_in.ladders" if TownWalls.is_fortified(repo, state, rec.town) else "siege.way_in.open")
+
+
 ## The same odds as the crown's commander before the town reckons them: each defender counts for the
 ## men he is seen to have (Sight.about), not for those he has. -1 when nobody defends it.
 static func known_odds(repo: DataRepository, state: GameState, id: String) -> int:
+	return __seen_odds(repo, state, id, __storm_power(repo, state, id))
+
+
+## His odds (known_odds) once the storm is on: of those who went in, `battle`'s attackers.
+static func fought_odds(repo: DataRepository, state: GameState, battle: Battle) -> int:
+	var id := Siege.of_town(state, battle.town)
+	var power := 0
+	for code: String in battle.att.units:
+		power += __power(repo, state, id, code, true)
+	return __seen_odds(repo, state, id, power)
+
+
+static func __seen_odds(repo: DataRepository, state: GameState, id: String, storms: int) -> int:
 	var def := 0
 	for code: String in ArmyGround.defenders_of(repo, state, state.sieges[id].town):
 		var men := Sight.men_of(repo, state, code)
@@ -45,7 +66,7 @@ static func known_odds(repo: DataRepository, state: GameState, id: String) -> in
 			var seen := Sight.about(repo, men, int(repo.bal("player_sight_estimate_quality")), 0)
 			@warning_ignore("integer_division")  # whole power
 			def += __power(repo, state, id, code, false) * seen / men
-	return BattleRounds.odds_permille(__storm_power(repo, state, id), def) if def > 0 else -1
+	return BattleRounds.odds_permille(storms, def) if def > 0 else -1
 
 
 static func __storm_power(repo: DataRepository, state: GameState, id: String) -> int:

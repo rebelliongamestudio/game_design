@@ -1,4 +1,6 @@
-"""The atlas of the spearman's spear and pavise, 1024 x 1024: colour, normal (OpenGL) and roughness-metal.
+"""The atlas of the spearman's spear and pavise, 1024 x 1024: colour, normal (OpenGL), roughness-metal and the
+realm's mask (`spearman_gear_tint.png`: the paint on the pavise's face, which the map's realm tint repaints;
+the mean luminance it needs is printed).
 
 The colours come from the approved pictures; the grip, strap, nails and hollow are geometry, so the shield's
 inside is read from the picture of its bare boards. `gear.py` holds the same rectangles as UVs.
@@ -22,6 +24,8 @@ SHAFT = (8, 960, 690, 40)
 LEATHER = (712, 960, 140, 56)
 IRON = (864, 960, 60, 56)
 OAK = (936, 960, 80, 56)
+RIM = .026                               # metres: the leather binding round the pavise's edge
+PAINT_HUE, PAINT_SAT = (165, 8), 100     # the face's paint: OpenCV hue from..to through red; least saturation of 255
 PICTURES = {
     "front": "S-05_pavise_gear_qwen2512deskfull_s2612260.png",
     "back": "S-05_pavise_back_plain.png",
@@ -125,7 +129,7 @@ def main(src: Path, out: Path):
         put(base, x, y, p)
         lum = p.mean(2)
         fine = np.clip(lum - cv2.GaussianBlur(lum, (0, 0), 5), -40, 40) / 40
-        rim = np.clip((.026 - edge) / .004, 0, 1)
+        rim = np.clip((RIM - edge) / .004, 0, 1)
         put(height, x, y, fine * (rim * 1.0 + (1 - rim) * (.35 if name == "front" else .5)))
     x, y, w, h = HEAD
     head = spearhead(pic["spear"], w, h)
@@ -158,6 +162,19 @@ def main(src: Path, out: Path):
     cv2.imwrite(str(out / "spearman_gear_base.png"), base.clip(0, 255).astype(np.uint8))
     cv2.imwrite(str(out / "spearman_gear_normal.png"), ((nrm[..., ::-1] * .5 + .5) * 255).round().astype(np.uint8))
     cv2.imwrite(str(out / "spearman_gear_orm.png"), (np.dstack([metal, rough, np.ones_like(rough)]) * 255).round().astype(np.uint8))
+    # the paint as painted: it runs under the binding's inner edge, 14 to 22 mm from the board's edge
+    x, y = FRONT
+    hsv = cv2.cvtColor(cv2.GaussianBlur(base[y:y + PANEL_H, x:x + PANEL_W], (0, 0), 1.5).clip(0, 255).astype(np.uint8), cv2.COLOR_BGR2HSV)
+    paint = ((hsv[..., 0] >= PAINT_HUE[0]) | (hsv[..., 0] <= PAINT_HUE[1])) & (hsv[..., 1] >= PAINT_SAT) & (edge > .010)
+    paint = cv2.morphologyEx(paint.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+    outline, _ = cv2.findContours(paint, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    cv2.drawContours(paint, outline, -1, 1, cv2.FILLED)        # a scratch or a worn patch in the paint is paint
+    tint = np.zeros((SIZE, SIZE), np.float32)
+    put(tint, x, y, paint.astype(np.float32))
+    cv2.imwrite(str(out / "spearman_gear_tint.png"), (cv2.GaussianBlur(tint, (0, 0), 1.0) * 255).round().astype(np.uint8))
+    c = base[tint > .5].clip(0, 255) / 255
+    lin = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    print(f"realm tint: {(tint > .5).mean():.1%} of the atlas, tunic_luminance {float((lin @ np.array((0.0722, 0.7152, 0.2126))).mean()):.3f}")
 
 
 if __name__ == "__main__":

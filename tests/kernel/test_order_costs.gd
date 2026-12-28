@@ -109,6 +109,7 @@ func test_every_handled_action_leaves_a_cost() -> void:
 
 func test_affordability_counts_the_cost_rows_gold() -> void:
 	state.metrics["treasury"] = 10.0
+	state.metrics["lord_gold"] = 0.0
 	assert_eq(Msg.key_of(sys.validate(ActionRequest.make("LEDGER_AUDIT"), state)), "order.refused.no_gold")
 
 ## A screen can tell whose goodwill an option spends: the seats the cost row's

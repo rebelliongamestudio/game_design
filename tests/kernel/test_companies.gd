@@ -114,6 +114,7 @@ func test_one_company_serves_at_a_time() -> void:
 func test_what_refuses_a_hiring() -> void:
 	assert_eq(__why(Companies.HIRE, {"company": "nobody"}), "order.refused.no_such_company")
 	s.metrics["treasury"] = float(data.companies[FOOT].gold - 1)
+	s.metrics["lord_gold"] = 0.0
 	assert_eq(__why(Companies.HIRE, {"company": FOOT}), "order.refused.company_gold")
 	assert_eq(__why(Companies.DISMISS), "order.refused.company_none")
 

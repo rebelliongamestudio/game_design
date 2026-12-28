@@ -5,4 +5,4 @@ act1,compromise,flag=c0_end_compromise&!faction>=half_brother:grumbling,24,Act I
 act1,iron,flag=c0_end_iron&!faction>=half_brother:grumbling,24,Act I · The Bond of the Louthton,"The stores are full, and the valley is quiet.",,no,"C0-15, C0-15P"
 act1,winter,flag=c0_end_winter&!faction>=half_brother:grumbling,24,Act I · The Bond of the Louthton,"Four figures were promised, and the crown is short.",,no,"C0-16, C0-16P"
 close,,flag=chapter_closed,,The End of the Prologue,"The roll is sewn, and the reign goes on.",,no,"C0-40, once the last page of the roll is answered. The campaign plays on behind it"
-lost,,faction>=half_brother:deposition,,The Crown Is Lost,"Your brother sits in your chair, and the council has stood up for him.",,yes,"the lost game: Duke Tomas's faction at deposition (C0-35). ends: it stands without a picture too, and the way on from it leads to the title"
+lost,,faction>=half_brother:deposition,,The Crown Is Lost,"Your brother sits in your chair, and the council has stood up for him.",,yes,"the lost game: Duke Tomas's faction at deposition (C0-35). ends: it stands without a picture too, and nobody goes on from it"

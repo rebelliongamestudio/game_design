@@ -63,6 +63,35 @@ func test_it_opens_docked_as_one_small_page_with_the_room_free_around_it() -> vo
 	assert_eq(panel.get_node("%Figure").get_parent(), panel.get_node("%DockFigSlot"), "the figure is on the small page")
 
 
+## A page longer than the room under its corner stands higher, and ends on the screen.
+func test_a_long_docked_page_stands_higher() -> void:
+	panel.open_for(code)
+	await wait_process_frames(2)
+	var stood := panel.book_rect()
+	panel.size.y = stood.end.y - 20.0
+	panel.open_for(code)
+	await wait_process_frames(2)
+	assert_almost_eq(panel.book_rect().end.y, panel.size.y, 0.5)
+	panel.size.y = stood.size.y * 0.9
+	panel.open_for(code)
+	await wait_process_frames(2)
+	assert_almost_eq(panel.book_rect().position.y, 0.0, 0.5)
+	assert_almost_eq(panel.book_rect().end.y, panel.size.y, 0.5, "one longer than the screen is drawn smaller")
+	var docket := panel.get_node("%Docket") as Control
+	var least := docket.scale.x
+	panel.size.y = stood.size.y * 0.5
+	panel.open_for(code)
+	await wait_process_frames(3)
+	assert_almost_eq(panel.book_rect().end.y, panel.size.y, 0.5)
+	assert_gt(docket.scale.x, least * 0.9, "but stays large enough to read")
+	var scroll := panel.get_node("%DockScroll") as ScrollContainer
+	assert_gt((panel.get_node("%DockBody") as Control).size.y, scroll.size.y, "the rest is scrolled to")
+	panel.size.y = 640.0
+	panel.open_for(code)
+	await wait_process_frames(2)
+	assert_eq(panel.book_rect(), stood, "a short one goes back to its corner, as large as before")
+
+
 func test_the_docked_page_reads_the_brief_and_follows_the_state() -> void:
 	panel.open_for(code)
 	var b := WarFolio.brief(session.kernel.data, session.kernel.state, code)

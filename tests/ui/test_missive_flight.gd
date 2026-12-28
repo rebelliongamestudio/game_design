@@ -1,5 +1,7 @@
 extends SessionTest
 
+const BattleStage := preload("res://tools/screens/battle_stage.gd")
+
 var _kept: Dictionary = {}
 
 
@@ -258,6 +260,23 @@ func test_the_news_bar_says_that_the_enemy_is_in_the_realm() -> void:
 	r.reports.on_new_missives([id])
 	assert_eq(get_signal_parameters(session, "news_published")[0], MissiveLog.find(session.kernel.state, id).title)
 	assert_eq(session.clock.speed, 2, "and the clock runs on")
+
+
+## The first day of the king's siege is told as a storm is: a line of news, the clock stopped, the letter open.
+func test_the_first_day_of_his_siege_stops_the_king() -> void:
+	var r: GameRoot = await _root()
+	var siege := BattleStage.stage_crown_siege(session, false)
+	var id: int = session.fixture(func(st: GameState) -> Variant:
+		var town := Msg.make("letter.siege.begun", {"town": siege.town})
+		return MissiveLog.add(session.kernel.data, st, Missive.new(SiegeLetters.KIND, "credible", 1, MapTarget.burg(siege.town),
+			Msg.make("letter.title.siege_camp", {"town": siege.town}), [Missive.Said.new("siege_0", "", town)] as Array[Missive.Fact])))
+	session.clock.set_speed(4)
+	watch_signals(session)
+	r.reports.on_new_missives([id])
+	assert_eq(session.clock.speed, 0)
+	assert_true(r.report_popup().visible)
+	assert_false(r.report_popup().get_node("%Painting").visible, "no spy wrote it")
+	assert_eq(Msg.key_of(get_signal_parameters(session, "news_published")[0]), "letter.siege.begun")
 
 
 ## A battle's result as the king holds it, and its letter of `kind`; the letter's id.

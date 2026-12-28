@@ -88,8 +88,9 @@ func resolve_decision(state: GameState, token: String, choice: String) -> Decisi
 		talked.status = answered.status
 		talked.kind = answered.kind
 		return talked   # with the envoys' talk: the battle it may have ended is no longer there to ask
-	if asked == "battle_event" or asked == BattleTacticChoice.KIND:
+	if asked == "battle_event" or asked == BattleTacticChoice.KIND or asked == SiegeTerms.KIND:
 		var result: DecisionReply = BattleEvents.choose(data, state, token, choice) if asked == "battle_event" \
+			else SiegeTerms.choose(data, state, pending, choice) if asked == SiegeTerms.KIND \
 			else BattleTacticChoice.choose(data, state, token, choice)
 		if not result.is_ok():
 			return result
@@ -295,6 +296,11 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 		"FIXED_TACTICAL_SUBSTEPS":
 			return _resolve_battles(state, in_parts)
 		"SIEGES":
+			# the king in a town that is offered terms is asked first; once he has answered, the phase begins again
+			var asked := SiegeTerms.question(data, state)
+			if not asked.is_empty():
+				DayResolution.edit_of(state).pending_decision = asked
+				return Progress.new(Progress.BLOCKED, asked)
 			day_siege = HostSieges.settle_day(data, state, day_battles)
 			DayResolution.edit_of(state).journal.sieges = day_siege.duplicate(true)
 		"RAIDS":
@@ -341,6 +347,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 				func() -> void: ArmyPay.unpaid_leave(data, state),
 				func() -> void: Companies.step_day(data, state),
 				func() -> void: Revolts.step_day(data, state),
+				func() -> void: __bring_defeat(state),
 			], in_parts)
 		"REPORTS":
 			var host_news := MissiveWriter.host_news(data, state, day_ai)
@@ -360,7 +367,8 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			if not state.day_resolution.closes_month():
 				state.day = mini(state.day_resolution.day + 1, Calendar.DAYS_PER_TICK)
 		"COMPLETE":
-			pass
+			for rule in Learnings.newly_open(data, state):   # whatever moved the score today
+				MissiveLog.add(data, state, RealmLetters.learning_open(data, state, rule))
 	return Progress.new()
 
 
@@ -672,9 +680,16 @@ func _after_battles(state: GameState) -> void:
 	ArmyPay.unpaid_leave(data, state)
 	Companies.step_day(data, state)
 	Revolts.step_day(data, state)
+	__bring_defeat(state)
 	# day_supply holds all of the day's supply news now
 	ArmyLetters.file(data, state, day_supply + day_conduct)
 	Inquiries.step_day(data, state)
+
+## A war lost today has its scene today.
+func __bring_defeat(state: GameState) -> void:
+	var scene := FactionCourse.bring_defeat(data, state)
+	if scene != "":
+		events.open_beat(state, scene)
 
 ## The regiments that came to rest on the last day and were not told of before
 ## (ArmyMarch.untold_arrivals), for the news bar.
@@ -745,6 +760,22 @@ func advance(state: GameState) -> TickReport:
 		return _settle_month(state)
 	var out := resolve_day(state, true)
 	return out.report if out.status == Progress.COMPLETE else null
+
+
+## What moves the treasury at the month's end, as the month settles it (__month_pieces), a piece at a time: for
+## a copy of the state and an engine of its own (MonthAhead), since it writes this one's report.
+func treasury_pieces(work: GameState) -> Array[Callable]:
+	last_month_report = TickReport.new()
+	return [
+		func() -> void: __month_income(work, last_month_report),
+		func() -> void: __month_costs(work, last_month_report),
+		func() -> void:
+			for line in MarketSystem.settle_month(data, work):
+				_apply(last_month_report, work, line.metric, line.delta, line.reason),
+		func() -> void: ArmyPay.settle_month(data, work),
+		func() -> void: ForeignCourts.settle_month(data, work),
+		func() -> void: __month_laws(work, last_month_report),
+	]
 
 
 func _settle_month(state: GameState) -> TickReport:

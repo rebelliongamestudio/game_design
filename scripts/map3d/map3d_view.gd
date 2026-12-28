@@ -444,6 +444,7 @@ func select_object(picked: MapTarget) -> void: if _loaded: _selection.select(pic
 func pick_at(pos: Vector2) -> MapTarget: return _picker.pick_at(pos) if _loaded else null
 ## A click's pick shown to the far symbols first: true when it opened a stack of them (Map3DHudArmies).
 func opens_stack(picked: MapTarget) -> bool: return _loaded and _hud.armies().opens_stack(picked)
+func close_stack() -> bool: return _loaded and _hud.armies().close_stack()
 ## The king's order menu's "observe": the camera follows him.
 func observe_king() -> void: if _king != null: _king.observe()
 
@@ -473,6 +474,8 @@ func look_at_battle(id: int) -> void:
 	_rig.place(Vector2(round_them.x, round_them.y), Map3DGeometry.distance_to_frame(round_them.z + Map3DBattleGroups.lane_m(_ctx),
 		_repo.bal("map3d_fov_deg"), _ctx.cam.view_size, _repo.bal("map3d_battle_frame_share")), _ctx.cam.yaw)
 
+## The camera placed as `seen`, that of the screen before this one.
+func look_from(seen: Map3DCameraView) -> void: if _loaded: _rig.place(seen.target, seen.distance, seen.yaw)
 func look_at_home(at_distance: float) -> void: if _loaded: _rig.place(_ctx.home(), at_distance, _ctx.cam.yaw)
 
 ## Layers the bench can switch off to price them.
@@ -511,3 +514,4 @@ func apply_battle_snapshot(snapshot: BattleMapView) -> void:
 		_units.apply_battle_snapshot(_battle_snapshot)
 	if _hud != null:
 		_hud.battles().set_fields(_battle_snapshot.fields)
+		_hud.sieges().set_rings(_battle_snapshot.sieges)

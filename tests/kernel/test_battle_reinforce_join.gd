@@ -472,6 +472,9 @@ func test_a_worn_unit_that_meets_the_foe_does_not_lose_it_for_the_friend_beside_
 	for friend: bool in [true, false]:
 		var f := _meeting()
 		Regiment.edit_of(f.state, f.a).morale = int(f.repo.bal("battle_break_morale"))
+		var enemy := Regiment.edit_of(f.state, f.enemy)
+		enemy.order = ArmySystem.ORDER_MARCH   # he comes for it: a worn unit seeks no battle itself
+		enemy.dest_x_m = 60000
 		if friend:
 			_stand(f, f.b, Vector2i(4000, 3000))
 		BattleContacts.detect(f.repo, f.state, [])

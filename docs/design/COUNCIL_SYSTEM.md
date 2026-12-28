@@ -71,7 +71,9 @@ The important architectural point: **the kernel decides who speaks and what they
 
 An answer that is already the law, or that the crown cannot give or pay for, is left out and the next takes its place.
 
-**No advice stands two months running.** An order proposed rests for `advice_rest_months` (`council/balance.csv`), taken or not; `GameState.advice` keeps when each was last proposed. The trouble itself is still spoken of every month it lasts.
+**A purchase is called dear before it is paid.** The Chancellor says that the factor's share makes it the dear way, how much comes into the stores and how far that still leaves them from the line they are weighed by; the price stands under the answer. The Steward's granary is offered for what the order does: so many goods, once (`granary_civil_gain`).
+
+**No advice stands two months running.** An order proposed rests for `advice_rest_months` (`council/balance.csv`), taken or not; `GameState.advice` keeps when each was last proposed. The trouble itself is still spoken of every month it lasts. An advice the king has taken is not offered to him again on the same day (`Session.advice_taken_today`).
 
 **In a quiet month** the standing menu fills up to two suggestions, the one proposed longest ago first: drill, a road, an endowment, scholars, a charter for the guilds, a tournament, the rumours answered.
 
@@ -126,7 +128,7 @@ A minister's button is never the only way to an order: what he proposes can be g
 |---|---|
 | A law | the LAWS tab |
 | Buying, selling and giving away civil goods | the LEDGER, on the civil goods |
-| A relief for the people (`ROYAL_RELIEF`) | the realm's own page |
+| A relief for the people (`ROYAL_RELIEF`) | the realm's own page, which the realm's card leads to (the top bar's Crown) |
 | A faction's demand granted, or a member bought away | the faction's page, and the letter about it |
 | Walling a town (`TOWN_WALL`) | the card of an open town of the realm |
 | Drilling the army (`LEVY_RAISE`) | the menu of any land regiment of the realm; it is the whole army that drills |
@@ -206,6 +208,8 @@ carries `health` `wealth` `prestige` `influence` (0–100) and `age`.)
 | `orthodoxy` | Tolerance | Religious rigour |
 | `tax_incidence` | Burden the commons | Burden the nobles |
 | `expansionism` | Consolidate | Conquer |
+
+`tax_incidence` asks who carries the weight of a decision, not who gets the money. A deed that spares the commons, or feeds them at the crown's cost, is above 0, and so is one the lords pay for or lose by; a deed the commons pay for, or that leaves them hungry, is below 0, and so is one that spends the crown's gold on the lords. An answer in the story and an order or a law that do the same thing lie on the same side of every axis (`tests/kernel/test_story_leanings.gd`).
 
 Traits (see `character_traits.csv`) apply modifiers to attributes and skills at build time. (The trait rows carry no ideology columns, so the designed nudge to starting ideology is not built; ideology comes straight from each role's row.)
 
@@ -404,8 +408,9 @@ A faction takes up arms when it has the power for the stage, or when the story w
   | lost | the realm waits no longer: the king has had no success for 180 days (`revolt_patience_days`) |
 
   A town the invader holds counts for neither side. A war may also end by an answer of the king's, on terms or by his signature.
+- **What the king is told** (`RevoltReport`): the letter of the rising and the faction's page name the houses in arms, their land and the towns they took, their men by what was last seen of each regiment, what wins the war, what loses it (the lines above) and the day the realm waits until. The page says this in place of what comes next, what the faction asks and how strong it is; once the war is over it says how it ended. While it lasts the Marshal and the Spymaster speak of it before anything else, in place of the Chancellor's line on the faction: the Marshal of what presses most (the capital besieged, their host beaten and the seat to take, where they were last seen, or that nobody has seen them), the Spymaster of the time that is left. The CHRONICLE names that day too.
 - **Time works against the king** (`RevoltClock`). He has 180 days from the rising, and as many again from each success: a chief town of theirs taken, as long as he holds it, or a province come home. Two letters warn him, when 90 and when 30 days are left, with the day and with what would count. **A lost field works against them**: each time their host is beaten, by a field or in a town of its own, every lord who rose loses 12 commitment (`revolt_defeat_commitment`), and one under 25 goes home at the month's end with his land and his men. A storm of theirs that a town throws back costs them nothing but the men: its walls did that, not the king. So a war nobody presses is lost, and a king who beats them again and again wins without taking a town.
-- **What it leaves**: a letter says how it ended and why. Won or on terms, the land is the crown's again at once, each side leaves the towns it took, and each regiment comes home once it is out of battle. Whom it holds of the king's men, and whom they hold of it, go free. Lost, nothing moves back, and the faction keeps its stage until the story sets it to deposition.
+- **What it leaves**: a letter says how it ended and why. Won or on terms, the land is the crown's again at once, each side leaves the towns it took, and each regiment comes home once it is out of battle. Whom it holds of the king's men, and whom they hold of it, go free. Lost, nothing moves back; the scene of the deposition comes the same day, not at the month's council, and the faction keeps its stage until that scene's answer sets it to deposition.
 - **What the king knows**: the towns that rose were his the day before, so he knows them as he did, and needs no report to send his men there.
 
 ### Arrest and exile

@@ -2,7 +2,8 @@ class_name ArmyFoeOrders
 extends RefCounted
 ## The order rows that name an enemy, as ArmyOrderMenu lays them: Attack on a foe the crown sees,
 ## and Pursue and Retreat for units in a battle. A row is {label, tip, off, requests}: its words
-## with what it costs, why it is off or what it does, and one request for each unit that can obey.
+## with what sending it takes from the treasury (ArmyOrderChecks.gold_of_sends), why it is off or
+## what it does, and one request for each unit that can obey.
 ## Static; each takes the menu's session.
 
 ## The battle tasks offered here (behaviors.csv) -> the row's words and what it does.
@@ -15,8 +16,7 @@ static func attack(session: Session, codes: Array, foe: String) -> Dictionary:
 	var params := {"foe": foe}
 	var judged := codes.map(func(code: String) -> Dictionary:
 		return {"request": ActionRequest.make("ARMY_MARCH", params.merged({"regiment": code})),
-			"why": ArmyOrderChecks.refusal(session, false, "ARMY_MARCH", code, params),
-			"gold": ActionValidators.fee_for(session.kernel.data, session.kernel.state, code)})
+			"why": ArmyOrderChecks.refusal(session, false, "ARMY_MARCH", code, params)})
 	return __row(session, Msg.make("order.foe.attack.label", {"regiment": foe}), Msg.make("order.foe.attack.hint"), judged)
 
 
@@ -29,16 +29,15 @@ static func in_battle(session: Session, codes: Array) -> Array:
 	return TASKS.keys().map(func(task: String) -> Dictionary:
 		return __row(session, Msg.make(TASKS[task][0]), Msg.make(TASKS[task][1]), fighting.map(func(code: String) -> Dictionary:
 			var quote := BattlePresentation.task_quote(session.kernel.data, session.kernel.state, code, task)
-			return {"request": quote.request, "why": quote.reason, "gold": quote.filing_gold + quote.courier_gold})))
+			return {"request": quote.request, "why": quote.reason})))
 
 
 static func __row(session: Session, label: Dictionary, hint: Dictionary, judged: Array) -> Dictionary:
 	var able := judged.filter(func(j: Dictionary) -> bool: return Msg.is_ok(j["why"]))
 	var data := session.kernel.data
 	var state := session.kernel.state
-	var gold := 0
-	for j: Dictionary in (judged if able.is_empty() else able):
-		gold += int(j["gold"])
+	var sends := (judged if able.is_empty() else able).filter(func(j: Dictionary) -> bool: return j["request"] != null)
+	var gold := ArmyOrderChecks.gold_of_sends(session, sends.map(func(j: Dictionary) -> Array: return [j["request"]]))
 	return {"label": Words.text(data, state, label if gold == 0 else Msg.make("order.foe.with_cost", {"order": label, "gold": gold})),
 		"tip": Words.text(data, state, hint if not able.is_empty() else judged[0]["why"]),
 		"off": able.is_empty(), "requests": able.map(func(j: Dictionary) -> ActionRequest: return j["request"])}

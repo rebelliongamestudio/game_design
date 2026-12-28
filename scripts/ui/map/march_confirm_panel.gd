@@ -4,7 +4,7 @@ extends PanelContainer
 ## the march goes, a row for each carried load (data/army/army_carry_loads.csv)
 ## with its arrival day, its supplies and the days they last — "runs N days short"
 ## when the stores would not cover the march — the current load pressed, then
-## Confirm, Besiege (in the WAR ROOM, for a march that ends at an enemy town),
+## Confirm, Besiege (for a march that ends at an enemy town),
 ## Add waypoint, Cancel. It does not close on a click away: the map stays
 ## live so the route can be bent under it. A march drawn for several
 ## regiments in the WAR ROOM lists each (%Regiments, a tick to leave one out, a
@@ -18,6 +18,7 @@ var session: Session
 
 signal confirmed(carry_days: int)
 signal siege_chosen
+signal spy_chosen
 signal waypoint_added
 signal cancelled
 signal carry_changed(days: int)
@@ -31,6 +32,10 @@ signal supply_chosen(town: String)
 @onready var _proto: Control = %RowProto
 @onready var _confirm: Button = %Confirm
 @onready var _besiege: Button = %Besiege
+@onready var _spy: Button = %SendSpy
+@onready var _siege_wants: Control = %SiegeWants
+@onready var _siege_why: Label = %SiegeWhy
+@onready var _staying: Label = %Staying
 @onready var _add: Button = %AddWaypoint
 @onready var _cancel: Button = %Cancel
 @onready var _regiments: VBoxContainer = %Regiments
@@ -59,8 +64,10 @@ func _ready() -> void:
 	_supply_town.item_selected.connect(func(i: int) -> void:
 		if i >= 0 and i < _towns.size():
 			supply_chosen.emit(String(_towns[i])))
+	resized.connect(__keep_in_room)
 	_confirm.pressed.connect(func() -> void: confirmed.emit(_carry))
 	_besiege.pressed.connect(func() -> void: siege_chosen.emit())
+	_spy.pressed.connect(func() -> void: spy_chosen.emit())
 	_add.pressed.connect(func() -> void: waypoint_added.emit())
 	_cancel.pressed.connect(func() -> void: cancelled.emit())
 
@@ -93,11 +100,26 @@ func show_commit(commit: Dictionary) -> void:
 	_button(_confirm, commit)
 
 
-## The button that besieges the town at the march's end, {label, hint, why}; {} hides it.
+## The button that besieges the town at the march's end, {label, hint, why, spy}: a `why` greys it and is
+## said above the buttons, and `spy` is the button beside it that sends the spy a siege wants first ({} hides that). {} hides all.
 func show_siege(besiege: Dictionary) -> void:
 	_besiege.visible = not besiege.is_empty()
 	if _besiege.visible:
 		_button(_besiege, besiege)
+	var refused: String = besiege.get("why", "")
+	_siege_why.text = refused
+	_siege_wants.visible = refused != ""
+	var spy: Dictionary = besiege.get("spy", {})
+	_spy.visible = not spy.is_empty()
+	if _spy.visible:
+		_button(_spy, spy)
+	reset_size()
+
+
+## The units of the selection that stay, and why, before the order is given; "" for none.
+func show_staying(text: String) -> void:
+	_staying.text = text
+	_staying.visible = text != ""
 	reset_size()
 
 
@@ -226,6 +248,10 @@ func siege_button() -> Button:
 	return _besiege
 
 
+func spy_button() -> Button:
+	return _spy
+
+
 func add_button() -> Button:
 	return _add
 
@@ -237,17 +263,22 @@ func cancel_button() -> Button:
 ## The panel has been put in its place.
 signal placed
 
+## The part of the map it was placed in; no area before that.
+var __room := Rect2()
+
 
 ## Stand beside `global_px` (the destination click) — or, when every spot
 ## beside it would cover the route (`route`, its box on screen), in a corner
-## of the map (`map`) — kept inside the window: the place covering least of
-## the route wins, the nearest first on a tie. `blocked` (global rects: the
+## of the map (`map`) — kept inside the map's frame and clear of an open column (room_of): the place
+## covering least of the route wins, the nearest first on a tie. `blocked` (global rects: the
 ## room's furniture) cost their overlap, the route `war_confirm_route_weight` times that.
 func place_near(global_px: Vector2, route := Rect2(), map := Rect2(), blocked: Array[Rect2] = []) -> void:
 	reset_size()
 	var box := get_combined_minimum_size()
 	var view := Rect2(Vector2.ZERO, get_viewport_rect().size)
 	var gap := 14.0
+	if map.has_area():
+		map = room_of(map, blocked, box + Vector2(gap, gap) * 2.0)
 	var spots: Array = [
 		global_px + Vector2(gap, gap), global_px + Vector2(gap, -gap - box.y),
 		global_px + Vector2(-gap - box.x, gap), global_px + Vector2(-gap - box.x, -gap - box.y)]
@@ -259,12 +290,13 @@ func place_near(global_px: Vector2, route := Rect2(), map := Rect2(), blocked: A
 			Vector2(inner.get_center().x - box.x * 0.5, inner.end.y - box.y),
 			Vector2(inner.position.x, inner.get_center().y - box.y * 0.5),
 			Vector2(inner.end.x - box.x, inner.get_center().y - box.y * 0.5)])
+	var room := map.grow(-gap).intersection(view) if map.has_area() else view
 	var keep := route.grow(gap * 2.0)
 	var route_weight := session.kernel.data.bal("war_confirm_route_weight")
 	var best := Vector2.ZERO
 	var best_cost := INF
 	for spot: Vector2 in spots:
-		var at := spot.clamp(view.position, (view.end - box).max(view.position))
+		var at := spot.clamp(room.position, (room.end - box).max(room.position))
 		var cost := route_weight * (Rect2(at, box).intersection(keep).get_area() if keep.has_area() else 0.0)
 		for b: Rect2 in blocked:
 			cost += Rect2(at, box).intersection(b).get_area() if b.has_area() else 0.0
@@ -274,7 +306,33 @@ func place_near(global_px: Vector2, route := Rect2(), map := Rect2(), blocked: A
 			best_cost = cost
 			best = at
 	global_position = best
+	__room = room
 	placed.emit()
+
+
+## `map` without the columns that lie open along its sides: each of `blocked` that covers more than half
+## its height and reaches one of its edges, as long as a panel of `box` still has room beside it.
+static func room_of(map: Rect2, blocked: Array[Rect2], box: Vector2) -> Rect2:
+	var room := map
+	for b: Rect2 in blocked:
+		var over := b.intersection(room)
+		if over.size.y <= map.size.y * 0.5 or not over.has_area():
+			continue
+		var left := room
+		if over.position.x <= room.position.x + 1.0:
+			left = Rect2(over.end.x, room.position.y, room.end.x - over.end.x, room.size.y)
+		elif over.end.x >= room.end.x - 1.0:
+			left = Rect2(room.position, Vector2(over.position.x - room.position.x, room.size.y))
+		if left.size.x >= box.x:
+			room = left
+	return room
+
+
+## A panel that has grown since it was placed (a load that runs short, the supply town's figures) moves
+## back into its room.
+func __keep_in_room() -> void:
+	if visible and __room.has_area():
+		global_position = global_position.clamp(__room.position, (__room.end - size).max(__room.position))
 
 
 func _fill(rows: Array[MarchLoad]) -> void:

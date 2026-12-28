@@ -27,9 +27,13 @@ static func nobody_here(data: DataRepository, state: GameState) -> Line:
 	return Line.new("herald", TemplateVoicer.line(data, "converse_no_one", [], state.tick))
 
 
-## What is said as an order is carried out (`outcome_<code>` in data/council/templates.csv), a message.
+## What is said as an order is carried out (`outcome_<code>` in data/council/templates.csv), a message;
+## Msg.ok() for an order without a line there.
 static func done(data: DataRepository, state: GameState, code: String) -> Dictionary:
-	var said: Variant = TemplateVoicer.line(data, "outcome_" + code, [], state.tick)
+	var key := "outcome_" + code
+	if not data.templates.any(func(line: TemplateLine) -> bool: return line.key == key):
+		return Msg.ok()
+	var said: Variant = TemplateVoicer.line(data, key, [], state.tick)
 	return said if Msg.is_message(said) else Msg.legacy(String(said))
 
 

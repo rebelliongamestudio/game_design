@@ -75,6 +75,7 @@ func fill(card: FactCard.Manor) -> void:
 			else:
 				column.add_child(box)
 				box.tooltip_text = label
+			BookTerm.mark(box, host.session, "building:" + code, box.tooltip_text)
 			if slot.pull_down != null:
 				var offer := slot.pull_down
 				var cross := Button.new()
@@ -219,6 +220,11 @@ func menu_codes() -> Array:
 	for i in menu.item_count:
 		out.append(String((menu.get_item_metadata(i) as OrderOffer).request.params["building"]))
 	return out
+
+
+## The building chosen in the dropdown, "" without one.
+func chosen() -> String:
+	return "" if menu == null or menu.selected < 0 else String(menu_codes()[menu.selected])
 
 
 ## Choose a building in the dropdown as a player would; false when it is not

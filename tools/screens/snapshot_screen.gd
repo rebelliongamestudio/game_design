@@ -32,7 +32,8 @@ const SCENES := {
 ## --battle-case militia_fight: the same, then the days run until the siege's
 ## assault is fought, so the militia stands in its battle (--speed plays it on).
 ## --battle-case siege_eve: two of the king's regiments stand near a walled enemy town he knows of;
-## crown_siege: they have lain before it for some days (BattleStage.stage_crown_siege). Without
+## crown_siege: they have lain before it for some days (BattleStage.stage_crown_siege); citadel_siege:
+## the same before a citadel. Without
 ## --war-piece it is the near regiment's piece, whose march siege_eve draws to the town; `--town siege`
 ## opens the town's card.
 ## --battle-case field: the same contact, the notice then acknowledged through
@@ -48,6 +49,7 @@ const SCENES := {
 ## (BattleStage.raise; its code ends in the --battle-arm suffix) and --battle-foe SUFFIX
 ## picks the foe by its own suffix (an arm no realm fields fights their foot).
 const BattleStage := preload("res://tools/screens/battle_stage.gd")
+const SuiteData := preload("res://tests/suite_data.gd")
 var _battle_case := ""
 var _battle_arm := ""
 var _battle_raise := ""
@@ -223,7 +225,8 @@ var _hour := -1.0
 var _weather := ""
 ## --march3d fx,fy (with --screen root) plays the player's march:
 ## a left click on the first regiment's
-## piece opens its orders, MARCH is chosen, the pointer is put at that share of
+## piece opens its orders (with --box3d a right click on the first one selected, so
+## that the whole selection is given them), MARCH is chosen, the pointer is put at that share of
 ## the 3D map (the aim's ruler follows it); with --march-confirm a left click
 ## there opens the confirm panel (MarchConfirmPanel), and --march-commit then
 ## clicks its Confirm. --march-via "fx,fy;fx,fy" clicks those shares first,
@@ -233,6 +236,17 @@ var _weather := ""
 ## N frames before the shot (default 40), so a run with --speed can show the
 ## piece walking; without --speed the clock stays stopped and nothing moves.
 var _march3d := Vector2(-1, -1)
+## --summoned: every house regiment serves the king from the first day, so that he may order them all.
+var _summoned := false
+## --purses TREASURY,OWN[,OWED]: the crown's gold, the king's own, and the pay owed to each regiment. --refused
+## news|page: the king is told to ride and the treasury cannot pay it, said in the news as his menu says it; `page`
+## then presses the news bar's way to his own gold. --town open: the crown's first town without a wall.
+## --score AXIS=N: the realm's score on AXIS (renaissance, chivalry) stands at N. --learnt CODE: that thing
+## (data/realm/learning.csv) is mastered on the first day played.
+var _score := ""
+var _purses := PackedStringArray()
+var _refused := ""
+var _learnt := ""
 ## --march-at F: the frame the --march3d clicks begin (default 14) — later
 ## when the world is still loading its pieces.
 var _march_at := 14
@@ -582,6 +596,16 @@ func _ready() -> void:
 		elif args[i] == "--at3d":
 			var aparts := args[i + 1].split(",")
 			_at3d = Vector2(float(aparts[0]), float(aparts[1]))
+		elif args[i] == "--purses":
+			_purses = args[i + 1].split(",")
+		elif args[i] == "--refused":
+			_refused = args[i + 1]
+		elif args[i] == "--score":
+			_score = args[i + 1]
+		elif args[i] == "--learnt":
+			_learnt = args[i + 1]
+		elif args[i] == "--summoned":
+			_summoned = true
 		elif args[i] == "--march3d":
 			var mparts := args[i + 1].split(",")
 			_march3d = Vector2(float(mparts[0]), float(mparts[1]))
@@ -811,6 +835,24 @@ func _ready() -> void:
 			return
 	else:
 		session.run(&"start_campaign", [_seed])
+	if _summoned:
+		session.fixture(func(s: GameState) -> void: SuiteData.summoned(session.kernel.data, s))
+	if not _purses.is_empty():
+		session.fixture(func(s: GameState) -> void:
+			s.metrics["treasury"] = float(_purses[0])
+			s.metrics["lord_gold"] = float(_purses[1])
+			for code: String in s.regiments if _purses.size() > 2 else {}:
+				Regiment.edit_of(s, code).house_service.owed = int(_purses[2]))
+	if _score != "" or _learnt != "":
+		session.fixture(func(s: GameState) -> void:
+			var repo := session.kernel.data
+			if _score != "":
+				var axis := _score.get_slice("=", 0)
+				var realm := repo.resolve_realm("player_realm")
+				DevelopmentSystem.move(repo, s, realm, axis, int(_score.get_slice("=", 1)) - DevelopmentSystem.score(s, realm, axis), Msg.make("test"))
+			if _learnt != "":
+				var rule := repo.learnings[_learnt]
+				s.learning[Learning.key_of(rule.axis, rule.tier)] = Learning.new(_learnt, s.absolute_day() + 1 - rule.days, rule.days))
 	# the news bar's lines, so a run shows what the player was told
 	session.news_published.connect(func(said: Dictionary) -> void:
 		print("news [%s]: %s" % [Words.text(null, null, Calendar.date_of_day(NewsDate.day(session.kernel.state))) if session.kernel.state != null else "", Words.text(session.kernel.data, session.kernel.state, said)]))
@@ -911,6 +953,17 @@ func _march_steps() -> int:
 	return 4 + 6 * (_march_via.size() + 1)
 
 
+## The first piece inside the view, of the selected alone the first that a click there picks; (-1, -1) for none.
+func _march_piece(mv: Map3DView, selected: bool) -> Vector2:
+	var rects: Dictionary = mv._hud.armies().unit_rects()
+	for code: String in rects:
+		var at := (rects[code] as Rect2).get_center()
+		if Rect2(Vector2.ZERO, mv.size).has_point(at) \
+				and (not selected or (code in mv.selected_armies() and MapTarget.regiment(code).same_as(mv.pick_at(at)))):
+			return at
+	return Vector2(-1, -1)
+
+
 ## One step of the --march3d sequence at offset `o` frames. REAL input all the
 ## way (a shot that calls the view's and the menu's functions
 ## directly can hide that a chosen order is thrown away): mouse events pushed into
@@ -925,18 +978,17 @@ func _march3d_step(o: int) -> void:
 		points.append(mv.size * v)
 	points.append(mv.size * _march3d)
 	if o == 0:
-		# the first piece whose box is actually inside the view
-		var target := Vector2(-1, -1)
-		for code: String in mv._hud.armies().unit_rects():
-			var c := (mv._hud.armies().unit_rects()[code] as Rect2).get_center()
-			if Rect2(Vector2.ZERO, mv.size).has_point(c):
-				target = c
-				break
+		var button := MOUSE_BUTTON_LEFT if _box3d.is_empty() else MOUSE_BUTTON_RIGHT
+		var target := _march_piece(mv, button == MOUSE_BUTTON_RIGHT)
+		if target.x < 0.0 and not mv.selected_armies().is_empty():   # far symbols lie in a stack: the first click opens it
+			var stack: Rect2 = mv._hud.armies().unit_rects().get(mv.selected_armies()[0], Rect2())
+			_real_click(mv, stack.get_center(), button)
+			target = _march_piece(mv, true)
 		if target.x < 0.0:
 			push_error("march3d: no piece on screen")
 		else:
-			_real_click(mv, target)
-			print("march3d: menu open=%s selected=%s" % [menu.visible, mv.selected_army()])
+			_real_click(mv, target, button)
+			print("march3d: menu open=%s selected=%s of %d" % [menu.visible, mv.selected_army(), mv.selected_armies().size()])
 	elif o == 2:
 		# MARCH…, hidden first and then id_pressed — PopupMenu.activate_item's order
 		menu.hide()
@@ -977,13 +1029,13 @@ func _march3d_step(o: int) -> void:
 			session.kernel.state.couriers])
 
 
-## A left click at `local` (design px of `c`), pushed into c's viewport as
+## A click at `local` (design px of `c`), pushed into c's viewport as
 ## a player's press and release would arrive.
-func _real_click(c: Control, local: Vector2) -> void:
+func _real_click(c: Control, local: Vector2, button := MOUSE_BUTTON_LEFT) -> void:
 	_real_move(c, local)
 	for down in [true, false]:
 		var e := InputEventMouseButton.new()
-		e.button_index = MOUSE_BUTTON_LEFT
+		e.button_index = button
 		e.pressed = down
 		e.position = c.get_global_transform_with_canvas() * local
 		e.global_position = e.position
@@ -1206,7 +1258,7 @@ func _process(_delta: float) -> void:
 	if _root != null and not _root.overlays_are_ready():
 		return
 	_frames += 1
-	if _battle_case in ["siege_eve", "crown_siege"] and _frames == 3 and _root != null:
+	if _battle_case in ["siege_eve", "crown_siege", "citadel_siege"] and _frames == 3 and _root != null:
 		_stage_crown_siege()
 	if _battle_case in ["encounter", "field", "militia", "militia_fight"] and _frames == 20 and _root != null:
 		_stage_battle_encounter()
@@ -1316,10 +1368,10 @@ func _process(_delta: float) -> void:
 			for order in _person_press:
 				(_root.battles.dossier.get_node(PersonOrders.BUTTONS[order]) as Button).pressed.emit()
 		# A march is given on a PAUSED clock: with --march3d
-		# the clock starts only once the order is in, as the player's play would.
+		# the clock starts only once the order is in (those of a selection are given one a frame), as the player's play would.
 		if _speed >= 0 and _march3d.x < 0.0 and _spy3d.is_empty():
 			_start_clock()
-	if _root != null and _frames == _march_at + _march_steps() + 4 and _speed >= 0 and _march3d.x >= 0.0 and _spy3d.is_empty():
+	if _root != null and _frames == _march_at + _march_steps() + (4 if _box3d.is_empty() else 60) and _speed >= 0 and _march3d.x >= 0.0 and _spy3d.is_empty():
 		_start_clock()
 	if _root != null and not _spy3d.is_empty():
 		_spy_step()
@@ -1408,6 +1460,18 @@ func _process(_delta: float) -> void:
 			and _root.current_screen.has_method("map3d_view") \
 			and _root.current_screen.map3d_view() != null:
 		_march3d_step(_frames - _march_at)
+	if _root != null and _refused != "" and _frames == 8:
+		var at := KingSystem.position(session.kernel.state)
+		var told: OrderOutcome = session.run(&"try_execute", [ActionRequest.make("KING_MOVE", {"x_m": at.x, "y_m": at.y, "route_m": [at]})])
+		session.publish_news(told.error)
+	if _root != null and _refused == "page" and _frames == 12:
+		_root.news_ticker().give_button().pressed.emit()
+	if _root != null and not _purses.is_empty() and _frames == _shot_frame - 1:
+		var bar := _root.reign_screen().top_bar()
+		print("purses: %s %s | %s" % [bar.metric_text("treasury"), bar.delta_text("treasury"), bar.value_label("treasury").tooltip_text])
+	if _root != null and _frames == 6 and _town == "open":
+		_town = TownStores.realm_towns(session.kernel.data, session.kernel.state).filter(func(town: String) -> bool:
+			return TownWalls.works_of(session.kernel.data, session.kernel.state, town) == "town")[0]
 	if _root != null and _frames == 6 and _town != "" and _root.current_screen.has_method("detail_panel"):
 		var burg: Burg = session.kernel.data.burgs.get(_town)
 		if burg == null:
@@ -2470,7 +2534,7 @@ func _war_chart_click(view: WarRoomView, id: String) -> int:
 
 ## The king's own siege, before the town's card or the WAR ROOM opens.
 func _stage_crown_siege() -> void:
-	var siege := BattleStage.stage_crown_siege(session, _battle_case == "crown_siege")
+	var siege := BattleStage.stage_crown_siege(session, _battle_case != "siege_eve", "citadel" if _battle_case == "citadel_siege" else "walls")
 	if _war_room and _war_piece == "":
 		_war_piece = siege.near
 		_war_focus = siege.near
