@@ -50,9 +50,8 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
   | letters, pages | what gathers the letters for the king; what a page shows |
   | month | the day, the month, the campaign |
 
-  Rules of one subject may name each other. `screens` holds the rows that only the screens and the 3D
-  map read, and no rule. `tests/kernel/` has the same folders; a guard over the whole kernel stands at
-  its top. What still names a later subject is the test's list `LEFT`, which only shrinks (issue #1536): what only
+  Rules of one subject may name each other. `tests/kernel/` has the same folders; a guard over the
+  whole kernel stands at its top. What still names a later subject is the test's list `LEFT`, which only shrinks (issue #1536): what only
   looks into the state moves to the record it reads, a call moves up to its caller, or the caller
   hands the value in.
 - **The kernel stops at the regiment.** It keeps regiment-level state (position in
@@ -61,11 +60,14 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
 
 ## 2. The data: `DataRepository`
 
-`DataRepository.load_all("res://data")` reads every definition table once at start:
+`DataRepository.load_all("res://data")` reads every table the kernel's rules read, once at start:
 
 - `data/tables.csv` indexes the CSV tables by scene folder (`army`, `battle`,
   `council`, `economy`, `intel`, `ledger`, `realm`, `screens`, `story`, `world`).
   Each folder has a `balance.csv` of named numbers; read them with `repo.bal(key)`.
+  A table no rule reads is not here: what the screens draw by is `LookTables`
+  (`scripts/common/look/`), what the 3D map alone draws by `Map3DTables`. Only a table with words
+  in it stays, since `key_words` gives every row its message key.
   Every other row is an object of a class of its own, in the folder of its subject (§1):
   `repo.laws[code]` is a `LawRule`. Which class reads a table: look for the table's name in
   `DataLoad` or `MapPackLoader`.

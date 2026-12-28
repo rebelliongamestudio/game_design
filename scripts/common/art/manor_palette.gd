@@ -55,12 +55,12 @@ static func house_color(repo: DataRepository, state: GameState, family: String, 
 	var mine := repo.resolve_realm("player_realm")
 	var c: Color
 	if family == MapManors.crown(state):
-		c = MapPalette.color_of(repo, mine).lerp(MapPalette.named(repo, "manor_rich"),
+		c = MapPalette.color_of(repo, mine).lerp(MapPalette.named("manor_rich"),
 			repo.bal("map_manor_crown_deep"))
 	else:
 		c = MapPalette.house_color(repo, family)
 	if province == "" or MapOwnership.owner_of(repo, state, province) != mine:
-		c = c.lerp(MapPalette.named(repo, "manor_pale"), repo.bal("map_manor_foreign_pale"))
+		c = c.lerp(MapPalette.named("manor_pale"), repo.bal("map_manor_foreign_pale"))
 	c = _shaded(repo, province, c)
 	# Heraldic, not pastel (pink, lemon and cyan clash with the
 	# photographic ground): every house's hue kept, its

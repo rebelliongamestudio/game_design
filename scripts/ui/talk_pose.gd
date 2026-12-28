@@ -28,15 +28,15 @@ const PLEASED := "pleased"
 const DISPLEASED := "displeased"
 
 ## The pose a person shows as their beat opens.
-static func opening(data: DataRepository, c: Character) -> String:
-	return with_traits(data, c, SPEAKING)
+static func opening(c: Character) -> String:
+	return with_traits(c, SPEAKING)
 
 ## The pose after the player's answer: `authored` is the choice's own pose
 ## ("" when none is written); the change is read off the person's opinion log
 ## from `since` (its size before the answer) to now.
-static func after(data: DataRepository, c: Character, since: int, authored := "") -> String:
-	if authored != "" and data.talk_poses.has(authored):
-		return with_traits(data, c, authored)
+static func after(c: Character, since: int, authored := "") -> String:
+	if authored != "" and LookTables.all().talk_poses.has(authored):
+		return with_traits(c, authored)
 	var kernel_change := 0
 	var tone_change := 0
 	for i in range(clampi(since, 0, c.opinion_log.size()), c.opinion_log.size()):
@@ -46,7 +46,7 @@ static func after(data: DataRepository, c: Character, since: int, authored := ""
 		else:
 			kernel_change += int(entry.delta)
 	if kernel_change != 0:
-		return with_traits(data, c, banded(data, kernel_change))
+		return with_traits(c, banded(kernel_change))
 	if tone_change > 0:
 		return PLEASED
 	if tone_change < 0:
@@ -55,29 +55,29 @@ static func after(data: DataRepository, c: Character, since: int, authored := ""
 
 ## The pose a change of opinion shows: the first band row that holds, else
 ## listening.
-static func banded(data: DataRepository, change: int) -> String:
-	for band: PoseBand in data.talk_pose_bands:
+static func banded(change: int) -> String:
+	for band: PoseBand in LookTables.all().talk_pose_bands:
 		if change >= band.min_change and change <= band.max_change:
 			return band.pose
 	return LISTENING
 
 ## `pose` as the person's traits turn it: the first trait row that holds, once.
-static func with_traits(data: DataRepository, c: Character, pose: String) -> String:
-	for row: PoseTrait in data.talk_pose_traits:
+static func with_traits(c: Character, pose: String) -> String:
+	for row: PoseTrait in LookTables.all().talk_pose_traits:
 		if row.pose == pose and row.trait_code in c.traits:
 			return row.becomes
 	return pose
 
 ## The pose actually drawn for `pose`: the first along its fallback chain for
 ## which `has_picture` (pose -> bool) holds; listening when none does.
-static func resolve(data: DataRepository, pose: String, has_picture: Callable) -> String:
+static func resolve(pose: String, has_picture: Callable) -> String:
 	var seen: Array[String] = []
 	var at := pose
 	while at != "" and not at in seen:
 		if has_picture.call(at):
 			return at
 		seen.append(at)
-		var rule: PoseRule = data.talk_poses.get(at)
+		var rule: PoseRule = LookTables.all().talk_poses.get(at)
 		at = rule.falls_back_to if rule != null else ""
 	return LISTENING
 
@@ -88,8 +88,8 @@ static func picture_of(id: String, pose: String) -> Texture2D:
 ## {pose, texture}: what to draw for `id` in `pose` — the resolved pose and its
 ## picture, which for listening without one of its own is the full figure
 ## (null when the person has no art at all).
-static func picture(data: DataRepository, id: String, pose: String) -> Dictionary:
-	var drawn := resolve(data, pose, func(p: String) -> bool: return picture_of(id, p) != null)
+static func picture(id: String, pose: String) -> Dictionary:
+	var drawn := resolve(pose, func(p: String) -> bool: return picture_of(id, p) != null)
 	var tex := picture_of(id, drawn)
 	if tex == null:
 		tex = CharacterPortrait.full_texture_for(id)
@@ -97,6 +97,6 @@ static func picture(data: DataRepository, id: String, pose: String) -> Dictionar
 
 ## How far the figure stands off its place in `pose` (design px): a bow sinks
 ## it, a lean moves it toward the king.
-static func shift(data: DataRepository, pose: String) -> Vector2:
-	var rule: PoseRule = data.talk_poses.get(pose)
+static func shift(pose: String) -> Vector2:
+	var rule: PoseRule = LookTables.all().talk_poses.get(pose)
 	return rule.shift if rule != null else Vector2.ZERO

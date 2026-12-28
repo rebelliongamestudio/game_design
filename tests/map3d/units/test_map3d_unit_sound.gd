@@ -35,8 +35,7 @@ func test_only_the_nearest_within_far_sound_ties_by_code() -> void:
 
 
 func test_every_arm_with_a_model_marches_to_a_looping_sound() -> void:
-	var repo := SuiteData.repo()
-	for piece: String in repo.army_art:
+	for piece: String in LookTables.all().army_art:
 		if GameArt.path(GameArt.ARMY_MODELS, piece) == "":
 			continue  # a fleet: no piece, no march
 		for tread: String in Map3DDustGround.TREADS:

@@ -10,6 +10,7 @@ half_brother,,c0_br_parley,25,,no,no,C0-34T
 half_brother,,c0_br_cousins,27,35,no,no,"C0-33. No stage: looked for each month at every stage until the branch opens a scene"
 half_brother,,c0_br_brothers,27,35,no,yes,"C0-36. ending: it closes the faction's story, so it is not looked for while the faction keeps a secret at its stage"
 half_brother,,c0_br_alone,27,35,no,yes,C0-37
+half_brother,,c0_br_horses,28,30,no,no,"C0-32S. No stage: the branch asks for an obstruction the king has answered (C0-24). Last, so that every other scene of the party comes before it"
 war_weary,petition,ev_37,19,,no,no,EV-37
 crown_rights,petition,ev_38,19,,no,no,EV-38
 old_liberties,petition,ev_40,19,,no,no,EV-40

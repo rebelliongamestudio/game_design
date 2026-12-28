@@ -16,7 +16,7 @@ class Shape:
 ## The place of `slot` under `tactic` (tactic_places.csv), or in the plain block of files and ranks
 ## for a unit with none ("").
 static func place_of(repo: DataRepository, tactic: String, slot: int) -> BlockPlace:
-	var rows := repo.places_of(tactic)
+	var rows := LookTables.all().places_of(tactic)
 	if slot < rows.size():
 		return rows[slot]
 	var out := BlockPlace.new()

@@ -30,7 +30,7 @@ func test_a_tile_is_read_as_finely_as_its_ground() -> void:
 
 ## A zoom passes from one level to the next: the farther one stands whole before the nearer goes.
 func test_the_levels_overlap() -> void:
-	var rows := SuiteData.repo().map3d_sward
+	var rows := Map3DTables.all().sward
 	assert_gt(rows.size(), 1)
 	assert_eq(rows[0].from_m, 0.0)
 	for i in range(1, rows.size()):
@@ -246,8 +246,8 @@ func test_the_lay_and_the_blades_agree_on_the_texels() -> void:
 
 ## Low draws today's ground; every other tier draws at least one level, the nearest reaching the eye.
 func test_every_tier_draws_its_levels() -> void:
-	var rows := SuiteData.repo().map3d_sward
+	var rows := Map3DTables.all().sward
 	for tier: String in Map3DQuality.TIERS:
-		var grain := Map3DQuality.row(SuiteData.repo(), tier).ground_grain
+		var grain := Map3DQuality.row(tier).ground_grain
 		var drawn := rows.filter(func(r: SwardLevel) -> bool: return grain > 0.0 and grain >= r.min_grain)
 		assert_eq(drawn.is_empty(), tier == "low", tier)

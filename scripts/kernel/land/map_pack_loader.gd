@@ -122,12 +122,6 @@ static func load_map(repo: DataRepository, id: String) -> bool:
 	for cell: int in repo.manors:
 		repo.manor_by_label[repo.manors[cell].label.to_lower()] = cell
 	repo.map_id = id
-	repo.index_texture_path = pack.index_texture
-	repo.province_texture_path = pack.province_texture
-	repo.biome_texture_path = pack.biome_texture
-	repo.sea_texture_path = pack.sea_texture
-	repo.relief_path = pack.relief_texture  # BIOMES LAYER
-	repo.cell_texture_path = pack.cell_texture
 	if not repo.key_words(true):
 		return false
 	repo.resolve_realm_slots()

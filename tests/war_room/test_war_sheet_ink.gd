@@ -553,8 +553,8 @@ func test_the_non_border_lines_are_at_least_as_heavy_as_the_border_and_the_seams
 		assert_gte(repo.bal(key), 2.0, key)
 	assert_gte(repo.bal("war_ink_road_px"), repo.bal("war_ink_border_px"), "a road is no thinner than the border")
 	assert_gte(repo.bal("war_ink_river_max_px"), repo.bal("war_ink_river_px"))
-	assert_gte((repo.war_palette["seam_ink"] as Color).a, 0.65, "a seam is near-opaque")
-	assert_gt((repo.war_palette["seam_ink"] as Color).a, (repo.war_palette["ink_faint"] as Color).a)
+	assert_gte((LookTables.all().war_palette["seam_ink"] as Color).a, 0.65, "a seam is near-opaque")
+	assert_gt((LookTables.all().war_palette["seam_ink"] as Color).a, (LookTables.all().war_palette["ink_faint"] as Color).a)
 
 
 func test_the_town_marker_keys_are_data_and_a_capital_differs_from_a_city() -> void:

@@ -72,7 +72,7 @@ func test_militia_has_every_land_arm_row() -> void:
 	var arm := "militia"
 	assert_true(repo.arms.has(arm), "unit_types")
 	assert_eq(repo.arm_rules[arm].clear_m, repo.arm_rules["infantry"].clear_m, "army_clearance")
-	assert_true(repo.army_art.has(arm), "army_art")
+	assert_true(LookTables.all().army_art.has(arm), "army_art")
 	assert_not_null(repo.arm_rules[arm].split, "army_split")
 	assert_eq(String(TranslationServer.translate("army.arm." + arm)), "militia")
 	assert_eq(WarFolio.kit_of(repo, arm).size(), 4, "kettle hat, tunic, round shield, short sword")
@@ -100,4 +100,4 @@ func test_militia_draws_the_militiaman_and_borrows_the_rest() -> void:
 func test_the_militia_has_a_locomotion_policy_row() -> void:
 	# The militiaman has his pivot pair and policy row (unit_locomotion.csv), which the 3D map's
 	# Map3DLocomotionPolicy reads like every other land arm's.
-	assert_not_null(repo.arm_gaits.get("militia"))
+	assert_not_null(Map3DTables.all().arm_gaits.get("militia"))

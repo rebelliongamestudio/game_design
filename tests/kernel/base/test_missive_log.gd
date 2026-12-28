@@ -162,9 +162,9 @@ func test_the_tables() -> void:
 	assert_eq(Array(repo.intel_facts["wealth"].tiers).size(), 3, "one word per tercile")
 	assert_lt(int(repo.spy_difficulty["foreign"]), 0, "abroad is harder to read")
 	assert_gt(repo.courier_kinds["spy"].speed_permille, 0, "a spy rides")
-	assert_true(repo.courier_art.has("spy"))
+	assert_true(LookTables.all().courier_art.has("spy"))
 	for c: String in MissiveLog.COLUMNS:
-		assert_true(repo.palette.has("intel_" + c), c)
+		assert_true(LookTables.all().palette.has("intel_" + c), c)
 
 
 ## receipts are ground truth, kept apart (missive_keep_receipt),

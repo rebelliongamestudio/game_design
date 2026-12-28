@@ -38,7 +38,7 @@ func _run() -> void:
 	var done: Dictionary = {}
 	var failed := false
 	for tier: String in Map3DQuality.TIERS:
-		var row := Map3DQuality.row(repo, tier)
+		var row := Map3DQuality.row(tier)
 		var set_name := Map3DLayerBake.step_set(row)
 		if done.has(set_name):
 			continue

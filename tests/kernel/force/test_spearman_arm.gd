@@ -68,8 +68,8 @@ func test_chivalry_does_not_strengthen_them() -> void:
 func test_spearman_has_every_land_arm_row() -> void:
 	assert_true(repo.arms.has("spearman"), "unit_types")
 	assert_eq(repo.arm_rules["spearman"].clear_m, repo.arm_rules["infantry"].clear_m, "army_clearance")
-	assert_true(repo.army_art.has("spearman"), "army_art")
-	assert_true(repo.arm_gaits.has("spearman"), "unit_locomotion")
+	assert_true(LookTables.all().army_art.has("spearman"), "army_art")
+	assert_true(Map3DTables.all().arm_gaits.has("spearman"), "unit_locomotion")
 	assert_not_null(repo.arm_rules["spearman"].split, "army_split")
 	assert_eq(String(TranslationServer.translate("army.arm.spearman")), "spears")
 	assert_eq(WarFolio.kit_of(repo, "spearman").map(func(p: KitPiece) -> String: return p.part),

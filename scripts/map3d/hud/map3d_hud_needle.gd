@@ -21,7 +21,6 @@ var hud: Map3DHud
 func _draw() -> void:
 	if hud == null or hud.ctx == null:
 		return
-	var repo := hud.ctx.repo
 	var r := hud.compass_rect()
 	if r.size.x <= 0.0:
 		return
@@ -29,7 +28,7 @@ func _draw() -> void:
 	var reach_px := r.size.x * 0.5 * reach
 	var w := r.size.x * 0.5 * width
 	var gold := Map3DLayerSettlements.selection_gold()
-	var ink := TerrainPaint.palette_color(repo, "coast_line", TerrainPaint.FALLBACK)
+	var ink := TerrainPaint.palette_color("coast_line", TerrainPaint.FALLBACK)
 	var halo := hud.halo()
 	if not hud.has_compass_art():
 		draw_arc(c, r.size.x * 0.5 - 2.0, 0.0, TAU, 48, ink, 2.0, true)

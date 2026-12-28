@@ -49,9 +49,9 @@ func test_every_land_arm_has_its_rows() -> void:
 		assert_gt(rule.km_per_day, 0, arm + " army_speed")
 		assert_gt(rule.scout_km, 0, arm + " army_scouting")
 		assert_gt(rule.clear_m, 0, arm + " army_clearance")
-		assert_true(repo.arm_gaits.has(arm), arm + " unit_locomotion")
+		assert_true(Map3DTables.all().arm_gaits.has(arm), arm + " unit_locomotion")
 		assert_not_null(rule.split, arm + " army_split")
-		assert_true(repo.army_art.has(arm), arm + " army_art")
+		assert_true(LookTables.all().army_art.has(arm), arm + " army_art")
 
 
 func test_axe_has_its_own_figure_and_stand_in_art() -> void:

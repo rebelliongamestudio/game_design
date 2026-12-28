@@ -62,12 +62,12 @@ func _init(repo: DataRepository, p_look: Map3DWeatherLook = null) -> void:
 ## The pack's world_cell_index.png read as a file (it is data: R + G × 256,
 ## white water), or null.
 static func _cell_index(repo: DataRepository) -> Image:
-	if repo.cell_texture_path == "":
+	if repo.pack().cell_texture == "":
 		return null
-	var tex := load(repo.cell_texture_path) as Texture2D if ResourceLoader.exists(repo.cell_texture_path) else null
+	var tex := load(repo.pack().cell_texture) as Texture2D if ResourceLoader.exists(repo.pack().cell_texture) else null
 	if tex != null:
 		return tex.get_image()
-	var path := repo.cell_texture_path  # res://: exported, the res:// tree is the pack
+	var path := repo.pack().cell_texture  # res://: exported, the res:// tree is the pack
 	return Image.load_from_file(path) if FileAccess.file_exists(path) else null
 
 

@@ -186,7 +186,7 @@ func test_the_action_is_matched_on_the_tail_of_the_clip_name() -> void:
 
 
 func test_every_arm_that_should_have_a_model_names_one_that_exists() -> void:
-	for piece: String in repo.army_art:
+	for piece: String in LookTables.all().army_art:
 		var path := GameArt.path(GameArt.ARMY_MODELS, piece)
 		if path == "":
 			continue   # a fleet keeps the flat counter
@@ -354,7 +354,7 @@ func test_a_marching_piece_plays_the_true_rate_on_every_figure() -> void:
 
 ## The infantry's men have a height and a cadence of their own (army_art.csv exact_pace).
 func test_the_infantry_keeps_exact_pace() -> void:
-	assert_true(repo.army_art["infantry"].exact_pace)
+	assert_true(LookTables.all().army_art["infantry"].exact_pace)
 
 
 ## The chip hangs over the HEAD, never above the figure's box: with a spear the
@@ -376,7 +376,7 @@ func test_the_chip_hangs_at_the_head() -> void:
 ## (map3d_animation.csv's stance_hold row), GARRISON when the model has no
 ## DEFEND.
 func test_the_action_for_a_held_piece_is_its_standing_clip() -> void:
-	var rows := SuiteData.repo().map3d_animation
+	var rows := Map3DTables.all().animation
 	var act := func(walking: bool, order: String, stance: String) -> String:
 		return Map3DAnimator.pick(rows, Map3DSituations.regiment(walking, order, stance, "")).action
 	assert_eq(act.call(true, ArmySystem.ORDER_MARCH, "hold"), "MARCH")

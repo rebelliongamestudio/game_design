@@ -94,7 +94,7 @@ func measure(rows: Dictionary) -> void:
 ## The building of a settlement's `rows` that bears its flag: its landmark, else its first house.
 func __bearer(rows: Array) -> Map3DHouse:
 	for h: Map3DHouse in rows:
-		if ctx.repo.house_kind(h.type).role == "landmark":
+		if Map3DTables.all().house_kind(h.type).role == "landmark":
 			return h
 	return rows[0]
 

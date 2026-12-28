@@ -167,7 +167,7 @@ func _fill_living_title() -> void:
 	reword()
 	# black until the title enters (the scene keeps it off so the editor shows the title)
 	$Curtain.visible = true
-	for step in session.kernel.data.title_entrance:
+	for step in LookTables.all().title_entrance:
 		var node := get_node_or_null(NodePath(step.node)) as CanvasItem
 		if node != null and step.kind != "curtain":
 			for item: CanvasItem in _entrance_items(node, step.kind):
@@ -211,7 +211,7 @@ func _show_realm() -> void:
 	t.finished.connect(func() -> void: page.visible = false)
 
 func _curtain_s() -> float:
-	for step in session.kernel.data.title_entrance:
+	for step in LookTables.all().title_entrance:
 		if step.kind == "curtain":
 			return step.duration_s
 	return 0.0
@@ -224,7 +224,7 @@ func _curtain_s() -> float:
 func _enter() -> void:
 	_entered = true
 	_entrance = create_tween().set_parallel(true)
-	for step in session.kernel.data.title_entrance:
+	for step in LookTables.all().title_entrance:
 		var node := get_node_or_null(NodePath(step.node)) as CanvasItem
 		if node == null:
 			continue

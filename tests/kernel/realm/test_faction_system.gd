@@ -740,8 +740,9 @@ func test_how_the_story_of_the_duke_ends() -> void:
 ## month does not speak over the king. A brother sent away leaves the story open.
 func test_the_story_ends_as_the_king_answered() -> void:
 	__late([CORINA])
+	var last: int = data.faction_beats.map(func(beat: FactionBeat) -> int: return beat.to_tick).max()
 	for beat in data.faction_beats:
-		if beat.to_tick == 0:
+		if beat.to_tick != last:   # no end, or one long before the deadline
 			continue
 		for case: Array in [["c0_36", "finish", "reconciled"], ["c0_36k", "council", "reconciled"],
 				["c0_36", "refuse", "unsettled"], ["c0_37", "home", "marginalized"],

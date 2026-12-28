@@ -20,7 +20,7 @@ var halo := Color(0.886, 0.788, 0.584, 0.85)  ## the paper round a letter
 
 ## The look at `mm` px a table millimetre, in the room's palette.
 static func at_scale(repo: DataRepository, mm: float, p_font: Font, p_caps: Font) -> WarPlanDraw:
-	var pal := repo.war_palette
+	var pal := LookTables.all().war_palette
 	var d := WarPlanDraw.new()
 	d.colours = {"blue": pal["plan_blue"], "red": pal["plan_red"], "ink": pal["ink"],
 		"blue_draft": pal.get("plan_blue_draft", pal["plan_blue"])}

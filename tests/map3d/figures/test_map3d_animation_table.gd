@@ -15,15 +15,15 @@ func before_all() -> void:
 
 func test_every_required_situation_has_an_all_row() -> void:
 	for situation: String in Map3DSituations.REQUIRED:
-		assert_ne(Map3DAnimator.row_of(repo.map3d_animation, situation).action, "", situation + " has an `all` row")
+		assert_ne(Map3DAnimator.row_of(Map3DTables.all().animation, situation).action, "", situation + " has an `all` row")
 
 
 func test_every_row_is_a_situation_a_resolver_emits() -> void:
 	var stances: Array = repo.battle_stances.keys()
-	for situation: String in repo.map3d_animation:
+	for situation: String in Map3DTables.all().animation:
 		assert_true(Map3DSituations.known(situation, stances), situation + " is emitted by a resolver")
-		for row: FigureClip in repo.map3d_animation[situation]:
-			assert_true(row.arm == "all" or repo.army_art.has(row.arm), "%s's arm %s is an army model" % [situation, row.arm])
+		for row: FigureClip in Map3DTables.all().animation[situation]:
+			assert_true(row.arm == "all" or LookTables.all().army_art.has(row.arm), "%s's arm %s is an army model" % [situation, row.arm])
 			assert_gt(row.blend_s, -0.0001, situation + " blends over no negative time")
 
 
@@ -44,11 +44,11 @@ func test_every_action_is_a_clip_a_model_carries_or_a_kind_its_art_lists() -> vo
 			node.free()
 	assert_gt(players.size(), 5, "the unit, king and signal figures are found")
 	var kinds: Dictionary = {}  # every clip kind an arm's art lists (army_art.csv duel column)
-	for model: String in repo.army_art:
-		for kind: String in repo.army_art[model].duel:
+	for model: String in LookTables.all().army_art:
+		for kind: String in LookTables.all().army_art[model].duel:
 			kinds[kind] = true
-	for situation: String in repo.map3d_animation:
-		for row: FigureClip in repo.map3d_animation[situation]:
+	for situation: String in Map3DTables.all().animation:
+		for row: FigureClip in Map3DTables.all().animation[situation]:
 			var action := row.action
 			var found := kinds.has(action) or players.any(func(p: AnimationPlayer) -> bool: return Map3DAnimator.clip_named(p, action) != "")
 			assert_true(found, "%s's %s is a clip or a clip kind of some figure" % [situation, action])
@@ -58,7 +58,7 @@ func test_every_action_is_a_clip_a_model_carries_or_a_kind_its_art_lists() -> vo
 
 func test_the_regiment_picks_in_the_old_order() -> void:
 	var pick := func(walking: bool, order: String, stance: String, battle: String) -> String:
-		return Map3DAnimator.pick(repo.map3d_animation, Map3DSituations.regiment(walking, order, stance, battle)).action
+		return Map3DAnimator.pick(Map3DTables.all().animation, Map3DSituations.regiment(walking, order, stance, battle)).action
 	assert_eq(pick.call(true, ArmySystem.ORDER_MARCH, "", "DEFEND"), "MARCH", "walking wins over a battle's pose")
 	for action: String in ["ATTACK", "DEFEND", "GARRISON", "MARCH"]:
 		assert_eq(pick.call(false, ArmySystem.ORDER_STANDBY, "hold", action), action, "the battle's " + action + " wins over a stance")
