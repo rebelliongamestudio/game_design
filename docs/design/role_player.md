@@ -1,283 +1,128 @@
-# Roles of the Court — Beyond the King's Words
+# Roles of the Court
 
-Design/persona layer for every role in the game, grounded in the story
-background at [game_story/chapter_0/game_start.md](../../game_story/chapter_0/game_start.md).
-**Numeric truth lives in the CSVs** (`data/council/founding_council.csv`,
-`data/council/roles.csv`, `data/council/relationships.csv`, `data/council/character_traits.csv`) and is
-loaded by the kernel; this document is the human-readable view and the source
-the LLM persona prompts are written from. Skills vocabulary:
-[role_skills.md](role_skills.md). Personality vocabulary:
-[role_personality.md](role_personality.md).
+This document holds the people of the game: who each of them is in the story, where they are found, what they know, and what the model is told when one of them speaks.
 
-## The player
-
-- **Title:** King Aldric Valorin, King of {player_realm}, Protector of the Northern Marches
-- **Role played:** the newly crowned monarch (`id: you`), **age 40**, just
-  ascended with grand ambitions — and a court already running with hidden
-  currents. You never speak through the LLM — you type or click; every other
-  role answers you in character.
-- **Name:** Aldric Valorin. A save from the days when the player chose the names keeps
-  them (`GameState.family_name`, and `house_was` for the crown's manors and arms).
-- **Lord of one province**: besides the realm, the king
-  personally controls the capital's province, with its own purse — see
-  `ECONOMY_SYSTEM.md` §3.
-- **House:** Valorin, the royal line of {player_realm}. Your first wife, of House
-  O-kala, died years ago; your second marriage merged the crown with the
-  Weighhouse banking clan.
-- Portrait: `assets/2D/portraits/cast/you.png` (chip) / `assets/2D/portraits/cast/full/you.png` (full).
-
-## Numeric attributes (all roles)
-
-Stored in the CSVs, per role:
-
-| Group | Metrics |
+| Section | Open it for |
 |---|---|
-| Personality axes, 0–100 (drive kernel formulas) | ambition, loyalty, integrity, boldness, piety, compassion, vanity, temper, pragmatism |
-| Role-level metrics, 0–100 | health (nought is death; it weighs in a duel), wealth, prestige, influence |
-| Personal data | age (story-canonical where given: the king 40, Nora 19, Malvern 71, Aymer 18) |
+| The king | who the player is |
+| The people around him | one line on each person of the story |
+| What sets them against each other | the five tensions the starting ties hold |
+| Where they are found | the places of the capital |
+| What they know | facts, secrets, and how far a claim is believed |
+| LLM context contract | what a prompt holds, and what of the reply is let in |
+| Portraits | where a person's pictures come from |
 
-Skills are a separate 0–20 scale (`sk_admin`, `sk_martial`, `sk_intrigue`,
-`sk_diplomacy`, `sk_steward`) — see [role_skills.md](role_skills.md).
-Trait rows in `character_traits.csv` shift both at build time.
+Everything that is a figure or a list is data, in `data/council/`: age, attributes, skills, ideology and traits in `founding_council.csv` (the first five ministers) and `roles.csv` (everybody else), what each feels for the others in `relationships.csv`, each tie with its reason. How a trait or a skill sounds in speech is in [role_personality.md](role_personality.md) and [role_skills.md](role_skills.md). How opinions, ties and factions move is in [COUNCIL_SYSTEM.md](COUNCIL_SYSTEM.md).
 
-## The roster
+## The king
 
-### The royal family (category: player/family/relative)
+King Aldric Valorin (`you`), King of {player_realm}, Protector of the Northern Marches, was crowned the day before the game begins. The player is the king: he types or clicks, and the model never speaks for him.
 
-| id | Name | Age | Station | Signature traits |
-|---|---|---|---|---|
-| `you` | King Aldric Valorin | 40 | The player — newly crowned | Vigorous |
-| `char_queen` | Queen Victoria | 36 | Queen consort of the Weighhouse banking clan; oversees the kingdom's finances and steadily expands her family's reach | Merchant Family, Shrewd Trader, Silver Tongued, Patient |
-| `char_princess` | Princess Nora O-kala | 19 | Your daughter by your late first wife — a fierce, formidable general serving with the army; your relationship is strained | Born Soldier, Bold, Master Duelist, Wrathful |
-| `char_duke_tomas` | Duke Tomas Valorin | 44 | Your half-brother. Openly covets the throne — an open secret. Close to the great nobles; controls the kingdom's technology development | Royal Blood, Ruthlessly Ambitious, Learned, Silver Tongued |
-| `char_lady_ysolde` | Lady Ysolde Valorin | 27 | Cousin; the court's social sun | Vain, Beloved of the Crowds, Trusting |
-| `char_aymer` | Lord Aymer Valorin | 18 | Duke Tomas's son, your nephew; comes to court in Act III (C0-33) | Royal Blood, Cautious, Patient |
+- **His house** is Valorin, the royal line. His first wife, Elene of House O-kala, died six years ago; his second marriage tied the crown to the Weighhouse bankers. What he does not know of his family's past is in [REALM_HISTORY.md](REALM_HISTORY.md).
+- **He is lord of one province** besides the realm, the capital's, with a purse of its own ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §3).
 
-### Council of ministers (category: council)
+## The people around him
 
-| id | Name | Age | Seat | Story role |
-|---|---|---|---|---|
-| `char_chancellor` | Aldwin Reeve | 58 | Chancellor | The Chief Minister of Internal Affairs: greedy, cunning, devious — and something incriminating hangs over him | 
-| `char_steward` | Mirella of the Weighhouse | 41 | Steward | The Minister of Finance — the queen's kinswoman. She knows the Chancellor's secret; the two are notoriously at odds |
-| `char_marshal` | Ser Brandt of Harrow | 45 | Marshal | Nora's commander; House Harrow's sword |
-| `char_spymaster` | Quill | 37 | Spymaster | Keeps a file on the Chancellor's appetites |
-| `char_chaplain` | Father Odo | 63 | Chaplain | Losing his flock to a barefoot preacher |
+`roles.csv` also holds the officers who command regiments and have no part in the story; they are not listed here.
 
-### Officers, nobles, and the trusted adviser
+### The royal family
 
-| id | Name | Age | Station | Signature traits |
-|---|---|---|---|---|
-| `char_lord_malvern` | Lord Malvern | 71 | Your most trusted adviser — instrumental in securing your throne, hugely influential at court, but aged and in failing health (health 20) | Devoted, Patient, Learned, Sickly |
-| `char_captain_hale` | Captain Hale Fenwick | 52 | Captain of the royal guard; first put a sword in Nora's hand | War Veteran, Devoted, Blunt, Humble |
-| `char_lady_corina` | Lady Corina Ashvale | 43 | High noble power broker — her parlors lean toward Duke Tomas | High Nobility, Silver Tongued, Schemer, Patient |
-| `char_lord_edgar` | Lord Edgar Harrow | 49 | Head of House Harrow, the Marshal's elder brother | High Nobility, Blunt, Bold, War Veteran |
+| id | Name | Who they are |
+|---|---|---|
+| `char_queen` | Queen Victoria | His second wife, of the Weighhouse, the bankers who paid for his father's war. She widens her family's reach step by step |
+| `char_princess` | Princess Nora O-kala | His only child, by his late first wife. A fierce general who went to the army at fifteen, wears her mother's colours, and has grown far from him |
+| `char_duke_tomas` | Duke Tomas Valorin | His elder half-brother. He wants the throne, and everybody knows it. Close to the great houses, and keeper of the granaries of the Louthton since the northern war |
+| `char_aymer` | Lord Aymer Valorin | The Duke's only son, who has never been asked what he wants. Comes to court in Act III (C0-33) |
+| `char_lady_ysolde` | Lady Ysolde Valorin | His cousin, the one Valorin the crowds love |
 
-### Enemies within (category: enemy)
+### The ministers
 
-| id | Name | Age | Station |
-|---|---|---|---|
-| `char_prophet_cassian` | Cassian the Barefoot | 33 | The voice of the food crisis: rallies demonstrations demanding grain relief and the punishment of corrupt officials — the Chancellor by name |
+| id | Name | Who they are |
+|---|---|---|
+| `char_chancellor` | Aldwin Reeve, the Chancellor | Greedy, cunning, and long in office; a ledger exists that could hang him |
+| `char_steward` | Mirella of the Weighhouse, the Steward | The Queen's cousin. She writes the Chancellor's figures down for herself, and the two do not speak |
+| `char_marshal` | Ser Brandt of Harrow, the Marshal | Nora's commander, and the sword of House Harrow at the council |
+| `char_spymaster` | Quill, the Spymaster | Keeps a file on the Chancellor |
+| `char_chaplain` | Father Odo, the Chaplain | Losing his flock to a barefoot preacher |
 
-### Foreign powers (category: foreign)
+These five hold the seats as the reign begins. Who may follow them is in [COUNCIL_SYSTEM.md](COUNCIL_SYSTEM.md), "Filling a seat".
 
-| id | Name | Age | Station | Realm |
-|---|---|---|---|---|
-| `char_king_osric` | Warchief Osric | 47 | Warchief of the western steppe riders — restless, preparing to raid east | {raider_realm} |
-| `char_queen_isabeau` | Queen Isabeau | 45 | Queen of {neighbor_realm}: holds {empire_realm}'s Emperor as a puppet, annexes the minor city-states, openly hostile to {player_realm} | {neighbor_realm} |
-| `char_envoy_petra` | Envoy Petra Kolev | 38 | {neighbor_realm}'s ambassador at your court — and quietly cultivating your greedy Chancellor | {neighbor_realm} |
-| `char_emperor` | Emperor Constans | 24 | {empire_realm}'s young Emperor — a seal and a chair in Isabeau's hands (prestige 90, influence 15) | {empire_realm} |
+### Officers and nobles
 
-### Public celebrities (category: celebrity)
+| id | Name | Who they are |
+|---|---|---|
+| `char_lord_malvern` | Lord Malvern | The king's most trusted adviser, who helped him to the throne; old, and dying |
+| `char_captain_hale` | Captain Hale Fenwick | Captain of the royal guard, sworn to the king's person; he first put a sword in Nora's hand |
+| `char_lady_corina` | Lady Corina Ashvale | A power among the great houses. Her parlor leans toward the Duke |
+| `char_lord_edgar` | Lord Edgar Harrow | Head of House Harrow, the Marshal's elder brother, at odds with Ashvale over border meadows |
 
-| id | Name | Age | Station |
-|---|---|---|---|
-| `char_bard_corvin` | Master Corvin Lute | 31 | The realm's most sung bard; Lady Ysolde's protégé |
-| `char_guildmaster_tessa` | Guildmaster Tessa Marden | 39 | Merchant princess of the weavers' guild — the Weighhouse squeezes guilds that will not kneel |
+### The realm's other voices
 
-## Relationships
+| id | Name | Who they are |
+|---|---|---|
+| `char_prophet_cassian` | Cassian the Barefoot | The voice of the hungry: he asks for grain and for the heads of corrupt officials, the Chancellor by name |
+| `char_guildmaster_tessa` | Guildmaster Tessa Marden | Head of the weavers' guild, an honest reader of ledgers. The Weighhouse squeezes guilds that will not kneel |
+| `char_bard_corvin` | Master Corvin Lute | The realm's most sung bard, whom Lady Ysolde keeps in fashion |
 
-Starting edges live in `data/council/relationships.csv` (directed:
-`from_id,to_id,rel_type,sentiment,reason` — every edge carries a reason, the
-same rule as opinion deltas). At campaign start they are copied into the save
-(`GameState.relationships`) and from then on the graph is **dynamic**:
+### Foreign courts
 
-- **Shocks** — event choices can carry a `rel:<from>:<to>:<delta>:<reason>`
-  effect op (see `EventEffects`); each shock is clamped ±100 and logged with
-  its reason.
-- **Healing** — each tick every edge drifts `relationship_drift_per_tick`
-  (balance.csv) back toward its baseline: grudges cool, honeymoons fade.
-- **New ties** — two at court become rivals or friends by themselves
-  (`COUNCIL_SYSTEM.md`, "Relationships").
-- **LLM feed** — `PromptBuilder.persona_context(id, …)` serializes a role's
-  current strongest edges (via `RelationshipGraph.ties_for`, worded) into that
-  role's context window, so what the model roleplays always matches live state.
-- **In the game** — the ties page of a person's record, and the LEDGER's Court
-  lens, show the live edges.
+| id | Name | Who they are |
+|---|---|---|
+| `char_king_osric` | Warchief Osric of {raider_realm} | Lord of the western riders, ready to raid east |
+| `char_queen_isabeau` | Queen Isabeau of {neighbor_realm} | She takes one small city-state after another, and rules the Emperor as a puppet |
+| `char_envoy_petra` | Envoy Petra Kolev | Isabeau's ambassador at the king's court, who cultivates his greedy Chancellor |
+| `char_emperor` | Emperor Constans of {empire_realm} | A young man reduced to a seal and a chair |
 
-### Starting graph
+## What sets them against each other
 
-```mermaid
-graph TD
-    YOU[King Aldric, 40]
-    VICTORIA[Queen Victoria]
-    NORA[Princess Nora O-kala]
-    TOMAS[Duke Tomas]
-    YSOLDE[Lady Ysolde]
-    MALVERN[Lord Malvern]
-    ALDWIN[Aldwin Reeve - Chancellor]
-    BRANDT[Ser Brandt - Marshal]
-    MIRELLA[Mirella - Steward]
-    QUILL[Quill - Spymaster]
-    ODO[Father Odo - Chaplain]
-    HALE[Captain Hale]
-    CORINA[Lady Corina Ashvale]
-    EDGAR[Lord Edgar Harrow]
-    CASSIAN[Cassian the Barefoot]
-    OSRIC[Warchief Osric of {raider_realm}]
-    ISABEAU[Queen Isabeau of {neighbor_realm}]
-    PETRA[Envoy Petra]
-    CONSTANS[Emperor Constans]
-    CORVIN[Master Corvin]
-    TESSA[Guildmaster Tessa]
+1. **The succession.** Tomas wants the throne. Nora, who has no brother, stands between him and it, and the dying Malvern is the man who blocked him once.
+2. **The purse.** Victoria and her cousin at the treasury widen the Weighhouse's power; the guilds chafe; the Chancellor fears the Queen's audits.
+3. **The scandal.** Mirella holds the proof against the Chancellor, Quill keeps the file, Petra buys the leaks, and Cassian shouts it in the square.
+4. **The hunger.** Cassian's crowds ask for grain and for heads.
+5. **Two borders.** {raider_realm} gathers riders in the west, and {neighbor_realm} creeps nearer in the north with the Emperor's seal.
 
-    YOU ---|marriage +55| VICTORIA
-    YOU -.-|kin +35/-10 strained| NORA
-    YOU -.-|kin -35/-45| TOMAS
-    YOU ---|ally +70/+75| MALVERN
-    VICTORIA -.-|kin -15/-25 stepmother| NORA
-    VICTORIA ---|kin +45/+50| MIRELLA
-    TOMAS -.-|rival -35/-40| NORA
-    TOMAS -.-|rival -35/-40| MALVERN
-    TOMAS ---|ally +40| CORINA
-    ALDWIN -.-|grudge -55/-60 the ledger| MIRELLA
-    ALDWIN -.-|rival -20| VICTORIA
-    ALDWIN ---|ally +20/+25| PETRA
-    QUILL -.-|rival -30| ALDWIN
-    BRANDT ---|kin +35| EDGAR
-    BRANDT ---|ally +30| NORA
-    EDGAR -.-|rival -30| CORINA
-    HALE ---|liege +65| YOU
-    HALE ---|ally +30| BRANDT
-    NORA ---|admires +40| HALE
-    CASSIAN -.-|grudge -40 food crisis| YOU
-    CASSIAN -.-|grudge -55 corruption| ALDWIN
-    ODO -.-|rival -45| CASSIAN
-    OSRIC -.-|rival -60 raid coming| YOU
-    ISABEAU -.-|rival -50 annexations| YOU
-    PETRA ---|liege +60| ISABEAU
-    ISABEAU ---|puppet +20/-60| CONSTANS
-    MIRELLA ---|ally +40| TESSA
-    TESSA -.-|rival -20| VICTORIA
-    CORVIN ---|admires +50| YSOLDE
-```
+## Where they are found
 
-(Solid = positive/kin, dotted = negative. Numbers are starting sentiments;
-the main edges only: every edge is a row of `relationships.csv`, and the live
-values are on the LEDGER's Court lens.)
+The king stands in one place of the capital at a time, and speaks with who is there. `data/story/locations.csv` lists the places and the people of each; the council chamber also holds whoever has a seat. Going from one place to another in the capital costs no time (`LocationSystem`). Travel to another region is not built.
 
-## Story tensions the graph encodes
+What the screen shows of it is in [how_to_play.md](how_to_play.md), "Speaking and giving orders".
 
-1. **The succession** — Tomas covets the throne; Nora (19, a general, no
-   brothers) stands between him and it; the dying Malvern is the wall that
-   blocked him once.
-2. **The purse** — Victoria and her Weighhouse kin (Mirella at the treasury)
-   expand clan power; the guilds (Tessa) chafe; the Chancellor fears the
-   queen's audits.
-3. **The scandal** — Mirella holds proof that could hang the Chancellor;
-   Quill keeps the file; Petra buys the leaks; Cassian shouts it in the square.
-4. **The food crisis** — Cassian's demonstrations demand grain relief and
-   corrupt heads; unrest is already smoldering (kernel metrics: grain, unrest).
-5. **Two borders** — {raider_realm} sharpens spears in the west; {neighbor_realm}
-   annexes toward you in the north with a puppet Emperor's seal.
+## What they know
 
-## Locations and regions
+Each person knows some facts and not others (`KnowledgeBase`, `GameState.knowledge`). `data/intel/facts.csv` says at the start who knows what and how surely: public matters, secrets with the few who hold them, and common sense that everybody has. An event can teach somebody a fact (`learn:`). No one is shown a fact they were never told, and the prompt says it as surely as the person holds it, never whether it is true.
 
-`data/story/regions.csv` and `data/story/locations.csv` place the roster in the world.
-One region for now — **The Crown District**: Falconspire Keep (the royal
-home) and the capital around it. Its locations and who is found there:
-Council Chamber (the five ministers), War Room (Brandt, Hale), Falconspire
-Keep (Victoria, Ysolde), Envoys' Wing (Petra), Malvern's Study, Duke Tomas's
-Manor, Ashvale Parlor (Corina, Edgar), The Guildhall (Tessa), The High
-Street (Cassian, Corvin), The Mustering Field (Nora).
+**Belief is built and tested, and nothing in the game calls it yet**: what the king says to somebody is remembered, but not weighed as true or false. These are its rules (`Belief`, `ClaimLedger`, `SourceTrust`):
 
-- Each location is a scene (`scenes/locations/<code>.tscn`, CustomArt
-  override pattern like character portraits).
-- The council column on the right shows where you stand and who is
-  present; click a face to seek them out, MOVE to go elsewhere. The talk
-  itself lies on the **talk sheet** along the foot of the map: the person
-  stands behind it, their name, seat, opinion (its reasons on hover), words,
-  options and a line for your own order on it. A click on the name opens
-  their record in the left column: name plate, opinion bar, traits, skill
-  badges and the BIO / SKILLS / TIES pages.
-- **Movement within a region costs no time** (the `move_to` command, no day passes);
-  travel between regions is post-MVP and will cost time. The current
-  location rides the save.
-
-## Knowledge, belief, and deception
-
-`data/intel/facts.csv` seeds what each character knows — public facts, secrets with
-knower lists, and common sense everyone holds at credibility 100. Knowledge is
-per-character: the Chancellor's graft is one fact known only to Mirella and
-Quill. `KnowledgeBase.knows` is the single authority on who knows what, and the
-prompt builder is wired to it (`KnowledgeBase.describe_for` in
-`PromptBuilder.persona_context`), so no character is shown a fact they were
-never told.
-
-Anyone may assert anything. `Belief` scores an assertion from its plausibility,
-the listener's trust in the speaker (derived from how the listener feels about
-them), the listener's traits, and corroboration with what they already know.
-`data/intel/world_rules.csv` vetoes the impossible outright — no one believes you are
-a dragon, whatever else is true.
-
-A believed claim becomes a fact the listener knows, so a swallowed lie behaves
-exactly like knowledge. `ClaimLedger` keeps the kernel's ground truth beside it;
-when the listener later learns a contradicting truth, the reckoning fires: a
-truth told earns a little trust, a lie caught costs a lot of it, costs
-relationship sentiment, and mints a secret — "the king lied about X" — that the
-wronged character knows and the court will eventually learn.
-
-## When the player meets these roles
-
-Time runs by the top bar's clock (a tick is a month of 30 days; play/pause,
-no End Turn). Roles interact with the player through two
-loops, both on the talk sheet:
-
-1. **The council:** at the month's end ministers brief, warn, and pitch real
-   `action_code` suggestions (template-voiced, no API call). Typed words —
-   an order or plain talk — are ONE model call returning `{narrative,
-   impacts}` in the voice of a speaker the kernel picks beforehand; any role
-   can be a `target` or be `addressed` in the court reaction (every
-   character id is in the order prompt).
-2. **Events:** an event waits, the clock running on, with the councillor who
-   brings it until the player clicks them. Its story is
-   fixed authored prose from `game_story/RANDOM_EVENTS.md`, never model-written; the
-   pool casts non-council roles via `opinion:` and `rel:` effect ops — a
-   demand from Tomas, a sermon by Cassian, an embassy from Petra, ill news
-   of Malvern's health.
+- A claim is believed by how plausible it is, how far the listener trusts the speaker (at first, how they feel about them), the listener's own bent (Paranoid, Trusting), and what they already know from others. `data/intel/world_rules.csv` rules out the impossible.
+- A claim that is believed becomes a fact the listener knows, so a swallowed lie works exactly like knowledge.
+- When the listener later learns the truth from somebody else, a truth told has earned a little trust. A lie costs much of it, and their feeling for the speaker, and leaves them with a secret: that he lied.
 
 ## LLM context contract
 
-The kernel decides; the LLM only performs. For any speaking role the prompt
-contains, in order:
+The kernel decides and the model only writes. It is asked for two things, each in one call: the answer to what the king types, and the two speeches of a council debate (`PromptBuilder`, `Voicer`). Events are never written by it. The typed words of a month are capped (`prompt_calls_per_tick` in `data/screens/ui/balance.csv`), and without a key the game runs without a model.
 
-1. `PromptBuilder.persona_context(id)` — identity (with age), house, kingdom,
-   the numeric attributes, skills, trait labels, opinion of the ruler, their
-   live relationship lines (strongest first, capped at 6), what they remember
-   being said (`AgentMemory`), and what they know and believe
-   (`KnowledgeBase`).
-2. The realm facts (kernel truth) — the model may quote only these numbers.
-3. The legal-options menu — action codes, event choice ids, the world fields
-   it may move with their caps (`data/realm/world_schema.csv`), tone enum. The
-   model *chooses among them* and writes dialogue; `ResponseValidator` rejects
-   anything off-menu and clamps tone, and `WorldLedger` clamps world deltas. That is the whole extent of "LLM directs
-   behaviour."
+**Who answers is chosen before the call** (`CourtSpeech.speaker_for`): the person the king faces; else somebody present whom his words name; else the holder of the seat whose subjects they touch (`topics` in `council_seats.csv`); else the Chancellor; else anybody present; else the herald. Everybody present hears and remembers it. Nobody who is absent can answer.
+
+**What the prompt for a typed order holds**, in this order:
+
+1. The speaker (`persona_context`): name, seat or station, house, realm and age; attributes, skills and the names of their traits; what they think of the king; their strongest ties, in words; what they remember being said (`memory_exchanges_kept` in `data/council/balance.csv`); what they know and believe.
+2. The realm's main figures. The model may quote these and no others.
+3. The orders that exist, each with its note, and what they may name: laws with their values, companies for hire, provinces that could have a road, candidates for an empty seat.
+4. The fields of the world it may move, with their caps (`data/realm/world_schema.csv`), and the ids of the people.
+5. The answers of an event that waits, and the debate that stands, if there is one.
+6. The language to write in, and the wish for plain words ([I18N.md](I18N.md)).
+
+A debate's prompt holds the decision, what divides the two, both persons and the realm's figures, and asks for two speeches and nothing else.
+
+**What is let in of the reply** (`ResponseValidator`):
+
+- A reply that is no valid JSON, or that names an order, a tone or a promise that does not exist, is refused whole, and the player is told that it was not read.
+- An order in it is checked and paid for like a clicked one.
+- A change of the world needs a reason and a field the model may move in the king's own realm. It is cut to its cap; one that does not qualify is left out.
+- Tone and promises are in [COUNCIL_SYSTEM.md](COUNCIL_SYSTEM.md), "What moves an opinion".
+
+The model is given the names of a person's traits, not the lines on how they sound: [role_personality.md](role_personality.md) and [role_skills.md](role_skills.md) are for who writes a person's authored lines.
 
 ## Portraits
 
-Portraits come from the art library's `K-` chapter (one entry per character
-id, looks and clothing from its `**外貌**` line), mapped by
-`assets/imagegen/cast_art.csv` and installed by `assets/imagegen/install_map_art.py
-cast` into `assets/2D/portraits/cast/<id>.png` (96 px chip, `[C-BUST]`) and
-`assets/2D/portraits/cast/full/<id>.png` (the full figure, `[C-FULL]`). They keep their
-colour. Roles without art render as seat-coloured initial chips. The talk sheet's top edge cuts the full figure
-at the waist.
+Each person of the story has a small picture and a full figure, `assets/2D/portraits/cast/<id>.png` and `assets/2D/portraits/cast/full/<id>.png`. Their looks and dress are written in the `K-` chapter of `docs/references/art_prompt_library.md`; `assets/imagegen/README.md` says how one is made and installed. Somebody without a picture is shown by a chip in the colour of their seat.

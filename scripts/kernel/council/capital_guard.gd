@@ -1,7 +1,7 @@
 class_name CapitalGuard
 extends RefCounted
 ## The council's warning of a capital with nobody to hold it, while the king knows that a party which can rise in
-## arms stands in his way (COUNCIL_SYSTEM.md, "The factions"). ConcernScanner says it, by a row of
+## arms stands in his way (COUNCIL_SYSTEM.md, "Factions"). ConcernScanner says it, by a row of
 ## data/council/concerns.csv. It is said once: `Faction.heard` keeps the month under SAID, until the party has
 ## fallen back below WARNED_FROM and the king was told so. Read and settled without a random number.
 

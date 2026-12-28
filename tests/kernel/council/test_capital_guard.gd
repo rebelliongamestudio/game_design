@@ -1,6 +1,6 @@
 extends GutTest
 ## The council's warning of a capital that nobody holds while a party that can rise in arms stands in the king's
-## way (CapitalGuard; COUNCIL_SYSTEM.md, "The factions"): when it is said, how often, and by whom.
+## way (CapitalGuard; COUNCIL_SYSTEM.md, "Factions"): when it is said, how often, and by whom.
 
 const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")
