@@ -8,7 +8,7 @@ The new foot soldier of #1306: a man, a spear and a tall hand pavise, each made 
 | the spear, 276 triangles | `gear.py` | built |
 | the pavise, 1,148 triangles | `gear.py` | built |
 
-Together 19,942 triangles, inside the foot soldier's 15,000 to 20,000. He is in the game as a figure of his own, `spearman`, that no arm wears yet ("The game file", below).
+Together 19,942 triangles, inside the foot soldier's 15,000 to 20,000. He is in the game as the spearman arm's piece, `spearman` ("The game file", below).
 
 ## The man
 
@@ -128,7 +128,7 @@ The shaft and its iron shoe are `pole(m, top)`, the part of a polearm a hand hol
 
 ## The game file
 
-He is installed as a figure of his own, `spearman`: `assets/3D/units/spearman/` (the file, one 2048 atlas in three maps, the realm's mask), `scenes/models/units/spearman.tscn`, and his rows in `army_models.tres`, `realm_tint.tres`, `unit_sounds.tres`, `settle_sounds.tres`, `army_art.csv`, `unit_locomotion.csv` and `units3d.json`. No arm wears him: a regiment is drawn with him only when its roster row names him as its `figure` (`Map3DFormation.figure_of`), and no roster row does. Whether he takes the infantry's place or stands beside it is not decided.
+He is installed as the spearman arm's piece, `spearman`: `assets/3D/units/spearman/` (the file, one 2048 atlas in three maps, the realm's mask), `scenes/models/units/spearman.tscn`, and his rows in `army_models.tres`, `realm_tint.tres`, `unit_sounds.tres`, `settle_sounds.tres`, `army_art.csv`, `unit_locomotion.csv` and `units3d.json`. The arm stands beside the infantry.
 
 ```
 /Applications/Blender.app/Contents/MacOS/Blender -b -y spearman_rig_06_skin.blend \

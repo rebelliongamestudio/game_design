@@ -32,9 +32,9 @@ func test_every_figure_is_read_from_a_table() -> void:
 
 
 func test_a_figure_follows_the_table() -> void:
-	var figure: BookFigure = __entry("infantry").figures.filter(
+	var figure: BookFigure = __entry("spearman").figures.filter(
 		func(f: BookFigure) -> bool: return f.name == "horse_attack_signed")[0]
-	var met := FightFactor.of_arm(data, "infantry")["cavalry"]
+	var met := FightFactor.of_arm(data, "spearman")["cavalry"]
 	var was := met.attack
 	met.attack = 1250
 	assert_eq(figure.shown(data), 25)
