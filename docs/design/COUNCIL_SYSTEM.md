@@ -71,6 +71,8 @@ At each month's close the kernel looks for what is wrong in the realm (`ConcernS
 
 **Buying grain is called dear before it is paid.** The Chancellor says how much comes in and how far that still leaves the stores from their line; the price stands under the answer. While the bond stands and the price would leave the purse short of the bond's gold on its day, the purchase is still offered, with what the purse would hold then and what the bond asks: the king weighs the two. Once the reckoning's figures are noted, none is offered that month.
 
+**The Steward's granary is the manor building**, begun on the manor that [MANOR_SYSTEM.md](MANOR_SYSTEM.md) §7, "Where the king names no manor", picks. She names the manor, the days it takes, what it brings a month and to whose stores, and, until the prologue's harvest is counted, what it adds there; the price, in the king's own goods, stands under the answer. Where no manor can take one she does not propose it.
+
 `tools/balance/council_advice.gd` prints what the council said, month by month, over whole reigns.
 
 ## Scaffolding decay
@@ -104,7 +106,7 @@ What a minister proposes can also be given without them and without typing, with
 | A faction's demand granted, a member bought away | the faction's page, and the letter about it |
 | Walling a town | the card of an open town of the realm |
 | Drilling the army | the menu of any land regiment of the realm ([GAME_RULES.md](GAME_RULES.md), "Drill") |
-| A granary | the card of any province of the realm; it fills the stores of the whole realm |
+| A granary | the card of the manor it is built on, and the card of a province of the realm, which picks the manor |
 | A road | the card of the province it is built in ([MANOR_SYSTEM.md](MANOR_SYSTEM.md), "A province's road") |
 | The Spymaster's whisperers | the Spymaster's own page |
 | Filling a seat | the empty chair in the council's row by the seal |
