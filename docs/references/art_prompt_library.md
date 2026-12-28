@@ -1,29 +1,22 @@
-# 中世纪大战略游戏 · AI 美术 Prompt 库
+# 美术 Prompt 库
 
-> **项目**：中世纪写实大战略（参考 CK3 / 文明6 / 维多利亚3）
-> **美术风格**：彩色铅笔手绘插画（colored pencil illustration）
-> **年代设定基准**：**公元 1050–1350 年，西欧为核心，边缘涵盖北欧、拜占庭、伊比利亚、黎凡特、草原**
-> **本文件用途**：一个 ID = 一个资源对象 = 一条可直接使用的 prompt
+一个编号 = 一张图 = 一条 prompt 的主体。按编号搜，不要通读。画什么样子以[美术方针](../design/ART_DIRECTION.md)为准；怎么出图、用哪个模型和风格核、装到哪里，见[出图流程](../../assets/imagegen/README.md)。
 
----
+| 章节 | 找什么时打开 |
+|---|---|
+| [0. 使用说明](#0-使用说明) | 一条 prompt 由哪几段拼成；加一条要注意什么 |
+| [1. 风格基准](#1-风格基准style-bible) | 风格核、负面词、画幅片段、调色板 |
+| [2. 人物立绘](#2-人物立绘-c) | `C-` 泛型人物；`K-` 游戏里有名有姓的人（§2.6 本作角色） |
+| [3. 表情与姿态差分](#3-表情与姿态差分-e--p) | `E-` 表情片段，`P-` 姿态片段 |
+| [4. 地图图廓件](#4-地图图廓件-m) | `M-` 比例尺 |
+| [5. 地形平铺贴图](#5-地形平铺贴图-t) | `T-` 彩铅地表贴图 |
+| [6. 地图元素与图标](#6-地图元素与图标-i) | `I-` 图标，`D-` 庄园图例（§6.9），`G-` 货物（§6.10），`B-` 庄园、军队、信使彩绘（§6.11），`H-` 庄园建筑（§6.12） |
+| [7. 战术地图元素](#7-战术地图元素-w) | `W-` 箭头、战线、棋子、标记，WAR ROOM 工具（§7.5） |
+| [8. 事件插图](#8-事件插图-v) | `V-` 事件插图，序章的在 §8.6 |
+| [9. UI 框架件](#9-ui-框架件-u) | `U-` 界面件，密函板在 §9.1 |
+| [10. 质检](#10-质检) | 每批图过一遍的清单，尺寸，三条禁忌 |
 
-## 目录
-
-| 章节 | 内容 | 资源数 |
-|---|---|---|
-| [0. 使用说明](#0-使用说明) | 怎么用这份文件 | — |
-| [1. 风格基准](#1-风格基准style-bible) | STYLE_CORE / 负面词 / 参数 / 调色板 | — |
-| [2. 人物立绘](#2-人物立绘-c) | `C-01` ~ `C-55` | 55 |
-| [3. 表情与姿态差分](#3-表情与姿态差分-e--p) | `E-01`~`E-16`, `P-01`~`P-12` | 28 |
-| [4. 世界地图底图](#4-世界地图底图-m) | `M-01` ~ `M-14` | 14 |
-| [5. 地形平铺贴图](#5-地形平铺贴图-t) | `T-01` ~ `T-20` | 20 |
-| [6. 地图元素与图标](#6-地图元素与图标-i) | `I-01` ~ `I-46`，`D-01` ~ `D-31`（§6.9 手绘装饰件），`G-01` ~ `G-38`（§6.10 经济产物） | 115 |
-| [7. 战术地图元素](#7-战术地图元素-w) | `W-01` ~ `W-38` | 38 |
-| [8. 事件插图](#8-事件插图-v) | `V-01` ~ `V-34` | 34 |
-| [9. UI 框架件](#9-ui-框架件-u) | `U-01` ~ `U-26`（§9.1 密函板 `U-20`~`U-26`） | 25 |
-| [10. 生产流程与质检](#10-生产流程与质检) | 工作流、排期、checklist | — |
-
-**总计 291 个资源对象。**
+不在本库里的条目（纹章、战争桌皮革、航拍地面、树冠、LEDGER 等）在 `assets/imagegen/` 各自的 `*_prompts.csv`，见出图流程的 "Before a batch"。
 
 ---
 
@@ -31,84 +24,29 @@
 
 ### 0.1 每条 prompt 的写法
 
-文件里所有 prompt 都写成这个形式：
-
 ```
-[S] + <主体描述> + [C] + <画幅/构图>
+[S] + <主体描述> + [C]
 ```
 
-- `[S]` = **STYLE_CORE**，见 1.1，**逐字复制，一个词都不要改**
-- `[C]` = **CAMERA/CANVAS**，见 1.3，按资源类型选
-- 中间的主体描述是每条 prompt 独有的部分
-
-**为什么要拆成这样**：风格一致性的唯一可靠保证是「风格描述完全逐字相同」。只要有人手抖改了一个形容词，那批图就会飘。建议把 `[S]` 存成文本片段或 ComfyUI 的一个常量节点，永远从那里引用。
-
-### 0.2 使用顺序（重要）
-
-1. **先跑第 2 章的前 5 个人物 + 第 4 章的 M-01**，只用 `[S]`，不训任何模型。目的是确认 STYLE_CORE 出来的东西你满意。不满意就在这一步改 `[S]`，改完重跑。
-2. 风格定稿后，**挑 30–40 张最好的图训一个 style LoRA**（见第 10 章）。
-3. **之后所有 prompt 都在 LoRA 下跑**，`[S]` 保留但可以简化为触发词 + 少量关键描述。
-4. 主要角色再各训一个 character LoRA，与 style LoRA 叠加使用。
-
-**跳过第 1 步直接批量生成，是这个项目最容易犯的错误。**
+- `[S]` 是风格核，`[C]` 是画幅片段（§1.3），都由 `assets/imagegen/generate.py` 逐字拼上，不手抄、不改词：风格一致只靠风格描述逐字相同。
+- 本库只写中间的主体。改了条目，运行 `python3 assets/imagegen/generate.py --build-csv` 重建 `prompts.csv`；它连 `canvas.json` 一起重写，会丢掉只写在那里的画幅片段，看 diff 放回去。
+- 脚本只认三种写法：`#### ` 标题带编号加代码块；表格行（编号、名称、主体）；§9.1 那种自带画幅的宽表行。人物条目另有一行 `**外貌**`。
 
 ### 0.3 命名与文件组织
 
-建议生成后按 ID 归档，方便追溯和重生成：
-
-```
-/art
-  /characters      C-01_aging-king_v03.png
-  /expressions     C-01_E-04_wrathful.png
-  /map             M-05_z6-region-basemap.png
-  /terrain         T-03_deciduous-forest_tile.png
-  /icons           I-12_city-tier4.png
-  /tactical        W-07_flanking-arrow.png
-  /events          V-01_assassination.png
-  /ui              U-03_parchment-panel.png
-/prompts
-  STYLE_CORE.txt   ← 唯一真相来源
-  NEGATIVE.txt
-```
+出图存进 `assets/imagegen/out/<目录>/`，文件名以编号开头，带模型和 seed。每个编号前缀的目录是 `generate.py` 的 `CHAPTER_DIR`。
 
 ---
 
 ## 1. 风格基准（Style Bible）
 
-### 1.1 `[S]` STYLE_CORE —— 逐字复制
+### 1.1 `[S]` 风格核
 
-> **v2（2026-09-11）**：去掉了做旧和重颗粒（antique plate / granular tooth / graphite underdrawing / laid paper），改为干净的彩铅插画风——亮纸底、利落轮廓、排线只做阴影和布料。原因：Klein 4B 把 v1 的做旧词全部执行成了发黄的博物馆画稿，与游戏现有画面不搭；更喜欢 schnell 出的干净版本。v1 原文见附录 A。
+彩铅画的风格核是 `assets/imagegen/STYLE_CORE.txt`，条目没有另外说明时用它，下文叫"彩铅核"。其他风格核见附录 A。
 
-```
-clean colored pencil illustration on bright smooth cream paper, crisp confident
-contour lines in dark umber pencil, light decorative directional hatching used
-only for shading, fabrics rendered as smooth woven cloth with clean folds and
-no fibrous or fuzzy texture, smooth evenly blended skin, every surface
-fully coloured with solid local colour and soft shading, the same painted
-treatment for buildings, objects and terrain as for people, no bare unpainted
-linework, fresh and luminous, flat clean paper background with no grain and no aging, muted earthen
-palette of raw umber, yellow ochre, burnt sienna, moss green, slate blue and
-oxblood red, restrained color, warm diffuse overcast daylight, historically
-accurate 12th to 14th century European material culture, naturalistic anatomy
-and proportion, appealing idealised faces with fine features, youthful where
-the age allows, contemporary character concept illustration quality, matte
-finish
-```
+### 1.2 负面 prompt
 
-### 1.2 负面 prompt（所有资源通用）
-
-```
-digital airbrush, glossy, smooth gradient, neon, oversaturated, high contrast,
-anime, manga, cel shading, comic book, 3d render, cgi, plastic, vector art, flat
-color fill, thick ink outline, oil painting impasto, watercolor bleed, photograph,
-modern clothing, zipper, buttons on medieval garments, eyeglasses, wristwatch,
-printed typography, lettering, watermark, signature, logo, lens flare, bokeh, HDR,
-fisheye, extra fingers, deformed hands, plate armour before 1400, full gothic
-plate, horned helmet, longsword crossguard anachronism, aged paper, foxing,
-yellowed paper, heavy grain, smudged graphite, antique print, sepia, coarse
-features, haggard, fuzzy fabric, fibrous texture, felted wool, furry cloth, bare line
-drawing, unpainted sketch, outline only, pale washed-out, architectural line art
-```
+通用负面词是 `assets/imagegen/NEGATIVE.txt`，其他见附录 B。
 
 ### 1.3 `[C]` 画幅与构图片段
 
@@ -116,26 +54,28 @@ drawing, unpainted sketch, outline only, pale washed-out, architectural line art
 |---|---|---|
 | `[C-PORTRAIT]` | 人物立绘 | `half-length portrait, three-quarter view, centred composition, plain warm cream paper background, subject occupies 70% of frame, 1:1 square` |
 | `[C-BUST]` | 对话头像 | `head and shoulders bust, extreme close-up, the face fills the upper two thirds of the frame, frontal three-quarter view, tight crop, vignetted cream paper background, 1:1 square` |
-| `[C-FULL]` | 全身立绘 | `full length standing figure shown head to toe with the feet fully inside the frame, slight low angle, plain cream paper ground, no furniture or props touching the ground, thin cast shadow only, 2:3 vertical` |
-| `[C-FIGURE]` | 全身立绘（写实厚涂，2026-10-20） | `full length standing figure shown head to toe with the feet fully inside the frame, eye-level camera, plain flat medium grey studio backdrop with no scenery and no snow, soft shadow at the feet only, 2:3 vertical` |
+| `[C-FULL]` | 全身立绘（彩铅） | `full length standing figure shown head to toe with the feet fully inside the frame, slight low angle, plain cream paper ground, no furniture or props touching the ground, thin cast shadow only, 2:3 vertical` |
+| `[C-FIGURE]` | 全身立绘（写实厚涂） | `full length standing figure shown head to toe with the feet fully inside the frame, eye-level camera, plain flat medium grey studio backdrop with no scenery and no snow, soft shadow at the feet only, 2:3 vertical` |
 | `[C-ICON]` | 地图/UI 图标 | `single isolated object, orthographic three-quarter overhead view, no background, no scene, no ground plane, centred, generous margin, 1:1 square` |
 | `[C-TILE]` | 可平铺贴图 | `seamless tileable texture, flat top-down orthographic view, even illumination, no directional shadow, no focal point, uniform density across the whole square, 1:1` |
-| `[C-MAP]` | 地图底图 | `top-down orthographic cartographic view, north up, no perspective, even lighting, antique map plate` |
+| `[C-MAP]` | 俯视地图图版 | `top-down orthographic cartographic view, north up, no perspective, even lighting, antique map plate` |
 | `[C-SCENE]` | 事件插图 | `narrative illustration, cinematic staging, shallow depth of field suggested by softer pencil pressure in background, 3:2 horizontal` |
-| `[C-EVENT]` | 事件横幅插图（`V-35`+，2026-09-21） | `narrative illustration in a wide cinematic band, the scene filling the frame edge to edge with its own setting fully drawn behind the figures and no blank paper anywhere, at most three figures drawn in clear focus and anyone else small and soft behind them, no two faces alike, everyone dressed for their own station, strictly thirteenth century and absolutely no military uniforms, no frock coats, no epaulettes, no peaked caps, no crinolines, no armour on anyone the scene has not called a soldier, hands kept few and simple — resting flat with the fingers together, folded, closed on one named object, or out of frame entirely, never spread open toward the viewer and never gesturing in the foreground, the subject centred and held clear of the top and bottom edges, cinematic staging, shallow depth of field suggested by softer pencil pressure in background, 12:5 horizontal` |
+| `[C-EVENT]` | 事件横幅插图（`V-35`+） | `narrative illustration in a wide cinematic band, the scene filling the frame edge to edge with its own setting fully drawn behind the figures and no blank paper anywhere, at most three figures drawn in clear focus and anyone else small and soft behind them, no two faces alike, everyone dressed for their own station, strictly thirteenth century and absolutely no military uniforms, no frock coats, no epaulettes, no peaked caps, no crinolines, no armour on anyone the scene has not called a soldier, hands kept few and simple — resting flat with the fingers together, folded, closed on one named object, or out of frame entirely, never spread open toward the viewer and never gesturing in the foreground, the subject centred and held clear of the top and bottom edges, cinematic staging, shallow depth of field suggested by softer pencil pressure in background, 12:5 horizontal` |
 | `[C-SYMBOL]` | 战术符号 | `flat cartographic symbol, drawn as if inked onto a military campaign map, isolated on transparent background, no scene, no perspective, 1:1 square` |
-| `[C-UIPIECE]` | UI 部件（`U-`，2026-09-12） | `a single user interface piece drawn flat and face-on with no perspective, filling the frame edge to edge with only a thin even margin all round, straight true horizontal and vertical edges, standing on a plain flat neutral grey ground clearly separated from the piece itself, no scene, no props, no cast shadow, 1:1 square` |
+| `[C-UIPIECE]` | UI 部件（`U-`） | `a single user interface piece drawn flat and face-on with no perspective, filling the frame edge to edge with only a thin even margin all round, straight true horizontal and vertical edges, standing on a plain flat neutral grey ground clearly separated from the piece itself, no scene, no props, no cast shadow, 1:1 square` |
 | `[C-UIWIDE]` | UI 长条部件（`U-03`/`U-08`/`U-13`/`U-17`，用 `--canvas C-UIWIDE`） | `a single wide user interface strip drawn flat and face-on with no perspective, running the full width of the frame with only a thin even margin at each end, straight true horizontal edges, standing on a plain flat neutral grey ground clearly separated from the piece itself, no scene, no props, no cast shadow, 3:1 horizontal` |
-| `[C-FRAME]` | 满屏装饰画框（`U-19`，2026-09-12） | `a full-bleed decorative screen border, the ornament confined to a band around the four edges and the corners, the entire middle two thirds left as plain unmarked cream vellum with absolutely nothing drawn on it, symmetrical left to right, no text, 16:9 horizontal` |
-| `[C-MAPMARK]` | 手绘地图符号（`D-`，2026-09-12） | `single map symbol drawn in flat side elevation, pure white background, no parchment, nothing at all beneath the object, no ground line, no ground plate, no cast shadow, centred with generous margin, 1:1 square` |
-| `[C-ESTATE]` | 庄园彩绘（`B-`，2026-09-14） | `a painted vignette of one rural holding seen from a gentle raised three-quarter view, the whole holding inside the frame with a little ground and sky around it, the edges fading softly into plain cream paper, no text, no border, no frame, 5:4 horizontal` |
-| `[C-COURIER]` | 信使彩绘（`B-43`~`B-47`，2026-09-28） | `a painted vignette of one rider on the road seen from a gentle raised three-quarter view, the whole rider and mount inside the frame with a little road, ground and sky around them, the edges fading softly into plain cream paper, no text, no border, no frame, 5:4 horizontal` |
-| `[C-WARPIECE]` | WAR ROOM 木质兵棋参考图（`W-41`~`W-58`，2026-10-06，`war_piece_prompts.csv`） | `one single wargame piece standing alone on its base, seen in three-quarter view from slightly above, the whole piece and its base inside the frame with a generous even margin, on a plain flat neutral grey ground, only a soft contact shadow under the base, no other objects, 1:1 square` |
-| `[C-ORB]` | LEDGER 星球材质球（`L-01`~`L-03`，2026-10-10，`ledger_art_prompts.csv`） | `one single perfect sphere floating dead centre, seen straight on, the whole sphere inside the frame with a generous even margin, on a pure flat black ground, no other objects, no cast shadow, no reflection of a room, 1:1 square` |
-| `[C-STRAND]` | LEDGER 连线材质条（`L-04`~`L-06`，2026-10-10，`ledger_art_prompts.csv`） | `one single straight horizontal strand running the full width of the frame edge to edge through its vertical middle, perfectly level, even thickness along its whole length, on a pure flat black ground, nothing else in the frame, 3:1 horizontal` |
-| `[C-ARMS]` | 家族与国家纹章（`A-`，2026-09-15；主体由 `assets/imagegen/arms_prompts.py` 从地图包的 `coa` 生成，不入本库） | `a single heraldic shield drawn flat and face-on with no perspective, the shield alone filling most of the frame, centred with an even margin, pure white background, nothing behind or around the shield, no helmet, no crest, no mantling, no supporters, no motto scroll, no text, no cast shadow, 1:1 square` |
+| `[C-FRAME]` | 满屏装饰画框（`U-19`） | `a full-bleed decorative screen border, the ornament confined to a band around the four edges and the corners, the entire middle two thirds left as plain unmarked cream vellum with absolutely nothing drawn on it, symmetrical left to right, no text, 16:9 horizontal` |
+| `[C-MAPMARK]` | 手绘地图符号（`D-`） | `single map symbol drawn in flat side elevation, pure white background, no parchment, nothing at all beneath the object, no ground line, no ground plate, no cast shadow, centred with generous margin, 1:1 square` |
+| `[C-ESTATE]` | 庄园彩绘（`B-`） | `a painted vignette of one rural holding seen from a gentle raised three-quarter view, the whole holding inside the frame with a little ground and sky around it, the edges fading softly into plain cream paper, no text, no border, no frame, 5:4 horizontal` |
+| `[C-COURIER]` | 信使彩绘（`B-43`~`B-47`） | `a painted vignette of one rider on the road seen from a gentle raised three-quarter view, the whole rider and mount inside the frame with a little road, ground and sky around them, the edges fading softly into plain cream paper, no text, no border, no frame, 5:4 horizontal` |
+| `[C-WARPIECE]` | WAR ROOM 木质兵棋参考图（`W-41`~`W-58`，`war_piece_prompts.csv`） | `one single wargame piece standing alone on its base, seen in three-quarter view from slightly above, the whole piece and its base inside the frame with a generous even margin, on a plain flat neutral grey ground, only a soft contact shadow under the base, no other objects, 1:1 square` |
+| `[C-ORB]` | LEDGER 星球材质球（`L-01`~`L-03`，`ledger_art_prompts.csv`） | `one single perfect sphere floating dead centre, seen straight on, the whole sphere inside the frame with a generous even margin, on a pure flat black ground, no other objects, no cast shadow, no reflection of a room, 1:1 square` |
+| `[C-STRAND]` | LEDGER 连线材质条（`L-04`~`L-06`，`ledger_art_prompts.csv`） | `one single straight horizontal strand running the full width of the frame edge to edge through its vertical middle, perfectly level, even thickness along its whole length, on a pure flat black ground, nothing else in the frame, 3:1 horizontal` |
+| `[C-ARMS]` | 家族与国家纹章（`A-`；主体由 `assets/imagegen/arms_prompts.py` 从地图包的 `coa` 生成，不入本库） | `a single heraldic shield drawn flat and face-on with no perspective, the shield alone filling most of the frame, centred with an even margin, pure white background, nothing behind or around the shield, no helmet, no crest, no mantling, no supporters, no motto scroll, no text, no cast shadow, 1:1 square` |
 
-### 1.4 调色板（写进美术规范，别让 AI 自由发挥）
+只写在 `assets/imagegen/canvas.json` 里的画幅（`C-GLYPH`、`C-TITLE`、`C-PROP` 等）不在这张表里。
+
+### 1.4 调色板（彩铅画）
 
 | 角色 | 名称 | Hex | 用途 |
 |---|---|---|---|
@@ -150,27 +90,19 @@ drawing, unpainted sketch, outline only, pale washed-out, architectural line art
 
 > **规则**：任何 prompt 都不得引入这 8 色以外的主色。需要区分势力时用**明度和饱和度**变化，不要引入新色相 —— 否则整套地图会花掉。
 
-### 1.5 生成参数建议
+### 1.5 生成参数
 
-**只用两个本地模型，不用任何 Flux 模型**（2026-10-01）。参数锁在 `assets/imagegen/generate.py` 的预设和美术工具包的工作流里，不手调。
-
-| 模型 | 参数 | 用于 |
-|---|---|---|
-| **Qwen-Image-2512**（主力，`qwen2512fast`） | GGUF Q6_K + Lightning 8 步 LoRA（强度 1），8 步，CFG 1，euler / simple | 人物、事件插图、庄园与军队彩绘、图标、纹章、桌面道具、房屋参考图 |
-| **Qwen-Image-2512**（精修，`qwen2512`） | 不加 LoRA，50 步，CFG 4，负面词生效 | 选定后需要更高质量时重出 |
-| **Z-Image Turbo**（`zimage`） | 8 步，CFG 1，res_multistep / simple，无负面词通路 | 航拍地面、树冠、兵种参考图 |
-| **通用** | **固定 seed 做变体**：同一角色的表情差分务必锁 seed，只改表情词；默认 seed 954159497 | 全部 |
-| **放大** | 用保留笔触的放大器（如 SUPIR / 4x-UltraSharp），**不要**用会抹平颗粒的通用超分 | 需要放大时 |
+模型、步数和 CFG 是 `generate.py` 的预设：默认 `qwen2512desk4`，改图默认 `qwenedit_desk`，各预设的用途见出图流程的 "Models and machines"。同一张图做变体时锁住 seed，只改要变的词。
 
 ---
 
 ## 2. 人物立绘 `C-`
 
-> **多样性原则**：55 个角色在**年龄（14–75）、性别、体型、地域族裔、社会阶层、情绪基调**六个维度上刻意打散。每个角色都有一个「性格标签」和一个**手部动作**——手是最能传达性格的部位，也是 AI 最容易画崩的部位，所以每条 prompt 都明确指定了手在做什么。
+> **多样性**：这些泛型人物在年龄、性别、体型、地域族裔、社会阶层、情绪基调上刻意打散。每条都明确写手在做什么：手最能传达性格，也最容易画崩。
 >
-> 所有 prompt 默认拼接 `[S]` 开头、`[C-PORTRAIT]` 结尾（另有标注的除外）。
+> 主 prompt 前接 `[S]`、后接 `[C-PORTRAIT]`（另有标注的除外），半身像只用来定风格，不进游戏。
 >
-> **`**外貌**` 行（2026-09-11 起）**：只写长相和衣着，不写动作、道具、构图。全身立绘和对话头像用它而不是主 prompt 来拼：`[S] + 外貌 + P-xx 姿态 + [C-FULL]`，`[S] + 外貌 + E-xx 表情 + [C-BUST]`。主 prompt 里的王座、酒杯、账簿这类道具在全身像里会变成半截家具，所以要拆开。游戏里实际用的是这两档，`[C-PORTRAIT]` 半身像只用来定风格。
+> **`**外貌**` 行**：只写长相和衣着，不写动作、道具、构图。全身和头像用它而不是主 prompt 来拼：`[S] + 外貌 + P-xx 姿态 + [C-FULL]`，`[S] + 外貌 + E-xx 表情 + [C-BUST]`。主 prompt 里的王座、酒杯、账簿在全身像里会变成半截家具。
 
 ### 2.1 王室与高等贵族
 
@@ -823,17 +755,15 @@ leaning in confidentially, eyebrows raised, a broad genuinely warm salesman's sm
 
 ---
 
-## 2.6 本作角色 `K-`（2026-09-13 新增）
+## 2.6 本作角色 `K-`
 
-> §2 的 `C-01`~`C-55` 是**泛型原型**（年迈的国王、算计的王后…），而游戏里实际存在的是 `data/council/founding_council.csv` 和 `data/council/roles.csv` 里这 **21 个有名有姓的人**。头像格和档案栏要的是后者，所以这里一人一条。
+> `C-` 是泛型人物，`K-` 是游戏里有名有姓的人，一人一条。年龄、性格、身份取自 `data/council/roles.csv`（顾问的在 `founding_council.csv`），不是编的；面部细节是为区分人物而设定的。
 >
-> **每条都有 `**外貌**` 行**（只写长相和衣着，不写道具）——这是 `[C-BUST]` 和 `[C-FULL]` 两档的必要条件，没有它脚本会退回用带道具的主 prompt，效果差。
+> **每条都有 `**外貌**` 行**，没有它脚本会退回用带道具的主 prompt。`K-` 用风格核 `STYLE_CORE_commanders_fp2.txt` 和 `[C-FIGURE]` 出全身，见出图流程的 "People"。
 >
-> **角色 id** 那一行把条目接回游戏：`data/cast_art.csv` 按它把 `K-` 编号映射到 `assets/2D/portraits/cast/<id>.png`。
+> **角色 id** 那一行是游戏里的 id。`assets/imagegen/cast_art.csv` 把它对应到 `K-` 编号，装成 `assets/2D/portraits/cast/<id>.png` 和 `full/<id>.png`。
 >
-> 年龄、性格、身份都取自那两张 CSV，不是编的——例如马尔文领主七十一岁且 `sickly`，所以外貌写的是佝偻、消瘦、穿着不合时令的厚皮袍。
->
-> **不出现任何王国名**（架构约束 5）：外邦人物只写"来自西部丘陵"「来自东方宫廷」这类说法。
+> **不出现任何王国名**（`CLAUDE.md`，设计不变量 5）：外邦人物只写"来自西部丘陵""来自东方宫廷"这类说法。
 
 #### `K-01` 国王阿尔德里克 · King Aldric Valorin
 
@@ -1045,10 +975,9 @@ leaning in confidentially, eyebrows raised, a broad genuinely warm salesman's sm
 [S], a European guildmaster of thirty-nine, broad-shouldered and capable, plaited brown hair under a linen cap, in a sober fur-collared brown gown with a guild badge, one hand resting on her purse, direct and businesslike, [C-PORTRAIT]
 ```
 
+### 指挥官
 
-### P2 指挥官样张：由角色表核对年龄、身份和家族
-
-> K-22–K-24 为新指挥官首批样张；外貌细节为美术设定，年龄和称谓来自角色表。人物不携带王冠、旗帜或文字。
+> 人物不携带王冠、旗帜或文字。
 
 #### `K-22` Dame Delphine O-kala
 
@@ -1079,11 +1008,6 @@ leaning in confidentially, eyebrows raised, a broad genuinely warm salesman's sm
 ```
 [S], a 55-year-old European woman with a broad weather-beaten face, pale freckled skin, visible lines around the mouth and eyes, steel-grey hair braided close to the head with a few loose wisps, a sturdy build, wearing a faded oxblood wool tunic beneath a sleeveless matte dark brown wool surcoat with an unbroken closed front over a padded linen coat, its short neck slit tied with two simple linen cords, hand-sewn hems and no metal chest fasteners or pockets, a short drab olive wool cloak clasped at the shoulder, a wide plain belt, dark hose and patched leather boots, patient and steady-eyed, standing in an unhurried three-quarter pose, hands folded at her waist with fingers together, one person only, bare-headed, empty hands, no text, no lettering, no crown, no flag, [C-FULL]
 ```
-
-
-### P2 指挥官肖像生产清单
-
-> 本国与入侵国候选含预备人员；年龄、称谓和家族按角色表记录。面部细节为区分人物而设定，生成后逐批审阅，不能以清单条目冒充图片已完成。
 
 #### `K-25` Ser Alaric Fenwick
 
@@ -3869,13 +3793,11 @@ leaning in confidentially, eyebrows raised, a broad genuinely warm salesman's sm
 
 ## 3. 表情与姿态差分 `E-` / `P-`
 
-> **⚠️ 关键规则：表情差分绝对不要重新生成整张图。**
+> **表情差分不要重新生成整张图**：拿已定稿的立绘去改（`generate.py --images <定稿图>`），指令写 `change only the facial expression to: [E-xx 片段], keep the clothing, hair, hands, lighting and background exactly unchanged`，seed 锁定。
 >
-> 正确做法：拿 `C-xx` 已定稿的立绘作为输入，用**图生图 / 局部重绘**（Qwen-Image-Edit-2511，`generate.py --model qwenedit_fast --images`），只重绘面部区域，锁定 seed。这样服装、发型、配饰、光照逐像素不变，只有表情变。
->
-> 用法：`<C-xx 定稿图>` + `change only the facial expression to:` + `[E-xx 片段]` + `keep the clothing, hair, hands, lighting and background exactly unchanged`
+> 用彩铅核直接出图时，片段由 `--expression` 和 `--pose` 接到人物的外貌后面。游戏里说话的姿势不用本章，见出图流程的 "People"。
 
-### 3.1 表情片段 `E-`（16 种，覆盖大战略常用情绪状态）
+### 3.1 表情片段 `E-`
 
 | ID | 情绪 | 片段 |
 |---|---|---|
@@ -3896,9 +3818,7 @@ leaning in confidentially, eyebrows raised, a broad genuinely warm salesman's sm
 | `E-15` | 惊讶 · Shock | `eyebrows shot high, forehead creased in horizontal lines, eyes fully round, jaw dropped open` |
 | `E-16` | 决意 · Resolve | `eyes locked directly forward and unblinking, brows level and low, mouth firm and closed, chin set, whole face still` |
 
-### 3.2 姿态片段 `P-`（12 种，用于生成同一角色的不同全身立绘）
-
-> 姿态差分**需要重新生成**（不是局部重绘），所以务必：锁定角色 LoRA + 锁定 `[S]` + 只替换姿态描述。
+### 3.2 姿态片段 `P-`
 
 | ID | 姿态 | 片段 |
 |---|---|---|
@@ -3915,144 +3835,11 @@ leaning in confidentially, eyebrows raised, a broad genuinely warm salesman's sm
 | `P-11` | 举杯 | `standing and raising a horn cup high with one arm, the other arm flung wide, body open` |
 | `P-12` | 被押解 | `standing with the wrists bound in front, shoulders pulled back, head up in defiance or down in defeat` |
 
-### 3.3 差分矩阵建议
-
-主要角色（王室、可玩角色）出全套；次要角色只出必要的：
-
-| 角色等级 | 表情 | 姿态 | 单角色图数 |
-|---|---|---|---|
-| 主要（约 12 人） | 全 16 种 | 6 种 | 22 |
-| 次要（约 20 人） | E-01/02/04/06/08/16 共 6 种 | 2 种 | 8 |
-| 背景（约 23 人） | E-01 + E-02 | 1 种 | 2 |
-
-**人物类总图数约 12×22 + 20×8 + 23×2 = 470 张。** 这是排期时要按的数。
-
 ---
 
-## 4. 世界地图底图 `M-`
+## 4. 地图图廓件 `M-`
 
-> **⚠️ 最重要的一条规则：AI 不画地理形状。**
->
-> 海岸线、河流、山脉位置、疆界必须来自真实 GIS 数据（Natural Earth / GEBCO / SRTM）。流程是：**QGIS 渲染出结构素图（线稿 + 高程灰度）→ 作为 ControlNet(lineart + depth) 输入 → 用下面的 prompt 上画风。**
->
-> 直接拿这些 prompt 让 AI 凭空生成地图，会得到漂亮但地理上完全虚构的东西。
-
-### 4.1 分 zoom 层级的底图画风
-
-#### `M-01` z0–z2 世界层底图 · World Plate
-**用途**：主界面最外层，整个已知世界 | **画幅**：`[C-MAP]`
-```
-[S] an antique world map plate on aged cream laid paper, landmasses rendered in pale
-ochre and moss green with delicate stippled coastlines, oceans in a very light wash of
-slate blue with fine parallel hatching only near the shores, no political borders, no
-place names, no text of any kind, extremely restrained detail suitable for viewing at
-great distance, the paper's laid lines and a faint foxing of age visible throughout,
-generous empty margins [C-MAP]
-```
-
-#### `M-02` z3–z4 大陆层底图 · Continental Plate
-```
-[S] a continental scale antique map plate on cream laid paper, land in layered ochre and
-moss green with major mountain ranges indicated by soft grey brown hachure strokes, major
-rivers as thin sepia lines, coastlines finely stippled, sea in pale slate blue with
-sparse hatching, no borders, no text, no settlements, medium detail density, even
-weighting across the whole sheet [C-MAP]
-```
-
-#### `M-03` z5–z6 区域层底图 · Regional Plate
-```
-[S] a regional antique map plate on cream laid paper, hill and mountain relief drawn in
-fine brown hachure strokes following the slope direction, forests indicated by small
-repeated moss green tree symbols, marshes by short horizontal dashes, rivers as tapering
-sepia lines widening downstream, cultivated land in pale ochre stipple, no text, no
-political borders, high detail density, uniform across the sheet [C-MAP]
-```
-
-#### `M-04` z7–z8 省级底图 · Provincial Plate
-```
-[S] a provincial scale antique map plate on cream laid paper, individual wooded copses
-and field boundaries visible as fine pencil lines, roads as double dashed sepia lines,
-streams and fords picked out, relief in delicate cross hatched shading, hedgerows and
-strip fields suggested by directional hatching, no text, no icons, very high detail
-density, the drawing tighter and finer than at lower zoom [C-MAP]
-```
-
-#### `M-05` z9–z11 城域底图 · Environs Plate
-```
-[S] a town environs map plate on cream laid paper drawn at high magnification, individual
-field strips, orchards as dotted grids, mill leats, bridges, tracks and hedge lines all
-rendered in fine sepia pencil, subtle ochre and moss green colour washes over the fields,
-building footprints as small solid umber blocks, no text, no labels, extremely fine line
-work [C-MAP]
-```
-
-#### `M-06` z12+ 街区底图 · Street Plate
-```
-[S] a medieval town street plan on cream laid paper, individual burgage plots and timber
-framed building footprints drawn as fine outlined blocks in umber, street surfaces left
-as bare paper, the town wall and gates picked out in heavier line, wells courtyards and
-gardens indicated, a river with a stone bridge, no text, no labels, architectural
-draughtsman precision [C-MAP]
-```
-
-### 4.2 底图叠加层
-
-#### `M-07` 海洋层 · Ocean Overlay
-```
-[S] a seamless antique cartographic ocean surface on cream laid paper, very pale slate
-blue wash, fine parallel horizontal hatching lines increasing in density toward the top
-of the frame, occasional faint stipple, no waves, no ships, no monsters, no text, entirely
-uniform and tileable, extremely low visual weight so overlaid symbols read clearly
-[C-TILE]
-```
-
-#### `M-08` 高程晕滃层 · Hachure Relief Overlay
-```
-[S] an antique cartographic hillshade layer, brown grey hachure strokes radiating down
-the fall line of slopes, dense on steep faces and absent on flat ground, drawn in raw
-umber pencil on transparent ground with no base colour, no outlines, no text, designed to
-be multiplied over a coloured basemap [C-MAP]
-```
-
-#### `M-09` 政治疆界层 · Border Overlay
-```
-[S] antique cartographic political boundary lines, a fine solid sepia line paired with a
-soft feathered band of translucent colour bleeding inward from the line, in the manner of
-hand tinted eighteenth century atlas borders, drawn in colored pencil with visible
-granular edge, on transparent ground, no fill, no text [C-MAP]
-```
-
-#### `M-10` 战争迷雾层 · Fog of War Overlay
-```
-[S] an unexplored region treatment for an antique map, the paper left blank cream with
-only the faintest ghost of a graphite underdrawing, edges dissolving into loose
-unfinished pencil strokes and open paper, as if the cartographer stopped drawing, soft
-irregular boundary, no hard edge, no text [C-MAP]
-```
-
-#### `M-11` 做旧层 · Aging Overlay
-```
-[S] an aged paper damage layer, soft brown foxing spots, a faint tea coloured stain
-blooming from one corner, two horizontal fold creases with slight abrasion along them,
-a scatter of tiny wormholes, fine paper fibre texture, on transparent ground, no
-imagery, no text, subtle and low contrast, designed as a multiply overlay [C-TILE]
-```
-
-#### `M-12` 图廓装饰边 · Map Border Frame
-```
-[S] an antique map plate border frame, a double ruled sepia line enclosing a narrow band
-of graduated latitude ticks, with restrained foliate corner ornaments in raw umber and a
-faint verdigris accent, drawn in colored pencil, the centre entirely empty cream paper,
-no text, no numerals, symmetrical [C-MAP]
-```
-
-#### `M-13` 罗盘玫瑰 · Compass Rose
-```
-[S] an antique compass rose drawn in colored pencil, a sixteen point star with alternating
-raw umber and pale ochre limbs, a fine circular graduated ring around it, the north point
-marked with a slender fleur de lis, subtle granular pencil shading giving each limb
-volume, isolated on transparent background, no text, no letters [C-ICON]
-```
+> 地图的形状、地形和边界不由图片画：它们来自地图包和 3D 地形（`tools/map3d/README.md`）。这里只有比例尺，游戏用代码照它的样子画（`scripts/common/draw/scale_bar.gd`）。
 
 #### `M-14` 比例尺 · Scale Bar
 ```
@@ -4066,11 +3853,7 @@ background, no numerals, no text [C-ICON]
 
 ## 5. 地形平铺贴图 `T-`
 
-> **用途**：这 20 张贴图是让 1600 万张地图瓦片变得可行的关键。由代码按 GIS 的地表分类数据（landcover raster）程序化拼贴，而不是逐张生成瓦片。
->
-> **每种务必出 4–6 个变体**（改 seed 不改 prompt），拼贴时随机取用，否则大面积区域会出现肉眼可见的重复图案。
->
-> 所有 prompt 结尾统一用 `[C-TILE]`。
+> 彩铅画的地表贴图，后接 `[C-TILE]`。3D 地图的地面不用它们，用航拍地面（`terrain_aerial_prompts.csv`、`ground_v2_prompts.csv`）。同一种地表用在大片区域时出几个变体（只改 seed），否则看得出重复。
 
 | ID | 地形 | Prompt 主体（前接 `[S]`，后接 `[C-TILE]`） |
 |---|---|---|
@@ -4099,11 +3882,13 @@ background, no numerals, no text [C-ICON]
 
 ## 6. 地图元素与图标 `I-`
 
-> **通用规则**：全部使用 `[C-ICON]`（正交俯视 3/4 角、无背景、无地面、无投影到地面的影子）。
+> 前接 `[S]`，后接 `[C-ICON]`（正交俯视 3/4 角、无背景、无地面、无投影）。
 >
-> **必须做的一步**：每个图标出 **3 档尺寸版本**（大 256px / 中 128px / 小 64px），**分别生成而不是缩放**。缩放会把彩铅颗粒糊掉，且小尺寸下细节会变成噪点。小尺寸版本的 prompt 追加 `extremely simplified, bold readable silhouette, minimal internal detail`。
+> 64 px 的小图标加 `--small`，它追加 `extremely simplified, bold readable silhouette, minimal internal detail`：从大图缩下来，细节会变成噪点。
 >
-> 势力归属靠**代码染色**（把图标的中性色相做 hue-shift），不要为每个势力单独生成图标。
+> 势力归属靠代码染色，不为每个势力单独生成图标。
+>
+> `I-01`~`I-46` 里只有 `I-40` 装进了游戏；`I-47` 起是界面图标（§6.7）。
 
 ### 6.1 聚落分级
 
@@ -4174,11 +3959,11 @@ background, no numerals, no text [C-ICON]
 | `I-38` | 灯塔 | `a medieval lighthouse, a squat round stone tower on a headland with an open fire platform at the top` |
 | `I-39` | 驿站客栈 | `a roadside medieval inn, a timber-framed building with a projecting upper floor, a hanging painted sign bracket with a blank board, a stable and a horse trough` |
 
-### 6.8 地图标记（兴趣点，2026-09-11 新增）
+### 6.8 地图标记（兴趣点）
 
-> 地图包里的标记类型比 6.5/6.6 多（Azgaar 的 markers：encounters、brigands、pirates、statues、necropolises、caves、volcanoes、waterfalls、circuses、jousts、fairs…）。类型到图标的映射表随 2D 地图删除了。
+> 地图包里的标记类型比 6.5、6.6 多出的几种。
 >
-> **没有怪物、地牢和冒险小队**（裁定 2026-09-12：这是中世纪写实硬核战略）。Azgaar 默认会生成 `hill-monsters` / `sea-monsters` / `lake-monsters` / `dungeons` / `party`，全部不收——`data/world/marker_types.csv` 列出这个世界承认的类型，导入器丢掉其余的，**所以重新导出地图也带不回来**（2026-09-12 重跑导入器验证：只有 markers.csv 变了，少 8 行，其余表逐字节不变）。同理删掉了 §6.9 的 `D-22 海怪`，`D-16` 从「童话城堡」改成一座真实石堡，`I-43` 从「插着骷髅的匪巢」改成一座普通的匪徒营地。
+> **没有怪物、地牢和冒险小队**：这是中世纪写实战略。`data/world/marker_types.csv` 列出这个世界承认的标记类型，导入器丢掉其余的，所以重新导出地图也带不回来。
 
 | ID | 对象 | Prompt 主体 |
 |---|---|---|
@@ -4197,7 +3982,7 @@ background, no numerals, no text [C-ICON]
 | `I-41` | 葡萄酒 | `an oak wine barrel on its side with an iron-banded rim, a wooden bung and a dark bunch of grapes on the vine leaf beside it` |
 | `I-42` | 羊毛 | `a tied fleece of raw cream wool with a pair of iron shears and a wooden drop spindle wound with yarn` |
 
-> **界面维度图标**（2026-09-13，顶栏资源和国家卡的各维度全部改用图标，文字退到悬停提示）：同一画幅、同一风格核、同一静物片段，所以一整套读起来是一家的。对应关系在 `data/screens/ui/resource_icons.csv` 的 `texture` 列（谷物直接用 `I-40`）。图标在界面里只有 20 设计像素，主体要**一眼可辨的大剪影**，配件不超过两三样。
+> **界面维度图标**：顶栏资源和国家卡的各个维度，与上面同一画幅、同一风格核、同一静物片段，一整套读起来是一家的。`assets/imagegen/ui_icon_art.csv` 把编号对应到图标的 key，装进 `assets/2D/icons/resources/<key>.png`。图标在界面里很小，主体要是**一眼可辨的大剪影**，配件不超过两三样。
 
 | ID | 维度 | Prompt 主体 |
 |---|---|---|
@@ -4217,7 +4002,7 @@ background, no numerals, no text [C-ICON]
 | `I-60` | 城镇 · Towns | `a cluster of three timber-framed town houses with steep red tile roofs behind a low stone wall` |
 | `I-61` | 乡村 · Country | `a thatched farmhouse beside a small field of ripe wheat and an apple tree` |
 
-> **manor 信息卡图标与罗盘**（2026-09-14）：信息卡上各属性的图标（`manor_*`，与界面维度图标同一画幅、同一风格核、同一静物片段），以及地图右上角的**木质罗盘**（`I-73`：做旧橡木、船舵、齿轮，一点立体感，`install_map_art.py compass` 装进 `assets/2D/ui/compass/compass.png`，游戏里随时间流逝顺时针转）。
+> **庄园信息卡图标与罗盘**：信息卡上各属性的图标（`manor_*`），以及地图上的**木质罗盘**（`I-73`：做旧橡木、船舵、齿轮，一点立体感），由 `install_map_art.py compass` 装进 `assets/2D/ui/compass/compass.png`。
 
 | ID | 维度 | Prompt 主体 |
 |---|---|---|
@@ -4234,7 +4019,7 @@ background, no numerals, no text [C-ICON]
 | `I-72` | 价格 · Price | `a brass merchant's balance scale with a few gold coins in one pan, arranged as a small still-life group on bare paper, no container beyond what is described` |
 | `I-73` | 罗盘 · Compass | `a round wooden compass rose set inside a carved wooden ship's steering wheel with eight turned spokes ending in handles, interlocking brass gear wheels showing behind the rose between the spokes, the rose painted with a sixteen-point star and a north mark, weathered aged oak with worn varnish, scratches and darkened edges, brass rim and pins, seen face-on from straight above with a little raised relief and a soft shadow under the rim, the whole wheel isolated on bare paper` |
 
-> **顶栏时钟、菜单、城镇特征与货物类别图标**（2026-09-15：信息卡和顶栏里所有只靠代码画的字形都换成彩绘图标，"特别是 top bar 太丑"）：同一画幅 `[C-ICON]`、同一风格核、同一静物片段；装进 `assets/2D/icons/resources/<key>.png`（`install_map_art.py ui`，64 px）。顶栏的王冠复用 `I-52`，城镇财富与金库复用 `I-71` / `I-47`。编号到 `I-99` 为止（两位数是库的格式）。
+> **顶栏、菜单、城镇特征与货物类别图标**：同一画幅、同一风格核、同一静物片段，由 `install_map_art.py ui` 安装。`I-100` 起的界面图标不在本库，在 `assets/imagegen/icons_round3_prompts.csv`。
 
 | ID | 维度 | Prompt 主体 |
 |---|---|---|
@@ -4267,65 +4052,16 @@ background, no numerals, no text [C-ICON]
 
 > **补充资源图标**（同样格式，按需生成）：`铁 — a stack of rough iron blooms and a pair of tongs`；`盐 — a heaped cone of white salt on a coarse cloth with a wooden scoop`；`银 — a small pile of hammered silver pennies and an ingot`；`木材 — a stacked cord of split oak logs with a felling axe`；`战马 — a coiled leather bridle, a curb bit and a horseshoe`；`香料 — three small open sacks of saffron, pepper and cinnamon bark with a brass scale pan`；`毛皮 — a rolled bundle of marten and fox pelts tied with cord`；`蜂蜜与蜡 — a woven straw skep, a honeycomb section and a beeswax candle`。
 
-### 6.9 手绘地图装饰件 `D-`（2026-09-12 新增）
+### 6.9 庄园图例 `D-`
 
-> **这一组不属于 `I-`，风格核也不一样。** 2026-09-12 定的方向：地图上的符号走单色深褐的手绘故事书地图风，人物和事件插图继续用 §1.1 的 v2 彩铅风。所以 `D-` 用 `STYLE_CORE_map_sepia.txt`（附录 A 第二段）配 `NEGATIVE_map_sepia.txt`（附录 B 第二段），画幅用 `[C-MAPMARK]`（平侧立面、纯白底），不是 `[C-ICON]` 的正交俯视 3/4 角。
+> 单色深褐的手绘故事书地图风：风格核 `STYLE_CORE_map_sepia.txt`（自带同名负面词），画幅 `[C-MAPMARK]`（平侧立面、纯白底），不是 `[C-ICON]` 的俯视 3/4 角。
 >
-> **纯白底是硬要求**：白纸经 `assets/imagegen/sepia_alpha_template.json` 的亮度转 alpha 变成透明，褐色笔触的毛边天然保留半透明。生成时底一旦带羊皮纸色或画框，去底就会连着底一起留下。
+> **纯白底是硬要求**：`post.py` 把白纸变成透明（`sepia_alpha_template.json`），底一带羊皮纸色或画框，去底就会连着底一起留下。
 >
-> **自然件要另配一份负面词**（2026-09-12 踩到的坑）：第一批 `D-01`~`D-18` 跑出来，针叶林里长出教堂、山脚杵着城堡、连沼泽和岩堆都带塔楼。原因在风格核自己——它原来写着 `steep exaggerated roofs, tall slender towers and oversized doorways`，那是为聚落写的，套到树和山上模型就把被要求画的塔楼塞进来。风格核里那句已经换成不指定题材的措辞，另外给自然件配了 `NEGATIVE_map_sepia_natural.txt`（在通用负面词前面加禁掉一切建筑），跑 `D-01`~`D-12`、`D-17`~`D-26` 时用 `--negative-file NEGATIVE_map_sepia_natural.txt`；聚落五档 `D-27`~`D-31` 和 `D-13`~`D-16` 本来就是建筑，用通用那份。
->
-> `D-` 收散布装饰件和聚落五档。桥（`I-34`）、灯塔（`I-38`）、风磨坊（`I-21`）、教堂（`I-12`）这类单体不重复立条目——同一条 `I-` 主体换 `--style-file STYLE_CORE_map_sepia.txt --canvas C-MAPMARK` 重出一张就够用。但**聚落五档不能这么复用**，见下表前的说明。
+> 图例本身没有装进游戏，它们是 §6.11 庄园彩绘 `B-01`~`B-36` 的底稿，一一对应。每种主业（`data/economy/manor_focus.csv`）小、中、大三张，一张里画齐主宅和该产业的作业场。
 
 | ID | 对象 | Prompt 主体 |
 |---|---|---|
-| `D-01` | 针叶树（单株） | `a single conifer drawn as a map symbol, a narrow spire of stacked drooping branch tiers with a short bare trunk, tiny and simple` |
-| `D-02` | 针叶林丛 | `a clump of five conifers of staggered heights standing close together as one map symbol, their crowns overlapping, a suggestion of undergrowth at the base` |
-| `D-03` | 阔叶树（单株） | `a single broadleaf tree drawn as a map symbol, a stout short trunk splitting into two limbs under a wide billowing crown of scalloped foliage clumps, a few exposed roots` |
-| `D-04` | 阔叶树丛 | `a clump of three broadleaf trees of different sizes standing as one map symbol, their rounded crowns overlapping into a single billowing mass` |
-| `D-05` | 枯树 | `a dead tree drawn as a map symbol, a gnarled leafless trunk with a hollow knot and two clawing bare branches, bark peeling, sinister and twisted` |
-| `D-06` | 灌丛与荆棘 | `a low thicket of bramble and scrub drawn as a map symbol, a tangled rounded mass of thin arching stems with small leaves and a few thorns` |
-| `D-07` | 丘陵鼓包 | `a pair of low rolling hills drawn as a map symbol, two overlapping smooth humps with a soft crease between them, hatching only along the lower slope` |
-| `D-08` | 单峰山 | `a single mountain peak drawn as a map symbol, a steep angular cone with a notched ridge line and a shaded facet on one flank, hatched cliffs` |
-| `D-09` | 连绵山脉 | `a short mountain range drawn as one map symbol, four angular peaks of descending height overlapping in a row, each with one shaded flank` |
-| `D-10` | 耕地条田格 | `a block of ploughed strip fields drawn as a map symbol, a rectangle divided into narrow furrowed strips by fine parallel lines, a low hedge along one edge` |
-| `D-11` | 葡萄园架 | `a vineyard plot drawn as a map symbol, rows of low staked vines on a rectangle of sloping ground, each row a line of small tied bundles` |
-| `D-12` | 路牌指路柱 | `a wooden wayside signpost drawn as a map symbol, a leaning post carrying two blank pointing boards, a stone at its foot and a tuft of grass` |
-| `D-13` | 独立农舍 | `a lone thatched cottage drawn as a map symbol, a small steep-roofed cob building with a low door, one shuttered window and a thin line of smoke` |
-| `D-14` | 木架市镇屋 | `a timber-framed town house drawn as a map symbol, a tall narrow building with an exposed frame, a jettied upper floor, a steep tiled gable facing front and small shuttered windows` |
-| `D-15` | 双塔城门楼 | `a town gatehouse drawn as a map symbol, a crenellated stone block pierced by a tall arched gateway, flanked by two round towers with conical caps and a short stub of wall on each side` |
-| `D-16` | 城堡 | `a stone castle drawn as a map symbol, a square keep behind a crenellated curtain wall with round corner towers under conical roofs and a gatehouse, a pennant on the keep, plainly built and defensible` |
-| `D-17` | 岩露头 | `a rocky outcrop drawn as a map symbol, three angular boulders stacked on a low shelf of fractured stone with hatched shadow faces` |
-| `D-18` | 沼泽草丛 | `a patch of marsh drawn as a map symbol, tufts of tall reed and sedge rising from short horizontal water dashes with one standing pool` |
-| `D-19` | 大帆船 | `a three-masted medieval carrack drawn as a map symbol, a high stern castle, bellied square sails, a pennant streaming from the mainmast and a small bow wave` |
-| `D-20` | 小帆船 | `a single-masted cog drawn as a map symbol, a broad clinker hull with a steering oar, one square sail on a yard and a small pennant` |
-| `D-21` | 沉船残骸 | `a shipwreck drawn as a map symbol, a broken hull half sunk at an angle with a snapped mast and torn rigging trailing in the water, exposed ribs` |
-| `D-22` | 鲸 | `a whale drawn as a map symbol, a great smooth-backed whale breaching among short water dashes with a spout above it, the way a real animal is drawn on an old chart — no monster, no tentacles, no teeth` |
-| `D-23` | 礁石小岛 | `a tiny rocky islet drawn as a map symbol, a low mound of stone ringed by short water dashes with two leaning palms and a spar of driftwood` |
-| `D-24` | 棕榈树 | `a single palm drawn as a map symbol, a slender curving ringed trunk under a crown of long drooping fronds, a small tuft of grass at its foot` |
-| `D-25` | 高脚屋 | `a stilt hut drawn as a map symbol, a small thatched shack raised on timber legs above the shallows with a plank walkway and a beached dugout canoe below` |
-| `D-26` | 海面波纹记号 | `a small group of cartographic wave marks, three short shallow open curves like flattened birds scattered at different angles, the standard filler mark of an old sea chart, extremely simple` |
-
-**聚落五档**（2026-09-12 补）：第一批试图证明 `I-01`~`I-05` 的主体压不住立体感——那五条是当年为 `[C-ICON]` 的俯视 3/4 角写的，本身就在描述一个立体沙盘，换画幅也改不掉。所以这里按平侧立面另写五条，（当年 `settlement_art` 表的五档对应到这里，该表已随 2D 地图删除）不再复用 `I-`。
-
-| ID | 对象 | Prompt 主体 |
-|---|---|---|
-| `D-27` | 农庄（1 级） | `a single thatched longhouse drawn as a map symbol, one steep straw roof over a low cob wall, a small plank door, a leaning wattle fence and a haystack beside it, one thin curl of smoke` |
-| `D-28` | 村庄（2 级） | `a village drawn as one map symbol, four small thatched cottages of staggered heights standing in a row, a squat church tower with a short spire rising behind them, a low hedge running along the front` |
-| `D-29` | 集镇（3 级） | `a market town drawn as one map symbol, a row of timber-framed houses with exposed frames, jettied upper floors and steep tiled gables, a stone market cross before them, a church spire behind, a stub of wooden palisade at each end` |
-| `D-30` | 城市（4 级） | `a walled city drawn as one map symbol, a crenellated stone wall across the front pierced by an arched gate between two round towers, steep tiled roofs crowded behind the wall and a cathedral with twin towers rising above them` |
-| `D-31` | 大都会（5 级） | `a great city drawn as one map symbol, a long crenellated wall with many towers across the front, behind it a dense rank of steep roofs and slender spires and one tall cathedral, a bridge lined with houses running out to one side` |
-| `D-32` | 庄园十档 1（≤3 千人） | `a tiny holding: a single thatched cottage with one narrow strip field of furrows beside it, drawn as one map symbol in flat side elevation, the fields as furrowed rectangles of fine parallel lines lying flat in the foreground, everything joined into one compact group with nothing scattered` |
-| `D-33` | 庄园十档 2 | `a small holding: a thatched farmhouse and a lean-to barn, two strip fields in front, drawn as one map symbol in flat side elevation, the fields as furrowed rectangles of fine parallel lines lying flat in the foreground, everything joined into one compact group with nothing scattered` |
-| `D-34` | 庄园十档 3 | `a farmstead: house, barn and a wattle-fenced yard with a haystack, three strip fields in a row before it, drawn as one map symbol in flat side elevation, the fields as furrowed rectangles of fine parallel lines lying flat in the foreground, everything joined into one compact group with nothing scattered` |
-| `D-35` | 庄园十档 4 | `a small manor: a stone house with a thatched barn and a round dovecote, four strip fields and a haystack, drawn as one map symbol in flat side elevation, the fields as furrowed rectangles of fine parallel lines lying flat in the foreground, everything joined into one compact group with nothing scattered` |
-| `D-36` | 庄园十档 5 | `a manor: a two-storey stone manor house in a walled yard with barn and stable, a block of strip fields to each side, drawn as one map symbol in flat side elevation, the fields as furrowed rectangles of fine parallel lines lying flat in the foreground, everything joined into one compact group with nothing scattered` |
-| `D-37` | 庄园十档 6 | `a manor with tenants: a stone hall with a gatehouse, two barns, three thatched tenant cottages and an orchard of small round trees, wide strip fields, drawn as one map symbol in flat side elevation, the fields as furrowed rectangles of fine parallel lines lying flat in the foreground, everything joined into one compact group with nothing scattered` |
-| `D-38` | 庄园十档 7 | `a large manor: a hall with a chapel beside it, a water mill by a pond, a tithe barn, a row of tenant cottages, broad strip fields, drawn as one map symbol in flat side elevation, the fields as furrowed rectangles of fine parallel lines lying flat in the foreground, everything joined into one compact group with nothing scattered` |
-| `D-39` | 庄园十档 8 | `a great manor: a hall with a corner tower, a chapel with a small spire, a mill, a tithe barn, dovecote, six tenant cottages, strip fields and an orchard, drawn as one map symbol in flat side elevation, the fields as furrowed rectangles of fine parallel lines lying flat in the foreground, everything joined into one compact group with nothing scattered` |
-| `D-40` | 庄园十档 9 | `a fortified manor: a hall behind a low crenellated wall with a gatehouse and a corner tower, chapel, mill, barns, a hamlet of cottages, extensive strip fields, drawn as one map symbol in flat side elevation, the fields as furrowed rectangles of fine parallel lines lying flat in the foreground, everything joined into one compact group with nothing scattered` |
-| `D-41` | 庄园十档 10（≥3 万人） | `a great manor estate: a moated hall with two towers, a chapel with a spire, a mill, a tithe barn, a dovecote, a hamlet of many cottages, wide strip fields bounded by hedges, drawn as one map symbol in flat side elevation, the fields as furrowed rectangles of fine parallel lines lying flat in the foreground, everything joined into one compact group with nothing scattered` |
-| `D-42` | 首都（3D 试验） | `a medieval capital city as one game piece: a great walled city on a low green hill, crenellated pale stone walls with many round towers, an arched gate between twin towers, dense steep red-tiled and slate roofs crowded inside, a cathedral with twin spires and a royal castle keep with banners on the crest, a small river with a stone bridge at the foot of the wall, the whole city isolated as a single object on a pure white background` |
 | `D-43` | 庄园·粮田·小 | `a small grain holding: a thatched cottage beside one narrow strip field of furrows, drawn as one map symbol in flat side elevation, everything joined into one compact group with nothing scattered, the ground of the holding lying flat in the foreground` |
 | `D-44` | 庄园·粮田·中 | `a grain manor: a stone farmhouse with a barn, a windmill on a low mound, three strip fields of furrows in front, drawn as one map symbol in flat side elevation, everything joined into one compact group with nothing scattered, the ground of the holding lying flat in the foreground` |
 | `D-45` | 庄园·粮田·大 | `a great grain estate: a manor hall with a tithe barn, two windmills, a hamlet of thatched cottages, wide strip fields of furrows bounded by hedges, drawn as one map symbol in flat side elevation, everything joined into one compact group with nothing scattered, the ground of the holding lying flat in the foreground` |
@@ -4363,19 +4099,13 @@ background, no numerals, no text [C-ICON]
 | `D-77` | 庄园·铁矿·中 | `an iron manor: a stone house with a bloomery furnace giving smoke, a timbered mine adit into the hill, ore carts and heaps of ore, drawn as one map symbol in flat side elevation, everything joined into one compact group with nothing scattered, the ground of the holding lying flat in the foreground` |
 | `D-78` | 庄园·铁矿·大 | `a great iron estate: a manor house with several bloomery furnaces giving smoke, mine adits into the hill, ore carts on rails, heaps of ore, a hamlet of cottages, drawn as one map symbol in flat side elevation, everything joined into one compact group with nothing scattered, the ground of the holding lying flat in the foreground` |
 
-> **产业庄园 `D-43`~`D-78`**（2026-09-14）：庄园图例按 **产业 × 规模** 分——十二种主业（`data/economy/manor_focus.csv`）各三档（小/中/大，人口三分位），一张里画齐主宅和该产业的作业场（粮田带风车、牧场带牛羊、林场带锯坑、渔村带码头、盐田带盐池、矿场带炉与坑道……）。地图上所有庄园图例**同一尺寸、居中**（不再有大有小），人口升档或主业改换，图例随之换张。取代了 `D-32`~`D-41` 的十档纯粮田版。
+### 6.10 经济产物图标 `G-`
 
-> **3D 试验 `D-42`**（2026-09-13）：同一个首都主体配五套 3D 风格核 `STYLE_CORE_3d_lowpoly / 3d_painted / 3d_diorama / 3d_watercolour / 3d_toon`（画幅 `[C-ICON]`；负面词文件已不在仓库），从中挑一种作为聚落 3D 化的方向。
+> 地图包 `economy/production.csv` 里各种货物的图。`assets/imagegen/goods_art.csv` 把 `good_code` 对应到 `G-` 编号。
 >
-> **庄园十档 `D-32`~`D-41`**（2026-09-13）：MANORS 视图里每座没有城镇的庄园按人口挂一张——主宅与农田画在一起，从一间茅屋一块条田到带护城河的大宅与整片田地。拼零件（房子、田块各自散布）被否掉：凌乱且不合理。用地图符号风格核和 `[C-MAPMARK]`，条田作为前景的平铺矩形一起画进符号里。
-
-### 6.10 经济产物图标 `G-`（2026-09-13 新增）
-
-> **为什么另立一章**：地图包的 `economy/production.csv` 把产出记到每个市镇，按省汇总后，**199 个省里共有 38 种主导货物**——这就是 ECONOMY 视图要画的那批图标，数量由数据定，不是拍脑袋定的。`data/goods_art.csv` 把 `good_code` 映射到这里的 `G-` 编号。
+> 同一条目出两种：`STYLE_CORE_map_sepia.txt` + `[C-MAPMARK]` 的单色图去色成灰度，由游戏按货物类别染色（`data/screens/ui/goods_palette.csv`），装进 `assets/2D/goods/marks/`；彩铅核 + `[C-ICON]` 的彩色图装进 `assets/2D/icons/goods/`。所以主体只写形状和质感，不写颜色。
 >
-> **风格**：和 `D-` 同一套——`STYLE_CORE_map_sepia.txt` + `[C-MAPMARK]`，出完**去色成灰度**，由引擎按货物类别染色（`data/screens/ui/goods_palette.csv`）。所以主体只写形状和质感，不写颜色。
->
-> **主体是静物**：`I-` 是建筑和地点，这里是**物**。追加片段由画幅负责，条目本身只描述摆在一起的几样东西。
+> **主体是静物**：条目只描述摆在一起的几样东西。
 
 | ID | 货物 | Prompt 主体 |
 |---|---|---|
@@ -4453,11 +4183,11 @@ background, no numerals, no text [C-ICON]
 
 ---
 
-### 6.11 庄园彩绘 `B-`（2026-09-14 新增）
+### 6.11 庄园彩绘 `B-`
 
-> **manor 信息卡顶部的建筑彩绘**（2026-09-14）：点开一座 manor，左栏信息卡上方三分之一显示它的产业庄园画——和地图图例 `D-43`~`D-78` **一一对应**（十二种主业 × 小/中/大，同一 `key`，`assets/imagegen/estate_paint_art.csv`），但**风格与人物立绘一致**：§1.1 的 v2 彩铅 `STYLE_CORE.txt`（风格核本身就要求建筑与人物同样上色），画幅 `[C-ESTATE]`（5:4 横幅、边缘淡入奶油纸）。不去底、保留颜色，按用途装入 `assets/2D/paintings/estates/<key>.png`（信息卡画面约 216×190 设计像素 × 最大约 3 倍窗口缩放 → 720×576）。
+> **庄园信息卡顶部的彩绘**：与 §6.9 的 `D-` 一一对应（`assets/imagegen/estate_paint_art.csv`），彩铅核、`[C-ESTATE]`（边缘淡入奶油纸），不去底、保留颜色，装入 `assets/2D/paintings/estates/<key>.png`。
 >
-> 主体沿用 `D-` 的内容（主宅 + 该产业的作业场），改成一幅上了色的乡间小景，允许几个劳作的小人物；不写"map symbol / flat side elevation"那类地图词。
+> 主体沿用 `D-` 的内容，改成一幅上了色的乡间小景，允许几个劳作的小人物；不写 "map symbol"、"flat side elevation" 那类地图词。
 
 | ID | 对象 | Prompt 主体 |
 |---|---|---|
@@ -4498,7 +4228,7 @@ background, no numerals, no text [C-ICON]
 | `B-35` | 庄园彩绘·铁矿·中 | `an iron manor: a stone house with a bloomery furnace giving smoke, a timbered mine adit into the hill, ore carts and heaps of dark ore, shown as one painted scene of the whole holding in its own countryside, a few small figures at work` |
 | `B-36` | 庄园彩绘·铁矿·大 | `a great iron estate: a manor house with several bloomery furnaces giving smoke, mine adits into the hill, ore carts on wooden rails, heaps of ore and a hamlet of cottages, shown as one painted scene of the whole holding in its own countryside, a few small figures at work` |
 
-> **军队信息卡彩绘**（2026-09-15："军队的 card info 还是 2D 彩绘风格"）：点地图上的军队棋子，左栏信息卡顶部显示这支军队主兵种的彩绘——与庄园彩绘同一风格核（v2 彩铅）、同一 `[C-ESTATE]` 画幅，装进 `assets/2D/paintings/armies/<arm>.png`（`assets/imagegen/army_paint_art.csv`）。
+> **军队信息卡彩绘**：这支军队主兵种的一幅画，风格核和画幅与庄园彩绘相同，按 `assets/imagegen/army_paint_art.csv` 装进 `assets/2D/paintings/armies/`。
 
 | ID | 主题 | Prompt 主体 |
 |---|---|---|
@@ -4509,7 +4239,7 @@ background, no numerals, no text [C-ICON]
 | `B-41` | 军队彩绘·舰队 | `a small fleet of medieval cogs with square sails and blue pennants sailing out of a harbour on a calm sea, shown as one painted scene on its own stretch of coast` |
 | `B-42` | 军队彩绘·王军 | `the king's own guard on parade: a mounted commander in a blue surcoat beneath a large royal banner, ranks of spearmen behind him before a castle gate, shown as one painted scene in its own countryside` |
 
-> **信使彩绘**（2026-09-28，spec 2026-09-28-courier-art-design (in git history) §4）：信使卡顶部（B-43..45，按种类）与恶劣天气（B-46）、看板回执阅读台（B-47）的彩绘。v2 彩铅核，`[C-COURIER]` 画幅（`generate.py --canvas C-COURIER`），骑手的衣着取自选定的设计稿 C4（传令旗手）/ S2（行商驮马），与地图上的 3D 模型一致；Z-Image 与 Qwen 各出图对比（2026-09-28，不用 klein），`install_map_art.py courier_paintings` 按 `assets/imagegen/courier_paint_art.csv` 装进 `assets/2D/paintings/couriers/<key>.png`。
+> **信使彩绘**：信使卡顶部按种类各一幅（`B-43`~`B-45`），恶劣天气（`B-46`），看板回执的阅读台（`B-47`）。彩铅核，`--canvas C-COURIER`；骑手的衣着与地图上的 3D 模型一致。按 `assets/imagegen/courier_paint_art.csv` 装进 `assets/2D/paintings/couriers/`。
 
 | ID | 主题 | Prompt 主体 |
 |---|---|---|
@@ -4519,9 +4249,9 @@ background, no numerals, no text [C-ICON]
 | `B-46` | 信使彩绘·恶劣天气 | `a herald messenger in a bright blue tabard with a gold cross on the chest, a soft brimmed hat with a white feather, white hose and tall dark riding boots, a brown leather dispatch case on a strap at his side, riding a white dappled horse with a blue gold-trimmed saddle cloth bearing a gold cross, a short pole fixed to his saddle carrying a small swallow-tailed blue pennon with a gold crown, on foot leading his horse by the reins through driving snow and deep mud on a hillside road, head bowed against the wind, shown as one painted scene in its own countryside` |
 | `B-47` | 信使彩绘·送达军营 | `a herald messenger in a bright blue tabard with a gold cross on the chest, a soft brimmed hat with a white feather, white hose and tall dark riding boots, a brown leather dispatch case on a strap at his side, riding a white dappled horse with a blue gold-trimmed saddle cloth bearing a gold cross, a short pole fixed to his saddle carrying a small swallow-tailed blue pennon with a gold crown, reining in at an army camp of tents and banners, leaning down to hand a sealed letter to a soldier, shown as one painted scene in its own countryside` |
 
-### 6.12 庄园建筑图标 `H-`（2026-09-14 新增）
+### 6.12 庄园建筑图标 `H-`
 
-> **manor 建筑槽位与建造菜单里的建筑图标**（2026-09-14）：风格与 manor 彩绘（§6.11 `B-`）和人物立绘一致——§1.1 的 v2 彩铅 `STYLE_CORE.txt`，画幅 `[C-ICON]`；每条只画**一座**建筑的完整剪影。出图经 `post.py --tier icon` 去底，`install_map_art.py buildings` 按 `assets/imagegen/building_art.csv` 装进 `assets/2D/icons/buildings/bld_<code>.png`（槽位格 34 设计像素 × 最大约 3 倍窗口缩放 → 128 px），由 `data/screens/ui/resource_icons.csv` 的 `bld_<code>` 行引用。建筑清单和地理约束见 `data/economy/manor_buildings.csv`。
+> 庄园建筑槽位与建造菜单里的图标：彩铅核、`[C-ICON]`，每条只画**一座**建筑的完整剪影。`post.py --tier icon` 去底后，按 `assets/imagegen/building_art.csv` 装进 `assets/2D/icons/buildings/bld_<code>.png`。建筑清单和地理约束见 `data/economy/manor_buildings.csv`。
 
 | ID | 对象 | Prompt 主体 |
 |---|---|---|
@@ -4624,15 +4354,15 @@ background, no numerals, no text [C-ICON]
 | `W-37` | 胜利 | `a laurel sprig curving upward with a small pennon flying from its tip, drawn in a single confident stroke` |
 | `W-38` | 败北 | `a broken staff snapped at the middle with a torn pennon hanging limp from the upper fragment` |
 
-### 7.5 WAR ROOM 工具卷与决议卷轴 `W-61` ~ `W-68`、`U-61`（2026-10-11）
+### 7.5 WAR ROOM 工具卷与决议卷轴 `W-61` ~ `W-68`、`U-61`
 
-> **用途**：WAR ROOM 工具卷（`WarToolSlot`）每个槽位的墨线图标，和右下角"Resolutions of the Council"卷起时的按钮（`WarDeployScroll`）。prompt 表是 `assets/imagegen/war_tool_prompts.csv`（`--prompts-file`，arms 同一路子）；装图 `install_map_art.py war_tools` 按 `war_tool_install.csv` 进 `assets/2D/war_room/tools/`，键在 `war_tool_art.tres`（`GameArt.WAR_TOOL_ART`）。
+> **用途**：WAR ROOM 工具卷（`WarToolSlot`）每个槽位的墨线图标，和决议卷起时的按钮（`WarDeployScroll`）。出图读的是 `assets/imagegen/war_tool_prompts.csv`（`--prompts-file`），`install_map_art.py war_tools` 按 `war_tool_install.csv` 装进 `assets/2D/war_room/tools/`。
 >
-> **风格核**：图标用 `STYLE_CORE_war_tool.txt` + `NEGATIVE_war_tool.txt`（单色深 umber 墨、粗钢笔线、一个大剪影、明写无框），画幅 `C-GLYPH`（纯白底、平视、无场景）。风格核里**不要写 brush / tool bar**：2026-10-11 Qwen 把 brush 画成一支毛笔和蜡笔交叉，把 tool bar 画成一圈外框。两个模型都跑，Qwen 的手绘质感好但每张约 2 分钟，Z-Image 偏矢量但十几秒一张。**不要用 `STYLE_CORE_map_sepia.txt` / `[C-MAPMARK]` / `[C-SYMBOL]`**——2026-10-11 实跑：那三处的 "map symbol" / "campaign map" 字样让两个模型都画出整张欧洲地图，把符号缩成角落一小块。主体句里也不许出现 map / staff map 字样。
+> **风格核**：图标用 `STYLE_CORE_war_tool.txt`（单色深 umber 墨、粗钢笔线、一个大剪影、无框）和画幅 `C-GLYPH`（纯白底、平视、无场景）；卷轴 `U-61` 是实物，用 `STYLE_CORE_table_prop.txt` 和 `[C-ICON]`。
 >
-> **上色在代码里**：出图是单色墨线；`WarToolSlot.inked_glyph` 用 `WarInkIcon.inked` 按槽位的颜色上墨（蜡笔槽用 `stick_color`，其余用 `glyph_ink`），所以蜡笔只出一张中性的。卷轴 `U-61` 是实物（`STYLE_CORE_table_prop.txt`，`[C-ICON]`），不上色。
+> **不能出现的词**：brush 会画成一支毛笔，tool bar 会画成一圈外框；map symbol、campaign map、staff map 会让模型画出整张地图，把符号缩成角落一小块，所以也不用 `STYLE_CORE_map_sepia.txt`、`[C-MAPMARK]` 和 `[C-SYMBOL]`。
 >
-> **尺寸**：槽位图标 44 设计 px 槽里画 36 px × ~3 倍窗口缩放 → 128 px 正方；卷轴按钮 115×72 设计 px × 3 → 384 px 宽，保留长宽比。
+> **图标的颜色在代码里上**，所以蜡笔只出一张中性的；卷轴不上色。
 
 | ID | key | 对象 | Prompt 主体 |
 |---|---|---|---|
@@ -4650,15 +4380,11 @@ background, no numerals, no text [C-ICON]
 
 ## 8. 事件插图 `V-`
 
-> **用途**：事件弹窗配图，横构图 3:2，建议 1536×1024。
+> 事件插图是手绘风格的画，画法以出图流程的 "Painted event art" 为准：条目动手画时在 `assets/imagegen/event_painted_prompts.csv` 有自己的一行，在那之前以本章的文字起稿。`assets/imagegen/event_art.csv` 把编号对应到 `event_id`。
 >
-> **⚠️ 生产方法（不要跳）**：事件插图是多人物、有构图、有透视的场景，**纯 prompt 出图的失败率极高**（人物粘连、手脚错乱、建筑透视崩）。正确流程：
-> 1. Blender 里用最粗糙的胶囊体人偶摆位，5 分钟定构图和机位
-> 2. 导出 depth + openpose
-> 3. ControlNet 双条件约束 + style LoRA 生成
-> 4. 局部重绘修脸和手，通常要 20–40 次
+> `V-01`~`V-34`（§8.1~§8.4）是泛型场景，写给 3:2 的 `[C-SCENE]`；游戏里用的是 §8.6 的，写给宽带 `[C-EVENT]`。
 >
-> 所有 prompt 前接 `[S]`、后接 `[C-SCENE]`。**画面中绝对不能出现文字**（负面词里已含 `printed typography, lettering`，但事件图里旗帜、书页、招牌容易诱发文字，生成后要专门检查）。
+> **画面中绝对不能出现文字**：旗帜、书页、账簿、请愿书、招牌最容易诱发，出图后专门检查。
 
 ### 8.1 阴谋与暗杀
 
@@ -4974,18 +4700,35 @@ above, cold slate blue with the comet in pale ochre [C-SCENE]
 
 ---
 
+### 8.6 第零章 · 卢顿之约（`V-35` 起）
 
-### 8.6 第零章 · 卢顿之约（`V-35`~`V-89`，2026-09-21）
-
-> 序章（`game_story/chapter_0/chapter_0_events.md`）21 个节拍 `V-35`~`V-55` 一图一条，八个变体（`c0_06p`、`c0_12p`、`c0_13k`、`c0_14p`、`c0_14l`、`c0_14lh`、`c0_15p`、`c0_16p`）共用原拍的图，`c0_06m`（总管的账本）共用 C0-05 的 `V-42`；`V-56` 是战事节拍 `war_01`（`game_story/chapter_0/war_events.md`，由 `DefeatSystem` 在丢城时排期，不在序章链上）；`V-57` 是袭扰离境后的战事节拍，`war_02t`、`war_02l`、`war_02e` 三个变体共用一图（`WarBeats` 排期）。第二幕开场：`V-58` 是新年议会，C0-20 的八个变体和 `c0_20k`、`c0_20kc` 共用；`V-59` 是西境集结（`c0_21`、`c0_21s`）；`V-60` 是公主归来（`c0_22`）；`c0_22w`（四十磅蜡）共用 C0-05 的 `V-42`；同一场会议里的 `c0_22e`（空着的位置）用自己的 `V-82`，只画 Nora、契约和那处没有蜡印的空位；`V-61` 是又一次青黄不接，C0-25 的五个变体共用，所以只画河谷里等粮的人，不画任何一个变体独有的东西；`V-62` 是集镇里的布道，`c0_26` 和 `c0_26h` 共用，台阶上的人只见侧影，因为后者念布道的不是 Cassian；`V-63` 是老人的最后一夜（`c0_30`）；`V-64` 是葬礼，C0-31 的六个变体和一个月后的 `c0_31q` 共用，所以不画马、旗帜和 Ysolde；`V-65` 是高街上的挽歌（`c0_31f`、`c0_31g`、`c0_31c`），人群只站着听，因为三个变体里唱与不唱各不相同。战争的后两个节拍（`war_events.md`）：`V-66` 是长矛来了，W-03 的六个变体共用，所以画边境上的来军，不画议会里的 Nora 和缎带；`V-67` 是边境失陷（`war_04l`、`war_04s`），城墙上的旗不画纹章；`V-68` 是边境焚毁（`war_04b`、`war_04p`），只画空谷仓；`V-69` 是长矛折返，`war_04tk`、`war_04tn`、`war_04tm`、`war_04t` 共用，所以不画任何一位指挥者；`V-70` 是他们没有动手（`war_04q`）；`V-71` 是战争的钱箱（`war_05`）。`V-72` 是北方来信，C0-39 的三个变体共用，所以封蜡朝下，不画钱箱。`V-73` 是正式请愿，C0-23 的三个变体共用，所以纸上的字看不清。`V-74` 是公开阻挠，`c0_24` 和 `c0_24w` 共用，所以不画敌军。`V-75` 是王后的账房，`c0_27` 和 `c0_27w`、`c0_27k` 共用，所以账本上的字看不清，炉火不入画。`V-76` 是密谋，`c0_32`、`c0_32c` 和 `c0_32q` 共用，所以画的是阴谋本身，不画揭发的人。`V-77` 是兄弟之间，`c0_36` 和 `c0_36k` 共用，所以桌上只有一支蜡烛，不画刀。`V-78` 是孤身的公爵，`c0_37` 和 `c0_37s` 共用，所以画他自家的空席，不画两位领主。`V-79` 是河谷的回答，C0-38 的八个变体共用，所以台阶空着，长桌也空着，不画 Cassian，也看不出人们吃没吃饱。`V-80` 是章终，C0-40 的二十一个变体共用，所以纸页都扣着，椅子空着，看不出这一朝结局如何。`V-81` 是堂姐弟，C0-33 的四个变体共用，所以只画 Aymer 一个人，不画 Nora：`c0_33n` 里她已经走了。`V-83`~`V-89` 是公开叛乱到废黜（C0-34、C0-35），同一拍的变体共用一图。`V-90` 是两副马掌（`c0_32s`），同样尚未出图。`V-58`~`V-81` 和 `V-83`~`V-89` 这三十一张尚未出图。`assets/imagegen/event_art.csv` 把编号接回 `event_id`。
+> 序章与战事的节拍（`game_story/chapter_0/chapter_0_events.md`、`war_events.md`）。哪些 `event_id` 用哪一幅，见 `assets/imagegen/event_art.csv`。
 >
-> **画布是 `[C-EVENT]` 而不是 `[C-SCENE]`**：事件图在会见窗（`%AudienceWindow`，760×500 设计像素）顶端横幅里显示，所以构图是宽带，主体居中，上下留空。装进 `assets/2D/events/illustrations/<event_id>.png`，1280×533。
+> **几个变体共用一幅时，只画每个变体里都成立的东西**：
 >
-> **人物外貌必须照抄 §2.6 的 `**外貌**` 行**（这里为长度做了压缩，但发色、年龄、衣着颜色一个都不能改），否则同一个人在立绘和事件图里会是两个人。
+> - `V-61` 又一次青黄不接：只画河谷里等粮的人。
+> - `V-62` 集镇里的布道：台阶上的人只见侧影，有一个变体里念布道的不是 Cassian。
+> - `V-64` 葬礼：不画马、旗帜和 Ysolde。
+> - `V-65` 高街上的挽歌：人群只站着听，唱与不唱各变体不同。
+> - `V-66` 长矛来了：画边境上的来军，不画议会里的 Nora 和缎带。
+> - `V-67` 边境失陷：城墙上的旗不画纹章。`V-68` 边境焚毁：只画空谷仓。
+> - `V-69` 长矛折返：不画任何一位指挥者。
+> - `V-72` 北方来信：封蜡朝下，不画钱箱。
+> - `V-73` 正式请愿：纸上的字看不清。`V-74` 公开阻挠：不画敌军。
+> - `V-75` 王后的账房：账本上的字看不清，炉火不入画。
+> - `V-76` 密谋：画阴谋本身，不画揭发的人。
+> - `V-77` 兄弟之间：桌上只有一支蜡烛，不画刀。
+> - `V-78` 孤身的公爵：画他自家的空席，不画两位领主。
+> - `V-79` 河谷的回答：台阶空着，长桌也空着，不画 Cassian，也看不出人们吃没吃饱。
+> - `V-80` 章终：纸页都扣着，椅子空着，看不出这一朝结局如何。
+> - `V-81` 堂姐弟：只画 Aymer 一个人，有一个变体里 Nora 已经走了。
+> - `V-82` 空着的位置：只画 Nora、契约和那处没有蜡印的空位。
 >
-> **纹章是地图包自己的**（架构约束 5，`assets/imagegen/arms_prompts.csv`）：本国是**红底金浑天仪**，北方女王是**红底银镰刀**，兄弟会的记号是**一捆麦子**。不要再画"蓝底银塔"或"红底白鹿"——那是外来设定，本作没有。
+> **构图是宽带**：图画在会见窗顶端的横幅里，主体居中，上下留空。
 >
-> 画面中绝对不能出现文字；账簿、petition、旗帜最容易诱发，出图后专门检查。
+> **人物外貌照抄 §2.6 的 `**外貌**` 行**（这里为长度做了压缩，但发色、年龄、衣着颜色一个都不能改），否则同一个人在立绘和事件图里会是两个人。
+>
+> **纹章是地图包自己的**（`assets/imagegen/arms_prompts.csv`）：本国是**红底金浑天仪**，北方女王是**红底银镰刀**，兄弟会的记号是**一捆麦子**。不要画"蓝底银塔"或"红底白鹿"，那是外来设定。
 
 #### `V-35` 石厅的第一次御前会议 · The First Council
 ```
@@ -5618,31 +5361,19 @@ heap of new horseshoes on the bench beside an open saddlebag, no arms and no bad
 
 ## 9. UI 框架件 `U-`
 
-> **风格核**：`STYLE_CORE_ui_vellum.txt` + `NEGATIVE_ui_vellum.txt`（附录 A / B 第三段），不是 §1.1 的 v2。2026-09-12 出过一批样张，两个现成风格核都不成立：v2 明确要求"干净纸底、不做旧"，和条目里的 `aged vellum` 直接打架；v1 做旧核把物件和底色染成同一个色调，没有剪影可抠，做不成 9-slice。
+> `U-01`~`U-19` 是一套羊皮纸界面件的描述，没有一件进了游戏：战争桌的皮革、羊皮纸和布在 `ui_material_prompts.csv`，标题画面的画框在 `title_frame_prompts.csv`，蜡封在 `table_prop_prompts.csv`。装进游戏的是 §9.1。
 >
-> **画幅**：方件用 `[C-UIPIECE]`，长条件（`U-03`/`U-08`/`U-13`/`U-17`）跑的时候加 `--canvas C-UIWIDE`。两者都把物件**铺满画框**——`[C-ICON]` 的"generous margin"会让按钮和分隔线这种小物件缩成画框中央的一个小点（同一批样张里 `U-04`、`U-08` 就是这么废的），也都把底色定成**中性灰**，而不是纸色：UI 件本身就是一张纸，底色再是纸色就抠不出来了（`D-` 那条白底转 alpha 的路子在这里不成立，要走 BiRefNet）。
+> **可拉伸的件做成九宫格**：四角能互换，中间能无痕重复。所以条目里不能出现 `irregular hand-cut edges`、`deckled edge`、`hand-drawn edge` 这类词。
 >
-> **切图要求**：所有面板、按钮、边框都必须做成 **9-slice（九宫格）** 可拉伸资源。所以条目里**不能出现** `irregular hand-cut edges` / `deckled edge` / `hand-drawn edge` 这类词——手工毛边和九宫格拉伸是互斥的：四个角必须能互换，中间必须能无痕重复。风格核里已经写死了 `straight true edges` 和 `exactly repeating spacing`。
->
-> **`U-19` 的中间要画满、不要留黑**（2026-09-12）：上一版画框走的是「黑心 + `tools/art/key_frame_interior.py` 抠成透明」，为的是透出背后的地图底。羊皮纸主题下不需要了——中间就是一张米色羊皮，标题和按钮直接压在上面，抠图那一步整个省掉。
->
-> **这一章有一半不该出图**（2026-09-12 结论）：`U-08` 分隔线、`U-10`/`U-11` 圆头像框、`U-13` 进度槽、`U-14` 滚动条、`U-18` 纹章盾全是几何形，代码画又准又能随时改色、随分辨率清晰，位图反而更死——`scripts/ui/heraldic_shield.gd` 已经是这么做的。下表里这些条目标了 **代码绘制**，保留只是为了留个设计描述，不要拿去跑批。真正值得出图的是有材质和手工感的那几件：`U-01`、`U-03`、`U-12`、`U-17`。
->
-> **这一章分三类跑**（2026-09-12 逐条试出来的）：
+> **底色是中性灰，不是纸色**：界面件本身就是一张纸，底色再是纸色就抠不出来。
 >
 > | 类 | 条目 | 怎么跑 |
 > |---|---|---|
-> | 可拉伸的羊皮纸部件 · 方 | `U-01` `U-02` `U-12` | `--style-file STYLE_CORE_ui_vellum.txt`（画幅取默认的 `[C-UIPIECE]`）|
-> | 可拉伸的羊皮纸部件 · 长条 | `U-03` `U-04` `U-07` | 同上，加 `--canvas C-UIWIDE` |
-> | 独立物件（不拉伸） | `U-09` 角饰、`U-15` 提示纸条、`U-16` 蜡封、`U-17` 缎带 | **默认 v2 核**，`--canvas C-ICON`（`U-15`/`U-17` 用 `C-UIWIDE`）|
-> | 满屏画框 | `U-19` 主菜单画框 | **默认 v2 核**，`--canvas C-FRAME`，出完过 `post.py --tone` |
-> | 代码绘制 | `U-05` `U-06` `U-08` `U-10` `U-11` `U-13` `U-14` `U-18` | 不出图 |
-
-> **按钮三态只出一张**（2026-09-12）：`U-05` 按下态和 `U-06` 禁用态**不要生成**。条目文本写的是"同一个按钮，倒过来打光/褪色"，klein 4B 读不出这种差分——三张跑出来肉眼无法区分。按下=`U-04` 压暗加一两像素偏移，禁用=去饱和降透明度，在 Godot 里是 `StyleBoxTexture` 的 `modulate_color`，两行的事，而且永远和常态对得上。条目保留作设计描述。
-
-> **方长之分不是美观问题**：`[C-UIPIECE]` 会把物件铺满整个方画框，按钮和标签页跑成方的就没有"边"可以打斜面了——`U-04` 用方画幅出来是一整块平板，改成 `[C-UIWIDE]` 才有上下两道斜面带。`U-09` 角饰同理：它是一个小母题，铺满画框只会变成"一张带角饰的面板"，得当独立物件跑。
->
-> 第二类是硬碰出来的结论，不是口味问题：UI 风格核里的 `manuscript furniture`、`the centre of any panel left plain`、`every run that will be stretched` 这些词专门为九宫格服务，套到不拉伸的物件上会把它们拉平——`U-16` 被画成了一张证书面板，`U-17` 的燕尾缺口连换四个 seed 都被压成方盒子。换回 v2 核，同样的 seed 一次就对。
+> | 可拉伸 · 方 | `U-01` `U-02` `U-12` | `--style-file STYLE_CORE_ui_vellum.txt`，画幅取默认的 `[C-UIPIECE]` |
+> | 可拉伸 · 长条 | `U-03` `U-04` `U-07` | 同上，加 `--canvas C-UIWIDE`：方画幅里长条没有可打斜面的边 |
+> | 独立物件，不拉伸 | `U-09` `U-15` `U-16` `U-17` | 彩铅核，`--canvas C-ICON`（`U-15`、`U-17` 用 `C-UIWIDE`）：`ui_vellum` 核会把它们压成平板 |
+> | 满屏画框 | `U-19` | 彩铅核，`--canvas C-FRAME`，出完过 `post.py --tone`；中间画满，不留黑 |
+> | 不出图 | `U-05` `U-06` `U-08` `U-10` `U-11` `U-13` `U-14` `U-18` | 几何形由代码画，又准又能随时改色（纹章盾是 `scripts/ui/heraldic_shield.gd`）；按钮的按下和禁用由常态调色得到，模型分不出这种差别 |
 
 | ID | 对象 | Prompt 主体（前接 `[S]`，后接 `[C-UIPIECE]`） |
 |---|---|---|
@@ -5666,17 +5397,13 @@ heap of new horseshoes on the bench beside an open saddlebag, no arms and no bad
 | `U-19` | 主菜单画框 | `a deliberately asymmetric illuminated border. A handsome middle-aged crowned king occupies the BOTTOM LEFT corner alone — a strong-jawed man of about forty-five, short dark hair greying at the temples under a gold circlet, a close-trimmed beard, seated and turned three-quarters, his head tilted up and back so that he looks UP the diagonal, one small carved chess piece held between finger and thumb at chin height, brow drawn, deep in thought — his head reaching no higher than the middle of the frame. A much older grey-bearded lord occupies the TOP RIGHT corner alone, seated high with his chin resting on his hand, his head close to the top edge, looking back down at the younger man. There is no table, no board, no chessboard anywhere in the frame — only the two men, the single piece in the king's hand, and the ornament. The top left corner and the bottom right corner hold nothing but vine scrollwork and a heraldic lion. A small open crown at the top centre` | 主菜单画框 | `a deliberately asymmetric illuminated border. A young clean-shaven crowned lord occupies the BOTTOM LEFT corner alone, seated low and leaning forward on one elbow, his head reaching no higher than the middle of the frame. A much older grey-bearded lord occupies the TOP RIGHT corner alone, seated high with his chin resting on his hand, his head close to the top edge. The two look steadily at each other along the diagonal across the empty middle, two players caught between moves. There is no table, no board, no chessboard and no game pieces of any kind anywhere in the frame — only the two men and the ornament. The top left corner and the bottom right corner hold nothing but vine scrollwork and a heraldic lion. A small open crown at the top centre` | 主菜单画框 | `a deliberately asymmetric illuminated border. A young clean-shaven crowned lord occupies the BOTTOM LEFT corner alone, seated low over a chessboard on the table in front of him, his head reaching no higher than the middle of the frame. A much older grey-bearded lord occupies the TOP RIGHT corner alone, seated high with his own carved pieces before him, his head close to the top edge. The two look at each other along the diagonal across the empty middle. The top left corner and the bottom right corner hold nothing but vine scrollwork, a heraldic lion and a few scattered carved chess pieces. A small open crown at the top centre` | 主菜单画框 | `a young crowned lord seated in the LOWER LEFT corner and a much older bearded lord seated in the UPPER RIGHT corner, the two of them playing one long game of chess against each other diagonally across the empty middle of the frame, each leaning over the chessboard on the small table before him and looking toward the other, the young one clean-shaven in a bright mantle and the old one grey-bearded and heavy-browed, both worked into the border ornament rather than staged as a scene, the rails between them filled with running vine scrollwork, a heraldic lion in the upper left corner and another in the lower right, a small open crown at the top centre` | 主菜单画框 | `two seated medieval lords facing one another across one single chessboard standing in the middle of the bottom rail, one lord to the left of that board and one to its right and no other board anywhere, both drawn small and absorbed into the border ornament rather than staged as a scene, the side rails filled with running vine scrollwork, a heraldic lion at each of the two top corners, a small open crown at the top centre` |
 | `U-18` | 空白纹章盾 · **代码绘制** | `an empty heraldic shield of classic heater shape with a fine umber outline and a very subtle interior shading suggesting slight convexity, the field left entirely blank for programmatic colouring` |
 
-### 9.1 密函板 · Missive board（spec `2026-09-28-missive-board-and-spies` §3，2026-09-28 新增，**只有 prompt，未生成**）
+### 9.1 密函板 · Missive board
 
-> **用途**：MISSIVE 标签打开的信件板（`MissiveScreen`：四列便笺 + 右侧阅读台）、间谍回报封成的蜡封信封（`EnvelopeFlight`）。现在的信件板直接加载 `assets/2D/ui/missive_board/` 下的图（`MissiveScreen`）。**在装图之前**，`UiPalette` 的平面深色样式和 `political_palette` 的 `envelope_*` 色代替它们（2026-09-28 实拍验证：深色主题下可读）。
+> **用途**：MISSIVE 标签打开的信件板（`MissiveScreen`）和飞向它的蜡封信封（`EnvelopeFlight`）。`install_map_art.py missive` 按 `assets/imagegen/missive_art_install.csv` 裁切、抠图、缩放进 `assets/2D/ui/missive_board/<key>.png`；安装尺寸以那张表为准。`U-23` 信纸不在表里，阅读台用的是 `letter_aged.png`（`tools/art/ui_material_art.py`）。
 >
-> **风格核**：**v2 彩色核**（§1.1 `STYLE_CORE.txt` + `NEGATIVE.txt`），不是 `STYLE_CORE_ui_vellum.txt`——这些是有材质的实物（木框、软木、羊皮纸、蜡），和 §9 表头"独立物件用 v2 核"那一类同理。要九宫格拉伸的几件（`U-20` 框、`U-22` 便笺、`U-23` 信纸、`U-26` 铭牌）主体里写死直边和空白中心，**不许**出现毛边词。
+> **风格核**：这些是有材质的实物，不用 `STYLE_CORE_ui_vellum.txt`；每件选中的那张用的核和模型写在安装表的 `seed` 列。要九宫格拉伸的几件（`U-20`、`U-22`、`U-23`、`U-26`）主体里写死直边和空白中心，不许出现毛边词。
 >
-> **纸上一定会长出假字**（§ 事件插图硬规矩第 2 条）：便笺、信纸、信封的主体都明写 `completely blank, no writing, no letters, no marks of any kind`；字全部由游戏画在上面。
->
-> **尺寸按用途**（asset-resolution-per-use：设计像素 × 约 3 倍窗口缩放；1024 只是生成尺寸）。安装器 `install_map_art.py missive`（**尚未写**，批准生成后再做）按下表裁切、抠图、缩放进 `assets/ui/missive/<key>.png`。
->
-> **每一次生成都要先看 prompt 再批准**，不要排队跑批。
+> **纸上一定会长出假字**：便笺、信纸、信封的主体都明写 `completely blank, no writing, no letters, no marks of any kind`；字全部由游戏画在上面。
 
 | ID | key | 对象 | 画幅 | 安装尺寸（设计像素 → 文件） | Prompt 主体（前接 `[S]`，后接画幅） |
 |---|---|---|---|---|---|
@@ -5690,245 +5417,55 @@ heap of new horseshoes on the bench beside an open saddlebag, no arms and no bad
 
 ---
 
-## 10. 生产流程与质检
+## 10. 质检
 
-### 10.1 三阶段流程
+### 10.5 风格一致性（彩铅画，每批图过一遍）
 
-```
-阶段一 · 风格锁定（1–2 周，最关键）
-  只用 [S]，不训任何模型
-  跑 C-01~C-05、V-07、V-19、M-03、I-04、T-01、W-01
-  → 这 10 张覆盖了全部资源类型。看它们能不能像一套东西。
-  → 不满意就改 [S] 重跑。改到满意为止。这一步做不好，后面全部返工。
+- [ ] `[S]` 逐字来自风格核文件，没有人手改过
+- [ ] 纸底色统一为 Cream Laid `#EDE3CE`：把整批图并排铺开看。不同风格核之间飘得很厉害，`post.py --tone` 量出源图的纸底，白平衡到这个颜色
+- [ ] 没有 §1.4 调色板之外的主色相
+- [ ] 铅笔颗粒感还在（放大器最容易把它抹平）
+- [ ] 光照方向一致：**柔和阴天顶光偏左**
+- [ ] 和已经装进游戏的图并排，像不像一套
 
-阶段二 · 训练风格锚（3–5 天）
-  从阶段一挑 30–40 张最好的 → 训 style LoRA
-  验证：用 LoRA 重跑阶段一那 10 张，看一致性有没有提升
+### 10.6 历史考据
 
-阶段三 · 量产（按资源类型并行）
-  人物线：角色 LoRA → 立绘 → 表情差分 → 姿态差分
-  地图线：GIS 数据 → QGIS 素图 → ControlNet + LoRA → 瓦片
-  图标线：批量生成 → 去背 → 三档尺寸 → 染色测试
-  事件线：Blender 摆位 → ControlNet → 局部重绘（最慢，最先开工）
-```
+- [ ] **年代**：游戏是 1450 年前后。风格核和旧条目写着 12 到 14 世纪，新条目按 1450 年写，并点明物件当时的形制
+- [ ] **服饰**：逐件对照当时的真实衣物，查领口、扣合、腿和帽子
+- [ ] **武备**：**绝不能出现角盔**（19 世纪的虚构）
+- [ ] **建筑**：罗马式圆拱和哥特式尖拱不要混在同一座建筑上
+- [ ] **作物与物产**：**没有**辣椒、玉米、番茄、土豆、烟草、向日葵（全是 1492 年后的美洲作物）
+- [ ] **文字**：AI 生成的任何文字都是乱码。旗帜、书页、招牌、地图标注上的字全部由游戏画
+- [ ] **族群刻画**：异邦角色（`C-51`~`C-55`）一律按有尊严的专业人士刻画，避免脸谱化
 
-### 10.2 Style LoRA 训练配方
+### 10.7 技术规格
 
-| 项 | 建议 |
-|---|---|
-| 底模 | Qwen-Image-2512 或 Z-Image Turbo（Apache 2.0，可商用；不用任何 Flux 模型） |
-| 训练集 | 30–40 张，**必须覆盖所有资源类型**（人物 15 / 场景 8 / 地图 5 / 图标 7），否则地图和图标会被人物风格带偏 |
-| 分辨率 | 统一 1024×1024（长图先裁成方图） |
-| 触发词 | 起一个不会撞词的，如 `mdvlcp` |
-| 打标 | 只标**内容**，不标风格。风格描述全部剔除——那是要让模型学进权重里的东西 |
-| 学习率 / step | 常规风格 LoRA 设置即可，宁可欠拟合。过拟合的表现是所有图开始长得像训练集里的某一张 |
-| 平台 | Scenario Pro（$45/月，省事）或本地 ComfyUI + ai-toolkit |
-
-### 10.3 角色 LoRA（只给主要角色做）
-
-1. 用 style LoRA 跑 `C-xx` 的 prompt 30–50 次
-2. 人工挑出 **20–25 张五官最一致**的（这一步只能人工，别偷懒）
-3. 用这批训 character LoRA
-4. 生成时 **style LoRA + character LoRA 双挂**，character 权重 0.7–0.9
-
-### 10.4 工作量估算
-
-| 类别 | 资源数 | 含变体后图数 | 主要瓶颈 |
-|---|---|---|---|
-| 人物立绘 | 55 | ~470 | 角色 LoRA 训练与筛图 |
-| 地图底图 | 14 | 6 zoom × N 区域 | GIS 数据准备 |
-| 地形贴图 | 20 | ~100（每种 5 变体） | 无缝平铺验证 |
-| 地图图标 | 42 | 126（三档尺寸） | 去背质量、小尺寸可读性 |
-| 战术元素 | 38 | 38（染色由代码做） | 透明背景干净度 |
-| 事件插图 | 34 | 34 | **局部重绘，每张 20–40 次迭代** |
-| UI 件 | 18 | ~40（含状态） | 9-slice 切图 |
-
-**事件插图是整个项目的关键路径**，虽然只有 34 张，但单张耗时是立绘的 5–10 倍。**建议最先开工。**
-
-### 10.5 风格一致性 checklist（每批图过一遍）
-
-- [ ] `[S]` 是否逐字来自 `STYLE_CORE.txt`，没有任何人手改过
-- [ ] 纸底色是否统一为 Cream Laid `#EDE3CE`（把整批图并排铺开看，色温飘的一眼可见）。**2026-09-12 起这条有自动化**：`post.py --tone` 量出源图的纸底、算逐通道增益、白平衡到 `#EDE3CE`。不同风格核之间飘得很厉害——§9 的 UI 部件量到 `#DEC5A3`，同一章的独立物件量到 `#FBF7E7`，亮度差 48 级、暖度（R−B）差三倍，肉眼在单张上看不出来，并排就炸。
-- [ ] 是否出现了 1.4 调色板之外的主色相
-- [ ] 铅笔颗粒感是否还在（放大器最容易把它抹平）
-- [ ] 线条是否仍无墨线轮廓（负面词失效时 AI 会偷偷加黑边）
-- [ ] 光照方向是否一致（本项目统一：**柔和阴天顶光偏左**）
-- [ ] 把新一批图和阶段一的 10 张基准图并排——像不像一套
-
-### 10.6 历史考据 checklist
-
-- [ ] **年代**：全部资源统一在 1050–1350。**最常见的翻车是全身板甲**（15 世纪才成熟），负面词已含 `plate armour before 1400`，但仍要逐张看
-- [ ] **服饰**：13 世纪前女性已婚必戴头巾（wimple/veil）；纽扣在 13 世纪中后期才普及；紧身 cotehardie 属 14 世纪
-- [ ] **武备**：链甲为主；大剑十字护手形制；**绝不能出现角盔**（纯属 19 世纪虚构）
-- [ ] **建筑**：罗马式圆拱 vs 哥特式尖拱不要混在同一座建筑上；飞扶壁属 12 世纪末以后
-- [ ] **作物与物产**：**没有**辣椒、玉米、番茄、土豆、烟草、向日葵（全是 1492 后的美洲作物）
-- [ ] **器物**：机械钟 14 世纪才出现；眼镜 13 世纪末才有且极罕见；纸张在西欧要到 13 世纪后期
-- [ ] **文字**：AI 生成的任何文字都是乱码。旗帜、书页、招牌、地图标注上的字**全部手动重画或用矢量文字层叠加**
-- [ ] **族群刻画**：异邦角色（`C-51`~`C-55`）一律按有尊严的专业人士刻画，避免刻板化脸谱
-
-### 10.7 技术规格（2026-09-11 按游戏实际改写）
-
-游戏的设计视口是 **640×360**，窗口 1280×720（2×，`canvas_items` 拉伸），像素字体、nearest 过滤。所有资源都按「模型原生 1024 级生成 → 去底 → 缩到游戏尺寸」走，缩放和去底由 `assets/imagegen/post.py` 做，不手工。数字是**交付给引擎的尺寸**，不是生成尺寸。
-
-| 资源类型 | 生成 | 交付 | 格式 | 备注 |
-|---|---|---|---|---|
-| 对话头像 `[C-BUST]` | 1024×1024 | **96×96** | PNG 带 alpha | 头像格 48 设计像素，2× 即 96；`post.py --tier chip` |
-| 全身立绘 `[C-FULL]` | 1024×1536 | **高 660**，宽按比例 | PNG 带 alpha | 档案栏立绘，与现有资产同高；`post.py --tier full` |
-| 半身立绘 `[C-PORTRAIT]` | 1024×1024 | 不交付 | PNG | 只用于定风格、训 LoRA，游戏里不用 |
-| 事件插图 `[C-SCENE]` | 1536×1024 | **1024×683** | WebP | 事件弹窗约 265×170 设计像素（2× 即 530×340），1024 宽留一倍余量给放大缩放 |
-| 地图底图 `[C-MAP]` | — | 不交付 | — | 地图由引擎从 `cells.csv` 画矢量网格，不用图片底图 |
-| 地形贴图 `[C-TILE]` | 1024×1024 | 暂不交付 | PNG | 地图目前是平涂 biome 色；将来做纹理层时再按 512 无缝出 |
-| 聚落贴图 `I-01`～`I-05` | 1024×1024 | **256 / 224 / 200 / 168 / 136**（大都会→农庄） | PNG 带 alpha | 按档位缩小，让小聚落在地图上更小；`post.py --tier icon --size N` |
-| 兴趣点图标 `I-22`～`I-46` | 1024×1024 | **64×64** | PNG 带 alpha | 地图上按 16 屏幕像素固定大小绘制（`map_marker_px`），映射表随 2D 地图删除 |
-| 其他图标 `I-`（经济、宗教、防御） | 1024×1024 | 64×64 | PNG 带 alpha | 卡片和面板用；需要更大时再出 128 |
-| 战术符号 `W-` | 1024×1024 | 64×64 | PNG 带 alpha | 中性色，引擎按势力染色 |
-| UI 件 `U-` | 1024×1024 | 按件，设计尺寸 ×2 | PNG 带 alpha | 9-slice；现有 UI 是深色底 + 金色像素字，U- 系列是否采用另议 |
-
-**去掉的条目**：地图瓦片 / PMTiles（不做 GIS，地图是矢量的）；图标"三档分别生成"（游戏只需要一档小尺寸，缩放由 `post.py` 做，铅笔纹在 64 px 下本来就看不到）；头像 512×512（游戏里是 96）。
+出图尺寸按画幅，是 `generate.py` 的 `CANVAS_SIZE`；装进游戏的尺寸按用途，是 `install_map_art.py` 里各章的常数，算法见出图流程的 "Install"。缩放和去底由脚本做，不手工。
 
 ### 10.8 三条会毁掉项目的做法
 
-1. **绕过 `[S]` 直接写 prompt** —— 只要有人图省事自己编风格描述，那批资源就废了。把 `STYLE_CORE.txt` 设成唯一真相来源，代码里读取，不允许手抄。
-2. **为每个势力单独生成一套彩色图标/箭头** —— 生成三次三种颜色，三次的笔触、纸纹、颗粒都会不同。必须生成中性版本，**用代码染色**。
-3. **让 AI 画地图的地理形状** —— 见前一份地图架构文档。海岸线、河流、山脉必须来自 GIS 数据，AI 只上画风。
+1. **绕过 `[S]` 直接写 prompt**：自己编风格描述，那批资源就废了。风格核文件是唯一来源，由代码读取，不手抄。
+2. **为每个势力单独生成一套彩色图标或箭头**：生成三次三种颜色，笔触、纸纹、颗粒都会不同。生成中性版本，用代码染色。
+3. **让 AI 画地图的地理形状**：海岸线、河流、山脉和疆界来自地图包。
 
 ---
 
-## 附录 A · `STYLE_CORE.txt` 完整内容（复制这一段存成文件）
+## 附录 A · 风格核
 
-v2（当前）：
+风格核是 `assets/imagegen/STYLE_CORE*.txt`，只写在那里。本库用到的：
 
-```
-clean colored pencil illustration on bright smooth cream paper, crisp confident
-contour lines in dark umber pencil, light decorative directional hatching used
-only for shading, fabrics rendered as smooth woven cloth with clean folds and
-no fibrous or fuzzy texture, smooth evenly blended skin, every surface
-fully coloured with solid local colour and soft shading, the same painted
-treatment for buildings, objects and terrain as for people, no bare unpainted
-linework, fresh and luminous, flat clean paper background with no grain and no aging, muted earthen
-palette of raw umber, yellow ochre, burnt sienna, moss green, slate blue and
-oxblood red, restrained color, warm diffuse overcast daylight, historically
-accurate 12th to 14th century European material culture, naturalistic anatomy
-and proportion, appealing idealised faces with fine features, youthful where
-the age allows, contemporary character concept illustration quality, matte
-finish
-```
+| 文件 | 用在 |
+|---|---|
+| `STYLE_CORE.txt` | 彩铅核：没有另外说明的条目 |
+| `STYLE_CORE_commanders_fp2.txt` | `K-` 人物 |
+| `STYLE_CORE_event_painted.txt` 及其 `_wide`、`_women`，`STYLE_CORE_event_history.txt` | `V-` 事件插图 |
+| `STYLE_CORE_map_sepia.txt` | `D-`，`G-` 的单色图，以及任何用 `[C-MAPMARK]` 重出的 `I-` |
+| `STYLE_CORE_war_tool.txt`、`STYLE_CORE_table_prop.txt` | §7.5 |
+| `STYLE_CORE_ui_vellum.txt` | §9 可拉伸的界面件：彩铅核禁做旧，也不为九宫格留直边 |
 
+## 附录 B · 负面词
 
-v1（2026-09-11 前的做旧版，仅存档）：
+负面词是 `assets/imagegen/NEGATIVE*.txt`，与风格核同名的自动配对，没有同名文件的用 `NEGATIVE.txt`。
 
-```
-colored pencil illustration, hand-drawn on warm cream toned laid paper, visible
-directional pencil hatching and cross-hatching, layered translucent pigment with
-granular tooth texture, soft graphite underdrawing showing at contours, no ink
-outlines, muted earthen palette of raw umber, yellow ochre, burnt sienna, moss
-green, slate blue and oxblood red, desaturated and restrained color, warm diffuse
-overcast daylight, historically accurate 12th to 14th century European material
-culture, naturalistic anatomy and proportion, understated realism, antique
-sketchbook plate quality, matte finish
-```
-
-### `STYLE_CORE_map_sepia.txt` —— 地图符号专用（2026-09-12）
-
-只给 §6.9 的 `D-` 和任何用 `[C-MAPMARK]` 重出的 `I-` 用。人物、事件插图、UI 一律仍用上面的 v2。
-
-```
-hand-drawn pictorial map symbol in the manner of an illustrated storybook
-atlas, monochrome sepia: one warm brown hue and nothing else, no other colour
-anywhere, bold dark sepia ink contour of uneven hand-pressed weight drawn
-freehand with a slightly wobbling line, the outline almost black-brown and
-far darker than anything it encloses, strong contrast between that dark
-outline and the pale tan tone filling the shapes, shaded only by fine
-parallel hatching and short cross-hatching in the same dark ink on the side
-away from the light, gently stylised and charming rather than technical,
-massing simplified to a few bold shapes with its one characteristic feature
-exaggerated, and nothing in the frame that the subject line did not ask for,
-drawn in flat side elevation as a symbol cut out and
-floating free with nothing whatsoever underneath it, not as a scale drawing,
-no perspective recession, even flat lighting
-with the shade thrown consistently to the lower right, historically accurate
-12th to 14th century European material culture, heavy readable line weight
-that still reads at thumbnail size, matte
-```
-
-### `STYLE_CORE_ui_vellum.txt` —— UI 部件专用（2026-09-12）
-
-只给 §9 的 `U-` 用。v2 禁做旧、v1 做旧到没有剪影，两个都套不上一件"要被切成九宫格拉伸的羊皮纸部件"。
-
-```
-a single piece of manuscript furniture drawn as a clean game interface
-element, cut from smooth vellum in a pale warm sand tone — a light
-greyish tan, clearly warmer than paper white but never golden, never
-yellow, never saturated — with an even unmarked surface, crisp confident contour and ruled lines in
-dark raw umber ink of steady even weight — a greyed chocolate brown with no
-red and no pink in it, brown rather than black, and no heavier than the
-ornament it encloses — ornament rendered as fine flat
-linework filled with a thin wash of raw umber and at most one verdigris or
-oxblood accent, soft even shading only where a real edge is bevelled or a
-real surface curls, straight true horizontal and vertical edges along
-every run that will be stretched, and exactly repeating spacing along every
-run of ornament, so the piece can be cut into a nine-slice without the
-pattern tearing — an end that folds, rolls or is notched keeps its shape, the centre of any
-panel left as plain unmarked cream vellum, historically accurate 12th to
-14th century manuscript and leatherwork ornament, flat even frontal light,
-clean and unaged, matte
-```
-
-## 附录 B · `NEGATIVE.txt` 完整内容
-
-```
-digital airbrush, glossy, smooth gradient, neon, oversaturated, high contrast,
-anime, manga, cel shading, comic book, 3d render, cgi, plastic, vector art, flat
-color fill, thick ink outline, oil painting impasto, watercolor bleed, photograph,
-modern clothing, zipper, buttons on medieval garments, eyeglasses, wristwatch,
-printed typography, lettering, watermark, signature, logo, lens flare, bokeh, HDR,
-fisheye, extra fingers, deformed hands, plate armour before 1400, full gothic
-plate, horned helmet, longsword crossguard anachronism, aged paper, foxing,
-yellowed paper, heavy grain, smudged graphite, antique print, sepia, coarse
-features, haggard, fuzzy fabric, fibrous texture, felted wool, furry cloth, bare line
-drawing, unpainted sketch, outline only, pale washed-out, architectural line art
-```
-
-### `NEGATIVE_map_sepia.txt` —— 地图符号专用（2026-09-12）
-
-**必须另立一份**：上面那份把 `sepia`、`aged paper`、`antique print` 全禁了，正是 `D-` 要的东西。这份改禁彩色、透视、地台和画框。
-
-```
-colour, full colour illustration, blue, green, red, saturated, polychrome,
-multicoloured, colour photograph, digital airbrush, glossy, smooth gradient,
-glow, neon, 3d render, cgi, isometric game asset, plastic, photograph,
-photorealistic, anime, manga, cel shading, comic book, thick uniform vector
-outline, heavy black ink, blotchy solid black fill, oil painting, watercolour
-bleed, faint thin outline, pale washed-out line, low contrast, light grey
-line, outline the same tone as the fill, perspective grid, vanishing point,
-three-quarter overhead view, aerial view, landscape scene, horizon, sky,
-background scenery, parchment background, paper texture background, ground
-plate, base plinth, grass base, ground line, baseline, horizontal line
-beneath the object, drop shadow, contact shadow, shadow cast on the ground,
-decorative frame, border, vignette, printed typography, lettering, labels,
-numerals, watermark, signature, logo, modern buildings, chimney stacks of
-brick, plate glass, gothic plate armour before 1400, cluttered illegible
-detail
-```
-
-### `NEGATIVE_ui_vellum.txt` —— UI 部件专用（2026-09-12）
-
-三件事要禁：做旧和毛边（和 9-slice 打架）、镀金立体画框（样张里 `U-12` 被画成了一只 3D 金相框）、以及纸色背景（底色和部件同色就抠不出来）。
-
-```
-white, pure white, bleached, cold grey, bluish white, desaturated to
-grey, colourless, golden, gold, amber, mustard, lemon, saturated yellow,
-bright ochre field, orange, pink, rose, terracotta ink, red ink, aged paper, foxing, stains, yellowed with
-damage, water damage, burnt edges, torn edges, deckled edge, irregular
-hand-cut edge, ragged outline, crumpled, creased, heavy grain, fibrous
-texture, thick black outline, heavy uniform outline, bold cartoon outline,
-vector art, sticker, clip art, gilded picture frame, carved gilt wood,
-ornate 3d moulding, polished metal, gold leaf shine, 3d render, cgi,
-bevelled glass, perspective, vanishing point, tilted view, angled view,
-isometric, drop shadow, cast shadow, glow, digital airbrush, smooth
-gradient, neon, oversaturated, photograph, cream paper background,
-parchment background, paper filling the frame, background the same colour as
-the piece, scene, props, hands, furniture, desk, table, printed typography,
-lettering, numerals, text, watermark, signature, logo, cluttered ornament,
-asymmetrical ornament, the centre of the panel decorated
-```
+- `NEGATIVE_map_sepia.txt` 必须另立一份：通用那份禁了 `sepia`、`aged paper`、`antique print`，正是 `D-` 要的东西；它改禁彩色、透视、地台和画框。
+- `NEGATIVE_ui_vellum.txt` 禁三样：做旧和毛边、镀金立体画框、纸色背景。
