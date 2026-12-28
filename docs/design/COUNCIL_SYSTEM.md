@@ -168,8 +168,8 @@ The empty chair by the seal says it, and so does a minister's own page beside wh
 
 A person's row is in `data/council/founding_council.csv` (the first five ministers) or `data/council/roles.csv` (everybody else). It holds four separate things:
 
-- **attributes** (0 to 100): who they are. Which rule reads which is in [role_personality.md](role_personality.md);
-- **skills** (0 to 20): what they are good at. Which rule reads which is in [role_skills.md](role_skills.md);
+- **attributes** (0 to 100): who they are. Which rule reads which is in [role_voices.md](role_voices.md), "The nine axes";
+- **skills** (0 to 20): what they are good at. Which rule reads which is in [role_voices.md](role_voices.md), "Numeric skills";
 - **ideology** (−100 to 100 on each of five axes): what they want ("Ideology", below), with `policy_sensitivity`, how much they mind;
 - **traits** (`data/council/character_traits.csv`): each shifts attributes and skills as the person is made (`CharacterFactory`). No trait shifts an ideology.
 

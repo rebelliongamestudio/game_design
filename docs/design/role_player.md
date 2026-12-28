@@ -12,7 +12,7 @@ This document holds the people of the game: who each of them is in the story, wh
 | LLM context contract | what a prompt holds, and what of the reply is let in |
 | Portraits | where a person's pictures come from |
 
-Everything that is a figure or a list is data, in `data/council/`: age, attributes, skills, ideology and traits in `founding_council.csv` (the first five ministers) and `roles.csv` (everybody else), what each feels for the others in `relationships.csv`, each tie with its reason. How a trait or a skill sounds in speech is in [role_personality.md](role_personality.md) and [role_skills.md](role_skills.md). How opinions, ties and factions move is in [COUNCIL_SYSTEM.md](COUNCIL_SYSTEM.md).
+Everything that is a figure or a list is data, in `data/council/`: age, attributes, skills, ideology and traits in `founding_council.csv` (the first five ministers) and `roles.csv` (everybody else), what each feels for the others in `relationships.csv`, each tie with its reason. How a trait or a skill sounds in speech is in [role_voices.md](role_voices.md). How opinions, ties and factions move is in [COUNCIL_SYSTEM.md](COUNCIL_SYSTEM.md).
 
 ## The king
 
@@ -121,7 +121,7 @@ A debate's prompt holds the decision, what divides the two, both persons and the
 - A change of the world needs a reason and a field the model may move in the king's own realm. It is cut to its cap; one that does not qualify is left out.
 - Tone and promises are in [COUNCIL_SYSTEM.md](COUNCIL_SYSTEM.md), "What moves an opinion".
 
-The model is given the names of a person's traits, not the lines on how they sound: [role_personality.md](role_personality.md) and [role_skills.md](role_skills.md) are for who writes a person's authored lines.
+The model is given the names of a person's traits, not the lines on how they sound: [role_voices.md](role_voices.md) is for who writes a person's authored lines.
 
 ## Portraits
 
