@@ -129,7 +129,7 @@ static func pace_walk(rows: Dictionary[String, Array], piece: Map3DPiece, child:
 		if not fig.paced.is_empty() and not anim.has_meta("duel"):
 			anim.speed_scale = 1.0
 			if anim.current_animation == march and piece.clip.action != "MARCH":
-				Map3DAnimator.act([anim], piece.clip.action, Map3DAnimator.row_of(rows, Map3DSituations.FIGURE_HALTED).blend_s, key)
+				Map3DAnimator.act([anim], piece.clip.action, Map3DAnimator.row_of(rows, Map3DSituations.FIGURE_HALTED, piece.build.model).blend_s, key)
 		fig.paced = []
 		return
 	var at := fig.at
@@ -141,7 +141,7 @@ static func pace_walk(rows: Dictionary[String, Array], piece: Map3DPiece, child:
 	var rate := Map3DDuelPace.step_rate(at.xz - (was[0] as Vector2), at.yaw, clock - float(was[1]),
 		k, child.build.clip_s, child.build.stride_m)
 	var situation := Map3DSituations.figure(true, rate)
-	var row := Map3DAnimator.row_of(rows, situation)
+	var row := Map3DAnimator.row_of(rows, situation, piece.build.model)
 	var clip := Map3DAnimator.clip_named(anim, row.action)
 	if situation == Map3DSituations.FIGURE_HALTED:
 		anim.speed_scale = 1.0
@@ -525,7 +525,7 @@ static func __gait(rows: Dictionary[String, Array], piece: Map3DPiece, child: Ma
 		anim.speed_scale = rate
 	elif anim.current_animation == march:
 		anim.speed_scale = 1.0
-		Map3DAnimator.act([anim], piece.clip.action, Map3DAnimator.row_of(rows, Map3DSituations.FIGURE_HALTED).blend_s,
+		Map3DAnimator.act([anim], piece.clip.action, Map3DAnimator.row_of(rows, Map3DSituations.FIGURE_HALTED, piece.build.model).blend_s,
 			"%s:%d" % [piece.build.node.name, slot])
 
 

@@ -142,8 +142,8 @@ func _hand_back(anim: Variant, piece: Map3DPiece, clips: Map3DClipTune) -> void:
 	(anim as AnimationPlayer).remove_meta("duel")
 	(anim as AnimationPlayer).speed_scale = 1.0
 	var action := piece.clip.action
-	Map3DAnimator.act([anim], action if action != "" else clips.action(Map3DSituations.FIGURE_RELEASED),
-		clips.blend_s(Map3DSituations.FIGURE_RELEASED))
+	Map3DAnimator.act([anim], action if action != "" else clips.action(Map3DSituations.FIGURE_RELEASED, piece.build.model),
+		clips.blend_s(Map3DSituations.FIGURE_RELEASED, piece.build.model))
 
 
 ## The nearest drawn foe piece among `foes` to `at`: its figures. `struck` is the
