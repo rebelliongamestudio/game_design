@@ -83,7 +83,7 @@ func test_the_rates_are_data() -> void:
 	assert_eq(rates.call("citadel"), [25, 0], "a citadel stands guns better, and engines do it no harm")
 	assert_eq(int(repo.bal("siege_guns_at_once")), 10)
 	for key: String in ["siege_engine_man_days", "siege_engine_gold", "siege_engine_crew",
-			"siege_repair_per_100_men", "siege_engine_wear_days", "siege_breach_integrity"]:
+			"siege_repair_per_100_men", "siege_harm_stays_permille", "siege_engine_wear_days", "siege_breach_integrity"]:
 		assert_true(int(repo.bal(key)) > 0, key)
 
 
@@ -227,6 +227,23 @@ func test_guns_break_a_citadel() -> void:
 		SiegeTactics.bombard(repo, s, id)
 		days += 1
 	assert_eq([days, s.sieges[id].integrity], [4, 0], "ten guns at 25 each: 750, 500, 250, 0")
+
+
+## A fifth of the day's harm stays, however many mend the works; on a day without fire they mend what they can.
+func test_no_garrison_mends_all_that_the_fire_knocks_down() -> void:
+	for case: Array in [["walls", 320, 9], ["citadel", 200, 16]]:
+		var f := _walled(100, case[0], true)
+		var s: GameState = f["s"]
+		var id: String = f["id"]
+		repo.balance["siege_repair_per_100_men"] = 1000.0
+		SiegeTactics.allocate(repo, s, id, {"bombard": 200})
+		var day := SiegeTactics.wall_day(repo, s, s.sieges[id], SiegeTactics.battery(repo, s, s.sieges[id], 0), 200)
+		assert_eq([day.repair, day.days], [case[1], case[2]], case[0])
+		SiegeTactics.bombard(repo, s, id)
+		assert_eq(s.sieges[id].integrity, 1000 - day.harm + day.repair)
+		SiegeTactics.allocate(repo, s, id, {"bombard": 0})
+		SiegeTactics.bombard(repo, s, id)
+		assert_eq(s.sieges[id].integrity, 1000, "the guns were silent")
 
 
 ## Until his realm has mastered the bombard the king's guns take nothing off walls or a citadel, and are
