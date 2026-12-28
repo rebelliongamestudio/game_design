@@ -128,8 +128,8 @@ The state holds only what differs from the map pack, plus a log for each kind of
 
 ### 3.2 Save format
 
-`to_dict()` is the save (invariant 7): one JSON file, sorted keys, floats as `"f"` + 16
-hex digits. `SAVE_VERSION` stands in `game_state.gd` with what each version changed. `from_dict` migrates older saves: missing fields get
+`to_dict()` is the save (invariant 7): one JSON file, every table in the order its
+keys were added, floats as `"f"` + 16 hex digits. `SAVE_VERSION` stands in `game_state.gd` with what each version changed. `from_dict` migrates older saves: missing fields get
 defaults, a main-v7 military ledger waits, marked `import_main_v7` in `military_migration`,
 until `MilitaryBootstrap` has checked its counts, and removed body-layer keys are dropped. What only the data tables can fill, `load_campaign` adds
 once the state has loaded: each system's `ensure(data, state)` seeds what the save lacks
