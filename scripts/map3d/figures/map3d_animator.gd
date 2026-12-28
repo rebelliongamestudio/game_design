@@ -122,7 +122,7 @@ static func act(anims: Array, action: String, blend_s: float, code: String = "",
 		play_from(anim, clip, blend_s, share)  # blended, never a snap
 
 
-## The row of `rows` (DataRepository.map3d_animation) for the situation of
+## The row of `rows` (Map3DTables.animation) for the situation of
 ## highest priority in `situations` that has one, `arm`'s own before an `all`
 ## row; a blank one, with no action, if none has.
 static func pick(rows: Dictionary[String, Array], situations: Array, arm: String = "") -> FigureClip:

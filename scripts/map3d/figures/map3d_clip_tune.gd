@@ -4,7 +4,7 @@ extends RefCounted
 ## between the clips of a chain (balance.csv `map3d_unit_chain_rest_*`): what everything that takes a
 ## figure out of its piece's action, or gives it back, plays it by.
 
-var rows: Dictionary[String, Array] = {}  ## DataRepository.map3d_animation
+var rows: Dictionary[String, Array] = {}  ## Map3DTables.animation
 var rest_min_s := 0.0  ## the shortest guard between two clips of a chain
 var rest_max_s := 0.0  ## the longest
 
