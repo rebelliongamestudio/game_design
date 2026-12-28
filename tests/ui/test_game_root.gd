@@ -143,8 +143,13 @@ func test_multiple_first_encounters_each_require_confirmation() -> void:
 	_confirm_encounter()
 	root._process(0.0)
 	assert_eq(session.kernel.state.day, 11)
-	root._process(8.0)
-	assert_eq(session.kernel.state.day, 12, "ongoing battles do not repeat first encounter pauses")
+	var kinds := []   # what the days after ask, each answered as nobody at the table would
+	while session.kernel.state.day < 13:
+		var day: DayReply = session.run(&"advance_day")
+		if day.status == Progress.BLOCKED:
+			kinds.append(day.decision["kind"])
+			session.run(&"resolve_battle_decision", [String(day.decision["token"]), DevOrders.unattended_choice(session.kernel.data, session.kernel.state, day.decision)])
+	assert_does_not_have(kinds, "encounter", "ongoing battles do not repeat first encounter pauses")
 
 func test_encounter_month_end_only_publishes_after_completion() -> void:
 	var root := _battle_root(false, 30)

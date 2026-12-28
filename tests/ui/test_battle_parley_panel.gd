@@ -593,7 +593,7 @@ func test_a_few_people_are_named_and_many_are_counted() -> void:
 		for many: int in [2, 5]:
 			var effects: Array = ids.slice(0, many).map(func(id: String) -> Dictionary:
 				return {"kind": "opinion", "who": id, "delta": 4, "reason": Msg.make("battle.reason.rite_prayed")})
-			_parley(root).show_rite({"rite": "pray", "man": "", "effects": effects, "town": "", "place_x_m": 0, "place_y_m": 0})
+			_parley(root).show_rite({"battle_id": session.kernel.state.battles[0].id, "crown_side": "def", "rite": "pray", "man": "", "effects": effects, "town": "", "place_x_m": 0, "place_y_m": 0})
 			var told := (_parley(root).find_child("Call", true, false) as Label).text
 			assert_false(told.contains("effect_opinion") or told.contains("{"), "%s: %s" % [locale, told])
 			var name := Words.text(session.kernel.data, session.kernel.state, Msg.person(ids[0]))
