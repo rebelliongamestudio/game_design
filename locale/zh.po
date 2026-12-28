@@ -19223,7 +19223,7 @@ msgid "hazard.label.raid"
 msgstr "对{manor}的劫掠"
 
 msgid "hazard.news.began"
-msgstr "您的土地上不太平：{hazard}。"
+msgstr "你的土地上不太平：{hazard}。"
 
 msgid "hazard.news.more"
 msgstr "另有{places}处也不太平。"
@@ -26315,7 +26315,7 @@ msgid "ui.scene.screens.info_screen.panel.col.closebutton.text"
 msgstr "关闭"
 
 msgid "ui.scene.screens.info_screen.panel.col.nothingyet.text"
-msgstr "这里要记的几桩大事，还没有一桩开头。您至今听到的，都在信件里。"
+msgstr "这里要记的几桩大事，还没有一桩开头。你至今听到的，都在信件里。"
 
 msgid "ui.scene.screens.laws_screen.detail.col.detailbuttons.detailclose.text"
 msgstr "关闭"
