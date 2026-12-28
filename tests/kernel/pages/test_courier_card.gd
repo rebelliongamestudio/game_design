@@ -123,5 +123,7 @@ func test_the_weather_is_foul_at_or_under_the_line() -> void:
 ## painting (courier_paintings.tres, picked in the inspector).
 func test_every_courier_painting_is_installed() -> void:
 	var t := GameArt.table(GameArt.COURIER_PAINTINGS)
-	for key: String in (LookTables.all().courier_art.keys() + ["foul", "delivered"]):
+	var riders: Array = LookTables.all().courier_art.keys()
+	riders.erase("cart")  # a town's cart carries no order, so no card shows it
+	for key: String in (riders + ["foul", "delivered"]):
 		assert_true(t.of(key) is Texture2D, key)

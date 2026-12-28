@@ -27062,6 +27062,9 @@ msgstr "由哪座城镇的大车跟随行军 — 也可点击地图上亮起的�
 msgid "ui.scene.panels.march_confirm_panel.body.title.text"
 msgstr "行军至 Hallow Ford"
 
+msgid "ui.scene.panels.march_confirm_panel.body.waytowns.text"
+msgstr "沿途由 Walborough、Castleton 和 Redckingin 补给"
+
 msgid "ui.scene.panels.military_panel.head.close.tooltip_text"
 msgstr "关闭"
 

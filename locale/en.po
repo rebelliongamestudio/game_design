@@ -27882,6 +27882,9 @@ msgstr "The town whose wagons follow the march — or click a lit town on the ma
 msgid "ui.scene.panels.march_confirm_panel.body.title.text"
 msgstr "March to Hallow Ford"
 
+msgid "ui.scene.panels.march_confirm_panel.body.waytowns.text"
+msgstr "Fed on the way by Walborough, Castleton and Redckingin"
+
 msgid "ui.scene.panels.military_panel.head.close.tooltip_text"
 msgstr "Close"
 
