@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://btf3lxc1xv1rp"]
 
-[ext_resource type="Shader" uid="uid://bgaw6v6v82mg8" path="res://scripts/map3d/precip_fall.gdshader" id="1_fall"]
+[ext_resource type="Shader" uid="uid://bgaw6v6v82mg8" path="res://scripts/map3d/weather/precip_fall.gdshader" id="1_fall"]
 
 [resource]
 shader = ExtResource("1_fall")

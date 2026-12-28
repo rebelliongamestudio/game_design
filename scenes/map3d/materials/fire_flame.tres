@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://scripts/map3d/fire_flame.gdshader" id="1"]
+[ext_resource type="Shader" path="res://scripts/map3d/town/fire_flame.gdshader" id="1"]
 
 [resource]
 render_priority = 9

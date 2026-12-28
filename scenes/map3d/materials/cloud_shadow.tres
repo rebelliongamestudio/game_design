@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://dfvtylmtrbc4v"]
 
-[ext_resource type="Shader" uid="uid://bkux4t6trtsod" path="res://scripts/map3d/cloud_shadow.gdshader" id="1_spn5g"]
+[ext_resource type="Shader" uid="uid://bkux4t6trtsod" path="res://scripts/map3d/weather/cloud_shadow.gdshader" id="1_spn5g"]
 [ext_resource type="Texture2D" uid="uid://c5ibnfkpalkw5" path="res://assets/3D/terrain/textures_preview/cloud_shape.png" id="2_ouo6o"]
 
 [resource]

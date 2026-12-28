@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://15qnyq7ps2s8"]
 
-[ext_resource type="Shader" uid="uid://d2kn3d1hcq2ba" path="res://scripts/map3d/border_line.gdshader" id="1_r5o6c"]
+[ext_resource type="Shader" uid="uid://d2kn3d1hcq2ba" path="res://scripts/map3d/lines/border_line.gdshader" id="1_r5o6c"]
 
 [resource]
 render_priority = 0

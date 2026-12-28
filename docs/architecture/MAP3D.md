@@ -1,6 +1,6 @@
 # The 3D map's structure
 
-`scripts/map3d/` is one display module in layer 2 (CLAUDE.md, "Layers"). `Map3DView` is its only entry, as `Kernel` is the kernel's. Everything under it is a part with one job: a layer that draws, a HUD piece, the picker, the input, or an owner of display state. This document is how the parts reach each other. `tests/map3d/test_map3d_structure.gd` checks what a source scan can.
+`scripts/map3d/` is one display module in layer 2 (CLAUDE.md, "Layers"). `Map3DView` is its only entry, as `Kernel` is the kernel's. Everything under it is a part with one job: a layer that draws, a HUD piece, the picker, the input, or an owner of display state. The parts stand in folders by what they draw or do: `base` (what every part stands on), `control` (pointer, camera, selection), `units`, `figures` (clips and poses), `riders` (couriers and the king), `battle`, `duel`, `ground` (the woods and the water with it), `lines` (roads, borders, supply), `weather`, `town` and `hud`; `tests/map3d/` has the same. This document is how the parts reach each other. `tests/map3d/test_map3d_structure.gd` checks what a source scan can.
 
 ## The rule
 
@@ -80,7 +80,7 @@ The same rule holds inside a part that has grown several jobs.
 
 ### A unit piece
 
-A unit piece is a `Map3DPiece` (`scripts/map3d/map3d_piece.gd`). Its build, a `Map3DPieceBuild`, is made once and not written after: by `Map3DFormation` for a piece outside a battle (a loose crowd, `Map3DFormation.crowd`, of one figure for each `map3d_figure_men`, as in a battle, each `map3d_piece_size` times a battle figure's height), each figure of a battle block and each champion of a duel, by `Map3DBattleGroups` for a battle block. Everything that changes after the build sits in a typed part, and each part has one writer. Another file reads a part's fields, and asks its owner when it needs a change.
+A unit piece is a `Map3DPiece` (`scripts/map3d/units/map3d_piece.gd`). Its build, a `Map3DPieceBuild`, is made once and not written after: by `Map3DFormation` for a piece outside a battle (a loose crowd, `Map3DFormation.crowd`, of one figure for each `map3d_figure_men`, as in a battle, each `map3d_piece_size` times a battle figure's height), each figure of a battle block and each champion of a duel, by `Map3DBattleGroups` for a battle block. Everything that changes after the build sits in a typed part, and each part has one writer. Another file reads a part's fields, and asks its owner when it needs a change.
 
 | Part | Holds | Written by | Others ask |
 |---|---|---|---|

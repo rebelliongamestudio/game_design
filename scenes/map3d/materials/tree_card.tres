@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://sxxom40gvclr"]
 
-[ext_resource type="Shader" uid="uid://b23lupg7bvm68" path="res://scripts/map3d/tree_card.gdshader" id="1_v5o84"]
+[ext_resource type="Shader" uid="uid://b23lupg7bvm68" path="res://scripts/map3d/ground/tree_card.gdshader" id="1_v5o84"]
 [ext_resource type="Texture2D" uid="uid://cg1cvgow65olw" path="res://assets/3D/vegetation/crowns/crowns_atlas.png" id="2_x1dic"]
 
 [resource]

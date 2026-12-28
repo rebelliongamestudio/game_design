@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" uid="uid://df10qlt7iekp8" path="res://scripts/map3d/house_surface.gdshader" id="house"]
+[ext_resource type="Shader" uid="uid://df10qlt7iekp8" path="res://scripts/map3d/town/house_surface.gdshader" id="house"]
 [ext_resource type="Texture2D" path="res://assets/3D/buildings/town_wall/rubble.jpg" id="stone"]
 [ext_resource type="Texture2D" path="res://assets/3D/buildings/town_wall/rubble_nrm.jpg" id="nrm"]
 

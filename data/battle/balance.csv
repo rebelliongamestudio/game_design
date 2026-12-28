@@ -33,6 +33,7 @@ siege_mine_men_at_once,200,"the mine (SiegeMine): the men who find room to dig a
 siege_mine_gold,150,"the mine: what one under town walls costs from the first day to the last, paid day by day by its share of the work from the crown's treasury; a day that cannot be paid is not dug. A host pays nothing *(tune)*"
 siege_mine_collapse_dead,40,"the mine: the men who die when it falls in on them, of those at work *(tune)*"
 siege_repair_per_100_men,10,"bombardment: integrity (of 1000) the defenders mend a day per 100 of their fit men, while the works stand above 0, never above 1000; 200 men mend 20 a day, half of one engine's damage on walls"
+siege_harm_stays_permille,200,"bombardment: per mille of a day's harm that stays in the works however many defenders mend them (SiegeTactics.wall_day): under fire nobody mends everything. A day without fire is mended in full"
 siege_engine_wear_days,20,"bombardment: every this many days a built engine fires, one built engine is lost; guns never wear"
 siege_breach_integrity,200,"bombardment: a section is down (the record's breach 1, for good) once integrity falls to this or below; in a town battle the breach counts the works as 0 (BattleStrength town:works)"
 siege_report_days,7,"the king's own siege: its commander writes every this many days of it when nothing else has made him write (SiegeLetters)"

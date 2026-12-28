@@ -1,0 +1,309 @@
+extends GutTest
+const SuiteData := preload("res://tests/suite_data.gd")
+const Play := preload("res://tests/invasion_play.gd")
+## The siege's sides: the record's attacker and defender drive the day, the
+## fall and the occupation, so a crown besieger (a record with `units`) takes
+## an occupied town back through the enemy's own rules; an occupation
+## (GameState.occupations) is either side's, freed when its occupier leaves; a
+## crown besieger waits for its assault before the town's defenders and storms
+## them in the town battle.
+
+var repo: DataRepository
+
+
+func before_each() -> void:
+	repo = SuiteData.repo()
+
+
+## --- helpers ----------------------------------------------------------------
+
+func _of(events: Array, kind: String) -> Array:
+	return events.filter(func(e: Dictionary) -> bool: return String(e.get("kind", "")) == kind)
+
+
+func _label(town: String) -> String:
+	return repo.burgs[town].label
+
+
+## The last manor_log line of `cell`.
+func _last_reason(s: GameState, cell: int) -> String:
+	var lines: Array = s.manor_log.filter(func(m: Change.Entry) -> bool: return int(m.about) == cell)
+	return "" if lines.is_empty() else Words.text(repo, s, lines[-1].reason)
+
+
+## A land unit of the crown's, not `but`, with men.
+func _other_unit(s: GameState, but: Array) -> String:
+	for c: String in Play.land_regiments(repo):
+		if not c in but and s.regiments.has(c) and ArmySystem.fit_count(repo, s, c) > 0:
+			return c
+	return ""
+
+
+## The main host takes a crown town by hand (as test_siege's siege at 1000):
+## {s, town, main, g (the garrison, marched out), before (cell -> house before),
+## crown (a second crown unit, at the depot)}.
+func _occupied() -> Dictionary:
+	var s := SuiteData.campaign(repo, 7)
+	repo = SuiteData.open_country(repo)
+	var main := Play.host(repo, "main")
+	var dep := TownStores.depot(repo, s)
+	var town := ""
+	var g := ""
+	for c: String in Play.land_regiments(repo):
+		var t := ArmySeats.seated_in(repo, s, c)
+		if t != "" and t != dep:
+			town = t
+			g = c
+			break
+	assert_ne(town, "", "a crown town with a garrison of its own")
+	var at := Play.town_m(repo, town)
+	var away := Play.town_m(repo, dep)
+	for c: String in s.regiments.keys():
+		if c != g:
+			Play.place(repo, s, c, away, ArmySystem.ORDER_STANDBY)
+	Play.place(repo, s, g, at, ArmySystem.ORDER_GARRISON)
+	for c: String in HostMind.regiments_of(s, main):
+		Play.place(repo, s, c, at, ArmySystem.ORDER_GARRISON)
+	var mind: HostMind = s.ai_hosts[main]
+	mind.mode = "SIEGE"
+	mind.target_kind = "town"
+	mind.target_id = town
+	EnemyHostMarch.ensure_deployments(repo, s)
+	var before := {}
+	for cell: int in SiegeSystem.taken_cells(repo, s, town):
+		before[cell] = MapManors.owner_of(repo, s, cell)
+	HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town))
+	assert_eq(String(mind.mode), "HOLD", "the host holds the town")
+	Play.place(repo, s, g, away, ArmySystem.ORDER_STANDBY)   # the garrison that marched out, gone
+	return {"s": s, "town": town, "main": main, "g": g, "before": before, "crown": _other_unit(s, [g])}
+
+
+## A crown unit stationed at `town` under a crown record: the record's id.
+func _crown_besieges(s: GameState, town: String, unit: String) -> String:
+	Play.place(repo, s, unit, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
+	return SiegeOpening.open_units(repo, s, town, repo.resolve_realm("player_realm"), [unit], "task_test")
+
+
+## --- the occupation ---------------------------------------------------------
+
+func test_capture_writes_one_occupation() -> void:
+	var f := _occupied()
+	var s: GameState = f.s
+	var town: String = f.town
+	var raider := repo.resolve_realm("raider_realm")
+	var player := repo.resolve_realm("player_realm")
+	assert_true(s.occupations.has(town), "the town is occupied")
+	var occ: Occupation = s.occupations[town]
+	assert_eq(occ.occupier, raider)
+	assert_eq(occ.from, player)
+	assert_eq(occ.host, f.main)
+	assert_eq(occ.by, SiegeSystem.host_label(repo, s, f.main))
+	var cells := occ.cells
+	assert_eq(cells.size(), (f.before as Dictionary).size(), "every taken manor kept")
+	for cell: int in f.before:
+		assert_eq(String(cells.get(str(cell), "")), String(f.before[cell]), "manor %d's house before" % cell)
+		assert_eq(_last_reason(s, cell), "taken by %s: siege of %s" % [Words.text(repo, s, SiegeSystem.host_label(repo, s, f.main)),
+			_label(town)], "the occupation's reason")
+	assert_eq(MapOwnership.town_holder(repo, s, town), raider, "held by its occupier")
+	assert_true(ArmySeats.holds(repo, s, raider, town), "the occupier holds it")
+	assert_false(ArmySeats.holds(repo, s, player, town), "the crown does not")
+	assert_false(s.ai_hosts[f.main].extra.has("occupied"), "nothing on the mind")
+
+
+func test_old_mind_occupation_migrates_once() -> void:
+	var f := _occupied()
+	var s: GameState = f.s
+	var town: String = f.town
+	var occ := s.occupations[town].to_dict()
+	occ.erase("stores")  # a mind kept none: TownStores.reconcile hands the town's entry over
+	var mind: HostMind = s.ai_hosts[f.main]
+	mind.extra["occupied"] = (occ["cells"] as Dictionary).duplicate()
+	mind.extra["occupied_house"] = occ["house"]
+	s.occupations.clear()
+	SiegeOpening.migrate(repo, s)
+	assert_eq(StateRecord.save_table(s.occupations), {town: occ}, "the mind's occupation, as capture writes it")
+	assert_false(mind.extra.has("occupied") or mind.extra.has("occupied_house"), "the old keys go")
+	assert_not_null(s.military_migration.occupation, "logged")
+	SiegeOpening.migrate(repo, s)
+	assert_eq(StateRecord.save_table(s.occupations), {town: occ}, "a second run changes nothing")
+
+
+func test_reserve_leaving_does_not_free_the_town() -> void:
+	var f := _occupied()
+	var s: GameState = f.s
+	var reserve := Play.host(repo, "reserve")
+	var mind: HostMind = s.ai_hosts[reserve]
+	mind.mode = "HOLD"
+	mind.target_kind = "town"
+	mind.target_id = f.town
+	HostMind.set_mode(s, reserve, "WITHDRAW", "test: the reserve goes home", [])
+	var ev := HostSieges.settle_day(repo, s, [])
+	assert_true(s.occupations.has(f.town), "the main host still occupies it")
+	assert_eq(_of(ev, "siege_liberated").size(), 0, "nothing freed")
+
+
+## --- the crown besieger's day -----------------------------------------------
+
+func test_a_crown_record_has_the_shared_day() -> void:
+	var f := _occupied()
+	var s: GameState = f.s
+	var town: String = f.town
+	var unit: String = f.crown
+	var id := _crown_besieges(s, town, unit)
+	var rec: Siege = s.sieges[id]
+	assert_eq(rec.attacker, repo.resolve_realm("player_realm"))
+	assert_eq(rec.defender, repo.resolve_realm("raider_realm"), "the occupier defends")
+	assert_eq(rec.units, [unit])
+	assert_eq(rec.hosts, [])
+	assert_eq(SiegeGround.stationed(repo, s, id), [unit], "the crown's unit stands at the town")
+	var foes := ArmyGround.defenders_of(repo, s, town)
+	assert_eq(foes, ArmySystem.live_regiments(repo, s, f.main), "the occupying host's columns defend it")
+	var a := ArmyPower.power(repo, s, unit, "attack")
+	var d := 0
+	for c: String in foes:
+		d += ArmyPower.power(repo, s, c, "defend")
+	assert_gt(a, 0)
+	assert_gt(d, 0)
+	var ev := HostSieges.settle_day(repo, s, [])
+	assert_eq(_of(ev, "siege_ours_begin").size(), 1, "begun")
+	var days := _of(ev, "siege_ours_day")
+	assert_eq(days.size(), 1)
+	if days.size() == 1:
+		assert_eq(int(days[0]["attack"]), a)
+		assert_eq(int(days[0]["defend"]), d)
+	assert_eq(rec.days, 1)
+	assert_eq(SiegeSystem.news(ev).filter(func(e: Dictionary) -> bool:
+		return String(e["kind"]).begins_with("siege_ours_")), [], "no letter of the crown's own yet")
+
+
+func test_crown_record_storms_only_by_order() -> void:
+	var f := _occupied()
+	var s: GameState = f.s
+	var id := _crown_besieges(s, f.town, f.crown)
+	var rec: Siege = s.sieges[id]
+	rec.touch()
+	rec.quiet_days = 100
+	rec.breach = true
+	assert_true(SiegeStorm.possible(repo, s, rec), "the town can be stormed")
+	HostSieges.settle_day(repo, s, [])
+	assert_false(rec.assault_due, "no assault without an order")
+	assert_false(rec.assault)
+
+
+## --- the fall, both ways ----------------------------------------------------
+
+func test_foe_held_town_is_retaken_through_the_shared_path() -> void:
+	var f := _occupied()
+	var s: GameState = f.s
+	var town: String = f.town
+	var id := _crown_besieges(s, town, f.crown)
+	var ev := HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town))
+	var back := "liberated: %s's royal army retook %s from %s" % [repo.realm_label("player_realm"), _label(town),
+		Words.text(repo, s, SiegeSystem.host_label(repo, s, f.main))]
+	for cell: int in f.before:
+		assert_eq(MapManors.owner_of(repo, s, cell), String(f.before[cell]), "manor %d back to its house" % cell)
+		assert_eq(_last_reason(s, cell), back, "the liberation's reason")
+	assert_false(s.occupations.has(town), "no longer occupied")
+	assert_eq(Siege.of_town(s, town), "", "the siege is over")
+	assert_true(SiegeSystem.target_held(repo, s, "town", town), "the crown's again")
+	assert_eq(String(s.ai_hosts[f.main].mode), "RETREAT", "the occupier goes home")
+	assert_eq(ev.filter(func(e: Dictionary) -> bool:
+		return String(e.get("type", "")) == "host_mode" and String(e["host"]) == f.main \
+			and String(e["mode"]) == "RETREAT" and String(e["why"]) == "the town was taken back").size(), 1)
+	var taken := _of(ev, "siege_ours_taken")
+	assert_eq(taken.size(), 1, "taken")
+	if taken.size() == 1:
+		assert_eq(Words.text(repo, s, taken[0]["reason"]), back)
+		assert_eq(int(taken[0]["garrison_out"]), ArmySystem.live_regiments(repo, s, f.main).size())
+	assert_eq(ev.filter(func(e: Dictionary) -> bool: return String(e.get("kind", "")).begins_with("defeat_")), [],
+		"the crown lost nothing")
+	assert_true(s.town_takes.is_empty(), "a retake is no capture: it pays nothing (step 3b)")
+	if taken.size() == 1:
+		assert_eq(taken[0].get("opinion", []), [], "no seat moves for a retake")
+	assert_eq(s.battles.filter(func(b: Battle) -> bool: return b.town == town), [])
+
+
+func test_crown_occupation_and_liberation_reasons() -> void:
+	var s := SuiteData.campaign(repo, 7)
+	repo = SuiteData.open_country(repo)
+	# an undefended town stays undefended: no militia rises (test_siege_militia's)
+	repo.town_militia.clear()
+	var raider := repo.resolve_realm("raider_realm")
+	var player := repo.resolve_realm("player_realm")
+	var town := ""
+	var codes: Array = repo.burgs.keys()
+	codes.sort()
+	for t: String in codes:
+		if MapOwnership.town_holder(repo, s, t) == raider and ArmyGround.defenders_of(repo, s, t).is_empty() \
+				and not SiegeSystem.taken_cells(repo, s, t).is_empty():
+			town = t
+			break
+	assert_ne(town, "", "an undefended town of the raider realm")
+	var unit := _other_unit(s, [])
+	var away := Play.town_m(repo, TownStores.depot(repo, s))
+	for c: String in s.regiments.keys():
+		if c != unit:
+			Play.place(repo, s, c, away, ArmySystem.ORDER_STANDBY)
+	var before := {}
+	for cell: int in SiegeSystem.taken_cells(repo, s, town):
+		before[cell] = MapManors.owner_of(repo, s, cell)
+	_crown_besieges(s, town, unit)
+	var ev := HostSieges.settle_day(repo, s, [])
+	assert_eq(_of(ev, "siege_ours_taken").size(), 1, "an undefended town falls to a unit at its gate")
+	var taken := "taken by %s's royal army: siege of %s" % [repo.realm_label("player_realm"), _label(town)]
+	for cell: int in before:
+		assert_eq(MapManors.owner_of(repo, s, cell), MapManors.crown(s), "manor %d to the crown's house" % cell)
+		assert_eq(_last_reason(s, cell), taken)
+	assert_eq(MapOwnership.town_holder(repo, s, town), player, "the crown occupies it")
+	assert_eq(s.occupations[town].from, raider)
+	assert_eq(s.occupations[town].host, "")
+	assert_eq(MapOwnership.owner_of(repo, s, repo.burgs[town].province_code), raider, "no province moves")
+	assert_eq(_of(HostSieges.settle_day(repo, s, []), "siege_ours_liberated").size(), 0, "a quiet day held")
+	Play.place(repo, s, unit, away, ArmySystem.ORDER_STANDBY)
+	ev = HostSieges.settle_day(repo, s, [])
+	var freed := "liberated: %s's royal army left %s" % [repo.realm_label("player_realm"), _label(town)]
+	for cell: int in before:
+		assert_eq(MapManors.owner_of(repo, s, cell), String(before[cell]), "manor %d back" % cell)
+		assert_eq(_last_reason(s, cell), freed)
+	assert_eq(_of(ev, "siege_ours_liberated").size(), 1, "told once")
+	assert_false(s.occupations.has(town))
+	assert_eq(MapOwnership.town_holder(repo, s, town), raider)
+
+
+## --- contact: the mirror ----------------------------------------------------
+
+func test_crown_besieger_does_not_fight_the_defenders_before_the_assault() -> void:
+	var f := _occupied()
+	var s: GameState = f.s
+	var town: String = f.town
+	_crown_besieges(s, town, f.crown)
+	BattleContacts.detect_contacts(repo, s)
+	assert_eq(s.battles, [], "the besiegers wait for the order to storm")
+	var relief := _other_unit(s, [f.g, f.crown])
+	Play.place(repo, s, relief, Play.town_m(repo, town), ArmySystem.ORDER_GARRISON)
+	BattleContacts.detect_contacts(repo, s)
+	assert_eq(s.battles.size(), 1, "a unit outside the record fights them")
+	if s.battles.size() == 1:
+		var b: Battle = s.battles[0]
+		assert_eq(b.town, "", "in the field")
+		assert_false(f.crown in (b.att.units as Array) or f.crown in (b.def.units as Array), "the besieger stays out")
+
+
+func test_raised_flag_gives_the_town_battle_with_the_crown_attacking() -> void:
+	var f := _occupied()
+	var s: GameState = f.s
+	var town: String = f.town
+	var id := _crown_besieges(s, town, f.crown)
+	Siege.edit_of(s, id).owe_assault(true)
+	Siege.edit_of(s, id).arm_assault(true)
+	SiegeStorm.day(repo, s, [])
+	BattleContacts.detect_contacts(repo, s)
+	assert_eq(s.battles.size(), 1, "one battle a town")
+	if s.battles.size() == 1:
+		var b: Battle = s.battles[0]
+		assert_eq(b.town, town, "the town battle")
+		assert_eq(b.att.units, [f.crown], "the crown storms")
+		assert_false((b.def.units as Array).is_empty())
+		for c: String in b.def.units:
+			assert_true(c in ArmyGround.defenders_of(repo, s, town), c + " holds the works")
+		assert_eq(b.att.order.kind, "attack", "the ordered assault")

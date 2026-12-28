@@ -237,10 +237,10 @@ func test_the_themes_are_one_layer_that_works_before_load() -> void:
 ## The capital's inner dot must come from data/screens/map3d/map3d_settlements.csv's
 ## inner_px column, never a hardcoded group name.
 func test_the_inner_dot_is_data_driven_not_a_hardcoded_group_name() -> void:
-	var layer_src := SourceCode.of("res://scripts/map3d/map3d_layer_settlements.gd")
+	var layer_src := SourceCode.of("res://scripts/map3d/town/map3d_layer_settlements.gd")
 	assert_false(layer_src.contains("\"capital\""),
 		"the layer must read inner_px from the spec, not branch on the group's name")
-	var shader_src := SourceCode.of("res://scripts/map3d/settlement_ring.gdshader")
+	var shader_src := SourceCode.of("res://scripts/map3d/town/settlement_ring.gdshader")
 	assert_false(shader_src.to_lower().contains("capital"),
 		"the shader must not name a settlement group")
 

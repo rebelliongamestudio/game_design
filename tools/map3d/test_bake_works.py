@@ -189,7 +189,7 @@ def test_a_windmill_stands_by_the_fields():
 
 
 def test_the_sails_look_into_the_wind():
-    """That it is the map's own wind: tests/map3d/test_map3d_houses_data.gd."""
+    """That it is the map's own wind: tests/map3d/town/test_map3d_houses_data.gd."""
     blows = math.radians(RULES["windmill_wind_deg"])
     for mill in windmills("city", 20000):
         (fx, fz), _ = axes(mill["yaw_deg"])

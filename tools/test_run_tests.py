@@ -23,7 +23,7 @@ if 'tools/parse_all.gd' in sys.argv:
 assert any(a.startswith('-gtest=res://tests/') for a in sys.argv)
 if mode == 'timeout': time.sleep(10)
 files = next(a for a in sys.argv if a.startswith('-gtest=')).split('=', 1)[1].split(',')
-if mode == 'one-part-fails': mode = 'failure' if 'res://tests/kernel/test_calendar.gd' in files else 'success'
+if mode == 'one-part-fails': mode = 'failure' if 'res://tests/kernel/base/test_calendar.gd' in files else 'success'
 print('Scripts', 0 if mode == 'count' else len(files))
 if mode == 'ignored': print('Ignoring script broken.gd')
 if mode == 'runtime': print('SCRIPT ERROR: bad call\\n    at: run (res://scripts/broken.gd:1)')
@@ -39,7 +39,7 @@ sys.exit(3 if mode == 'failure' else 0)
                     target = runner_root / name
                     target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(name, target)
-            return subprocess.run(['./run_tests.sh', *(args or ['--test', 'tests/kernel/test_calendar.gd'])],
+            return subprocess.run(['./run_tests.sh', *(args or ['--test', 'tests/kernel/base/test_calendar.gd'])],
                 env={**os.environ, 'GODOT': str(fake), 'FAKE_MODE': mode, 'TEST_PROCESSES': str(processes),
                      'TEST_TIMEOUT_SECONDS': '1' if mode == 'timeout' else '10'},
                 cwd=runner_root, text=True, capture_output=True)
@@ -71,7 +71,7 @@ sys.exit(3 if mode == 'failure' else 0)
         self.assertEqual(sorted(scripts[0] * 2), scripts[1])  # the whole list, then each part's
         self.assertEqual(shared.stdout.count('\nScripts '), 3)
         self.assertEqual(shared.stdout.count('parse_all:'), 1)
-        pair = ['--test', 'tests/kernel/test_calendar.gd', '--test', 'tests/ui/test_words.gd']
+        pair = ['--test', 'tests/kernel/base/test_calendar.gd', '--test', 'tests/ui/test_words.gd']
         self.assertNotEqual(self.run_runner('one-part-fails', pair, processes=4).returncode, 0)
         self.assertEqual(self.run_runner(args=pair, processes=4).returncode, 0)
 

@@ -131,7 +131,7 @@ shared by every pack and built once. The steps one by one:
    `thing_*` keys. They are rows of the place they stand in. The small ones follow the ground (`seat` `ground`): they
    stand only where it falls less than `ground_max_drop_m` across them, and a place with no such spot goes without. A
    garden's trees are the map's own, planted by `bake_trees.py` (`map3d_trees.csv`'s `garden_*` keys).
-   The game draws farms and mills in a layer of their own (`scripts/map3d/map3d_layer_farms.gd`): only those near what the
+   The game draws farms and mills in a layer of their own (`scripts/map3d/town/map3d_layer_farms.gd`): only those near what the
    camera looks at (`balance.csv`'s `map3d_farm_*` keys), one batch a building type, outside the houses' budget.
    In the game `Map3DContext.houses()` gives the settlements alone and `farms()` the farms and mills; a tool or test that
    reads `houses.csv` by burg skips the rows of both (`Map3DHouses.is_lone`).

@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://c4ijsd6pr0xoa"]
 
 [ext_resource type="PackedScene" uid="uid://bps3rpdfv1tma" path="res://assets/3D/buildings/palace/palace.glb" id="glb"]
-[ext_resource type="Shader" uid="uid://df10qlt7iekp8" path="res://scripts/map3d/house_surface.gdshader" id="house"]
+[ext_resource type="Shader" uid="uid://df10qlt7iekp8" path="res://scripts/map3d/town/house_surface.gdshader" id="house"]
 [ext_resource type="Texture2D" uid="uid://dmvm4b5jo8cu0" path="res://assets/3D/buildings/town_wall/slate.jpg" id="slate"]
 [ext_resource type="Texture2D" uid="uid://bhrkeuj8rsc5d" path="res://assets/3D/buildings/town_wall/slate_nrm.jpg" id="slate_nrm"]
 [ext_resource type="Texture2D" uid="uid://cmehfkcj7nfnx" path="res://assets/3D/buildings/town_wall/ashlar.jpg" id="ashlar"]

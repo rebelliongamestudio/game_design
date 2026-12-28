@@ -9,7 +9,7 @@ the bake's 20 m vertices.
 A settlement's layout works in offsets from its own point: `at(x, z)` is the
 same map read from there.
 
-Map3DCampGround (scripts/map3d/map3d_camp_ground.gd) keeps the camps off the
+Map3DCampGround (scripts/map3d/units/map3d_camp_ground.gd) keeps the camps off the
 same things while the game runs.
 """
 import csv

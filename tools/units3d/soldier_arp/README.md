@@ -112,7 +112,7 @@ A body with its own walk (the longbowman, `tools/units3d/archer_parts/README.md`
 the frame of his most nearly parallel thighs (400/420), the spearman on the frame where his soles pass
 (204/420), because the passing foot of his most nearly parallel thighs trails out of the held leg's reach.
 
-`tests/map3d/test_foot_pivot.gd` holds every arm's installed clips and plan to the runtime's own solve. `pivot_mapping.py unpack`
+`tests/map3d/figures/test_foot_pivot.gd` holds every arm's installed clips and plan to the runtime's own solve. `pivot_mapping.py unpack`
 takes the committed captures and solve out of an arm's `tests/fixtures/<arm>_pivot_mapping.json`.
 
 ## Hit reactions (the foot arms)
@@ -126,14 +126,14 @@ source as `<clip>_mocap`. Clips run 37 frames with the blow on the second, so th
 
 `game_export.py` writes them with the rest. It leaves out the PIVOT pair, so export to a scratch ROOT and bake the
 committed pair back on with `pivot.bake` (`tools/units3d/infantry_arp/README.md`).
-`tests/map3d/test_map3d_duel_data.gd` checks every arm that can be struck. The king's is `../royal_install/hit_clip.py`.
+`tests/map3d/duel/test_map3d_duel_data.gd` checks every arm that can be struck. The king's is `../royal_install/hit_clip.py`.
 
 ## Blocks (the shield arms)
 
 A blocking man stands where his guard stands: `plant(clip)` of `hit_clips.py` keeps the captured trunk, arms and
 shield of BLOCK, BLOCK_2, BLOCK_3 and BLOCK_4 and sets both feet on the first pose of IDLE (the guard), soles on the
 ground, for the whole clip. Run it for every clip of `BLOCKS` on each of the four sources; the capture stays as
-`<clip>_mocap`. Two things would slide the feet, and the test in `tests/map3d/test_map3d_duel_data.gd` checks both:
+`<clip>_mocap`. Two things would slide the feet, and the test in `tests/map3d/duel/test_map3d_duel_data.gd` checks both:
 
 - taking a clip's travel out of the whole body at export (`IN_PLACE`): the captured feet stand while the body
   moves 0.20 to 0.27 m over them, so the feet slide back instead. `plant` takes the travel out of the pelvis alone;

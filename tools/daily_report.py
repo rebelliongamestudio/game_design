@@ -4,7 +4,7 @@
   python3 tools/daily_report.py --failed JUNIT.xml        # run_tests.sh: one `failed_test` line per failed test
   python3 tools/daily_report.py --run RUN_ID [--dry-run]  # after a scheduled run: open, update or close the issue
 
-An issue a collaborator wrote covers a failure by a line `Covers: tests/kernel/test_siege.gd`
+An issue a collaborator wrote covers a failure by a line `Covers: tests/kernel/siege/test_siege.gd`
 (a whole file, or `file::test`; several with commas). A covered failure is not reported.
 """
 import argparse

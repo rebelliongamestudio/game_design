@@ -210,7 +210,7 @@ Steps after the export:
 3. Scene: `make_scene.gd -- ARM` writes `scenes/models/units/<ARM>.tscn` (an inherited scene
    wearing the infantry scene's material with this arm's atlas) and its `army_models.tres` row; a
    script run drops the ext_resource UIDs, put them back and read `git diff`.
-4. Provider `scripts/map3d/map3d_foot_pivot.gd` and this plan, both named in
+4. Provider `scripts/map3d/figures/map3d_foot_pivot.gd` and this plan, both named in
    its `unit_locomotion.csv` row as above.
 
 ## The axemen (installed 2026-11-23)

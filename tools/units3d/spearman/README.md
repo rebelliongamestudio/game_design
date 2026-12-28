@@ -124,6 +124,8 @@ What is weak:
 
 The spear is 2.5 m long and the pavise 1.2 m high. The origin of each is where the hand holds it. The spear's point is up; the pavise's painted side faces -Y. `gear_maps.py` holds the atlas rectangles and the pavise's outline, and `gear.py` reads them from there, so the picture and the mesh cannot drift apart. The pavise's ridge, hollow, grip, strap and nails are geometry; the stitches and the joints of the boards are in the normal map.
 
+The shaft and its iron shoe are `pole(m, top)`, the part of a polearm a hand holds, the same under any head: the halberdier's halberd is built on it (`tools/units3d/halberdier/README.md`).
+
 ## The game file
 
 He is installed as a figure of his own, `spearman`: `assets/3D/units/spearman/` (the file, one 2048 atlas in three maps, the realm's mask), `scenes/models/units/spearman.tscn`, and his rows in `army_models.tres`, `realm_tint.tres`, `unit_sounds.tres`, `settle_sounds.tres`, `army_art.csv`, `unit_locomotion.csv` and `units3d.json`. No arm wears him: a regiment is drawn with him only when its roster row names him as its `figure` (`Map3DFormation.figure_of`), and no roster row does. Whether he takes the infantry's place or stands beside it is not decided.
@@ -170,7 +172,7 @@ What is weak in the game file:
 - The falls are not set on the ground as the game skins them: the dropped spear and pavise already lie on it, so the man is left as authored and parts of him are up to 19 mm off the ground in some keys of `DEATH_2`.
 - A bent elbow and knee are thinner than in the source, as on every figure the game skins linearly.
 - **His guard in a fight is the stand at ease.** The map plays `GARRISON` wherever a figure stands its guard, and his `GARRISON` is `IDLE`, the spear upright. His strikes, blocks and hits start and end on `STANDBY`'s footprints, 0.42 m from `GARRISON`'s, so between two thrusts he stands at ease and the blend slides his feet. Both blocks step: a foot travels 0.5 m in each. Naming `STANDBY` as `GARRISON` and `IDLE` as `STANDBY` in `game_export.py` would give him the levelled guard there; it changes how he stands in a town.
-- **His thrust is longer than the ground between two blocks.** Two blocks stand half of each one's longest blow from the middle (`Map3DBlock.hold_of`), so against a man with a short weapon the spear's tip ends about 0.1 m out behind him. `tests/map3d/test_duel_reach.gd` measures his reach and keeps him out of its pairings for that reason; `tests/map3d/test_map3d_duel_data.gd` does not hold his blocks to the guard's footprints.
+- **His thrust is longer than the ground between two blocks.** Two blocks stand half of each one's longest blow from the middle (`Map3DBlock.hold_of`), so against a man with a short weapon the spear's tip ends about 0.1 m out behind him. `tests/map3d/duel/test_duel_reach.gd` measures his reach and keeps him out of its pairings for that reason; `tests/map3d/duel/test_map3d_duel_data.gd` does not hold his blocks to the guard's footprints.
 - **Red stays red under the hat.** A patch of red cloth behind the ear lies outside the realm's mask (761 faces of the file lie on red cloth outside it, 0.047 m2, most of them here and under the belt), and the collar's dye is patchy against the neck. The mask is `man_maps.py`'s (`TINTED`).
 - A dark tear opens in the back of the right sleeve when the arm is raised (`CHEER`), and the mail hem under the skirt shows black gaps in a wide stance.
 - Beside the installed infantryman his mail reads as a print on a tube; at the hem it reads as fur.
