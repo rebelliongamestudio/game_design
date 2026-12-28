@@ -26002,9 +26002,6 @@ msgstr "The council cannot: {why}"
 msgid "ui.court.no_answer"
 msgstr "No answer came. The AI model that reads your words could not be reached, so nothing was ordered. Try again, or use the buttons."
 
-msgid "ui.court.no_model"
-msgstr "No AI model key: nobody can read this"
-
 msgid "ui.court.prompt_cap"
 msgstr "The council will hear no more orders this month."
 
@@ -27952,6 +27949,9 @@ msgstr "Close"
 
 msgid "ui.scene.screens.missive_screen.frame.col.head.title.text"
 msgstr "Missives"
+
+msgid "ui.scene.screens.pause_menu.panel.col.keynote.text"
+msgstr "An AI model key lets you command the council in your own words. The game is whole without it."
 
 msgid "ui.scene.screens.pause_menu.panel.col.loadgame.text"
 msgstr "Load Game"
