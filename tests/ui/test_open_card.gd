@@ -166,6 +166,35 @@ func test_much_gold_goes_by_a_second_press_with_its_price_said() -> void:
 	assert_eq(news, ["The almoners go out with the treasury's gold, and in the villages they say your name."])
 
 
+## A manor whose work is settled is not turned by one click: what is lost is said first.
+func test_settled_work_is_thrown_away_only_by_a_second_press() -> void:
+	session.fixture(func(s: GameState) -> void: s.metrics["lord_gold"] = 900.0)   # less than what asks by itself
+	var cell := ManorBuildings.first_site(session.kernel.data, __state(), "mill")
+	var working := ManorFocus.focus_of(session.kernel.data, __state(), cell)
+	panel.show_manor(cell)
+	var says := __order("MANOR_FOCUS_stone").text
+	assert_string_contains(says, "Goods a month: ")
+	__order("MANOR_FOCUS_stone").pressed.emit()
+	await wait_process_frames(2)
+	assert_eq(ManorFocus.focus_of(session.kernel.data, __state(), cell), working, "nothing is turned yet")
+	assert_eq(float(__state().metrics["lord_gold"]), 900.0)
+	assert_string_starts_with(__order("MANOR_FOCUS_stone").text, "Press again: ")
+	assert_string_starts_with((panel.actions_box().get_node("PriceNote") as Label).text, "This throws away the settled work")
+	__order("MANOR_FOCUS_stone").pressed.emit()
+	await wait_process_frames(2)
+	assert_eq(ManorFocus.focus_of(session.kernel.data, __state(), cell), "stone")
+	__order("MANOR_FOCUS_" + working).pressed.emit()
+	await wait_process_frames(2)
+	assert_eq(ManorFocus.focus_of(session.kernel.data, __state(), cell), working, "a quarry that yields nothing yet is given up at once")
+
+
+## What it may build stands above the facts, where the card opens.
+func test_the_buildings_stand_at_the_head_of_a_manors_card() -> void:
+	panel.show_manor(ManorBuildings.first_site(session.kernel.data, __state(), "mill"))
+	await wait_process_frames(2)
+	assert_lt(panel.card_slots.button.global_position.y, panel.card_stats.cells["manor_people"].global_position.y)
+
+
 func test_another_order_or_another_card_forgets_the_first_press() -> void:
 	session.fixture(func(s: GameState) -> void: s.metrics["lord_gold"] = 8000.0)
 	__realms_page()

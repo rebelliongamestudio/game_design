@@ -44,7 +44,7 @@ func test_cooldown_is_per_law() -> void:
 	actions.execute(_law("tax_rate", _other_tax()), s)
 	var back := str(int(_other_tax()) + 1) if int(_other_tax()) < 10 else str(int(_other_tax()) - 1)
 	assert_eq(actions.validate(_law("tax_rate", back), s),
-		Msg.make("order.refused.law_cooldown", {"law_label": "tax_rate", "tick": t0 + 2}))
+		Msg.make("order.refused.law_cooldown", {"law_label": "tax_rate", "date": Calendar.date(t0 + 2, 1)}))
 	s.tick = t0 + 1
 	assert_ne(actions.validate(_law("tax_rate", back), s), Msg.ok(), "still cooling a tick later")
 	var tariff := int(LawSystem.decreed(repo, s, "tariff_rate"))

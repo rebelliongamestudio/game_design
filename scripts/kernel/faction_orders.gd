@@ -33,7 +33,7 @@ static func find(repo: DataRepository, state: GameState, named: String) -> Strin
 
 ## Whether the king has heard what the faction wants, so that he can deal with it and with
 ## its members (`bargain_after` in factions.csv, the stage whose beat says so). Never with one that has
-## taken up arms, nor after its war while it stands at that stage: the peace settles them, not an offer.
+## taken up arms, nor after its war while it stands at that stage or has won the crown: the peace settles them, not an offer.
 static func is_open(repo: DataRepository, state: GameState, faction: String) -> bool:
 	return FactionSystem.stands(state, faction) and not __has_risen(state, faction) \
 		and state.factions[faction].heard.has(repo.factions[faction].bargain_after)
@@ -225,7 +225,7 @@ static func __shut(repo: DataRepository, state: GameState, faction: String, para
 
 
 static func __has_risen(state: GameState, faction: String) -> bool:
-	return state.factions[faction].stage == FactionCourse.OPEN_REVOLT
+	return state.factions[faction].stage in [FactionCourse.OPEN_REVOLT, FactionCourse.DEPOSITION]
 
 
 static func __known(f: Faction) -> bool:

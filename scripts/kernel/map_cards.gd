@@ -54,8 +54,8 @@ static func burg_card(repo: DataRepository, state: GameState, code: String) -> F
 	var label := b.label
 	var about := MapTargets.on_map(repo, MapTarget.burg(code))
 	var card := FactCard.Land.new("burg", code, label, owner, label)
-	card.subtitle = Msg.make("map.within", {"inner": MapObjects.province_title(repo, province),
-		"outer": MapObjects.realm_title(repo, owner)})
+	card.subtitle = OccupationCard.under_the_name(repo, state, code, MapObjects.province_title(repo, province),
+		MapObjects.realm_title(repo, owner))
 	card.house = MapManors.house_name_of(repo, province)
 	card.center = b.at
 	card.ask = Msg.make("card.ask.what_known", {"name": label})
@@ -88,13 +88,16 @@ static func burg_card(repo: DataRepository, state: GameState, code: String) -> F
 	var holder := MapManors.owner_of(repo, state, cell) if MapManors.is_manor(repo, cell) \
 		else MapManors.province_house(repo, state, province)
 	card.say("held_by", _holder(state, holder), house_page(repo, state, holder))
-	if card.is_full():
+	OccupationCard.say(card, repo, state)
+	var stand_in_it := OccupationCard.is_ours(repo, state, code)
+	if card.is_full() and not stand_in_it:
 		var controller := MapManors.controller_of(repo, state, province)
 		card.say("controlled_by", _holder(state, controller), house_page(repo, state, controller))
 	if state != null:
 		__say_wall(card, repo, state)   # before the spy: the last order may stand under the card's fold
 	__say_spy(card, repo, state, card.center)
-	card.actions.append(MapObjects.spy_send_action(repo, state, card.center))
+	if not stand_in_it:
+		card.actions.append(MapObjects.spy_send_action(repo, state, card.center))
 	return card
 
 
@@ -626,12 +629,7 @@ static func manor_actions(repo: DataRepository, state: GameState, cell: int) -> 
 			Msg.make("card.order.sell", {"gold": roundi(ManorPrice.sell_price_of(repo, state, cell))})))
 		# The chief goods the land allows, less the one it works,
 		# ahead of the buildings: the choice the economy turns on.
-		var working := ManorFocus.focus_of(repo, state, cell)
-		for f: String in ManorFocus.focuses_for(repo, cell):
-			if f == working:
-				continue
-			specs.append(OrderOffer.make("MANOR_FOCUS", {"manor": code, "focus": f},
-				Msg.make("card.order.work", {"focus_upper": f, "gold": repo.manor_focus[f].switch_cost_gold})))
+		specs.append_array(ManorWorkOffers.of(repo, state, cell))
 		# Tier by tier, and only what the manor's ground takes:
 		# a quay is not offered inland. What still needs another building is
 		# offered with the reason as its error.

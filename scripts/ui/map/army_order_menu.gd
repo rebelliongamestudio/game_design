@@ -234,7 +234,7 @@ func __add_drill_row(code: String) -> void:
 	var reg := Units.row(data, code, state)
 	if reg == null or reg.is_naval or reg.kingdom_code != data.resolve_realm("player_realm"):
 		return
-	var offer := RealmOrders.drill(data)
+	var offer := RealmOrders.drill(data, state)
 	ActionSystem.check_offers([offer], data, state)
 	add_separator()
 	add_item(Words.text(data, state, offer.label), DRILL)
@@ -244,7 +244,7 @@ func __add_drill_row(code: String) -> void:
 
 
 func __drill() -> void:
-	var request := RealmOrders.drill(session.kernel.data).request
+	var request := RealmOrders.drill(session.kernel.data, session.kernel.state).request
 	var outcome: OrderOutcome = await session.ask(&"try_execute", [request])
 	session.publish_news(CourtWords.done(session.kernel.data, session.kernel.state, request.action_code) if outcome.ok else outcome.error)
 
@@ -594,7 +594,7 @@ func _commit() -> void:
 	var plan := ArmyOrderChecks.march_sends(session, _lead_first(), to, _aim.places, pairs, carry, town)
 	var sends: Array = plan["sends"]
 	var refused: Array = (plan["refused"] as Array).map(func(r: Array) -> Dictionary:
-		return r[1] if r[0] == code else Msg.make("ui.map.army.refused_one", {"regiment": String(r[0]), "why": r[1]}))
+		return r[1] if r[0] == code else ArmyOrderChecks.refused_one(String(r[0]), r[1]))
 	if sends.is_empty():
 		session.publish_news(refused[0])   # the route stays up to be mended
 		return
@@ -902,6 +902,28 @@ func aim_for(code: String) -> Dictionary:
 	_codes = [code]
 	_set_aim(code)
 	return why
+
+
+## The row of a right click on the ground at `pack_px` that sends the units chosen on the map there
+## (SpyOrderMenu shows it beside the spy); {} with none of the player's chosen.
+func march_here_row(pack_px: Vector2) -> Dictionary:
+	return {} if session.kernel.state == null else ArmyOrderChecks.march_here_row(session, __chosen(), pack_px)
+
+
+## Those units aimed at `pack_px` and the confirm opened at `at`, as MARCH and a click there would.
+func march_here(pack_px: Vector2, at: Vector2) -> void:
+	var going: Array = ArmyOrderChecks.who_goes(session, drafting, __chosen())["going"]
+	if going.is_empty() or not Msg.is_ok(ArmyOrderChecks.paused_reason(session)):
+		return
+	_code = String(going[0])
+	_codes = __chosen()
+	_set_aim(_code)
+	_on_ground(pack_px, at)
+
+
+## The player's own of the units chosen on the map.
+func __chosen() -> Array:
+	return _map.selected_armies().filter(func(code: String) -> bool: return session.kernel.state.regiments.has(code)) if _map != null else []
 
 
 ## The supply point pick: the map lights

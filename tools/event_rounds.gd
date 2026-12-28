@@ -145,7 +145,7 @@ static func __seat(state: GameState, seat: String) -> void:
 ## find nothing to do.
 static func unsaid(effects: String, done: Array[Effect]) -> Array[String]:
 	var out: Array[String] = []
-	var kinds := {"gold": "metric", "rel": "relationship"}
+	var kinds := {"gold": "metric", "training": "metric", "rel": "relationship"}
 	var left := done.map(__op_of)
 	for raw: String in effects.split(";", false):
 		var op := raw.strip_edges()
@@ -172,7 +172,7 @@ static func promised(effects: String) -> Dictionary:
 	var out := {}
 	for raw: String in effects.split(";", false):
 		var p := raw.strip_edges().split(":")
-		var metric := "treasury" if p[0] == "gold" else p[1] if p[0] == "metric" else p[1].trim_prefix("metrics.") if p[0] == "world" else ""
+		var metric := "treasury" if p[0] == "gold" else ArmyTraining.FIGURE if p[0] == "training" else p[1] if p[0] == "metric" else p[1].trim_prefix("metrics.") if p[0] == "world" else ""
 		if metric != "":
-			out[metric] = float(out.get(metric, 0.0)) + float(p[1] if p[0] == "gold" else p[2])
+			out[metric] = float(out.get(metric, 0.0)) + float(p[1] if p[0] in ["gold", "training"] else p[2])
 	return out

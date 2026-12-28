@@ -25,7 +25,7 @@ const SUBJECTS: Dictionary[String, Array] = {
 	# the map, its manors, weather and works; what a law is; the realm's development
 	"land": [
 		"DevelopmentSystem", "Elevation", "Governance", "Hazards", "IndustrySystem", "LawSystem", "Learnings", "ManorBuildings", "ManorEconomy",
-		"ManorFocus", "ManorNames", "MapEconomy", "MapIndex", "MapManors", "MapOwnership", "MapTerrain",
+		"ManorFocus", "ManorNames", "ManorWorkOffers", "MapEconomy", "MapIndex", "MapManors", "MapOwnership", "MapTerrain",
 		"MarchAbroad", "ProvinceRoads", "RealmBorders", "TownWalls", "WarMarks", "Weather", "WorldFigures", "WorldRules",
 	],
 	# who there is, their ties and minds
@@ -73,9 +73,9 @@ const SUBJECTS: Dictionary[String, Array] = {
 	],
 	# what a regiment does in its day: marches, tasks, raising, pay, going home; the day of the battles
 	"regiments": [
-		"ArmyConduct", "ArmyGroups", "ArmyMarch", "ArmyPay", "ArmySieges", "ArmyTasks", "BattleDay", "Companies", "HouseLevies", "HouseSummons",
-		"HouseWayHome", "IdleRegiments", "MarchForecast", "MarchLoad", "MilitaryReorganization", "OrderLetters",
-		"PrisonerCommunications", "PrisonerDisposition", "RecruitmentSystem", "RegimentLetters", "UnitGait",
+		"ArmyConduct", "ArmyGroups", "ArmyMarch", "ArmyPay", "ArmySieges", "ArmyTasks", "ArmyTraining", "BattleDay", "Companies", "HouseLevies",
+		"HouseSummons", "HouseWayHome", "IdleRegiments", "MarchForecast", "MarchLoad", "MilitaryReorganization", "OrderLetters",
+		"PrisonerCommunications", "PrisonerDisposition", "RealmFigures", "RecruitmentSystem", "RegimentLetters", "UnitGait",
 	],
 	# what the enemy wants and does
 	"enemy": [
@@ -102,7 +102,7 @@ const SUBJECTS: Dictionary[String, Array] = {
 	# what a page or a card shows
 	"pages": [
 		"Chronicle", "CourierCard", "DevTruth", "FactionCards", "LawAhead", "LawJudgement", "Ledger", "LedgerCards", "LedgerFlows", "LedgerLinks", "LedgerResolvers",
-		"MapCards", "MapObjects", "MapRegiments", "RealmCards", "SiegePage", "WarEconomy", "WarFolio", "WarGround",
+		"MapCards", "MapObjects", "MapRegiments", "OccupationCard", "RealmCards", "SiegePage", "WarEconomy", "WarFolio", "WarGround",
 		"WarPieceSlip", "WarRoom",
 	],
 	# the day, the month and the campaign

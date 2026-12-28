@@ -65,6 +65,21 @@ static func ways(repo: DataRepository, state: GameState, verdict: String) -> Arr
 	return out
 
 
+## What holding `town` is worth in the open war, a message: the days after which it wins it, or that it is one
+## of the chief towns that do together; Msg.ok() for a town that decides nothing.
+static func worth_of(repo: DataRepository, state: GameState, town: String) -> Dictionary:
+	if state.revolt == null or not state.revolt.is_open():
+		return Msg.ok()
+	var chief := Revolts.rebel_lands(repo, state).any(func(province: String) -> bool: return repo.provinces[province].capital_burg == town)
+	for line in repo.revolt_ends:
+		if line.verdict == Revolt.WON and line.days() > 0:
+			if line.asks_for_seat() and town == state.revolt.seat:
+				return Msg.make("card.taken.wins", {"days": line.days()})
+			if line.asks_for_chief_towns() and chief:
+				return Msg.make("card.taken.wins_with_others", {"days": line.days()})
+	return Msg.ok()
+
+
 ## What the letter of the rising says of the war (FactionCourse): who is in arms and on what land, until when
 ## the realm waits, what wins the war and what loses it.
 static func facts(repo: DataRepository, state: GameState) -> Array[Missive.Fact]:

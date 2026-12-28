@@ -156,8 +156,7 @@ static func opening_news(repo: DataRepository, state: GameState) -> Array[Dictio
 	var news: Array[Dictionary] = []
 	for row: Array in found.slice(0, named):
 		var h := state.hazards[String(row[2])]
-		news.append(Msg.make("hazard.news.began", {"hazard": h.label,
-			"hazard_kind": kind_of(repo, h.kind).named()}))
+		news.append(Msg.make("hazard.news.began", {"hazard": h.label}))
 	if found.size() > named:
 		news.append(Msg.make("hazard.news.more", {"places": found.size() - named}))
 	return news

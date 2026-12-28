@@ -55,6 +55,8 @@ func __step() -> void:
 			root.battles.refresh_encounter()
 	elif _stage() != null:
 		await __talk()
+	elif root.reign_screen().detail_panel().has_content():   # the land an answer sent him to see
+		await _click(root.reign_screen().detail_panel().close_button())
 	elif session.clock.speed == 0 and not session.clock.held:
 		await _click(root.reign_screen().top_bar().clock_button(4))
 

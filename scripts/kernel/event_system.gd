@@ -137,8 +137,10 @@ func _yields(event_id: String) -> bool:
 
 ## Opens the next matter of the council that has just answered one: the beat its
 ## answer scheduled for this same month (`schedule:<id>:0`, or a branch whose rule
-## has no delay), else a due beat that waited (_yields).
+## has no delay), else a due beat that waited (_yields). Nothing follows the loss of the crown.
 func __open_next(state: GameState, effects: Array[Effect]) -> void:
+	if FactionCourse.crown_is_lost(state):
+		return
 	var scheduled := EventState.edit_of(state).scheduled
 	for effect in effects:
 		var deed := effect as Effect.Deed

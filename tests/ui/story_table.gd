@@ -62,9 +62,9 @@ func _on_sheet() -> String:
 	return matter.event.event_id if matter != null else ""
 
 
-## The first answer on the sheet, clicked once it has surfaced.
-func _answer() -> void:
-	var first := _stage().reply_buttons()[0] as Button
-	await wait_until(func() -> bool: return ConversationScene.surfaced(first), 5.0)
-	await _click(first)
+## An answer on the sheet, the first by default, clicked once it has surfaced.
+func _answer(which := 0) -> void:
+	var chosen := _stage().reply_buttons()[which] as Button
+	await wait_until(func() -> bool: return ConversationScene.surfaced(chosen), 5.0)
+	await _click(chosen)
 	await wait_process_frames(2)
