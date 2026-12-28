@@ -1,5 +1,5 @@
 extends "res://tools/screens/snapshot_screen.gd"
-## The king's camp in a real window, on snapshot_screen's flags. Uses the normal GameRoot and
+## A regiment's camp in a real window, on snapshot_screen's flags. Uses the normal GameRoot and
 ## presentation bridge; only the saved scenario is seeded. Pass the usual --hold-line 1 flags, and
 ## --p33-case, --p33-phase and --p33-share for the ground, the camp's phase and the day's share.
 
@@ -23,8 +23,6 @@ func _seed_hold_line() -> void:
 	var origin := MapCoords.metres_to_pack(session.kernel.data, entry.at())
 	var at := _site(context, origin, case, view, code)
 	var metres := MapCoords.pack_to_metres(session.kernel.data, at)
-	var king_px := at + Vector2(-3, 0)
-	var king_at := MapCoords.pack_to_metres(session.kernel.data, king_px)
 	session.fixture(func(st: GameState) -> void:
 		var e := Regiment.edit_of(st, code)
 		e.x_m = metres.x
@@ -35,16 +33,14 @@ func _seed_hold_line() -> void:
 		var camp := Regiment.Camp.new()
 		camp.read({"phase": phase, "idle_days": 3, "build_progress": 1000 if phase != "building" else 0,
 			"last_updated_day": st.absolute_day() - 1, "site": {"x_m": metres.x, "y_m": metres.y}})
-		e.camp_state = camp
-		st.king_state = King.from_dict({"x_m": king_at.x, "y_m": king_at.y, "route": [], "follow_code": "",
-			"travel_state": "stationary", "last_advanced_day": st.absolute_day() - 1}))
+		e.camp_state = camp)
 	session.clock.set_day_progress(share)
 	view._units._walk.reset()
 	view._units.refresh()
-	_root.day.refresh_king_map()
+	_root.day.refresh_map()
 	_at3d = at + Vector2(0, 5)
 	session.fixture()
-	print("p33 fixture case=%s phase=%s share=%.2f site=%s king=%s" % [case, phase, share, at, king_at])
+	print("p33 fixture case=%s phase=%s share=%.2f site=%s" % [case, phase, share, at])
 
 func _site(ctx: Map3DContext, origin: Vector2, case: String, view: Map3DView, code: String) -> Vector2:
 	var best := origin
@@ -102,7 +98,7 @@ func _site(ctx: Map3DContext, origin: Vector2, case: String, view: Map3DView, co
 		var metres := MapCoords.pack_to_metres(ctx.repo, candidate["at"])
 		var camp := Regiment.Camp.new()
 		camp.read({"phase": "camped", "build_progress": 1000, "site": {"x_m": metres.x, "y_m": metres.y}})
-		var snapshot := Map3DSnapshot.new(null, [], session.kernel.state.absolute_day())
+		var snapshot := Map3DSnapshot.new(session.kernel.state.absolute_day())
 		snapshot.camps["review"] = Map3DSnapshot.Camp.new(camp)
 		presenter.apply_snapshot(snapshot)
 		presenter.sync(view._units, ctx, ctx.game, view._qual.road_step(), "review",piece,Vector2.ZERO,0.0,scale_m,view._units.camp_back_m)
@@ -126,11 +122,9 @@ func _process(delta: float) -> void:
 		_root.current_screen.map3d_view().apply_snapshot(Map3DSnapshot.new())
 	if _frames == 20 and OS.get_cmdline_user_args().has("--p33-select"):
 		var view: Map3DView = _root.current_screen.map3d_view()
-		var at := view._king.screen_rect().get_center()
+		var at := (view._hud.armies().unit_rects()[_war_spread_codes[0]] as Rect2).get_center()
 		_real_click(view, at)
 		print("p33 selected=", view.pick_at(at), " selected_armies=", view.selected_armies())
-		var menu := _root.current_screen.find_child("KingOrders", true, false) as PopupMenu
-		print("p33 menu rows=", menu.item_count if menu != null else -1)
 	if _frames == 40 and _root != null and _root.current_screen.has_method("map3d_view"):
 		var view: Map3DView = _root.current_screen.map3d_view()
 		var camps: Dictionary = view._units._camps.camps
@@ -139,4 +133,4 @@ func _process(delta: float) -> void:
 			for f: Dictionary in camp.get_meta("facilities", []):
 				var part: Node3D = f["node"]
 				print("p33 part ", part.name, " placed=", f["placed"], " position=", part.global_position, " visible=", part.visible)
-		print("p33 king pos=", view._king.position, " global=", view._king.global_position, " box=", view._king.screen_rect(), " camera=", view._ctx.cam.camera.global_position, " target=", view.context().cam.target, " size=", view.size)
+		print("p33 camera=", view._ctx.cam.camera.global_position, " target=", view.context().cam.target, " size=", view.size)

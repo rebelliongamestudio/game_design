@@ -5,9 +5,10 @@ extends RefCounted
 
 static func send(repo: DataRepository, state: GameState, battle_id: int, report: KingReport, at: Vector2i) -> Courier:
 	state.next_courier_id += 1
-	var rider := Courier.new(state.next_courier_id, CourierKind.KING_REPORT, "", at, KingSystem.position(state), state.absolute_day())
+	var home := RealmRear.at_m(repo, state)
+	var rider := Courier.new(state.next_courier_id, CourierKind.KING_REPORT, "", at, home, state.absolute_day())
 	rider.path = RoadGraph.ride_between(repo, MapCoords.metres_to_pack(repo, at),
-		MapCoords.metres_to_pack(repo, KingSystem.position(state)))
+		MapCoords.metres_to_pack(repo, home))
 	rider.orders = [CourierOrder.Report.new(battle_id, report, MapManors.field_label(repo, state, "", at))]
 	state.couriers.append(rider)
 	return rider

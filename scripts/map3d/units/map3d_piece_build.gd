@@ -28,6 +28,10 @@ var size := 1.0  ## army_art.csv size
 var statures: Array = []  ## an exact-pace arm's: each man's height share (Map3DMarchLag.stature), float
 var stride_m := 0.0  ## the model metres one MARCH loop walks
 var clip_s := 0.0  ## the MARCH clip's length
+## A battle figure's step (its figure_stepping clip), where that is not its MARCH: the model metres one loop
+## walks and its length; 0 where it is (`loop_m`, `loop_s`).
+var step_stride_m := 0.0
+var step_clip_s := 0.0
 var exact_pace := false  ## army_art.csv exact_pace: each man has a height and a cadence of his own (`statures`)
 var stand_deg := 0.0  ## army_art.csv stand_deg: the yaw its rest pose stands turned
 var steps: Array = []  ## its MARCH clip's footfall shares (Map3DUnitSettle)
@@ -36,3 +40,13 @@ var phase_map := PackedFloat64Array()  ## Map3DMarchPhase
 ## A battle group's figure: its model's own height, before `height_m` is its bounds'.
 var reference_height_m := 0.0
 var bounds_model := AABB()  ## a battle group's figure: its meshes' box (Map3DBattleGroups.model_bounds)
+
+
+## The model metres one loop of the clip it steps with in a battle walks.
+func loop_m() -> float:
+	return step_stride_m if step_clip_s > 0.0 else stride_m
+
+
+## The length of that clip.
+func loop_s() -> float:
+	return step_clip_s if step_clip_s > 0.0 else clip_s

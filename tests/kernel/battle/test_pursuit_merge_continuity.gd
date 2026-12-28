@@ -32,8 +32,6 @@ func _fixture(flip: bool) -> Dictionary:
 	state.tick = 1
 	state.day = 7
 	state.metrics.treasury = 100
-	state.king_state.x_m = 100000000
-	state.king_state.y_m = 100000000
 	for b: Battle in state.battles:
 		BattleFormation.ensure(b)
 		BattleReport.enroll(state, b, String(b.att.units[0]), "att")

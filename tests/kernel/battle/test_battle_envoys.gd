@@ -205,7 +205,6 @@ func test_a_poor_king_is_not_offered_what_he_cannot_pay() -> void:
 func test_the_terms_are_the_players_wherever_the_king_is() -> void:
 	var f := _field(RaidHost.ROLE_RAIDER)
 	_mind(f, "pay", true)
-	King.edit_of(f.state).stand(Units.at_m(f.repo, f.state, f.own) + Vector2i(400000, 0))
 	assert_eq(_answer(f, "accept")["reply"]["talk"]["agreed"], "paid_home")
 	assert_eq(float(f.state.metrics["treasury"]), 1000.0 - PRICE)
 

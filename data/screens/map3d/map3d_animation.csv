@@ -12,12 +12,10 @@ figure_halted,all,GARRISON,50,0.15,"that figure is held back on a late lane, or 
 volley_loose,all,ATTACK,100,0.2,an archer group's figure looses while its regiment fires
 arrow_struck,all,HIT,100,0.1,a figure a landed arrow strikes plays one of its arm's HIT clips (army_art.csv duel column)
 fallen,all,DEATH,100,0.1,a figure taken out of its group plays one of its arm's DEATH clips (army_art.csv duel column) then lies until its battle is over and fades
-king_riding,all,MARCH,100,0.3,the king rides his day's road
-king_commanding,all,COMMAND,80,0.3,"the king gives an order: his new route came in today, and he plays it once"
-king_observing,all,OBSERVE,60,0.3,"the king is told to look the land over, until he rides again"
-king_standing,all,STANDBY,20,0.3,the king stands otherwise
 courier_galloping,all,GALLOP,100,0.3,"a courier rides while the clock runs, his pace set to the ground he covers"
 courier_waiting,all,IDLE,20,0.3,a courier on a stopped clock or not yet set out
+town_cart_going,all,WALK,100,0.3,"a town's cart on its way to a column or home, its pace set to the ground it covers"
+town_cart_standing,all,IDLE,20,0.3,a town's cart beside the column it feeds or on a stopped clock
 commander_gallop,all,MARCH,100,0.3,a regiment's mounted commander gallops: ahead of cavalry or to keep his place in a battle block
 commander_walk,all,MARCH_WALK,100,0.3,"he walks his horse: ahead of foot, or round with his men as they turn in place"
 commander_fighting,all,COMMAND,80,0.3,"he commands his battle block while it fights, and does his part in the king's rite before it (Map3DRiteShow)"
@@ -44,3 +42,5 @@ chain_guard,spearman,STANDBY,100,0.25,"between the thrusts of a chain he stands 
 chain_guard,halberdier,STANDBY,100,0.25,"as the spearman's: his levelled guard"
 figure_released,spearman,STANDBY,100,0.2,"let go by a duel he takes his levelled guard, if his piece has no action"
 figure_released,halberdier,STANDBY,100,0.2,"as the spearman's: his levelled guard"
+figure_stepping,spearman,WALK,100,0.4,"in a battle he steps with the spear levelled and the pavise before him; on the road he marches with it upright (his MARCH)"
+turn_walking_off,spearman,WALK,100,0.2,"he walks off with the spear levelled from the pose his turn ends in, which carries it so (Map3DUnitTurn.step_figure)"

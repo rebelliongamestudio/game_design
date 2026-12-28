@@ -99,12 +99,6 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 	if rule.on_character and not state.characters.has(req.target):
 		return Msg.make("order.refused.no_target_character", {"action": rule.named()})
 	match req.action_code:
-		"KING_MOVE":
-			return ActionValidators.validate_king_move(data, req)
-		"KING_FOLLOW":
-			return ActionValidators.validate_king_follow(data, req, state)
-		"KING_SAFE_DEPARTURE":
-			return ActionValidators.validate_king_safe_departure(data, req, state)
 		"ARMY_RECRUIT":
 			if req.target != "":
 				return Msg.make("order.refused.recruit_has_no_target")
@@ -542,23 +536,6 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 	var sig_params := req.params
 	var decreed := {}   # LAW_SET's own such params, where the order sends a decree
 	match req.action_code:
-		"KING_MOVE":
-			var route: Array = req.params.get("route_m", []).duplicate()
-			var destination := Vector2i(int(req.params["x_m"]), int(req.params["y_m"]))
-			if route.is_empty() or route.back() != destination:
-				route.append(destination)
-			KingSystem.set_route(data, state, route, Msg.make("outcome.king.movement_order"))
-			effects.append(Effect.Note.new("army", Msg.make("outcome.king.journey")))
-		"KING_FOLLOW":
-			var joined := KingSystem.follow(data, state, String(req.params["regiment"]))
-			if not joined.is_ok():
-				return OrderOutcome.refused(req.action_code, joined.error)
-			effects.append(Effect.Note.new("army", Msg.make("outcome.king.rides_to_join", {"regiment": String(req.params["regiment"])})))
-		"KING_SAFE_DEPARTURE":
-			var left := KingSystem.safe_departure(data, state, int(req.params["battle_id"]))
-			if not left.is_ok():
-				return OrderOutcome.refused(req.action_code, left.error)
-			effects.append(Effect.Note.new("army", Msg.make("outcome.king.withdraws")))
 		"ARMY_RECRUIT":
 			var form := RecruitmentProject.Request.of(req.params)
 			var enlisted := RecruitmentSystem.recruit(data, state, form)
@@ -1116,7 +1093,7 @@ func __learn(state: GameState, thing: LearningRule) -> Array[Effect]:
 ## (CourierSystem.joinable): no second fee, and the army
 ## line says he carries it too.
 func _send_courier(state: GameState, effects: Array[Effect], code: String, order: CourierOrder, what: Variant) -> CourierArrivals.Sent:
-	if KingSystem.can_command(data, state, code):
+	if CourierSystem.needs_none(state, code):
 		var delivered := CourierArrivals.deliver_local(data, state, code, order)
 		effects.append(Effect.Note.new("army", Msg.make("outcome.courier.king_direct", {"regiment": code, "what": what})))
 		return delivered

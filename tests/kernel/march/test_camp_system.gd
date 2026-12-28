@@ -155,7 +155,7 @@ func test_an_order_carried_out_begins_the_count_anew() -> void:
 	CourierArrivals.deliver_local(repo, s, code, CourierOrder.new("ARMY_GARRISON"))
 	assert_eq(__camp().idle_days, 0)
 	__day()
-	assert_eq(__camp().idle_days, 1, "the king's own order leaves the rest of the day")
+	assert_eq(__camp().idle_days, 1, "an order that no courier brought leaves the rest of the day")
 	CampSystem.stir(s, code, true)
 	__day()
 	assert_eq(__camp().idle_days, 0, "a courier's comes as the day ends")

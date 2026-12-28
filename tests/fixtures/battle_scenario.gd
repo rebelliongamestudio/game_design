@@ -5,7 +5,14 @@ extends RefCounted
 const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")
 
+## No town feeds a column on its way, not even the one it stands in: what the battle costs is all that
+## moves the crown's gold.
+static func __no_town_feeds(repo: DataRepository) -> void:
+	repo.balance["way_feed_reach_km"] = -1.0
+
+
 static func contact(repo: DataRepository, day: int) -> GameState:
+	__no_town_feeds(repo)
 	var s := SuiteData.campaign(repo, 42)
 	s.tick = 1
 	s.day = day
@@ -66,6 +73,7 @@ static func two_battles(repo: DataRepository, day: int) -> GameState:
 	return s
 
 static func moving_contact(repo: DataRepository, day: int) -> GameState:
+	__no_town_feeds(repo)
 	var state := SuiteData.campaign(repo, 42)
 	var mine: Array = Play.land_regiments(repo, 1)
 	state.tick = 1

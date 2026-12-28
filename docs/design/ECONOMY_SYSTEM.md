@@ -152,7 +152,7 @@ A regiment belongs to the house that controls the province it was raised in ([MA
 
 ### 5.2 At home
 
-A house's regiment that is not summoned stands in its house's provinces and holds its towns' seats. The king sees it and can give it **no order**, not even to cancel one; the refusal says whose it is and offers the summons. He may ride with it: the king follows, the regiment takes no order.
+A house's regiment that is not summoned stands in its house's provinces and holds its towns' seats. The king sees it and can give it **no order**, not even to cancel one; the refusal says whose it is and offers the summons.
 
 It eats its house's own goods first, free to the crown, but only in a town of its house's provinces. When that town has none, or in anybody else's town, it is fed as every regiment is ([GAME_RULES.md](GAME_RULES.md), "Supply, hunger and conduct"). Once summoned it is fed like the king's own.
 

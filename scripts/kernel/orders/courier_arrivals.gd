@@ -148,7 +148,7 @@ static func __hand_over_report(repo: DataRepository, state: GameState, brought: 
 	if facts.is_empty():
 		facts.append(Missive.Said.new("battle_report", Msg.make("letter.label.report"), Msg.make("letter.battle_report_reached")))
 	var letter := Missive.new("king_report", "credible", state.absolute_day(),
-		MapTarget.king().placed(MapCoords.metres_to_pack(repo, KingSystem.position(state))),
+		MapTarget.point(RealmRear.of(repo, state)),
 		report.title if report.holds("title") else Msg.make("letter.title.king_report"), facts)
 	letter.battle = Missive.Fought.of_report(report)
 	MissiveLog.add(repo, state, letter)
@@ -174,8 +174,9 @@ static func deliver_local(repo: DataRepository, state: GameState, code: String, 
 	return sent
 
 
-## Delivers one of a courier's orders to the unit he rides to; `local`: the king gives it himself. An order
-## it carries out breaks the rest that would bring it into camp (CampSystem.stir).
+## Delivers one of a courier's orders to the unit he rides to; `local`: no courier brings it
+## (CourierSystem.needs_none). An order it carries out breaks the rest that would bring it into camp
+## (CampSystem.stir).
 static func deliver_one(repo: DataRepository, state: GameState, c: Courier, order: CourierOrder, local := false) -> Delivery:
 	var done := __carry_out(repo, state, c, order, local)
 	if done.type == Delivery.DELIVERED and c.to_town() == "":

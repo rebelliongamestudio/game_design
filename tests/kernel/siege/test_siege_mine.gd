@@ -30,7 +30,6 @@ func _alarm() -> Dictionary:
 	_dig()
 	Siege.edit_of(state, _id()).set_mine(1500)
 	repo.battle_events[SiegeMine.EVENT].chance_permille = 1000
-	King.edit_of(state).stand(Play.town_m(repo, siege.town) + Vector2i(400000, 0))
 	return SiegeMine.question(repo, state)
 
 
@@ -177,8 +176,6 @@ func test_of_two_sieges_the_first_is_drawn_once_when_the_second_asks() -> void:
 	var second := "zz"
 	assert_lt(first, second, "it is looked at after the first")
 	state.sieges[second] = state.sieges[first].clone()
-	var at := Play.town_m(repo, siege.town)
-	state.king_state.stand(at)
 	repo.battle_events[SiegeMine.EVENT].chance_permille = 500
 	# a stream whose first draw brings nothing and whose second asks
 	for tried: int in 200:

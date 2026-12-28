@@ -4,6 +4,9 @@
 [ext_resource type="Texture2D" uid="uid://c4tdplom5lt4u" path="res://assets/3D/units/axemen/axemen_axemen_atlas.jpg" id="2_7ubh4"]
 [ext_resource type="Texture2D" uid="uid://wxm33fvgh0qq" path="res://assets/3D/units/axemen/axemen_axemen_atlas_mr.jpg" id="3_7scdl"]
 [ext_resource type="Texture2D" uid="uid://d0jo64u68yeoj" path="res://assets/3D/units/axemen/axemen_axemen_atlas_n.jpg" id="4_mmlxs"]
+[ext_resource type="Texture2D" uid="uid://cyjdfial80yie" path="res://assets/3D/units/infantry/infantry_mail_mask.png" id="5_mailm"]
+[ext_resource type="Texture2D" uid="uid://d30xwcu8vmdx0" path="res://assets/3D/units/infantry/infantry_mail_rings.png" id="6_mailr"]
+[ext_resource type="Texture2D" uid="uid://cydpisrguph2n" path="res://assets/3D/units/infantry/infantry_mail_rings_n.png" id="7_mailn"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s33ir"]
 resource_name = "axemen_atlas_mat"
@@ -16,6 +19,13 @@ roughness_texture = ExtResource("3_7scdl")
 roughness_texture_channel = 1
 normal_enabled = true
 normal_texture = ExtResource("4_mmlxs")
+detail_enabled = true
+detail_mask = ExtResource("5_mailm")
+detail_blend_mode = 3
+detail_uv_layer = 1
+detail_albedo = ExtResource("6_mailr")
+detail_normal = ExtResource("7_mailn")
+uv2_scale = Vector3(6.4516, 6.4516, 1)
 metadata/_gltf_primary_texture_coord = 0
 
 [node name="Axemen" unique_id=234287329 instance=ExtResource("1_7331g")]

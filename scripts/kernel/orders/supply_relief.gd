@@ -86,7 +86,7 @@ class Search:
 		__state = state
 		__pledged = SupplyRelief.pledged(repo, state, from)
 		__days = int(repo.bal("supply_warn_town_days" if from == UNFED else "supply_next_town_days"))
-		var rear := KingSystem.rear(repo, state)
+		var rear := RealmRear.of(repo, state)
 		var km_px := float(MapCoords.metres_per_pack_px(repo)) / 1000.0
 		var most := repo.bal("supply_point_max_days") * repo.bal("supply_wagon_km_per_day")
 		for town: String in TownStores.realm_towns(repo, state):

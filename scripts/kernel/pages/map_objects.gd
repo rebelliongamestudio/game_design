@@ -118,16 +118,6 @@ static func landmark_lines(repo: DataRepository, state: GameState, cell: int) ->
 		out.append(Msg.make("card.landmark.below", {"metres": -edge, "pct": pct}))
 	return out
 
-## The king's card: how he travels, whom he rides with, the days of road left.
-static func king_lines(repo: DataRepository, state: GameState) -> Array:
-	var king := state.king_state
-	var lines: Array = [Msg.make("card.king.travel." + king.travel_state)]
-	if king.follow_code != "":
-		lines.append(Msg.make("card.king.with", {"who": MapTargets.label(repo, MapTarget.regiment(king.follow_code), state)}))
-	if not king.route.is_empty():
-		lines.append(Msg.make("card.king.on_road", {"n": king.route.size()}))
-	return lines
-
 ## The kingdom overview lines:
 ## each a String or a message (Msg) the screen words.
 static func kingdom_lines(repo: DataRepository, kingdom: Kingdom,

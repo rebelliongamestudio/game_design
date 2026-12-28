@@ -282,13 +282,11 @@ func test_the_king_knows_the_towns_that_were_his() -> void:
 func test_what_the_story_can_ask() -> void:
 	var asked := {"revolt=half_brother:open": true, "revolt=half_brother:open:1": false, "revolt=half_brother:won": false,
 		"revolt=nobody:open": false, "faction_in=half_brother:" + CORINA: true, "faction_in=half_brother:char_princess": false,
-		"at_court=" + CORINA: false, "at_court=char_princess": true, "king_with_army": false}
+		"at_court=" + CORINA: false, "at_court=char_princess": true}
 	for clause: String in asked:
 		assert_eq(TriggerDsl.evaluate(clause, s, repo), asked[clause], clause)
 	s.factions[PARTY].members[CORINA].hidden = true
 	assert_false(TriggerDsl.evaluate("faction_in=half_brother:" + CORINA, s, repo), "nobody has seen her in it")
-	King.edit_of(s).halt(King.FOLLOWING)
-	assert_true(TriggerDsl.evaluate("king_with_army", s, repo))
 	__pass(30)
 	assert_true(TriggerDsl.evaluate("revolt=half_brother:open:1", s, repo))
 	Revolts.end(repo, s, Revolt.TERMS, "a test")

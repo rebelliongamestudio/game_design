@@ -16,11 +16,15 @@ const PHASES: Array[String] = [
 	"MONTH_END_IF_NEEDED", "CALENDAR", "COMPLETE",
 ]
 const DEFAULT_SUBSTEP_COUNT := 10
-const LEGACY_SUBSTEP_ORDER: Array[String] = ["MARCH", "RECONCILE", "HOST_ARRIVAL", "CONTACT", "ENCOUNTER_DECISION", "BATTLE_STEP"]
-const SUBSTEP_ORDER: Array[String] = ["MARCH", "RECONCILE", "KING", "HOST_ARRIVAL", "CONTACT", "ENCOUNTER_DECISION", "BATTLE_STEP"]
+const SUBSTEP_ORDER: Array[String] = ["MARCH", "RECONCILE", "HOST_ARRIVAL", "CONTACT", "ENCOUNTER_DECISION", "BATTLE_STEP"]
+## The protocols this build goes on with a saved day of -> the substep's order each saved. In 4 the king
+## travelled in a step of his own, which nothing does any more.
+const SUBSTEP_ORDERS: Dictionary[int, Array] = {3: SUBSTEP_ORDER,
+	4: ["MARCH", "RECONCILE", "KING", "HOST_ARRIVAL", "CONTACT", "ENCOUNTER_DECISION", "BATTLE_STEP"],
+	PROTOCOL: SUBSTEP_ORDER}
 const DAY_BATTLE_ORDER: Array[String] = ["CONTACT", "ENCOUNTER_DECISION", "BATTLE_STEP"]
 const LEGACY_PHASES: Array[String] = ["prepare", "encounters", "battles", "finish"]
-const PROTOCOL := 4
+const PROTOCOL := 5
 ## The kind of a question a day waits on outside its battles: a town of the king's, he in it, is offered terms (SiegeTerms).
 const SIEGE_QUESTION := "siege_terms"
 ## The kind of another: his own mine before a town he besieges begins to give way (SiegeMine).
@@ -32,7 +36,9 @@ const ALWAYS: Array[String] = ["day", "absolute_day", "month_end", "phase", "sub
 	"substep_count", "substep_order", "day_battle_order", "substep_protocol_version",
 	"protocol_version"]
 const SOMETIMES: Array[String] = ["over_battle_ids", "acknowledged_encounters", "march_entries",
-	"king_budget", "king_substep_index", "settle_month_compat"]
+	"settle_month_compat"]
+## Keys of older saves that nothing reads, beside those of_saved turns into something else.
+const __RETIRED: Array[String] = ["king_budget", "king_substep_index"]
 
 var day := 1  ## of its month
 var absolute_day := 0
@@ -54,8 +60,6 @@ var pending_decision := {}
 var decision_sequence := 0
 var consumed_tokens: Array[String] = []  ## the questions that were answered
 var march_entries: Dictionary[String, DayColumn] = {}  ## the regiments on the march, by code
-var king_budget := -1  ## what the king may travel today; -1 before his first substep
-var king_substep_index := -1  ## the last substep he travelled in
 var journal := DayJournal.new()
 var settle_month_compat := false  ## in an older save: it closes its month although `month_end` is not set
 ## The order things are done in, saved so that a build with another order does not go on with the day.
@@ -105,6 +109,8 @@ static func of_saved(d: Dictionary) -> DayResolution:
 		row["absolute_day"] = row.get("day", 1)
 	row.erase("marching_codes")   # the keys of march_entries
 	row.erase("march_budgets")
+	for key: String in __RETIRED:
+		row.erase(key)
 	saved.read(row)
 	for code: String in d.get("march_budgets", {}):
 		if saved.march_entries.has(code):
@@ -133,9 +139,12 @@ func end_substep() -> void:
 	substep_index += 1
 
 
-## The king has travelled today, or begun to.
-func king_has_gone() -> bool:
-	return journal.king_advanced or king_substep_index >= 0 or phase in ["encounters", "battles", "finish"]
+## The columns have walked the first substep of the day, or all of a legacy day.
+func has_marched() -> bool:
+	if is_legacy():
+		return phase in ["encounters", "battles", "finish"]
+	var march := PHASES.find("FIXED_TACTICAL_SUBSTEPS")
+	return phase_cursor > march or (phase_cursor == march and (substep_index > 0 or battle_step != ""))
 
 
 func closes_month() -> bool:
@@ -157,10 +166,9 @@ static func __error_of(tx: Dictionary) -> Variant:
 		if not __whole_cursor(tx.get(field, -1)):
 			return Msg.diag("day_resolution.saved_day_cursor_not_whole", {"detail": field})
 	var version := int(tx.get("protocol_version", -1))
-	if not version in [3, 4] or int(tx.get("substep_protocol_version", -1)) != version:
+	if not SUBSTEP_ORDERS.has(version) or int(tx.get("substep_protocol_version", -1)) != version:
 		return Msg.diag("day_resolution.unsupported_day_transaction_protocol_version")
-	var order: Array = LEGACY_SUBSTEP_ORDER if version == 3 else SUBSTEP_ORDER
-	if tx.get("substep_order", []) != order:
+	if tx.get("substep_order", []) != SUBSTEP_ORDERS[version]:
 		return Msg.diag("day_resolution.saved_tactical_substep_order_mismatch")
 	if tx.get("day_battle_order", []) != DAY_BATTLE_ORDER:
 		return Msg.diag("day_resolution.saved_daily_battle_order_mismatch")

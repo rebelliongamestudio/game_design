@@ -63,18 +63,6 @@ func _pays_what_it_names(id: int, label: Dictionary) -> void:
 		Msg.make("order.foe.with_cost", {"order": label, "gold": paid})))
 
 
-## Beside the king no courier rides, and the order's own cost is still named.
-func test_beside_the_king_the_attack_costs_its_provisions_alone() -> void:
-	session.fixture(func(s: GameState) -> void:
-		var at := Units.at_m(session.kernel.data, s, _mine[0])
-		s.king_state.x_m = at.x
-		s.king_state.y_m = at.y)
-	_map.selection = [_mine[0]]
-	_map.army_menu_requested.emit(_foe, Vector2(10, 10))
-	assert_eq(ActionValidators.fee_for(session.kernel.data, session.kernel.state, _mine[0]), 0)
-	await _pays_what_it_names(ArmyOrderMenu.ROW_BASE, Msg.make("order.foe.attack.label", {"regiment": _foe}))
-
-
 ## Selecting a unit opens its own menu: the right click on the foe is the map's all the same.
 func test_a_right_click_past_the_open_menu_reaches_the_map() -> void:
 	var ground := Control.new()

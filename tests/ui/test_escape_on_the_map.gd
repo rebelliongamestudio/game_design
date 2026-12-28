@@ -61,17 +61,6 @@ func test_an_aimed_order_goes_before_the_choice() -> void:
 	assert_false(root.pause_menu().visible)
 
 
-func test_the_kings_aimed_order_is_given_up() -> void:
-	var root := await __court()
-	root.day.refresh_king_map()
-	var king := root.reign_screen().king_orders
-	assert_not_null(king)
-	king._mode = "move"
-	await __escape()
-	assert_eq(king._mode, "")
-	assert_false(root.pause_menu().visible)
-
-
 ## Every page that a bookmark opens goes on Escape, and only then does the menu open.
 func test_a_bookmarks_page_goes_before_the_menu() -> void:
 	var root := await __court()

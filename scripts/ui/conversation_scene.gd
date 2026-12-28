@@ -1520,12 +1520,12 @@ func _resolve_event(out: OrderOutcome.OfEvent, since: int) -> void:
 	_say("herald", TemplateVoicer.line(session.kernel.data,
 		"event_%s_%s" % [out.event_id, out.choice_id], [], session.kernel.state.tick, CouncilSeats.spoken_of(session.kernel.state)))
 	# A law the answer decreed: which, how many couriers and how long they ride.
-	# A loan it answered: what was paid, or the new terms. The king setting out: to whom.
+	# A loan it answered: what was paid, or the new terms.
 	# The bond he gave: where its page lies.
 	for effect in out.effects:
 		var law := effect as EventEffects.LawSet
 		var deed := effect as Effect.Deed
-		if (law != null and law.decreed) or (deed != null and deed.kind in ["loan", "king_rides", "bond"]):
+		if (law != null and law.decreed) or (deed != null and deed.kind in ["loan", "bond"]):
 			_say("herald", effect.reason)
 
 func _on_free_text(text: String) -> void:

@@ -8,6 +8,9 @@ var piece := ""
 var stand_deg := 0.0          ## the yaw its rest pose stands turned
 var size := 1.0               ## of the drawn height
 var stride_m := 0.0           ## model metres one MARCH loop carries it
+## model metres one loop of the clip its own `figure_stepping` row names (map3d_animation.csv) carries it;
+## 0: it steps in a battle with its MARCH.
+var step_stride_m := 0.0
 var rank_depth := 1.0         ## how much deeper its ranks stand than its body is
 var spacing := 1.0            ## the share of the formation gap its figures stand apart: a pose that reaches wide closes up by it
 var crowd_spacing := 1.0      ## the same outside a battle, where they stand loose: `spacing` when its cell is empty
@@ -53,6 +56,8 @@ static func of(line: CsvLine) -> FigureArt:
 	out.commander_gallops = line.text("commander_gallops") == "1"
 	out.own_pivot = line.text("pivot") == "own"
 	out.torch = line.text("torch")
+	if line.text("step_stride_m") != "":
+		out.step_stride_m = line.number("step_stride_m")
 	return out
 
 

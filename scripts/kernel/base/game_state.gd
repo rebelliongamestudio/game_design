@@ -29,9 +29,6 @@ var agent_memory: Dictionary[String, AgentMemory] = {}
 ## save from the days of character creation has them, "" in every other (MapManors, HouseArms).
 var family_name := ""
 var house_was := ""
-## The king's physical position and current journey. This is separate from
-## the royal regiment's piece and the prose location.
-var king_state := King.new()
 ## Where the player stands (data/story/locations.csv). Moving within a region is
 ## free (LocationSystem); saved with everything else.
 var current_location: String = Location.DEFAULT
@@ -396,6 +393,11 @@ var prisoner_proposals: Array[PrisonerProposal] = []
 var unit_prize_gold: Dictionary = {}
 ## What each battle that is over came to, in the order they ended (BattleReport).
 var battle_records: Array[BattleRecord] = []
+## The battle reports the king has, as they reached him, the newest last (BattleEvents.receive_report).
+var battle_reports: Array[KingReport] = []
+## Battle id -> its events since its last letter (BattleLetters). It is the state's and not the battle's:
+## that letter is written at the end of the day, when a battle that ended is already gone.
+var battle_untold: Dictionary[String, Array] = {}
 var recruitment_projects: Array[RecruitmentProject] = []
 var military_migration: MilitaryMigration = null  ## null while the army has no people yet
 ## town code -> the one unit holding its seat (ArmyGround).
@@ -502,7 +504,8 @@ var resume_speed := 0
 ## 14: battle_events, battle_orders, battle_records, recruitment_projects, army_tasks, army_groups,
 ## prisoner_batches, prisoner_proposals, learning and town_walls are lists, and
 ## player_setup's two texts fields; from_dict takes an older save's tables (StateRecord.load_list_or_table).
-const SAVE_VERSION := 14
+## 15: `king_state` is gone; its battle_reports and battle_untold are the state's own fields.
+const SAVE_VERSION := 15
 ## The oldest save this build loads: a save from before the split names
 ## regiments that no longer exist.
 const MIN_SAVE_VERSION := 6
@@ -528,7 +531,6 @@ func to_dict() -> Dictionary:
 		"claims": encode_values(StateRecord.save_list(claims)),
 		"agent_memory": encode_values(AgentMemory.save_all(agent_memory)),
 		"family_name": family_name, "house_was": house_was,
-		"king_state": encode_values(king_state.to_dict()),
 		"current_location": current_location,
 		"cooldowns": encode_values(cooldowns.duplicate()),
 		"recent_outcomes": encode_values(StateRecord.save_list(recent_outcomes)),
@@ -594,6 +596,8 @@ func to_dict() -> Dictionary:
 		"prisoner_proposals": StateRecord.save_list(prisoner_proposals),
 		"unit_prize_gold": unit_prize_gold.duplicate(true),
 		"battle_records": StateRecord.save_list(battle_records),
+		"battle_reports": encode_values(StateRecord.save_list(battle_reports)),
+		"battle_untold": encode_values(battle_untold.duplicate(true)),
 		"recruitment_projects": StateRecord.save_list(recruitment_projects),
 		"military_migration": military_migration.to_dict() if military_migration != null else {},
 		"town_losses": encode_values(StateRecord.save_list(town_losses)),
@@ -647,8 +651,8 @@ const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "militar
 	"prisoner_proposals", "relationships", "sieges", "occupations", "abandoned_camps", "town_walls", "companies", "learning", "arcs",
 	"war_drafts", "war_plans", "recent_outcomes", "town_losses", "town_takes", "ai_hosts", "sightings", "pending_event", "debate", "inquiry", "month_report", "revolt",
 	"recruitment_projects", "purse_month", "regiments", "foes", "battles", "supply_lines", "army_groups",
-	"battle_orders", "unit_tasks", "army_tasks", "battle_events", "battle_records",
-	"houses", "realms", "loans", "promises", "caught", "hazards", "town_stock", "manor_works", "king_state", "couriers", "missives",
+	"battle_orders", "unit_tasks", "army_tasks", "battle_events", "battle_records", "battle_reports",
+	"houses", "realms", "loans", "promises", "caught", "hazards", "town_stock", "manor_works", "couriers", "missives",
 	"knowledge", "source_trust", "claims", "agent_memory", "scout_log",
 	"event_state", "law_decree", "law_in_force", "day_resolution", "military_migration",
 	"territory_log", "deeds", "remarks", "world_log", "manor_log", "development_log", "army_group_log", "army_roster"]
@@ -715,6 +719,11 @@ func copy() -> GameState:
 		if not s.metrics.has(key):
 			s.metrics[key] = 0.0
 	return s
+
+## Whether a saved outcome still has words: the king's own journeys were orders before version 15.
+static func __is_told(outcome: OrderOutcome) -> bool:
+	return not outcome.action_code in ["KING_MOVE", "KING_FOLLOW", "KING_SAFE_DEPARTURE"]
+
 
 static func from_dict(d: Dictionary) -> GameState:
 	# Pre-versioning saves carry no field and count as version 1. A newer
@@ -801,14 +810,16 @@ static func from_dict(d: Dictionary) -> GameState:
 	var chosen: Dictionary = d.get("player_setup", d)   # together under this key before version 14
 	s.family_name = String(chosen.get("family_name", ""))
 	s.house_was = String(chosen.get("house_was", ""))
-	# Saves before the king's physical journey carry no location; the kernel's load_campaign
-	# seeds that missing state from the saved world's bound capital.
-	s.king_state = King.from_dict(decode_values(d.get("king_state", {})))
+	# Before version 15 the king had a place on the map, and his row held what he had heard of his battles.
+	var heard: Dictionary = d if s.loaded_save_version >= 15 else decode_values(d.get("king_state", {}))
+	StateRecord.load_list(decode_values(heard.get("battle_reports", [])), s.battle_reports)
+	s.battle_untold.assign(decode_values(heard.get("battle_untold", {})))
 	s.current_location = String(d.get("current_location", Location.DEFAULT))
 	var decoded_cooldowns = decode_values(d["cooldowns"])
 	for k in decoded_cooldowns:
 		s.cooldowns[k] = int(decoded_cooldowns[k])
 	StateRecord.load_list(decode_values(d["recent_outcomes"]), s.recent_outcomes)
+	s.recent_outcomes = s.recent_outcomes.filter(__is_told)
 	StateRecord.load_list(decode_values(d["promises"]), s.promises)
 	s.event_state.read(decode_values(d.get("event_state", {})))
 	var waiting: Dictionary = decode_values(d.get("pending_event", {}))
@@ -827,6 +838,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	if not closed.is_empty():
 		s.month_report = TickReport.new()
 		s.month_report.read(closed)
+		s.month_report.outcomes = s.month_report.outcomes.filter(__is_told)
 	s.heard_ids.assign(d.get("heard_ids", []))
 	s.heard_all = bool(d.get("heard_all", false))
 	# Saves written before territory could move carry neither key; an empty

@@ -121,15 +121,14 @@ func test_encounter_policy_follows_the_kind() -> void:
 	assert_false(ArmyTasks.preview(repo, s, realm, _task("raid", at, 3000, {"encounter_policy": "keep_distance"})).is_ok())
 
 
-func test_courier_only_beyond_the_kings_range() -> void:
+func test_courier_only_out_of_a_battle() -> void:
 	var at := _unit_m()
-	s.king_state.x_m = at.x
-	s.king_state.y_m = at.y
+	Play.in_battle(s, [unit])
 	var near := ArmyTasks.preview(repo, s, realm, _task("search", at, 3000))
 	assert_false(near.courier)
 	assert_eq(near.gold, int(OrderCost.gold_of(repo, "ARMY_TASK")), "the row's gold, no courier fee")
 	assert_gt(near.gold, 0)
-	s.king_state.x_m = at.x + int(repo.bal("king_command_radius_m")) + 1
+	s.battles.clear()
 	var far := ArmyTasks.preview(repo, s, realm, _task("search", at, 3000))
 	assert_true(far.courier)
 	assert_eq(far.gold, near.gold + CourierSystem.fee_gold(repo, CourierKind.ORDINARY))
