@@ -30,7 +30,7 @@ The game's UI is layer 4, the flow (`scripts/app/`), and layer 3, the game UI (`
 
 **The overlays** live above whichever screen shows. Most are made once at launch, one per frame (`GameShell.overlay_steps`), and kept across screen swaps:
 
-- the LEDGER, the WAR ROOM, the MISSIVE board, and the pages of LAWS, LEARNING and THE BOOKS (what they say: `docs/design/REFERENCE_BOOK.md`), each laid over the map panel. A page that a bookmark opens over the map and that holds no clock is a `MapPage` (`LawsScreen`, `LearningScreen`, `BooksScreen`): opening, shutting, Esc and reading the state again are there. The LEDGER covers the screen's left column too, so its cards stand in a column of its own (`LedgerScreen.card`);
+- the LEDGER, the WAR ROOM, the MISSIVE board, and the pages of LAWS, LEARNING and THE BOOKS (what they say: `docs/design/REFERENCE_BOOK.md`), each laid over the map panel. A name on any screen asks for its entry by `Session.book_requested`, marked by `BookTerm`, and `ShellTools.open_book` lays THE BOOKS over what is open. A page that a bookmark opens over the map and that holds no clock is a `MapPage` (`LawsScreen`, `LearningScreen`, `BooksScreen`): opening, shutting, Esc and reading the state again are there. The LEDGER covers the screen's left column too, so its cards stand in a column of its own (`LedgerScreen.card`);
 - the report popup and the info screen (`InfoScreen`: the tables of FAMILIES and RELIGION, and the CHRONICLE, a `ChronicleStory` for each story that has opened);
 - the bottom bar and the news ticker;
 - the pause menu, and the Graphics page (`GraphicsPage`) that it and the title open.
@@ -47,7 +47,7 @@ Each is placed with its rule for a screen switch (`place_overlay`, or `set_switc
 
 The king's order menu (`KingOrderMenu`, with the spies' `SpyOrderMenu`) follows the same view; `ShellDay` adds it to the screen. The LEDGER has its own order menu (`LedgerOrderMenu`).
 
-**Escape** goes to whatever stands nearest the player. A window that answers it takes it in its own `_unhandled_input`, which runs before the flow's. With no window over the map (`GameShell.is_under_window`) the flow asks the reign screen to give up one thing (`ReignScreen.step_back`: an aimed order, an open stack, the regiments chosen), and only when there is none does it open the pause menu. An order menu is a `PopupMenu`, a window with keys of its own: shut, it hears none, so it answers through `step_back`.
+**Escape** goes to whatever stands nearest the player. A window that can be shut answers it as its Close does, in its own `_unhandled_input`, which runs before the flow's. With no window over the map (`GameShell.is_under_window`) the flow asks the reign screen to give up one thing (`ReignScreen.step_back`: an aimed order, an open stack, the regiments chosen), and only when there is none does it open the pause menu. An order menu is a `PopupMenu`, a window with keys of its own: shut, it hears none, so it answers through `step_back`.
 
 ## What can wait
 

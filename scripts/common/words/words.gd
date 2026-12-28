@@ -63,6 +63,7 @@ extends RefCounted
 ## that stands inside a sentence. One written with _as_days or _as_months
 ## ({days_as_days}) gets a number as a length of time: "1 day", "4 days". One written with _within
 ## ({thing_within}) gets it with its first letter small, for a name like "The Masons' School" inside a sentence.
+## {axis_as_quarrel} is what two ministers whom that axis divides disagree about ("ideology.quarrel.<code>").
 ## In English a name that ends in s takes the apostrophe alone: "{realm}'s bows" is "Rebel Lords' bows".
 ## A message with a param `n` reads its key's plural form for n: the key must
 ## have one (msgid_plural in the table), or English shows the key.
@@ -86,6 +87,8 @@ static func text(data: DataRepository, state: GameState, m: Variant) -> String:
 		__add_spans(params, filled)
 	if template.contains("_within}"):
 		__add_within(filled)
+	if template.contains("{axis_as_quarrel}"):
+		filled["axis_as_quarrel"] = word("ideology.quarrel", str(params.get("axis", "")))
 	if template.contains("_realm}"):   # a realm slot (invariant 5): the map pack's name
 		var slots := data.realm_vars()
 		for slot: String in slots:
