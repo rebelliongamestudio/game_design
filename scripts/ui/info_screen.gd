@@ -35,6 +35,13 @@ func _ready() -> void:
 			_render())
 	hide()
 
+## Esc closes the window before it reaches the pause menu (Godot asks the last child first).
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		hide()
+		get_viewport().set_input_as_handled()
+
+
 ## A language change words this again: Godot tells every node in the tree
 ## (a node not ready yet words itself as it is built).
 func _notification(what: int) -> void:

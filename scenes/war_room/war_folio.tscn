@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://cwq3y8n3u0nmo" path="res://scripts/ui/war_room/war_formation_dots.gd" id="4_bjtl2"]
 [ext_resource type="Script" uid="uid://c4hwft7o3c535" path="res://scripts/war_room/war_ink_figure.gd" id="5_orwk8"]
 [ext_resource type="PackedScene" path="res://scenes/war_room/war_siege_orders.tscn" id="6_siege"]
+[ext_resource type="Script" uid="uid://d2hqhn80nix8s" path="res://scripts/ui/scroll_fade.gd" id="7_fade"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_whoqo"]
 
@@ -204,31 +205,39 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = ExtResource("3_dxf06")
 
-[node name="DockBody" type="VBoxContainer" parent="Docket/DockBook/DockPage" unique_id=1056867455]
+[node name="DockScroll" type="ScrollContainer" parent="Docket/DockBook/DockPage" unique_id=1204417733]
+unique_name_in_owner = true
 layout_mode = 2
+mouse_filter = 1
+horizontal_scroll_mode = 0
+
+[node name="DockBody" type="VBoxContainer" parent="Docket/DockBook/DockPage/DockScroll" unique_id=1056867455]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="DockTitle" type="Label" parent="Docket/DockBook/DockPage/DockBody" unique_id=1994326586]
+[node name="DockTitle" type="Label" parent="Docket/DockBook/DockPage/DockScroll/DockBody" unique_id=1994326586]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"FolioHeader"
 text = "Regiment"
 autowrap_mode = 3
 
-[node name="DockColumns" type="HBoxContainer" parent="Docket/DockBook/DockPage/DockBody" unique_id=1753736480]
+[node name="DockColumns" type="HBoxContainer" parent="Docket/DockBook/DockPage/DockScroll/DockBody" unique_id=1753736480]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="DockFigSlot" type="MarginContainer" parent="Docket/DockBook/DockPage/DockBody/DockColumns" unique_id=17774173]
+[node name="DockFigSlot" type="MarginContainer" parent="Docket/DockBook/DockPage/DockScroll/DockBody/DockColumns" unique_id=17774173]
 unique_name_in_owner = true
 editor_description = "The ink figure's place on the docked page (the same figure as the whole book's)."
 custom_minimum_size = Vector2(104, 150)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Figure" type="Control" parent="Docket/DockBook/DockPage/DockBody/DockColumns/DockFigSlot" unique_id=791394159]
+[node name="Figure" type="Control" parent="Docket/DockBook/DockPage/DockScroll/DockBody/DockColumns/DockFigSlot" unique_id=791394159]
 unique_name_in_owner = true
 clip_contents = true
 layout_mode = 2
@@ -236,18 +245,18 @@ size_flags_vertical = 3
 mouse_filter = 1
 script = ExtResource("5_orwk8")
 
-[node name="FigViewport" type="SubViewport" parent="Docket/DockBook/DockPage/DockBody/DockColumns/DockFigSlot/Figure" unique_id=546283106]
+[node name="FigViewport" type="SubViewport" parent="Docket/DockBook/DockPage/DockScroll/DockBody/DockColumns/DockFigSlot/Figure" unique_id=546283106]
 unique_name_in_owner = true
 own_world_3d = true
 transparent_bg = true
 render_target_update_mode = 0
 
-[node name="FigCamera" type="Camera3D" parent="Docket/DockBook/DockPage/DockBody/DockColumns/DockFigSlot/Figure/FigViewport" unique_id=1173305433]
+[node name="FigCamera" type="Camera3D" parent="Docket/DockBook/DockPage/DockScroll/DockBody/DockColumns/DockFigSlot/Figure/FigViewport" unique_id=1173305433]
 unique_name_in_owner = true
 current = true
 fov = 30.0
 
-[node name="FigDisplay" type="TextureRect" parent="Docket/DockBook/DockPage/DockBody/DockColumns/DockFigSlot/Figure" unique_id=1164676051]
+[node name="FigDisplay" type="TextureRect" parent="Docket/DockBook/DockPage/DockScroll/DockBody/DockColumns/DockFigSlot/Figure" unique_id=1164676051]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -258,7 +267,7 @@ grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 
-[node name="FigGlyph" type="TextureRect" parent="Docket/DockBook/DockPage/DockBody/DockColumns/DockFigSlot/Figure" unique_id=839647586]
+[node name="FigGlyph" type="TextureRect" parent="Docket/DockBook/DockPage/DockScroll/DockBody/DockColumns/DockFigSlot/Figure" unique_id=839647586]
 unique_name_in_owner = true
 visible = false
 texture_filter = 2
@@ -274,7 +283,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="DockRows" type="GridContainer" parent="Docket/DockBook/DockPage/DockBody/DockColumns" unique_id=1431141966]
+[node name="DockRows" type="GridContainer" parent="Docket/DockBook/DockPage/DockScroll/DockBody/DockColumns" unique_id=1431141966]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -284,7 +293,7 @@ theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 1
 columns = 2
 
-[node name="TaskOrders" type="VBoxContainer" parent="Docket/DockBook/DockPage/DockBody" unique_id=66103296]
+[node name="TaskOrders" type="VBoxContainer" parent="Docket/DockBook/DockPage/DockScroll/DockBody" unique_id=66103296]
 unique_name_in_owner = true
 editor_description = "The selected battlefield unit's task (P4.4b9). WarFolioPanel fills the drop-downs, status and quote lines and shows the block only while BattlePresentation.task_view has the unit on a battlefield. STOP: a click here never holds the book up."
 visible = false
@@ -292,61 +301,69 @@ layout_mode = 2
 mouse_filter = 0
 theme_override_constants/separation = 1
 
-[node name="TaskHeader" type="Label" parent="Docket/DockBook/DockPage/DockBody/TaskOrders" unique_id=104087201]
+[node name="TaskHeader" type="Label" parent="Docket/DockBook/DockPage/DockScroll/DockBody/TaskOrders" unique_id=104087201]
 layout_mode = 2
 theme_type_variation = &"FolioHeader"
 text = "Battle task"
 
-[node name="TaskStatus" type="Label" parent="Docket/DockBook/DockPage/DockBody/TaskOrders" unique_id=413077958]
+[node name="TaskStatus" type="Label" parent="Docket/DockBook/DockPage/DockScroll/DockBody/TaskOrders" unique_id=413077958]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"FolioValue"
 autowrap_mode = 3
 
-[node name="TaskPicks" type="HFlowContainer" parent="Docket/DockBook/DockPage/DockBody/TaskOrders" unique_id=1167682549]
+[node name="TaskPicks" type="HFlowContainer" parent="Docket/DockBook/DockPage/DockScroll/DockBody/TaskOrders" unique_id=1167682549]
 layout_mode = 2
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 0
 
-[node name="Task" type="OptionButton" parent="Docket/DockBook/DockPage/DockBody/TaskOrders/TaskPicks" unique_id=2069053155]
+[node name="Task" type="OptionButton" parent="Docket/DockBook/DockPage/DockScroll/DockBody/TaskOrders/TaskPicks" unique_id=2069053155]
 unique_name_in_owner = true
 layout_mode = 2
 tooltip_text = "Task"
 theme_type_variation = &"FolioTab"
 fit_to_longest_item = false
 
-[node name="Target" type="OptionButton" parent="Docket/DockBook/DockPage/DockBody/TaskOrders/TaskPicks" unique_id=1868987176]
+[node name="Target" type="OptionButton" parent="Docket/DockBook/DockPage/DockScroll/DockBody/TaskOrders/TaskPicks" unique_id=1868987176]
 unique_name_in_owner = true
 layout_mode = 2
 tooltip_text = "Against"
 theme_type_variation = &"FolioTab"
 fit_to_longest_item = false
 
-[node name="TaskQuote" type="Label" parent="Docket/DockBook/DockPage/DockBody/TaskOrders" unique_id=943613534]
+[node name="TaskQuote" type="Label" parent="Docket/DockBook/DockPage/DockScroll/DockBody/TaskOrders" unique_id=943613534]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"FolioValue"
 autowrap_mode = 3
 
-[node name="TaskButtons" type="HBoxContainer" parent="Docket/DockBook/DockPage/DockBody/TaskOrders" unique_id=1555439077]
+[node name="TaskButtons" type="HBoxContainer" parent="Docket/DockBook/DockPage/DockScroll/DockBody/TaskOrders" unique_id=1555439077]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="SendTask" type="Button" parent="Docket/DockBook/DockPage/DockBody/TaskOrders/TaskButtons" unique_id=817260563]
+[node name="SendTask" type="Button" parent="Docket/DockBook/DockPage/DockScroll/DockBody/TaskOrders/TaskButtons" unique_id=817260563]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"FolioTab"
 text = "Send task"
 
-[node name="CancelTask" type="Button" parent="Docket/DockBook/DockPage/DockBody/TaskOrders/TaskButtons" unique_id=2119569575]
+[node name="CancelTask" type="Button" parent="Docket/DockBook/DockPage/DockScroll/DockBody/TaskOrders/TaskButtons" unique_id=2119569575]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"FolioTab"
 text = "Cancel task"
 
-[node name="SiegeOrders" parent="Docket/DockBook/DockPage/DockBody" unique_id=418822301 instance=ExtResource("6_siege")]
+[node name="SiegeOrders" parent="Docket/DockBook/DockPage/DockScroll/DockBody" unique_id=418822301 instance=ExtResource("6_siege")]
 unique_name_in_owner = true
 layout_mode = 2
+
+[node name="DockFade" type="Control" parent="Docket" unique_id=1733920586 node_paths=PackedStringArray("scroll")]
+editor_description = "The sign that the docked page goes on below: the foot of DockScroll fades into the page. Placed each frame."
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("7_fade")
+scroll = NodePath("../DockBook/DockPage/DockScroll")
+metadata/paper_ground = Color(0.9137255, 0.8627451, 0.7529412, 1)
 
 [node name="DockEnlarge" type="Button" parent="Docket" unique_id=2034690741]
 unique_name_in_owner = true
