@@ -86,9 +86,11 @@ static func land_kind(repo: DataRepository, state: GameState, province: String) 
 	return NONE
 
 
-## What is left of a unit's yield after the protection laws it keeps, per mille.
+## What is left of a unit's yield after the protection laws it keeps, per mille. The crown's laws do not bind a foe.
 static func cut_permille(repo: DataRepository, state: GameState, code: String) -> int:
 	var out := 1000
+	if Units.is_foe(state, code):
+		return out
 	for law: String in PROTECT_LAWS:
 		if CampLaws.value(repo, state, law, code) == "on":
 			out -= int(repo.bal("forage_protect_cut_permille"))
@@ -98,7 +100,7 @@ static func cut_permille(repo: DataRepository, state: GameState, code: String) -
 ## What a unit could still take in: its carried-load order in days of use,
 ## bound by what it can carry, less its stores; never below 0.
 static func need_of(repo: DataRepository, state: GameState, code: String) -> int:
-	var entry: Regiment = state.regiments.get(code)
+	var entry := Units.record(state, code)
 	var reg := Units.row(repo, code, state)
 	var use := ArmyStores.supply_use(repo, reg, state)
 	@warning_ignore("integer_division")  # whole supplies

@@ -67,6 +67,7 @@ battle_context_arm_threshold_permille,500,Fit equipment share needed for ranged 
 battle_retreat_morale_loss,5,One morale loss when a real withdrawal starts
 host_depot_refill_days,20,"the depot at a host's camp (HostDepots): the days of the whole host its realm brings there at each month's end, up to the doctrine's depot_days (ai_doctrines.csv). Under thirty, so a host that stays over the border empties it, open road or not *(tune)*"
 host_forage_days,10,"a hungry host (HostHunger): with fewer days of food than this in hand, all its columns' together, it lives off the land besides *(tune)*"
+host_forage_provinces,1,"a hungry host: its foragers go to the richest of so many of the crown's provinces nearest to it, beside the one it stands in (HostErrands) *(tune)*"
 host_half_ration_days,5,"a hungry host: with fewer than this it goes on half rations, starts nothing and only defends itself *(tune)*"
 host_half_ration_permille,500,"a hungry host: the part of a day's food it then eats"
 host_empty_days,7,"a hungry host: after so many days on end with less than a day's food it goes home *(tune)*"

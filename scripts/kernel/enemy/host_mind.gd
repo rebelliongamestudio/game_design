@@ -356,6 +356,11 @@ func owe_meal(day: int) -> void:
 	meal_due_day = day
 
 
+## Whether a meal is due on `day` that it has not eaten yet.
+func eats_today(day: int) -> bool:
+	return meal_due_day == day and meal_eaten_day != day
+
+
 func ate(day: int) -> void:
 	touch()
 	meal_eaten_day = day
