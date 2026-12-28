@@ -4,7 +4,7 @@ const Fixture := preload("res://tests/map3d/piece_fixture.gd")
 ## one steps its turn through its arm's pivot provider.
 
 const SuiteData := preload("res://tests/suite_data.gd")
-const ARMS := ["infantry", "heavy_infantry", "axemen", "militia", "archers", "cavalry", "royal", "artillery"]
+const ARMS := ["infantry", "heavy_infantry", "axemen", "militia", "archers", "spearman", "cavalry", "royal", "artillery"]
 
 var _repo: DataRepository
 

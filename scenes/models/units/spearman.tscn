@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://d4a2karxybvsi"]
+
+[ext_resource type="PackedScene" uid="uid://bmejsjfgse5gy" path="res://assets/3D/units/spearman/spearman.glb" id="1_glb"]
+[ext_resource type="Texture2D" uid="uid://n8duq8wu3qsa" path="res://assets/3D/units/spearman/spearman_spearman_atlas.jpg" id="2_cl1yx"]
+[ext_resource type="Texture2D" uid="uid://b2nhnov7flp7o" path="res://assets/3D/units/spearman/spearman_spearman_atlas_mr.jpg" id="3_mcvhn"]
+[ext_resource type="Texture2D" uid="uid://b1qvi43tiigt0" path="res://assets/3D/units/spearman/spearman_spearman_atlas_n.jpg" id="4_fubie"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wrwg1"]
+resource_name = "spearman_atlas_mat"
+cull_mode = 2
+albedo_texture = ExtResource("2_cl1yx")
+metallic = 1.0
+metallic_texture = ExtResource("3_mcvhn")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("3_mcvhn")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("4_fubie")
+metadata/_gltf_primary_texture_coord = 0
+
+[node name="Spearman" unique_id=2018565454 instance=ExtResource("1_glb")]
+editor_description = "One FIGURE of the spearman: the retainer in kettle hat, cuirass and wool coat with a 2.5 m spear and a 1.2 m pavise (tools/units3d/spearman/README.md), on the foot soldiers' rig. The 3D map (Map3DLayerUnits) stands instances of this scene in formation and plays its clips by order. Its material is drawn two-sided, as its source is; material, shadow and look are edited HERE; the clips' loops are the .glb's import settings; its sizes are data/screens/map3d/army_art.csv."
+
+[node name="Skeleton3D" parent="inf_rig" index="0"]
+modifier_callback_mode_process = 2
+
+[node name="spearman" parent="inf_rig/Skeleton3D" parent_id_path=PackedInt32Array(756283951) index="0" unique_id=2121025820]
+surface_material_override/0 = SubResource("StandardMaterial3D_wrwg1")
