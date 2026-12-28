@@ -80,8 +80,20 @@ static func staying_words(session: Session, staying: Dictionary[String, Dictiona
 		lines.append(Words.say(data, state, "ui.map.army.stay_houses", {"regiments": MissiveWriter.names_of(of_houses)}))
 	for code in staying:
 		if not code in of_houses:
-			lines.append(Words.say(data, state, "ui.map.army.refused_one", {"regiment": code, "why": staying[code]}))
+			lines.append(Words.text(data, state, refused_one(code, staying[code])))
 	return "\n".join(lines)
+
+
+## What is said of `code`, one of several units, that an order was refused for `why`: the reason under the
+## unit's name, or alone where it names the unit itself.
+static func refused_one(code: String, why: Dictionary) -> Dictionary:
+	return why if __names(why, code) else Msg.make("ui.map.army.refused_one", {"regiment": code, "why": why})
+
+
+static func __names(said: Dictionary, code: String) -> bool:
+	var params: Dictionary = said.get("params", {})
+	return params.get("regiment") is String and params["regiment"] == code \
+		or params.values().any(func(one: Variant) -> bool: return Msg.is_message(one) and __names(one, code))
 
 
 ## The unit of `codes` that makes the least way in a day, "" for none: the days shown while a march of

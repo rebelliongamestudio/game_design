@@ -478,6 +478,17 @@ func test_aim_for_then_ground_then_commit_runs_the_march() -> void:
 	assert_false(CourierSystem.pending_for(session.kernel.state, code) == null, "a courier rides with the order")
 
 
+
+## A refusal that names the unit says the name once; one that does not stands under it.
+func test_a_refused_unit_is_named_once() -> void:
+	var code := _marcher()
+	var led := Msg.make("order.refused.needs_commander", {"regiment": code})
+	assert_eq(ArmyOrderChecks.refused_one(code, led), led)
+	var dear := Purses.too_dear(session.kernel.state, 1.0, Msg.make("order.refused.courier_fee", {"regiment": code}))
+	assert_eq(ArmyOrderChecks.refused_one(code, dear), dear, "nor with the king's own purse named beside it")
+	var stays := Msg.make("order.refused.militia_stays")
+	assert_eq(ArmyOrderChecks.refused_one(code, stays), Msg.make("ui.map.army.refused_one", {"regiment": code, "why": stays}))
+
 ## A march drawn to an enemy town on the map can be a siege, as an arrow in the WAR ROOM can: the button
 ## names its gold and orders the siege at once.
 func test_a_march_to_an_enemy_town_may_besiege_it() -> void:

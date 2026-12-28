@@ -317,7 +317,7 @@ func _on_front_planted(codes: Array, out: WarDrafts.Outcome) -> void:
 	if n > 0:
 		session.publish_news(Msg.make("ui.war.plan.front_pencilled", {"n": n}))
 	for c in out.refused:
-		session.publish_news(Msg.make("ui.map.army.refused_one", {"regiment": c, "why": out.refused[c]}))
+		session.publish_news(ArmyOrderChecks.refused_one(c, out.refused[c]))
 
 
 ## A front's facing: toward the nearest of the other side's marks and pieces

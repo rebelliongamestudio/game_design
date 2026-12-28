@@ -594,7 +594,7 @@ func _commit() -> void:
 	var plan := ArmyOrderChecks.march_sends(session, _lead_first(), to, _aim.places, pairs, carry, town)
 	var sends: Array = plan["sends"]
 	var refused: Array = (plan["refused"] as Array).map(func(r: Array) -> Dictionary:
-		return r[1] if r[0] == code else Msg.make("ui.map.army.refused_one", {"regiment": String(r[0]), "why": r[1]}))
+		return r[1] if r[0] == code else ArmyOrderChecks.refused_one(String(r[0]), r[1]))
 	if sends.is_empty():
 		session.publish_news(refused[0])   # the route stays up to be mended
 		return

@@ -5440,7 +5440,7 @@ msgid "courier.order.warrant"
 msgstr "Battlefield warrant: {kind_lower}"
 
 msgid "courier.said.no_commander"
-msgstr "Departure requires an eligible commander"
+msgstr "Nobody is there to lead it out"
 
 msgid "courier.said.stale"
 msgstr "Newer orders stand: this one is set aside"
@@ -19180,8 +19180,14 @@ msgstr "Grain rationing"
 msgid "data.world_field.metrics_legitimacy.label"
 msgstr "Legitimacy"
 
+msgid "data.world_field.metrics_lord_civil.label"
+msgstr "Your civil goods"
+
 msgid "data.world_field.metrics_lord_gold.label"
 msgstr "Your gold"
+
+msgid "data.world_field.metrics_lord_strategic.label"
+msgstr "Your strategic goods"
 
 msgid "data.world_field.metrics_peasant_contentment.label"
 msgstr "Peasant contentment"
@@ -19558,13 +19564,13 @@ msgid "hazard.label.raid"
 msgstr "raid on {manor}"
 
 msgid "hazard.news.began"
-msgstr "The {hazard} has begun ({hazard_kind})."
+msgstr "Trouble on your land: the {hazard}."
 
 msgid "hazard.news.more"
 msgstr "And trouble in {places} more places."
 
 msgid "hazard.news.over"
-msgstr "The {hazard} is over."
+msgstr "The trouble with the {hazard} is over."
 
 msgid "hazard.news.the"
 msgstr "the {hazard}"
@@ -21366,6 +21372,9 @@ msgid "letter.receipt.riding"
 msgid_plural "letter.receipt.riding"
 msgstr[0] "a courier is on the way, about {n} day"
 msgstr[1] "a courier is on the way, about {n} days"
+
+msgid "letter.report.mind"
+msgstr "Mind this, my lord: {matter}"
 
 msgid "letter.report.needs"
 msgstr "This needs your hand, my lord: {matter}"
@@ -23246,7 +23255,7 @@ msgid "order.refused.militia_stays"
 msgstr "A town's militia never leaves its walls."
 
 msgid "order.refused.needs_commander"
-msgstr "{regiment} needs an eligible commander before departure"
+msgstr "{regiment} has nobody to lead it out. Press The Host on its card, then Recruit & reinforce, and choose a commander there."
 
 msgid "order.refused.no_building"
 msgstr "No such building: {building_id}"
@@ -27117,7 +27126,7 @@ msgid "ui.scene.screens.info_screen.panel.col.closebutton.text"
 msgstr "Close"
 
 msgid "ui.scene.screens.info_screen.panel.col.nothingyet.text"
-msgstr "Nothing to tell yet. The reign has only begun."
+msgstr "None of the stories written here has opened yet. What you have been told so far is among your letters."
 
 msgid "ui.scene.screens.laws_screen.detail.col.detailbuttons.detailclose.text"
 msgstr "Close"
