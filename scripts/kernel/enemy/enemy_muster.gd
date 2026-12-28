@@ -96,11 +96,11 @@ static func __may_come_again(repo: DataRepository, state: GameState, host: Strin
 	return mind.mode == HostMind.MODE_RETREAT and mind.returns < most
 
 
-## Whether the column `code` of `host` stands where its own people feed it: the rebels' alone. An army of the
-## invasion eats what it carries from its camp on.
+## Whether the column `code` of `host` stands where its own people feed it: the rebels on their own land, and a host of
+## the invasion at its camp. From there on that one eats what it carries and what its road brings (HostRoad).
 static func fed_by_the_land(repo: DataRepository, state: GameState, host: String, code: String) -> bool:
 	if not HostMind.is_rebels(state, host):
-		return false
+		return HostRoad.has_one(repo, state, host) and __is_home(repo, state, host, code)
 	var column := Units.row(repo, code, state)
 	return MapOwnership.owner_of(repo, state, ArmyTerrain.province_of(repo, state, column)) == column.kingdom_code
 

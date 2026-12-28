@@ -919,17 +919,17 @@ func test_a_halted_column_of_an_advancing_host_marches_on() -> void:
 ## --- the host's meal ------------------------------------------------------------------
 
 func test_a_host_in_the_field_eats_a_day_and_an_assembling_one_does_not() -> void:
-	var main := _host("main")
+	var foray := _host("raider")   # it has no road: what it eats it carries
 	var reserve := _host("reserve")
-	var s := _field(_appear(main))
+	var s := _field(_appear(foray))
 	assert_eq(String(s.ai_hosts[reserve].mode), "ASSEMBLE")
 	var before := {}
 	for c: Variant in s.foes:
 		before[c] = int(s.foes[c].supplies)
-	_at_day(s, _appear(main) + 1)
+	_at_day(s, _appear(foray) + 1)
 	EnemyAi.step_day(repo, s)
 	EnemyHostMarch.eat_day(repo, s)
-	for c: String in HostMind.regiments_of(s, main):
+	for c: String in HostMind.regiments_of(s, foray):
 		var use := ArmyStores.supply_use(repo, Units.row(repo, c), s)
 		# day d of the month eats use x d / 30 - use x (d - 1) / 30, whole units
 		@warning_ignore("integer_division")
@@ -940,9 +940,9 @@ func test_a_host_in_the_field_eats_a_day_and_an_assembling_one_does_not() -> voi
 
 
 func test_a_month_in_the_field_eats_exactly_the_months_use() -> void:
-	var main := _host("main")
-	var s := _field(_appear(main))
-	var c0: String = HostMind.regiments_of(s, main)[0]
+	var foray := _host("raider")   # it has no road: what it eats it carries
+	var s := _field(_appear(foray))
+	var c0: String = HostMind.regiments_of(s, foray)[0]
 	var use := ArmyStores.supply_use(repo, Units.row(repo, c0), s)
 	Regiment.edit_of(s, c0).supplies = use * 5
 	repo.balance["ai_retreat_supply_days"] = 0.0   # keep it in the field for the month

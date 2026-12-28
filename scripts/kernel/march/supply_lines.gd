@@ -74,11 +74,12 @@ static func road_px(repo: DataRepository, state: GameState, code: String, town: 
 ## confirm. The courier's road already goes round ground a horse cannot climb
 ## and crosses water.
 static func road_between_px(repo: DataRepository, town: String, to: Vector2) -> PackedVector2Array:
-	var out := PackedVector2Array()
-	if not repo.burgs.has(town):
-		return out
-	var from := MapManors.burg_px(repo, town)
-	out.append(from)
+	return road_from_px(repo, MapManors.burg_px(repo, town), to) if repo.burgs.has(town) else PackedVector2Array()
+
+
+## The same road from any pack point, a camp's depot (HostRoad).
+static func road_from_px(repo: DataRepository, from: Vector2, to: Vector2) -> PackedVector2Array:
+	var out := PackedVector2Array([from])
 	for p: Array in RoadGraph.ride_between(repo, from, to):
 		out.append(MapCoords.metres_to_pack(repo, Vector2i(int(p[0]), int(p[1]))))
 	if out[out.size() - 1].distance_to(to) > 0.001:

@@ -1346,6 +1346,11 @@ func test_a_strongly_held_walled_town_outlasts_the_besiegers_supplies() -> void:
 	assert_eq(String(r[1]), town, "the same town")
 	# as played: the town's own stores are empty (only the depot has stock)
 	assert_eq(TownStores.stock_of(s, town).to_dict(), {"crown": 0, "lord": 0, "house": 0}, "the town holds no stores")
+	# the hosts' depots are empty: they live off what they carry, as behind a cut road
+	repo.balance["host_depot_refill_days"] = 0.0
+	for host: String in HostMind.host_codes(s):
+		if HostDepots.has_one(repo, s, host):
+			HostMind.edit_of(s, host).put_depot(0)
 	var run := _siege_run(engine, s, 40)
 	var main := _host("main")
 	assert_gt(int(run["begun"]), 0, "the host sat down before the town")

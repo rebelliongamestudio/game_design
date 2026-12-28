@@ -5,12 +5,18 @@ extends RefCounted
 ## battle. EnemyAi decides
 ## where it marches.
 
-## Deduct after all battles, from the current custody holders, once per day.
+## Deduct after all battles, from the current custody holders, once per day. What its road brings a host comes first
+## (HostRoad), so that it eats today's bread today.
 static func eat_day(repo: DataRepository, state: GameState) -> void:
+	var foes: SupplyLines.Foes = null
 	for code: String in HostMind.host_codes(state):
 		var mind := HostMind.of(state, code)
 		if mind.meal_due_day != state.absolute_day() or mind.meal_eaten_day == state.absolute_day():
 			continue
+		if HostRoad.has_one(repo, state, code):
+			if foes == null:
+				foes = HostRoad.blockers(repo, state)   # nobody moves while the hosts eat
+			HostRoad.deliver_day(repo, state, code, foes)
 		_eat(repo, state, code)
 		HostMind.edit_of(state, code).ate(state.absolute_day())
 
@@ -21,7 +27,7 @@ static func _eat(repo: DataRepository, state: GameState, host_code: String) -> v
 		if reg != null and not EnemyMuster.fed_by_the_land(repo, state, host_code, c):
 			ArmyStores.eat_one(repo, state, reg, Regiment.edit_of(state, c))
 
-## Each of the host's columns has at least the supplies it would start a campaign with.
+## Each of the host's columns has at least the supplies it would start a campaign with, off the land: the rebels'.
 static func fill_stores(repo: DataRepository, state: GameState, host: String) -> void:
 	for code: String in ArmySystem.live_regiments(repo, state, host):
 		var full := ArmySystem.starting_state(repo, Units.row(repo, code, state), state)
