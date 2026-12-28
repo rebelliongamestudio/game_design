@@ -165,15 +165,15 @@ func test_who_joins_later_fights_by_his_own_commanders_pick() -> void:
 
 
 func test_foot_that_joins_guns_which_have_chosen_is_not_asked() -> void:
-	var f := Drawn.field(SuiteData.with_standoff(SuiteData.repo()), 9471, ["artillery", "infantry"], ["infantry"], 60)
+	var f := Drawn.field(SuiteData.with_standoff(SuiteData.repo()), 9471, ["artillery"], ["infantry"], 60)
 	for day: int in 4:
 		if BattleTacticChoice.due(f.repo, f.state, f.battle):
 			break
 		Drawn.next_day(f)
-	var late: String = f.att[1]
-	f.battle.att.units.erase(late)
 	var asked := BattleTacticChoice.offer(f.repo, f.state, Drawn.ID)
 	assert_eq(BattleTacticChoice.choose(f.repo, f.state, asked.decision["token"], SmallForce.HARRY).status, "accepted")
+	var late: String = f.state.regiments.keys().filter(func(code: String) -> bool:
+		return code != f.att[0] and BattleTacticUse.arm_of(f.repo, f.state, code) == BattleTactics.FOOT)[0]
 	f.battle.att.units.append(late)
 	assert_eq(BattleTacticChoice.offer(f.repo, f.state, Drawn.ID).status, Progress.NONE, "never asked again")
 	assert_eq(f.repo.battle_tactics[BattleTacticUse.of(f.battle, late)].arm, BattleTactics.FOOT)
