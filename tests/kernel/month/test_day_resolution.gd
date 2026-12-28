@@ -177,13 +177,12 @@ func test_a_camp_comes_down_over_a_blocked_day_and_its_save() -> void:
 	assert_ne(code, "", "fixture leaves a regiment outside the encounter")
 	var entry := Regiment.edit_of(state, code)
 	var origin := Vector2i(int(entry.x_m), int(entry.y_m))
-	entry.camp_state = _camp({"phase": CampSystem.CAMPED, "idle_days": 2,
+	entry.camp_state = _camp({"phase": CampSystem.PACKING,
 		"build_progress": 1000,
 		"last_updated_day": -1, "site": {"x_m": origin.x, "y_m": origin.y}})
-	ArmyRoute.set_march_m(repo, state, code, origin + Vector2i(3000, 0), [], true)
+	ArmyRoute.set_march_m(repo, state, code, origin + Vector2i(3000, 0))
 	entry = state.regiments[code]
 	assert_true(CampSystem.is_packing(entry))
-	entry.camp_state.last_updated_day = -1   # told yesterday
 	var engine := TickEngine.new(repo)
 	assert_eq(engine.resolve_day(state).status, "blocked")
 	var before_retry := SaveLoad.state_hash(state)

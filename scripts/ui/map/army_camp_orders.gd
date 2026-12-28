@@ -24,6 +24,16 @@ static func rows(session: Session, codes: Array) -> Array:
 	return out
 
 
+## The march's {label, hint} for `codes` who all live in camps: that the camps stay standing. {} for others.
+static func march_out(session: Session, codes: Array) -> Dictionary:
+	var state := session.kernel.state
+	if codes.is_empty() or not codes.all(func(code: String) -> bool:
+			return state.regiments.has(code) and CampSystem.lives_in(state.regiments[code])):
+		return {}
+	return {"label": Msg.make("order.army.march_out.label"),
+		"hint": Msg.make("order.army.march_out.hint", {"days": int(session.kernel.data.bal("army_camp_abandoned_days"))})}
+
+
 static func __by_courier(session: Session, action: String, label: Dictionary, hint: Dictionary, codes: Array) -> Dictionary:
 	var judged := __judged(session, action, codes)
 	return ArmyOrderChecks.send_row(session, label, hint, judged,

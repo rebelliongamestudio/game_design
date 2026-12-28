@@ -185,7 +185,7 @@ static func set_march(repo: DataRepository, state: GameState, code: String, dest
 ## (`waypoints_m`); without, the way round any ground it cannot climb
 ## (MarchPath) — and when the straight line is clear, no route at all.
 static func set_march_m(repo: DataRepository, state: GameState, code: String, dest: Vector2i,
-		waypoints: Array = [], march_already_done := false) -> void:
+		waypoints: Array = []) -> void:
 	ArmySystem.ensure(repo, state)
 	if not state.regiments.has(code):
 		return
@@ -193,7 +193,7 @@ static func set_march_m(repo: DataRepository, state: GameState, code: String, de
 	entry.dest_x_m = dest.x
 	entry.dest_y_m = dest.y
 	entry.order = ArmySystem.ORDER_MARCH
-	CampSystem.request_departure(state, code, march_already_done)
+	CampSystem.request_departure(state, code)
 	entry = Regiment.edit_of(state, code)
 	entry.march.departure = null   # an older march waits no longer
 	if CampSystem.is_packing(entry):

@@ -74,7 +74,7 @@ func test_received_revision_keeps_its_circle_until_replacement_arrives() -> void
 	assert_eq(_dest(), changed)
 
 func test_a_retry_after_a_save_does_not_begin_the_packing_anew() -> void:
-	Regiment.edit_of(s, code).camp_state = Regiment.from_dict({"camp_state": {"phase": CampSystem.CAMPED, "site": {"x_m": home.x, "y_m": home.y}}}).camp_state
+	Regiment.edit_of(s, code).camp_state = Regiment.from_dict({"camp_state": {"phase": CampSystem.PACKING, "build_progress": 1000, "site": {"x_m": home.x, "y_m": home.y}}}).camp_state
 	_receive()
 	ArmyTasks.step_day(repo, s)
 	var day := s.absolute_day()
@@ -206,7 +206,7 @@ func test_real_daily_march_reaches_circle_and_waits_without_search_completion() 
 	assert_eq(s.regiments[code].order, ArmySystem.ORDER_GARRISON)
 
 func test_recall_during_packing_cannot_restore_departure_on_later_day() -> void:
-	Regiment.edit_of(s, code).camp_state = Regiment.from_dict({"camp_state": {"phase": CampSystem.CAMPED, "site": {"x_m": home.x, "y_m": home.y}}}).camp_state
+	Regiment.edit_of(s, code).camp_state = Regiment.from_dict({"camp_state": {"phase": CampSystem.PACKING, "build_progress": 1000, "site": {"x_m": home.x, "y_m": home.y}}}).camp_state
 	_receive()
 	ArmyTasks.step_day(repo, s)
 	var engine := TickEngine.new(repo)
@@ -238,7 +238,7 @@ func test_new_revision_of_older_task_can_replace_newer_task_after_receipt() -> v
 	assert_eq(_dest(), revised, "issuance order includes revisions, not just task IDs")
 
 func test_battle_pause_discards_packed_search_departure_after_json() -> void:
-	Regiment.edit_of(s, code).camp_state = Regiment.from_dict({"camp_state": {"phase": CampSystem.CAMPED, "site": {"x_m": home.x, "y_m": home.y}}}).camp_state
+	Regiment.edit_of(s, code).camp_state = Regiment.from_dict({"camp_state": {"phase": CampSystem.PACKING, "build_progress": 1000, "site": {"x_m": home.x, "y_m": home.y}}}).camp_state
 	_receive()
 	ArmyTasks.step_day(repo, s)
 	assert_true(s.regiments[code].march.departure != null)

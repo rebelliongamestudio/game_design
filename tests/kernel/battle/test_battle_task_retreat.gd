@@ -38,7 +38,8 @@ func test_receipt_starts_only_recipient_real_route_and_preserves_packing() -> vo
 	var f := _fixture()
 	f.repo.balance["battle_quiet_end_days"] = 99   # the quiet battle is kept for the day the unit is apart
 	var entry: Regiment = f.state.regiments[f.unit]
-	entry.camp_state = _camp({"phase": CampSystem.CAMPED, "site": {"x_m": f.at.x, "y_m": f.at.y}})
+	entry.camp_state = _camp({"phase": CampSystem.PACKING, "build_progress": 1000,
+		"last_updated_day": f.state.absolute_day() + 1, "site": {"x_m": f.at.x, "y_m": f.at.y}})
 	_issue(f, "withdraw")
 	_fight(f)
 	entry = f.state.regiments[f.unit]

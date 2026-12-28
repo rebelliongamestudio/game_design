@@ -107,3 +107,11 @@ func test_steep_ground_greys_the_row_with_the_reason() -> void:
 	assert_true(_menu.is_item_disabled(at))
 	assert_eq(_menu.get_item_tooltip(at), Words.text(session.kernel.data, session.kernel.state,
 		Msg.make("order.refused.camp_too_steep", {"regiment": _code})))
+
+
+func test_the_march_of_one_in_camp_says_the_camp_stays() -> void:
+	__open()
+	assert_eq(_menu.get_item_text(0), Words.text(session.kernel.data, session.kernel.state, session.kernel.data.army_orders[0].named()))
+	__encamp()
+	__open()
+	assert_eq(_menu.get_item_text(0), Words.text(session.kernel.data, session.kernel.state, Msg.make("order.army.march_out.label")))

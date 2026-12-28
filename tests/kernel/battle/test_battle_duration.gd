@@ -249,11 +249,11 @@ func test_withdrawal_walks_real_route_through_camp_gate_before_leaving() -> void
 	var code := String(battle.def.units[0])
 	var entry := Regiment.edit_of(state, code)
 	var origin := Vector2i(entry.x_m, entry.y_m)
-	entry.camp_state = Regiment.from_dict({"camp_state": {"phase": CampSystem.CAMPED,
-		"site": {"x_m": origin.x, "y_m": origin.y}}}).camp_state
+	entry.camp_state = Regiment.from_dict({"camp_state": {"phase": CampSystem.PACKING,
+		"build_progress": 1000, "last_updated_day": state.absolute_day(), "site": {"x_m": origin.x, "y_m": origin.y}}}).camp_state
 	entry.order = ArmySystem.ORDER_MARCH
 	ArmyRoute.aim_entry(repo, entry, origin - Vector2i(100000, 0))
-	CampSystem.request_departure(state, code, true)
+	CampSystem.request_departure(state, code)
 	battle.def.order = Battle.Order.new("retreat")
 	var id := battle.id
 	BattleDay.settle_day(repo, state)

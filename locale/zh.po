@@ -22980,7 +22980,7 @@ msgid "order.army.camp.label"
 msgstr "扎营"
 
 msgid "order.army.camp_strike.hint"
-msgstr "要用半天，原地什么也不留。下令行军时，这个团也会先拆营再出发。"
+msgstr "要用半天，什么也不留给别人。如果直接行军离开，空营会留在原地。"
 
 msgid "order.army.camp_strike.label"
 msgstr "拆除兵营"
@@ -22990,6 +22990,12 @@ msgstr "听您号令的每个团都操练，不只这一个；正在交战或被
 
 msgid "order.army.drill.label"
 msgstr "操练全军 · {gold}金，{goods} 战略物资"
+
+msgid "order.army.march_out.hint"
+msgstr "再点地图上的目的地。士兵立刻出发，空营原地留 {days} 天：谁停在那里谁就能住进去，敌人也一样。"
+
+msgid "order.army.march_out.label"
+msgstr "离营行军…"
 
 msgid "order.army.train.hint"
 msgstr "只有这个团立刻操练，训练增加 {training}，最高到 {most}，不会引起动荡。\n住在营里，每 {days} 天还会再长 1 点。"

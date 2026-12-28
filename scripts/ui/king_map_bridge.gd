@@ -28,6 +28,7 @@ func make(repo: DataRepository, state: GameState, dev: bool = false, kernel_revi
 	var committed := today != null and today.king_has_gone()
 	var key := [state.get_instance_id(), state.absolute_day(), state.king_state.get_instance_id(), state.king_state.revision,
 		StateRecord.revision_of(state.regiments), StateRecord.revision_of(state.foes), StateRecord.revision_of_list(state.battles),
+		StateRecord.revision_of_list(state.abandoned_camps),
 		state.province_owner.hash(), state.manor_owner.hash(), phase, committed, dev]
 	if key == _key:
 		return _snapshot
@@ -70,4 +71,8 @@ func make(repo: DataRepository, state: GameState, dev: bool = false, kernel_revi
 		var held := Regiment.of(state, code)
 		if held != null and held.camp_state != null:
 			_snapshot.camps[code] = Map3DSnapshot.Camp.new(held.camp_state.clone() as Regiment.Camp, Battle.of(state, code) != null)
+	if dev:
+		_snapshot.abandoned_camps.assign(state.abandoned_camps.map(func(camp: AbandonedCamp) -> Vector2i: return camp.at()))
+	else:
+		_snapshot.abandoned_camps = Sight.abandoned_camps(repo, state)
 	return _snapshot

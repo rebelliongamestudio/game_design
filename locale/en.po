@@ -23571,7 +23571,7 @@ msgid "order.army.camp.label"
 msgstr "Make camp"
 
 msgid "order.army.camp_strike.hint"
-msgstr "It takes half a day, and nothing is left there. A march does the same by itself before the regiment sets out."
+msgstr "It takes half a day, and nothing is left for anyone. If the regiment marches out instead, its camp stays standing."
 
 msgid "order.army.camp_strike.label"
 msgstr "Take the camp down"
@@ -23581,6 +23581,12 @@ msgstr "Every regiment under your orders drills, not this one alone, except thos
 
 msgid "order.army.drill.label"
 msgstr "Drill the whole army · {gold} gold, {goods} strategic goods"
+
+msgid "order.army.march_out.hint"
+msgstr "Then click where on the map to send it. The men go at once and the camp stays standing, empty, for {days} days: whoever halts there lives in it, the enemy too."
+
+msgid "order.army.march_out.label"
+msgstr "March out…"
 
 msgid "order.army.train.hint"
 msgstr "This regiment alone drills at once and gains {training} training, up to {most}; no unrest comes of it.\nLiving in the camp teaches it 1 more every {days} days."

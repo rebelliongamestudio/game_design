@@ -205,5 +205,5 @@ func test_it_may_drill_and_march_off_the_same_day() -> void:
 	assert_true(orders.execute(__order(CampOrders.DRILL, code), s).ok)
 	var trained: int = s.regiments[code].training
 	ArmyRoute.set_march_m(data, s, code, field + Vector2i(40000, 0))
-	assert_true(CampSystem.is_packing(s.regiments[code]))
+	assert_true(CampSystem.can_march(s, code, s.absolute_day()))
 	assert_eq(s.regiments[code].training, trained)
