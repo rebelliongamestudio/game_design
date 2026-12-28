@@ -155,7 +155,7 @@ static func wound_recovery(repo: DataRepository, wounded: int) -> int:
 	return maxi(1, wounded * int(repo.bal("army_wound_recovery_permille")) / 1000)
 
 ## The month's end for every regiment of the player's realm, in code order:
-## wounded return, morale drifts toward its month_mark, training grows. The
+## wounded return, morale drifts toward its month_mark. The
 ## supplies are not spent here: eat_day eats the month a day at a
 ## time, so the stores fall under the player's eyes.
 static func settle_month(repo: DataRepository, state: GameState, today := SupplyToday.new()) -> void:
@@ -176,7 +176,6 @@ static func settle_month(repo: DataRepository, state: GameState, today := Supply
 		var entry := Regiment.edit_of(state, code)
 		if not reg.is_naval:
 			entry.morale = ArmyStores.drift_morale(entry.morale, mark, int(repo.bal("army_morale_drift_per_month")))
-		entry.training = mini(100, entry.training + int(repo.bal("army_training_per_month")))
 
 ## The morale a land regiment drifts toward this month, 0..100. It reads the
 ## stores in hand as the month turns, after the supply lines refilled them and
@@ -206,9 +205,15 @@ static func recover_month(repo: DataRepository, state: GameState) -> void:
 		if restored > 0:
 			var battle := Battle.of(state, code)
 			if battle != null and battle.pending_round != null: continue
-			var result := MilitaryRoster.transfer_units(repo, state, "recovery:%d:%s" % [state.tick, code],
+			var event := "recovery:%d:%s" % [state.tick, code]
+			var result := MilitaryRoster.transfer_units(repo, state, event,
 				[MenMove.OfUnit.new(code, "wounded", "fit", restored)], Msg.make("army.personnel.wound_recovery", {"regiment": code}))
 			if not result.is_ok(): continue
+			if battle != null:
+				var entries := Battle.edit_of(state, battle.id).book.personnel_entries
+				for move in state.military_events[event].moves:
+					if entries.has(move.cohort_id):
+						entries[move.cohort_id].healed(move.count)
 		state.conduct_marks[marker] = state.tick
 
 

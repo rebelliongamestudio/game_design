@@ -42,6 +42,13 @@ class Page:
 		return out
 
 
+## Whether a letter stops the king and is laid before him as it comes: a spy's report, the first day of his
+## siege, a town he has taken, one the enemy has, and the end of a revolt.
+static func opens_itself(m: Missive) -> bool:
+	return m.kind == "spy" or SiegeLetters.opens_itself(m) or RealmLetters.tells_the_wars_end(m) \
+		or MissiveWriter.tells_a_town_lost(m)
+
+
 ## A letter's orders as the screen draws them, each checked against the
 ## state now. A letter about a faction keeps no orders: who stands in
 ## it and at what price changes, so they are the faction's now; so are the supply letter's, the
@@ -50,7 +57,9 @@ static func orders_of(repo: DataRepository, state: GameState, m: Missive) -> Arr
 	if m.supply != null:
 		return Page.of(repo, state, m).orders
 	var out: Array[OrderOffer] = []
-	if m.kind == "faction":
+	if RealmLetters.tells_the_wars_end(m):
+		pass   # what the king might have offered before the war is no answer to its end
+	elif m.kind == "faction":
 		# one of an older save is about the realm's home
 		if m.subject.kind == MapTarget.Kind.FACTION:
 			out = FactionOrders.offers(repo, state, m.subject.code)

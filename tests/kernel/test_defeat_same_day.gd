@@ -29,7 +29,11 @@ func __out_of_patience() -> void:
 
 
 func __day() -> void:
-	assert_eq(engine.resolve_day(s).status, Progress.COMPLETE)
+	var day := engine.resolve_day(s)
+	while day.status == Progress.BLOCKED:   # two bands met: the king lets it go on
+		s.day_resolution.acknowledge(String(day.decision["token"]), "continue")
+		day = engine.resolve_day(s)
+	assert_eq(day.status, Progress.COMPLETE)
 
 
 func __waits() -> String:
@@ -63,7 +67,65 @@ func test_it_waits_behind_no_other_scene() -> void:
 	assert_eq(__waits(), "c0_35")
 
 
+func test_nothing_is_ordered_and_nothing_follows_after_it() -> void:
+	var order := ActionRequest.make("KING_FOLLOW", {})
+	assert_ne(Msg.key_of(engine.actions.validate(order, s)), "order.refused.crown_lost")
+	__out_of_patience()
+	__day()
+	EventState.edit_of(s).schedule("c0_38w", s.tick)
+	assert_false(FactionCourse.crown_is_lost(s), "not before the answer")
+	assert_not_null(engine.events.apply_choice("door", s))
+	assert_true(FactionCourse.crown_is_lost(s))
+	assert_eq(__waits(), "", "the valley's scene lay before the same council")
+	assert_eq(Msg.key_of(engine.actions.validate(order, s)), "order.refused.crown_lost")
+	assert_eq(FactionOrders.offers(data, s, PARTY), [] as Array[OrderOffer], "and nothing is offered against the party")
+
+
 func test_only_a_lost_war_opens_a_scene_within_the_month() -> void:
 	EventState.edit_of(s).schedule("c0_38w", s.tick)
 	__day()
 	assert_eq(__waits(), "")
+
+
+## The night before the first of month 40, the last of the days the realm waits for the king, with every story of the
+## chapter over but the war's and no raider about.
+func __last_night() -> void:
+	for host: String in s.ai_hosts.keys():
+		if host != s.revolt.host:
+			s.ai_hosts.erase(host)
+	s.tick = 39
+	s.day = Calendar.DAYS_PER_TICK
+	Revolt.edit_of(s).day = Calendar.absolute_day(40, 1) - int(data.bal("revolt_patience_days"))
+	for arc in ChapterArcs.ids(data):
+		if arc != PARTY:
+			ChapterArc.edit_of(s, arc).end("unsettled", 38, Msg.make("ui.close"))
+			ChapterArc.edit_of(s, arc).tell(38)
+
+
+func test_no_close_on_the_morning_of_the_day_the_war_is_lost() -> void:
+	__last_night()
+	__day()
+	assert_eq([s.tick, s.day, s.revolt.is_open(), __waits()], [40, 1, true, ""], "the king has the day itself")
+	__day()
+	assert_eq([s.revolt.verdict, __waits()], [Revolt.LOST, "c0_35"])
+
+
+## He may still turn it on that day: the chapter closes a month later then, over the war as it stands.
+func test_the_close_comes_a_month_later_to_a_king_who_turns_the_war() -> void:
+	__last_night()
+	__day()
+	Revolt.edit_of(s).day += 90
+	s.day = Calendar.DAYS_PER_TICK
+	__day()
+	assert_eq([s.tick, s.revolt.is_open()], [41, true])
+	assert_true(__waits().begins_with("c0_40"), __waits())
+
+
+func test_what_is_due_is_what_the_night_brings() -> void:
+	assert_null(Revolts.due_end(data, s))
+	assert_false(TriggerDsl.evaluate("revolt_due=lost", s, data))
+	__out_of_patience()
+	assert_eq(Revolts.due_end(data, s).verdict, Revolt.LOST)
+	assert_true(TriggerDsl.evaluate("revolt_due=lost", s, data))
+	Revolts.end(data, s, Revolt.WON, Msg.make("faction.reason.stronger"))
+	assert_false(TriggerDsl.evaluate("revolt_due=lost", s, data), "a war that is over is due nothing")

@@ -201,7 +201,7 @@ static func aid_refusal(repo: DataRepository, state: GameState, occasion: String
 	if occasion == "other" and not state.aids_outside.is_empty():
 		var free := state.aids_outside[-1] + int(repo.bal("aid_rest_months"))
 		if state.tick < free:
-			return Msg.make("order.refused.aid_too_soon", {"month": Calendar.month(free)})
+			return Msg.make("order.refused.aid_too_soon", {"date": Calendar.date(free, 1)})
 	return Msg.ok()
 
 ## What an aid outside custom costs every house's memory if it is asked now: aid_memory_outside,

@@ -113,7 +113,7 @@ not. One that brings something back is a small class that extends it, in its giv
 
 | Query (args) | Returns |
 |---|---|
-| `pending_decision()` | the decision the day waits on (`{token, kind, battle_id, choices, ...}`), `{}` when none. `kind`: `encounter` (a face-off's notice, `continue`), `battle_event` (`BattleEvents`), `siege_terms` (`SiegeTerms`: no `battle_id`, the `siege` instead; `accept`, `refuse`), `parley` (`BattleParley`), a `step` at a time: `envoys` (`BattleEnvoys`: `called` is the enemy's opening, `pay:<gold>`, `truce`, `leave` or `defiance`; choices `accept`, `offer:<term>`, `refuse`), then `duel` (`called` is the enemy's champion; choices `champion:<id>`, `pass` or `refuse`), then `rite` (`BattleKingsRite`: choices `raise:<id>`, `pray`, `strike`, `pass`), `tactics` (`BattleTacticChoice`: the choice `commanders` takes every commander's pick, and `<unit>=<tactic>,…` names some or all) |
+| `pending_decision()` | the decision the day waits on (`{token, kind, battle_id, choices, ...}`), `{}` when none. `kind`: `encounter` (a face-off's notice, `continue`), `battle_event` (`BattleEvents`), `siege_terms` (`SiegeTerms`: no `battle_id`, the `siege` instead; `accept`, `refuse`, or `continue` alone when it tells the king that what he agreed to is off), `parley` (`BattleParley`), a `step` at a time: `envoys` (`BattleEnvoys`: `called` is the enemy's opening, `pay:<gold>`, `truce`, `leave` or `defiance`; choices `accept`, `offer:<term>`, `refuse`), then `duel` (`called` is the enemy's champion; choices `champion:<id>`, `pass` or `refuse`), then `rite` (`BattleKingsRite`: choices `raise:<id>`, `pray`, `strike`, `pass`), `tactics` (`BattleTacticChoice`: the choice `commanders` takes every commander's pick, and `<unit>=<tactic>,…` names some or all) |
 | `battle_view()` | a `BattleView` (`BattlePresentation.snapshot`): what the crown knows of its battles, made new for each call from copied facts and delivered estimates, never battle truth. `decision` is the waiting decision as its window shows it, a `DecisionView` by kind (`BattlePresentation.decision` makes the same of `pending_decision()`); the war room reads a unit's tasks as a `TaskView` and prices one with `BattlePresentation.task_quote` |
 | `event_costs()` | what each choice of the pending event would take: choice id -> `EventSystem.Cost`; `{}` when none waits. A what-if: each choice is answered on a copy |
 | `order_cost(req: ActionRequest)` | what the order would take now, as an `EventSystem.Cost`; null when it would be refused. A what-if: it is run on a copy |
@@ -225,7 +225,7 @@ and a face-off's notice runs it on at the resume speed.
 
 `news_published(said)` (through `session.publish_news`, which takes a message, never a
 worded line, and lets `Msg.ok()` pass unsaid), `menu_requested`,
-`realm_card_requested` and `battle_view_requested(regiment)` are signals on the session.
+`realm_card_requested`, `own_page_requested` and `battle_view_requested(regiment)` are signals on the session.
 They are UI to UI and carry no kernel state.
 
 ## 4. Orders
@@ -355,7 +355,7 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 | Land and towns | `MapManors.province_of`, `MapManors.owner_of`, `MapManors.label_of`, `MapManors.crown`, `MapOwnership.owner_of`, `MapTerrain.is_water`, `MapTerrain.cell_center` |
 | Supply | `SupplyLines.line`, `SupplyLines.road_between_px`, `SupplyRoad.of`, `SupplyRoad.months`, `SupplyRoad.route_px`, `RoadLoss.of` |
 | Letters | `MissiveLog.find`, `Calendar.date_of_day` |
-| World ledger | `WorldFigures.value_of(repo, state, path)` |
+| World ledger | `WorldFigures.value_of(repo, state, path)`; a figure of the realm by its metric's name, `RealmFigures.now(repo, state, name)`: the army's quality is no key of `state.metrics` but the mean of the regiments' training (`ArmyTraining`) |
 | Laws | `LawSystem.def`, `CampLaws.received` |
 | War room | `WarDraft.of`, `WarDrafts.any`, `WarPlans.*`, `WarGround.side_at`, `WarGround.on_land`, `WarSheets.series`, `WarRoom.on_sheet`, `WarFront.*` |
 | Costs | `OrderCost.gold_of`, `OrderCosts.opinion_seats_of` |

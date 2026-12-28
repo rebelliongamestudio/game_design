@@ -74,11 +74,15 @@ func __write_side(repo: DataRepository, state: GameState, axis: String) -> void:
 	var side := axis.capitalize()
 	(get_node("%" + side + "Score") as Label).text = __score_words(repo, state, axis)
 	(get_node("%" + side + "Month") as Label).text = __month_words(repo, state, axis)
+	BookTerm.mark(get_node("%" + side), session, "axis:" + axis)
 	var things := Learnings.at_tier(repo, axis, TIER)
 	var hung := sheets(axis)
 	for at in mini(things.size(), hung.size()):
 		var now := __stand(repo, state, things[at])
 		hung[at].show_thing(repo, things[at], now, things[at].code == __held, __below(repo, state, things[at], now))
+		# a sheet that can be taken is taken by a press anywhere; its name leads on once it is in hand
+		var free := now == LearningSheet.Stand.OPEN and things[at].code != __held
+		BookTerm.mark(hung[at].name_label(), session, "" if free else "learning:" + things[at].code)
 
 
 func __stand(repo: DataRepository, state: GameState, rule: LearningRule) -> LearningSheet.Stand:
@@ -202,8 +206,12 @@ func __take(axis: String, at: int) -> void:
 
 
 func __seal() -> void:
-	var outcome: OrderOutcome = await session.ask(&"try_execute", [__order(__held)])
-	if not outcome.ok:
+	var order := __order(__held)
+	var outcome: OrderOutcome = await session.ask(&"try_execute", [order])
+	if outcome.ok:
+		var thing := session.kernel.data.learnings[order.params["learning"]]
+		session.publish_news(Msg.make("ui.learning.begun", LearningWords.cost(thing).merged({"thing": thing.named()})))
+	else:
 		session.publish_news(outcome.error)
 	_refresh()
 	sealed.emit(outcome)

@@ -71,6 +71,7 @@ func test_nothing_is_open_below_the_tier() -> void:
 	assert_eq(Learnings.choices(repo, s).map(func(r: LearningRule) -> String: return r.code), ["bombard", "masons_school", "printing_house"])
 	assert_eq(__refusal("couched_lance"), "order.refused.learning_tier", "each side by its own score")
 	s.metrics["treasury"] = repo.learnings["bombard"].gold - 1.0
+	s.metrics["lord_gold"] = 0.0
 	assert_eq(__refusal("bombard"), "order.refused.no_gold")
 
 
@@ -141,6 +142,35 @@ func test_the_day_brings_the_letter() -> void:
 	var letters := s.missives.filter(func(m: Missive) -> bool: return m.kind == "learned")
 	assert_eq(letters.size(), 1)
 	assert_eq(Words.text(repo, s, letters[0].title), "Mastered: The Knights' Oath")
+
+
+## The day a choice opens has its letter, once, even if the score falls and comes back.
+func test_the_day_a_choice_opens_brings_the_letter() -> void:
+	var engine := TickEngine.new(repo)
+	var told := func() -> Array[Missive]: return s.missives.filter(func(m: Missive) -> bool: return m.kind == MissiveLog.LEARNING_OPEN)
+	assert_true(engine.advance_day(s) != null)
+	assert_eq(told.call().size(), 0)
+	__reach("renaissance")
+	assert_true(engine.advance_day(s) != null)
+	assert_eq(told.call().size(), 1)
+	var letter: Missive = told.call()[0]
+	assert_eq(letter.day, s.absolute_day(), "on the day the king has before him")
+	assert_eq(Words.text(repo, s, letter.title), "A choice for the realm to learn: the Renaissance")
+	assert_string_contains(Words.fact_line(repo, s, letter.facts[0]), "The Bombard, The Masons' School and The Printing House")
+	DevelopmentSystem.move(repo, s, player, "renaissance", -100, Msg.make("test"))
+	assert_true(engine.advance_day(s) != null)
+	__reach("renaissance")
+	assert_true(engine.advance_day(s) != null)
+	assert_eq(told.call().size(), 1, "told once")
+	__reach("chivalry")
+	assert_true(engine.advance_day(s) != null)
+	assert_eq(told.call().size(), 2, "the other side has its own")
+
+
+func test_a_choice_made_at_once_brings_no_letter() -> void:
+	__reach("renaissance")
+	sys.execute(__ask("bombard"), s)
+	assert_eq(Learnings.newly_open(repo, s), [] as Array[LearningRule])
 
 
 ## To the player's realm the bombard comes by the choice alone; the others have it with the tier and choose nothing.

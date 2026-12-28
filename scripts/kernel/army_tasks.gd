@@ -152,6 +152,10 @@ static func preview(repo: DataRepository, state: GameState, realm: String, task:
 	if kind == "destroy" and target == "":
 		return Preview.refused(Msg.make("order.refused.task_destroy_no_kind"))
 	if kind == "siege":
+		if target != "" and ArmySieges.can_besiege(repo, state, realm, target):
+			var unknown := ArmySieges.unknown_refusal(repo, state, target)
+			if not Msg.is_ok(unknown):
+				return Preview.refused(unknown)
 		if towns.is_empty():
 			return Preview.refused(Msg.make("order.refused.task_siege_no_town"))
 		if target != "" and not target in towns:

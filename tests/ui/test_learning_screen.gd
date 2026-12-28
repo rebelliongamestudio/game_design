@@ -179,13 +179,41 @@ func test_the_choice_is_taken_in_hand_and_sealed() -> void:
 	assert_true(page.visible, "Escape lays the sheet back first")
 	assert_false(page.seal_button().visible)
 	await __click(r, page.sheets("renaissance")[1])
+	watch_signals(session)
 	await __click(r, page.seal_button())
 	await wait_process_frames(3)
+	assert_eq(Words.text(session.kernel.data, session.kernel.state, get_signal_parameters(session, "news_published")[0]),
+		"The realm begins to learn the Masons' School: 3,000 gold paid, mastered in 4 months.")
 	assert_eq(Learnings.chosen(session.kernel.state, "renaissance", 1).code, "masons_school")
 	assert_eq(__stands(page, "renaissance"), [LearningSheet.Stand.CLOSED, LearningSheet.Stand.AT_WORK, LearningSheet.Stand.CLOSED])
 	assert_false(page.seal_button().visible)
 	assert_string_contains(page.foot_text(), "The Masons' School is at work until")
 	assert_eq(r.bottom_bar().badge("LEARNING"), 0, "no choice waits any more")
+
+
+## The letters of a choice that opens and of a thing mastered: a line of news each, and the page by their button.
+func test_its_letters_are_news_and_open_it() -> void:
+	var r: GameRoot = await __court(__bound("renaissance"))
+	var repo := session.kernel.data
+	var ids: Array = session.fixture(func(s: GameState) -> Variant: return [
+		MissiveLog.add(repo, s, RealmLetters.learning_open(repo, s, repo.learnings["bombard"])),
+		MissiveLog.add(repo, s, RealmLetters.mastered(repo, s, repo.learnings["bombard"]))])
+	watch_signals(session)
+	r.reports.on_new_missives(ids)
+	assert_eq([0, 1].map(func(i: int) -> String:
+		return Words.text(repo, session.kernel.state, get_signal_parameters(session, "news_published", i)[0])),
+		["A choice for the realm to learn: the Renaissance", "Mastered: The Bombard"])
+	for id: int in ids:
+		r.tools.toggle_missives()
+		var board := r.missive_screen()
+		board.select(id)
+		await wait_process_frames(2)
+		assert_eq(board.show_on_map_button().text, "Open LEARNING")
+		await __click(r, board.show_on_map_button())
+		assert_false(board.visible)
+		assert_true(r.learning_screen().visible)
+		assert_false(session.clock.held, "a page holds no clock")
+		r.learning_screen().close()
 
 
 func test_without_the_gold_it_says_so_and_takes_no_seal() -> void:
@@ -207,6 +235,34 @@ func test_what_is_mastered_says_so() -> void:
 	var page := await __open(r)
 	assert_eq(__stands(page, "chivalry")[2], LearningSheet.Stand.MASTERED)
 	assert_string_contains(page.foot_text(), "Your realm has mastered the Knights' Oath.")
+
+
+## A press anywhere on a sheet that can be taken takes it. The name of one in hand, or of one that cannot be
+## taken, opens its entry in THE BOOKS, and so do the heads of the two sides.
+func test_a_name_opens_its_entry_and_never_stands_in_the_way_of_a_choice() -> void:
+	var r: GameRoot = await __court(__bound("renaissance"))
+	var page := await __open(r)
+	var sheet := page.sheets("renaissance")[1]
+	await __click(r, sheet.name_label())
+	assert_false(r.books_screen().visible)
+	assert_true(page.seal_button().visible, "a press on its name takes it too")
+	await __click(r, sheet.name_label())
+	assert_true(r.books_screen().visible)
+	assert_eq(r.books_screen().open_entry(), "masons_school")
+	assert_true(page.visible, "THE BOOKS lie over the page")
+	await __escape(r)
+	assert_false(r.books_screen().visible)
+	assert_true(page.seal_button().visible, "what the king had in hand is in it still")
+	await __click(r, page.sheets("chivalry")[0].name_label())
+	assert_eq(r.books_screen().open_entry(), "couched_lance", "a shut sheet's name leads there at once")
+	await __escape(r)
+	await __click(r, page.get_node("%Chivalry"))
+	assert_eq(r.books_screen().open_entry(), "chivalry")
+	await __escape(r)
+	await __escape(r)
+	assert_false(page.seal_button().visible, "laid back")
+	await __click(r, sheet.name_label())
+	assert_true(page.seal_button().visible, "its name is free to be pressed again")
 
 
 func test_the_page_keeps_its_scenes_look() -> void:

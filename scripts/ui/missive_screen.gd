@@ -14,6 +14,8 @@ signal show_requested(subject: MapTarget)
 signal result_requested(battle_id: int)
 ## The siege a camp's letter tells of was asked for.
 signal siege_requested(town: String)
+## A letter on what the realm learns asks for the page LEARNING.
+signal learning_requested
 ## A note's press on the WAR ROOM's easel (board-only mode): the room opens
 ## the letter on the full board; the easel's own board never reads it.
 signal note_chosen(id: int)
@@ -126,6 +128,14 @@ func __fit_orders() -> void:
 		maxf(free, %Letter.size.y * session.kernel.data.bal("ui_missive_orders_share")))
 	if not is_equal_approx(%OrdersScroll.custom_minimum_size.y, h):
 		%OrdersScroll.custom_minimum_size.y = h
+
+
+## Esc closes the board before it reaches the pause menu (Godot asks the last child first); the WAR ROOM
+## answers for the one on its easel.
+func _unhandled_input(event: InputEvent) -> void:
+	if not _board_only and is_visible_in_tree() and event.is_action_pressed("ui_cancel"):
+		visible = false
+		get_viewport().set_input_as_handled()
 
 
 ## The board alone, filling this control, for the WAR ROOM's easel: no
@@ -296,13 +306,16 @@ func _fill_desk() -> void:
 		__page = null
 		return
 	# A letter about the LEDGER's books (an audit) has no place on the map:
-	# its button opens the LEDGER instead; one about a faction, the faction's page.
+	# its button opens the LEDGER instead; one about a faction, the faction's page;
+	# one on what the realm learns, the page LEARNING.
 	var opens := "ui.missive.show_on_map"
 	match m.subject.kind:
 		MapTarget.Kind.LEDGER:
 			opens = "ui.missive.open_ledger"
 		MapTarget.Kind.FACTION:
 			opens = "ui.missive.open_faction"
+	if m.kind in MissiveLog.LEARNING_KINDS:
+		opens = "ui.missive.open_learning"
 	%ShowOnMap.text = Words.say(session.kernel.data, session.kernel.state, opens)
 	%LetterTitle.text = Words.text(session.kernel.data, session.kernel.state, m.title)
 	%LetterMeta.text = "%s · %s" % [Words.text(session.kernel.data, session.kernel.state, Calendar.date_of_day(m.day)), Words.say(session.kernel.data, session.kernel.state, "ui.missive.column." + m.column)]
@@ -414,4 +427,7 @@ func _show_on_map() -> void:
 	if m == null:
 		return
 	visible = false
-	show_requested.emit(m.subject)
+	if m.kind in MissiveLog.LEARNING_KINDS:
+		learning_requested.emit()
+	else:
+		show_requested.emit(m.subject)

@@ -30,8 +30,10 @@ func __door(retry: Callable) -> bool:
 	return true
 
 
-## Puts every tool but `keep` away, and the info screen.
-func __step_aside_for(keep: Node) -> void:
+## Puts every tool but `keep` (null for none) away, and the info screen. True when THE BOOKS lay over `keep`, opened
+## from a name on it (open_book): its tab then brings it back instead of shutting it.
+func __step_aside_for(keep: Control) -> bool:
+	var uncovered := keep != null and keep != host.books_screen() and keep.visible and host.books_screen().visible
 	if keep != host.missive_screen():
 		host.missive_screen().visible = false
 	shut_pages(keep)
@@ -40,6 +42,7 @@ func __step_aside_for(keep: Node) -> void:
 		host.ledger_screen().close()
 	if keep != host.war_room_screen():
 		host.war_room_screen().close()
+	return uncovered
 
 
 ## LEDGER: the realm's ontology,
@@ -135,9 +138,7 @@ func toggle_war_room() -> void:
 		map_view.deactivate()
 	# An aim armed on the map's own menu (piece, MARCH…) must not survive into
 	# the room: both menus would hold one.
-	var map_orders := screen.find_child("ArmyOrders", true, false) as ArmyOrderMenu
-	if map_orders != null:
-		map_orders.withdraw_aim()
+	screen.army_orders().withdraw_aim()
 	# The room is laid over the map and the left column at once and comes down
 	# over them like a hanging scroll.
 	host.war_room_screen().position = wide.position
@@ -215,7 +216,8 @@ func on_ledger_host() -> void:
 func toggle_missives() -> void:
 	if not __door(toggle_missives):
 		return
-	__step_aside_for(host.missive_screen())
+	if __step_aside_for(host.missive_screen()):
+		return   # only uncovered: the letter that was being read is still on the desk
 	if host.missive_screen().visible:
 		host.missive_screen().visible = false
 	else:
@@ -294,16 +296,43 @@ func toggle_learning() -> void:
 	__toggle_page(host.learning_screen())
 
 
+## The page of the player's own realm in the left column, whatever lay over the map.
+func show_own_page() -> void:
+	if not __door(show_own_page) or host.reign_screen() == null:
+		return
+	__step_aside_for(null)
+	host.reign_screen().detail_panel().show_realm(host.session.kernel.data.resolve_realm("player_realm"))
+
+
+## A letter's button: the page LEARNING, open whether it was or not.
+func open_learning() -> void:
+	if not host.learning_screen().visible:
+		toggle_learning()
+
+
 func toggle_books() -> void:
+	if host.books_screen().visible:   # what it was opened over (open_book) stays
+		host.books_screen().close()
+		return
 	__toggle_page(host.books_screen())
+
+
+## THE BOOKS at `entry`, for a name on a screen was clicked (Session.book_requested). They lie over
+## what is open, which stays as it is and is there again when they close.
+func open_book(entry: String) -> void:
+	if host.state == GameShell.State.MENU:
+		return
+	host.books_screen().show_entry(entry)
+	host.books_screen().open()
+	host.raise_books_over_windows()
 
 
 ## Opens or shuts `page` as MISSIVE is; the other tools step aside.
 func __toggle_page(page: MapPage) -> void:
 	if not __door(__toggle_page.bind(page)):
 		return
-	__step_aside_for(page)
-	if page.visible:
+	var uncovered := __step_aside_for(page)
+	if page.visible and not uncovered:
 		page.close()
 	else:
 		page.open()
@@ -378,9 +407,9 @@ func __open_ledger_on(flow: String) -> void:
 
 ## A screen switch shuts the room (the old column is gone: nothing to unroll
 ## over the new screen); its drafts are kept and the news says so (an event's
-## switch never asks). A scroll still running over the old screen goes with it.
-func war_room_on_switch(_s: GameShell.State) -> void:
-	if host.war_room_screen().visible and host.session.kernel.state != null and WarDrafts.any(host.session.kernel.state):
+## switch never asks), unless the reign goes too. A scroll still running over the old screen goes with it.
+func war_room_on_switch(new_state: GameShell.State) -> void:
+	if new_state != GameShell.State.MENU and host.war_room_screen().visible and host.session.kernel.state != null and WarDrafts.any(host.session.kernel.state):
 		host.session.publish_news(Msg.make("ui.shell.drafts_kept"))
 	host.war_room_screen().close(false)
 	for n: Node in host.get_children():

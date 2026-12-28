@@ -74,6 +74,9 @@ func pick_at(pos: Vector2) -> MapTarget:
 	var battle := hud.battles().battle_at(pos)
 	if battle >= 0:
 		return MapTarget.battle(battle)
+	var besieged := hud.sieges().town_at(pos)
+	if besieged != "":
+		return MapTarget.burg(besieged)
 	var armies: Array = hud.armies().markers() if mode.symbols else []
 	# A far symbol is clicked where it is drawn, over the king's far figure, a town's centre or the sky.
 	for i: int in range(armies.size() - 1, -1, -1):  # later ink is painted on top

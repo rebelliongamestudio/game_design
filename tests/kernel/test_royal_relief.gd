@@ -40,6 +40,7 @@ func test_it_comes_once_a_year() -> void:
 
 func test_a_treasury_that_does_not_hold_it_refuses() -> void:
 	s.metrics["treasury"] = gold - 1.0
+	s.metrics["lord_gold"] = 0.0
 	assert_eq(__refusal(), "order.refused.no_gold")
 
 
@@ -55,7 +56,7 @@ func test_the_realms_page_says_its_terms() -> void:
 		assert_string_contains(text, part)
 	sys.execute(first.request, s)
 	var again: OrderOffer = offer.call()
-	assert_string_contains(Words.text(data, s, again.error), Words.text(data, s, Calendar.month(s.tick + 12)))
+	assert_string_contains(Words.text(data, s, again.error), Words.text(data, s, Calendar.date(s.tick + 12, 1)))
 
 
 ## The Chaplain proposes it while the treasury stays over the Steward's line, and not beyond.

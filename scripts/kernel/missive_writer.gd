@@ -6,6 +6,8 @@ extends RefCounted
 
 ## The day's event of a town's militia gone home (TownMilitia.stand_down).
 const MILITIA_HOME := "militia_stood_down"
+## The event of a town of the crown's fallen (SiegeSystem.capture).
+const FALLEN := "siege_fallen"
 
 
 ## A letter of supply news (ArmyLetters says which events go into one): a fact per event, or one for
@@ -312,8 +314,16 @@ static func battle_report(repo: DataRepository, state: GameState, events: Array)
 		head = declined_at
 	var pack := MapCoords.metres_to_pack(repo, Vector2i(int(head.get("place_x_m", 0)), int(head.get("place_y_m", 0))))
 	var subject := MapTarget.regiment(first_mine).placed(pack) if first_mine != "" else MapTarget.point(pack)
-	return Missive.new("battle", "credible", state.absolute_day(), subject,
-		MissiveLog.letter_words("battle_title", {"place": battle_place(repo, state, head)}), facts)
+	var title := MissiveLog.letter_words("battle_title", {"place": battle_place(repo, state, head)})
+	var fallen := events.filter(func(e: Dictionary) -> bool: return e["kind"] == FALLEN)
+	if not fallen.is_empty():
+		title = Msg.make("letter.title.town_lost", {"town": String(fallen[0]["town"])})
+	return Missive.new("battle", "credible", state.absolute_day(), subject, title, facts)
+
+
+## Whether `letter` tells that a town of the crown's has fallen.
+static func tells_a_town_lost(letter: Missive) -> bool:
+	return Msg.key_of(letter.title) == "letter.title.town_lost"
 
 
 ## `events` with what the king staked before the lines met, and what came of it, told first, the duel before

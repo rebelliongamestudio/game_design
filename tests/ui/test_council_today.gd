@@ -106,6 +106,33 @@ func test_grain_is_not_offered_without_what_it_does_to_the_bonds_gold() -> void:
 	assert_eq(_figure(_said("steward", "concern_treasury_bond"), "value"), steward - price, "and it was so")
 
 
+## How far from the line the stores are, with the purchase in them, is said before the king pays.
+func test_a_purchase_is_called_dear_and_says_what_the_stores_still_want() -> void:
+	_tenth_month(GOLD, GRAIN)
+	var steward := _said("steward", "concern_grain_bond") as Dictionary
+	var pitch := _said("chancellor", "pitch_buy_grain_bond") as Dictionary
+	assert_string_contains(Words.text(session.kernel.data, session.kernel.state, pitch), "the dear way")
+	var tradeoff: Dictionary = pitch["params"]["tradeoff"]
+	var stores: Dictionary = tradeoff["params"]["what"]
+	assert_eq(stores["key"], "order.tradeoff.stores_short_bond")
+	assert_eq(_figure(stores, "stores_line"), _figure(steward, "line"), "the line the Steward weighs them by")
+	assert_eq(_figure(stores, "short"), _figure(steward, "line") - _figure(steward, "value") - _figure(tradeoff, "goods"))
+
+
+## In the lean first month the line is another, and the granary is offered for what the order gives.
+func test_the_first_advice_says_what_it_brings() -> void:
+	session.run(&"start_campaign", [42])
+	session.run(&"next_tick")
+	var generator := SuggestionGenerator.new(session.kernel.data, ActionSystem.new(session.kernel.data))
+	var concern := {"metric": "grain", "seat": "steward", "told": "grain", "value": 3497.0, "line": 12000.0}
+	var said := {}
+	for sug: Dictionary in generator._candidates_for(concern, session.kernel.state):
+		said[sug["pitch_key"]] = Words.text(session.kernel.data, session.kernel.state, sug["tradeoff"])
+	var goods := int(session.kernel.data.bal("granary_civil_gain"))
+	assert_string_contains(said["build_granary"], "%d civil goods, once" % goods)
+	assert_string_contains(said["buy_grain"], "short of the 12,000 we need")
+
+
 ## Gold enough for the bond, but not for the bond and the grain.
 func test_a_purchase_that_would_break_the_bond_says_so() -> void:
 	_tenth_month(13800.0, GRAIN)

@@ -1,8 +1,8 @@
 class_name ShellReports
 extends RefCounted
-## The letters waiting to open: a spy's report and the end of a battle the king
-## attended stop the clock and open, one at a time in id order, the first in the
-## shell's report dialog, the second as the battle's result; every other letter
+## The letters waiting to open: those that open themselves (MissiveBoard.opens_itself) and the end of a battle
+## the king attended stop the clock and open, one at a time in id order, the first in the
+## shell's report dialog, the last as the battle's result; every other letter
 ## flies an envelope to the MISSIVE tab. GameShell
 ## makes one (`reports`) and reaches its dialog, tab and news bar through `host`.
 
@@ -44,7 +44,7 @@ func __tab_rect() -> Rect2:
 	return host.bottom_bar().button("MISSIVE").get_global_rect()
 
 
-## New letters from a day's step: a spy's report or an attended battle's end stops
+## New letters from a day's step: one that opens itself (MissiveBoard) or an attended battle's end stops
 ## the clock and opens (one at a time, in id order); a receipt or a
 ## monthly report flies a small envelope from the news bar and interrupts
 ## nothing. Nothing here ever restarts the clock.
@@ -53,7 +53,11 @@ func on_new_missives(ids: Array) -> void:
 		var m := MissiveLog.find(host.session.kernel.state, id)
 		if m == null:
 			continue
-		if m.kind == "spy" or __attended_end(m) >= 0:
+		if m.kind == SiegeLetters.KIND and SiegeLetters.opens_itself(m):
+			host.session.publish_news(m.facts[0].told())
+		elif RealmLetters.tells_the_wars_end(m):
+			host.session.publish_news(m.title)
+		if MissiveBoard.opens_itself(m) or __attended_end(m) >= 0:
 			host.session.clock.set_speed(0)
 			host.session.clock.forget_banked()  # no day runs in a burst behind the report
 			pending.append(id)
@@ -61,7 +65,7 @@ func on_new_missives(ids: Array) -> void:
 			if m.kind == "monthly":
 				# its title carries the month's parts (letter.title.monthly)
 				host.session.publish_news(Msg.make("ui.shell.report_in", (m.title as Dictionary)["params"]))
-			elif m.kind == MissiveLog.BORDER:
+			elif m.kind in MissiveLog.NEWS_KINDS:
 				host.session.publish_news(m.title)
 			var from: Rect2 = host.news_ticker().get_global_rect() if host.news_ticker() != null \
 				else Rect2(host.get_viewport_rect().size * 0.5, Vector2.ZERO)

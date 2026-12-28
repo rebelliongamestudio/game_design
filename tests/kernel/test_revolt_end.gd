@@ -220,6 +220,17 @@ func test_a_letter_tells_of_the_end() -> void:
 		assert_eq(s.missives.size(), before + 1, verdict)
 		var letter: Missive = s.missives[-1]
 		assert_eq([letter.title["key"], letter.facts[0].text["key"]], ["letter.title.revolt_over", "letter.text.revolt_" + verdict])
+		assert_true(MissiveBoard.opens_itself(letter))
+
+
+## Months later his party may be dealt with again, but not from the letter that tells how the war ended.
+func test_the_letter_of_the_end_offers_no_bargain() -> void:
+	Revolts.end(repo, s, Revolt.WON, Msg.make("revolt.reason.no_army"))
+	var letter: Missive = s.missives[-1]
+	s.factions[PARTY].stage = "conspiracy"
+	s.factions[PARTY].heard[repo.factions[PARTY].bargain_after] = 1
+	assert_gt(FactionOrders.offers(repo, s, PARTY).size(), 0, "the faction's own page does")
+	assert_eq(MissiveBoard.orders_of(repo, s, letter).size(), 0)
 
 
 ## The town of a province that is the crown's again is no conquest any longer, though his men still stand in it.
@@ -231,7 +242,8 @@ func test_the_crowns_occupation_ends_with_the_war() -> void:
 	HostSieges.settle_day(repo, s, [])
 	assert_true(s.occupations.has(town))
 	Revolts.end(repo, s, Revolt.WON, "a test")
-	HostSieges.settle_day(repo, s, [])
+	var ended := HostSieges.settle_day(repo, s, []).filter(func(e: Dictionary) -> bool: return e.get("kind", "") == "siege_ours_liberated")
+	assert_eq(ended.map(func(e: Dictionary) -> String: return e["why"]), [SiegeSystem.LAND_IS_OURS])
 	assert_false(s.occupations.has(town))
 	assert_eq(MapOwnership.town_holder(repo, s, town), ours)
 

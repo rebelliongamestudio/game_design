@@ -217,6 +217,9 @@ func council_handle() -> Button:
 func detail_panel() -> MapDetailPanel:
 	return _detail
 
+func army_orders() -> ArmyOrderMenu:
+	return %ArmyOrders
+
 
 func dashboard() -> RealmDashboard:
 	return _dashboard
@@ -336,6 +339,7 @@ func _on_suggestion(sug: Dictionary, btn: Button) -> void:
 		if session.kernel.current_report != null:   # one that no longer holds leaves the column
 			_render_suggestions(session.kernel.current_report)
 		return
+	session.note_advice_taken(sug["request"])
 	var line: String = TemplateVoicer.line_for(session.kernel.data,
 		"outcome_" + String(sug["request"].action_code), [], session.kernel.state.tick)
 	_log("herald", line + _promise_kept_suffix(outcome))

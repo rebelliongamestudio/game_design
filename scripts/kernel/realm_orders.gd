@@ -11,14 +11,16 @@ const WORKS := "BUILD_ECONOMIC"
 const WHISPERS := "SPY_MISSION"
 
 
-## The drill of all the crown's regiments: its label with the price, what it does in words.
-static func drill(repo: DataRepository) -> OrderOffer:
-	return OrderOffer.make(DRILL, {}, Msg.make("order.army.drill.label", {"gold": gold_of(repo, DRILL),
+## The drill of every regiment under the king's orders (ArmyTraining): its label with today's price, what it does in words.
+static func drill(repo: DataRepository, state: GameState) -> OrderOffer:
+	return OrderOffer.make(DRILL, {}, Msg.make("order.army.drill.label", {
+		"gold": Msg.grouped(ArmyTraining.price(repo, state) + int(OrderCost.gold_of(repo, DRILL))),
 		"goods": int(OrderCost.metric_cost_of(repo, DRILL, "strategic"))}))
 
 
 static func drill_hint(repo: DataRepository) -> Dictionary:
-	return Msg.make("order.army.drill.hint", {"quality": int(repo.bal("levy_army_gain")), "unrest": int(repo.bal("levy_unrest"))})
+	return Msg.make("order.army.drill.hint", {"training": int(repo.bal("drill_training")),
+		"most": int(repo.bal("drill_training_most")), "unrest": int(repo.bal("drill_unrest"))})
 
 
 ## The public works as the card of `province` offers them: a granary for the whole realm, and the
@@ -48,6 +50,6 @@ static func whispers_hint(repo: DataRepository) -> Dictionary:
 	return Msg.make("ui.dossier.whispers", {"gold": gold_of(repo, WHISPERS), "legitimacy": int(repo.bal("spy_legitimacy_gain"))})
 
 
-## All the gold an order takes: its own price and the fee of its row in order_costs.csv.
+## All the gold an order of a fixed price takes: its own price and the fee of its row in order_costs.csv.
 static func gold_of(repo: DataRepository, code: String) -> int:
 	return int(repo.actions[code].gold_cost(repo) + OrderCost.gold_of(repo, code))

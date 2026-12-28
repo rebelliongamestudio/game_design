@@ -70,7 +70,7 @@ func show_view(view: BattleView, only := -1) -> void:
 	var previous: int = -1 if opened else %Report.selected
 	%Report.clear()
 	for result in _reports:
-		%Report.add_item(Words.say(session.kernel.data, session.kernel.state, "ui.report.item", {"place": result.told.place, "day": _number(result.told.end_day)}))
+		%Report.add_item(Words.say(session.kernel.data, session.kernel.state, "ui.report.item", {"place": result.told.place, "date": __date(result.told.end_day)}))
 	%Report.visible = _reports.size() > 1
 	for part: Control in [%Verdict, %When, %Losses, %Account]:
 		part.visible = not _reports.is_empty()
@@ -107,10 +107,10 @@ func _selected(index: int) -> void:
 	lines.append(__line("ui.report.section.participants"))
 	for unit in _report.participants:
 		lines.append(__line("ui.report.participant", {"who": unit.label if unit.holds("label") else __line("ui.report.the_regiment"),
-			"commander": unit.commander if unit.holds("commander") else __line("ui.report.field_officers"), "day": _number(unit.day)}))
+			"commander": unit.commander if unit.holds("commander") else __line("ui.report.field_officers"), "date": __date(unit.day)}))
 		if unit.tactic != "": lines[-1] += " " + __line("ui.report.tactic", {"how": Msg.make("battle.tactic.name." + unit.tactic)})
 	for arrival in _report.reinforcements:
-		lines.append(__line("ui.report.reinforcement", {"who": _unit(arrival.unit), "day": _number(arrival.day), "why": arrival.reason}))
+		lines.append(__line("ui.report.reinforcement", {"who": _unit(arrival.unit), "date": __date(arrival.day), "why": arrival.reason}))
 	lines.append(__line("ui.report.section.command"))
 	for order in _report.orders:
 		lines.append(__line("ui.report.order", {"order": _order_name(order.request.kind),
@@ -130,7 +130,8 @@ func _selected(index: int) -> void:
 	lines.append(__line("ui.report.section.outcome"))
 	var outcome := _report.outcome
 	lines.append(_said(outcome.reason) if outcome.holds("reason") else outcome.why if outcome.why != "" else __line("ui.report.no_result"))
-	if outcome.holds("winner_label"): lines.append(__line("ui.report.victorious", {"who": outcome.winner_label}))
+	if __stormed(): lines.append(__line(__verdict(), {"name": outcome.town_label}))
+	elif outcome.holds("winner_label"): lines.append(__line("ui.report.victorious", {"who": outcome.winner_label}))
 	if outcome.town_label != "": lines.append(__line("ui.report.town", {"name": outcome.town_label}))
 	for change in _report.family_changes: lines.append(__line("ui.report.family_change", {"name": __line("ui.report.family_standing"), "delta": _number(change.delta), "why": change.reason}))
 	lines.append(__line("ui.report.section.settlements"))
@@ -170,6 +171,7 @@ func __foe_tactics() -> PackedStringArray:
 func __fill_result() -> void:
 	%Title.text = __line("ui.report.storm_of" if __stormed() else "ui.report.battle_at", {"place": _report.place})
 	%Verdict.text = __line(__verdict(), {"name": _report.outcome.town_label})
+	BookTerm.mark(%Fled, session, "window:fled")
 	%When.text = __line("ui.report.when", {"days": _report.duration_days, "from": Calendar.date_of_day(_report.start_day),
 		"to": Calendar.date_of_day(_report.end_day)})
 	%When.visible = true
@@ -190,14 +192,15 @@ func __figure(value: Variant) -> String:
 	return _number(value)
 
 
-## The line that says whose the field is.
+## The line that says whose the field is. A storm of ours has two ends: the town won, or the storm
+## thrown back, whoever drew off and whether or not a blow was struck.
 func __verdict() -> String:
 	var winner := _report.outcome.winner
-	if winner == "" or _report.participants.is_empty():
-		return "ui.report.field.none"
-	var own := _report.participants[0].side == winner
+	var own := not _report.participants.is_empty() and _report.participants[0].side == winner
 	if __stormed():
 		return "ui.report.storm.won" if own else "ui.report.storm.thrown_back"
+	if winner == "" or _report.participants.is_empty():
+		return "ui.report.field.none"
 	return "ui.report.field.own" if own else "ui.report.field.foe"
 
 
@@ -212,6 +215,11 @@ func _unit(code: String) -> String:
 			return Words.text(session.kernel.data, session.kernel.state, unit.label) if unit.holds("label") \
 				else __line("ui.report.the_regiment")
 	return __line("ui.report.reported_regiment")
+
+## The date of an absolute day; an older report may hold none.
+func __date(day: int) -> Dictionary:
+	return Calendar.date_of_day(day) if day > 0 else Msg.make("ui.report.not_reported")
+
 
 func _number(value: Variant) -> String:
 	if value is KingReport.Bounds:

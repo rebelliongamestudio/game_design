@@ -130,6 +130,7 @@ func test_the_council_judges_the_law_and_the_bargain() -> void:
 
 func test_a_concession_the_chancery_cannot_send_is_refused() -> void:
 	s.metrics["treasury"] = 3.0
+	s.metrics["lord_gold"] = 0.0
 	assert_eq(__why(__negotiate("all")), "order.refused.law_no_gold")
 	s.metrics["treasury"] = 20000.0
 	s.law_cooldown["tax_rate"] = 19
@@ -194,6 +195,7 @@ func test_a_hidden_member_is_refused_like_a_stranger() -> void:
 
 func test_a_price_the_treasury_cannot_pay_is_refused() -> void:
 	s.metrics["treasury"] = float(FactionOrders.price_of(data, s, PARTY, EDGAR) + 29)
+	s.metrics["lord_gold"] = 0.0
 	assert_eq(__why(__split(EDGAR)), "order.refused.no_gold")
 	s.metrics["treasury"] += 1.0
 	assert_eq(__why(__split(EDGAR)), "")

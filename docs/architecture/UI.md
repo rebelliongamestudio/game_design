@@ -30,12 +30,14 @@ The game's UI is layer 4, the flow (`scripts/app/`), and layer 3, the game UI (`
 
 **The overlays** live above whichever screen shows. Most are made once at launch, one per frame (`GameShell.overlay_steps`), and kept across screen swaps:
 
-- the LEDGER, the WAR ROOM, the MISSIVE board, and the pages of LAWS, LEARNING and THE BOOKS (what they say: `docs/design/REFERENCE_BOOK.md`), each laid over the map panel. A page that a bookmark opens over the map and that holds no clock is a `MapPage` (`LawsScreen`, `LearningScreen`, `BooksScreen`): opening, shutting, Esc and reading the state again are there. The LEDGER covers the screen's left column too, so its cards stand in a column of its own (`LedgerScreen.card`);
+- the LEDGER, the WAR ROOM, the MISSIVE board, and the pages of LAWS, LEARNING and THE BOOKS (what they say: `docs/design/REFERENCE_BOOK.md`), each laid over the map panel. A name on any screen asks for its entry by `Session.book_requested`, marked by `BookTerm`, and `ShellTools.open_book` lays THE BOOKS over what is open. A page that a bookmark opens over the map and that holds no clock is a `MapPage` (`LawsScreen`, `LearningScreen`, `BooksScreen`): opening, shutting, Esc and reading the state again are there. The LEDGER covers the screen's left column too, so its cards stand in a column of its own (`LedgerScreen.card`);
 - the report popup and the info screen (`InfoScreen`: the tables of FAMILIES and RELIGION, and the CHRONICLE, a `ChronicleStory` for each story that has opened);
 - the bottom bar and the news ticker;
 - the pause menu, and the Graphics page (`GraphicsPage`) that it and the title open.
 
-Each is placed with its rule for a screen switch (`place_overlay`), and `_overlays_in_order` is their stacking.
+Each is placed with its rule for a screen switch (`place_overlay`, or `set_switch_rule` for one made on first use), and `_overlays_in_order` is their stacking.
+
+**A window closes with its reign.** Every overlay's switch rule shuts it on the title (`State.MENU`), and what it holds of the clock goes with it, however it is hidden. When another reign takes the place of the one that is played (`GameShell.put_reign_away`: a new one, a load), the shell settles every overlay by that rule and then lays the new reign's screen, which brings back the bar, the news and the slips, and opens the question that waits in the new reign. So a new window needs its place in `_overlays_in_order` and its rule, and no word where a reign begins. What a part of the shell remembers of a reign besides, it forgets in the same call.
 
 **The map panel** is `MapScreen`'s: it puts a `Map3DView` in the screen's map panel, feeds it from the session, and connects the panels that open on its signals:
 
@@ -44,6 +46,8 @@ Each is placed with its rule for a screen switch (`place_overlay`), and `_overla
 - the regiments' order menu (`ArmyOrderMenu`).
 
 The king's order menu (`KingOrderMenu`, with the spies' `SpyOrderMenu`) follows the same view; `ShellDay` adds it to the screen. The LEDGER has its own order menu (`LedgerOrderMenu`).
+
+**Escape** goes to whatever stands nearest the player. A window that can be shut answers it as its Close does, in its own `_unhandled_input`, which runs before the flow's. With no window over the map (`GameShell.is_under_window`) the flow asks the reign screen to give up one thing (`ReignScreen.step_back`: an aimed order, an open stack, the regiments chosen), and only when there is none does it open the pause menu. An order menu is a `PopupMenu`, a window with keys of its own: shut, it hears none, so it answers through `step_back`.
 
 ## What can wait
 
@@ -71,8 +75,8 @@ The frame a day ends in also delivers `month_closed` and `revision` to every scr
 | The clock's speed, holds and banked days | `PlayClock`, one per session (`Session.clock`) |
 | What is left of each frame, and what the scripts took of it (`scripts_ms`: the FPS counter says it in DEV MODE) | `FrameShare`, one per game (below) |
 | Whether time may run | `ShellDay.time_may_run` |
-| When the main story's event opens by itself, and the clock's hold (`story_event`) while it waits | `ShellDay.bring_story`, asked each frame by the flow; what it waits for is `GameShell.is_covered` (any overlay that does not lie beside the map), so a new overlay is waited for without a word here |
-| The map view switches (height, manors, armies) | `GameShell` (`set_height_view`, `set_manor_view`, `set_army_view`), which passes them to the reign screen; `show_manor` lights the manors and opens one's card, asked for by an event's answer (`ConversationScene.manor_requested`) |
+| When the main story's event opens by itself, and the clock's hold (`story_event`) while it waits | `ShellDay.bring_story`, asked each frame by the flow; what it waits for is `GameShell.is_covered` (any overlay that does not lie beside the map), so a new overlay is waited for without a word here, and the card an answer opened on the map (`look_at_the_land`) |
+| The map view switches (height, manors, armies) | `GameShell` (`set_height_view`, `set_manor_view`, `set_army_view`), which passes them to the reign screen; `show_manor` lights the manors, opens one's card and has the story wait until it is closed, asked for by an event's answer (`ConversationScene.manor_requested`) |
 | The saved settings (language, music, the effects' loudness, quality, frame cap, day and night, DEV MODE) | `GameSettings`; the flow applies each change as GameSettings reports it. DEV MODE changes no state, so the flow has the open views read theirs again (`Session.redraw`). Its orders are sent by `DevTools`, the panel beside the pause menu |
 | The map's selection, aim and display state | the 3D map's owners (`MAP3D.md`, "Who owns what") |
 | Game facts | the kernel; the UI only reads them |
@@ -81,6 +85,7 @@ The frame a day ends in also delivers `month_closed` and `revision` to every scr
 
 - **A panel that opens on a map click or a bottom-bar tab:** its scene in `scenes/panels/` and its script in `scripts/ui/` (or `scripts/ui/map/` for the map's cards and order menus). The screen or the shell connects it to the signal that opens it.
 - **A tool over the map:** made as an overlay (`overlay_steps`, `place_overlay`), opened through `ShellTools`.
+- **Any window over the screens:** an overlay in `_overlays_in_order` whose switch rule shuts it on the title ("The overlays").
 - **A new kind of reign screen:** extend `ReignScreen`, and implement what it declares.
 - **Words a node writes itself:** a `reword()` and the `_notification` that calls it (`I18N.md`, "Changing the language").
 - **After a change to a screen:** `tools/random_screens.gd` walks the screens by random presses (with `--map 1` the 3D map too) and finds what no test asks for; its header says how to run it and how to read it. `tools/screens/screen_sizes.gd` opens every screen at the window sizes players have, in one language, and measures what is cut off, covered, off the window or past the end of its list.

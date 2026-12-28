@@ -77,6 +77,10 @@ func test_a_card_without_a_picture_is_never_due() -> void:
 	for row in data.chapter_cards:
 		row.picture = ""
 	assert_eq(__due(), "")
+	FactionSystem.found(data, s, "half_brother", "deposition", 70, [])
+	assert_eq(__due(), "lost", "but for the one that ends the reign")
+	assert_false(ChapterCards.mark_seen(data, s, "lost"), "from which nobody goes on")
+	assert_eq(__due(), "lost")
 
 
 func test_a_card_the_table_lacks_is_not_marked() -> void:

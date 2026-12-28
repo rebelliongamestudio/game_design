@@ -1,4 +1,5 @@
-"""The spearman's body maps from the bakes of `man.py`: `body_{base,mr,normal}.png`, 4096.
+"""The spearman's body maps from the bakes of `man.py`: `body_{base,mr,normal}.png` and the realm's mask
+`body_tint.png`, 4096.
 
 What no ray reached takes its nearest baked texel, but for the mail: there a miss is the gap between two rings,
 and it stays dark and dull, so that the rings read as rings. Then each material gets its own surface, by group
@@ -13,6 +14,11 @@ and, where a group mixes steel with cloth or leather, by colour:
 
 Tripo marks cloth, leather and skin about a tenth metal and the mail a third, which shines like oil: every texel
 gets the metal of its material. Roughness keeps only the map's fine variation about the material's value: Tripo's broad variation is tiles.
+
+`body_tint.png` (white where the realm's colour goes) is the dyed wool: the red cloth of the coat, its sleeves
+and the collar. The map's realm tint (`scenes/map3d/materials/unit_realm_tint.gdshader`) repaints there, in the
+cloth's own light and shade about the mean luminance this script prints. Hose, leather, mail and steel keep
+their colours in every realm.
 
 Run: python3 tools/units3d/spearman/man_maps.py <folder of the bakes>
 """
@@ -35,6 +41,8 @@ DARK_SKIN = 70                            # of 255: no skin of a hand is darker
 BARE_STEEL, STEEL_PULL = (150, 150, 146), .55    # blue, green, red; how far a piece's mean colour goes towards it
 IRON, IRON_SPREAD = 118, 34               # the rings' grey of 255 and the spread of their own light and dark
 GAP = (16, 15, 15)                        # between the rings
+TINTED = ("coat", "arm_r", "arm_l", "collar")    # the groups that wear the realm's dyed wool
+DYE_HUE, DYE_SAT = (165, 12), 0.35        # the dye as painted: OpenCV hue from..to through red; least saturation
 
 
 def groups():
@@ -60,6 +68,13 @@ def soft(img, mask, sigma):
     if img.ndim == 3:
         return cv2.GaussianBlur(img * m[..., None], (0, 0), sigma) / w[..., None]
     return cv2.GaussianBlur(img * m, (0, 0), sigma) / w
+
+
+def luminance(bgr):
+    """Mean linear luminance of sRGB texels (blue, green, red, 0..255): the tint material's `tunic_luminance`."""
+    c = bgr.astype(np.float64) / 255
+    lin = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    return float((lin @ np.array((0.0722, 0.7152, 0.2126))).mean())
 
 
 class Grain:
@@ -111,6 +126,8 @@ def main(folder: Path):
         else:
             kind[m] = np.where(grey[m], of[0], np.where(brown[m], "leather", "cloth"))
     is_ = {k: kind == k for k in KINDS}
+    dyed = ((hsv[..., 0] >= DYE_HUE[0]) | (hsv[..., 0] <= DYE_HUE[1])) & (hsv[..., 1] / 255 >= DYE_SAT)
+    tint = np.isin(owner, [names.index(g) for g in TINTED]) & is_["cloth"] & dyed
     grain = Grain(owner.shape)
     said = []
 
@@ -170,6 +187,8 @@ def main(folder: Path):
     cv2.imwrite(str(folder / "body_base.png"), base.clip(0, 255).astype(np.uint8))
     cv2.imwrite(str(folder / "body_normal.png"), ((normal * .5 + .5) * 255).round().clip(0, 255).astype(np.uint8))
     cv2.imwrite(str(folder / "body_mr.png"), (mr * 255).round().astype(np.uint8))
+    cv2.imwrite(str(folder / "body_tint.png"), (cv2.GaussianBlur(tint.astype(np.float32), (0, 0), 1.0) * 255).round().astype(np.uint8))
+    said.append(f"realm tint: {(tint & valid).mean():.1%} of the map, tunic_luminance {luminance(base[tint & valid]):.3f}")
     print(f"baked {valid.mean():.1%} of the map")
     print("\n".join(said))
 

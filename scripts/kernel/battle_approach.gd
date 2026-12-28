@@ -4,7 +4,8 @@ extends RefCounted
 ## over open ground, they draw up as soon as they see each other (`battle_sight_km`): both halt, and
 ## the stand-off's lines are laid between them. All others meet at `battle_contact_km`: a garrison,
 ## which waits at its town; whoever is on his way out or home, and whoever rides after him; two who
-## both stand where they are; and foes with closed ground between them.
+## both stand where they are; and foes with closed ground between them. One who has lost the will to fight
+## seeks no battle at any distance (begins).
 
 
 ## How far apart two foes may draw up, whole metres. With no stand-off there is nothing to draw up for.
@@ -86,6 +87,23 @@ static func draws_up(state: GameState, code: String) -> bool:
 	return battle == null or battle.town == ""
 
 
+## Whether two foes near enough to fight, neither in a battle yet, begin one. One too worn to stand in a
+## battle (BattleBreak.worn) seeks none: he is fought only by a foe who goes for him, and the two stand or
+## pass by each other until then.
+static func begins(repo: DataRepository, state: GameState, own: String, foe: String) -> bool:
+	return __goes_for(repo, state, own, foe) or __goes_for(repo, state, foe, own) \
+		or not (BattleBreak.worn(repo, state, own) or BattleBreak.worn(repo, state, foe))
+
+
+## Whether `code` goes for `other`: on the king's order to attack him, however worn; else on any march
+## that brings it to him, or halted before him on one.
+static func __goes_for(repo: DataRepository, state: GameState, code: String, other: String) -> bool:
+	if ArmyAttack.foe_of(state, code) == other:
+		return true
+	return not BattleBreak.worn(repo, state, code) \
+		and (way_of(state, code) != Vector2.ZERO or Units.record(state, code).march.halted_by == other)
+
+
 ## The field battle in sight of `own` or `foe` that they join instead of opening one beside it: the
 ## earliest with a unit of either side's line that near; null for none.
 static func battle_in_sight(repo: DataRepository, state: GameState, own: String, foe: String) -> Battle:
@@ -107,13 +125,17 @@ static func battle_in_sight(repo: DataRepository, state: GameState, own: String,
 static func share_before_foes(repo: DataRepository, state: GameState, own: MarchDay, foes: Array[MarchDay]) -> float:
 	if foes.is_empty() or Battle.of(state, own.code) != null or not Units.can_fight(repo, state, own.code):
 		return 1.0
+	var comers := foes
+	if BattleBreak.worn(repo, state, own.code):   # it runs into those alone who go for it (begins)
+		comers = foes.filter(func(foe: MarchDay) -> bool:
+			return foe.moves() or ArmyAttack.foe_of(state, own.code) == foe.code)
 	var steps := int(repo.bal("battle_substeps"))
 	var contact := contact_m(repo)
 	for step: int in range(1, steps):
 		var share := float(step) / steps
 		var before := float(step - 1) / steps
 		var at := own.at(share)
-		for foe: MarchDay in foes:
+		for foe: MarchDay in comers:
 			var there := foe.at(share)
 			if MapCoords.within_m(Vector2i(at.round()), Vector2i(there.round()), contact) \
 					or __faces_from(repo, state, own.code, foe.code, Vector2i(at.round()), at - own.at(before),

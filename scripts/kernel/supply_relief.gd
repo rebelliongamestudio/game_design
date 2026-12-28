@@ -361,7 +361,7 @@ static func refusal(repo: DataRepository, state: GameState, req: ActionRequest) 
 			return why
 	var gold := gold_of(repo, state, regiments)
 	if Purses.available_gold(state) < gold:
-		return Msg.make("order.refused.no_gold", {"action": repo.action_named(ORDER), "gold": gold})
+		return Purses.too_dear(state, gold, Msg.make("order.refused.no_gold", {"action": repo.action_named(ORDER), "gold": gold}))
 	return Msg.ok()
 
 

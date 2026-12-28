@@ -27,6 +27,8 @@ signal audience_requested(id: String)
 ## The answer just given sends the player to a manor on the map (an event's
 ## `show_manor` op): emitted right after `finished`.
 signal manor_requested(cell: int)
+## The answer just given sends the player to one, once he has read what came of it.
+signal manor_promised
 
 var _beats: Array[ConversationBeats.Beat] = []
 var _index := -1
@@ -1167,7 +1169,7 @@ func _advance() -> void:
 			_advance()
 			return
 	if b is ConversationBeats.OfMinister:   # an offer may have stopped holding while it waited
-		b = ConversationBeats.as_it_stands(b, session.kernel.current_report, session.kernel.state, session.kernel.data)
+		b = ConversationBeats.as_it_stands(b, session.kernel.current_report, session.kernel.state, session.kernel.data, session.advice_taken_today())
 		if b == null:
 			_advance()
 			return
@@ -1447,6 +1449,7 @@ func _on_quick_reply(sug: Dictionary) -> void:
 		_say("herald", outcome.error)
 		__drop_stale_offers()
 		return
+	session.note_advice_taken(sug["request"])
 	for child in _replies_box.get_children():
 		child.queue_free()
 	await _react(since)
@@ -1496,9 +1499,14 @@ func _resolve_event(out: OrderOutcome.OfEvent, since: int) -> void:
 		var deed := effect as Effect.Deed
 		if deed != null and deed.kind == "show_manor":
 			_manor_to_show = deed.manor
-	# A war beat the answer opened is the same council's next matter.
+			manor_promised.emit()
+	# A war beat the answer opened is the same council's next matter. Nothing is, once the crown is lost.
 	var next := session.kernel.state.pending_event
-	if next != null:
+	if FactionCourse.crown_is_lost(session.kernel.state):
+		_beats.resize(_index + 1)
+		_free_text.editable = false
+		%MoveButton.disabled = true
+	elif next != null:
 		_beats.insert(_index + 1, ConversationBeats.OfEvent.of(next))
 	await _react(since, out.pose)
 	_say("herald", TemplateVoicer.line(session.kernel.data,
@@ -1593,6 +1601,9 @@ func country_panel() -> CountryPanel:
 
 func detail_panel() -> MapDetailPanel:
 	return _detail
+
+func army_orders() -> ArmyOrderMenu:
+	return %ArmyOrders
 
 func dashboard() -> RealmDashboard:
 	return _dashboard

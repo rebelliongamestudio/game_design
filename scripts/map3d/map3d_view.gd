@@ -444,6 +444,7 @@ func select_object(picked: MapTarget) -> void: if _loaded: _selection.select(pic
 func pick_at(pos: Vector2) -> MapTarget: return _picker.pick_at(pos) if _loaded else null
 ## A click's pick shown to the far symbols first: true when it opened a stack of them (Map3DHudArmies).
 func opens_stack(picked: MapTarget) -> bool: return _loaded and _hud.armies().opens_stack(picked)
+func close_stack() -> bool: return _loaded and _hud.armies().close_stack()
 ## The king's order menu's "observe": the camera follows him.
 func observe_king() -> void: if _king != null: _king.observe()
 
@@ -513,3 +514,4 @@ func apply_battle_snapshot(snapshot: BattleMapView) -> void:
 		_units.apply_battle_snapshot(_battle_snapshot)
 	if _hud != null:
 		_hud.battles().set_fields(_battle_snapshot.fields)
+		_hud.sieges().set_rings(_battle_snapshot.sieges)

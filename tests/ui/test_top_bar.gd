@@ -42,6 +42,66 @@ func test_the_monthly_figure_is_what_the_month_did_to_the_purse() -> void:
 	assert_string_contains(tip, "a gift")
 	assert_gt(tip.find("a gift"), tip.find(Words.say(session.kernel.data, null, "ui.top.purse_ordered")))
 
+## A treasury under nothing has no gold to spend as last month's had: the figure is what this month will bring it,
+## and the tooltip says how much pay it will still owe.
+func test_a_treasury_under_nothing_shows_what_this_month_settles() -> void:
+	session.run(&"start_campaign", [42])
+	session.run(&"next_tick")
+	var last := roundi(session.kernel.current_report.purses["treasury"].gained())
+	session.fixture(func(s: GameState) -> void:
+		for code: String in s.regiments:
+			Regiment.edit_of(s, code).house_service.owed = 2000
+		s.metrics["treasury"] = -51.0)
+	var t := _bar()
+	await wait_process_frames(2)
+	var shown := t.delta_text("treasury")
+	var tip := t.value_label("treasury").tooltip_text
+	assert_string_contains(tip, "last month %+d" % last)
+	var tick := session.kernel.state.tick
+	for day in Calendar.DAYS_PER_TICK:
+		clear_event()
+		session.run(&"advance_day")
+	assert_eq(session.kernel.state.tick, tick + 1, "the month has closed")
+	var month := roundi(session.kernel.current_report.purses["treasury"].gained())
+	assert_ne(month, last)
+	assert_string_contains(shown, UiPalette.format_delta(month), "what the month settled")
+	var owed := 0
+	for code: String in session.kernel.state.regiments:
+		owed += session.kernel.state.regiments[code].house_service.owed
+	assert_gt(owed, 0)
+	assert_string_contains(tip, "%s gold of the men's pay will still be owed" % Msg.grouped(owed))
+	session.fixture(func(s: GameState) -> void:
+		for code: String in s.regiments:
+			Regiment.edit_of(s, code).house_service.owed = 0
+		s.metrics["treasury"] = 800.0)
+	await wait_process_frames(2)
+	assert_string_contains(t.delta_text("treasury"), UiPalette.format_delta(month), "one with gold shows the month that closed")
+	assert_string_contains(t.value_label("treasury").tooltip_text, "last month %+d" % month)
+
+
+## A reading takes several frames and the days may come faster: the one under way is told, then the next begins.
+func test_a_reading_under_way_is_told_though_days_go_on() -> void:
+	session.run(&"start_campaign", [42])
+	session.run(&"next_tick")
+	clear_event()
+	var t := _bar()
+	await wait_process_frames(2)
+	session.kernel.data.balance["frame_share_ms"] = 6.0
+	session.frame_share = autofree(FrameShare.new(session.kernel.data))
+	session.frame_share.steps_a_frame = 1
+	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = -51.0)
+	var before := t.value_label("treasury").tooltip_text
+	var told := false
+	for i in 400:
+		if i % 5 == 0:
+			session.fixture(func(s: GameState) -> void: s.metrics["lord_gold"] += 1.0)   # the state moves
+		session.frame_share.share_out()
+		told = told or t.value_label("treasury").tooltip_text != before
+	session.kernel.data.balance["frame_share_ms"] = 0.0
+	session.frame_share = null
+	assert_true(told, "it is told while the state goes on moving")
+
+
 ## Icons instead of words, each with a floating
 ## tooltip; the values keep their seams.
 func test_metrics_show_as_icons_with_tooltips() -> void:
@@ -62,12 +122,17 @@ func test_the_clock_buttons_set_the_speed_and_the_date_reads_the_day() -> void:
 	var t := _bar()
 	await wait_process_frames(1)
 	assert_string_contains(t.find_child("DateLabel", true, false).text, "Year 1")
-	# the day on the brass dial (its tooltip the full date), the season and
-	# year written beside it
+	# the day of the season on the brass dial, the season and year written beside it: the date
+	# as a letter of the day writes it, a season's second month too
+	session.fixture(func(s: GameState) -> void:
+		s.tick = 2
+		s.day = 2)
+	t.refresh()
 	var dial: BrassDial = t.find_child("DateDial", true, false)
 	assert_not_null(dial, "the date is a brass dial")
-	assert_eq(dial.day, session.kernel.state.day)
-	assert_eq(dial.tooltip_text, Words.text(null, null, Calendar.date(session.kernel.state.tick, session.kernel.state.day)))
+	assert_eq(dial.day, 32)
+	assert_string_starts_with(dial.tooltip_text, Words.text(null, null, Calendar.date_of_day(session.kernel.state.absolute_day())))
+	assert_string_contains(dial.tooltip_text, "Spring 60, Year 1", "and the day the month closes")
 	assert_string_contains(t.find_child("DateLabel", true, false).text,
 		Calendar.season_name(session.kernel.state.tick))
 	assert_not_null(t.clock_button(0))
