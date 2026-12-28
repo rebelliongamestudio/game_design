@@ -162,6 +162,18 @@ static func figure_of(repo: DataRepository, reg: Unit) -> String:
 	return figure if LookTables.all().army_art.has(figure) else Units.piece_of(repo, reg)
 
 
+## What `b`'s figures step with in a battle, where army_art.csv measures a clip of its own for it
+## (`step_stride_m`): the clip its figure_stepping row names.
+static func __measure_step(b: Map3DPieceBuild) -> void:
+	b.step_stride_m = LookTables.all().figure_art(b.model).step_stride_m
+	if b.step_stride_m <= 0.0 or b.anims.is_empty():
+		return
+	var anim: AnimationPlayer = b.anims[0]
+	var clip := Map3DAnimator.clip_named(anim,
+		Map3DAnimator.row_of(Map3DTables.all().animation, Map3DSituations.FIGURE_STEPPING, b.model).action)
+	b.step_clip_s = anim.get_animation(clip).length if clip != "" else 0.0
+
+
 ## A regiment's piece (piece) from its figure's model (army_models.tres, loaded once
 ## and kept between views) and army_art.csv row, `figures` strong; null for an
 ## empty row, no figures or an arm with no model (a fleet).
@@ -181,6 +193,7 @@ static func of_regiment(repo: DataRepository, reg: Unit, figures: int, gap: floa
 	var b := built.build
 	b.model = model  # keys its march's sound (Map3DUnitSound)
 	b.footprint = Units.piece_of(repo, reg)
+	__measure_step(b)
 	if b.exact_pace:  # each man his own height and cadence (Map3DMarchLag.stature)
 		var spread := repo.bal("map3d_march_stature_spread")
 		b.statures = range(b.figs.size()).map(func(i: int) -> float:

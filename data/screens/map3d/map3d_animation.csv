@@ -46,3 +46,5 @@ chain_guard,spearman,STANDBY,100,0.25,"between the thrusts of a chain he stands 
 chain_guard,halberdier,STANDBY,100,0.25,"as the spearman's: his levelled guard"
 figure_released,spearman,STANDBY,100,0.2,"let go by a duel he takes his levelled guard, if his piece has no action"
 figure_released,halberdier,STANDBY,100,0.2,"as the spearman's: his levelled guard"
+figure_stepping,spearman,WALK,100,0.4,"in a battle he steps with the spear levelled and the pavise before him; on the road he marches with it upright (his MARCH)"
+turn_walking_off,spearman,WALK,100,0.2,"he walks off with the spear levelled from the pose his turn ends in, which carries it so (Map3DUnitTurn.step_figure)"
