@@ -20,14 +20,14 @@ static func route(repo: DataRepository, state: GameState, events: Array) -> void
 
 ## Whether event `e` of a siege is told in this letter.
 static func tells(repo: DataRepository, e: Dictionary) -> bool:
-	return e.get("kind", "") == "siege_begin" and e["town"] == __capital(repo)
+	return e.get("kind", "") == "siege_begin" and e["town"] == CapitalGuard.capital(repo)
 
 
 ## The orders it offers as the siege stands now: to march to the capital, for the regiments nearest to it
 ## that can still be called (capital_call_back_most at most), whoever is there first at the head.
 static func offers(repo: DataRepository, state: GameState) -> Array[OrderOffer]:
 	var out: Array[OrderOffer] = []
-	var town := __capital(repo)
+	var town := CapitalGuard.capital(repo)
 	var rec := Siege.at_town(state, town)
 	if rec == null or rec.defender != repo.resolve_realm("player_realm"):
 		return out
@@ -84,8 +84,3 @@ static func __facts(repo: DataRepository, state: GameState, e: Dictionary) -> Ar
 
 static func __sentence(key: String, line: String, vars := {}) -> Missive.Fact:
 	return Missive.Said.new(key, "", Msg.make(line, vars))
-
-
-static func __capital(repo: DataRepository) -> String:
-	var capital := repo.capital_of(repo.resolve_realm("player_realm"))
-	return capital.code if capital != null else ""

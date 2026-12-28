@@ -32,19 +32,20 @@ static func warned_of(repo: DataRepository, state: GameState) -> String:
 
 ## What the warning names besides the party.
 static func said(repo: DataRepository) -> Dictionary:
-	return {"town": __capital(repo)}
+	return {"town": capital(repo)}
 
 
 ## Whether the capital is the crown's, no siege lies before it, and no man who can fight is in it.
 static func stands_empty(repo: DataRepository, state: GameState) -> bool:
-	var town := __capital(repo)
+	var town := capital(repo)
 	return town != "" and ArmySeats.holds(repo, state, repo.resolve_realm("player_realm"), town) \
 		and Siege.at_town(state, town) == null and SiegeSystem.garrison_fit(repo, state, town) == 0
 
 
-static func __capital(repo: DataRepository) -> String:
-	var capital := repo.capital_of(repo.resolve_realm("player_realm"))
-	return capital.code if capital != null else ""
+## The town that is the crown's capital, "" for none.
+static func capital(repo: DataRepository) -> String:
+	var burg := repo.capital_of(repo.resolve_realm("player_realm"))
+	return burg.code if burg != null else ""
 
 
 ## The first party, in the order of their ids, that can rise in arms, has not yet, and stands at WARNED_FROM or
