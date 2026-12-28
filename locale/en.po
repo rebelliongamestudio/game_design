@@ -21132,7 +21132,7 @@ msgid "letter.battle_spoils_at"
 msgstr "Battlefield spoils received at {place}"
 
 msgid "letter.capital.help_coming"
-msgstr "Help is on its way, and the garrison knows it. It will be slower to open its gates."
+msgstr "Help is near or on its way, and the garrison knows it. It will be slower to open its gates."
 
 msgid "letter.capital.help_none"
 msgstr "No regiment is on its way there. A garrison that knows help is coming is slower to open its gates."
@@ -21848,7 +21848,7 @@ msgid "letter.order.call_back"
 msgstr "Call {regiment} back to {town}"
 
 msgid "letter.order.call_back_days"
-msgstr "Call {regiment} back to {town} (there in about {days_as_days})"
+msgstr "Call {regiment} back ({days_as_days})"
 
 msgid "letter.order.carry"
 msgstr "Carry {days_as_days}"

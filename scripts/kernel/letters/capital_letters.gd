@@ -51,7 +51,7 @@ static func __to_call(repo: DataRepository, state: GameState, rec: Siege) -> Arr
 	var out: Array[String] = []
 	for code in state.regiments:
 		if not code in inside and Units.can_fight(repo, state, code) and Battle.of(state, code) == null \
-				and CourierSystem.riding_march(state, code) == null and not SiegeTerms.is_bound_for(repo, state, rec.town, code) \
+				and CourierSystem.riding_march(state, code) == null and not __on_its_way(repo, state, rec.town, code) \
 				and Msg.is_ok(HouseLevies.order_refusal(repo, state, ActionRequest.make("ARMY_MARCH", {"regiment": code}))):
 			out.append(code)
 	out.sort_custom(func(a: String, b: String) -> bool:
@@ -59,6 +59,11 @@ static func __to_call(repo: DataRepository, state: GameState, rec: Siege) -> Arr
 		var two := MapCoords.dist2(state.regiments[b].at(), at)
 		return one < two if one != two else a < b)
 	return out.slice(0, int(repo.bal("capital_call_back_most")))
+
+
+## Whether regiment `code` marches on `town`. One that only stands near it can still be called in.
+static func __on_its_way(repo: DataRepository, state: GameState, town: String, code: String) -> bool:
+	return state.regiments[code].order == ArmySystem.ORDER_MARCH and SiegeTerms.is_bound_for(repo, state, town, code)
 
 
 static func __facts(repo: DataRepository, state: GameState, e: Dictionary) -> Array[Missive.Fact]:

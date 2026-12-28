@@ -20730,7 +20730,7 @@ msgid "letter.battle_spoils_at"
 msgstr "在{place}收缴战利品"
 
 msgid "letter.capital.help_coming"
-msgstr "援军已在路上，守军也知道。他们不会那么容易开城。"
+msgstr "援军就在附近，或者已在路上，守军也知道。他们不会那么容易开城。"
 
 msgid "letter.capital.help_none"
 msgstr "现在没有军团赶去。守军知道援军要来，就没那么容易开城。"
@@ -21382,7 +21382,7 @@ msgid "letter.order.call_back"
 msgstr "召{regiment}回{town}"
 
 msgid "letter.order.call_back_days"
-msgstr "召{regiment}回{town}（约 {days_as_days}到）"
+msgstr "召{regiment}回城（{days_as_days}）"
 
 msgid "letter.order.carry"
 msgstr "携带 {days_as_days}补给"

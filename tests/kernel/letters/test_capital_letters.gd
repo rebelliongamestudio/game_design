@@ -98,6 +98,17 @@ func test_it_knows_of_a_regiment_on_its_way() -> void:
 	assert_has(__lines(__letters()[0]), "letter.capital.help_coming")
 
 
+func test_a_regiment_that_only_stands_near_is_help_and_can_still_be_called_in() -> void:
+	__rebels_rise()
+	var events := __besiege(s.revolt.host)
+	var code: String = Play.land_regiments(repo).filter(func(c: String) -> bool: return c != guard)[0]
+	Play.place(repo, s, code, Play.town_m(repo, capital) + Vector2i(8000, 0), ArmySystem.ORDER_STANDBY)
+	Regiment.edit_of(s, code).tie.disengaging = 0
+	CapitalLetters.route(repo, s, events)
+	assert_has(__lines(__letters()[0]), "letter.capital.help_coming")
+	assert_eq(MissiveBoard.orders_of(repo, s, __letters()[0])[0].request.params["regiment"], code)
+
+
 func test_a_garrison_that_may_not_give_up_its_town_is_not_said_to_make_terms() -> void:
 	__rebels_rise()
 	var events := __besiege(s.revolt.host)
