@@ -309,7 +309,7 @@ static func __commands(repo: DataRepository, state: GameState) -> Dictionary[Str
 ## Of the regiments `claims` names, those that go. House by house a share of the men goes over
 ## (share_permille), each regiment whole and each while more than half of it fits into what is left of
 ## the share: those at home before those that serve the king, the nearest to the rebels' seat first. A
-## regiment that fights, besieges or is besieged, or that the king rides with, stays.
+## regiment that fights, or besieges or is besieged stays.
 static func __going(repo: DataRepository, state: GameState, claims: Dictionary[String, int]) -> Array[String]:
 	var by_house := {}
 	for code in claims:
@@ -339,7 +339,7 @@ static func __going(repo: DataRepository, state: GameState, claims: Dictionary[S
 
 ## Whether `code` cannot go where it would.
 static func __is_held(repo: DataRepository, state: GameState, code: String) -> bool:
-	return state.king_state.follow_code == code or state.regiments[code].tie.captured \
+	return state.regiments[code].tie.captured \
 		or HouseLevies.engaged(repo, state, code) or SiegeGround.crown_record_of(state, code) != null
 
 

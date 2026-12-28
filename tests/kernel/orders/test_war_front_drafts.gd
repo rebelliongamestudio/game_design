@@ -1,5 +1,6 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
+const Play := preload("res://tests/invasion_play.gd")
 ## A front's drafts through the kernel: the
 ## march and its hold ride ONE courier, the hold is parked on the column and
 ## taken where the march arrives, a newer order drops it, and it all saves
@@ -72,12 +73,10 @@ func test_the_draft_stands_for_a_march_and_a_hold_on_one_courier() -> void:
 		"the march's 2, the stance's 1 and ONE fee")
 
 
-func test_local_arrival_hold_keeps_its_march_link_and_new_stance_order_id() -> void:
+func test_in_a_battle_an_arrival_hold_keeps_its_march_link_and_new_stance_order_id() -> void:
 	var s := SuiteData.summoned(repo, SuiteData.campaign(repo, 71))
 	var code := _mine()
-	var at := MapCoords.pack_to_metres(repo, Units.position_of(repo, s, Units.row(repo, code, s)))
-	s.king_state.x_m = at.x
-	s.king_state.y_m = at.y
+	Play.in_battle(s, [code])
 	s.metrics["treasury"] = 1000.0
 	var actions := ActionSystem.new(repo)
 	for req: ActionRequest in WarDrafts.orders_of(repo, s, code, _front_draft(s, code, 20.0)):
@@ -86,7 +85,8 @@ func test_local_arrival_hold_keeps_its_march_link_and_new_stance_order_id() -> v
 	actions.execute(ActionRequest.make("ARMY_STANCE", {"regiment": code, "stance": "evade"}), s)
 	actions.execute(ActionRequest.make("ARMY_STANCE", {"regiment": code, "stance": "hold",
 		"facing": 90, "on_arrival": true}), s)
-	assert_true(s.couriers.is_empty(), "all commands are delivered locally")
+	assert_true(s.couriers.is_empty(), "all are taken at once")
+	s.battles.clear()
 	assert_true(s.regiments[code].hold_after != null)
 	assert_gt(int(s.regiments[code].hold_after.id), s.regiments[code].stance_order_id)
 	assert_eq(int(s.regiments[code].hold_after.id), s.next_courier_id)

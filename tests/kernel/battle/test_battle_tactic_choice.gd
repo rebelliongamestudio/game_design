@@ -18,7 +18,6 @@ func _field(att: Array, def: Array) -> Dictionary:
 	var men: Array = f.state.characters.keys()
 	men.sort()
 	f.battle.att.commander = men[0]
-	King.edit_of(f.state).stand(Drawn.PLACE + Vector2i(400000, 0))
 	return f
 
 

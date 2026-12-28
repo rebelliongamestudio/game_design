@@ -54,7 +54,7 @@ class Preview:
 	## How many cells of the map it covers.
 	var cells := 0
 	var gold := 0
-	## Somebody rides with it: a unit stands beyond the king's command.
+	## Somebody rides with it: a unit that is in no battle takes it.
 	var courier := false
 	var encounter_policy := ""
 	## What the laws the units have received keep them from, messages.
@@ -172,7 +172,7 @@ static func preview(repo: DataRepository, state: GameState, realm: String, task:
 	var shown := Preview.new()
 	for c: Variant in codes:
 		var code := String(c)
-		shown.courier = shown.courier or not KingSystem.can_command(repo, state, code)
+		shown.courier = shown.courier or not CourierSystem.needs_none(state, code)
 		shown.units.append(UnitLine.new(code, UnitRoster.commander_of(state, code),
 			MarchForecast.arrival_days(repo, state, code, dest)))
 		for narrowed in spec.law_limits:
@@ -187,13 +187,13 @@ static func preview(repo: DataRepository, state: GameState, realm: String, task:
 	return shown
 
 
-## The courier fees `codes` would pay now: one per unit beyond the king's command
-## range that no waiting courier already serves (a courier carries to ONE unit).
+## The courier fees `codes` would pay now: one per unit that is in no battle and
+## that no waiting courier already serves (a courier carries to ONE unit).
 static func courier_fees(repo: DataRepository, state: GameState, codes: Array) -> int:
 	var n := 0
 	for c: Variant in codes:
 		var code := String(c)
-		if not KingSystem.can_command(repo, state, code) \
+		if not CourierSystem.needs_none(state, code) \
 				and CourierSystem.joinable(state, CourierKind.ORDINARY, code) == null:
 			n += 1
 	return n * CourierSystem.fee_gold(repo, CourierKind.ORDINARY)

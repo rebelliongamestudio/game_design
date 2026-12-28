@@ -58,6 +58,4 @@ func test_the_war_is_told_when_it_comes_and_when_it_ends() -> void:
 		assert_eq(after.size(), 1, "one aftermath by month %d" % LAST_TICK)
 		var held := TriggerDsl.evaluate("town_held=" + RaidHost.INVASION, s, repo)
 		assert_eq(after.size() == 1 and String(after[0][0]) == "war_04l", held, "a town still held is the border lost")
-		assert_eq(s.king_state.travel_state != "stationary" or s.king_state.follow_code != "" \
-			or KingSystem.position(s) != Vector2i(int(KingSystem.initial_state(repo)["x_m"]), int(KingSystem.initial_state(repo)["y_m"])),
-			true, "the king rode, as he answered")
+		assert_has(s.event_state.flags, "spears_rode", "the king rode, as he answered")

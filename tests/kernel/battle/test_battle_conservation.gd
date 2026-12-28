@@ -60,7 +60,7 @@ func test_600_and_700_unique_participants_and_wounded_captives() -> void:
 	assert_true(PrisonerSystem.holder_defeated(f.repo, restored, f.enemy, controllers, "rescue-for-snapshot").is_ok())
 	assert_eq(report.snapshot(f.repo, restored, 5551).to_dict(), first, "The historical snapshot survives later civilian release and save/load")
 
-func test_surrender_captures_all_100_with_king_and_camp() -> void:
+func test_surrender_captures_all_100_with_their_camp() -> void:
 	var f := _fixture()
 	var common: MilitaryCohort = f.state.military_cohorts[String(f.code) + ":common"]
 	common.initial = 90
@@ -69,8 +69,6 @@ func test_surrender_captures_all_100_with_king_and_camp() -> void:
 	f.state.military_cohorts[String(f.code) + ":noble"].initial = 10
 	f.state.military_cohorts[String(f.code) + ":noble"].fit = 10
 	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"surrender": {"policy": "accept"}}})
-	f.state.king_state.x_m = 0
-	f.state.king_state.y_m = 0
 	Regiment.edit_of(f.state, f.code).camp_state = Regiment.from_dict({"camp_state": {"phase": "camped", "site_x_m": 0, "site_y_m": 0}}).camp_state
 	var outcome := BattleOrders.surrender(f.repo, f.state, f.battle, "att", "100-survivors")
 	assert_true(outcome.is_ok() and outcome.handoff.accepted)
@@ -79,7 +77,6 @@ func test_surrender_captures_all_100_with_king_and_camp() -> void:
 	assert_eq(held.total(), 100)
 	assert_eq(held.nobles, 10)
 	assert_eq(held.wounded, 20)
-	assert_eq(f.state.king_state.travel_state, "safe_departure")
 	assert_true(Battle.by_id(f.state, f.battle.id).att.units.is_empty())
 	assert_eq(String(f.state.regiments[f.code].camp_state.phase), "camped")
 
@@ -191,8 +188,6 @@ func test_outside_recovery_then_battle_deaths_never_create_negative_survivors() 
 func test_production_day_phases_feed_surrendered_people_only_at_the_new_holder() -> void:
 	var f := _fixture()
 	f.state.day = 12
-	f.state.king_state.x_m = 100000000
-	f.state.king_state.y_m = 100000000
 	Regiment.edit_of(f.state, f.code).x_m = 0
 	Regiment.edit_of(f.state, f.code).y_m = 0
 	Regiment.edit_of(f.state, f.enemy).x_m = 1000

@@ -305,12 +305,12 @@ func __open_menu() -> PopupMenu:
 	if screen == null:
 		return null
 	for n: Node in screen.find_children("*", "PopupMenu", true, false):
-		if (n as PopupMenu).visible and (n is ArmyOrderMenu or n is SpyOrderMenu or n is KingOrderMenu):
+		if (n as PopupMenu).visible and (n is ArmyOrderMenu or n is SpyOrderMenu):
 			return n
 	return null
 
 
-## A point of the window over something the map shows (a unit, the king, a town), or anywhere.
+## A point of the window over something the map shows (a unit, a town), or anywhere.
 func __aim(v: Map3DView) -> Vector2:
 	var origin := v.get_global_rect().position
 	var spots: Array[Vector2] = []
@@ -327,8 +327,6 @@ func __aim(v: Map3DView) -> Vector2:
 				spots.append((rect as Rect2).get_center())
 		for m: ArmyMark in v._hud.armies().markers():
 			spots.append(m.rect.get_center())
-	elif roll < 0.5:
-		spots.append(v._king.screen_rect().get_center())
 	elif roll < 0.58:
 		for b: ManorBadge in v._hud.badges().badges():
 			spots.append(b.rect.get_center())

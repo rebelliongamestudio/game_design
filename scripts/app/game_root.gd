@@ -262,9 +262,9 @@ func _land_on_table() -> void:
 		move_child(_pause_menu, get_child_count() - 1)
 
 
-## The frame: the king's map, the main story's event, then the play clock while time may run.
+## The frame: the map, the main story's event, then the play clock while time may run.
 func _process(delta: float) -> void:
-	day.refresh_king_map()
+	day.refresh_map()
 	day.bring_story()
 	battles.bring_decision()
 	if day.time_may_run():

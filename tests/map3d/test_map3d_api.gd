@@ -10,7 +10,7 @@ const WORLD := {"m_per_px": 50.0, "pack_origin": [-64000.0, -23220.0],
 	"pack_px": [2560, 929], "sea_y": 5.0}
 
 const SIGNALS := {"object_selected": 1, "country_hovered": 1,
-	"army_menu_requested": 2, "king_menu_requested": 1, "ground_clicked": 2,
+	"army_menu_requested": 2, "ground_clicked": 2,
 	"ground_menu_requested": 2}
 
 

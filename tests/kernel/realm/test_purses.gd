@@ -110,12 +110,12 @@ func test_the_refusal_names_his_own_purse_when_it_would_do() -> void:
 	assert_false(Purses.own_would_do(Msg.ok()))
 
 
-func test_a_king_with_an_empty_treasury_hears_it_of_his_ride() -> void:
+func test_a_king_with_an_empty_treasury_hears_it_of_his_order() -> void:
 	var s := CampaignFactory.new_campaign(repo, 42)
 	s.metrics["treasury"] = -51.0
 	s.metrics["lord_gold"] = 12145.0
-	var at := KingSystem.position(s)
-	var ride := ActionRequest.make("KING_MOVE", {"x_m": at.x, "y_m": at.y, "route_m": [at]})
+	var code: String = s.regiments.keys().filter(func(c: String) -> bool: return HouseMen.is_kings(repo, s, c))[0]
+	var ride := ActionRequest.make("ARMY_GARRISON", {"regiment": code})
 	var said := ActionSystem.new(repo).validate(ride, s)
 	assert_true(Purses.own_would_do(said), str(said))
 	Purses.move(s, "treasury", 500.0, "a gift", true)

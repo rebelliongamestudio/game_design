@@ -1684,28 +1684,6 @@ msgstr "{house}家族"
 msgid "card.house.party"
 msgstr "{Faction}：{character}"
 
-msgid "card.king.on_road"
-msgid_plural "card.king.on_road"
-msgstr[0] "在途中 — 前方还有 {n} 个途经点。"
-
-msgid "card.king.travel.following"
-msgstr "随军"
-
-msgid "card.king.travel.rendezvous"
-msgstr "会合"
-
-msgid "card.king.travel.safe_departure"
-msgstr "安全撤离"
-
-msgid "card.king.travel.stationary"
-msgstr "驻留"
-
-msgid "card.king.travel.travelling"
-msgstr "在途"
-
-msgid "card.king.with"
-msgstr "随行于{who}"
-
 msgid "card.kingdom.capital"
 msgstr "都城：{town}"
 
@@ -5566,15 +5544,6 @@ msgstr "把一项账目交给大臣掌管"
 
 msgid "data.action.guard_adjust.label"
 msgstr "调整你的私人卫队"
-
-msgid "data.action.king_follow.label"
-msgstr "随军同行"
-
-msgid "data.action.king_move.label"
-msgstr "国王移驾"
-
-msgid "data.action.king_safe_departure.label"
-msgstr "护送国王安全撤离"
 
 msgid "data.action.law_set.label"
 msgstr "颁布法律"
@@ -11207,10 +11176,10 @@ msgstr "王室的元帅在给叛贼写信"
 msgid "data.chapter_choice.c0_34m.write.label"
 msgstr "给他回信"
 
-msgid "data.chapter_choice.c0_34n.king.effects.1"
+msgid "data.chapter_choice.c0_34n.king.effects.0"
 msgstr "他要自己去"
 
-msgid "data.chapter_choice.c0_34n.king.effects.2"
+msgid "data.chapter_choice.c0_34n.king.effects.1"
 msgstr "国王亲自去会他兄长"
 
 msgid "data.chapter_choice.c0_34n.king.label"
@@ -12998,19 +12967,19 @@ msgstr "王室向入侵者询问价码"
 msgid "data.chapter_choice.war_03h.parley.label"
 msgstr "派使节 Kolev 去问他要什么价"
 
-msgid "data.chapter_choice.war_03h.ride.effects.2"
+msgid "data.chapter_choice.war_03h.ride.effects.1"
 msgstr "国王亲自出征迎敌"
 
-msgid "data.chapter_choice.war_03h.ride.effects.3"
+msgid "data.chapter_choice.war_03h.ride.effects.2"
 msgstr "战时国王不在都城"
 
-msgid "data.chapter_choice.war_03h.ride.effects.4"
+msgid "data.chapter_choice.war_03h.ride.effects.3"
 msgstr "国王与军队同在"
 
-msgid "data.chapter_choice.war_03h.ride.effects.5"
+msgid "data.chapter_choice.war_03h.ride.effects.4"
 msgstr "父亲出征，她却被留在座位上"
 
-msgid "data.chapter_choice.war_03h.ride.effects.6"
+msgid "data.chapter_choice.war_03h.ride.effects.5"
 msgstr "国王上了战场"
 
 msgid "data.chapter_choice.war_03h.ride.label"
@@ -13064,19 +13033,19 @@ msgstr "王室向入侵者询问价码"
 msgid "data.chapter_choice.war_03hs.parley.label"
 msgstr "派使节 Kolev 去问他要什么价"
 
-msgid "data.chapter_choice.war_03hs.ride.effects.2"
+msgid "data.chapter_choice.war_03hs.ride.effects.1"
 msgstr "国王亲自出征迎敌"
 
-msgid "data.chapter_choice.war_03hs.ride.effects.3"
+msgid "data.chapter_choice.war_03hs.ride.effects.2"
 msgstr "战时国王不在都城"
 
-msgid "data.chapter_choice.war_03hs.ride.effects.4"
+msgid "data.chapter_choice.war_03hs.ride.effects.3"
 msgstr "国王与军队同在"
 
-msgid "data.chapter_choice.war_03hs.ride.effects.5"
+msgid "data.chapter_choice.war_03hs.ride.effects.4"
 msgstr "父亲出征，她却被留在座位上"
 
-msgid "data.chapter_choice.war_03hs.ride.effects.6"
+msgid "data.chapter_choice.war_03hs.ride.effects.5"
 msgstr "国王上了战场"
 
 msgid "data.chapter_choice.war_03hs.ride.label"
@@ -13130,19 +13099,19 @@ msgstr "王室向入侵者询问价码"
 msgid "data.chapter_choice.war_03r.parley.label"
 msgstr "派使节 Kolev 去问他要什么价"
 
-msgid "data.chapter_choice.war_03r.ride.effects.2"
+msgid "data.chapter_choice.war_03r.ride.effects.1"
 msgstr "国王亲自出征迎敌"
 
-msgid "data.chapter_choice.war_03r.ride.effects.3"
+msgid "data.chapter_choice.war_03r.ride.effects.2"
 msgstr "战时国王不在都城"
 
-msgid "data.chapter_choice.war_03r.ride.effects.4"
+msgid "data.chapter_choice.war_03r.ride.effects.3"
 msgstr "国王与军队同在"
 
-msgid "data.chapter_choice.war_03r.ride.effects.5"
+msgid "data.chapter_choice.war_03r.ride.effects.4"
 msgstr "父亲和他的队长们一起上了战场"
 
-msgid "data.chapter_choice.war_03r.ride.effects.6"
+msgid "data.chapter_choice.war_03r.ride.effects.5"
 msgstr "国王上了战场"
 
 msgid "data.chapter_choice.war_03r.ride.label"
@@ -13196,19 +13165,19 @@ msgstr "王室向入侵者询问价码"
 msgid "data.chapter_choice.war_03rs.parley.label"
 msgstr "派使节 Kolev 去问他要什么价"
 
-msgid "data.chapter_choice.war_03rs.ride.effects.2"
+msgid "data.chapter_choice.war_03rs.ride.effects.1"
 msgstr "国王亲自出征迎敌"
 
-msgid "data.chapter_choice.war_03rs.ride.effects.3"
+msgid "data.chapter_choice.war_03rs.ride.effects.2"
 msgstr "战时国王不在都城"
 
-msgid "data.chapter_choice.war_03rs.ride.effects.4"
+msgid "data.chapter_choice.war_03rs.ride.effects.3"
 msgstr "国王与军队同在"
 
-msgid "data.chapter_choice.war_03rs.ride.effects.5"
+msgid "data.chapter_choice.war_03rs.ride.effects.4"
 msgstr "父亲和他的队长们一起上了战场"
 
-msgid "data.chapter_choice.war_03rs.ride.effects.6"
+msgid "data.chapter_choice.war_03rs.ride.effects.5"
 msgstr "国王上了战场"
 
 msgid "data.chapter_choice.war_03rs.ride.label"
@@ -13262,19 +13231,19 @@ msgstr "王室向入侵者询问价码"
 msgid "data.chapter_choice.war_03w.parley.label"
 msgstr "派使节 Kolev 去问他要什么价"
 
-msgid "data.chapter_choice.war_03w.ride.effects.2"
+msgid "data.chapter_choice.war_03w.ride.effects.1"
 msgstr "国王亲自出征迎敌"
 
-msgid "data.chapter_choice.war_03w.ride.effects.3"
+msgid "data.chapter_choice.war_03w.ride.effects.2"
 msgstr "战时国王不在都城"
 
-msgid "data.chapter_choice.war_03w.ride.effects.4"
+msgid "data.chapter_choice.war_03w.ride.effects.3"
 msgstr "国王与军队同在"
 
-msgid "data.chapter_choice.war_03w.ride.effects.5"
+msgid "data.chapter_choice.war_03w.ride.effects.4"
 msgstr "父亲上了战场，指挥权仍留给她"
 
-msgid "data.chapter_choice.war_03w.ride.effects.6"
+msgid "data.chapter_choice.war_03w.ride.effects.5"
 msgstr "国王上了战场"
 
 msgid "data.chapter_choice.war_03w.ride.label"
@@ -13328,19 +13297,19 @@ msgstr "王室向入侵者询问价码"
 msgid "data.chapter_choice.war_03ws.parley.label"
 msgstr "派使节 Kolev 去问他要什么价"
 
-msgid "data.chapter_choice.war_03ws.ride.effects.2"
+msgid "data.chapter_choice.war_03ws.ride.effects.1"
 msgstr "国王亲自出征迎敌"
 
-msgid "data.chapter_choice.war_03ws.ride.effects.3"
+msgid "data.chapter_choice.war_03ws.ride.effects.2"
 msgstr "战时国王不在都城"
 
-msgid "data.chapter_choice.war_03ws.ride.effects.4"
+msgid "data.chapter_choice.war_03ws.ride.effects.3"
 msgstr "国王与军队同在"
 
-msgid "data.chapter_choice.war_03ws.ride.effects.5"
+msgid "data.chapter_choice.war_03ws.ride.effects.4"
 msgstr "父亲上了战场，指挥权仍留给她"
 
-msgid "data.chapter_choice.war_03ws.ride.effects.6"
+msgid "data.chapter_choice.war_03ws.ride.effects.5"
 msgstr "国王上了战场"
 
 msgid "data.chapter_choice.war_03ws.ride.label"
@@ -16900,12 +16869,6 @@ msgstr "文书院的委任状"
 
 msgid "data.order_cost.guard_adjust.cost.0"
 msgstr "卫队的薪饷"
-
-msgid "data.order_cost.king_follow.cost.0"
-msgstr "国王的路上用度"
-
-msgid "data.order_cost.king_move.cost.0"
-msgstr "国王的路上用度"
 
 msgid "data.order_cost.law_set.cost.0"
 msgstr "文书院起草法令"
@@ -23321,42 +23284,6 @@ msgstr "密探总管还在调查{character}，一次只能查一个人"
 msgid "order.refused.is_fed"
 msgstr "{regiment}已有城镇供给，或补给命令已在途中。"
 
-msgid "order.refused.king_coord_not_whole"
-msgstr "{field} 必须是以米计的整数坐标"
-
-msgid "order.refused.king_follow_no_troops"
-msgstr "没有兵员的军团无法随行"
-
-msgid "order.refused.king_follow_not_friendly"
-msgstr "国王只能随友方军团同行"
-
-msgid "order.refused.king_follow_not_in_field"
-msgstr "国王只能随野外的军团同行"
-
-msgid "order.refused.king_needs_coords"
-msgstr "KING_MOVE 需要以米计的整数坐标 x_m 和 y_m"
-
-msgid "order.refused.king_no_destination"
-msgstr "国王需要一个目的地。"
-
-msgid "order.refused.king_no_reason"
-msgstr "国王出行须有理由。"
-
-msgid "order.refused.king_no_refuge"
-msgstr "从这场战斗中找不到可到达的安全避难处。"
-
-msgid "order.refused.king_not_at_battle"
-msgstr "国王不在那场战斗中"
-
-msgid "order.refused.king_route_not_whole"
-msgstr "国王路线上的点必须是以米计的整数坐标"
-
-msgid "order.refused.king_route_off_map"
-msgstr "国王的路线超出地图"
-
-msgid "order.refused.king_route_too_long"
-msgstr "国王的路线途经点过多"
-
 msgid "order.refused.law_bad_value"
 msgstr "{value} 不是{law_label}的可选值"
 
@@ -24672,24 +24599,6 @@ msgstr "领主用自己的货为{town}添置军需"
 msgid "outcome.inquiry.begun"
 msgstr "密探总管开始调查{character}，{day}前来信"
 
-msgid "outcome.king.journey"
-msgstr "国王从当前位置启程"
-
-msgid "outcome.king.leaves_town"
-msgstr "{town}向敌军开城，国王离开该城"
-
-msgid "outcome.king.movement_order"
-msgstr "国王的移驾命令"
-
-msgid "outcome.king.rides_to_join"
-msgstr "国王策马与{regiment}会合"
-
-msgid "outcome.king.withdraws"
-msgstr "国王安全撤离；战斗照常继续"
-
-msgid "outcome.king.withdraws_from_battle"
-msgstr "国王安全撤出战斗"
-
 msgid "outcome.learning.begun"
 msgstr "{thing}：{days} 天后学成"
 
@@ -25624,9 +25533,6 @@ msgstr "声望"
 msgid "ui.info.street_preacher"
 msgstr "街头布道者"
 
-msgid "ui.king.title"
-msgstr "国王"
-
 msgid "ui.launch.no_data"
 msgstr "游戏无法启动：游戏数据缺失或已损坏。\n\n{why}\n\n重新安装也许能解决。"
 
@@ -25962,33 +25868,6 @@ msgstr "大军 — 全部军团"
 msgid "ui.map.days"
 msgid_plural "ui.map.days"
 msgstr[0] "{n} 天"
-
-msgid "ui.map.king.cancel"
-msgstr "取消"
-
-msgid "ui.map.king.confirm"
-msgstr "确认 · {gold} 金"
-
-msgid "ui.map.king.follow"
-msgstr "随{who}同行 · {gold} 金"
-
-msgid "ui.map.king.issue_orders"
-msgstr "向军团下令…"
-
-msgid "ui.map.king.leave"
-msgstr "离开军团 · {gold} 金"
-
-msgid "ui.map.king.observe"
-msgstr "观察"
-
-msgid "ui.map.king.pause_to_choose"
-msgstr "请先暂停时间，再选择目的地。"
-
-msgid "ui.map.king.safe_departure"
-msgstr "安全撤离 · {gold} 金"
-
-msgid "ui.map.king.travel"
-msgstr "出行… · {gold} 金"
 
 msgid "ui.map.legend"
 msgstr "图例"

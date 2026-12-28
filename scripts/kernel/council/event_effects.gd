@@ -226,11 +226,6 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 						push_error("EventEffects: %s" % [h.refused])
 					else:
 						results.append(h.in_order())
-			"king_rides":
-				# king_rides — the king sets out for his army (KingSystem.ride_to_army)
-				var ride: Variant = KingSystem.ride_to_army(data, state)
-				if not Msg.is_blank(ride):
-					results.append(Effect.Deed.new("king_rides", "", "", ride))
 			"clear_flag":
 				# clear_flag:<name> — a standing fact has stopped being true
 				# (a danger that has passed).

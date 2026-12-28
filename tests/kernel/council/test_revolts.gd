@@ -152,16 +152,14 @@ func test_what_moves_the_share() -> void:
 		assert_eq(Revolts.share_permille(data, one, code, 60), 600 + int(law[2]), "%s %s" % [law[0], law[1]])
 
 
-## Those at home go before those that serve the king; one he rides with never does.
+## Those at home go before those that serve the king.
 func test_who_goes_first() -> void:
 	var codes := HouseMen.regiments_of(data, s, ASHVALE)
 	for code: String in codes.slice(0, 2):
 		Regiment.edit_of(s, code).house_service.service = Regiment.Service.new(1)
-	King.edit_of(s).follow_code = codes[2]
 	s.metrics["peasant_contentment"] = 100.0   # 700 less 300
 	__rise([CORINA])
-	assert_false(s.foes.has(codes[2]), "the king is with it")
-	var home := codes.slice(3)
+	var home := codes.slice(2)
 	assert_true(home.any(func(code: String) -> bool: return s.foes.has(code)))
 	if codes.slice(0, 2).any(func(code: String) -> bool: return s.foes.has(code)):
 		assert_true(home.all(func(code: String) -> bool: return s.foes.has(code)), "all at home went before one that serves")

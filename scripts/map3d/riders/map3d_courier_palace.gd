@@ -2,7 +2,7 @@ class_name Map3DCourierPalace
 extends RefCounted
 ## A courier sets out from the PALACE at the very centre of the crown's seat.
 ## The kernel rides him
-## from the town's own point (KingSystem.origin — it cannot read the bake's
+## from the town's own point (RealmRear.of — it cannot read the bake's
 ## houses), which stands beside the palace, so this is presentation only: the
 ## map draws his road from the palace's DOOR — the edge of its footprint facing
 ## the way he leaves, `gap_m` out so the rider never stands in its walls — to
@@ -101,7 +101,7 @@ static func dress(seat: Seat, road: Map3DCourierRoad, gap_m: float) -> Map3DCour
 
 
 ## `road` dressed at the towns it leaves (`departing`) and reaches, found from the road alone: a
-## travelling king cannot relocate an older rider, and an end in the field is never dressed as a
+## capital lost since cannot relocate an older rider, and an end in the field is never dressed as a
 ## palace.
 static func dress_physical(repo: DataRepository, houses: Dictionary, road: Map3DCourierRoad, gap_m: float,
 		to_world: Callable, departing: bool) -> Map3DCourierRoad:

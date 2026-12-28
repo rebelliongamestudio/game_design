@@ -18,7 +18,6 @@ func before_each() -> void:
 	s.missives.clear()
 	s.metrics["treasury"] = 1000.0
 	s.day = 5
-	repo.balance["king_command_radius_m"] = 0
 	actions = ActionSystem.new(repo)
 	army.assign(Play.land_regiments(repo, 200).filter(func(c: String) -> bool: return HouseMen.is_kings(repo, s, c)).slice(0, 8))
 	assert_eq(army.size(), 8)
@@ -159,9 +158,9 @@ func test_the_news_says_it_once() -> void:
 	assert_eq(CourierNews.news(repo, [arrived[0]]).map(Msg.key_of), ["news.courier.delivered"])
 
 
-## Given by the king on the spot, it is one order too.
-func test_the_king_gives_it_himself() -> void:
-	repo.balance["king_command_radius_m"] = 100000000
+## Given to regiments in a battle, who take it at once, it is one order too.
+func test_an_order_taken_in_a_battle_is_one_too() -> void:
+	Play.in_battle(s, army)
 	for code in army:
 		__order(code)
 	assert_eq(__receipts().size(), 1)

@@ -87,10 +87,8 @@ func test_a_town_taken_or_lost_and_a_wars_end_open_the_dialog() -> void:
 	var letters: Array[int] = session.fixture(func(st: GameState) -> Variant:
 		var data := session.kernel.data
 		var ids: Array[int] = []
-		var at := MapManors.town_point_m(data, town)
-		st.king_state.x_m = at.x
-		st.king_state.y_m = at.y
 		SiegeLetters.route(data, st, [{"kind": "siege_ours_taken", "town": town, "day": st.absolute_day(), "days": 12, "sack": 0}])
+		CourierArrivals.deliver(data, st, st.couriers.pop_back())
 		ids.append(st.missives[-1].id)
 		ids.append(MissiveLog.add(data, st, MissiveWriter.battle_report(data, st, [{"kind": "siege_fallen", "host": "main", "town": town,
 			"day": st.absolute_day(), "days": 9, "garrison_out": 1}])))

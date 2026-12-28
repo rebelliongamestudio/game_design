@@ -1,0 +1,125 @@
+extends SessionTest
+
+const SuiteData := preload("res://tests/suite_data.gd")
+const Bridge := preload("res://scripts/ui/camp_map_bridge.gd")
+
+var _previous_data: DataRepository
+
+func before_each() -> void:
+	_previous_data = session.kernel.data
+
+func after_each() -> void:
+	session.run(&"restart")
+	session.use_data(_previous_data)
+
+## Regiment `code` of `state` packs its camp, in place of whatever it did.
+func _packs(state: GameState, code: String) -> void:
+	var camp := Regiment.Camp.new()
+	camp.phase = "packing"
+	camp.build_progress = 1
+	Regiment.edit_of(state, code).camp_state = camp
+
+func test_camps_hide_unseen_enemies_and_keep_attacked_packing_progress() -> void:
+	var repo := SuiteData.repo()
+	var state := SuiteData.campaign(repo, 994)
+	var code := String(state.regiments.keys()[0])
+	var camp := Regiment.Camp.new()
+	Regiment.edit_of(state, code).camp_state = camp
+	camp.phase = "packing"
+	camp.build_progress = 1
+	state.battles.assign([Battle.from_dict({"id": 33, "att": [code], "def": [], "status": "active"})])
+	var bridge := Bridge.new()
+	var snapshot := bridge.make(repo, state)
+	assert_true(snapshot.camps.has(code))
+	assert_eq(snapshot.camps[code].stands.phase, "packing")
+	assert_true(snapshot.camps[code].under_attack)
+	var visible: Array = Map3DSight.new().regiments(repo, state, false).map(func(r: Unit) -> String: return r.regiment_code)
+	for shown: String in snapshot.camps:
+		assert_true(shown in visible)
+
+func test_the_snapshot_names_the_abandoned_camps_the_crown_knows_of() -> void:
+	var repo := SuiteData.repo()
+	var state := SuiteData.campaign(repo, 994)
+	var bridge := Bridge.new()
+	assert_eq(bridge.make(repo, state).abandoned_camps, [] as Array[Vector2i])
+	var at: Vector2i = state.regiments[state.regiments.keys()[0]].at()
+	AbandonedCamps.leave(state, at)
+	assert_eq(bridge.make(repo, state).abandoned_camps, [at] as Array[Vector2i])
+	state.tick = maxi(state.tick, 1) + ceili(repo.bal("army_camp_abandoned_days") / Calendar.DAYS_PER_TICK)
+	AbandonedCamps.fall(repo, state)
+	assert_eq(bridge.make(repo, state).abandoned_camps, [] as Array[Vector2i])
+
+
+func test_the_snapshot_is_made_again_when_a_paused_camp_changes() -> void:
+	var repo := SuiteData.repo()
+	var state := SuiteData.campaign(repo, 995)
+	var code := String(state.regiments.keys()[0])
+	var bridge := Bridge.new()
+	bridge.make(repo, state)
+	_packs(state, code)
+	var snapshot := bridge.make(repo, state)
+	assert_eq(snapshot.camps[code].stands.phase, "packing")
+	snapshot.camps[code].stands.phase = "camped"
+	assert_eq(state.regiments[code].camp_state.phase, "packing", "the map owns a copy")
+
+func test_with_the_kernel_revision_the_snapshot_is_checked_only_when_it_moves() -> void:
+	var repo := SuiteData.repo()
+	var state := SuiteData.campaign(repo, 995)
+	var code := String(state.regiments.keys()[0])
+	var bridge := Bridge.new()
+	bridge.make(repo, state, false, 7)
+	var built := bridge.revision
+	_packs(state, code)  # what a command would do, moving the revision with it
+	bridge.make(repo, state, false, 7)
+	assert_eq(bridge.revision, built, "the same kernel revision: the state is not looked at again")
+	assert_eq(bridge.make(repo, state, false, 8).camps[code].stands.phase, "packing", "a new one rebuilds")
+
+
+class SnapshotView extends Map3DView:
+	var received: Map3DSnapshot
+	var forwards := 0
+	func apply_snapshot(snapshot: Map3DSnapshot) -> void:
+		received = snapshot
+		forwards += 1
+
+class SnapshotScreen extends ReignScreen:
+	var view: Map3DView:
+		set(v):
+			view = v
+			_map3d = v
+	func _refresh_left() -> void: pass
+	func map_panel() -> PanelContainer: return null
+	func left_column() -> PanelContainer: return null
+	func top_bar() -> TopBar: return null
+	func detail_panel() -> MapDetailPanel: return null
+	func army_orders() -> ArmyOrderMenu: return null
+	func ask_about(_text: String) -> void: pass
+	func text_box() -> LineEdit: return null
+	func leave_council() -> void: pass
+	func council_handle() -> Button: return null
+
+func test_a_paused_root_forwards_only_a_changed_snapshot() -> void:
+	session.use_data(SuiteData.repo())
+	session.run(&"adopt_state", [SuiteData.campaign(session.kernel.data, 998)])
+	session.clock.set_speed(0)
+	var root := GameRoot.new()
+	autofree(root)
+	# the root never enters the tree: it is handed the session it would provide
+	root.session = session
+	Session.provide(root, session)
+	var screen := SnapshotScreen.new()
+	root.add_child(screen)
+	var view := SnapshotView.new()
+	screen.add_child(view)
+	screen.view = view
+	root.current_screen = screen
+	root.state = GameShell.State.COURT
+	root._process(0.0)
+	assert_eq(view.forwards, 1)
+	root._process(0.0)
+	assert_eq(view.forwards, 1, "unchanged paused frames reuse the projection")
+	var code := String(session.kernel.state.regiments.keys()[0])
+	session.fixture(func(s: GameState) -> void: _packs(s, code))
+	root._process(0.0)
+	assert_eq(view.forwards, 2)
+	assert_eq(view.received.camps[code].stands.phase, "packing")

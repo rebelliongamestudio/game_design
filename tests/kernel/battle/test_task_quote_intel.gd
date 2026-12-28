@@ -44,19 +44,6 @@ func test_hidden_personnel_capture_and_position_preserve_quote_and_json_replay()
 			assert_false(actions.execute(_request(before), f.state).ok)
 			assert_eq(JSON.stringify(f.state.to_dict()), hidden, "Failed execution spends and changes nothing")
 
-func test_direct_observation_refreshes_condition_refusal() -> void:
-	for change: String in ["personnel", "capture"]:
-		var f := _fixture()
-		f.state.king_state.x_m = int(f.state.foes[f.enemy].x_m)
-		f.state.king_state.y_m = int(f.state.foes[f.enemy].y_m)
-		assert_true(KnownStrength.local_unit(f.repo, f.state, f.enemy))
-		assert_eq(_quote(f).reason, Msg.ok())
-		if change == "personnel": _remove_fit(f)
-		else: Regiment.edit_of(f.state, f.enemy).tie.captured = true
-		var quote := _quote(f)
-		assert_ne(quote.reason, Msg.ok(), "Current local observation refreshes " + change)
-		assert_eq(quote.reason, ActionSystem.new(f.repo).validate(_request(quote), f.state))
-
 func test_unknown_target_own_condition_law_and_affordability_still_refuse() -> void:
 	var f := _fixture()
 	assert_ne(_quote(f, "not-a-battle-member").reason, Msg.ok())

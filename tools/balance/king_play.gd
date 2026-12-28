@@ -622,7 +622,6 @@ func __besiege_the_seat() -> bool:
 	var at := MapManors.target_point_m(repo, HostMind.KIND_TOWN, seat)
 	if ours.is_empty() or before.is_empty() and __power(ours, "attack") <= __power(__foes_near(at), "defend"):
 		return not before.is_empty()
-	__ride_with(ours)
 	for code: String in ours:
 		__afield[code] = true
 	return __order(ActionRequest.make("ARMY_TASK", {"request_id": "siege %d" % s.absolute_day(), "kind": "siege",
@@ -753,7 +752,6 @@ func __attack() -> void:
 		__war["too_weak"] += 1
 		__go_home(false)
 		return
-	__ride_with(ours)
 	__close_in(ours, best, Units.at_m(repo, __state(), best[0]))
 
 
@@ -807,17 +805,6 @@ func __muster_place(at: Vector2i) -> Vector2i:
 			best = there
 			best_d = far
 	return best
-
-
-## The king joins the first of his regiments that is out of its town, and stays with it.
-func __ride_with(ours: Array) -> void:
-	if __state().king_state.follow_code in ours:
-		return
-	for code: String in ours:
-		var ride := ActionRequest.make("KING_FOLLOW", {"regiment": code})
-		if __may(ride):
-			__order(ride)
-			return
 
 
 func __nearest(code: String, foes: Array) -> String:

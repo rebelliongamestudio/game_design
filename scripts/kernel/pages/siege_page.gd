@@ -198,7 +198,7 @@ static func __quote(repo: DataRepository, state: GameState, town: String, action
 	var lead := SiegeOrders.commander(repo, state, town)
 	if lead != "":
 		quote.courier_gold = ActionValidators.fee_for(repo, state, lead)
-		quote.local = KingSystem.can_command(repo, state, lead)
+		quote.local = CourierSystem.needs_none(state, lead)
 	return quote
 
 
@@ -215,7 +215,7 @@ static func lift_quote(repo: DataRepository, state: GameState, town: String) -> 
 		quote.filing_gold += int(OrderCost.gold_of(repo, "ARMY_TASK_CANCEL"))
 		var units := task.live_units()
 		quote.courier_gold += ArmyTasks.courier_fees(repo, state, units)
-		quote.local = quote.local and units.all(func(unit: String) -> bool: return KingSystem.can_command(repo, state, unit))
+		quote.local = quote.local and units.all(func(unit: String) -> bool: return CourierSystem.needs_none(state, unit))
 	if quote.requests.is_empty():
 		quote.reason = Msg.make("order.refused.siege_none", {"town": town})
 	return quote

@@ -721,7 +721,7 @@ func test_main_v7_active_battle_import_resumes_engagement_without_replaying_roun
 	var tx := DayResolution.begin(10, false, 10)
 	tx.protocol_version = 3
 	tx.substep_protocol_version = 3
-	tx.substep_order.assign(DayResolution.LEGACY_SUBSTEP_ORDER)
+	tx.substep_order.assign(DayResolution.SUBSTEP_ORDERS[3])
 	tx.phase = "FIXED_TACTICAL_SUBSTEPS"
 	tx.phase_cursor = DayResolution.PHASES.find(tx.phase)
 	tx.substep_index = 6
