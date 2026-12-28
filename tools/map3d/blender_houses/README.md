@@ -1,84 +1,14 @@
-# The settlement houses' Blender kit
+# The Blender kit under the dovecote (superseded)
 
-`tools/map3d/tripo_houses/`, which builds the dovecote, execs `kit.py` here for `export()` (fit to the row's `footprint_m`, write
-`assets/3D/buildings/<type>/<type>.glb`, record `width_m` / `depth_m` / `height_m` in the CSV
-and `tris` in `houses.json`), the footings, the grime and `TEX`, the folder of tinted textures
-`textures.py` makes. Every other building is made by hand without Blender (`tools/map3d/README.md`, "How the shipped meshes are made").
+A kit that modelled the settlement houses in Blender. The game's houses are now built without Blender (`tools/map3d/README.md`, "How the shipped meshes are made"), so a new building takes nothing from here.
 
-## Rebuild the textures
+What still reads this folder:
 
-```bash
-python3 tools/map3d/blender_houses/textures.py      # Poly Haven CC0 textures, fetched and tinted to the palette
-```
+| Reader | Takes from `kit.py` |
+| --- | --- |
+| `tools/map3d/tripo_houses/tripo_houses.py`, for the dovecote | `_free_slot` (a place of its own in the scene for each model), `FOOT_M` (how deep a footing goes), `record` (writes the measured size into `houses.json` and `map3d_houses.csv`) |
+| the same file's `build` and `export`, for the cottages and the byre, which the game no longer takes from it | the footing, the grime, `export` |
 
-After a house is exported:
+`scripts/map3d/town/map3d_houses.gd` and `tools/art_kit/extract_specs.py` hold the depth of a footing too and name `FOOT_M` as its source: the three stay the same.
 
-1. Reimport: `Godot --headless --path . --import`.
-2. Rebuild the world with `tools/map3d/build_pack.sh`. The house table is part of the
-   world's bake, and the packer places houses by their measured rectangles.
-
-## Rules
-
-- **Front is -Y** in Blender, which becomes Godot's +Z, the side the packer turns to the lane.
-- **Model in game metres.** Houses are drawn at twice life size, so a door is about 2 × 4 m.
-- **Every part is a closed solid**, and parts may interpenetrate.
-  `test_map3d_houses_meshes.gd` fails on any hole wider than 1 m.
-- **At most five materials a type.** Each material is a surface, and each
-  surface is one draw call per MultiMesh. The keys are a wall, a roof, `timber`
-  (frames and doors), `void` (window and door recesses) and optionally a second
-  wall; the church swaps `timber` for `cross_wood`.
-- **Vertex compression is OFF** in every `<type>.glb.import`
-  (`meshes/force_disable_compression=true`). Godot quantises each surface
-  against its own bounding box, so a seam between two surfaces lands a fraction
-  of a millimetre apart on each side. The hole census then reads every window's
-  rim as an open loop. These meshes are small, so the uncompressed vertices cost
-  nothing measurable.
-- **Roofs.** The houses wear WARM tile, orange-red terracotta in five shades.
-  Slate is kept for the three church landmarks only. Never
-  thatch, never a dark brown tile.
-- **Grime is vertex colour.** Every wall solid gets a ring of vertices
-  `GRIME_H` (2.6 m) above the ground. COLOR_0 runs from a damp earthy colour
-  at the foot to clean at that ring, then eases darker toward the eaves.
-  Godot multiplies it into the albedo. Only the wall keys carry it.
-- **`void` is always surface 0.** Godot 4.7's glTF import turns
-  `vertex_color_use_as_albedo` on for every surface except the FIRST
-  (measured over five types). The void recess is the one surface whose
-  colour the grime never touches, so it takes that slot.
-- **Every new model gets its own place in the Blender scene.** `_free_slot`
-  uses a 90 m grid, 6 per row, and a rebuilt model keeps its place. Never
-  stack a new model on the last one.
-- **Weathered, not machined.**
-  `finish()` runs `_weather()` after the parts are laid: a one-segment bevel
-  on wall and roof edges between big faces (`bevel_min_face_m2`; a window
-  frame's bevel would cost more than the house), long wall and roof edges
-  split (`split_m`, and `ridge_split_m` along the sag so a ridge bows rather
-  than kinks), then one smooth field that sags each ridge and wavers the roof
-  slab; `beam()` jitters each timber. Every number is `WEATHER` in `kit.py`.
-  Shading is smooth below `smooth_deg` (so a chamfer reads round), sharp
-  above. It roughly doubles the triangles (a cottage 208 → 676).
-- **Colours are boosted in `textures.py`** (`BOOST`, `KEY_BOOST`): a share toward full saturation at the same
-  lightness; `--boost` tries another share.
-- **Every wall carries its own footing** (a box foundation laid by the
-  runtime reads as a square pedestal). Each wall solid standing on the
-  ground registers its footprint, and so does a deep panel such as a
-  buttress. After the weathering, `_footings()` lays a stone solid under
-  each one, from `FOOT_M` (18 m) below the floor to a `FOOT_TOP` course
-  above it, `FOOT_PROUD` out from the wall. The solid is the house's own
-  rubble, else its ashlar, so it adds no surface where it can (the barn
-  gained one). `export()` keeps the FLOOR at z = 0 and fits the footprint
-  to what stands above it, and `houses.json` records `footing_m`. A builder
-  registers what stands on posts itself: the workshop's open bay.
-- **Windows are a texture, not geometry** (a frame costs no triangles). `void` wears `textures.py`'s window: frame, mullion,
-  transom and leaded glass on its left `WINDOW_U`, and the plain recess
-  colour on the strip to the right. `opening()` marks a glazed window's
-  faces (`win` layer). `_void_uv` stretches each window over its own
-  rectangle, and every other void (a door's dark, a flue, the workshop's
-  bay) samples `VOID_UV`. The texture is kept dark on average, because at
-  map size a window is its mip's mean.
-
-- **Anti-aliasing is the viewport's job, not the mesh's.** At the closest
-  zoom a house is ~40 px wide. Its stair-stepped edges came from `high`
-  running without MSAA, not from the model, so `graphics_quality.csv`
-  `high` / `ultra` now use MSAA 4x (+0.3 to +1.0 ms in the pan bench).
-- **Texture targets sit darker than the palette.** The map's sun and Filmic
-  tonemap lift a sunlit wall toward white (`textures.py`).
+`textures.py` fetches and tints the Poly Haven pictures (CC0) that `kit.py`'s own materials wear. Nothing the game ships needs them.

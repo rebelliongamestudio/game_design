@@ -70,7 +70,7 @@ static func champion(ctx: Map3DContext, cam: Map3DCameraView, block: Map3DPiece,
 		build.height_m, build.size)
 	if block.looks.has_tint:
 		Map3DUnitDress.paint(knight, block.looks.tint, GameArt.table(GameArt.UNIT_REALM_TINT))
-	Map3DFigureFront.apply(node)  # drawn over houses and woods
+	Map3DFigureFront.apply(node, repo.bal("map3d_figure_nearest_m"))  # drawn over houses and woods
 	Map3DUnitGround.shade(repo, knight)
 	var crest := node.find_child(Map3DDuelShow.CREST, true, false) as Node3D
 	if crest != null:

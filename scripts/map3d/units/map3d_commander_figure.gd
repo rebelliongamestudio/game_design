@@ -92,7 +92,7 @@ static func rides_for(repo: DataRepository, flags: ArtTable, realm: String, pare
 	parent.add_child(out)  # no owner: never saved into the authored scene
 	set_flag(out, Map3DNationalFlag.texture_for(repo, flags, realm))
 	set_tint(out, repo, realm)
-	Map3DFigureFront.apply(out)  # drawn over houses and woods
+	Map3DFigureFront.apply(out, repo.bal("map3d_figure_nearest_m"))  # drawn over houses and woods
 	return out
 
 

@@ -1,11 +1,7 @@
-# archer_arp (shared leftovers)
+# What the units' imports share
 
-The archers' figure is now `tools/units3d/archer_parts/`. Three files here are shared by the other arms and stay:
+The archers themselves are built by `../archer_parts/`. Three files of the older figure's folder are used by other arms and stay here:
 
-- `pivot_import.gd`: the post-import script every unit GLB's `.import` with a PIVOT pair names (re-keys the pair exactly).
-- `clip_import.gd`: does the same, then takes out of the clips every channel that stands at its bone's rest in
-  all of them. The `.import` of the units exported with a key on every bone name it: the cavalry (107 of 360
-  channels are left), the commander (85 of 372), the spy (78 of 348) and the gun crew (71 of 234);
-  the militia's too (84 of 106).
-- `march_transplant.py` (+ `test_march_transplant.py`): the MARCH channel transplant the cavalry and royal
-  pipelines load.
+- `pivot_import.gd`: the post-import script that the `.glb.import` of a unit with a PIVOT pair names. It keys the pair again exactly, because Godot's own import does not keep it so.
+- `clip_import.gd`: does the same, then takes out of the clips every channel that stands at its bone's rest in all of them. The units exported with a key on every bone name it (`grep -l clip_import assets/3D/units/*/*.import`).
+- `march_transplant.py`, with its test: puts the MARCH of one file into another without touching the rest. The exports of the cavalry and the commander load it, and so do the king's `march_transplant.py` and `death_transplant.py`.
