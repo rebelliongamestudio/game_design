@@ -22,6 +22,7 @@ This folder also holds the axeman's surface maps for the work file (`maps.py`, "
 3. `kneeling(folder)` retargets the kneeling actor from the local motion folder onto the rig, as `CAP_KNEEL`.
 4. `wall_hit()`, `wall_chop()`, `turtle()`, `kneel()`: a call a clip. Each takes the values it was made with as its defaults.
 5. `gates(names)`, `arms(names)`, `wrung(names, side)` and `touches(name)` measure each clip; the spearman's `clips_view.py` draws it in the file's own materials, world and light (its world and `lookdev_sun`; `preview_sun` is hidden from the render), so the surfaces show as they are.
+6. `plates()` of `tools/units3d/infantry_arp/shoulder.py` hinges the shoulder plates ("The shoulder plates"). It touches the skin's weights only, so it can come at any point.
 
 | Clip | Frames | The body | The axe and the shield |
 | --- | --- | --- | --- |
@@ -55,7 +56,7 @@ What is weak:
 - The wall is `DEFEND`'s, and the clips join it: its shield hand is bent 35 degrees off the forearm (37 at the most in `WALL_HIT`). Both wall clips carry that.
 - The round shield, 62 cm across, covers the head and the left shoulder in the turtle and no more. In the kneel it cannot reach the ground at this arm's length; it stands beside the knee, in the hand.
 - The model's mail skirt and belt break up over a raised thigh (the turtle's crouch, the kneel), and its sleeve bunches at the armpit under the raised shield arm. Those are the model's skin, not the clips'.
-- The body's shoulder does not bear a high arm. The small shoulder plate is skinned with the sleeve, so it tilts and half hides whenever the arm is lifted over the shoulder, and the sleeve bags under it. Measured as how far the skin's edges round the shoulder joint are drawn out from the rest pose's (the 95th percentile), the chop reads 1.51 at the most, the game's own `DEFEND` 1.53, `ATTACK` 1.57 and `CHEER` 2.31. A wind-up with the arm higher or further across the chest read 1.93 and was given up for that. Mending it is a change of the body's weights, which the infantry and the heavy infantry share.
+- The body's shoulder does not bear a high arm. Each small shoulder plate is part of the one skin, and a lifted arm bent it across its middle until it hid; `tools/units3d/infantry_arp/shoulder.py` now hinges it at the neck and lifts the rest as one piece ("The shoulder plates"). What stays: with the arm straight overhead (`CHEER`) the arm itself covers most of the plate, and the sleeve still bags at the armpit. Measured as how far the skin's edges round the shoulder joint are drawn out from the rest pose's (the 95th percentile), before the plates were hinged: the chop 1.51 at the most, the game's own `DEFEND` 1.53, `ATTACK` 1.57 and `CHEER` 2.31. A wind-up with the arm higher or further across the chest read 1.93 and was given up for that.
 - At the top of the chop the sleeve and the fist pass the helmet's brim at 6 cm; `ATTACK` passes it at 3. In a picture from the side the two can overlap.
 - The turtle only breathes; a man hit under it has no clip. Its raised sleeve comes to the helmet's brim.
 - In the kneel's hold the axe is level in a hand that hangs: the grip holds the haft square to the forearm.
@@ -119,6 +120,23 @@ What is left:
 - The shield hand is the captures': bent off its forearm 48 degrees in `ATTACK`, 59 in `ATTACK_VAR1`, 72 in `ATTACK_2` and 70 in `TURN_180_2`. Bringing it back moves the shield.
 - Outside the strikes the axe hand is bent 52 degrees to its little finger in `DEATH_2`, as he falls, and 40 in `HIT_3`.
 
+## The shoulder plates
+
+`plates()` of `tools/units3d/infantry_arp/shoulder.py` (the body is the infantry's) weighs each shoulder plate as one piece hinged at the neck: the two fifths of it next to the neck still run from the shoulder girdle to the arm, and the rest takes half of the upper arm's swing, which is what its outer edge had. The plate so tilts down with a hanging arm as before and lifts with a raised one without folding. How far the stiff part of a plate leaves its own shape (the largest distance of a vertex from the best fit of the rest pose's plate), in millimetres:
+
+| Pose | Before | After |
+| --- | --- | --- |
+| `GARRISON`, the axe arm down | 20.6 | 1.5 |
+| `WALL_CHOP`, the top | 25.4 | 0.8 |
+| `ATTACK`, the top | 10.5 | 1.3 |
+| `CHEER`, the axe arm up | 29.9 | 0.9 |
+| `TURTLE`, the shield arm | 14.7 | 0.7 |
+| `DEFEND`, the shield arm | 25.1 | 0.7 |
+
+It changes the weights of 39 vertices a side and nothing else; a plate vertex keeps four influences. A plate made wholly stiff (one set of weights for all of it) was tried and given up: with the arm down its edge stood off the sleeve and the skin between them showed as a tear, and its edge by the neck see-sawed and dragged the mail there into streaks.
+
+The axemen's work file and game file have it. The infantry's and the heavy infantry's files, which share the body, do not yet.
+
 ## The surfaces
 
 `python3 tools/units3d/axemen/maps.py <the source's textures folder> <out folder>` (system Python with OpenCV) writes the axeman's roughness and metal maps anew, `body_mr.png` and `HandAxe_mr.png`, beside the work file; the source's own maps are the infantry's too and are not written to. The source's maps let one kind run into the next: the leather went down to a roughness of 0.37, an oiled sheen, within reach of the plate's 0.40, and the axe's iron was only 0.18 metal. Here each kind of surface gets one roughness and one metal of its own, with only its fine variation kept (`BODY`, `AXE` in the script):
@@ -146,10 +164,10 @@ The axe lies 21 mm from where the source has it in the hand, so the turtle's and
 
 ## The game file
 
-`game_export.py` is the foot soldiers' export (`tools/units3d/infantry_arp/game_export.py`) with the axemen's values: the four clips above join the infantry's twenty under their own names, `TURTLE` loops, and the four are set on the ground as the game skins them (`SETTLE`; `KNEEL` stood 5 mm off it). It runs headless on the last stage of the work file and saves nothing:
+`game_export.py` is the foot soldiers' export (`tools/units3d/infantry_arp/game_export.py`) with the axemen's values: the four clips above join the infantry's twenty under their own names, `TURTLE` loops, and the four are set on the ground as the game skins them (`SETTLE`; `KNEEL` stood 5 mm off it). It runs headless on the last stage of the work file (`axemen_clips_21_shoulder.blend`) and saves nothing:
 
 ```
-Blender -b -y axemen_clips_20_strikes.blend --python tools/units3d/axemen/game_export.py -- ROOT OUT.json
+Blender -b -y axemen_clips_21_shoulder.blend --python tools/units3d/axemen/game_export.py -- ROOT OUT.json
 Blender -b --factory-startup --python tools/units3d/axemen/check_glb.py -- GLB OUT.json
 ```
 
