@@ -205,13 +205,20 @@ def pavise(material):
     return m.finish("pavise", material)
 
 
+def pole(m, top):
+    """The ash shaft from its iron-shod butt to `top` metres up it, where a head's iron begins: the part of a
+    polearm a hand holds, the same under any head."""
+    z0 = -SPEAR_GRIP
+    circle = lambda z, r, n=8: [(r * math.cos(a), r * math.sin(a), z0 + z) for a in (2 * math.pi * (i + .5) / n for i in range(n))]
+    m.tube([circle(.030, SHAFT_R), circle(top * .5, SHAFT_R), circle(top + .02, SHAFT_R)], M["SHAFT"], caps=False)
+    m.tube([circle(0, SHAFT_R * .85), circle(.004, SHAFT_R * 1.12), circle(.034, SHAFT_R * 1.12), circle(.0345, SHAFT_R * .98)], M["IRON"])
+
+
 def spear(material):
     m = Mesh()
     z0 = -SPEAR_GRIP
-    circle = lambda z, r, n=8: [(r * math.cos(a), r * math.sin(a), z0 + z) for a in (2 * math.pi * (i + .5) / n for i in range(n))]
     top = SPEAR_LEN - BLADE - SOCKET
-    m.tube([circle(.030, SHAFT_R), circle(top * .5, SHAFT_R), circle(top + .02, SHAFT_R)], M["SHAFT"], caps=False)
-    m.tube([circle(0, SHAFT_R * .85), circle(.004, SHAFT_R * 1.12), circle(.034, SHAFT_R * 1.12), circle(.0345, SHAFT_R * .98)], M["IRON"])
+    pole(m, top)
     # the head: a round socket that flattens into a leaf with a raised rib
     x, y, w, h = M["HEAD"]
     share = lambda z: 1 - (z - top) / (BLADE + SOCKET)
