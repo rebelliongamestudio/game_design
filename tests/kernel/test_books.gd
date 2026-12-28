@@ -77,3 +77,33 @@ func test_what_is_true_of_our_own_past_says_where_it_was_read() -> void:
 
 func __entry(code: String) -> BookEntry:
 	return data.book_entries.filter(func(e: BookEntry) -> bool: return e.code == code)[0]
+
+
+## Every name that leads to an entry (book_terms.csv) is one the game shows, and its entry is there.
+func test_every_term_is_a_name_of_the_game() -> void:
+	assert_gt(data.book_terms.size(), 0)
+	var named: Dictionary[String, bool] = {}
+	for sec in data.fact_card_sections:
+		for field: String in sec.fields:
+			named["fact:" + field] = true
+	for sec in data.manor_card_sections:
+		for key: String in sec.keys:
+			named["fact:" + key] = true
+	for term: String in data.book_terms:
+		assert_not_null(BookEntry.by_code(data, data.book_terms[term]), term)
+		var code := term.get_slice(":", 1)
+		match term.get_slice(":", 0):
+			"fact":
+				assert_true(named.has(term), "%s stands on a card" % term)
+			"good":
+				assert_true(data.goods_economy.has(code), term)
+			"building":
+				assert_true(data.manor_buildings.has(code), term)
+			"law":
+				assert_not_null(LawSystem.def(data, code), term)
+			"tactic":
+				assert_true(data.battle_tactics.has(code), term)
+			"window":
+				assert_true(code in ["envoys", "champions", "fled"], term)
+			_:
+				fail_test("%s is of no kind" % term)

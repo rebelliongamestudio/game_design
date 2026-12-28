@@ -171,6 +171,7 @@ func __foe_tactics() -> PackedStringArray:
 func __fill_result() -> void:
 	%Title.text = __line("ui.report.storm_of" if __stormed() else "ui.report.battle_at", {"place": _report.place})
 	%Verdict.text = __line(__verdict(), {"name": _report.outcome.town_label})
+	BookTerm.mark(%Fled, session, "window:fled")
 	%When.text = __line("ui.report.when", {"days": _report.duration_days, "from": Calendar.date_of_day(_report.start_day),
 		"to": Calendar.date_of_day(_report.end_day)})
 	%When.visible = true

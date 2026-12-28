@@ -124,6 +124,7 @@ screens/ui,manor_card_sections
 screens/ui,fact_card_sections
 screens/ui,book_entries
 screens/ui,book_figures
+screens/ui,book_terms
 screens/ui,talk_poses
 screens/ui,talk_pose_bands
 screens/ui,talk_pose_traits
