@@ -21237,6 +21237,12 @@ msgstr "No battle"
 msgid "letter.label.not_reached"
 msgstr "Not reached"
 
+msgid "letter.label.now"
+msgstr "Today"
+
+msgid "letter.label.now_of"
+msgstr "{who}, today"
+
 #. the date and the kind of a piece of news added to a letter later
 msgid "letter.label.on_date"
 msgstr "{date} · {label}"
@@ -21481,8 +21487,77 @@ msgstr "Nothing here needs you this month, my lord. Every regiment is fed, and n
 msgid "letter.marshal.where"
 msgstr "{town} · {times}× · {km} km"
 
+msgid "letter.now.and_then"
+msgstr "{first} {then}"
+
+msgid "letter.now.call_back"
+msgstr "Called back to {town}, they would eat from that town's stores."
+
+msgid "letter.now.camp_empty"
+msgstr "{town}, where they are camped, has no stores left."
+
+msgid "letter.now.camp_feeds"
+msgstr "{town}, where they are camped, feeds them."
+
+msgid "letter.now.cut"
+msgstr "The road from {town} is cut near {place} by {who}. {help}"
+
+msgid "letter.now.deserted"
+msgstr "Deserted so far: {men}."
+
+msgid "letter.now.fed"
+msgstr "The wagons from {town} bring their whole ration."
+
+msgid "letter.now.front"
+msgstr "{town} lies ahead of them, toward the enemy, and sends no wagons back."
+
+msgid "letter.now.gone"
+msgstr "This regiment is no more."
+
+msgid "letter.now.leaving"
+msgstr "More will go: {why}."
+
+msgid "letter.now.leaving_hunger"
+msgstr "they have nothing to eat"
+
+msgid "letter.now.leaving_morale"
+msgstr "their morale is down to {morale}"
+
+msgid "letter.now.leaving_training"
+msgstr "they are hardly trained"
+
+msgid "letter.now.leaving_unpaid"
+msgstr "they have had no full pay for {months_as_months}"
+
+msgid "letter.now.light_load"
+msgstr "{town} sends only {percent}% of what they eat."
+
+msgid "letter.now.men"
+msgstr "{men} men, with food for {days_as_days}."
+
+msgid "letter.now.men_no_food"
+msgstr "{men} men, and no food left."
+
+msgid "letter.now.no_town"
+msgstr "No town supplies them."
+
+msgid "letter.now.ordered"
+msgstr "The order to supply them from {town} is still on its way."
+
+msgid "letter.now.riding"
+msgstr "The first wagons from {town} are on the road."
+
+msgid "letter.now.stay"
+msgstr "No more are leaving."
+
+msgid "letter.now.town_low"
+msgstr "The stores of {town}, which feeds them, are running out."
+
 msgid "letter.order.attack"
 msgstr "Attack {foe}"
+
+msgid "letter.order.call_back"
+msgstr "Call {regiment} back to {town}"
 
 msgid "letter.order.carry"
 msgstr "Carry {days_as_days}"
@@ -21510,6 +21585,12 @@ msgstr "FORGIVE HOUSE {house}"
 
 msgid "letter.order.dues_press"
 msgstr "PRESS HOUSE {house}"
+
+msgid "letter.order.hang_deserters"
+msgstr "Decree: hang deserters"
+
+msgid "letter.order.hang_deserters_hint"
+msgstr "The desertion law of the whole realm, sent by courier: {gold} gold in all. Fewer men run; the people, the crown's name and the men's morale pay for it every month."
 
 msgid "letter.order.house_home"
 msgstr "SEND HOUSE {house}'S MEN HOME"
@@ -23402,6 +23483,9 @@ msgstr "{character} is not at your court, where the Spymaster's people could get
 
 msgid "order.refused.inquiry_under_way"
 msgstr "The Spymaster is still looking into {character}, and takes one person at a time"
+
+msgid "order.refused.is_fed"
+msgstr "{regiment} has a town that feeds it, or an order for one on its way."
 
 msgid "order.refused.king_coord_not_whole"
 msgstr "{field} must be a whole metre coordinate"

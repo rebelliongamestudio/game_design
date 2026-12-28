@@ -3,8 +3,10 @@ extends RefCounted
 ## The next town, when one that feeds supply lines runs low: which towns take over the regiments that draw
 ## on it, and the one order that sends them all there (`ORDER`). Worked out when the king reads the Marshal's
 ## letter (ArmyLetters), so it names the regiments and the stores as they are then. Nothing of it is kept.
+## Regiments that no town feeds find theirs by the same search and get it by the same order, `from` UNFED.
 
 const ORDER := "SUPPLY_TOWN_CHANGE"  ## params: from, town, regiments; each keeps the load its line has
+const UNFED := ""  ## the `from` of the regiments that no town feeds
 
 
 ## A town that takes over some of them.
@@ -65,6 +67,7 @@ class Search:
 	var __state: GameState
 	var __foes: SupplyLines.Foes
 	var __towns: Array[String] = []
+	var __days := 0  ## how long the town must be able to feed them; those with nothing to eat ask for less
 	var __pledged: Dictionary[String, int] = {}  ## what the lines take from each town in a month
 	var __rate: Dictionary[String, int] = {}  ## the load each regiment's line has
 	var __least: Dictionary[String, int] = {}  ## what any town sends him in a month at the least: the road takes nothing
@@ -73,14 +76,16 @@ class Search:
 	var __away: Dictionary[String, Dictionary] = {}  ## town -> regiment -> km as the crow flies, of those the wagons might reach
 	var __km: Dictionary[String, Dictionary] = {}  ## town -> regiment -> km by road, TOO_FAR or CUT; the roads looked for
 
-	func _init(repo: DataRepository, state: GameState, from: String) -> void:
+	## `unfed` are those that no town feeds, when `from` is UNFED.
+	func _init(repo: DataRepository, state: GameState, from: String, unfed: Array[String] = []) -> void:
 		plan.from = from
-		__waiting = SupplyRelief.fed_by(repo, state, from)
+		__waiting = SupplyRelief.fed_by(repo, state, from) if from != UNFED else unfed.duplicate()
 		if __waiting.is_empty():
 			return
 		__repo = repo
 		__state = state
 		__pledged = SupplyRelief.pledged(repo, state, from)
+		__days = int(repo.bal("supply_warn_town_days" if from == UNFED else "supply_next_town_days"))
 		var rear := KingSystem.rear(repo, state)
 		var km_px := float(MapCoords.metres_per_pack_px(repo)) / 1000.0
 		var most := repo.bal("supply_point_max_days") * repo.bal("supply_wagon_km_per_day")
@@ -92,7 +97,7 @@ class Search:
 				__sent[town] = {}
 				__open[town] = {}
 		for code in __waiting:
-			__rate[code] = SupplyLines.line(state, code).rate
+			__rate[code] = SupplyRelief.rate_of(state, code)
 			__least[code] = SupplyLines.month_sent(repo, state, code, __rate[code], 0)
 			var at := Units.position_of(repo, state, Units.row(repo, code, state))
 			for town in __towns:
@@ -205,7 +210,7 @@ class Search:
 		return Msg.make("letter.supply.no_town_far")
 
 	func __holds(town: String, more: int) -> bool:
-		return TownStores.days_of_stock(__state, town, int(__pledged.get(town, 0)) + more) >= int(__repo.bal("supply_next_town_days"))
+		return TownStores.days_of_stock(__state, town, int(__pledged.get(town, 0)) + more) >= __days
 
 	func __at_most(town: String, waiting: Array[String]) -> Bound:
 		var away := __near(town, waiting)
@@ -289,10 +294,34 @@ static func fed_by(repo: DataRepository, state: GameState, town: String) -> Arra
 	return out
 
 
+## Whether a supply order can help `code`: a regiment of the king's with men in the field whose line is broken or
+## that has none, with no order for one on its way.
+static func is_unfed(repo: DataRepository, state: GameState, code: String) -> bool:
+	if not state.regiments.has(code) or Units.is_naval(repo, code, state) or not HouseMen.is_kings(repo, state, code) \
+			or ArmySystem.fit_count(repo, state, code) <= 0 or SupplyLines.home_town(repo, state, code) != "":
+		return false
+	var line := SupplyLines.line(state, code)
+	return line == null or (line.state in [SupplyLines.CUT, SupplyLines.FRONT] and line.pending == null)
+
+
+## The load that `code`'s line has, whole where it has none.
+static func rate_of(state: GameState, code: String) -> int:
+	var line := SupplyLines.line(state, code)
+	return line.rate if line != null else 1000
+
+
 ## Who takes over the regiments that draw on `from`: the nearest town that can feed them all for
 ## supply_next_town_days, else the one that can feed the most, and so on for the rest.
 static func plan(repo: DataRepository, state: GameState, from: String) -> Plan:
-	var search := Search.new(repo, state, from)
+	return __whole(Search.new(repo, state, from))
+
+
+## Who feeds `codes`, which no town feeds (`is_unfed`): as `plan`, but supply_warn_town_days will do.
+static func plan_unfed(repo: DataRepository, state: GameState, codes: Array[String]) -> Plan:
+	return __whole(Search.new(repo, state, UNFED, codes))
+
+
+static func __whole(search: Search) -> Plan:
 	while not search.step():
 		pass
 	return search.plan
@@ -317,12 +346,15 @@ static func refusal(repo: DataRepository, state: GameState, req: ActionRequest) 
 	var town := str(req.params.get("town", ""))
 	var regiments: Variant = req.params.get("regiments", [])
 	if not regiments is Array or (regiments as Array).is_empty():
-		return Msg.make("order.refused.none_draw_on", {"town": from})
+		return Msg.make("order.refused.none_draw_on", {"town": from if from != UNFED else town})
 	if not TownStores.is_realm_town(repo, state, town):
 		return Msg.make("order.refused.not_realm_town", {"town": town})
 	var drawing := fed_by(repo, state, from)
 	for code: Variant in regiments:
-		if not str(code) in drawing:
+		if from == UNFED:
+			if not is_unfed(repo, state, str(code)):
+				return Msg.make("order.refused.is_fed", {"regiment": str(code)})
+		elif not str(code) in drawing:
 			return Msg.make("order.refused.not_drawing", {"regiment": str(code), "town": from})
 		var why := SupplyLines.may_supply(repo, state, str(code), town)
 		if not Msg.is_ok(why):
