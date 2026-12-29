@@ -100,13 +100,14 @@ func __add_answers(beat: ConversationBeats.OfDebate) -> void:
 		__stage._add_reply(Msg.make("ui.talk.debate_hear", {"name": Msg.person(debate.opposes)}), __stage._advance)
 	else:
 		var state := __stage.session.kernel.state
-		for offer in CouncilDebates.offers(state, debate.since_day):
+		var answers := CouncilDebates.offers(state, debate.since_day)
+		for offer in answers:
 			var cost := [__cost(debate, String(offer.request.params["side"]))]
 			if CouncilDebates.withdraws(offer.request.params):
 				cost.append(__taken_back(debate))
 			# the ruling is on the quarrel: the king is told what becomes of the decree. A save from
 			# before quarrels held their law says it of any decree.
-			elif debate.order == "LAW_SET" and (debate.law == "" or CouncilDebates.withdrawable(state, debate)):
+			elif debate.order == "LAW_SET" and (debate.law == "" or CouncilDebates.can_withdraw(answers)):
 				cost.append(Msg.make("ui.talk.debate_decree_stands", {"label": debate.label}))
 			__stage._add_reply(offer.label, __rule.bind(offer.request), cost)
 
