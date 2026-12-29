@@ -7,3 +7,4 @@ war_aftermath_days,62,"days after the invasion's last host crossed (day 598) at 
 bond_month,11,"the month (a tick) whose opening figures decide the bond of the Louthton, answered in time or not: the month the chain reckons in when no matter is left waiting (PROLOGUE_ACTS.md §3.4)"
 works_men_km,5,"a regiment of the king's that stands within this many km of the mill or granary the first month is told about is there (StoryWorks.men_there)"
 beat_gap_days,2,"days from one scene of the story that opened by its day to the next such scene, at the least (EventSystem.open_day)"
+works_letter_days,3,"days after the first mill or granary of the king's is begun until its reeve writes (FirstMonthLetters)"

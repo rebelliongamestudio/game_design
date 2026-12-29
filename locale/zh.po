@@ -3024,6 +3024,15 @@ msgstr "五个人按着同一块冷铁起誓，密探总管留意着他们下跪
 msgid "council.template.event_c0_01_purse.any.0.text"
 msgstr "先呈上来的是账簿，而不是演说。总管念得兴致盎然；首相搁在椅子扶手上的那只手，一动不动。"
 
+msgid "council.template.event_c0_01m_later.any.0.text"
+msgstr "她合上账本，留在你桌上，没有带走。那一栏里的“无”字，她说，明天还会在那儿。"
+
+msgid "council.template.event_c0_01m_see_to_it.any.0.text"
+msgstr "她当场把命令写好，念给你听：{works_manor}，{works_building}一座，木料石料从你自己的库房出。念完她停了停，看你有没有要改的。"
+
+msgid "council.template.event_c0_01m_show_me.any.0.text"
+msgstr "她叫人取来地图，铺在薄账旁边，手指落在 {works_manor}。人最多的是这一座，她说，不过七座都值得看一眼。"
+
 msgid "council.template.event_c0_02_investigate.any.0.text"
 msgstr "一千五百金付给了没有名字的人，烛芯还没剪，Quill 已经走了。"
 
@@ -7321,6 +7330,15 @@ msgstr "一位先算账的国王"
 
 msgid "data.chapter_choice.c0_01.purse.label"
 msgstr "先给我看账本，再听演说"
+
+msgid "data.chapter_choice.c0_01m.later.label"
+msgstr "过些日子再说。先看王室的账。"
+
+msgid "data.chapter_choice.c0_01m.see_to_it.label"
+msgstr "你替我建，地方由你挑。"
+
+msgid "data.chapter_choice.c0_01m.show_me.label"
+msgstr "带我去看那些地。"
 
 msgid "data.chapter_choice.c0_02.investigate.effects.1"
 msgstr "付给线人"
@@ -21317,6 +21335,24 @@ msgstr "陛下，{house}家族本月该缴 {dues} 金的税，扣下了 {gold} �
 msgid "letter.dues.talk"
 msgstr "您也可以先听听{character}怎么说：此人在您的御前，替这一家说话。"
 
+msgid "letter.first_account.crown"
+msgstr "王国交给王室，除去宫廷和军队的用度：{gold} 金，{goods} 民用物资。"
+
+msgid "letter.first_account.next"
+msgstr "下个月起，这些数字每天都在顶栏上，把鼠标停在上面就能看到来历。"
+
+msgid "letter.first_account.orders"
+msgstr "您自己下的命令，一共花了 {gold} 金。"
+
+msgid "letter.first_account.own"
+msgstr "这是您的头一个月，我替您把几笔账分开写。您自己的庄园交到您手里：{gold} 金，{goods} 民用物资。"
+
+msgid "letter.first_account.works"
+msgstr "{manor}的{building}建成以后，那里这个月交了 {goods}；没有它，只会有 {without}。"
+
+msgid "letter.first_works.text"
+msgstr "地基挖好了，石头也运到了。照现在的人手，{building}{days_as_days}后完工。您若肯多付三十个人的工钱，还能早 {sooner} 天。"
+
 msgid "letter.gold_change"
 msgstr "{gold_signed} 金"
 
@@ -22410,6 +22446,12 @@ msgstr "大批逃亡：{who}"
 
 msgid "letter.title.faction"
 msgstr "派系密报：{faction}"
+
+msgid "letter.title.first_account"
+msgstr "头一个月的账"
+
+msgid "letter.title.first_works"
+msgstr "{manor}的管事来信"
 
 msgid "letter.title.forage_havoc"
 msgstr "纵兵劫掠：{who}"

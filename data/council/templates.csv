@@ -198,6 +198,9 @@ converse_no_one,,"The herald coughs. ""None you address are present, my lord."""
 event_c0_01_hear,,"One by one the offices speak, and the last of them speaks longer than he meant to. Lord Malvern does not say well done, but he sits back."
 event_c0_01_purse,,The ledgers come up before the speeches do. The Steward reads with evident pleasure; the Chancellor's hand is very still on the arm of his chair.
 event_c0_01_oath,,"Five men swear on the same cold iron, and the Spymaster watches the order in which they kneel."
+event_c0_01m_show_me,,"She has the map brought and spreads it beside the thin book, and her finger comes down on {works_manor}. That one has the most people, she says, but all seven are worth a look."
+event_c0_01m_see_to_it,,"She writes the order where she stands and reads it out to you: {works_manor}, one {works_building}, the timber and the stone from your own stores. Then she waits, in case there is a word you want changed."
+event_c0_01m_later,,"She shuts the book and leaves it on your table instead of taking it with her. The last column, she says, will still say none tomorrow."
 event_c0_02_suppress,,The Marshal is already calling for horses. Nobody at the table meets the Chaplain's eye.
 event_c0_02_investigate,,"Fifteen hundred gold goes out to men with no names, and Quill is gone before the candles are trimmed."
 event_c0_02_summon,,A safe conduct is written out and sealed. At the far end of the table your brother's ring stops turning for exactly one heartbeat.

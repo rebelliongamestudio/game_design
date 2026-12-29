@@ -34,8 +34,11 @@ const BORDER_KINDS := [BORDER]
 const LEARNING_OPEN := "learning_open"
 const LEARNED := "learned"
 const LEARNING_KINDS := [LEARNING_OPEN, LEARNED]
+## The two letters of the first month (FirstMonthLetters).
+const FIRST_WORKS := "first_works"
+const FIRST_ACCOUNT := "first_account"
 ## Told on the news bar too, by their titles, the day they come.
-const NEWS_KINDS := [BORDER, LEARNING_OPEN, LEARNED]
+const NEWS_KINDS := [BORDER, LEARNING_OPEN, LEARNED, FIRST_WORKS, FIRST_ACCOUNT]
 
 
 ## Which cap a kind of letter counts against: "supply", "battle", "law",

@@ -3261,6 +3261,15 @@ msgstr "Five men swear on the same cold iron, and the Spymaster watches the orde
 msgid "council.template.event_c0_01_purse.any.0.text"
 msgstr "The ledgers come up before the speeches do. The Steward reads with evident pleasure; the Chancellor's hand is very still on the arm of his chair."
 
+msgid "council.template.event_c0_01m_later.any.0.text"
+msgstr "She shuts the book and leaves it on your table instead of taking it with her. The last column, she says, will still say none tomorrow."
+
+msgid "council.template.event_c0_01m_see_to_it.any.0.text"
+msgstr "She writes the order where she stands and reads it out to you: {works_manor}, one {works_building}, the timber and the stone from your own stores. Then she waits, in case there is a word you want changed."
+
+msgid "council.template.event_c0_01m_show_me.any.0.text"
+msgstr "She has the map brought and spreads it beside the thin book, and her finger comes down on {works_manor}. That one has the most people, she says, but all seven are worth a look."
+
 msgid "council.template.event_c0_02_investigate.any.0.text"
 msgstr "Fifteen hundred gold goes out to men with no names, and Quill is gone before the candles are trimmed."
 
@@ -7609,6 +7618,15 @@ msgstr "a king who counted first"
 
 msgid "data.chapter_choice.c0_01.purse.label"
 msgstr "Show me the books before the speeches"
+
+msgid "data.chapter_choice.c0_01m.later.label"
+msgstr "Another day. The crown's books come first."
+
+msgid "data.chapter_choice.c0_01m.see_to_it.label"
+msgstr "Build it for me, then. You choose where."
+
+msgid "data.chapter_choice.c0_01m.show_me.label"
+msgstr "Show me the land"
 
 msgid "data.chapter_choice.c0_02.investigate.effects.1"
 msgstr "paid out to the informers"
@@ -21722,6 +21740,24 @@ msgstr "My lord, House {house} has kept back {gold} of the {dues} gold it owes t
 msgid "letter.dues.talk"
 msgstr "You may first hear {character}, who sits at your council and speaks for the house."
 
+msgid "letter.first_account.crown"
+msgstr "The realm paid the crown, once the court and the army were kept, {gold} gold and {goods} civil goods."
+
+msgid "letter.first_account.next"
+msgstr "From now on these figures stand in the bar at the top every day. Rest the pointer on one and it says where it came from."
+
+msgid "letter.first_account.orders"
+msgstr "The orders you gave yourself cost {gold} gold in all."
+
+msgid "letter.first_account.own"
+msgstr "This is your first month, and I have written the accounts apart. Your own manors put into your hand {gold} gold and {goods} civil goods."
+
+msgid "letter.first_account.works"
+msgstr "Since the {building} was finished, {manor} has given {goods} this month. Without it, it would have been {without}."
+
+msgid "letter.first_works.text"
+msgstr "The footings are dug and the stone has come. With the hands we have, the {building} is finished in {days_as_days}. If you would pay the wages of thirty men more, it could be {sooner} days sooner."
+
 #. a letter fact's text (GameState.missives[*].facts[*].text; I18N step 20b)
 msgid "letter.gold_change"
 msgstr "{gold_signed} gold"
@@ -22960,6 +22996,12 @@ msgstr "The Steward's clerks: dues withheld"
 
 msgid "letter.title.faction"
 msgstr "Report on a faction — {faction}"
+
+msgid "letter.title.first_account"
+msgstr "The first month's account"
+
+msgid "letter.title.first_works"
+msgstr "From the reeve of {manor}"
 
 msgid "letter.title.forage_havoc"
 msgstr "Havoc: {who}"
