@@ -344,6 +344,16 @@ MODEL_LOADERS = ("UNETLoader", "UnetLoaderGGUF")  # the node that names a job's 
 LOADED_MARK = OUT_DIR / ".comfy_loaded"  # the diffusion model the last run left in ComfyUI
 
 
+def paint_over(graph: dict, picture: str, denoise: float) -> dict:
+    """Start the zimage graph from a picture's own latent instead of an empty one."""
+    vae = next(k for k, n in graph.items() if n["class_type"] == "VAELoader")
+    sampler = next(n for n in graph.values() if n["class_type"] == "KSampler")
+    graph["repaint_image"] = {"class_type": "LoadImage", "inputs": {"image": picture}}
+    graph["repaint_latent"] = {"class_type": "VAEEncode", "inputs": {"pixels": ["repaint_image", 0], "vae": [vae, 0]}}
+    sampler["inputs"].update(latent_image=["repaint_latent", 0], denoise=denoise)
+    return graph
+
+
 def free_models() -> bool:
     """Unload ComfyUI's models when its queue is empty. On Apple unified memory
     ComfyUI otherwise keeps the last models (~44 GB after a Qwen-Image-Edit
@@ -500,6 +510,10 @@ def main() -> int:
                     help="edit presets: 1-3 comma-separated PNGs; the first is edited, the others are references")
     ap.add_argument("--instruction", default="",
                     help="edit presets: what to change, put before the row prompt (or alone without --ids)")
+    ap.add_argument("--repaint", default="",
+                    help="zimage: a PNG that is painted anew instead of an empty canvas; the output takes its size")
+    ap.add_argument("--denoise", type=float, default=0.55,
+                    help="with --repaint: how much is new, 0 (nothing) to 1 (all); 0.5-0.6 keeps the composition, 0.35-0.4 a face")
     ap.add_argument("--tag", default="",
                     help="edits: a readable name part, e.g. infantry_body_front (default: the instruction's first words)")
     ap.add_argument("--keep-loaded", action="store_true",
@@ -588,6 +602,16 @@ def main() -> int:
             k = float(args.res) / float(max(w, h))
             r["width"] = max(128, int(round(w * k / 16.0)) * 16)
             r["height"] = max(128, int(round(h * k / 16.0)) * 16)
+    repaint = Path(args.repaint).expanduser().resolve() if args.repaint else None
+    if repaint:
+        if args.model != "zimage":
+            print(f"--repaint is painted by zimage, not {args.model}", file=sys.stderr)
+            return 2
+        if not repaint.exists():
+            print(f"no such picture: {repaint}", file=sys.stderr)
+            return 2
+        for r in rows:
+            r["width"], r["height"] = png_size(repaint)
     if args.limit:
         rows = rows[: args.limit]
     if not rows:
@@ -610,6 +634,7 @@ def main() -> int:
               "NEGATIVE.txt is not applied")
 
     uploaded = [] if args.dry_run else [upload(p) for p in images]
+    repaint_name = upload(repaint) if repaint and not args.dry_run else ""
     # Same seed + same first words would overwrite an earlier edit:
     # the hash keys the name to the whole instruction and the pictures.
     edit_key = hashlib.sha1("\n".join([args.instruction] + [p.name for p in images]).encode()).hexdigest()[:6]
@@ -631,6 +656,8 @@ def main() -> int:
                 tag += "_" + Path(args.style_file).stem.replace("STYLE_CORE_", "").lower()
             if args.res:
                 tag += "_r%d" % args.res
+            if repaint:
+                tag += f"_{repaint.stem}_d{args.denoise:g}"
             if preset.get("edit"):
                 tag += f"_{edit_label}_{edit_key}"
             if r["id"] == "EDIT":
@@ -652,6 +679,8 @@ def main() -> int:
             graph = make_graph(template, values)
             if preset.get("edit"):
                 graph = prune_images(graph, template, len(uploaded))
+            if repaint:
+                graph = paint_over(graph, repaint_name, args.denoise)
             try:
                 payload = {"prompt": graph, "client_id": uuid.uuid4().hex}
                 if args.front:
