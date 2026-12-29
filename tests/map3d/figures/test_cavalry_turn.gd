@@ -53,7 +53,7 @@ func _pose(turn: int, phase: float) -> Dictionary:
 
 func test_plan_admits_one_march_phase() -> void:
 	var plan: Dictionary = Horse.load_plan(PLAN)
-	assert_eq(plan.march_phase, 63.0 / 104.0, "MARCH key 63/104")
+	assert_eq(plan.march_phase, 39.0 / 144.0, "MARCH key 39/144")
 	assert_eq(plan.rider_root, "Saddle")
 	assert_eq(plan.stand_clip, "MARCH", "the stand is the held MARCH pose, seated")
 
@@ -70,18 +70,17 @@ func test_landmarks_connect_every_leg_chain_exactly() -> void:
 		assert_ne(bone.head, bone.tail, bone.name)
 
 
-## At 63/104 of the heavy knight's run the left hind and the right fore stand (the run's only
-## two-hooves-down keys are 63-70 and 84-91; at 84-91 both hinds are 0.26-0.56 m up and flexed), and
-## the left fore and right hind are up 131 / 124 mm, swinging: they step first and last.
+## At 39/144 of the canter its diagonal pair stands, the left fore and the right hind (keys 33 to 65), and the left
+## hind and the right fore are up 51 / 125 mm, swinging: they step first and last.
 func test_two_hooves_stand_at_the_admitted_phase() -> void:
 	var march_g: Dictionary = Math.fk(_rest.bones, _march)
 	var down: Array = []
 	for hoof: String in Horse.HOOVES:
 		if Horse.lowest(march_g, _patches[hoof]) <= Horse.load_plan(PLAN).support_m:
 			down.append(hoof)
-	assert_eq(down, ["HindHoof.L", "FrontHoof.R"])
-	for hoof: String in ["FrontHoof.L", "HindHoof.R"]:
-		assert_between(Horse.lowest(march_g, _patches[hoof]), 0.1, 0.15, hoof)
+	assert_eq(down, ["FrontHoof.L", "HindHoof.R"])
+	for hoof: String in ["HindHoof.L", "FrontHoof.R"]:
+		assert_between(Horse.lowest(march_g, _patches[hoof]), 0.04, 0.15, hoof)
 
 
 func test_leaves_and_rejoins_march_exactly_and_never_moves_the_root() -> void:
