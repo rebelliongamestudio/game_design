@@ -434,7 +434,7 @@ func _apply_dev_mode() -> void:
 	if reign_screen() != null:
 		var v := reign_screen().map3d_view()
 		if v != null:
-			v.set_dev_mode(game_settings.dev_mode())
+			v.dev_mode_switched()
 	if _ledger_screen != null:
 		_ledger_screen.refresh()
 

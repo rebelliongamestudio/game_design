@@ -21,7 +21,8 @@ var supply: SupplyAnswers
 var battles: BattleAnswers
 ## DEV MODE (the pause menu's switch): every realm's
 ## regiments on the map, not only the player's.
-var dev := false
+var dev: bool:
+	get: return DevMode.on
 ## -> GameState (Map3DFeed.state_fn; a preview gives a blank state).
 ## Unset (the default), the state is null.
 var state_fn: Callable = Callable()
@@ -46,10 +47,10 @@ var _per_revision: Dictionary = {}
 
 func _init(p_repo: DataRepository) -> void:
 	repo = p_repo
-	units = UnitAnswers.new(repo, state, revision)
+	sight = SightAnswers.new(repo, state, revision)
+	units = UnitAnswers.new(repo, state, revision, sight)
 	land = LandAnswers.new(repo, state)
 	rides = CourierAnswers.new(repo, state)
-	sight = SightAnswers.new(repo, state, revision)
 	supply = SupplyAnswers.new(repo, state, revision)
 	battles = BattleAnswers.new(repo, state, revision)
 
@@ -89,14 +90,7 @@ func per_revision(name: StringName, make: Callable) -> Variant:
 ## The units the map draws, each at its true place: in DEV MODE every realm's, else the player's and the foes in
 ## sight. A FOGGED one (a foe out of DEV MODE) shows no bars, no road ahead and no order menu, and its people only
 ## as an estimate; the GHOSTS are where the crown last knew the others.
-func regiments() -> Array[Unit]:
-	return per_revision(&"regiments_dev" if dev else &"regiments", func() -> Array[Unit]:
-		if dev:
-			return units.all()
-		var out := units.of_realm(repo.resolve_realm("player_realm"))
-		for code in sight.foes():
-			out.append(units.row(code))
-		return out)
+func regiments() -> Array[UnitSign]: return units.signs()
 func fogged(code: String) -> bool: return not dev and units.is_foe(code)
 ## The units on the march whose road ahead the map may show, by code: an enemy's is not the crown's to see.
 func marching() -> Dictionary[String, bool]:

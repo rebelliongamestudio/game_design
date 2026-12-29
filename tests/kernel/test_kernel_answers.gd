@@ -32,8 +32,6 @@ const KNOWN := {
 	"MapManors": "province_of",
 	"MapObjects": "kingdom_card landmark_lines",
 	"MapRegiments": "army_card",
-	"MarchForecast": "arrival_days march_days_between",
-	"MarchLoad": "of",
 	"MonthAhead": "has_lived_a_month is_short",
 	"RealmBorders": "of",
 	"RealmCards": "card",

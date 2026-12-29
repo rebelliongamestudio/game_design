@@ -354,7 +354,7 @@ static func forget(repo: DataRepository, state: GameState) -> void:
 class Ghost:
 	extends RefCounted
 	var key := ""  ## its key in GameState.sightings
-	var model := ""  ## the unit it is pictured by (model_unit); "" for none
+	var sign: UnitSign = null  ## of the unit it is pictured by (model_unit); null for none
 	var at := Vector2i.ZERO  ## where it was last known, whole metres
 	var age := 0  ## days
 	var source := ""  ## Sighting.SEEN, SPY or RUMOUR
@@ -388,7 +388,8 @@ static func ghosts_beside(repo: DataRepository, state: GameState, seen_now: Arra
 			continue
 		var ghost := Ghost.new()
 		ghost.key = String(k)
-		ghost.model = model_unit(state, g.kind, g.code)
+		var pictured := Units.row(repo, model_unit(state, g.kind, g.code), state)
+		ghost.sign = UnitSign.of(repo, pictured) if pictured != null else null
 		ghost.at = Vector2i(g.x_m, g.y_m)
 		ghost.age = state.absolute_day() - g.day
 		ghost.source = g.source

@@ -137,11 +137,11 @@ func __standing(observations: Dictionary) -> Array[Map3DSymbolPoint]:
 	if key == __stands_key: return __stands
 	var out: Array[Map3DSymbolPoint] = []
 	var hues: Dictionary = {}  # realm -> its frames' hue
-	for reg: Unit in observations["regiments"]:
-		var realm := reg.kingdom_code
+	for seen: UnitSign in observations["regiments"]:
+		var realm := seen.realm
 		if not hues.has(realm): hues[realm] = symbols.hue_of(ctx.repo, realm)
-		var point := symbols.point_of(ctx.repo, reg, Vector2.ZERO, hues[realm])
-		point.world = ctx.ground_of_pack(src.game.units.position_of(reg.regiment_code))
+		var point := symbols.point_of(ctx.repo, seen, Vector2.ZERO, hues[realm])
+		point.world = ctx.ground_of_pack(src.game.units.position_of(seen.code))
 		out.append(point)
 	for ghost: Sight.Ghost in observations["ghosts"]:
 		var point := symbols.ghost_of(Sighting.GHOST_CODE + ghost.key, Vector2.ZERO)
@@ -206,18 +206,19 @@ func _cut() -> Array:
 	var h := badge_height()
 	var frame := Rect2(Vector2.ZERO, cam.view_size).grow(h * 4.0)
 	var points: Array[ArmyCounters.Point] = []
-	for r: Unit in src.game.regiments():
-		if src.units.has_piece(r.regiment_code):
-			continue  # the piece is the unit: nothing over it
-		var ground := ctx.pack_ground(src.game.units.position_of(r.regiment_code))
+	var bare: Array[String] = []  # the piece is the unit: nothing over it
+	for seen in src.game.regiments():
+		if not src.units.has_piece(seen.code):
+			bare.append(seen.code)
+	for code in src.game.units.largest_first(bare):
+		var ground := ctx.pack_ground(src.game.units.position_of(code))
 		if camera.is_position_behind(ground):
 			continue
 		var sp := camera.unproject_position(ground) / s
 		if frame.has_point(sp):
-			var code := r.regiment_code
 			var men := src.game.sight.reckoned_men(code)
 			var text := "≈" + Msg.num(men) if src.game.fogged(code) else str(men)
-			points.append(ArmyCounters.Point.at(r, sp, text))
+			points.append(ArmyCounters.Point.at(src.game.units.sign_of(code), sp, text))
 	if points.is_empty():
 		return []
 	var keep_off: Array = cam.settlement_rects()
@@ -324,7 +325,7 @@ func _sync_symbol_nodes(list: Array) -> void:
 ## between two projected ends: the column walks the ground's rises and falls,
 ## and at the camera's tilt a chord over a hill would leave the piece walking off its
 ## own road.
-func _draw_routes(regiments: Array[Unit]) -> void:
+func _draw_routes(regiments: Array[UnitSign]) -> void:
 	if not src.mode.military:
 		return
 	var repo := ctx.repo
@@ -337,8 +338,8 @@ func _draw_routes(regiments: Array[Unit]) -> void:
 	var origins_ready := false
 	var kept: Dictionary = {}
 	var marching := src.game.marching()
-	for r: Unit in regiments:
-		var code := r.regiment_code
+	for seen in regiments:
+		var code := seen.code
 		if not marching.has(code):
 			continue
 		if not origins_ready:
@@ -349,12 +350,12 @@ func _draw_routes(regiments: Array[Unit]) -> void:
 		if route.is_empty():
 			continue
 		kept[code] = _road_on_screen(code, route)
-		var pts := draped(shown.get(code, ctx.to_world(src.game.units.position_of(r.regiment_code))), ctx.to_world(route[0]))
+		var pts := draped(shown.get(code, ctx.to_world(src.game.units.position_of(code))), ctx.to_world(route[0]))
 		var rest: PackedVector2Array = kept[code][1]
 		pts.append_array(rest if pts.is_empty() else rest.slice(1))
 		if pts.size() < 2:
 			continue
-		var ink := MapPalette.color_of(repo, r.kingdom_code)
+		var ink := MapPalette.color_of(repo, seen.realm)
 		MapRuler.dashed_path(self, pts, ink, w, w * 4.0, Rect2(Vector2.ZERO, cam.view_size))
 		var to: Variant = _screen_of(src.game.units.destination_of(code))
 		if to != null:
@@ -384,8 +385,8 @@ func route_ends() -> Array:
 		return out
 	var s := cam.viewport_px_scale()
 	var marching := src.game.marching()
-	for r: Unit in src.game.regiments():
-		var code := r.regiment_code
+	for seen in src.game.regiments():
+		var code := seen.code
 		if not marching.has(code):
 			continue
 		var to: Variant = _screen_of(src.game.units.destination_of(code))

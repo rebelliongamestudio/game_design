@@ -38,8 +38,8 @@ func make(state: GameState, units: UnitAnswers, sight: SightAnswers, battles: Ba
 	var codes := sight.units()
 	if dev:
 		codes = []
-		for reg in units.all():
-			codes.append(reg.regiment_code)
+		for seen in units.signs():
+			codes.append(seen.code)
 	for code in codes:
 		var held := Regiment.of(state, code)
 		if held != null and held.camp_state != null:

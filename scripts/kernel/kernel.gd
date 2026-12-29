@@ -109,7 +109,8 @@ var __sealed_at := 0
 
 func _init(repo: DataRepository) -> void:
 	data = repo
-	units = UnitAnswers.new(data, __state_now, __revision_now)
+	sight = SightAnswers.new(data, __state_now, __revision_now)
+	units = UnitAnswers.new(data, __state_now, __revision_now, sight)
 	land = LandAnswers.new(data, __state_now)
 	realm = RealmAnswers.new(data, __state_now)
 	laws = LawAnswers.new(data, __state_now)
@@ -117,7 +118,6 @@ func _init(repo: DataRepository) -> void:
 	sieges = SiegeAnswers.new(data, __state_now)
 	people = PeopleAnswers.new(data, __state_now)
 	couriers = CourierAnswers.new(data, __state_now)
-	sight = SightAnswers.new(data, __state_now, __revision_now)
 	supply = SupplyAnswers.new(data, __state_now, __revision_now)
 	battles = BattleAnswers.new(data, __state_now, __revision_now)
 	letters = LetterAnswers.new(data, __state_now)
