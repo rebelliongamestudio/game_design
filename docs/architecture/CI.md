@@ -58,7 +58,7 @@ A cache is not thrown away with the run that saved it, and the repository has 10
 
 One Godot uses one processor, and a CI machine has four. So the tests are dealt twice, both times by measured time (`tests/suite_times.json`), and a file not measured yet counts as `default_seconds`:
 
-1. The selector lays the chosen scripts in a row, category after category, and cuts it into stretches of equal time, one a machine, so that all finish together. A job is called by its categories, with the part it has of one that was cut (`GUT kernel-military 2/2, map3d 1/2`), so a red one says where to look. It takes as many machines as give each about `MACHINE_SECONDS` of tests: seven for a full run, one for a small change.
+1. The selector lays the chosen scripts in a row, category after category, and cuts it into stretches of equal time, one a machine, so that all finish together. A job is called by its categories, with the part it has of one that was cut (`GUT kernel-military 2/2, map3d 1/2`), so a red one says where to look. It takes as many machines as give each about `MACHINE_SECONDS` of tests: eight for a full run, one for a small change. A smaller number gives the answer sooner and costs a minute of setting up for each machine more; two full runs at once should still fit into the 20 jobs.
 2. `run_tests.sh` deals a machine's files to `TEST_PROCESSES` Godots, longest first, each to the Godot with the least so far: 4 in CI, 1 locally unless you set it.
 
 A Godot runs its files in sorted order, which the map's hover and picker tests rely on.
