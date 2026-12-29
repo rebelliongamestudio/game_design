@@ -117,6 +117,8 @@ world,maps
 screens/ui,ui_fonts
 screens/ui,ui_table_palette
 screens/ui,title_entrance
+screens/ui,music_cues
+screens/ui,music_pieces
 screens/ui,resource_icons
 screens/ui,chart_palette
 screens/ui,political_palette
