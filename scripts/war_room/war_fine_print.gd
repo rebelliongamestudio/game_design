@@ -53,7 +53,7 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 		var box := WarSheetInk.town_label_box(repo, t)
 		# under the name (and under a market's scales), left-aligned with the name
 		var pos := Vector2(plain.position.x + plain.size.y, box.end.y + note_px * 0.9)
-		for text: String in [town_note(b, land.works_of(code)), works_note(repo, WarEconomy.works(repo)[code]) if WarEconomy.works(repo).has(code) else ""]:
+		for text: String in [town_note(b, land.works_of(code)), works_note(repo, TownOutput.works(repo)[code]) if TownOutput.works(repo).has(code) else ""]:
 			if text == "":
 				continue
 			# the line's own extent, from its cap height to its descenders — never the

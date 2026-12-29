@@ -109,7 +109,7 @@ func test_the_three_rates_read_three_fees_on_a_long_road() -> void:
 				continue
 			var words: Array = []
 			for rate: int in SupplyLines.RATES:
-				words.append(SupplyLines.gold_words(SupplyLines.day_fee_milli(repo, s, String(c), rate, km, RoadLoss.of_length(repo, km))))
+				words.append(Msg.milligold(SupplyLines.day_fee_milli(repo, s, String(c), rate, km, RoadLoss.of_length(repo, km))))
 			assert_ne(words[0], words[1], str(words))
 			assert_ne(words[1], words[2], str(words))
 			assert_ne(String(words[1]), "0.0", "not nothing")
@@ -117,9 +117,9 @@ func test_the_three_rates_read_three_fees_on_a_long_road() -> void:
 	fail_test("no road of 100 km from a realm town")
 
 func test_gold_words_read_tenths() -> void:
-	assert_eq(SupplyLines.gold_words(0), "0.0")
-	assert_eq(SupplyLines.gold_words(361), "0.4")
-	assert_eq(SupplyLines.gold_words(12345), "12.3")
+	assert_eq(Msg.milligold(0), "0.0")
+	assert_eq(Msg.milligold(361), "0.4")
+	assert_eq(Msg.milligold(12345), "12.3")
 
 
 # --- the supply town chosen on the march's confirm

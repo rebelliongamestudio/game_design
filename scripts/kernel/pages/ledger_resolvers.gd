@@ -370,7 +370,7 @@ static func _label_of_raw(repo: DataRepository, state: GameState, id: String) ->
 	var rest := LedgerLinks.rest(id)
 	match kind:
 		"type":
-			var type := Ledger.type_row(repo, rest)
+			var type := LedgerType.find(repo, rest)
 			return type.named() if type != null else ""
 		"manor":
 			return MapManors.label_of(repo, int(rest)) if repo.manors.has(int(rest)) else ""

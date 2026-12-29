@@ -109,11 +109,6 @@ static func day_fee_milli(repo: DataRepository, state: GameState, code: String, 
 		/ Calendar.DAYS_PER_TICK
 
 
-## Milligold read in tenths of a gold ("0.4") — for display only.
-static func gold_words(milli: int) -> String:
-	return "%.1f" % (float(milli) / 1000.0)
-
-
 static func wagon_days(repo: DataRepository, km: int) -> int:
 	var per := maxi(1, int(repo.bal("supply_wagon_km_per_day")))
 	@warning_ignore("integer_division")  # whole days, rounded up

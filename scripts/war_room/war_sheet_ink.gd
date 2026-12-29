@@ -234,7 +234,7 @@ static func graticule(repo: DataRepository, sheet: Dictionary, k: float, px_k :=
 ## A town's economic marks: the glyph of
 ## its works family ("" for none) and whether a market is centred on it.
 static func town_marks(repo: DataRepository, burg: String) -> Dictionary:
-	return {"works": String((WarEconomy.works(repo).get(burg, {}) as Dictionary).get("glyph", "")),
+	return {"works": String((TownOutput.works(repo).get(burg, {}) as Dictionary).get("glyph", "")),
 		"market": WarEconomy.market_of_town(repo, burg) != ""}
 
 
