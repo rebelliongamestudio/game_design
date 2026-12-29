@@ -254,6 +254,23 @@ func test_every_arm_has_its_own_glyph_and_label() -> void:
 		assert_false(Map3DMilitaryLegend.label_of(key).contains("."), key + "'s label is a line of the table")
 		assert_has(Array(symbols.legend_keys), key)
 	assert_eq(symbols.arm_of(repo, Unit.from_row({"organization_arm": "unknown_future_arm"})), "unknown")
+	var signs := {}
+	for key: String in symbols.glyphs:
+		assert_true(symbols.glyphs[key] is Texture2D, key)
+		signs[(symbols.glyphs[key] as Texture2D).resource_path] = true
+	assert_eq(signs.size(), symbols.glyphs.size(), "no two arms wear one sign")
+
+
+## A crown stands over a royal unit's frame, and its marker's box holds it.
+func test_a_royal_mark_makes_room_for_its_crown() -> void:
+	var symbols := _symbols()
+	var point := _point("a", Vector2.ZERO)
+	var plain := symbols.marker(Map3DSymbolStack.new(point), Vector2.ZERO)
+	point.royal = true
+	var royal := symbols.marker(Map3DSymbolStack.new(point), Vector2.ZERO)
+	assert_eq(royal.symbol_rect, plain.symbol_rect)
+	assert_lt(royal.rect.position.y, plain.rect.position.y)
+	assert_eq(royal.rect.end, plain.rect.end)
 
 
 ## The player's two land units put on one spot, seen from symbol range: the view and the spot's design px.
