@@ -145,8 +145,8 @@ static func __waits_for(repo: DataRepository, state: GameState, host: String, mi
 		HostMind.MODE_ASSEMBLE:
 			if mind.kept_home != "":
 				out.append(Msg.make("dev.kept_home." + mind.kept_home))
-			elif HostMind.row_of(repo, state, host) != null:
-				out.append(Msg.make("dev.host.sets_out", {"date": Calendar.date_of_day(HostMind.sets_out_on(repo, state, host))}))
+			elif HostMind.row_of(repo, state, host) != null and not HostMind.guards_camp(state, host):
+				out.append(Msg.make("dev.host.sets_out", {"date": Calendar.date_of_day(HostDepots.sets_out_on(repo, state, host))}))
 		HostMind.MODE_ADVANCE:
 			out.append(Msg.make("dev.host.looks_again", {"date": Calendar.date_of_day(maxi(state.absolute_day(),
 				mind.think_day + int(repo.bal("ai_think_days"))))}))

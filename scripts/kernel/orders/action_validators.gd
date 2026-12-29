@@ -47,7 +47,13 @@ static func validate_army(data: DataRepository, req: ActionRequest, state: GameS
 		return Msg.make("order.refused.no_troops", {"regiment": code})
 	var dest := Vector2(float(req.params.get("x", -1.0)), float(req.params.get("y", -1.0)))
 	var foe := String(req.params.get("foe", ""))
-	if foe != "":
+	var burn := String(req.params.get("burn", ""))
+	if burn != "":
+		var no_camp := CampBurning.refusal(data, state, code, burn)
+		if not Msg.is_ok(no_camp):
+			return no_camp
+		dest = EnemyFood.camp_px(data, state, burn)
+	elif foe != "":
 		var unseen := ArmyAttack.refusal(data, state, reg, foe)
 		if not Msg.is_ok(unseen):
 			return unseen

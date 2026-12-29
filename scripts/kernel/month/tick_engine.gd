@@ -325,6 +325,9 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			ArmyTraining.camp_day(data, state)
 			Sight.update(data, state)
 			TownMilitia.send_back(data, state)
+			for said in CampBurning.day_step(data, state):
+				DayResolution.edit_of(state).journal.attacks_ended.append(said)
+				MissiveLog.add(data, state, OrderLetters.camp_burning(data, state, said))
 		"SUPPLY_AND_CONDUCT":
 			return __run_pieces([
 				func() -> void:

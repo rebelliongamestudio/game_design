@@ -159,8 +159,13 @@ static func say_on(card: FactCard, repo: DataRepository, state: GameState, host:
 		return
 	if news.word == STARVING and __age(repo, state, news) == 0:
 		card.say("foe_doing", Msg.make("card.foe_food.stands"))
-	var road := road_of(repo, state, news, HostRoad.blockers(repo, state))
 	card.say("foe_food", Msg.make("card.foe_food." + news.word))
+	if HostDepots.is_burnt(repo, state, host):   # whoever burned it was the king's: he knows
+		card.say("foe_road", Msg.make("card.foe_food.camp_burnt"))
+		card.say("foe_food_news", __told(news.source, __age(repo, state, news)))
+		card.say("foe_judgement", Msg.make("card.foe_food.judge_%s_burnt" % news.word))
+		return
+	var road := road_of(repo, state, news, HostRoad.blockers(repo, state))
 	card.say("foe_road", Msg.make("card.foe_food.road_open") if road.cut_by == "" \
 		else Msg.make("card.foe_food.road_cut", {"regiment": road.cut_by}))
 	card.say("foe_food_news", __told(news.source, __age(repo, state, news)))
@@ -174,6 +179,12 @@ static func camp_card(repo: DataRepository, state: GameState, host: String) -> F
 	var realm := repo.resolve_realm("raider_realm")
 	var card := FactCard.new("camp", host, Msg.make("card.camp.title"), realm, repo.realm_label(realm))
 	card.subtitle = Msg.make("card.camp.over_the_border")
+	if HostDepots.is_burnt(repo, state, host):
+		var day := HostMind.of(state, host).burnt_day
+		card.say("camp_days", Msg.make("card.camp.burnt"))
+		card.say("camp_refill", Msg.make("card.camp.refill_after", {"date": Calendar.date_of_day(day + int(repo.bal("host_depot_burnt_days")))}))
+		card.say("camp_news", Msg.make("card.camp.burnt_on", {"date": Calendar.date_of_day(day)}))
+		return card
 	var count := __count(repo, state, host)
 	card.say("camp_days", (count.fact as Missive.Fact).told() if count != null else Intel.unclear())
 	card.say("camp_refill", Msg.make("card.camp.refill"))
@@ -241,11 +252,12 @@ static func __near_camp(repo: DataRepository, state: GameState, host: String, at
 		int(round(repo.bal("spy_radius_km") * 1000.0)))
 
 
-## The newest letter in which a spy counted the depot of `host`, null for none.
+## The newest letter in which a spy counted the depot of `host`, null for none; none from before it was burned.
 static func __count(repo: DataRepository, state: GameState, host: String) -> Missive.Found:
 	var key := "%s@%s" % [DAYS_FACT, host]
 	var found := MissiveLog.newest_with(state, key, func(_letter: Missive, _fact: Missive.Fact) -> bool: return true)
-	return found if found != null and state.absolute_day() - found.letter.day <= int(repo.bal("foe_count_keep_days")) else null
+	return found if found != null and state.absolute_day() - found.letter.day <= int(repo.bal("foe_count_keep_days")) \
+		and found.letter.day > HostMind.of(state, host).burnt_day else null
 
 
 ## The days since `news` was noted. It is noted at a day's end, so that of a host still in sight is today's.
