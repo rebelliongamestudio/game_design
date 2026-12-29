@@ -29,9 +29,31 @@ static var _shared_hash := {}   # table -> the hash of its pristine rows' values
 ## Each entry is one campaign state (~12 MB): 12 hold ~150 MB.
 const CAMPAIGN_CACHE_SIZE := 12
 static var _campaigns := {}   # key -> pristine GameState, least recently used first
+## The tables that hold most of a campaign's people, half of the time it took to give a test records
+## of its own. Tests rarely write them, so their records stay shared with the cached campaign, and a
+## test takes one to write as the kernel does (StateRecord.edit, UnitRoster.edit_of);
+## `shared_records_written` finds one that did not.
+const SHARED_RECORDS: Array[String] = ["military_cohorts", "military_rosters", "army_roster"]
+static var _records_hash := {}   # a cached campaign -> its SHARED_RECORDS' hashes, as built
+static var _handed_out := {}   # the cached campaigns handed out since the last check, as keys
+static var _records_written: Array[String] = []   # what an evicted campaign was found with
 ## A row's script -> its fields' names. As StringName: get and set turn a String into one at every
 ## call, which is most of what reading a row costs.
 static var _fields: Dictionary[Script, Array] = {}
+## What the kernel works out from a few tables and keeps on the repository (DerivedCache), too dear for
+## every test to work out for itself: the land's polygons by place 50 ms, the couriers' network 270.
+## By bucket, the tables it is worked out from: a repository in which these are as in
+## another gets what was worked out for that one (SharedDerived). test_suite_data.gd holds the lists to
+## what the kernel reads.
+const SOURCES: Dictionary[StringName, Array] = {
+	&"map_economy": [&"burgs", &"production", &"vertices", &"cells"],
+	&"road_graph": [&"balance", &"routes", &"rivers", &"road_speed", &"army_height_supply", &"cells", &"vertices"],
+}
+## So many contents of a bucket's sources are kept, the least recently used going first.
+const DERIVED_KEPT := 8
+## A shared network keeps the ways found from each node it was asked for; so many at most go from test to test.
+const TREES_KEPT := 100
+static var _derived := {}   # bucket -> {the hash of its sources -> its contents, {} when asked for once}
 static var _grids := {}   # water_open -> the pristine pack's MarchPath (null: none)
 
 
@@ -58,8 +80,92 @@ static func loaded() -> DataRepository:
 	_pristine.forget_derived()  # the colours and pictures of the last tests' copies, else the run holds them all
 	var out := _copy(_pristine)
 	out.balance["frame_share_ms"] = 0.0
+	out.derived_cache = SharedDerived.new(out, _fill_derived)
 	_install_grids(out)
 	return out
+
+
+## A repository's cache that fills a bucket of SOURCES, as it is first asked for, with what was worked out
+## for another repository with the same tables. As with every bucket, a test that changes a table after
+## that drops it (`drop`), and the tables are looked at again.
+class SharedDerived extends DerivedCache:
+	var __repo: WeakRef   # it holds this cache
+	var __fill: Callable   # _fill_derived: a class inside a script does not see its functions
+	var __asked: Dictionary[StringName, bool] = {}
+
+	func _init(repo: DataRepository, fill: Callable) -> void:
+		__repo = weakref(repo)
+		__fill = fill
+
+	func bucket(owner: StringName) -> Dictionary:
+		var kept := super(owner)
+		if kept.is_empty() and SOURCES.has(owner) and not __asked.has(owner):
+			__asked[owner] = true   # before: working it out asks for the bucket again
+			__fill.call(__repo.get_ref(), owner, kept)
+		return kept
+
+	func drop(owner: StringName) -> void:
+		__asked.erase(owner)
+		super(owner)
+
+	func clear() -> void:
+		__asked.clear()
+		super()
+
+
+## Fills `kept`, the empty bucket `owner` of `data`. The first repository with these tables works out what it
+## needs itself: many a test's tables are like no other's. The second works out the whole bucket, for all after it.
+static func _fill_derived(data: DataRepository, owner: StringName, kept: Dictionary) -> void:
+	if owner == &"road_graph" and not MarchPath.of_pack(data, true) in [null, _grids.get(true)]:
+		return   # a grid built by hand, which no table tells of
+	var key := sources_hash(data, owner)
+	var known: Dictionary = _derived.get_or_add(owner, {})
+	if not known.has(key):
+		while known.size() >= DERIVED_KEPT:
+			known.erase(known.keys()[0])
+		known[key] = {}
+		return
+	var whole: Dictionary = known[key]
+	known.erase(key)   # re-inserted: most recently used last
+	if whole.is_empty():
+		work_out(data, owner)
+		whole = kept.duplicate()
+		for value: Variant in whole.values():
+			__lock(value)
+	else:
+		for value: Variant in whole.values():
+			if value is RoadGraph and (value as RoadGraph)._trees.size() > TREES_KEPT:
+				(value as RoadGraph)._trees.clear()
+		kept.merge(whole)
+	known[key] = whole
+
+
+static func sources_hash(data: DataRepository, owner: StringName) -> int:
+	var h := 0
+	for table: StringName in SOURCES[owner]:
+		h = hash([h, __table_hash(table, data.get(table))])
+	return h
+
+
+## Has the kernel fill the whole bucket `owner` of `data`.
+static func work_out(data: DataRepository, owner: StringName) -> void:
+	match owner:
+		&"map_economy":
+			MapEconomy.manors(data)   # the land's grid and the towns' cells on the way
+			MapEconomy.province_output(data)
+		&"road_graph":
+			RoadGraph.courier_of_pack(data)
+
+
+## Nobody may write what several repositories hold: a write is a script error, which fails the run.
+static func __lock(value: Variant) -> void:
+	if value is Dictionary or value is Array:
+		for held: Variant in (value.values() if value is Dictionary else value):
+			__lock(held)
+		value.make_read_only()
+	elif value is RoadGraph:
+		__lock((value as RoadGraph).nodes)
+		__lock((value as RoadGraph).edges)
 
 
 ## Makes the row at `key` of a table of SHARED_ROWS the table's own, for a test that then writes a field
@@ -181,15 +287,52 @@ static func campaign(data: DataRepository, seed_value: int) -> GameState:
 		if snapshot == null:
 			return null   # invalid data: CampaignFactory.last_error says why, as the game reads it
 		while _campaigns.size() >= CAMPAIGN_CACHE_SIZE:
-			_campaigns.erase(_campaigns.keys()[0])
+			var oldest: String = _campaigns.keys()[0]
+			__check_records(_campaigns[oldest])
+			_records_hash.erase(_campaigns[oldest])
+			_campaigns.erase(oldest)
+		_records_hash[snapshot] = __hash_records(snapshot)
 	_campaigns[key] = snapshot
-	return own_records(snapshot.copy())
+	_handed_out[snapshot] = true
+	return own_records(snapshot.copy(), SHARED_RECORDS)
 
 
-## `state` with every record its own: a test may write a cohort's field where the kernel would
-## take a clone (StateRecord), and must not reach the state the copy was made of.
-static func own_records(state: GameState) -> GameState:
+## The tables of SHARED_RECORDS that a test wrote in a cached campaign, since the last time this was
+## asked. The campaigns are then built anew.
+static func shared_records_written() -> Array[String]:
+	for snapshot: GameState in _handed_out.keys():
+		__check_records(snapshot)
+	var out := _records_written
+	_records_written = []
+	if not out.is_empty():
+		clear_campaigns()
+	return out
+
+
+static func __check_records(snapshot: GameState) -> void:
+	if not _handed_out.erase(snapshot):
+		return
+	var was: Array[int] = _records_hash[snapshot]
+	var now := __hash_records(snapshot)
+	for i in SHARED_RECORDS.size():
+		if now[i] != was[i] and not SHARED_RECORDS[i] in _records_written:
+			_records_written.append(SHARED_RECORDS[i])
+
+
+static func __hash_records(snapshot: GameState) -> Array[int]:
+	var out: Array[int] = []
+	for field in SHARED_RECORDS:
+		out.append(StateRecord.fingerprint_of(snapshot.get(field)))
+	return out
+
+
+## `state` with every record its own but those of the tables `shared`: a test may write a siege's
+## field where the kernel would take a clone (StateRecord), and must not reach the state the copy
+## was made of.
+static func own_records(state: GameState, shared: Array[String] = []) -> GameState:
 	for field in GameState.RECORDS:
+		if field in shared:
+			continue
 		var held: Variant = state.get(field)
 		if held is Dictionary:
 			for key: Variant in held:
@@ -229,6 +372,8 @@ static func cached_campaign_count() -> int:
 
 static func clear_campaigns() -> void:
 	_campaigns.clear()
+	_records_hash.clear()
+	_handed_out.clear()
 
 
 ## One hash over every table the repository holds. Memos (`*_cache`, such as

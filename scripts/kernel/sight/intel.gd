@@ -15,7 +15,6 @@ const REPORT_WORDS := {"spy": "intel.source.spy", "audit": "intel.source.audit",
 	"rumour": "intel.source.rumour"}
 
 
-
 ## What a view may show: "full" (the exact figures), "general" (a word) or "basic".
 static func level(repo: DataRepository, state: GameState, about: MapTarget) -> String:
 	return "full" if DevMode.on else known_level(repo, state, about)

@@ -29,10 +29,10 @@ static func would_be_struck(repo: DataRepository, state: GameState, battle: Batt
 	return not __strikes(repo, state, battle, [code]).is_empty()
 
 
-## The blow at those of `leavers` who set out today, one draw a unit struck. The day's event, {} when
-## nobody is struck: `results` (code -> dead, wounded, morale) as a round's, and `strikes`, who struck whom.
-static func strike(repo: DataRepository, state: GameState, battle: Battle, leavers: Array[String]) -> Dictionary:
-	var results := {}
+## The blow at those of `leavers` who set out today, one draw a unit struck: the day's news of it, null when
+## nobody is struck.
+static func strike(repo: DataRepository, state: GameState, battle: Battle, leavers: Array[String]) -> BattleNews.Pursuit:
+	var results: Dictionary[String, BattleNews.Toll] = {}
 	var strikes := __strikes(repo, state, battle, leavers)
 	var orders: Array[MenMove.OfUnit] = []
 	for side: String in Battle.SIDES:
@@ -45,13 +45,15 @@ static func strike(repo: DataRepository, state: GameState, battle: Battle, leave
 			for fate: String in ["wounded", "dead"]:
 				if int(lost[fate]) > 0:
 					orders.append(MenMove.OfUnit.new(struck, "fit", fate, int(lost[fate])))
-			results[struck] = {"dead": int(lost["dead"]), "wounded": int(lost["wounded"]), "morale": 0}
+			results[struck] = BattleNews.Toll.new(int(lost["dead"]), int(lost["wounded"]))
 	if results.is_empty() or not BattleRounds.take_men(repo, state, battle, "battle:%d:pursuit:%d" % [battle.id, state.absolute_day()],
 			orders, Msg.make("battle.reason.struck_leaving"), BattleOrderRule.word(repo, "retreat")):
-		return {}
-	return {"kind": KIND, "battle_id": battle.id, "day": state.absolute_day(), "results": results, "strikes": strikes,
-		"att": battle.att.codes(), "def": battle.def.codes(), "town": battle.town,
-		"place_x_m": battle.at().x, "place_y_m": battle.at().y}
+		return null
+	var news := BattleNews.Pursuit.new(KIND, battle.id, BattleNews.Field.of(battle))
+	news.day = state.absolute_day()
+	news.results = results
+	news.strikes = strikes
+	return news
 
 
 ## The men `codes`, units of the crown's in `battle`, may expect to lose dead and wounded if they leave today:

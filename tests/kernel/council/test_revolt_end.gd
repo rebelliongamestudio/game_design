@@ -202,8 +202,8 @@ func __lose_a_battle(town: String, side: String) -> void:
 	var other := "def" if side == "att" else "att"
 	var mine: String = s.regiments.keys().filter(func(c: String) -> bool: return Units.can_fight(repo, s, c))[0]
 	var left := HostMind.columns_of(s, s.revolt.host).map(func(c: String) -> Dictionary: return {"code": c, "side": side, "why": "rout"})
-	WarBeats.settle_day(repo, s, [{"kind": "end", "battle_id": 1, "winner": other, "rounds": 3, "town": town,
-		side: [], other: [mine], "place_x_m": 0, "place_y_m": 0, "left": left}])
+	WarBeats.settle_day(repo, s, BattleNews.of_rows([{"kind": "end", "battle_id": 1, "winner": other, "rounds": 3, "town": town,
+		side: [], other: [mine], "place_x_m": 0, "place_y_m": 0, "left": left}]))
 
 
 ## Who goes less far than `before`, and by how much.
@@ -304,7 +304,7 @@ func test_what_the_story_can_do() -> void:
 	assert_eq([s.revolt.verdict, s.revolt.reason], [Revolt.LOST, "he signed"])
 	assert_eq(EventEffects.apply("revolt_end:won:too late", s, repo), [] as Array[Effect])
 	FactionCourse.settle_month(repo, s)
-	assert_eq(s.factions[PARTY].stage, FactionCourse.OPEN_REVOLT, "it has won, and does not fall back")
+	assert_eq(s.factions[PARTY].stage, FactionStage.OPEN_REVOLT, "it has won, and does not fall back")
 	EventEffects.apply("faction_depose:half_brother:he won", s, repo)
 	assert_eq(s.factions[PARTY].stage, "deposition")
 	assert_true(TriggerDsl.evaluate("faction>=half_brother:deposition", s, repo))

@@ -72,7 +72,10 @@ func test_a_field_that_holds_objects_is_a_known_one() -> void:
 
 func test_a_write_to_any_field_of_a_held_object_shows() -> void:
 	for table: String in ["characters", "military_cohorts", "military_rosters"]:
-		_assert_every_write_shows(table, (state.get(table) as Dictionary).values()[-1])
+		var held: Dictionary = state.get(table)
+		if table in SuiteData.SHARED_RECORDS:
+			StateRecord.edit(held, held.keys()[-1])
+		_assert_every_write_shows(table, held.values()[-1])
 
 
 func test_a_write_to_any_field_of_a_tie_shows() -> void:
@@ -117,3 +120,70 @@ func test_a_draw_shows() -> void:
 func test_a_nested_write_shows() -> void:
 	state.skims["char_steward"] = {"tax": 1}
 	assert_eq(_changed_by(func() -> void: state.skims["char_steward"]["tax"] = 2), ["skims"])
+
+
+# --- What a class saves by hand (StateRecord._by_hand) --------------------------------------------
+
+func test_a_write_inside_a_letter_s_order_or_subject_shows() -> void:
+	var offer := OrderOffer.make("GOODS_BUY", {"pool": "civil", "gold": 500}, Msg.make("court.effect"))
+	var letter := Missive.new("test", "", 1, MapTarget.burg("a_town"), "", [], [offer])
+	state.missives.append(letter)
+	_assert_shows("missives", {
+		"an order's params": func() -> void: offer.request.params["gold"] = 501,
+		"an order's code": func() -> void: offer.request.action_code = "GOODS_SELL",
+		"an order's target": func() -> void: offer.request.target = "x",
+		"an order's words": func() -> void: offer.label["key"] = "court.effect_reason",
+		"the subject's code": func() -> void: letter.subject.code = "b_town",
+		"the subject's place": func() -> void: letter.subject.at = Vector2i(5, 6)})
+
+
+func test_a_write_inside_the_month_report_shows() -> void:
+	var report := TickReport.new()
+	var asked := ActionRequest.make("GOODS_BUY", {"pool": "civil", "gold": 500})
+	var suggestion := {"seat": "steward", "request": asked, "pitch_key": "a", "tradeoff": "b", "source": "concern"}
+	var reckoning := Claim.Reckoning.new()
+	reckoning.claim = Claim.new()
+	report.suggestions = [suggestion]
+	report.claim_resolutions = [reckoning]
+	state.month_report = report
+	_assert_shows("month_report", {
+		"a suggestion's order": func() -> void: asked.params["gold"] = 501,
+		"its seat": func() -> void: suggestion["seat"] = "marshal",
+		"its pitch": func() -> void: suggestion["pitch_key"] = "c",
+		"its price": func() -> void: suggestion["tradeoff"] = "d",
+		"where it came from": func() -> void: suggestion["source"] = "standing",
+		"a claim": func() -> void: reckoning.claim.belief = 7.0,
+		"what the trust moved by": func() -> void: reckoning.trust_delta = -3.0,
+		"the fact a lie became": func() -> void: reckoning.betrayal = "x"})
+
+
+## A number saved as a whole one or as a fraction is another save.
+func test_whether_a_change_is_counted_in_whole_ones_shows() -> void:
+	var entry := Change.Entry.new(1, 2.0, "why", false)
+	var note := Effect.Note.new("army", "he rides")
+	var outcome := OrderOutcome.new("TAX_SET")
+	outcome.effects = [note]
+	state.world_log.append(entry)
+	state.recent_outcomes.append(outcome)
+	_assert_shows("world_log", {"an entry": func() -> void: entry.whole = true})
+	_assert_shows("recent_outcomes", {"a note": func() -> void: note.whole = true})
+
+
+## A new field kept by hand needs a test above: nothing else sees that its insides are hashed.
+func test_the_fields_kept_by_hand_are_known_ones() -> void:
+	var known: Array[String] = ["whole", "subject", "orders", "suggestions", "claim_resolutions",
+		"request"]   # EventEffects.Ordered's: no save holds it
+	for c: Dictionary in ProjectSettings.get_global_class_list():
+		if String(c["path"]).begins_with("res://scripts/kernel/"):
+			var script: Script = load(c["path"])
+			for held: Variant in [script] + script.get_script_constant_map().values():
+				if held is GDScript and not (held as Script).is_abstract() and (held as Script).get_instance_base_type() == &"RefCounted" \
+						and (held as Script).get_script_method_list().any(func(m: Dictionary) -> bool: return m["name"] == "_by_hand"):
+					for field: String in (held as GDScript).new()._by_hand():
+						assert_has(known, field, "%s %s" % [c["class"], field])
+
+
+## Each of `writes` shows in the hash of `field_of_state`, and in no other.
+func _assert_shows(field_of_state: String, writes: Dictionary) -> void:
+	for what: String in writes:
+		assert_eq(_changed_by(writes[what]), [field_of_state], what)

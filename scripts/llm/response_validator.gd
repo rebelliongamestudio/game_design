@@ -67,7 +67,7 @@ static func __impact_of(imp: Variant, data: DataRepository, realm: RealmAnswers)
 	var row := WorldField.schema_for(data, path)
 	if row == null or row.type == "enum":
 		return null
-	var cap := WorldLedger.llm_cap(data, path)
+	var cap := WorldField.llm_cap_of(data, path)
 	if cap <= 0.0 or not realm.is_own_field(path):
 		return null
 	return CourtAnswer.Impact.new(path, clampf(float(delta), -cap, cap), reason)

@@ -49,7 +49,7 @@ func __score(axis: String, to: int) -> void:
 
 
 func __bound(axis: String) -> int:
-	return Learnings.score_for(session.kernel.data, axis, LearningScreen.TIER)
+	return DevelopmentTier.score_for(session.kernel.data, axis, LearningScreen.TIER)
 
 
 func __click(r: GameRoot, on: Control) -> void:
@@ -107,7 +107,7 @@ func test_a_sheet_a_thing() -> void:
 	var page := await __open(r)
 	var repo := session.kernel.data
 	for axis: String in DevelopmentTier.AXES:
-		var things := Learnings.at_tier(repo, axis, LearningScreen.TIER)
+		var things := LearningRule.at_tier(repo, axis, LearningScreen.TIER)
 		assert_eq(page.sheets(axis).size(), things.size(), axis)
 		for at in things.size():
 			var sheet := page.sheets(axis)[at]
@@ -123,7 +123,7 @@ func test_the_sheets_say_what_the_rules_do() -> void:
 	var says := func(code: String) -> String: return LearningWords.says(repo, repo.learnings[code])
 	assert_string_contains(says.call("masons_school"), Msg.grouped(TownWalls.price_at(repo, 0)))
 	assert_string_contains(says.call("knights_oath"), str(int(repo.bal("battle_break_morale"))))
-	assert_string_contains(says.call("college_of_arms"), "+%d" % int(Learnings.worth(repo, "college_of_arms", "house_regard")))
+	assert_string_contains(says.call("college_of_arms"), "+%d" % int(LearningRule.worth(repo, "college_of_arms", "house_regard")))
 	assert_string_contains(LearningWords.harms(repo, repo.learnings["printing_house"]), "−")
 	assert_eq(LearningWords.harms(repo, repo.learnings["bombard"]), "")
 
@@ -144,7 +144,7 @@ func test_the_laws_it_names_move_the_score() -> void:
 		"chivalry": [["tournaments", "on"], ["knightly_orders", "on"], ["heavy_levy", "on"]]}
 	for axis: String in named:
 		for law: Array in named[axis]:
-			assert_gt(DevelopmentSystem.decree_points(repo, law[0], law[1], axis), 0, "%s moves %s" % [law[0], axis])
+			assert_gt(LawRule.decree_points(repo, law[0], law[1], axis), 0, "%s moves %s" % [law[0], axis])
 			assert_string_contains(Words.say(repo, null, "ui.learning.lawless." + axis).to_lower(),
 				Words.law_label(repo, law[0]).to_lower().trim_suffix("s"), law[0])
 
@@ -156,7 +156,7 @@ func test_a_decree_shows_what_it_brings_and_when_the_choice_comes() -> void:
 	var page := await __open(r)
 	var repo := session.kernel.data
 	var month: String = (page.get_node("%RenaissanceMonth") as Label).text
-	assert_string_contains(month, "scholars +%d" % DevelopmentSystem.decree_points(repo, "patronage", "scholars", "renaissance"),
+	assert_string_contains(month, "scholars +%d" % LawRule.decree_points(repo, "patronage", "scholars", "renaissance"),
 		"a law with more than one value that moves the score goes by its value")
 	assert_string_contains(month, "guild charter +", "any other by its name")
 	var months := DevelopmentSystem.months_to(repo, session.kernel.state, "renaissance", __bound("renaissance"))

@@ -100,3 +100,9 @@ static func polarity_of(data: DataRepository, at: String) -> int:
 
 static func people_path(province: String, field: String) -> String:
 	return "economy.provinces.%s.%s" % [province, field]
+
+
+## How far one answer of the model may move `path`; 0 for one no row governs.
+static func llm_cap_of(data: DataRepository, path: String) -> float:
+	var field := schema_for(data, path)
+	return field.llm_cap if field != null else 0.0

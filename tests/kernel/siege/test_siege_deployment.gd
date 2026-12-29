@@ -198,18 +198,18 @@ func test_a_storm_breaks_an_outer_camp_before_the_town_behind_it() -> void:
 	assert_eq(s.ai_hosts[host].mode, "SIEGE")
 	assert_eq(BattleContacts.town_contact(repo, s, town, first), "", "the attacker has not reached the town's actual defences")
 	_only_tier("defender_routed")
-	assert_eq(BattleDay.settle_day(repo, s), [], "camp and column stay apart until a storm is owed")
+	assert_eq(BattleDay.settle_day(repo, s), [] as Array[BattleNews], "camp and column stay apart until a storm is owed")
 	HostSieges.settle_day(repo, s, [])
 	SiegeOpening.ensure_for(repo, s, host).arm_assault(true)
 	SiegeOpening.ensure_for(repo, s, host).owe_assault(true)
 	s.day += 1
 	var events := BattleDay.settle_day(repo, s)
-	var rounds: Array = events.filter(func(e: Dictionary) -> bool: return e.get("kind", "") == "round")
+	var rounds: Array = events.filter(func(e: BattleNews) -> bool: return e.kind == BattleNews.ROUND)
 	assert_eq(rounds.size(), 1)
 	if rounds.is_empty(): return
-	assert_eq(String(rounds[0]["town"]), town, "the camp is stormed as part of the town")
-	assert_eq(rounds[0]["def"], [outer], "the seat behind it is not in the battle")
-	assert_gt(int(rounds[0]["results"][outer]["dead"]) + int(rounds[0]["results"][outer]["wounded"]), 0, "the camp loses men")
+	assert_eq(rounds[0].field.town, town, "the camp is stormed as part of the town")
+	assert_eq(rounds[0].units_of("def"), [outer] as Array[String], "the seat behind it is not in the battle")
+	assert_gt(rounds[0].results[outer].dead + rounds[0].results[outer].wounded, 0, "the camp loses men")
 	assert_true(guard in ArmyGround.garrison_of(repo, s, town), "the town's own defender still holds")
 	var siege_events := HostSieges.settle_day(repo, s, events)
 	assert_true(siege_events.filter(func(e: Dictionary) -> bool: return e.get("kind", "") == "siege_fallen").is_empty())
@@ -228,7 +228,7 @@ func test_the_columns_of_a_host_storm_together_and_take_the_town() -> void:
 	SiegeOpening.ensure_for(repo, s, host).arm_assault(true)
 	_only_tier("defender_routed")
 	var events := BattleDay.prepare_day(repo, s)
-	assert_eq(events.filter(func(e: Dictionary) -> bool: return e["kind"] == "start").size(), 1, "one battle")
+	assert_eq(events.filter(func(e: BattleNews) -> bool: return e.kind == BattleNews.START).size(), 1, "one battle")
 	var battle := Battle.of(s, guard)
 	assert_eq(battle.town, town)
 	assert_eq((battle.att.units as Array).size(), 2, "both columns are in it")
@@ -250,11 +250,11 @@ func test_a_storm_forms_on_the_town_without_a_standoff() -> void:
 	Play.place(repo, s, first, Play.town_m(repo, town) + Vector2i(15000, 0), ArmySystem.ORDER_GARRISON)
 	SiegeOpening.ensure_for(repo, s, host).arm_assault(true)
 	var events := BattleDay.settle_day(repo, s)
-	var rounds: Array = events.filter(func(e: Dictionary) -> bool: return e["kind"] == "round")
+	var rounds: Array = events.filter(func(e: BattleNews) -> bool: return e.kind == BattleNews.ROUND)
 	assert_eq(rounds.size(), 1, "a round on the day of contact")
 	if rounds.is_empty():
 		return
-	assert_eq(rounds[0]["pairs"].map(func(pair: Dictionary) -> Array: return [pair["kind"], pair["att"], pair["def"]]),
+	assert_eq(rounds[0].drawn.pairs.map(func(pair: LinePair) -> Array: return [pair.kind, pair.att, pair.def]),
 		[["storm", first, guard]])
 	assert_eq(Units.at_m(repo, s, guard), Play.town_m(repo, town), "the defender keeps his seat")
 	var battle := Battle.of(s, guard)

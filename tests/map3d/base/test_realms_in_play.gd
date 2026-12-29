@@ -102,7 +102,7 @@ func test_a_host_without_land_is_in_play_and_on_no_map() -> void:
 		var code: String = s.regiments.keys()[0]
 		s.foes[code] = s.regiments[code]
 		s.regiments.erase(code)
-		s.army_roster[code].kingdom_code = _rebels)
+		(StateRecord.edit(s.army_roster, code) as Unit).kingdom_code = _rebels)
 	assert_eq(_met_in(), ["in play", "supposed hosts"] as Array[String])
 
 

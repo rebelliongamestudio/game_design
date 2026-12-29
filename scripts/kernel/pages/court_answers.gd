@@ -102,3 +102,10 @@ func seat_offers(seat: String) -> Array[OrderOffer]:
 	var out := CouncilSeats.offers(_repo, _state(), seat)
 	ActionSystem.check_offers(out, _repo, _state())
 	return out
+
+
+# --- The CHRONICLE ----------------------------------------------------------------
+
+## The stories that have opened, in the table's order.
+func stories() -> Array[Chronicle.Story]:
+	return Chronicle.stories(_repo, _state())

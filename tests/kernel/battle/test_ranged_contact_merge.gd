@@ -56,7 +56,7 @@ func test_prepare_day_merges_real_cross_battle_fire_without_moving_units() -> vo
 		positions[code] = Units.at_m(f.repo, f.state, code)
 	var events := BattleDay.prepare_day(f.repo, f.state)
 	assert_eq(f.state.battles.size(), 1)
-	assert_true(events.any(func(e: Dictionary) -> bool: return e.kind == "merge"))
+	assert_true(events.any(func(e: BattleNews) -> bool: return e.kind == "merge"))
 	assert_eq(f.state.battle_aliases, {"2": 1})
 	for code: String in positions:
 		assert_eq(Units.at_m(f.repo, f.state, code), positions[code])
@@ -147,7 +147,7 @@ func test_json_before_merge_and_reversed_battle_order_choose_same_survivor() -> 
 	var f := _fixture()
 	var loaded := BattleScenario.roundtrip(f.state)
 	loaded.battles.reverse()
-	assert_eq(BattleMerge.day(f.repo, f.state), BattleMerge.day(f.repo, loaded))
+	assert_eq(StateRecord.save_list(BattleMerge.day(f.repo, f.state)), StateRecord.save_list(BattleMerge.day(f.repo, loaded)))
 	assert_eq(loaded.battle_aliases, f.state.battle_aliases)
 	assert_eq(StateRecord.save_list(loaded.battles), StateRecord.save_list(f.state.battles))
 

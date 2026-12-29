@@ -135,12 +135,12 @@ func refresh() -> void:
 
 ## Whether the figure beside `purse` is this month's to come, and not what the last one did.
 func __shows_ahead(purse: String) -> bool:
-	return not __has_last_month() or (purse == "treasury" and MonthAhead.is_short(session.kernel.state))
+	return not __has_last_month() or (purse == "treasury" and session.kernel.month.is_short())
 
 
 ## Whether there is a month lived and closed to speak of.
 func __has_last_month() -> bool:
-	return session.kernel.current_report != null and MonthAhead.has_lived_a_month(session.kernel.state)
+	return session.kernel.current_report != null and session.kernel.month.has_lived_one()
 
 
 var __monthly_later := FrameWork.new(FrameWork.For.DAY, __monthly_step)
@@ -155,7 +155,7 @@ func __monthly_step() -> bool:
 	# a reading under way is told before the next begins: days faster than a reading would leave none told
 	if __reading == null and __ahead_due:
 		__ahead_due = false
-		__reading = MonthAhead.new(session.kernel.data, session.kernel.state)
+		__reading = session.kernel.month.ahead()
 		return false
 	if __reading != null:
 		if not __reading.step():
@@ -190,7 +190,7 @@ func _fill_monthly() -> void:
 	var lived := __has_last_month()
 	for m: String in _value_labels:
 		var brings: int = __ahead.brings[m]
-		var short := m == "treasury" and MonthAhead.is_short(session.kernel.state)
+		var short := m == "treasury" and session.kernel.month.is_short()
 		var dl: Label = _delta_labels[m]
 		if __shows_ahead(m):
 			dl.text = __a_month(brings)

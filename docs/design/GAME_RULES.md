@@ -115,7 +115,7 @@ An attack is a march after a foe the crown sees, carried and paid for like any m
 
 - Units can be sent to search inside a circle, or to besiege a town in it ("Sieges and raids"). A preview shows the cost and the couriers before the order is given. That a unit has arrived is never evidence that the area was searched.
 - **The newest order that has reached a regiment is the one it follows.** A march, a garrison's or a seat's order ends the task it is under, a task ends the march before it, and an older order that arrives late is set aside.
-- The other kinds of `data/army/task_kinds.csv`, raid and destroy, are not built: they are refused before any cost and not offered to the model (`ActionSystem.UNBUILT_TASKS`).
+- The other kinds of `data/army/task_kinds.csv`, raid and destroy, are not built: they are refused before any cost and not offered to the model (`TaskKind.UNBUILT`).
 
 ### Camps
 

@@ -20,7 +20,6 @@ extends RefCounted
 ## whole number from data; the die is one saved GameState.rng draw a fight.
 
 
-
 ## The stance a regiment fights in today (ArmySystem.STANCE_DEFAULT when its
 ## state names none — an old save's, or a foe's the AI never set).
 static func stance_of(state: GameState, code: String) -> String:
@@ -55,24 +54,24 @@ static func stance_rule(repo: DataRepository, stance: String) -> StanceRule:
 	return rule if rule != null else StanceRule.new()
 
 
-## {town, place_x_m, place_y_m} of a battle, or of its record once it is over; {}
-## when neither is left. For a day whose events carry no place (a join, a duel).
-static func place_of(state: GameState, id: int) -> Dictionary:
+## Where a battle is fought, or was by its record once it is over; null when neither is left. For a day whose
+## events carry no place (a join, a merge).
+static func place_of(state: GameState, id: int) -> BattleNews.Field:
 	var battle := Battle.by_id(state, id)
 	if battle != null:
-		return {} if battle.spot == null else {"town": battle.town,
-			"place_x_m": battle.spot.place_x_m, "place_y_m": battle.spot.place_y_m}
+		return null if battle.spot == null else BattleNews.Field.at_place(battle.town,
+			Vector2i(battle.spot.place_x_m, battle.spot.place_y_m))
 	var record := BattleRecord.find(state, Battle.canonical(state, id))
 	if record == null or record.place_x_m == null:
-		return {}
-	return {"town": record.town, "place_x_m": int(record.place_x_m), "place_y_m": int(record.place_y_m)}
+		return null
+	return BattleNews.Field.at_place(record.town, Vector2i(int(record.place_x_m), int(record.place_y_m)))
 
 
 ## One step of a battle, with what happened in it.
 class Step:
 	extends Progress
 
-	var events: Array = []
+	var events: Array[BattleNews] = []
 
 
 	static func stopped(why: Variant) -> Step:
@@ -82,7 +81,7 @@ class Step:
 
 
 static func step_battle(repo: DataRepository, state: GameState, battle_id: int) -> Step:
-	var events: Array = []
+	var events: Array[BattleNews] = []
 	var battle := Battle.edit_of(state, battle_id)
 	if battle != null:
 		var previous: Array[String] = [battle.att.commander, battle.def.commander]
@@ -96,8 +95,8 @@ static func step_battle(repo: DataRepository, state: GameState, battle_id: int) 
 			return Step.stopped(result["error"])
 		if not bool(result["ended"]):
 			BattleReport.note(battle, events)
-		var out_of_it: Array = events.reduce(func(codes: Array, event: Dictionary) -> Array:
-			return codes + event.get("left", []).map(func(row: Dictionary) -> String: return row["code"]), [])
+		var out_of_it: Array = events.reduce(func(codes: Array, event: BattleNews) -> Array:
+			return codes + event.leavers().map(func(gone: BattleNews.Leaver) -> String: return gone.code), [])
 		if bool(result["ended"]):
 			state.battles = state.battles.filter(func(b: Battle) -> bool: return b.id != battle.id)
 			out_of_it.append_array(battle.att.units + battle.def.units)
@@ -122,16 +121,15 @@ static func settle_stances(state: GameState) -> void:
 				e.unset("stance_next")
 
 
-## The place of an event of a battle, in words: it carries town, place_x_m and place_y_m.
-static func event_place_label(repo: DataRepository, state: GameState, event: Dictionary) -> Variant:
-	return MapManors.field_label(repo, state, String(event.get("town", "")),
-		Vector2i(int(event.get("place_x_m", 0)), int(event.get("place_y_m", 0))))
+## Where a battle's news puts it, in words.
+static func place_label(repo: DataRepository, state: GameState, field: BattleNews.Field) -> Variant:
+	return MapManors.field_label(repo, state, field.town, field.at())
 
 
 ## One battle's day: who leaves, who breaks, then a round of every fight in it
 ## (BattleEngagement.pairs), each on a draw of its own, and what the round decides.
 ## Errors preserve the round and the daily cursor.
-static func fight(repo: DataRepository, state: GameState, b: Battle, events: Array) -> Dictionary:
+static func fight(repo: DataRepository, state: GameState, b: Battle, events: Array[BattleNews]) -> Dictionary:
 	for side: String in Battle.SIDES:
 		for code: String in b.side(side).units:
 			BattleReport.enroll(state, b, code, side)
@@ -168,14 +166,14 @@ static func __set_out(state: GameState, b: Battle, before: Array[String]) -> Arr
 
 
 ## The foe strikes whoever set out today (BattlePursuit), once the day's round is over.
-static func __strike_leavers(repo: DataRepository, state: GameState, b: Battle, before: Array[String], events: Array) -> void:
+static func __strike_leavers(repo: DataRepository, state: GameState, b: Battle, before: Array[String], events: Array[BattleNews]) -> void:
 	var blow := BattlePursuit.strike(repo, state, b, __set_out(state, b, before))
-	if not blow.is_empty():
+	if blow != null:
 		events.append(blow)
 
 
 ## Closes a battle one of whose sides has nobody left in it. Whether it was closed.
-static func __emptied(repo: DataRepository, state: GameState, b: Battle, events: Array, left: Array) -> bool:
+static func __emptied(repo: DataRepository, state: GameState, b: Battle, events: Array[BattleNews], left: Array[BattleNews.Leaver]) -> bool:
 	if not (b.att.units as Array).is_empty() and not (b.def.units as Array).is_empty():
 		return false
 	var why := "emptied"
@@ -187,12 +185,13 @@ static func __emptied(repo: DataRepository, state: GameState, b: Battle, events:
 
 ## The units that break now (`routed`: by a fight of the day), and the side they lose the battle for.
 ## Those with men left to flee are the day's `break` event.
-static func __settle_breaks(repo: DataRepository, state: GameState, b: Battle, events: Array, routed: Array[String] = []) -> void:
+static func __settle_breaks(repo: DataRepository, state: GameState, b: Battle, events: Array[BattleNews], routed: Array[String] = []) -> void:
 	var fled := BattleBreak.settle(repo, state, b, routed).filter(func(code: String) -> bool:
 		return ArmySystem.fit_count(repo, state, code) > 0)
 	if not fled.is_empty():
-		events.append({"kind": "break", "battle_id": b.id, "codes": fled, "att": b.att.codes(),
-			"def": b.def.codes(), "town": b.town, "place_x_m": b.at().x, "place_y_m": b.at().y})
+		var broke := BattleNews.Broke.new(BattleNews.BREAK, b.id, BattleNews.Field.of(b))
+		broke.codes.assign(fled)
+		events.append(broke)
 	if b.flight.routed_side != "":
 		return
 	var side := BattleBreak.loser(repo, state, b)
@@ -213,17 +212,17 @@ static func __settle_orders(repo: DataRepository, state: GameState, b: Battle) -
 
 
 ## A day in which nobody fights anybody. Whether the battle ended on it (__quiet_day_ends).
-static func __day_without_a_fight(repo: DataRepository, state: GameState, b: Battle, left: Array, events: Array) -> bool:
+static func __day_without_a_fight(repo: DataRepository, state: GameState, b: Battle, left: Array[BattleNews.Leaver], events: Array[BattleNews]) -> bool:
 	var today := state.absolute_day()
 	var attacks := Battle.SIDES.any(func(side: String) -> bool: return (b.side(side).units as Array).any(func(code: String) -> bool:
 		return BattleRounds.unit_action(repo, state, b, code).kind == "attack"))
 	if __quiet_day_ends(repo, state, b, attacks and int(b.ground.deployed_day) == today, left, events):
 		return true
 	if not left.is_empty():
-		events.append({"kind": "withdrawal", "battle_id": b.id, "day": today,
-			"att": b.att.codes(), "def": b.def.codes(),
-			"town": b.town, "place_x_m": b.at().x,
-			"place_y_m": b.at().y, "left": left.duplicate(true)})
+		var withdrawal := BattleNews.Withdrawal.new(BattleNews.WITHDRAWAL, b.id, BattleNews.Field.of(b))
+		withdrawal.day = today
+		withdrawal.left = BattleNews.copies(left)
+		events.append(withdrawal)
 	BattleKingsRite.still_to_fight(state, b)
 	b.last_resolved_day = today
 	return false
@@ -289,8 +288,8 @@ static func __plan_round(repo: DataRepository, state: GameState, b: Battle, pair
 
 ## Writes the pending round's losses and what follows from them: who breaks, which side is beaten,
 ## who leaves, and the end of a battle that has had its `battle_max_rounds`.
-static func __finish_round(repo: DataRepository, state: GameState, b: Battle, left: Array, on_their_way: Array[String],
-		events: Array) -> Dictionary:
+static func __finish_round(repo: DataRepository, state: GameState, b: Battle, left: Array[BattleNews.Leaver], on_their_way: Array[String],
+		events: Array[BattleNews]) -> Dictionary:
 	var pending := b.pending_round
 	var n := b.rounds + 1
 	var stance := func(c: String) -> String: return stance_of(state, c)
@@ -317,10 +316,10 @@ static func __finish_round(repo: DataRepository, state: GameState, b: Battle, le
 	b.last_resolved_day = state.absolute_day()
 	b.pending_round = null
 	b.quiet_since = -1
-	var broke: Array = []
+	var broke: Array[BattleNews] = []
 	__settle_breaks(repo, state, b, broke, __routed(repo, pending))
 	left.append_array(BattleRetreat.exits(repo, state, b, __own_odds(pending)))
-	events.append(__round_event(b, pending, n, results, left))
+	events.append(BattleNews.Round.of(b, pending, n, results, left))
 	events.append_array(broke)
 	__strike_leavers(repo, state, b, on_their_way, events)
 	if __emptied(repo, state, b, events, left):
@@ -330,22 +329,6 @@ static func __finish_round(repo: DataRepository, state: GameState, b: Battle, le
 		close(repo, state, b, "rounds", events, left)
 		return {"ended": true}
 	return {"ended": false}
-
-
-## The day's `round` event: the planned round as plain rows, which the day journal and the
-## battle's report keep, and what came of it.
-static func __round_event(b: Battle, pending: PendingRound, n: int, results: Dictionary, left: Array) -> Dictionary:
-	var row := pending.to_dict()
-	var att: Array = []
-	var def: Array = []
-	att.assign(pending.att)
-	def.assign(pending.def)
-	return {"kind": "round", "battle_id": b.id, "round": n, "att_power": pending.att_power,
-		"def_power": pending.def_power, "odds": pending.odds, "roll": pending.roll, "eff": pending.eff,
-		"tier": pending.tier.tier, "contexts": row["contexts"], "costs": row["costs"],
-		"unit_actions": row.get("unit_actions", {}), "pairs": row.get("pairs", []),
-		"results": results, "att": att, "def": def,
-		"town": b.town, "place_x_m": b.at().x, "place_y_m": b.at().y, "left": left.duplicate(true)}
 
 
 ## The units a fight of the round routed: the blocks of the side its tier routs, hand to hand there.
@@ -443,7 +426,7 @@ const ENDS := {"town_fallen": "army.warrant.end.town_fallen", "called_off": "arm
 ## units stay contactable until actually apart" (GAME_RULES.md): two sides
 ## that will not or cannot fight cannot hold a withdrawal for ever.
 static func __quiet_day_ends(repo: DataRepository, state: GameState, b: Battle, closing: bool,
-		left: Array, events: Array) -> bool:
+		left: Array[BattleNews.Leaver], events: Array[BattleNews]) -> bool:
 	var today := state.absolute_day()
 	var withdrawing := false
 	for side: String in Battle.SIDES:
@@ -467,14 +450,14 @@ static func __quiet_day_ends(repo: DataRepository, state: GameState, b: Battle, 
 				entry.tie.unset("withdrawal_cause")
 				entry.tie.let_go = b.side("def" if side == "att" else "att").codes()
 			BattleReport.leave(state, b, code)
-			left.append({"code": code, "side": side, "why": "withdrawn"})
+			left.append(BattleNews.Leaver.new(code, side, "withdrawn"))
 	close(repo, state, b, "withdrawn", events, left)
 	return true
 
 
 ## Ends battle `b`: preserves terminal warrant receipts while releasing every
 ## unspent reservation. `members` names the sides when `b`'s own are already emptied.
-static func close(repo: DataRepository, state: GameState, b: Battle, why: String, events: Array, left: Array = [], victorious_side := "", members := {}) -> void:
+static func close(repo: DataRepository, state: GameState, b: Battle, why: String, events: Array[BattleNews], left: Array[BattleNews.Leaver] = [], victorious_side := "", members := {}) -> void:
 	BattleOrders.end_battle(repo, state, b.id, Msg.make("army.warrant.battle_ended", {"end": Msg.make(String(ENDS.get(why, "army.warrant.end.emptied")))}))
 	var att: Array = members.get("att", b.att.codes())
 	var def: Array = members.get("def", b.def.codes())
@@ -489,9 +472,13 @@ static func close(repo: DataRepository, state: GameState, b: Battle, why: String
 				winner = "def"
 			elif def.is_empty() and not att.is_empty():
 				winner = "att"
-	var end := {"kind": "end", "battle_id": b.id, "why": why, "winner": winner,
-		"att": att.duplicate(), "def": def.duplicate(), "rounds": b.rounds, "town": b.town,
-		"place_x_m": b.at().x, "place_y_m": b.at().y, "left": left.duplicate(true)}
+	var end := BattleNews.Over.new(BattleNews.END, b.id, BattleNews.Field.at_place(b.town, b.at()))
+	end.field.att.assign(att)
+	end.field.def.assign(def)
+	end.why = why
+	end.winner = winner
+	end.rounds = b.rounds
+	end.left = BattleNews.copies(left)
 	events.append(end)
 	events.append_array(BattleKingsRite.settle_banner(repo, state, b, winner))
 	events.append_array(SmallForceFate.settle_end(repo, state, b, end))

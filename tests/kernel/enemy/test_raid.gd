@@ -93,7 +93,7 @@ func _supplies(s: GameState, host: String) -> int:
 
 
 func _of(events: Array, kind: String) -> Array:
-	return events.filter(func(e: Dictionary) -> bool: return String(e.get("kind", "")) == kind)
+	return events.filter(func(e: Variant) -> bool: return e.get("kind") == kind)
 
 
 func _modes(events: Array, host: String, mode: String) -> Array:
@@ -374,7 +374,7 @@ func test_routed_raider_pays_spoils_once_on_the_day() -> void:
 	var s := SuiteData.campaign(repo, 11)
 	var h := _host("raider")
 	var events := _rout_the_raiders(s, h)
-	var ends := events.filter(func(e: Dictionary) -> bool: return String(e.get("kind", "")) == "end")
+	var ends := events.filter(func(e: BattleNews) -> bool: return e.kind == BattleNews.END)
 	assert_eq(ends.size(), 1, "the battle is fought out")
 	s.ai_hosts[h].plunder = 1800
 	var strategic := float(s.metrics["strategic"])
@@ -385,7 +385,7 @@ func test_routed_raider_pays_spoils_once_on_the_day() -> void:
 		return
 	assert_eq(int(paid[0]["spoils"]), 900, "1800 x 500 / 1000")
 	assert_eq(float(s.metrics["strategic"]), strategic + 900.0)
-	var place := Words.text(repo, s, BattleSystem.event_place_label(repo, s, ends[0]))
+	var place := Words.text(repo, s, BattleSystem.place_label(repo, s, ends[0].field))
 	assert_eq(Words.text(repo, s, _last_log(s).reason), "spoils: %s routed at %s" % [Words.text(repo, s, SiegeSystem.host_label(repo, s, h)), place])
 	assert_eq(int(s.ai_hosts[h].plunder), 0)
 	var again := RaidSystem.settle_day(repo, s, events)
@@ -398,7 +398,7 @@ func test_a_small_loss_costs_the_host_no_plunder() -> void:
 	var s := SuiteData.campaign(repo, 11)
 	var h := _host("raider")
 	var events := _rout_the_raiders(s, h)
-	assert_true(events.any(func(e: Dictionary) -> bool: return e.get("kind", "") == "end"), "the battle is fought out")
+	assert_true(events.any(func(e: BattleNews) -> bool: return e.kind == BattleNews.END), "the battle is fought out")
 	s.ai_hosts[h].plunder = 1800
 	assert_eq(_of(RaidSystem.settle_day(repo, s, events), "raid_spoils"), [])
 	assert_eq(s.ai_hosts[h].plunder, 1800)
@@ -545,10 +545,10 @@ func test_raiding_keeps_a_host_in_the_field_but_not_for_ever() -> void:
 				town = String(e["town"])
 			if String(e.get("kind", "")) == "siege_fallen" and String(e.get("town", "")) == town and fell < 0:
 				fell = today
-		for e: Dictionary in engine.day_battles:
-			if String(e.get("kind", "")) == "end" and String(e.get("town", "")) == town and town != "" and broken < 0:
+		for e in engine.day_battles:
+			if e.kind == BattleNews.END and e.field.town == town and town != "" and broken < 0:
 				broken = today
-			if String(e.get("kind", "")) == "start" and storm < 0 and (e["def"] as Array).any(
+			if e.kind == BattleNews.START and storm < 0 and e.units_of("def").any(
 					func(c: String) -> bool: return c.begins_with("militia:")):
 				storm = today
 		for h: String in HostMind.host_codes(s):

@@ -42,6 +42,7 @@ func paint(mat: StandardMaterial3D, repo: DataRepository, key: Array, painter: C
 	if _pictures.has(full):
 		mat.albedo_texture = _pictures[full]
 		return
+	LookTables.all()   # the painters ask for the palette on the thread: read here, where nobody else reads it
 	var job := FrameJob.new(FrameWork.For.NOW, __Painting.new(painter), __give.bind(mat, full), "war_picture", true)
 	__jobs.append(job)
 	FrameShare.soon(__share, job)

@@ -81,10 +81,10 @@ static func unit_phase(repo: DataRepository, state: GameState, battle: Battle, c
 	if battle.rounds <= 0:
 		return "standoff"
 	var journaled := false
-	for event: Dictionary in battle.book.report_events:
-		if event.get("kind", "") != "round": continue
+	for news in battle.book.report_events:
+		if not news is BattleNews.Round: continue
 		journaled = true
-		if code in event.get("att", []) or code in event.get("def", []): return "fight"
+		if code in news.units_of("att") or code in news.units_of("def"): return "fight"
 	return "standoff" if journaled else "fight"
 
 ## Frozen battle totals and subsequent received transactions have separate histories. A report an
@@ -355,6 +355,10 @@ static func __parley_view(repo: DataRepository, state: GameState, pending: Dicti
 		option.odds_word = Msg.make("battle.duel.odds." + word)
 		option.worst = Msg.make("battle.duel.worst." + ("wounded" if story else "killed"))
 		option.price = BattleParley.champion_price(repo, state, battle, called, id)
+		option.stake = [Msg.make("battle.duel.stake.morale", {"amount": int(repo.bal("duel_win_morale"))})]
+		if foe != "":
+			option.stake.append(Msg.make("battle.duel.stake.foe_wounded" if BattleParley.is_story_cast(repo, foe) else "battle.duel.stake.foe_taken",
+				{"character": foe}))
 	return out
 
 

@@ -67,6 +67,8 @@ var _battle_snapshot := BattleMapView.new()
 var _snapshot := Map3DSnapshot.new()
 var _meta: Dictionary = {}
 var _loaded := false
+var __left_from: Array = []  ## the camera's target, distance and yaw before it was brought to a show, [] while it was not
+var __brought_to: Array = []  ## and where it was brought
 var _tried := false
 var _step := 0  # the load's steps taken (load_step)
 var _hovered := false
@@ -469,6 +471,25 @@ func look_at_battle(id: int) -> void:
 	var round_them := Map3DGeometry.circle_round(at)
 	_rig.place(Vector2(round_them.x, round_them.y), Map3DGeometry.distance_to_frame(round_them.z + Map3DBattleGroups.lane_m(_ctx),
 		_repo.bal("map3d_fov_deg"), _ctx.cam.view_size, _repo.bal("map3d_battle_frame_share")), _ctx.cam.yaw)
+
+## Whether the map acts out a duel or a rite whose outcome has not been seen yet (Map3DDuelShow, Map3DRiteShow).
+func is_showing_untold() -> bool:
+	return _loaded and (_units.duel_show.is_untold() or _units.rite_show.is_untold())
+
+## The camera brought to the riders of the duel or the rite that plays, `at_distance` off, until look_back.
+func look_at_show(at_distance: float) -> void:
+	if not is_showing_untold():
+		return
+	var middle := _units.duel_show.middle() if _units.duel_show.is_untold() else _units.rite_show.middle()
+	__left_from = [_ctx.cam.target, _ctx.cam.distance, _ctx.cam.yaw]
+	_rig.place(middle, at_distance, _ctx.cam.yaw)
+	__brought_to = [_ctx.cam.target, _ctx.cam.distance, _ctx.cam.yaw]
+
+## The camera where it stood before look_at_show, unless the player has moved it since.
+func look_back() -> void:
+	if _loaded and not __left_from.is_empty() and __brought_to == [_ctx.cam.target, _ctx.cam.distance, _ctx.cam.yaw]:
+		_rig.place(__left_from[0], __left_from[1], __left_from[2])
+	__left_from = []
 
 ## The camera placed as `seen`, that of the screen before this one.
 func look_from(seen: Map3DCameraView) -> void: if _loaded: _rig.place(seen.target, seen.distance, seen.yaw)

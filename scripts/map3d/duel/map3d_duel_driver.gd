@@ -115,7 +115,10 @@ static func gather(game: Map3DGameView, pieces: Dictionary) -> Array[Map3DDuelPa
 					var storms: bool = pair.kind == "storm" and side == "att"
 					var mute: bool = code == pair.main(side) and pieces.has(code) \
 						and not LookTables.all().figure_art((pieces[code] as Map3DPiece).build.model).strikes()
-					if (storms or mute) and pieces.has(code) and not game.battles.stand_of(code).shooter:
+					if not (storms or mute) or not pieces.has(code):
+						continue
+					var stand := game.battles.stand_of(code)   # null: he came to it within the day
+					if stand != null and not stand.shooter:
 						fight.loose.append_array(__front(pieces, code, false))
 			out.append(fight)
 	for code: String in pieces:  # the horse out on their ride, at the men they have come to

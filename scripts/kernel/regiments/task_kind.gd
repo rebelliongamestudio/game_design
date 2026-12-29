@@ -2,6 +2,9 @@ class_name TaskKind
 extends WordedRow
 ## A task a regiment can be sent on: a row of data/army/task_kinds.csv.
 
+## The kinds that nothing carries out yet: the rule of ActionRule.UNBUILT, one level down.
+const UNBUILT := ["destroy", "raid"]
+
 var kind := ""
 var label := ""
 var needs_target := false
@@ -48,3 +51,8 @@ func named() -> Variant:
 static func name_of(repo: DataRepository, code: String) -> Variant:
 	var known: TaskKind = repo.task_kinds.get(code)
 	return known.named() if known != null else code
+
+
+## The kinds of area task that ArmyTasks carries out, in the table's order.
+static func carried_out(repo: DataRepository) -> Array:
+	return repo.task_kinds.keys().filter(func(kind: String) -> bool: return not kind in UNBUILT)

@@ -44,5 +44,10 @@ func to_dict() -> Dictionary:
 	return {"action_code": request.action_code, "params": request.params.duplicate(true), "label": label.duplicate(true)}
 
 
+## A hash of what the save holds of it (StateRecord.fingerprint).
+func fingerprint() -> int:
+	return hash([request.fingerprint(), label])
+
+
 static func from_dict(d: Dictionary) -> OrderOffer:
 	return make(String(d["action_code"]), (d["params"] as Dictionary).duplicate(true), d["label"])

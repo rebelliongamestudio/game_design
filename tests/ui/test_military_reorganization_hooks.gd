@@ -23,8 +23,8 @@ func before_each() -> void:
 	row.source_parts[0]["equipment_count"] = int(row.source_parts[0]["equipment_count"]) + 600
 	var id: String = campaign.military_rosters[code].cohort_ids.filter(func(cohort_id: String) -> bool:
 		return not campaign.military_cohorts[cohort_id].has_person() and campaign.military_cohorts[cohort_id].identity == "commoner")[0]
-	campaign.military_cohorts[id].fit += 1001
-	campaign.military_cohorts[id].initial += 1001
+	(StateRecord.edit(campaign.military_cohorts, id) as MilitaryCohort).fit += 1001
+	(StateRecord.edit(campaign.military_cohorts, id) as MilitaryCohort).initial += 1001
 	MilitaryMigration.edit_of(campaign).organization_pending = true
 	campaign.foes.clear()
 	campaign.ai_hosts.clear()

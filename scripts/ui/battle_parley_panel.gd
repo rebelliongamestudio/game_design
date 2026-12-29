@@ -9,7 +9,8 @@ extends Control
 ## price, and in the window's head the answer that sends nobody, with its own. Last the king's rite:
 ## each has its gains and its price under it, a barred one says why, and raising a banneret asks which
 ## man, as the champions are asked for. The last result ends in "To battle". Every effect is shown
-## with its reason. It asks and shows; the kernel decides.
+## under its reason. What the map acts out, the duel and the rite, is told only when it has been seen
+## (show_watching). It asks and shows; the kernel decides.
 
 signal decision_selected(token: String, choice: String)
 signal to_battle
@@ -25,19 +26,20 @@ var _token := ""
 var _battle_id := -1
 ## The first champion offered: the left column shows him when no other is hovered.
 var _first_man: BattleView.Man = null
-## What stands over the champions while none is pointed at: who calls for one.
+## What stands over the men while none is pointed at: what is told of the first.
 var __called := ""
 var _map_rect := Rect2()
 ## The choice shown last and, once it is answered, its result, as they were handed over:
 ## their messages not yet worded.
 var _asked: DecisionView.Called = null
 var _result: BattleView.Duel = null
-## The envoys' talk whose result is shown, as the kernel replied it; {} for none.
-var _talk: Dictionary = {}
-## The rite whose result is shown, as the kernel replied it; {} for none.
-var __rite: Dictionary = {}
+## The envoys' talk whose result is shown, as the kernel replied it; null for none.
+var _talk: BattleNews.Talk = null
+## The rite whose result is shown, as the kernel replied it; null for none.
+var __rite: BattleNews.Rite = null
 ## Where the lines stand, a message: the battle is gone once the envoys agree.
 var _where: Variant = ""
+var __watching := false  ## the outcome is on the map still: the window is folded to one line
 
 func _enter_tree() -> void:
 	session = Session.of(self)
@@ -61,13 +63,16 @@ func reword() -> void:
 	var result := _result
 	var talk := _talk
 	var rite := __rite
+	if __watching:
+		show_watching()
+		return
 	if _asked != null:
 		show_parley(_asked)
 	if result != null:
 		show_result(result)
-	elif not talk.is_empty():
+	elif talk != null:
 		show_talk(talk)
-	elif not rite.is_empty():
+	elif rite != null:
 		show_rite(rite)
 
 ## The token of the parley shown last.
@@ -93,15 +98,30 @@ func fit_to(map_rect: Rect2) -> void:
 	var window: Control = %Window
 	window.size = Vector2(minf(map.size.x - 2.0 * margin, WIDTH), floorf(map.size.y / 3.0) - margin)
 	window.position = map.position + Vector2((map.size.x - window.size.x) / 2.0, map.size.y - window.size.y - margin)
+	var line: Control = %Watching
+	line.reset_size()
+	line.position = map.position + Vector2((map.size.x - line.size.x) / 2.0, map.size.y - line.size.y - margin)
+
+## The map acts out what was chosen: the window folds away but for a line that says how to skip it.
+func show_watching() -> void:
+	__fold(true)
+	%WatchingText.text = __say("ui.battle.parley.watching")
+	show()
+
+func __fold(on: bool) -> void:
+	__watching = on
+	%Window.visible = not on
+	%Watching.visible = on
 
 ## The waiting choice (BattleAnswers.decision for kind "parley").
 func show_parley(view: DecisionView.Called) -> void:
+	__fold(false)
 	var d := session.kernel.data
 	var s := session.kernel.state
 	_asked = view
 	_result = null
-	_talk = {}
-	__rite = {}
+	_talk = null
+	__rite = null
 	_token = view.token
 	_battle_id = view.battle_id
 	_where = view.place
@@ -114,13 +134,14 @@ func show_parley(view: DecisionView.Called) -> void:
 	%Title.text = Words.say(d, s, "ui.battle.parley.title", {"place": _place()})
 	BookTerm.mark(%Title, session, "window:champions")
 	var enemy := view.enemy
-	__called = Words.say(d, s, "ui.battle.parley.called", {"name": enemy.name, "house": enemy.house}) \
+	%Call.text = Words.say(d, s, "ui.battle.parley.called", {"name": enemy.name, "house": enemy.house}) \
 		if enemy != null else Words.say(d, s, "ui.battle.parley.uncalled")
 	_clear_options()
 	show_status("")
-	%Call.hide()
+	%Call.show()
 	%Champions.show()
 	_first_man = null
+	__called = ""
 	for option in (view as DecisionView.Parley).options:
 		var man := option.man
 		var button := __answer_button(option.choice)
@@ -136,6 +157,9 @@ func show_parley(view: DecisionView.Called) -> void:
 			"boldness": man.boldness, "worst_lower": option.worst})
 		if not option.price.is_empty():
 			told += " " + __joined(option.price)
+		told += " " + __joined(option.stake)   # the man he meets comes last: the rest is of him
+		if _first_man == null:   # what is staked stands beside the odds before any man is pointed at
+			__called = told
 		__add_man(button, man, told)
 	__open_choice(enemy)
 
@@ -232,7 +256,8 @@ func __show_men(view: DecisionView.Rite, men: Array) -> void:
 	__open_choice(view.enemy)
 
 ## The rite that was done (`rite` of resolve_battle_decision's reply), with everything it moved.
-func show_rite(rite: Dictionary) -> void:
+func show_rite(rite: BattleNews.Rite) -> void:
+	__fold(false)
 	__rite = rite
 	var view := session.kernel.battles.rite_result(rite)
 	var lines := PackedStringArray([__words(view.said)])
@@ -259,12 +284,12 @@ func __joined(messages: Array) -> String:
 	return " ".join(__each(messages))
 
 ## How the envoys' talk ended (`talk` of resolve_battle_decision's reply).
-func show_talk(talk: Dictionary) -> void:
+func show_talk(talk: BattleNews.Talk) -> void:
+	__fold(false)
 	_talk = talk
 	var view := session.kernel.battles.talk_result(talk)
 	var lines := __each(view.said)
-	for e in view.effects:
-		lines.append(_effect_line(e))
+	lines.append_array(__effect_lines(view.effects))
 	%Call.text = "\n".join(lines)
 	show_status("")
 	_clear_options()
@@ -301,6 +326,7 @@ func __answer_button(choice: String) -> Button:
 
 ## The answer's result: the battle view's duel (BattlePresentation.duel_view), null when none stood.
 func show_result(duel: BattleView.Duel) -> void:
+	__fold(false)
 	var d := session.kernel.data
 	var s := session.kernel.state
 	_result = duel
@@ -316,6 +342,7 @@ func show_result(duel: BattleView.Duel) -> void:
 		var crown_won := duel.winner == crown_side
 		lines.append(Words.say(d, s, "ui.battle.parley.duel_won", {"character": crown_id if crown_won else enemy_id,
 			"character_to": enemy_id if crown_won else crown_id}))
+		lines.append_array(__effect_lines(duel.effects.filter(__is_of_winning), false))   # that line is their reason
 		if duel.fate == "unhorsed":   # it costs him nothing, so no effect below tells it
 			lines.append(Words.say(d, s, "battle.reason.duel_fate", {"character": enemy_id if crown_won else crown_id,
 				"fate": duel.fate}))
@@ -326,7 +353,8 @@ func show_result(duel: BattleView.Duel) -> void:
 			"character_to": crown_id, "place": _place()}))
 	else:
 		lines.append(Words.say(d, s, "ui.battle.parley.no_duel"))
-	lines.append_array(__effect_lines(duel.effects))
+	lines.append_array(__effect_lines(duel.effects.filter(func(e: BattleView.Moved) -> bool:
+		return duel.winner == "" or not __is_of_winning(e))))
 	%Call.text = "\n".join(lines)
 	show_status("")
 	_clear_options()
@@ -336,22 +364,41 @@ func show_result(duel: BattleView.Duel) -> void:
 	%ToBattle.visible = not duel.rite_waits
 	show()
 
-## A line for each of `effects`, the regiments and the people who moved alike on one.
-func __effect_lines(effects: Array[BattleView.Moved]) -> PackedStringArray:
+## Whether `e` came of the duel being won or lost, which the outcome's first line says.
+static func __is_of_winning(e: BattleView.Moved) -> bool:
+	return Msg.key_of(e.reason) in ["battle.reason.duel_won", "battle.reason.duel_lost"]
+
+## `effects` under their reasons: each reason once, on a line (none with `reasoned` false: the line above says
+## it), and under it what it moved, the regiments and the people who moved alike together.
+func __effect_lines(effects: Array[BattleView.Moved], reasoned := true) -> PackedStringArray:
+	var reasons: Array = []
+	for e in effects:
+		if not reasons.has(e.reason):
+			reasons.append(e.reason)
 	var out := PackedStringArray()
-	for alike: Array[BattleView.Moved] in __alike(effects):
-		var told := {"n": alike.size(), "delta_signed": roundi(alike[0].delta), "reason": alike[0].reason}
-		if alike.size() == 1:
-			out.append(_effect_line(alike[0]))
-		elif alike[0].kind == "morale":
-			out.append(__say("ui.battle.parley.effect_morale_many", told))
-		elif alike.size() > MAX_NAMED:
-			out.append(__say("ui.battle.parley.effect_opinion_count", told))
-		else:
-			told.erase("n")   # they are named, not counted
-			told["items"] = alike.map(func(e: BattleView.Moved) -> Dictionary: return Msg.person(e.who))
-			out.append(__say("ui.battle.parley.effect_opinion_many", told))
+	for reason: Variant in reasons:
+		if reasoned:
+			out.append(__words(reason))
+		var moved := PackedStringArray()
+		for alike: Array[BattleView.Moved] in __alike(effects.filter(func(e: BattleView.Moved) -> bool: return e.reason == reason)):
+			moved.append(__moved(alike))
+		moved = PackedStringArray(Array(moved).filter(func(line: String) -> bool: return line != ""))
+		if not moved.is_empty():
+			out.append("    " + "   ·   ".join(moved))
 	return out
+
+## What moved alike, on one line.
+func __moved(alike: Array[BattleView.Moved]) -> String:
+	if alike.size() == 1:
+		return _effect_line(alike[0])
+	var told := {"n": alike.size(), "delta_signed": roundi(alike[0].delta)}
+	if alike[0].kind == "morale":
+		return __say("ui.battle.parley.effect_morale_many", told)
+	if alike.size() > MAX_NAMED:
+		return __say("ui.battle.parley.effect_opinion_count", told)
+	told.erase("n")   # they are named, not counted
+	told["items"] = alike.map(func(e: BattleView.Moved) -> Dictionary: return Msg.person(e.who))
+	return __say("ui.battle.parley.effect_opinion_many", told)
 
 ## `effects` in their order, the regiments whose morale and the people whose opinion moved alike and
 ## for one reason together.
@@ -367,11 +414,11 @@ static func __alike(effects: Array) -> Array:
 			with[0].append(e)
 	return out
 
-## One effect with its reason: whose, what moved and by how much, and why.
+## One effect: whose, what moved and by how much; "" for a fate, which its reason tells whole.
 func _effect_line(e: BattleView.Moved) -> String:
 	var d := session.kernel.data
 	var s := session.kernel.state
-	var p := {"delta_signed": roundi(e.delta), "reason": e.reason}
+	var p := {"delta_signed": roundi(e.delta)}
 	match e.kind:
 		"morale":
 			p["regiment"] = e.who
@@ -390,8 +437,7 @@ func _effect_line(e: BattleView.Moved) -> String:
 			return Words.say(d, s, "ui.battle.parley.effect_church", p)
 		"chivalry":
 			return Words.say(d, s, "ui.battle.parley.effect_chivalry", p)
-	# a fate: its reason names the man and what befell him
-	return Words.text(d, s, e.reason)
+	return ""
 
 func _show_first() -> void:
 	__point(_first_man, __called)

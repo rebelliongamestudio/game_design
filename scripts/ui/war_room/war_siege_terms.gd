@@ -83,7 +83,7 @@ func __fill(pick: OptionButton, rows: Array) -> void:
 
 
 func __order() -> SiegePage.Quote:
-	return SiegePage.terms_quote(session.kernel.data, session.kernel.state, _town, {"garrison": _garrison.get_selected_metadata(),
+	return session.kernel.sieges.terms_quote(_town, {"garrison": _garrison.get_selected_metadata(),
 		"spared": _town_fate.get_selected_metadata(), "respite": _respite.get_selected_metadata(), "gold": int(_gold.value)})
 
 

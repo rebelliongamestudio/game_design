@@ -48,7 +48,7 @@ func test_the_order_rides_and_the_regiment_waits() -> void:
 	var fee := false
 	for paid in out.under("treasury"):
 		if Words.text(repo, s, paid.reason).begins_with("a courier rides for"):
-			fee = is_equal_approx(paid.delta, -float(CourierSystem.fee_gold(repo, CourierKind.ORDINARY)))
+			fee = is_equal_approx(paid.delta, -float(CourierKind.fee_of(repo, CourierKind.ORDINARY)))
 	assert_true(fee, "the fee is a ledger line with its reason")
 	assert_lt(float(s.metrics["treasury"]), before)
 	for day in int(repo.bal("courier_max_days")):
@@ -121,7 +121,7 @@ func test_the_garrison_window_is_the_fee_and_the_orders_own_cost() -> void:
 	var s := SuiteData.summoned(repo, SuiteData.campaign(repo, 7))
 	var actions := ActionSystem.new(repo)
 	var req := ActionRequest.make("ARMY_GARRISON", {"regiment": String(_marcher()["regiment_code"])})
-	var needs := OrderCost.gold_of(repo, "ARMY_GARRISON") + float(CourierSystem.fee_gold(repo, CourierKind.ORDINARY))
+	var needs := OrderCost.gold_of(repo, "ARMY_GARRISON") + float(CourierKind.fee_of(repo, CourierKind.ORDINARY))
 	s.metrics["treasury"] = needs - 0.5
 	s.metrics["lord_gold"] = 0.0
 	assert_eq(Msg.key_of(actions.validate(req, s)), "order.refused.courier_fee", "half a gold under the window")
@@ -136,7 +136,7 @@ func test_the_march_window_is_the_fee_and_the_orders_own_cost() -> void:
 	var dest := _land_near(s, r)
 	assert_ne(dest, Vector2.ZERO, "open land near the regiment")
 	var req := ActionRequest.make("ARMY_MARCH", {"regiment": r.regiment_code, "x": dest.x, "y": dest.y})
-	var needs := OrderCost.gold_of(repo, "ARMY_MARCH") + float(CourierSystem.fee_gold(repo, CourierKind.ORDINARY))
+	var needs := OrderCost.gold_of(repo, "ARMY_MARCH") + float(CourierKind.fee_of(repo, CourierKind.ORDINARY))
 	s.metrics["treasury"] = needs - 0.5
 	s.metrics["lord_gold"] = 0.0
 	assert_eq(Msg.key_of(actions.validate(req, s)), "order.refused.courier_fee", "half a gold under the window")

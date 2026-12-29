@@ -106,7 +106,7 @@ func bring_story() -> void:
 
 
 func __story_waits() -> bool:
-	return EventSystem.is_story(host.session.kernel.data, PendingEvent.id_of(host.session.kernel.state.pending_event))
+	return StoryEvent.is_beat(host.session.kernel.data, PendingEvent.id_of(host.session.kernel.state.pending_event))
 
 
 ## The clock held while the story's event waits, and let go as it was before; it stands after the scenes in
@@ -114,7 +114,7 @@ func __story_waits() -> bool:
 func __hold_for_story() -> void:
 	var clock := host.session.clock
 	var kernel := host.session.kernel
-	if __story_waits() and FactionCourse.opens_war(kernel.data, PendingEvent.id_of(kernel.state.pending_event)):
+	if __story_waits() and FactionBeat.opens_war(kernel.data, PendingEvent.id_of(kernel.state.pending_event)):
 		__war_opened = true
 	if (__story_waits() or kernel.court.is_crown_lost()) == clock.is_holding(STORY):
 		return
@@ -194,7 +194,7 @@ func on_day_ended(out: DayReply) -> void:
 	# The news bar: a work's progress at each milestone,
 	# then the day's own lines.
 	announce_milestones(before, works_progress())
-	for said: Dictionary in DayNews.lines(host.session.kernel.data, host.session.kernel.state, out):
+	for said: Dictionary in host.session.kernel.letters.headlines_of(out):
 		host.session.publish_news(said)
 	var map := host.reign_screen().map3d_view() if host.reign_screen() != null else null
 	if map != null:

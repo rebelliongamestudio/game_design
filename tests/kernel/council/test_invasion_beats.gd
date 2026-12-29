@@ -88,8 +88,13 @@ func _noras() -> String:
 	return ""
 
 
+## As _beat, after the battles these rows tell of.
+func _beat_of(rows: Array) -> String:
+	return _beat(BattleNews.of_rows(rows))
+
+
 ## Settles the day and gives the one beat it scheduled, "" for none.
-func _beat(battles: Array = []) -> String:
+func _beat(battles: Array[BattleNews] = []) -> String:
 	WarBeats.settle_day(repo, s, battles)
 	var due := _due()
 	assert_lte(due.size(), 1, "one beat")
@@ -222,7 +227,7 @@ func test_a_town_that_fell_and_came_back_is_the_border_burned() -> void:
 	_crossed()
 	s.town_losses.append(TownTake.Loss.lost(String(TownStores.realm_towns(repo, s)[0]), main, s.absolute_day()))
 	_all_home()
-	assert_eq(_beat([_field_lost_to(_not_noras())]), "war_04b", "whoever held a field")
+	assert_eq(_beat_of([_field_lost_to(_not_noras())]), "war_04b", "whoever held a field")
 
 
 func test_plunder_past_the_line_is_the_border_burned() -> void:
@@ -247,13 +252,13 @@ func test_the_field_is_whose_it_was() -> void:
 		if who == "west":
 			EventState.edit_of(s).flags.append("nora_west")
 		_all_home()
-		assert_eq(_beat([_field_lost_to(codes[who])]), want[who], who)
+		assert_eq(_beat_of([_field_lost_to(codes[who])]), want[who], who)
 	var hers := _noras()
 	assert_ne(hers, "", "Nora leads a regiment")
 	before_each()
 	_crossed()
 	_all_home()
-	assert_eq(_beat([_field_lost_to(hers)]), "war_04tn", "her regiment held it")
+	assert_eq(_beat_of([_field_lost_to(hers)]), "war_04tn", "her regiment held it")
 	assert_has(s.ai_hosts[main].field_held_by, "char_princess")
 
 
@@ -265,7 +270,7 @@ func test_a_small_field_beats_no_host_and_is_still_whose_it_was() -> void:
 		var stayed := _noras() if hers else _not_noras()
 		var end := _field_lost_to(stayed, 1)
 		_all_home()
-		assert_eq(_beat([end]), "war_04tn" if hers else "war_04t", "Nora there: %s" % hers)
+		assert_eq(_beat_of([end]), "war_04tn" if hers else "war_04t", "Nora there: %s" % hers)
 		assert_false(EnemyAi.beaten(repo, s, RaidHost.ROLE_MAIN))
 
 
@@ -278,7 +283,7 @@ func test_only_who_stayed_held_the_field() -> void:
 	(end["def"] as Array).append(hers)
 	(end["left"] as Array).append({"code": hers, "side": "def", "why": "rout"})
 	_all_home()
-	assert_eq(_beat([end]), "war_04tm")
+	assert_eq(_beat_of([end]), "war_04tm")
 
 
 func test_hosts_that_did_nothing_never_came_on() -> void:
@@ -298,7 +303,7 @@ func test_a_battle_that_was_never_fought_is_no_battle() -> void:
 	end["rounds"] = 0
 	end["winner"] = ""
 	_all_home()
-	assert_eq(_beat([end]), "war_04q")
+	assert_eq(_beat_of([end]), "war_04q")
 
 
 ## --- twist 1 ----------------------------------------------------------------------

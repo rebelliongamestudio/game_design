@@ -139,24 +139,24 @@ func __battle(mix: String, crown: String, seed_value: int) -> Dictionary:
 		if day.status != "complete":
 			push_error("even_sweep: the day waits: %s" % day.error)
 			return out
-		for event: Dictionary in day.journal.battles:
-			if event["kind"] == "start" and main < 0:
-				main = int(event["battle_id"])
-			if int(event.get("battle_id", -1)) != main:
+		for news in day.journal.battles:
+			if news.kind == BattleNews.START and main < 0:
+				main = news.battle_id
+			if news.battle_id != main:
 				continue
-			if event["kind"] == BattleKingsRite.STEP:
+			if news is BattleNews.Rite:
 				out["rite"] = true
-			if event["kind"] == "round" and "--charge" in __args:
-				__count_charges(state, event, out, today)
-			if event["kind"] == "round":
-				(out["falls"] as Array).append((event["pairs"] as Array).map(func(p: Dictionary) -> Array:
-					return [p["kind"], p["tier"], p["att_power"], p["def_power"]]))
-			if event["kind"] == "end":
+			if news is BattleNews.Round:
+				if "--charge" in __args:
+					__count_charges(state, news as BattleNews.Round, out, today)
+				(out["falls"] as Array).append((news as BattleNews.Round).drawn.pairs.map(func(p: LinePair) -> Array:
+					return [p.kind, p.outcome.tier, p.outcome.att_power, p.outcome.def_power]))
+			if news is BattleNews.Over:
 				if not men.is_empty():
 					out["left_lost"] = int(out["left_men"]) - __fit(state, men[leaver])
 					out["stay_lost"] = int(out["stay_lost"]) - __fit(state, men["def" if leaver == "att" else "att"])
-				out["why"] = event["why"]
-				out["rounds"] = event["rounds"]
+				out["why"] = (news as BattleNews.Over).why
+				out["rounds"] = (news as BattleNews.Over).rounds
 				for record in state.battle_records:
 					for side: String in Battle.SIDES:
 						out["dead"][side] = int(out["dead"].get(side, 0)) + record.personnel.side(side).dead
@@ -181,17 +181,18 @@ func __order_charge(state: GameState, battle: Battle) -> void:
 
 
 ## Adds to `out` what the horse that charged in the round `event`, fought `today`, lost in it, and those they struck.
-func __count_charges(state: GameState, event: Dictionary, out: Dictionary, today: int) -> void:
-	for pair: Dictionary in event["pairs"]:
+func __count_charges(state: GameState, news: BattleNews.Round, out: Dictionary, today: int) -> void:
+	for pair in news.drawn.pairs:
 		for side: String in Battle.SIDES:
-			var code := String(pair[side])
-			var foe := String(pair["def" if side == "att" else "att"])
+			var code := pair.main(side)
+			var foe := pair.main("def" if side == "att" else "att")
 			var r := Units.record(state, code)
 			if r == null or r.tie.charge == null or r.tie.charge.ready_day != BattleTactics.ready_after(__repo, "charge", today):
 				continue
 			for row: Array in [["riders", code], ["struck", foe]]:
-				var lost: Dictionary = event["results"].get(row[1], {})
-				out[row[0] + "_lost"] = int(out.get(row[0] + "_lost", 0)) + int(lost.get("dead", 0)) + int(lost.get("wounded", 0))
+				var lost: BattleNews.Toll = news.results.get(row[1])
+				if lost != null:
+					out[row[0] + "_lost"] = int(out.get(row[0] + "_lost", 0)) + lost.dead + lost.wounded
 			out["charges"] = int(out.get("charges", 0)) + 1
 
 

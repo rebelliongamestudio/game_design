@@ -124,7 +124,7 @@ static func __power(repo: DataRepository, state: GameState, id: String, code: St
 ## The day's storms: every record whose assault flag is up, a host's or the crown's, sends its
 ## columns in, then the stormers of every battle at a town come up to the defenders. One whose stormers
 ## have all run out of food sends nobody, and a battle of theirs is broken off (__break_off).
-static func day(repo: DataRepository, state: GameState, events: Array) -> void:
+static func day(repo: DataRepository, state: GameState, events: Array[BattleNews]) -> void:
 	var ids: Array = state.sieges.keys()
 	ids.sort()
 	for id: String in ids:
@@ -136,7 +136,7 @@ static func day(repo: DataRepository, state: GameState, events: Array) -> void:
 
 ## The storm of record `id` ends where its stormers stand, all of them without the food to attack: no
 ## side has won it. A battle in which a defender attacks goes on.
-static func __break_off(repo: DataRepository, state: GameState, id: String, events: Array) -> void:
+static func __break_off(repo: DataRepository, state: GameState, id: String, events: Array[BattleNews]) -> void:
 	var battle := __under_way(repo, state, id)
 	if battle == null or battle.pending_round != null or (battle.att.units + battle.def.units).any(func(code: String) -> bool:
 			return BattleRounds.unit_action(repo, state, battle, code).kind == "attack"):
@@ -153,7 +153,7 @@ static func __break_off(repo: DataRepository, state: GameState, id: String, even
 ## one battle, up to battle_max_units a side; a defender nobody goes for is not in it, and a column
 ## over the number waits its turn. Whoever fled a battle neither storms nor is stormed until its
 ## days are out (BattleBreak.let_go), and a column too worn to stand goes in only when no other can.
-static func __send(repo: DataRepository, state: GameState, id: String, events: Array) -> void:
+static func __send(repo: DataRepository, state: GameState, id: String, events: Array[BattleNews]) -> void:
 	var town: String = state.sieges[id].town
 	var guards: Array = ArmyGround.defenders_of(repo, state, town).filter(__free.bind(repo, state))
 	for column: String in __stormers(repo, state, id):
@@ -199,7 +199,7 @@ static func __spread(repo: DataRepository, state: GameState, battle: Battle, gua
 ## the battle there (it is opened where `battle` is null). Whether it went in; one with no open
 ## ground beside him keeps its camp.
 static func __go_in(repo: DataRepository, state: GameState, battle: Battle, town: String, column: String,
-		guard: String, events: Array) -> bool:
+		guard: String, events: Array[BattleNews]) -> bool:
 	var entry := Units.record(state, column)
 	var from := Units.at_m(repo, state, column)
 	var before := entry.facing_deg if entry.facing_deg >= 0 else -1
@@ -217,7 +217,7 @@ static func __go_in(repo: DataRepository, state: GameState, battle: Battle, town
 	return false
 
 
-static func __open_battle(repo: DataRepository, state: GameState, town: String, column: String, guard: String, events: Array) -> bool:
+static func __open_battle(repo: DataRepository, state: GameState, town: String, column: String, guard: String, events: Array[BattleNews]) -> bool:
 	if Units.is_foe(state, column):
 		return BattleContacts.start_battle(repo, state, guard, column, town, events)
 	return BattleContacts.start_battle(repo, state, column, guard, town, events, true)

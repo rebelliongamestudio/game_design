@@ -63,7 +63,7 @@ func test_one_debate_stands_at_a_time() -> void:
 func test_a_law_is_argued_over_by_its_own_name() -> void:
 	_order("LAW_SET", {"law": "church_policy", "value": "tithe"})
 	assert_eq([state.debate.favours, state.debate.opposes, state.debate.axis], [QUILL, CHAPLAIN, "orthodoxy"])
-	assert_eq(state.debate.label, LawEffects.phrase("church_policy", "tithe"))
+	assert_eq(state.debate.label, LawRule.phrase("church_policy", "tithe"))
 
 
 func test_an_answer_in_council_is_argued_over_too() -> void:

@@ -10,8 +10,8 @@ extends RefCounted
 
 ## The day's merges, in id order, repeated until none is left (a survivor is
 ## checked again against later battles). Returns one `merge` event per merge.
-static func day(repo: DataRepository, state: GameState) -> Array:
-	var events: Array = []
+static func day(repo: DataRepository, state: GameState) -> Array[BattleNews]:
+	var events: Array[BattleNews] = []
 	var again := true
 	while again:
 		again = false
@@ -102,7 +102,7 @@ static func _units(battle: Battle) -> Array:
 
 
 ## Folds the later battle into the survivor (see the header) and returns the event.
-static func fold_battles(repo: DataRepository, state: GameState, a: Battle, b: Battle) -> Dictionary:
+static func fold_battles(repo: DataRepository, state: GameState, a: Battle, b: Battle) -> BattleNews.Merged:
 	var survivor := survivor_of(a, b)
 	var gone: Battle = a if survivor == b else b
 	BattleRules.ensure_parties(survivor)   # Each agreement keeps its own parties
@@ -143,7 +143,7 @@ static func side_map_of(state: GameState, survivor: Battle, gone: Battle) -> Dic
 ## stands in the survivor. Folds records, remaps warrants, aliases and offers, deletes the
 ## absorbed battle and unifies command. Returns the merge event (not yet noted).
 static func absorb(repo: DataRepository, state: GameState, survivor: Battle, gone: Battle,
-		side_map: Dictionary, moved: Dictionary) -> Dictionary:
+		side_map: Dictionary, moved: Dictionary) -> BattleNews.Merged:
 	var sid := survivor.id
 	var gid := gone.id
 	# what the absorbed battle's sides had, plus whatever it had already absorbed
@@ -229,8 +229,9 @@ static func absorb(repo: DataRepository, state: GameState, survivor: Battle, gon
 		if offer.battle_id == gid:
 			BattleEvent.edit_of(state, offer.token).battle_id = sid
 	BattleCommand.unify(repo, state, survivor, source, side_map)
-	var event := {"kind": "merge", "battle_id": sid, "absorbed": gid,
-		"reason": Msg.make("battle.reason.fronts_touched", {"battle_from": gid, "battle_to": sid})}
+	var event := BattleNews.Merged.new(BattleNews.MERGE, sid)
+	event.absorbed = gid
+	event.reason = Msg.make("battle.reason.fronts_touched", {"battle_from": gid, "battle_to": sid})
 	return event
 
 

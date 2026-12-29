@@ -53,12 +53,12 @@ static func open_on_invasion(repo: DataRepository) -> DataRepository:
 
 ## The day's battle events of a storm that took `town`: its defenders have broken and leave, and
 ## its besiegers kept the field. The sieges' day run on them takes the town.
-static func storm_won(repo: DataRepository, s: GameState, town: String) -> Array:
+static func storm_won(repo: DataRepository, s: GameState, town: String) -> Array[BattleNews]:
 	var guards := ArmyGround.defenders_of(repo, s, town)
 	for code: String in guards:
 		Regiment.edit_of(s, code).tie.battle_retreat = true
-	return [{"kind": "end", "town": town, "winner": "att", "att": SiegeGround.stationed(repo, s, Siege.of_town(s, town)),
-		"def": guards, "left": []}]
+	return BattleNews.of_rows([{"kind": "end", "town": town, "winner": "att", "att": SiegeGround.stationed(repo, s, Siege.of_town(s, town)),
+		"def": guards, "left": []}])
 
 
 ## Every host waits `days` days of siege before its first storm, and between two.

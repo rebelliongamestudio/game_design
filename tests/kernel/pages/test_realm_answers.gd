@@ -71,12 +71,12 @@ func test_a_decree_is_answered_at_once_and_has_its_number() -> void:
 
 
 func test_how_a_thing_stands_with_the_king() -> void:
-	var things := Learnings.at_tier(k.data, "renaissance", 1)
+	var things := LearningRule.at_tier(k.data, "renaissance", 1)
 	var stands := func() -> Array: return things.map(func(r: LearningRule) -> int: return k.learning.stand_of(r.code))
 	__edit(func(s: GameState) -> void: s.learning.clear())
 	assert_eq(stands.call(), [0, 0, 0], "SHUT below the score")
 	assert_eq(k.learning.stand_of("no such thing"), LearningAnswers.Stand.SHUT)
-	var need := Learnings.score_for(k.data, "renaissance", 1)
+	var need := DevelopmentTier.score_for(k.data, "renaissance", 1)
 	__edit(func(s: GameState) -> void:
 		DevelopmentSystem.move(k.data, s, mine, "renaissance", 1 + need - DevelopmentSystem.score(s, mine, "renaissance"), Msg.make("test")))
 	assert_eq(stands.call(), [1, 1, 1], "OPEN")

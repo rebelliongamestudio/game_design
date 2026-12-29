@@ -28,18 +28,6 @@ static func inherit_unit_scopes(state: GameState, source: String, children: Arra
 ## metric is the law's initial value and its display mirror.
 const METRIC_OF := {"tax_rate": "tax_rate", "tariff_rate": "tariff_rate", "grain_ration": "grain_ration"}
 
-## A law; null for a code that is none.
-static func def(repo: DataRepository, law: String) -> LawRule:
-	return repo.laws.get(law)
-
-## The laws on one page (economy | politics | military), in file order.
-static func codes_on(repo: DataRepository, tab: String) -> Array:
-	var out: Array = []
-	for code in repo.laws:
-		if repo.laws[code].tab == tab:
-			out.append(code)
-	return out
-
 ## The value a metric stands for, as the law's String: the rates are their
 ## whole digits, the grain ration is `ration` above zero and `market` at zero.
 static func metric_value(law: String, state: GameState, fallback: String) -> String:
@@ -53,7 +41,7 @@ static func metric_value(law: String, state: GameState, fallback: String) -> Str
 ## What the crown has decreed. With no law state at all (a hand-built test
 ## state) the metric stands in; a law with no entry reads its default.
 static func decreed(repo: DataRepository, state: GameState, law: String) -> String:
-	var d := def(repo, law)
+	var d := LawRule.def(repo, law)
 	if d == null:
 		return ""
 	if state.law_decree.has(law):
@@ -75,7 +63,7 @@ static func value(repo: DataRepository, state: GameState, law: String, province:
 static func standing(repo: DataRepository, state: GameState, law: String, entry: LawVersion) -> String:
 	if entry != null:
 		return entry.value
-	var d := def(repo, law)
+	var d := LawRule.def(repo, law)
 	if d == null:
 		return metric_value(law, state, "")
 	return metric_value(law, state, d.default_value) if state.law_decree.is_empty() else d.default_value
@@ -85,7 +73,7 @@ static func standing(repo: DataRepository, state: GameState, law: String, entry:
 ## "on"); a choice its index among the allowed names. With no such law
 ## (a hand-built repository) whole digits are their int, anything else 0.
 static func as_number(repo: DataRepository, law: String, text: String) -> int:
-	var d := def(repo, law)
+	var d := LawRule.def(repo, law)
 	if d == null:
 		return int(text) if text.is_valid_int() else 0
 	if d.is_range():
@@ -127,31 +115,10 @@ static func ensure(repo: DataRepository, state: GameState) -> void:
 		LawSystem.seed(repo, state)
 
 
-## A value as the law's String: a whole number (or a float that is one) its
-## digits, anything else its text.
-static func value_text(raw: Variant) -> String:
-	if raw is int:
-		return str(raw)
-	if raw is float and is_equal_approx(float(raw), roundf(float(raw))):
-		return str(int(roundf(float(raw))))
-	return str(raw).strip_edges()
-
-
-## A param as the law's own value: `value_text`, and a range's whole number
-## in its plain digits ("06" and "+6" are "6"), so the stored value is one
-## spelling and an unchanged value reads as unchanged.
-static func canonical(repo: DataRepository, law: String, raw: Variant) -> String:
-	var text := value_text(raw)
-	var d := def(repo, law)
-	if d != null and d.is_range() and text.is_valid_int():
-		return str(int(text))
-	return text
-
-
 ## Whether `text` is one of the law's values: a range's whole number inside
 ## its bounds, a toggle's or a choice's name.
 static func allowed(repo: DataRepository, law: String, text: String) -> bool:
-	var d := def(repo, law)
+	var d := LawRule.def(repo, law)
 	return d != null and d.allows(text)
 
 

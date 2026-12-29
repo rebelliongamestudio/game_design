@@ -42,7 +42,7 @@ func _raise_one_the_story_needs(f: Dictionary) -> String:
 	Unit.edit_of(f.state, f.att[0]).set_men("infantry", 151)
 	var raised := MilitaryRoster.mobilize(f.repo, f.state, "fixture:needed:raised", [cohort], "Test captain")
 	assert_true(raised.is_ok(), str(raised.error))
-	f.state.military_cohorts["fixture:needed"].person_id = ids[0]
+	(StateRecord.edit(f.state.military_cohorts, "fixture:needed") as MilitaryCohort).person_id = ids[0]
 	return ids[0]
 
 
@@ -62,8 +62,8 @@ func _open(f: Dictionary) -> Array:
 
 
 ## The battle's days until it is over, or `most` have passed; the last day's events.
-func _fight_out(f: Dictionary, most := 60) -> Array:
-	var events: Array = []
+func _fight_out(f: Dictionary, most := 60) -> Array[BattleNews]:
+	var events: Array[BattleNews] = []
 	for day: int in most:
 		Drawn.next_day(f)
 		events = BattleDay.step(f.repo, f.state, Drawn.ID).events
@@ -74,7 +74,7 @@ func _fight_out(f: Dictionary, most := 60) -> Array:
 
 
 func _of_kind(events: Array, kind: String) -> Array:
-	return events.filter(func(event: Dictionary) -> bool: return event["kind"] == kind)
+	return events.filter(func(event: BattleNews) -> bool: return event.kind == kind)
 
 
 func _living(f: Dictionary) -> int:
@@ -163,12 +163,12 @@ func test_men_who_harry_lose_less_and_wear_the_enemy_down() -> void:
 	plain.battle.conduct.tactics = {}
 	for g: Dictionary in [f, plain]:
 		Drawn.next_day(g)
-	var round_: Dictionary = Drawn.fight(f)
-	var other: Dictionary = Drawn.fight(plain)
-	assert_eq([other["results"][f.att[0]]["dead"], round_["results"][f.att[0]]["dead"]], [30, 18], "60 per cent of the usual")
-	assert_eq(int(other["results"][f.def[0]]["morale"]), 0)
-	assert_lt(int(round_["results"][f.def[0]]["morale"]), 0, "each round costs him heart")
-	assert_lt(int(round_["att_power"]), int(other["att_power"]), "and they strike less")
+	var fought := Drawn.fight(f)
+	var other := Drawn.fight(plain)
+	assert_eq([other.results[f.att[0]].dead, fought.results[f.att[0]].dead], [30, 18], "60 per cent of the usual")
+	assert_eq(other.results[f.def[0]].morale, 0)
+	assert_lt(fought.results[f.def[0]].morale, 0, "each round costs him heart")
+	assert_lt(fought.drawn.att_power, other.drawn.att_power, "and they strike less")
 
 
 func test_men_who_harry_leave_at_no_price() -> void:
@@ -196,8 +196,8 @@ func test_a_victory_of_men_who_harried_brings_no_plunder() -> void:
 func test_a_night_raid_that_comes_off() -> void:
 	var f := _field(150, 200)
 	_surely(f, SmallForce.NIGHT_RAID, true)
-	var line: Dictionary = _take(f, SmallForce.NIGHT_RAID)[0]
-	assert_true(line["won"])
+	var line: BattleNews.SmallForceNews = _take(f, SmallForce.NIGHT_RAID)[0]
+	assert_true(line.won)
 	assert_eq([f.state.foes[f.def[0]].morale, f.state.regiments[f.att[0]].morale], [90, 100])
 	var permilles: Array = []
 	for day: int in 3:
@@ -223,11 +223,11 @@ func test_a_field_held_is_the_commanders_honour() -> void:
 		var f := _field(150, row[1])
 		var training: int = f.state.regiments[f.att[0]].training
 		_take(f, row[0])
-		var events: Array = []
+		var events: Array[BattleNews] = []
 		BattleSystem.close(f.repo, f.state, f.battle, "rout_defender", events)
 		assert_eq(int(f.state.characters[f.battle.att.commander].attributes["prestige"]), 50 + int(row[2]), row[0])
 		assert_eq(f.state.regiments[f.att[0]].training, mini(100, training + (10 if row[0] == SmallForce.LAST_STAND else 0)))
-		assert_eq(_of_kind(events, SmallForceFate.KIND).size(), int(row[2] > 0))
+		assert_eq(_of_kind(events, BattleNews.SMALL_FORCE).size(), int(row[2] > 0))
 	var lost := _field(150, 400)
 	_take(lost, SmallForce.LAST_STAND)
 	BattleSystem.close(lost.repo, lost.state, lost.battle, "rout_attacker", [])
@@ -240,11 +240,11 @@ func test_a_field_the_enemy_left_to_a_last_stand_is_held() -> void:
 		var f := _field(150, 400)
 		_take(f, SmallForce.LAST_STAND)
 		f.battle.rounds = rounds
-		var events: Array = []
-		BattleSystem.close(f.repo, f.state, f.battle, "withdrawn", events, [{"code": f.def[0], "side": "def", "why": "withdrawn"}])
-		assert_eq(_of_kind(events, "end")[0]["winner"], "")
+		var events: Array[BattleNews] = []
+		BattleSystem.close(f.repo, f.state, f.battle, "withdrawn", events, [BattleNews.Leaver.new(f.def[0], "def", "withdrawn")])
+		assert_eq(_of_kind(events, "end")[0].winner, "")
 		assert_eq(int(f.state.characters[f.battle.att.commander].attributes["prestige"]), 65 if rounds > 0 else 50, "%d rounds" % rounds)
-		assert_eq(_of_kind(events, SmallForceFate.KIND).size(), int(rounds > 0))
+		assert_eq(_of_kind(events, BattleNews.SMALL_FORCE).size(), int(rounds > 0))
 
 
 ## The lines wait a day longer for somebody who came late: the raid still tells on its number of rounds.
@@ -289,8 +289,8 @@ func test_a_break_out_that_comes_off() -> void:
 		assert_eq(entry.supplies, 50000, "half its stores")
 		assert_eq(entry.order, ArmySystem.ORDER_MARCH, "on its way to a town of ours")
 		assert_eq(entry.tie.let_go_until, f.state.absolute_day() + int(f.repo.bal("battle_disengage_days")))
-	var end: Dictionary = _of_kind(events, "end")[0]
-	assert_eq([end["why"], end["winner"]], [SmallForceFate.BROKE_OUT, "def"])
+	var end: BattleNews.Over = _of_kind(events, "end")[0]
+	assert_eq([end.why, end.winner], [SmallForceFate.BROKE_OUT, "def"])
 
 
 func test_a_break_out_that_fails_leaves_nobody() -> void:

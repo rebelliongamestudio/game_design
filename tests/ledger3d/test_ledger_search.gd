@@ -22,7 +22,7 @@ func _a_province() -> LedgerPicture.Star:
 
 
 func test_a_star_is_found_by_its_label_in_any_case() -> void:
-	var idx := LedgerSearch.index(repo, state, picture)
+	var idx := LedgerSearch.index(repo, state, LedgerAnswers.new(repo, func() -> GameState: return state), picture)
 	var p := _a_province()
 	assert_not_null(p)
 	for text: String in [String(p.label).to_upper(), String(p.label).to_lower()]:
@@ -41,7 +41,7 @@ func test_a_folded_manor_is_found_with_its_province() -> void:
 			manor = id
 			break
 	assert_ne(manor, "", "the galaxy folds manors")
-	var idx := LedgerSearch.index(repo, state, picture)
+	var idx := LedgerSearch.index(repo, state, LedgerAnswers.new(repo, func() -> GameState: return state), picture)
 	var label := Words.text(repo, state, LedgerResolvers.label_of(repo, state, manor))
 	var hit: Array = idx.filter(func(e: Dictionary) -> bool: return String(e["id"]) == manor)
 	assert_eq(hit.size(), 1)
@@ -58,7 +58,7 @@ func test_the_kinds_are_in_the_players_language() -> void:
 	TranslationServer.set_locale("zh")
 	var latin := RegEx.create_from_string("[A-Za-z]")
 	var english := {}
-	for e: Dictionary in LedgerSearch.index(repo, state, picture):
+	for e: Dictionary in LedgerSearch.index(repo, state, LedgerAnswers.new(repo, func() -> GameState: return state), picture):
 		if latin.search(String(e["kind"])) != null:
 			english[e["kind"]] = e["id"]
 	var gold := LedgerSearch.kind_of(repo, "type:gold")

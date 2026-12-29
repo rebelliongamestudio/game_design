@@ -262,8 +262,8 @@ func test_host_bars_and_summary_use_only_received_remote_readings() -> void:
 	var regs := _shown(panel.regiments_chart())
 	var summary: String = panel.get_node("Scroll/Body/Summary").text
 	for cohort_id: String in session.kernel.state.military_rosters[code].cohort_ids:
-		session.fixture(func(s: GameState) -> void: s.military_cohorts[cohort_id].fit = 1)
-		session.fixture(func(s: GameState) -> void: s.military_cohorts[cohort_id].wounded = 0)
+		session.fixture(func(s: GameState) -> void: (StateRecord.edit(s.military_cohorts, cohort_id) as MilitaryCohort).fit = 1)
+		session.fixture(func(s: GameState) -> void: (StateRecord.edit(s.military_cohorts, cohort_id) as MilitaryCohort).wounded = 0)
 	session.fixture(func(s: GameState) -> void: Regiment.edit_of(s, code).supplies = 1)
 	panel.refresh()
 	assert_eq(_shown(panel.arms_chart()), arms)

@@ -52,15 +52,15 @@ func test_both_hold_for_three_days_without_rounds_or_rng_but_eat() -> void:
 	var events := BattleDay.settle_day(repo, state)
 	assert_eq(state.battles[0].rounds, 1)
 	assert_eq(state.battles[0].id, id)
-	assert_eq(events.filter(func(e: Dictionary) -> bool: return e["kind"] == "start").size(), 0)
+	assert_eq(events.filter(func(e: BattleNews) -> bool: return e.kind == "start").size(), 0)
 
 func test_one_saved_rng_draw_per_round_and_same_day_retry_is_inert() -> void:
 	var state := _battle()
 	var expected := Rng.from_dict(state.rng.to_dict())
 	var draw := expected.randi_range(0, 999)
 	var events := BattleDay.settle_day(repo, state)
-	var round_event: Dictionary = events.filter(func(e: Dictionary) -> bool: return e["kind"] == "round")[0]
-	assert_eq(int(round_event["roll"]), draw)
+	var fought: BattleNews.Round = events.filter(func(e: BattleNews) -> bool: return e.kind == "round")[0]
+	assert_eq(fought.drawn.roll, draw)
 	assert_eq(state.rng.to_dict(), expected.to_dict())
 	var held := SaveLoad.state_hash(state)
 	BattleDay.settle_day(repo, state)
@@ -68,7 +68,7 @@ func test_one_saved_rng_draw_per_round_and_same_day_retry_is_inert() -> void:
 	var twin := Scenario.roundtrip(state)
 	state.day += 1
 	twin.day += 1
-	assert_eq(BattleDay.settle_day(repo, twin), BattleDay.settle_day(repo, state))
+	assert_eq(StateRecord.save_list(BattleDay.settle_day(repo, twin)), StateRecord.save_list(BattleDay.settle_day(repo, state)))
 	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(state))
 
 func test_supply_supported_engagement_continues_beyond_five_days_same_id() -> void:
@@ -91,7 +91,7 @@ func test_morale_collapse_ends_without_a_round_cap() -> void:
 	repo.battle_outcomes[0].attacker_morale = -15
 	repo.battle_outcomes[0].defender_morale = 0
 	Regiment.edit_of(state, String(b.att.units[0])).morale = 70
-	var ended: Array = []
+	var ended: Array[BattleNews] = []
 	for day: int in 4:
 		ended = BattleDay.settle_day(repo, state)
 		if day < 3:
@@ -136,7 +136,7 @@ func test_failed_round_reuses_saved_draw_without_charging_attack_twice() -> void
 	twin.military_cohorts[cohort]["source_population_field"] = origin
 	var twins := BattleDay.step(repo, twin, battle.id)
 	var step := BattleDay.step(repo, state, battle.id)
-	assert_eq([twins.status, twins.error, twins.events], [step.status, step.error, step.events])
+	assert_eq([twins.status, twins.error, StateRecord.save_list(twins.events)], [step.status, step.error, StateRecord.save_list(step.events)])
 	assert_eq(state.rng.to_dict(), held)
 	assert_eq(SaveLoad.state_hash(state), SaveLoad.state_hash(twin))
 
@@ -214,8 +214,9 @@ func _benchmark(label: String, size: int, morale: int, reinforce := false) -> Di
 				Play.place(repo, state, reserve, at + Vector2i(-10 if is_foe else 10, 4), ArmySystem.ORDER_STANDBY)
 				assert_true(BattleContacts.join(repo, state, id, reserve, side))
 		var events := BattleDay.settle_day(repo, state)
-		for event: Dictionary in events:
-			if event["kind"] == "round":
+		for news in events:
+			if news is BattleNews.Round:
+				var event := news.to_dict()
 				raw.append({"day": state.absolute_day(), "round": event["round"], "losses": event["results"], "costs": event["costs"], "tier": event["tier"]})
 		if state.battles.is_empty():
 			var summary := {"case": label, "contact_day": start, "end_day": state.absolute_day(), "days": day + 1,
@@ -310,8 +311,8 @@ func test_zero_morale_holding_side_collapses_without_a_combat_round() -> void:
 	var events := BattleDay.settle_day(repo, state)
 	assert_eq(b.flight.routed_side, "att")
 	assert_eq(BattleOrders.kind(b, "att"), "retreat")
-	assert_eq(events.filter(func(e: Dictionary) -> bool: return e["kind"] == "round"), [])
-	assert_eq(events.filter(func(e: Dictionary) -> bool: return e["kind"] == BattlePursuit.KIND).size(), 1, "struck as it runs")
+	assert_eq(events.filter(func(e: BattleNews) -> bool: return e.kind == "round"), [] as Array[BattleNews])
+	assert_eq(events.filter(func(e: BattleNews) -> bool: return e.kind == BattleNews.PURSUIT).size(), 1, "struck as it runs")
 	assert_eq(b.rounds, 0)
 
 func test_empty_attack_stores_hold_without_free_bonus_or_draw() -> void:
@@ -335,10 +336,10 @@ func test_defender_can_attack_while_original_attacker_holds() -> void:
 	var stance := func(code: String) -> String: return BattleSystem.stance_of(state, code)
 	var expect_att := BattleRounds.side_power(repo, state, b.att.units, stance, false, b.def.units)
 	var expect_def := BattleRounds.side_power(repo, state, b.def.units, stance, true, b.att.units)
-	var rounds := BattleDay.settle_day(repo, state).filter(func(e: Dictionary) -> bool: return e["kind"] == "round")
+	var rounds := BattleDay.settle_day(repo, state).filter(func(e: BattleNews) -> bool: return e.kind == "round")
 	assert_eq(rounds.size(), 1)
-	assert_eq(int(rounds[0]["att_power"]), expect_att)
-	assert_eq(int(rounds[0]["def_power"]), expect_def)
+	assert_eq((rounds[0] as BattleNews.Round).drawn.att_power, expect_att)
+	assert_eq((rounds[0] as BattleNews.Round).drawn.def_power, expect_def)
 
 func test_withdrawal_has_no_straight_line_fallback_across_water() -> void:
 	var state := _battle()

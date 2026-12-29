@@ -302,6 +302,22 @@ func test_the_kernels_winner_wins_on_the_field() -> void:
 	assert_does_not_have(seen["crown"], "DEATH")
 
 
+## How it ends stays untold until every pass is ridden and the last blow has landed; the loser's fate is still to be seen.
+func test_the_end_is_untold_until_the_last_blow() -> void:
+	var f := _field()
+	var repo: DataRepository = (f["ctx"] as Map3DContext).repo
+	var layer: Map3DLayerUnits = f["layer"]
+	var show := _show(layer)
+	assert_false(show.is_untold(), "no duel, nothing to keep")
+	layer.apply_battle_snapshot(_duels([_row(f, "killed", 3)]))
+	var seconds := 0.0
+	while show.is_untold() and seconds < 60.0:
+		show._process(STEP)
+		seconds += STEP
+	assert_gt(seconds, repo.bal("map3d_duel_ride_s") + 2.0 * repo.bal("map3d_duel_pass_s"), "the ride out and two passes, and the third to its blow")
+	assert_true(show.playing(), "the fate is seen after it")
+
+
 func test_runs_on_a_stopped_clock_and_ends_on_a_click() -> void:
 	var f := _field()
 	var ctx: Map3DContext = f["ctx"]

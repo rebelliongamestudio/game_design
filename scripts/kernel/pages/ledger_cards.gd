@@ -96,7 +96,7 @@ static func _head(repo: DataRepository, state: GameState, kind: String, rest: St
 		"workshop":
 			if not rest.is_valid_int():
 				return ""
-			return Msg.make("ledger.card.runs", {"rate_word": WorkshopSystem.rate_word(repo, WorkshopSystem.rate_of(state, int(rest)))})
+			return Msg.make("ledger.card.runs", {"rate_word": WorkshopRate.word_of(repo, WorkshopSystem.rate_of(state, int(rest)))})
 		"trade_route":
 			# The route's state and its trade.
 			for r: Dictionary in MarketSystem.routes(repo, state):

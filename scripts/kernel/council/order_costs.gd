@@ -27,15 +27,6 @@ static func has_cost(data: DataRepository, state: GameState, effects: Array[Effe
 			return true
 	return false
 
-## Whose opinion an action's cost row takes: the seats (or "target") its
-## opinion ops name, in row order, so a screen can mark an option that costs
-## the goodwill of the one proposing it.
-static func opinion_seats_of(data: DataRepository, action_code: String) -> Array[String]:
-	var row: OrderCost = data.order_costs.get(action_code)
-	if row == null:
-		return []
-	return row.opinion_seats
-
 ## Rows marked always=1 are charged every time, beside the action's own costs.
 static func always(data: DataRepository, action_code: String) -> bool:
 	var row: OrderCost = data.order_costs.get(action_code)

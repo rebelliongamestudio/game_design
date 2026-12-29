@@ -34,6 +34,24 @@ func test_the_relief_is_the_tables() -> void:
 	assert_null(work.take(), "taken once")
 
 
+## The bake is every sheet's, and the main thread draws from it meanwhile: the thread's work writes nothing in
+## it. The woods it read are handed over with the relief.
+func test_the_thread_only_reads_the_bake() -> void:
+	WarBake.forget()
+	var bake := WarBake.of(repo)
+	assert_not_null(bake)
+	WarRelief.Draft.new(repo, _sheet(0), null).work()
+	assert_null(bake._woods, "the thread's part alone")
+	var relief := WarRelief.new()
+	relief.begin(repo, _sheet(0), null)
+	relief.take()
+	assert_not_null(bake._woods, "handed over on the main thread")
+	var kept := bake._woods
+	relief.begin(repo, _sheet(1), null)
+	relief.take()
+	assert_same(bake._woods, kept, "read once")
+
+
 func test_the_sheet_asked_for_last_is_the_one_taken() -> void:
 	var work := WarRelief.new()
 	work.begin(repo, _sheet(0), null)

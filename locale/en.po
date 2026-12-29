@@ -616,7 +616,7 @@ msgid "battle.duel.price.chosen"
 msgstr "{character} is proud to be chosen: {amount} more regard for you."
 
 msgid "battle.duel.price.house"
-msgstr "If he falls, each of House {house} in the realm thinks {amount} less of you."
+msgstr "If {character} falls, each of House {house} in the realm thinks {amount} less of you."
 
 msgid "battle.duel.price.legitimacy"
 msgstr "The crown loses {amount} legitimacy."
@@ -629,6 +629,15 @@ msgstr "{character}, passed over, thinks {amount} less of you."
 
 msgid "battle.duel.price.sent_to_lose"
 msgstr "{character} is sent against the better lance while a better man could ride: {amount} less regard for you."
+
+msgid "battle.duel.stake.foe_taken"
+msgstr "{character}, if beaten, may be taken or killed."
+
+msgid "battle.duel.stake.foe_wounded"
+msgstr "{character}, if beaten, is wounded at worst."
+
+msgid "battle.duel.stake.morale"
+msgstr "Morale: +{amount} for the winner's side, −{amount} for the loser's."
 
 msgid "battle.duel.worst.captured"
 msgstr "Taken prisoner."
@@ -2322,6 +2331,9 @@ msgstr "Burn its stores and fields, so that the enemy finds nothing to eat. See 
 
 msgid "card.order.whispers"
 msgstr "SEND OUT THE WHISPERERS"
+
+msgid "card.order.whispers_hint"
+msgstr "It costs {gold} gold. The crown's legitimacy rises by {legitimacy}, and the Spymaster's people listen for what is said against you."
 
 msgid "card.order.work"
 msgstr "WORK {focus_upper} — {gold}g"
@@ -24319,6 +24331,12 @@ msgstr "An older decree on {law_label} reached {place} after a newer one and was
 msgid "news.decree.unit_gone"
 msgstr "The decree on {law_label} for {place} undelivered: the unit is gone."
 
+msgid "news.manor.built"
+msgstr "The {building} at {manor} is complete."
+
+msgid "news.manor.stands_idle"
+msgstr "The {building} at {manor} stands {how}."
+
 #. a line of the news bar (RaidSystem.headlines, ArmySystem.arrival_headline; I18N step 21c2)
 msgid "news.raid.begin"
 msgstr "{raider_realm}'s raiders are stripping {place}."
@@ -27182,38 +27200,38 @@ msgid "ui.battle.parley.duel_won"
 msgstr "{character} bested {character_to} in single combat."
 
 msgid "ui.battle.parley.effect_chivalry"
-msgstr "Chivalry {delta_signed} — {reason}"
+msgstr "Chivalry {delta_signed}"
 
 msgid "ui.battle.parley.effect_church"
-msgstr "Church opinion {delta_signed} — {reason}"
+msgstr "Church opinion {delta_signed}"
 
 msgid "ui.battle.parley.effect_gold"
-msgstr "Treasury {delta_signed} — {reason}"
+msgstr "Treasury {delta_signed}"
 
 msgid "ui.battle.parley.effect_legitimacy"
-msgstr "Legitimacy {delta_signed} — {reason}"
+msgstr "Legitimacy {delta_signed}"
 
 msgid "ui.battle.parley.effect_morale"
-msgstr "{regiment}: morale {delta_signed} — {reason}"
+msgstr "{regiment}: morale {delta_signed}"
 
 msgid "ui.battle.parley.effect_morale_many"
 msgid_plural "ui.battle.parley.effect_morale_many"
-msgstr[0] "{n} regiment: morale {delta_signed} — {reason}"
-msgstr[1] "{n} regiments: morale {delta_signed} — {reason}"
+msgstr[0] "{n} regiment: morale {delta_signed}"
+msgstr[1] "{n} regiments: morale {delta_signed}"
 
 msgid "ui.battle.parley.effect_opinion"
-msgstr "{character}: opinion {delta_signed} — {reason}"
+msgstr "{character}: opinion {delta_signed}"
 
 msgid "ui.battle.parley.effect_opinion_count"
 msgid_plural "ui.battle.parley.effect_opinion_count"
-msgstr[0] "{n} person: opinion {delta_signed} — {reason}"
-msgstr[1] "{n} people: opinion {delta_signed} each — {reason}"
+msgstr[0] "{n} person: opinion {delta_signed}"
+msgstr[1] "{n} people: opinion {delta_signed} each"
 
 msgid "ui.battle.parley.effect_opinion_many"
-msgstr "{items}: opinion {delta_signed} each — {reason}"
+msgstr "{items}: opinion {delta_signed} each"
 
 msgid "ui.battle.parley.effect_prestige"
-msgstr "{character}: prestige {delta_signed} — {reason}"
+msgstr "{character}: prestige {delta_signed}"
 
 msgid "ui.battle.parley.man"
 msgstr "{name}, House {house}: martial {martial}, boldness {boldness}. At worst: {worst_lower}"
@@ -27244,6 +27262,9 @@ msgstr "The king's rite before the lines at {place}"
 
 msgid "ui.battle.parley.uncalled"
 msgstr "The lines stand formed and no one has ridden out. You may send a champion to call theirs out."
+
+msgid "ui.battle.parley.watching"
+msgstr "Click the map to go straight to the outcome."
 
 msgid "ui.battle.riding"
 msgstr "A courier rides with: {order}."
@@ -27394,9 +27415,6 @@ msgstr "TIES"
 #. the other screens' own lines (the dossier, the info screen, the dashboard, the missives, the court; I18N step 22d4)
 msgid "ui.dossier.title"
 msgstr "Character record — {name}"
-
-msgid "ui.dossier.whispers"
-msgstr "It costs {gold} gold. The crown's legitimacy rises by {legitimacy}, and the Spymaster's people listen for what is said against you."
 
 msgid "ui.fps.cost"
 msgstr "{frame} ms, scripts {scripts} ms\n{calls} draws, {thousands}k prims"
@@ -28071,12 +28089,6 @@ msgstr "Show on map"
 
 msgid "ui.news.build_milestone"
 msgstr "The {building} at {manor} is {pct}% done."
-
-msgid "ui.news.built"
-msgstr "The {building} at {manor} is complete."
-
-msgid "ui.news.stands_idle"
-msgstr "The {building} at {manor} stands {how}."
 
 msgid "ui.own_gold.go"
 msgstr "Give your own gold"

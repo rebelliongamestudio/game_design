@@ -363,9 +363,9 @@ func hover_pick(picked: MapTarget, pos: Vector2) -> void:
 	if not (named == _hovered or (named != null and named.same_as(_hovered))):
 		_hovered = named
 		var label := __label_of(named, repo, state) if named != null else ""
-		# a landmark's hover reads its lines, worded here (MapObjects.landmark_lines)
+		# a landmark's hover reads its lines, worded here (LandAnswers.landmark_lines)
 		if label != "" and named.kind == MapTarget.Kind.LANDMARK:
-			label += "\n" + "\n".join(Words.each(repo, state, MapObjects.landmark_lines(repo, state, named.cell)))
+			label += "\n" + "\n".join(Words.each(repo, state, game.land.landmark_lines(named.cell)))
 		# under MANORS a manor's hover reads its bars too
 		if label != "" and named.kind == MapTarget.Kind.MANOR:
 			var bars := Words.text(repo, state, ManorBars.words_of(game.sight.manor_bar(named.cell)))

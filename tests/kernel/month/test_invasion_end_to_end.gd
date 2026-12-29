@@ -207,17 +207,17 @@ func _run(engine: TickEngine, s: GameState, last: int, garrison: Array, seen: Di
 				"siege_liberated":
 					seen["liberated"] = today
 					seen["liberation"] = e
-		for e: Dictionary in engine.day_battles:
-			for left: Dictionary in e.get("left", []):
-				var code := String(left["code"])
-				if String(left["why"]) == "withdrawn" and (String(s.foes[code].host) if s.foes.has(code) else "") == main:
-					var enemy_side := "def" if left["side"] == "att" else "att"
+		for e in engine.day_battles:
+			for left in e.leavers():
+				var code := left.code
+				if left.why == "withdrawn" and (String(s.foes[code].host) if s.foes.has(code) else "") == main:
+					var enemy_side := "def" if left.side == "att" else "att"
 					seen["main_withdrawals"].append({"code": code, "day": today,
 						# a quiet battle lets its withdrawing units go where they stand (GAME_RULES.md, "Battles")
-						"let_go": e["kind"] == "end" and String(e.get("why", "")) == "withdrawn",
-						"separated": BattleRetreat.separated(repo, s, code, e.get(enemy_side, []))})
-			var k := String(e.get("kind", ""))
-			var participants: Array = (e.get("att", []) as Array) + (e.get("def", []) as Array)
+						"let_go": e is BattleNews.Over and (e as BattleNews.Over).why == "withdrawn",
+						"separated": BattleRetreat.separated(repo, s, code, e.units_of(enemy_side))})
+			var k := e.kind
+			var participants := e.units_of("att") + e.units_of("def")
 			var main_present := participants.any(func(c: String) -> bool:
 				return (String(s.foes[c].host) if s.foes.has(c) else "") == main)
 			var target_guard_present := participants.any(func(c: String) -> bool: return c in seen["garrison"])
@@ -225,24 +225,25 @@ func _run(engine: TickEngine, s: GameState, last: int, garrison: Array, seen: Di
 				if not today in seen["main_fought"]: seen["main_fought"].append(today)
 				if target_guard_present:
 					if not today in seen["fought"]: seen["fought"].append(today)
-					seen["target_battles"][int(e["battle_id"])] = true
+					seen["target_battles"][e.battle_id] = true
 					if k == "start":
-						var contact := e.duplicate(true)
+						var contact := e.to_dict()
 						contact["on"] = today
 						seen["target_contacts"].append(contact)
-			if k == "round" and String(e["town"]) == String(seen["town"]) and main_present:
-				var r := e.duplicate(true)
+			if k == "round" and e.field.town == String(seen["town"]) and main_present:
+				var r := e.to_dict()
 				r["on"] = today
 				seen["storm_rounds"].append(r)
-			if k in ["round", BattlePursuit.KIND]:
-				for code: String in e.get("results", {}):
+			if e is BattleNews.Round or e is BattleNews.Pursuit:
+				var results: Dictionary[String, BattleNews.Toll] = e.results
+				for code in results:
 					if code in seen["garrison"]:
-						seen["garrison_battle_dead"] += int(e["results"][code]["dead"])
-			if k == "start" and String(e["town"]) == String(seen["town"]):
-				var a := e.duplicate()
+						seen["garrison_battle_dead"] += results[code].dead
+			if k == "start" and e.field.town == String(seen["town"]):
+				var a := e.to_dict()
 				a["on"] = today
 				seen["assaults"].append(a)
-			if k == "end" and String(e["town"]) == String(seen["town"]) and int(seen["first_assault_over"]) < 0:
+			if k == "end" and e.field.town == String(seen["town"]) and int(seen["first_assault_over"]) < 0:
 				seen["first_assault_over"] = today
 		var dead := 0
 		for c: String in seen["garrison"]:
@@ -579,11 +580,12 @@ func test_round_only_war_randomness_with_event_opportunities_disabled() -> void:
 			if decision.status != "accepted":
 				return
 			tactical = copy_engine._resolve_phase(copy, "FIXED_TACTICAL_SUBSTEPS")
-		var fights: Array = copy.day_resolution.journal.battles
-		for event: Dictionary in fights:
-			if event.get("kind", "") == "round":
-				assert_eq(int(event["roll"]), expected_rng.randi_range(0, 999),
-					"battle %d round %d records the next saved draw" % [event["battle_id"], event["round"]])
+		var fights := copy.day_resolution.journal.battles
+		for news in fights:
+			var fought := news as BattleNews.Round
+			if fought != null:
+				assert_eq(fought.drawn.roll, expected_rng.randi_range(0, 999),
+					"battle %d round %d records the next saved draw" % [fought.battle_id, fought.round])
 				rounds += 1
 		assert_eq(copy.rng.to_dict(), expected_rng.to_dict(), "one draw per battle round on day %d" % today)
 		var after_battles := copy.rng.to_dict()
@@ -591,7 +593,7 @@ func test_round_only_war_randomness_with_event_opportunities_disabled() -> void:
 		copy_engine._resolve_phase(copy, "RAIDS")
 		var siege: Array = copy.day_resolution.journal.sieges
 		var raid: Array = copy.day_resolution.journal.raids
-		for e: Dictionary in fights + siege + raid:
+		for e: Dictionary in StateRecord.save_list(fights) + siege + raid:
 			kinds[String(e.get("kind", e.get("type", "")))] = true
 		assert_eq(copy.rng.to_dict(), after_battles, "siege and raids do not draw randomness on day %d" % today)
 		_run(engine, s, today, garrison if today == cross else [], {"rumour": 0, "left": {}, "town": "",

@@ -65,8 +65,12 @@ func test_nobody_stands_in_the_shallows() -> void:
 	assert_gt(__stands.of(__ctx, "a", Vector2.ZERO, 30.0).x, 90.0)
 
 
+class __AllSea extends Map3DLayerRoads.Sea:
+	func has(_xz: Vector2) -> bool: return true
+
+
 func test_with_no_open_ground_near_it_keeps_its_place() -> void:
-	__stands.__ground.at_sea = func(_p: Vector2) -> bool: return true
+	__stands.__ground.sea = __AllSea.new()
 	assert_eq(__stands.of(__ctx, "a", Vector2(5, 7), 30.0), Vector2(5, 7))
 
 

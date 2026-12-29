@@ -35,8 +35,8 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	_proto.visible = false
 	_divide.pressed.connect(func() -> void: __send(__plan()))
-	_storm.pressed.connect(func() -> void: __send(SiegePage.storm_quote(__data(), __state(), _town)))
-	_lift.pressed.connect(func() -> void: __send(SiegePage.lift_quote(__data(), __state(), _town)))
+	_storm.pressed.connect(func() -> void: __send(session.kernel.sieges.storm_quote(_town)))
+	_lift.pressed.connect(func() -> void: __send(session.kernel.sieges.lift_quote(_town)))
 	_open_terms.pressed.connect(__turn.bind(true))
 	_terms.closed.connect(__turn.bind(false))
 
@@ -59,7 +59,7 @@ func __say(key: String, params := {}) -> String:
 
 ## Shows the siege `code` lies in, or hides the block; false when it would be what stands already.
 func show_for(code: String) -> bool:
-	var page := SiegePage.of(__data(), __state(), code)
+	var page := session.kernel.sieges.page_of(code)
 	var town := page.town if page != null else ""
 	if town != _town:
 		__turn(false)
@@ -142,7 +142,7 @@ func __on_set(row: HBoxContainer) -> void:
 
 
 func __plan() -> SiegePage.Quote:
-	return SiegePage.plan_quote(__data(), __state(), _town, division())
+	return session.kernel.sieges.plan_quote(_town, division())
 
 
 ## What the figures buy, who is left idle, and what each order costs or why it cannot be given.
@@ -153,12 +153,12 @@ func __price() -> void:
 		var spin := row.get_node("Men") as SpinBox
 		given += int(spin.value)
 		men = int(spin.max_value)
-		(row.get_node("Buys") as Label).text = __words(SiegePage.buys(__data(), __state(), _town, String(row.get_meta("tactic")), int(spin.value)))
+		(row.get_node("Buys") as Label).text = __words(session.kernel.sieges.buys(_town, String(row.get_meta("tactic")), int(spin.value)))
 	_idle.text = __say("ui.war.siege.idle", {"idle": maxi(men - given, 0), "men": men})
 	var plan := __plan()
 	__offer(_divide, plan)
-	__offer(_storm, SiegePage.storm_quote(__data(), __state(), _town))
-	__offer(_lift, SiegePage.lift_quote(__data(), __state(), _town))
+	__offer(_storm, session.kernel.sieges.storm_quote(_town))
+	__offer(_lift, session.kernel.sieges.lift_quote(_town))
 	_quote.text = _divide.tooltip_text
 
 
