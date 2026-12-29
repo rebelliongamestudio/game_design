@@ -69,7 +69,7 @@ static func clash(data: DataRepository, state: GameState, sig: Dictionary, drift
 
 ## Whether the decree quarrelled over can still be taken back: it is the one that stands, the king
 ## has not decreed that law anew.
-static func withdrawable(state: GameState, debate: CouncilDebate) -> bool:
+static func __withdrawable(state: GameState, debate: CouncilDebate) -> bool:
 	if debate.law == "":
 		return false
 	var now: LawDecree = state.law_decree.get(debate.law)
@@ -81,6 +81,11 @@ static func withdraws(params: Dictionary) -> bool:
 	return str(params.get("withdraw", false)) == "true"
 
 
+## Whether one of the answers `offers` gave takes the decree back.
+static func can_withdraw(answers: Array[OrderOffer]) -> bool:
+	return answers.any(func(offer: OrderOffer) -> bool: return withdraws(offer.request.params))
+
+
 ## Why COUNCIL_DEBATE_RULE is refused, Msg.ok() when it may be given.
 static func refusal(state: GameState, params: Dictionary) -> Dictionary:
 	var debate := standing(state)
@@ -89,7 +94,7 @@ static func refusal(state: GameState, params: Dictionary) -> Dictionary:
 	var side := str(params.get("side", ""))
 	if side != NEITHER and not debate.has(side):
 		return Msg.make("order.refused.debate_bad_side", {"character": debate.favours, "character_to": debate.opposes})
-	if withdraws(params) and (side != debate.opposes or not withdrawable(state, debate)):
+	if withdraws(params) and (side != debate.opposes or not __withdrawable(state, debate)):
 		return Msg.make("order.refused.debate_nothing_to_withdraw")
 	return Msg.ok()
 
@@ -103,7 +108,7 @@ static func offers(state: GameState, day: int) -> Array[OrderOffer]:
 		return out
 	for who: String in [debate.favours, debate.opposes]:
 		out.append(OrderOffer.make(RULE, {"side": who}, Msg.make("letter.order.debate_side", {"character": who})))
-	if withdrawable(state, debate):
+	if __withdrawable(state, debate):
 		out.append(OrderOffer.make(RULE, {"side": debate.opposes, "withdraw": true},
 			Msg.make("letter.order.debate_withdraw", {"character": debate.opposes})))
 	out.append(OrderOffer.make(RULE, {"side": NEITHER}, Msg.make("letter.order.debate_neither")))
