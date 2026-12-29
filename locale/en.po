@@ -22859,6 +22859,9 @@ msgstr "Take neither side"
 msgid "letter.order.debate_side"
 msgstr "Take the side of {character}"
 
+msgid "letter.order.debate_withdraw"
+msgstr "Take the side of {character} and withdraw the decree"
+
 msgid "letter.order.dues_forgive"
 msgstr "FORGIVE HOUSE {house}"
 
@@ -24847,6 +24850,9 @@ msgstr "The crown is lost, and nobody takes your orders any longer."
 
 msgid "order.refused.debate_bad_side"
 msgstr "Rule for {character}, for {character_to}, or for neither"
+
+msgid "order.refused.debate_nothing_to_withdraw"
+msgstr "There is no decree here to withdraw"
 
 msgid "order.refused.decree_reserved_rewards"
 msgstr "The treasury cannot spend the reserved battlefield rewards on this decree"
@@ -29719,6 +29725,9 @@ msgstr "{name} is pleased. {other} will resent you both."
 #. under each ruling of a quarrel over a decree: the decree is not withdrawn by it
 msgid "ui.talk.debate_decree_stands"
 msgstr "Your decree stands: {label}."
+
+msgid "ui.talk.debate_decree_withdrawn"
+msgstr "A new decree takes it back ({label}): {price}."
 
 msgid "ui.talk.debate_hear"
 msgstr "Hear {name}"
