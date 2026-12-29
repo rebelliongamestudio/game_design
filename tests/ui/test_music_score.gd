@@ -3,6 +3,7 @@ extends "res://tests/ui/battle_window_test.gd"
 ## driver of a headless run plays the pieces; a test ends one by its own signal.
 
 const LAMENT := "c0_31f"
+const Rows := preload("res://tests/view_rows.gd")
 
 
 ## The fixture's reign opens in the lean year: each test begins after it.
@@ -67,7 +68,7 @@ func test_the_tables_name_what_is_there() -> void:
 			assert_true(FileAccess.file_exists(piece.file), piece.file)
 			assert_true(not piece.loops or cue.pieces.size() == 1, "%s never makes room for a next" % piece.file)
 			assert_true(not piece.loops or piece.file.ends_with(".ogg"), "%s: only an .ogg loops" % piece.file)
-		var known: Array = {MusicCue.ON_DECISION: kinds, MusicCue.ON_HAZARD: hazards,
+		var known: Array = {MusicCue.ON_RESULT: ["won", "dearly", "lost"], MusicCue.ON_DECISION: kinds, MusicCue.ON_HAZARD: hazards,
 			MusicCue.ON_EVENT: session.kernel.data.chapter_events.map(func(e: StoryEvent) -> String: return e.event_id)}.get(cue.when, [])
 		for one in cue.of_which:
 			assert_has(known, one, cue.code)
@@ -162,6 +163,26 @@ func test_the_battle_is_heard_from_the_first_blows() -> void:
 	session.fixture(func(s: GameState) -> void: s.battles.clear())
 	assert_eq(__step(root, 1.0), "battle", "it does not stop with the last blow")
 	assert_eq(__step(root, __cue_named("battle").linger_s), "map")
+
+
+## The result of a battle as its window opens, once, to its end; then a quiet before the realm's music.
+func test_a_battles_result_is_heard_as_it_opens() -> void:
+	var root := await __on_court()
+	root.battles.open_reports()
+	assert_eq(__step(root), "map", "the list of them all has no music")
+	var told := BattleView.Result.new()
+	told.told = KingReport.Told.new()
+	told.told.read({"battle_id": 7, "place": "The ford", "participants": [{"unit_code": "u", "side": "att"}], "outcome": {"why": "routed", "winner": "def"}})
+	root.battles.report_panel.show_view(Rows.fill(BattleView.new(), {"detailed_reports": [told]}), 7)
+	assert_eq(__step(root), "lost")
+	var ending := root.score().player()
+	root.battles.report_panel.close()
+	assert_eq(__step(root, 5.0), "lost", "it is heard out though the window closes")
+	ending.finished.emit()
+	var quiet := __cue_named("lost").pieces[0].gap_s
+	assert_eq([__step(root, quiet - 1.0), root.score().player()], ["lost", null], "then a quiet")
+	__step(root, 2.0)
+	assert_eq(__step(root), "map")
 
 
 ## The lament is sung once, to its end, though the scene closes before it.

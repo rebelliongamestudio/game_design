@@ -169,3 +169,4 @@ ui_card_army_gap_px,8,"UI: the space above and below an army's SELECT / DISBAND 
 ui_talk_pose_fade_s,0.2,"THE TALK SHEET (#760): how long the speaker's change of pose cross-fades (seconds); the ledger line of a choice waits for it, so the face answers first"
 ui_answer_read_s,20,"THE TALK SHEET and the court: how long the player may read what came of his order or his answer (seconds) before an event of the main story opens over it; the clock stands meanwhile (#1633)"
 ui_debate_wait_s,6,"THE TALK SHEET: how long a council debate waits for the model's words (seconds) before its two speak the template lines (#1242)"
+battle_dear_permille,300,"THE SCORE: a won battle counts as won dearly, and its result opens to another music, when this share of the crown's men in it (per mille) or more are dead, wounded or taken (BattleReportPanel.told_end)"
