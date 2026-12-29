@@ -18,11 +18,11 @@ extends Control
 
 ## One child per job, in PAINT ORDER — a CanvasItem
 ## child draws over its earlier siblings: the kingdom names, then
-## HEIGHTS' landmarks and legend, MANORS' bars and badges, a battle's strength bars, MILITARY's counters,
+## HEIGHTS' landmarks and legend, MANORS' bars and badges, the enemy's camps and roads, a battle's strength bars, MILITARY's counters,
 ## the battles' marks, the sieges', the couriers, the wheel's backdrop, the scale bar, the MARCH aim's ruler, the wheel
 ## (CompassLayer) and last its needle. Every piece reads the context the view
 ## binds — never the session — and draws nothing until bound.
-const PIECES := ["Labels", "Landmarks", "HeatLegend", "ManorBars", "Badges", "Strength", "Armies", "Battles", "Sieges",
+const PIECES := ["Labels", "Landmarks", "HeatLegend", "ManorBars", "Badges", "EnemyCamps", "Strength", "Armies", "Battles", "Sieges",
 	"Couriers", "Backdrop", "ScaleBar", "Ruler"]
 
 ## The pale halo under the scale bar, the needle's shadow, the landmarks and
@@ -90,6 +90,8 @@ static func _make_piece(piece_name: String) -> Map3DHudPiece:
 			return Map3DHudManorBars.new()
 		"Badges":
 			return Map3DHudBadges.new()
+		"EnemyCamps":
+			return Map3DHudEnemyCamps.new()
 		"Strength":
 			return Map3DHudStrength.new()
 		"Armies":
@@ -198,6 +200,7 @@ func strength() -> Map3DHudStrength: return get_node_or_null("Strength") as Map3
 func armies() -> Map3DHudArmies: return get_node_or_null("Armies") as Map3DHudArmies
 func battles() -> Map3DHudBattles: return get_node_or_null("Battles") as Map3DHudBattles
 func sieges() -> Map3DHudSieges: return get_node_or_null("Sieges") as Map3DHudSieges
+func enemy_camps() -> Map3DHudEnemyCamps: return get_node_or_null("EnemyCamps") as Map3DHudEnemyCamps
 
 
 func __legend() -> Map3DMilitaryLegend:

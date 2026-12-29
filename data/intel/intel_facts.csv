@@ -14,3 +14,4 @@ foe_troops,Enemy men nearby,100,,"the men under arms (headcount less the dead) o
 foe_losses,Enemy losses,10,,"the enemy's dead and wounded in a battle round as our men count them (MissiveWriter battle letter), an estimate at battle_foe_estimate_quality rounded out to this"
 purse,Purse,10,,"economy stage 1: a spy in a house's manor estimates its purse, rounded as the tax is"
 works,Defences,1,,"what stands round a town, in words (TownWalls.works_of): the first line of a spy's report on it"
+foe_food_days,Days of food in the enemy's camp,10,,"the days the depot at a host's camp would feed that host (HostDepots.days_left); only a spy within spy_radius_km of the camp counts it (EnemyFood)"

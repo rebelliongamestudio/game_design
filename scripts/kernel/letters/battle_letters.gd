@@ -9,7 +9,8 @@ extends RefCounted
 
 ## The events that do not make a letter by themselves. Any other kind does: a battle's start and
 ## end, a unit that breaks, a raid's spoils.
-const QUIET: Array[String] = ["join", "merge", "duel", BattleEnvoys.STEP, BattleKingsRite.STEP, "battle_event", "round", "withdrawal"]
+const QUIET: Array[String] = ["join", "merge", "duel", BattleEnvoys.STEP, BattleKingsRite.STEP, SmallForceFate.KIND, "battle_event", "round",
+	"withdrawal"]
 
 
 ## Files the letters of the day's battles, `fights` (the events of battles, sieges and raids), the day
@@ -72,9 +73,11 @@ static func __tokens(events: Array) -> Array:
 
 
 ## Whether event `e` makes a letter the day it happens. A unit with no fit man left leaves without
-## breaking, and is told as one that broke.
+## breaking, and is told as one that broke. Of a small force's choices only the night raid is news the day it
+## is made; a break-out ends the battle, which tells it.
 static func tells(e: Dictionary) -> bool:
 	return not String(e["kind"]) in QUIET \
+		or (e["kind"] == SmallForceFate.KIND and e["choice"] == SmallForce.NIGHT_RAID) \
 		or (e.get("left", []) as Array).any(func(l: Dictionary) -> bool: return l["why"] == "broken")
 
 

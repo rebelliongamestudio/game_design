@@ -3,7 +3,7 @@ extends SessionTest
 ## played reign, once, also after a save is loaded there. tests/kernel/council/test_chapter_cards.gd
 ## holds the rules of when a card is due.
 
-const PICTURE := "events/illustrations/c0_01.png"
+const PICTURE := "events/illustrations/V-35.png"
 const ENDING := "c0_15"
 
 var root: GameRoot

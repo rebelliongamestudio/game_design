@@ -6,10 +6,20 @@ extends Control
 ## nothing later in this battle asks the player. The tactic pointed at is told below, and why
 ## it cannot be taken; the map lays its places on the ground and walks the men into a chosen one. It
 ## asks and shows; the kernel decides.
+## A small force (SmallForce) has one row for all its men above those of its regiments, its four choices
+## by name, and the tactics of its regiments are shown closed. In a larger army the four are the closed ones.
 
 signal decision_selected(token: String, choice: String)
 ## The tactics as they stand chosen, unit -> tactic, and the one pointed at, {unit, tactic} or {}.
 signal weighed(tactics: Dictionary, pointed: Dictionary)
+
+## The code of the row of a whole small force, beside the regiments' own.
+const FORCE := "force"
+## How tall a tactic's picture stands, and how tall where the rows are as many as six regiments make: they
+## are all in sight then, with nothing to scroll to.
+const PICTURE_HEIGHT := 36.0
+const CROWDED_HEIGHT := 30.0
+const CROWDED_ROWS := 7
 
 ## This view's session (Session.of), found as it enters the tree.
 var session: Session
@@ -45,8 +55,11 @@ func token() -> String:
 	return __token
 
 
-## The answer the kernel takes (BattleTacticChoice.choose): every regiment's tactic.
+## The answer the kernel takes (BattleTacticChoice.choose): every regiment's tactic, or a small force's one
+## choice.
 func answer() -> String:
+	if __view.small:
+		return __chosen[FORCE]
 	return ",".join(PackedStringArray(__chosen.keys().map(func(code: String) -> String: return "%s=%s" % [code, __chosen[code]])))
 
 
@@ -84,14 +97,56 @@ func show_choice(view: DecisionView.Tactics) -> void:
 	if __token != view.token:
 		__token = view.token
 		__chosen = {}
-		for unit in view.units:
+		for unit in view.units if not view.small else [__force_row()]:
 			__chosen[unit.code] = unit.pick
-		__told = [view.units[0].code, view.units[0].pick] if not view.units.is_empty() else []
+		__told = __first_told()
 	show_status("")
 	__word()
 	show()
 	fit_to(__map_rect)
-	weighed.emit(__chosen.duplicate(), {})
+	__weigh()
+
+
+## The rows of the window: a small force's own first, else the regiments' and the closed four after them.
+func __all_rows() -> Array[DecisionView.TacticUnit]:
+	var out: Array[DecisionView.TacticUnit] = __view.units.duplicate()
+	if __view.small:
+		out.push_front(__force_row())
+	else:
+		out.append(__force_row())
+	return out
+
+
+## The four choices of a small force as a row like a regiment's.
+func __force_row() -> DecisionView.TacticUnit:
+	var out := DecisionView.TacticUnit.new()
+	out.code = FORCE
+	out.label = Msg.make("ui.battle.tactics.force_row", {"men": __force_men()})
+	out.pick = __view.force_pick
+	out.options = __view.force
+	return out
+
+
+func __force_men() -> int:
+	return int(session.kernel.data.bal("small_force_men"))
+
+
+func __first_told() -> Array:
+	return [] if __chosen.is_empty() else [__chosen.keys()[0], __chosen.values()[0]]
+
+
+## The map shows the men in what is chosen, and lays the places of the tactic `tactic` that `code`'s row
+## points at. A small force's choice is every regiment's.
+func __weigh(code := "", tactic := "") -> void:
+	var tactics := __chosen.duplicate()
+	if __view.small:
+		tactics = {}
+		for unit in __view.units:
+			tactics[unit.code] = __chosen[FORCE]
+	var unit := code
+	if code == FORCE:
+		unit = __view.units[0].code if __view.small and not __view.units.is_empty() else ""
+	weighed.emit(tactics, {} if unit == "" or tactics.get(unit, "") == tactic else {"unit": unit, "tactic": tactic})
 
 
 ## Every regiment takes the tactic of its arm that attacks, or that holds: its commander's own pick
@@ -104,7 +159,7 @@ func set_all(stance: String) -> void:
 			var own := open.any(func(row: DecisionView.TacticOption) -> bool: return row.tactic == unit.pick)
 			__chosen[unit.code] = unit.pick if own else open[0].tactic
 	__mark()
-	weighed.emit(__chosen.duplicate(), {})
+	__weigh()
 
 
 func __word() -> void:
@@ -118,12 +173,15 @@ func __word() -> void:
 		%Portrait.texture = CharacterPortrait.texture_for(hint.portrait_id)
 		%Said.text = Words.say(d, s, "ui.battle.tactics.hint_%d" % hint.sure,
 			{"name": hint.name, "what": Msg.make("battle.tactic.foe." + hint.tactic)})
+	%Small.visible = __view.small
+	%Small.text = Words.say(d, s, "ui.battle.tactics.force_note", {"men": __force_men()})
+	(%AllAttack.get_parent() as Control).visible = not __view.small
 	for row: Node in %Rows.get_children():
 		%Rows.remove_child(row)
 		row.queue_free()
 	__buttons = {}
-	for unit in __view.units:
-		%Rows.add_child(__row(unit))
+	for unit in __all_rows():
+		%Rows.add_child(__row(unit) if unit.code != FORCE or not __view.small else __named_row(unit))
 	__mark()
 	__tell()
 
@@ -140,6 +198,43 @@ func __row(unit: DecisionView.TacticUnit) -> Control:
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(label)
+	for button in __buttons_of(unit):
+		row.add_child(button)
+	return row
+
+
+## A small force's four choices, two and two, each picture with its name beside it.
+func __named_row(unit: DecisionView.TacticUnit) -> Control:
+	var grid := GridContainer.new()
+	grid.name = "unit_" + unit.code
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	for button in __buttons_of(unit):
+		button.custom_minimum_size.y = 46
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var picture: Control = button.get_node("Picture")
+		picture.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE, Control.PRESET_MODE_MINSIZE, 5)
+		picture.offset_right = 47
+		var named := Label.new()
+		named.name = "Named"
+		named.theme_type_variation = &"CardText"
+		named.text = button.accessibility_name
+		named.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		named.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		named.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		named.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		named.offset_left = 54
+		named.offset_right = -6
+		button.add_child(named)
+		grid.add_child(button)
+	return grid
+
+
+## The buttons of a row, one for each of its tactics.
+func __buttons_of(unit: DecisionView.TacticUnit) -> Array[Button]:
+	var out: Array[Button] = []
+	var code := unit.code
 	__buttons[code] = {}
 	var group := ButtonGroup.new()
 	for option in unit.options:
@@ -150,8 +245,8 @@ func __row(unit: DecisionView.TacticUnit) -> Control:
 		button.focus_entered.connect(__point.bind(code, tactic))
 		button.mouse_exited.connect(__point_away)
 		__buttons[code][tactic] = button
-		row.add_child(button)
-	return row
+		out.append(button)
+	return out
 
 
 func __picture_button(option: DecisionView.TacticOption, group: ButtonGroup) -> Button:
@@ -160,7 +255,7 @@ func __picture_button(option: DecisionView.TacticOption, group: ButtonGroup) -> 
 	button.theme_type_variation = &"CardFilter"
 	button.toggle_mode = true
 	button.button_group = group
-	button.custom_minimum_size = Vector2(48, 36)
+	button.custom_minimum_size = Vector2(48, CROWDED_HEIGHT if __all_rows().size() >= CROWDED_ROWS else PICTURE_HEIGHT)
 	button.disabled = not Msg.is_ok(option.reason)
 	button.accessibility_name = Words.say(session.kernel.data, session.kernel.state, "battle.tactic.name." + option.tactic)
 	var picture := TacticPicture.new()
@@ -177,42 +272,51 @@ func __choose(code: String, tactic: String) -> void:
 	__told = [code, tactic]
 	__mark()
 	__tell()
-	weighed.emit(__chosen.duplicate(), {})
+	__weigh()
 
 
 func __point(code: String, tactic: String) -> void:
 	__told = [code, tactic]
 	__tell()
-	weighed.emit(__chosen.duplicate(), {} if __chosen[code] == tactic else {"unit": code, "tactic": tactic})
+	__weigh(code, tactic)
 
 
-## Pointing at nothing: the lines go back to what the regiment last told of has chosen.
+## Pointing at nothing: the lines go back to what the regiment last told of has chosen, or the first that
+## has a choice.
 func __point_away() -> void:
 	if not __told.is_empty():
-		__told[1] = __chosen[__told[0]]
+		__told = [__told[0], __chosen[__told[0]]] if __chosen.has(__told[0]) else __first_told()
 	__tell()
-	weighed.emit(__chosen.duplicate(), {})
+	__weigh()
 
 
-## The chosen tactic of each regiment pressed and in gold, the others pale, one it cannot take faint.
+## The chosen tactic of each regiment pressed and in gold, the others pale, one it cannot take faint. A small
+## force's choices stand by name: one it can take is as light as any other button's words.
 func __mark() -> void:
 	for code: String in __buttons:
 		for tactic: String in __buttons[code]:
 			var button: Button = __buttons[code][tactic]
-			var chosen: bool = __chosen[code] == tactic
+			var chosen: bool = __chosen.get(code, "") == tactic
 			button.set_pressed_no_signal(chosen)
-			(button.get_node("Picture") as TacticPicture).set_ink(get_theme_color("font_color", "CardTitle") if chosen
-				else get_theme_color("font_color", "CardHint" if button.disabled else "CardText") * Color(1, 1, 1, 0.4 if button.disabled else 0.7))
+			var named := button.get_node_or_null("Named") as Label
+			var ink := get_theme_color("font_color", "CardTitle")
+			if button.disabled:
+				ink = get_theme_color("font_color", "CardHint") * Color(1, 1, 1, 0.4)
+			elif not chosen:
+				ink = get_theme_color("font_color", "CardText") * Color(1, 1, 1, 0.7 if named == null else 1.0)
+			(button.get_node("Picture") as TacticPicture).set_ink(ink)
+			if named != null:
+				named.add_theme_color_override("font_color", ink if not button.disabled else Color(ink, 0.6))
 
 
 ## The lines below the rows: the tactic's name, what its men do, its figures, whom it beats and loses
-## to, and why it cannot be taken.
+## to, and why it cannot be taken; of a small force's choice the chance that it comes off, in words.
 func __tell() -> void:
 	if __told.is_empty():
 		return
 	var d := session.kernel.data
 	var s := session.kernel.state
-	for unit in __view.units:
+	for unit in __all_rows():
 		for option in unit.options:
 			if unit.code != __told[0] or option.tactic != __told[1]:
 				continue
@@ -220,14 +324,19 @@ func __tell() -> void:
 			%Name.text = Words.say(d, s, "battle.tactic.name." + tactic)
 			BookTerm.mark(%Name, session, "tactic:" + tactic, Words.say(d, s, "ui.battle.tactics.pick") if unit.pick == tactic else "")
 			%About.text = Words.say(d, s, "battle.tactic.about." + tactic)
-			var lines: PackedStringArray = [Words.say(d, s, "ui.battle.tactics.numbers", {
-				"attack_signed": __percent(option.attack_permille), "defence_signed": __percent(option.defence_permille)})]
+			var lines: PackedStringArray = []
+			if unit.code != FORCE or option.attack_permille != 1000 or option.defence_permille != 1000:
+				lines.append(Words.say(d, s, "ui.battle.tactics.numbers", {
+					"attack_signed": __percent(option.attack_permille), "defence_signed": __percent(option.defence_permille)}))
+			if not Msg.is_ok(option.chance):
+				lines.append(Words.say(d, s, "ui.battle.tactics.force_chance", {"chance": option.chance}))
 			for side: String in ["strong", "weak"]:
 				var against := option.strong if side == "strong" else option.weak
 				if not against.is_empty():
 					var names := against.map(func(other: String) -> Dictionary: return Msg.make("battle.tactic.name." + other))
 					lines.append(Words.say(d, s, "ui.battle.tactics." + side, {"items": names}))
 			%Figures.text = "\n".join(lines)
+			%Figures.visible = not lines.is_empty()
 			%Refused.visible = not Msg.is_ok(option.reason)
 			%Refused.text = Words.text(d, s, option.reason) if %Refused.visible else ""
 

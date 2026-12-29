@@ -217,6 +217,7 @@ static func __day_without_a_fight(repo: DataRepository, state: GameState, b: Bat
 ## The round of `pairs`, drawn and priced before anybody loses a man: kept on the battle
 ## (`pending_round`) until its losses are written, so that a retry applies the same round.
 static func __plan_round(repo: DataRepository, state: GameState, b: Battle, pairs: Array[LinePair]) -> PendingRound:
+	SmallForceFate.hold_raid(repo, state, b)
 	var n := b.rounds + 1
 	var out := PendingRound.new()
 	var tier := PendingRound.Toll.new()
@@ -249,7 +250,8 @@ static func __plan_round(repo: DataRepository, state: GameState, b: Battle, pair
 			if not out.contexts.has(side):
 				out.contexts[side] = context
 			@warning_ignore("integer_division")
-			tier.unit_loss_permille[code] = int(came.loss_permille[code]) * context.loss_permille / 1000
+			tier.unit_loss_permille[code] = SmallForce.standing_loss_permille(repo, b, pair, code, came.eff,
+				int(came.loss_permille[code]) * context.loss_permille / 1000)
 			tier.unit_morale[code] = int(came.morale[code])
 			if BattleCharge.charging(repo, state, b, code, pair.faced(side)):
 				out.charged.append(code)
@@ -408,7 +410,8 @@ const NO_FOOD := "no_food"
 const ENDS := {"town_fallen": "army.warrant.end.town_fallen", "called_off": "army.warrant.end.called_off",
 	"rout_attacker": "army.warrant.end.rout_attacker", "rout_defender": "army.warrant.end.rout_defender",
 	"emptied": "army.warrant.end.emptied", "withdrawn": "army.warrant.end.withdrawn",
-	NO_FOOD: "army.warrant.end.no_food", "rounds": "army.warrant.end.draw", "truce": "army.warrant.end.truce",
+	NO_FOOD: "army.warrant.end.no_food", SmallForceFate.BROKE_OUT: "army.warrant.end.broke_out",
+	SmallForceFate.WIPED_OUT: "army.warrant.end.wiped_out", "rounds": "army.warrant.end.draw", "truce": "army.warrant.end.truce",
 	"terms_foe": "army.warrant.end.terms_foe", "terms_crown": "army.warrant.end.terms_crown"}
 
 
@@ -469,10 +472,12 @@ static func close(repo: DataRepository, state: GameState, b: Battle, why: String
 				winner = "def"
 			elif def.is_empty() and not att.is_empty():
 				winner = "att"
-	events.append({"kind": "end", "battle_id": b.id, "why": why, "winner": winner,
+	var end := {"kind": "end", "battle_id": b.id, "why": why, "winner": winner,
 		"att": att.duplicate(), "def": def.duplicate(), "rounds": b.rounds, "town": b.town,
-		"place_x_m": b.at().x, "place_y_m": b.at().y, "left": left.duplicate(true)})
+		"place_x_m": b.at().x, "place_y_m": b.at().y, "left": left.duplicate(true)}
+	events.append(end)
 	events.append_array(BattleKingsRite.settle_banner(repo, state, b, winner))
+	events.append_array(SmallForceFate.settle_end(repo, state, b, end))
 	BattleBreak.let_leavers_go(repo, state, b)
 	b.book.report_outcome = BattleRecord.Outcome.new(why, winner, b.town)
 	BattleReport.note(b, events)

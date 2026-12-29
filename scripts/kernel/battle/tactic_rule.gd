@@ -4,7 +4,7 @@ extends RefCounted
 ## is worth against each other tactic (tactic_matchups.csv).
 
 var tactic := ""
-var arm := ""                  ## BattleTactics.FOOT, HORSE or ARCHERS
+var arm := ""                  ## BattleTactics.FOOT, HORSE or ARCHERS, or SmallForce.ARM
 var stance := ""               ## attack or hold
 var attack_permille := 1000
 var defence_permille := 1000

@@ -11,7 +11,7 @@
 5. **What is drawn where on screen belongs to the drawing parts.** That covers projection, ground height, animation, pose, and which clip follows which (#739's situation table). Each part answers its own screen footprint when asked, and nobody keeps a copy:
    - the regiments: `Map3DLayerUnits.screen_rects`, `drawn_positions`;
    - the couriers: `Map3DLayerCouriers.screen_rects`;
-   - the HUD's counters, badges, landmarks and route ends: `Map3DHud.armies()`, `badges()`, `landmarks()`.
+   - the HUD's counters, badges, landmarks, enemy camps and route ends: `Map3DHud.armies()`, `badges()`, `landmarks()`, `enemy_camps()`.
 
    Each footprint is a typed record, so a reader does not have to guess its keys:
    - `ArmyMark`: a counter (`ArmyCounter`), a far symbol (`Map3DSymbolMarker`) or a route end;
@@ -35,6 +35,7 @@ The decisions about what to show stay pure functions where a test can call them 
 | DEV MODE | `Map3DGameView.dev` | the view's `set_dev_mode` (it changes which regiments the map reads) |
 | The camps' snapshot | `Map3DUnitCamps` | the view's `apply_snapshot`, with a `Map3DSnapshot` (`CampMapBridge` makes it) |
 
+- **The enemy's supply roads and camps are what the kernel says the crown knows** (`EnemyFood.roads`, `known_camps`). `Map3DEnemyRoads` asks for them once a day, in a share of a frame, lays the lines and tells `Map3DHudEnemyCamps` where its plates and the news's age go. Neither reads a host's state.
 - **A unit's strength in a battle is `KnownStrength.of`** (the kernel's reading of what the crown knows). The block's figures (`Map3DBattleGroups`) and the bar over it (`Map3DHudStrength`) both draw from it, and nothing else on the map reads a fighting unit's men.
 - **The battles the crown knows are the `fields` of `BattlePresentation.map_snapshot`** (a `BattleMapView`, made for each call, so it is handed on and not copied). The screen hands the snapshot to `apply_battle_snapshot`; `Map3DHudBattles` draws a mark for each far out, and `look_at_battle(id)` frames one. The slips over the map (`BattleStrip`, a screen's) read the same sites, so mark and slip always name the same battles. Its `sieges` go the same way to the HUD piece `Sieges` (`Map3DHudSieges`).
 
@@ -67,6 +68,7 @@ The rule holds inside a part that has several jobs, too.
   - `Map3DUnitAction` picks and plays the clips, and owns the halts held to the next footfall.
   - `Map3DPoses` poses the figures: it advances the players of the pieces and of their commanders, last in the units' frame, as often as their height on the screen asks (`balance.csv` `map3d_pose_*`): near ones in every frame, smaller ones a number of times a second, those off the view not at all. A clip keeps its pace whatever the rate. A figure that leaves its piece (the fallen, the men leaving a field) is handed back to the engine (`Map3DAnimator.by_hand`), which also poses the champions, the envoys and the couriers.
   - `Map3DUnitFires` hangs the torches in the fists (the bone `army_art.csv` `torch` names) and lays the campfires, by night only. The Fires layer casts their light, out of the tier's `fire_lights`, and `Map3DFireShadows` picks the few that throw shadows.
+  - `Map3DUnitCamps` draws the camps, those with a regiment in them and the abandoned ones. Where a camp may stand is the kernel's rule (`CampSystem`), so the map shows every one it is told of, in a wood and on a slope too. Each facility follows the slope under it, sheared and not turned, so that its posts stay plumb; it is moved a few steps off water, off what is built (`Map3DCampGround`) and off a bank, and hidden only when all the ground there is water or built on. The trees give way through `clearings`, which `Map3DUnitGround.boxes` hands to `Map3DLayerTrees` with the ground of the men.
   - `Map3DDuelShow` plays the champions' duel before a field battle, from the battle snapshot's `duel_shows`. It owns its two champions, each a `Map3DDuelRider`: a `Map3DPiece` of its own that is no unit's, with the stops and the clips the show lays out for him when the duel begins. `Map3DInput` asks it first whether a left click is its (`take_click`).
   - `Map3DEnvoyShow` rides the two envoys out between the lines and back, from the battle snapshot's `envoy_shows`: a show is there while the king has the envoys' choice.
   - `Map3DRiteShow` plays the king's rite, from the battle snapshot's `rite_shows`. It owns its riders: the commander who performs the rite, the banner's bearer and the banneret (a `Map3DDuelRider`). While it plays, the figure that stands with the commander's block is not drawn (`Map3DCommanderRider.away`). `Map3DInput` asks it for a left click after the duel. `Map3DLineCheer` raises a line's weapons for this show and the duel's.

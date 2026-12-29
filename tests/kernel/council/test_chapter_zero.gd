@@ -422,7 +422,7 @@ func test_hush_money_cannot_buy_the_bond() -> void:
 ## rendered and installed: a local session renders them (ComfyUI) and installs
 ## them with install_map_art.py events, then takes them off this list.
 const PENDING_INSTALL: Array[String] = ["c0_21", "c0_21s", "c0_22",
-	"c0_25", "c0_25g", "c0_25l", "c0_25m", "c0_25u", "c0_26", "c0_26h", "c0_30",
+	"c0_26", "c0_26h", "c0_30",
 	"c0_31f", "c0_31g", "c0_31c", "c0_39", "c0_39c", "c0_39s",
 	"c0_23", "c0_23c", "c0_23p", "c0_24", "c0_24w", "c0_27", "c0_27w", "c0_27k", "c0_32", "c0_32c", "c0_32q",
 	"c0_32g", "c0_32cg", "c0_32s", "c0_37g", "c0_37se", "c0_37sc",
@@ -440,37 +440,47 @@ const PENDING_INSTALL: Array[String] = ["c0_21", "c0_21s", "c0_22",
 ## entry of the art prompt library; the render itself is installed, or the
 ## beat stands in PENDING_INSTALL.
 func test_every_beat_has_an_illustration_planned() -> void:
-	var art := {}
-	for r in DataCsv.parse_csv("res://assets/imagegen/event_art.csv",
-			["event_id", "art_id"]):
-		art[String(r["event_id"])] = String(r["art_id"])
+	var looks := LookTables.all()
 	var prompts := {}
 	for r in DataCsv.parse_csv("res://assets/imagegen/prompts.csv", ["id", "canvas"]):
 		prompts[String(r["id"])] = String(r["canvas"])
 	for id: String in _all_ids():
-		assert_true(art.has(id), id + " has no row in assets/imagegen/event_art.csv")
-		var art_id: String = art.get(id, "")
+		assert_true(looks.event_art.has(id), id + " has no row in data/story/event_art.csv")
+		var art_id: String = looks.event_art.get(id, "")
 		assert_true(prompts.has(art_id),
 			"%s names %s, which is not in the prompt library" % [id, art_id])
 		assert_eq(String(prompts.get(art_id, "")), "C-EVENT",
 			"%s must be drawn on the wide event band canvas" % art_id)
-	for id: String in art:
+	for id: String in looks.event_art:
 		assert_true(data.events_by_id.has(id),
 			"event_art.csv names %s, which is not an event" % id)
-	# The renders are committed (assets/2D/events/illustrations/), so a missing one is an
+	# The renders are committed (LookTables.EVENT_PICTURES), so a missing one is an
 	# incomplete install, not an empty checkout: install_map_art.py events. A beat
 	# whose art is planned but not yet rendered is named in PENDING_INSTALL, which
 	# fails loudly once its file lands (take it off) or once it names no beat.
 	var ids := _all_ids()
 	for id: String in PENDING_INSTALL:
 		assert_has(ids, id, "PENDING_INSTALL names %s, which is no chapter beat" % id)
-		assert_false(ResourceLoader.exists("res://assets/2D/events/illustrations/%s.png" % id),
+		assert_eq(looks.event_picture(id), "",
 			"%s's illustration is installed: take it off PENDING_INSTALL" % id)
-	for id: String in ids:
-		if id in PENDING_INSTALL:
+	for id: String in looks.event_art:
+		if id not in PENDING_INSTALL:
+			assert_ne(looks.event_picture(id), "", "%s shows %s, which is not installed" % [id, looks.event_art[id]])
+
+
+## Events share a picture by naming it (event_art.csv `art_id`), never by a copy of the file.
+func test_each_event_picture_is_stored_once() -> void:
+	var named := LookTables.all().event_art.values()
+	var stored := {}
+	for file in DirAccess.get_files_at(LookTables.EVENT_PICTURES):
+		if file.get_extension() != "png":
 			continue
-		assert_true(ResourceLoader.exists("res://assets/2D/events/illustrations/%s.png" % id),
-			"no installed illustration for " + id)
+		assert_has(named, file.get_basename(), file + " is shown by no event of event_art.csv")
+		var sum := FileAccess.get_md5(LookTables.EVENT_PICTURES + file)
+		assert_ne(sum, "", file + " is read")
+		assert_false(stored.has(sum), "%s is the same picture as %s" % [file, stored.get(sum, "")])
+		stored[sum] = file
+	assert_gt(stored.size(), 0, "the pictures are there")
 
 # --- playing it -----------------------------------------------------------
 
@@ -1908,4 +1918,4 @@ func test_a_harvest_counted_in_winter_has_its_own_scene_and_names_the_bonds_mont
 	for id: String in ["c0_11h", "c0_11t", "c0_11hk", "c0_11tk"]:
 		var scene := String(data.event_scenes.get(id, ""))
 		assert_true("second month of winter" in scene, id + " says when the bond is read")
-		assert_true(ResourceLoader.exists("res://assets/2D/events/illustrations/%s.png" % id), id + " has a picture")
+		assert_ne(LookTables.all().event_picture(id), "", id + " has a picture")

@@ -162,7 +162,9 @@ static func settle_day(repo: DataRepository, state: GameState, battle_events: Ar
 			var b: Dictionary = beaten[h]
 			var plunder := mind.plunder
 			var place: Variant = BattleSystem.event_place_label(repo, state, b)
-			var got := spoils(repo, state, h, repo.resolve_realm("player_realm"), place)
+			# men who only harried him never came to his baggage
+			var got := 0 if SmallForce.harried(repo, state, int(b.get("battle_id", -1))) \
+				else spoils(repo, state, h, repo.resolve_realm("player_realm"), place)
 			if got > 0:
 				events.append({"kind": "raid_spoils", "battle_id": int(b.get("battle_id", -1)), "host": h, "day": today, "spoils": got, "plunder": plunder,
 					"place": place, "place_x_m": int(b["place_x_m"]), "place_y_m": int(b["place_y_m"])})
@@ -256,7 +258,7 @@ static func _take(repo: DataRepository, state: GameState, h: String) -> Dictiona
 	var written := HostMind.edit_of(state, h)
 	written.note_raid(key, take)
 	_mark(repo, state, cell, h)
-	var food := _feed(repo, state, h, take)
+	var food := _feed(repo, state, h, cell, take)
 	written.add_plunder(take - int(food["gold"]))
 	var debit := _debit(repo, state, h, cell, before, take)
 	return {"cell": cell, "take": take, "food": int(food["units"]), "debit": int(debit["gold"]),
@@ -264,10 +266,13 @@ static func _take(repo: DataRepository, state: GameState, h: String) -> Dictiona
 
 
 ## Loads the take's food into the host's live columns by their free room (never
-## past army_supply_max_days, MilitaryRoster.apportion); {units, gold}.
-static func _feed(repo: DataRepository, state: GameState, h: String, take: int) -> Dictionary:
+## past army_supply_max_days, MilitaryRoster.apportion); {units, gold}. Land that foragers stripped
+## (GameState.forage_stripped) has so much the less food to take.
+static func _feed(repo: DataRepository, state: GameState, h: String, cell: int, take: int) -> Dictionary:
 	var gp := int(repo.bal("army_supply_gold_permille"))
-	var units := food_units(take, int(repo.bal("raid_supply_permille")), gp)
+	var stripped := clampi(int(state.forage_stripped.get(MapManors.province_of(repo, cell, state), 0)), 0, 1000)
+	@warning_ignore("integer_division")  # whole units
+	var units := food_units(take, int(repo.bal("raid_supply_permille")), gp) * (1000 - stripped) / 1000
 	var live := ArmySystem.live_regiments(repo, state, h)
 	var rooms: Array = []
 	var room := 0

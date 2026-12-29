@@ -101,7 +101,7 @@ The artist's locked workflows, `docs/art_team/kit/`, are built from these same f
 | Chapter | From → to |
 |---|---|
 | `cast` | `K-` → `assets/2D/portraits/cast/` (the small picture) and its `full/` ("People") |
-| `events` | `V-` by `event_art.csv` → `assets/2D/events/illustrations/<event_id>.png`, cut to the band's shape at the row's `focus_y` height |
+| `events` | `V-` by `data/story/event_art.csv` → `assets/2D/events/illustrations/<art_id>.png`, one file for each picture, cut to the band's shape at the row's `focus_y` height |
 | `paintings`, `army_paintings`, `courier_paintings` | `B-` → `assets/2D/paintings/estates/`, `armies/`, `couriers/` |
 | `buildings` | `H-` → `assets/2D/icons/buildings/bld_<code>.png` |
 | `ui`, `learning` | `I-` → `assets/2D/icons/resources/`, `assets/2D/icons/learning/` |
@@ -134,13 +134,13 @@ The event pictures are hand-painted illustrations (`docs/design/ART_DIRECTION.md
    **A named person comes from their portrait, not from words**: edit the render with `--model qwenedit_deskfull --images <render>,<portrait>`, the second image being the approved one in `assets/2D/portraits/cast/full/`, and an instruction that the person becomes exactly the one in image 2 and that everything else stays. In the game the talk box covers the lowest tenth of the band, so what the scene is about must stand above that; look at it in the window (`snapshot_screen.tscn -- --screen root --event <id>`). Where face, hands and that thing do not all fit, the picture needs more width, not a tighter cut: put it at the left of a flat grey frame of the band's shape, have the same model continue wall and table over the grey, and join only that new side to the original, which stays as it was (V-82).
 2. **Repaint**: `event_repaint.py pad` the render, edit it with `--model qwenedit_deskfull --images <padded> --instruction "$(cat event_repaint_instruction.txt)"` at the edit's own size (forcing `--canvas C-EVENT` on the edit turns the finish garish), then `event_repaint.py fit <padded> <repaint> out/events/V-xx_painted_final.png`. The edit zooms 3-7% into its input; the pad and the fit keep the framing.
 
-`event_art.csv` picks these with the seed cell `painted_final`; install with `install_map_art.py events`.
+`data/story/event_art.csv` picks these with the seed cell `painted_final`; install with `install_map_art.py events`. The game reads the same table to know which picture an event shows: events that share a picture name the same `art_id`, with the same `seed` and `focus_y`, and the picture is stored once.
 
 ### Acts II and III
 
 The picture is drawn once and never repainted as a whole, because each whole-picture edit smooths the paint. Only parts are changed, and the brush marks come from a real painting. `event_paint.py` (numpy, OpenCV, SciPy) does the parts that need no model; its header gives the arguments.
 
-1. **Draw** as in Act I's step 1, with `--style-file STYLE_CORE_event_history.txt` (it has no negative of its own, so `NEGATIVE.txt` applies). The subject says where the one light falls and what stays in the dark, gives each person a different thing to do or look at, and names each object by its form of about 1450 ("squat pewter beakers", not "cups"). Draw four and pick by the composition.
+1. **Draw** as in Act I's step 1, with `--style-file STYLE_CORE_event_history.txt` (it has no negative of its own, so `NEGATIVE.txt` applies). The subject says where the one light falls and what stays in the dark, gives each person a different thing to do or look at, and names each object by its form of about 1450 ("squat pewter beakers", not "cups"). Draw four and pick by the composition. A scene of ragged, dirty people is drawn with `--model zimage --style-file STYLE_CORE_event_rough.txt`: Qwen draws the same words smooth and clean. That style brings coats, buttons and caps of the nineteenth century with it, so the subject names each garment of 1450 and says what it has not (V-61).
 2. **Change the parts**, one at a time: each named person's face, then any object that is wrong. `event_paint.py cut` a square of 176 to 256 px round it; edit the square with `--model qwenedit_deskfull --images <square>[,<portrait's head>]` and an instruction that names the one thing that changes and says that everything else stays; `event_paint.py join` it back. Two faces in one edit get mixed up.
 3. **Lay on the paint**: `event_paint.py paint <picture> out/events/V-xx_painted_final.png <face> …`, each face as `X:Y:R`, so that it keeps more of its own detail. The brush marks are those of `event_paint_reference.jpg`, a part of Ilya Repin's *They Did Not Expect Him* (1884–1888, public domain, scan from Wikimedia Commons).
 

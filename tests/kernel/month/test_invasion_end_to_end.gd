@@ -16,8 +16,9 @@ const Play := preload("res://tests/invasion_play.gd")
 ##      plays on; a later counterattack can send the host home and liberate it.
 ##   B  STRONG: the units of the three largest hold it, behind walls and a citadel (the
 ##      test gives the town them; the host keeps its plan, ai_think_days out of
-##      reach — with its own mind it turns away from a garrison it sees) — the
-##      town never falls, the garrison never starves, the host goes home.
+##      reach — with its own mind it turns away from a garrison it sees), and the
+##      host lives off what it carries, as behind a cut road — the town never falls,
+##      the garrison never starves, the host goes home.
 ##   C  STORMED: the rest of the crown's army is far off. Six units behind walls
 ##      and a citadel hold the town (they hold it on every seed of
 ##      tools/balance/storm_sweep.gd), four in an open town lose it (on every seed). The
@@ -103,7 +104,18 @@ func _opened_trial(engine: TickEngine, scenario: String) -> GameState:
 		for code: String in HostMind.regiments_of(state, Play.host(repo, "main")):
 			var entry := Regiment.edit_of(state, code)
 			ArmyRoute.apply_hold(entry, "hold", -1, int(entry.stance_order_id) + 1)
+	if scenario == "strong":
+		repo.balance["host_depot_refill_days"] = 0.0   # _run empties the depot as the host crosses
 	return state
+
+
+## The main host's depot is empty, and its columns carry half of what they set out with.
+func __cut_off(s: GameState, main: String) -> void:
+	HostMind.edit_of(s, main).put_depot(0)
+	for code: String in HostMind.regiments_of(s, main):
+		@warning_ignore("integer_division")
+		Regiment.edit_of(s, code).supplies /= 2
+
 
 ## Plays the opened campaign `s` until the absolute day `last` has ended; as
 ## the crossing day ends, `garrison` takes the main host's town. Returns what
@@ -156,6 +168,8 @@ func _run(engine: TickEngine, s: GameState, last: int, garrison: Array, seen: Di
 			for c: String in garrison:
 				Play.arrive(repo, s, c, Play.town_m(repo, town))
 			seen["garrison"] = garrison.duplicate()
+			if repo.bal("host_depot_refill_days") == 0.0:
+				__cut_off(s, main)
 		for e: Dictionary in engine.day_siege:
 			if String(e.get("town", "")) != String(seen["town"]) or String(e.get("host", "")) != main:
 				continue

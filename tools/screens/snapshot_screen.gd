@@ -48,8 +48,20 @@ const SCENES := {
 ## --battle-raise ARM first raises a unit of that arm through the recruitment order
 ## (BattleStage.raise; its code ends in the --battle-arm suffix) and --battle-foe SUFFIX
 ## picks the foe by its own suffix (an arm no realm fields fights their foot).
+## --battle-men OURS,THEIRS (with --battle-arm): so many fit men on each side of the battle staged;
+## with --march3d so many in the army that is sent, and so many of the enemy known near it.
+## --tactic NAME clicks that choice in the tactics window for real, --tactic-point NAME then rests the pointer
+## on another; --tactic-go clicks "To battle" after them. --shot-on tactic|battle|result is the moment the
+## choice is made, the battle is sent off, the result opens.
 const BattleStage := preload("res://tools/screens/battle_stage.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
+const Drawn := preload("res://tests/fixtures/battle_drawn_up.gd")
+var _battle_men := PackedStringArray()
+var _tactic := ""
+var _tactic_point := ""
+var _tactic_go := false
+var _tactic_step := 0       # 0 nothing yet, 1 chosen, 2 pointed at, 3 sent off, 4 the result has opened
+var _tactic_next := 0       # the frame of the next step
 var _battle_case := ""
 var _battle_arm := ""
 var _battle_raise := ""
@@ -499,6 +511,12 @@ func _ready() -> void:
 			_out = args[i + 1]
 		elif args[i] == "--battle-case":
 			_battle_case = args[i + 1]
+		elif args[i] == "--battle-men":
+			_battle_men = args[i + 1].split(",")
+		elif args[i] == "--tactic":
+			_tactic = args[i + 1]
+		elif args[i] == "--tactic-point":
+			_tactic_point = args[i + 1]
 		elif args[i] == "--battle-arm":
 			_battle_arm = args[i + 1]
 		elif args[i] == "--battle-raise":
@@ -797,6 +815,7 @@ func _ready() -> void:
 			if wh.size() == 2:
 				_res = Vector2i(int(wh[0]), int(wh[1]))
 		i += 1
+	_tactic_go = args.has("--tactic-go")
 	_war_room = args.has("--war-room")
 	_war_commit = args.has("--war-commit")
 	_war_box = args.has("--war-box") or args.has("--war-box-hold")
@@ -1022,6 +1041,13 @@ func _march3d_step(o: int) -> void:
 		menu.hide()
 		menu.id_pressed.emit(0)
 		print("march3d: aiming=%s" % menu.aiming())
+		if _battle_men.size() == 2:   # so many men in the army sent, so many of the enemy known 5 km from it
+			var own := mv.selected_army()
+			session.fixture(func(st: GameState) -> void:
+				var foe := String(st.foes.keys()[0])
+				Drawn.set_arm(session.kernel.data, st, own, "infantry", int(_battle_men[0]))
+				Sighting.record(st, foe, Sighting.make(Sighting.KIND_UNIT, foe, Units.at_m(session.kernel.data, st, own) + Vector2i(5000, 0),
+					st.absolute_day(), Sighting.SPY, int(_battle_men[1]))))
 	elif o < _march_steps():
 		@warning_ignore("integer_division")
 		var k := (o - 4) / 6
@@ -1034,6 +1060,8 @@ func _march3d_step(o: int) -> void:
 					_real_click(mv, at)
 					print("march3d: confirm open=%s pending=%s waypoints=%s" % [menu.shown_confirm() != null,
 						menu.pending(), menu.waypoints()])
+					if menu.shown_confirm() != null and menu.shown_confirm().confirm_button().disabled:
+						print("march3d: refused: %s" % menu.shown_confirm().confirm_button().tooltip_text)
 			4:
 				if _march_confirm and k < _march_via.size() and menu.shown_confirm() != null:
 					var add := menu.shown_confirm().add_button()
@@ -1312,6 +1340,8 @@ func _process(_delta: float) -> void:
 			_answer_rite(step)
 		elif _duel_fate != "" and not _duel_sent and _click_parley("champion_*"):
 			_duel_sent = true
+	if _tactic != "" and _root != null and _frames >= _tactic_next:
+		_tactics_step()
 	if _root != null and _pause_menu and _frames == 20:
 		_root.toggle_pause_menu()
 	if _root != null and _frames == _title_click_frame and _root.current_screen is MainMenu \
@@ -2677,6 +2707,8 @@ func _stage_battle_encounter() -> void:
 	var militia := _battle_case in ["militia", "militia_fight"]  # the siege that raises a town militia, framed on it
 	var own := BattleStage.stage_militia(session, _battle_case == "militia_fight") if militia else BattleStage.stage(session, _battle_arm, _battle_foe, _battle_skip, _battle_apart)
 	_battle_own = own
+	if own != "" and _battle_men.size() == 2:
+		session.fixture(func(st: GameState) -> void: __set_men(st, own))
 	# the staged unit was put on its ground, it did not march there: its piece is built anew, or its
 	# figures (and its commander with them) would walk in from its camp for the whole stand-off
 	var staged: Map3DLayerUnits = _root.current_screen.map3d_view()._units \
@@ -2692,6 +2724,78 @@ func _stage_battle_encounter() -> void:
 			var march := Units.record(session.kernel.state, own)
 			_at3d = MapCoords.metres_to_pack(session.kernel.data, Vector2i((Vector2(march.at()) + Vector2(march.dest_x_m, march.dest_y_m)) * 0.5))
 		_battle_frame = true
+
+
+## --battle-men: the crown's units near `own`, who may come to the same field, have one man each and `own` the
+## rest of the first number; its foe has the second.
+func __set_men(st: GameState, own: String) -> void:
+	var data := session.kernel.data
+	var fight := Battle.edit_of(st, Battle.of(st, own).id)
+	var foe := String(fight.side("def" if own in fight.att.units else "att").units[0])
+	var left := int(_battle_men[0])
+	for code: String in st.regiments:
+		if code == own or not MapCoords.within_m(Units.at_m(data, st, code), Units.at_m(data, st, own), 30000) \
+				or ArmyRoute.is_naval(data, st, code) or ArmySystem.living_count(data, st, code) <= 0:
+			continue
+		var arm: String = {BattleTactics.HORSE: "cavalry", BattleTactics.ARCHERS: "archers"}.get(BattleTacticUse.arm_of(data, st, code), "infantry")
+		Drawn.set_arm(data, st, code, arm, 1)
+		left -= 1
+	Drawn.set_arm(data, st, own, "infantry", left)
+	Drawn.set_arm(data, st, foe, "infantry", int(_battle_men[1]))
+	fight.book.personnel_entries.clear()   # the result counts who came to the battle from these
+	fight.book.unit_entries.clear()
+	for side: String in Battle.SIDES:
+		for code: String in fight.side(side).units:
+			BattleReport.enroll(st, fight, code, side)
+
+
+## The next real click or move in the tactics window (--tactic, --tactic-point, --tactic-go), or the parley
+## before it passed over.
+func _tactics_step() -> void:
+	var panel := _root.find_child("BattleTacticsPanel", true, false) as BattleTacticsPanel
+	var result := _root.battles.report_panel
+	if _tactic_step == 3 and result != null and result.visible:
+		_tactic_step = 4
+		_moment("result")
+	if panel == null or not panel.visible:
+		if _tactic_step in [0, 3]:   # the other questions answered as nobody would, a letter that opened sealed, the days run on
+			_tactic_next = _frames + 20
+			if _root.report_popup() != null and _root.report_popup().visible:
+				var seal := _root.report_popup().seal_button()
+				_real_click(seal, seal.size * 0.5)
+			elif session.clock.speed == 0 and session.kernel.query(&"pending_decision").is_empty():
+				_start_clock()
+			if _frames % 200 < 20:
+				print("tactics: frame %d day %d clock %d asked %s" % [_frames, session.kernel.state.absolute_day(), session.clock.speed,
+					session.kernel.query(&"pending_decision").get("kind", "-")])
+			var asked := String(session.kernel.query(&"pending_decision").get("kind", ""))
+			if not asked in ["", BattleTacticChoice.KIND]:
+				BattleStage.answer_pending(session)
+		return
+	_tactic_next = _frames + 20
+	if _tactic_step == 0:
+		_real_click_on(panel, _tactic)
+		_tactic_step = 1
+		if _tactic_point == "":
+			_moment("tactic")
+	elif _tactic_step == 1 and _tactic_point != "":
+		var at := panel.find_child(_tactic_point, true, false) as Control
+		_real_move(at, at.size * 0.5)
+		_tactic_step = 2
+		_moment("tactic")
+	elif _tactic_step < 3 and _tactic_go:
+		_real_click_on(panel, "ToBattle")
+		_tactic_step = 3
+		_moment("battle")
+
+
+func _real_click_on(panel: Control, button: String) -> void:
+	var b := panel.find_child(button, true, false) as Control
+	if b == null:
+		push_error("no button %s in %s" % [button, panel.name])
+		return
+	_real_click(b, b.size * 0.5)
+	print("clicked %s at frame %d%s" % [button, _frames, ", answer " + (panel as BattleTacticsPanel).answer() if panel is BattleTacticsPanel else ""])
 
 
 ## The envoys' answer (--envoys, else no terms) by a real click, and when its result is read.
