@@ -162,6 +162,22 @@ func test_a_main_host_paid_keeps_a_truce_and_does_not_go_home() -> void:
 	assert_does_not_have(done["decision"]["choices"], "offer:leave", "no king can bid it go home")
 
 
+func test_the_guard_of_a_camp_keeps_a_truce_where_it_stands() -> void:
+	var f := _field(RaidHost.ROLE_MAIN)
+	_mind(f, "truce", true)
+	var guard := EnemyGarrison.key_of(f.host, EnemyGarrison.CAMP)
+	HostMind.row_of(f.repo, f.state, f.host).start_px = MapCoords.metres_to_pack(f.repo, f.state.foes[f.foe].at())
+	f.state.ai_hosts[guard] = HostMind.make(HostMind.MODE_ASSEMBLE, "", "", f.state.absolute_day(), f.host)
+	Regiment.edit_of(f.state, f.foe).host = guard
+	assert_eq(_answer(f, "accept").reply.talk["agreed"], "truce")
+	assert_true(f.state.battles.is_empty())
+	assert_true(HostMind.guards_camp(f.state, guard), "it is no host in the field for it")
+	assert_gt(f.state.foes[f.foe].tie.let_go_until, f.state.absolute_day())
+	for i in int(f.repo.bal("parley_truce_days")) + 1:
+		Play.day(f.engine, f.state, true)
+	assert_true(HostMind.guards_camp(f.state, guard), "nor when the truce is out")
+
+
 func test_a_foray_bidden_goes_home_with_nothing() -> void:
 	var f := _field(RaidHost.ROLE_RAIDER)
 	_mind(f, "truce", true)

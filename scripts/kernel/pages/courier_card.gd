@@ -45,6 +45,8 @@ static func carrying_words(repo: DataRepository, state: GameState, c: Courier) -
 ## One of his orders in words: an order, a warrant with what it commands, or the letter he bears.
 static func __order_words(repo: DataRepository, state: GameState, c: Courier, order: CourierOrder) -> Dictionary:
 	if order is CourierOrder.March:
+		if order.burn != "":
+			return Msg.make("courier.order.burn")
 		return Msg.make("courier.order.march") if order.foe == "" \
 			else Msg.make("courier.order.attack", {"foe": ArmyAttack.name_of(repo, state, order.foe)})
 	if order is CourierOrder.Stance:

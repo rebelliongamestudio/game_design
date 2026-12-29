@@ -303,9 +303,10 @@ static func __carry_out(repo: DataRepository, state: GameState, battle: Battle, 
 
 ## The host keeps the terms its commander gave, all its columns `parley_truce_days` out of reach of
 ## any battle with `foes` or another: it goes `home`, or it halts and camps under the truce. A
-## column in another battle fights that one out.
+## column in another battle fights that one out. The guard at a camp (HostMind.guards_camp) is at home and stays there.
 static func __keep_terms(repo: DataRepository, state: GameState, host_code: String, foes: Array, home: bool) -> void:
-	HostMind.set_mode(state, host_code, HostMind.MODE_WITHDRAW if home else HostMind.MODE_TRUCE, "the terms its commander gave", [])
+	if not HostMind.guards_camp(state, host_code):
+		HostMind.set_mode(state, host_code, HostMind.MODE_WITHDRAW if home else HostMind.MODE_TRUCE, "the terms its commander gave", [])
 	for c: String in HostMind.regiments_of(state, host_code):
 		if Battle.of(state, c) != null:
 			continue

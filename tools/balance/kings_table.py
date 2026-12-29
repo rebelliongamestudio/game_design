@@ -17,7 +17,7 @@ import json
 from collections import Counter
 from statistics import mean, median, stdev
 
-KINGS = ["quiet", "steward", "builder", "soldier", "gentle", "hard", "random", "mended", "dumper", "warden", "asker", "almoner", "mason", "castellan", "captain", "hirer", "raiser", "starver"]
+KINGS = ["quiet", "steward", "builder", "soldier", "gentle", "hard", "random", "mended", "dumper", "warden", "asker", "almoner", "mason", "castellan", "captain", "hirer", "raiser", "starver", "burner"]
 REALM = [("treasury", "gold"), ("grain", "grain"), ("legitimacy", "legitimacy"), ("unrest", "unrest"),
          ("peasant_contentment", "contentment"), ("lord_gold", "the lord's own gold")]
 ARMY = [("men.crown", "crown's men"), ("men.houses", "houses' men"), ("wages", "wages a month"), ("owed", "wages owed"),

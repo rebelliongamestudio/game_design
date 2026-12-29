@@ -73,12 +73,13 @@ func test_a_save_keeps_what_was_seen() -> void:
 	assert_eq(__due(), "", "saved after it")
 
 
-func test_a_card_without_a_picture_is_never_due() -> void:
+func test_a_card_without_a_picture_is_due_all_the_same() -> void:
 	for row in data.chapter_cards:
 		row.picture = ""
-	assert_eq(__due(), "")
+	assert_eq(__due(), "title")
 	FactionSystem.found(data, s, "half_brother", "deposition", 70, [])
-	assert_eq(__due(), "lost", "but for the one that ends the reign")
+	ChapterCards.mark_seen(data, s, "title")
+	assert_eq(__due(), "lost")
 	assert_false(ChapterCards.mark_seen(data, s, "lost"), "from which nobody goes on")
 	assert_eq(__due(), "lost")
 

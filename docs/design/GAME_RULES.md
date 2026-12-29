@@ -209,6 +209,7 @@ A letter on hunger, a cut road or deserters keeps the news of its day, and below
 
 - It is full when the host comes to the camp: its doctrine's `depot_days` of the whole host's food. At each month's end its realm brings `host_depot_refill_days` more, up to that.
 - The columns come to the camp with a campaign's supplies in their own trains. What a host needs to fill them again before it sets out is taken from its depot, and it does not set out before that holds `host_set_out_days`. At the camp itself its realm feeds it, and the depot is not touched.
+- **A guard stays at the camp** when the host sets out: of its columns the one with the fewest fit men (`EnemyGarrison.leave_guard`). It marches nowhere, its realm feeds it, and it fights whoever comes to the camp. When the host is home again it is the host's own once more. A host of one column leaves none.
 
 **The road** (`HostRoad`). Over the border a host of the invasion eats by a road, the mirror of the crown's supply lines.
 
@@ -218,6 +219,15 @@ A letter on hunger, a cut road or deserters keeps the news of its day, and below
 - **Where it is cut** decides what is left. Before the town, the host still has the town's stores; between the town and the host, it has nothing and eats what it carries. A host in the camps of the town it holds is never cut off from that town.
 
 **Without a road.** The foray has neither depot nor road, and lives off what it carries and plunders. The rebels have no depot either: off their own land they have only the stores of a town they took.
+
+### Burning the camp
+
+`CampBurning`. A regiment of the crown's can be sent over the border to burn the depot. It is a march with an errand (`ARMY_MARCH` with `burn`, the host whose camp it is), carried and paid for like any march, from the button on the card of the camp.
+
+- **Before the order is given** a sheet names the regiments the crown could send, the nearest first, and says for the one chosen: the days the courier takes and the march, whether the food it carries lasts there and back, whom the crown knows to stand at the camp, and how near the nearest town of that realm is. It says besides what the host loses by it. The crown must know of the camp, a fleet cannot go, and a camp that is burned already is not burned again.
+- **It burns at the end of a day** on which the regiment stands within `camp_burn_reach_m` of the camp, in no battle, and no enemy column able to fight stands that near. The guard stands that near, so it must be beaten first, or be gone. Its commander may give terms before the battle as any other does; it stays at the camp under them, and keeps the fire off until the truce is over.
+- **What it does.** Nothing is left in the depot, and the realm brings nothing for `host_depot_burnt_days`. A host in the field has then only the stores of the town it holds and what it carries. A host at its camp does not set out before the depot holds enough again.
+- **The errand outlasts** a battle on the way and a halt: the regiment marches on. It ends when the camp has burned, by its hand or another's, when the regiment falls back, is taken or has nobody left to fight, and with any other order that ends an attack ("Attacking a foe"). After the fire, or before a camp that is burned already, the regiment stands where it is. A letter from it says how it went, unless a newer order took the errand from it. A regiment that has the errand is not sent a second time.
 
 ### When the enemy goes hungry
 
@@ -248,7 +258,7 @@ A host whose road brings too little goes down by steps, by the days of food all 
 
 - **News of a host over the border** comes on each day the crown sees one of its columns, or a spy counts one: how well it is fed in a word (enough; short, from the first step; starving, from half rations on), where it stood, and the town it had taken. There is none of the foray, which has no road. The news is forgotten after `ghost_keep_days`, and once the host is at its camp again or has no men left. A garrison it left in a town makes no news of its food.
 - **The map** draws the road by that news: from the host's camp to the place where it was last seen, with the age of the news, and in dashes beyond a regiment of the king's that cuts it. The camp has a plate of its own.
-- **The host's card** says the same, with the marshal's judgement. The camp's says what a spy last counted in the depot, that the realm fills it each month, how old the news is, and what a regiment on the road does.
+- **The host's card** says the same, with the marshal's judgement. The camp's says what a spy last counted in the depot, that the realm fills it each month, how old the news is, and what a regiment on the road does. Once the king's men have burned it, both cards say so, and the camp's says from which day it is filled again.
 - **Only a spy** within `spy_radius_km` of the camp counts the food in its depot, an estimate that stands for `foe_count_keep_days` (both in `data/intel/balance.csv`).
 - **The day's letter of the enemy** tells what is new: a road found, cut or open again, a host that goes short, starves or recovers, and one that goes home for hunger. Of a road cut or open again it tells only what the road on the king's map shows too.
 

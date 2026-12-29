@@ -10,13 +10,8 @@ var root: GameRoot
 
 
 func before_each() -> void:
-	__pictures(PICTURE)
 	root = load("res://scenes/game_root.tscn").instantiate()
 	add_child_autofree(root)
-
-
-func after_all() -> void:
-	__pictures("")
 
 
 func __pictures(file: String) -> void:
@@ -124,10 +119,16 @@ func test_no_day_runs_behind_a_card_and_no_key_reaches_under_it() -> void:
 	assert_true(root.day.time_may_run())
 
 
-func test_a_card_without_a_picture_is_not_shown() -> void:
-	__pictures("")
+func test_a_card_stands_with_its_picture_and_without_one() -> void:
 	await __through_the_opening()
-	assert_false(root.cards.stands())
+	assert_true(root.cards.stands())
+	var picture := root.cards.card().get_node("%Picture") as TextureRect
+	assert_null(picture.texture, "none is painted: the dark ground")
+	root.restart_reign()
+	__pictures(PICTURE)
+	await __through_the_opening()
+	assert_not_null(picture.texture)
+	__pictures("")
 
 
 func test_a_card_that_stands_follows_the_language() -> void:
@@ -141,8 +142,8 @@ func test_a_card_that_stands_follows_the_language() -> void:
 
 ## The king answers the scene of his deposition.
 func __lose_the_crown() -> void:
-	__pictures("")
 	await __through_the_opening()
+	__go_on()  # the title card
 	assert_true(session.run(&"save_campaign", [session.save_path, session.clock.resume_speed]))
 	session.fixture(func(s: GameState) -> void:
 		s.tick = 34
@@ -179,7 +180,7 @@ func __button(id: String) -> Button:
 
 func test_a_lost_reign_stands_still_under_its_end() -> void:
 	await __lose_the_crown()
-	assert_true(root.cards.stands(), "without a picture")
+	assert_true(root.cards.stands())
 	assert_false(__may_save(), "it would take the place of the one saved reign")
 	assert_eq(__title(), "The Crown Is Lost")
 	assert_eq([__button("Continue").visible, __button("Load").is_visible_in_tree(), __button("ToTitle").is_visible_in_tree()], [false, true, true])
@@ -217,8 +218,8 @@ func __lose_the_crown_again() -> void:
 
 
 func test_no_way_back_where_nothing_was_saved() -> void:
-	__pictures("")
 	await __through_the_opening()
+	__go_on()  # the title card
 	DirAccess.remove_absolute(session.save_path)
 	await __lose_the_crown_again()
 	assert_eq([__button("Load").visible, __button("ToTitle").is_visible_in_tree()], [false, true])

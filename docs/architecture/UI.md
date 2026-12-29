@@ -41,7 +41,7 @@ Each is placed with its rule for a screen switch (`place_overlay`, or `set_switc
 
 **The map panel** is `MapScreen`'s: it puts a `Map3DView` in the screen's map panel, feeds it from the session, and connects the panels that open on its signals:
 
-- the fact card (`MapDetailPanel`); a person's name on it opens their own page over the map (`CharacterDossier`, which `ShellBattles` holds);
+- the fact card (`MapDetailPanel`); a person's name on it opens their own page over the map (`CharacterDossier`, which `ShellBattles` holds). An order of a card that has a sheet (`OrderOffer.sheet`) opens it beside the column instead of being given at once (`OrderSheet`): what the order asks and brings, who could carry it out, and the button that gives it. A new kind of such an order is a class of its own, a `SheetOrder`, named in `OrderSheet.order_of`, and its facts come from the kernel as a card;
 - the hovered country (`CountryPanel`);
 - the regiments' order menu (`ArmyOrderMenu`).
 

@@ -76,7 +76,10 @@ func test_continue_walks_every_page_then_the_reign_begins() -> void:
 		assert_lte(bar.max_value, bar.page + 1.0, "page %d needs no scrolling" % (i + 1))
 		btn.pressed.emit()
 		await wait_process_frames(2)
-	# The chapter's opener comes by itself, on a stage of its own.
+	# The title card stands over the court; the chapter's opener comes by itself once it is passed,
+	# on a stage of its own.
+	assert_true(r.cards.stands(), "the title card")
+	(r.cards.card().get_node("%Continue") as Button).pressed.emit()
 	await wait_until(func() -> bool:
 		var talk := r.current_screen as ConversationScene
 		return talk != null and talk != scene and talk.current_beat() is ConversationBeats.OfEvent, 5.0)
