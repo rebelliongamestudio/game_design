@@ -4,7 +4,8 @@ treasury,steward,below,3,month_bill,0,,,,always,treasury,
 grain,steward,below,12000,,0,2,5,,always,grain,"the lean year, before the bond is set: the crown's stores open a quarter of a month deep; the first month is the thin ledger's (c0_01m)"
 grain,steward,below,39600,,0,6,11,11,flag=c0_harvest_counted,grain_bond_counted,"the bond's stores, Harvest Day behind"
 grain,steward,below,39600,,0,6,11,11,always,grain_bond,the bond's stores
-grain,steward,below,39600,,0,12,,,always,grain,the line at which the valley counts as fed (chapter_arcs.csv hungry_crowd)
+grain,steward,below,39600,,0,12,24,,always,grain,"the bond's stores still, until the hungry crowd is counted"
+grain,steward,below,80000,,0,25,,,always,grain,the line at which the valley counts as fed (chapter_arcs.csv hungry_crowd)
 unrest,chancellor,above,35,,5,6,11,,flag=c0_path_suppress,unrest_bond,the iron bond's peace
 unrest,chancellor,above,25,,5,6,11,,always,unrest_bond,the bond's peace
 unrest,chancellor,above,25,,0,,,,always,unrest,

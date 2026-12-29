@@ -208,6 +208,19 @@ func test_the_bonds_lines_are_the_reckonings() -> void:
 	assert_eq(spoken, asked)
 
 
+## From month 25, when the hungry crowd is counted, the Steward's line is the one the crowd counts as fed
+## over, at each of its rows; until then it is the bond's.
+func test_the_stewards_line_is_the_one_the_crowd_is_fed_over() -> void:
+	var s := __healthy()
+	var fed := ChapterArcs.rules_of(data, "hungry_crowd").filter(func(rule: ArcEnding) -> bool: return rule.outcome == "fed")
+	assert_eq(fed.size(), 2)
+	s.tick = 24
+	assert_eq(int(ConcernScanner.line_of(s, data, "grain")), 39600)
+	for rule: ArcEnding in fed:
+		s.tick = rule.from_tick
+		assert_has(Array(rule.requires.split("&")), "grain>%d" % int(ConcernScanner.line_of(s, data, "grain")), "month %d" % s.tick)
+
+
 ## An order proposed last month rests, whether or not the king took it; the menu turns over.
 func test_no_advice_stands_two_months_running() -> void:
 	var s := __healthy()
