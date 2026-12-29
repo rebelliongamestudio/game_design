@@ -85,7 +85,7 @@ func test_the_choices_that_wait_and_what_was_chosen() -> void:
 	sys.execute(__ask("bombard"), s)
 	assert_eq(Learnings.waiting(repo, s), 1)
 	assert_eq(Learnings.chosen(s, "renaissance", 1).code, "bombard")
-	assert_eq(Learnings.score_for(repo, "renaissance", 1), __bound("renaissance"))
+	assert_eq(DevelopmentTier.score_for(repo, "renaissance", 1), __bound("renaissance"))
 
 
 func test_a_choice_costs_its_gold_and_the_other_score_and_closes_the_tier() -> void:

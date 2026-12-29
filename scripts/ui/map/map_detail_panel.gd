@@ -1122,7 +1122,6 @@ func reword() -> void:
 		__draw(null, _card)
 
 
-
 func _clear() -> void:
 	__refusal = ""
 	for box in [_fields, _stats, _rates, _slots, _build, _features, _production, _money, _lines, _actions]:

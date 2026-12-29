@@ -33,3 +33,21 @@ func named() -> Variant:
 ## The other development axis.
 func other_axis() -> String:
 	return DevelopmentTier.AXES[1 - DevelopmentTier.AXES.find(axis)]
+
+
+## The things of one tier of `axis`, in the table's order.
+static func at_tier(repo: DataRepository, axis: String, tier: int) -> Array[LearningRule]:
+	var out: Array[LearningRule] = []
+	for code in repo.learnings:
+		if repo.learnings[code].axis == axis and repo.learnings[code].tier == tier:
+			out.append(repo.learnings[code])
+	return out
+
+
+## What `code`, once mastered, brings on `channel`.
+static func worth(repo: DataRepository, code: String, channel: String) -> float:
+	var sum := 0.0
+	for row in repo.learning_effects:
+		if row.code == code and row.channel == channel:
+			sum += row.worth(repo)
+	return sum

@@ -64,7 +64,7 @@ static func apportion_by(metric: String, total: float, weights: Dictionary) -> D
 static func once_lines(repo: DataRepository, state: GameState, law: String, old_value: String,
 		new_value: String, province: String) -> Array[Change.OfMetric]:
 	var out: Array[Change.OfMetric] = []
-	var d := LawSystem.def(repo, law)
+	var d := LawRule.def(repo, law)
 	if d == null or old_value == new_value:
 		return out
 	var is_range := d.is_range()
@@ -246,13 +246,6 @@ static func _share_of(host: Dictionary, value: String) -> int:
 ## follows `value` of `law`, rounded once; 0 with no land men.
 static func army_share_permille(repo: DataRepository, state: GameState, law: String, value: String) -> int:
 	return _share_of(_host(repo, state, law), value)
-
-
-## A law at a value, for a reason line: a message whose `law_phrase` param
-## ("<law>:<value>") the screen words (Words: locale law.phrase_<law>_<value>
-## when it has one, else from the law's label).
-static func phrase(law: String, value: String) -> Dictionary:
-	return Msg.make("law.phrase", {"law_phrase": "%s:%s" % [law, value]})
 
 
 ## The month's realm lines of the military laws: for each monthly

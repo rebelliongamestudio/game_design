@@ -11,11 +11,6 @@ extends RefCounted
 ## (the province_owner pattern), and an aliased row (the player's treasury)
 ## has no copy at all — it reads and writes the metric. Kernel-pure.
 
-static func llm_cap(data: DataRepository, path: String) -> float:
-	var field := WorldField.schema_for(data, path)
-	return field.llm_cap if field != null else 0.0
-
-
 ## Move a numeric field by delta, clamped to the schema range. Refuses an
 ## unlisted path, an enum, or an empty reason: the change it returns then says
 ## why (Change.OfWorld.refused) and moved nothing. `by_king`: his own order or answer (Purses).

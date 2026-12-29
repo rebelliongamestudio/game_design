@@ -102,7 +102,7 @@ func test_every_term_is_a_name_of_the_game() -> void:
 			"building":
 				assert_true(data.manor_buildings.has(code), term)
 			"law":
-				assert_not_null(LawSystem.def(data, code), term)
+				assert_not_null(LawRule.def(data, code), term)
 			"learning":
 				assert_true(data.learnings.has(code), term)
 			"axis":

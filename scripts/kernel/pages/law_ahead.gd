@@ -111,7 +111,7 @@ static func __month(repo: DataRepository, state: GameState, p_law: String) -> Di
 		out[line.metric] = out.get(line.metric, 0.0) + line.delta
 	var held := LawSystem.decreed(repo, state, p_law)
 	for axis: String in DevelopmentTier.AXES:
-		out[LawEffect.DEV_PREFIX + axis] = DevelopmentSystem.decree_points(repo, p_law, held, axis)
+		out[LawEffect.DEV_PREFIX + axis] = LawRule.decree_points(repo, p_law, held, axis)
 	out[LawEffect.MARK] = LawEffects.mark_of(repo, p_law, held)
 	out[LawEffect.PACE] = LawEffects.pace_of(repo, p_law, held)
 	return out

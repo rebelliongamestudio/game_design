@@ -60,7 +60,7 @@ func test_the_men_are_divided_and_make_the_ladders() -> void:
 	var before := float(siege.state.metrics["treasury"])
 	assert_eq(siege.give(_storm()), Msg.make("order.refused.siege_no_way_in", {"town": town}), "no ladders, no breach")
 	assert_eq(siege.give(_plan({"ladders": 200})), Msg.ok())
-	assert_almost_eq(float(siege.state.metrics["treasury"]), before - OrderCost.gold_of(repo, "SIEGE_PLAN") - CourierSystem.fee_gold(repo, CourierKind.ORDINARY), 0.01)
+	assert_almost_eq(float(siege.state.metrics["treasury"]), before - OrderCost.gold_of(repo, "SIEGE_PLAN") - CourierKind.fee_of(repo, CourierKind.ORDINARY), 0.01)
 	siege.day()
 	assert_eq(siege.record().ladders, 200, "a day's work a man")
 	repo.siege_tactics["walls"].ladder_man_days = 400
@@ -131,7 +131,7 @@ func test_a_courier_carries_it_to_the_commander_there() -> void:
 	assert_eq(siege.state.couriers.size(), 1)
 	assert_eq(siege.state.couriers[0].target, lead)
 	assert_almost_eq(float(siege.state.metrics["treasury"]),
-		before - OrderCost.gold_of(repo, "SIEGE_PLAN") - CourierSystem.fee_gold(repo, CourierKind.ORDINARY), 0.01)
+		before - OrderCost.gold_of(repo, "SIEGE_PLAN") - CourierKind.fee_of(repo, CourierKind.ORDINARY), 0.01)
 	assert_eq(siege.record().alloc, {}, "not before he arrives")
 	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(siege.state.to_dict())))
 	assert_eq(saved.to_dict(), siege.state.to_dict(), "a save keeps what he carries")

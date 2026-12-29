@@ -149,7 +149,7 @@ static func spy_req(data: DataRepository, town: String) -> ActionRequest:
 
 ## All the gold a spy takes: the order's own cost and his fee.
 static func spy_gold(data: DataRepository) -> int:
-	return int(OrderCost.gold_of(data, "SPY_SEND")) + CourierSystem.fee_gold(data, CourierKind.SPY)
+	return int(OrderCost.gold_of(data, "SPY_SEND")) + CourierKind.fee_of(data, CourierKind.SPY)
 
 
 ## The confirm's row that has `codes` besiege `town`: greyed with the reason where the kernel would

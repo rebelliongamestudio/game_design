@@ -123,10 +123,10 @@ func test_three_pages_show_their_laws() -> void:
 		assert_eq(screen.page(), page)
 		var shown: Array = screen.rows().filter(func(row: LawRow) -> bool: return row.is_visible_in_tree())
 		var laws: Array = shown.map(func(row: LawRow) -> String: return row.law())
-		assert_eq(laws, LawSystem.codes_on(session.kernel.data, page), page + "'s laws, in file order")
-	assert_eq(LawSystem.codes_on(session.kernel.data, "economy").size(), 5)
-	assert_eq(LawSystem.codes_on(session.kernel.data, "politics").size(), 3)
-	assert_eq(LawSystem.codes_on(session.kernel.data, "military").size(), 23)
+		assert_eq(laws, LawRule.codes_on(session.kernel.data, page), page + "'s laws, in file order")
+	assert_eq(LawRule.codes_on(session.kernel.data, "economy").size(), 5)
+	assert_eq(LawRule.codes_on(session.kernel.data, "politics").size(), 3)
+	assert_eq(LawRule.codes_on(session.kernel.data, "military").size(), 23)
 	# the military page: a title over the first row of each group, in order
 	var titles: Array = []
 	var last := ""
@@ -441,7 +441,7 @@ func test_one_law_is_in_the_kings_hand() -> void:
 	var screen := await _open(r)
 	for page: String in ["politics", "military", "economy"]:
 		await _click_on(r, screen.page_button(page))
-		assert_eq(screen.held(), String(LawSystem.codes_on(session.kernel.data, page)[0]), page)
+		assert_eq(screen.held(), String(LawRule.codes_on(session.kernel.data, page)[0]), page)
 		assert_eq(screen.price_text(), _word("choose"))
 		assert_true(screen.decree_button().disabled)
 	await _choose(r, screen.row("tax_rate"), _other_tax())

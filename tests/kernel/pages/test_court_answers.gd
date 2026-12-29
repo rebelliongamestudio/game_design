@@ -132,7 +132,7 @@ func test_a_debate_and_the_kings_answers() -> void:
 		over.was = rate
 		over.axis = AuthoredPerson.AXES[0]
 		over.since_day = s.law_decree["tax_rate"].day
-		over.label = LawEffects.phrase("tax_rate", s.law_decree["tax_rate"].value)
+		over.label = LawRule.phrase("tax_rate", s.law_decree["tax_rate"].value)
 		s.debate = over])
 	__same_debate(true)
 

@@ -21,3 +21,14 @@ static func of(line: CsvLine) -> CourierKind:
 	out.fee_gold = line.whole("fee_gold")
 	out.offered = line.flag("offered")
 	return out
+
+
+## A kind's row; one the table lacks is a blank one: the ordinary pace, no fee.
+static func find(repo: DataRepository, kind: String) -> CourierKind:
+	var known: CourierKind = repo.courier_kinds.get(kind)
+	return known if known != null else CourierKind.new()
+
+
+## What a rider of `kind` costs in gold.
+static func fee_of(repo: DataRepository, kind: String) -> int:
+	return find(repo, kind).fee_gold

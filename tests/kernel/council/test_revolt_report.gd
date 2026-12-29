@@ -138,5 +138,5 @@ func test_the_chronicle_names_the_day() -> void:
 
 func test_the_scenes_of_the_rising_are_known() -> void:
 	for event_id: String in ["c0_34", "c0_34a", "c0_34k", "c0_34o"]:
-		assert_true(FactionCourse.opens_war(data, event_id), event_id)
-	assert_false(FactionCourse.opens_war(data, "c0_35"))
+		assert_true(FactionBeat.opens_war(data, event_id), event_id)
+	assert_false(FactionBeat.opens_war(data, "c0_35"))

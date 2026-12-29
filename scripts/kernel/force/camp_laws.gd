@@ -20,7 +20,7 @@ static func received(repo: DataRepository, state: GameState, law: String, code: 
 		entry = foe.received_laws.get(law) if foe != null else null
 	if entry != null:
 		return entry
-	var d := LawSystem.def(repo, law)
+	var d := LawRule.def(repo, law)
 	return LawVersion.new(d.default_value if d != null else "")
 
 

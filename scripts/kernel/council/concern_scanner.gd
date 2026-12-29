@@ -205,7 +205,7 @@ static func __factions(state: GameState, data: DataRepository) -> Array:
 		var stage := data.faction_stages[f.told].rank
 		if stage < int(data.bal("concern_faction_stage")):
 			continue
-		if f.told == FactionCourse.OPEN_REVOLT and RevoltReport.is_open(state, faction):
+		if f.told == FactionStage.OPEN_REVOLT and RevoltReport.is_open(state, faction):
 			out.append_array(RevoltReport.concerns(data, state))
 			continue
 		for seat: String in ["chancellor", "spymaster"]:

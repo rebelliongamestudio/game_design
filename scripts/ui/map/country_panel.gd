@@ -167,7 +167,6 @@ func _refresh_realm() -> void:
 		(_realm_values[key] as Label).text = str(int(session.kernel.realm.figure(key)))
 
 
-
 ## Test seam: the temper grid's value for a metric ("" when hidden).
 func realm_metric_text(key: String) -> String:
 	if not _realm_grid.visible or not _realm_values.has(key):

@@ -55,9 +55,9 @@ static func persona_context(id: String, state: GameState, data: DataRepository, 
 static func action_catalog(state: GameState, data: DataRepository, laws: LawAnswers, land: LandAnswers, court: CourtAnswers) -> String:
 	var catalog := ""
 	for code: String in data.actions:
-		if ActionSystem.executes(data, code):
+		if ActionRule.executes(data, code):
 			catalog += "- %s: %s\n" % [code, data.actions[code].notes]
-	catalog += "Kinds for ARMY_TASK: %s\n" % "|".join(PackedStringArray(ActionSystem.task_kinds(data)))
+	catalog += "Kinds for ARMY_TASK: %s\n" % "|".join(PackedStringArray(TaskKind.carried_out(data)))
 	if data.actions.has(CourierOrder.Decree.ACTION) and not data.laws.is_empty():
 		catalog += "Laws for %s (law: label, values, decreed now):\n" % CourierOrder.Decree.ACTION
 		for law in data.laws:

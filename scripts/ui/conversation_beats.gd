@@ -174,7 +174,7 @@ static func presenter_of(event: PendingEvent, state: GameState, data: DataReposi
 	var teller := String(LookTables.all().event_tellers.get(event.event_id, ""))
 	if state.characters.has(teller):
 		return teller
-	var party := FactionSystem.brought_by(data, event.event_id)
+	var party := FactionBeat.brought_by(data, event.event_id)
 	if party != "" and state.factions.has(party):
 		var leader := realm.faction_leader(party)
 		if leader in state.council.values():
