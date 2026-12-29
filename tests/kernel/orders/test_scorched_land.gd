@@ -129,6 +129,9 @@ func test_what_is_left_of_the_fire_goes_down_by_the_day() -> void:
 	assert_eq(ScorchedLand.burnt_permille(s)[province], 1000)
 	s.day = 16
 	assert_eq(ScorchedLand.burnt_permille(s)[province], 950)
+	var asked := LandAnswers.new(func() -> GameState: return s).burnt_cells()
+	assert_eq(asked.size(), MapManors.manors_of_province(repo, province, s).size(), "a view asks by the cell")
+	assert_eq(asked.values().min(), 950)
 	for i in 10:
 		__month()
 	assert_eq(ScorchedLand.burnt_permille(s).size(), 0)

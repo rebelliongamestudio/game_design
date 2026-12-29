@@ -170,9 +170,9 @@ const TINTED_ALBEDO := """vec3 base_albedo = mat.albedo_height.rgb * color_map.r
 		float sc_lum = dot(base_albedo, vec3(0.2126, 0.7152, 0.0722));
 		float sc_sown = smoothstep(0.35, 0.85, sown_k);
 		float sc_close = scorch_close(length(v_vertex - _camera_pos)) * (1.0 - sc_sown);
-		vec4 sc_edge = scorch_edge(v_vertex.xz, mat.albedo_height.a, sc_close);
-		float sc_soft = scorch_soft(sc_close);
 		float sc_take = scorch_here * mix(weather_scorch_grass, 1.0, sc_sown) * 1.35;
+		vec4 sc_edge = scorch_edge(v_vertex.xz, mat.albedo_height.a, sc_take, sc_close);
+		float sc_soft = scorch_soft(sc_close);
 		float sc_k = smoothstep(sc_edge.x - sc_soft, sc_edge.x + sc_soft, sc_take)
 			* smoothstep(0.0, 0.3, scorch_here) * (1.0 - smoothstep(0.15, 0.5, canopy_k))
 			* smoothstep(0.6, 0.85, w_normal.y);

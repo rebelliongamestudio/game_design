@@ -101,9 +101,10 @@ void vertex() {
 			// burned where the ground under it is (Map3DGroundTint): corn to stubble, grass to its roots
 			// (the ground's picture, a fifth of the edge there, stands here at its middle)
 			float close = scorch_close(far) * (1.0 - corn);
-			float edge = scorch_edge(p, 0.5, close).x;
+			float take = scorch * mix(weather_scorch_grass, 1.0, corn) * 1.35;
+			float edge = scorch_edge(p, 0.5, take, close).x;
 			float soft = mix(0.09, scorch_soft(1.0), close);
-			scorch *= scorch * smoothstep(edge - soft, edge + soft, scorch * mix(weather_scorch_grass, 1.0, corn) * 1.35);
+			scorch *= scorch * smoothstep(edge - soft, edge + soft, take);
 			blade *= 1.0 - 0.8 * smoothstep(0.05, 0.6, scorch);
 			col = mix(col, mix(wx_linear(weather_scorch_stubble.rgb), wx_linear(weather_scorch_char.rgb),
 				smoothstep(0.3, 0.9, scorch)), smoothstep(0.0, 0.4, scorch));

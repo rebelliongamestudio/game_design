@@ -361,6 +361,7 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 | Commander, cohorts | `UnitRoster.commander_of(state, code)`, `UnitRoster.cohort_ids_of(state, code)` |
 | Battles | `Battle.of(state, code)`, `Battle.by_id`, `BattlePresentation.snapshot`, whether the crown's men are at blows: `BattlePresentation.is_fighting`; a unit's strength as the crown knows it: `KnownStrength.of(repo, state, battle, code)`, and of a foe in a battle that is over: `KnownStrength.of_record(repo, record, side)` |
 | Land and towns | `MapManors.province_of`, `MapManors.owner_of`, `MapManors.label_of`, `MapManors.crown`, `MapOwnership.owner_of`, `MapTerrain.is_water`, `MapTerrain.cell_center` |
+| Land laid waste | `kernel.land` (`LandAnswers`): `burnt_cells`. The 3D map asks its own, `Map3DGameView.land`, which answers for the state the map was fed |
 | Supply | `SupplyLines.line`, `SupplyLines.road_between_px`, `SupplyRoad.of`, `SupplyRoad.months`, `SupplyRoad.route_px`, `RoadLoss.of` |
 | Letters | `MissiveLog.find`, `Calendar.date_of_day` |
 | World ledger | `WorldFigures.value_of(repo, state, path)`; a figure of the realm by its metric's name, `RealmFigures.now(repo, state, name)`: the army's quality is no key of `state.metrics` but the mean of the regiments' training (`ArmyTraining`) |

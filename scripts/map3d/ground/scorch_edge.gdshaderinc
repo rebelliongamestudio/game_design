@@ -19,8 +19,9 @@ float scorch_close(float far) {
 
 // How much of the fire it takes to burn the place `p` (world metres), 0..1; `high` is the ground
 // picture's own height there. Close by, the fire goes from tuft to tuft. After the edge come the waves
-// it is made of, each 0..1: the fine one, the licks, the tufts.
-vec4 scorch_edge(vec2 p, float high, float close) {
+// it is made of, each 0..1: the fine one, the licks, the tufts. `take` is the fire there is: the tufts are
+// worked out only where they can turn it, or where the place is burnt.
+vec4 scorch_edge(vec2 p, float high, float take, float close) {
 	// the flames' own licks: two waves turned against each other, or their grid shows up close
 	mat2 turn = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8));
 	vec2 q = turn * p / (weather_scorch_patch_m * 0.045);
@@ -28,7 +29,7 @@ vec4 scorch_edge(vec2 p, float high, float close) {
 	float fine = wx_noise(p / (weather_scorch_patch_m * 0.12) + vec2(5.3, 1.7));
 	float edge = wx_noise(p / weather_scorch_patch_m + vec2(3.7, 11.9)) * 0.42 + fine * 0.22 + lick * 0.16 + high * 0.2;
 	float tuft = 0.5;
-	if (close > 0.0) {
+	if (close > 0.0 && take > edge - weather_scorch_ragged * 0.5 - weather_scorch_soft) {
 		// the cells are counted anew every 512, or the hash runs out of digits this far from the origin
 		tuft = wx_noise(mod(turn * p / 3.7, 512.0)) * 0.5 + wx_noise(mod(p / 1.3, 512.0)) * 0.5;
 		edge += (tuft - 0.5) * weather_scorch_ragged * close;

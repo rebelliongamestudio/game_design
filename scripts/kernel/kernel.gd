@@ -31,6 +31,8 @@ var state: GameState
 var engine: TickEngine
 ## The month's report, from the last month that closed.
 var current_report: TickReport
+## What the views ask about the land.
+var land: LandAnswers
 ## Makes a new campaign from (data, seed): CampaignFactory.new_campaign unless
 ## the test suite hands its cached copier here (tests/session_test.gd).
 var campaign_maker: Callable = CampaignFactory.new_campaign
@@ -83,6 +85,7 @@ var __sealed_at := 0
 
 func _init(repo: DataRepository) -> void:
 	data = repo
+	land = LandAnswers.new(__state_now)
 	__commands = {
 		&"start_campaign": __start_campaign, &"load_campaign": __load_campaign,
 		&"save_campaign": __save_campaign, &"restart": __restart,
@@ -180,6 +183,10 @@ func has_pending() -> bool:
 func query(kind: StringName, args: Array = []) -> Variant:
 	assert(__queries.has(kind), "unknown kernel query: %s" % kind)
 	return (__queries[kind] as Callable).callv(args)
+
+## What the objects that answer for a subject read; a method, since a lambda would keep the kernel alive.
+func __state_now() -> GameState: return state
+
 
 ## The command kinds `post` accepts.
 func command_kinds() -> Array:

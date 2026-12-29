@@ -30,6 +30,7 @@ var _blend := 0.0
 ## The scorched land as last drawn, and whether there is any.
 const SCORCH_STEPS := 60
 var _scorch_key := 0
+var _scorch_left: Dictionary[int, int] = {}  ## the kernel's answer it was drawn from
 var _scorched := false
 ## Whether scorched land is drawn (a tool's switch, to price it).
 var scorch_shown := true:
@@ -187,7 +188,7 @@ func step() -> void:
 			_key_changed = true
 		_key = key
 		_spell = now_spell
-	_lay_scorch(st)
+	_lay_scorch()
 	if b.turned > 0.0:
 		finish_next()  # the blend needs it now
 	# while this spell's maps are on their way it is shown by the slot that has them, the next one's
@@ -216,10 +217,12 @@ func step() -> void:
 
 
 ## The land laid waste, drawn again when what is left of its fire has moved by a step (SCORCH_STEPS over its months).
-func _lay_scorch(st: GameState) -> void:
-	var left: Dictionary[String, int] = game.per_revision(&"scorched_land", func() -> Dictionary[String, int]:
-		return ScorchedLand.burnt_permille(st))
-	var key := left.hash() if left.is_empty() else [left.keys(), left.values().map(func(p: int) -> int:
+func _lay_scorch() -> void:
+	var left: Dictionary[int, int] = game.per_revision(&"scorched_land", game.land.burnt_cells)
+	if is_same(left, _scorch_left):
+		return  # the kernel has not stepped since
+	_scorch_left = left
+	var key := [left.keys(), left.values().map(func(p: int) -> int:
 		return ceili(float(p * SCORCH_STEPS) / 1000.0))].hash()
 	if key == _scorch_key:
 		return
@@ -227,10 +230,9 @@ func _lay_scorch(st: GameState) -> void:
 	if left.is_empty() and not _scorched:
 		return
 	var by_cell: Dictionary[int, float] = {}
-	for province in left:
-		for cell in st.hazards[ScorchedLand.hazard_of(province)].cells:
-			# it heals slowly at first, so that a trace is left to the last month
-			by_cell[cell] = sqrt(float(left[province]) / 1000.0)
+	for cell in left:
+		# it heals slowly at first, so that a trace is left to the last month
+		by_cell[cell] = sqrt(float(left[cell]) / 1000.0)
 	var img := field.scorch(by_cell)
 	if _tex.has("scorch"):
 		(_tex["scorch"] as ImageTexture).update(img)
