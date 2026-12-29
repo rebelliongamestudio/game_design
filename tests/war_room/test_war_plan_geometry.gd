@@ -65,6 +65,16 @@ func test_a_short_arrow_keeps_a_head_in_proportion() -> void:
 	assert_gt((a["band"] as PackedVector2Array).size(), 0, "a band still shows")
 
 
+func test_a_polygon_crosses_itself_when_it_covers_a_place_twice_or_turns_over() -> void:
+	var far := Vector2(20000, -9000)   # a march's end may lie far off the sheet
+	for at: Vector2 in [Vector2.ZERO, far]:
+		var on := func(pts: Array) -> PackedVector2Array: return PackedVector2Array(pts.map(func(p: Vector2) -> Vector2: return p + at))
+		assert_false(WarPlanGeometry.crosses_itself(on.call([Vector2(0, 0), Vector2(40, 0), Vector2(40, 40), Vector2(20, 10), Vector2(0, 40)])), "a dent")
+		assert_true(WarPlanGeometry.crosses_itself(on.call([Vector2(0, 0), Vector2(40, 40), Vector2(40, 0), Vector2(0, 30)])), "a bow tie")
+		assert_true(WarPlanGeometry.crosses_itself(on.call([Vector2(0, 0), Vector2(60, 0), Vector2(60, 40), Vector2(20, 40),
+			Vector2(20, -20), Vector2(40, -20), Vector2(40, 20), Vector2(0, 20)])), "a loop over itself")
+
+
 func test_teeth_stand_every_so_far_on_the_right_and_flip() -> void:
 	var c := WarPlanGeometry.curve(PackedVector2Array([Vector2(0, 0), Vector2(60, 0)]), 1.0)
 	var teeth := WarPlanGeometry.teeth(c, 10.0, 4.0, 3.0, 1)
