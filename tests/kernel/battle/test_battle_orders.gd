@@ -29,7 +29,7 @@ func test_orders_reserve_and_execute_once() -> void:
 	assert_eq(restored.regiments[code].morale, morale)
 
 func _thousand(state: GameState, code: String) -> void:
-	var roster: UnitRoster = state.military_rosters[code]
+	var roster := UnitRoster.edit_of(state, code)
 	var ids: Array = roster.cohort_ids
 	var first := String(ids[0])
 	for id: String in ids:
@@ -37,7 +37,7 @@ func _thousand(state: GameState, code: String) -> void:
 			state.military_cohorts.erase(id)
 	roster.cohort_ids = [first]
 	roster.commander_id = ""
-	var cohort: MilitaryCohort = state.military_cohorts[first]
+	var cohort := StateRecord.edit(state.military_cohorts, first) as MilitaryCohort
 	cohort.person_id = ""
 	cohort.identity = "commoner"
 	cohort.initial = 1000
@@ -267,7 +267,7 @@ func test_a_surrender_moves_the_captured_nobles_house() -> void:
 		if kin == null and id != "you" and person.kingdom == realm and not person.family_name.is_empty():
 			kin = person
 	var kin_id := kin.id
-	var cohort: MilitaryCohort = f.state.military_cohorts[f.state.military_rosters[f.code].cohort_ids[0]]
+	var cohort := StateRecord.edit(f.state.military_cohorts, f.state.military_rosters[f.code].cohort_ids[0]) as MilitaryCohort
 	cohort.identity = "noble"
 	cohort.family_name = kin.family_name
 	var before := kin.opinion

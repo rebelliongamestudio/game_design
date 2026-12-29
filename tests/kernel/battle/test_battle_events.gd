@@ -24,7 +24,7 @@ func _nobles_in_line() -> Dictionary:
 	f["code"] = f.att[1]
 	for code: String in f.att:
 		for id: String in f.state.military_rosters[code].cohort_ids:
-			f.state.military_cohorts[id].identity = "noble"
+			(StateRecord.edit(f.state.military_cohorts, id) as MilitaryCohort).identity = "noble"
 	f.battle.rounds = 1
 	_only(f, "ev_32")
 	return f
@@ -155,7 +155,7 @@ func test_a_battle_has_two_events_at_most_three_rounds_apart() -> void:
 func test_bold_commander_obeys_law_and_hidden_enemy_changes_are_inert() -> void:
 	var f := _nobles_in_line()
 	var commander := String(f.state.characters.keys()[0])
-	f.state.military_rosters[f.code].commander_id = commander
+	UnitRoster.edit_of(f.state, f.code).commander_id = commander
 	var person: Character = f.state.characters[commander]
 	person.attributes.boldness = 100
 	var battle: Battle = f.battle
@@ -275,7 +275,7 @@ func test_event_factor_hand_calculation_and_expiry() -> void:
 func test_wounded_delay_uses_real_march_gate() -> void:
 	var f := _fixture()
 	_only(f, "ev_34")
-	var cohort: MilitaryCohort = f.state.military_cohorts[f.state.military_rosters[f.code].cohort_ids[0]]
+	var cohort := StateRecord.edit(f.state.military_cohorts, f.state.military_rosters[f.code].cohort_ids[0]) as MilitaryCohort
 	cohort.fit -= 1
 	cohort.wounded += 1
 	f.battle.att.order = Battle.Order.new("retreat")

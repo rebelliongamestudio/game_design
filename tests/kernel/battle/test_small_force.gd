@@ -42,7 +42,7 @@ func _raise_one_the_story_needs(f: Dictionary) -> String:
 	Unit.edit_of(f.state, f.att[0]).set_men("infantry", 151)
 	var raised := MilitaryRoster.mobilize(f.repo, f.state, "fixture:needed:raised", [cohort], "Test captain")
 	assert_true(raised.is_ok(), str(raised.error))
-	f.state.military_cohorts["fixture:needed"].person_id = ids[0]
+	(StateRecord.edit(f.state.military_cohorts, "fixture:needed") as MilitaryCohort).person_id = ids[0]
 	return ids[0]
 
 

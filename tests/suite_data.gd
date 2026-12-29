@@ -29,6 +29,14 @@ static var _shared_hash := {}   # table -> the hash of its pristine rows' values
 ## Each entry is one campaign state (~12 MB): 12 hold ~150 MB.
 const CAMPAIGN_CACHE_SIZE := 12
 static var _campaigns := {}   # key -> pristine GameState, least recently used first
+## The tables that hold most of a campaign's people, half of the time it took to give a test records
+## of its own. Tests rarely write them, so their records stay shared with the cached campaign, and a
+## test takes one to write as the kernel does (StateRecord.edit, UnitRoster.edit_of);
+## `shared_records_written` finds one that did not.
+const SHARED_RECORDS: Array[String] = ["military_cohorts", "military_rosters", "army_roster"]
+static var _records_hash := {}   # a cached campaign -> its SHARED_RECORDS' hashes, as built
+static var _handed_out := {}   # the cached campaigns handed out since the last check, as keys
+static var _records_written: Array[String] = []   # what an evicted campaign was found with
 ## A row's script -> its fields' names. As StringName: get and set turn a String into one at every
 ## call, which is most of what reading a row costs.
 static var _fields: Dictionary[Script, Array] = {}
@@ -181,15 +189,52 @@ static func campaign(data: DataRepository, seed_value: int) -> GameState:
 		if snapshot == null:
 			return null   # invalid data: CampaignFactory.last_error says why, as the game reads it
 		while _campaigns.size() >= CAMPAIGN_CACHE_SIZE:
-			_campaigns.erase(_campaigns.keys()[0])
+			var oldest: String = _campaigns.keys()[0]
+			__check_records(_campaigns[oldest])
+			_records_hash.erase(_campaigns[oldest])
+			_campaigns.erase(oldest)
+		_records_hash[snapshot] = __hash_records(snapshot)
 	_campaigns[key] = snapshot
-	return own_records(snapshot.copy())
+	_handed_out[snapshot] = true
+	return own_records(snapshot.copy(), SHARED_RECORDS)
 
 
-## `state` with every record its own: a test may write a cohort's field where the kernel would
-## take a clone (StateRecord), and must not reach the state the copy was made of.
-static func own_records(state: GameState) -> GameState:
+## The tables of SHARED_RECORDS that a test wrote in a cached campaign, since the last time this was
+## asked. The campaigns are then built anew.
+static func shared_records_written() -> Array[String]:
+	for snapshot: GameState in _handed_out.keys():
+		__check_records(snapshot)
+	var out := _records_written
+	_records_written = []
+	if not out.is_empty():
+		clear_campaigns()
+	return out
+
+
+static func __check_records(snapshot: GameState) -> void:
+	if not _handed_out.erase(snapshot):
+		return
+	var was: Array[int] = _records_hash[snapshot]
+	var now := __hash_records(snapshot)
+	for i in SHARED_RECORDS.size():
+		if now[i] != was[i] and not SHARED_RECORDS[i] in _records_written:
+			_records_written.append(SHARED_RECORDS[i])
+
+
+static func __hash_records(snapshot: GameState) -> Array[int]:
+	var out: Array[int] = []
+	for field in SHARED_RECORDS:
+		out.append(StateRecord.fingerprint_of(snapshot.get(field)))
+	return out
+
+
+## `state` with every record its own but those of the tables `shared`: a test may write a siege's
+## field where the kernel would take a clone (StateRecord), and must not reach the state the copy
+## was made of.
+static func own_records(state: GameState, shared: Array[String] = []) -> GameState:
 	for field in GameState.RECORDS:
+		if field in shared:
+			continue
 		var held: Variant = state.get(field)
 		if held is Dictionary:
 			for key: Variant in held:
@@ -229,6 +274,8 @@ static func cached_campaign_count() -> int:
 
 static func clear_campaigns() -> void:
 	_campaigns.clear()
+	_records_hash.clear()
+	_handed_out.clear()
 
 
 ## One hash over every table the repository holds. Memos (`*_cache`, such as

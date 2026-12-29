@@ -301,5 +301,5 @@ func test_the_beaten_are_counted_as_they_came() -> void:
 	@warning_ignore("integer_division")
 	repo.balance["host_beaten_permille"] = came * 1000 / (came + others)
 	for id: String in UnitRoster.cohort_ids_of(s, columns[0]):
-		s.military_cohorts[id].fit = 0
+		(StateRecord.edit(s.military_cohorts, id) as MilitaryCohort).fit = 0
 	assert_true(EnemyAnswer.beaten_by(repo, s, main, battle.id))

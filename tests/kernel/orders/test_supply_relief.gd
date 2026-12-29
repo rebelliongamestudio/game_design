@@ -211,15 +211,16 @@ func test_the_letter_says_which_it_is_when_no_town_will_do() -> void:
 	assert_has(__said(letter), "Next town: %s has the stores to take over, but its road is cut." % __town(near[1]))
 
 
-## A foe stands at `town`, on the first step of its road. (His place is the roster's, which the campaign keeps for the day.)
+## A foe stands at `town`, on the first step of its road.
 func __cut(town: String) -> void:
 	var roster := ArmySystem.roster(repo, s)
 	for code: String in roster:
 		var foe: Unit = roster[code]
 		if foe.kingdom_code != repo.resolve_realm("player_realm") and not foe.is_naval:
 			ForeignRealm.edit_of(s, foe.kingdom_code).band = "Enemy"
-			foe.x = MapManors.burg_px(repo, town).x
-			foe.y = MapManors.burg_px(repo, town).y
+			var moved := Unit.edit_of(s, code)
+			moved.x = MapManors.burg_px(repo, town).x
+			moved.y = MapManors.burg_px(repo, town).y
 			break
 	assert_false(SupplyLines.cut_point(repo, s, SupplyLines.road_px(repo, s, codes[0], town)).is_empty(), "the road is cut")
 

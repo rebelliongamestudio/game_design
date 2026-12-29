@@ -72,7 +72,10 @@ func test_a_field_that_holds_objects_is_a_known_one() -> void:
 
 func test_a_write_to_any_field_of_a_held_object_shows() -> void:
 	for table: String in ["characters", "military_cohorts", "military_rosters"]:
-		_assert_every_write_shows(table, (state.get(table) as Dictionary).values()[-1])
+		var held: Dictionary = state.get(table)
+		if table in SuiteData.SHARED_RECORDS:
+			StateRecord.edit(held, held.keys()[-1])
+		_assert_every_write_shows(table, held.values()[-1])
 
 
 func test_a_write_to_any_field_of_a_tie_shows() -> void:

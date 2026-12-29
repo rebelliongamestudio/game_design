@@ -51,8 +51,11 @@ func hold_scene(node: Node) -> void:
 		_scenes[path] = load(path)
 
 
-## A test that wrote a row all tests share would change what the tests after it read.
+## A test that wrote a row or a record all tests share would change what the tests after it read.
 func check_shared_rows() -> void:
+	var records := preload("res://tests/suite_data.gd").shared_records_written()
+	if not records.is_empty():
+		gut.logger.error("records of %s were written: StateRecord.edit(state.table, key) first" % ", ".join(records))
 	var written := preload("res://tests/suite_data.gd").shared_rows_written()
 	if not written.is_empty():
 		gut.logger.error("rows of %s were written: SuiteData.own(table, key) first" % ", ".join(written))

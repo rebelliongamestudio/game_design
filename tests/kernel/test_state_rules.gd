@@ -25,7 +25,8 @@ func test_the_opening_state_breaks_no_rule() -> void:
 
 
 func test_a_state_with_one_thing_wrong_is_told_of_it() -> void:
-	var cohort := func() -> MilitaryCohort: return s.military_cohorts[UnitRoster.cohort_ids_of(s, unit)[0]]
+	var cohort := func() -> MilitaryCohort: return StateRecord.edit(
+		s.military_cohorts, UnitRoster.cohort_ids_of(s, unit)[0]) as MilitaryCohort
 	var wrongs := {
 		"does_not_conserve": func() -> void: cohort.call().fit += 1,
 		"in the rosters of": func() -> void: UnitRoster.edit_of(s, foe).add_cohort(cohort.call().id),

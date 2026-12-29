@@ -36,8 +36,9 @@ func before_each() -> void:
 
 ## Make every cohort of the player's unit a Harrow noble cadre (or commoners).
 func _make_nobles(noble: bool) -> void:
-	for cohort: MilitaryCohort in state.military_cohorts.values():
-		if state.regiments.has(String(cohort.unit_code)):
+	for id: String in state.military_cohorts:
+		if state.regiments.has(state.military_cohorts[id].unit_code):
+			var cohort := StateRecord.edit(state.military_cohorts, id) as MilitaryCohort
 			cohort.identity = "noble" if noble else "commoner"
 			cohort.family_name = "Harrow" if noble else ""
 
