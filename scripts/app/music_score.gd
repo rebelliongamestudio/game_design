@@ -89,6 +89,8 @@ func __holds(one: MusicCue) -> bool:
 			return game.season() in one.of_which
 		MusicCue.ON_YEAR:
 			return str(game.year()) in one.of_which
+		MusicCue.ON_HEARD:
+			return one.of_which.any(func(id: String) -> bool: return __host.session.kernel.court.has_heard(id))
 	return false
 
 

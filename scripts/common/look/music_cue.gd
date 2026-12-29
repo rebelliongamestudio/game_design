@@ -12,13 +12,14 @@ const ON_BATTLE := "battle"
 const ON_HAZARD := "hazard"
 const ON_SEASON := "season"
 const ON_YEAR := "year"
+const ON_HEARD := "heard"
 const ALWAYS := "always"
 const WHENS: Array[String] = [ON_TITLE, ON_RESULT, ON_DECISION, ON_EVENT, ON_TALK, ON_BATTLE, ON_HAZARD,
-	ON_SEASON, ON_YEAR, ALWAYS]
+	ON_SEASON, ON_YEAR, ON_HEARD, ALWAYS]
 
 var code := ""
 var when := ""             ## one of WHENS
-var of_which: Array[String] = []  ## the results, the decisions' kinds, the events, the hazards, the seasons or the years it means
+var of_which: Array[String] = []  ## the results, the decisions' kinds, the events, the hazards, the seasons, the years or the scenes it means
 var rank := 0              ## its row: the lower goes before the higher
 var fade_in_s := 0.0
 var fade_out_s := 0.0
