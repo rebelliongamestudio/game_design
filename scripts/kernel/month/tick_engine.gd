@@ -335,7 +335,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 					__supply = SupplyToday.new()
 					day_supply.append_array(SupplyLines.day_step(data, state, __supply)),
 				func() -> void:
-					ArmyStores.eat_day(data, state)
+					ArmyStores.eat_day(data, state, __supply)
 					day_ai.append_array(EnemyHostMarch.eat_day(data, state))
 					__keep_host_events(state),
 				func() -> void: ArmyStores.hunger_day(data, state, __supply),
@@ -677,7 +677,7 @@ func _after_battles(state: GameState) -> void:
 	__supply = SupplyToday.new()
 	day_supply.append_array(SupplyLines.day_step(data, state, __supply))
 	# The host eats a day of its month.
-	ArmyStores.eat_day(data, state)
+	ArmyStores.eat_day(data, state, __supply)
 	var foes_food := EnemyHostMarch.eat_day(data, state) + EnemyFood.from_spies(day_couriers) + EnemyFood.note_day(data, state)
 	var food_news := MissiveWriter.host_news(data, state, foes_food)
 	if food_news != null:

@@ -15,7 +15,8 @@ static func cache_key(state: GameState, sheet: Variant) -> int:
 		DevMode.on, StateRecord.revision_of(state.foes) if DevMode.on else 0])
 
 
-static func strokes(repo: DataRepository, state: GameState, sheet: Dictionary, tex_px: int) -> Dictionary:
+## `letters`: the kernel's answers for `state`.
+static func strokes(repo: DataRepository, state: GameState, letters: LetterAnswers, sheet: Dictionary, tex_px: int) -> Dictionary:
 	var r: Rect2 = sheet["rect"]
 	var k := float(tex_px) / r.size.x
 	# the supply lines are not inked: they move with the pieces (WarSupplyFlow)
@@ -78,13 +79,10 @@ static func strokes(repo: DataRepository, state: GameState, sheet: Dictionary, t
 			"text": Words.hazard_name(repo, state, h.label) if left < 0 \
 				else Words.say(repo, state, "ui.war.hazard_left",
 					{"name": Words.hazard_name(repo, state, h.label), "count": left})})
-	var seen: Dictionary = {}
-	for m in MissiveLog.newest_first(state, func(one: Missive) -> bool: return one.kind == "spy"):
-		var key := m.subject.at
-		var at := Vector2(key)
-		if seen.has(key) or not r.has_point(at):
+	for m in letters.spy_reports():
+		var at := Vector2(m.subject.at)
+		if not r.has_point(at):
 			continue
-		seen[key] = true   # the newest report about a place stands for it
 		var spread := 0.0
 		var text := Words.text(repo, state, m.title)
 		for f in m.facts:

@@ -99,7 +99,7 @@ func test_the_month_that_ends_the_first_year() -> void:
 func test_the_council_says_so_in_its_summary() -> void:
 	var report := TickReport.new()
 	report.tick = state.tick
-	var said := func() -> String: return " ".join(Words.each(data, state, ConversationBeats.summary_lines(report, state, data)))
+	var said := func() -> String: return " ".join(Words.each(data, state, ConversationBeats.summary_lines(report, state, data, SuiteData.court(data, state))))
 	var line := "The year of learning is over"
 	assert_string_contains(said.call(), line)
 	CouncilPhase.keep(data, state, CouncilPhase.GUIDED)

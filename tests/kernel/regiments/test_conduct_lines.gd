@@ -71,6 +71,10 @@ func _slip(province: String, unit: String) -> Array:
 
 # --- word_of
 
+func _letters() -> LetterAnswers:
+	return LetterAnswers.new(repo, func() -> GameState: return state)
+
+
 func test_word_of_at_its_thresholds() -> void:
 	# a day is (3000 x (1000 - stripped) / 1000) / 30 of a full 100: x10 per mille
 	var cases := {0: "rich", 250: "rich", 251: "fair", 600: "fair", 601: "thin", 990: "thin", 999: "stripped", 1000: "stripped"}
@@ -124,12 +128,12 @@ func test_the_intel_ink_names_a_stripped_province() -> void:
 		if not sheet.is_empty():
 			break
 	assert_false(sheet.is_empty(), "a province on a sheet")
-	var ink := WarIntelInk.strokes(repo, state, sheet, 1024)
+	var ink := WarIntelInk.strokes(repo, state, _letters(), sheet, 1024)
 	assert_gte((ink["stripped"] as Array).size(), 1)
 	var names: Array = (ink["stripped"] as Array).map(func(x: Dictionary) -> String: return String(x["text"]))
 	assert_has(names, String(TranslationServer.translate("conduct.ink_stripped")))
 	state.forage_stripped.clear()
-	assert_eq((WarIntelInk.strokes(repo, state, sheet, 1024)["stripped"] as Array).size(), 0)
+	assert_eq((WarIntelInk.strokes(repo, state, _letters(), sheet, 1024)["stripped"] as Array).size(), 0)
 
 
 # --- the folio and the card

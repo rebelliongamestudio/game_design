@@ -358,6 +358,8 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 | The people at court | `kernel.people` (`PeopleAnswers`): `present`, `reachable`, `listeners`, `speaker_for`, `addressed_absent`; by a person's id `ties_of`, `memory_of`, `knowledge_of`, `removal_of`; `inquiry_told` |
 | Couriers and decrees | `kernel.couriers` (`CourierAnswers`): `days_to_unit`, `days_to`, `spy_days_to`, `fee_of`, `riding_march`, `setting_out`, `ride_ahead`; by a law's code `decree_reach`, `decree_quote`, `decree_untold`. The 3D map asks its own, `Map3DGameView.rides` |
 | What the king knows | `kernel.sight` (`SightAnswers`), the map's `Map3DGameView.sight`, the war room's `WarRoomViewState.sight`. The armies: `units` (codes: his own and the foes in sight), `foes`, `sees`, `ghosts`, `scouting`, `strengths`, `reckoned_men`, `men_drawn`, `reading_of`, `awaits_report`, `abandoned_camps`. The enemy's food: `enemy_roads`, `enemy_camps`. The land: `manors_in_full`, `manor_bars`, `manor_bar` |
+| The council and the story | `kernel.court` (`CourtAnswers`): `matters` (the concerns and proposals of a month's report), `still_holds`, `remark_of`, `worries`, `spokesman_for`, `proposes_orders`, `begins_to_remind`; `debate`, `debate_answers`; `empty_chairs`, `candidates_for`, `seat_offers`; `title_card_due`, `scene_words`, `war_preparation`, `is_crown_lost` |
+| An order before it is given | `kernel.orders` (`OrderAnswers`): `fill_refusals`, `drill`, `waste_terms`, `places_abreast`; the WAR ROOM's drafts, `draft_of`, `has_drafts` |
 | Which arm, which piece | `Units.arm_of(repo, unit)`, `Units.piece_of(repo, unit)` |
 | One thing on the map: a pick, a selection, a card's or an order's target, a letter's subject | `MapTarget`: a constructor for each kind, `same_as`; what the map knows of it now, `kernel.sight`: `placed`, `name_of`, `realm_of`, and `MapManors.province_at`; a letter's is `Missive.subject`. Two kinds lie nowhere on the map and only a letter is about them: a flow of the LEDGER and a faction |
 | Places and roads | `MapCoords.metres_to_pack`, `MapCoords.pack_to_metres`, `MapCoords.metres_per_pack_px`, `ArmyRoute.curve_px` |
@@ -369,10 +371,10 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 | Sieges of the crown's | `kernel.sieges` (`SiegeAnswers`), by the town's code: `is_ours`, `commander_of`, `town_on_card` |
 | What the realm learns | `kernel.learning` (`LearningAnswers`): an axis's `score`, `months_to`, `points_by_law`, what is `chosen`, how a thing stands (`stand_of`), `waiting` |
 | Supply | `kernel.supply` (`SupplyAnswers`), the map's `Map3DGameView.supply`. The lines: `town_of`, `rate_of`, `lines_in`, `route_of`, `cut_roads`. A town to be chosen: `towns_for`, `towns_for_march`, `may_keep`, `nearest_first`. What it would cost: `quote`, `quote_to`, `day_fee_milli`, `stock_days`. A road by itself: `SupplyLines.road_between_px`; the month's lines: `SupplyRoad.months` |
-| Letters | `MissiveLog.find`, `Calendar.date_of_day` |
+| Letters | `kernel.letters` (`LetterAnswers`): `letter` by its id, a column `on_board`, `first_unread`, `unseen`, `spy_reports`, `sighting_in` a realm; a letter's date, `Calendar.date_of_day` |
 | World ledger | A figure of the realm by its metric's name, `RealmFigures.now(repo, state, name)`: the army's quality is no key of `state.metrics` but the mean of the regiments' training (`ArmyTraining`) |
 | Laws | `kernel.laws` (`LawAnswers`): `decreed`, `decree_id`; `LawSystem.def`, `CampLaws.received`; what one would do at another value, `LawAhead.of` (it settles a copy: keep the answer until what it read changes); who minds a decree that was given, `LawJudgement.objection` |
-| War room | `WarDraft.of`, `WarDrafts.any`, `WarPlans.*`, `WarGround.side_at`, `WarGround.on_land`, `WarSheets.series`, `WarRoom.on_sheet`, `WarFront.*` |
+| War room | `WarPlans.*`, `WarGround.side_at`, `WarGround.on_land`, `WarSheets.series`, `WarRoom.on_sheet`, `WarFront.*` |
 | Costs | `OrderCost.gold_of`, `OrderCosts.opinion_seats_of` |
 
 ### 6.3 Change keys

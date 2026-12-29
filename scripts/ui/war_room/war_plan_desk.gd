@@ -117,14 +117,13 @@ func _on_drafts_planted(codes: Array) -> void:
 func _drafts_of(codes: Array) -> Dictionary[String, WarDraft]:
 	var out: Dictionary[String, WarDraft] = {}
 	for c: String in codes:
-		var draft := WarDraft.of(session.kernel.state, c)
-		out[c] = draft.clone() if draft != null else null
+		out[c] = session.kernel.orders.draft_of(c)
 	return out
 
 
 ## Whether the drafts are still as `left` says.
 func _drafts_stand(left: Dictionary[String, WarDraft]) -> bool:
-	return left.keys().all(func(c: String) -> bool: return WarDraft.same(WarDraft.of(session.kernel.state, c), left[c]))
+	return left.keys().all(func(c: String) -> bool: return WarDraft.same(session.kernel.orders.draft_of(c), left[c]))
 
 
 func _origin() -> Vector2:

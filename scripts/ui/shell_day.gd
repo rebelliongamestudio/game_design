@@ -116,7 +116,7 @@ func __hold_for_story() -> void:
 	var kernel := host.session.kernel
 	if __story_waits() and FactionCourse.opens_war(kernel.data, PendingEvent.id_of(kernel.state.pending_event)):
 		__war_opened = true
-	if (__story_waits() or FactionCourse.crown_is_lost(kernel.state)) == clock.is_holding(STORY):
+	if (__story_waits() or kernel.court.is_crown_lost()) == clock.is_holding(STORY):
 		return
 	if clock.is_holding(STORY):
 		clock.release(STORY)

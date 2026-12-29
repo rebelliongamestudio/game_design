@@ -262,7 +262,7 @@ static func day_step(repo: DataRepository, state: GameState, today := SupplyToda
 		var kind := Forage.land_kind(repo, state, province)
 		if kind == Forage.HOME:
 			Regiment.edit_of(state, c).provisions.forage = ""
-			var lost := Desertion.daily_loss(repo, state, c, today.brought_ration(state, c))
+			var lost := Desertion.daily_loss(repo, state, c, today.brought_ration(state, c), ArmyStores.use_today(repo, state, reg, today))
 			if lost > 0 and mark_once(repo, state, "desert_news:" + c):
 				out.append({"type": "deserting", "regiment": c, "lost": lost})
 			if lost > 0:
@@ -287,4 +287,5 @@ static func day_step(repo: DataRepository, state: GameState, today := SupplyToda
 	for p: String in provs:
 		out.append_array(take_day(repo, state, p, foragers[p]))
 	settle_provinces(repo, state)
+	today.men_moved()   # those who deserted
 	return out

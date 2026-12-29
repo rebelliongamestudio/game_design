@@ -70,6 +70,7 @@ var board: WarRoomBoard
 var supply_marks: WarSupplyMarks
 
 var _state_fn: Callable
+var __letters: LetterAnswers  ## the kernel's answers about the letters, of the state bound here
 var _paused_fn: Callable
 var _drawn_fn: Callable   # -> {code: pack px} where the 3D map draws each regiment (bind)
 var _rig := WarCamera.new()
@@ -141,6 +142,7 @@ func bind(repo: DataRepository, state_fn: Callable, paused_fn: Callable, drawn_f
 	st.repo = repo
 	st.sight = SightAnswers.new(repo, state)
 	_state_fn = state_fn
+	__letters = LetterAnswers.new(repo, state)
 	_paused_fn = paused_fn
 	_drawn_fn = drawn_fn
 	_pieces.setup(repo, self)
@@ -595,7 +597,7 @@ func _paint_intel(mat: ShaderMaterial) -> void:
 	_intel_busy = true
 	var laid := _union
 	var sheet := sheet_key()
-	var tex := await _inks.intel_for(st.repo, state(), laid, _ink_viewport, _ink, lettering(),
+	var tex := await _inks.intel_for(st.repo, state(), __letters, laid, _ink_viewport, _ink, lettering(),
 		func() -> bool: return is_inside_tree() and sheet == sheet_key())
 	if tex != null and sheet == sheet_key():
 		mat.set_shader_parameter("intel_tex", tex)

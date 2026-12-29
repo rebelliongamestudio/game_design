@@ -66,9 +66,9 @@ func _ready() -> void:
 	%Close.pressed.connect(func() -> void: visible = false)
 	%ShowOnMap.pressed.connect(_show_on_map)
 	%OpenResult.pressed.connect(func() -> void:
-		result_requested.emit(MissiveLog.find(session.kernel.state, _selected).battle.battle_id))
+		result_requested.emit(session.kernel.letters.letter(_selected).battle.battle_id))
 	%OpenSiege.pressed.connect(func() -> void:
-		siege_requested.emit(MissiveLog.find(session.kernel.state, _selected).subject.code))
+		siege_requested.emit(session.kernel.letters.letter(_selected).subject.code))
 	# The desk's painting follows its OWN width at
 	# ui_missive_desk_painting_aspect, recomputed live as the column changes.
 	%DeskPainting.resized.connect(_fit_desk_painting)
@@ -85,7 +85,7 @@ func _ready() -> void:
 	session.on(&"revision", func() -> void:
 		if not visible or session.kernel.state == null:
 			return
-		var m := MissiveLog.find(session.kernel.state, _selected)
+		var m := session.kernel.letters.letter(_selected)
 		if m != null and m.bond != null:
 			_fill_desk())
 
@@ -164,24 +164,16 @@ func set_top_inset(top_bar_bottom: float) -> void:
 
 
 func refresh() -> void:
-	if MissiveLog.find(session.kernel.state, _selected) == null:
+	if session.kernel.letters.letter(_selected) == null:
 		_selected = -1
 	for col: String in _columns:
 		var box: VBoxContainer = _columns[col]
 		for c in box.get_children():
 			box.remove_child(c)  # gone now, not at the frame's end
 			c.queue_free()
-		for m in __board_order(MissiveLog.column(session.kernel.state, col)):
+		for m in session.kernel.letters.on_board(col):
 			box.add_child(_note(m))
 	_fill_desk()
-
-
-## A column's notes as they hang: the page of a bond that stands first, so that newer
-## letters never sink it; the rest as they came, newest first.
-func __board_order(letters: Array[Missive]) -> Array[Missive]:
-	var hung := letters.filter(func(m: Missive) -> bool: return m.bond != null)
-	hung.append_array(letters.filter(func(m: Missive) -> bool: return m.bond == null))
-	return hung
 
 
 ## A language change words this again: Godot tells every node in the tree
@@ -197,13 +189,13 @@ func reword() -> void:
 
 
 func notes_in(col: String) -> int:
-	return MissiveLog.column(session.kernel.state, col).size()
+	return session.kernel.letters.on_board(col).size()
 
 
-## Shows the board, on the desk the first letter that has not been read (MissiveLog.first_unread), or,
+## Shows the board, on the desk the first letter that has not been read (LetterAnswers.first_unread), or,
 ## all of them read, the one that lay there last.
 func open() -> void:
-	var first := MissiveLog.first_unread(session.kernel.state)
+	var first := session.kernel.letters.first_unread()
 	if first != null:
 		__take(first.id)
 	visible = true
@@ -294,7 +286,7 @@ static func __chip(art: Texture2D, px: float, at: Vector2, off: Vector2) -> Text
 func _fill_desk() -> void:
 	__clear_page()
 	%LetterHint.visible = false
-	var m := MissiveLog.find(session.kernel.state, _selected)
+	var m := session.kernel.letters.letter(_selected)
 	%ShowOnMap.visible = m != null
 	%OpenResult.visible = m != null and m.battle != null and m.battle.details != null
 	%OpenSiege.visible = m != null and m.kind == SiegeLetters.KIND \
@@ -423,7 +415,7 @@ func _give_order(request: ActionRequest) -> void:
 
 
 func _show_on_map() -> void:
-	var m := MissiveLog.find(session.kernel.state, _selected)
+	var m := session.kernel.letters.letter(_selected)
 	if m == null:
 		return
 	visible = false

@@ -8,7 +8,7 @@ extends Button
 
 ## This view's session, found as the view enters the tree (Session.of).
 var session: Session
-## The offer: a suggestion of the month's report as it can be proposed today (SuggestionGenerator.today).
+## The offer: a suggestion of the month's report as it can be proposed today (CourtAnswers.matters).
 var offer: Dictionary
 ## What each purse pays, a message each (CourtWords.paid), and the kernel's revision it was asked at.
 var __price: Array = []
