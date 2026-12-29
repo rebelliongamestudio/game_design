@@ -54,5 +54,14 @@
     "seed": 954159538,
     "source": "F-07_valmoor_flags_all_realms_qwen2512desk4_s954159538.png",
     "installed_file": "valmoor.png"
+  },
+  {
+    "country": "The lords in revolt",
+    "motif": "The crown's lion, white and crowned, turned about",
+    "model": "qwen2512desk4",
+    "seed": 971001,
+    "source": "R-02_the-turned-lion_flags_all_realms_qwen2512desk4_s971001.png",
+    "after": "cut to its hem, turned to face the fly, the field dyed plum",
+    "installed_file": "rebels.png"
   }
 ]

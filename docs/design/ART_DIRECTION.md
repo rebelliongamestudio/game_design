@@ -86,6 +86,7 @@ How a picture is made is in `assets/imagegen/README.md`. How a model is made and
 - **A far figure wears a faint rim of sky light.** It parts him from ground as dark as himself, grows with distance and is gone up close. It is pale and cool, never the selection's amber, and never strong enough to whiten a horse.
 - **A regiment is always its men, except in its camp.** Each figure stands for a hundred men, and the commander is one figure more. A unit has the same figures, of the same size, in a battle and outside it, so its strength is seen at a glance. Quartered or on the march they stand and walk loosely, without ranks. A battle draws them up in its block, and they fall out of it when they leave the field: a beaten unit as soon as it has given up its place and nobody strikes it. The commander and a courier are as tall as the men.
 - **Kinds of the same family part at a glance**, even with the clock paused.
+- **The rebels fly the crown's own lion, turned about.** White and crowned on plum, facing away from the king's gold one on green: the same blood, claiming the same crown. The colour tells the two apart from afar, so the plum stays clear of every realm's red and purple.
 - **A champion is marked by his helm, not by a banner.** A man who rides out alone for his side wears a crest, a rigid torse and plume of about 1450 that stands on the helm and does not drift like a veil, in his realm's colour through the same dye as his surcoat and horse cloth; every other horseman's crest is hidden.
 
 ### Motion
