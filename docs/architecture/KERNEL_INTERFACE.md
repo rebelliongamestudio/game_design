@@ -355,6 +355,8 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 | Need | Call |
 |---|---|
 | The units | `kernel.units` (`UnitAnswers`), by a unit's code: `row`, `of_realm`, `label_of`, `realm_of`, `is_foe`, `commander_of`, `position_of`, `order_of`, `facing_of`, `destination_of`, `road_of`, `day_march_m`, `fit` and the rest of its methods. The 3D map asks its own, `Map3DGameView.units`, which answers for the state the map was fed |
+| The people at court | `kernel.people` (`PeopleAnswers`): `present`, `reachable`, `listeners`, `speaker_for`, `addressed_absent`; by a person's id `ties_of`, `memory_of`, `knowledge_of`, `removal_of`; `inquiry_told` |
+| Couriers and decrees | `kernel.couriers` (`CourierAnswers`): `days_to_unit`, `days_to`, `spy_days_to`, `fee_of`, `riding_march`, `setting_out`, `ride_ahead`; by a law's code `decree_reach`, `decree_quote`, `decree_untold`. The 3D map asks its own, `Map3DGameView.rides` |
 | Which arm, which piece | `Units.arm_of(repo, unit)`, `Units.piece_of(repo, unit)` |
 | One thing on the map: a pick, a selection, a card's or an order's target, a letter's subject | `MapTarget`: a constructor for each kind, `same_as`; what the map knows of it now, `MapTargets`: `on_map`, `label`, `realm_in`, and `MapManors.province_at`; a letter's is `Missive.subject`. Two kinds lie nowhere on the map and only a letter is about them: a flow of the LEDGER and a faction |
 | Places and roads | `MapCoords.metres_to_pack`, `MapCoords.pack_to_metres`, `MapCoords.metres_per_pack_px`, `ArmyRoute.curve_px` |

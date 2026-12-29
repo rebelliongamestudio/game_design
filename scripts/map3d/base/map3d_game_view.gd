@@ -11,6 +11,8 @@ var repo: DataRepository
 var units: UnitAnswers
 ## ... and about its land.
 var land: LandAnswers
+## And about the couriers.
+var rides: CourierAnswers
 ## DEV MODE (the pause menu's switch): every realm's
 ## regiments on the map, not only the player's.
 var dev := false
@@ -41,6 +43,7 @@ func _init(p_repo: DataRepository) -> void:
 	repo = p_repo
 	units = UnitAnswers.new(repo, state, revision)
 	land = LandAnswers.new(repo, state)
+	rides = CourierAnswers.new(repo, state)
 
 
 ## The kernel's revision, -1 when none is fed.

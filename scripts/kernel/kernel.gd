@@ -37,6 +37,10 @@ var realm: RealmAnswers
 var laws: LawAnswers
 var learning: LearningAnswers
 var sieges: SiegeAnswers
+## What the views ask about the people at court, who is where and who hears.
+var people: PeopleAnswers
+## What the views ask about the couriers and the decrees they carry.
+var couriers: CourierAnswers
 ## The month's report, from the last month that closed.
 var current_report: TickReport
 ## Makes a new campaign from (data, seed): CampaignFactory.new_campaign unless
@@ -97,6 +101,8 @@ func _init(repo: DataRepository) -> void:
 	laws = LawAnswers.new(data, __state_now)
 	learning = LearningAnswers.new(data, __state_now)
 	sieges = SiegeAnswers.new(data, __state_now)
+	people = PeopleAnswers.new(data, __state_now)
+	couriers = CourierAnswers.new(data, __state_now)
 	__commands = {
 		&"start_campaign": __start_campaign, &"load_campaign": __load_campaign,
 		&"save_campaign": __save_campaign, &"restart": __restart,

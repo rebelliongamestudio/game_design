@@ -138,7 +138,7 @@ static func spy_row(session: Session, town: String) -> Dictionary:
 	var data := session.kernel.data
 	var state := session.kernel.state
 	return {"label": Words.say(data, state, "ui.map.army.send_spy"),
-		"hint": Words.say(data, state, "ui.map.spy.send", {"n": CourierSystem.spy_eta_days(data, state, data.burgs[town].at),
+		"hint": Words.say(data, state, "ui.map.spy.send", {"n": session.kernel.couriers.spy_days_to(data.burgs[town].at),
 			"gold": spy_gold(data)}),
 		"why": Words.text(data, state, session.kernel.engine.actions.validate(spy_req(data, town), state))}
 
@@ -170,7 +170,7 @@ static func siege_row(session: Session, codes: Array, town: String, drafting: bo
 	if not drafting and row["why"] == "":
 		var fee := 0
 		for code: String in codes:
-			fee += ActionValidators.fee_for(data, state, code)
+			fee += session.kernel.couriers.fee_of(code)
 		for req in siege_reqs(session, codes, town, carry, supply):
 			fee += int(OrderCost.gold_of(data, req.action_code))
 			why = session.kernel.engine.actions.validate(req, state)
@@ -274,7 +274,7 @@ static func march_sends(session: Session, codes: Array, to: Vector2, places: Dic
 static func gold_of_sends(session: Session, sends: Array) -> int:
 	var gold := 0
 	for reqs: Array in sends:
-		gold += ActionValidators.fee_for(session.kernel.data, session.kernel.state, String((reqs[0] as ActionRequest).params["regiment"]))
+		gold += session.kernel.couriers.fee_of(String((reqs[0] as ActionRequest).params["regiment"]))
 		for req: ActionRequest in reqs:
 			gold += int(OrderCost.gold_of(session.kernel.data, req.action_code))
 	return gold

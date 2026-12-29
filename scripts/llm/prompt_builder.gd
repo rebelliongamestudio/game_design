@@ -9,7 +9,7 @@ const PLAIN_WORDS := "Use plain, modern, everyday words that a player understand
 ## graph (design: role_player.md §LLM context contract). The model roleplays
 ## from this; it never decides state — it only picks among kernel-legal
 ## options and writes dialogue.
-static func persona_context(id: String, state: GameState, data: DataRepository) -> String:
+static func persona_context(id: String, state: GameState, data: DataRepository, people: PeopleAnswers) -> String:
 	if not state.characters.has(id):
 		return ""
 	var c: Character = state.characters[id]
@@ -34,17 +34,17 @@ static func persona_context(id: String, state: GameState, data: DataRepository) 
 	lines += "\nTraits: " + ", ".join(trait_labels) + "."
 	lines += "\nOpinion of the ruler: %d." % c.opinion
 	# The dossier's own lines, in the player's language as what was said is.
-	var rels := Words.each(data, state, RelationshipGraph.ties_for(state, id))
+	var rels := Words.each(data, state, people.ties_of(id))
 	if not rels.is_empty():
 		lines += "\nRelationships:\n" + "\n".join(rels)
 	# What the ruler has actually said to them, so they can refer back to it
 	# rather than meeting the player fresh every time (AgentMemory).
-	var memory := AgentMemory.describe_for(state, id)
+	var memory := people.memory_of(id)
 	if memory != "":
 		lines += "\nWhat you remember being said:\n" + memory
 	# What they know and believe (KnowledgeBase) — only THEIR facts, at THEIR
 	# credibility. The kernel's hidden truth flags never enter any prompt.
-	var knowledge := KnowledgeBase.describe_for(data, state, id)
+	var knowledge := people.knowledge_of(id)
 	if knowledge != "":
 		lines += "\nWhat you know and believe:\n" + knowledge
 	return lines
@@ -107,8 +107,8 @@ static func realm_facts(state: GameState, data: DataRepository) -> String:
 ## ledger clamp everything the model proposes, and the model may only move
 ## the fields RealmAnswers.world_fields offers.
 static func order_prompts(player_text: String, speaker_id: String, state: GameState,
-		data: DataRepository, laws: LawAnswers, land: LandAnswers, realm: RealmAnswers) -> Dictionary:
-	var persona := persona_context(speaker_id, state, data) if speaker_id != "" else \
+		data: DataRepository, laws: LawAnswers, land: LandAnswers, realm: RealmAnswers, people: PeopleAnswers) -> Dictionary:
+	var persona := persona_context(speaker_id, state, data, people) if speaker_id != "" else \
 		"the court herald — a neutral clerk who records the ruler's orders and answers plainly."
 	var catalog := action_catalog(state, data, laws, land)
 	var ids := ", ".join(state.characters.keys())
@@ -157,7 +157,7 @@ Current tick: %d.""" % [persona, realm_facts(state, data), catalog,
 
 ## A council debate's one call: both ministers' speeches, and nothing else. Who argues, over
 ## what and what came of it are the kernel's; the model gives them the words.
-static func debate_prompts(debate: CouncilDebate, state: GameState, data: DataRepository) -> Dictionary:
+static func debate_prompts(debate: CouncilDebate, state: GameState, data: DataRepository, people: PeopleAnswers) -> Dictionary:
 	var system := """You write one short exchange at a medieval royal council, before the ruler. Two ministers have fallen out over a decision the ruler has already taken: "%s". What divides them is %s.
 FIRST, who approves of the decision: %s
 SECOND, who does not, and answers the first: %s
@@ -169,7 +169,7 @@ Output ONLY a JSON object, no prose outside it, shaped exactly:
 - The second answers what the first has just said.
 - They argue. Nobody decides anything, promises anything, or tells of anything that has happened beyond the decision and the facts above.
 Write both in %s. %s""" % [Words.text(data, state, debate.label), Words.word("ideology.quarrel", debate.axis),
-		persona_context(debate.favours, state, data), persona_context(debate.opposes, state, data),
+		persona_context(debate.favours, state, data, people), persona_context(debate.opposes, state, data, people),
 		realm_facts(state, data), language(), PLAIN_WORDS]
 	return {"system": system, "user": "Let them speak."}
 

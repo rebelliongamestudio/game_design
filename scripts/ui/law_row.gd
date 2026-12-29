@@ -126,7 +126,7 @@ func refresh(places := "") -> void:
 	var dkey := "%d|%d|%d|%d|%s" % [state.tick, state.day, state.couriers.size(), id, places]
 	if dkey != _delivery_key:
 		_delivery_key = dkey
-		_delivery = LawDecrees.delivery(repo, state, _law)
+		_delivery = session.kernel.couriers.decree_reach(_law)
 	%Delivery.text = _delivery_words(_delivery)
 	# Places only while something is outstanding: a courier riding, a place
 	# lost or not sent
