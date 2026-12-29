@@ -101,7 +101,7 @@ func test_an_area_task_that_is_carried_out_is_accepted() -> void:
 
 func __catalog() -> String:
 	var state := SuiteData.campaign(data, 42)
-	return PromptBuilder.action_catalog(state, data, LawAnswers.new(data, func() -> GameState: return state), LandAnswers.new(data, func() -> GameState: return state))
+	return PromptBuilder.action_catalog(state, data, LawAnswers.new(data, func() -> GameState: return state), LandAnswers.new(data, func() -> GameState: return state), SuiteData.court(data, state))
 
 func test_the_model_is_told_the_kinds_of_area_task_that_are_built() -> void:
 	assert_string_contains(__catalog(),

@@ -204,12 +204,11 @@ func light(units: Map3DLayerUnits) -> void:
 ## A plain click on a member of an army selects the whole army, the clicked
 ## one first; else the unit alone.
 func group_with(code: String) -> Array:
-	var state := game.state()
 	var id := game.units.group_of(code)
 	if id == "":
 		return [code]
 	var codes: Array = [code]
-	for c in ArmyGroup.find(state, id).members:
+	for c in game.units.members_of(id):
 		if c != code and game.units.may_join_a_group(c):   # one fallen today is gone already
 			codes.append(c)
 	return codes

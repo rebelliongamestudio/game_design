@@ -52,7 +52,7 @@ func open(decision: DecisionView) -> void:
 		var line := "%s — %s" % [String(brief.get("title", Words.say(repo, state, "ui.battle.troops"))), strength]
 		var ours := state.regiments.has(code)
 		(own if ours else enemy).append(line)
-		var realm := Words.realm_name(repo, ArmySystem.realm_of(repo, code, state))
+		var realm := Words.realm_name(repo, session.kernel.units.realm_of(code))
 		var realms := own_realms if ours else enemy_realms
 		if not realm in realms:
 			realms.append(realm)

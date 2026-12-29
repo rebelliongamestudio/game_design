@@ -56,7 +56,7 @@ func _met_in() -> Array[String]:
 	for list: String in lists:
 		if _rebels in lists[list]:
 			out.append(list)
-	var told := PromptBuilder.realm_facts(state, repo) + WorldLedger.prompt_catalog(repo, state)
+	var told := PromptBuilder.realm_facts(state, RealmAnswers.new(repo, func() -> GameState: return state)) + WorldLedger.prompt_catalog(repo, state)
 	if told.contains(_rebels) or told.contains(repo.realm_label(_rebels)):
 		out.append("the model")
 	return out
@@ -67,7 +67,7 @@ func __sheet_realms() -> Array:
 	var repo := session.kernel.data
 	var state := session.kernel.state
 	var whole := WarSheets.union(repo, range(WarSheets.series(repo).size()))
-	for border: Dictionary in WarSheetInk.strokes(repo, state, whole, 512)["borders"]:
+	for border: Dictionary in WarSheetInk.strokes(repo, session.kernel.land, whole, 512)["borders"]:
 		out.append(border["kingdom"])
 	return out
 

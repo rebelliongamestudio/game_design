@@ -42,11 +42,8 @@ func open() -> void:
 	_add(%Origin, "", "rural_population")
 	_add(%Origin, "", "urban_population")
 	var realm := session.kernel.data.resolve_realm("player_realm")
-	var towns: Array = session.kernel.data.burgs.keys()
-	towns.sort()
-	for code: String in towns:
-		if ArmySeats.holds(session.kernel.data, session.kernel.state, realm, code):
-			_add(%Town, session.kernel.data.burgs[code].label, code)
+	for town in session.kernel.muster.towns():
+		_add(%Town, session.kernel.data.burgs[town].label, town)
 	_add(%Target, "", "")
 	for row: Unit in session.kernel.units.of_realm(realm):
 		if row.company == "":
@@ -109,7 +106,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _next_id() -> String:
 	var id := ""
-	while id == "" or RecruitmentProject.find(session.kernel.state, id) != null or session.kernel.state.army_roster.has("recruited:" + id):
+	while id == "" or not session.kernel.muster.is_free(id):
 		id = "ui:%d:%d:%d" % [session.kernel.state.absolute_day(), session.kernel.state.recruitment_projects.size(), _serial]
 		_serial += 1
 	return id
@@ -121,14 +118,13 @@ func _selection_changed(_index: int) -> void:
 	var code := _chosen(%Target)
 	%Arm.disabled = code != ""
 	if code != "":
-		var arm := Units.arm_of(session.kernel.data, session.kernel.state.army_roster[code])
+		var arm := Units.arm_of(session.kernel.data, session.kernel.units.row(code))
 		for i: int in %Arm.item_count:
 			if String(%Arm.get_item_metadata(i)) == arm:
 				%Arm.select(i)
 	var previous := _chosen(%Commander)
 	%Commander.clear()
-	var ids: Array = RecruitmentSystem.available_commanders(session.kernel.data, session.kernel.state, _chosen(%Arm), code)
-	for id: String in ids:
+	for id in session.kernel.muster.commanders(_chosen(%Arm), code):
 		var person: Character = session.kernel.state.characters[id]
 		_add(%Commander, "%s · %s" % [Words.person_name(session.kernel.data, session.kernel.state, id), person.family_name], id)
 		if id == previous:
@@ -169,7 +165,7 @@ func refresh_quote() -> void:
 	var repo := session.kernel.data
 	var state := session.kernel.state
 	var form := request()
-	_quote = RecruitmentSystem.quote(repo, state, form)
+	_quote = session.kernel.muster.quote(form)
 	var refused := not Msg.is_ok(_quote.error)
 	%Share.text = Words.say(repo, state, "ui.recruit.share", {"share": str(%Nobles.value / 10.0)})
 	%Confirm.disabled = refused
@@ -208,7 +204,7 @@ func refresh_quote() -> void:
 ## The companies as the crown could hire them now.
 func __show_companies() -> void:
 	var offers := Companies.offers(session.kernel.data)
-	ActionSystem.check_offers(offers, session.kernel.data, session.kernel.state)
+	session.kernel.orders.fill_refusals(offers)
 	for i in offers.size():
 		if i >= %Companies.get_child_count():
 			var made := COMPANY.instantiate() as CompanyOffer

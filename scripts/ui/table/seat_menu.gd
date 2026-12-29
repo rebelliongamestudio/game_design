@@ -1,6 +1,6 @@
 class_name SeatMenu
 extends PopupMenu
-## Who can be asked to an empty chair of the council (CouncilSeats.offers): a row for each, with
+## Who can be asked to an empty chair of the council (CourtAnswers.seat_offers): a row for each, with
 ## the gold it takes. One who will not come, or whom the crown cannot pay, stands greyed with the
 ## reason. A click asks them. Lives in council_seal.tscn as %SeatMenu.
 
@@ -22,8 +22,7 @@ func _ready() -> void:
 func open_for(seat: String, at: Vector2) -> void:
 	var data := session.kernel.data
 	var state := session.kernel.state
-	__offers = CouncilSeats.offers(data, state, seat)
-	ActionSystem.check_offers(__offers, data, state)
+	__offers = session.kernel.court.seat_offers(seat)
 	clear()
 	for i in __offers.size():
 		var offer := __offers[i]

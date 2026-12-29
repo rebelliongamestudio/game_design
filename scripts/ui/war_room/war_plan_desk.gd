@@ -117,14 +117,13 @@ func _on_drafts_planted(codes: Array) -> void:
 func _drafts_of(codes: Array) -> Dictionary[String, WarDraft]:
 	var out: Dictionary[String, WarDraft] = {}
 	for c: String in codes:
-		var draft := WarDraft.of(session.kernel.state, c)
-		out[c] = draft.clone() if draft != null else null
+		out[c] = session.kernel.orders.draft_of(c)
 	return out
 
 
 ## Whether the drafts are still as `left` says.
 func _drafts_stand(left: Dictionary[String, WarDraft]) -> bool:
-	return left.keys().all(func(c: String) -> bool: return WarDraft.same(WarDraft.of(session.kernel.state, c), left[c]))
+	return left.keys().all(func(c: String) -> bool: return WarDraft.same(session.kernel.orders.draft_of(c), left[c]))
 
 
 func _origin() -> Vector2:
@@ -274,11 +273,11 @@ func _on_placed(arm: String, heads: int, side: String) -> void:
 		return
 	var facing := 0
 	var nearest := INF
-	for q: Dictionary in WarRoom.on_sheet(session.kernel.data, session.kernel.state, _view.laid_sheet(), _view.drawn()):
-		var d := (q["at"] as Vector2).distance_to(_form_at)
+	for q in session.kernel.war_room.pieces_on(_view.laid_sheet(), _view.drawn()):
+		var d := q.at.distance_to(_form_at)
 		if d < nearest:
 			nearest = d
-			facing = WarPlanPieces.facing_of((q["at"] as Vector2) - _form_at)   # it faces the nearest of ours
+			facing = WarPlanPieces.facing_of(q.at - _form_at)   # it faces the nearest of ours
 	_write(&"place_plan_piece", [arm, heads, side, _form_at, facing])
 
 
@@ -326,7 +325,8 @@ func _on_front_planted(codes: Array, out: WarDrafts.Outcome) -> void:
 ## A front's facing: toward the nearest of the other side's marks and pieces
 ## (ours are where the room stands them).
 func _facing(colour: String, pts: PackedVector2Array, except_id := "") -> int:
-	var ours: Array = WarRoom.pieces(session.kernel.data, session.kernel.state, _view.drawn()).map(func(q: Dictionary) -> Vector2: return q["at"])
+	var ours: Array = session.kernel.war_room.pieces(_view.drawn()).map(
+		func(q: WarRoomAnswers.Piece) -> Vector2: return q.at)
 	return WarPlans.facing_flip(pts, session.kernel.state.war_plans.opposing_points(session.kernel.data, colour, ours, except_id))
 
 

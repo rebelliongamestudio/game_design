@@ -98,9 +98,9 @@ func test_counters_on_one_point_spread_and_the_selected_stays_home() -> void:
 	var state := SuiteData.campaign(repo, 42)
 	var points: Array[ArmyCounters.Point] = []
 	for r: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), state):
-		points.append(ArmyCounters.Point.at(r, Vector2(400.0, 300.0)))
+		points.append(ArmyCounters.Point.at(UnitSign.of(repo, r), Vector2(400.0, 300.0), "1000"))
 	assert_gt(points.size(), 2, "premise: the crown has several units")
-	var picked := String(points[-1].reg["regiment_code"])
+	var picked := String(points[-1].sign.code)
 	var marks := ArmyCounters.layout(repo, points, 20.0, [], [picked])
 	assert_eq(marks.size(), points.size(), "no counter is hidden or merged")
 	for i in marks.size():
@@ -119,7 +119,8 @@ func test_a_counter_with_no_room_is_never_hidden() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 42)
 	var regs := Units.regiments_of(repo, repo.resolve_realm("player_realm"), state)
-	var points: Array[ArmyCounters.Point] = [ArmyCounters.Point.at(regs[0], Vector2(400.0, 300.0)), ArmyCounters.Point.at(regs[1], Vector2(400.0, 300.0))]
+	var points: Array[ArmyCounters.Point] = [ArmyCounters.Point.at(UnitSign.of(repo, regs[0]), Vector2(400.0, 300.0), "1000"),
+		ArmyCounters.Point.at(UnitSign.of(repo, regs[1]), Vector2(400.0, 300.0), "1000")]
 	var wall := [Rect2(-1000, -1000, 3000, 3000)]
 	assert_eq(ArmyCounters.layout(repo, points, 20.0, wall).size(), 2)
 
@@ -249,7 +250,7 @@ func test_counters_keep_the_gap_between_them() -> void:
 	var points: Array[ArmyCounters.Point] = []
 	var i := 0
 	for r: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), state):
-		points.append(ArmyCounters.Point.at(r, Vector2(400.0 + float(i % 3) * 7.0, 300.0 + float(i % 2) * 5.0)))
+		points.append(ArmyCounters.Point.at(UnitSign.of(repo, r), Vector2(400.0 + float(i % 3) * 7.0, 300.0 + float(i % 2) * 5.0), "1000"))
 		i += 1
 	var marks := ArmyCounters.layout(repo, points, 20.0, [])
 	assert_eq(marks.size(), points.size())

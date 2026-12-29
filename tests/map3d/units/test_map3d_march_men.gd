@@ -28,7 +28,7 @@ func _regiments(arms: Array) -> Dictionary:
 	var repo := session.kernel.data
 	var out := {}
 	for reg: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), session.kernel.state):
-		var figure := Map3DFormation.figure_of(repo, reg)
+		var figure := Map3DFormation.figure_of(UnitSign.of(repo, reg))
 		if figure in arms and not out.has(figure) and not reg.is_naval and ArmySystem.headcount(repo, reg) > 0:
 			out[figure] = reg.regiment_code
 	return out

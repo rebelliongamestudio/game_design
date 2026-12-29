@@ -54,6 +54,11 @@ func knowledge_of(id: String) -> String:
 	return KnowledgeBase.describe_for(_repo, _state(), id)
 
 
+## Whether `id` is dead, of age, of illness or on the field.
+func is_dead(id: String) -> bool:
+	return MilitaryIndex.is_dead(_state(), id)
+
+
 func removal_of(id: String) -> Removal:
 	var state := _state()
 	var out := Removal.new()

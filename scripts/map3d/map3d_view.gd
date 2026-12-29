@@ -63,8 +63,6 @@ var _mode := Map3DDisplayMode.new()
 var daylight: Map3DDaylight
 ## The graphics tier worn (Map3DQualityView): the parts whose look follows it get it at bind.
 var _qual: Map3DQualityView
-## DEV MODE: every realm's regiments, set from the pause menu (the context's once loaded).
-var _dev := false
 var _battle_snapshot := BattleMapView.new()
 var _snapshot := Map3DSnapshot.new()
 var _meta: Dictionary = {}
@@ -232,7 +230,6 @@ func _load_world() -> bool:
 	_qual.row = Map3DQuality.merged(_tier, _overrides)  # the layers read the steps
 	_world_slot.add_child(_built)
 	_rig.bind(_ctx, _ctx.cam)
-	_ctx.game.dev = _dev
 	_input.bind(self, aim, _rig, _repo, _selection, _picker, _hud, _units, _ctx.game)
 	_markers.bind(_ctx, _ctx.cam)
 	_houses.bind(_ctx, _ctx.cam, _ctx.game, _qual)
@@ -429,11 +426,9 @@ func unit_pack_positions() -> Dictionary:
 	if _loaded: _units.step(0.0)
 	return Map3DGeometry.world_to_pack_all(_meta, _units.drawn_positions() if _loaded else {})
 
-## DEV MODE (the pause menu's switch): every realm's regiments.
-func set_dev_mode(on: bool) -> void:
-	_dev = on
+## DEV MODE was switched (DevMode.on, the pause menu's): every realm's regiments, or those the crown sees.
+func dev_mode_switched() -> void:
 	if _loaded:
-		_ctx.game.dev = on
 		_units.refresh()
 		_hud.refresh()
 

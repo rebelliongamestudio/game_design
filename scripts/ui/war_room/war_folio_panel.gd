@@ -495,7 +495,7 @@ func _fill_left() -> void:
 ## count (the formation) and the arms with their heads (the row).
 func _left_state() -> Array:
 	return [session.kernel.units.order_of(_code),
-		WarFolio.figures(session.kernel.data, session.kernel.state, _code), WarFolio.arms_of(session.kernel.data, session.kernel.state, _code)]
+		session.kernel.war_room.figures_of(_code), WarFolio.arms_of(session.kernel.data, session.kernel.state, _code)]
 
 
 ## The clock runs under the folio: a new order replays the current drill, a new
@@ -538,7 +538,7 @@ func _fill_arms() -> void:
 
 func _fill_formation() -> void:
 	var form: Control = %Formation
-	form.set_meta("figures", WarFolio.figures(session.kernel.data, session.kernel.state, _code))
+	form.set_meta("figures", session.kernel.war_room.figures_of(_code))
 	form.queue_redraw()
 
 

@@ -47,6 +47,16 @@ var sight: SightAnswers
 var supply: SupplyAnswers
 ## What the views ask about the battles.
 var battles: BattleAnswers
+## What the views ask about the letters.
+var letters: LetterAnswers
+## What the views ask about the council and the story before the crown.
+var court: CourtAnswers
+## What the views ask about orders before they are given, the WAR ROOM's drafts among them.
+var orders: OrderAnswers
+## What the views ask about raising units.
+var muster: MusterAnswers
+## What the WAR ROOM's table asks: its pieces, pennants and hints.
+var war_room: WarRoomAnswers
 ## The month's report, from the last month that closed.
 var current_report: TickReport
 ## Makes a new campaign from (data, seed): CampaignFactory.new_campaign unless
@@ -101,7 +111,8 @@ var __sealed_at := 0
 
 func _init(repo: DataRepository) -> void:
 	data = repo
-	units = UnitAnswers.new(data, __state_now, __revision_now)
+	sight = SightAnswers.new(data, __state_now, __revision_now)
+	units = UnitAnswers.new(data, __state_now, __revision_now, sight)
 	land = LandAnswers.new(data, __state_now)
 	realm = RealmAnswers.new(data, __state_now)
 	laws = LawAnswers.new(data, __state_now)
@@ -109,9 +120,13 @@ func _init(repo: DataRepository) -> void:
 	sieges = SiegeAnswers.new(data, __state_now)
 	people = PeopleAnswers.new(data, __state_now)
 	couriers = CourierAnswers.new(data, __state_now)
-	sight = SightAnswers.new(data, __state_now, __revision_now)
 	supply = SupplyAnswers.new(data, __state_now, __revision_now)
 	battles = BattleAnswers.new(data, __state_now, __revision_now)
+	letters = LetterAnswers.new(data, __state_now)
+	court = CourtAnswers.new(data, __state_now)
+	orders = OrderAnswers.new(data, __state_now)
+	muster = MusterAnswers.new(data, __state_now)
+	war_room = WarRoomAnswers.new(data, __state_now)
 	__commands = {
 		&"start_campaign": __start_campaign, &"load_campaign": __load_campaign,
 		&"save_campaign": __save_campaign, &"restart": __restart,

@@ -109,9 +109,9 @@ func refresh() -> void:
 	var temper: Array[BarChart.Row] = []
 	for key in TEMPER:
 		var label := Words.icon_label(data, key, key)
-		var value := RealmFigures.now(data, state, key)
+		var value := session.kernel.realm.figure(key)
 		var color := UiPalette.ink("soft")
-		if key == "unrest" and ConcernScanner.worries(state, data, key, value):
+		if key == "unrest" and session.kernel.court.worries(key):
 			color = UiPalette.ink("bad")
 		# The dimension's art stands for the label on the card; the label is
 		# the tooltip.
@@ -156,7 +156,7 @@ func _people_of_crown() -> Dictionary:
 
 ## The same live personnel counts as the full host panel, in unit_types order.
 func _host_of() -> Dictionary:
-	return session.kernel.units.people_by_arm(session.kernel.data.resolve_realm("player_realm"))
+	return session.kernel.units.people_by_arm()
 
 ## 1234567 -> "1.2M", 45678 -> "46k", 512 -> "512".
 static func compact(v: float) -> String:

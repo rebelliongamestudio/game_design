@@ -12,7 +12,7 @@ class CountedSight extends Map3DGameView:
 	func ghosts() -> Array[Sight.Ghost]:
 		ghost_calls += 1
 		return super.ghosts()
-	func regiments() -> Array[Unit]:
+	func regiments() -> Array[UnitSign]:
 		calls += 1
 		return super.regiments()
 
@@ -31,6 +31,10 @@ class CountedLegend extends Map3DMilitaryLegend:
 	func apply_mode(on: bool, military: bool) -> void:
 		mode_calls += 1
 		super.apply_mode(on, military)
+
+
+func after_each() -> void:
+	DevMode.on = false
 
 
 func _view() -> Map3DView:
@@ -155,7 +159,7 @@ func _symbols() -> Map3DUnitSymbols:
 func _point(code: String, pos: Vector2, realm := "", more: Dictionary = {}) -> Map3DSymbolPoint:
 	var repo := SuiteData.repo()
 	realm = realm if realm != "" else repo.resolve_realm("player_realm")
-	return _symbols().point_of(repo, Unit.from_row({"regiment_code": code, "organization_arm": "infantry", "kingdom_code": realm}.merged(more, true)),
+	return _symbols().point_of(repo, UnitSign.of(repo, Unit.from_row({"regiment_code": code, "organization_arm": "infantry", "kingdom_code": realm}.merged(more, true))),
 		pos, _symbols().hue_of(repo, realm))
 
 
@@ -253,7 +257,7 @@ func test_every_arm_has_its_own_glyph_and_label() -> void:
 		assert_true(symbols.glyphs.has(key), key)
 		assert_false(Map3DMilitaryLegend.label_of(key).contains("."), key + "'s label is a line of the table")
 		assert_has(Array(symbols.legend_keys), key)
-	assert_eq(symbols.arm_of(repo, Unit.from_row({"organization_arm": "unknown_future_arm"})), "unknown")
+	assert_eq(symbols.arm_of(UnitSign.of(repo, Unit.from_row({"organization_arm": "unknown_future_arm"}))), "unknown")
 
 
 ## The player's two land units put on one spot, seen from symbol range: the view and the spot's design px.
@@ -490,7 +494,7 @@ func test_symbol_admission_cache_is_independent_of_camera_and_refreshes_same_day
 	st.day += 1
 	hud.call("_symbol_observations")
 	assert_eq(sight.ghost_calls, 3, "a new day invalidates last-known age")
-	sight.dev = true
+	DevMode.on = true
 	hud.call("_symbol_observations")
 	assert_eq(sight.calls, 4, "DEV mode invalidates public admission")
 	repo.balance["map3d_declutter_step_px"] = repo.bal("map3d_declutter_step_px") + 1.0

@@ -213,7 +213,7 @@ func test_a_union_leaves_out_the_lower_towns_names() -> void:
 			continue
 		var u := WarSheets.union(repo, [int(s["index"]), e])
 		var min_tier := int(repo.bal("war_union_label_min_tier"))
-		var towns: Array = WarSheetInk.strokes(repo, state, u, WarRoomInk.tex_size(repo, u["rect"]).x)["towns"]
+		var towns: Array = WarSheetInk.strokes(repo, SuiteData.land(repo, state), u, WarRoomInk.tex_size(repo, u["rect"]).x)["towns"]
 		if towns.is_empty():
 			continue
 		for t: Dictionary in towns:
@@ -431,11 +431,11 @@ func test_the_town_names_by_the_march_are_found() -> void:
 	var b := repo.burgs[codes[0]]
 	var at := b.at
 	var sheet := {"rect": Rect2(at - Vector2(200, 150), Vector2(400, 300))}
-	var boxes := WarSlopeBars.town_boxes(repo, state, sheet, Rect2(at, Vector2.ZERO))
+	var boxes := WarSlopeBars.town_boxes(repo, SuiteData.land(repo, state), sheet, Rect2(at, Vector2.ZERO))
 	var held := boxes.filter(func(r: Rect2) -> bool: return r.grow(0.01).has_point(at))
 	assert_eq(held.size() >= 1, true, "the town's own box holds its ring")
 	assert_lt((held[0] as Rect2).get_center().x, at.x, "the name stands west of the ring")
-	assert_eq(WarSlopeBars.town_boxes(repo, state, sheet, Rect2(at + Vector2(10000, 10000), Vector2.ZERO)), [], "no town near")
+	assert_eq(WarSlopeBars.town_boxes(repo, SuiteData.land(repo, state), sheet, Rect2(at + Vector2(10000, 10000), Vector2.ZERO)), [], "no town near")
 
 
 func test_a_far_small_bar_is_held_to_the_minimum_length() -> void:
