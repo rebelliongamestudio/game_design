@@ -42,8 +42,8 @@ static func refusal(session: Session, drafting: bool, action_code: String, code:
 		req.params["x"] = here.x
 		req.params["y"] = here.y   # where it stands: "already there" is no reason against a march
 	# a draft costs nothing until sealed: in the war room only the place can refuse it
-	var err := session.kernel.engine.actions.validate_place(req, session.kernel.state) if drafting \
-		else session.kernel.engine.actions.validate(req, session.kernel.state)
+	var err := session.kernel.orders.place_refusal_of(req) if drafting \
+		else session.kernel.orders.refusal_of(req)
 	# The one refusal a MARCH cannot answer yet is about the ground it has not
 	# been aimed at; everything else is a real reason to grey the row out.
 	if action_code == "ARMY_MARCH" and Msg.key_of(err) in ["order.refused.march_into_sea", "order.refused.fleet_inland", "order.refused.off_map",
@@ -140,7 +140,7 @@ static func spy_row(session: Session, town: String) -> Dictionary:
 	return {"label": Words.say(data, state, "ui.map.army.send_spy"),
 		"hint": Words.say(data, state, "ui.map.spy.send", {"n": session.kernel.couriers.spy_days_to(data.burgs[town].at),
 			"gold": spy_gold(data)}),
-		"why": Words.text(data, state, session.kernel.engine.actions.validate(spy_req(data, town), state))}
+		"why": Words.text(data, state, session.kernel.orders.refusal_of(spy_req(data, town)))}
 
 
 static func spy_req(data: DataRepository, town: String) -> ActionRequest:
@@ -170,7 +170,7 @@ static func siege_row(session: Session, codes: Array, town: String, drafting: bo
 			fee += session.kernel.couriers.fee_of(code)
 		for req in siege_reqs(session, codes, town, carry, supply):
 			fee += int(OrderCost.gold_of(data, req.action_code))
-			why = session.kernel.engine.actions.validate(req, state)
+			why = session.kernel.orders.refusal_of(req)
 			if row["why"] == "" and not Msg.is_ok(why):
 				row["why"] = Words.text(data, state, why)
 		row["hint"] = Words.say(data, state, "order.route.besiege.hint_now", {"fee": fee})
@@ -195,7 +195,7 @@ static func place_why(session: Session, code: String, to: Vector2, wps: Array) -
 	var params := {"regiment": code, "x": to.x, "y": to.y}
 	if not wps.is_empty():
 		params["waypoints"] = wps.map(func(w: Vector2) -> Array: return [w.x, w.y])
-	return session.kernel.engine.actions.validate_place(ActionRequest.make("ARMY_MARCH", params), session.kernel.state)
+	return session.kernel.orders.place_refusal_of(ActionRequest.make("ARMY_MARCH", params))
 
 
 ## A drawn route checked as the map checks one: {wps, why} — the waypoints a
@@ -250,7 +250,7 @@ static func march_sends(session: Session, codes: Array, to: Vector2, places: Dic
 		var reqs := march_reqs(session, c, places.get(c, to), pairs, carry, town)
 		var why := Msg.ok()
 		for req: ActionRequest in reqs:
-			why = session.kernel.engine.actions.validate(req, session.kernel.state)
+			why = session.kernel.orders.refusal_of(req)
 			if not Msg.is_ok(why):
 				break
 		if Msg.is_ok(why):

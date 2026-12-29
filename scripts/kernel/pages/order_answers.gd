@@ -9,6 +9,17 @@ func fill_refusals(offers: Array[OrderOffer]) -> void:
 	ActionSystem.check_offers(offers, _repo, _state())
 
 
+## Why `request` is refused now, a message; Msg.ok() when the kernel would take it.
+func refusal_of(request: ActionRequest) -> Dictionary:
+	return ActionSystem.new(_repo).validate(request, _state())
+
+
+## Why no unit could ever be sent where an army order says, and nothing of its price: what a draft is held to
+## until it is sealed (ActionSystem.validate_place).
+func place_refusal_of(request: ActionRequest) -> Dictionary:
+	return ActionSystem.new(_repo).validate_place(request, _state())
+
+
 ## The drill of the whole army, with what refuses it now.
 func drill() -> OrderOffer:
 	var offer := RealmOrders.drill(_repo, _state())

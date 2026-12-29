@@ -168,7 +168,7 @@ func __write_choice(repo: DataRepository, state: GameState, thing: LearningRule)
 	%Aside.text = __say("ui.learning.foot.takes", {"one": others[0].named(), "other": others[1].named(),
 		"points": -thing.other_score, "dev_axis": thing.other_axis()})
 	%Seal.text = __say("ui.learning.seal", {"gold": Msg.grouped(thing.gold)})
-	var why := session.kernel.engine.actions.validate(__order(thing.code), state)
+	var why := session.kernel.orders.refusal_of(__order(thing.code))
 	%Seal.disabled = not Msg.is_ok(why)
 	%Refused.visible = not Msg.is_ok(why)
 	%Refused.text = Words.text(repo, state, why)
