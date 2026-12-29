@@ -144,7 +144,7 @@ W-01 (*A Town Lost*) stays as the beat for a fallen town, in either wave. The se
 
 The branches: `c0_br_offer` (C0-06 or C0-06P), `c0_br_reckoning` (C0-12 or C0-12P), `c0_br_ending`, and `c0_br_spared` for C0-12P ② and ③. The last has no road to *A Just Beginning*: copies sent round the valley in the autumn set `c0_ledger_shown`, and they do not break a man the king then lets go. In C0-12 ① and C0-12P the Chancellor leaves the court (`leave_court`, §7.1); his seat stays vacant until it can be filled (§3.2), and the Steward brings what he brought. C0-13 and C0-13K find his chair empty.
 
-Where one wording is true on every road, the scene has that wording and no variant: Tomas is "your brother" wherever the keys may have left his hand (C0-08, C0-14, C0-16). Who brings a beat follows its scene (`data/story/event_presenters.csv`): the Chancellor does not bring the book that convicts him (C0-05), nor the private talk about it (C0-12).
+Where one wording is true on every road, the scene has that wording and no variant: Tomas is "your brother" wherever the keys may have left his hand (C0-08, C0-14, C0-16). Who brings a beat follows its scene (`data/story/event_presenters.csv`): the Chancellor does not bring the book that convicts him (C0-05), nor the private talk about it (C0-12). Somebody who is there tells his own scene (the `person` column): the Duke at the white cloth, the boots and the deposition, Nora when she comes back.
 
 The random pool keeps to what the chapter left. An event whose prose needs a Chancellor, whoever it is, asks for `seat_filled=chancellor` (EV-05, EV-20), and Cassian's sermons in the market towns are the chapter's own (C0-26; EV-10 is out of the pool).
 

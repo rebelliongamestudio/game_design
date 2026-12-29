@@ -79,9 +79,9 @@ func test_a_choice_beyond_the_treasury_says_how_far_it_falls() -> void:
 	assert_eq(revoke.paid, {"treasury": 4500})
 	assert_eq(revoke.treasury, -4400)
 	assert_eq(revoke.short(), 4400)
-	assert_true(revoke.minds, "the Duke loses his keys")
+	assert_has(revoke.minders, "char_duke_tomas", "the Duke loses his keys")
 	assert_false(accept.paid.has("treasury"))
-	assert_false(accept.minds, "nobody is wronged by it")
+	assert_eq(accept.minders, [] as Array[String], "nobody is wronged by it")
 	assert_eq(accept.short(), 0, "its goods leave the gold as it was")
 	assert_eq(s.metrics["treasury"], 100.0)
 

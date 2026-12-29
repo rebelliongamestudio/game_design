@@ -163,7 +163,9 @@ func refresh() -> void:
 	tooltip_text = Words.say(session.kernel.data, session.kernel.state, "ui.seal.enter") + ("" if names.is_empty() else "\n" + Words.say(session.kernel.data, session.kernel.state, "ui.seal.waiting", {"items": names}))
 	if stood != [_council, _waiting, __chairs]:   # most days bring the row nothing new, and drawing it takes a millisecond
 		_refit()
-	_show_bubble(_waiting[0] if not _waiting.is_empty() else "", __nudge_due and not _waiting.is_empty())
+	# the bubble rises under a miniature: somebody without a seat (event_presenters.csv's `person`) has none
+	var seated := _waiting.filter(func(id: String) -> bool: return id in _council)
+	_show_bubble(seated[0] if not seated.is_empty() else "", __nudge_due and not seated.is_empty())
 	__nudge_due = false
 
 

@@ -28372,9 +28372,9 @@ msgstr "我准备好了。让统治开始吧。"
 msgid "ui.talk.so_noted"
 msgstr "记下了。"
 
-#. under an event's choice that costs somebody's opinion; never who, nor how much
-msgid "ui.talk.somebody_minds"
-msgstr "有人会不满"
+#. under an event's choice that costs somebody's opinion: their names, never how much
+msgid "ui.talk.will_mind"
+msgstr "{items}会不满"
 
 msgid "ui.talk.stay"
 msgstr "留下"

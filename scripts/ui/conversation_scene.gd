@@ -1348,13 +1348,14 @@ func _refresh_event_costs() -> void:
 			__write_cost(option, _choice_cost(cost), cost.short() > 0)
 
 ## An event choice's cost as messages: what each purse pays, how far short that leaves
-## the treasury, and that somebody will mind (never who, nor how much).
+## the treasury, and who will mind (never how much).
 func _choice_cost(cost: EventSystem.Cost) -> Array:
 	var lines := CourtWords.paid(cost)
 	if cost.short() > 0:
 		lines.append(Msg.make("ui.talk.leaves_short", {"gold": cost.short()}))
-	if cost.minds:
-		lines.append(Msg.make("ui.talk.somebody_minds"))
+	if not cost.minders.is_empty():
+		lines.append(Msg.make("ui.talk.will_mind", {"items": cost.minders.map(
+			func(id: String) -> Variant: return Msg.make("words.person", {"character": id}))}))
 	return lines
 
 ## Whether the option's cost row takes the opinion of the one who proposes it
