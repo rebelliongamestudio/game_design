@@ -25,7 +25,8 @@ static func stands(repo: DataRepository, state: GameState, battle: Battle, code:
 
 
 ## Whether `code` is in chase: it attacks in the field, on a pursuit's order while it stands in the
-## provinces the order names, or because the whole other side leaves.
+## provinces the order names, or because the whole other side is about to leave: once they have set out and
+## been struck (BattlePursuit), nobody goes on after them unbidden.
 static func chases(repo: DataRepository, state: GameState, battle: Battle, code: String) -> bool:
 	if battle.town != "" or battle.ground.reserves.has(code) \
 			or not stands(repo, state, battle, code) or ArmySeats.seated_in(repo, state, code) != "" \
@@ -35,7 +36,8 @@ static func chases(repo: DataRepository, state: GameState, battle: Battle, code:
 	if action.kind != "attack":
 		return false
 	return BattleTaskSystem.in_region(repo, state, code, action.pursuit.pursuit_region) if action.pursuit != null \
-		else side_leaves(state, battle, __other(battle, code))
+		else side_leaves(state, battle, __other(battle, code)) \
+			and battle.side(__other(battle, code)).units.any(func(foe: String) -> bool: return not Units.record(state, foe).tie.battle_retreat)
 
 
 ## The foe `code` runs after: the nearest leaving one it may lawfully follow (ties: the code), its
@@ -60,8 +62,9 @@ static func reaches(repo: DataRepository, state: GameState, code: String, foe: S
 
 
 ## The day's fights, in the order they are drawn: the lines' by file, then each foe who leaves with
-## those who caught him; at a town each defender with the stormers beside him.
-static func pairs(repo: DataRepository, state: GameState, battle: Battle) -> Array[LinePair]:
+## those who caught him; at a town each defender with the stormers beside him. `setting_out`: those who
+## leave only today, whom the foe strikes as they go (BattlePursuit) and not here.
+static func pairs(repo: DataRepository, state: GameState, battle: Battle, setting_out: Array[String] = []) -> Array[LinePair]:
 	var out: Array[LinePair] = []
 	if battle.town != "":
 		out = __struck(repo, state, battle, "storm", "def", battle.def.units)
@@ -70,7 +73,7 @@ static func pairs(repo: DataRepository, state: GameState, battle: Battle) -> Arr
 			out = __lines(repo, state, battle)
 		for side: String in Battle.SIDES:
 			out.append_array(__struck(repo, state, battle, "pursuit", side, (battle.side(side).units as Array).filter(
-				func(code: String) -> bool: return leaving(state, battle, code))))
+				func(code: String) -> bool: return leaving(state, battle, code) and not code in setting_out)))
 	return out
 
 
@@ -112,7 +115,7 @@ static func __struck(repo: DataRepository, state: GameState, battle: Battle, kin
 				or (kind == "storm" and battle.ground.reserves.has(code)):
 			continue
 		var foe := quarry(repo, state, battle, code) if kind == "pursuit" else __nearest(repo, state, code, there)
-		if foe != "" and reaches(repo, state, code, foe):
+		if foe in there and reaches(repo, state, code, foe):
 			ranked.append([Units.at_m(repo, state, code).distance_squared_to(Units.at_m(repo, state, foe)), code, foe])
 	ranked.sort()
 	for row: Array in ranked:

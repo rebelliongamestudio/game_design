@@ -303,6 +303,8 @@ static func battle_report(repo: DataRepository, state: GameState, events: Array)
 					facts.append(Missive.Said.new("break@%d.%s" % [id, code], Msg.make("letter.label.broke"),
 						MissiveLog.letter_words("battle_left_rout", {"unit": _fighter_label(repo, state, e, code)})))
 				__march_facts(repo, state, id, e["codes"], marches, facts)
+			BattlePursuit.KIND:
+				__pursuit_facts(repo, state, e, facts)
 			"withdrawal":
 				__left_facts(repo, state, e, int(e["day"]), gone, facts)
 			"end":
@@ -584,6 +586,29 @@ static func _round_facts(repo: DataRepository, state: GameState, e: Dictionary, 
 		facts.append(Missive.Said.new("loss@%d.%d.%s" % [id, n, code], Msg.make("letter.label.losses"), MissiveLog.letter_words("battle_loss", {
 			"unit": _fighter_label(repo, state, e, code), "dead": int(r["dead"]), "wounded": int(r["wounded"]),
 			"morale": ("%+d" % morale).replace("-", "−") if morale != 0 else "0"})))
+
+
+## What the foe took of those who left as they went (BattlePursuit): a line for each regiment of ours that
+## lost men, and one for the enemy's together, as our men count them.
+static func __pursuit_facts(repo: DataRepository, state: GameState, e: Dictionary, facts: Array[Missive.Fact]) -> void:
+	var results: Dictionary = e["results"]
+	var codes := results.keys()
+	codes.sort()
+	var foe_men := 0
+	var foes_struck := false
+	for code: String in codes:
+		var dead := int(results[code]["dead"])
+		var wounded := int(results[code]["wounded"])
+		if _is_theirs(repo, state, e, code):
+			foes_struck = true
+			foe_men += dead + wounded
+		elif dead + wounded > 0:
+			facts.append(Missive.Said.new("pursuit@%d.%d.%s" % [int(e["battle_id"]), int(e["day"]), code], Msg.make("letter.label.pursuit"),
+				MissiveLog.letter_words("battle_pursuit_ours", {"unit": _fighter_label(repo, state, e, code), "dead": dead, "wounded": wounded})))
+	if foes_struck and foe_men > 0:
+		var fallen := KnownStrength.fallen(repo, foe_men)
+		facts.append(Missive.Said.new("pursuit@%d.%d.foe" % [int(e["battle_id"]), int(e["day"])], Msg.make("letter.label.pursuit"),
+			MissiveLog.letter_words("battle_pursuit_foe", {"foe_lo": int(fallen["lo"]), "foe_hi": int(fallen["hi"])})))
 
 
 ## A line for each unit that left the field in event `e` and is not in `gone` yet. One that broke

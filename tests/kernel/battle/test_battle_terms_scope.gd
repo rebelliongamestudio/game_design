@@ -111,7 +111,7 @@ func _withdrawal_fixture(survivor: int) -> Dictionary:
 		Regiment.edit_of(f.state, code).tie.battle_retreat = true
 	return f
 
-## `side_unit`'s side runs and the other gives chase, free to by law.
+## `side_unit`'s side is about to run and the other gives chase, free to by law.
 func _chased(f: Dictionary, side_unit: String) -> void:
 	var b: Battle = f.state.battles[0]
 	var runs := Battle.side_of(b, side_unit)
@@ -120,8 +120,9 @@ func _chased(f: Dictionary, side_unit: String) -> void:
 	for code: String in b.side(chases).units:
 		Regiment.edit_of(f.state, code).tie.unset("battle_retreat")
 		f.state.law_in_force["unit:" + code] = LawsHeld.new({"battle_tactics": LawVersion.new("unrestricted", 100)})
+	b.side(runs).order = Battle.Order.new("retreat")
 	for code: String in b.side(runs).units:
-		Regiment.edit_of(f.state, code).tie.battle_retreat = true
+		Regiment.edit_of(f.state, code).tie.unset("battle_retreat")
 
 
 ## Those who strike `unit` as it leaves, sorted.
@@ -163,7 +164,7 @@ func test_absorbed_withdrawal_protects_both_original_parties_without_spreading()
 		_chased(f, f.f1)
 		assert_eq(_strikers(f, f.f1), [], "the agreement protects its other original party too")
 
-func test_scoped_withdrawal_losses_freeze_and_replay_without_another_rng_draw() -> void:
+func test_whom_an_agreement_binds_does_not_strike_the_other_and_the_blow_replays() -> void:
 	var f := _withdrawal_fixture(2)
 	var b: Battle = f.state.battles[0]
 	for code: String in b.att.units + b.def.units:
@@ -175,25 +176,15 @@ func test_scoped_withdrawal_losses_freeze_and_replay_without_another_rng_draw() 
 	f.repo.battle_outcomes.append(SuiteData.filled(RoundTier.new(), {"tier": "fixture", "eff_min": 0, "eff_max": 1000,
 		"attacker_loss_permille": 100, "defender_loss_permille": 100,
 		"wounded_share_permille": 500, "attacker_morale": 0, "defender_morale": 0, "rout": "none"}))
-	var cohort := String(f.state.military_rosters[f.p2].cohort_ids.back())
-	var origin := String(f.state.military_cohorts[cohort].source_population_field)
-	f.state.military_cohorts[cohort].source_population_field = "invalid"
-	var events: Array = []
-	assert_true(BattleSystem.fight(f.repo, f.state, b, events).has("error"))
-	assert_false(b.pending_round.tier.unit_loss_permille.has(f.p1), "nobody may follow p1 but f2, who has a nearer foe")
-	assert_eq(int(b.pending_round.tier.unit_loss_permille[f.p2]), 150, "base 100 * pursuit 1500 / 1000")
-	var pending: Dictionary = b.pending_round.to_dict()
-	var rng: Dictionary = f.state.rng.to_dict()
-	assert_true(BattleSystem.fight(f.repo, f.state, b, events).has("error"))
-	assert_eq(b.pending_round.to_dict(), pending)
-	assert_eq(f.state.rng.to_dict(), rng)
 	var twin := preload("res://tests/fixtures/battle_scenario.gd").roundtrip(f.state)
-	f.state.military_cohorts[cohort].source_population_field = origin
-	twin.military_cohorts[cohort].source_population_field = origin
-	assert_false(BattleSystem.fight(f.repo, f.state, b, events).has("error"))
-	assert_false(BattleSystem.fight(f.repo, twin, twin.battles[0], events).has("error"))
-	assert_eq(MilitaryRoster.fit(f.state, f.p1), 40)
-	assert_eq(MilitaryRoster.fit(f.state, f.p2), 34, "40 - floor(40 *150/1000)")
+	var events: Array = []
+	BattleSystem.fight(f.repo, f.state, b, events)
+	BattleSystem.fight(f.repo, twin, twin.battles[0], [])
+	var blows := events.filter(func(e: Dictionary) -> bool: return e.kind == BattlePursuit.KIND)
+	assert_eq(blows.size(), 1)
+	assert_has(blows[0].strikes, {"by": f.f2, "on": f.p1}, "f2 is no party of the agreement")
+	assert_has(blows[0].strikes, {"by": f.f1, "on": f.p2}, "nor is p2: f1 may follow him, and not p1")
+	assert_eq(blows[0].strikes.size(), 2)
 	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f.state))
 	var after := SaveLoad.state_hash(f.state)
 	BattleSystem.fight(f.repo, f.state, b, events)

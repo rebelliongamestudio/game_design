@@ -307,12 +307,12 @@ func test_zero_morale_holding_side_collapses_without_a_combat_round() -> void:
 	var b: Battle = state.battles[0]
 	for code: String in b.att.units:
 		Regiment.edit_of(state, code).morale = 0
-	var rng := state.rng.to_dict()
-	BattleDay.settle_day(repo, state)
+	var events := BattleDay.settle_day(repo, state)
 	assert_eq(b.flight.routed_side, "att")
 	assert_eq(BattleOrders.kind(b, "att"), "retreat")
-	assert_eq(b.rounds, 0)
-	assert_eq(state.rng.to_dict(), rng)
+	assert_eq(events.filter(func(e: Dictionary) -> bool: return e["kind"] == "round"), [])
+	assert_eq(events.filter(func(e: Dictionary) -> bool: return e["kind"] == BattlePursuit.KIND).size(), 1, "struck as it runs")
+	assert_eq(b.rounds, 1, "which loses it the field")
 
 func test_empty_attack_stores_hold_without_free_bonus_or_draw() -> void:
 	var state := _battle()

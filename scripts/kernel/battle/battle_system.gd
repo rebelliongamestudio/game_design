@@ -147,17 +147,37 @@ static func fight(repo: DataRepository, state: GameState, b: Battle, events: Arr
 	var custody := settle_defeated_holders(repo, state, b)
 	if custody.has("error"):
 		return custody
+	var on_their_way := BattlePursuit.on_their_way(state, b)
 	var left := BattleRetreat.exits(repo, state, b)
 	if __emptied(repo, state, b, events, left):
 		return {"ended": true}
 	if b.pending_round == null:
 		__settle_breaks(repo, state, b, events)
 		__settle_orders(repo, state, b)
-		var pairs := BattleEngagement.pairs(repo, state, b)
+		var pairs := BattleEngagement.pairs(repo, state, b, __set_out(state, b, on_their_way))
 		if pairs.is_empty():
+			__strike_leavers(repo, state, b, on_their_way, events)
 			return {"ended": __day_without_a_fight(repo, state, b, left, events)}
 		b.pending_round = __plan_round(repo, state, b, pairs)
-	return __finish_round(repo, state, b, left, events)
+	return __finish_round(repo, state, b, left, on_their_way, events)
+
+
+## The units of `b` that set out from it since the day began with `before` on their way.
+static func __set_out(state: GameState, b: Battle, before: Array[String]) -> Array[String]:
+	return BattlePursuit.on_their_way(state, b).filter(func(code: String) -> bool: return not code in before)
+
+
+## The foe strikes whoever set out today (BattlePursuit), once the day's round is over. A whole side struck so
+## before the first round has been driven off: the blow counts as that round, and who struck keeps the field.
+static func __strike_leavers(repo: DataRepository, state: GameState, b: Battle, before: Array[String], events: Array) -> void:
+	var blow := BattlePursuit.strike(repo, state, b, __set_out(state, b, before))
+	if blow.is_empty():
+		return
+	events.append(blow)
+	if b.rounds == 0 and Battle.SIDES.any(func(side: String) -> bool:
+			return BattleEngagement.side_leaves(state, b, side) \
+				and (b.side(side).units as Array).any(func(code: String) -> bool: return blow["results"].has(code))):
+		b.rounds = 1
 
 
 ## Closes a battle one of whose sides has nobody left in it. Whether it was closed.
@@ -275,7 +295,8 @@ static func __plan_round(repo: DataRepository, state: GameState, b: Battle, pair
 
 ## Writes the pending round's losses and what follows from them: who breaks, which side is beaten,
 ## who leaves, and the end of a battle that has had its `battle_max_rounds`.
-static func __finish_round(repo: DataRepository, state: GameState, b: Battle, left: Array, events: Array) -> Dictionary:
+static func __finish_round(repo: DataRepository, state: GameState, b: Battle, left: Array, on_their_way: Array[String],
+		events: Array) -> Dictionary:
 	var pending := b.pending_round
 	var n := b.rounds + 1
 	var stance := func(c: String) -> String: return stance_of(state, c)
@@ -307,6 +328,7 @@ static func __finish_round(repo: DataRepository, state: GameState, b: Battle, le
 	left.append_array(BattleRetreat.exits(repo, state, b, __own_odds(pending)))
 	events.append(__round_event(b, pending, n, results, left))
 	events.append_array(broke)
+	__strike_leavers(repo, state, b, on_their_way, events)
 	if __emptied(repo, state, b, events, left):
 		return {"ended": true}
 	if BattleBreak.draw_due(repo, state, b):

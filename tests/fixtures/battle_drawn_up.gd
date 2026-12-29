@@ -109,13 +109,13 @@ static func context(f: Dictionary, code: String) -> PendingRound.Context:
 	return null if pair == null else BattleEngagement.context(f.repo, f.state, f.battle, pair, code)
 
 
-## The battle's day: its round event, {} when nobody fought.
-static func fight(f: Dictionary) -> Dictionary:
+## The battle's day: its event of `kind`, its round unless told, {} when there was none.
+static func fight(f: Dictionary, kind := "round") -> Dictionary:
 	var out := BattleDay.step(f.repo, f.state, int(f.battle["id"]))
 	if out.status != "complete":
 		push_error("battle_drawn_up: %s" % out.error)
 	for event: Dictionary in out.events:
-		if event["kind"] == "round":
+		if event["kind"] == kind:
 			return event
 	return {}
 
