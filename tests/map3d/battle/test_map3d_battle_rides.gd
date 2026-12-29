@@ -250,3 +250,66 @@ func _shown(battle: Battle, riding: Dictionary) -> Dictionary:
 	for code in drawn:
 		out[code] = [drawn[code].ride.foe, drawn[code].struck]
 	return out
+
+
+## A rider who charges lowers his lance at the gallop, holds it couched and strikes as he pulls up; whichever
+## frame he is seen in, each clip begins on the stride the one before it ends on.
+func test_a_charge_is_ridden_with_the_lance_lowered() -> void:
+	const ORDER := [Map3DSituations.CHARGE_LOWER, Map3DSituations.CHARGE_RUN, Map3DSituations.CHARGE_STRIKE]
+	for arm: String in ["infantry", "spearman"]:
+		var f := _field("charge", ["cavalry"], [arm])
+		var horse: Map3DPiece = f.layer._build.pieces[f.horse]
+		var seen := {}  # rider -> the clips he played
+		var ride: Map3DPiece.Ride = null
+		for i in FRAMES:
+			__share = float(i + 1) / FRAMES * 0.999
+			f.layer.step(f.repo.bal("time_day_seconds") / FRAMES)
+			if horse.battle.ride == null:
+				continue
+			ride = horse.battle.ride
+			for rider in ride.riders:
+				var anim: AnimationPlayer = rider.man.build.anims[0]
+				var clip := anim.current_animation
+				if clip != "CHARGE_IMPACT" and seen.has(rider) and anim.has_meta("duel"):
+					assert_gt(ride.t, rider.arrives + 0.5, arm + ": his blow is not cut short")
+				if rider not in seen:
+					seen[rider] = {}
+				seen[rider][clip] = true
+		assert_not_null(ride, arm)
+		assert_true(ride.riders.any(func(r: Map3DPiece.Rider) -> bool: return r.lowers), arm + ": they lower their lances")
+		for rider in ride.riders:
+			assert_eq(seen[rider].has("CHARGE_IMPACT"), rider.lowers, "%s: he strikes who lowered it, and nobody else: %s" % [arm, seen[rider].keys()])
+			assert_true(rider.lowers or not rider.strikes, arm + ": nobody strikes with his lance up")
+			if not rider.lowers:
+				continue
+			var charge := ride.charge
+			var was: Map3DBattleCharge.Moment = null
+			var t := rider.sets_off
+			while t < rider.turns_back:
+				var now := Map3DBattleCharge.at(ride, rider, t)
+				if was != null and now != null and now.situation != was.situation:
+					assert_gt(ORDER.find(now.situation), ORDER.find(was.situation), arm)
+					var ended := {Map3DSituations.CHARGE_LOWER: charge.lower_s, Map3DSituations.CHARGE_RUN: charge.stride_s}
+					assert_almost_eq(now.into_s, 0.0, 0.03, arm + ": from its first frame")
+					assert_almost_eq(was.into_s, float(ended[was.situation]), 0.03, arm + ": to the last of the one before")
+				was = now
+				t += 0.01
+
+
+## His horse shortens its strides to a stand: he is never faster than before, and is not stopped dead.
+func test_a_charge_ends_as_the_horse_pulls_up() -> void:
+	var f := _field("charge", ["cavalry"], ["spearman"])
+	__share = 0.03
+	f.layer.step(0.05)
+	var ride: Map3DPiece.Ride = f.layer._build.pieces[f.horse].battle.ride
+	var rider := ride.riders.filter(func(r: Map3DPiece.Rider) -> bool: return r.strikes)[0] as Map3DPiece.Rider
+	var at := Map3DPiece.Stand.new(Vector2.ZERO, 0.0)
+	var steps: Array[float] = []
+	var was := rider.out.get_point_position(0)
+	for i in range(1, 101):
+		Map3DBattleRide.stand(rider, lerpf(rider.sets_off, rider.arrives - 0.0001, i / 100.0), 0.25, at)
+		steps.append(at.xz.distance_to(was))
+		was = at.xz
+	assert_lt(steps[-1], steps[10] * 0.1, "he comes to a stand")
+	for i in range(11, 100):
+		assert_lt(steps[i], steps[i - 1] * 1.08, "and slows, never quickens")

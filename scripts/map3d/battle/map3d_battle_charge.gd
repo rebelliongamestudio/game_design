@@ -61,12 +61,22 @@ static func step(piece: Map3DPiece, rider: Map3DPiece.Rider, speed: int) -> bool
 	if moment == null:
 		return false
 	var anim: AnimationPlayer = rider.man.build.anims[0]
+	if anim.has_meta("duel"):  # his man stands before him: the pair's turns have him, from his blow on
+		return false
 	var clip := __clip(piece, rider.man, moment.situation)
 	if anim.current_animation != clip:
 		Map3DClipChain.stop(anim)
 		Map3DAnimator.play_at(anim, clip, __row(piece, moment.situation).blend_s, moment.into_s)
 	anim.speed_scale = ride.charge.rate * speed
 	return true
+
+
+## Tells `f`, a rider of `ride` who has come to his man, of the blow his charge brings, if it is under way.
+static func blow(ride: Map3DPiece.Ride, f: Map3DDuellist) -> void:
+	var moment := at(ride, f.child.figure.rider, ride.t)
+	if moment != null and moment.situation == Map3DSituations.CHARGE_STRIKE:
+		f.blow = __clip(f.piece, f.child, moment.situation)
+		f.blow_left_s = ride.charge.strike_s - moment.into_s
 
 
 ## Whether `clip` is one of those `rider` of `piece` charges with.

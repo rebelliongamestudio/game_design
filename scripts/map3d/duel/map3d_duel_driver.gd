@@ -132,6 +132,7 @@ static func gather(game: Map3DGameView, pieces: Dictionary) -> Array[Map3DDuelPa
 				return not is_nan(group.figure.figure.look) or (ride.tactic in ["", "charge"] and group.place.rank == 0))
 			for f in fight.a:
 				f.at_once = true
+				Map3DBattleCharge.blow(ride, f)
 			out.append(fight)
 	return out
 
@@ -220,9 +221,17 @@ func __fight_on(key: String, figs: Array[Map3DDuellist], tune: Map3DDuelTune) ->
 		# each pair opens after its own hashed guard, so a front never strikes in unison
 		var at_once := figs.any(func(f: Map3DDuellist) -> bool: return f.at_once)
 		_pairs[key] = Map3DDuelBout.Pair.new(figs, 0.0 if at_once else -Map3DMarchLag.unit(key + "|open") * tune.open_max_s)
+		var charged: Map3DDuellist = null
 		for f in figs:
-			Map3DDuelPace.claim(f, tune.clips)
-		Map3DDuelBout.begin(_pairs[key], key, tune)
+			if f.blow == "":
+				Map3DDuelPace.claim(f, tune.clips)
+			else:
+				charged = f
+				f.anim.set_meta("duel", true)  # claimed, and his blow left to run
+		if charged == null:
+			Map3DDuelBout.begin(_pairs[key], key, tune)
+		else:
+			Map3DDuelBout.open_with(_pairs[key], key, charged)
 		return
 	var pair := _pairs[key]
 	var was := pair.figs

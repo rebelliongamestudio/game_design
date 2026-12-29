@@ -299,7 +299,7 @@ static func time(ride: Map3DPiece.Ride, riders: Dictionary[int, Map3DPiece.Rider
 	ride.pace = speed / maxf(gallop, 0.001)
 	if ride.charge != null:
 		ride.charge.rate = speed / maxf(least, 0.001)
-	ride.ends = 0.0
+	ride.ends = ends  # though all are back before: a ride that is over is laid out anew
 	for slot in ways_:
 		var rider := riders[slot]
 		var length := rider.out_m + lost
