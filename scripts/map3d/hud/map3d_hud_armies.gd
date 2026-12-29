@@ -339,10 +339,11 @@ func _draw_routes(regiments: Array[Unit]) -> void:
 	var shown: Dictionary = {}
 	var origins_ready := false
 	var kept: Dictionary = {}
+	var marching := src.game.marching()
 	for r: Unit in regiments:
 		var code := r.regiment_code
-		if src.game.fogged(code) or src.game.units.order_of(code) != ArmySystem.ORDER_MARCH:
-			continue  # an enemy's road ahead is not the crown's to see
+		if not marching.has(code):
+			continue
 		if not origins_ready:
 			shown = src.units.drawn_positions()
 			origins_ready = true
@@ -385,9 +386,10 @@ func route_ends() -> Array:
 	if st == null or not src.mode.military:
 		return out
 	var s := cam.viewport_px_scale()
+	var marching := src.game.marching()
 	for r: Unit in src.game.regiments():
 		var code := r.regiment_code
-		if src.game.fogged(code) or src.game.units.order_of(code) != ArmySystem.ORDER_MARCH:
+		if not marching.has(code):
 			continue
 		var to: Variant = _screen_of(src.game.units.destination_of(code))
 		if to != null:
