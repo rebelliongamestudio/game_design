@@ -8,7 +8,7 @@ extends RefCounted
 static func lines(data: DataRepository, state: GameState, out: DayReply) -> Array:
 	var said: Array = []
 	for w: Dictionary in out.finished:
-		said.append(Msg.make("ui.news.built", {"building": String(w["building"]), "manor": int(w["cell"])}))
+		said.append(Msg.make("news.manor.built", {"building": String(w["building"]), "manor": int(w["cell"])}))
 	for code: String in out.arrived:
 		if __stopped_by_our_own(data, state, code):
 			continue
@@ -22,7 +22,7 @@ static func lines(data: DataRepository, state: GameState, out: DayReply) -> Arra
 	said.append_array(SupplyLines.news(data, state, out.supply))
 	# A building that first stands idle for want of inputs, once.
 	for w: Dictionary in out.idled:
-		said.append(Msg.make("ui.news.stands_idle", {"building": String(w["building"]), "manor": int(w["cell"]),
+		said.append(Msg.make("news.manor.stands_idle", {"building": String(w["building"]), "manor": int(w["cell"]),
 			"how": IndustrySystem.idle_words(w["missing"] as Array)}))
 	# a plague's toll, a flood's end
 	said.append_array(out.hazards)

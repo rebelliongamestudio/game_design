@@ -37,11 +37,10 @@ func bind(p_ctx: Map3DContext, p_game: Map3DGameView, p_lines: Map3DLayerLines, 
 func refresh() -> bool:
 	var drawn := lines.line_mesh("Kingdoms") != null
 	if not __waits():
-		var st := game.state()
-		var sig := 0 if st == null else hash([st.province_owner.hash(), st.manor_province.hash()])
+		var sig := game.land.border_key()
 		if sig != _sig or not drawn:
 			_sig = sig
-			__job = FrameJob.new(FrameWork.For.NOW, Map3DBorderDraft.new(ctx, qual, st), __draw, "map3d borders", true)
+			__job = FrameJob.new(FrameWork.For.NOW, Map3DBorderDraft.new(ctx, qual, game.land), __draw, "map3d borders", true)
 			FrameShare.soon(ctx.share, __job)
 	if not drawn:
 		settle()

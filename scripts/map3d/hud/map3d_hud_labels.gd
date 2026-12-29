@@ -23,23 +23,21 @@ var _pose_key: Array = []
 
 
 ## The ground point of the LIVE label anchor of every kingdom that holds land, by its code
-## (MapOwnership.label_anchor), cut again when a province changes hands.
+## (LandAnswers.name_grounds), cut again when a province changes hands.
 func _ground_anchors() -> Dictionary[String, Vector3]:
-	var st := src.game.state()
-	var key := [st.get_instance_id() if st != null else 0,
-		st.province_owner.hash() if st != null else 0, ctx.repo.get_instance_id(), TranslationServer.get_locale()]
+	var key := [src.game.land.border_key(), ctx.repo.get_instance_id(), TranslationServer.get_locale()]
 	if key == _anchors_key:
 		return _anchors
 	_anchors = {}
 	_texts = {}
 	_heights = {}
 	var font := UiPalette.map_label_font()
-	for code in MapOwnership.holders_in(ctx.repo, st.province_owner if st != null else {}):
-		var xz := Map3DGeometry.pack_to_world(ctx.meta, MapOwnership.label_anchor(ctx.repo, st, code))
+	var grounds := src.game.land.name_grounds()
+	for code in grounds:
+		var xz := Map3DGeometry.pack_to_world(ctx.meta, grounds[code].centre)
 		_anchors[code] = Vector3(xz.x, ctx.height_at(xz), xz.y)
 		_texts[code] = Words.realm_name(ctx.repo, code)
-		_heights[code] = height_px(ctx.repo, font, _texts[code],
-			MapOwnership.ground_of(ctx.repo, MapOwnership.largest_piece(ctx.repo, st, code))) * float(ctx.meta.get("m_per_px", 0.0))
+		_heights[code] = height_px(ctx.repo, font, _texts[code], grounds[code].px2) * float(ctx.meta.get("m_per_px", 0.0))
 	_anchors_key = key
 	return _anchors
 
@@ -67,7 +65,7 @@ static func height_px(repo: DataRepository, font: Font, text: String, ground: fl
 
 
 ## One name per kingdom whose LIVE
-## label anchor (MapOwnership.label_anchor) is ON SCREEN — a name is pinned to
+## label anchor (LandAnswers.name_grounds) is ON SCREEN — a name is pinned to
 ## its ground and goes with it when the view leaves it — sized as a word
 ## map_label_scale_px pack px tall, or less where its land is small (height_px), on the ground seen from its own distance
 ## (label_px), so it grows and shrinks with the land, and shown only at the
@@ -126,7 +124,7 @@ func capital_entry() -> Map3DName:
 	var repo := ctx.repo
 	var realm := repo.resolve_realm("player_realm")
 	var capital := repo.capital_of(realm)
-	if capital == null or TownLand.realm_of(repo, src.game.state(), capital.code) != realm:
+	if capital == null or src.game.land.realm_of_town(capital.code) != realm:
 		return null
 	var xz := Map3DGeometry.pack_to_world(ctx.meta, capital.at)
 	var ground := Vector3(xz.x, ctx.height_at(xz), xz.y)

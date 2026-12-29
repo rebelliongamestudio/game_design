@@ -109,7 +109,7 @@ func test_a_fight_takes_exactly_two_draws_and_replays() -> void:
 	assert_eq(Rows.of(f.battle.talk.rites.duel), Rows.of(duel))
 	assert_eq(f.battle.talk.rites.day, f.state.absolute_day())
 	assert_eq(int(f.state.ai_hosts[HOST].parley_after_day), f.state.absolute_day() + 10)
-	var noted: Array = f.battle.book.report_events.filter(func(e: Dictionary) -> bool: return e.kind == "duel")
+	var noted: Array = f.battle.book.report_events.filter(func(e: BattleNews) -> bool: return e.kind == "duel")
 	assert_eq(noted.size(), 1)
 	var saved: Dictionary = f.state.to_dict()
 	var again := BattleParley.choose(f.repo, f.state, token, "pass")
@@ -192,8 +192,7 @@ func test_killed_noble_costs_his_house() -> void:
 	for person: String in kin:
 		assert_eq(_opinion(f, person), int(before[person]) + int(kin[person]) - 5, person)
 		assert_eq(_opinion(f, person) - int(before[person]), -int(shown[0].params.amount), person + ": as the window said")
-	var worse: Array = duel.effects.filter(func(e: Dictionary) -> bool:
-		return e.kind == "opinion" and e.reason.key == "battle.reason.duel_killed_chosen")
+	var worse: Array = duel.effects.filter(func(e: Dictionary) -> bool: return e.kind == "opinion" and e.reason.key == "battle.reason.duel_killed_chosen")
 	assert_eq(worse.size(), kin.size())
 	assert_eq(duel.effects.filter(func(e: Dictionary) -> bool: return e.kind == "opinion").size(), rows.size() + kin.size())
 
@@ -210,8 +209,7 @@ func test_an_enemy_champions_death_costs_the_king_nothing_more() -> void:
 	assert_eq(duel.winner, "def")
 	assert_eq(duel.fate, "killed")
 	assert_false(f.battle.book.family_changes.is_empty(), "his kin at court are charged")
-	assert_eq(duel.effects.filter(func(e: Dictionary) -> bool:
-		return e.kind == "opinion" and e.reason.key == "battle.reason.duel_killed_chosen"), [])
+	assert_eq(duel.effects.filter(func(e: Dictionary) -> bool: return e.kind == "opinion" and e.reason.key == "battle.reason.duel_killed_chosen"), [])
 
 
 func test_a_call_with_no_one_to_answer_lapses() -> void:
@@ -224,7 +222,7 @@ func test_a_call_with_no_one_to_answer_lapses() -> void:
 	assert_eq(duel.winner, "")
 	assert_eq(duel.refused_by, "")
 	assert_eq(duel.effects, [])
-	assert_eq(f.battle.book.report_events.filter(func(e: Dictionary) -> bool: return e.kind == "duel"), [])
+	assert_eq(f.battle.book.report_events.filter(func(e: BattleNews) -> bool: return e.kind == "duel"), [])
 	assert_eq(int(f.state.ai_hosts[HOST].parley_after_day), f.state.absolute_day() + 10, "the host was challenged")
 	assert_eq(f.state.rng.to_dict(), rng)
 

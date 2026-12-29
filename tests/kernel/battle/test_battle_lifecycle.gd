@@ -121,7 +121,7 @@ func _in_battle(s: GameState, code: String) -> bool:
 
 
 func _kinds(events: Array, kind: String) -> Array:
-	return events.filter(func(e: Dictionary) -> bool: return String(e["kind"]) == kind)
+	return events.filter(func(e: BattleNews) -> bool: return e.kind == kind)
 
 
 func _next_day(s: GameState) -> void:
@@ -316,17 +316,17 @@ func test_round_uses_the_outcome_table_tier_of_the_odds() -> void:
 	var lost_f := BattleRounds.split_losses(fit_f, tier.attacker_loss_permille, tier.wounded_share_permille)
 	var lost_p := BattleRounds.split_losses(fit_p, tier.defender_loss_permille, tier.wounded_share_permille)
 	var events := BattleDay.settle_day(repo, s)
-	var round_ev: Dictionary = _kinds(events, "round")[0]
-	assert_eq(int(round_ev["odds"]), odds)
-	assert_eq(int(round_ev["eff"]), odds, "no dice")
-	assert_eq(String(round_ev["tier"]), tier.tier)
-	assert_eq(int(round_ev["att_power"]), a)
-	assert_eq(int(round_ev["def_power"]), d)
+	var fought: BattleNews.Round = _kinds(events, "round")[0]
+	assert_eq(fought.drawn.odds, odds)
+	assert_eq(fought.drawn.eff, odds, "no dice")
+	assert_eq(fought.tier, tier.tier)
+	assert_eq(fought.drawn.att_power, a)
+	assert_eq(fought.drawn.def_power, d)
 	assert_eq(People.count(s, f, "wounded"), int(lost_f["wounded"]))
 	assert_eq(People.count(s, f, "dead"), int(lost_f["dead"]))
 	assert_eq(People.count(s, p, "wounded"), int(lost_p["wounded"]))
 	assert_eq(People.count(s, p, "dead"), int(lost_p["dead"]))
-	assert_false(Msg.is_blank((round_ev["results"] as Dictionary)[p]["reason"]), "every loss carries its reason")
+	assert_false(Msg.is_blank(fought.results[p].reason), "every loss carries its reason")
 
 
 func test_hold_loses_heart_slower() -> void:
@@ -386,10 +386,10 @@ func test_battle_keeps_its_id_beyond_five_rounds_and_rout_until_separation() -> 
 	_next_day(s2)
 	var separated := BattleDay.settle_day(repo, s2)
 	assert_eq(s2.battles.size(), 0, "actual separation ends the routed battle")
-	var end: Dictionary = _kinds(separated, "end")[0]
-	assert_eq(int(end["battle_id"]), routed_id)
-	assert_eq(String(end["why"]), "rout_defender")
-	assert_eq(String(end["winner"]), "att")
+	var end: BattleNews.Over = _kinds(separated, "end")[0]
+	assert_eq(end.battle_id, routed_id)
+	assert_eq(end.why, "rout_defender")
+	assert_eq(end.winner, "att")
 	assert_eq(_kinds(separated, "start").size(), 0, "no replacement encounter")
 	assert_eq(_kinds(separated, "round").size(), 0, "no casualties after contact ends")
 
@@ -433,7 +433,7 @@ func test_evade_stance_starts_its_route_on_contact_and_leaves_once_apart() -> vo
 	_next_day(s)
 	var next := BattleDay.settle_day(repo, s)
 	assert_true(_in_battle(s, p), "no movement: still in it the next day")
-	assert_eq(_kinds(next, "round")[0]["def"], [q], "its neighbour has come up and fights alone")
+	assert_eq(_kinds(next, "round")[0].units_of("def"), [q] as Array[String], "its neighbour has come up and fights alone")
 	assert_false(s.regiments[p].tie.holds("disengaged_until"))
 
 
@@ -559,7 +559,7 @@ func test_march_away_mid_battle_removes_unit() -> void:
 	assert_eq(s.battles[0].def.units, [mine[0], mine[1]], "an order alone does not move the column clear")
 	assert_eq(ArmyRoute.order_of(repo, s, mine[0]), ArmySystem.ORDER_MARCH, "on its own orders")
 	assert_eq(s.regiments[mine[0]].dest_x_m, _spot(s).x - 30_000, "to where it was sent")
-	var left: Array = (_kinds(events, "round")[0] as Dictionary)["left"]
+	var left: Array[BattleNews.Leaver] = _kinds(events, "round")[0].left
 	assert_eq(left.size(), 0, "still within contact range")
 	# Place it at its route endpoint to isolate the physical exit condition.
 	_next_day(s)
@@ -581,9 +581,9 @@ func test_battle_with_one_side_emptied_ends() -> void:
 	_next_day(s)
 	var events := BattleDay.settle_day(repo, s)
 	assert_eq(s.battles.size(), 0, "no battle is left with one side")
-	var end: Dictionary = _kinds(events, "end")[0]
-	assert_eq(String(end["why"]), "emptied")
-	assert_eq(String(end["winner"]), "att")
+	var end: BattleNews.Over = _kinds(events, "end")[0]
+	assert_eq(end.why, "emptied")
+	assert_eq(end.winner, "att")
 	# a foe that vanishes (taken off by its host) leaves an empty side too
 	var s2 := _campaign(7)
 	_place(s2, p, _spot(s2))
@@ -594,7 +594,7 @@ func test_battle_with_one_side_emptied_ends() -> void:
 	var ev2 := BattleDay.settle_day(repo, s2)
 	assert_eq(s2.battles.size(), 0)
 	assert_eq(_kinds(ev2, "round").size(), 0, "no round with nobody to fight")
-	assert_eq(String((_kinds(ev2, "end")[0] as Dictionary)["why"]), "emptied")
+	assert_eq(_kinds(ev2, "end")[0].why, "emptied")
 
 
 ## --- determinism and the save ---------------------------------------------
@@ -602,7 +602,7 @@ func test_battle_with_one_side_emptied_ends() -> void:
 func _five_days(s: GameState) -> Array:
 	var all: Array = []
 	for n in 5:
-		all.append(BattleDay.settle_day(repo, s))
+		all.append(StateRecord.save_list(BattleDay.settle_day(repo, s)))
 		_next_day(s)
 	return all
 
@@ -622,7 +622,7 @@ func test_battle_state_is_deterministic() -> void:
 	var twin := GameState.from_dict(s.to_dict())
 	var a := _five_days(s)
 	var b := _five_days(twin)
-	assert_gt(_kinds(a[0], "start").size(), 0, "they fought")
+	assert_true((a[0] as Array).any(func(e: Dictionary) -> bool: return e["kind"] == "start"), "they fought")
 	assert_eq(a, b, "the same events")
 	assert_eq(StateRecord.save_list(s.battles), StateRecord.save_list(twin.battles))
 	assert_eq(StateRecord.save_table(s.regiments), StateRecord.save_table(twin.regiments))
@@ -648,7 +648,7 @@ func test_each_fight_draws_once_and_same_day_retry_is_inert() -> void:
 	_next_day(saved)
 	var next_events := BattleDay.settle_day(repo, s)
 	_assert_drawn(next_events, expected)
-	assert_eq(next_events, BattleDay.settle_day(repo, saved))
+	assert_eq(StateRecord.save_list(next_events), StateRecord.save_list(BattleDay.settle_day(repo, saved)))
 	assert_eq(s.rng.to_dict(), expected.to_dict())
 
 
@@ -656,10 +656,11 @@ func test_each_fight_draws_once_and_same_day_retry_is_inert() -> void:
 func _assert_drawn(events: Array, expected: Rng) -> void:
 	var rounds := _kinds(events, "round")
 	assert_eq(rounds.size(), 1)
-	assert_gt((rounds[0]["pairs"] as Array).size(), 0)
-	for pair: Dictionary in rounds[0]["pairs"]:
-		assert_eq(pair["roll"], expected.randi_range(0, 999))
-	assert_eq(rounds[0]["roll"], rounds[0]["pairs"][0]["roll"])
+	var drawn := (rounds[0] as BattleNews.Round).drawn
+	assert_gt(drawn.pairs.size(), 0)
+	for pair in drawn.pairs:
+		assert_eq(pair.outcome.roll, expected.randi_range(0, 999))
+	assert_eq(drawn.roll, drawn.pairs[0].outcome.roll)
 
 
 func _no_floats(v: Variant, where: String) -> void:
@@ -686,5 +687,5 @@ func test_a_battle_saves_whole_numbers_and_loads_back() -> void:
 	assert_eq(StateRecord.save_list(back.battles), StateRecord.save_list(s.battles), "the battle survives the save")
 	_next_day(s)
 	_next_day(back)
-	assert_eq(BattleDay.settle_day(repo, back), BattleDay.settle_day(repo, s),
+	assert_eq(StateRecord.save_list(BattleDay.settle_day(repo, back)), StateRecord.save_list(BattleDay.settle_day(repo, s)),
 		"and fights on the same after it")

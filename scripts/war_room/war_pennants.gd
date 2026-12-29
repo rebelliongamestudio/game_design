@@ -4,7 +4,7 @@ extends Node3D
 ## march order, planted at its destination; its slip reads "courier riding ·
 ## <the day he left>" until the courier hands the order over, then "order
 ## received" (a newer garrison courier turns it to "countermand riding");
-## struck when the column arrives (WarRoom.pennant_of turns {}).
+## struck when the column arrives (WarRoomAnswers.pennant_of turns null).
 ## A war-room DRAFT (WarDrafts) is a pale
 ## pennant of its own, `<code>_draft`, its slip "draft" (war_draft_alpha); a
 ## pencilled halt turns the real pennant's slip to "halt pencilled".
@@ -35,16 +35,16 @@ func setup(repo: DataRepository, view: WarRoomView) -> void:
 func rebuild(state: GameState, force := false) -> void:
 	var rect: Rect2 = _view.sheet_rect() if _view.sheet_index() >= 0 else Rect2()
 	var want: Array = []
-	for p: Dictionary in WarRoom.pieces(_repo, state, _view.drawn()):
-		var code := String(p["code"])
-		var pen := WarRoom.pennant_of(_repo, state, code)
-		var draft := WarDraft.of(state, code)
+	for p in _view.st.room.pieces(_view.drawn()):
+		var code := p.code
+		var pen := _view.st.room.pennant_of(code)
+		var draft := _view.st.orders.draft_of(code)
 		var why := Words.text(_repo, state, draft.refused) if draft != null else ""
-		if not pen.is_empty() and rect.has_point(pen["at"]):
-			var status := String(pen["status"])
+		if pen != null and rect.has_point(pen.at):
+			var status := pen.status
 			if draft != null and not draft.is_march():
 				status = "halt_draft" if why == "" else "refused"
-			want.append([code, pen["at"], status, int(pen.get("issued", 0)), why])
+			want.append([code, pen.at, status, pen.issued, why])
 		if draft != null and draft.is_march():
 			var to := draft.dest_px(_repo)
 			if rect.has_point(to):

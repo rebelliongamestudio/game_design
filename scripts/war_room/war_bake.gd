@@ -158,19 +158,31 @@ func heights(rect: Rect2, nx: int, nz: int) -> PackedFloat32Array:
 	return out
 
 
-## Reads the woods' bitmap, once (~20 ms: WarRelief's thread reads it for the
-## first sheet's ink, ahead of the main thread asking).
-func read_woods() -> void:
+## Whether the woods' bitmap is still to be read.
+func lacks_woods() -> bool:
+	return _woods == null
+
+
+## The woods' bitmap from its file (~20 ms), null without one. It keeps nothing, so a thread may ask: WarRelief's
+## reads it for the first sheet's ink, ahead of the main thread asking.
+func load_woods() -> Image:
 	var path := _dir + "/woods.png"
-	if _woods == null and FileAccess.file_exists(path):
-		_woods = Image.load_from_file(path)  # res://: exported, the res:// tree is the pack
+	return Image.load_from_file(path) if FileAccess.file_exists(path) else null   # res://: exported, the res:// tree is the pack
+
+
+## Keeps the bitmap a thread has loaded, unless it was read meanwhile. Main thread only, as `woods` is: every
+## sheet's ink reads this one bake.
+func keep_woods(loaded: Image) -> void:
+	if _woods == null:
+		_woods = loaded
 
 
 ## The woods over a pack rect, every `step_px` pack px where a canopy is:
 ## {at (pack px), cover, conifer}.
 func woods(rect: Rect2, step_px: float) -> Array:
 	var out: Array = []
-	read_woods()
+	if _woods == null:
+		_woods = load_woods()
 	if _woods == null:
 		return out
 	var k := _m_per_px / (_vm * 2.0)   # woods texels per pack px

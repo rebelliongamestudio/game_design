@@ -1,7 +1,7 @@
 class_name Map3DBorderDraft
 extends FrameLabour
 ## The borders of one moment, worked out away from the frame: made on the main thread, where it
-## takes what it reads (RealmBorders of its own, never the game's state),
+## takes what it reads (LandAnswers.borders, its own, never the game's state),
 ## then `work` on a thread, then read by Map3DLayerBorders. Its lines are ribbon arrays (Map3DBorders.ribbon_arrays).
 
 ## Every kingdom's border: the ink's and its halo's.
@@ -26,9 +26,9 @@ var _colours: Dictionary = {}
 var _coast_m := 0.0
 
 
-func _init(ctx: Map3DContext, qual: Map3DQualityView, state: GameState) -> void:
+func _init(ctx: Map3DContext, qual: Map3DQualityView, land: LandAnswers) -> void:
 	_repo = ctx.repo
-	__borders = RealmBorders.now(_repo, state)
+	__borders = land.borders()
 	_meta = ctx.meta
 	_step_m = qual.line_step()
 	_height = ctx.height_at

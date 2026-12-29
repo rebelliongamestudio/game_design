@@ -214,6 +214,8 @@ func pump() -> Dictionary:
 			replies[id] = m["reply"]
 			if m["kind"] == &"resolve_battle_decision":
 				clock.decision_answered(m["reply"])
+			if m["reply"] is OrderOutcome:
+				InterfaceSounds.play(self, heard_as(m["reply"]))
 			var entry: Array = __on_reply.get(id, [])
 			__on_reply.erase(id)
 			# a reply whose caller was freed meanwhile goes nowhere
@@ -225,6 +227,17 @@ func pump() -> Dictionary:
 		__seen_revision = kernel.revision
 		__deliver(&"revision", [])
 	return replies
+
+## What an order's answer is heard as, "" for nothing: turned down, gold paid, an order to the army.
+static func heard_as(outcome: OrderOutcome) -> String:
+	var paid := outcome.effects.any(func(effect: Effect) -> bool:
+		var moved := effect as Change.OfMetric
+		return moved != null and moved.metric in ["treasury", "lord_gold"] and moved.delta < 0.0)
+	if not outcome.ok:
+		return "refused"
+	if paid:
+		return "coin"
+	return "order" if outcome.action_code.begins_with("ARMY_") else ""
 
 ## The views read again what no command has changed: what they are to show of it has (DEV MODE).
 func redraw() -> void:
@@ -337,7 +350,7 @@ func publish_news(said: Dictionary) -> void:
 
 ## Voices a pending event's scene through the Voicer (Voicer.voice_event).
 func voice_event_scene(event: PendingEvent, cb: Callable) -> void:
-	__voice.voicer().voice_event(event, kernel.state, kernel.data, cb)
+	__voice.voicer().voice_event(event, kernel.state, kernel.data, kernel.court, cb)
 
 ## The words of a council debate, from one model call for both voices, which every opening of
 ## its scene shares while the game runs. `cb` gets a DebateLines, or null when none came
@@ -354,7 +367,7 @@ func voice_debate(debate: CouncilDebate, cb: Callable) -> void:
 		return
 	__debate_asked = true
 	var day := debate.since_day
-	__voice.voicer().debate(debate, kernel.state, kernel.data, func(lines: DebateLines) -> void:
+	__voice.voicer().debate(debate, kernel.state, kernel.data, kernel.realm, kernel.people, func(lines: DebateLines) -> void:
 		if day != __debate_day:
 			return
 		__debate_asked = false
@@ -395,13 +408,13 @@ func submit_free_text(text: String, cb: Callable, speaker_hint: String = "",
 		cb.call(OrderReply.none(Msg.make("ui.court.prompt_cap")))
 		return
 	__prompts_this_tick += 1
-	var heard_by := CourtSpeech.listeners(kernel.data, kernel.state, audience)
+	var heard_by := kernel.people.listeners(audience)
 	run(&"hear", ["you", text, heard_by])
 	# One call, two parts: the kernel picks who answers
 	# BEFORE the call so the model speaks in one persona.
-	var speaker := CourtSpeech.speaker_for(kernel.data, kernel.state, text, speaker_hint, heard_by)
+	var speaker := kernel.people.speaker_for(text, speaker_hint, heard_by)
 	var event_id := PendingEvent.id_of(kernel.state.pending_event)
-	__voice.voicer().order(text, speaker, kernel.state, kernel.data,
+	__voice.voicer().order(text, speaker, kernel.state, kernel.data, kernel.laws, kernel.land, kernel.realm, kernel.court, kernel.muster, kernel.people,
 		func(answer: CourtAnswer) -> void:
 			if not Msg.is_ok(answer.error):
 				cb.call(OrderReply.none(answer.error))
@@ -409,7 +422,7 @@ func submit_free_text(text: String, cb: Callable, speaker_hint: String = "",
 			var result := OrderReply.new()
 			answer.event_id = event_id
 			result.done = run(&"apply_order", [answer])
-			if CourtSpeech.addressed_absent(kernel.state, answer.addressed, heard_by):
+			if kernel.people.addressed_absent(answer.addressed, heard_by):
 				# The player named someone who is NOT here:
 				# the herald's note replaces the model's voice.
 				result.said = CourtWords.nobody_here(kernel.data, kernel.state)

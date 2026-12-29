@@ -35,9 +35,8 @@ const MAX_CARDS := 4
 @export var font_px := 0
 
 
-func arm_of(repo: DataRepository, reg: Unit) -> String:
-	var arm := "fleet" if reg.is_naval else (reg.organization_arm if reg.organization_arm != "" else Units.arm_of(repo, reg))
-	return arm if glyphs.has(arm) else "unknown"
+func arm_of(seen: UnitSign) -> String:
+	return seen.arm if glyphs.has(seen.arm) else "unknown"
 
 
 ## A realm's hue on its units' frames: the tunics' family, at one lightness for every realm.
@@ -46,16 +45,16 @@ func hue_of(repo: DataRepository, realm: String) -> Color:
 
 
 ## What a unit's symbol is grouped, drawn and picked by, its frame in `hue`; never its men.
-func point_of(repo: DataRepository, reg: Unit, pos: Vector2, hue: Color) -> Map3DSymbolPoint:
-	var realm := reg.kingdom_code
+func point_of(repo: DataRepository, seen: UnitSign, pos: Vector2, hue: Color) -> Map3DSymbolPoint:
+	var realm := seen.realm
 	var out := Map3DSymbolPoint.new()
-	out.code = reg.regiment_code
+	out.code = seen.code
 	out.pos = pos
-	out.arm = arm_of(repo, reg)
+	out.arm = arm_of(seen)
 	out.frame = "own" if realm == repo.resolve_realm("player_realm") else "hostile"
 	out.side = out.frame + ":" + realm
-	out.royal = reg.is_royal
-	out.naval = reg.is_naval
+	out.royal = seen.is_royal
+	out.naval = seen.is_naval
 	out.ink = hue
 	return out
 

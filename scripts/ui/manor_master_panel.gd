@@ -8,7 +8,8 @@ extends VBoxContainer
 ## map; a house filter narrows it; the table is capped at
 ## manor_master_max_rows and says how many it left out. Clicking a row
 ## centres the map on the manor and rings it; activating (double click or
-## Enter) opens its card. All kernel truth, read live.
+## Enter) opens its card. The rows are the kernel's (LandAnswers.manors), which
+## gives of foreign land only what the king was told.
 
 ## This view's session: the nearest provider above it, found once as the view
 ## enters the tree (Session.of). A node used before it enters is handed it.
@@ -134,12 +135,12 @@ func reword() -> void:
 func refresh() -> void:
 	if session.kernel.state == null or session.kernel.data == null:
 		return
-	var sig := [session.kernel.state.get_instance_id(), RealmEconomy.realm_signature(session.kernel.state),
+	var sig := [session.kernel.state.get_instance_id(), session.kernel.realm.month_key(),
 		session.kernel.state.next_missive_id, DevMode.on, _all, _house_filter, _sort_column, _sort_descending]
 	if sig == _sig:
 		return
 	if not _read_now and is_inside_tree() and Engine.get_process_frames() == _settled_frame \
-			and not RealmEconomy.is_warm(session.kernel.data, session.kernel.state):
+			and not session.kernel.realm.is_reckoned():
 		if not _waiting:
 			_waiting = true
 			get_tree().process_frame.connect(_refresh_later, CONNECT_ONE_SHOT)
@@ -170,68 +171,28 @@ func _refresh_later() -> void:
 func _rebuild() -> void:
 	var repo := session.kernel.data
 	var state := session.kernel.state
-	var realm := repo.resolve_realm("player_realm")
-	var crown := MapManors.crown(state)
-	var cells: Array = []
-	if _all:
-		cells = repo.manors.keys()
-	else:
-		for province: String in MapOwnership.provinces_of(repo, state, realm):
-			cells.append_array(MapManors.manors_of_province(repo, province, session.kernel.state))
-	cells.sort()
-	# Every row's month at once: one cached province read each, not a line
-	# per row (the table is refreshed on every new kernel revision, and the map
-	# scope is thousands of manors).
-	var lines := RealmEconomy.lines_table(repo, state, cells)
-	var houses: Dictionary = {}
+	var crown := session.kernel.land.crown()
+	var list := session.kernel.land.manors(_all, _house_filter)
 	var table_rows: Array = []
-	var crown_count := 0
-	var rents := 0
-	for cell: int in cells:
-		var house := MapManors.owner_of(repo, state, cell)
-		houses[house] = int(houses.get(house, 0)) + 1
-		var crowns := house == crown
-		if crowns:
-			crown_count += 1
-		var line: Dictionary = lines.get(cell, {})
-		var rent := int(line.get("tax", 0))
-		if crowns:
-			rents += rent
-		if _house_filter != "" and house != _house_filter:
-			continue
-		# The fog (Intel): a row about land the crown does
-		# not control shows no true people/rent/value — only what a letter has
-		# said, or nothing. The target is built fresh, per row, since a manor's
-		# own centre never moves.
-		var manor := MapTargets.on_map(repo, MapTarget.manor(cell))
-		var full := Intel.level(repo, state, manor) == "full"
-		var people_val := int(line.get("people", 0))
-		var people_text := str(people_val) if full else Words.text(repo, state, Intel.fact(repo, state, manor, "people", people_val)["text"])
-		var rent_shown: Variant = rent
-		var value_shown: Variant = ManorPrice.value_of_line(repo, state, cell, line)
-		if not full:
-			var tax_est := Intel.estimate(repo, state, manor, "tax")
-			rent_shown = Words.text(repo, state, tax_est["text"]) if not tax_est.is_empty() else "—"
-			value_shown = "—"
-		# No raw "people" int here: only people_text is read, and the true
-		# figure beside the fogged text that replaces it would invite a leak.
-		table_rows.append({"cell": cell, "label": MapManors.label_of(repo, cell),
-			"house": Words.say(session.kernel.data, session.kernel.state, "ui.manors.the_crown") if crowns else house, "family": house, "crowns": crowns,
-			"province": repo.province_label(MapManors.province_of(repo, cell, session.kernel.state)),
-			"people_text": people_text, "rent": rent_shown,
-			"value": value_shown, "full": full,
-			"buildings": ManorBuildings.buildings_of(state, cell).size(),
-			"focus": Words.focus_name(repo, ManorFocus.focus_of(repo, state, cell))})
+	for row in list.rows:
+		var crowns := row.house == crown
+		table_rows.append({"cell": row.cell, "label": MapManors.label_of(repo, row.cell),
+			"house": Words.say(session.kernel.data, session.kernel.state, "ui.manors.the_crown") if crowns else row.house, "family": row.house, "crowns": crowns,
+			"province": repo.province_label(row.province),
+			"people_text": str(row.people) if row.full else Words.text(repo, state, row.people),
+			"rent": row.tax if row.full else "—" if row.tax is String and row.tax == "" else Words.text(repo, state, row.tax),
+			"value": row.value if row.full else "—", "full": row.full,
+			"buildings": row.buildings, "focus": Words.focus_name(repo, row.focus)})
 	table_rows.sort_custom(_compare)
 	var cap := int(repo.bal("manor_master_max_rows"))
 	_left_out = maxi(table_rows.size() - cap, 0)
 	_rows = table_rows.slice(0, cap)
-	_fill_houses(houses, crown)
+	_fill_houses(list.houses, crown)
 	_fill_tree()
 	var scope := Words.say(session.kernel.data, session.kernel.state, "ui.manors.scope_realm") if not _all else Words.say(session.kernel.data, session.kernel.state, "ui.manors.scope_map")
 	# Two figures side by side read as one ("holds 12, 364 gold"):
 	# each says what it counts.
-	_summary.text = Words.say(session.kernel.data, session.kernel.state, "ui.manors.summary", {"count": cells.size(), "scope": scope, "crown": crown_count, "gold": UiPalette.format_int(rents)}) + (Words.say(session.kernel.data, session.kernel.state, "ui.manors.left_out", {"count": _left_out}) if _left_out > 0 else "")
+	_summary.text = Words.say(session.kernel.data, session.kernel.state, "ui.manors.summary", {"count": list.count, "scope": scope, "crown": list.houses.get(crown, 0), "gold": UiPalette.format_int(list.crown_tax)}) + (Words.say(session.kernel.data, session.kernel.state, "ui.manors.left_out", {"count": _left_out}) if _left_out > 0 else "")
 
 func _compare(a: Dictionary, b: Dictionary) -> bool:
 	# A fogged row (Intel: not full) carries no true value to sort by, so it
@@ -286,7 +247,7 @@ func _fill_tree() -> void:
 		item.set_text(0, String(r["label"]).trim_suffix(" Manor"))
 		item.set_text(1, Words.say(session.kernel.data, session.kernel.state, "ui.manors.crown_short") if bool(r["crowns"]) else String(r["house"]))
 		# The holding house's arms before its name.
-		var arms := HouseArms.texture_of_house(session.kernel.data, session.kernel.state, String(r["family"]))
+		var arms := HouseArms.texture_of_house(session.kernel.data, session.kernel.land, String(r["family"]))
 		if arms != null:
 			item.set_icon(1, arms)
 			item.set_icon_max_width(1, ARMS_PX)

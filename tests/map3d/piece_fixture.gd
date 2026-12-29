@@ -3,6 +3,26 @@ extends RefCounted
 ## figures; the rest of its build and parts are set on the result.
 
 
+## The game as the map reads it for a test of one field in DEV MODE, where every realm's units are drawn: those
+## that stood further than AWAY_M from the field when it was made are left out. There are some three hundred of
+## them, seconds to build and milliseconds a step, and nothing on the field sees one. The state keeps them all.
+class FieldView extends Map3DGameView:
+	const AWAY_M := 100000
+	var __away: Dictionary[String, bool] = {}
+
+
+	func _init(p_repo: DataRepository, state: GameState, field_m: Vector2i) -> void:
+		super(p_repo)
+		state_fn = func() -> GameState: return state
+		for code: String in ArmySystem.roster(p_repo, state):   # the rules, not the answers, which tell of no unseen unit
+			if (Units.at_m(p_repo, state, code) - field_m).length() > AWAY_M:
+				__away[code] = true
+
+
+	func regiments() -> Array[UnitSign]:
+		return super().filter(func(unit: UnitSign) -> bool: return not __away.has(unit.code))
+
+
 ## A piece of `node` with these players and figures.
 static func piece(node: Node3D, anims: Array = [], figs: Array = []) -> Map3DPiece:
 	var b := Map3DPieceBuild.new()

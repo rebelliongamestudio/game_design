@@ -74,22 +74,17 @@ static func royal_family(repo: DataRepository) -> String:
 	return MapManors.house_name_of(repo, capital.province_code) if capital != null else ""
 
 ## The province a family is seated in; "" when it holds none.
-static func seat_province(repo: DataRepository, state: GameState, family: String) -> String:
+static func seat_province(repo: DataRepository, land: LandAnswers, family: String) -> String:
 	if family == "":
 		return ""
-	var name := family
-	if state != null and family == MapManors.crown(state):
-		var was := state.house_was
-		if was != "":
-			name = was
-	return String(_seat_table(repo).get(name, ""))
+	return String(_seat_table(repo).get(land.pack_name_of(family) if land != null else family, ""))
 
 static func key_of_province(repo: DataRepository, province_code: String) -> String:
 	var capital := repo.provinces[province_code].capital_burg if repo.provinces.has(province_code) else ""
 	return ("seat_" + capital) if capital != "" else ("province_" + province_code)
 
-static func key_of_house(repo: DataRepository, state: GameState, family: String) -> String:
-	var seat := seat_province(repo, state, family)
+static func key_of_house(repo: DataRepository, land: LandAnswers, family: String) -> String:
+	var seat := seat_province(repo, land, family)
 	return key_of_province(repo, seat) if seat != "" else ""
 
 static func key_of_kingdom(kingdom_code: String) -> String:
@@ -166,7 +161,7 @@ static func _borrow_table(repo: DataRepository) -> Dictionary:
 	var counts := {"own": 0, "bound": 0, "borrowed": 0, "repeated": 0, "missing": 0}
 	var bound_art: Dictionary = {}
 	for k: String in repo.arms_bindings:
-		bound_art[String(repo.arms_bindings[k])] = true
+		bound_art[arms_path(String(repo.arms_bindings[k]))] = true
 	var src := pool(repo)
 	var kingdom_pool: Array = (src["kingdom"] as Array).filter(func(p: String) -> bool: return not bound_art.has(p))
 	var house_pool: Array = (src["house"] as Array).filter(func(p: String) -> bool: return not bound_art.has(p))
@@ -221,8 +216,8 @@ static func texture_of_key(repo: DataRepository, key: String) -> Texture2D:
 		_textures[path] = load(path) as Texture2D if ResourceLoader.exists(path) else null
 	return _textures[path]
 
-static func texture_of_house(repo: DataRepository, state: GameState, family: String) -> Texture2D:
-	return texture_of_key(repo, key_of_house(repo, state, family))
+static func texture_of_house(repo: DataRepository, land: LandAnswers, family: String) -> Texture2D:
+	return texture_of_key(repo, key_of_house(repo, land, family))
 
 static func texture_of_kingdom(repo: DataRepository, kingdom_code: String) -> Texture2D:
 	return texture_of_key(repo, key_of_kingdom(kingdom_code))

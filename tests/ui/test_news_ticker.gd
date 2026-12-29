@@ -308,9 +308,9 @@ func test_our_own_regiments_making_way_are_no_news() -> void:
 			march.halted_by = ""
 			march.road_blocked_by = ""
 			march.set(field, ours[1]))
-		assert_eq(DayNews.lines(data, session.kernel.state, out), [], field + " by our own")
+		assert_eq(session.kernel.letters.headlines_of(out), [], field + " by our own")
 		session.fixture(func(st: GameState) -> void: Regiment.edit_of(st, ours[0]).march.set(field, theirs))
-		var said := DayNews.lines(data, session.kernel.state, out)
+		var said := session.kernel.letters.headlines_of(out)
 		assert_eq(said.size(), 1, field + " by a foreign column is news")
 
 

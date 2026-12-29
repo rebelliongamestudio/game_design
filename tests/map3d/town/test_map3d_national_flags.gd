@@ -51,7 +51,7 @@ func test_a_town_the_rebels_take_changes_its_flag_for_theirs() -> void:
 	var rebels := repo.resolve_realm("rebel_realm")
 	var town := ""
 	for code: String in repo.burgs:
-		if Map3DNationalFlag.city_realm(repo, state, code) == crown:
+		if LandAnswers.new(repo, func() -> GameState: return state).realm_of_town(code) == crown:
 			town = code
 			break
 	var h := Map3DHouse.new("cottage_a")
@@ -70,12 +70,12 @@ func test_city_flag_follows_current_province_owner() -> void:
 	var state := GameState.new()
 	var burg: String = repo.burgs.keys()[0]
 	var province := repo.province_of_burg(burg)
-	var owner := Map3DNationalFlag.city_realm(repo, state, burg)
+	var owner := LandAnswers.new(repo, func() -> GameState: return state).realm_of_town(burg)
 	var next := repo.resolve_realm("player_realm")
 	if next == owner: next = repo.resolve_realm("raider_realm")
 	state.province_owner[province] = next
-	assert_eq(Map3DNationalFlag.city_realm(repo, state, burg), next)
-	assert_eq(Map3DNationalFlag.city_realm(repo, null, burg), owner)
+	assert_eq(LandAnswers.new(repo, func() -> GameState: return state).realm_of_town(burg), next)
+	assert_eq(LandAnswers.new(repo, func() -> GameState: return null).realm_of_town(burg), owner)
 
 func test_roof_mount_is_a_real_mesh_vertex() -> void:
 	var box := BoxMesh.new()

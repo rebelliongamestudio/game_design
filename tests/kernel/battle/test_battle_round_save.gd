@@ -21,12 +21,12 @@ func test_a_resolved_round_keeps_these_keys() -> void:
 	var repo := SuiteData.repo()
 	var f := DrawnUp.draw_up(DrawnUp.field(repo, 11, ["infantry"], ["infantry"]))
 	var state: GameState = f.state
-	var event := {}
+	var event := {}   # as it is saved
 	for day in DAYS:
 		var result := BattleDay.step(repo, state, DrawnUp.ID)
-		for e: Dictionary in result.events:
-			if event.is_empty() and e["kind"] == "round":
-				event = e
+		for news in result.events:
+			if event.is_empty() and news is BattleNews.Round:
+				event = news.to_dict()
 		if not event.is_empty():
 			break
 		state.day += 1

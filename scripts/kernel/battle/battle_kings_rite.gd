@@ -73,10 +73,15 @@ static func slighted(repo: DataRepository, state: GameState, battle: Battle, man
 			and int(other.attributes.get("prestige", 50)) >= int(raised.attributes.get("prestige", 50)))
 
 
-## The morale a prayer gives each of the crown's units: more where the church thinks well of the crown.
+## The morale a prayer gives each of the crown's units, with what a pious realm adds to it.
 static func prayer_morale(repo: DataRepository, state: GameState) -> int:
+	return int(repo.bal("rite_pray_morale")) + pious_morale(repo, state)
+
+
+## What a prayer's morale gains where the church thinks well of the crown, 0 elsewhere.
+static func pious_morale(repo: DataRepository, state: GameState) -> int:
 	var pious := float(state.metrics.get("church_opinion", 0.0)) >= repo.bal("rite_pray_pious_min")
-	return int(repo.bal("rite_pray_morale")) + (int(repo.bal("rite_pray_pious_morale")) if pious else 0)
+	return int(repo.bal("rite_pray_pious_morale")) if pious else 0
 
 
 ## Whether the crown struck at once and the enemy has not yet fought the round he is unready for: he
@@ -87,10 +92,10 @@ static func struck(state: GameState, battle: Battle) -> bool:
 
 
 ## The player's `choice` in `asked`, carried out: the day's line of it, with what it moved, as the
-## battle's report and the letter have it; {} when nothing is done.
-static func perform(repo: DataRepository, state: GameState, battle: Battle, asked: BattleRite.Choice, choice: String) -> Dictionary:
+## battle's report and the letter have it; null when nothing is done.
+static func perform(repo: DataRepository, state: GameState, battle: Battle, asked: BattleRite.Choice, choice: String) -> BattleNews.Rite:
 	if choice == PASS:
-		return {}
+		return null
 	var effects: Array = []
 	var man := choice.trim_prefix(RAISE) if choice.begins_with(RAISE) else ""
 	if man != "":
@@ -111,11 +116,14 @@ static func perform(repo: DataRepository, state: GameState, battle: Battle, aske
 	return line
 
 
-static func __line(state: GameState, battle: Battle, token: String, rite: String, man: String, effects: Array) -> Dictionary:
-	return {"kind": STEP, "battle_id": battle.id, "token": token,
-		"crown_side": BattleParley.crown_side(state, battle), "rite": rite, "man": man,
-		"effects": effects, "att": battle.att.codes(), "def": battle.def.codes(), "town": battle.town,
-		"place_x_m": battle.at().x, "place_y_m": battle.at().y}
+static func __line(state: GameState, battle: Battle, token: String, rite: String, man: String, effects: Array) -> BattleNews.Rite:
+	var line := BattleNews.Rite.new(STEP, battle.id, BattleNews.Field.of(battle))
+	line.token = token
+	line.crown_side = BattleParley.crown_side(state, battle)
+	line.rite = rite
+	line.man = man
+	line.effects = effects
+	return line
 
 
 ## Whether the royal banner flies over the crown's men in `battle`.
@@ -132,7 +140,7 @@ static func morale_decay_permille(repo: DataRepository, state: GameState, battle
 ## The end of `battle`, won by `winner` ("" for nobody): what the king pays for a field lost under his
 ## banner, as the day's line of it; [] when it did not fly or the field was not lost. The winner's units
 ## tell whose the field is: a beaten side may have none left.
-static func settle_banner(repo: DataRepository, state: GameState, battle: Battle, winner: String) -> Array:
+static func settle_banner(repo: DataRepository, state: GameState, battle: Battle, winner: String) -> Array[BattleNews]:
 	if not banner_flies(battle) or winner == "" \
 			or battle.side(winner).counted().any(func(code: String) -> bool: return state.regiments.has(code)):
 		return []
@@ -141,7 +149,7 @@ static func settle_banner(repo: DataRepository, state: GameState, battle: Battle
 	BattleParley.charge_court(repo, state, token, Msg.make("battle.reason.rite_banner_lost"),
 		{"legitimacy": -int(repo.bal("rite_banner_lost_legitimacy")), "every": -int(repo.bal("rite_banner_lost_opinion"))}, effects)
 	var line := __line(state, battle, token, BANNER_LOST, "", effects)
-	line["crown_side"] = BattleParley.other_side(winner)
+	line.crown_side = BattleParley.other_side(winner)
 	return [line]
 
 

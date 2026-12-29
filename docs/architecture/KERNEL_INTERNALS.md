@@ -191,6 +191,9 @@ into the state:
    parts, is an error when the class's plan is made (`clashes()`; `test_state_record.gd`
    checks every kernel record). How the save lies decides only `to_dict` and `read`, never
    which class a field belongs to.
+   A list may hold *several classes* that extend the one it names (`BattleNews`, one class for
+   each kind of news of a battle). The named class overrides `_as_saved(row)`, which gives the
+   record a saved row is read into; everything else, the copies too, goes by the record's own class.
 5. Look for what read the table as plain data: `table.hash()` now sees only which records are
    in it, so a cache key adds `StateRecord.revision_of(table)` (`revision_of_list` for a
    list), `==` compares identity, and `duplicate(true)` copies the table and not the records
@@ -222,6 +225,9 @@ Derived indexes are never saved and are rebuilt when stale:
   never returns a cohort that no longer holds the person.
 - `Hazards` cell index, keyed by the state object and `state.hazards_rev`.
 - `BattleContacts.contact_scan`: per-scan bounds and distances for contact detection.
+- `QuietPairs` (in `state.cache`): the pairs of foes the last contact scan passed over, with what it
+  read of each unit and of them all; the next scan looks only at pairs with a unit that has stirred.
+  What the scan newly reads to pass a pair over is added to what `QuietPairs` keeps.
 
 ### 4.1 Caches and static state
 

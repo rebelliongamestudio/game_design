@@ -1,7 +1,7 @@
 class_name Map3DDuelDriver
 extends RefCounted
 ## Plays the front ranks' blows on the drawn battle blocks, once a frame from Map3DLayerUnits.step.
-## A figure strikes only in a fight the kernel fights today (BattleEngagement.pairs): the front men
+## A figure strikes only in a fight the kernel fights today (BattleAnswers.fights): the front men
 ## of its two blocks pair with the foe before them, standing where their blocks stand them. A paired
 ## figure leaves its piece's action for its pair's turns: one schedule drives both, so the strike
 ## and the reply meet; the duel's own clock stops with the game's and runs in real seconds at any
@@ -73,8 +73,8 @@ func step(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, pieces: 
 			bursts.full_m = ctx.repo.bal("map3d_impact_full_m")
 	if bursts != null:
 		bursts.eye = cam.camera.global_position if cam.camera != null else Vector3.INF
-	falls.watch(game.state())
-	run(gather(ctx, game, pieces), delta, game.clock_speed() > 0, __tune)
+	falls.watch(game)
+	run(gather(game, pieces), delta, game.clock_speed() > 0, __tune)
 	sound.play_swings(ctx.repo, cam.camera)
 	sound.play_impacts(ctx.repo, cam.camera, take_impacts())
 	volleys.step(ctx, cam, game, pieces, delta)
@@ -97,17 +97,16 @@ func fall(child: Map3DPiece, art: FigureArt, tune: Map3DDuelTune, battle := -1, 
 ## The fights the kernel fights today, each with the front figures of its two blocks that are drawn
 ## and stand in their places. Those who strike with no foe of their own before them are `loose`: a
 ## storm's stormers, who strike at the defences, and a main block whose arm has no duel (the king's).
-static func gather(ctx: Map3DContext, game: Map3DGameView, pieces: Dictionary) -> Array[Map3DDuelPairing.Fight]:
+static func gather(game: Map3DGameView, pieces: Dictionary) -> Array[Map3DDuelPairing.Fight]:
 	var out: Array[Map3DDuelPairing.Fight] = []
-	var st := game.state()
-	var battles: Dictionary = {}
+	var battles: Dictionary[int, bool] = {}
 	for code: String in pieces:
 		if (pieces[code] as Map3DPiece).in_battle() and not code.begins_with(Sighting.GHOST_CODE):
-			var battle := Battle.of(st, code)
-			if battle != null:
-				battles[battle.id] = battle  # a hand-built battle may carry none
+			var stand := game.battles.stand_of(code)
+			if stand != null:
+				battles[stand.battle] = true
 	for id: int in battles:
-		for pair in Map3DBattleGroups.fights(ctx, game, battles[id]):
+		for pair in game.battles.fights(id):
 			var fight := Map3DDuelPairing.Fight.new()
 			fight.a = __front(pieces, pair.att)
 			fight.b = __front(pieces, pair.def)
@@ -116,7 +115,10 @@ static func gather(ctx: Map3DContext, game: Map3DGameView, pieces: Dictionary) -
 					var storms: bool = pair.kind == "storm" and side == "att"
 					var mute: bool = code == pair.main(side) and pieces.has(code) \
 						and not LookTables.all().figure_art((pieces[code] as Map3DPiece).build.model).strikes()
-					if (storms or mute) and pieces.has(code) and not BattleLines.is_shooter(ctx.repo, st, code):
+					if not (storms or mute) or not pieces.has(code):
+						continue
+					var stand := game.battles.stand_of(code)   # null: he came to it within the day
+					if stand != null and not stand.shooter:
 						fight.loose.append_array(__front(pieces, code, false))
 			out.append(fight)
 	for code: String in pieces:  # the horse out on their ride, at the men they have come to

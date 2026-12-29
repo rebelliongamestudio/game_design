@@ -114,6 +114,7 @@ func __make_list() -> void:
 				line.alignment = HORIZONTAL_ALIGNMENT_LEFT
 				line.text = __said(entry, "title")
 				line.pressed.connect(show_entry.bind(entry.code))
+				InterfaceSounds.set_kind(line, "page")
 				%List.add_child(line)
 				__rows[entry.code] = line
 
@@ -153,6 +154,7 @@ func __point_at(codes: Array[String]) -> void:
 		link.focus_mode = Control.FOCUS_NONE
 		link.text = __said(entry_of(code), "title")
 		link.pressed.connect(show_entry.bind(code))
+		InterfaceSounds.set_kind(link, "page")
 		%Links.add_child(link)
 	%See.visible = not codes.is_empty()
 

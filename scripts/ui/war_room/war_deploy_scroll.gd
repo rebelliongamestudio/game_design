@@ -80,7 +80,7 @@ func sealing() -> bool:
 
 
 func refresh() -> void:
-	button().disabled = session.kernel.state == null or not WarDrafts.any(session.kernel.state) or sealing()
+	button().disabled = not session.kernel.orders.has_drafts() or sealing()
 	button().tooltip_text = Words.say(session.kernel.data, session.kernel.state, "ui.war.deploy.resolutions") if not button().disabled \
 		else Words.say(session.kernel.data, session.kernel.state, "ui.war.deploy.nothing_pencilled")
 	button().queue_redraw()
@@ -89,7 +89,7 @@ func refresh() -> void:
 ## Unroll the resolutions: a line a draft, a refused one in the bad ink with
 ## its reason, the total under them.
 func unroll() -> void:
-	if sealing() or session.kernel.state == null or not WarDrafts.any(session.kernel.state):
+	if sealing() or not session.kernel.orders.has_drafts():
 		return
 	var r: WarDrafts.Review = session.kernel.query(&"review_drafts")
 	var lines: VBoxContainer = %Lines
@@ -104,7 +104,7 @@ func unroll() -> void:
 		lab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var fig := Label.new()   # days and gold, right-aligned, never wrapped
 		fig.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		lab.text = line_words(session.kernel.data, session.kernel.state, l)
+		lab.text = line_words(session.kernel.data, session.kernel.state, session.kernel.units, session.kernel.land, l)
 		if Words.refuses(l.refusal):
 			lab.text += "\n" + Words.text(session.kernel.data, session.kernel.state, l.refusal)   # no price: it cannot run
 			lab.theme_type_variation = &"DeployBad"
@@ -128,9 +128,9 @@ func unroll() -> void:
 
 ## A review line's words: who, where
 ## to, its supply point and a front's hold.
-static func line_words(data: DataRepository, state: GameState, l: WarDrafts.Line) -> String:
-	var who := Units.label_of(data, l.code, state, l.code)
-	var text := Words.say(data, state, "ui.war.deploy.march", {"who": who, "place": MapManors.place_label(data, state, l.draft.dest_px(data))}) \
+static func line_words(data: DataRepository, state: GameState, units: UnitAnswers, land: LandAnswers, l: WarDrafts.Line) -> String:
+	var who := units.label_of(l.code, l.code)
+	var text := Words.say(data, state, "ui.war.deploy.march", {"who": who, "place": land.place_label(l.draft.dest_px(data))}) \
 		if l.draft.is_march() else Words.say(data, state, "ui.war.deploy.halt", {"who": who})
 	if l.draft.besieged != "":
 		text = Words.say(data, state, "ui.war.deploy.besiege", {"who": who, "town": l.draft.besieged})
@@ -166,7 +166,7 @@ func seal() -> void:
 	_phase = "wax"
 	_t = 0.0
 	_sealing_state = session.kernel.state
-	_seal_tex = HouseArms.texture_of_house(session.kernel.data, session.kernel.state, MapManors.crown(session.kernel.state))
+	_seal_tex = HouseArms.texture_of_house(session.kernel.data, session.kernel.land, session.kernel.land.crown())
 	(%Seal as Button).disabled = true
 	(%NotYet as Button).disabled = true
 	refresh()

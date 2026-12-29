@@ -68,6 +68,9 @@ const LAST := [EMPTY_SEAL, GRAVESIDE, "c0_39", "c0_39c", "c0_39s", "c0_38f", "c0
 ## one it denies. How the king's brother and the war ended, and whether the winter is over, is not on the
 ## chain's paths, so the walk takes each of them.
 const CLOSE := "c0_br_close"
+## A path's own fact for the walk: the four figures are held on it (the clauses with "<" or ">").
+const FIGURES := "the figures are held"
+enum Figures { HELD, FALLEN, AS_ON_THE_PATH }
 const REVOLT := "revolt=half_brother:"
 const TOWN_HELD := "town_held=main|reserve|raider"
 const TOWN_FELL := "town_lost=main|reserve"
@@ -1318,6 +1321,8 @@ func test_the_works_never_make_up_a_shut_granary() -> void:
 ## It notes every fact a beat asks for (Facts.has) and goes again, remembering those, until
 ## a walk asks for nothing new; that last walk never asked for a fact it had forgotten, so
 ## what it found is what a walk that forgets nothing would find.
+## Whether the figures are held and the silver was seen are facts like any other, so what
+## comes after the last beat that asks for them is walked once, not once for each.
 ## The saddlebag of the foray is the war's to give, not the chain's, so the
 ## chain is walked with it and without.
 func test_every_path_is_walked_and_no_scene_is_false() -> void:
@@ -1347,11 +1352,14 @@ func test_every_path_is_walked_and_no_scene_is_false() -> void:
 		wrong = []
 		paths = 0
 		states = 0
-		for bond_kept: bool in [true, false]:
+		var walked := {}
+		for held: bool in [true, false]:
 			for silver: bool in [true, false]:
-				var walked := {}
-				paths += _walk("c0_01", {"foray_silver_seen": true} if silver else {}, "", bond_kept, s, walked, 0)
-				states += walked.size()
+				var facts := {"foray_silver_seen": true} if silver else {}
+				if held:
+					facts[FIGURES] = true
+				paths += _walk("c0_01", facts, "", s, walked, 0)
+		states = walked.size()
 	gut.p("%d paths, %d states, %d walks" % [paths, states, walks])
 	assert_eq(known, __learned(), "the last walk asked for nothing it had forgotten")
 	assert_eq(wrong.slice(0, 20), [], "%d scenes or answers are wrong" % wrong.size())
@@ -1445,20 +1453,31 @@ func __expect(right: bool, fault: String, road: String) -> void:
 		wrong.append("%s, after %s" % [fault, road])
 
 
+## Of a path's facts those that `beat` or a later one asks for.
+func __that_matter(beat: String, facts: Dictionary) -> Dictionary:
+	var kept := {}
+	for fact: String in matters.get(beat, {}):
+		if facts.has(fact):
+			kept[fact] = true
+	return kept
+
+
+## The state of a path at `beat`, as `walked` remembers it.
+func __called(beat: String, kept: Dictionary) -> String:
+	var names := kept.keys()
+	names.sort()
+	return "%s|%s" % [beat, ",".join(PackedStringArray(names))]
+
+
 ## How many paths go on from here to the end of what is built. `road` is the first path that
 ## led here, for a fault to name.
-func _walk(event_id: String, facts: Dictionary, road: String, bond_kept: bool, s: GameState,
+func _walk(event_id: String, facts: Dictionary, road: String, s: GameState,
 		walked: Dictionary, depth: int) -> int:
 	if depth >= LONGEST:
 		fail_test("the chain runs longer than the chapter can, at " + event_id)
 		return 0
-	var kept := {}
-	for fact: String in matters.get(event_id, {}):
-		if facts.has(fact):
-			kept[fact] = true
-	var names := kept.keys()
-	names.sort()
-	var here := "%s|%s" % [event_id, ",".join(PackedStringArray(names))]
+	var kept := __that_matter(event_id, facts)
+	var here := __called(event_id, kept)
 	if walked.has(here):
 		return int(walked[here])
 	visited[event_id] = true
@@ -1475,8 +1494,9 @@ func _walk(event_id: String, facts: Dictionary, road: String, bond_kept: bool, s
 		__expect(proof == "", proof, road)
 	var closed := 0
 	var offered := 0
+	var to_close := false
 	for c: EventChoice in answers_of.get(event_id, []):
-		if not _holds(c.requires, flags, bond_kept, s):
+		if not _holds(c.requires, flags, Figures.AS_ON_THE_PATH, s):
 			continue
 		offered += 1
 		var next_flags := Facts.new(kept.duplicate(), flags.asked)
@@ -1512,7 +1532,7 @@ func _walk(event_id: String, facts: Dictionary, road: String, bond_kept: bool, s
 				if table == COUNTING:
 					beside = true
 					continue
-				for passed: bool in ([true, false] if table == SERMONS else [bond_kept]):
+				for passed: Figures in ([Figures.HELD, Figures.FALLEN] if table == SERMONS else [Figures.AS_ON_THE_PATH]):
 					for rule: BranchRule in data.chapter_branches.get(table, []):
 						if _holds(rule.requires, next_flags, passed, s):
 							nexts[rule.event_id] = true
@@ -1522,16 +1542,17 @@ func _walk(event_id: String, facts: Dictionary, road: String, bond_kept: bool, s
 		__expect(nexts.has("") == (event_id in GAPS), answer + " may bring no sermon", road)
 		__expect(next_flags.has("then:" + DEATH) == (event_id in GAPS or event_id in PREACHED), answer + " and Malvern's death", road)
 		if event_id in LETTERS:
-			closed += __walk_the_close(event_id, next_flags, way, bond_kept, s, walked, depth)
+			to_close = true
+			closed += __walk_the_close(next_flags.known, way, s, walked, depth)
 		elif event_id in LAST:
 			closed += 1
 		__expect(beside == (event_id in GAPS), answer + " and the counting-house", road)
 		if beside:
-			for short: bool in [true, false]:
+			for short: Figures in [Figures.HELD, Figures.FALLEN]:
 				for rule: BranchRule in data.chapter_branches[COUNTING]:
 					if _holds(rule.requires, next_flags, short, s):
 						if rule.event_id != "":
-							__walk_the_counting_house(rule.event_id, next_flags.has("coup_pending"), way, bond_kept, s, walked, depth + 1)
+							__walk_the_counting_house(rule.event_id, next_flags.has("coup_pending"), next_flags.has(FIGURES), way, s, walked, depth + 1)
 						break
 		if event_id in PREACHED:
 			nexts[""] = true
@@ -1541,42 +1562,51 @@ func _walk(event_id: String, facts: Dictionary, road: String, bond_kept: bool, s
 				var told := Facts.new(next_flags.known.merged({"arc:%s:%s" % [CROWD, ending]: true}), flags.asked)
 				var scene := __scene_of_the_ending(told, s)
 				to[scene] = true
-				_walk(scene, told.known, way, bond_kept, s, walked, depth + 1)
+				_walk(scene, told.known, way, s, walked, depth + 1)
 		for next: String in nexts:
 			to[next if next != "" else DEATH] = true
 			if next != "":
-				closed += _walk(next, next_flags.known, way, bond_kept, s, walked, depth + 1)
+				closed += _walk(next, next_flags.known, way, s, walked, depth + 1)
 				continue
 			next_flags.known.erase("then:" + DEATH)   # it has come
 			# the war is over by then, and its silver may have been found where the road was open
 			for silver: bool in ([false] if next_flags.has("c0_smuggling_cut") else [false, true]):
 				closed += _walk(DEATH, next_flags.known.merged({"war_silver_found": true}) if silver else next_flags.known,
-					way, bond_kept, s, walked, depth + 1)
+					way, s, walked, depth + 1)
+	if to_close:
+		leads.get_or_add(event_id, {})[CLOSE] = true
 	__expect(offered > 0, event_id + " offers nothing in this state", road)
 	walked[here] = closed
 	return closed
 
 ## The counting-house, for all that the king may know of the Queen when it opens.
-func __walk_the_counting_house(beat: String, coup: bool, way: String, bond_kept: bool, s: GameState,
+func __walk_the_counting_house(beat: String, coup: bool, held: bool, way: String, s: GameState,
 		walked: Dictionary, depth: int) -> void:
 	for knows: Array in [[], [QUEEN_SEEN], [QUEEN_SEEN, QUEEN_LEFT]]:
 		var facts := {"coup_pending": true} if coup else {}
+		if held:
+			facts[FIGURES] = true
 		for fact: String in knows:
 			facts[fact] = true
 		var scene := beat
 		for rule: BranchRule in data.chapter_branches.get(beat, []):
-			if _holds(rule.requires, Facts.new(facts, {}), bond_kept, s):
+			if _holds(rule.requires, Facts.new(facts, {}), Figures.AS_ON_THE_PATH, s):
 				scene = rule.event_id
 				break
 		if scene != "":
-			_walk(scene, facts, way, bond_kept, s, walked, depth)
+			_walk(scene, facts, way, s, walked, depth)
 
 
-## The close behind the letter, for every way the three stories can have ended by then.
-func __walk_the_close(letter: String, flags: Facts, way: String, bond_kept: bool, s: GameState,
-		walked: Dictionary, depth: int) -> int:
+## The close behind the letter, for every way the three stories can have ended by then. It is
+## remembered like a beat: two paths that differ in nothing it asks for share it.
+func __walk_the_close(facts: Dictionary, way: String, s: GameState, walked: Dictionary, depth: int) -> int:
+	var kept := __that_matter(CLOSE, facts)
+	var here := __called(CLOSE, kept)
+	if walked.has(here):
+		return int(walked[here])
+	var flags := Facts.new(kept, asked.get_or_add(CLOSE, {}))
 	var closed := 0
-	var to: Dictionary = leads.get_or_add(letter, {})
+	var to: Dictionary = leads.get_or_add(CLOSE, {})
 	for valley: String in __endings_open_to(flags, s):
 		for brother: Array in BROTHERS_ENDS:
 			for war: Array in WARS_ENDS:
@@ -1585,10 +1615,11 @@ func __walk_the_close(letter: String, flags: Facts, way: String, bond_kept: bool
 					for fact: String in brother + war + season:
 						told.known[fact] = true
 					for rule: BranchRule in data.chapter_branches[CLOSE]:
-						if _holds(rule.requires, told, bond_kept, s):
+						if _holds(rule.requires, told, Figures.AS_ON_THE_PATH, s):
 							to[rule.event_id] = true
-							closed += _walk(rule.event_id, told.known, way, bond_kept, s, walked, depth + 1)
+							closed += _walk(rule.event_id, told.known, way, s, walked, depth + 1)
 							break
+	walked[here] = closed
 	return closed
 
 
@@ -1597,7 +1628,7 @@ func __walk_the_close(letter: String, flags: Facts, way: String, bond_kept: bool
 func __endings_open_to(flags: Facts, s: GameState) -> Array:
 	var out := {}
 	for rule in ChapterArcs.rules_of(data, CROWD):
-		if _holds(rule.requires, flags, true, s):
+		if _holds(rule.requires, flags, Figures.HELD, s):
 			out[rule.outcome] = true
 	return out.keys()
 
@@ -1607,7 +1638,7 @@ func __scene_of_the_ending(flags: Facts, s: GameState) -> String:
 	for beat in data.arc_beats:
 		if beat.arc_id == CROWD:
 			for rule: BranchRule in data.chapter_branches[beat.branch]:
-				if _holds(rule.requires, flags, true, s):
+				if _holds(rule.requires, flags, Figures.HELD, s):
 					return rule.event_id
 	return ""
 
@@ -1908,7 +1939,7 @@ func test_the_pool_respects_what_the_chapter_left() -> void:
 ## The branch/requires clauses this chapter actually uses, over a flag set:
 ## always, flag=, !flag=, seat_filled=, trait_of=, law= (the opening's laws), works_begun (nothing is built on the walk) and the four metric comparisons of the
 ## bond (which this walk fixes per pass rather than simulating).
-func _holds(expr: String, flags: Facts, bond_kept: bool, s: GameState) -> bool:
+func _holds(expr: String, flags: Facts, figures: Figures, s: GameState) -> bool:
 	var e := expr.strip_edges()
 	if e == "" or e == "always":
 		return true
@@ -1936,7 +1967,7 @@ func _holds(expr: String, flags: Facts, bond_kept: bool, s: GameState) -> bool:
 				or c == "works_begun":
 			got = TriggerDsl.evaluate(c, s, data)
 		elif "<" in c or ">" in c:
-			got = bond_kept  # the four figures, kept or lost, per pass
+			got = flags.has(FIGURES) if figures == Figures.AS_ON_THE_PATH else figures == Figures.HELD
 		else:
 			fail_test("the walk cannot read the clause: " + c)
 		if got != want:

@@ -594,3 +594,47 @@ func test_no_land_unit_starts_on_foreign_ground() -> void:
 		assert_eq(MapOwnership.owner_of(repo, state, prov), reg.kingdom_code,
 			"%s starts in %s" % [code, prov])
 	assert_gt(checked, 20)
+
+
+## Who garrisons a town is what garrison_town says of every regiment, whatever garrison_of passes over unasked:
+## at every town of the map, with regiments in seats, in camps, and either side of a town's reach.
+func test_a_towns_garrison_is_every_regiment_that_says_so() -> void:
+	var s := SuiteData.campaign(repo, 42)
+	var realm := repo.resolve_realm("player_realm")
+	var towns := TownStores.realm_towns(repo, s)
+	var abroad: String = repo.burgs.keys().filter(func(code: String) -> bool: return TownLand.realm_of(repo, s, code) != realm)[0]
+	__garrisons_agree(s, "as the reign opens")
+	var codes := s.regiments.keys()
+	codes.sort()
+	var orders: Array[String] = [ArmySystem.ORDER_GARRISON, ArmySystem.ORDER_STANDBY, ArmySystem.ORDER_MARCH]
+	for i: int in codes.size():
+		var entry := Regiment.edit_of(s, codes[i])
+		var town: String = abroad if i % 11 == 0 else towns[i % mini(towns.size(), 7)]
+		var reach := roundi(CampSlots.town_reach_m(repo, town))
+		var at := MapManors.town_point_m(repo, town) + Vector2i([0, reach - 60, reach + 60, 40000][i % 4], 0)
+		entry.x_m = at.x
+		entry.y_m = at.y
+		entry.order = orders[i % 3]
+		entry.camp_town = town if i % 5 == 0 else ""
+		if i % 9 == 0:
+			s.town_seat[town] = codes[i]
+	assert_gt(__garrisons_agree(s, "moved about"), 3, "several towns have a garrison")
+	s.province_owner[TownLand.province_of(repo, s, towns[0])] = repo.resolve_realm("raider_realm")
+	__garrisons_agree(s, "a province lost")
+
+
+## How many towns have one.
+func __garrisons_agree(s: GameState, when: String) -> int:
+	var said := {}
+	for code: String in s.regiments:
+		said.get_or_add(ArmyGround.garrison_town(repo, s, code), []).append(code)
+	var wrong: Array[String] = []
+	var held := 0
+	for town: String in repo.burgs:
+		var want: Array = said.get(town, [])
+		want.sort()
+		held += int(not want.is_empty())
+		if ArmyGround.garrison_of(repo, s, town) != want:
+			wrong.append(town)
+	assert_eq(wrong, [] as Array[String], when)
+	return held

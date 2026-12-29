@@ -138,18 +138,19 @@ func __war(state: GameState, days: int) -> String:
 				var order := battle.side(side).order
 				if order != null and order.kind == "retreat" and Msg.key_of(order.reason) == "battle.reason.host_draws_off" and not drew_off.has(battle.id):
 					drew_off[battle.id] = line_rounds.has(battle.id)
-		for event: Dictionary in engine.day_battles:
-			if event.get("kind", "") == "start" and event["town"] == "":
-				fields[event["battle_id"]] = true
-			if event.get("kind", "") == "round" and event["pairs"].any(func(pair: Dictionary) -> bool: return pair["kind"] == "line"):
-				line_rounds[event["battle_id"]] = int(line_rounds.get(event["battle_id"], 0)) + 1
-			if event.get("kind", "") == "pursuit":
-				for code: String in event["results"]:
-					cut[1 if Units.is_foe(state, code) else 0] += int(event["results"][code]["dead"]) + int(event["results"][code]["wounded"])
-			if event.get("kind", "") in ["start", "end"] and "--trace" in OS.get_cmdline_user_args():
-				print("%s day %d %s" % [String(event["kind"]).to_upper(), state.absolute_day() - __crossing(), event])
-			if event.get("kind", "") == "end" and int(event["rounds"]) > 0:
-				tally[__result(state, event)] += 1
+		for news in engine.day_battles:
+			if news.kind == BattleNews.START and news.field.town == "":
+				fields[news.battle_id] = true
+			if news is BattleNews.Round and (news as BattleNews.Round).drawn.pairs.any(func(pair: LinePair) -> bool: return pair.kind == "line"):
+				line_rounds[news.battle_id] = int(line_rounds.get(news.battle_id, 0)) + 1
+			if news is BattleNews.Pursuit:
+				for code in (news as BattleNews.Pursuit).results:
+					var toll := (news as BattleNews.Pursuit).results[code]
+					cut[1 if Units.is_foe(state, code) else 0] += toll.dead + toll.wounded
+			if news.kind in [BattleNews.START, BattleNews.END] and "--trace" in OS.get_cmdline_user_args():
+				print("%s day %d %s" % [news.kind.to_upper(), state.absolute_day() - __crossing(), news.to_dict()])
+			if news is BattleNews.Over and (news as BattleNews.Over).rounds > 0:
+				tally[__result(state, news)] += 1
 	print("DREW OFF %d fields met, left before the lines fought %d, after %d, rounds the lines fought %d, men cut down leaving %d / %d" % [
 		fields.size(), drew_off.values().count(false), drew_off.values().count(true),
 		line_rounds.values().reduce(func(sum: int, n: int) -> int: return sum + n, 0), cut[0], cut[1]])
@@ -165,11 +166,10 @@ func __war(state: GameState, days: int) -> String:
 		men[0] - __men(state, false), men[1] - __men(state, true), EnemyAi.plunder_of(__repo, state, __roles)]
 
 
-func __result(state: GameState, event: Dictionary) -> String:
-	var winner := String(event["winner"])
-	if winner == "":
+func __result(state: GameState, end: BattleNews.Over) -> String:
+	if end.winner == "":
 		return "drawn"
-	return "lost" if event[winner].any(func(c: String) -> bool: return Units.is_foe(state, c)) else "won"
+	return "lost" if end.units_of(end.winner).any(func(c: String) -> bool: return Units.is_foe(state, c)) else "won"
 
 
 func __over(state: GameState) -> bool:

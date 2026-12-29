@@ -48,8 +48,7 @@ static func step(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, p
 static func __set_out(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, pieces: Dictionary, battle: Battle,
 		today: int, t: float) -> void:
 	var riding: Dictionary = game.per_revision(StringName("battle_rides|%d" % battle.id),
-		func() -> Dictionary: return drawn_out(battle, BattleTacticUse.riding_out(ctx.repo, game.state(), battle,
-			Map3DBattleGroups.fights(ctx, game, battle))))
+		func() -> Dictionary: return drawn_out(battle, game.battles.riding_out(battle.id)))
 	# not before the day has begun: on a clock stopped at its dawn a block still walks into its place
 	var begun := t >= ctx.repo.bal("map3d_ride_begins_share") * ctx.repo.bal("time_day_seconds")
 	for code: String in battle.att.units + battle.def.units:

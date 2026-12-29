@@ -16,7 +16,7 @@ static func route_row(session: Session, key: String, fee := 0) -> Dictionary:
 ## A fleet's orders take no courier yet (CourierSystem.carries_orders), so
 ## its COMMIT and Cancel march read the rows that promise none.
 static func row_key(session: Session, key: String, code: String) -> String:
-	var reg := Units.row(session.kernel.data, code, session.kernel.state)
+	var reg := session.kernel.units.row(code)
 	if reg != null and not CourierSystem.carries_orders(reg) \
 			and key in ArmyOrderMenu.FLEET_ROWS:
 		return key + "_fleet"
@@ -38,13 +38,12 @@ static func refusal(session: Session, drafting: bool, action_code: String, code:
 		return paused_reason(session)
 	var req := ActionRequest.make(action_code, params.merged({"regiment": code}, true))
 	if action_code == "ARMY_MARCH":
-		var here := Units.position_of(session.kernel.data, session.kernel.state,
-			Units.row(session.kernel.data, code, session.kernel.state))
+		var here := session.kernel.units.position_of(code)
 		req.params["x"] = here.x
 		req.params["y"] = here.y   # where it stands: "already there" is no reason against a march
 	# a draft costs nothing until sealed: in the war room only the place can refuse it
-	var err := session.kernel.engine.actions.validate_place(req, session.kernel.state) if drafting \
-		else session.kernel.engine.actions.validate(req, session.kernel.state)
+	var err := session.kernel.orders.place_refusal_of(req) if drafting \
+		else session.kernel.orders.refusal_of(req)
 	# The one refusal a MARCH cannot answer yet is about the ground it has not
 	# been aimed at; everything else is a real reason to grey the row out.
 	if action_code == "ARMY_MARCH" and Msg.key_of(err) in ["order.refused.march_into_sea", "order.refused.fleet_inland", "order.refused.off_map",
@@ -76,7 +75,7 @@ static func march_here_row(session: Session, codes: Array, at: Vector2) -> Dicti
 	var going: Array = who_goes(session, false, codes)["going"]
 	var why := Msg.ok() if not going.is_empty() else refusal(session, false, "ARMY_MARCH", String(codes[0]))
 	var town := ArmyTerrain.town_at(data, at)
-	var siege := town != "" and ArmySieges.can_besiege(data, state, data.resolve_realm("player_realm"), town)
+	var siege := town != "" and session.kernel.sieges.can_besiege(town)
 	var said := {"n": maxi(going.size(), 1)}
 	return {"label": Words.say(data, state, "ui.map.army.besiege_here" if siege else "ui.map.army.march_here", said),
 		"hint": Words.say(data, state, "ui.map.army.besiege_here_hint" if siege else "ui.map.army.march_here_hint"),
@@ -84,12 +83,12 @@ static func march_here_row(session: Session, codes: Array, at: Vector2) -> Dicti
 
 
 ## The confirm's warning to a small force whose way passes an enemy it could not retreat from
-## (SmallForceMarch); "" for none. `curve`: the route as it is drawn, in pack px.
+## (BattleAnswers.march_warning); "" for none. `curve`: the route as it is drawn, in pack px.
 static func danger_words(session: Session, codes: Array, curve: PackedVector2Array) -> String:
 	var way: Array[Vector2i] = []
 	for at in curve:
 		way.append(MapCoords.pack_to_metres(session.kernel.data, at))
-	var said := SmallForceMarch.warning(session.kernel.data, session.kernel.state, codes, way)
+	var said := session.kernel.battles.march_warning(codes, way)
 	return "" if Msg.is_ok(said) else Words.text(session.kernel.data, session.kernel.state, said)
 
 
@@ -128,8 +127,8 @@ static func __names(said: Dictionary, code: String) -> bool:
 static func slowest(session: Session, codes: Array) -> String:
 	var out := ""
 	for code: String in codes:
-		if out == "" or ArmyRoute.day_march_m(session.kernel.data, session.kernel.state, code) \
-				< ArmyRoute.day_march_m(session.kernel.data, session.kernel.state, out):
+		if out == "" or session.kernel.units.day_march_m(code) \
+				< session.kernel.units.day_march_m(out):
 			out = code
 	return out
 
@@ -139,9 +138,9 @@ static func spy_row(session: Session, town: String) -> Dictionary:
 	var data := session.kernel.data
 	var state := session.kernel.state
 	return {"label": Words.say(data, state, "ui.map.army.send_spy"),
-		"hint": Words.say(data, state, "ui.map.spy.send", {"n": CourierSystem.spy_eta_days(data, state, data.burgs[town].at),
+		"hint": Words.say(data, state, "ui.map.spy.send", {"n": session.kernel.couriers.spy_days_to(data.burgs[town].at),
 			"gold": spy_gold(data)}),
-		"why": Words.text(data, state, session.kernel.engine.actions.validate(spy_req(data, town), state))}
+		"why": Words.text(data, state, session.kernel.orders.refusal_of(spy_req(data, town)))}
 
 
 static func spy_req(data: DataRepository, town: String) -> ActionRequest:
@@ -150,7 +149,7 @@ static func spy_req(data: DataRepository, town: String) -> ActionRequest:
 
 ## All the gold a spy takes: the order's own cost and his fee.
 static func spy_gold(data: DataRepository) -> int:
-	return int(OrderCost.gold_of(data, "SPY_SEND")) + CourierSystem.fee_gold(data, CourierKind.SPY)
+	return int(OrderCost.gold_of(data, "SPY_SEND")) + CourierKind.fee_of(data, CourierKind.SPY)
 
 
 ## The confirm's row that has `codes` besiege `town`: greyed with the reason where the kernel would
@@ -159,22 +158,19 @@ static func spy_gold(data: DataRepository) -> int:
 static func siege_row(session: Session, codes: Array, town: String, drafting: bool, carry := -1, supply := "") -> Dictionary:
 	var data := session.kernel.data
 	var state := session.kernel.state
-	var realm := data.resolve_realm("player_realm")
-	if town == "" or codes.is_empty() or not ArmySieges.can_besiege(data, state, realm, town):
+	if town == "" or codes.is_empty() or not session.kernel.sieges.can_besiege(town):
 		return {}
-	var why: Variant = ArmySieges.unknown_refusal(data, state, town)
+	var why := session.kernel.sieges.refusal(codes, town)
 	var spy := spy_row(session, town) if Msg.key_of(why) == "order.refused.task_siege_unknown" else {}
-	if Msg.is_ok(why):
-		why = ArmyTasks.preview(data, state, realm, ArmySieges.order_for(data, state, codes, town).params).error
 	var row := {"label": Words.say(data, state, "order.route.besiege.label", {"town": town}),
 		"hint": Words.say(data, state, "order.route.besiege.hint"), "why": Words.text(data, state, why), "spy": spy}
 	if not drafting and row["why"] == "":
 		var fee := 0
 		for code: String in codes:
-			fee += ActionValidators.fee_for(data, state, code)
+			fee += session.kernel.couriers.fee_of(code)
 		for req in siege_reqs(session, codes, town, carry, supply):
 			fee += int(OrderCost.gold_of(data, req.action_code))
-			why = session.kernel.engine.actions.validate(req, state)
+			why = session.kernel.orders.refusal_of(req)
 			if row["why"] == "" and not Msg.is_ok(why):
 				row["why"] = Words.text(data, state, why)
 		row["hint"] = Words.say(data, state, "order.route.besiege.hint_now", {"fee": fee})
@@ -187,25 +183,19 @@ static func siege_reqs(session: Session, codes: Array, town: String, carry: int,
 	var out: Array[ActionRequest] = []
 	for code: String in codes:
 		out.append_array(stores_reqs(session, code, carry, supply))
-	out.append(ArmySieges.order_for(session.kernel.data, session.kernel.state, codes, town))
+	out.append(session.kernel.sieges.order_for(codes, town))
 	return out
 
 
 static func name_of(session: Session, code: String) -> String:
-	return Units.label_of(session.kernel.data, code, session.kernel.state, code)
-
-
-## The rate a new supply point runs at: the line's own, else supply_rate_default.
-static func rate_of(session: Session, code: String) -> int:
-	var line := SupplyLines.line(session.kernel.state, code)
-	return line.rate if line != null else int(session.kernel.data.bal("supply_rate_default"))
+	return session.kernel.units.label_of(code, code)
 
 
 static func place_why(session: Session, code: String, to: Vector2, wps: Array) -> Dictionary:
 	var params := {"regiment": code, "x": to.x, "y": to.y}
 	if not wps.is_empty():
 		params["waypoints"] = wps.map(func(w: Vector2) -> Array: return [w.x, w.y])
-	return session.kernel.engine.actions.validate_place(ActionRequest.make("ARMY_MARCH", params), session.kernel.state)
+	return session.kernel.orders.place_refusal_of(ActionRequest.make("ARMY_MARCH", params))
 
 
 ## A drawn route checked as the map checks one: {wps, why} — the waypoints a
@@ -229,10 +219,10 @@ static func fit_route(session: Session, code: String, dest: Vector2, route: Arra
 ## changes its load. The warrant rides `with_column`: with the courier of the order that follows.
 static func stores_reqs(session: Session, c: String, carry: int, town: String) -> Array[ActionRequest]:
 	var out: Array[ActionRequest] = []
-	if town != "" and town != SupplyLines.town_of(session.kernel.state, c):
-		out.append(ActionRequest.make("SUPPLY_POINT_SET", {"regiment": c, "town": town, "rate": rate_of(session, c),
+	if town != "" and town != session.kernel.supply.town_of(c):
+		out.append(ActionRequest.make("SUPPLY_POINT_SET", {"regiment": c, "town": town, "rate": session.kernel.supply.rate_of(c),
 			"with_column": true}))
-	if carry >= 0 and carry != ArmyStores.carry_of(session.kernel.data, Units.record_or_start(session.kernel.data, session.kernel.state, c)):
+	if carry >= 0 and carry != session.kernel.units.carry_days(c):
 		out.append(ActionRequest.make("SUPPLY_CARRY_SET", {"regiment": c, "days": carry}))
 	return out
 
@@ -260,7 +250,7 @@ static func march_sends(session: Session, codes: Array, to: Vector2, places: Dic
 		var reqs := march_reqs(session, c, places.get(c, to), pairs, carry, town)
 		var why := Msg.ok()
 		for req: ActionRequest in reqs:
-			why = session.kernel.engine.actions.validate(req, session.kernel.state)
+			why = session.kernel.orders.refusal_of(req)
 			if not Msg.is_ok(why):
 				break
 		if Msg.is_ok(why):
@@ -275,7 +265,7 @@ static func march_sends(session: Session, codes: Array, to: Vector2, places: Dic
 static func gold_of_sends(session: Session, sends: Array) -> int:
 	var gold := 0
 	for reqs: Array in sends:
-		gold += ActionValidators.fee_for(session.kernel.data, session.kernel.state, String((reqs[0] as ActionRequest).params["regiment"]))
+		gold += session.kernel.couriers.fee_of(String((reqs[0] as ActionRequest).params["regiment"]))
 		for req: ActionRequest in reqs:
 			gold += int(OrderCost.gold_of(session.kernel.data, req.action_code))
 	return gold

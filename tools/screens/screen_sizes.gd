@@ -56,9 +56,9 @@ func __learning(tab: Callable) -> void:
 		s.metrics["treasury"] = maxf(float(s.metrics["treasury"]), 10000.0)
 		for axis: String in DevelopmentTier.AXES:
 			DevelopmentSystem.move(repo, s, realm, axis, int(to.call(repo, axis)) - DevelopmentSystem.score(s, realm, axis), Msg.make("development.reason.untended"))
-	__session.fixture(come.call(func(repo: DataRepository, axis: String) -> int: return DevelopmentSystem.start_of(repo, axis)))
+	__session.fixture(come.call(func(repo: DataRepository, axis: String) -> int: return DevelopmentTier.start_of(repo, axis)))
 	await __open("LEARNING", tab.bind("LEARNING"))
-	__session.fixture(come.call(func(repo: DataRepository, axis: String) -> int: return Learnings.score_for(repo, axis, LearningScreen.TIER)))
+	__session.fixture(come.call(func(repo: DataRepository, axis: String) -> int: return DevelopmentTier.score_for(repo, axis, LearningScreen.TIER)))
 	await __frames(2)
 	await __open("LEARNING IN HAND", func() -> void: page.sheets("renaissance")[1].pressed.emit())
 	for thing: String in ["masons_school", "college_of_arms"]:
@@ -280,7 +280,7 @@ func __tour() -> void:
 	await __open("PAUSE", __root.toggle_pause_menu)
 	__root.toggle_pause_menu()
 	if state.pending_event != null:
-		await __open("EVENT", __root.audience_with.bind(ConversationBeats.event_presenter(state, repo)))
+		await __open("EVENT", __root.audience_with.bind(ConversationBeats.event_presenter(state, repo, __session.kernel.realm)))
 	var stage := __root.current_screen as ConversationScene
 	if stage != null:
 		await __open("PERSON CARD", stage.show_person_card.bind(true))
@@ -307,7 +307,7 @@ func __events() -> void:
 			continue
 		await __court()
 		__session.fixture(func(st: GameState) -> void: st.pending_event = event)
-		await __open("EVENT " + id, __root.audience_with.bind(ConversationBeats.event_presenter(__session.kernel.state, repo)))
+		await __open("EVENT " + id, __root.audience_with.bind(ConversationBeats.event_presenter(__session.kernel.state, repo, __session.kernel.realm)))
 	__session.fixture(func(st: GameState) -> void: st.pending_event = null)
 
 

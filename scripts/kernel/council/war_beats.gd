@@ -36,7 +36,7 @@ const __AT_WORK := [HostMind.MODE_SIEGE, HostMind.MODE_RAID, HostMind.MODE_HOLD]
 
 
 ## Once a day, after the day's battles (`battle_events`) and raids.
-static func settle_day(repo: DataRepository, state: GameState, battle_events: Array = []) -> void:
+static func settle_day(repo: DataRepository, state: GameState, battle_events: Array[BattleNews] = []) -> void:
 	__note_what_they_did(state, battle_events)
 	__note_lost_fields(repo, state, battle_events)
 	for h: String in HostMind.hosts_in(repo, state, RaidHost.ROLE_RAIDER):
@@ -75,16 +75,16 @@ static func __settle_invasion(repo: DataRepository, state: GameState) -> void:
 
 
 ## Marks the first day a host fought a battle ended today, besieged or raided.
-static func __note_what_they_did(state: GameState, battle_events: Array) -> void:
+static func __note_what_they_did(state: GameState, battle_events: Array[BattleNews]) -> void:
 	var busy := {}
 	for h: String in state.ai_hosts:
 		if state.ai_hosts[h].mode in __AT_WORK:
 			busy[h] = true
-	for e: Dictionary in battle_events:
-		if String(e.get("kind", "")) != "end" or int(e.get("rounds", 0)) == 0:
+	for e in battle_events:
+		if not e is BattleNews.Over or (e as BattleNews.Over).rounds == 0:
 			continue
 		for side: String in Battle.SIDES:
-			for code: String in e.get(side, []):
+			for code in e.units_of(side):
 				busy[__host_of(state, code)] = true
 	for h: String in busy:
 		if state.ai_hosts.has(h) and state.ai_hosts[h].came_on_day < 0:
@@ -94,26 +94,26 @@ static func __note_what_they_did(state: GameState, battle_events: Array) -> void
 ## Marks every host that lost a battle ended today: a column of it left the
 ## battle, routed or withdrawing, and the other side kept the field (__field_kept_by). Who kept it is
 ## noted for any such field, `field_lost_day` only for one the host was beaten on.
-static func __note_lost_fields(repo: DataRepository, state: GameState, battle_events: Array) -> void:
-	var ends := {}
-	for e: Dictionary in battle_events:
-		if String(e.get("kind", "")) == "end":
-			ends[int(e["battle_id"])] = e
+static func __note_lost_fields(repo: DataRepository, state: GameState, battle_events: Array[BattleNews]) -> void:
+	var ends: Dictionary[int, BattleNews.Over] = {}
+	for e in battle_events:
+		if e is BattleNews.Over:
+			ends[e.battle_id] = e
 	var lost := {}   # battle id -> host -> its columns that left it
-	for e: Dictionary in battle_events:
-		var id := int(e.get("battle_id", -1))
-		var end: Dictionary = ends.get(id, {})
-		var winner := "" if end.is_empty() else __field_kept_by(end)
-		for l: Dictionary in e.get("left", []):
-			var h := __host_of(state, String(l["code"]))
-			if winner == "" or String(l.get("side", winner)) == winner or not state.ai_hosts.has(h):
+	for e in battle_events:
+		var id := e.battle_id
+		var end: BattleNews.Over = ends.get(id)
+		var winner := "" if end == null else __field_kept_by(end)
+		for gone_unit in e.leavers():
+			var h := __host_of(state, gone_unit.code)
+			if winner == "" or gone_unit.side == winner or not state.ai_hosts.has(h):
 				continue
 			var columns: Array = lost.get_or_add(id, {}).get_or_add(h, [])
-			if not String(l["code"]) in columns:
-				columns.append(String(l["code"]))
+			if not gone_unit.code in columns:
+				columns.append(gone_unit.code)
 	for id: int in lost:
 		var leaders := __leaders(state, ends[id], __field_kept_by(ends[id]))
-		var town_held: bool = ends[id].get("town", "") != "" and __field_kept_by(ends[id]) == "def"
+		var town_held: bool = ends[id].field.town != "" and __field_kept_by(ends[id]) == "def"
 		for h: String in lost[id]:
 			var mind := HostMind.edit_of(state, h)
 			mind.field_was_held_by(leaders)
@@ -125,12 +125,12 @@ static func __note_lost_fields(repo: DataRepository, state: GameState, battle_ev
 
 ## Who led the units of `side` that kept the field of the battle `end` closes:
 ## their commanders, in code order.
-static func __leaders(state: GameState, end: Dictionary, side: String) -> Array[String]:
+static func __leaders(state: GameState, end: BattleNews.Over, side: String) -> Array[String]:
 	var out: Array[String] = []
-	var left: Array = (end.get("left", []) as Array).map(func(l: Dictionary) -> String: return String(l["code"]))
-	var codes: Array = (end.get(side, []) as Array).duplicate()
+	var left: Array = end.left.map(func(one: BattleNews.Leaver) -> String: return one.code)
+	var codes := end.units_of(side).duplicate()
 	codes.sort()
-	for code: String in codes:
+	for code in codes:
 		var person := UnitRoster.commander_of(state, code)
 		if not code in left and state.regiments.has(code) and person != "" and not person in out:
 			out.append(person)
@@ -144,8 +144,8 @@ static func __host_of(state: GameState, code: String) -> String:
 
 
 ## The side that kept the field of the battle `end` closes (BattleRecord.side_that_kept), "" for neither.
-static func __field_kept_by(end: Dictionary) -> String:
-	return BattleRecord.side_that_kept(int(end["rounds"]), String(end["winner"]), end.get("why", "") == "withdrawn",
+static func __field_kept_by(end: BattleNews.Over) -> String:
+	return BattleRecord.side_that_kept(end.rounds, end.winner, end.why == "withdrawn",
 		BattleRecord.sides_that_stood(end))
 
 

@@ -67,7 +67,7 @@ class OfSummary extends Beat:
 	pass
 
 
-static func build(report: TickReport, state: GameState, data: DataRepository, taken: Array[String] = []) -> Array[Beat]:
+static func build(report: TickReport, state: GameState, data: DataRepository, court: CourtAnswers, taken: Array[String] = []) -> Array[Beat]:
 	var beats: Array[Beat] = []
 	if report.event != null:
 		beats.append(OfEvent.of(report.event))
@@ -82,8 +82,8 @@ static func build(report: TickReport, state: GameState, data: DataRepository, ta
 		beats.append(OfMinister.of(pid,
 			TemplateVoicer.line(data, "promise_" + pe.status, pc.traits, report.tick)))
 	var per_minister: Dictionary[String, OfMinister] = {}   # by character id; each text is a list
-	var concerns := ConcernScanner.today(state, data, report)
-	for c: Dictionary in concerns:
+	var matters := court.matters(report)
+	for c: Dictionary in matters.concerns:
 		var id := _seat_char(c["seat"], state)
 		if id == "":
 			continue
@@ -98,7 +98,7 @@ static func build(report: TickReport, state: GameState, data: DataRepository, ta
 		vars.merge(c.get("said", {}))   # what else its line names (RevoltReport)
 		(__beat_of(id, per_minister).text as Array).append(TemplateVoicer.line(data, "concern_" + String(c["told"]),
 			state.characters[id].traits, report.tick, vars))
-	for sug: Dictionary in SuggestionGenerator.today(data, state, report, concerns).values():
+	for sug: Dictionary in matters.proposals.values():
 		# Standing-menu fillers raise no topic of their own, so they neither
 		# speak a pitch line nor render a reply option here;
 		# they stay available on the court screen's order bar.
@@ -115,7 +115,7 @@ static func build(report: TickReport, state: GameState, data: DataRepository, ta
 	for seat in state.council:   # seat order = insertion order (deterministic)
 		var id: String = state.council[seat]
 		if per_minister.has(id):
-			var remark: Variant = Remarks.of(data, state, report.tick, id)
+			var remark: Variant = court.remark_of(report.tick, id)
 			if not Msg.is_blank(remark):   # a word about what the king once did, behind the matter
 				(per_minister[id].text as Array).append(remark)
 			beats.append(per_minister[id])
@@ -124,10 +124,10 @@ static func build(report: TickReport, state: GameState, data: DataRepository, ta
 
 ## `beat` as it can be said now: a minister's matter is built again from the realm as it is,
 ## null when nothing is left for them to say; anything else is itself.
-static func as_it_stands(beat: OfMinister, report: TickReport, state: GameState, data: DataRepository, taken: Array[String] = []) -> OfMinister:
+static func as_it_stands(beat: OfMinister, report: TickReport, state: GameState, data: DataRepository, court: CourtAnswers, taken: Array[String] = []) -> OfMinister:
 	if not beat.is_matter:
 		return beat
-	for b in build(report, state, data, taken):
+	for b in build(report, state, data, court, taken):
 		if b is OfMinister and b.is_matter and b.portrait_id == beat.portrait_id:
 			return b
 	return null
@@ -147,11 +147,11 @@ static func __beat_of(id: String, begun: Dictionary[String, OfMinister]) -> OfMi
 
 ## The ministers this report would have speak, in the order they would —
 ## the WAR TABLE's seal shows them waiting to be heard.
-static func waiting(report: TickReport, state: GameState, data: DataRepository, taken: Array[String] = []) -> Array[String]:
+static func waiting(report: TickReport, state: GameState, data: DataRepository, court: CourtAnswers, taken: Array[String] = []) -> Array[String]:
 	var out: Array[String] = []
 	if report == null:
 		return out
-	for beat in build(report, state, data, taken):
+	for beat in build(report, state, data, court, taken):
 		if beat is OfMinister and not beat.portrait_id in out:
 			out.append(beat.portrait_id)
 	return out
@@ -159,8 +159,8 @@ static func waiting(report: TickReport, state: GameState, data: DataRepository, 
 ## The councillor who brings the event that waits now before the crown
 ## (every event waits on the table, its presenter marked, until the
 ## player clicks them); "" when none waits or nobody can bring it.
-static func event_presenter(state: GameState, data: DataRepository) -> String:
-	return presenter_of(state.pending_event, state, data)
+static func event_presenter(state: GameState, data: DataRepository, realm: RealmAnswers) -> String:
+	return presenter_of(state.pending_event, state, data, realm)
 
 ## Who brings `event`: the person event_presenters.csv names for it, who is there
 ## himself, seat or none; else a councillor: for the petition of a faction that formed by itself its leader, while
@@ -168,15 +168,15 @@ static func event_presenter(state: GameState, data: DataRepository) -> String:
 ## the event's id, else for its category; failing that (a seat empty, an event the
 ## table does not name) the holder of the first council_seats.csv seat with
 ## `presents_events` 1. "" for no event or nobody to bring it.
-static func presenter_of(event: PendingEvent, state: GameState, data: DataRepository) -> String:
+static func presenter_of(event: PendingEvent, state: GameState, data: DataRepository, realm: RealmAnswers) -> String:
 	if event == null:
 		return ""
 	var teller := String(LookTables.all().event_tellers.get(event.event_id, ""))
 	if state.characters.has(teller):
 		return teller
-	var party := FactionSystem.brought_by(data, event.event_id)
+	var party := FactionBeat.brought_by(data, event.event_id)
 	if party != "" and state.factions.has(party):
-		var leader := FactionSystem.leader_of(data, state, party)
+		var leader := realm.faction_leader(party)
 		if leader in state.council.values():
 			return leader
 	var known: StoryEvent = data.events_by_id.get(event.event_id)
@@ -196,12 +196,12 @@ static func presenter_of(event: PendingEvent, state: GameState, data: DataReposi
 
 ## What a councillor adds to the scene that tells how the invasion ended, before the king answers it: the
 ## preparation of his that told (WarPreparation). The Marshal says it, and without one whoever speaks for the
-## chair (ConcernScanner.speaker). Null for any other event, and where there is nothing to name.
-static func prepared(event: PendingEvent, state: GameState, data: DataRepository) -> OfMinister:
+## chair (CourtAnswers.spokesman_for). Null for any other event, and where there is nothing to name.
+static func prepared(event: PendingEvent, state: GameState, data: DataRepository, court: CourtAnswers) -> OfMinister:
 	if event == null or not data.branch_opens(WarBeats.AFTER_BRANCH, event.event_id):
 		return null
-	var named := WarPreparation.of(data, state)
-	var who := _seat_char(ConcernScanner.speaker(state, data, "marshal"), state)
+	var named := court.war_preparation()
+	var who := court.spokesman_for("marshal")
 	if named == null or not state.characters.has(who):
 		return null
 	return OfMinister.of(who, TemplateVoicer.line(data, "prepared_" + named.kind, state.characters[who].traits, state.tick, named.params))
@@ -213,7 +213,7 @@ static func prepared(event: PendingEvent, state: GameState, data: DataRepository
 ## by anything resolved live during THIS conversation (state.recent_outcomes,
 ## one council_summary_now line each - see ActionSystem.execute, which
 ## appends there immediately on execution). Idle only when both are empty.
-static func summary_lines(report: TickReport, state: GameState, data: DataRepository) -> Array:
+static func summary_lines(report: TickReport, state: GameState, data: DataRepository, court: CourtAnswers) -> Array:
 	var lines: Array = []
 	if not report.outcomes.is_empty():
 		lines.append(TemplateVoicer.line(data, "council_summary_open", [], report.tick))
@@ -225,7 +225,7 @@ static func summary_lines(report: TickReport, state: GameState, data: DataReposi
 			report.tick, {"label": o.notes}))
 	if lines.is_empty():
 		lines.append(TemplateVoicer.line(data, "council_summary_idle", [], report.tick))
-	if CouncilPhase.begins_to_remind(data, state):
+	if court.begins_to_remind():
 		lines.append(TemplateVoicer.line(data, "council_summary_reminds", [], report.tick))
 	return lines
 

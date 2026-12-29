@@ -327,7 +327,7 @@ func test_an_open_stage_and_news_log_follow_a_change_of_language() -> void:
 	var state := session.kernel.state
 	assert_not_null(state.pending_event, "an event waits within two months")
 	var report := session.kernel.current_report
-	var matters := ConversationBeats.build(report, state, data).filter(func(b: ConversationBeats.Beat) -> bool:
+	var matters := ConversationBeats.build(report, state, data, SuiteData.court(data, state)).filter(func(b: ConversationBeats.Beat) -> bool:
 		return b is ConversationBeats.OfMinister and b.portrait_id == String(state.council["spymaster"]) and not b.suggestions.is_empty())
 	assert_eq(matters.size(), 1, "the spymaster speaks, with an option to offer")
 	var r: GameRoot = load("res://scenes/game_root.tscn").instantiate()
@@ -412,7 +412,7 @@ func test_the_windows_write_no_english_of_their_own() -> void:
 	await wait_process_frames(2)
 	_offences(r)  # the court is test_the_screens_write_no_english_of_their_own's
 	var found: Array = []
-	r.audience_with(ConversationBeats.event_presenter(session.kernel.state, session.kernel.data))
+	r.audience_with(ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm))
 	await wait_process_frames(3)
 	found.append_array(_offences(r).map(func(o: String) -> String: return "EVENT / " + o))
 	r._switch_to(GameShell.State.COURT)

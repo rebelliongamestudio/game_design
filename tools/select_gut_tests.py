@@ -18,7 +18,7 @@ CATEGORIES = MANIFEST['categories']
 # Each suite's measured GUT seconds on a CI runner (tools/suite_times.py refreshes it).
 SUITE_TIMES = json.loads((ROOT / 'tests/suite_times.json').read_text())
 # The seconds of GUT one CI machine is given, more or less: its four Godots (TEST_PROCESSES) share them.
-MACHINE_SECONDS = 1500
+MACHINE_SECONDS = 1100
 
 
 def matches(path, patterns):

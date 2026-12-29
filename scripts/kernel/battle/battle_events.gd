@@ -24,7 +24,6 @@ class Trigger:
 	var food_source := ""
 
 
-
 static func offer(repo: DataRepository, state: GameState, battle_id: int) -> Offer:
 	var event := _offer_record(repo, state, battle_id)
 	if event == null:

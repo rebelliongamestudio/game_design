@@ -1,6 +1,6 @@
 class_name Map3DHudSieges
 extends Map3DHudPiece
-## One mark for each siege the crown lays or suffers (BattlePresentation.map_snapshot, `sieges`), far
+## One mark for each siege the crown lays or suffers (BattleAnswers.map_view, `sieges`), far
 ## out, where units are symbols: a tower in ink within a ring of as many pieces as there are ways into
 ## the town, a shut way's piece in ink and an open one's pale. It stands beside the town, clear of the symbols and
 ## the battles' marks there. A click on it opens the town's card. The look is these exports, edited on the Hud's Sieges

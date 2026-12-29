@@ -203,10 +203,11 @@ static func snapshot(repo: DataRepository, state: GameState, battle_id: int) -> 
 				gear.equipment = unit.equipment.duplicate(true)
 				gear.reason = handoff.reason
 				record.equipment.append(gear)
-	record.events = battle.book.report_events.duplicate(true)
+	for news in battle.book.report_events:
+		record.news.append(news.clone() as BattleNews)
 	for event in state.battle_events:
 		if event.battle_id == battle_id:
-			record.events.append(event.to_dict())
+			record.choices.append(event.clone() as BattleEvent)
 	for change in battle.book.family_changes:
 		record.family_changes.append(change.clone() as BattleRecord.Grief)
 	for parley: ParleyTerms in Battle.agreements(battle):
@@ -249,11 +250,10 @@ static func custody_batches(repo: DataRepository, state: GameState, battle_id: i
 	return out
 
 ## The daily journal is saved with the active battle; terminal truth freezes once.
-static func note(battle: Battle, events: Array) -> void:
-	if battle.book.report_events.is_empty(): battle.book.report_events = []
-	for event: Dictionary in events:
-		if int(event.get("battle_id", -1)) == battle.id and not event in battle.book.report_events:
-			battle.book.report_events.append(event.duplicate(true))
+static func note(battle: Battle, events: Array[BattleNews]) -> void:
+	for event in events:
+		if event.battle_id == battle.id and not battle.book.report_events.any(event.says_the_same):
+			battle.book.report_events.append(event.clone() as BattleNews)
 
 ## Only this filtered copy may leave kernel truth in a report; null for a realm that did not fight.
 static func for_realm(repo: DataRepository, record: BattleRecord, realm: String) -> KingReport.Told:
@@ -290,9 +290,9 @@ static func for_realm(repo: DataRepository, record: BattleRecord, realm: String)
 	for order in record.orders:
 		if order.request.side == side:
 			out.orders.append(order.clone() as BattleOrder)
-	for row: Dictionary in record.events:
-		if row.has("event_id") and row.get("side", "") == side:
-			out.events.append(__choice(repo, row))
+	for choice in record.choices:
+		if choice.side == side:
+			out.events.append(__choice(repo, choice.to_dict()))
 	__tactics_seen(record, side, other, out)
 	for captive in record.prisoners:
 		if captive.holder_code in own_codes or captive.origin_realm == realm:

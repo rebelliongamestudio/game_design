@@ -50,7 +50,7 @@ func test_acknowledge_resumes_same_day_once() -> void:
 	assert_eq(out.status, "complete")
 	assert_eq(s.day, 11)
 	assert_eq(s.battles[0].rounds, 1)
-	assert_eq(out.journal.battles.filter(func(e: Dictionary) -> bool: return e["kind"] == "start").size(), 1)
+	assert_eq(out.journal.battles.filter(func(e: BattleNews) -> bool: return e.kind == "start").size(), 1)
 	assert_null(s.day_resolution)
 
 func test_blocked_roundtrip_preserves_journal_and_rng() -> void:
@@ -145,7 +145,7 @@ func test_each_first_contact_is_acknowledged_before_its_losses() -> void:
 	var out := engine.resolve_day(s)
 	resumed.resolve_day(loaded)
 	assert_eq(out.status, "complete")
-	assert_eq(out.journal.battles.filter(func(e: Dictionary) -> bool: return e["kind"] == "round").size(), 2)
+	assert_eq(out.journal.battles.filter(func(e: BattleNews) -> bool: return e.kind == "round").size(), 2)
 	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(s))
 	assert_eq(engine.resolve_decision(s, String(first.decision["token"]), "continue").status, "stale")
 

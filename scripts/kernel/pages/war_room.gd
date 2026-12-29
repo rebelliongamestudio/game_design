@@ -88,7 +88,8 @@ static func partition(repo: DataRepository, state: GameState, sheet: Variant,
 	var rect: Rect2 = laid.get("rect", Rect2())
 	var held: Array = laid.get("indices", [])
 	for p: Dictionary in pieces(repo, state, drawn):
-		if valid and (rect.has_point(p["at"]) or (not _on_any(all, p["at"]) and held.has(int(p["sheet"])))):
+		# the sheet of a point that lies on any holds it (WarSheets.sheet_of)
+		if valid and (rect.has_point(p["at"]) or (held.has(int(p["sheet"])) and not (all[int(p["sheet"])]["rect"] as Rect2).has_point(p["at"]))):
 			on.append(p)
 		else:
 			off.append(p)
@@ -103,13 +104,6 @@ static func on_sheet(repo: DataRepository, state: GameState, sheet: Variant,
 static func off_sheet(repo: DataRepository, state: GameState, sheet: Variant,
 		drawn: Dictionary = {}) -> Array:
 	return partition(repo, state, sheet, drawn)["off"]
-
-
-static func _on_any(all: Array, at: Vector2) -> bool:
-	for s: Dictionary in all:
-		if (s["rect"] as Rect2).has_point(at):
-			return true
-	return false
 
 
 ## The clip a frozen piece is posed in.

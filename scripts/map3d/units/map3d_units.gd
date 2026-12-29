@@ -94,18 +94,16 @@ static func facing_yaw(heading: Vector2, stand_deg: float = 0.0) -> float:
 
 
 ## A day's march in the built world's metres.
-static func day_world_m(repo: DataRepository, state: GameState, code: String,
+static func day_world_m(repo: DataRepository, units: UnitAnswers, code: String,
 		meta: Dictionary) -> float:
-	if state == null:
-		return 0.0
-	return float(ArmyRoute.day_march_m(repo, state, code)) \
+	return float(units.day_march_m(code)) \
 		* float(meta.get("m_per_px", 50.0)) / float(MapCoords.metres_per_pack_px(repo))
 
 
 ## How far from the kernel's spot a drawn piece may stand when its day turns
 ## before it jumps there: map3d_unit_snap_days days' march.
-static func snap_m(repo: DataRepository, state: GameState, code: String, meta: Dictionary) -> float:
-	return day_world_m(repo, state, code, meta) * repo.bal("map3d_unit_snap_days")
+static func snap_m(repo: DataRepository, units: UnitAnswers, code: String, meta: Dictionary) -> float:
+	return day_world_m(repo, units, code, meta) * repo.bal("map3d_unit_snap_days")
 
 
 ## Where a piece samples the ground: its centre, an inner ring and its own

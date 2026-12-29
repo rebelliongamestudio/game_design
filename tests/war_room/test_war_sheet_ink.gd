@@ -21,7 +21,7 @@ func test_dashes_alternate_on_and_off_along_the_line() -> void:
 func test_only_what_touches_the_sheet_is_inked_in_texture_px() -> void:
 	var sheet: Dictionary = WarSheets.series(repo)[0]
 	var r: Rect2 = sheet["rect"]
-	var ink := WarSheetInk.strokes(repo, state, sheet, 4096)
+	var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), sheet, 4096)
 	var k := 4096.0 / r.size.x
 	for t: Dictionary in ink["towns"]:
 		var at: Vector2 = t["at"]
@@ -38,12 +38,12 @@ func test_only_what_touches_the_sheet_is_inked_in_texture_px() -> void:
 
 
 func test_a_conquest_changes_the_cache_key() -> void:
-	var before := WarSheetInk.cache_key(state, 0)
+	var before := WarSheetInk.cache_key(SuiteData.land(repo, state), 0)
 	var prov: String = repo.provinces.keys()[0]
 	state.province_owner[prov] = "someone_else"
-	assert_ne(WarSheetInk.cache_key(state, 0), before)
+	assert_ne(WarSheetInk.cache_key(SuiteData.land(repo, state), 0), before)
 	state.province_owner.erase(prov)
-	assert_eq(WarSheetInk.cache_key(state, 0), before)
+	assert_eq(WarSheetInk.cache_key(SuiteData.land(repo, state), 0), before)
 
 
 func test_a_dash_or_gap_of_no_length_gives_the_whole_line() -> void:
@@ -71,7 +71,7 @@ func _richest_sheet() -> Dictionary:
 
 func test_towns_say_whether_they_are_walled_and_ports() -> void:
 	var s := _richest_sheet()
-	var ink := WarSheetInk.strokes(repo, state, s, 1024)
+	var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, 1024)
 	var walled := 0
 	for t: Dictionary in ink["towns"]:
 		assert_true(t.has("walls") and t.has("port"))
@@ -86,7 +86,7 @@ func test_towns_say_whether_they_are_walled_and_ports() -> void:
 
 func test_manor_edges_run_between_land_cells_of_one_province_only() -> void:
 	var s := _richest_sheet()
-	var ink := WarSheetInk.strokes(repo, state, s, 1024)
+	var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, 1024)
 	assert_gt((ink["manor_edges"] as Array).size(), 0)
 	for e: PackedVector2Array in ink["manor_edges"]:
 		assert_eq(e.size(), 2)
@@ -95,7 +95,7 @@ func test_manor_edges_run_between_land_cells_of_one_province_only() -> void:
 
 func test_hollows_are_the_low_landmarks_on_the_sheet() -> void:
 	var s := _richest_sheet()
-	var ink := WarSheetInk.strokes(repo, state, s, 1024)
+	var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, 1024)
 	var want := 0
 	for m: Dictionary in Elevation.landmarks(repo):
 		if String(m["kind"]) == "low" and (s["rect"] as Rect2).has_point(m["pos"]):
@@ -104,7 +104,7 @@ func test_hollows_are_the_low_landmarks_on_the_sheet() -> void:
 
 
 func test_no_bake_no_woods_and_nothing_breaks() -> void:
-	var ink := WarSheetInk.strokes(repo, state, WarSheets.series(repo)[0], 1024, null)
+	var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), WarSheets.series(repo)[0], 1024, null)
 	assert_eq((ink["woods"] as Array).size(), 0)
 
 
@@ -115,7 +115,7 @@ func test_the_bake_plants_woods_on_a_wooded_sheet() -> void:
 		return
 	var most := 0
 	for s: Dictionary in WarSheets.series(repo):
-		most = maxi(most, (WarSheetInk.strokes(repo, state, s, 1024, bake)["woods"] as Array).size())
+		most = maxi(most, (WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, 1024, bake)["woods"] as Array).size())
 		if most > 0:
 			break
 	assert_gt(most, 0, "some sheet has woods")
@@ -133,7 +133,7 @@ func test_a_crossing_is_where_a_line_meets_a_river() -> void:
 
 func test_rivers_widen_toward_the_mouth_and_carry_their_names() -> void:
 	var s := _richest_sheet()
-	var ink := WarSheetInk.strokes(repo, state, s, 1024)
+	var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, 1024)
 	assert_gt((ink["rivers"] as Array).size(), 0)
 	for rv: Dictionary in ink["rivers"]:
 		assert_gte(float(rv["w1"]), float(rv["w0"]), "a river is never narrower at its mouth")
@@ -151,7 +151,7 @@ func test_a_river_is_inked_on_a_fine_curve_its_ends_kept() -> void:
 	for s: Dictionary in WarSheets.series(repo):
 		var r: Rect2 = s["rect"]
 		var k := 4096.0 / r.size.x
-		var ink := WarSheetInk.strokes(repo, state, s, 4096)
+		var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, 4096)
 		for rv: Dictionary in ink["rivers"]:
 			var poly: PackedVector2Array = rv["poly"]
 			for i in poly.size() - 1:
@@ -189,7 +189,7 @@ func test_with_the_build_a_river_is_the_3d_maps_course() -> void:
 	var s := _richest_sheet()
 	var r: Rect2 = s["rect"]
 	var k := 1024.0 / r.size.x
-	var ink := WarSheetInk.strokes(repo, state, s, 1024, bake)
+	var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, 1024, bake)
 	var courses := bake.river_courses()
 	var heads: Array = (ink["rivers"] as Array).map(func(rv: Dictionary) -> Vector2: return (rv["poly"] as PackedVector2Array)[0])
 	var area := Rect2(Vector2.ZERO, r.size * k)
@@ -224,7 +224,7 @@ func test_crossings_on_a_dense_river_are_each_found_once() -> void:
 
 func test_roads_over_rivers_are_bridges_and_trails_fords() -> void:
 	var s := _richest_sheet()
-	var ink := WarSheetInk.strokes(repo, state, s, 1024)
+	var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, 1024)
 	var rivers: Array = (ink["rivers"] as Array).map(func(rv: Dictionary) -> PackedVector2Array: return rv["poly"])
 	var r: Rect2 = s["rect"]
 	var area := Rect2(Vector2.ZERO, r.size * 1024.0 / r.size.x)
@@ -237,7 +237,7 @@ func test_roads_over_rivers_are_bridges_and_trails_fords() -> void:
 
 func test_no_manor_name_lies_over_a_towns_ring_or_name() -> void:
 	var s := _richest_sheet()
-	var ink := WarSheetInk.strokes(repo, state, s, 4096)
+	var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, 4096)
 	for m: Dictionary in ink["manors"]:
 		var mb := WarSheetInk.manor_label_box(repo, m)
 		for t: Dictionary in ink["towns"]:
@@ -255,8 +255,8 @@ func test_a_window_keeps_only_its_strokes_in_its_own_px() -> void:
 	var s: Dictionary = WarSheets.series(repo)[0]
 	var r: Rect2 = s["rect"]
 	var win := Rect2(r.position + r.size * 0.25, r.size * 0.5)
-	var whole := WarSheetInk.strokes(repo, state, s, 4096)
-	var part := WarSheetInk.strokes(repo, state, s, 2048, null, win)
+	var whole := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, 4096)
+	var part := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, 2048, null, win)
 	assert_lte((part["towns"] as Array).size(), (whole["towns"] as Array).size())
 	for t: Dictionary in part["towns"]:
 		assert_true(Rect2(Vector2.ZERO, win.size * (2048.0 / win.size.x)).has_point(t["at"]))
@@ -267,7 +267,7 @@ func test_a_window_keeps_the_sheets_sizes_on_the_table() -> void:
 	var r: Rect2 = s["rect"]
 	var win := Rect2(r.position + r.size * 0.25, r.size * 0.25)   # a quarter of the width: x4 at 4096 / 4096
 	var sheet_px := int(repo.bal("war_sheet_texture_px"))
-	var part := WarSheetInk.strokes(repo, state, s, sheet_px, null, win)
+	var part := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, sheet_px, null, win)
 	var mag := (float(sheet_px) / win.size.x) / (float(sheet_px) / r.size.x)
 	for rv: Dictionary in part["rivers"]:
 		assert_almost_eq(float(rv["w0"]), repo.bal("war_ink_river_px") * mag, 0.001)
@@ -286,11 +286,11 @@ func test_a_window_draws_the_sheets_own_woods() -> void:
 	var matched := 0
 	for s: Dictionary in WarSheets.series(repo):
 		var r: Rect2 = s["rect"]
-		var whole := WarSheetInk.strokes(repo, state, s, tex, bake)
+		var whole := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, tex, bake)
 		if (whole["woods"] as Array).size() < 20:
 			continue
 		var win := Rect2(r.position + r.size * Vector2(0.37, 0.41), r.size * 0.3)   # an arbitrary corner
-		var part := WarSheetInk.strokes(repo, state, s, tex, bake, win)
+		var part := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, tex, bake, win)
 		var k_whole := float(tex) / r.size.x
 		var k_part := float(tex) / win.size.x
 		var sheet_at: Array = (whole["woods"] as Array).map(func(w: Dictionary) -> Vector2: return (w["at"] as Vector2) / k_whole + r.position)
@@ -317,7 +317,7 @@ func test_a_window_keeps_a_town_whose_name_reaches_into_it() -> void:
 				continue
 			# a window starting just right of the town: its ring is out, its name runs in
 			var win := Rect2(at + Vector2(0.3, -r.size.y * 0.1), r.size * 0.2)
-			var part := WarSheetInk.strokes(repo, state, s, tex, null, win)
+			var part := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, tex, null, win)
 			var labels := (part["towns"] as Array).map(func(t: Dictionary) -> String: return String(t["label"]))
 			assert_true(labels.has(b.label), "%s's name is cut at the patch's edge" % b.label)
 			return
@@ -330,7 +330,7 @@ func test_sheet_marks_are_inked_with_their_reach() -> void:
 		var r: Rect2 = s["rect"]
 		var tex := int(repo.bal("war_sheet_texture_px"))
 		var k := float(tex) / r.size.x
-		var ink := WarSheetInk.strokes(repo, state, s, tex)
+		var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, tex)
 		for m: Dictionary in WarMarks.inked(repo, "sheet"):
 			if not r.has_point(m["at"]):
 				continue
@@ -348,7 +348,7 @@ func test_a_mark_on_a_town_stands_aside_of_its_ring() -> void:
 	var tex := int(repo.bal("war_sheet_texture_px"))
 	var checked := 0
 	for s: Dictionary in WarSheets.series(repo):
-		var ink := WarSheetInk.strokes(repo, state, s, tex)
+		var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, tex)
 		for p: Dictionary in ink["places"]:
 			for t: Dictionary in ink["towns"]:
 				var ring := float(repo.bal("war_ink_town_px")) * (1.0 + repo.bal("war_ink_town_tier_growth") * float(int(t["tier"])))
@@ -370,7 +370,7 @@ func test_a_reach_ring_is_drawn_from_a_mark_just_outside_the_window() -> void:
 	# the mark stands just past the window's right edge, its ring reaching in
 	var spot := Vector2(win.end.x + reach_px * 0.95, win.get_center().y)
 	repo.markers[code].at = spot
-	var part := WarSheetInk.strokes(repo, state, s, 2048, null, win)
+	var part := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, 2048, null, win)
 	var rings := (part["places"] as Array).filter(func(p: Dictionary) -> bool: return float(p["hazard_r"]) > 0.0)
 	assert_eq(rings.size(), 1, "the ring that reaches into the window is drawn")
 
@@ -383,7 +383,7 @@ func _market_sheet() -> Dictionary:
 
 func test_towns_carry_their_works_and_market() -> void:
 	var sheet := _market_sheet()
-	var ink := WarSheetInk.strokes(repo, state, sheet, int(repo.bal("war_sheet_texture_px")))
+	var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), sheet, int(repo.bal("war_sheet_texture_px")))
 	var works := WarEconomy.works(repo)
 	var seen_market := false
 	for t: Dictionary in ink["towns"]:
@@ -404,7 +404,7 @@ func test_a_towns_glyphs_never_touch_its_ring_or_each_other() -> void:
 	var tex := int(repo.bal("war_sheet_texture_px"))
 	var checked := 0
 	for s: Dictionary in WarSheets.series(repo):
-		for t: Dictionary in WarSheetInk.strokes(repo, state, s, tex)["towns"]:
+		for t: Dictionary in WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, tex)["towns"]:
 			var ring := repo.bal("war_ink_town_px") * (1.0 + repo.bal("war_ink_town_tier_growth") * float(int(t["tier"])))
 			if String(t["works"]) != "":
 				assert_gte((t["works_at"] as Vector2).distance_to(t["at"]), ring + repo.bal("war_ink_works_px") * 0.5, String(t["label"]))
@@ -429,7 +429,7 @@ func test_a_town_box_grows_to_hold_its_glyphs() -> void:
 func test_trade_roads_are_inked_by_tier_in_texture_px() -> void:
 	var sheet := _market_sheet()
 	var tex := int(repo.bal("war_sheet_texture_px"))
-	var ink := WarSheetInk.strokes(repo, state, sheet, tex)
+	var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), sheet, tex)
 	assert_gt((ink["trade"] as Array).size(), 0)
 	var r: Rect2 = sheet["rect"]
 	var k := float(tex) / r.size.x
@@ -447,7 +447,7 @@ func test_a_window_keeps_the_trade_roads_in_its_own_px() -> void:
 	var sheet := _market_sheet()
 	var m: Dictionary = WarEconomy.markets(repo)[0]
 	var window := Rect2(m["at"] - Vector2(8, 8), Vector2(16, 16))
-	var ink := WarSheetInk.strokes(repo, state, sheet, 2048, null, window)
+	var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), sheet, 2048, null, window)
 	var k := 2048.0 / window.size.x
 	for seg: Dictionary in ink["trade"]:
 		var poly: PackedVector2Array = seg["poly"]
@@ -462,7 +462,7 @@ func test_a_walled_towns_glyphs_stand_clear_of_its_walls() -> void:
 	var tex := int(repo.bal("war_sheet_texture_px"))
 	var checked := 0
 	for s: Dictionary in WarSheets.series(repo):
-		for t: Dictionary in WarSheetInk.strokes(repo, state, s, tex)["towns"]:
+		for t: Dictionary in WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, tex)["towns"]:
 			if not bool(t["walls"]) or (String(t["works"]) == "" and not bool(t["market"])):
 				continue
 			var ring := repo.bal("war_ink_town_px") * (1.0 + repo.bal("war_ink_town_tier_growth") * float(int(t["tier"])))
@@ -511,7 +511,7 @@ func _circle_meets_rect(c: Vector2, r: float, box: Rect2) -> bool:
 
 func test_a_town_name_clears_its_seat_piece() -> void:
 	var s := _richest_sheet()
-	var ink := WarSheetInk.strokes(repo, state, s, int(repo.bal("war_sheet_texture_px")))
+	var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, int(repo.bal("war_sheet_texture_px")))
 	assert_gt((ink["towns"] as Array).size(), 0)
 	var plinth_r := WarSheetInk.plinth_radius_px(repo)
 	assert_gt(plinth_r, 0.0)
@@ -533,7 +533,7 @@ func test_the_label_halo_and_graticule_alpha_are_data() -> void:
 	assert_true(repo.balance.has("war_ink_label_clear_px"))
 	assert_true(repo.balance.has("war_grid_label_alpha"))
 	var s := _richest_sheet()
-	var ink := WarSheetInk.strokes(repo, state, s, 4096)
+	var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, 4096)
 	for g: Dictionary in ink["graticule"]:
 		assert_almost_eq(float(g["alpha"]), repo.bal("war_grid_label_alpha"), 0.0001)
 
@@ -541,7 +541,7 @@ func test_the_label_halo_and_graticule_alpha_are_data() -> void:
 func test_the_graticule_figures_are_paler_than_full_rubric() -> void:
 	assert_true(repo.balance.has("war_grid_figure_alpha"))
 	assert_lt(repo.bal("war_grid_figure_alpha"), 1.0, "the figures step back from full rubric")
-	var ink := WarSheetInk.strokes(repo, state, _richest_sheet(), 4096)
+	var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), _richest_sheet(), 4096)
 	assert_gt((ink["graticule"] as Array).size(), 0)
 	for g: Dictionary in ink["graticule"]:
 		assert_almost_eq(float(g["fig_alpha"]), repo.bal("war_grid_figure_alpha"), 0.0001)

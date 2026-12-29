@@ -125,7 +125,7 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 				# answer to a matter before the council, so nothing refuses it: not
 				# the law's cooldown (which starts again), not a short treasury,
 				# not the value that already stands (it is proclaimed again).
-				var to := LawSystem.canonical(data, p[1], p[2] if p.size() > 2 else "")
+				var to := LawRule.canonical(data, p[1], p[2] if p.size() > 2 else "")
 				if not LawSystem.allowed(data, p[1], to):
 					push_error("EventEffects: no such law or value: " + op)
 					continue
@@ -510,7 +510,7 @@ static func _resolve(key: String, state: GameState) -> String:
 ## as it was set, and who rides with it.
 static func send_decree(repo: DataRepository, state: GameState, effects: Array[Effect], law: String,
 		value: String, adviser := "") -> LawSet:
-	var d := LawSystem.def(repo, law)
+	var d := LawRule.def(repo, law)
 	var was := LawSystem.decreed(repo, state, law)
 	var again := LawDecrees.is_resend(repo, state, law, value)
 	if d.gold_cost > 0 and was != value:
@@ -520,7 +520,7 @@ static func send_decree(repo: DataRepository, state: GameState, effects: Array[E
 			Msg.make("outcome.decree.cost", {"law": law}), d.line_of("cost_ops"), adviser))
 	var sent := LawDecrees.decree(repo, state, law, value)
 	var n := sent.size()
-	__pay(state, effects, -float(n * CourierSystem.fee_gold(repo, CourierKind.ORDINARY)),
+	__pay(state, effects, -float(n * CourierKind.fee_of(repo, CourierKind.ORDINARY)),
 		Msg.make("outcome.decree.couriers", {"n": n, "law": law}))
 	var last := 0
 	for c in sent:

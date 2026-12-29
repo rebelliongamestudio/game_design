@@ -11,6 +11,10 @@ var s: GameState
 var ctx: Map3DContext
 
 
+func after_each() -> void:
+	DevMode.on = false
+
+
 func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.campaign(repo, 11)
@@ -23,8 +27,8 @@ func before_each() -> void:
 
 func _codes(rows: Array) -> Array:
 	var out: Array = []
-	for reg: Unit in rows:
-		out.append(reg.regiment_code)
+	for row: Object in rows:
+		out.append(row.code if row is UnitSign else (row as Unit).regiment_code)
 	out.sort()
 	return out
 
@@ -58,25 +62,24 @@ func test_out_of_dev_mode_the_map_draws_the_seen_foe_and_not_the_unseen() -> voi
 
 func test_dev_mode_is_unchanged() -> void:
 	_two_foes()
-	ctx.game.dev = true
+	DevMode.on = true
 	assert_eq(_codes(ctx.game.regiments()), _codes(ArmySystem.roster(repo, s).values()), "every realm's units")
-	assert_eq(ctx.game.ghosts(), [], "no ghost: everything stands")
+	assert_eq(ctx.game.ghosts().size(), 0, "no ghost: everything stands")
 	assert_false(ctx.game.fogged(String(s.foes.keys()[0])))
 
 
 func test_a_foe_that_moves_out_of_sight_leaves_the_map_and_becomes_a_ghost() -> void:
 	var foes := _two_foes()
 	Sight.update(repo, s)
-	assert_eq(ctx.game.ghosts(), [], "seen now: its piece, no ghost")
+	assert_eq(ctx.game.ghosts().size(), 0, "seen now: its piece, no ghost")
 	var e: Regiment = s.foes[foes[0]]
 	var was := e.at()
 	Play.place(repo, s, foes[0], was + Vector2i(3 * Sight.sight_m(repo), 0), ArmySystem.ORDER_STANDBY)
 	assert_false(foes[0] in _codes(ctx.game.regiments()), "the cache follows the move")
 	var gs := ctx.game.ghosts()
 	assert_eq(gs.size(), 1)
-	assert_eq([String(gs[0]["key"]), int(gs[0]["x_m"]), int(gs[0]["y_m"]), String(gs[0]["source"])],
-		[foes[0], was.x, was.y, "seen"])
-	assert_eq(String(gs[0]["label"]), Units.label_of(repo, foes[0], s))
+	assert_eq([gs[0].key, gs[0].at, gs[0].source], [foes[0], was, "seen"])
+	assert_eq(gs[0].label, Units.label_of(repo, foes[0], s))
 
 
 func test_same_day_personnel_loss_removes_a_seen_foe_without_a_move() -> void:
@@ -96,3 +99,19 @@ func test_same_day_loss_of_last_viewer_hides_the_enemy() -> void:
 	var result := MilitaryRoster.transfer_units(repo, s, "sight:viewer-gone", [MenMove.OfUnit.new(viewer, "fit", "released", count)], "Disband the observing column")
 	assert_true(result.is_ok())
 	assert_false(foes[0] in _codes(ctx.game.regiments()), "the old observer no longer reveals a foe while the clock is paused")
+
+
+## A manor bought across the border may bring a town to look out from: what is drawn is cut again.
+func test_land_that_joins_the_realm_cuts_the_drawn_units_again() -> void:
+	var realm := repo.resolve_realm("player_realm")
+	var abroad: Array = MapManors.manors_of_province(repo, MapOwnership.provinces_of(repo, s, repo.resolve_realm("raider_realm"))[0], s)
+	var hud := autofree(Map3DHudArmies.new()) as Map3DHudArmies
+	hud.ctx = ctx
+	hud.src = Map3DHudSources.new(Map3DDisplayMode.new(), null, null, null, null, ctx.game, ctx.cam)
+	var key := Map3DUnitBuild.roster_key(ctx.game)
+	hud._symbol_observations()
+	var symbols := hud._observations_key
+	Annexation.join(repo, s, [abroad[0]], MapOwnership.provinces_of(repo, s, realm)[0], "a test")
+	assert_ne(Map3DUnitBuild.roster_key(ctx.game), key, "the pieces")
+	hud._symbol_observations()
+	assert_ne(hud._observations_key, symbols, "the symbols")

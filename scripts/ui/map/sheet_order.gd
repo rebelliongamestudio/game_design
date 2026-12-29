@@ -32,7 +32,7 @@ func who() -> Dictionary:
 
 ## Why it cannot be given now, Msg.ok() when it can.
 func refusal(session: Session) -> Dictionary:
-	return session.kernel.engine.actions.validate(request(), session.kernel.state)
+	return session.kernel.orders.refusal_of(request())
 
 
 ## The gold it takes from the treasury now.

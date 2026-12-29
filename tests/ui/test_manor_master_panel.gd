@@ -86,7 +86,7 @@ func test_each_row_wears_its_houses_arms() -> void:
 	var item := panel.table().get_root().get_first_child()
 	var i := 0
 	while item != null:
-		var arms := HouseArms.texture_of_house(session.kernel.data, session.kernel.state, String(panel.rows()[i]["family"]))
+		var arms := HouseArms.texture_of_house(session.kernel.data, session.kernel.land, String(panel.rows()[i]["family"]))
 		assert_not_null(arms, String(panel.rows()[i]["family"]))
 		assert_same(item.get_icon(1), arms)
 		item = item.get_next()

@@ -1,6 +1,6 @@
 class_name Map3DHudBattles
 extends Map3DHudPiece
-## One mark for each battle the crown knows (BattlePresentation.map_snapshot, `fields`), far out,
+## One mark for each battle the crown knows (BattleAnswers.map_view, `fields`), far out,
 ## where units are symbols: two crossed swords in ink over the symbols that stand in it. Near, the
 ## figures show the fight and there is no mark. A click on one turns the camera to its battle. The
 ## look is these exports, edited on the Hud's Battles node in world_map_3d.tscn.

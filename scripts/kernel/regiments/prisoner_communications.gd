@@ -133,7 +133,7 @@ static func __send(repo: DataRepository, state: GameState, target: String, at: V
 				and (c.first() as CourierOrder.Letter).phase == letter.phase:
 			Courier.edit_of(state, c.id).orders.append(letter)
 			return
-	var fee := CourierSystem.fee_gold(repo, CourierKind.ORDINARY)
+	var fee := CourierKind.fee_of(repo, CourierKind.ORDINARY)
 	if Purses.available_gold(state) < fee:
 		done.error = Purses.too_dear(state, fee, Msg.make("order.refused.prisoner_postage_unaffordable"))
 		return

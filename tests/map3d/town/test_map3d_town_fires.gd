@@ -146,6 +146,7 @@ func after_each() -> void:
 ## Looking for the open ground of many settlements is spread over frames, a settlement a step, and
 ## the fires come once all are found.
 func test_the_open_fires_are_found_a_settlement_a_step() -> void:
+	Map3DAssetCache.forget_clear_ground()
 	var ctx := Map3DContext.new(SuiteData.repo(), WORLD)
 	var layer := __layer_of(ctx, 5, 1)
 	var said: Array[int] = []
@@ -168,6 +169,7 @@ func test_the_open_fires_are_found_a_settlement_a_step() -> void:
 
 ## The view goes on to settlements whose fires are known before all of the last ones' are found: those found are said.
 func test_the_fires_found_are_said_when_the_view_goes_on() -> void:
+	Map3DAssetCache.forget_clear_ground()
 	var ctx := Map3DContext.new(SuiteData.repo(), WORLD)
 	var layer := __layer_of(ctx, 30, 1)
 	var said: Array[int] = []

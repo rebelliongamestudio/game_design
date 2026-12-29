@@ -18,7 +18,7 @@ func before_each() -> void:
 ## --- helpers ----------------------------------------------------------------
 
 func _of(events: Array, kind: String) -> Array:
-	return events.filter(func(e: Dictionary) -> bool: return String(e.get("kind", "")) == kind)
+	return events.filter(func(e: Variant) -> bool: return e.get("kind") == kind)
 
 
 func _label(town: String) -> String:

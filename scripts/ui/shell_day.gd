@@ -43,7 +43,7 @@ func announce_waiting_matter() -> void:
 
 
 func __say_who_waits() -> void:
-	var p := ConversationBeats.event_presenter(host.session.kernel.state, host.session.kernel.data)
+	var p := ConversationBeats.event_presenter(host.session.kernel.state, host.session.kernel.data, host.session.kernel.realm)
 	if p != "":
 		host.session.publish_news(Msg.make("ui.shell.waits", {"character": p}))
 
@@ -106,7 +106,7 @@ func bring_story() -> void:
 
 
 func __story_waits() -> bool:
-	return EventSystem.is_story(host.session.kernel.data, PendingEvent.id_of(host.session.kernel.state.pending_event))
+	return StoryEvent.is_beat(host.session.kernel.data, PendingEvent.id_of(host.session.kernel.state.pending_event))
 
 
 ## The clock held while the story's event waits, and let go as it was before; it stands after the scenes in
@@ -114,9 +114,9 @@ func __story_waits() -> bool:
 func __hold_for_story() -> void:
 	var clock := host.session.clock
 	var kernel := host.session.kernel
-	if __story_waits() and FactionCourse.opens_war(kernel.data, PendingEvent.id_of(kernel.state.pending_event)):
+	if __story_waits() and FactionBeat.opens_war(kernel.data, PendingEvent.id_of(kernel.state.pending_event)):
 		__war_opened = true
-	if (__story_waits() or FactionCourse.crown_is_lost(kernel.state)) == clock.is_holding(STORY):
+	if (__story_waits() or kernel.court.is_crown_lost()) == clock.is_holding(STORY):
 		return
 	if clock.is_holding(STORY):
 		clock.release(STORY)
@@ -136,7 +136,7 @@ func refresh_map() -> void:
 	var view := screen.map3d_view()
 	if view == null: return
 	if int(view.get_meta("battle_snapshot_revision", -1)) != host.battles.view_revision:
-		var battles := BattlePresentation.map_snapshot(host.session.kernel.data, host.session.kernel.state, host.session.kernel.data.resolve_realm("player_realm"))
+		var battles := host.session.kernel.battles.map_view()
 		view.apply_battle_snapshot(battles)
 		host.battles.show_fields(battles.fields)
 		view.set_meta("battle_snapshot_revision", host.battles.view_revision)
@@ -159,9 +159,7 @@ func __camp_step() -> bool:
 	var view: Map3DView = screen.map3d_view() if screen != null else null
 	if view == null or host.session.kernel.state == null:
 		return true
-	if view.context() != null:
-		__camp_bridge.sight = view.context().game.sight
-	__camp_bridge.make(host.session.kernel.data, host.session.kernel.state, host.game_settings.dev_mode(), host.session.kernel.revision)
+	__camp_bridge.make(host.session.kernel.state, host.session.kernel.units, host.session.kernel.sight, host.session.kernel.battles, host.game_settings.dev_mode(), host.session.kernel.revision)
 	__show_camps(view)
 	return true
 
@@ -196,7 +194,7 @@ func on_day_ended(out: DayReply) -> void:
 	# The news bar: a work's progress at each milestone,
 	# then the day's own lines.
 	announce_milestones(before, works_progress())
-	for said: Dictionary in DayNews.lines(host.session.kernel.data, host.session.kernel.state, out):
+	for said: Dictionary in host.session.kernel.letters.headlines_of(out):
 		host.session.publish_news(said)
 	var map := host.reign_screen().map3d_view() if host.reign_screen() != null else null
 	if map != null:

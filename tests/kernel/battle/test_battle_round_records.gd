@@ -11,10 +11,11 @@ const DAYS := 20   ## far more than the two lines need to close
 func test_the_rows_of_a_played_round_go_through_the_records_unchanged() -> void:
 	var repo := SuiteData.repo()
 	var f := DrawnUp.field(repo, 11, ["infantry", "infantry", "archers"], ["infantry", "infantry", "archers"])
-	var event := __first_round(repo, f.state)
-	assert_false(event.is_empty(), "the lines met")
-	if event.is_empty():
+	var fought := __first_round(repo, f.state)
+	assert_not_null(fought, "the lines met")
+	if fought == null:
 		return
+	var event := fought.to_dict()
 	var planned := {"day": int(f.state.day), "round": event["round"], "att": event["att"], "def": event["def"],
 		"tier": {"tier": event["tier"], "wounded_share_permille": 250, "unit_loss_permille": {f.att[0]: 3},
 			"unit_morale": {f.att[0]: -2}},
@@ -49,11 +50,11 @@ func test_an_action_keeps_a_chase_in_no_region() -> void:
 	assert_eq(UnitAction.from_dict(row).to_dict(), row)
 
 
-static func __first_round(repo: DataRepository, state: GameState) -> Dictionary:
+static func __first_round(repo: DataRepository, state: GameState) -> BattleNews.Round:
 	var f := {"repo": repo, "state": state, "battle": state.battles[0]}
 	for day in DAYS:
 		var event := DrawnUp.fight(f)
-		if not event.is_empty():
+		if event != null:
 			return event
 		DrawnUp.next_day(f)
-	return {}
+	return null

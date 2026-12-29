@@ -65,8 +65,12 @@ func test_nobody_stands_in_the_shallows() -> void:
 	assert_gt(__stands.of(__ctx, "a", Vector2.ZERO, 30.0).x, 90.0)
 
 
+class __AllSea extends Map3DLayerRoads.Sea:
+	func has(_xz: Vector2) -> bool: return true
+
+
 func test_with_no_open_ground_near_it_keeps_its_place() -> void:
-	__stands.__ground.at_sea = func(_p: Vector2) -> bool: return true
+	__stands.__ground.sea = __AllSea.new()
 	assert_eq(__stands.of(__ctx, "a", Vector2(5, 7), 30.0), Vector2(5, 7))
 
 
@@ -102,7 +106,7 @@ func test_a_piece_put_on_its_stand_faces_out_at_once() -> void:
 	var state := SuiteData.campaign(__ctx.repo, 7)
 	__ctx.game.state_fn = func() -> GameState: return state
 	var code := String(state.regiments.keys()[0])
-	var here := Map3DUnitWalk.target_xz(__ctx, __ctx.game, Units.row(__ctx.repo, code, state))
+	var here := Map3DUnitWalk.target_xz(__ctx, __ctx.game, code)
 	__stands.__ground.keep_off(PackedVector2Array([here + Vector2(-90, -90), here + Vector2(90, -90), here + Vector2(90, 90), here + Vector2(-90, 90)]))
 	var b := Map3DPieceBuild.new()
 	b.node = autofree(Node3D.new())

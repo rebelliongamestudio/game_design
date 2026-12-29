@@ -67,6 +67,10 @@ class Note:
 		return note
 
 
+	func fingerprint() -> int:
+		return hash([super(), whole])
+
+
 	## What is said of a law names the law and its value.
 	func line(data: DataRepository) -> Variant:
 		return reason if metric == "law" else numbered(Msg.make("court.effect_what.field",

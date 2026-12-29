@@ -62,16 +62,16 @@ func _formed(f: Dictionary, code: String) -> int:
 
 
 func _fight(f: Dictionary) -> Array:
-	var events: Array = []
+	var events: Array[BattleNews] = []
 	BattleSystem.fight(f.repo, f.state, f.battle, events)
 	return events
 
 
-func _round_of(events: Array) -> Dictionary:
-	for e: Dictionary in events:
-		if e.get("kind", "") == "round":
+func _round_of(events: Array) -> BattleNews.Round:
+	for e: BattleNews in events:
+		if e is BattleNews.Round:
 			return e
-	return {}
+	return null
 
 
 ## The day both stand in their cells, 6000 m apart about the middle of 4000 m.
@@ -147,17 +147,17 @@ func test_a_storm_draws_no_round_until_it_reaches_the_defenders() -> void:
 	var f := _fixture(6000)
 	f.battle.town = String(f.repo.burgs.keys()[0])
 	var rng: Dictionary = f.state.rng.to_dict()
-	assert_true(_round_of(_fight(f)).is_empty())
+	assert_null(_round_of(_fight(f)))
 	assert_eq(f.battle.rounds, 0, "6 km off: no round")
 	assert_eq(f.state.rng.to_dict(), rng, "and no draw")
 	f.state.day += 1
 	SiegeStorm.close_in(f.repo, f.state, f.battle)
 	var round := _round_of(_fight(f))
 	assert_eq(f.battle.rounds, 1, "the storm reaches them and fights")
-	assert_eq(round.pairs.map(func(pair: Dictionary) -> String: return pair.kind), ["storm"])
+	assert_eq(round.drawn.pairs.map(func(pair: LinePair) -> String: return pair.kind), ["storm"])
 	var lost := 0
-	for result: Dictionary in round.results.values():
-		lost += int(result.dead) + int(result.wounded)
+	for code in round.results:
+		lost += round.results[code].dead + round.results[code].wounded
 	assert_gt(lost, 0, "a round fought in contact costs men")
 
 
@@ -211,7 +211,7 @@ func test_a_unit_walking_to_its_cell_takes_no_part_in_the_round() -> void:
 	assert_eq(BattleDeployment.standing_off(f.repo, f.state, f.battle, b), Msg.make("battle.reason.forming"))
 	var round := _round_of(_fight(f))
 	assert_eq(f.battle.rounds, 1, "the formed units fight")
-	assert_eq(round.get("att", []), [f.a], "the newcomer is not in the round")
+	assert_eq(round.units_of("att"), [f.a] as Array[String], "the newcomer is not in the round")
 	assert_eq(ArmySystem.fit_count(f.repo, f.state, b), 500, "it takes no loss")
 	assert_eq(int(Units.record(f.state, b).morale), 100, "nor any morale")
 
@@ -228,7 +228,7 @@ func test_a_joiner_after_the_lines_closed_needs_no_standoff() -> void:
 	_day(f)
 	assert_eq(_formed(f, b), f.state.absolute_day(), "it reaches its cell in one step")
 	assert_true(Msg.is_blank(BattleDeployment.standing_off(f.repo, f.state, f.battle, b)))
-	assert_has(_round_of(_fight(f)).get("att", []), b, "and fights the same day")
+	assert_has(_round_of(_fight(f)).units_of("att"), b, "and fights the same day")
 
 
 func test_no_round_when_one_side_has_no_participant() -> void:

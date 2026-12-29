@@ -10,7 +10,7 @@ func _init(p_province: String) -> void:
 
 
 func terms(session: Session) -> FactCard:
-	return ScorchedLand.terms(session.kernel.data, session.kernel.state, province)
+	return session.kernel.orders.waste_terms(province)
 
 
 func request() -> ActionRequest:
@@ -27,4 +27,4 @@ func news(session: Session, sent: ActionRequest, _outcome: OrderOutcome) -> Arra
 
 ## The gold of the courier.
 func gold(session: Session) -> int:
-	return super(session) + CourierSystem.fee_gold(session.kernel.data, CourierKind.ORDINARY)
+	return super(session) + CourierKind.fee_of(session.kernel.data, CourierKind.ORDINARY)

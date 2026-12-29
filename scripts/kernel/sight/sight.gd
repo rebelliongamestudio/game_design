@@ -84,21 +84,33 @@ static func seen_foes(repo: DataRepository, state: GameState) -> Array:
 ## that the crown sees there are met: each comes into `foes` as its town's garrison
 ## (TownMilitia.rouse), the seat's or the camp's. Asked after a march and before the contacts
 ## (TickEngine). Returns their codes, in code order.
+##
+## Those not met yet stand still, and a march is asked about ten times a day: while the same ones stand at
+## the same places, a point they were looked for from before (in the state's cache) is not looked from again.
 static func meet(repo: DataRepository, state: GameState) -> Array:
 	var crown := repo.resolve_realm("player_realm")
 	var feuds := RealmFeuds.new(repo)
-	var view: View = null   # made for the first who could be met
-	var met: Array = []
+	var waiting: Dictionary[String, Vector2i] = {}   # who could be met -> where he stands
 	for code: String in state.army_roster:
 		var row: Unit = state.army_roster[code]
 		if row.is_naval or state.foes.has(code) or state.regiments.has(code) or not feuds.at_war(crown, row.kingdom_code) \
 				or men_of(repo, state, code) <= 0:
 			continue
-		if view == null:
-			view = View.of(repo, state)
-		if view.sees(Units.at_m(repo, state, code)):
-			met.append(code)
+		waiting[code] = Units.at_m(repo, state, code)
+	if waiting.is_empty():
+		return []
+	var view := View.of(repo, state)
+	var kept := StateCache.of(state, &"sight_meet")
+	var looked: Dictionary = kept["from"] if kept.get("waiting") == waiting and kept["reach_m"] == view.reach_m else {}
+	var from := {}
+	for point: Vector2i in view.points:
+		from[point] = true
+	view.points = from.keys().filter(func(point: Vector2i) -> bool: return not looked.has(point))
+	var met: Array = waiting.keys().filter(func(code: String) -> bool: return view.sees(waiting[code]))
 	met.sort()
+	kept.clear()
+	if met.is_empty():   # a place that shows somebody must show him again when he is back
+		kept.merge({"waiting": waiting, "reach_m": view.reach_m, "from": from})
 	for code: String in met:
 		var seat: Variant = state.town_seat.find_key(code)
 		TownMilitia.rouse(repo, state, code, String(seat) if seat != null else state.army_roster[code].camp_town)
@@ -122,22 +134,31 @@ static func abandoned_camps(repo: DataRepository, state: GameState) -> Array[Vec
 
 ## --- Scouting ----------
 
-## The sector a crown land unit scouts as it marches: {r_m (whole metres), arc_deg
-## (the whole sweep)} (ArmRule) by its chief arm (a royal
-## unit reads its own); {} for any unit that scouts none — a standing one, one
+## The sector a unit scouts as it marches.
+class ScoutShape:
+	extends RefCounted
+	var r_m := 0  ## whole metres
+	var arc_deg := 0  ## the whole sweep
+
+
+## The sector a crown land unit scouts as it marches (ArmRule), by its chief arm (a royal
+## unit reads its own); null for any unit that scouts none — a standing one, one
 ## with no man under arms, a fleet, a foe, a unit of another realm.
-static func scout_shape(repo: DataRepository, state: GameState, unit: String) -> Dictionary:
+static func scout_shape(repo: DataRepository, state: GameState, unit: String) -> ScoutShape:
 	if state == null or not state.regiments.has(unit) \
 			or state.regiments[unit].order != ArmySystem.ORDER_MARCH:
-		return {}
+		return null
 	var reg := Units.row(repo, unit, state)
 	if reg == null or reg.kingdom_code != repo.resolve_realm("player_realm") \
 			or reg.is_naval or men_of(repo, state, unit) <= 0:
-		return {}
+		return null
 	var rule: ArmRule = repo.arm_rules.get(Units.arm_of(repo, reg))
 	if rule == null or rule.scout_km <= 0 or rule.arc_deg <= 0:
-		return {}
-	return {"r_m": rule.scout_km * 1000, "arc_deg": rule.arc_deg}
+		return null
+	var out := ScoutShape.new()
+	out.r_m = rule.scout_km * 1000
+	out.arc_deg = rule.arc_deg
+	return out
 
 
 ## The sectors the crown's marching units sweep now, in code order: {code, at
@@ -152,14 +173,14 @@ static func sectors(repo: DataRepository, state: GameState) -> Array:
 	for c: Variant in codes:
 		var unit := String(c)
 		var shape := scout_shape(repo, state, unit)
-		if shape.is_empty():
+		if shape == null:
 			continue
 		var heading := ArmyRoute.heading_of(repo, state, unit)
 		if heading == Vector2.ZERO:
 			continue
 		var e: Regiment = state.regiments[unit]
 		out.append({"code": unit, "at": e.at(), "heading": heading,
-			"r_m": int(shape["r_m"]), "arc_deg": int(shape["arc_deg"])})
+			"r_m": shape.r_m, "arc_deg": shape.arc_deg})
 	return out
 
 
@@ -341,18 +362,36 @@ static func forget(repo: DataRepository, state: GameState) -> void:
 			state.sightings.erase(k)
 
 
+## A ghost as the map draws it.
+class Ghost:
+	extends RefCounted
+	var key := ""  ## its key in GameState.sightings
+	var sign: UnitSign = null  ## of the unit it is pictured by (model_unit); null for none
+	var at := Vector2i.ZERO  ## where it was last known, whole metres
+	var age := 0  ## days
+	var source := ""  ## Sighting.SEEN, SPY or RUMOUR
+	var men := 0  ## an estimate; 0 for unknown
+	var label: Variant = ""
+	var line := {}  ## the sighting line, a message
+
+
 ## The ghosts to draw, in key order: every one not gone, but none of a unit
 ## SEEN now (its piece stands there) or of a host one of whose units is seen.
-## Each {key, kind, code, x_m, y_m, day, age, source, men, label, line} — data only.
-static func ghosts(repo: DataRepository, state: GameState) -> Array:
-	var out: Array = []
+static func ghosts(repo: DataRepository, state: GameState) -> Array[Ghost]:
+	return ghosts_beside(repo, state, seen_foes(repo, state))
+
+
+## The same for who has the `seen_foes` at hand.
+static func ghosts_beside(repo: DataRepository, state: GameState, seen_now: Array) -> Array[Ghost]:
+	var out: Array[Ghost] = []
 	if state == null or state.sightings.is_empty():
 		return out
 	var seen: Dictionary = {}
 	var seen_hosts: Dictionary = {}
-	for c: String in seen_foes(repo, state):
+	for c: String in seen_now:
 		seen[c] = true
-		seen_hosts[state.foes[c].host] = true
+		if state.foes.has(c):   # what was seen is kept while a day is worked out: he may be gone since
+			seen_hosts[state.foes[c].host] = true
 	var keys: Array = state.sightings.keys()
 	keys.sort()
 	for k: Variant in keys:
@@ -360,10 +399,18 @@ static func ghosts(repo: DataRepository, state: GameState) -> Array:
 		if _gone(repo, state, g) or (g.kind == Sighting.KIND_UNIT and seen.has(g.code)) \
 				or (g.kind == Sighting.KIND_HOST and seen_hosts.has(g.code)):
 			continue
-		out.append({"key": String(k), "kind": g.kind, "code": g.code,
-			"x_m": g.x_m, "y_m": g.y_m, "day": g.day,
-			"age": state.absolute_day() - g.day, "source": g.source,
-			"men": g.men, "label": label_of(repo, state, g), "line": line_of(repo, state, g)})
+		var ghost := Ghost.new()
+		ghost.key = String(k)
+		var pictured := Units.row(repo, model_unit(state, g.kind, g.code), state)
+		ghost.sign = UnitSign.of(repo, pictured) if pictured != null else null
+		ghost.at = Vector2i(g.x_m, g.y_m)
+		ghost.age = state.absolute_day() - g.day
+		ghost.source = g.source
+		ghost.men = g.men
+		ghost.label = label_of(repo, state, g)
+		ghost.line = line_of(repo, state, g)
+		ghost.line.make_read_only()
+		out.append(ghost)
 	return out
 
 

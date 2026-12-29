@@ -12,7 +12,7 @@ extends Node3D
 ## from the crown's line as the champions ride out, and at the fate that line cheers its man's win or
 ## groans at his fall (Map3DUnitSound.parley_call); the winner's line raises its weapons (CHEER).
 ##
-## It plays the battle snapshot's `duel_shows` (BattlePresentation.map_snapshot) over the
+## It plays the battle snapshot's `duel_shows` (BattleAnswers.map_view) over the
 ## Units layer's live pieces and reads no battle state: the kernel decided all of it before the show
 ## begins, so skipping it changes nothing. Real seconds, a stopped clock too; a left click ends it
 ## (take_click, through Map3DInput). Its timeline is laid out once, as the duel begins, and posed from
@@ -53,6 +53,8 @@ var __pending: Array[BattleMapView.DuelShow] = []  ## the last snapshot's duels 
 var __shown: Dictionary = {}  ## key -> true: every duel shown
 var __t := 0.0  ## real seconds into the duel
 var __end := 0.0  ## when it ends
+var __told_at := 0.0  ## when the last blow has landed and the loser meets his fate
+var __mid := Vector2.ZERO  ## the middle of the ground they ride on, world XZ
 var __riders: Array[Map3DDuelRider] = []  ## the two champions, the crown's first
 var __blows: Array[Landing] = []  ## the blows still to land, in time order
 var __calls: Array[Call] = []  ## the parley's calls still to sound, in time order
@@ -80,6 +82,16 @@ func apply(shows: Array[BattleMapView.DuelShow], pieces: Dictionary) -> void:
 
 func playing() -> bool:
 	return not __riders.is_empty()
+
+
+## Whether a duel plays whose last blow has not yet landed: nobody is to be told how it ends.
+func is_untold() -> bool:
+	return playing() and __t < __told_at
+
+
+## The middle of the ground the champions ride on, world XZ.
+func middle() -> Vector2:
+	return __mid
 
 
 ## The two champions while a duel plays, the crown's first (tests).
@@ -193,6 +205,8 @@ func __begin(row: BattleMapView.DuelShow, crown: Map3DPiece, enemy: Map3DPiece) 
 			__riders[i].ride_to(start + leg + halt, meet[i])
 			__riders[i].ride_to(start + leg + halt + leg, meet[i] + way * half)
 		t = start + leg + halt + leg
+	__told_at = t
+	__mid = mid
 	__fate(row.fate, won, t, fronts, u, clear)
 	__crown = crown.node()
 	__calls = [Call.new(0.0, "HORN"), Call.new(t, "CHEER" if won == 0 else "GROAN")]  # at the fate: his man won, or fell

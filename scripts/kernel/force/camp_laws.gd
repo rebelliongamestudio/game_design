@@ -20,7 +20,7 @@ static func received(repo: DataRepository, state: GameState, law: String, code: 
 		entry = foe.received_laws.get(law) if foe != null else null
 	if entry != null:
 		return entry
-	var d := LawSystem.def(repo, law)
+	var d := LawRule.def(repo, law)
 	return LawVersion.new(d.default_value if d != null else "")
 
 
@@ -52,7 +52,7 @@ static func on_leave(repo: DataRepository, state: GameState, code: String) -> vo
 ## the realm's any more).
 static func reconcile(repo: DataRepository, state: GameState) -> void:
 	var realm := repo.resolve_realm("player_realm")
-	var camped := __camped_towns(repo, state)
+	var camped: Variant = null   # __camped_towns, read once a town has an entry
 	var keys := state.law_in_force.keys()
 	keys.sort()
 	for k in keys:
@@ -62,7 +62,9 @@ static func reconcile(repo: DataRepository, state: GameState) -> void:
 				state.law_in_force.erase(key)
 		elif key.begins_with(LawsHeld.TOWN_PREFIX):
 			var town := key.trim_prefix(LawsHeld.TOWN_PREFIX)
-			if camped.has(town):
+			if camped == null:
+				camped = __camped_towns(repo, state)
+			if (camped as Dictionary).has(town):
 				continue
 			var codes := state.regiments.keys()
 			codes.sort()

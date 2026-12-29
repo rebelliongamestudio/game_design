@@ -53,7 +53,7 @@ var __tune_repo: DataRepository
 
 
 ## This frame's archer figures. A unit fires when the KERNEL
-## says it does (`BattleRanged.fires`, asked once a day): its
+## says it does (`BattleAnswers.Stand.fires`, asked once a day): its
 ## standing figures are claimed (the `duel` meta, so the piece's action leaves
 ## them be) and loop their ATTACK, each from its hashed phase, or all from one where the unit's
 ## tactic is the volley, so a bow never looses
@@ -73,12 +73,12 @@ func shots_of(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, piec
 		var share_at := float(LookTables.all().figure_art(piece.build.model).contact.get("ATTACK", -1.0))
 		if share_at < 0.0:
 			continue
-		var battle := Battle.of(game.state(), code)
-		if battle == null or not _fires(ctx, game, battle, code, day):
+		var stand := game.battles.stand_of(code)
+		if stand == null or not _fires(stand, code, day):
 			continue  # it does not shoot: its piece's own action
 		var root := piece.build.node
 		var near: bool = root.is_visible_in_tree() and (eye == null or (eye as Vector3).distance_to(root.global_position) <= tune.near_m)
-		var targets := _targets(pieces, battle.def.units if code in battle.att.units else battle.att.units, root.global_position,
+		var targets := _targets(pieces, stand.foes, root.global_position,
 			tune.clips.action(Map3DSituations.ARROW_STRUCK))
 		for target in targets:
 			_under_fire[target.node] = true
@@ -105,7 +105,7 @@ func shots_of(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, piec
 				anim.set_meta("duel", true)
 				Map3DClipChain.stop(anim)
 			if anim.current_animation != clip:
-				var together: String = code if BattleTacticUse.of(battle, code) == "volley" else key
+				var together: String = code if stand.tactic == "volley" else key
 				Map3DAnimator.play_from(anim, clip, row.blend_s, Map3DMarchLag.unit("%s|volley" % together))
 			anim.speed_scale = tune.rate if running else 0.0  # a quicker shot, not more arrows
 			var shot := Shot.new()
@@ -125,12 +125,12 @@ func shots_of(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, piec
 
 
 ## Whether `code` fires today, by the kernel's own word (cached for the day).
-func _fires(ctx: Map3DContext, game: Map3DGameView, battle: Battle, code: String, day: int) -> bool:
+func _fires(stand: BattleAnswers.Stand, code: String, day: int) -> bool:
 	var k := "%s|%d" % [code, day]
 	if not _firing.has(k):
 		if _firing.size() > 256:
 			_firing.clear()
-		_firing[k] = BattleRanged.fires(ctx.repo, game.state(), battle, code)
+		_firing[k] = stand.fires
 	return _firing[k]
 
 

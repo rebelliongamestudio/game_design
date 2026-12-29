@@ -152,19 +152,25 @@ static func _fighting(id: int) -> GameState:
 	return state
 
 
+static func _game(state: GameState) -> Map3DGameView:
+	var game := Map3DGameView.new(SuiteData.repo())
+	game.state_fn = func() -> GameState: return state
+	return game
+
+
 func test_a_body_lies_still_until_its_battle_is_over() -> void:
 	var driver := Map3DDuelDriver.new()
 	var state := _fighting(7)
 	var body := _child(["GARRISON", "DEATH"])
-	driver.falls.watch(state)
+	driver.falls.watch(_game(state))
 	driver.fall(body, ART, tune, 7)
 	for i in 20:
 		driver.run([], 5.0, true, tune)
-		driver.falls.watch(state)
+		driver.falls.watch(_game(state))
 	assert_eq(_alpha(body), 1.0, "a hundred seconds on, he lies there whole")
 	assert_false((body.build.anims[0] as AnimationPlayer).is_playing(), "and nothing animates him")
 	state.battles.assign([])
-	driver.falls.watch(state)
+	driver.falls.watch(_game(state))
 	driver.run([], 1.9, true, tune)
 	assert_eq(_alpha(body), 1.0, "the battle over, he holds")
 	driver.run([], 0.85, true, tune)
@@ -179,19 +185,19 @@ func test_a_battle_that_joins_another_keeps_its_dead() -> void:
 	var state := _fighting(3)
 	state.battle_aliases = {"7": 3}
 	var body := _child(["DEATH"])
-	driver.falls.watch(state)
+	driver.falls.watch(_game(state))
 	driver.fall(body, ART, tune, 7)
-	driver.falls.watch(state)
+	driver.falls.watch(_game(state))
 	driver.run([], 50.0, true, tune)
 	assert_eq(_alpha(body), 1.0)
 
 
 func test_another_game_keeps_no_dead() -> void:
 	var driver := Map3DDuelDriver.new()
-	driver.falls.watch(_fighting(7))
+	driver.falls.watch(_game(_fighting(7)))
 	var body := _child(["DEATH"])
 	driver.fall(body, ART, tune, 7)
-	driver.falls.watch(_fighting(7))
+	driver.falls.watch(_game(_fighting(7)))
 	assert_true(body.build.node.is_queued_for_deletion(), "a loaded save shows nobody who fell before it")
 
 
@@ -200,7 +206,7 @@ func test_men_lost_at_once_fall_one_after_the_other_and_side_by_side() -> void:
 	var men: Array[Map3DPiece] = [_child(["GARRISON", "DEATH"]), _child(["GARRISON", "DEATH"]), _child(["GARRISON", "DEATH"])]
 	for man in men:
 		man.build.height_m = 1.0
-	driver.falls.watch(_fighting(7))
+	driver.falls.watch(_game(_fighting(7)))
 	driver.lose(men, ART, tune, 7)
 	var down := func() -> Array: return men.map(func(man: Map3DPiece) -> bool: return man.build.anims[0].current_animation == "DEATH")
 	assert_eq(down.call(), [true, false, false])
@@ -242,11 +248,11 @@ func test_sync_shows_one_fall_for_each_figure_lost() -> void:
 	piece.battle.sample_key = _sampled([100, 100, 100, 100, 100, 100, 100, 100]).key()
 	var reg: Unit = Units.regiments_of(repo, repo.resolve_realm("player_realm"))[0].clone()
 	reg.regiment_code = "A"
-	Map3DBattleGroups.sync(repo, reg, piece, _sampled([100, 100, 100, 100, 100, 100, 100, 60]), driver)
+	Map3DBattleGroups.sync(repo, UnitSign.of(repo, reg), piece, _sampled([100, 100, 100, 100, 100, 100, 100, 60]), driver)
 	assert_eq(piece.build.figures, 8)
 	for man: Map3DPiece in men:
 		assert_ne(man.build.anims[0].current_animation, "DEATH", "men lost, but no figure: nobody falls")
-	Map3DBattleGroups.sync(repo, reg, piece, _sampled([100, 100, 100, 100, 100, 100, 100]), driver)
+	Map3DBattleGroups.sync(repo, UnitSign.of(repo, reg), piece, _sampled([100, 100, 100, 100, 100, 100, 100]), driver)
 	assert_eq((men[3] as Map3DPiece).build.anims[0].current_animation, "DEATH", "the front man of the last file")
 	assert_true(is_same(piece.battle.groups[3].figure, men[7]), "the man behind him has his place")
 	assert_true((men[7] as Map3DPiece).figure.step_up, "and walks up into it")

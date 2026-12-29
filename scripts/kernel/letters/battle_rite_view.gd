@@ -36,15 +36,15 @@ static func asked(repo: DataRepository, state: GameState, battle: Battle, pendin
 	return out
 
 
-## What was done, for the window (BattleKingsRite.perform's line).
-static func result(repo: DataRepository, state: GameState, line: Dictionary) -> BattleView.RiteDone:
+## What was done, for the window (BattleKingsRite.perform's news).
+static func result(repo: DataRepository, state: GameState, done: BattleNews.Rite) -> BattleView.RiteDone:
 	var out := BattleView.RiteDone.new()
-	var battle := Battle.by_id(state, int(line["battle_id"]))
+	var battle := Battle.by_id(state, done.battle_id)
 	if battle != null:
-		out.leader = BattlePresentation.man_view(repo, state, BattleEnvoys.speaker(repo, state, battle, String(line["crown_side"])))
-	out.man = BattlePresentation.man_view(repo, state, String(line["man"]))
-	out.said = letter(line, MapManors.field_label(repo, state, String(line["town"]), Vector2i(int(line["place_x_m"]), int(line["place_y_m"]))))
-	for row: Dictionary in line["effects"]:
+		out.leader = BattlePresentation.man_view(repo, state, BattleEnvoys.speaker(repo, state, battle, done.crown_side))
+	out.man = BattlePresentation.man_view(repo, state, done.man)
+	out.said = letter(done, MapManors.field_label(repo, state, done.field.town, done.field.at()))
+	for row: Dictionary in done.effects:
 		out.effects.append(BattleView.Moved.of(row))
 	return out
 
@@ -69,8 +69,8 @@ static func show(repo: DataRepository, state: GameState, battle: Battle) -> Batt
 
 
 ## The rite as one line of the day's letter.
-static func letter(line: Dictionary, place: Variant) -> Dictionary:
-	return MissiveLog.letter_words("rite_" + String(line["rite"]), {"character": line["man"], "place": place})
+static func letter(done: BattleNews.Rite, place: Variant) -> Dictionary:
+	return MissiveLog.letter_words("rite_" + done.rite, {"character": done.man, "place": place})
 
 
 static func __tell_raise(repo: DataRepository, state: GameState, battle: Battle, man: String, option: DecisionView.RiteAnswer) -> void:
@@ -87,6 +87,9 @@ static func __tell_raise(repo: DataRepository, state: GameState, battle: Battle,
 
 static func __tell_prayer(repo: DataRepository, state: GameState, option: DecisionView.RiteAnswer) -> void:
 	option.gains = [Msg.make("battle.rite.gain.pray", {"morale": BattleKingsRite.prayer_morale(repo, state), "church": int(repo.bal("rite_pray_church"))})]
+	var pious := BattleKingsRite.pious_morale(repo, state)
+	if pious > 0:
+		option.gains.append(Msg.make("battle.rite.gain.pray_pious", {"morale": pious}))
 	option.price = [Msg.make("battle.rite.price.pray", {"percent": __percent(int(repo.bal("rite_pray_foe_permille")) - 1000)})]
 
 

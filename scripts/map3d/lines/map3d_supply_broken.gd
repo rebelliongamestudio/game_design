@@ -7,7 +7,7 @@ extends RefCounted
 ## solid tick across the road where it breaks (`map3d_supply_broken_tick_m`
 ## each way), so the player sees where the supply fails; a pale halo dashed
 ## in step under the dashes keeps them read on dark ground. A CUT line is dashed
-## red, from its town to where its wagons stop (RoadCut.roads), a longer tick
+## red, from its town to where its wagons stop (SupplyAnswers.cut_roads), a longer tick
 ## (`map3d_supply_cut_tick_m`) on that place; it shows far out too, where the
 ## regiments are symbols. Never the gold flowing line. Looks:
 ## lines/supply_broken.tres (the dashes), lines/supply_break.tres (the tick),
@@ -21,7 +21,7 @@ var game: Map3DGameView
 var qual: Map3DQualityView
 var lines: Map3DLayerLines
 var units: Map3DLayerUnits
-## code -> hash(day, its line record): its road below was searched for it.
+## code -> hash(day, its line's change key): its road below was searched for it.
 var _sigs: Dictionary = {}
 ## code -> the broken line's road in world XZ (town first), searched once a day.
 var _roads: Dictionary = {}
@@ -72,7 +72,7 @@ func redraw() -> void:
 	if st != null:
 		_refresh(st)
 		_cut_sig = _cut_sig_of(st)
-		_search_cut(st)
+		_search_cut()
 	_lay()
 	_lay_cut()
 
@@ -104,14 +104,15 @@ func _refresh(st: GameState) -> bool:
 	var day := st.absolute_day()
 	var live := {}
 	var changed := false
-	for code: String in SupplyLines.drawn_broken(st):
+	var broken := game.supply.lines_in(SupplyLines.FRONT)
+	for code in broken:
 		live[code] = true
-		var sig := hash([day, st.supply_lines[code].fingerprint()])
+		var sig := hash([day, broken[code]])
 		if _sigs.get(code, 0) == sig:
 			continue
 		_sigs[code] = sig
 		changed = true
-		var road := Map3DSupplyLines.road_of(ctx, st, code, qual.line_step())
+		var road := Map3DSupplyLines.road_of(ctx, game, code, qual.line_step())
 		if road.size() >= 2:
 			_roads[code] = road
 		else:
@@ -125,19 +126,16 @@ func _refresh(st: GameState) -> bool:
 
 
 ## What the CUT lines' roads are searched for: the day and each line's record; 0 with none cut.
-static func _cut_sig_of(st: GameState) -> int:
-	var sig := 0
-	for code: String in st.supply_lines:
-		if SupplyLines.state_of(st, code) == SupplyLines.CUT:
-			sig = hash([sig, st.absolute_day(), code, st.supply_lines[code].fingerprint()])
-	return sig
+func _cut_sig_of(st: GameState) -> int:
+	var cut := game.supply.lines_in(SupplyLines.CUT)
+	return hash([st.absolute_day(), cut]) if not cut.is_empty() else 0
 
 
-func _search_cut(st: GameState) -> void:
+func _search_cut() -> void:
 	_cut_roads.clear()
 	if _cut_sig == 0:
 		return
-	var cut := RoadCut.roads(ctx.repo, st)
+	var cut := game.supply.cut_roads()
 	for code: String in cut:
 		_cut_roads[code] = Map3DSupplyLines.world(ctx, cut[code], qual.line_step()) if cut[code].size() >= 2 else PackedVector2Array()
 
@@ -148,7 +146,7 @@ func __cut_step() -> bool:
 	if st == null or game.settling():
 		_cut_sig = -1
 		return true
-	_search_cut(st)
+	_search_cut()
 	_lay_cut()
 	return true
 

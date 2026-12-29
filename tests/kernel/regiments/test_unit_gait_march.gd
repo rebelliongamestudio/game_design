@@ -378,7 +378,7 @@ func test_key_point_requires_known_evidence_and_live_willing_commander() -> void
 			"expired": f.state.sightings.known.day -= int(f.repo.bal("ghost_keep_days")) + 1
 			"empty": f.state.sightings.known.men = 0
 			"unwilling": f.state.characters[f.person].attributes.boldness = 49
-			"missing": f.state.military_rosters[f.code].commander_id = ""
+			"missing": UnitRoster.edit_of(f.state, f.code).commander_id = ""
 			"base_only": Regiment.edit_of(f.state, f.code).supplies = 100
 			"elsewhere": f.state.sightings.known.x_m += 1000000
 		_begin(f)

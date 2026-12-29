@@ -6,7 +6,7 @@ This document holds how the game plays: time, the king's orders, laws, soldiers,
 |---|---|
 | Rules that hold everywhere | how a value is named here, what holds in every section |
 | Time | the clock, the date, the order of a day, how the story opens and what stops the clock |
-| The king and his orders | where the king is, how an order reaches a unit, which regiments obey |
+| The king and his orders | how the king rules without a place on the map, how an order reaches a unit, which regiments obey |
 | Weather | what it slows |
 | Laws | how a decree reaches the land, what the LAWS page tells before it is given |
 | Regiments and the march | units, pace, the march, attacks, camps, area tasks, the arms, recruitment |
@@ -115,7 +115,7 @@ An attack is a march after a foe the crown sees, carried and paid for like any m
 
 - Units can be sent to search inside a circle, or to besiege a town in it ("Sieges and raids"). A preview shows the cost and the couriers before the order is given. That a unit has arrived is never evidence that the area was searched.
 - **The newest order that has reached a regiment is the one it follows.** A march, a garrison's or a seat's order ends the task it is under, a task ends the march before it, and an older order that arrives late is set aside.
-- The other kinds of `data/army/task_kinds.csv`, raid and destroy, are not built: they are refused before any cost and not offered to the model (`ActionSystem.UNBUILT_TASKS`).
+- The other kinds of `data/army/task_kinds.csv`, raid and destroy, are not built: they are refused before any cost and not offered to the model (`TaskKind.UNBUILT`).
 
 ### Camps
 
@@ -499,7 +499,7 @@ A check at the border costs it time, not the war.
 - **The garrison** is the units on the town's seat and in its camp. A besieged one never leaves by itself. The king may order it to march out, all but a militia, and it then meets the besiegers in the field.
 - **The blockade** cuts the town's supply lines and starves it. Foes the crown shuts up reach a road only by a way into the town that no besieger holds (`siege_entry_reach_m`): by a way that is shut they cut no supply line, the besiegers' own least of all. Foes in the open, and a host come to the town's relief, cut every road near them. A garrison of the crown's that a host shuts up cuts no road of his.
 - **No count of days takes a town.** It falls when its last defender breaks in a storm, when its garrison yields to hunger, when it opens its gates on terms, or when nobody fit is left to defend it and a besieger stands at its gate. Its manors pass to the occupier ([MANOR_SYSTEM.md](MANOR_SYSTEM.md) §2), and it can be liberated.
-- **A town the crown has taken** is held as long as a unit of the crown's own that can fight stands in it, and seen as the crown sees its own. It brings nothing and stores nothing for the crown while the province is the other side's.
+- **A town the crown has taken** is held as long as a unit of the crown's own that can fight stands in it, and seen as the crown sees its own. What its land pays the king is in [ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §3, "Land taken by arms"; the town stores nothing for the crown while the province is the other side's.
 - **The town's card** says all this, whichever side has it (`OccupationCard`): since when, whose it was or who took it, and, in a rebel town, what holding it is worth in the war.
 - **A besieged town's card** says who besieges it, for how long, how many of the ways in are closed, how the walls look and how far the ladders are, for a town of the king's and for one he besieges. A siege between other realms is not told.
 - **Far out the map marks the town** while a siege of the king's, or of a town of his, stands: a tower in a ring of as many pieces as it has ways in, those that are shut in ink.
@@ -699,7 +699,7 @@ The court is a war table: the realm's map in 3D, under its own day and night, wh
 
 ### The talk
 
-- **It lies on a paper sheet** along the foot of the map, the speaker standing behind it. Events and the opening narration lie on the same sheet. The answers surface on it one after another, and the sheet has room for all of them before the first is seen, so none moves while the others come. A click on the speaker's name opens their record in the left column.
+- **It is a page in a leather border** near the foot of the map, which shows on every side of it, the speaker standing behind it. Events and the opening narration stand on the same page. The answers surface on it one after another, and the page has room for all of them before the first is seen, so none moves while the others come. A click on the speaker's name opens their record in the left column.
 - **The speaker's pose answers the beat.** They open speaking, and after the player's answer show what it did to them: the pose written on the choice, else the change of opinion it applied (pleased, displeased, angry), as their traits turn it. The tone of typed words can only please or displease; anger and fear come from the kernel's numbers.
 - **A councillor with no matter greets the king**, with a question where a model can read the answer (`audience_open` in `data/council/templates.csv`) and on a statement where there is none (`audience_attend`).
 - **On the reign's first day the court's council column shows what was said at the first council.** The record is the screens' own and is not saved: a loaded reign has none.

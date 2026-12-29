@@ -245,8 +245,8 @@ func test_no_kind_of_fight_kills_them() -> void:
 				data.balance["battle_pursuit_%s_permille" % bound] = 1000
 			for scale: String in ["shock", "ranged", "pursuit"]:
 				data.balance["battle_context_%s_permille" % scale] = 1000   # a fight costs every man, never more
-			var round_event := __fight(kind, code)
-			var kinds: Array = [round_event["kind"]] if kind == "pursuit" else round_event.get("pairs", []).map(func(pair: Dictionary) -> String: return pair["kind"])
+			var news := __fight(kind, code)
+			var kinds: Array = [news.kind] if kind == "pursuit" else (news as BattleNews.Round).drawn.pairs.map(func(pair: LinePair) -> String: return pair.kind)
 			assert_eq(kinds, [kind], said)
 			assert_eq([s.military_cohorts[place].dead, s.military_cohorts[place].wounded], [1 - spared, spared], said)
 			assert_eq(__count(code, "dead") - dead, men - spared, said)
@@ -327,8 +327,8 @@ func __into_battle(needed: bool) -> String:
 	return who
 
 
-## One day's fight of `kind` between `code` and its foe in the battle of `s`: its round event.
-func __fight(kind: String, code: String) -> Dictionary:
+## One day's fight of `kind` between `code` and its foe in the battle of `s`: its round.
+func __fight(kind: String, code: String) -> BattleNews:
 	var battle: Battle = s.battles[0]
 	var f := {"repo": data, "state": s, "battle": battle}
 	var foe: String = (battle.att.units + battle.def.units).filter(func(c: String) -> bool: return c != code)[0]
@@ -344,7 +344,7 @@ func __fight(kind: String, code: String) -> Dictionary:
 		battle.town = String(data.burgs.keys()[0])
 	elif kind == "pursuit":
 		battle.side(Battle.side_of(battle, code)).order = Battle.Order.new("retreat")
-	return Drawn.fight(f, kind if kind == "pursuit" else "round")
+	return Drawn.news_of_day(f, BattleNews.PURSUIT if kind == "pursuit" else BattleNews.ROUND)
 
 
 func __command_of(who: String) -> String:

@@ -12,7 +12,7 @@ class Sample:
 	## about in them.
 	var lay_deg := 0
 	var closed := true  ## the lines have met (a storm forms none), so its front stands at a weapon's length
-	var tactic := ""  ## the one it is drawn in (tactic_of)
+	var tactic := ""  ## the one it is drawn in
 
 	func men() -> int:
 		return groups.reduce(func(sum: int, group: Map3DPiece.Group) -> int: return sum + group.count, 0)
@@ -26,57 +26,38 @@ class Sample:
 
 
 ## `code`'s figures today; null for a unit in no battle the crown sees, and for one that left its
-## battle's lines (`_left`): those are drawn as any other piece.
+## battle's lines: those are drawn as any other piece, on its road or in the town it has reached. It is
+## drawn in the tactic the player is weighing for it (`Map3DGameView.weighed`), else in its own.
 static func sample(ctx: Map3DContext, game: Map3DGameView, code: String) -> Sample:
 	var state := game.state()
 	if state == null or code.begins_with(Sighting.GHOST_CODE):
 		return null
-	var battle := Battle.of(state, code)
-	if battle == null or _left(ctx, game, battle, code) or not game.regiments().any(
-			func(reg: Unit) -> bool: return reg.regiment_code == code):
+	var stand := game.battles.stand_of(code)
+	if stand == null or stand.gone or not game.regiments().any(
+			func(seen: UnitSign) -> bool: return seen.code == code):
 		return null
 	var out := Sample.new()
-	out.battle = battle.id
-	out.facing_deg = BattleDeployment.facing(ctx.repo, state, battle, code)
-	out.lay_deg = out.facing_deg
-	if battle.ground.deployment_axis_deg >= 0:
-		var axis := BattleDeployment.axis_of(battle)
-		out.lay_deg = MapCoords.facing_deg(-axis if code in battle.att.units else axis)
-	out.tactic = tactic_of(game, battle, code)
-	out.groups = _block(ctx.repo, state, battle, code, out.tactic)
-	out.closed = battle.ground.joined_day >= 0 or not BattleDeployment.standoff_on(ctx.repo, battle)
+	out.battle = stand.battle
+	out.facing_deg = stand.facing_deg
+	out.lay_deg = stand.lay_deg
+	out.tactic = String(game.weighed.get(code, stand.tactic))
+	out.groups = _block(game, stand.men, code, out.tactic)
+	out.closed = stand.closed
 	return out
 
 
-## The tactic `code` is drawn in: one the player is weighing for it (`Map3DGameView.weighed`), else its
-## own. A foe's shows only once the lines have closed: until then he stands in the plain block.
-static func tactic_of(game: Map3DGameView, battle: Battle, code: String) -> String:
-	if game.fogged(code) and not battle.ground.joined_day >= 0:
-		return ""
-	return String(game.weighed.get(code, BattleTacticUse.of(battle, code)))
-
-
-## Whether `code` is on its way out of `battle`, which lists it still: it has given up its cell and
-## nobody strikes it today. It is drawn as any unit on its road, or in the town it has reached.
-static func _left(ctx: Map3DContext, game: Map3DGameView, battle: Battle, code: String) -> bool:
-	return BattleLines.cell_of(battle, code).is_empty() and BattleEngagement.leaving(game.state(), battle, code) \
-		and not fights(ctx, game, battle).any(func(fight: LinePair) -> bool:
-			return Battle.SIDES.any(func(side: String) -> bool: return code in fight.fighters(side)))
-
-
-## The fights of `battle` today (BattleEngagement.pairs), worked out once a revision.
-static func fights(ctx: Map3DContext, game: Map3DGameView, battle: Battle) -> Array[LinePair]:
-	return game.per_revision(StringName("battle_fights|%d" % battle.id),  # a hand-built battle may carry none
-		func() -> Array[LinePair]: return BattleEngagement.pairs(ctx.repo, game.state(), battle))
+## The fights of `battle` today.
+static func fights(_ctx: Map3DContext, game: Map3DGameView, battle: Battle) -> Array[LinePair]:
+	return game.battles.fights(battle.id)
 
 
 ## The figures of `code`: as many as its men call for (Map3DBlock.figures), who are shared out among
-## them; the block thins from the back as they are lost. The men are those the crown knows of
-## (KnownStrength), so the block tells no more than the unit's bar.
-static func _block(repo: DataRepository, state: GameState, battle: Battle, code: String, tactic: String) -> Array[Map3DPiece.Group]:
-	var men := KnownStrength.of(repo, state, battle, code).men
+## them; the block thins from the back as they are lost. `men` are those the crown knows of,
+## so the block tells no more than the unit's bar.
+static func _block(game: Map3DGameView, men: int, code: String, tactic: String) -> Array[Map3DPiece.Group]:
+	var repo := game.repo
 	var figures := Map3DBlock.figures(repo, men)
-	var at := Units.at_m(repo, state, code)
+	var at := game.units.at_m(code)
 	var groups: Array[Map3DPiece.Group] = []
 	for slot in figures:
 		@warning_ignore("integer_division")
@@ -93,16 +74,16 @@ static func _block(repo: DataRepository, state: GameState, battle: Battle, code:
 
 
 ## `starts` (starts_of the piece it replaces): where each group's figure walks in from.
-static func build(repo: DataRepository, reg: Unit, sampled: Sample,
+static func build(repo: DataRepository, seen: UnitSign, sampled: Sample,
 		starts: Array[Map3DPiece.Stand] = []) -> Map3DPiece:
 	var b := Map3DPieceBuild.new()
 	b.node = Node3D.new()
-	b.model = Map3DFormation.figure_of(repo, reg)
-	b.footprint = Units.piece_of(repo, reg)
+	b.model = Map3DFormation.figure_of(seen)
+	b.footprint = seen.piece
 	b.node.top_level = true
 	var piece := Map3DPiece.new(b)
 	piece.battle = Map3DPiece.InBattle.new()
-	sync(repo, reg, piece, sampled)
+	sync(repo, seen, piece, sampled)
 	if not starts.is_empty():
 		piece.battle.starts = starts   # paired to the groups at their first placing (Map3DBattleWalk.lanes)
 	return piece
@@ -277,7 +258,7 @@ static func _take_along(battle: Map3DPiece.InBattle) -> void:
 ## Slots retain their model and animation player across removal/refresh. With `duels`
 ## (Map3DDuelDriver; none after a state swap) a LOSS is shown: the front man of a lost figure's
 ## file falls and the men behind him step up (Map3DFall.step_up).
-static func sync(repo: DataRepository, reg: Unit, piece: Map3DPiece, sampled: Sample, duels: Map3DDuelDriver = null) -> void:
+static func sync(repo: DataRepository, seen: UnitSign, piece: Map3DPiece, sampled: Sample, duels: Map3DDuelDriver = null) -> void:
 	var battle := piece.battle
 	var previous: Dictionary = {}  # slot -> its figure
 	for group: Map3DPiece.Group in battle.groups:
@@ -292,14 +273,14 @@ static func sync(repo: DataRepository, reg: Unit, piece: Map3DPiece, sampled: Sa
 	for group in sampled.groups:
 		var child: Map3DPiece = previous.get(group.slot)
 		if child == null:
-			child = figure_of(repo, reg)
+			child = figure_of(repo, seen)
 			if child == null:
 				continue
 			child.build.node.name = "Group%d" % group.slot
 			piece.build.node.add_child(child.build.node)
 			child.build.node.top_level = true
 			if not piece.clip.action.is_empty():
-				Map3DAnimator.act(child.build.anims, piece.clip.action, 0.0, reg.regiment_code + ":" + str(group.slot))
+				Map3DAnimator.act(child.build.anims, piece.clip.action, 0.0, seen.code + ":" + str(group.slot))
 		previous.erase(group.slot)
 		group.figure = child
 		groups.append(group)
@@ -307,7 +288,7 @@ static func sync(repo: DataRepository, reg: Unit, piece: Map3DPiece, sampled: Sa
 	for child: Map3DPiece in previous.values():
 		child.build.node.queue_free()
 	if battle.reference_height_m <= 0.0:
-		var ref_piece: Map3DPiece = groups[0].figure if not groups.is_empty() else figure_of(repo, reg)
+		var ref_piece: Map3DPiece = groups[0].figure if not groups.is_empty() else figure_of(repo, seen)
 		if ref_piece != null:
 			battle.reference_height_m = ref_piece.build.reference_height_m
 			battle.reference_size = ref_piece.build.size
@@ -375,8 +356,8 @@ static func halt(child: Map3DPiece) -> void:
 
 ## One group's figure, built alone and measured by its meshes' box (`model_bounds`): its
 ## `height_m` and `extent` are the box's, its model's own height kept as `reference_height_m`.
-static func figure_of(repo: DataRepository, reg: Unit) -> Map3DPiece:
-	var child := Map3DFormation.of_regiment(repo, reg, 1, 1.0)
+static func figure_of(repo: DataRepository, seen: UnitSign) -> Map3DPiece:
+	var child := Map3DFormation.of_regiment(repo, seen, 1, 1.0)
 	if child == null:
 		return null
 	var b := child.build

@@ -104,21 +104,21 @@ static func blend_of(repo: DataRepository, abs_day: int, day_share: float,
 	return out
 
 
-## The field for a spell. `kind_of` (province -> kind) stands in for Weather.of — a tool's forced sky.
-func build(repo: DataRepository, state: GameState, spell: int, kind_of: Callable = Callable()) -> Drawn:
-	return build_kinds(repo, kinds_for(repo, state, spell, kind_of))
+## The field for a spell. `kind_of` (province -> kind) stands in for LandAnswers.weather_of — a tool's forced sky.
+func build(repo: DataRepository, land: LandAnswers, spell: int, kind_of: Callable = Callable()) -> Drawn:
+	return build_kinds(repo, kinds_for(repo, land, spell, kind_of))
 
 
 ## Each province's kind of weather that spell, {province: kind} — the part of
-## build() that reads the STATE, so it stays on the main thread; build_kinds()
+## build() that asks the KERNEL, so it stays on the main thread; build_kinds()
 ## is pure and may run on a worker (Map3DLayerWeather builds
 ## the next spell's field there).
-func kinds_for(repo: DataRepository, state: GameState, spell: int, kind_of: Callable = Callable()) -> Dictionary[String, String]:
+func kinds_for(repo: DataRepository, land: LandAnswers, spell: int, kind_of: Callable = Callable()) -> Dictionary[String, String]:
 	var day := first_day_of(repo, spell)
-	_index_provinces(repo, state)
+	_index_provinces(repo, land)
 	var kinds: Dictionary[String, String] = {}
 	for code: String in _prov_codes:
-		kinds[code] = String(kind_of.call(code)) if kind_of.is_valid() else Weather.of(repo, state, code, day)
+		kinds[code] = String(kind_of.call(code)) if kind_of.is_valid() else land.weather_of(code, day)
 	return kinds
 
 
@@ -182,16 +182,20 @@ func build_kinds(repo: DataRepository, kinds: Dictionary[String, String]) -> Dra
 	return out
 
 
-## Texel → province ordinal (-1 water) under the state's holdings: annexed
+## Texel → province ordinal (-1 water) under the holdings of now: annexed
 ## manors carry their new province's weather, as Weather.at does.
-func _index_provinces(repo: DataRepository, state: GameState) -> void:
-	var key := 0 if state == null else state.manor_province.hash()
+func _index_provinces(repo: DataRepository, land: LandAnswers) -> void:
+	var key := land.border_key()
 	if key == _prov_key and not _texel_prov.is_empty():
 		return
 	_prov_key = key
 	var ordinal: Dictionary = {}
 	_prov_codes = []
 	var prov_of_cell: Dictionary = {}
+	var province_at: Dictionary[int, String] = {}
+	for held in land.holdings():
+		for manor in held.cells:
+			province_at[manor] = held.province
 	_texel_prov = PackedInt32Array()
 	_texel_prov.resize(_cells.size())
 	for t in _cells.size():
@@ -200,7 +204,7 @@ func _index_provinces(repo: DataRepository, state: GameState) -> void:
 			_texel_prov[t] = -1
 			continue
 		if not prov_of_cell.has(cell):
-			var code := MapManors.province_of(repo, cell, state)
+			var code := String(province_at.get(cell, ""))
 			if code != "" and not ordinal.has(code):
 				ordinal[code] = _prov_codes.size()
 				_prov_codes.append(code)

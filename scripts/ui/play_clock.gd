@@ -158,7 +158,7 @@ func __say_couriers_setting_out() -> void:
 	if __said_state != __session.kernel.state:
 		__said_state = __session.kernel.state
 		__said_set_out = 0
-	var leaving := CourierSystem.setting_out(__session.kernel.data, __session.kernel.state, __said_set_out)
+	var leaving := __session.kernel.couriers.setting_out(__said_set_out)
 	for said: Dictionary in CourierNews.news(__session.kernel.data, leaving):
 		__session.publish_news(said)
 	for e: Dictionary in leaving:

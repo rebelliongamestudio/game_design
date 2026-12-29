@@ -131,7 +131,7 @@ func test_courier_only_out_of_a_battle() -> void:
 	s.battles.clear()
 	var far := ArmyTasks.preview(repo, s, realm, _task("search", at, 3000))
 	assert_true(far.courier)
-	assert_eq(far.gold, near.gold + CourierSystem.fee_gold(repo, CourierKind.ORDINARY))
+	assert_eq(far.gold, near.gold + CourierKind.fee_of(repo, CourierKind.ORDINARY))
 	assert_eq(far.cells, TaskCoverage.cells_in_circle(repo, at, 3000).size())
 	assert_eq(far.units[0].code, unit)
 

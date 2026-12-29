@@ -86,7 +86,7 @@ func _render() -> void:
 ## A column a story. A story never leaves the CHRONICLE once it has opened, so a column is
 ## filled again rather than made again, and its list stays where the player scrolled it.
 func __show_stories() -> void:
-	var stories := Chronicle.stories(session.kernel.data, session.kernel.state)
+	var stories := session.kernel.court.stories()
 	__stories.visible = not stories.is_empty()
 	__nothing_yet.visible = stories.is_empty()
 	while __stories.get_child_count() > stories.size():
@@ -148,7 +148,7 @@ func _family_rows() -> Array:
 	var houses: Dictionary = {}
 	for id: String in session.kernel.state.characters:
 		var c: Character = session.kernel.state.characters[id]
-		if c.kingdom != realm or c.family_name == "" or MilitaryIndex.is_dead(session.kernel.state, id):
+		if c.kingdom != realm or c.family_name == "" or session.kernel.people.is_dead(id):
 			continue
 		if not houses.has(c.family_name):
 			houses[c.family_name] = {"members": 0, "seats": [], "opinion": 0, "rated": 0}

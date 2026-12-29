@@ -348,7 +348,7 @@ static func validate_supply(data: DataRepository, req: ActionRequest, state: Gam
 static func validate_law(data: DataRepository, req: ActionRequest, state: GameState) -> Dictionary:
 	# str(), not String(): a model may send a number or null for either
 	var law := str(req.params.get("law", ""))
-	var value := LawSystem.canonical(data, law, req.params.get("value", ""))
+	var value := LawRule.canonical(data, law, req.params.get("value", ""))
 	var why := LawDecrees.refusal_of(data, state, law, value)
 	if not Msg.is_ok(why.error):
 		return why.error
@@ -586,4 +586,4 @@ static func fee_for(data: DataRepository, state: GameState, code: String, local_
 		return 0
 	if CourierSystem.joinable(state, CourierKind.ORDINARY, code) != null:
 		return 0
-	return CourierSystem.fee_gold(data, CourierKind.ORDINARY)
+	return CourierKind.fee_of(data, CourierKind.ORDINARY)

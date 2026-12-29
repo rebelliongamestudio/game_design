@@ -146,7 +146,7 @@ func test_what_it_costs_is_what_the_sheet_said() -> void:
 		before[who] = (s.characters[who] as Character).opinion
 	var gold: float = s.metrics["treasury"]
 	assert_true(actions.execute(__order(), s).ok)
-	assert_eq(gold - float(s.metrics["treasury"]), float(CourierSystem.fee_gold(repo, CourierKind.ORDINARY)))
+	assert_eq(gold - float(s.metrics["treasury"]), float(CourierKind.fee_of(repo, CourierKind.ORDINARY)))
 	assert_eq((s.characters[priest] as Character).opinion - int(before[priest]), -6)
 	assert_eq((s.characters[marshal] as Character).opinion - int(before[marshal]), 3)
 	assert_eq(CourierSystem.days_left(repo, s, s.couriers[0]), ride)

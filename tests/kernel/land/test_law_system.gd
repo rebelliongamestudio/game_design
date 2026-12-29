@@ -13,10 +13,10 @@ func before_each() -> void:
 
 func test_the_tables_load_all_laws_in_three_pages() -> void:
 	assert_eq(repo.laws.size(), 31)
-	assert_eq(LawSystem.codes_on(repo, "military").size(), 23)
-	assert_eq(LawSystem.codes_on(repo, "economy").size(), 5)
-	assert_eq(LawSystem.codes_on(repo, "politics").size(), 3)
-	assert_eq(LawSystem.codes_on(repo, "economy"), ["tax_rate", "tariff_rate", "grain_ration", "patronage", "guild_charter"], "file order")
+	assert_eq(LawRule.codes_on(repo, "military").size(), 23)
+	assert_eq(LawRule.codes_on(repo, "economy").size(), 5)
+	assert_eq(LawRule.codes_on(repo, "politics").size(), 3)
+	assert_eq(LawRule.codes_on(repo, "economy"), ["tax_rate", "tariff_rate", "grain_ration", "patronage", "guild_charter"], "file order")
 	assert_ne(Words.word("law", "page_military"), "law.page_military")
 
 ## A military law's `group` is a key whose title is locale law.group_<key>
@@ -44,7 +44,7 @@ func test_every_effect_row_names_a_law_and_an_allowed_value() -> void:
 	assert_gt(repo.law_effects.size(), 0)
 	for row in repo.law_effects:
 		var law := row.law_code
-		var d := LawSystem.def(repo, law)
+		var d := LawRule.def(repo, law)
 		assert_not_null(d, "%s is a law" % law)
 		if d == null:
 			continue

@@ -84,8 +84,8 @@ func _build_rows() -> void:
 	var repo := session.kernel.data
 	for pg: String in PAGES:
 		var last := ""
-		for law: String in LawSystem.codes_on(repo, pg):
-			var group := LawSystem.def(repo, law).group
+		for law: String in LawRule.codes_on(repo, pg):
+			var group := LawRule.def(repo, law).group
 			var rw: LawRow = ROW.instantiate()
 			rw.name = "Law_" + law
 			%Rows.add_child(rw)
@@ -107,7 +107,7 @@ func __lay_down() -> void:
 	for rw: LawRow in _rows:
 		rw.reset()
 	__against = null
-	__hold(String(LawSystem.codes_on(session.kernel.data, _page)[0]))
+	__hold(String(LawRule.codes_on(session.kernel.data, _page)[0]))
 
 
 func __hold(law: String) -> void:
@@ -118,7 +118,7 @@ func __hold(law: String) -> void:
 
 ## The page of `law`, with the law in hand.
 func take_in_hand(law: String) -> void:
-	show_page(LawSystem.def(session.kernel.data, law).tab)
+	show_page(LawRule.def(session.kernel.data, law).tab)
 	if __held != law:
 		__take(law)
 
@@ -130,7 +130,7 @@ func __take(law: String) -> void:
 		row(__held).reset()
 		__hold(law)
 		__against = null
-	elif row(law).chosen() != LawSystem.decreed(session.kernel.data, session.kernel.state, law):
+	elif row(law).chosen() != session.kernel.laws.decreed(law):
 		__against = null
 	_refresh()
 
@@ -141,7 +141,7 @@ func show_page(pg: String) -> void:
 	for p: String in PAGES:
 		page_button(p).set_pressed_no_signal(p == pg)
 	for rw: LawRow in _rows:
-		rw.visible = LawSystem.def(session.kernel.data, rw.law()).tab == pg
+		rw.visible = LawRule.def(session.kernel.data, rw.law()).tab == pg
 	_close_detail()
 	__lay_down()
 	%Scroll.scroll_vertical = 0
@@ -171,15 +171,15 @@ func __write_sheet(places := _places_signature()) -> void:
 	var repo := session.kernel.data
 	var state := session.kernel.state
 	var value := row(__held).chosen()
-	var asked := "%s|%s|%d|%s" % [__held, value, LawDecree.id_of(state, __held), places]
-	var month := "%s|%s|%d" % [asked, RealmEconomy.realm_signature(state), state.council.hash()]
+	var asked := "%s|%s|%d|%s" % [__held, value, session.kernel.laws.decree_id(__held), places]
+	var month := "%s|%s|%d" % [asked, session.kernel.realm.month_key(), state.council.hash()]
 	if month != __ahead_for:
 		__ahead_for = month
-		__ahead = LawAhead.of(repo, state, __held, value)
+		__ahead = session.kernel.laws.ahead(__held, value)
 	var day := "%s|%d|%d|%d|%d" % [asked, state.tick, state.day, state.couriers.size(), int(state.metrics["treasury"])]
 	if day != __quote_for:
 		__quote_for = day
-		__quote = LawDecrees.preview(repo, state, __held, value)
+		__quote = session.kernel.couriers.decree_quote(__held, value)
 	%Sheet.show_law(repo, state, __ahead, __against, Words.text(repo, state, __said))
 	if __quote.key == "unchanged":
 		%Price.text = _word("choose")
@@ -195,10 +195,10 @@ func _places_signature() -> String:
 	var repo := session.kernel.data
 	var realm := repo.resolve_realm("player_realm")
 	var land := 0
-	for r: Unit in Units.regiments_of(repo, realm, session.kernel.state):
+	for r: Unit in session.kernel.units.of_realm(realm):
 		if not r.is_naval:
 			land += 1
-	return "%d|%d" % [MapOwnership.provinces_of(repo, session.kernel.state, realm).size(), land]
+	return "%d|%d" % [session.kernel.land.provinces_of(realm).size(), land]
 
 
 ## Esc closes the list of places, else the page.
@@ -215,6 +215,8 @@ func _decree(law: String, value: String) -> void:
 	var outcome: OrderOutcome = await session.ask(&"try_execute", [ActionRequest.make(CourierOrder.Decree.ACTION, {"law": law, "value": value})])
 	if not outcome.ok:
 		session.publish_news(outcome.error)
+	else:
+		InterfaceSounds.play(self, "seal")
 	__hear(outcome)
 	decreed.emit(outcome)
 
@@ -222,7 +224,7 @@ func _decree(law: String, value: String) -> void:
 ## The councillor who minds the decree most says so on the sheet, once, in a line of the templates.
 func __hear(outcome: OrderOutcome) -> void:
 	var state := session.kernel.state
-	__against = LawJudgement.objection(state, outcome)
+	__against = session.kernel.laws.objection(outcome)
 	if __against != null:
 		var who: Character = state.characters[__against.speaker]
 		__said = TemplateVoicer.line(session.kernel.data, "law_minds_" + __against.why, who.traits, state.tick,
@@ -243,7 +245,7 @@ func _fill_detail() -> void:
 	%DetailTitle.text = "%s — %s" % [_word("not_told"), Words.law_label(session.kernel.data, _detail_law)]
 	var lines: PackedStringArray = []
 	var any_lost := false
-	for place in LawDecrees.untold(session.kernel.data, session.kernel.state, _detail_law):
+	for place in session.kernel.couriers.decree_untold(_detail_law):
 		if place.lost:
 			any_lost = true
 			lines.append("%s — %s" % [place.label, _word("laid_aside") if place.laid_aside
@@ -252,14 +254,13 @@ func _fill_detail() -> void:
 			var d := place.days
 			lines.append("%s — %d %s" % [place.label, d, _word("day") if d == 1 else _word("days")])
 	%DetailList.text = "\n".join(lines) if not lines.is_empty() else _word("all_told")
-	var again := LawDecrees.preview(session.kernel.data, session.kernel.state, _detail_law,
-		LawSystem.decreed(session.kernel.data, session.kernel.state, _detail_law))
+	var again := session.kernel.couriers.decree_quote(_detail_law, session.kernel.laws.decreed(_detail_law))
 	%SendAgain.disabled = not any_lost or not again.is_ok()
 
 
 func _send_again() -> void:
 	if _detail_law != "":
-		_decree(_detail_law, LawSystem.decreed(session.kernel.data, session.kernel.state, _detail_law))
+		_decree(_detail_law, session.kernel.laws.decreed(_detail_law))
 
 
 func _close_detail() -> void:

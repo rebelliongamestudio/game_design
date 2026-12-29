@@ -124,7 +124,7 @@ func test_a_battle_begun_before_tactics_is_fought_without_them() -> void:
 	f.battle.conduct.tactics = null
 	assert_eq(_offer(f).status, "none")
 	assert_false(f.battle.conduct.tactics != null)
-	assert_false(Drawn.fight(f).is_empty())
+	assert_not_null(Drawn.fight(f))
 
 
 func test_a_unit_that_joins_later_fights_by_its_own_commanders_tactic() -> void:
@@ -138,16 +138,16 @@ func test_a_unit_that_joins_later_fights_by_its_own_commanders_tactic() -> void:
 func test_tactics_decide_a_fight_of_even_units() -> void:
 	var good := Drawn.fight(_joined(["cavalry"], ["archers"], ["charge", "volley"]))
 	var bad := Drawn.fight(_joined(["cavalry"], ["archers"], ["charge", "shoot_at_will"]))
-	assert_gt(int(good["pairs"][0]["odds"]), int(bad["pairs"][0]["odds"]), "archers drawn up to volley are ridden down")
+	assert_gt(good.drawn.pairs[0].outcome.odds, bad.drawn.pairs[0].outcome.odds, "archers drawn up to volley are ridden down")
 	var turtle := Drawn.fight(_joined(["infantry"], ["infantry"], ["advance", "turtle"]))
 	var open := Drawn.fight(_joined(["infantry"], ["infantry"], ["advance", "advance"]))
-	assert_lt(int(turtle["pairs"][0]["odds"]), int(open["pairs"][0]["odds"]))
+	assert_lt(turtle.drawn.pairs[0].outcome.odds, open.drawn.pairs[0].outcome.odds)
 
 
 func test_when_nobody_would_attack_the_side_that_came_to_does() -> void:
 	var f := _joined(["infantry"], ["infantry"], ["turtle", "guard_flanks"])
 	assert_true(f.battle.ground.joined_day >= 0, "the lines close")
-	assert_false(Drawn.fight(f).is_empty(), "and fight")
+	assert_not_null(Drawn.fight(f), "and fight")
 
 
 func test_two_units_that_would_both_hold_fight_while_others_attack() -> void:
@@ -218,9 +218,9 @@ func test_the_report_tells_every_foes_tactic() -> void:
 	f.battle.conduct.hint = Battle.Hint.from_dict({"by": "", "unit": unmet, "tactic": "raid_rear", "sure": 0})
 	f.battle["rounds"] = 1
 	var fights := BattlePairs.plan(f.battle, [f.att[0], met] as Array[String], [f.att[0]] as Array[String], [] as Array[String])
-	BattleReport.note(f.battle, [{"kind": "round", "battle_id": Drawn.ID, "pairs": StateRecord.save_list(fights)}])
-	var end := {"kind": "end", "battle_id": Drawn.ID, "rounds": 1, "why": "", "winner": "", "town": "",
-		"place_x_m": Drawn.PLACE.x, "place_y_m": Drawn.PLACE.y}
+	BattleReport.note(f.battle, BattleNews.of_rows([{"kind": "round", "battle_id": Drawn.ID, "pairs": StateRecord.save_list(fights)}]))
+	var end := BattleNews.of_row({"kind": "end", "battle_id": Drawn.ID, "rounds": 1, "why": "", "winner": "", "town": "",
+		"place_x_m": Drawn.PLACE.x, "place_y_m": Drawn.PLACE.y})
 	BattleReport.snapshot(f.repo, f.state, Drawn.ID)
 	var seen := MissiveWriter.king_report_payload(f.repo, f.state, [end]).details
 	assert_eq(seen.foe_tactics, ["turtle", "charge"] as Array[String])

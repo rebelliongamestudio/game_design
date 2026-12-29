@@ -91,7 +91,7 @@ func leave_war_room(then: Callable) -> void:
 		if then.is_valid():
 			then.call()
 		return
-	if host.session.kernel.state == null or not WarDrafts.any(host.session.kernel.state):
+	if not host.session.kernel.orders.has_drafts():
 		host.war_room_screen().close()
 		if then.is_valid():
 			then.call()
@@ -107,8 +107,8 @@ func leave_war_room(then: Callable) -> void:
 ## True when leaving the room must ask first: every door checks it and goes
 ## round through leave_war_room.
 func room_must_ask() -> bool:
-	return host.war_room_screen() != null and host.war_room_screen().visible and host.session.kernel.state != null \
-		and WarDrafts.any(host.session.kernel.state)
+	return host.war_room_screen() != null and host.war_room_screen().visible \
+		and host.session.kernel.orders.has_drafts()
 
 
 ## WAR ROOM: the plotting room, laid over the left column and
@@ -150,16 +150,14 @@ func toggle_war_room() -> void:
 
 ## Where the chosen `codes` stand and where each is bound for, pack px: the room opens on both.
 func __places_of(codes: Array) -> Array[Vector2]:
-	var data := host.session.kernel.data
-	var state := host.session.kernel.state
+	var units := host.session.kernel.units
 	var out: Array[Vector2] = []
 	for code: String in codes:
-		var entry := Units.record(state, code)
-		if entry == null:
+		if not units.has(code):
 			continue
-		out.append(MapCoords.metres_to_pack(data, entry.at()))
-		if entry.order == ArmySystem.ORDER_MARCH:
-			out.append(MapCoords.metres_to_pack(data, Vector2i(entry.dest_x_m, entry.dest_y_m)))
+		out.append(units.position_of(code))
+		if units.order_of(code) == ArmySystem.ORDER_MARCH:
+			out.append(units.destination_of(code))
 	return out
 
 
@@ -238,14 +236,14 @@ func __top_bar_height() -> float:
 
 
 ## The MISSIVE tab's badge: how many letters the player has not yet SEEN
-## (MissiveLog.unseen). A letter landing calls it, so an
+## (LetterAnswers.unseen). A letter landing calls it, so an
 ## OPEN board takes the letter in too and sees it — unless the board itself
 ## asked, having just redrawn.
 func refresh_missive_badge(and_board := true) -> void:
 	if host.session.kernel.state != null and missive_board_shown():
 		host.session.send(&"mark_missives_seen")   # its signal comes back here once, then finds nothing new
 	if host.bottom_bar() != null and host.session.kernel.state != null:
-		host.bottom_bar().set_badge("MISSIVE", MissiveLog.unseen(host.session.kernel.state))
+		host.bottom_bar().set_badge("MISSIVE", host.session.kernel.letters.unseen())
 	if and_board and host.missive_screen() != null and host.missive_screen().visible and host.session.kernel.state != null:
 		host.missive_screen().refresh()
 	if and_board and host.war_room_screen() != null and host.war_room_screen().visible:
@@ -345,12 +343,12 @@ func __toggle_page(page: MapPage) -> void:
 		page.open()
 
 
-## The LEARNING tab's badge: how many choices wait for the king (Learnings.waiting).
+## The LEARNING tab's badge: how many choices wait for the king (LearningAnswers.waiting).
 func refresh_learning_badge() -> void:
 	var state := host.session.kernel.state
 	if state == null or host.bottom_bar() == null:
 		return
-	var waiting := Learnings.waiting(host.session.kernel.data, state)
+	var waiting := host.session.kernel.learning.waiting()
 	if waiting != host.bottom_bar().badge("LEARNING"):
 		host.bottom_bar().set_badge("LEARNING", waiting)
 
@@ -390,7 +388,7 @@ func __show_card() -> bool:
 		MapTarget.Kind.MANOR, MapTarget.Kind.PROVINCE, MapTarget.Kind.BURG:
 			view.object_selected.emit(__card_of)
 		MapTarget.Kind.REGIMENT:  # a receipt: its regiment's card
-			if Units.row(host.session.kernel.data, __card_of.code, host.session.kernel.state) != null:
+			if host.session.kernel.units.has(__card_of.code):
 				view.object_selected.emit(__card_of)
 	return true
 
@@ -416,7 +414,7 @@ func __open_ledger_on(flow: String) -> void:
 ## over the new screen); its drafts are kept and the news says so (an event's
 ## switch never asks), unless the reign goes too. A scroll still running over the old screen goes with it.
 func war_room_on_switch(new_state: GameShell.State) -> void:
-	if new_state != GameShell.State.MENU and host.war_room_screen().visible and host.session.kernel.state != null and WarDrafts.any(host.session.kernel.state):
+	if new_state != GameShell.State.MENU and host.war_room_screen().visible and host.session.kernel.orders.has_drafts():
 		host.session.publish_news(Msg.make("ui.shell.drafts_kept"))
 	host.war_room_screen().close(false)
 	for n: Node in host.get_children():
