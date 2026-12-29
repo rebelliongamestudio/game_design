@@ -5,7 +5,6 @@ extends RefCounted
 var revision := 0
 var _key: Array = []
 var _snapshot := Map3DSnapshot.new()
-var sight := Map3DSight.new()  ## the map's own once it has loaded (ShellDay.refresh_map)
 var _revised: Array = []  ## the [state, kernel revision, dev] the snapshot was last checked at
 
 ## The one made last.
@@ -18,8 +17,8 @@ func is_stale(state: GameState, dev: bool, kernel_revision: int) -> bool:
 	return kernel_revision < 0 or _revised != [state, kernel_revision, dev]
 
 
-## The camps' snapshot; with the kernel's revision, checked only when it moved (KERNEL_INTERFACE §6.3).
-func make(repo: DataRepository, state: GameState, dev: bool = false, kernel_revision := -1) -> Map3DSnapshot:
+## The camps' snapshot of `state`, of which `units` and `sight` answer; with the kernel's revision, checked only when it moved (KERNEL_INTERFACE §6.3).
+func make(state: GameState, units: UnitAnswers, sight: SightAnswers, dev: bool = false, kernel_revision := -1) -> Map3DSnapshot:
 	if not is_stale(state, dev, kernel_revision):
 		return _snapshot
 	_revised = [state, kernel_revision, dev]
@@ -34,13 +33,17 @@ func make(repo: DataRepository, state: GameState, dev: bool = false, kernel_revi
 	revision += 1
 	_snapshot = Map3DSnapshot.new(state.absolute_day())
 	_snapshot.day_committed = committed
-	for reg: Unit in sight.regiments(repo, state, dev):
-		var code := reg.regiment_code
+	var codes := sight.units()
+	if dev:
+		codes = []
+		for reg in units.all():
+			codes.append(reg.regiment_code)
+	for code in codes:
 		var held := Regiment.of(state, code)
 		if held != null and held.camp_state != null:
 			_snapshot.camps[code] = Map3DSnapshot.Camp.new(held.camp_state.clone() as Regiment.Camp, Battle.of(state, code) != null)
 	if dev:
 		_snapshot.abandoned_camps.assign(state.abandoned_camps.map(func(camp: AbandonedCamp) -> Vector2i: return camp.at()))
 	else:
-		_snapshot.abandoned_camps = Sight.abandoned_camps(repo, state)
+		_snapshot.abandoned_camps = sight.abandoned_camps()
 	return _snapshot

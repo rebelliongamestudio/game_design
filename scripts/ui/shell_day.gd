@@ -159,9 +159,7 @@ func __camp_step() -> bool:
 	var view: Map3DView = screen.map3d_view() if screen != null else null
 	if view == null or host.session.kernel.state == null:
 		return true
-	if view.context() != null:
-		__camp_bridge.sight = view.context().game.sight
-	__camp_bridge.make(host.session.kernel.data, host.session.kernel.state, host.game_settings.dev_mode(), host.session.kernel.revision)
+	__camp_bridge.make(host.session.kernel.state, host.session.kernel.units, host.session.kernel.sight, host.game_settings.dev_mode(), host.session.kernel.revision)
 	__show_camps(view)
 	return true
 

@@ -313,7 +313,7 @@ func card_of(target: MapTarget) -> Variant:
 		MapTarget.Kind.REGIMENT: return MapRegiments.army_card(repo, target.code, state)
 		MapTarget.Kind.CAMP: return CampCards.card(repo, state, target.code)
 		MapTarget.Kind.COURIER: return CourierCard.card(repo, state, target.id)
-		MapTarget.Kind.LANDMARK: return LineCard.new(MapTargets.label(repo, target, state), MapObjects.landmark_lines(repo, state, target.cell))
+		MapTarget.Kind.LANDMARK: return LineCard.new(session.kernel.sight.name_of(target), MapObjects.landmark_lines(repo, state, target.cell))
 	return null
 
 

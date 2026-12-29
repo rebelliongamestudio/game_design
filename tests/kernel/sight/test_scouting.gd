@@ -101,14 +101,14 @@ func _next_day() -> void:
 func test_the_shapes_are_the_table() -> void:
 	_march_east(horse, far)
 	_march_east(foot, far + Vector2i(0, 20000))
-	assert_eq(Sight.scout_shape(repo, s, horse), {"r_m": 30000, "arc_deg": 120})
-	assert_eq(Sight.scout_shape(repo, s, foot), {"r_m": 15000, "arc_deg": 120})
-	assert_eq(Sight.scout_shape(repo, s, foe), {}, "a foe scouts for no one")
+	assert_eq(_shape(horse), [30000, 120])
+	assert_eq(_shape(foot), [15000, 120])
+	assert_eq(_shape(foe), [], "a foe scouts for no one")
 
 
 func test_a_standing_unit_sweeps_no_sector() -> void:
 	Play.place(repo, s, horse, far, ArmySystem.ORDER_GARRISON)
-	assert_eq(Sight.scout_shape(repo, s, horse), {})
+	assert_eq(_shape(horse), [])
 	_put_foe(far + Vector2i(10000, 0))
 	assert_eq(Sight.scouted(repo, s, {}), {}, "a garrison sees no sector")
 	assert_false(foe in Sight.seen_foes(repo, s), "and the circle is 1 km here")
@@ -259,3 +259,9 @@ func test_a_scout_letter_is_kept_apart_from_the_columns_cap() -> void:
 	for i in 4:
 		MissiveLog.add(repo, s, Missive.new("scout", "credible", s.absolute_day(), MapTarget.point(Vector2.ZERO), "t", []))
 	assert_eq(_letters("scout").size(), 2, "the oldest leave at missive_keep_scout")
+
+
+## [r_m, arc_deg] of the sector `code` scouts, [] for none.
+func _shape(code: String) -> Array:
+	var shape := Sight.scout_shape(repo, s, code)
+	return [shape.r_m, shape.arc_deg] if shape != null else []

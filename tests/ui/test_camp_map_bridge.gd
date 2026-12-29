@@ -19,6 +19,12 @@ func _packs(state: GameState, code: String) -> void:
 	camp.build_progress = 1
 	Regiment.edit_of(state, code).camp_state = camp
 
+func _sight(repo: DataRepository, state: GameState) -> SightAnswers:
+	return SightAnswers.new(repo, func() -> GameState: return state)
+
+func _make(bridge: CampMapBridge, repo: DataRepository, state: GameState, dev := false, revision := -1) -> Map3DSnapshot:
+	return bridge.make(state, UnitAnswers.new(repo, func() -> GameState: return state), _sight(repo, state), dev, revision)
+
 func test_camps_hide_unseen_enemies_and_keep_attacked_packing_progress() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 994)
@@ -29,11 +35,11 @@ func test_camps_hide_unseen_enemies_and_keep_attacked_packing_progress() -> void
 	camp.build_progress = 1
 	state.battles.assign([Battle.from_dict({"id": 33, "att": [code], "def": [], "status": "active"})])
 	var bridge := Bridge.new()
-	var snapshot := bridge.make(repo, state)
+	var snapshot := _make(bridge, repo, state)
 	assert_true(snapshot.camps.has(code))
 	assert_eq(snapshot.camps[code].stands.phase, "packing")
 	assert_true(snapshot.camps[code].under_attack)
-	var visible: Array = Map3DSight.new().regiments(repo, state, false).map(func(r: Unit) -> String: return r.regiment_code)
+	var visible: Array = _sight(repo, state).units()
 	for shown: String in snapshot.camps:
 		assert_true(shown in visible)
 
@@ -41,13 +47,13 @@ func test_the_snapshot_names_the_abandoned_camps_the_crown_knows_of() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 994)
 	var bridge := Bridge.new()
-	assert_eq(bridge.make(repo, state).abandoned_camps, [] as Array[Vector2i])
+	assert_eq(_make(bridge, repo, state).abandoned_camps, [] as Array[Vector2i])
 	var at: Vector2i = state.regiments[state.regiments.keys()[0]].at()
 	AbandonedCamps.leave(state, at)
-	assert_eq(bridge.make(repo, state).abandoned_camps, [at] as Array[Vector2i])
+	assert_eq(_make(bridge, repo, state).abandoned_camps, [at] as Array[Vector2i])
 	state.tick = maxi(state.tick, 1) + ceili(repo.bal("army_camp_abandoned_days") / Calendar.DAYS_PER_TICK)
 	AbandonedCamps.fall(repo, state)
-	assert_eq(bridge.make(repo, state).abandoned_camps, [] as Array[Vector2i])
+	assert_eq(_make(bridge, repo, state).abandoned_camps, [] as Array[Vector2i])
 
 
 func test_the_snapshot_is_made_again_when_a_paused_camp_changes() -> void:
@@ -55,9 +61,9 @@ func test_the_snapshot_is_made_again_when_a_paused_camp_changes() -> void:
 	var state := SuiteData.campaign(repo, 995)
 	var code := String(state.regiments.keys()[0])
 	var bridge := Bridge.new()
-	bridge.make(repo, state)
+	_make(bridge, repo, state)
 	_packs(state, code)
-	var snapshot := bridge.make(repo, state)
+	var snapshot := _make(bridge, repo, state)
 	assert_eq(snapshot.camps[code].stands.phase, "packing")
 	snapshot.camps[code].stands.phase = "camped"
 	assert_eq(state.regiments[code].camp_state.phase, "packing", "the map owns a copy")
@@ -67,12 +73,12 @@ func test_with_the_kernel_revision_the_snapshot_is_checked_only_when_it_moves() 
 	var state := SuiteData.campaign(repo, 995)
 	var code := String(state.regiments.keys()[0])
 	var bridge := Bridge.new()
-	bridge.make(repo, state, false, 7)
+	_make(bridge, repo, state, false, 7)
 	var built := bridge.revision
 	_packs(state, code)  # what a command would do, moving the revision with it
-	bridge.make(repo, state, false, 7)
+	_make(bridge, repo, state, false, 7)
 	assert_eq(bridge.revision, built, "the same kernel revision: the state is not looked at again")
-	assert_eq(bridge.make(repo, state, false, 8).camps[code].stands.phase, "packing", "a new one rebuilds")
+	assert_eq(_make(bridge, repo, state, false, 8).camps[code].stands.phase, "packing", "a new one rebuilds")
 
 
 class SnapshotView extends Map3DView:

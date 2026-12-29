@@ -355,6 +355,14 @@ static func has_fit(state: GameState, code: String) -> bool:
 			return true
 	return false
 
+## Whether `living` is above 0, without counting them all.
+static func has_living(state: GameState, code: String) -> bool:
+	for id: String in UnitRoster.cohort_ids_of(state, code):
+		var cohort: MilitaryCohort = state.military_cohorts[id]
+		if cohort.stage == "active" and cohort.fit + cohort.wounded > 0:
+			return true
+	return false
+
 static func _count(state: GameState, code: String, include_wounded: bool) -> int:
 	var total := 0
 	for id: String in UnitRoster.cohort_ids_of(state, code):
