@@ -10,7 +10,7 @@ const FLED: Array[String] = ["rout", "retreat", "evade"]
 
 
 ## Turning home requests withdrawal while leaving the army exposed in contact.
-static func withdraw_homeward(_repo: DataRepository, state: GameState, _events: Array) -> void:
+static func withdraw_homeward(_repo: DataRepository, state: GameState, _events: Array[BattleNews]) -> void:
 	for battle: Battle in Battle.edit_all(state):
 		for side: String in Battle.SIDES:
 			if (battle.side(side).units as Array).any(func(code: String) -> bool: return HostMind.homeward(state, code)):
@@ -126,8 +126,8 @@ static func at_refuge(repo: DataRepository, state: GameState, code: String) -> b
 ## day it broke has told so (BattleSystem's `break` event). One to whom an ordinary retreat is closed
 ## stays (SmallForce.retreat_refusal). One whom a foe strikes as it sets out (BattlePursuit) is here for the
 ## day, however far apart they stand.
-static func exits(repo: DataRepository, state: GameState, b: Battle, odds := {}) -> Array:
-	var left: Array = []
+static func exits(repo: DataRepository, state: GameState, b: Battle, odds := {}) -> Array[BattleNews.Leaver]:
+	var left: Array[BattleNews.Leaver] = []
 	for side: String in Battle.SIDES:
 		var keep: Array = []
 		var codes: Array = b.side(side).codes()
@@ -168,10 +168,7 @@ static func exits(repo: DataRepository, state: GameState, b: Battle, odds := {})
 					BattleBreak.let_go(repo, state, code, b.side(other).units)
 				BattleLines.release(b, code)
 				BattleReport.leave(state, b, code)
-				var row := {"code": code, "side": side, "why": why}
-				if broken:
-					row["broke"] = true
-				left.append(row)
+				left.append(BattleNews.Leaver.new(code, side, why, broken))
 		b.side(side).units.assign(keep)
 	return left
 
@@ -249,13 +246,13 @@ static func march_out(repo: DataRepository, state: GameState, code: String, plac
 ## Takes battle `id` off the field with a terminal report (SiegeSystem.capture:
 ## the town it was fought for fell under it); its regiments stay where they
 ## stand, halted.
-static func call_off(state: GameState, id: int, repo: DataRepository = null, victorious_side := "") -> Dictionary:
+static func call_off(state: GameState, id: int, repo: DataRepository = null, victorious_side := "") -> BattleNews.Over:
 	var battle := Battle.edit_of(state, id)
-	if battle == null: return {}
-	var events: Array = []
+	if battle == null: return null
+	var events: Array[BattleNews] = []
 	BattleSystem.close(repo, state, battle, "town_fallen" if victorious_side != "" else "called_off", events, [], victorious_side)
 	state.battles = state.battles.filter(func(b: Battle) -> bool: return b.id != id)
-	return events[0]
+	return events[0] as BattleNews.Over
 
 
 ## A host turns for home (`mode`, RETREAT or WITHDRAW) and its columns set out there at once.

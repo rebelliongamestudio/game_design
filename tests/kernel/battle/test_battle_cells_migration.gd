@@ -99,7 +99,7 @@ func test_an_old_battle_fights_on_the_same_from_either_copy() -> void:
 	for day: int in 4:
 		for copy: GameState in [state, twin]:
 			var events := BattleDay.settle_day(repo, copy)
-			fought += events.filter(func(event: Dictionary) -> bool: return event["kind"] == "round").size()
+			fought += events.filter(func(event: BattleNews) -> bool: return event.kind == "round").size()
 			copy.day += 1
 		assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(state))
 	assert_gt(fought, 0)

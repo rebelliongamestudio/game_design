@@ -106,16 +106,17 @@ func __play(repo: DataRepository, units: int, seed_value: int) -> Dictionary:
 			here += ArmySystem.live_regiments(repo, state, host).filter(func(code: String) -> bool:
 				return SiegeGround.deployed_at(repo, state, code, String(out["town"]))).size()
 		out["camped"] = maxi(int(out["camped"]), here)
-		for event: Dictionary in engine.day_battles:
-			if String(event.get("kind", "")) == "round" and String(event["town"]) == out["town"]:
+		for news in engine.day_battles:
+			var fought := news as BattleNews.Round
+			if fought != null and fought.field.town == out["town"]:
 				if int(out["storm"]) < 0:
 					out["storm"] = today
 					out["camped_storm"] = here
 				out["rounds"] += 1
-				for code: String in event["results"]:
+				for code in fought.results:
 					var side := "ours" if code in garrison else "theirs"
-					out[side + "_dead"] += int(event["results"][code]["dead"])
-					out[side] += int(event["results"][code]["dead"]) + int(event["results"][code]["wounded"])
+					out[side + "_dead"] += fought.results[code].dead
+					out[side] += fought.results[code].dead + fought.results[code].wounded
 	return out
 
 

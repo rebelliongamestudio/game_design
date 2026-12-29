@@ -2,89 +2,100 @@ class_name BattleLetters
 extends RefCounted
 ## When a battle writes to the player, and what each letter covers. It writes on the day it begins, a
 ## day one of its units breaks or leaves it with its march given up, and the day it ends. What happens between is held in
-## `GameState.battle_untold` (battle id -> the events of those days) and told in the next letter, so
+## `GameState.battle_untold` (battle id -> the news of those days) and told in the next letter, so
 ## nothing is lost and nothing is told twice.
 ## The report of each day is filed all the same (`GameState.battle_reports`, what he knows of his
 ## units): only the letter waits.
 
-## The events that do not make a letter by themselves. Any other kind does: a battle's start and
-## end, a unit that breaks, a raid's spoils.
-const QUIET: Array[String] = ["join", "merge", "duel", BattleEnvoys.STEP, BattleKingsRite.STEP, SmallForceFate.KIND, "battle_event", "round",
-	"withdrawal", BattlePursuit.KIND]
+## The news that makes no letter by itself. Any other does: a battle's start and end, a unit that breaks.
+const QUIET: Array[String] = [BattleNews.JOIN, BattleNews.MERGE, BattleNews.DUEL, BattleNews.ENVOYS, BattleNews.RITE,
+	BattleNews.SMALL_FORCE, BattleNews.DECISION, BattleNews.ROUND, BattleNews.WITHDRAWAL, BattleNews.PURSUIT]
 
 
-## Files the letters of the day's battles, `fights` (the events of battles, sieges and raids), the day
-## itself, wherever they are fought. Each battle has its own. News of no battle goes in one letter of its own,
-## but a militia that goes home as the battle at its town ends is told of in that battle's.
-static func route(repo: DataRepository, state: GameState, fights: Array) -> void:
-	var grouped: Dictionary = {}
+## Files the letters of the day: `battles`, the news of its battles, and `others`, the events of its sieges and
+## raids, wherever they are fought. Each battle has its own, with the raid that came of it. News of no battle goes in
+## one letter of its own, but a militia that goes home as the battle at its town ends is told of in that battle's.
+static func route(repo: DataRepository, state: GameState, battles: Array[BattleNews], others: Array) -> void:
+	var fought: Dictionary[int, Array] = {}
+	var besides: Dictionary[int, Array] = {}
+	var elsewhere: Array[BattleNews] = []
 	var other: Array = []
-	for fight: Dictionary in fights:
-		var of := __ended_at(fights, String(fight["town"])) if fight["kind"] == MissiveWriter.MILITIA_HOME \
-			else int(fight.get("battle_id", -1))
+	for news in battles:
+		if news.battle_id < 0:
+			elsewhere.append(news)
+		else:
+			# a battle merged into another during the day is told with it
+			(fought.get_or_add(Battle.canonical(state, news.battle_id), []) as Array).append(news)
+	for event: Dictionary in others:
+		var of := __ended_at(battles, String(event["town"])) if event["kind"] == MissiveWriter.MILITIA_HOME \
+			else int(event.get("battle_id", -1))
 		if of < 0:
-			other.append(fight)
-			continue
-		# a battle merged into another during the day is told with it
-		var id := Battle.canonical(state, of)
-		grouped.get_or_add(id, []).append(fight)
-	var ids := grouped.keys()
+			other.append(event)
+		else:
+			(besides.get_or_add(Battle.canonical(state, of), []) as Array).append(event)
+	var ids := fought.keys()
+	ids.append_array(besides.keys().filter(func(id: int) -> bool: return not fought.has(id)))
 	ids.sort()
 	for id: int in ids:
-		__file_battle(repo, state, id, grouped[id])
+		var today: Array[BattleNews] = []
+		today.assign(fought.get(id, []))
+		__file_battle(repo, state, id, today, besides.get(id, []))
 	__forget_ended(state)
-	if not other.is_empty():
-		MissiveLog.add(repo, state, MissiveWriter.battle_report(repo, state, other))
+	if not elsewhere.is_empty() or not other.is_empty():
+		MissiveLog.add(repo, state, MissiveWriter.battle_report(repo, state, elsewhere, other))
 
 
 ## The battle at `town` that ended today, -1 for none.
-static func __ended_at(fights: Array, town: String) -> int:
-	for fight: Dictionary in fights:
-		if fight["kind"] == "end" and String(fight.get("town", "")) == town:
-			return int(fight["battle_id"])
+static func __ended_at(battles: Array[BattleNews], town: String) -> int:
+	for news in battles:
+		if news is BattleNews.Over and news.field.town == town:
+			return news.battle_id
 	return -1
 
 
-static func __file_battle(repo: DataRepository, state: GameState, id: int, today: Array) -> void:
+static func __file_battle(repo: DataRepository, state: GameState, id: int, today: Array[BattleNews], others: Array) -> void:
 	var held := __take_held(state, id)
-	var report := __report(repo, state, id, today)
-	if today.any(tells) or today.any(__march_lost.bind(repo, state)):
+	var report := __report(repo, state, id, today, others)
+	if not others.is_empty() or today.any(tells) or today.any(__march_lost.bind(repo, state)):
 		var told := fold(held + today)
 		report.event_tokens.assign(__tokens(told))
-		var letter := MissiveWriter.battle_report(repo, state, told)
+		var letter := MissiveWriter.battle_report(repo, state, told, others)
 		letter.battle = Missive.Fought.of_report(report)
 		MissiveLog.add(repo, state, letter)
 	else:
-		state.battle_untold[str(id)] = held + fold(today)
+		state.battle_untold[str(id)] = BattleNews.Untold.new(held + fold(today))
 	BattleEvents.receive_report(state, report)
 
 
-static func __report(repo: DataRepository, state: GameState, id: int, events: Array) -> KingReport:
-	var report := MissiveWriter.king_report_payload(repo, state, events)
+static func __report(repo: DataRepository, state: GameState, id: int, battles: Array[BattleNews], others: Array) -> KingReport:
+	var report := MissiveWriter.king_report_payload(repo, state, battles, others)
 	report.battle_id = id
 	report.day = state.absolute_day()
-	report.event_tokens.assign(__tokens(events))
+	report.event_tokens.assign(__tokens(battles))
 	return report
 
 
-static func __tokens(events: Array) -> Array:
-	return events.filter(func(event: Dictionary) -> bool: return event["kind"] == "battle_event").map(
-		func(event: Dictionary) -> String: return String(event["token"]))
+static func __tokens(battles: Array[BattleNews]) -> Array[String]:
+	var out: Array[String] = []
+	for news in battles:
+		if news is BattleNews.Decision:
+			out.append(news.token_of())
+	return out
 
 
-## Whether event `e` makes a letter the day it happens. A unit with no fit man left leaves without
+## Whether `news` makes a letter the day it happens. A unit with no fit man left leaves without
 ## breaking, and is told as one that broke. Of a small force's choices only the night raid is news the day it
 ## is made; a break-out ends the battle, which tells it.
-static func tells(e: Dictionary) -> bool:
-	return not String(e["kind"]) in QUIET \
-		or (e["kind"] == SmallForceFate.KIND and e["choice"] == SmallForce.NIGHT_RAID) \
-		or (e.get("left", []) as Array).any(func(l: Dictionary) -> bool: return l["why"] == "broken")
+static func tells(news: BattleNews) -> bool:
+	return not news.kind in QUIET \
+		or (news is BattleNews.SmallForceNews and (news as BattleNews.SmallForceNews).choice == SmallForce.NIGHT_RAID) \
+		or news.leavers().any(func(gone: BattleNews.Leaver) -> bool: return gone.why == "broken")
 
 
-## Whether a unit left in event `e` that will not go on with its march: the player may want to send it again.
-static func __march_lost(e: Dictionary, repo: DataRepository, state: GameState) -> bool:
-	return (e.get("left", []) as Array).any(func(l: Dictionary) -> bool:
-		return BattleMarch.given_up(repo, state, l["code"]) != CampSlots.NONE)
+## Whether a unit left in `news` that will not go on with its march: the player may want to send it again.
+static func __march_lost(news: BattleNews, repo: DataRepository, state: GameState) -> bool:
+	return news.leavers().any(func(gone: BattleNews.Leaver) -> bool:
+		return BattleMarch.given_up(repo, state, gone.code) != CampSlots.NONE)
 
 
 ## The orders a battle's letter offers: to march again, for each regiment that gave its march up and is
@@ -126,13 +137,13 @@ static func __is_bound_for(repo: DataRepository, entry: Regiment, at: Vector2i) 
 
 ## What was held for battle `id` and for the battles merged into it, oldest battle first; it is no
 ## longer held.
-static func __take_held(state: GameState, id: int) -> Array:
+static func __take_held(state: GameState, id: int) -> Array[BattleNews]:
 	var held := state.battle_untold
 	var keys: Array = held.keys().filter(func(key: String) -> bool: return Battle.canonical(state, int(key)) == id)
 	keys.sort_custom(func(a: String, b: String) -> bool: return int(a) < int(b))
-	var out: Array = []
+	var out: Array[BattleNews] = []
 	for key: String in keys:
-		out.append_array(held[key])
+		out.append_array(held[key].news)
 		held.erase(key)
 	return out
 
@@ -144,40 +155,39 @@ static func __forget_ended(state: GameState) -> void:
 			state.battle_untold.erase(key)
 
 
-## `events` with their rounds made one: the days from `from_round` to `round`, each unit's dead,
+## Copies of `battles` with their rounds made one: the days from `from_round` to `round`, each unit's dead,
 ## wounded and morale summed, who fought in any of them, and how the last one went. It stands where
-## the last round stood. The other events stay as they are, in order.
-static func fold(events: Array) -> Array:
-	var out: Array = []
-	var rounds: Dictionary = {}
-	var at := -1
-	for event: Dictionary in events:
-		if event["kind"] != "round":
-			out.append(event.duplicate(true))
+## the last round stood. The other news stays as it is, in order.
+static func fold(battles: Array[BattleNews]) -> Array[BattleNews]:
+	var out: Array[BattleNews] = []
+	var sum: BattleNews.Round = null
+	for news in battles:
+		var day := news as BattleNews.Round
+		if day == null:
+			out.append(news.clone() as BattleNews)
 			continue
-		if at >= 0:
-			out.remove_at(at)
-		at = out.size()
-		rounds = __add_round(rounds, event)
-		out.append(rounds)
+		if sum != null:
+			out.erase(sum)
+		sum = __add_round(sum, day)
+		out.append(sum)
 	return out
 
 
-static func __add_round(sum: Dictionary, e: Dictionary) -> Dictionary:
-	var out := {"kind": "round", "battle_id": int(e["battle_id"]), "from_round": int(sum.get("from_round", e.get("from_round", e["round"]))),
-		"round": int(e["round"]), "tier": String(e["tier"]), "town": String(e.get("town", "")),
-		"place_x_m": int(e["place_x_m"]), "place_y_m": int(e["place_y_m"]),
-		"results": (sum.get("results", {}) as Dictionary).duplicate(true),
-		"left": (sum.get("left", []) + e["left"]).duplicate(true)}
-	for side: String in Battle.SIDES:
-		out[side] = (sum.get(side, []) as Array).duplicate()
-		for code: String in e[side]:
-			if not code in out[side]:
-				(out[side] as Array).append(code)
-	for code: String in e["results"]:
-		var day: Dictionary = e["results"][code]
-		var was: Dictionary = out["results"].get(code, {})
-		out["results"][code] = {}
-		for figure: String in ["dead", "wounded", "morale"]:
-			out["results"][code][figure] = int(was.get(figure, 0)) + int(day[figure])
+## `sum`, the days so far (null for none), with `day` after them. How a day was drawn is not told.
+static func __add_round(sum: BattleNews.Round, day: BattleNews.Round) -> BattleNews.Round:
+	var out := BattleNews.Round.new(BattleNews.ROUND, day.battle_id, BattleNews.Field.at_place(day.field.town, day.field.at()))
+	out.from_round = sum.from_round if sum != null else day.begins()
+	out.round = day.round
+	out.tier = day.tier
+	for part: BattleNews.Round in ([sum, day] if sum != null else [day]):
+		out.left.append_array(BattleNews.copies(part.left))
+		for side: String in Battle.SIDES:
+			for code in part.units_of(side):
+				if not code in out.units_of(side):
+					out.units_of(side).append(code)
+		for code in part.results:
+			var toll: BattleNews.Toll = out.results.get_or_add(code, BattleNews.Toll.new())
+			toll.dead += part.results[code].dead
+			toll.wounded += part.results[code].wounded
+			toll.morale += part.results[code].morale
 	return out

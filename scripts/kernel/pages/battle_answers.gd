@@ -153,12 +153,12 @@ func decision(pending: Dictionary) -> DecisionView:
 
 
 ## How the envoys' talk ended (`talk` of resolve_battle_decision's reply).
-func talk_result(talk: Dictionary) -> BattleView.Talk:
+func talk_result(talk: BattleNews.Talk) -> BattleView.Talk:
 	return BattleEnvoysView.result(_repo, _state(), talk)
 
 
 ## What the king's rite did (`rite` of resolve_battle_decision's reply).
-func rite_result(rite: Dictionary) -> BattleView.RiteDone:
+func rite_result(rite: BattleNews.Rite) -> BattleView.RiteDone:
 	return BattleRiteView.result(_repo, _state(), rite)
 
 

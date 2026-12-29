@@ -231,46 +231,50 @@ static func decision(repo: DataRepository, state: GameState, battle: Battle) -> 
 
 
 ## The king's `choice` in `asked` (one of its choices), carried out. {talk: what was said and what
-## it cost, over: whether the battle ended by it, events: the day's lines}.
+## it cost, over: whether the battle ended by it, events: the day's news}.
 static func answer(repo: DataRepository, state: GameState, battle: Battle, asked: BattleRite.Choice, choice: String) -> Dictionary:
 	var hosts := bound_hosts(repo, state, battle)
 	var line := __line(repo, state, battle, asked, choice)
 	var by_crown := choice.begins_with(OFFER)
 	var term := asked.called if choice == ACCEPT else choice.trim_prefix(OFFER)
 	if choice != REFUSE and affordable(state, term) and (choice == ACCEPT or takes(repo, state, battle, term)):
-		line["agreed"] = outcome_of(repo, state, hosts, term, by_crown)
-		line["gold"] = gold_of(term)
-	var events: Array = [line] if is_news(line) else []
-	if line["agreed"] == "":
+		line.agreed = outcome_of(repo, state, hosts, term, by_crown)
+		line.gold = gold_of(term)
+	var events: Array[BattleNews] = []
+	if is_news(line):
+		events.append(line)
+	if line.agreed == "":
 		BattleReport.note(battle, events)
-		return {"talk": line.duplicate(true), "over": false, "events": events}
+		return {"talk": line.clone(), "over": false, "events": events}
 	__charge(repo, state, line)
 	__carry_out(repo, state, battle, hosts, line, events)
-	return {"talk": line.duplicate(true), "over": true, "events": events}
+	return {"talk": line.clone(), "over": true, "events": events}
 
 
 ## Whether the talk is told in the day's letter: something was asked, by either side.
-static func is_news(line: Dictionary) -> bool:
-	return String(line["opening"]) != DEFIANCE or String(line["choice"]).begins_with(OFFER)
+static func is_news(line: BattleNews.Talk) -> bool:
+	return line.opening != DEFIANCE or line.choice.begins_with(OFFER)
 
 
 ## The talk as the battle's report, the day and the window have it. `agreed` "" for no terms.
-static func __line(repo: DataRepository, state: GameState, battle: Battle, asked: BattleRite.Choice, choice: String) -> Dictionary:
-	var crown := BattleParley.crown_side(state, battle)
-	return {"kind": STEP, "battle_id": battle.id, "token": asked.token, "crown_side": crown,
-		"crown": speaker(repo, state, battle, crown), "enemy": speaker(repo, state, battle, BattleParley.other_side(crown)),
-		"opening": asked.called, "choice": choice, "agreed": "", "gold": 0, "effects": [],
-		"att": battle.att.codes(), "def": battle.def.codes(), "town": battle.town,
-		"place_x_m": battle.at().x, "place_y_m": battle.at().y}
+static func __line(repo: DataRepository, state: GameState, battle: Battle, asked: BattleRite.Choice, choice: String) -> BattleNews.Talk:
+	var line := BattleNews.Talk.new(STEP, battle.id, BattleNews.Field.of(battle))
+	line.token = asked.token
+	line.crown_side = BattleParley.crown_side(state, battle)
+	line.crown = speaker(repo, state, battle, line.crown_side)
+	line.enemy = speaker(repo, state, battle, BattleParley.other_side(line.crown_side))
+	line.opening = asked.called
+	line.choice = choice
+	return line
 
 
 ## The king pays for what he agreed: the gold, then the court's regard.
-static func __charge(repo: DataRepository, state: GameState, line: Dictionary) -> void:
-	var effects: Array = line["effects"]
-	var token := String(line["token"])
-	var outcome := String(line["agreed"])
-	var gold := int(line["gold"])
-	var reason := Msg.make("battle.reason.envoys_left" if outcome == CROWN_LEAVES else "battle.reason.envoys_paid", {"character": line["enemy"]})
+static func __charge(repo: DataRepository, state: GameState, line: BattleNews.Talk) -> void:
+	var effects := line.effects
+	var token := line.token
+	var outcome := line.agreed
+	var gold := line.gold
+	var reason := Msg.make("battle.reason.envoys_left" if outcome == CROWN_LEAVES else "battle.reason.envoys_paid", {"character": line.enemy})
 	if gold > 0:
 		var paid := WorldLedger.apply(repo, state, "metrics.treasury", -float(gold), reason, token, true)
 		effects.append({"kind": "gold", "who": repo.resolve_realm("player_realm"), "delta": roundi(paid.delta), "reason": reason})
@@ -280,9 +284,9 @@ static func __charge(repo: DataRepository, state: GameState, line: Dictionary) -
 
 
 ## The battle ends with no winner, and each side does what it agreed to. `events` takes the end.
-static func __carry_out(repo: DataRepository, state: GameState, battle: Battle, hosts: Array[String], line: Dictionary, events: Array) -> void:
-	var outcome := String(line["agreed"])
-	var crown := String(line["crown_side"])
+static func __carry_out(repo: DataRepository, state: GameState, battle: Battle, hosts: Array[String], line: BattleNews.Talk, events: Array[BattleNews]) -> void:
+	var outcome := line.agreed
+	var crown := line.crown_side
 	var ours: Array = battle.side(crown).codes()
 	var theirs: Array = battle.side(BattleParley.other_side(crown)).codes()
 	if outcome == CROWN_LEAVES:
@@ -293,8 +297,8 @@ static func __carry_out(repo: DataRepository, state: GameState, battle: Battle, 
 		HostMind.edit_of(state, host).hold_talks_until(state.absolute_day() + int(repo.bal("parley_cooldown_days")))
 	BattleSystem.close(repo, state, battle, String(ENDS[outcome]), events)
 	state.battles = state.battles.filter(func(b: Battle) -> bool: return b.id != battle.id)
-	if int(line["gold"]) > 0:
-		HostMind.edit_of(state, leading_host(repo, state, hosts)).add_plunder(int(line["gold"]))
+	if line.gold > 0:
+		HostMind.edit_of(state, leading_host(repo, state, hosts)).add_plunder(line.gold)
 	for host: String in hosts:
 		if outcome != CROWN_LEAVES:
 			__keep_terms(repo, state, host, ours, outcome in [PAID_HOME, FOE_LEAVES])

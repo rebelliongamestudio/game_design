@@ -368,7 +368,7 @@ func test_capture_pays_the_cost_of_the_loss() -> void:
 	assert_eq(s.town_losses[0].town, town)
 	assert_eq(_scheduled(s, DefeatSystem.EVENT_ID).size(), 1, "the beat waits for the next roll")
 	# the battle letter gives the cost a line, with the event's own figure
-	var letter := MissiveWriter.battle_report(repo, s, SiegeSystem.news(ev))
+	var letter := MissiveWriter.battle_report(repo, s, [], SiegeSystem.news(ev))
 	var text := "\n".join(letter.facts.map(func(f: Missive.Fact) -> String: return Words.text(repo, null, f.told())))
 	assert_false(text.contains("[missing template"), text)
 	assert_true(text.contains("1500"), "the gold lost is told: " + text)
@@ -385,7 +385,7 @@ func test_letter_line_drops_a_zero_figure() -> void:
 	for case: Array in [[1500, 8, true, true], [0, 8, false, true], [1500, 0, true, false], [0, 0, false, false]]:
 		var e := {"kind": "defeat_town_lost", "town": town, "host": _host("main"), "day": s.absolute_day(),
 			"gold": case[0], "morale": case[1], "opinion": [], "event_id": ""}
-		var letter := MissiveWriter.battle_report(repo, s, [e])
+		var letter := MissiveWriter.battle_report(repo, s, [], [e])
 		var text := "\n".join(letter.facts.map(func(f: Missive.Fact) -> String: return Words.text(repo, null, f.told())))
 		assert_false(text.contains("[missing template"), text)
 		assert_true(text.contains(_label(town)), text)

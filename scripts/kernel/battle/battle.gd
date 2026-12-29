@@ -554,7 +554,7 @@ class Book:
 		"command_unions"]
 	var personnel_entries: Dictionary[String, BattleRecord.PersonnelEntry] = {}   ## by cohort
 	var unit_entries: Dictionary[String, BattleRecord.UnitEntry] = {}             ## by unit
-	var report_events: Array = []
+	var report_events: Array[BattleNews] = []
 	var report_outcome: BattleRecord.Outcome = null   ## null while it is fought
 	var family_changes: Array[BattleRecord.Grief] = []
 	var family_loss_ids: Array[String] = []

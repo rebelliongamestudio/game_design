@@ -177,10 +177,10 @@ func test_whom_an_agreement_binds_does_not_strike_the_other_and_the_blow_replays
 		"attacker_loss_permille": 100, "defender_loss_permille": 100,
 		"wounded_share_permille": 500, "attacker_morale": 0, "defender_morale": 0, "rout": "none"}))
 	var twin := preload("res://tests/fixtures/battle_scenario.gd").roundtrip(f.state)
-	var events: Array = []
+	var events: Array[BattleNews] = []
 	BattleSystem.fight(f.repo, f.state, b, events)
 	BattleSystem.fight(f.repo, twin, twin.battles[0], [])
-	var blows := events.filter(func(e: Dictionary) -> bool: return e.kind == BattlePursuit.KIND)
+	var blows := events.filter(func(e: BattleNews) -> bool: return e.kind == BattleNews.PURSUIT)
 	assert_eq(blows.size(), 1)
 	assert_has(blows[0].strikes, {"by": f.f2, "on": f.p1}, "f2 is no party of the agreement")
 	assert_has(blows[0].strikes, {"by": f.f1, "on": f.p2}, "nor is p2: f1 may follow him, and not p1")

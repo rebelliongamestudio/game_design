@@ -38,7 +38,7 @@ func test_second_line_archers_shoot_the_front_opposite() -> void:
 	Drawn.fixed_losses(f.repo, 100)
 	var round := Drawn.fight(f)
 	@warning_ignore("integer_division")
-	assert_eq(int(round.att_power), int(powers[front]) + int(powers[bows]) * 500 / 1000, "shots count half")
+	assert_eq(round.drawn.att_power, int(powers[front]) + int(powers[bows]) * 500 / 1000, "shots count half")
 	# 100 per mille of 50 = 5 on each block; nobody reaches the archers.
 	assert_eq([_dead(f, f.def[0]), _dead(f, front), _dead(f, bows)], [5, 5, 0])
 
@@ -52,14 +52,14 @@ func test_no_shot_before_the_lines_close() -> void:
 			break
 		assert_false(_fires(f, f.att[1]), "day %d: the lines stand 3000 m apart" % i)
 		assert_eq(Drawn.pairs(f), [] as Array[LinePair])
-		assert_eq(Drawn.fight(f), {})
+		assert_null(Drawn.fight(f))
 		quiet += 1
 		Drawn.next_day(f)
 	assert_gt(quiet, 1, "the day of contact and the stand-off")
 	assert_eq(_dead(f, f.def[0]), 0)
 	assert_eq(int(f.battle.ground.joined_day), f.state.absolute_day())
 	assert_true(_fires(f, f.att[1]))
-	assert_eq(Drawn.fight(f).pairs[0].att_shots, [f.att[1]])
+	assert_eq(Drawn.fight(f).drawn.pairs[0].att_shots, [f.att[1]])
 
 
 func test_the_day_of_contact_draws_archers_up_behind_their_front() -> void:
@@ -90,7 +90,7 @@ func test_a_friend_walking_through_the_lane_blocks_the_gun() -> void:
 		var pair := Drawn.pair_of(f, f.def[0])
 		assert_eq(pair.att_shots, [])
 		var front := int(BattleEngagement.powers(f.repo, f.state, f.battle, pair)[f.att[0]])
-		assert_eq(int(Drawn.fight(f).att_power), front, "a blocked gun adds nothing")
+		assert_eq(Drawn.fight(f).drawn.att_power, front, "a blocked gun adds nothing")
 		for i: int in 4:
 			if BattleDeployment.formed(f.battle, comer):
 				break
@@ -207,7 +207,7 @@ func test_a_second_line_of_foot_neither_strikes_nor_is_struck() -> void:
 	assert_eq(int(BattleLines.cell_of(f.battle, waiting).line), BattleCells.SECOND)
 	assert_null(Drawn.pair_of(f, waiting))
 	var round := Drawn.fight(f)
-	assert_false(waiting in round.att)
+	assert_false(waiting in round.units_of("att"))
 	assert_eq(_dead(f, waiting), 0)
 	assert_eq(f.state.regiments[waiting].morale, 100)
 	assert_eq(_dead(f, f.att[0]), 5)

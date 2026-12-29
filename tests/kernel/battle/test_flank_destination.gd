@@ -71,7 +71,7 @@ func test_flank_task_strikes_an_open_end() -> void:
 	var at := Units.at_m(f.repo, f.state, flanker)
 	var powers := BattleEngagement.powers(f.repo, f.state, f.battle, pair)
 	@warning_ignore("integer_division")
-	assert_eq(int(Drawn.fight(f).def_power), int(powers[f.def[0]]) * 800 / 1000, "he fights two ways at once")
+	assert_eq(Drawn.fight(f).drawn.def_power, int(powers[f.def[0]]) * 800 / 1000, "he fights two ways at once")
 	assert_eq(BattleTaskSystem.current(f.state, flanker).flank.phase, "contact")
 	Drawn.next_day(f)
 	assert_eq(Units.at_m(f.repo, f.state, flanker), at, "it strikes from its cell and walks round nobody")

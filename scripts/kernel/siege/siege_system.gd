@@ -164,8 +164,13 @@ static func news(events: Array) -> Array:
 		var k := String(e.get("kind", ""))
 		if k == "siege_terms_agreed" and int(e["days"]) == 0:
 			return false   # its fall is told the same day
-		return k == "end" or (k.begins_with("siege_") and k != "siege_day" and not k.begins_with(OURS)) \
+		return (k.begins_with("siege_") and k != "siege_day" and not k.begins_with(OURS)) \
 			or k.begins_with("defeat_") or (k == "militia_stood_down" and bool(e.get("ours", false))))
+
+
+## The ends of the battles that a town's fall called off, out of the sieges' `events`.
+static func battles_called_off(events: Array) -> Array[BattleNews]:
+	return BattleNews.of_rows(events.filter(func(e: Dictionary) -> bool: return e.get("kind", "") == BattleNews.END))
 
 
 ## Why the crown's occupation of a town ends (siege_ours_liberated) when it needs none any longer.
@@ -197,7 +202,7 @@ static func headlines(repo: DataRepository, state: GameState, events: Array) -> 
 ## from the town in today's storm, runs the shared day (siege_day, no lead host); one with no unit left in it is lifted, `recalled` when the king
 ## called the last of them away. Then
 ## each town the crown occupies is held or freed (_crown_hold_day).
-static func crown_sieges(repo: DataRepository, state: GameState, battle_events: Array, events: Array) -> void:
+static func crown_sieges(repo: DataRepository, state: GameState, battle_events: Array[BattleNews], events: Array) -> void:
 	var player := repo.resolve_realm("player_realm")
 	var ids: Array = state.sieges.keys()
 	ids.sort()
@@ -274,7 +279,7 @@ static func _take(repo: DataRepository, state: GameState, town: String, attacker
 			for side: String in Battle.SIDES:
 				for unit: String in bt.side(side).units:
 					if ArmySystem.realm_of(repo, unit, state) == attacker: winner = side
-			events.append(BattleRetreat.call_off(state, bt.id, repo, winner))
+			events.append(BattleRetreat.call_off(state, bt.id, repo, winner).to_dict())   # this list is of rows (battles_called_off)
 	var garrison := ArmyGround.defenders_of(repo, state, town)
 	# the town's month, read before its manors move (the sack's measure)
 	var month := ManorBars.month_of(repo, state, MapManors.target_cell(repo, HostMind.KIND_TOWN, town)) \
@@ -467,7 +472,7 @@ static func host_label(repo: DataRepository, state: GameState, host_code: String
 ## crown's has no assault timer (an assault is owed only by order) and its events are siege_ours_*.
 ## Returns the hosts that are to march at once: those before a town whose defenders are gone, a
 ## column of theirs for its gate.
-static func siege_day(repo: DataRepository, state: GameState, lead: String, id: String, battle_events: Array,
+static func siege_day(repo: DataRepository, state: GameState, lead: String, id: String, battle_events: Array[BattleNews],
 		events: Array) -> Array:
 	var crown := lead == ""
 	var k := OURS if crown else "siege_"
@@ -719,23 +724,22 @@ static func _crown_lifted(_repo: DataRepository, state: GameState, id: String, w
 ## `siege` column says `breach` (data/battle/battle_outcomes.csv); so does an assault
 ## that ENDED with the besiegers keeping the field (the garrison broke or left). {fought, breach}.
 static func _assault_day(repo: DataRepository, state: GameState, town: String, hosts: Array, units: Array,
-		battle_events: Array) -> Dictionary:
+		battle_events: Array[BattleNews]) -> Dictionary:
 	var effect: Dictionary = {}
 	for tier in repo.battle_outcomes:
 		effect[tier.tier] = tier.siege
 	var out := {"fought": false, "breach": false}
-	for e: Dictionary in battle_events:
-		var kind := String(e.get("kind", ""))
-		if not kind in ["round", "end"] or String(e.get("town", "")) != town:
+	for e in battle_events:
+		if not (e is BattleNews.Round or e is BattleNews.Over) or e.field.town != town:
 			continue
 		var side := _besiegers_side(state, e, hosts, units)
 		if side == "":
 			continue
 		out["fought"] = true
-		if kind == "round" and side == "att":
-			if String(effect.get(String(e["tier"]), "")) == TIER_BREACH:
+		if e is BattleNews.Round and side == "att":
+			if String(effect.get((e as BattleNews.Round).tier, "")) == TIER_BREACH:
 				out["breach"] = true
-		elif kind == "end" and String(e["winner"]) == side:
+		elif e is BattleNews.Over and (e as BattleNews.Over).winner == side:
 			out["breach"] = true
 	return out
 
@@ -751,14 +755,14 @@ static func __holds_out(repo: DataRepository, state: GameState, town: String) ->
 
 ## The side ("att" / "def") of a battle event the besiegers fought on; ""
 ## when none of them is in it.
-static func _besiegers_side(state: GameState, e: Dictionary, hosts: Array, units: Array) -> String:
+static func _besiegers_side(state: GameState, e: BattleNews, hosts: Array, units: Array) -> String:
 	for side: String in Battle.SIDES:
-		for c: Variant in e.get(side, []):
-			if _of_side(state, String(c), hosts, units):
+		for code in e.units_of(side):
+			if _of_side(state, code, hosts, units):
 				return side
-	for l: Dictionary in e.get("left", []):
-		if _of_side(state, String(l["code"]), hosts, units):
-			return String(l["side"])
+	for gone in e.leavers():
+		if _of_side(state, gone.code, hosts, units):
+			return gone.side
 	return ""
 
 

@@ -343,7 +343,7 @@ func _battle(att: Array, def: Array) -> void:
 	DrawnUp.next_day(f)
 	assert_true(f.battle.ground.joined_day >= 0, "the lines close")
 	_check(_play(f, layer, 12.0), "closing")
-	assert_false(DrawnUp.fight(f).is_empty(), "a round is fought")
+	assert_not_null(DrawnUp.fight(f), "a round is fought")
 	DrawnUp.next_day(f)
 	__lead(f)
 	seen = _play(f, layer, 6.0)

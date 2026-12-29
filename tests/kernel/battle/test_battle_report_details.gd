@@ -58,7 +58,7 @@ func test_result_is_visible_on_delivery() -> void:
 	_capture()
 	BattleReport.snapshot(repo, state, 53)
 	state.battles.clear()
-	var payload := MissiveWriter.king_report_payload(repo, state, [{"kind": "end", "rounds": 2, "battle_id": 53, "why": "emptied", "winner": "att", "att": ["home"], "def": [], "town": "", "place_x_m": 1000000, "place_y_m": 1000000}])
+	var payload := MissiveWriter.king_report_payload(repo, state, BattleNews.of_rows([{"kind": "end", "rounds": 2, "battle_id": 53, "why": "emptied", "winner": "att", "att": ["home"], "def": [], "town": "", "place_x_m": 1000000, "place_y_m": 1000000}]))
 	payload.battle_id = 53
 	payload.day = state.absolute_day()
 	var before := BattlePresentation.snapshot(repo, state, player)
@@ -117,7 +117,7 @@ func test_enemy_precision_is_an_estimate_and_snapshot_copies_are_detached() -> v
 
 func test_a_field_the_foe_marched_off_is_told_as_ours() -> void:
 	BattleReport.leave(state, battle, "away")
-	BattleSystem.close(repo, state, battle, "withdrawn", [], [{"code": "away", "side": "def", "why": "withdrawn"}])
+	BattleSystem.close(repo, state, battle, "withdrawn", [], [BattleNews.Leaver.new("away", "def", "withdrawn")])
 	var record := BattleRecord.find(state, 53)
 	assert_eq(record.outcome.winner, "", "its end names no winner")
 	assert_eq(BattleReport.for_realm(repo, record, player).outcome.winner, "att")
@@ -159,7 +159,7 @@ func test_called_off_battle_freezes_and_can_be_delivered() -> void:
 	assert_eq(terminal.kind, "end")
 	assert_eq(state.battles.size(), 0)
 	assert_eq(BattleRecord.find(state, 53).outcome.why, "called_off")
-	assert_eq(SiegeSystem.news([terminal]).size(), 1)
+	assert_eq(SiegeSystem.battles_called_off([terminal.to_dict()]).size(), 1, "the sieges' day hands it to the letters")
 	var payload := MissiveWriter.king_report_payload(repo, state, [terminal])
 	assert_eq(payload.details.battle_id, 53)
 	assert_eq(payload.details.outcome.why, "called_off")
@@ -211,8 +211,8 @@ func _later_holder_defeat(controller_realm: String) -> KingReport:
 	return payload
 
 func _terminal_payload(id: int) -> KingReport:
-	var payload := MissiveWriter.king_report_payload(repo, state, [{"kind": "end", "rounds": 0, "battle_id": id,
-		"why": "emptied", "winner": "def", "att": [], "def": ["away"], "town": "", "place_x_m": 1000000, "place_y_m": 1000000}])
+	var payload := MissiveWriter.king_report_payload(repo, state, BattleNews.of_rows([{"kind": "end", "rounds": 0, "battle_id": id,
+		"why": "emptied", "winner": "def", "att": [], "def": ["away"], "town": "", "place_x_m": 1000000, "place_y_m": 1000000}]))
 	payload.battle_id = id
 	payload.day = state.absolute_day()
 	return payload

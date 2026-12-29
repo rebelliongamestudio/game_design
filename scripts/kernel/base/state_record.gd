@@ -105,6 +105,12 @@ func _by_hand() -> Array[String]:
 	return []
 
 
+## The untouched record that the saved row `d` is read into: this one, or, where a list holds several classes
+## that extend the one it names, one of the class the row is of.
+func _as_saved(_d: Dictionary) -> StateRecord:
+	return self
+
+
 ## A new record for part `field`, for a field that is null at rest.
 func _new_part(field: String) -> StateRecord:
 	push_error("%s: no class for the part %s" % [(get_script() as Script).get_global_name(), field])
@@ -285,14 +291,14 @@ static func save_list(list: Array) -> Array:
 static func load_table(saved: Dictionary, table: Dictionary) -> void:
 	var of: Script = table.get_typed_value_script()
 	for key: Variant in saved:
-		table[type_convert(key, table.get_typed_key_builtin())] = __loaded(of.new(), saved[key])
+		table[type_convert(key, table.get_typed_key_builtin())] = __loaded((of.new() as StateRecord)._as_saved(saved[key]), saved[key])
 
 
 ## Fill the empty typed `list` from a saved one.
 static func load_list(saved: Array, list: Array) -> void:
 	var of: Script = list.get_typed_script()
 	for d: Dictionary in saved:
-		list.append(__loaded(of.new(), d))
+		list.append(__loaded((of.new() as StateRecord)._as_saved(d), d))
 
 
 ## The same from the table a save before version 14 has in the list's place: each row under its id, which

@@ -604,7 +604,7 @@ func test_his_phase_is_his_units_own_not_the_battles() -> void:
 	var f := _field()
 	var battle: Battle = (f["state"] as GameState).battles[0]
 	_fought(f["state"])
-	battle.book.report_events = [{"kind": "round", "battle_id": battle.id, "att": [f["foe"]], "def": []}]
+	battle.book.report_events = BattleNews.of_rows([{"kind": "round", "battle_id": battle.id, "att": [f["foe"]], "def": []}])
 	var layer: Map3DLayerUnits = f["layer"]
 	var own := Map3DCommanderRider.of_piece(layer.built_piece(f["own"]))
 	var foe := Map3DCommanderRider.of_piece(layer.built_piece(f["foe"]))
@@ -612,7 +612,7 @@ func test_his_phase_is_his_units_own_not_the_battles() -> void:
 	foe.stand(0.1)
 	assert_eq(_clip(own), "STANDBY")
 	assert_eq(_clip(foe), "COMMAND")
-	battle.book.report_events.append({"kind": "round", "battle_id": battle.id, "att": [f["foe"]], "def": [f["own"]]})
+	battle.book.report_events.append(BattleNews.of_row({"kind": "round", "battle_id": battle.id, "att": [f["foe"]], "def": [f["own"]]}))
 	own.stand()
 	assert_false(own.riding(), "a round with him in it: he commands from the same place")
 	assert_eq(_clip(own), "COMMAND")
