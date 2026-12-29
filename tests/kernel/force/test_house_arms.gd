@@ -78,7 +78,7 @@ func test_a_texture_is_loaded_once() -> void:
 ## A new map needs no new arms. The beria pack wears its
 ## own; a pack with none of its own borrows every other pack's installed art,
 ## kingdoms from the kingdom arms, houses from the seats', none twice while the pool lasts. Its realms are those
-## with land: the pool has no arms for the rebels, whose own are bound.
+## with land: the rebels' arms are pinned in every pack but the founding one (NEW_MAP.md).
 func _pack_without_arms() -> DataRepository:
 	HouseArms.forget()
 	data.arms_bindings.clear()
@@ -94,6 +94,16 @@ func test_the_founding_pack_wears_its_own_arms_or_those_it_binds() -> void:
 	var r := HouseArms.report(data)
 	assert_eq(r["borrowed"], 0)
 	assert_eq(r["missing"], 0)
+
+## The rebels bear the lion of their banner; the house that leads them keeps its own arms.
+func test_the_rebels_wear_arms_of_their_own() -> void:
+	HouseArms.forget()
+	var rebels := HouseArms.key_of_kingdom(data.resolve_realm("rebel_realm"))
+	var worn := HouseArms.resolved_path(data, rebels)
+	assert_eq(worn, HouseArms.path_of(data, rebels))
+	assert_true(ResourceLoader.exists(worn))
+	for key: String in HouseArms.needed_keys(data)["houses"]:
+		assert_ne(HouseArms.resolved_path(data, key), worn, key)
 
 func test_a_pack_without_arms_borrows_them_all_and_repeats_none_while_the_pool_lasts() -> void:
 	var src := HouseArms.pool(_pack_without_arms())
@@ -135,7 +145,7 @@ func test_a_binding_pins_a_key_and_leaves_the_pool() -> void:
 	var pinned := String(kingdoms[0])
 	var art := HouseArms.arms_path("beria/" + String(kingdoms[1]))
 	assert_eq(art, "res://assets/2D/arms/beria/%s.png" % kingdoms[1], "the <pack>/<key> shorthand")
-	data.arms_bindings[pinned] = art
+	data.arms_bindings[pinned] = "beria/" + String(kingdoms[1])
 	HouseArms.forget()
 	assert_eq(HouseArms.resolved_path(data, pinned), art)
 	for key: String in kingdoms:

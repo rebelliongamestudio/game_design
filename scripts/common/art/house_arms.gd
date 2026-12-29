@@ -166,7 +166,7 @@ static func _borrow_table(repo: DataRepository) -> Dictionary:
 	var counts := {"own": 0, "bound": 0, "borrowed": 0, "repeated": 0, "missing": 0}
 	var bound_art: Dictionary = {}
 	for k: String in repo.arms_bindings:
-		bound_art[String(repo.arms_bindings[k])] = true
+		bound_art[arms_path(String(repo.arms_bindings[k]))] = true
 	var src := pool(repo)
 	var kingdom_pool: Array = (src["kingdom"] as Array).filter(func(p: String) -> bool: return not bound_art.has(p))
 	var house_pool: Array = (src["house"] as Array).filter(func(p: String) -> bool: return not bound_art.has(p))
