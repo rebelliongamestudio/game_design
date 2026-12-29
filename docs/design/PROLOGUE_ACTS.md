@@ -179,7 +179,7 @@ The first month teaches the first orders through the story. Each lesson is a sce
 - **C0-01N Nobody Ran** *(built)*: the morning after the men have halted there, the captain asks whether they stay. The king goes to them, has them camp, or calls them back. Where horse came, the doors were shut (C0-01NH), and the people like it less. Nobody there within twenty days, and it never comes.
 - **C0-01K One Key** *(built)*: once a mill or a granary stands, the Steward asks who keeps its key, and the Duke offers his ring. It is left out once C0-06 has settled the valley's keys. The answers set `c0_key_village` or `c0_key_tomas`; nothing reads them yet.
 - **The Marshal's letter of the horse fairs** *(built)*: on `horse_fair_day` he names the open town of the western march, how long the roads are and what field pay comes to. He says that riders come for the manors and that men quartered in a town watch the town, and he leaves the worth of it to the king, since the country is his own house's. It gives no order: the king does it alone, or leaves it.
-- **To come**: the scene of the month's tax (#1996).
+- **About day 20, C0-01T The Month's Tax** *(built)*: the Steward says what a step of the tax up or down brings the treasury and the king's own manors, what it does to the people's contentment, and by which day it must be sealed to count this month. She does not say which way it should go. The king opens LAWS on the tax, or leaves the rate. It is left out where he has changed the tax already.
 
 The letters are `FirstMonthLetters`' and each comes once.
 

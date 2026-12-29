@@ -51,6 +51,42 @@ func test_the_thin_ledger_opens_on_the_second_day_after_every_answer() -> void:
 	assert_eq(s.absolute_day(), 2)
 
 
+## The tax opens on the twentieth day; a scene of the day before puts it off, never past the day by which a
+## decree still reaches the farthest town within the month.
+func test_the_months_tax_opens_about_the_twentieth_day() -> void:
+	for c: EventChoice in data.chapter_event_choices.filter(func(row: EventChoice) -> bool: return row.event_id == "c0_01"):
+		assert_string_contains(c.effects, "schedule_day:c0_01t:19", c.choice_id)
+	__answer("hear")
+	__days(1)
+	__answer("later")
+	__days(5)
+	__answer("send_grain")
+	__days(12)
+	assert_null(s.pending_event)
+	EventState.edit_of(s).last_day_beat = 19
+	__days(1)
+	assert_null(s.pending_event, "another scene opened yesterday")
+	__days(1)
+	assert_eq(PendingEvent.id_of(s.pending_event), "c0_01t")
+	assert_eq(s.absolute_day(), 21)
+	var told := EventSystem.new(data).apply_choice("show_me", s)
+	assert_true(told.effects.any(func(e: Effect) -> bool: return e is Effect.Deed and (e as Effect.Deed).kind == "show_law"))
+	engine.actions.execute(ActionRequest.make("LAW_SET", {"law": "tax_rate", "value": 6}), s)
+	for rider in s.couriers:
+		assert_lte(s.absolute_day() + 1 + CourierSystem.days_left(data, s, rider), Calendar.DAYS_PER_TICK, "a day later it still counts this month")
+
+
+func test_a_king_who_has_changed_the_tax_is_not_told_of_it() -> void:
+	__answer("hear")
+	engine.actions.execute(ActionRequest.make("LAW_SET", {"law": "tax_rate", "value": 4}), s)
+	__days(1)
+	__answer("later")
+	__days(5)
+	__answer("send_grain")
+	__days(18)
+	assert_null(s.pending_event)
+
+
 func test_it_is_left_out_for_a_king_who_has_built() -> void:
 	__answer("hear")
 	ManorBuildings.start_work(data, s, ManorBuildings.grain_manors(data, s)[0], "mill", "test")
@@ -119,7 +155,9 @@ func test_a_king_who_ordered_nothing_reads_a_shorter_account() -> void:
 	__answer("later")
 	__days(5)
 	__answer("send_grain")
-	__days(24)
+	__until("c0_01t", 13)
+	__answer("leave_be")
+	__days(11)
 	var facts := __letters(MissiveLog.FIRST_ACCOUNT)[0].facts.map(func(f: Missive.Fact) -> String: return f.key)
 	assert_false("works" in facts)
 	assert_true("next" in facts)
@@ -220,11 +258,13 @@ func test_he_does_not_ask_while_the_men_are_on_their_way() -> void:
 func test_the_key_is_asked_for_once_the_granary_stands() -> void:
 	__at_the_road(true)
 	__answer("send_grain")
+	__until("c0_01t", 13)
+	__answer("leave_be")
 	var works := StoryWorks.site(data, s)
-	var left := ManorBuildings.work_days_left(data, s, works.cell, works.building)
-	__days(left - 1)
+	__days(ManorBuildings.work_days_left(data, s, works.cell, works.building) - 1)
 	assert_null(s.pending_event)
 	__until("c0_01k", 3)
+	assert_gte(s.absolute_day(), 20 + int(data.bal("beat_gap_days")), "not on the heels of the month's tax")
 	assert_true(StoryWorks.site(data, s).stands)
 
 

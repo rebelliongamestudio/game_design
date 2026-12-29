@@ -3148,6 +3148,12 @@ msgstr "你把它收进自己的抽屉。兄长把那串钥匙挂回腰带上，
 msgid "council.template.event_c0_01k_village.any.0.text"
 msgstr "总管说，这种事没有先例。Malvern 勋爵说，有过一次，在他年轻的时候，那座仓一粒也没有少。"
 
+msgid "council.template.event_c0_01t_leave_be.any.0.text"
+msgstr "她在册子末尾记下日期，写了两个字：未动。这也是一道命令，她说，只是没有人会来谢您。"
+
+msgid "council.template.event_c0_01t_show_me.any.0.text"
+msgstr "她把印泥推过来，退开一步。先看右边那一栏，她说，那一栏不会说谎。"
+
 msgid "council.template.event_c0_01m_later.any.0.text"
 msgstr "她合上账本，留在你桌上，没有带走。那一栏里的“无”字，她说，明天还会在那儿。"
 
@@ -7590,6 +7596,12 @@ msgstr "钥匙交了出去，却没有哪个官职为它负责"
 
 msgid "data.chapter_choice.c0_01k.village.label"
 msgstr "交给庄上的人，由他们自己推举一个保管。"
+
+msgid "data.chapter_choice.c0_01t.leave_be.label"
+msgstr "照旧。让他们先过了这个荒年再说。"
+
+msgid "data.chapter_choice.c0_01t.show_me.label"
+msgstr "把法律页拿来，我自己定。"
 
 msgid "data.chapter_choice.c0_01m.later.label"
 msgstr "过些日子再说。先看王室的账。"
