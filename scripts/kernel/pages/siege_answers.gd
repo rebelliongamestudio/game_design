@@ -40,3 +40,35 @@ func refusal(codes: Array, town: String) -> Dictionary:
 ## The order that `codes` besiege `town`.
 func order_for(codes: Array, town: String) -> ActionRequest:
 	return ArmySieges.order_for(_repo, _state(), codes, town)
+
+
+# --- The siege's page -----------------------------------------------------------------
+
+## The siege the unit lies in, as its commander's page shows it; null for a unit in none.
+func page_of(code: String) -> SiegePage:
+	return SiegePage.of(_repo, _state(), code)
+
+
+## What `men` put to `tactic` before `town` get done, a message.
+func buys(town: String, tactic: String, men: int) -> Dictionary:
+	return SiegePage.buys(_repo, _state(), town, tactic, men)
+
+
+## What it costs to divide the men as `alloc` says (tactic -> men), or why it cannot be ordered.
+func plan_quote(town: String, alloc: Dictionary) -> SiegePage.Quote:
+	return SiegePage.plan_quote(_repo, _state(), town, alloc)
+
+
+## The same for a storm of the walls.
+func storm_quote(town: String) -> SiegePage.Quote:
+	return SiegePage.storm_quote(_repo, _state(), town)
+
+
+## The same for an offer of terms (SiegeOrders.offer_of).
+func terms_quote(town: String, offer: Dictionary) -> SiegePage.Quote:
+	return SiegePage.terms_quote(_repo, _state(), town, offer)
+
+
+## The same for lifting the siege.
+func lift_quote(town: String) -> SiegePage.Quote:
+	return SiegePage.lift_quote(_repo, _state(), town)

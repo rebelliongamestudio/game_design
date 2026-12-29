@@ -46,7 +46,7 @@ func open(decision: DecisionView) -> void:
 	var own_realms: Array[String] = []
 	var enemy_realms: Array[String] = []
 	for code in contact.att + contact.def:
-		var brief: Dictionary = Words.worded(repo, state, WarFolio.brief(repo, state, code))
+		var brief: Dictionary = Words.worded(repo, state, session.kernel.war_room.brief_of(code))
 		var rows: Array = brief.get("rows", [])
 		var strength := Words.text(repo, state, rows[0]["text"]) if not rows.is_empty() else Words.say(repo, state, "ui.battle.strength_unknown")
 		var line := "%s — %s" % [String(brief.get("title", Words.say(repo, state, "ui.battle.troops"))), strength]

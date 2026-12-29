@@ -244,3 +244,19 @@ func test_lifting_the_siege_calls_every_task_off() -> void:
 	siege.day()
 	assert_null(siege.record())
 	assert_eq(SiegePage.lift_quote(siege.repo, siege.state, siege.town).reason, Msg.make("order.refused.siege_none", {"town": siege.town}))
+
+
+## `kernel.sieges` hands out the same page and the same quotes.
+func test_the_kernel_answers_with_the_page_and_its_quotes() -> void:
+	var sieges := SiegeAnswers.new(siege.repo, func() -> GameState: return siege.state)
+	var page := sieges.page_of(siege.near)
+	assert_eq([page.town, page.men, page.stands], [siege.town, _page(siege.near).men, _page(siege.near).stands])
+	assert_eq(sieges.buys(siege.town, "blockade", 200), _buys("blockade", 200))
+	var row := func(quote: SiegePage.Quote) -> Array:
+		return [quote.requests.map(func(r: ActionRequest) -> Array: return [r.action_code, r.params]), quote.reason, quote.filing_gold, quote.courier_gold, quote.local]
+	var alloc := {"blockade": 300}
+	var offer := {"garrison": "free", "spared": true, "respite": 0, "gold": 10}
+	assert_eq(row.call(sieges.plan_quote(siege.town, alloc)), row.call(SiegePage.plan_quote(siege.repo, siege.state, siege.town, alloc)))
+	assert_eq(row.call(sieges.storm_quote(siege.town)), row.call(SiegePage.storm_quote(siege.repo, siege.state, siege.town)))
+	assert_eq(row.call(sieges.terms_quote(siege.town, offer)), row.call(SiegePage.terms_quote(siege.repo, siege.state, siege.town, offer)))
+	assert_eq(row.call(sieges.lift_quote(siege.town)), row.call(SiegePage.lift_quote(siege.repo, siege.state, siege.town)))

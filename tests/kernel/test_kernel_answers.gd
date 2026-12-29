@@ -31,15 +31,11 @@ const KNOWN := {
 	"RealmCards": "card",
 	"Regiment": "of",
 	"RoadCut": "roads",
-	"SiegePage": "buys lift_quote of plan_quote storm_quote terms_quote",
 	"SiegeSystem": "headlines",
 	"StateTx": "trial",
 	"SupplyLines": "news state_of",
 	"SupplyRoad": "route_px",
 	"Units": "label_of regiments_of row",
-	"WarFolio": "arms_of brief sections",
-	"WarGround": "plan_reading reading side_at sides",
-	"WarPieceSlip": "reading",
 }
 
 

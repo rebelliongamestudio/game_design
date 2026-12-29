@@ -116,6 +116,52 @@ func hint_of(id: String) -> Hint:
 
 
 
+
+# --- Slips and pages, in lines ------------------------------------------------------
+
+## What the ground at `at` (pack px) is, as the lines of a slip (WarGround.lines); with one of the crown's
+## units, what it is to that unit.
+func ground_lines(at: Vector2, code := "") -> Array:
+	return WarGround.lines(_repo, WarGround.reading(_repo, _state(), at, __mine(code)))
+
+
+## The same for a piece the king supposes there: `heads` men of `arm` on `side`, against his own unit `code`.
+func supposed_lines(arm: String, heads: int, side: String, at: Vector2, code := "") -> Array:
+	return WarGround.plan_lines(_repo, WarGround.plan_reading(_repo, _state(), arm, heads, side, at, __mine(code)))
+
+
+## The sides a supposed piece may take: the realms in play but the crown, then WarPlans.UNKNOWN.
+func sides() -> Array[String]:
+	var out: Array[String] = []
+	out.assign(WarGround.sides(_repo, _state()))
+	return out
+
+
+## The side a supposed piece at `at` most likely takes: who holds the land, else `last`.
+func side_at(at: Vector2, last: String) -> String:
+	return WarGround.side_at(_repo, _state(), at, last)
+
+
+## The slip of a piece: the crown's unit and its figures where it stands, in lines (WarPieceSlip.lines).
+func slip_of(code: String) -> Array:
+	return WarPieceSlip.lines(_repo, WarPieceSlip.reading(_repo, _state(), [code] if __ours(code) != null else []))
+
+
+## The folio's first page of a unit, {title, rows} (WarFolio.brief), and its sections (WarFolio.sections). Of
+## one the king does not know in full they say no more than he was told.
+func brief_of(code: String) -> Dictionary:
+	return WarFolio.brief(_repo, _state(), code)
+
+
+func sections_of(code: String) -> Array:
+	return WarFolio.sections(_repo, _state(), code)
+
+
+## The arms of the crown's unit with their men (WarFolio.arms_of).
+func arms_of(code: String) -> Array:
+	return WarFolio.arms_of(_repo, _state(), code) if __ours(code) != null else []
+
+
 # --- What the king has been told, inked over the sheet ------------------------------
 
 ## Moves when anything the ink of the news shows has moved: a change key (KERNEL_INTERFACE.md §6.3).
@@ -159,6 +205,11 @@ func hazards() -> Array[KnownHazard]:
 ## In DEV MODE the armies that are not the crown's, where they are; none while it is off.
 func armies_of_others() -> Array[DevTruth.Army]:
 	return DevTruth.armies_of_others(_repo, _state())
+
+## `code` when the unit is the crown's, else "".
+func __mine(code: String) -> String:
+	return code if code != "" and __ours(code) != null else ""
+
 
 func __ours(code: String) -> Unit:
 	var unit := Units.row(_repo, code, _state())
