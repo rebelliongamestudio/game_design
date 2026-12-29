@@ -4,6 +4,7 @@ extends GutTest
 ## relief and the sun like the ground it colours. The patch rewrites one line
 ## of the code Terrain3D generates; these tests hold that line to exist.
 
+const SourceCode := preload("res://tests/source_code.gd")
 const SAMPLE := "shader_type spatial;\nrender_mode blend_mix,depth_draw_opaque;\n\nuniform float x = 1.0;\n\nvoid fragment() {\n" \
 	+ Map3DGroundPictures.FROM_LINE + Map3DGroundPictures.TO_LINE + "\tvec3 macrov = vec3(1.0);\n\t" \
 	+ Map3DGroundTint.ALBEDO_LINE + "\n}\n"
@@ -26,6 +27,16 @@ func test_the_patch_mixes_the_albedo_toward_the_cells_colour() -> void:
 	assert_string_contains(out, "texelFetch(cell_index")
 	assert_string_contains(out, "texelFetch(cell_lut")
 	assert_string_contains(out, "mix(base_albedo, tint_linear, tint_mix * tint.a)")
+
+
+## A blade is burnt where the ground under it is: both ask the one edge.
+func test_the_fires_edge_has_one_definition_worn_by_the_ground_and_the_grass() -> void:
+	const EDGE := "res://scripts/map3d/ground/scorch_edge.gdshaderinc"
+	assert_eq(SourceCode.of(EDGE).count("vec4 scorch_edge(vec2 p"), 1)
+	for code: String in [Map3DGroundTint.patch(SAMPLE), SourceCode.of("res://scripts/map3d/ground/sward.gdshader")]:
+		assert_eq(code.count('#include "%s"' % EDGE), 1)
+		assert_string_contains(code, "= scorch_edge(")
+		assert_false(code.contains("uniform float weather_scorch_grass"), "no copy of its own")
 
 
 ## A manor's edge is not the index's 50 m staircase — four texels weighed,

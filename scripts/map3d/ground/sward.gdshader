@@ -53,12 +53,8 @@ uniform float weather_dim = 0.2;
 uniform float weather_flat = 0.25;
 uniform float weather_wet_dark = 0.22;
 uniform vec4 weather_snow_color = vec4(0.91, 0.93, 0.94, 1.0);
-uniform highp sampler2D weather_scorch : filter_linear, repeat_disable;
-uniform float weather_scorch_on = 0.0;
-uniform float weather_scorch_grass = 0.6;
-uniform float weather_scorch_patch_m = 520.0;
-uniform vec4 weather_scorch_char = vec4(0.17, 0.15, 0.14, 1.0);
-uniform vec4 weather_scorch_stubble = vec4(0.47, 0.41, 0.29, 1.0);
+// where the fire went, the ground's own edge
+#include "res://scripts/map3d/ground/scorch_edge.gdshaderinc"
 
 varying vec3 v_tone;
 varying vec3 v_up;
@@ -104,12 +100,10 @@ void vertex() {
 		if (scorch > 0.0) {
 			// burned where the ground under it is (Map3DGroundTint): corn to stubble, grass to its roots
 			// (the ground's picture, a fifth of the edge there, stands here at its middle)
-			mat2 lick_turn = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8));
-			vec2 lq = lick_turn * p / (weather_scorch_patch_m * 0.045);
-			float edge = wx_noise(p / weather_scorch_patch_m + vec2(3.7, 11.9)) * 0.42 + 0.1
-				+ wx_noise(p / (weather_scorch_patch_m * 0.12) + vec2(5.3, 1.7)) * 0.22
-				+ (wx_noise(lq + vec2(2.9, 8.3)) * 0.6 + wx_noise(lick_turn * lq * 3.1 + vec2(4.1, 0.7)) * 0.4) * 0.16;
-			scorch *= scorch * smoothstep(edge - 0.09, edge + 0.09, scorch * mix(weather_scorch_grass, 1.0, corn) * 1.35);
+			float close = scorch_close(far) * (1.0 - corn);
+			float edge = scorch_edge(p, 0.5, close).x;
+			float soft = mix(0.09, scorch_soft(1.0), close);
+			scorch *= scorch * smoothstep(edge - soft, edge + soft, scorch * mix(weather_scorch_grass, 1.0, corn) * 1.35);
 			blade *= 1.0 - 0.8 * smoothstep(0.05, 0.6, scorch);
 			col = mix(col, mix(wx_linear(weather_scorch_stubble.rgb), wx_linear(weather_scorch_char.rgb),
 				smoothstep(0.3, 0.9, scorch)), smoothstep(0.0, 0.4, scorch));

@@ -83,16 +83,10 @@ uniform float weather_wet_cool = 0.15;
 uniform vec4 weather_wet_color = vec4(0.45, 0.5, 0.55, 1.0);
 uniform float weather_haze = 0.35;
 uniform vec4 weather_haze_color = vec4(0.72, 0.75, 0.77, 1.0);
-// Land laid waste, what is left of its fire 0..1 (Map3DWeatherField.scorch), texel as the weather's.
-uniform highp sampler2D weather_scorch : filter_linear, repeat_disable;
-uniform float weather_scorch_on = 0.0;
-uniform float weather_scorch_grass = 0.6;
-uniform float weather_scorch_patch_m = 520.0;
-uniform float weather_scorch_soft = 0.16;
+// Land laid waste (Map3DWeatherField.scorch, texel as the weather's): what the ground alone wears of
+// it; the rest is scorch_edge.gdshaderinc's, included below.
 uniform float weather_scorch_ash_share = 0.45;
-uniform vec4 weather_scorch_char = vec4(0.17, 0.15, 0.14, 1.0);
 uniform vec4 weather_scorch_ash = vec4(0.52, 0.5, 0.48, 1.0);
-uniform vec4 weather_scorch_stubble = vec4(0.47, 0.41, 0.29, 1.0);
 
 float wx_hash(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -112,6 +106,8 @@ float wx_noise(vec2 p) {
 vec3 wx_linear(vec3 c) {
 	return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
 }
+
+#include "res://scripts/map3d/ground/scorch_edge.gdshaderinc"
 """
 
 ## Terrain3D's vertex stage ends with the place in view space; the weather's wander is worked out
@@ -172,22 +168,22 @@ const TINTED_ALBEDO := """vec3 base_albedo = mat.albedo_height.rgb * color_map.r
 		// steep rock and the woods not. As its months pass the patches shrink
 		// and pale to stubble.
 		float sc_lum = dot(base_albedo, vec3(0.2126, 0.7152, 0.0722));
-		float sc_wide = wx_noise(v_vertex.xz / weather_scorch_patch_m + vec2(3.7, 11.9));
-		float sc_fine = wx_noise(v_vertex.xz / (weather_scorch_patch_m * 0.12) + vec2(5.3, 1.7));
-		// the flames' own licks: two waves turned against each other, or their grid shows up close
-		mat2 sc_turn = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8));
-		vec2 sc_q = sc_turn * v_vertex.xz / (weather_scorch_patch_m * 0.045);
-		float sc_lick = wx_noise(sc_q + vec2(2.9, 8.3)) * 0.6 + wx_noise(sc_turn * sc_q * 3.1 + vec2(4.1, 0.7)) * 0.4;
-		float sc_edge = sc_wide * 0.42 + sc_fine * 0.22 + sc_lick * 0.16 + mat.albedo_height.a * 0.2;
 		float sc_sown = smoothstep(0.35, 0.85, sown_k);
+		float sc_close = scorch_close(length(v_vertex - _camera_pos)) * (1.0 - sc_sown);
+		vec4 sc_edge = scorch_edge(v_vertex.xz, mat.albedo_height.a, sc_close);
+		float sc_soft = scorch_soft(sc_close);
 		float sc_take = scorch_here * mix(weather_scorch_grass, 1.0, sc_sown) * 1.35;
-		float sc_k = smoothstep(sc_edge - weather_scorch_soft, sc_edge + weather_scorch_soft, sc_take)
+		float sc_k = smoothstep(sc_edge.x - sc_soft, sc_edge.x + sc_soft, sc_take)
 			* smoothstep(0.0, 0.3, scorch_here) * (1.0 - smoothstep(0.15, 0.5, canopy_k))
 			* smoothstep(0.6, 0.85, w_normal.y);
 		// a pale ripe field leaves ash, a dark green one char, so the fields keep their pattern
-		float sc_ash = clamp(smoothstep(0.03, 0.24, sc_lum) + (sc_fine + sc_lick - 1.0) * 0.35, 0.0, 1.0) * weather_scorch_ash_share;
+		float sc_ash = clamp(smoothstep(0.03, 0.24, sc_lum) + (sc_edge.y + sc_edge.z - 1.0) * 0.35, 0.0, 1.0) * weather_scorch_ash_share;
 		vec3 sc_col = mix(wx_linear(weather_scorch_char.rgb), wx_linear(weather_scorch_ash.rgb), sc_ash);
-		sc_col = mix(wx_linear(weather_scorch_stubble.rgb), sc_col, smoothstep(0.15, 0.8, scorch_here * scorch_here));
+		// close by, grass burnt to its roots: flecks of ash between the tufts, and a singed rim round it
+		sc_col = mix(sc_col, wx_linear(weather_scorch_ash.rgb), smoothstep(0.45, 0.85, 1.0 - sc_edge.w) * 0.25 * sc_close);
+		float sc_charred = smoothstep(0.15, 0.8, scorch_here * scorch_here)
+			* mix(1.0, smoothstep(0.0, 0.09, sc_take - sc_edge.x), sc_close * 0.8);
+		sc_col = mix(wx_linear(weather_scorch_stubble.rgb), sc_col, sc_charred);
 		// the ground's own light and dark stay in it: furrows, balks, stones
 		sc_col *= clamp(sc_lum / 0.12, 0.8, 1.35);
 		base_albedo = mix(base_albedo, sc_col, sc_k);
