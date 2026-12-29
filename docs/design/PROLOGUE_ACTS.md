@@ -25,7 +25,7 @@ A name in `code type` with no file beside it is a flag of the story, or a row of
 ## 1. The rules of the story
 
 - **One chapter, three years, three acts.** Act I is the Louthton story and the tutorial. Its four endings close the act, not the chapter, and decide where Act II starts.
-- **Climaxes are staggered.** The invasion is the trial of Act II, the hungry crowd a pressure through Years 2 and 3, Tomas the climax of Year 3.
+- **Climaxes are staggered.** The invasion is the trial of Act II, the hungry crowd a pressure through Years 2 and 3, Tomas the climax of Year 3. No two land in the same month.
 - **The war is the simulation's; the story reads it.** No beat decides a battle, a siege or a raid. A war beat is written for what happened.
 - **A beat never contradicts an earlier choice.** Where a choice changes what a scene can say, the scene has a variant and a branch rule (§3.6).
 - **Every word is authored**, never model-written, and never names a kingdom (`CLAUDE.md`, invariant 5).
@@ -37,7 +37,7 @@ Each arc opens, escalates through beats and state, and ends in one of its outcom
 
 | Arc | Opens | Escalates through | Ends |
 |---|---|---|---|
-| **1 · The Half-Brother**: Duke Tomas covets the throne | the coronation narration; his faction, founded at C0-20 (§3.3) | the faction's stages, from grumbling to revolt; C0-23, C0-24, C0-27, C0-32 | **reconciled** (C0-36), **marginalized** (C0-37, or terms in the revolt), **crushed** (the conspiracy punished in C0-32, or the revolt won), **conceded** (he was given half of the crown), **unsettled** (the deadline finds them against each other); or the king **deposed**, which is the lost game (C0-35) |
+| **1 · The Half-Brother**: Duke Tomas covets the throne | the coronation narration; his faction, founded at C0-20 (§3.3) | the faction's stages, from grumbling to revolt; C0-23, C0-24, C0-27, C0-32 | **reconciled** (C0-36), **marginalized** (C0-37, terms in the revolt, or the deadline with a party that never went past a petition), **crushed** (the conspiracy punished in C0-32, or the revolt won), **conceded** (he was given half of the crown), **unsettled** (the deadline finds them against each other); or the king **deposed**, which is the lost game (C0-35) |
 | **2 · The Hungry Crowd**: the food crisis and Cassian's crowds | the hungry year (§3.4) | grain and contentment, C0-25, C0-26, the grain, church and justice laws (§6c) | **fed**, **co-opted** or **suppressed**; C0-38 tells which |
 | **3 · Spears in the West**: {raider_realm}'s invasion | the foray (§3.5) and the muster (C0-21) | the king's readiness on the map; the second wave (§4.1), C0-28 | C0-29: **the border lost**, **the border burned**, **the spears turned**, **they never came on** |
 
@@ -76,8 +76,7 @@ A tick is a month. The chapter is 36 months; a war with the Duke still being fou
 
 - **The chapter closes** when all three arcs have ended (C0-40), and the reign plays on. A king who has lost the crown has no close: the chapter ends with his deposition (C0-35).
 - **The crown can be lost only in Act III**: the faction reaches conspiracy no earlier than month 25.
-- **One story beat a month, and one war beat beside it.** A due war beat (`war_*`) opens in the same council, after the story beat is answered. It never waits for an empty month: news of a fallen town that comes after the ending is worse than two scenes in one month.
-- **The chain goes first.** The beats that a faction or an ended arc brings yield the council's first place to any other beat that is due.
+- **One beat of the chain a month.** A due beat of the war (`war_*`), of a faction or of an ended arc opens in the same council, after the chain's is answered. A war beat never waits for an empty month: news of a fallen town that comes after the ending is worse than two scenes in one month.
 - **Empty months** belong to the random pool and to the player's own work on the map: a month with a beat of the chapter rolls no ambient event. Act I leaves few of them, Acts II and III about half.
 
 ## 3. Act I
@@ -90,7 +89,7 @@ Each ending (C0-13 to C0-16) hands over to C0-20 in month 13, in the text that e
 
 ### 3.2 Who leaves the court leaves it in the kernel
 
-A scene that sends somebody away takes them from the court (`leave_court`, §7.1), and every later scene finds them gone.
+A scene that sends somebody away takes them from the court (`leave_court`; `game_story/RANDOM_EVENTS.md`, "Event anatomy"), and every later scene finds them gone.
 
 - **The Chancellor** goes wherever the book is known: before the morning it is put on the table (C0-12 ①), or when the harvest is counted (C0-12P). His seat is vacant until Act II, when the player can fill it ([COUNCIL_SYSTEM.md](COUNCIL_SYSTEM.md), "Filling a seat").
 - **Ysolde** leaves for the north in the week the match is sealed (C0-09). C0-20 finds her place empty, and C0-31 brings her home. `c0_ysolde_betrayed` records that she had told the king about her dowry first.
@@ -174,7 +173,7 @@ Each has a variant with its own id, chosen by a branch. A variant shares its ori
 - **Where the hunt was paid for** (`c0_knife_hunt`, C0-04A ①), Quill's answer opens behind the New Year's Council. If the Chancellor still sits (C0-20K), the king holds the proof (`knife_traced`) and may take him or keep it. If he has gone (C0-20KC), Quill's people have caught him on the river road, and he confirms it from his cell.
 - **Where it was not**, the trail is cold until C0-32 turns it up with the rest.
 - **Tomas answers for his silence** in C0-32 or C0-36, wherever the knife was seen (`knife_answered`).
-- **The book in Quill's strongbox** (`c0_ledger_quill`) comes back as his offer in C0-32, at a price set by his opinion of the king.
+- **The book in Quill's strongbox** (`c0_ledger_quill`) comes back as his offer in C0-32, where a Spymaster brings the matter and Quill still has the seat, at a price set by his opinion of the king.
 
 **A later scene names an office or a person, and means it.**
 
@@ -214,7 +213,7 @@ Act II's beats are C0-2x and Act III's C0-3x and C0-40. Those that a faction bri
 | **C0-25** The Hungry Gap Again | m18 | **Arc 2 heats up.** Five texts by what Act I left of the Brotherhood: underground, a chartered guild, the shoes at the gate for a man who was tried, his list from the cells, or a society that no longer asks. Each leans one way: the crown feeds them (`gap_fed`), lets them feed themselves with its help (`gap_shared`), or stops it (`gap_shut`) |
 | **C0-26** Sermons in the Market Towns | m19, where unrest or contentment is past its line once C0-25 is answered | Cassian draws crowds; where he is in the cells others read his sermon (C0-26H). Stop it, let the Church answer with bread, answer him in public, or let him preach |
 | **C0-27** The Queen's Counting-House | m20, decided when C0-25 is answered | The eve of the second wave, and an army to feed. **The crown is short** (C0-27): the Weighhouse's money for the salt duty, the weavers', or what the Queen herself would do. **The third rider was theirs** (C0-27W): she shows him the line in the day-book and chooses as he asks her to, between her husband, her house, or both in secret (`queen_secret`, which C0-32 reads). C0-27K where he has seen her in the faction already. Where he has bought her away since, she says no more of it |
-| **C0-28** The Spears Come | the first council after the main hosts cross (W-03) | The war opens, and the king chooses where he stands: he rides to the army (told, not shown on the map), stays with the council, sends Petra to ask the price, or stays and proclaims an article of war. It decides no outcome. The text follows what Nora was given in C0-22, and whether the reserve stayed at home |
+| **C0-28** The Spears Come | the first council after the main hosts cross (W-03) | The war opens, and the king chooses where he stands: he rides to the army (told, not shown on the map), stays with the council, sends Petra to ask the price, or stays and proclaims the articles of war (§6c). It decides no outcome. The text follows what Nora was given in C0-22, and whether the reserve stayed at home |
 | **C0-29** After the Spears | once the last host has gone, at the latest m23 (W-04) | The aftermath, in the text the war earned (§4.1). **Arc 3 ends here**, and **twist 1** opens behind it |
 | **C0-30** The Old Man's Last Night | m24 | Malvern dies, whatever is answered, and **Act III begins**. **Twist 2** (§6b): instead of a bequest, a confession |
 
@@ -254,13 +253,13 @@ The scenes of the Duke's party are looked for each month, in the order and withi
 | **C0-31** The Funeral | m25 | Malvern is buried in the text C0-30 earned: with his honours, with Nora told, or without them; each again where Ysolde comes home from the north. The council realigns. Behind it **Corvin first appears** and sings the lament, which shows where the crowds stand (C0-31F, C0-31G, C0-31C). A month later a Spymaster in his seat reports that Tomas spoke with Nora alone at the graveside (C0-31Q, the plant for twist 3); an empty seat says nothing |
 | **C0-32** The Conspiracy | m25 to m35, the faction at conspiracy, **and somebody has found it out** | The king was to be taken ill at the hunt at Ashvale, and to resign the crown to his brother. It comes from a seated Spymaster who holds the war chest as evidence (C0-32C), from the Queen, where she went on dining at Tomas's table (C0-32Q), or from a seated Spymaster who was sent out in the last six months (C0-32). Otherwise nothing is said, and the next beat comes without warning. The king **arrests** Tomas (arc 1 crushed), goes and **confronts** him (`conspiracy_named`), **strikes first** at his friends (`struck_first`), or **concedes** half of the crown (`tomas_regent`) |
 | **C0-32S** Two Sets of Shoes | m28 to m30, the faction at obstruction or past it, C0-24 answered, no conspiracy found out; after any other scene of the faction's | The sign before the rising. Without it nothing is told of the party between C0-31Q and a war the story forces. Hale could not get his horse shod on the Ashvale road: the smiths have four hundred horses before his. Hire the smiths, have the king's own horses shod, or ask Tomas what he means to hunt |
-| **C0-33** Cousins | m27 to m35, `aymer_resentful`, or the faction at conspiracy or beyond | **Twist 3** (§6b): Tomas has sent Aymer to Nora with an offer. The text follows how she learned of her mother's death. Then the king decides about Aymer: he goes home, he is held at court, which weakens the faction and later its host waits for him, or he is asked what he wants and stays with the king |
+| **C0-33** Cousins | m27 to m35, the faction stands and either `aymer_resentful` or it is at conspiracy; never once the revolt is open | **Twist 3** (§6b): Tomas has sent Aymer to Nora with an offer. The text follows how she learned of her mother's death. Then the king decides about Aymer: he goes home, he is held at court, which weakens the faction and later its host waits for him, or he is asked what he wants and stays with the king |
 | **C0-36** Between Brothers | m27 to m35, Tomas's opinion of the king at 20 or more, no promise to him broken, Nora not gone over | One candle again, answering C0-12: he has done the sum, and it no longer comes out in his favour. It is rare: a king has to choose for his brother nearly every time. Where the knife still lies between them he says what he knew (C0-36K). Peace (arc 1 **reconciled**), or he is sent home, thinks far worse of the king, and does not come again |
 | **C0-37** The Duke Alone | m27 to m35, the petition answered or the first blow struck, the faction in name only, Nora not gone over | He asks the king what becomes of him, since there is nobody else left to ask. The text follows how his friends went, and which of them can still sit on the bench. Sent home, kept at court without a party, or set to mend the valley's bridges: arc 1 **marginalized** |
 | **C0-34** Open Revolt | the faction at revolt | Civil war, fought on the map; below |
 | **C0-35** Deposition | the revolt lost, or the crown signed away in C0-34 | **The lost game.** It comes on the day the war is lost, before any other scene that waits, in the text for a war lost, for one in which Nora stood with Tomas (C0-35N), or for a king who signed (C0-35S). Nothing of the chapter follows it |
 | **C0-38** The Valley's Answer | m26 to m36, the first council after arc 2 has ended | Eight texts, by how the arc ended, where Cassian is and what the king did: fed (F, FH), co-opted by the guild's scales, the Church's trestle or the market cross (G, B, D), suppressed (S, SH, and W where only the last month settled it). The arc keeps its outcome whatever is answered |
-| **C0-39** A Letter from the North | m31 | **The hook for the next chapter.** {neighbor_realm}'s queen has made herself Protector of {empire_realm}, and expects her neighbours to come in the spring and kneel. The Emperor's plight is in one small line under his name. The text follows the war chest (C0-39S) and the river road (C0-39C). Greet the Protector, write to the Emperor alone, or send no answer. Petra goes home |
+| **C0-39** A Letter from the North | m31, two months before the party can be forced to rise (§5.2) | **The hook for the next chapter.** {neighbor_realm}'s queen has made herself Protector of {empire_realm}, and expects her neighbours to come in the spring and kneel. The Emperor's plight is in one small line under his name. The text follows the war chest (C0-39S) and the river road (C0-39C). Greet the Protector, write to the Emperor alone, or send no answer. Petra goes home |
 | **C0-40** The Chapter's Close | from m34, the first council after all three arcs have ended, once no beat of the chain is still to come | The Steward reads the crown's roll of the three years: five pages in one council, for Act I, Tomas, the valley, the west and the north, each in the text the reign earned (`c0_br_close*`). No answer changes a figure. The last sets `chapter_closed`, the card follows, and the reign plays on. **The west is read as it stands that day**, whatever C0-29 judged. Not before m34, because its last page tells what came of the answer to C0-39 |
 
 **The revolt's scenes.** The war's rules are in [COUNCIL_SYSTEM.md](COUNCIL_SYSTEM.md), "Open revolt".
@@ -355,7 +354,7 @@ The chapter is the tutorial, so it teaches the laws. They are woven into existin
 | **C0-29**, where the spears turned | plunder | What the licence to plunder comes to now: allowed where it was forbidden, forbidden where it was allowed |
 | **C0-34** | truce days, inviolable envoys | With both decreed, Tomas may come for terms |
 
-The articles of war act through the simulation and not through the scenes.
+The articles of war act through the simulation and not through the scenes. W-02 teaches no law of prisoners: no condition says whether a rider was taken, and a scene that reads a roll is false where none was.
 
 ## 7. What the story needs from the systems
 
