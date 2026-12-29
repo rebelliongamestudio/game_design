@@ -401,7 +401,9 @@ static func tactics(repo: DataRepository, dir: String) -> bool:
 static func __load_battle(repo: DataRepository, dir: String) -> bool:
 	if not (DataCsv.read_lines(DataCsv.table_path(dir, "army_matchups"), func(line: CsvLine) -> void:
 				var met := FightFactor.of_arm(repo, line.text("arm"))
-				met[line.text("vs_arm")] = FightFactor.of(line, "defense_permille")
+				var factor := FightFactor.of(line, "defense_permille")
+				factor.braced = line.flag("braced")
+				met[line.text("vs_arm")] = factor
 				repo.army_matchups[line.text("arm")] = met) \
 			and DataCsv.read_lines(DataCsv.table_path(dir, "battle_outcomes"), func(line: CsvLine) -> void:
 				repo.battle_outcomes.append(RoundTier.of(line))) \

@@ -148,5 +148,7 @@ class TacticOption:
 	var flanked_permille := 0
 	var strong: Array[String] = []
 	var weak: Array[String] = []
+	## What this regiment would meet by it, a warning; Msg.ok() for none.
+	var warning: Dictionary = Msg.ok()
 	## The chance that a small force's choice comes off, in words; Msg.ok() for one with no draw.
 	var chance: Dictionary = Msg.ok()

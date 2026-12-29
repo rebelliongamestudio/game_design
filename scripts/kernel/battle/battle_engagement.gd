@@ -185,7 +185,8 @@ static func powers(repo: DataRepository, state: GameState, battle: Battle, pair:
 
 
 ## What scales `code`'s losses in its fight. A foe who leaves is cut
-## down (`pursuit`); a block that horse charges takes the `shock`; one that only shooters face is
+## down (`pursuit`); a block that horse charges takes the `shock`; horse that charge a block braced
+## against them take more themselves (`braced`); one that only shooters face is
 ## `ranged`; the rest is `melee`. The battle's events may expose or cover a unit besides, and one that
 ## harries loses less (SmallForce).
 static func context(repo: DataRepository, state: GameState, battle: Battle, pair: LinePair, code: String) -> PendingRound.Context:
@@ -196,6 +197,9 @@ static func context(repo: DataRepository, state: GameState, battle: Battle, pair
 		kind = "pursuit"
 	elif code == pair.main(side) and foes.any(func(foe: String) -> bool: return BattleCharge.charging(repo, state, battle, foe, code)):
 		kind = "shock"
+	elif code == pair.main(side) and BattleCharge.charging(repo, state, battle, code, pair.faced(side)) \
+			and BattleCharge.into_spears(repo, state, code, pair.faced(side)):
+		kind = "braced"
 	elif foes.all(func(foe: String) -> bool: return BattleLines.is_shooter(repo, state, foe)):
 		kind = "ranged"
 	var scale := 1000 if kind == "melee" else int(repo.bal("battle_context_" + kind + "_permille"))

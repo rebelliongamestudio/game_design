@@ -64,6 +64,7 @@ battle_unit_full_men,1000,"battles on the map: the men the whole length of a str
 battle_foe_strength_steps,4,"battles on the map: in how many steps a full unit of the enemy's is reckoned: his strength bar and the men of his block go by the nearest step of the crown's estimate, never less than one while he stands (KnownStrength)"
 battle_context_ranged_permille,800,Ranged exchanges cause this share of tier casualties
 battle_context_shock_permille,1250,Mounted shock causes this share of tier casualties
+battle_context_braced_permille,1500,"horse that charge a foe braced against them (army_matchups.csv, `braced`) take this share of tier casualties themselves *(tune)*"
 battle_context_pursuit_permille,1500,Lawful attack pursuit causes this share of tier casualties
 battle_context_arm_threshold_permille,500,Fit equipment share needed for ranged or shock context
 battle_pursuit_blow_permille,1667,"leaving a battle: the one blow a unit takes as it goes, besides battle_context_pursuit_permille: with it, two and a half times the losses of a round. A pursuit by order, which may last for days, has no part of it *(tune)*"

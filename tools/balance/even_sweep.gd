@@ -5,7 +5,7 @@ extends SceneTree
 ##       --mix mixed,foot,horse --set battle_tactic_stance_permille=40,battle_max_rounds=15
 ##       --turned --flat --lines --rite pray --foe-men 750 --morale 50 --first-morale 90
 ##       --training 30 --learned knights_oath --arms halberdier,heavy_infantry
-##       --leaves crown,foe --after 0,2]
+##       --leaves crown,foe --after 0,2 --charge]
 ## Every unit has 600 men of one arm and 80 morale, other units and commanders each seed; each side
 ## fights by its commanders' picks. Every seed is played twice a mix, with the crown attacking and
 ## holding. The crown comes from the west, whose ground lies lower: `--turned` has it come from the
@@ -20,6 +20,8 @@ extends SceneTree
 ## day the lines stand drawn up); of several of either, each case has a tally of its own. It counts, a battle, the men each side lost from that order to the
 ## battle's end, dead, wounded and taken, and how many of a hundred that is of those who left; `told`, in a line of
 ## JSON, is what the order said it would cost the crown.
+## `--charge` has all horse take the charge as their tactic, whatever their commanders would, and counts what they and the
+## units they strike lose, dead and wounded, in the rounds of their charges, and in the whole battle.
 ## `--learned` is what the crown's realm has mastered (LearningRule.code). The dead of a tally
 ## are the crown's and the enemy's, a battle. `--set` plays with other values of the balance tables, `--lines` adds a line of JSON a battle.
 
@@ -89,7 +91,7 @@ func __count(tally: Dictionary, out: Dictionary, crown: String) -> void:
 	for key: String in ["battles", "drawn"] if won == "" else ["battles", won, "crown" if won == crown else "foe"]:
 		tally[key] = int(tally.get(key, 0)) + 1
 	tally["rites"] = int(tally.get("rites", 0)) + int(out["rite"])
-	for key: String in ["left_men", "left_lost", "stay_lost"]:
+	for key: String in ["left_men", "left_lost", "stay_lost", "charges", "riders_lost", "struck_lost"]:
 		tally[key] = int(tally.get(key, 0)) + int(out.get(key, 0))
 	for side: String in out["dead"]:
 		var whose := "crown_dead" if side == crown else "foe_dead"
@@ -101,6 +103,10 @@ func __told(tally: Dictionary) -> String:
 	var left := "" if __leaves == "" else " | after the order %d of %d left lost (%.1f in 100), the others %d" % [
 		int(tally.get("left_lost", 0)) / int(tally["battles"]), int(tally.get("left_men", 0)) / int(tally["battles"]),
 		100.0 * int(tally.get("left_lost", 0)) / maxi(1, int(tally.get("left_men", 0))), int(tally.get("stay_lost", 0)) / int(tally["battles"])]
+	if "--charge" in __args:
+		var charges := maxi(1, int(tally.get("charges", 0)))
+		left += " | charges %d: the horse lost %.1f each, the struck %.1f" % [int(tally.get("charges", 0)),
+			1.0 * int(tally.get("riders_lost", 0)) / charges, 1.0 * int(tally.get("struck_lost", 0)) / charges]
 	return "attackers %d, holders %d | crown %d, enemy %d | drawn %d of %d | rites %d | dead %d, %d" % [tally.get("att", 0), tally.get("def", 0),
 		tally.get("crown", 0), tally.get("foe", 0), tally.get("drawn", 0), tally["battles"], tally.get("rites", 0),
 		int(tally.get("crown_dead", 0)) / int(tally["battles"]), int(tally.get("foe_dead", 0)) / int(tally["battles"])] + left
@@ -125,6 +131,8 @@ func __battle(mix: String, crown: String, seed_value: int) -> Dictionary:
 			if __leaves == "crown":
 				out["told"] = BattlePursuit.forecast(__repo, state, Battle.by_id(state, main), men[leaver])
 			Battle.edit_of(state, main).side(leaver).order = Battle.Order.new("retreat", Msg.make("battle.reason.host_draws_off"))
+		if "--charge" in __args and main >= 0 and Battle.by_id(state, main) != null:
+			__order_charge(state, Battle.edit_of(state, main))
 		var day := __day(engine, state)
 		if day.status != "complete":
 			push_error("even_sweep: the day waits: %s" % day.error)
@@ -136,6 +144,8 @@ func __battle(mix: String, crown: String, seed_value: int) -> Dictionary:
 				continue
 			if event["kind"] == BattleKingsRite.STEP:
 				out["rite"] = true
+			if event["kind"] == "round" and "--charge" in __args:
+				__count_charges(state, event, out)
 			if event["kind"] == "round":
 				(out["falls"] as Array).append((event["pairs"] as Array).map(func(p: Dictionary) -> Array:
 					return [p["kind"], p["tier"], p["att_power"], p["def_power"]]))
@@ -156,6 +166,28 @@ func __battle(mix: String, crown: String, seed_value: int) -> Dictionary:
 				for code: String in battle.side(side).units:
 					out["units"].append(__row(state, battle, side, code))
 	return out
+
+
+func __order_charge(state: GameState, battle: Battle) -> void:
+	for side: String in Battle.SIDES:
+		for code: String in battle.side(side).units:
+			if BattleTacticUse.arm_of(__repo, state, code) == BattleTactics.HORSE:
+				battle.conduct.tactics[code] = "charge"
+
+
+## Adds to `out` what the horse that charged in the round `event` lost in it, and those they struck.
+func __count_charges(state: GameState, event: Dictionary, out: Dictionary) -> void:
+	for pair: Dictionary in event["pairs"]:
+		for side: String in Battle.SIDES:
+			var code := String(pair[side])
+			var foe := String(pair["def" if side == "att" else "att"])
+			var r := Units.record(state, code)
+			if r == null or r.tie.charge == null or r.tie.charge.ready_day != BattleTactics.ready_after(__repo, "charge", state.absolute_day()):
+				continue
+			for row: Array in [["riders", code], ["struck", foe]]:
+				var lost: Dictionary = event["results"].get(row[1], {})
+				out[row[0] + "_lost"] = int(out.get(row[0] + "_lost", 0)) + int(lost.get("dead", 0)) + int(lost.get("wounded", 0))
+			out["charges"] = int(out.get("charges", 0)) + 1
 
 
 ## Whether the morning has come on which the side that `--leaves` is ordered off.

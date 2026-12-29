@@ -784,6 +784,9 @@ msgstr "追击"
 msgid "battle.phase.ranged"
 msgstr "远射"
 
+msgid "battle.phase.braced"
+msgstr "骑兵冲撞长矛阵"
+
 msgid "battle.phase.shock"
 msgstr "骑兵冲击"
 
@@ -1228,6 +1231,9 @@ msgstr "他们的步兵会缩在盾后等我们上去"
 
 msgid "battle.tactic.foe.volley"
 msgstr "他们的弓箭手会齐射"
+
+msgid "battle.tactic.into_spears"
+msgstr "正面的敌军会架起长矛：冲锋当天，我方骑兵的伤亡多出 {percent}%。"
 
 msgid "battle.tactic.name.advance"
 msgstr "向前推进"

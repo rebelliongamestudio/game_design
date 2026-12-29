@@ -108,6 +108,16 @@ func test_the_king_is_never_told_the_foes_tactic() -> void:
 	assert_false(f.def[0] in told, told)
 
 
+## Before he orders a charge the king reads what it costs his horse to ride into spears.
+func test_the_charge_warns_of_the_spears_before_it() -> void:
+	for row: Array in [["spearman", true], ["halberdier", true], ["infantry", false]]:
+		var f := _field(["cavalry"], [row[0]])
+		var units := (BattlePresentation.decision(f.repo, f.state, _offer(f).decision) as DecisionView.Tactics).units
+		for option in units[0].options:
+			var warned: bool = row[1] and option.tactic == "charge"
+			assert_eq(Msg.key_of(option.warning), "battle.tactic.into_spears" if warned else "", "%s %s" % [row[0], option.tactic])
+
+
 func test_the_choice_survives_a_save() -> void:
 	var f := _field(["infantry", "cavalry"], ["cavalry"])
 	_offer(f)
