@@ -62,12 +62,12 @@ func test_600_and_700_unique_participants_and_wounded_captives() -> void:
 
 func test_surrender_captures_all_100_with_their_camp() -> void:
 	var f := _fixture()
-	var common: MilitaryCohort = f.state.military_cohorts[String(f.code) + ":common"]
+	var common := StateRecord.edit(f.state.military_cohorts, String(f.code) + ":common") as MilitaryCohort
 	common.initial = 90
 	common.fit = 70
 	common.wounded = 20
-	f.state.military_cohorts[String(f.code) + ":noble"].initial = 10
-	f.state.military_cohorts[String(f.code) + ":noble"].fit = 10
+	(StateRecord.edit(f.state.military_cohorts, String(f.code) + ":noble") as MilitaryCohort).initial = 10
+	(StateRecord.edit(f.state.military_cohorts, String(f.code) + ":noble") as MilitaryCohort).fit = 10
 	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"surrender": {"policy": "accept"}}})
 	Regiment.edit_of(f.state, f.code).camp_state = Regiment.from_dict({"camp_state": {"phase": "camped", "site_x_m": 0, "site_y_m": 0}}).camp_state
 	var outcome := BattleOrders.surrender(f.repo, f.state, f.battle, "att", "100-survivors")
@@ -104,7 +104,7 @@ func test_shared_meal_phase_charges_current_holder_once() -> void:
 func test_entry_baseline_excludes_previous_dead_and_captured() -> void:
 	var report: GDScript = load("res://scripts/kernel/battle/battle_report.gd")
 	var f := _fixture()
-	var cohort: MilitaryCohort = f.state.military_cohorts[String(f.code) + ":common"]
+	var cohort := StateRecord.edit(f.state.military_cohorts, String(f.code) + ":common") as MilitaryCohort
 	cohort.initial = 120
 	cohort.fit = 100
 	cohort.dead = 10
@@ -176,7 +176,7 @@ func test_outside_recovery_then_battle_deaths_never_create_negative_survivors() 
 	var f := _fixture()
 	var id := String(f.code) + ":common"
 	var report: GDScript = load("res://scripts/kernel/battle/battle_report.gd")
-	var cohort: MilitaryCohort = f.state.military_cohorts[id]
+	var cohort := StateRecord.edit(f.state.military_cohorts, id) as MilitaryCohort
 	cohort.fit = 520
 	cohort.wounded = 20
 	report.enroll(f.state, f.battle, f.code, "att")

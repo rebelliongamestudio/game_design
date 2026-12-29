@@ -153,7 +153,7 @@ static func order(f: Dictionary, id: String, code: String, task: String, target 
 ## A cohort of `code` with fit men, spoilt so that the round's losses cannot be written: `{id, origin}`.
 static func spoil(state: GameState, code: String) -> Dictionary:
 	for id: String in state.military_rosters[code].cohort_ids:
-		var cohort: MilitaryCohort = state.military_cohorts[id]
+		var cohort := StateRecord.edit(state.military_cohorts, id) as MilitaryCohort
 		if cohort.fit > 0:
 			var origin := cohort.source_population_field
 			cohort.source_population_field = "invalid"

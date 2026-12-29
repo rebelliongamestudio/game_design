@@ -427,7 +427,7 @@ func test_a_unit_on_its_way_out_is_drawn_on_its_road() -> void:
 ## A commander for every unit: the fixture's rosters name none, and a round clears a name nobody bears.
 static func __lead(f: Dictionary) -> void:
 	for code: String in f.att + f.def:
-		(f.state as GameState).military_rosters[code].commander_id = "commander:" + code
+		UnitRoster.edit_of((f.state as GameState), code).commander_id = "commander:" + code
 
 
 func test_six_foot_a_side_from_the_stand_off_to_a_rout() -> void:
