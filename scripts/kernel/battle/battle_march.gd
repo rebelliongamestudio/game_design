@@ -36,7 +36,8 @@ static func __keep(state: GameState, entry: Regiment) -> void:
 		march.unset("halt_aim_m")   # one it gave up in an earlier battle
 
 
-## `code` falls back: its march is over. Where it was bound, [x_m, y_m], or [] for one that was on none;
+## `code` falls back: its march is over. Where it was bound, [x_m, y_m], or [] for one that was on none and for one sent
+## to burn a camp, whose own letter tells it (CampBurning);
 ## the way back it is then given wipes it from the record (`gave_up`).
 static func give_up(state: GameState, code: String) -> Array:
 	if not state.regiments.has(code):
@@ -48,6 +49,9 @@ static func give_up(state: GameState, code: String) -> Array:
 		bound = [march.departure.dest_x_m, march.departure.dest_y_m]
 		if not CampSystem.is_packing(entry):
 			march.departure = null
+	if entry.burn_camp != "":
+		march.unset("halt_aim_m")
+		return []
 	gave_up(state, code, bound)
 	return bound
 
@@ -67,13 +71,17 @@ static func forget(state: GameState, code: String) -> void:
 		entry.march.departure = null
 
 
-## The morning after: `code` marches on, by the waypoints it has left, to the front it was to take.
+## The morning after: `code` marches on, by the waypoints it has left, to the front it was to take or the camp it was
+## to burn.
 static func take_up(repo: DataRepository, state: GameState, code: String) -> void:
 	var entry := Regiment.edit_of(state, code)
 	var march := entry.march.departure
 	var hold := entry.hold_after
+	var burn := entry.burn_camp
 	ArmyRoute.set_march_m(repo, state, code, march.dest(), StateRecord.from_pairs(march.waypoints_m))
-	Regiment.edit_of(state, code).hold_after = hold
+	entry = Regiment.edit_of(state, code)
+	entry.hold_after = hold
+	entry.burn_camp = burn
 
 
 ## Where `code` marches on to when its battle is over, whole metres; CampSlots.NONE for one that does not.

@@ -1402,6 +1402,55 @@ msgstr "{Building}"
 msgid "card.building_idle"
 msgstr "{Building}（{why}）"
 
+msgid "card.burn_camp.at_once"
+msgstr "立即"
+
+msgid "card.burn_camp.days"
+msgid_plural "card.burn_camp.days"
+msgstr[0] "{n} 天"
+
+msgid "card.burn_camp.depot"
+msgid_plural "card.burn_camp.depot"
+msgstr[0] "{n} 天内不再有粮运来"
+
+msgid "card.burn_camp.food_left"
+msgid_plural "card.burn_camp.food_left"
+msgstr[0] "够来回，还剩 {n} 天"
+
+msgid "card.burn_camp.food_short"
+msgid_plural "card.burn_camp.food_short"
+msgstr[0] "回来前 {n} 天就吃完"
+
+msgid "card.burn_camp.guard"
+msgstr "附近约 {men} 人，{ago}"
+
+msgid "card.burn_camp.guard_unclear"
+msgstr "还没有人数过"
+
+msgid "card.burn_camp.host_afield"
+msgstr "只靠手里的存粮和抢来的粮"
+
+msgid "card.burn_camp.host_unclear"
+msgstr "可能还在营地里，那就得先打败它"
+
+msgid "card.burn_camp.title"
+msgstr "烧营"
+
+msgid "card.burn_camp.town"
+msgstr "{town}，相距 {km} 公里"
+
+msgid "card.camp.burn"
+msgstr "烧营……"
+
+msgid "card.camp.burn_hint"
+msgstr "选派谁去，先看清这一趟的代价"
+
+msgid "card.camp.burnt"
+msgstr "已经烧光"
+
+msgid "card.camp.burnt_on"
+msgstr "{date}被我军烧毁"
+
 msgid "card.camp.help"
 msgstr "进入我国的大军靠这座营地吃粮。派一个团站到它的粮道上，粮车就过不去。"
 
@@ -1410,6 +1459,9 @@ msgstr "边境外"
 
 msgid "card.camp.refill"
 msgstr "每月由{raider_realm}运来"
+
+msgid "card.camp.refill_after"
+msgstr "{date}之前没有"
 
 msgid "card.camp.title"
 msgstr "{raider_realm}的营地"
@@ -1527,6 +1579,27 @@ msgstr "围城者"
 
 msgid "card.field.buildings"
 msgstr "建筑"
+
+msgid "card.field.burn_depot"
+msgstr "粮仓"
+
+msgid "card.field.burn_food"
+msgstr "随军带的粮"
+
+msgid "card.field.burn_guard"
+msgstr "守军"
+
+msgid "card.field.burn_host"
+msgstr "前方大军"
+
+msgid "card.field.burn_march"
+msgstr "行军"
+
+msgid "card.field.burn_ride"
+msgstr "信使"
+
+msgid "card.field.burn_town"
+msgstr "最近的敌城"
 
 msgid "card.field.buys_at"
 msgstr "收购价"
@@ -1786,17 +1859,32 @@ msgstr "无"
 msgid "card.foe_food.ample"
 msgstr "充足"
 
+msgid "card.foe_food.camp_burnt"
+msgstr "营地已烧毁，没有粮车"
+
+msgid "card.foe_food.camp_burnt_town"
+msgstr "营地已烧毁，只剩{town}还供它粮"
+
+msgid "card.foe_food.judge_ample_burnt"
+msgstr "后方没有粮来。随军带的和抢来的粮吃完，它就会吃紧。"
+
 msgid "card.foe_food.judge_ample_cut"
 msgstr "它在吃随军带的粮。守住这条路，一个月之内它就会吃紧。"
 
 msgid "card.foe_food.judge_ample_open"
 msgstr "粮车照常往来。只要这条路通着，它不会因为缺粮离开。"
 
+msgid "card.foe_food.judge_starving_burnt"
+msgstr "营火少了，士兵也在逃。后方没有粮来，它只能回家。"
+
 msgid "card.foe_food.judge_starving_cut"
 msgstr "营火少了，士兵也在逃。守住这条路，它只能回家。"
 
 msgid "card.foe_food.judge_starving_open"
 msgstr "它的人在挨饿，但粮食正在运来。路一直通着，它就会缓过来。"
+
+msgid "card.foe_food.judge_tight_burnt"
+msgstr "它在就地征粮，后方也没有粮来。再过一阵，它就没有力气攻城了。"
 
 msgid "card.foe_food.judge_tight_cut"
 msgstr "它在就地征粮。再守一阵，它就没有力气攻城了。"
@@ -5517,6 +5605,9 @@ msgstr "进攻{foe}的命令"
 msgid "courier.order.battle_report"
 msgstr "战报"
 
+msgid "courier.order.burn"
+msgstr "烧毁{raider_realm}营地的命令"
+
 msgid "courier.order.camp"
 msgstr "扎营命令"
 
@@ -6948,6 +7039,12 @@ msgstr "你关押的人"
 
 msgid "data.card_section.at_court.label"
 msgstr "在宫廷的人"
+
+msgid "data.card_section.burn_gain.label"
+msgstr "成了以后"
+
+msgid "data.card_section.burn_trip.label"
+msgstr "这一趟"
 
 msgid "data.card_section.camp.label"
 msgstr "粮仓"
@@ -21806,6 +21903,9 @@ msgstr "供给他们的{town}存粮将尽。"
 msgid "letter.order.attack"
 msgstr "进攻{foe}"
 
+msgid "letter.order.burn"
+msgstr "烧毁{raider_realm}的营地"
+
 msgid "letter.order.call_back"
 msgstr "召{regiment}回{town}"
 
@@ -22244,6 +22344,12 @@ msgstr "查账 — {Flow}"
 
 msgid "letter.title.bond"
 msgstr "Louthton 之约"
+
+msgid "letter.title.camp_burnt"
+msgstr "敌军营地已烧毁 — {regiment}"
+
+msgid "letter.title.camp_not_burnt"
+msgstr "敌军营地 — {regiment}"
 
 msgid "letter.title.capital_besieged"
 msgstr "{town}被围"
@@ -22908,6 +23014,15 @@ msgstr "{Foe}已退回自己的营地，{regiment}在{place}附近停止追击�
 msgid "news.army.attack_lost"
 msgstr "{regiment}失去了{foe}的踪迹，停在{place}附近。"
 
+msgid "news.army.camp_broken_off"
+msgstr "{regiment}已无力前往{raider_realm}的营地，现在{place}附近。"
+
+msgid "news.army.camp_burnt"
+msgstr "{regiment}烧毁了{raider_realm}营地的粮仓，烧掉 {food} 份军粮。{idle_days}内不会再有粮运到那里。"
+
+msgid "news.army.camp_empty"
+msgstr "{regiment}到了{raider_realm}的营地，发现那里已经烧毁。"
+
 msgid "news.army.halt_short"
 msgstr "{regiment}在{place}附近遇{blocker}而止步。"
 
@@ -23347,6 +23462,15 @@ msgstr "只有这个团立刻操练，训练增加 {training}，最高到 {most}
 msgid "order.army.train.label"
 msgstr "在兵营中训练"
 
+msgid "order.burn.give"
+msgstr "下令烧营"
+
+msgid "order.burn.nobody"
+msgstr "没有能派去的团"
+
+msgid "order.burn.who"
+msgstr "派谁去"
+
 msgid "order.company.dismiss"
 msgstr "遣走他们 — {gold} 金，结清到今天的军饷"
 
@@ -23488,17 +23612,29 @@ msgstr "{manor}已在建造{building}"
 msgid "order.refused.camp_at_town"
 msgstr "{regiment}驻在城镇，不需要扎营"
 
+msgid "order.refused.camp_burnt"
+msgstr "那座营地已经烧毁，还没有新的粮运到"
+
+msgid "order.refused.camp_by_fleet"
+msgstr "{regiment}是舰队，不能前往营地"
+
 msgid "order.refused.camp_coming_down"
 msgstr "{regiment}已经在拆除兵营"
 
 msgid "order.refused.camp_in_battle"
 msgstr "{regiment}正在交战"
 
+msgid "order.refused.camp_sent"
+msgstr "{regiment}已经奉命去烧那座营地"
+
 msgid "order.refused.camp_stands"
 msgstr "{regiment}已经有兵营了"
 
 msgid "order.refused.camp_too_steep"
 msgstr "这里太陡，{regiment}无法扎营"
+
+msgid "order.refused.camp_unknown"
+msgstr "我们不知道那里有敌军营地"
 
 msgid "order.refused.commander_cannot_enlist"
 msgstr "此人不能作为军事人员入伍。"
@@ -24544,6 +24680,12 @@ msgstr "划去草案"
 msgid "order.route.waypoints_full.hint"
 msgstr "一次行军最多 {max} 个途经点"
 
+msgid "order.sheet.cancel"
+msgstr "取消"
+
+msgid "order.sheet.force"
+msgstr "{men} 人，相距 {km} 公里"
+
 msgid "order.supply.add.hint"
 msgstr "然后点击亮起的城镇，由它供给此军团"
 
@@ -24808,6 +24950,9 @@ msgstr "携区域任务的召回令"
 
 msgid "outcome.carry.area_task"
 msgstr "携区域任务：{kind_lower}"
+
+msgid "outcome.carry.burn"
+msgstr "携烧营命令"
 
 msgid "outcome.carry.camp"
 msgstr "携扎营命令"

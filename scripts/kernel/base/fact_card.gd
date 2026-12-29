@@ -56,6 +56,7 @@ class Fact extends RefCounted:
 	var label: Variant = ""       ## its name where the code's own does not serve
 	var text: Variant = ""
 	var leads_to: MapTarget = null   ## the page its value opens, null for none
+	var warns := false            ## written in the card's warning ink
 
 	func _init(p_code: String, p_text: Variant) -> void:
 		code = p_code
@@ -66,7 +67,6 @@ class Fact extends RefCounted:
 ## short value, and the whole of it in the tooltip.
 class Stat extends Fact:
 	var tooltip: Variant = ""
-	var warns := false            ## written in the card's warning ink
 	var bare := ""                ## a month's figure alone, for under a heading that says it is a month's
 
 	func _init(p_code: String, p_text: Variant, p_tooltip: Variant, p_named := "") -> void:

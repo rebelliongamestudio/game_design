@@ -699,14 +699,17 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			if state.war_drafts.erase(code):
 				effects.append(Effect.Note.new("war_draft", Msg.make("outcome.army.draft_set_aside", {"regiment": code})))
 			var foe := String(req.params.get("foe", ""))
-			var dest := ArmyRoute.march_end(data, reg, Vector2(float(req.params["x"]), float(req.params["y"]))) if foe == "" \
+			var burn := String(req.params.get("burn", ""))
+			var dest := EnemyFood.camp_px(data, state, burn) if burn != "" \
+				else ArmyRoute.march_end(data, reg, Vector2(float(req.params["x"]), float(req.params["y"]))) if foe == "" \
 				else MapCoords.metres_to_pack(data, Units.at_m(data, state, foe))
 			var wps := waypoints_of(req).map(func(w: Vector2) -> Vector2: return ArmyRoute.march_end(data, reg, w))
 			sig_params = {"abroad": int(MarchAbroad.leads(data, state, [dest] + wps))}
 			if CourierSystem.carries_orders(reg):
 				var m := MapCoords.pack_to_metres(data, dest)
 				var through := wps.map(func(w: Vector2) -> Vector2i: return MapCoords.pack_to_metres(data, w))
-				_send_courier(state, effects, code, CourierOrder.March.new(m, foe, through), Msg.make("outcome.carry.march"))
+				_send_courier(state, effects, code, CourierOrder.March.new(m, foe, through, burn),
+					Msg.make("outcome.carry.march" if burn == "" else "outcome.carry.burn"))
 			else:
 				ArmyRoute.set_march(data, state, code, dest, wps)
 				var days := MarchForecast.days_out(data, state, code)
