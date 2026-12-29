@@ -52,7 +52,7 @@ The decisions about what to show stay pure functions where a test can call them 
 
 - **The enemy's supply roads and camps are what the kernel says the crown knows** (`EnemyFood.roads`, `known_camps`). `Map3DEnemyRoads` asks for them once a day, in a share of a frame, lays the lines and tells `Map3DHudEnemyCamps` where its plates and the news's age go. Neither reads a host's state.
 - **A unit's strength in a battle is `KnownStrength.of`** (the kernel's reading of what the crown knows). The block's figures (`Map3DBattleGroups`) and the bar over it (`Map3DHudStrength`) both draw from it, and nothing else on the map reads a fighting unit's men.
-- **The battles the crown knows are the `fields` of `BattlePresentation.map_snapshot`** (a `BattleMapView`, made for each call, so it is handed on and not copied). The screen hands the snapshot to `apply_battle_snapshot`; `Map3DHudBattles` draws a mark for each far out, and `look_at_battle(id)` frames one. The slips over the map (`BattleStrip`, a screen's) read the same sites, so mark and slip always name the same battles. Its `sieges` go the same way to the HUD piece `Sieges` (`Map3DHudSieges`).
+- **The battles the crown knows are the `fields` of `BattleAnswers.map_view`** (a `BattleMapView`, made for each call, so it is handed on and not copied). The screen hands the snapshot to `apply_battle_snapshot`; `Map3DHudBattles` draws a mark for each far out, and `look_at_battle(id)` frames one. The slips over the map (`BattleStrip`, a screen's) read the same sites, so mark and slip always name the same battles. Its `sieges` go the same way to the HUD piece `Sieges` (`Map3DHudSieges`).
 
 The HUD's pieces read their owners through `Map3DHudSources`, handed to `Map3DHud.bind`.
 

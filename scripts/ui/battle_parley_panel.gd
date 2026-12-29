@@ -94,7 +94,7 @@ func fit_to(map_rect: Rect2) -> void:
 	window.size = Vector2(minf(map.size.x - 2.0 * margin, WIDTH), floorf(map.size.y / 3.0) - margin)
 	window.position = map.position + Vector2((map.size.x - window.size.x) / 2.0, map.size.y - window.size.y - margin)
 
-## The waiting choice (BattlePresentation.decision for kind "parley").
+## The waiting choice (BattleAnswers.decision for kind "parley").
 func show_parley(view: DecisionView.Called) -> void:
 	var d := session.kernel.data
 	var s := session.kernel.state
@@ -234,7 +234,7 @@ func __show_men(view: DecisionView.Rite, men: Array) -> void:
 ## The rite that was done (`rite` of resolve_battle_decision's reply), with everything it moved.
 func show_rite(rite: Dictionary) -> void:
 	__rite = rite
-	var view := BattleRiteView.result(session.kernel.data, session.kernel.state, rite)
+	var view := session.kernel.battles.rite_result(rite)
 	var lines := PackedStringArray([__words(view.said)])
 	lines.append_array(__effect_lines(view.effects))
 	%Call.text = "\n".join(lines)
@@ -261,7 +261,7 @@ func __joined(messages: Array) -> String:
 ## How the envoys' talk ended (`talk` of resolve_battle_decision's reply).
 func show_talk(talk: Dictionary) -> void:
 	_talk = talk
-	var view := BattleEnvoysView.result(session.kernel.data, session.kernel.state, talk)
+	var view := session.kernel.battles.talk_result(talk)
 	var lines := __each(view.said)
 	for e in view.effects:
 		lines.append(_effect_line(e))

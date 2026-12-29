@@ -182,7 +182,7 @@ func open_for(code: String, at: Vector2) -> void:
 		set_item_disabled(i, not Msg.is_ok(why))
 		set_item_tooltip(i, Words.text(session.kernel.data, session.kernel.state, out.get("hint", row.explained()) if Msg.is_ok(why) else why))
 	_add_supply_rows(code)
-	if Battle.of(session.kernel.state, code) != null and not drafting:
+	if session.kernel.battles.battle_of(code) >= 0 and not drafting:
 		add_item(Words.say(session.kernel.data, session.kernel.state, "ui.map.army.battlefield_orders"), BATTLE)
 	if not drafting:
 		__add_order_rows(ArmyFoeOrders.in_battle(session, _codes) + ArmyCampOrders.rows(session, _codes))

@@ -82,8 +82,7 @@ func __holds(one: MusicCue) -> bool:
 		MusicCue.ON_TALK:
 			return __beat() != null and not __beat() is OpeningNarration.Page
 		MusicCue.ON_BATTLE:
-			var data := __host.session.kernel.data
-			return BattlePresentation.is_fighting(data, game, data.resolve_realm("player_realm"))
+			return __host.session.kernel.battles.crown_is_fighting()
 		MusicCue.ON_HAZARD:
 			return one.of_which.any(func(id: String) -> bool: return __host.session.kernel.realm.is_hazard_active(id))
 		MusicCue.ON_SEASON:

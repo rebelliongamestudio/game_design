@@ -17,6 +17,8 @@ var rides: CourierAnswers
 var sight: SightAnswers
 ## And about the supply lines.
 var supply: SupplyAnswers
+## And about the battles.
+var battles: BattleAnswers
 ## DEV MODE (the pause menu's switch): every realm's
 ## regiments on the map, not only the player's.
 var dev := false
@@ -49,6 +51,7 @@ func _init(p_repo: DataRepository) -> void:
 	rides = CourierAnswers.new(repo, state)
 	sight = SightAnswers.new(repo, state, revision)
 	supply = SupplyAnswers.new(repo, state, revision)
+	battles = BattleAnswers.new(repo, state, revision)
 
 
 ## The kernel's revision, -1 when none is fed.

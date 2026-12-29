@@ -12,7 +12,7 @@ class Sample:
 	## about in them.
 	var lay_deg := 0
 	var closed := true  ## the lines have met (a storm forms none), so its front stands at a weapon's length
-	var tactic := ""  ## the one it is drawn in (tactic_of)
+	var tactic := ""  ## the one it is drawn in
 
 	func men() -> int:
 		return groups.reduce(func(sum: int, group: Map3DPiece.Group) -> int: return sum + group.count, 0)
@@ -26,56 +26,36 @@ class Sample:
 
 
 ## `code`'s figures today; null for a unit in no battle the crown sees, and for one that left its
-## battle's lines (`_left`): those are drawn as any other piece.
+## battle's lines: those are drawn as any other piece, on its road or in the town it has reached. It is
+## drawn in the tactic the player is weighing for it (`Map3DGameView.weighed`), else in its own.
 static func sample(ctx: Map3DContext, game: Map3DGameView, code: String) -> Sample:
 	var state := game.state()
 	if state == null or code.begins_with(Sighting.GHOST_CODE):
 		return null
-	var battle := Battle.of(state, code)
-	if battle == null or _left(ctx, game, battle, code) or not game.regiments().any(
+	var stand := game.battles.stand_of(code)
+	if stand == null or stand.gone or not game.regiments().any(
 			func(reg: Unit) -> bool: return reg.regiment_code == code):
 		return null
 	var out := Sample.new()
-	out.battle = battle.id
-	out.facing_deg = BattleDeployment.facing(ctx.repo, state, battle, code)
-	out.lay_deg = out.facing_deg
-	if battle.ground.deployment_axis_deg >= 0:
-		var axis := BattleDeployment.axis_of(battle)
-		out.lay_deg = MapCoords.facing_deg(-axis if code in battle.att.units else axis)
-	out.tactic = tactic_of(game, battle, code)
-	out.groups = _block(game, battle, code, out.tactic)
-	out.closed = battle.ground.joined_day >= 0 or not BattleDeployment.standoff_on(ctx.repo, battle)
+	out.battle = stand.battle
+	out.facing_deg = stand.facing_deg
+	out.lay_deg = stand.lay_deg
+	out.tactic = String(game.weighed.get(code, stand.tactic))
+	out.groups = _block(game, stand.men, code, out.tactic)
+	out.closed = stand.closed
 	return out
 
 
-## The tactic `code` is drawn in: one the player is weighing for it (`Map3DGameView.weighed`), else its
-## own. A foe's shows only once the lines have closed: until then he stands in the plain block.
-static func tactic_of(game: Map3DGameView, battle: Battle, code: String) -> String:
-	if game.fogged(code) and not battle.ground.joined_day >= 0:
-		return ""
-	return String(game.weighed.get(code, BattleTacticUse.of(battle, code)))
-
-
-## Whether `code` is on its way out of `battle`, which lists it still: it has given up its cell and
-## nobody strikes it today. It is drawn as any unit on its road, or in the town it has reached.
-static func _left(ctx: Map3DContext, game: Map3DGameView, battle: Battle, code: String) -> bool:
-	return BattleLines.cell_of(battle, code).is_empty() and BattleEngagement.leaving(game.state(), battle, code) \
-		and not fights(ctx, game, battle).any(func(fight: LinePair) -> bool:
-			return Battle.SIDES.any(func(side: String) -> bool: return code in fight.fighters(side)))
-
-
-## The fights of `battle` today (BattleEngagement.pairs), worked out once a revision.
-static func fights(ctx: Map3DContext, game: Map3DGameView, battle: Battle) -> Array[LinePair]:
-	return game.per_revision(StringName("battle_fights|%d" % battle.id),  # a hand-built battle may carry none
-		func() -> Array[LinePair]: return BattleEngagement.pairs(ctx.repo, game.state(), battle))
+## The fights of `battle` today.
+static func fights(_ctx: Map3DContext, game: Map3DGameView, battle: Battle) -> Array[LinePair]:
+	return game.battles.fights(battle.id)
 
 
 ## The figures of `code`: as many as its men call for (Map3DBlock.figures), who are shared out among
-## them; the block thins from the back as they are lost. The men are those the crown knows of
-## (KnownStrength), so the block tells no more than the unit's bar.
-static func _block(game: Map3DGameView, battle: Battle, code: String, tactic: String) -> Array[Map3DPiece.Group]:
+## them; the block thins from the back as they are lost. `men` are those the crown knows of,
+## so the block tells no more than the unit's bar.
+static func _block(game: Map3DGameView, men: int, code: String, tactic: String) -> Array[Map3DPiece.Group]:
 	var repo := game.repo
-	var men := KnownStrength.of(repo, game.state(), battle, code).men
 	var figures := Map3DBlock.figures(repo, men)
 	var at := game.units.at_m(code)
 	var groups: Array[Map3DPiece.Group] = []

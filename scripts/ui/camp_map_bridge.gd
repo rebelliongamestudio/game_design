@@ -17,8 +17,10 @@ func is_stale(state: GameState, dev: bool, kernel_revision: int) -> bool:
 	return kernel_revision < 0 or _revised != [state, kernel_revision, dev]
 
 
-## The camps' snapshot of `state`, of which `units` and `sight` answer; with the kernel's revision, checked only when it moved (KERNEL_INTERFACE §6.3).
-func make(state: GameState, units: UnitAnswers, sight: SightAnswers, dev: bool = false, kernel_revision := -1) -> Map3DSnapshot:
+## The camps' snapshot of `state`, of which `units`, `sight` and `battles` answer; with the kernel's revision,
+## checked only when it moved (KERNEL_INTERFACE §6.3).
+func make(state: GameState, units: UnitAnswers, sight: SightAnswers, battles: BattleAnswers, dev: bool = false,
+		kernel_revision := -1) -> Map3DSnapshot:
 	if not is_stale(state, dev, kernel_revision):
 		return _snapshot
 	_revised = [state, kernel_revision, dev]
@@ -41,7 +43,7 @@ func make(state: GameState, units: UnitAnswers, sight: SightAnswers, dev: bool =
 	for code in codes:
 		var held := Regiment.of(state, code)
 		if held != null and held.camp_state != null:
-			_snapshot.camps[code] = Map3DSnapshot.Camp.new(held.camp_state.clone() as Regiment.Camp, Battle.of(state, code) != null)
+			_snapshot.camps[code] = Map3DSnapshot.Camp.new(held.camp_state.clone() as Regiment.Camp, battles.battle_of(code) >= 0)
 	if dev:
 		_snapshot.abandoned_camps.assign(state.abandoned_camps.map(func(camp: AbandonedCamp) -> Vector2i: return camp.at()))
 	else:

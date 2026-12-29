@@ -294,7 +294,7 @@ func test_the_contact_names_the_realms_and_who_attacks() -> void:
 			turned.att.units.assign(battle.def.units)
 			turned.def.units.assign(battle.att.units)
 		session.fixture(func(st: GameState) -> void: st.battles.assign([turned]))
-		notice.open(session.kernel.data, session.kernel.state, contact)
+		notice.open(contact)
 		assert_string_contains((notice.find_child("OwnHeading", true, false) as Label).text, MarketSystem.label_of(d, d.resolve_realm("player_realm")))
 		assert_string_contains((notice.find_child("EnemyHeading", true, false) as Label).text, foe)
 		assert_eq((notice.find_child("Notice", true, false) as Label).text, Words.say(d, session.kernel.state,
@@ -365,7 +365,7 @@ func test_an_open_battle_window_follows_a_change_of_language() -> void:
 	var contact: DecisionView.Encounter = Rows.fill(DecisionView.Encounter.new(),
 		{"token": "1:encounter:1", "kind": "encounter", "battle_id": battle.id})
 	await _follows(battles.encounter, func() -> void:
-		battles.encounter.open(session.kernel.data, session.kernel.state, contact))
+		battles.encounter.open(contact))
 	battles.encounter.hide()
 	await _follows(battles.orders, func() -> void: battles.orders.show_battle(battle))
 	battles.orders.hide()

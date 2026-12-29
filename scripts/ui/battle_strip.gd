@@ -16,7 +16,7 @@ signal notice_requested
 ## This view's session: the nearest provider above it, found once as the view
 ## enters the tree (Session.of). A node used before it enters is handed it.
 var session: Session
-## The battles shown (BattlePresentation.map_snapshot, `fields`).
+## The battles shown (BattleAnswers.map_view, `fields`).
 var __fields: Array[BattleMapView.Site] = []
 
 
