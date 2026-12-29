@@ -18,21 +18,21 @@ static func _is_fleet(repo: DataRepository, state: GameState, code: String) -> b
 ## Which of the four lines hold ("morale", "training", "hunger", "unpaid"): morale and training under their marks, the
 ## days in hand at or under the supply mark (unless it was brought its whole ration
 ## today, `fed`), and pay owed for
-## army_unpaid_desert_months or more. None for a unit that eats nothing.
-static func reasons(repo: DataRepository, state: GameState, code: String, fed := false) -> Array[String]:
+## army_unpaid_desert_months or more. None for a unit that eats nothing. `use`: what it uses a month, where
+## that is known; below 0 it is worked out here.
+static func reasons(repo: DataRepository, state: GameState, code: String, fed := false, use := -1) -> Array[String]:
 	var out: Array[String] = []
 	var entry := Units.record(state, code)
 	var reg := Units.row(repo, code, state)
 	if entry == null or reg == null:
 		return out
-	var use := ArmyStores.supply_use(repo, reg, state)
 	if ArmySystem.fit_count(repo, state, code) <= 0:
 		return out
 	if entry.morale < int(repo.bal("desert_morale")):
 		out.append("morale")
 	if entry.training < int(repo.bal("desert_training")):
 		out.append("training")
-	if not fed and ArmyStores.days_in_hand(entry.supplies, use) <= int(repo.bal("desert_supply_days")):
+	if not fed and ArmyStores.days_in_hand(entry.supplies, use if use >= 0 else ArmyStores.supply_use(repo, reg, state)) <= int(repo.bal("desert_supply_days")):
 		out.append("hunger")
 	if entry.house_service.owed_months >= int(repo.bal("army_unpaid_desert_months")):
 		out.append("unpaid")
@@ -60,14 +60,14 @@ static func total(state: GameState, code: String) -> int:
 
 ## A day's release and fractional carry commit together; even a zero-loss
 ## day consumes its cursor. Repeating it cannot build up another fraction.
-static func daily_loss(repo: DataRepository, state: GameState, code: String, fed := false) -> int:
+static func daily_loss(repo: DataRepository, state: GameState, code: String, fed := false, use := -1) -> int:
 	var entry := Units.record(state, code)
 	if _is_fleet(repo, state, code) or entry == null or not state.military_rosters.has(code):
 		return 0
 	var today := state.absolute_day()
 	if entry.desertion.desert_day == today:
 		return 0
-	var n := reasons(repo, state, code, fed).size()
+	var n := reasons(repo, state, code, fed, use).size()
 	var fit := ArmySystem.fit_count(repo, state, code)
 	if n == 0 or fit <= 0:
 		Regiment.edit_of(state, code).desertion.desert_day = today
