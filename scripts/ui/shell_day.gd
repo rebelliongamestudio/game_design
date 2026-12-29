@@ -226,7 +226,7 @@ func on_day_stopped(error: Variant) -> void:
 ## Every work in progress's share done: "cell|building" -> 0..1.
 func works_progress() -> Dictionary:
 	var state := host.session.kernel.state
-	return __progress_of(state.manor_works, state.absolute_day()) if state != null else {}
+	return __progress_of(state.manor_works, host.session.kernel.time.today()) if state != null else {}
 
 
 static func __progress_of(works: Array[ManorWork], today: int) -> Dictionary:
@@ -275,7 +275,7 @@ func announce_month(report: TickReport) -> void:
 ## with it.
 func hold_clock_before_month_end(day_ceiling: int) -> void:
 	# posted only when due: the benches ask every frame, and a debug build's step costs the write seal
-	if host.session.kernel.state == null or host.session.kernel.state.day <= day_ceiling:
+	if host.session.kernel.time.day_of_month() <= day_ceiling:
 		return
 	host.session.send(&"hold_day_before_month_end", [day_ceiling], func(rolled: bool) -> void:
 		if rolled:

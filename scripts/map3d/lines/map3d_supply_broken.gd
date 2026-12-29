@@ -101,7 +101,7 @@ func step(delta: float) -> void:
 
 
 func _refresh(st: GameState) -> bool:
-	var day := st.absolute_day()
+	var day := game.time.today()
 	var live := {}
 	var changed := false
 	var broken := game.supply.lines_in(SupplyLines.FRONT)
