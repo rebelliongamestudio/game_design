@@ -28283,7 +28283,7 @@ msgstr "{name}满意。{other}会怨你，也会怨{name}。"
 
 #. under each ruling of a quarrel over a decree: the decree is not withdrawn by it
 msgid "ui.talk.debate_decree_stands"
-msgstr "{label}，照旧施行。"
+msgstr "法令照旧（{label}）。"
 
 msgid "ui.talk.debate_hear"
 msgstr "听{name}怎么说"
