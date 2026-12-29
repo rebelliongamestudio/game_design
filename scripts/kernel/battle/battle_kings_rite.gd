@@ -202,8 +202,8 @@ static func __strike(repo: DataRepository, state: GameState, battle: Battle, tok
 			HostMind.edit_of(state, row.host).hold_talks_until(HostMind.FOR_GOOD)
 
 
-## Each enemy unit on the field fights at `permille` of its strength until the day the lines close,
-## which is the day of the first round.
+## Each enemy unit on the field fights the first round at `permille` of its strength: that round is
+## fought on the day the lines close, and each day they wait beyond it moves the effect (still_to_fight).
 static func __first_round(repo: DataRepository, state: GameState, battle: Battle, token: String, permille: int, reason: Dictionary) -> void:
 	for code: String in battle.side(BattleParley.other_side(BattleParley.crown_side(state, battle))).codes():
 		var modifier := Battle.Modifier.new()
@@ -213,3 +213,13 @@ static func __first_round(repo: DataRepository, state: GameState, battle: Battle
 		modifier.permille = permille
 		modifier.reason = reason
 		battle.happenings.event_modifiers.append(modifier)
+
+
+## A day of `battle` ends without a fight: what a rite did to the first round lasts to the next day,
+## as long as that round is still to come.
+static func still_to_fight(state: GameState, battle: Battle) -> void:
+	if battle.rounds > 0:
+		return
+	for modifier in battle.happenings.event_modifiers:
+		if modifier.token.trim_suffix(__STRUCK).ends_with(":" + STEP):
+			modifier.until_day = maxi(modifier.until_day, state.absolute_day() + 1)

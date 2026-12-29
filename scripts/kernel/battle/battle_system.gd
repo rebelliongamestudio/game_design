@@ -210,6 +210,7 @@ static func __day_without_a_fight(repo: DataRepository, state: GameState, b: Bat
 			"att": b.att.codes(), "def": b.def.codes(),
 			"town": b.town, "place_x_m": b.at().x,
 			"place_y_m": b.at().y, "left": left.duplicate(true)})
+	BattleKingsRite.still_to_fight(state, b)
 	b.last_resolved_day = today
 	return false
 
