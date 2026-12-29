@@ -630,11 +630,11 @@ func audience_with(id: String) -> void:
 	if session.kernel.state.pending_event != null and id == ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm):
 		beats.append(ConversationBeats.OfEvent.of(session.kernel.state.pending_event))
 	# Then the quarrel they have a part in: both come to the sheet for it.
-	var debate := CouncilDebates.standing(session.kernel.state)
+	var debate := session.kernel.court.debate()
 	if debate != null and debate.has(id):
 		beats.append_array(ConversationBeats.of_debate(debate))
 	if session.kernel.current_report != null:
-		for b in ConversationBeats.build(session.kernel.current_report, session.kernel.state, session.kernel.data, session.advice_taken_today()):
+		for b in ConversationBeats.build(session.kernel.current_report, session.kernel.state, session.kernel.data, session.kernel.court, session.advice_taken_today()):
 			if b is ConversationBeats.OfMinister and b.portrait_id == id:
 				beats.append(b)
 	if beats.is_empty():

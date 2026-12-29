@@ -91,7 +91,7 @@ func leave_war_room(then: Callable) -> void:
 		if then.is_valid():
 			then.call()
 		return
-	if host.session.kernel.state == null or not WarDrafts.any(host.session.kernel.state):
+	if not host.session.kernel.orders.has_drafts():
 		host.war_room_screen().close()
 		if then.is_valid():
 			then.call()
@@ -107,8 +107,8 @@ func leave_war_room(then: Callable) -> void:
 ## True when leaving the room must ask first: every door checks it and goes
 ## round through leave_war_room.
 func room_must_ask() -> bool:
-	return host.war_room_screen() != null and host.war_room_screen().visible and host.session.kernel.state != null \
-		and WarDrafts.any(host.session.kernel.state)
+	return host.war_room_screen() != null and host.war_room_screen().visible \
+		and host.session.kernel.orders.has_drafts()
 
 
 ## WAR ROOM: the plotting room, laid over the left column and
@@ -414,7 +414,7 @@ func __open_ledger_on(flow: String) -> void:
 ## over the new screen); its drafts are kept and the news says so (an event's
 ## switch never asks), unless the reign goes too. A scroll still running over the old screen goes with it.
 func war_room_on_switch(new_state: GameShell.State) -> void:
-	if new_state != GameShell.State.MENU and host.war_room_screen().visible and host.session.kernel.state != null and WarDrafts.any(host.session.kernel.state):
+	if new_state != GameShell.State.MENU and host.war_room_screen().visible and host.session.kernel.orders.has_drafts():
 		host.session.publish_news(Msg.make("ui.shell.drafts_kept"))
 	host.war_room_screen().close(false)
 	for n: Node in host.get_children():

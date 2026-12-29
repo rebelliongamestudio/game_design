@@ -48,7 +48,7 @@ func _court() -> GameRoot:
 
 
 func _waiting() -> Array[String]:
-	return ConversationBeats.waiting(session.kernel.current_report, session.kernel.state, session.kernel.data)
+	return ConversationBeats.waiting(session.kernel.current_report, session.kernel.state, session.kernel.data, session.kernel.court)
 
 
 ## A real left click on `id`'s miniature by the seal of the screen that shows.

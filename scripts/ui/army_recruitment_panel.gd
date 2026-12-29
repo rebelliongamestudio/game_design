@@ -208,7 +208,7 @@ func refresh_quote() -> void:
 ## The companies as the crown could hire them now.
 func __show_companies() -> void:
 	var offers := Companies.offers(session.kernel.data)
-	ActionSystem.check_offers(offers, session.kernel.data, session.kernel.state)
+	session.kernel.orders.fill_refusals(offers)
 	for i in offers.size():
 		if i >= %Companies.get_child_count():
 			var made := COMPANY.instantiate() as CompanyOffer

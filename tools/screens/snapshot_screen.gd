@@ -1281,7 +1281,7 @@ func _answers_to_come() -> bool:
 func _minister_beat(id: String) -> ConversationBeats.OfMinister:
 	if session.kernel.current_report != null:
 		var speakers: Array[String] = []
-		for b in ConversationBeats.build(session.kernel.current_report, session.kernel.state, session.kernel.data):
+		for b in ConversationBeats.build(session.kernel.current_report, session.kernel.state, session.kernel.data, session.kernel.court):
 			if not b is ConversationBeats.OfMinister:
 				continue
 			if b.portrait_id == id:

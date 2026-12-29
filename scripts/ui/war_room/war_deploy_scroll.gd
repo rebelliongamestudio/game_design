@@ -80,7 +80,7 @@ func sealing() -> bool:
 
 
 func refresh() -> void:
-	button().disabled = session.kernel.state == null or not WarDrafts.any(session.kernel.state) or sealing()
+	button().disabled = not session.kernel.orders.has_drafts() or sealing()
 	button().tooltip_text = Words.say(session.kernel.data, session.kernel.state, "ui.war.deploy.resolutions") if not button().disabled \
 		else Words.say(session.kernel.data, session.kernel.state, "ui.war.deploy.nothing_pencilled")
 	button().queue_redraw()
@@ -89,7 +89,7 @@ func refresh() -> void:
 ## Unroll the resolutions: a line a draft, a refused one in the bad ink with
 ## its reason, the total under them.
 func unroll() -> void:
-	if sealing() or session.kernel.state == null or not WarDrafts.any(session.kernel.state):
+	if sealing() or not session.kernel.orders.has_drafts():
 		return
 	var r: WarDrafts.Review = session.kernel.query(&"review_drafts")
 	var lines: VBoxContainer = %Lines

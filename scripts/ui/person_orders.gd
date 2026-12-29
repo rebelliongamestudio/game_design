@@ -57,7 +57,7 @@ func __fill_inquiry() -> void:
 	var data := __host.session.kernel.data
 	var state := __host.session.kernel.state
 	var order := Inquiries.offer(__who)
-	ActionSystem.check_offers([order], data, state)
+	__host.session.kernel.orders.fill_refusals([order])
 	var under := order.error
 	if order.allowed():
 		under = Msg.make("ui.dossier.inquiry", {"gold": roundi(OrderCost.gold_of(data, Inquiries.ORDER)),
@@ -74,7 +74,7 @@ func __fill_whispers() -> void:
 	var data := __host.session.kernel.data
 	var state := __host.session.kernel.state
 	var order := RealmOrders.whispers()
-	ActionSystem.check_offers([order], data, state)
+	__host.session.kernel.orders.fill_refusals([order])
 	var button := __host.get_node("%WhispersButton") as Button
 	button.text = UiPalette.command_label(Words.text(data, state, order.label))
 	button.disabled = not order.allowed()
@@ -88,7 +88,7 @@ func __fill_removals(held: bool) -> void:
 	var data := __host.session.kernel.data
 	var state := __host.session.kernel.state
 	var offers := Punishments.offers(__who, held)
-	ActionSystem.check_offers(offers, data, state)
+	__host.session.kernel.orders.fill_refusals(offers)
 	for what: String in BUTTONS:
 		(__host.get_node(BUTTONS[what]) as Control).visible = false
 	for offer in offers:

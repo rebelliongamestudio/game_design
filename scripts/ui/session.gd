@@ -350,7 +350,7 @@ func publish_news(said: Dictionary) -> void:
 
 ## Voices a pending event's scene through the Voicer (Voicer.voice_event).
 func voice_event_scene(event: PendingEvent, cb: Callable) -> void:
-	__voice.voicer().voice_event(event, kernel.state, kernel.data, cb)
+	__voice.voicer().voice_event(event, kernel.state, kernel.data, kernel.court, cb)
 
 ## The words of a council debate, from one model call for both voices, which every opening of
 ## its scene shares while the game runs. `cb` gets a DebateLines, or null when none came
@@ -414,7 +414,7 @@ func submit_free_text(text: String, cb: Callable, speaker_hint: String = "",
 	# BEFORE the call so the model speaks in one persona.
 	var speaker := kernel.people.speaker_for(text, speaker_hint, heard_by)
 	var event_id := PendingEvent.id_of(kernel.state.pending_event)
-	__voice.voicer().order(text, speaker, kernel.state, kernel.data, kernel.laws, kernel.land, kernel.realm, kernel.people,
+	__voice.voicer().order(text, speaker, kernel.state, kernel.data, kernel.laws, kernel.land, kernel.realm, kernel.court, kernel.people,
 		func(answer: CourtAnswer) -> void:
 			if not Msg.is_ok(answer.error):
 				cb.call(OrderReply.none(answer.error))
