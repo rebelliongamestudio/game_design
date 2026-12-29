@@ -52,6 +52,20 @@ func test_a_picture_is_painted_once_for_a_repository() -> void:
 	assert_eq(painted[0], 2, "painted again once what is derived was forgotten")
 
 
+## The first to ask for the look tables reads and keeps them, which a thread may not do beside the main one:
+## asked first on the painter's thread, they answer with nothing (LookTables.all).
+func test_the_look_tables_are_read_before_the_thread_sets_out() -> void:
+	LookTables.forget()
+	var found := [null]
+	var pictures := WarPictures.new()
+	pictures.paint(StandardMaterial3D.new(), repo, [&"test", 3], func() -> Image:
+		found[0] = LookTables.all()
+		return Image.create(4, 4, false, Image.FORMAT_RGBA8))
+	pictures.hang()
+	assert_not_null(found[0])
+	assert_same(found[0], LookTables.all())
+
+
 func test_pictures_let_go_unhung_call_their_threads_back() -> void:
 	repo.balance["frame_share_ms"] = 6.0
 	var pictures := WarPictures.new(add_child_autofree(FrameShare.new(repo)))

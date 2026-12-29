@@ -37,8 +37,9 @@ func take() -> Draft:
 	return draft
 
 
-## The draft holds what the thread made: it waits for `take`.
-func __on_drawn(_made: Variant) -> void: pass
+## The draft holds what the thread made, and waits for `take`; the woods it read by the way go to the bake.
+func __on_drawn(woods: Image) -> void:
+	__draft.keep(woods)
 
 
 ## One sheet's relief: the measures are set on the main thread, the arrays by
@@ -52,6 +53,7 @@ class Draft extends FrameLabour:
 	var heights := PackedFloat32Array()
 	var __repo: DataRepository
 	var __bake: WarBake
+	var __reads_woods := false   ## nobody has read the bake's woods yet
 	var __relief: Image
 	var __rect := Rect2()
 	var __cell := Rect2()
@@ -63,6 +65,7 @@ class Draft extends FrameLabour:
 		key = String(sheet["key"])
 		__repo = repo
 		__bake = WarBake.of(repo)
+		__reads_woods = __bake != null and __bake.lacks_woods()
 		__relief = relief
 		__rect = sheet["rect"]
 		__cell = sheet.get("cell", __rect)
@@ -73,7 +76,9 @@ class Draft extends FrameLabour:
 		nz = WarRoomTable.rows_for(__rect, nx)
 		y_scale = WarRoomTable.table_y(repo, __rect, __table_w, 1.0)
 
-	func work() -> Variant:
+	## The bake's woods where they were still to read, else null: the bake is every sheet's, so the thread
+	## only reads it, and `keep` hands them on.
+	func work() -> Image:
 		# the build's own heights (WarBake: what Terrain3D was built from), else the
 		# pack's relief bitmap, else flat
 		var raw := __bake.heights(__rect, nx, nz) if __bake != null \
@@ -83,9 +88,11 @@ class Draft extends FrameLabour:
 		heights = WarRoomTable.clamp_sea(WarRoomTable.taper_collar(raw, nx, nz, __rect, __cell))
 		var shore := WarRoomTable.shore_share(__repo, raw, nx, nz, __table_w, __depth)
 		__arrays = WarRoomTable.mesh_arrays(WarRoomTable.clamp_sea(raw), nx, nz, __table_w, __depth, y_scale, raw, shore, heights)
-		if __bake != null:
-			__bake.read_woods()
-		return null
+		return __bake.load_woods() if __reads_woods else null
+
+	func keep(woods: Image) -> void:
+		if woods != null:
+			__bake.keep_woods(woods)
 
 	func mesh() -> ArrayMesh:
 		return WarRoomTable.mesh_of(__arrays)
