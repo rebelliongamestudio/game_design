@@ -744,7 +744,7 @@ func __watch() -> void:
 
 
 ## Sends the strongest of the king's own regiments, up to half of them, to burn the camp of the main host in the field,
-## when together they are strong enough for the foes about it. Those on that errand, from the day it is ordered.
+## when together they are strong enough for the foes in the camps round it, the ones the order's sheet counts. Those on that errand, from the day it is ordered.
 func __burn() -> Array:
 	var s := __state()
 	var host := HostMind.main_host(repo, s)
@@ -758,7 +758,7 @@ func __burn() -> Array:
 		return party
 	men.sort_custom(func(a: String, b: String) -> bool:
 		return a < b if __power([a], "attack") == __power([b], "attack") else __power([a], "attack") > __power([b], "attack"))
-	var needed := __power(__foes_near(HostMind.home_m(repo, s, host)), "defend") * BURN_ODDS / 1000.0
+	var needed := __power(__foes_near(HostMind.home_m(repo, s, host), int(repo.bal("army_spread_reach_m"))), "defend") * BURN_ODDS / 1000.0
 	for code: String in men.slice(0, ceili(men.size() / 2.0)):
 		party.append(code)
 		if __power(party, "attack") >= needed:
@@ -987,9 +987,8 @@ func __power(codes: Array, stance: String) -> int:
 		return sum + (ArmyPower.power(repo, __state(), c, stance) if Units.can_fight(repo, __state(), c) else 0), 0)
 
 
-## The foes a march on `at` would meet: those within a host's sight of it.
-func __foes_near(at: Vector2i) -> Array:
-	var reach := int(repo.bal("ai_sight_km") * 1000.0)
+## The foes a march on `at` would meet: those within `reach` metres of it, a host's sight unless given.
+func __foes_near(at: Vector2i, reach := int(repo.bal("ai_sight_km") * 1000.0)) -> Array:
 	return __state().foes.keys().filter(func(c: String) -> bool: return MapCoords.within_m(Units.at_m(repo, __state(), c), at, reach))
 
 
