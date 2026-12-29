@@ -27932,6 +27932,9 @@ msgstr "The realm is preserved."
 msgid "ui.menu.tagline"
 msgstr "Sixty years · one crown · {count} seats at the table"
 
+msgid "ui.menu.unsaved"
+msgstr "This reign is not saved. Save Game keeps it."
+
 msgid "ui.military.awaiting"
 msgstr "Unknown; awaiting a report"
 

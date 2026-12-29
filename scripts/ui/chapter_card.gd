@@ -72,7 +72,7 @@ func __go_on() -> void:
 
 
 ## Space and Enter go on, but not from the end of the reign. Esc opens the pause menu over the card; no other
-## key reaches what lies under it (R restarts a reign).
+## key reaches what lies under it (Space runs the clock).
 func _input(event: InputEvent) -> void:
 	if not visible or not event is InputEventKey or event.is_action("ui_cancel"):
 		return

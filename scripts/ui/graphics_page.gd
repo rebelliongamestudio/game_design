@@ -28,7 +28,7 @@ func close() -> void:
 		closed.emit()
 
 
-## No key reaches what is under the page (Space begins a reign, R restarts one); Esc closes it.
+## No key reaches what is under the page (Space begins a reign); Esc closes it.
 func _input(event: InputEvent) -> void:
 	if not visible or not event is InputEventKey:
 		return
