@@ -66,7 +66,7 @@ func setup(repo: DataRepository) -> void:
 
 ## The sides as they are today: a realm may have come into play since the form was last open.
 func __offer_sides() -> void:
-	_sides = WarGround.sides(_repo, session.kernel.state)
+	_sides = session.kernel.war_room.sides()
 	_side.clear()
 	for s: String in _sides:
 		_side.add_item(Words.text(_repo, null, WarGround.side_label(_repo, s)))

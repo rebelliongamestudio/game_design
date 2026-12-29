@@ -494,22 +494,20 @@ func _process(_delta: float) -> void:
 
 ## The pointer rested on the table: read the ground for the chosen regiment.
 func _on_ground_hovered(pack_px: Vector2, screen_px: Vector2) -> void:
-	var r := WarGround.reading(session.kernel.data, session.kernel.state, pack_px, _view.selected_army())
-	_show_slip(WarGround.lines(session.kernel.data, r), screen_px)
+	_show_slip(session.kernel.war_room.ground_lines(pack_px, _view.selected_army()), screen_px)
 
 
 ## The pointer rested on a piece: the one unit it stands for (one piece a
 ## unit), its combat figures
 ## (WarPieceSlip).
 func _on_piece_hovered(code: String, screen_px: Vector2) -> void:
-	_show_slip(WarPieceSlip.lines(session.kernel.data, WarPieceSlip.reading(session.kernel.data, session.kernel.state, [code])), screen_px)
+	_show_slip(session.kernel.war_room.slip_of(code), screen_px)
 
 
 ## An order arrow being drawn: read its tip for the selection's first
 ## regiment, with the days there.
 func _on_order_aimed(code: String, pack_px: Vector2, screen_px: Vector2) -> void:
-	var r := WarGround.reading(session.kernel.data, session.kernel.state, pack_px, code)
-	var lines := WarGround.lines(session.kernel.data, r)
+	var lines := session.kernel.war_room.ground_lines(pack_px, code)
 	lines.append_array(_plans.contact_lines(code, pack_px))   # a supposed host within reach of the tip
 	_show_slip(lines, screen_px, true)
 

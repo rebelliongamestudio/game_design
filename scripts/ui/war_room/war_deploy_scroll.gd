@@ -104,7 +104,7 @@ func unroll() -> void:
 		lab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var fig := Label.new()   # days and gold, right-aligned, never wrapped
 		fig.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		lab.text = line_words(session.kernel.data, session.kernel.state, session.kernel.land, l)
+		lab.text = line_words(session.kernel.data, session.kernel.state, session.kernel.units, session.kernel.land, l)
 		if Words.refuses(l.refusal):
 			lab.text += "\n" + Words.text(session.kernel.data, session.kernel.state, l.refusal)   # no price: it cannot run
 			lab.theme_type_variation = &"DeployBad"
@@ -128,8 +128,8 @@ func unroll() -> void:
 
 ## A review line's words: who, where
 ## to, its supply point and a front's hold.
-static func line_words(data: DataRepository, state: GameState, land: LandAnswers, l: WarDrafts.Line) -> String:
-	var who := Units.label_of(data, l.code, state, l.code)
+static func line_words(data: DataRepository, state: GameState, units: UnitAnswers, land: LandAnswers, l: WarDrafts.Line) -> String:
+	var who := units.label_of(l.code, l.code)
 	var text := Words.say(data, state, "ui.war.deploy.march", {"who": who, "place": land.place_label(l.draft.dest_px(data))}) \
 		if l.draft.is_march() else Words.say(data, state, "ui.war.deploy.halt", {"who": who})
 	if l.draft.besieged != "":

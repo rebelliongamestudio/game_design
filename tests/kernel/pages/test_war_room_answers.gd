@@ -133,6 +133,35 @@ func test_the_hazards_he_knows_of() -> void:
 			return [h.kind, h.label, h.cells, h.months_left(k.state)]))
 
 
+## The slips and the folio say of the crown's units what the rules say, and by a foreign unit's code only what
+## the ground is, or what he was told.
+func test_the_slips_and_the_folio() -> void:
+	var foe := ""
+	for unit: Unit in ArmySystem.roster(k.data, k.state).values():
+		if not unit.is_naval and unit.regiment_code not in ours:
+			foe = unit.regiment_code
+			break
+	for town: Burg in k.data.burgs.values().slice(0, 5):
+		var plain := WarGround.lines(k.data, WarGround.reading(k.data, k.state, town.at, ""))
+		assert_eq(k.war_room.ground_lines(town.at), plain)
+		assert_eq(k.war_room.ground_lines(town.at, foe), plain, "nothing of the foreign unit")
+		assert_eq(k.war_room.ground_lines(town.at, ours[0]),
+			WarGround.lines(k.data, WarGround.reading(k.data, k.state, town.at, ours[0])))
+		assert_eq(k.war_room.supposed_lines("infantry", 800, WarPlans.UNKNOWN, town.at, ours[0]),
+			WarGround.plan_lines(k.data, WarGround.plan_reading(k.data, k.state, "infantry", 800, WarPlans.UNKNOWN, town.at, ours[0])))
+		assert_eq(k.war_room.side_at(town.at, WarPlans.UNKNOWN), WarGround.side_at(k.data, k.state, town.at, WarPlans.UNKNOWN))
+	assert_eq(k.war_room.sides(), WarGround.sides(k.data, k.state))
+	for code in ours.slice(0, 6):
+		assert_eq(k.war_room.slip_of(code), WarPieceSlip.lines(k.data, WarPieceSlip.reading(k.data, k.state, [code])), code)
+		assert_gt(k.war_room.slip_of(code).size(), 0, code)
+		assert_eq(k.war_room.brief_of(code), WarFolio.brief(k.data, k.state, code), code)
+		assert_eq(k.war_room.sections_of(code), WarFolio.sections(k.data, k.state, code), code)
+		assert_eq(k.war_room.arms_of(code), WarFolio.arms_of(k.data, k.state, code), code)
+	assert_eq(k.war_room.slip_of(foe), WarPieceSlip.lines(k.data, []))
+	assert_eq(k.war_room.arms_of(foe), [])
+	assert_eq(k.war_room.brief_of(foe)["rows"].size(), 1, "his strength in a word")
+
+
 func __report(s: GameState, at: Vector2) -> void:
 	var facts: Array[Missive.Fact] = [Missive.Span.new("troops_foreign", "Foreign men", 800, 1200)]
 	MissiveLog.add(k.data, s, Missive.new("spy", "credible", 50, MapTarget.point(at), "Spy report", facts))
