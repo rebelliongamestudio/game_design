@@ -240,7 +240,7 @@ func test_effect_ops_are_known_and_of_the_right_arity() -> void:
 	# indexes positionally), so wrong arity must fail loud here.
 	var arity := {"metric": 3, "gold": 3, "opinion": 4, "schedule": 3, "flag": 2,
 		"promise": 4, "world": 4, "training": 3, "rel": 5, "attribute": 5, "branch": 2, "leave_court": 3, "clear_flag": 2, "hazard": 2,
-		"manor_work": 2, "show_manor": 2, "harvest_works": 2, "decree": 3, "learn": 4,
+		"manor_work": 2, "show_manor": 2, "show_regiment": 2, "show_law": 2, "harvest_works": 2, "decree": 3, "learn": 4,
 		"return_court": 3, "hold": 3, "free": 3, "go_over": 5, "die": 3, "bond": 2,
 		"faction_found": 5, "faction_join": 5, "faction_commit": 5, "faction_leave": 4, "faction_end": 3,
 		"faction_depose": 3, "seat": 4, "revolt_open": 2, "revolt_start": 2, "revolt_end": 3,

@@ -22,7 +22,7 @@ var __war_opened := false
 ## or the narration that was open as it came, or the event whose answer brought it (the stage has
 ## that next one in its queue).
 var __heard_out: ConversationBeats.Beat
-## Whether the king, sent by an answer to look at a manor of his, still has a card of the map open.
+## Whether the king, sent by an answer to a manor or a regiment of his, still has a card of the map open.
 var __at_the_land := false
 
 
@@ -56,14 +56,14 @@ func forget_reign() -> void:
 	__at_the_land = false
 
 
-## An answer sends the king to look at a manor of his: the clock stands from then on, whatever it did before,
+## An answer sends the king to a manor, a regiment or a law: the clock stands from then on, whatever it did before,
 ## until the player starts it.
 func stand_the_clock() -> void:
 	__speed_before = 0
 	host.session.clock.set_speed(0)
 
 
-## He is there, and the manor's card stands open: the story's next event waits until he has closed it, its
+## He is there, and the card of the manor or the regiment stands open: the story's next event waits until he has closed it, its
 ## presenter named on the news bar.
 func look_at_the_land() -> void:
 	__at_the_land = true

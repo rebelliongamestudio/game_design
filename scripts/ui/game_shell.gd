@@ -448,6 +448,24 @@ func set_manor_view(on: bool) -> void:
 func manor_view() -> bool:
 	return _manor_view
 
+## Take the player where an answer sends him.
+func show_place(deed: Effect.Deed) -> void:
+	match deed.kind:
+		"show_manor":
+			show_manor(deed.manor)
+		"show_regiment":
+			show_regiment(deed.about)
+		"show_law":
+			tools.open_law(deed.about)
+
+
+## A regiment on the map with its card open, and time to give it orders (ShellDay.look_at_the_land).
+func show_regiment(code: String) -> void:
+	if current_screen is CourtScreen:
+		(current_screen as CourtScreen).show_regiment(code)
+		day.look_at_the_land()
+
+
 ## Take the player to a manor, as an answer asked: the MANORS layer lit and its card open, and time to
 ## look at it (ShellDay.look_at_the_land).
 func show_manor(cell: int) -> void:
@@ -547,8 +565,8 @@ func _switch_to(new_state: State) -> void:
 		State.CONVERSATION:
 			var stage := CONVERSATION_SCENE.instantiate() as ConversationScene
 			stage.finished.connect(_on_conversation_finished)
-			stage.manor_requested.connect(show_manor)
-			stage.manor_promised.connect(day.stand_the_clock)
+			stage.place_requested.connect(show_place)
+			stage.place_promised.connect(day.stand_the_clock)
 			stage.audience_requested.connect(audience_with)
 			current_screen = stage
 		State.COURT:

@@ -211,6 +211,12 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 	if c.begins_with("faction_was="):
 		# faction_was=<faction>:<stage> — the stage it stood at before the one it stands at now
 		return FactionCourse.stage_before(data, state, c.substr(12).get_slice(":", 0)) == c.get_slice(":", 1)
+	if c == "works_begun":
+		# a mill or a granary stands on the crown's grain land or is under way
+		return StoryWorks.site(data, state).building != ""
+	if c == "men_at_works" or c.begins_with("men_at_works="):
+		# men_at_works[=<arm>] — a regiment of the king's, of that arm, stands by the story's works
+		return not StoryWorks.men_there(data, state, c.trim_prefix("men_at_works").trim_prefix("=")).is_empty()
 	if c.begins_with("dead="):
 		# dead=<character id>
 		return MilitaryIndex.is_dead(state, c.substr(5))

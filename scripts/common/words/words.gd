@@ -44,8 +44,10 @@ extends RefCounted
 ##     name (character_traits.csv's label);
 ##   story_title, story_scene — an event id, its title / its scene from the
 ##     story documents in the current language (story_title, story_scene);
-##     A scene's own placeholders ({the_steward}: CouncilSeats.spoken_of) are filled from the message that
-##     carries it;
+##     A scene's own placeholders ({the_steward}: CouncilSeats.spoken_of; {works_manor}: StoryWorks.words)
+##     are filled from the message that carries it;
+##   works_manor, works_building — the manor and the building the first month is told about, as manor and
+##     building;
 ##   *_lower, *_upper — the name without the suffix, in lower / upper case;
 ##   *_from, *_to — shown as the name without the suffix, for a message that
 ##     names two of a kind (kingdom_from, kingdom_to; focus_from);
@@ -340,7 +342,7 @@ static func args(data: DataRepository, state: GameState, params: Dictionary) -> 
 const RESERVED: Array[String] = ["regiment", "character", "manor", "building", "prereq", "land", "focus", "flow",
 	"kingdom", "market", "town", "province", "law", "arm", "law_label", "value_word", "channel", "law_phrase",
 	"band", "stance", "axis", "pool", "season", "rate", "rates", "seat", "trait", "column", "story_title", "story_scene", "good", "fate", "phase", "tactic",
-	"line_state", "dev_axis", "tick", "month", "hazard", "role"]
+	"line_state", "dev_axis", "tick", "month", "hazard", "role", "works_manor", "works_building"]
 
 
 static func __shown(data: DataRepository, state: GameState, name: String, value: Variant) -> String:
@@ -372,9 +374,9 @@ static func __shown(data: DataRepository, state: GameState, name: String, value:
 			return person_name(data, state, id)
 		"hazard":
 			return hazard_name(data, state, id)
-		"manor":
+		"manor", "works_manor":
 			return MapManors.label_of(data, int(value))
-		"building", "prereq":
+		"building", "prereq", "works_building":
 			return building_name(data, id).to_lower()
 		"land":
 			return land(data, id)

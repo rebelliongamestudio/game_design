@@ -150,7 +150,7 @@ static func unsaid(effects: String, done: Array[Effect]) -> Array[String]:
 	for raw: String in effects.split(";", false):
 		var op := raw.strip_edges()
 		var kind := op.get_slice(":", 0)
-		if op == "" or kind in ["branch", "harvest_works", "manor_work", "show_manor"]:
+		if op == "" or kind in ["branch", "harvest_works", "manor_work", "show_manor", "show_regiment"]:
 			continue
 		var at := left.find(kinds.get(kind, kind))
 		if at < 0:
