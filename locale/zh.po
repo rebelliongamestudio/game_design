@@ -28319,7 +28319,7 @@ msgid "ui.talk.debate_later"
 msgstr "先放一放"
 
 msgid "ui.talk.debate_opens"
-msgstr "{name}与{other}为你的决定争执起来：{label}。"
+msgstr "{name}与{other}为你的决定争执起来（{label}）。"
 
 msgid "ui.talk.debate_over"
 msgstr "（这场争执没有等你开口，已经了结。）"
