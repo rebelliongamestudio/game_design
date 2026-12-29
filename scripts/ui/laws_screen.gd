@@ -215,6 +215,8 @@ func _decree(law: String, value: String) -> void:
 	var outcome: OrderOutcome = await session.ask(&"try_execute", [ActionRequest.make(CourierOrder.Decree.ACTION, {"law": law, "value": value})])
 	if not outcome.ok:
 		session.publish_news(outcome.error)
+	else:
+		InterfaceSounds.play(self, "seal")
 	__hear(outcome)
 	decreed.emit(outcome)
 

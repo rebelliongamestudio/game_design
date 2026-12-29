@@ -56,6 +56,9 @@ func bind(screen: Control, view: WarRoomView, menu: PopupMenu, form: WarPlanForm
 	view.table_pressed.connect(func() -> void:
 		if _name.visible:
 			_name.commit())
+	_roll.stick_picked.connect(func(_side: String) -> void: InterfaceSounds.play(_roll, "switch"))
+	_roll.kind_picked.connect(func(_side: String, _k: String) -> void: InterfaceSounds.play(_roll, "switch"))
+	_roll.action_picked.connect(func(_side: String, _a: String) -> void: InterfaceSounds.play(_roll, "switch"))
 	_roll.stick_picked.connect(_input.pick_stick)
 	_roll.kind_picked.connect(func(side: String, k: String) -> void: _input.pick_kind(k, side))
 	_roll.action_picked.connect(_input.pick_action)
@@ -347,6 +350,8 @@ func _on_plan_hovered(id: String, at: Vector2) -> void:
 
 ## A supposed piece chosen pins its slip; anything else lets it go.
 func _on_chosen(id: String) -> void:
+	if id != "":
+		InterfaceSounds.play(_roll, "unit")
 	if not id.begins_with("p"):
 		_slip.hide_slip()
 		return

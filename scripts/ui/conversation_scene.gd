@@ -186,6 +186,7 @@ func _ready() -> void:
 	_continue_btn.pressed.connect(_on_continue)
 	%MoveButton.pressed.connect(_open_move_popup)
 	%AudienceLayer.visible = false
+	InterfaceSounds.watch(%AudienceLayer)
 	%AudienceLayer.visibility_changed.connect(_render_history)
 	session.on(&"revision", func() -> void:
 		if is_inside_tree():

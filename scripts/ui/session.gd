@@ -214,6 +214,8 @@ func pump() -> Dictionary:
 			replies[id] = m["reply"]
 			if m["kind"] == &"resolve_battle_decision":
 				clock.decision_answered(m["reply"])
+			if m["reply"] is OrderOutcome:
+				InterfaceSounds.play(self, heard_as(m["reply"]))
 			var entry: Array = __on_reply.get(id, [])
 			__on_reply.erase(id)
 			# a reply whose caller was freed meanwhile goes nowhere
@@ -225,6 +227,17 @@ func pump() -> Dictionary:
 		__seen_revision = kernel.revision
 		__deliver(&"revision", [])
 	return replies
+
+## What an order's answer is heard as, "" for nothing: turned down, gold paid, an order to the army.
+static func heard_as(outcome: OrderOutcome) -> String:
+	var paid := outcome.effects.any(func(effect: Effect) -> bool:
+		var moved := effect as Change.OfMetric
+		return moved != null and moved.metric in ["treasury", "lord_gold"] and moved.delta < 0.0)
+	if not outcome.ok:
+		return "refused"
+	if paid:
+		return "coin"
+	return "order" if outcome.action_code.begins_with("ARMY_") else ""
 
 ## The views read again what no command has changed: what they are to show of it has (DEV MODE).
 func redraw() -> void:
