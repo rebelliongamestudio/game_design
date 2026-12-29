@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://boxebl6qx0cbv"
-path="res://.godot/imported/field_camp.glb-98d0f234bf99ed136358e0c55cd6455f.scn"
+uid="uid://cs457uf5tfcmu"
+path="res://.godot/imported/camp_large.glb-6c3a3193279845da5b5c2cd288f9fade.scn"
 
 [deps]
 
-source_file="res://assets/3D/buildings/field_camp/field_camp.glb"
-dest_files=["res://.godot/imported/field_camp.glb-98d0f234bf99ed136358e0c55cd6455f.scn"]
+source_file="res://assets/3D/buildings/soldier_camp/camp_large.glb"
+dest_files=["res://.godot/imported/camp_large.glb-6c3a3193279845da5b5c2cd288f9fade.scn"]
 
 [params]
 

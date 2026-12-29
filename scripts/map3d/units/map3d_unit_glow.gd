@@ -87,6 +87,21 @@ static func place_block(repo: DataRepository, height_at: Callable, piece: Map3DP
 	glow.set_instance_shader_parameter("fill", 0.0)
 
 
+## The ring round a camp (Map3DCamp) of `radius` in its own frame, `host_xf` in the world: a battle block's thin line.
+static func round_camp(repo: DataRepository, height_at: Callable, host_xf: Transform3D, radius: float) -> MeshInstance3D:
+	var half := Vector2.ONE * radius * repo.bal("map3d_battle_glow_ratio")
+	var glow := MeshInstance3D.new()
+	glow.name = NAME
+	glow.material_override = MATERIAL
+	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	glow.mesh = draped(repo, height_at, host_xf, half, host_xf.basis.get_scale().x * repo.bal("map3d_unit_glow_lift"))
+	glow.set_instance_shader_parameter("half_m", half)
+	glow.set_instance_shader_parameter("inner", repo.bal("map3d_battle_glow_inner"))
+	glow.set_instance_shader_parameter("peak", repo.bal("map3d_battle_glow_peak"))
+	glow.set_instance_shader_parameter("fill", 0.0)
+	return glow
+
+
 static func __put_out(piece: Map3DPiece) -> void:
 	var glow := piece.build.node.get_node_or_null(NAME) as MeshInstance3D
 	if glow != null:

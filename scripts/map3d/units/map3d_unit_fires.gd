@@ -19,6 +19,7 @@ const ABOVE_M := 0.5
 ## A campfire lies on the land and has the land's measure, not the piece's (metres); its light is
 ## that of a fire this tall beside a man of the size he has in a battle, or no piece would be lit.
 const CAMPFIRE_M := 3.6
+const HEARTH_M := 1.3  ## the flame on a camp's hearth, in the camp model's own metres
 const CAMPFIRE_GLOW := 0.8
 const WAYS := 12  ## round the men a free place for the campfire is sought
 const KINDLE_S := 1.2
@@ -93,6 +94,10 @@ func step(layer: Map3DLayerUnits, pieces: Dictionary, walk: Map3DUnitWalk, delta
 		if code.begins_with(Sighting.GHOST_CODE) or piece.seat.camp_scale <= 0.0:
 			continue
 		var kind := Kind.BATTLE if piece.in_battle() else Kind.MARCH if walk.marching(layer.game, code) else Kind.STAND
+		var home := layer.home_of(code)
+		if home != null:
+			__light_hearth(code, home, layer)
+			continue
 		var of := [piece.build.node.get_instance_id(), piece.battle.sample_key if piece.in_battle() else walk.position_of(code) if kind == Kind.STAND else null]
 		var lit: Lit = __units.get(code)
 		if lit != null and lit.kind == kind and lit.of == of:
@@ -201,6 +206,32 @@ static func march_pose(skeleton: Skeleton3D, bone: String, anim: AnimationPlayer
 	return out
 
 
+## The fire on the hearth of the camp `code` lives in, once the camp stands.
+func __light_hearth(code: String, home: Map3DCamp, layer: Map3DLayerUnits) -> void:
+	var burns := home.standing() >= 1.0
+	var kind := Kind.STAND if burns else Kind.NONE
+	var of := [home.get_instance_id(), home.at()]
+	var lit: Lit = __units.get(code)
+	if lit != null and lit.kind == kind and lit.of == of:
+		return
+	__put_out(code)
+	lit = Lit.new()
+	lit.kind = kind
+	lit.of = of
+	__units[code] = lit
+	if not burns:
+		return
+	var flame := __flame_of(HEARTH_M * home.scale_k())
+	layer.add_child(flame)  # no owner: never saved into the authored scene
+	flame.global_position = home.hearth() + Vector3.UP * flame.scale.y * Map3DTownFires.FOOT
+	__kindle(flame, code, 0, false)
+	lit.nodes.append(flame)
+	lit.light = Light.new()
+	lit.light.node = flame
+	lit.light.ground = true
+	lit.light.tall = CAMPFIRE_GLOW * home.scale_k()
+
+
 ## The campfire of a unit that stands: on the first free ground round its men, from their rear on;
 ## none where houses, roads or water leave no room.
 func __camp(layer: Map3DLayerUnits, code: String, piece: Map3DPiece, walk: Map3DUnitWalk, lit: Lit) -> void:
@@ -214,14 +245,12 @@ func __camp(layer: Map3DLayerUnits, code: String, piece: Map3DPiece, walk: Map3D
 	var tall := CAMPFIRE_M
 	var out := piece.build.half_w_m * k + tall * 2.0
 	var rear := walk.yaw_of(code)
-	var tents := layer.tents_of(code)
 	for i in WAYS:
 		@warning_ignore("integer_division")
 		var turn := rear + TAU / WAYS * ((i + 1) / 2) * (1.0 if i % 2 == 0 else -1.0)
 		var p := at + Vector2(sin(turn), cos(turn)) * out
 		var r := tall * 0.6
-		if bool(ground.at_sea.call(p)) or not ground.clear(PackedVector2Array([p + Vector2(-r, -r), p + Vector2(r, -r), p + Vector2(r, r), p + Vector2(-r, r)])) \
-				or tents.any(func(t: Rect2) -> bool: return t.grow(r).has_point(p)):
+		if bool(ground.at_sea.call(p)) or not ground.clear(PackedVector2Array([p + Vector2(-r, -r), p + Vector2(r, -r), p + Vector2(r, r), p + Vector2(-r, r)])):
 			continue
 		var fire := Node3D.new()
 		fire.name = "Campfire_" + code.replace(":", "_")

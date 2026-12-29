@@ -17,6 +17,8 @@ var texture: ImageTexture
 var at := Vector2.INF
 var _spots: Dictionary = {}  # Vector2i bucket -> PackedVector3Array (x, z, half width)
 var __found := PackedVector3Array()  ## spots found since, not yet filed
+var __camps := PackedVector3Array()  ## the soldiers' camps that stand now, never filed: they come and go
+var __camps_moved := false
 var __share: FrameShare
 var __job: FrameJob  ## the square being drawn
 var __landed := false  ## it changed since `follow` last said so
@@ -25,12 +27,14 @@ var __landed := false  ## it changed since `follow` last said so
 class __Drawing extends FrameLabour:
 	var __spots: Dictionary
 	var __from: Vector2
+	var __camps: PackedVector3Array
 
-	func _init(spots: Dictionary, from: Vector2) -> void:
+	func _init(spots: Dictionary, from: Vector2, camps: PackedVector3Array) -> void:
 		__spots = spots
 		__from = from
+		__camps = camps
 
-	func work() -> Image: return Map3DSwardBare.drawn(__spots, __from)
+	func work() -> Image: return Map3DSwardBare.drawn(__spots, __from, __camps)
 
 
 func _init(ctx: Map3DContext) -> void:
@@ -103,6 +107,12 @@ func add(spots: PackedVector3Array) -> void:
 	__found.append_array(spots)
 
 
+## The ground trodden in the soldiers' camps is `spots`, (x, z, half width) each, and no more what it was.
+func tread_camps(spots: PackedVector3Array) -> void:
+	__camps = spots
+	__camps_moved = true
+
+
 ## Files what `add` was given; only while no thread reads the spots. True when there was any.
 func __file_found() -> bool:
 	if __found.is_empty():
@@ -129,12 +139,14 @@ func follow(eye: Vector2, reach: float) -> bool:
 		if __job != null:
 			__job.drop()
 		__file_found()
+		__camps_moved = false
 		var from := corner_for(eye)
-		__show(drawn(_spots, from), from)
-	elif (__job == null or not __job.pending) and (__file_found() or off > (SIDE * 0.5 - reach) * 0.5):
+		__show(drawn(_spots, from, __camps), from)
+	elif (__job == null or not __job.pending) and (__file_found() or __camps_moved or off > (SIDE * 0.5 - reach) * 0.5):
 		var from := corner_for(eye)
+		__camps_moved = false
 		# the thread only reads the spots: what add() is given waits
-		__job = FrameJob.new(FrameWork.For.NOW, __Drawing.new(_spots, from), __show.bind(from), "map3d sward bare", true)
+		__job = FrameJob.new(FrameWork.For.NOW, __Drawing.new(_spots, from, __camps), __show.bind(from), "map3d sward bare", true)
 		FrameShare.soon(__share, __job)
 	var landed := __landed
 	__landed = false
@@ -147,17 +159,23 @@ static func corner_for(eye: Vector2) -> Vector2:
 
 
 ## The square with its corner at `from`: white where nothing grows.
-static func drawn(spots: Dictionary, from: Vector2) -> Image:
+static func drawn(spots: Dictionary, from: Vector2, camps := PackedVector3Array()) -> Image:
 	var img := Image.create(PX, PX, false, Image.FORMAT_L8)
 	var lo := Vector2i((from / BUCKET_M).floor()) - Vector2i.ONE
 	var hi := Vector2i(((from + Vector2.ONE * SIDE) / BUCKET_M).floor()) + Vector2i.ONE
 	for x in range(lo.x, hi.x + 1):
 		for z in range(lo.y, hi.y + 1):
 			for s: Vector3 in spots.get(Vector2i(x, z), PackedVector3Array()):
-				var a := ((Vector2(s.x, s.y) - from - Vector2.ONE * s.z) / M_PER_PX).round()
-				var b := ((Vector2(s.x, s.y) - from + Vector2.ONE * s.z) / M_PER_PX).round()
-				img.fill_rect(Rect2i(Vector2i(a), Vector2i(b - a)), Color.WHITE)  # clipped to the image
+				__bare(img, s, from)
+	for s in camps:
+		__bare(img, s, from)
 	return img
+
+
+static func __bare(img: Image, s: Vector3, from: Vector2) -> void:
+	var a := ((Vector2(s.x, s.y) - from - Vector2.ONE * s.z) / M_PER_PX).round()
+	var b := ((Vector2(s.x, s.y) - from + Vector2.ONE * s.z) / M_PER_PX).round()
+	img.fill_rect(Rect2i(Vector2i(a), Vector2i(b - a)), Color.WHITE)  # clipped to the image
 
 
 func __show(image: Image, from: Vector2) -> void:

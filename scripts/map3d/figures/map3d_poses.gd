@@ -37,6 +37,18 @@ func step(repo: DataRepository, cam: Map3DCameraView, pieces: Dictionary, delta:
 			__beats.erase(id)
 
 
+## The men of the camps in view, as the pieces' figures of their height.
+func step_camps(repo: DataRepository, cam: Map3DCameraView, camps: Array, delta: float) -> void:
+	var view := Rect2(Vector2.ZERO, cam.view_size)
+	for camp: Map3DCamp in camps:
+		if camp.anims.is_empty() or cam.camera.is_position_behind(camp.ground()) or not view.intersects(
+				Map3DUnits.screen_box(cam.camera, camp.ground(), camp.high(), camp.reach(), cam.viewport_px_scale())):
+			continue
+		var px := camp.man_m() / maxf(cam.camera.global_position.distance_to(camp.ground()) * cam.px_per_dist(), 0.0001)
+		for i in camp.anims.size():
+			__beat(camp.anims[i], rate(repo, px, true), rate(repo, px, false), delta, camp.name, i)
+
+
 ## How high `piece`'s figures stand on the screen, in the view's own pixels.
 static func height_px(cam: Map3DCameraView, piece: Map3DPiece) -> float:
 	var high := piece.battle.height_m if piece.in_battle() else piece.build.height_m * piece.seat.camp_scale
