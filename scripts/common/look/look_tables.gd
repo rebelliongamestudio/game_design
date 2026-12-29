@@ -12,6 +12,8 @@ const EVENT_PICTURES := "res://assets/2D/events/illustrations/"
 ## unbound kingdoms, and the named line colours (MapPalette). The render is
 ## terrain only; the game paints every political colour from this table.
 var palette: Dictionary[String, String] = {}
+## data/screens/ui/music_cues.csv, in its order, each with its pieces (music_pieces.csv): the score.
+var music_cues: Array[MusicCue] = []
 ## data/screens/ui/chart_palette.csv: key -> "#rrggbb" for the dashboard's charts
 ## (cat_1.. in fixed order, sequential, track); validated CVD-safe.
 var chart_palette: Dictionary[String, String] = {}
@@ -105,6 +107,14 @@ func __read() -> bool:
 			ui_fonts[line.text("role")] = FontRole.of(line)) \
 		and __lines("title_entrance", func(line: CsvLine) -> void:
 			title_entrance.append(EntranceStep.of(line))) \
+		and __lines("music_cues", func(line: CsvLine) -> void:
+			var cue := MusicCue.of(line)
+			cue.rank = music_cues.size()
+			music_cues.append(cue)) \
+		and __lines("music_pieces", func(line: CsvLine) -> void:
+			for cue: MusicCue in music_cues:
+				if cue.code == line.text("cue"):
+					cue.pieces.append(MusicPiece.of(line))) \
 		and __lines("talk_poses", func(line: CsvLine) -> void:
 			var one := PoseRule.of(line)
 			talk_poses[one.pose] = one) \

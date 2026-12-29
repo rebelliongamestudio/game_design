@@ -19,16 +19,13 @@ extends GameShell
 ## it extends; the shell's hooks (toggle_pause_menu, quit_button, _apply_dev_mode,
 ## _build_pause_menu) are overridden here.
 
-const BGM_PATH := "res://assets/audio/BGM.mp3"
-const BGM_VOLUME_DB := -12.0
-
 var _pause_status: Label
 var __dev_tools: DevTools
 var _pause_said := Msg.ok()
 ## The pause menu's row for the council's help. No setting of the player's file: it belongs to the
 ## reign and is saved with it (GameState.council_phase_kept).
 var __council_help: Button
-var _bgm: AudioStreamPlayer
+var __score: MusicScore  ## null until the overlays stand
 ## The design viewport (project.godot window/size): all UI is authored
 ## against this and scaled to the player's screen by the canvas_items+expand
 ## stretch. The OS window may never shrink below it, or panels would clip.
@@ -88,7 +85,7 @@ func _ready() -> void:
 		UserDirMigration.copy_missing(UserDirMigration.legacy_dir(), OS.get_user_data_dir(),
 			PackedStringArray(["save.json", "config.json", "settings.cfg"]))
 	__prepare()
-	overlays_ready.connect(_start_bgm, CONNECT_ONE_SHOT)   # the music starts once the overlays stand
+	overlays_ready.connect(__start_score, CONNECT_ONE_SHOT)
 	if stepwise_overlays:
 		await get_tree().process_frame
 		if not is_inside_tree():
@@ -362,37 +359,19 @@ func __show_pause_window(shown: bool) -> void:
 		else:
 			__dev_tools.hide()
 
-## Background music from app start, looping across every screen (GameRoot
-## outlives all screen swaps, so the track never restarts on navigation).
-## Loads via the import pipeline with a raw-file fallback (same reasoning as
-## UiPalette.load_art: exported builds pack imports, fresh checkouts and
-## headless runs may not have imported yet). Missing file = silent, no error.
-func _start_bgm() -> void:
-	var stream: AudioStream = null
-	if ResourceLoader.exists(BGM_PATH):
-		stream = load(BGM_PATH) as AudioStream
-	elif FileAccess.file_exists(BGM_PATH):
-		var mp3 := AudioStreamMP3.new()
-		mp3.data = FileAccess.get_file_as_bytes(BGM_PATH)
-		stream = mp3
-	if stream == null:
-		return
-	if stream is AudioStreamMP3:
-		stream.loop = true
-	_bgm = AudioStreamPlayer.new()
-	_bgm.name = "Bgm"
-	_bgm.stream = stream
-	_bgm.volume_db = BGM_VOLUME_DB
-	add_child(_bgm)
-	move_child(_bgm, 0)   # it starts after the overlays; it draws nothing, and the pause menu stays topmost
-	_bgm.play()
-	_bgm.stream_paused = not game_settings.music_on()
+## The music starts once the overlays stand. It draws nothing and lies below everything, so the
+## pause menu stays topmost.
+func __start_score() -> void:
+	__score = MusicScore.new(self)
+	__score.switch(game_settings.music_on())
+	add_child(__score)
+	move_child(__score, 0)
 
 func __on_setting_changed(kind: String) -> void:
 	match kind:
 		"music":
-			if _bgm != null:
-				_bgm.stream_paused = not game_settings.music_on()
+			if __score != null:
+				__score.switch(game_settings.music_on())
 		"effects":
 			EffectsLoudness.apply(game_settings.effects_percent())
 		"fps":
@@ -450,8 +429,8 @@ func _apply_dev_mode() -> void:
 		_ledger_screen.refresh()
 
 ## Test seam.
-func bgm_player() -> AudioStreamPlayer:
-	return _bgm
+func score() -> MusicScore:
+	return __score
 
 ## Both menus' last row, the same words in both.
 func quit_button() -> Button:
