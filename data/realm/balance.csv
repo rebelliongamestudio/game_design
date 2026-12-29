@@ -16,6 +16,8 @@ church_endow_cost,30,
 church_endow_gain,8,
 church_tithe_gain,25,
 church_tithe_opinion,-6,
+tax_contentment_per_point_raised,-2.0,"the people's contentment lost once for each point the tax is raised, shared by the provinces as the word reaches them"
+tax_contentment_per_point_cut,-1.0,"and given back for each point it is cut (the amount is per point of change, so a cut's is turned round): less than a rise takes"
 justice_unrest_per_point,-2.0,
 justice_contentment_per_point,-2.0,
 unrest_tax_pivot,5,tax_rate above this drives unrest pressure

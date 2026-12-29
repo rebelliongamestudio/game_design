@@ -110,6 +110,8 @@ wagons,starving_signed,balance,army_morale_starving_day,,0,-1
 tax,pivot,balance,unrest_tax_pivot,,0,1
 tax,unrest_figure_tenths,balance,unrest_tax_pressure,,0,10
 tax,passes_figure_tenths,balance,unrest_decay,,0,-10
+tax,lost_figure_tenths,balance,tax_contentment_per_point_raised,,0,-10
+tax,given_figure_tenths,balance,tax_contentment_per_point_cut,,0,-10
 grain_policy,ration_signed,law_effects,grain_ration|ration|peasant_contentment,,0,1
 grain_policy,open_signed,law_effects,grain_ration|release|peasant_contentment,,0,1
 grain_policy,stores_signed,law_effects,grain_ration|release|grain,,0,1

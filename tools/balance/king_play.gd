@@ -127,6 +127,8 @@ var learn: Array[String] = []
 ## Months between two drills of the army, whatever kind of king he is: 4 is whenever he may (the order's rest),
 ## 0 none of his own accord.
 var drill_every := 0
+## The tax rate he decrees on his first day, whatever kind of king he is: 0 leaves it as the reign found it.
+var tax := 0
 ## The month in which a revolt begins whatever the story has made of it (KingRevolt.rise), 0 for none. The reign then
 ## ends with that war.
 var rising := 0
@@ -185,7 +187,7 @@ func play(king: String, seed_value: int, months: int) -> Dictionary:
 	player.run(&"next_tick")   # the opening month, as GameRoot opens it
 	__random = RandomOrders.new(repo, seed_value * 7919)
 	var out := {"king": king, "seed": seed_value, "months": months, "without": without, "only": only, "policy": policy, "nudge": nudge, "rising": rising, "heeds": heeds, "learn": learn,
-		"drill_every": drill_every, "start": __figures(),
+		"drill_every": drill_every, "tax": tax, "start": __figures(),
 		"month": [], "year": {}, "gold": {}}
 	out["error"] = __reign(king, months, out)
 	out.merge({"nudged_on": __nudged_on, "orders": __orders, "battles": __tally(), "fights": __fights, "men_lost": __men_lost, "war": __war, "turns": __turns, "burnt": __burnt, "events": __events,
@@ -348,6 +350,8 @@ func __rule(king: String) -> void:
 			__order(__random.order(s, player.kernel.engine.actions), false)
 		return
 	if s.day == 2:
+		if tax > 0 and s.tick == 1:
+			__decree("tax_rate", str(tax))
 		__learn()
 		__drill()
 		if not king in ["quiet", "warden", "asker", "almoner", "mason", "castellan", "starver", "burner"]:
@@ -1049,7 +1053,7 @@ func __minds() -> Dictionary:
 
 func __figures() -> Dictionary:
 	var out := {}
-	for figure: String in FIGURES + PURSES:
+	for figure: String in FIGURES + PURSES + ["tax_rate"]:
 		out[figure] = snappedf(float(__state().metrics.get(figure, 0.0)), 0.01)
 	return out
 

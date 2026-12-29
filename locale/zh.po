@@ -6942,13 +6942,13 @@ msgid "data.book.tariff.title"
 msgstr "关税"
 
 msgid "data.book.tax.lines"
-msgstr "超过 {pivot} 之后每一点：动荡每月 {unrest_figure_tenths}|不管税率多少，动荡自己会消掉一些：每月 {passes_figure_tenths}"
+msgstr "超过 {pivot} 之后每一点：动荡每月 {unrest_figure_tenths}|不管税率多少，动荡自己会消掉一些：每月 {passes_figure_tenths}|税每加一点：民心下降 {lost_figure_tenths}，只算一次|税每减一点：民心回升 {given_figure_tenths}"
 
 msgid "data.book.tax.quote"
 msgstr "他对法庭说，家里只有四只羊。话没说完，第五只走了进来。罚。"
 
 msgid "data.book.tax.rule"
-msgstr "每座庄园按人口交的金子。税一加，命令送到哪个省，哪个省就多交。税率过了 {pivot}，再往上每加一点，王国就更不安稳一分。你自己庄园的税全归你；别的家族自己留下大半，只上缴一份。税率每改一次，总管也不高兴，因为税册得从头再抄一遍。"
+msgstr "每座庄园按人口交的金子。税一加，命令送到哪个省，哪个省就多交，那里的百姓也就少一分满意。税率过了 {pivot}，再往上每加一点，王国就更不安稳一分。你自己庄园的税全归你；别的家族自己留下大半，只上缴一份。税率每改一次，总管也不高兴，因为税册得从头再抄一遍。"
 
 msgid "data.book.tax.title"
 msgstr "税率"
@@ -16453,6 +16453,14 @@ msgstr "俘虏清点在册并妥善看管"
 
 msgid "data.law_effect.register_prisoners.on.treasury.0.reason"
 msgstr "书记官管理名册：按受此法约束的每 1,000 人计"
+
+#. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
+msgid "data.law_effect.tax_rate.down.peasant_contentment.0.reason"
+msgstr "税减轻了，百姓松了口气"
+
+#. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
+msgid "data.law_effect.tax_rate.up.peasant_contentment.0.reason"
+msgstr "税加重了，百姓吃不消"
 
 msgid "data.law_effect.tolerance.edict.church_opinion.0.reason"
 msgstr "教会对宽容敕令心怀不满"
