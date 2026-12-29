@@ -100,7 +100,10 @@ func __add_answers(beat: ConversationBeats.OfDebate) -> void:
 		__stage._add_reply(Msg.make("ui.talk.debate_hear", {"name": Msg.person(debate.opposes)}), __stage._advance)
 	else:
 		for offer in CouncilDebates.offers(__stage.session.kernel.state, debate.since_day):
-			__stage._add_reply(offer.label, __rule.bind(offer.request), [__cost(debate, String(offer.request.params["side"]))])
+			var cost := [__cost(debate, String(offer.request.params["side"]))]
+			if debate.order == "LAW_SET":   # the ruling is on the quarrel: the king is told what becomes of the decree
+				cost.append(Msg.make("ui.talk.debate_decree_stands", {"label": debate.label}))
+			__stage._add_reply(offer.label, __rule.bind(offer.request), cost)
 
 
 ## The model's words, else the template line for the speaker's side of the axis and for what
