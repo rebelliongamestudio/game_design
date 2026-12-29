@@ -9,6 +9,10 @@ const SuiteData := preload("res://tests/suite_data.gd")
 class FakeUnits extends Map3DLayerUnits:
 	var pos: Dictionary = {}
 	var pieces: Dictionary = {}
+	var camps: Array[Map3DUnitGround.Box] = []
+
+	func camp_clearings(_pad_share: float) -> Array[Map3DUnitGround.Box]:
+		return camps
 
 	func shown_positions() -> Dictionary:
 		return pos
@@ -67,6 +71,10 @@ func test_the_boxes_follow_the_drawn_pieces() -> void:
 	camera.look_at_from_position(Vector3(5000, 10, 0), Vector3(9000, 0, 0))
 	var seen := ground.boxes(units, SuiteData.repo(), Vector2.ZERO, 50000.0, 0.1, camera.get_frustum())
 	assert_eq(seen.map(func(b: Map3DUnitGround.Box) -> float: return roundf(b.at.x)), [9000.0], "none behind the camera")
+	units.camps = [Map3DUnitGround.Box.new(Vector2(200, 0), Vector2(40, 30), 0.0, 9.0, 0.0),
+		Map3DUnitGround.Box.new(Vector2(7000, 0), Vector2(40, 30), 0.0, 9.0, 0.0)]
+	var with_camps := ground.boxes(units, SuiteData.repo(), Vector2.ZERO, 5000.0, 0.1)
+	assert_eq(with_camps.map(func(b: Map3DUnitGround.Box) -> float: return roundf(b.at.x)), [100.0, 200.0], "and a camp's ground")
 	units.shown = false
 	assert_eq(ground.boxes(units, SuiteData.repo(), Vector2.ZERO, 50000.0, 0.1), [] as Array[Map3DUnitGround.Box], "hidden pieces clear nothing")
 

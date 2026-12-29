@@ -1,7 +1,7 @@
 class_name Map3DCampGround
 extends RefCounted
 ## What a camp's facilities (Map3DUnitCamps) and a town's fires (Map3DLayerFires) keep off: the houses, the roads, trails and streets, the
-## rivers, the woods and the sea of a built world. Worked out once, in the background (`of` reads
+## rivers and the sea of a built world. Worked out once, in the background (`of` reads
 ## only what never changes in a session), and kept in a grid, so a facility is compared with what
 ## stands near it. View-only.
 
@@ -52,7 +52,6 @@ class __Survey extends FrameLabour:
 const CELL_M := 64.0  ## the grid's cell, world metres
 
 var at_sea := func(_p: Vector2) -> bool: return false  ## whether a world XZ lies out at sea (Map3DLayerRoads.sea_test)
-var woods: Image  ## the build's canopy map, red where trees stand; null without one
 var _boxes: Array[Rect2] = []
 var _polygons: Array[PackedVector2Array] = []
 var _cells: Dictionary = {}  ## Vector2i -> Array of the obstacles that reach into it, by index
@@ -64,8 +63,6 @@ static func of(repo: DataRepository, meta: Dictionary, houses: Dictionary, sea: 
 		streets: Dictionary[String, Array] = {}) -> Map3DCampGround:
 	var out := Map3DCampGround.new()
 	out.at_sea = sea
-	var woods_path := repo.map3d_dir().path_join("bake/woods.png")
-	out.woods = Image.load_from_file(woods_path) if FileAccess.file_exists(woods_path) else null
 	for list: Array in houses.values():
 		for h: Map3DHouse in list:
 			var kind := Map3DTables.all().house_kind(h.type)
@@ -120,14 +117,6 @@ func clear(polygon: PackedVector2Array) -> bool:
 			if box.intersects(_boxes[i]) and not Geometry2D.intersect_polygons(polygon, _polygons[i]).is_empty():
 				return false
 	return true
-
-
-## Whether trees stand at world XZ `p` of a world whose pack begins at `origin`.
-func wooded(p: Vector2, origin: Vector2) -> bool:
-	if woods == null or woods.is_empty():
-		return false
-	var pixel := Vector2i(((p - origin) / Map3DLayerThemes.FIELD_MAP_M_PER_TEXEL).floor())
-	return Rect2i(Vector2i.ZERO, woods.get_size()).has_point(pixel) and woods.get_pixelv(pixel).r > 0.0
 
 
 static func _cells_of(box: Rect2) -> Array[Vector2i]:
