@@ -265,3 +265,28 @@ func test_a_save_from_before_opens_and_meets_him_on_its_first_day() -> void:
 	var again := GameState.from_dict(s.to_dict())
 	assert_eq(again.foes[them].to_dict(), s.foes[them].to_dict())
 	assert_eq(again.foes[them].garrison_of, s.foes[them].garrison_of)
+
+
+## --- looked for once from one place --------------------------------------------------------
+
+func test_one_not_seen_is_met_as_soon_as_a_column_comes_near_or_he_does() -> void:
+	var them := _a_regiment(raider, 500)
+	var sight := Sight.sight_m(repo)
+	_stand_beside(them, sight + 1)
+	for i in 3:
+		assert_false(them in Sight.meet(repo, s), "a metre out of sight")
+	_stand_beside(them, sight)
+	assert_true(them in Sight.meet(repo, s), "a step nearer")
+	s.foes.erase(them)
+	assert_true(them in Sight.meet(repo, s), "at his place again, he is seen from where he was seen before")
+
+
+func test_one_who_was_not_there_before_is_looked_for_from_everywhere() -> void:
+	var them := _a_regiment(raider, 500)
+	_stand_in_sight(them)
+	var row := s.army_roster[them]
+	s.army_roster.erase(them)
+	for i in 3:
+		Sight.meet(repo, s)
+	s.army_roster[them] = row
+	assert_true(them in Sight.meet(repo, s), "nobody has moved, but he is new")
