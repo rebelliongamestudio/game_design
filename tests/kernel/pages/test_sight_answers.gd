@@ -161,6 +161,28 @@ func test_every_change_that_sight_rests_on_is_noticed() -> void:
 	assert_false(k.sight.sees(pair[1]))
 
 
+## A town bought across the border comes over with its manor's province, and the crown sees from it at once.
+func test_a_town_that_joins_the_realm_is_looked_out_from_at_once() -> void:
+	var repo := k.data
+	var crown := repo.resolve_realm("player_realm")
+	var pair := __one_foe_near(1000)
+	var town := ""
+	for code: String in repo.burgs:
+		var at := MapManors.town_point_m(repo, code)
+		if TownLand.realm_of(repo, k.state, code) != crown and Sight.viewers_m(repo, k.state).all(func(from: Vector2i) -> bool:
+				return not MapCoords.within_m(at, from, 2 * Sight.sight_m(repo))):
+			town = code
+			break
+	assert_ne(town, "", "a town abroad, far from all of ours")
+	__edit(func(s: GameState) -> void: Play.place(repo, s, pair[1], MapManors.town_point_m(repo, town), ArmySystem.ORDER_STANDBY))
+	assert_false(k.sight.sees(pair[1]))
+	var cell := MapManors.target_cell(repo, HostMind.KIND_TOWN, town)
+	__edit(func(s: GameState) -> void: Annexation.join(repo, s, [cell], MapOwnership.provinces_of(repo, s, crown)[0], "a test"))
+	assert_eq(TownLand.realm_of(repo, k.state, town), crown)
+	__agrees("the town is ours")
+	assert_true(k.sight.sees(pair[1]))
+
+
 func test_a_marching_unit_scouts() -> void:
 	var own := String(Play.land_regiments(k.data)[0])
 	__edit(func(s: GameState) -> void:
