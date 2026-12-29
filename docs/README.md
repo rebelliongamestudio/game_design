@@ -16,6 +16,13 @@ Some documents are long. Search one for its heading rather than reading it throu
 | [COUNCIL_SYSTEM.md](design/COUNCIL_SYSTEM.md) | what the council raises and why, opinion, debates, ties, factions, the revolt, arrest and exile |
 | [REFERENCE_BOOK.md](design/REFERENCE_BOOK.md) | how an entry of THE BOOKS, the game's own reference, is written |
 
+## What the game should be
+
+| Open this | When you need |
+|---|---|
+| [intent/](design/intent/README.md) *([中文](design/intent/zh/README.md))* | what a part of the game is meant to be, before you build or judge it: a folder per module, with what is wanted and what is still to be decided |
+| [GUIDE.md](design/intent/GUIDE.md) *([中文](design/intent/zh/GUIDE.md))* | how to write down what you want, finely enough to be built |
+
 ## The story and its people
 
 | Open this | When you need |
