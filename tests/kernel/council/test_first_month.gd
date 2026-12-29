@@ -155,7 +155,9 @@ func test_a_king_who_ordered_nothing_reads_a_shorter_account() -> void:
 	__answer("later")
 	__days(5)
 	__answer("send_grain")
-	__days(24)
+	__until("c0_01t", 13)
+	__answer("leave_be")
+	__days(11)
 	var facts := __letters(MissiveLog.FIRST_ACCOUNT)[0].facts.map(func(f: Missive.Fact) -> String: return f.key)
 	assert_false("works" in facts)
 	assert_true("next" in facts)
@@ -256,11 +258,13 @@ func test_he_does_not_ask_while_the_men_are_on_their_way() -> void:
 func test_the_key_is_asked_for_once_the_granary_stands() -> void:
 	__at_the_road(true)
 	__answer("send_grain")
+	__until("c0_01t", 13)
+	__answer("leave_be")
 	var works := StoryWorks.site(data, s)
-	var left := ManorBuildings.work_days_left(data, s, works.cell, works.building)
-	__days(left - 1)
+	__days(ManorBuildings.work_days_left(data, s, works.cell, works.building) - 1)
 	assert_null(s.pending_event)
 	__until("c0_01k", 3)
+	assert_gte(s.absolute_day(), 20 + int(data.bal("beat_gap_days")), "not on the heels of the month's tax")
 	assert_true(StoryWorks.site(data, s).stands)
 
 
