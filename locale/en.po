@@ -2882,6 +2882,30 @@ msgstr "Spymaster"
 msgid "council.seat.steward.label"
 msgstr "Steward"
 
+msgid "council.template.audience_attend.any.0.text"
+msgstr "Majesty. I have no matter to lay before you today."
+
+msgid "council.template.audience_attend.any.1.text"
+msgstr "You sent for me, Majesty. Nothing in my charge needs you yet."
+
+msgid "council.template.audience_attend.blunt.0.text"
+msgstr "Majesty. I have nothing for you today, and work waiting."
+
+msgid "council.template.audience_attend.bold.0.text"
+msgstr "Majesty. I ask nothing of you today. When I do, you will hear it."
+
+msgid "council.template.audience_attend.cynical.0.text"
+msgstr "Majesty. I have nothing to report, which in my experience only means not yet."
+
+msgid "council.template.audience_attend.paranoid.0.text"
+msgstr "Majesty. I have nothing that I care to say aloud in this room."
+
+msgid "council.template.audience_attend.pious.0.text"
+msgstr "God keep you, Majesty. I have nothing to bring you but my prayers."
+
+msgid "council.template.audience_attend.schemer.0.text"
+msgstr "Majesty. A private word with nothing in it. Somebody will spend all week wondering what it was."
+
 msgid "council.template.audience_open.any.0.text"
 msgstr "You sent for me, Majesty. I am listening."
 
