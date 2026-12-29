@@ -1,5 +1,13 @@
 event_id,art_id,seed,focus_y,notes
 c0_01,V-35,painted_final,0,The First Council
+c0_01m,V-42,painted_final,0.15,A Thin Ledger (shares The Ledger's picture)
+c0_01r,V-44,painted_final,0,People on the Road (shares The Hungry Gap's picture)
+c0_01re,V-44,painted_final,0,People at the Old Granary (shares The Hungry Gap's picture)
+c0_01a,V-44,painted_final,0,Boots by the Door (shares The Hungry Gap's picture)
+c0_01ae,V-44,painted_final,0,Boots by the Door (shares The Hungry Gap's picture)
+c0_01n,V-44,painted_final,0,Nobody Ran (shares The Hungry Gap's picture)
+c0_01nh,V-44,painted_final,0,Shut Doors (shares The Hungry Gap's picture)
+c0_01k,V-43,painted_final,0,One Key (shares The Duke's Offer's picture)
 c0_02,V-36,painted_final,0,The Brotherhood of the Sheaf
 c0_03s,V-37,painted_final,0.3,Ashes on the Louthton
 c0_03l,V-38,painted_final,0,What the Spy Brought Back

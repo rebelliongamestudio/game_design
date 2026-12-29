@@ -358,6 +358,8 @@ static func event_of(type: String, c: Courier, weather: String = "") -> Dictiona
 		e["law"] = decree.law
 		e["value"] = decree.value
 		e["decree_id"] = decree.decree_id
+	if c.wastes() != "":
+		e["waste"] = c.wastes()
 	if c.house_bound():
 		e["house"] = (c.first() as CourierOrder.Summons).house
 	if not Msg.is_blank(c.report_place()):

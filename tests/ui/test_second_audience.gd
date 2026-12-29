@@ -27,6 +27,9 @@ func after_each() -> void:
 ## The court in a month two ministers have a matter, nothing waiting on the table.
 func _court() -> GameRoot:
 	session.run(&"start_campaign", [42])
+	session.fixture(func(s: GameState) -> void:
+		s.metrics["church_opinion"] = 10.0   # the Chaplain's matter
+		s.metrics["unrest"] = 60.0)   # the Chancellor's
 	for i in 24:
 		session.run(&"next_tick")
 		if session.kernel.state.pending_event != null:

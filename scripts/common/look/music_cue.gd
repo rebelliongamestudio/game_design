@@ -4,19 +4,22 @@ extends RefCounted
 ## says what each column means. MusicScore reads them from the top: the first that holds is played.
 
 const ON_TITLE := "title"
+const ON_RESULT := "result"
 const ON_DECISION := "decision"
 const ON_EVENT := "event"
 const ON_TALK := "talk"
+const ON_BATTLE := "battle"
 const ON_HAZARD := "hazard"
 const ALWAYS := "always"
-const WHENS: Array[String] = [ON_TITLE, ON_DECISION, ON_EVENT, ON_TALK, ON_HAZARD, ALWAYS]
+const WHENS: Array[String] = [ON_TITLE, ON_RESULT, ON_DECISION, ON_EVENT, ON_TALK, ON_BATTLE, ON_HAZARD, ALWAYS]
 
 var code := ""
 var when := ""             ## one of WHENS
-var of_which: Array[String] = []  ## the decisions' kinds, the events or the hazards it means
+var of_which: Array[String] = []  ## the results, the decisions' kinds, the events or the hazards it means
 var rank := 0              ## its row: the lower goes before the higher
 var fade_in_s := 0.0
 var fade_out_s := 0.0
+var hush_s := -1.0         ## how fast what was heard before makes room; -1: by its own fade_out_s
 var linger_s := 0.0
 var plays_out := false
 var pieces: Array[MusicPiece] = []  ## music_pieces.csv, in its order
@@ -31,6 +34,8 @@ static func of(line: CsvLine) -> MusicCue:
 	out.of_which = line.parts("of")
 	out.fade_in_s = line.number("fade_in_s")
 	out.fade_out_s = line.number("fade_out_s")
+	if line.text("hush_s") != "":
+		out.hush_s = line.number("hush_s")
 	out.linger_s = line.number("linger_s")
 	out.plays_out = line.flag("plays_out")
 	return out

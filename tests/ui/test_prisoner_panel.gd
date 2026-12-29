@@ -131,6 +131,22 @@ func test_a_storm_of_ours_is_won_or_thrown_back() -> void:
 		assert_eq(panel.get_node("%Verdict").text, case[3], str(case))
 		assert_eq(String(panel.get_node("%Summary").text).contains("neither side"), case[0] == "def", "the account says the same: %s" % [case])
 
+## Three men in ten is where a victory turns dear; a window that lets one choose among all battles tells no end.
+func test_a_result_is_won_dearly_won_or_lost() -> void:
+	var panel: BattleReportPanel = load("res://scenes/panels/battle_report_panel.tscn").instantiate()
+	add_child_autofree(panel)
+	assert_eq(panel.told_end(), "", "nothing was opened")
+	for case: Array in [["att", 29, "won"], ["att", 30, "dearly"], ["def", 0, "lost"], ["", 90, ""]]:
+		var view: BattleView = Rows.fill(BattleView.new(), {"detailed_reports": [_result({"battle_id": 7, "place": "The ford", "duration_days": 3,
+			"participants": [{"unit_code": "u", "side": "att"}], "outcome": {"why": "routed", "winner": case[0]},
+			"personnel": {"own": {"participants": 100, "fit": 0, "wounded": case[1], "dead": 0, "captured": 0, "released": 0}}})]})
+		panel.show_view(view, 7)
+		assert_eq(panel.told_end(), case[2], str(case))
+		panel.show_view(view)
+		assert_eq(panel.told_end(), "", "the menu of them all")
+	panel.close()
+	assert_eq(panel.told_end(), "")
+
 func test_the_result_names_what_the_king_staked() -> void:
 	var panel: Control = load("res://scenes/panels/battle_report_panel.tscn").instantiate()
 	add_child_autofree(panel)

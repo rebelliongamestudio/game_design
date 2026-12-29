@@ -1,7 +1,11 @@
-cue,when,of,fade_in_s,fade_out_s,linger_s,plays_out,notes
-title,title,,1.5,2.5,0,0,"What the score plays, and when: the first row from the top that holds is the one heard (MusicScore). when = title: the title stands; decision: a battle's decision of one of the kinds in `of` waits before the player; event: one of the events in `of` is on the stage; talk: somebody speaks in the audience window (not the opening narration); hazard: one of the hazards in `of` lies on the realm; always. fade_in_s / fade_out_s: how its music comes and goes. linger_s: how long it stays once its row no longer holds and a lower one does (a higher one takes its place at once). plays_out 1: one piece, once, heard to its end even if the scene closes before it; 0: its pieces by turns for as long as the row holds"
-standoff,decision,encounter|parley|tactics,3,6,10,0,"the lines face each other: the notice, the parley and the choice of tactics; linger_s carries it over the moment between two of them"
-lament,event,c0_31f|c0_31g|c0_31c,2,4,0,1,"the song Corvin sings in the street (C0-31F, C0-31G, C0-31C)"
-council,talk,,4,6,6,0,"under the ministers' words, an event's and a quarrel's; linger_s carries it from one audience to the next"
-hungry_year,hazard,dearth,5,8,0,0,"the lean year the reign begins in, until its harvest (hazard_kinds.csv Dearth)"
-map,always,,5,6,0,0,"governing the realm: everything that has no music of its own yet"
+cue,when,of,fade_in_s,fade_out_s,hush_s,linger_s,plays_out,notes
+title,title,,1.5,2.5,,0,0,"What the score plays, and when: the first row from the top that holds is the one heard (MusicScore). when = title: the title stands; result: the result of one battle is open before the player and it went one of the ways in `of` (won, dearly, lost; battle_dear_permille); decision: a battle's decision of one of the kinds in `of` waits before the player; event: one of the events in `of` is on the stage; talk: somebody speaks in the audience window (not the opening narration); battle: men of the crown's are in a battle where a round has been fought; hazard: one of the hazards in `of` lies on the realm; always. fade_in_s / fade_out_s: how its music comes and goes. hush_s: how fast what was heard before goes when this one begins, blank for its own fade_out_s. linger_s: how long it stays once its row no longer holds and a lower one does (a higher one takes its place at once). plays_out 1: one piece, once, heard to its end, with the silence after it, even if the scene closes before it; 0: its pieces by turns for as long as the row holds"
+won,result,won,0.05,2,0.6,0,1,"the result of a battle opens, not the battle's end: the music does not tell it before the king has it"
+won_dearly,result,dearly,0.05,2,0.6,0,1,
+lost,result,lost,0.05,2,0.6,0,1,
+lament,event,c0_31f|c0_31g|c0_31c,2,4,,0,1,"the song Corvin sings in the street (C0-31F, C0-31G, C0-31C)"
+council,talk,,4,6,,6,0,"under the ministers' words, an event's and a quarrel's; linger_s carries it from one audience to the next"
+battle,battle,,2,6,,8,0,"from the first blows, after the stand-off, until the last battle of the crown's is over; under the talk, so that words are heard"
+standoff,decision,encounter|parley|tactics,3,6,,20,0,"the lines face each other: the notice, the parley and the choice of tactics; linger_s carries it from one of them to the next, and over the day between the last and the first blows"
+hungry_year,hazard,dearth,5,8,,0,0,"the lean year the reign begins in, until its harvest (hazard_kinds.csv Dearth)"
+map,always,,5,6,,0,0,governing the realm: everything that has no music of its own yet

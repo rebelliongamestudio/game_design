@@ -424,6 +424,11 @@ func result_of_the_day_stands() -> bool:
 	return report_panel != null and report_panel.visible and host.session.clock.is_holding("battle_result")
 
 
+## How the battle whose result stands before the player went (BattleReportPanel.told_end), "" for none.
+func told_end() -> String:
+	return report_panel.told_end() if report_panel != null else ""
+
+
 func __make_report_panel() -> void:
 	if report_panel != null:
 		return

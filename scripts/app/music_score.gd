@@ -30,10 +30,10 @@ func _process(delta: float) -> void:
 		__over = 0.0
 	elif __gives_way_to(due, delta):
 		__turn_to(due)
-	if __player == null and not __played_out:
+	if __player == null:
 		if __on:
 			__silence -= delta
-		if __silence <= 0.0:
+		if __silence <= 0.0 and not __played_out:
 			__play_next()
 
 
@@ -72,6 +72,8 @@ func __holds(one: MusicCue) -> bool:
 	if game == null or __host.state == GameShell.State.MENU:
 		return false
 	match one.when:
+		MusicCue.ON_RESULT:
+			return __host.battles.told_end() in one.of_which
 		MusicCue.ON_DECISION:
 			return __host.battles.asked_kind() in one.of_which
 		MusicCue.ON_EVENT:
@@ -79,6 +81,9 @@ func __holds(one: MusicCue) -> bool:
 			return told != null and told.event.event_id in one.of_which
 		MusicCue.ON_TALK:
 			return __beat() != null and not __beat() is OpeningNarration.Page
+		MusicCue.ON_BATTLE:
+			var data := __host.session.kernel.data
+			return BattlePresentation.is_fighting(data, game, data.resolve_realm("player_realm"))
 		MusicCue.ON_HAZARD:
 			return one.of_which.any(func(id: String) -> bool: return Hazards.is_active(game, id))
 	return false
@@ -91,12 +96,12 @@ func __beat() -> ConversationBeats.Beat:
 
 
 ## Whether the cue that is heard makes way for `due`: at once for one before it in the table, else
-## when it has been played out or has lingered.
+## when it has been played out, with the silence after it, or has lingered.
 func __gives_way_to(due: MusicCue, delta: float) -> bool:
 	if __cue == null or due.rank < __cue.rank:
 		return true
 	if __cue.plays_out:
-		return __played_out and __player == null
+		return __played_out and __player == null and __silence <= 0.0
 	__over += delta
 	return __over >= __cue.linger_s
 
@@ -118,7 +123,7 @@ func __turn_to(due: MusicCue) -> void:
 		return
 	if not gone.plays_out and due.when != MusicCue.ON_TITLE:
 		__left_at[gone.code] = __player.get_playback_position()
-	__fade_away(__player, gone.fade_out_s)
+	__fade_away(__player, gone.fade_out_s if due.hush_s < 0.0 else due.hush_s)
 	__player = null
 
 

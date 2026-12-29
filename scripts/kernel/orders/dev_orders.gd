@@ -49,11 +49,13 @@ static func open_event(events: EventSystem, state: GameState, id: String) -> Dic
 
 
 ## Answers every event that waits with the first of its answers, so that the reign goes on.
-static func answer_events(events: EventSystem, state: GameState) -> void:
+static func answer_events(events: EventSystem, actions: ActionSystem, state: GameState) -> void:
 	while state.pending_event != null:
-		if events.apply_choice(state.pending_event.choices[0].choice_id, state) == null:
+		var answered := events.apply_choice(state.pending_event.choices[0].choice_id, state)
+		if answered == null:
 			push_error("DevOrders: event %s takes none of its answers" % state.pending_event.event_id)
 			return
+		AnswerOrders.carry_out(actions, state, answered)
 
 
 ## The answer a reign with nobody giving orders gives `decision`, the day's pending one: a face-off goes

@@ -337,7 +337,7 @@ func test_the_manor_card_offers_the_orders_the_crown_can_give() -> void:
 	var begun := MapCards.manor_card(real, state, own)
 	assert_eq(begun.slots.size(), 1)
 	assert_true(begun.slot("mill").is_work())
-	assert_eq(begun.slot("mill").days_left, real.manor_buildings["mill"].build_days)
+	assert_eq(begun.slot("mill").days_left, ManorBuildings.days_to_build(real, state, own, "mill"))
 	assert_eq(begun.slot("mill").pull_down.request.action_code, "MANOR_DEMOLISH")
 	assert_true(begun.slot("mill").pull_down.allowed())
 	var begun_fields := _fields(state, begun)

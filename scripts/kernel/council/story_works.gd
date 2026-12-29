@@ -74,6 +74,61 @@ static func nearest(repo: DataRepository, state: GameState, arm: String) -> Stri
 	return best
 
 
+## The first of the king's men by the works, in code order, "" for nobody.
+static func first_there(repo: DataRepository, state: GameState) -> String:
+	var there := men_there(repo, state)
+	return "" if there.is_empty() else there[0]
+
+
+## Whether a regiment of the king's stands by the works, marches there, or has the order to on its way.
+static func men_bound(repo: DataRepository, state: GameState) -> bool:
+	var works := site(repo, state)
+	if works.cell < 0:
+		return false
+	if not men_there(repo, state).is_empty():
+		return true
+	var at := __point(repo, works.cell)
+	var reach := int(repo.bal("works_men_km") * 1000.0)
+	return __men(repo, state, "").any(func(code: String) -> bool:
+		var entry := state.regiments[code]
+		var riding := CourierSystem.riding_march(state, code)
+		return (riding != null and MapCoords.within_m(riding.dest(), at, reach)) or (entry.order == ArmySystem.ORDER_MARCH \
+			and MapCoords.within_m(Vector2i(entry.dest_x_m, entry.dest_y_m), at, reach)))
+
+
+## The orders that send the nearest regiment of `arm` to the works: the capital feeds it, by a warrant that
+## rides with the march. None where there is nobody to send.
+static func orders_to_go(repo: DataRepository, state: GameState, arm: String) -> Array[ActionRequest]:
+	var out: Array[ActionRequest] = []
+	var code := nearest(repo, state, arm)
+	if code == "":
+		return out
+	var town := CapitalGuard.capital(repo)
+	if SupplyLines.town_of(state, code) != town:
+		out.append(ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": town, "rate": 1000, "with_column": true}))
+	out.append(__march(repo, code, __point(repo, site(repo, state).cell)))
+	return out
+
+
+static func orders_to_camp(repo: DataRepository, state: GameState) -> Array[ActionRequest]:
+	var out: Array[ActionRequest] = []
+	for code in men_there(repo, state):
+		out.append(ActionRequest.make(CampOrders.PITCH, {"regiment": code}))
+	return out
+
+
+static func orders_home(repo: DataRepository, state: GameState) -> Array[ActionRequest]:
+	var out: Array[ActionRequest] = []
+	for code in men_there(repo, state):
+		out.append(__march(repo, code, MapManors.town_point_m(repo, CapitalGuard.capital(repo))))
+	return out
+
+
+static func __march(repo: DataRepository, code: String, to: Vector2i) -> ActionRequest:
+	var at := MapCoords.metres_to_pack(repo, to)
+	return ActionRequest.make("ARMY_MARCH", {"regiment": code, "x": at.x, "y": at.y})
+
+
 ## What a scene may call the works by: {works_manor} and {works_building}, the params Words reads as a
 ## manor and a building.
 static func words(repo: DataRepository, state: GameState) -> Dictionary:

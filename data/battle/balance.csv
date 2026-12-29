@@ -72,7 +72,7 @@ battle_pursuit_loss_max_permille,300,"leaving a battle: the most of its fit men 
 ai_leave_price_permille,1000,"enemy AI: a commander in a battle asks for so much less than his doctrine's odds, per mille of the share of his men that leaving would cost him (BattlePursuit.price_permille) *(tune)*"
 battle_retreat_morale_loss,5,One morale loss when a real withdrawal starts
 host_depot_refill_days,20,"the depot at a host's camp (HostDepots): the days of the whole host its realm brings there at each month's end, up to the doctrine's depot_days (ai_doctrines.csv). Under thirty, so a host that stays over the border empties it, open road or not *(tune)*"
-host_depot_burnt_days,90,"the depot at a host's camp (HostDepots): for so many days after the crown burned it nothing is brought there *(tune)*"
+host_depot_burnt_days,150,"the depot at a host's camp (HostDepots): for so many days after the crown burned it nothing is brought there *(tune)*"
 camp_burn_reach_m,5000,"burning a camp (CampBurning): a regiment of the crown's within so many metres of it burns the depot, and an enemy column as near keeps it off. No less than battle_contact_km, so that a guard who stands there is fought first *(tune)*"
 host_forage_days,10,"a hungry host (HostHunger): with fewer days of food than this in hand, all its columns' together, it lives off the land besides *(tune)*"
 host_forage_provinces,1,"a hungry host: its foragers go to the richest of so many of the crown's provinces nearest to it, beside the one it stands in (HostErrands) *(tune)*"

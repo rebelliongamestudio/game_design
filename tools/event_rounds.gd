@@ -3,6 +3,7 @@ extends RefCounted
 ## effects promises, against what the state shows afterwards.
 
 
+const InvasionPlay := preload("res://tests/invasion_play.gd")
 const EARLIEST := {"c0_": 6, "war": 7, "c0_01": 1}  ## the month from which a state is taken, by event or by how the id begins
 
 
@@ -114,6 +115,14 @@ static func __set(repo: DataRepository, state: GameState, clause: String, wanted
 			if state.characters.has(thinks): state.characters[thinks].opinion = int(value.get_slice(":", 1)) - (0 if wanted else 1)
 		"arc":
 			ChapterArc.edit_of(state, value.get_slice(":", 0)).end(value.get_slice(":", 1) if wanted else "", state.tick, {})
+		"works_begun", "works_going_up":
+			var field: int = ManorBuildings.grain_manors(repo, state)[0]
+			if wanted: ManorBuildings.start_work(repo, state, field, "granary", "test")
+			elif name == "works_going_up": ManorBuildings.build(repo, state, field, "granary", "test")
+		"men_at_works":
+			var code := StoryWorks.nearest(repo, state, value if "=" in clause else "infantry")
+			if wanted and code != "":
+				InvasionPlay.arrive(repo, state, code, MapManors.target_point_m(repo, HostMind.KIND_MANOR, str(StoryWorks.site(repo, state).cell)))
 		"faction_spent":
 			state.factions.erase(value)
 			FactionSystem.found(repo, state, value, "petition", 60, [])
@@ -145,12 +154,12 @@ static func __seat(state: GameState, seat: String) -> void:
 ## find nothing to do.
 static func unsaid(effects: String, done: Array[Effect]) -> Array[String]:
 	var out: Array[String] = []
-	var kinds := {"gold": "metric", "training": "metric", "rel": "relationship", "schedule_day": "schedule", "await": "schedule"}
+	var kinds := {"gold": "metric", "training": "metric", "rel": "relationship", "schedule_day": "schedule", "await": "schedule", "send_men": "order", "camp_men": "order", "call_men_home": "order"}
 	var left := done.map(__op_of)
 	for raw: String in effects.split(";", false):
 		var op := raw.strip_edges()
 		var kind := op.get_slice(":", 0)
-		if op == "" or kind in ["branch", "harvest_works", "manor_work", "show_manor", "show_regiment"]:
+		if op == "" or kind in ["branch", "harvest_works", "manor_work", "show_manor", "show_regiment", "works_delay"]:
 			continue
 		var at := left.find(kinds.get(kind, kind))
 		if at < 0:
@@ -164,7 +173,9 @@ static func unsaid(effects: String, done: Array[Effect]) -> Array[String]:
 static func __op_of(effect: Effect) -> String:
 	if effect is EventEffects.LawSet:
 		return "decree" if (effect as EventEffects.LawSet).decreed else "law"
-	return "metric" if effect is Change.OfMetric else effect.get("kind")
+	if effect is EventEffects.Ordered:
+		return "order"
+	return "metric" if effect is Change.OfMetric else "" if effect is Effect.Note else effect.get("kind")
 
 
 ## What an answer says of the metrics, metric -> delta.
