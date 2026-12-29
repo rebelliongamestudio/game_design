@@ -86,6 +86,10 @@ func __holds(one: MusicCue) -> bool:
 			return BattlePresentation.is_fighting(data, game, data.resolve_realm("player_realm"))
 		MusicCue.ON_HAZARD:
 			return one.of_which.any(func(id: String) -> bool: return Hazards.is_active(game, id))
+		MusicCue.ON_SEASON:
+			return game.season() in one.of_which
+		MusicCue.ON_YEAR:
+			return str(game.year()) in one.of_which
 	return false
 
 

@@ -8,11 +8,13 @@ const Policies := preload("res://tools/balance/chapter0_policies.gd")
 ## The months in which a king who gives orders moves the tariff and commissions
 ## a road, which EV-07 and EV-09 wait for.
 const ORDER_MONTHS := [10, 22, 34]
+## How the ids of the pool's events begin.
+const POOL := "ev_"
 
 var repo: DataRepository
 var months := 36
-## The real day loop (armies, raids and battles) instead of the month's
-## settlement alone.
+## The real day loop (armies, raids and battles) through the whole reign, instead of the month's
+## settlement alone wherever no scene waits for its day (__go_on).
 var by_day := false
 var with_orders := false
 
@@ -53,36 +55,25 @@ func play(seed_value: int) -> Dictionary:
 	rng.seed = seed_value
 	var out := {"fired": [], "open": [], "dry": [], "eligible": {}, "longest_quiet": 0, "finished": false}
 	var quiet := 0
+	__hear(player, rng, out)
 	while player.state().tick < months:
 		var before := player.state().tick
-		if by_day:
-			while player.state().tick == before:
-				var day := player.play_day()
-				if day.status != Progress.COMPLETE:
-					push_error("ambient_run: seed %d stopped: %s" % [seed_value, day.error])
-					return out
-		elif player.play_month() == null:
-			push_error("ambient_run: seed %d stopped in month %d" % [seed_value, before])
-			return out
+		var spoke := false
+		while player.state().tick == before:
+			if not __go_on(player):
+				push_error("ambient_run: seed %d stopped in month %d" % [seed_value, before])
+				return out
+			if player.state().tick == before:
+				spoke = not __hear(player, rng, out).is_empty() or spoke
 		var month := player.state().tick
-		var beat := false
 		if player.state().pending_event == null:
 			out["eligible"][month] = events.eligible(player.state()).size()
 			if player.state().event_state.pity > int(repo.bal("event_pity_ticks")):
 				(out["dry"] as Array).append(month)
-		var spoke := false
-		while player.state().pending_event != null:
-			var ev := player.state().pending_event
-			var id := ev.event_id
-			spoke = true
-			if id.begins_with("ev_"):
-				(out["fired"] as Array).append([month, id])
-			else:
-				beat = true
-			player.run(&"apply_event_choice", [ev.choices[rng.randi_range(0, ev.choices.size() - 1)].choice_id])
-		if not beat:
+		var heard := __hear(player, rng, out)
+		if heard.all(func(id: String) -> bool: return id.begins_with(POOL)):
 			(out["open"] as Array).append(month)
-		quiet = 0 if spoke else quiet + 1
+		quiet = 0 if spoke or not heard.is_empty() else quiet + 1
 		out["longest_quiet"] = maxi(int(out["longest_quiet"]), quiet)
 		if with_orders and month in ORDER_MONTHS:
 			player.run(&"try_execute", [ActionRequest.make(CourierOrder.Decree.ACTION, {"law": "tariff_rate",
@@ -90,6 +81,27 @@ func play(seed_value: int) -> Dictionary:
 			player.run(&"try_execute", [RealmOrders.granary(player.kernel.data, player.state()).request])
 	out["finished"] = true
 	return out
+
+
+## The next day, or the rest of the month at once. While a scene of the story waits for its day
+## (`schedule_day:`) the days are played: a month at once opens one such scene at most, and the others
+## would come a month each, in the months the story leaves to the pool. False when the kernel stopped.
+func __go_on(player: Policies) -> bool:
+	if by_day or player.state().event_state.scheduled.any(func(beat: EventState.Beat) -> bool: return beat.due_day > 0):
+		return player.play_day().status == Progress.COMPLETE
+	return player.play_month() != null
+
+
+## Answers whatever waits for the king, those of the pool noted in `out`: the ids, in order.
+func __hear(player: Policies, rng: RandomNumberGenerator, out: Dictionary) -> Array[String]:
+	var heard: Array[String] = []
+	while player.state().pending_event != null:
+		var ev := player.state().pending_event
+		heard.append(ev.event_id)
+		if ev.event_id.begins_with(POOL):
+			(out["fired"] as Array).append([player.state().tick, ev.event_id])
+		player.run(&"apply_event_choice", [ev.choices[rng.randi_range(0, ev.choices.size() - 1)].choice_id])
+	return heard
 
 
 ## The events of `fired` that had already come once, as [months since, id].
