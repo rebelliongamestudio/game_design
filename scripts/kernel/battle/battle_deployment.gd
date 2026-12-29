@@ -181,7 +181,7 @@ static func __close_lines(repo: DataRepository, state: GameState, battle: Battle
 
 
 ## Whether the lines, still apart, close as things stand now. The day's round is fought in the same
-## step, so what draws the map asks this while the day runs (BattleTacticUse.riding_out).
+## step, so what draws the map asks this while the day runs (BattleAnswers.riding_out).
 static func closes_today(repo: DataRepository, state: GameState, battle: Battle) -> bool:
 	return not battle.ground.joined_day >= 0 and not battle.ground.cells.is_empty() and __may_join(repo, state, battle)
 

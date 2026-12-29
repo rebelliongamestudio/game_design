@@ -38,6 +38,28 @@ func test_horse_charges_on_the_day_the_lines_close() -> void:
 	assert_eq(Personnel.count(f.state, f.att[0], "dead"), 5)
 
 
+func test_horse_that_charge_spears_lose_more_themselves() -> void:
+	for arm: String in ["spearman", "halberdier"]:
+		var f := _field(["cavalry"], [arm])
+		Drawn.fixed_losses(f.repo, 100)
+		assert_true(_charging(f, f.att[0]))
+		var context := Drawn.context(f, f.att[0])
+		assert_eq([context.kind, context.loss_permille], ["braced", int(f.repo.bal("battle_context_braced_permille"))], arm)
+		assert_eq(Drawn.context(f, f.def[0]).kind, "shock", "the charge does its harm all the same")
+		Drawn.fight(f)
+		Drawn.next_day(f)
+		assert_eq(Drawn.context(f, f.att[0]).kind, "melee", "they regroup: no charge, no more loss than any")
+
+
+func test_only_a_block_mostly_of_spears_is_braced() -> void:
+	var f := _field(["cavalry"], ["spearman"])
+	var foe := String(f.def[0])
+	assert_true(BattleCharge.into_spears(f.repo, f.state, f.att[0], foe))
+	assert_false(BattleCharge.into_spears(f.repo, f.state, foe, f.att[0]), "foot do not charge")
+	f.repo.balance["battle_context_arm_threshold_permille"] = 1001
+	assert_false(BattleCharge.into_spears(f.repo, f.state, f.att[0], foe))
+
+
 func test_a_charge_needs_a_day_to_regroup() -> void:
 	var f := _field(["cavalry"], ["infantry"])
 	Drawn.fixed_losses(f.repo, 0)

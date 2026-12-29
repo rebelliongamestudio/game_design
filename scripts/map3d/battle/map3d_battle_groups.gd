@@ -46,11 +46,6 @@ static func sample(ctx: Map3DContext, game: Map3DGameView, code: String) -> Samp
 	return out
 
 
-## The fights of `battle` today.
-static func fights(_ctx: Map3DContext, game: Map3DGameView, battle: Battle) -> Array[LinePair]:
-	return game.battles.fights(battle.id)
-
-
 ## The figures of `code`: as many as its men call for (Map3DBlock.figures), who are shared out among
 ## them; the block thins from the back as they are lost. `men` are those the crown knows of,
 ## so the block tells no more than the unit's bar.
