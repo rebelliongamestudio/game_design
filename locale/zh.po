@@ -584,7 +584,7 @@ msgid "battle.duel.price.chosen"
 msgstr "{character}以入选为荣，对你的好感增加 {amount}。"
 
 msgid "battle.duel.price.house"
-msgstr "若他阵亡，{house}家族在国中每人对你的好感减少 {amount}。"
+msgstr "{character}若阵亡，{house}家族在国中每人对你的好感减少 {amount}。"
 
 msgid "battle.duel.price.legitimacy"
 msgstr "正统性减少 {amount}。"
@@ -597,6 +597,15 @@ msgstr "{character}未被选中，对你的好感减少 {amount}。"
 
 msgid "battle.duel.price.sent_to_lose"
 msgstr "明有更强者可以出阵，{character}却被派去迎战胜过自己的对手：对你的好感减少 {amount}。"
+
+msgid "battle.duel.stake.foe_taken"
+msgstr "{character}若落败，或被俘，或丧命。"
+
+msgid "battle.duel.stake.foe_wounded"
+msgstr "{character}若落败，最坏不过负伤。"
+
+msgid "battle.duel.stake.morale"
+msgstr "胜方士气增加 {amount}，败方士气减少 {amount}。"
 
 msgid "battle.duel.worst.captured"
 msgstr "被俘。"
@@ -26409,36 +26418,36 @@ msgid "ui.battle.parley.duel_won"
 msgstr "{character}单挑击败了{character_to}。"
 
 msgid "ui.battle.parley.effect_chivalry"
-msgstr "骑士风尚 {delta_signed} — {reason}"
+msgstr "骑士风尚 {delta_signed}"
 
 msgid "ui.battle.parley.effect_church"
-msgstr "教会好感 {delta_signed} — {reason}"
+msgstr "教会好感 {delta_signed}"
 
 msgid "ui.battle.parley.effect_gold"
-msgstr "国库 {delta_signed} 金 — {reason}"
+msgstr "国库 {delta_signed} 金"
 
 msgid "ui.battle.parley.effect_legitimacy"
-msgstr "正统性 {delta_signed} — {reason}"
+msgstr "正统性 {delta_signed}"
 
 msgid "ui.battle.parley.effect_morale"
-msgstr "{regiment}：士气 {delta_signed} — {reason}"
+msgstr "{regiment}：士气 {delta_signed}"
 
 msgid "ui.battle.parley.effect_morale_many"
 msgid_plural "ui.battle.parley.effect_morale_many"
-msgstr[0] "{n} 个军团：士气 {delta_signed} — {reason}"
+msgstr[0] "{n} 个军团：士气 {delta_signed}"
 
 msgid "ui.battle.parley.effect_opinion"
-msgstr "{character}：好感 {delta_signed} — {reason}"
+msgstr "{character}：好感 {delta_signed}"
 
 msgid "ui.battle.parley.effect_opinion_count"
 msgid_plural "ui.battle.parley.effect_opinion_count"
-msgstr[0] "{n} 人好感各 {delta_signed} — {reason}"
+msgstr[0] "{n} 人好感各 {delta_signed}"
 
 msgid "ui.battle.parley.effect_opinion_many"
-msgstr "{items}：好感各 {delta_signed} — {reason}"
+msgstr "{items}：好感各 {delta_signed}"
 
 msgid "ui.battle.parley.effect_prestige"
-msgstr "{character}：威望 {delta_signed} — {reason}"
+msgstr "{character}：威望 {delta_signed}"
 
 msgid "ui.battle.parley.man"
 msgstr "{name}，{house}家族：军事 {martial}，胆识 {boldness}。最坏结局：{worst_lower}"
@@ -26469,6 +26478,9 @@ msgstr "{place}：国王阵前之举"
 
 msgid "ui.battle.parley.uncalled"
 msgstr "两军已列阵，尚无人出阵。你可派一名勇士出阵，向对方叫阵。"
+
+msgid "ui.battle.parley.watching"
+msgstr "点击地图，直接看结果。"
 
 msgid "ui.battle.riding"
 msgstr "信使正送去：{order}。"

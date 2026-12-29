@@ -5,6 +5,7 @@ extends "res://tests/ui/battle_window_test.gd"
 ## result stays up with the clock stopped, and "Go on" runs the clock on to the king's rite, whose
 ## result ends in "To battle".
 const Rows := preload("res://tests/view_rows.gd")
+const SHOW_LIMIT_S := 60.0  ## the show plays in real seconds, and a busy machine draws few frames in one
 
 
 func _first_champion(parley: BattleParleyPanel) -> Button:
@@ -55,7 +56,7 @@ func test_choosing_a_champion_shows_the_result_and_holds_the_clock() -> void:
 	var battle_id := _pending().battle_id
 	button.pressed.emit()
 	var go_on: Button = parley.find_child("GoOn", true, false)
-	await wait_until(func() -> bool: return go_on.visible, 3.0)
+	await _until_told(root, go_on)
 	assert_true(parley.visible, "the window stays for the result")
 	assert_true(go_on.visible)
 	var duel := (session.kernel.query(&"battle_view") as BattleView).field_of(battle_id).duel
@@ -80,6 +81,104 @@ func test_choosing_a_champion_shows_the_result_and_holds_the_clock() -> void:
 			tr("battle.duel.fate." + fate), "the loser's fate: " + fate)
 
 
+## The duel is seen first: while the champions ride nothing is told of it, the camera has gone to them and the
+## clock is held; the outcome opens when the show has told it, and once it is read the camera goes back.
+func test_the_duel_is_watched_before_it_is_told() -> void:
+	var root: GameRoot = await _to_parley(1)
+	var parley := _parley(root)
+	var view := root.reign_screen().map3d_view()
+	var window: Control = parley.find_child("Window", true, false)
+	var watching: Control = parley.find_child("Watching", true, false)
+	var before := view._ctx.cam.distance
+	_first_champion(parley).pressed.emit()
+	await wait_until(func() -> bool:
+		root._process(0.0)
+		return view.is_showing_untold() and view._ctx.cam.distance != before, SHOW_LIMIT_S)
+	assert_true(view.is_showing_untold(), "the champions ride")
+	if not view.is_showing_untold():
+		return
+	assert_false(window.visible, "nothing is told while they do")
+	assert_true(watching.visible, "but how to go straight to the outcome")
+	assert_true(session.clock.is_holding("parley_result"))
+	assert_almost_eq(view._ctx.cam.distance, session.kernel.data.bal("map3d_show_camera_m"), 1.0, "the camera is with the riders")
+	TranslationServer.set_locale("zh")
+	await wait_process_frames(2)
+	assert_false(window.visible, "a change of language tells nothing either")
+	TranslationServer.set_locale("en")
+	view._units.duel_show.finish()
+	root._process(0.0)
+	assert_true(window.visible, "seen or skipped, it is told")
+	assert_false(watching.visible)
+	(parley.find_child("GoOn", true, false) as Button).pressed.emit()
+	assert_almost_eq(view._ctx.cam.distance, before, 1.0, "and the camera stands where it stood")
+
+
+## The champions ride, the window folded over them.
+func _to_ride(speed: int) -> GameRoot:
+	var root: GameRoot = await _to_parley(speed)
+	_first_champion(_parley(root)).pressed.emit()
+	await wait_until(func() -> bool:
+		root._process(0.0)
+		return root.reign_screen().map3d_view().is_showing_untold(), SHOW_LIMIT_S)
+	assert_true(root.reign_screen().map3d_view().is_showing_untold(), "the champions ride")
+	return root
+
+
+## The outcome stands before the player, and once it is read the clock runs on at `speed`.
+func _told_then_runs_on(root: GameRoot, speed: int) -> void:
+	var parley := _parley(root)
+	var go_on: Button = parley.find_child("GoOn", true, false)
+	await _until_told(root, go_on)
+	assert_true(go_on.is_visible_in_tree(), "the outcome is told")
+	assert_true(session.clock.is_holding("parley_result"), "and the clock waits until it is read")
+	go_on.pressed.emit()
+	assert_false(session.clock.is_holding("parley_result"))
+	assert_eq(session.clock.speed, speed, "the clock runs on")
+
+
+func test_the_war_room_opened_over_the_ride_leaves_the_outcome_to_be_told() -> void:
+	var root: GameRoot = await _to_ride(2)
+	var parley := _parley(root)
+	root.bottom_bar().button("WAR ROOM").pressed.emit()
+	await wait_process_frames(3)
+	root._process(0.0)
+	assert_true(root.war_room_screen().visible, "the room opens")
+	assert_false(parley.visible, "nothing of the duel stands over the room")
+	assert_true(session.clock.is_holding("parley_result"), "no day passes over an outcome not told")
+	(root.war_room_screen().get_node("%Close") as Button).pressed.emit()
+	await wait_process_frames(3)
+	await _told_then_runs_on(root, 2)
+
+
+func test_another_screen_opened_over_the_ride_tells_the_outcome() -> void:
+	var root: GameRoot = await _to_ride(2)
+	root._switch_to(GameShell.State.CONVERSATION)
+	await wait_process_frames(2)
+	await _told_then_runs_on(root, 2)
+
+
+func test_the_pause_menu_over_the_ride_leaves_the_outcome_standing_under_it() -> void:
+	var root: GameRoot = await _to_ride(2)
+	root.toggle_pause_menu()
+	assert_true(root.pause_menu().visible)
+	await _until_told(root, _parley(root).find_child("GoOn", true, false))
+	root.toggle_pause_menu()
+	assert_false(root.pause_menu().visible)
+	await _told_then_runs_on(root, 2)
+
+
+## A reign loaded over the ride has nothing to tell of the one it replaced, and its clock is free.
+func test_a_reign_loaded_over_the_ride_is_told_nothing_of_the_old_one() -> void:
+	var root: GameRoot = await _to_ride(2)
+	assert_true(session.run(&"save_campaign", [session.save_path, session.clock.resume_speed]))
+	await root.load_saved_reign()
+	for i: int in 3:
+		root._process(0.0)
+		await wait_process_frames(1)
+	assert_false(_parley(root).visible, "the letters tell what the save already holds")
+	assert_false(session.clock.is_holding("parley_result"), "nothing holds the clock")
+
+
 func test_the_result_read_resumes_at_the_remembered_speed() -> void:
 	var root: GameRoot = await _to_parley(4)
 	var parley := _parley(root)
@@ -90,7 +189,7 @@ func test_the_result_read_resumes_at_the_remembered_speed() -> void:
 	assert_eq(session.clock.speed, 0, "the parley stopped the clock")
 	button.pressed.emit()
 	var go_on: Button = parley.find_child("GoOn", true, false)
-	await wait_until(func() -> bool: return go_on.visible, 3.0)
+	await _until_told(root, go_on)
 	assert_eq(session.clock.speed, 0)
 	go_on.pressed.emit()
 	assert_false(parley.visible, "Go on closes the window")
@@ -120,8 +219,23 @@ func _to_result(speed: int) -> GameRoot:
 		return root
 	button.pressed.emit()
 	var go_on: Button = parley.find_child("GoOn", true, false)
-	await wait_until(func() -> bool: return go_on.visible, 3.0)
+	await _until_told(root, go_on)
 	return root
+
+
+## The outcome stands, `button` under it: the show that comes before it is ended as a click on the map ends it.
+func _until_told(root: GameRoot, button: Button) -> void:
+	await wait_until(func() -> bool:
+		root._process(0.0)
+		_skip_show(root)
+		return button.is_visible_in_tree(), SHOW_LIMIT_S)
+
+
+func _skip_show(root: GameRoot) -> void:
+	var view := root.reign_screen().map3d_view()
+	if view.is_showing_untold():
+		view._units.duel_show.finish()
+		view._units.rite_show.finish()
 
 
 ## Space pressed as the player presses it.
@@ -230,9 +344,10 @@ func test_every_answer_to_a_challenge_is_in_sight() -> void:
 		while men.size() < 6:
 			var more := DecisionView.Champion.new()
 			more.choice = "champion:more_%d" % men.size()
-			more.man = men[0].man
+			more.man = BattlePresentation.man_view(session.kernel.data, session.kernel.state, "char_lord_malvern")
 			more.odds_word = men[0].odds_word
 			more.worst = men[0].worst
+			more.stake = men[0].stake
 			more.price = men[0].price
 			men.append(more)
 			asked.options.append(more)
@@ -255,6 +370,9 @@ func test_every_answer_to_a_challenge_is_in_sight() -> void:
 		var last := buttons[-1] as Button
 		var stood := last.get_global_rect()
 		var called := detail.text
+		assert_false(men[0].stake.is_empty())
+		for stake: Variant in men[0].stake:
+			assert_string_contains(called, Words.text(session.kernel.data, session.kernel.state, stake), "what is staked stands there unasked")
 		last.mouse_entered.emit()
 		await wait_process_frames(2)
 		assert_ne(detail.text, called, "he is told of")
@@ -276,7 +394,8 @@ func test_a_duels_morale_is_told_once_a_side() -> void:
 	var said := (parley.find_child("Call", true, false) as Label).text
 	assert_eq(said.count("\n"), 2, said)
 	assert_string_contains(said, Words.say(session.kernel.data, session.kernel.state, "ui.battle.parley.effect_morale_many",
-		{"n": 3, "delta_signed": 10, "reason": won}))
+		{"n": 3, "delta_signed": 10}))
+	assert_eq(said.count(Words.text(session.kernel.data, session.kernel.state, won)), 1, "the reason stands once, over what it moved")
 
 
 ## The notice of the contact says whose the troops on each side are, and who attacks.
@@ -332,7 +451,8 @@ func _usual_result_fits(locale: String) -> void:
 	await wait_process_frames(3)
 	var scroll := parley.find_child("Scroll", true, false) as ScrollContainer
 	var call := parley.find_child("Call", true, false) as Label
-	assert_gte(call.get_line_count(), 6, "the fight's line, the fate, two morale and two prestige lines")
+	assert_gte(call.get_line_count(), 4, "the fight's line, what it moved for each side, and the fate")
+	assert_false(call.text.contains(Words.text(d, s, won)) or call.text.contains(Words.text(d, s, lost)), "who won is said once")
 	assert_eq(call.text.count(tr("battle.duel.fate.wounded")), 1, "the fate is told once")
 	assert_lte(scroll.get_v_scroll_bar().max_value, scroll.get_v_scroll_bar().page + 0.5, "nothing is left to scroll to")
 	assert_lte(call.get_global_rect().end.y, scroll.get_global_rect().end.y + 0.5, "the last line is inside the visible rect")
@@ -581,7 +701,7 @@ func test_a_banneret_is_chosen_among_the_men_and_the_last_result_ends_in_battle(
 	assert_false(told.contains("{"))
 	var to_battle: Button = parley.find_child("ToBattle", true, false)
 	man.pressed.emit()
-	await wait_until(func() -> bool: return to_battle.visible, 3.0)
+	await _until_told(root, to_battle)
 	assert_true(session.clock.is_holding("parley_result"), "the clock waits until it is read")
 	assert_string_contains((parley.find_child("Call", true, false) as Label).text, "banneret")
 	assert_string_contains((parley.find_child("Call", true, false) as Label).text, "people: opinion +4 each", "a whole house is counted, not named")

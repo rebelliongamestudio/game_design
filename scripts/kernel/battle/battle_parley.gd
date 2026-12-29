@@ -490,7 +490,7 @@ static func fall_price(repo: DataRepository, state: GameState, battle: Battle, m
 	if rows.is_empty():
 		return []
 	var amount := -rows[0].delta + int(repo.bal("duel_killed_chosen_opinion"))
-	return [Msg.make("battle.duel.price.house", {"house": rows[0].family, "amount": amount})]
+	return [Msg.make("battle.duel.price.house", {"character": mine, "house": rows[0].family, "amount": amount})]
 
 
 ## The roster change of a fate `to` on the named cohort of the unit `code`.

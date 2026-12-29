@@ -68,6 +68,8 @@ class Champion:
 	var man: BattleView.Man = null
 	var odds_word: Variant = ""
 	var worst: Variant = ""
+	## What rides on it for both sides, as messages.
+	var stake: Array = []
 
 
 ## The envoys between the lines (BattleEnvoysView.asked). What the enemy will take is never told.
