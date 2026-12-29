@@ -212,6 +212,8 @@ static func province_card(repo: DataRepository, state: GameState, code: String) 
 	card.say("held_by", MapObjects.house_of(repo, code), house_page(repo, state, MapManors.province_house(repo, state, code)))
 	card.say("seat", repo.burg_label(TownLand.seat_of(repo, state, code)))
 	card.say("weather", Weather.describe(repo, state, code))
+	if state != null:
+		__say_wasted(card, state)
 	if state != null and owner == repo.resolve_realm("player_realm"):
 		__say_road(card, repo, state)
 	var urban: Variant = WorldFigures.value_of(repo, state, "economy.provinces.%s.urban_population" % code)
@@ -284,11 +286,19 @@ static func __say_road(card: FactCard.Land, repo: DataRepository, state: GameSta
 		card.say("road", Msg.make("card.road.would_bring", {"gold": gain}))
 
 
-## The hazards in play in the province that the crown knows, and the last
+## That the province was laid waste, and when it is whole again. Whoever passes sees it, so the card says it of any
+## province, however little the crown knows of the rest.
+static func __say_wasted(card: FactCard.Land, state: GameState) -> void:
+	var left := ScorchedLand.months_left(state, card.code)
+	if left > 0:
+		card.say("wasted", Msg.make("card.wasted", {"n": left}))
+
+
+## The hazards in play in the province that the crown knows, but for its laying waste (__say_wasted), and the last
 ## time the province changed hands.
 static func __say_troubles(card: FactCard.Land, repo: DataRepository, state: GameState) -> void:
 	for id: String in Hazards.active_ids(state):
-		if Hazards.shown(repo, state, id) and Hazards.touches_province(repo, state, id, card.code):
+		if id != ScorchedLand.hazard_of(card.code) and Hazards.shown(repo, state, id) and Hazards.touches_province(repo, state, id, card.code):
 			var h := state.hazards[id]
 			var left := h.months_left(state)
 			var kind: HazardKind = repo.hazard_kinds.get(h.kind)
@@ -657,7 +667,7 @@ static func manor_actions(repo: DataRepository, state: GameState, cell: int) -> 
 			# button says so; gold only hurries it (HURRY below).
 			specs.append(OrderOffer.make("MANOR_BUILD", {"manor": code, "building": b},
 				Msg.make("card.order.build", {"building_upper": b,
-					"civil": rule.civil_cost, "days": rule.build_days})))
+					"civil": rule.civil_cost, "days": ManorBuildings.days_to_build(repo, state, cell, b)})))
 		# One HURRY per work in progress: gold off the days still to run.
 		var per_click := int(repo.bal("manor_rush_days_per_click"))
 		var rush_gold := per_click * int(repo.bal("build_rush_gold_per_day"))

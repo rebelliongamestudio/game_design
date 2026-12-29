@@ -13,6 +13,8 @@ var host: MapDetailPanel
 var slots_node: HBoxContainer
 ## The panel's order giver: give.call(request).
 var give: Callable
+## The building the menu opens on while the card stands: the one an answer spoke of, or the player's last pick.
+var wanted := ""
 var menu: OptionButton
 var button: Button
 
@@ -126,7 +128,7 @@ func add_menu(builds: Array[OrderOffer], into: Container) -> void:
 		var code := String(offer.request.params["building"])
 		var rule := host.session.kernel.data.manor_buildings[code]
 		var text := Words.say(host.session.kernel.data, host.session.kernel.state, "ui.map.build_entry",
-			{"building_upper": code, "civil": rule.civil_cost, "days": rule.build_days, "brings": brings(host.session.kernel.data, code)})
+			{"building_upper": code, "civil": rule.civil_cost, "days": ManorBuildings.days_to_build(host.session.kernel.data, host.session.kernel.state, ActionValidators.manor_of(host.session.kernel.data, offer.request), code), "brings": brings(host.session.kernel.data, code)})
 		var tex := ResourceIcon.texture_of("bld_" + code)
 		if tex != null:
 			menu.add_icon_item(tex, text, i)
@@ -158,7 +160,8 @@ func add_menu(builds: Array[OrderOffer], into: Container) -> void:
 		go.disabled = err != ""
 		go.tooltip_text = err if err != "" else building_tooltip(host.session.kernel.data, String(chosen.request.params["building"]))
 	menu.item_selected.connect(sync)
-	menu.select(first_ok if first_ok >= 0 else 0)
+	menu.item_selected.connect(func(index: int) -> void: wanted = menu_codes()[index])
+	menu.select(maxi(first_ok, 0))
 	sync.call(menu.selected)
 	go.pressed.connect(func() -> void:
 		if menu.selected < 0:
@@ -172,6 +175,7 @@ func add_menu(builds: Array[OrderOffer], into: Container) -> void:
 	into.add_child(row)
 	self.menu = menu
 	button = go
+	select(wanted)
 
 
 ## What a building brings a month once it stands, and what it eats, each a message; for the war workshop,

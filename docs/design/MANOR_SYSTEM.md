@@ -132,7 +132,7 @@ The card lists every building the ground takes; one that waits for another is sh
 
 ### Time, hurry and demolition
 
-- **A work takes days** (`build_days`), and gains one each day. In a province the crown controls the townsfolk speed it: more of them build faster, up to a cap (the `artisan_*` rows), and the better the master of works, the more of that help is felt.
+- **A work takes days** (`build_days`), and gains one each day. In a province the crown controls the townsfolk speed it: more of them build faster, up to a cap (the `artisan_*` rows), and the better the master of works, the more of that help is felt. The days a card or an order names are the days at that pace.
 - **Hurry** (`MANOR_RUSH`): gold from the king's own purse takes days off a work, at `build_rush_gold_per_day` a day. One press of the card's button buys `manor_rush_days_per_click`, and he pays only for the days that were left.
 - **Demolition** (`MANOR_DEMOLISH`) pulls a building down or stops a work. The slot is free at once, and `manor_demolish_refund` of what it cost comes back as civil goods, never as gold.
 

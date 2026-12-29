@@ -4,7 +4,7 @@ holding,The Holding,held_by|controlled_by|seat|manors|stance,0,province|burg,"a 
 taken,Taken by Arms,taken_since|taken_from|taken_by|taken_garrison|taken_walls|taken_stores|taken_brings|taken_term|taken_kept|taken_war,0,burg,"a town one side has taken from the other (OccupationCard): since when, whose it was, who holds it and until when, what it brings"
 town,The Town,group|type|culture|features|wall,0,burg,"what kind of place a town is; Features its glyphs (port, walls, market …), a field since AR-4 follow-up 3"
 people,The People,population|towns,0,province|burg,
-land,The Land,terrain|area|weather|road|hazard|changed_hands,0,province|burg,
+land,The Land,terrain|area|weather|wasted|road|hazard|changed_hands,0,province|burg,
 trade,Trade,production|wealth|treasury,0,province|burg,"what the place makes (its chief goods, art + name + units) and its purses"
 siege,The Siege,besieged_by|siege_days|siege_ways|siege_walls|siege_ladders|to_besiege,0,burg,"a besieged town the crown sees: its own, or one it besieges; of an enemy's town, what it takes to besiege it"
 stores,War Stores,in_store|buys_at|supply_lines|stores_last,0,burg,a realm town's strategic stores
