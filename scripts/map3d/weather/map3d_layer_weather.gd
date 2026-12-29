@@ -27,6 +27,16 @@ var _now: Map3DWeatherField.Drawn  # null before the first
 var _next: Map3DWeatherField.Drawn
 var _tex: Dictionary = {}  # ground_now, ground_next, fall_now, fall_next
 var _blend := 0.0
+## The scorched land as last drawn, and whether there is any.
+const SCORCH_STEPS := 60
+var _scorch_key := 0
+var _scorch_left: Dictionary[int, int] = {}  ## the kernel's answer it was drawn from
+var _scorched := false
+## Whether scorched land is drawn (a tool's switch, to price it).
+var scorch_shown := true:
+	set(value):
+		scorch_shown = value
+		__tell_scorch()
 var _key_changed := false
 var _turns := 0
 var _maps := 0
@@ -97,7 +107,11 @@ func ground_uniforms() -> Dictionary:
 		"weather_now": _tex["ground_now"], "weather_next": _tex["ground_next"],
 		# raw sRGB, turned linear in the shader (the heat stops' way)
 		"weather_mud_color": look.mud_color, "weather_snow_color": look.snow_color,
-		"weather_wet_color": look.wet_color, "weather_haze_color": look.haze_color}
+		"weather_wet_color": look.wet_color, "weather_haze_color": look.haze_color,
+		"weather_scorch_on": float(_scorched and scorch_shown)}
+	if _tex.has("scorch"):
+		out.merge({"weather_scorch": _tex["scorch"], "weather_scorch_char": look.scorch_char,
+			"weather_scorch_ash": look.scorch_ash, "weather_scorch_stubble": look.scorch_stubble})
 	var floats := look.ground_floats()
 	for key: String in floats:
 		out["weather_" + key] = floats[key]
@@ -174,6 +188,7 @@ func step() -> void:
 			_key_changed = true
 		_key = key
 		_spell = now_spell
+	_lay_scorch()
 	if b.turned > 0.0:
 		finish_next()  # the blend needs it now
 	# while this spell's maps are on their way it is shown by the slot that has them, the next one's
@@ -199,6 +214,41 @@ func step() -> void:
 		if not (lit is float and is_equal_approx(lit, 1.0)):
 			_apply_uniforms()
 		_mat.call("set_shader_param", "weather_blend", _blend)
+
+
+## The land laid waste, drawn again when what is left of its fire has moved by a step (SCORCH_STEPS over its months).
+func _lay_scorch() -> void:
+	var left: Dictionary[int, int] = game.per_revision(&"scorched_land", game.land.burnt_cells)
+	if is_same(left, _scorch_left):
+		return  # the kernel has not stepped since
+	_scorch_left = left
+	var key := [left.keys(), left.values().map(func(p: int) -> int:
+		return ceili(float(p * SCORCH_STEPS) / 1000.0))].hash()
+	if key == _scorch_key:
+		return
+	_scorch_key = key
+	if left.is_empty() and not _scorched:
+		return
+	var by_cell: Dictionary[int, float] = {}
+	for cell in left:
+		# it heals slowly at first, so that a trace is left to the last month
+		by_cell[cell] = sqrt(float(left[cell]) / 1000.0)
+	var img := field.scorch(by_cell)
+	if _tex.has("scorch"):
+		(_tex["scorch"] as ImageTexture).update(img)
+	else:
+		_tex["scorch"] = ImageTexture.create_from_image(img)
+	if _scorched == by_cell.is_empty():
+		# the first land burned, or the last whole again: only then has anybody to be told
+		_scorched = not by_cell.is_empty()
+		__tell_scorch()
+
+
+## The ground and the grass take the weather's uniforms again.
+func __tell_scorch() -> void:
+	_maps += 1
+	_turns += 1
+	_apply_uniforms()
 
 
 ## Builds the next spell's field from `kinds` on a worker.

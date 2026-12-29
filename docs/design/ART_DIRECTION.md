@@ -31,6 +31,7 @@ How a picture is made is in `assets/imagegen/README.md`. How a model is made and
 - **The ground is alive up close.** From a few hundred metres down, grass stands on it and leans in soft travelling gusts, corn stands in its rows, and bare earth shows ridges, clods and stones. Real shapes carry this, not sharper pictures: the painted ground under them goes calm. What grows takes the ground's colour, so a field keeps its hue from far to near, and stays calmer than the figures on it.
 - **One wind moves the land, and it blows while the game is paused.** A gust crossing a meadow goes on into the wood: the trees lean as it reaches them, their feet still, and their limbs stir; stones stand still. Grass, fields and woods move at real time whatever the game's speed; marching, dust, clouds, rain and snow keep to the game's clock. Weather makes the motion larger, never faster, and it never draws the eye from the armies.
 - **The ground remembers, briefly.** What crosses the land leaves a mark that answers the ground it lies on, then fades.
+- **Burned land is farmland that burned.** Every field keeps its shape and its furrows, a ripe one gone to pale ash and a green one to char; open grass is singed in patches, close by from tuft to tuft with a singed rim and flecks of ash, never a soft blot like the shadow of a cloud; woods, hedges, rock and houses stand. It pales to dull stubble as the crops come back, with a trace to the last month, and is never one black stain, nor mistaken for winter.
 
 ## Towns and buildings
 

@@ -285,3 +285,15 @@ static func stage_crown_siege(session: Session, laid: bool, works := "walls") ->
 	print("crown siege: town %s at %s, near %s at %s" % [siege.town, data.burgs[siege.town].at, siege.near,
 		Units.position_of(data, session.kernel.state, Units.row(data, siege.near, session.kernel.state))])
 	return siege
+
+
+## The crown has laid `province` waste (ScorchedLand), `ago` months ago.
+static func lay_waste(session: Session, province: String, ago: int) -> void:
+	session.fixture(func(st: GameState) -> void:
+		var repo := session.kernel.data
+		var rider := ScorchedLand.send(repo, st, province)
+		st.couriers.erase(rider)
+		ScorchedLand.arrive(repo, st, rider)
+		var fire := st.hazards[ScorchedLand.hazard_of(province)]
+		fire.start -= ago
+		fire.end -= ago)
