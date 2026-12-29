@@ -98,6 +98,17 @@ func test_the_map_is_told_each_battle_of_the_crowns_once() -> void:
 	battle.def.units.assign([])
 	assert_eq(presentation.map_snapshot(repo, state, realm).fields.size(), 0, "a battle with no unit of the crown's is not its battle")
 
+## The crown fights from the first round on, and only where men of its own stand.
+func test_the_crown_fights_once_a_round_is_fought() -> void:
+	var battle: Battle = state.battles[0]
+	var realm := repo.resolve_realm("player_realm")
+	battle.rounds = 0
+	assert_false(BattlePresentation.is_fighting(repo, state, realm), "lines that only face each other")
+	battle.rounds = 1
+	assert_true(BattlePresentation.is_fighting(repo, state, realm))
+	battle.def.units.assign([])
+	assert_false(BattlePresentation.is_fighting(repo, state, realm), "a fight between others")
+
 func test_a_seen_foe_in_a_fought_battle_fights_without_telling_its_order() -> void:
 	var battle: Battle = state.battles[0]
 	var enemy := String(battle.att.units[0])
