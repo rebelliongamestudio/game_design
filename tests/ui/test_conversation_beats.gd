@@ -31,7 +31,7 @@ func test_minister_beats_group_concern_with_pitch() -> void:
 	if s.pending_event != null:
 		engine.events.apply_choice(s.pending_event.choices[0].choice_id, s)
 		r.event = null
-	var beats := ConversationBeats.build(r, s, data)
+	var beats := ConversationBeats.build(r, s, data, SuiteData.court(data, s))
 	assert_gt(beats.size(), 1)
 	var steward_beat := _beat_of("char_steward", beats)
 	assert_not_null(steward_beat, "steward speaks about grain")
@@ -50,14 +50,14 @@ func test_standing_suggestions_stay_off_the_conversation_stage() -> void:
 	r.suggestions = [{"seat": "marshal", "request": ActionRequest.make("LEVY_RAISE"),
 		"pitch_key": "raise_levies", "tradeoff": "Gold and grumbling.",
 		"source": "standing"}]
-	var beats := ConversationBeats.build(r, s, data)
+	var beats := ConversationBeats.build(r, s, data, SuiteData.court(data, s))
 	for b in beats:
 		if b is ConversationBeats.OfMinister:
 			assert_eq((b as ConversationBeats.OfMinister).suggestions.size(), 0,
 				"no beat may carry a standing suggestion as a reply option")
 	# The same suggestion tagged as concern-driven does reach the stage.
 	r.suggestions[0]["source"] = "concern"
-	assert_eq(_beat_of("char_marshal", ConversationBeats.build(r, s, data)).suggestions.size(), 1, "a concern-driven suggestion renders on its minister's beat")
+	assert_eq(_beat_of("char_marshal", ConversationBeats.build(r, s, data, SuiteData.court(data, s))).suggestions.size(), 1, "a concern-driven suggestion renders on its minister's beat")
 
 func test_event_beat_first_when_pending() -> void:
 	var s := SuiteData.campaign(data, 42)
@@ -65,7 +65,7 @@ func test_event_beat_first_when_pending() -> void:
 	var r := engine.advance(s)
 	engine.events._fire("ev_01", s)
 	r.event = s.pending_event
-	var beats := ConversationBeats.build(r, s, data)
+	var beats := ConversationBeats.build(r, s, data, SuiteData.court(data, s))
 	assert_true(beats[0] is ConversationBeats.OfEvent)
 
 ## The summary beat carries no "text" at
@@ -84,9 +84,9 @@ func test_summary_reflects_outcomes_without_numbers() -> void:
 	var r2 := engine.advance(s)
 	if s.pending_event != null:
 		r2.event = null
-	var beats := ConversationBeats.build(r2, s, data)
+	var beats := ConversationBeats.build(r2, s, data, SuiteData.court(data, s))
 	assert_true(beats[-1] is ConversationBeats.OfSummary)
-	var summary := _said(ConversationBeats.summary_lines(r2, s, data), s)
+	var summary := _said(ConversationBeats.summary_lines(r2, s, data, SuiteData.court(data, s)), s)
 	assert_string_contains(summary, "Train the standing army")
 	for ch in ["0","1","2","3","4","5","6","7","8","9"]:
 		assert_false(ch in summary, "no digits in summary (COUNCIL_SYSTEM.md): " + summary)
@@ -105,7 +105,7 @@ func test_broken_promise_becomes_minister_beat_before_concerns() -> void:
 	var broken := RoyalPromise.new("char_marshal", "LEVY_RAISE")
 	broken.status = RoyalPromise.BROKEN
 	r.promise_events.append(broken)
-	var beats := ConversationBeats.build(r, s, data)
+	var beats := ConversationBeats.build(r, s, data, SuiteData.court(data, s))
 	assert_true(beats[0] is ConversationBeats.OfMinister)
 	assert_eq(beats[0].portrait_id, "char_marshal")
 	assert_gt(_said((beats[0] as ConversationBeats.OfMinister).text, s).length(), 0, "promise beat is spoken")
@@ -117,7 +117,7 @@ func test_the_treasury_months_concern_names_the_day_it_runs_dry() -> void:
 	var r := TickReport.new()
 	r.concerns = [{"seat": "steward", "metric": "treasury_months", "told": "treasury_months", "value": 3,
 		"day": Calendar.date(5), "severity": 0.5}]
-	var text := _said(_beat_of("char_steward", ConversationBeats.build(r, s, data)).text, s)
+	var text := _said(_beat_of("char_steward", ConversationBeats.build(r, s, data, SuiteData.court(data, s))).text, s)
 	assert_string_contains(text, Words.text(data, s, Calendar.date(5)))
 	assert_false(text.contains("missing template"), text)
 
@@ -139,10 +139,10 @@ func test_a_remark_ends_its_ministers_matter() -> void:
 	said.source = "char_steward"
 	ChangeLog.add(s.remarks, said)
 	for again in 2:
-		var beats := ConversationBeats.build(r, s, data)
+		var beats := ConversationBeats.build(r, s, data, SuiteData.court(data, s))
 		var lines: Array = _beat_of("char_steward", beats).text
 		assert_eq(lines.back(), remark)
 		assert_eq(lines.count(remark), 1)
 		assert_false(remark in (_beat_of("char_marshal", beats).text as Array))
 	r.tick = 11
-	assert_false(remark in (_beat_of("char_steward", ConversationBeats.build(r, s, data)).text as Array))
+	assert_false(remark in (_beat_of("char_steward", ConversationBeats.build(r, s, data, SuiteData.court(data, s))).text as Array))

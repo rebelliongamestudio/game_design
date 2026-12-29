@@ -28,13 +28,13 @@ func _process(_delta: float) -> void:
 ## weather only on the day.
 func _courier_eta(code: String) -> int:
 	var st := src.game.state()
-	var reg := Units.row(ctx.repo, code, src.game.state())
+	var reg := src.game.units.row(code)
 	if st == null or reg == null or not CourierSystem.carries_orders(reg):
 		return 0
-	var key := "%s|%s|%d" % [code, Units.position_of(ctx.repo, st, reg), st.absolute_day()]
+	var key := "%s|%s|%d" % [code, src.game.units.position_of(reg.regiment_code), st.absolute_day()]
 	if key != _eta_key:
 		_eta_key = key
-		_eta = CourierSystem.eta_days(ctx.repo, st, CourierKind.ORDINARY, code)
+		_eta = src.game.rides.days_to_unit(code)
 	return _eta
 
 
@@ -64,7 +64,7 @@ func _draw_aim() -> void:
 		return
 	_draw_places()
 	var repo := ctx.repo
-	var reg := Units.row(repo, code, src.game.state())
+	var reg := src.game.units.row(code)
 	var b3 := hit as Vector3
 	var to_px := ArmyRoute.march_end(repo, reg, ctx.to_pack(Vector2(b3.x, b3.z)))
 	var pts := Map3DRouteEdit.control_points(src.aim, ctx, src.game, src.units, to_px)
@@ -97,10 +97,10 @@ func _draw_aim() -> void:
 	var days := src.aim.days
 	var st := src.game.state()
 	var pacer := src.aim.pacer if src.aim.pacer != "" else code
-	if days <= 0 and st != null and ArmyRoute.day_march_m(repo, st, pacer) > 0:
+	if days <= 0 and st != null and src.game.units.day_march_m(pacer) > 0:
 		var ride := _courier_eta(pacer)
 		days = ride + MarchForecast.march_days_between(repo, st, pacer,
-			Units.position_of(repo, st, Units.row(repo, pacer, st)), to_px, st.absolute_day() + ride, Array(wps))
+			src.game.units.position_of(pacer), to_px, st.absolute_day() + ride, Array(wps))
 	var text := MapRuler.reading(total, Map3DGeometry.map_unit(ctx.repo.map_info, ctx.meta))
 	if days > 0:
 		text += " · " + Words.say(repo, null, "words.days", {"n": days})
@@ -118,7 +118,7 @@ func _draw_aim() -> void:
 ## the way it walks there. The ruler runs to the point they were sent to.
 func _draw_places() -> void:
 	for code: String in src.aim.places:
-		var reg := Units.row(ctx.repo, code, src.game.state())
+		var reg := src.game.units.row(code)
 		var ink := MapPalette.color_of(ctx.repo, reg.kingdom_code)
 		var place := src.aim.places[code]
 		_draw_way(code, place, Color(ink, way_opacity))

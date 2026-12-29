@@ -385,7 +385,7 @@ func _build(state: GameState, code: String, naval: bool) -> Node3D:
 	root.add_child(plate)
 	var arms := Sprite3D.new()
 	arms.name = "Arms"
-	var path := HouseArms.resolved_path(_repo, HouseArms.key_of_house(_repo, state, HouseArms.royal_family(_repo)))
+	var path := HouseArms.resolved_path(_repo, HouseArms.key_of_house(_repo, null, HouseArms.royal_family(_repo)))
 	if path != "" and ResourceLoader.exists(path):
 		arms.texture = load(path)
 		arms.pixel_size = base_h / 256.0

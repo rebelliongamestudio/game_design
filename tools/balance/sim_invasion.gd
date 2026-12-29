@@ -298,12 +298,12 @@ func _sight(repo: DataRepository, s: GameState) -> String:
 	for h: String in by_host:
 		parts.append("%s %d" % [h, int(by_host[h])])
 	var sources: Dictionary = {}
-	for g: Dictionary in ghosts:
-		var k := String(g["source"])
+	for g in ghosts:
+		var k := g.source
 		if not sources.has(k):
 			sources[k] = []
-		(sources[k] as Array).append("%dd (%d,%d)km%s" % [int(g["age"]), roundi(int(g["x_m"]) / 1000.0),
-			roundi(int(g["y_m"]) / 1000.0), " ~%d" % int(g["men"]) if int(g["men"]) > 0 else ""])
+		(sources[k] as Array).append("%dd (%d,%d)km%s" % [g.age, roundi(g.at.x / 1000.0),
+			roundi(g.at.y / 1000.0), " ~%d" % g.men if g.men > 0 else ""])
 	var gparts: Array = []
 	for k: String in sources:
 		var list: Array = sources[k]

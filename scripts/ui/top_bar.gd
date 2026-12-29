@@ -102,8 +102,8 @@ func refresh() -> void:
 		{"season": Calendar.season_name(session.kernel.state.tick), "year": Calendar.year_of(session.kernel.state.tick)})
 	# The crown's arms mark the lord's purse; without art the purse keeps the realm's colour and the
 	# house's initial.
-	var family := MapManors.crown(session.kernel.state)
-	var arms := HouseArms.texture_of_house(session.kernel.data, session.kernel.state, family)
+	var family := session.kernel.land.crown()
+	var arms := HouseArms.texture_of_house(session.kernel.data, session.kernel.land, family)
 	%LordCrest.set_arms(MapPalette.color_of(session.kernel.data, session.kernel.data.resolve_realm("player_realm")),
 		family.substr(0, 1).to_upper())
 	%LordCrest.set_texture(arms)
@@ -130,10 +130,6 @@ func refresh() -> void:
 				_delta_labels[m].text = ""
 	# What this month brings (MonthAhead) takes tens of milliseconds, and so may the realm it is reckoned from:
 	# they wait for what is left of the next frames, with the figures shown standing meanwhile.
-	__provinces_owed.clear()
-	if not RealmEconomy.is_warm(session.kernel.data, session.kernel.state):
-		__provinces_owed = MapOwnership.provinces_of(session.kernel.data, session.kernel.state,
-			session.kernel.data.resolve_realm("player_realm"))
 	FrameShare.soon(session.frame_share, __monthly_later)
 
 
@@ -147,8 +143,6 @@ func __has_last_month() -> bool:
 	return session.kernel.current_report != null and MonthAhead.has_lived_a_month(session.kernel.state)
 
 
-## The provinces whose month is still to be worked out before the figures can be filled in.
-var __provinces_owed: Array[String] = []
 var __monthly_later := FrameWork.new(FrameWork.For.DAY, __monthly_step)
 
 
@@ -156,11 +150,7 @@ var __monthly_later := FrameWork.new(FrameWork.For.DAY, __monthly_step)
 func __monthly_step() -> bool:
 	if not is_inside_tree() or session.kernel.state == null:
 		return true
-	if not __provinces_owed.is_empty():
-		RealmEconomy.province(session.kernel.data, session.kernel.state, __provinces_owed.pop_back())
-		return false
-	if not RealmEconomy.is_warm(session.kernel.data, session.kernel.state):
-		RealmEconomy.realm(session.kernel.data, session.kernel.state)
+	if not session.kernel.realm.reckon_a_part():
 		return false
 	# a reading under way is told before the next begins: days faster than a reading would leave none told
 	if __reading == null and __ahead_due:

@@ -9,10 +9,10 @@ var _fixture := RunDir.dir("unit_symbols").path_join("world.tscn")
 class CountedSight extends Map3DGameView:
 	var calls := 0
 	var ghost_calls := 0
-	func ghosts() -> Array:
+	func ghosts() -> Array[Sight.Ghost]:
 		ghost_calls += 1
 		return super.ghosts()
-	func regiments() -> Array:
+	func regiments() -> Array[Unit]:
 		calls += 1
 		return super.regiments()
 

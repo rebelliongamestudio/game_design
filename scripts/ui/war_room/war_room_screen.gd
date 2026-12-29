@@ -171,7 +171,7 @@ func open(places: Array[Vector2] = []) -> void:
 ## The siege of `town` on the table: its sheet, and the book of the unit whose commander leads it, which holds
 ## the siege's page.
 func show_siege(town: String) -> void:
-	var lead := SiegeOrders.commander(session.kernel.data, session.kernel.state, town)
+	var lead := session.kernel.sieges.commander_of(town)
 	if lead == "":
 		return
 	var at: Array[Vector2] = [session.kernel.data.burgs[town].at]
@@ -284,7 +284,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _home_sheet() -> int:
-	var home := MapManors.home_province(session.kernel.data, session.kernel.state)
+	var home := session.kernel.land.home_province()
 	var province: Province = session.kernel.data.provinces.get(home)
 	return maxi(0, WarSheets.sheet_of(session.kernel.data, province.at if province != null else Vector2.ZERO))
 
@@ -355,7 +355,7 @@ func _fill_margin() -> void:
 		var b := Button.new()
 		b.flat = true
 		b.focus_mode = Control.FOCUS_NONE
-		var reg := Units.row(session.kernel.data, String(p["code"]), session.kernel.state)
+		var reg := session.kernel.units.row(String(p["code"]))
 		b.text = "%s → %s" % [reg.label, series[to]["id"]]
 		# a slip of tight rows in the slip's ink (the WarMarginRow kind)
 		b.theme_type_variation = &"WarMarginRow"
@@ -523,6 +523,7 @@ func _show_slip(lines: Array, view_px: Vector2, left := false) -> void:
 ## A piece picked (no card beside it — the hover slip has said it already): its folio opens docked in the room's
 ## upper-left, or swaps to it, and the margin slip steps right of the book.
 func _on_piece(code: String) -> void:
+	InterfaceSounds.play(self, "unit")
 	(%HoverSlip as WarHoverSlip).hide_slip()
 	_folio.open_for(code)
 	_make_way()

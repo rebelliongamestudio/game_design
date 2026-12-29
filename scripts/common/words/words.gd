@@ -44,7 +44,7 @@ extends RefCounted
 ##     name (character_traits.csv's label);
 ##   story_title, story_scene — an event id, its title / its scene from the
 ##     story documents in the current language (story_title, story_scene);
-##     A scene's own placeholders ({the_steward}: CouncilSeats.spoken_of; {works_manor}: StoryWorks.words)
+##     A scene's own placeholders ({the_steward}, {works_manor}: CourtAnswers.scene_words)
 ##     are filled from the message that carries it;
 ##   works_manor, works_building — the manor and the building the first month is told about, as manor and
 ##     building;
@@ -72,8 +72,8 @@ extends RefCounted
 ## have one (msgid_plural in the table), or English shows the key.
 
 ## The words for `m` in the current language; "" for a message that says
-## nothing. A String is a sentence a kernel source still writes itself
-## (I18N.md, "Migration order"): it is shown as it is.
+## nothing. A String is a sentence an older save holds, or a data text no table
+## mirrors (I18N.md §9): it is shown as it is.
 static func text(data: DataRepository, state: GameState, m: Variant) -> String:
 	if not m is Dictionary:
 		return m if m is String else str(m)

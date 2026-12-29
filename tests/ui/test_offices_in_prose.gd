@@ -39,7 +39,7 @@ func __empty(seats: Array[String]) -> void:
 func __scene(event_id: String) -> String:
 	var event := PendingEvent.new()
 	event.event_id = event_id
-	return Words.text(data, state, Voicer.scene(event, state, data))
+	return Words.text(data, state, Voicer.scene(event, state, data, SuiteData.court(data, state)))
 
 
 func __outcome(key: String) -> String:

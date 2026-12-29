@@ -12,7 +12,7 @@ extends Node3D
 ## from the crown's line as the champions ride out, and at the fate that line cheers its man's win or
 ## groans at his fall (Map3DUnitSound.parley_call); the winner's line raises its weapons (CHEER).
 ##
-## It plays the battle snapshot's `duel_shows` (BattlePresentation.map_snapshot) over the
+## It plays the battle snapshot's `duel_shows` (BattleAnswers.map_view) over the
 ## Units layer's live pieces and reads no battle state: the kernel decided all of it before the show
 ## begins, so skipping it changes nothing. Real seconds, a stopped clock too; a left click ends it
 ## (take_click, through Map3DInput). Its timeline is laid out once, as the duel begins, and posed from

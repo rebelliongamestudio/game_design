@@ -74,10 +74,8 @@ var _men: Dictionary[int, Vector2] = {}  ## where his block's men stood when he 
 
 
 ## Whether a unit's piece gets the figure: a commander is appointed.
-static func leads(reg: Unit, state: GameState) -> bool:
-	if state == null:
-		return false
-	return UnitRoster.commander_of(state, reg.regiment_code) != ""
+static func leads(code: String, units: UnitAnswers) -> bool:
+	return units.commander_of(code) != ""
 
 
 ## How far ahead of the first rank's front his centre stands, world metres at his scale `k`:
@@ -152,7 +150,7 @@ static func sync(repo: DataRepository, piece: Map3DPiece, reg: Unit, flags: ArtT
 	if layer == null or layer.ctx == null:
 		return
 	var rider := root.get_node_or_null(NAME) as Map3DCommanderRider
-	if not leads(reg, layer.game.state()):
+	if not leads(reg.regiment_code, layer.game.units):
 		if rider != null:
 			rider.free()
 		return
@@ -237,7 +235,8 @@ func stand(delta := 0.0) -> void:
 	if _layer != null:
 		_layer.stir()
 	_seen = _piece.lag.running
-	var fight := battle and st != null and BattlePresentation.unit_phase(_repo, st, Battle.of(st, _code), _code) == "fight"
+	var stand := _game.battles.stand_of(_code) if battle else null
+	var fight := stand != null and stand.engaged
 	if not battle and st == _state and _from == null and _drawn and not _moving and _piece.lag.running \
 			and not _piece.seat.key.is_empty() and (_afoot != null or not _piece.lag.men.is_empty()):
 		_march(root, delta)

@@ -167,8 +167,7 @@ func box_codes(r: Rect2, add := false) -> Array:
 	for code: String in rects:
 		if (rects[code] as Rect2).intersects(r) and not codes.has(code):
 			codes.append(code)
-	codes = codes.filter(func(c: String) -> bool: return _mine(c) and not Units.is_naval(
-		ctx.repo, c, game.state()))
+	codes = codes.filter(func(c: String) -> bool: return _mine(c) and not game.units.is_naval(c))
 	codes.sort()
 	return codes
 
@@ -206,12 +205,12 @@ func light(units: Map3DLayerUnits) -> void:
 ## one first; else the unit alone.
 func group_with(code: String) -> Array:
 	var state := game.state()
-	var id := ArmyGroups.group_of(state, code) if state != null else ""
+	var id := game.units.group_of(code)
 	if id == "":
 		return [code]
 	var codes: Array = [code]
 	for c in ArmyGroup.find(state, id).members:
-		if c != code and ArmyGroups.eligible(ctx.repo, state, c):   # one fallen today is gone already
+		if c != code and game.units.may_join_a_group(c):   # one fallen today is gone already
 			codes.append(c)
 	return codes
 
@@ -222,7 +221,7 @@ func select_armies(codes: Array) -> void:
 
 
 func _mine(code: String) -> bool:
-	return Units.realm_of(ctx.repo, code, game.state()) \
+	return game.units.realm_of(code) \
 		== ctx.repo.resolve_realm("player_realm")
 
 
@@ -265,7 +264,7 @@ func redraw() -> void:
 			ls.append(Map3DGeometry.resample(pts, qual.line_step()))
 	elif target != null and target.kind == MapTarget.Kind.PROVINCE:
 		var steps := int(repo.bal("map_border_smoothing_steps"))
-		for loop: PackedVector2Array in RealmBorders.of(repo, game.state()).province_loops(target.code):
+		for loop in game.land.outline_of(target.code):
 			if loop.size() < 3:
 				continue
 			var pts := PackedVector2Array()

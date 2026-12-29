@@ -14,7 +14,7 @@ extends Button
 ## miniature names its councillor in its own tooltip, and a click on one asks
 ## for an audience with that councillor (councillor_chosen); a click on the
 ## seal itself enters the council (council_requested). An empty chair that somebody can be asked
-## to (CouncilSeats.to_fill) stands at the row's far end, a brass ring with nobody in it: a click
+## to (CourtAnswers.empty_chairs) stands at the row's far end, a brass ring with nobody in it: a click
 ## opens the menu of who could have it (SeatMenu).
 
 ## This view's session: the nearest provider above it, found once as the view
@@ -141,20 +141,20 @@ func refresh() -> void:
 			var id := String(session.kernel.state.council[seat])
 			if id != "" and session.kernel.state.characters.has(id) and not id in _council:
 				_council.append(id)
-		__chairs = CouncilSeats.on_view(session.kernel.data, session.kernel.state)
+		__chairs = session.kernel.court.empty_chairs()
 		# an event waiting to be heard is its presenter's matter until answered
 		if session.kernel.state.pending_event != null:
-			var p := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data)
+			var p := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm)
 			if p != "":
 				_waiting.append(p)
 		# two who have fallen out wait until the king rules
-		var debate := CouncilDebates.standing(session.kernel.state)
+		var debate := session.kernel.court.debate()
 		if debate != null:
 			for id: String in [debate.favours, debate.opposes]:
 				if not id in _waiting:
 					_waiting.append(id)
 		if session.kernel.current_report != null and not session.kernel.state.heard_all:
-			for id in ConversationBeats.waiting(session.kernel.current_report, session.kernel.state, session.kernel.data, session.advice_taken_today()):
+			for id in ConversationBeats.waiting(session.kernel.current_report, session.kernel.state, session.kernel.data, session.kernel.court, session.advice_taken_today()):
 				if not id in session.kernel.state.heard_ids and not id in _waiting:
 					_waiting.append(id)
 	var names: Array = []
@@ -335,7 +335,7 @@ func __in_row(at: Vector2) -> int:
 func _get_tooltip(at_position: Vector2) -> String:
 	var chair := chair_at(at_position)
 	if chair != "":
-		var can_ask := not CouncilSeats.open_rows(session.kernel.data, session.kernel.state, chair).is_empty()
+		var can_ask := not session.kernel.court.candidates_for(chair).is_empty()
 		return Words.say(session.kernel.data, session.kernel.state, "ui.seal.empty_chair" if can_ask else "ui.seal.nobody_to_ask",
 			{"seat": chair, "costs": session.kernel.data.seats[chair].vacancy_told()})
 	var id := councillor_at(at_position)

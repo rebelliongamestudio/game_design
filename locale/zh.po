@@ -1117,6 +1117,9 @@ msgstr "我军士气 +{morale}，此战中士气下降减缓 {percent}%。"
 msgid "battle.rite.gain.pray"
 msgstr "我军士气 +{morale}，教会好感 +{church}"
 
+msgid "battle.rite.gain.pray_pious"
+msgstr "其中 +{morale} 士气，因教会敬重你而来。"
+
 msgid "battle.rite.gain.raise"
 msgstr "{character}好感 +{opinion}，威望 +{prestige}。所部士气 +{morale}。"
 

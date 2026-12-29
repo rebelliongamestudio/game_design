@@ -87,6 +87,9 @@ static func __tell_raise(repo: DataRepository, state: GameState, battle: Battle,
 
 static func __tell_prayer(repo: DataRepository, state: GameState, option: DecisionView.RiteAnswer) -> void:
 	option.gains = [Msg.make("battle.rite.gain.pray", {"morale": BattleKingsRite.prayer_morale(repo, state), "church": int(repo.bal("rite_pray_church"))})]
+	var pious := BattleKingsRite.pious_morale(repo, state)
+	if pious > 0:
+		option.gains.append(Msg.make("battle.rite.gain.pray_pious", {"morale": pious}))
 	option.price = [Msg.make("battle.rite.price.pray", {"percent": __percent(int(repo.bal("rite_pray_foe_permille")) - 1000)})]
 
 

@@ -164,12 +164,12 @@ func step() -> void:
 			_next = Map3DWeatherField.Drawn.new()
 			_next.ground = _now.ground
 			_next.fall = _now.fall
-			_next.kinds = field.kinds_for(ctx.repo, st, now_spell + 1, pick_kind)
+			_next.kinds = field.kinds_for(ctx.repo, game.land, now_spell + 1, pick_kind)
 			_hand_over(["ground_now", "fall_now"])
 			_start_next(_next.kinds)
 		else:
-			_now = field.build(ctx.repo, st, now_spell, pick_kind)
-			_next = field.build(ctx.repo, st, now_spell + 1, pick_kind)
+			_now = field.build(ctx.repo, game.land, now_spell, pick_kind)
+			_next = field.build(ctx.repo, game.land, now_spell + 1, pick_kind)
 			_lay_maps()
 			_key_changed = true
 		_key = key

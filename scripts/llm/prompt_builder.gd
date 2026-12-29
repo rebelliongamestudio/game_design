@@ -9,7 +9,7 @@ const PLAIN_WORDS := "Use plain, modern, everyday words that a player understand
 ## graph (design: role_player.md §LLM context contract). The model roleplays
 ## from this; it never decides state — it only picks among kernel-legal
 ## options and writes dialogue.
-static func persona_context(id: String, state: GameState, data: DataRepository) -> String:
+static func persona_context(id: String, state: GameState, data: DataRepository, people: PeopleAnswers) -> String:
 	if not state.characters.has(id):
 		return ""
 	var c: Character = state.characters[id]
@@ -34,17 +34,17 @@ static func persona_context(id: String, state: GameState, data: DataRepository) 
 	lines += "\nTraits: " + ", ".join(trait_labels) + "."
 	lines += "\nOpinion of the ruler: %d." % c.opinion
 	# The dossier's own lines, in the player's language as what was said is.
-	var rels := Words.each(data, state, RelationshipGraph.ties_for(state, id))
+	var rels := Words.each(data, state, people.ties_of(id))
 	if not rels.is_empty():
 		lines += "\nRelationships:\n" + "\n".join(rels)
 	# What the ruler has actually said to them, so they can refer back to it
 	# rather than meeting the player fresh every time (AgentMemory).
-	var memory := AgentMemory.describe_for(state, id)
+	var memory := people.memory_of(id)
 	if memory != "":
 		lines += "\nWhat you remember being said:\n" + memory
 	# What they know and believe (KnowledgeBase) — only THEIR facts, at THEIR
 	# credibility. The kernel's hidden truth flags never enter any prompt.
-	var knowledge := KnowledgeBase.describe_for(data, state, id)
+	var knowledge := people.knowledge_of(id)
 	if knowledge != "":
 		lines += "\nWhat you know and believe:\n" + knowledge
 	return lines
@@ -52,7 +52,7 @@ static func persona_context(id: String, state: GameState, data: DataRepository) 
 ## "- CODE: notes" for every legal action, then the laws LAW_SET may name
 ## (the model cannot read data/realm/laws.csv): each law's code, label, values and
 ## the value decreed now.
-static func action_catalog(state: GameState, data: DataRepository) -> String:
+static func action_catalog(state: GameState, data: DataRepository, laws: LawAnswers, land: LandAnswers, court: CourtAnswers) -> String:
 	var catalog := ""
 	for code: String in data.actions:
 		if ActionSystem.executes(data, code):
@@ -64,19 +64,19 @@ static func action_catalog(state: GameState, data: DataRepository) -> String:
 			var d := data.laws[law]
 			var span := "%d..%d" % [d.lowest, d.highest] if d.is_range() else "|".join(PackedStringArray(d.options))
 			catalog += "  %s: %s, %s, now %s\n" % [law, d.label, span,
-				LawSystem.decreed(data, state, law)]
+				laws.decreed(law)]
 	for company in data.companies:
 		if Msg.is_ok(Companies.hire_refusal(data, state, company)):
 			catalog += "Company for %s: %s, %s\n" % [Companies.HIRE, company, Words.text(data, state, Companies.offers(data)[data.companies.keys().find(company)].label)]
-	var sites := ProvinceRoads.sites(data, state)
-	if not sites.is_empty():
+	var roads := land.road_offers()
+	if not roads.is_empty():
 		catalog += "Provinces for BUILD_ECONOMIC, project road (code: name, price from the ruler's own purse, gold a month it brings):\n"
-		for province in sites:
-			catalog += "  %s: %s, %d, %d\n" % [province, data.provinces[province].label,
-				ProvinceRoads.price_of(data, state, province), ProvinceRoads.gain_of(data, state, province)]
-	for seat: String in CouncilSeats.to_fill(data, state):
-		catalog += "Candidates for %s, seat %s: %s\n" % [CouncilSeats.RECRUIT, seat, ", ".join(PackedStringArray(
-			CouncilSeats.open_rows(data, state, seat).map(func(row: SeatCandidate) -> String: return row.candidate)))]
+		for road in roads:
+			catalog += "  %s: %s, %d, %d\n" % [road.province, data.provinces[road.province].label, road.price, road.gain]
+	for seat: String in data.seats:
+		var asked := court.candidates_for(seat)
+		if not asked.is_empty():
+			catalog += "Candidates for %s, seat %s: %s\n" % [CouncilSeats.RECRUIT, seat, ", ".join(PackedStringArray(asked))]
 	return catalog
 
 ## The model's language (I18N.md §6): its narrative and reasons
@@ -106,12 +106,12 @@ static func realm_facts(state: GameState, data: DataRepository) -> String:
 ## answers in character AND translates the words into impacts. Two parts,
 ## one reply, bound by the correlation rules below; the validator and the
 ## ledger clamp everything the model proposes, and the model may only move
-## the fields WorldLedger.prompt_catalog offers.
+## the fields RealmAnswers.world_fields offers.
 static func order_prompts(player_text: String, speaker_id: String, state: GameState,
-		data: DataRepository) -> Dictionary:
-	var persona := persona_context(speaker_id, state, data) if speaker_id != "" else \
+		data: DataRepository, laws: LawAnswers, land: LandAnswers, realm: RealmAnswers, court: CourtAnswers, people: PeopleAnswers) -> Dictionary:
+	var persona := persona_context(speaker_id, state, data, people) if speaker_id != "" else \
 		"the court herald — a neutral clerk who records the ruler's orders and answers plainly."
-	var catalog := action_catalog(state, data)
+	var catalog := action_catalog(state, data, laws, land, court)
 	var ids := ", ".join(state.characters.keys())
 	var event_ctx := ""
 	if state.pending_event != null:
@@ -120,14 +120,14 @@ static func order_prompts(player_text: String, speaker_id: String, state: GameSt
 			choice_ids.append("%s (%s)" % [choice.choice_id, _choice_label(data, state.pending_event.event_id, choice.choice_id)])
 		event_ctx = ("\nAn event awaits a decision. To resolve it use action_code"
 			+ " EVENT_CHOICE with params {\"choice_id\": one of: %s}.") % ", ".join(choice_ids)
-	var debate := CouncilDebates.standing(state)
+	var debate := court.debate()
 	if debate != null:
 		event_ctx += ("\nTwo ministers have fallen out before the ruler over the decision \"%s\" and wait for a ruling: %s"
 			+ " approves of it, %s does not. If the ruler's words settle it, use action_code %s with params {\"side\": one of: %s, %s"
 			+ " (the one the ruler agrees with), %s (the ruler takes no side)}.") % [Words.text(data, state, debate.label),
 			__named(state, debate.favours), __named(state, debate.opposes), CouncilDebates.RULE, debate.favours, debate.opposes,
 			CouncilDebates.NEITHER]
-		if CouncilDebates.can_withdraw(CouncilDebates.offers(state, debate.since_day)):
+		if CouncilDebates.can_withdraw(court.debate_answers(debate.since_day)):
 			event_ctx += (" Only if the ruler agrees with %s and also takes that decree back, add \"withdraw\": true"
 				+ " to the params.") % debate.opposes
 	var system := """You roleplay one voice at a medieval royal court, speaking to the ruler. You are %s
@@ -153,12 +153,12 @@ tone is one of respectful|neutral|curt|flattering|threatening|dismissive.%s
 promise_code in promises MUST be one of the legal action codes above.
 %s
 Current tick: %d.""" % [persona, realm_facts(state, data), catalog,
-		WorldLedger.prompt_catalog(data, state), ids, event_ctx, language_line(), state.tick]
+		realm.world_fields(), ids, event_ctx, language_line(), state.tick]
 	return {"system": system, "user": player_text}
 
 ## A council debate's one call: both ministers' speeches, and nothing else. Who argues, over
 ## what and what came of it are the kernel's; the model gives them the words.
-static func debate_prompts(debate: CouncilDebate, state: GameState, data: DataRepository) -> Dictionary:
+static func debate_prompts(debate: CouncilDebate, state: GameState, data: DataRepository, people: PeopleAnswers) -> Dictionary:
 	var system := """You write one short exchange at a medieval royal council, before the ruler. Two ministers have fallen out over a decision the ruler has already taken: "%s". What divides them is %s.
 FIRST, who approves of the decision: %s
 SECOND, who does not, and answers the first: %s
@@ -170,7 +170,7 @@ Output ONLY a JSON object, no prose outside it, shaped exactly:
 - The second answers what the first has just said.
 - They argue. Nobody decides anything, promises anything, or tells of anything that has happened beyond the decision and the facts above.
 Write both in %s. %s""" % [Words.text(data, state, debate.label), Words.word("ideology.quarrel", debate.axis),
-		persona_context(debate.favours, state, data), persona_context(debate.opposes, state, data),
+		persona_context(debate.favours, state, data, people), persona_context(debate.opposes, state, data, people),
 		realm_facts(state, data), language(), PLAIN_WORDS]
 	return {"system": system, "user": "Let them speak."}
 

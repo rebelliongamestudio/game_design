@@ -1281,7 +1281,7 @@ func _answers_to_come() -> bool:
 func _minister_beat(id: String) -> ConversationBeats.OfMinister:
 	if session.kernel.current_report != null:
 		var speakers: Array[String] = []
-		for b in ConversationBeats.build(session.kernel.current_report, session.kernel.state, session.kernel.data):
+		for b in ConversationBeats.build(session.kernel.current_report, session.kernel.state, session.kernel.data, session.kernel.court):
 			if not b is ConversationBeats.OfMinister:
 				continue
 			if b.portrait_id == id:
@@ -1620,8 +1620,8 @@ func _process(_delta: float) -> void:
 			_print_phases()
 			if _supply_front and _root != null and _root.current_screen != null and _root.current_screen.has_method("map3d_view"):
 				var mv: Map3DView = _root.current_screen.map3d_view()
-				for c: String in SupplyLines.drawn_broken(session.kernel.state):
-					var rt := SupplyRoad.route_px(session.kernel.data, session.kernel.state, c)
+				for c in session.kernel.supply.lines_in(SupplyLines.FRONT):
+					var rt := session.kernel.supply.route_of(c)
 					if rt.size() >= 2:
 						print("supply-front drawn broken: %s town %s at %s, column %s at %s" % [c, rt[0],
 							mv.screen_pos_of_px(rt[0]), rt[rt.size() - 1], mv.screen_pos_of_px(rt[rt.size() - 1])])

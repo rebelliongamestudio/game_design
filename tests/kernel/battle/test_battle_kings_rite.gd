@@ -140,7 +140,7 @@ func test_a_prayer_lifts_the_men_and_gives_the_enemy_the_first_blow() -> void:
 		f.state.metrics["church_opinion"] = church
 		var line := _do(f, "pray").rite
 		for code: String in f.battle.def.units:
-			assert_eq(_morale(f, code), 68 if church >= 60.0 else 65, "church %d" % church)
+			assert_eq(_morale(f, code), 66 if church >= 60.0 else 65, "church %d" % church)
 			assert_eq(_permille(f, code), [])
 		assert_eq(float(f.state.metrics["church_opinion"]), church + 2.0)
 		var foe := String(f.battle.att.units[0])
@@ -151,6 +151,19 @@ func test_a_prayer_lifts_the_men_and_gives_the_enemy_the_first_blow() -> void:
 		f.state.day += 1
 		assert_eq(_permille(f, foe), [], "the first round only")
 		assert_has(_told(line), "church %s 2" % f.repo.resolve_realm("player_realm"))
+
+
+## No rite is always the best: a prayer lifts the men no more than the banner does, and its line says what the
+## church's good opinion adds.
+func test_a_prayer_is_worth_no_more_than_the_banner() -> void:
+	var f := _field()
+	for church: float in [0.0, 59.0, 60.0, 100.0]:
+		f.state.metrics["church_opinion"] = church
+		assert_lte(BattleKingsRite.prayer_morale(f.repo, f.state), int(f.repo.bal("rite_banner_morale")), "church %d" % church)
+		var prayer: DecisionView.RiteAnswer = BattleRiteView.asked(f.repo, f.state, f.battle, {"choices": [BattleKingsRite.PRAY]}).options.filter(
+			func(o: DecisionView.RiteAnswer) -> bool: return o.choice == BattleKingsRite.PRAY)[0]
+		assert_eq(prayer.gains.map(func(m: Dictionary) -> String: return Msg.key_of(m)),
+			["battle.rite.gain.pray"] + (["battle.rite.gain.pray_pious"] if church >= 60.0 else []))
 
 
 ## Ends the battle as a rout of `beaten`, whose units are gone from the field; the day's events of it.

@@ -10,7 +10,7 @@ func _init(p_province: String) -> void:
 
 
 func terms(session: Session) -> FactCard:
-	return ScorchedLand.terms(session.kernel.data, session.kernel.state, province)
+	return session.kernel.orders.waste_terms(province)
 
 
 func request() -> ActionRequest:

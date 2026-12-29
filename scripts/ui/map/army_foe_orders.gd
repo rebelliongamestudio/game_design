@@ -21,22 +21,15 @@ static func attack(session: Session, codes: Array, foe: String) -> Dictionary:
 ## Pursue and Retreat for those of `codes` in a battle; [] when none is.
 static func in_battle(session: Session, codes: Array) -> Array:
 	var fighting := codes.filter(func(code: String) -> bool:
-		return Battle.of(session.kernel.state, code) != null)
+		return session.kernel.battles.battle_of(code) >= 0)
 	if fighting.is_empty():
 		return []
 	return TASKS.keys().map(func(task: String) -> Dictionary:
-		var hint := __retreat_hint(session, fighting) if task == "retreat" else Msg.make(TASKS[task][1])
+		var hint := session.kernel.battles.retreat_text(fighting, TASKS["retreat"][1], "order.foe.retreat.hint_struck") \
+			if task == "retreat" else Msg.make(TASKS[task][1])
 		return __row(session, Msg.make(TASKS[task][0]), hint, fighting.map(func(code: String) -> Dictionary:
-			var quote := BattlePresentation.task_quote(session.kernel.data, session.kernel.state, code, task)
+			var quote := session.kernel.battles.task_quote(code, task)
 			return {"request": quote.request, "why": quote.reason})))
-
-
-## What it costs those of `codes` to leave the battle of the first of them.
-static func __retreat_hint(session: Session, codes: Array) -> Dictionary:
-	var state := session.kernel.state
-	var battle := Battle.of(state, codes[0])
-	return BattlePresentation.retreat_text(session.kernel.data, state, battle, codes.filter(func(code: String) -> bool:
-		return Battle.of(state, code) == battle), TASKS["retreat"][1], "order.foe.retreat.hint_struck")
 
 
 static func __row(session: Session, label: Dictionary, hint: Dictionary, judged: Array) -> Dictionary:

@@ -1158,6 +1158,9 @@ msgstr "Your men's morale +{morale}; they lose it {percent}% more slowly in this
 msgid "battle.rite.gain.pray"
 msgstr "Your men's morale +{morale}, the church +{church}"
 
+msgid "battle.rite.gain.pray_pious"
+msgstr "Of that morale, +{morale} because the church thinks well of you."
+
 msgid "battle.rite.gain.raise"
 msgstr "{character}: opinion +{opinion}, prestige +{prestige}. The unit's morale +{morale}."
 

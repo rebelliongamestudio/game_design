@@ -184,7 +184,7 @@ func test_it_waits_for_words_being_written_on_the_talk_sheet() -> void:
 func test_an_outcome_just_told_is_read_first() -> void:
 	await __month_end()
 	session.fixture(func(s: GameState) -> void: session.kernel.engine.events._fire(AMBIENT, s))
-	root.audience_with(ConversationBeats.event_presenter(session.kernel.state, session.kernel.data))
+	root.audience_with(ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm))
 	assert_true(await __wait_for(AMBIENT))
 	session.clock.set_speed(0)
 	await _answer()
@@ -204,7 +204,7 @@ func test_an_ambient_one_waits_for_its_click_and_the_clock_runs_on() -> void:
 	assert_true(await wait_until(func() -> bool: return session.kernel.state.absolute_day() > day + 2, 10.0))
 	assert_eq(root.state, GameShell.State.COURT)
 	assert_eq(session.clock.speed, 4)
-	var who := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data)
+	var who := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm)
 	assert_true(who in (root.reign_screen().council_handle() as WaxSeal).waiting_ids())
 
 
@@ -273,7 +273,7 @@ func test_the_portrait_of_who_waits_opens_the_matter_from_the_land() -> void:
 	await _answer()
 	await _click(_stage().continue_button())
 	await wait_process_frames(30)
-	var who := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data)
+	var who := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm)
 	var seal := root.reign_screen().council_handle() as WaxSeal
 	assert_true(who in seal.waiting_ids())
 	seal.councillor_chosen.emit(who)
@@ -337,7 +337,7 @@ func test_an_answer_leads_to_a_law() -> void:
 	assert_eq([laws.page(), laws.held()], ["economy", "tax_rate"])
 	assert_eq(session.clock.speed, 0)
 	assert_eq(_on_sheet(), "", "nothing opens over the page")
-	laws.close()
+	await _click(laws.get_node("%Close") as Button)
 	assert_true(await __wait_for("war_02t"))
 
 
@@ -376,7 +376,7 @@ func test_a_debate_on_the_sheet_is_heard_out_first() -> void:
 func test_it_takes_the_place_of_an_ambient_one_left_open_on_the_sheet() -> void:
 	await __month_end(STORY)
 	session.fixture(func(s: GameState) -> void: session.kernel.engine.events._fire(AMBIENT, s))
-	root.audience_with(ConversationBeats.event_presenter(session.kernel.state, session.kernel.data))
+	root.audience_with(ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm))
 	assert_true(await __wait_for(AMBIENT))
 	session.clock.set_speed(4)
 	assert_true(await __wait_for(STORY))
@@ -388,7 +388,7 @@ func test_one_that_nobody_can_bring_still_opens() -> void:
 	await __month_end()
 	session.fixture(func(s: GameState) -> void: s.council.clear())
 	session.fixture(func(s: GameState) -> void: s.pending_event = session.kernel.engine.events._fire(STORY, s))
-	assert_eq(ConversationBeats.event_presenter(session.kernel.state, session.kernel.data), "")
+	assert_eq(ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm), "")
 	assert_true(await __wait_for(STORY))
 	await _answer()
 	assert_null(session.kernel.state.pending_event)

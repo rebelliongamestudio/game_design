@@ -64,6 +64,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	visible = false
+	InterfaceSounds.watch(self)
 	__docked_y = (%Docket as Control).position.y
 	__docked_scale = (%Docket as Control).scale.x
 	%Close.pressed.connect(close)
@@ -267,7 +268,7 @@ func _fill_brief() -> bool:
 ## battlefield; the drop-downs keep their picks across a refresh. False when
 ## it would be the block already shown.
 func _fill_task() -> bool:
-	var view := BattlePresentation.task_view(session.kernel.data, session.kernel.state, _code)
+	var view := session.kernel.battles.task_view(_code)
 	var shown := _task_shown_by(view)
 	if shown == _task_shown:
 		if view != null:
@@ -333,8 +334,8 @@ func __words(message: Variant) -> String:
 ## where it takes effect.
 func task_quote(cancel := false) -> TaskView.Quote:
 	if cancel:
-		return BattlePresentation.task_quote(session.kernel.data, session.kernel.state, _code, "cancel")
-	return BattlePresentation.task_quote(session.kernel.data, session.kernel.state, _code, String((%Task as OptionButton).get_selected_metadata()),
+		return session.kernel.battles.task_quote(_code, "cancel")
+	return session.kernel.battles.task_quote(_code, String((%Task as OptionButton).get_selected_metadata()),
 		String((%Target as OptionButton).get_selected_metadata()))
 
 
@@ -483,7 +484,7 @@ func _section_box(s: Dictionary) -> VBoxContainer:
 ## The left page, laid whole: the chief arm's figure and its drills, the arms
 ## row, the formation. Only open_for lays it whole; refresh moves what changed.
 func _fill_left() -> void:
-	_show_arm(Units.arm_of(session.kernel.data, Units.row(session.kernel.data, _code, session.kernel.state)))
+	_show_arm(Units.arm_of(session.kernel.data, session.kernel.units.row(_code)))
 	_left_key = _left_state()
 	_fill_arms()
 	_fill_formation()
@@ -493,7 +494,7 @@ func _fill_left() -> void:
 ## What the left page depends on: the order (which drill plays), the figure
 ## count (the formation) and the arms with their heads (the row).
 func _left_state() -> Array:
-	return [ArmyRoute.order_of(session.kernel.data, session.kernel.state, _code),
+	return [session.kernel.units.order_of(_code),
 		WarFolio.figures(session.kernel.data, session.kernel.state, _code), WarFolio.arms_of(session.kernel.data, session.kernel.state, _code)]
 
 
@@ -601,7 +602,7 @@ func _play_current() -> void:
 	var drills := WarFolio.drills_for(session.kernel.data, _arm, fig.clips())
 	if drills.is_empty():
 		return
-	var cur := WarFolio.current_drill(drills, ArmyRoute.order_of(session.kernel.data, session.kernel.state, _code))
+	var cur := WarFolio.current_drill(drills, session.kernel.units.order_of(_code))
 	fig.play(String(drills[cur]["clip_name"]))
 	_light_tab(String(drills[cur]["clip_name"]))
 

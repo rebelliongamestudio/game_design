@@ -68,6 +68,11 @@ static func defends(repo: DataRepository, state: GameState, battle: Battle, code
 
 ## Whether `code` looses its shots today: a shooter in a fight that nobody has at close quarters.
 static func fires(repo: DataRepository, state: GameState, battle: Battle, code: String) -> bool:
-	return BattleLines.is_shooter(repo, state, code) and not defends(repo, state, battle, code) \
-		and not BattleEngagement.leaving(state, battle, code) \
-		and BattleEngagement.pair_of(BattleEngagement.pairs(repo, state, battle), code) != null
+	return BattleLines.is_shooter(repo, state, code) \
+		and fires_in(repo, state, battle, code, BattleEngagement.pairs(repo, state, battle))
+
+
+## `fires` for a shooter, by one who has the day's `fights` (BattleEngagement.pairs): to work them out is what costs.
+static func fires_in(repo: DataRepository, state: GameState, battle: Battle, code: String, fights: Array[LinePair]) -> bool:
+	return not defends(repo, state, battle, code) and not BattleEngagement.leaving(state, battle, code) \
+		and BattleEngagement.pair_of(fights, code) != null

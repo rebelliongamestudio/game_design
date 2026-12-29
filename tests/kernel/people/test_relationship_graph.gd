@@ -88,7 +88,8 @@ func test_ties_for_are_the_same_ties_as_messages() -> void:
 		"Lord Malvern regards them (liege, +75): he set the crown on this king's head and means to keep it there"
 		+ "|Lord Malvern (ally, +70): the one voice he trusts entire")
 	for line: String in Words.each(data, state, RelationshipGraph.ties_for(state, "you")):
-		assert_string_contains(PromptBuilder.persona_context("you", state, data), line, "the prompt reads the dossier's ties")
+		assert_string_contains(PromptBuilder.persona_context("you", state, data,
+			PeopleAnswers.new(data, func() -> GameState: return state)), line, "the prompt reads the dossier's ties")
 
 
 func test_event_rel_op_applies_shock() -> void:

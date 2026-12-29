@@ -50,7 +50,7 @@ func __tab_rect() -> Rect2:
 ## nothing. Nothing here ever restarts the clock.
 func on_new_missives(ids: Array) -> void:
 	for id: int in ids:
-		var m := MissiveLog.find(host.session.kernel.state, id)
+		var m := host.session.kernel.letters.letter(id)
 		if m == null:
 			continue
 		if m.kind == SiegeLetters.KIND and SiegeLetters.opens_itself(m):
@@ -85,7 +85,7 @@ func __next() -> void:
 	if host.session.kernel.state == null:
 		return
 	while not pending.is_empty():
-		var m := MissiveLog.find(host.session.kernel.state, int(pending.pop_front()))
+		var m := host.session.kernel.letters.letter(int(pending.pop_front()))
 		if m != null:
 			# Centred on the map panel, not the window — the active screen's own %MapPanel rect.
 			if host.reign_screen() != null:

@@ -15,6 +15,16 @@ static func profile(repo: DataRepository, state: GameState, code: String) -> Dic
 			wounded[cohort.identity] += cohort.wounded
 	return from_counts(repo, int(fit["commoner"]), int(fit["noble"]), int(wounded["commoner"]), int(wounded["noble"]))
 
+## The supply weight of a unit's living, thousandths of a head: `profile`'s `supply_milli` alone, asked for every
+## regiment many times a day.
+static func supply_milli(repo: DataRepository, state: GameState, code: String) -> int:
+	var out := 0
+	for id: String in UnitRoster.cohort_ids_of(state, code):
+		var cohort: MilitaryCohort = state.military_cohorts.get(id)
+		if cohort != null and cohort.stage == "active" and cohort.unit_code == code and cohort.identity in ["commoner", "noble"]:
+			out += (cohort.fit + cohort.wounded) * repo.noble_quality[cohort.identity].supply_permille
+	return out
+
 ## The morale at or under which a unit breaks in a battle: battle_break_morale, and what the development of
 ## its realm makes of it.
 static func break_morale(repo: DataRepository, state: GameState, code: String) -> int:

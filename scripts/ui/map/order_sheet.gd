@@ -41,6 +41,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	hide()
+	InterfaceSounds.watch(self)
 	%Give.pressed.connect(__give)
 	%Cancel.pressed.connect(close)
 	session.on(&"revision", __draw_if_open)

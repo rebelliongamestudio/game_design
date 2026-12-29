@@ -302,11 +302,12 @@ func apply_choice(choice_id: String, state: GameState) -> OrderOutcome.OfEvent:
 		return null
 	for c in data.event_choices_all():
 		if c.event_id == event_id and c.choice_id == choice_id:
-			# Pass the choice's own label as the effects' narration
-			# reason (ConversationScene._on_event_choice narrates metric effects
-			# via TemplateVoicer — see event_effects.gd).
+			# The choice's own label is the effects' narration reason
+			# (ConversationScene._on_event_choice narrates metric effects via
+			# TemplateVoicer — see event_effects.gd) and what the log of a typed
+			# answer says was done.
 			ChapterArcs.before_answer(data, state)
-			var answered := OrderOutcome.OfEvent.new("EVENT_CHOICE", data.fill_realms(c.label))
+			var answered := OrderOutcome.OfEvent.new("EVENT_CHOICE", c.named())
 			answered.event_id = event_id
 			answered.choice_id = choice_id
 			answered.pose = c.pose

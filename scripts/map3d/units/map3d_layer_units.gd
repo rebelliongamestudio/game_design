@@ -316,7 +316,7 @@ func _place(code: String, piece: Map3DPiece) -> void:
 	stir()
 	if piece.in_battle():
 		var back := MapCoords.facing_vector(piece.battle.lay_deg) * BattleGroupsView.set_back(ctx, cam, piece, _ahead_of(code))
-		BattleGroupsView.stand_on(piece, Map3DUnitWalk.target_xz(ctx, game, Units.row(ctx.repo, code, game.state())) - back)
+		BattleGroupsView.stand_on(piece, Map3DUnitWalk.target_xz(ctx, game, code) - back)
 		BattleGroupsView.place(ctx, cam, piece, _walk.position_of(code), _selected.has(code))
 		_walk.face_front(code, piece)
 		_box(code, piece)
@@ -328,11 +328,8 @@ func _place(code: String, piece: Map3DPiece) -> void:
 
 ## The piece of the friend whose cell lies before `code`'s in its file; null with none.
 func _ahead_of(code: String) -> Map3DPiece:
-	var battle := Battle.of(game.state(), code)
-	var cell := BattleLines.cell_of(battle, code)
-	if cell.is_empty() or int(cell["line"]) == BattleCells.FRONT:
-		return null
-	return _build.pieces.get(BattleLines.holder(battle, Battle.side_of(battle, code), int(cell["line"]) - 1, int(cell["file"])))
+	var stand := game.battles.stand_of(code)
+	return _build.pieces.get(stand.ahead) if stand != null and stand.ahead != "" else null
 
 
 ## Where a placed piece lies on screen: hidden behind the camera, its clips frozen off the view's
@@ -495,7 +492,7 @@ func symbol_positions() -> Dictionary:
 		return {}
 	var positions: Dictionary = {}
 	for reg: Unit in game.regiments():
-		positions[reg.regiment_code] = ctx.to_world(Units.position_of(ctx.repo, game.state(), reg))
+		positions[reg.regiment_code] = ctx.to_world(game.units.position_of(reg.regiment_code))
 	return positions
 
 
@@ -551,7 +548,7 @@ func _sync_scouts() -> void:
 	if now == __fans_of and game.revision() >= 0:
 		return
 	__fans_of = now
-	_scouts.sync(self, ctx.repo, ctx.meta, Map3DUnitScout.wanted(ctx.repo, game.state(), _build.pieces,
+	_scouts.sync(self, ctx.repo, ctx.meta, Map3DUnitScout.wanted(game.sight, _build.pieces,
 		_walk.shown_positions(), _walk.yaws()), scout_rings, scout_spokes)
 
 

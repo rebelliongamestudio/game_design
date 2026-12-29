@@ -48,7 +48,7 @@ func open() -> void:
 		if ArmySeats.holds(session.kernel.data, session.kernel.state, realm, code):
 			_add(%Town, session.kernel.data.burgs[code].label, code)
 	_add(%Target, "", "")
-	for row: Unit in Units.regiments_of(session.kernel.data, realm, session.kernel.state):
+	for row: Unit in session.kernel.units.of_realm(realm):
 		if row.company == "":
 			_add(%Target, "", row.regiment_code)
 	for arm in session.kernel.data.arm_rules:
@@ -133,7 +133,7 @@ func _selection_changed(_index: int) -> void:
 		_add(%Commander, "%s · %s" % [Words.person_name(session.kernel.data, session.kernel.state, id), person.family_name], id)
 		if id == previous:
 			%Commander.select(%Commander.item_count - 1)
-	var serving := UnitRoster.commander_of(session.kernel.state, code)
+	var serving := session.kernel.units.commander_of(code)
 	%Commander.disabled = serving != ""
 	for i: int in %Commander.item_count:
 		if String(%Commander.get_item_metadata(i)) == serving:
@@ -156,7 +156,7 @@ func request() -> RecruitmentProject.Request:
 	form.mode = form.NEW if form.unit_code == "" else form.REINFORCE
 	form.arm = _chosen(%Arm)
 	form.assembly_town = _chosen(%Town)
-	form.source_province = TownLand.province_of(session.kernel.data, session.kernel.state, form.assembly_town)
+	form.source_province = session.kernel.land.province_of_town(form.assembly_town)
 	form.source_population_field = _chosen(%Origin)
 	form.total = int(%People.value)
 	form.noble_permille = int(%Nobles.value)
@@ -208,7 +208,7 @@ func refresh_quote() -> void:
 ## The companies as the crown could hire them now.
 func __show_companies() -> void:
 	var offers := Companies.offers(session.kernel.data)
-	ActionSystem.check_offers(offers, session.kernel.data, session.kernel.state)
+	session.kernel.orders.fill_refusals(offers)
 	for i in offers.size():
 		if i >= %Companies.get_child_count():
 			var made := COMPANY.instantiate() as CompanyOffer

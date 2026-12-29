@@ -99,12 +99,16 @@ func test_an_area_task_that_is_carried_out_is_accepted() -> void:
 		var state := SuiteData.campaign(data, 42)
 		assert_eq(ActionSystem.new(data).validate(_area_task(state, kind), state), Msg.ok(), kind)
 
+func __catalog() -> String:
+	var state := SuiteData.campaign(data, 42)
+	return PromptBuilder.action_catalog(state, data, LawAnswers.new(data, func() -> GameState: return state), LandAnswers.new(data, func() -> GameState: return state), SuiteData.court(data, state))
+
 func test_the_model_is_told_the_kinds_of_area_task_that_are_built() -> void:
-	assert_string_contains(PromptBuilder.action_catalog(SuiteData.campaign(data, 42), data),
+	assert_string_contains(__catalog(),
 		"Kinds for ARMY_TASK: search|siege\n")
 
 func test_the_model_is_not_offered_them() -> void:
-	var catalog := PromptBuilder.action_catalog(SuiteData.campaign(data, 42), data)
+	var catalog := __catalog()
 	assert_string_contains(catalog, "- LEVY_RAISE:")
 	for code: String in _not_executed():
 		assert_false(catalog.contains("- %s:" % code), code)

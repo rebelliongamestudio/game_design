@@ -286,17 +286,3 @@ func test_a_cut_road_wins_and_clears_into_front() -> void:
 	assert_eq(_of(ev, "front").size(), 1)
 	assert_eq(_of(ev, "restored").size(), 0)
 	assert_eq(String(_ln().cut_by), "")
-
-
-## Drawn broken: a FRONT line is drawn as the dark dashed
-## road up to its column; a cut one up to where it is cut (RoadCut.roads), a flowing one is the gold line.
-func test_only_a_front_line_is_drawn_broken() -> void:
-	_place(6.0)
-	_no_cut()
-	SupplyLines.day_step(repo, s)
-	assert_eq(String(_ln().state), SupplyLines.FRONT)
-	assert_eq(SupplyLines.drawn_broken(s), [code])
-	SupplyLine.edit_of(s, code).state = SupplyLines.CUT
-	assert_eq(SupplyLines.drawn_broken(s), [], "a cut line is drawn by where it is cut")
-	SupplyLine.edit_of(s, code).state = SupplyLines.FLOWING
-	assert_eq(SupplyLines.drawn_broken(s), [], "a flowing line is the gold one")

@@ -51,11 +51,22 @@ The spies' order menu (`SpyOrderMenu`) follows the same view. The LEDGER has its
 
 ## The score
 
-`GameRoot` makes one `MusicScore` once the overlays stand, and it outlives every screen. Each frame it takes the first row of `data/screens/ui/music_cues.csv` that holds (the title, a battle's result as its window opens, an event on the stage, the talk, a battle the crown's men fight, a battle's decision, a hazard on the realm, else the map) and plays that cue's pieces (`music_pieces.csv`) by turns, with silence between them, or its one piece without an end. The first line of each table says what its columns mean.
+`GameRoot` makes one `MusicScore` once the overlays stand, and it outlives every screen. Each frame it takes the first row of `data/screens/ui/music_cues.csv` that holds (the title, a battle's result as its window opens, an event on the stage, the talk, a battle the crown's men fight, a battle's decision, a hazard on the realm, the season, the year of the reign, else the map) and plays that cue's pieces (`music_pieces.csv`) by turns, with silence between them, or its one piece without an end. The first line of each table says what its columns mean.
 
 - **A screen plays no music and asks for none.** A new moment with music of its own is a row. A new kind of moment is a value of `when` (`MusicCue`) and its line in `MusicScore.__holds`, which reads what the shell and the state already say.
 - **The score does not tell what the player does not know.** A row stands on what is before him or public in the realm, never on an enemy the crown has not seen or a plot it has not found.
 - **A file comes from `assets/audio/`** with a line in its folder's `SOURCES.md`: the model or the author, the date and the licence.
+
+## The interface's sounds
+
+`GameRoot` makes one `InterfaceSounds` (`scripts/common/sound/`) before any screen, and it plays everything the player hears from the interface, on the `Effects` bus. What each kind sounds like, how loud and which goes before which is `data/screens/ui/interface_sounds.csv`; its first line says what the columns mean.
+
+- **A button, tab, list row or link needs no line**: the player listens to whatever enters the tree. A button that is more than a press says its kind (`InterfaceSounds.set_kind`).
+- **A sheet says so once** (`InterfaceSounds.watch`): it is heard to open and to close. An overlay placed by the shell is watched by `GameShell.set_switch_rule`.
+- **What is no press is asked for** (`InterfaceSounds.play`): a click on the map, by its view's signal; an order's answer, in `Session` (turned down, gold paid, an order to the army); a seal. A view below the game UI asks for nothing: it signals.
+- **One press, one sound.** What is asked for within the hold (`ui_sound_hold_s`) is heard as the one of the highest priority.
+- **Silent**: hovering, the news ticker, the battle strip, the clock's steps.
+- **A file comes from `assets/audio/ui/`**, cut by `tools/audio/ui_sounds.py`, with its line in `SOURCES.md` there.
 
 ## What can wait
 

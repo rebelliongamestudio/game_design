@@ -9,7 +9,7 @@ const TONES := ["respectful", "neutral", "curt", "flattering", "threatening", "d
 ## The two-part order reply. Malformed JSON or an unknown action fails the whole
 ## reply; an impact the court may not have is left out of it. The flat shape
 ## (actions at the top level) is read too, so older canned replies keep working.
-static func parse_order(json_text: String, data: DataRepository, state: GameState) -> CourtAnswer:
+static func parse_order(json_text: String, data: DataRepository, realm: RealmAnswers) -> CourtAnswer:
 	var parsed: Variant = JSON.parse_string(json_text)
 	if not parsed is Dictionary:
 		return __unread("not valid JSON")
@@ -26,7 +26,7 @@ static func parse_order(json_text: String, data: DataRepository, state: GameStat
 	var world: Variant = impacts.get("world", [])
 	if world is Array:
 		for imp: Variant in world:
-			var impact := __impact_of(imp, data, state)
+			var impact := __impact_of(imp, data, realm)
 			if impact != null:
 				answer.world.append(impact)
 	# An empty reply (no words, no actions, no impacts) is not an error: the
@@ -56,7 +56,7 @@ static func parse_debate(json_text: String, data: DataRepository) -> DebateLines
 ## One proposed world delta, clamped to its cap; null when the court may not have
 ## it. It needs a reason, a number, a schema row the model may move (llm_cap > 0,
 ## not an enum), and a field of the player's own realm.
-static func __impact_of(imp: Variant, data: DataRepository, state: GameState) -> CourtAnswer.Impact:
+static func __impact_of(imp: Variant, data: DataRepository, realm: RealmAnswers) -> CourtAnswer.Impact:
 	if not imp is Dictionary:
 		return null
 	var path := String(imp.get("path", ""))
@@ -68,7 +68,7 @@ static func __impact_of(imp: Variant, data: DataRepository, state: GameState) ->
 	if row == null or row.type == "enum":
 		return null
 	var cap := WorldLedger.llm_cap(data, path)
-	if cap <= 0.0 or not WorldLedger.belongs_to_player(data, state, path):
+	if cap <= 0.0 or not realm.is_own_field(path):
 		return null
 	return CourtAnswer.Impact.new(path, clampf(float(delta), -cap, cap), reason)
 

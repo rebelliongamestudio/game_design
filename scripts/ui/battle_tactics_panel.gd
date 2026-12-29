@@ -90,7 +90,7 @@ func fit_to(map_rect: Rect2) -> void:
 	window.position = map.position + Vector2(margin, maxf(margin, (map.size.y - window.size.y) / 2.0))
 
 
-## The waiting choice (BattlePresentation.decision for kind "tactics"). The same one shown again
+## The waiting choice (BattleAnswers.decision for kind "tactics"). The same one shown again
 ## keeps what the player has chosen.
 func show_choice(view: DecisionView.Tactics) -> void:
 	__view = view
@@ -165,8 +165,7 @@ func set_all(stance: String) -> void:
 func __word() -> void:
 	var d := session.kernel.data
 	var s := session.kernel.state
-	var battle := Battle.by_id(s, __view.battle_id)
-	%Title.text = Words.say(d, s, "ui.battle.tactics.title", {"place": BattleStruggle.name_of(d, s, battle)})
+	%Title.text = Words.say(d, s, "ui.battle.tactics.title", {"place": session.kernel.battles.name_of(__view.battle_id)})
 	var hint := __view.hint
 	%Hint.visible = hint != null
 	if hint != null:

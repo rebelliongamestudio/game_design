@@ -5,7 +5,7 @@ extends GutTest
 const SourceCode := preload("res://tests/source_code.gd")
 const Corpus := preload("res://tests/state_corpus.gd")
 ## The variables of a record that are not fields of its save.
-const OF_THE_BASE: Array[String] = ["revision", "extra", "__held", "__shared"]
+const OF_THE_BASE: Array[String] = ["revision", "extra", "__held", "__shared", "__plan_kept"]
 
 
 class Tent:
@@ -234,6 +234,64 @@ func test_every_field_of_a_record_is_in_its_lists() -> void:
 		fields.sort()
 		named.sort()
 		assert_eq(named, fields, "%s %s" % [script.resource_path, script.get_global_name()])
+
+
+## The write seal and the transactions' check see a write by the fingerprint alone: a field missing
+## from it could be written by anybody.
+func test_a_write_to_any_field_of_any_record_shows_in_its_fingerprint() -> void:
+	for script in _classes():
+		var record := _made(script)
+		for field: String in record._always() + record._sometimes() + record._flat():
+			var before := record.fingerprint()
+			record.set(field, _other(record, field))
+			assert_ne(record.fingerprint(), before, "%s: %s" % [script.get_global_name(), field])
+
+
+## A record that a container typed `of` takes: of a class that extends it, where it is abstract itself.
+func _one_of(of: Script) -> StateRecord:
+	if of.is_abstract():
+		for script in _classes():
+			var base := script.get_base_script()
+			while base != null and base != of:
+				base = base.get_base_script()
+			if base == of:
+				return _made(script)
+	return _made(of)
+
+
+func _made(script: Script) -> StateRecord:
+	return _whole(script.new())
+
+
+func _whole(record: StateRecord) -> StateRecord:
+	if record is Missive:   # never without the place it is about
+		(record as Missive).subject = MapTarget.new()
+	return record
+
+
+## A value for `field` that is not the one it has.
+func _other(record: StateRecord, field: String) -> Variant:
+	var now: Variant = record.get(field)
+	if now is StateRecord:
+		return null
+	match typeof(now):
+		TYPE_BOOL: return not now
+		TYPE_INT, TYPE_FLOAT: return now + 1
+		TYPE_STRING: return now + "x"
+		TYPE_ARRAY:
+			var list: Array = now.duplicate()
+			list.append(_one_of(list.get_typed_script()) if StateRecord.holds_records(list) \
+				else type_convert(1, list.get_typed_builtin()) if list.is_typed() else 1)
+			return list
+		TYPE_DICTIONARY:
+			var table: Dictionary = now.duplicate()
+			table[type_convert("x", table.get_typed_key_builtin()) if table.is_typed_key() else "x"] = \
+				_one_of(table.get_typed_value_script()) if StateRecord.holds_records(table) \
+				else type_convert(1, table.get_typed_value_builtin()) if table.is_typed_value() else 1
+			return table
+	var is_part: bool = record.get_property_list().any(func(p: Dictionary) -> bool:
+		return p["name"] == field and p["type"] == TYPE_OBJECT)
+	return _whole(record._new_part(field)) if is_part else 1   # what may be anything, a message, is null at rest
 
 
 func test_every_record_of_the_corpus_reads_back_as_saved() -> void:

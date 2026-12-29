@@ -1,0 +1,224 @@
+class_name LandAnswers
+extends KernelAnswers
+## What the kernel answers about the land (docs/architecture/KERNEL_INTERFACE.md §6): `kernel.land`: who
+## holds each province, manor and town now, what a place is called, the borders, the weather, the people and
+## the manors. A view asks by code and hands in neither the tables nor the state; the rules are MapOwnership's,
+## MapManors', TownLand's and the others' of scripts/kernel/land/. Worked out when asked.
+
+## The land a realm's name is written on: the middle of its largest piece (pack px), and that piece's
+## ground (square px of the pack).
+class Ground:
+	var centre := Vector2.ZERO
+	var px2 := 0.0
+
+
+## A province's people.
+class People:
+	var rural := 0
+	var urban := 0
+
+	func all() -> int:
+		return rural + urban
+
+
+## A province where the king could build a road.
+class RoadOffer:
+	var province := ""
+	var price := 0   ## from his own purse
+	var gain := 0    ## gold a month
+
+
+## A manor in the list of them. Of land whose books the king does not see (`full` false) `people` and `tax`
+## hold only what a letter or common talk says, in words, `tax` "" for nothing, and `value` is 0.
+class ManorRow:
+	var cell := -1
+	var house := ""
+	var province := ""
+	var full := false
+	var people: Variant = 0    ## int, or a message
+	var tax: Variant = 0       ## int, or a message
+	var value := 0.0
+	var buildings := 0
+	var focus := ""
+
+
+## Many manors at once: those asked for, by cell, how many each house holds of them all, and what the
+## crown's house draws from its own among them.
+class ManorList:
+	var rows: Array[ManorRow] = []
+	var houses: Dictionary[String, int] = {}
+	var count := 0
+	var crown_tax := 0
+
+
+# --- Who holds what ------------------------------------------------------------------
+
+## The realm that holds `province`; "" for none.
+func realm_of(province: String) -> String:
+	return MapOwnership.owner_of(_repo, _state(), province)
+
+
+## The provinces `realm` holds, in the pack's order.
+func provinces_of(realm: String) -> Array[String]:
+	return MapOwnership.provinces_of(_repo, _state(), realm)
+
+
+## The realm in whose land `target` lies; "" for none.
+func realm_at(target: MapTarget) -> String:
+	var province := MapManors.province_at(_repo, target, _state())
+	return realm_of(province) if province != "" else ""
+
+
+## The king's family; "" with no reign.
+func crown() -> String:
+	return MapManors.crown(_state())
+
+
+## The province the player's view opens on; "" for none.
+func home_province() -> String:
+	return MapManors.home_province(_repo, _state())
+
+
+## Every manor of the map by the house that holds it and the province it lies in, for who colours or fills the
+## whole map.
+func holdings() -> Array[MapManors.Holding]:
+	return MapManors.holdings(_repo, _state())
+
+
+## What the pack calls `house`: another name than its own only for a crown that was renamed as the reign began.
+func pack_name_of(house: String) -> String:
+	var state := _state()
+	return state.house_was if state != null and state.house_was != "" and house == MapManors.crown(state) else house
+
+
+## The province a town lies in; "" for no such town.
+func province_of_town(town: String) -> String:
+	return TownLand.province_of(_repo, _state(), town)
+
+
+## The realm whose land a town stands on, whoever has taken it by arms; "" for no such town.
+func realm_of_town(town: String) -> String:
+	return TownLand.realm_of(_repo, _state(), town)
+
+
+# --- What the map draws ----------------------------------------------------------------
+
+## The land each realm's name is written on, for those that hold any, in the pack's order.
+func name_grounds() -> Dictionary[String, Ground]:
+	var state := _state()
+	var out: Dictionary[String, Ground] = {}
+	for realm in MapOwnership.holders_in(_repo, state.province_owner if state != null else {}):
+		var ground := Ground.new()
+		ground.centre = MapOwnership.label_anchor(_repo, state, realm)
+		ground.px2 = MapOwnership.ground_of(_repo, MapOwnership.largest_piece(_repo, state, realm))
+		out[realm] = ground
+	return out
+
+
+## Moves when a province or a manor goes to another realm or province: a change key (KERNEL_INTERFACE.md §6.3).
+func border_key() -> int:
+	var state := _state()
+	return hash([state.get_instance_id(), state.province_owner.hash(), state.manor_province.hash()]) if state != null else 0
+
+
+## The borders as they are now, the caller's own: it holds no state and may go to a thread.
+func borders() -> RealmBorders:
+	return RealmBorders.now(_repo, _state())
+
+
+## The outline of `province`, closed loops in pack px.
+func outline_of(province: String) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	out.assign(RealmBorders.of(_repo, _state()).province_loops(province))
+	return out
+
+
+## The weather over `province` on an absolute day (weather_odds.csv's kinds).
+func weather_of(province: String, day: int) -> String:
+	return Weather.of(_repo, _state(), province, day)
+
+
+# --- What a place is called ---------------------------------------------------------------
+
+## What lies at a point (pack px): its manor and province, or the open sea. A name, or a message.
+func place_label(at: Vector2) -> Variant:
+	return MapManors.place_label(_repo, _state(), at)
+
+
+# --- People and manors ----------------------------------------------------------------------
+
+## The people of each province the crown itself controls, by code.
+func crown_people() -> Dictionary[String, People]:
+	var state := _state()
+	var out: Dictionary[String, People] = {}
+	for province: String in MapManors.controlled_provinces(_repo, state):
+		var people := People.new()
+		people.rural = WorldFigures.whole(_repo, state, WorldField.people_path(province, "rural_population"))
+		people.urban = WorldFigures.whole(_repo, state, WorldField.people_path(province, "urban_population"))
+		out[province] = people
+	return out
+
+
+## The days `building` would take at a manor, at its province's pace now.
+func days_to_build(cell: int, building: String) -> int:
+	return ManorBuildings.days_to_build(_repo, _state(), cell, building)
+
+
+## Where the king could build a road, the most gold first.
+func road_offers() -> Array[RoadOffer]:
+	var state := _state()
+	var out: Array[RoadOffer] = []
+	for province in ProvinceRoads.sites(_repo, state):
+		var offer := RoadOffer.new()
+		offer.province = province
+		offer.price = ProvinceRoads.price_of(_repo, state, province)
+		offer.gain = ProvinceRoads.gain_of(_repo, state, province)
+		out.append(offer)
+	return out
+
+
+## The manors of the player's realm, or with `whole_map` every one, each with what the king knows of it. With
+## `house` the rows are that house's alone; the counts are of them all.
+func manors(whole_map := false, house := "") -> ManorList:
+	var state := _state()
+	var cells: Array = []
+	if whole_map:
+		cells = _repo.manors.keys()
+	else:
+		for province in provinces_of(_repo.resolve_realm("player_realm")):
+			cells.append_array(MapManors.manors_of_province(_repo, province, state))
+	cells.sort()
+	# a province's month is checked once, not once a manor
+	var lines := RealmEconomy.lines_table(_repo, state, cells)
+	var family := crown()
+	var out := ManorList.new()
+	out.count = cells.size()
+	for cell: int in cells:
+		var line: Dictionary = lines.get(cell, {})
+		var holder := MapManors.owner_of(_repo, state, cell)
+		out.houses[holder] = out.houses.get(holder, 0) + 1
+		if holder == family:
+			out.crown_tax += int(line.get("tax", 0))
+		if house == "" or holder == house:
+			out.rows.append(__manor_row(state, cell, holder, line))
+	return out
+
+
+func __manor_row(state: GameState, cell: int, holder: String, line: Dictionary) -> ManorRow:
+	var row := ManorRow.new()
+	row.cell = cell
+	row.house = holder
+	row.province = MapManors.province_of(_repo, cell, state)
+	row.buildings = ManorBuildings.buildings_of(state, cell).size()
+	row.focus = ManorFocus.focus_of(_repo, state, cell)
+	var people := int(line.get("people", 0))
+	var place := MapTargets.on_map(_repo, MapTarget.manor(cell))
+	row.full = Intel.level(_repo, state, place) == "full"
+	if row.full:
+		row.people = people
+		row.tax = int(line.get("tax", 0))
+		row.value = ManorPrice.value_of_line(_repo, state, cell, line)
+	else:
+		row.people = Intel.fact(_repo, state, place, "people", people)["text"]
+		row.tax = Intel.estimate(_repo, state, place, "tax").get("text", "")
+	return row
