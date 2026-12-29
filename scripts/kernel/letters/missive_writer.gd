@@ -5,7 +5,6 @@ extends RefCounted
 ## subject (KERNEL_INTERNALS.md §1); MissiveLog files them all.
 
 ## The day's event of a town's militia gone home (TownMilitia.stand_down).
-const MILITIA_HOME := "militia_stood_down"
 ## The event of a town of the crown's fallen (SiegeSystem.capture).
 const FALLEN := "siege_fallen"
 
@@ -209,7 +208,8 @@ static func _fed_from(town: String) -> Dictionary:
 ## (DefeatSystem: defeat_*) follows its siege_fallen line (`_defeat_fact`), and then what its land no longer
 ## pays (MonthLetters.held_land). A
 ## crown town's militia gone home is siege news too (`_militia_fact`).
-static func battle_report(repo: DataRepository, state: GameState, battles: Array[BattleNews], others: Array = []) -> Missive:
+static func battle_report(repo: DataRepository, state: GameState, battles: Array[BattleNews], sieges: Array[SiegeNews] = [],
+		raids: Array = []) -> Missive:
 	var facts: Array[Missive.Fact] = []
 	var gone: Dictionary = {}     # the units whose leaving is told: a round and the end of one day both name them
 	var marches: Dictionary = {}  # the units whose march is told
@@ -223,18 +223,20 @@ static func battle_report(repo: DataRepository, state: GameState, battles: Array
 			__battle_facts(repo, state, news, battles, battle_place(repo, state, fields[news.battle_id]), gone, marches, facts)
 		if first_mine == "":
 			first_mine = _first_mine(repo, state, news)
-	for event: Dictionary in others:
-		__other_facts(repo, state, event, facts)
+	for siege in sieges:
+		__siege_facts(repo, state, siege, facts)
+	for raid: Dictionary in raids:
+		facts.append(__raid_fact(raid))
 	for news in battles:
 		if first_battle < 0:
 			first_battle = news.battle_id
-	var head := __head(repo, fields.get(first_battle), battles, others)
+	var head := __head(repo, fields.get(first_battle), battles, sieges, raids)
 	var pack := MapCoords.metres_to_pack(repo, head.at() if head != null else Vector2i.ZERO)
 	var subject := MapTarget.regiment(first_mine).placed(pack) if first_mine != "" else MapTarget.point(pack)
 	var title := MissiveLog.letter_words("battle_title", {"place": BattleStruggle.name_of_id(repo, state, first_battle, battle_place(repo, state, head))})
-	var fallen := others.filter(func(e: Dictionary) -> bool: return e["kind"] == FALLEN)
+	var fallen := sieges.filter(func(news: SiegeNews) -> bool: return news.kind == FALLEN)
 	if not fallen.is_empty():
-		title = Msg.make("letter.title.town_lost", {"town": String(fallen[0]["town"])})
+		title = Msg.make("letter.title.town_lost", {"town": fallen[0].town})
 	return Missive.new("battle", "credible", state.absolute_day(), subject, title, facts)
 
 
@@ -253,13 +255,13 @@ static func __fields_of(state: GameState, battles: Array[BattleNews]) -> Diction
 
 ## Where the letter is about: its first battle (`first`, null for none), else its town, its first raid, its
 ## first declined contact; null when none has a place.
-static func __head(repo: DataRepository, first: BattleNews.Field, battles: Array[BattleNews], others: Array) -> BattleNews.Field:
+static func __head(repo: DataRepository, first: BattleNews.Field, battles: Array[BattleNews], sieges: Array[SiegeNews],
+		raids: Array) -> BattleNews.Field:
 	if first != null:
 		return first
-	var raids := others.filter(func(e: Dictionary) -> bool: return String(e["kind"]).begins_with("raid_"))
-	for event: Dictionary in others:
-		if not event in raids and String(event["town"]) != "":
-			return BattleNews.Field.at_place(event["town"], MapManors.target_point_m(repo, HostMind.KIND_TOWN, event["town"]))
+	for news in sieges:
+		if news.town != "":
+			return BattleNews.Field.at_place(news.town, MapManors.target_point_m(repo, HostMind.KIND_TOWN, news.town))
 	if not raids.is_empty():
 		return BattleNews.Field.at_place("", Vector2i(int(raids[0]["place_x_m"]), int(raids[0]["place_y_m"])))
 	for news in battles:
@@ -268,25 +270,27 @@ static func __head(repo: DataRepository, first: BattleNews.Field, battles: Array
 	return null
 
 
-## The lines of an event of the sieges or the raids.
-static func __other_facts(repo: DataRepository, state: GameState, e: Dictionary, facts: Array[Missive.Fact]) -> void:
-	var kind := String(e["kind"])
-	if kind.begins_with("siege_"):
-		facts.append(siege_fact(repo, state, e))
-	elif kind.begins_with("defeat_"):
-		facts.append(_defeat_fact(repo, e))
-		var land := MonthLetters.held_land(repo, state, String(e["town"]))
+## The lines of a siege's news.
+static func __siege_facts(repo: DataRepository, state: GameState, news: SiegeNews, facts: Array[Missive.Fact]) -> void:
+	if news is SiegeNews.Cost:
+		facts.append(_defeat_fact(repo, news))
+		var land := MonthLetters.held_land(repo, state, news.town)
 		if not Msg.is_ok(land):
-			facts.append(Missive.Said.new("held@" + String(e["town"]), Msg.make("letter.label.its_land"), land))
-		var term := TownLetters.term(repo, state, String(e["town"]))
+			facts.append(Missive.Said.new("held@" + news.town, Msg.make("letter.label.its_land"), land))
+		var term := TownLetters.term(repo, state, news.town)
 		if not Msg.is_ok(term):
-			facts.append(Missive.Said.new("term@" + String(e["town"]), "", term))
-	elif kind == MILITIA_HOME:
-		facts.append(_militia_fact(repo, state, e))
-	elif kind.begins_with("raid_"):
-		facts.append(Missive.Said.new("%s@%s.%d" % [kind, e["host"], int(e.get("day", 0))], Msg.make("letter.label.raid"),
-			MissiveLog.letter_words(kind, {"place": e.get("place", ""),
-				"spoils": int(e.get("spoils", 0)), "plunder": int(e.get("plunder", 0))})))
+			facts.append(Missive.Said.new("term@" + news.town, "", term))
+	elif news is SiegeNews.MilitiaHome:
+		facts.append(_militia_fact(repo, state, news))
+	else:
+		facts.append(siege_fact(repo, state, news))
+
+
+static func __raid_fact(e: Dictionary) -> Missive.Fact:
+	var kind := String(e["kind"])
+	return Missive.Said.new("%s@%s.%d" % [kind, e["host"], int(e.get("day", 0))], Msg.make("letter.label.raid"),
+		MissiveLog.letter_words(kind, {"place": e.get("place", ""),
+			"spoils": int(e.get("spoils", 0)), "plunder": int(e.get("plunder", 0))}))
 
 
 static func __declined_fact(repo: DataRepository, state: GameState, news: BattleNews.Declined) -> Missive.Fact:
@@ -385,8 +389,9 @@ static func __stakes_first(battles: Array[BattleNews]) -> Array[BattleNews]:
 
 
 ## The courier carries the authored battle facts, not a second empty report.
-static func king_report_payload(repo: DataRepository, state: GameState, battles: Array[BattleNews], others: Array = []) -> KingReport:
-	var letter := battle_report(repo, state, battles, others)
+static func king_report_payload(repo: DataRepository, state: GameState, battles: Array[BattleNews], sieges: Array[SiegeNews] = [],
+		raids: Array = []) -> KingReport:
+	var letter := battle_report(repo, state, battles, sieges, raids)
 	var payload := KingReport.new()
 	payload.title = letter.title
 	for fact in letter.facts:
@@ -398,7 +403,7 @@ static func king_report_payload(repo: DataRepository, state: GameState, battles:
 		if news is BattleNews.Over and over != null:
 			payload.details = BattleReport.for_realm(repo, over, repo.resolve_realm("player_realm"))
 		__read_units(repo, state, news.battle_id, payload)
-	for event: Dictionary in others:
+	for event: Dictionary in raids:
 		var id := int(event.get("battle_id", -1))
 		if id < 0:
 			continue
@@ -445,32 +450,23 @@ static func __read_units(repo: DataRepository, state: GameState, id: int, payloa
 ## figures: the gold the treasury lost and the contentment's points. A figure
 ## of 0 has no clause: `_gold` (only gold lost), `_people` (only contentment),
 ## `_bare` (neither).
-static func _defeat_fact(repo: DataRepository, e: Dictionary) -> Missive.Fact:
-	var kind := String(e["kind"])
-	var gold := int(e.get("gold", 0)) > 0
-	var people := int(e.get("morale", 0)) > 0
-	var key := kind if gold and people else kind + ("_gold" if gold else ("_people" if people else "_bare"))
-	var town := String(e["town"])
-	var vars := {"town": repo.burg_label(town),
-		"gold": int(e.get("gold", 0)), "morale": int(e.get("morale", 0))}
-	return Missive.Said.new("%s@%s.%d" % [kind, town, int(e.get("day", 0))], Msg.make("letter.label.cost"),
-		MissiveLog.letter_words(key, vars))
+static func _defeat_fact(repo: DataRepository, e: SiegeNews.Cost) -> Missive.Fact:
+	var key := e.kind if e.gold > 0 and e.morale > 0 else e.kind + ("_gold" if e.gold > 0 else ("_people" if e.morale > 0 else "_bare"))
+	return Missive.Said.new("%s@%s.%d" % [e.kind, e.town, e.day], Msg.make("letter.label.cost"),
+		MissiveLog.letter_words(key, {"town": repo.burg_label(e.town), "gold": e.gold, "morale": e.morale}))
 
 
 ## A town's militia gone home (TownMilitia.stand_down): `letter.battle.militia_home`, and with
 ## prisoners on its hands who took them over (`_handed`), that they were let go (`_freed`) or that
 ## the enemy freed them (`_lost`). Of a town the crown has lost only the prisoners are told
 ## (`letter.battle.militia_fallen_*`): the fall has its own line.
-static func _militia_fact(repo: DataRepository, state: GameState, e: Dictionary) -> Missive.Fact:
-	var town := String(e["town"])
+static func _militia_fact(repo: DataRepository, state: GameState, e: SiegeNews.MilitiaHome) -> Missive.Fact:
 	var crown := repo.resolve_realm("player_realm")
-	var to := String(e["to"])
-	var key := "militia_home" if MapOwnership.town_holder(repo, state, town) == crown else "militia_fallen"
-	if int(e["prisoners"]) > 0:
-		key += "_freed" if to == "" else ("_handed" if ArmySystem.realm_of(repo, to, state) == crown else "_lost")
-	return Missive.Said.new("%s@%s.%d" % [MILITIA_HOME, town, int(e.get("day", 0))], Msg.make("letter.label.siege"),
-		MissiveLog.letter_words(key, {"town": repo.burg_label(town),
-			"prisoners": int(e["prisoners"]), "unit": _unit_label(repo, state, to)}))
+	var key := "militia_home" if MapOwnership.town_holder(repo, state, e.town) == crown else "militia_fallen"
+	if e.prisoners > 0:
+		key += "_freed" if e.to == "" else ("_handed" if ArmySystem.realm_of(repo, e.to, state) == crown else "_lost")
+	return Missive.Said.new("%s@%s.%d" % [e.kind, e.town, e.day], Msg.make("letter.label.siege"),
+		MissiveLog.letter_words(key, {"town": repo.burg_label(e.town), "prisoners": e.prisoners, "unit": _unit_label(repo, state, e.to)}))
 
 
 ## One line of siege news: `letter.battle.<kind>` (siege_begin as siege_sat_down, siege_starving,
@@ -479,23 +475,31 @@ static func _militia_fact(repo: DataRepository, state: GameState, e: Dictionary)
 ## (siege_fallen_slain when no one of the garrison marched out, siege_fallen_terms when the town opened
 ## its gates on terms), siege_lifted, siege_liberated), the enemy's as told of his host
 ## (MissiveLog.told_of), with the town's name and the event's own figures.
-static func siege_fact(repo: DataRepository, state: GameState, e: Dictionary) -> Missive.Fact:
-	var kind := String(e["kind"])
-	if kind == "siege_fallen" and e.has("terms"):
-		kind = "siege_fallen_terms"
-	elif kind == "siege_fallen" and int(e.get("garrison_out", 1)) == 0:
-		kind = "siege_fallen_slain"     # no one of the garrison left to march out
-	if kind == "siege_breached" and bool(e.get("mined", false)):
+static func siege_fact(repo: DataRepository, state: GameState, e: SiegeNews.Before) -> Missive.Fact:
+	var kind := e.kind
+	var vars := {"town": repo.burg_label(e.town), "defend": 0, "days": 0, "ways": 0, "closed": 0, "reason": ""}
+	if e is SiegeNews.Fall:
+		var fell: SiegeNews.Fall = e
+		vars.merge({"days": fell.days, "reason": fell.reason}, true)
+		if kind == FALLEN and fell.terms != "":
+			kind = "siege_fallen_terms"
+		elif kind == FALLEN and fell.garrison_out == 0:
+			kind = "siege_fallen_slain"     # no one of the garrison left to march out
+	elif e is SiegeNews.Breached and kind == "siege_breached" and (e as SiegeNews.Breached).mined:
 		kind = "siege_mined"
-	if kind == "siege_repulsed" and bool(e.get("ladders", false)):
+	elif e is SiegeNews.Repulsed and kind == "siege_repulsed" and (e as SiegeNews.Repulsed).ladders:
 		kind = "siege_repulsed_ladders"
-	if kind == "siege_begin":
-		kind = "siege_sat_down"
-	var town := String(e["town"])
-	var vars := {"town": repo.burg_label(town), "defend": int(e.get("defend", 0)), "days": int(e.get("days", 0)),
-		"ways": int(e.get("ways", 0)), "closed": int(e.get("closed", 0)), "reason": e.get("reason", "")}
-	return Missive.Said.new(MissiveLog.SIEGE_LINE % [kind, town, int(e.get("day", 0))], Msg.make("letter.label.siege"),
-		MissiveLog.letter_words(kind if kind.begins_with(SiegeSystem.OURS) else MissiveLog.told_of(state, String(e["host"]), kind), vars))
+	elif e is SiegeNews.Day:
+		var day: SiegeNews.Day = e
+		vars.merge({"defend": day.defend, "ways": day.ways, "closed": day.closed}, true)
+		if kind == "siege_begin":
+			kind = "siege_sat_down"
+	elif e is SiegeNews.Terms:
+		vars.merge({"days": (e as SiegeNews.Terms).days, "reason": (e as SiegeNews.Terms).reason}, true)
+	elif e is SiegeNews.Reasoned:
+		vars["reason"] = (e as SiegeNews.Reasoned).reason
+	return Missive.Said.new(MissiveLog.SIEGE_LINE % [kind, e.town, e.day], Msg.make("letter.label.siege"),
+		MissiveLog.letter_words(kind if kind.begins_with(SiegeSystem.OURS) else MissiveLog.told_of(state, e.host, kind), vars))
 
 
 ## --- Scouts and contact ---

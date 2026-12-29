@@ -10,16 +10,17 @@ const __GAINED := "letter.title.town_ours_for_good"
 
 
 ## Files the letters of the day's siege `events`, in their order.
-static func route(repo: DataRepository, state: GameState, events: Array) -> void:
+static func route(repo: DataRepository, state: GameState, events: Array[WarNews]) -> void:
 	var ours := repo.resolve_realm("player_realm")
-	for e: Dictionary in events:
-		match String(e.get("kind", "")):
-			TownPasses.NEAR:
-				if e["from"] == ours:
-					__file(repo, state, e, "letter.title.town_passes_soon", __warning(repo, state, String(e["town"])))
-			TownPasses.PASSED:
-				if e["from"] == ours or e["to"] == ours:
-					__file(repo, state, e, __GAINED if e["to"] == ours else "letter.title.town_gone_for_good", __passed(repo, e))
+	for e in events:
+		if e is SiegeNews.Nears:
+			var soon: SiegeNews.Nears = e
+			if soon.from == ours:
+				__file(repo, state, soon.town, "letter.title.town_passes_soon", __warning(repo, state, soon.town))
+		elif e is SiegeNews.Passed:
+			var passed: SiegeNews.Passed = e
+			if ours in [passed.from, passed.to]:
+				__file(repo, state, passed.town, __GAINED if passed.to == ours else "letter.title.town_gone_for_good", __passed(repo, passed))
 
 
 ## Whether `letter` is of a town lost, or about to be.
@@ -41,17 +42,16 @@ static func __warning(repo: DataRepository, state: GameState, town: String) -> A
 		__say("way", "letter.town.how_to_stop_it", {})]
 
 
-static func __passed(repo: DataRepository, e: Dictionary) -> Array[Missive.Fact]:
-	var ours: bool = e["to"] == repo.resolve_realm("player_realm")
+static func __passed(repo: DataRepository, e: SiegeNews.Passed) -> Array[Missive.Fact]:
+	var ours: bool = e.to == repo.resolve_realm("player_realm")
 	var out: Array[Missive.Fact] = [__say("passed", "letter.town.ours_now" if ours else "letter.town.theirs_now",
-		{"town": e["town"], "n": int(e["manors"]), "kingdom": e["from"] if ours else e["to"], "province": e["into"]})]
+		{"town": e.town, "n": e.manors, "kingdom": e.from if ours else e.to, "province": e.into})]
 	if not ours:
-		out.append(__say("way", "letter.town.win_it_again", {"town": e["town"], "days": int(repo.bal("town_passes_days"))}))
+		out.append(__say("way", "letter.town.win_it_again", {"town": e.town, "days": int(repo.bal("town_passes_days"))}))
 	return out
 
 
-static func __file(repo: DataRepository, state: GameState, e: Dictionary, title: String, facts: Array[Missive.Fact]) -> void:
-	var town := String(e["town"])
+static func __file(repo: DataRepository, state: GameState, town: String, title: String, facts: Array[Missive.Fact]) -> void:
 	MissiveLog.add(repo, state, Missive.new(KIND, "truth", state.absolute_day(), MapTargets.on_map(repo, MapTarget.burg(town)),
 		Msg.make(title, {"town": town}), facts))
 

@@ -194,22 +194,22 @@ func test_the_guns_that_march_off_are_told() -> void:
 	var entry := Regiment.edit_of(siege.state, siege.near)
 	entry.supplies = 0
 	entry.tie.disengaging = 5
-	var events: Array = []
+	var events: Array[WarNews] = []
 	SiegeSystem.siege_day(siege.repo, siege.state, "", id, [], events)
-	var gone := events.filter(func(e: Dictionary) -> bool: return e["kind"] == "siege_ours_guns_left")
-	assert_eq(gone.map(func(e: Dictionary) -> Dictionary: return e["reason"]),
+	var gone := events.filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_ours_guns_left")
+	assert_eq(gone.map(func(e: SiegeNews.Reasoned) -> Dictionary: return e.reason),
 		[Msg.make("letter.siege.guns_hungry", {"regiment": siege.near, "town": siege.town})])
 	siege.state.couriers.clear()
 	SiegeLetters.route(siege.repo, siege.state, gone)
 	CourierArrivals.deliver(siege.repo, siege.state, siege.state.couriers.pop_back())
 	var told: Array = siege.state.missives[-1].facts.map(func(f: Missive.Fact) -> Variant: return f.told())
-	assert_eq(told[0], gone[0]["reason"])
+	assert_eq(told[0], (gone[0] as SiegeNews.Reasoned).reason)
 	assert_has(told, Msg.make("letter.siege.guns_none", {"men": 20}))
 	assert_eq(_buys_at(siege.far), "siege.buys.no_guns")
-	var again: Array = []
+	var again: Array[WarNews] = []
 	siege.state.day += 1
 	SiegeSystem.siege_day(siege.repo, siege.state, "", id, [], again)
-	assert_eq(again.filter(func(e: Dictionary) -> bool: return e["kind"] == "siege_ours_guns_left").size(), 0)
+	assert_eq(again.filter(func(e: WarNews) -> bool: return e.get("kind") == "siege_ours_guns_left").size(), 0)
 	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(siege.state.to_dict())))
 	assert_eq(saved.to_dict(), siege.state.to_dict())
 

@@ -21,14 +21,17 @@ const __TAKEN := "letter.title.siege_taken"
 
 
 ## Writes the letters of the day's siege `events`, a letter a town, towns in code order.
-static func route(repo: DataRepository, state: GameState, events: Array) -> void:
+static func route(repo: DataRepository, state: GameState, events: Array[WarNews]) -> void:
 	var news: Dictionary[String, Array] = {}
-	for e: Dictionary in events:
-		var kind := String(e.get("kind", ""))   # a host's change of mode among them has none
-		if e.get("why", "") == SiegeSystem.LAND_IS_OURS:
+	for one in events:
+		var e := one as SiegeNews
+		if e == null:
+			continue
+		var kind := e.kind
+		if e is SiegeNews.Ended and (e as SiegeNews.Ended).why == SiegeSystem.LAND_IS_OURS:
 			continue   # nothing is lost: the letter of the war's end says whose the land is
-		if kind in TOLD or (kind == "siege_ours_day" and __due(repo, state, String(e["town"]))):
-			news.get_or_add(String(e["town"]), []).append(e)
+		if kind in TOLD or (kind == "siege_ours_day" and __due(repo, state, e.town)):
+			news.get_or_add(e.town, []).append(e)
 	var towns := news.keys()
 	towns.sort()
 	for town: String in towns:
@@ -67,8 +70,8 @@ static func __send(repo: DataRepository, state: GameState, town: String, events:
 
 
 static func __title(events: Array, town: String) -> Dictionary:
-	for e: Dictionary in events:
-		match String(e["kind"]):
+	for e: SiegeNews in events:
+		match e.kind:
 			"siege_ours_taken":
 				return Msg.make(__TAKEN, {"town": town})
 			"siege_ours_lifted":
@@ -81,8 +84,8 @@ static func __title(events: Array, town: String) -> Dictionary:
 static func __facts(repo: DataRepository, state: GameState, town: String, events: Array) -> Array[Missive.Fact]:
 	var lines: Array = []
 	for kind in TOLD:
-		for e: Dictionary in events:
-			if e["kind"] == kind:
+		for e: SiegeNews.Before in events:
+			if e.kind == kind:
 				lines.append_array(__event_lines(e))
 				if kind == "siege_ours_taken":
 					var land := MonthLetters.held_land(repo, state, town)
@@ -91,7 +94,7 @@ static func __facts(repo: DataRepository, state: GameState, town: String, events
 					var term := TownLetters.term(repo, state, town)
 					if not Msg.is_ok(term):
 						lines.append(term)
-				if kind == "siege_ours_repulsed" or (kind == "siege_ours_storm_off" and e["fought"]):
+				if kind == "siege_ours_repulsed" or (e is SiegeNews.StormOff and (e as SiegeNews.StormOff).fought):
 					lines.append_array(__cost_lines(state, town))
 	var rec := SiegeOrders.of(repo, state, town)
 	if rec != null:
@@ -103,38 +106,38 @@ static func __facts(repo: DataRepository, state: GameState, town: String, events
 	return out
 
 
-static func __event_lines(e: Dictionary) -> Array:
-	var town := String(e["town"])
-	match String(e["kind"]):
+static func __event_lines(e: SiegeNews.Before) -> Array:
+	var town := e.town
+	match e.kind:
 		"siege_ours_begin":
 			return [Msg.make("letter.siege.begun", {"town": town})]
 		"siege_ours_breached":
-			return [Msg.make("letter.siege.mined" if e.get("mined", false) else "letter.siege.breached", {"town": town})]
-		"siege_ours_tunnel":
-			return [e["reason"]]
+			return [Msg.make("letter.siege.mined" if (e as SiegeNews.Breached).mined else "letter.siege.breached", {"town": town})]
+		"siege_ours_tunnel", "siege_ours_guns_left":
+			return [(e as SiegeNews.Reasoned).reason]
 		"siege_ours_ladders":
 			return [Msg.make("letter.siege.ladders", {"town": town})]
-		"siege_ours_guns_left":
-			return [e["reason"]]
 		"siege_ours_repulsed":
-			return [Msg.make("letter.siege.repulsed_ladders" if e["ladders"] else "letter.siege.repulsed", {"town": town})]
+			return [Msg.make("letter.siege.repulsed_ladders" if (e as SiegeNews.Repulsed).ladders else "letter.siege.repulsed", {"town": town})]
 		"siege_ours_storm_off":
-			return [Msg.make("letter.siege.storm_broken_off" if e["fought"] else "letter.siege.storm_off", {"town": town})]
+			return [Msg.make("letter.siege.storm_broken_off" if (e as SiegeNews.StormOff).fought else "letter.siege.storm_off", {"town": town})]
 		"siege_ours_terms_refused":
-			return [Msg.make("letter.siege.terms_refused", {"town": town, "reason": e["reason"]})]
+			return [Msg.make("letter.siege.terms_refused", {"town": town, "reason": (e as SiegeNews.Terms).reason})]
 		"siege_ours_terms_off":
-			return [Msg.make("letter.siege.terms_off", {"town": town, "reason": e["reason"]})]
+			return [Msg.make("letter.siege.terms_off", {"town": town, "reason": (e as SiegeNews.Terms).reason})]
 		"siege_ours_terms_agreed":
 			# gates that open the same day are told as the town taken
-			return [Msg.make("letter.siege.terms_agreed", {"town": town, "days": int(e["days"])})] if int(e["days"]) > 0 else []
+			var days := (e as SiegeNews.Terms).days
+			return [Msg.make("letter.siege.terms_agreed", {"town": town, "days": days})] if days > 0 else []
 		"siege_ours_taken":
-			var how: String = OPENED[e["terms"]] if e.has("terms") else "letter.siege.yielded" if e.has("yielded") else "letter.siege.taken"
-			var lines: Array = [Msg.make(how, {"town": town, "days": int(e["days"])})]
-			if int(e["sack"]) > 0:
-				lines.append(Msg.make("letter.siege.sacked", {"town": town, "goods": int(e["sack"])}))
+			var fell: SiegeNews.Fall = e
+			var how: String = OPENED[fell.terms] if fell.terms != "" else "letter.siege.yielded" if fell.yielded > 0 else "letter.siege.taken"
+			var lines: Array = [Msg.make(how, {"town": town, "days": fell.days})]
+			if fell.sack > 0:
+				lines.append(Msg.make("letter.siege.sacked", {"town": town, "goods": fell.sack}))
 			return lines
 		"siege_ours_lifted":
-			return [Msg.make({"recalled": "letter.siege.lifted_recalled", "lost": "letter.siege.lifted_over"}.get(e["why"],
+			return [Msg.make({"recalled": "letter.siege.lifted_recalled", "lost": "letter.siege.lifted_over"}.get((e as SiegeNews.Ended).why,
 				"letter.siege.lifted_no_one"), {"town": town})]
 	return [Msg.make("letter.siege.lost_again", {"town": town})]
 

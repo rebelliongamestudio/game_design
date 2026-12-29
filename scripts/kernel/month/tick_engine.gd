@@ -244,7 +244,7 @@ func __restore_day(journal: DayJournal) -> void:
 	day_arrivals = journal.arrivals.duplicate(true)
 	day_couriers = journal.couriers.duplicate(true)
 	day_battles = BattleNews.copy_of(journal.battles)
-	day_siege = journal.sieges.duplicate(true)
+	day_siege = WarNews.copies_of(journal.sieges)
 	day_raid = journal.raids.duplicate(true)
 	day_supply = journal.supply.duplicate(true)
 	day_conduct = journal.conduct.duplicate(true)
@@ -310,12 +310,12 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 				DayResolution.edit_of(state).pending_decision = asked
 				return Progress.new(Progress.BLOCKED, asked)
 			day_siege = HostSieges.settle_day(data, state, day_battles)
-			DayResolution.edit_of(state).journal.sieges = day_siege.duplicate(true)
+			DayResolution.edit_of(state).journal.sieges = WarNews.copies_of(day_siege)
 		"RAIDS":
 			var raids := RaidSystem.settle_day(data, state, day_battles)
 			DayResolution.edit_of(state).journal.raids = raids
 			day_raid = raids.duplicate(true)
-			day_ai.append_array(day_siege.filter(func(e: Dictionary) -> bool: return e.has("type")))
+			day_ai.append_array(WarNews.HostTold.rows_in(day_siege))
 			day_ai.append_array(day_raid.filter(func(e: Dictionary) -> bool: return e.has("type")))
 			__keep_host_events(state)
 			# a raiding host that has left the crown's land leaves its beat
@@ -366,8 +366,8 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			if host_news != null:
 				MissiveLog.add(data, state, host_news)
 			CapitalLetters.route(data, state, day_siege)
-			var sieges := SiegeSystem.news(day_siege).filter(func(e: Dictionary) -> bool: return not CapitalLetters.tells(data, e))
-			BattleLetters.route(data, state, day_battles + SiegeSystem.battles_called_off(day_siege), sieges + RaidSystem.news(day_raid))
+			var sieges := SiegeSystem.news(day_siege).filter(func(e: SiegeNews) -> bool: return not CapitalLetters.tells(data, e))
+			BattleLetters.route(data, state, day_battles + SiegeSystem.battles_called_off(day_siege), sieges, RaidSystem.news(day_raid))
 			SiegeLetters.route(data, state, day_siege)
 			TownLetters.route(data, state, day_siege)
 			ArmyLetters.file(data, state, day_supply + day_conduct)
@@ -592,7 +592,7 @@ func __capture_day(state: GameState) -> void:
 	journal.supply = day_supply.duplicate(true)
 	journal.conduct = day_conduct.duplicate(true)
 	journal.host_events = day_ai.duplicate(true)
-	journal.sieges = day_siege.duplicate(true)
+	journal.sieges = WarNews.copies_of(day_siege)
 	journal.raids = day_raid.duplicate(true)
 
 
@@ -658,10 +658,10 @@ func _after_battles(state: GameState) -> void:
 	ArmyTraining.camp_day(data, state)
 	# the sieges' and the raids' mode changes (HostMind.set_mode's host_mode
 	# events) join the day's record of the hosts; their news is the battle letter's
-	day_ai.append_array(day_siege.filter(func(e: Dictionary) -> bool: return e.has("type")))
+	day_ai.append_array(WarNews.HostTold.rows_in(day_siege))
 	day_ai.append_array(day_raid.filter(func(e: Dictionary) -> bool: return e.has("type")))
 	BattleLetters.route(data, state, day_battles + SiegeSystem.battles_called_off(day_siege),
-		SiegeSystem.news(day_siege) + RaidSystem.news(day_raid))
+		SiegeSystem.news(day_siege), RaidSystem.news(day_raid))
 	SiegeLetters.route(data, state, day_siege)
 	TownLetters.route(data, state, day_siege)
 	# The crown's sight, once a day
@@ -735,7 +735,7 @@ var day_battles: Array[BattleNews] = []
 
 ## The sieges' events of the last day (HostSieges.settle_day), the quiet
 ## siege_day included; the battle letter carries SiegeSystem.news of them.
-var day_siege: Array = []
+var day_siege: Array[WarNews] = []
 
 ## The raids' events of the last day (RaidSystem.settle_day: raid_spoils,
 ## raid_begin, the quiet raid_day, host_mode); the battle letter carries

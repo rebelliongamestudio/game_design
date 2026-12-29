@@ -30,19 +30,15 @@ extends RefCounted
 ##  4. a host that left its siege any other way (beaten, hungry: EnemyAi) has
 ##     it told once as lifted.
 ## Every mode change is HostMind.set_mode's, its host_mode event ({type}) among
-## the returned events. The siege's own events: {kind, host, town, day,
-## ...}: siege_begin and siege_day {attack, defend, starving, ways, closed},
-## {open_share, stores} (SiegeBlockade.day; stores 0 for a crown town, whose
-## food is TownStores), siege_breached, siege_ladders (they are ready), siege_starving,
-## siege_repulsed {ladders: some were lost}, siege_terms_agreed, siege_terms_refused and siege_terms_off
-## {garrison, days: until the gates open, reason} (SiegeTerms.day), siege_fallen {days, reason,
-## garrison_out, terms: how the garrison left, if it opened on terms}, siege_lifted {why}, siege_liberated {why};
-## after a siege_fallen, its cost (DefeatSystem.on_town_lost: defeat_town_lost).
-static func settle_day(repo: DataRepository, state: GameState, battle_events: Array[BattleNews] = []) -> Array:
-	var events: Array = []
+## the returned news as a WarNews.HostTold. The siege's own are SiegeNews; after a siege_fallen comes its
+## cost (DefeatSystem.on_town_lost).
+static func settle_day(repo: DataRepository, state: GameState, battle_events: Array[BattleNews] = []) -> Array[WarNews]:
+	var events: Array[WarNews] = []
+	var hosts_told: Array = []
 	var besieged := TownMilitia.listed(state)
-	EnemyHostMarch.ensure_deployments(repo, state, events)
-	follow_main(repo, state, events)
+	EnemyHostMarch.ensure_deployments(repo, state, hosts_told)
+	follow_main(repo, state, hosts_told)
+	events.append_array(WarNews.HostTold.of_rows(hosts_told))
 	for h: String in HostMind.host_codes(state):
 		var mind := HostMind.of(state, h)
 		var mode := mind.mode
@@ -92,7 +88,7 @@ static func follow_main(repo: DataRepository, state: GameState, events: Array) -
 ## A HOLD host: when the town's manor is another house's again (taken back)
 ## or it has no live column left to hold it, it RETREATs and gives back what
 ## it took.
-static func __hold_day(repo: DataRepository, state: GameState, h: String, events: Array) -> void:
+static func __hold_day(repo: DataRepository, state: GameState, h: String, events: Array[WarNews]) -> void:
 	var town: String = state.ai_hosts[h].target_id
 	var why := ""
 	var occ := SiegeSystem.occupation_of_host(state, h)
@@ -104,5 +100,7 @@ static func __hold_day(repo: DataRepository, state: GameState, h: String, events
 		why = "no column left to hold the town"
 	if why == "":
 		return
-	BattleRetreat.send_host_home(repo, state, h, HostMind.MODE_RETREAT, why, events)
+	var told: Array = []
+	BattleRetreat.send_host_home(repo, state, h, HostMind.MODE_RETREAT, why, told)
+	events.append_array(WarNews.HostTold.of_rows(told))
 	SiegeSystem.liberate(repo, state, h, "retreat", events)

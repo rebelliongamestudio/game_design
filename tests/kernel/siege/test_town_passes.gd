@@ -54,8 +54,8 @@ func __people(realm: String) -> int:
 	return sum
 
 
-func __day() -> Array:
-	var events := []
+func __day() -> Array[WarNews]:
+	var events: Array[WarNews] = []
 	TownPasses.settle_day(repo, s, events)
 	return events
 
@@ -71,7 +71,7 @@ func test_a_full_town_and_its_country_are_the_takers() -> void:
 		var lost := __people(side[0])
 		var all := lost + __people(side[1])
 		var events := __day()
-		assert_eq(events.map(func(e: Dictionary) -> String: return e["kind"]), [TownPasses.PASSED])
+		assert_eq(events.map(func(e: SiegeNews) -> String: return e.kind), [SiegeNews.PASSED])
 		assert_eq(TownLand.realm_of(repo, s, town), side[1])
 		assert_eq(MapOwnership.town_holder(repo, s, town), side[1])
 		assert_false(s.occupations.has(town), "it is held by arms no longer")
@@ -123,8 +123,8 @@ func test_a_province_goes_whole_with_its_last_town() -> void:
 			for beside: String in MapManors.province_neighbours(repo)[province]:
 				s.province_owner[beside] = ours
 			__take(towns[0], ours, term)
-			var event: Dictionary = __day()[0]
-			assert_true(event["whole"])
+			var event: SiegeNews.Passed = __day()[0]
+			assert_true(event.whole)
 			assert_eq(MapOwnership.owner_of(repo, s, province), ours)
 			assert_eq(TownLand.province_of(repo, s, towns[0]), province, "it keeps its name and its bounds")
 			return
@@ -166,7 +166,7 @@ func test_a_save_from_the_middle_of_the_count_goes_on() -> void:
 
 func test_the_king_is_warned_while_there_is_time() -> void:
 	__take(__town(ours, raider), raider, term - int(repo.bal("town_passes_warning_days")) - 1)
-	assert_eq(__day().map(func(e: Dictionary) -> String: return e["kind"]), [TownPasses.NEAR])
+	assert_eq(__day().map(func(e: SiegeNews) -> String: return e.kind), [SiegeNews.NEAR])
 	assert_eq(__day(), [])
 
 

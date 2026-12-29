@@ -17,7 +17,7 @@ var arrived: Array = []
 var couriers: Array = []
 var supply: Array = []
 var raids: Array = []
-var sieges: Array = []
+var sieges: Array[WarNews] = []
 ## Attack orders that came to their end, as they are said.
 var attacks_ended: Array = []
 ## Buildings that went idle with the month: {cell, building, missing}.

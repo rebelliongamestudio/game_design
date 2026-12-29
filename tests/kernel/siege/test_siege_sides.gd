@@ -173,8 +173,8 @@ func test_a_crown_record_has_the_shared_day() -> void:
 		assert_eq(int(days[0]["attack"]), a)
 		assert_eq(int(days[0]["defend"]), d)
 	assert_eq(rec.days, 1)
-	assert_eq(SiegeSystem.news(ev).filter(func(e: Dictionary) -> bool:
-		return String(e["kind"]).begins_with("siege_ours_")), [], "no letter of the crown's own yet")
+	assert_eq(SiegeSystem.news(ev).filter(func(e: SiegeNews) -> bool:
+		return e.kind.begins_with("siege_ours_")), [] as Array[SiegeNews], "no letter of the crown's own yet")
 
 
 func test_crown_record_storms_only_by_order() -> void:
@@ -210,7 +210,7 @@ func test_foe_held_town_is_retaken_through_the_shared_path() -> void:
 	assert_eq(Siege.of_town(s, town), "", "the siege is over")
 	assert_true(SiegeSystem.target_held(repo, s, "town", town), "the crown's again")
 	assert_eq(String(s.ai_hosts[f.main].mode), "RETREAT", "the occupier goes home")
-	assert_eq(ev.filter(func(e: Dictionary) -> bool:
+	assert_eq(WarNews.HostTold.rows_in(ev).filter(func(e: Dictionary) -> bool:
 		return String(e.get("type", "")) == "host_mode" and String(e["host"]) == f.main \
 			and String(e["mode"]) == "RETREAT" and String(e["why"]) == "the town was taken back").size(), 1)
 	var taken := _of(ev, "siege_ours_taken")
@@ -218,11 +218,11 @@ func test_foe_held_town_is_retaken_through_the_shared_path() -> void:
 	if taken.size() == 1:
 		assert_eq(Words.text(repo, s, taken[0]["reason"]), back)
 		assert_eq(int(taken[0]["garrison_out"]), ArmySystem.live_regiments(repo, s, f.main).size())
-	assert_eq(ev.filter(func(e: Dictionary) -> bool: return String(e.get("kind", "")).begins_with("defeat_")), [],
+	assert_false(ev.any(func(e: WarNews) -> bool: return e is SiegeNews.Cost),
 		"the crown lost nothing")
 	assert_true(s.town_takes.is_empty(), "a retake is no capture: it pays nothing (step 3b)")
 	if taken.size() == 1:
-		assert_eq(taken[0].get("opinion", []), [], "no seat moves for a retake")
+		assert_eq(taken[0].opinion, [], "no seat moves for a retake")
 	assert_eq(s.battles.filter(func(b: Battle) -> bool: return b.town == town), [])
 
 
