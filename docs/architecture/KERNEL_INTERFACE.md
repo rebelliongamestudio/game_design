@@ -381,6 +381,7 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 | Laws | `kernel.laws` (`LawAnswers`): `decreed`, `decree_id`; `LawRule.def`; what one would do at another value, `ahead` (it settles a copy: keep the answer until what it read changes); who minds a decree that was given, `objection` |
 | The month under way | `kernel.month` (`MonthAnswers`): `has_lived_one`, whether the treasury `is_short`, and what it will do to each purse, `ahead`, worked out a `step` at a time |
 | A card | `kernel.cards` (`CardAnswers`): `card_of` any `MapTarget`, null for what the king does not know of; the `country` under the pointer |
+| The LEDGER | `kernel.ledger` (`LedgerAnswers`), by a node's id: the whole `galaxy`, `label_of`, its card (`carded` where the map has one, else `entry`), a `thread`'s, `place_of`; the `orders_on` it, each with its `line_of` and `hint_of` |
 | War room | `kernel.war_room` (`WarRoomAnswers`): the crown's units as `pieces`, `pieces_on` a sheet or `split_by` it, `place_of`, `pennant_of`, `tag_of`, `figures_of`; what the king was told, `hints`, `hint_of`, `hazards`, `rides` (`told_key` is the change key); a slip's lines, `ground_lines`, `supposed_lines`, `slip_of`; the folio, `brief_of`, `sections_of`, `arms_of`; a supposed piece's `sides`, `side_at`. The room's view asks its own, which stand in `WarRoomViewState`: `room`, `units`, `sight`, `orders`, `couriers`, `land`, `letters`. `WarPlans.*`, `WarGround.on_land`, `WarSheets.series`, `WarFront.*` |
 | Costs | `OrderCost.gold_of`, `OrderCost.opinion_seats_of` |
 

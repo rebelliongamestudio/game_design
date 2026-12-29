@@ -9,7 +9,7 @@ extends RefCounted
 ## One entry per findable node, in the picture's own order: {id, label,
 ## low (the label lower-cased), kind (what it is, in words), fold (the
 ## province star a folded instance must be opened from, else "")}.
-static func index(repo: DataRepository, state: GameState, picture: LedgerPicture) -> Array:
+static func index(repo: DataRepository, state: GameState, ledger: LedgerAnswers, picture: LedgerPicture) -> Array:
 	var out: Array = []
 	for star in picture.stars:
 		var id := star.id
@@ -20,7 +20,7 @@ static func index(repo: DataRepository, state: GameState, picture: LedgerPicture
 	var ids: Array = picture.folded.keys()
 	ids.sort()
 	for id: String in ids:
-		var label := Words.text(repo, state, LedgerResolvers.label_of(repo, state, id))
+		var label := Words.text(repo, state, ledger.label_of(id))
 		if label == "":
 			continue
 		out.append({"id": id, "label": label, "low": label.to_lower(), "kind": kind_of(repo, id),

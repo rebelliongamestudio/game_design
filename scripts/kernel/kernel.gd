@@ -61,6 +61,8 @@ var war_room: WarRoomAnswers
 var cards: CardAnswers
 ## What the views ask about the month under way.
 var month: MonthAnswers
+## What the LEDGER asks.
+var ledger: LedgerAnswers
 ## The month's report, from the last month that closed.
 var current_report: TickReport
 ## Makes a new campaign from (data, seed): CampaignFactory.new_campaign unless
@@ -133,6 +135,7 @@ func _init(repo: DataRepository) -> void:
 	war_room = WarRoomAnswers.new(data, __state_now)
 	cards = CardAnswers.new(data, __state_now)
 	month = MonthAnswers.new(data, __state_now)
+	ledger = LedgerAnswers.new(data, __state_now)
 	__commands = {
 		&"start_campaign": __start_campaign, &"load_campaign": __load_campaign,
 		&"save_campaign": __save_campaign, &"restart": __restart,
