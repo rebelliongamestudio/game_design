@@ -2,7 +2,7 @@
 
 # Beyond the King's Words
 
-![The first council of the reign](assets/2D/events/illustrations/c0_01.png)
+![The first council of the reign](assets/2D/events/illustrations/V-35.png)
 
 You are a new king. Rule for years through ministers who have their own opinions, ambitions and grudges, and who remember what you did to them.
 

@@ -84,6 +84,10 @@ static func __facts(repo: DataRepository, state: GameState, town: String, events
 		for e: Dictionary in events:
 			if e["kind"] == kind:
 				lines.append_array(__event_lines(e))
+				if kind == "siege_ours_taken":
+					var land := MonthLetters.held_land(repo, state, town)
+					if not Msg.is_ok(land):
+						lines.append(land)
 				if kind == "siege_ours_repulsed" or (kind == "siege_ours_storm_off" and e["fought"]):
 					lines.append_array(__cost_lines(state, town))
 	var rec := SiegeOrders.of(repo, state, town)

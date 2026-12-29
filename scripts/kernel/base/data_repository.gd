@@ -35,6 +35,8 @@ var summons_answers: Array[SummonsAnswer] = []
 ## data/realm/standing_bands.csv in file order, highest min_standing first. A foreign realm's
 ## standing lies in the first band whose min_standing it reaches (ForeignCourts).
 var standing_bands: Array[StandingBand] = []
+## data/realm/held_land_shares.csv in file order, the earliest month first (HeldLand).
+var held_shares: Array[HeldShare] = []
 ## The headings of the manor's card, and of a province's, a town's and a regiment's, in order.
 var manor_card_sections: Array[ManorCardSection] = []
 var fact_card_sections: Array[FactCardSection] = []

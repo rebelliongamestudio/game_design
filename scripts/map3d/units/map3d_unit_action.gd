@@ -10,9 +10,16 @@ var settle := Map3DUnitSettle.new()  ## a halt into GARRISON held to the next fo
 
 
 ## Keeps the action `piece`'s figures play (`clip.action`), what `sync` compares the picked
-## one with. "" has the next sync play its clip again (a stepped turn's end, Map3DUnitTurn.stop).
+## one with. "" says they play none: a stepped turn has ended (Map3DUnitTurn.stop), and `resume` follows.
 static func set_action(piece: Map3DPiece, action: String) -> void:
 	piece.clip.action = action
+
+
+## A stepped turn that ended has left `piece`'s figures in its last pose: they take up `action`, the
+## one it turned in, at once. The next `sync` may be long in coming (the piece waits for its day).
+static func resume(repo: DataRepository, code: String, piece: Map3DPiece, action: String) -> void:
+	if piece.clip.action == "" and action != "":
+		play(repo, code, piece, action)
 
 
 ## Put a piece's figures into an action by name (Map3DUnitRig.play_piece), at its row's blend.

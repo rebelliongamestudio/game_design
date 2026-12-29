@@ -54,7 +54,7 @@ python3 assets/imagegen/install_map_art.py ui                                   
 - `E-` and `P-` rows of the library are pieces of a prompt (an expression, a pose), added with `--expression` and `--pose`; they are not pictures of their own.
 - **Editing** changes a picture instead of drawing one: `--images` takes one to three PNGs, the first edited, the others references (a costume, a face, a material), and `--instruction` says what changes. With `--ids` the row's prompt follows the instruction and its canvas sets the size; without, the output keeps the first picture's aspect at about one megapixel and lands in `out/edits/`. It is used for a character's other views and poses, a local fix that keeps the pick, and variants of one picture.
 - **Never pipe `generate.py`'s output** (`| head`, `| tail`): the broken pipe kills it before it downloads, and the exit code is lost. Write to a file and count: `python3 generate.py … > run.log 2>&1; grep -c saved run.log`.
-- **`--build-csv` rebuilds `prompts.csv` and `canvas.json` from the library**, and only from it. The canvas fragments that stand in `canvas.json` alone (`C-GLYPH`, `C-TITLE`, `C-PROP`, `C-MATCLOTH` and others) are lost by it: read the diff of `canvas.json` and put them back.
+- **`--build-csv` rebuilds `prompts.csv` from the library**, and writes nothing else.
 
 ## Models and machines
 
@@ -82,7 +82,8 @@ The presets, with their weights, steps and CFG, are `MODEL_PRESETS` in `generate
 
 | File | Role |
 |---|---|
-| `prompts.csv`, `canvas.json` | the library's entries and the canvas fragments, as `generate.py` reads them. `prompts.csv` is never edited by hand: change the library and rebuild |
+| `prompts.csv` | the library's entries, as `generate.py` reads them. Never edited by hand: change the library and rebuild |
+| `canvas.json` | the words of every canvas fragment, for the library's entries and the sheets alike, written by hand and only here. What each is for: §1.3 of the library |
 | `*_prompts.csv` | sheets of entries outside the library, read with `--prompts-file` or by the tool that owns the sheet. `arms_prompts.csv` is generated ("Arms") |
 | `STYLE_CORE*.txt`, `NEGATIVE*.txt` | the style cores and their negative lists |
 | `*_template.json` | the ComfyUI graphs; `_slots` names what a script fills in |
@@ -101,7 +102,7 @@ The artist's locked workflows, `docs/art_team/kit/`, are built from these same f
 | Chapter | From → to |
 |---|---|
 | `cast` | `K-` → `assets/2D/portraits/cast/` (the small picture) and its `full/` ("People") |
-| `events` | `V-` by `event_art.csv` → `assets/2D/events/illustrations/<event_id>.png`, cut to the band's shape at the row's `focus_y` height |
+| `events` | `V-` by `data/story/event_art.csv` → `assets/2D/events/illustrations/<art_id>.png`, one file for each picture, cut to the band's shape at the row's `focus_y` height |
 | `paintings`, `army_paintings`, `courier_paintings` | `B-` → `assets/2D/paintings/estates/`, `armies/`, `couriers/` |
 | `buildings` | `H-` → `assets/2D/icons/buildings/bld_<code>.png` |
 | `ui`, `learning` | `I-` → `assets/2D/icons/resources/`, `assets/2D/icons/learning/` |
@@ -134,7 +135,7 @@ The event pictures are hand-painted illustrations (`docs/design/ART_DIRECTION.md
    **A named person comes from their portrait, not from words**: edit the render with `--model qwenedit_deskfull --images <render>,<portrait>`, the second image being the approved one in `assets/2D/portraits/cast/full/`, and an instruction that the person becomes exactly the one in image 2 and that everything else stays. In the game the talk box covers the lowest tenth of the band, so what the scene is about must stand above that; look at it in the window (`snapshot_screen.tscn -- --screen root --event <id>`). Where face, hands and that thing do not all fit, the picture needs more width, not a tighter cut: put it at the left of a flat grey frame of the band's shape, have the same model continue wall and table over the grey, and join only that new side to the original, which stays as it was (V-82).
 2. **Repaint**: `event_repaint.py pad` the render, edit it with `--model qwenedit_deskfull --images <padded> --instruction "$(cat event_repaint_instruction.txt)"` at the edit's own size (forcing `--canvas C-EVENT` on the edit turns the finish garish), then `event_repaint.py fit <padded> <repaint> out/events/V-xx_painted_final.png`. The edit zooms 3-7% into its input; the pad and the fit keep the framing.
 
-`event_art.csv` picks these with the seed cell `painted_final`; install with `install_map_art.py events`.
+`data/story/event_art.csv` picks these with the seed cell `painted_final`; install with `install_map_art.py events`. The game reads the same table to know which picture an event shows: events that share a picture name the same `art_id`, with the same `seed` and `focus_y`, and the picture is stored once.
 
 ### Acts II and III
 

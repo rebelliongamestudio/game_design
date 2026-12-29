@@ -4,7 +4,7 @@ extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
 
 const BROTHER := "half_brother"
-const PICTURE := "events/illustrations/c0_01.png"
+const PICTURE := "events/illustrations/V-35.png"
 const ENDINGS: Array[String] = ["just", "compromise", "iron", "winter"]
 
 var data: DataRepository

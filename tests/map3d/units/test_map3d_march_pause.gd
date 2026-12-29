@@ -213,3 +213,50 @@ func test_a_piece_at_rest_rests_until_its_day_comes() -> void:
 	session.kernel.data.balance["frame_share_ms"] = 0.0
 	assert_false(units._resting.has(_code), "with its day it is asked again, and marches")
 	assert_true(units._walk._days[_code].goes())
+
+
+## `_code`, standing, is told to face about; stepped until its men are in their stepped turn.
+func _turning_about() -> Map3DLayerUnits:
+	var units := _near_a_regiment()._units as Map3DLayerUnits
+	for i in 100:   # every piece in view has turned its way
+		units.step(0.1)
+	var yaw := units._walk.yaw_of(_code)
+	var behind := MapCoords.facing_deg(Vector2(sin(yaw), cos(yaw)))  # a piece at yaw 0 faces -y
+	session.fixture(func(st: GameState) -> void: Regiment.of(st, _code).facing_deg = behind)
+	units.step(0.0)
+	assert_not_null(units.built_piece(_code).turn, "it steps round")
+	return units
+
+
+## The men of `_code` play the clip they stood in before the turn, every one of them.
+func _assert_standing(units: Map3DLayerUnits, action: String) -> void:
+	var piece := units.built_piece(_code)
+	assert_null(piece.turn, "the turn is over")
+	assert_eq(piece.clip.action, action)
+	for anim: AnimationPlayer in piece.build.anims:
+		assert_eq(anim.current_animation, Map3DAnimator.clip_named(anim, action), "nobody is left in the turn's last pose")
+
+
+## What a piece does next waits for its day, but a turn that ends meanwhile leaves nobody in its last pose.
+func test_a_turn_that_ends_before_the_new_day_comes_leaves_nobody_frozen() -> void:
+	var units := _turning_about()
+	var stood := units.built_piece(_code).clip.action
+	var share: FrameShare = autofree(FrameShare.new(session.kernel.data))
+	share.steps_a_frame = 1
+	session.kernel.data.balance["frame_share_ms"] = 6.0
+	units.ctx.share = share
+	session.run(&"advance_day")
+	session.clock.set_banked(0.0)
+	units.step(session.kernel.data.bal("map3d_unit_pivot_max_s") + 0.1)
+	session.kernel.data.balance["frame_share_ms"] = 0.0
+	assert_true(units._walk.owes(_code), "the new day is not here yet")
+	_assert_standing(units, stood)
+
+
+## The same while a day settles over several frames.
+func test_a_turn_that_ends_while_a_day_settles_leaves_nobody_frozen() -> void:
+	var units := _turning_about()
+	var stood := units.built_piece(_code).clip.action
+	units.game.settling_fn = func() -> bool: return true
+	units.step(session.kernel.data.bal("map3d_unit_pivot_max_s") + 0.1)
+	_assert_standing(units, stood)

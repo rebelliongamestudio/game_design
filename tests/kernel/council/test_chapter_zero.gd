@@ -432,7 +432,7 @@ const PENDING_INSTALL: Array[String] = ["c0_21", "c0_21s", "c0_22",
 	"c0_40j", "c0_40c", "c0_40i", "c0_40w", "c0_40tr", "c0_40tc", "c0_40th", "c0_40td", "c0_40tg", "c0_40tu",
 	"c0_40vf", "c0_40vg", "c0_40vs", "c0_40wl", "c0_40wr", "c0_40wb", "c0_40wt", "c0_40wn",
 	"c0_40np", "c0_40npw", "c0_40ne", "c0_40ns",
-	"c0_34", "c0_34a", "c0_34k", "c0_34o", "c0_34m", "c0_34b", "c0_34q", "c0_34qc", "c0_34d", "c0_34n", "c0_34s", "c0_34sh", "c0_34sg", "c0_34t", "c0_34v",
+	"c0_34", "c0_34a", "c0_34k", "c0_34o", "c0_34m", "c0_34b", "c0_34q", "c0_34qc", "c0_34d", "c0_34n", "c0_34s", "c0_34sh", "c0_34sg", "c0_34t", "c0_34ta", "c0_34v",
 	"c0_34va", "c0_34qa", "c0_34qs", "c0_34qh", "c0_34bm", "c0_34bl", "c0_34bx", "c0_34vn", "c0_35", "c0_35n", "c0_35s", "c0_40tv", "c0_40tp", "c0_40to",
 	"war_04l", "war_04s", "war_04b", "war_04p", "war_04tk", "war_04tn", "war_04tm", "war_04t", "war_04q", "war_05"]
 
@@ -440,37 +440,47 @@ const PENDING_INSTALL: Array[String] = ["c0_21", "c0_21s", "c0_22",
 ## entry of the art prompt library; the render itself is installed, or the
 ## beat stands in PENDING_INSTALL.
 func test_every_beat_has_an_illustration_planned() -> void:
-	var art := {}
-	for r in DataCsv.parse_csv("res://assets/imagegen/event_art.csv",
-			["event_id", "art_id"]):
-		art[String(r["event_id"])] = String(r["art_id"])
+	var looks := LookTables.all()
 	var prompts := {}
 	for r in DataCsv.parse_csv("res://assets/imagegen/prompts.csv", ["id", "canvas"]):
 		prompts[String(r["id"])] = String(r["canvas"])
 	for id: String in _all_ids():
-		assert_true(art.has(id), id + " has no row in assets/imagegen/event_art.csv")
-		var art_id: String = art.get(id, "")
+		assert_true(looks.event_art.has(id), id + " has no row in data/story/event_art.csv")
+		var art_id: String = looks.event_art.get(id, "")
 		assert_true(prompts.has(art_id),
 			"%s names %s, which is not in the prompt library" % [id, art_id])
 		assert_eq(String(prompts.get(art_id, "")), "C-EVENT",
 			"%s must be drawn on the wide event band canvas" % art_id)
-	for id: String in art:
+	for id: String in looks.event_art:
 		assert_true(data.events_by_id.has(id),
 			"event_art.csv names %s, which is not an event" % id)
-	# The renders are committed (assets/2D/events/illustrations/), so a missing one is an
+	# The renders are committed (LookTables.EVENT_PICTURES), so a missing one is an
 	# incomplete install, not an empty checkout: install_map_art.py events. A beat
 	# whose art is planned but not yet rendered is named in PENDING_INSTALL, which
 	# fails loudly once its file lands (take it off) or once it names no beat.
 	var ids := _all_ids()
 	for id: String in PENDING_INSTALL:
 		assert_has(ids, id, "PENDING_INSTALL names %s, which is no chapter beat" % id)
-		assert_false(ResourceLoader.exists("res://assets/2D/events/illustrations/%s.png" % id),
+		assert_eq(looks.event_picture(id), "",
 			"%s's illustration is installed: take it off PENDING_INSTALL" % id)
-	for id: String in ids:
-		if id in PENDING_INSTALL:
+	for id: String in looks.event_art:
+		if id not in PENDING_INSTALL:
+			assert_ne(looks.event_picture(id), "", "%s shows %s, which is not installed" % [id, looks.event_art[id]])
+
+
+## Events share a picture by naming it (event_art.csv `art_id`), never by a copy of the file.
+func test_each_event_picture_is_stored_once() -> void:
+	var named := LookTables.all().event_art.values()
+	var stored := {}
+	for file in DirAccess.get_files_at(LookTables.EVENT_PICTURES):
+		if file.get_extension() != "png":
 			continue
-		assert_true(ResourceLoader.exists("res://assets/2D/events/illustrations/%s.png" % id),
-			"no installed illustration for " + id)
+		assert_has(named, file.get_basename(), file + " is shown by no event of event_art.csv")
+		var sum := FileAccess.get_md5(LookTables.EVENT_PICTURES + file)
+		assert_ne(sum, "", file + " is read")
+		assert_false(stored.has(sum), "%s is the same picture as %s" % [file, stored.get(sum, "")])
+		stored[sum] = file
+	assert_gt(stored.size(), 0, "the pictures are there")
 
 # --- playing it -----------------------------------------------------------
 
@@ -1908,4 +1918,4 @@ func test_a_harvest_counted_in_winter_has_its_own_scene_and_names_the_bonds_mont
 	for id: String in ["c0_11h", "c0_11t", "c0_11hk", "c0_11tk"]:
 		var scene := String(data.event_scenes.get(id, ""))
 		assert_true("second month of winter" in scene, id + " says when the bond is read")
-		assert_true(ResourceLoader.exists("res://assets/2D/events/illustrations/%s.png" % id), id + " has a picture")
+		assert_ne(LookTables.all().event_picture(id), "", id + " has a picture")

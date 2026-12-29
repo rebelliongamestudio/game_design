@@ -271,6 +271,28 @@ func test_a_struck_host_fights_the_first_round() -> void:
 			"the day tells a rite once, and nothing of none")
 
 
+## The lines stand some days before anybody attacks: the enemy still fights the first round, and only
+## that one, as the rite left him, and one struck at once has no morning in which to draw off.
+func test_a_rite_tells_on_the_first_round_however_long_the_lines_wait() -> void:
+	for choice: String in ["pray", "strike"]:
+		var f := _field()
+		var foe := String(f.battle.att.units[0])
+		_do(f, choice)
+		var struck_at_once := choice == "strike"
+		for side: String in Battle.SIDES:
+			f.battle.side(side).order = Battle.Order.new("hold", Msg.make("test"))
+		for waited: int in 4:
+			assert_false(BattleSystem.fight(f.repo, f.state, f.battle, []).get("ended", true), "nobody attacks, nobody leaves")
+			f.state.day += 1
+			assert_eq(_permille(f, foe), [800 if struck_at_once else 1100], "%s, %d days on" % [choice, waited + 1])
+			assert_eq(BattleKingsRite.struck(f.state, f.battle), struck_at_once)
+		assert_eq(f.battle.rounds, 0)
+		f.battle.rounds = 1   # the first round is fought on this day
+		f.state.day += 1
+		assert_eq(_permille(f, foe), [], "%s: the first round only" % choice)
+		assert_false(BattleKingsRite.struck(f.state, f.battle))
+
+
 ## The crown's commander rides himself and is killed: another of its officers performs the rite.
 func test_a_commander_who_fell_in_the_duel_performs_no_rite() -> void:
 	var f := _field()

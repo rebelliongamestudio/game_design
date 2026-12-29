@@ -29,7 +29,7 @@
 ```
 
 - `[S]` 是风格核，`[C]` 是画幅片段（§1.3），都由 `assets/imagegen/generate.py` 逐字拼上，不手抄、不改词：风格一致只靠风格描述逐字相同。
-- 本库只写中间的主体。改了条目，运行 `python3 assets/imagegen/generate.py --build-csv` 重建 `prompts.csv`；它连 `canvas.json` 一起重写，会丢掉只写在那里的画幅片段，看 diff 放回去。
+- 本库只写中间的主体。改了条目，运行 `python3 assets/imagegen/generate.py --build-csv` 重建 `prompts.csv`。
 - 脚本只认三种写法：`#### ` 标题带编号加代码块；表格行（编号、名称、主体）；§9.1 那种自带画幅的宽表行。人物条目另有一行 `**外貌**`。
 
 ### 0.3 命名与文件组织
@@ -50,30 +50,40 @@
 
 ### 1.3 `[C]` 画幅与构图片段
 
-| 代号 | 用途 | 片段 |
-|---|---|---|
-| `[C-PORTRAIT]` | 人物立绘 | `half-length portrait, three-quarter view, centred composition, plain warm cream paper background, subject occupies 70% of frame, 1:1 square` |
-| `[C-BUST]` | 对话头像 | `head and shoulders bust, extreme close-up, the face fills the upper two thirds of the frame, frontal three-quarter view, tight crop, vignetted cream paper background, 1:1 square` |
-| `[C-FULL]` | 全身立绘（彩铅） | `full length standing figure shown head to toe with the feet fully inside the frame, slight low angle, plain cream paper ground, no furniture or props touching the ground, thin cast shadow only, 2:3 vertical` |
-| `[C-FIGURE]` | 全身立绘（写实厚涂） | `full length standing figure shown head to toe with the feet fully inside the frame, eye-level camera, plain flat medium grey studio backdrop with no scenery and no snow, soft shadow at the feet only, 2:3 vertical` |
-| `[C-ICON]` | 地图/UI 图标 | `single isolated object, orthographic three-quarter overhead view, no background, no scene, no ground plane, centred, generous margin, 1:1 square` |
-| `[C-TILE]` | 可平铺贴图 | `seamless tileable texture, flat top-down orthographic view, even illumination, no directional shadow, no focal point, uniform density across the whole square, 1:1` |
-| `[C-MAP]` | 俯视地图图版 | `top-down orthographic cartographic view, north up, no perspective, even lighting, antique map plate` |
-| `[C-SCENE]` | 事件插图 | `narrative illustration, cinematic staging, shallow depth of field suggested by softer pencil pressure in background, 3:2 horizontal` |
-| `[C-EVENT]` | 事件横幅插图（`V-35`+） | `narrative illustration in a wide cinematic band, the scene filling the frame edge to edge with its own setting fully drawn behind the figures and no blank paper anywhere, at most three figures drawn in clear focus and anyone else small and soft behind them, no two faces alike, everyone dressed for their own station, strictly thirteenth century and absolutely no military uniforms, no frock coats, no epaulettes, no peaked caps, no crinolines, no armour on anyone the scene has not called a soldier, hands kept few and simple — resting flat with the fingers together, folded, closed on one named object, or out of frame entirely, never spread open toward the viewer and never gesturing in the foreground, the subject centred and held clear of the top and bottom edges, cinematic staging, shallow depth of field suggested by softer pencil pressure in background, 12:5 horizontal` |
-| `[C-SYMBOL]` | 战术符号 | `flat cartographic symbol, drawn as if inked onto a military campaign map, isolated on transparent background, no scene, no perspective, 1:1 square` |
-| `[C-UIPIECE]` | UI 部件（`U-`） | `a single user interface piece drawn flat and face-on with no perspective, filling the frame edge to edge with only a thin even margin all round, straight true horizontal and vertical edges, standing on a plain flat neutral grey ground clearly separated from the piece itself, no scene, no props, no cast shadow, 1:1 square` |
-| `[C-UIWIDE]` | UI 长条部件（`U-03`/`U-08`/`U-13`/`U-17`，用 `--canvas C-UIWIDE`） | `a single wide user interface strip drawn flat and face-on with no perspective, running the full width of the frame with only a thin even margin at each end, straight true horizontal edges, standing on a plain flat neutral grey ground clearly separated from the piece itself, no scene, no props, no cast shadow, 3:1 horizontal` |
-| `[C-FRAME]` | 满屏装饰画框（`U-19`） | `a full-bleed decorative screen border, the ornament confined to a band around the four edges and the corners, the entire middle two thirds left as plain unmarked cream vellum with absolutely nothing drawn on it, symmetrical left to right, no text, 16:9 horizontal` |
-| `[C-MAPMARK]` | 手绘地图符号（`D-`） | `single map symbol drawn in flat side elevation, pure white background, no parchment, nothing at all beneath the object, no ground line, no ground plate, no cast shadow, centred with generous margin, 1:1 square` |
-| `[C-ESTATE]` | 庄园彩绘（`B-`） | `a painted vignette of one rural holding seen from a gentle raised three-quarter view, the whole holding inside the frame with a little ground and sky around it, the edges fading softly into plain cream paper, no text, no border, no frame, 5:4 horizontal` |
-| `[C-COURIER]` | 信使彩绘（`B-43`~`B-47`） | `a painted vignette of one rider on the road seen from a gentle raised three-quarter view, the whole rider and mount inside the frame with a little road, ground and sky around them, the edges fading softly into plain cream paper, no text, no border, no frame, 5:4 horizontal` |
-| `[C-WARPIECE]` | WAR ROOM 木质兵棋参考图（`W-41`~`W-58`，`war_piece_prompts.csv`） | `one single wargame piece standing alone on its base, seen in three-quarter view from slightly above, the whole piece and its base inside the frame with a generous even margin, on a plain flat neutral grey ground, only a soft contact shadow under the base, no other objects, 1:1 square` |
-| `[C-ORB]` | LEDGER 星球材质球（`L-01`~`L-03`，`ledger_art_prompts.csv`） | `one single perfect sphere floating dead centre, seen straight on, the whole sphere inside the frame with a generous even margin, on a pure flat black ground, no other objects, no cast shadow, no reflection of a room, 1:1 square` |
-| `[C-STRAND]` | LEDGER 连线材质条（`L-04`~`L-06`，`ledger_art_prompts.csv`） | `one single straight horizontal strand running the full width of the frame edge to edge through its vertical middle, perfectly level, even thickness along its whole length, on a pure flat black ground, nothing else in the frame, 3:1 horizontal` |
-| `[C-ARMS]` | 家族与国家纹章（`A-`；主体由 `assets/imagegen/arms_prompts.py` 从地图包的 `coa` 生成，不入本库） | `a single heraldic shield drawn flat and face-on with no perspective, the shield alone filling most of the frame, centred with an even margin, pure white background, nothing behind or around the shield, no helmet, no crest, no mantling, no supporters, no motto scroll, no text, no cast shadow, 1:1 square` |
+每个画幅的原文只写在 `assets/imagegen/canvas.json`，这里只说它给什么用。
 
-只写在 `assets/imagegen/canvas.json` 里的画幅（`C-GLYPH`、`C-TITLE`、`C-PROP` 等）不在这张表里。
+| 代号 | 用途 |
+|---|---|
+| `[C-PORTRAIT]` | 人物立绘 |
+| `[C-BUST]` | 对话头像 |
+| `[C-FULL]` | 全身立绘（彩铅） |
+| `[C-FIGURE]` | 全身立绘（写实厚涂） |
+| `[C-ICON]` | 地图/UI 图标 |
+| `[C-TILE]` | 可平铺贴图 |
+| `[C-MAP]` | 俯视地图图版 |
+| `[C-SCENE]` | 事件插图 |
+| `[C-EVENT]` | 事件横幅插图（`V-35`+） |
+| `[C-SYMBOL]` | 战术符号 |
+| `[C-UIPIECE]` | UI 部件（`U-`） |
+| `[C-UIWIDE]` | UI 长条部件（`U-03`/`U-08`/`U-13`/`U-17`，用 `--canvas C-UIWIDE`） |
+| `[C-FRAME]` | 满屏装饰画框（`U-19`） |
+| `[C-MAPMARK]` | 手绘地图符号（`D-`） |
+| `[C-ESTATE]` | 庄园彩绘（`B-`） |
+| `[C-COURIER]` | 信使彩绘（`B-43`~`B-47`） |
+| `[C-WARPIECE]` | WAR ROOM 木质兵棋参考图（`W-41`~`W-58`，`war_piece_prompts.csv`） |
+| `[C-ORB]` | LEDGER 星球材质球（`L-01`~`L-03`，`ledger_art_prompts.csv`） |
+| `[C-STRAND]` | LEDGER 连线材质条（`L-04`~`L-06`，`ledger_art_prompts.csv`） |
+| `[C-ARMS]` | 家族与国家纹章（`A-`；主体由 `assets/imagegen/arms_prompts.py` 从地图包的 `coa` 生成，不入本库） |
+| `[C-APPICON]` | 游戏的应用图标（`X-01`，`app_icon_prompts.csv`） |
+| `[C-TITLE]` | 标题画面（`U-27`，`title_frame_prompts.csv`） |
+| `[C-LOGO]` | 标志与字标 |
+| `[C-GLYPH]` | WAR ROOM 工具卷的墨线图标（`W-61`~`W-68`，`war_tool_prompts.csv`） |
+| `[C-INTERIOR]` | WAR ROOM 房间概念图（`WR-`，`room_concept_prompts.csv`） |
+| `[C-PROP]` | WAR ROOM 单件陈设参考图（`WP-`，`room_prop_prompts.csv`） |
+| `[C-FLAT]` | WAR ROOM 平面织物与窗（`WP-08`、`WP-11`、`WP-13`，`room_prop_prompts.csv`） |
+| `[C-MATCLOTH]` | UI 材质：垂挂的布（`ui_material_prompts.csv`） |
+| `[C-MATSHEET]` | UI 材质：整张皮纸、写字板与皮框（`ui_material_prompts.csv`） |
+| `[C-MATTILE]` | UI 材质：满幅表面（`ui_material_prompts.csv`） |
 
 ### 1.4 调色板（彩铅画）
 
@@ -4380,7 +4390,7 @@ background, no numerals, no text [C-ICON]
 
 ## 8. 事件插图 `V-`
 
-> 事件插图是手绘风格的画，画法以出图流程的 "Painted event art" 为准：条目动手画时在 `assets/imagegen/event_painted_prompts.csv` 有自己的一行，在那之前以本章的文字起稿。`assets/imagegen/event_art.csv` 把编号对应到 `event_id`。
+> 事件插图是手绘风格的画，画法以出图流程的 "Painted event art" 为准：条目动手画时在 `assets/imagegen/event_painted_prompts.csv` 有自己的一行，在那之前以本章的文字起稿。`data/story/event_art.csv` 把编号对应到 `event_id`。
 >
 > `V-01`~`V-34`（§8.1~§8.4）是泛型场景，写给 3:2 的 `[C-SCENE]`；游戏里用的是 §8.6 的，写给宽带 `[C-EVENT]`。
 >
@@ -4702,7 +4712,7 @@ above, cold slate blue with the comet in pale ochre [C-SCENE]
 
 ### 8.6 第零章 · 卢顿之约（`V-35` 起）
 
-> 序章与战事的节拍（`game_story/chapter_0/chapter_0_events.md`、`war_events.md`）。哪些 `event_id` 用哪一幅，见 `assets/imagegen/event_art.csv`。
+> 序章与战事的节拍（`game_story/chapter_0/chapter_0_events.md`、`war_events.md`）。哪些 `event_id` 用哪一幅，见 `data/story/event_art.csv`。
 >
 > **几个变体共用一幅时，只画每个变体里都成立的东西**：
 >
@@ -5075,8 +5085,8 @@ flat grey light, restrained and watchful
 [S] a narrow medieval high street of timber-framed houses packed from wall to wall with
 townspeople in wool hoods, linen coifs and kerchiefs, all standing still, in the middle a
 European man of thirty-one raised above them on an upturned cooper's block, lively and
-good-looking, chestnut hair curling to the collar and a neat moustache, in a parti-
-coloured doublet of blue and saffron, a soft feathered cap in one hand and a small lute
+good-looking, chestnut hair curling to the collar and a neat moustache, in a
+parti-coloured doublet of blue and saffron, a soft feathered cap in one hand and a small lute
 held against his chest with the other, head a little bowed, near the viewer the dark necks
 and ears of two halted horses, a barrel hoop and staves leaning at a workshop door,
 nothing written anywhere, no banners, low late afternoon light down the length of the
