@@ -240,7 +240,7 @@ func test_effect_ops_are_known_and_of_the_right_arity() -> void:
 	# indexes positionally), so wrong arity must fail loud here.
 	var arity := {"metric": 3, "gold": 3, "opinion": 4, "schedule": 3, "schedule_day": 3, "await": 2, "flag": 2,
 		"promise": 4, "world": 4, "training": 3, "rel": 5, "attribute": 5, "branch": 2, "leave_court": 3, "clear_flag": 2, "hazard": 2,
-		"manor_work": 2, "show_manor": 2, "show_regiment": 2, "show_law": 2, "harvest_works": 2, "decree": 3, "learn": 4,
+		"send_men": 2, "camp_men": 1, "call_men_home": 1, "works_delay": 3, "manor_work": 2, "show_manor": 2, "show_regiment": 2, "show_law": 2, "harvest_works": 2, "decree": 3, "learn": 4,
 		"return_court": 3, "hold": 3, "free": 3, "go_over": 5, "die": 3, "bond": 2,
 		"faction_found": 5, "faction_join": 5, "faction_commit": 5, "faction_leave": 4, "faction_end": 3,
 		"faction_depose": 3, "seat": 4, "revolt_open": 2, "revolt_start": 2, "revolt_end": 3,
@@ -339,7 +339,7 @@ func _targets_of(effects: String) -> Array:
 	for raw in effects.split(";", false):
 		var op := raw.strip_edges()
 		if op.get_slice(":", 0) in ["schedule", "schedule_day", "await"]:
-			out.append(String(op.split(":")[1]))
+			out.append_array(__scenes_of(op.split(":")[1]))
 		elif op.begins_with("branch:"):
 			for rule: BranchRule in data.chapter_branches.get(op.split(":")[1], []):
 				if rule.event_id != "":
@@ -1364,14 +1364,22 @@ func test_every_path_is_walked_and_no_scene_is_false() -> void:
 		assert_true(visited.has(id) or brought.has(id), id + " is reached by no path at all")
 
 
-## A scene laid for a day stands beside the chain: it says nothing false of the path and leads nowhere, so
-## the chain goes on without it.
-func __look_beside(event_id: String, flags: Facts, road: String) -> void:
-	visited[event_id] = true
-	var says := _false_for(event_id, flags)
-	__expect(says == "", "%s says %s" % [event_id, says], road)
-	for c in _choices_of(event_id):
-		__expect(_targets_of(c.effects).is_empty(), "%s/%s leads on" % [event_id, c.choice_id], road)
+## A scene laid for a day stands beside the chain, in each of its wordings: it says nothing false of the path
+## and leads only to others laid so, and the chain goes on without it.
+func __look_beside(event_id: String, flags: Facts, road: String, seen: Array = []) -> void:
+	for id: String in __scenes_of(event_id):
+		if id == "" or id in seen:
+			continue
+		seen.append(id)
+		visited[id] = true
+		var says := _false_for(id, flags)
+		__expect(says == "", "%s says %s" % [id, says], road)
+		for c in _choices_of(id):
+			for raw: String in c.effects.split(";", false):
+				var op := raw.strip_edges()
+				__expect(op.get_slice(":", 0) not in ["schedule", "branch"], "%s/%s leads into the chain" % [id, c.choice_id], road)
+				if op.get_slice(":", 0) in ["schedule_day", "await"]:
+					__look_beside(op.get_slice(":", 1), flags, road, seen)
 
 
 ## The scenes a faction brings off the chain, and those that open behind them (test_revolt_scenes.gd,

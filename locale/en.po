@@ -3348,6 +3348,33 @@ msgstr "Five men swear on the same cold iron, and the Spymaster watches the orde
 msgid "council.template.event_c0_01_purse.any.0.text"
 msgstr "The ledgers come up before the speeches do. The Steward reads with evident pleasure; the Chancellor's hand is very still on the arm of his chair."
 
+msgid "council.template.event_c0_01a_let_be.any.0.text"
+msgstr "He nods and puts his hat on. They will go home by themselves, he says. What he cannot tell you is what they will be saying when they do."
+
+msgid "council.template.event_c0_01a_order_now.any.0.text"
+msgstr "He puts his hat on and has the map open before you have crossed the room."
+
+msgid "council.template.event_c0_01a_send_foot.any.0.text"
+msgstr "They had their boots on, he says. They were through the gate within the hour, with the grain carts behind them."
+
+msgid "council.template.event_c0_01ae_let_be.any.0.text"
+msgstr "He nods and puts his hat on. They will go home by themselves, he says. What he cannot tell you is what they will be saying when they do."
+
+msgid "council.template.event_c0_01ae_order_now.any.0.text"
+msgstr "He puts his hat on and has the map open before you have crossed the room."
+
+msgid "council.template.event_c0_01ae_send_foot.any.0.text"
+msgstr "They had their boots on, he says. They were through the gate within the hour, with the grain carts behind them."
+
+msgid "council.template.event_c0_01k_brother.any.0.text"
+msgstr "He threads the new key onto the ring in front of everybody and shakes it, to hear it strike against the others. The Steward writes it in her book, and presses harder than she usually does."
+
+msgid "council.template.event_c0_01k_keep.any.0.text"
+msgstr "You put it in your own drawer. Your brother hangs his ring on his belt again, in no hurry, and the smile has not left his face."
+
+msgid "council.template.event_c0_01k_village.any.0.text"
+msgstr "There is no precedent for it, the Steward says. There was one, says Lord Malvern, when he was young, and that granary never lost a grain."
+
 msgid "council.template.event_c0_01m_later.any.0.text"
 msgstr "She shuts the book and leaves it on your table instead of taking it with her. The last column, she says, will still say none tomorrow."
 
@@ -3356,6 +3383,48 @@ msgstr "She writes the order where she stands and reads it out to you: {works_ma
 
 msgid "council.template.event_c0_01m_show_me.any.0.text"
 msgstr "She has the map brought and spreads it beside the thin book, and her finger comes down on {works_manor}. That one has the most people, she says, but all seven are worth a look."
+
+msgid "council.template.event_c0_01n_call_back.any.0.text"
+msgstr "The Marshal does not argue. He will have the captain keep the matter of the sack to himself, he says, and knows as he says it that it will do no good."
+
+msgid "council.template.event_c0_01n_camp.any.0.text"
+msgstr "The order goes the same day. They will be under canvas before dark, the Marshal says, and after that it lies with the village."
+
+msgid "council.template.event_c0_01n_show_me.any.0.text"
+msgstr "The Marshal folds the letter and lays it on the map, square on the village. A camp is not a day's work, he says, and you need only say the word on their orders."
+
+msgid "council.template.event_c0_01n_stay.any.0.text"
+msgstr "The order goes the same day. They will be under canvas before dark, the Marshal says, and after that it lies with the village."
+
+msgid "council.template.event_c0_01nh_call_back.any.0.text"
+msgstr "The Marshal does not argue. He will have the captain keep the matter of the sack to himself, he says, and knows as he says it that it will do no good."
+
+msgid "council.template.event_c0_01nh_camp.any.0.text"
+msgstr "The order goes the same day. They will be under canvas before dark, the Marshal says, and after that it lies with the village."
+
+msgid "council.template.event_c0_01nh_show_me.any.0.text"
+msgstr "The Marshal folds the letter and lays it on the map, square on the village. A camp is not a day's work, he says, and you need only say the word on their orders."
+
+msgid "council.template.event_c0_01nh_stay.any.0.text"
+msgstr "The order goes the same day. They will be under canvas before dark, the Marshal says, and after that it lies with the village."
+
+msgid "council.template.event_c0_01r_send_foot.any.0.text"
+msgstr "The foot are out of the city by noon. The Marshal comes back with mud on his boots, having gone with them as far as the first bridge. The grain carts are behind them, he says, so they will eat all the way."
+
+msgid "council.template.event_c0_01r_send_grain.any.0.text"
+msgstr "The Steward writes down the figure and calls it neither good nor bad. When the people in the road had eaten they helped to push the carts through the softest of the mud, and then they went home. Nobody asked again about the lock, and nobody forgot it."
+
+msgid "council.template.event_c0_01r_show_me.any.0.text"
+msgstr "He pushes the map across to you and stands back half a pace. Every man out there under your banner takes your word, he says. Pick a regiment, and tell them where to go and who is to feed them."
+
+msgid "council.template.event_c0_01re_send_foot.any.0.text"
+msgstr "The foot are out of the city by noon. The Marshal comes back with mud on his boots, having gone with them as far as the first bridge. The grain carts are behind them, he says, so they will eat all the way."
+
+msgid "council.template.event_c0_01re_send_grain.any.0.text"
+msgstr "The Steward writes down the figure and calls it neither good nor bad. The people at the door ate, and then they went home. Nobody asked again about the lock, and nobody forgot it."
+
+msgid "council.template.event_c0_01re_show_me.any.0.text"
+msgstr "He pushes the map across to you and stands back half a pace. Every man out there under your banner takes your word, he says. Pick a regiment, and tell them where to go and who is to feed them."
 
 msgid "council.template.event_c0_02_investigate.any.0.text"
 msgstr "Fifteen hundred gold goes out to men with no names, and Quill is gone before the candles are trimmed."
@@ -5183,6 +5252,9 @@ msgstr "Custom allows an aid on a few occasions, and once for each. Asked for an
 
 msgid "council.template.lesson_besiege.any.0.text"
 msgstr "Each regiment sets out when the order reaches it, and those who come first wait for the rest. A town behind walls can hold out for a long time. He who leads the most men there will write to you, and the town's own page is where you tell him what to do next."
+
+msgid "council.template.lesson_camp.any.0.text"
+msgstr "The camp is made. They hold better in it, and lose less grain on the road. After ten days there the men learn a little. An empty camp stays where it is, and whoever comes first lives in it, the enemy as well."
 
 msgid "council.template.lesson_church_policy.any.0.text"
 msgstr "A gift to the church costs gold and wins its regard; a tithe brings gold and loses it. That regard drifts back toward the middle over the years, so neither the thanks nor the grudge lasts for ever."
@@ -7727,6 +7799,60 @@ msgstr "a king who counted first"
 msgid "data.chapter_choice.c0_01.purse.label"
 msgstr "Show me the books before the speeches"
 
+msgid "data.chapter_choice.c0_01a.let_be.effects.0"
+msgstr "timber left standing in the rain"
+
+msgid "data.chapter_choice.c0_01a.let_be.label"
+msgstr "I have changed my mind. Nobody goes."
+
+msgid "data.chapter_choice.c0_01a.order_now.effects.1"
+msgstr "timber left standing in the rain"
+
+msgid "data.chapter_choice.c0_01a.order_now.label"
+msgstr "I will give the order now."
+
+msgid "data.chapter_choice.c0_01a.send_foot.effects.1"
+msgstr "timber left standing in the rain"
+
+msgid "data.chapter_choice.c0_01a.send_foot.label"
+msgstr "You pick the foot, and they go today."
+
+msgid "data.chapter_choice.c0_01ae.let_be.label"
+msgstr "I have changed my mind. Nobody goes."
+
+msgid "data.chapter_choice.c0_01ae.order_now.label"
+msgstr "I will give the order now."
+
+msgid "data.chapter_choice.c0_01ae.send_foot.label"
+msgstr "You pick the foot, and they go today."
+
+msgid "data.chapter_choice.c0_01k.brother.effects.1"
+msgstr "one more key on his ring"
+
+msgid "data.chapter_choice.c0_01k.brother.effects.2"
+msgstr "the king's own granary on the Duke's ring"
+
+msgid "data.chapter_choice.c0_01k.brother.label"
+msgstr "Put it on my brother's ring, if it is no weight to him."
+
+msgid "data.chapter_choice.c0_01k.keep.effects.0"
+msgstr "the new key kept from his ring"
+
+msgid "data.chapter_choice.c0_01k.keep.effects.1"
+msgstr "the king kept his own key"
+
+msgid "data.chapter_choice.c0_01k.keep.label"
+msgstr "It stays with me."
+
+msgid "data.chapter_choice.c0_01k.village.effects.1"
+msgstr "a granary key kept by those who fill it"
+
+msgid "data.chapter_choice.c0_01k.village.effects.2"
+msgstr "a key given where no office answers for it"
+
+msgid "data.chapter_choice.c0_01k.village.label"
+msgstr "The people of the manor shall choose who keeps it."
+
 msgid "data.chapter_choice.c0_01m.later.label"
 msgstr "Another day. The crown's books come first."
 
@@ -7735,6 +7861,72 @@ msgstr "Build it for me, then. You choose where."
 
 msgid "data.chapter_choice.c0_01m.show_me.label"
 msgstr "Show me the land"
+
+msgid "data.chapter_choice.c0_01n.call_back.label"
+msgstr "The road is open, and that is enough. Call them back."
+
+msgid "data.chapter_choice.c0_01n.camp.label"
+msgstr "Let them make a camp, and watch until the works are done."
+
+msgid "data.chapter_choice.c0_01n.show_me.label"
+msgstr "Take me to them."
+
+msgid "data.chapter_choice.c0_01n.stay.label"
+msgstr "Let them make a camp there, and watch."
+
+msgid "data.chapter_choice.c0_01nh.call_back.effects.1"
+msgstr "horse in the village and every door shut"
+
+msgid "data.chapter_choice.c0_01nh.call_back.label"
+msgstr "The road is open, and that is enough. Call them back."
+
+msgid "data.chapter_choice.c0_01nh.camp.effects.1"
+msgstr "horse in the village and every door shut"
+
+msgid "data.chapter_choice.c0_01nh.camp.label"
+msgstr "Let them make a camp, and watch until the works are done."
+
+msgid "data.chapter_choice.c0_01nh.show_me.effects.1"
+msgstr "horse in the village and every door shut"
+
+msgid "data.chapter_choice.c0_01nh.show_me.label"
+msgstr "Take me to them."
+
+msgid "data.chapter_choice.c0_01nh.stay.effects.1"
+msgstr "horse in the village and every door shut"
+
+msgid "data.chapter_choice.c0_01nh.stay.label"
+msgstr "Let them make a camp there, and watch."
+
+msgid "data.chapter_choice.c0_01r.send_foot.label"
+msgstr "You pick the foot, and they go today."
+
+msgid "data.chapter_choice.c0_01r.send_grain.effects.0"
+msgstr "grain carried to the people on the road"
+
+msgid "data.chapter_choice.c0_01r.send_grain.effects.1"
+msgstr "fed before they were asked to move"
+
+msgid "data.chapter_choice.c0_01r.send_grain.label"
+msgstr "No men. Take grain from my own stores, and let them eat first."
+
+msgid "data.chapter_choice.c0_01r.show_me.label"
+msgstr "Show me the men outside the city."
+
+msgid "data.chapter_choice.c0_01re.send_foot.label"
+msgstr "You pick the foot, and they go today."
+
+msgid "data.chapter_choice.c0_01re.send_grain.effects.0"
+msgstr "grain carried to the people on the road"
+
+msgid "data.chapter_choice.c0_01re.send_grain.effects.1"
+msgstr "fed before they were asked to move"
+
+msgid "data.chapter_choice.c0_01re.send_grain.label"
+msgstr "No men. Take grain from my own stores, and let them eat first."
+
+msgid "data.chapter_choice.c0_01re.show_me.label"
+msgstr "Show me the men outside the city."
 
 msgid "data.chapter_choice.c0_02.investigate.effects.1"
 msgstr "paid out to the informers"
@@ -21894,6 +22086,12 @@ msgstr "If they hold {town} for {days_as_days}, it is theirs for good, with the 
 msgid "letter.held.theirs"
 msgstr "What the land there made, {tax} gold, {strategic} strategic and {civil} civil goods a month, no longer reaches your realm. Its holder takes {share}% of it now, {last}% after {months} months."
 
+msgid "letter.horse_fair.text"
+msgstr "Merchants back from {raider_realm} say that they are buying horses there again, and only such as go far. They bought horses first too, before they burned those two granaries of ours. Nothing will come of it before the summer. After that I would not swear to it."
+
+msgid "letter.horse_fair.town"
+msgstr "{town} has no wall, and my own family's men keep it now. If you are willing, a regiment of your own could be quartered there, and the town can feed them. Horse would be about {horse} days on the road, foot about {foot}. Away from home the men draw field pay, {times} times what they have here."
+
 msgid "letter.house"
 msgstr "House {house}"
 
@@ -23137,6 +23335,9 @@ msgstr "The Marshal's clerks: House {house}'s free days run out"
 
 msgid "letter.title.friends"
 msgstr "{character} and {character_to} have become friends"
+
+msgid "letter.title.horse_fair"
+msgstr "The horse fairs in the west"
 
 msgid "letter.title.inquiry"
 msgstr "The Spymaster: on {character}"

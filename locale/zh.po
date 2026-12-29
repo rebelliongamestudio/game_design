@@ -3108,6 +3108,33 @@ msgstr "五个人按着同一块冷铁起誓，密探总管留意着他们下跪
 msgid "council.template.event_c0_01_purse.any.0.text"
 msgstr "先呈上来的是账簿，而不是演说。总管念得兴致盎然；首相搁在椅子扶手上的那只手，一动不动。"
 
+msgid "council.template.event_c0_01a_let_be.any.0.text"
+msgstr "他点点头，戴上帽子。人会自己散的，他说，只是不知道会带着什么话散。"
+
+msgid "council.template.event_c0_01a_order_now.any.0.text"
+msgstr "他戴上帽子。你还没走到桌边，地图已经摊开了。"
+
+msgid "council.template.event_c0_01a_send_foot.any.0.text"
+msgstr "靴子本来就穿着，他说。不到一个时辰他们就出了城门，运粮的车跟在后面。"
+
+msgid "council.template.event_c0_01ae_let_be.any.0.text"
+msgstr "他点点头，戴上帽子。人会自己散的，他说，只是不知道会带着什么话散。"
+
+msgid "council.template.event_c0_01ae_order_now.any.0.text"
+msgstr "他戴上帽子。你还没走到桌边，地图已经摊开了。"
+
+msgid "council.template.event_c0_01ae_send_foot.any.0.text"
+msgstr "靴子本来就穿着，他说。不到一个时辰他们就出了城门，运粮的车跟在后面。"
+
+msgid "council.template.event_c0_01k_brother.any.0.text"
+msgstr "他当着众人的面把新钥匙穿进圈里，摇了摇，听它和别的碰出声响。总管把这一条写进账本，写得比平常用力。"
+
+msgid "council.template.event_c0_01k_keep.any.0.text"
+msgstr "你把它收进自己的抽屉。兄长把那串钥匙挂回腰带上，动作不快，脸上还是那个笑。"
+
+msgid "council.template.event_c0_01k_village.any.0.text"
+msgstr "总管说，这种事没有先例。Malvern 勋爵说，有过一次，在他年轻的时候，那座仓一粒也没有少。"
+
 msgid "council.template.event_c0_01m_later.any.0.text"
 msgstr "她合上账本，留在你桌上，没有带走。那一栏里的“无”字，她说，明天还会在那儿。"
 
@@ -3116,6 +3143,48 @@ msgstr "她当场把命令写好，念给你听：{works_manor}，{works_buildin
 
 msgid "council.template.event_c0_01m_show_me.any.0.text"
 msgstr "她叫人取来地图，铺在薄账旁边，手指落在 {works_manor}。人最多的是这一座，她说，不过七座都值得看一眼。"
+
+msgid "council.template.event_c0_01n_call_back.any.0.text"
+msgstr "元帅没有争。他说，那袋粮的事，他会让队长别往外说；话说完，他自己也知道没有用。"
+
+msgid "council.template.event_c0_01n_camp.any.0.text"
+msgstr "命令当天就送出去了。元帅说，天黑以前他们就有帐篷，再往后的事就看村里人了。"
+
+msgid "council.template.event_c0_01n_show_me.any.0.text"
+msgstr "元帅把信折好，压在地图上，正压着那个村子。扎营用不了一天，他说，您在他们的单子上点一下就行。"
+
+msgid "council.template.event_c0_01n_stay.any.0.text"
+msgstr "命令当天就送出去了。元帅说，天黑以前他们就有帐篷，再往后的事就看村里人了。"
+
+msgid "council.template.event_c0_01nh_call_back.any.0.text"
+msgstr "元帅没有争。他说，那袋粮的事，他会让队长别往外说；话说完，他自己也知道没有用。"
+
+msgid "council.template.event_c0_01nh_camp.any.0.text"
+msgstr "命令当天就送出去了。元帅说，天黑以前他们就有帐篷，再往后的事就看村里人了。"
+
+msgid "council.template.event_c0_01nh_show_me.any.0.text"
+msgstr "元帅把信折好，压在地图上，正压着那个村子。扎营用不了一天，他说，您在他们的单子上点一下就行。"
+
+msgid "council.template.event_c0_01nh_stay.any.0.text"
+msgstr "命令当天就送出去了。元帅说，天黑以前他们就有帐篷，再往后的事就看村里人了。"
+
+msgid "council.template.event_c0_01r_send_foot.any.0.text"
+msgstr "步兵中午就出了城。元帅回来时靴子上有泥，他一直送到第一座桥。运粮的车跟在后面，他说，让他们一路走一路有得吃。"
+
+msgid "council.template.event_c0_01r_send_grain.any.0.text"
+msgstr "总管记下数目，没有说好，也没有说不好。路上的人吃过东西，帮着把车推过了最软的那段泥地，然后各自回家。锁的事没有人再问，也没有人忘记。"
+
+msgid "council.template.event_c0_01r_show_me.any.0.text"
+msgstr "他把地图推到你面前，自己退后半步。城外每一支挂你旗子的兵都听你的，他说。挑一支，告诉他们去哪儿，吃谁的。"
+
+msgid "council.template.event_c0_01re_send_foot.any.0.text"
+msgstr "步兵中午就出了城。元帅回来时靴子上有泥，他一直送到第一座桥。运粮的车跟在后面，他说，让他们一路走一路有得吃。"
+
+msgid "council.template.event_c0_01re_send_grain.any.0.text"
+msgstr "总管记下数目，没有说好，也没有说不好。路上的人吃过东西，各自回家去了。锁的事没有人再问，也没有人忘记。"
+
+msgid "council.template.event_c0_01re_show_me.any.0.text"
+msgstr "他把地图推到你面前，自己退后半步。城外每一支挂你旗子的兵都听你的，他说。挑一支，告诉他们去哪儿，吃谁的。"
 
 msgid "council.template.event_c0_02_investigate.any.0.text"
 msgstr "一千五百金付给了没有名字的人，烛芯还没剪，Quill 已经走了。"
@@ -4943,6 +5012,9 @@ msgstr "按惯例，能收协助金的场合就那么几个，每个只有一次
 
 msgid "council.template.lesson_besiege.any.0.text"
 msgstr "每支军团接到命令就动身，先到的等后到的。有城墙的城，能守很久。那里带兵最多的人会给您写信；下一步要他怎么做，在那座城的围城页上吩咐。"
+
+msgid "council.template.lesson_camp.any.0.text"
+msgstr "营扎好了，守起来更稳，路上的粮也少丢一些。住满十天，兵会长进一点。空营留着，谁先到谁住，敌人也一样。"
 
 msgid "council.template.lesson_church_policy.any.0.text"
 msgstr "给教会捐赠要花金子，换来它的好感；收什一税能进账，好感就会掉。日子一久，好感又会慢慢回到中间，感激和怨气都不会长久。"
@@ -7436,6 +7508,60 @@ msgstr "一位先算账的国王"
 msgid "data.chapter_choice.c0_01.purse.label"
 msgstr "先给我看账本，再听演说"
 
+msgid "data.chapter_choice.c0_01a.let_be.effects.0"
+msgstr "木料在雨里搁着"
+
+msgid "data.chapter_choice.c0_01a.let_be.label"
+msgstr "我改主意了，不派了。"
+
+msgid "data.chapter_choice.c0_01a.order_now.effects.1"
+msgstr "木料在雨里搁着"
+
+msgid "data.chapter_choice.c0_01a.order_now.label"
+msgstr "现在就去下令。"
+
+msgid "data.chapter_choice.c0_01a.send_foot.effects.1"
+msgstr "木料在雨里搁着"
+
+msgid "data.chapter_choice.c0_01a.send_foot.label"
+msgstr "你挑一支步兵，今天就走。"
+
+msgid "data.chapter_choice.c0_01ae.let_be.label"
+msgstr "我改主意了，不派了。"
+
+msgid "data.chapter_choice.c0_01ae.order_now.label"
+msgstr "现在就去下令。"
+
+msgid "data.chapter_choice.c0_01ae.send_foot.label"
+msgstr "你挑一支步兵，今天就走。"
+
+msgid "data.chapter_choice.c0_01k.brother.effects.1"
+msgstr "他那一圈上又多了一把钥匙"
+
+msgid "data.chapter_choice.c0_01k.brother.effects.2"
+msgstr "国王自己的粮仓挂在了公爵的钥匙圈上"
+
+msgid "data.chapter_choice.c0_01k.brother.label"
+msgstr "兄长既然不嫌沉，就挂在一起吧。"
+
+msgid "data.chapter_choice.c0_01k.keep.effects.0"
+msgstr "新钥匙没有挂上他那一圈"
+
+msgid "data.chapter_choice.c0_01k.keep.effects.1"
+msgstr "国王自己收着钥匙"
+
+msgid "data.chapter_choice.c0_01k.keep.label"
+msgstr "放在我这里。"
+
+msgid "data.chapter_choice.c0_01k.village.effects.1"
+msgstr "粮仓的钥匙归种粮的人保管"
+
+msgid "data.chapter_choice.c0_01k.village.effects.2"
+msgstr "钥匙交了出去，却没有哪个官职为它负责"
+
+msgid "data.chapter_choice.c0_01k.village.label"
+msgstr "交给庄上的人，由他们自己推举一个保管。"
+
 msgid "data.chapter_choice.c0_01m.later.label"
 msgstr "过些日子再说。先看王室的账。"
 
@@ -7444,6 +7570,72 @@ msgstr "你替我建，地方由你挑。"
 
 msgid "data.chapter_choice.c0_01m.show_me.label"
 msgstr "带我去看那些地。"
+
+msgid "data.chapter_choice.c0_01n.call_back.label"
+msgstr "路通了就够了，叫他们回来。"
+
+msgid "data.chapter_choice.c0_01n.camp.label"
+msgstr "让他们扎营，守到完工。"
+
+msgid "data.chapter_choice.c0_01n.show_me.label"
+msgstr "带我去看看他们。"
+
+msgid "data.chapter_choice.c0_01n.stay.label"
+msgstr "让他们扎营，守在那里。"
+
+msgid "data.chapter_choice.c0_01nh.call_back.effects.1"
+msgstr "骑兵进了村，家家关门"
+
+msgid "data.chapter_choice.c0_01nh.call_back.label"
+msgstr "路通了就够了，叫他们回来。"
+
+msgid "data.chapter_choice.c0_01nh.camp.effects.1"
+msgstr "骑兵进了村，家家关门"
+
+msgid "data.chapter_choice.c0_01nh.camp.label"
+msgstr "让他们扎营，守到完工。"
+
+msgid "data.chapter_choice.c0_01nh.show_me.effects.1"
+msgstr "骑兵进了村，家家关门"
+
+msgid "data.chapter_choice.c0_01nh.show_me.label"
+msgstr "带我去看看他们。"
+
+msgid "data.chapter_choice.c0_01nh.stay.effects.1"
+msgstr "骑兵进了村，家家关门"
+
+msgid "data.chapter_choice.c0_01nh.stay.label"
+msgstr "让他们扎营，守在那里。"
+
+msgid "data.chapter_choice.c0_01r.send_foot.label"
+msgstr "你挑一支步兵，今天就走。"
+
+msgid "data.chapter_choice.c0_01r.send_grain.effects.0"
+msgstr "粮食送给了路上的人"
+
+msgid "data.chapter_choice.c0_01r.send_grain.effects.1"
+msgstr "先让人吃饱，再请人让路"
+
+msgid "data.chapter_choice.c0_01r.send_grain.label"
+msgstr "不派兵。从我的库房拿粮去，让他们先吃饱。"
+
+msgid "data.chapter_choice.c0_01r.show_me.label"
+msgstr "带我去看城外的兵。"
+
+msgid "data.chapter_choice.c0_01re.send_foot.label"
+msgstr "你挑一支步兵，今天就走。"
+
+msgid "data.chapter_choice.c0_01re.send_grain.effects.0"
+msgstr "粮食送给了路上的人"
+
+msgid "data.chapter_choice.c0_01re.send_grain.effects.1"
+msgstr "先让人吃饱，再请人让路"
+
+msgid "data.chapter_choice.c0_01re.send_grain.label"
+msgstr "不派兵。从我的库房拿粮去，让他们先吃饱。"
+
+msgid "data.chapter_choice.c0_01re.show_me.label"
+msgstr "带我去看城外的兵。"
 
 msgid "data.chapter_choice.c0_02.investigate.effects.1"
 msgstr "付给线人"
@@ -21485,6 +21677,12 @@ msgstr "他们若占住{town}满 {days_as_days}，它就连同周围的乡野永
 msgid "letter.held.theirs"
 msgstr "那里的土地每月出产 {tax} 金、{strategic} 战略物资、{civil} 民用物资，如今一分也到不了王国手里。占领者眼下拿走 {share}%，{months} 个月后为 {last}%。"
 
+msgid "letter.horse_fair.text"
+msgstr "从{raider_realm}回来的商人说，那边又在买马，专挑能跑远路的。烧我们那两座粮仓之前，他们也是先买马。夏天以前不会有事，夏天以后我不敢说。"
+
+msgid "letter.horse_fair.town"
+msgstr "{town} 没有城墙，如今由我家的人看着。您若愿意，可以派自己的一个团去城里住下，城里供得起他们的粮。骑兵要走大约 {horse} 天，步兵大约 {foot} 天。出了家乡，军饷按野战的数发，是平日的 {times} 倍。"
+
 msgid "letter.house"
 msgstr "{house}家族"
 
@@ -22581,6 +22779,9 @@ msgstr "纵兵劫掠：{who}"
 
 msgid "letter.title.friends"
 msgstr "{character}与{character_to}成了朋友"
+
+msgid "letter.title.horse_fair"
+msgstr "西边的马市"
 
 msgid "letter.title.inquiry"
 msgstr "密探总管的信 — 关于{character}"

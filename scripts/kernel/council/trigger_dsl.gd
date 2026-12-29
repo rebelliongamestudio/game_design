@@ -216,6 +216,21 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 	if c == "works_begun":
 		# a mill or a granary stands on the crown's grain land or is under way
 		return StoryWorks.site(data, state).building != ""
+	if c == "works_going_up":
+		# the story's mill or granary is begun and does not stand yet
+		var going := StoryWorks.site(data, state)
+		return going.building != "" and not going.stands
+	if c.begins_with("men_to_send="):
+		# men_to_send=<arm> — a regiment of that arm takes the king's orders and is not at the works
+		var ready := StoryWorks.nearest(data, state, c.substr(12))
+		return ready != "" and not ready in StoryWorks.men_there(data, state)
+	if c == "men_bound":
+		# men_bound — a regiment of the king's stands by the works, marches there or has the order on its way
+		return StoryWorks.men_bound(data, state)
+	if c == "men_can_camp":
+		# men_can_camp — the first of those by the works can make a camp where they stand
+		var there := StoryWorks.first_there(data, state)
+		return there != "" and Msg.is_ok(CampOrders.pitch_refusal(data, state, there))
 	if c == "men_at_works" or c.begins_with("men_at_works="):
 		# men_at_works[=<arm>] — a regiment of the king's, of that arm, stands by the story's works
 		return not StoryWorks.men_there(data, state, c.trim_prefix("men_at_works").trim_prefix("=")).is_empty()

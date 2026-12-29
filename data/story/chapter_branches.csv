@@ -235,3 +235,13 @@ c0_01m,1,!works_begun,c0_01m,0
 c0_01m,2,always,,0
 c0_br_accounts,1,!works_begun,c0_06m,0
 c0_br_accounts,2,always,c0_07,1
+c0_01r,1,works_begun,c0_01r,0
+c0_01r,2,always,c0_01re,0
+c0_01a,1,men_bound,,0
+c0_01a,2,works_going_up,c0_01a,0
+c0_01a,3,always,c0_01ae,0
+c0_01n,1,men_at_works=cavalry,c0_01nh,0
+c0_01n,2,men_at_works,c0_01n,0
+c0_01n,3,always,,0
+c0_01k,1,!flag=c0_warden_tomas|c0_warden_crown|c0_warden_split&at_court=char_duke_tomas,c0_01k,0
+c0_01k,2,always,,0

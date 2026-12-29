@@ -13,6 +13,7 @@ const FOCUS := "focus"
 const BUILT := "built"
 const BEGUN := "begun"
 const RUSHED := "rushed"
+const DELAYED := "delayed"
 const DEMOLISHED := "demolished"
 
 ## The names a line had before every log wrote the same ones, and what they are now.
