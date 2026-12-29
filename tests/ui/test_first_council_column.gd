@@ -26,6 +26,7 @@ func test_day_one_keeps_the_first_council_and_a_call_without_a_matter_states() -
 	add_child_autofree(root)
 	await wait_process_frames(2)
 	session.run(&"start_campaign", [42])
+	session.run(&"next_tick")   # the opening month, whose first council is the story's
 	session.run(&"mark_card_seen", ["title"])
 	root._switch_to(GameShell.State.COURT)
 	await wait_until(func() -> bool: return root.current_screen is ConversationScene, 5.0)
