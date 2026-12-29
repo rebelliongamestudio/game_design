@@ -104,7 +104,7 @@ func test_a_write_to_any_field_of_a_draft_shows() -> void:
 ## Writes every saved field of `held`, one at a time: each shows in the hash of `field_of_state` alone.
 func _assert_every_write_shows(field_of_state: String, held: Object) -> void:
 	for field: String in _fields(held):
-		if field in ["revision", "__shared"] and held is StateRecord:   # not saved
+		if field in ["revision", "__shared", "__plan_kept"] and held is StateRecord:   # not saved
 			continue
 		var changed := _changed_by(func() -> void: held.set(field, _other(held.get(field))))
 		assert_eq(changed, [field_of_state], "%s: %s" % [field_of_state, field])
