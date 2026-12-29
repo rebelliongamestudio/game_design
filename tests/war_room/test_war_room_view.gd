@@ -92,12 +92,12 @@ func test_an_empty_layer_is_not_drawn() -> void:
 	view._inks.frame_done = get_tree().process_frame
 	var row := WarSheets.union(repo, [_town_sheet()])
 	var wanted := func() -> bool: return true
-	var tex: Texture2D = await view._inks.plan_for(repo, state, row, ink, painter, view.lettering(), view.caps_font(), wanted)
+	var tex: Texture2D = await view._inks.plan_for(repo, view.st.plans, row, ink, painter, view.lettering(), view.caps_font(), wanted)
 	assert_not_null(tex, "no plans: a clear layer, headless too")
 	assert_eq(Vector2i(tex.get_size()), WarRoomInk.REST)
 	assert_true(tex.get_image().is_invisible(), "nothing on it")
 	assert_eq(ink.size, WarRoomInk.REST, "the viewport was left alone")
-	assert_eq(int(view._inks.plan["key"]), WarPlanInk.cache_key(state, row["key"]), "and it is kept until the plans turn")
+	assert_eq(int(view._inks.plan["key"]), WarPlanInk.cache_key(view.st.plans.key(), row["key"]), "and it is kept until the plans turn")
 
 
 ## A dash is drawn when any of it, its width or its feather, is on the canvas.
