@@ -72,6 +72,17 @@ func test_a_record_reads_back_as_saved_parts_and_all() -> void:
 	assert_eq(c.spare.men, 5)
 
 
+## An old save may have nothing where a class now has a part, a list or a number.
+func test_a_field_saved_as_nothing_stays_as_a_new_record_has_it() -> void:
+	var saved := _saved()
+	saved["first"] = null
+	saved["row"] = null
+	saved["stores"] = null
+	var c := _camp(saved)
+	assert_not_null(c.first)
+	assert_eq([c.first.men, c.row.size(), c.stores], [Tent.new().men, 0, {}])
+
+
 func test_a_field_at_rest_is_saved_only_when_it_is_held() -> void:
 	var plain := {"name": "", "share": 0.0, "open": false, "stores": {}, "first": {"men": 0}, "row": []}
 	assert_eq(Camp.new().to_dict(), plain, "no key for what is not there")
