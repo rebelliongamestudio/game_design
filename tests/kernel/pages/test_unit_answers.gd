@@ -32,6 +32,8 @@ func test_the_answers_are_the_rules_own() -> void:
 				or k.units.facing_of(c) != ArmyRoute.facing_of(state, c) \
 				or k.units.fit(c) != MilitaryRoster.fit(state, c) or k.units.row(c) != unit:
 			wrong.append(c)
+		if k.units.marching(true).has(c) != (ArmyRoute.order_of(repo, state, c) == ArmySystem.ORDER_MARCH):
+			wrong.append(c + " marches")
 	assert_eq(wrong, [] as Array[String])
 
 
@@ -47,6 +49,7 @@ func test_a_step_that_moves_a_unit_moves_the_answer() -> void:
 	k.step()
 	assert_almost_eq(k.units.position_of(code).x - was.x, 5000.0 / MapCoords.metres_per_pack_px(k.data), 0.001)
 	assert_eq(k.units.order_of(code), ArmySystem.ORDER_MARCH)
+	assert_true(k.units.marching().has(code))
 	assert_gt(k.units.heading_of(code).x, 0.9, "it goes east")
 	assert_eq(k.units.facing_of(code), Vector2.ZERO, "and holds no front")
 

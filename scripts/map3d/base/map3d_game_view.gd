@@ -78,13 +78,7 @@ func regiments() -> Array[Unit]:
 func fogged(code: String) -> bool: return not dev and units.is_foe(code)
 ## The units on the march whose road ahead the map may show, by code: an enemy's is not the crown's to see.
 func marching() -> Dictionary[String, bool]:
-	return per_revision(&"marching_dev" if dev else &"marching", func() -> Dictionary[String, bool]:
-		var out: Dictionary[String, bool] = {}
-		for unit in units.all():
-			var code := unit.regiment_code
-			if not fogged(code) and units.order_of(code) == ArmySystem.ORDER_MARCH:
-				out[code] = true
-		return out)
+	return per_revision(&"marching_dev" if dev else &"marching", func() -> Dictionary[String, bool]: return units.marching(dev))
 func ghosts() -> Array: return [] if dev else Sight.ghosts(repo, state())
 ## The couriers on the road, as they stood at the kernel's last revision.
 func couriers() -> Array[Courier]:

@@ -70,6 +70,21 @@ func order_of(code: String) -> String:
 	var state := _state()
 	return ArmyRoute.order_of(_repo, state, code) if state != null else ArmySystem.ORDER_STANDBY
 
+## The units on the march, by code; the foes' among them with `foes`. A unit without a record has not acted.
+func marching(foes := false) -> Dictionary[String, bool]:
+	var out: Dictionary[String, bool] = {}
+	var state := _state()
+	if state == null:
+		return out
+	for code: String in state.regiments:
+		if (state.regiments[code] as Regiment).order == ArmySystem.ORDER_MARCH:
+			out[code] = true
+	if foes:
+		for code: String in state.foes:
+			if (state.foes[code] as Regiment).order == ArmySystem.ORDER_MARCH:
+				out[code] = true
+	return out
+
 ## The front it holds, a unit vector in pack px; ZERO while it marches or holds none.
 func facing_of(code: String) -> Vector2:
 	var state := _state()
