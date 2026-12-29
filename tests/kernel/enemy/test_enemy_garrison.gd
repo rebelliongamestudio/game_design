@@ -89,9 +89,9 @@ func test_it_leaves_a_garrison_and_goes_for_the_next_target() -> void:
 	assert_gt(_fit(s, main), 0)
 	assert_eq(_fit(s, garrison) + _fit(s, main), men, "nobody is made or lost")
 	assert_eq(HostMind.main_host(repo, s), main, "a reserve follows the host, not its garrison")
-	var left := events.filter(func(e: Dictionary) -> bool: return e.has("left"))
+	var left := events.filter(func(e: HostNews) -> bool: return e is HostNews.Turn and (e as HostNews.Turn).left != "")
 	assert_eq(left.size(), 1)
-	assert_eq(left[0]["left"], town)
+	assert_eq((left[0] as HostNews.Turn).left, town)
 
 
 func test_it_goes_on_with_what_it_carries_and_not_hungry() -> void:

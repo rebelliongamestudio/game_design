@@ -1198,7 +1198,8 @@ func _siege_run(engine: TickEngine, s: GameState, days: int) -> Dictionary:
 	for n in days:
 		var today := s.absolute_day()
 		_day(engine, s)
-		for event: Dictionary in engine.day_ai:
+		for news in engine.day_ai:
+			var event := news.to_dict()
 			if event.get("type", "") == "host_mode" and event.get("mode", "") in HostMind.HOMEWARD and String(out["first_homeward"]) == "":
 				out["first_homeward"] = String(event["why"])
 			if event.get("type", "") == "host_mode" and event.get("host", "") == main and event.get("mode", "") in HostMind.HOMEWARD:

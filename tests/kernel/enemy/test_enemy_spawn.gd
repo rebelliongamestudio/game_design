@@ -254,14 +254,14 @@ func test_assemble_waits_until_appear_day() -> void:
 		var appear := h.appear_day
 		var s := SuiteData.campaign(repo, 11)
 		_at_day(s, appear - 1)
-		for e: Dictionary in EnemyAi.step_day(repo, s):
-			assert_ne(String(e["host"]), code, "%s is not up the day before" % code)
+		for e in EnemyAi.step_day(repo, s):
+			assert_ne(e.host, code, "%s is not up the day before" % code)
 		assert_eq(String(s.ai_hosts[code].mode), "ASSEMBLE", "%s waits" % code)
 		_at_day(s, appear)
 		var events := EnemyAi.step_day(repo, s)
 		assert_eq(String(s.ai_hosts[code].mode), "ADVANCE", "%s sets out on its day" % code)
-		assert_true(events.any(func(e: Dictionary) -> bool:
-			return String(e["type"]) == "host_advance" and String(e["host"]) == code and int(e["day"]) == appear))
+		assert_true(events.any(func(e: HostNews) -> bool:
+			return e.kind == HostNews.ADVANCE and e.host == code and e.day == appear))
 		assert_eq(EnemyAi.step_day(repo, s), [], "an advancing host is not reported again")
 
 

@@ -9,8 +9,6 @@ const AMPLE := "ample"
 const TIGHT := "tight"
 const STARVING := "starving"
 
-## An event of the day for the hosts' letter (MissiveWriter.host_news): what is new of a host's food.
-const EVENT := "host_food"
 ## The `news` of an event that is no word for its food: its road is found, cut by the crown's `by`, or open again.
 const FOUND := "road_found"
 const CUT := "road_cut"
@@ -51,9 +49,9 @@ static func news_of(state: GameState, host: String) -> EnemyFoodNews:
 
 ## The end of a day, once the hosts have eaten and Sight is up to date: every host over the border with a column in sight
 ## is news of today, and what is told of one that is home again or was not heard of for ghost_keep_days is forgotten.
-## The day's events: {type: EVENT, host, day, news}, `news` FOUND for a host first heard of, or its food's new word.
-static func note_day(repo: DataRepository, state: GameState) -> Array:
-	var out: Array = []
+## The day's news (HostNews.Food), `news` FOUND for a host first heard of, or its food's new word.
+static func note_day(repo: DataRepository, state: GameState) -> Array[HostNews]:
+	var out: Array[HostNews] = []
 	state.enemy_food_news.assign(state.enemy_food_news.filter(func(news: EnemyFoodNews) -> bool: return __stands(repo, state, news)))
 	var seen := Sight.seen_foes(repo, state)
 	for host: String in HostMind.host_codes(state):
@@ -63,8 +61,8 @@ static func note_day(repo: DataRepository, state: GameState) -> Array:
 
 ## A spy's report has come in from `at` (PACK px): the hosts whose columns he counted there are news. Its events, as
 ## note_day's.
-static func on_spy(repo: DataRepository, state: GameState, at: Vector2) -> Array:
-	var out: Array = []
+static func on_spy(repo: DataRepository, state: GameState, at: Vector2) -> Array[HostNews]:
+	var out: Array[HostNews] = []
 	var counted := SpySystem.foe_codes_near(repo, state, at)
 	for host: String in HostMind.host_codes(state):
 		out.append_array(__note(repo, state, host, Sighting.SPY, counted))
@@ -72,22 +70,22 @@ static func on_spy(repo: DataRepository, state: GameState, at: Vector2) -> Array
 
 
 ## What the spies who came in today told (SpySystem.observe), out of the day's events of the couriers.
-static func from_spies(couriers: Array) -> Array:
-	var out: Array = []
+static func from_spies(couriers: Array) -> Array[HostNews]:
+	var out: Array[HostNews] = []
 	for e: Dictionary in couriers:
-		out.append_array(e.get("host_food", []))
+		out.append_array(HostNews.of_rows(e.get("host_food", [])))
 	return out
 
 
 ## Whether the crown can tell `event` from what it knows: of a road cut or open again, only when the road it knows of
 ## says the same. A host out of sight may have gone elsewhere.
-static func is_known(repo: DataRepository, state: GameState, event: Dictionary) -> bool:
-	var news := news_of(state, event["host"])
+static func is_known(repo: DataRepository, state: GameState, event: HostNews.Food) -> bool:
+	var news := news_of(state, event.host)
 	if news == null:
 		return false
-	if not event["news"] in [CUT, OPEN]:
+	if not event.news in [CUT, OPEN]:
 		return true
-	return road_of(repo, state, news, HostRoad.blockers(repo, state)).cut_by == (event["by"] if event["news"] == CUT else "")
+	return road_of(repo, state, news, HostRoad.blockers(repo, state)).cut_by == (event.by if event.news == CUT else "")
 
 
 ## The roads the crown knows of, in the order of the news.
@@ -227,7 +225,7 @@ static func __stands(repo: DataRepository, state: GameState, news: EnemyFoodNews
 
 
 ## `host` is news today where one of its columns is among `seen`; the day's events of it.
-static func __note(repo: DataRepository, state: GameState, host: String, source: String, seen: Array) -> Array:
+static func __note(repo: DataRepository, state: GameState, host: String, source: String, seen: Array) -> Array[HostNews]:
 	var mind := HostMind.of(state, host)
 	if mind.parent != "" or mind.mode == HostMind.MODE_ASSEMBLE or not HostRoad.has_one(repo, state, host):
 		return []
@@ -242,17 +240,23 @@ static func __note(repo: DataRepository, state: GameState, host: String, source:
 	var news := EnemyFoodNews.make(host, state.absolute_day(), source, word, state.foes[column].at(), taken.town if taken != null else "")
 	var at := __index(state, host)
 	var before := AMPLE
-	var out: Array = []
+	var out: Array[HostNews] = []
 	if at < 0:
 		state.enemy_food_news.append(news)
 		if HostDepots.has_one(repo, state, host):
-			out.append({"type": EVENT, "host": host, "day": state.absolute_day(), "news": FOUND})
+			out.append(__told_of(state, host, FOUND))
 	else:
 		before = state.enemy_food_news[at].word
 		state.enemy_food_news[at] = news
 	if word != before:
-		out.append({"type": EVENT, "host": host, "day": state.absolute_day(), "news": word})
+		out.append(__told_of(state, host, word))
 	return out
+
+
+static func __told_of(state: GameState, host: String, word: String) -> HostNews.Food:
+	var food: HostNews.Food = HostNews.of(HostNews.FOOD, host, state.absolute_day())
+	food.news = word
+	return food
 
 
 static func __near_camp(repo: DataRepository, state: GameState, host: String, at: Vector2) -> bool:

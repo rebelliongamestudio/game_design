@@ -86,7 +86,7 @@ func test_it_gathers_at_its_seat_and_sets_out() -> void:
 		assert_true(column.order == ArmySystem.ORDER_MARCH or MapCoords.within_m(column.at(), HostMind.home_m(repo, s, host),
 			int(repo.bal("army_spread_reach_m"))), "%s is there or on its way" % code)
 	__pass(1)
-	assert_eq(EnemyAi.step_day(repo, s).filter(func(e: Dictionary) -> bool: return e["type"] == "host_advance").size(), 1)
+	assert_eq(EnemyAi.step_day(repo, s).filter(func(e: HostNews) -> bool: return e.kind == HostNews.ADVANCE).size(), 1)
 	assert_eq(__mode(), HostMind.MODE_ADVANCE)
 	EnemyAi.think_day(repo, s)
 	assert_eq(s.ai_hosts[host].target_kind, HostMind.KIND_TOWN)
@@ -214,7 +214,7 @@ func test_the_letters_name_the_rebels() -> void:
 	var events: Array = []
 	for mode: String in ["ADVANCE", "DEPLOYING", "SIEGE", "RETREAT", "WITHDRAW"]:
 		events.append({"type": "host_advance" if mode == "ADVANCE" else "host_mode", "host": host, "mode": mode})
-	var letter := MissiveWriter.host_news(repo, s, events)
+	var letter := MissiveWriter.host_news(repo, s, HostNews.of_rows(events))
 	assert_eq(letter.facts.size(), events.size())
 	for locale: String in ["en", "zh"]:
 		var table: Translation = load("res://locale/%s.po" % locale)

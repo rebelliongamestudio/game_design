@@ -68,17 +68,17 @@ func test_the_sieges_day_keeps_its_news_in_order() -> void:
 	var journal := DayJournal.new()
 	journal.read({"sieges": saved})
 	assert_eq(journal.to_dict()["sieges"], saved)
-	assert_true(journal.sieges[0] is WarNews.HostTold)
+	assert_true(journal.sieges[0] is HostNews.Turn)
 	assert_true(journal.sieges[1] is BattleNews.Over)
 	assert_true(journal.sieges[2] is SiegeNews.Fall)
 	assert_true(journal.sieges[3] is SiegeNews.Cost)
 	assert_eq(SiegeSystem.news(journal.sieges).size(), 2, "the fall and its cost make the letter")
 	assert_eq(SiegeSystem.battles_called_off(journal.sieges).size(), 1)
-	assert_eq(WarNews.HostTold.rows_in(journal.sieges), [saved[0]])
+	assert_eq(StateRecord.save_list(HostNews.among(journal.sieges)), [saved[0]])
 	var before := journal.fingerprint()
 	var copy := journal.clone() as DayJournal
 	assert_eq(copy.to_dict(), journal.to_dict())
-	(copy.sieges[0] as WarNews.HostTold).row["mode"] = "SIEGE"
+	(copy.sieges[0] as HostNews.Turn).mode = "SIEGE"
 	(copy.sieges[2] as SiegeNews.Fall).opinion[0]["delta"] = 0
 	assert_eq(journal.to_dict()["sieges"], saved, "its copy's are its own")
 	assert_eq(journal.fingerprint(), before)

@@ -97,7 +97,8 @@ func _of(events: Array, kind: String) -> Array:
 
 
 func _modes(events: Array, host: String, mode: String) -> Array:
-	return events.filter(func(e: Dictionary) -> bool:
+	var rows := events.map(func(e: Variant) -> Dictionary: return e if e is Dictionary else (e as WarNews).to_dict())
+	return rows.filter(func(e: Dictionary) -> bool:
 		return String(e.get("type", "")) == "host_mode" and String(e["host"]) == host and String(e["mode"]) == mode)
 
 

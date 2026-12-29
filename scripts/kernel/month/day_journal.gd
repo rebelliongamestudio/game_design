@@ -19,7 +19,7 @@ var sieges: Array[WarNews] = []  ## HostSieges.settle_day's
 var raids: Array = []  ## RaidSystem.settle_day's
 var supply: Array = []  ## SupplyLines' of the day
 var conduct: Array = []  ## ArmyConduct.day_step's
-var host_events: Array = []  ## what the enemy's hosts did (EnemyAi)
+var host_events: Array[HostNews] = []  ## what the enemy's hosts did (EnemyAi)
 var attacks_ended: Array = []  ## why each march after a foe ended (ArmyAttack.follow_day), or to an enemy camp (CampBurning.day_step)
 
 

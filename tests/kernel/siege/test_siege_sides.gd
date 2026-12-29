@@ -210,9 +210,8 @@ func test_foe_held_town_is_retaken_through_the_shared_path() -> void:
 	assert_eq(Siege.of_town(s, town), "", "the siege is over")
 	assert_true(SiegeSystem.target_held(repo, s, "town", town), "the crown's again")
 	assert_eq(String(s.ai_hosts[f.main].mode), "RETREAT", "the occupier goes home")
-	assert_eq(WarNews.HostTold.rows_in(ev).filter(func(e: Dictionary) -> bool:
-		return String(e.get("type", "")) == "host_mode" and String(e["host"]) == f.main \
-			and String(e["mode"]) == "RETREAT" and String(e["why"]) == "the town was taken back").size(), 1)
+	assert_eq(HostNews.among(ev).filter(func(e: HostNews.Turn) -> bool:
+		return e.host == f.main and e.mode == "RETREAT" and e.why == "the town was taken back").size(), 1)
 	var taken := _of(ev, "siege_ours_taken")
 	assert_eq(taken.size(), 1, "taken")
 	if taken.size() == 1:

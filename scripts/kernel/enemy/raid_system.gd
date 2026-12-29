@@ -183,7 +183,9 @@ static func settle_day(repo: DataRepository, state: GameState, battle_events: Ar
 		var why := _done_why(repo, state, h)
 		if why != "":
 			mind.choose_again()
-			HostMind.set_mode(state, h, ADVANCE, why, events)
+			var turned: Array[HostNews] = []
+			HostMind.set_mode(state, h, ADVANCE, why, turned)
+			events.append_array(StateRecord.save_list(turned))   # this list is of rows still
 	return events
 
 

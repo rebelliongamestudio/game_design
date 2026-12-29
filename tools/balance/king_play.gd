@@ -1133,7 +1133,8 @@ func __look() -> void:
 			__turns.append("%s %s day %d" % [town, "taken" if held.has(town) else "given back", s.absolute_day()])
 	__held = held
 	var said := {}   # host -> why its mode changed today
-	for news: Dictionary in player.kernel.engine.day_ai:
+	for told in player.kernel.engine.day_ai:
+		var news := told.to_dict()
 		if news.get("type", "") == "host_mode":
 			said[news["host"]] = news["why"]
 	for host: String in s.ai_hosts:
