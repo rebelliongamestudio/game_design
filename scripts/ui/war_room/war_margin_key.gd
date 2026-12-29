@@ -22,7 +22,7 @@ const LEGEND := [
 	{"key": "walls"}, {"key": "port"},
 	{"key": "bridge"}, {"key": "ford"},
 	{"key": "supply"}, {"key": "supply_broken"},
-	{"key": "courier"},
+	{"key": "enemy_road"}, {"key": "courier"},
 	{"key": "weather"}, {"key": "spy"},
 	{"key": "mark_brigands"}, {"key": "mark_pirates"},
 	{"key": "mark_mines"}, {"key": "mark_battlefields"},
@@ -314,6 +314,14 @@ func _draw_mark(key: String, r: Rect2, ink: Color) -> void:
 				draw_polyline(d, dark, line * 2.0, true)
 			var up := Vector2(0, r.size.y * 0.32)
 			draw_line(stop - up, stop + up, dark, line * 2.0, true)
+		"enemy_road":
+			# as the table draws it (war_enemy_road.tres): whole from the camp, in dashes beyond a cut
+			var look := _view.supply_marks.enemy_look() if _view != null else null
+			var red: Color = look.get_shader_parameter("colour") if look != null else ink
+			var cut := a.lerp(b, 0.5)
+			draw_line(a, cut, red, line * 2.0, true)
+			for d: PackedVector2Array in WarSheetInk.dashed(PackedVector2Array([cut, b]), r.size.y * 0.3, r.size.y * 0.26):
+				draw_polyline(d, red, line * 2.0, true)
 		"courier":
 			var intel: Color = pal.get("intel_ink", ink)
 			var c := r.get_center()

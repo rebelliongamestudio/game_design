@@ -1,6 +1,8 @@
 extends "res://tests/war_room/war_room_view_test.gd"
 ## What the view draws over the sheet: drafts, the near look's reading, supply lines and march arrows.
 
+const Play := preload("res://tests/invasion_play.gd")
+
 func test_a_draft_plants_a_pale_pennant_with_a_draft_slip() -> void:
 	var p: Dictionary = {}
 	for q: Dictionary in WarRoom.pieces(repo, state):
@@ -318,3 +320,49 @@ func test_a_marching_column_keeps_its_arrow_from_where_its_piece_is_drawn() -> v
 	assert_almost_eq(line[line.size() - 1].distance_to(view.screen_pos_of_px(to)), 0.0, 1.0, "the head at the end")
 	for fill in (view.get_node("%PlanHud") as WarPlanHud).orders_ink().crayon:
 		assert_eq(fill.colour, "blue")
+
+
+## The enemy's road lies on the table as far as the crown knows it (EnemyFood.roads): none before there is news of the
+## host, then one whole line with the news's age, and in two parts once a regiment of ours stands on it.
+func test_the_enemys_road_and_camp_are_laid_by_the_news_of_them() -> void:
+	var main := Play.host(repo, RaidHost.ROLE_MAIN)
+	for row in repo.raid_hosts:
+		if row.host_code == main:
+			EnemyAi.spawn(repo, state, row)
+	HostMind.edit_of(state, main).enter(HostMind.MODE_ADVANCE, true)
+	for code: String in state.regiments.keys():
+		Regiment.edit_of(state, code).tie.captured = true
+	var camp := EnemyFood.camp_px(repo, state, main)
+	view.lay_sheet(WarSheets.sheet_of(repo, camp))
+	await wait_process_frames(2)
+	var hud := view.get_node("%Hud") as WarHud
+	assert_null(view.supply_marks.enemy_mesh_now(), "nobody told of a road")
+	assert_eq([hud.marks()["enemy_camps"].size(), hud.marks()["enemy_roads"].size()], [0, 0])
+
+	var town := Play.town_m(repo, TownStores.realm_towns(repo, state)[0])
+	state.enemy_food_news.append(EnemyFoodNews.make(main, state.absolute_day() - 3, Sighting.SPY, EnemyFood.AMPLE, town, ""))
+	view.refresh()
+	assert_true(__whole(view.supply_marks.enemy_mesh_now()), "his wagons roll on all of it")
+	assert_eq(hud.marks()["enemy_camps"].keys(), [main])
+	assert_eq(hud.marks()["enemy_roads"].map(func(road: EnemySupplyPlate.RoadLabel) -> int: return road.age), [3])
+
+	view.lay_sheet((WarSheets.sheet_of(repo, camp) + 1) % WarSheets.series(repo).size())
+	view.swap_to(WarSheets.sheet_of(repo, camp))
+	view._process(repo.bal("war_sheet_swap_s"))
+	assert_false(view.rolling())
+	assert_eq(hud.marks()["enemy_camps"].keys(), [main], "drawn again once the sheet has rolled out")
+
+	var way := EnemyFood.roads(repo, state)[0].open[0]
+	var on_sheet := Array(way).filter(func(p: Vector2) -> bool: return view.sheet_rect().has_point(p))
+	var ours: String = Play.land_regiments(repo)[0]
+	Regiment.edit_of(state, ours).tie.captured = false
+	@warning_ignore("integer_division")
+	Play.place(repo, state, ours, MapCoords.pack_to_metres(repo, on_sheet[on_sheet.size() / 2]), ArmySystem.ORDER_STANDBY)
+	state.day += 1
+	view.refresh()
+	assert_false(__whole(view.supply_marks.enemy_mesh_now()), "dashes beyond the cut")
+
+
+## Whether a road's ribbon is drawn whole to its end: its metres run negative.
+func __whole(mesh: ArrayMesh) -> bool:
+	return mesh != null and Array(mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]).all(func(uv: Vector2) -> bool: return uv.x < 0.0)

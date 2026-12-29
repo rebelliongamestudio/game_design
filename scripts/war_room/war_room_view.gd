@@ -120,7 +120,7 @@ func _ready() -> void:
 	aim.route_changed.connect(_redraw_all)
 	aim.supply_changed.connect(_redraw_all)
 	board = WarRoomBoard.new(self, %BoardPanel)
-	supply_marks = WarSupplyMarks.new(self, %SupplyFlow, %SupplyBroken)
+	supply_marks = WarSupplyMarks.new(self, %SupplyFlow, %SupplyBroken, %EnemyRoad)
 	# two views never share a material or an environment
 	_table.material_override = _table.material_override.duplicate()
 	var env: WorldEnvironment = %Env
@@ -465,8 +465,9 @@ func _process(delta: float) -> void:
 	_pieces.visible = not _swap.active()   # the pieces, pennants and supply lines are put away while a sheet rolls
 	_pennants.visible = _pieces.visible
 	_plan_pieces.visible = _pieces.visible
-	supply_marks.flow.visible = _pieces.visible
-	supply_marks.broken.visible = _pieces.visible
+	supply_marks.show(_pieces.visible)
+	if not _swap.active():
+		_pointer.redraw()   # nothing of the overlay is drawn while a sheet rolls
 
 
 func tossing() -> bool:
@@ -572,8 +573,7 @@ func _finish_swap() -> void:
 	_pieces.visible = true
 	_plan_pieces.visible = true
 	_pennants.visible = true
-	supply_marks.flow.visible = true
-	supply_marks.broken.visible = true
+	supply_marks.show(true)
 
 
 ## The laid sheet's intelligence layer onto the table's material (redrawn only
