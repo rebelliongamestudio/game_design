@@ -12,7 +12,7 @@ Chapter 0 is the tutorial. It is **entirely free of the model**: every scene is 
 
 ## How the chapter runs
 
-The chapter is a **chain**, not a pool. `GameState.new_campaign` schedules `c0_01` for tick 1; every choice either schedules the next entry a month or two out (`schedule:<id>:<ticks>`; 0 opens it behind the answer, in the same council) or hands the decision to a branch table (`branch:<branch_id>`, `data/story/chapter_branches.csv`, first matching rule wins; a rule of 0 ticks opens its beat in the same council too, and one that names no event opens nothing). Chained events fire before the monthly random roll, so a chapter beat always takes its month — and the months the chain leaves empty belong to the ordinary pool.
+The chapter is a **chain**, not a pool. `GameState.new_campaign` schedules `c0_01` for tick 1; every choice either schedules the next entry a month or two out (`schedule:<id>:<ticks>`; 0 opens it behind the answer, in the same council) or hands the decision to a branch table (`branch:<branch_id>`, `data/story/chapter_branches.csv`, first matching rule wins; a rule of 0 ticks opens its beat in the same council too, and one that names no event opens nothing). An entry can also be laid for a day of the month, or wait for something to be done (`schedule_day:`, `await:`; `docs/design/PROLOGUE_ACTS.md` §7.1). Chained events fire before the monthly random roll, so a chapter beat always takes its month — and the months the chain leaves empty belong to the ordinary pool.
 
 A tick is a month of 30 days (`Calendar`). The reign opens in **Spring, Year 1** and Act I is settled at the **autumn harvest**, tick 9, with the last reckoning in the first month of winter. Act II opens with the new year.
 

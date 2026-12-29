@@ -217,6 +217,9 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 	if c == "men_at_works" or c.begins_with("men_at_works="):
 		# men_at_works[=<arm>] — a regiment of the king's, of that arm, stands by the story's works
 		return not StoryWorks.men_there(data, state, c.trim_prefix("men_at_works").trim_prefix("=")).is_empty()
+	if c.begins_with("grain_works>="):
+		# grain_works>=<n> — so many mills and granaries stand on the crown's grain manors
+		return ManorBuildings.grain_works(data, state) >= int(c.substr(13))
 	if c.begins_with("dead="):
 		# dead=<character id>
 		return MilitaryIndex.is_dead(state, c.substr(5))

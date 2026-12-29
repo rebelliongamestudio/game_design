@@ -12,6 +12,7 @@ var once := false          ## it comes once in a reign
 var voice := ""
 var title_key := ""
 var start_tick := -1       ## the month a new reign schedules it for, -1 for none
+var awaits := ""           ## TriggerDsl; a beat laid by its day opens as soon as this holds, "" for its day alone
 
 
 ## Whether it is a beat of the main story, which opens by itself and holds the clock until it is
@@ -32,4 +33,6 @@ static func of(line: CsvLine) -> StoryEvent:
 	out.title_key = line.text("title_key")
 	if line.has("start_tick") and line.text("start_tick") != "":
 		out.start_tick = line.whole("start_tick")
+	if line.has("awaits"):
+		out.awaits = line.text("awaits")
 	return out

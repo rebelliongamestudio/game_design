@@ -149,6 +149,20 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 			"schedule":
 				EventState.edit_of(state).schedule(p[1], state.tick + int(p[2]))
 				results.append(Effect.Deed.new("schedule", p[1]))
+			"schedule_day":
+				# schedule_day:<id>:<days> — a beat of the chapter opens on a day and not with
+				# a month's council: so many days from today, or sooner where its row waits
+				# for something and that holds (StoryEvent.awaits)
+				EventState.edit_of(state).schedule_day(p[1], state.absolute_day(), int(p[2]))
+				results.append(Effect.Deed.new("schedule", p[1]))
+			"await":
+				# await:<id> — the same for a beat that opens only once what its row waits
+				# for holds, however long that takes
+				if data.events_by_id.has(p[1]) and data.events_by_id[p[1]].awaits == "":
+					push_error("EventEffects: the row of %s waits for nothing" % p[1])
+					continue
+				EventState.edit_of(state).schedule_day(p[1], state.absolute_day(), EventState.Beat.NO_LAST_DAY)
+				results.append(Effect.Deed.new("schedule", p[1]))
 			"branch":
 				# branch:<branch_id> — a scripted chapter's fork
 				# (data/story/chapter_branches.csv): schedule the FIRST rule whose
