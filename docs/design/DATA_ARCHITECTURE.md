@@ -68,6 +68,7 @@ flowchart TB
 | 3D 地图外观 | `map3d_bake`（150）、`map3d_fields`（37）、`map3d_farm_zones`、`map3d_houses`（17）、`map3d_house_variants`、`map3d_trees`、`map3d_tree_crowns`、`map3d_settlements`、`map3d_animation`（情境 → 动作，见下）、`graphics_quality`（4）、`terrain_palette`（68） | `key` / `type` / `tier` | 构建脚本 `tools/map3d/` 和 `scripts/map3d/` |
 | 界面外观 | `political_palette`（62）、`chart_palette`、`ui_table_palette`、`ui_bookmarks`、`ui_fonts`、`resource_icons`（104）、`manor_card_sections`、`goods_palette`、`goods_art`、`*_art.csv`、`talk_poses`（12）、`talk_pose_bands`、`talk_pose_traits` | `key` / `pose` / `trait_code` | `UiPalette`、`MapPalette`、`TalkPose`、各面板 |
 | 配乐 | `music_cues`（什么时候放，从上往下第一条成立的行）、`music_pieces`（每个时候放哪几首、多响、放完静多久） | `cue` | `MusicCue`、`MusicPiece`，由 `MusicScore` 播放（`docs/architecture/UI.md`，"The score"） |
+| 界面音 | `interface_sounds`（13 类：声音、响度、优先级） | `kind` | `InterfaceSound`，由 `InterfaceSounds` 播放（`docs/architecture/UI.md`，"The interface's sounds"） |
 | 典籍 | `book_entries`（词条）、`book_figures`（词条里的每个数字读自哪张表的哪一格）、`book_terms`（界面上哪个名词点开哪一条） | `code` / `entry` + `name` / `term` | `BookEntry`、`BookFigure`、`BooksScreen`、`BookTerm`（写法见 `REFERENCE_BOOK.md`） |
 | 地图包注册 | `maps.csv`（1） | `map_id` | `DataRepository.default_pack_id()`、`tools/packs.py` |
 

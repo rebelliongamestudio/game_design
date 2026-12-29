@@ -452,6 +452,7 @@ func open_character_record(id: String) -> void:
 		dossier = host.new_overlay("res://scenes/panels/character_dossier.tscn")
 		host.add_child(dossier)
 		host.set_switch_rule(dossier, func(_s: GameShell.State) -> void: dossier.hide())
+	InterfaceSounds.play(dossier, "person")
 	dossier.show_character(id)
 	host.raise_overlays()
 

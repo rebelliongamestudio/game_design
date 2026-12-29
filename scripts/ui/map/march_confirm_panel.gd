@@ -58,6 +58,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	InterfaceSounds.watch(self)
 	_proto.visible = false
 	_reg_proto.visible = false
 	_regiments.visible = false

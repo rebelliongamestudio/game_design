@@ -37,7 +37,7 @@ The core architectural bet is unchanged: **the deterministic kernel decides ever
 
 - **Player:** strategy players who enjoy CK3-style character drama and King of Dragon Pass-style advisory councils, comfortable reading; solo dev playtest circle first.
 - **Platform:** desktop (macOS/Windows/Linux) via **Godot 4.x**, Steam-native path later.
-- **Session shape:** single-player campaign, save anytime. A tick is a **month of 30 days** (12 ticks a year, `Calendar.DAYS_PER_TICK`). Time runs **day by day** on the top bar's clock (`||` pause, `>` play, `2x`, `4x`); there is **no End Turn** — play is the only switch, the thirtieth day's end is the tick, an event of the main story opens by itself and holds the clock, and an ambient one waits with the councillor who brings it while the clock runs on. The prologue runs at most 36 months, or 40 where the war with the Duke is still being fought (`docs/design/PROLOGUE_ACTS.md` §2).
+- **Session shape:** single-player campaign, save anytime. A tick is a **month of 30 days** (12 ticks a year, `Calendar.DAYS_PER_TICK`). Time runs **day by day** on the top bar's clock (`||` pause, `>` play, `2x`, `4x`); there is **no End Turn** — play is the only switch, the thirtieth day's end is the tick, an event of the main story opens by itself and holds the clock, and an ambient one waits with the councillor who brings it while the clock runs on. The prologue runs at most 36 months, or 41 where there is a war with the Duke (`docs/design/PROLOGUE_ACTS.md` §2).
 
 ## 4. Core loop
 
@@ -75,8 +75,8 @@ Build strictly in this order; each step is independently playtestable.
 
 **Status:** each step's own status below names the code or the issue it rests on; where the two disagree, the code is right and the line is to be mended. In short:
 
-- **Built**: Steps 2, 3 and 5, the houses' money and men (HE-1 to HE-3), the random events, and the beats of all three acts (Step 9) with the revolt and the deposition (Step 7).
-- **Built, with a piece missing**: Steps 1 and 4 (what an empty seat other than the Chancellor's costs, and who can be asked to it), Step 6 (the cards' pictures), Step 8 (of the king's sieges what the map shows; the aftermath that names what was prepared).
+- **Built**: Steps 1 to 5, the houses' money and men (HE-1 to HE-3), the random events, and the beats of all three acts (Step 9) with the revolt and the deposition (Step 7).
+- **Built, with a piece missing**: Step 6 (the cards' pictures), Step 8 (of the king's sieges what the map shows).
 - **The largest part still open**: Step 10. The pictures of Acts II and III, of the random events and of the cards are not painted.
 
 The prologue can be played from the coronation to its close, or to the loss of the crown.
@@ -87,8 +87,6 @@ The prologue can be played from the coronation to its close, or to the loss of t
 |---|---|---|
 | How often a king wins the revolt's war | FS-3 | #1232 |
 | Ladders, the mine and the breach of a besieged town on the map | Step 8 | #1336 |
-| The aftermath of the invasion names what was prepared | RD-2 | #1765 |
-| The story read through as reigns play it | Step 9 | #1763 |
 | The pictures of Acts II and III, the revolt's among them | AR-2 | #1639 |
 | The pictures of the random events | AR-2 | #1768 |
 | The pictures of the four cards | AR-3, CH-4 | #1767 |
@@ -107,13 +105,13 @@ Designed beside these requirements, and not counted below: supply in wagon train
 |---|---|---:|---:|---|
 | Base loop, council core, ambient events | BG, Steps 1–2, EV | 12 | 95% | Handlers and tests in place; of CS-1.5's phases Guided and Assisted, which is all the prologue has. |
 | Council politics | Steps 3–5, HE | 13 | 90% | The houses' purses, service, loans and gifts; debates with their scene; rivals, friends and blood feuds; the Duke's party and four that form by themselves, with the king's orders against them; arrest and exile |
-| Chapter story | Steps 6, 7, 9 | 22 | 90% | The beats of all three acts, the faction's six stages, the arcs' outcomes, the CHRONICLE and the close (C0-40). Missing: the read-through (#1763) |
-| Military | Step 8 | 20 | 90% | The invasion, the revolt's war, field battles with orders, tactics, envoys and the king's rite, sieges by both sides, garrisons and raids. The king takes towns by order from the screens (`tools/balance/siege_trial.gd`). Missing: #1336's map, #1765 |
+| Chapter story | Steps 6, 7, 9 | 22 | 90% | The beats of all three acts, the faction's six stages, the arcs' outcomes, the CHRONICLE and the close (C0-40), read through as reigns play it |
+| Military | Step 8 | 20 | 90% | The invasion, the revolt's war, field battles with orders, tactics, envoys and the king's rite, sieges by both sides, garrisons and raids. The king takes towns by order from the screens (`tools/balance/siege_trial.gd`). Missing: #1336's map |
 | Intelligence and LEDGER | L0, M1–M6 | 8 | 95% | Reports, belief, spies, missives; supply, workshop, governors, audit, industry and trade all execute, and the Spymaster can be set on one person (`COUNCIL_SYSTEM.md`, "The Spymaster's inquiry") |
 | 3D map look | AR-4, look route | 8 | 90% | The map, its towns with their castles, weather, day and night are built. Missing: the new soldiers (#1306) |
 | Screens and HUD | Goals | 5 | 90% | Every screen exists, the siege's page, the faction's page and the CHRONICLE among them. Missing: more faces in a talk (#1598) |
 | Art integration | Step 10 | 8 | 50% | The cast but Aymer, every unit's model, the pictures of Act I and of the battle events. Missing: most of Acts II and III (#1639), the random events' (#1768), the cards' (#1767), Aymer (#1769), the opening (#1300) |
-| Balance, performance, export | §9, §11 | 4 | 60% | Whole reigns are measured (`tools/balance/kings.gd`) and most of what they found is mended, but not yet with the revolt in them (#1343). The game is exported: `export_presets.cfg` holds macOS, Windows and Linux, and CI builds and plays the pack once a day and starts the Windows game in its window (`docs/architecture/CI.md`). No person has yet played it on a Windows machine, and no fresh player at all (#1770) |
+| Balance, performance, export | §9, §11 | 4 | 60% | Whole reigns are measured (`tools/balance/kings.gd`) and most of what they found is mended; the revolt has been played to its end, and what follows from it is open (#1343). The game is exported: `export_presets.cfg` holds macOS, Windows and Linux, and CI builds and plays the pack once a day and starts the Windows game in its window (`docs/architecture/CI.md`). No person has yet played it on a Windows machine, and no fresh player at all (#1770) |
 
 **Formations.** The kernel stops at the regiment (`CLAUDE.md`, "Code architecture"): a battle's units stand in cells (`BattleCells`), and each figure's place, the shapes of the tactics and of a small force's choices included, is the 3D map's (`Map3DFormation`, `data/battle/tactics.csv`; rules in `GAME_RULES.md`, "Battles").
 
@@ -205,11 +203,11 @@ Full design in `game_story/RANDOM_EVENTS.md`.
 
 ### Step 8 — Raid defense
 
-- **RD-1** The {raider_realm}'s invasion is fought by the simulation, not resolved by a formula: enemy hosts, raids and sieges (`EnemyAi`, `RaidSystem`, `SiegeSystem`), day-resolved battles, commanders, the king in the field, camps, terms, prisoners and reports (`GAME_RULES.md`). The story reads the outcome from the state (`docs/design/PROLOGUE_ACTS.md` §4.1).
+- **RD-1** The {raider_realm}'s invasion is fought by the simulation, not resolved by a formula: enemy hosts, raids and sieges (`EnemyAi`, `RaidSystem`, `SiegeSystem`), day-resolved battles, commanders, camps, terms, prisoners and reports (`GAME_RULES.md`). The story reads the outcome from the state (`docs/design/PROLOGUE_ACTS.md` §4.1).
 - **RD-2** Readiness is what the player does on the map before the raid: recruiting (`ARMY_RECRUIT`), drill (`LEVY_RAISE`), garrisons, works, supply and laws. No order exists only to raise readiness. The outcome narration names what was prepared ("the levies raised in the winter held the ford").
 - **RD-3** Every outcome is survivable; "disaster" scars metrics and the Chronicle but never ends the campaign (the fairness rule EV-3 extended to raids).
 
-*Status: RD-1 built: `EnemyAi`, `EnemyGarrison`, `RaidSystem`, `SiegeSystem`, `BattleSystem`, tactics, envoys and the king's rite (`BattleKingsRite`). RD-2: the orders on the map are built, and C0-28 and C0-29 open the invasion and tell its aftermath from the state (`docs/design/PROLOGUE_ACTS.md` §4.1), but no text of C0-29 names what was prepared (#1765). RD-3 holds: a lost town costs the crown and never ends the campaign (`DefeatSystem`).*
+*Status: RD-1 built: `EnemyAi`, `EnemyGarrison`, `RaidSystem`, `SiegeSystem`, `BattleSystem`, tactics, envoys and the king's rite (`BattleKingsRite`). RD-2: the orders on the map are built, and C0-28 and C0-29 open the invasion and tell its aftermath from the state (`docs/design/PROLOGUE_ACTS.md` §4.1), and after it the council names what was prepared (`WarPreparation`). RD-3 holds: a lost town costs the crown and never ends the campaign (`DefeatSystem`).*
 
 *The king's own sieges are built: the order, the plan of the men, the storm, the commander's letters, the terms, the mine, the siege's page and the town's card (`SiegeOrders`, `SiegePage`, `SiegeStorm`, `SiegeTerms`, `SiegeMine`; `GAME_RULES.md`, "Sieges"). Missing are the ladders, the mine and the breach on the map (#1336). The area tasks *raid* and *destroy* are refused (`ActionSystem.UNBUILT_TASKS`); no requirement names them.*
 
@@ -219,7 +217,7 @@ Full design in `game_story/RANDOM_EVENTS.md`.
 - **EC-2** Chain events reference arc stage in their triggers (via the trigger DSL) so story beats land in order and react to how the player has treated the arc so far.
 - **EC-3** All chain prose is authored, never model-written — unchanged hard rule.
 
-*Status: built (`data/story/chapter_events.csv`, `chapter_branches.csv`, `data/council/faction_beats.csv`): Act I's 22 beats with their variants, C0-20 to C0-40, and the war's beats W-01 to W-05, among them C0-28 and C0-29. EC-2: a faction's beats come by its stage, the revolt's by how its war goes, the hungry crowd's last by how its story ended, the chapter's close when all three have, the others by the story's flags and the realm's figures. The whole is being read through as reigns play it (#1763).*
+*Status: built (`data/story/chapter_events.csv`, `chapter_branches.csv`, `data/council/faction_beats.csv`): Act I's 22 beats with their variants, C0-20 to C0-40, and the war's beats W-01 to W-05, among them C0-28 and C0-29. EC-2: a faction's beats come by its stage, the revolt's by how its war goes, the hungry crowd's last by how its story ended, the chapter's close when all three have, the others by the story's flags and the realm's figures.*
 
 ### Step 10 — Art integration pass
 

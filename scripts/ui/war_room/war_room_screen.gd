@@ -523,6 +523,7 @@ func _show_slip(lines: Array, view_px: Vector2, left := false) -> void:
 ## A piece picked (no card beside it — the hover slip has said it already): its folio opens docked in the room's
 ## upper-left, or swaps to it, and the margin slip steps right of the book.
 func _on_piece(code: String) -> void:
+	InterfaceSounds.play(self, "unit")
 	(%HoverSlip as WarHoverSlip).hide_slip()
 	_folio.open_for(code)
 	_make_way()

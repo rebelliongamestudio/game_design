@@ -14,6 +14,8 @@ const EVENT_PICTURES := "res://assets/2D/events/illustrations/"
 var palette: Dictionary[String, String] = {}
 ## data/screens/ui/music_cues.csv, in its order, each with its pieces (music_pieces.csv): the score.
 var music_cues: Array[MusicCue] = []
+## data/screens/ui/interface_sounds.csv: kind -> what is heard when the player touches it.
+var interface_sounds: Dictionary[String, InterfaceSound] = {}
 ## data/screens/ui/chart_palette.csv: key -> "#rrggbb" for the dashboard's charts
 ## (cat_1.. in fixed order, sequential, track); validated CVD-safe.
 var chart_palette: Dictionary[String, String] = {}
@@ -117,6 +119,9 @@ func __read() -> bool:
 			for cue: MusicCue in music_cues:
 				if cue.code == line.text("cue"):
 					cue.pieces.append(MusicPiece.of(line))) \
+		and __lines("interface_sounds", func(line: CsvLine) -> void:
+			var one := InterfaceSound.of(line)
+			interface_sounds[one.kind] = one) \
 		and __lines("talk_poses", func(line: CsvLine) -> void:
 			var one := PoseRule.of(line)
 			talk_poses[one.pose] = one) \

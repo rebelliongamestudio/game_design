@@ -110,6 +110,7 @@ func _enter_tree() -> void:
 ## paper column's paper_theme.tres in the paper's — so the same card reads
 ## on leather and on paper with no colour set in code.
 func _ready() -> void:
+	InterfaceSounds.watch(self, "card")
 	card_painting = CardPainting.new(self, $Col/Painting, $Col/Painting/PaintingImage)
 	var fade: Control = $Col/Painting/PaintingFade
 	# Its paper edges fade into the card (a cream rectangle on dark
@@ -253,6 +254,20 @@ static func __values(value: Variant) -> Variant:
 ## Follow a map: the card of whatever it selects.
 func follow(map: Map3DView) -> void:
 	map.object_selected.connect(show_target)
+	map.object_selected.connect(__sound_of)
+
+
+## What a click on the map is heard as: men, a person, or the card of a place.
+func __sound_of(target: MapTarget) -> void:
+	if target == null:
+		return
+	match target.kind:
+		MapTarget.Kind.REGIMENT, MapTarget.Kind.STACK, MapTarget.Kind.COURIER, MapTarget.Kind.BATTLE, MapTarget.Kind.CAMP:
+			InterfaceSounds.play(self, "unit")
+		MapTarget.Kind.PERSON:
+			InterfaceSounds.play(self, "person")
+		_:
+			InterfaceSounds.play(self, "card")
 
 
 ## The card of a thing on the map, or a page; null hides the panel.

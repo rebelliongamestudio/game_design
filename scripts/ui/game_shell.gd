@@ -142,6 +142,18 @@ func new_overlay(path: String, node_name := "", hidden := false) -> Node:
 ## beneath it changes (an overlay made on first use, already in the tree).
 func set_switch_rule(o: Node, rule: Callable) -> void:
 	__on_switch[o] = rule
+	var heard := __sheet_sound(o)
+	if heard != "":
+		InterfaceSounds.watch(o as CanvasItem, heard)
+
+## How an overlay sounds as it opens, "" for one that lies on a screen or comes by itself
+## too often to be heard: the bars, the ticker, the battle strip.
+func __sheet_sound(o: Node) -> String:
+	if o == _bottom_bar or o == _news_ticker or o == battles.strip:
+		return ""
+	if o is MissiveReportPopup or o is ChapterCard:
+		return "letter"
+	return "page" if o is BooksScreen else "open"
 
 ## Puts `o` in the tree with its switch rule (none: it is only raised) and
 ## settles it for the screen now showing.
@@ -610,6 +622,7 @@ func audience_with(id: String) -> void:
 	if tools.room_must_ask():
 		tools.leave_war_room(audience_with.bind(id))
 		return
+	InterfaceSounds.play(self, "person")
 	var c: Character = session.kernel.state.characters[id]
 	var beats: Array[ConversationBeats.Beat] = []
 	# The event waiting on the table is the presenter's matter:
