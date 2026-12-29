@@ -81,13 +81,13 @@ func __draw_if_open() -> void:
 
 func __draw() -> void:
 	__ran = session.clock.speed > 0
-	var card := __order.terms()
+	var card := __order.terms(session)
 	%Name.text = __words(card.title)
 	%Sub.text = __words(card.subtitle)
 	__draw_choices()
 	__draw_facts(card)
-	var why := __refused if not Msg.is_ok(__refused) else __order.refusal()
-	var gold := __order.gold()
+	var why := __refused if not Msg.is_ok(__refused) else __order.refusal(session)
+	var gold := __order.gold(session)
 	%Why.text = __words(why)
 	%Why.visible = %Why.text != ""
 	%Give.text = __words(__order.label() if gold == 0 else Msg.make("order.foe.with_cost", {"order": __order.label(), "gold": gold}))
@@ -98,7 +98,7 @@ func __draw() -> void:
 
 
 func __draw_choices() -> void:
-	var rows := __order.choices()
+	var rows := __order.choices(session)
 	%Choice.visible = not rows.is_empty()
 	%ChoiceHead.text = __words(__order.who())
 	__clear(%Choices, %ChoiceProto)
@@ -173,7 +173,7 @@ func __give() -> void:
 		return
 	if __order == order:
 		close()
-	for line in order.news(sent, outcome):
+	for line in order.news(session, sent, outcome):
 		session.publish_news(line)
 
 
