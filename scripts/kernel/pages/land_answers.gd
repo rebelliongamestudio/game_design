@@ -241,6 +241,16 @@ func manors(whole_map := false, house := "") -> ManorList:
 	return out
 
 
+## The change key of what letters say in `manors`: a row the king does not know in full tells its people and
+## its tax by the newest letter about them, and by none once that letter is gone.
+func manors_told_key() -> Array[int]:
+	var out: Array[int] = []
+	for letter in _state().missives:
+		if letter.fact("people") != null or letter.fact("tax") != null:
+			out.append(letter.id)
+	return out
+
+
 func __manor_row(state: GameState, cell: int, holder: String, line: Dictionary) -> ManorRow:
 	var row := ManorRow.new()
 	row.cell = cell
