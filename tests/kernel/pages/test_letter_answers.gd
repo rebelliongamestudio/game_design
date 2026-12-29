@@ -100,6 +100,6 @@ func test_the_headlines_of_a_day() -> void:
 	day.finished = [{"building": "granary", "cell": repo.manors.keys()[0]}]
 	var said := letters.headlines_of(day)
 	assert_eq(said, DayNews.lines(repo, state, day))
-	assert_eq(said[0]["key"], "ui.news.built")
+	assert_eq(said[0]["key"], "news.manor.built")
 	assert_eq(said[1], ArmyMarch.arrival_headline(repo, state, code))
 	assert_eq(said.size(), 3, "and the spy who leaves")

@@ -2317,6 +2317,9 @@ msgstr "Burn its stores and fields, so that the enemy finds nothing to eat. See 
 msgid "card.order.whispers"
 msgstr "SEND OUT THE WHISPERERS"
 
+msgid "card.order.whispers_hint"
+msgstr "It costs {gold} gold. The crown's legitimacy rises by {legitimacy}, and the Spymaster's people listen for what is said against you."
+
 msgid "card.order.work"
 msgstr "WORK {focus_upper} — {gold}g"
 
@@ -24313,6 +24316,12 @@ msgstr "An older decree on {law_label} reached {place} after a newer one and was
 msgid "news.decree.unit_gone"
 msgstr "The decree on {law_label} for {place} undelivered: the unit is gone."
 
+msgid "news.manor.built"
+msgstr "The {building} at {manor} is complete."
+
+msgid "news.manor.stands_idle"
+msgstr "The {building} at {manor} stands {how}."
+
 #. a line of the news bar (RaidSystem.headlines, ArmySystem.arrival_headline; I18N step 21c2)
 msgid "news.raid.begin"
 msgstr "{raider_realm}'s raiders are stripping {place}."
@@ -27389,9 +27398,6 @@ msgstr "TIES"
 msgid "ui.dossier.title"
 msgstr "Character record — {name}"
 
-msgid "ui.dossier.whispers"
-msgstr "It costs {gold} gold. The crown's legitimacy rises by {legitimacy}, and the Spymaster's people listen for what is said against you."
-
 msgid "ui.fps.cost"
 msgstr "{frame} ms, scripts {scripts} ms\n{calls} draws, {thousands}k prims"
 
@@ -28065,12 +28071,6 @@ msgstr "Show on map"
 
 msgid "ui.news.build_milestone"
 msgstr "The {building} at {manor} is {pct}% done."
-
-msgid "ui.news.built"
-msgstr "The {building} at {manor} is complete."
-
-msgid "ui.news.stands_idle"
-msgstr "The {building} at {manor} stands {how}."
 
 msgid "ui.own_gold.go"
 msgstr "Give your own gold"
