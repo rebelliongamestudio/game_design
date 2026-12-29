@@ -214,6 +214,12 @@ func day_walk_of(code: String) -> MarchWalk:
 func is_quartered(code: String) -> bool:
 	return CampSystem.is_quartered(_repo, _state(), code)
 
+## Its camp in the field, a copy; null for one that has none, or that the crown does not see.
+func camp_of(code: String) -> Regiment.Camp:
+	var state := _state()
+	var held := Regiment.of(state, code) if state != null and __is_shown(state, code) else null
+	return held.camp_state.clone() as Regiment.Camp if held != null and held.camp_state != null else null
+
 
 # --- A march to be ordered ---------------------------------------------------------
 

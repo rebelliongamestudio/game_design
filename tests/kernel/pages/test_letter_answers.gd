@@ -83,3 +83,23 @@ func test_without_a_reign_there_are_no_letters() -> void:
 	assert_null(none.sighting_in(repo.resolve_realm("player_realm")))
 	assert_eq(none.unseen(), 0)
 	assert_eq(_ids(none.on_board("truth")) + _ids(none.spy_reports()), [])
+
+
+## A day's lines in the order they are said: works, columns, couriers, sieges.
+func test_the_headlines_of_a_day() -> void:
+	assert_eq(letters.headlines_of(DayReply.new()).size(), 0, "a quiet day")
+	var code := ""
+	for unit: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), state):
+		if not Msg.is_blank(ArmyMarch.arrival_headline(repo, state, unit.regiment_code)):
+			code = unit.regiment_code
+			break
+	CourierSystem.dispatch_spy(repo, state, repo.burgs.values()[0].at)
+	var day := DayReply.new()
+	day.arrived = [code]
+	day.couriers = CourierSystem.setting_out(repo, state, 0)
+	day.finished = [{"building": "granary", "cell": repo.manors.keys()[0]}]
+	var said := letters.headlines_of(day)
+	assert_eq(said, DayNews.lines(repo, state, day))
+	assert_eq(said[0]["key"], "ui.news.built")
+	assert_eq(said[1], ArmyMarch.arrival_headline(repo, state, code))
+	assert_eq(said.size(), 3, "and the spy who leaves")

@@ -41,9 +41,9 @@ func make(state: GameState, units: UnitAnswers, sight: SightAnswers, battles: Ba
 		for seen in units.signs():
 			codes.append(seen.code)
 	for code in codes:
-		var held := Regiment.of(state, code)
-		if held != null and held.camp_state != null:
-			_snapshot.camps[code] = Map3DSnapshot.Camp.new(held.camp_state.clone() as Regiment.Camp, battles.battle_of(code) >= 0)
+		var camp := units.camp_of(code)
+		if camp != null:
+			_snapshot.camps[code] = Map3DSnapshot.Camp.new(camp, battles.battle_of(code) >= 0)
 	if dev:
 		_snapshot.abandoned_camps.assign(state.abandoned_camps.map(func(camp: AbandonedCamp) -> Vector2i: return camp.at()))
 	else:

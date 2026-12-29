@@ -166,3 +166,23 @@ func test_the_order_of_size_is_the_rolls() -> void:
 	sorted.sort()
 	sorted.reverse()
 	assert_eq(men, sorted)
+
+
+## A camp is the crown's to see, or a foe's in sight, and who asks holds a copy.
+func test_a_units_camp() -> void:
+	var foe := ""
+	for unit: Unit in ArmySystem.roster(k.data, k.state).values():
+		if unit.kingdom_code != k.data.resolve_realm("player_realm") and not k.sight.sees(unit.regiment_code):
+			foe = unit.regiment_code
+			break
+	assert_ne(foe, "", "a unit out of sight")
+	k.post(&"fixture", [func(state: GameState) -> void:
+		Regiment.edit_of(state, code).camp_state = Regiment.Camp.new()
+		state.foes[foe] = Regiment.new()
+		state.foes[foe].camp_state = Regiment.Camp.new()])
+	k.step()
+	assert_not_null(k.units.camp_of(code))
+	assert_ne(k.units.camp_of(code), Regiment.of(k.state, code).camp_state, "a copy")
+	assert_not_null(Regiment.of(k.state, foe).camp_state)
+	assert_null(k.units.camp_of(foe), "out of sight")
+	assert_null(k.units.camp_of("nobody"))

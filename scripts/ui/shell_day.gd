@@ -194,7 +194,7 @@ func on_day_ended(out: DayReply) -> void:
 	# The news bar: a work's progress at each milestone,
 	# then the day's own lines.
 	announce_milestones(before, works_progress())
-	for said: Dictionary in DayNews.lines(host.session.kernel.data, host.session.kernel.state, out):
+	for said: Dictionary in host.session.kernel.letters.headlines_of(out):
 		host.session.publish_news(said)
 	var map := host.reign_screen().map3d_view() if host.reign_screen() != null else null
 	if map != null:
