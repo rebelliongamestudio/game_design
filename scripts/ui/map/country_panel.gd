@@ -164,7 +164,7 @@ func _refresh_realm() -> void:
 	if not mine:
 		return
 	for key: String in _realm_values:
-		(_realm_values[key] as Label).text = str(int(RealmFigures.now(session.kernel.data, session.kernel.state, key)))
+		(_realm_values[key] as Label).text = str(int(session.kernel.realm.figure(key)))
 
 
 

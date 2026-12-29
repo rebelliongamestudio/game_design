@@ -109,7 +109,7 @@ func refresh() -> void:
 	var temper: Array[BarChart.Row] = []
 	for key in TEMPER:
 		var label := Words.icon_label(data, key, key)
-		var value := RealmFigures.now(data, state, key)
+		var value := session.kernel.realm.figure(key)
 		var color := UiPalette.ink("soft")
 		if key == "unrest" and session.kernel.court.worries(key):
 			color = UiPalette.ink("bad")

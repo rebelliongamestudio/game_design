@@ -94,12 +94,12 @@ static func language() -> String:
 
 ## Compact kernel-truth snapshot for a typed order's reply ("how is my
 ## army?" must be answered from these, not hallucinated).
-static func realm_facts(state: GameState, data: DataRepository) -> String:
+static func realm_facts(state: GameState, realm: RealmAnswers) -> String:
 	var parts: Array = []
 	for m in ["treasury", "grain", "unrest", "legitimacy", "army_quality",
 			"church_opinion", "peasant_contentment", "tax_income", "tax_rate"]:
-		if RealmFigures.has(state, m):
-			parts.append("%s %d" % [m, int(RealmFigures.now(data, state, m))])
+		if realm.has_figure(m):
+			parts.append("%s %d" % [m, int(realm.figure(m))])
 	return ", ".join(parts) + ". Season: %s, year %d." % [state.season(), state.year()]
 
 ## The single order call: the kernel-chosen speaker
@@ -152,13 +152,14 @@ Character ids for target/addressed: %s
 tone is one of respectful|neutral|curt|flattering|threatening|dismissive.%s
 promise_code in promises MUST be one of the legal action codes above.
 %s
-Current tick: %d.""" % [persona, realm_facts(state, data), catalog,
+Current tick: %d.""" % [persona, realm_facts(state, realm), catalog,
 		realm.world_fields(), ids, event_ctx, language_line(), state.tick]
 	return {"system": system, "user": player_text}
 
 ## A council debate's one call: both ministers' speeches, and nothing else. Who argues, over
 ## what and what came of it are the kernel's; the model gives them the words.
-static func debate_prompts(debate: CouncilDebate, state: GameState, data: DataRepository, people: PeopleAnswers) -> Dictionary:
+static func debate_prompts(debate: CouncilDebate, state: GameState, data: DataRepository, realm: RealmAnswers,
+		people: PeopleAnswers) -> Dictionary:
 	var system := """You write one short exchange at a medieval royal council, before the ruler. Two ministers have fallen out over a decision the ruler has already taken: "%s". What divides them is %s.
 FIRST, who approves of the decision: %s
 SECOND, who does not, and answers the first: %s
@@ -171,7 +172,7 @@ Output ONLY a JSON object, no prose outside it, shaped exactly:
 - They argue. Nobody decides anything, promises anything, or tells of anything that has happened beyond the decision and the facts above.
 Write both in %s. %s""" % [Words.text(data, state, debate.label), Words.word("ideology.quarrel", debate.axis),
 		persona_context(debate.favours, state, data, people), persona_context(debate.opposes, state, data, people),
-		realm_facts(state, data), language(), PLAIN_WORDS]
+		realm_facts(state, realm), language(), PLAIN_WORDS]
 	return {"system": system, "user": "Let them speak."}
 
 

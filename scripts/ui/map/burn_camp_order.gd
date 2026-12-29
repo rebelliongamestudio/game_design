@@ -15,7 +15,7 @@ func _init(session: Session, p_host: String) -> void:
 
 
 func terms(session: Session) -> FactCard:
-	return CampBurning.terms(session.kernel.data, session.kernel.state, chosen, host)
+	return session.kernel.units.burn_terms(chosen, host)
 
 
 func request() -> ActionRequest:
@@ -39,7 +39,7 @@ func choices(session: Session) -> Array[Dictionary]:
 	for code in __near:
 		if session.kernel.state.regiments.has(code):
 			out.append({"code": code, "named": Msg.make("words.regiment", {"regiment": code}), "force": Msg.make("order.sheet.force",
-				{"men": Msg.num(session.kernel.units.fit(code)), "km": __km_off(session, code)})})
+				{"men": Msg.num(session.kernel.units.fit(code)), "km": session.kernel.units.km_to_camp(code, host)})})
 	return out
 
 
@@ -59,7 +59,7 @@ func __nearest(session: Session, most: int) -> Array[String]:
 	var actions := session.kernel.engine.actions
 	var ranked: Array = []
 	for code: String in session.kernel.state.regiments:
-		ranked.append([__km_off(session, code), code])
+		ranked.append([session.kernel.units.km_to_camp(code, host), code])
 	ranked.sort()
 	var out: Array[String] = []
 	for row: Array in ranked:
@@ -69,8 +69,3 @@ func __nearest(session: Session, most: int) -> Array[String]:
 		if Msg.is_ok(actions.validate_place(march, session.kernel.state)):
 			out.append(row[1])
 	return out
-
-
-func __km_off(session: Session, code: String) -> int:
-	var camp := HostMind.home_m(session.kernel.data, session.kernel.state, host)
-	return roundi(sqrt(float(MapCoords.dist2(session.kernel.state.regiments[code].at(), camp))) / 1000.0)

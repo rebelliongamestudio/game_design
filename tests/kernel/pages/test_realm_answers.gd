@@ -91,3 +91,9 @@ func test_how_a_thing_stands_with_the_king() -> void:
 		s.learning.clear()
 		s.learning.append(Learning.of(things[1], today - things[1].days)))
 	assert_eq(k.learning.stand_of(things[1].code), LearningAnswers.Stand.MASTERED)
+
+
+func test_a_figure_by_its_name() -> void:
+	for metric: String in k.state.metrics.keys() + [ArmyTraining.FIGURE, "no such figure"]:
+		assert_eq([k.realm.figure(metric), k.realm.has_figure(metric)],
+			[RealmFigures.now(k.data, k.state, metric), RealmFigures.has(k.state, metric)], metric)

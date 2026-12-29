@@ -75,7 +75,7 @@ static func march_here_row(session: Session, codes: Array, at: Vector2) -> Dicti
 	var going: Array = who_goes(session, false, codes)["going"]
 	var why := Msg.ok() if not going.is_empty() else refusal(session, false, "ARMY_MARCH", String(codes[0]))
 	var town := ArmyTerrain.town_at(data, at)
-	var siege := town != "" and ArmySieges.can_besiege(data, state, data.resolve_realm("player_realm"), town)
+	var siege := town != "" and session.kernel.sieges.can_besiege(town)
 	var said := {"n": maxi(going.size(), 1)}
 	return {"label": Words.say(data, state, "ui.map.army.besiege_here" if siege else "ui.map.army.march_here", said),
 		"hint": Words.say(data, state, "ui.map.army.besiege_here_hint" if siege else "ui.map.army.march_here_hint"),
@@ -158,13 +158,10 @@ static func spy_gold(data: DataRepository) -> int:
 static func siege_row(session: Session, codes: Array, town: String, drafting: bool, carry := -1, supply := "") -> Dictionary:
 	var data := session.kernel.data
 	var state := session.kernel.state
-	var realm := data.resolve_realm("player_realm")
-	if town == "" or codes.is_empty() or not ArmySieges.can_besiege(data, state, realm, town):
+	if town == "" or codes.is_empty() or not session.kernel.sieges.can_besiege(town):
 		return {}
-	var why: Variant = ArmySieges.unknown_refusal(data, state, town)
+	var why := session.kernel.sieges.refusal(codes, town)
 	var spy := spy_row(session, town) if Msg.key_of(why) == "order.refused.task_siege_unknown" else {}
-	if Msg.is_ok(why):
-		why = ArmyTasks.preview(data, state, realm, ArmySieges.order_for(data, state, codes, town).params).error
 	var row := {"label": Words.say(data, state, "order.route.besiege.label", {"town": town}),
 		"hint": Words.say(data, state, "order.route.besiege.hint"), "why": Words.text(data, state, why), "spy": spy}
 	if not drafting and row["why"] == "":
@@ -186,7 +183,7 @@ static func siege_reqs(session: Session, codes: Array, town: String, carry: int,
 	var out: Array[ActionRequest] = []
 	for code: String in codes:
 		out.append_array(stores_reqs(session, code, carry, supply))
-	out.append(ArmySieges.order_for(session.kernel.data, session.kernel.state, codes, town))
+	out.append(session.kernel.sieges.order_for(codes, town))
 	return out
 
 
