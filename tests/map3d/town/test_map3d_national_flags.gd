@@ -6,16 +6,25 @@ func test_every_bound_realm_has_a_flag() -> void:
 	var table := load("res://assets/2D/flags/realms/national_flags.tres") as ArtTable
 	assert_not_null(table)
 	if table == null: return
-	assert_eq(table.art.size(), 7)
+	assert_eq(table.art.size(), 8)
 	for slot: String in repo.realm_bindings:
 		assert_not_null(Map3DNationalFlag.texture_for(repo, table, repo.resolve_realm(slot)), slot)
 	assert_null(Map3DNationalFlag.texture_for(repo, table, "unbound"))
 
-func test_a_realm_with_no_painted_flag_flies_plain_cloth_in_its_colour() -> void:
+func test_the_rebels_fly_a_painted_flag_of_their_own() -> void:
 	var repo := SuiteData.repo()
 	var table := load("res://assets/2D/flags/realms/national_flags.tres") as ArtTable
+	var flag := table.of("rebel_realm") as Texture2D
+	assert_not_null(flag)
+	assert_same(Map3DNationalFlag.texture_for(repo, table, repo.resolve_realm("rebel_realm")), flag)
+
+func test_a_realm_with_no_painted_flag_flies_plain_cloth_in_its_colour() -> void:
+	var repo := SuiteData.repo()
+	var painted := load("res://assets/2D/flags/realms/national_flags.tres") as ArtTable
+	var table := ArtTable.new()
+	table.art = painted.art.duplicate()
+	table.art.erase("rebel_realm")
 	var rebels := repo.resolve_realm("rebel_realm")
-	assert_null(table.of("rebel_realm"), "no flag is painted for them")
 	var cloth := Map3DNationalFlag.texture_for(repo, table, rebels)
 	assert_not_null(cloth)
 	if cloth == null: return
