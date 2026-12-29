@@ -133,6 +133,7 @@ func __battle(mix: String, crown: String, seed_value: int) -> Dictionary:
 			Battle.edit_of(state, main).side(leaver).order = Battle.Order.new("retreat", Msg.make("battle.reason.host_draws_off"))
 		if "--charge" in __args and main >= 0 and Battle.by_id(state, main) != null:
 			__order_charge(state, Battle.edit_of(state, main))
+		var today := state.absolute_day()
 		var day := __day(engine, state)
 		if day.status != "complete":
 			push_error("even_sweep: the day waits: %s" % day.error)
@@ -145,7 +146,7 @@ func __battle(mix: String, crown: String, seed_value: int) -> Dictionary:
 			if event["kind"] == BattleKingsRite.STEP:
 				out["rite"] = true
 			if event["kind"] == "round" and "--charge" in __args:
-				__count_charges(state, event, out)
+				__count_charges(state, event, out, today)
 			if event["kind"] == "round":
 				(out["falls"] as Array).append((event["pairs"] as Array).map(func(p: Dictionary) -> Array:
 					return [p["kind"], p["tier"], p["att_power"], p["def_power"]]))
@@ -168,21 +169,24 @@ func __battle(mix: String, crown: String, seed_value: int) -> Dictionary:
 	return out
 
 
+## Once the units have their tactics, those of the horse become the charge.
 func __order_charge(state: GameState, battle: Battle) -> void:
+	if battle.conduct.tactics == null:
+		return
 	for side: String in Battle.SIDES:
 		for code: String in battle.side(side).units:
 			if BattleTacticUse.arm_of(__repo, state, code) == BattleTactics.HORSE:
 				battle.conduct.tactics[code] = "charge"
 
 
-## Adds to `out` what the horse that charged in the round `event` lost in it, and those they struck.
-func __count_charges(state: GameState, event: Dictionary, out: Dictionary) -> void:
+## Adds to `out` what the horse that charged in the round `event`, fought `today`, lost in it, and those they struck.
+func __count_charges(state: GameState, event: Dictionary, out: Dictionary, today: int) -> void:
 	for pair: Dictionary in event["pairs"]:
 		for side: String in Battle.SIDES:
 			var code := String(pair[side])
 			var foe := String(pair["def" if side == "att" else "att"])
 			var r := Units.record(state, code)
-			if r == null or r.tie.charge == null or r.tie.charge.ready_day != BattleTactics.ready_after(__repo, "charge", state.absolute_day()):
+			if r == null or r.tie.charge == null or r.tie.charge.ready_day != BattleTactics.ready_after(__repo, "charge", today):
 				continue
 			for row: Array in [["riders", code], ["struck", foe]]:
 				var lost: Dictionary = event["results"].get(row[1], {})
