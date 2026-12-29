@@ -45,7 +45,7 @@ class __Survey extends FrameLabour:
 	var __meta: Dictionary
 	var __houses: Dictionary
 	var __streets: Dictionary[String, Array]
-	var __sea: Callable  ## holds the sea's picture and the world's measures (Map3DLayerRoads.sea_test)
+	var __sea: Map3DLayerRoads.Sea
 	var __road_step: float
 
 	func _init(ctx: Map3DContext, road_step: float) -> void:
@@ -53,8 +53,9 @@ class __Survey extends FrameLabour:
 		__meta = ctx.meta
 		__houses = ctx.houses().merged(ctx.farms())  # parsed here: the context keeps them
 		__streets = ctx.streets()
-		__sea = Map3DLayerRoads.sea_test(ctx)
+		__sea = Map3DLayerRoads.sea_of(ctx)
 		__road_step = road_step
+		Map3DTables.all()   # read here: `work` asks for them on the thread, and the first to ask writes them
 
 	func work() -> Map3DCampGround:
 		return Map3DCampGround.of(__repo, __meta, __houses, __sea, __road_step, __streets)
@@ -62,7 +63,7 @@ class __Survey extends FrameLabour:
 
 const CELL_M := 64.0  ## the grid's cell, world metres
 
-var at_sea := func(_p: Vector2) -> bool: return false  ## whether a world XZ lies out at sea (Map3DLayerRoads.sea_test)
+var sea := Map3DLayerRoads.Sea.new()
 var _boxes: Array[Rect2] = []
 var _polygons: Array[PackedVector2Array] = []
 var _cells: Dictionary = {}  ## Vector2i -> Array of the obstacles that reach into it, by index
@@ -70,10 +71,10 @@ var _cells: Dictionary = {}  ## Vector2i -> Array of the obstacles that reach in
 
 ## The ground of `repo`'s built world (`meta`), its `houses` (Map3DContext.houses and farms) and its routes
 ## sampled every `road_step` metres, and its settlements' `streets` (Map3DContext.streets).
-static func of(repo: DataRepository, meta: Dictionary, houses: Dictionary, sea: Callable, road_step: float,
+static func of(repo: DataRepository, meta: Dictionary, houses: Dictionary, sea: Map3DLayerRoads.Sea, road_step: float,
 		streets: Dictionary[String, Array] = {}) -> Map3DCampGround:
 	var out := Map3DCampGround.new()
-	out.at_sea = sea
+	out.sea = sea
 	for list: Array in houses.values():
 		for h: Map3DHouse in list:
 			var kind := Map3DTables.all().house_kind(h.type)

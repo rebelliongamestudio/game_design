@@ -133,7 +133,7 @@ func test_the_great_fire_burns_on_the_market_where_there_is_one() -> void:
 
 
 func test_nothing_grows_and_nobody_camps_on_a_street() -> void:
-	var ground := Map3DCampGround.of(SuiteData.repo(), WORLD, {}, func(_p: Vector2) -> bool: return false, 200.0, __loaded(__at_hundred))
+	var ground := Map3DCampGround.of(SuiteData.repo(), WORLD, {}, Map3DLayerRoads.Sea.new(), 200.0, __loaded(__at_hundred))
 	var square := func(p: Vector2) -> PackedVector2Array: return PackedVector2Array([p, p + Vector2(2, 0), p + Vector2(2, 2), p + Vector2(0, 2)])
 	assert_false(ground.clear(square.call(Vector2(115, 200))), "a street")
 	assert_false(ground.clear(square.call(Vector2(85, 185))), "the market")
