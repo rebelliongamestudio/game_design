@@ -475,6 +475,24 @@ func test_the_sheet_says_what_the_value_would_bring() -> void:
 	assert_string_contains(screen.sheet().once_text(), "Contentment  −4")
 
 
+## A house turns against the crown within the month: the tax law's sheet, opened again, reckons with the dues it holds
+## back now.
+func test_the_sheet_follows_a_house_that_turned_from_the_crown() -> void:
+	var r: GameRoot = await _court()
+	var screen := await _open(r)
+	await _choose(r, screen.row("tax_rate"), "7")
+	var before := screen.sheet().month_text()
+	session.fixture(func(st: GameState) -> void:
+		for family: String in HouseContract.houses(session.kernel.data, st):
+			HouseContract.remember(session.kernel.data, st, family, -100, Msg.make("test")))
+	await wait_process_frames(2)
+	var said := LawAhead.of(session.kernel.data, session.kernel.state, "tax_rate", "7")
+	assert_ne(screen.sheet().month_text(), before, "they hold their dues back")
+	for figure in said.monthly:
+		assert_string_contains(screen.sheet().month_text(), "%s %s %s" % [LawWords.named(figure.what),
+			LawWords.amount(figure.what, figure.now), LawWords.amount(figure.what, figure.then)])
+
+
 ## The councillor whom the decree cost most speaks once it is given, and no more once the king turns to another matter.
 func test_the_councillor_who_minds_most_speaks_once() -> void:
 	var r: GameRoot = await _court()
