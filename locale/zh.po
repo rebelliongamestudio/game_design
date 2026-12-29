@@ -2270,7 +2270,7 @@ msgid "card.taken.term_theirs_besieged"
 msgstr "您围城期间不计日子；还差 {days_as_days}"
 
 msgid "card.taken.term_theirs_inland"
-msgstr "他们的国土还没有与它周围的乡野接壤，暂时夺不走"
+msgstr "他们的国土还没有与它周围的乡野接壤，暂时还不能永久归他们"
 
 msgid "card.taken.walls.citadel"
 msgstr "堡垒，由我军把守"
@@ -21318,10 +21318,10 @@ msgid "letter.held.ours"
 msgstr "随{town}一起到手的土地，每月出产 {tax} 金、{strategic} 战略物资、{civil} 民用物资。眼下归您 {share}%，{months} 个月后为 {last}%，都进您自己的钱袋和库房。"
 
 msgid "letter.held.term_ours"
-msgstr "守住{town}满 {days_as_days}，它就连同周围的乡野永久归您。被围的日子不算。"
+msgstr "守住{town}满 {days_as_days}，它就连同周围的乡野永久归您。被围的那些天不算在内。"
 
 msgid "letter.held.term_theirs"
-msgstr "他们若占住{town}满 {days_as_days}，它就连同周围的乡野永久归他们。您围城的日子不算。"
+msgstr "他们若占住{town}满 {days_as_days}，它就连同周围的乡野永久归他们。您围城的那些天不算在内。"
 
 msgid "letter.held.theirs"
 msgstr "那里的土地每月出产 {tax} 金、{strategic} 战略物资、{civil} 民用物资，如今一分也到不了王国手里。占领者眼下拿走 {share}%，{months} 个月后为 {last}%。"
