@@ -111,4 +111,4 @@ More: [Art direction](docs/design/ART_DIRECTION.md), [art team kit](docs/art_tea
 
 ## Copyright
 
-Copyright © 2026 Samuel Zhang. All rights reserved. This repository is public to read, but it is **not open source**: nobody may copy, reuse or redistribute its code, story, art or data without written permission, and commercial use is reserved to Samuel Zhang alone. Third-party parts keep their own licences. The full notice is in [LICENSE](LICENSE).
+Copyright © 2026 Yumeng Zhang. All rights reserved. This repository is public to read, but it is **not open source**: nobody may copy, reuse or redistribute its code, story, art or data without written permission, and commercial use is reserved to Yumeng Zhang alone. Third-party parts keep their own licences. The full notice is in [LICENSE](LICENSE).
