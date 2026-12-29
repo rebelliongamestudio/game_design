@@ -256,9 +256,14 @@ func _fill_tree() -> void:
 		item.set_metadata(0, int(r["cell"]))
 		var focus := String(r["focus"])
 		var works := Words.say(session.kernel.data, session.kernel.state, "ui.manors.works", {"work": focus.to_lower()}) if focus != "" else Words.say(session.kernel.data, session.kernel.state, "ui.manors.subsistence")
-		var tip := Words.say(session.kernel.data, session.kernel.state, "ui.manors.tip", {"name": String(r["label"]), "province_name": String(r["province"]),
-			"people": String(r["people_text"]), "tax": _shown(r["rent"]), "value": _shown(r["value"]),
-			"n": int(r["buildings"]), "works": works})
+		# a manor not known in full has a wording without its buildings and its work, as its card has none
+		var params := {"name": String(r["label"]), "province_name": String(r["province"]),
+			"people": String(r["people_text"]), "tax": _shown(r["rent"]), "value": _shown(r["value"])}
+		var key := "ui.manors.tip_unseen"
+		if r["full"]:
+			key = "ui.manors.tip"
+			params.merge({"n": int(r["buildings"]), "works": works})   # `n` asks for a plural message
+		var tip := Words.say(session.kernel.data, session.kernel.state, key, params)
 		for i in COLUMNS.size():
 			item.set_tooltip_text(i, tip)
 

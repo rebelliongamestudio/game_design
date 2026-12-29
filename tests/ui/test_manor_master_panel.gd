@@ -123,6 +123,27 @@ func test_scope_and_house_narrow_or_widen_the_table() -> void:
 	panel.set_house("")
 	assert_eq(panel.rows().size(), realm_rows)
 
+func test_a_manor_he_has_no_books_of_tells_no_buildings_or_work() -> void:
+	var r: GameRoot = await _court()
+	var screen: CourtScreen = r.current_screen
+	var panel: ManorMasterPanel = screen.manor_master()
+	r.bottom_bar().button("MANORS").pressed.emit()
+	await wait_process_frames(1)
+	panel.scope_button().pressed.emit()
+	await wait_process_frames(1)
+	var rows := panel.rows()
+	var item := panel.table().get_root().get_first_child()
+	var seen := {true: 0, false: 0}
+	for row: Dictionary in rows:
+		var full := bool(row["full"])
+		seen[full] += 1
+		var tip := item.get_tooltip_text(0)
+		assert_eq(tip.split("\n").size(), 3 if full else 2, tip)
+		item = item.get_next()
+	assert_gt(seen[true], 0)
+	assert_gt(seen[false], 0)
+
+
 func test_activating_a_row_opens_its_card() -> void:
 	var r: GameRoot = await _court()
 	var screen: CourtScreen = r.current_screen

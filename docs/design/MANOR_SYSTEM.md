@@ -113,7 +113,7 @@ The MANORS button colours the map by holding house, and a click on land then pic
 
 - The crown's manors wear the realm's colour, deepened. Every other house has a colour drawn from its name, so it is always the same one. Land outside the realm is pale, and neighbouring provinces differ in shade. The values are the `map_manor_*` rows of `data/screens/map3d/balance.csv`.
 - A manor without a town shows an estate, by its chief good and the number of its people (`data/economy/manor_estates.csv`).
-- **The Manor Master**, in the left column while the view is on, lists the manors: name, house and value, in any of these orders, for the realm or the whole map, for one house or all. A click on a row shows the manor on the map; a double click opens its card.
+- **The Manor Master**, in the left column while the view is on, lists the manors: name, house and value, in any of these orders, for the realm or the whole map, for one house or all. A click on a row shows the manor on the map; a double click opens its card. Of a manor whose books the king does not see, the list, like its card, tells neither its buildings nor what it works at.
 
 ## 7. Buildings
 

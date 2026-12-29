@@ -26817,6 +26817,9 @@ msgid "ui.manors.tip"
 msgid_plural "ui.manors.tip"
 msgstr[0] "{name} — {province_name}\n人口 {people} · 每月税收 {tax} 金 · 价值 {value} 金\n{n} 座建筑 · {works}"
 
+msgid "ui.manors.tip_unseen"
+msgstr "{name} — {province_name}\n人口 {people} · 每月税收 {tax} 金 · 价值 {value} 金"
+
 msgid "ui.manors.works"
 msgstr "经营{work}"
 
