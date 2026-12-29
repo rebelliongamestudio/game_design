@@ -189,8 +189,7 @@ func __people() -> void:
 	var scene := Map3DAssetCache.scene(GameArt.path(GameArt.ARMY_MODELS, FIGURE))
 	if scene == null:
 		return
-	var dressed := Map3DPiece.new()
-	dressed.build.model = FIGURE
+	var figures: Array[Node3D] = []
 	for man in __men:
 		var figure := scene.instantiate() as Node3D
 		man.spot.add_child(figure)
@@ -199,8 +198,8 @@ func __people() -> void:
 		man.player = Map3DUnits.find_anim(figure)
 		anims.append(man.player)
 		__begin(man, anims.size())
-		dressed.build.figs.append(figure)
-	Map3DUnitDress.paint(dressed, __cloth, GameArt.table(GameArt.UNIT_REALM_TINT))
+		figures.append(figure)
+	Map3DUnitDress.paint(Map3DFormation.placed(FIGURE, figures), __cloth, GameArt.table(GameArt.UNIT_REALM_TINT))
 	__beat = -1
 
 

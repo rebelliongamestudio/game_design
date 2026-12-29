@@ -154,6 +154,14 @@ static func piece(repo: DataRepository, scene: PackedScene, art: FigureArt, code
 	return Map3DPiece.new(b)
 
 
+## A piece of `figures` of `model` that stand where something else put them (a camp's men), to be dressed as one.
+static func placed(model: String, figures: Array[Node3D]) -> Map3DPiece:
+	var out := Map3DPiece.new()
+	out.build.model = model
+	out.build.figs.append_array(figures)
+	return out
+
+
 ## The figure a regiment is drawn with, an army_models.tres / army_art.csv key:
 ## its roster row's `figure` when the art has that row (a town militia's,
 ## TownMilitia.FIGURE), else its piece (Units.piece_of).
