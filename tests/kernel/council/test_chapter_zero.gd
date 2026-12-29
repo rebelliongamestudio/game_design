@@ -427,8 +427,7 @@ func test_hush_money_cannot_buy_the_bond() -> void:
 ## Beats whose illustration is planned (event_art.csv, prompts.csv) but not yet
 ## rendered and installed: a local session renders them (ComfyUI) and installs
 ## them with install_map_art.py events, then takes them off this list.
-const PENDING_INSTALL: Array[String] = ["c0_21", "c0_21s", "c0_22",
-	"c0_26", "c0_26h", "c0_30",
+const PENDING_INSTALL: Array[String] = ["c0_30",
 	"c0_31f", "c0_31g", "c0_31c", "c0_39", "c0_39c", "c0_39s",
 	"c0_23", "c0_23c", "c0_23p", "c0_24", "c0_24w", "c0_27", "c0_27w", "c0_27k", "c0_32", "c0_32c", "c0_32q",
 	"c0_32g", "c0_32cg", "c0_32s", "c0_37g", "c0_37se", "c0_37sc",

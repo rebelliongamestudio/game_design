@@ -25,6 +25,7 @@ func run() -> void:
 	GameShell.stepwise_overlays = false
 	GameSettings.path = RunDir.dir("suite").path_join("test_settings.cfg")
 	gut.end_script.connect(free_finished)
+	gut.end_script.connect(check_shared_rows)
 	gut.get_tree().node_added.connect(hold_scene)
 
 
@@ -48,3 +49,10 @@ func hold_scene(node: Node) -> void:
 	var path := node.scene_file_path
 	if not path.is_empty() and not _scenes.has(path):
 		_scenes[path] = load(path)
+
+
+## A test that wrote a row all tests share would change what the tests after it read.
+func check_shared_rows() -> void:
+	var written := preload("res://tests/suite_data.gd").shared_rows_written()
+	if not written.is_empty():
+		gut.logger.error("rows of %s were written: SuiteData.own(table, key) first" % ", ".join(written))

@@ -152,9 +152,7 @@ func _menu_btn(r: GameRoot, node_name: String) -> Button:
 
 ## A spy report open (and a second waiting) when the player
 ## restarts from the pause menu must not crash, and must leave nothing
-## behind to reopen or misfire once session.kernel.state is gone. The
-## restart hotkey (R) routes
-## through restart_reign() like the pause menu's own button.
+## behind to reopen or misfire once session.kernel.state is gone.
 func test_a_restart_mid_report_clears_the_queue_without_crashing() -> void:
 	var r: GameRoot = await _root()
 	var a := _spy_letter()
@@ -163,6 +161,7 @@ func test_a_restart_mid_report_clears_the_queue_without_crashing() -> void:
 	assert_true(r.report_popup().visible)
 	assert_eq(r.reports.pending, [b])
 	session.menu_requested.emit()
+	_menu_btn(r, "Restart").pressed.emit()   # an unsaved reign: asked first
 	_menu_btn(r, "Restart").pressed.emit()
 	await wait_process_frames(2)
 	assert_null(session.kernel.state, "the realm is gone")
@@ -172,21 +171,6 @@ func test_a_restart_mid_report_clears_the_queue_without_crashing() -> void:
 	r.report_popup().seal_button().pressed.emit()
 	await wait_until(func() -> bool: return _flown(r), 2.0)
 	assert_false(r.report_popup().visible)
-	assert_eq(r.reports.pending, [])
-	# The hotkey, on a fresh reign.
-	session.run(&"start_campaign", [42])
-	r._switch_to(GameShell.State.COURT)
-	r.current_screen.enter_court(null)
-	r.reports.on_new_missives([_spy_letter(), _spy_letter()])
-	assert_true(r.report_popup().visible)
-	assert_eq(r.reports.pending.size(), 1)
-	var key := InputEventKey.new()
-	key.keycode = KEY_R
-	key.pressed = true
-	r._unhandled_input(key)
-	await wait_process_frames(2)
-	assert_null(session.kernel.state, "the restart hotkey still restarts")
-	assert_false(r.report_popup().visible, "and clears the report dialog too")
 	assert_eq(r.reports.pending, [])
 
 

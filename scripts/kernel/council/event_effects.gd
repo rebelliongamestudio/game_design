@@ -77,7 +77,7 @@ class Ordered:
 ## (WordedRow.line_of), so an op's reason is the message `<line>.<n>`, n the
 ## op's place in `ops`; "" for ops no table mirrors, whose reasons are handed as written.
 static func apply(ops: String, state: GameState, data: DataRepository,
-		reason_label: Variant = "", line: String = "") -> Array[Effect]:
+		reason_label: Variant = "", line: String = "", adviser := "") -> Array[Effect]:
 	var results: Array[Effect] = []
 	var n := -1
 	for raw in ops.split(";", false):
@@ -155,7 +155,7 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 					results.append(Change.OfAttribute.new(who, p[2], int(p[3]), why))
 			"opinion":
 				var id := _resolve(p[1], state)
-				if id != "":
+				if id != "" and not (id == adviser and int(p[2]) < 0):
 					state.characters[id].change_opinion(int(p[2]), why, state.tick)
 					var opinion := Change.OfOpinion.new(id, int(p[2]), why)
 					opinion.kind = "opinion"
@@ -509,7 +509,7 @@ static func _resolve(key: String, state: GameState) -> String:
 ## neither its gold nor its cost ops are paid. The ledger lines go to `effects`; returns the law
 ## as it was set, and who rides with it.
 static func send_decree(repo: DataRepository, state: GameState, effects: Array[Effect], law: String,
-		value: String) -> LawSet:
+		value: String, adviser := "") -> LawSet:
 	var d := LawSystem.def(repo, law)
 	var was := LawSystem.decreed(repo, state, law)
 	var again := LawDecrees.is_resend(repo, state, law, value)
@@ -517,7 +517,7 @@ static func send_decree(repo: DataRepository, state: GameState, effects: Array[E
 		__pay(state, effects, -float(d.gold_cost), Msg.make("outcome.decree.cost", {"law": law}))
 	if d.cost_ops != "" and was != value:
 		effects.append_array(apply(d.cost_ops, state, repo,
-			Msg.make("outcome.decree.cost", {"law": law}), d.line_of("cost_ops")))
+			Msg.make("outcome.decree.cost", {"law": law}), d.line_of("cost_ops"), adviser))
 	var sent := LawDecrees.decree(repo, state, law, value)
 	var n := sent.size()
 	__pay(state, effects, -float(n * CourierSystem.fee_gold(repo, CourierKind.ORDINARY)),

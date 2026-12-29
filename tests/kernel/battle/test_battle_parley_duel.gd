@@ -150,6 +150,7 @@ func test_story_cast_only_wounded() -> void:
 	var f := _battle()
 	_odds(f, 0)
 	f.repo.duel_fates = [SuiteData.filled(DuelFate.new(), {"fate": "killed", "weight": 1})] as Array[DuelFate]
+	SuiteData.own(f.repo.commissions, f.crown[0])
 	f.repo.commissions[f.crown[0]].story_cast = true
 	(f.state.characters[f.foe] as Character).attributes["boldness"] = 80
 	var cohort_id := (f.state.military_rosters[String(f.battle.def.units[0])] as UnitRoster).commander_cohort_id

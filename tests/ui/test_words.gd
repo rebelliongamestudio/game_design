@@ -134,6 +134,8 @@ const RETIRED: Dictionary[String, String] = {
 	"letter.label.province_people": "a line of the Steward's report, now one line a province",
 	"letter.label.province_strategic": "a line of the Steward's report, now one line a province",
 	"letter.label.province_tax": "a line of the Steward's report, now one line a province",
+	"letter.order.dues_forgive": "the withheld dues' order without its price, held by old saves",
+	"letter.order.dues_press": "the withheld dues' order without its price, held by old saves",
 	"letter.title.conduct": "the title of the Marshal's letters on deserters and plunder that names nobody",
 	"outcome.build.granary": "what that granary gave, as an older save's month report holds it",
 }

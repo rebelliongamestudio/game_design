@@ -225,6 +225,8 @@ event_c0_01nh_call_back,,"The Marshal does not argue. He will have the captain k
 event_c0_01k_keep,,"You put it in your own drawer. Your brother hangs his ring on his belt again, in no hurry, and the smile has not left his face."
 event_c0_01k_village,,"There is no precedent for it, the Steward says. There was one, says Lord Malvern, when he was young, and that granary never lost a grain."
 event_c0_01k_brother,,"He threads the new key onto the ring in front of everybody and shakes it, to hear it strike against the others. The Steward writes it in her book, and presses harder than she usually does."
+event_c0_01t_show_me,,"She pushes the wax across to you and steps back a pace. Look at the right-hand column first, she says. That column does not lie."
+event_c0_01t_leave_be,,"She writes the date at the end of the book, and after it two words: not changed. That is an order too, she says, only nobody will come to thank you for it."
 event_c0_02_suppress,,The Marshal is already calling for horses. Nobody at the table meets the Chaplain's eye.
 event_c0_02_investigate,,"Fifteen hundred gold goes out to men with no names, and Quill is gone before the candles are trimmed."
 event_c0_02_summon,,A safe conduct is written out and sealed. At the far end of the table your brother's ring stops turning for exactly one heartbeat.
@@ -882,6 +884,7 @@ lesson_loan,,"When the term is up, the whole sum leaves the treasury at once, wi
 lesson_aid,,"Custom allows an aid on a few occasions, and once for each. Asked for any other reason it brings the same gold, and every house holds it against you."
 lesson_dues_press,,"They have paid what they could, and they will remember being pressed. A house that thinks ill of you keeps back part of its dues, so if nothing else changes, the debt will grow again."
 lesson_dues_forgive,,"The debt is struck out, and they think better of you for it. A house that thinks ill of you keeps back part of its dues, so mind how this one regards you from now on."
+lesson_dues_forgive_small,,"The debt is struck out. It was a small one, and the house thinks no better of you for it. A house that thinks ill of you keeps back part of its dues, so mind how this one regards you from now on."
 prepared_wall,,"At {town} there was a wall in front of them, and there is a wall at {town} because you paid for one."
 prepared_regiment,,"When it was over at {place}, {regiment} was still standing there, and there was no such regiment until you raised it."
 prepared_company,,"{company} stood at {place} until it was over. They were paid to, and it was you who paid."

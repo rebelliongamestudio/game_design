@@ -95,6 +95,7 @@ func _manor_repo() -> DataRepository:
 	}
 	r.biomes = {6: SuiteData.filled(Biome.new(), {"habitability": 100}), 4: SuiteData.filled(Biome.new(), {"habitability": 30}), 0: SuiteData.filled(Biome.new(), {"habitability": 0})}
 	for pos: Array in [["a", 2, 3], ["b", 8, 7], ["c", 15, 5], ["orphan", 21, 5]]:
+		SuiteData.own(r.burgs, pos[0])
 		r.burgs[pos[0]].at = Vector2(pos[1], pos[2])
 	return r
 

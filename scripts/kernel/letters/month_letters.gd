@@ -60,8 +60,8 @@ static func __home(repo: DataRepository, state: GameState) -> MapTarget:
 	return MapTargets.on_map(repo, MapTarget.province(MapManors.home_province(repo, state)))
 
 
-## The houses that began to withhold their dues this month, one letter: for each, what it kept
-## back and why, whose house it is when it is the king's family's, what the king can do, and its
+## The houses whose unpaid dues became worth a letter this month (HouseContract.settle_month), one letter:
+## for each, what it kept back and why, what it owes in all where that is more, whose house it is when it is the king's family's, what the king can do, and its
 ## purse, exact (HouseContract.purse_known reads it). The orders are the king's two answers.
 static func dues_withheld(repo: DataRepository, state: GameState, families: Array) -> Missive:
 	var facts: Array[Missive.Fact] = []
@@ -73,14 +73,17 @@ static func dues_withheld(repo: DataRepository, state: GameState, families: Arra
 		if kin != "":
 			kept = Msg.make("letter.dues.of_kin", {"kept": kept, "kin": Msg.make(String(KIN[kin]), {"character": kin})})
 		facts.append(__sentence("withheld@" + family, kept))
+		var owed := HouseBook.of(state, family).unpaid
+		if owed > __kept_back(state, family):
+			facts.append(__sentence("owed@" + family, Msg.make("letter.dues.owed", {"gold": Msg.num(owed)})))
 		facts.append(__sentence("choice@" + family, __choice_said(repo, state, family)))
 		var voice := MapManors.house_voice(repo, state, family)
 		if voice in state.council.values():
 			facts.append(__sentence("talk@" + family, Msg.make("letter.dues.talk", {"character": voice})))
 		facts.append(Missive.Exact.new("purse@" + family, Msg.make("letter.label.house_purse", {"house": family}),
 			HouseContract.purse_of(state, family)))
-		orders.append(OrderOffer.make("DUES_PRESS", {"house": family}, Msg.make("letter.order.dues_press", {"house": family})))
-		orders.append(OrderOffer.make("DUES_FORGIVE", {"house": family}, Msg.make("letter.order.dues_forgive", {"house": family})))
+		orders.append(OrderOffer.make("DUES_PRESS", {"house": family}, Msg.make("letter.order.dues_press_for", {"house": family, "gold": int(OrderCost.gold_of(repo, "DUES_PRESS"))})))
+		orders.append(OrderOffer.make("DUES_FORGIVE", {"house": family}, Msg.make("letter.order.dues_forgive_for", {"house": family, "gold": int(OrderCost.gold_of(repo, "DUES_FORGIVE"))})))
 		if province == "":
 			province = RealmLetters.house_province(repo, state, family)
 	return Missive.new("dues", "truth", state.absolute_day(),
@@ -88,13 +91,21 @@ static func dues_withheld(repo: DataRepository, state: GameState, families: Arra
 		Msg.make("letter.title.dues"), facts, orders)
 
 
-## What the house kept back of its month's dues, and why: its regard, or its faction.
-static func __withheld_said(repo: DataRepository, state: GameState, family: String) -> Dictionary:
+## What the house kept back this month, whole gold.
+static func __kept_back(state: GameState, family: String) -> int:
 	var gold := 0
-	var for_party := false
 	for entry in HouseBook.of(state, family).log:
 		if entry.kind == HouseBook.DUES:
 			gold = int(entry.delta)
+	return gold
+
+
+## What the house kept back of its month's dues, and why: its regard, or its faction.
+static func __withheld_said(repo: DataRepository, state: GameState, family: String) -> Dictionary:
+	var gold := __kept_back(state, family)
+	var for_party := false
+	for entry in HouseBook.of(state, family).log:
+		if entry.kind == HouseBook.DUES:
 			for_party = Msg.key_of(entry.reason) == "house.reason.withheld_for_party"
 	var month: HouseContract.Month = RealmEconomy.purses(repo, state).houses.get(family)
 	var said := {"house": family, "gold": Msg.num(gold),

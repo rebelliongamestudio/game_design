@@ -119,6 +119,21 @@ static func order_key(req: ActionRequest) -> String:
 			parts.append(str(req.params[param]))
 	return ":".join(parts)
 
+## The id of the councillor who proposed such an order this month, "" for nobody.
+static func adviser(state: GameState, req: ActionRequest) -> String:
+	return String(state.council.get(adviser_seat(state.month_report, req), ""))
+
+
+## The seat he holds in the month's `report`.
+static func adviser_seat(report: TickReport, req: ActionRequest) -> String:
+	if report != null:
+		var key := order_key(req)
+		for sug: Dictionary in report.suggestions:
+			if order_key(sug["request"]) == key:
+				return String(sug["seat"])
+	return ""
+
+
 ## A LAW_SET suggestion from the decreed value: a range law's `step` (+1 or
 ## -1) clamped to its range, or a choice's `value`. [] when it would change
 ## nothing (the law already stands there), so no suggestion re-sends a decree.

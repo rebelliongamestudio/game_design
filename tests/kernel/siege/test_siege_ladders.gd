@@ -32,6 +32,7 @@ func _besiege(features: Array[String]) -> String:
 		guard = c
 		if town != "" and town != depot:
 			break
+	SuiteData.own(repo.burgs, town)
 	repo.burgs[town].features.assign(features)
 	for c: String in s.regiments.keys():
 		if c != guard:

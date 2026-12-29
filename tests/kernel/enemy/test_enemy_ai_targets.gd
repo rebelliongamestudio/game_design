@@ -872,7 +872,9 @@ func test_town_cells_follow_the_map() -> void:
 		if MapManors.burg_of(r, c) == "" and c != cell:
 			other = c
 			break
+	SuiteData.own(r.manors, cell)
 	r.manors[cell].burg_code = ""
+	SuiteData.own(r.manors, other)
 	r.manors[other].burg_code = town
 	r.forget_derived()
 	assert_eq(MapManors.target_cell(r, "town", town), other, "not the old map's cell")

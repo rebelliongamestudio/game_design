@@ -1,10 +1,11 @@
 class_name GameRoot
 extends GameShell
 ## Flow state machine. Owns exactly one screen scene at a time; screens
-## signal upward, GameRoot decides what comes next. R restarts.
+## signal upward, GameRoot decides what comes next.
 ## Also owns the pause menu: the TopBar's MENU
 ## button (via session.menu_requested) or Esc opens Resume / Save / Load /
-## Restart / Quit to Desktop.
+## Restart / Quit to Desktop. No single press ends a reign that is not saved
+## ("Leaving a reign").
 ##
 ## Read in this order: Boot (the launch up to the title and the overlays),
 ## Entering a reign (the four ways a reign starts or ends: begin_new_reign,
@@ -35,6 +36,7 @@ const MIN_WINDOW_SIZE := Vector2i(1280, 720)
 ## the showing screen's world is handed back first so the clear frees it
 ## (a world still lent would be kept by its view's own teardown, and leak).
 func _exit_tree() -> void:
+	get_tree().auto_accept_quit = true
 	if reign_screen() != null and reign_screen().map3d_view() != null:
 		reign_screen().map3d_view().release_world()
 	Map3DWorldCache.clear()
@@ -48,6 +50,7 @@ func _enter_tree() -> void:
 	if not get_tree().node_added.is_connected(__scene_entered):
 		get_tree().node_added.connect(__scene_entered)
 		SceneWords.apply(self)
+	get_tree().auto_accept_quit = false   # the window's close asks first ("Leaving a reign")
 	if session != null:
 		return
 	session = Session.of(self)
@@ -132,7 +135,7 @@ func __show_title() -> void:
 #   begin_new_reign       the title's Take the Throne
 #   continue_saved_reign  the title's Continue the Chronicle
 #   load_saved_reign      the pause menu's Load Game, and the lost reign's end card
-#   restart_reign         the pause menu's Restart / the R key / the end card (back to the title)
+#   restart_reign         the pause menu's Restart / the end card (back to the title)
 # The title's two are guarded: one entry per launch black, and a click in the
 # launch's first frames waits for the overlays. The three that open a reign
 # clear the old one's panels (__reign_replaced) and end on the table
@@ -294,9 +297,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if not _overlays_made:
 		return
-	if event.is_action_pressed("restart") and not _pause_menu.visible:
-		restart_reign()
-	elif event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("ui_cancel"):
 		# with no window over the map, what the player is doing there is given up first
 		if is_under_window() or not reign_screen().step_back():
 			toggle_pause_menu()
@@ -311,12 +312,17 @@ func _build_pause_menu() -> void:
 	(col.get_node("Resume") as Button).pressed.connect(toggle_pause_menu)
 	(col.get_node("SaveGame") as Button).pressed.connect(_on_menu_save)
 	(col.get_node("LoadGame") as Button).pressed.connect(load_saved_reign)
-	(col.get_node("Restart") as Button).pressed.connect(restart_reign)
+	var restart := col.get_node("Restart") as Button
+	restart.pressed.connect(__press_to_leave.bind(restart, restart_reign))
 	_pause_status = col.get_node("Status")
 	__council_help = GameSettings.menu_button("", __turn_council_help, "CouncilHelp")
-	for b: Button in [__council_help] + game_settings.buttons() + [quit_button()]:
+	__quit = quit_button()
+	for b: Button in [__council_help] + game_settings.buttons() + [__quit]:
 		col.add_child(b)
 		col.move_child(b, col.get_node("KeyNote").get_index())
+	for b: Button in col.find_children("*", "Button", false, false):
+		if b != restart and b != __quit:
+			b.pressed.connect(__ask_no_more)
 	__dev_tools = load("res://scenes/panels/dev_tools.tscn").instantiate()
 	__dev_tools.event_opened.connect(__hear_opened_event)
 	__dev_tools.ran_on.connect(__leave_the_talk)
@@ -404,7 +410,10 @@ func __on_setting_changed(kind: String) -> void:
 ## A screen built later is worded when it is built.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		__asked = null   # every row is worded afresh, and asks afresh
 		__reword_scenes()
+	elif what == NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready():
+		__close_asked()
 
 func __reword_scenes() -> void:
 	game_settings.reword()
@@ -434,11 +443,67 @@ func score() -> MusicScore:
 
 ## Both menus' last row, the same words in both.
 func quit_button() -> Button:
-	return game_settings.quit_button(func() -> void: tools.leave_war_room(get_tree().quit))
+	var b := game_settings.quit_button(func() -> void: pass)
+	b.pressed.connect(__press_to_leave.bind(b, __quit_game))
+	return b
+
+# --- Leaving a reign ----------------------------------------------------------
+# A reign that holds what its save does not is ended only by a second press on the
+# same row: Restart, Quit to Desktop, or the window's own close. The first press
+# says so, with Save Game beside it.
+
+## Ends the program. A test puts its own here.
+var quit_now: Callable = func() -> void: get_tree().quit()
+## The pause menu's Quit row; whichever of it and Restart waits for its second
+## press, and the words it had.
+var __quit: Button
+var __asked: Button
+var __asked_words := ""
+
+func __quit_game() -> void:
+	tools.leave_war_room(quit_now)
+
+## Whether leaving now would lose what can still be saved (a lost reign cannot).
+func __would_lose() -> bool:
+	return state != State.MENU and session.kernel.unsaved and not FactionCourse.crown_is_lost(session.kernel.state)
+
+## A press on `button`, which ends the reign by `leave`.
+func __press_to_leave(button: Button, leave: Callable) -> void:
+	var asked := __asked == button
+	__ask_no_more()
+	if asked or not __would_lose():
+		leave.call()
+		return
+	__asked = button
+	__asked_words = button.text
+	button.text = Words.say(null, null, "ui.dossier.press_again", {"order": __asked_words})
+	__say_in_pause(Msg.make("ui.menu.unsaved"))
+
+## Takes the question back: another row is pressed, or the menu shuts or opens.
+func __ask_no_more() -> void:
+	if __asked == null:
+		return
+	__asked.text = __asked_words
+	__asked = null
+	if _pause_said == Msg.make("ui.menu.unsaved"):
+		__say_in_pause(Msg.ok())
+
+## The window's close (its button, or the system's quit key) is Quit to Desktop by
+## another way: the menu opens, so that the question is seen.
+func __close_asked() -> void:
+	if _pause_menu == null or not __would_lose():
+		quit_now.call()
+		return
+	if not _pause_menu.visible:
+		toggle_pause_menu()
+	if _graphics_page != null and _graphics_page.visible:
+		_graphics_page.close()
+	__press_to_leave(__quit, __quit_game)
 
 func toggle_pause_menu() -> void:
 	if state == State.MENU or _pause_menu == null:
 		return
+	__ask_no_more()
 	__say_in_pause(Msg.ok())
 	__word_council_help()
 	__offer_save()

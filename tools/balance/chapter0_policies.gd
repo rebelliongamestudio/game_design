@@ -20,7 +20,7 @@ extends RefCounted
 
 const Play := preload("res://tests/invasion_play.gd")
 const ENDINGS := ["c0_13", "c0_13k", "c0_14", "c0_14p", "c0_14l", "c0_14lh", "c0_15", "c0_15p", "c0_16", "c0_16p"]
-const LEDGER := {"c0_01": "purse", "c0_01m": "later", "c0_01r": "send_foot", "c0_01re": "send_foot", "c0_01n": "call_back", "c0_01k": "keep", "c0_02": "summon_searched", "c0_04s": "hear_him", "c0_05": "ysolde",
+const LEDGER := {"c0_01": "purse", "c0_01m": "later", "c0_01r": "send_foot", "c0_01re": "send_foot", "c0_01n": "call_back", "c0_01k": "keep", "c0_01t": "leave_be", "c0_02": "summon_searched", "c0_04s": "hear_him", "c0_05": "ysolde",
 	"c0_06": "revoke", "c0_06m": "later", "war_02t": "pay", "c0_07": "lend", "c0_08": "deny",
 	"c0_09": "turn_it", "c0_11h": "steward", "c0_12": "show"}
 const LAST_DAY := 420

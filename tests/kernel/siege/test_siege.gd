@@ -93,6 +93,13 @@ func _stocked(s: GameState, town: String) -> void:
 	TownStores.sync_metrics(repo, s)
 
 
+## The town stands open: it is stormed without ladders.
+func __open_town(s: GameState) -> void:
+	var town: String = _town_and_garrison(s)[0]
+	SuiteData.own(repo.burgs, town)
+	repo.burgs[town].features.clear()
+
+
 func _of(events: Array, kind: String) -> Array:
 	return events.filter(func(e: Dictionary) -> bool: return String(e.get("kind", "")) == kind)
 
@@ -231,7 +238,7 @@ func test_assault_cadence() -> void:
 	Play.storm_rest(repo, 3)
 	var main := _host("main")
 	var g := String(_town_and_garrison(s)[1])
-	repo.burgs[_town_and_garrison(s)[0]].features.clear()   # an open town: stormed without ladders
+	__open_town(s)
 	var town := _besiege(s, main, [g])
 	_stocked(s, town)
 	for n in 2:
@@ -261,7 +268,7 @@ func test_an_assault_with_no_battle_is_tried_again_and_never_sticks() -> void:
 	Play.storm_rest(repo, 1)
 	var main := _host("main")
 	var g := String(_town_and_garrison(s)[1])
-	repo.burgs[_town_and_garrison(s)[0]].features.clear()   # an open town: stormed without ladders
+	__open_town(s)
 	var town := _besiege(s, main, [g])
 	_stocked(s, town)
 	HostSieges.settle_day(repo, s, [])
@@ -294,7 +301,7 @@ func test_a_host_without_food_does_not_storm() -> void:
 	Play.storm_rest(repo, 1)
 	var main := _host("main")
 	var g := String(_town_and_garrison(s)[1])
-	repo.burgs[_town_and_garrison(s)[0]].features.clear()   # an open town: stormed without ladders
+	__open_town(s)
 	var town := _besiege(s, main, [g])
 	_stocked(s, town)
 	HostSieges.settle_day(repo, s, [])
@@ -1353,6 +1360,7 @@ func test_a_strongly_held_walled_town_outlasts_the_besiegers_supplies() -> void:
 	while probe.absolute_day() <= _first_appear():
 		_day(probe_engine, probe)
 	var town := String(probe.ai_hosts[_host("main")].target_id)
+	SuiteData.own(repo.burgs, town)
 	repo.burgs[town].features = ["walls", "citadel"]
 	var r := _invaded(engine, 3, false)
 	var s: GameState = r[0]

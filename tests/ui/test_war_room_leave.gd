@@ -73,6 +73,7 @@ func test_quit_goes_through_the_rooms_door() -> void:
 	var r: GameRoot = await _room_with_a_draft()
 	var quit := r.quit_button()
 	add_child_autofree(quit)
+	quit.pressed.emit()   # the reign is unsaved: it asks for a second press
 	quit.pressed.emit()   # with a draft standing it ASKS: the tree does not quit
 	await wait_process_frames(1)
 	assert_true(_prompt(r).visible, "Quit with drafts asks before the tree quits")
@@ -141,7 +142,9 @@ func test_quit_from_the_pause_menu_asks_in_plain_sight() -> void:
 	r.toggle_pause_menu()
 	await wait_process_frames(1)
 	assert_true(r._pause_menu.visible)
-	(r._pause_menu.find_child("Quit", true, false) as Button).pressed.emit()   # asks: the tree does not quit
+	var quit := r._pause_menu.find_child("Quit", true, false) as Button
+	quit.pressed.emit()   # the reign is unsaved: it asks for a second press
+	quit.pressed.emit()   # asks about the drafts: the tree does not quit
 	await wait_process_frames(1)
 	assert_true(_prompt(r).visible)
 	assert_false(r._pause_menu.visible, "the menu steps aside so the question can be answered")
