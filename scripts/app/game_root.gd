@@ -111,6 +111,7 @@ func __prepare() -> void:
 	get_window().min_size = MIN_WINDOW_SIZE
 	# One game-wide Theme, inherited by every screen (see UiPalette).
 	theme = UiPalette.build_theme()
+	add_child(InterfaceSounds.new(session.kernel.data.balance))
 	session.menu_requested.connect(toggle_pause_menu)
 	session.on(&"decision", battles.on_decision_changed)
 	session.on(&"day_stopped", day.on_day_stopped)

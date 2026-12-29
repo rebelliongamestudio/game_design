@@ -214,6 +214,8 @@ func __seal() -> void:
 	else:
 		session.publish_news(outcome.error)
 	_refresh()
+	if outcome.ok:
+		InterfaceSounds.play(self, "seal")
 	sealed.emit(outcome)
 
 

@@ -64,6 +64,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	visible = false
+	InterfaceSounds.watch(self)
 	__docked_y = (%Docket as Control).position.y
 	__docked_scale = (%Docket as Control).scale.x
 	%Close.pressed.connect(close)
