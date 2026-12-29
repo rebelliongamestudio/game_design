@@ -466,7 +466,7 @@ func __quit_game() -> void:
 
 ## Whether leaving now would lose what can still be saved (a lost reign cannot).
 func __would_lose() -> bool:
-	return state != State.MENU and session.kernel.unsaved and not FactionCourse.crown_is_lost(session.kernel.state)
+	return state != State.MENU and session.kernel.unsaved and not session.kernel.court.is_crown_lost()
 
 ## A press on `button`, which ends the reign by `leave`.
 func __press_to_leave(button: Button, leave: Callable) -> void:
@@ -516,7 +516,7 @@ func toggle_pause_menu() -> void:
 ## The council proposes orders for ever, or only in its first year.
 func __turn_council_help() -> void:
 	var kept := session.kernel.state.council_phase_kept
-	var reminded := not CouncilPhase.of(session.kernel.data, session.kernel.state).proposes
+	var reminded := not session.kernel.court.proposes_orders()
 	await session.ask(&"keep_council_phase", ["" if kept != "" else CouncilPhase.GUIDED])
 	__word_council_help()
 	if current_screen is CourtScreen and session.kernel.current_report != null:   # its column shows what may be proposed now
@@ -534,7 +534,7 @@ func __word_council_help() -> void:
 
 ## A lost reign is not saved: it would take the place of the one saved reign the player can go back to.
 func __offer_save() -> void:
-	(_pause_menu.get_node("Panel/Col/SaveGame") as Button).visible = not FactionCourse.crown_is_lost(session.kernel.state)
+	(_pause_menu.get_node("Panel/Col/SaveGame") as Button).visible = not session.kernel.court.is_crown_lost()
 
 
 func _on_menu_save() -> void:

@@ -49,7 +49,7 @@ const BATTLE := 500
 ## The orders that name an enemy or a camp (ArmyFoeOrders, ArmyCampOrders): ROW_BASE + the row's place in
 ## `_order_rows`.
 const ROW_BASE := 510
-## The drill of the whole army (RealmOrders.drill).
+## The drill of the whole army (OrderAnswers.drill).
 const DRILL := 600
 const CANCEL := 101
 const EDIT := 200
@@ -236,8 +236,7 @@ func __add_drill_row(code: String) -> void:
 	var reg := session.kernel.units.row(code)
 	if reg == null or reg.is_naval or reg.kingdom_code != data.resolve_realm("player_realm"):
 		return
-	var offer := RealmOrders.drill(data, state)
-	ActionSystem.check_offers([offer], data, state)
+	var offer := session.kernel.orders.drill()
 	add_separator()
 	add_item(Words.text(data, state, offer.label), DRILL)
 	var at := get_item_index(DRILL)
@@ -246,7 +245,7 @@ func __add_drill_row(code: String) -> void:
 
 
 func __drill() -> void:
-	var request := RealmOrders.drill(session.kernel.data, session.kernel.state).request
+	var request := session.kernel.orders.drill().request
 	var outcome: OrderOutcome = await session.ask(&"try_execute", [request])
 	session.publish_news(CourtWords.done(session.kernel.data, session.kernel.state, request.action_code) if outcome.ok else outcome.error)
 
@@ -273,7 +272,7 @@ func _add_supply_rows(code: String) -> void:
 func _open_route(code: String, at: Vector2) -> void:
 	if session.kernel.state == null:
 		return
-	var draft := drafting and WarDraft.of(session.kernel.state, code) != null
+	var draft := drafting and session.kernel.orders.draft_of(code) != null
 	if not draft and session.kernel.units.order_of(code) != ArmySystem.ORDER_MARCH \
 			and WarRoom.pennant_of(session.kernel.data, session.kernel.state, code).is_empty():
 		return
@@ -298,7 +297,7 @@ func _open_confirm(at: Vector2) -> void:
 	var p := confirm_panel()
 	var carry := session.kernel.units.carry_days(_aiming)
 	if drafting:
-		var d := WarDraft.of(session.kernel.state, _aiming)
+		var d := session.kernel.orders.draft_of(_aiming)
 		if d != null and d.carry_days >= 0:
 			carry = d.carry_days
 	p.set_meta("carry", carry)
@@ -350,7 +349,7 @@ func _lay_places() -> void:
 	var from := {}
 	for c: String in ArmyOrderChecks.who_goes(session, drafting, _marching())["going"]:
 		from[c] = _pos_of(c)
-	_aim.places = ArmyAbreast.places(session.kernel.data, session.kernel.state, from, _waypoints, _pending)
+	_aim.places = session.kernel.orders.places_abreast(from, _waypoints, _pending)
 
 
 ## Where the pending march takes the unit: its own place in the line, else the point itself.
@@ -743,7 +742,7 @@ func _withdraw(news: Dictionary) -> void:
 func _edit_route(code: String) -> void:
 	var dest := session.kernel.units.destination_of(code)
 	var wps: Array = Array(session.kernel.units.waypoints_of(code))
-	var draft: WarDraft = WarDraft.of(session.kernel.state, code) if drafting else null
+	var draft: WarDraft = session.kernel.orders.draft_of(code) if drafting else null
 	var riding := session.kernel.couriers.riding_march(code)
 	_edited.clear()
 	if draft != null and draft.is_march():
@@ -1175,7 +1174,7 @@ func _open_supply() -> void:
 	for t: String in serving:
 		options.append({"town": t, "label": session.kernel.data.burgs[t].label, "why": ""})
 	if not _supply_set:
-		var draft: WarDraft = WarDraft.of(session.kernel.state, lead) if drafting else null
+		var draft: WarDraft = session.kernel.orders.draft_of(lead) if drafting else null
 		_supply_choice = draft.supply_town if draft != null else ""
 		if _supply_choice == "" and not (now != "" and keep):
 			if not serving.is_empty():

@@ -275,7 +275,7 @@ func _render_suggestions(report: TickReport) -> void:
 		child.queue_free()
 	_suggestion_buttons = []
 	var kernel := session.kernel
-	var today := SuggestionGenerator.today(kernel.data, kernel.state, report, ConcernScanner.today(kernel.state, kernel.data, report))
+	var today := kernel.court.matters(report).proposals
 	for made: Dictionary in report.suggestions:
 		var taken := __taken(made["request"])   # one given stands, shown as taken
 		var key := SuggestionGenerator.order_key(made["request"])

@@ -1179,7 +1179,7 @@ func _advance() -> void:
 			_advance()
 			return
 	if b is ConversationBeats.OfMinister:   # an offer may have stopped holding while it waited
-		b = ConversationBeats.as_it_stands(b, session.kernel.current_report, session.kernel.state, session.kernel.data, session.advice_taken_today())
+		b = ConversationBeats.as_it_stands(b, session.kernel.current_report, session.kernel.state, session.kernel.data, session.kernel.court, session.advice_taken_today())
 		if b == null:
 			_advance()
 			return
@@ -1239,7 +1239,7 @@ func _advance() -> void:
 	else:
 		_continue_btn.visible = true
 		__explain()
-		_say(b.speaker, ConversationBeats.summary_lines(_report, session.kernel.state, session.kernel.data))
+		_say(b.speaker, ConversationBeats.summary_lines(_report, session.kernel.state, session.kernel.data, session.kernel.court))
 	if not b is ConversationBeats.OfDebate:   # its answers come with its words
 		_reveal_replies_staggered()
 	# A selection surviving from the previous beat still gates whose reply
@@ -1265,7 +1265,7 @@ func _play_event(matter: ConversationBeats.OfEvent) -> void:
 		# have its scene told after its outcome.
 		if _resolved_event:
 			return
-		var prepared := ConversationBeats.prepared(matter.event, session.kernel.state, session.kernel.data)
+		var prepared := ConversationBeats.prepared(matter.event, session.kernel.state, session.kernel.data, session.kernel.court)
 		__scene_lines = 1 + int(not matter.event.note.is_empty()) + int(prepared != null)
 		if not matter.event.note.is_empty():   # what decided it, over the scene: the bond's lines (Bond.read)
 			_say("herald", matter.event.note)
@@ -1477,7 +1477,7 @@ func _on_quick_reply(sug: Dictionary) -> void:
 ## A refused offer that no longer holds leaves the sheet.
 func __drop_stale_offers() -> void:
 	for line in _replies_box.get_children():
-		if line.has_meta("offer") and not SuggestionGenerator.holds(session.kernel.data, session.kernel.state, line.get_meta("offer")):
+		if line.has_meta("offer") and not session.kernel.court.still_holds(line.get_meta("offer")):
 			line.queue_free()
 
 
@@ -1518,7 +1518,7 @@ func _resolve_event(out: OrderOutcome.OfEvent, since: int) -> void:
 			place_promised.emit()
 	# A war beat the answer opened is the same council's next matter. Nothing is, once the crown is lost.
 	var next := session.kernel.state.pending_event
-	if FactionCourse.crown_is_lost(session.kernel.state):
+	if session.kernel.court.is_crown_lost():
 		_beats.resize(_index + 1)
 		_free_text.editable = false
 		%MoveButton.disabled = true
@@ -1527,7 +1527,7 @@ func _resolve_event(out: OrderOutcome.OfEvent, since: int) -> void:
 	await _react(since, out.pose)
 	_say("herald", TemplateVoicer.line(session.kernel.data,
 		"event_%s_%s" % [out.event_id, out.choice_id], [], session.kernel.state.tick,
-		CouncilSeats.spoken_of(session.kernel.state).merged(StoryWorks.words(session.kernel.data, session.kernel.state))))
+		session.kernel.court.scene_words()))
 	# A law the answer decreed: which, how many couriers and how long they ride.
 	# A loan it answered: what was paid, or the new terms.
 	# The bond he gave: where its page lies.

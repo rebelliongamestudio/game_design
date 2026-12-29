@@ -154,6 +154,11 @@ static func no_clearance(data: DataRepository) -> DataRepository:
 	return data
 
 
+## What `kernel.court` answers, for a state no kernel holds.
+static func court(data: DataRepository, state: GameState) -> CourtAnswers:
+	return CourtAnswers.new(data, func() -> GameState: return state)
+
+
 ## A new campaign of `data` on `seed_value`, exactly as
 ## CampaignFactory.new_campaign(data, seed_value) would make it (null too).
 static func campaign(data: DataRepository, seed_value: int) -> GameState:

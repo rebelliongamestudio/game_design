@@ -25,18 +25,16 @@ func _init(c: Node) -> void:
 ## exists to send. `degraded` is always false because nothing can degrade —
 ## the authored text either exists or the story document is missing a scene,
 ## which the suite catches.
-func voice_event(event: PendingEvent, state: GameState, data: DataRepository, cb: Callable) -> void:
+func voice_event(event: PendingEvent, state: GameState, data: DataRepository, court: CourtAnswers, cb: Callable) -> void:
 	cb.call_deferred({"ok": true, "degraded": false,
-		"said": scene(event, state, data)})
+		"said": scene(event, state, data, court)})
 
 ## The authored scene for an event, or a visible marker when the story
 ## document has no entry for it — never invented text, and never silence.
-static func scene(event: PendingEvent, state: GameState, data: DataRepository) -> Variant:
+static func scene(event: PendingEvent, state: GameState, data: DataRepository, court: CourtAnswers) -> Variant:
 	var told: Variant = StorySource.scene_of(data, event.event_id)
 	if not Msg.is_ok(told):
-		(told["params"] as Dictionary).merge(CouncilSeats.spoken_of(state))
-		if "orks_" in Words.story_scene(data, event.event_id):   # {works_manor}, {Works_manor}
-			(told["params"] as Dictionary).merge(StoryWorks.words(data, state))
+		(told["params"] as Dictionary).merge(court.scene_words())
 		return told
 	# Legacy saves and hand-built test fixtures may carry a title_key whose
 	# line still lives in templates.csv; fall back to it before giving up.
@@ -50,12 +48,12 @@ static func scene(event: PendingEvent, state: GameState, data: DataRepository) -
 ## speaker's narrative and the impacts. Busy or failing degrades — no state
 ## moves without a validated reply. `cb` gets a CourtAnswer.
 func order(text: String, speaker_id: String, state: GameState,
-		data: DataRepository, laws: LawAnswers, land: LandAnswers, realm: RealmAnswers, people: PeopleAnswers, cb: Callable) -> void:
+		data: DataRepository, laws: LawAnswers, land: LandAnswers, realm: RealmAnswers, court: CourtAnswers, people: PeopleAnswers, cb: Callable) -> void:
 	if __ordering:
 		cb.call(CourtAnswer.refused(Msg.make("ui.court.busy")))
 		return
 	__ordering = true
-	var p := PromptBuilder.order_prompts(text, speaker_id, state, data, laws, land, realm, people)
+	var p := PromptBuilder.order_prompts(text, speaker_id, state, data, laws, land, realm, court, people)
 	__ask(p, "model_order", func(ok: bool, raw: String) -> void:
 		__ordering = false
 		if not ok:

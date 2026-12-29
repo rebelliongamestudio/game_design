@@ -27,5 +27,5 @@ func test_the_order_prompt_asks_for_the_current_language() -> void:
 	assert_string_contains(PromptBuilder.language_line(), "in English")
 	var now := func() -> GameState: return state
 	var prompts := PromptBuilder.order_prompts("How is the army?", id, state, repo,
-		LawAnswers.new(repo, now), LandAnswers.new(repo, now), RealmAnswers.new(repo, now), PeopleAnswers.new(repo, now))
+		LawAnswers.new(repo, now), LandAnswers.new(repo, now), RealmAnswers.new(repo, now), SuiteData.court(repo, state), PeopleAnswers.new(repo, now))
 	assert_string_contains(String(prompts["system"]), PromptBuilder.language_line())

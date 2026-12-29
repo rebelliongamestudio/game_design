@@ -327,7 +327,7 @@ func test_an_open_stage_and_news_log_follow_a_change_of_language() -> void:
 	var state := session.kernel.state
 	assert_not_null(state.pending_event, "an event waits within two months")
 	var report := session.kernel.current_report
-	var matters := ConversationBeats.build(report, state, data).filter(func(b: ConversationBeats.Beat) -> bool:
+	var matters := ConversationBeats.build(report, state, data, SuiteData.court(data, state)).filter(func(b: ConversationBeats.Beat) -> bool:
 		return b is ConversationBeats.OfMinister and b.portrait_id == String(state.council["spymaster"]) and not b.suggestions.is_empty())
 	assert_eq(matters.size(), 1, "the spymaster speaks, with an option to offer")
 	var r: GameRoot = load("res://scenes/game_root.tscn").instantiate()

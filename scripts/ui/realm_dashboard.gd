@@ -111,7 +111,7 @@ func refresh() -> void:
 		var label := Words.icon_label(data, key, key)
 		var value := RealmFigures.now(data, state, key)
 		var color := UiPalette.ink("soft")
-		if key == "unrest" and ConcernScanner.worries(state, data, key, value):
+		if key == "unrest" and session.kernel.court.worries(key):
 			color = UiPalette.ink("bad")
 		# The dimension's art stands for the label on the card; the label is
 		# the tooltip.

@@ -147,7 +147,7 @@ func test_advice_just_taken_is_not_offered_again_that_day() -> void:
 	assert_gte(at, 0, "the purchase is offered")
 	_stage().reply_buttons()[at].pressed.emit()
 	await wait_process_frames(5)
-	assert_true(ConversationBeats.build(session.kernel.current_report, session.kernel.state, session.kernel.data).any(
+	assert_true(ConversationBeats.build(session.kernel.current_report, session.kernel.state, session.kernel.data, session.kernel.court).any(
 		func(b: ConversationBeats.Beat) -> bool: return b is ConversationBeats.OfMinister and (b as ConversationBeats.OfMinister).suggestions.any(buys)),
 		"the stores still want it")
 	_stage().continue_button().pressed.emit()
@@ -167,6 +167,6 @@ func test_the_court_and_the_council_drop_it_too() -> void:
 	await wait_process_frames(2)
 	var shown: Array = court.suggestion_buttons().map(func(b: Node) -> Dictionary: return (b as OfferButton).offer)
 	assert_false(_asks_for_the_stores(shown), "not at the court either")
-	for beat in ConversationBeats.build(session.kernel.current_report, session.kernel.state, session.kernel.data):
+	for beat in ConversationBeats.build(session.kernel.current_report, session.kernel.state, session.kernel.data, session.kernel.court):
 		if beat is ConversationBeats.OfMinister:
 			assert_false(_asks_for_the_stores(beat.suggestions), "nor from a minister")
