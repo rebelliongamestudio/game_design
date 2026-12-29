@@ -11,7 +11,7 @@ extends Control
 ## The two
 ## purses are ONE grid — a mark and three pools a row — so gold stands over
 ## gold; the type is small; each pool shows its stock and ONE change (the
-## month just settled, or before any has, what this month should bring, in
+## month just closed, or before any has, what this month should bring, in
 ## grey), the other figure in the tooltip; the clock and MENU are compact
 ## buttons centred in the strip.
 
@@ -28,10 +28,9 @@ var _value_labels: Dictionary = {}
 var _delta_labels: Dictionary = {}
 var _icons: Dictionary = {}
 var _cells: Dictionary = {}
-## metric -> what this month brings, for the tooltip and monthly_text.
-var _monthly: Dictionary = {}
-## What the month will do to a treasury that cannot pay (MonthAhead); null while it can. The figure beside it
-## is then this month's, and not the last one's, which had gold to spend.
+## What the month under way will do to each purse (MonthAhead), as last told; null until the first. The figure
+## beside a purse is this and not the last month's before any month has been lived, and beside a treasury that
+## cannot pay, since the last one had gold to spend.
 var __ahead: MonthAhead = null
 ## The next such reading: still to begin, or under way.
 var __ahead_due := false
@@ -111,35 +110,41 @@ func refresh() -> void:
 	# "House Valorin", not a bare surname that could be anyone's.
 	%HouseName.text = Words.say(session.kernel.data, session.kernel.state, "card.house", {"house": family})
 	var deltas := __deltas()
-	var settled := session.kernel.current_report != null
-	__ahead_due = MonthAhead.is_short(session.kernel.state)
-	if not __ahead_due:
-		__ahead = null
-		__reading = null
+	__ahead_due = true
 	# The change is a month's ("+1597" alone says nothing of when).
 	for m: String in _value_labels:
 		_value_labels[m].text = UiPalette.format_int(int(session.kernel.state.metrics.get(m, 0.0)))
 		var delta := int(deltas.get(m, 0.0))
 		var dl: Label = _delta_labels[m]
-		# ONE change a pool: the month just settled when
+		# ONE change a pool: the month just closed when
 		# there is one; before that, what this month should bring, in grey.
-		if settled and not (m == "treasury" and __ahead != null):
+		if not __shows_ahead(m):
 			dl.text = __a_month(delta) if delta != 0 else ""
 			dl.add_theme_color_override("font_color",
 				UiPalette.good_color() if delta > 0 else UiPalette.bad_color())
-	# What the month brings (RealmEconomy.purses) takes milliseconds whether or not the day moved the
-	# realm: it waits for what is left of the next frames, with the figures shown standing
-	# meanwhile. The first ones are filled at once.
-	if _monthly.is_empty():
-		_fill_monthly()
-		if __ahead_due:
-			FrameShare.soon(session.frame_share, __monthly_later)
-	else:
-		__provinces_owed.clear()
-		if not RealmEconomy.is_warm(session.kernel.data, session.kernel.state):
-			__provinces_owed = MapOwnership.provinces_of(session.kernel.data, session.kernel.state,
-				session.kernel.data.resolve_realm("player_realm"))
-		FrameShare.soon(session.frame_share, __monthly_later)
+	if __ahead == null:   # until the first is told, nothing: the scene's stand-ins are no figures of this reign
+		for m: String in _value_labels:
+			_value_labels[m].tooltip_text = ""
+			_delta_labels[m].tooltip_text = ""
+			if __shows_ahead(m):
+				_delta_labels[m].text = ""
+	# What this month brings (MonthAhead) takes tens of milliseconds, and so may the realm it is reckoned from:
+	# they wait for what is left of the next frames, with the figures shown standing meanwhile.
+	__provinces_owed.clear()
+	if not RealmEconomy.is_warm(session.kernel.data, session.kernel.state):
+		__provinces_owed = MapOwnership.provinces_of(session.kernel.data, session.kernel.state,
+			session.kernel.data.resolve_realm("player_realm"))
+	FrameShare.soon(session.frame_share, __monthly_later)
+
+
+## Whether the figure beside `purse` is this month's to come, and not what the last one did.
+func __shows_ahead(purse: String) -> bool:
+	return not __has_last_month() or (purse == "treasury" and MonthAhead.is_short(session.kernel.state))
+
+
+## Whether there is a month lived and closed to speak of.
+func __has_last_month() -> bool:
+	return session.kernel.current_report != null and MonthAhead.has_lived_a_month(session.kernel.state)
 
 
 ## The provinces whose month is still to be worked out before the figures can be filled in.
@@ -147,8 +152,7 @@ var __provinces_owed: Array[String] = []
 var __monthly_later := FrameWork.new(FrameWork.For.DAY, __monthly_step)
 
 
-## A province a step, then the realm from all of them, then the month of a treasury that cannot pay, then the
-## figures.
+## A province a step, then the realm from all of them, then the month ahead, then the figures.
 func __monthly_step() -> bool:
 	if not is_inside_tree() or session.kernel.state == null:
 		return true
@@ -189,40 +193,32 @@ func __a_month(amount: int) -> String:
 	return Words.say(session.kernel.data, session.kernel.state, "card.per_month", {"count": UiPalette.format_delta(amount)})
 
 
-## The month's figures beside each pool, and the tooltips naming both months.
+## The month's figures beside each pool, and the tooltips naming both months (before a month has been
+## lived, this one alone).
 func _fill_monthly() -> void:
 	var deltas := __deltas()
-	var settled := session.kernel.current_report != null
-	var split := RealmEconomy.purses(session.kernel.data, session.kernel.state)
-	_monthly = {"treasury": split.crown.tax, "strategic": split.crown.strategic, "grain": split.crown.civil,
-		"lord_gold": split.lord.tax, "lord_strategic": split.lord.strategic, "lord_civil": split.lord.civil}
+	var lived := __has_last_month()
 	for m: String in _value_labels:
-		var monthly := int(_monthly[m])
-		var delta := int(deltas.get(m, 0.0))
+		var brings: int = __ahead.brings[m]
+		var short := m == "treasury" and MonthAhead.is_short(session.kernel.state)
 		var dl: Label = _delta_labels[m]
-		if not settled:
-			dl.text = __a_month(monthly)
-			dl.add_theme_color_override("font_color", UiPalette.TEXT_MUTED)
-		var last := ("%+d" % delta) if settled else Words.say(session.kernel.data, session.kernel.state, "ui.top.not_settled")
-		var tip := Words.say(session.kernel.data, session.kernel.state, "ui.top.metric_tip",
-			{"name": Words.icon_label(session.kernel.data, m, m), "last": last, "monthly": monthly})
-		if settled and session.kernel.current_report.purses.has(m):
+		if __shows_ahead(m):
+			dl.text = __a_month(brings)
+			var color := UiPalette.TEXT_MUTED
+			if short:
+				color = UiPalette.good_color() if brings > 0 and __ahead.unpaid == 0 else UiPalette.bad_color()
+			dl.add_theme_color_override("font_color", color)
+		var key := "ui.top.first_tip"
+		if lived:
+			key = "ui.top.short_tip" if short else "ui.top.metric_tip"
+		var tip := Words.say(session.kernel.data, session.kernel.state, key, {"name": Words.icon_label(session.kernel.data, m, m),
+			"last": "%+d" % int(deltas.get(m, 0.0)), "brings_signed": brings})
+		if short and __ahead.unpaid > 0:
+			tip += "\n" + Words.say(session.kernel.data, session.kernel.state, "ui.top.short_unpaid", {"gold": Msg.grouped(__ahead.unpaid)})
+		elif lived and not short and session.kernel.current_report.purses.has(m):
 			tip += __lines_of(session.kernel.current_report.purses[m])
-		if m == "treasury" and __ahead != null:
-			dl.text = __a_month(__ahead.brings)
-			dl.add_theme_color_override("font_color",
-				UiPalette.good_color() if __ahead.brings > 0 and __ahead.unpaid == 0 else UiPalette.bad_color())
-			tip = __short_tip(last)
 		_value_labels[m].tooltip_text = tip
 		dl.tooltip_text = tip
-
-## Of a treasury that cannot pay: what this month brings it, and the pay it will still owe.
-func __short_tip(last: String) -> String:
-	var out := Words.say(session.kernel.data, session.kernel.state, "ui.top.short_tip",
-		{"name": Words.icon_label(session.kernel.data, "treasury", "treasury"), "brings_signed": __ahead.brings, "last": last})
-	if __ahead.unpaid > 0:
-		out += "\n" + Words.say(session.kernel.data, session.kernel.state, "ui.top.short_unpaid", {"gold": Msg.grouped(__ahead.unpaid)})
-	return out
 
 
 ## What moved a purse last month, a line each, the largest first; what the king's own orders and
@@ -271,10 +267,10 @@ func metric_text(metric: String) -> String:
 func delta_text(metric: String) -> String:
 	return String(_delta_labels[metric].text) if _delta_labels.has(metric) else ""
 
-## Test seam: what a pool takes in a month (in the tooltip, and shown in
-## grey before the first month settles).
+## Test seam: what this month brings a pool, as last told (in the tooltip, and shown in
+## grey before the first month is lived).
 func monthly_text(metric: String) -> String:
-	return "+%d" % int(_monthly[metric]) if _monthly.has(metric) else ""
+	return "%+d" % __ahead.brings[metric] if __ahead != null else ""
 
 ## Test seam: the icon standing in for a pool's name.
 func icon_for(metric: String) -> ResourceIcon:

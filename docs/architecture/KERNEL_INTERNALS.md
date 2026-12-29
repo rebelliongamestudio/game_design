@@ -315,9 +315,9 @@ takes milliseconds is therefore cut into pieces, one a part (`TickEngine.__run_p
 `__month_pieces`; the columns' march, a few of them a part: `__march_on`). What a piece leaves for the next stays on the engine, never in the state: nothing
 is asked of the kernel, and nothing saved, between two parts.
 
-`MonthAhead` tells what the month under way will do to the treasury by settling a copy with the same
-functions (`TickEngine.treasury_pieces`). A new line of the month that moves the treasury belongs in both lists;
-`tests/kernel/month/test_month_ahead.gd` compares them.
+`MonthAhead` tells what the month under way will do to each purse by settling a copy with the same
+functions (`TickEngine.purse_pieces`). A new piece of the month's end that moves a purse belongs in both lists, and
+a cost a purse pays day by day in `MonthAhead.DAILY`; `tests/kernel/month/test_month_ahead.gd` compares them.
 
 `LawAhead` tells what a law is worth now and at another value: it asks each rule that pays by a law, first on a copy
 where every courier has arrived (`LawDecrees.arrive_everywhere`), then on the state. A new rule that reads a law and

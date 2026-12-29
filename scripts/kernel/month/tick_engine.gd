@@ -786,20 +786,27 @@ func advance(state: GameState) -> TickReport:
 	return out.report if out.status == Progress.COMPLETE else null
 
 
-## What moves the treasury at the month's end, as the month settles it (__month_pieces), a piece at a time: for
+## What moves a purse at the month's end, as the month settles it (__month_pieces), a piece at a time: for
 ## a copy of the state and an engine of its own (MonthAhead), since it writes this one's report.
-func treasury_pieces(work: GameState) -> Array[Callable]:
+func purse_pieces(work: GameState) -> Array[Callable]:
 	last_month_report = TickReport.new()
-	return [
+	var pieces: Array[Callable] = [
 		func() -> void: __month_income(work, last_month_report),
 		func() -> void: __month_costs(work, last_month_report),
-		func() -> void:
-			for line in MarketSystem.settle_month(data, work):
-				_apply(last_month_report, work, line.metric, line.delta, line.reason),
+		func() -> void: __month_goods(work, last_month_report),
 		func() -> void: ArmyPay.settle_month(data, work),
 		func() -> void: ForeignCourts.settle_month(data, work),
-		func() -> void: __month_laws(work, last_month_report),
 	]
+	# the camp laws a law a piece: all at once they are a frame's worth
+	var laws: Dictionary[String, bool] = {}
+	for row in data.law_effects:
+		if not row.once:
+			laws[row.law_code] = true
+	# lambdas, which keep this engine alive as the caller drops it; a bound method would not
+	for law: String in laws:
+		pieces.append(func() -> void: __month_camp_laws(work, last_month_report, law))
+	pieces.append(func() -> void: __month_development(work, last_month_report))
+	return pieces
 
 
 func _settle_month(state: GameState) -> TickReport:
@@ -917,10 +924,18 @@ func __month_houses(state: GameState, r: TickReport) -> void:
 
 
 func __month_laws(state: GameState, r: TickReport) -> void:
-	# The camp laws' month: each realm line scaled by the share of the
-	# host's men under its value.
-	for line in LawEffects.month_lines(data, state):
+	__month_camp_laws(state, r)
+	__month_development(state, r)
+
+
+## The camp laws' month (`only`: that law's alone): each realm line scaled by the share of the
+## host's men under its value.
+func __month_camp_laws(state: GameState, r: TickReport, only := "") -> void:
+	for line in LawEffects.month_lines(data, state, only):
 		_apply(r, state, line.metric, line.delta, line.reason)
+
+
+func __month_development(state: GameState, r: TickReport) -> void:
 	# The development axes' month: the
 	# laws' drift and the untended decay, one DEVELOPMENT outcome.
 	DevelopmentSystem.settle_month(data, state)

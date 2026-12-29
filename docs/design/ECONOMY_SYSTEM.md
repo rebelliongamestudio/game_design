@@ -372,7 +372,7 @@ At the month's end the crown's income and its bills come in this order:
 
 The ministers are paid in full whatever the treasury holds. The rest is paid only as far as it goes, and what is missing is not all treated alike: a loan is in default, pay is **owed** and written down for each regiment, and a tribute that falls short is not owed, but breaks its run of months.
 
-While the treasury holds nothing, or owes any man his pay, the figure beside it in the top bar is what this month will bring, and not what the last one did. Its hint says how much pay will still be owed at the month's end.
+Each purse's hint in the top bar says what this month will bring it (`MonthAhead`: the days to come cost what the last thirty did, and the month's end is settled as it will be). The figure beside the purse is what the last month did; before any month has been lived, and beside a treasury that holds nothing or owes any man his pay, it is what this month will bring. The hint of such a treasury says how much pay will still be owed at the month's end.
 
 ### The steps
 

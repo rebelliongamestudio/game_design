@@ -28937,11 +28937,11 @@ msgstr "尚未听到任何消息。"
 msgid "ui.top.date_tip"
 msgstr "{date}\n本月到{closes}结束时结账。"
 
-msgid "ui.top.metric_tip"
-msgstr "{name} — 上月 {last}，本月约 +{monthly}"
+msgid "ui.top.first_tip"
+msgstr "{name}——本月约 {brings_signed}"
 
-msgid "ui.top.not_settled"
-msgstr "尚未结算"
+msgid "ui.top.metric_tip"
+msgstr "{name}——上月 {last}，本月约 {brings_signed}"
 
 msgid "ui.top.play"
 msgstr "播放：每 {seconds} 秒一天"
