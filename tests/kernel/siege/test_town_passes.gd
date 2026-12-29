@@ -157,9 +157,27 @@ func test_a_save_from_the_middle_of_the_count_goes_on() -> void:
 	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
 	assert_eq(TownPasses.days_left(repo, back, town), term - 100)
 	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
+	for i in term - 100 + 1:
+		TownPasses.settle_day(repo, back, [])
+		__day()
+	assert_eq(TownLand.realm_of(repo, back, town), raider)
+	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s), "and plays on alike")
 
 
 func test_the_king_is_warned_while_there_is_time() -> void:
 	__take(__town(ours, raider), raider, term - int(repo.bal("town_passes_warning_days")) - 1)
 	assert_eq(__day().map(func(e: Dictionary) -> String: return e["kind"]), [TownPasses.NEAR])
 	assert_eq(__day(), [])
+
+
+func test_a_regiment_whose_home_is_gone_goes_home_to_the_seat() -> void:
+	for code: String in s.regiments:
+		var row := Units.row(repo, code, s)
+		var town := row.camp_town
+		if town == "" or TownLand.province_of(repo, s, town) != row.province_code or town == TownLand.seat_of(repo, s, row.province_code):
+			continue
+		assert_eq(HouseLevies.home_town(repo, s, code), town)
+		Annexation.join(repo, s, TownLand.country_of(repo, town), MapOwnership.provinces_of(repo, s, raider)[0], "a test")
+		assert_eq(HouseLevies.home_town(repo, s, code), TownLand.seat_of(repo, s, row.province_code))
+		return
+	fail_test("no regiment has its camp in a town that is not its province's seat")

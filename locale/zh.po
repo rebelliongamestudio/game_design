@@ -22399,19 +22399,23 @@ msgid "letter.title.wall_stands"
 msgstr "{town}的城墙建成了"
 
 msgid "letter.town.days_left"
-msgstr "再过 {days_as_days}，{town}连同周围的 {manors} 个庄园就永久归敌人了。"
+msgid_plural "letter.town.days_left"
+msgstr[0] "再过 {days_as_days}，{town}和它的 {n} 个庄园就永久归敌人了。"
 
 msgid "letter.town.days_left_inland"
-msgstr "敌人占住{town}的日子快够了。眼下只有中间的土地还隔着；等他的国土连到这里，{town}和周围的 {manors} 个庄园就归他。"
+msgid_plural "letter.town.days_left_inland"
+msgstr[0] "敌人占住{town}的日子快够了。眼下只有中间的土地还隔着；等他的国土连到这里，{town}和它的 {n} 个庄园就归他。"
 
 msgid "letter.town.how_to_stop_it"
 msgstr "派兵围城，围城期间不计日子。攻下一座城要几个月，现在就得动身。"
 
 msgid "letter.town.ours_now"
-msgstr "从今天起，{town}和周围的 {manors} 个庄园归入您的王国，划进{province}省。不留驻军，它也是您的。"
+msgid_plural "letter.town.ours_now"
+msgstr[0] "从今天起，{town}和它的 {n} 个庄园归入您的王国，划进{province}省。不留驻军，它也是您的。"
 
 msgid "letter.town.theirs_now"
-msgstr "从今天起，{town}和周围的 {manors} 个庄园归入{kingdom}，国界已经后退。"
+msgid_plural "letter.town.theirs_now"
+msgstr[0] "从今天起，{town}和它的 {n} 个庄园归入{kingdom}，国界已经后退。"
 
 msgid "letter.town.win_it_again"
 msgstr "往后只能像攻打他们的城镇一样夺回：打下来，再守满 {days_as_days}。"

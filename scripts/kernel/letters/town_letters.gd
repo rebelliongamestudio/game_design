@@ -36,7 +36,7 @@ static func term(repo: DataRepository, state: GameState, town: String) -> Dictio
 
 
 static func __warning(repo: DataRepository, state: GameState, town: String) -> Array[Missive.Fact]:
-	var said := {"town": town, "days": TownPasses.days_left(repo, state, town), "manors": TownPasses.land_of(repo, state, town).size()}
+	var said := {"town": town, "days": TownPasses.days_left(repo, state, town), "n": TownPasses.land_of(repo, state, town).size()}
 	return [__say("left", "letter.town.days_left" if TownPasses.goes_to(repo, state, town) != "" else "letter.town.days_left_inland", said),
 		__say("way", "letter.town.how_to_stop_it", said)]
 
@@ -44,7 +44,7 @@ static func __warning(repo: DataRepository, state: GameState, town: String) -> A
 static func __passed(repo: DataRepository, e: Dictionary) -> Array[Missive.Fact]:
 	var ours: bool = e["to"] == repo.resolve_realm("player_realm")
 	var out: Array[Missive.Fact] = [__say("passed", "letter.town.ours_now" if ours else "letter.town.theirs_now",
-		{"town": e["town"], "manors": int(e["manors"]), "kingdom": e["from"] if ours else e["to"], "province": e["into"]})]
+		{"town": e["town"], "n": int(e["manors"]), "kingdom": e["from"] if ours else e["to"], "province": e["into"]})]
 	if not ours:
 		out.append(__say("way", "letter.town.win_it_again", {"town": e["town"], "days": int(repo.bal("town_passes_days"))}))
 	return out

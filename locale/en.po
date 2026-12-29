@@ -22964,19 +22964,27 @@ msgid "letter.title.wall_stands"
 msgstr "The wall of {town} stands"
 
 msgid "letter.town.days_left"
-msgstr "In {days_as_days} {town} is the enemy's for good, and the {manors} manors of its country with it."
+msgid_plural "letter.town.days_left"
+msgstr[0] "In {days_as_days} {town} is the enemy's for good, and its land with it: {n} manor."
+msgstr[1] "In {days_as_days} {town} is the enemy's for good, and its land with it: {n} manors."
 
 msgid "letter.town.days_left_inland"
-msgstr "The enemy will soon have held {town} long enough to keep it. Only the land between still bars him: once his own reaches its country, he has it, and its {manors} manors."
+msgid_plural "letter.town.days_left_inland"
+msgstr[0] "The enemy will soon have held {town} long enough to keep it. Only the land between still bars him: once his own reaches its country, the town is his, and its {n} manor."
+msgstr[1] "The enemy will soon have held {town} long enough to keep it. Only the land between still bars him: once his own reaches its country, the town is his, and its {n} manors."
 
 msgid "letter.town.how_to_stop_it"
 msgstr "Besiege it, and no day counts while your men lie before it. A siege takes months: send them now."
 
 msgid "letter.town.ours_now"
-msgstr "{town} and the {manors} manors of its country are part of your realm from today, in the province of {province}. It needs no garrison to stay yours."
+msgid_plural "letter.town.ours_now"
+msgstr[0] "{town} and its land, {n} manor, are part of your realm from today, in the province of {province}. It needs no garrison to stay yours."
+msgstr[1] "{town} and its land, {n} manors, are part of your realm from today, in the province of {province}. It needs no garrison to stay yours."
 
 msgid "letter.town.theirs_now"
-msgstr "{town} and the {manors} manors of its country are part of {kingdom} from today. The border has moved."
+msgid_plural "letter.town.theirs_now"
+msgstr[0] "{town} and its land, {n} manor, are part of {kingdom} from today. The border has moved."
+msgstr[1] "{town} and its land, {n} manors, are part of {kingdom} from today. The border has moved."
 
 msgid "letter.town.win_it_again"
 msgstr "It can be won like any town of theirs: take it, and hold it for {days_as_days}."
