@@ -48,11 +48,11 @@ Rules:
 - **Game over** (deposition) is possible only in Act III: the faction reaches conspiracy no earlier than month 25.
 - **Guardrail** (PRD CH-5): no arc resolves before Year 2.
 - **One story beat a month, and one war beat beside it.** A due war beat (`war_*`) opens in the same month's council, after the story beat is answered; it never waits for a month the chain leaves empty. News of a fallen town that comes after the ending is worse than two scenes in one month.
-- **Empty months**: a month with any chapter beat rolls no ambient event. Act I fills every month from 1 to 11, so it has no ambient events. Acts II–III carry about 9–11 beats each, so roughly half their months belong to the random pool and to the player's own work on the map.
+- **Empty months**: a month with any chapter beat rolls no ambient event. Act I fills every month from 1 to 11 but the tenth, which is empty unless the tax grain was withheld ([CHAPTER_0.md](CHAPTER_0.md) §4). Acts II–III carry about 9–11 beats each, so roughly half their months belong to the random pool and to the player's own work on the map.
 
 ## 3. Act I — what changes
 
-The 21 beats keep their order and their place in the calendar, and two are added: C0-06M in a council that already sits, behind C0-06, and C0-01M on the second day (§3.8). What changes: how the act closes (§3.1–§3.3), the hungry year's numbers and the king's own land (§3.4), the foray (§3.5), and the scenes that contradict an earlier choice (§3.6).
+The 21 beats keep their order and their place in the calendar, and these are added: C0-06M in a council that already sits, behind C0-06, and the scenes of the first month (§3.8). What changes: how the act closes (§3.1–§3.3), the hungry year's numbers and the king's own land (§3.4), the foray (§3.5), and the scenes that contradict an earlier choice (§3.6).
 
 ### 3.1 The endings close the act
 C0-13…C0-16 keep their flags. Each ending hands over to C0-20 in month 13 through the branch table `c0_br_newyear` *(built)*. After "The reign goes on" the game shows an **Act I close card** (§7.2): "Act I · The Bond of the Louthton", with a line of its own for each ending.
