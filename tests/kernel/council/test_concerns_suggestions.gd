@@ -61,6 +61,31 @@ func test_the_offer_of_rationing_says_what_it_saves_as_laws_does() -> void:
 	assert_gt(eaten.now, eaten.then)
 
 
+## Nobody resents his own advice: the Steward who proposed the ration is not moved against the king by it,
+## in the order and in what LAWS foretells. The others judge it as ever, and so does she a ration she did not ask for.
+func test_who_proposed_an_order_thinks_no_less_of_the_king_for_it() -> void:
+	var asked := ActionRequest.make("LAW_SET", {"law": "grain_ration", "value": "ration"})
+	var moved := {}
+	for proposed: bool in [false, true]:
+		var s := __healthy()
+		s.month_report = TickReport.new()
+		if proposed:
+			s.month_report.suggestions = [{"seat": "steward", "request": asked, "pitch_key": "grain_ration", "tradeoff": "", "source": "concern"}]
+		var foretold := LawJudgement.foretell(data, s.copy(), "grain_ration", "ration").judged()
+		var before := s.copy()
+		var outcome := sys.execute(asked, s)
+		assert_eq(outcome.judged(), foretold)
+		moved[proposed] = {}
+		for id: String in s.council.values():
+			moved[proposed][id] = (s.characters[id] as Character).opinion - (before.characters[id] as Character).opinion
+	var steward := String(SuiteData.campaign(data, 42).council["steward"])
+	assert_lt(moved[false][steward], 0)
+	assert_gte(moved[true][steward], 0)
+	moved[false].erase(steward)
+	moved[true].erase(steward)
+	assert_eq(moved[true], moved[false])
+
+
 func test_no_concerns_when_healthy() -> void:
 	var s := __healthy()
 	assert_eq(ConcernScanner.scan(s, data).size(), 0)

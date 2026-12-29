@@ -780,8 +780,8 @@ static func house_card(repo: DataRepository, state: GameState, family: String) -
 				"change_signed": int(entry.delta), "season": Calendar.season_name(entry.tick),
 				"month": Calendar.MONTH_ORDINALS[Calendar.month_ordinal_in_season(entry.tick) - 1], "year": Calendar.year_of(entry.tick)}))
 	card.actions = [
-		OrderOffer.make("DUES_PRESS", {"house": family}, Msg.make("card.order.dues_press")),
-		OrderOffer.make("DUES_FORGIVE", {"house": family}, Msg.make("card.order.dues_forgive")),
+		OrderOffer.make("DUES_PRESS", {"house": family}, Msg.make("card.order.dues_press", {"gold": int(OrderCost.gold_of(repo, "DUES_PRESS"))})),
+		OrderOffer.make("DUES_FORGIVE", {"house": family}, Msg.make("card.order.dues_forgive", {"gold": int(OrderCost.gold_of(repo, "DUES_FORGIVE"))})),
 		OrderOffer.make("HOUSE_SUMMON", {"house": family}, Msg.make("card.order.summon")),
 		OrderOffer.make("HOUSE_SEND_HOME", {"house": family}, Msg.make("card.order.send_home")),
 		RealmCards.borrow_action(repo, state, family)]

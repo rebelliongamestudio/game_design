@@ -216,6 +216,7 @@ opinion_delta = round(alignment × policy_sensitivity / 100
 A delta of zero writes nothing. Every other carries its reason: the decision, whether they approve or oppose, and the axis that weighed most. So a pious Chaplain resents a tithe on the church every time, and a pragmatic minister barely notices.
 
 - **Only who has a seat is moved** by a decision. Others are moved by what is done to them or by an event that names them.
+- **Nobody resents his own advice.** Whoever proposed the order this month thinks no less of the king for giving it: neither his ideology, nor his traits, nor the trouble the order makes for his office lowers his regard. What pleases him still counts, and the others judge the order as ever.
 - **A decree sent again**, at the same value, to the places its couriers missed is no change of law and moves nobody.
 - **A march is judged as a choice about war** (`MarchAbroad`). A march inside the realm, at a host that stands on its land, or to win back a town taken from it, moves nobody. One onto another realm's land does, and so does a siege there.
 - **Some orders are one decision a month** (`monthly` in `action_signatures.csv`): marches abroad, and sending the houses' men home. Each councillor is moved by the first, and by no other until the month turns.

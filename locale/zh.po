@@ -5014,6 +5014,9 @@ msgstr "练过的兵更能打，军队素质上看得出来。这本事会慢慢
 msgid "council.template.lesson_dues_forgive.any.0.text"
 msgstr "这笔欠税一笔勾销，他们对你的看法会好些。对你不满的家族会扣下一部分税，所以往后多留意他们的态度。"
 
+msgid "council.template.lesson_dues_forgive_small.any.0.text"
+msgstr "这笔欠税一笔勾销。数目小，他们不会因此对你更好。对你不满的家族会扣下一部分税，所以往后多留意他们的态度。"
+
 msgid "council.template.lesson_dues_press.any.0.text"
 msgstr "他们付得出的都付了，也会记着被你催过。对你不满的家族会扣下一部分税，所以要是别的都不变，欠税还会再涨起来。"
 
@@ -21628,6 +21631,9 @@ msgstr "免除则一笔勾销，数目太小，换不来好感。"
 msgid "letter.dues.of_kin"
 msgstr "{kept}{kin}"
 
+msgid "letter.dues.owed"
+msgstr "前后加起来，它一共欠您 {gold} 金。"
+
 msgid "letter.dues.party"
 msgstr "陛下，{house}家族本月该缴 {dues} 金的税，扣下了 {gold} 金。它这样做，是与对抗王室的贵族们同进退。"
 
@@ -22307,8 +22313,14 @@ msgstr "支持{character}"
 msgid "letter.order.dues_forgive"
 msgstr "免除{house}家族的欠税"
 
+msgid "letter.order.dues_forgive_for"
+msgstr "免除{house}家族的欠税 — 发信 {gold} 金"
+
 msgid "letter.order.dues_press"
 msgstr "向{house}家族催缴欠税"
+
+msgid "letter.order.dues_press_for"
+msgstr "向{house}家族催缴欠税 — 发信 {gold} 金"
 
 msgid "letter.order.hang_deserters"
 msgstr "颁令：绞死逃兵"
@@ -29864,10 +29876,10 @@ msgid "card.no_voice"
 msgstr "宫廷中无人代言"
 
 msgid "card.order.dues_forgive"
-msgstr "免除欠税"
+msgstr "免除欠税 — 发信 {gold} 金"
 
 msgid "card.order.dues_press"
-msgstr "催缴欠税"
+msgstr "催缴欠税 — 发信 {gold} 金"
 
 msgid "card.purse.poor"
 msgstr "拮据"

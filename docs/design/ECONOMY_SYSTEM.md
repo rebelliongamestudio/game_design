@@ -131,7 +131,7 @@ A house owes the crown `crown_share_permille` of its tax. While its regard is 0 
 - **A house that thinks ill of the crown withholds**: a part of its dues for each point of regard below 0 (`dues_withhold_permille_per_point`), up to `dues_withhold_max_permille`.
 - **A house whose member stands openly in a faction** withholds at least what the faction's stage asks of it, whatever its regard ([COUNCIL_SYSTEM.md](COUNCIL_SYSTEM.md), "Factions").
 
-What it withholds is written down as **unpaid dues**, with the reason, and the Steward writes when a house begins. The king may:
+What it withholds is written down as **unpaid dues**, with the reason, and the Steward writes once a house owes `dues_letter_least_gold` in all: a few gold are no matter for the king. Her letter's orders name what sending each costs. The king may:
 
 - **press** (`DUES_PRESS`): the house pays at once what its purse can, the rest stays owed, and it remembers;
 - **forgive** (`DUES_FORGIVE`): the debt is struck out, and the house remembers that too, in proportion to what it owed, so forgiving a small debt buys little;

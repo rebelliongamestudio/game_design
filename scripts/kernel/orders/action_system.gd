@@ -532,6 +532,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 	# Opinions before, so a direct loss (a punishment) counts as this order's
 	# cost without changing the effects shape (OrderCosts).
 	var before := OrderCosts.snapshot_opinions(state)
+	var adviser := SuggestionGenerator.adviser(state, req)
 	var effects: Array[Effect] = []
 	var named: Variant = rule.named()   # the order's name, a message
 	var cost := __treasury_price(req, state)
@@ -814,7 +815,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			var code := String(req.params["regiment"])
 			_send_courier(state, effects, code, CourierOrder.Carry.new(int(req.params["days"])), Msg.make("outcome.carry.carry_days", {"n": int(req.params["days"])}))
 		"LAW_SET":
-			sig_params = _decree(state, effects, req)
+			sig_params = _decree(state, effects, req, adviser)
 			decreed = sig_params
 		FactionOrders.NEGOTIATE:
 			# The demand's decree is a decree like any other, its fees with it.
@@ -898,8 +899,9 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			effects.append(Change.OfMetric.new("regard", data.bal("house_memory_press"), Msg.make("house.reason.pressed", {"gold": taken})))
 		"DUES_FORGIVE":
 			var family := HouseContract.find(data, state, str(req.params["house"]))
-			var struck := HouseContract.forgive(data, state, family)
-			effects.append(Change.OfMetric.new("regard", data.bal("house_memory_forgive"), Msg.make("outcome.dues.forgiven", {"house": family, "gold": struck})))
+			var worth := HouseContract.forgive_worth(data, state, family)
+			var forgiven := Msg.make("outcome.dues.forgiven", {"house": family, "gold": HouseContract.forgive(data, state, family)})
+			effects.append(Change.OfMetric.new("regard", float(worth), forgiven) if worth > 0 else Effect.Note.new("regard", forgiven))
 		"HOUSE_SUMMON":
 			var family := HouseContract.find(data, state, str(req.params["house"]))
 			var c := HouseSummons.send(data, state, family, req.params.get("regiments", []))
@@ -996,12 +998,12 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 	var cd := rule.cooldown_ticks
 	if cd > 0:
 		state.cooldowns[__cooldown_key(req)] = state.tick + cd
-	var drift := __judge(state, req.action_code, sig_params, decreed)
+	var drift := __judge(state, req.action_code, sig_params, decreed, adviser)
 	if req.action_code == FactionOrders.NEGOTIATE:   # the law is judged beside the bargain
-		drift.append_array(__judge(state, CourierOrder.Decree.ACTION, decreed, decreed))
+		drift.append_array(__judge(state, CourierOrder.Decree.ACTION, decreed, decreed, adviser))
 	if not decreed.is_empty() and not decreed.has("resend"):
 		drift.append_array(DevelopmentSystem.decree_opinions(data, state,
-			String(decreed["law"]), String(decreed["value"])))
+			String(decreed["law"]), String(decreed["value"]), adviser))
 	for at in state.promises.size():
 		var promise := state.promises[at]
 		if not promise.is_open() or promise.order != req.action_code:
@@ -1022,9 +1024,9 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 	# Every order carries a cost: always-rows ride along
 	# every time, the fallback row only when nothing above cost anything.
 	if OrderCosts.always(data, req.action_code):
-		effects.append_array(OrderCosts.charge(data, state, req.action_code, req.target))
+		effects.append_array(OrderCosts.charge(data, state, req.action_code, req.target, adviser))
 	elif not (req.action_code == "BATTLE_ORDER" and req.params.get("kind", "") == "surrender"):
-		OrderCosts.ensure(data, state, effects, drift, before, req.action_code, req.target)
+		OrderCosts.ensure(data, state, effects, drift, before, req.action_code, req.target, adviser)
 	if req.action_code == "LEDGER_AUDIT":
 		_file_audit(state, String(req.params["flow"]))
 	EventState.edit_of(state).note_action(req.action_code, state.tick)
@@ -1174,11 +1176,11 @@ func _send_supply(state: GameState, effects: Array[Effect], code: String, order:
 ## last takes. Returns the params the opinion drift reads: a range law's `delta`
 ## (new − old) beside the law and value, so its signature variant knows the
 ## direction. A re-send's params match no variant but the blank, drift-free row.
-func _decree(state: GameState, effects: Array[Effect], req: ActionRequest) -> Dictionary:
+func _decree(state: GameState, effects: Array[Effect], req: ActionRequest, adviser := "") -> Dictionary:
 	var law := str(req.params["law"])
 	var value := LawSystem.canonical(data, law, req.params["value"])
 	var again := LawDecrees.is_resend(data, state, law, value)
-	var sent := EventEffects.send_decree(data, state, effects, law, value)
+	var sent := EventEffects.send_decree(data, state, effects, law, value, adviser)
 	effects.append(Effect.Note.new("law", sent.reason))
 	if again:
 		return {"law": law, "resend": 1}
@@ -1194,12 +1196,13 @@ func _courier_fee(state: GameState, effects: Array[Effect], c: Courier, what: Va
 
 ## What the council thinks of an order `code` with `params` moves its opinions, and may set two
 ## ministers against each other (CouncilDebates), over the law itself where one was `decreed`: a
-## decree sent again carries no value (`_decree`), and moves nobody.
-func __judge(state: GameState, code: String, params: Dictionary, decreed: Dictionary) -> Array[Change.OfOpinion]:
+## decree sent again carries no value (`_decree`), and moves nobody. It never lowers the regard of the
+## `adviser` who proposed it.
+func __judge(state: GameState, code: String, params: Dictionary, decreed: Dictionary, adviser: String) -> Array[Change.OfOpinion]:
 	var row := OpinionDrift.row_for(data, code, params)
 	var sig: Dictionary = row.leaning if row != null else {}
 	var named: Variant = data.action_named(code)
-	var drift := OpinionDrift.apply(data, state, sig, named, row != null and row.monthly)
+	var drift := OpinionDrift.apply(data, state, sig, named, row != null and row.monthly, adviser)
 	var over: Variant = LawEffects.phrase(String(decreed["law"]), String(decreed["value"])) if decreed.has("value") else named
 	CouncilDebates.open(data, state, code, over, sig, drift)
 	return drift
