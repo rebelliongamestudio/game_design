@@ -1,4 +1,6 @@
-pose,min_change,max_change,notes
-angry,-100,-8,"THE TALK SHEET (#760): the person's opinion of the crown fell this far in the beat (the kernel's changes, never the model's tone); the first row that holds wins, and no row (a change of 0) leaves them listening"
-displeased,-7,-1,a loss of goodwill
-pleased,1,100,a gain of goodwill
+pose,min_change,max_change,trait_code,notes
+angry,-100,-3,wrathful,"THE TALK SHEET (#760): the person's opinion of the crown fell or rose this far in the beat (the kernel's changes, never the model's tone); the first row that holds wins, and no row (a change of 0) leaves them listening. A row with a trait_code holds only for a person with that trait: the wrathful are angry at a smaller loss"
+angry,-100,-8,,a large loss of goodwill
+displeased,-7,-1,,a loss of goodwill
+amused,1,2,,a small gain: a wry half-smile
+pleased,3,100,,a large gain
