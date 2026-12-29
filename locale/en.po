@@ -1983,6 +1983,9 @@ msgstr "The harvest"
 msgid "card.field.wealth"
 msgstr "Wealth"
 
+msgid "card.field.wasted"
+msgstr "Laid waste"
+
 msgid "card.field.weather"
 msgstr "Weather"
 
@@ -2691,6 +2694,11 @@ msgid "card.waste_land.yield"
 msgid_plural "card.waste_land.yield"
 msgstr[0] "{pct}% less grain, cattle and sheep for {n} month"
 msgstr[1] "{pct}% less grain, cattle and sheep for {n} months"
+
+msgid "card.wasted"
+msgid_plural "card.wasted"
+msgstr[0] "Stores and fields burned. Whole again in {n} month"
+msgstr[1] "Stores and fields burned. Whole again in {n} months"
 
 msgid "card.weather_roads"
 msgstr "{weather} — {roads}"
