@@ -164,7 +164,7 @@ func test_the_next_letter_tells_the_days_between() -> void:
 	assert_gt(int(between["dead"]), 0, "the days between cost men")
 	s = GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
 	var battle: Battle = s.battles[0]
-	BattleLetters.route(repo, s, BattleNews.of_rows([{"kind": "break", "battle_id": battle.id, "codes": [m[1]]}]), [])
+	BattleLetters.route(repo, s, BattleNews.of_rows([{"kind": "break", "battle_id": battle.id, "codes": [m[1]]}]), [], [])
 	var letters := _battle_letters(s)
 	assert_eq(letters.size(), 2)
 	var text := _text_of(letters.filter(func(l: Missive) -> bool: return "breaks and flees" in _text_of(l))[0])
@@ -184,7 +184,7 @@ func test_a_militia_gone_home_is_told_in_the_letter_of_the_battle_that_ended() -
 	BattleLetters.route(repo, s, BattleNews.of_rows([
 		{"kind": "end", "battle_id": b.id, "why": "routed", "winner": "def", "att": [], "def": b.def.units, "rounds": 2,
 			"town": "altnesbury", "place_x_m": int(b.spot.place_x_m), "place_y_m": int(b.spot.place_y_m), "left": []}]),
-		[{"kind": MissiveWriter.MILITIA_HOME, "town": "altnesbury", "prisoners": 0, "to": "", "ours": true}])
+		SiegeNews.of_rows([{"kind": SiegeNews.MILITIA_HOME, "town": "altnesbury", "prisoners": 0, "to": "", "ours": true}]), [])
 	assert_eq(_battle_letters(s).size(), had + 1)
 	assert_string_contains(_text_of(_battle_letters(s).filter(func(l: Missive) -> bool: return "is over" in _text_of(l))[0]), "gone home")
 

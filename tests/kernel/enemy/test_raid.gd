@@ -539,7 +539,8 @@ func test_raiding_keeps_a_host_in_the_field_but_not_for_ever() -> void:
 			return
 		var today := s.absolute_day()
 		Play.day(engine, s, true)
-		for e: Dictionary in engine.day_siege:
+		for news in engine.day_siege:
+			var e := news.to_dict()
 			if String(e.get("host", "")) == main and String(e.get("kind", "")) == "siege_begin" and begun < 0:
 				begun = today
 				town = String(e["town"])

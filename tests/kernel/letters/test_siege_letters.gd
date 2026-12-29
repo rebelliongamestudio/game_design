@@ -14,7 +14,7 @@ func before_each() -> void:
 
 
 func _route(events: Array) -> void:
-	SiegeLetters.route(siege.repo, siege.state, events)
+	SiegeLetters.route(siege.repo, siege.state, WarNews.of_saved(events))
 	siege.brought()
 
 
@@ -149,7 +149,7 @@ func test_each_end_has_its_own_words() -> void:
 func test_it_rides_to_the_capital() -> void:
 	siege.repo.balance["courier_base_km_per_day"] = 80.0
 	var before := _letters().size()
-	SiegeLetters.route(siege.repo, siege.state, [_event("repulsed", {"ladders": true})])
+	SiegeLetters.route(siege.repo, siege.state, WarNews.of_saved([_event("repulsed", {"ladders": true})]))
 	assert_eq(_letters().size(), before, "not yet with him")
 	var rider: Courier = siege.state.couriers.back()
 	assert_eq(CourierCard.carrying_words(siege.repo, siege.state, rider),

@@ -160,7 +160,7 @@ static func __stand_by(repo: DataRepository, state: GameState, rec: Siege, ways:
 ## The terms of record `id` on this day of its siege: an offer that waits is answered, an agreement that a
 ## relief or a missing payment undoes is off; while a relief still fights for it the gates stay shut.
 ## Events, named with `prefix`: terms_agreed, terms_refused and terms_off. True when the gates open today.
-static func day(repo: DataRepository, state: GameState, id: String, prefix: String, lead: String, events: Array) -> bool:
+static func day(repo: DataRepository, state: GameState, id: String, prefix: String, lead: String, events: Array[WarNews]) -> bool:
 	var offer := state.sieges[id].terms
 	if offer == null:
 		return false
@@ -193,10 +193,13 @@ static func undone(repo: DataRepository, state: GameState, rec: Siege) -> Dictio
 	return Msg.ok()
 
 
-static func __told(state: GameState, id: String, kind: String, lead: String) -> Dictionary:
+static func __told(state: GameState, id: String, kind: String, lead: String) -> SiegeNews.Terms:
 	var offer := state.sieges[id].terms
-	return {"kind": kind, "host": lead, "town": state.sieges[id].town, "day": state.absolute_day(),
-		"garrison": offer.garrison, "days": maxi(offer.falls_on - state.absolute_day(), 0), "reason": offer.reason}
+	var news: SiegeNews.Terms = SiegeNews.of(kind, lead, state.sieges[id].town, state.absolute_day())
+	news.garrison = offer.garrison
+	news.days = maxi(offer.falls_on - state.absolute_day(), 0)
+	news.reason = offer.reason
+	return news
 
 
 ## The gates of record `id`'s town open as agreed: the gold is paid, and a garrison that gives itself up is

@@ -159,7 +159,7 @@ func test_called_off_battle_freezes_and_can_be_delivered() -> void:
 	assert_eq(terminal.kind, "end")
 	assert_eq(state.battles.size(), 0)
 	assert_eq(BattleRecord.find(state, 53).outcome.why, "called_off")
-	assert_eq(SiegeSystem.battles_called_off([terminal.to_dict()]).size(), 1, "the sieges' day hands it to the letters")
+	assert_eq(SiegeSystem.battles_called_off([terminal] as Array[WarNews]).size(), 1, "the sieges' day hands it to the letters")
 	var payload := MissiveWriter.king_report_payload(repo, state, [terminal])
 	assert_eq(payload.details.battle_id, 53)
 	assert_eq(payload.details.outcome.why, "called_off")

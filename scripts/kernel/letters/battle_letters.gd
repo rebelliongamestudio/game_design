@@ -12,37 +12,46 @@ const QUIET: Array[String] = [BattleNews.JOIN, BattleNews.MERGE, BattleNews.DUEL
 	BattleNews.SMALL_FORCE, BattleNews.DECISION, BattleNews.ROUND, BattleNews.WITHDRAWAL, BattleNews.PURSUIT]
 
 
-## Files the letters of the day: `battles`, the news of its battles, and `others`, the events of its sieges and
-## raids, wherever they are fought. Each battle has its own, with the raid that came of it. News of no battle goes in
+## What a letter tells besides its battles.
+class Besides:
+	extends RefCounted
+	var sieges: Array[SiegeNews] = []
+	var raids: Array = []
+
+	func is_empty() -> bool:
+		return sieges.is_empty() and raids.is_empty()
+
+
+## Files the letters of the day: `battles`, `sieges` and `raids` (their events), wherever they are fought. Each
+## battle has its own, with the raid that came of it. News of no battle goes in
 ## one letter of its own, but a militia that goes home as the battle at its town ends is told of in that battle's.
-static func route(repo: DataRepository, state: GameState, battles: Array[BattleNews], others: Array) -> void:
+static func route(repo: DataRepository, state: GameState, battles: Array[BattleNews], sieges: Array[SiegeNews], raids: Array) -> void:
 	var fought: Dictionary[int, Array] = {}
-	var besides: Dictionary[int, Array] = {}
+	var besides: Dictionary[int, Besides] = {}
 	var elsewhere: Array[BattleNews] = []
-	var other: Array = []
+	var other := Besides.new()
 	for news in battles:
 		if news.battle_id < 0:
 			elsewhere.append(news)
 		else:
 			# a battle merged into another during the day is told with it
 			(fought.get_or_add(Battle.canonical(state, news.battle_id), []) as Array).append(news)
-	for event: Dictionary in others:
-		var of := __ended_at(battles, String(event["town"])) if event["kind"] == MissiveWriter.MILITIA_HOME \
-			else int(event.get("battle_id", -1))
-		if of < 0:
-			other.append(event)
-		else:
-			(besides.get_or_add(Battle.canonical(state, of), []) as Array).append(event)
+	for news in sieges:
+		var of := __ended_at(battles, news.town) if news is SiegeNews.MilitiaHome else -1
+		(other if of < 0 else besides.get_or_add(Battle.canonical(state, of), Besides.new()) as Besides).sieges.append(news)
+	for event: Dictionary in raids:
+		var of := int(event.get("battle_id", -1))
+		(other if of < 0 else besides.get_or_add(Battle.canonical(state, of), Besides.new()) as Besides).raids.append(event)
 	var ids := fought.keys()
 	ids.append_array(besides.keys().filter(func(id: int) -> bool: return not fought.has(id)))
 	ids.sort()
 	for id: int in ids:
 		var today: Array[BattleNews] = []
 		today.assign(fought.get(id, []))
-		__file_battle(repo, state, id, today, besides.get(id, []))
+		__file_battle(repo, state, id, today, besides.get(id, Besides.new()))
 	__forget_ended(state)
 	if not elsewhere.is_empty() or not other.is_empty():
-		MissiveLog.add(repo, state, MissiveWriter.battle_report(repo, state, elsewhere, other))
+		MissiveLog.add(repo, state, MissiveWriter.battle_report(repo, state, elsewhere, other.sieges, other.raids))
 
 
 ## The battle at `town` that ended today, -1 for none.
@@ -53,13 +62,13 @@ static func __ended_at(battles: Array[BattleNews], town: String) -> int:
 	return -1
 
 
-static func __file_battle(repo: DataRepository, state: GameState, id: int, today: Array[BattleNews], others: Array) -> void:
+static func __file_battle(repo: DataRepository, state: GameState, id: int, today: Array[BattleNews], others: Besides) -> void:
 	var held := __take_held(state, id)
 	var report := __report(repo, state, id, today, others)
 	if not others.is_empty() or today.any(tells) or today.any(__march_lost.bind(repo, state)):
 		var told := fold(held + today)
 		report.event_tokens.assign(__tokens(told))
-		var letter := MissiveWriter.battle_report(repo, state, told, others)
+		var letter := MissiveWriter.battle_report(repo, state, told, others.sieges, others.raids)
 		letter.battle = Missive.Fought.of_report(report)
 		MissiveLog.add(repo, state, letter)
 	else:
@@ -67,8 +76,8 @@ static func __file_battle(repo: DataRepository, state: GameState, id: int, today
 	BattleEvents.receive_report(state, report)
 
 
-static func __report(repo: DataRepository, state: GameState, id: int, battles: Array[BattleNews], others: Array) -> KingReport:
-	var report := MissiveWriter.king_report_payload(repo, state, battles, others)
+static func __report(repo: DataRepository, state: GameState, id: int, battles: Array[BattleNews], others: Besides) -> KingReport:
+	var report := MissiveWriter.king_report_payload(repo, state, battles, others.sieges, others.raids)
 	report.battle_id = id
 	report.day = state.absolute_day()
 	report.event_tokens.assign(__tokens(battles))
