@@ -56,3 +56,75 @@ func test_a_shared_record_written_in_place_is_found() -> void:
 	state = SuiteData.campaign(repo, 42)
 	for field in SuiteData.SHARED_RECORDS:
 		assert_true(first.call(state, field).extra.is_empty(), "built anew for the next test")
+
+
+## A repository with nothing but the tables SOURCES names for a bucket has the same bucket: the kernel reads
+## no other for it. A table missing from the list would let two tests that differ in it share.
+func test_a_shared_bucket_is_worked_out_from_its_sources_alone() -> void:
+	var full := SuiteData.repo()
+	for owner: StringName in SuiteData.SOURCES:
+		assert_eq(_contents(_alone(full, owner), owner), _contents(full, owner), owner)
+
+
+func test_a_table_changed_is_not_shared_with_the_others() -> void:
+	var plain := SuiteData.repo()
+	for owner: StringName in SuiteData.SOURCES:
+		for table: StringName in SuiteData.SOURCES[owner]:
+			var changed := SuiteData.repo()
+			_change(changed, table)
+			assert_ne(SuiteData.sources_hash(changed, owner), SuiteData.sources_hash(plain, owner), "%s: %s" % [owner, table])
+	for change: Array in [[&"map_economy", &"production"], [&"road_graph", &"routes"]]:
+		var before := _contents(SuiteData.repo(), change[0])
+		var changed := SuiteData.repo()
+		_change(changed, change[1])
+		assert_ne(_contents(changed, change[0]), before, "worked out from its own tables")
+		assert_eq(_contents(SuiteData.repo(), change[0]), before, "and the others have what they had")
+
+
+func test_a_third_repository_gets_what_the_second_worked_out() -> void:
+	SuiteData.repo().derived_cache.bucket(&"map_economy")
+	var second := MapEconomy.land_grid(SuiteData.repo())
+	var third := SuiteData.repo()
+	assert_same(MapEconomy.land_grid(third), second)
+	assert_true(second.is_read_only(), "nobody writes what the others read")
+	third.cells.erase(third.cells.keys()[0])
+	assert_same(MapEconomy.land_grid(third), second, "as any bucket: until it is dropped")
+	third.derived_cache.drop(&"map_economy")
+	assert_not_same(MapEconomy.land_grid(third), second)
+
+
+func test_a_network_on_a_grid_built_by_hand_is_not_shared() -> void:
+	for i in 2:
+		RoadGraph.courier_of_pack(SuiteData.repo())
+	var shared := RoadGraph.courier_of_pack(SuiteData.repo())
+	assert_same(RoadGraph.courier_of_pack(SuiteData.repo()), shared)
+	var walled := SuiteData.repo()
+	MarchPath.use(walled, MarchPath.build(walled, 9, 5, 1000, PackedByteArray(range(45).map(func(_i: int) -> int: return 0)), true), true)
+	assert_not_same(RoadGraph.courier_of_pack(walled), shared)
+	assert_same(RoadGraph.courier_of_pack(SuiteData.repo()), shared, "nor does it take the others' place")
+
+
+## A repository that shares with nobody and has the tables of `owner` alone, on the grid that `data` has.
+func _alone(data: DataRepository, owner: StringName) -> DataRepository:
+	var out := DataRepository.new()
+	for table: StringName in SuiteData.SOURCES[owner]:
+		out.set(table, data.get(table))
+	if owner == &"road_graph":
+		MarchPath.use(out, MarchPath.of_pack(data, true), true)
+	return out
+
+
+## The whole bucket `owner` of `data`, as a hash of its values.
+func _contents(data: DataRepository, owner: StringName) -> int:
+	SuiteData.work_out(data, owner)
+	return hash(data.derived_cache.bucket(owner).values().map(func(value: Variant) -> Variant:
+		return [value.nodes, value.edges] if value is RoadGraph else value))
+
+
+## Takes one row out of `table`.
+func _change(data: DataRepository, table: StringName) -> void:
+	var rows: Variant = data.get(table)
+	if rows is Dictionary:
+		rows.erase(rows.keys()[rows.size() / 2])
+	else:
+		rows.remove_at(rows.size() / 2)
