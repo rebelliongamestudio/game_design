@@ -428,7 +428,9 @@ func step(delta: float) -> bool:
 			moved = true
 		var owed := _walk.owes(code)  # still in the day before: what he does next waits too
 		if not settling and not owed: _sync_action(code)
+		var plays := piece.clip.action
 		_walk.turn_piece(ctx, game, code, pieces[code], delta, turn_deg_per_s, _place)
+		Map3DUnitAction.resume(repo, code, piece, plays)
 		if not settling and not owed and piece.clip.action == played and _walk.at_rest(code, piece): _resting[code] = true
 	# Stage progress changes even when every soldier and the camera stand still.
 	for code: String in pieces:

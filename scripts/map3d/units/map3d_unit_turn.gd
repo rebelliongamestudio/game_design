@@ -94,7 +94,7 @@ static func _provider(piece: Map3DPiece, rule: Map3DLocomotionPolicy.Policy) -> 
 	return Map3DOwnPivot.solve if own else rule.solve
 
 
-## Ends a stepped turn where it stands: its figures replay the piece's clip (Map3DLayerUnits._sync_action).
+## Ends a stepped turn where it stands: its figures replay the piece's clip (Map3DUnitAction.resume).
 static func stop(piece: Map3DPiece) -> void:
 	if piece.turn != null:
 		piece.turn = null
