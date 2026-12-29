@@ -41,7 +41,7 @@ The stand-off is the tense, ceremonious moment before a medieval battle, and a m
 - **The steps follow one another on that day**: the envoys, the champions, the king's rite, and then the choice of tactics. A step that cannot be held is left out: no envoys ride where the enemy cannot bind himself (§4), and there is no champions' step where either side has nobody to send. The rite is asked all the same.
 - **An enemy host that has just parleyed** neither sends envoys nor calls a champion nor takes up a call again for `parley_cooldown_days`; it declines the crown's call at no cost to it. The days begin when envoys reach terms and when the champions' step is settled, even in silence. The king's rite is not bound by them.
 - **Battles that merge** keep what is done: a merged battle that has had its rites holds no others.
-- Where the battle stopped the clock at the first contact ([GAME_RULES.md](GAME_RULES.md), "The start of a battle") this is its second stop, else its first.
+- The rites are a battle's second stop where it stopped the clock at the first contact ([GAME_RULES.md](GAME_RULES.md), "The start of a battle"), else its first.
 
 ## 4. Who decides, and whom terms bind
 
@@ -67,7 +67,7 @@ One rider from each side meets in the middle. The enemy opens with one of four t
 
 A foray with no host of the invasion beside it may always be asked to go home for nothing, and the king may always give no terms. What the treasury does not hold cannot be offered.
 
-**What the enemy wants** is a score (`BattleEnvoys.reluctance`): his odds as he weighs any fight, his men's morale, his days of supply, and his commander's boldness and temper. One who would rather not fight asks a truce, and one who wants the battle has no terms. Between them, one who is much the stronger and not greedy bids the crown leave, and the rest ask gold. What gold is worth to him goes by his doctrine's greed, and by more for a venal or vain commander. A host that would win easily does not leave; a hungry one may. The rows are `envoys_*`.
+**What the enemy wants** is a score (`BattleEnvoys.reluctance`): his odds as he weighs any fight, his men's morale, his days of supply, and his commander's boldness and temper. One who would rather not fight asks a truce, and one who wants the battle has no terms. Between them, one who is much the stronger and not greedy bids the crown leave, and the rest ask gold. What gold is worth to him goes by his doctrine's greed, and it is worth more to a venal or vain commander. A host that would win easily does not leave; a hungry one may. The rows are `envoys_*`.
 
 **The price** is `envoys_price_permille` of what the host's target yields in a month, in whole tens, at least `envoys_price_min`: never a flat sum.
 
@@ -76,7 +76,7 @@ A foray with no host of the invasion beside it may always be asked to go home fo
 | Terms | What happens |
 |---|---|
 | **Gold** | It becomes the host's plunder. A foray goes home; a main or reserve host grants a truce only |
-| **A truce** | It lasts `parley_truce_days`. The bound hosts camp where they stand, fed as on any other day. They march on nothing and besiege nothing, a siege they held is lifted, and no battle starts with them. A column of theirs in another battle fights that one out. Then they set out for the same target |
+| **A truce** | It lasts `parley_truce_days`. The bound hosts camp where they stand, fed as on any other day. They march on nothing, besiege nothing and raid nothing, a siege they held is lifted, and no battle starts with them. A column of theirs in another battle fights that one out. Then they set out for the same target |
 | **The foray goes home** | It leaves unhurt |
 | **The crown leaves with honour** | Its units march to their nearest held town, lose no morale or supply, and enter no battle for `battle_disengage_days` |
 
@@ -173,7 +173,7 @@ The kernel has decided everything when a show begins: skipping, reloading or loo
 - **The camera** moves to see both lines and the ground between as the window opens (`map3d_parley_camera_m`). The player may move it freely after.
 - **The envoys**: a mounted man of each side, under his realm's banner, rides from the front of his commander's unit to the middle while the king chooses, and then rides back.
 - **The duel**: the two champions ride out, each with a crest and the surcoat and horse cloth in his realm's colour. They salute, make one to three passes and meet their fate: a fall, a man thrown from the saddle, a captive led away at a walk, a man riding off wounded. The winner's own block of foot raises its weapons. It lasts `map3d_duel_show_s` real seconds at most, and a left click on the map ends it.
-- **The rite**: as the window tells the result, the commander of the crown's side rides out from behind his block, round its flank, to the open ground before it, does his part and rides back. A left click ends it (`map3d_rite_*`).
+- **The rite**: as the window tells the result, the commander of the crown's side rides out from behind his block, round its flank, to the open ground before it, does his part and rides back. A left click ends it, and so does the start of the battle, which sends everyone back (`map3d_rite_*`).
   - *A banneret*: the man rides out to him and salutes, he answers, and the crown's lines cheer. Where the commander himself is raised, a knight of his own unit rides out and salutes him.
   - *A prayer*: he faces his men in silence, and nobody moves.
   - *The royal banner*: a rider under the realm's flag comes up beside him, and the lines cheer.
@@ -189,5 +189,6 @@ All of it is listed in issue #1306, with what stands in for it now: a herald wit
 
 - **The kernel decides and the map shows.** Offers, scores, draws and effects are the kernel's, given as codes and messages. The map derives the show from the kernel's record and saves nothing.
 - **The same save gives the same rites.** The enemy's choices use no dice, and the duel draws from the kernel's one stream. A save made while a choice waits loads to the same question.
-- **Every effect carries its reason, and every price is shown before it is paid**, worked out by the rule that charges it: under each answer what it charges, and for each man what his house will feel if he falls.
+- **Every effect carries its reason, and every price is shown before it is paid** (§6), worked out by the rule that charges it.
+- **Authored lines** name no kingdom and follow [I18N.md](I18N.md).
 - **One path.** The rites use the battle decision that stops the clock, and the ordinary rules for prisoners, a family's loss, wounds and a vacant command.
