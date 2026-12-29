@@ -143,9 +143,10 @@ func test_outcomes_drain_into_next_report() -> void:
 	engine.advance(s)
 	engine.actions.execute(ActionRequest.make("LAW_SET", {"law": "tax_rate", "value": "6"}), s)
 	var r := engine.advance(s)
-	assert_eq(r.outcomes.size(), 1)
+	# the decree, and what the capital paid for it as it arrived
+	assert_eq(r.outcomes.map(func(o: OrderOutcome) -> String: return o.action_code),
+		["LAW_SET", LawEffects.OUTCOME])
 	assert_eq(s.recent_outcomes.size(), 0)
-	assert_eq(r.outcomes[0].action_code, "LAW_SET")
 
 ## The crown's own provinces pay their taxes in full (the month's line
 ## itself is test_the_months_end_settles_the_three_pools): the manors the
