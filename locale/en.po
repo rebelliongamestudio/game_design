@@ -4093,6 +4093,15 @@ msgstr "He sits down. For a while neither of you can think of anything to say, a
 msgid "council.template.event_c0_34t_home.any.0.text"
 msgstr "He wants to be sure that he has heard you. Nobody? Nobody. He takes out his book and looks at it, and does not seem to know what it is for now. Then he folds up the table. One of the legs sticks, and you hold it while he pushes. By evening both camps are taking down their tents, and men who have been watching each other all this time are lending each other mallets. Your brother goes home. He does not come to court again, and nobody told him to stay away."
 
+msgid "council.template.event_c0_34ta_away.any.0.text"
+msgstr "He nods. He had thought so, he says, but one ought to ask. He folds the table himself, and the servant takes the stools. Halfway across the field he turns round, and you both wait. It is only that the grass is wet, and he wanted to tell you not to stand about in it. He has left the stockings. Your man takes them back with him, and they are sent upstairs."
+
+msgid "council.template.event_c0_34ta_half.any.0.text"
+msgstr "He sits down. For a while neither of you can think of anything to say, and you both look at the grass. Then he says that he will want the mornings. You had thought that he would want more. It is written out on the folding table, and the wind takes the first copy. When your daughter hears of it, she asks which half. Aymer moves out of the room with the good chimney the same night, into the one next to his father's. It is colder there. He says that he does not mind."
+
+msgid "council.template.event_c0_34ta_home.any.0.text"
+msgstr "He wants to be sure that he has heard you. Nobody? Nobody. He takes out his book and looks at it, and does not seem to know what it is for now. Then he folds up the table. One of the legs sticks, and you hold it while he pushes. By evening both camps are taking down their tents, and men who have been watching each other all this time are lending each other mallets. Aymer rides over at dusk with the stockings already on, and father and son go home together. Your brother does not come to court again, and nobody told him to stay away."
+
 msgid "council.template.event_c0_34v_block.any.0.text"
 msgstr "The boots will not go on again, and it is raining, so he goes out in his stockings after all. {The_steward} has the sheet with what he said about the lords, and about their men. He asks her whether it is all there. It does not take long. Somebody has to tell Aymer, and the council looks at its hands for some time before it is settled who."
 
@@ -12097,6 +12106,66 @@ msgid "data.chapter_choice.c0_34t.home.effects.7"
 msgstr "men took up arms against the crown, and nothing came of it"
 
 msgid "data.chapter_choice.c0_34t.home.label"
+msgstr "Go home, all of you. Nobody will be asked where he was"
+
+msgid "data.chapter_choice.c0_34ta.away.effects.0"
+msgstr "the duke asked for terms, and was sent away"
+
+msgid "data.chapter_choice.c0_34ta.away.effects.1"
+msgstr "the king does not bargain with rebels"
+
+msgid "data.chapter_choice.c0_34ta.away.label"
+msgstr "Take your table away"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.1"
+msgstr "the king gave his brother half of the crown"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.2"
+msgstr "he has his chair beside the king's, and needs no party"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.3"
+msgstr "his chair stands beside the king's"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.4"
+msgstr "his father sits beside the king now"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.5"
+msgstr "he came back with his father"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.6"
+msgstr "half of the crown, and he had to ask for it in a field"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.7"
+msgstr "half of what was to be hers, given to him"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.8"
+msgstr "half of the crown was the price of peace"
+
+msgid "data.chapter_choice.c0_34ta.half.label"
+msgstr "Half of it, then. Sit down"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.1"
+msgstr "the king and his brother agreed that everybody should go home"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.2"
+msgstr "everybody went home, and nobody was asked where he had been"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.3"
+msgstr "his father has gone home, and so may he"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.4"
+msgstr "she was not asked where she had been"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.5"
+msgstr "he was not asked where he had been"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.6"
+msgstr "the men came home, from both sides"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.7"
+msgstr "men took up arms against the crown, and nothing came of it"
+
+msgid "data.chapter_choice.c0_34ta.home.label"
 msgstr "Go home, all of you. Nobody will be asked where he was"
 
 msgid "data.chapter_choice.c0_34v.block.effects.10"
