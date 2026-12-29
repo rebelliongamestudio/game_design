@@ -132,6 +132,8 @@ var drill_every := 0
 var rising := 0
 ## Whether he heeds what he is told of his capital (KingCapital), whatever kind of king he is.
 var heeds := false
+## Called at the end of each day of a reign, for a trial that looks at the state or changes it (`player`); none by itself.
+var each_day := Callable()
 
 var __realm := ""
 var __fork_months := 0  ## how long each answer of an event is tried on a copy (answers); 0 for a plain reign
@@ -221,6 +223,15 @@ func __fork(king: String, taken: String) -> void:
 	__forks.append(row)
 
 
+## `king` reigns on from `save` until month `last` has closed: {hosts, error}, as `play` gives them.
+func go_on(king: String, save: Dictionary, last: int) -> Dictionary:
+	player.kernel = Kernel.new(repo)
+	player.run(&"adopt_state", [GameState.from_dict(save)])
+	__begin()
+	var why := __reign(king, last, {"month": [], "year": {}, "gold": {}})
+	return {"hosts": __hosts, "error": why}
+
+
 ## The figures at the end of month `last`, when the event that waits in `save` gets the answer `choice`.
 func follow(king: String, save: Dictionary, choice: String, last: int) -> Dictionary:
 	player.kernel = Kernel.new(repo)
@@ -250,6 +261,8 @@ func __reign(king: String, months: int, out: Dictionary) -> String:
 			__nudge()
 		__look()
 		__count_food()
+		if each_day.is_valid():
+			each_day.call()
 		if not day.ticked:
 			__moved(before, "the days between")
 		if day.ticked:
