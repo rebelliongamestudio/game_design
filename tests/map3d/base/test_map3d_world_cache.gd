@@ -4,6 +4,7 @@ extends SessionTest
 ## to one view at a time.
 
 const RunDir := preload("res://tests/run_dir.gd")
+const StaticLambdas := preload("res://tests/static_lambdas.gd")
 var _fixture := RunDir.dir("map3d_world_cache").path_join("test_map3d_cache_world.tscn")
 var _other := RunDir.dir("map3d_world_cache").path_join("test_map3d_cache_other.tscn")
 var _terrain := RunDir.dir("map3d_world_cache").path_join("test_map3d_cache_terrain.tscn")
@@ -216,6 +217,8 @@ func test_the_clear_ground_is_kept_for_the_next_view() -> void:
 	var a: Node3D = autofree(Map3DWorldLoader.instance(_fixture))
 	var first: Map3DCampGround = ask.call(a, 400.0)
 	assert_not_null(first)
+	var held := StaticLambdas.found().filter(func(at: String) -> bool: return at.begins_with("map3d/"))
+	assert_eq(held, [] as Array[String], "nothing the map keeps until the engine leaves holds a lambda")
 	assert_true(is_same(ask.call(autofree(Map3DWorldLoader.instance(_fixture)), 400.0), first), "the same scene opened again")
 	assert_false(is_same(ask.call(a, 300.0), first), "another step along the roads")
 	first = ask.call(a, 400.0)
