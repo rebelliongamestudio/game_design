@@ -10,7 +10,7 @@ signal kingdom_changed(code: String)
 const TOOLTIP_OFFSET := Vector2(20.0, 24.0)
 ## What the hover names beside the cursor.
 const NAMED_KINDS: Array[MapTarget.Kind] = [MapTarget.Kind.BURG, MapTarget.Kind.MANOR, MapTarget.Kind.REGIMENT,
-	MapTarget.Kind.BATTLE, MapTarget.Kind.LANDMARK]
+	MapTarget.Kind.BATTLE, MapTarget.Kind.LANDMARK, MapTarget.Kind.CAMP]
 
 var ctx: Map3DContext
 ## The camera this part reads (Map3DCameraView), given at bind.
@@ -66,7 +66,7 @@ func bind(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_game: Map3DGameView, p_
 ## nothing or have to be absurdly generous.
 ## Screen space matches what the player is actually aiming at.
 ##
-## What is drawn over the rest is asked first: a far symbol, a piece's
+## What is drawn over the rest is asked first: a far symbol, an enemy camp's plate, a piece's
 ## own figures; then what stands on the ground under `pos`, and the ground last.
 func pick_at(pos: Vector2) -> MapTarget:
 	var battle := hud.battles().battle_at(pos)
@@ -79,6 +79,9 @@ func pick_at(pos: Vector2) -> MapTarget:
 	# A far symbol is clicked where it is drawn, over a town's centre or the sky.
 	for i: int in range(armies.size() - 1, -1, -1):  # later ink is painted on top
 		if (armies[i] as ArmyMark).rect.has_point(pos): return army_pick(armies[i])
+	var camp := hud.enemy_camps().host_at(pos)
+	if camp != "":
+		return MapTargets.on_map(ctx.repo, MapTarget.camp(camp), game.state())
 	var badges := hud.badges().badges().filter(func(b: ManorBadge) -> bool: return b.rect.has_point(pos))
 	# Pieces round a town overlap on screen (the near one's box over the far
 	# one's figures): the piece whose FIGURES the click's ray

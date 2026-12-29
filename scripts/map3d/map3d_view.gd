@@ -55,6 +55,7 @@ var _weather := Map3DLayerWeather.new()
 var _picker := Map3DPicker.new()
 var _selection := Map3DSelection.new()
 var _supply := Map3DSupplyLines.new()
+var __enemy_roads := Map3DEnemyRoads.new()
 var _input := Map3DInput.new()
 ## How the map shows itself: the regiments, symbols or figures, the theme.
 var _mode := Map3DDisplayMode.new()
@@ -267,6 +268,7 @@ func _load_lines() -> void:
 	_picker.bind(_ctx, _ctx.cam, _ctx.game, _tooltip, _borders, _hud, _units, _couriers, _mode)
 	_selection.bind(_ctx, _ctx.cam, _ctx.game, _lines, _markers, aim, _picker, _hud, _qual)
 	_supply.bind(_ctx, _ctx.game, _lines, aim, _units, _qual, _mode)
+	__enemy_roads.bind(_ctx, _ctx.game, _lines, _qual, _mode, _hud.enemy_camps())
 
 func _load_finish() -> void:
 	_loaded = true
@@ -385,6 +387,7 @@ func _process(delta: float) -> void:
 		_weather.step()
 		_dust.step()  # behind the pieces, the dust they raise
 		_supply.step(delta)  # the flowing lines, to the pieces as drawn
+		__enemy_roads.step(delta)
 	_picker.step()
 	if not _hovered:
 		return

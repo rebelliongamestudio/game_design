@@ -925,12 +925,12 @@ func test_a_long_way_his_walk_cannot_finish_in_time_is_galloped_to_arrive_with_h
 
 
 func test_from_his_blocks_far_side_he_gallops_round_and_stands_as_his_men_do() -> void:
-	# both commanders start 420 m outside their new blocks' right files, a long way from their places
-	# behind the rear rank; the foe's archers walk in (their turns in place lengthen the
+	# both commanders start 150 m outside their new blocks' right files, a long way from their places
+	# behind the rear rank, and one his gallop can ride while his men walk in; the foe's archers walk in (their turns in place lengthen the
 	# walk-in, Map3DBattleWalk.walk_share), the crown's horse gallop in
 	# as many figures as in the battle and as large, so that how far each starts is the fixture's alone
 	const SAME := {"map3d_piece_size": 1.0}
-	var f := _walk_in(false, 300.0, SAME)
+	var f := _walk_in(false, 150.0, SAME)
 	var repo: DataRepository = f["repo"]
 	var layer: Map3DLayerUnits = f["layer"]
 	var foot := String(f["foe"])
@@ -959,13 +959,13 @@ func test_from_his_blocks_far_side_he_gallops_round_and_stands_as_his_men_do() -
 	# with no gallop (no way is long) he walks the same way and stands seconds after them: his way
 	# keeps clear of where his men will STAND, so no rank walking out to its place comes over him
 	# (every frame of _walk_in: no jump, never inside his block)
-	var slow := _walk_in(false, 300.0, SAME.merged({"map3d_commander_hurry_far": 1000000.0}))
+	var slow := _walk_in(false, 150.0, SAME.merged({"map3d_commander_hurry_far": 1000000.0}))
 	assert_eq(int(slow["ran"][foot]), 0)
 	assert_lt(int(f["late"][foot]), int(slow["late"][foot]), "ahead of foot he stands sooner after his men for the gallop")
 	assert_lt(int(f["late"][horse]), 10, "ahead of horse he stands within a second of them too")
-	# the short way round from ahead of his first rank is still walked
+	# from ahead of his first rank, where he led the unit on the road, he comes in with them too
 	var near := _walk_in(false, 0.0, SAME)
-	assert_eq(int(near["ran"][foot]), 0, "a short way is walked")
+	assert_lt(int(near["late"][foot]), 10, "from ahead of his men he stands within a second of them")
 
 
 func test_no_ride_after_a_state_swap_or_from_nowhere() -> void:

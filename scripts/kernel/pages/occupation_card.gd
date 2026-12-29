@@ -21,6 +21,11 @@ static func under_the_name(repo: DataRepository, state: GameState, town: String,
 	return Msg.make(key, {"inner": inner, "outer": outer})
 
 
+## Whether `town` is held by arms, by either side.
+static func is_taken(repo: DataRepository, state: GameState, town: String) -> bool:
+	return __held(repo, state, town) != null
+
+
 ## Whether `town` is another realm's and the crown's men have taken it.
 static func is_ours(repo: DataRepository, state: GameState, town: String) -> bool:
 	var held := __held(repo, state, town)
@@ -35,7 +40,7 @@ static func say(card: FactCard.Land, repo: DataRepository, state: GameState) -> 
 		"day": state.absolute_day() - held.day + 1}))
 	if not is_ours(repo, state, card.code):
 		card.say("taken_by", held.by)
-		card.say("taken_brings", Msg.make("card.taken.brings_them"))
+		card.say("taken_brings", __brings(repo, state, card.code, "card.taken.brings_them"))
 		return
 	card.say("taken_from", MapObjects.realm_title(repo, held.from), RealmCards.page_of(repo, state, held.from))
 	var units := SiegeSystem.holders_of(repo, state, card.code)
@@ -45,8 +50,22 @@ static func say(card: FactCard.Land, repo: DataRepository, state: GameState) -> 
 	card.say("taken_garrison", Msg.make("card.taken.garrison", {"n": units.size(), "men": Msg.grouped(men)}))
 	card.say("taken_walls", Msg.make(WALLS[TownWalls.works_of(repo, state, card.code)]))
 	card.say("taken_stores", Msg.make("card.taken.stores"))
-	card.say("taken_brings", Msg.make("card.taken.brings_us"))
+	card.say("taken_brings", __brings(repo, state, card.code, "card.taken.brings_us"))
 	card.say("taken_kept", Msg.make("card.taken.kept"))
 	var worth := RevoltReport.worth_of(repo, state, card.code)
 	if not Msg.is_ok(worth):
 		card.say("taken_war", worth)
+
+
+## The share its holder gets of what the land makes, what that is, and the share that comes next.
+static func __brings(repo: DataRepository, state: GameState, town: String, key: String) -> Dictionary:
+	var month := HeldLand.month_of(repo, state, town)
+	@warning_ignore("integer_division")  # the shares are whole per cents
+	var said := {"share": HeldLand.share_of(repo, state, town) / 10, "tax": Msg.num(month.tax),
+		"strategic": Msg.num(month.strategic), "civil": Msg.num(month.civil), "next": ""}
+	var next := HeldLand.next_share(repo, state, town)
+	if next != null:
+		@warning_ignore("integer_division")
+		said["next"] = Msg.make("card.taken.next", {"share": next.share_permille / 10,
+			"date": Calendar.date_of_day(HeldLand.day_of(state, town, next))})
+	return Msg.make(key, said)

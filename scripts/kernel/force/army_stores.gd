@@ -52,10 +52,12 @@ static func eat_day(repo: DataRepository, state: GameState) -> void:
 
 
 ## One regiment's meal of the day now running, written to its record `entry`, taken with
-## Regiment.edit_of (a player's or a foe's — EnemyAi feeds its hosts through this): today's
-## share (day_bite) of the month's use where it stands now, never below 0.
-static func eat_one(repo: DataRepository, state: GameState, reg: Unit, entry: Regiment) -> void:
-	entry.supplies = maxi(0, entry.supplies - day_bite(supply_use(repo, reg, state), state.day))
+## Regiment.edit_of (a player's or a foe's — EnemyHostMarch feeds the hosts through this): today's
+## share (day_bite) of the month's use where it stands now, or `permille` of it, never below 0.
+static func eat_one(repo: DataRepository, state: GameState, reg: Unit, entry: Regiment, permille := 1000) -> void:
+	@warning_ignore("integer_division")  # whole units, rounded up
+	var eaten := (day_bite(supply_use(repo, reg, state), state.day) * permille + 999) / 1000
+	entry.supplies = maxi(0, entry.supplies - eaten)
 
 
 ## The days in hand of a regiment with no one left to feed.
@@ -113,15 +115,18 @@ static func hunger_day(repo: DataRepository, state: GameState, today := SupplyTo
 			continue   # it eats nothing: it never starves
 		if today.brought_ration(state, code):
 			continue
-		var supplies := state.regiments[code].supplies
-		var loss := 0
-		if supplies <= 0:
-			loss = int(repo.bal("army_morale_starving_day"))
-		elif days_in_hand(supplies, use) < int(repo.bal("army_supply_low_days")):
-			loss = int(repo.bal("army_morale_hungry_day"))
+		var loss := hunger_loss(repo, state.regiments[code].supplies, use)
 		if loss > 0:
 			var entry := Regiment.edit_of(state, code)
 			entry.morale = maxi(0, entry.morale - loss)
+
+
+## The morale a day costs a unit, the crown's or a foe's, that holds `supplies` and was not brought its ration:
+## army_morale_starving_day with none, army_morale_hungry_day under army_supply_low_days days in hand.
+static func hunger_loss(repo: DataRepository, supplies: int, use: int) -> int:
+	if supplies <= 0:
+		return int(repo.bal("army_morale_starving_day"))
+	return int(repo.bal("army_morale_hungry_day")) if days_in_hand(supplies, use) < int(repo.bal("army_supply_low_days")) else 0
 
 
 ## Where a regiment's morale is heading: from army_morale_starving with no

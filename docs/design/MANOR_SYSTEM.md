@@ -24,7 +24,7 @@ A manor is the smallest piece of land in the game: one land cell of the map. Lak
 - **A house holds it.** A house is a family, known by its name ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §4). The crown is the player's own family.
 - **At the start** every manor belongs to the house of its province (the pack's `house_bindings.csv`, else a house named after the province's capital town). Only a manor that has changed hands is written down, and each change with its reason.
 - **Kingdoms own provinces, houses own manors.** A manor that changes hands moves no border, and a province that changes kingdom keeps the houses that held its manors: houses outlive crowns.
-- **A town taken by siege takes land with it**: its own manor and those near it pass to the ruling house of the side that took it, and go back to the houses they had when the town is retaken ([GAME_RULES.md](GAME_RULES.md), "The enemy"). While an enemy holds a manor, its tax goes to nobody in the realm, and its strategic goods to him.
+- **A town taken by siege takes land with it**: its own manor and those near it pass to the ruling house of the side that took it, and go back to the houses they had when the town is retaken ([GAME_RULES.md](GAME_RULES.md), "Sieges and raids"). While an enemy holds a manor, its tax goes to nobody in the realm, and its strategic goods to him.
 
 ## 3. What a manor makes in a month
 
@@ -65,7 +65,7 @@ The house that holds the most manors of a province controls it. A tie goes to th
 
 - The player is king of the realm and lord of the provinces his own house controls. He starts with the capital's province alone, and gains or loses others manor by manor.
 - Control decides who gets the province's goods ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §3), whose the regiments raised there are ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §5.1), and where the crown may build or change a chief good.
-- The crown controls nothing outside its realm, however many manors it occupies there.
+- The crown controls nothing outside its realm, however many manors it occupies there. What they pay it is in [ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §3.
 
 ## 5. Orders on land
 

@@ -428,7 +428,9 @@ func step(delta: float) -> bool:
 			moved = true
 		var owed := _walk.owes(code)  # still in the day before: what he does next waits too
 		if not settling and not owed: _sync_action(code)
+		var plays := piece.clip.action
 		_walk.turn_piece(ctx, game, code, pieces[code], delta, turn_deg_per_s, _place)
+		Map3DUnitAction.resume(repo, code, piece, plays)
 		if not settling and not owed and piece.clip.action == played and _walk.at_rest(code, piece): _resting[code] = true
 	# Stage progress changes even when every soldier and the camera stand still.
 	for code: String in pieces:
@@ -443,6 +445,8 @@ func step(delta: float) -> bool:
 	_camps.prune(pieces)
 	if __foot_scale > 0.0:
 		_camps.sync_empty(self, ctx, qual.road_step(), __foot_scale * camp_size_ratio / repo.bal("map3d_piece_size"), camp_back_m)
+	if _camps.take_changed():
+		stir()  # the wood gives way to it, or comes back
 	fires.step(self, pieces, _walk, delta)
 	if afoot:
 		stir()
@@ -500,6 +504,8 @@ func set_selected(codes: Array) -> void:
 
 ## The ground `code`'s pitched tents cover, world XZ.
 func tents_of(code: String) -> Array[Rect2]: return _camps.covered(code)
+## The ground the camps have cleared of trees, their ragged edge `pad_share` of their height.
+func camp_clearings(pad_share: float) -> Array[Map3DUnitGround.Box]: return _camps.clearings(pad_share)
 func rests(code: String) -> bool: return _resting.has(code)  ## it stands as it stood at the last step
 func has_piece(code: String) -> bool: return _build.pieces.has(code)  ## a fleet has none: its counter
 func built_piece(code: String) -> Map3DPiece: return _build.pieces.get(code)  ## its piece (null none)

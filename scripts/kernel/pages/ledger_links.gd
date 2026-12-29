@@ -92,14 +92,15 @@ static func part_of(repo: DataRepository, state: GameState, id: String) -> Array
 ## A manor's yield of `key` (tax, civil, strategic). The tax thread asks
 ## Intel by the fact key a spy files it under ("tax", SpySystem.report), so
 ## a report's estimate reaches it; the goods keep "gold" (no report carries
-## them yet). A house's dues have their own thread (LedgerFlows.dues).
+## them yet). It is what the realm gets of it (HeldLand.gives_the_realm): a manor a foe holds has no thread. A house's dues have their own thread (LedgerFlows.dues).
 static func yields(repo: DataRepository, state: GameState, id: String, key: String,
 		to_t: String) -> Array[LedgerLink.Reading]:
 	var fact := "tax" if key == "tax" else "gold"
 	if id.begins_with("manor:"):
 		var cell := int(rest(id))
-		var line := RealmEconomy.line_of(repo, state, cell)
-		return [LedgerLink.Reading.between(id, "type:" + to_t, int(line[key]), fact, manor_subj(repo, cell))]
+		if MapManors.foe_town_of(repo, state, cell) != "":
+			return []
+		return [LedgerLink.Reading.between(id, "type:" + to_t, HeldLand.gives_the_realm(repo, state, cell).of(key), fact, manor_subj(repo, cell))]
 	return []
 
 

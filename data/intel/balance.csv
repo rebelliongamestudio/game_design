@@ -18,6 +18,7 @@ missive_keep_law,20,"a decree's letters (kind law: its sending and its reach) ar
 missive_keep_battle,20,"battle reports (kind battle: a battle's beginning, each day a unit breaks, its end) are kept apart from missive_keep_per_column and missive_keep_supply, so a siege never pushes a spy report, a receipt or a supply letter off the board"
 missive_keep_receipt,20,"the couriers' receipts (kind receipt) sit in the truth column but are kept apart from missive_keep_per_column, so a campaign of orders never pushes the steward's monthly report (or an audit) off the board"
 spy_radius_km,25,a spy counts the troops within this distance of his point
+foe_count_keep_days,60,a spy's count of the depot at an enemy's camp stands on its card for so many days (EnemyFood)
 spy_credible_threshold,500,a quality roll (0..999 after spy_difficulty) at or above this files the report as highly credible; below is rumour
 spy_text_threshold,300,below this what the Spymaster is asked to find out of a person comes back unclear (Inquiries)
 spy_width_best,100,"per mille half-width of an estimate at the best quality"

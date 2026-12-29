@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://scripts/map3d/hud/map3d_hud_strength.gd" id="42_hstrength"]
 [ext_resource type="Script" path="res://scripts/map3d/hud/map3d_hud_battles.gd" id="43_hbattles"]
 [ext_resource type="Script" path="res://scripts/map3d/hud/map3d_hud_sieges.gd" id="44_hsieges"]
+[ext_resource type="Script" path="res://scripts/map3d/hud/map3d_hud_enemy_camps.gd" id="45_hcamps"]
 [ext_resource type="Script" uid="uid://cttpjgjyaek8" path="res://scripts/map3d/hud/map3d_hud_couriers.gd" id="42_hcou"]
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_au2na"]
@@ -140,6 +141,16 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("11_jhdww")
+
+[node name="EnemyCamps" type="Control" parent="Hud"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("45_hcamps")
 
 [node name="Strength" type="Control" parent="Hud"]
 layout_mode = 1

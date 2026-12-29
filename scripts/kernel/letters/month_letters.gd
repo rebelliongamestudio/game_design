@@ -127,19 +127,25 @@ static func __kin_of(state: GameState, family: String) -> String:
 
 
 ## The Steward's figures of the settled month: the tax of the provinces the crown controls and
-## the change against the last report, the dues the houses still owe, and a line a province.
+## the change against the last report, the dues the houses still owe, a line a province, and one for each
+## town the crown has taken abroad. What a foe holds of a province is not in its figures.
 ## What he says of them comes with the council's concerns (steward_judges).
 static func steward(repo: DataRepository, state: GameState, tick: int) -> Missive:
 	var facts: Array[Missive.Fact] = []
 	var total := 0
 	for code: String in MapManors.controlled_provinces(repo, state):
-		var p := RealmEconomy.province(repo, state, code)
+		var p := RealmEconomy.realm_province(repo, state, code)
 		var people := WorldFigures.whole(repo, state, "economy.provinces.%s.rural_population" % code) \
 			+ WorldFigures.whole(repo, state, "economy.provinces.%s.urban_population" % code)
 		total += p.tax
 		facts.append(Missive.Said.new("province@" + code, Msg.make("letter.label.province", {"province": code}),
 			Msg.make("letter.steward.province", {"tax": Msg.num(p.tax), "strategic": Msg.num(p.strategic),
 				"civil": Msg.num(p.civil), "people": Msg.num(people)})))
+	for town in HeldLand.crowns_towns(repo, state):
+		var month := HeldLand.month_of(repo, state, town)
+		total += month.tax
+		facts.append(Missive.Said.new("held@" + town, Msg.make("letter.label.held_town", {"town": town}),
+			Msg.make("letter.steward.held_town", __goods_of(month).merged({"share": __percent(HeldLand.share_of(repo, state, town))}))))
 	var owed := 0
 	for family: String in state.houses:
 		owed += HouseBook.of(state, family).unpaid
@@ -157,6 +163,28 @@ static func steward(repo: DataRepository, state: GameState, tick: int) -> Missiv
 		# Titled by the MONTH, not just the season —
 		# three months a season would share "Steward's report — Spring, Year 1".
 		__title("letter.title.monthly", tick), facts)
+
+
+## What the holder of a town that fell by arms gets of its land, a line for the letter of that day: the land
+## that no longer pays the crown, or the land that now does; Msg.ok() when no land went with it.
+static func held_land(repo: DataRepository, state: GameState, town: String) -> Dictionary:
+	if HeldLand.cells_of(repo, state, town).is_empty():
+		return Msg.ok()
+	var ours := state.occupations[town].occupier == repo.resolve_realm("player_realm")
+	var shares := repo.held_shares
+	var said := __goods_of(HeldLand.makes(repo, state, town))
+	said.merge({"town": town, "share": __percent(shares[0].share_permille), "last": __percent(shares[-1].share_permille),
+		"months": shares[-1].from_month - 1})
+	return Msg.make("letter.held.ours" if ours else "letter.held.theirs", said)
+
+
+static func __goods_of(month: MonthYield) -> Dictionary:
+	return {"tax": Msg.num(month.tax), "strategic": Msg.num(month.strategic), "civil": Msg.num(month.civil)}
+
+
+static func __percent(permille: int) -> int:
+	@warning_ignore("integer_division")  # the shares are whole per cents
+	return permille / 10
 
 
 ## Opens the Steward's report, not yet filed, with what he says: the matters of his among the

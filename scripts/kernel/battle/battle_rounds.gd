@@ -189,6 +189,9 @@ static func __plan_group(repo: DataRepository, state: GameState, codes: Array, l
 		fits.append(fit)
 		total_fit += fit
 	var split := split_losses(total_fit, loss_permille, tier.wounded_share_permille)
+	if int(split["lost"]) == 0 and total_fit > 0 and loss_permille > 0 \
+			and codes.all(func(code: String) -> bool: return SmallForce.sworn(Battle.of(state, code), code)):
+		split = {"lost": 1, "wounded": 0, "dead": 1}   # the last men of a last stand fall one by one
 	var lost_each := MilitaryRoster.apportion(fits, int(split["lost"]))
 	var wounded_each := MilitaryRoster.apportion(lost_each, int(split["wounded"]))
 	for i: int in codes.size():
@@ -218,6 +221,8 @@ static func __plan_group(repo: DataRepository, state: GameState, codes: Array, l
 				fall = fall * BattleOrders.rule_of(repo, "inspire").inspire_morale_decay_permille / 1000
 			@warning_ignore("integer_division")
 			fall = fall * BattleKingsRite.morale_decay_permille(repo, state, battle, code) / 1000
+		if battle != null:
+			fall -= SmallForce.wear(repo, battle, code)   # its own price, whatever scales the rest
 		out[code] = {"dead": dead, "wounded": wounded,
 			"morale": clampi(before + fall, 0, 100) - before, "reason": reason}
 	return {"status": "planned"}

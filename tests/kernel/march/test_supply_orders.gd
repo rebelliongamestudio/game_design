@@ -302,7 +302,7 @@ func _ordered_to_another_town(with_column := false) -> Array[String]:
 	towns.sort()
 	var feeds: String = towns[0]
 	var other: String = towns.filter(func(t: String) -> bool:
-		return repo.burgs[t].province_code != repo.burgs[feeds].province_code)[0]
+		return repo.burgs[t].province_code != repo.burgs[feeds].province_code).back()  # days away
 	s.supply_lines[code] = SupplyLines.new_record(feeds, 1000, 1)
 	SupplyLine.edit_of(s, code).state = SupplyLines.FLOWING
 	actions.execute(ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": other, "rate": 1200,
@@ -347,3 +347,47 @@ func test_an_order_with_the_columns_courier_says_it_in_the_receipt() -> void:
 	assert_eq(letter.kind, "receipt")
 	assert_true(letter.facts.any(func(f: Missive.Fact) -> bool:
 		return Words.text(repo, s, f.told()).contains("%s is no longer ours" % repo.burgs[of[2]].label)))
+
+
+## The town that feeds a regiment falls while the courier rides to the next one: the order he carries is kept, and
+## the line runs from there.
+func test_an_order_survives_the_fall_of_the_town_it_replaces() -> void:
+	var of := _ordered_to_another_town()
+	assert_gt(CourierSystem.days_left(repo, s, s.couriers[0]), 1, "he does not arrive on the first day")
+	var order := s.couriers[0].id
+	_falls(of[1])
+	engine.advance_day(s)
+	var ln := SupplyLines.line(s, of[0])
+	assert_not_null(ln, "the order still rides")
+	if ln == null:
+		return
+	assert_eq([ln.town, ln.state, ln.rate, ln.order_id], [of[2], SupplyLines.ORDERED, 1200, order])
+	assert_eq(_told(of[0], "cancelled", of[1]), 1, "the king reads that the old line is gone")
+	_run_until_no_couriers()
+	ln = SupplyLines.line(s, of[0])
+	assert_not_null(ln, "the order was obeyed")
+	if ln != null:
+		assert_eq(ln.town, of[2])
+		assert_true(ln.state in [SupplyLines.RIDING, SupplyLines.FLOWING], ln.state)
+
+
+## Both towns fall while the courier rides: no line is left, and the king reads of each town.
+func test_an_order_lost_with_both_towns_is_told() -> void:
+	var of := _ordered_to_another_town()
+	assert_gt(CourierSystem.days_left(repo, s, s.couriers[0]), 1, "he does not arrive on the first day")
+	_falls(of[1])
+	_falls(of[2])
+	_run_until_no_couriers()
+	assert_null(SupplyLines.line(s, of[0]))
+	assert_eq(_told(of[0], "cancelled", of[1]), 1, "the town that fed it")
+	assert_eq(_told(of[0], "cancelled", of[2]), 1, "the town ordered")
+
+
+## How many lines of the Marshal's letters tell news of `type` about the regiment and the town.
+func _told(code: String, type: String, town: String) -> int:
+	var said := Words.text(repo, s, Msg.make("letter.supply." + type, {"regiment": code, "town": town}))
+	var n := 0
+	for m in s.missives:
+		if m.supply != null:
+			n += m.facts.filter(func(f: Missive.Fact) -> bool: return Words.text(repo, s, f.told()).contains(said)).size()
+	return n

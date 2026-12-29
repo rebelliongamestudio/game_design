@@ -37,10 +37,28 @@ The king is king of the realm and lord of his own land, and the two are paid apa
 | **Goods** | the crown's part (`crown_share_permille`) of the goods of every province he does not control | all the goods of the provinces he controls, and the autumn harvest of their people |
 | **Pays for** | the ministers, soldiers' pay, the court's table, what an order costs, land across the border | land inside the realm, roads, buildings, hurrying a work, a new chief good |
 
-- The strategic goods of a manor that an enemy holds with a town he took go to neither: they are his ([GAME_RULES.md](GAME_RULES.md), "Supply, hunger and conduct").
+- A manor that an enemy holds with a town he took gives neither purse anything (below).
 - With the Steward's seat empty, a part of the tax of both purses is never counted in (`vacancy_penalty` in `data/council/council_seats.csv`).
 - At the start his own purse holds what the towns of his provinces hold, and the treasury the crown's part of what the realm's other towns hold. The stores hold some months of their own income (the `start_*_months` rows).
 - He may give the treasury gold out of his own purse at any time, and never takes it back (§8, "The king's own gold"). What he does with his own goods is in §10, "The king's own goods".
+
+### Land taken by arms
+
+Whoever takes a town takes the land that falls with it: the town's own manor and those of its province within `siege_capture_radius_km`. It pays him more the longer he holds the town, by `data/realm/held_land_shares.csv`:
+
+| Months held | He gets, of its tax, civil and strategic goods |
+|---|---|
+| 1 and 2 | 30% |
+| 3 and 4 | 60% |
+| 5 and 6 | 80% |
+| after that | 100% |
+
+- The rule is the same for the crown and its enemies. **The realm that lost the land gets nothing of it**, and what the holder does not get is nobody's. A month is 30 days from the day the town fell, and each manor's share is rounded down once.
+- **What the king takes** pays his own purse and stores, for his house holds the land. The strategic goods go to the nearest town of his own, not to the taken one.
+- **What an enemy takes** pays his realm's treasury its tax and civil goods; the strategic goods stay in the town and feed his men there ([GAME_RULES.md](GAME_RULES.md), "Supply, hunger and conduct"). A treasury raises no soldiers. A Rival or an Enemy whose treasury is full uses it for plots (§7.3).
+- A foreign realm that lost land has the less income by the people on it (§7).
+- A town won back gives its manors back, and they pay as before from that day.
+- The town's card, the letter of the day it fell and the Steward's letter say what the land pays.
 
 ## 4. A house
 

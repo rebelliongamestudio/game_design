@@ -418,6 +418,9 @@ msgstr "战斗已结束：{end}"
 msgid "army.warrant.deadline_passed"
 msgstr "信使未能及时赶到战场。"
 
+msgid "army.warrant.end.broke_out"
+msgstr "小股部队突围而去"
+
 msgid "army.warrant.end.called_off"
 msgstr "双方罢战"
 
@@ -447,6 +450,9 @@ msgstr "城镇已陷落"
 
 msgid "army.warrant.end.truce"
 msgstr "双方使节议定休战"
+
+msgid "army.warrant.end.wiped_out"
+msgstr "小股部队全军覆没"
 
 msgid "army.warrant.end.withdrawn"
 msgstr "双方已脱离接触"
@@ -745,6 +751,9 @@ msgstr[0] "{n} 人好感各 {delta_signed}"
 msgid "battle.moved.prestige"
 msgstr "{character}威望 {delta_signed}"
 
+msgid "battle.moved.training"
+msgstr "{regiment}：训练 {delta_signed}"
+
 msgid "battle.name.again"
 msgstr "{place}（第{nth}次）"
 
@@ -822,6 +831,12 @@ msgstr "法律或约定的条款不许进攻"
 
 msgid "battle.reason.attack_supplies"
 msgstr "全力进攻一日多耗的补给"
+
+msgid "battle.reason.break_out_failed"
+msgstr "突围失败，全队被截断。"
+
+msgid "battle.reason.broke_out"
+msgstr "部队突围而出，丢下了一些人和辎重。"
 
 msgid "battle.reason.by_ability"
 msgstr "因其才能最高"
@@ -925,6 +940,12 @@ msgstr "该军团赶到并加入战斗。"
 msgid "battle.reason.keep_distance"
 msgstr "与敌军保持距离"
 
+msgid "battle.reason.last_stand_fell"
+msgstr "他们战到了最后一人。"
+
+msgid "battle.reason.last_stand_held"
+msgstr "他们立誓死守，最后守住了战场。"
+
 msgid "battle.reason.legacy_round"
 msgstr "当日战斗仍按已下的命令进行"
 
@@ -939,6 +960,15 @@ msgstr "士气"
 
 msgid "battle.reason.must_attack"
 msgstr "双方都不肯先动，进攻的一方只好上前"
+
+msgid "battle.reason.night_raid_failed"
+msgstr "夜袭还没摸到营地就被发觉了。"
+
+msgid "battle.reason.night_raid_held"
+msgstr "夜袭之后，打赢了这一仗。"
+
+msgid "battle.reason.night_raid_won"
+msgstr "天亮前，我军杀进了敌营。"
 
 msgid "battle.reason.no_order"
 msgstr "无命令"
@@ -1106,6 +1136,18 @@ msgstr "正统性 −{legitimacy}，骑士风尚 −{chivalry}，朝中虔诚正
 msgid "battle.rite.refused.honour_bound"
 msgstr "你的骑士恪守荣誉，不肯袭击尚未备战的敌人。"
 
+msgid "battle.small_force.chance.even"
+msgstr "成败各半"
+
+msgid "battle.small_force.chance.good"
+msgstr "把握较大"
+
+msgid "battle.small_force.chance.poor"
+msgstr "把握不大"
+
+msgid "battle.small_force.march_warning"
+msgstr "这支部队只有 {men} 人，途经之处附近约有 {foes} 名敌军。一旦遇上就无法撤退，只能突围，或者死守。"
+
 msgid "battle.stance_next"
 msgstr "{stance_now}，明日起{stance_next}"
 
@@ -1121,11 +1163,23 @@ msgstr "敌军{way}强攻{town}。"
 msgid "battle.tactic.about.advance"
 msgstr "全队齐步压上，防守会松一些。"
 
+msgid "battle.tactic.about.break_out"
+msgstr "杀开一条路，撤往我方最近的城镇，会丢下一些人和辎重。要是失败，一个人也走不掉。"
+
 msgid "battle.tactic.about.charge"
 msgstr "排成楔形正面撞上去，之后要一天重新整队。"
 
 msgid "battle.tactic.about.guard_flanks"
 msgstr "后排转身朝外，绕过来的骑兵会撞上长矛。"
+
+msgid "battle.tactic.about.harry"
+msgstr "散开来打，打了就走。伤亡较轻，哪天都可以撤，但打赢了也没有缴获。"
+
+msgid "battle.tactic.about.last_stand"
+msgstr "战到最后一人。任何命令都调不走他们，也没有人会被俘。"
+
+msgid "battle.tactic.about.night_raid"
+msgstr "天亮前杀进敌营。要是失败，士气受挫，开战时也会吃亏。"
 
 msgid "battle.tactic.about.raid_rear"
 msgstr "从敌阵空出的一侧绕过去，袭击后面的人。"
@@ -1169,11 +1223,23 @@ msgstr "他们的弓箭手会齐射"
 msgid "battle.tactic.name.advance"
 msgstr "向前推进"
 
+msgid "battle.tactic.name.break_out"
+msgstr "突围撤离"
+
 msgid "battle.tactic.name.charge"
 msgstr "正面冲锋"
 
 msgid "battle.tactic.name.guard_flanks"
 msgstr "护住侧翼"
+
+msgid "battle.tactic.name.harry"
+msgstr "游斗"
+
+msgid "battle.tactic.name.last_stand"
+msgstr "宁死不降"
+
+msgid "battle.tactic.name.night_raid"
+msgstr "夜袭"
 
 msgid "battle.tactic.name.raid_rear"
 msgstr "绕后突袭"
@@ -1193,14 +1259,32 @@ msgstr "齐射"
 msgid "battle.tactic.refused.charge_barred"
 msgstr "法令或谈定的条件不许冲锋"
 
+msgid "battle.tactic.refused.force_large"
+msgstr "不足 {men} 人的部队才这样打"
+
+msgid "battle.tactic.refused.force_not_outnumbered"
+msgstr "敌军超过我军两倍时才能选"
+
+msgid "battle.tactic.refused.force_outnumbered"
+msgstr "敌军不超过我军两倍时才能选"
+
+msgid "battle.tactic.refused.force_small"
+msgstr "不足 {men} 人，摆不出战术阵型"
+
 msgid "battle.tactic.refused.no_open_side"
 msgstr "对面那支部队两侧都有人，绕不过去"
+
+msgid "battle.tactic.refused.no_retreat"
+msgstr "敌军超过我军两倍，这支部队只能突围，或者死守"
 
 msgid "battle.tactic.refused.not_yours"
 msgstr "那支部队不归你指挥"
 
 msgid "battle.tactic.refused.other_arm"
 msgstr "那支部队不会这样打"
+
+msgid "battle.tactic.refused.sworn"
+msgstr "他们已立誓死守"
 
 msgid "battle.task.cancel"
 msgstr "取消任务"
@@ -1314,6 +1398,18 @@ msgstr "{Building}"
 
 msgid "card.building_idle"
 msgstr "{Building}（{why}）"
+
+msgid "card.camp.help"
+msgstr "进入我国的大军靠这座营地吃粮。派一个团站到它的粮道上，粮车就过不去。"
+
+msgid "card.camp.over_the_border"
+msgstr "边境外"
+
+msgid "card.camp.refill"
+msgstr "每月由{raider_realm}运来"
+
+msgid "card.camp.title"
+msgstr "{raider_realm}的营地"
 
 msgid "card.changed_hands_crown"
 msgstr "{tick}归于王室（{reason}）"
@@ -1432,6 +1528,18 @@ msgstr "建筑"
 msgid "card.field.buys_at"
 msgstr "收购价"
 
+msgid "card.field.camp_days"
+msgstr "存粮天数"
+
+msgid "card.field.camp_help"
+msgstr "办法"
+
+msgid "card.field.camp_news"
+msgstr "消息"
+
+msgid "card.field.camp_refill"
+msgstr "补充"
+
 msgid "card.field.carrying"
 msgstr "携带"
 
@@ -1479,6 +1587,21 @@ msgstr "势力"
 
 msgid "card.field.features"
 msgstr "特征"
+
+msgid "card.field.foe_doing"
+msgstr "动向"
+
+msgid "card.field.foe_food"
+msgstr "存粮"
+
+msgid "card.field.foe_food_news"
+msgstr "消息"
+
+msgid "card.field.foe_judgement"
+msgstr "元帅的判断"
+
+msgid "card.field.foe_road"
+msgstr "粮道"
 
 msgid "card.field.ground"
 msgstr "地势"
@@ -1656,6 +1779,51 @@ msgstr "{Focus}"
 
 msgid "card.focus_none"
 msgstr "无"
+
+msgid "card.foe_food.ample"
+msgstr "充足"
+
+msgid "card.foe_food.judge_ample_cut"
+msgstr "它在吃随军带的粮。守住这条路，一个月之内它就会吃紧。"
+
+msgid "card.foe_food.judge_ample_open"
+msgstr "粮车照常往来。只要这条路通着，它不会因为缺粮离开。"
+
+msgid "card.foe_food.judge_starving_cut"
+msgstr "营火少了，士兵也在逃。守住这条路，它只能回家。"
+
+msgid "card.foe_food.judge_starving_open"
+msgstr "它的人在挨饿，但粮食正在运来。路一直通着，它就会缓过来。"
+
+msgid "card.foe_food.judge_tight_cut"
+msgstr "它在就地征粮。再守一阵，它就没有力气攻城了。"
+
+msgid "card.foe_food.judge_tight_open"
+msgstr "它缺粮，但粮车还在来。趁它没有补足，切断粮道。"
+
+msgid "card.foe_food.road_cut"
+msgstr "被{regiment}切断"
+
+msgid "card.foe_food.road_open"
+msgstr "畅通"
+
+msgid "card.foe_food.stands"
+msgstr "停在原地，不再攻城"
+
+msgid "card.foe_food.starving"
+msgstr "挨饿"
+
+msgid "card.foe_food.tight"
+msgstr "吃紧"
+
+msgid "card.foe_food.told_rumour"
+msgstr "{ago}，边境传闻"
+
+msgid "card.foe_food.told_seen"
+msgstr "{ago}，斥候目击"
+
+msgid "card.foe_food.told_spy"
+msgstr "{ago}，密探报告"
 
 msgid "card.gold"
 msgstr "{gold} 金"
@@ -1974,10 +2142,10 @@ msgid_plural "card.supply.riding_tip"
 msgstr[0] "来自{town}的首批货车 {n} 天后抵达"
 
 msgid "card.taken.brings_them"
-msgstr "被占期间，王室分文不得"
+msgstr "王室分文不得；占领者拿走当地出产的 {share}%{next}"
 
 msgid "card.taken.brings_us"
-msgstr "暂无：所在省份仍属对方"
+msgstr "当地出产的 {share}%：每月 {tax} 金、{strategic} 战略物资、{civil} 民用物资{next}"
 
 msgid "card.taken.garrison"
 msgid_plural "card.taken.garrison"
@@ -1985,6 +2153,9 @@ msgstr[0] "{n} 支部队，能作战的 {men} 人"
 
 msgid "card.taken.kept"
 msgstr "城中始终留有一支能作战的我方部队"
+
+msgid "card.taken.next"
+msgstr "；{date}起为 {share}%"
 
 msgid "card.taken.since"
 msgstr "{date}（第 {day} 天）"
@@ -3688,6 +3859,15 @@ msgstr "他坐了下来。有一阵子你们俩谁也想不出话说，都看着
 
 msgid "council.template.event_c0_34t_home.any.0.text"
 msgstr "他要弄清楚自己没有听错。没有人问？没有人问。他掏出那个本子看了看，好像不知道现在还拿它做什么。然后他把桌子折起来。有一条腿卡住了，你扶着，他来推。到了晚上，两边都在拆帐篷，互相盯了这么些日子的人，在互相借木槌。你兄长回家去了。他没有再到朝里来，也没有人叫他别来。"
+
+msgid "council.template.event_c0_34ta_away.any.0.text"
+msgstr "他点点头。他料到了，他说，不过总该问一声。桌子他自己折，凳子归仆人拿。走到半路，他又转过身来，你们俩都等着。其实没有别的事，草是湿的，他想叫你别在里面站太久。袜子他留下了。你的人替他带回去，送上了楼。"
+
+msgid "council.template.event_c0_34ta_half.any.0.text"
+msgstr "他坐了下来。有一阵子你们俩谁也想不出话说，都看着草地。然后他说，他要上午。你原以为他要的不止这些。文书就在折叠桌上写，头一份让风刮走了。你女儿后来听说了，问是哪一半。Aymer 当天晚上就从烟囱最好的那间屋子搬了出来，搬到他父亲隔壁。那边冷一些，他说没关系。"
+
+msgid "council.template.event_c0_34ta_home.any.0.text"
+msgstr "他要弄清楚自己没有听错。没有人问？没有人问。他掏出那个本子看了看，好像不知道现在还拿它做什么。然后他把桌子折起来。有一条腿卡住了，你扶着，他来推。到了晚上，两边都在拆帐篷，互相盯了这么些日子的人，在互相借木槌。傍晚 Aymer 骑马过来，袜子已经穿上了，父子俩一道回家去。你兄长没有再到朝里来，也没有人叫他别来。"
 
 msgid "council.template.event_c0_34v_block.any.0.text"
 msgstr "靴子怎么也穿不回去，外面下着雨，他到底还是穿着袜子出去的。{The_steward}拿着那张纸，上面记着他说勋爵们和他们手下人的那些话。他问她，是不是都写上了。没有花多少工夫。总得有人去告诉 Aymer，议会里的人低头看着自己的手，看了好一会儿，才定下来是谁。"
@@ -6739,11 +6919,23 @@ msgstr "你关押的人"
 msgid "data.card_section.at_court.label"
 msgstr "在宫廷的人"
 
+msgid "data.card_section.camp.label"
+msgstr "粮仓"
+
+msgid "data.card_section.camp_help.label"
+msgstr "应对办法"
+
 msgid "data.card_section.faction.label"
 msgstr "派系"
 
 msgid "data.card_section.faction_members.label"
 msgstr "成员"
+
+msgid "data.card_section.foe_food.label"
+msgstr "粮草"
+
+msgid "data.card_section.foe_judgement.label"
+msgstr "元帅的判断"
 
 msgid "data.card_section.ground.label"
 msgstr "地势"
@@ -11632,6 +11824,66 @@ msgstr "有人起兵反对王室，却什么也没有追究"
 msgid "data.chapter_choice.c0_34t.home.label"
 msgstr "都回家去吧。谁去过哪里，没有人会问"
 
+msgid "data.chapter_choice.c0_34ta.away.effects.0"
+msgstr "公爵来谈条件，被打发走了"
+
+msgid "data.chapter_choice.c0_34ta.away.effects.1"
+msgstr "国王不同叛贼讲价钱"
+
+msgid "data.chapter_choice.c0_34ta.away.label"
+msgstr "把你的桌子搬走"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.1"
+msgstr "国王把一半王冠给了他兄长"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.2"
+msgstr "他的椅子已经摆在国王旁边，用不着党羽了"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.3"
+msgstr "他的椅子摆在国王旁边"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.4"
+msgstr "他父亲如今坐在国王旁边"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.5"
+msgstr "他跟着父亲回来了"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.6"
+msgstr "给了他一半王冠，是他在野地里讨来的"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.7"
+msgstr "本该归她的，分了一半给他"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.8"
+msgstr "半顶王冠换来了和平"
+
+msgid "data.chapter_choice.c0_34ta.half.label"
+msgstr "那就分你一半。坐吧"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.1"
+msgstr "国王同他兄长说定，人人都可以回家"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.2"
+msgstr "人人都回了家，谁去过哪里，没有人问"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.3"
+msgstr "他父亲回家了，他也可以回去了"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.4"
+msgstr "没有人问她去过哪里"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.5"
+msgstr "没有人问他去过哪里"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.6"
+msgstr "两边的人都回了家"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.7"
+msgstr "有人起兵反对王室，却什么也没有追究"
+
+msgid "data.chapter_choice.c0_34ta.home.label"
+msgstr "都回家去吧。谁去过哪里，没有人会问"
+
 msgid "data.chapter_choice.c0_34v.block.effects.10"
 msgstr "国王平定了叛乱，也除掉了为首的人"
 
@@ -15502,6 +15754,9 @@ msgstr "雪：每条路都行进缓慢"
 msgid "data.intel_fact.foe_columns.label"
 msgstr "附近敌军纵队"
 
+msgid "data.intel_fact.foe_food_days.label"
+msgstr "敌军营地存粮天数"
+
 msgid "data.intel_fact.foe_losses.label"
 msgstr "敌军损失"
 
@@ -19360,6 +19615,9 @@ msgstr "无"
 msgid "dev.host.beaten"
 msgstr "{date}在野战中被击败。"
 
+msgid "dev.host.food"
+msgstr "营地粮仓还够吃 {depot_as_days}，各队带着 {days_as_days}的粮。"
+
 msgid "dev.host.leaves"
 msgstr "无论如何，{date}都会回师。"
 
@@ -19381,6 +19639,9 @@ msgstr "还不能强攻：城墙没有缺口，也没有云梯。"
 msgid "dev.host.plunder"
 msgstr "带着 {gold} 金的掠获。"
 
+msgid "dev.host.road_cut"
+msgstr "它的粮道被{regiment}切断。"
+
 msgid "dev.host.sets_out"
 msgstr "{date}出发。"
 
@@ -19399,8 +19660,8 @@ msgstr "休战至{date}。"
 msgid "dev.host.turns_home"
 msgstr "士气低于 {least}（现为 {morale}）或存粮不足 {least_days_as_days}（现为 {days_as_days}）就会回师。"
 
-msgid "dev.host.turns_home_disheartened"
-msgstr "士气低于 {least}（现为 {morale}）就会回师。"
+msgid "dev.host.turns_home_starved"
+msgstr "士气低于 {least}（现为 {morale}），或连续断粮 {most_as_days}（现为 {empty}）就会回师。"
 
 msgid "dev.house.purse"
 msgstr "实有家财 {gold} 金。"
@@ -20376,6 +20637,9 @@ msgstr "{text}"
 msgid "letter.battle.battle_declined"
 msgstr "{att}与{def}在{place}相遇，却无法在那里列阵，因此没有交战。"
 
+msgid "letter.battle.battle_end_broke_out"
+msgstr "{place}之战结束：我军冲出包围，正撤往最近的我方城镇。"
+
 msgid "letter.battle.battle_end_draw"
 msgstr "{place}之战在第 {rounds} 天中止：双方都未占据战场，各自喘息。"
 
@@ -20399,6 +20663,9 @@ msgstr "{place}没有开战：{raider_realm}的大军正在回国。"
 
 msgid "letter.battle.battle_end_truce"
 msgstr "{place}没有开战：双方休战。"
+
+msgid "letter.battle.battle_end_wiped_out"
+msgstr "{place}之战结束：我军突围不成，被敌军截住，无一人脱身。"
 
 msgid "letter.battle.battle_end_withdrawn"
 msgstr "{place}之战在第 {rounds} 天中止：{raider_realm}的大军撤兵回国，战场留在了{player_realm}的人手中。"
@@ -20529,6 +20796,39 @@ msgstr "{text}国王提议休战，敌军不肯。"
 msgid "letter.battle.envoys_unanswered"
 msgstr "{text}国王不在场，指挥官无权答应任何条件。"
 
+msgid "letter.battle.host_food_ample"
+msgstr "{place}附近的{raider_realm}大军又有足够的粮食了。"
+
+msgid "letter.battle.host_food_ample_rebels"
+msgstr "{place}附近的叛军又有足够的粮食了。"
+
+msgid "letter.battle.host_food_road_cut"
+msgstr "{regiment}已经站在粮道上，{place}附近的{raider_realm}大军收不到粮车了。"
+
+msgid "letter.battle.host_food_road_cut_rebels"
+msgstr "{regiment}已经站在粮道上，{place}附近的叛军收不到粮车了。"
+
+msgid "letter.battle.host_food_road_found"
+msgstr "斥候查明了{place}附近{raider_realm}大军的粮道：粮车从边境外的营地运来。派一个团站到这条路上，粮车就过不去。"
+
+msgid "letter.battle.host_food_road_open"
+msgstr "{place}附近{raider_realm}大军的粮道又通了，粮车重新上路。"
+
+msgid "letter.battle.host_food_road_open_rebels"
+msgstr "{place}附近叛军的粮道又通了，粮车重新上路。"
+
+msgid "letter.battle.host_food_starving"
+msgstr "{place}附近的{raider_realm}大军正在挨饿，已经没有力气攻城。"
+
+msgid "letter.battle.host_food_starving_rebels"
+msgstr "{place}附近的叛军正在挨饿，已经没有力气攻城。"
+
+msgid "letter.battle.host_food_tight"
+msgstr "{place}附近的{raider_realm}大军粮食吃紧，正在就地征粮。"
+
+msgid "letter.battle.host_food_tight_rebels"
+msgstr "{place}附近的叛军粮食吃紧，正在就地征粮。"
+
 msgid "letter.battle.host_news_advance"
 msgstr "{raider_realm}的人马已在{place}附近越过边境。"
 
@@ -20561,6 +20861,12 @@ msgstr "{raider_realm}的大军已在{place}城前扎营：该城被围。"
 
 msgid "letter.battle.host_news_siege_rebels"
 msgstr "叛军已在{place}城前扎营：该城被围。"
+
+msgid "letter.battle.host_news_starved"
+msgstr "{place}附近的{raider_realm}大军断粮多日，正在撤军回家。"
+
+msgid "letter.battle.host_news_starved_rebels"
+msgstr "{place}附近的叛军断粮多日，正在往回撤。"
 
 msgid "letter.battle.host_news_title"
 msgstr "敌军消息"
@@ -20764,6 +21070,30 @@ msgstr "{town}已无守军：{raider_realm}的人马径直走进城来，见什�
 msgid "letter.battle.siege_undefended_rebels"
 msgstr "{town}已无守军：叛军径直走进城来，见什么拿什么。"
 
+msgid "letter.battle.small_force_break_out_failed"
+msgstr "我军在{place}试图突围，去路被敌军截断。"
+
+msgid "letter.battle.small_force_break_out_won"
+msgstr "我军在{place}杀出重围，丢下了一些人和辎重。"
+
+msgid "letter.battle.small_force_harry"
+msgstr "我军在{place}人少，列不成阵，打了就走，与敌周旋。"
+
+msgid "letter.battle.small_force_last_stand"
+msgstr "我军在{place}立誓死守，宁死不降。"
+
+msgid "letter.battle.small_force_last_stand_held"
+msgstr "我军在{place}立誓死守，最后守住了战场。"
+
+msgid "letter.battle.small_force_night_raid_failed"
+msgstr "{place}的敌军早有防备：我军夜袭还没摸到营地就被击退。"
+
+msgid "letter.battle.small_force_night_raid_held"
+msgstr "夜袭之后，我军在{place}打赢了这一仗。"
+
+msgid "letter.battle.small_force_night_raid_won"
+msgstr "天亮前，我军在{place}杀进敌营。敌军开战之初必定阵脚不稳。"
+
 msgid "letter.battle.staked"
 msgstr "{text}{clauses}。"
 
@@ -20838,6 +21168,12 @@ msgstr "您也可以先听听{character}怎么说：此人在您的御前，替�
 
 msgid "letter.gold_change"
 msgstr "{gold_signed} 金"
+
+msgid "letter.held.ours"
+msgstr "随{town}一起到手的土地，每月出产 {tax} 金、{strategic} 战略物资、{civil} 民用物资。眼下归您 {share}%，{months} 个月后为 {last}%，都进您自己的钱袋和库房。"
+
+msgid "letter.held.theirs"
+msgstr "那里的土地每月出产 {tax} 金、{strategic} 战略物资、{civil} 民用物资，如今一分也到不了王国手里。占领者眼下拿走 {share}%，{months} 个月后为 {last}%。"
 
 msgid "letter.house"
 msgstr "{house}家族"
@@ -21037,6 +21373,9 @@ msgstr "各家族仍欠您的税（金）"
 msgid "letter.label.enemy"
 msgstr "敌军"
 
+msgid "letter.label.enemy_food"
+msgstr "敌军粮草"
+
 msgid "letter.label.envoys"
 msgstr "使节"
 
@@ -21064,8 +21403,14 @@ msgstr "每月{Good}"
 msgid "letter.label.ground"
 msgstr "地势"
 
+msgid "letter.label.held_town"
+msgstr "{town}（占领）"
+
 msgid "letter.label.inquiry_why"
 msgstr "{character}最在意的事"
+
+msgid "letter.label.its_land"
+msgstr "城外的土地"
 
 msgid "letter.label.joined"
 msgstr "加入"
@@ -21215,6 +21560,9 @@ msgstr "斥候"
 msgid "letter.label.siege"
 msgstr "围城"
 
+msgid "letter.label.small_force"
+msgstr "以寡敌众"
+
 msgid "letter.label.summons_faction"
 msgstr "它所站的那一派"
 
@@ -21270,7 +21618,7 @@ msgid "letter.label.tax_change"
 msgstr "与上月相比"
 
 msgid "letter.label.tax_total"
-msgstr "您所有省份的税收（金）"
+msgstr "您所有土地的税收（金）"
 
 msgid "letter.label.tax_uncounted"
 msgstr "其中因总管席位空缺而流失"
@@ -21698,6 +22046,9 @@ msgstr "照现在的样子，到约定到期时，不算秋收，存粮只有 {v
 
 msgid "letter.steward.grain_bond_counted"
 msgstr "秋收已经入账，照现在的样子，到约定到期时存粮只有 {value}，约定要的是 {line}。"
+
+msgid "letter.steward.held_town"
+msgstr "税收 {tax} 金 · 战略物资 {strategic} · 民用物资 {civil} · 当地出产的 {share}%"
 
 msgid "letter.steward.province"
 msgstr "税收 {tax} 金 · 战略物资 {strategic} · 民用物资 {civil} · 人口 {people}"
@@ -24795,6 +25146,9 @@ msgstr "只接受双方人数相等的战俘交换。"
 msgid "realm.reason.gift"
 msgstr "赠予{kingdom}的 {gold} 金"
 
+msgid "realm.reason.held_land"
+msgstr "随{town}陷落的土地"
+
 msgid "realm.reason.host_crossed"
 msgstr "{kingdom}的军队越过了我们的边境"
 
@@ -25367,6 +25721,15 @@ msgstr "强攻{place}"
 msgid "ui.battle.strength_unknown"
 msgstr "兵力不明"
 
+msgid "ui.battle.tactics.force_chance"
+msgstr "成算：{chance}"
+
+msgid "ui.battle.tactics.force_note"
+msgstr "不足 {men} 人，摆不出战术阵型。全队只做一个选择。"
+
+msgid "ui.battle.tactics.force_row"
+msgstr "不足 {men} 人时"
+
 msgid "ui.battle.tactics.hint_0"
 msgstr "{name}：“说不准，我猜{what}。”"
 
@@ -25868,6 +26231,15 @@ msgstr "大军 — 全部军团"
 msgid "ui.map.days"
 msgid_plural "ui.map.days"
 msgstr[0] "{n} 天"
+
+msgid "ui.map.enemy_camp"
+msgstr "敌军营地"
+
+msgid "ui.map.enemy_road"
+msgstr "敌军粮道"
+
+msgid "ui.map.enemy_road_news"
+msgstr "敌军粮道 · {ago}的消息"
 
 msgid "ui.map.legend"
 msgstr "图例"
@@ -26380,6 +26752,12 @@ msgstr "王旗在我军阵中升起。"
 msgid "ui.report.stake.banner_lost"
 msgstr "王旗之下，此战落败。"
 
+msgid "ui.report.stake.break_out_failed"
+msgstr "我军突围不成，被敌军截住，无一人脱身。"
+
+msgid "ui.report.stake.break_out_won"
+msgstr "我军杀出重围，丢下了一些人和辎重。"
+
 msgid "ui.report.stake.duel_declined"
 msgstr "{character_to}不肯与我方出阵的{character}交手。"
 
@@ -26391,6 +26769,24 @@ msgstr "{character_to}叫阵求战，我方没有应战。"
 
 msgid "ui.report.stake.duel_won"
 msgstr "我方出阵的{character}击败了{character_to}，{character_to}{fate}。"
+
+msgid "ui.report.stake.harry"
+msgstr "我军人少，列不成阵，打了就走。"
+
+msgid "ui.report.stake.last_stand"
+msgstr "我军立誓死守，宁死不降。"
+
+msgid "ui.report.stake.last_stand_held"
+msgstr "他们立誓死守，最后守住了战场。"
+
+msgid "ui.report.stake.night_raid_failed"
+msgstr "夜袭还没摸到营地就被发觉了。"
+
+msgid "ui.report.stake.night_raid_held"
+msgstr "夜袭之后，我军打赢了这一仗。"
+
+msgid "ui.report.stake.night_raid_won"
+msgstr "天亮前，我军杀进了敌营。"
 
 msgid "ui.report.stake.pray"
 msgstr "国王与将士一同跪下祈祷。"

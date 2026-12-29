@@ -149,8 +149,9 @@ c0_br_son,1,held=char_aymer&revolt=half_brother:open:1&rebel_houses>=2&faction_i
 c0_br_son,2,held=char_aymer&revolt=half_brother:open:1&rebel_houses>=2,c0_34sh,0
 c0_br_son,3,held=char_aymer&revolt=half_brother:open:1,c0_34sg,0
 c0_br_son,4,always,,0
-c0_br_parley,1,revolt=half_brother:open:1&law=truce_days:on&law=envoys:on,c0_34t,0
-c0_br_parley,2,always,,0
+c0_br_parley,1,revolt=half_brother:open:1&law=truce_days:on&law=envoys:on&held=char_aymer,c0_34ta,0
+c0_br_parley,2,revolt=half_brother:open:1&law=truce_days:on&law=envoys:on,c0_34t,0
+c0_br_parley,3,always,,0
 c0_br_won,1,revolt=half_brother:won&held=char_aymer,c0_34va,0
 c0_br_won,2,revolt=half_brother:won,c0_34v,0
 c0_br_won,3,always,,0

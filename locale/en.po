@@ -447,6 +447,9 @@ msgstr "The battle is over: {end}"
 msgid "army.warrant.deadline_passed"
 msgstr "The courier did not reach the field in time."
 
+msgid "army.warrant.end.broke_out"
+msgstr "the small force broke out"
+
 msgid "army.warrant.end.called_off"
 msgstr "called off"
 
@@ -476,6 +479,9 @@ msgstr "the town has fallen"
 
 msgid "army.warrant.end.truce"
 msgstr "the envoys agreed a truce"
+
+msgid "army.warrant.end.wiped_out"
+msgstr "the small force was wiped out"
 
 msgid "army.warrant.end.withdrawn"
 msgstr "both sides drew apart"
@@ -781,6 +787,9 @@ msgstr[1] "{n} people: opinion {delta_signed} each"
 msgid "battle.moved.prestige"
 msgstr "{character}: prestige {delta_signed}"
 
+msgid "battle.moved.training"
+msgstr "{regiment}: training {delta_signed}"
+
 #. A battle's name when its struggle had one or more at the same place before it; stands after "Battle at", "The storm of", "Field report:".
 msgid "battle.name.again"
 msgstr "{place}, no. {nth}"
@@ -861,6 +870,12 @@ msgstr "The law or the terms agreed forbid an attack"
 
 msgid "battle.reason.attack_supplies"
 msgstr "Extra supplies eaten in a day of all-out attack"
+
+msgid "battle.reason.break_out_failed"
+msgstr "The break-out failed, and the force was cut off."
+
+msgid "battle.reason.broke_out"
+msgstr "The force broke out and left men and stores behind."
 
 msgid "battle.reason.by_ability"
 msgstr "as the ablest there"
@@ -964,6 +979,12 @@ msgstr "This regiment came up and joined the battle."
 msgid "battle.reason.keep_distance"
 msgstr "Keeping its distance from the enemy"
 
+msgid "battle.reason.last_stand_fell"
+msgstr "They fought to the last man."
+
+msgid "battle.reason.last_stand_held"
+msgstr "They had sworn to die where they stood, and they held the field."
+
 #. a battle's own reason, saved with the battle (BattleSystem, BattleTaskSystem, BattleEvents; I18N step 21c)
 msgid "battle.reason.legacy_round"
 msgstr "The day's fighting goes on under the order already given"
@@ -979,6 +1000,15 @@ msgstr "The men's morale"
 
 msgid "battle.reason.must_attack"
 msgstr "Neither side would come on, so the attackers go forward"
+
+msgid "battle.reason.night_raid_failed"
+msgstr "The night raid was discovered before it reached the camp."
+
+msgid "battle.reason.night_raid_held"
+msgstr "The field was won after a night raid."
+
+msgid "battle.reason.night_raid_won"
+msgstr "Our men fell on the enemy’s camp before dawn."
 
 msgid "battle.reason.no_order"
 msgstr "no order"
@@ -1148,6 +1178,18 @@ msgstr "Legitimacy −{legitimacy}, Chivalry −{chivalry}, the pious and honest
 msgid "battle.rite.refused.honour_bound"
 msgstr "Your knights are bound by their honour: they will not strike an enemy who is not ready."
 
+msgid "battle.small_force.chance.even"
+msgstr "An even chance"
+
+msgid "battle.small_force.chance.good"
+msgstr "A good chance"
+
+msgid "battle.small_force.chance.poor"
+msgstr "A poor chance"
+
+msgid "battle.small_force.march_warning"
+msgstr "This force has {men} men, and about {foes} of the enemy are near its way. It could not retreat from them: it would have to break out or die where it stands."
+
 msgid "battle.stance_next"
 msgstr "{stance_now}, {stance_next} from tomorrow"
 
@@ -1163,11 +1205,23 @@ msgstr "The enemy storms {town} {way}."
 msgid "battle.tactic.about.advance"
 msgstr "They press forward in step, and give up some of their guard."
 
+msgid "battle.tactic.about.break_out"
+msgstr "They cut their way to our nearest town and leave men and stores behind. If it fails, nobody gets away."
+
 msgid "battle.tactic.about.charge"
 msgstr "A wedge, straight at the front. They need a day to form up again."
 
 msgid "battle.tactic.about.guard_flanks"
 msgstr "The rear ranks turn outward. Horse riding round them meet spears."
+
+msgid "battle.tactic.about.harry"
+msgstr "They keep loose, strike and draw off. Losses are lighter and the force may leave on any day, but a victory brings no plunder."
+
+msgid "battle.tactic.about.last_stand"
+msgstr "They fight to the last man. No order takes them out, and nobody is taken prisoner."
+
+msgid "battle.tactic.about.night_raid"
+msgstr "They fall on his camp before dawn. If it fails, they lose heart and begin the battle badly."
 
 msgid "battle.tactic.about.raid_rear"
 msgstr "They ride round an open side and fall on the men behind."
@@ -1211,11 +1265,23 @@ msgstr "their archers will loose in volleys"
 msgid "battle.tactic.name.advance"
 msgstr "Advance"
 
+msgid "battle.tactic.name.break_out"
+msgstr "Break out"
+
 msgid "battle.tactic.name.charge"
 msgstr "Charge the front"
 
 msgid "battle.tactic.name.guard_flanks"
 msgstr "Guard the flanks"
+
+msgid "battle.tactic.name.harry"
+msgstr "Harry"
+
+msgid "battle.tactic.name.last_stand"
+msgstr "Die where they stand"
+
+msgid "battle.tactic.name.night_raid"
+msgstr "Night raid"
 
 msgid "battle.tactic.name.raid_rear"
 msgstr "Raid the rear"
@@ -1235,14 +1301,32 @@ msgstr "Volleys"
 msgid "battle.tactic.refused.charge_barred"
 msgstr "The law or the terms agreed bar a charge"
 
+msgid "battle.tactic.refused.force_large"
+msgstr "Only a force of fewer than {men} men fights this way"
+
+msgid "battle.tactic.refused.force_not_outnumbered"
+msgstr "Only against an enemy of more than twice our number"
+
+msgid "battle.tactic.refused.force_outnumbered"
+msgstr "Only against an enemy of up to twice our number"
+
+msgid "battle.tactic.refused.force_small"
+msgstr "Fewer than {men} men are too few for a tactical formation"
+
 msgid "battle.tactic.refused.no_open_side"
 msgstr "The unit they face has men on both sides; there is no way round it"
+
+msgid "battle.tactic.refused.no_retreat"
+msgstr "The enemy has more than twice our number: this force must break out or die where it stands"
 
 msgid "battle.tactic.refused.not_yours"
 msgstr "That regiment is not yours to order"
 
 msgid "battle.tactic.refused.other_arm"
 msgstr "That regiment cannot fight that way"
+
+msgid "battle.tactic.refused.sworn"
+msgstr "They have sworn to die where they stand"
 
 msgid "battle.task.cancel"
 msgstr "Cancel task"
@@ -1361,6 +1445,18 @@ msgstr "{Building}"
 
 msgid "card.building_idle"
 msgstr "{Building} ({why})"
+
+msgid "card.camp.help"
+msgstr "The host in our land eats from this camp. A regiment of ours standing on its road stops the wagons."
+
+msgid "card.camp.over_the_border"
+msgstr "Beyond the border"
+
+msgid "card.camp.refill"
+msgstr "Each month, from {raider_realm}"
+
+msgid "card.camp.title"
+msgstr "The camp of {raider_realm}"
 
 msgid "card.changed_hands_crown"
 msgstr "to the crown, {tick} ({reason})"
@@ -1487,6 +1583,18 @@ msgstr "Buildings"
 msgid "card.field.buys_at"
 msgstr "Buys at"
 
+msgid "card.field.camp_days"
+msgstr "Days of food"
+
+msgid "card.field.camp_help"
+msgstr "What helps"
+
+msgid "card.field.camp_news"
+msgstr "News"
+
+msgid "card.field.camp_refill"
+msgstr "Refilled"
+
 msgid "card.field.carrying"
 msgstr "Carrying"
 
@@ -1540,6 +1648,21 @@ msgstr "Its strength"
 
 msgid "card.field.features"
 msgstr "Features"
+
+msgid "card.field.foe_doing"
+msgstr "Now"
+
+msgid "card.field.foe_food"
+msgstr "Food"
+
+msgid "card.field.foe_food_news"
+msgstr "News"
+
+msgid "card.field.foe_judgement"
+msgstr "The Marshal's view"
+
+msgid "card.field.foe_road"
+msgstr "Its road"
 
 msgid "card.field.free_days"
 msgstr "Free days left"
@@ -1770,6 +1893,51 @@ msgstr "{Focus}"
 
 msgid "card.focus_none"
 msgstr "none"
+
+msgid "card.foe_food.ample"
+msgstr "Enough"
+
+msgid "card.foe_food.judge_ample_cut"
+msgstr "It lives on what it carries. Hold the road, and within the month it will be short."
+
+msgid "card.foe_food.judge_ample_open"
+msgstr "Its wagons come and go. While that road is open, it will not leave for want of food."
+
+msgid "card.foe_food.judge_starving_cut"
+msgstr "Its fires are fewer and its men slip away. Hold the road, and it must go home."
+
+msgid "card.foe_food.judge_starving_open"
+msgstr "Its men go hungry, but bread is on the way. If the road stays open, it will recover."
+
+msgid "card.foe_food.judge_tight_cut"
+msgstr "It strips the land to eat. Hold the road, and it will soon be too weak to storm a town."
+
+msgid "card.foe_food.judge_tight_open"
+msgstr "It is short of food, but its wagons roll. Cut the road before it has filled its stores again."
+
+msgid "card.foe_food.road_cut"
+msgstr "Cut by {regiment}"
+
+msgid "card.foe_food.road_open"
+msgstr "Open"
+
+msgid "card.foe_food.stands"
+msgstr "Stands still, storms nothing"
+
+msgid "card.foe_food.starving"
+msgstr "Starving"
+
+msgid "card.foe_food.tight"
+msgstr "Short"
+
+msgid "card.foe_food.told_rumour"
+msgstr "A rumour, {ago}"
+
+msgid "card.foe_food.told_seen"
+msgstr "Seen {ago}"
+
+msgid "card.foe_food.told_spy"
+msgstr "A spy, {ago}"
 
 msgid "card.free_days"
 msgid_plural "card.free_days"
@@ -2189,10 +2357,10 @@ msgstr[0] "The first wagons from {town} arrive in {n} day"
 msgstr[1] "The first wagons from {town} arrive in {n} days"
 
 msgid "card.taken.brings_them"
-msgstr "nothing to you while they hold it"
+msgstr "nothing to you: its holder gets {share}% of what its land makes{next}"
 
 msgid "card.taken.brings_us"
-msgstr "nothing yet: its province is still theirs"
+msgstr "{share}% of what its land makes: {tax} gold, {strategic} strategic and {civil} civil goods a month{next}"
 
 msgid "card.taken.garrison"
 msgid_plural "card.taken.garrison"
@@ -2201,6 +2369,9 @@ msgstr[1] "{n} units, {men} men fit to fight"
 
 msgid "card.taken.kept"
 msgstr "a unit of yours that can fight stays in it"
+
+msgid "card.taken.next"
+msgstr "; {share}% from {date}"
 
 msgid "card.taken.since"
 msgstr "{date} (day {day})"
@@ -3921,6 +4092,15 @@ msgstr "He sits down. For a while neither of you can think of anything to say, a
 
 msgid "council.template.event_c0_34t_home.any.0.text"
 msgstr "He wants to be sure that he has heard you. Nobody? Nobody. He takes out his book and looks at it, and does not seem to know what it is for now. Then he folds up the table. One of the legs sticks, and you hold it while he pushes. By evening both camps are taking down their tents, and men who have been watching each other all this time are lending each other mallets. Your brother goes home. He does not come to court again, and nobody told him to stay away."
+
+msgid "council.template.event_c0_34ta_away.any.0.text"
+msgstr "He nods. He had thought so, he says, but one ought to ask. He folds the table himself, and the servant takes the stools. Halfway across the field he turns round, and you both wait. It is only that the grass is wet, and he wanted to tell you not to stand about in it. He has left the stockings. Your man takes them back with him, and they are sent upstairs."
+
+msgid "council.template.event_c0_34ta_half.any.0.text"
+msgstr "He sits down. For a while neither of you can think of anything to say, and you both look at the grass. Then he says that he will want the mornings. You had thought that he would want more. It is written out on the folding table, and the wind takes the first copy. When your daughter hears of it, she asks which half. Aymer moves out of the room with the good chimney the same night, into the one next to his father's. It is colder there. He says that he does not mind."
+
+msgid "council.template.event_c0_34ta_home.any.0.text"
+msgstr "He wants to be sure that he has heard you. Nobody? Nobody. He takes out his book and looks at it, and does not seem to know what it is for now. Then he folds up the table. One of the legs sticks, and you hold it while he pushes. By evening both camps are taking down their tents, and men who have been watching each other all this time are lending each other mallets. Aymer rides over at dusk with the stockings already on, and father and son go home together. Your brother does not come to court again, and nobody told him to stay away."
 
 msgid "council.template.event_c0_34v_block.any.0.text"
 msgstr "The boots will not go on again, and it is raining, so he goes out in his stockings after all. {The_steward} has the sheet with what he said about the lords, and about their men. He asks her whether it is all there. It does not take long. Somebody has to tell Aymer, and the council looks at its hands for some time before it is settled who."
@@ -7006,6 +7186,12 @@ msgstr "In Your Cells"
 msgid "data.card_section.at_court.label"
 msgstr "At Court"
 
+msgid "data.card_section.camp.label"
+msgstr "The Depot"
+
+msgid "data.card_section.camp_help.label"
+msgstr "What Helps"
+
 msgid "data.card_section.contract.label"
 msgstr "The Contract"
 
@@ -7017,6 +7203,12 @@ msgstr "The Faction"
 
 msgid "data.card_section.faction_members.label"
 msgstr "Who Stands In It"
+
+msgid "data.card_section.foe_food.label"
+msgstr "Food"
+
+msgid "data.card_section.foe_judgement.label"
+msgstr "The Marshal's View"
 
 msgid "data.card_section.ground.label"
 msgstr "The Ground"
@@ -11916,6 +12108,66 @@ msgstr "men took up arms against the crown, and nothing came of it"
 msgid "data.chapter_choice.c0_34t.home.label"
 msgstr "Go home, all of you. Nobody will be asked where he was"
 
+msgid "data.chapter_choice.c0_34ta.away.effects.0"
+msgstr "the duke asked for terms, and was sent away"
+
+msgid "data.chapter_choice.c0_34ta.away.effects.1"
+msgstr "the king does not bargain with rebels"
+
+msgid "data.chapter_choice.c0_34ta.away.label"
+msgstr "Take your table away"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.1"
+msgstr "the king gave his brother half of the crown"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.2"
+msgstr "he has his chair beside the king's, and needs no party"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.3"
+msgstr "his chair stands beside the king's"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.4"
+msgstr "his father sits beside the king now"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.5"
+msgstr "he came back with his father"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.6"
+msgstr "half of the crown, and he had to ask for it in a field"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.7"
+msgstr "half of what was to be hers, given to him"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.8"
+msgstr "half of the crown was the price of peace"
+
+msgid "data.chapter_choice.c0_34ta.half.label"
+msgstr "Half of it, then. Sit down"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.1"
+msgstr "the king and his brother agreed that everybody should go home"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.2"
+msgstr "everybody went home, and nobody was asked where he had been"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.3"
+msgstr "his father has gone home, and so may he"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.4"
+msgstr "she was not asked where she had been"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.5"
+msgstr "he was not asked where he had been"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.6"
+msgstr "the men came home, from both sides"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.7"
+msgstr "men took up arms against the crown, and nothing came of it"
+
+msgid "data.chapter_choice.c0_34ta.home.label"
+msgstr "Go home, all of you. Nobody will be asked where he was"
+
 msgid "data.chapter_choice.c0_34v.block.effects.10"
 msgstr "the king put down a revolt, and its leader with it"
 
@@ -15796,6 +16048,9 @@ msgstr "Snow: slow going on every road"
 
 msgid "data.intel_fact.foe_columns.label"
 msgstr "Enemy columns nearby"
+
+msgid "data.intel_fact.foe_food_days.label"
+msgstr "Days of food in the enemy's camp"
 
 msgid "data.intel_fact.foe_losses.label"
 msgstr "Enemy losses"
@@ -19695,6 +19950,9 @@ msgstr "none"
 msgid "dev.host.beaten"
 msgstr "Beaten in the field on {date}."
 
+msgid "dev.host.food"
+msgstr "Its depot holds food for {depot_as_days}. Its columns carry {days_as_days}."
+
 msgid "dev.host.leaves"
 msgstr "Goes home on {date} in any case."
 
@@ -19716,6 +19974,9 @@ msgstr "Cannot storm the town yet: no breach and no ladders."
 msgid "dev.host.plunder"
 msgstr "Carries {gold} gold in plunder."
 
+msgid "dev.host.road_cut"
+msgstr "Its road is cut by {regiment}."
+
 msgid "dev.host.sets_out"
 msgstr "Sets out on {date}."
 
@@ -19734,8 +19995,8 @@ msgstr "Keeps a truce until {date}."
 msgid "dev.host.turns_home"
 msgstr "Goes home if its morale falls below {least} (now {morale}) or its food below {least_days_as_days} (now {days_as_days})."
 
-msgid "dev.host.turns_home_disheartened"
-msgstr "Goes home if its morale falls below {least} (now {morale})."
+msgid "dev.host.turns_home_starved"
+msgstr "Goes home if its morale falls below {least} (now {morale}), or after {most_as_days} on end without food (so far {empty})."
 
 msgid "dev.house.purse"
 msgstr "It really has {gold} gold."
@@ -20777,6 +21038,9 @@ msgstr "{text}"
 msgid "letter.battle.battle_declined"
 msgstr "{att} and {def} met at {place} but could not draw up their lines there, so no battle was joined."
 
+msgid "letter.battle.battle_end_broke_out"
+msgstr "The battle at {place} is over: our men broke through the enemy's ring and are on their way to the nearest town of ours."
+
 msgid "letter.battle.battle_end_draw"
 msgstr "The battle at {place} is broken off on its day {rounds}: neither side has the field, and both draw breath."
 
@@ -20800,6 +21064,9 @@ msgstr "There was no battle at {place}: {raider_realm}'s host is on its way home
 
 msgid "letter.battle.battle_end_truce"
 msgstr "There was no battle at {place}: a truce holds."
+
+msgid "letter.battle.battle_end_wiped_out"
+msgstr "The battle at {place} is over: our men tried to break through and were cut off. Nobody got away."
 
 msgid "letter.battle.battle_end_withdrawn"
 msgstr "The battle at {place} is broken off on its day {rounds}: {raider_realm}'s host draws off for home, and {player_realm}'s men are left holding the field."
@@ -20930,6 +21197,39 @@ msgstr "{text} The king offered a truce, and the enemy would not have it."
 msgid "letter.battle.envoys_unanswered"
 msgstr "{text} The king was not there, and his commander may grant no terms."
 
+msgid "letter.battle.host_food_ample"
+msgstr "{raider_realm}'s host near {place} has food enough again."
+
+msgid "letter.battle.host_food_ample_rebels"
+msgstr "The rebels near {place} have food enough again."
+
+msgid "letter.battle.host_food_road_cut"
+msgstr "{regiment} stands on the road that feeds {raider_realm}'s host near {place}. No wagons get through."
+
+msgid "letter.battle.host_food_road_cut_rebels"
+msgstr "{regiment} stands on the road that feeds the rebels near {place}. No wagons get through."
+
+msgid "letter.battle.host_food_road_found"
+msgstr "Our riders have found the road that feeds {raider_realm}'s host near {place}: its wagons come from the camp beyond the border. A regiment of ours standing on that road would stop them."
+
+msgid "letter.battle.host_food_road_open"
+msgstr "The road that feeds {raider_realm}'s host near {place} is open again, and its wagons roll."
+
+msgid "letter.battle.host_food_road_open_rebels"
+msgstr "The road that feeds the rebels near {place} is open again, and their wagons roll."
+
+msgid "letter.battle.host_food_starving"
+msgstr "{raider_realm}'s host near {place} is starving. It is too weak to storm a town."
+
+msgid "letter.battle.host_food_starving_rebels"
+msgstr "The rebels near {place} are starving. They are too weak to storm a town."
+
+msgid "letter.battle.host_food_tight"
+msgstr "{raider_realm}'s host near {place} is short of food, and its men strip the land to eat."
+
+msgid "letter.battle.host_food_tight_rebels"
+msgstr "The rebels near {place} are short of food, and strip the land to eat."
+
 msgid "letter.battle.host_news_advance"
 msgstr "{raider_realm}'s men have crossed the border near {place}."
 
@@ -20962,6 +21262,12 @@ msgstr "{raider_realm}'s host has sat down before {place}: the town is besieged.
 
 msgid "letter.battle.host_news_siege_rebels"
 msgstr "The rebels have sat down before {place}: the town is besieged."
+
+msgid "letter.battle.host_news_starved"
+msgstr "{raider_realm}'s host near {place} has had nothing to eat for days. It is going home."
+
+msgid "letter.battle.host_news_starved_rebels"
+msgstr "The rebels near {place} have had nothing to eat for days. They are turning back."
 
 msgid "letter.battle.host_news_title"
 msgstr "Word of the enemy"
@@ -21165,6 +21471,30 @@ msgstr "No garrison holds {town} any more: {raider_realm}'s men walk in and take
 msgid "letter.battle.siege_undefended_rebels"
 msgstr "No garrison holds {town} any more: the rebels walk in and take what they find."
 
+msgid "letter.battle.small_force_break_out_failed"
+msgstr "Our men tried to cut their way out at {place}, and the enemy closed the road before them."
+
+msgid "letter.battle.small_force_break_out_won"
+msgstr "Our men cut their way out at {place}, leaving men and stores behind."
+
+msgid "letter.battle.small_force_harry"
+msgstr "Too few to form a line at {place}, our men strike and draw off."
+
+msgid "letter.battle.small_force_last_stand"
+msgstr "At {place} our men have sworn to die where they stand."
+
+msgid "letter.battle.small_force_last_stand_held"
+msgstr "Our men swore to die where they stood at {place}, and they hold the field."
+
+msgid "letter.battle.small_force_night_raid_failed"
+msgstr "The enemy at {place} was awake: our night raid was beaten off before it reached his camp."
+
+msgid "letter.battle.small_force_night_raid_held"
+msgstr "After the night raid, our men won the field at {place}."
+
+msgid "letter.battle.small_force_night_raid_won"
+msgstr "Before dawn our men broke into the enemy's camp at {place}. He will fight his first rounds shaken."
+
 msgid "letter.battle.staked"
 msgstr "{text} {clauses}."
 
@@ -21240,6 +21570,12 @@ msgstr "You may first hear {character}, who sits at your council and speaks for 
 #. a letter fact's text (GameState.missives[*].facts[*].text; I18N step 20b)
 msgid "letter.gold_change"
 msgstr "{gold_signed} gold"
+
+msgid "letter.held.ours"
+msgstr "The land that fell with {town} makes {tax} gold, {strategic} strategic and {civil} civil goods a month. {share}% of it is yours now, {last}% after {months} months. It goes to your own purse and stores."
+
+msgid "letter.held.theirs"
+msgstr "What the land there made, {tax} gold, {strategic} strategic and {civil} civil goods a month, no longer reaches your realm. Its holder takes {share}% of it now, {last}% after {months} months."
 
 msgid "letter.house"
 msgstr "House {house}"
@@ -21440,6 +21776,9 @@ msgstr "Houses' unpaid dues (gold)"
 msgid "letter.label.enemy"
 msgstr "The enemy"
 
+msgid "letter.label.enemy_food"
+msgstr "The enemy's food"
+
 msgid "letter.label.envoys"
 msgstr "The envoys"
 
@@ -21473,6 +21812,9 @@ msgstr "{Good} a month"
 msgid "letter.label.ground"
 msgstr "Ground"
 
+msgid "letter.label.held_town"
+msgstr "{town}, taken"
+
 msgid "letter.label.house_purse"
 msgstr "House {house} — purse (gold)"
 
@@ -21484,6 +21826,9 @@ msgstr "House {house} — dues withheld"
 
 msgid "letter.label.inquiry_why"
 msgstr "What counts most with {character}"
+
+msgid "letter.label.its_land"
+msgstr "Its land"
 
 msgid "letter.label.joined"
 msgstr "Joined"
@@ -21656,6 +22001,9 @@ msgstr "Scouts"
 msgid "letter.label.siege"
 msgstr "The siege"
 
+msgid "letter.label.small_force"
+msgstr "A small force"
+
 msgid "letter.label.summons_answer"
 msgstr "House {house} — its answer"
 
@@ -21732,7 +22080,7 @@ msgid "letter.label.tax_change"
 msgstr "Against last month"
 
 msgid "letter.label.tax_total"
-msgstr "Tax, all your provinces (gold)"
+msgstr "Tax, all your lands (gold)"
 
 msgid "letter.label.tax_uncounted"
 msgstr "Lost of it, with the Steward's seat empty"
@@ -22182,6 +22530,9 @@ msgstr "at this pace the stores hold {value} grain when the bond falls due, befo
 
 msgid "letter.steward.grain_bond_counted"
 msgstr "the harvest is counted, and at this pace the stores hold {value} grain when the bond falls due. The bond asks {line}."
+
+msgid "letter.steward.held_town"
+msgstr "{tax} gold of tax · {strategic} strategic goods · {civil} civil goods · {share}% of what its land makes"
 
 msgid "letter.steward.province"
 msgstr "{tax} gold of tax · {strategic} strategic goods · {civil} civil goods · {people} people"
@@ -25525,6 +25876,9 @@ msgstr "Only equal reciprocal prisoner counts are accepted."
 msgid "realm.reason.gift"
 msgstr "a gift of {gold} gold to {kingdom}"
 
+msgid "realm.reason.held_land"
+msgstr "the land that fell with {town}"
+
 msgid "realm.reason.host_crossed"
 msgstr "the host of {kingdom} crossed our border"
 
@@ -26124,6 +26478,15 @@ msgstr "The storm of {place}"
 msgid "ui.battle.strength_unknown"
 msgstr "Strength unknown"
 
+msgid "ui.battle.tactics.force_chance"
+msgstr "Chance: {chance}"
+
+msgid "ui.battle.tactics.force_note"
+msgstr "Fewer than {men} men cannot form a tactical formation. The whole force makes one choice."
+
+msgid "ui.battle.tactics.force_row"
+msgstr "Fewer than {men} men"
+
 msgid "ui.battle.tactics.hint_0"
 msgstr "{name}: “I may be wrong, but I think {what}.”"
 
@@ -26652,6 +27015,15 @@ msgid "ui.map.days"
 msgid_plural "ui.map.days"
 msgstr[0] "{n} day"
 msgstr[1] "{n} days"
+
+msgid "ui.map.enemy_camp"
+msgstr "Enemy camp"
+
+msgid "ui.map.enemy_road"
+msgstr "Enemy supply road"
+
+msgid "ui.map.enemy_road_news"
+msgstr "Enemy supply road · as of {ago}"
 
 msgid "ui.map.legend"
 msgstr "Legend"
@@ -27184,6 +27556,12 @@ msgstr "The royal banner flew over our men."
 msgid "ui.report.stake.banner_lost"
 msgstr "The field was lost under the royal banner."
 
+msgid "ui.report.stake.break_out_failed"
+msgstr "Our men tried to cut their way out and were cut off. Nobody got away."
+
+msgid "ui.report.stake.break_out_won"
+msgstr "Our men cut their way out, leaving men and stores behind."
+
 msgid "ui.report.stake.duel_declined"
 msgstr "{character_to} would not ride against our champion {character}."
 
@@ -27195,6 +27573,24 @@ msgstr "{character_to} called for a champion, and we sent none."
 
 msgid "ui.report.stake.duel_won"
 msgstr "Our champion {character} bested {character_to}, who was {fate}."
+
+msgid "ui.report.stake.harry"
+msgstr "Our men were too few to form a line: they struck and drew off."
+
+msgid "ui.report.stake.last_stand"
+msgstr "Our men swore to die where they stood."
+
+msgid "ui.report.stake.last_stand_held"
+msgstr "They swore to die where they stood, and held the field."
+
+msgid "ui.report.stake.night_raid_failed"
+msgstr "Our night raid was found out before it reached the camp."
+
+msgid "ui.report.stake.night_raid_held"
+msgstr "After the night raid, our men won the field."
+
+msgid "ui.report.stake.night_raid_won"
+msgstr "Before dawn our men broke into the enemy's camp."
 
 msgid "ui.report.stake.pray"
 msgstr "The king knelt and prayed with his men."

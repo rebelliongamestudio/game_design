@@ -47,10 +47,13 @@ class Cache extends RefCounted:
 
 ## The month of the player's realm: every province it holds, those the crown controls
 ## apart, and the tax of every manor there by the house that holds it now
-## (MapManors.owner_of; an enemy that holds a manor appears here too).
+## (MapManors.owner_of). A manor a foe holds by arms (MapManors.foe_town_of) is in none of them. What the
+## crown's own taken land abroad gives (HeldLand) stands apart in `taken`, its tax the crown's house's too.
 class RealmMonth extends RefCounted:
 	var whole := MonthYield.new()
 	var crown := MonthYield.new()
+	var taken := MonthYield.new()
+	var provinces: Dictionary[String, MonthYield] = {}
 	var tax_by_house: Dictionary[String, int] = {}
 
 ## The month by the purse it goes to: the lord's, the crown's, and each house's of the realm.
@@ -252,11 +255,11 @@ static func tax_table(repo: DataRepository, state: GameState, cells: Array) -> D
 ## the laws in force too, so a courier's arrival turns it (the rate metrics
 ## stay for a state with no law state, which reads them).
 static func realm_signature(state: GameState) -> String:
-	return "%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d" % [state.tick, state.hazards_rev, state.manor_owner.hash(),
+	return "%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d" % [state.tick, state.hazards_rev, state.manor_owner.hash(),
 		state.manor_buildings.hash(), state.province_road.hash(), state.manor_focus.hash(), state.idle_buildings.hash(),
 		state.world.hash(),
 		state.province_owner.hash(), state.manor_province.hash(), StateRecord.revision_of_list(state.law_in_force.values()),
-		int(state.metrics.get("tax_rate", 0)), int(state.metrics.get("tariff_rate", 0)), Occupation.key_of(state)]
+		int(state.metrics.get("tax_rate", 0)), int(state.metrics.get("tariff_rate", 0)), Occupation.key_of(state), HeldLand.key_of(state)]
 
 ## Whether realm() (and so purses()) would answer from its cache: the realm
 ## is cut for this state and none of its provinces has gone stale since — a
@@ -281,22 +284,31 @@ static func realm(repo: DataRepository, state: GameState) -> RealmMonth:
 	for code: String in codes:
 		if not c.province_range.has(code):
 			continue
-		var p := province(repo, state, code)
+		province(repo, state, code)
+		var p := MonthYield.new()
+		var r: Array = c.province_range[code]
+		for i in range(int(r[0]), int(r[1])):
+			if MapManors.foe_town_of(repo, state, c.cells[i]) != "":
+				continue
+			var family := MapManors.owner_of(repo, state, c.cells[i])
+			out.tax_by_house[family] = out.tax_by_house.get(family, 0) + c.tax[i]
+			p.add(MonthYield.new(c.tax[i], c.strategic[i], c.civil[i]))
+		out.provinces[code] = p
 		out.whole.add(p)
 		if code in mine:
 			out.crown.add(p)
-		var r: Array = c.province_range[code]
-		for i in range(int(r[0]), int(r[1])):
-			var family := MapManors.owner_of(repo, state, c.cells[i])
-			out.tax_by_house[family] = out.tax_by_house.get(family, 0) + c.tax[i]
-			# a manor a foe holds sends him its strategic goods (TownStores), not the realm
-			if MapManors.foe_town_of(repo, state, c.cells[i]) != "":
-				out.whole.strategic -= c.strategic[i]
-				if code in mine:
-					out.crown.strategic -= c.strategic[i]
+	for town in HeldLand.crowns_towns(repo, state):
+		out.taken.add(HeldLand.month_of(repo, state, town))
+	if out.taken.tax > 0:
+		var family := MapManors.crown(state)
+		out.tax_by_house[family] = out.tax_by_house.get(family, 0) + out.taken.tax
 	c.realm = out
 	c.realm_sig = sig
 	return out
+
+## What a province of the realm gives it this month: all its manors make but what a foe holds of them.
+static func realm_province(repo: DataRepository, state: GameState, code: String) -> MonthYield:
+	return realm(repo, state).provinces.get(code, MonthYield.new())
 
 ## The month's tax of the manors a family holds in the realm, 0 for one that holds none.
 static func tax_of_house(repo: DataRepository, state: GameState, family: String) -> int:
@@ -308,8 +320,8 @@ static func tax_of_house(repo: DataRepository, state: GameState, family: String)
 ## (HouseContract.month), which make up the crown treasury's tax; what an
 ## enemy holds pays nobody. Strategic and civil goods split by who controls the province: the
 ## provinces the crown controls in full to the lord, crown_share_permille of
-## the rest to the crown; the strategic goods of a manor a foe holds by
-## occupation (MapManors.foe_town_of) count in neither.
+## the rest to the crown; a manor a foe holds by occupation (MapManors.foe_town_of)
+## counts in neither, and what the crown's own taken land abroad gives is the lord's.
 ## Whole gold; the settlement and the top bar both read it here, so they never
 ## disagree. A house with no record reads as a purse of 0 and its regard from
 ## opinion alone; a read never seeds.
@@ -333,8 +345,8 @@ static func purses(repo: DataRepository, state: GameState) -> PurseSplit:
 	out.crown_uncounted = out.crown.tax * lost / 100
 	out.lord.tax -= out.lord_uncounted
 	out.crown.tax -= out.crown_uncounted
-	out.lord.strategic = month.crown.strategic
-	out.lord.civil = month.crown.civil
+	out.lord.strategic = month.crown.strategic + month.taken.strategic
+	out.lord.civil = month.crown.civil + month.taken.civil
 	out.crown.strategic = int(roundf(share * float(month.whole.strategic - month.crown.strategic)))
 	out.crown.civil = int(roundf(share * float(month.whole.civil - month.crown.civil)))
 	return out

@@ -12,6 +12,7 @@ realm,honour_bound_options
 realm,order_costs
 realm,summons_answers
 realm,standing_bands
+realm,held_land_shares
 realm,metric_polarity
 realm,action_signatures
 realm,policy_actions_domain
@@ -94,6 +95,7 @@ intel,world_rules
 story,events
 story,event_choices
 story,event_presenters
+story,event_art
 story,chapter_events
 story,chapter_event_choices
 story,chapter_branches
