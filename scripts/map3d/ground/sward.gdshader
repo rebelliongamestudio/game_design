@@ -109,7 +109,7 @@ void vertex() {
 			float edge = wx_noise(p / weather_scorch_patch_m + vec2(3.7, 11.9)) * 0.42 + 0.1
 				+ wx_noise(p / (weather_scorch_patch_m * 0.12) + vec2(5.3, 1.7)) * 0.22
 				+ (wx_noise(lq + vec2(2.9, 8.3)) * 0.6 + wx_noise(lick_turn * lq * 3.1 + vec2(4.1, 0.7)) * 0.4) * 0.16;
-			scorch *= smoothstep(edge - 0.09, edge + 0.09, sqrt(scorch) * mix(weather_scorch_grass, 1.0, corn) * 1.35);
+			scorch *= scorch * smoothstep(edge - 0.09, edge + 0.09, scorch * mix(weather_scorch_grass, 1.0, corn) * 1.35);
 			blade *= 1.0 - 0.8 * smoothstep(0.05, 0.6, scorch);
 			col = mix(col, mix(wx_linear(weather_scorch_stubble.rgb), wx_linear(weather_scorch_char.rgb),
 				smoothstep(0.3, 0.9, scorch)), smoothstep(0.0, 0.4, scorch));

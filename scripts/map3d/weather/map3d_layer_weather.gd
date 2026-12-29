@@ -229,7 +229,8 @@ func _lay_scorch(st: GameState) -> void:
 	var by_cell: Dictionary[int, float] = {}
 	for province in left:
 		for cell in st.hazards[ScorchedLand.hazard_of(province)].cells:
-			by_cell[cell] = float(left[province]) / 1000.0
+			# it heals slowly at first, so that a trace is left to the last month
+			by_cell[cell] = sqrt(float(left[province]) / 1000.0)
 	var img := field.scorch(by_cell)
 	if _tex.has("scorch"):
 		(_tex["scorch"] as ImageTexture).update(img)
