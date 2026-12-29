@@ -14,7 +14,7 @@ folder `scripts/kernel/`, entered through the class `Kernel`.
 | Kernel | `scripts/kernel/` | itself, `DataRepository`, `GameState` | anything in a higher layer (`ui/`, `llm/`, `common/`, the session among them; `tests/test_layers.gd`); threads (`tests/test_threads.gd`) |
 | The UI's end of the queues | `Session` (`scripts/ui/session.gd`) | `Kernel`: `post`, `step`, `drain_outbox`, `query` | writing the state; deciding presentation |
 | Model seam | `scripts/llm/` | the kernel's validators | the state directly; it is reached only through `CourtVoice` |
-| Views | `scripts/ui/`, `scripts/map3d/`, `scripts/war_room/`, `scripts/ledger3d/` | kernel **reads** (static queries, state fields, `Kernel.query`); `session.send` / `session.ask` for every write | writing anything the kernel holds |
+| Views | `scripts/ui/`, `scripts/map3d/`, `scripts/war_room/`, `scripts/ledger3d/` | what the kernel **answers** (section 6); `session.send` / `session.ask` for every write | writing anything the kernel holds; working an answer out of the state themselves |
 | Foundation | `scripts/common/` (art keys, theme, words, drawing helpers, settings) | kernel keys and reads | the state; anything above it (`CLAUDE.md`, "Layers") |
 
 Which view folders may not reach the session, and the tests that check it: `CLAUDE.md`, "Layers".
@@ -33,6 +33,8 @@ Three rules hold everywhere:
   (`SuiteData.campaign`, `GameState.new()`): it has no queue and no seal. Once a kernel
   takes it (`adopt_state`), the rule above holds for it.
 - **Writes are queued; reads are not.** A read changes nothing, so it is synchronous.
+- **The kernel answers.** Code outside asks it and gets a value or a small result; it does not hand
+  the whole state to a rule and work the answer out itself (section 6.1).
 - **The kernel decides; the model only words.** Model output enters the kernel only
   as validated action codes, clamped tone deltas (±3) and world deltas on paths listed
   in `data/realm/world_schema.csv` (CLAUDE.md invariants 1, 2).
@@ -121,7 +123,6 @@ not. One that brings something back is a small class that extends it, in its giv
 | `order_cost(req: ActionRequest)` | what the order would take now, as an `EventSystem.Cost`; null when it would be refused. A what-if: it is run on a copy |
 | `review_drafts()` | the war room's resolutions as they would be sealed now: a what-if |
 
-Static reads (`Units.row`, `Units.position_of`, …) stay what they are: section 6.
 
 ### 2.4 Events
 
@@ -328,9 +329,18 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 
 ### 6.1 Rules
 
-- Read through a kernel query when one exists; it applies visibility, defaults and
-  canonical ids. Read a `GameState` field directly only for a change key or when no
-  query exists.
+- **Ask the kernel.** It applies visibility, defaults and canonical ids, and the caller needs neither
+  the state nor the tables. A question that is new from outside becomes a typed method of the kernel's
+  object for its subject, not another static function that takes a `GameState`, and not a name for
+  `Kernel.query`, whose call by name costs fourteen times a method's.
+- **What is left of the old way only shrinks.** The static functions of section 6.2 that take a
+  `GameState` are from before this rule. `tests/kernel/test_kernel_answers.gd` lists those that code
+  outside the kernel still names; nothing joins the list, and one subject after another leaves it (#2040).
+  Until its subject has, call them as they are.
+- **Read a `GameState` field directly** only for a change key or when nothing answers it yet.
+- **An answer asked for every frame** is laid out once a kernel step for all who ask, and replaced as a
+  whole. The state changes only in a step, so nothing has to be dropped in between. It is done where a
+  measurement asks for it.
 - Never keep a reference to a state dictionary across a new `revision`; the kernel may
   replace it.
 - The player sees only what reached the king. `Intel`, `Sight` and
