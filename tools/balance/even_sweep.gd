@@ -3,7 +3,7 @@ extends SceneTree
 ## holds, the crown or the enemy, and how many nobody wins:
 ##   Godot --headless --path . -s tools/balance/even_sweep.gd [-- --seeds N --from N
 ##       --mix mixed,foot,horse --set battle_tactic_stance_permille=40,battle_max_rounds=15
-##       --turned --flat --lines --rite pray --foe-men 750 --morale 50 --first-morale 90
+##       --turned --flat --lines --rite pray --men 500 --foe-men 750 --morale 50 --first-morale 90
 ##       --training 30 --learned knights_oath --arms halberdier,heavy_infantry
 ##       --leaves crown,foe --after 0,2 --charge]
 ## Every unit has 600 men of one arm and 80 morale, other units and commanders each seed; each side
@@ -13,7 +13,8 @@ extends SceneTree
 ## `--rite` is the rite asked for before each battle (an answer of BattleKingsRite), and the
 ## last figure says in how many he did it. These units have no noble at their head who could be raised to
 ## banneret; `--first-morale`, the heart of the crown's first unit alone, stands for what that is worth in
-## a fight. `--foe-men` and `--morale` give the enemy other numbers and the crown's men
+## a fight. `--men` and `--foe-men` give the crown's units and the enemy's other numbers (at most 1000; of horse
+## half are riders, Arm.crew), `--morale` the crown's men
 ## another heart; `--training` gives the crown's men that training, and the enemy keeps what he opens with.
 ## `--arms` sets arm against arm: all six of the crown's units are of the first, all six of the enemy's of the second.
 ## `--leaves` is the side ordered off the field (`crown` or `foe`), once `--after` rounds are fought (0: on the
@@ -245,7 +246,7 @@ func __field(mix: String, crown: String, seed_value: int) -> GameState:
 			state.foes.erase(code)
 	Play.park_army(__repo, state, __spot)
 	var west := 1 if "--turned" in __args else -1
-	__stand(state, ours, __arms_of(mix, 0), west, crown == "att", MEN, int(__option("--morale", str(MORALE))))
+	__stand(state, ours, __arms_of(mix, 0), west, crown == "att", int(__option("--men", str(MEN))), int(__option("--morale", str(MORALE))))
 	for code: String in ours:
 		Regiment.edit_of(state, code).training = int(__option("--training", str(__repo.bal("army_start_training"))))
 	Regiment.edit_of(state, ours[0]).morale = int(__option("--first-morale", __option("--morale", str(MORALE))))
