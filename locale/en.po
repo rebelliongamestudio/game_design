@@ -29163,6 +29163,10 @@ msgstr "Both will think a little worse of you, and of each other."
 msgid "ui.talk.debate_costs_side"
 msgstr "{name} is pleased. {other} will resent you both."
 
+#. under each ruling of a quarrel over a decree: the decree is not withdrawn by it
+msgid "ui.talk.debate_decree_stands"
+msgstr "Your decree stands: {label}."
+
 msgid "ui.talk.debate_hear"
 msgstr "Hear {name}"
 

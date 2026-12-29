@@ -236,7 +236,7 @@ Two ministers who want opposite things fall out over what the king has just done
 
 Of several pairs the one farthest apart argues. **One debate stands at a time**, and when it is over none comes for the `cooldown_ticks` of `COUNCIL_DEBATE_RULE`.
 
-**The ruling.** A letter tells the king who speaks for the decision, who against it and what divides them, and offers his three answers. The decision itself stands whatever he answers: he rules on the quarrel.
+**The ruling.** A letter tells the king who speaks for the decision, who against it and what divides them, and offers his three answers. The decision itself stands whatever he answers: he rules on the quarrel, and where the quarrel is over a decree each answer says that it stands.
 
 | `side` | Opinion of the king | What they feel for each other |
 |---|---|---|
