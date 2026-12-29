@@ -71,7 +71,7 @@ func _init(repo: DataRepository, mm: float) -> void:
 
 ## `sheet` is the laid sheet's key (WarSheets.union) or a sheet index.
 static func cache_key(state: GameState, sheet: Variant) -> int:
-	return hash([sheet, state.war_plans.rev])
+	return hash([sheet, state.get_instance_id(), state.war_plans.rev])   # the room outlives the reign
 
 
 ## The strokes on `sheet`, `tex_px` wide; without the stroke `hidden`.

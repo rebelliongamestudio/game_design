@@ -152,3 +152,13 @@ func test_plague_dots_are_staggered_row_by_row() -> void:
 	ys.sort()
 	assert_gt(ys.size(), 3)
 	assert_almost_eq(absf(float(rows[ys[0]]) - float(rows[ys[1]])), 5.0, 0.01, "each row sits half a step over from the last")
+
+
+## The room outlives the reign: what the king was told in another one is not on this one's sheet, though both
+## stand at the same day with as many letters.
+func test_the_key_turns_with_the_reign() -> void:
+	var other := SuiteData.campaign(repo, 42)
+	for one: Array in [[state, 2800], [other, 5000]]:
+		MissiveLog.add(repo, one[0], Missive.new("spy", "credible", state.absolute_day(),
+			MapTarget.point(Vector2(100, 100)), "A report", [Missive.Span.new("people", "People", one[1], one[1] + 400)]))
+	assert_ne(WarIntelInk.cache_key(SuiteData.war_room(repo, state), 0), WarIntelInk.cache_key(SuiteData.war_room(repo, other), 0))
