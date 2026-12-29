@@ -36,21 +36,20 @@ func test_every_event_of_the_story_opens_by_itself_through_the_chapter() -> void
 	await wait_process_frames(2)
 
 
-## One frame of the player: what stands before him is read and answered.
+## One frame of the player: what stands before him is read and answered. A battle that asks while he
+## reads a talk's outcome has no window yet (GAME_RULES.md, "The start of a battle"), so he reads on.
 func __step() -> void:
 	await get_tree().process_frame
 	__look()
-	var asked: Dictionary = session.kernel.query(&"pending_decision")
+	var battle := __battle_button()
 	if root.cards.stands():
 		await _click(root.cards.card().get_node("%Continue") as Button)
 	elif root.report_popup().visible:
 		await _click(root.report_popup().find_child("Seal", true, false) as Button)
 	elif root.battles.report_panel != null and root.battles.report_panel.visible:
 		await _click(root.battles.report_panel.find_child("Close", true, false) as Button)
-	elif not asked.is_empty() or root.battles.parley != null and root.battles.parley.visible:   # its last result asks nothing
-		var button := __battle_button()
-		if button != null:
-			await _click(button)
+	elif battle != null:
+		await _click(battle)
 	elif _stage() != null:
 		await __talk()
 	elif root.reign_screen().detail_panel().has_content():   # the land an answer sent him to see
