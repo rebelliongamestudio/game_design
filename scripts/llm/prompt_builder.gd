@@ -127,7 +127,7 @@ static func order_prompts(player_text: String, speaker_id: String, state: GameSt
 			+ " (the one the ruler agrees with), %s (the ruler takes no side)}.") % [Words.text(data, state, debate.label),
 			__named(state, debate.favours), __named(state, debate.opposes), CouncilDebates.RULE, debate.favours, debate.opposes,
 			CouncilDebates.NEITHER]
-		if CouncilDebates.withdrawable(state, debate):
+		if CouncilDebates.can_withdraw(CouncilDebates.offers(state, debate.since_day)):
 			event_ctx += (" Only if the ruler agrees with %s and also takes that decree back, add \"withdraw\": true"
 				+ " to the params.") % debate.opposes
 	var system := """You roleplay one voice at a medieval royal court, speaking to the ruler. You are %s
