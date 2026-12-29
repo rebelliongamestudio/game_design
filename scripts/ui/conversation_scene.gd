@@ -24,11 +24,11 @@ signal finished
 ## audience (GameShell.audience_with).
 signal audience_requested(id: String)
 
-## The answer just given sends the player to a manor on the map (an event's
-## `show_manor` op): emitted right after `finished`.
-signal manor_requested(cell: int)
+## The answer just given sends the player to a place of the game: a manor or a regiment on the map, or a
+## law (an event's `show_manor`, `show_regiment` and `show_law` ops). Emitted right after `finished`.
+signal place_requested(deed: Effect.Deed)
 ## The answer just given sends the player to one, once he has read what came of it.
-signal manor_promised
+signal place_promised
 
 var _beats: Array[ConversationBeats.Beat] = []
 var _index := -1
@@ -87,8 +87,8 @@ var _resolved_event := false     ## whether the event or the debate on the stage
 ## The council debates' part of the stage.
 var _debate := TalkDebate.new(self)
 var _speech_to_newest := false  ## the sheet keeps to its newest line (_render_history), not to a scene's first word
-## The manor the answer just given sends the player to (manor_requested), -1 for none.
-var _manor_to_show := -1
+## The place the answer just given sends the player to (place_requested), null for none.
+var _place_to_show: Effect.Deed = null
 ## The person on the sheet: the left column's card (plate, skills and the
 ## BIO / SKILLS / TIES pages).
 var dossier: SpeakerDossier
@@ -1158,13 +1158,13 @@ func map_panel() -> PanelContainer:
 
 
 func _advance() -> void:
-	if _manor_to_show >= 0:
+	if _place_to_show != null:
 		# The answer was to go and look: the talk closes on it. What was left to
 		# hear waits at the council table, as an unheard matter does.
-		var cell := _manor_to_show
-		_manor_to_show = -1
+		var place := _place_to_show
+		_place_to_show = null
 		finished.emit()
-		manor_requested.emit(cell)
+		place_requested.emit(place)
 		return
 	var opened := _debate.newly_opened()
 	if not __debate_ahead():   # their own click may have called them already
@@ -1514,9 +1514,9 @@ func _resolve_event(out: OrderOutcome.OfEvent, since: int) -> void:
 	close_matter()
 	for effect in out.effects:
 		var deed := effect as Effect.Deed
-		if deed != null and deed.kind == "show_manor":
-			_manor_to_show = deed.manor
-			manor_promised.emit()
+		if deed != null and deed.kind in ["show_manor", "show_regiment", "show_law"]:
+			_place_to_show = deed
+			place_promised.emit()
 	# A war beat the answer opened is the same council's next matter. Nothing is, once the crown is lost.
 	var next := session.kernel.state.pending_event
 	if FactionCourse.crown_is_lost(session.kernel.state):
@@ -1527,7 +1527,8 @@ func _resolve_event(out: OrderOutcome.OfEvent, since: int) -> void:
 		_beats.insert(_index + 1, ConversationBeats.OfEvent.of(next))
 	await _react(since, out.pose)
 	_say("herald", TemplateVoicer.line(session.kernel.data,
-		"event_%s_%s" % [out.event_id, out.choice_id], [], session.kernel.state.tick, CouncilSeats.spoken_of(session.kernel.state)))
+		"event_%s_%s" % [out.event_id, out.choice_id], [], session.kernel.state.tick,
+		CouncilSeats.spoken_of(session.kernel.state).merged(StoryWorks.words(session.kernel.data, session.kernel.state))))
 	# A law the answer decreed: which, how many couriers and how long they ride.
 	# A loan it answered: what was paid, or the new terms.
 	# The bond he gave: where its page lies.

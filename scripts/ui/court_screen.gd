@@ -184,6 +184,14 @@ func show_manor(cell: int) -> void:
 	__open_manor(cell)
 
 
+## The map brought to a regiment, selected, with its card in the left column.
+func show_regiment(code: String) -> void:
+	var state := session.kernel.state
+	_map3d.look_at_pack(Units.position_of(session.kernel.data, state, Units.row(session.kernel.data, code, state)))
+	_detail.show_target(MapTarget.regiment(code))
+	_map3d.select_object(MapTarget.regiment(code))
+
+
 func __open_manor(cell: int) -> void:
 	_detail.show_manor(cell)
 	_map3d.select_object(MapTarget.manor(cell))
