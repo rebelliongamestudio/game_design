@@ -42,11 +42,14 @@ func progress(today: int) -> float:
 	return clampf(float(today - start) / float(days), 0.0, 1.0)
 
 
-## The days it still needs from absolute day `today`, at `speed` a day once it has been stepped.
+## Its progress on absolute day `today`: until its first day was settled, the days since `start` at the plain pace.
+func progress_on(today: int) -> int:
+	return maxi(today - start, 0) * DAY if done == NOT_STEPPED else done
+
+
+## The days it still needs from absolute day `today`, at `speed` a day.
 func days_left(today: int, speed: int) -> int:
-	if done == NOT_STEPPED:
-		return maxi(start + days - today, 0)
-	return maxi(ceili(float(days * DAY - done) / float(maxi(speed, 1))), 0)
+	return maxi(ceili(float(days * DAY - progress_on(today)) / float(maxi(speed, 1))), 0)
 
 
 ## The work at `at` in the state, to write.

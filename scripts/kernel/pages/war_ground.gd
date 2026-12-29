@@ -18,7 +18,7 @@ static func reading(repo: DataRepository, state: GameState, at: Vector2, code: S
 	var garrison: Array[String] = []
 	var camped := 0
 	if town != "":
-		town_holder = MapOwnership.owner_of(repo, state, repo.burgs[town].province_code)
+		town_holder = TownLand.realm_of(repo, state, town)
 		works = TownWalls.works_of(repo, state, town)
 		if town_holder == repo.resolve_realm("player_realm"):
 			var seat := ArmySeats.seat_of(repo, state, town)

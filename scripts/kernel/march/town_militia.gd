@@ -156,7 +156,7 @@ static func size(repo: DataRepository, state: GameState, town: String) -> Dictio
 	var works := TownWalls.works_of(repo, state, town)
 	var left := int(repo.bal("army_living_cap_men"))
 	if state != null:
-		left = mini(left, MilitaryPopulation.available(repo, state, burg.province_code, FIELD))
+		left = mini(left, MilitaryPopulation.available(repo, state, TownLand.province_of(repo, state, town), FIELD))
 	var out: Dictionary = {}
 	for rule in repo.town_militia:
 		if rule.works != works:
@@ -187,7 +187,7 @@ static func raise(repo: DataRepository, state: GameState, id: String) -> String:
 	if arms.is_empty():
 		return ""
 	var burg := repo.burgs[town]
-	var prov := burg.province_code
+	var prov := TownLand.province_of(repo, state, town)
 	var code := "militia:" + id
 	var total := 0
 	for arm: String in arms:

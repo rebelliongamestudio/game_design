@@ -132,7 +132,7 @@ static func kingdom_lines(repo: DataRepository, kingdom: Kingdom,
 		held_set[pc] = true
 	var town_count := 0
 	for b: Burg in repo.burgs.values():
-		if held_set.has(b.province_code):
+		if held_set.has(TownLand.province_of(repo, state, b.code)):
 			town_count += 1
 	var neighbors: Array[String] = []
 	for n in kingdom.neighbor_codes:

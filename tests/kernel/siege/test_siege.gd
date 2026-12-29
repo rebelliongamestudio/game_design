@@ -963,11 +963,12 @@ func test_a_beaten_holding_host_still_pays_spoils_and_frees_the_town() -> void:
 	# the town's stores would come back with it (TownStores.hand_back): the sum below is the spoils'
 	Occupation.edit_of(s, town).put_stores(0)
 	s.ai_hosts[main].plunder = 600
-	# a fresh regiment of the crown's stands at the town; the foes attack it
+	# a fresh regiment of the crown's stands at the town, whatever the odds; the foes attack it
 	# and the table routs them
 	_only_tier("attacker_routed")
 	var mine := String(_mine()[0]) if String(_mine()[0]) != g else String(_mine()[1])
 	_place(s, mine, _town_m(town) + Vector2i(500, 0), ArmySystem.ORDER_STANDBY)
+	Regiment.edit_of(s, mine).stance = "hold"
 	_attack_on_foot(s, HostMind.regiments_of(s, main))
 	s.day = 21
 	var fight := BattleDay.settle_day(repo, s)
@@ -1120,8 +1121,8 @@ func test_siege_news_is_a_battle_letter_in_fixed_words() -> void:
 	assert_eq(m.kind, "battle")
 	assert_eq(m.column, "credible", "battle news stays credible (2026-10-10)")
 	var text := " ".join(m.facts.map(func(f: Missive.Fact) -> String: return Words.text(repo, null, f.told())))
-	var land := m.facts.filter(func(f: Missive.Fact) -> bool: return f.key.begins_with("held@"))
-	assert_eq(land.size(), 1, "what the land that fell no longer pays")
+	var land := m.facts.filter(func(f: Missive.Fact) -> bool: return f.key.begins_with("held@") or f.key.begins_with("term@"))
+	assert_eq(land.size(), 2, "what the land that fell no longer pays, and when it is lost for good")
 	assert_eq(m.facts.size() - land.size(), news.size(), "a line an event")
 	assert_false(text.contains("[missing template"), text)
 	assert_false(text.contains("{"), "every slot filled: " + text)

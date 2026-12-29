@@ -108,7 +108,7 @@ func test_the_called_join_the_fight() -> void:
 # --- drawing off ---
 
 func test_he_draws_off_from_a_fight_he_would_not_take() -> void:
-	repo.ai_doctrines["main"].engage_odds_permille = 1001
+	repo.ai_doctrines["main"].engage_odds_permille = 2000
 	_attacked()
 	assert_eq(battle.side(_foes_side()).order.kind, "hold", "he does not attack at the contact")
 	EnemyAi.step_day(repo, s)
@@ -133,6 +133,18 @@ func _taken_on(more: int) -> Array:
 		BattleRounds.side_power(repo, s, [columns[0]], own, true, met), BattleRounds.side_power(repo, s, met, own, false, [columns[0]]))
 	assert_true(EnemyAnswer.takes_fight(repo, s, battle, side), "a fight he would just take")
 	return Play.land_regiments(repo, 400).filter(func(c: String) -> bool: return not c in met).slice(0, more)
+
+
+func test_he_stands_at_worse_odds_by_what_leaving_would_cost_him() -> void:
+	_taken_on(0)
+	var side := _foes_side()
+	var price := BattlePursuit.price_permille(repo, s, battle, side)
+	assert_gt(price, 0)
+	var doctrine: AiDoctrine = repo.ai_doctrines["main"]
+	doctrine.engage_odds_permille += price
+	assert_true(EnemyAnswer.takes_fight(repo, s, battle, side))
+	doctrine.engage_odds_permille += 1
+	assert_false(EnemyAnswer.takes_fight(repo, s, battle, side))
 
 
 func _come_up(codes: Array) -> void:
@@ -179,7 +191,7 @@ func test_when_those_who_met_him_are_gone_he_weighs_those_who_came() -> void:
 
 
 func test_he_attacks_once_the_odds_are_his() -> void:
-	repo.ai_doctrines["main"].engage_odds_permille = 1001
+	repo.ai_doctrines["main"].engage_odds_permille = 2000
 	_attacked()
 	repo.ai_doctrines["main"].engage_odds_permille = 1
 	EnemyAi.step_day(repo, s)

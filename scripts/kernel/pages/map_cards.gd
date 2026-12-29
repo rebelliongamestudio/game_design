@@ -48,7 +48,7 @@ static func burg_card(repo: DataRepository, state: GameState, code: String) -> F
 	var b: Burg = repo.burgs.get(code)
 	if b == null:
 		return null
-	var province := b.province_code
+	var province := TownLand.province_of(repo, state, code)
 	var owner := MapOwnership.owner_of(repo, state, province)
 	var culture: Culture = repo.cultures.get(b.culture_code)
 	var label := b.label
@@ -210,7 +210,7 @@ static func province_card(repo: DataRepository, state: GameState, code: String) 
 		if ScorchedLand.is_offered(repo, state):
 			card.actions.append(__waste(repo, state, code))
 	card.say("held_by", MapObjects.house_of(repo, code), house_page(repo, state, MapManors.province_house(repo, state, code)))
-	card.say("seat", repo.burg_label(prov.capital_burg))
+	card.say("seat", repo.burg_label(TownLand.seat_of(repo, state, code)))
 	card.say("weather", Weather.describe(repo, state, code))
 	if state != null:
 		__say_wasted(card, state)
@@ -227,10 +227,8 @@ static func province_card(repo: DataRepository, state: GameState, code: String) 
 			["stance", Msg.make("card.field.stance"), ForeignCourts.stance_of(repo, state, owner)]], owner)
 		return card
 	var towns: Array[Burg] = []
-	for b: Burg in repo.burgs.values():
-		if b.province_code == code:
-			towns.append(b)
-	towns.sort_custom(func(a: Burg, b: Burg) -> bool: return a.population > b.population)
+	for town in TownLand.towns_in(repo, state, code):
+		towns.append(repo.burgs[town])
 	var names: Array[String] = []
 	var codes: Array = []
 	for t in towns:
@@ -669,7 +667,7 @@ static func manor_actions(repo: DataRepository, state: GameState, cell: int) -> 
 			# button says so; gold only hurries it (HURRY below).
 			specs.append(OrderOffer.make("MANOR_BUILD", {"manor": code, "building": b},
 				Msg.make("card.order.build", {"building_upper": b,
-					"civil": rule.civil_cost, "days": rule.build_days})))
+					"civil": rule.civil_cost, "days": ManorBuildings.days_to_build(repo, state, cell, b)})))
 		# One HURRY per work in progress: gold off the days still to run.
 		var per_click := int(repo.bal("manor_rush_days_per_click"))
 		var rush_gold := per_click * int(repo.bal("build_rush_gold_per_day"))

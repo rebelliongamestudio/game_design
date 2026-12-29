@@ -108,7 +108,7 @@ func test_the_tax_brings_what_the_month_pays() -> void:
 func test_a_law_says_which_of_the_realms_figures_it_moves() -> void:
 	var tax := LawAhead.of(repo, s, "tax_rate", "7")
 	assert_true(tax.touches("unrest"))
-	assert_false(tax.touches("peasant_contentment"), "a tax works on unrest, not on contentment")
+	assert_true(tax.touches("peasant_contentment"), "a higher tax costs the people's contentment too")
 	assert_false(tax.touches("legitimacy"))
 	assert_true(LawAhead.of(repo, s, "justice_severity", "5").touches("peasant_contentment"))
 

@@ -68,7 +68,7 @@ func test_the_tables_name_what_is_there() -> void:
 			assert_true(FileAccess.file_exists(piece.file), piece.file)
 			assert_true(not piece.loops or cue.pieces.size() == 1, "%s never makes room for a next" % piece.file)
 			assert_true(not piece.loops or piece.file.ends_with(".ogg"), "%s: only an .ogg loops" % piece.file)
-		var known: Array = {MusicCue.ON_RESULT: ["won", "dearly", "lost"], MusicCue.ON_DECISION: kinds, MusicCue.ON_HAZARD: hazards,
+		var known: Array = {MusicCue.ON_RESULT: ["won", "dearly", "lost", "drawn"], MusicCue.ON_DECISION: kinds, MusicCue.ON_HAZARD: hazards,
 			MusicCue.ON_EVENT: session.kernel.data.chapter_events.map(func(e: StoryEvent) -> String: return e.event_id)}.get(cue.when, [])
 		for one in cue.of_which:
 			assert_has(known, one, cue.code)

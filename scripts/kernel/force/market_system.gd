@@ -22,25 +22,13 @@ static func market_key(id: Variant) -> String:
 	return str(id)
 
 
-## The province a town lies in NOW: the province its manor was annexed into
-## when the crown bought that manor across the border
-## (GameState.manor_province), else the pack's.
-static func province_of_burg(repo: DataRepository, state: GameState, burg: String) -> String:
-	if state != null:
-		for cell_s: String in state.manor_province:
-			if MapManors.burg_of(repo, int(cell_s)) == burg:
-				return String(state.manor_province[cell_s])
-	return repo.province_of_burg(burg)
-
-
 ## The kingdom holding a deal's party now: a town's province's holder, a
 ## market's centre town's. "" for a party the pack does not know.
 static func kingdom_of_party(repo: DataRepository, state: GameState, type: String, code: String) -> String:
 	var burg := code
 	if type == "market":
 		burg = repo.market_towns.get(code, "")
-	var prov := province_of_burg(repo, state, burg)
-	return "" if prov == "" else MapOwnership.owner_of(repo, state, prov)
+	return TownLand.realm_of(repo, state, burg)
 
 
 ## The realm's markets: those whose centre town the realm holds NOW, sorted

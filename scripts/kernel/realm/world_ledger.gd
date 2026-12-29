@@ -124,7 +124,7 @@ static func belongs_to_player(data: DataRepository, state: GameState, path: Stri
 		"provinces":
 			return MapManors.crown_controls(data, state, p[2])
 		"burgs":
-			return MapManors.crown_controls(data, state, data.province_of_burg(p[2]))
+			return MapManors.crown_controls(data, state, TownLand.province_of(data, state, p[2]))
 	return false
 
 ## The model-writable fields for the order prompt: one line per field with
@@ -157,7 +157,7 @@ static func prompt_catalog(data: DataRepository, state: GameState) -> String:
 			func(c: String) -> bool: return not MapManors.crown_controls(data, state, c))))
 	var towns: Array[Burg] = []
 	for b: Burg in data.burgs.values():
-		if MapOwnership.owner_of(data, state, b.province_code) == mine:
+		if TownLand.realm_of(data, state, b.code) == mine:
 			towns.append(b)
 	towns.sort_custom(func(a: Burg, b: Burg) -> bool: return a.population > b.population)
 	var names: Array[String] = []
@@ -200,10 +200,10 @@ static func crown_town_treasury(data: DataRepository, state: GameState) -> float
 	return town_treasury(data, state, MapManors.controlled_provinces(data, state))
 
 ## The pack's treasuries of every town in the given provinces.
-static func town_treasury(data: DataRepository, _state: GameState, provinces: Array) -> float:
+static func town_treasury(data: DataRepository, state: GameState, provinces: Array) -> float:
 	var total := 0.0
 	for code: String in data.burgs:
-		if data.burgs[code].province_code in provinces:
+		if TownLand.province_of(data, state, code) in provinces:
 			total += data.burgs[code].treasury
 	return total
 
@@ -214,7 +214,7 @@ static func realm_share_town_treasury(data: DataRepository, state: GameState) ->
 	var mine := MapManors.controlled_provinces(data, state)
 	var realm := data.resolve_realm("player_realm")
 	for code: String in data.burgs:
-		var prov := data.burgs[code].province_code
+		var prov := TownLand.province_of(data, state, code)
 		if prov in mine or MapOwnership.owner_of(data, state, prov) != realm:
 			continue
 		total += data.burgs[code].treasury

@@ -452,26 +452,26 @@ func manor_view() -> bool:
 func show_place(deed: Effect.Deed) -> void:
 	match deed.kind:
 		"show_manor":
-			show_manor(deed.manor)
+			show_manor(deed.manor, deed.about)
 		"show_regiment":
 			show_regiment(deed.about)
 		"show_law":
 			tools.open_law(deed.about)
 
 
-## A regiment on the map with its card open, and time to give it orders (ShellDay.look_at_the_land).
+## A regiment on the map with its card and its orders open, and time to give them (ShellDay.look_at_the_land).
 func show_regiment(code: String) -> void:
 	if current_screen is CourtScreen:
 		(current_screen as CourtScreen).show_regiment(code)
 		day.look_at_the_land()
 
 
-## Take the player to a manor, as an answer asked: the MANORS layer lit and its card open, and time to
-## look at it (ShellDay.look_at_the_land).
-func show_manor(cell: int) -> void:
+## Take the player to a manor, as an answer asked: the MANORS layer lit and its card open on the
+## building spoken of, and time to look at it (ShellDay.look_at_the_land).
+func show_manor(cell: int, building := "") -> void:
 	set_manor_view(true)
 	if current_screen is CourtScreen:
-		(current_screen as CourtScreen).show_manor(cell)
+		(current_screen as CourtScreen).show_manor(cell, building)
 		day.look_at_the_land()
 
 ## The host in the current screen's LEFT column (the regiments are always on

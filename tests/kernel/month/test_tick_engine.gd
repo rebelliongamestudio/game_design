@@ -143,9 +143,10 @@ func test_outcomes_drain_into_next_report() -> void:
 	engine.advance(s)
 	engine.actions.execute(ActionRequest.make("LAW_SET", {"law": "tax_rate", "value": "6"}), s)
 	var r := engine.advance(s)
-	assert_eq(r.outcomes.size(), 1)
+	# the decree, and what the capital paid for it as it arrived
+	assert_eq(r.outcomes.map(func(o: OrderOutcome) -> String: return o.action_code),
+		["LAW_SET", LawEffects.OUTCOME])
 	assert_eq(s.recent_outcomes.size(), 0)
-	assert_eq(r.outcomes[0].action_code, "LAW_SET")
 
 ## The crown's own provinces pay their taxes in full (the month's line
 ## itself is test_the_months_end_settles_the_three_pools): the manors the
@@ -239,18 +240,17 @@ func test_a_work_longer_than_a_month_survives_the_tick() -> void:
 	# work's ACTUAL length under a month even when its build_days does not,
 	# and chapel's 40 does not clear Calendar.DAYS_PER_TICK once a real
 	# campaign's townsfolk are speeding it along — manor_house's 60
-	# does. work_days_left reads the artisans' own pace once advance_works
-	# has touched the work (ceil((days*1000-done)/speed)),
+	# does. work_days_left reads the artisans' own pace
+	# (ceil((days*1000-done)/speed)),
 	# so its expected values below are `need`'s own figure less the real days
 	# elapsed, not the plain build_days.
 	var days := data.manor_buildings["manor_house"].build_days
 	assert_gt(days, Calendar.DAYS_PER_TICK, "a manor house outlasts a month")
 	assert_true(ManorBuildings.start_work(data, s, cell, "manor_house", "test"))
-	assert_eq(ManorBuildings.work_days_left(data, s, cell, "manor_house"), days,
-		"no done yet: the plain elapsed-days fallback")
 	var province := MapManors.province_of(data, cell, s)
 	var speed := ManorBuildings.work_speed_permille(data, s, province)
 	var need := int(ceil(float(days) * 1000.0 / float(speed)))
+	assert_eq(ManorBuildings.work_days_left(data, s, cell, "manor_house"), need, "at the artisans' pace from the first day")
 	assert_gt(need, Calendar.DAYS_PER_TICK, "it outlasts a month even at the artisans' pace")
 	for i in Calendar.DAYS_PER_TICK - 1:
 		assert_eq(engine.advance_day(s), [], "day %d" % (i + 2))

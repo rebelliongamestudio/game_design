@@ -53,6 +53,7 @@ def name_of(reign):
     answers = f" with {reign['policy']} answers" if reign.get("policy") else ""
     without += f" with a drill every {reign['drill_every']} months" if reign.get("drill_every") else ""
     without += " who heeds the warnings of his capital" if reign.get("heeds") else ""
+    without += f" with the tax at {reign['tax']}" if reign.get("tax") else ""
     return reign["king"] + without + answers + revolt + (f" with {reign['bal']}" if reign.get("bal") else "")
 
 

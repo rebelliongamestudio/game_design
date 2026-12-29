@@ -17,14 +17,14 @@ This document holds the land: what a manor is, who holds it, what it makes, what
 A manor is the smallest piece of land in the game: one land cell of the map. Lakes and sea are not manors. The map pack lists them in `political/manors.csv`, one row each, and a manor's id is its cell's id.
 
 - **Its name.** Every manor has a name of its own, so that the player can say "buy Ashcombe". One with a town is named after the town; the others get a name in the manner of their people's own place names. What the player reads is laid over these from the pack's `place_names.csv` and `place_name_overrides.csv` (`tools/map_import/NEW_MAP.md`). An order may name a manor by its code, by its name with or without "Manor", or by its cell.
-- **Its province** is the pack's, unless the manor was bought across the border and joined another (§5, "Buying land"). A few lie in the wildlands, in no province: nobody holds them, and nobody can sell them.
+- **Its province** is the pack's, unless the manor joined another: one bought across the border (§5, "Buying land"), or the country of a town that a realm has held for six months ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §3). Its people go with it, and so does its town. A few lie in the wildlands, in no province: nobody holds them, and nobody can sell them.
 
 ## 2. Who holds a manor
 
 - **A house holds it.** A house is a family, known by its name ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §4). The crown is the player's own family.
 - **At the start** every manor belongs to the house of its province (the pack's `house_bindings.csv`, else a house named after the province's capital town). Only a manor that has changed hands is written down, and each change with its reason.
 - **Kingdoms own provinces, houses own manors.** A manor that changes hands moves no border, and a province that changes kingdom keeps the houses that held its manors: houses outlive crowns.
-- **A town taken by siege takes land with it**: its own manor and those near it pass to the ruling house of the side that took it, and go back to the houses they had when the town is retaken ([GAME_RULES.md](GAME_RULES.md), "Sieges and raids"). While an enemy holds a manor, its tax goes to nobody in the realm, and its strategic goods to him.
+- **A town taken by siege takes land with it**: its own manor and those near it pass to the ruling house of the side that took it, and go back to the houses they had when the town is retaken ([GAME_RULES.md](GAME_RULES.md), "Sieges and raids"). While an enemy holds a manor, its tax goes to nobody in the realm, and its strategic goods to him. After six months the town and its country are the holder's for good ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §3).
 
 ## 3. What a manor makes in a month
 
@@ -132,7 +132,7 @@ The card lists every building the ground takes; one that waits for another is sh
 
 ### Time, hurry and demolition
 
-- **A work takes days** (`build_days`), and gains one each day. In a province the crown controls the townsfolk speed it: more of them build faster, up to a cap (the `artisan_*` rows), and the better the master of works, the more of that help is felt.
+- **A work takes days** (`build_days`), and gains one each day. In a province the crown controls the townsfolk speed it: more of them build faster, up to a cap (the `artisan_*` rows), and the better the master of works, the more of that help is felt. The days a card or an order names are the days at that pace.
 - **Hurry** (`MANOR_RUSH`): gold from the king's own purse takes days off a work, at `build_rush_gold_per_day` a day. One press of the card's button buys `manor_rush_days_per_click`, and he pays only for the days that were left.
 - **Demolition** (`MANOR_DEMOLISH`) pulls a building down or stops a work. The slot is free at once, and `manor_demolish_refund` of what it cost comes back as civil goods, never as gold.
 

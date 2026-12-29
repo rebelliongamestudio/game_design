@@ -248,6 +248,9 @@ static func battle_report(repo: DataRepository, state: GameState, events: Array)
 			var land := MonthLetters.held_land(repo, state, String(e["town"]))
 			if not Msg.is_ok(land):
 				facts.append(Missive.Said.new("held@" + String(e["town"]), Msg.make("letter.label.its_land"), land))
+			var term := TownLetters.term(repo, state, String(e["town"]))
+			if not Msg.is_ok(term):
+				facts.append(Missive.Said.new("term@" + String(e["town"]), "", term))
 			continue
 		if String(e["kind"]) == MILITIA_HOME:
 			facts.append(_militia_fact(repo, state, e))
@@ -303,6 +306,8 @@ static func battle_report(repo: DataRepository, state: GameState, events: Array)
 					facts.append(Missive.Said.new("break@%d.%s" % [id, code], Msg.make("letter.label.broke"),
 						MissiveLog.letter_words("battle_left_rout", {"unit": _fighter_label(repo, state, e, code)})))
 				__march_facts(repo, state, id, e["codes"], marches, facts)
+			BattlePursuit.KIND:
+				__pursuit_facts(repo, state, e, facts)
 			"withdrawal":
 				__left_facts(repo, state, e, int(e["day"]), gone, facts)
 			"end":
@@ -586,6 +591,29 @@ static func _round_facts(repo: DataRepository, state: GameState, e: Dictionary, 
 			"morale": ("%+d" % morale).replace("-", "−") if morale != 0 else "0"})))
 
 
+## What the foe took of those who left as they went (BattlePursuit): a line for each regiment of ours that
+## lost men, and one for the enemy's together, as our men count them.
+static func __pursuit_facts(repo: DataRepository, state: GameState, e: Dictionary, facts: Array[Missive.Fact]) -> void:
+	var results: Dictionary = e["results"]
+	var codes := results.keys()
+	codes.sort()
+	var foe_men := 0
+	var foes_struck := false
+	for code: String in codes:
+		var dead := int(results[code]["dead"])
+		var wounded := int(results[code]["wounded"])
+		if _is_theirs(repo, state, e, code):
+			foes_struck = true
+			foe_men += dead + wounded
+		elif dead + wounded > 0:
+			facts.append(Missive.Said.new("pursuit@%d.%d.%s" % [int(e["battle_id"]), int(e["day"]), code], Msg.make("letter.label.pursuit"),
+				MissiveLog.letter_words("battle_pursuit_ours", {"unit": _fighter_label(repo, state, e, code), "dead": dead, "wounded": wounded})))
+	if foes_struck and foe_men > 0:
+		var fallen := KnownStrength.fallen(repo, foe_men)
+		facts.append(Missive.Said.new("pursuit@%d.%d.foe" % [int(e["battle_id"]), int(e["day"])], Msg.make("letter.label.pursuit"),
+			MissiveLog.letter_words("battle_pursuit_foe", {"foe_lo": int(fallen["lo"]), "foe_hi": int(fallen["hi"])})))
+
+
 ## A line for each unit that left the field in event `e` and is not in `gone` yet. One that broke
 ## here was told on the day it broke.
 static func __left_facts(repo: DataRepository, state: GameState, e: Dictionary, on: int, gone: Dictionary, facts: Array[Missive.Fact]) -> void:
@@ -619,6 +647,9 @@ static func _end_key(repo: DataRepository, state: GameState, e: Dictionary, roun
 	var winner := String(e["winner"])
 	if String(e["why"]) == "rounds":
 		return "battle_end_draw"
+	if int(e["rounds"]) == 0 and e["why"] in ["emptied", "rout_attacker", "rout_defender"] and not e.get(winner, []).is_empty():
+		# nobody won it (BattleRecord.side_that_kept): the side that is gone left before the lines met
+		return "battle_end_unfought_ours" if _is_theirs(repo, state, e, String(e[winner][0])) else "battle_end_unfought"
 	if String(e["why"]) == "withdrawn":
 		return _withdrawn_key(repo, state, e)
 	if String(e["why"]) in BattleEnvoys.ENDS.values():
@@ -654,8 +685,9 @@ static func _duel_words(e: Dictionary, place: Variant) -> Dictionary:
 
 
 ## A battle ended "withdrawn" (BattleSystem's quiet end) by who drew off,
-## from the units that left it: the enemy alone, held not won; the king's men
-## alone, the enemy left holding the field; both, broken off.
+## from the units that left it: the enemy, held not won; the king's men, the
+## enemy left holding the field; both, broken off. Where one side alone still
+## has a unit on the field, the other drew off, whoever of its own fell back too.
 static func _withdrawn_key(repo: DataRepository, state: GameState, e: Dictionary) -> String:
 	var ours := false
 	var theirs := false
@@ -664,7 +696,10 @@ static func _withdrawn_key(repo: DataRepository, state: GameState, e: Dictionary
 			theirs = true
 		else:
 			ours = true
-	if ours and theirs:
+	var stood := BattleRecord.sides_that_stood(e)
+	if stood.size() == 1:
+		ours = _is_theirs(repo, state, e, String(e[stood[0]][0]))
+	elif ours and theirs:
 		return "battle_end_draw"
 	return __told_of_foe(repo, state, e, "battle_end_withdrawn_ours" if ours else "battle_end_withdrawn")
 

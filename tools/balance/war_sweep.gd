@@ -17,7 +17,8 @@ extends SceneTree
 ## A line a seed: whether the crown won (every host of the wave is gone and holds no town; the foray,
 ## which goes home by itself, must have left beaten), the towns that fell, the day and month it was
 ## decided (the last host turned for home), the battles won and lost, the men lost on each side and
-## the plunder. "open" is a war not over when the run ends, `--days` after the crossing.
+## the plunder. The DREW OFF line before it counts the field battles his commanders left on their own reckoning
+## (EnemyAnswer), before the lines fought and after, the rounds they fought, and the men the pursuit took from each side. "open" is a war not over when the run ends, `--days` after the crossing.
 ## `--walled`: every open town of the crown has walls, as if the king had built them.
 ## A SIEGE line tells what a host sits down before; a TURNED line when a host turned for home and why; `--trace` adds a line for each battle that begins or ends.
 ## `--set` plays with other values of `data/battle/balance.csv` and the other balance tables.
@@ -109,6 +110,10 @@ func __war(state: GameState, days: int) -> String:
 	var tally := {"towns": 0, "won": 0, "lost": 0, "drawn": 0, "beaten": 0, "terms": 0, "refused": 0,
 		"mines": 0, "mined": 0}
 	var turned := {}
+	var drew_off := {}   # battle id -> whether the lines had fought when his commander ordered it left
+	var line_rounds := {}   # battle id -> the rounds its lines fought, a chase not counted
+	var fields := {}     # the field battles met
+	var cut := [0, 0]    # the crown's men and his, dead and wounded as they left
 	var men := [__men(state, false), __men(state, true)]
 	while not __stopped and state.absolute_day() < last and not __over(state):
 		if not army.is_empty():
@@ -128,11 +133,26 @@ func __war(state: GameState, days: int) -> String:
 			tally["refused"] += 1 if event.get("kind", "") == "siege_terms_refused" else 0
 			tally["mines"] += 1 if event.get("kind", "") == "siege_mining" else 0
 			tally["mined"] += 1 if event.get("kind", "") == "siege_breached" and event["mined"] else 0
+		for battle in state.battles:
+			for side: String in Battle.SIDES:
+				var order := battle.side(side).order
+				if order != null and order.kind == "retreat" and Msg.key_of(order.reason) == "battle.reason.host_draws_off" and not drew_off.has(battle.id):
+					drew_off[battle.id] = line_rounds.has(battle.id)
 		for event: Dictionary in engine.day_battles:
+			if event.get("kind", "") == "start" and event["town"] == "":
+				fields[event["battle_id"]] = true
+			if event.get("kind", "") == "round" and event["pairs"].any(func(pair: Dictionary) -> bool: return pair["kind"] == "line"):
+				line_rounds[event["battle_id"]] = int(line_rounds.get(event["battle_id"], 0)) + 1
+			if event.get("kind", "") == "pursuit":
+				for code: String in event["results"]:
+					cut[1 if Units.is_foe(state, code) else 0] += int(event["results"][code]["dead"]) + int(event["results"][code]["wounded"])
 			if event.get("kind", "") in ["start", "end"] and "--trace" in OS.get_cmdline_user_args():
 				print("%s day %d %s" % [String(event["kind"]).to_upper(), state.absolute_day() - __crossing(), event])
 			if event.get("kind", "") == "end" and int(event["rounds"]) > 0:
 				tally[__result(state, event)] += 1
+	print("DREW OFF %d fields met, left before the lines fought %d, after %d, rounds the lines fought %d, men cut down leaving %d / %d" % [
+		fields.size(), drew_off.values().count(false), drew_off.values().count(true),
+		line_rounds.values().reduce(func(sum: int, n: int) -> int: return sum + n, 0), cut[0], cut[1]])
 	var over := __over(state)
 	var held := state.occupations.size()
 	var won: bool = over and held == 0 and (tally["beaten"] > 0 or __option("--wave", "foray") == "invasion")

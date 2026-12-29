@@ -344,8 +344,28 @@ func test_a_month_of_law_effects_survives_a_save() -> void:
 
 func test_a_law_with_no_once_row_pays_nothing() -> void:
 	var before := s.metrics.duplicate()
-	var now := int(LawSystem.decreed(repo, s, "tax_rate"))
-	_deliver_all(_decree("tax_rate", str(now + 1 if now < 10 else now - 1)))
-	assert_eq(_lines().size(), 0, "a tax courier pays no one-shot")
-	assert_eq(LawEffects.once_lines(repo, s, "tax_rate", "5", "6", _big()), [])
+	var now := int(LawSystem.decreed(repo, s, "tariff_rate"))
+	_deliver_all(_decree("tariff_rate", str(now + 1 if now < 10 else now - 1)))
+	assert_eq(_lines().size(), 0, "a tariff courier pays no one-shot")
+	assert_eq(LawEffects.once_lines(repo, s, "tariff_rate", "3", "4", _big()), [])
 	assert_eq(s.metrics["unrest"], before["unrest"])
+
+
+## A higher tax costs the people's contentment once, a point of rate at a time, and a cut gives back less than the
+## rise took: the `up` and `down` once-rows of a scale. What LAWS shows before the decree is what arrives.
+func test_a_higher_tax_costs_contentment_and_a_cut_gives_back_less() -> void:
+	var lost := repo.bal("tax_contentment_per_point_raised")
+	var given := -repo.bal("tax_contentment_per_point_cut")
+	assert_lt(lost, 0.0)
+	assert_between(given, 0.0, -lost, "a cut gives back less than a rise takes")
+	assert_eq(LawSystem.decreed(repo, s, "tax_rate"), "5", "the default")
+	var shown := LawAhead.of(repo, s, "tax_rate", "7").once.filter(
+		func(f: LawAhead.Figure) -> bool: return f.what == "peasant_contentment")
+	assert_eq(shown.size(), 1)
+	assert_almost_eq((shown[0] as LawAhead.Figure).then, 2.0 * lost, EPS, "LAWS names it")
+	var content := _m("peasant_contentment")
+	_deliver_all(_decree("tax_rate", "7"))
+	assert_almost_eq(_m("peasant_contentment") - content, 2.0 * lost, EPS, "and it is what arrives")
+	content = _m("peasant_contentment")
+	_deliver_all(_decree("tax_rate", "5"))
+	assert_almost_eq(_m("peasant_contentment") - content, 2.0 * given, EPS, "a cut's part comes back")

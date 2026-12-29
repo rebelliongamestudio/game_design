@@ -114,7 +114,7 @@ func test_an_annexed_manor_folds_into_its_new_province() -> void:
 			to = t
 			break
 	assert_ne(cell, -1, "the pack has a manor that can be annexed")
-	assert_true(MapManors.annex(data, s, cell, to, "test: annexed"))
+	assert_true(Annexation.join(data, s, [cell], to, "test: annexed"))
 	var g := Ledger.galaxy(data, s, {to: true})
 	assert_true(_stars(g).has("manor:%d" % cell), "opened, the annexed manor stands in its new province")
 	assert_eq(g.star("manor:%d" % cell).home_id, "province:" + to)

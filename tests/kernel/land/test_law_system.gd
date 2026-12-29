@@ -38,7 +38,7 @@ func test_each_military_group_is_a_key_titled_in_the_words() -> void:
 	assert_eq(seen, ["conduct", "discipline", "chivalry", "arms"])
 
 ## Every law_effects.csv row names a known law and one of its values —
-## blank only for a range law's once-row, which is paid per point of change —
+## or, in a range law's once-row, which is paid per point of change, blank, `up` or `down` —
 ## and an amount that is a number or a balance key.
 func test_every_effect_row_names_a_law_and_an_allowed_value() -> void:
 	assert_gt(repo.law_effects.size(), 0)
@@ -50,7 +50,7 @@ func test_every_effect_row_names_a_law_and_an_allowed_value() -> void:
 			continue
 		var v := row.value
 		if d.is_range() and row.once:
-			assert_eq(v, "", "%s: a range's once-row is per point" % law)
+			assert_true(v in ["", LawEffect.UP, LawEffect.DOWN], "%s: a range's once-row is per point" % law)
 		else:
 			assert_true(LawSystem.allowed(repo, law, v), "%s: %s is a value of it" % [law, v])
 		assert_ne(row.reason.strip_edges(), "", "%s: every row carries a reason" % law)

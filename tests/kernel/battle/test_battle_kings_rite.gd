@@ -250,7 +250,7 @@ func test_an_honour_bound_realm_does_not_strike() -> void:
 func test_a_struck_host_fights_the_first_round() -> void:
 	var repo := SuiteData.with_standoff(SuiteData.loaded())
 	for doctrine in repo.ai_doctrines.values():
-		doctrine.engage_odds_permille = 1001   # it never likes the odds
+		doctrine.engage_odds_permille = 2000   # it never likes the odds
 	for choice: String in ["pass", "strike"]:
 		var s := Scenario.contact(repo, 10)
 		var foe := String(s.foes.keys()[0])
@@ -260,7 +260,7 @@ func test_a_struck_host_fights_the_first_round() -> void:
 		var engine := TickEngine.new(repo)
 		var told: Array = []
 		var asked := false
-		var leaving := []   # the foe's order in the first round
+		var leaving := []   # whether the foe drew off before the first round
 		for i: int in 8:
 			var out := engine.resolve_day(s)
 			while out.status == "blocked":
@@ -276,8 +276,10 @@ func test_a_struck_host_fights_the_first_round() -> void:
 				engine.resolve_decision(s, String(out.decision["token"]), answer)
 				out = engine.resolve_day(s)
 			told.append_array(out.journal.battles)
-			if leaving.is_empty() and not s.battles.is_empty() and s.battles[0].rounds > 0:
-				leaving = [s.battles[0].side(Battle.side_of(s.battles[0], foe)).order.kind == "retreat"]
+			if leaving.is_empty() and not s.battles.is_empty():
+				var draws_off: bool = s.battles[0].side(Battle.side_of(s.battles[0], foe)).order.kind == "retreat"
+				if draws_off or s.battles[0].rounds > 0:
+					leaving = [draws_off]
 		assert_true(asked, "the day stopped on the rite")
 		assert_eq(leaving, [choice == "pass"], choice)
 		assert_eq(told.filter(func(e: Dictionary) -> bool: return e["kind"] == "rite").size(), 0 if choice == "pass" else 1,
