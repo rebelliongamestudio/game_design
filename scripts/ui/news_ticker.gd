@@ -147,7 +147,7 @@ func add_item(said: Dictionary) -> void:
 		return
 	var entry := {"said": __named(said), "on": Msg.ok()}
 	if session.kernel.state != null:
-		entry["on"] = Calendar.date_of_day(NewsDate.day(session.kernel.state, session.news_day))
+		entry["on"] = Calendar.date_of_day(NewsDate.day(session.kernel.time.today(), session.news_day))
 	__word_entry(entry)
 	_items.push_front(entry)
 	while _items.size() > MAX_ITEMS:

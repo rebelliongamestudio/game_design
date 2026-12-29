@@ -93,3 +93,11 @@ func __same_of_the_decree(value: String, when: String) -> void:
 		[told.reached, told.total, told.riding, told.missing, told.last_days, told.kinds], when)
 	var row := func(place: LawDecrees.Untold) -> Array: return [place.scope_key, place.label, place.days, place.lost, place.sent]
 	assert_eq(k.couriers.decree_untold(LAW).map(row), LawDecrees.untold(k.data, k.state, LAW).map(row), when)
+
+
+func test_how_many_have_set_out() -> void:
+	var before := k.couriers.sent()
+	k.post(&"try_execute", [__marching()])
+	k.step()
+	assert_gt(k.couriers.sent(), before)
+	assert_eq(k.couriers.sent(), k.state.next_courier_id)

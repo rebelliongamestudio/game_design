@@ -195,10 +195,9 @@ func open_for(code: String, at: Vector2) -> void:
 ## With units selected, a click on a foe the crown sees offers their attack on him; false for
 ## any other unit, or with none of the player's selected.
 func __open_attack(foe: String, at: Vector2) -> bool:
-	var state := session.kernel.state
 	if drafting or _map == null or not session.kernel.sight.sees(foe):
 		return false
-	var mine := _map.selected_armies().filter(func(c: String) -> bool: return state.regiments.has(c))
+	var mine := _map.selected_armies().filter(func(c: String) -> bool: return session.kernel.units.is_ours(c))
 	if mine.is_empty():
 		return false
 	_end_supply_pick()
@@ -928,7 +927,7 @@ func march_here(pack_px: Vector2, at: Vector2) -> void:
 
 ## The player's own of the units chosen on the map.
 func __chosen() -> Array:
-	return _map.selected_armies().filter(func(code: String) -> bool: return session.kernel.state.regiments.has(code)) if _map != null else []
+	return _map.selected_armies().filter(func(code: String) -> bool: return session.kernel.units.is_ours(code)) if _map != null else []
 
 
 ## The supply point pick: the map lights
