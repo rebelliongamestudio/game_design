@@ -175,3 +175,77 @@ func test_the_same_save_with_the_same_orders_has_the_same_debate() -> void:
 	var loaded := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
 	assert_eq(loaded.debate.to_dict(), state.debate.to_dict(), "it is in the save")
 	assert_eq(SaveLoad.state_hash(loaded), SaveLoad.state_hash(state))
+
+
+## Decree the church's tithe, which sets the Spymaster against the Chaplain.
+func _quarrel_over_a_decree() -> CouncilDebate:
+	_order("LAW_SET", {"law": "church_policy", "value": "tithe"})
+	return CouncilDebates.standing(state)
+
+
+func _withdraw() -> ActionRequest:
+	return ActionRequest.make(CouncilDebates.RULE, {"side": CHAPLAIN, "withdraw": true})
+
+
+func test_a_quarrel_over_a_decree_holds_the_law_and_what_stood_before() -> void:
+	var before := LawSystem.decreed(data, state, "church_policy")
+	var debate := _quarrel_over_a_decree()
+	assert_eq([debate.law, debate.was], ["church_policy", before])
+
+
+func test_what_stood_before_a_range_law_is_held_as_a_number_through_a_save() -> void:
+	_order("LAW_SET", {"law": "tax_rate", "value": "10"})
+	assert_not_null(state.debate, "a doubled tax sets two of the council against each other")
+	assert_eq(typeof(state.debate.was), TYPE_INT)
+	assert_eq(state.debate.was, 5)
+	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	assert_eq(back.debate.law, "tax_rate")
+	assert_eq(typeof(back.debate.was), TYPE_INT)
+	assert_eq(back.debate.was, 5)
+
+
+func test_a_quarrel_over_no_law_holds_none() -> void:
+	_order("LEVY_RAISE")
+	assert_eq(state.debate.law, "")
+	assert_false(state.debate.to_dict().has("law"))
+	assert_false(state.debate.to_dict().has("was"))
+	assert_eq(CouncilDebates.offers(state, state.debate.since_day).size(), 3)
+	assert_eq(_why_not_withdraw(MARSHAL), "order.refused.debate_nothing_to_withdraw")
+
+
+func _why_not_withdraw(side: String) -> String:
+	return Msg.key_of(actions.validate(ActionRequest.make(CouncilDebates.RULE,
+		{"side": side, "withdraw": true}), state))
+
+
+func test_the_one_against_can_be_answered_by_taking_the_decree_back() -> void:
+	var debate := _quarrel_over_a_decree()
+	var offers := CouncilDebates.offers(state, debate.since_day)
+	assert_eq(offers.map(func(o: OrderOffer) -> Array: return [o.request.params["side"], o.request.params.has("withdraw")]),
+		[[QUILL, false], [CHAPLAIN, false], [CHAPLAIN, true], [CouncilDebates.NEITHER, false]])
+	assert_eq(_why_not_withdraw(QUILL), "order.refused.debate_nothing_to_withdraw")
+
+
+func test_taking_the_decree_back_rules_the_quarrel_and_sends_a_new_decree_at_its_price() -> void:
+	var before := LawSystem.decreed(data, state, "church_policy")
+	_quarrel_over_a_decree()
+	var chaplain := _opinion(CHAPLAIN)
+	var gold := float(state.metrics["treasury"])
+	var decree := LawDecree.id_of(state, "church_policy")
+	var outcome := actions.execute(_withdraw(), state)
+	assert_true(outcome.ok, str(outcome.error))
+	assert_null(state.debate)
+	assert_eq(LawSystem.decreed(data, state, "church_policy"), before)
+	assert_eq(LawDecree.id_of(state, "church_policy"), decree + 1, "a new decree, not the old one unsaid")
+	assert_lt(float(state.metrics["treasury"]), gold, "the chancery and the couriers are paid")
+	assert_gt(_opinion(CHAPLAIN), chaplain)
+
+
+func test_a_law_decreed_anew_is_no_longer_the_quarrels_to_take_back() -> void:
+	var debate := _quarrel_over_a_decree()
+	state.cooldowns.clear()
+	state.law_cooldown.clear()
+	_order("LAW_SET", {"law": "church_policy", "value": "endow"})
+	assert_eq(CouncilDebates.standing(state), debate)
+	assert_eq(CouncilDebates.offers(state, debate.since_day).size(), 3)
+	assert_eq(_why_not_withdraw(CHAPLAIN), "order.refused.debate_nothing_to_withdraw")

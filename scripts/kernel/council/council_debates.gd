@@ -22,9 +22,9 @@ static func standing(state: GameState) -> CouncilDebate:
 
 ## After a decision of the king's: `sig` its signature and `drift` what it moved in the council.
 ## Opens a debate where two ministers clash over it and the council is not at rest, with a
-## letter to the king.
+## letter to the king. A decree is told by its `law` and the value it had before (`law_before`).
 static func open(data: DataRepository, state: GameState, order: String, label: Variant,
-		sig: Dictionary, drift: Array[Change.OfOpinion]) -> void:
+		sig: Dictionary, drift: Array[Change.OfOpinion], law := "", law_before := "") -> void:
 	if standing(state) != null or int(state.cooldowns.get(RULE, 0)) > state.tick:
 		return
 	var debate := clash(data, state, sig, drift)
@@ -33,6 +33,9 @@ static func open(data: DataRepository, state: GameState, order: String, label: V
 	debate.order = order
 	debate.label = label
 	debate.since_day = state.absolute_day()
+	if law != "":
+		debate.law = law
+		debate.was = int(law_before) if LawSystem.def(data, law).is_range() else law_before
 	state.debate = debate
 	MissiveLog.add(data, state, CouncilLetters.council_debate(debate))
 
@@ -64,6 +67,20 @@ static func clash(data: DataRepository, state: GameState, sig: Dictionary, drift
 	return found
 
 
+## Whether the decree quarrelled over can still be taken back: it is the one that stands, the king
+## has not decreed that law anew.
+static func withdrawable(state: GameState, debate: CouncilDebate) -> bool:
+	if debate.law == "":
+		return false
+	var now: LawDecree = state.law_decree.get(debate.law)
+	return now != null and now.day == debate.since_day and LawEffects.phrase(debate.law, now.value) == debate.label
+
+
+## Whether a ruling's `params` ask for the decree to be taken back with it.
+static func withdraws(params: Dictionary) -> bool:
+	return str(params.get("withdraw", false)) == "true"
+
+
 ## Why COUNCIL_DEBATE_RULE is refused, Msg.ok() when it may be given.
 static func refusal(state: GameState, params: Dictionary) -> Dictionary:
 	var debate := standing(state)
@@ -72,10 +89,13 @@ static func refusal(state: GameState, params: Dictionary) -> Dictionary:
 	var side := str(params.get("side", ""))
 	if side != NEITHER and not debate.has(side):
 		return Msg.make("order.refused.debate_bad_side", {"character": debate.favours, "character_to": debate.opposes})
+	if withdraws(params) and (side != debate.opposes or not withdrawable(state, debate)):
+		return Msg.make("order.refused.debate_nothing_to_withdraw")
 	return Msg.ok()
 
 
-## The king's three answers to the debate that broke out on `day`; none once it is over.
+## The king's answers to the debate that broke out on `day`; none once it is over. Over a decree that
+## still stands there is one more: for the one against it, and the decree taken back.
 static func offers(state: GameState, day: int) -> Array[OrderOffer]:
 	var out: Array[OrderOffer] = []
 	var debate := standing(state)
@@ -83,23 +103,41 @@ static func offers(state: GameState, day: int) -> Array[OrderOffer]:
 		return out
 	for who: String in [debate.favours, debate.opposes]:
 		out.append(OrderOffer.make(RULE, {"side": who}, Msg.make("letter.order.debate_side", {"character": who})))
+	if withdrawable(state, debate):
+		out.append(OrderOffer.make(RULE, {"side": debate.opposes, "withdraw": true},
+			Msg.make("letter.order.debate_withdraw", {"character": debate.opposes})))
 	out.append(OrderOffer.make(RULE, {"side": NEITHER}, Msg.make("letter.order.debate_neither")))
 	return out
 
 
-## The king's ruling for `side`, one of the two or NEITHER: what it moved.
-static func rule(data: DataRepository, state: GameState, side: String) -> Array[Effect]:
+## The king's ruling for `side`, one of the two or NEITHER, with the decree taken back if
+## `withdraw` (the caller has asked `refusal`): what it moved.
+static func rule(data: DataRepository, state: GameState, side: String, withdraw := false) -> Array[Effect]:
 	var debate := standing(state)
 	state.debate = null
 	if side == NEITHER:
 		return __undecided(data, state, debate, "opinion.reason.debate_neither")
 	var beaten := debate.other(side)
-	return [
+	var out: Array[Effect] = [
 		__opinion(data, state, debate, side, "debate_side_opinion", "opinion.reason.debate_upheld"),
 		__opinion(data, state, debate, beaten, "debate_against_opinion", "opinion.reason.debate_overruled"),
 		__tie(data, state, debate, beaten, "debate_against_tie", "opinion.reason.debate_beaten_by"),
 		__tie(data, state, debate, side, "debate_side_tie", "opinion.reason.debate_argued"),
 	]
+	if withdraw:
+		out.append_array(__withdraw(data, state, debate))
+	return out
+
+
+## What stood before is decreed again, as an answer in council decrees (EventEffects, `decree:`):
+## the order's price and couriers, and neither the law's cooldown nor a short treasury refuses it.
+static func __withdraw(data: DataRepository, state: GameState, debate: CouncilDebate) -> Array[Effect]:
+	var out: Array[Effect] = []
+	out.append_array(OrderCosts.charge(data, state, CourierOrder.Decree.ACTION, ""))
+	var sent := EventEffects.send_decree(data, state, out, debate.law, LawSystem.canonical(data, debate.law, debate.was))
+	out.append(sent)
+	out.append(Effect.Note.new("law", sent.reason))
+	return out
 
 
 ## At a month's turn: a debate the king left alone for a month settles itself, as if he had

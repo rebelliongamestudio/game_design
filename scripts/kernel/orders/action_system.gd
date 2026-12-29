@@ -542,6 +542,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 	# data/realm/action_signatures.csv)
 	var sig_params := req.params
 	var decreed := {}   # LAW_SET's own such params, where the order sends a decree
+	var law_before := ""   # and the law's value before that decree
 	match req.action_code:
 		"ARMY_RECRUIT":
 			var form := RecruitmentProject.Request.of(req.params)
@@ -581,7 +582,8 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 		"COUNCIL_CONSULT":
 			pass  # outcome record only; the Voicer renders the consult
 		CouncilDebates.RULE:
-			effects.append_array(CouncilDebates.rule(data, state, str(req.params["side"])))
+			effects.append_array(CouncilDebates.rule(data, state, str(req.params["side"]),
+				CouncilDebates.withdraws(req.params)))
 		"CHARACTER_REWARD":
 			var c: Character = state.characters[req.target]
 			var gain := int(data.bal("reward_opinion"))
@@ -814,6 +816,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			var code := String(req.params["regiment"])
 			_send_courier(state, effects, code, CourierOrder.Carry.new(int(req.params["days"])), Msg.make("outcome.carry.carry_days", {"n": int(req.params["days"])}))
 		"LAW_SET":
+			law_before = LawSystem.decreed(data, state, String(req.params["law"]))
 			sig_params = _decree(state, effects, req)
 			decreed = sig_params
 		FactionOrders.NEGOTIATE:
@@ -821,6 +824,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			var asked := FactionOrders.decree_of(data, state, req.params)
 			effects.append_array(OrderCosts.charge(data, state, CourierOrder.Decree.ACTION, ""))
 			effects.append_array(FactionOrders.concede(data, state, req.params))
+			law_before = LawSystem.decreed(data, state, String(asked["law"]))
 			decreed = _decree(state, effects, ActionRequest.make(CourierOrder.Decree.ACTION, asked))
 			var in_full := String(req.params["terms"]) == FactionOrders.ALL
 			_apply(state, effects, "legitimacy", data.bal("faction_concede_all_legitimacy" if in_full else "faction_concede_part_legitimacy"),
@@ -996,9 +1000,9 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 	var cd := rule.cooldown_ticks
 	if cd > 0:
 		state.cooldowns[__cooldown_key(req)] = state.tick + cd
-	var drift := __judge(state, req.action_code, sig_params, decreed)
+	var drift := __judge(state, req.action_code, sig_params, decreed, law_before)
 	if req.action_code == FactionOrders.NEGOTIATE:   # the law is judged beside the bargain
-		drift.append_array(__judge(state, CourierOrder.Decree.ACTION, decreed, decreed))
+		drift.append_array(__judge(state, CourierOrder.Decree.ACTION, decreed, decreed, law_before))
 	if not decreed.is_empty() and not decreed.has("resend"):
 		drift.append_array(DevelopmentSystem.decree_opinions(data, state,
 			String(decreed["law"]), String(decreed["value"])))
@@ -1195,13 +1199,15 @@ func _courier_fee(state: GameState, effects: Array[Effect], c: Courier, what: Va
 ## What the council thinks of an order `code` with `params` moves its opinions, and may set two
 ## ministers against each other (CouncilDebates), over the law itself where one was `decreed`: a
 ## decree sent again carries no value (`_decree`), and moves nobody.
-func __judge(state: GameState, code: String, params: Dictionary, decreed: Dictionary) -> Array[Change.OfOpinion]:
+func __judge(state: GameState, code: String, params: Dictionary, decreed: Dictionary,
+		law_before: String) -> Array[Change.OfOpinion]:
 	var row := OpinionDrift.row_for(data, code, params)
 	var sig: Dictionary = row.leaning if row != null else {}
 	var named: Variant = data.action_named(code)
 	var drift := OpinionDrift.apply(data, state, sig, named, row != null and row.monthly)
 	var over: Variant = LawEffects.phrase(String(decreed["law"]), String(decreed["value"])) if decreed.has("value") else named
-	CouncilDebates.open(data, state, code, over, sig, drift)
+	var law := String(decreed["law"]) if code == CourierOrder.Decree.ACTION and decreed.has("value") else ""
+	CouncilDebates.open(data, state, code, over, sig, drift, law, law_before)
 	return drift
 
 

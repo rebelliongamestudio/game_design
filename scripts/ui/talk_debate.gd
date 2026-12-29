@@ -99,9 +99,14 @@ func __add_answers(beat: ConversationBeats.OfDebate) -> void:
 	if not beat.is_answer:
 		__stage._add_reply(Msg.make("ui.talk.debate_hear", {"name": Msg.person(debate.opposes)}), __stage._advance)
 	else:
-		for offer in CouncilDebates.offers(__stage.session.kernel.state, debate.since_day):
+		var state := __stage.session.kernel.state
+		for offer in CouncilDebates.offers(state, debate.since_day):
 			var cost := [__cost(debate, String(offer.request.params["side"]))]
-			if debate.order == "LAW_SET":   # the ruling is on the quarrel: the king is told what becomes of the decree
+			if CouncilDebates.withdraws(offer.request.params):
+				cost.append(__taken_back(debate))
+			# the ruling is on the quarrel: the king is told what becomes of the decree. A save from
+			# before quarrels held their law says it of any decree.
+			elif debate.order == "LAW_SET" and (debate.law == "" or CouncilDebates.withdrawable(state, debate)):
 				cost.append(Msg.make("ui.talk.debate_decree_stands", {"label": debate.label}))
 			__stage._add_reply(offer.label, __rule.bind(offer.request), cost)
 
@@ -128,6 +133,15 @@ static func __cost(debate: CouncilDebate, side: String) -> Dictionary:
 	return Msg.make("ui.talk.debate_costs_side", {"name": Msg.person(side), "other": Msg.person(debate.other(side))})
 
 
+## What taking the decree back decrees, and its price as LAWS words one.
+func __taken_back(debate: CouncilDebate) -> Dictionary:
+	var repo := __stage.session.kernel.data
+	var value := LawSystem.canonical(repo, debate.law, debate.was)
+	var quote := LawDecrees.preview(repo, __stage.session.kernel.state, debate.law, value)
+	return Msg.make("ui.talk.debate_decree_withdrawn",
+		{"label": LawEffects.phrase(debate.law, value), "price": LawWords.price_message(quote)})
+
+
 func __rule(request: ActionRequest) -> void:
 	var since := __stage._opinion_mark()
 	# answered inside the step, before the screens hear that the debate is off the table
@@ -151,7 +165,7 @@ func ruled(outcome: OrderOutcome, since: int, said: CourtWords.Line = null) -> v
 		var fate := "unsettled" if side == CouncilDebates.NEITHER else ("upheld" if side == beat.speaker else "overruled")
 		__stage._say(beat.speaker, __line("debate_" + fate, beat.speaker))
 	__stage._say("herald", [TemplateVoicer.line(__stage.session.kernel.data, "outcome_" + CouncilDebates.RULE, [],
-		__stage.session.kernel.state.tick)] + outcome.reasons_under("promise"))
+		__stage.session.kernel.state.tick)] + outcome.reasons_under("law") + outcome.reasons_under("promise"))
 
 
 ## The debate on the sheet ended without the king: the month turned under the open sheet, or

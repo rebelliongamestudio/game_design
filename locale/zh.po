@@ -22291,6 +22291,9 @@ msgstr "两边都不支持"
 msgid "letter.order.debate_side"
 msgstr "支持{character}"
 
+msgid "letter.order.debate_withdraw"
+msgstr "支持{character}，并撤回法令"
+
 msgid "letter.order.dues_forgive"
 msgstr "免除{house}家族的欠税"
 
@@ -24099,6 +24102,9 @@ msgstr "王冠已经易主，没有人再听你的命令了。"
 
 msgid "order.refused.debate_bad_side"
 msgstr "请选择支持{character}、支持{character_to}，或两边都不支持"
+
+msgid "order.refused.debate_nothing_to_withdraw"
+msgstr "这里没有可撤回的法令"
 
 msgid "order.refused.decree_reserved_rewards"
 msgstr "国库不能把预留的战场赏金用于这道法令"
@@ -28722,6 +28728,9 @@ msgstr "{name}满意。{other}会怨你，也会怨{name}。"
 #. under each ruling of a quarrel over a decree: the decree is not withdrawn by it
 msgid "ui.talk.debate_decree_stands"
 msgstr "法令照旧（{label}）。"
+
+msgid "ui.talk.debate_decree_withdrawn"
+msgstr "另下一道法令撤回（{label}）：{price}。"
 
 msgid "ui.talk.debate_hear"
 msgstr "听{name}怎么说"
