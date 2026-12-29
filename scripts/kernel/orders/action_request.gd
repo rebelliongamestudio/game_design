@@ -14,5 +14,9 @@ static func make(code: String, p: Dictionary = {}, t: String = "") -> ActionRequ
 func to_dict() -> Dictionary:
 	return {"action_code": action_code, "params": params.duplicate(), "target": target}
 
+## A hash of what the save holds of it (StateRecord.fingerprint).
+func fingerprint() -> int:
+	return hash([action_code, params, target])
+
 static func from_dict(d: Dictionary) -> ActionRequest:
 	return make(d.get("action_code", ""), d.get("params", {}), d.get("target", ""))
