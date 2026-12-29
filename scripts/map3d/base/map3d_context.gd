@@ -72,10 +72,10 @@ func to_pack(xz: Vector2) -> Vector2:
 
 
 ## Where the view opens (world XZ): the middle of the player's home province
-## (MapManors.home_province), else the capital, else the map's centre — of
-## `of` when given (the title aiming at a loaded reign), else the live state.
-func home(of: GameState = null) -> Vector2:
-	var place: PackPlace = repo.provinces.get(MapManors.home_province(repo, of if of != null else game.state()))
+## (LandAnswers.home_province), else the capital, else the map's centre — of
+## `of` when given (the title aiming at a loaded reign), else the land of the map fed.
+func home(of: LandAnswers = null) -> Vector2:
+	var place: PackPlace = repo.provinces.get((of if of != null else game.land).home_province())
 	if place == null:
 		place = repo.capital_of(repo.resolve_realm("player_realm"))
 	return to_world(place.at) if place != null else bounds.get_center()

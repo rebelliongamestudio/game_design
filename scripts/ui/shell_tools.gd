@@ -343,12 +343,12 @@ func __toggle_page(page: MapPage) -> void:
 		page.open()
 
 
-## The LEARNING tab's badge: how many choices wait for the king (Learnings.waiting).
+## The LEARNING tab's badge: how many choices wait for the king (LearningAnswers.waiting).
 func refresh_learning_badge() -> void:
 	var state := host.session.kernel.state
 	if state == null or host.bottom_bar() == null:
 		return
-	var waiting := Learnings.waiting(host.session.kernel.data, state)
+	var waiting := host.session.kernel.learning.waiting()
 	if waiting != host.bottom_bar().badge("LEARNING"):
 		host.bottom_bar().set_badge("LEARNING", waiting)
 

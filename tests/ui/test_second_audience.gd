@@ -137,7 +137,7 @@ func test_an_event_that_falls_during_a_talk_is_heard_from_its_presenter() -> voi
 	session.fixture(func(st: GameState) -> Variant: return session.kernel.engine.events._fire("ev_01", st))
 	session.pump_on_send = false
 	await wait_process_frames(2)
-	var presenter := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data)
+	var presenter := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm)
 	await _click_councillor(r, presenter)
 	var stage := r.current_screen as ConversationScene
 	assert_true(stage.current_beat() is ConversationBeats.OfEvent, "the event is on the sheet")

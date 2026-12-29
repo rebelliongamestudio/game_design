@@ -439,7 +439,8 @@ func _plan() -> Dictionary:
 		sub += Words.say(session.kernel.data, session.kernel.state, "ui.map.army.sub_arrives", {"n": days})
 	var who := ArmyOrderChecks.name_of(session, code) if many.size() <= 1 else Words.say(session.kernel.data, session.kernel.state, "ui.map.army.units", {"n": many.size()})
 	# a march that ends in a town is named by the town, as the button that besieges it is
-	var place: Variant = MapManors.field_label(session.kernel.data, session.kernel.state, __town_at_end(), MapCoords.pack_to_metres(session.kernel.data, _pending))
+	var town := __town_at_end()
+	var place: Variant = session.kernel.data.burg_label(town) if town != "" else session.kernel.land.place_label(_pending)
 	return {"title": Words.say(session.kernel.data, session.kernel.state, "ui.map.army.march_title", {"who": who, "place": place}),
 		"sub": sub, "rows": rows}
 

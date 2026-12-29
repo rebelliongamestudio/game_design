@@ -50,12 +50,12 @@ func _refresh() -> void:
 	if state == null:
 		return
 	var repo := session.kernel.data
-	if __held != "" and not Msg.is_ok(Learnings.refusal(repo, state, __held)):
+	if __held != "" and session.kernel.learning.stand_of(__held) != LearningAnswers.Stand.OPEN:
 		__held = ""
 	var grown: Array[float] = []
 	for axis in DevelopmentTier.AXES:
-		__write_side(repo, state, axis)
-		grown.append(__share(repo, state, axis))
+		__write_side(repo, axis)
+		grown.append(__share(repo, axis))
 	%Tree.grow(grown[0], grown[1])
 	__write_foot(repo, state)
 
@@ -70,87 +70,74 @@ func sheets(axis: String) -> Array[LearningSheet]:
 
 # ---- a side ------------------------------------------------------------
 
-func __write_side(repo: DataRepository, state: GameState, axis: String) -> void:
+func __write_side(repo: DataRepository, axis: String) -> void:
 	var side := axis.capitalize()
-	(get_node("%" + side + "Score") as Label).text = __score_words(repo, state, axis)
-	(get_node("%" + side + "Month") as Label).text = __month_words(repo, state, axis)
+	(get_node("%" + side + "Score") as Label).text = __score_words(repo, axis)
+	(get_node("%" + side + "Month") as Label).text = __month_words(repo, axis)
 	BookTerm.mark(get_node("%" + side), session, "axis:" + axis)
 	var things := Learnings.at_tier(repo, axis, TIER)
 	var hung := sheets(axis)
 	for at in mini(things.size(), hung.size()):
-		var now := __stand(repo, state, things[at])
-		hung[at].show_thing(repo, things[at], now, things[at].code == __held, __below(repo, state, things[at], now))
+		var now := session.kernel.learning.stand_of(things[at].code)
+		hung[at].show_thing(repo, things[at], now, things[at].code == __held, __below(repo, things[at], now))
 		# a sheet that can be taken is taken by a press anywhere; its name leads on once it is in hand
-		var free := now == LearningSheet.Stand.OPEN and things[at].code != __held
+		var free := now == LearningAnswers.Stand.OPEN and things[at].code != __held
 		BookTerm.mark(hung[at].name_label(), session, "" if free else "learning:" + things[at].code)
 
 
-func __stand(repo: DataRepository, state: GameState, rule: LearningRule) -> LearningSheet.Stand:
-	var made := Learnings.chosen(state, rule.axis, TIER)
-	if made == null:
-		return LearningSheet.Stand.OPEN if Msg.is_ok(Learnings.refusal(repo, state, rule.code)) else LearningSheet.Stand.SHUT
-	if made.code != rule.code:
-		return LearningSheet.Stand.CLOSED
-	return LearningSheet.Stand.MASTERED if rule.code in Learning.mastered(state) else LearningSheet.Stand.AT_WORK
-
-
 ## What is written at a sheet's foot.
-func __below(repo: DataRepository, state: GameState, rule: LearningRule, now: LearningSheet.Stand) -> String:
+func __below(repo: DataRepository, rule: LearningRule, now: LearningAnswers.Stand) -> String:
 	match now:
-		LearningSheet.Stand.AT_WORK:
-			return __say("ui.learning.at_work", {"done": LearningWords.done_in(Learnings.chosen(state, rule.axis, TIER))})
-		LearningSheet.Stand.MASTERED:
+		LearningAnswers.Stand.AT_WORK:
+			return __say("ui.learning.at_work", {"done": LearningWords.done_in(session.kernel.learning.chosen(rule.axis, TIER))})
+		LearningAnswers.Stand.MASTERED:
 			return __say("ui.learning.mastered")
-		LearningSheet.Stand.CLOSED:
+		LearningAnswers.Stand.CLOSED:
 			return __say("ui.learning.closed")
 	return LearningWords.price(repo, rule)
 
 
 ## How far a side has come, 0 where every realm begins, 1 where the first choice stands open or is made.
-func __share(repo: DataRepository, state: GameState, axis: String) -> float:
+func __share(repo: DataRepository, axis: String) -> float:
 	var things := Learnings.at_tier(repo, axis, TIER)
-	if Learnings.chosen(state, axis, TIER) != null or things.any(func(rule: LearningRule) -> bool: return Msg.is_ok(Learnings.refusal(repo, state, rule.code))):
+	if session.kernel.learning.chosen(axis, TIER) != null or things.any(func(rule: LearningRule) -> bool: return session.kernel.learning.stand_of(rule.code) == LearningAnswers.Stand.OPEN):
 		return 1.0
 	var from := DevelopmentSystem.start_of(repo, axis)
-	return clampf(inverse_lerp(from, Learnings.score_for(repo, axis, TIER), __score(state, axis)), 0.0, 0.99)
+	return clampf(inverse_lerp(from, Learnings.score_for(repo, axis, TIER), session.kernel.learning.score(axis)), 0.0, 0.99)
 
 
 ## The score, and how it stands with the first choice.
-func __score_words(repo: DataRepository, state: GameState, axis: String) -> String:
-	var score := __score(state, axis)
-	if Learnings.chosen(state, axis, TIER) != null:
+func __score_words(repo: DataRepository, axis: String) -> String:
+	var score := session.kernel.learning.score(axis)
+	if session.kernel.learning.chosen(axis, TIER) != null:
 		return __say("ui.learning.score_made", {"score": score})
-	if __share(repo, state, axis) >= 1.0:
+	if __share(repo, axis) >= 1.0:
 		return __say("ui.learning.score_open", {"score": score})
 	var at := Learnings.score_for(repo, axis, TIER)
-	var months := DevelopmentSystem.months_to(repo, state, axis, at)
+	var months := session.kernel.learning.months_to(axis, at)
 	if months <= 0:
 		return __say("ui.learning.score_shut", {"score": score, "at": at})
 	return __say("ui.learning.score_ahead", {"score": score, "at": at, "months": months})
 
 
 ## What moves the score each month, or which laws would.
-func __month_words(repo: DataRepository, state: GameState, axis: String) -> String:
-	var by_law := DevelopmentSystem.points_by_law(repo, state, axis)
+func __month_words(repo: DataRepository, axis: String) -> String:
+	var by_law := session.kernel.learning.points_by_law(axis)
 	if by_law.is_empty():
 		return __say("ui.learning.lawless." + axis)
 	var lines: Array = []
 	for law in by_law:
-		lines.append(Msg.make("ui.learning.moves", {"what": __law_words(repo, state, law, axis), "points_signed": by_law[law]}))
-	var untended := DevelopmentSystem.untended(repo, axis, __score(state, axis))
+		lines.append(Msg.make("ui.learning.moves", {"what": __law_words(repo, law, axis), "points_signed": by_law[law]}))
+	var untended := DevelopmentSystem.untended(repo, axis, session.kernel.learning.score(axis))
 	if untended != 0:
 		lines.append(Msg.make("ui.learning.moves", {"what": Msg.make("ui.learning.untended"), "points_signed": untended}))
 	return __say("ui.learning.month", {"items": lines})
 
 
 ## A law by its name, or by its value when more than one of its values would move the score.
-func __law_words(repo: DataRepository, state: GameState, law: String, axis: String) -> String:
+func __law_words(repo: DataRepository, law: String, axis: String) -> String:
 	var movers := repo.laws[law].values().filter(func(value: String) -> bool: return DevelopmentSystem.decree_points(repo, law, value, axis) != 0)
-	return (Words.value_word(LawSystem.decreed(repo, state, law)) if movers.size() > 1 else Words.law_label(repo, law)).to_lower()
-
-
-func __score(state: GameState, axis: String) -> int:
-	return DevelopmentSystem.score(state, session.kernel.data.resolve_realm("player_realm"), axis)
+	return (Words.value_word(session.kernel.laws.decreed(law)) if movers.size() > 1 else Words.law_label(repo, law)).to_lower()
 
 
 # ---- the foot ----------------------------------------------------------
@@ -161,13 +148,13 @@ func __write_foot(repo: DataRepository, state: GameState) -> void:
 	if __held != "":
 		__write_choice(repo, state, repo.learnings[__held])
 		return
-	var last := __last_chosen(state)
-	if last == null or Learnings.waiting(repo, state) > 0:
+	var last := __last_chosen()
+	if last == null or session.kernel.learning.waiting() > 0:
 		%Rule.text = __say("ui.learning.foot.rule", {"at": Learnings.score_for(repo, DevelopmentTier.AXES[0], TIER)})
 		%Aside.text = __say("ui.learning.foot.shuts")
 		return
 	var thing := repo.learnings[last.code]
-	%Rule.text = __say("ui.learning.foot.mastered", {"thing": thing.named()}) if last.code in Learning.mastered(state) \
+	%Rule.text = __say("ui.learning.foot.mastered", {"thing": thing.named()}) if session.kernel.learning.stand_of(last.code) == LearningAnswers.Stand.MASTERED \
 		else __say("ui.learning.foot.at_work", {"thing": thing.named(), "done": LearningWords.done_in(last)})
 	%Aside.text = __say("ui.learning.foot.keeps")
 
@@ -187,10 +174,10 @@ func __write_choice(repo: DataRepository, state: GameState, thing: LearningRule)
 	%Refused.text = Words.text(repo, state, why)
 
 
-func __last_chosen(state: GameState) -> Learning:
-	var last: Learning = null
+func __last_chosen() -> LearningAnswers.Choice:
+	var last: LearningAnswers.Choice = null
 	for axis in DevelopmentTier.AXES:
-		var made := Learnings.chosen(state, axis, TIER)
+		var made := session.kernel.learning.chosen(axis, TIER)
 		if made != null and (last == null or made.begun > last.begun):
 			last = made
 	return last

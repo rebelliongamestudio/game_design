@@ -144,7 +144,7 @@ func refresh() -> void:
 		__chairs = CouncilSeats.on_view(session.kernel.data, session.kernel.state)
 		# an event waiting to be heard is its presenter's matter until answered
 		if session.kernel.state.pending_event != null:
-			var p := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data)
+			var p := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm)
 			if p != "":
 				_waiting.append(p)
 		# two who have fallen out wait until the king rules

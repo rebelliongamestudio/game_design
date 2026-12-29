@@ -117,12 +117,12 @@ func refresh(places := "") -> void:
 	var state := session.kernel.state
 	if state == null or _law == "":
 		return
-	var decreed := LawSystem.decreed(repo, state, _law)
+	var decreed := session.kernel.laws.decreed(_law)
 	if _chosen == "":
 		_chosen = decreed
 	_select(_chosen)
 	%Decreed.text = Words.value_word(decreed)
-	var id := LawDecree.id_of(state, _law)
+	var id := session.kernel.laws.decree_id(_law)
 	var dkey := "%d|%d|%d|%d|%s" % [state.tick, state.day, state.couriers.size(), id, places]
 	if dkey != _delivery_key:
 		_delivery_key = dkey

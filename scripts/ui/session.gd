@@ -414,7 +414,7 @@ func submit_free_text(text: String, cb: Callable, speaker_hint: String = "",
 	# BEFORE the call so the model speaks in one persona.
 	var speaker := CourtSpeech.speaker_for(kernel.data, kernel.state, text, speaker_hint, heard_by)
 	var event_id := PendingEvent.id_of(kernel.state.pending_event)
-	__voice.voicer().order(text, speaker, kernel.state, kernel.data,
+	__voice.voicer().order(text, speaker, kernel.state, kernel.data, kernel.laws, kernel.land, kernel.realm,
 		func(answer: CourtAnswer) -> void:
 			if not Msg.is_ok(answer.error):
 				cb.call(OrderReply.none(answer.error))

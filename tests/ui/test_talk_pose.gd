@@ -69,7 +69,7 @@ func test_an_events_answers_do_not_all_show_one_face() -> void:
 	var faces: Dictionary[String, Dictionary] = {}
 	var answers: Dictionary[String, int] = {}
 	for row in data.event_choices_all():
-		var who := state.characters[ConversationBeats.presenter_of(PendingEvent.of(row.event_id), state, data)] as Character
+		var who := state.characters[ConversationBeats.presenter_of(PendingEvent.of(row.event_id), state, data, RealmAnswers.new(data, func() -> GameState: return state))] as Character
 		var was := who.opinion
 		var since := who.opinion_log.size()
 		var opinions := Array(row.effects.split(";", false)).filter(

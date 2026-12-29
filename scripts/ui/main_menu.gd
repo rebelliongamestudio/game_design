@@ -145,8 +145,9 @@ func _fill_living_title() -> void:
 		(%StartGame as Button).disabled = true
 		return
 	_realm_waiting = TitleRealm.available(session.kernel.data)
-	var crown := MapManors.crown(_preview)
-	(%TitleArms as HeraldicShield).set_texture(HouseArms.texture_of_house(session.kernel.data, _preview, crown))
+	var land := LandAnswers.new(session.kernel.data, func() -> GameState: return _preview)
+	var crown := land.crown()
+	(%TitleArms as HeraldicShield).set_texture(HouseArms.texture_of_house(session.kernel.data, land, crown))
 	(%House as Label).text = Words.say(session.kernel.data, session.kernel.state, "ui.manors.house", {"family": crown})
 	_menu_col = %Nav
 	_status = %Status

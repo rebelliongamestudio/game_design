@@ -201,6 +201,44 @@ static func owner_of(repo: DataRepository, state: GameState, cell_id: int) -> St
 		return String(state.manor_owner[str(cell_id)])
 	return default_owner(repo, state, cell_id)
 
+## What one house holds in one province.
+class Holding:
+	var province := ""   ## "" for the wildlands
+	var house := ""      ## "" for nobody
+	var cells := PackedInt32Array()
+
+
+## Every manor of the map by who holds it (owner_of), province by province. Only a manor that was moved is asked
+## about: the others are their province's house's together.
+static func holdings(repo: DataRepository, state: GameState) -> Array[Holding]:
+	var moved: Dictionary[int, bool] = {}
+	if state != null:
+		for key: String in state.manor_owner:
+			moved[int(key)] = true
+	var out: Array[Holding] = []
+	for province: String in repo.provinces.keys() + [""]:
+		var kept := province_house(repo, state, province)
+		var by_house: Dictionary[String, PackedInt32Array] = {}
+		var rest := PackedInt32Array()
+		for cell: int in manors_of_province(repo, province, state):
+			if not moved.has(cell):
+				rest.append(cell)
+				continue
+			var house := owner_of(repo, state, cell)
+			var cells: PackedInt32Array = by_house.get(house, PackedInt32Array())
+			cells.append(cell)
+			by_house[house] = cells
+		rest.append_array(by_house.get(kept, PackedInt32Array()))
+		if not rest.is_empty():
+			by_house[kept] = rest
+		for house in by_house:
+			var held := Holding.new()
+			held.province = province
+			held.house = house
+			held.cells = by_house[house]
+			out.append(held)
+	return out
+
 ## The taken town with which a foe of the crown's holds manor `cell`: an occupation not the crown's
 ## took it and its house still owns it; the month's strategic goods are then his (TownStores), not the
 ## realm's. "" for none. The first in code order where two list it, so one town holds it.

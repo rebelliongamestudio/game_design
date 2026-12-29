@@ -104,11 +104,11 @@ func refresh() -> void:
 	_arms.set_rows(arm_rows, top)
 	var total_text := Words.say(data, state, "ui.military.unknown") if unknown > 0 else RealmDashboard.compact(total)
 	_summary.text = Words.say(data, state, "ui.military.summary", {"total": total_text, "n": _regiments_of(mine).size()}) + (Words.say(data, state, "ui.military.latest_readings") if dated or unknown > 0 else "")
-	var strength: Variant = WorldFigures.value_of(data, state, "military.kingdoms.%s.strength" % mine)
+	var strength := session.kernel.realm.strength()
 	if dated or unknown > 0:
 		_summary.text += Words.say(data, state, "ui.military.strength_awaiting")
-	elif strength != null:
-		_summary.text += Words.say(data, state, "ui.military.strength", {"value": RealmDashboard.compact(float(strength))})
+	elif strength >= 0.0:
+		_summary.text += Words.say(data, state, "ui.military.strength", {"value": RealmDashboard.compact(strength)})
 	# Regiments: a bar for each, its size, and the arm it is mostly made of.
 	var reg_rows: Array[BarChart.Row] = []
 	var reg_top := 1.0
@@ -140,13 +140,9 @@ func refresh() -> void:
 	for c in _neighbours.get_children():
 		c.free()
 	for code: String in data.kingdoms[mine].neighbor_codes:
-		var theirs := 0.0
-		for u: String in units:
-			var v: Variant = WorldFigures.value_of(data, state, "military.kingdoms.%s.%s" % [code, u])
-			theirs += float(v) if v != null else 0.0
 		_neighbours.add_child(_row(Words.say(data, state, "ui.military.neighbour", {"realm": data.kingdoms[code].label,
-			"strength": Msg.grouped(int(theirs)) if DevMode.on else Intel.magnitude(data, int(theirs))})))
-		var seen := sighting(data, state, code)
+			"strength": session.kernel.realm.told_strength_of(code)})))
+		var seen := sighting(data, state, session.kernel.land, code)
 		if seen != "":
 			_neighbours.add_child(_row(seen))
 	_neighbours.add_child(_row(Words.say(data, state, "ui.military.yours", {"realm": data.kingdoms[mine].label,
@@ -184,15 +180,12 @@ func _row(text: String) -> Label:
 ## line beneath says what was seen, where and when. This is a KINGDOM-level
 ## match (any missive whose subject's province belongs to `code`), which
 ## Intel.estimate() cannot express.
-static func sighting(repo: DataRepository, state: GameState, code: String) -> String:
+static func sighting(repo: DataRepository, state: GameState, land: LandAnswers, code: String) -> String:
 	var found := MissiveLog.newest_with(state, "troops_foreign", func(m: Missive, _fact: Missive.Fact) -> bool:
-		if m.kind != "spy":
-			return false
-		var prov := MapManors.province_at(repo, m.subject, state)
-		return prov != "" and MapOwnership.owner_of(repo, state, prov) == code)
+		return m.kind == "spy" and land.realm_at(m.subject) == code)
 	if found == null:
 		return ""
-	var place := Words.text(repo, state, MapManors.place_label(repo, state, Vector2(found.letter.subject.at)))
+	var place := Words.text(repo, state, land.place_label(Vector2(found.letter.subject.at)))
 	var men := found.fact as Missive.Span
 	var count := Words.say(repo, state, "ui.military.no_count") if men.hi == 0 else Words.text(repo, state, men.told())
 	return Words.say(repo, state, "ui.military.spy_seen", {"count": count, "place": place, "date": Calendar.date_of_day(found.letter.day)})

@@ -298,7 +298,7 @@ func _fill_desk() -> void:
 	%ShowOnMap.visible = m != null
 	%OpenResult.visible = m != null and m.battle != null and m.battle.details != null
 	%OpenSiege.visible = m != null and m.kind == SiegeLetters.KIND \
-		and SiegeOrders.of(session.kernel.data, session.kernel.state, m.subject.code) != null
+		and session.kernel.sieges.is_ours(m.subject.code)
 	if m == null:
 		%LetterTitle.text = Words.say(session.kernel.data, session.kernel.state, "ui.missive.choose")
 		%LetterMeta.text = ""

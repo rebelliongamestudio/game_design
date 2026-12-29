@@ -52,7 +52,7 @@ static func persona_context(id: String, state: GameState, data: DataRepository) 
 ## "- CODE: notes" for every legal action, then the laws LAW_SET may name
 ## (the model cannot read data/realm/laws.csv): each law's code, label, values and
 ## the value decreed now.
-static func action_catalog(state: GameState, data: DataRepository) -> String:
+static func action_catalog(state: GameState, data: DataRepository, laws: LawAnswers, land: LandAnswers) -> String:
 	var catalog := ""
 	for code: String in data.actions:
 		if ActionSystem.executes(data, code):
@@ -64,16 +64,15 @@ static func action_catalog(state: GameState, data: DataRepository) -> String:
 			var d := data.laws[law]
 			var span := "%d..%d" % [d.lowest, d.highest] if d.is_range() else "|".join(PackedStringArray(d.options))
 			catalog += "  %s: %s, %s, now %s\n" % [law, d.label, span,
-				LawSystem.decreed(data, state, law)]
+				laws.decreed(law)]
 	for company in data.companies:
 		if Msg.is_ok(Companies.hire_refusal(data, state, company)):
 			catalog += "Company for %s: %s, %s\n" % [Companies.HIRE, company, Words.text(data, state, Companies.offers(data)[data.companies.keys().find(company)].label)]
-	var sites := ProvinceRoads.sites(data, state)
-	if not sites.is_empty():
+	var roads := land.road_offers()
+	if not roads.is_empty():
 		catalog += "Provinces for BUILD_ECONOMIC, project road (code: name, price from the ruler's own purse, gold a month it brings):\n"
-		for province in sites:
-			catalog += "  %s: %s, %d, %d\n" % [province, data.provinces[province].label,
-				ProvinceRoads.price_of(data, state, province), ProvinceRoads.gain_of(data, state, province)]
+		for road in roads:
+			catalog += "  %s: %s, %d, %d\n" % [road.province, data.provinces[road.province].label, road.price, road.gain]
 	for seat: String in CouncilSeats.to_fill(data, state):
 		catalog += "Candidates for %s, seat %s: %s\n" % [CouncilSeats.RECRUIT, seat, ", ".join(PackedStringArray(
 			CouncilSeats.open_rows(data, state, seat).map(func(row: SeatCandidate) -> String: return row.candidate)))]
@@ -106,12 +105,12 @@ static func realm_facts(state: GameState, data: DataRepository) -> String:
 ## answers in character AND translates the words into impacts. Two parts,
 ## one reply, bound by the correlation rules below; the validator and the
 ## ledger clamp everything the model proposes, and the model may only move
-## the fields WorldLedger.prompt_catalog offers.
+## the fields RealmAnswers.world_fields offers.
 static func order_prompts(player_text: String, speaker_id: String, state: GameState,
-		data: DataRepository) -> Dictionary:
+		data: DataRepository, laws: LawAnswers, land: LandAnswers, realm: RealmAnswers) -> Dictionary:
 	var persona := persona_context(speaker_id, state, data) if speaker_id != "" else \
 		"the court herald — a neutral clerk who records the ruler's orders and answers plainly."
-	var catalog := action_catalog(state, data)
+	var catalog := action_catalog(state, data, laws, land)
 	var ids := ", ".join(state.characters.keys())
 	var event_ctx := ""
 	if state.pending_event != null:
@@ -153,7 +152,7 @@ tone is one of respectful|neutral|curt|flattering|threatening|dismissive.%s
 promise_code in promises MUST be one of the legal action codes above.
 %s
 Current tick: %d.""" % [persona, realm_facts(state, data), catalog,
-		WorldLedger.prompt_catalog(data, state), ids, event_ctx, language_line(), state.tick]
+		realm.world_fields(), ids, event_ctx, language_line(), state.tick]
 	return {"system": system, "user": player_text}
 
 ## A council debate's one call: both ministers' speeches, and nothing else. Who argues, over

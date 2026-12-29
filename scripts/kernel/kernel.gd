@@ -31,6 +31,12 @@ var state: GameState
 var engine: TickEngine
 ## What the views ask about the units.
 var units: UnitAnswers
+## ... about the land, its month and its realm, its laws, what it learns, and the crown's sieges.
+var land: LandAnswers
+var realm: RealmAnswers
+var laws: LawAnswers
+var learning: LearningAnswers
+var sieges: SiegeAnswers
 ## The month's report, from the last month that closed.
 var current_report: TickReport
 ## Makes a new campaign from (data, seed): CampaignFactory.new_campaign unless
@@ -86,6 +92,11 @@ var __sealed_at := 0
 func _init(repo: DataRepository) -> void:
 	data = repo
 	units = UnitAnswers.new(data, __state_now, __revision_now)
+	land = LandAnswers.new(data, __state_now)
+	realm = RealmAnswers.new(data, __state_now)
+	laws = LawAnswers.new(data, __state_now)
+	learning = LearningAnswers.new(data, __state_now)
+	sieges = SiegeAnswers.new(data, __state_now)
 	__commands = {
 		&"start_campaign": __start_campaign, &"load_campaign": __load_campaign,
 		&"save_campaign": __save_campaign, &"restart": __restart,
