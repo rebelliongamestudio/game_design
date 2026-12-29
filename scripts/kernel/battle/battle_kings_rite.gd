@@ -73,10 +73,15 @@ static func slighted(repo: DataRepository, state: GameState, battle: Battle, man
 			and int(other.attributes.get("prestige", 50)) >= int(raised.attributes.get("prestige", 50)))
 
 
-## The morale a prayer gives each of the crown's units: more where the church thinks well of the crown.
+## The morale a prayer gives each of the crown's units, with what a pious realm adds to it.
 static func prayer_morale(repo: DataRepository, state: GameState) -> int:
+	return int(repo.bal("rite_pray_morale")) + pious_morale(repo, state)
+
+
+## What a prayer's morale gains where the church thinks well of the crown, 0 elsewhere.
+static func pious_morale(repo: DataRepository, state: GameState) -> int:
 	var pious := float(state.metrics.get("church_opinion", 0.0)) >= repo.bal("rite_pray_pious_min")
-	return int(repo.bal("rite_pray_morale")) + (int(repo.bal("rite_pray_pious_morale")) if pious else 0)
+	return int(repo.bal("rite_pray_pious_morale")) if pious else 0
 
 
 ## Whether the crown struck at once and the enemy has not yet fought the round he is unready for: he
