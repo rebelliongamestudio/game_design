@@ -178,6 +178,11 @@ static func start_work(repo: DataRepository, state: GameState, cell_id: int, bui
 	ChangeLog.add(state.manor_log, Change.Entry.of(state.tick, str(cell_id), ChangeLog.BEGUN, reason).between("", building_code).by(days, true))
 	return true
 
+## Days a building not yet begun would take at its province's CURRENT artisan pace.
+static func days_to_build(repo: DataRepository, state: GameState, cell_id: int, building_code: String) -> int:
+	return ManorWork.new(cell_id, building_code, 0, repo.manor_buildings[building_code].build_days).days_left(0,
+		work_speed_permille(repo, state, MapManors.province_of(repo, cell_id, state)))
+
 ## Days a work still needs at its province's CURRENT artisan pace (ManorWork.days_left), 0 when it
 ## is done; -1 for no such work. MANOR_RUSH caps its cut by the same figure and prices it in gold,
 ## so a province with faster artisans shows fewer days to go and costs less to hurry.
@@ -187,9 +192,8 @@ static func work_days_left(repo: DataRepository, state: GameState, cell_id: int,
 		work_speed_permille(repo, state, MapManors.province_of(repo, cell_id, state)))
 
 ## Cut `days` off a work in progress (gold hurries the masons), never past what work_days_left
-## reports. A work that has been stepped gains the days at the artisans' pace, so a rush in a
-## faster province ends the work the same number of DAYS sooner; one that has not is given fewer
-## days. Returns the days actually cut; 0 for no such work or an empty reason. Logs it as RUSHED,
+## reports. The work gains the days at the artisans' pace, so a rush in a faster province ends it
+## the same number of DAYS sooner. Returns the days actually cut; 0 for no such work or an empty reason. Logs it as RUSHED,
 ## by the days cut.
 static func rush_work(repo: DataRepository, state: GameState, cell_id: int, building_code: String,
 		days: int, reason: Variant) -> int:
@@ -200,10 +204,8 @@ static func rush_work(repo: DataRepository, state: GameState, cell_id: int, buil
 	if cut <= 0:
 		return 0
 	var work := ManorWork.edit_of(state, at)
-	if work.done != ManorWork.NOT_STEPPED:
-		work.done += cut * maxi(work_speed_permille(repo, state, MapManors.province_of(repo, cell_id, state)), 1)
-	else:
-		work.days -= cut
+	work.done = work.progress_on(state.absolute_day()) \
+		+ cut * maxi(work_speed_permille(repo, state, MapManors.province_of(repo, cell_id, state)), 1)
 	ChangeLog.add(state.manor_log, Change.Entry.of(state.tick, str(cell_id), ChangeLog.RUSHED, reason)
 		.between("", building_code).by(cut, true))
 	return cut

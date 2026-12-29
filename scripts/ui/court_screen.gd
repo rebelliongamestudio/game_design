@@ -178,22 +178,24 @@ func set_manor_view(on: bool) -> void:
 	_refresh_left()
 
 
-## The map brought to a manor, ringed, with its card in the left column.
-func show_manor(cell: int) -> void:
+## The map brought to a manor, ringed, with its card in the left column, open on `building`.
+func show_manor(cell: int, building := "") -> void:
 	_map3d.look_at_pack(MapTerrain.cell_center(session.kernel.data, session.kernel.data.cells[cell]))
-	__open_manor(cell)
+	__open_manor(cell, building)
 
 
-## The map brought to a regiment, selected, with its card in the left column.
+## The map brought to a regiment, selected, with its card in the left column and the list of its
+## orders open beside it, as a right click on it opens it.
 func show_regiment(code: String) -> void:
 	var state := session.kernel.state
 	_map3d.look_at_pack(Units.position_of(session.kernel.data, state, Units.row(session.kernel.data, code, state)))
 	_detail.show_target(MapTarget.regiment(code))
 	_map3d.select_object(MapTarget.regiment(code))
+	%ArmyOrders.open_for(code, _map3d.size / 2.0)   # the map has just been brought to it: it stands in the middle
 
 
-func __open_manor(cell: int) -> void:
-	_detail.show_manor(cell)
+func __open_manor(cell: int, building := "") -> void:
+	_detail.show_manor(cell, building)
 	_map3d.select_object(MapTarget.manor(cell))
 
 

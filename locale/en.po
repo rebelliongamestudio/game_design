@@ -7842,7 +7842,7 @@ msgid "data.chapter_choice.c0_01m.show_me.label"
 msgstr "Show me the land"
 
 msgid "data.chapter_choice.c0_01n.call_back.label"
-msgstr "The road is open, and that is enough. Call them back."
+msgstr "They have gone home, and that is enough. Call them back."
 
 msgid "data.chapter_choice.c0_01n.camp.label"
 msgstr "Let them make a camp, and watch until the works are done."
@@ -7857,7 +7857,7 @@ msgid "data.chapter_choice.c0_01nh.call_back.effects.1"
 msgstr "horse in the village and every door shut"
 
 msgid "data.chapter_choice.c0_01nh.call_back.label"
-msgstr "The road is open, and that is enough. Call them back."
+msgstr "They have gone home, and that is enough. Call them back."
 
 msgid "data.chapter_choice.c0_01nh.camp.effects.1"
 msgstr "horse in the village and every door shut"

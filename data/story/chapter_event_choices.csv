@@ -20,11 +20,11 @@ c0_01ae,let_be,I have changed my mind. Nobody goes.,0,0,0,0,0,,,worried
 c0_01n,show_me,Take me to them.,0,0,0,0,0,show_regiment:there,,pleased
 c0_01n,camp,"Let them make a camp, and watch until the works are done.",0,0,0,0,0,camp_men,works_going_up&men_can_camp,pleased
 c0_01n,stay,"Let them make a camp there, and watch.",0,0,0,0,0,camp_men,!works_going_up&men_can_camp,pleased
-c0_01n,call_back,"The road is open, and that is enough. Call them back.",0,0,0,0,0,call_men_home,,
+c0_01n,call_back,"They have gone home, and that is enough. Call them back.",0,0,0,0,0,call_men_home,,
 c0_01nh,show_me,Take me to them.,0,0,0,0,0,show_regiment:there; world:metrics.peasant_contentment:-1:horse in the village and every door shut,,pleased
 c0_01nh,camp,"Let them make a camp, and watch until the works are done.",0,0,0,0,0,camp_men; world:metrics.peasant_contentment:-1:horse in the village and every door shut,works_going_up&men_can_camp,pleased
 c0_01nh,stay,"Let them make a camp there, and watch.",0,0,0,0,0,camp_men; world:metrics.peasant_contentment:-1:horse in the village and every door shut,!works_going_up&men_can_camp,pleased
-c0_01nh,call_back,"The road is open, and that is enough. Call them back.",0,0,0,0,0,call_men_home; world:metrics.peasant_contentment:-1:horse in the village and every door shut,,
+c0_01nh,call_back,"They have gone home, and that is enough. Call them back.",0,0,0,0,0,call_men_home; world:metrics.peasant_contentment:-1:horse in the village and every door shut,,
 c0_01k,keep,It stays with me.,0,0,0,0,0,opinion:char_duke_tomas:-3:the new key kept from his ring; opinion:steward:3:the king kept his own key,,
 c0_01k,village,The people of the manor shall choose who keeps it.,0,0,0,0,0,flag:c0_key_village; world:metrics.peasant_contentment:1:a granary key kept by those who fill it; opinion:steward:-3:a key given where no office answers for it,,
 c0_01k,brother,"Put it on my brother's ring, if it is no weight to him.",0,0,0,0,0,flag:c0_key_tomas; opinion:char_duke_tomas:5:one more key on his ring; opinion:steward:-3:the king's own granary on the Duke's ring,,
