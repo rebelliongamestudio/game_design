@@ -31,6 +31,11 @@ var _blend := 0.0
 const SCORCH_STEPS := 60
 var _scorch_key := 0
 var _scorched := false
+## Whether scorched land is drawn (a tool's switch, to price it).
+var scorch_shown := true:
+	set(value):
+		scorch_shown = value
+		__tell_scorch()
 var _key_changed := false
 var _turns := 0
 var _maps := 0
@@ -102,7 +107,7 @@ func ground_uniforms() -> Dictionary:
 		# raw sRGB, turned linear in the shader (the heat stops' way)
 		"weather_mud_color": look.mud_color, "weather_snow_color": look.snow_color,
 		"weather_wet_color": look.wet_color, "weather_haze_color": look.haze_color,
-		"weather_scorch_on": float(_scorched)}
+		"weather_scorch_on": float(_scorched and scorch_shown)}
 	if _tex.has("scorch"):
 		out.merge({"weather_scorch": _tex["scorch"], "weather_scorch_char": look.scorch_char,
 			"weather_scorch_ash": look.scorch_ash, "weather_scorch_stubble": look.scorch_stubble})
@@ -233,9 +238,14 @@ func _lay_scorch(st: GameState) -> void:
 	if _scorched == by_cell.is_empty():
 		# the first land burned, or the last whole again: only then has anybody to be told
 		_scorched = not by_cell.is_empty()
-		_maps += 1
-		_turns += 1
-		_apply_uniforms()
+		__tell_scorch()
+
+
+## The ground and the grass take the weather's uniforms again.
+func __tell_scorch() -> void:
+	_maps += 1
+	_turns += 1
+	_apply_uniforms()
 
 
 ## Builds the next spell's field from `kinds` on a worker.
