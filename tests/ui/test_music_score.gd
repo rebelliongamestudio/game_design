@@ -43,6 +43,10 @@ func __lean_year(on: bool) -> void:
 			Hazards.end_now(s, "dearth"))
 
 
+func __month(month: int) -> void:
+	session.fixture(func(s: GameState) -> void: s.tick = month)
+
+
 ## The scene of `event_id` on the stage, as the shell lays it.
 func __tell(root: GameRoot, event_id: String) -> void:
 	root._switch_to(GameShell.State.CONVERSATION)
@@ -69,6 +73,7 @@ func test_the_tables_name_what_is_there() -> void:
 			assert_true(not piece.loops or cue.pieces.size() == 1, "%s never makes room for a next" % piece.file)
 			assert_true(not piece.loops or piece.file.ends_with(".ogg"), "%s: only an .ogg loops" % piece.file)
 		var known: Array = {MusicCue.ON_RESULT: ["won", "dearly", "lost", "drawn"], MusicCue.ON_DECISION: kinds, MusicCue.ON_HAZARD: hazards,
+			MusicCue.ON_SEASON: GameState.SEASONS, MusicCue.ON_YEAR: ["1", "2", "3"],
 			MusicCue.ON_EVENT: session.kernel.data.chapter_events.map(func(e: StoryEvent) -> String: return e.event_id)}.get(cue.when, [])
 		for one in cue.of_which:
 			assert_has(known, one, cue.code)
@@ -111,6 +116,34 @@ func test_the_lean_year_takes_turns() -> void:
 	__lean_year(false)
 	assert_eq(__step(root), "map")
 	assert_eq(root.score().player(), second, "the map has it too, so it goes on")
+
+
+## The realm's own does not carry three years alone: each winter and the second year have a piece of
+## theirs, by turns with it. They follow the date on the disc and nothing else.
+func test_the_winters_and_the_second_year_have_their_own() -> void:
+	var root := await __on_court()
+	var heard: Array[String] = []
+	for month in range(1, 37):
+		__month(month)
+		heard.append(__step(root))
+	var winter := ["long_winter", "long_winter", "long_winter"]
+	var year := func(cue: String) -> Array:
+		var months := []
+		months.resize(9)
+		months.fill(cue)
+		return months + winter
+	assert_eq(heard, Array(year.call("map") + year.call("wind_rising") + year.call("map"), TYPE_STRING, "", null))
+	for code: String in ["wind_rising", "long_winter"]:
+		var pieces := __cue_named(code).pieces
+		assert_eq(pieces.map(func(p: MusicPiece) -> String: return p.file.get_file()), [code + ".mp3", "governing.mp3"])
+
+
+## The lean year is heard before any season's.
+func test_the_lean_year_goes_before_the_season() -> void:
+	__lean_year(true)
+	__month(10)
+	var root := await __on_court()
+	assert_eq(root.score().cue(), "hungry_year")
 
 
 ## The council's lies under what its people say, and carries from one audience to the next.
