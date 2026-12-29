@@ -337,7 +337,7 @@ func test_an_answer_leads_to_a_law() -> void:
 	assert_eq([laws.page(), laws.held()], ["economy", "tax_rate"])
 	assert_eq(session.clock.speed, 0)
 	assert_eq(_on_sheet(), "", "nothing opens over the page")
-	laws.close()
+	await _click(laws.get_node("%Close") as Button)
 	assert_true(await __wait_for("war_02t"))
 
 
