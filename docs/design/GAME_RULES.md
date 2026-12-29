@@ -237,6 +237,7 @@ A letter on hunger, a cut road or deserters keeps the news of its day, and below
 - **A house in open obstruction** receives the order and lays it aside, as it does a decree ([COUNCIL_SYSTEM.md](COUNCIL_SYSTEM.md), "Obstruction"): nothing burns, a letter says so, and the order may be sent again. The sheet says so beforehand, and names only what is paid all the same: the courier and what the council thinks of it.
 - **What it brings.** The day he arrives the province is stripped bare: nobody can forage there, and a raid takes gold but no food. It comes back like any stripped land, by `forage_recover_permille` a month.
 - **What it costs.** The Chaplain is against the order and the Marshal for it, from the day it is given (`order_costs.csv`). When the land burns, its manors that no foe holds lie under the hazard `Wasted` and yield less grain, cattle and sheep for as long as that lasts (`hazard_kinds.csv`); the people take it ill (`waste_contentment`, `waste_unrest`); and so does each member at court of the house that controls the province (`waste_house_opinion`).
+- **What the player sees of it.** The province's card says that it was laid waste and in how many months the land is whole again, whoever holds it.
 - **It is refused** while the crown knows of no enemy, for land that is not the crown's, for a province stripped to `waste_bare_permille` or more, and while a courier already rides there with it.
 
 ### When the enemy goes hungry

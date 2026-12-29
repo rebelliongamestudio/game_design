@@ -1983,6 +1983,9 @@ msgstr "The harvest"
 msgid "card.field.wealth"
 msgstr "Wealth"
 
+msgid "card.field.wasted"
+msgstr "Laid waste"
+
 msgid "card.field.weather"
 msgstr "Weather"
 
@@ -2691,6 +2694,11 @@ msgid "card.waste_land.yield"
 msgid_plural "card.waste_land.yield"
 msgstr[0] "{pct}% less grain, cattle and sheep for {n} month"
 msgstr[1] "{pct}% less grain, cattle and sheep for {n} months"
+
+msgid "card.wasted"
+msgid_plural "card.wasted"
+msgstr[0] "Stores and fields burned. Whole again in {n} month"
+msgstr[1] "Stores and fields burned. Whole again in {n} months"
 
 msgid "card.weather_roads"
 msgstr "{weather} — {roads}"
@@ -7842,7 +7850,7 @@ msgid "data.chapter_choice.c0_01m.show_me.label"
 msgstr "Show me the land"
 
 msgid "data.chapter_choice.c0_01n.call_back.label"
-msgstr "The road is open, and that is enough. Call them back."
+msgstr "They have gone home, and that is enough. Call them back."
 
 msgid "data.chapter_choice.c0_01n.camp.label"
 msgstr "Let them make a camp, and watch until the works are done."
@@ -7857,7 +7865,7 @@ msgid "data.chapter_choice.c0_01nh.call_back.effects.1"
 msgstr "horse in the village and every door shut"
 
 msgid "data.chapter_choice.c0_01nh.call_back.label"
-msgstr "The road is open, and that is enough. Call them back."
+msgstr "They have gone home, and that is enough. Call them back."
 
 msgid "data.chapter_choice.c0_01nh.camp.effects.1"
 msgstr "horse in the village and every door shut"

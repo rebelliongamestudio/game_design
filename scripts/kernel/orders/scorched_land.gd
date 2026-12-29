@@ -73,6 +73,17 @@ static func arrive(repo: DataRepository, state: GameState, c: Courier) -> Dictio
 	return CourierSystem.event_of(Delivery.DELIVERED, c)
 
 
+## The hazard id of `province`'s laying waste.
+static func hazard_of(province: String) -> String:
+	return HAZARD_PREFIX + province
+
+
+## The months until `province`, laid waste, is whole again; 0 for land that is not.
+static func months_left(state: GameState, province: String) -> int:
+	var id := hazard_of(province)
+	return state.hazards[id].months_left(state) if Hazards.is_active(state, id) else 0
+
+
 ## What the order asks and what it brings; for a province whose house will lay it aside, that and what it costs all the same.
 static func terms(repo: DataRepository, state: GameState, province: String) -> FactCard:
 	var realm := repo.resolve_realm("player_realm")
@@ -105,7 +116,7 @@ static func __months_back(repo: DataRepository, permille: int) -> int:
 static func __lay_hazard(repo: DataRepository, state: GameState, province: String) -> void:
 	var cells := Array(MapManors.manors_of_province(repo, province, state)).filter(func(cell: int) -> bool:
 		return MapManors.foe_town_of(repo, state, cell) == "")
-	Hazards.add(state, HAZARD_PREFIX + province, HAZARD_KIND, Msg.make("hazard.label.wasted", {"province": province}), cells,
+	Hazards.add(state, hazard_of(province), HAZARD_KIND, Msg.make("hazard.label.wasted", {"province": province}), cells,
 		state.tick, Hazards.kind_of(repo, HAZARD_KIND).end_from(state.tick), "waste")
 
 

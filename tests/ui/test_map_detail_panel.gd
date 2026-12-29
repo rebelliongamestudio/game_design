@@ -309,7 +309,7 @@ func test_a_manor_card_shows_its_slots_and_a_build_fills_one() -> void:
 	assert_ne(code, "", "something can be built on the crown's manor")
 	var rule := session.kernel.data.manor_buildings[code]
 	assert_true(p.card_slots.select(code))
-	assert_string_contains(p.card_slots.menu.get_item_text(p.card_slots.menu.selected), " %dd: " % rule.build_days,
+	assert_string_contains(p.card_slots.menu.get_item_text(p.card_slots.menu.selected), " %dd: " % ManorBuildings.days_to_build(session.kernel.data, session.kernel.state, cell, code),
 		"the days are on the entry, and what it brings after them")
 	assert_eq((p.card_slots.menu.get_parent().get_node("Brings") as Label).text, CardSlots.building_tooltip(session.kernel.data, code),
 		"what the chosen one brings is said whole under the menu")
@@ -329,7 +329,8 @@ func test_a_manor_card_shows_its_slots_and_a_build_fills_one() -> void:
 	assert_eq(ghost_style.border_width_left, 0, "its edge is the drawn dashes, not a solid border")
 	var days: Label = p.card_slots.slots_node.find_child("Days", true, false)
 	assert_not_null(days, "a work shows its days")
-	assert_eq(days.text, "%dd" % rule.build_days)
+	var pace := ManorBuildings.days_to_build(session.kernel.data, session.kernel.state, cell, code)
+	assert_eq(days.text, "%dd" % pace, "at the artisans' pace")
 	# Gold hurries the masons: one HURRY button per work.
 	var hurry: Button = p.actions_box().find_child("MANOR_RUSH_" + code, true, false)
 	assert_not_null(hurry, "a work in progress offers to be hurried")
@@ -340,7 +341,7 @@ func test_a_manor_card_shows_its_slots_and_a_build_fills_one() -> void:
 	hurry.pressed.emit()
 	await wait_process_frames(1)
 	assert_eq(ManorBuildings.work_days_left(session.kernel.data, session.kernel.state, cell, code),
-		rule.build_days - per_click, "the days came off")
+		pace - per_click, "the days came off")
 	assert_eq(p.card_slots.slots_node.get_child_count(), slots)
 	assert_false(p.card_slots.menu_codes().has(code), "no second one offered")
 	var cross: Button = p.card_slots.slots_node.find_child("DEMOLISH_" + code, true, false)
@@ -366,6 +367,22 @@ func test_a_manor_card_shows_its_slots_and_a_build_fills_one() -> void:
 				break
 	assert_not_null(icon, "the building's icon stands in its slot")
 	assert_eq(icon.modulate.a, 1.0, "solid, not a ghost")
+
+## The menu opens on the building an answer spoke of, and stays on the player's own pick while the card stands.
+func test_the_build_menu_opens_on_the_building_spoken_of() -> void:
+	session.run(&"start_campaign", [42])
+	var p := _panel()
+	await wait_process_frames(1)
+	var fields := ManorBuildings.grain_manors(session.kernel.data, session.kernel.state)
+	p.show_manor(fields[0], "granary")
+	assert_eq(p.card_slots.chosen(), "granary")
+	assert_string_contains(p.card_slots.menu.text, "%dd" % ManorBuildings.days_to_build(session.kernel.data, session.kernel.state, fields[0], "granary"))
+	assert_true(p.card_slots.select("mill"))
+	p.show_target(MapTarget.manor(fields[0]))
+	assert_eq(p.card_slots.chosen(), "mill", "read again, it stays")
+	p.show_manor(fields[1])
+	assert_eq(p.card_slots.chosen(), p.card_slots.menu_codes()[0], "another manor's opens on its first")
+
 
 ## The manor card's face: the estate's painting pinned over
 ## the card at a third of its height (when its file is installed), the facts

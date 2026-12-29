@@ -265,8 +265,11 @@ func show_target(target: MapTarget) -> void:
 func __open(target: MapTarget, card: Variant) -> void:
 	__asked = null
 	var stood: Variant = __subject(_card if _card != null else _line_card) if _open else null
+	var another: bool = stood == null or stood != __subject(card)
+	if another:
+		card_slots.wanted = ""
 	__draw(target, card)
-	if stood == null or stood != __subject(card):
+	if another:
 		_scroll.scroll_vertical = 0
 		__close_sheet()
 
@@ -360,9 +363,10 @@ func show_province(province_code: String) -> void:
 	show_target(MapTarget.province(province_code))
 
 
-## The manor card; -1 hides.
-func show_manor(cell: int) -> void:
+## The manor card; -1 hides. `building` is the one its menu opens on, "" for the first it may raise.
+func show_manor(cell: int, building := "") -> void:
 	show_target(MapTarget.manor(cell))
+	card_slots.select(building)
 
 
 func show_house(family: String) -> void:

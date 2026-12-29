@@ -600,7 +600,8 @@ func test_work_days_left_follows_the_artisans_pace() -> void:
 	s.day = 1
 	assert_eq(ManorBuildings.work_speed_permille(r, s, "p"), 1300, "the fixture's own speed")
 	assert_true(ManorBuildings.start_work(r, s, 1, "brewery", "begun"))
-	assert_eq(ManorBuildings.work_days_left(r, s, 1, "brewery"), 35, "no done yet: the plain fallback")
+	assert_eq(ManorBuildings.work_days_left(r, s, 1, "brewery"), 27, "35 at the artisans' pace, from the day it is begun")
+	assert_eq(ManorBuildings.days_to_build(r, s, 1, "brewery"), 27, "and as it is offered")
 	for i in 12:
 		s.day += 1
 		ManorBuildings.advance_works(r, s)
