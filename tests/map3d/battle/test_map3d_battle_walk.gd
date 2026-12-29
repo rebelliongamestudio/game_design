@@ -70,6 +70,84 @@ func test_the_rider_furthest_along_the_way_files_out_first() -> void:
 	assert_almost_eq(float(by_start[Vector2(0, 0)]), 0.4, 0.0001, "the one behind waits its turn")
 
 
+## The least any two of `spots` lie apart.
+func _least(spots: Array) -> float:
+	var out := INF
+	for i in spots.size():
+		for j in i:
+			out = minf(out, (spots[i] as Vector2).distance_to(spots[j]))
+	return out
+
+
+## Out of any unit's loose crowd, whichever way it looked on the road, the men come into their block in step
+## without closing on one another: never under 1/√2 of the room they have where they set off or stand.
+func test_no_two_lanes_out_of_a_crowd_run_into_one_another() -> void:
+	var repo := SuiteData.repo()
+	var room := Vector2(30, 40)
+	var targets := PackedVector2Array(range(Map3DBlock.full(repo)).map(func(slot: int) -> Vector2:
+		var place := Map3DBlock.place_of(repo, "", slot)
+		return Vector2(300, 0) + Vector2(place.across, place.back) * room))
+	for unit in 12:
+		for turned in 8:
+			var starts: Array[Map3DPiece.Stand] = []
+			for spot in Map3DFormation.crowd("unit%d" % unit, targets.size(), room):
+				starts.append(Map3DPiece.Stand.new(spot.rotated(TAU * turned / 8.0)))
+			var paired := Map3DBattleWalk.lanes(starts, targets, Vector2(1, 0))
+			var stood: Array = paired.map(func(lane: Map3DPiece.Stand) -> Vector2: return lane.xz)
+			var room_kept := minf(_least(stood), _least(Array(targets))) / sqrt(2.0)
+			var least := INF
+			for step in 41:
+				least = minf(least, _least(range(targets.size()).map(func(i: int) -> Vector2:
+					return (stood[i] as Vector2).lerp(targets[i], step / 40.0))))
+			assert_gte(least, room_kept - 0.01, "unit %d turned %d eighths" % [unit, turned])
+
+
+## The whole way in through the layer, for each arm that fights hand to hand on foot: no two men of a unit
+## come so near that their bodies or their shields meet.
+func test_the_men_of_a_unit_keep_clear_of_one_another_on_the_way_into_their_block() -> void:
+	for arm: String in ["infantry", "spearman", "halberdier"]:
+		var repo := SuiteData.open_country(SuiteData.repo())
+		var state := preload("res://tests/fixtures/battle_scenario.gd").contact(repo, 10)
+		var foe := String(state.foes.keys()[0])
+		ArmySystem.ensure(repo, state)
+		Unit.edit_of(state, foe).figure = arm
+		var layer := _layer(repo, state, foe)
+		layer.refresh()
+		assert_false(BattleContacts.discover_contacts(repo, state).is_empty())
+		layer.refresh()
+		var piece: Map3DPiece = layer.built_piece(foe)
+		assert_eq(piece.build.model, arm)
+		var spots := func() -> Array: return piece.battle.groups.map(func(group: Map3DPiece.Group) -> Vector2: return group.figure.figure.at.xz)
+		var set_off := _least(spots.call())
+		var least := set_off
+		var frames := 0
+		while piece.battle.easing and frames < 2000:
+			layer.step(0.1)
+			least = minf(least, _least(spots.call()))
+			frames += 1
+		assert_false(piece.battle.easing, arm + ": the block stands")
+		var stands := _least(spots.call())
+		assert_gte(least, minf(set_off, stands) / sqrt(2.0) - 0.01,
+			"%s: %.1f m apart where they set off, %.1f m in the block, %.1f m at the nearest" % [arm, set_off, stands, least])
+
+
+## A units' layer that shows `state` about where `code` stands.
+func _layer(repo: DataRepository, state: GameState, code: String) -> Map3DLayerUnits:
+	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
+	ctx.game.state_fn = func() -> GameState: return state
+	ctx.cam.view_size = Vector2(2560, 1600)
+	ctx.cam.camera = Camera3D.new()
+	add_child_autofree(ctx.cam.camera)
+	var here := ctx.to_world(Units.position_of(repo, state, Units.row(repo, code, state)))
+	ctx.cam.camera.position = Vector3(here.x, 500, here.y + 500)
+	ctx.cam.camera.look_at(Vector3(here.x, 0, here.y))
+	var layer := Map3DLayerUnits.new()
+	add_child_autofree(layer)
+	layer.bind(ctx, ctx.cam, ctx.game)
+	layer.shown = true
+	return layer
+
+
 func test_entering_a_battle_walks_the_figures_in() -> void:
 	var repo := SuiteData.open_country(SuiteData.repo())
 	var state := preload("res://tests/fixtures/battle_scenario.gd").contact(repo, 10)

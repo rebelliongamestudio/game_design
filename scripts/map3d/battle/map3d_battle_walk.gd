@@ -4,40 +4,62 @@ extends RefCounted
 ## figure walks from, the shape of its walk (turn in place, walk, turn in place) and how long
 ## it takes at the arm's own pace. Pure: positions, yaws and seconds in, the same out.
 
-const FILE_OUT := 0.4  ## the last lane sets off this share of the walk after the first
+const FILE_OUT := 0.4  ## the last lane's `delay`, a share of the walk
+const MARGIN := 0.001  ## square metres a change of starts must save, so that rounding never changes it back
 
 
-## Which start each target walks from, per target: both sorted along the
-## battle front (`across`) and paired in order, so the lanes never cross and
-## the figures do not knot up; fewer starts are shared
-## out. The lanes FILE out: the rider furthest along the unit's way sets off
-## first, each behind him `delay` (a share of the walk) later, so neighbours
-## turned to walk never overlap nose to tail, and none step off as clones.
+## Which start each target walks from, per target. Both are sorted along the battle front (`across`) and
+## paired in order, fewer starts shared out, and then untangled (`__untangle`), so that nobody walks
+## through another. Each has a `delay`, a share of the walk, the one furthest along the unit's way none and
+## the last FILE_OUT: a block's walk is reckoned with it (walk_in_s), and Map3DBattleGroups.set_off_together
+## then sets when each man steps off.
 static func lanes(starts: Array[Map3DPiece.Stand], targets: PackedVector2Array, across: Vector2) -> Array[Map3DPiece.Stand]:
 	var along := func(points: PackedVector2Array) -> Array:
 		var order_of := range(points.size())
 		order_of.sort_custom(func(a: int, b: int) -> bool: return points[a].dot(across) < points[b].dot(across))
 		return order_of
-	var from: Array = along.call(PackedVector2Array(starts.map(func(start: Map3DPiece.Stand) -> Vector2: return start.xz)))
+	var stood := PackedVector2Array(starts.map(func(start: Map3DPiece.Stand) -> Vector2: return start.xz))
+	var from: Array = along.call(stood)
 	var to: Array = along.call(targets)
-	var out: Array[Map3DPiece.Stand] = []
-	out.resize(targets.size())
-	var way := Vector2.ZERO   # the unit's mean way, start to target
+	var start_of := PackedInt32Array()  # per target
+	start_of.resize(targets.size())
 	for k in to.size():
 		@warning_ignore("integer_division")
-		way += targets[to[k]] - starts[from[k * starts.size() / maxi(to.size(), 1)]].xz
-	var order := range(to.size())   # lanes, the one furthest along the way first
-	@warning_ignore("integer_division")
-	var lead := func(k: int) -> float: return starts[from[k * starts.size() / maxi(to.size(), 1)]].xz.dot(way) \
-		+ targets[to[k]].dot(way) * 0.001
+		start_of[to[k]] = from[k * starts.size() / to.size()]
+	start_of = __untangle(start_of, stood, targets)
+	var way := Vector2.ZERO  # the unit's mean way, start to target
+	for i in targets.size():
+		way += targets[i] - stood[start_of[i]]
+	var order := range(targets.size())  # the one furthest along the way first
+	var lead := func(i: int) -> float: return stood[start_of[i]].dot(way) + targets[i].dot(way) * 0.001
 	order.sort_custom(func(a: int, b: int) -> bool: return lead.call(a) > lead.call(b))
+	var out: Array[Map3DPiece.Stand] = []
+	out.resize(targets.size())
 	for rank in order.size():
-		var k: int = order[rank]
-		@warning_ignore("integer_division")
-		var start := starts[from[k * starts.size() / maxi(to.size(), 1)]]
-		var lane := Map3DPiece.Stand.new(start.xz, start.yaw)
+		var i: int = order[rank]
+		var lane := Map3DPiece.Stand.new(stood[start_of[i]], starts[start_of[i]].yaw)
 		lane.delay = FILE_OUT * rank / maxf(order.size() - 1, 1.0)
-		out[to[k]] = lane
+		out[i] = lane
+	return out
+
+
+## `start_of` (which of `starts` each of `targets` walks from) with two men's starts changed for as long
+## as that shortens the sum of their ways, squared. Then nobody is sent through the man before or beside him: walking
+## straight and in step (Map3DBattleGroups.set_off_together) no two men come nearer than 1/√2 of what parts them
+## where they set off or where they stand, whichever is less.
+static func __untangle(start_of: PackedInt32Array, starts: PackedVector2Array, targets: PackedVector2Array) -> PackedInt32Array:
+	var out := start_of.duplicate()
+	var changed := true
+	while changed:
+		changed = false
+		for i in out.size():
+			for j in i:
+				var gain := (starts[out[i]] - starts[out[j]]).dot(targets[j] - targets[i])  # half of what the change saves
+				if gain > MARGIN:
+					var kept := out[i]
+					out[i] = out[j]
+					out[j] = kept
+					changed = true
 	return out
 
 
