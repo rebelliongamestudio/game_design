@@ -174,7 +174,7 @@ func _faction_sug(state: GameState, seat: String, faction: String) -> Array:
 func _candidates_for(concern: Dictionary, state: GameState, treasury_income: Variant = null) -> Array:
 	match concern["metric"]:
 		"grain":
-			return _law_sug(state, "steward", "grain_ration", 0, "ration", "grain_ration") \
+			return __ration(state) \
 				+ __buy_grain(state, concern, treasury_income) \
 				+ __granary(state)
 		"treasury", "treasury_months":
@@ -224,12 +224,23 @@ func __recruits(state: GameState) -> Array:
 	return out
 
 
+## The ration of the court's table; the offer says what it saves in a month, as LAWS does.
+func __ration(state: GameState) -> Array:
+	var offers := _law_sug(state, "steward", "grain_ration", 0, "ration", "grain_ration")
+	if not offers.is_empty():
+		var now := RealmEconomy.ration_of(data, state)
+		var then := RealmEconomy.ration_under(data, state, "ration")
+		offers[0]["tradeoff"] = Msg.make("order.tradeoff.grain_ration",
+			{"now": Msg.grouped(now), "then": Msg.grouped(then), "saved": Msg.grouped(now - then)})
+	return offers
+
+
 ## The grain that would close the gap to the concern's line, as far as the purse goes; the offer says
 ## how far from that line it leaves the stores. Where the price leaves the purse short of the bond's
 ## gold, it says so and by how much; once the bond's figures are noted no purchase counts for it, and
-## none is offered.
+## none is offered. Nor is one while the stores reach the line by themselves before the winter.
 func __buy_grain(state: GameState, concern: Dictionary, treasury_income: Variant) -> Array:
-	if Bond.is_noted(state):
+	if Bond.is_noted(state) or bool(concern.get("in_time", false)):
 		return []
 	var most := int(state.metrics["treasury"] * data.bal("advice_trade_permille") / 1000.0 / (1.0 + data.bal("goods_trade_spread")))
 	var gold := __in_steps(mini(most, ceili(float(concern["line"]) - float(concern["value"]))))
