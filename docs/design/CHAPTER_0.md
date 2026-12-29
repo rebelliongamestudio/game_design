@@ -85,7 +85,7 @@ Beyond the King's Words — Chapter 0 Design Doc
 
 | Tick | 日期 | 节拍 |
 |---|---|---|
-| 1 | Spring 1 | C0-01 石厅的第一次御前会议；第二天是 C0-01M 一本薄账，第七天是 C0-01R 路上的人（`PROLOGUE_ACTS.md` §3.8） |
+| 1 | Spring 1 | C0-01 石厅的第一次御前会议；第二天是 C0-01M 一本薄账，第七天是 C0-01R 路上的人，第二十天前后是 C0-01T 月底的税（`PROLOGUE_ACTS.md` §3.8） |
 | 2 | Spring 31 | C0-02 麦捆兄弟会 |
 | 3 | Spring 61 | C0-03S/L/A 或 C0-04S/A —— 所选的路 |
 | 4 | Summer 1 | C0-05 账簿 |

@@ -3440,6 +3440,12 @@ msgstr "The Steward writes down the figure and calls it neither good nor bad. Th
 msgid "council.template.event_c0_01re_show_me.any.0.text"
 msgstr "He pushes the map across to you and stands back half a pace. Every man out there under your banner takes your word, he says. Pick a regiment, and tell them where to go and who is to feed them."
 
+msgid "council.template.event_c0_01t_leave_be.any.0.text"
+msgstr "She writes the date at the end of the book, and after it two words: not changed. That is an order too, she says, only nobody will come to thank you for it."
+
+msgid "council.template.event_c0_01t_show_me.any.0.text"
+msgstr "She pushes the wax across to you and steps back a pace. Look at the right-hand column first, she says. That column does not lie."
+
 msgid "council.template.event_c0_02_investigate.any.0.text"
 msgstr "Fifteen hundred gold goes out to men with no names, and Quill is gone before the candles are trimmed."
 
@@ -7958,6 +7964,12 @@ msgstr "No men. Take grain from my own stores, and let them eat first."
 
 msgid "data.chapter_choice.c0_01re.show_me.label"
 msgstr "Show me the men outside the city."
+
+msgid "data.chapter_choice.c0_01t.leave_be.label"
+msgstr "Leave it as it is. Let them get through this lean year first."
+
+msgid "data.chapter_choice.c0_01t.show_me.label"
+msgstr "Bring me the laws. I will set it myself."
 
 msgid "data.chapter_choice.c0_02.investigate.effects.1"
 msgstr "paid out to the informers"
@@ -21587,14 +21599,14 @@ msgstr "There was no battle at {place}: {raider_realm}'s host is on its way home
 msgid "letter.battle.battle_end_truce"
 msgstr "There was no battle at {place}: a truce holds."
 
-msgid "letter.battle.battle_end_wiped_out"
-msgstr "The battle at {place} is over: our men tried to break through and were cut off. Nobody got away."
-
 msgid "letter.battle.battle_end_unfought"
 msgstr "There was no battle at {place}: the enemy left the field before the lines met."
 
 msgid "letter.battle.battle_end_unfought_ours"
 msgstr "There was no battle at {place}: our men left the field before the lines met."
+
+msgid "letter.battle.battle_end_wiped_out"
+msgstr "The battle at {place} is over: our men tried to break through and were cut off. Nobody got away."
 
 msgid "letter.battle.battle_end_withdrawn"
 msgstr "The battle at {place} is broken off on its day {rounds}: {raider_realm}'s host draws off for home, and {player_realm}'s men are left holding the field."

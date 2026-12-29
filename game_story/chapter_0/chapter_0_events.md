@@ -18,7 +18,7 @@ A tick is a month of 30 days (`Calendar`). The reign opens in **Spring, Year 1**
 
 | Tick | Date | Beat |
 |---|---|---|
-| 1 | Spring 1 | C0-01 The First Council; through the month, C0-01M A Thin Ledger (day 2), C0-01R People on the Road (day 7), C0-01N Nobody Ran and C0-01K One Key |
+| 1 | Spring 1 | C0-01 The First Council; through the month, C0-01M A Thin Ledger (day 2), C0-01R People on the Road (day 7), C0-01N Nobody Ran, C0-01K One Key and C0-01T The Month's Tax (about day 20) |
 | 2 | Spring 31 | C0-02 The Brotherhood of the Sheaf |
 | 3 | Spring 61 | C0-03S/L/A or C0-04S/A — the path taken |
 | 4 | Summer 1 | C0-05 The Ledger |
@@ -132,6 +132,11 @@ Places are the pack's own: **Binton Province**, the small grain-and-river provin
 **Trigger:** once a mill or a granary stands on the king's grain land, while nobody has settled yet who keeps the valley's keys and the Duke is at court. **Scene:** It is the Steward who lays the key on the table. It is iron, newly forged, and as long as a hand. The {works_building} at {works_manor} is finished, she says, and stouter than she expected. There is only the one key, and she has come to ask who is to have it. At the end of the long table your brother laughs. He unhooks his own ring from his belt and lays it on the oak, all nine granaries of the valley on it, worn bright. One more would be no weight, he says; why should you be troubled over a door? Nobody takes that up. Lord Malvern looks at the two things on the table for a long time. The people in the road asked about the lock, the Steward says. Sooner or later they will ask whose hand the key is in.
 
 **Choices:** ① It stays with me. ② The people of the manor choose who keeps it. ③ Put it on my brother's ring.
+
+### C0-01T · The Month's Tax — `chapter · template`
+**Trigger:** about the twentieth day (nineteen days after C0-01, or as soon after as no other scene stands in the way), unless the king has already changed the tax. **Scene:** The Steward brings the tax rolls, and opened out they cover half the table. The taxes come in at the month's end, she says, and it is your first time. The rate stands at five. Your father set it in the years of his war, and nobody has moved it since. She draws a line with her fingernail down the edge of the book. A step up, and the treasury has three hundred gold and more beyond it every month, and your own manors seventy. But wherever the decree arrives the people's contentment falls, and after that each month is harder to keep quiet than the last. A step down is the same sum less, and some of the contentment comes back, half of what a step up takes. It is easily raised, she says, and when you take it back they only believe half of it. She does not say which way it should go. She says only that a decree rides no faster than a horse. The farthest town is five or six days off. Sealed by the twenty-fourth it is there by the month's end, and later than that she will promise nothing. And one thing more, she says as she shuts the book: once it is sealed it cannot be changed again for two months. Whichever way it goes the rolls must be written out again, and it is her people who will sit up over them.
+
+**Choices:** ① Bring me the laws, I will set it myself — LAWS opens on the tax, and the clock stands. ② Leave it as it is — the rate stays.
 
 ### C0-02 · The Brotherhood of the Sheaf — `chapter · template`
 **Trigger:** chained from C0-01. **Scene:** Quill does not wait to be asked. In Binton, he says, in the mill manors along the Louthton, there is a society — the Brotherhood of the Sheaf. Millers and weavers, a bound sheaf scratched on doorposts, and an intercepted letter that reads: when the wheat is cut, the granary belongs to those who sowed it. He puts the letter on the table. At the far end, the Warden of the Louthton — your half-brother, who has held the valley's granary keys since your father's war — turns his ring once and says, with great warmth, that he will deal with it himself and the crown need never hear the word again. He is far too calm.
