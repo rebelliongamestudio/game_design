@@ -39,7 +39,7 @@ func __assert_foretold(s: GameState, asked: Array[int]) -> void:
 		owed += (s.regiments[code] as Regiment).house_service.owed
 	assert_eq(said.size(), asked.size())
 	for day in said:
-		assert_eq(said[day].brings, roundi(report.purses["treasury"].gained()), "what it brings, asked on day %d" % day)
+		assert_eq(said[day].brings["treasury"], roundi(report.purses["treasury"].gained()), "what it brings, asked on day %d" % day)
 		assert_eq(said[day].unpaid, owed, "what stays unpaid, asked on day %d" % day)
 
 
@@ -76,3 +76,50 @@ func test_asking_changes_nothing() -> void:
 func test_a_treasury_with_gold_and_no_debts_is_not_short() -> void:
 	assert_false(MonthAhead.is_short(__reign(800.0, 0)))
 	assert_true(MonthAhead.is_short(__reign(800.0, 1)), "gold that is owed is not his to count on")
+
+
+## The purses whose month is settled at its end: what is foretold on any day is what comes.
+const AT_THE_END: Array[String] = ["treasury", "grain", "lord_gold", "lord_civil"]
+
+
+## A reign with no orders given: on the 15th of each of its first three months, the month foretold for
+## each purse goes the way the month then goes. The stores the regiments draw on day by day are near
+## it; the others all but exact.
+func test_on_the_fifteenth_the_forecast_has_the_sign_of_the_month() -> void:
+	var k := Kernel.new(repo)
+	k.campaign_maker = SuiteData.campaign
+	__run(k, &"start_campaign", [2])
+	__run(k, &"next_tick")
+	for month: int in [1, 2, 3]:
+		var said: MonthAhead = null
+		var report: TickReport = null
+		while report == null:
+			while k.state.pending_event != null:
+				__run(k, &"apply_event_choice", [k.state.pending_event.choices[0].choice_id])
+			if k.state.day == 15 and said == null:
+				said = MonthAhead.of(repo, k.state)
+			var out: DayReply = __run(k, &"advance_day")
+			if out.status == Progress.BLOCKED:
+				__run(k, &"resolve_battle_decision",
+					[String(out.decision["token"]), DevOrders.unattended_choice(repo, k.state, out.decision)])
+				continue
+			assert_eq(out.status, Progress.COMPLETE)
+			if out.status != Progress.COMPLETE:
+				return
+			if out.ticked:
+				report = k.current_report
+		for purse: String in Purses.ALL:
+			var did := roundi(report.purses[purse].gained()) if report.purses.has(purse) else 0
+			var told: int = said.brings[purse]
+			var at := "%s in month %d: told %d, did %d" % [purse, month, told, did]
+			assert_eq(signi(told), signi(did), at)
+			assert_almost_eq(told, did, 20 if purse in AT_THE_END else 90, at)
+
+
+func __run(k: Kernel, kind: StringName, args: Array = []) -> Variant:
+	var id := k.post(kind, args)
+	k.step()
+	for m: Dictionary in k.drain_outbox():
+		if int(m["id"]) == id:
+			return m["reply"]
+	return null

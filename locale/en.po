@@ -29816,11 +29816,11 @@ msgstr "Nothing has been heard yet."
 msgid "ui.top.date_tip"
 msgstr "{date}\nThe month closes at the end of {closes}."
 
-msgid "ui.top.metric_tip"
-msgstr "{name} — last month {last}, this month brings about +{monthly}"
+msgid "ui.top.first_tip"
+msgstr "{name} — this month brings about {brings_signed}"
 
-msgid "ui.top.not_settled"
-msgstr "not yet settled"
+msgid "ui.top.metric_tip"
+msgstr "{name} — last month {last}, this month brings about {brings_signed}"
 
 msgid "ui.top.play"
 msgstr "Play: a day every {seconds} s"

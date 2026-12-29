@@ -47,6 +47,7 @@ func test_the_monthly_figure_is_what_the_month_did_to_the_purse() -> void:
 func test_a_treasury_under_nothing_shows_what_this_month_settles() -> void:
 	session.run(&"start_campaign", [42])
 	session.run(&"next_tick")
+	session.run(&"next_tick")   # a month lived
 	var last := roundi(session.kernel.current_report.purses["treasury"].gained())
 	session.fixture(func(s: GameState) -> void:
 		for code: String in s.regiments:
@@ -83,6 +84,7 @@ func test_a_treasury_under_nothing_shows_what_this_month_settles() -> void:
 func test_a_reading_under_way_is_told_though_days_go_on() -> void:
 	session.run(&"start_campaign", [42])
 	session.run(&"next_tick")
+	session.run(&"next_tick")   # a month lived
 	clear_event()
 	var t := _bar()
 	await wait_process_frames(2)
@@ -184,27 +186,38 @@ func test_the_months_figures_wait_for_a_share_of_a_frame_after_the_settlement() 
 	session.frame_share.share_out()
 	session.kernel.data.balance["frame_share_ms"] = 0.0
 	session.frame_share = null
-	var p := RealmEconomy.purses(session.kernel.data, session.kernel.state)
-	assert_eq(bar.monthly_text("treasury"), "+%d" % p.crown.tax, "and the month's figures follow")
-	assert_eq(bar.monthly_text("lord_gold"), "+%d" % p.lord.tax)
+	var ahead := MonthAhead.of(session.kernel.data, session.kernel.state)
+	assert_eq(bar.monthly_text("treasury"), "%+d" % ahead.brings["treasury"], "and the month's figures follow")
+	assert_eq(bar.monthly_text("lord_gold"), "%+d" % ahead.brings["lord_gold"])
 
+
+## Until a month has been lived there is no last month to speak of: the figure beside a purse is what this
+## one will bring.
+func test_before_a_month_has_been_lived_the_bar_speaks_of_this_one_alone() -> void:
+	session.run(&"start_campaign", [42])
+	session.run(&"next_tick")
+	var bar := _bar()
+	await wait_process_frames(2)
+	var ahead := MonthAhead.of(session.kernel.data, session.kernel.state)
+	for m in Purses.ALL:
+		assert_eq(bar.delta_text(m), Words.say(session.kernel.data, null, "card.per_month",
+			{"count": UiPalette.format_delta(ahead.brings[m])}), m)
+		assert_does_not_have(bar.value_label(m).tooltip_text.split(" "), "last", m)
+	assert_lt(ahead.brings["grain"], int(RealmEconomy.purses(session.kernel.data, session.kernel.state).crown.civil),
+		"the court's ration comes off what comes in")
 
 ## Two purses: the crown's row — treasury, strategic and
 ## civil goods under a crown — and the lord's own purse under the house's
-## arms, each with what the month brings (RealmEconomy.purses). Nothing
+## arms, each with what the month brings (MonthAhead). Nothing
 ## else is in the bar: the realm's temper is on the country card.
 func test_the_bar_shows_the_crowns_pools_and_the_lords_purse() -> void:
 	session.run(&"start_campaign", [42])
 	var bar := _bar()
 	await wait_process_frames(2)
-	var p := RealmEconomy.purses(session.kernel.data, session.kernel.state)
-	for m in ["treasury", "strategic", "grain", "lord_gold", "lord_strategic", "lord_civil"]:
+	var ahead := MonthAhead.of(session.kernel.data, session.kernel.state)
+	for m in Purses.ALL:
 		assert_eq(bar.metric_text(m), UiPalette.format_int(int(session.kernel.state.metrics[m])), m)
-	assert_eq(bar.monthly_text("treasury"), "+%d" % p.crown.tax)
-	assert_eq(bar.monthly_text("strategic"), "+%d" % p.crown.strategic)
-	assert_eq(bar.monthly_text("grain"), "+%d" % p.crown.civil)
-	assert_eq(bar.monthly_text("lord_gold"), "+%d" % p.lord.tax)
-	assert_eq(bar.monthly_text("lord_civil"), "+%d" % p.lord.civil)
+		assert_eq(bar.monthly_text(m), "%+d" % ahead.brings[m], m)
 	assert_gt(int(session.kernel.state.metrics["lord_gold"]), 0, "the lord starts with what his towns hold")
 	assert_not_null(bar.crown_mark(), "a crown marks the realm's pools")
 	assert_not_null(bar.lord_crest(), "the house's arms mark the lord's purse")

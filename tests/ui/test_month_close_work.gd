@@ -110,14 +110,14 @@ func test_the_seal_and_the_months_figures_wait_for_a_share_of_a_frame() -> void:
 	session.frame_share.steps_a_frame = 1
 	seal.filled = 0
 	assert_true(RealmEconomy.is_warm(session.kernel.data, session.kernel.state), "what costs is not the realm alone")
-	bar._monthly["treasury"] = -1
-	session.fixture()
+	var before := bar.monthly_text("treasury")
+	session.fixture(func(s: GameState) -> void: Purses.move(s, "treasury", 100.0, "a toll"))
 	assert_eq(seal.filled, 0, "nothing in the frame of the day's end")
-	assert_eq(int(bar._monthly["treasury"]), -1)
+	assert_eq(bar.monthly_text("treasury"), before)
 	seal.nudge()
-	for i in 2:
+	for i in 80:   # the month ahead is told over some tens of frames, a step a frame here
 		session.frame_share.share_out()
 	assert_eq(seal.filled, 1)
-	assert_eq(int(bar._monthly["treasury"]), RealmEconomy.purses(session.kernel.data, session.kernel.state).crown.tax)
+	assert_eq(bar.monthly_text("treasury"), "%+d" % (before.to_int() + 100))
 	session.kernel.data.balance["frame_share_ms"] = 0.0
 	session.frame_share = null
