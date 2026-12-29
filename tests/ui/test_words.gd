@@ -66,6 +66,26 @@ func test_every_host_is_named_in_the_players_language() -> void:
 		TranslationServer.set_locale("en")
 
 
+## An answered event is named by its choice's own words: the log and the ledger of a typed answer
+## say them in the player's language, never the English cell.
+func test_an_answered_event_is_named_in_the_players_language() -> void:
+	var events := EventSystem.new(repo)
+	for row in repo.event_choices_all():
+		if row.requires != "" or row.label.contains("{"):
+			continue
+		state.pending_event = null
+		events._fire(row.event_id, state)
+		if state.pending_event == null or not state.pending_event.offers(row.choice_id):
+			continue
+		var notes: Variant = events.apply_choice(row.choice_id, state).notes
+		assert_eq(Words.text(repo, state, notes), row.label)
+		TranslationServer.set_locale("zh")
+		assert_ne(Words.text(repo, state, notes), row.label)
+		TranslationServer.set_locale("en")
+		return
+	fail_test("an event that can be answered")
+
+
 func test_a_capitalised_placeholder_opens_the_sentence() -> void:
 	assert_eq(Words.text(repo, state, Msg.make("order.refused.audit_no_books", {"flow": "works"})),
 		"The building works keeps no books to audit")
