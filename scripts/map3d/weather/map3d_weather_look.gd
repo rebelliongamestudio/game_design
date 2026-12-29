@@ -99,7 +99,7 @@ const PATH := "res://scenes/map3d/weather_look.tres"
 @export var scorch_char := Color("4B463F")
 @export var scorch_ash := Color("A09A90")
 @export var scorch_ash_share := 0.85
-@export var scorch_stubble := Color("8A7650")
+@export var scorch_stubble := Color("857C6B")
 
 
 ## The map's weather look (the saved .tres).

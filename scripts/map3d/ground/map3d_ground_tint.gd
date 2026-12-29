@@ -169,7 +169,8 @@ const TINTED_ALBEDO := """vec3 base_albedo = mat.albedo_height.rgb * color_map.r
 	// tint then mixes over, like the relief and the sun.
 	if (scorch_here > 0.0) {
 		// Land laid waste, under the weather: the sown fields burn whole, the open grass in patches, bare
-		// steep rock and the woods not. As its months pass the patches shrink and pale to stubble.
+		// steep rock and the woods not. As its months pass the patches shrink, slowly at first so that some
+		// are left to the last month, and pale to stubble.
 		float sc_lum = dot(base_albedo, vec3(0.2126, 0.7152, 0.0722));
 		float sc_wide = wx_noise(v_vertex.xz / weather_scorch_patch_m + vec2(3.7, 11.9));
 		float sc_fine = wx_noise(v_vertex.xz / (weather_scorch_patch_m * 0.12) + vec2(5.3, 1.7));
@@ -179,7 +180,7 @@ const TINTED_ALBEDO := """vec3 base_albedo = mat.albedo_height.rgb * color_map.r
 		float sc_lick = wx_noise(sc_q + vec2(2.9, 8.3)) * 0.6 + wx_noise(sc_turn * sc_q * 3.1 + vec2(4.1, 0.7)) * 0.4;
 		float sc_edge = sc_wide * 0.42 + sc_fine * 0.22 + sc_lick * 0.16 + mat.albedo_height.a * 0.2;
 		float sc_sown = smoothstep(0.35, 0.85, sown_k);
-		float sc_take = scorch_here * mix(weather_scorch_grass, 1.0, sc_sown) * 1.35;
+		float sc_take = sqrt(scorch_here) * mix(weather_scorch_grass, 1.0, sc_sown) * 1.35;
 		float sc_k = smoothstep(sc_edge - weather_scorch_soft, sc_edge + weather_scorch_soft, sc_take)
 			* smoothstep(0.0, 0.12, scorch_here) * (1.0 - smoothstep(0.15, 0.5, canopy_k))
 			* smoothstep(0.6, 0.85, w_normal.y);

@@ -101,9 +101,10 @@ func ground_uniforms() -> Dictionary:
 		"weather_now": _tex["ground_now"], "weather_next": _tex["ground_next"],
 		# raw sRGB, turned linear in the shader (the heat stops' way)
 		"weather_mud_color": look.mud_color, "weather_snow_color": look.snow_color,
-		"weather_wet_color": look.wet_color, "weather_haze_color": look.haze_color}
+		"weather_wet_color": look.wet_color, "weather_haze_color": look.haze_color,
+		"weather_scorch_on": float(_scorched)}
 	if _tex.has("scorch"):
-		out.merge({"weather_scorch": _tex["scorch"], "weather_scorch_on": float(_scorched), "weather_scorch_char": look.scorch_char,
+		out.merge({"weather_scorch": _tex["scorch"], "weather_scorch_char": look.scorch_char,
 			"weather_scorch_ash": look.scorch_ash, "weather_scorch_stubble": look.scorch_stubble})
 	var floats := look.ground_floats()
 	for key: String in floats:
@@ -218,6 +219,8 @@ func _lay_scorch(st: GameState) -> void:
 	if key == _scorch_key:
 		return
 	_scorch_key = key
+	if left.is_empty() and not _scorched:
+		return
 	var by_cell: Dictionary[int, float] = {}
 	for province in left:
 		for cell in st.hazards[ScorchedLand.hazard_of(province)].cells:
