@@ -122,6 +122,8 @@ var __day_ended: DayReply = null
 var __seal: Dictionary[String, int] = {}
 var __sealed := false
 var __sealed_at := 0
+## Whether the next seal reads every record: a reign began, or a fixture ran.
+var __seal_in_full := false
 
 
 func _init(repo: DataRepository) -> void:
@@ -299,12 +301,16 @@ func __letters_before_the_day() -> int:
 
 # --- The write seal -------------------------------------------------------------
 # Catches code outside the kernel writing the state without a command: the state
-# is hashed as a step ends and compared as the next begins.
+# is hashed as a step ends and compared as the next begins. The comparing pass reads every
+# record. The pass that ends a step reads again only the records the step took to write
+# (StateRecord), so a kernel write that called no touch() is also found as the next begins. A
+# fixture and whoever built a reign may have set any field: after them every record is read.
 
 func __seal_state() -> void:
 	__sealed = check_writes and state != null
 	if __sealed:
-		__seal = state.fingerprints()
+		__seal = state.fingerprints(not __seal_in_full)
+		__seal_in_full = false
 		__sealed_at = __steps
 
 ## The fields written since the seal; empty when it holds or none was set.
@@ -326,8 +332,9 @@ func __check_seal() -> void:
 	var changed := __changed_fields()
 	if changed.is_empty():
 		return
-	assert(false, ("kernel state written from outside the kernel between step %d and step %d: "
-		+ "only kernel commands may write it (KERNEL_INTERFACE.md §1); changed: %s") % [__sealed_at, __steps + 1, changed])
+	assert(false, ("kernel state written from outside the kernel between step %d and step %d, "
+		+ "or in step %d to a record without touch() (StateRecord): "
+		+ "only kernel commands may write it (KERNEL_INTERFACE.md §1); changed: %s") % [__sealed_at, __steps + 1, __sealed_at, changed])
 	push_error("kernel state written from outside the kernel after step %d; changed: %s" % [__sealed_at, changed])
 	__seal_state()   # so one outside write is reported once
 
@@ -370,6 +377,7 @@ func __begin_reign(reign: GameState, how: String) -> void:
 	__day_ended = null
 	__last_error_detail = ""
 	__changed = true
+	__seal_in_full = true
 	__event(&"reign_began", how)
 
 ## Writes the campaign to `path`, with the speed the clock resumes at.
@@ -595,6 +603,7 @@ func __hold_day_before_month_end(day_ceiling: int) -> bool:
 ## what `edit` returned.
 func __fixture(edit: Callable = Callable()) -> Variant:
 	__changed = true
+	__seal_in_full = true
 	return edit.call(state) if edit.is_valid() else null
 
 

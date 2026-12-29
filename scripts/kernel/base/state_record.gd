@@ -69,6 +69,10 @@ var extra: Dictionary = {}
 var __shared := false
 ## The `_sometimes` fields saved although they are at rest (a save that has the key, `_hold`).
 var __held: Dictionary[String, bool] = {}
+## The fingerprint at the last full reading (`fingerprint_table`), good while __is_read: until
+## somebody takes the record to write.
+var __read := 0
+var __is_read := false
 ## The class's plan, once asked for: what copies and hashes every record looks it up here.
 var __plan_kept: Plan
 
@@ -136,7 +140,10 @@ func _new_part(field: String) -> StateRecord:
 ## The record to write in place of this one: itself, or a clone when it is shared. Its holder
 ## stores the answer; edit does that for a table, edit_in and edit_at for a list.
 func to_write() -> StateRecord:
-	return clone() if __shared else self
+	if __shared:
+		return clone()
+	__is_read = false
+	return self
 
 
 static func edit(table: Dictionary, key: Variant) -> StateRecord:
@@ -173,6 +180,7 @@ func touch() -> void:
 		report_shared_write("%s: written while another state holds it; take it with StateRecord.edit" \
 			% (get_script() as Script).get_global_name())
 	revision += 1
+	__is_read = false
 
 
 static func report_shared_write(what: String) -> void:
@@ -405,6 +413,30 @@ static func fingerprint_of(value: Variant) -> int:
 		for record: StateRecord in value:
 			out.append(record.fingerprint())
 	return hash(out)
+
+
+## The fingerprint of what a field of the state holds, as `fingerprint_of` gives it, each record's
+## remembered. With `known`, a record that nobody has taken to write since (`to_write`, `touch`)
+## answers with the one remembered; a field set without either does not show then.
+static func fingerprint_table(value: Variant, known := false) -> int:
+	if value is StateRecord:
+		return (value as StateRecord).__fingerprint_kept(known)
+	var out: Array = []
+	if value is Dictionary:
+		for key: Variant in value:
+			out.append(key)
+			out.append((value[key] as StateRecord).__fingerprint_kept(known))
+	elif value is Array:
+		for record: StateRecord in value:
+			out.append(record.__fingerprint_kept(known))
+	return hash(out)
+
+
+func __fingerprint_kept(known: bool) -> int:
+	if not (known and __is_read):
+		__read = fingerprint()
+		__is_read = true
+	return __read
 
 
 ## The records in what a state field holds.

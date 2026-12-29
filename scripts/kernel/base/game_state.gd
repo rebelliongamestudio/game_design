@@ -680,13 +680,15 @@ const OBJECTS: Array[String] = ["rng", "characters", "factions"]
 ## Field name -> a hash of its value, for every saved field (the kernel's write
 ## seal). Read from the live values, with nothing copied. An object hashes by
 ## identity, so the fields that hold objects hash each one's own fingerprint().
-func fingerprints() -> Dictionary[String, int]:
+## With `known`, a record nobody has taken to write since it was last read keeps the hash it had
+## then (StateRecord.fingerprint_table).
+func fingerprints(known := false) -> Dictionary[String, int]:
 	var out: Dictionary[String, int] = {}
 	for p: Dictionary in get_property_list():
 		var name: String = p["name"]
 		if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and not name in UNSAVED:
 			out[name] = 0 if name in OBJECTS \
-				else StateRecord.fingerprint_of(get(name)) if name in RECORDS else hash(get(name))
+				else StateRecord.fingerprint_table(get(name), known) if name in RECORDS else hash(get(name))
 	out["rng"] = rng.fingerprint() if rng != null else 0
 	var parts: Array = []
 	for id: Variant in characters:
