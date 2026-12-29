@@ -8,7 +8,7 @@ const Play := preload("res://tests/invasion_play.gd")
 const NEAR_M := 1500.0
 const REST_FRAMES := 40  ## until every piece, commander and hall of the fresh view has come to rest
 
-var _world := FixtureWorld.save("map3d_still_map")
+var _world := FixtureWorld.empty()
 
 
 func before_each() -> void:

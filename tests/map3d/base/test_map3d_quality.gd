@@ -4,6 +4,7 @@ extends SessionTest
 ## detection, the saved setting.
 
 const RunDir := preload("res://tests/run_dir.gd")
+const FixtureWorld := preload("res://tests/map3d/fixture_world.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 ## In this run's own directory (tests/run_dir.gd), which no other suite deletes.
 var _cfg := RunDir.dir("map3d_quality").path_join("settings.cfg")
@@ -93,17 +94,10 @@ func test_the_menu_cycles_auto_then_each_tier() -> void:
 	assert_eq(Map3DQuality.next_setting("ultra"), "auto")
 
 
-var _q_fixture := RunDir.dir("map3d_quality").path_join("test_map3d_quality_world.tscn")
+var _q_fixture := FixtureWorld.empty()
 
 
 func _q_view() -> Map3DView:
-	var root := Node3D.new()
-	root.set_meta("map3d_world", {"m_per_px": 50.0, "pack_origin": [-64000.0, -23220.0],
-		"pack_px": [2560, 929], "sea_y": 5.0})
-	var packed := PackedScene.new()
-	packed.pack(root)
-	ResourceSaver.save(packed, _q_fixture)
-	root.free()
 	var v := map_view(_q_fixture)
 	# the authored scene fills its parent; pin the size these pixel counts assume
 	v.set_anchors_preset(Control.PRESET_TOP_LEFT)
