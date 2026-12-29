@@ -31,6 +31,20 @@ func test_the_engine_translates_nothing() -> void:
 	assert_eq(offences, [], "only scripts/ui/ turns a message into words")
 
 
+## `ui.*` is a screen's own line (I18N.md §3): the kernel names what it says by its domain.
+func test_the_engine_hands_out_no_key_of_a_screens() -> void:
+	var re := RegEx.create_from_string("[\"']ui\\.")
+	assert_not_null(re.search("Msg.make(\"ui.news.built\")"))
+	var offences: Array = []
+	for f: String in _engine():
+		var n := 0
+		for line: String in SourceCode.of(_engine()[f]).split("\n"):
+			n += 1
+			if re.search(line) != null:
+				offences.append("%s:%d  %s" % [f, n, line.strip_edges()])
+	assert_eq(offences, [], "a message of the kernel's has a key of its domain, not ui.*")
+
+
 ## A sentence in an answer (Answer): set as its `error`, or handed to a static that makes a refusal.
 const ANSWERED := "\\.error\\s*=\\s*\"[^\"]* [^\"]*\"|\\.(refused|refused_for|none|unknown|broken|stopped)\\([^\"]*\"[^\"]* [^\"]*\""
 

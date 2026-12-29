@@ -2128,6 +2128,9 @@ msgstr "烧掉那里的存粮和田地，让敌军找不到吃的。先看清代
 msgid "card.order.whispers"
 msgstr "派出耳目"
 
+msgid "card.order.whispers_hint"
+msgstr "花费 {gold} 金。王室正统性增加 {legitimacy}，密探总管的人会留意有谁在议论你。"
+
 msgid "card.order.work"
 msgstr "经营{focus_upper} — {gold} 金"
 
@@ -26615,9 +26618,6 @@ msgstr "关系"
 msgid "ui.dossier.title"
 msgstr "人物档案 — {name}"
 
-msgid "ui.dossier.whispers"
-msgstr "花费 {gold} 金。王室正统性增加 {legitimacy}，密探总管的人会留意有谁在议论你。"
-
 msgid "ui.fps.cost"
 msgstr "{frame} 毫秒，脚本 {scripts} 毫秒\n绘制 {calls} 次，图元 {thousands} 千"
 
@@ -27253,12 +27253,6 @@ msgstr "在地图上显示"
 
 msgid "ui.news.build_milestone"
 msgstr "{manor}的{building}已完成 {pct}%。"
-
-msgid "ui.news.built"
-msgstr "{manor}的{building}已建成。"
-
-msgid "ui.news.stands_idle"
-msgstr "{manor}的{building}{how}。"
 
 msgid "ui.own_gold.go"
 msgstr "拿出自己的金子"
@@ -30118,6 +30112,12 @@ msgstr "{house}家族收到召集令并作答。"
 
 msgid "news.courier.summons_fuse"
 msgstr "给{house}家族的召集令始终没有送到。"
+
+msgid "news.manor.built"
+msgstr "{manor}的{building}已建成。"
+
+msgid "news.manor.stands_idle"
+msgstr "{manor}的{building}{how}。"
 
 msgid "world.reason.shield_money"
 msgstr "{house}家族为未派出的兵交的代役金"
