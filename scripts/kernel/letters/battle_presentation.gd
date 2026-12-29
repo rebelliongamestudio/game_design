@@ -81,10 +81,10 @@ static func unit_phase(repo: DataRepository, state: GameState, battle: Battle, c
 	if battle.rounds <= 0:
 		return "standoff"
 	var journaled := false
-	for event: Dictionary in battle.book.report_events:
-		if event.get("kind", "") != "round": continue
+	for news in battle.book.report_events:
+		if not news is BattleNews.Round: continue
 		journaled = true
-		if code in event.get("att", []) or code in event.get("def", []): return "fight"
+		if code in news.units_of("att") or code in news.units_of("def"): return "fight"
 	return "standoff" if journaled else "fight"
 
 ## Frozen battle totals and subsequent received transactions have separate histories. A report an

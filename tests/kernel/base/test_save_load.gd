@@ -140,7 +140,7 @@ func test_an_older_save_s_tables_load_as_lists() -> void:
 func test_an_older_save_with_the_king_on_the_road_loads_and_plays_on() -> void:
 	var s := SuiteData.campaign(data, 42)
 	s.battle_reports.append(KingReport.from_dict({"battle_id": 3, "day": 2, "received_day": 2, "title": "Battle of the Ford"}))
-	s.battle_untold["4"] = [{"kind": "round", "battle_id": 4}]
+	s.battle_untold["4"] = BattleNews.Untold.new([BattleNews.Joined.of(4, "a", "att")])
 	var garrison := OrderOutcome.new()
 	garrison.action_code = "ARMY_GARRISON"
 	s.recent_outcomes.append(garrison)

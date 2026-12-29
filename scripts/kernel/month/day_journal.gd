@@ -14,7 +14,7 @@ var start: DayStart = null  ## null in a day an older save began
 var works: Array = []  ## finished: {cell, building}
 var arrivals: Array = []  ## codes, as ArmyMarch.untold_arrivals tells them
 var couriers: Array = []  ## CourierArrivals.ride_day's
-var battles: Array = []  ## each with the `substep_index` it came in
+var battles: Array[BattleNews] = []  ## each with the `substep_index` it came in
 var sieges: Array = []  ## HostSieges.settle_day's
 var raids: Array = []  ## RaidSystem.settle_day's
 var supply: Array = []  ## SupplyLines' of the day
@@ -54,4 +54,4 @@ func read(d: Dictionary) -> void:
 
 
 func has_battle_token(token: String) -> bool:
-	return battles.any(func(event: Dictionary) -> bool: return event.get("token", "") == token)
+	return battles.any(func(news: BattleNews) -> bool: return news.answers(token))

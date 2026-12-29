@@ -735,7 +735,7 @@ func test_siege_begins_with_the_first_deployed_column_and_no_lone_battle() -> vo
 			var rec := SiegeSystem.record_of(s, host)
 			assert_eq(rec.days if rec != null else 0, 0)
 		var fought := BattleDay.settle_day(repo, s)
-		assert_false(fought.any(func(e: Dictionary) -> bool: return String(e["kind"]) == "start"),
+		assert_false(fought.any(func(e: BattleNews) -> bool: return e.kind == BattleNews.START),
 			"day %d: no lone column fights the town" % n)
 		assert_eq(s.battles, [], "day %d: no battle stands" % n)
 	assert_gt(siege_day, 0, "the first column deployed and established the siege")
@@ -806,7 +806,7 @@ func test_a_rethinking_host_halts_but_remains_contactable_until_separated() -> v
 		positions[c] = Vector2i(int(s.foes[c].x_m), int(s.foes[c].y_m))
 		assert_true(Units.can_fight(repo, s, c), "dropping a target grants no contact immunity")
 	var fought := BattleDay.settle_day(repo, s)
-	assert_true(fought.any(func(e: Dictionary) -> bool: return String(e["kind"]) == "start"),
+	assert_true(fought.any(func(e: BattleNews) -> bool: return e.kind == BattleNews.START),
 		"the halted columns remain exposed within physical contact range")
 	for c: String in positions:
 		assert_eq(Vector2i(int(s.foes[c].x_m), int(s.foes[c].y_m)), positions[c],
@@ -833,7 +833,7 @@ func test_reserve_joins_its_main_hosts_siege() -> void:
 	assert_eq(String(s.ai_hosts[reserve].mode), "SIEGE", "the reserve joins the siege")
 	assert_eq(String(s.ai_hosts[reserve].target_id), town)
 	var fought := BattleDay.settle_day(repo, s)
-	assert_false(fought.any(func(e: Dictionary) -> bool: return String(e["kind"]) == "start"),
+	assert_false(fought.any(func(e: BattleNews) -> bool: return e.kind == BattleNews.START),
 		"no assault day: nobody fights")
 	assert_eq(s.battles, [])
 	EnemyAi.think_day(repo, s)

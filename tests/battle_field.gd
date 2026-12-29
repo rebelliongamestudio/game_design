@@ -93,28 +93,29 @@ static func play(repo: DataRepository, scene: Dictionary) -> Dictionary:
 		if day.status != "complete":
 			push_error("battle_field: the day failed: %s" % day.error)
 			break
-		for event: Dictionary in day.journal.battles:
-			__note(out, opened, scene, event, today)
+		for news in day.journal.battles:
+			__note(out, opened, scene, news, today)
 	return out
 
 
-static func __note(out: Dictionary, opened: Dictionary, scene: Dictionary, event: Dictionary, today: int) -> void:
-	match String(event.get("kind", "")):
-		"start":
-			opened[int(event["battle_id"])] = today
+static func __note(out: Dictionary, opened: Dictionary, scene: Dictionary, news: BattleNews, today: int) -> void:
+	match news.kind:
+		BattleNews.START:
+			opened[news.battle_id] = today
 			if out["contact"] < 0:
 				out["contact"] = today
-		"round":
-			out["rounds"] = maxi(int(out["rounds"]), int(event["round"]))
-			for pair: Dictionary in event["pairs"]:
-				if pair["kind"] == "line" and out["joined"] < 0:
+		BattleNews.ROUND:
+			var fought: BattleNews.Round = news
+			out["rounds"] = maxi(int(out["rounds"]), fought.round)
+			for pair in fought.drawn.pairs:
+				if pair.kind == "line" and out["joined"] < 0:
 					out["joined"] = today
-			for code: String in event["results"]:
-				out["ours_lost" if code in scene["ours"] else "theirs_lost"] += int(event["results"][code]["dead"]) \
-					+ int(event["results"][code]["wounded"])
-		"end":
+			for code in fought.results:
+				out["ours_lost" if code in scene["ours"] else "theirs_lost"] += fought.results[code].dead + fought.results[code].wounded
+		BattleNews.END:
+			var over: BattleNews.Over = news
 			out["end"] = today
-			out["longest"] = maxi(int(out["longest"]), today - int(opened[int(event["battle_id"])]))
-			out["why"] = String(event["why"])
-			var held: Array = event.get(String(event["winner"]), [])
+			out["longest"] = maxi(int(out["longest"]), today - int(opened[news.battle_id]))
+			out["why"] = over.why
+			var held := over.units_of(over.winner) if over.winner != "" else ([] as Array[String])
 			out["winner"] = "" if held.is_empty() else ("ours" if held[0] in scene["ours"] else "theirs")

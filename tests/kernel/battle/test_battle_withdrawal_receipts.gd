@@ -46,30 +46,30 @@ func test_partial_withdrawal_without_an_attack_has_one_public_receipt() -> void:
 	assert_eq(f.state.to_dict()["rng"], before["rng"], "no draw without an attack")
 	assert_eq(f.state.regiments[f.unit].supplies, supplies)
 	assert_eq(StateRecord.save_table(f.state.military_cohorts), before["military_cohorts"], "a quiet departure causes no casualties")
-	var events: Array = out.events
+	var events := out.events
 	assert_eq(events.size(), 1, "a real departure cannot disappear on a quiet day")
 	if events.is_empty():
 		return
 	assert_eq(events[0].kind, "withdrawal")
-	assert_eq(events[0].left, [{"code": f.unit, "side": "def", "why": "withdrawn"}])
-	assert_eq(events[0].day, f.state.absolute_day())
+	assert_eq(events[0].leavers().map(func(gone: BattleNews.Leaver) -> Dictionary: return gone.to_dict()), [{"code": f.unit, "side": "def", "why": "withdrawn"}])
+	assert_eq((events[0] as BattleNews.Withdrawal).day, f.state.absolute_day())
 	var resumed := BattleDay.step(f.repo, saved, f.battle.id)
-	assert_eq(resumed.events, events, "saving before separation settlement retains the same receipt")
+	assert_eq(StateRecord.save_list(resumed.events), StateRecord.save_list(events), "saving before separation settlement retains the same receipt")
 	assert_eq(SaveLoad.state_hash(saved), SaveLoad.state_hash(f.state))
-	assert_eq(f.battle.book.report_events, events, "the saved journal carries the receipt")
+	assert_eq(StateRecord.save_list(f.battle.book.report_events), StateRecord.save_list(events), "the saved journal carries the receipt")
 	var letter := MissiveWriter.battle_report(f.repo, f.state, events)
 	assert_eq(letter.facts.size(), 1, "the public letter reports departure, not combat")
 	var twin := Scenario.roundtrip(f.state)
 	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f.state))
-	assert_eq(BattleDay.step(f.repo, twin, f.battle.id).events, [], "JSON retry cannot duplicate it")
-	assert_eq(BattleDay.step(f.repo, f.state, f.battle.id).events, [], "same-day retry is inert")
+	assert_eq(BattleDay.step(f.repo, twin, f.battle.id).events, [] as Array[BattleNews], "JSON retry cannot duplicate it")
+	assert_eq(BattleDay.step(f.repo, f.state, f.battle.id).events, [] as Array[BattleNews], "same-day retry is inert")
 
 
 func test_contact_without_separation_has_no_departure_receipt() -> void:
 	var f := _fixture()
 	var out := BattleDay.step(f.repo, f.state, f.battle.id)
 	assert_true(f.unit in f.battle.def.units, "retreat intent grants no contact immunity")
-	assert_eq(out.events, [])
+	assert_eq(out.events, [] as Array[BattleNews])
 	assert_eq(f.battle.rounds, 0)
 
 
@@ -81,7 +81,7 @@ func test_last_departure_uses_the_existing_end_receipt_only() -> void:
 	assert_eq(f.state.battles.size(), 0)
 	assert_eq(out.events.size(), 1)
 	assert_eq(out.events[0].kind, "end")
-	assert_eq(out.events[0].left, [{"code": f.unit, "side": "def", "why": "withdrawn"}])
+	assert_eq(out.events[0].leavers().map(func(gone: BattleNews.Leaver) -> Dictionary: return gone.to_dict()), [{"code": f.unit, "side": "def", "why": "withdrawn"}])
 
 
 func test_contact_observer_rejects_separation_other_hosts_and_empty_opposition() -> void:
@@ -129,12 +129,12 @@ func test_a_rout_told_by_a_withdrawal_event_pays_spoils_once() -> void:
 	var columns := HostMind.regiments_of(state, host)
 	state.ai_hosts[host].plunder = 600
 	var strategic := float(state.metrics["strategic"])
-	var event := {"kind": "withdrawal", "battle_id": 1, "town": "", "place_x_m": 0, "place_y_m": 0, "left": columns.map(func(c: String) -> Dictionary:
-		return {"code": c, "side": "att", "why": "withdrawn"})}
+	var event := BattleNews.of_row({"kind": "withdrawal", "battle_id": 1, "town": "", "place_x_m": 0, "place_y_m": 0, "left": columns.map(func(c: String) -> Dictionary:
+		return {"code": c, "side": "att", "why": "withdrawn"})})
 	assert_eq(RaidSystem.settle_day(repo, state, [event]).filter(func(e: Dictionary) -> bool: return e.kind == "raid_spoils"), [], "homeward is not beaten")
 	assert_eq(int(state.ai_hosts[host].plunder), 600)
-	for row: Dictionary in event.left:
-		row.why = "rout"
+	for gone in event.leavers():
+		gone.why = "rout"
 	assert_eq(RaidSystem.settle_day(repo, state, [event]).filter(func(e: Dictionary) -> bool: return e.kind == "raid_spoils").size(), 1)
 	assert_eq(float(state.metrics["strategic"]), strategic + 300.0, "600 x 500 / 1000")
 	assert_eq(RaidSystem.settle_day(repo, state, [event]).filter(func(e: Dictionary) -> bool: return e.kind == "raid_spoils"), [], "nothing left to pay")

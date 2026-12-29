@@ -33,10 +33,10 @@ var _map_rect := Rect2()
 ## their messages not yet worded.
 var _asked: DecisionView.Called = null
 var _result: BattleView.Duel = null
-## The envoys' talk whose result is shown, as the kernel replied it; {} for none.
-var _talk: Dictionary = {}
-## The rite whose result is shown, as the kernel replied it; {} for none.
-var __rite: Dictionary = {}
+## The envoys' talk whose result is shown, as the kernel replied it; null for none.
+var _talk: BattleNews.Talk = null
+## The rite whose result is shown, as the kernel replied it; null for none.
+var __rite: BattleNews.Rite = null
 ## Where the lines stand, a message: the battle is gone once the envoys agree.
 var _where: Variant = ""
 var __watching := false  ## the outcome is on the map still: the window is folded to one line
@@ -70,9 +70,9 @@ func reword() -> void:
 		show_parley(_asked)
 	if result != null:
 		show_result(result)
-	elif not talk.is_empty():
+	elif talk != null:
 		show_talk(talk)
-	elif not rite.is_empty():
+	elif rite != null:
 		show_rite(rite)
 
 ## The token of the parley shown last.
@@ -120,8 +120,8 @@ func show_parley(view: DecisionView.Called) -> void:
 	var s := session.kernel.state
 	_asked = view
 	_result = null
-	_talk = {}
-	__rite = {}
+	_talk = null
+	__rite = null
 	_token = view.token
 	_battle_id = view.battle_id
 	_where = view.place
@@ -256,7 +256,7 @@ func __show_men(view: DecisionView.Rite, men: Array) -> void:
 	__open_choice(view.enemy)
 
 ## The rite that was done (`rite` of resolve_battle_decision's reply), with everything it moved.
-func show_rite(rite: Dictionary) -> void:
+func show_rite(rite: BattleNews.Rite) -> void:
 	__fold(false)
 	__rite = rite
 	var view := session.kernel.battles.rite_result(rite)
@@ -284,7 +284,7 @@ func __joined(messages: Array) -> String:
 	return " ".join(__each(messages))
 
 ## How the envoys' talk ended (`talk` of resolve_battle_decision's reply).
-func show_talk(talk: Dictionary) -> void:
+func show_talk(talk: BattleNews.Talk) -> void:
 	__fold(false)
 	_talk = talk
 	var view := session.kernel.battles.talk_result(talk)

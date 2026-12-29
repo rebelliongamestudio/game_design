@@ -31,7 +31,7 @@ func _receive(f: Dictionary, id: String) -> void:
 	assert_eq(BattleTaskSystem.deliver_task(f.repo, f.state, id).status, "received")
 
 func _fight(f: Dictionary) -> Dictionary:
-	var events: Array = []
+	var events: Array[BattleNews] = []
 	return BattleSystem.fight(f.repo, f.state, f.battle, events)
 
 func test_receipt_starts_only_recipient_real_route_and_preserves_packing() -> void:
@@ -107,7 +107,7 @@ func test_unreachable_retreat_stays_exposed_without_cost_and_retries_after_json(
 	f.repo.burgs = towns
 	f.state.day += 1
 	twin.day += 1
-	var events: Array = []
+	var events: Array[BattleNews] = []
 	_fight(f)
 	BattleSystem.fight(f.repo, twin, twin.battles[0], events)
 	assert_true(bool(f.state.regiments[f.unit].tie.battle_retreat))
@@ -145,7 +145,7 @@ func test_failed_round_and_json_retry_preserve_single_withdrawal_cost() -> void:
 	var twin := Drawn.roundtrip(f.state)
 	Drawn.mend(f.state, spoilt)
 	Drawn.mend(twin, spoilt)
-	var events: Array = []
+	var events: Array[BattleNews] = []
 	_fight(f)
 	BattleSystem.fight(f.repo, twin, twin.battles[0], events)
 	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f.state))
@@ -287,7 +287,7 @@ func test_a_fled_unit_enters_no_battle_until_its_day() -> void:
 	assert_eq(BattleBreak.settle(f.repo, state, f.battle), [f.unit] as Array[String])
 	Drawn.stand(state, f.unit, f.at + Vector2i(0, 30000))
 	var left := BattleRetreat.exits(f.repo, state, f.battle)
-	assert_eq(left, [{"code": f.unit, "side": "att", "why": "rout", "broke": true}])
+	assert_eq(StateRecord.save_list(left), [{"code": f.unit, "side": "att", "why": "rout", "broke": true}])
 	var fled: int = state.absolute_day()
 	var until := int(state.regiments[f.unit].tie.let_go_until)
 	assert_eq(until, fled + 2)

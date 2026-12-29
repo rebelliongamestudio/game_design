@@ -101,7 +101,7 @@ func __open_town(s: GameState) -> void:
 
 
 func _of(events: Array, kind: String) -> Array:
-	return events.filter(func(e: Dictionary) -> bool: return String(e.get("kind", "")) == kind)
+	return events.filter(func(e: Variant) -> bool: return e.get("kind") == kind)
 
 
 ## The host_mode events (HostMind.set_mode's) among `events` turning `host` to `mode`.
@@ -253,8 +253,8 @@ func test_assault_cadence() -> void:
 	assert_eq(starts.size(), 1, "the assault is a battle")
 	if starts.is_empty():
 		return
-	assert_eq(String(starts[0]["town"]), town, "fought at the town")
-	assert_true(g in (starts[0]["def"] as Array), "against its garrison")
+	assert_eq(starts[0].field.town, town, "fought at the town")
+	assert_true(g in starts[0].units_of("def"), "against its garrison")
 	HostSieges.settle_day(repo, s, fight)
 	var running := Battle.of(s, g) != null
 	var rec := SiegeSystem.record_of(s, main)   # none once the assault has taken the town
@@ -327,7 +327,7 @@ func test_a_host_without_food_does_not_storm() -> void:
 		Regiment.edit_of(s, code).supplies = 0
 	s.day += 1
 	fight = BattleDay.settle_day(repo, s)
-	assert_eq(_of(fight, "end").map(func(e: Dictionary) -> String: return e["why"]), [BattleSystem.NO_FOOD], "and breaks off")
+	assert_eq(_of(fight, "end").map(func(e: BattleNews.Over) -> String: return e.why), [BattleSystem.NO_FOOD], "and breaks off")
 	assert_eq(_of(HostSieges.settle_day(repo, s, fight), "siege_repulsed"), [], "nobody threw it back")
 	assert_false(SiegeSystem.record_of(s, main).assault, "nor does it go on tomorrow")
 
@@ -345,8 +345,8 @@ func test_a_storm_thrown_back_is_told_once() -> void:
 	assert_eq(_of(r[0], "end").size(), 0, "and goes on")
 	assert_eq(_of(r[1], "siege_repulsed").size(), 0, "so nobody is thrown back yet")
 	assert_true(SiegeSystem.record_of(s, main).assault, "tomorrow it is still fought")
-	var over := {"kind": "end", "town": town, "winner": "def", "att": SiegeGround.stationed(repo, s, Siege.of_town(s, town)),
-		"def": [g], "left": []}
+	var over := BattleNews.of_row({"kind": "end", "town": town, "winner": "def", "att": SiegeGround.stationed(repo, s, Siege.of_town(s, town)),
+		"def": [g], "left": []})
 	BattleRetreat.call_off(s, Battle.of(s, g).id, repo, "def")
 	var ev := HostSieges.settle_day(repo, s, [over])
 	assert_eq(_of(ev, "siege_repulsed").size(), 1, "thrown back")
@@ -361,7 +361,7 @@ func test_a_routed_garrison_loses_the_town() -> void:
 	var g := String(_town_and_garrison(s)[1])
 	_besiege(s, main, [g])
 	var r := _storm(s, main, g)
-	assert_eq(String((_of(r[0], "round")[0] as Dictionary)["tier"]), "defender_routed")
+	assert_eq((_of(r[0], "round")[0] as BattleNews.Round).tier, "defender_routed")
 	assert_eq(_of(r[1], "siege_fallen").size(), 1, "the garrison broken: the town falls that day")
 	assert_eq(String(s.ai_hosts[main].mode), "HOLD")
 
@@ -375,7 +375,7 @@ func test_routed_besiegers_go_home() -> void:
 	var g := String(_town_and_garrison(s)[1])
 	var town := _besiege(s, main, [g])
 	var r := _storm(s, main, g)
-	assert_eq(String((_of(r[0], "round")[0] as Dictionary)["tier"]), "attacker_routed")
+	assert_eq((_of(r[0], "round")[0] as BattleNews.Round).tier, "attacker_routed")
 	EnemyAi.step_day(repo, s)
 	assert_eq(String(s.ai_hosts[main].mode), "RETREAT", "routed: the host turns home")
 	assert_eq(SiegeSystem.record_of(s, main).days, 0)
@@ -572,7 +572,7 @@ func test_garrison_slain_to_the_last_man_loses_the_town() -> void:
 	if fallen.is_empty():
 		return
 	assert_eq(int(fallen[0]["garrison_out"]), 0, "no one marched out")
-	var text := " ".join(MissiveWriter.battle_report(repo, s, SiegeSystem.news(ev)).facts.map(
+	var text := " ".join(MissiveWriter.battle_report(repo, s, [], SiegeSystem.news(ev)).facts.map(
 		func(f: Missive.Fact) -> String: return Words.text(repo, null, f.told())))
 	assert_false(text.contains("marches out"), "no survivor marches out of a garrison slain: " + text)
 	assert_false(text.contains("[missing template"), text)
@@ -713,8 +713,8 @@ func test_capture_mid_assault_ends_the_assault() -> void:
 	for b: Battle in s.battles:
 		assert_ne(b.town, town, "no assault goes on in a fallen town")
 	assert_true(Battle.of(s, g) == null, "the garrison is out of it")
-	assert_true(_of(BattleDay.settle_day(repo, s), "round").filter(func(event: Dictionary) -> bool:
-		return int(event["battle_id"]) == assault_id).is_empty(), "the ended assault never resolves another round")
+	assert_true(_of(BattleDay.settle_day(repo, s), "round").filter(func(event: BattleNews) -> bool:
+		return event.battle_id == assault_id).is_empty(), "the ended assault never resolves another round")
 
 
 ## --- the besieger lifts the siege -----------------------------------------------
@@ -793,7 +793,7 @@ func test_relief_force_joins_battle_and_can_lift_siege() -> void:
 	assert_eq(starts.size(), 1, "the relief meets the besiegers in the field")
 	if starts.is_empty():
 		return
-	assert_eq(String(starts[0]["town"]), "", "a field battle, not the assault")
+	assert_eq(starts[0].field.town, "", "a field battle, not the assault")
 	# Contact need not rout a side on its first roll; observe the actual battle.
 	for _day: int in range(Calendar.DAYS_PER_TICK):
 		if EnemyAi.should_retreat(repo, s, main) != "":
@@ -807,10 +807,8 @@ func test_relief_force_joins_battle_and_can_lift_siege() -> void:
 		WarBeats.settle_day(repo, s, today)
 		ev.append_array(today)
 	assert_eq(_of(ev, "error"), [], "each observed battle day completes")
-	for e: Dictionary in ev:
-		for k: String in ["att", "def"]:
-			assert_false(g in (e.get(k, []) as Array), "the garrison does not sortie")
-		assert_ne(String(e.get("code", "")), g, "nor joins")
+	for e in ev:
+		assert_false(g in e.named(), "the garrison does not sortie, nor joins")
 	var fell_back := false
 	for c: String in HostMind.regiments_of(s, main):
 		fell_back = fell_back or int(s.foes[c].tie.disengaging) == 1
@@ -886,7 +884,7 @@ func test_a_supply_line_into_a_besieged_town_is_cut() -> void:
 
 ## The "start" and "round" events among `events`.
 func _fighting(events: Array) -> Array:
-	return events.filter(func(e: Dictionary) -> bool: return String(e.get("kind", "")) in ["start", "round"])
+	return events.filter(func(e: BattleNews) -> bool: return e.kind in [BattleNews.START, BattleNews.ROUND])
 
 
 ## Homeward intent leaves columns contactable until they physically separate.
@@ -1008,7 +1006,7 @@ func test_a_beaten_holding_host_still_pays_spoils_and_frees_the_town() -> void:
 		if n == 0:
 			assert_eq(_modes(ai, main, "RETREAT").size(), 1, "beaten: home")
 		fight = BattleDay.settle_day(repo, s)
-		endings.append_array(_of(fight, "end").filter(func(event: Dictionary) -> bool: return int(event["battle_id"]) == battle_id))
+		endings.append_array(_of(fight, "end").filter(func(event: BattleNews) -> bool: return event.battle_id == battle_id))
 		liberated.append_array(_of(HostSieges.settle_day(repo, s, fight), "siege_liberated"))
 		spoils.append_array(_of(RaidSystem.settle_day(repo, s, fight), "raid_spoils"))
 		if Battle.by_id(s, battle_id) == null:
@@ -1115,8 +1113,8 @@ func test_siege_news_is_a_battle_letter_in_fixed_words() -> void:
 	var town := _besiege(s, main, [g])
 	var ev := HostSieges.settle_day(repo, s, [])
 	SiegeSystem.record_of(s, main).set_ladders(1)
-	ev.append_array(HostSieges.settle_day(repo, s, [{"kind": "end", "town": town, "winner": "def",
-		"att": SiegeGround.stationed(repo, s, Siege.of_town(s, town)), "def": [g], "left": []}]))
+	ev.append_array(HostSieges.settle_day(repo, s, BattleNews.of_rows([{"kind": "end", "town": town, "winner": "def",
+		"att": SiegeGround.stationed(repo, s, Siege.of_town(s, town)), "def": [g], "left": []}])))
 	for k: String in ["siege_breached", "siege_ladders"]:
 		ev.append({"kind": k, "host": main, "town": town, "day": s.absolute_day()})
 	ev.append_array(HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town)))
@@ -1124,7 +1122,7 @@ func test_siege_news_is_a_battle_letter_in_fixed_words() -> void:
 	assert_eq(_of(news, "siege_day").size(), 0, "a day's wearing down is no news")
 	for k: String in ["siege_begin", "siege_repulsed", "siege_breached", "siege_ladders", "siege_fallen"]:
 		assert_eq(_of(news, k).size(), 1, k + " is")
-	var m := MissiveWriter.battle_report(repo, s, news)
+	var m := MissiveWriter.battle_report(repo, s, [], news)
 	assert_eq(m.kind, "battle")
 	assert_eq(m.column, "credible", "battle news stays credible (2026-10-10)")
 	var text := " ".join(m.facts.map(func(f: Missive.Fact) -> String: return Words.text(repo, null, f.told())))
@@ -1204,8 +1202,8 @@ func _siege_run(engine: TickEngine, s: GameState, days: int) -> Dictionary:
 				out["first_homeward"] = String(event["why"])
 			if event.get("type", "") == "host_mode" and event.get("host", "") == main and event.get("mode", "") in HostMind.HOMEWARD:
 				out["homeward_reasons"].append(String(event["why"]))
-		(out["assault_rounds"] as Array).append_array(engine.day_battles.filter(func(event: Dictionary) -> bool:
-			return event.get("kind", "") == "round" and event.get("town", "") == town))
+		(out["assault_rounds"] as Array).append_array(engine.day_battles.filter(func(event: BattleNews) -> bool:
+			return event.kind == BattleNews.ROUND and event.field.town == town))
 		var own_events: Array = engine.day_siege.filter(func(e: Dictionary) -> bool: return String(e.get("town", "")) == town)
 		(out["events"] as Array).append_array(own_events)
 		for e: Dictionary in own_events:

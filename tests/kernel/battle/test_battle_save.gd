@@ -135,7 +135,7 @@ func test_real_substep_encounter_save_resumes_the_same_round_once() -> void:
 	var resumed := TickEngine.new(repo).resolve_day(back)
 	assert_eq(resumed.status, "complete")
 	var rounds: Array = resumed.journal.battles \
-			.filter(func(e: Dictionary) -> bool: return String(e.get("kind", "")) == "round" and int(e["battle_id"]) == battle_id)
+			.filter(func(e: BattleNews) -> bool: return e.kind == "round" and e.battle_id == battle_id)
 	assert_eq(rounds.size(), 1, "the acknowledged contact substep resolves one battle round")
 	assert_eq(SaveLoad.state_hash(state), SaveLoad.state_hash(back), "save/resume matches uninterrupted continuation")
 

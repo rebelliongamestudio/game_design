@@ -198,10 +198,13 @@ func _offer_battle_event(state: GameState, id: int) -> Progress:
 			battle = Battle.new()
 		var today := DayResolution.edit_of(state)
 		if not today.journal.has_battle_token(event.token):
-			today.journal.battles.append({"kind": "battle_event", "battle_id": id,
-				"token": event.token, "event_id": event.event_id, "receipt": event.receipt.to_dict() if event.receipt != null else {},
-				"unit": event.unit, "att": battle.att.codes(), "def": battle.def.codes(),
-				"town": battle.town, "place_x_m": battle.at().x, "place_y_m": battle.at().y})
+			var decided := BattleNews.Decision.new(BattleNews.DECISION, id, BattleNews.Field.of(battle))
+			decided.token = event.token
+			decided.event_id = event.event_id
+			decided.unit = event.unit
+			if event.receipt != null:
+				decided.receipt = event.receipt.clone() as BattleEvent.Receipt
+			today.journal.battles.append(decided)
 		today.pending_decision = {}
 	return offer
 
@@ -220,11 +223,8 @@ func _offer_parley(state: GameState, id: int) -> Progress:
 		var token := battle.talk.rites.token
 		var today := DayResolution.edit_of(state)
 		if BattleParley.is_news(offer.duel) and not today.journal.has_battle_token(token):
-			var line := offer.duel.to_dict()
-			line.merge({"kind": "duel", "battle_id": id, "token": token, "crown_side": BattleParley.crown_side(state, battle),
-				"att": battle.att.codes(), "def": battle.def.codes(),
-				"town": battle.town, "place_x_m": battle.at().x, "place_y_m": battle.at().y}, true)
-			today.journal.battles.append(line)
+			today.journal.battles.append(BattleNews.Duel.of(battle, token, BattleParley.crown_side(state, battle), offer.duel,
+				BattleNews.Field.of(battle)))
 		today.pending_decision = {}
 	return offer
 
@@ -243,7 +243,7 @@ func __work_day(state: GameState) -> Array:
 func __restore_day(journal: DayJournal) -> void:
 	day_arrivals = journal.arrivals.duplicate(true)
 	day_couriers = journal.couriers.duplicate(true)
-	day_battles = journal.battles.duplicate(true)
+	day_battles = BattleNews.copy_of(journal.battles)
 	day_siege = journal.sieges.duplicate(true)
 	day_raid = journal.raids.duplicate(true)
 	day_supply = journal.supply.duplicate(true)
@@ -367,8 +367,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 				MissiveLog.add(data, state, host_news)
 			CapitalLetters.route(data, state, day_siege)
 			var sieges := SiegeSystem.news(day_siege).filter(func(e: Dictionary) -> bool: return not CapitalLetters.tells(data, e))
-			var fights: Array = day_battles + sieges + RaidSystem.news(day_raid)
-			BattleLetters.route(data, state, fights)
+			BattleLetters.route(data, state, day_battles + SiegeSystem.battles_called_off(day_siege), sieges + RaidSystem.news(day_raid))
 			SiegeLetters.route(data, state, day_siege)
 			TownLetters.route(data, state, day_siege)
 			ArmyLetters.file(data, state, day_supply + day_conduct)
@@ -488,10 +487,10 @@ func __open_substep(state: GameState) -> void:
 		today.march_entries.erase(code)
 	__keep_battle_events(today, contacts)
 	today.substep_battle_ids = []
-	for event: Dictionary in contacts:
-		if String(event.get("kind", "")) != "start":
+	for event in contacts:
+		if event.kind != BattleNews.START:
 			continue
-		var begun := Battle.by_id(state, int(event["battle_id"]))
+		var begun := Battle.by_id(state, event.battle_id)
 		if BattleStruggle.stops_the_clock(data, state, begun, SiegeStorm.crown_odds(data, state, begun)):
 			today.substep_battle_ids.append(begun.id)
 		else:
@@ -529,10 +528,10 @@ func __keep_host_events(state: GameState) -> void:
 	DayResolution.edit_of(state).journal.host_events = day_ai.duplicate(true)
 
 
-func __keep_battle_events(today: DayResolution, battle_events: Array) -> void:
-	for event: Dictionary in battle_events:
-		var recorded := event.duplicate(true)
-		recorded["substep_index"] = today.substep_index
+func __keep_battle_events(today: DayResolution, battle_events: Array[BattleNews]) -> void:
+	for event in battle_events:
+		var recorded := event.clone() as BattleNews
+		recorded.substep_index = today.substep_index
 		today.journal.battles.append(recorded)
 
 
@@ -550,14 +549,14 @@ func _resolve_legacy_day(state: GameState) -> Day:
 		today.phase = "encounters"
 	if state.day_resolution.phase == "encounters":
 		var today := DayResolution.edit_of(state)
-		for event: Dictionary in today.journal.battles:
-			if event["kind"] != "start":
+		for event in today.journal.battles:
+			if event.kind != BattleNews.START:
 				continue
-			var token := "%d:encounter:%d" % [today.day, int(event["battle_id"])]
+			var token := "%d:encounter:%d" % [today.day, event.battle_id]
 			if token in today.consumed_tokens:
 				continue
 			today.pending_decision = {"token": token, "kind": "encounter",
-				"battle_id": int(event["battle_id"]), "choices": ["continue"], "selected": ""}
+				"battle_id": event.battle_id, "choices": ["continue"], "selected": ""}
 			return Day.blocked(today)
 		today.pending_decision = {}
 		today.phase = "battles"
@@ -661,8 +660,8 @@ func _after_battles(state: GameState) -> void:
 	# events) join the day's record of the hosts; their news is the battle letter's
 	day_ai.append_array(day_siege.filter(func(e: Dictionary) -> bool: return e.has("type")))
 	day_ai.append_array(day_raid.filter(func(e: Dictionary) -> bool: return e.has("type")))
-	var fights: Array = day_battles + SiegeSystem.news(day_siege) + RaidSystem.news(day_raid)
-	BattleLetters.route(data, state, fights)
+	BattleLetters.route(data, state, day_battles + SiegeSystem.battles_called_off(day_siege),
+		SiegeSystem.news(day_siege) + RaidSystem.news(day_raid))
 	SiegeLetters.route(data, state, day_siege)
 	TownLetters.route(data, state, day_siege)
 	# The crown's sight, once a day
@@ -732,7 +731,7 @@ var day_conduct: Array = []
 
 ## The battles' events of the last day (BattleDay.settle_day), for the
 ## battle report.
-var day_battles: Array = []
+var day_battles: Array[BattleNews] = []
 
 ## The sieges' events of the last day (HostSieges.settle_day), the quiet
 ## siege_day included; the battle letter carries SiegeSystem.news of them.

@@ -355,7 +355,7 @@ func test_the_letter_knows_a_militia_that_has_stood_down() -> void:
 		assert_eq(TownMilitia.stand_down(repo, s).size(), 1)
 		assert_false(s.foes.has(code) or s.army_roster.has(code), "gone before the letter")
 		var by_key := {}
-		for fact in MissiveWriter.battle_report(repo, s, events).facts:
+		for fact in MissiveWriter.battle_report(repo, s, BattleNews.of_rows(events)).facts:
 			by_key[fact.key] = fact.told()
 		var told: Dictionary = by_key["round@999.1"]["params"]
 		assert_eq(int(told["own_dead"]), 3, "its dead are not ours")
@@ -377,14 +377,14 @@ func test_the_letter_of_a_declined_contact_knows_the_militia() -> void:
 	var s: GameState = f.s
 	var code: String = f.code
 	var name := s.army_roster[code].label
-	var events: Array = []
+	var events: Array[BattleNews] = []
 	var closed := PackedByteArray()
 	closed.resize(500 * 500)
 	closed.fill(MarchPath.WATER)
 	MarchPath.use(repo, MarchPath.build(repo, 500, 500, 10000, closed))   # no ground to draw up on
 	assert_false(BattleContacts.start_battle(repo, s, f.unit, code, "", events))
 	repo.derived_cache.drop(&"march_path")
-	assert_eq(String(events[0]["kind"]), "declined")
+	assert_eq(events[0].kind, BattleNews.DECLINED)
 	s.sieges.erase(f.id)
 	TownMilitia.stand_down(repo, s)
 	assert_false(s.army_roster.has(code), "gone before the letter")
@@ -428,7 +428,7 @@ func _crown_town_with_prisoners() -> Dictionary:
 
 ## The lines a day of the sieges tells the king, as their message keys, and the words of them all.
 func _told(s: GameState, events: Array) -> Dictionary:
-	var facts: Array = MissiveWriter.battle_report(repo, s, SiegeSystem.news(events)).facts
+	var facts: Array = MissiveWriter.battle_report(repo, s, [], SiegeSystem.news(events)).facts
 	return {"keys": facts.map(func(fact: Missive.Fact) -> String: return Msg.key_of(fact.told()).trim_prefix("letter.battle.")),
 		"text": "\n".join(facts.map(func(fact: Missive.Fact) -> String: return Words.text(repo, s, fact.told())))}
 
@@ -499,7 +499,7 @@ func test_prisoners_of_a_militia_pass_to_the_regiment_at_the_town() -> void:
 		s.battle_reports = [sent]
 		assert_eq(BattlePresentation.prisoner_view(repo, s, crown).current_count, 40)
 		s.sieges.clear()
-		var letter := MissiveWriter.battle_report(repo, s, SiegeSystem.news(TownMilitia.stand_down(repo, s)))
+		var letter := MissiveWriter.battle_report(repo, s, [], SiegeSystem.news(TownMilitia.stand_down(repo, s)))
 		assert_false(s.regiments.has(code), "the militia is gone")
 		var told := Words.text(repo, s, letter.facts[0].told())
 		assert_string_contains(told, "40", "the crown is told of its prisoners")

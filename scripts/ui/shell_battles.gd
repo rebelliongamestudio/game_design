@@ -298,7 +298,7 @@ func __on_parley_selected(token: String, choice: String) -> void:
 	if not result.is_ok():
 		return
 	var parley_reply := result as BattleParley.Reply
-	if parley_reply != null and not parley_reply.talk.is_empty():
+	if parley_reply != null and parley_reply.talk != null:
 		if choice == BattleEnvoys.REFUSE:   # nothing was asked, so there is nothing to read
 			__on_parley_read()
 			return
@@ -309,7 +309,7 @@ func __on_parley_selected(token: String, choice: String) -> void:
 	if parley_reply != null and choice == BattleKingsRite.PASS and parley_reply.duel == null:
 		__on_parley_read()   # the king did nothing: there is nothing to read
 		return
-	if parley_reply != null and not parley_reply.rite.is_empty():
+	if parley_reply != null and parley_reply.rite != null:
 		__watch(parley.show_rite.bind(parley_reply.rite))
 		return
 	var field := __battle_view().field_of(battle_id)

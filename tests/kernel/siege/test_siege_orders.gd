@@ -77,7 +77,7 @@ func test_the_kings_storm_is_fought_and_takes_the_town() -> void:
 	siege.day()
 	assert_true(siege.state.battles.is_empty(), "it goes in on the morrow")
 	siege.day()
-	var fought := siege.engine.day_battles.filter(func(e: Dictionary) -> bool: return e["kind"] == "start" and e["town"] == town)
+	var fought := siege.engine.day_battles.filter(func(e: BattleNews) -> bool: return e.kind == BattleNews.START and e.field.town == town)
 	assert_eq(fought.size(), 1, "one battle at the town")
 	for _i: int in 6:
 		if siege.state.occupations.has(town):
@@ -279,8 +279,8 @@ func test_a_storm_under_way_is_broken_off_when_nobody_in_it_has_food() -> void:
 	_feed(0)
 	siege.day()
 	assert_true(siege.state.battles.is_empty(), "nobody stands at the wall for days")
-	var ends := siege.engine.day_battles.filter(func(e: Dictionary) -> bool: return e["kind"] == "end")
-	assert_eq(ends.map(func(e: Dictionary) -> Array: return [e["why"], e["winner"]]), [[BattleSystem.NO_FOOD, ""]])
+	var ends := siege.engine.day_battles.filter(func(e: BattleNews) -> bool: return e.kind == BattleNews.END)
+	assert_eq(ends.map(func(e: BattleNews.Over) -> Array: return [e.why, e.winner]), [[BattleSystem.NO_FOOD, ""]])
 	assert_eq(_told_off().map(func(e: Dictionary) -> bool: return e["fought"]), [true])
 	assert_not_null(siege.record(), "the siege goes on")
 	assert_eq([siege.record().assault_due, siege.record().assault], [false, false])

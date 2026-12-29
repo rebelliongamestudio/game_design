@@ -73,8 +73,7 @@ func test_an_unattended_run_answers_as_the_commander_and_the_day_tells_it() -> v
 		assert_eq(out.status, "complete", "day %d" % s.absolute_day())
 		if out.status != "complete":
 			return
-		told.append_array(out.journal.battles.filter(func(e: Dictionary) -> bool:
-			return String(e.get("kind", "")) == "duel"))
+		told.append_array(out.journal.battles.filter(func(e: BattleNews) -> bool: return e.kind == "duel"))
 	var battle: Battle = s.battles[0] if not s.battles.is_empty() else {}
 	assert_not_null(battle.talk.rites, "the commander answered the parley")
 	if battle.talk.rites == null:
@@ -83,9 +82,9 @@ func test_an_unattended_run_answers_as_the_commander_and_the_day_tells_it() -> v
 	var news := BattleParley.is_news(duel)
 	assert_eq(told.size(), 1 if news else 0, "the day's battles tell a challenge once")
 	if news and told.size() == 1:
-		assert_eq(String(told[0]["token"]), battle.talk.rites.token)
-		assert_eq(String(told[0]["winner"]), String(duel["winner"]))
-		assert_eq(String(told[0].get("crown_side", "")), BattleParley.crown_side(s, battle), "the report's line knows the crown's side")
+		assert_eq(told[0].token, battle.talk.rites.token)
+		assert_eq(told[0].ride.winner, duel.winner)
+		assert_eq(told[0].crown_side, BattleParley.crown_side(s, battle), "the report's line knows the crown's side")
 
 
 func test_answer_after_a_load_matches_answer_before() -> void:
@@ -135,8 +134,7 @@ func test_merged_battle_keeps_its_duel_and_offers_no_second() -> void:
 	BattleMerge.fold_battles(repo, s, survivor, gone)
 	assert_eq(s.battles.size(), 1)
 	assert_eq(Rows.of(survivor.talk.rites), Rows.of(rites), "the merged battle keeps the duel")
-	var lines: Array = (survivor.book.report_events as Array).filter(func(e: Dictionary) -> bool:
-		return String(e.get("kind", "")) == "duel")
+	var lines: Array = (survivor.book.report_events as Array).filter(func(e: BattleNews) -> bool: return e.kind == "duel")
 	assert_eq(lines.size(), 1 if BattleParley.is_news(rites.duel) else 0,
 		"the report keeps the duel's line")
 	var formed_all := {}
