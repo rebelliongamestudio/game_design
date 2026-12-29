@@ -78,17 +78,17 @@ func __pending_line(c: Courier) -> PendingLine:
 	var march := c.march_order() as CourierOrder.March
 	if march == null:
 		return null
-	var reg := Units.row(ctx.repo, c.target, src.game.state())
+	var reg := src.game.units.row(c.target)
 	if reg == null:
 		return null
-	var from: Variant = _screen_of(Units.position_of(ctx.repo, src.game.state(), reg))
+	var from: Variant = _screen_of(src.game.units.position_of(reg.regiment_code))
 	var to: Variant = _screen_of_m(march.dest())
 	if from == null or to == null:
 		return null
 	# through its waypoints and round any scarp, along the road it will walk
 	var out := PendingLine.new()
 	out.to = to
-	for p: Vector2 in ArmyRoute.curve_px(ctx.repo, Units.position_of(ctx.repo, src.game.state(), reg),
+	for p: Vector2 in ArmyRoute.curve_px(ctx.repo, src.game.units.position_of(reg.regiment_code),
 			march.waypoints_px(ctx.repo), march.dest_px(ctx.repo)):
 		var at: Variant = _screen_of(p)
 		if at != null:

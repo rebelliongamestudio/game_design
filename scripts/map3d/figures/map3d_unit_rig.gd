@@ -141,11 +141,11 @@ static func seat(repo: DataRepository, height_at: Callable, piece: Map3DPiece, x
 ## The way a piece faces: a front it holds wins; else the way it last
 ## advanced (`advanced`, Map3DTrack.heading); a piece never moved, its order's
 ## way (else at rest).
-static func heading_for(repo: DataRepository, state: GameState, code: String, advanced: Vector2) -> Vector2:
-	var heading := ArmyRoute.facing_of(state, code)
+static func heading_for(units: UnitAnswers, code: String, advanced: Vector2) -> Vector2:
+	var heading := units.facing_of(code)
 	if heading == Vector2.ZERO:
 		heading = advanced
-	return heading if heading != Vector2.ZERO else ArmyRoute.heading_of(repo, state, code)
+	return heading if heading != Vector2.ZERO else units.heading_of(code)
 
 
 ## The pace of the MARCH clip, timed from the day's PLAN (Map3DDayMarch.speed): the true rate at any

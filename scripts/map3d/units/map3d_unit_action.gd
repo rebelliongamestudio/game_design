@@ -41,7 +41,7 @@ static func play_row(repo: DataRepository, code: String, piece: Map3DPiece, acti
 ## or any other shooter the kernel has firing.
 func sync(ctx: Map3DContext, game: Map3DGameView, code: String, piece: Map3DPiece, walking: bool, battle_action: String) -> void:
 	var st := game.state()
-	var order := ArmyRoute.order_of(ctx.repo, st, code) if st != null else ArmySystem.ORDER_STANDBY
+	var order := game.units.order_of(code)
 	var stance := BattleSystem.stance_of(st, code) if st != null else ""
 	if piece.in_battle():
 		battle_action = "ATTACK" if __fires(ctx, game, code) else "GARRISON"

@@ -150,16 +150,14 @@ func toggle_war_room() -> void:
 
 ## Where the chosen `codes` stand and where each is bound for, pack px: the room opens on both.
 func __places_of(codes: Array) -> Array[Vector2]:
-	var data := host.session.kernel.data
-	var state := host.session.kernel.state
+	var units := host.session.kernel.units
 	var out: Array[Vector2] = []
 	for code: String in codes:
-		var entry := Units.record(state, code)
-		if entry == null:
+		if units.row(code) == null:
 			continue
-		out.append(MapCoords.metres_to_pack(data, entry.at()))
-		if entry.order == ArmySystem.ORDER_MARCH:
-			out.append(MapCoords.metres_to_pack(data, Vector2i(entry.dest_x_m, entry.dest_y_m)))
+		out.append(units.position_of(code))
+		if units.order_of(code) == ArmySystem.ORDER_MARCH:
+			out.append(units.destination_of(code))
 	return out
 
 
@@ -390,7 +388,7 @@ func __show_card() -> bool:
 		MapTarget.Kind.MANOR, MapTarget.Kind.PROVINCE, MapTarget.Kind.BURG:
 			view.object_selected.emit(__card_of)
 		MapTarget.Kind.REGIMENT:  # a receipt: its regiment's card
-			if Units.row(host.session.kernel.data, __card_of.code, host.session.kernel.state) != null:
+			if host.session.kernel.units.row(__card_of.code) != null:
 				view.object_selected.emit(__card_of)
 	return true
 

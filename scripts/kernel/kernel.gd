@@ -29,6 +29,8 @@ var data: DataRepository
 var state: GameState
 ## The day and month machinery of the running campaign; null with no state.
 var engine: TickEngine
+## What the views ask about the units.
+var units: UnitAnswers
 ## The month's report, from the last month that closed.
 var current_report: TickReport
 ## Makes a new campaign from (data, seed): CampaignFactory.new_campaign unless
@@ -83,6 +85,7 @@ var __sealed_at := 0
 
 func _init(repo: DataRepository) -> void:
 	data = repo
+	units = UnitAnswers.new(data, __state_now, __revision_now)
 	__commands = {
 		&"start_campaign": __start_campaign, &"load_campaign": __load_campaign,
 		&"save_campaign": __save_campaign, &"restart": __restart,
@@ -110,6 +113,13 @@ func _init(repo: DataRepository) -> void:
 		&"review_drafts": __review_drafts, &"event_costs": __event_costs,
 		&"order_cost": __order_cost,
 	}
+
+
+# --- The answers ---------------------------------------------------------------
+
+## What the objects that answer for a subject read; methods, since a lambda would keep the kernel alive.
+func __state_now() -> GameState: return state
+func __revision_now() -> int: return __revision
 
 
 # --- The queues ---------------------------------------------------------------

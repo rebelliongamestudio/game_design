@@ -188,7 +188,7 @@ func show_manor(cell: int, building := "") -> void:
 ## orders open beside it, as a right click on it opens it.
 func show_regiment(code: String) -> void:
 	var state := session.kernel.state
-	_map3d.look_at_pack(Units.position_of(session.kernel.data, state, Units.row(session.kernel.data, code, state)))
+	_map3d.look_at_pack(session.kernel.units.position_of(code))
 	_detail.show_target(MapTarget.regiment(code))
 	_map3d.select_object(MapTarget.regiment(code))
 	%ArmyOrders.open_for(code, _map3d.size / 2.0)   # the map has just been brought to it: it stands in the middle

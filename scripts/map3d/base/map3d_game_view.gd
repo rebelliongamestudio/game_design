@@ -7,6 +7,8 @@ extends RefCounted
 ## a part that reads it gets this at bind, nothing else of the map's.
 
 var repo: DataRepository
+## The kernel's answers about the units, of the state fed here.
+var units: UnitAnswers
 ## DEV MODE (the pause menu's switch): every realm's
 ## regiments on the map, not only the player's.
 var dev := false
@@ -35,6 +37,7 @@ var _per_revision: Dictionary = {}
 
 func _init(p_repo: DataRepository) -> void:
 	repo = p_repo
+	units = UnitAnswers.new(repo, state, revision)
 
 
 ## The kernel's revision, -1 when none is fed.
@@ -72,7 +75,7 @@ func per_revision(name: StringName, make: Callable) -> Variant:
 ## The units the map draws, a foe under the fog, the ghosts: Map3DSight.
 func regiments() -> Array[Unit]:
 	return per_revision(&"regiments_dev" if dev else &"regiments", func() -> Array[Unit]: return sight.regiments(repo, state(), dev))
-func fogged(code: String) -> bool: return not dev and Units.is_foe(state(), code)
+func fogged(code: String) -> bool: return not dev and units.is_foe(code)
 func ghosts() -> Array: return [] if dev else Sight.ghosts(repo, state())
 ## The couriers on the road, as they stood at the kernel's last revision.
 func couriers() -> Array[Courier]:

@@ -96,7 +96,7 @@ func bars() -> Array[Bar]:
 		bar.full_px = width
 		bar.men = minf(reading.men / full, 1.0)
 		bar.brought = minf(reading.brought / full, 1.0)
-		bar.hue = MapPalette.color_of(ctx.repo, Units.realm_of(ctx.repo, code, src.game.state()))
+		bar.hue = MapPalette.color_of(ctx.repo, src.game.units.realm_of(code))
 		bar.steps = int(ctx.repo.bal("battle_foe_strength_steps")) if reading.estimate else 0
 		bar.shaken = reading.shaken
 		out.append(bar)

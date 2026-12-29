@@ -355,7 +355,7 @@ func _fill_margin() -> void:
 		var b := Button.new()
 		b.flat = true
 		b.focus_mode = Control.FOCUS_NONE
-		var reg := Units.row(session.kernel.data, String(p["code"]), session.kernel.state)
+		var reg := session.kernel.units.row(String(p["code"]))
 		b.text = "%s → %s" % [reg.label, series[to]["id"]]
 		# a slip of tight rows in the slip's ink (the WarMarginRow kind)
 		b.theme_type_variation = &"WarMarginRow"

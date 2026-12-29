@@ -121,7 +121,7 @@ static func to_piece(p_ctx: Map3DContext, game: Map3DGameView, code: String, roa
 	if not shown.has(code) or road.is_empty():
 		return road
 	var piece: Vector2 = shown[code]
-	if piece.distance_to(road[road.size() - 1]) > Map3DUnits.snap_m(p_ctx.repo, game.state(), code, p_ctx.meta):
+	if piece.distance_to(road[road.size() - 1]) > Map3DUnits.snap_m(p_ctx.repo, game.units, code, p_ctx.meta):
 		return road
 	return Map3DSupplyRoad.follow(road, piece)
 
@@ -146,7 +146,7 @@ func _piece(code: String, shown: Dictionary) -> Variant:
 	if not shown.has(code) or road.size() < 2:
 		return null
 	var at: Vector2 = shown[code]
-	if at.distance_to(road[road.size() - 1]) <= Map3DUnits.snap_m(ctx.repo, game.state(), code, ctx.meta):
+	if at.distance_to(road[road.size() - 1]) <= Map3DUnits.snap_m(ctx.repo, game.units, code, ctx.meta):
 		return at
 	return null
 

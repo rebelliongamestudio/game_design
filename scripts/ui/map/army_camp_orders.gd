@@ -9,8 +9,8 @@ static func rows(session: Session, codes: Array) -> Array:
 	var data := session.kernel.data
 	var state := session.kernel.state
 	var afield := codes.filter(func(code: String) -> bool:
-		return state.regiments.has(code) and not Units.is_naval(data, code, state) \
-			and Battle.of(state, code) == null and not CampSystem.is_quartered(data, state, code))
+		return state.regiments.has(code) and not session.kernel.units.is_naval(code) \
+			and Battle.of(state, code) == null and not session.kernel.units.is_quartered(code))
 	var encamped := afield.filter(func(code: String) -> bool:
 		return CampSystem.is_building(state.regiments[code]) or CampSystem.lives_in(state.regiments[code]))
 	var out: Array = []

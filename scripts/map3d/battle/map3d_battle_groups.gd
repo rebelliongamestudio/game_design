@@ -43,7 +43,7 @@ static func sample(ctx: Map3DContext, game: Map3DGameView, code: String) -> Samp
 		var axis := BattleDeployment.axis_of(battle)
 		out.lay_deg = MapCoords.facing_deg(-axis if code in battle.att.units else axis)
 	out.tactic = tactic_of(game, battle, code)
-	out.groups = _block(ctx.repo, state, battle, code, out.tactic)
+	out.groups = _block(game, battle, code, out.tactic)
 	out.closed = battle.ground.joined_day >= 0 or not BattleDeployment.standoff_on(ctx.repo, battle)
 	return out
 
@@ -73,10 +73,11 @@ static func fights(ctx: Map3DContext, game: Map3DGameView, battle: Battle) -> Ar
 ## The figures of `code`: as many as its men call for (Map3DBlock.figures), who are shared out among
 ## them; the block thins from the back as they are lost. The men are those the crown knows of
 ## (KnownStrength), so the block tells no more than the unit's bar.
-static func _block(repo: DataRepository, state: GameState, battle: Battle, code: String, tactic: String) -> Array[Map3DPiece.Group]:
-	var men := KnownStrength.of(repo, state, battle, code).men
+static func _block(game: Map3DGameView, battle: Battle, code: String, tactic: String) -> Array[Map3DPiece.Group]:
+	var repo := game.repo
+	var men := KnownStrength.of(repo, game.state(), battle, code).men
 	var figures := Map3DBlock.figures(repo, men)
-	var at := Units.at_m(repo, state, code)
+	var at := game.units.at_m(code)
 	var groups: Array[Map3DPiece.Group] = []
 	for slot in figures:
 		@warning_ignore("integer_division")

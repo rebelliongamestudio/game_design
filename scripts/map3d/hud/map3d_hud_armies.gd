@@ -141,7 +141,7 @@ func __standing(observations: Dictionary) -> Array[Map3DSymbolPoint]:
 		var realm := reg.kingdom_code
 		if not hues.has(realm): hues[realm] = symbols.hue_of(ctx.repo, realm)
 		var point := symbols.point_of(ctx.repo, reg, Vector2.ZERO, hues[realm])
-		point.world = ctx.ground_of_pack(Units.position_of(ctx.repo, src.game.state(), reg))
+		point.world = ctx.ground_of_pack(src.game.units.position_of(reg.regiment_code))
 		out.append(point)
 	for ghost: Dictionary in observations["ghosts"]:
 		var point := symbols.ghost_of(Sighting.GHOST_CODE + String(ghost["key"]), Vector2.ZERO)
@@ -209,7 +209,7 @@ func _cut() -> Array:
 	for r: Unit in src.game.regiments():
 		if src.units.has_piece(r.regiment_code):
 			continue  # the piece is the unit: nothing over it
-		var ground := ctx.pack_ground(Units.position_of(repo, src.game.state(), r))
+		var ground := ctx.pack_ground(src.game.units.position_of(r.regiment_code))
 		if camera.is_position_behind(ground):
 			continue
 		var sp := camera.unproject_position(ground) / s
@@ -341,24 +341,24 @@ func _draw_routes(regiments: Array[Unit]) -> void:
 	var kept: Dictionary = {}
 	for r: Unit in regiments:
 		var code := r.regiment_code
-		if src.game.fogged(code) or ArmyRoute.order_of(repo, st, code) != ArmySystem.ORDER_MARCH:
+		if src.game.fogged(code) or src.game.units.order_of(code) != ArmySystem.ORDER_MARCH:
 			continue  # an enemy's road ahead is not the crown's to see
 		if not origins_ready:
 			shown = src.units.drawn_positions()
 			origins_ready = true
 		# along its route still ahead, the curve it walks
-		var route := ArmyRoute.route_px(repo, st, code)
+		var route := src.game.units.road_of(code)
 		if route.is_empty():
 			continue
 		kept[code] = _road_on_screen(code, route)
-		var pts := draped(shown.get(code, ctx.to_world(Units.position_of(repo, st, r))), ctx.to_world(route[0]))
+		var pts := draped(shown.get(code, ctx.to_world(src.game.units.position_of(r.regiment_code))), ctx.to_world(route[0]))
 		var rest: PackedVector2Array = kept[code][1]
 		pts.append_array(rest if pts.is_empty() else rest.slice(1))
 		if pts.size() < 2:
 			continue
 		var ink := MapPalette.color_of(repo, r.kingdom_code)
 		MapRuler.dashed_path(self, pts, ink, w, w * 4.0, Rect2(Vector2.ZERO, cam.view_size))
-		var to: Variant = _screen_of(ArmyRoute.destination_of(repo, st, code))
+		var to: Variant = _screen_of(src.game.units.destination_of(code))
 		if to != null:
 			draw_arc((to as Vector2) / s, w * 4.0, 0.0, TAU, 24, ink, w, true)
 	_roads = kept
@@ -387,9 +387,9 @@ func route_ends() -> Array:
 	var s := cam.viewport_px_scale()
 	for r: Unit in src.game.regiments():
 		var code := r.regiment_code
-		if src.game.fogged(code) or ArmyRoute.order_of(ctx.repo, st, code) != ArmySystem.ORDER_MARCH:
+		if src.game.fogged(code) or src.game.units.order_of(code) != ArmySystem.ORDER_MARCH:
 			continue
-		var to: Variant = _screen_of(ArmyRoute.destination_of(ctx.repo, st, code))
+		var to: Variant = _screen_of(src.game.units.destination_of(code))
 		if to != null:
 			var end := ArmyMark.new()
 			end.code = code

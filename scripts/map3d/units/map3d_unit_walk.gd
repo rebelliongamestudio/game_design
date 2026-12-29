@@ -79,8 +79,8 @@ func forget(code: String) -> void:
 
 
 ## Where the KERNEL has a regiment today, world XZ.
-static func target_xz(ctx: Map3DContext, game: Map3DGameView, reg: Unit) -> Vector2:
-	return ctx.to_world(Units.position_of(ctx.repo, game.state(), reg))
+static func target_xz(ctx: Map3DContext, game: Map3DGameView, code: String) -> Vector2:
+	return ctx.to_world(game.units.position_of(code))
 
 
 ## Asks for the open ground units stand on (Map3DUnitStands); once it is there the pieces that march
@@ -121,7 +121,7 @@ func rehome(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, code: 
 
 ## Draw `code`'s new piece where it stands: its place, or, marching nowhere, its stand by it.
 func settle(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, code: String, piece: Map3DPiece) -> void:
-	put(code, target_xz(ctx, game, Units.row(ctx.repo, code, game.state())))
+	put(code, target_xz(ctx, game, code))
 	if not piece.in_battle():
 		var day := day_of(ctx, cam, game, code, piece)
 		if day.stands:
@@ -145,11 +145,11 @@ func day_of(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, code: 
 	# the record and its change key: an edit in place moves one, a clone replaces the other
 	var key := [held, held.revision if held != null else 0, st.absolute_day(), st.next_courier_id, st.couriers.size()] if st != null else []
 	if not _days.has(code) or _days[code].key != key:
-		var here := target_xz(ctx, game, Units.row(ctx.repo, code, game.state()))
+		var here := target_xz(ctx, game, code)
 		var marches := held != null and held.order == ArmySystem.ORDER_MARCH
 		var ground: MarchGround = game.per_revision(&"march_ground", func() -> MarchGround:
 			return MarchGround.of(ctx.repo, st)) if marches else null  # only a march reads it
-		var day := Map3DDayMarch.of(ctx.repo, st, code, ctx.meta, here, _shown_xz.get(code, here),
+		var day := Map3DDayMarch.of(ctx.repo, game.units, code, ctx.meta, here, _shown_xz.get(code, here),
 			game.march_share(), ground)
 		day.key = key
 		day.day = st.absolute_day() if st != null else 0
@@ -200,7 +200,7 @@ func turn_piece(ctx: Map3DContext, game: Map3DGameView, code: String, piece: Map
 	var repo := ctx.repo
 	var node := piece.build.node
 	var walks := walking(ctx, game, code)
-	var facing := ArmyRoute.facing_of(game.state(), code)
+	var facing := game.units.facing_of(code)
 	if facing != Vector2.ZERO:
 		_want_yaw[code] = Map3DUnits.facing_yaw(facing, piece.build.stand_deg)
 	if node.visible and (float(_yaw.get(code, 0.0)) != float(_want_yaw.get(code, 0.0)) or Map3DUnitTurn.turning(piece)):
@@ -238,11 +238,11 @@ func _stand(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, code: 
 		return piece.seat.home
 	var rider := Map3DCommanderRider.of_piece(piece)
 	var k := scale_of(ctx, cam, piece)
-	var held := ArmyRoute.facing_of(game.state(), code)
+	var held := game.units.facing_of(code)
 	var ahead := func(at: Vector2) -> Vector2:
 		var heading := held
 		if heading == Vector2.ZERO:
-			heading = at - here if at != here else Map3DUnitRig.heading_for(ctx.repo, game.state(), code, __advanced(code))
+			heading = at - here if at != here else Map3DUnitRig.heading_for(game.units, code, __advanced(code))
 		var yaw := Map3DUnits.facing_yaw(heading, piece.build.stand_deg)
 		return Vector2(-sin(yaw), -cos(yaw))
 	return _stands.of(ctx, code, here, piece.build.half_w_m * k,
@@ -258,7 +258,7 @@ func seat(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, code: St
 	var xz := _shown_xz[code]
 	var k := scale_of(ctx, cam, piece)
 	size_seat(piece, k)
-	var heading := Map3DUnitRig.heading_for(repo, game.state(), code, __advanced(code))
+	var heading := Map3DUnitRig.heading_for(game.units, code, __advanced(code))
 	_want_yaw[code] = Map3DUnits.facing_yaw(heading, piece.build.stand_deg)
 	_yaw[code] = _yaw.get(code, _want_yaw[code])
 	var yaw := float(_yaw[code])

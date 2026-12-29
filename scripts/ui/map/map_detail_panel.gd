@@ -802,7 +802,7 @@ func _fill_army_group(card: FactCard.Army) -> void:
 	var group := card.group
 	# the selection only belongs to the card the map just showed (a card shown otherwise has none)
 	var picked: Array = __shown.codes if __shown != null else []
-	var mine := picked.filter(func(c: String) -> bool: return ArmyGroups.eligible(session.kernel.data, session.kernel.state, c))
+	var mine := picked.filter(func(c: String) -> bool: return session.kernel.units.may_join_a_group(c))
 	var same := group != null and mine.size() == group.codes.size() \
 		and mine.all(func(c: String) -> bool: return c in group.codes)
 	if mine.size() >= int(session.kernel.data.bal("army_group_min_members")) and not same:

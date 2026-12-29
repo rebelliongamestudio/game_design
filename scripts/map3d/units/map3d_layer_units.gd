@@ -316,7 +316,7 @@ func _place(code: String, piece: Map3DPiece) -> void:
 	stir()
 	if piece.in_battle():
 		var back := MapCoords.facing_vector(piece.battle.lay_deg) * BattleGroupsView.set_back(ctx, cam, piece, _ahead_of(code))
-		BattleGroupsView.stand_on(piece, Map3DUnitWalk.target_xz(ctx, game, Units.row(ctx.repo, code, game.state())) - back)
+		BattleGroupsView.stand_on(piece, Map3DUnitWalk.target_xz(ctx, game, code) - back)
 		BattleGroupsView.place(ctx, cam, piece, _walk.position_of(code), _selected.has(code))
 		_walk.face_front(code, piece)
 		_box(code, piece)
@@ -495,7 +495,7 @@ func symbol_positions() -> Dictionary:
 		return {}
 	var positions: Dictionary = {}
 	for reg: Unit in game.regiments():
-		positions[reg.regiment_code] = ctx.to_world(Units.position_of(ctx.repo, game.state(), reg))
+		positions[reg.regiment_code] = ctx.to_world(game.units.position_of(reg.regiment_code))
 	return positions
 
 
