@@ -367,7 +367,7 @@ func voice_debate(debate: CouncilDebate, cb: Callable) -> void:
 		return
 	__debate_asked = true
 	var day := debate.since_day
-	__voice.voicer().debate(debate, kernel.state, kernel.data, kernel.people, func(lines: DebateLines) -> void:
+	__voice.voicer().debate(debate, kernel.state, kernel.data, kernel.realm, kernel.people, func(lines: DebateLines) -> void:
 		if day != __debate_day:
 			return
 		__debate_asked = false

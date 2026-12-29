@@ -49,6 +49,14 @@ func group_of(code: String) -> String:
 	var state := _state()
 	return ArmyGroups.group_of(state, code) if state != null else ""
 
+## The units of the army `group`, in its order; none for no such army.
+func members_of(group: String) -> Array[String]:
+	var out: Array[String] = []
+	var found := ArmyGroup.find(_state(), group) if _state() != null else null
+	if found != null:
+		out.assign(found.members)
+	return out
+
 ## Whether it may march in an army (ArmyGroups.eligible).
 func may_join_a_group(code: String) -> bool:
 	var state := _state()
@@ -146,6 +154,22 @@ func carry_days(code: String) -> int:
 func people_by_arm(realm: String) -> Dictionary:
 	return ArmySystem.personnel_by_arm(_repo, _state(), realm)
 
+## The gold its drill takes.
+func drill_price(code: String) -> int:
+	return CampOrders.drill_price(_repo, _state(), code)
+
 ## The mean training of the units under the king's orders.
 func training() -> float:
 	return ArmyTraining.quality(_repo, _state())
+
+
+# --- An enemy camp to burn --------------------------------------------------------
+
+## What it asks of the unit to burn the camp of `host`, and what it brings, as the crown knows it; "" for no unit
+## chosen yet.
+func burn_terms(code: String, host: String) -> FactCard:
+	return CampBurning.terms(_repo, _state(), code, host)
+
+## Whole km from the unit to the camp of `host`, as the crow flies.
+func km_to_camp(code: String, host: String) -> int:
+	return roundi(sqrt(float(MapCoords.dist2(at_m(code), HostMind.home_m(_repo, _state(), host)))) / 1000.0)

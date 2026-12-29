@@ -1,6 +1,6 @@
 class_name SiegeAnswers
 extends KernelAnswers
-## What the kernel answers about the crown's own sieges (docs/architecture/KERNEL_INTERFACE.md §6):
+## What the kernel answers about the crown's sieges (docs/architecture/KERNEL_INTERFACE.md §6):
 ## `kernel.sieges`. A view asks by a town's code; the rules are SiegeOrders'. Worked out when asked.
 
 
@@ -20,3 +20,23 @@ func commander_of(town: String) -> String:
 func town_on_card(kind: String, code: String) -> String:
 	var state := _state()
 	return SiegeOrders.town_on_card(_repo, state, kind, code) if state != null else ""
+
+
+# --- A siege to be ordered ----------------------------------------------------------
+
+## Whether `town` is one the crown can be told to besiege: of a realm it is at war with.
+func can_besiege(town: String) -> bool:
+	return ArmySieges.can_besiege(_repo, _state(), _repo.resolve_realm("player_realm"), town)
+
+
+## Why `codes` cannot be sent to besiege `town`, a message; Msg.ok() when they can.
+func refusal(codes: Array, town: String) -> Dictionary:
+	var why := ArmySieges.unknown_refusal(_repo, _state(), town)
+	if not Msg.is_ok(why):
+		return why
+	return ArmyTasks.preview(_repo, _state(), _repo.resolve_realm("player_realm"), order_for(codes, town).params).error
+
+
+## The order that `codes` besiege `town`.
+func order_for(codes: Array, town: String) -> ActionRequest:
+	return ArmySieges.order_for(_repo, _state(), codes, town)
