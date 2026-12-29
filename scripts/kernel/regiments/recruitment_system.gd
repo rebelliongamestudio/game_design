@@ -105,7 +105,7 @@ static func __quote_anew(repo: DataRepository, state: GameState, request: Reques
 	if not repo.provinces.has(province) or not request.source_population_field in WorldField.PEOPLE:
 		return Quote.refused(Msg.make("order.refused.recruit_bad_origin"))
 	if MapOwnership.owner_of(repo, state, province) != realm or not repo.burgs.has(town) \
-			or repo.burgs[town].province_code != province or not ArmySeats.holds(repo, state, realm, town):
+			or TownLand.province_of(repo, state, town) != province or not ArmySeats.holds(repo, state, realm, town):
 		return Quote.refused(Msg.make("order.refused.recruit_town_not_held"))
 	# ECONOMY_SYSTEM.md §5.1: in a house's province the crown recruits only at its regard
 	var holder := MapManors.controller_of(repo, state, province)

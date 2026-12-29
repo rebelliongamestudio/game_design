@@ -81,7 +81,7 @@ static func raid_rumour(repo: DataRepository, state: GameState, at_m: Vector2i) 
 	var at := MapCoords.metres_to_pack(repo, at_m)
 	var place: Variant = MapManors.place_label(repo, state, at)
 	var town := TownStores.nearest(repo, at, TownStores.realm_towns(repo, state))
-	var march := MapManors.controller_of(repo, state, repo.province_of_burg(town))
+	var march := MapManors.controller_of(repo, state, TownLand.province_of(repo, state, town))
 	var actions: Array[OrderOffer] = []
 	if march in HouseContract.houses(repo, state):
 		actions.append(OrderOffer.make(CourierOrder.Summons.ACTION, {"house": march},

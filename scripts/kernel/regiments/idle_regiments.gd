@@ -97,4 +97,4 @@ static func __home_of(repo: DataRepository, state: GameState, code: String) -> S
 
 
 static func __is_crowns(repo: DataRepository, state: GameState, town: String) -> bool:
-	return MapManors.controller_of(repo, state, repo.province_of_burg(town)) == MapManors.crown(state)
+	return MapManors.controller_of(repo, state, TownLand.province_of(repo, state, town)) == MapManors.crown(state)

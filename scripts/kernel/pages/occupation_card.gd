@@ -10,7 +10,7 @@ const WALLS: Dictionary[String, String] = {"citadel": "card.taken.walls.citadel"
 ## stands till the day is settled (SiegeSystem).
 static func __held(repo: DataRepository, state: GameState, town: String) -> Occupation:
 	var held: Occupation = state.occupations.get(town) if state != null else null
-	return held if held != null and MapOwnership.owner_of(repo, state, repo.province_of_burg(town)) != held.occupier else null
+	return held if held != null and TownLand.realm_of(repo, state, town) != held.occupier else null
 
 
 ## The line under the town's name: where it lies, and that it is held by arms.

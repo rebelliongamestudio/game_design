@@ -340,10 +340,9 @@ static func controlled_provinces(repo: DataRepository, state: GameState) -> Arra
 static func home_province(repo: DataRepository, state: GameState) -> String:
 	var held := controlled_provinces(repo, state)
 	var realm: Kingdom = repo.kingdoms.get(repo.resolve_realm("player_realm"))
-	var capital := realm.capital_burg if realm != null else ""
-	for code: String in held:
-		if repo.provinces[code].capital_burg == capital:
-			return code
+	var home := TownLand.province_of(repo, state, realm.capital_burg) if realm != null else ""
+	if home in held:
+		return home
 	return String(held[0]) if not held.is_empty() else ""
 
 ## {family: count} over a province's manors, live.
@@ -627,23 +626,24 @@ static func province_at(repo: DataRepository, target: MapTarget, state: GameStat
 		MapTarget.Kind.MANOR, MapTarget.Kind.LANDMARK:
 			return province_of(repo, target.cell, state)
 		MapTarget.Kind.BURG:
-			return repo.province_of_burg(target.code)
+			return TownLand.province_of(repo, state, target.code)
 	var ground := MapEconomy.cell_at(repo, Vector2(target.at)) if target.at != MapTarget.NOWHERE else -1
 	return province_of(repo, ground, state) if ground >= 0 else ""
 
 
-## Where a letter to a province goes: its capital town, else its centre (pack px).
-static func province_px(repo: DataRepository, code: String) -> Vector2:
+## Where a letter to a province goes: its seat (TownLand.seat_of), else its centre (pack px).
+static func province_px(repo: DataRepository, state: GameState, code: String) -> Vector2:
 	var province: Province = repo.provinces.get(code)
 	if province == null:
 		return Vector2.ZERO
-	return repo.burgs[province.capital_burg].at if repo.burgs.has(province.capital_burg) else province.at
+	var seat := TownLand.seat_of(repo, state, code)
+	return repo.burgs[seat].at if seat != "" else province.at
 
 
 ## The realm's home province as a letter is about it: at its capital town.
 static func home_target(repo: DataRepository, state: GameState) -> MapTarget:
 	var home := home_province(repo, state)
-	return MapTarget.province(home).placed(province_px(repo, home))
+	return MapTarget.province(home).placed(province_px(repo, state, home))
 
 
 ## A province at its centre; nowhere for one the pack does not know.

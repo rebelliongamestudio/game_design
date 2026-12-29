@@ -64,14 +64,14 @@ static func engaged(repo: DataRepository, state: GameState, code: String) -> boo
 	return town != "" and SiegeGround.besieged(repo, state, town)
 
 ## The town a house's regiment goes home to: its row's camp_town, else the
-## town of the province it was raised from.
+## seat of the province it was raised from.
 static func home_town(repo: DataRepository, state: GameState, code: String) -> String:
 	var r := Units.row(repo, code, state)
 	if r == null:
 		return ""
 	var town := r.camp_town
 	if town == "" and repo.provinces.has(r.province_code):
-		town = repo.provinces[r.province_code].capital_burg
+		town = TownLand.seat_of(repo, state, r.province_code)
 	return town
 
 ## The day of the house regiments (ECONOMY_SYSTEM.md §5.4), after ArmyPay's

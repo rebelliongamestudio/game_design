@@ -45,4 +45,4 @@ static func __plain_cloth(colour: Color) -> Texture2D:
 	return __plain[colour]
 
 static func city_realm(repo: DataRepository, state: GameState, town: String) -> String:
-	return MapOwnership.owner_of(repo, state, repo.province_of_burg(town))
+	return TownLand.realm_of(repo, state, town)

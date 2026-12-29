@@ -48,7 +48,7 @@ static func burg_card(repo: DataRepository, state: GameState, code: String) -> F
 	var b: Burg = repo.burgs.get(code)
 	if b == null:
 		return null
-	var province := b.province_code
+	var province := TownLand.province_of(repo, state, code)
 	var owner := MapOwnership.owner_of(repo, state, province)
 	var culture: Culture = repo.cultures.get(b.culture_code)
 	var label := b.label
@@ -208,7 +208,7 @@ static func province_card(repo: DataRepository, state: GameState, code: String) 
 		ActionSystem.check_offers(works, repo, state)
 		card.actions.append_array(works)
 	card.say("held_by", MapObjects.house_of(repo, code), house_page(repo, state, MapManors.province_house(repo, state, code)))
-	card.say("seat", repo.burg_label(prov.capital_burg))
+	card.say("seat", repo.burg_label(TownLand.seat_of(repo, state, code)))
 	card.say("weather", Weather.describe(repo, state, code))
 	if state != null and owner == repo.resolve_realm("player_realm"):
 		__say_road(card, repo, state)
@@ -223,10 +223,8 @@ static func province_card(repo: DataRepository, state: GameState, code: String) 
 			["stance", Msg.make("card.field.stance"), ForeignCourts.stance_of(repo, state, owner)]], owner)
 		return card
 	var towns: Array[Burg] = []
-	for b: Burg in repo.burgs.values():
-		if b.province_code == code:
-			towns.append(b)
-	towns.sort_custom(func(a: Burg, b: Burg) -> bool: return a.population > b.population)
+	for town in TownLand.towns_in(repo, state, code):
+		towns.append(repo.burgs[town])
 	var names: Array[String] = []
 	var codes: Array = []
 	for t in towns:
