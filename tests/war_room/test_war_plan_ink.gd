@@ -145,3 +145,11 @@ func test_the_key_turns_with_the_plans_and_the_sheet() -> void:
 	WarPlans.edit_of(state).draw(repo, "arrow", "red", PackedVector2Array([_mid(), _mid() + Vector2(5, 0)]), 0.0, "")
 	assert_ne(WarPlanInk.cache_key(state, 0), k0)
 	assert_ne(WarPlanInk.cache_key(state, 0), WarPlanInk.cache_key(state, 1))
+
+
+## The room outlives the reign: another one's plans are other plans, though they were changed as often.
+func test_the_key_turns_with_the_reign() -> void:
+	var other := SuiteData.campaign(repo, 42)
+	WarPlans.edit_of(state).draw(repo, "arrow", "red", PackedVector2Array([_mid(), _mid() + Vector2(5, 0)]), 0.0, "")
+	WarPlans.edit_of(other).draw(repo, "arrow", "blue", PackedVector2Array([_mid(), _mid() - Vector2(5, 0)]), 0.0, "")
+	assert_ne(WarPlanInk.cache_key(state, 0), WarPlanInk.cache_key(other, 0))
