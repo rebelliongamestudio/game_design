@@ -68,21 +68,23 @@ static func of_rows(rows: Array) -> Array[CourierOrder]:
 	return orders
 
 
-## ARMY_MARCH: where to, through which waypoints, or after which foe.
+## ARMY_MARCH: where to, through which waypoints, after which foe, or to burn the camp of which host.
 class March:
 	extends CourierOrder
 	const TO: Array[String] = ["action_code", "dest_x_m", "dest_y_m"]
-	const SOMETIMES: Array[String] = ["waypoints_m", "foe"]
+	const SOMETIMES: Array[String] = ["waypoints_m", "foe", "burn"]
 	var dest_x_m := 0
 	var dest_y_m := 0
 	var waypoints_m: Array = []   ## [x_m, y_m] each
 	var foe := ""
+	var burn := ""
 
-	func _init(to := Vector2i.ZERO, p_foe := "", through: Array = []) -> void:
+	func _init(to := Vector2i.ZERO, p_foe := "", through: Array = [], p_burn := "") -> void:
 		super("ARMY_MARCH")
 		dest_x_m = to.x
 		dest_y_m = to.y
 		foe = p_foe
+		burn = p_burn
 		waypoints_m = StateRecord.to_pairs(through)
 
 	func _always() -> Array[String]:

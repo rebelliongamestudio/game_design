@@ -1213,11 +1213,13 @@ func _siege_run(engine: TickEngine, s: GameState, days: int) -> Dictionary:
 	return out
 
 
+## The main host with the guard it left at its camp: which column that is goes by its men.
 func _host_census(state: GameState, garrison: Array) -> Dictionary:
 	var equipment: Dictionary = {}
 	var fit := 0
 	var supplies := 0
-	var codes := HostMind.regiments_of(state, _host("main"))
+	var codes := HostMind.regiments_of(state, _host("main")) \
+		+ HostMind.regiments_of(state, EnemyGarrison.key_of(_host("main"), EnemyGarrison.CAMP))
 	for code: String in codes:
 		fit += MilitaryRoster.fit(state, code)
 		supplies += int(state.foes[code].supplies)

@@ -203,6 +203,7 @@ static func set_march_m(repo: DataRepository, state: GameState, code: String, de
 	for k: String in ["halted_by", "halt_day", "halt_aim_m", "road_blocked_by", "waited", "wait_on"]:
 		entry.march.unset(k)          # a new march is no halt before anyone
 	entry.unset("follow_foe")   # nor after anyone: ArmyAttack and the courier name the foe anew
+	entry.unset("burn_camp")   # nor on any other errand
 	clear_route(entry)
 	var here := entry.at()
 	var route := route_m_of(repo, here, waypoints, dest, is_naval(repo, state, code))
@@ -379,6 +380,7 @@ static func set_garrison(repo: DataRepository, state: GameState, code: String) -
 	entry.dest_y_m = entry.y_m
 	entry.march.departure = null
 	entry.unset("follow_foe")
+	entry.unset("burn_camp")
 	drop_hold(entry)
 	clear_route(entry)
 	if marching and Battle.of(state, code) == null:

@@ -303,7 +303,7 @@ fifth.
 | `FIXED_TACTICAL_SUBSTEPS` | `battle_substeps` times (default 10): columns march a slice, new contacts are found (one may block for the player), every live battle steps once, camps go up or come down by a part. Then `BattleSystem.finish_day` |
 | `SIEGES` | the king's questions about terms and mines (each may block), then every siege's day |
 | `RAIDS` | plunder, and the beat a foray leaves |
-| `CAMPS_AND_SIGHTING` | the days of rest and of life in camp, and what the crown sees at the day's end |
+| `CAMPS_AND_SIGHTING` | a regiment at an enemy's camp burns his depot (`CampBurning`), the days of rest and of life in camp, and what the crown sees at the day's end |
 | `SUPPLY_AND_CONDUCT` | wagons, meals, hunger, conduct in camp, levies in training |
 | `DAILY_ECONOMY` | the realm's goods, foreign hosts in the land, the day's pay, the houses' men |
 | `REPORTS` | the day's letters |

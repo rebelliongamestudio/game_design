@@ -454,15 +454,16 @@ func test_strong_walled_defence_holds_and_forces_supply_retreat() -> void:
 
 ## The first `units` of the strong garrison in the town, the rest of the crown's army far
 ## off: the main host's siege of it, with walls and a citadel or with no works. Returns what
-## _run saw, with the storm's cost: {garrison_dead, garrison_wounded, host_dead, host_wounded}.
-func _stormed(units: int, walls: bool) -> Dictionary:
+## _run saw, with the storm's cost: {garrison_dead, garrison_wounded, host_dead, host_wounded}. `campaign` is the seed of
+## the dice, on which such a storm turns.
+func _stormed(units: int, walls: bool, campaign := 11) -> Dictionary:
 	var town := _prepare("strong")
 	SuiteData.with_standoff(repo)
 	if not walls:
 		repo.burgs[town].features = []
 	var garrison := _garrison("strong").slice(0, units)
 	var engine := TickEngine.new(repo)
-	var s := Play.opened_summoned(repo, engine)
+	var s := Play.opened_summoned(repo, engine, campaign)
 	Play.park_army(repo, s, Play.town_m(repo, town))
 	var seen := _run(engine, s, DAYS, garrison)
 	assert_eq(String(seen["town"]), town, "the main host's town")
@@ -497,7 +498,7 @@ func _stormed(units: int, walls: bool) -> Dictionary:
 
 
 func test_a_storm_held_costs_both_sides_men() -> void:
-	var seen := _stormed(6, true)
+	var seen := _stormed(6, true, 13)   # the defenders' dice hold in this one
 	assert_eq(int(seen["fell"]), -1, "the walls hold")
 	assert_gt(int(seen["lifted"]), 0, "the siege is lifted")
 

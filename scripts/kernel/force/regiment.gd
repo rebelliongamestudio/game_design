@@ -13,7 +13,7 @@ const ALWAYS: Array[String] = ["morale", "wounded", "dead", "supplies", "carry_d
 	"x_m", "y_m", "dest_x_m", "dest_y_m", "order", "stance", "camp_town"]
 const SOMETIMES: Array[String] = ["host", "garrison_of", "militia_town", "received_laws",
 	"organization_reason", "order_id", "stance_order_id", "carry_order_id", "facing_deg",
-	"stance_next", "follow_foe", "hold_after", "camp_state", "gait", "event_march_after"]
+	"stance_next", "follow_foe", "burn_camp", "hold_after", "camp_state", "gait", "event_march_after"]
 ## The fields that are the same on either side of the war (go_over).
 const __GOES_OVER: Array[String] = ["morale", "wounded", "dead", "supplies", "carry_days", "training",
 	"x_m", "y_m", "stance", "facing_deg"]
@@ -52,6 +52,8 @@ var facing_deg := -1
 var stance_next := ""
 ## The foe this regiment follows.
 var follow_foe := ""
+## The host whose camp this regiment is sent to burn (CampBurning).
+var burn_camp := ""
 ## What it does once its march is over, or null.
 var hold_after: HoldAfter = null
 ## A battle event keeps it from marching before this day.

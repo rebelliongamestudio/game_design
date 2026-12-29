@@ -212,6 +212,8 @@ static func __carry_out(repo: DataRepository, state: GameState, c: Courier, orde
 			ArmyRoute.set_march_m(repo, state, code, march.dest(), march.waypoints())
 			if march.foe != "" and state.regiments.has(code):
 				Regiment.edit_of(state, code).follow_foe = march.foe
+			if march.burn != "" and state.regiments.has(code):
+				Regiment.edit_of(state, code).burn_camp = march.burn
 		"ARMY_GARRISON":
 			__leave_tasks(state, code)
 			ArmyRoute.set_garrison(repo, state, code)
@@ -219,6 +221,7 @@ static func __carry_out(repo: DataRepository, state: GameState, c: Courier, orde
 			__leave_tasks(state, code)
 			if entry != null:
 				Regiment.edit_of(state, code).unset("follow_foe")
+				Regiment.edit_of(state, code).unset("burn_camp")
 			if not ArmyGround.take_seat(repo, state, code):
 				if state.regiments.has(code):
 					Regiment.edit_of(state, code).order_id = c.id

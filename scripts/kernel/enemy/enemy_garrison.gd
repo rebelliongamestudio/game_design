@@ -11,6 +11,14 @@ extends RefCounted
 ## that left it, whose row and doctrine it has (HostMind.row_of): it HOLDs the town,
 ## the occupation is its own, and it ends as any holding host's does (SiegeSystem).
 ## It never sets out itself. Read from the state alone, no random number.
+##
+## A host that sets out from a camp with a depot leaves a guard there in the same way (`leave_guard`): the least of its
+## columns, a host of its own that stays in ASSEMBLE (HostMind.guards_camp), stands within `camp_burn_reach_m` of the
+## depot (EnemyAi.march_host) and is fed by its realm. It is the
+## host's own column again once that is home and gathers.
+
+## What stands for the town in the key of a camp's guard.
+const CAMP := "camp"
 
 
 ## An entry without `parent` is a host of the pack's raid_hosts.csv, or the rebels'.
@@ -22,6 +30,27 @@ static func is_garrison(state: GameState, host: String) -> bool:
 ## The key in ai_hosts of the garrison `host` leaves in `town`: a name, which nothing reads apart.
 static func key_of(host: String, town: String) -> String:
 	return "%s@%s" % [host, town]
+
+
+## `host` sets out: its column with the fewest fit men, a tie to the earlier code, stays to guard the depot. None for a
+## host of one column, nor for one without a depot.
+static func leave_guard(repo: DataRepository, state: GameState, host: String) -> void:
+	var live := ArmySystem.live_regiments(repo, state, host)
+	if live.size() < 2 or not HostDepots.has_one(repo, state, host):
+		return
+	var men := {}
+	for code: String in live:
+		men[code] = MilitaryRoster.fit(state, code)
+	live.sort_custom(func(a: String, b: String) -> bool: return a < b if men[a] == men[b] else men[a] < men[b])
+	var guard := key_of(host, CAMP)
+	state.ai_hosts[guard] = HostMind.make(HostMind.MODE_ASSEMBLE, "", "", state.absolute_day(), host)
+	Regiment.edit_of(state, live[0]).host = guard
+
+
+## `host` is home and gathers: the guard it left at the camp, or what is left of it, is its own again.
+static func call_in_guard(state: GameState, host: String) -> void:
+	if state.ai_hosts.has(key_of(host, CAMP)):
+		rejoin(state, key_of(host, CAMP))
 
 
 ## `host`, holding a town, sets out if it is time (above); its host_mode event is
