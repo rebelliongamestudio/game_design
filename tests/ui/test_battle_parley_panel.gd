@@ -526,8 +526,13 @@ func test_every_answer_and_every_end_has_its_words() -> void:
 			assert_false(text.contains("{") or text.contains(String(message["key"])), "%s: %s: %s" % [locale, message["key"], text])
 
 
-## The rite's step: the champions passed over, the clock run on until it opens.
+## The rite's step: the champions passed over, the clock run on until it opens. A second unit of the
+## crown's stands beside the first: the commander raises others, so a banneret needs another man there.
 func _to_rite(speed: int) -> GameRoot:
+	var repo := session.kernel.data
+	session.fixture(func(s: GameState) -> void:
+		var land: Array = Play.land_regiments(repo, 400)
+		Play.place(repo, s, String(land[2]), s.regiments[String(land[0])].at(), ArmySystem.ORDER_STANDBY))
 	var root: GameRoot = await _to_parley(speed)
 	var parley := _parley(root)
 	(parley.find_child("pass", true, false) as Button).pressed.emit()
@@ -566,7 +571,7 @@ func test_a_banneret_is_chosen_among_the_men_and_the_last_result_ends_in_battle(
 	var parley := _parley(root)
 	(parley.find_child("raise", true, false) as Button).pressed.emit()
 	var men := parley.find_children("raise_*", "Button", true, false)
-	assert_eq(men.size(), 1, "the one man who commands there")
+	assert_eq(men.size(), 1, "the one man who commands there besides the commander")
 	(parley.find_child("back", true, false) as Button).pressed.emit()
 	assert_not_null(parley.find_child("pray", true, false), "back to the rites")
 	(parley.find_child("raise", true, false) as Button).pressed.emit()

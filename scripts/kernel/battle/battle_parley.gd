@@ -252,6 +252,11 @@ static func choose(repo: DataRepository, state: GameState, token: String, choice
 			continue
 		var battle := Battle.edit_of(state, held.id)
 		var decision := battle.talk.rites.pending
+		if decision.step == BattleKingsRite.STEP and choice.begins_with(BattleKingsRite.RAISE):
+			# ahead of the choices offered, so that an order naming the commander is told why
+			var refused := BattleKingsRite.raise_refusal(repo, state, battle, choice.trim_prefix(BattleKingsRite.RAISE))
+			if not Msg.is_ok(refused):
+				return Reply.new(DecisionReply.INVALID, refused)
 		if not choice in decision.choices:
 			return Reply.new(DecisionReply.INVALID, Msg.make("battle.choice.not_this_event"))
 		if decision.step == BattleEnvoys.STEP:
@@ -274,9 +279,6 @@ static func choose(repo: DataRepository, state: GameState, token: String, choice
 
 ## The king's rite, done or passed over: the parley is over.
 static func __answer_rite(repo: DataRepository, state: GameState, battle: Battle, decision: BattleRite.Choice, choice: String) -> Reply:
-	if choice.begins_with(BattleKingsRite.RAISE) \
-			and not BattleKingsRite.may_be_raised(repo, state, battle).has(choice.trim_prefix(BattleKingsRite.RAISE)):
-		return Reply.new(DecisionReply.INVALID, Msg.make("battle.duel.champion_gone"))
 	battle.talk.rites.pending = null
 	battle.talk.rites.day = state.absolute_day()
 	var reply := Reply.new()

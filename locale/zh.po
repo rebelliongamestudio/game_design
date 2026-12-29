@@ -1136,6 +1136,9 @@ msgstr "正统性 −{legitimacy}，骑士风尚 −{chivalry}，朝中虔诚正
 msgid "battle.rite.refused.honour_bound"
 msgstr "你的骑士恪守荣誉，不肯袭击尚未备战的敌人。"
 
+msgid "battle.rite.refused.raise_self"
+msgstr "统领只能册封别人，不能册封自己。"
+
 msgid "battle.small_force.chance.even"
 msgstr "成败各半"
 

@@ -1178,6 +1178,9 @@ msgstr "Legitimacy −{legitimacy}, Chivalry −{chivalry}, the pious and honest
 msgid "battle.rite.refused.honour_bound"
 msgstr "Your knights are bound by their honour: they will not strike an enemy who is not ready."
 
+msgid "battle.rite.refused.raise_self"
+msgstr "A commander raises others, never himself."
+
 msgid "battle.small_force.chance.even"
 msgstr "An even chance"
 
