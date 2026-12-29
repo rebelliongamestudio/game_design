@@ -274,8 +274,9 @@ class Cost extends RefCounted:
 
 ## What each choice of the pending event would take: choice id -> Cost. Each is answered
 ## on a copy of the state, so what is told is what apply_choice takes. The live state is
-## untouched.
-func costs(state: GameState) -> Dictionary[String, Cost]:
+## untouched. `orders` carries out on the copy the orders an answer gives (AnswerOrders), taking the copy
+## and the answer.
+func costs(state: GameState, orders := Callable()) -> Dictionary[String, Cost]:
 	var out: Dictionary[String, Cost] = {}
 	if state.pending_event == null:
 		return out
@@ -285,6 +286,8 @@ func costs(state: GameState) -> Dictionary[String, Cost]:
 		var answer := apply_choice(id, after)
 		if answer == null:
 			continue
+		if orders.is_valid():
+			orders.call(after, answer)
 		out[id] = Cost.between(state, after, answer.effects)
 	return out
 

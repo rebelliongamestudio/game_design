@@ -41,6 +41,35 @@ class LawSet:
 		return Msg.make("court.effect_law", p) if Msg.is_blank(reason) else Msg.make("court.effect_law_reason", p)
 
 
+## An army order the king gives by his answer: whoever takes the answer carries it out (AnswerOrders).
+class Ordered:
+	extends Effect
+	const ALWAYS: Array[String] = ["action_code", "reason"]
+
+	var action_code := ""
+	## What is ordered. No save holds it: it is carried out before the answer's outcome is told.
+	var request: ActionRequest
+
+
+	func _init(p_request: ActionRequest = null) -> void:
+		request = p_request
+		action_code = p_request.action_code if p_request != null else ""
+
+
+	func _always() -> Array[String]:
+		return ALWAYS
+
+
+	func _by_hand() -> Array[String]:
+		return ["request"]
+
+
+	func clone() -> StateRecord:
+		var ordered: Ordered = super()
+		ordered.request = request
+		return ordered
+
+
 ## `reason_label`: the reason of a metric or gold line whose own op names none
 ## (EventSystem.apply_choice passes the choice's label), so that the screens can
 ## narrate it as an order's; "" for callers that narrate nothing.
@@ -232,11 +261,27 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 				# show_regiment:<arm> — names the regiment the screen should open: of those of
 				# the arm that take the king's orders the nearest to the story's works
 				# (StoryWorks). Changes no state.
-				if not data.arms.has(p[1]):
+				# `there` names the first of those that stand by the works.
+				if p[1] != "there" and not data.arms.has(p[1]):
 					push_error("EventEffects: no such arm: " + op)
-				var unit := StoryWorks.nearest(data, state, p[1])
+				var unit := StoryWorks.nearest(data, state, p[1]) if p[1] != "there" else StoryWorks.first_there(data, state)
 				if unit != "":
 					results.append(Effect.Deed.new("show_regiment", unit))
+			"send_men":
+				# send_men:<arm> — the regiment show_regiment:<arm> names marches to the works, fed
+				# from the capital on its way.
+				results.append_array(__ordered(StoryWorks.orders_to_go(data, state, p[1])))
+			"camp_men":
+				# camp_men — those who stand by the works make their camp there.
+				results.append_array(__ordered(StoryWorks.orders_to_camp(data, state)))
+			"call_men_home":
+				# call_men_home — those who stand by the works march to the capital.
+				results.append_array(__ordered(StoryWorks.orders_home(data, state)))
+			"works_delay":
+				# works_delay:<days>:<reason> — the story's works, still going up, take so much longer.
+				var late := StoryWorks.site(data, state)
+				if late.building != "" and not late.stands:
+					ManorBuildings.delay_work(state, late.cell, late.building, int(p[1]), why)
 			"show_law":
 				# show_law:<law> — names the law the screen should open. Changes no state.
 				if data.laws.has(p[1]):
@@ -434,7 +479,7 @@ static func __answer_loan(data: DataRepository, state: GameState, called: CrownL
 ## The part of an op that is its reason, by the op's name (tools/words/data_words.py
 ## mirrors the same part).
 const REASON_AT := {"metric": 3, "gold": 2, "law": 3, "world": 3, "training": 2, "attribute": 4, "opinion": 3,
-	"rel": 4, "leave_court": 2, "return_court": 2, "hold": 2, "free": 2, "die": 2, "harvest_works": 1,
+	"rel": 4, "leave_court": 2, "return_court": 2, "hold": 2, "free": 2, "die": 2, "harvest_works": 1, "works_delay": 2,
 	"faction_join": 4, "go_over": 4, "faction_commit": 4, "faction_leave": 3, "faction_end": 2,
 	"faction_depose": 2, "seat": 3, "revolt_end": 2, "revolt_go_home": 2, "revolt_march": 1}
 
@@ -492,3 +537,10 @@ static func send_decree(repo: DataRepository, state: GameState, effects: Array[E
 static func __pay(state: GameState, effects: Array[Effect], delta: float, reason: Variant) -> void:
 	Purses.move(state, "treasury", delta, reason, true)
 	effects.append(Change.OfMetric.new("treasury", delta, reason))
+
+
+static func __ordered(requests: Array[ActionRequest]) -> Array[Effect]:
+	var out: Array[Effect] = []
+	for request in requests:
+		out.append(Ordered.new(request))
+	return out

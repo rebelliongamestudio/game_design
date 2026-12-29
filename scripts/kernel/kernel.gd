@@ -403,7 +403,8 @@ func __battle_view() -> BattleView:
 
 ## What each answer to the pending event would take (EventSystem.costs): a what-if.
 func __event_costs() -> Dictionary:
-	return engine.events.costs(state) if state != null else {}
+	return engine.events.costs(state, func(after: GameState, answer: OrderOutcome.OfEvent) -> void:
+		AnswerOrders.carry_out(engine.actions, after, answer)) if state != null else {}
 
 ## What an order would take now (ActionSystem.cost_of): a what-if. null when it is refused.
 func __order_cost(req: ActionRequest) -> EventSystem.Cost:
@@ -412,6 +413,7 @@ func __order_cost(req: ActionRequest) -> EventSystem.Cost:
 func __apply_event_choice(choice_id: String) -> OrderOutcome.OfEvent:
 	var out := engine.events.apply_choice(choice_id, state)
 	if out != null:
+		AnswerOrders.carry_out(engine.actions, state, out)
 		__changed = true
 	return out
 
@@ -423,7 +425,7 @@ func __dev_run_on(tick: int) -> Answer:
 	if not Msg.is_ok(refused):
 		return Answer.refused(refused)
 	__changed = true
-	DevOrders.answer_events(engine.events, state)
+	DevOrders.answer_events(engine.events, engine.actions, state)
 	var month := state.tick
 	while state.tick == month:
 		var day := __advance_day()
