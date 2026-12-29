@@ -104,3 +104,92 @@ func test_a_refused_contact_is_not_drawn_up_again_until_something_changes() -> v
 	MarchPath.use(repo, _grid(repo, true))
 	BattleContacts.detect_contacts(repo, state)
 	assert_eq(state.battles.size(), 1, "a refusal is forgotten once its ground changes")
+
+
+const Play := preload("res://tests/invasion_play.gd")
+const FIELD := Vector2i(300000, 300000)
+
+
+## One crown unit and one foe standing 40 km apart in the open, and three scans that found nothing:
+## the pair is passed over from the first of them on (QuietPairs).
+func _standing() -> Dictionary:
+	var repo := SuiteData.with_standoff(SuiteData.open_country(SuiteData.repo()))
+	var state := SuiteData.campaign(repo, 42)
+	var own := String(Play.land_regiments(repo, 400)[0])
+	Play.park_army(repo, state, FIELD)
+	state.ai_hosts.clear()
+	var foe := String(state.foes.keys()[0])
+	var kept := state.foes[foe].clone() as Regiment
+	state.foes.clear()
+	state.foes[foe] = kept
+	var f := {"repo": repo, "state": state, "own": own, "foe": foe}
+	_put(f, own, FIELD)
+	_put(f, foe, FIELD + Vector2i(40000, 0))
+	for i: int in 3:
+		BattleContacts.detect_contacts(repo, state)
+	assert_eq(state.battles, [], "forty kilometres apart nobody meets")
+	assert_false(_looks_at(f, foe) or _looks_at(f, own), "a pair that stood is not looked at again")
+	return f
+
+
+func _put(f: Dictionary, code: String, at: Vector2i) -> void:
+	Play.place(f.repo, f.state, code, at, ArmySystem.ORDER_STANDBY)
+	var entry := Regiment.edit_of(f.state, code)
+	entry.camp_state = null
+	entry.march.departure = null
+	entry.host = ""
+
+
+func _looks_at(f: Dictionary, code: String) -> bool:
+	return QuietPairs.recall(f.repo, f.state, [f.own, f.foe]).has_stirred(code)
+
+
+func _meets(f: Dictionary) -> bool:
+	BattleContacts.detect_contacts(f.repo, f.state)
+	return not f.state.battles.is_empty()
+
+
+func test_who_comes_within_reach_after_standing_is_met_in_that_very_scan() -> void:
+	for mover: String in ["own", "foe"]:
+		var f := _standing()
+		var reach := BattleApproach.contact_m(f.repo)
+		var other: Vector2i = Units.at_m(f.repo, f.state, f.foe if mover == "own" else f.own)
+		_put(f, f[mover], other + Vector2i(reach + 1, 0))
+		assert_false(_meets(f), "%s a metre out of reach" % mover)
+		_put(f, f[mover], other + Vector2i(reach, 0))
+		assert_true(_meets(f), "%s within reach" % mover)
+
+
+func test_a_march_is_looked_at_in_every_scan() -> void:
+	var f := _standing()
+	var foe: String = f.foe
+	var entry := Regiment.edit_of(f.state, foe)
+	entry.order = ArmySystem.ORDER_MARCH
+	entry.dest_x_m = FIELD.x
+	entry.dest_y_m = FIELD.y
+	for km: int in [30, 20, 13]:
+		entry.x_m = FIELD.x + km * 1000
+		assert_false(_meets(f), "%d km off" % km)
+		assert_true(_looks_at(f, foe))
+	entry.x_m = FIELD.x + BattleApproach.sight_m(f.repo)
+	assert_true(_meets(f), "he comes on and is seen")
+
+
+func test_what_a_scan_reads_of_all_makes_it_look_again() -> void:
+	var f := _standing()
+	var state: GameState = f.state
+	var changes: Dictionary[String, Callable] = {
+		"a seat": func() -> void: state.town_seat["nowhere"] = f.own,
+		"a province": func() -> void: state.province_owner["nowhere"] = "nobody",
+		"a manor": func() -> void: state.manor_province["-1"] = "nowhere",
+		"a host's aim": func() -> void:
+			state.ai_hosts["host"] = HostMind.new()
+			state.ai_hosts["host"].target_id = "nowhere",
+		"the reach of a contact": func() -> void: f.repo.balance["battle_contact_km"] += 1.0,
+	}
+	for what: String in changes:
+		changes[what].call()
+		assert_true(_looks_at(f, f.foe) and _looks_at(f, f.own), what)
+		BattleContacts.detect_contacts(f.repo, state)
+		assert_false(_looks_at(f, f.foe) or _looks_at(f, f.own), "%s, scanned once" % what)
+	assert_eq(state.battles, [])
