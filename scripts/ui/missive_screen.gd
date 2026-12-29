@@ -327,11 +327,8 @@ var __read_on := FrameWork.new(FrameWork.For.NOW, __read_step)
 
 
 func __open_page(m: Missive) -> void:
-	var state := session.kernel.state
-	if m.supply != null and FrameShare.shares(session.frame_share):
-		state = StateTx.trial(state)   # days may pass before it is whole
 	var before := __page if __page_id == m.id else null
-	__page = MissiveBoard.Page.new(session.kernel.data, state, m)
+	__page = session.kernel.letters.page_of(m, FrameShare.shares(session.frame_share))   # days may pass before it is whole
 	__page_id = m.id
 	__lay_page(before if before != null and before.whole and not __page.whole else __page)
 	if not __page.whole:
@@ -348,7 +345,7 @@ func __read_step() -> bool:
 	if __page == null or session.kernel.state == null:
 		return true
 	var until := Time.get_ticks_usec() + READ_USEC
-	while not __page.work(session.kernel.data, session.kernel.state):
+	while not session.kernel.letters.read_on(__page):
 		if Time.get_ticks_usec() >= until:
 			return false
 	__lay_page(__page)

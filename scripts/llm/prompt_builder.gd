@@ -52,7 +52,7 @@ static func persona_context(id: String, state: GameState, data: DataRepository, 
 ## "- CODE: notes" for every legal action, then the laws LAW_SET may name
 ## (the model cannot read data/realm/laws.csv): each law's code, label, values and
 ## the value decreed now.
-static func action_catalog(state: GameState, data: DataRepository, laws: LawAnswers, land: LandAnswers, court: CourtAnswers) -> String:
+static func action_catalog(state: GameState, data: DataRepository, laws: LawAnswers, land: LandAnswers, court: CourtAnswers, muster: MusterAnswers) -> String:
 	var catalog := ""
 	for code: String in data.actions:
 		if ActionRule.executes(data, code):
@@ -66,7 +66,7 @@ static func action_catalog(state: GameState, data: DataRepository, laws: LawAnsw
 			catalog += "  %s: %s, %s, now %s\n" % [law, d.label, span,
 				laws.decreed(law)]
 	for company in data.companies:
-		if Msg.is_ok(Companies.hire_refusal(data, state, company)):
+		if Msg.is_ok(muster.hire_refusal(company)):
 			catalog += "Company for %s: %s, %s\n" % [Companies.HIRE, company, Words.text(data, state, Companies.offers(data)[data.companies.keys().find(company)].label)]
 	var roads := land.road_offers()
 	if not roads.is_empty():
@@ -108,10 +108,10 @@ static func realm_facts(state: GameState, realm: RealmAnswers) -> String:
 ## ledger clamp everything the model proposes, and the model may only move
 ## the fields RealmAnswers.world_fields offers.
 static func order_prompts(player_text: String, speaker_id: String, state: GameState,
-		data: DataRepository, laws: LawAnswers, land: LandAnswers, realm: RealmAnswers, court: CourtAnswers, people: PeopleAnswers) -> Dictionary:
+		data: DataRepository, laws: LawAnswers, land: LandAnswers, realm: RealmAnswers, court: CourtAnswers, muster: MusterAnswers, people: PeopleAnswers) -> Dictionary:
 	var persona := persona_context(speaker_id, state, data, people) if speaker_id != "" else \
 		"the court herald — a neutral clerk who records the ruler's orders and answers plainly."
-	var catalog := action_catalog(state, data, laws, land, court)
+	var catalog := action_catalog(state, data, laws, land, court, muster)
 	var ids := ", ".join(state.characters.keys())
 	var event_ctx := ""
 	if state.pending_event != null:

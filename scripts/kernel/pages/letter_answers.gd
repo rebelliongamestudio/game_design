@@ -69,3 +69,14 @@ func headlines_of(day: DayReply) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	out.assign(DayNews.lines(_repo, _state(), day))
 	return out
+
+
+## The page of `letter` as the king opens it (MissiveBoard.Page). With `in_parts` it is read from a copy of the
+## state, so that days may pass before `read_on` has made it whole.
+func page_of(letter: Missive, in_parts := false) -> MissiveBoard.Page:
+	return MissiveBoard.Page.new(_repo, StateTx.trial(_state()) if in_parts and letter.supply != null else _state(), letter)
+
+
+## Works out a little more of `page`; true once it is whole.
+func read_on(page: MissiveBoard.Page) -> bool:
+	return page.work(_repo, _state())

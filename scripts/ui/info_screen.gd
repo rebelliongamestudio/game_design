@@ -86,7 +86,7 @@ func _render() -> void:
 ## A column a story. A story never leaves the CHRONICLE once it has opened, so a column is
 ## filled again rather than made again, and its list stays where the player scrolled it.
 func __show_stories() -> void:
-	var stories := Chronicle.stories(session.kernel.data, session.kernel.state)
+	var stories := session.kernel.court.stories()
 	__stories.visible = not stories.is_empty()
 	__nothing_yet.visible = stories.is_empty()
 	while __stories.get_child_count() > stories.size():

@@ -161,9 +161,9 @@ func test_the_new_one_speaks_from_the_chair() -> void:
 
 
 func test_the_typed_order_knows_who_can_be_asked() -> void:
-	assert_string_contains(PromptBuilder.action_catalog(state, data, LawAnswers.new(data, func() -> GameState: return state), LandAnswers.new(data, func() -> GameState: return state), SuiteData.court(data, state)), "seat chancellor: %s, %s, %s" % [QUEEN, CORINA, TESSA])
+	assert_string_contains(PromptBuilder.action_catalog(state, data, LawAnswers.new(data, func() -> GameState: return state), LandAnswers.new(data, func() -> GameState: return state), SuiteData.court(data, state), MusterAnswers.new(data, func() -> GameState: return state)), "seat chancellor: %s, %s, %s" % [QUEEN, CORINA, TESSA])
 	__fill(QUEEN)
-	assert_false("Candidates for" in PromptBuilder.action_catalog(state, data, LawAnswers.new(data, func() -> GameState: return state), LandAnswers.new(data, func() -> GameState: return state), SuiteData.court(data, state)))
+	assert_false("Candidates for" in PromptBuilder.action_catalog(state, data, LawAnswers.new(data, func() -> GameState: return state), LandAnswers.new(data, func() -> GameState: return state), SuiteData.court(data, state), MusterAnswers.new(data, func() -> GameState: return state)))
 
 
 ## A scene that means Aldwin Reeve does not play for whoever has his chair.
