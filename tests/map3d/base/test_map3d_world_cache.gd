@@ -204,6 +204,31 @@ func test_the_same_scene_opened_again_reads_no_houses_again() -> void:
 	Map3DAssetCache.clear()
 
 
+## The ground a camp keeps off is worked out once, and again only when something it is made of is another.
+func test_the_clear_ground_is_kept_for_the_next_view() -> void:
+	Map3DAssetCache.clear()
+	var repo := session.kernel.data
+	var ask := func(world: Node3D, step: float, meta := WORLD) -> Map3DCampGround:
+		var ctx := Map3DContext.new(repo, meta, world)
+		ctx.clear_ground.find(ctx, step)
+		ctx.clear_ground.finish()
+		return ctx.clear_ground.find(ctx, step)
+	var a: Node3D = autofree(Map3DWorldLoader.instance(_fixture))
+	var first: Map3DCampGround = ask.call(a, 400.0)
+	assert_not_null(first)
+	assert_true(is_same(ask.call(autofree(Map3DWorldLoader.instance(_fixture)), 400.0), first), "the same scene opened again")
+	assert_false(is_same(ask.call(a, 300.0), first), "another step along the roads")
+	first = ask.call(a, 400.0)
+	var width := repo.bal("map3d_road_width_m")
+	repo.balance["map3d_road_width_m"] = width * 2.0
+	assert_false(is_same(ask.call(a, 400.0), first), "wider roads")
+	repo.balance["map3d_road_width_m"] = width
+	first = ask.call(a, 400.0)
+	assert_true(is_same(ask.call(autofree(Map3DWorldLoader.instance(_other)), 400.0), first), "another scene: the houses lie where the same file has them")
+	assert_false(is_same(ask.call(a, 400.0, WORLD.merged({"m_per_px": 25.0}, true)), first), "a world of another measure")
+	Map3DAssetCache.clear()
+
+
 func test_another_world_gets_the_houses_without_the_first_ones_seats() -> void:
 	var csv := session.kernel.data.map3d_dir() + "/bake/houses.csv"
 	var a: Node3D = autofree(Node3D.new())

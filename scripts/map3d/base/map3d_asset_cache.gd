@@ -4,7 +4,7 @@ extends RefCounted
 ## as Map3DWorldCache keeps the world: a screen switch frees its
 ## view, and the next one would load it all again — the regiments' and couriers'
 ## .glb models (~0.5 s), the house meshes (~1.1 s),
-## the bake's houses.csv (~0.26 s) and the woods' clumps (Map3DLayerTrees,
+## the bake's houses.csv (~0.26 s), the ground a camp keeps off (~1.3 s) and the woods' clumps (Map3DLayerTrees,
 ## ~0.5 s; kept there, by its own inputs) — ~2.4 s a swap, measured.
 ##
 ## Only what is read-only is kept: a view still makes its OWN nodes and its
@@ -21,6 +21,8 @@ static var _streets_key := ""
 static var _streets: Dictionary[String, Array] = {}
 static var _quays_key := ""
 static var _quays: Dictionary[String, Array] = {}
+static var _clear_ground: Map3DCampGround
+static var _clear_ground_of: Array = []  # what it was worked out of (__clear_ground_key)
 
 
 ## The PackedScene at `path`, loaded once; null when there is none.
@@ -110,8 +112,41 @@ static func quays(csv_path: String, place: Callable) -> Dictionary[String, Array
 	return _quays
 
 
+## The ground of `ctx`'s world that a camp and a town's fire keep off, as a view before worked it out; null
+## when none did, or it was made of something else. It is read only.
+static func clear_ground(ctx: Map3DContext, road_step: float) -> Map3DCampGround:
+	return _clear_ground if _clear_ground != null and _clear_ground_of == __clear_ground_key(ctx, road_step) else null
+
+
+## Keeps `ground`, worked out of `ctx`'s world (Map3DCampGround.of), for the next view.
+static func keep_clear_ground(ctx: Map3DContext, road_step: float, ground: Map3DCampGround) -> void:
+	var key := __clear_ground_key(ctx, road_step)
+	if not key.is_empty():
+		_clear_ground = ground
+		_clear_ground_of = key
+
+
+## All that Map3DCampGround.of reads. The houses and the streets go by their files: where they lie is the
+## file's, and only their seats, which it does not read, are the ground's. [] when `ctx`'s are not the kept ones.
+static func __clear_ground_key(ctx: Map3DContext, road_step: float) -> Array:
+	if not is_same(ctx.houses(), _houses) or not is_same(ctx.farms(), _farms) or not is_same(ctx.streets(), _streets):
+		return []
+	var rivers := ctx.repo.map3d_dir().path_join("rivers.json")
+	return [_houses_key, _streets_key, ctx.repo.map3d_dir(), ctx.meta.duplicate(true), road_step, ctx.repo.routes.hash(),
+		FileAccess.get_modified_time(rivers) if FileAccess.file_exists(rivers) else 0,
+		ctx.repo.bal("map3d_road_width_m"), ctx.repo.bal("map3d_trail_width_m"),
+		ctx.repo.bal("map3d_river_split_rise_m"), ctx.repo.bal("map_route_smoothing_steps")]
+
+
+## The next view works the clear ground out itself, as the first one does (a test of how it waits for it).
+static func forget_clear_ground() -> void:
+	_clear_ground = null
+	_clear_ground_of = []
+
+
 ## Forget everything (a test that rebuilds an asset in place).
 static func clear() -> void:
+	forget_clear_ground()
 	_scenes.clear()
 	_models.clear()
 	_houses_key = ""

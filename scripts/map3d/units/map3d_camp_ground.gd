@@ -1,7 +1,7 @@
 class_name Map3DCampGround
 extends RefCounted
 ## What a camp's facilities (Map3DUnitCamps) and a town's fires (Map3DLayerFires) keep off: the houses, the roads, trails and streets, the
-## rivers and the sea of a built world. Worked out once, in the background (`of` reads
+## rivers and the sea of a built world. Worked out once, in the background, and kept for the next view of the same world (Map3DAssetCache; `of` reads
 ## only what never changes in a session), and kept in a grid, so a facility is compared with what
 ## stands near it. View-only.
 
@@ -10,11 +10,19 @@ extends RefCounted
 class Seeker:
 	var __ground: Map3DCampGround
 	var __job: FrameJob
+	var __of: WeakRef  ## the context asked for: it keeps this, so this must not keep it
+	var __step := 0.0  ## ... and the step
 
 
-	## The ground, null until it is found; asked for the first time, a thread sets out.
+	## The ground, null until it is found; asked for the first time, a thread sets out, unless a view before
+	## has worked out this very ground (Map3DAssetCache).
 	func find(ctx: Map3DContext, road_step: float) -> Map3DCampGround:
 		if __ground == null and (__job == null or not __job.pending):
+			__ground = Map3DAssetCache.clear_ground(ctx, road_step)
+			if __ground != null:
+				return __ground
+			__of = weakref(ctx)
+			__step = road_step
 			__job = FrameJob.new(FrameWork.For.NOW, __Survey.new(ctx, road_step), __take, "map3d camp ground")
 			FrameShare.soon(ctx.share, __job)
 		return __ground
@@ -26,7 +34,10 @@ class Seeker:
 			__job.finish()
 
 
-	func __take(ground: Map3DCampGround) -> void: __ground = ground
+	func __take(ground: Map3DCampGround) -> void:
+		__ground = ground
+		if __of.get_ref() != null:
+			Map3DAssetCache.keep_clear_ground(__of.get_ref(), __step, ground)
 
 
 class __Survey extends FrameLabour:

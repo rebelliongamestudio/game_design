@@ -151,6 +151,47 @@ func test_no_mesh_has_a_hole_you_could_see_through() -> void:
 					% [type, int(result["flipped_faces"])])
 
 
+## The search itself, which sends one ray in three: a closed box shows none of its inside, and a window in its
+## wall is found wherever it lies between the rays, from the width at which a hole is one.
+func test_a_window_in_a_box_is_found_wherever_it_lies() -> void:
+	assert_eq(_inside_seen_m(__box(Rect2())), 0.0, "a closed box")
+	for shift in 6:   # a quarter of a ray's step apart, over a whole stride of three rays
+		var at := Vector2(-1.0 + shift * RAY_STEP_M * 0.25, -0.8)
+		assert_gte(_inside_seen_m(__box(Rect2(at, Vector2.ONE * (HOLE_MAX_M + RAY_STEP_M)))), HOLE_MAX_M, "at %s" % at)
+
+
+## A box 8 m wide, 6 m high and 5 m deep, every face looking out, with `window` cut in its front.
+static func __box(window: Rect2) -> ArrayMesh:
+	var half := Vector3(4.0, 3.0, 2.5)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var face := func(middle: Vector3, right: Vector3, up: Vector3, part: Rect2) -> void:
+		var corner := func(at: Vector2) -> Vector3: return middle + right * at.x + up * at.y
+		var a: Vector3 = corner.call(part.position)
+		var b: Vector3 = corner.call(Vector2(part.end.x, part.position.y))
+		var c: Vector3 = corner.call(part.end)
+		var d: Vector3 = corner.call(Vector2(part.position.x, part.end.y))
+		for v: Vector3 in [a, c, b, a, d, c]:
+			st.add_vertex(v)
+	var wall := Rect2(-half.x, -half.y, half.x * 2.0, half.y * 2.0)
+	var side := Rect2(-half.z, -half.y, half.z * 2.0, half.y * 2.0)
+	var lid := Rect2(-half.x, -half.z, half.x * 2.0, half.z * 2.0)
+	face.call(Vector3(0, 0, -half.z), Vector3.LEFT, Vector3.UP, wall)
+	face.call(Vector3(half.x, 0, 0), Vector3.FORWARD, Vector3.UP, side)
+	face.call(Vector3(-half.x, 0, 0), Vector3.BACK, Vector3.UP, side)
+	face.call(Vector3(0, half.y, 0), Vector3.RIGHT, Vector3.FORWARD, lid)
+	face.call(Vector3(0, -half.y, 0), Vector3.RIGHT, Vector3.BACK, lid)
+	# the front, in the strips that a window leaves of it
+	var front := Vector3(0, 0, half.z)
+	var cut := window if window.has_area() else Rect2(wall.position, Vector2.ZERO)
+	face.call(front, Vector3.RIGHT, Vector3.UP, Rect2(wall.position.x, wall.position.y, cut.position.x - wall.position.x, wall.size.y))
+	face.call(front, Vector3.RIGHT, Vector3.UP, Rect2(cut.end.x, wall.position.y, wall.end.x - cut.end.x, wall.size.y))
+	if window.has_area():
+		face.call(front, Vector3.RIGHT, Vector3.UP, Rect2(cut.position.x, wall.position.y, cut.size.x, cut.position.y - wall.position.y))
+		face.call(front, Vector3.RIGHT, Vector3.UP, Rect2(cut.position.x, cut.end.y, cut.size.x, wall.end.y - cut.end.y))
+	return st.commit()
+
+
 func _manifold_check(mesh: Mesh) -> Dictionary:
 	# A directed-edge census over quantized vertex POSITIONS, not indices:
 	# glTF re-export duplicates vertices per face, so position is the only
@@ -270,32 +311,56 @@ func _biggest_hole_m(border_adj: Dictionary, at_mm: Array[Vector3i]) -> float:
 	return biggest
 
 
-## How wide the inside shows at the least, in metres: rows of rays from all round and above, half a metre
-## apart, and the longest run of them in a row that meet a face from behind first.
+## The rays _inside_seen_m sends stand this far apart, metres.
+const RAY_STEP_M := 0.5
+## So many of them in a row are HOLE_MAX_M wide, from the first to the last.
+const RAYS_IN_A_HOLE := int(HOLE_MAX_M / RAY_STEP_M) + 1
+
+
+## How wide the inside shows at the least, in metres: rows of rays from all round and above, and the longest
+## run of them in a row that meet a face from behind first. A run of RAYS_IN_A_HOLE has a ray in one column of
+## every so many: only those are sent, and one that sees the inside is followed to both ends of its run. So
+## a hole of HOLE_MAX_M is always found and measured whole; a narrower one may read as 0.
 func _inside_seen_m(mesh: Mesh) -> float:
-	const STEP := 0.5
 	var solid := mesh.generate_triangle_mesh()
 	var faces := solid.get_faces()
-	var middle := mesh.get_aabb().get_center()
-	var reach := mesh.get_aabb().size.length() * 0.5
-	var rays := ceili(reach / STEP)
+	var box := mesh.get_aabb()
+	var reach := box.size.length() * 0.5
 	var widest := 0
 	for pitch: float in [0.0, 30.0, 60.0]:
 		for turn in 12:
 			var eye := Basis.from_euler(Vector3(deg_to_rad(-pitch), TAU * turn / 12.0, 0.0))
-			for row in range(-rays, rays + 1):
-				var run := 0
-				for column in range(-rays, rays + 1):
-					# a hair off the grid, or a ray runs along a seam
-					var from := middle + eye * Vector3(column * STEP + 0.013, row * STEP + 0.017, reach + 1.0)
-					var hit := solid.intersect_ray(from, -eye.z)
-					var behind := false
-					if not hit.is_empty():      # the hit's own normal is turned to the ray, so by the winding
-						var f := int(hit["face_index"]) * 3
-						behind = Plane(faces[f], faces[f + 1], faces[f + 2]).normal.dot(eye.z) < 0.0
-					run = run + 1 if behind else 0
-					widest = maxi(widest, run)
-	return maxi(widest - 1, 0) * STEP
+			# no ray meets the mesh further from the middle than its box as this eye sees it
+			var half := Vector2.ZERO
+			for corner in 8:
+				var at := box.get_endpoint(corner) - box.get_center()
+				half = half.max(Vector2(absf(at.dot(eye.x)), absf(at.dot(eye.y))))
+			var columns := ceili(half.x / RAY_STEP_M) + 1
+			var rows := ceili(half.y / RAY_STEP_M) + 1
+			for row in range(-rows, rows + 1):
+				var column := -columns
+				while column <= columns:
+					var last := column
+					if __sees_inside(solid, faces, box.get_center(), eye, reach, column, row):
+						var first := column
+						while __sees_inside(solid, faces, box.get_center(), eye, reach, first - 1, row):
+							first -= 1
+						while __sees_inside(solid, faces, box.get_center(), eye, reach, last + 1, row):
+							last += 1
+						widest = maxi(widest, last - first + 1)
+					column = last + RAYS_IN_A_HOLE
+	return maxi(widest - 1, 0) * RAY_STEP_M
+
+
+## Whether the ray of `eye` in this column and row meets a face of `solid` from behind first.
+func __sees_inside(solid: TriangleMesh, faces: PackedVector3Array, middle: Vector3, eye: Basis, reach: float, column: int, row: int) -> bool:
+	# a hair off the grid, or a ray runs along a seam
+	var from := middle + eye * Vector3(column * RAY_STEP_M + 0.013, row * RAY_STEP_M + 0.017, reach + 1.0)
+	var hit := solid.intersect_ray(from, -eye.z)
+	if hit.is_empty():
+		return false
+	var f := int(hit["face_index"]) * 3   # the hit's own normal is turned to the ray, so by the winding
+	return Plane(faces[f], faces[f + 1], faces[f + 2]).normal.dot(eye.z) < 0.0
 
 
 func _first_mesh(node: Node) -> Mesh:
