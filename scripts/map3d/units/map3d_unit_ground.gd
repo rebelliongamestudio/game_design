@@ -120,7 +120,7 @@ func boxes(units: Map3DLayerUnits, repo: DataRepository, eye: Vector2, far_m: fl
 			if rider != null:
 				for at in rider.clear_at():
 					out.append(Box.new(at, Vector2.ZERO, 0.0, pad, node_y))
-		out.append_array(units.camp_clearings(repo.bal("map3d_unit_clear_pad")).filter(func(b: Box) -> bool:
+		out.append_array(units.camp_clearings(repo.bal("map3d_camp_clear_pad")).filter(func(b: Box) -> bool:
 			return eye.distance_to(b.at) <= far_m))
 	__kept = seen
 	out = out.filter(func(b: Box) -> bool: return not b.outside(frame))

@@ -277,6 +277,18 @@ func test_a_camp_keeps_off_water_and_what_is_built() -> void:
 	assert_eq(_seen(_pitched(_land(flat, 100.0), _on_open_ground(), Vector2(250, 250), false)).size(), 0, "none past the land's end")
 
 
+## Beside a bank a camp's pieces take the gentle ground; where all of it is as steep they are seen all the same.
+func test_a_facility_takes_a_gentle_spot_before_a_steep_one() -> void:
+	var bank := func(p: Vector2) -> float: return 50.0 + maxf(p.x - 250.0, 0.0) * 1.5
+	var most := SuiteData.repo().bal("army_camp_max_slope") / 1000.0
+	var beside := _seen(_pitched(_land(bank), _on_open_ground(), Vector2(240, 250), false, 4.0))
+	assert_eq(beside.size(), Map3DUnitCamps.FACILITIES.size())
+	for facility in beside:
+		assert_lte(absf(facility.global_basis.x.y / facility.global_basis.x.x), most, facility.name)
+	var on_it := _seen(_pitched(_land(bank), _on_open_ground(), Vector2(400, 250), false, 4.0))
+	assert_eq(on_it.size(), Map3DUnitCamps.FACILITIES.size(), "seen on the bank too")
+
+
 static func _on_open_ground() -> Map3DUnitCamps:
 	var out := Map3DUnitCamps.new()
 	out._ground = Map3DCampGround.new()

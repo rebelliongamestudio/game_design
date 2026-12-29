@@ -2,9 +2,10 @@ class_name Map3DUnitCamps
 extends RefCounted
 ## Snapshot-only camp presentation. Facilities stay at the saved site and go up and come down with what the
 ## saved camp says stands. Where a camp may stand is the kernel's rule (CampSystem), so what it says stands is
-## shown: each facility follows the slope it lies on with its posts plumb, and its men have felled the trees
-## there (`clearings`, for Map3DUnitGround). It keeps off water and off what is built (Map3DCampGround). The first
-## camp of a view has that ground worked out on a worker thread and is pitched once it is there.
+## shown: each facility follows the slope it lies on with its posts plumb, on a gentle spot where there is one,
+## and its men have felled the trees there (`clearings`, for Map3DUnitGround). It keeps off water and off what
+## is built (Map3DCampGround). The first camp of a view has that ground worked out on a worker thread and is
+## pitched once it is there.
 
 const FACILITIES := ["CommandTent", "TentA", "TentB", "SupplyCart", "Stores", "Watch"]
 const TENTS := ["CommandTent", "TentA", "TentB"]  ## these rise and sink as they go up and come down
@@ -254,13 +255,23 @@ func _layout(ctx: Map3DContext, root: Node3D) -> void:
 		var at := Vector2(node.global_position.x, node.global_position.z)
 		var h := Map3DHouse.new("", at, scale, rad_to_deg(yaw))
 		var step := maxf(box.size.x, box.size.z) * scale
+		var steep: Array[Vector3] = []  # the free spots steeper than a camp's ground may be: how steep, x, z
 		var found: Variant = clear_site(at, step, func(p: Vector2) -> bool:
 			h.at = p
-			return _clear(ctx, h, box, placed))
+			if not _clear(ctx, h, box, placed):
+				return false
+			var under := __lie(ctx, h, box)
+			var rises := Vector2(under.x, under.z).length()
+			if rises > ctx.repo.bal("army_camp_max_slope") / 1000.0:
+				steep.append(Vector3(rises, p.x, p.y))
+				return false
+			return true)
+		if found == null and not steep.is_empty():
+			steep.sort()
+			found = Vector2(steep[0].y, steep[0].z)  # the gentlest
 		if found != null:
 			h.at = found
-			var lie := lie_of(Map3DHouses.footprint_grid(h, box, ctx.repo.bal("map3d_house_ground_inset"),
-				int(ctx.repo.bal("map3d_house_ground_samples"))), found, ctx.height_at)
+			var lie := __lie(ctx, h, box)
 			# a shear and not a turn: what lies along the ground follows it, what stands on it stays plumb
 			node.global_transform = Transform3D(
 				Basis(Vector3(1.0, lie.x, 0.0), Vector3.UP, Vector3(0.0, lie.z, 1.0)) * node.global_basis,
@@ -269,6 +280,12 @@ func _layout(ctx: Map3DContext, root: Node3D) -> void:
 		facilities.append({"node": node, "basis": node.basis, "placed": found != null, "high": box.size.y * scale,
 			"ground": MapGeometry.bounds(placed[-1]) if found != null else Rect2()})
 	root.set_meta("facilities", facilities)
+
+
+## How the land lies under a facility of bounds `box` at `h` (lie_of).
+static func __lie(ctx: Map3DContext, h: Map3DHouse, box: AABB) -> Vector3:
+	return lie_of(Map3DHouses.footprint_grid(h, box, ctx.repo.bal("map3d_house_ground_inset"),
+		int(ctx.repo.bal("map3d_house_ground_samples"))), h.at, ctx.height_at)
 
 
 ## Whether a facility of bounds `box` may stand at `h`: off the ground's obstacles and the `placed`
