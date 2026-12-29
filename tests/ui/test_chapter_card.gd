@@ -61,7 +61,7 @@ func __answer_the_ending() -> void:
 
 
 func __talk() -> ConversationScene:
-	root.audience_with(ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm))
+	root.audience_with(ConversationBeats.event_presenter(session.kernel))
 	return root.current_screen as ConversationScene
 
 

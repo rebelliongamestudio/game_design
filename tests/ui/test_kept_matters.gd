@@ -25,7 +25,7 @@ func _a_month_with_two_matters() -> Array[String]:
 
 
 func _waiting() -> Array[String]:
-	return ConversationBeats.waiting(session.kernel.current_report, session.kernel.state, session.kernel.data, session.kernel.court)
+	return ConversationBeats.waiting(session.kernel.current_report, session.kernel)
 
 
 func _orders() -> Array:

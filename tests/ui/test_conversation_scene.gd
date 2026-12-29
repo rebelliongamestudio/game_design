@@ -117,7 +117,7 @@ func test_the_presenter_stays_until_waved_on() -> void:
 	c.reply_buttons()[1].pressed.emit()   # the first would close the talk on a manor
 	session.fixture(func(st: GameState) -> void: EventEffects.apply("leave_court:steward:gone", st, session.kernel.data))
 	await wait_process_frames(3)
-	var next := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm)
+	var next := ConversationBeats.event_presenter(session.kernel)
 	assert_eq(session.kernel.state.pending_event.event_id, "war_01", "the next event waits")
 	assert_ne(next, "char_steward", "and somebody else brings it")
 	c.reword()
@@ -662,7 +662,7 @@ func test_an_event_uses_the_same_window() -> void:
 	assert_eq(c.event_popup(), c.audience_window())
 	assert_true(c.audience_window().is_visible_in_tree())
 	assert_ne(c.sheet_name(), "", "the event's title heads the sheet")
-	var presenter := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm)
+	var presenter := ConversationBeats.event_presenter(session.kernel)
 	if presenter != "":
 		assert_true(c.get_node("%Figure").visible, "its presenter stands at the sheet")
 		assert_string_contains((c.get_node("%NameSeat") as Label).text,

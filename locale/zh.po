@@ -28839,9 +28839,6 @@ msgstr "军事"
 msgid "ui.skill_short.sk_steward"
 msgstr "管理"
 
-msgid "ui.speaker.clerk"
-msgstr "宫廷书记"
-
 msgid "ui.speaker.council"
 msgstr "议会"
 

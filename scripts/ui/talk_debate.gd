@@ -116,14 +116,14 @@ func __add_answers(beat: ConversationBeats.OfDebate) -> void:
 func __words(beat: ConversationBeats.OfDebate) -> Variant:
 	if __lines != null:
 		return __lines.of(beat.debate, beat.speaker)
-	var c := __stage.session.kernel.state.characters[beat.speaker] as Character
+	var c := __stage.session.kernel.people.person(beat.speaker)
 	var leans := "more" if float(c.ideology[beat.debate.axis]) > 0.0 else "less"
 	return __line("debate_%s_%s_%s" % [beat.debate.axis, leans, "against" if beat.is_answer else "for"], beat.speaker)
 
 
 func __line(key: String, who: String) -> Variant:
-	var state := __stage.session.kernel.state
-	return TemplateVoicer.line(__stage.session.kernel.data, key, (state.characters[who] as Character).traits, __stage.session.kernel.time.tick())
+	var kernel := __stage.session.kernel
+	return TemplateVoicer.line(kernel.data, key, kernel.people.person(who).traits, kernel.time.tick())
 
 
 ## What a ruling for `side` does to the two, without its figures.

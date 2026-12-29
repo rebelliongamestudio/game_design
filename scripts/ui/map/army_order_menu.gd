@@ -247,7 +247,7 @@ func __add_drill_row(code: String) -> void:
 func __drill() -> void:
 	var request := session.kernel.orders.drill().request
 	var outcome: OrderOutcome = await session.ask(&"try_execute", [request])
-	session.publish_news(CourtWords.done(session.kernel.data, session.kernel.state, request.action_code) if outcome.ok else outcome.error)
+	session.publish_news(CourtWords.done(session.kernel, request.action_code) if outcome.ok else outcome.error)
 
 
 ## The regiment's supply rows: offered only for a land regiment of the realm.

@@ -350,7 +350,7 @@ func publish_news(said: Dictionary) -> void:
 
 ## Voices a pending event's scene through the Voicer (Voicer.voice_event).
 func voice_event_scene(event: PendingEvent, cb: Callable) -> void:
-	__voice.voicer().voice_event(event, kernel.state, kernel.data, kernel.court, cb)
+	__voice.voicer().voice_event(event, kernel, cb)
 
 ## The words of a council debate, from one model call for both voices, which every opening of
 ## its scene shares while the game runs. `cb` gets a DebateLines, or null when none came
@@ -367,7 +367,7 @@ func voice_debate(debate: CouncilDebate, cb: Callable) -> void:
 		return
 	__debate_asked = true
 	var day := debate.since_day
-	__voice.voicer().debate(debate, kernel.state, kernel.data, kernel.realm, kernel.people, func(lines: DebateLines) -> void:
+	__voice.voicer().debate(debate, kernel, func(lines: DebateLines) -> void:
 		if day != __debate_day:
 			return
 		__debate_asked = false
@@ -413,8 +413,8 @@ func submit_free_text(text: String, cb: Callable, speaker_hint: String = "",
 	# One call, two parts: the kernel picks who answers
 	# BEFORE the call so the model speaks in one persona.
 	var speaker := kernel.people.speaker_for(text, speaker_hint, heard_by)
-	var event_id := PendingEvent.id_of(kernel.state.pending_event)
-	__voice.voicer().order(text, speaker, kernel.state, kernel.data, kernel.laws, kernel.land, kernel.realm, kernel.court, kernel.muster, kernel.people,
+	var event_id := kernel.court.event_waiting()
+	__voice.voicer().order(text, speaker, kernel,
 		func(answer: CourtAnswer) -> void:
 			if not Msg.is_ok(answer.error):
 				cb.call(OrderReply.none(answer.error))
@@ -425,8 +425,8 @@ func submit_free_text(text: String, cb: Callable, speaker_hint: String = "",
 			if kernel.people.addressed_absent(answer.addressed, heard_by):
 				# The player named someone who is NOT here:
 				# the herald's note replaces the model's voice.
-				result.said = CourtWords.nobody_here(kernel.data, kernel.state)
+				result.said = CourtWords.nobody_here(kernel)
 			elif answer.narrative != "":
 				run(&"hear", [speaker, answer.narrative, heard_by])
-				result.said = CourtWords.said_by(kernel.state, speaker, answer.narrative)
+				result.said = CourtWords.said_by(kernel, speaker, answer.narrative)
 			cb.call(result))

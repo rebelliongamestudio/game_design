@@ -161,3 +161,47 @@ func test_the_story_before_the_crown() -> void:
 		assert_false(k.court.is_crown_lost(), when))
 	__run(&"fixture", [func(s: GameState) -> void: s.metrics["unrest"] = 100.0])
 	assert_true(k.court.worries("unrest"))
+
+
+func test_who_holds_the_seats() -> void:
+	__lose(["steward"])
+	var seats := k.court.seats()
+	assert_eq(Dictionary(seats), Dictionary(k.state.council), "the empty ones too")
+	assert_eq(seats.keys(), k.state.council.keys(), "in the council's order")
+	assert_eq(k.court.holder_of("marshal"), k.state.council["marshal"])
+	assert_eq(k.court.holder_of("steward"), "")
+	assert_eq(k.court.holder_of("no such seat"), "")
+	seats["marshal"] = "you"
+	assert_ne(k.court.holder_of("marshal"), "you", "a copy")
+
+
+func test_the_event_before_the_crown() -> void:
+	__run(&"fixture", [func(s: GameState) -> void: s.pending_event = null])
+	assert_eq(k.court.event_waiting(), "")
+	assert_null(k.court.event())
+	__run(&"fixture", [func(s: GameState) -> void:
+		s.pending_event = PendingEvent.of("ev_test", "a title")
+		s.pending_event.offer("yes", "Yes")])
+	assert_eq(k.court.event_waiting(), "ev_test")
+	var event := k.court.event()
+	assert_eq(event.to_dict(), k.state.pending_event.to_dict())
+	event.offer("no", "No")
+	assert_false(k.state.pending_event.offers("no"), "a copy")
+
+
+func test_whom_the_king_has_heard() -> void:
+	var marshal := k.court.holder_of("marshal")
+	assert_false(k.court.was_heard(marshal))
+	__run(&"fixture", [func(s: GameState) -> void: s.heard_ids.append(marshal)])
+	assert_true(k.court.was_heard(marshal))
+	assert_false(k.court.was_heard(k.court.holder_of("steward")))
+	assert_false(k.court.is_heard_out())
+	__run(&"fixture", [func(s: GameState) -> void: s.heard_all = true])
+	assert_true(k.court.is_heard_out())
+	assert_true(k.court.was_heard(k.court.holder_of("steward")), "with the whole council")
+
+
+func test_the_phase_the_king_keeps_the_council_to() -> void:
+	assert_false(k.court.keeps_to_a_phase())
+	__run(&"keep_council_phase", [CouncilPhase.GUIDED])
+	assert_true(k.court.keeps_to_a_phase())

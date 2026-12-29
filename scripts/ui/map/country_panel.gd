@@ -143,9 +143,9 @@ func __shortened(line: Variant) -> Variant:
 		.map(func(role: AuthoredPerson) -> String: return role.id)
 	# the council sits at the player's court, on the roster or not
 	if state != null and _shown_code == data.resolve_realm("player_realm"):
-		for seat: String in state.council:
-			if not state.council[seat] in principals:
-				principals.append(state.council[seat])
+		for id: String in session.kernel.court.seats().values():
+			if not id in principals:
+				principals.append(id)
 	var named: Array = principals.map(func(id: String) -> Dictionary: return Msg.person(id))
 	var others := court.size() - roles.filter(func(role: AuthoredPerson) -> bool: return role.id in principals).size()
 	if principals.is_empty():
