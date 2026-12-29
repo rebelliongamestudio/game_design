@@ -6,8 +6,7 @@
 // ON the line, NORMAL the side each grows toward, pushed `width_m` apart and
 // lifted `lift_m` off the sheet; UV.x the metres along the line from the
 // town, UV.y 0..1 across. A dash is `dash_m` long every `dash_m + gap_m`; a
-// NEGATIVE UV.x (the tick, and the part of the enemy's road his wagons use) is
-// drawn whole. Still — nothing flows on a broken
+// NEGATIVE UV.x (the tick) is drawn whole. Still — nothing flows on a broken
 // line. Table metres, so it lies on the sheet like its ink.
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_mix, shadows_disabled, fog_disabled;

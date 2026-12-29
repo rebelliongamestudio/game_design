@@ -1,12 +1,14 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://scripts/war_room/war_supply_broken.gdshader" id="1_eroad"]
+[ext_resource type="Shader" path="res://scripts/war_room/war_enemy_road.gdshader" id="1_eroad"]
 
 [resource]
-render_priority = 0
+render_priority = 1
 shader = ExtResource("1_eroad")
 shader_parameter/colour = Color(0.56, 0.165, 0.125, 0.95)
-shader_parameter/width_m = 0.011
-shader_parameter/lift_m = 0.0007
+shader_parameter/width_m = 0.022
+shader_parameter/core_share = 0.4
+shader_parameter/lift_m = 0.0009
 shader_parameter/dash_m = 0.016
 shader_parameter/gap_m = 0.011
+shader_parameter/bar_m = 0.004

@@ -3,7 +3,7 @@ extends RefCounted
 ## The supply roads laid on the war room's sheet: the flowing ones and the
 ## broken (FRONT) ones, drawn dark dashed, read on a state change and laid from
 ## where the pieces stand. With them the enemy's roads and camps the crown knows
-## of (EnemyFood.roads, known_camps), never the truth: a red line, whole where his wagons
+## of (EnemyFood.roads, known_camps), never the truth: a red line with bars across it, whole where his wagons
 ## roll and in dashes beyond a cut, as on the 3D map. WarRoomView makes one
 ## (`supply_marks`) over its SupplyFlow, SupplyBroken and EnemyRoad meshes.
 
