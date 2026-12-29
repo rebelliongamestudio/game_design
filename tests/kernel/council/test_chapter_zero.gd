@@ -238,7 +238,7 @@ func test_no_scene_names_a_kingdom() -> void:
 func test_effect_ops_are_known_and_of_the_right_arity() -> void:
 	# A colon inside a reason silently truncates downstream (EventEffects
 	# indexes positionally), so wrong arity must fail loud here.
-	var arity := {"metric": 3, "gold": 3, "opinion": 4, "schedule": 3, "flag": 2,
+	var arity := {"metric": 3, "gold": 3, "opinion": 4, "schedule": 3, "schedule_day": 3, "await": 2, "flag": 2,
 		"promise": 4, "world": 4, "training": 3, "rel": 5, "attribute": 5, "branch": 2, "leave_court": 3, "clear_flag": 2, "hazard": 2,
 		"manor_work": 2, "show_manor": 2, "harvest_works": 2, "decree": 3, "learn": 4,
 		"return_court": 3, "hold": 3, "free": 3, "go_over": 5, "die": 3, "bond": 2,
@@ -338,7 +338,7 @@ func _targets_of(effects: String) -> Array:
 	var out: Array = []
 	for raw in effects.split(";", false):
 		var op := raw.strip_edges()
-		if op.begins_with("schedule:"):
+		if op.get_slice(":", 0) in ["schedule", "schedule_day", "await"]:
 			out.append(String(op.split(":")[1]))
 		elif op.begins_with("branch:"):
 			for rule: BranchRule in data.chapter_branches.get(op.split(":")[1], []):

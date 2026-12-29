@@ -162,7 +162,7 @@ erDiagram
 | `council_phase_kept` | 字符串 | 国王要议会一直停在哪个阶段（`council_phases.csv` 的 `phase`，如 `guided`）；空串表示随月份走。旧存档没有此键，读作空串；表里没有的代码也当空串 | `keep_council_phase` | 是 |
 | `heard_ids` / `heard_all` | 人物 id 数组 / bool | 本月哪些大臣的事已经听过，或整个议会已经开过；月末清空 | `mark_matters_heard` | 是 |
 | `wealth_tiers` | province → 0/1/2 | 各省贫富三档，每月结算后定格 | `Intel.settle_wealth_tiers` | 是 |
-| `event_state`、`pending_event`、`cooldowns`、`promises`、`recent_outcomes` | — | 事件调度、冷却、承诺（`promises`：[{`to`, `from_tick`, `due_tick`, `status`（`open`、`kept` 或 `broken`）, `order`}]，前四个键与 `loans` 相同；旧存档的 `character_id`、`made_tick`、`tick_due`、`promise_code` 照读）。`event_state` 是 `EventState`（见 `KERNEL_INTERNALS.md` §4）；它的 `reckoning`（`EventState.Reckoning`：`tick` 与四个 `figures`）是盟约清算那个月月初的数字，结局按它判；旧存档没有这个键，按当天的数字判 | `EventSystem`、`ActionSystem` | 是 |
+| `event_state`、`pending_event`、`cooldowns`、`promises`、`recent_outcomes` | — | 事件调度、冷却、承诺（`promises`：[{`to`, `from_tick`, `due_tick`, `status`（`open`、`kept` 或 `broken`）, `order`}]，前四个键与 `loans` 相同；旧存档的 `character_id`、`made_tick`、`tick_due`、`promise_code` 照读）。`event_state` 是 `EventState`（见 `KERNEL_INTERNALS.md` §4）；它的 `reckoning`（`EventState.Reckoning`：`tick` 与四个 `figures`）是盟约清算那个月月初的数字，结局按它判；旧存档没有这个键，按当天的数字判。`scheduled` 里按日子开场的一幕多一个 `due_day`（绝对日；-1 是没有期限，只等 `chapter_events.csv` 的 `awaits` 成立；按月开场的不写），`last_day_beat` 是上一幕这样开场的绝对日，没有过就不写（`PROLOGUE_ACTS.md` §7.1） | `EventSystem`、`ActionSystem` | 是 |
 
 ### 2.4 存档
 
