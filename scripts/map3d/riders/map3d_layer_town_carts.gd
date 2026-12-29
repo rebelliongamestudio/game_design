@@ -76,7 +76,7 @@ func show_day(events: Array) -> void:
 		if carts <= 0:
 			break
 		left -= carts
-		_trips.append(Map3DTownTrip.new(town, most[town]["regiment"], game.state().absolute_day(), carts))
+		_trips.append(Map3DTownTrip.new(town, most[town]["regiment"], game.time.today(), carts))
 
 
 ## The parties under way, for a tool or a test.

@@ -100,7 +100,7 @@ func _draw_aim() -> void:
 	if days <= 0 and st != null and src.game.units.day_march_m(pacer) > 0:
 		var ride := _courier_eta(pacer)
 		days = ride + src.game.units.march_days(pacer,
-			src.game.units.position_of(pacer), to_px, st.absolute_day() + ride, Array(wps))
+			src.game.units.position_of(pacer), to_px, src.game.time.today() + ride, Array(wps))
 	var text := MapRuler.reading(total, Map3DGeometry.map_unit(ctx.repo.map_info, ctx.meta))
 	if days > 0:
 		text += " · " + Words.say(repo, null, "words.days", {"n": days})

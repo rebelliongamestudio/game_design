@@ -108,18 +108,18 @@ func step(delta: float, may_run: Callable, on_day: Callable) -> void:
 		__settled_s += delta
 	else:
 		__say_couriers_setting_out()
-	if __spends if settling else __session.kernel.state.day_resolution == null:
+	if __spends if settling else not __session.kernel.time.is_day_under_way():
 		__banked += delta * days_per_s
 		if settling:
 			__banked = minf(__banked, 2.0)   # a day slower to settle than to pass leaves one behind it, no more
 	__on_day = on_day
 	var steps := 0
 	var due := 1.0 - minf(__settle_takes_s * LEAD * days_per_s, MAX_LEAD)
-	while not settling and (__banked >= due or __session.kernel.state.day_resolution != null) \
+	while not settling and (__banked >= due or __session.kernel.time.is_day_under_way()) \
 			and steps < MAX_DAYS_PER_FRAME and __speed > 0 and may_run.call():
 		__settling = true
 		__settled_s = 0.0
-		__spends = __session.kernel.state.day_resolution == null
+		__spends = not __session.kernel.time.is_day_under_way()
 		__stopped_short = false
 		steps += 1
 		FrameShare.soon(__session.frame_share, __day)
@@ -142,7 +142,7 @@ func __run_part() -> bool:
 		__settle_takes_s = __settled_s
 	if __spends:
 		__banked -= 1.0
-	if __after_watch > 0 and __session.kernel.state.absolute_day() >= __watch_until:
+	if __after_watch > 0 and __session.kernel.time.today() >= __watch_until:
 		var back := __after_watch
 		__after_watch = 0
 		if __speed == 1:
@@ -252,7 +252,7 @@ func decision_answered(reply: DecisionReply) -> void:
 ## back to the speed the clock had. A clock that is held does so once it is let go.
 func watch_a_day() -> void:
 	__after_watch = maxi(__resume_speed, __after_watch)
-	__watch_until = __session.kernel.state.absolute_day() + 2
+	__watch_until = __session.kernel.time.today() + 2
 	__resume_speed = 1
 	if __speed > 0:
 		set_speed(1)

@@ -193,7 +193,7 @@ func _draw_tails() -> bool:
 ## Search again each FLOWING line whose day or record moved since its road
 ## was searched; forget the lines no longer flowing. True when any changed.
 func _refresh_roads(st: GameState) -> bool:
-	var day := st.absolute_day()
+	var day := game.time.today()
 	var live := {}
 	var changed := false
 	var flowing := game.supply.lines_in(SupplyLines.FLOWING)

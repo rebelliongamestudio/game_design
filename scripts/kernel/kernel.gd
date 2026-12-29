@@ -60,6 +60,8 @@ var muster: MusterAnswers
 var war_room: WarRoomAnswers
 ## The cards of the LEFT column.
 var cards: CardAnswers
+## What the views ask about the time of the reign.
+var time: TimeAnswers
 ## What the views ask about the month under way.
 var month: MonthAnswers
 ## What the LEDGER asks.
@@ -135,6 +137,7 @@ func _init(repo: DataRepository) -> void:
 	muster = MusterAnswers.new(data, __state_now)
 	war_room = WarRoomAnswers.new(data, __state_now)
 	cards = CardAnswers.new(data, __state_now)
+	time = TimeAnswers.new(data, __state_now)
 	month = MonthAnswers.new(data, __state_now)
 	ledger = LedgerAnswers.new(data, __state_now)
 	__commands = {
