@@ -286,6 +286,7 @@ func _sync_symbol_nodes(list: Array) -> void:
 	if list.is_empty() and _symbol_nodes.is_empty(): return
 	var look := [symbols, symbols.glyphs.hash(), symbols.frames.hash(), symbols.marker_size,
 		symbols.line_px, symbols.frame_px, symbols.card_step, symbols.dash_px, symbols.ink, symbols.paper, symbols.selected_ink,
+		symbols.glyph_share.hash(), symbols.edge_px, symbols.shadow, symbols.shadow_px, symbols.crown_share,
 		symbols.font, symbols.font_px] if symbols != null else []
 	var changed := look != _ink_look
 	_ink_look = look
