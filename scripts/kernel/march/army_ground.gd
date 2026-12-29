@@ -241,11 +241,19 @@ static func reconcile(repo: DataRepository, state: GameState) -> void:
 ## code order.
 static func garrison_of(repo: DataRepository, state: GameState, town: String) -> Array:
 	var out: Array = []
+	var burg: Burg = repo.burgs.get(town)
+	var seat := ArmySeats.seat_of(repo, state, town)
+	var reach := ArmyTerrain.town_reach_px(repo, burg) if burg != null else 0.0
 	var codes: Array = state.regiments.keys()
 	codes.sort()
-	for c: Variant in codes:
-		if garrison_town(repo, state, String(c)) == town:
-			out.append(String(c))
+	for code: String in codes:
+		# one that has neither its seat nor its camp there and stands out of its reach is asked no further
+		var entry := state.regiments[code]
+		if burg != null and code != seat and entry.camp_town != town \
+				and Units.position_of(repo, state, Units.row(repo, code, state)).distance_to(burg.at) > reach:
+			continue
+		if garrison_town(repo, state, code) == town:
+			out.append(code)
 	return out
 
 
