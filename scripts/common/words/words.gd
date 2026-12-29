@@ -72,8 +72,8 @@ extends RefCounted
 ## have one (msgid_plural in the table), or English shows the key.
 
 ## The words for `m` in the current language; "" for a message that says
-## nothing. A String is a sentence a kernel source still writes itself
-## (I18N.md, "Migration order"): it is shown as it is.
+## nothing. A String is a sentence an older save holds, or a data text no table
+## mirrors (I18N.md §9): it is shown as it is.
 static func text(data: DataRepository, state: GameState, m: Variant) -> String:
 	if not m is Dictionary:
 		return m if m is String else str(m)
