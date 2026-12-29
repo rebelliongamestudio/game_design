@@ -6,6 +6,7 @@ extends RefCounted
 
 var defend := 1000
 var attack := 1000
+var braced := false           ## army_matchups.csv: the arm it meets sets its spears against this one's charge
 
 
 static func of(line: CsvLine, defend_column := "defend_permille") -> FightFactor:

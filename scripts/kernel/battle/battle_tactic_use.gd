@@ -8,6 +8,16 @@ extends RefCounted
 const TASKS_LEFT: Array[String] = ["retreat", "pursue"]  ## the unit tasks a tactic does not take the place of
 
 
+## A ride of the day (riding_out).
+class RideOut:
+	var foe := ""  ## the unit they ride at
+	var into_spears := false  ## they charge, and it sets its spears against them (BattleCharge.into_spears)
+
+	func _init(p_foe: String, p_into_spears := false) -> void:
+		foe = p_foe
+		into_spears = p_into_spears
+
+
 static func of(battle: Battle, code: String) -> String:
 	return String(battle.conduct.chosen().get(code, ""))
 
@@ -98,12 +108,12 @@ static func rides(repo: DataRepository, state: GameState, battle: Battle) -> Dic
 	return out
 
 
-## The horse that ride out in the round this day ends with, code -> the foe they ride at: by their tactic,
+## The horse that ride out in the round this day ends with, code -> their RideOut: by their tactic,
 ## or on a charge where they have none. Read while the day runs, the morning of the day the lines close
 ## included; nothing is written. A chase or a storm has no such ride. `fights`: the day's
 ## (BattleEngagement.pairs) where the caller has them; before the lines close they are not yet his to have.
-static func riding_out(repo: DataRepository, state: GameState, battle: Battle, fights: Array[LinePair] = []) -> Dictionary:
-	var out := {}
+static func riding_out(repo: DataRepository, state: GameState, battle: Battle, fights: Array[LinePair] = []) -> Dictionary[String, RideOut]:
+	var out: Dictionary[String, RideOut] = {}
 	if battle.town != "":
 		return out
 	var met := battle
@@ -119,10 +129,11 @@ static func riding_out(repo: DataRepository, state: GameState, battle: Battle, f
 			var foe := pair.faced(side)
 			for code in pair.fighters(side):
 				var tactic := of(met, code)
-				var rides_at := BattleCharge.charging(repo, state, met, code, foe) if tactic in ["", "charge"] \
+				var charges := tactic in ["", "charge"]
+				var rides_at := BattleCharge.charging(repo, state, met, code, foe) if charges \
 					else repo.battle_tactics[tactic].needs_open_side and acts(repo, state, met, code, foe)
 				if rides_at:
-					out[code] = foe
+					out[code] = RideOut.new(foe, charges and BattleCharge.into_spears(repo, state, code, foe))
 	return out
 
 

@@ -146,6 +146,7 @@ class Ride:
 	var foe := ""  ## the unit they ride at
 	var struck := ""  ## the unit they strike: it, or the one in the line behind it
 	var tactic := ""  ## the one they ride by
+	var balks := false  ## they charge men who have set their spears: they stop at the points, and nobody opens a way
 	var t := 0.0  ## seconds into the day, at the clock's first speed
 	var strikes := Vector2.ZERO  ## from when to when they stand and strike
 	var inside := Vector2.ZERO  ## from when to when any of them is among the men they strike; else as `strikes`
@@ -203,6 +204,7 @@ class InBattle:
 	var parted := 0.0  ## how far its files stand aside to either hand for horse riding in, world metres. Owner: Map3DBattleRides
 	var yields := 0  ## what its men do for horse who come at it: 1 its files are open, and 2 for each unit they turn to; 0 nothing. Owner: Map3DBattleRides
 	var hurried := false  ## its men give way or fall in again: they turn on the spot, with no pivot stepped. Owner: Map3DBattleRides
+	var braced := false  ## its men are down behind their spears for horse that charge them, or getting up. Owner: Map3DBattleBrace
 	var aside := 0  ## the hand its commander keeps to while horse ride behind it, 1 its right; 0 none. Owner: Map3DBattleRides
 	var closed := true  ## the lines have met: its front stands at a weapon's length
 	var sample_key: Array = []  ## the key of the sample its groups were made from
@@ -221,6 +223,7 @@ class Figure:
 	var at: Stand  ## where it is drawn now; null before its first placing
 	var walking := false
 	var rider: Rider  ## his way on his unit's ride; null while he keeps to the block. Owner: Map3DBattleRides
+	var brace := ""  ## the situation of the clip he braces in (Map3DBattleBrace); "" when he does not
 	var look := NAN  ## the yaw he turns to for horse who come at him from elsewhere; NAN his block's. Owner: Map3DBattleRides
 	var paced: Array = []  ## [xz, clock] its MARCH was last paced from
 	var stand_key: Array = []  ## [xz, yaw, k] it was last seated at

@@ -4,7 +4,7 @@ extends WordedRow
 ## nothing.
 
 ## How a unit is being fought this day (its combat context's kind): the words battle.phase.<kind>.
-const PHASES := ["melee", "shock", "ranged", "pursuit", "withdrawal"]
+const PHASES := ["melee", "shock", "braced", "ranged", "pursuit", "withdrawal"]
 
 var kind := ""
 var label := ""

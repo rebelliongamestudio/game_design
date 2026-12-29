@@ -32,6 +32,26 @@ static func charging(repo: DataRepository, state: GameState, battle: Battle, cod
 		and "charge" in BattleRules.legal_actions(repo, state, battle.id, Battle.side_of(battle, code), code, foe)
 
 
+## Whether `foe` meets the charge of `code` with spears set against it: the men of the arms that do so
+## against the riders' own (FightFactor.braced) are `battle_context_arm_threshold_permille` of its people.
+static func into_spears(repo: DataRepository, state: GameState, code: String, foe: String) -> bool:
+	var row := Units.row(repo, foe, state)
+	var riders := Units.row(repo, code, state)
+	if row == null or riders == null:
+		return false
+	var total := 0
+	var braced := 0
+	for arm: String in repo.arms:
+		var people := row.men(arm) * repo.arms[arm].crew
+		total += people
+		if repo.arms.keys().any(func(own: String) -> bool:
+				var met := FightFactor.of_arm(repo, own)
+				return repo.arms[own].type == "mounted" and riders.men(own) > 0 and met.has(arm) and met[arm].braced):
+			braced += people
+	@warning_ignore("integer_division")
+	return total > 0 and braced * 1000 / total >= int(repo.bal("battle_context_arm_threshold_permille"))
+
+
 ## What the development of the riders' realm makes of the harm their charge does, per mille: `riders` are the
 ## units on one side of the fight.
 static func shock_permille(repo: DataRepository, state: GameState, riders: Array[String]) -> int:

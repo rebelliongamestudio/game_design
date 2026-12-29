@@ -831,6 +831,9 @@ msgstr "a pursuit"
 msgid "battle.phase.ranged"
 msgstr "an exchange of shots"
 
+msgid "battle.phase.braced"
+msgstr "a charge into spears"
+
 msgid "battle.phase.shock"
 msgstr "a mounted charge"
 
@@ -1282,6 +1285,9 @@ msgstr "their foot will close up behind their shields and wait"
 
 msgid "battle.tactic.foe.volley"
 msgstr "their archers will loose in volleys"
+
+msgid "battle.tactic.into_spears"
+msgstr "The men before them set their spears: in the charge these horse lose {percent}% more of their own."
 
 msgid "battle.tactic.name.advance"
 msgstr "Advance"
