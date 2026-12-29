@@ -29053,9 +29053,9 @@ msgstr "I am ready. Let the reign begin."
 msgid "ui.talk.so_noted"
 msgstr "So noted."
 
-#. under an event's choice that costs somebody's opinion; never who, nor how much
-msgid "ui.talk.somebody_minds"
-msgstr "Somebody will mind"
+#. under an event's choice that costs somebody's opinion: their names, never how much
+msgid "ui.talk.will_mind"
+msgstr "{items} will mind"
 
 msgid "ui.talk.stay"
 msgstr "Stay"

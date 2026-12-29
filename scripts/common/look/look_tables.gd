@@ -40,6 +40,8 @@ var talk_pose_traits: Array[PoseTrait] = []
 ## seat whose holder brings that event before the crown
 ## (every event waits on the table as a minister's matter); an id wins.
 var event_presenters: Dictionary[String, String] = {}
+## The same file's `person`: an event id -> the character who is there and brings it himself.
+var event_tellers: Dictionary[String, String] = {}
 ## data/story/event_art.csv: an event -> the id of its picture, which several may share. The
 ## columns that only the drawing and installing of a picture read are not kept.
 var event_art: Dictionary[String, String] = {}
@@ -113,7 +115,9 @@ func __read() -> bool:
 		and __lines("talk_pose_traits", func(line: CsvLine) -> void:
 			talk_pose_traits.append(PoseTrait.of(line))) \
 		and __lines("event_presenters", func(line: CsvLine) -> void:
-			event_presenters[line.text("key")] = line.text("seat")) \
+			event_presenters[line.text("key")] = line.text("seat")
+			if line.text("person") != "":
+				event_tellers[line.text("key")] = line.text("person")) \
 		and __lines("event_art", func(line: CsvLine) -> void:
 			event_art[line.text("event_id")] = line.text("art_id")) \
 		and __lines("graphics_quality", func(line: CsvLine) -> void:

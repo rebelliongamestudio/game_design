@@ -218,9 +218,9 @@ class Cost extends RefCounted:
 	var paid: Dictionary[String, int] = {}
 	## The treasury it would leave, below 0 with the crown in debt.
 	var treasury := 0
-	## Whether it costs somebody's opinion by name (its `opinion` ops; how the council
-	## leans on its politics is not told).
-	var minds := false
+	## Whose opinion it costs by name (its `opinion` ops; how the council leans on its
+	## politics is not told), in the ops' order.
+	var minders: Array[String] = []
 
 	## How far below nothing its own gold would leave the treasury, 0 when it does not.
 	func short() -> int:
@@ -234,9 +234,11 @@ class Cost extends RefCounted:
 			if lost > 0:
 				cost.paid[pool] = lost
 		cost.treasury = roundi(float(after.metrics["treasury"]))
-		cost.minds = effects.any(func(effect: Effect) -> bool:
+		for effect: Effect in effects:
 			var opinion := effect as Change.OfOpinion
-			return opinion != null and opinion.kind == "opinion" and opinion.delta < 0)
+			if opinion != null and opinion.kind == "opinion" and opinion.delta < 0 \
+					and not opinion.character_id in cost.minders:
+				cost.minders.append(opinion.character_id)
 		return cost
 
 
