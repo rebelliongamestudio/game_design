@@ -885,14 +885,7 @@ func _ready() -> void:
 	else:
 		session.run(&"start_campaign", [_seed])
 	if not _waste.is_empty():
-		session.fixture(func(s: GameState) -> void:
-			var repo := session.kernel.data
-			var rider := ScorchedLand.send(repo, s, _waste[0])
-			s.couriers.erase(rider)
-			ScorchedLand.arrive(repo, s, rider)
-			var ago := int(_waste[1]) if _waste.size() > 1 else 0
-			s.hazards[ScorchedLand.hazard_of(_waste[0])].start -= ago
-			s.hazards[ScorchedLand.hazard_of(_waste[0])].end -= ago)
+		BattleStage.lay_waste(session, _waste[0], int(_waste[1]) if _waste.size() > 1 else 0)
 	if _summoned:
 		session.fixture(func(s: GameState) -> void: SuiteData.summoned(session.kernel.data, s))
 	if _figure != "":
