@@ -1503,7 +1503,7 @@ func _process(_delta: float) -> void:
 					node.set(String(st[1]), st[2])
 					print("set %s:%s = %s" % [st[0], st[1], node.get(String(st[1]))])
 		if _dev:
-			v3.set_dev_mode(true)
+			v3.dev_mode_switched()
 		if _weather != "":
 			v3._weather.set_override(_weather)
 		frame_camera(v3)
@@ -2449,7 +2449,7 @@ func _war_select_red(view: WarRoomView) -> void:
 	var at: Variant = null
 	if _war_plan_select == "hint":
 		var hints := view.plan_input().hints_on_sheet()
-		at = view.screen_pos_of_px(hints[0]["at"]) if not hints.is_empty() else null
+		at = view.screen_pos_of_px(hints[0].at) if not hints.is_empty() else null
 	else:
 		var ps := session.kernel.state.war_plans.pieces_in(session.kernel.data, view.sheet_rect()).values()
 		at = view.screen_pos_of_px(ps[0].at_px(session.kernel.data)) if not ps.is_empty() else null
@@ -2466,7 +2466,8 @@ func _red_spot(view: WarRoomView) -> Vector2:
 	if sel.is_empty():
 		return Vector2(view.size) * 0.5
 	var id := String(sel[0])
-	var px: Vector2 = WarRoom.hint_of(session.kernel.data, session.kernel.state, id).get("at", Vector2.ZERO) if id.begins_with("h") \
+	var hint := session.kernel.war_room.hint_of(id)
+	var px: Vector2 = (hint.at if hint != null else Vector2.ZERO) if id.begins_with("h") \
 		else session.kernel.state.war_plans.pieces[id].at_px(session.kernel.data)
 	var at: Variant = view.screen_pos_of_px(px)
 	return at if at != null else Vector2(view.size) * 0.5
@@ -3022,8 +3023,8 @@ func battle_capture_check(ctx: Map3DContext, measured: Dictionary, loaded_hash: 
 func battle_capture_source(ctx: Map3DContext) -> Dictionary:
 	var source: Dictionary = {}
 	var count := 0
-	for reg: Unit in ctx.game.regiments():
-		var code := reg.regiment_code
+	for reg in ctx.game.regiments():
+		var code := reg.code
 		var sampled := Map3DBattleGroups.sample(ctx, ctx.game, code)
 		if sampled != null:
 			var rows := sampled.groups.map(func(group: Map3DPiece.Group) -> Dictionary: return {"slot": group.slot,

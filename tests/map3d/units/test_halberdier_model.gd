@@ -67,8 +67,8 @@ func test_his_arm_wears_him_at_the_spearmans_scale_and_dye() -> void:
 	var built: Array[float] = []
 	for arm: String in ["halberdier", "spearman"]:
 		var unit := Unit.from_row({"regiment_code": arm, "organization_arm": arm, "is_royal": false, "is_naval": false})
-		assert_eq(Map3DFormation.figure_of(repo, unit), arm)
-		var piece := Map3DFormation.of_regiment(repo, unit, 1, 1.6)
+		assert_eq(Map3DFormation.figure_of(UnitSign.of(repo, unit)), arm)
+		var piece := Map3DFormation.of_regiment(repo, UnitSign.of(repo, unit), 1, 1.6)
 		autofree(piece.build.node)
 		built.append(float(piece.build.size) / float(piece.build.height_m))
 		assert_almost_eq(piece.build.loop_m(), 1.5356, 1e-9, "%s: in a battle he steps with his WALK, at its stride" % arm)

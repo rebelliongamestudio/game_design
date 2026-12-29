@@ -34,7 +34,7 @@ static func sample(ctx: Map3DContext, game: Map3DGameView, code: String) -> Samp
 		return null
 	var stand := game.battles.stand_of(code)
 	if stand == null or stand.gone or not game.regiments().any(
-			func(reg: Unit) -> bool: return reg.regiment_code == code):
+			func(seen: UnitSign) -> bool: return seen.code == code):
 		return null
 	var out := Sample.new()
 	out.battle = stand.battle
@@ -69,16 +69,16 @@ static func _block(game: Map3DGameView, men: int, code: String, tactic: String) 
 
 
 ## `starts` (starts_of the piece it replaces): where each group's figure walks in from.
-static func build(repo: DataRepository, reg: Unit, sampled: Sample,
+static func build(repo: DataRepository, seen: UnitSign, sampled: Sample,
 		starts: Array[Map3DPiece.Stand] = []) -> Map3DPiece:
 	var b := Map3DPieceBuild.new()
 	b.node = Node3D.new()
-	b.model = Map3DFormation.figure_of(repo, reg)
-	b.footprint = Units.piece_of(repo, reg)
+	b.model = Map3DFormation.figure_of(seen)
+	b.footprint = seen.piece
 	b.node.top_level = true
 	var piece := Map3DPiece.new(b)
 	piece.battle = Map3DPiece.InBattle.new()
-	sync(repo, reg, piece, sampled)
+	sync(repo, seen, piece, sampled)
 	if not starts.is_empty():
 		piece.battle.starts = starts   # paired to the groups at their first placing (Map3DBattleWalk.lanes)
 	return piece
@@ -253,7 +253,7 @@ static func _take_along(battle: Map3DPiece.InBattle) -> void:
 ## Slots retain their model and animation player across removal/refresh. With `duels`
 ## (Map3DDuelDriver; none after a state swap) a LOSS is shown: the front man of a lost figure's
 ## file falls and the men behind him step up (Map3DFall.step_up).
-static func sync(repo: DataRepository, reg: Unit, piece: Map3DPiece, sampled: Sample, duels: Map3DDuelDriver = null) -> void:
+static func sync(repo: DataRepository, seen: UnitSign, piece: Map3DPiece, sampled: Sample, duels: Map3DDuelDriver = null) -> void:
 	var battle := piece.battle
 	var previous: Dictionary = {}  # slot -> its figure
 	for group: Map3DPiece.Group in battle.groups:
@@ -268,14 +268,14 @@ static func sync(repo: DataRepository, reg: Unit, piece: Map3DPiece, sampled: Sa
 	for group in sampled.groups:
 		var child: Map3DPiece = previous.get(group.slot)
 		if child == null:
-			child = figure_of(repo, reg)
+			child = figure_of(repo, seen)
 			if child == null:
 				continue
 			child.build.node.name = "Group%d" % group.slot
 			piece.build.node.add_child(child.build.node)
 			child.build.node.top_level = true
 			if not piece.clip.action.is_empty():
-				Map3DAnimator.act(child.build.anims, piece.clip.action, 0.0, reg.regiment_code + ":" + str(group.slot))
+				Map3DAnimator.act(child.build.anims, piece.clip.action, 0.0, seen.code + ":" + str(group.slot))
 		previous.erase(group.slot)
 		group.figure = child
 		groups.append(group)
@@ -283,7 +283,7 @@ static func sync(repo: DataRepository, reg: Unit, piece: Map3DPiece, sampled: Sa
 	for child: Map3DPiece in previous.values():
 		child.build.node.queue_free()
 	if battle.reference_height_m <= 0.0:
-		var ref_piece: Map3DPiece = groups[0].figure if not groups.is_empty() else figure_of(repo, reg)
+		var ref_piece: Map3DPiece = groups[0].figure if not groups.is_empty() else figure_of(repo, seen)
 		if ref_piece != null:
 			battle.reference_height_m = ref_piece.build.reference_height_m
 			battle.reference_size = ref_piece.build.size
@@ -351,8 +351,8 @@ static func halt(child: Map3DPiece) -> void:
 
 ## One group's figure, built alone and measured by its meshes' box (`model_bounds`): its
 ## `height_m` and `extent` are the box's, its model's own height kept as `reference_height_m`.
-static func figure_of(repo: DataRepository, reg: Unit) -> Map3DPiece:
-	var child := Map3DFormation.of_regiment(repo, reg, 1, 1.0)
+static func figure_of(repo: DataRepository, seen: UnitSign) -> Map3DPiece:
+	var child := Map3DFormation.of_regiment(repo, seen, 1, 1.0)
 	if child == null:
 		return null
 	var b := child.build

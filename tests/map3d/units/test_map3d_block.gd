@@ -16,6 +16,10 @@ const HORSE := ["cavalry", "cavalry", "infantry", "archers", "cavalry", "infantr
 var _revision := 0  ## the last one _hold_state fed
 
 
+func after_each() -> void:
+	DevMode.on = false
+
+
 func test_a_figure_stands_for_a_hundred_men() -> void:
 	var repo := SuiteData.repo()
 	assert_eq(repo.bal("map3d_figure_men"), 100.0)
@@ -191,7 +195,7 @@ func _layer(repo: DataRepository, state: GameState, at_m: Vector2i) -> Map3DLaye
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
 	ctx.game.state_fn = func() -> GameState: return state
 	ctx.game.clock_fn = func() -> int: return 1
-	ctx.game.dev = true
+	DevMode.on = true
 	ctx.cam.view_size = Vector2(2560, 1600)
 	ctx.cam.camera = Camera3D.new()
 	add_child_autofree(ctx.cam.camera)

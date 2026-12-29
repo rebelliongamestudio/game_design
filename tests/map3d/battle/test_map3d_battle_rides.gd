@@ -33,7 +33,7 @@ func _field(tactic: String, att := ["cavalry"], def := ["infantry"], foes := 100
 	ctx.game.state_fn = func() -> GameState: return f.state
 	ctx.game.clock_fn = func() -> int: return 1
 	ctx.game.day_fn = func() -> float: return __share
-	ctx.game.dev = true
+	DevMode.on = true
 	ctx.cam.view_size = Vector2(1920, 1080)
 	ctx.cam.camera = Camera3D.new()
 	add_child_autofree(ctx.cam.camera)

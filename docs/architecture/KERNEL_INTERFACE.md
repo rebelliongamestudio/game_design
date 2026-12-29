@@ -344,6 +344,9 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
   answer up. `KernelAnswers`, the base of every subject's class, says when to begin anew.
 - Never keep a reference to a state dictionary across a new `revision`; the kernel may
   replace it.
+- **Another realm's unit** is answered for by what is seen of it: its `UnitSign`, where it stands, what it does. Out of
+  the crown's sight it is no unit at all, and its people, food, road and goal are never told (`row`, `fit` and the like
+  are the crown's own units'), save in DEV MODE. `kernel.sight` says what may be known of its strength.
 - The player sees only what reached the king. `Intel`, `Sight` and
   `BattlePresentation` decide that, and `kernel.sight` answers by them; a view never reads `foes` or `battles` to show the
   enemy's truth. In DEV MODE (`DevMode.on`) they show the truth, and what is hidden by other means is
@@ -354,7 +357,7 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 
 | Need | Call |
 |---|---|
-| The units | `kernel.units` (`UnitAnswers`), by a unit's code: `row`, `of_realm`, `label_of`, `realm_of`, `is_foe`, `commander_of`, `position_of`, `order_of`, `facing_of`, `destination_of`, `road_of`, `day_march_m`, `members_of` an army, `drill_price`, `burn_terms` and `km_to_camp` for an enemy camp, `fit` and the rest of its methods. The 3D map asks its own, `Map3DGameView.units`, which answers for the state the map was fed |
+| The units | `kernel.units` (`UnitAnswers`), by a unit's code: `has`, `sign_of` (a `UnitSign`: whose it is, its name, arm and picture), `label_of`, `realm_of`, `is_foe`, `commander_of`, `position_of`, `order_of`, `facing_of`, `destination_of`, `road_of`, `day_march_m`, `march_days`, `arrival_days`, `loads`, `members_of` an army, `drill_price`, `burn_terms` and `km_to_camp` for an enemy camp, `fit`, `has_fit` and the rest of its methods. The 3D map asks its own, `Map3DGameView.units`, which answers for the state the map was fed |
 | The people at court | `kernel.people` (`PeopleAnswers`): `present`, `reachable`, `listeners`, `speaker_for`, `addressed_absent`; by a person's id `ties_of`, `memory_of`, `knowledge_of`, `removal_of`, `is_dead`; `inquiry_told` |
 | Couriers and decrees | `kernel.couriers` (`CourierAnswers`): `days_to_unit`, `days_to`, `spy_days_to`, `fee_of`, `riding_march`, `setting_out`, `ride_ahead`; by a law's code `decree_reach`, `decree_quote`, `decree_untold`. The 3D map asks its own, `Map3DGameView.rides` |
 | What the king knows | `kernel.sight` (`SightAnswers`), the map's `Map3DGameView.sight`. The armies: `units` (codes: his own and the foes in sight), `foes`, `sees`, `ghosts`, `scouting`, `strengths`, `reckoned_men`, `men_drawn`, `reading_of`, `awaits_report`, `abandoned_camps`. The enemy's food: `enemy_roads`, `enemy_camps`. The land: `manors_in_full`, `manor_bars`, `manor_bar` |
@@ -366,7 +369,7 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 | Counts | `ArmySystem.wounded_count`, `MilitaryRoster.living(state, code)`, `MilitaryQuality.profile` |
 | Cohorts | `UnitRoster.cohort_ids_of(state, code)` |
 | Battles | `kernel.battles` (`BattleAnswers`), by a unit's code or a battle's id: how a unit stands in its battle, `stand_of`; `fights`, `is_on`, `crown_is_fighting`, `battle_of`, `name_of`; for the windows and the map `contact`, `decision`, `talk_result`, `rite_result`, `map_view`; for an order `task_view`, `task_quote`, `retreat_text`, `march_warning`. The 3D map asks its own, `Map3DGameView.battles`. A unit's strength as the crown knows it: `kernel.sight.strengths`, and of a foe in a battle that is over: `KnownStrength.of_record(repo, record, side)` |
-| Land and towns | `kernel.land` (`LandAnswers`): who holds a province, a manor or a town (`realm_of`, `provinces_of`, `holdings` of the whole map, `realm_of_town`, `province_of_town`, `realm_at` a target), the crown (`crown`, `home_province`, `crown_people`), what the map draws (`name_grounds`, `borders`, `outline_of`, `weather_of`; `border_key` is the change key), `place_label`, and every manor at once with what the king knows of it, `manors`. The 3D map asks its own, `Map3DGameView.land`; for a state no kernel steps (the title's preview) a view makes its own `LandAnswers`. From the tables alone: `MapManors.label_of`, `MapTerrain.is_water`, `MapTerrain.cell_center` |
+| Land and towns | `kernel.land` (`LandAnswers`): who holds a province, a manor or a town (`realm_of`, `provinces_of`, `holdings` of the whole map, `realm_of_town`, `province_of_town`, `realm_at` a target), the crown (`crown`, `home_province`, `crown_people`), what the map draws (`name_grounds`, `borders`, `outline_of`, `borders_drawn`, `weather_of`; `border_key` is the change key), a town's works (`has_walls`, `works_of`), `place_label`, and every manor at once with what the king knows of it, `manors`. The 3D map asks its own, `Map3DGameView.land`; for a state no kernel steps (the title's preview) a view makes its own `LandAnswers`. From the tables alone: `MapManors.label_of`, `MapTerrain.is_water`, `MapTerrain.cell_center` |
 | The realm | `kernel.realm` (`RealmAnswers`): the month's change key `month_key`, `is_reckoned`, and `reckon_a_part` to spread the reckoning over frames; a `figure` by its metric's name (`has_figure`), its `strength`, `told_strength_of` another realm, `is_at_court`, `faction_leader`, `is_hazard_active`, and what the model may move: `world_fields`, `is_own_field` |
 | Sieges of the crown's | `kernel.sieges` (`SiegeAnswers`), by the town's code: `is_ours`, `commander_of`, `town_on_card`; one to be ordered: `can_besiege`, `refusal`, `order_for` |
 | What the realm learns | `kernel.learning` (`LearningAnswers`): an axis's `score`, `months_to`, `points_by_law`, what is `chosen`, how a thing stands (`stand_of`), `waiting` |
@@ -375,7 +378,7 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 | Letters | `kernel.letters` (`LetterAnswers`): `letter` by its id, a column `on_board`, `first_unread`, `unseen`, `spy_reports`, `sighting_in` a realm; a letter's date, `Calendar.date_of_day` |
 | World ledger | A figure of the realm by its metric's name, `kernel.realm.figure(metric)`: the army's quality is no key of `state.metrics` but the mean of the regiments' training (`ArmyTraining`) |
 | Laws | `kernel.laws` (`LawAnswers`): `decreed`, `decree_id`; `LawSystem.def`, `CampLaws.received`; what one would do at another value, `LawAhead.of` (it settles a copy: keep the answer until what it read changes); who minds a decree that was given, `LawJudgement.objection` |
-| War room | `WarPlans.*`, `WarGround.side_at`, `WarGround.on_land`, `WarSheets.series`, `WarRoom.on_sheet`, `WarFront.*` |
+| War room | `kernel.war_room` (`WarRoomAnswers`): the crown's units as `pieces`, `pieces_on` a sheet or `split_by` it, `place_of`, `pennant_of`, `tag_of`, `figures_of`; what the king was told, `hints`, `hint_of`, `hazards`, `rides` (`told_key` is the change key). The room's view asks its own, which stand in `WarRoomViewState`: `room`, `units`, `sight`, `orders`, `couriers`, `land`, `letters`. `WarPlans.*`, `WarGround.side_at`, `WarGround.on_land`, `WarSheets.series`, `WarFront.*` |
 | Costs | `OrderCost.gold_of`, `OrderCosts.opinion_seats_of` |
 
 ### 6.3 Change keys

@@ -274,7 +274,7 @@ func _open_route(code: String, at: Vector2) -> void:
 		return
 	var draft := drafting and session.kernel.orders.draft_of(code) != null
 	if not draft and session.kernel.units.order_of(code) != ArmySystem.ORDER_MARCH \
-			and WarRoom.pennant_of(session.kernel.data, session.kernel.state, code).is_empty():
+			and session.kernel.war_room.pennant_of(code) == null:
 		return
 	_end_supply_pick()
 	_set_aim("")
@@ -416,11 +416,11 @@ func _plan() -> Dictionary:
 	var naval := reg.is_naval
 	var rows: Array[MarchLoad] = []
 	if many.size() == 1 and not naval:
-		rows = MarchLoad.of(session.kernel.data, session.kernel.state, code, _place_of(code), _waypoints)
+		rows = session.kernel.units.loads(code, _place_of(code), _waypoints)
 	elif many.size() > 1:
 		var per := {}
 		for c: String in many:
-			per[c] = MarchLoad.of(session.kernel.data, session.kernel.state, c, _place_of(c), _wps_of(c), many)
+			per[c] = session.kernel.units.loads(c, _place_of(c), _wps_of(c), many)
 		rows = MarchLoad.together(per)
 	_loads = rows
 	var from := session.kernel.units.position_of(code)
@@ -434,7 +434,7 @@ func _plan() -> Dictionary:
 	if not _waypoints.is_empty():
 		sub += Words.say(session.kernel.data, session.kernel.state, "ui.map.army.sub_waypoints", {"n": _waypoints.size()})
 	if naval:
-		var days := MarchForecast.arrival_days(session.kernel.data, session.kernel.state, code, _pending, Vector2(-1, -1), -1, _waypoints)
+		var days := session.kernel.units.arrival_days(code, _pending, _waypoints)
 		sub += Words.say(session.kernel.data, session.kernel.state, "ui.map.army.sub_arrives", {"n": days})
 	var who := ArmyOrderChecks.name_of(session, code) if many.size() <= 1 else Words.say(session.kernel.data, session.kernel.state, "ui.map.army.units", {"n": many.size()})
 	# a march that ends in a town is named by the town, as the button that besieges it is
@@ -1103,7 +1103,7 @@ func _group_rows() -> Array:
 	for c: String in _group:
 		var row := {"code": c, "label": ArmyOrderChecks.name_of(session, c), "why": Words.text(session.kernel.data, session.kernel.state, _group_why.get(c, "")), "on": not _group_off.has(c)}
 		if row["why"] == "":
-			for carried: MarchLoad in MarchLoad.of(session.kernel.data, session.kernel.state, c, _place_of(c), _wps_of(c), going):
+			for carried: MarchLoad in session.kernel.units.loads(c, _place_of(c), _wps_of(c), going):
 				if carried.days == carry:
 					row["line"] = Words.say(session.kernel.data, session.kernel.state, "ui.map.supply_line", {"n": carried.arrive, "units": UiPalette.format_int(carried.units)})
 					row["short"] = Words.say(session.kernel.data, session.kernel.state, "ui.map.runs_short", {"n": carried.short}) if carried.short > 0 else ""
