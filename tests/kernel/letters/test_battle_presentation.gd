@@ -203,8 +203,10 @@ func test_story_cast_worst_is_wounded() -> void:
 	var b := _parley_battle()
 	var pending: Dictionary = BattleParley.offer(repo, state, b.id).decision
 	var id := String(pending.choices[0]).trim_prefix("champion:")
+	SuiteData.own(repo.commissions, id)
 	repo.commissions[id].story_cast = true
 	assert_eq(Msg.key_of(BattlePresentation.decision(repo, state, pending).options[0].worst), "battle.duel.worst.wounded")
+	SuiteData.own(repo.commissions, id)
 	repo.commissions[id].story_cast = false
 	assert_eq(Msg.key_of(BattlePresentation.decision(repo, state, pending).options[0].worst), "battle.duel.worst.killed")
 

@@ -331,6 +331,7 @@ func _town_at(f: Dictionary, ours: bool, at: Vector2i) -> String:
 	for town: String in towns:
 		if MapOwnership.town_holder(f.repo, f.state, town) != (crown if ours else raiders): continue
 		var px := MapCoords.metres_to_pack(f.repo, at)
+		SuiteData.own(f.repo.burgs, town)
 		f.repo.burgs[town].at.x = px.x
 		f.repo.burgs[town].at.y = px.y
 		f.repo.derived_cache.drop(&"army_terrain")

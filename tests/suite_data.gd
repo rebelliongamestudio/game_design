@@ -6,9 +6,9 @@ extends RefCounted
 ## economy and the realm's wealth tiers (~2 s): too much for every test to
 ## pay in before_each.
 ##
-## `repo()` parses once per run and gives every caller its OWN deep copy
-## (~110 ms: 154 tables), so a test may change any table it likes without reaching another
-## test. `campaign(repo, seed)` keys a pristine campaign by the repository's
+## `repo()` parses once per run and gives every caller its OWN copy (~50 ms), so a test may change any
+## table it likes without reaching another test; only the rows of the large tables are shared until the
+## test makes one its own (SHARED_ROWS). `campaign(repo, seed)` keys a pristine campaign by the repository's
 ## CONTENT (one recursive hash) and the seed, and keeps the last
 ## CAMPAIGN_CACHE_SIZE of them for the whole run: a campaign is built once
 ## (~2 s, most of it MilitaryBootstrap) and every later test of the same data
@@ -18,6 +18,13 @@ extends RefCounted
 ## saves the ones several scripts share.
 
 static var _pristine: DataRepository
+## The large tables, nine tenths of all rows. Every repository has these tables to itself, but the rows in
+## them are the pristine's: a row can only be copied and hashed field by field by a script, which for
+## all of them took a third of a second a test. A test that writes a field of such a row makes it
+## its own first (`own`); `shared_rows_written` finds one that did not.
+const SHARED_ROWS: Array[StringName] = [&"deals", &"manors", &"production", &"roles", &"burgs", &"market_goods",
+	&"templates", &"commissions", &"chapter_event_choices"]
+static var _shared_hash := {}   # table -> the hash of its pristine rows' values, as read
 ## Each entry is one campaign state (~12 MB): 12 hold ~150 MB.
 const CAMPAIGN_CACHE_SIZE := 12
 static var _campaigns := {}   # key -> pristine GameState, least recently used first
@@ -43,10 +50,30 @@ static func repo() -> DataRepository:
 static func loaded() -> DataRepository:
 	if _pristine == null:
 		_pristine = DataRepository.load_all("res://data")
+		for table in SHARED_ROWS:
+			_shared_hash[table] = hash(__cells(_pristine.get(table)))
 	_pristine.forget_derived()  # the colours and pictures of the last tests' copies, else the run holds them all
 	var out := _copy(_pristine)
 	out.balance["frame_share_ms"] = 0.0
 	_install_grids(out)
+	return out
+
+
+## Makes the row at `key` of a table of SHARED_ROWS the table's own, for a test that then writes a field
+## of it: `SuiteData.own(repo.burgs, town)`, `repo.burgs[town].features = ["walls"]`.
+static func own(table: Variant, key: Variant) -> void:
+	table[key] = __own_row(table[key])
+
+
+## The tables of SHARED_ROWS whose pristine rows somebody wrote. They are read anew for the next caller.
+static func shared_rows_written() -> Array[StringName]:
+	var out: Array[StringName] = []
+	if _pristine != null:
+		out.assign(SHARED_ROWS.filter(func(table: StringName) -> bool:
+			return hash(__cells(_pristine.get(table))) != _shared_hash[table]))
+		if not out.is_empty():
+			_pristine = null
+			clear_campaigns()
 	return out
 
 
@@ -195,8 +222,18 @@ static func content_hash(data: DataRepository) -> int:
 	for p: Dictionary in data.get_property_list():
 		if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and not String(p["name"]).ends_with("_cache"):
 			var held: Variant = data.get(p["name"])
-			h = hash([h, p["name"], __cells(held) if __holds_objects(held) else held])
+			h = hash([h, p["name"], __table_hash(p["name"], held)])
 	return h
+
+
+## The hash of one table's values. Rows still shared are known by being the same objects: hash() of an
+## object is its identity.
+static func __table_hash(name: StringName, held: Variant) -> int:
+	if not __holds_objects(held):
+		return hash(held)
+	if name in SHARED_ROWS and _pristine != null and hash(held) == hash(_pristine.get(name)):
+		return _shared_hash[name]
+	return hash(__cells(held))
 
 
 ## A table of row objects (Burg, ActionSignature, …), by its type.
@@ -290,7 +327,9 @@ static func _copy(src: DataRepository, out := DataRepository.new()) -> DataRepos
 		var v: Variant = src.get(name)
 		if name == "provinces_by_id":
 			continue   # the copy finds its own provinces again
-		if __holds_objects(v):
+		if name in SHARED_ROWS:
+			out.set(name, v.duplicate())
+		elif __holds_objects(v):
 			out.set(name, __own_rows(v))
 		elif v is Dictionary or v is Array:
 			out.set(name, v.duplicate(true))

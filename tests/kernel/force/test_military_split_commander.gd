@@ -88,6 +88,7 @@ func test_no_free_officer_leaves_the_leaf_vacant() -> void:
 	assert_eq(_initial(), 1001)
 
 func test_an_officer_of_another_arm_or_already_serving_is_not_taken() -> void:
+	SuiteData.own(repo.commissions, spare)
 	repo.commissions[spare].arms = ["infantry"]
 	assert_eq(_reconcile().status, Progress.COMPLETE)
 	assert_eq(state.military_rosters[leaf].commander_id, "", "not qualified for cavalry")
