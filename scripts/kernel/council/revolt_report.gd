@@ -70,7 +70,7 @@ static func ways(repo: DataRepository, state: GameState, verdict: String) -> Arr
 static func worth_of(repo: DataRepository, state: GameState, town: String) -> Dictionary:
 	if state.revolt == null or not state.revolt.is_open():
 		return Msg.ok()
-	var chief := Revolts.rebel_lands(repo, state).any(func(province: String) -> bool: return repo.provinces[province].capital_burg == town)
+	var chief := Revolts.rebel_lands(repo, state).any(func(province: String) -> bool: return TownLand.seat_of(repo, state, province) == town)
 	for line in repo.revolt_ends:
 		if line.verdict == Revolt.WON and line.days() > 0:
 			if line.asks_for_seat() and town == state.revolt.seat:

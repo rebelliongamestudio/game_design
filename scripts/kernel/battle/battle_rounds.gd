@@ -228,6 +228,22 @@ static func __plan_group(repo: DataRepository, state: GameState, codes: Array, l
 	return {"status": "planned"}
 
 
+## The men of `orders` fall outside a round, for `reason`, and their houses mourn them as in one; `order`
+## is what they were about, in words. Whether they were taken.
+static func take_men(repo: DataRepository, state: GameState, battle: Battle, id: String, orders: Array[MenMove.OfUnit],
+		reason: Dictionary, order: Variant) -> bool:
+	if orders.is_empty():
+		return true
+	if not MilitaryRoster.transfer_units(repo, state, id, orders, reason).is_ok():
+		return false
+	var charged := FamilyLosses.consume(repo, state, id, state.military_events[id].moves,
+		{"place": MapManors.field_label(repo, state, battle.town, battle.at()), "order": order})
+	if charged.is_ok() and not battle.book.family_loss_ids.has(id):
+		battle.book.family_loss_ids.append(id)
+		battle.book.family_changes.append_array(charged.rows)
+	return true
+
+
 ## The round token is stable across saves, independent of surviving headcount.
 ## What each unit lost and how its morale moved, by code. An exact retry returns the same and
 ## changes nothing (PersonnelReceipt); conflicting reuse of its id is refused.

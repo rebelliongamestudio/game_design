@@ -9,10 +9,11 @@ extends StateRecord
 ## (the house the manors went to); `host` (the capturing host, "" for the crown); `by` (the
 ## taker in words, a message); `day` (absolute, the capture's); `cells` (manor cell string ->
 ## the house before); `stores` (the supply units in the town that a foe who occupies it may
-## eat: TownStores; 0 for the crown's).
+## eat: TownStores; 0 for the crown's); `days_held` (the days that count towards the town being its
+## holder's for good: TownPasses).
 
 const ALWAYS: Array[String] = ["town", "occupier", "from", "house", "host", "by", "day", "cells"]
-const SOMETIMES: Array[String] = ["stores"]
+const SOMETIMES: Array[String] = ["stores", "days_held"]
 
 var town := ""
 var occupier := ""
@@ -24,6 +25,7 @@ var day := 0
 ## Manor cell (as a string) -> the house that held it before.
 var cells: Dictionary = {}
 var stores := 0
+var days_held := 0
 
 
 func _always() -> Array[String]:
@@ -96,6 +98,12 @@ func hand_to(holder: String) -> void:
 func put_stores(units: int) -> void:
 	touch()
 	stores = units
+
+
+## Another day that counts (TownPasses).
+func count_day() -> void:
+	touch()
+	days_held += 1
 
 
 ## Whether the occupation took manor `cell`.

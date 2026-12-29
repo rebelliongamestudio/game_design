@@ -147,9 +147,9 @@ func test_an_annexation_survives_a_save() -> void:
 	var cell := _manor_of_kind("foreign")
 	assert_gt(cell, -1)
 	var target := ManorPrice.purchase_of(data, s, cell).province
-	assert_true(MapManors.annex(data, s, cell, target, "test: bought"))
-	assert_false(MapManors.annex(data, s, cell, target, "test: again"), "already there")
-	assert_false(MapManors.annex(data, s, cell, target, ""), "a move needs a reason")
+	assert_true(Annexation.join(data, s, [cell], target, "test: bought"))
+	assert_false(Annexation.join(data, s, [cell], target, "test: again"), "already there")
+	assert_false(Annexation.join(data, s, [cell], target, ""), "a move needs a reason")
 	var loaded := GameState.from_dict(s.to_dict())
 	assert_eq(MapManors.province_of(data, cell, loaded), target)
 	assert_eq(loaded.manor_province, s.manor_province)

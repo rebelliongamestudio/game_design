@@ -96,7 +96,7 @@ static func answer(repo: DataRepository, state: GameState, family: String, wante
 static func send(repo: DataRepository, state: GameState, family: String, wanted: Array) -> Courier:
 	HouseContract.ensure(repo, state)
 	HouseBook.edit_of(state, family).summons = HouseBook.Summons.new(state.absolute_day(), wanted)
-	var to := MapManors.province_px(repo, RealmLetters.house_province(repo, state, family))
+	var to := MapManors.province_px(repo, state, RealmLetters.house_province(repo, state, family))
 	return CourierSystem.dispatch_to(repo, state, CourierKind.ORDINARY, "",
 		CourierOrder.Summons.new(family), to)
 

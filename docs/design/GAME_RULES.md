@@ -64,7 +64,7 @@ Each province has weather in spells, by season and terrain. It slows couriers an
 - **A decree is carried by couriers.** The crown decrees economic, political and military laws. One courier rides to each province, or for a camp law to each camp and field unit. A place follows the newest decree that has REACHED it, and until then the old value. The realm shows the decreed value; each place obeys the one in force there.
 - **A house in open obstruction** receives the decree and lays it aside ([COUNCIL_SYSTEM.md](COUNCIL_SYSTEM.md), "Obstruction").
 - **Its price** is gold and any listed costs, and a fee per courier; then a cooldown starts. Sending again to places that were missed costs only the order's own row and the fees, and a cooldown does not stop it.
-- **Its effects** are the rows of `data/realm/law_effects.csv`: a payment once, when a province's value changes, shared by population, and effects each month, by unit or by army. Other rules also read the value in force of a law, such as `plunder`, `quarter`, `ransom` and `desertion_penalty`.
+- **Its effects** are the rows of `data/realm/law_effects.csv`: a payment once, when a province's value changes, shared by population, and effects each month, by unit or by army. A scale's once-payment is per point of change, either way or only as it rises or falls: **a higher tax costs contentment** (`tax_contentment_per_point_raised`), and a cut gives back less than the rise took (`tax_contentment_per_point_cut`). Other rules also read the value in force of a law, such as `plunder`, `quarter`, `ransom` and `desertion_penalty`.
 - **An answer to an event can decree a law**, which rides like any other but waits for no cooldown and is not refused for an empty treasury (`decree:`), or impose one at once and everywhere, without couriers (`law:`).
 
 ### What a law would do, before it is decreed
@@ -186,7 +186,7 @@ It feeds him, not the crown.
 - What its stores held, the crown's, the lord's and the house's, passes to whoever holds it, as one. His share of the month's strategic goods of the manors he holds with it goes there too ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §3, "Land taken by arms"). A manor the crown gets back pays the realm again, though the town is still his.
 - It tops up no regiment of the crown's, and no supply line draws on it. A line that did ends, and the Marshal writes.
 - With no town of the realm left, goods that would have landed in one are lost.
-- When the occupation ends, what is left there is the crown's.
+- When the occupation ends, what is left there is the crown's; when the town has become the enemy's for good ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §3), it goes to his host's depot, and his garrison there is fed by its realm.
 
 ### Hunger, foraging and desertion
 
@@ -325,9 +325,15 @@ A field battle goes through these steps: foes meet; both sides form their lines 
 
 ### Leaving, and the pursuit
 
+- **Nobody leaves for nothing** (`BattlePursuit`). On the day a unit sets out from a field battle, on an order, by its stance, for home or broken, the foes who stand strike it once as it goes. Nobody has to order the pursuit, and those who hold or fight by a tactic that holds ride after it too.
+  - **Who strikes.** When a whole side leaves, every unit of the other that stands goes after the nearest one that nobody goes at yet, those left over after the nearest; when only some leave, one goes at each. A unit in reserve, on a town's seat or more than `battle_sight_km` away stays.
+  - **How hard.** The strength of the two decides, with a draw, as in a round, at `battle_context_pursuit_permille` of its losses and `battle_pursuit_blow_permille` of that. The pace of the slowest arm on each side counts: horse ride down foot (up to `battle_pursuit_pace_max_permille`), and foot hardly reach horse (down to `battle_pursuit_pace_min_permille`). Before the lines have closed only `battle_pursuit_apart_permille` of the blow lands. No unit loses more than `battle_pursuit_loss_max_permille` of its men to it.
+  - **What it is not.** Who strikes loses nobody. It is no round of the battle: a field left before the first round is a field nobody won, struck or not, and the letter says that no battle was fought there. It costs men alone; the morale and the stores a withdrawal gives up are as they were.
+  - **Whom it spares**: one the terms or a truce protect, one whose foe is held to restrained tactics, a force that harries, the attackers a draw sends off, and whoever leaves the storm of a town.
+  - **What the player is told.** The order to retreat says how many men it may cost, by the numbers and the arms the foe was seen to bring, his men as good as ours, and the battle's next letter says how many it did.
 - **The way out goes round the field, not through it.** A unit first falls back two cells behind its own line, then takes a road that keeps off the cell of every foe who holds his ground, those of a battle beside this one too, and only then the road to its town. It looks again each morning for a foe who has since come to stand across the road. A road that meets no foe is walked as it is, and so are the waypoints of a march order. When the ground and the foes leave no way round on any side, it breaks through on the plain road. A foe who rides after it can still cut it off during the day.
 - **Nobody of its own battle holds a withdrawing unit**: its foes cut it down, they do not pin it. Withdrawing or routed units stay contactable until they are actually apart.
-- **A pursuit closes or the battle ends.** When a whole side leaves, every unit of the other still attacking steps toward the nearest enemy it may follow, at most `battle_deploy_step_m` a day (a ranged unit until it is in range), and strikes when it arrives. While only some leave, the units under a pursuit order do.
+- **Farther than that one blow only a pursuit order goes.** A unit under one steps toward the nearest enemy it may follow, at most `battle_deploy_step_m` a day (a ranged unit until it is in range), and strikes when it arrives. Where none is ordered the leavers are not struck again, even when their road passes close by.
 - **A pursuit order's** distance and provinces bind it: outside its provinces the unit follows nobody and only defends itself. The pursuit of a unit ends when it is apart from its foes, or reaches the town it runs for or the camp of its own side there.
 - **When nobody attacks.** A day also counts as one on which nobody attacks when no pursuer can step closer, or when at a town no stormer finds a way to the defenders. A battle in which a unit withdraws and nobody attacks, or no attack can close, ends once it has stood `battle_quiet_end_days` so. Its withdrawing units are let go and keep their march, drawn into no new battle until they are apart from the units they left or their march ends.
 - **A march a battle stops waits for its end**, of a unit that met the foe and of one that came to help alike. The crown's unit that keeps the field goes on the next morning, by the way and to the front it was ordered, unless a newer order has come. One that falls back, beaten or by its stance or on the king's word, gives its march up. The battle's letter says of each which it is, and offers the march of the second again.
@@ -451,6 +457,7 @@ It answers as an army with a commander. Each morning the commander of a host wit
 
 - **If so** he calls those columns, the nearest first. They break camp, march, and join as they arrive, and when one breaks the next morning's look calls another.
 - **If not** he calls nobody and draws off, but not before the day on which the lines stand drawn up, so that the envoys ride first.
+- **He knows what leaving costs.** He asks for so much less than his doctrine's odds as he would lose of his men if he left that day (`ai_leave_price_permille` of it).
 - **Whom he weighs.** Until the first round is fought he counts only the units that met him on the day the battle began, as long as one of them stands: he means to strike before the crown's later units are up, and does not give up a fight he took because they have come. Once blows have fallen he weighs all who stand there.
 - **The host's work goes on**: at a town it besieges or holds the nearest columns stay, at least one and at least `garrison_permille` of its fit men. Afterwards the called go back to the target, the camp or the town.
 - A storm, a truce and the way home are not asked about.

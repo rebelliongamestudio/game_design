@@ -9,7 +9,7 @@ extends RefCounted
 static func of(repo: DataRepository, state: GameState) -> Vector2:
 	var realm := repo.resolve_realm("player_realm")
 	var capital := repo.capital_of(realm)
-	if capital != null and __holds(repo, state, capital.province_code, realm):
+	if capital != null and TownLand.realm_of(repo, state, capital.code) == realm:
 		return capital.at
 	var order: Array = []
 	var home := MapManors.home_province(repo, state)
@@ -31,7 +31,7 @@ static func of(repo: DataRepository, state: GameState) -> Vector2:
 		var best: Burg = null
 		for b: String in codes:
 			var burg := repo.burgs[b]
-			if burg.province_code == p and (best == null or burg.population > best.population):
+			if TownLand.province_of(repo, state, b) == p and (best == null or burg.population > best.population):
 				best = burg
 		if best != null:
 			return best.at

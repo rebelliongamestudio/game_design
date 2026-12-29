@@ -1,4 +1,6 @@
 law_code,value,channel,target,amount,timing,share,reason
+tax_rate,up,peasant_contentment,,tax_contentment_per_point_raised,once,people,the commons feel the heavier tax
+tax_rate,down,peasant_contentment,,tax_contentment_per_point_cut,once,people,the commons feel the lighter tax
 justice_severity,,unrest,,justice_unrest_per_point,once,people,the villages weigh the courts
 justice_severity,,peasant_contentment,,justice_contentment_per_point,once,people,the people feel the courts' temper
 church_policy,endow,treasury,,-church_endow_cost,once,people,endowed the church

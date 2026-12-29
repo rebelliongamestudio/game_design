@@ -52,6 +52,12 @@ func _held_withdrawal(f: Dictionary) -> void:
 	entry.dest_y_m = 0
 
 
+## The crown's unit is ordered after it.
+func _pursue(f: Dictionary) -> void:
+	assert_true(BattleTaskSystem.issue_task(f.repo, f.state, {"id": "p", "unit": f.a, "battle_id": 896, "task": "pursue"}).is_ok())
+	BattleTaskSystem.deliver_task(f.repo, f.state, "p")
+
+
 ## One battle day without the marches: the deployment step, then the fight.
 func _day(f: Dictionary) -> bool:
 	f.state.day += 1
@@ -89,6 +95,7 @@ func test_a_pursuit_closes_on_a_withdrawal_that_is_held() -> void:
 	for standoff: bool in [false, true]:
 		var f := _fixture(4000, standoff)
 		_held_withdrawal(f)
+		_pursue(f)
 		var ended := false
 		for i in 6:
 			ended = _day(f) or ended
@@ -102,6 +109,7 @@ func test_a_pursuit_closes_on_a_withdrawal_that_is_held() -> void:
 func test_a_pursuer_steps_no_farther_than_a_days_deployment() -> void:
 	var f := _fixture(9000)
 	_held_withdrawal(f)
+	_pursue(f)
 	f.state.day += 1
 	BattleDeployment.deploy_day(f.repo, f.state, f.battle)
 	assert_eq(_at(f, f.a), Vector2i(9000 - int(f.repo.bal("battle_deploy_step_m")), 0))
@@ -111,6 +119,7 @@ func test_a_pursuer_steps_no_farther_than_a_days_deployment() -> void:
 func test_a_pursuit_that_cannot_close_ends_the_battle() -> void:
 	var f := _fixture(4900)
 	_held_withdrawal(f)
+	_pursue(f)
 	# Five 1000 m cells along x, the one at 3000..3999 water: the step into contact enters it.
 	f.repo.balance["army_march_grid_px"] = 1.0
 	MarchPath.use(f.repo, MarchPath.build(f.repo, 5, 1, 1000, PackedByteArray([0, 0, 0, 255, 0])))
@@ -127,10 +136,9 @@ func test_a_pursuit_that_cannot_close_ends_the_battle() -> void:
 	assert_eq(Units.record(f.state, f.enemy).tie.let_go, [f.a], "let go on its march")
 
 
-func test_a_holding_side_does_not_pursue() -> void:
+func test_nobody_follows_a_withdrawal_under_way_unbidden() -> void:
 	var f := _fixture()
 	_held_withdrawal(f)
-	f.battle.att.order = Battle.Order.new("hold")
 	f.state.day += 1
 	BattleDeployment.deploy_day(f.repo, f.state, f.battle)
 	assert_eq(_at(f, f.a), Vector2i(4000, 0))
@@ -156,6 +164,7 @@ func test_pursuing_archers_stop_within_their_reach() -> void:
 	Unit.edit_of(f.state, f.a).archers = 500
 	assert_eq(BattleRanged.share(f.repo, f.state, f.a), 1000)
 	_held_withdrawal(f)
+	_pursue(f)
 	for i in 4:
 		_day(f)
 	assert_false(BattleCells.touch(f.repo, _at(f, f.a), _at(f, f.enemy)), "never into contact")

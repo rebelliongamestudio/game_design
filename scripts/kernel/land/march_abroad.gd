@@ -18,6 +18,6 @@ static func __foreign(repo: DataRepository, state: GameState, at: Vector2) -> bo
 		return false
 	var ours := repo.resolve_realm("player_realm")
 	for town: String in state.occupations:
-		if state.occupations[town].from == ours and repo.province_of_burg(town) == province:
+		if state.occupations[town].from == ours and TownLand.province_of(repo, state, town) == province:
 			return false
 	return true

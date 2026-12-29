@@ -131,7 +131,7 @@ static func label_anchor(data: DataRepository, state: GameState,
 static func town_holder(repo: DataRepository, state: GameState, town: String) -> String:
 	if state != null and state.occupations.has(town):
 		return state.occupations[town].occupier
-	return owner_of(repo, state, repo.burgs[town].province_code) if repo.burgs.has(town) else ""
+	return TownLand.realm_of(repo, state, town)
 
 
 ## Whether the player's realm holds the province NOW.

@@ -116,21 +116,6 @@ static func intel_level(repo: DataRepository, state: GameState, subj: MapTarget)
 	return cache[key]
 
 
-## MarketSystem.province_of_burg, cached per burg within one memo
-## (Ledger._province_code's `town` branch calls this instead). The
-## uncached call scans every entry of `state.manor_province` looking for
-## one that names this burg; a town's LEDGER links (`stands_on`,
-## `garrisons`, `describes_town`) ask its province up to four times over.
-static func burg_province(repo: DataRepository, state: GameState, burg: String) -> String:
-	if not memo_active():
-		return MarketSystem.province_of_burg(repo, state, burg)
-	var cache: Dictionary = memo_value("burg_province", {})
-	if not cache.has(burg):
-		cache[burg] = MarketSystem.province_of_burg(repo, state, burg)
-		memo_put("burg_province", cache)
-	return cache[burg]
-
-
 static func industry_plan(repo: DataRepository, state: GameState) -> Array:
 	if not memo_active():
 		return IndustrySystem.plan(repo, state)

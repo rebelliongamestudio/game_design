@@ -646,13 +646,16 @@ msgid "battle.effect.attack"
 msgstr "{attack_signed}% attack and {defence_signed}% defence. The reserves go in, and each day of attack eats {supply}% more of the carried supplies."
 
 msgid "battle.effect.hold"
-msgstr "{defence_signed}% defence, and morale falls {morale}% slower. The line stands and does not pursue."
+msgstr "{defence_signed}% defence, and morale falls {morale}% slower. The line stands: it strikes those who leave the field, and follows them no farther."
 
 msgid "battle.effect.inspire"
 msgstr "+{morale} morale. Morale falls {slower}% slower for {resist_days_as_days}. It cannot be repeated for {cooldown_days_as_days}."
 
 msgid "battle.effect.retreat"
 msgstr "The whole side leaves the field by the roads and gives up ground, morale and stores. Breaking camp takes its time, and the enemy may pursue."
+
+msgid "battle.effect.retreat_struck"
+msgstr "The whole side leaves the field by the roads and gives up ground, morale and stores. The enemy strikes it at once as it goes: expect to lose {lo} to {hi} men, dead and wounded."
 
 msgid "battle.effect.surrender"
 msgstr "If the enemy accepts, every man left and all their gear are given up. If not, the men go on as they are."
@@ -1063,6 +1066,9 @@ msgstr "Drawn up and facing the enemy; no fighting yet"
 
 msgid "battle.reason.storming"
 msgstr "storming the {works} of {town} ({items})"
+
+msgid "battle.reason.struck_leaving"
+msgstr "Struck by the enemy as it left the field"
 
 msgid "battle.reason.tactic"
 msgstr "{tactic}, against what it met"
@@ -1914,6 +1920,9 @@ msgstr "Since"
 msgid "card.field.taken_stores"
 msgstr "Stores"
 
+msgid "card.field.taken_term"
+msgstr "For Good"
+
 msgid "card.field.taken_walls"
 msgstr "Walls"
 
@@ -2503,6 +2512,24 @@ msgstr "{date} (day {day})"
 
 msgid "card.taken.stores"
 msgstr "none of yours: your men live off what a supply line brings"
+
+msgid "card.taken.term_ours"
+msgstr "Yours in {days_as_days}, with the country round it"
+
+msgid "card.taken.term_ours_besieged"
+msgstr "No day counts while it is besieged; {days_as_days} to go"
+
+msgid "card.taken.term_ours_inland"
+msgstr "Not before land of yours borders its country"
+
+msgid "card.taken.term_theirs"
+msgstr "Theirs in {days_as_days}, with the country round it, unless you win it back"
+
+msgid "card.taken.term_theirs_besieged"
+msgstr "No day counts while you besiege it; {days_as_days} to go"
+
+msgid "card.taken.term_theirs_inland"
+msgstr "Not before land of theirs borders its country"
 
 msgid "card.taken.walls.citadel"
 msgstr "a citadel, held by your men"
@@ -7379,13 +7406,13 @@ msgid "data.book.tariff.title"
 msgstr "The tariff"
 
 msgid "data.book.tax.lines"
-msgstr "Each point above {pivot}: unrest {unrest_figure_tenths} a month|At any level some unrest passes by itself: {passes_figure_tenths} a month"
+msgstr "Each point above {pivot}: unrest {unrest_figure_tenths} a month|At any level some unrest passes by itself: {passes_figure_tenths} a month|Each point it is raised: contentment falls {lost_figure_tenths}, once|Each point it is cut: contentment gets back {given_figure_tenths}"
 
 msgid "data.book.tax.quote"
 msgstr "He told the court that he had four sheep. The fifth came in while he was speaking. Fined."
 
 msgid "data.book.tax.rule"
-msgstr "What every manor pays in gold, by the number of people who live on it. Raise it, and more comes in from every province the order has reached. Above {pivot} the realm grows more restless with every further point. The tax of your own manors is yours. The other houses keep most of theirs and pay you a share. Each change also annoys the Steward, who has to write the rolls again."
+msgstr "What every manor pays in gold, by the number of people who live on it. Raise it, and more comes in from every province the order has reached, and the people are the less content for it. Above {pivot} the realm grows more restless with every further point. The tax of your own manors is yours. The other houses keep most of theirs and pay you a share. Each change also annoys the Steward, who has to write the rolls again."
 
 msgid "data.book.tax.title"
 msgstr "The tax"
@@ -16965,7 +16992,6 @@ msgstr "the heavy horse is called to the banner"
 msgid "data.law_effect.justice_severity.any.peasant_contentment.0.reason"
 msgstr "the people feel the courts' temper"
 
-#. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
 msgid "data.law_effect.justice_severity.any.unrest.0.reason"
 msgstr "the villages weigh the courts"
 
@@ -17067,6 +17093,13 @@ msgstr "captives are counted and kept"
 
 msgid "data.law_effect.register_prisoners.on.treasury.0.reason"
 msgstr "clerks keep the rolls: per 1,000 men under the law"
+
+msgid "data.law_effect.tax_rate.down.peasant_contentment.0.reason"
+msgstr "the commons feel the lighter tax"
+
+#. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
+msgid "data.law_effect.tax_rate.up.peasant_contentment.0.reason"
+msgstr "the commons feel the heavier tax"
 
 msgid "data.law_effect.tolerance.edict.church_opinion.0.reason"
 msgstr "the church resents the edict of tolerance"
@@ -21540,6 +21573,12 @@ msgstr "There was no battle at {place}: a truce holds."
 msgid "letter.battle.battle_end_wiped_out"
 msgstr "The battle at {place} is over: our men tried to break through and were cut off. Nobody got away."
 
+msgid "letter.battle.battle_end_unfought"
+msgstr "There was no battle at {place}: the enemy left the field before the lines met."
+
+msgid "letter.battle.battle_end_unfought_ours"
+msgstr "There was no battle at {place}: our men left the field before the lines met."
+
 msgid "letter.battle.battle_end_withdrawn"
 msgstr "The battle at {place} is broken off on its day {rounds}: {raider_realm}'s host draws off for home, and {player_realm}'s men are left holding the field."
 
@@ -21581,6 +21620,12 @@ msgstr "{unit} breaks contact and leaves the field in good order."
 
 msgid "letter.battle.battle_loss"
 msgstr "{unit}: {dead} dead, {wounded} wounded, morale {morale}."
+
+msgid "letter.battle.battle_pursuit_foe"
+msgstr "Our men strike the enemy as he draws off, and count {foe_lo}–{foe_hi} of his down."
+
+msgid "letter.battle.battle_pursuit_ours"
+msgstr "The enemy strikes {unit} as it draws off: {dead} dead, {wounded} wounded."
 
 msgid "letter.battle.battle_round"
 msgstr "Day {round} at {place}: {tier}. We lost {own_dead} dead and {own_wounded} wounded; our men count {foe_lo}–{foe_hi} of the enemy down."
@@ -22064,6 +22109,12 @@ msgstr "{gold_signed} gold"
 msgid "letter.held.ours"
 msgstr "The land that fell with {town} makes {tax} gold, {strategic} strategic and {civil} civil goods a month. {share}% of it is yours now, {last}% after {months} months. It goes to your own purse and stores."
 
+msgid "letter.held.term_ours"
+msgstr "Hold {town} for {days_as_days} and it is yours for good, with the country round it. Days on which it is besieged do not count."
+
+msgid "letter.held.term_theirs"
+msgstr "If they hold {town} for {days_as_days}, it is theirs for good, with the country round it. Days on which you besiege it do not count."
+
 msgid "letter.held.theirs"
 msgstr "What the land there made, {tax} gold, {strategic} strategic and {civil} civil goods a month, no longer reaches your realm. Its holder takes {share}% of it now, {last}% after {months} months."
 
@@ -22071,7 +22122,7 @@ msgid "letter.horse_fair.text"
 msgstr "Merchants back from {raider_realm} say that they are buying horses there again, and only such as go far. They bought horses first too, before they burned those two granaries of ours. Nothing will come of it before the summer. After that I would not swear to it."
 
 msgid "letter.horse_fair.town"
-msgstr "{town} has no wall, and my own family's men keep it now. If you are willing, a regiment of your own could be quartered there, and the town can feed them. Horse would be about {horse} days on the road, foot about {foot}. Away from home the men draw field pay, {times} times what they have here."
+msgstr "If they come, it will most likely be for the manors, to take what they can and be gone. {town} has no wall, and my own family's men keep it now. If you are uneasy for the town, a regiment of your own could be quartered there, and the town can feed them. Horse would be about {horse} days on the road, foot about {foot}. Away from home the men draw field pay, {times} times what they have here. Men quartered in a town watch the town. They cannot look after the manors outside it as well. It is my own family's country, so I am no judge of whether the money is well spent. That is for you to say."
 
 msgid "letter.house"
 msgstr "House {house}"
@@ -22454,6 +22505,9 @@ msgstr "{province} — strategic goods"
 
 msgid "letter.label.province_tax"
 msgstr "{province} — tax"
+
+msgid "letter.label.pursuit"
+msgstr "Pursuit"
 
 msgid "letter.label.raid"
 msgstr "The raid"
@@ -23411,8 +23465,17 @@ msgstr "Out of supplies: {who}"
 msgid "letter.title.supply_month"
 msgstr "Marshal's supply report — {Season} {month}, Year {year}"
 
+msgid "letter.title.town_gone_for_good"
+msgstr "{town} is lost for good"
+
 msgid "letter.title.town_lost"
 msgstr "{town} is lost"
+
+msgid "letter.title.town_ours_for_good"
+msgstr "{town} is ours for good"
+
+msgid "letter.title.town_passes_soon"
+msgstr "{town}: time runs out"
 
 msgid "letter.title.wall_stands"
 msgstr "The wall of {town} stands"
@@ -23422,6 +23485,32 @@ msgstr "{province} is laid waste"
 
 msgid "letter.title.waste_too_late"
 msgstr "{province} was not laid waste"
+
+msgid "letter.town.days_left"
+msgid_plural "letter.town.days_left"
+msgstr[0] "In {days_as_days} {town} is the enemy's for good, and its land with it: {n} manor."
+msgstr[1] "In {days_as_days} {town} is the enemy's for good, and its land with it: {n} manors."
+
+msgid "letter.town.days_left_inland"
+msgid_plural "letter.town.days_left_inland"
+msgstr[0] "The enemy will soon have held {town} long enough to keep it. Only the land between still bars him: once his own reaches its country, the town is his, and its {n} manor."
+msgstr[1] "The enemy will soon have held {town} long enough to keep it. Only the land between still bars him: once his own reaches its country, the town is his, and its {n} manors."
+
+msgid "letter.town.how_to_stop_it"
+msgstr "Besiege it, and no day counts while your men lie before it. A siege takes months: send them now."
+
+msgid "letter.town.ours_now"
+msgid_plural "letter.town.ours_now"
+msgstr[0] "{town} and its land, {n} manor, are part of your realm from today, in the province of {province}. It needs no garrison to stay yours."
+msgstr[1] "{town} and its land, {n} manors, are part of your realm from today, in the province of {province}. It needs no garrison to stay yours."
+
+msgid "letter.town.theirs_now"
+msgid_plural "letter.town.theirs_now"
+msgstr[0] "{town} and its land, {n} manor, are part of {kingdom} from today. The border has moved."
+msgstr[1] "{town} and its land, {n} manors, are part of {kingdom} from today. The border has moved."
+
+msgid "letter.town.win_it_again"
+msgstr "It can be won like any town of theirs: take it, and hold it for {days_as_days}."
 
 msgid "letter.waste.aside"
 msgstr "The order to burn {province} arrived, and House {house} has laid it aside. Nothing was burned."
@@ -23539,6 +23628,9 @@ msgstr "sold to House {family} for {gold} gold"
 
 msgid "manor.reason.taken_in_siege"
 msgstr "taken by {by}: siege of {town}"
+
+msgid "manor.reason.town_passed"
+msgstr "held for {days} days: {town} and its country have changed realm"
 
 msgid "manor.reason.work_stopped"
 msgstr "the work stopped by the crown"
@@ -24509,6 +24601,9 @@ msgstr "Pursue"
 
 msgid "order.foe.retreat.hint"
 msgstr "Leave the line and fall back from the battle."
+
+msgid "order.foe.retreat.hint_struck"
+msgstr "Leave the line and fall back from the battle. The enemy strikes at once as you go: expect to lose {lo} to {hi} men, dead and wounded."
 
 msgid "order.foe.retreat.label"
 msgstr "Retreat"
@@ -29659,10 +29754,6 @@ msgstr "I am ready. Let the reign begin."
 msgid "ui.talk.so_noted"
 msgstr "So noted."
 
-#. under an event's choice that costs somebody's opinion: their names, never how much
-msgid "ui.talk.will_mind"
-msgstr "{items} will mind"
-
 msgid "ui.talk.stay"
 msgstr "Stay"
 
@@ -29679,6 +29770,10 @@ msgstr "Talk to {name}..."
 
 msgid "ui.talk.wave_on"
 msgstr "Wave them on"
+
+#. under an event's choice that costs somebody's opinion: their names, never how much
+msgid "ui.talk.will_mind"
+msgstr "{items} will mind"
 
 msgid "ui.talk.you_are_here"
 msgstr "  — you are here"

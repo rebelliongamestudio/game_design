@@ -156,7 +156,7 @@ func request() -> RecruitmentProject.Request:
 	form.mode = form.NEW if form.unit_code == "" else form.REINFORCE
 	form.arm = _chosen(%Arm)
 	form.assembly_town = _chosen(%Town)
-	form.source_province = session.kernel.data.province_of_burg(form.assembly_town)
+	form.source_province = TownLand.province_of(session.kernel.data, session.kernel.state, form.assembly_town)
 	form.source_population_field = _chosen(%Origin)
 	form.total = int(%People.value)
 	form.noble_permille = int(%Nobles.value)

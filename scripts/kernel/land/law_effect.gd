@@ -18,8 +18,13 @@ const ARMY := "army"
 const UNIT := "unit"
 const FLAT := "flat"
 
+## What a range law's once-row may say for its value, to be paid only when the law rises or only when it
+## falls; blank is paid either way.
+const UP := "up"
+const DOWN := "down"
+
 var law_code := ""
-var value := ""        ## the law's value it belongs to; "" in a range law: it is paid for each point
+var value := ""        ## the law's value it belongs to; in a range law's once-row, "", UP or DOWN: it is paid for each point
 var channel := ""      ## a metric, PACE, MARK, FLAG, or DEV_PREFIX and an axis
 var amount := ""       ## DataRepository.amount_of's words; "" for a FLAG
 var once := false      ## paid when the value arrives, else every month

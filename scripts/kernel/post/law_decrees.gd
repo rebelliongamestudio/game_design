@@ -124,7 +124,7 @@ static func recipients(repo: DataRepository, state: GameState, law: String, only
 	if not d.for_camps:
 		for code: String in MapOwnership.provinces_of(repo, state, realm):
 			out.append({"scope_key": LawsHeld.PROVINCE_PREFIX + code, "kind": "province",
-				"target": LawsHeld.PROVINCE_PREFIX + code, "to_px": MapManors.province_px(repo, code)})
+				"target": LawsHeld.PROVINCE_PREFIX + code, "to_px": MapManors.province_px(repo, state, code)})
 	else:
 		var towns := {}
 		for r: Unit in Units.regiments_of(repo, realm, state):
@@ -537,9 +537,9 @@ static func place_label(repo: DataRepository, state: GameState, target: String) 
 
 
 ## A place courier's end point in pack px (where his road was set to end).
-static func place_px(repo: DataRepository, target: String) -> Vector2:
+static func place_px(repo: DataRepository, state: GameState, target: String) -> Vector2:
 	if target.begins_with(LawsHeld.PROVINCE_PREFIX):
-		return MapManors.province_px(repo, target.trim_prefix(LawsHeld.PROVINCE_PREFIX))
+		return MapManors.province_px(repo, state, target.trim_prefix(LawsHeld.PROVINCE_PREFIX))
 	return __town_px(repo, target.trim_prefix(LawsHeld.TOWN_PREFIX))
 
 

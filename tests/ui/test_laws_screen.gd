@@ -465,7 +465,8 @@ func test_the_sheet_says_what_the_value_would_bring() -> void:
 	for figure in said.monthly:
 		assert_string_contains(month, "%s %s %s" % [LawWords.named(figure.what), LawWords.amount(figure.what, figure.now), LawWords.amount(figure.what, figure.then)])
 	assert_string_contains(month, "Dues to the treasury")
-	assert_eq(screen.sheet().untouched_text(), "Contentment and legitimacy stay as they are.")
+	assert_eq(screen.sheet().untouched_text(), "Legitimacy stays as it is.")
+	assert_string_contains(screen.sheet().once_text(), "Contentment  −4", "what the higher tax costs, once")
 	assert_eq(screen.sheet().faces().size(), LawJudgement.in_order(said.judged).size())
 	assert_gt(screen.sheet().faces().size(), 0)
 	await _click_on(r, screen.page_button("politics"))

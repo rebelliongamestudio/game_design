@@ -49,7 +49,7 @@ static func fall(repo: DataRepository, state: GameState, battle: Battle, code: S
 	var reason := Msg.make("battle.reason.last_stand_fell")
 	var id := "%s:%d:%d:%s" % [KIND, battle.id, state.absolute_day(), code]
 	__send_story_people_away(repo, state, id, code)
-	__kill(repo, state, battle, id, __all(state, [code]), reason, SmallForce.LAST_STAND)
+	BattleRounds.take_men(repo, state, battle, id, __all(state, [code]), reason, Msg.make("battle.tactic.name." + SmallForce.LAST_STAND))
 
 
 ## The end of `battle`, whose `end` is the day's line of it: what a small force that won it, or kept the field
@@ -142,7 +142,7 @@ static func __get_away(repo: DataRepository, state: GameState, battle: Battle, c
 	for i: int in codes.size():
 		if int(lost[i]) > 0:
 			orders.append(MenMove.OfUnit.new(codes[i], "fit", "dead", int(lost[i])))
-	__kill(repo, state, battle, "%s:%d:%d" % [KIND, battle.id, state.absolute_day()], orders, reason, SmallForce.BREAK_OUT)
+	BattleRounds.take_men(repo, state, battle, "%s:%d:%d" % [KIND, battle.id, state.absolute_day()], orders, reason, Msg.make("battle.tactic.name." + SmallForce.BREAK_OUT))
 	for code in codes:
 		var entry := Regiment.edit_of(state, code)
 		@warning_ignore("integer_division")
@@ -171,10 +171,10 @@ static func __wipe_out(repo: DataRepository, state: GameState, battle: Battle, c
 			var fell := MilitaryRoster.fit(state, code) * int(repo.bal("break_out_failed_dead_permille")) / 1000
 			if fell > 0:
 				orders.append(MenMove.OfUnit.new(code, "fit", "dead", fell))
-		__kill(repo, state, battle, id, orders, reason, SmallForce.BREAK_OUT)
+		BattleRounds.take_men(repo, state, battle, id, orders, reason, Msg.make("battle.tactic.name." + SmallForce.BREAK_OUT))
 		quarter = __take_prisoners(repo, state, battle, id, codes, captor[0], reason)
 	if not quarter:
-		__kill(repo, state, battle, id + ":no_quarter", __all(state, codes), reason, SmallForce.BREAK_OUT)
+		BattleRounds.take_men(repo, state, battle, id + ":no_quarter", __all(state, codes), reason, Msg.make("battle.tactic.name." + SmallForce.BREAK_OUT))
 	for code in codes:
 		PrisonerSystem.holder_defeated(repo, state, code, captor, "%s:%s:held" % [id, code])
 
@@ -217,17 +217,6 @@ static func __all(state: GameState, codes: Array[String]) -> Array[MenMove.OfUni
 		if wounded > 0:
 			out.append(MenMove.OfUnit.new(code, "wounded", "dead", wounded))
 	return out
-
-
-## The men of `orders` die, and their houses mourn them, as in a round.
-static func __kill(repo: DataRepository, state: GameState, battle: Battle, id: String, orders: Array[MenMove.OfUnit], reason: Dictionary, choice: String) -> void:
-	if orders.is_empty() or not MilitaryRoster.transfer_units(repo, state, id, orders, reason).is_ok():
-		return
-	var charged := FamilyLosses.consume(repo, state, id, state.military_events[id].moves,
-		{"place": MapManors.field_label(repo, state, battle.town, battle.at()), "order": Msg.make("battle.tactic.name." + choice)})
-	if charged.is_ok() and not battle.book.family_loss_ids.has(id):
-		battle.book.family_loss_ids.append(id)
-		battle.book.family_changes.append_array(charged.rows)
 
 
 static func __crown_units(state: GameState, battle: Battle, crown: String) -> Array[String]:

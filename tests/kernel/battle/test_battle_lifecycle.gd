@@ -20,6 +20,7 @@ func before_each() -> void:
 		order.morale_decay_permille = 1000
 	for context: String in ["ranged", "shock", "withdrawal", "pursuit"]:
 		repo.balance["battle_context_" + context + "_permille"] = 1000
+	repo.balance["battle_pursuit_loss_max_permille"] = 0   # the blow at one who leaves: test_battle_pursuit
 
 
 ## The player's land units of 400 men or more, in code order.
@@ -423,7 +424,6 @@ func test_evade_stance_starts_its_route_on_contact_and_leaves_once_apart() -> vo
 	Regiment.edit_of(s, p).stance = "evade"
 	var morale: int = s.regiments[p].morale
 	var events := BattleDay.settle_day(repo, s)
-	assert_eq(People.count(s, p, "wounded"), 0, "nobody chases one unit of a side that stands")
 	assert_eq(s.regiments[p].morale, morale - int(repo.bal("battle_retreat_morale_loss")), "the retreat costs it heart")
 	assert_true(_in_battle(s, p), "the route has not yet carried it clear")
 	assert_true(_in_battle(s, q), "its steady neighbour stays")
