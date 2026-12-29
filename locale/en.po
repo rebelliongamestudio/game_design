@@ -646,13 +646,16 @@ msgid "battle.effect.attack"
 msgstr "{attack_signed}% attack and {defence_signed}% defence. The reserves go in, and each day of attack eats {supply}% more of the carried supplies."
 
 msgid "battle.effect.hold"
-msgstr "{defence_signed}% defence, and morale falls {morale}% slower. The line stands and does not pursue."
+msgstr "{defence_signed}% defence, and morale falls {morale}% slower. The line stands: it strikes those who leave the field, and follows them no farther."
 
 msgid "battle.effect.inspire"
 msgstr "+{morale} morale. Morale falls {slower}% slower for {resist_days_as_days}. It cannot be repeated for {cooldown_days_as_days}."
 
 msgid "battle.effect.retreat"
 msgstr "The whole side leaves the field by the roads and gives up ground, morale and stores. Breaking camp takes its time, and the enemy may pursue."
+
+msgid "battle.effect.retreat_struck"
+msgstr "The whole side leaves the field by the roads and gives up ground, morale and stores. The enemy strikes it at once as it goes: expect to lose {lo} to {hi} men, dead and wounded."
 
 msgid "battle.effect.surrender"
 msgstr "If the enemy accepts, every man left and all their gear are given up. If not, the men go on as they are."
@@ -1063,6 +1066,9 @@ msgstr "Drawn up and facing the enemy; no fighting yet"
 
 msgid "battle.reason.storming"
 msgstr "storming the {works} of {town} ({items})"
+
+msgid "battle.reason.struck_leaving"
+msgstr "Struck by the enemy as it left the field"
 
 msgid "battle.reason.tactic"
 msgstr "{tactic}, against what it met"
@@ -21561,6 +21567,12 @@ msgstr "There was no battle at {place}: a truce holds."
 msgid "letter.battle.battle_end_wiped_out"
 msgstr "The battle at {place} is over: our men tried to break through and were cut off. Nobody got away."
 
+msgid "letter.battle.battle_end_unfought"
+msgstr "There was no battle at {place}: the enemy left the field before the lines met."
+
+msgid "letter.battle.battle_end_unfought_ours"
+msgstr "There was no battle at {place}: our men left the field before the lines met."
+
 msgid "letter.battle.battle_end_withdrawn"
 msgstr "The battle at {place} is broken off on its day {rounds}: {raider_realm}'s host draws off for home, and {player_realm}'s men are left holding the field."
 
@@ -21602,6 +21614,12 @@ msgstr "{unit} breaks contact and leaves the field in good order."
 
 msgid "letter.battle.battle_loss"
 msgstr "{unit}: {dead} dead, {wounded} wounded, morale {morale}."
+
+msgid "letter.battle.battle_pursuit_foe"
+msgstr "Our men strike the enemy as he draws off, and count {foe_lo}–{foe_hi} of his down."
+
+msgid "letter.battle.battle_pursuit_ours"
+msgstr "The enemy strikes {unit} as it draws off: {dead} dead, {wounded} wounded."
 
 msgid "letter.battle.battle_round"
 msgstr "Day {round} at {place}: {tier}. We lost {own_dead} dead and {own_wounded} wounded; our men count {foe_lo}–{foe_hi} of the enemy down."
@@ -22481,6 +22499,9 @@ msgstr "{province} — strategic goods"
 
 msgid "letter.label.province_tax"
 msgstr "{province} — tax"
+
+msgid "letter.label.pursuit"
+msgstr "Pursuit"
 
 msgid "letter.label.raid"
 msgstr "The raid"
@@ -24571,6 +24592,9 @@ msgstr "Pursue"
 
 msgid "order.foe.retreat.hint"
 msgstr "Leave the line and fall back from the battle."
+
+msgid "order.foe.retreat.hint_struck"
+msgstr "Leave the line and fall back from the battle. The enemy strikes at once as you go: expect to lose {lo} to {hi} men, dead and wounded."
 
 msgid "order.foe.retreat.label"
 msgstr "Retreat"

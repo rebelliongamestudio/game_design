@@ -614,13 +614,16 @@ msgid "battle.effect.attack"
 msgstr "攻击 {attack_signed}%，防御 {defence_signed}%。预备队投入战斗，每个进攻日多消耗 {supply}% 的随军补给。"
 
 msgid "battle.effect.hold"
-msgstr "防御 {defence_signed}%，士气下降减慢 {morale}%。坚守阵线，不追击。"
+msgstr "防御 {defence_signed}%，士气下降减慢 {morale}%。坚守阵线：只打击撤离战场的敌人，不远追。"
 
 msgid "battle.effect.inspire"
 msgstr "士气 +{morale}。{resist_days_as_days}内士气下降减慢 {slower}%。{cooldown_days_as_days}内不能再次使用。"
 
 msgid "battle.effect.retreat"
 msgstr "全军沿道路离开战场，让出阵地，损失士气与存粮。拔营需要时间，敌人可能追击。"
+
+msgid "battle.effect.retreat_struck"
+msgstr "全军沿道路离开战场，让出阵地，损失士气与存粮。敌军会立即追击：预计死伤 {lo} 至 {hi} 人。"
 
 msgid "battle.effect.surrender"
 msgstr "若敌方接受，余下将士与装备全部交出；若不接受，一切照旧。"
@@ -1023,6 +1026,9 @@ msgstr "已列阵对峙，尚未交战"
 
 msgid "battle.reason.storming"
 msgstr "强攻{town}的{works}（{items}）"
+
+msgid "battle.reason.struck_leaving"
+msgstr "撤离战场时遭敌军追击"
 
 msgid "battle.reason.tactic"
 msgstr "{tactic}，对上敌人的打法"
@@ -21152,6 +21158,12 @@ msgstr "{place}没有开战：双方休战。"
 msgid "letter.battle.battle_end_wiped_out"
 msgstr "{place}之战结束：我军突围不成，被敌军截住，无一人脱身。"
 
+msgid "letter.battle.battle_end_unfought"
+msgstr "{place}没有开战：两军交锋之前，敌军就离开了战场。"
+
+msgid "letter.battle.battle_end_unfought_ours"
+msgstr "{place}没有开战：两军交锋之前，我军就离开了战场。"
+
 msgid "letter.battle.battle_end_withdrawn"
 msgstr "{place}之战在第 {rounds} 天中止：{raider_realm}的大军撤兵回国，战场留在了{player_realm}的人手中。"
 
@@ -21193,6 +21205,12 @@ msgstr "{unit}脱离接触，有序退出战场。"
 
 msgid "letter.battle.battle_loss"
 msgstr "{unit}：阵亡 {dead}，负伤 {wounded}，士气 {morale}。"
+
+msgid "letter.battle.battle_pursuit_foe"
+msgstr "我军追击撤离的敌军，据我军估计，敌军死伤 {foe_lo}–{foe_hi}。"
+
+msgid "letter.battle.battle_pursuit_ours"
+msgstr "{unit}撤离时遭敌军追击：阵亡 {dead}，负伤 {wounded}。"
 
 msgid "letter.battle.battle_round"
 msgstr "{place}，第 {round} 天：{tier}。我军阵亡 {own_dead}，负伤 {own_wounded}；据我军估计，敌军死伤 {foe_lo}–{foe_hi}。"
@@ -22032,6 +22050,9 @@ msgstr "{province} — 战略物资"
 
 msgid "letter.label.province_tax"
 msgstr "{province} — 税收"
+
+msgid "letter.label.pursuit"
+msgstr "追击"
 
 msgid "letter.label.raid"
 msgstr "劫掠"
@@ -23968,6 +23989,9 @@ msgstr "追击"
 
 msgid "order.foe.retreat.hint"
 msgstr "离开战线，从战场后撤。"
+
+msgid "order.foe.retreat.hint_struck"
+msgstr "离开战线，从战场后撤。敌军会立即追击：预计死伤 {lo} 至 {hi} 人。"
 
 msgid "order.foe.retreat.label"
 msgstr "撤退"

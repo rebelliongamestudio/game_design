@@ -233,7 +233,7 @@ func _run(engine: TickEngine, s: GameState, last: int, garrison: Array, seen: Di
 				var r := e.duplicate(true)
 				r["on"] = today
 				seen["storm_rounds"].append(r)
-			if k == "round":
+			if k in ["round", BattlePursuit.KIND]:
 				for code: String in e.get("results", {}):
 					if code in seen["garrison"]:
 						seen["garrison_battle_dead"] += int(e["results"][code]["dead"])
@@ -443,7 +443,7 @@ func test_strong_walled_defence_holds_and_forces_supply_retreat() -> void:
 	var total := int(seen["dead"][DAYS])
 	assert_gt(total, 0, "and the garrison loses men in its outer camps")
 	assert_eq(total, int(seen["garrison_battle_dead"]),
-		"all recorded garrison deaths equal its round-by-round battle losses, across hosts")
+		"all recorded garrison deaths equal what its battles' rounds and pursuits took, across hosts")
 	assert_eq(_war_floats(s), [], "no float in the war's state")
 	gut.p("strong: siege d%d, assaults %d, storms thrown back %d, lifted d%d, home d%d (%s), garrison dead %d (reported %d)" % [
 		int(seen["siege_begin"]), (seen["assaults"] as Array).size(), (seen["repulsed"] as Array).size(),

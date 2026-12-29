@@ -32,28 +32,33 @@ static func look(repo: DataRepository, state: GameState) -> void:
 
 ## Whether the commander of the hosts on `side` takes the fight: the odds of the columns in it
 ## and of those he could call against the crown's units he sees there (`__seen_foes`: before the first
-## round, those who met him). No unit seen is no fight.
+## round, those who met him). To go costs him men (BattlePursuit), so he asks for that much less than
+## his doctrine's odds. No unit seen is no fight.
 ## At a town his whole host is before the walls, and he weighs all of it.
 static func takes_fight(repo: DataRepository, state: GameState, battle: Battle, side: String) -> bool:
 	var host := __hosts(state, battle, side)[0]
 	var foes := __seen_foes(repo, state, battle, side, host)
 	var columns := ArmySystem.live_regiments(repo, state, host) if battle.town != "" \
 		else __standing(repo, state, battle, side) + __callable(repo, state, battle, side, {})
-	return not foes.is_empty() and engages(repo, state, host, columns, foes)
+	@warning_ignore("integer_division")
+	var price := BattlePursuit.price_permille(repo, state, battle, side) * int(repo.bal("ai_leave_price_permille")) / 1000
+	return not foes.is_empty() and engages(repo, state, host, columns, foes, price)
 
 
 ## Whether the host takes a fight of `columns` with the player regiments it sees: their
 ## odds (BattleRounds.odds_permille of their side_power attacking against the others'
 ## defending, each against the other's height) at least the doctrine's
 ## engage_odds_permille. Nothing seen is a fight it takes; without a column it
-## takes none. takes_fight says which columns and which regiments count.
-static func engages(repo: DataRepository, state: GameState, host_code: String, columns: Array, seen_player_codes: Array) -> bool:
+## takes none. takes_fight says which columns and which regiments count. `price`: what not to fight would cost
+## it, per mille of its men; it asks for so much less.
+static func engages(repo: DataRepository, state: GameState, host_code: String, columns: Array, seen_player_codes: Array,
+		price := 0) -> bool:
 	if columns.is_empty():
 		return false
 	var stance := func(c: String) -> String: return BattleSystem.stance_of(state, c)
 	var att := BattleRounds.side_power(repo, state, columns, stance, true, seen_player_codes)
 	var def := BattleRounds.side_power(repo, state, seen_player_codes, stance, false, columns)
-	return BattleRounds.odds_permille(att, def) >= HostMind.doctrine_of(repo, state, host_code).engage_odds_permille
+	return BattleRounds.odds_permille(att, def) >= HostMind.doctrine_of(repo, state, host_code).engage_odds_permille - price
 
 
 ## The columns of `host` called to a fight today, each with the place it marches for.

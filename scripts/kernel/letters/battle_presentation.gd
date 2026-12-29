@@ -395,7 +395,8 @@ static func order_options(repo: DataRepository, state: GameState, battle: Battle
 		if kind == "inspire":
 			option.cooldown_days = maxi(0, battle.side(side).inspire_cooldown - state.absolute_day())
 		option.reason = actions.validate(req, state)
-		option.effects_text = effect_text(rule)
+		option.effects_text = retreat_text(repo, state, battle, battle.side(side).codes(), "battle.effect.retreat", "battle.effect.retreat_struck") if kind == "retreat" \
+			else effect_text(rule)
 		out.append(option)
 	return out
 
@@ -470,6 +471,13 @@ static func task_quote(repo: DataRepository, state: GameState, code: String, tas
 	quote.local = true
 	return quote
 
+## What leaving `battle` means for `codes`, units of the crown's: the text `free`, or, where the foe would strike
+## them as they go (BattlePursuit), `struck` with the men it may cost, {lo} to {hi}.
+static func retreat_text(repo: DataRepository, state: GameState, battle: Battle, codes: Array, free: String, struck: String) -> Dictionary:
+	var price := BattlePursuit.forecast(repo, state, battle, codes)
+	return Msg.make(free) if price["hi"] == 0 else Msg.make(struck, price)
+
+
 ## What a side action does, a message ("" for a kind with no words): each figure is a per cent of
 ## change from the plain 1000 permille.
 static func effect_text(rule: BattleOrderRule) -> Variant:
@@ -478,7 +486,6 @@ static func effect_text(rule: BattleOrderRule) -> Variant:
 			"supply": rule.extra_supply_permille / 10})
 		"hold": return Msg.make("battle.effect.hold", {"defence_signed": __change_percent(rule.defence_permille), "morale": -__change_percent(rule.morale_decay_permille)})
 		"inspire": return Msg.make("battle.effect.inspire", {"morale": rule.morale_gain, "slower": -__change_percent(rule.inspire_morale_decay_permille), "resist_days": rule.inspire_duration_days, "cooldown_days": rule.cooldown_days})
-		"retreat": return Msg.make("battle.effect.retreat")
 		"surrender": return Msg.make("battle.effect.surrender")
 	return ""
 

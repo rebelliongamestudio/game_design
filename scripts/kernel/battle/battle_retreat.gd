@@ -124,7 +124,8 @@ static func at_refuge(repo: DataRepository, state: GameState, code: String) -> b
 ## nowhere to run is out of the battle where it stands. `odds`: code -> the odds it fought its
 ## round at; one that fought none has no odds to run from. `broke` marks one that broke here: the
 ## day it broke has told so (BattleSystem's `break` event). One to whom an ordinary retreat is closed
-## stays (SmallForce.retreat_refusal).
+## stays (SmallForce.retreat_refusal). One whom a foe strikes as it sets out (BattlePursuit) is here for the
+## day, however far apart they stand.
 static func exits(repo: DataRepository, state: GameState, b: Battle, odds := {}) -> Array:
 	var left: Array = []
 	for side: String in Battle.SIDES:
@@ -146,9 +147,11 @@ static func exits(repo: DataRepository, state: GameState, b: Battle, odds := {})
 			elif why in ["ordered", "evade", "retreat"] or (why == "" and ordered_off):
 				if not Units.record(state, code).tie.withdrawal_cause != "":
 					Regiment.edit_of(state, code).tie.withdrawal_cause = "rout" if broken else ("withdrawn" if HostMind.homeward(state, code) else (why if why != "" else "retreat"))
+				var on_its_way := Units.record(state, code).tie.battle_retreat
 				if at_refuge(repo, state, code):
 					ArmyGround.settle(repo, state, code, Units.at_m(repo, state, code))
-				elif (start_retreat(repo, state, code, b) or not broken) and not separated(repo, state, code, b.side(other).units):
+				elif (start_retreat(repo, state, code, b) or not broken) and (not separated(repo, state, code, b.side(other).units) \
+						or (not on_its_way and Units.record(state, code).tie.battle_retreat and BattlePursuit.would_be_struck(repo, state, b, code))):
 					keep.append(code)
 					continue
 				var now := Units.record(state, code)

@@ -25,9 +25,18 @@ static func in_battle(session: Session, codes: Array) -> Array:
 	if fighting.is_empty():
 		return []
 	return TASKS.keys().map(func(task: String) -> Dictionary:
-		return __row(session, Msg.make(TASKS[task][0]), Msg.make(TASKS[task][1]), fighting.map(func(code: String) -> Dictionary:
+		var hint := __retreat_hint(session, fighting) if task == "retreat" else Msg.make(TASKS[task][1])
+		return __row(session, Msg.make(TASKS[task][0]), hint, fighting.map(func(code: String) -> Dictionary:
 			var quote := BattlePresentation.task_quote(session.kernel.data, session.kernel.state, code, task)
 			return {"request": quote.request, "why": quote.reason})))
+
+
+## What it costs those of `codes` to leave the battle of the first of them.
+static func __retreat_hint(session: Session, codes: Array) -> Dictionary:
+	var state := session.kernel.state
+	var battle := Battle.of(state, codes[0])
+	return BattlePresentation.retreat_text(session.kernel.data, state, battle, codes.filter(func(code: String) -> bool:
+		return Battle.of(state, code) == battle), TASKS["retreat"][1], "order.foe.retreat.hint_struck")
 
 
 static func __row(session: Session, label: Dictionary, hint: Dictionary, judged: Array) -> Dictionary:

@@ -323,6 +323,7 @@ func _battle(att: Array, def: Array) -> void:
 	var repo := SuiteData.with_standoff(SuiteData.repo())
 	var f := DrawnUp.field(repo, 7, att, def, 500)
 	DrawnUp.fixed_losses(repo, 60)
+	repo.balance["battle_pursuit_loss_max_permille"] = 0   # who flees keeps his men: the figures drawn are counted
 	__lead(f)
 	repo.balance["battle_standoff_days"] = 9  # until the test has seen them stand off
 	DrawnUp.draw_up(f)

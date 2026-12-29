@@ -228,7 +228,7 @@ func test_the_rounds_of_a_lost_battle_leave_them_alive() -> void:
 
 
 ## Every kind of fight a day of battle holds, fought until nobody of the unit stands: between the
-## lines, in the storm of a town, and run down as they leave. The commander falls in each, unless
+## lines, in the storm of a town, and struck as they leave (BattlePursuit). The commander falls in each, unless
 ## the story needs them.
 func test_no_kind_of_fight_kills_them() -> void:
 	for kind: String in ["line", "storm", "pursuit"]:
@@ -241,10 +241,13 @@ func test_no_kind_of_fight_kills_them() -> void:
 			var dead := __count(code, "dead")
 			var spared := 0 if not needed else 1
 			Drawn.fixed_losses(data, 1000)
+			for bound: String in ["blow", "pace_min", "pace_max", "apart", "loss_max"]:
+				data.balance["battle_pursuit_%s_permille" % bound] = 1000
 			for scale: String in ["shock", "ranged", "pursuit"]:
 				data.balance["battle_context_%s_permille" % scale] = 1000   # a fight costs every man, never more
 			var round_event := __fight(kind, code)
-			assert_eq(round_event.get("pairs", []).map(func(pair: Dictionary) -> String: return pair["kind"]), [kind], said)
+			var kinds: Array = [round_event["kind"]] if kind == "pursuit" else round_event.get("pairs", []).map(func(pair: Dictionary) -> String: return pair["kind"])
+			assert_eq(kinds, [kind], said)
 			assert_eq([s.military_cohorts[place].dead, s.military_cohorts[place].wounded], [1 - spared, spared], said)
 			assert_eq(__count(code, "dead") - dead, men - spared, said)
 			assert_eq(StateRules.broken(data, s, false), [] as Array[String], said)
@@ -340,8 +343,8 @@ func __fight(kind: String, code: String) -> Dictionary:
 	if kind == "storm":
 		battle.town = String(data.burgs.keys()[0])
 	elif kind == "pursuit":
-		Regiment.edit_of(s, code).tie.battle_retreat = true
-	return Drawn.fight(f)
+		battle.side(Battle.side_of(battle, code)).order = Battle.Order.new("retreat")
+	return Drawn.fight(f, kind if kind == "pursuit" else "round")
 
 
 func __command_of(who: String) -> String:

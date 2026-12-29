@@ -66,6 +66,12 @@ battle_context_ranged_permille,800,Ranged exchanges cause this share of tier cas
 battle_context_shock_permille,1250,Mounted shock causes this share of tier casualties
 battle_context_pursuit_permille,1500,Lawful attack pursuit causes this share of tier casualties
 battle_context_arm_threshold_permille,500,Fit equipment share needed for ranged or shock context
+battle_pursuit_blow_permille,1667,"leaving a battle: the one blow a unit takes as it goes, besides battle_context_pursuit_permille: with it, two and a half times the losses of a round. A pursuit by order, which may last for days, has no part of it *(tune)*"
+battle_pursuit_pace_min_permille,500,"leaving a battle (BattlePursuit): the least share of the blow that reaches one who sets out, however much faster than the foe he is (horse before foot, 20 km a day against 40) *(tune)*"
+battle_pursuit_pace_max_permille,2000,"leaving a battle: the most of it, however much slower he is (foot before horse) *(tune)*"
+battle_pursuit_apart_permille,667,"leaving a battle: the share of the blow while the lines still stand apart: he has open ground behind him *(tune)*"
+battle_pursuit_loss_max_permille,300,"leaving a battle: the most of its fit men a unit loses to the blow as it sets out *(tune)*"
+ai_leave_price_permille,1000,"enemy AI: a commander in a battle asks for so much less than his doctrine's odds, per mille of the share of his men that leaving would cost him (BattlePursuit.price_permille) *(tune)*"
 battle_retreat_morale_loss,5,One morale loss when a real withdrawal starts
 host_depot_refill_days,20,"the depot at a host's camp (HostDepots): the days of the whole host its realm brings there at each month's end, up to the doctrine's depot_days (ai_doctrines.csv). Under thirty, so a host that stays over the border empties it, open road or not *(tune)*"
 host_depot_burnt_days,150,"the depot at a host's camp (HostDepots): for so many days after the crown burned it nothing is brought there *(tune)*"

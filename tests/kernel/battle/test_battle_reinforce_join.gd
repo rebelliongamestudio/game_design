@@ -446,7 +446,7 @@ func test_a_march_out_of_a_battle_keeps_its_road() -> void:
 	f.battle.spot.place_y_m = place.y
 	_stand(f, f.enemy, place + Vector2i(2000, 0))
 	for code: String in [f.a, f.b]:   # one on the other, as a battle leaves them
-		_stand(f, code, place + Vector2i(9000, 0))
+		_stand(f, code, place + Vector2i(15000, 0))   # out of the foe's sight: nobody strikes it as it goes
 	var here := _at(f, f.a)
 	ArmyRoute.set_march_m(f.repo, f.state, f.a, here + Vector2i(80000, 0), [here + Vector2i(30000, 40000)])
 	var entry := Regiment.edit_of(f.state, f.a)
