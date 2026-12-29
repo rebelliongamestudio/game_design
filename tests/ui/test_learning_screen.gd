@@ -49,7 +49,7 @@ func __score(axis: String, to: int) -> void:
 
 
 func __bound(axis: String) -> int:
-	return Learnings.score_for(session.kernel.data, axis, LearningScreen.TIER)
+	return DevelopmentTier.score_for(session.kernel.data, axis, LearningScreen.TIER)
 
 
 func __click(r: GameRoot, on: Control) -> void:
@@ -82,7 +82,7 @@ func __open(r: GameRoot) -> LearningScreen:
 
 
 func __stands(page: LearningScreen, axis: String) -> Array:
-	return page.sheets(axis).map(func(sheet: LearningSheet) -> LearningSheet.Stand: return sheet.stand())
+	return page.sheets(axis).map(func(sheet: LearningSheet) -> LearningAnswers.Stand: return sheet.stand())
 
 
 func test_the_bookmark_opens_and_shuts_it_and_holds_no_clock() -> void:
@@ -107,7 +107,7 @@ func test_a_sheet_a_thing() -> void:
 	var page := await __open(r)
 	var repo := session.kernel.data
 	for axis: String in DevelopmentTier.AXES:
-		var things := Learnings.at_tier(repo, axis, LearningScreen.TIER)
+		var things := LearningRule.at_tier(repo, axis, LearningScreen.TIER)
 		assert_eq(page.sheets(axis).size(), things.size(), axis)
 		for at in things.size():
 			var sheet := page.sheets(axis)[at]
@@ -123,7 +123,7 @@ func test_the_sheets_say_what_the_rules_do() -> void:
 	var says := func(code: String) -> String: return LearningWords.says(repo, repo.learnings[code])
 	assert_string_contains(says.call("masons_school"), Msg.grouped(TownWalls.price_at(repo, 0)))
 	assert_string_contains(says.call("knights_oath"), str(int(repo.bal("battle_break_morale"))))
-	assert_string_contains(says.call("college_of_arms"), "+%d" % int(Learnings.worth(repo, "college_of_arms", "house_regard")))
+	assert_string_contains(says.call("college_of_arms"), "+%d" % int(LearningRule.worth(repo, "college_of_arms", "house_regard")))
 	assert_string_contains(LearningWords.harms(repo, repo.learnings["printing_house"]), "−")
 	assert_eq(LearningWords.harms(repo, repo.learnings["bombard"]), "")
 
@@ -131,7 +131,7 @@ func test_the_sheets_say_what_the_rules_do() -> void:
 func test_before_the_score_nothing_can_be_taken() -> void:
 	var r: GameRoot = await __court()
 	var page := await __open(r)
-	assert_eq(__stands(page, "renaissance"), [LearningSheet.Stand.SHUT, LearningSheet.Stand.SHUT, LearningSheet.Stand.SHUT])
+	assert_eq(__stands(page, "renaissance"), [LearningAnswers.Stand.SHUT, LearningAnswers.Stand.SHUT, LearningAnswers.Stand.SHUT])
 	await __click(r, page.sheets("renaissance")[0])
 	assert_false(page.seal_button().visible, "a shut sheet stays where it hangs")
 	assert_eq(r.bottom_bar().badge("LEARNING"), 0)
@@ -144,7 +144,7 @@ func test_the_laws_it_names_move_the_score() -> void:
 		"chivalry": [["tournaments", "on"], ["knightly_orders", "on"], ["heavy_levy", "on"]]}
 	for axis: String in named:
 		for law: Array in named[axis]:
-			assert_gt(DevelopmentSystem.decree_points(repo, law[0], law[1], axis), 0, "%s moves %s" % [law[0], axis])
+			assert_gt(LawRule.decree_points(repo, law[0], law[1], axis), 0, "%s moves %s" % [law[0], axis])
 			assert_string_contains(Words.say(repo, null, "ui.learning.lawless." + axis).to_lower(),
 				Words.law_label(repo, law[0]).to_lower().trim_suffix("s"), law[0])
 
@@ -156,7 +156,7 @@ func test_a_decree_shows_what_it_brings_and_when_the_choice_comes() -> void:
 	var page := await __open(r)
 	var repo := session.kernel.data
 	var month: String = (page.get_node("%RenaissanceMonth") as Label).text
-	assert_string_contains(month, "scholars +%d" % DevelopmentSystem.decree_points(repo, "patronage", "scholars", "renaissance"),
+	assert_string_contains(month, "scholars +%d" % LawRule.decree_points(repo, "patronage", "scholars", "renaissance"),
 		"a law with more than one value that moves the score goes by its value")
 	assert_string_contains(month, "guild charter +", "any other by its name")
 	var months := DevelopmentSystem.months_to(repo, session.kernel.state, "renaissance", __bound("renaissance"))
@@ -169,8 +169,8 @@ func test_the_choice_is_taken_in_hand_and_sealed() -> void:
 	var r: GameRoot = await __court(__bound("renaissance"))
 	assert_eq(r.bottom_bar().badge("LEARNING"), 1, "the bookmark says that a choice waits")
 	var page := await __open(r)
-	assert_eq(__stands(page, "renaissance"), [LearningSheet.Stand.OPEN, LearningSheet.Stand.OPEN, LearningSheet.Stand.OPEN])
-	assert_eq(__stands(page, "chivalry").count(LearningSheet.Stand.SHUT), 3)
+	assert_eq(__stands(page, "renaissance"), [LearningAnswers.Stand.OPEN, LearningAnswers.Stand.OPEN, LearningAnswers.Stand.OPEN])
+	assert_eq(__stands(page, "chivalry").count(LearningAnswers.Stand.SHUT), 3)
 	assert_false(page.seal_button().visible, "nothing is in his hand")
 	await __click(r, page.sheets("renaissance")[1])
 	assert_true(page.seal_button().visible)
@@ -185,7 +185,7 @@ func test_the_choice_is_taken_in_hand_and_sealed() -> void:
 	assert_eq(Words.text(session.kernel.data, session.kernel.state, get_signal_parameters(session, "news_published")[0]),
 		"The realm begins to learn the Masons' School: 3,000 gold paid, mastered in 4 months.")
 	assert_eq(Learnings.chosen(session.kernel.state, "renaissance", 1).code, "masons_school")
-	assert_eq(__stands(page, "renaissance"), [LearningSheet.Stand.CLOSED, LearningSheet.Stand.AT_WORK, LearningSheet.Stand.CLOSED])
+	assert_eq(__stands(page, "renaissance"), [LearningAnswers.Stand.CLOSED, LearningAnswers.Stand.AT_WORK, LearningAnswers.Stand.CLOSED])
 	assert_false(page.seal_button().visible)
 	assert_string_contains(page.foot_text(), "The Masons' School is at work until")
 	assert_eq(r.bottom_bar().badge("LEARNING"), 0, "no choice waits any more")
@@ -233,7 +233,7 @@ func test_what_is_mastered_says_so() -> void:
 		var rule := session.kernel.data.learnings["knights_oath"]
 		s.learning = [Learning.of(rule, s.absolute_day() - rule.days)] as Array[Learning])
 	var page := await __open(r)
-	assert_eq(__stands(page, "chivalry")[2], LearningSheet.Stand.MASTERED)
+	assert_eq(__stands(page, "chivalry")[2], LearningAnswers.Stand.MASTERED)
 	assert_string_contains(page.foot_text(), "Your realm has mastered the Knights' Oath.")
 
 

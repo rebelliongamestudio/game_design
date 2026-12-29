@@ -61,7 +61,7 @@ func test_the_chest_must_pay_the_courier() -> void:
 	var s := SuiteData.summoned(repo, SuiteData.campaign(repo, 7))
 	var actions := ActionSystem.new(repo)
 	var req := _stance(_mine(), "hold")
-	var needs := OrderCost.gold_of(repo, "ARMY_STANCE") + float(CourierSystem.fee_gold(repo, CourierKind.ORDINARY))
+	var needs := OrderCost.gold_of(repo, "ARMY_STANCE") + float(CourierKind.fee_of(repo, CourierKind.ORDINARY))
 	s.metrics["treasury"] = needs - 0.5
 	s.metrics["lord_gold"] = 0.0
 	assert_eq(Msg.key_of(actions.validate(req, s)), "order.refused.courier_fee")
@@ -158,10 +158,9 @@ func test_stance_order_lands_after_day_end_and_applies_next_day() -> void:
 		var d_hold := BattleRounds.side_power(repo, s, [p], hold, false, [f])
 		assert_ne(d_steady, d_hold, "the stance changes the defence")
 		landed = s.couriers.is_empty()
-		var rounds: Array = BattleDay.settle_day(repo, s).filter(func(x: Dictionary) -> bool:
-			return String(x["kind"]) == "round")
+		var rounds: Array = BattleDay.settle_day(repo, s).filter(func(x: BattleNews) -> bool: return x is BattleNews.Round)
 		assert_eq((s.battles[0].def.units as Array), [p], "the column defends")
-		assert_eq(int(rounds[0]["def_power"]), d_steady,
+		assert_eq(rounds[0].drawn.def_power, d_steady,
 			"day %d (courier %s): the old stance fights" % [n + 1, "lands" if landed else "rides"])
 		s.day = mini(s.day + 1, Calendar.DAYS_PER_TICK)
 		if landed:
@@ -170,9 +169,8 @@ func test_stance_order_lands_after_day_end_and_applies_next_day() -> void:
 	ArmyMarch.march_day(repo, s)
 	CourierArrivals.ride_day(repo, s)
 	var d_next := BattleRounds.side_power(repo, s, [p], hold, false, [f])
-	var ev: Array = BattleDay.settle_day(repo, s).filter(func(x: Dictionary) -> bool:
-		return String(x["kind"]) == "round")
-	assert_eq(int(ev[0]["def_power"]), d_next, "the day after he lands, the new stance fights")
+	var ev: Array = BattleDay.settle_day(repo, s).filter(func(x: BattleNews) -> bool: return x is BattleNews.Round)
+	assert_eq(ev[0].drawn.def_power, d_next, "the day after he lands, the new stance fights")
 
 
 func test_an_old_save_regiment_is_steady() -> void:

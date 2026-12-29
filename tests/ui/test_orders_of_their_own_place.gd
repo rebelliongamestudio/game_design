@@ -58,7 +58,7 @@ func __place_of(req: ActionRequest) -> String:
 		return offer.request.action_code == req.action_code and offer.request.params == req.params
 	match req.action_code:
 		CourierOrder.Decree.ACTION:
-			var law := LawSystem.def(data, String(req.params["law"]))
+			var law := LawRule.def(data, String(req.params["law"]))
 			return "LAWS" if law.tab in LawsScreen.PAGES and String(req.params["value"]) in law.values() else ""
 		"GOODS_BUY", "GOODS_SELL", "GOODS_GIVE":
 			for order in Ledger.actions_for(data, "type:civil_goods", state):

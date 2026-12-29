@@ -81,7 +81,7 @@ static func can_fight(repo: DataRepository, state: GameState, code: String) -> b
 		return false
 	if record(state, code) == null:
 		return false
-	return ArmySystem.fit_count(repo, state, code) > 0
+	return MilitaryRoster.has_fit(state, code)
 
 
 ## Where a regiment IS, in pack pixels: its marched position when it has one,
@@ -100,6 +100,14 @@ static func position_of(repo: DataRepository, state: GameState, reg: Unit) -> Ve
 	if entry == null:
 		return home
 	return MapCoords.metres_to_pack(repo, entry.at())
+
+
+## The same by a unit's code. Its record is asked first: one that has it needs no look at the roster.
+static func place_of(repo: DataRepository, state: GameState, code: String) -> Vector2:
+	var entry := Regiment.of(state, code) if state != null else null
+	if entry != null:
+		return MapCoords.metres_to_pack(repo, entry.at())
+	return position_of(repo, state, row(repo, code, state))
 
 
 ## The arm a regiment is mostly made of — what its map marker wears. Ties go
@@ -134,11 +142,13 @@ static func piece_of(repo: DataRepository, regiment: Unit) -> String:
 static func regiments_of(repo: DataRepository, kingdom_code: String, state: GameState = null) -> Array[Unit]:
 	var out: Array[Unit] = []
 	var all := ArmySystem.roster(repo, state)
-	var codes := all.keys()
+	var codes: Array[String] = []
+	for c: String in all:
+		if all[c].kingdom_code == kingdom_code:
+			codes.append(c)
 	codes.sort()
 	for c: String in codes:
-		if all[c].kingdom_code == kingdom_code:
-			out.append(all[c])
+		out.append(all[c])
 	return out
 
 

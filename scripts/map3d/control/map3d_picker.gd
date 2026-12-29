@@ -81,7 +81,7 @@ func pick_at(pos: Vector2) -> MapTarget:
 		if (armies[i] as ArmyMark).rect.has_point(pos): return army_pick(armies[i])
 	var camp := hud.enemy_camps().host_at(pos)
 	if camp != "":
-		return MapTargets.on_map(ctx.repo, MapTarget.camp(camp), game.state())
+		return game.sight.placed(MapTarget.camp(camp))
 	var badges := hud.badges().badges().filter(func(b: ManorBadge) -> bool: return b.rect.has_point(pos))
 	# Pieces round a town overlap on screen (the near one's box over the far
 	# one's figures): the piece whose FIGURES the click's ray
@@ -363,12 +363,12 @@ func hover_pick(picked: MapTarget, pos: Vector2) -> void:
 	if not (named == _hovered or (named != null and named.same_as(_hovered))):
 		_hovered = named
 		var label := __label_of(named, repo, state) if named != null else ""
-		# a landmark's hover reads its lines, worded here (MapObjects.landmark_lines)
+		# a landmark's hover reads its lines, worded here (LandAnswers.landmark_lines)
 		if label != "" and named.kind == MapTarget.Kind.LANDMARK:
-			label += "\n" + "\n".join(Words.each(repo, state, MapObjects.landmark_lines(repo, state, named.cell)))
+			label += "\n" + "\n".join(Words.each(repo, state, game.land.landmark_lines(named.cell)))
 		# under MANORS a manor's hover reads its bars too
 		if label != "" and named.kind == MapTarget.Kind.MANOR:
-			var bars := Words.text(repo, state, ManorBars.words_of(ManorBars.row_of(repo, state, named.cell)))
+			var bars := Words.text(repo, state, ManorBars.words_of(game.sight.manor_bar(named.cell)))
 			if bars != "":
 				label += "\n" + bars
 		tooltip.text = label
@@ -378,7 +378,7 @@ func hover_pick(picked: MapTarget, pos: Vector2) -> void:
 		tooltip.size = tip
 		var room := cam.view_size if ctx != null else Vector2.ZERO
 		tooltip.position = (pos + TOOLTIP_OFFSET).clamp(Vector2.ZERO, (room - tip).max(Vector2.ZERO))
-	var kingdom := MapTargets.realm_in(repo, picked, state) if picked != null else ""
+	var kingdom := game.sight.realm_of(picked) if picked != null else ""
 	if kingdom == _hover_kingdom:
 		return
 	_hover_kingdom = kingdom
@@ -392,7 +392,7 @@ func __label_of(named: MapTarget, repo: DataRepository, state: GameState) -> Str
 		MapTarget.Kind.BATTLE:
 			var site := hud.battles().field(named.id)
 			return Words.say(repo, state, "ui.battle.field_at", {"place": site.place if site != null else ""})
-	return Words.text(repo, state, MapTargets.label(repo, named, state))
+	return Words.text(repo, state, game.sight.name_of(named))
 
 
 ## No hover: the pointer left, a drag began, or the view was hidden.

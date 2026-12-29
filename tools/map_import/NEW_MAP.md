@@ -49,8 +49,8 @@ fix the `.import` — do not "fix" the test.
   nor bound by treaty: where the export says otherwise, change the state's
   `diplomacy` in the export, both ways, and import again.
 - `political/landless_realms.csv` — the realms no state of the export is, which open with no land: the lords
-  in revolt, bound to `rebel_realm`. `label` is worded in every language (`map.realm.*`), unlike a kingdom's. `enemy_of`: the slots they are at war with. No other pack has
-  arms to lend them, so pin theirs in `arms_bindings.csv` (section 3).
+  in revolt, bound to `rebel_realm`. `label` is worded in every language (`map.realm.*`), unlike a kingdom's. `enemy_of`: the slots they are at war with. Pin their
+  arms in `arms_bindings.csv` to `beria/kingdom_rebels`, the lion of their banner (section 3).
 - `house_bindings.csv` — each court family's provinces (the crown's is the
   capital's province alone).
 - `command_bindings.csv` — the lands of a command the story speaks of: `western` is the provinces on

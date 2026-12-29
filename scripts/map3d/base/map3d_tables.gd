@@ -31,11 +31,15 @@ var bake: Dictionary[String, float] = {}
 static var __all: Map3DTables = null
 
 
+## Read whole before anybody is handed them. The first to ask reads and keeps them, with no lock, so that is
+## the main thread: before it sends out a background thread (FrameLabour) that asks for them, it asks itself.
 static func all() -> Map3DTables:
 	if __all == null:
-		__all = Map3DTables.new()
-		var whole := __all.__read()
+		assert(OS.get_thread_caller_id() == OS.get_main_thread_id(), "the tables are first asked for on another thread")
+		var made := Map3DTables.new()
+		var whole := made.__read()
 		assert(whole, DataRepository.last_error)
+		__all = made
 	return __all
 
 

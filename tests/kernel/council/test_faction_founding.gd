@@ -213,7 +213,7 @@ func test_every_faction_that_forms_by_itself_is_whole() -> void:
 		var beats := data.faction_beats.filter(func(beat: FactionBeat) -> bool: return beat.faction_id == faction)
 		assert_eq(beats.map(func(beat: FactionBeat) -> String: return beat.stage), [rule.bargain_after], faction)
 		var event_id: String = data.chapter_branches[beats[0].branch][0].event_id
-		assert_eq(FactionSystem.brought_by(data, event_id), faction)
+		assert_eq(FactionBeat.brought_by(data, event_id), faction)
 		for law: Array in [["justice_severity", "5" if rule.side < 0 else "1"], ["guild_charter", "none"], ["tariff_rate", "8"]]:
 			LawDecrees.impose(data, s, law[0], law[1])
 		var asked := FactionOrders.demand(data, s, faction)
@@ -224,7 +224,7 @@ func test_every_faction_that_forms_by_itself_is_whole() -> void:
 		var events := EventSystem.new(data)
 		events.roll(one)
 		var refused := one.copy()
-		assert_eq(ConversationBeats.presenter_of(one.pending_event, one, data), STEWARD, "its leader brings it")
+		assert_eq(ConversationBeats.presenter_of(one.pending_event, one, data, RealmAnswers.new(data, func() -> GameState: return one)), STEWARD, "its leader brings it")
 		events.apply_choice("grant", one)
 		assert_eq(LawSystem.decreed(data, one, asked.law), asked.value, faction)
 		assert_eq(one.factions[faction].members[STEWARD].commitment, 30, faction)

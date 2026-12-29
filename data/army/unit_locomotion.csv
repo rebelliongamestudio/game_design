@@ -1,7 +1,7 @@
 arm,march_stop_phases,march_start_phases,hold_clip,hold_phases,provider,plan
 infantry,0.01904761904761905,0.01904761904761905,MARCH,0.01904761904761905,scripts/map3d/figures/map3d_foot_pivot.gd,assets/3D/units/infantry/infantry_pivot_plan.json
 archers,0.9523809523809523,0.9523809523809523,MARCH,0.9523809523809523,scripts/map3d/figures/map3d_foot_pivot.gd,assets/3D/units/archers/archers_pivot_plan.json
-cavalry,0.6057692307692307,0.6057692307692307,MARCH,0.6057692307692307,scripts/map3d/figures/map3d_horse_pivot.gd,assets/3D/units/cavalry/cavalry_pivot_plan.json
+cavalry,0.2708333333333333,0.2708333333333333,MARCH,0.2708333333333333,scripts/map3d/figures/map3d_horse_pivot.gd,assets/3D/units/cavalry/cavalry_pivot_plan.json
 artillery,0.01904761904761905,0.01904761904761905,MARCH,0.01904761904761905,scripts/map3d/figures/map3d_foot_pivot.gd,assets/3D/units/infantry/infantry_pivot_plan.json
 royal,0.4375,0.4375,MARCH,0.4375,scripts/map3d/figures/map3d_horse_pivot.gd,assets/3D/units/royal/royal_pivot_plan.json
 axemen,0.01904761904761905,0.01904761904761905,MARCH,0.01904761904761905,scripts/map3d/figures/map3d_foot_pivot.gd,assets/3D/units/axemen/axemen_pivot_plan.json

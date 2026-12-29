@@ -43,8 +43,8 @@ func _do(f: Dictionary, choice: String) -> BattleParley.Reply:
 	return BattleParley.choose(f.repo, f.state, String(asked.get("token", "")), choice)
 
 
-func _told(line: Dictionary) -> Array:
-	return (line["effects"] as Array).map(func(e: Dictionary) -> String: return "%s %s %d" % [e.kind, e.who, int(e.delta)])
+func _told(line: BattleNews.Rite) -> Array:
+	return line.effects.map(func(e: Dictionary) -> String: return "%s %s %d" % [e.kind, e.who, int(e.delta)])
 
 
 func _morale(f: Dictionary, code: String) -> int:
@@ -87,7 +87,7 @@ func test_passing_it_over_changes_nothing() -> void:
 	var before := Scenario.roundtrip(f.state)
 	(before.battles[0] as Battle).talk.rites.pending = null
 	var reply := _do(f, "pass")
-	assert_eq([reply.status, reply.rite, reply.events], ["accepted", {}, []])
+	assert_eq([reply.status, reply.rite, reply.events], ["accepted", null, [] as Array[BattleNews]])
 	assert_eq(SaveLoad.state_hash(f.state), SaveLoad.state_hash(before), "as though it had never been asked")
 
 
@@ -108,9 +108,9 @@ func test_a_banneret_is_raised_once_in_his_life() -> void:
 	assert_eq(int(c.attributes["prestige"]), 60)
 	assert_eq(_morale(f, own), 70)
 	assert_eq(_morale(f, BattleParley.unit_of(f.state, f.battle, "def", other)), 60, "his unit alone")
-	assert_eq([line["rite"], line["man"]], ["raise", man])
+	assert_eq([line.rite, line.man], ["raise", man])
 	assert_has(_told(line), "opinion %s -3" % other)
-	assert_has(f.battle.book.report_events, line)
+	assert_true(f.battle.book.report_events.any(line.says_the_same))
 	assert_false(man in BattleKingsRite.may_be_raised(f.repo, f.state, f.battle), "once in his life")
 	assert_true(Scenario.roundtrip(f.state).characters[man].is_banneret(), "for good")
 
@@ -140,7 +140,7 @@ func test_a_prayer_lifts_the_men_and_gives_the_enemy_the_first_blow() -> void:
 		f.state.metrics["church_opinion"] = church
 		var line := _do(f, "pray").rite
 		for code: String in f.battle.def.units:
-			assert_eq(_morale(f, code), 68 if church >= 60.0 else 65, "church %d" % church)
+			assert_eq(_morale(f, code), 66 if church >= 60.0 else 65, "church %d" % church)
 			assert_eq(_permille(f, code), [])
 		assert_eq(float(f.state.metrics["church_opinion"]), church + 2.0)
 		var foe := String(f.battle.att.units[0])
@@ -153,9 +153,22 @@ func test_a_prayer_lifts_the_men_and_gives_the_enemy_the_first_blow() -> void:
 		assert_has(_told(line), "church %s 2" % f.repo.resolve_realm("player_realm"))
 
 
+## No rite is always the best: a prayer lifts the men no more than the banner does, and its line says what the
+## church's good opinion adds.
+func test_a_prayer_is_worth_no_more_than_the_banner() -> void:
+	var f := _field()
+	for church: float in [0.0, 59.0, 60.0, 100.0]:
+		f.state.metrics["church_opinion"] = church
+		assert_lte(BattleKingsRite.prayer_morale(f.repo, f.state), int(f.repo.bal("rite_banner_morale")), "church %d" % church)
+		var prayer: DecisionView.RiteAnswer = BattleRiteView.asked(f.repo, f.state, f.battle, {"choices": [BattleKingsRite.PRAY]}).options.filter(
+			func(o: DecisionView.RiteAnswer) -> bool: return o.choice == BattleKingsRite.PRAY)[0]
+		assert_eq(prayer.gains.map(func(m: Dictionary) -> String: return Msg.key_of(m)),
+			["battle.rite.gain.pray"] + (["battle.rite.gain.pray_pious"] if church >= 60.0 else []))
+
+
 ## Ends the battle as a rout of `beaten`, whose units are gone from the field; the day's events of it.
-func _routed(f: Dictionary, beaten: String) -> Array:
-	var events: Array = []
+func _routed(f: Dictionary, beaten: String) -> Array[BattleNews]:
+	var events: Array[BattleNews] = []
 	f.battle.side(beaten).units.clear()
 	BattleSystem.close(f.repo, f.state, f.battle, "rout_attacker" if beaten == "att" else "rout_defender", events)
 	return events
@@ -188,7 +201,7 @@ func test_a_field_lost_under_the_banner_costs_the_king_and_no_other_does() -> vo
 		assert_eq(float(f.state.metrics["legitimacy"]), legitimacy - 6.0 * paid, str(case))
 		assert_eq(seated.map(func(id: String) -> int: return (f.state.characters[id] as Character).opinion),
 			before.map(func(was: int) -> int: return was - 3 * paid), str(case))
-		var told := events.filter(func(e: Dictionary) -> bool: return e["kind"] == "rite")
+		var told := events.filter(func(e: BattleNews) -> bool: return e.kind == "rite")
 		assert_eq(told.size(), paid, str(case))
 		if paid == 1:
 			assert_eq([told[0]["rite"], told[0]["crown_side"]], ["banner_lost", "def"])
@@ -225,7 +238,7 @@ func test_a_strike_finds_the_enemy_unready_and_costs_the_kings_honour() -> void:
 	var chivalry := DevelopmentSystem.score(f.state, realm, "chivalry")
 	var line := _do(f, "strike").rite
 	assert_eq([pious.opinion, honest.opinion, float(f.state.metrics["legitimacy"])], [before[0] - 4, before[1] - 4, before[2] - 2.0])
-	assert_eq((line["effects"] as Array).filter(func(e: Dictionary) -> bool: return e.kind == "opinion").size(), 2, "nobody else at court minds")
+	assert_eq(line.effects.filter(func(e: Dictionary) -> bool: return e.kind == "opinion").size(), 2, "nobody else at court minds")
 	assert_eq(DevelopmentSystem.score(f.state, realm, "chivalry"), chivalry - 20)
 	assert_eq(_permille(f, String(f.battle.att.units[0])), [800])
 	assert_eq(BattleOrders.kind(f.battle, "def"), "attack")
@@ -234,7 +247,7 @@ func test_a_strike_finds_the_enemy_unready_and_costs_the_kings_honour() -> void:
 	f.state.day += 20
 	assert_true(BattleParley.in_cooldown(f.state, f.battle, "att"), "that host never talks again")
 	assert_false(BattleKingsRite.struck(f.state, f.battle))
-	for e: Dictionary in line["effects"]:
+	for e: Dictionary in line.effects:
 		assert_true(Msg.is_message(e.reason), "every effect carries its reason")
 
 
@@ -282,7 +295,7 @@ func test_a_struck_host_fights_the_first_round() -> void:
 					leaving = [draws_off]
 		assert_true(asked, "the day stopped on the rite")
 		assert_eq(leaving, [choice == "pass"], choice)
-		assert_eq(told.filter(func(e: Dictionary) -> bool: return e["kind"] == "rite").size(), 0 if choice == "pass" else 1,
+		assert_eq(told.filter(func(e: BattleNews) -> bool: return e.kind == "rite").size(), 0 if choice == "pass" else 1,
 			"the day tells a rite once, and nothing of none")
 
 

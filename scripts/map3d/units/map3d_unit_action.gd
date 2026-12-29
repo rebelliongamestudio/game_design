@@ -40,11 +40,10 @@ static func play_row(repo: DataRepository, code: String, piece: Map3DPiece, acti
 ## blows of its front rank and the shots of its bows (Map3DDuelDriver, Map3DVolleys), and for a gun
 ## or any other shooter the kernel has firing.
 func sync(ctx: Map3DContext, game: Map3DGameView, code: String, piece: Map3DPiece, walking: bool, battle_action: String) -> void:
-	var st := game.state()
-	var order := ArmyRoute.order_of(ctx.repo, st, code) if st != null else ArmySystem.ORDER_STANDBY
-	var stance := BattleSystem.stance_of(st, code) if st != null else ""
+	var order := game.units.order_of(code)
+	var stance := game.battles.stance_of(code)
 	if piece.in_battle():
-		battle_action = "ATTACK" if __fires(ctx, game, code) else "GARRISON"
+		battle_action = "ATTACK" if __fires(game, code) else "GARRISON"
 		stance = ""
 	var picked := Map3DAnimator.pick(Map3DTables.all().animation,
 		Map3DSituations.regiment(walking or (piece.in_battle() and piece.battle.marching), order, stance, battle_action),
@@ -57,9 +56,7 @@ func sync(ctx: Map3DContext, game: Map3DGameView, code: String, piece: Map3DPiec
 		play(ctx.repo, code, piece, action)  # each figure's clip looked up only on a change
 
 
-## Whether the kernel has `code` shooting today (BattleRanged.fires).
-static func __fires(ctx: Map3DContext, game: Map3DGameView, code: String) -> bool:
-	var st := game.state()
-	var battle := Battle.of(st, code) if st != null else null
-	return battle != null and bool(game.per_revision(StringName("fires|" + code),
-		func() -> bool: return BattleRanged.fires(ctx.repo, st, battle, code)))
+## Whether the kernel has `code` shooting today.
+static func __fires(game: Map3DGameView, code: String) -> bool:
+	var stand := game.battles.stand_of(code)
+	return stand != null and stand.fires

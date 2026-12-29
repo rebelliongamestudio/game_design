@@ -60,7 +60,7 @@ func test_the_men_are_divided_and_make_the_ladders() -> void:
 	var before := float(siege.state.metrics["treasury"])
 	assert_eq(siege.give(_storm()), Msg.make("order.refused.siege_no_way_in", {"town": town}), "no ladders, no breach")
 	assert_eq(siege.give(_plan({"ladders": 200})), Msg.ok())
-	assert_almost_eq(float(siege.state.metrics["treasury"]), before - OrderCost.gold_of(repo, "SIEGE_PLAN") - CourierSystem.fee_gold(repo, CourierKind.ORDINARY), 0.01)
+	assert_almost_eq(float(siege.state.metrics["treasury"]), before - OrderCost.gold_of(repo, "SIEGE_PLAN") - CourierKind.fee_of(repo, CourierKind.ORDINARY), 0.01)
 	siege.day()
 	assert_eq(siege.record().ladders, 200, "a day's work a man")
 	repo.siege_tactics["walls"].ladder_man_days = 400
@@ -77,7 +77,7 @@ func test_the_kings_storm_is_fought_and_takes_the_town() -> void:
 	siege.day()
 	assert_true(siege.state.battles.is_empty(), "it goes in on the morrow")
 	siege.day()
-	var fought := siege.engine.day_battles.filter(func(e: Dictionary) -> bool: return e["kind"] == "start" and e["town"] == town)
+	var fought := siege.engine.day_battles.filter(func(e: BattleNews) -> bool: return e.kind == BattleNews.START and e.field.town == town)
 	assert_eq(fought.size(), 1, "one battle at the town")
 	for _i: int in 6:
 		if siege.state.occupations.has(town):
@@ -131,7 +131,7 @@ func test_a_courier_carries_it_to_the_commander_there() -> void:
 	assert_eq(siege.state.couriers.size(), 1)
 	assert_eq(siege.state.couriers[0].target, lead)
 	assert_almost_eq(float(siege.state.metrics["treasury"]),
-		before - OrderCost.gold_of(repo, "SIEGE_PLAN") - CourierSystem.fee_gold(repo, CourierKind.ORDINARY), 0.01)
+		before - OrderCost.gold_of(repo, "SIEGE_PLAN") - CourierKind.fee_of(repo, CourierKind.ORDINARY), 0.01)
 	assert_eq(siege.record().alloc, {}, "not before he arrives")
 	var saved := GameState.from_dict(JSON.parse_string(JSON.stringify(siege.state.to_dict())))
 	assert_eq(saved.to_dict(), siege.state.to_dict(), "a save keeps what he carries")
@@ -279,8 +279,8 @@ func test_a_storm_under_way_is_broken_off_when_nobody_in_it_has_food() -> void:
 	_feed(0)
 	siege.day()
 	assert_true(siege.state.battles.is_empty(), "nobody stands at the wall for days")
-	var ends := siege.engine.day_battles.filter(func(e: Dictionary) -> bool: return e["kind"] == "end")
-	assert_eq(ends.map(func(e: Dictionary) -> Array: return [e["why"], e["winner"]]), [[BattleSystem.NO_FOOD, ""]])
+	var ends := siege.engine.day_battles.filter(func(e: BattleNews) -> bool: return e.kind == BattleNews.END)
+	assert_eq(ends.map(func(e: BattleNews.Over) -> Array: return [e.why, e.winner]), [[BattleSystem.NO_FOOD, ""]])
 	assert_eq(_told_off().map(func(e: Dictionary) -> bool: return e["fought"]), [true])
 	assert_not_null(siege.record(), "the siege goes on")
 	assert_eq([siege.record().assault_due, siege.record().assault], [false, false])

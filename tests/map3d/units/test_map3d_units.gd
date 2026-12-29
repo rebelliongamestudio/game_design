@@ -213,12 +213,13 @@ func _walker(s: GameState) -> String:
 func test_a_days_march_in_world_metres_and_the_snap() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var code := _walker(s)
+	var units := UnitAnswers.new(repo, func() -> GameState: return s)
 	var meta := {"m_per_px": 50.0}
 	# By hand: day_march_m pack metres x (50 world m / metres_per_pack_px).
 	var day_world := float(ArmyRoute.day_march_m(repo, s, code)) * 50.0 \
 		/ float(MapCoords.metres_per_pack_px(repo))
-	assert_almost_eq(Map3DUnits.day_world_m(repo, s, code, meta), day_world, 0.001)
-	assert_almost_eq(Map3DUnits.snap_m(repo, s, code, meta),
+	assert_almost_eq(Map3DUnits.day_world_m(repo, units, code, meta), day_world, 0.001)
+	assert_almost_eq(Map3DUnits.snap_m(repo, units, code, meta),
 		day_world * repo.bal("map3d_unit_snap_days"), 0.001)
 
 

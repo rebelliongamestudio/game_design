@@ -46,18 +46,9 @@ class Bar:
 var _known_was: Dictionary = {}
 
 
-## What the crown knows of each unit in a battle, code -> KnownStrength.Reading: worked out once a
-## revision of the kernel.
-func readings() -> Dictionary:
-	var state := src.game.state()
-	if state == null:
-		return {}
-	return src.game.per_revision(&"strength", func() -> Dictionary:
-		var out := {}
-		for battle: Battle in state.battles:
-			for code: String in battle.att.units + battle.def.units:
-				out[code] = KnownStrength.of(ctx.repo, state, battle, code)
-		return out)
+## What the crown knows of each unit in a battle, by its code.
+func readings() -> Dictionary[String, KnownStrength.Reading]:
+	return src.game.sight.strengths()
 
 
 ## A day's losses show though nothing on the map moved.
@@ -96,7 +87,7 @@ func bars() -> Array[Bar]:
 		bar.full_px = width
 		bar.men = minf(reading.men / full, 1.0)
 		bar.brought = minf(reading.brought / full, 1.0)
-		bar.hue = MapPalette.color_of(ctx.repo, Units.realm_of(ctx.repo, code, src.game.state()))
+		bar.hue = MapPalette.color_of(ctx.repo, src.game.units.realm_of(code))
 		bar.steps = int(ctx.repo.bal("battle_foe_strength_steps")) if reading.estimate else 0
 		bar.shaken = reading.shaken
 		out.append(bar)

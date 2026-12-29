@@ -298,7 +298,7 @@ func show_speaker(portrait_id: String, speaker: String) -> void:
 		c = host.session.kernel.state.characters[portrait_id]
 	show(c != null)
 	host.get_node("%MinisterName").text = Words.person_name(host.session.kernel.data, host.session.kernel.state, c.id) if c != null else ConversationScene.speaker_name(host.session.kernel.data, host.session.kernel.state, speaker)
-	var arms := HouseArms.texture_of_house(host.session.kernel.data, host.session.kernel.state, c.family_name) if c != null else null
+	var arms := HouseArms.texture_of_house(host.session.kernel.data, host.session.kernel.land, c.family_name) if c != null else null
 	plate_arms.set_texture(arms)
 	plate_arms.visible = arms != null
 	host.get_node("%MinisterTitle").visible = c != null
@@ -310,7 +310,7 @@ func show_speaker(portrait_id: String, speaker: String) -> void:
 		child.queue_free()
 	# TIES tab: who this person loves and hates, live from the graph.
 	host.get_node("%TiesText").text = "\n".join(Words.each(host.session.kernel.data, host.session.kernel.state,
-		RelationshipGraph.ties_for(host.session.kernel.state, portrait_id))) \
+		host.session.kernel.people.ties_of(portrait_id))) \
 		if c != null and host.session.kernel.state != null else ""
 	__fill_factions(portrait_id if c != null else "")
 	orders.show_for(portrait_id if c != null else "")
@@ -370,12 +370,12 @@ func __fill_factions(who: String) -> void:
 		child.queue_free()
 	var data := host.session.kernel.data
 	var state := host.session.kernel.state
-	for line in DevTruth.of_person(state, who):
+	for line in host.session.kernel.people.truth_of(who):
 		box.add_child(MapDetailPanel.card_line(Words.text(data, state, line)))
 	var facts := host.detail_panel()
 	if who == "" or facts == null:
 		return
-	for faction: String in FactionCards.shown_of(data, state, who):
+	for faction in host.session.kernel.people.factions_of(who):
 		box.add_child(facts.page_link(faction, Words.say(data, state, "card.house.party",
 			{"character": who, "faction": data.factions[faction].named()}), MapTarget.faction(faction)))
 

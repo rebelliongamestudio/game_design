@@ -223,7 +223,7 @@ func test_what_the_minister_says_names_the_faction_and_the_price() -> void:
 	report.concerns = ConcernScanner.scan(s, data)
 	report.suggestions = SuggestionGenerator.new(data, ActionSystem.new(data)).generate(s, report.concerns)
 	var said := ""
-	for beat in ConversationBeats.build(report, s, data):
+	for beat in ConversationBeats.build(report, s, data, SuiteData.court(data, s)):
 		if beat.portrait_id == s.council["chancellor"]:
 			said = " ".join(Words.each(data, s, (beat as ConversationBeats.OfMinister).text))
 	assert_string_contains(said, "the Duke's party")

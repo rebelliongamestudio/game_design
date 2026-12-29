@@ -29,10 +29,42 @@ var data: DataRepository
 var state: GameState
 ## The day and month machinery of the running campaign; null with no state.
 var engine: TickEngine
+## What the views ask about the units.
+var units: UnitAnswers
+## ... about the land, its month and its realm, its laws, what it learns, and the crown's sieges.
+var land: LandAnswers
+var realm: RealmAnswers
+var laws: LawAnswers
+var learning: LearningAnswers
+var sieges: SiegeAnswers
+## What the views ask about the people at court, who is where and who hears.
+var people: PeopleAnswers
+## What the views ask about the couriers and the decrees they carry.
+var couriers: CourierAnswers
+## What the views ask about what the king knows.
+var sight: SightAnswers
+## What the views ask about the supply lines.
+var supply: SupplyAnswers
+## What the views ask about the battles.
+var battles: BattleAnswers
+## What the views ask about the letters.
+var letters: LetterAnswers
+## What the views ask about the council and the story before the crown.
+var court: CourtAnswers
+## What the views ask about orders before they are given, the WAR ROOM's drafts among them.
+var orders: OrderAnswers
+## What the views ask about raising units.
+var muster: MusterAnswers
+## What the WAR ROOM's table asks: its pieces, pennants and hints.
+var war_room: WarRoomAnswers
+## The cards of the LEFT column.
+var cards: CardAnswers
+## What the views ask about the month under way.
+var month: MonthAnswers
+## What the LEDGER asks.
+var ledger: LedgerAnswers
 ## The month's report, from the last month that closed.
 var current_report: TickReport
-## What the views ask about the land.
-var land: LandAnswers
 ## Makes a new campaign from (data, seed): CampaignFactory.new_campaign unless
 ## the test suite hands its cached copier here (tests/session_test.gd).
 var campaign_maker: Callable = CampaignFactory.new_campaign
@@ -85,7 +117,25 @@ var __sealed_at := 0
 
 func _init(repo: DataRepository) -> void:
 	data = repo
-	land = LandAnswers.new(__state_now)
+	sight = SightAnswers.new(data, __state_now, __revision_now)
+	units = UnitAnswers.new(data, __state_now, __revision_now, sight)
+	land = LandAnswers.new(data, __state_now)
+	realm = RealmAnswers.new(data, __state_now)
+	laws = LawAnswers.new(data, __state_now)
+	learning = LearningAnswers.new(data, __state_now)
+	sieges = SiegeAnswers.new(data, __state_now)
+	people = PeopleAnswers.new(data, __state_now)
+	couriers = CourierAnswers.new(data, __state_now)
+	supply = SupplyAnswers.new(data, __state_now, __revision_now)
+	battles = BattleAnswers.new(data, __state_now, __revision_now)
+	letters = LetterAnswers.new(data, __state_now)
+	court = CourtAnswers.new(data, __state_now)
+	orders = OrderAnswers.new(data, __state_now)
+	muster = MusterAnswers.new(data, __state_now)
+	war_room = WarRoomAnswers.new(data, __state_now)
+	cards = CardAnswers.new(data, __state_now)
+	month = MonthAnswers.new(data, __state_now)
+	ledger = LedgerAnswers.new(data, __state_now)
 	__commands = {
 		&"start_campaign": __start_campaign, &"load_campaign": __load_campaign,
 		&"save_campaign": __save_campaign, &"restart": __restart,
@@ -113,6 +163,13 @@ func _init(repo: DataRepository) -> void:
 		&"review_drafts": __review_drafts, &"event_costs": __event_costs,
 		&"order_cost": __order_cost,
 	}
+
+
+# --- The answers ---------------------------------------------------------------
+
+## What the objects that answer for a subject read; methods, since a lambda would keep the kernel alive.
+func __state_now() -> GameState: return state
+func __revision_now() -> int: return __revision
 
 
 # --- The queues ---------------------------------------------------------------
@@ -183,10 +240,6 @@ func has_pending() -> bool:
 func query(kind: StringName, args: Array = []) -> Variant:
 	assert(__queries.has(kind), "unknown kernel query: %s" % kind)
 	return (__queries[kind] as Callable).callv(args)
-
-## What the objects that answer for a subject read; a method, since a lambda would keep the kernel alive.
-func __state_now() -> GameState: return state
-
 
 ## The command kinds `post` accepts.
 func command_kinds() -> Array:

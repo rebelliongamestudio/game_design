@@ -31,3 +31,17 @@ func key() -> String:
 
 func in_season(tick: int) -> bool:
 	return tick >= from_tick and (to_tick == 0 or tick <= to_tick)
+
+
+## The faction that brings the event before the council by itself, one that formed by itself; "" for none.
+static func brought_by(repo: DataRepository, event_id: String) -> String:
+	for beat in repo.faction_beats:
+		if repo.factions[beat.faction_id].forms_by_itself() and repo.branch_opens(beat.branch, event_id):
+			return beat.faction_id
+	return ""
+
+
+## Whether `event_id` is the scene in which a faction takes up arms.
+static func opens_war(repo: DataRepository, event_id: String) -> bool:
+	return repo.faction_beats.any(func(beat: FactionBeat) -> bool:
+		return beat.stage == FactionStage.OPEN_REVOLT and repo.branch_opens(beat.branch, event_id))

@@ -21,7 +21,7 @@ const LEAVE := "leave:"
 class Reply:
 	extends DecisionReply
 
-	var events: Array = []
+	var events: Array[BattleNews] = []
 
 
 ## The choice may be made now: a field battle's lines stand drawn up and have not closed.

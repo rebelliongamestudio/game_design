@@ -45,7 +45,7 @@ func test_only_a_known_town_of_a_realm_at_war_can_be_besieged() -> void:
 func test_the_order_is_paid_and_the_regiments_camp_before_the_town() -> void:
 	var before := float(siege.state.metrics["treasury"])
 	var task := siege.besiege([near, far])
-	assert_almost_eq(float(siege.state.metrics["treasury"]), before - OrderCost.gold_of(repo, "ARMY_TASK") - 2 * CourierSystem.fee_gold(repo, CourierKind.ORDINARY), 0.01)
+	assert_almost_eq(float(siege.state.metrics["treasury"]), before - OrderCost.gold_of(repo, "ARMY_TASK") - 2 * CourierKind.fee_of(repo, CourierKind.ORDINARY), 0.01)
 	siege.day()
 	assert_eq(siege.state.regiments[near].order, ArmySystem.ORDER_MARCH)
 	assert_eq(_phase(task, near), ArmyTask.Member.TRAVELLING)

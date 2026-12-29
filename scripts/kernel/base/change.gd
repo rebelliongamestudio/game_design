@@ -43,6 +43,10 @@ func clone() -> StateRecord:
 	return change
 
 
+func fingerprint() -> int:
+	return hash([super(), whole])
+
+
 ## A line of a log (ChangeLog): in which month something changed, by how much and why. Never written
 ## again once it stands in its log.
 class Entry:

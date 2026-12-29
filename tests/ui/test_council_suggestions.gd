@@ -48,7 +48,7 @@ func __through_the_talk(root: GameRoot) -> void:
 
 ## Hears the event that waits, as the player does: its presenter's miniature.
 func __hear_the_matter(root: GameRoot) -> void:
-	var presenter := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data)
+	var presenter := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm)
 	((root.current_screen as CourtScreen).council_handle() as WaxSeal).councillor_chosen.emit(presenter)
 	await wait_process_frames(2)
 	assert_true(root.current_screen is ConversationScene, "the talk opens")

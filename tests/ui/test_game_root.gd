@@ -11,7 +11,7 @@ class EncounterPanelDouble extends BattleEncounterPanel:
 	var centered_rect: Rect2
 	func _ready() -> void:
 		hide()
-	func open(_repo: DataRepository, _state: GameState, decision: DecisionView) -> void:
+	func open(decision: DecisionView) -> void:
 		shown_decision = decision
 		show()
 	func center_on(map_rect: Rect2) -> void:
@@ -325,7 +325,7 @@ func test_encounter_panel_is_request_only_and_restores_after_load() -> void:
 	assert_eq((panel.get_node("Center") as Control).size, map_rect.size)
 	var standalone: Control = load(scene_path).instantiate()
 	add_child_autofree(standalone)
-	standalone.call("open", session.kernel.data, session.kernel.state, BattlePresentation.decision(session.kernel.data, session.kernel.state, session.kernel.query(&"pending_decision")))
+	standalone.call("open", BattlePresentation.decision(session.kernel.data, session.kernel.state, session.kernel.query(&"pending_decision")))
 	watch_signals(standalone)
 	var before := SaveLoad.state_hash(session.kernel.state)
 	(standalone.find_child("Continue", true, false) as Button).pressed.emit()
@@ -572,7 +572,7 @@ func test_load_with_pending_event_waits_with_its_presenter() -> void:
 	await wait_process_frames(2)
 	assert_eq(r.state, GameShell.State.COURT, "the loaded reign waits on the table")
 	assert_not_null(session.kernel.state.pending_event, "the event still waits")
-	r.audience_with(ConversationBeats.event_presenter(session.kernel.state, session.kernel.data))
+	r.audience_with(ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm))
 	await wait_process_frames(2)
 	assert_eq(r.state, GameShell.State.CONVERSATION)
 	assert_gt(r.current_screen.reply_buttons().size(), 0,

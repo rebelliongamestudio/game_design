@@ -73,7 +73,7 @@ static func camps_beside(repo: DataRepository, state: GameState, code: String) -
 
 ## `plain` (__kept) as it stands today, null when nobody of it lives. `fighting`: __battle_ids.
 static func __today(repo: DataRepository, state: GameState, plain: Holder, fighting: Dictionary) -> Holder:
-	if ArmySystem.living_count(repo, state, plain.code) <= 0:
+	if not MilitaryRoster.has_living(state, plain.code):
 		return null
 	var entry := __entry_of(state, plain.code)
 	var u := Holder.new()

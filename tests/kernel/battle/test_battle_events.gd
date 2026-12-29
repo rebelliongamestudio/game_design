@@ -24,7 +24,7 @@ func _nobles_in_line() -> Dictionary:
 	f["code"] = f.att[1]
 	for code: String in f.att:
 		for id: String in f.state.military_rosters[code].cohort_ids:
-			f.state.military_cohorts[id].identity = "noble"
+			(StateRecord.edit(f.state.military_cohorts, id) as MilitaryCohort).identity = "noble"
 	f.battle.rounds = 1
 	_only(f, "ev_32")
 	return f
@@ -155,7 +155,7 @@ func test_a_battle_has_two_events_at_most_three_rounds_apart() -> void:
 func test_bold_commander_obeys_law_and_hidden_enemy_changes_are_inert() -> void:
 	var f := _nobles_in_line()
 	var commander := String(f.state.characters.keys()[0])
-	f.state.military_rosters[f.code].commander_id = commander
+	UnitRoster.edit_of(f.state, f.code).commander_id = commander
 	var person: Character = f.state.characters[commander]
 	person.attributes.boldness = 100
 	var battle: Battle = f.battle
@@ -275,7 +275,7 @@ func test_event_factor_hand_calculation_and_expiry() -> void:
 func test_wounded_delay_uses_real_march_gate() -> void:
 	var f := _fixture()
 	_only(f, "ev_34")
-	var cohort: MilitaryCohort = f.state.military_cohorts[f.state.military_rosters[f.code].cohort_ids[0]]
+	var cohort := StateRecord.edit(f.state.military_cohorts, f.state.military_rosters[f.code].cohort_ids[0]) as MilitaryCohort
 	cohort.fit -= 1
 	cohort.wounded += 1
 	f.battle.att.order = Battle.Order.new("retreat")
@@ -359,7 +359,7 @@ func test_each_battle_is_reported_at_once_in_its_own_letter() -> void:
 			"att": [f.code], "def": [f.battle.def.units[0]], "unit": f.code, "town": "", "place_x_m": 120000, "place_y_m": id - 430})
 		fights.append({"kind": "break", "battle_id": id, "codes": [f.code], "att": [f.code], "def": [f.battle.def.units[0]],
 			"town": "", "place_x_m": 120000, "place_y_m": id - 430})
-	BattleLetters.route(f.repo, state, fights)
+	BattleLetters.route(f.repo, state, BattleNews.of_rows(fights), [])
 	assert_eq(state.couriers.size(), 0, "nobody rides with them")
 	assert_eq(state.missives.map(func(m: Missive) -> int: return m.battle.battle_id), [430, 431])
 	assert_eq(state.battle_reports.map(func(r: KingReport) -> int: return r.battle_id), [430, 431])
@@ -383,8 +383,8 @@ func test_a_day_whose_events_carry_no_place_is_reported_from_the_battle() -> voi
 			state.battle_records.append(BattleRecord.from_dict(f.battle.to_dict()))
 			state.battle_records[0].battle_id = 430
 			state.battles.clear()
-		BattleLetters.route(f.repo, state, [{"kind": "join", "battle_id": 430, "side": "att", "code": f.code},
-			{"kind": "break", "battle_id": 430, "codes": [f.code]}])
+		BattleLetters.route(f.repo, state, BattleNews.of_rows([{"kind": "join", "battle_id": 430, "side": "att", "code": f.code},
+			{"kind": "break", "battle_id": 430, "codes": [f.code]}]), [])
 		assert_eq(state.missives.size(), 1)
 		if state.missives.is_empty():
 			continue

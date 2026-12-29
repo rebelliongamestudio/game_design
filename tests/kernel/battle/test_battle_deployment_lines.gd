@@ -260,7 +260,7 @@ func test_six_a_side_all_reach_their_cells() -> void:
 			@warning_ignore("integer_division")
 			_stand(f, code, Vector2i(side[1] * (2200 + i / 3 * 2280), (i % 3 - 1) * 2280))
 	var events := BattleDay.prepare_day(f.repo, f.state)
-	assert_eq(events.filter(func(e: Dictionary) -> bool: return e.kind == "start").size(), 1)
+	assert_eq(events.filter(func(e: BattleNews) -> bool: return e.kind == "start").size(), 1)
 	f["battle"] = f.state.battles[0]
 	for side: String in Battle.SIDES:
 		f.battle.side(side).order = Battle.Order.new("hold")
@@ -286,8 +286,8 @@ func test_the_ground_and_the_files_are_those_of_everybody_there() -> void:
 	var events := BattleDay.prepare_day(f.repo, f.state)
 	f["battle"] = f.state.battles[0]
 	assert_eq(f.battle.at(), Vector2i(0, 3000), "the middle of the six")
-	var start: Dictionary = events.filter(func(e: Dictionary) -> bool: return e.kind == "start")[0]
-	assert_eq(Vector2i(start.place_x_m, start.place_y_m), f.battle.at(), "and the day tells of that place")
+	var start: BattleNews = events.filter(func(e: BattleNews) -> bool: return e.kind == "start")[0]
+	assert_eq(start.field.at(), f.battle.at(), "and the day tells of that place")
 	assert_eq(f.battle.ground.deployment_axis_deg % 180, MapCoords.facing_deg(Vector2(1, 0)) % 180, "the lines face straight across")
 	f.state.day += 1
 	BattleDay.prepare_day(f.repo, f.state)

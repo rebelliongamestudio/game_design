@@ -1,7 +1,7 @@
 extends GutTest
 ## The cavalry in the mixed fight (every arm closes into the melee, and not
 ## with one motion over and over or a stiff jolt when struck): its
-## `duel` row names five strikes, two parries and three hit reactions, all in the
+## `duel` row names three thrusts, two parries and three hit reactions, all in the
 ## installed model, so it pairs and strikes, a blow it takes is answered with a
 ## BLOCK or a HIT clip (never a frozen stand), and two riders strike by turns.
 
@@ -10,7 +10,7 @@ static var FOOT := Fixture.art({"duel": "STRIKE:ATTACK;SLASH|BLOCK:BLOCK|HIT:HIT
 	"contact": "ATTACK:0.4;SLASH:0.35;BLOCK:0.25;HIT:0.1"})
 var tune := _tune()
 const DT := 0.05
-const RIDER_STRIKES := ["ATTACK", "ATTACK_CLEAVE", "ATTACK_ARC", "ATTACK_THRUST", "ATTACK_CHOP"]
+const RIDER_STRIKES := ["ATTACK_THRUST", "ATTACK_LOW", "ATTACK"]
 const RIDER_BLOCKS := ["BLOCK", "BLOCK_2"]
 const RIDER_HITS := ["HIT", "HIT_2", "HIT_3"]
 
@@ -77,10 +77,10 @@ func test_the_installed_rider_strikes_parries_and_takes_hits() -> void:
 	add_child_autofree(root)
 	var anim := Map3DUnits.find_anim(root)
 	var kinds := art.duel
-	assert_eq(kinds.get("STRIKE"), RIDER_STRIKES, "the cavalry's five blows")
-	assert_eq(kinds.get("BLOCK"), RIDER_BLOCKS, "his two parries (he carries no shield: the lance's shaft)")
+	assert_eq(kinds.get("STRIKE"), RIDER_STRIKES, "the cavalry's three thrusts")
+	assert_eq(kinds.get("BLOCK"), RIDER_BLOCKS, "his two blocks, on the shield")
 	assert_eq(kinds.get("HIT"), RIDER_HITS, "struck from the front, the left and the right")
-	assert_eq(kinds.get("DEATH"), ["DEATH"], "his fall (2026-12-02)")
+	assert_eq(kinds.get("DEATH"), ["DEATH"], "his fall")
 	assert_true(anim.has_animation("DEATH"), "installed")
 	assert_true(art.strikes())
 	assert_true(Map3DDuel.duels(art, anim), "every STRIKE, BLOCK and HIT clip installed with its contact share")

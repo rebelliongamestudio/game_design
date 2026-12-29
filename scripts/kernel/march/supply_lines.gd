@@ -47,19 +47,6 @@ static func state_of(state: GameState, code: String) -> String:
 	return ln.state if ln != null else ""
 
 
-## The FRONT lines — each with its town ahead of the column — in code order: drawn broken up to the
-## column, as a cut one is up to where it is cut (RoadCut.roads).
-static func drawn_broken(state: GameState) -> Array:
-	var out: Array = []
-	if state == null:
-		return out
-	for c: Variant in state.supply_lines.keys():
-		if state.supply_lines[c].state == FRONT:
-			out.append(String(c))
-	out.sort()
-	return out
-
-
 ## The road from `town` to the regiment, pack px (the courier's road:
 ## RoadGraph.ride_between), the town first and the column last.
 static func road_px(repo: DataRepository, state: GameState, code: String, town: String) -> PackedVector2Array:
@@ -216,8 +203,6 @@ static func front_of(repo: DataRepository, state: GameState, code: String, town:
 ## "hint") with `fields` ({town}, {regiment} codes, {days}).
 static func words(key: String, fields: Dictionary, col := "hint") -> Dictionary:
 	return Msg.make("order.supply.%s.%s" % [key, col], fields)
-
-
 
 
 ## The words of a line broken FRONT for the cards ("Broken: Walborough lies on
@@ -661,13 +646,13 @@ static func fed_from_words(repo: DataRepository, from: String) -> Variant:
 ## regiment does; in another house's town or the crown's (its march home cut
 ## short: HouseLevies.step_day) that stock is not its house's, and it draws as
 ## every regiment does there too.
-static func _refill_in_town(repo: DataRepository, state: GameState, code: String, reg: Unit) -> Dictionary:
+static func _refill_in_town(repo: DataRepository, state: GameState, code: String, reg: Unit, today: SupplyToday) -> Dictionary:
 	var entry: Regiment = state.regiments[code]
 	var held := home_town(repo, state, code)
 	if held == "":
 		_wet(state, code)
 		return {}
-	var use := ArmyStores.supply_use(repo, reg, state)
+	var use := ArmyStores.use_today(repo, state, reg, today)
 	@warning_ignore("integer_division")  # whole units, rounded UP so the days in hand read the load (not one short)
 	var target := (use * ArmyStores.carry_of(repo, entry) + Calendar.DAYS_PER_TICK - 1) / Calendar.DAYS_PER_TICK \
 		+ ArmyStores.day_bite(use, state.day)
@@ -751,9 +736,9 @@ static func _carry(ln: SupplyLine, key: String, thou: int) -> int:
 ## its robbers', RoadLoss.whole) and the marshal, its cartage charged. True when it brings the
 ## regiment its whole ration: read off the load, for the whole units come a day early or late.
 static func _deliver_line(repo: DataRepository, state: GameState, code: String, reg: Unit,
-		ln: SupplyLine, km: int, loss: int) -> bool:
+		ln: SupplyLine, km: int, loss: int, today: SupplyToday) -> bool:
 	var entry: Regiment = state.regiments[code]
-	var use := ArmyStores.supply_use(repo, reg, state)
+	var use := ArmyStores.use_today(repo, state, reg, today)
 	var g := Governance.factors(repo, state, "supply_line")
 	var eff := int(g["efficiency"])
 	var keep := 1000 - loss
@@ -865,6 +850,7 @@ static func __points_to(c: Courier) -> String:
 ## town_low warnings are warn_day's, once the host has eaten.
 static func day_step(repo: DataRepository, state: GameState, today := SupplyToday.new()) -> Array:
 	today.day = state.absolute_day()
+	today.men_moved()   # a day of its own begins
 	TownStores.reconcile(repo, state)
 	var events: Array = []
 	var codes: Array = state.regiments.keys()
@@ -875,9 +861,9 @@ static func day_step(repo: DataRepository, state: GameState, today := SupplyToda
 		if reg == null or reg.is_naval:
 			continue
 		var held := state.regiments[code].supplies
-		var dry := _refill_in_town(repo, state, code, reg)
+		var dry := _refill_in_town(repo, state, code, reg, today)
 		var got := state.regiments[code].supplies - held
-		if got > 0 and got >= ArmyStores.day_bite(ArmyStores.supply_use(repo, reg, state), state.day):
+		if got > 0 and got >= ArmyStores.day_bite(ArmyStores.use_today(repo, state, reg, today), state.day):
 			today.fed[code] = true
 		if not dry.is_empty():
 			events.append(dry)
@@ -955,7 +941,7 @@ static func day_step(repo: DataRepository, state: GameState, today := SupplyToda
 		var km := road_km(repo, route)
 		var loss := CampSystem.reduced_supply_loss(repo, state, code, RoadLoss.of(repo, state, code, route).whole(repo, km))
 		today.losses[code] = loss
-		if _deliver_line(repo, state, code, reg, ln, km, loss):
+		if _deliver_line(repo, state, code, reg, ln, km, loss, today):
 			today.fed[code] = true
 	TownStores.sync_metrics(repo, state, Msg.make("world.month.army_supply"))
 	return events

@@ -13,8 +13,8 @@ extends RefCounted
 ## at the end: two per-mille divisions in a row lost heads a first regiment's
 ## worth of supply to truncation twice.
 static func supply_use(repo: DataRepository, reg: Unit, state: GameState = null) -> int:
-	var supply_milli := ArmySystem.personnel_capacity(repo, reg) * 1000 if state == null else int(
-		MilitaryQuality.profile(repo, state, reg.regiment_code)["supply_milli"])
+	var supply_milli := ArmySystem.personnel_capacity(repo, reg) * 1000 if state == null \
+		else MilitaryQuality.supply_milli(repo, state, reg.regiment_code)
 	if state != null:
 		supply_milli += PrisonerBurden.supply_milli(repo, state, reg.regiment_code)
 	var per_head := int(repo.bal("army_supply_per_head_permille"))
@@ -25,6 +25,15 @@ static func supply_use(repo: DataRepository, reg: Unit, state: GameState = null)
 	# living remnants cannot become exempt from hunger through truncation.
 	@warning_ignore("integer_division")
 	return maxi(1, supply_milli * per_head * terrain / 1_000_000_000)
+
+## supply_use of the regiment of row `reg` for the parts of one day: `today` keeps it between them, on its own
+## day and until its men move.
+static func use_today(repo: DataRepository, state: GameState, reg: Unit, today: SupplyToday) -> int:
+	var use := today.use_kept(state, reg.regiment_code)
+	if use < 0:
+		use = supply_use(repo, reg, state)
+		today.keep_use(reg.regiment_code, use)
+	return use
 
 ## The supplies a regiment eats on day `day` (1..DAYS_PER_TICK) of a month
 ## whose use is `use`: the month spread over its days in whole supplies, so
@@ -39,7 +48,7 @@ static func day_bite(use: int, day: int) -> int:
 ## One DAY of eating for every regiment of the player's realm, in code order
 ## (TickEngine, every day of the thirty, the tick's included): today's share of
 ## the month's use where it stands now.
-static func eat_day(repo: DataRepository, state: GameState) -> void:
+static func eat_day(repo: DataRepository, state: GameState, today := SupplyToday.new()) -> void:
 	ArmySystem.ensure(repo, state)
 	var codes := state.regiments.keys()
 	codes.sort()
@@ -48,15 +57,19 @@ static func eat_day(repo: DataRepository, state: GameState) -> void:
 		var reg := Units.row(repo, code, state)
 		if reg == null:
 			continue
-		eat_one(repo, state, reg, Regiment.edit_of(state, code))
+		__eat(state, Regiment.edit_of(state, code), use_today(repo, state, reg, today))
 
 
 ## One regiment's meal of the day now running, written to its record `entry`, taken with
 ## Regiment.edit_of (a player's or a foe's — EnemyHostMarch feeds the hosts through this): today's
 ## share (day_bite) of the month's use where it stands now, or `permille` of it, never below 0.
 static func eat_one(repo: DataRepository, state: GameState, reg: Unit, entry: Regiment, permille := 1000) -> void:
+	__eat(state, entry, supply_use(repo, reg, state), permille)
+
+
+static func __eat(state: GameState, entry: Regiment, use: int, permille := 1000) -> void:
 	@warning_ignore("integer_division")  # whole units, rounded up
-	var eaten := (day_bite(supply_use(repo, reg, state), state.day) * permille + 999) / 1000
+	var eaten := (day_bite(use, state.day) * permille + 999) / 1000
 	entry.supplies = maxi(0, entry.supplies - eaten)
 
 
@@ -110,7 +123,7 @@ static func hunger_day(repo: DataRepository, state: GameState, today := SupplyTo
 		var reg := Units.row(repo, code, state)
 		if reg == null or reg.is_naval:
 			continue
-		var use := supply_use(repo, reg, state)
+		var use := use_today(repo, state, reg, today)
 		if use <= 0:
 			continue   # it eats nothing: it never starves
 		if today.brought_ration(state, code):

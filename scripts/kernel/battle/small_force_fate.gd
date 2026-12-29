@@ -12,7 +12,7 @@ const WIPED_OUT := "wiped_out"
 
 ## The crown's side in `battle` takes `choice`, one it may take: every unit of it is told so, and what
 ## happens at once does. Returns the day's lines; a break-out ends the battle, by either way.
-static func take(repo: DataRepository, state: GameState, battle: Battle, choice: String) -> Array:
+static func take(repo: DataRepository, state: GameState, battle: Battle, choice: String) -> Array[BattleNews]:
 	var crown := BattleParley.crown_side(state, battle)
 	var chance := SmallForce.chance_permille(repo, state, battle, choice)
 	if battle.conduct.tactics == null:
@@ -24,9 +24,9 @@ static func take(repo: DataRepository, state: GameState, battle: Battle, choice:
 		__turn_back(state, battle, crown)
 	var won := chance < 0 or state.rng.randi_range(0, 999) < chance
 	var line := __line(state, battle, choice, won)
-	var events: Array = [line]
+	var events: Array[BattleNews] = [line]
 	if choice == SmallForce.NIGHT_RAID:
-		__raid(repo, state, battle, won, line["effects"])
+		__raid(repo, state, battle, won, line.effects)
 	if choice != SmallForce.BREAK_OUT:
 		BattleReport.note(battle, events)
 		return events
@@ -34,7 +34,7 @@ static func take(repo: DataRepository, state: GameState, battle: Battle, choice:
 		for code in battle.side(side).units:
 			BattleReport.enroll(state, battle, code, side)
 	if won:
-		__get_away(repo, state, battle, crown, line["effects"])
+		__get_away(repo, state, battle, crown, line.effects)
 	else:
 		__wipe_out(repo, state, battle, crown)
 	var there := battle.att.units + battle.def.units
@@ -54,10 +54,10 @@ static func fall(repo: DataRepository, state: GameState, battle: Battle, code: S
 
 ## The end of `battle`, whose `end` is the day's line of it: what a small force that won it, or kept the field
 ## when the enemy drew off, has of it, as another line; [] when none did.
-static func settle_end(repo: DataRepository, state: GameState, battle: Battle, end: Dictionary) -> Array:
-	var winner := String(end["winner"])
+static func settle_end(repo: DataRepository, state: GameState, battle: Battle, end: BattleNews.Over) -> Array[BattleNews]:
+	var winner := end.winner
 	if winner == "":
-		winner = BattleRecord.side_that_kept(battle.rounds, "", end["why"] == "withdrawn", BattleRecord.sides_that_stood(end))
+		winner = BattleRecord.side_that_kept(battle.rounds, "", end.why == "withdrawn", BattleRecord.sides_that_stood(end))
 	if winner == "":
 		return []
 	var won_by := ""
@@ -71,19 +71,19 @@ static func settle_end(repo: DataRepository, state: GameState, battle: Battle, e
 		return []
 	var reason := Msg.make("battle.reason.night_raid_held" if won_by == SmallForce.NIGHT_RAID else "battle.reason.last_stand_held")
 	var line := __line(state, battle, won_by, true)
-	line["crown_side"] = winner
-	line["held"] = true
+	line.crown_side = winner
+	line.held = true
 	var leader := battle.side(winner).commander
 	if state.characters.get(leader) is Character:
 		var prestige := int(repo.bal(won_by + "_prestige"))
 		(state.characters[leader] as Character).change_attribute("prestige", prestige, reason, state.tick)
-		line["effects"].append({"kind": "prestige", "who": leader, "delta": prestige, "reason": reason})
+		line.effects.append({"kind": "prestige", "who": leader, "delta": prestige, "reason": reason})
 	if won_by == SmallForce.LAST_STAND:
 		for code in stood:
 			var entry := Regiment.edit_of(state, code)
 			var before := entry.training
 			entry.training = clampi(before + int(repo.bal("last_stand_training")), 0, 100)
-			line["effects"].append({"kind": "training", "who": code, "delta": entry.training - before, "reason": reason})
+			line.effects.append({"kind": "training", "who": code, "delta": entry.training - before, "reason": reason})
 	return [line]
 
 
@@ -97,10 +97,12 @@ static func __turn_back(state: GameState, battle: Battle, crown: String) -> void
 		BattleRetreat.stop_withdrawal(state, code)
 
 
-static func __line(state: GameState, battle: Battle, choice: String, won: bool) -> Dictionary:
-	return {"kind": KIND, "battle_id": battle.id, "crown_side": BattleParley.crown_side(state, battle),
-		"choice": choice, "won": won, "held": false, "effects": [], "att": battle.att.codes(), "def": battle.def.codes(),
-		"town": battle.town, "place_x_m": battle.at().x, "place_y_m": battle.at().y}
+static func __line(state: GameState, battle: Battle, choice: String, won: bool) -> BattleNews.SmallForceNews:
+	var line := BattleNews.SmallForceNews.new(KIND, battle.id, BattleNews.Field.of(battle))
+	line.crown_side = BattleParley.crown_side(state, battle)
+	line.choice = choice
+	line.won = won
+	return line
 
 
 ## A raid that comes off costs the enemy heart and his first rounds; one that does not costs us ours.

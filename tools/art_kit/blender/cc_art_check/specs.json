@@ -754,7 +754,7 @@
     { "name": "foot.r", "parent": "leg_twist.r", "head": [0.34589, -0.111319, 0.954911], "tail": [0.409, 0.014274, 0.872509], "roll": -0.107851 },
     { "name": "toes_01.r", "parent": "foot.r", "head": [0.409, 0.014274, 0.872509], "tail": [0.469482, 0.16302, 0.844883], "roll": -3.108226 }
    ],
-   "clips": ["ATTACK", "ATTACK_ARC", "ATTACK_CHOP", "ATTACK_CLEAVE", "ATTACK_THRUST", "BLOCK", "BLOCK_2", "DEATH", "DEFEND", "GARRISON", "HIT", "HIT_2", "HIT_3", "MARCH", "MARCH_WALK", "PIVOT_LEFT", "PIVOT_RIGHT", "SALUTE", "STANDBY"],
+   "clips": ["ATTACK", "ATTACK_LOW", "ATTACK_THRUST", "BLOCK", "BLOCK_2", "DEATH", "DEFEND", "GARRISON", "HIT", "HIT_2", "HIT_3", "MARCH", "MARCH_WALK", "PIVOT_LEFT", "PIVOT_RIGHT", "SALUTE", "STANDBY"],
    "optional": [],
    "loops": ["DEFEND", "GARRISON", "MARCH", "MARCH_WALK", "STANDBY"],
    "shipped_tris": 25297,

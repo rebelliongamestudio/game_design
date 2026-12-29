@@ -7,8 +7,6 @@ extends RefCounted
 ## Power is kept in hundredths and cohesion per mille, both whole, so a stage is never decided by a rounding.
 
 
-const OPEN_REVOLT := "open_revolt"   # the stage of a faction in arms (Revolts)
-const DEPOSITION := "deposition"     # and of one that has won
 const __SETTLED_BY := ["family", "relative", "noble", "council"]   # who may be drawn in
 
 
@@ -186,7 +184,7 @@ static func men_of(repo: DataRepository, state: GameState, family: String) -> in
 ## The faction takes up arms (Revolts.open): it stands at open revolt, whatever its power and its
 ## cap, and the king is told, with `news` of the day itself. No month moves its stage or draws anybody in until the war is over.
 static func rise(repo: DataRepository, state: GameState, faction: String, reason: Variant, news: Array[Missive.Fact]) -> void:
-	__set_stage(repo, state, faction, OPEN_REVOLT, reason)
+	__set_stage(repo, state, faction, FactionStage.OPEN_REVOLT, reason)
 	__tell(repo, state, faction, news)
 
 
@@ -195,21 +193,15 @@ static func rise(repo: DataRepository, state: GameState, faction: String, reason
 static func depose(repo: DataRepository, state: GameState, faction: String, reason: Variant) -> bool:
 	if not FactionSystem.stands(state, faction) or not Revolts.stands(state, faction, Revolt.LOST, 0):
 		return false
-	__set_stage(repo, state, faction, DEPOSITION, reason)
-	state.factions[faction].told = DEPOSITION
+	__set_stage(repo, state, faction, FactionStage.DEPOSITION, reason)
+	state.factions[faction].told = FactionStage.DEPOSITION
 	return true
 
 
 ## Whether a faction has taken the crown: the reign is over. The king orders nothing any longer
 ## (ActionSystem.validate), and no council follows (EventSystem).
 static func crown_is_lost(state: GameState) -> bool:
-	return state.factions.values().any(func(f: Faction) -> bool: return f.stage == DEPOSITION)
-
-
-## Whether `event_id` is the scene in which a faction takes up arms.
-static func opens_war(repo: DataRepository, event_id: String) -> bool:
-	return repo.faction_beats.any(func(beat: FactionBeat) -> bool:
-		return beat.stage == OPEN_REVOLT and repo.branch_opens(beat.branch, event_id))
+	return state.factions.values().any(func(f: Faction) -> bool: return f.stage == FactionStage.DEPOSITION)
 
 
 ## The scene that the faction brings of a war the king has lost today, by its event; "" on any other day. It
@@ -256,7 +248,7 @@ static func __settle_stage(repo: DataRepository, state: GameState, faction: Stri
 		to = next
 	if to == null:
 		return
-	if to.stage_code == OPEN_REVOLT:
+	if to.stage_code == FactionStage.OPEN_REVOLT:
 		if not __has_risen(state, faction):
 			Revolts.open(repo, state, faction)
 		return

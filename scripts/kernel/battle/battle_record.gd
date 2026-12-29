@@ -7,7 +7,7 @@ extends StateRecord
 
 const ALWAYS: Array[String] = ["battle_id", "start_day", "end_day", "rounds", "town", "personnel",
 	"identities", "entries", "reinforcements", "prisoners", "place", "duration_days", "participants",
-	"formations", "orders", "equipment", "supplies", "events", "family_changes"]
+	"formations", "orders", "equipment", "supplies", "news", "choices", "family_changes"]
 const SOMETIMES: Array[String] = ["place_x_m", "place_y_m", "custody", "hint", "outcome", "agreements", "quiet"]
 
 var battle_id := -1
@@ -33,7 +33,9 @@ var hint: Battle.Hint = null   ## the commander's word on one unit (Battle.Condu
 var orders: Array[BattleOrder] = []
 var equipment: Array[Gear] = []
 var supplies: Array[Stores] = []
-var events: Array = []   ## the rows of its days, then of its events
+## Its news day by day, and the choices that came up in it. The save has both as `events`, the news first.
+var news: Array[BattleNews] = []
+var choices: Array[BattleEvent] = []
 var family_changes: Array[Grief] = []
 var outcome: Outcome = null   ## how it ended
 ## The parleys that bind after it (Battle.agreements): its own and those of the battles merged
@@ -238,10 +240,10 @@ static func side_that_kept(rounds_fought: int, winner: String, withdrawn: bool, 
 
 
 ## The sides with a unit that did not draw off, by the day's `end` line of a battle.
-static func sides_that_stood(end: Dictionary) -> Array:
-	var gone: Array = (end["left"] as Array).map(func(row: Dictionary) -> String: return String(row["code"]))
+static func sides_that_stood(end: BattleNews.Over) -> Array:
+	var gone: Array = end.left.map(func(one: BattleNews.Leaver) -> String: return one.code)
 	return Battle.SIDES.filter(func(side: String) -> bool:
-		return (end.get(side, []) as Array).any(func(code: String) -> bool: return not code in gone))
+		return end.units_of(side).any(func(code: String) -> bool: return not code in gone))
 
 
 ## What the battle `id` came to, null while it is not over or when there is none.
@@ -250,6 +252,24 @@ static func find(state: GameState, id: int) -> BattleRecord:
 		if record.battle_id == id:
 			return record
 	return null
+
+
+## The save has the news and then the choices in one list, `events`; a choice alone says what was `selected`.
+func to_dict() -> Dictionary:
+	var row := super()
+	row["events"] = row["news"] + row["choices"]
+	row.erase("news")
+	row.erase("choices")
+	return row
+
+
+func read(d: Dictionary) -> void:
+	var row := d.duplicate()
+	var rows: Array = d.get("events", [])
+	row.erase("events")
+	row["news"] = rows.filter(func(one: Dictionary) -> bool: return not one.has("selected"))
+	row["choices"] = rows.filter(func(one: Dictionary) -> bool: return one.has("selected"))
+	super(row)
 
 
 static func from_dict(d: Dictionary) -> BattleRecord:

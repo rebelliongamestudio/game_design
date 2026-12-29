@@ -44,7 +44,7 @@ extends RefCounted
 ##     name (character_traits.csv's label);
 ##   story_title, story_scene — an event id, its title / its scene from the
 ##     story documents in the current language (story_title, story_scene);
-##     A scene's own placeholders ({the_steward}: CouncilSeats.spoken_of; {works_manor}: StoryWorks.words)
+##     A scene's own placeholders ({the_steward}, {works_manor}: CourtAnswers.scene_words)
 ##     are filled from the message that carries it;
 ##   works_manor, works_building — the manor and the building the first month is told about, as manor and
 ##     building;
@@ -72,8 +72,8 @@ extends RefCounted
 ## have one (msgid_plural in the table), or English shows the key.
 
 ## The words for `m` in the current language; "" for a message that says
-## nothing. A String is a sentence a kernel source still writes itself
-## (I18N.md, "Migration order"): it is shown as it is.
+## nothing. A String is a sentence an older save holds, or a data text no table
+## mirrors (I18N.md §9): it is shown as it is.
 static func text(data: DataRepository, state: GameState, m: Variant) -> String:
 	if not m is Dictionary:
 		return m if m is String else str(m)
@@ -214,7 +214,7 @@ static func icon_label(data: DataRepository, key: String, fallback: String = "")
 ## A law's name in the current language (laws.csv's label, mirrored), the
 ## code for a law the data does not hold.
 static func law_label(data: DataRepository, law: String) -> String:
-	var d := LawSystem.def(data, law)
+	var d := LawRule.def(data, law)
 	return text(data, null, d.named()) if d != null else law
 
 
@@ -231,7 +231,7 @@ static func law_phrase(data: DataRepository, law: String, value: String) -> Stri
 	var own := "law.phrase_%s_%s" % [law, value]
 	if __has(own):
 		return String(TranslationServer.translate(own))
-	var d := LawSystem.def(data, law)
+	var d := LawRule.def(data, law)
 	var p := {"law": law_label(data, law).to_lower(), "value": value_word(value).to_lower()}
 	if d != null and d.kind == LawRule.TOGGLE:
 		return String(TranslationServer.translate("law.phrase_toggle_on" if value == "on" else "law.phrase_toggle")).format(p)
@@ -418,7 +418,7 @@ static func __shown(data: DataRepository, state: GameState, name: String, value:
 		"column":
 			return word("ui.missive.column", id)
 		"rate":
-			return text(data, state, WorkshopSystem.rate_word(data, int(value)))
+			return text(data, state, WorkshopRate.word_of(data, int(value)))
 		"good":
 			return text(data, null, data.goods[id].named()).to_lower() if data.goods.has(id) else id
 		"fate":
@@ -449,7 +449,7 @@ static func __shown(data: DataRepository, state: GameState, name: String, value:
 		"rates":
 			var words: Array = []
 			for r: String in id.split(",", false):
-				words.append(text(data, state, WorkshopSystem.rate_word(data, int(r))))
+				words.append(text(data, state, WorkshopRate.word_of(data, int(r))))
 			return String(TranslationServer.translate("words.comma")).join(words)
 	return id
 

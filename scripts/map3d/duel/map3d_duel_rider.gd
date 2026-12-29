@@ -58,7 +58,7 @@ var playing_at := -1.0  ## when it began, below 0 for a gait or a stand
 ## as every piece is, in the block's colours and with his crest; null when its model is missing.
 static func champion(ctx: Map3DContext, cam: Map3DCameraView, block: Map3DPiece, parent: Node3D) -> Map3DDuelRider:
 	var repo := ctx.repo
-	var knight := Map3DFormation.of_regiment(repo, Unit.from_row({"regiment_code": Map3DDuelShow.NAME, "figure": Map3DDuelShow.ARM}), 1, 1.0)
+	var knight := Map3DFormation.of_regiment(repo, UnitSign.of_figure(Map3DDuelShow.NAME, Map3DDuelShow.ARM), 1, 1.0)
 	if knight == null:
 		return null
 	var build := knight.build

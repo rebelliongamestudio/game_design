@@ -3,15 +3,26 @@ extends RefCounted
 ## The game the 3D map draws, for the parts that read it (docs/architecture/MAP3D.md):
 ## the live state, the clock's speed, the day's share run and the kernel's revision
 ## (the screen's feed, Map3DFeed), DEV MODE, and what the map may see of the regiments
-## (Map3DSight: the player's own, foes under the fog, the ghosts). The view fills it;
+## (the player's own, foes under the fog, the ghosts). The view fills it;
 ## a part that reads it gets this at bind, nothing else of the map's.
 
 var repo: DataRepository
-## The kernel's answers about the land, of the state fed here.
+## The kernel's answers about the units, of the state fed here.
+var units: UnitAnswers
+## ... and about its land.
 var land: LandAnswers
+## And about the couriers.
+var rides: CourierAnswers
+## And about what the king knows: the foes in sight, the ghosts, what may be said of a place.
+var sight: SightAnswers
+## And about the supply lines.
+var supply: SupplyAnswers
+## And about the battles.
+var battles: BattleAnswers
 ## DEV MODE (the pause menu's switch): every realm's
 ## regiments on the map, not only the player's.
-var dev := false
+var dev: bool:
+	get: return DevMode.on
 ## -> GameState (Map3DFeed.state_fn; a preview gives a blank state).
 ## Unset (the default), the state is null.
 var state_fn: Callable = Callable()
@@ -27,7 +38,6 @@ var revision_fn: Callable = Callable()
 ## The day goes on on the map meanwhile: a part walks what it already knows of the day
 ## (its march, its ride) and takes nothing new from the state.
 var settling_fn: Callable = Callable()
-var sight := Map3DSight.new()  ## what the crown sees, kept while nothing moves: CampMapBridge reads it too
 ## unit -> the tactic the player is weighing for it (Map3DView.weigh_tactics): its men stand in it on
 ## the map, though nothing is chosen yet.
 var weighed: Dictionary = {}
@@ -37,7 +47,12 @@ var _per_revision: Dictionary = {}
 
 func _init(p_repo: DataRepository) -> void:
 	repo = p_repo
-	land = LandAnswers.new(state)
+	sight = SightAnswers.new(repo, state, revision)
+	units = UnitAnswers.new(repo, state, revision, sight)
+	land = LandAnswers.new(repo, state)
+	rides = CourierAnswers.new(repo, state)
+	supply = SupplyAnswers.new(repo, state, revision)
+	battles = BattleAnswers.new(repo, state, revision)
 
 
 ## The kernel's revision, -1 when none is fed.
@@ -72,11 +87,15 @@ func per_revision(name: StringName, make: Callable) -> Variant:
 	return _per_revision[name]
 
 
-## The units the map draws, a foe under the fog, the ghosts: Map3DSight.
-func regiments() -> Array[Unit]:
-	return per_revision(&"regiments_dev" if dev else &"regiments", func() -> Array[Unit]: return sight.regiments(repo, state(), dev))
-func fogged(code: String) -> bool: return not dev and Units.is_foe(state(), code)
-func ghosts() -> Array: return [] if dev else Sight.ghosts(repo, state())
+## The units the map draws, each at its true place: in DEV MODE every realm's, else the player's and the foes in
+## sight. A FOGGED one (a foe out of DEV MODE) shows no bars, no road ahead and no order menu, and its people only
+## as an estimate; the GHOSTS are where the crown last knew the others.
+func regiments() -> Array[UnitSign]: return units.signs()
+func fogged(code: String) -> bool: return not dev and units.is_foe(code)
+## The units on the march whose road ahead the map may show, by code: an enemy's is not the crown's to see.
+func marching() -> Dictionary[String, bool]:
+	return per_revision(&"marching_dev" if dev else &"marching", func() -> Dictionary[String, bool]: return units.marching(dev))
+func ghosts() -> Array[Sight.Ghost]: return [] as Array[Sight.Ghost] if dev else sight.ghosts()
 ## The couriers on the road, as they stood at the kernel's last revision.
 func couriers() -> Array[Courier]:
 	if state() == null:

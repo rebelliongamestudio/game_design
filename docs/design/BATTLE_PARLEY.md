@@ -119,7 +119,7 @@ After the champions ONE thing may be done for the men in the king's name, or not
 | Rite | Gain | Price |
 |---|---|---|
 | **Raise a banneret** | the tails are cut from a knight's pennon, which makes it a square banner. A noble who commands a unit of the crown's there, once in his life, but never the commander who performs the rite, who raises others and not himself: he and his kin in the realm think better of the king, he gains prestige, his unit morale | each other noble commander there, of another house and of as much prestige or more, thinks a little less of the king |
-| **Kneel and pray** | every unit of the crown's gains morale, more in a pious realm (church opinion at `rite_pray_pious_min`), and the church thinks better of the crown | the enemy has the first blow: he fights the first round stronger (`rite_pray_foe_permille`) |
+| **Kneel and pray** | every unit of the crown's gains morale, more in a pious realm (church opinion at `rite_pray_pious_min`) but never more than the banner gives, and the church thinks better of the crown | the enemy has the first blow: he fights the first round stronger (`rite_pray_foe_permille`) |
 | **Unfurl the royal banner** | every unit of the crown's there gains `rite_banner_morale`, and to the end of the battle loses heart a little more slowly (`rite_banner_decay_permille`; a reward to the men counts besides) | if the battle is lost, by rout or by leaving the field, the king pays (§5.4), and the letter says so. A draw costs nothing |
 | **Strike now** | the enemy is caught unready: he fights the first round weaker (`rite_strike_foe_permille`) and cannot draw off before it, and the crown's side is ordered to attack. The lines close the next morning, as they would have | legitimacy, points of Chivalry (`rite_strike_chivalry`) and opinions (§5.4); every host there never parleys with the crown again |
 
@@ -160,9 +160,10 @@ A councillor is **bold** at a boldness of `council_bold_min` or more, **cautious
 
 - **Where it stands**: in the lower third of the map, never over the middle of the field, and it does not dim the map. It is in the house style ([ART_DIRECTION.md](ART_DIRECTION.md)).
 - **Every answer is in sight** without scrolling and shows its price before it is given: the envoys' and the rites' under the button, a champion's over the champions as he is pointed at, the refusal's in the window's head. A barred rite says why. The men who may be raised are named once that rite is chosen.
-- **For each champion** it shows his portrait, house, martial skill, boldness, the odds in a word (the better lance, an even match, the worse lance), the worst that can happen to him, and what his house will feel if he falls.
+- **For each champion** it shows his portrait, house, martial skill, boldness, the odds in a word (the better lance, an even match, the worse lance), and beside them what is staked: the worst that can happen to him, the morale of both sides, the worst that can happen to the man he meets, and what his house will feel if he falls.
 - **It never tells what the enemy's commander wants**: it shows the king his own men, and the enemy's as his scouts reckon them.
-- **Each result** prints its effects with their reasons, the regiments whose morale moved alike on one line. **To battle** stands on the last result; the choice of tactics follows it.
+- **A duel that is fought, and a rite, are watched first and read afterwards.** While the map acts them out the window is folded to one line, which says that a click on the map goes straight to the outcome. The outcome opens when the last blow has landed, or the commander has done his part. Where the map shows nothing within `map3d_show_wait_s`, it opens then. The WAR ROOM opened meanwhile closes the window, and the show goes on as the room is left; on another screen the outcome opens at once. The clock is held all the while. A reign that is loaded or left has nothing more to tell of it.
+- **Each result** prints each reason once and under it what it moved, the regiments whose morale moved alike together. Who won the duel is itself such a reason: what the victory moved stands under that line. **To battle** stands on the last result; the choice of tactics follows it.
 
 What the letters and the battle's result tell of the rites is in [GAME_RULES.md](GAME_RULES.md), "Reports" and "The result".
 
@@ -170,10 +171,10 @@ What the letters and the battle's result tell of the rites is in [GAME_RULES.md]
 
 The kernel has decided everything when a show begins: skipping, reloading or looking away changes nothing.
 
-- **The camera** moves to see both lines and the ground between as the window opens (`map3d_parley_camera_m`). The player may move it freely after.
+- **The camera** moves to see both lines and the ground between as the window opens (`map3d_parley_camera_m`). The player may move it freely after. As the duel or the rite begins it goes to the riders (`map3d_show_camera_m`), and when the outcome has been read back to where it stood, unless the player has moved it since.
 - **The envoys**: a mounted man of each side, under his realm's banner, rides from the front of his commander's unit to the middle while the king chooses, and then rides back.
 - **The duel**: the two champions ride out, each with a crest and the surcoat and horse cloth in his realm's colour. They salute, make one to three passes and meet their fate: a fall, a man thrown from the saddle, a captive led away at a walk, a man riding off wounded. The winner's own block of foot raises its weapons. It lasts `map3d_duel_show_s` real seconds at most, and a left click on the map ends it.
-- **The rite**: as the window tells the result, the commander of the crown's side rides out from behind his block, round its flank, to the open ground before it, does his part and rides back. A left click ends it, and so does the start of the battle, which sends everyone back (`map3d_rite_*`).
+- **The rite**: once it is chosen, the commander of the crown's side rides out from behind his block, round its flank, to the open ground before it, does his part and rides back. A left click ends it, and so does the start of the battle, which sends everyone back (`map3d_rite_*`).
   - *A banneret*: the man rides out to him and salutes, he answers, and the crown's lines cheer.
   - *A prayer*: he faces his men in silence, and nobody moves.
   - *The royal banner*: a rider under the realm's flag comes up beside him, and the lines cheer.

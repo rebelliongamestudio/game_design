@@ -23,7 +23,7 @@ func _init(stage: ConversationScene) -> void:
 
 ## A talk begins.
 func begin() -> void:
-	var debate := CouncilDebates.standing(__stage.session.kernel.state) if __stage.session.kernel.state != null else null
+	var debate := __stage.session.kernel.court.debate() if __stage.session.kernel.state != null else null
 	__known = debate.since_day if debate != null else -1
 	__worded_day = -1
 	__lines = null
@@ -33,8 +33,8 @@ func begin() -> void:
 ## The debate that something said in this talk has opened, as its two beats, before the
 ## council's next matter; none when there is no new one.
 func newly_opened() -> Array[ConversationBeats.Beat]:
-	var state := __stage.session.kernel.state
-	var debate := CouncilDebates.standing(state) if state != null else null
+	var kernel := __stage.session.kernel
+	var debate := kernel.court.debate() if kernel.state != null else null
 	if debate == null or debate.since_day == __known:
 		return []
 	__known = debate.since_day
@@ -43,7 +43,7 @@ func newly_opened() -> Array[ConversationBeats.Beat]:
 
 ## Whether the debate of `beat` still waits for the king.
 func stands(beat: ConversationBeats.OfDebate) -> bool:
-	var debate := CouncilDebates.standing(__stage.session.kernel.state)
+	var debate := __stage.session.kernel.court.debate()
 	return debate != null and debate.since_day == beat.debate.since_day
 
 
@@ -99,8 +99,7 @@ func __add_answers(beat: ConversationBeats.OfDebate) -> void:
 	if not beat.is_answer:
 		__stage._add_reply(Msg.make("ui.talk.debate_hear", {"name": Msg.person(debate.opposes)}), __stage._advance)
 	else:
-		var state := __stage.session.kernel.state
-		var answers := CouncilDebates.offers(state, debate.since_day)
+		var answers := __stage.session.kernel.court.debate_answers(debate.since_day)
 		for offer in answers:
 			var cost := [__cost(debate, String(offer.request.params["side"]))]
 			if CouncilDebates.withdraws(offer.request.params):
@@ -137,10 +136,10 @@ static func __cost(debate: CouncilDebate, side: String) -> Dictionary:
 ## What taking the decree back decrees, and its price as LAWS words one.
 func __taken_back(debate: CouncilDebate) -> Dictionary:
 	var repo := __stage.session.kernel.data
-	var value := LawSystem.canonical(repo, debate.law, debate.was)
-	var quote := LawDecrees.preview(repo, __stage.session.kernel.state, debate.law, value)
+	var value := LawRule.canonical(repo, debate.law, debate.was)
+	var quote := __stage.session.kernel.couriers.decree_quote(debate.law, value)
 	return Msg.make("ui.talk.debate_decree_withdrawn",
-		{"label": LawEffects.phrase(debate.law, value), "price": LawWords.price_message(quote)})
+		{"label": LawRule.phrase(debate.law, value), "price": LawWords.price_message(quote)})
 
 
 func __rule(request: ActionRequest) -> void:

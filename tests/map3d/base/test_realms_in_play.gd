@@ -56,7 +56,7 @@ func _met_in() -> Array[String]:
 	for list: String in lists:
 		if _rebels in lists[list]:
 			out.append(list)
-	var told := PromptBuilder.realm_facts(state, repo) + WorldLedger.prompt_catalog(repo, state)
+	var told := PromptBuilder.realm_facts(state, RealmAnswers.new(repo, func() -> GameState: return state)) + WorldLedger.prompt_catalog(repo, state)
 	if told.contains(_rebels) or told.contains(repo.realm_label(_rebels)):
 		out.append("the model")
 	return out
@@ -67,7 +67,7 @@ func __sheet_realms() -> Array:
 	var repo := session.kernel.data
 	var state := session.kernel.state
 	var whole := WarSheets.union(repo, range(WarSheets.series(repo).size()))
-	for border: Dictionary in WarSheetInk.strokes(repo, state, whole, 512)["borders"]:
+	for border: Dictionary in WarSheetInk.strokes(repo, session.kernel.land, whole, 512)["borders"]:
 		out.append(border["kingdom"])
 	return out
 
@@ -102,7 +102,7 @@ func test_a_host_without_land_is_in_play_and_on_no_map() -> void:
 		var code: String = s.regiments.keys()[0]
 		s.foes[code] = s.regiments[code]
 		s.regiments.erase(code)
-		s.army_roster[code].kingdom_code = _rebels)
+		(StateRecord.edit(s.army_roster, code) as Unit).kingdom_code = _rebels)
 	assert_eq(_met_in(), ["in play", "supposed hosts"] as Array[String])
 
 

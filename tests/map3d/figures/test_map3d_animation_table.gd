@@ -77,6 +77,19 @@ func test_a_row_for_the_arm_wins_over_all() -> void:
 	assert_eq(Map3DAnimator.pick(rows, ["nothing"]).action, "", "no situation with a row: nothing")
 
 
+## The cavalryman fights from his guard (DEFEND: visor down, shield up, lance levelled), where his blows, blocks and
+## hits start and end; under a garrison order he sits at ease.
+func test_the_cavalrymans_guard_in_a_fight_is_his_defend() -> void:
+	var rows := Map3DTables.all().animation
+	for situation: String in [Map3DSituations.DUEL_GUARD, Map3DSituations.CHAIN_GUARD, Map3DSituations.FIGURE_RELEASED,
+			Map3DSituations.FIGURE_HALTED, Map3DSituations.TURN_SETTLED, Map3DSituations.BATTLE_PREFIX + "garrison"]:
+		assert_eq(Map3DAnimator.row_of(rows, situation, "cavalry").action, "DEFEND", situation)
+		assert_eq(Map3DAnimator.row_of(rows, situation, "cavalry").blend_s, Map3DAnimator.row_of(rows, situation).blend_s,
+			situation + " blends as every figure's")
+	assert_eq(Map3DAnimator.pick(rows, Map3DSituations.regiment(false, ArmySystem.ORDER_GARRISON, "", ""), "cavalry").action,
+		"GARRISON", "in a town he sits at ease")
+
+
 ## A figure whose guard in a fight is not the clip it stands a garrison in has its own rows: the spearman
 ## holds a block, stands between his thrusts and takes a duel's turns with his spear levelled (his STANDBY),
 ## and under a garrison order he stands at ease (his GARRISON). Every other figure plays the `all` rows.

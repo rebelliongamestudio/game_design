@@ -43,6 +43,3 @@ static func __plain_cloth(colour: Color) -> Texture2D:
 		image.fill(colour)
 		__plain[colour] = ImageTexture.create_from_image(image)
 	return __plain[colour]
-
-static func city_realm(repo: DataRepository, state: GameState, town: String) -> String:
-	return TownLand.realm_of(repo, state, town)

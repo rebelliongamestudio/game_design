@@ -36,3 +36,9 @@ static func of(line: CsvLine) -> StoryEvent:
 	if line.has("awaits"):
 		out.awaits = line.text("awaits")
 	return out
+
+
+## Whether `event_id` is a beat of the main story (is_story).
+static func is_beat(repo: DataRepository, event_id: String) -> bool:
+	var event: StoryEvent = repo.events_by_id.get(event_id)
+	return event != null and event.is_story()

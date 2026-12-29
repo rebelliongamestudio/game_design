@@ -177,8 +177,7 @@ func _build_lut() -> void:
 	var lut := Map3DGroundTint.lut_size(max_id)
 	var img := Image.create(lut.x, lut.y, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
-	var st := game.state()
-	var colors := ManorPalette.colors_of(repo, st)
+	var colors := ManorPalette.colors_of(repo, game.land)
 	for id: int in colors:
 		@warning_ignore("integer_division")  # the LUT row this cell id falls in
 		img.set_pixel(id % lut.x, id / lut.x, colors[id])

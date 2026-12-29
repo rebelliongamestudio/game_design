@@ -446,7 +446,7 @@ func test_every_unit_round_a_town_is_in_one_symbol() -> void:
 func test_only_the_household_wears_the_crown() -> void:
 	var points: Array[ArmyCounters.Point] = []
 	for r: Unit in Units.regiments_of(session.kernel.data, session.kernel.data.resolve_realm("player_realm"), session.kernel.state):
-		points.append(ArmyCounters.Point.at(r, Vector2(40.0 * points.size(), 0.0)))
+		points.append(ArmyCounters.Point.at(UnitSign.of(session.kernel.data, r), Vector2(40.0 * points.size(), 0.0), "1000"))
 	var crowned: Array = []
 	for m: ArmyCounter in ArmyCounters.layout(session.kernel.data, points, 20.0, []):
 		if bool(m.royal):

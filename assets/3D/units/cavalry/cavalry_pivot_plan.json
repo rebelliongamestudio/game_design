@@ -1,6 +1,6 @@
 {
- "note": "Read by Map3DHorsePivot (LOCO-CAV-PROVIDER); same keys and meaning as royal_pivot_plan.json. march_phase: the one MARCH phase a cavalry pivot leaves and rejoins MARCH at, which is also the hold pose: the heavy knight's run (2026-11-21, 104 keys a loop) at key 63/104, where the left hind and the right fore are planted (the only phases with two hooves down are keys 63-70 and 84-91; at 84-91 both hinds are 0.26-0.56 m up and flexed) and the left fore and right hind 131 / 124 mm up. The other values are the royal piece's. stand_clip MARCH: the turn's stand is the held MARCH pose with every hoof seated (Map3DHorsePivot.bind); body: the body mesh's name; STANDBY's horse stands with its left fore 22 cm ahead of the right, and from the run's body the solver could not set that hoof down (FrontHoof.L constraints_not_solved on 39-51 of 650 sampled turn phases at every two-hooves-down key).",
- "march_phase": 0.6057692307692307,
+ "note": "Read by Map3DHorsePivot (LOCO-CAV-PROVIDER); same keys and meaning as royal_pivot_plan.json. march_phase: the one MARCH phase a cavalry pivot leaves and rejoins MARCH at, which is also the hold pose: the heavy cavalryman's canter (144 keys a loop) at key 39/144, where the left fore and the right hind are planted (they are, together, from key 33 to 65) and the left hind and right fore 51 / 125 mm up. The other values are the royal piece's. stand_clip MARCH: the turn's stand is the held MARCH pose with every hoof seated (Map3DHorsePivot.bind); body: the body mesh's name.",
+ "march_phase": 0.2708333333333333,
  "step_deg": 15.0,
  "lift_m": 0.06,
  "support_m": 0.003,

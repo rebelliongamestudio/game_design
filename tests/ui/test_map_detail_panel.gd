@@ -93,16 +93,16 @@ func test_a_card_wears_the_arms_of_its_house() -> void:
 	await wait_process_frames(1)
 	var house := MapManors.house_name_of(session.kernel.data, mine)
 	assert_not_null(p.shield().texture)
-	assert_same(p.shield().texture, HouseArms.texture_of_house(session.kernel.data, session.kernel.state, house))
+	assert_same(p.shield().texture, HouseArms.texture_of_house(session.kernel.data, session.kernel.land, house))
 	var cell: int = MapManors.manors_of_province(session.kernel.data, mine, session.kernel.state)[0]
 	p.show_manor(cell)
 	await wait_process_frames(1)
 	assert_same(p.shield().texture,
-		HouseArms.texture_of_house(session.kernel.data, session.kernel.state, MapManors.owner_of(session.kernel.data, session.kernel.state, cell)))
+		HouseArms.texture_of_house(session.kernel.data, session.kernel.land, MapManors.owner_of(session.kernel.data, session.kernel.state, cell)))
 	var town := session.kernel.data.provinces[mine].capital_burg
 	p.show_target(MapTarget.burg(town))
 	await wait_process_frames(1)
-	assert_same(p.shield().texture, HouseArms.texture_of_house(session.kernel.data, session.kernel.state, house))
+	assert_same(p.shield().texture, HouseArms.texture_of_house(session.kernel.data, session.kernel.land, house))
 
 ## Clicking a regiment opens its painted card: its arms as
 ## icons, the kingdom's arms on the shield, no town sums or map window.

@@ -116,6 +116,6 @@ func test_affordability_counts_the_cost_rows_gold() -> void:
 ## A screen can tell whose goodwill an option spends: the seats the cost row's
 ## opinion ops name, and nothing for a row without one.
 func test_opinion_seats_name_whose_goodwill_a_row_takes() -> void:
-	assert_eq(OrderCosts.opinion_seats_of(data, "BUILD_ECONOMIC"), ["steward"] as Array[String])
-	assert_eq(OrderCosts.opinion_seats_of(data, "CHARACTER_PUNISH"), ["target"] as Array[String])
-	assert_eq(OrderCosts.opinion_seats_of(data, "generic_order"), [] as Array[String])
+	assert_eq(OrderCost.opinion_seats_of(data, "BUILD_ECONOMIC"), ["steward"] as Array[String])
+	assert_eq(OrderCost.opinion_seats_of(data, "CHARACTER_PUNISH"), ["target"] as Array[String])
+	assert_eq(OrderCost.opinion_seats_of(data, "generic_order"), [] as Array[String])

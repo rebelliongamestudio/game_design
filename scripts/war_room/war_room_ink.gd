@@ -65,10 +65,10 @@ static func used_share(repo: DataRepository, rect: Rect2) -> float:
 ## The sheet's ink texture (drawn now if its key changed), null when none is
 ## to be had. `still_wanted` is asked after the draw's frame: false when the
 ## view left the tree or laid another sheet meanwhile.
-func texture_for(repo: DataRepository, state: GameState, row: Dictionary, viewport: SubViewport,
+func texture_for(repo: DataRepository, land: LandAnswers, row: Dictionary, viewport: SubViewport,
 		painter: WarInkPainter, font: Font, still_wanted: Callable) -> Texture2D:
 	var sheet := String(row["key"])
-	var key := WarSheetInk.cache_key(state, sheet)
+	var key := WarSheetInk.cache_key(land, sheet)
 	var held: Dictionary = cache.get(sheet, {})
 	if held.get("key", -1) != key:
 		var size := tex_size(repo, row["rect"])
@@ -83,7 +83,7 @@ func texture_for(repo: DataRepository, state: GameState, row: Dictionary, viewpo
 		widths["mark"] = repo.bal("war_mark_px")
 		widths["mark_reach_alpha"] = repo.bal("war_mark_reach_alpha")
 		widths["mark_reach"] = repo.bal("war_mark_reach_px")
-		painter.paint(WarSheetInk.strokes(repo, state, row, size.x, WarBake.of(repo)), LookTables.all().war_palette, widths, font)
+		painter.paint(WarSheetInk.strokes(repo, land, row, size.x, WarBake.of(repo)), LookTables.all().war_palette, widths, font)
 		viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 		await frame_done
 		if gen != _gen:
@@ -128,10 +128,10 @@ func trim(count: int) -> void:
 
 ## The sheet's fine print as a texture, the ink's size, drawn when the same
 ## key turns as the ink's; null headless or when a later draw took over.
-func fine_for(repo: DataRepository, state: GameState, row: Dictionary, viewport: SubViewport,
+func fine_for(repo: DataRepository, land: LandAnswers, row: Dictionary, viewport: SubViewport,
 		painter: WarInkPainter, font: Font, still_wanted: Callable) -> Texture2D:
 	var sheet := String(row["key"])
-	var key := WarSheetInk.cache_key(state, sheet)
+	var key := WarSheetInk.cache_key(land, sheet)
 	var held: Dictionary = fine.get(sheet, {})
 	if held.get("key", -1) == key:
 		return held.get("tex") as Texture2D
@@ -143,7 +143,7 @@ func fine_for(repo: DataRepository, state: GameState, row: Dictionary, viewport:
 	for k: String in FINE_PX:
 		widths[k] = repo.bal("war_fine_%s_px" % k)
 	widths["mark"] = repo.bal("war_fine_mark_px")
-	painter.paint(WarFinePrint.strokes(repo, state, row, size.x, WarBake.of(repo)), LookTables.all().war_palette, widths, font, false, true)
+	painter.paint(WarFinePrint.strokes(repo, land, row, size.x, WarBake.of(repo)), LookTables.all().war_palette, widths, font, false, true)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	await frame_done
 	if gen != _gen:
@@ -174,14 +174,14 @@ func __blank_layer() -> ImageTexture:
 ## The laid sheet's intelligence layer (WarIntelInk), redrawn when its key
 ## turns (a new day, a courier moved, a report came in); null when none is to
 ## be had (headless) or a later draw took the viewport over.
-func intel_for(repo: DataRepository, state: GameState, row: Dictionary, viewport: SubViewport,
+func intel_for(repo: DataRepository, state: GameState, room: WarRoomAnswers, land: LandAnswers, letters: LetterAnswers, row: Dictionary, viewport: SubViewport,
 		painter: WarInkPainter, font: Font, still_wanted: Callable) -> Texture2D:
 	var sheet := String(row["key"])
-	var key := WarIntelInk.cache_key(state, sheet)
+	var key := WarIntelInk.cache_key(room, sheet)
 	if int(intel.get("key", -1)) == key and String(intel.get("sheet", "")) == sheet:
 		return intel.get("tex") as Texture2D
 	var size := fit_size(int(repo.bal("war_intel_texture_px")), row["rect"])
-	var strokes := WarIntelInk.strokes(repo, state, row, size.x)
+	var strokes := WarIntelInk.strokes(repo, state, room, land, letters, row, size.x)
 	if __nothing(strokes):
 		intel = {"sheet": sheet, "key": key, "tex": __blank_layer()}
 		return intel["tex"]

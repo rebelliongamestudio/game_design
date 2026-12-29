@@ -86,10 +86,12 @@ func test_the_cavalry_strikes_once() -> void:
 	var root := (load("res://assets/3D/units/cavalry/cavalry.glb") as PackedScene).instantiate()
 	var anim := Map3DUnits.find_anim(root)
 	var clips: Array = LookTables.all().army_art["cavalry"].chains.get("ATTACK", [])
-	assert_eq(clips, ["ATTACK", "ATTACK_CLEAVE", "ATTACK_ARC", "ATTACK_THRUST", "ATTACK_CHOP"], "the five strikes are chained")
+	assert_eq(clips, ["ATTACK_THRUST", "ATTACK_LOW", "ATTACK"], "the three thrusts are chained")
 	for clip: String in clips:
 		assert_eq(Map3DAnimator.clip_named(anim, clip), clip, clip + " is in the model")
 		if anim.has_animation(clip):
 			assert_eq(anim.get_animation(clip).loop_mode, Animation.LOOP_NONE, clip + " plays once")
-	assert_eq(anim.get_animation("GARRISON").loop_mode, Animation.LOOP_LINEAR, "the guard between strikes loops")
+	var guard := Map3DAnimator.row_of(Map3DTables.all().animation, Map3DSituations.CHAIN_GUARD, "cavalry").action
+	assert_eq(guard, "DEFEND", "between strikes he keeps the guard they start and end in")
+	assert_eq(anim.get_animation(guard).loop_mode, Animation.LOOP_LINEAR, "and it loops")
 	root.free()

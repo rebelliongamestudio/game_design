@@ -347,7 +347,7 @@ static func length_of(course: PackedVector2Array) -> float:
 	return out
 
 
-## The spots of the drawn curve, half a px apart, where the map cuts it for the sea (Map3DLayerRoads.sea_test).
+## The spots of the drawn curve, half a px apart, where the map cuts it for the sea (Map3DLayerRoads.sea_of).
 static func __wet(course: PackedVector2Array, sea: Image, steps: int, towns: Dictionary) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	var harbours: Array = Array(course).filter(func(p: Vector2) -> bool: return towns.has(p))

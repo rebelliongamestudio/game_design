@@ -14,7 +14,7 @@ extends RefCounted
 
 const METRIC := {"crown": "strategic", "lord": "lord_strategic"}
 
-## The catchments and nearest-town rankings are cached on the state
+## The realm's towns, the catchments and nearest-town rankings are cached on the state
 ## (StateCache, bucket &"town_stores"), keyed by what moves them.
 static func _cache(state: GameState, name: String) -> Dictionary:
 	var bucket := StateCache.of(state, &"town_stores")
@@ -41,13 +41,27 @@ static func is_realm_town(repo: DataRepository, state: GameState, burg: String) 
 		and MapOwnership.town_holder(repo, state, burg) == realm
 
 
+## The towns the realm holds (is_realm_town), by code; the caller's own list. Cached on what moves them.
 static func realm_towns(repo: DataRepository, state: GameState) -> Array:
+	var kept := _cache(state, "realm_towns")
+	var key := 0 if state == null else hash([repo.get_instance_id(), state.manor_province.hash(),
+		state.province_owner.hash(), Occupation.key_of(state)])
+	if kept.has(key):
+		return (kept[key] as Array).duplicate()
+	if kept.size() > 16:
+		kept.clear()
+	var realm := repo.resolve_realm("player_realm")
+	var held := {}   # province -> whether it is the realm's: asked once a province, not once a town
 	var out: Array = []
 	for code: String in repo.burgs:
-		if is_realm_town(repo, state, code):
+		var province := TownLand.province_of(repo, state, code)
+		if not held.has(province):
+			held[province] = MapOwnership.owner_of(repo, state, province) == realm
+		if held[province] and (state == null or not state.occupations.has(code) or is_realm_town(repo, state, code)):
 			out.append(code)
 	out.sort()
-	return out
+	kept[key] = out
+	return out.duplicate()
 
 
 ## Where goods with no town of their own land: the realm's capital while the

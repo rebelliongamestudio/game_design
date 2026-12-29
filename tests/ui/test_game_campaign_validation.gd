@@ -49,7 +49,7 @@ func test_loading_legacy_siege_checks_actual_deployment_without_replaying_day() 
 	state.day_resolution.protocol_version = 0
 	state.day_resolution.substep_protocol_version = 0
 	state.day_resolution.phase = "battles"
-	state.day_resolution.journal.battles = [{"kind": "round", "battle_id": 99}]
+	state.day_resolution.journal.battles = BattleNews.of_rows([{"kind": "round", "battle_id": 99}])
 	var journal := state.day_resolution.to_dict()
 	var before_foes := StateRecord.save_table(state.foes)
 	var path := "user://battle_deployment_load_test.json"
@@ -109,7 +109,7 @@ func test_failed_personnel_round_pauses_clock_and_preserves_transaction() -> voi
 	var battle: Battle = session.kernel.state.battles[0]
 	var defender := String(battle.def.units[0])
 	var cohort := String(session.kernel.state.military_rosters[defender]["cohort_ids"][0])
-	session.fixture(func(s: GameState) -> void: s.military_cohorts[cohort]["source_population_field"] = "invalid")
+	session.fixture(func(s: GameState) -> void: (StateRecord.edit(s.military_cohorts, cohort) as MilitaryCohort).source_population_field = "invalid")
 	var attacker := String(battle.att.units[0])
 	# This injected write failure needs melee damage, independent of ranged reach.
 	var fit := ArmySystem.fit_count(session.kernel.data, session.kernel.state, attacker)

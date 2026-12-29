@@ -4,7 +4,7 @@ extends RefCounted
 ## tab. Two kinds, both read from the data CSVs:
 ## - kingdom tools: the seated minister's kingdom operations — their seat's
 ##   advises_on codes (council_seats.csv), shown only when the kernel carries
-##   the order out (ActionSystem.executes), so every listed tool is a real call
+##   the order out (ActionRule.executes), so every listed tool is a real call
 ##   the game can make.
 ## - personal tools: person-to-person interactions available with any
 ##   courtier — court actions flagged personal=yes in
@@ -17,7 +17,7 @@ static func kingdom_tools(data: DataRepository, c: Character) -> Array:
 	if c == null or not data.seats.has(c.seat):
 		return out
 	for code in data.seats[c.seat].advises_on:
-		if ActionSystem.executes(data, code):
+		if ActionRule.executes(data, code):
 			var rule := data.actions[code]
 			out.append({"code": String(code), "label": rule.named()})
 	return out
@@ -33,6 +33,6 @@ static func personal_tools(data: DataRepository, c: Character) -> Array:
 		taken[t["code"]] = true
 	for code in data.actions:
 		var rule := data.actions[code]
-		if rule.personal and not taken.has(code) and ActionSystem.executes(data, code):
+		if rule.personal and not taken.has(code) and ActionRule.executes(data, code):
 			out.append({"code": code, "label": rule.named()})
 	return out

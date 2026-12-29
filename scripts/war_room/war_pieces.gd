@@ -9,7 +9,7 @@ extends Node3D
 ## fleet is a flat tin token on a base painted the realm's colour with a
 ## brass name plate and the house's arms. Each wears a paper tag. Each stands
 ## where the 3D map draws it (WarRoomView.drawn, else
-## WarRoom.believed_position); when that moves, the plotter's rake pushes it
+## WarRoomAnswers.place_of); when that moves, the plotter's rake pushes it
 ## there over war_plot_push_s. Never reaches the session.
 
 
@@ -108,36 +108,36 @@ func piece(code: String) -> Node3D:
 ## is (no push): a laid sheet, a changed regiment set.
 func rebuild(state: GameState) -> void:
 	_clear()
-	var entries := WarRoom.on_sheet(_repo, state, _view.laid_sheet(), _view.drawn())
-	var spot := _spread(state, entries)
-	for p: Dictionary in entries:
-		var code := String(p["code"])
-		_add(state, code, bool(p["naval"]), spot[code])
+	var entries := _view.st.room.pieces_on(_view.laid_sheet(), _view.drawn())
+	var spot := _spread(entries)
+	for p in entries:
+		var code := p.code
+		_add(state, code, p.naval, spot[code])
 
 
 ## A state change: a moved piece is pushed over war_plot_push_s, a new piece
 ## built and a gone one freed, a changed pose or figure count rebuilt in place.
 func update(state: GameState) -> void:
 	var keep: Dictionary = {}
-	var entries := WarRoom.on_sheet(_repo, state, _view.laid_sheet(), _view.drawn())
-	var spot := _spread(state, entries)
-	for p: Dictionary in entries:
-		var code := String(p["code"])
+	var entries := _view.st.room.pieces_on(_view.laid_sheet(), _view.drawn())
+	var spot := _spread(entries)
+	for p in entries:
+		var code := p.code
 		keep[code] = true
 		var want: Vector3 = spot[code]
 		var node := piece(code)
-		if node != null and _signature(state, code) != _sig.get(code, []):
+		if node != null and _signature(code) != _sig.get(code, []):
 			var at := node.position
 			_remove(node)
-			node = _add(state, code, bool(p["naval"]), at)
+			node = _add(state, code, p.naval, at)
 		elif node == null:
-			node = _add(state, code, bool(p["naval"]), want)
+			node = _add(state, code, p.naval, want)
 		if _push.has(code) and (_push[code]["to"] as Vector3).distance_to(want) <= 0.00001:
 			pass   # already being pushed there: let the push finish
 		elif node.position.distance_to(want) > 0.00001:
 			_push[code] = {"from": node.position, "to": want, "left": _repo.bal("war_plot_push_s")}
-			_face(state, node, code, Vector2(want.x - node.position.x, want.z - node.position.z))
-		(node.get_node("Tag") as Label3D).text = Words.text(_repo, state, WarRoom.tag_text(_repo, state, code))
+			_face(node, code, Vector2(want.x - node.position.x, want.z - node.position.z))
+		(node.get_node("Tag") as Label3D).text = Words.text(_repo, state, _view.st.room.tag_of(code))
 	for c: Node in get_children():
 		if not keep.has(String(c.get_meta("code", ""))):
 			_remove(c)
@@ -232,7 +232,7 @@ func _seat_y(xz: Vector2, half: Vector2) -> float:
 	return y
 
 
-## Where each piece of `entries` (WarRoom.on_sheet) stands on the table,
+## Where each piece of `entries` (WarRoomAnswers.pieces_on) stands on the table,
 ## seated: code -> Vector3. Units near one another (those camped round one
 ## town stand plinth to plinth at the table's scale) are spread by
 ## Map3DDeclutter over their footprints so no two overlap — the table's
@@ -240,13 +240,13 @@ func _seat_y(xz: Vector2, half: Vector2) -> float:
 ## by men, then by code; the first never moves, the rest step out
 ## war_spread_step_m at a time up to war_spread_max_m, and each is seated
 ## again where it lands.
-func _spread(state: GameState, entries: Array) -> Dictionary:
+func _spread(entries: Array[WarRoomAnswers.Piece]) -> Dictionary:
 	var rows: Array = []
-	for p: Dictionary in entries:
-		var code := String(p["code"])
-		var half := _half(state, code, bool(p["naval"]))
-		var at := _seated(p["at"], half)
-		var reg := Units.row(_repo, code, state)
+	for p in entries:
+		var code := p.code
+		var half := _half(code, p.naval)
+		var at := _seated(p.at, half)
+		var reg := _view.st.units.row(code)
 		rows.append({"code": code, "half": half, "at": at,
 			"royal": reg.is_royal,
 			"men": ArmySystem.headcount(_repo, reg)})
@@ -282,8 +282,8 @@ func _seated(pack_px: Vector2, half: Vector2) -> Vector3:
 
 ## A piece's half footprint on the table: a wooden piece's plinth (the square
 ## round it), else a base — a fleet's narrower front to back.
-func _half(state: GameState, code: String, naval: bool) -> Vector2:
-	if _wood_scene(state, code) != "":
+func _half(code: String, naval: bool) -> Vector2:
+	if _wood_scene(code) != "":
 		return Vector2.ONE * _repo.bal("war_piece_plinth_mm") / 2000.0
 	var side := _repo.bal("war_piece_base_mm") / 1000.0
 	return Vector2(side, side * (_repo.bal("war_base_naval_depth") if naval else 1.0)) * 0.5
@@ -291,8 +291,8 @@ func _half(state: GameState, code: String, naval: bool) -> Vector2:
 
 ## The wooden piece a regiment stands as (GameArt.WAR_PIECES by its art key),
 ## or "" — a fleet, or an arm with no piece yet — for the base and figures.
-func _wood_scene(state: GameState, code: String) -> String:
-	var path := GameArt.path(GameArt.WAR_PIECES, Units.piece_of(_repo, Units.row(_repo, code, state)))
+func _wood_scene(code: String) -> String:
+	var path := GameArt.path(GameArt.WAR_PIECES, Units.piece_of(_repo, _view.st.units.row(code)))
 	return path if path != "" and ResourceLoader.exists(path) else ""
 
 
@@ -311,11 +311,11 @@ func _remove(node: Node) -> void:
 
 ## What a piece is built from: a wooden piece only its scene (it has no pose
 ## and stays one piece at any strength), the figures their pose and count.
-func _signature(state: GameState, code: String) -> Array:
-	var wood := _wood_scene(state, code)
+func _signature(code: String) -> Array:
+	var wood := _wood_scene(code)
 	if wood != "":
 		return [wood]
-	return [WarRoom.pose_action(ArmyRoute.order_of(_repo, state, code)), WarFolio.figures(_repo, state, code)]
+	return [WarRoom.pose_action(_view.st.units.order_of(code)), _view.st.room.figures_of(code)]
 
 
 ## Build a piece, stand it at `at`, pose it (after it is in the tree: an
@@ -324,8 +324,9 @@ func _add(state: GameState, code: String, naval: bool, at: Vector3) -> Node3D:
 	var node := _build(state, code, naval)
 	node.position = at
 	add_child(node)
-	_pose(state, code, node)
-	_face(state, node, code, ArmyRoute.piece_heading(_repo, state, code))   # its road, else the front it holds
+	_pose(code, node)
+	var road := _view.st.units.heading_of(code)
+	_face(node, code, road if road != Vector2.ZERO else _view.st.units.facing_of(code))   # its road, else the front it holds
 	_glow(node)
 	return node
 
@@ -334,13 +335,13 @@ func _add(state: GameState, code: String, naval: bool, at: Vector3) -> Node3D:
 ## on their square base: a marching column faces its road, a pushed piece the
 ## way it is pushed, a standing one the camera (the room's south side), its art
 ## key's stand_deg off square.
-func _face(state: GameState, node: Node3D, code: String, heading: Vector2) -> void:
+func _face(node: Node3D, code: String, heading: Vector2) -> void:
 	var figures := node.get_node_or_null("Piece") as Node3D
 	if figures == null:
 		figures = node.get_node_or_null("Figures") as Node3D
 	if figures == null:
 		return
-	var art: FigureArt = LookTables.all().figure_art(Units.piece_of(_repo, Units.row(_repo, code, state)))
+	var art: FigureArt = LookTables.all().figure_art(Units.piece_of(_repo, _view.st.units.row(code)))
 	var at := Vector2(node.position.x, node.position.z)
 	figures.rotation.y = Map3DUnits.yaw_for(heading, at + Vector2(0.0, 1.0), at, art.stand_deg)
 
@@ -350,16 +351,16 @@ func _build(state: GameState, code: String, naval: bool) -> Node3D:
 	root.name = code
 	root.set_meta("code", code)
 	root.set_meta("naval", naval)
-	root.set_meta("half", _half(state, code, naval))
-	var reg := Units.row(_repo, code, state)
+	root.set_meta("half", _half(code, naval))
+	var reg := _view.st.units.row(code)
 	var side := _repo.bal("war_piece_base_mm") / 1000.0
 	var base_h := _repo.bal("war_piece_base_h_mm") / 1000.0
-	var wood := _wood_scene(state, code)
+	var wood := _wood_scene(code)
 	if wood != "":
 		var top := _fill_wood(reg, wood, root)
 		root.set_meta("top_m", top)
 		root.add_child(_tag(state, code, side, top, _repo.bal("war_piece_plinth_mm") / 1000.0))
-		_sig[code] = _signature(state, code)
+		_sig[code] = _signature(code)
 		return root
 	root.set_meta("top_m", base_h + (_repo.bal("war_token_h_mm") if naval else _repo.bal("war_piece_figure_mm")) / 1000.0)
 	var inset := _repo.bal("war_arms_inset_m")
@@ -385,7 +386,7 @@ func _build(state: GameState, code: String, naval: bool) -> Node3D:
 	root.add_child(plate)
 	var arms := Sprite3D.new()
 	arms.name = "Arms"
-	var path := HouseArms.resolved_path(_repo, HouseArms.key_of_house(_repo, state, HouseArms.royal_family(_repo)))
+	var path := HouseArms.resolved_path(_repo, HouseArms.key_of_house(_repo, null, HouseArms.royal_family(_repo)))
 	if path != "" and ResourceLoader.exists(path):
 		arms.texture = load(path)
 		arms.pixel_size = base_h / 256.0
@@ -399,9 +400,9 @@ func _build(state: GameState, code: String, naval: bool) -> Node3D:
 	if naval:
 		_fill_token(reg, figures)
 	else:
-		_fill_figures(state, code, reg, figures)
+		_fill_figures(code, reg, figures)
 	root.add_child(_tag(state, code, side, _repo.bal("war_piece_figure_mm") / 1000.0 + base_h, side))
-	_sig[code] = _signature(state, code)
+	_sig[code] = _signature(code)
 	return root
 
 
@@ -411,7 +412,7 @@ func _build(state: GameState, code: String, naval: bool) -> Node3D:
 func _tag(state: GameState, code: String, side: float, top: float, across: float) -> Label3D:
 	var tag := Label3D.new()
 	tag.name = "Tag"
-	tag.text = Words.text(_repo, state, WarRoom.tag_text(_repo, state, code))
+	tag.text = Words.text(_repo, state, _view.st.room.tag_of(code))
 	tag.font_size = int(_repo.bal("war_tag_font_px"))
 	tag.pixel_size = side / _repo.bal("war_tag_width_px")
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -443,7 +444,7 @@ func _fill_wood(reg: Unit, path: String, into: Node3D) -> float:
 	return top
 
 
-func _fill_figures(state: GameState, code: String, reg: Unit, into: Node3D) -> void:
+func _fill_figures(code: String, reg: Unit, into: Node3D) -> void:
 	var arm := Units.arm_of(_repo, reg)
 	var art: FigureArt = LookTables.all().figure_art(arm)
 	var model := GameArt.path(GameArt.ARMY_MODELS, arm)
@@ -455,7 +456,7 @@ func _fill_figures(state: GameState, code: String, reg: Unit, into: Node3D) -> v
 	var first := scene.instantiate() as Node3D
 	var ext := Map3DUnits.stand_extent(first)
 	var k := (_repo.bal("war_piece_figure_mm") / 1000.0) / maxf(Map3DUnits.model_size(first).y, 0.001)
-	var n := WarFolio.figures(_repo, state, code)
+	var n := _view.st.room.figures_of(code)
 	var formation := PieceFormation.with(_repo, n)
 	if formation == null:
 		push_error("WarPieces: no army_formations row for %d figures (%s)" % [n, code])
@@ -517,11 +518,11 @@ func _fill_token(reg: Unit, into: Node3D) -> void:
 
 
 ## Freeze a piece's figures in its order's pose.
-func _pose(state: GameState, code: String, node: Node3D) -> void:
+func _pose(code: String, node: Node3D) -> void:
 	var form := node.get_node_or_null("Figures/Formation")
 	if form == null:
 		return
-	var action := WarRoom.pose_action(ArmyRoute.order_of(_repo, state, code))
+	var action := WarRoom.pose_action(_view.st.units.order_of(code))
 	var frame := _repo.bal("war_pose_frame_" + action.to_lower())
 	for a: AnimationPlayer in Map3DFormation.anims_of(form):
 		var clip := Map3DAnimator.clip_named(a, action)

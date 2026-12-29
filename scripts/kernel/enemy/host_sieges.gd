@@ -38,7 +38,7 @@ extends RefCounted
 ## {garrison, days: until the gates open, reason} (SiegeTerms.day), siege_fallen {days, reason,
 ## garrison_out, terms: how the garrison left, if it opened on terms}, siege_lifted {why}, siege_liberated {why};
 ## after a siege_fallen, its cost (DefeatSystem.on_town_lost: defeat_town_lost).
-static func settle_day(repo: DataRepository, state: GameState, battle_events: Array = []) -> Array:
+static func settle_day(repo: DataRepository, state: GameState, battle_events: Array[BattleNews] = []) -> Array:
 	var events: Array = []
 	var besieged := TownMilitia.listed(state)
 	EnemyHostMarch.ensure_deployments(repo, state, events)

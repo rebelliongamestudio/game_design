@@ -109,9 +109,9 @@ func refresh() -> void:
 	var temper: Array[BarChart.Row] = []
 	for key in TEMPER:
 		var label := Words.icon_label(data, key, key)
-		var value := RealmFigures.now(data, state, key)
+		var value := session.kernel.realm.figure(key)
 		var color := UiPalette.ink("soft")
-		if key == "unrest" and ConcernScanner.worries(state, data, key, value):
+		if key == "unrest" and session.kernel.court.worries(key):
 			color = UiPalette.ink("bad")
 		# The dimension's art stands for the label on the card; the label is
 		# the tooltip.
@@ -125,10 +125,9 @@ func refresh() -> void:
 		parts.append("%s\u00a0%s" % [Words.icon_label(data, u, u), compact(float(host[u]))])
 	_host_line.text = " · ".join(parts)
 	var provs: Array[BarChart.Row] = []
-	for code in MapManors.controlled_provinces(data, state):
-		var v: Variant = WorldFigures.value_of(data, state, "economy.provinces.%s.rural_population" % code)
-		var w: Variant = WorldFigures.value_of(data, state, "economy.provinces.%s.urban_population" % code)
-		var people := (float(v) if v != null else 0.0) + (float(w) if w != null else 0.0)
+	var crown_people := session.kernel.land.crown_people()
+	for code in crown_people:
+		var people := float(crown_people[code].all())
 		if people <= 0.0:
 			people = float(data.provinces[code].population)
 		provs.append(BarChart.Row.new(data.province_label(code), people, compact(people), UiPalette.ink("fill")))
@@ -147,19 +146,17 @@ static func _people_sentence(pop: Dictionary) -> String:
 
 ## Urban and rural population of the provinces the crown controls 
 ## (the crown's economy is its own land, not the kingdom's),
-## live through the ledger.
+## as they are now.
 func _people_of_crown() -> Dictionary:
 	var out := {"urban": 0.0, "rural": 0.0}
-	for province: String in MapManors.controlled_provinces(session.kernel.data, session.kernel.state):
-		for key in ["urban", "rural"]:
-			var v: Variant = WorldFigures.value_of(session.kernel.data, session.kernel.state,
-				"economy.provinces.%s.%s_population" % [province, key])
-			out[key] += float(v) if v != null else 0.0
+	for people: LandAnswers.People in session.kernel.land.crown_people().values():
+		out["urban"] += people.urban
+		out["rural"] += people.rural
 	return out
 
 ## The same live personnel counts as the full host panel, in unit_types order.
 func _host_of() -> Dictionary:
-	return ArmySystem.personnel_by_arm(session.kernel.data, session.kernel.state, session.kernel.data.resolve_realm("player_realm"))
+	return session.kernel.units.people_by_arm()
 
 ## 1234567 -> "1.2M", 45678 -> "46k", 512 -> "512".
 static func compact(v: float) -> String:

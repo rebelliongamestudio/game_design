@@ -27,15 +27,12 @@ static func ensure(repo: DataRepository, state: GameState) -> void:
 
 ## The units `host` and the garrisons it left eat in `days` days, where they stand now.
 static func need_of(repo: DataRepository, state: GameState, host: String, days: int) -> int:
-	@warning_ignore("integer_division")  # whole units
-	return __month_use(repo, state, host) * days / Calendar.DAYS_PER_TICK
+	return __need(__month_use(repo, state, host), days)
 
 
 ## How many days the depot would feed them; 0 with nobody left to feed.
 static func days_left(repo: DataRepository, state: GameState, host: String) -> int:
-	var use := __month_use(repo, state, host)
-	@warning_ignore("integer_division")  # whole days
-	return maxi(state.ai_hosts[host].units, 0) * Calendar.DAYS_PER_TICK / use if use > 0 else 0
+	return __lasts(state, host, __month_use(repo, state, host))
 
 
 ## Whether the depot, for a host that has one, holds enough for it to set out.
@@ -118,12 +115,14 @@ static func stock_up(repo: DataRepository, state: GameState, host: String) -> vo
 ## 0 for one that does already, one that needs none, one nobody is left of, and one with no depot on record, which gets a
 ## full one (ensure).
 static func __ready_on(repo: DataRepository, state: GameState, host: String) -> int:
-	var share := need_of(repo, state, host, int(repo.bal("host_depot_refill_days")))
+	var use := __month_use(repo, state, host)
+	var share := __need(use, int(repo.bal("host_depot_refill_days")))
+	var set_out := int(repo.bal("host_set_out_days"))
 	var mind := HostMind.of(state, host)
-	if is_ready(repo, state, host) or share <= 0 or mind.units < 0:
+	if not has_one(repo, state, host) or __lasts(state, host, use) >= set_out or share <= 0 or mind.units < 0:
 		return 0
 	var from := mind.burnt_day + int(repo.bal("host_depot_burnt_days")) if is_burnt(repo, state, host) else state.absolute_day()
-	var short := need_of(repo, state, host, int(repo.bal("host_set_out_days"))) - maxi(mind.units, 0)
+	var short := __need(use, set_out) - maxi(mind.units, 0)
 	@warning_ignore("integer_division")  # whole months, rounded up
 	var months := (maxi(short, 1) + share - 1) / share
 	return Calendar.absolute_day(Calendar.tick_of_day(from) + months, 1)
@@ -131,6 +130,18 @@ static func __ready_on(repo: DataRepository, state: GameState, host: String) -> 
 
 static func __most(repo: DataRepository, state: GameState, host: String) -> int:
 	return need_of(repo, state, host, HostMind.doctrine_of(repo, state, host).depot_days)
+
+
+## What `use` a month comes to in `days` days.
+static func __need(use: int, days: int) -> int:
+	@warning_ignore("integer_division")  # whole units
+	return use * days / Calendar.DAYS_PER_TICK
+
+
+## How many days the depot of `host` lasts at `use` a month.
+static func __lasts(state: GameState, host: String, use: int) -> int:
+	@warning_ignore("integer_division")  # whole days
+	return maxi(state.ai_hosts[host].units, 0) * Calendar.DAYS_PER_TICK / use if use > 0 else 0
 
 
 static func __month_use(repo: DataRepository, state: GameState, host: String) -> int:

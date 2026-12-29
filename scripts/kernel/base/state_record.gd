@@ -62,6 +62,8 @@ var extra: Dictionary = {}
 var __shared := false
 ## The `_sometimes` fields saved although they are at rest (a save that has the key, `_hold`).
 var __held: Dictionary[String, bool] = {}
+## The class's plan, once asked for: what copies and hashes every record looks it up here.
+var __plan_kept: Plan
 
 ## What is known of a class once for all its records, read off an untouched one.
 class Plan:
@@ -69,10 +71,13 @@ class Plan:
 	var blank: StateRecord            ## every field at rest
 	var always: Array[String] = []
 	var sometimes: Array[String] = []
-	var scalars: Array[String] = []   ## numbers, texts, flags: a value is its own copy
-	var plain: Array[String] = []     ## arrays, dictionaries, and what may be either
 	var parts: Array[String] = []     ## records and containers of them
 	var flat: Array[String] = []      ## parts whose keys lie in the owner's row
+	## Every field again by what it takes to copy and to hash it. As StringName: get and set
+	## turn a String into one at every call, which is most of what reading a record costs.
+	var scalars: Array[StringName] = []   ## numbers, texts, flags: a value is its own copy
+	var plain: Array[StringName] = []     ## arrays, dictionaries, and what may be either
+	var nested: Array[StringName] = []    ## parts and flat
 	var flat_keys: Dictionary[String, Array] = {}   ## a flat part's row keys
 
 
@@ -94,9 +99,16 @@ func _flat() -> Array[String]:
 
 
 ## The fields the class saves, copies and hashes itself, in its own to_dict, read, clone and
-## fingerprint: a value no list can carry, such as a MapTarget, which is not a record.
+## fingerprint: a value no list can carry, such as a MapTarget, which is not a record. The
+## fingerprint reads what such a value holds, not only that it is there (test_fingerprints.gd).
 func _by_hand() -> Array[String]:
 	return []
+
+
+## The untouched record that the saved row `d` is read into: this one, or, where a list holds several classes
+## that extend the one it names, one of the class the row is of.
+func _as_saved(_d: Dictionary) -> StateRecord:
+	return self
 
 
 ## A new record for part `field`, for a field that is null at rest.
@@ -279,14 +291,14 @@ static func save_list(list: Array) -> Array:
 static func load_table(saved: Dictionary, table: Dictionary) -> void:
 	var of: Script = table.get_typed_value_script()
 	for key: Variant in saved:
-		table[type_convert(key, table.get_typed_key_builtin())] = __loaded(of.new(), saved[key])
+		table[type_convert(key, table.get_typed_key_builtin())] = __loaded((of.new() as StateRecord)._as_saved(saved[key]), saved[key])
 
 
 ## Fill the empty typed `list` from a saved one.
 static func load_list(saved: Array, list: Array) -> void:
 	var of: Script = list.get_typed_script()
 	for d: Dictionary in saved:
-		list.append(__loaded(of.new(), d))
+		list.append(__loaded((of.new() as StateRecord)._as_saved(d), d))
 
 
 ## The same from the table a save before version 14 has in the list's place: each row under its id, which
@@ -344,13 +356,20 @@ static func __clone_of(value: Variant) -> Variant:
 ## A hash of every saved field, read in place (GameState.fingerprints).
 func fingerprint() -> int:
 	var plan := __plan()
-	var values: Array = [extra, __held]
+	var values: Array = []
+	values.resize(2 + plan.scalars.size() + plan.plain.size() + plan.nested.size())
+	values[0] = extra
+	values[1] = __held
+	var i := 2
 	for field in plan.scalars:
-		values.append(get(field))
+		values[i] = get(field)
+		i += 1
 	for field in plan.plain:
-		values.append(get(field))
-	for field in plan.parts + plan.flat:
-		values.append(fingerprint_of(get(field)))
+		values[i] = get(field)
+		i += 1
+	for field in plan.nested:
+		values[i] = fingerprint_of(get(field))
+		i += 1
 	return hash(values)
 
 
@@ -390,6 +409,12 @@ static func holds_records(value: Variant) -> bool:
 # --- Fields, one at a time -------------------------------------------------------
 
 func __plan() -> Plan:
+	if __plan_kept == null:
+		__plan_kept = __plan_of_class()
+	return __plan_kept
+
+
+func __plan_of_class() -> Plan:
 	var script: Script = get_script()
 	var plan: Plan = __plans.get(script)
 	if plan == null:
@@ -409,6 +434,7 @@ func __plan() -> Plan:
 			else:
 				plan.scalars.append(field)
 		plan.flat = _flat()
+		plan.nested.assign(plan.parts + plan.flat)
 		for field in plan.flat:
 			var part: StateRecord = _new_part(field)
 			plan.flat_keys[field] = part.row_keys()
@@ -466,7 +492,7 @@ func __give(other: StateRecord) -> void:
 		other.set(field, get(field))
 	for field in plan.plain:
 		other.set(field, __apart(get(field)))
-	for field in plan.parts + plan.flat:
+	for field in plan.nested:
 		other.set(field, __clone_of(get(field)))
 	if not (extra.is_empty() and other.extra.is_empty()):
 		other.extra = extra.duplicate(true)

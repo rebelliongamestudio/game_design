@@ -9,8 +9,8 @@ static func rows(session: Session, codes: Array) -> Array:
 	var data := session.kernel.data
 	var state := session.kernel.state
 	var afield := codes.filter(func(code: String) -> bool:
-		return state.regiments.has(code) and not Units.is_naval(data, code, state) \
-			and Battle.of(state, code) == null and not CampSystem.is_quartered(data, state, code))
+		return state.regiments.has(code) and not session.kernel.units.is_naval(code) \
+			and session.kernel.battles.battle_of(code) < 0 and not session.kernel.units.is_quartered(code))
 	var encamped := afield.filter(func(code: String) -> bool:
 		return CampSystem.is_building(state.regiments[code]) or CampSystem.lives_in(state.regiments[code]))
 	var out: Array = []
@@ -43,11 +43,10 @@ static func __by_courier(session: Session, action: String, label: Dictionary, hi
 ## The drill of these regiments alone: no courier carries it, so its gold is the drill's.
 static func __train(session: Session, codes: Array) -> Dictionary:
 	var data := session.kernel.data
-	var state := session.kernel.state
 	var judged := __judged(session, CampOrders.DRILL, codes)
 	var gold := 0
 	for sent: Array in ArmyOrderChecks.sends_of(judged):
-		gold += CampOrders.drill_price(data, state, String((sent[0] as ActionRequest).params["regiment"]))
+		gold += session.kernel.units.drill_price(String((sent[0] as ActionRequest).params["regiment"]))
 	return ArmyOrderChecks.send_row(session, Msg.make("order.army.train.label"), Msg.make("order.army.train.hint", {
 		"training": int(data.bal("drill_training")), "most": int(data.bal("drill_training_most")),
 		"days": int(data.bal("army_camp_training_days"))}), judged, gold)

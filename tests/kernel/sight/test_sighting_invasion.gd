@@ -45,7 +45,7 @@ func test_the_no_orders_run_sees_the_invasion() -> void:
 	assert_eq(Play.letters(s, "rumour").size(), 1, "the rumour's letter the same day")
 	var ghosts := ctx.game.ghosts()
 	assert_eq(ghosts.size(), 1)
-	assert_eq(Words.text(repo, s, ghosts[0]["line"]), "Rumoured at the border, a day ago", "read the next morning")
+	assert_eq(Words.text(repo, s, ghosts[0].line), "Rumoured at the border, a day ago", "read the next morning")
 	# the hosts gather beyond the crown's sight: nothing seen until they cross
 	while s.absolute_day() <= first:
 		assert_eq(Sight.seen_foes(repo, s), [], "day %d: no host in sight" % s.absolute_day())
@@ -61,7 +61,7 @@ func test_the_no_orders_run_sees_the_invasion() -> void:
 		if seen.is_empty():
 			continue
 		seen_on = today
-		var drawn: Array = ctx.game.regiments().map(func(r: Unit) -> String: return r.regiment_code)
+		var drawn: Array = ctx.game.regiments().map(func(seen_unit: UnitSign) -> String: return seen_unit.code)
 		for c: String in seen:
 			assert_true(c in drawn, c + " is drawn on the map")
 			assert_eq(s.sightings[c].source, "seen")
@@ -89,7 +89,7 @@ func test_the_no_orders_run_sees_the_invasion() -> void:
 		"at the column's true place, today")
 	assert_gt(g.men, 0)
 	assert_eq(g.men % 100, 0, "his estimate, rounded")
-	assert_true(ctx.game.ghosts().any(func(x: Dictionary) -> bool: return String(x["key"]) == hidden),
+	assert_true(ctx.game.ghosts().any(func(x: Sight.Ghost) -> bool: return x.key == hidden),
 		"drawn as a ghost")
 
 

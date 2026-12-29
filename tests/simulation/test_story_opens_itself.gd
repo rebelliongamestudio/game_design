@@ -25,7 +25,7 @@ func test_every_event_of_the_story_opens_by_itself_through_the_chapter() -> void
 		stands = now
 	var state := session.kernel.state
 	assert_gt(state.tick, LAST_MONTH, __where())
-	var came := state.event_state.once.filter(func(id: String) -> bool: return EventSystem.is_story(session.kernel.data, id))
+	var came := state.event_state.once.filter(func(id: String) -> bool: return StoryEvent.is_beat(session.kernel.data, id))
 	came.sort()
 	__opened.sort()
 	assert_eq(__opened, came, "each that came has opened, once")
@@ -88,13 +88,13 @@ func __talk() -> void:
 ## What this frame shows: a story's event that has just opened, or an ambient one that waits.
 func __look() -> void:
 	var waits := PendingEvent.id_of(session.kernel.state.pending_event)
-	if waits != "" and not EventSystem.is_story(session.kernel.data, waits) and not waits in __waited:
+	if waits != "" and not StoryEvent.is_beat(session.kernel.data, waits) and not waits in __waited:
 		__waited.append(waits)
 	var on_sheet := _on_sheet()
 	if on_sheet == "" or on_sheet in __opened:
 		return
 	__opened.append(on_sheet)
-	assert_true(EventSystem.is_story(session.kernel.data, on_sheet), "%s waits for a click" % on_sheet)
+	assert_true(StoryEvent.is_beat(session.kernel.data, on_sheet), "%s waits for a click" % on_sheet)
 	assert_eq(session.clock.speed, 0, "the clock stands for %s" % on_sheet)
 	var over := [root.report_popup(), root.battles.report_panel, root.battles.encounter, root.battles.parley, root.battles.tactics,
 		root.battles.panel, root.cards.card(), root.pause_menu(), root.ledger_screen(), root.war_room_screen(),

@@ -60,8 +60,9 @@ func __drop(body: Map3DFall.Body) -> void:
 func none() -> bool: return _bodies.is_empty()  ## no body lies on any field
 
 
-## The battles as `state` has them: a body whose battle is over is let go, one of another game is gone.
-func watch(state: GameState) -> void:
+## The battles as `game` has them: a body whose battle is over is let go, one of another game is gone.
+func watch(game: Map3DGameView) -> void:
+	var state := game.state()
 	if not is_same(state, _state):
 		_state = state
 		for body in _bodies:
@@ -69,7 +70,7 @@ func watch(state: GameState) -> void:
 				body.child.build.node.queue_free()
 		_bodies.clear()
 	for body in _bodies:
-		if body.fight >= 0 and Battle.by_id(state, body.fight) == null:
+		if body.fight >= 0 and not game.battles.is_on(body.fight):
 			body.fight = -1
 			body.over_t = body.t
 

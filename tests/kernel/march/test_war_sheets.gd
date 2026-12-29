@@ -62,6 +62,41 @@ func test_a_point_belongs_to_the_cell_it_lies_in_not_a_neighbours_collar() -> vo
 		assert_eq(WarSheets.sheet_of(repo, c.position + Vector2(1, 1)), int(s["index"]), String(s["id"]))
 
 
+## The sheet that holds the point and whose centre is nearest, else the one whose rect is nearest, looked for
+## in the whole series: what the lookup by cell must find.
+func _looked_for_everywhere(px: Vector2) -> int:
+	var best := -1
+	var best_d := INF
+	var holding := false
+	for s: Dictionary in WarSheets.series(repo):
+		var rect: Rect2 = s["rect"]
+		var inside := rect.has_point(px)
+		var d := px.distance_squared_to(rect.get_center() if inside else px.clamp(rect.position, rect.end))
+		if (inside and not holding) or (inside == holding and d < best_d):
+			best = int(s["index"])
+			best_d = d
+			holding = holding or inside
+	return best
+
+
+## Every corner and edge of every sheet, of its cell and of its collar, and points over the sea and off the map.
+func test_the_lookup_by_cell_finds_what_a_search_of_every_sheet_finds() -> void:
+	var points: Array[Vector2] = []
+	for s: Dictionary in WarSheets.series(repo):
+		for rect: Rect2 in [s["cell"], s["rect"]]:
+			for at: Vector2 in [Vector2.ZERO, Vector2(0.5, 0.0), Vector2(1.0, 0.0), Vector2(0.0, 0.5), Vector2(0.5, 0.5), Vector2.ONE]:
+				points.append(rect.position + rect.size * at)
+				points.append(rect.position + rect.size * at + Vector2(0.01, -0.01))
+	var land: Rect2 = WarSheets.series(repo).map(func(s: Dictionary) -> Rect2: return s["rect"]).reduce(
+		func(all: Rect2, rect: Rect2) -> Rect2: return all.merge(rect))
+	for col in range(-3, 24):
+		for row in range(-3, 24):
+			points.append(land.position + land.size * Vector2(col, row) / 20.0)
+	var wrong := points.filter(func(at: Vector2) -> bool: return WarSheets.sheet_of(repo, at) != _looked_for_everywhere(at))
+	assert_gt(points.size(), 1000)
+	assert_eq(wrong, [])
+
+
 func test_the_place_names_sheet_square_and_degrees() -> void:
 	var s: Dictionary = WarSheets.series(repo)[0]
 	var c: Rect2 = s["cell"]

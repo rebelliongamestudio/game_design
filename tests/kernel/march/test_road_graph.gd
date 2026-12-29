@@ -203,7 +203,7 @@ func test_the_real_pack_courier_network() -> void:
 func test_installing_a_grid_rebuilds_the_courier_network() -> void:
 	var fresh := SuiteData.repo()
 	var g := RoadGraph.courier_of_pack(fresh)
-	MarchPath.use(fresh, MarchPath.of_pack(fresh, true), true)
+	MarchPath.use(fresh, MarchPath.load_pack(fresh, true), true)   # another one: on the pack's own the tests share a network
 	assert_false(is_same(g, RoadGraph.courier_of_pack(fresh)))
 
 

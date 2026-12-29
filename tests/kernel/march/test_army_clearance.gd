@@ -480,10 +480,10 @@ func test_a_crown_column_halting_at_a_standing_foe_attacks() -> void:
 	ArmyMarch.march_day(repo, s)
 	assert_eq(_entry(s, r).order, ArmySystem.ORDER_GARRISON, "it no longer marches...")
 	var events := BattleDay.settle_day(repo, s)
-	var starts := events.filter(func(e: Dictionary) -> bool: return String(e["kind"]) == "start")
+	var starts := events.filter(func(e: BattleNews) -> bool: return e.kind == BattleNews.START)
 	assert_eq(starts.size(), 1, "the halted column and the foe at D + 1 are in contact")
-	assert_eq(starts[0]["att"], [r], "...yet it is the attacker: it marched into a standing enemy today")
-	assert_eq(starts[0]["def"], [f])
+	assert_eq(starts[0].units_of("att"), [r] as Array[String], "...yet it is the attacker: it marched into a standing enemy today")
+	assert_eq(starts[0].units_of("def"), [f] as Array[String])
 
 
 ## --- the rest of the rule ---------------------------------------------------------

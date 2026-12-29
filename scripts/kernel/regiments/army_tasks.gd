@@ -196,7 +196,7 @@ static func courier_fees(repo: DataRepository, state: GameState, codes: Array) -
 		if not CourierSystem.needs_none(state, code) \
 				and CourierSystem.joinable(state, CourierKind.ORDINARY, code) == null:
 			n += 1
-	return n * CourierSystem.fee_gold(repo, CourierKind.ORDINARY)
+	return n * CourierKind.fee_of(repo, CourierKind.ORDINARY)
 
 
 ## ---- the saved order (ArmyTask) ----

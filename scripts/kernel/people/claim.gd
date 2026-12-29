@@ -64,6 +64,10 @@ class Reckoning:
 	func to_dict() -> Dictionary:
 		return {"claim": claim.to_dict(), "status": claim.status, "trust_delta": trust_delta, "betrayal_fact": betrayal}
 
+	## A hash of what the save holds of it (StateRecord.fingerprint).
+	func fingerprint() -> int:
+		return hash([claim.fingerprint(), trust_delta, betrayal])
+
 	static func from_dict(d: Dictionary) -> Reckoning:
 		var r := Reckoning.new()
 		r.claim = Claim.new()

@@ -74,7 +74,7 @@ func show_burg(code: String, rows: Dictionary) -> void:
 func __dress(code: String, rows: Dictionary) -> bool:
 	if __dressed.has(code): return true
 	var texture := Map3DNationalFlag.texture_for(ctx.repo, realm_flags,
-		Map3DNationalFlag.city_realm(ctx.repo, game.state(), code))
+		game.land.realm_of_town(code))
 	if texture != null and not _flags.has(code): __raise(code, rows)
 	if not _flags.has(code): return false
 	if texture == null:

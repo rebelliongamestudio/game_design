@@ -129,7 +129,7 @@ func test_what_is_left_of_the_fire_goes_down_by_the_day() -> void:
 	assert_eq(ScorchedLand.burnt_permille(s)[province], 1000)
 	s.day = 16
 	assert_eq(ScorchedLand.burnt_permille(s)[province], 950)
-	var asked := LandAnswers.new(func() -> GameState: return s).burnt_cells()
+	var asked := LandAnswers.new(repo, func() -> GameState: return s).burnt_cells()
 	assert_eq(asked.size(), MapManors.manors_of_province(repo, province, s).size(), "a view asks by the cell")
 	assert_eq(asked.values().min(), 950)
 	for i in 10:
@@ -164,7 +164,7 @@ func test_what_it_costs_is_what_the_sheet_said() -> void:
 		before[who] = (s.characters[who] as Character).opinion
 	var gold: float = s.metrics["treasury"]
 	assert_true(actions.execute(__order(), s).ok)
-	assert_eq(gold - float(s.metrics["treasury"]), float(CourierSystem.fee_gold(repo, CourierKind.ORDINARY)))
+	assert_eq(gold - float(s.metrics["treasury"]), float(CourierKind.fee_of(repo, CourierKind.ORDINARY)))
 	assert_eq((s.characters[priest] as Character).opinion - int(before[priest]), -6)
 	assert_eq((s.characters[marshal] as Character).opinion - int(before[marshal]), 3)
 	assert_eq(CourierSystem.days_left(repo, s, s.couriers[0]), ride)

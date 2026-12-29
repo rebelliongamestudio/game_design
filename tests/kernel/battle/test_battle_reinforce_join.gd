@@ -101,7 +101,7 @@ func _ground(f: Dictionary, wet: Callable) -> void:
 
 
 func _of_kind(events: Array, kind: String) -> Array:
-	return events.filter(func(e: Dictionary) -> bool: return e["kind"] == kind)
+	return events.filter(func(e: BattleNews) -> bool: return e.kind == kind)
 
 
 # --- a contact ---
@@ -136,7 +136,7 @@ func test_no_way_between_them_starts_none() -> void:
 	var told := _of_kind(BattleDay.prepare_day(f.repo, f.state), "declined")
 	assert_eq(told.size(), 1)
 	assert_eq(told[0].reason, Msg.diag("battle_contacts.no_way_between"))
-	assert_eq(told[0].att + told[0].def, [f.a, f.enemy])
+	assert_eq(told[0].named(), [f.a, f.enemy] as Array[String])
 	assert_eq(f.state.battles, [])
 	assert_eq(Units.record(f.state, f.a).order, ArmySystem.ORDER_MARCH, "nobody is halted")
 	assert_eq(BattleDay.prepare_day(f.repo, f.state), [], "told once a day")
@@ -267,7 +267,7 @@ func test_a_draw_makes_no_contact_for_its_days() -> void:
 	var f := _fixture()
 	_last_round(f)
 	var ends := _of_kind(BattleDay.step(f.repo, f.state, f.battle.id).events, "end")
-	assert_eq(ends.map(func(e: Dictionary) -> Array: return [e.why, e.winner]), [["rounds", ""]])
+	assert_eq(ends.map(func(e: BattleNews.Over) -> Array: return [e.why, e.winner]), [["rounds", ""]])
 	assert_eq(f.state.battles, [])
 	# The attacker halts within contact of the defender instead of marching home.
 	_stand(f, f.a, _at(f, f.enemy) + Vector2i(4000, 0))
@@ -425,9 +425,9 @@ func test_a_unit_kept_in_reserve_does_not_strike() -> void:
 	f.battle.ground.reserves = {f.b: {"since_day": f.state.absolute_day(), "reason": "held"}}   # as the choice ev_33 "reserve" writes it
 	_stand(f, f.b, BattleDeployment.cell_place(f.repo, f.state, f.battle, f.b))
 	_day(f)
-	var rounds: Array = BattleDay.step(f.repo, f.state, f.battle.id).events.filter(func(e: Dictionary) -> bool: return e.kind == "round")
+	var rounds: Array = BattleDay.step(f.repo, f.state, f.battle.id).events.filter(func(e: BattleNews) -> bool: return e.kind == "round")
 	assert_eq(rounds.size(), 1)
-	assert_false(f.b in rounds[0].att, "it waits until it is committed")
+	assert_false(f.b in rounds[0].units_of("att"), "it waits until it is committed")
 
 
 func test_a_march_out_of_a_battle_keeps_its_road() -> void:

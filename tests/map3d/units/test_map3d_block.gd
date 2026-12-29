@@ -5,6 +5,7 @@ extends GutTest
 ## a fight.
 
 const SuiteData := preload("res://tests/suite_data.gd")
+const Fixture := preload("res://tests/map3d/piece_fixture.gd")
 const DrawnUp := preload("res://tests/fixtures/battle_drawn_up.gd")
 const Play := preload("res://tests/invasion_play.gd")
 const Scenario := preload("res://tests/fixtures/battle_scenario.gd")
@@ -14,6 +15,10 @@ const DT := 0.1
 const FOOT := ["infantry", "heavy_infantry", "axemen", "archers", "archers", "infantry"]
 const HORSE := ["cavalry", "cavalry", "infantry", "archers", "cavalry", "infantry"]
 var _revision := 0  ## the last one _hold_state fed
+
+
+func after_each() -> void:
+	DevMode.on = false
 
 
 func test_a_figure_stands_for_a_hundred_men() -> void:
@@ -189,9 +194,9 @@ func _view(f: Dictionary) -> Map3DLayerUnits:
 ## The units of `state` as the map draws them, the camera over `at_m`, the clock running.
 func _layer(repo: DataRepository, state: GameState, at_m: Vector2i) -> Map3DLayerUnits:
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game = Fixture.FieldView.new(repo, state, at_m)
 	ctx.game.clock_fn = func() -> int: return 1
-	ctx.game.dev = true
+	DevMode.on = true
 	ctx.cam.view_size = Vector2(2560, 1600)
 	ctx.cam.camera = Camera3D.new()
 	add_child_autofree(ctx.cam.camera)
@@ -338,7 +343,7 @@ func _battle(att: Array, def: Array) -> void:
 	DrawnUp.next_day(f)
 	assert_true(f.battle.ground.joined_day >= 0, "the lines close")
 	_check(_play(f, layer, 12.0), "closing")
-	assert_false(DrawnUp.fight(f).is_empty(), "a round is fought")
+	assert_not_null(DrawnUp.fight(f), "a round is fought")
 	DrawnUp.next_day(f)
 	__lead(f)
 	seen = _play(f, layer, 6.0)
@@ -423,7 +428,7 @@ func test_a_unit_on_its_way_out_is_drawn_on_its_road() -> void:
 ## A commander for every unit: the fixture's rosters name none, and a round clears a name nobody bears.
 static func __lead(f: Dictionary) -> void:
 	for code: String in f.att + f.def:
-		(f.state as GameState).military_rosters[code].commander_id = "commander:" + code
+		UnitRoster.edit_of((f.state as GameState), code).commander_id = "commander:" + code
 
 
 func test_six_foot_a_side_from_the_stand_off_to_a_rout() -> void:
@@ -456,6 +461,8 @@ func test_a_block_in_reserve_stands_and_does_not_strike() -> void:
 		var seen := _play(f, layer, 8.0)
 		assert_gt(seen.blows.size(), 0, "the line fights")
 		assert_eq(BattleEngagement.pair_of(DrawnUp.pairs(f), bows) == null, held)
-		assert_eq(String(layer.built_piece(bows).clip.action), "GARRISON" if held else "ATTACK")
+		var piece := layer.built_piece(bows)
+		var ready := Map3DAnimator.row_of(Map3DTables.all().animation, Map3DSituations.BATTLE_PREFIX + "garrison", piece.build.model).action
+		assert_eq(String(piece.clip.action), ready if held else "ATTACK")
 		assert_eq(seen.blows.has(bows), not held, "nobody of it strikes or shoots in reserve")
 		assert_eq(seen.idle, PackedStringArray())

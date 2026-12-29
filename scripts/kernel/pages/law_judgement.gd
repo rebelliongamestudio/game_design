@@ -21,7 +21,7 @@ static func foretell(repo: DataRepository, work: GameState, law: String, value: 
 	var was := LawSystem.decreed(repo, work, law)
 	if was == value:
 		return out
-	var rule := LawSystem.def(repo, law)
+	var rule := LawRule.def(repo, law)
 	var adviser := SuggestionGenerator.adviser(work, ActionRequest.make(out.action_code, {"law": law, "value": value}))
 	out.effects = EventEffects.apply(rule.cost_ops, work, repo, Msg.make(TROUBLE, {"law": law}), rule.line_of("cost_ops"), adviser)
 	var row := OpinionDrift.row_for(repo, out.action_code, LawDecrees.judged_by(repo, law, was, value))

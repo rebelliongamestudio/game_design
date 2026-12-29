@@ -110,6 +110,7 @@ func _enter_tree() -> void:
 ## paper column's paper_theme.tres in the paper's — so the same card reads
 ## on leather and on paper with no colour set in code.
 func _ready() -> void:
+	InterfaceSounds.watch(self, "card")
 	card_painting = CardPainting.new(self, $Col/Painting, $Col/Painting/PaintingImage)
 	var fade: Control = $Col/Painting/PaintingFade
 	# Its paper edges fade into the card (a cream rectangle on dark
@@ -253,6 +254,20 @@ static func __values(value: Variant) -> Variant:
 ## Follow a map: the card of whatever it selects.
 func follow(map: Map3DView) -> void:
 	map.object_selected.connect(show_target)
+	map.object_selected.connect(__sound_of)
+
+
+## What a click on the map is heard as: men, a person, or the card of a place.
+func __sound_of(target: MapTarget) -> void:
+	if target == null:
+		return
+	match target.kind:
+		MapTarget.Kind.REGIMENT, MapTarget.Kind.STACK, MapTarget.Kind.COURIER, MapTarget.Kind.BATTLE, MapTarget.Kind.CAMP:
+			InterfaceSounds.play(self, "unit")
+		MapTarget.Kind.PERSON:
+			InterfaceSounds.play(self, "person")
+		_:
+			InterfaceSounds.play(self, "card")
 
 
 ## The card of a thing on the map, or a page; null hides the panel.
@@ -284,22 +299,7 @@ static func __subject(card: Variant) -> Variant:
 ## What the panel shows of `target`, read from the state: a FactCard, for the king and a landmark a
 ## LineCard; null for nothing, and for what is there no more.
 func card_of(target: MapTarget) -> Variant:
-	if target == null:
-		return null
-	var repo := session.kernel.data
-	var state := session.kernel.state
-	match target.kind:
-		MapTarget.Kind.BURG: return MapCards.burg_card(repo, state, target.code)
-		MapTarget.Kind.MANOR: return MapCards.manor_card(repo, state, target.cell)
-		MapTarget.Kind.PROVINCE: return MapCards.province_card(repo, state, target.code)
-		MapTarget.Kind.HOUSE: return MapCards.house_card(repo, state, target.code)
-		MapTarget.Kind.REALM: return RealmCards.card(repo, state, target.code)
-		MapTarget.Kind.FACTION: return FactionCards.card(repo, state, target.code)
-		MapTarget.Kind.REGIMENT: return MapRegiments.army_card(repo, target.code, state)
-		MapTarget.Kind.CAMP: return CampCards.card(repo, state, target.code)
-		MapTarget.Kind.COURIER: return CourierCard.card(repo, state, target.id)
-		MapTarget.Kind.LANDMARK: return LineCard.new(MapTargets.label(repo, target, state), MapObjects.landmark_lines(repo, state, target.cell))
-	return null
+	return session.kernel.cards.card_of(target)
 
 
 func __draw(target: MapTarget, card: Variant) -> void:
@@ -469,7 +469,7 @@ func __draw_facts(card: FactCard) -> void:
 ## The way from a besieged town's card, or a besieger's, to the page the siege is commanded from. It stands
 ## under the card's facts, not among its orders, so that nobody has to scroll to find it.
 func __show_siege_way(card: FactCard) -> void:
-	__siege_town = SiegeOrders.town_on_card(session.kernel.data, session.kernel.state, card.kind, card.code)
+	__siege_town = session.kernel.sieges.town_on_card(card.kind, card.code)
 	__siege.text = Words.say(session.kernel.data, session.kernel.state, "ui.siege.open")
 	__siege.visible = __siege_town != ""
 
@@ -482,7 +482,7 @@ func __show_head(card: FactCard) -> void:
 	_shield.set_arms(MapPalette.color_of(data, card.kingdom_code), card.initial)
 	# a regiment, and the courier riding with its orders, fly the kingdom's arms
 	_shield.set_texture(HouseArms.texture_of_kingdom(data, card.kingdom_code) if card.kind in ["army", "courier", "realm"]
-		else HouseArms.texture_of_house(data, state, card.house))
+		else HouseArms.texture_of_house(data, session.kernel.land, card.house))
 	_title.text = Words.text(data, state, card.title)
 	_subtitle.text = Words.text(data, state, card.subtitle)
 	_subtitle.visible = _subtitle.text != ""
@@ -802,7 +802,7 @@ func _fill_army_group(card: FactCard.Army) -> void:
 	var group := card.group
 	# the selection only belongs to the card the map just showed (a card shown otherwise has none)
 	var picked: Array = __shown.codes if __shown != null else []
-	var mine := picked.filter(func(c: String) -> bool: return ArmyGroups.eligible(session.kernel.data, session.kernel.state, c))
+	var mine := picked.filter(func(c: String) -> bool: return session.kernel.units.may_join_a_group(c))
 	var same := group != null and mine.size() == group.codes.size() \
 		and mine.all(func(c: String) -> bool: return c in group.codes)
 	if mine.size() >= int(session.kernel.data.bal("army_group_min_members")) and not same:
@@ -862,7 +862,7 @@ func __redraw_army(code: String) -> void:
 	if __shown != null:
 		show_target(__shown)
 	else:
-		show_card(MapRegiments.army_card(session.kernel.data, code, session.kernel.state))
+		show_card(card_of(MapTarget.regiment(code)))
 
 
 func _army_button(node_name: String, text: String, on_press: Callable, into: Control = null) -> void:
@@ -1105,7 +1105,6 @@ func reword() -> void:
 		__draw(null, _line_card)
 	elif _card != null:
 		__draw(null, _card)
-
 
 
 func _clear() -> void:

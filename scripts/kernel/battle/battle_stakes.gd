@@ -5,7 +5,6 @@ extends RefCounted
 ## (SmallForce) with what came of it, and the price of a field lost under his banner. Read from the lines the rules wrote of them (BattleReport.note), with what each moved of the
 ## crown's; nothing is reckoned anew. Pure reads.
 
-const DUEL := "duel"
 ## The effects told one group at a time: all who moved alike.
 const __SHARED: Array[String] = ["morale", "opinion"]
 ## The effects told of one man or of the realm. A champion's fate is no figure: the sentence says it.
@@ -14,70 +13,71 @@ const __SINGLE: Array[String] = ["prestige", "legitimacy", "church", "chivalry",
 const __COURT: Array[String] = [BattleKingsRite.STRIKE, BattleKingsRite.BANNER_LOST]
 
 
-## Whether `line`, an event of a battle, tells of a stake.
-static func is_stake(line: Dictionary) -> bool:
-	return String(line.get("kind", "")) in [DUEL, BattleKingsRite.STEP, SmallForceFate.KIND]
+## Whether `news` tells of a stake. The envoys' talk is none.
+static func is_stake(news: BattleNews) -> bool:
+	return news.kind in [BattleNews.DUEL, BattleNews.RITE, BattleNews.SMALL_FORCE]
 
 
 ## The stakes of the battle `record` tells of, in the order they fell; none for a record that is gone.
 static func of_record(record: BattleRecord) -> Array[BattleView.Stake]:
 	var out: Array[BattleView.Stake] = []
 	if record != null:
-		for line: Dictionary in record.events:
-			if is_stake(line):
-				out.append(__of_line(line))
+		for news in record.news:
+			if is_stake(news):
+				out.append(__of_news(news))
 	return out
 
 
-## `text`, the letter's sentence of `line`, with what it moved after it.
-static func letter(line: Dictionary, text: Dictionary) -> Dictionary:
-	var moved := __moved(line)
+## `text`, the letter's sentence of `news`, with what it moved after it.
+static func letter(news: BattleNews, text: Dictionary) -> Dictionary:
+	var moved := __moved(news)
 	return text if moved.is_empty() else MissiveLog.letter_words("staked", {"text": text, "clauses": moved})
 
 
 ## How the choice of a small force is told, by what came of it: harry, last_stand or last_stand_held,
 ## night_raid_won, _failed or _held, break_out_won or _failed.
-static func of_force(line: Dictionary) -> String:
-	var choice := String(line["choice"])
-	if line["held"]:
-		return choice + "_held"
-	if choice in [SmallForce.HARRY, SmallForce.LAST_STAND]:
-		return choice
-	return choice + ("_won" if line["won"] else "_failed")
+static func of_force(news: BattleNews.SmallForceNews) -> String:
+	if news.held:
+		return news.choice + "_held"
+	if news.choice in [SmallForce.HARRY, SmallForce.LAST_STAND]:
+		return news.choice
+	return news.choice + ("_won" if news.won else "_failed")
 
 
-## The letter's sentence of a small force's `line`, with what it moved.
-static func force_letter(line: Dictionary, place: Variant) -> Dictionary:
-	return letter(line, MissiveLog.letter_words("small_force_" + of_force(line), {"place": place}))
+## The letter's sentence of what became of a small force, with what it moved.
+static func force_letter(news: BattleNews.SmallForceNews, place: Variant) -> Dictionary:
+	return letter(news, MissiveLog.letter_words("small_force_" + of_force(news), {"place": place}))
 
 
-static func __of_line(line: Dictionary) -> BattleView.Stake:
+static func __of_news(news: BattleNews) -> BattleView.Stake:
 	var out := BattleView.Stake.new()
-	out.moved = __moved(line)
-	if line["kind"] == SmallForceFate.KIND:
-		out.kind = of_force(line)
+	out.moved = __moved(news)
+	if news is BattleNews.SmallForceNews:
+		out.kind = of_force(news)
 		return out
-	if line["kind"] == BattleKingsRite.STEP:
-		out.kind = String(line["rite"])
-		out.man = String(line["man"])
+	if news is BattleNews.Rite:
+		out.kind = (news as BattleNews.Rite).rite
+		out.man = (news as BattleNews.Rite).man
 		return out
-	out.man = String(line["crown"])
-	out.enemy = String(line["enemy"])
-	if String(line["refused_by"]) != "":
-		out.kind = "duel_refused" if line["refused_by"] == line["crown_side"] else "duel_declined"
+	var duel: BattleNews.Duel = news
+	out.man = duel.ride.crown
+	out.enemy = duel.ride.enemy
+	if duel.ride.refused_by != "":
+		out.kind = "duel_refused" if duel.ride.refused_by == duel.crown_side else "duel_declined"
 	else:
-		out.kind = "duel_won" if line["winner"] == line["crown_side"] else "duel_lost"
-		out.fate = String(line["fate"])
+		out.kind = "duel_won" if duel.ride.winner == duel.crown_side else "duel_lost"
+		out.fate = duel.ride.fate
 	return out
 
 
-## What `line` moved of the crown's, a message for each figure: a man or a regiment by name, those who
+## What `news` moved of the crown's, a message for each figure: a man or a regiment by name, those who
 ## moved alike by their number.
-static func __moved(line: Dictionary) -> Array:
+static func __moved(news: BattleNews) -> Array:
+	var at_court := news is BattleNews.Rite and (news as BattleNews.Rite).rite in __COURT
 	var sums: Dictionary = {}   # kind -> {who: how much in all}
-	for e: Dictionary in line["effects"]:
+	for e: Dictionary in news.moved():
 		var kind := String(e["kind"])
-		if (kind in __SHARED or kind in __SINGLE) and __is_ours(line, e):
+		if (kind in __SHARED or kind in __SINGLE) and __is_ours(news, e):
 			var of_kind: Dictionary = sums.get_or_add(kind, {})
 			of_kind[e["who"]] = int(of_kind.get(e["who"], 0)) + int(e["delta"])
 	var out: Array = []
@@ -93,7 +93,7 @@ static func __moved(line: Dictionary) -> Array:
 					out.append(Msg.make("battle.moved." + kind, {"character": who, "delta_signed": delta} if kind == "prestige" \
 						else {"regiment": who, "delta_signed": delta} if kind == "training" else {"delta_signed": delta}))
 			else:
-				out.append(__shared(kind, alike[delta], delta, String(line.get("rite", "")) in __COURT))
+				out.append(__shared(kind, alike[delta], delta, at_court))
 	return out
 
 
@@ -104,16 +104,17 @@ static func __shared(kind: String, who: Array, delta: int, at_court: bool) -> Di
 		{"n": who.size(), "delta_signed": delta})
 
 
-## Whether effect `e` of `line` fell on the crown. A rite's all do, and a small force's but for the heart a
+## Whether effect `e` of `news` fell on the crown. A rite's all do, and a small force's but for the heart a
 ## night raid takes from the enemy. Of a duel's, the enemy has his champion's
 ## prestige and his own side's morale: a won fight lifts the winner's men and a lost one, like a call
 ## refused, lowers the loser's.
-static func __is_ours(line: Dictionary, e: Dictionary) -> bool:
-	if line["kind"] == SmallForceFate.KIND:
-		return e["kind"] != "morale" or not line["won"]
-	if line["kind"] != DUEL:
+static func __is_ours(news: BattleNews, e: Dictionary) -> bool:
+	if news is BattleNews.SmallForceNews:
+		return e["kind"] != "morale" or not (news as BattleNews.SmallForceNews).won
+	if not news is BattleNews.Duel:
 		return true
+	var duel: BattleNews.Duel = news
 	if e["kind"] == "morale":
-		var beaten: bool = line["refused_by"] == line["crown_side"] or (String(line["refused_by"]) == "" and line["winner"] != line["crown_side"])
+		var beaten := duel.ride.refused_by == duel.crown_side or (duel.ride.refused_by == "" and duel.ride.winner != duel.crown_side)
 		return (int(e["delta"]) < 0) == beaten
-	return e["who"] != line["enemy"]
+	return e["who"] != duel.ride.enemy

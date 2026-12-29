@@ -112,7 +112,7 @@ func __write() -> void:
 	if from == __written:
 		return
 	__written = from
-	var card := MapObjects.kingdom_card(data, _shown_code, state)
+	var card := session.kernel.cards.country(_shown_code)
 	_title.text = Words.text(data, state, card.title)
 	_swatch.color = MapPalette.color_of(data, _shown_code)
 	_refresh_realm()
@@ -164,8 +164,7 @@ func _refresh_realm() -> void:
 	if not mine:
 		return
 	for key: String in _realm_values:
-		(_realm_values[key] as Label).text = str(int(RealmFigures.now(session.kernel.data, session.kernel.state, key)))
-
+		(_realm_values[key] as Label).text = str(int(session.kernel.realm.figure(key)))
 
 
 ## Test seam: the temper grid's value for a metric ("" when hidden).

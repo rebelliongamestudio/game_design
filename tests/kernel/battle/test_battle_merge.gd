@@ -75,7 +75,7 @@ func test_contact_inside_reach_merges_by_allegiance() -> void:
 	assert_eq(int(events[0].battle_id), 1)
 	assert_eq(int(events[0].absorbed), 2)
 	assert_false(Msg.is_blank(events[0].reason))
-	assert_true(events[0] in s.book.report_events)
+	assert_true(s.book.report_events.any(events[0].says_the_same))
 
 
 func test_reach_is_inclusive_and_only_whole_metres() -> void:
@@ -149,7 +149,7 @@ func test_a_merge_never_fights_a_unit_twice_a_day() -> void:
 	s.def.order = Battle.Order.new("attack")
 	var people := _people(f.state)
 	for id: int in [1, 2]:
-		assert_eq(BattleDay.step(f.repo, f.state, id).events, [])
+		assert_eq(BattleDay.step(f.repo, f.state, id).events, [] as Array[BattleNews])
 	assert_eq(s.rounds, 4, "no second round")
 	assert_eq(_people(f.state), people, "nor a second loss")
 
@@ -277,7 +277,7 @@ func test_prepare_day_runs_the_merge() -> void:
 	var f := _fixture()
 	var events := BattleDay.prepare_day(f.repo, f.state)
 	assert_eq(f.state.battles.size(), 1)
-	assert_true(events.any(func(e: Dictionary) -> bool: return e.kind == "merge"))
+	assert_true(events.any(func(e: BattleNews) -> bool: return e.kind == "merge"))
 
 
 func test_merge_keeps_an_absorbed_units_place_pursuit_and_charge() -> void:

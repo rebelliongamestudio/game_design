@@ -59,7 +59,7 @@ static func whispers() -> OrderOffer:
 
 
 static func whispers_hint(repo: DataRepository) -> Dictionary:
-	return Msg.make("ui.dossier.whispers", {"gold": gold_of(repo, WHISPERS), "legitimacy": int(repo.bal("spy_legitimacy_gain"))})
+	return Msg.make("card.order.whispers_hint", {"gold": gold_of(repo, WHISPERS), "legitimacy": int(repo.bal("spy_legitimacy_gain"))})
 
 
 ## All the gold an order of a fixed price takes: its own price and the fee of its row in order_costs.csv.

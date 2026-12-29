@@ -19,7 +19,7 @@ func show_due() -> void:
 	var kernel := host.session.kernel
 	if host.state != GameShell.State.COURT or kernel.state == null:
 		return
-	var due := ChapterCards.due(kernel.data, kernel.state)
+	var due := kernel.court.title_card_due()
 	if due == null:
 		return
 	if __card == null:
