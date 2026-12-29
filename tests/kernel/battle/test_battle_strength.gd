@@ -133,6 +133,7 @@ func test_unit_storming_weights_attack_permille_for_the_attacker_only() -> void:
 	var towns := repo.burgs.keys()
 	towns.sort()
 	var town := String(towns[0])
+	SuiteData.own(repo.burgs, town)
 	repo.burgs[town].features = ["walls"]
 	var label := repo.burgs[town].label
 	repo.army_town_defence["walls|axemen"] = SuiteData.filled(FightFactor.new(), {"defend": 1150, "attack": 1200})

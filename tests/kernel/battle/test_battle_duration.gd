@@ -353,6 +353,7 @@ func test_withdrawal_has_no_straight_line_fallback_across_water() -> void:
 			town = candidate
 			break
 	assert_ne(town, "")
+	SuiteData.own(repo.burgs, town)
 	var target := repo.burgs[town]
 	target.at = MapCoords.metres_to_pack(repo, Vector2i(21000, 1000))
 	repo.burgs = {town: target}

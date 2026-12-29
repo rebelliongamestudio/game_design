@@ -48,7 +48,12 @@ static func untouched(ahead: LawAhead) -> String:
 
 ## The price of a decree and how long its couriers ride: "20 couriers · 41 gold · 9 days at most".
 static func price(quote: LawDecrees.Quote) -> String:
-	return Words.say(null, null, "law.price", {"couriers": Msg.make("law.price_couriers", {"n": quote.couriers}),
+	return Words.text(null, null, price_message(quote))
+
+
+## The same as a message, for a line that has it inside.
+static func price_message(quote: LawDecrees.Quote) -> Dictionary:
+	return Msg.make("law.price", {"couriers": Msg.make("law.price_couriers", {"n": quote.couriers}),
 		"gold": Msg.grouped(quote.fee + quote.gold), "days": Msg.make("words.days", {"n": quote.max_days})})
 
 

@@ -72,6 +72,7 @@ func _prepare(scenario: String) -> String:
 	if scenario == "weak":
 		SuiteData.only_tier(repo, "defender_routed")
 	if scenario == "strong":
+		SuiteData.own(repo.burgs, town)
 		repo.burgs[town].features = ["walls", "citadel"]
 		repo.balance["ai_think_days"] = 999.0
 	return town
@@ -460,6 +461,7 @@ func _stormed(units: int, walls: bool, campaign := 11) -> Dictionary:
 	var town := _prepare("strong")
 	SuiteData.with_standoff(repo)
 	if not walls:
+		SuiteData.own(repo.burgs, town)
 		repo.burgs[town].features = []
 	var garrison := _garrison("strong").slice(0, units)
 	var engine := TickEngine.new(repo)
