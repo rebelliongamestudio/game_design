@@ -4721,7 +4721,7 @@ above, cold slate blue with the comet in pale ochre [C-SCENE]
 > - `V-64` 葬礼：不画马、旗帜和 Ysolde。
 > - `V-65` 高街上的挽歌：人群只站着听，唱与不唱各变体不同。
 > - `V-66` 长矛来了：画边境上的来军，不画议会里的 Nora 和缎带。
-> - `V-67` 边境失陷：城墙上的旗不画纹章。`V-68` 边境焚毁：只画空谷仓。
+> - `V-67` 边境失陷：只画边境上的敌军哨兵和回不去的人，不画失守的城（有一个变体里一座城也没丢），旗上不画纹章。`V-68` 边境焚毁：只画空谷仓。
 > - `V-69` 长矛折返：不画任何一位指挥者。
 > - `V-72` 北方来信：封蜡朝下，不画钱箱。
 > - `V-73` 正式请愿：纸上的字看不清。`V-74` 公开阻挠：不画敌军。
@@ -5054,14 +5054,14 @@ away, nothing written anywhere, no banners, no soldiers, grey morning light, hus
 
 #### `V-63` 老人的最后一夜 · The Old Man's Last Night
 ```
-[S] a small stone study at night turned into a sickroom, shelves of rolled parchments and
-closed books, a low bed with a heavy wool coverlet pushed back into the shadow, in it a
-gaunt lord of seventy-one with sparse white hair and hollow cheeks, in a plain white linen
-nightshirt, propped on bolsters with his eyes turned away to the window, beside the bed an
-empty wooden chair drawn close and one hand of a man in a dark furred sleeve resting on
-its arm at the edge of the picture, a single tallow candle burned nearly to the end, one
-casement standing open on a paling sky, nobody else in the room, nothing written anywhere,
-quiet cold blue dawn against one warm flame, a confession already made
+[S] a sickroom in a stone castle in the last dark before sunrise, seen close from the side
+of the bed, on the right a gaunt lord of seventy-one with thin white hair and white
+stubble, in a loose white linen shirt, propped on linen pillows against a plain oak
+headboard under a brown wool blanket and an old fur, his face turned to an open window at
+the left, a plain wooden shutter standing wide on an empty cold sky, between window and
+bed a heavy oak armchair drawn close and empty, a dark fur-edged cloak left over its arm,
+a tallow candle burned nearly to the end, nobody else in the room, nothing written
+anywhere, quiet cold blue dawn against one warm flame, a confession already made
 [C-EVENT]
 ```
 
@@ -5082,15 +5082,15 @@ flat grey light, restrained and watchful
 
 #### `V-65` 挽歌 · The Lament
 ```
-[S] a narrow medieval high street of timber-framed houses packed from wall to wall with
-townspeople in wool hoods, linen coifs and kerchiefs, all standing still, in the middle a
-European man of thirty-one raised above them on an upturned cooper's block, lively and
-good-looking, chestnut hair curling to the collar and a neat moustache, in a
-parti-coloured doublet of blue and saffron, a soft feathered cap in one hand and a small lute
-held against his chest with the other, head a little bowed, near the viewer the dark necks
-and ears of two halted horses, a barrel hoop and staves leaning at a workshop door,
-nothing written anywhere, no banners, low late afternoon light down the length of the
-street, hushed
+[S] a narrow medieval high street of timber-framed houses in cold mist packed from wall to
+wall with townspeople standing still, in the middle a European man of thirty-one raised
+above them on a cooper's block, chestnut hair curling to the collar, a neat moustache and
+a soft brown feathered cap, in a parti-coloured doublet of blue and saffron, playing a
+small round-backed lute, head bowed over it, close to the viewer and dark a broad
+red-bearded cooper in a scorched leather apron, a small old woman in a linen kerchief with
+her eyes shut, a heavy balding man with his hands closed at his chest and a tired young
+mother with a sleeping child on her shoulder, every mouth closed and each looking
+somewhere else, nothing written anywhere, no banners, pale late afternoon light, hushed
 [C-EVENT]
 ```
 
@@ -5109,13 +5109,14 @@ grass, breath in the cold air, dread without any fighting
 
 #### `V-67` 边境失陷 · The Border Lost
 ```
-[S] the stone walls and closed gate of a small walled town seen at dusk in early winter from a
-bare field outside, long plain dark red banners with nothing painted on them hanging from
-the battlements, three small sentries in kettle hats leaning on spears above the gate, a
-thin line of townspeople in wool cloaks and hoods walking away along the frozen road with
-a handcart and one cow, in the near foreground an abandoned siege mantlet of split planks
-and a broken ladder in the mud, one lit window inside the walls, no bodies, no blood, cold
-quiet, a thing that is over for now and not finished
+[S] dusk in early winter at a small half-frozen river, close to the viewer at the right
+and seen from behind an old farmer in a patched brown wool cloak with a bundle on his
+back, a small girl in a white hood holding his hand and a thin brown cow beside them,
+looking across at an old low stone bridge closed with sharpened stakes and an overturned
+cart, behind a small fire four foreign foot soldiers in iron kettle hats and quilted linen
+jacks on watch, one plain dark red pennon with nothing painted on it, a few canvas tents,
+no town in sight, no bodies, no blood, cold quiet, a thing that is over for now and not
+finished
 [C-EVENT]
 ```
 
