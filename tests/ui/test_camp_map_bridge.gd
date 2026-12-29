@@ -108,6 +108,18 @@ class SnapshotScreen extends ReignScreen:
 	func leave_council() -> void: pass
 	func council_handle() -> Button: return null
 
+## A manor bought across the border may bring a town to look out from.
+func test_land_that_joins_the_realm_makes_the_snapshot_anew() -> void:
+	var repo := SuiteData.repo()
+	var state := SuiteData.campaign(repo, 998)
+	var bridge := CampMapBridge.new()
+	_make(bridge, repo, state)
+	var made := bridge.revision
+	var abroad: Array = MapManors.manors_of_province(repo, MapOwnership.provinces_of(repo, state, repo.resolve_realm("raider_realm"))[0], state)
+	Annexation.join(repo, state, [abroad[0]], MapOwnership.provinces_of(repo, state, repo.resolve_realm("player_realm"))[0], "a test")
+	_make(bridge, repo, state)
+	assert_gt(bridge.revision, made)
+
 func test_a_paused_root_forwards_only_a_changed_snapshot() -> void:
 	session.use_data(SuiteData.repo())
 	session.run(&"adopt_state", [SuiteData.campaign(session.kernel.data, 998)])
