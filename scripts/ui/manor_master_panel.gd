@@ -127,16 +127,17 @@ func reword() -> void:
 	refresh()
 
 ## Rebuild the rows from the live state — only when something the table
-## shows can have moved (a rebuild costs 9-20 ms on its frame): the economy's own signature (the
+## shows can have moved (a rebuild of the realm's rows takes about 0.17 s in a development
+## build): the economy's own signature (the
 ## month, holdings, buildings, focus, idle works, ledger figures, borders,
-## tax rates), the letters that lift the fog, DEV MODE, and the table's
+## tax rates), the letters that tell a manor's people or tax, DEV MODE, and the table's
 ## scope, filter and sort. Right after a month's settlement every line is
 ## cold; that read waits for the next frame, off the tick's own.
 func refresh() -> void:
 	if session.kernel.state == null or session.kernel.data == null:
 		return
 	var sig := [session.kernel.state.get_instance_id(), session.kernel.realm.month_key(),
-		session.kernel.state.next_missive_id, DevMode.on, _all, _house_filter, _sort_column, _sort_descending]
+		session.kernel.land.manors_told_key(), DevMode.on, _all, _house_filter, _sort_column, _sort_descending]
 	if sig == _sig:
 		return
 	if not _read_now and is_inside_tree() and Engine.get_process_frames() == _settled_frame \
