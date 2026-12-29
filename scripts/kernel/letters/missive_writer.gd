@@ -209,7 +209,7 @@ static func _fed_from(town: String) -> Dictionary:
 ## pays (MonthLetters.held_land). A
 ## crown town's militia gone home is siege news too (`_militia_fact`).
 static func battle_report(repo: DataRepository, state: GameState, battles: Array[BattleNews], sieges: Array[SiegeNews] = [],
-		raids: Array = []) -> Missive:
+		raids: Array[RaidNews] = []) -> Missive:
 	var facts: Array[Missive.Fact] = []
 	var gone: Dictionary = {}     # the units whose leaving is told: a round and the end of one day both name them
 	var marches: Dictionary = {}  # the units whose march is told
@@ -225,7 +225,7 @@ static func battle_report(repo: DataRepository, state: GameState, battles: Array
 			first_mine = _first_mine(repo, state, news)
 	for siege in sieges:
 		__siege_facts(repo, state, siege, facts)
-	for raid: Dictionary in raids:
+	for raid in raids:
 		facts.append(__raid_fact(raid))
 	for news in battles:
 		if first_battle < 0:
@@ -256,14 +256,19 @@ static func __fields_of(state: GameState, battles: Array[BattleNews]) -> Diction
 ## Where the letter is about: its first battle (`first`, null for none), else its town, its first raid, its
 ## first declined contact; null when none has a place.
 static func __head(repo: DataRepository, first: BattleNews.Field, battles: Array[BattleNews], sieges: Array[SiegeNews],
-		raids: Array) -> BattleNews.Field:
+		raids: Array[RaidNews]) -> BattleNews.Field:
 	if first != null:
 		return first
 	for news in sieges:
 		if news.town != "":
 			return BattleNews.Field.at_place(news.town, MapManors.target_point_m(repo, HostMind.KIND_TOWN, news.town))
 	if not raids.is_empty():
-		return BattleNews.Field.at_place("", Vector2i(int(raids[0]["place_x_m"]), int(raids[0]["place_y_m"])))
+		var at := Vector2i.ZERO
+		if raids[0] is RaidNews.Begun:
+			at = Vector2i((raids[0] as RaidNews.Begun).place_x_m, (raids[0] as RaidNews.Begun).place_y_m)
+		elif raids[0] is RaidNews.Spoils:
+			at = Vector2i((raids[0] as RaidNews.Spoils).place_x_m, (raids[0] as RaidNews.Spoils).place_y_m)
+		return BattleNews.Field.at_place("", at)
 	for news in battles:
 		if news is BattleNews.Declined:
 			return news.field
@@ -286,11 +291,13 @@ static func __siege_facts(repo: DataRepository, state: GameState, news: SiegeNew
 		facts.append(siege_fact(repo, state, news))
 
 
-static func __raid_fact(e: Dictionary) -> Missive.Fact:
-	var kind := String(e["kind"])
-	return Missive.Said.new("%s@%s.%d" % [kind, e["host"], int(e.get("day", 0))], Msg.make("letter.label.raid"),
-		MissiveLog.letter_words(kind, {"place": e.get("place", ""),
-			"spoils": int(e.get("spoils", 0)), "plunder": int(e.get("plunder", 0))}))
+static func __raid_fact(e: RaidNews) -> Missive.Fact:
+	var said := {"place": "", "spoils": 0, "plunder": 0}
+	if e is RaidNews.Begun:
+		said["place"] = (e as RaidNews.Begun).place
+	elif e is RaidNews.Spoils:
+		said = {"place": (e as RaidNews.Spoils).place, "spoils": (e as RaidNews.Spoils).spoils, "plunder": (e as RaidNews.Spoils).plunder}
+	return Missive.Said.new("%s@%s.%d" % [e.kind, e.host, e.day], Msg.make("letter.label.raid"), MissiveLog.letter_words(e.kind, said))
 
 
 static func __declined_fact(repo: DataRepository, state: GameState, news: BattleNews.Declined) -> Missive.Fact:
@@ -390,7 +397,7 @@ static func __stakes_first(battles: Array[BattleNews]) -> Array[BattleNews]:
 
 ## The courier carries the authored battle facts, not a second empty report.
 static func king_report_payload(repo: DataRepository, state: GameState, battles: Array[BattleNews], sieges: Array[SiegeNews] = [],
-		raids: Array = []) -> KingReport:
+		raids: Array[RaidNews] = []) -> KingReport:
 	var letter := battle_report(repo, state, battles, sieges, raids)
 	var payload := KingReport.new()
 	payload.title = letter.title
@@ -403,19 +410,18 @@ static func king_report_payload(repo: DataRepository, state: GameState, battles:
 		if news is BattleNews.Over and over != null:
 			payload.details = BattleReport.for_realm(repo, over, repo.resolve_realm("player_realm"))
 		__read_units(repo, state, news.battle_id, payload)
-	for event: Dictionary in raids:
-		var id := int(event.get("battle_id", -1))
-		if id < 0:
+	for raid in raids:
+		var paid := raid as RaidNews.Spoils
+		if paid == null or paid.battle_id < 0:
 			continue
-		if event["kind"] == "raid_spoils":
-			var spoils := KingReport.Settlement.new()
-			spoils.battle_id = id
-			spoils.kind = "spoils"
-			spoils.strategic = int(event.get("spoils", 0))
-			spoils.keep("strategic")
-			spoils.reason = Msg.make("letter.battle_spoils_at", {"place": event.get("place", Msg.make("letter.the_field"))})
-			payload.settlements.append(spoils)
-		__read_units(repo, state, id, payload)
+		var spoils := KingReport.Settlement.new()
+		spoils.battle_id = paid.battle_id
+		spoils.kind = "spoils"
+		spoils.strategic = paid.spoils
+		spoils.keep("strategic")
+		spoils.reason = Msg.make("letter.battle_spoils_at", {"place": paid.place})
+		payload.settlements.append(spoils)
+		__read_units(repo, state, paid.battle_id, payload)
 	return payload
 
 

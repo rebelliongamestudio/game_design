@@ -258,7 +258,7 @@ func __restore_day(journal: DayJournal) -> void:
 	day_couriers = journal.couriers.duplicate(true)
 	day_battles = BattleNews.copy_of(journal.battles)
 	day_siege = WarNews.copies_of(journal.sieges)
-	day_raid = journal.raids.duplicate(true)
+	day_raid = WarNews.copies_of(journal.raids)
 	day_supply = journal.supply.duplicate(true)
 	day_conduct = journal.conduct.duplicate(true)
 	day_ai = HostNews.copy_of(journal.host_events)
@@ -328,9 +328,9 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 		"RAIDS":
 			var raids := RaidSystem.settle_day(data, state, day_battles)
 			DayResolution.edit_of(state).journal.raids = raids
-			day_raid = raids.duplicate(true)
+			day_raid = WarNews.copies_of(raids)
 			day_ai.append_array(HostNews.among(day_siege))
-			day_ai.append_array(HostNews.of_rows(day_raid.filter(func(e: Dictionary) -> bool: return e.has("type"))))
+			day_ai.append_array(HostNews.among(day_raid))
 			__keep_host_events(state)
 			# a raiding host that has left the crown's land leaves its beat
 			WarBeats.settle_day(data, state, day_battles)
@@ -589,7 +589,7 @@ var day_siege: Array[WarNews] = []
 ## The raids' events of the last day (RaidSystem.settle_day: raid_spoils,
 ## raid_begin, the quiet raid_day, host_mode); the battle letter carries
 ## RaidSystem.news of them.
-var day_raid: Array = []
+var day_raid: Array[WarNews] = []
 
 ## The hosts' events of the last day (EnemyAi.step_day then think_day:
 ## host_advance, host_mode), for the host-news letter.

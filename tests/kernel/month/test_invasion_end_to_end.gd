@@ -592,7 +592,7 @@ func test_round_only_war_randomness_with_event_opportunities_disabled() -> void:
 		copy_engine._resolve_phase(copy, "SIEGES")
 		copy_engine._resolve_phase(copy, "RAIDS")
 		var siege := StateRecord.save_list(copy.day_resolution.journal.sieges)
-		var raid: Array = copy.day_resolution.journal.raids
+		var raid := StateRecord.save_list(copy.day_resolution.journal.raids)
 		for e: Dictionary in StateRecord.save_list(fights) + siege + raid:
 			kinds[String(e.get("kind", e.get("type", "")))] = true
 		assert_eq(copy.rng.to_dict(), after_battles, "siege and raids do not draw randomness on day %d" % today)
