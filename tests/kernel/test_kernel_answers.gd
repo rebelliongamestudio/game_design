@@ -18,7 +18,6 @@ const KNOWN := {
 	"ArmySieges": "can_besiege order_for unknown_refusal",
 	"ArmySystem": "realm_of",
 	"ArmyTasks": "preview",
-	"BattleTacticUse": "riding_out",
 	"CampBurning": "terms",
 	"CampCards": "card",
 	"CampOrders": "drill_price",

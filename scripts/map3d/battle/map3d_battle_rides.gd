@@ -1,6 +1,6 @@
 class_name Map3DBattleRides
 extends RefCounted
-## The horse of the drawn battles out on their tactic's ride: who rides today (BattleTacticUse.riding_out,
+## The horse of the drawn battles out on their tactic's ride: who rides today (BattleAnswers.riding_out,
 ## asked while the day runs, for the kernel fights the day's round as it ends), each rider's way
 ## (Map3DBattleRide), and what the block they come at does: its men turn to them, its files part before
 ## a charge or, with spears, go down behind them (Map3DBattleBrace), its commander keeps out of their way.
@@ -60,8 +60,7 @@ static func step(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, p
 static func __set_out(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, pieces: Dictionary, battle: Battle,
 		today: int, t: float) -> void:
 	var riding: Dictionary[String, Drawn] = game.per_revision(StringName("battle_rides|%d" % battle.id),
-		func() -> Dictionary[String, Drawn]: return drawn_out(battle, BattleTacticUse.riding_out(ctx.repo, game.state(), battle,
-			Map3DBattleGroups.fights(ctx, game, battle))))
+		func() -> Dictionary[String, Drawn]: return drawn_out(battle, game.battles.riding_out(battle.id)))
 	# not before the day has begun: on a clock stopped at its dawn a block still walks into its place
 	var begun := t >= ctx.repo.bal("map3d_ride_begins_share") * ctx.repo.bal("time_day_seconds")
 	for code: String in battle.att.units + battle.def.units:
@@ -77,7 +76,7 @@ static func __set_out(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameVi
 			return
 
 
-## Whom of `riding` (BattleTacticUse.riding_out) the map shows riding. A unit that is struck stays to be
+## Whom of `riding` (BattleAnswers.riding_out) the map shows riding. A unit that is struck stays to be
 ## struck: where two ride at each other, those who came to fight ride.
 static func drawn_out(battle: Battle, riding: Dictionary[String, BattleTacticUse.RideOut]) -> Dictionary[String, Drawn]:
 	var out: Dictionary[String, Drawn] = {}

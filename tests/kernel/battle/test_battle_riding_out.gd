@@ -70,3 +70,17 @@ func test_a_charge_says_whether_spears_are_set_against_it() -> void:
 		var ride: BattleTacticUse.RideOut = BattleTacticUse.riding_out(f.repo, f.state, f.battle).get(f.att[1])
 		assert_not_null(ride, str(row))
 		assert_eq(ride != null and ride.into_spears, row[2], str(row))
+
+
+## Outside the kernel it is asked by the battle's id (BattleAnswers): the same ride, and none for a battle that is over.
+func test_the_kernels_answer_is_the_same_ride() -> void:
+	var f := _battle("charge", ["infantry", "cavalry"], ["spearman", "spearman"])
+	while not BattleDeployment.closes_today(f.repo, f.state, f.battle):
+		_day(f)
+	var answers := BattleAnswers.new(f.repo, func() -> GameState: return f.state)
+	var ride: BattleTacticUse.RideOut = answers.riding_out(f.battle.id).get(f.att[1])
+	assert_not_null(ride)
+	if ride != null:
+		assert_eq(ride.foe, BattleLines.opposite(f.battle, f.att[1]))
+		assert_true(ride.into_spears)
+	assert_true(answers.riding_out(9999).is_empty())
