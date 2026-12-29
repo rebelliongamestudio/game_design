@@ -8,51 +8,43 @@ extends RefCounted
 
 
 ## `sheet` is the laid sheet's key (WarSheets.union) or a sheet index.
-static func cache_key(state: GameState, sheet: Variant) -> int:
-	var couriers: Array = state.couriers.map(func(c: Courier) -> Array: return [c.id, c.at()])
-	return hash([sheet, state.absolute_day(), couriers, state.next_missive_id, StateRecord.revision_of(state.regiments),
-		state.manor_owner.hash(), state.manor_province.hash(), state.hazards_rev, state.hazards.size(), state.forage_stripped.hash(),
-		DevMode.on, StateRecord.revision_of(state.foes) if DevMode.on else 0])
+static func cache_key(room: WarRoomAnswers, sheet: Variant) -> int:
+	return hash([sheet, room.told_key()])
 
 
-## `letters`: the kernel's answers for `state`.
-static func strokes(repo: DataRepository, state: GameState, letters: LetterAnswers, sheet: Dictionary, tex_px: int) -> Dictionary:
+## The state only words what is said.
+static func strokes(repo: DataRepository, state: GameState, room: WarRoomAnswers, land: LandAnswers, letters: LetterAnswers, sheet: Dictionary,
+		tex_px: int) -> Dictionary:
 	var r: Rect2 = sheet["rect"]
 	var k := float(tex_px) / r.size.x
 	# the supply lines are not inked: they move with the pieces (WarSupplyFlow)
 	var out := {"couriers": [], "weather": [], "spies": [], "hazards": [], "stripped": [], "armies": []}
-	for c in state.couriers:
-		var pts := PackedVector2Array([MapCoords.metres_to_pack(repo, c.at())])
-		for p: Array in c.path:
-			pts.append(MapCoords.metres_to_pack(repo, Vector2i(int(p[0]), int(p[1]))))
+	for ride in room.rides():
+		var pts := ride.road
 		if WarSheetInk.touches(r, pts):
 			(out["couriers"] as Array).append({"poly": WarSheetInk.to_tex(r, k, pts), "at": (pts[0] - r.position) * k,
-				"spy": c.is_spy()})
-	var day := state.absolute_day()
+				"spy": ride.is_spy})
 	var codes: Array = repo.provinces.keys()
 	codes.sort()
 	for code: String in codes:
 		var at := repo.provinces[code].at
 		if not r.has_point(at):
 			continue
-		var kind := Weather.of(repo, state, code, day)
+		var kind := land.weather_now(code)
 		var look := Weather.kind_of(repo, kind)
 		if look.rainfall <= 0.0 and look.snowfall <= 0.0 and look.overcast < 0.5:
 			continue   # fair weather is not news
 		(out["weather"] as Array).append({"at": (at - r.position) * k, "rain": look.rainfall, "snow": look.snowfall,
 			"overcast": look.overcast, "label": Weather.label_of(repo, kind)})
 	# a province foraged bare is named so at its centre
-	for code: String in Forage.stripped_bare(repo, state):
+	for code in land.stripped_bare():
 		var at := repo.provinces[code].at
 		if r.has_point(at):
 			(out["stripped"] as Array).append({"at": (at - r.position) * k,
 				"text": Words.word("conduct", "ink_stripped")})
 	# the known hazards in play: hatched by kind, outlined, named
 	var gap := repo.bal("war_hazard_hatch_km") / WarMarks.km_per_px(repo) * k
-	for id: String in Hazards.active_ids(state):
-		if not Hazards.shown(repo, state, id):
-			continue
-		var h := state.hazards[id]
+	for h in room.hazards():
 		var ink := Hazards.kind_of(repo, h.kind).ink
 		if ink == "none":
 			continue
@@ -72,7 +64,7 @@ static func strokes(repo: DataRepository, state: GameState, letters: LetterAnswe
 		if not polys.any(func(p: PackedVector2Array) -> bool: return Geometry2D.intersect_polygons(p,
 				PackedVector2Array([tex_rect.position, Vector2(tex_rect.end.x, 0), tex_rect.end, Vector2(0, tex_rect.end.y)])).size() > 0):
 			continue
-		var left := state.hazards[id].months_left(state)
+		var left := h.months_left
 		(out["hazards"] as Array).append({"ink": ink, "lines": hatch_lines(polys, ink, gap),
 			"dots": hatch_dots(polys, ink, gap * repo.bal("war_hazard_dot_ratio")), "edges": outline(polys),
 			"at": name_at(centres, centre, tex_rect, repo.bal("war_intel_hazard_label_px")),
@@ -94,7 +86,7 @@ static func strokes(repo: DataRepository, state: GameState, letters: LetterAnswe
 		text += " · " + Words.word("ui.missive.column", m.column) + " · " + Words.text(repo, state, Calendar.date_of_day(m.day))
 		(out["spies"] as Array).append({"at": (at - r.position) * k,
 			"radius": repo.bal("war_intel_spy_ring_px") * (1.0 + spread * repo.bal("war_intel_spy_spread_k")), "text": text})
-	for army in DevTruth.armies_of_others(repo, state):
+	for army in room.armies_of_others():
 		var at := MapCoords.metres_to_pack(repo, army.at)
 		if r.has_point(at):
 			(out["armies"] as Array).append({"at": (at - r.position) * k, "radius": repo.bal("war_intel_spy_ring_px"),

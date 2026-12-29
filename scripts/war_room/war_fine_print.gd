@@ -7,7 +7,7 @@ extends RefCounted
 ## out. Pure.
 
 
-## "city · citadel · 14,061 souls · 961 m"; `works` as TownWalls.works_of says.
+## "city · citadel · 14,061 souls · 961 m"; `works` as LandAnswers.works_of says.
 static func town_note(b: Burg, works: String) -> String:
 	return Words.say(null, null, "ui.war.town_note", {"kind_lower": Msg.make("map.town_group." + b.group),
 		"works_name": TownWalls.word(works),
@@ -22,10 +22,10 @@ static func works_note(repo: DataRepository, w: Dictionary) -> String:
 		names.append(MapEconomy.good_label(repo, String(g["good"])))
 	return Words.say(repo, null, "ui.war.works_note", {"items_lower": names})
 
-static func strokes(repo: DataRepository, state: GameState, sheet: Dictionary, tex_px: int, bake: WarBake) -> Dictionary:
+static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, tex_px: int, bake: WarBake) -> Dictionary:
 	var r: Rect2 = sheet["rect"]
 	var k := float(tex_px) / r.size.x
-	var ink := WarSheetInk.strokes(repo, state, sheet, tex_px)
+	var ink := WarSheetInk.strokes(repo, land, sheet, tex_px)
 	var taken: Array = []   # Rect2 boxes, ink px: the names already on the sheet
 	for t: Dictionary in ink["towns"]:
 		taken.append(WarSheetInk.town_label_box(repo, t))
@@ -47,13 +47,13 @@ static func strokes(repo: DataRepository, state: GameState, sheet: Dictionary, t
 		if tier < name_tier:
 			continue   # a union drops this name, so it gets no second line either
 		var t := {"at": (at - r.position) * k, "tier": tier, "label": b.label, "name_dx": WarSheetInk.name_dx(repo, tier, 1.0, sheet),
-			"walls": TownWalls.has_walls(repo, state, code)}
+			"walls": land.has_walls(code)}
 		var plain := WarSheetInk.town_label_box(repo, t)
 		t.merge(WarSheetInk.town_marks(repo, code))
 		var box := WarSheetInk.town_label_box(repo, t)
 		# under the name (and under a market's scales), left-aligned with the name
 		var pos := Vector2(plain.position.x + plain.size.y, box.end.y + note_px * 0.9)
-		for text: String in [town_note(b, TownWalls.works_of(repo, state, code)), works_note(repo, WarEconomy.works(repo)[code]) if WarEconomy.works(repo).has(code) else ""]:
+		for text: String in [town_note(b, land.works_of(code)), works_note(repo, WarEconomy.works(repo)[code]) if WarEconomy.works(repo).has(code) else ""]:
 			if text == "":
 				continue
 			# the line's own extent, from its cap height to its descenders — never the

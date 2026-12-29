@@ -274,7 +274,7 @@ func _open_route(code: String, at: Vector2) -> void:
 		return
 	var draft := drafting and session.kernel.orders.draft_of(code) != null
 	if not draft and session.kernel.units.order_of(code) != ArmySystem.ORDER_MARCH \
-			and WarRoom.pennant_of(session.kernel.data, session.kernel.state, code).is_empty():
+			and session.kernel.war_room.pennant_of(code) == null:
 		return
 	_end_supply_pick()
 	_set_aim("")

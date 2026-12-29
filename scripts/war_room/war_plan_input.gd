@@ -122,7 +122,7 @@ func why_of(side: String, key: String) -> Dictionary:
 
 ## True when the regiment `code` is a fleet (the room never marches one).
 func naval(code: String) -> bool:
-	return Units.is_naval(_repo, code, _view.state())
+	return _view.st.units.is_naval(code)
 
 
 ## The laid sheet's own: drops from the selection every unit of ours not on
@@ -132,12 +132,12 @@ func keep_on_sheet() -> void:
 		return
 	var here: Array = []
 	if sel_side == "blue":
-		for q: Dictionary in WarRoom.on_sheet(_repo, _view.state(), _view.laid_sheet(), _view.drawn()):
-			here.append(String(q["code"]))
+		for q in _view.st.room.pieces_on(_view.laid_sheet(), _view.drawn()):
+			here.append(q.code)
 	else:
 		here.append_array(_view.state().war_plans.pieces_in(_repo, _view.sheet_rect()).keys())
-		for h: Dictionary in hints_on_sheet():
-			here.append(String(h["id"]))
+		for h in hints_on_sheet():
+			here.append(h.id)
 	var kept := sel.filter(func(i: Variant) -> bool: return i in here)
 	if kept.size() != sel.size():
 		select(sel_side, kept)
@@ -524,8 +524,8 @@ func _click_through(pos: Vector2, shift: bool) -> void:
 func _spot_of(id: String) -> Variant:
 	var st := _view.state()
 	if id.begins_with("h") or id.begins_with("b"):
-		var h := WarRoom.hint_of(_repo, st, id)
-		return h["at"] if not h.is_empty() else null
+		var h := _view.st.room.hint_of(id)
+		return h.at if h != null else null
 	var p: WarPlans.Piece = st.war_plans.pieces.get(id)
 	return p.at_px(_repo) if p != null else null
 
@@ -543,11 +543,11 @@ func _flip_of(id: String) -> int:
 func _box(box: Rect2, side := "", add := false) -> void:
 	var drawn_at: Dictionary = _view.piece_pack_positions()
 	var ours: Array = []
-	for q: Dictionary in WarRoom.on_sheet(_repo, _view.state(), _view.laid_sheet(), _view.drawn()):
-		if bool(q["naval"]):
+	for q in _view.st.room.pieces_on(_view.laid_sheet(), _view.drawn()):
+		if q.naval:
 			continue
-		var code := String(q["code"])
-		var at: Variant = _view.screen_pos_of_px(drawn_at.get(code, q["at"]))
+		var code := q.code
+		var at: Variant = _view.screen_pos_of_px(drawn_at.get(code, q.at))
 		if at != null and box.has_point(at):
 			ours.append(code)
 	if side != "red" and not ours.is_empty():
@@ -561,10 +561,10 @@ func _box(box: Rect2, side := "", add := false) -> void:
 		var at: Variant = _view.screen_pos_of_px(supposed[id].at_px(_repo))
 		if at != null and box.has_point(at):
 			theirs.append(id)
-	for h: Dictionary in hints_on_sheet():
-		var at: Variant = _view.screen_pos_of_px(h["at"])
+	for h in hints_on_sheet():
+		var at: Variant = _view.screen_pos_of_px(h.at)
 		if at != null and box.has_point(at):
-			theirs.append(String(h["id"]))
+			theirs.append(h.id)
 	if not theirs.is_empty():
 		_select_boxed("red", theirs, add)
 
@@ -585,24 +585,23 @@ func marquee() -> Rect2:
 	return box.rect() if box != null and box.moved else Rect2()
 
 
-## The intel hints on the laid sheet (WarRoom.intel_hints).
-func hints_on_sheet() -> Array:
-	var st := _view.state()
-	if st == null or _view.sheet_index() < 0:
+## The intel hints on the laid sheet (WarRoomAnswers.hints).
+func hints_on_sheet() -> Array[WarRoomAnswers.Hint]:
+	if _view.state() == null or _view.sheet_index() < 0:
 		return []
 	var rect := _view.sheet_rect()
-	return WarRoom.intel_hints(_repo, st).filter(func(h: Dictionary) -> bool: return rect.has_point(h["at"]))
+	return _view.st.room.hints().filter(func(h: WarRoomAnswers.Hint) -> bool: return rect.has_point(h.at))
 
 
 ## The intel hint under a screen point, "" none.
 func hint_at(at: Vector2) -> String:
 	var best := ""
 	var best_d := _repo.bal("war_intel_hint_px")
-	for h: Dictionary in hints_on_sheet():
-		var p: Variant = _view.screen_pos_of_px(h["at"])
+	for h in hints_on_sheet():
+		var p: Variant = _view.screen_pos_of_px(h.at)
 		if p != null and (p as Vector2).distance_to(at) <= best_d:
 			best_d = (p as Vector2).distance_to(at)
-			best = String(h["id"])
+			best = h.id
 	return best
 
 

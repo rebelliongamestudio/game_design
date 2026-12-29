@@ -339,10 +339,10 @@ func __word_title(index: int) -> void:
 func _fill_margin() -> void:
 	var series := WarSheets.series(session.kernel.data)
 	var sheet := _view.sheet_key()
-	var split := WarRoom.partition(session.kernel.data, session.kernel.state, _view.laid_sheet(), _drawn)
-	var off: Array = split["off"]
-	var sig: Array = [sheet, off.map(func(p: Dictionary) -> String: return "%s@%d" % [p["code"], int(p["sheet"])]),
-		(split["on"] as Array).is_empty()]
+	var split := session.kernel.war_room.split_by(_view.laid_sheet(), _drawn)
+	var off := split.off
+	var sig: Array = [sheet, off.map(func(p: WarRoomAnswers.Piece) -> String: return "%s@%d" % [p.code, p.sheet]),
+		split.on.is_empty()]
 	if sig == _margin_sig:
 		return   # the same list: its buttons stand (a click mid-refresh is not lost)
 	_margin_sig = sig
@@ -350,12 +350,12 @@ func _fill_margin() -> void:
 	for c in box.get_children():
 		box.remove_child(c)
 		c.queue_free()
-	for p: Dictionary in off:
-		var to := int(p["sheet"])
+	for p in off:
+		var to := p.sheet
 		var b := Button.new()
 		b.flat = true
 		b.focus_mode = Control.FOCUS_NONE
-		var reg := session.kernel.units.row(String(p["code"]))
+		var reg := session.kernel.units.row(p.code)
 		b.text = "%s → %s" % [reg.label, series[to]["id"]]
 		# a slip of tight rows in the slip's ink (the WarMarginRow kind)
 		b.theme_type_variation = &"WarMarginRow"

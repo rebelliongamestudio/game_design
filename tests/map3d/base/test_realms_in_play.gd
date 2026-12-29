@@ -67,7 +67,7 @@ func __sheet_realms() -> Array:
 	var repo := session.kernel.data
 	var state := session.kernel.state
 	var whole := WarSheets.union(repo, range(WarSheets.series(repo).size()))
-	for border: Dictionary in WarSheetInk.strokes(repo, state, whole, 512)["borders"]:
+	for border: Dictionary in WarSheetInk.strokes(repo, session.kernel.land, whole, 512)["borders"]:
 		out.append(border["kingdom"])
 	return out
 
