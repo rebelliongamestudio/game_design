@@ -49,6 +49,36 @@ func open_beat(state: GameState, event_id: String) -> void:
 			return
 
 
+## Opens the beat that this day brings, as the day begins: the first laid of those whose day has come or
+## whose awaited matter holds (StoryEvent.awaits). One a day, and `beat_gap_days` lie between two of them.
+## A scene of the main story that lies before the king is answered first; an ambient event is put off.
+func open_day(state: GameState) -> void:
+	var unheard := state.pending_event
+	if unheard != null and is_story(data, unheard.event_id) or FactionCourse.crown_is_lost(state):
+		return
+	var today := state.absolute_day()
+	var last := state.event_state.last_day_beat
+	if last > 0 and today - last < int(data.bal("beat_gap_days")):
+		return
+	var waiting := state.event_state.scheduled
+	for i in waiting.size():
+		if not __opens_on(waiting[i], today, state):
+			continue
+		if __fire_due(EventState.edit_of(state).scheduled.pop_at(i), state) != null:
+			EventState.edit_of(state).last_day_beat = today
+			__put_off(unheard, state)
+		return
+
+
+func __opens_on(beat: EventState.Beat, today: int, state: GameState) -> bool:
+	if beat.due_day == 0 or not data.events_by_id.has(beat.event_id):
+		return false
+	if beat.due_day != EventState.Beat.NO_LAST_DAY and beat.due_day <= today:
+		return true
+	var awaits := data.events_by_id[beat.event_id].awaits
+	return awaits != "" and TriggerDsl.evaluate(awaits, state, data)
+
+
 ## Takes back the ambient event that waits where its matter was settled before the king answered it, as a
 ## petition's is once its demand is met or its faction over (__scene_of). Asked each month and after every order.
 func withdraw_settled(state: GameState) -> void:
@@ -88,13 +118,13 @@ func __take_due(state: GameState, only_story: bool) -> EventState.Beat:
 		if not data.events_by_id.has(beat.event_id):
 			printerr("EventSystem: scheduled event %s not in events_by_id — dropped" % beat.event_id)
 			continue
-		if beat.due_tick <= state.tick and __scene_of(beat.event_id, state) == "":
+		if beat.is_due(state.tick) and __scene_of(beat.event_id, state) == "":
 			continue
 		remaining.append(beat)
 	var pick := -1
 	for i in remaining.size():
 		var event_id := remaining[i].event_id
-		if remaining[i].due_tick > state.tick or (only_story and not is_story(data, event_id)):
+		if not remaining[i].is_due(state.tick) or (only_story and not is_story(data, event_id)):
 			continue
 		if pick < 0 or __rank_of(event_id) < __rank_of(remaining[pick].event_id):
 			pick = i
@@ -147,7 +177,7 @@ func __open_next(state: GameState, effects: Array[Effect]) -> void:
 		if deed == null or deed.kind not in ["schedule", "branch"]:
 			continue
 		for i in scheduled.size():
-			if scheduled[i].event_id == deed.about and scheduled[i].due_tick <= state.tick:
+			if scheduled[i].event_id == deed.about and scheduled[i].is_due(state.tick):
 				__fire_due(scheduled.pop_at(i), state)
 				if state.pending_event != null:
 					return
@@ -161,7 +191,7 @@ func __open_waiting_beat(state: GameState) -> void:
 	var scheduled := EventState.edit_of(state).scheduled
 	for i in scheduled.size():
 		var event_id := scheduled[i].event_id
-		if _yields(event_id) and scheduled[i].due_tick <= state.tick and data.events_by_id.has(event_id):
+		if _yields(event_id) and scheduled[i].is_due(state.tick) and data.events_by_id.has(event_id):
 			__fire_due(scheduled.pop_at(i), state)
 			return
 
@@ -218,9 +248,9 @@ class Cost extends RefCounted:
 	var paid: Dictionary[String, int] = {}
 	## The treasury it would leave, below 0 with the crown in debt.
 	var treasury := 0
-	## Whether it costs somebody's opinion by name (its `opinion` ops; how the council
-	## leans on its politics is not told).
-	var minds := false
+	## Whose opinion it costs by name (its `opinion` ops; how the council leans on its
+	## politics is not told), in the ops' order.
+	var minders: Array[String] = []
 
 	## How far below nothing its own gold would leave the treasury, 0 when it does not.
 	func short() -> int:
@@ -234,9 +264,11 @@ class Cost extends RefCounted:
 			if lost > 0:
 				cost.paid[pool] = lost
 		cost.treasury = roundi(float(after.metrics["treasury"]))
-		cost.minds = effects.any(func(effect: Effect) -> bool:
+		for effect: Effect in effects:
 			var opinion := effect as Change.OfOpinion
-			return opinion != null and opinion.kind == "opinion" and opinion.delta < 0)
+			if opinion != null and opinion.kind == "opinion" and opinion.delta < 0 \
+					and not opinion.character_id in cost.minders:
+				cost.minders.append(opinion.character_id)
 		return cost
 
 

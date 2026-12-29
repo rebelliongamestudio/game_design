@@ -382,6 +382,8 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 			if not state.day_resolution.closes_month():
 				state.day = mini(state.day_resolution.day + 1, Calendar.DAYS_PER_TICK)
 		"COMPLETE":
+			events.open_day(state)
+			FirstMonthLetters.settle_day(data, state)
 			for rule in Learnings.newly_open(data, state):   # whatever moved the score today
 				MissiveLog.add(data, state, RealmLetters.learning_open(data, state, rule))
 	return Progress.new()
@@ -984,6 +986,7 @@ func __month_turn(state: GameState, r: TickReport) -> void:
 	Remarks.settle_month(data, state, r)
 	r.event = events.roll(state)
 	MilitaryRoster.forget_spent(state)
+	FirstMonthLetters.settle_month(data, state, state.tick - 1)
 	r.purses = Purses.close_month(state)
 
 ## The month's money at once, as its three pieces settle it (__month_pieces).

@@ -297,6 +297,47 @@ func test_the_clock_does_not_run_on_out_of_the_land() -> void:
 	assert_gt(session.clock.speed, 0)
 
 
+## Answers the Steward's accounts with an answer whose ops are `effects`, and goes on from what came of it.
+func __answer_that(effects: String) -> void:
+	await __month_end("c0_06m")
+	var row: EventChoice = session.kernel.data.chapter_event_choices.filter(
+		func(c: EventChoice) -> bool: return c.event_id == "c0_06m")[0]
+	var authored := row.effects
+	row.effects = effects
+	await __run()
+	assert_true(await __wait_for("c0_06m"))
+	session.fixture(func(s: GameState) -> void: EventState.edit_of(s).scheduled.append(EventState.Beat.new("war_02t", s.tick)))
+	await _answer()
+	row.effects = authored
+	await _click(_stage().continue_button())
+	await wait_process_frames(30)
+
+
+## Sent to a regiment, he has its card, and the next matter waits until he closes it.
+func test_an_answer_leads_to_a_regiment() -> void:
+	await __answer_that("show_regiment:infantry")
+	var court := root.current_screen as CourtScreen
+	assert_not_null(court, "the next matter does not open over it")
+	assert_true(court.detail_panel().visible)
+	assert_eq(court.detail_panel().shown().kind, MapTarget.Kind.REGIMENT)
+	assert_eq(court.detail_panel().shown().code, StoryWorks.nearest(session.kernel.data, session.kernel.state, "infantry"))
+	assert_true(session.clock.is_holding(ShellDay.STORY))
+	await _click(court.detail_panel().close_button())
+	assert_true(await __wait_for("war_02t"))
+
+
+## Sent to a law, he has LAWS open with that law in hand, and the next matter waits until he shuts the page.
+func test_an_answer_leads_to_a_law() -> void:
+	await __answer_that("show_law:tax_rate")
+	var laws := root.laws_screen()
+	assert_true(laws.visible)
+	assert_eq([laws.page(), laws.held()], ["economy", "tax_rate"])
+	assert_eq(session.clock.speed, 0)
+	assert_eq(_on_sheet(), "", "nothing opens over the page")
+	laws.close()
+	assert_true(await __wait_for("war_02t"))
+
+
 func test_it_is_taken_up_in_an_open_talk() -> void:
 	await __month_end()
 	session.kernel.data.balance["time_day_seconds"] = 1000.0

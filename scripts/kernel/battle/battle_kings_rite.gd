@@ -37,10 +37,20 @@ static func decision(repo: DataRepository, state: GameState, battle: Battle) -> 
 	return out
 
 
-## The crown's men in the battle who may be raised to banneret, sorted by id: a man may once in his life.
+## The crown's men in the battle who may be raised to banneret, sorted by id: a man may once in his life,
+## and the commander who performs the rite raises others, never himself.
 static func may_be_raised(repo: DataRepository, state: GameState, battle: Battle) -> Array[String]:
-	return BattleParley.champions(repo, state, battle, BattleParley.crown_side(state, battle)).filter(
-		func(id: String) -> bool: return not (state.characters[id] as Character).is_banneret())
+	var crown := BattleParley.crown_side(state, battle)
+	var performer := BattleEnvoys.speaker(repo, state, battle, crown)
+	return BattleParley.champions(repo, state, battle, crown).filter(
+		func(id: String) -> bool: return id != performer and not (state.characters[id] as Character).is_banneret())
+
+
+## Msg.ok() when `man` may be raised to banneret, else why not.
+static func raise_refusal(repo: DataRepository, state: GameState, battle: Battle, man: String) -> Dictionary:
+	if man == BattleEnvoys.speaker(repo, state, battle, BattleParley.crown_side(state, battle)):
+		return Msg.make("battle.rite.refused.raise_self")
+	return Msg.ok() if may_be_raised(repo, state, battle).has(man) else Msg.make("battle.duel.champion_gone")
 
 
 ## Msg.ok() when the crown may strike at once, else why not: its realm is honour bound, or its laws or

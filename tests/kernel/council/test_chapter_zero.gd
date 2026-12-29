@@ -238,9 +238,9 @@ func test_no_scene_names_a_kingdom() -> void:
 func test_effect_ops_are_known_and_of_the_right_arity() -> void:
 	# A colon inside a reason silently truncates downstream (EventEffects
 	# indexes positionally), so wrong arity must fail loud here.
-	var arity := {"metric": 3, "gold": 3, "opinion": 4, "schedule": 3, "flag": 2,
+	var arity := {"metric": 3, "gold": 3, "opinion": 4, "schedule": 3, "schedule_day": 3, "await": 2, "flag": 2,
 		"promise": 4, "world": 4, "training": 3, "rel": 5, "attribute": 5, "branch": 2, "leave_court": 3, "clear_flag": 2, "hazard": 2,
-		"manor_work": 2, "show_manor": 2, "harvest_works": 2, "decree": 3, "learn": 4,
+		"manor_work": 2, "show_manor": 2, "show_regiment": 2, "show_law": 2, "harvest_works": 2, "decree": 3, "learn": 4,
 		"return_court": 3, "hold": 3, "free": 3, "go_over": 5, "die": 3, "bond": 2,
 		"faction_found": 5, "faction_join": 5, "faction_commit": 5, "faction_leave": 4, "faction_end": 3,
 		"faction_depose": 3, "seat": 4, "revolt_open": 2, "revolt_start": 2, "revolt_end": 3,
@@ -338,7 +338,7 @@ func _targets_of(effects: String) -> Array:
 	var out: Array = []
 	for raw in effects.split(";", false):
 		var op := raw.strip_edges()
-		if op.begins_with("schedule:"):
+		if op.get_slice(":", 0) in ["schedule", "schedule_day", "await"]:
 			out.append(String(op.split(":")[1]))
 		elif op.begins_with("branch:"):
 			for rule: BranchRule in data.chapter_branches.get(op.split(":")[1], []):
@@ -1246,6 +1246,19 @@ func test_the_steward_builds_a_mill_from_the_lords_stores() -> void:
 	assert_eq(float(s.metrics["treasury"]), purse, "the treasury pays nothing")
 
 
+## A king who has begun a mill or a granary by then does not hear the accounts, and C0-07 keeps its month.
+func test_the_accounts_are_left_out_once_the_king_has_built() -> void:
+	var s := SuiteData.campaign(data, 44)
+	s.tick = 5
+	EventState.edit_of(s).scheduled = [EventState.Beat.new("c0_06", 5)]
+	ManorBuildings.start_work(data, s, ManorBuildings.grain_manors(data, s)[0], "granary", "test")
+	var sys := EventSystem.new(data)
+	sys.roll(s)
+	sys.apply_choice("accept", s)
+	assert_null(s.pending_event)
+	assert_eq(StateRecord.save_list(s.event_state.scheduled), [{"event_id": "c0_07", "due_tick": 6}])
+
+
 ## The road shown to the player is one MANOR_BUILD takes, and going to look
 ## changes nothing.
 func test_the_manor_shown_can_take_the_mill() -> void:
@@ -1349,6 +1362,16 @@ func test_every_path_is_walked_and_no_scene_is_false() -> void:
 	var brought := __brought_by_the_party()
 	for id: String in _ids():
 		assert_true(visited.has(id) or brought.has(id), id + " is reached by no path at all")
+
+
+## A scene laid for a day stands beside the chain: it says nothing false of the path and leads nowhere, so
+## the chain goes on without it.
+func __look_beside(event_id: String, flags: Facts, road: String) -> void:
+	visited[event_id] = true
+	var says := _false_for(event_id, flags)
+	__expect(says == "", "%s says %s" % [event_id, says], road)
+	for c in _choices_of(event_id):
+		__expect(_targets_of(c.effects).is_empty(), "%s/%s leads on" % [event_id, c.choice_id], road)
 
 
 ## The scenes a faction brings off the chain, and those that open behind them (test_revolt_scenes.gd,
@@ -1475,6 +1498,8 @@ func _walk(event_id: String, facts: Dictionary, road: String, bond_kept: bool, s
 				next_flags.known["then:" + DEATH] = true
 			elif op.begins_with("schedule:"):
 				nexts[String(op.split(":")[1])] = true
+			elif op.begins_with("schedule_day:") or op.begins_with("await:"):
+				__look_beside(op.split(":")[1], next_flags, way)
 			elif op.begins_with("branch:"):
 				var table := String(op.split(":")[1])
 				if table == COUNTING:
@@ -1874,7 +1899,7 @@ func test_the_pool_respects_what_the_chapter_left() -> void:
 			assert_string_contains(row.trigger, "flag=c0_attempt", id + " speaks of the knife")
 
 ## The branch/requires clauses this chapter actually uses, over a flag set:
-## always, flag=, !flag=, seat_filled=, trait_of=, law= (the opening's laws) and the four metric comparisons of the
+## always, flag=, !flag=, seat_filled=, trait_of=, law= (the opening's laws), works_begun (nothing is built on the walk) and the four metric comparisons of the
 ## bond (which this walk fixes per pass rather than simulating).
 func _holds(expr: String, flags: Facts, bond_kept: bool, s: GameState) -> bool:
 	var e := expr.strip_edges()
@@ -1900,7 +1925,8 @@ func _holds(expr: String, flags: Facts, bond_kept: bool, s: GameState) -> bool:
 		elif c.begins_with("holds="):
 			# the walk's Chancellor is the first one; nobody follows him on it
 			got = c.ends_with(":char_chancellor") and not flags.has("gone:char_chancellor")
-		elif c.begins_with("trait_of=") or c.begins_with("lord_civil") or c.begins_with("law"):
+		elif c.begins_with("trait_of=") or c.begins_with("lord_civil") or c.begins_with("law") \
+				or c == "works_begun":
 			got = TriggerDsl.evaluate(c, s, data)
 		elif "<" in c or ">" in c:
 			got = bond_kept  # the four figures, kept or lost, per pass

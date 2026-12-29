@@ -12,6 +12,8 @@ const EVENT_PICTURES := "res://assets/2D/events/illustrations/"
 ## unbound kingdoms, and the named line colours (MapPalette). The render is
 ## terrain only; the game paints every political colour from this table.
 var palette: Dictionary[String, String] = {}
+## data/screens/ui/music_cues.csv, in its order, each with its pieces (music_pieces.csv): the score.
+var music_cues: Array[MusicCue] = []
 ## data/screens/ui/chart_palette.csv: key -> "#rrggbb" for the dashboard's charts
 ## (cat_1.. in fixed order, sequential, track); validated CVD-safe.
 var chart_palette: Dictionary[String, String] = {}
@@ -40,6 +42,8 @@ var talk_pose_traits: Array[PoseTrait] = []
 ## seat whose holder brings that event before the crown
 ## (every event waits on the table as a minister's matter); an id wins.
 var event_presenters: Dictionary[String, String] = {}
+## The same file's `person`: an event id -> the character who is there and brings it himself.
+var event_tellers: Dictionary[String, String] = {}
 ## data/story/event_art.csv: an event -> the id of its picture, which several may share. The
 ## columns that only the drawing and installing of a picture read are not kept.
 var event_art: Dictionary[String, String] = {}
@@ -105,6 +109,14 @@ func __read() -> bool:
 			ui_fonts[line.text("role")] = FontRole.of(line)) \
 		and __lines("title_entrance", func(line: CsvLine) -> void:
 			title_entrance.append(EntranceStep.of(line))) \
+		and __lines("music_cues", func(line: CsvLine) -> void:
+			var cue := MusicCue.of(line)
+			cue.rank = music_cues.size()
+			music_cues.append(cue)) \
+		and __lines("music_pieces", func(line: CsvLine) -> void:
+			for cue: MusicCue in music_cues:
+				if cue.code == line.text("cue"):
+					cue.pieces.append(MusicPiece.of(line))) \
 		and __lines("talk_poses", func(line: CsvLine) -> void:
 			var one := PoseRule.of(line)
 			talk_poses[one.pose] = one) \
@@ -113,7 +125,9 @@ func __read() -> bool:
 		and __lines("talk_pose_traits", func(line: CsvLine) -> void:
 			talk_pose_traits.append(PoseTrait.of(line))) \
 		and __lines("event_presenters", func(line: CsvLine) -> void:
-			event_presenters[line.text("key")] = line.text("seat")) \
+			event_presenters[line.text("key")] = line.text("seat")
+			if line.text("person") != "":
+				event_tellers[line.text("key")] = line.text("person")) \
 		and __lines("event_art", func(line: CsvLine) -> void:
 			event_art[line.text("event_id")] = line.text("art_id")) \
 		and __lines("graphics_quality", func(line: CsvLine) -> void:

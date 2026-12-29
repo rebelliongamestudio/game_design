@@ -207,6 +207,8 @@ static func province_card(repo: DataRepository, state: GameState, code: String) 
 		var works := RealmOrders.works(repo, state, code)
 		ActionSystem.check_offers(works, repo, state)
 		card.actions.append_array(works)
+		if ScorchedLand.is_offered(repo, state):
+			card.actions.append(__waste(repo, state, code))
 	card.say("held_by", MapObjects.house_of(repo, code), house_page(repo, state, MapManors.province_house(repo, state, code)))
 	card.say("seat", repo.burg_label(TownLand.seat_of(repo, state, code)))
 	card.say("weather", Weather.describe(repo, state, code))
@@ -263,6 +265,15 @@ static func province_card(repo: DataRepository, state: GameState, code: String) 
 		__say_troubles(card, repo, state)
 	card.production = production_of(repo, codes)
 	return card
+
+## To lay the province waste, given on its own sheet (ScorchedLand.terms).
+static func __waste(repo: DataRepository, state: GameState, code: String) -> OrderOffer:
+	var offer := OrderOffer.make(ScorchedLand.ORDER, {"province": code}, Msg.make("card.order.waste"))
+	offer.sheet = ScorchedLand.SHEET
+	offer.hint = Msg.make("card.order.waste_hint")
+	offer.error = ScorchedLand.refusal(repo, state, code)
+	return offer
+
 
 ## The province's road: what it brings the king a month and since when, or what one would bring.
 static func __say_road(card: FactCard.Land, repo: DataRepository, state: GameState) -> void:

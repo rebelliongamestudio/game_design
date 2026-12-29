@@ -1,0 +1,193 @@
+extends "res://tests/ui/battle_window_test.gd"
+## The score (MusicScore, music_cues.csv, music_pieces.csv): which music is heard when. The silent audio
+## driver of a headless run plays the pieces; a test ends one by its own signal.
+
+const LAMENT := "c0_31f"
+
+
+## The fixture's reign opens in the lean year: each test begins after it.
+func before_each() -> void:
+	super()
+	__lean_year(false)
+
+
+## The game at the title, the score stepped by the test alone.
+func __game() -> GameRoot:
+	var root: GameRoot = load("res://scenes/game_root.tscn").instantiate()
+	add_child_autofree(root)
+	await wait_process_frames(2)
+	root.set_process(false)
+	root.score().set_process(false)
+	root.score()._process(0.0)
+	return root
+
+
+func __on_court() -> GameRoot:
+	var root := await __game()
+	root._switch_to(GameShell.State.COURT)
+	root.score()._process(0.0)
+	return root
+
+
+func __step(root: GameRoot, seconds := 0.0) -> String:
+	root.score()._process(seconds)
+	return root.score().cue()
+
+
+func __lean_year(on: bool) -> void:
+	session.fixture(func(s: GameState) -> void:
+		if on:
+			Hazards.add(s, "dearth", "Dearth", "", [], s.tick, -1, "event")
+		else:
+			Hazards.end_now(s, "dearth"))
+
+
+## The scene of `event_id` on the stage, as the shell lays it.
+func __tell(root: GameRoot, event_id: String) -> void:
+	root._switch_to(GameShell.State.CONVERSATION)
+	var event := PendingEvent.of(event_id)
+	(root.current_screen as ConversationScene).start([ConversationBeats.OfEvent.of(event)] as Array[ConversationBeats.Beat], TickReport.new())
+
+
+func __cue_named(code: String) -> MusicCue:
+	for one: MusicCue in LookTables.all().music_cues:
+		if one.code == code:
+			return one
+	return null
+
+
+func test_the_tables_name_what_is_there() -> void:
+	var cues := LookTables.all().music_cues
+	assert_eq(cues.back().when, MusicCue.ALWAYS, "whatever happens, a row holds")
+	var kinds: Array[String] = ["encounter", BattleParley.KIND, BattleTacticChoice.KIND]
+	var hazards: Array = session.kernel.data.hazard_kinds.keys().map(func(kind: String) -> String: return kind.to_lower())
+	for cue in cues:
+		assert_gt(cue.pieces.size(), 0, cue.code + " has a piece")
+		for piece in cue.pieces:
+			assert_true(FileAccess.file_exists(piece.file), piece.file)
+			assert_true(not piece.loops or cue.pieces.size() == 1, "%s never makes room for a next" % piece.file)
+			assert_true(not piece.loops or piece.file.ends_with(".ogg"), "%s: only an .ogg loops" % piece.file)
+		var known: Array = {MusicCue.ON_DECISION: kinds, MusicCue.ON_HAZARD: hazards,
+			MusicCue.ON_EVENT: session.kernel.data.chapter_events.map(func(e: StoryEvent) -> String: return e.event_id)}.get(cue.when, [])
+		for one in cue.of_which:
+			assert_has(known, one, cue.code)
+
+
+## It stands above the screens: the title's music gives way to the reign's, and a new screen of the
+## reign does not start the piece again.
+func test_the_title_and_the_reign_have_their_own() -> void:
+	var root := await __game()
+	assert_eq(root.score().cue(), "title")
+	assert_true(root.score().player().playing)
+	root._switch_to(GameShell.State.COURT)
+	assert_eq(__step(root), "map")
+	var player := root.score().player()
+	root._switch_to(GameShell.State.CONVERSATION)
+	(root.current_screen as ConversationScene).start(OpeningNarration.beats(session.kernel.data), TickReport.new())
+	assert_eq(__step(root), "map", "the opening narration has nobody who speaks")
+	assert_eq(root.score().player(), player, "the same piece goes on")
+	root._switch_to(GameShell.State.MENU)
+	assert_eq(__step(root), "title")
+	root._switch_to(GameShell.State.COURT)
+	__step(root)
+	assert_lt(root.score().player().get_playback_position(), 1.0, "another reign hears it from the start")
+
+
+## The lean year has two pieces by turns, with silence between them; its end
+## brings the realm's, which goes on if it plays already.
+func test_the_lean_year_takes_turns() -> void:
+	__lean_year(true)
+	var root := await __on_court()
+	assert_eq(root.score().cue(), "hungry_year")
+	var pieces := __cue_named("hungry_year").pieces
+	root.score().player().finished.emit()
+	assert_null(root.score().player(), "silence")
+	__step(root, pieces[0].gap_s - 1.0)
+	assert_null(root.score().player(), "and a while of it")
+	__step(root, 2.0)
+	var second := root.score().player()
+	assert_eq(second.stream.resource_path, pieces[1].file, "then the other piece")
+	__lean_year(false)
+	assert_eq(__step(root), "map")
+	assert_eq(root.score().player(), second, "the map has it too, so it goes on")
+
+
+## The council's lies under what its people say, and carries from one audience to the next.
+func test_the_council_is_heard_under_the_talk() -> void:
+	var root := await __on_court()
+	var id: String = session.kernel.state.characters.keys()[0]
+	root._switch_to(GameShell.State.CONVERSATION)
+	(root.current_screen as ConversationScene).start([ConversationBeats.OfMinister.of(id, Msg.ok())] as Array[ConversationBeats.Beat], TickReport.new())
+	assert_eq(__step(root), "council")
+	var stream := root.score().player().stream as AudioStreamOggVorbis
+	assert_eq([stream.loop, stream.loop_offset], [true, __cue_named("council").pieces[0].loop_from_s], "without an end")
+	root._switch_to(GameShell.State.COURT)
+	assert_eq(__step(root, 1.0), "council")
+	assert_eq(__step(root, __cue_named("council").linger_s), "map")
+
+
+## The lines that face each other are heard at once, and a moment longer than the question stands.
+func test_the_stand_off_comes_at_once_and_lingers() -> void:
+	var root := await _to_parley(1)
+	root.score().set_process(false)
+	assert_eq(root.battles.asked_kind(), BattleParley.KIND)
+	assert_eq(__step(root), "standoff")
+	session.fixture(func(s: GameState) -> void: s.day_resolution = null)
+	var linger := __cue_named("standoff").linger_s
+	assert_eq(__step(root, linger - 1.0), "standoff", "another question may follow")
+	assert_eq(__step(root, 2.0), "map")
+
+
+## The first blows bring the battle's own, two pieces by turns; the talk goes over it, and it stays a
+## moment after the last battle.
+func test_the_battle_is_heard_from_the_first_blows() -> void:
+	var root := await _to_parley(1)
+	root.score().set_process(false)
+	assert_eq(__step(root), "standoff")
+	session.fixture(func(s: GameState) -> void: s.day_resolution = null)
+	assert_eq(__step(root), "standoff", "no blow has fallen")
+	session.fixture(func(s: GameState) -> void: Battle.edit_all(s)[0].rounds = 1)
+	assert_eq(__step(root), "battle", "at once, though the stand-off lingers")
+	var pieces := __cue_named("battle").pieces
+	assert_eq(root.score().player().stream.resource_path, pieces[0].file)
+	root.score().player().finished.emit()
+	__step(root, pieces[0].gap_s + 0.1)
+	assert_eq(root.score().player().stream.resource_path, pieces[1].file, "then the other")
+	var id: String = session.kernel.state.characters.keys()[0]
+	root._switch_to(GameShell.State.CONVERSATION)
+	(root.current_screen as ConversationScene).start([ConversationBeats.OfMinister.of(id, Msg.ok())] as Array[ConversationBeats.Beat], TickReport.new())
+	assert_eq(__step(root), "council", "words are heard over it")
+	root._switch_to(GameShell.State.COURT)
+	assert_eq(__step(root, __cue_named("council").linger_s), "battle")
+	session.fixture(func(s: GameState) -> void: s.battles.clear())
+	assert_eq(__step(root, 1.0), "battle", "it does not stop with the last blow")
+	assert_eq(__step(root, __cue_named("battle").linger_s), "map")
+
+
+## The lament is sung once, to its end, though the scene closes before it.
+func test_the_lament_is_heard_out_once() -> void:
+	var root := await __on_court()
+	__tell(root, LAMENT)
+	assert_eq(__step(root), "lament")
+	var song := root.score().player()
+	root._switch_to(GameShell.State.COURT)
+	assert_eq(__step(root, 60.0), "lament", "the street goes on singing")
+	song.finished.emit()
+	assert_eq(__step(root), "map")
+	__tell(root, LAMENT)
+	__step(root)
+	root.score().player().finished.emit()
+	__step(root, 60.0)
+	assert_eq([root.score().cue(), root.score().player()], ["lament", null], "it is not begun again while the scene stands")
+
+
+func test_the_switch_stops_it_where_it_is() -> void:
+	var root := await __on_court()
+	root.score().switch(false)
+	assert_true(root.score().player().stream_paused)
+	__lean_year(true)
+	__step(root, 100.0)
+	assert_eq(root.score().cue(), "hungry_year", "what is due is followed")
+	assert_true(root.score().player().stream_paused, "in silence")
+	root.score().switch(true)
+	assert_false(root.score().player().stream_paused)

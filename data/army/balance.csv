@@ -109,6 +109,10 @@ forage_winter_permille,300,foraging: in winter
 forage_share_permille,1000,foraging: the share of a day's yield the units on the ground may take
 forage_strip_k,500,foraging: how fast taking strips the province: per mille stripped = units taken x this / the month's capacity
 forage_recover_permille,100,foraging: what a stripped province recovers at each month's end
+waste_bare_permille,500,laying land waste (ScorchedLand): a province stripped to this has nothing left worth burning *(tune)*
+waste_contentment,4,laying land waste: the peasant contentment it costs the realm on the day *(tune)*
+waste_unrest,3,laying land waste: the unrest it brings on the day *(tune)*
+waste_house_opinion,12,"laying land waste: the opinion each member at court of the house that controls the province loses *(tune)*"
 forage_bare_permille,900,"foraging: stripped past this a province is stripped bare, and a letter says so"
 forage_word_rich_permille,750,foraging: a province's forage reads rich from this share of a full summer day
 forage_word_fair_permille,400,foraging: fair from this; thin under it

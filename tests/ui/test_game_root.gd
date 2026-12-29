@@ -342,19 +342,6 @@ func _root() -> GameRoot:
 	add_child_autofree(r)
 	return r
 
-func test_bgm_plays_from_startup_and_loops() -> void:
-	var r := _root()
-	await wait_process_frames(2)
-	var bgm := r.bgm_player()
-	assert_not_null(bgm, "BGM player exists from app start")
-	assert_not_null(bgm.stream, "assets/audio/BGM.mp3 loaded")
-	assert_true((bgm.stream as AudioStreamMP3).loop, "track loops")
-	assert_true(bgm.playing, "music is playing on the menu")
-	# Survives screen swaps: GameRoot owns it, screens come and go.
-	r.current_screen.start_requested.emit()
-	await wait_process_frames(2)
-	assert_true(bgm.playing, "music continues into the campaign")
-
 func test_space_starts_campaign() -> void:
 	var r := _root()
 	await wait_process_frames(2)
@@ -701,13 +688,13 @@ func test_the_menu_switches_the_music_off_and_remembers() -> void:
 	assert_not_null(button, "the pause menu carries the switch")
 	button.pressed.emit()
 	assert_false(r.settings().music_on())
-	assert_true(r.bgm_player().stream_paused, "the track stops")
+	assert_true(r.score().player().stream_paused, "the track stops")
 	var again := _root()
 	await wait_process_frames(2)
 	assert_false(again.settings().music_on(), "remembered by the next session")
-	assert_true(again.bgm_player().stream_paused)
+	assert_true(again.score().player().stream_paused)
 	again.settings().set_music_on(true)
-	assert_false(again.bgm_player().stream_paused, "and back on")
+	assert_false(again.score().player().stream_paused, "and back on")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameSettings.path))
 
 ## The menus' Sound effects row steps through balance.csv's ui_effects_percent_choice_*, silence

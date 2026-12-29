@@ -140,6 +140,7 @@ func params_of(code: String, state: GameState) -> Dictionary:
 		"GOODS_BUY": return {"pool": of(["strategic", "civil"]), "gold": rng.randi_range(10, 400)}
 		"GOODS_SELL": return {"pool": of(["strategic", "civil"]), "gold": rng.randi_range(10, 400), "from": of(["crown", "lord"])}
 		"ROYAL_RELIEF": return {}
+		"PROVINCE_WASTE": return {"province": of(repo.provinces.keys())}
 		"TOWN_WALL": return {"town": of(towns)}
 		Learnings.ORDER: return {"learning": of(repo.learnings.keys())}
 		"TREASURY_GIFT": return {"gold": rng.randi_range(10, 1000)}

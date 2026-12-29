@@ -149,6 +149,20 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 			"schedule":
 				EventState.edit_of(state).schedule(p[1], state.tick + int(p[2]))
 				results.append(Effect.Deed.new("schedule", p[1]))
+			"schedule_day":
+				# schedule_day:<id>:<days> — a beat of the chapter opens on a day and not with
+				# a month's council: so many days from today, or sooner where its row waits
+				# for something and that holds (StoryEvent.awaits)
+				EventState.edit_of(state).schedule_day(p[1], state.absolute_day(), int(p[2]))
+				results.append(Effect.Deed.new("schedule", p[1]))
+			"await":
+				# await:<id> — the same for a beat that opens only once what its row waits
+				# for holds, however long that takes
+				if data.events_by_id.has(p[1]) and data.events_by_id[p[1]].awaits == "":
+					push_error("EventEffects: the row of %s waits for nothing" % p[1])
+					continue
+				EventState.edit_of(state).schedule_day(p[1], state.absolute_day(), EventState.Beat.NO_LAST_DAY)
+				results.append(Effect.Deed.new("schedule", p[1]))
 			"branch":
 				# branch:<branch_id> — a scripted chapter's fork
 				# (data/story/chapter_branches.csv): schedule the FIRST rule whose
@@ -214,6 +228,21 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 					shown = int(fields[0])
 				if shown >= 0:
 					results.append(Effect.Deed.new("show_manor", p[1], "", "", shown))
+			"show_regiment":
+				# show_regiment:<arm> — names the regiment the screen should open: of those of
+				# the arm that take the king's orders the nearest to the story's works
+				# (StoryWorks). Changes no state.
+				if not data.arms.has(p[1]):
+					push_error("EventEffects: no such arm: " + op)
+				var unit := StoryWorks.nearest(data, state, p[1])
+				if unit != "":
+					results.append(Effect.Deed.new("show_regiment", unit))
+			"show_law":
+				# show_law:<law> — names the law the screen should open. Changes no state.
+				if data.laws.has(p[1]):
+					results.append(Effect.Deed.new("show_law", p[1]))
+				else:
+					push_error("EventEffects: no such law: " + op)
 			"harvest_works":
 				# harvest_works:<reason> — the harvest's share from the crown's
 				# own land: harvest_work_grain for each work standing on its

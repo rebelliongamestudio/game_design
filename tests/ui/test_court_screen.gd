@@ -59,7 +59,11 @@ func test_top_bar_up_top_and_lettered_suggestions_in_side_panel() -> void:
 ## state immediately after an executed order, not just at enter_court time.
 func test_top_bar_refreshes_after_suggestion_executes() -> void:
 	session.run(&"start_campaign", [42])
-	var report := _report_after_resolving_pending_event()
+	var report := _report_after_resolving_pending_event().clone()
+	session.fixture(func(s: GameState) -> void: s.tick = 2)   # the council's worry of the stores begins
+	var data := session.kernel.data
+	report.suggestions = SuggestionGenerator.new(data, ActionSystem.new(data)).generate(session.kernel.state,
+		ConcernScanner.today(session.kernel.state, data, report), report.income("treasury"))
 	var screen := _screen()
 	screen.enter_court(report)
 	await wait_process_frames(2)
@@ -68,7 +72,7 @@ func test_top_bar_refreshes_after_suggestion_executes() -> void:
 		if "buy_grain" in String(report.suggestions[i]["pitch_key"]):
 			idx = i
 			break
-	assert_ne(idx, -1, "in the lean first month the Chancellor would buy grain")
+	assert_ne(idx, -1, "in the lean spring the council would buy grain")
 	var gold_before := screen.top_bar().metric_text("treasury")
 	var had: float = session.kernel.state.metrics["treasury"]
 	var told: String = (screen.suggestion_buttons()[idx] as OfferButton).get_tooltip()

@@ -328,6 +328,13 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 			var price := TownWalls.price(data, state)
 			if Purses.available_gold(state) < price + needs:
 				return Purses.too_dear(state, price + needs, Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": price}))
+		ScorchedLand.ORDER:
+			var kept := ScorchedLand.refusal(data, state, String(req.params.get("province", "")))
+			if not Msg.is_ok(kept):
+				return kept
+			var fee := CourierSystem.fee_gold(data, CourierKind.ORDINARY)
+			if Purses.available_gold(state) < fee + needs:
+				return Purses.too_dear(state, fee + needs, Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": fee}))
 		Learnings.ORDER:
 			var not_open := Learnings.refusal(data, state, str(req.params.get("learning", "")))
 			if not Msg.is_ok(not_open):
@@ -971,6 +978,13 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			_apply(state, effects, "treasury", -float(TownWalls.price(data, state)), Msg.make("outcome.wall.paid", {"town": town}))
 			TownWalls.begin(data, state, town)
 			effects.append(Effect.Note.new("town", Msg.make("outcome.wall.begun", {"town": town, "days": TownWall.find(state, town).days})))
+		ScorchedLand.ORDER:
+			var province := String(req.params["province"])
+			var c := ScorchedLand.send(data, state, province)
+			_apply(state, effects, "treasury", -float(CourierSystem.fee_gold(data, CourierKind.ORDINARY)),
+				Msg.make("outcome.waste.fee", {"province": province}))
+			effects.append(Effect.Note.new("army", Msg.make("outcome.waste.rides",
+				{"province": province, "n": CourierSystem.days_left(data, state, c)})))
 		Learnings.ORDER:
 			effects.append_array(__learn(state, data.learnings[str(req.params["learning"])]))
 		"ROYAL_RELIEF":

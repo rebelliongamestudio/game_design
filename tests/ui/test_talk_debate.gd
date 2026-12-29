@@ -92,6 +92,20 @@ func test_an_order_given_in_the_talk_brings_the_two_to_the_sheet_and_the_king_ru
 	assert_true(stage.current_beat() is ConversationBeats.OfSummary, "the council goes on")
 
 
+func test_a_quarrel_over_a_decree_says_that_it_stands() -> void:
+	session.run(&"try_execute", [ActionRequest.make("LEVY_RAISE")])
+	session.fixture(func(s: GameState) -> void:
+		s.debate.order = "LAW_SET"
+		s.debate.label = LawEffects.phrase("tax_rate", "10"))
+	var stage := _talk(ConversationBeats.of_debate(session.kernel.state.debate))
+	_options(stage)[0].pressed.emit()
+	await wait_until(func() -> bool: return _options(stage).size() == 3, 2.0)
+	var stands := Words.text(session.kernel.data, session.kernel.state,
+		Msg.make("ui.talk.debate_decree_stands", {"label": session.kernel.state.debate.label}))
+	for option: Button in _options(stage):
+		assert_string_contains(stage.option_cost(option), stands)
+
+
 func test_the_model_gives_both_their_words_in_one_call_and_they_are_remembered() -> void:
 	var model := _model()
 	var stage := _debate()
