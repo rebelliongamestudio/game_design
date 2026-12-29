@@ -3,7 +3,7 @@ const SuiteData := preload("res://tests/suite_data.gd")
 const SourceCode := preload("res://tests/source_code.gd")
 const Play := preload("res://tests/invasion_play.gd")
 ## Every code of the action tables is one ActionSystem.execute carries out, or
-## one it does not: ActionSystem.executes says which, and nothing offers,
+## one it does not: ActionRule.executes says which, and nothing offers,
 ## promises or charges the second kind.
 
 var data: DataRepository
@@ -34,12 +34,12 @@ func _constant(of_class: String, constant: String) -> String:
 	return ""
 
 func _not_executed() -> Array:
-	return ActionSystem.UNBUILT + ActionSystem.RETIRED
+	return ActionRule.UNBUILT + ActionRule.RETIRED
 
 func test_every_code_is_executed_or_listed_as_not() -> void:
 	var handled := _executed_codes()
 	for code: String in data.actions:
-		assert_eq(handled.has(code), ActionSystem.executes(data, code),
+		assert_eq(handled.has(code), ActionRule.executes(data, code),
 			"%s has a branch in execute, or is listed as not executed" % code)
 
 func test_every_listed_code_has_a_row() -> void:
@@ -61,7 +61,7 @@ func test_an_order_nothing_executes_is_refused_before_any_cost() -> void:
 func test_an_unbuilt_order_says_it_cannot_be_done_yet() -> void:
 	var state := SuiteData.campaign(data, 42)
 	var actions := ActionSystem.new(data)
-	for code: String in ActionSystem.UNBUILT:
+	for code: String in ActionRule.UNBUILT:
 		assert_eq(Msg.key_of(actions.validate(ActionRequest.make(code, {}, "char_marshal"), state)),
 			"order.refused.not_built", code)
 
@@ -79,7 +79,7 @@ func _area_task(state: GameState, kind: String) -> ActionRequest:
 
 func test_an_area_task_nothing_carries_out_is_refused_before_any_cost() -> void:
 	var engine := TickEngine.new(data)
-	for kind: String in ActionSystem.UNBUILT_TASKS:
+	for kind: String in TaskKind.UNBUILT:
 		assert_true(data.task_kinds.has(kind), "%s is a kind of the table" % kind)
 		var state := SuiteData.campaign(data, 42)
 		var order := _area_task(state, kind)
@@ -93,7 +93,7 @@ func test_an_area_task_nothing_carries_out_is_refused_before_any_cost() -> void:
 		assert_eq(SaveLoad.state_hash(state), before, "%s charged nothing" % kind)
 
 func test_an_area_task_that_is_carried_out_is_accepted() -> void:
-	var kinds := ActionSystem.task_kinds(data)
+	var kinds := TaskKind.carried_out(data)
 	assert_eq(kinds, ["search", "siege"], "the kinds ArmyTasks acts on")
 	for kind: String in kinds:
 		var state := SuiteData.campaign(data, 42)
@@ -118,7 +118,7 @@ func test_the_dossier_lists_none_of_them() -> void:
 	for id: String in state.characters:
 		var c: Character = state.characters[id]
 		for tool: Dictionary in CharacterTools.kingdom_tools(data, c) + CharacterTools.personal_tools(data, c):
-			assert_true(ActionSystem.executes(data, tool["code"]), "%s: %s" % [id, tool["code"]])
+			assert_true(ActionRule.executes(data, tool["code"]), "%s: %s" % [id, tool["code"]])
 
 func test_no_promise_is_recorded_for_one() -> void:
 	var state := SuiteData.campaign(data, 42)

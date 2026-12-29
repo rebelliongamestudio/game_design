@@ -14,7 +14,7 @@ func _init(d: DataRepository) -> void:
 func roll(state: GameState) -> PendingEvent:
 	withdraw_settled(state)
 	var unheard := state.pending_event
-	if unheard != null and is_story(data, unheard.event_id):
+	if unheard != null and StoryEvent.is_beat(data, unheard.event_id):
 		return unheard
 	# chains first: due scheduled events fire regardless of the random roll.
 	var due := __take_due(state, unheard != null)
@@ -39,7 +39,7 @@ func roll(state: GameState) -> PendingEvent:
 ## that waits, which is put off. A scene of the main story that lies before the king is answered first.
 func open_beat(state: GameState, event_id: String) -> void:
 	var unheard := state.pending_event
-	if unheard != null and is_story(data, unheard.event_id):
+	if unheard != null and StoryEvent.is_beat(data, unheard.event_id):
 		return
 	var scheduled := EventState.edit_of(state).scheduled
 	for i in scheduled.size():
@@ -54,7 +54,7 @@ func open_beat(state: GameState, event_id: String) -> void:
 ## A scene of the main story that lies before the king is answered first; an ambient event is put off.
 func open_day(state: GameState) -> void:
 	var unheard := state.pending_event
-	if unheard != null and is_story(data, unheard.event_id) or FactionCourse.crown_is_lost(state):
+	if unheard != null and StoryEvent.is_beat(data, unheard.event_id) or FactionCourse.crown_is_lost(state):
 		return
 	var today := state.absolute_day()
 	var last := state.event_state.last_day_beat
@@ -83,7 +83,7 @@ func __opens_on(beat: EventState.Beat, today: int, state: GameState) -> bool:
 ## petition's is once its demand is met or its faction over (__scene_of). Asked each month and after every order.
 func withdraw_settled(state: GameState) -> void:
 	var waits := PendingEvent.id_of(state.pending_event)
-	if waits != "" and not is_story(data, waits) and __scene_of(waits, state) == "":
+	if waits != "" and not StoryEvent.is_beat(data, waits) and __scene_of(waits, state) == "":
 		state.pending_event = null
 
 
@@ -103,12 +103,6 @@ func __put_off(unheard: PendingEvent, state: GameState) -> void:
 		EventState.edit_of(state).schedule(unheard.event_id, state.tick, unheard.note)
 
 
-## Whether `event_id` is a beat of the main story (StoryEvent.is_story).
-static func is_story(repo: DataRepository, event_id: String) -> bool:
-	var event: StoryEvent = repo.events_by_id.get(event_id)
-	return event != null and event.is_story()
-
-
 ## Takes the beat to open this month off the queue, null when none is due; `only_story` leaves an
 ## ambient one where it is. Of those due the first by rank (__rank_of) opens, in queue order. A beat
 ## settled since it was scheduled leaves the queue.
@@ -124,7 +118,7 @@ func __take_due(state: GameState, only_story: bool) -> EventState.Beat:
 	var pick := -1
 	for i in remaining.size():
 		var event_id := remaining[i].event_id
-		if not remaining[i].is_due(state.tick) or (only_story and not is_story(data, event_id)):
+		if not remaining[i].is_due(state.tick) or (only_story and not StoryEvent.is_beat(data, event_id)):
 			continue
 		if pick < 0 or __rank_of(event_id) < __rank_of(remaining[pick].event_id):
 			pick = i
@@ -141,7 +135,7 @@ func __take_due(state: GameState, only_story: bool) -> EventState.Beat:
 func __rank_of(event_id: String) -> int:
 	if _yields(event_id):
 		return 1
-	return 0 if is_story(data, event_id) else 2
+	return 0 if StoryEvent.is_beat(data, event_id) else 2
 
 
 ## The ambient events that could fire this month, in the table's order: the

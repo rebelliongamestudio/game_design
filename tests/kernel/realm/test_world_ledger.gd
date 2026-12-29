@@ -102,8 +102,8 @@ func test_polarity_and_caps_read_from_the_schema() -> void:
 	assert_eq(WorldField.polarity_of(data, "metrics.unrest"), -1)
 	assert_eq(WorldField.polarity_of(data, "metrics.treasury"), 1)
 	assert_eq(WorldField.polarity_of(data, "metrics.tax_rate"), 0)
-	assert_eq(WorldLedger.llm_cap(data, "opinion.char_marshal"), data.bal("tone_delta_cap"))
-	assert_eq(WorldLedger.llm_cap(data, "metrics.tax_rate"), 0.0, "engine-only")
+	assert_eq(WorldField.llm_cap_of(data, "opinion.char_marshal"), data.bal("tone_delta_cap"))
+	assert_eq(WorldField.llm_cap_of(data, "metrics.tax_rate"), 0.0, "engine-only")
 
 ## The crown's economy is the provinces it CONTROLS:
 ## the capital's at the start, not the kingdom's; the host stays the realm's.

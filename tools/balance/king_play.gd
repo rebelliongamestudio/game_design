@@ -1092,7 +1092,7 @@ func __full_row() -> Dictionary:
 	for faction: String in s.factions:
 		stages[faction] = s.factions[faction].stage if s.factions[faction].stands() else "over"
 	var laws := {}
-	for law in LawSystem.codes_on(repo, "economy") + LawSystem.codes_on(repo, "politics"):
+	for law in LawRule.codes_on(repo, "economy") + LawRule.codes_on(repo, "politics"):
 		laws[law] = LawSystem.decreed(repo, s, law)
 	var out := __figures()
 	out.merge({"laws": laws, "men": men, "owed": owed, "wages": ArmyPay.month_bill(repo, s), "court": court, "houses": houses,

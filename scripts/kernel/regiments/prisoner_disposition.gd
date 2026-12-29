@@ -401,7 +401,7 @@ static func __look(repo: DataRepository, state: GameState, terms: PrisonerPropos
 
 ## The captor follows the division delivered to its own column.
 static func prisoner_share(repo: DataRepository, state: GameState, holder: String) -> __CaptorShare:
-	var d := LawSystem.def(repo, "ransom_captor_share")
+	var d := LawRule.def(repo, "ransom_captor_share")
 	if d == null or not d.is_range() or not d.for_camps or d.lowest != 0 or d.highest != 1000:
 		return __CaptorShare.refused(Msg.diag("law_system.ransom_share_law_invalid"))
 	var told := CampLaws.received(repo, state, "ransom_captor_share", holder).value

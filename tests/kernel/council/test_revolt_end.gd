@@ -304,7 +304,7 @@ func test_what_the_story_can_do() -> void:
 	assert_eq([s.revolt.verdict, s.revolt.reason], [Revolt.LOST, "he signed"])
 	assert_eq(EventEffects.apply("revolt_end:won:too late", s, repo), [] as Array[Effect])
 	FactionCourse.settle_month(repo, s)
-	assert_eq(s.factions[PARTY].stage, FactionCourse.OPEN_REVOLT, "it has won, and does not fall back")
+	assert_eq(s.factions[PARTY].stage, FactionStage.OPEN_REVOLT, "it has won, and does not fall back")
 	EventEffects.apply("faction_depose:half_brother:he won", s, repo)
 	assert_eq(s.factions[PARTY].stage, "deposition")
 	assert_true(TriggerDsl.evaluate("faction>=half_brother:deposition", s, repo))

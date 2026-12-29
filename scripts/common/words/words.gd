@@ -214,7 +214,7 @@ static func icon_label(data: DataRepository, key: String, fallback: String = "")
 ## A law's name in the current language (laws.csv's label, mirrored), the
 ## code for a law the data does not hold.
 static func law_label(data: DataRepository, law: String) -> String:
-	var d := LawSystem.def(data, law)
+	var d := LawRule.def(data, law)
 	return text(data, null, d.named()) if d != null else law
 
 
@@ -231,7 +231,7 @@ static func law_phrase(data: DataRepository, law: String, value: String) -> Stri
 	var own := "law.phrase_%s_%s" % [law, value]
 	if __has(own):
 		return String(TranslationServer.translate(own))
-	var d := LawSystem.def(data, law)
+	var d := LawRule.def(data, law)
 	var p := {"law": law_label(data, law).to_lower(), "value": value_word(value).to_lower()}
 	if d != null and d.kind == LawRule.TOGGLE:
 		return String(TranslationServer.translate("law.phrase_toggle_on" if value == "on" else "law.phrase_toggle")).format(p)
@@ -418,7 +418,7 @@ static func __shown(data: DataRepository, state: GameState, name: String, value:
 		"column":
 			return word("ui.missive.column", id)
 		"rate":
-			return text(data, state, WorkshopSystem.rate_word(data, int(value)))
+			return text(data, state, WorkshopRate.word_of(data, int(value)))
 		"good":
 			return text(data, null, data.goods[id].named()).to_lower() if data.goods.has(id) else id
 		"fate":
@@ -449,7 +449,7 @@ static func __shown(data: DataRepository, state: GameState, name: String, value:
 		"rates":
 			var words: Array = []
 			for r: String in id.split(",", false):
-				words.append(text(data, state, WorkshopSystem.rate_word(data, int(r))))
+				words.append(text(data, state, WorkshopRate.word_of(data, int(r))))
 			return String(TranslationServer.translate("words.comma")).join(words)
 	return id
 

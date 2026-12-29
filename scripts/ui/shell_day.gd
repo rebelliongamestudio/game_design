@@ -106,7 +106,7 @@ func bring_story() -> void:
 
 
 func __story_waits() -> bool:
-	return EventSystem.is_story(host.session.kernel.data, PendingEvent.id_of(host.session.kernel.state.pending_event))
+	return StoryEvent.is_beat(host.session.kernel.data, PendingEvent.id_of(host.session.kernel.state.pending_event))
 
 
 ## The clock held while the story's event waits, and let go as it was before; it stands after the scenes in
@@ -114,7 +114,7 @@ func __story_waits() -> bool:
 func __hold_for_story() -> void:
 	var clock := host.session.clock
 	var kernel := host.session.kernel
-	if __story_waits() and FactionCourse.opens_war(kernel.data, PendingEvent.id_of(kernel.state.pending_event)):
+	if __story_waits() and FactionBeat.opens_war(kernel.data, PendingEvent.id_of(kernel.state.pending_event)):
 		__war_opened = true
 	if (__story_waits() or kernel.court.is_crown_lost()) == clock.is_holding(STORY):
 		return

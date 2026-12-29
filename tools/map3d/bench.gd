@@ -960,7 +960,7 @@ func __set_camps(lived_in: bool) -> void:
 func _send_decree() -> void:
 	if _decree == "":
 		return
-	var d := LawSystem.def(session.kernel.data, _decree)
+	var d := LawRule.def(session.kernel.data, _decree)
 	if d == null:
 		push_error("bench: no law " + _decree)
 		return

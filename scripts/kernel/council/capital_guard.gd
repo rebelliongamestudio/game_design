@@ -53,7 +53,7 @@ static func capital(repo: DataRepository) -> String:
 static func __danger(repo: DataRepository, state: GameState) -> String:
 	var ids := state.factions.keys()
 	ids.sort()
-	var arms := repo.faction_stages[FactionCourse.OPEN_REVOLT].rank
+	var arms := repo.faction_stages[FactionStage.OPEN_REVOLT].rank
 	for faction: String in ids:
 		var f := state.factions[faction]
 		var rank := __told_rank(repo, f)

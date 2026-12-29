@@ -29,7 +29,6 @@ const KEYS := ["map3d_road_step_m", "map3d_river_mesh_step_m", "map3d_river_spli
 	"map3d_bridge_cell_m"]
 
 
-
 ## The baked meshes of one step set.
 class Meshes:
 	var rivers: ArrayMesh

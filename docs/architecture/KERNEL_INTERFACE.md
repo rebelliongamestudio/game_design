@@ -275,12 +275,12 @@ council feels about it, which drives opinion drift).
 | Spies | `SPY_SEND`, `SPY_MISSION` |
 | Events | `EVENT_CHOICE` (through `OrderPipeline`) |
 
-The action tables also hold rows that no system executes: `ActionSystem.UNBUILT`
-(not built yet) and `ActionSystem.RETIRED`. `validate` refuses them before any cost
+The action tables also hold rows that no system executes: `ActionRule.UNBUILT`
+(not built yet) and `ActionRule.RETIRED`. `validate` refuses them before any cost
 (`order.refused.not_built`, or the retired order's own reason), and the model's
 catalog, its promises and the dossier's tools leave them out by asking
-`ActionSystem.executes`. The kinds of `ARMY_TASK` that nothing carries out are refused
-in the same way (`ActionSystem.UNBUILT_TASKS`; `task_kinds` gives the others). A code or
+`ActionRule.executes`. The kinds of `ARMY_TASK` that nothing carries out are refused
+in the same way (`TaskKind.UNBUILT`; `TaskKind.carried_out` gives the others). A code or
 a kind leaves its list with the change that builds it (`test_unbuilt_orders.gd`).
 
 ### 4.3 Paid retries are replays
@@ -378,9 +378,9 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 | Supply | `kernel.supply` (`SupplyAnswers`), the map's `Map3DGameView.supply`. The lines: `town_of`, `rate_of`, `lines_in`, `route_of`, `cut_roads`. A town to be chosen: `towns_for`, `towns_for_march`, `may_keep`, `nearest_first`. What it would cost: `quote`, `quote_to`, `day_fee_milli`, `stock_days`. A road by itself: `SupplyLines.road_between_px` |
 | Letters | `kernel.letters` (`LetterAnswers`): `letter` by its id, a column `on_board`, `first_unread`, `unseen`, `spy_reports`, `sighting_in` a realm; a letter's date, `Calendar.date_of_day` |
 | World ledger | A figure of the realm by its metric's name, `kernel.realm.figure(metric)`: the army's quality is no key of `state.metrics` but the mean of the regiments' training (`ArmyTraining`) |
-| Laws | `kernel.laws` (`LawAnswers`): `decreed`, `decree_id`; `LawSystem.def`; what one would do at another value, `LawAhead.of` (it settles a copy: keep the answer until what it read changes); who minds a decree that was given, `LawJudgement.objection` |
+| Laws | `kernel.laws` (`LawAnswers`): `decreed`, `decree_id`; `LawRule.def`; what one would do at another value, `LawAhead.of` (it settles a copy: keep the answer until what it read changes); who minds a decree that was given, `LawJudgement.objection` |
 | War room | `kernel.war_room` (`WarRoomAnswers`): the crown's units as `pieces`, `pieces_on` a sheet or `split_by` it, `place_of`, `pennant_of`, `tag_of`, `figures_of`; what the king was told, `hints`, `hint_of`, `hazards`, `rides` (`told_key` is the change key); a slip's lines, `ground_lines`, `supposed_lines`, `slip_of`; the folio, `brief_of`, `sections_of`, `arms_of`; a supposed piece's `sides`, `side_at`. The room's view asks its own, which stand in `WarRoomViewState`: `room`, `units`, `sight`, `orders`, `couriers`, `land`, `letters`. `WarPlans.*`, `WarGround.on_land`, `WarSheets.series`, `WarFront.*` |
-| Costs | `OrderCost.gold_of`, `OrderCosts.opinion_seats_of` |
+| Costs | `OrderCost.gold_of`, `OrderCost.opinion_seats_of` |
 
 ### 6.3 Change keys
 

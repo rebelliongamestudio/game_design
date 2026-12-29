@@ -205,7 +205,7 @@ static func __conceded(asked: Demand, terms: String) -> String:
 
 ## Half of the way to a range law's value, never more than half; a choice and a last step have none.
 static func __half(repo: DataRepository, state: GameState, asked: Demand) -> String:
-	if not LawSystem.def(repo, asked.law).is_range():
+	if not LawRule.def(repo, asked.law).is_range():
 		return ""
 	var now := int(LawSystem.decreed(repo, state, asked.law))
 	@warning_ignore("integer_division")  # whole steps
@@ -225,7 +225,7 @@ static func __shut(repo: DataRepository, state: GameState, faction: String, para
 
 
 static func __has_risen(state: GameState, faction: String) -> bool:
-	return state.factions[faction].stage in [FactionCourse.OPEN_REVOLT, FactionCourse.DEPOSITION]
+	return state.factions[faction].stage in [FactionStage.OPEN_REVOLT, FactionStage.DEPOSITION]
 
 
 static func __known(f: Faction) -> bool:

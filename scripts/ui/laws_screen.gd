@@ -84,8 +84,8 @@ func _build_rows() -> void:
 	var repo := session.kernel.data
 	for pg: String in PAGES:
 		var last := ""
-		for law: String in LawSystem.codes_on(repo, pg):
-			var group := LawSystem.def(repo, law).group
+		for law: String in LawRule.codes_on(repo, pg):
+			var group := LawRule.def(repo, law).group
 			var rw: LawRow = ROW.instantiate()
 			rw.name = "Law_" + law
 			%Rows.add_child(rw)
@@ -107,7 +107,7 @@ func __lay_down() -> void:
 	for rw: LawRow in _rows:
 		rw.reset()
 	__against = null
-	__hold(String(LawSystem.codes_on(session.kernel.data, _page)[0]))
+	__hold(String(LawRule.codes_on(session.kernel.data, _page)[0]))
 
 
 func __hold(law: String) -> void:
@@ -118,7 +118,7 @@ func __hold(law: String) -> void:
 
 ## The page of `law`, with the law in hand.
 func take_in_hand(law: String) -> void:
-	show_page(LawSystem.def(session.kernel.data, law).tab)
+	show_page(LawRule.def(session.kernel.data, law).tab)
 	if __held != law:
 		__take(law)
 
@@ -141,7 +141,7 @@ func show_page(pg: String) -> void:
 	for p: String in PAGES:
 		page_button(p).set_pressed_no_signal(p == pg)
 	for rw: LawRow in _rows:
-		rw.visible = LawSystem.def(session.kernel.data, rw.law()).tab == pg
+		rw.visible = LawRule.def(session.kernel.data, rw.law()).tab == pg
 	_close_detail()
 	__lay_down()
 	%Scroll.scroll_vertical = 0

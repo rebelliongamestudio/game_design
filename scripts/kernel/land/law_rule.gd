@@ -76,3 +76,63 @@ func values() -> Array[String]:
 	for level in range(lowest, highest + 1):
 		out.append(str(level))
 	return out
+
+
+## A law; null for a code that is none.
+static func def(repo: DataRepository, law: String) -> LawRule:
+	return repo.laws.get(law)
+
+
+## The laws on one page (economy | politics | military), in file order.
+static func codes_on(repo: DataRepository, tab: String) -> Array:
+	var out: Array = []
+	for code in repo.laws:
+		if repo.laws[code].tab == tab:
+			out.append(code)
+	return out
+
+
+## A param as the law's own value: its digits or its text, and a range's whole number
+## in its plain digits ("06" and "+6" are "6"), so the stored value is one
+## spelling and an unchanged value reads as unchanged.
+static func canonical(repo: DataRepository, law: String, raw: Variant) -> String:
+	var text := __text_of(raw)
+	var d := def(repo, law)
+	if d != null and d.is_range() and text.is_valid_int():
+		return str(int(text))
+	return text
+
+
+## A value as the law's String: a whole number (or a float that is one) its
+## digits, anything else its text.
+static func __text_of(raw: Variant) -> String:
+	if raw is int:
+		return str(raw)
+	if raw is float and is_equal_approx(float(raw), roundf(float(raw))):
+		return str(int(roundf(float(raw))))
+	return str(raw).strip_edges()
+
+
+## A law at a value, for a reason line: a message whose `law_phrase` param
+## ("<law>:<value>") the screen words (Words: locale law.phrase_<law>_<value>
+## when it has one, else from the law's label).
+static func phrase(law: String, value: String) -> Dictionary:
+	return Msg.make("law.phrase", {"law_phrase": "%s:%s" % [law, value]})
+
+
+## The points a decree of `law` = `value` brings `axis` a month: the monthly drift amounts of that value's
+## rows together (a range law's blank-value row counts amount x (value - default)).
+static func decree_points(repo: DataRepository, law: String, value: String, axis: String) -> int:
+	var d := def(repo, law)
+	if d == null:
+		return 0
+	var sum := 0.0
+	for row in repo.law_effects:
+		if row.law_code != law or not row.on_axis(axis) or row.once:
+			continue
+		var amount := row.worth(repo)
+		if row.value == "" and d.is_range():
+			sum += amount * float(int(value) - int(d.default_value))
+		elif row.value == value:
+			sum += amount
+	return roundi(sum)

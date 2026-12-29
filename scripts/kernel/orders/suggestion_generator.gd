@@ -139,7 +139,7 @@ static func adviser_seat(report: TickReport, req: ActionRequest) -> String:
 ## nothing (the law already stands there), so no suggestion re-sends a decree.
 func _law_sug(state: GameState, seat: String, law: String, step: int, value: String,
 		pitch_key: String) -> Array:
-	var d := LawSystem.def(data, law)
+	var d := LawRule.def(data, law)
 	if d == null:
 		return []
 	var now := LawSystem.decreed(data, state, law)

@@ -20,7 +20,6 @@ extends RefCounted
 ## whole number from data; the die is one saved GameState.rng draw a fight.
 
 
-
 ## The stance a regiment fights in today (ArmySystem.STANCE_DEFAULT when its
 ## state names none — an old save's, or a foe's the AI never set).
 static func stance_of(state: GameState, code: String) -> String:

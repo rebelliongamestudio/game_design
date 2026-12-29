@@ -13,24 +13,6 @@ const TONE_DELTAS := {
 }
 
 
-## Rows of the action tables that no system carries out: not built yet, or
-## retired (validate_formation says why). `executes` is what everything asks
-## before it offers, promises or charges an order; a code leaves its list with
-## the change that builds it.
-const UNBUILT := ["COURT_MARRIAGE", "GUARD_ADJUST", "SEAT_UNLOCK"]
-const RETIRED := ["BATTLE_FORMATION"]
-## The kinds of area task (`task_kinds`) that nothing carries out yet: the same rule, one level down.
-const UNBUILT_TASKS := ["destroy", "raid"]
-
-static func executes(repo: DataRepository, code: String) -> bool:
-	return repo.actions.has(code) and not code in UNBUILT and not code in RETIRED
-
-
-## The kinds of area task that ArmyTasks carries out, in the table's order.
-static func task_kinds(repo: DataRepository) -> Array:
-	return repo.task_kinds.keys().filter(func(kind: String) -> bool: return not kind in UNBUILT_TASKS)
-
-
 func _init(d: DataRepository) -> void:
 	data = d
 
@@ -46,7 +28,7 @@ static func check_offers(offers: Array[OrderOffer], repo: DataRepository, state:
 func validate(req: ActionRequest, state: GameState, task_target_observed := true) -> Dictionary:
 	if not data.actions.has(req.action_code):
 		return Msg.make("order.refused.unknown_action", {"action": req.action_code})
-	if req.action_code in UNBUILT:
+	if req.action_code in ActionRule.UNBUILT:
 		return Msg.make("order.refused.not_built", {"action": data.action_named(req.action_code)})
 	if FactionCourse.crown_is_lost(state):
 		return Msg.make("order.refused.crown_lost")
@@ -57,7 +39,7 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 		return answered.error
 	if req.action_code in ARMY_TASK_CODES:
 		var kind := str(req.params.get("kind", ""))
-		if req.action_code == "ARMY_TASK" and kind in UNBUILT_TASKS:
+		if req.action_code == "ARMY_TASK" and kind in TaskKind.UNBUILT:
 			return Msg.make("order.refused.not_built", {"action": TaskKind.name_of(data, kind)})
 	if req.action_code == "ARMY_RECRUIT":
 		if req.target != "":
@@ -217,7 +199,7 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 			var soon := HouseSummons.refusal(data, state, family, wanted)
 			if not Msg.is_ok(soon):
 				return soon
-			var fee := needs + float(CourierSystem.fee_gold(data, CourierKind.ORDINARY))
+			var fee := needs + float(CourierKind.fee_of(data, CourierKind.ORDINARY))
 			if Purses.available_gold(state) < fee:
 				return Purses.too_dear(state, fee, Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": int(fee)}))
 		"HOUSE_COUNTER":
@@ -332,7 +314,7 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 			var kept := ScorchedLand.refusal(data, state, String(req.params.get("province", "")))
 			if not Msg.is_ok(kept):
 				return kept
-			var fee := CourierSystem.fee_gold(data, CourierKind.ORDINARY)
+			var fee := CourierKind.fee_of(data, CourierKind.ORDINARY)
 			if Purses.available_gold(state) < fee + needs:
 				return Purses.too_dear(state, fee + needs, Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": fee}))
 		Learnings.ORDER:
@@ -360,8 +342,8 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 			if riding != null:
 				return Msg.make("order.refused.spy_rides", {"place": MapManors.place_label(data, state, to),
 					"days": maxi(CourierSystem.days_left(data, state, riding), 1)})
-			if Purses.available_gold(state) < needs + float(CourierSystem.fee_gold(data, CourierKind.SPY)):
-				return Purses.too_dear(state, needs + float(CourierSystem.fee_gold(data, CourierKind.SPY)), Msg.make("order.refused.spy_no_fee"))
+			if Purses.available_gold(state) < needs + float(CourierKind.fee_of(data, CourierKind.SPY)):
+				return Purses.too_dear(state, needs + float(CourierKind.fee_of(data, CourierKind.SPY)), Msg.make("order.refused.spy_no_fee"))
 			# A spy out past the fuse is lost with his fee:
 			# refuse the ride he could never finish.
 			var days := CourierSystem.spy_eta_days(data, state, to)
@@ -686,7 +668,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			var rate := int(req.params["rate"])
 			WorkshopSystem.set_rate(state, cell, rate)
 			effects.append(Effect.Note.new("manor", Msg.make("outcome.workshop.rate", {"manor": cell,
-				"rate_word": WorkshopSystem.rate_word(data, rate)})))
+				"rate_word": WorkshopRate.word_of(data, rate)})))
 		"MANOR_SEIZE":
 			# The skeleton (MANOR_SYSTEM.md §5): the outcome is automatic success
 			# until the military system can roll defence against the host.
@@ -843,7 +825,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 			var to := Vector2(float(req.params["x"]), float(req.params["y"]))
 			var place: Variant = MapManors.place_label(data, state, to)
 			var c := CourierSystem.dispatch_spy(data, state, to)
-			_apply(state, effects, "treasury", -float(CourierSystem.fee_gold(data, CourierKind.SPY)),
+			_apply(state, effects, "treasury", -float(CourierKind.fee_of(data, CourierKind.SPY)),
 				Msg.make("outcome.spy.fee", {"place": place}))
 			var days := CourierSystem.days_left(data, state, c)
 			effects.append(Effect.Note.new("intel", Msg.make("outcome.spy.rides", {"place": place, "n": days})))
@@ -909,7 +891,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 		"HOUSE_SUMMON":
 			var family := HouseContract.find(data, state, str(req.params["house"]))
 			var c := HouseSummons.send(data, state, family, req.params.get("regiments", []))
-			_apply(state, effects, "treasury", -float(CourierSystem.fee_gold(data, CourierKind.ORDINARY)),
+			_apply(state, effects, "treasury", -float(CourierKind.fee_of(data, CourierKind.ORDINARY)),
 				Msg.make("outcome.summons.fee", {"house": family}))
 			effects.append(Effect.Note.new("army", Msg.make("outcome.summons.rides",
 				{"house": family, "n": CourierSystem.days_left(data, state, c)})))
@@ -987,7 +969,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 		ScorchedLand.ORDER:
 			var province := String(req.params["province"])
 			var c := ScorchedLand.send(data, state, province)
-			_apply(state, effects, "treasury", -float(CourierSystem.fee_gold(data, CourierKind.ORDINARY)),
+			_apply(state, effects, "treasury", -float(CourierKind.fee_of(data, CourierKind.ORDINARY)),
 				Msg.make("outcome.waste.fee", {"province": province}))
 			effects.append(Effect.Note.new("army", Msg.make("outcome.waste.rides",
 				{"province": province, "n": CourierSystem.days_left(data, state, c)})))
@@ -1128,7 +1110,7 @@ func _send_courier(state: GameState, effects: Array[Effect], code: String, order
 	if state.next_courier_id == before:
 		effects.append(Effect.Note.new("army", Msg.make("outcome.courier.carries_too", {"regiment": code, "what": what, "n": days})))
 		return sent
-	_apply(state, effects, "treasury", -float(CourierSystem.fee_gold(data, CourierKind.ORDINARY)),
+	_apply(state, effects, "treasury", -float(CourierKind.fee_of(data, CourierKind.ORDINARY)),
 		Msg.make("outcome.courier.fee", {"regiment": code}))
 	effects.append(Effect.Note.new("army", Msg.make("outcome.courier.rides", {"regiment": code, "what": what, "n": days})))
 	return sent
@@ -1182,7 +1164,7 @@ func _send_supply(state: GameState, effects: Array[Effect], code: String, order:
 ## direction. A re-send's params match no variant but the blank, drift-free row.
 func _decree(state: GameState, effects: Array[Effect], req: ActionRequest, adviser := "") -> Dictionary:
 	var law := str(req.params["law"])
-	var value := LawSystem.canonical(data, law, req.params["value"])
+	var value := LawRule.canonical(data, law, req.params["value"])
 	var again := LawDecrees.is_resend(data, state, law, value)
 	var sent := EventEffects.send_decree(data, state, effects, law, value, adviser)
 	effects.append(Effect.Note.new("law", sent.reason))
@@ -1193,7 +1175,7 @@ func _decree(state: GameState, effects: Array[Effect], req: ActionRequest, advis
 
 ## A supply courier's fee and the army line saying when he gets there.
 func _courier_fee(state: GameState, effects: Array[Effect], c: Courier, what: Variant) -> void:
-	_apply(state, effects, "treasury", -float(CourierSystem.fee_gold(data, CourierKind.ORDINARY)),
+	_apply(state, effects, "treasury", -float(CourierKind.fee_of(data, CourierKind.ORDINARY)),
 		Msg.make("outcome.courier.fee_to", {"what": what}))
 	var days := CourierSystem.days_left(data, state, c)
 	effects.append(Effect.Note.new("army", Msg.make("outcome.courier.rides_to", {"what": what, "n": days})))
@@ -1208,7 +1190,7 @@ func __judge(state: GameState, code: String, params: Dictionary, decreed: Dictio
 	var sig: Dictionary = row.leaning if row != null else {}
 	var named: Variant = data.action_named(code)
 	var drift := OpinionDrift.apply(data, state, sig, named, row != null and row.monthly, adviser)
-	var over: Variant = LawEffects.phrase(String(decreed["law"]), String(decreed["value"])) if decreed.has("value") else named
+	var over: Variant = LawRule.phrase(String(decreed["law"]), String(decreed["value"])) if decreed.has("value") else named
 	var law := String(decreed["law"]) if code == CourierOrder.Decree.ACTION and decreed.has("value") else ""
 	CouncilDebates.open(data, state, code, over, sig, drift, law, law_before)
 	return drift
@@ -1222,7 +1204,7 @@ func apply_court_reaction(answer: CourtAnswer, state: GameState) -> void:
 		if state.characters.has(id) and delta != 0:
 			state.characters[id].change_opinion(delta, Msg.make(TONE_REASON, {"tone": answer.tone}), state.tick)
 	for promise in answer.promises:
-		if not executes(data, promise.code):
+		if not ActionRule.executes(data, promise.code):
 			continue   # nothing could ever keep it
 		var due := promise.tick_due
 		if due <= 0:

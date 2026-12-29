@@ -38,7 +38,7 @@ static func card(repo: DataRepository, state: GameState, faction: String) -> Fac
 static func __say_standing(page: FactCard, repo: DataRepository, state: GameState) -> void:
 	var faction := page.code
 	page.say("faction_stage", repo.faction_stages[state.factions[faction].told].named())
-	if state.factions[faction].told == FactionCourse.OPEN_REVOLT and (RevoltReport.is_open(state, faction) or RevoltReport.is_over(state, faction)):
+	if state.factions[faction].told == FactionStage.OPEN_REVOLT and (RevoltReport.is_open(state, faction) or RevoltReport.is_over(state, faction)):
 		__say_war(page, repo, state)
 	else:
 		__say_terms(page, repo, state)

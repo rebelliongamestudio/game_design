@@ -222,7 +222,7 @@ func test_the_quotes_are_the_orders_with_their_price() -> void:
 	var plan := SiegePage.plan_quote(siege.repo, siege.state, siege.town, {"ladders": 100})
 	assert_eq(plan.reason, Msg.ok())
 	assert_eq([plan.filing_gold, plan.courier_gold, plan.local], [int(OrderCost.gold_of(siege.repo, "SIEGE_PLAN")),
-		CourierSystem.fee_gold(siege.repo, CourierKind.ORDINARY), false])
+		CourierKind.fee_of(siege.repo, CourierKind.ORDINARY), false])
 	assert_eq(siege.give(plan.requests[0]), Msg.ok())
 	assert_eq(_page(siege.near).works[3].men, 100)
 	assert_eq(SiegePage.storm_quote(siege.repo, siege.state, siege.town).reason,

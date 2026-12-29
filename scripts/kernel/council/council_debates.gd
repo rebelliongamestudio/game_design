@@ -35,7 +35,7 @@ static func open(data: DataRepository, state: GameState, order: String, label: V
 	debate.since_day = state.absolute_day()
 	if law != "":
 		debate.law = law
-		debate.was = int(law_before) if LawSystem.def(data, law).is_range() else law_before
+		debate.was = int(law_before) if LawRule.def(data, law).is_range() else law_before
 	state.debate = debate
 	MissiveLog.add(data, state, CouncilLetters.council_debate(debate))
 
@@ -73,7 +73,7 @@ static func __withdrawable(state: GameState, debate: CouncilDebate) -> bool:
 	if debate.law == "":
 		return false
 	var now: LawDecree = state.law_decree.get(debate.law)
-	return now != null and now.day == debate.since_day and LawEffects.phrase(debate.law, now.value) == debate.label
+	return now != null and now.day == debate.since_day and LawRule.phrase(debate.law, now.value) == debate.label
 
 
 ## Whether a ruling's `params` ask for the decree to be taken back with it.
@@ -141,7 +141,7 @@ static func __withdraw(data: DataRepository, state: GameState, debate: CouncilDe
 	var out: Array[Effect] = []
 	out.append_array(OrderCosts.charge(data, state, CourierOrder.Decree.ACTION, "", debate.opposes))
 	var sent := EventEffects.send_decree(data, state, out, debate.law,
-		LawSystem.canonical(data, debate.law, debate.was), debate.opposes)
+		LawRule.canonical(data, debate.law, debate.was), debate.opposes)
 	out.append(sent)
 	out.append(Effect.Note.new("law", sent.reason))
 	return out

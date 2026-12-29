@@ -2,6 +2,9 @@ class_name FactionStage
 extends WordedRow
 ## A stage a faction can stand at: a row of data/council/faction_escalation.csv.
 
+const OPEN_REVOLT := "open_revolt"   ## a faction in arms (Revolts)
+const DEPOSITION := "deposition"     ## and one that has won
+
 var stage_code := ""
 var rank := 0                  ## 1 for the first
 var label := ""

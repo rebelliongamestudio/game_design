@@ -4,6 +4,12 @@ extends WordedRow
 ## data/realm/policy_actions_domain.csv. What it always costs is its OrderCost, what the council
 ## thinks of it its ActionSignature: both tables also hold codes that are no order.
 
+## Rows of the action tables that no system carries out: not built yet, or retired (ActionSystem's
+## `validate_formation` says why). `executes` is what everything asks before it offers, promises or charges
+## an order; a code leaves its list with the change that builds it.
+const UNBUILT := ["COURT_MARRIAGE", "GUARD_ADJUST", "SEAT_UNLOCK"]
+const RETIRED := ["BATTLE_FORMATION"]
+
 ## gold cost formula name -> balance key
 const PRICES: Dictionary[String, String] = {
 	"spy_cost": "spy_cost",
@@ -36,3 +42,8 @@ func named() -> Variant:
 
 func gold_cost(data: DataRepository) -> float:
 	return data.bal(price_key) if price_key != "" else 0.0
+
+
+## Whether an order of `code` is carried out.
+static func executes(repo: DataRepository, code: String) -> bool:
+	return repo.actions.has(code) and not code in UNBUILT and not code in RETIRED

@@ -240,7 +240,6 @@ func build() -> void:
 	if national_flags and national_flags.ctx != null: national_flags.measure(ctx.houses())
 
 
-
 ## Choose the settlements for this camera position; true when it did. A move
 ## under map3d_house_rebuild_move_m is ignored.
 func refresh(camera_xz: Vector2) -> bool:
