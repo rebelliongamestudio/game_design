@@ -12,7 +12,7 @@
     python3 assets/imagegen/install_map_art.py arms       # A-xxx -> assets/2D/arms/<pack>/<key>.png (ARMS_PACK=id, default data/world/maps.csv's) (house and kingdom arms)
     python3 assets/imagegen/install_map_art.py army_paintings  # B-37..42 -> assets/2D/paintings/armies/<piece>.png (army card)
     python3 assets/imagegen/install_map_art.py app_icon   # X-01 -> icon.png (the game's application icon)
-    python3 assets/imagegen/install_map_art.py events     # V-35..V-57 (event_art.csv) -> assets/2D/events/illustrations/<event_id>.png (the audience window's event band)
+    python3 assets/imagegen/install_map_art.py events     # the V- pictures of data/story/event_art.csv -> assets/2D/events/illustrations/<art_id>.png (the audience window's event band)
     python3 assets/imagegen/install_map_art.py courier_paintings  # B-43..47 -> assets/2D/paintings/couriers/<key>.png (courier card, the desk's receipt)
     python3 assets/imagegen/install_map_art.py war_tools  # W-61..68, U-61 -> assets/2D/war_room/tools/<key>.png (the WAR ROOM's tool roll)
     python3 assets/imagegen/install_map_art.py missive  # U-20..26 -> assets/2D/ui/missive_board/<key>.png (the Missive board)
@@ -520,15 +520,22 @@ def _pick(hits: list, seed: str) -> list:
     return [h for h in hits if h.stem.endswith(suffix)] or hits
 
 
-def install_paintings(size: tuple = PAINT_SIZE, table: str = "estate_paint_art.csv",
+def install_paintings(size: tuple = PAINT_SIZE, table: str | Path = "estate_paint_art.csv",
                       dest: Path | None = None, key_column: str = "key",
                       src: str = "estates", cover: bool = False) -> int:
     rows = list(csv.DictReader((HERE / table).open(encoding="utf-8")))
     dest = dest or ROOT / "assets" / "2D" / "paintings" / "estates"
     dest.mkdir(parents=True, exist_ok=True)
     done = 0
+    cuts: dict = {}  # key -> the seed and focus its first row gives; the rows of one key agree
     for r in rows:
         art_id, key, seed = r["art_id"], r[key_column], r.get("seed", "").strip()
+        cut = (seed, r.get("focus_y", "").strip())
+        if key in cuts:
+            if cuts[key] != cut:
+                raise ValueError("%s: the rows of %s differ in seed or focus_y" % (Path(table).name, key))
+            continue
+        cuts[key] = cut
         hits = sorted((HERE / "out" / src).glob("%s_*.png" % art_id))
         hits = _pick(hits, seed)
         if not hits:
@@ -547,9 +554,10 @@ def install_paintings(size: tuple = PAINT_SIZE, table: str = "estate_paint_art.c
     return done
 
 
-## The audience window's event band (chapter 0): library
-## V-35..V-57 on the wide [C-EVENT] canvas, mapped to an event_id by
-## event_art.csv. Drawn across the top of the audience window as a band about
+## The audience window's event band: library V- on the wide [C-EVENT] canvas.
+## data/story/event_art.csv, which the game reads too, says which picture an
+## event shows; events may share one, and each picture is installed once, under
+## its own id. Drawn across the top of the audience window as a band about
 ## 740 x 170 design px (EventArt in conversation.tscn), so EVENT_SIZE is that
 ## band's shape at roughly 1.7x — the art is a painting, not a crisp icon, and
 ## the render is only 1536 wide to begin with. The band is far flatter than
@@ -560,8 +568,9 @@ EVENT_SIZE = (1280, 294)
 
 
 def install_events(size: tuple = EVENT_SIZE) -> int:
-    return install_paintings(size, "event_art.csv", ROOT / "assets" / "2D" / "events" / "illustrations",
-                             key_column="event_id", src="events", cover=True)
+    return install_paintings(size, ROOT / "data" / "story" / "event_art.csv",
+                             ROOT / "assets" / "2D" / "events" / "illustrations",
+                             key_column="art_id", src="events", cover=True)
 
 
 ## The army card's painting: library B-37..B-42 on the

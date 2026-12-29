@@ -94,6 +94,7 @@ intel,world_rules
 story,events
 story,event_choices
 story,event_presenters
+story,event_art
 story,chapter_events
 story,chapter_event_choices
 story,chapter_branches

@@ -4380,7 +4380,7 @@ background, no numerals, no text [C-ICON]
 
 ## 8. 事件插图 `V-`
 
-> 事件插图是手绘风格的画，画法以出图流程的 "Painted event art" 为准：条目动手画时在 `assets/imagegen/event_painted_prompts.csv` 有自己的一行，在那之前以本章的文字起稿。`assets/imagegen/event_art.csv` 把编号对应到 `event_id`。
+> 事件插图是手绘风格的画，画法以出图流程的 "Painted event art" 为准：条目动手画时在 `assets/imagegen/event_painted_prompts.csv` 有自己的一行，在那之前以本章的文字起稿。`data/story/event_art.csv` 把编号对应到 `event_id`。
 >
 > `V-01`~`V-34`（§8.1~§8.4）是泛型场景，写给 3:2 的 `[C-SCENE]`；游戏里用的是 §8.6 的，写给宽带 `[C-EVENT]`。
 >
@@ -4702,7 +4702,7 @@ above, cold slate blue with the comet in pale ochre [C-SCENE]
 
 ### 8.6 第零章 · 卢顿之约（`V-35` 起）
 
-> 序章与战事的节拍（`game_story/chapter_0/chapter_0_events.md`、`war_events.md`）。哪些 `event_id` 用哪一幅，见 `assets/imagegen/event_art.csv`。
+> 序章与战事的节拍（`game_story/chapter_0/chapter_0_events.md`、`war_events.md`）。哪些 `event_id` 用哪一幅，见 `data/story/event_art.csv`。
 >
 > **几个变体共用一幅时，只画每个变体里都成立的东西**：
 >
