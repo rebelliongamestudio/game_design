@@ -199,7 +199,7 @@
   "label": "Knight",
   "source": "Tripo 3D (paid plan) heavy cavalryman reduced and baked in Blender, rigged with Auto-Rig Pro on the ARP armoured horse, a 2.7 m lance and a heater shield; rig and clips made in assets/3D/model_wip/blender_output/units/heavy_cavalryman/heavy_cavalryman_05_steel.blend, installed by tools/units3d/cavalry_arp/game_export.py",
   "stride_m": 4.1602,
-  "tris": 23605,
+  "tris": 23344,
   "weights": {
    "horse": "ARP horse bind (the horse pipeline's weights.sh)",
    "rider": "ARP bind, plates rigid per piece, the skirt's panels, knee and shoulder plates, visor on bones of their own"

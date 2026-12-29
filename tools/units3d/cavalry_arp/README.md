@@ -45,7 +45,7 @@ import, then the pivot steps below.
   bones off controls): the pivot blends the rider by its locals, so every joint is its parent's child.
   ARP's bendy bones (5 segments on the horse's thighs, upper arms, lower legs, `spine_02.x`) are plain
   bones in glTF; the difference is the bend's curvature along those bones.
-- **Mesh** `cavalry`: man, `Kit` (plate and mail), `Gauntlets`, horse, lance and shield merged, 23,605 triangles, posed at rest = STANDBY's
+- **Mesh** `cavalry`: man, `Kit` (plate and mail), `Gauntlets`, horse, lance and shield merged, 23,344 triangles, posed at rest = STANDBY's
   first frame (mounted, lance upright; the map sizes a piece from its rest mesh, 3.654 m). ONE material `cavalry_atlas`
   on a 4096 x 2048 atlas: man (0, 0)-(0.5, 1) 2048 px, horse (0.5, 0.25) 1536 px, lance (0.875, 0.75) 512 px, shield
   (0.5, 0) 512 px, kit and gauntlets (0.625, 0) 1024 x 512; metallic x `GAME_METAL` 0.45 as the infantry's (a near-pure metal mirrors the dark map). The
@@ -64,7 +64,7 @@ import, then the pivot steps below.
   every figure, and it raises no figure's box (`test_the_hidden_crest_never_raises_the_cavalry_box`);
   `Map3DDuelShow` shows it on its two champions. `crest.gates()` measures it over every shipped clip: at least
   0.32 m from the lance and 0.14 m from the horse; in REST its only vertices sunk into the helm are the plumes' roots.
-- **Decimation** (blender-decimate-quality skill, its `decikit`): the man (11,680 triangles), the shield (264) and the
+- **Decimation** (blender-decimate-quality skill, its `decikit`): the man (11,419 triangles), the shield (264) and the
   horse (10,653) come in at their budget. The lance is cut here: the head and butt cap COLLAPSE to 800 triangles, the
   shaft between them rebuilt as an 8-sided tube (the skill: never collapse a slender part) on one line of the source's
   own wood texels. The ends do not pass `audit_decimate` (they are 1,988 loose pieces in the source, and about a third
