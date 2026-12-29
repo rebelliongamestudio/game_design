@@ -25,9 +25,6 @@ class Drawn:
 
 
 static func step(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, pieces: Dictionary) -> void:
-	var state := game.state()
-	if state == null:
-		return
 	var riding: Array[Map3DPiece] = []
 	var yielding: Array[Map3DPiece] = []
 	for piece: Map3DPiece in pieces.values():
@@ -37,11 +34,11 @@ static func step(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, p
 			riding.append(piece)
 		if piece.battle.yields != 0 or piece.battle.hurried or piece.battle.aside != 0 or piece.battle.braced:
 			yielding.append(piece)
-	if riding.is_empty() and yielding.is_empty() and state.battles.is_empty():
+	if riding.is_empty() and yielding.is_empty() and not game.battles.has_any():
 		return
 	var day_s := ctx.repo.bal("time_day_seconds")
 	var share := game.march_share()
-	var today := state.absolute_day()
+	var today := game.time.today()
 	for piece in riding:
 		var ride := piece.battle.ride
 		# the state turns to the next day a little before the day is over on the map: he rides it out
@@ -49,7 +46,7 @@ static func step(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, p
 		if ride.t >= ride.ends or ride.t < 0.0:
 			__end(piece)
 	if not game.settling():
-		for battle: Battle in state.battles:
+		for battle in game.battles.fought():
 			__set_out(ctx, cam, game, pieces, battle, today, share * day_s)
 	if not riding.is_empty() or not yielding.is_empty():
 		__make_way(ctx, pieces, riding, yielding, game.clock_speed())
