@@ -52,6 +52,12 @@ var revision: int:
 	get: return __revision
 var __revision := 0
 
+## Whether the reign holds anything its last save or load does not: what quitting would lose. The
+## war room's plans count; the marks of what the player has seen do not.
+var unsaved: bool:
+	get: return __unsaved
+var __unsaved := false
+
 ## Whether the write seal runs. Off in release: it hashes the whole state twice a step.
 static var check_writes := OS.is_debug_build()
 
@@ -129,6 +135,7 @@ func step() -> void:
 		__changed = false
 		if __day_running and cmd["kind"] != &"advance_day":
 			__day_ended = __advance_day()
+			__unsaved = true
 		var reply: Variant = (__commands[cmd["kind"]] as Callable).callv(cmd["args"])
 		# A command's events go out before its reply, so whoever handles the
 		# reply already sees what the events changed (the clock's holds).
@@ -136,8 +143,26 @@ func step() -> void:
 		__outbound.append({"id": cmd["id"], "kind": cmd["kind"], "reply": reply})
 		if __changed:
 			__revision += 1
+		__note_unsaved(cmd["kind"], reply)
 	if not __day_running:
 		__seal_state()
+
+## What the command that replied `reply` leaves unsaved (`unsaved`).
+func __note_unsaved(kind: StringName, reply: Variant) -> void:
+	match kind:
+		&"save_campaign":
+			if reply:
+				__unsaved = false
+		&"load_campaign":
+			if reply == Result.OK:
+				__unsaved = false
+		&"restart":
+			__unsaved = false
+		&"mark_missive_read", &"mark_missives_seen", &"mark_card_seen", &"mark_matters_heard":
+			pass
+		_:
+			if __changed:
+				__unsaved = true
 
 ## The outbound queue, emptied: replies `{id, kind, reply}` in the order their
 ## commands ran, and events `{id: 0, kind, payload}` where they were raised.
@@ -586,6 +611,7 @@ func __deploy_drafts() -> WarDrafts.Outcome:
 ## `revision`.
 func __plans(done: Variant) -> Variant:
 	if landed(done):
+		__unsaved = true
 		__event(&"plans_changed")
 	return done
 

@@ -131,6 +131,8 @@ func test_a_refused_offer_leaves_the_sheet() -> void:
 ## What the king has just bought is not put to him again in the same breath, though the stores still want it.
 func test_advice_just_taken_is_not_offered_again_that_day() -> void:
 	session.fixture(func(s: GameState) -> void:
+		s.tick = 11   # the month that opens is a winter's: the stores do not fill by themselves in time
+		s.council_phase_kept = CouncilPhase.GUIDED
 		s.metrics["grain"] = 2000.0
 		s.metrics["treasury"] = 8000.0
 		s.advice.clear())

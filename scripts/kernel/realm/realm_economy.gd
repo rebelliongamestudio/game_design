@@ -452,8 +452,13 @@ static func court_province(repo: DataRepository, state: GameState) -> String:
 ## in force where the court sits is `ration` (`market` and `release` feed it
 ## in full). Whole gold (invariant 11).
 static func ration_of(repo: DataRepository, state: GameState) -> int:
+	return ration_under(repo, state, LawSystem.value(repo, state, "grain_ration", court_province(repo, state)))
+
+
+## The same, were `grain_law` in force there.
+static func ration_under(repo: DataRepository, state: GameState, grain_law: String) -> int:
 	var ration := int(roundf(float(court_people(repo, state)) / 1000.0 * repo.bal("ration_gold_per_1000")))
-	if LawSystem.value(repo, state, "grain_ration", court_province(repo, state)) == "ration":
+	if grain_law == "ration":
 		@warning_ignore("integer_division")  # whole gold (invariant 11)
 		ration = ration / 2
 	return ration

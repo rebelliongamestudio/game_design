@@ -412,19 +412,6 @@ func _files_under(path: String, files: Dictionary) -> void:
 	for d: String in ResourceLoader.get_dependencies(path):
 		_files_under(d.get_slice("::", 2) if d.contains("::") else d, files)
 
-func test_r_restarts_to_menu() -> void:
-	var r := _root()
-	await wait_process_frames(2)
-	r.current_screen.start_requested.emit()
-	await wait_process_frames(2)
-	var key := InputEventKey.new()
-	key.keycode = KEY_R
-	key.pressed = true
-	r._unhandled_input(key)
-	await wait_process_frames(2)
-	assert_eq(r.state, GameShell.State.MENU)
-	assert_null(session.kernel.state)
-
 func _menu_btn(r: GameRoot, node_name: String) -> Button:
 	return r.pause_menu().find_child(node_name, true, false)
 
@@ -507,6 +494,7 @@ func test_pause_menu_opens_via_signal_and_restart_returns_to_menu() -> void:
 	_menu_btn(r, "Resume").pressed.emit()
 	assert_false(r.pause_menu().visible, "Resume closes it")
 	session.menu_requested.emit()
+	_menu_btn(r, "Restart").pressed.emit()   # an unsaved reign: asked first
 	_menu_btn(r, "Restart").pressed.emit()
 	await wait_process_frames(2)
 	assert_eq(r.state, GameShell.State.MENU)

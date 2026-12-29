@@ -260,6 +260,14 @@ func test_the_rooms_and_panels_write_no_english_of_their_own() -> void:
 	assert_eq(found, [], "a room's and a panel's words are lines of the table")
 
 
+## The Steward's letter on a house that keeps back its dues.
+func _dues_letter() -> Missive:
+	session.fixture(func(s: GameState) -> void:
+		HouseBook.edit_of(s, "Harrow").unpaid = 40
+		MissiveLog.add(session.kernel.data, s, MonthLetters.dues_withheld(session.kernel.data, s, ["Harrow"])))
+	return session.kernel.state.missives.filter(func(m: Missive) -> bool: return m.kind == "dues")[-1]
+
+
 ## A language chosen in the pause menu while a screen stands open under it: every word on the
 ## screen follows, as if it had been opened in that language.
 func test_an_open_screen_follows_a_change_of_language() -> void:
@@ -274,7 +282,7 @@ func test_an_open_screen_follows_a_change_of_language() -> void:
 	await wait_process_frames(2)
 	var found: Array = []
 	var tab := func(name: String) -> void: r.bottom_bar().button(name).pressed.emit()
-	var letter: Missive = session.kernel.state.missives[0]
+	var letter := _dues_letter()
 	var card := r.reign_screen().detail_panel()
 	var cell := int(MapManors.manors_of_province(session.kernel.data, MapManors.home_province(session.kernel.data, session.kernel.state), session.kernel.state)[0])
 	var opens := {"COURT": func() -> void: pass,
@@ -415,13 +423,12 @@ func test_the_windows_write_no_english_of_their_own() -> void:
 	await wait_process_frames(3)
 	found.append_array(_offences(r).map(func(o: String) -> String: return "RECORD / " + o))
 	r.battles.dossier.hide()
-	if not session.kernel.state.missives.is_empty():
-		r.tools.toggle_war_room()
-		await wait_process_frames(2)
-		_offences(r)
-		r.tools.open_missive_over_war_room(int(session.kernel.state.missives[0].id))
-		await wait_process_frames(3)
-		found.append_array(_offences(r).map(func(o: String) -> String: return "MISSIVE OVER WAR ROOM / " + o))
+	r.tools.toggle_war_room()
+	await wait_process_frames(2)
+	_offences(r)
+	r.tools.open_missive_over_war_room(_dues_letter().id)
+	await wait_process_frames(3)
+	found.append_array(_offences(r).map(func(o: String) -> String: return "MISSIVE OVER WAR ROOM / " + o))
 	_print(found)
 	assert_eq(found, [], "a window's words are lines of the table")
 

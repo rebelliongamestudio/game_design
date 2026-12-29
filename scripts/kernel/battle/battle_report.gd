@@ -275,7 +275,7 @@ static func for_realm(repo: DataRepository, record: BattleRecord, realm: String)
 	out.rounds = record.rounds
 	out.quiet = record.quiet
 	out.place = record.place.duplicate(true) if record.place is Dictionary else record.place
-	__tell_outcome(repo, record.outcome, side, other, out.outcome)
+	__tell_outcome(repo, record, side, other, out.outcome)
 	out.personnel.own.read(record.personnel.side(side).to_dict())
 	out.personnel.enemy.read(KnownStrength.of_record(repo, record, other))
 	if out.participants[0].fled != null:
@@ -309,11 +309,14 @@ static func for_realm(repo: DataRepository, record: BattleRecord, realm: String)
 	return out
 
 
-## How it ended, in the words of the realm on `side`.
-static func __tell_outcome(repo: DataRepository, ended: BattleRecord.Outcome, side: String, other: String,
+## How it ended, in the words of the realm on `side`. An end that names no winner is told by who kept
+## the field (BattleRecord.kept_by); at a town the attackers have won nothing while it stands.
+static func __tell_outcome(repo: DataRepository, record: BattleRecord, side: String, other: String,
 		out: KingReport.Outcome) -> void:
-	if ended != null:
-		out.read(ended.to_dict())
+	if record.outcome != null:
+		out.read(record.outcome.to_dict())
+		if out.winner == "" and (out.town == "" or record.kept_by() == "def"):
+			out.winner = record.kept_by()
 		var words: Variant = end_words(out.why)
 		if words != null:
 			out.reason = words

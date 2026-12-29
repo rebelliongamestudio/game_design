@@ -44,19 +44,19 @@ static func always(data: DataRepository, action_code: String) -> bool:
 ## Apply the action's cost row; `target` replaces the literal "target" in an
 ## op so CHARACTER_PUNISH can charge the punished. [] for exempt actions.
 static func charge(data: DataRepository, state: GameState, action_code: String,
-		target: String) -> Array[Effect]:
+		target: String, adviser := "") -> Array[Effect]:
 	var row: OrderCost = data.order_costs.get(action_code)
 	if row == null or row.cost == "":
 		return []
-	return EventEffects.apply(row.ops_for(target), state, data, "", row.line_of("cost"))
+	return EventEffects.apply(row.ops_for(target), state, data, "", row.line_of("cost"), adviser)
 
 ## The guarantee: charge the row when the order carried no cost of its own
 ## (always rows are charged by ActionSystem regardless). Charged results are
 ## appended to `effects` so narration prints them like any other effect.
 static func ensure(data: DataRepository, state: GameState, effects: Array[Effect], drift: Array[Change.OfOpinion],
-		opinions_before: Dictionary, action_code: String, target: String) -> Array[Effect]:
+		opinions_before: Dictionary, action_code: String, target: String, adviser := "") -> Array[Effect]:
 	if has_cost(data, state, effects, drift, opinions_before):
 		return []
-	var charged := charge(data, state, action_code, target)
+	var charged := charge(data, state, action_code, target, adviser)
 	effects.append_array(charged)
 	return charged

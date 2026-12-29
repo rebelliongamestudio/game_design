@@ -1989,11 +1989,11 @@ msgstr "The courier"
 msgid "card.field.waste_yield"
 msgstr "The harvest"
 
-msgid "card.field.wealth"
-msgstr "Wealth"
-
 msgid "card.field.wasted"
 msgstr "Laid waste"
+
+msgid "card.field.wealth"
+msgstr "Wealth"
 
 msgid "card.field.weather"
 msgstr "Weather"
@@ -2217,10 +2217,10 @@ msgid "card.order.demolish"
 msgstr "Pull down the {building} — {civil} civil goods back"
 
 msgid "card.order.dues_forgive"
-msgstr "FORGIVE THE DUES"
+msgstr "FORGIVE THE DUES — {gold} GOLD FOR THE LETTER"
 
 msgid "card.order.dues_press"
-msgstr "PRESS FOR THE DUES"
+msgstr "PRESS FOR THE DUES — {gold} GOLD FOR THE LETTER"
 
 msgid "card.order.exile"
 msgstr "SEND INTO EXILE"
@@ -3048,10 +3048,10 @@ msgstr "My lord, {faction} will not go quiet by itself. Every month we leave it,
 
 #. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
 msgid "council.template.concern_grain.any.0.text"
-msgstr "Grain stores stand at {value} — thinner than I would like with winter ahead."
+msgstr "Grain stores stand at {value} — thinner than I would like with winter ahead. {pace}"
 
 msgid "council.template.concern_grain.cynical.0.text"
-msgstr "We have {value} Grain. Prayers will not refill a granary, whatever the Chaplain says."
+msgstr "We have {value} Grain. Prayers will not refill a granary, whatever the Chaplain says. {pace}"
 
 msgid "council.template.concern_grain_bond.any.0.text"
 msgstr "At this pace the stores hold {value} when the bond falls due, before the harvest is counted. The bond asks {line}."
@@ -5259,7 +5259,7 @@ msgid "council.template.law_minds_trouble.any.0.text"
 msgstr "It will be done, Majesty. It is my people who will sit up over it, so forgive me if I do not smile."
 
 msgid "council.template.law_minds_trouble.blunt.0.text"
-msgstr "It will be done. Next time, Majesty, ask me before you seal it and not after."
+msgstr "It will be done, Majesty. Only do not look for me to be glad of it."
 
 msgid "council.template.lesson_aid.any.0.text"
 msgstr "Custom allows an aid on a few occasions, and once for each. Asked for any other reason it brings the same gold, and every house holds it against you."
@@ -5282,6 +5282,9 @@ msgstr "The men fight the better for it, and it shows in the army's quality. It 
 msgid "council.template.lesson_dues_forgive.any.0.text"
 msgstr "The debt is struck out, and they think better of you for it. A house that thinks ill of you keeps back part of its dues, so mind how this one regards you from now on."
 
+msgid "council.template.lesson_dues_forgive_small.any.0.text"
+msgstr "The debt is struck out. It was a small one, and the house thinks no better of you for it. A house that thinks ill of you keeps back part of its dues, so mind how this one regards you from now on."
+
 msgid "council.template.lesson_dues_press.any.0.text"
 msgstr "They have paid what they could, and they will remember being pressed. A house that thinks ill of you keeps back part of its dues, so if nothing else changes, the debt will grow again."
 
@@ -5295,7 +5298,7 @@ msgid "council.template.lesson_faction_split.any.0.text"
 msgstr "They are one member fewer, and weaker by whatever that one brought them. Their leader knows whose gold it was, and will hold it against you."
 
 msgid "council.template.lesson_goods_buy.any.0.text"
-msgstr "The dear part is the factor's own share. What the stores still want, the harvest and the grain law bring for less."
+msgstr "The goods are in the stores from today, and the gold is out of the treasury. The factor's own share is in that price, and it is in the price every time."
 
 msgid "council.template.lesson_goods_sell.any.0.text"
 msgstr "The more the factor has lying with him, the less he pays, and his price recovers as he sells it on. A little every month brings more than a great deal at once."
@@ -6211,6 +6214,20 @@ msgstr "{character} thinks better of you for it."
 
 msgid "court.lesson.up"
 msgstr "{field_lower} up {num}"
+
+#. what the Steward says of the pace of the stores, after her concern for them (ConcernScanner)
+msgid "court.stores.line"
+msgstr "We need {line}."
+
+#. what the Steward says of the pace of the stores, after her concern for them (ConcernScanner)
+msgid "court.stores.never"
+msgstr "Nothing is being added to them as things stand, and we need {line}."
+
+#. what the Steward says of the pace of the stores, after her concern for them (ConcernScanner)
+msgid "court.stores.reached"
+msgid_plural "court.stores.reached"
+msgstr[0] "They gain {gain} a month, and at this pace they reach the {line} we need in {n} month."
+msgstr[1] "They gain {gain} a month, and at this pace they reach the {line} we need in {n} months."
 
 msgid "data.action.aid_ask.label"
 msgstr "Ask the houses for an aid"
@@ -22069,6 +22086,9 @@ msgstr "Forgive, and so small a sum wins you nothing."
 msgid "letter.dues.of_kin"
 msgstr "{kept} {kin}"
 
+msgid "letter.dues.owed"
+msgstr "In all it owes you {gold} gold."
+
 msgid "letter.dues.party"
 msgstr "My lord, House {house} has kept back {gold} of the {dues} gold it owes this month, with the lords who stand against the crown."
 
@@ -22833,8 +22853,14 @@ msgstr "Take the side of {character} and withdraw the decree"
 msgid "letter.order.dues_forgive"
 msgstr "FORGIVE HOUSE {house}"
 
+msgid "letter.order.dues_forgive_for"
+msgstr "FORGIVE HOUSE {house} — {gold} GOLD FOR THE LETTER"
+
 msgid "letter.order.dues_press"
 msgstr "PRESS HOUSE {house}"
+
+msgid "letter.order.dues_press_for"
+msgstr "PRESS HOUSE {house} — {gold} GOLD FOR THE LETTER"
 
 msgid "letter.order.hang_deserters"
 msgstr "Decree: hang deserters"
@@ -26025,7 +26051,7 @@ msgstr "{goods} gold of your own goods to the villages. {what}"
 
 #. a suggestion's tradeoff, by its pitch key (SuggestionGenerator; I18N step 24b)
 msgid "order.tradeoff.grain_ration"
-msgstr "Stretches stores through winter; the villages will grumble."
+msgstr "The court's table takes {saved} civil goods a month less from them, {then} where it is {now} today; the villages will grumble."
 
 msgid "order.tradeoff.granary_harvest"
 msgstr "At {manor} it would take {days_as_days}. Then the land there yields {pct}% more, and at least {share}% of a common harvest in a lean year; {goods} civil goods a month come to your own stores besides. If it stands by this year's harvest, the crown's stores gain {harvest} more."
@@ -27937,6 +27963,9 @@ msgstr "The realm is preserved."
 
 msgid "ui.menu.tagline"
 msgstr "Sixty years · one crown · {count} seats at the table"
+
+msgid "ui.menu.unsaved"
+msgstr "This reign is not saved. Save Game keeps it."
 
 msgid "ui.military.awaiting"
 msgstr "Unknown; awaiting a report"

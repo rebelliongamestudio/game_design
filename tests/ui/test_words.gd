@@ -134,6 +134,8 @@ const RETIRED: Dictionary[String, String] = {
 	"letter.label.province_people": "a line of the Steward's report, now one line a province",
 	"letter.label.province_strategic": "a line of the Steward's report, now one line a province",
 	"letter.label.province_tax": "a line of the Steward's report, now one line a province",
+	"letter.order.dues_forgive": "the withheld dues' order without its price, held by old saves",
+	"letter.order.dues_press": "the withheld dues' order without its price, held by old saves",
 	"letter.title.conduct": "the title of the Marshal's letters on deserters and plunder that names nobody",
 	"outcome.build.granary": "what that granary gave, as an older save's month report holds it",
 }
@@ -284,8 +286,8 @@ func test_a_template_line_reads_its_table_line() -> void:
 	var row: TemplateLine = repo.templates.filter(func(r: TemplateLine) -> bool:
 		return r.key == "concern_grain" and r.trait_code == "")[0]
 	assert_eq(row.words_key, "council.template.concern_grain.any.0")
-	assert_eq(TemplateVoicer.line_for(repo, "concern_grain", [], 0, {"value": 12}),
-		"Grain stores stand at 12 — thinner than I would like with winter ahead.")
+	assert_eq(TemplateVoicer.line_for(repo, "concern_grain", [], 0, {"value": 12, "pace": "We need 40."}),
+		"Grain stores stand at 12 — thinner than I would like with winter ahead. We need 40.")
 
 
 ## A language's table holds no line the English one lacks, and each of its

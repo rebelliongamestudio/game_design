@@ -107,7 +107,7 @@ func test_no_day_runs_behind_a_card_and_no_key_reaches_under_it() -> void:
 	session.clock.set_speed(1)
 	assert_false(root.day.time_may_run())
 	root.cards.card()._input(__key(KEY_R))
-	assert_true(root.cards.stands(), "R does not restart the reign under it")
+	assert_true(root.cards.stands(), "no key reaches under it")
 	assert_true(get_viewport().is_input_handled())
 	root.toggle_pause_menu()
 	root.cards.card()._input(__key(KEY_SPACE))
