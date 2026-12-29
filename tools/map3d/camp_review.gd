@@ -242,7 +242,7 @@ func _spot(ctx: Map3DContext, kind: String) -> Vector2:
 	var repo := ctx.repo
 	var origin := MapCoords.metres_to_pack(repo, Regiment.of(session.kernel.state, _code).at())
 	var woods := Image.load_from_file(repo.map3d_dir().path_join("bake/woods.png"))
-	var sea := Map3DLayerRoads.sea_test(ctx)
+	var sea := Map3DLayerRoads.sea_of(ctx)
 	ctx.clear_ground.find(ctx, Map3DQualityView.new(repo).road_step())
 	ctx.clear_ground.finish()
 	var built := ctx.clear_ground.find(ctx, Map3DQualityView.new(repo).road_step())
@@ -270,7 +270,7 @@ func _spot(ctx: Map3DContext, kind: String) -> Vector2:
 			var p := middle + HALF * Vector2(i % 5 - 2, i / 5 - 2) * 0.5
 			var texel := Vector2i(((p - ctx.bounds.position) / Map3DLayerThemes.FIELD_MAP_M_PER_TEXEL).floor())
 			trees += int(Rect2i(Vector2i.ZERO, woods.get_size()).has_point(texel) and woods.get_pixelv(texel).r > DENSE)
-			wet += int(bool(sea.call(p)) or not MapEconomy.contains_land(repo, ctx.to_pack(p)))
+			wet += int(sea.has(p) or not MapEconomy.contains_land(repo, ctx.to_pack(p)))
 			low = minf(low, ctx.height_at(p))
 			high = maxf(high, ctx.height_at(p))
 		var c := [middle - HALF, middle + Vector2(HALF.x, -HALF.y), middle + HALF, middle + Vector2(-HALF.x, HALF.y)]
