@@ -2716,19 +2716,6 @@ msgstr "密探总管"
 msgid "council.seat.steward.label"
 msgstr "总管"
 
-#. what the Steward says of the pace of the stores, after her concern for them (ConcernScanner)
-msgid "council.stores.line"
-msgstr "要用的是 {line}。"
-
-#. what the Steward says of the pace of the stores, after her concern for them (ConcernScanner)
-msgid "council.stores.never"
-msgstr "照现在的样子一点也不会多，而要用的是 {line}。"
-
-#. what the Steward says of the pace of the stores, after her concern for them (ConcernScanner)
-msgid "council.stores.reached"
-msgid_plural "council.stores.reached"
-msgstr[0] "每月多 {gain}，照这样再过 {n} 个月，就够上要用的 {line} 了。"
-
 msgid "council.template.audience_attend.any.0.text"
 msgstr "陛下，我今天没有要禀报的事。"
 
@@ -5949,6 +5936,19 @@ msgstr "{character}因此更看重你。"
 
 msgid "court.lesson.up"
 msgstr "{field_lower}涨了{num}"
+
+#. what the Steward says of the pace of the stores, after her concern for them (ConcernScanner)
+msgid "court.stores.line"
+msgstr "要用的是 {line}。"
+
+#. what the Steward says of the pace of the stores, after her concern for them (ConcernScanner)
+msgid "court.stores.never"
+msgstr "照现在的样子一点也不会多，而要用的是 {line}。"
+
+#. what the Steward says of the pace of the stores, after her concern for them (ConcernScanner)
+msgid "court.stores.reached"
+msgid_plural "court.stores.reached"
+msgstr[0] "每月多 {gain}，照这样再过 {n} 个月，就够上要用的 {line} 了。"
 
 msgid "data.action.army_camp.label"
 msgstr "让一个团扎营"

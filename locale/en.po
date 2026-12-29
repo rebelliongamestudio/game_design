@@ -2956,20 +2956,6 @@ msgstr "Spymaster"
 msgid "council.seat.steward.label"
 msgstr "Steward"
 
-#. what the Steward says of the pace of the stores, after her concern for them (ConcernScanner)
-msgid "council.stores.line"
-msgstr "We need {line}."
-
-#. what the Steward says of the pace of the stores, after her concern for them (ConcernScanner)
-msgid "council.stores.never"
-msgstr "Nothing is being added to them as things stand, and we need {line}."
-
-#. what the Steward says of the pace of the stores, after her concern for them (ConcernScanner)
-msgid "council.stores.reached"
-msgid_plural "council.stores.reached"
-msgstr[0] "They gain {gain} a month, and at this pace they reach the {line} we need in {n} month."
-msgstr[1] "They gain {gain} a month, and at this pace they reach the {line} we need in {n} months."
-
 msgid "council.template.audience_attend.any.0.text"
 msgstr "Majesty. I have no matter to lay before you today."
 
@@ -6198,6 +6184,20 @@ msgstr "{character} thinks better of you for it."
 
 msgid "court.lesson.up"
 msgstr "{field_lower} up {num}"
+
+#. what the Steward says of the pace of the stores, after her concern for them (ConcernScanner)
+msgid "court.stores.line"
+msgstr "We need {line}."
+
+#. what the Steward says of the pace of the stores, after her concern for them (ConcernScanner)
+msgid "court.stores.never"
+msgstr "Nothing is being added to them as things stand, and we need {line}."
+
+#. what the Steward says of the pace of the stores, after her concern for them (ConcernScanner)
+msgid "court.stores.reached"
+msgid_plural "court.stores.reached"
+msgstr[0] "They gain {gain} a month, and at this pace they reach the {line} we need in {n} month."
+msgstr[1] "They gain {gain} a month, and at this pace they reach the {line} we need in {n} months."
 
 msgid "data.action.aid_ask.label"
 msgstr "Ask the houses for an aid"

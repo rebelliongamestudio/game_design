@@ -39,8 +39,8 @@ func test_no_purchase_is_proposed_while_the_stores_fill_by_themselves() -> void:
 	var line := int(ConcernScanner.line_of(s, data, "grain"))
 	s.metrics["grain"] = float(line - 6000)
 	assert_eq(Calendar.months_to_winter(s.tick), 8, "the second month of spring")
-	for want: Array in [[1000, "council.stores.reached", 6, false], [750, "council.stores.reached", 8, false],
-			[700, "council.stores.reached", 9, true], [0, "council.stores.never", 0, true], [null, "council.stores.line", 0, true]]:
+	for want: Array in [[1000, "court.stores.reached", 6, false], [750, "court.stores.reached", 8, false],
+			[700, "court.stores.reached", 9, true], [0, "court.stores.never", 0, true], [null, "court.stores.line", 0, true]]:
 		var concerns := ConcernScanner.scan(s, data, null, want[0]).filter(func(c: Dictionary) -> bool: return c["metric"] == "grain")
 		var pace: Dictionary = concerns[0]["said"]["pace"]
 		assert_eq(pace["key"], want[1])
