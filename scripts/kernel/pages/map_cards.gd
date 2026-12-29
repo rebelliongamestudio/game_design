@@ -659,7 +659,7 @@ static func manor_actions(repo: DataRepository, state: GameState, cell: int) -> 
 			# button says so; gold only hurries it (HURRY below).
 			specs.append(OrderOffer.make("MANOR_BUILD", {"manor": code, "building": b},
 				Msg.make("card.order.build", {"building_upper": b,
-					"civil": rule.civil_cost, "days": rule.build_days})))
+					"civil": rule.civil_cost, "days": ManorBuildings.days_to_build(repo, state, cell, b)})))
 		# One HURRY per work in progress: gold off the days still to run.
 		var per_click := int(repo.bal("manor_rush_days_per_click"))
 		var rush_gold := per_click * int(repo.bal("build_rush_gold_per_day"))

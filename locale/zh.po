@@ -7551,7 +7551,7 @@ msgid "data.chapter_choice.c0_01m.show_me.label"
 msgstr "带我去看那些地。"
 
 msgid "data.chapter_choice.c0_01n.call_back.label"
-msgstr "路通了就够了，叫他们回来。"
+msgstr "人散了就够了，叫他们回来。"
 
 msgid "data.chapter_choice.c0_01n.camp.label"
 msgstr "让他们扎营，守到完工。"
@@ -7566,7 +7566,7 @@ msgid "data.chapter_choice.c0_01nh.call_back.effects.1"
 msgstr "骑兵进了村，家家关门"
 
 msgid "data.chapter_choice.c0_01nh.call_back.label"
-msgstr "路通了就够了，叫他们回来。"
+msgstr "人散了就够了，叫他们回来。"
 
 msgid "data.chapter_choice.c0_01nh.camp.effects.1"
 msgstr "骑兵进了村，家家关门"

@@ -3,6 +3,7 @@ extends RefCounted
 ## effects promises, against what the state shows afterwards.
 
 
+const InvasionPlay := preload("res://tests/invasion_play.gd")
 const EARLIEST := {"c0_": 6, "war": 7, "c0_01": 1}  ## the month from which a state is taken, by event or by how the id begins
 
 
@@ -121,10 +122,7 @@ static func __set(repo: DataRepository, state: GameState, clause: String, wanted
 		"men_at_works":
 			var code := StoryWorks.nearest(repo, state, value if "=" in clause else "infantry")
 			if wanted and code != "":
-				var at := MapManors.target_point_m(repo, HostMind.KIND_MANOR, str(StoryWorks.site(repo, state).cell))
-				var unit := Regiment.edit_of(state, code)
-				unit.x_m = at.x
-				unit.y_m = at.y
+				InvasionPlay.arrive(repo, state, code, MapManors.target_point_m(repo, HostMind.KIND_MANOR, str(StoryWorks.site(repo, state).cell)))
 		"faction_spent":
 			state.factions.erase(value)
 			FactionSystem.found(repo, state, value, "petition", 60, [])
