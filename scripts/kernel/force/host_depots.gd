@@ -53,6 +53,15 @@ static func settle_month(repo: DataRepository, state: GameState) -> void:
 			HostMind.edit_of(state, host).put_depot(now)
 
 
+## `units` that `host` or the host that left it had in a town of its own go to its depot, over what that would hold; to
+## nobody, where it has none.
+static func take_in(repo: DataRepository, state: GameState, host: String, units: int) -> void:
+	var owner := HostMind.parent_of(state, host) if host != "" else ""
+	if units > 0 and owner != "" and has_one(repo, state, owner):
+		var mind := HostMind.edit_of(state, owner)
+		mind.put_depot(maxi(mind.units, 0) + units)
+
+
 ## Takes up to `units` out of the depot of `host`; what was there of them.
 static func draw(state: GameState, host: String, units: int) -> int:
 	var got := clampi(units, 0, maxi(state.ai_hosts[host].units, 0))

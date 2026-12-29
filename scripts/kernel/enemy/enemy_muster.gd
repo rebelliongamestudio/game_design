@@ -97,10 +97,11 @@ static func __may_come_again(repo: DataRepository, state: GameState, host: Strin
 
 
 ## Whether the column `code` of `host` stands where its own people feed it: the rebels on their own land, and a host of
-## the invasion at its camp. From there on that one eats what it carries and what its road brings (HostRoad).
+## the invasion at its camp or in a town that has become its realm's (TownPasses). Elsewhere that one eats what it carries
+## and what its road brings (HostRoad).
 static func fed_by_the_land(repo: DataRepository, state: GameState, host: String, code: String) -> bool:
 	if not HostMind.is_rebels(state, host):
-		return HostRoad.has_one(repo, state, host) and __is_home(repo, state, host, code)
+		return HostRoad.has_one(repo, state, host) and (__is_home(repo, state, host, code) or __is_in_town_of_ours(repo, state, host, code))
 	var column := Units.row(repo, code, state)
 	return MapOwnership.owner_of(repo, state, ArmyTerrain.province_of(repo, state, column)) == column.kingdom_code
 
@@ -117,6 +118,13 @@ static func __fill_stores(repo: DataRepository, state: GameState, host: String) 
 static func __all_home(repo: DataRepository, state: GameState, host: String) -> bool:
 	var live := ArmySystem.live_regiments(repo, state, host)
 	return not live.is_empty() and live.all(func(code: String) -> bool: return __is_home(repo, state, host, code))
+
+
+static func __is_in_town_of_ours(repo: DataRepository, state: GameState, host: String, code: String) -> bool:
+	var mind := HostMind.of(state, host)
+	return mind.mode == HostMind.MODE_HOLD and mind.target_kind == HostMind.KIND_TOWN \
+		and TownLand.realm_of(repo, state, mind.target_id) == Units.row(repo, code, state).kingdom_code \
+		and MapCoords.within_m(state.foes[code].at(), MapManors.target_point_m(repo, HostMind.KIND_TOWN, mind.target_id), SiegeGround.reach_m(repo, mind.target_id))
 
 
 static func __is_home(repo: DataRepository, state: GameState, host: String, code: String) -> bool:

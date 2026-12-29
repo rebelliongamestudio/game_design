@@ -4,7 +4,7 @@ const SuiteData := preload("res://tests/suite_data.gd")
 const Play := preload("res://tests/invasion_play.gd")
 ## What the card of a town taken by arms says (OccupationCard), whichever side took it.
 
-const OURS: Array[String] = ["taken_since", "taken_from", "taken_garrison", "taken_walls", "taken_stores", "taken_brings", "taken_kept"]
+const OURS: Array[String] = ["taken_since", "taken_from", "taken_garrison", "taken_walls", "taken_stores", "taken_brings", "taken_term", "taken_kept"]
 
 var siege: CrownSiege
 
@@ -83,7 +83,7 @@ func test_a_town_of_ours_that_the_enemy_holds_says_so() -> void:
 	state.occupations[town] = Occupation.make(town, repo.resolve_realm("raider_realm"), repo.resolve_realm("player_realm"), "", "main",
 		by, state.absolute_day() - 5, {})
 	var card := MapCards.burg_card(repo, state, town)
-	assert_eq(__said(repo, state, card), ["taken_since", "taken_by", "taken_brings"])
+	assert_eq(__said(repo, state, card), ["taken_since", "taken_by", "taken_brings", "taken_term"])
 	assert_eq(Msg.key_of(card.subtitle), "map.within_theirs")
 	assert_null(card.fact("controlled_by"), "whose the province is would read as whose the town is")
 	assert_eq(card.fact("taken_since").text["params"]["day"], 6)

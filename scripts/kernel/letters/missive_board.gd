@@ -43,10 +43,10 @@ class Page:
 
 
 ## Whether a letter stops the king and is laid before him as it comes: a spy's report, the first day of his
-## siege, a town he has taken, one the enemy has, the first day of a siege of his capital, and the end of a revolt.
+## siege, a town he has taken, one the enemy has, one that is or will soon be the enemy's for good, the first day of a siege of his capital, and the end of a revolt.
 static func opens_itself(m: Missive) -> bool:
 	return m.kind == "spy" or SiegeLetters.opens_itself(m) or RealmLetters.tells_the_wars_end(m) \
-		or MissiveWriter.tells_a_town_lost(m) or m.kind == CapitalLetters.KIND
+		or MissiveWriter.tells_a_town_lost(m) or m.kind == CapitalLetters.KIND or TownLetters.opens_itself(m)
 
 
 ## A letter's orders as the screen draws them, each checked against the

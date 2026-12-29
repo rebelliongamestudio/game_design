@@ -1,7 +1,7 @@
 class_name TownLand
 extends RefCounted
 ## Where a town lies NOW: its province and its realm, which towns a province has and which of them is its seat.
-## A town goes where its own manor goes (MapManors.annex, GameState.manor_province), so nothing outside this class
+## A town goes where its own manor goes (Annexation, GameState.manor_province), so nothing outside this class
 ## reads a town's province from the pack, but for what never moves: the start of a reign, the ground, a house's name.
 ## Read only; no RNG.
 
@@ -27,6 +27,22 @@ static func towns_in(repo: DataRepository, state: GameState, province: String) -
 		var more := repo.burgs[a].population - repo.burgs[b].population
 		return more > 0 or (more == 0 and a < b))
 	return out
+
+
+## The country of `town`, its own manor included: what of its province on the map lies nearer to it than to the other
+## towns there, and is no other town's own manor. It never changes, so whoever wins the town for good (TownPasses) gets
+## the same land. In cell order.
+static func country_of(repo: DataRepository, town: String) -> Array[int]:
+	var kept := repo.derived_cache.bucket(&"town_land")   # town -> its manors
+	if not kept.has(town):
+		var towns := towns_in(repo, null, repo.province_of_burg(town))
+		for other in towns:
+			var none: Array[int] = []
+			kept[other] = none
+		for cell: int in MapManors.manors_of_province(repo, repo.province_of_burg(town)):
+			var own := MapManors.burg_of(repo, cell)
+			kept[own if own in towns else TownStores.nearest(repo, MapTerrain.cell_center(repo, repo.cells[cell]), towns)].append(cell)
+	return kept[town]
 
 
 ## The chief town of `province`: the pack's while it lies there, else the largest it has left; "" for none.

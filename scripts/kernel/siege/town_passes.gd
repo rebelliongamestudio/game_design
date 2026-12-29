@@ -1,0 +1,87 @@
+class_name TownPasses
+extends RefCounted
+## A town that whoever took it has held for town_passes_days is his: it and its country change realm, by the same rule
+## for the crown and for its enemies (docs/design/ECONOMY_SYSTEM.md §3, "Land taken by arms"). A day under siege is not
+## counted (Occupation.days_held). The rebels' towns are none of it: their war ends by its own rules (Revolts).
+##
+## The land joins the province of his that it borders (Annexation); a province with no other town left goes over whole.
+## Land that borders none of his waits, held, until some does: no realm gets an island. The manors keep the houses that
+## have them that day, and the garrison stays, at home now (EnemyMuster.fed_by_the_land). No RNG.
+
+const PASSED := "town_passed"
+## town_passes_warning_days are left.
+const NEAR := "town_passes_soon"
+
+
+## The end of a siege day: every held town that is full changes realm, the first to be full first; the others count the day.
+static func settle_day(repo: DataRepository, state: GameState, events: Array) -> void:
+	var towns: Array = state.occupations.keys()
+	towns.sort_custom(func(a: String, b: String) -> bool:
+		var more := state.occupations[a].days_held - state.occupations[b].days_held
+		return more > 0 or (more == 0 and a < b))
+	for town: String in towns:
+		if not counts(repo, state, town) or is_besieged(repo, state, town):
+			continue
+		if days_left(repo, state, town) > 0:
+			Occupation.edit_of(state, town).count_day()
+			if days_left(repo, state, town) == int(repo.bal("town_passes_warning_days")):
+				events.append({"kind": NEAR, "town": town, "day": state.absolute_day(), "from": state.occupations[town].from})
+			continue
+		var into := goes_to(repo, state, town)
+		if into != "":
+			events.append(__pass(repo, state, town, into))
+
+
+## Whether the days `town` is held count towards its change of realm.
+static func counts(repo: DataRepository, state: GameState, town: String) -> bool:
+	var held: Occupation = state.occupations.get(town)
+	if held == null or TownLand.realm_of(repo, state, town) == held.occupier:
+		return false
+	return state.revolt == null or not state.revolt.realm in [held.occupier, held.from]
+
+
+## The days the holder of `town` must still have it in peace; 0 once it is full.
+static func days_left(repo: DataRepository, state: GameState, town: String) -> int:
+	return maxi(int(repo.bal("town_passes_days")) - state.occupations[town].days_held, 0)
+
+
+## Whether a siege of the held `town` is under way, by either side.
+static func is_besieged(repo: DataRepository, state: GameState, town: String) -> bool:
+	var id := Siege.of_town(state, town)
+	return SiegeGround.besieged(repo, state, town) or (id != "" and SiegeSystem.record_active(repo, state, id))
+
+
+## The manors that go with `town`: its country (TownLand.country_of) and those that fell with it, as far as they lie in
+## its province now. In cell order.
+static func land_of(repo: DataRepository, state: GameState, town: String) -> Array[int]:
+	var province := TownLand.province_of(repo, state, town)
+	var held: Occupation = state.occupations.get(town)
+	var out: Array[int] = []
+	for cell: int in MapManors.manors_of_province(repo, province, state):
+		if cell in TownLand.country_of(repo, town) or (held != null and held.took_cell(cell)):
+			out.append(cell)
+	return out
+
+
+## The province of its holder's that the land of `town` would join today: the one the map gives it, if that is his and
+## they touch, else the richest they touch; "" while they touch none.
+static func goes_to(repo: DataRepository, state: GameState, town: String) -> String:
+	var beside := Annexation.provinces_beside(repo, state, land_of(repo, state, town), state.occupations[town].occupier)
+	var home := repo.province_of_burg(town)
+	return home if home in beside else "" if beside.is_empty() else beside[0]
+
+
+static func __pass(repo: DataRepository, state: GameState, town: String, into: String) -> Dictionary:
+	var held := state.occupations[town]
+	var province := TownLand.province_of(repo, state, town)
+	var reason := Msg.make("manor.reason.town_passed", {"town": town, "days": int(repo.bal("town_passes_days"))})
+	var land := land_of(repo, state, town)
+	var whole := TownLand.towns_in(repo, state, province).size() == 1
+	if whole:
+		MapOwnership.set_owner(repo, state, province, held.occupier, reason)
+	else:
+		Annexation.join(repo, state, land, into, reason)
+	HostDepots.take_in(repo, state, held.host, held.stores)
+	state.occupations.erase(town)
+	return {"kind": PASSED, "town": town, "day": state.absolute_day(), "from": held.from, "to": held.occupier,
+		"province": province, "into": province if whole else into, "whole": whole, "manors": land.size()}

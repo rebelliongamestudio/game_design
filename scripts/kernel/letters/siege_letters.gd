@@ -88,6 +88,9 @@ static func __facts(repo: DataRepository, state: GameState, town: String, events
 					var land := MonthLetters.held_land(repo, state, town)
 					if not Msg.is_ok(land):
 						lines.append(land)
+					var term := TownLetters.term(repo, state, town)
+					if not Msg.is_ok(term):
+						lines.append(term)
 				if kind == "siege_ours_repulsed" or (kind == "siege_ours_storm_off" and e["fought"]):
 					lines.append_array(__cost_lines(state, town))
 	var rec := SiegeOrders.of(repo, state, town)

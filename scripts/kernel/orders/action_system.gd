@@ -603,7 +603,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 				var into := how.province
 				var into_label := data.province_label(into)
 				_apply(state, effects, "treasury", -price, Msg.make("outcome.manor.bought_abroad", {"manor": cell, "family": seller}))
-				MapManors.annex(data, state, cell, into, Msg.make("manor.reason.bought_abroad", {"gold": int(price)}))
+				Annexation.join(data, state, [cell], into, Msg.make("manor.reason.bought_abroad", {"gold": int(price)}))
 				var holder := MapManors.default_owner(data, state, cell)
 				MapManors.set_owner(data, state, cell, holder,
 					Msg.make("manor.reason.bought_joined", {"family": seller, "gold": int(price), "province": into}))

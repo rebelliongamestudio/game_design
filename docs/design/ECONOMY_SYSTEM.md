@@ -60,6 +60,21 @@ Whoever takes a town takes the land that falls with it: the town's own manor and
 - A town won back gives its manors back, and they pay as before from that day.
 - The town's card, the letter of the day it fell and the Steward's letter say what the land pays.
 
+### A town held for six months is its holder's
+
+A town its holder has had for `town_passes_days` (180) is his for good, and it brings its country with it: the manors that fell with it, and those of its province on the map that lie nearer to it than to the other towns there, which is the land that sends its goods there. A town's country never changes, so whoever wins the town wins the same land. The other towns of the province stay where they are. The rule is the same for the crown and its enemies (`TownPasses`).
+
+- **The count** is of the days he has the town and it is not under siege. A siege stops it, and a town lost ends it.
+- **Where the land goes**: into the province of his that it borders. Where it borders several, into the one the map gives it, else into the one that pays the most tax. The border is drawn anew round it.
+- **Land that borders none of his waits.** He holds the town, at 100%, until his own land reaches its country. No realm gets an island.
+- **The last town of a province** takes the whole province with it, name and bounds. A province that loses its seat and has other towns left has the largest of them as its seat.
+- **The people go with their land**, but for those who serve in a regiment, who stay in the count of the province they were raised in.
+- **The manors stay with the houses that have them that day** ([MANOR_SYSTEM.md](MANOR_SYSTEM.md) §2): those that fell with the town with the ruling house of the side that took it, the rest of its country with its old lords.
+- **The garrison** is at home from that day. An enemy's is fed by its realm, and what was left in the town's stores goes to its host's depot. The king needs no regiment there any longer to keep the town his.
+- **Won back**, it is a town of the other realm's like any other: it takes six months again.
+- **The rebels' towns** follow the rules of their own war ([COUNCIL_SYSTEM.md](COUNCIL_SYSTEM.md)).
+- **The king is told**: the letter of the day a town falls names the term, a letter comes when a town of his has `town_passes_warning_days` (90) left, and one the day a town goes, either way. The town's card counts the days.
+
 ## 4. A house
 
 A house is a family. Its voice is its member on the council; without one, its first member among the characters of the court, else any living member. A house with no voice at court counts as neither warm nor cold (an opinion of 0), but it still remembers what the crown did to it (§4.2).

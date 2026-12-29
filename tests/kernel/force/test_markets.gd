@@ -68,7 +68,7 @@ func test_a_market_party_is_its_centre_towns_kingdom() -> void:
 	assert_eq(MarketSystem.kingdom_of_party(data, s, "market", "no such market"), "")
 	assert_eq(MarketSystem.kingdom_of_party(data, s, "burg", "no such town"), "")
 
-## A town the crown annexed across the border (MapManors.annex writes
+## A town the crown annexed across the border (Annexation.join writes
 ## GameState.manor_province) trades as the realm's.
 func test_an_annexed_town_trades_as_the_realms() -> void:
 	var home := MapManors.home_province(data, s)

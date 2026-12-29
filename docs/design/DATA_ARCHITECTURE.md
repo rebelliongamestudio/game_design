@@ -146,7 +146,7 @@ erDiagram
 | `battle_untold` | battle id → 事件数组（按天） | 一场战斗自上一封战报以来发生、还没有写进信里的事；写进下一封信或战斗消失后清除 | `BattleLetters.route` | 是 |
 | `forage_stripped`、`grievance`、`conduct_marks` | 省 → ‰ / 王国 → 点数 / 键 → 月份 | 被就地征粮刮薄的省、劫掠积下的怨恨（目前只显示）、每月一次的标记；部队另有 `forage`、`forage_days`、`deserted`、`desert_rem` | `ArmyConduct` | 是 |
 | `town_stock` | burg → `TownStock`（crown、lord、house，整补给单位） | 各己方城镇（省份属本国、城没被敌人占）自己的战略物资库存；`metrics.strategic` / `lord_strategic` 是 crown / lord 两项之和折成的金 | `TownStores`（月末存入、`reconcile`）、`SupplyLines`（每日扣减） | 是 |
-| `occupations` | burg → `Occupation`（`town`、`occupier`、`from`、`house`、`host`、`by`、`day`、`cells`；有值才写 `stores`） | 被占的城（两边都算）：谁占着、原属谁、庄园给了哪个家族、占领前各庄园的家族；`stores` 是敌人占着时城里他能吃的整补给单位（交接见 `GAME_RULES.md` 的 Supply 一节），王室自己占的城没有这个键。旧存档缺 `stores` 时为 0，城里还留着的 `town_stock` 条目当天并入 | `SiegeSystem`（占城、归还）、`TownStores`（`stores`） | 是 |
+| `occupations` | burg → `Occupation`（`town`、`occupier`、`from`、`house`、`host`、`by`、`day`、`cells`；有值才写 `stores`、`days_held`） | 被占的城（两边都算）：谁占着、原属谁、庄园给了哪个家族、占领前各庄园的家族；`days_held` 是算进「占满即易主」的天数（被围的日子不算；旧存档缺它时为 0），满 `town_passes_days` 那天这条记录离开表，土地写进 `manor_province`（或整省写进 `province_owner`）；`stores` 是敌人占着时城里他能吃的整补给单位（交接见 `GAME_RULES.md` 的 Supply 一节），王室自己占的城没有这个键。旧存档缺 `stores` 时为 0，城里还留着的 `town_stock` 条目当天并入 | `SiegeSystem`（占城、归还）、`TownPasses`（`days_held`、易主）、`TownStores`（`stores`） | 是 |
 | `abandoned_camps` | `AbandonedCamp` 的列表（`x_m`、`y_m`、`left_day`），按离开的先后 | 建成后没有人住的兵营：在哪里（整米）、哪天（绝对日）被留下。不记原来是谁的，双方都能住进去；有团住进去后这一条就没了，兵营成为那个团的 `camp_state`。何时倒塌由 `army_camp_abandoned_days` 算出，不存。LLM 不能改。旧存档缺此字段时为空 | `AbandonedCamps`（由 `CampSystem` 在离营时和每天结束时调用） | 是 |
 | `ai_hosts` | host → `HostMind`（字段见该类的注释；`units` 有营地粮仓才写，`cut` 粮道被切断时才写，`hunger`、`empty_days` 挨饿时才写） | 每支与王室交战的敌军在想什么：模式、目标、口粮日、劫到的金子；`units` 是它边境外营地粮仓里的整补给单位（规则见 `GAME_RULES.md` 的 Supply 一节）。旧存档没有 `units` 的入侵大军，读档后第一天得到一座满仓；`cut` 是粮道被切断处的 `x_m`、`y_m` 和站在那里的王室团 `by`；`hunger` 是挨饿的级别（`HostMind.HUNGER`：空、`forage`、`half`、`none`），`empty_days` 是连续断粮的天数（`HostHunger`）。粮道本身不存，每天由各方所在推出（`HostRoad`） | `EnemyAi`、`HostDepots`、`HostRoad`、`HostHunger` | 是 |
 | `enemy_food_news` | `Array[EnemyFoodNews]`（`host`、`day`、`source`、`word`、`x_m`、`y_m`；有时 `town`），按第一次得知的先后；空时不写 | 王室最后得知的各支敌军的粮情，不是实情（实情在 `ai_hosts`）：哪天、谁带来的消息、一个词、它当时在哪、经过哪座占来的城。规则见 `GAME_RULES.md` | `EnemyFood` | 是 |
@@ -310,9 +310,9 @@ LEDGER 星图（`Ledger.galaxy`）同样只画认知：官员报给你的数字�
 
 - **改了什么**：`MANOR_BUY` 买下一个只和本国接壤的外国庄园。状态里写入：`manor_owner`（新主人）、`manor_province`（并入接壤省份中税收最高的那个）、`manor_log`（带理由）。钱从**国库**付。
 - **怎么传导**：
-  1. `MapManors.province_of` 现在把这个格子算进本国省份。
+  1. `MapManors.province_of` 现在把这个格子算进本国省份；格子上有城的，城也跟着走（`TownLand.province_of`：问一座城归哪个省、哪国、哪座是省城，都问它，不读地图包那一行）。它的人口从原省份的数字里移到新省份（`Annexation.join`）。
   2. `RealmBorders.province_loops` 按边的奇偶把格子并进省界，于是**国界、省界缝线、王国色带都重画**。
-  3. 原省份和新省份的 `manors_of_province` 都变了，两省的缓存键都变，两省重算。人口按面积 × 地价重新分配，省内人口总和仍然精确。
+  3. 原省份和新省份的 `manors_of_province` 都变了，两省的缓存键都变，两省重算。两省各自的人口按面积 × 地价重新分配，省内人口总和仍然精确。
   4. 如果这让某个家族在该省持有的庄园最多，`MapManors.controller_of` 会翻转，**受控省份集合**随之变化，于是"领主钱袋全额 / 王室抽成 200‰"的划分也变。
   5. 受控省份在 `Intel` 里升为 `full`：这个省的卡片从文字档变成精确数字。
   6. 下个月 `Intel.settle_wealth_tiers` 重算贫富档；LEDGER 里庄园折叠到新的省份星上。

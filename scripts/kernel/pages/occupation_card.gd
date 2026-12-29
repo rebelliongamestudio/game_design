@@ -5,6 +5,10 @@ extends RefCounted
 
 const WALLS: Dictionary[String, String] = {"citadel": "card.taken.walls.citadel", "walls": "card.taken.walls.walls", "town": "card.taken.walls.town"}
 
+## When the town is its holder's for good: as the days run, while it is besieged, and while his land does not reach it.
+const TERM_OURS: Array[String] = ["card.taken.term_ours", "card.taken.term_ours_besieged", "card.taken.term_ours_inland"]
+const TERM_THEIRS: Array[String] = ["card.taken.term_theirs", "card.taken.term_theirs_besieged", "card.taken.term_theirs_inland"]
+
 
 ## The occupation of `town`, null for none. One whose land has come to the occupier is over, though its record
 ## stands till the day is settled (SiegeSystem).
@@ -41,6 +45,7 @@ static func say(card: FactCard.Land, repo: DataRepository, state: GameState) -> 
 	if not is_ours(repo, state, card.code):
 		card.say("taken_by", held.by)
 		card.say("taken_brings", __brings(repo, state, card.code, "card.taken.brings_them"))
+		__say_term(card, repo, state, false)
 		return
 	card.say("taken_from", MapObjects.realm_title(repo, held.from), RealmCards.page_of(repo, state, held.from))
 	var units := SiegeSystem.holders_of(repo, state, card.code)
@@ -51,10 +56,25 @@ static func say(card: FactCard.Land, repo: DataRepository, state: GameState) -> 
 	card.say("taken_walls", Msg.make(WALLS[TownWalls.works_of(repo, state, card.code)]))
 	card.say("taken_stores", Msg.make("card.taken.stores"))
 	card.say("taken_brings", __brings(repo, state, card.code, "card.taken.brings_us"))
+	__say_term(card, repo, state, true)
 	card.say("taken_kept", Msg.make("card.taken.kept"))
 	var worth := RevoltReport.worth_of(repo, state, card.code)
 	if not Msg.is_ok(worth):
 		card.say("taken_war", worth)
+
+
+## How long until the town is its holder's for good (TownPasses), or what keeps it from being so.
+static func __say_term(card: FactCard.Land, repo: DataRepository, state: GameState, ours: bool) -> void:
+	if not TownPasses.counts(repo, state, card.code):
+		return
+	var days := TownPasses.days_left(repo, state, card.code)
+	var says := TERM_OURS if ours else TERM_THEIRS
+	var key := says[0]
+	if TownPasses.is_besieged(repo, state, card.code):
+		key = says[1]
+	elif TownPasses.goes_to(repo, state, card.code) == "":
+		key = says[2]
+	card.say("taken_term", Msg.make(key, {"days": days}))
 
 
 ## The share its holder gets of what the land makes, what that is, and the share that comes next.
