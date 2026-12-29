@@ -4,7 +4,6 @@ extends RefCounted
 ## battle report with its sieges and raids, and the hosts' news. Any other letter is written by its own
 ## subject (KERNEL_INTERNALS.md §1); MissiveLog files them all.
 
-## The day's event of a town's militia gone home (TownMilitia.stand_down).
 ## The event of a town of the crown's fallen (SiegeSystem.capture).
 const FALLEN := "siege_fallen"
 
