@@ -12,9 +12,6 @@ const KERNEL := "res://scripts/kernel/"
 ## Class -> its functions, both sorted.
 const KNOWN := {
 	"Companies": "of_unit",
-	"Ledger": "actions_for galaxy hint_of line_of",
-	"LedgerCards": "carded entry place_of thread_entry",
-	"LedgerResolvers": "label_of",
 	"RoadCut": "roads",
 	"SupplyLines": "state_of",
 	"SupplyRoad": "route_px",

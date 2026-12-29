@@ -232,11 +232,11 @@ func __lay_column() -> void:
 ## A star's card (a redraw draws it again): the map's own
 ## card of the thing it stands for, else the card of its threads.
 func __show_star(star: String) -> void:
-	var target := LedgerCards.carded(session.kernel.data, session.kernel.state, star)
+	var target := session.kernel.ledger.carded(star)
 	if target != null:
 		_card.show_target(target)
 	else:
-		_card.show_lines(LedgerCards.entry(session.kernel.data, session.kernel.state, star, _picture))
+		_card.show_lines(session.kernel.ledger.entry(star, _picture))
 	_card_star = star
 
 
@@ -254,7 +254,7 @@ func _clear_card() -> void:
 func _rebuild(keep_camera: bool, select_id: String = "") -> void:
 	_rebuilds += 1
 	var selected := _view.selected()
-	_picture = worded(session.kernel.data, session.kernel.state, Ledger.galaxy(session.kernel.data, session.kernel.state, _opened))
+	_picture = worded(session.kernel.data, session.kernel.state, session.kernel.ledger.galaxy(_opened))
 	_search_index = []
 	_view.show_picture(_picture, keep_camera, select_id)
 	if selected != "" and _view.selected() == "":
@@ -278,7 +278,7 @@ func _crumb() -> void:
 			parts.append(Words.text(session.kernel.data, session.kernel.state, c.named()))
 	for code: String in _open_order:
 		parts.append(Words.text(session.kernel.data, session.kernel.state,
-			LedgerResolvers.label_of(session.kernel.data, session.kernel.state, "province:" + code)))
+			session.kernel.ledger.label_of("province:" + code)))
 	%Crumb.text = " › ".join(parts)
 	%Back.visible = not _open_order.is_empty()
 
@@ -298,7 +298,7 @@ func search_matches() -> Array:
 ## instances folded into a province's star, by label (LedgerSearch).
 func search(text: String) -> Array:
 	if _search_index.is_empty():
-		_search_index = LedgerSearch.index(session.kernel.data, session.kernel.state, _picture)
+		_search_index = LedgerSearch.index(session.kernel.data, session.kernel.state, session.kernel.ledger, _picture)
 	if text.strip_edges().length() < int(session.kernel.data.bal("ledger_search_min_chars")):
 		return []
 	return LedgerSearch.matches(_search_index, text, int(session.kernel.data.bal("ledger_search_max_matches")))
@@ -448,7 +448,7 @@ func _on_thread(id: String) -> void:
 	var link_id := LedgerLinkStyle.link_id_of(id)
 	for l in _picture.links:
 		if l.id == link_id:
-			_show_card(LedgerCards.thread_entry(session.kernel.data, session.kernel.state, l))
+			_show_card(session.kernel.ledger.thread(l))
 			return
 
 
@@ -456,7 +456,7 @@ func _on_thread(id: String) -> void:
 ## to …" row per councillor, read from the council as it sits now.
 func _on_orders(id: String, at: Vector2) -> void:
 	var node_id := LedgerLinkStyle.link_id_of(id)
-	var rows := Ledger.actions_for(session.kernel.data, node_id, session.kernel.state)
+	var rows := session.kernel.ledger.orders_on(node_id)
 	if rows.is_empty():
 		return
 	_orders.open_for(node_id, rows, _view.global_position + at)
@@ -468,7 +468,7 @@ func _on_orders(id: String, at: Vector2) -> void:
 ## march aim from here is left for later); any other runs at once.
 func _on_order(node_id: String, order: LedgerOrder) -> void:
 	if order.needs_map:
-		var place := LedgerCards.place_of(session.kernel.data, session.kernel.state, node_id)
+		var place := session.kernel.ledger.place_of(node_id)
 		if place == null:
 			return
 		close()
@@ -476,4 +476,4 @@ func _on_order(node_id: String, order: LedgerOrder) -> void:
 		return
 	var outcome: OrderOutcome = await session.ask(&"try_execute", [ActionRequest.make(order.action_code, order.params_on(node_id))])
 	if not outcome.ok:
-		_show_card(LineCard.new(Words.text(session.kernel.data, session.kernel.state, Ledger.line_of(session.kernel.data, session.kernel.state, order, node_id)), [Words.text(session.kernel.data, session.kernel.state, outcome.error)]))
+		_show_card(LineCard.new(Words.text(session.kernel.data, session.kernel.state, session.kernel.ledger.line_of(order, node_id)), [Words.text(session.kernel.data, session.kernel.state, outcome.error)]))
