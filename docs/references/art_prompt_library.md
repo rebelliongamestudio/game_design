@@ -5085,8 +5085,8 @@ flat grey light, restrained and watchful
 [S] a narrow medieval high street of timber-framed houses packed from wall to wall with
 townspeople in wool hoods, linen coifs and kerchiefs, all standing still, in the middle a
 European man of thirty-one raised above them on an upturned cooper's block, lively and
-good-looking, chestnut hair curling to the collar and a neat moustache, in a parti-
-coloured doublet of blue and saffron, a soft feathered cap in one hand and a small lute
+good-looking, chestnut hair curling to the collar and a neat moustache, in a
+parti-coloured doublet of blue and saffron, a soft feathered cap in one hand and a small lute
 held against his chest with the other, head a little bowed, near the viewer the dark necks
 and ears of two halted horses, a barrel hoop and staves leaning at a workshop door,
 nothing written anywhere, no banners, low late afternoon light down the length of the
