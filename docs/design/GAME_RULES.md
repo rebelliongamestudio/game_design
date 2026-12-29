@@ -39,7 +39,7 @@ The rites between two armies before they fight are in [BATTLE_PARLEY.md](BATTLE_
 
 ### How events open
 
-- **The main story opens by itself.** Every event of the chapter (`data/story/chapter_events.csv`, the war's beats among them) opens the talk as it comes up. The clock stands still until it is answered, and then goes on as it was, stopped if it was stopped. After the scenes in which a faction takes up arms it stands, and the player starts it.
+- **The main story opens by itself.** Every event of the chapter (`data/story/chapter_events.csv`, the war's beats among them) opens the talk as it comes up. While a page over the screen keeps it waiting, a line on that page says who waits and to close it. The clock stands still until it is answered, and then goes on as it was, stopped if it was stopped. After the scenes in which a faction takes up arms it stands, and the player starts it.
 - **It never opens over something else.** A battle's window or question, a report, another screen, the pause menu, a debate on the sheet or an order being written comes to its end first. What the player has just been told stands long enough to be read, the clock standing meanwhile. An event that an answer brings opens behind that answer.
 - **An answer that sends the king to look at his land** opens a manor's card and stops the clock. What comes next waits until he has closed the card, and the news bar says who waits.
 - **A save** made while an event waits opens to it again.

@@ -28845,6 +28845,12 @@ msgstr "第 {year} 年{Season}第 {month} 日的总管报告已送达。"
 msgid "ui.shell.waits"
 msgstr "{character}等着向您禀报一件事。"
 
+msgid "ui.shell.waits_behind"
+msgstr "{character}正等着向您禀报。关掉这个页面就能听到。"
+
+msgid "ui.shell.waits_behind_unnamed"
+msgstr "有一件事正等着您。关掉这个页面就能看到。"
+
 msgid "ui.siege.open"
 msgstr "围城"
 

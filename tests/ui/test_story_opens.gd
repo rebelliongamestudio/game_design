@@ -122,6 +122,8 @@ func test_it_waits_for_what_covers_the_screen() -> void:
 	await wait_process_frames(10)
 	assert_eq(root.state, GameShell.State.COURT, "not over the letters")
 	assert_true(session.clock.is_holding(ShellDay.STORY), "and the clock stands")
+	var line := root.find_child("WaitingLine", false, false) as WaitingLine
+	assert_true(line.visible, "the page says that somebody waits")
 	root._on_bottom_tab("LEDGER")
 	await wait_process_frames(10)
 	assert_eq(root.state, GameShell.State.COURT, "nor over the LEDGER")
@@ -131,6 +133,7 @@ func test_it_waits_for_what_covers_the_screen() -> void:
 	assert_eq(root.state, GameShell.State.COURT, "nor under the menu")
 	root.toggle_pause_menu()
 	assert_true(await __wait_for(STORY), "as soon as they are shut")
+	assert_false(line.visible, "and the line goes with the pages")
 
 
 func test_it_waits_for_a_report_and_leaves_the_clock_as_the_report_did() -> void:

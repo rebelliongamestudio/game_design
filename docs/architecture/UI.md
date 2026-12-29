@@ -32,7 +32,7 @@ The game's UI is layer 4, the flow (`scripts/app/`), and layer 3, the game UI (`
 
 - the LEDGER, the WAR ROOM, the MISSIVE board, and the pages of LAWS, LEARNING and THE BOOKS (what they say: `docs/design/REFERENCE_BOOK.md`), each laid over the map panel. A name on any screen asks for its entry by `Session.book_requested`, marked by `BookTerm`, and `ShellTools.open_book` lays THE BOOKS over what is open. A page that a bookmark opens over the map and that holds no clock is a `MapPage` (`LawsScreen`, `LearningScreen`, `BooksScreen`): opening, shutting, Esc and reading the state again are there. The LEDGER covers the screen's left column too, so its cards stand in a column of its own (`LedgerScreen.card`);
 - the report popup and the info screen (`InfoScreen`: the tables of FAMILIES and RELIGION, and the CHRONICLE, a `ChronicleStory` for each story that has opened);
-- the bottom bar and the news ticker;
+- the bottom bar, the news ticker, and the line that says over an open page who waits behind it (`WaitingLine`);
 - the pause menu, and the Graphics page (`GraphicsPage`) that it and the title open.
 
 Each is placed with its rule for a screen switch (`place_overlay`, or `set_switch_rule` for one made on first use), and `_overlays_in_order` is their stacking.
@@ -94,7 +94,7 @@ The frame a day ends in also delivers `month_closed` and `revision` to every scr
 | The clock's speed, holds and banked days | `PlayClock`, one per session (`Session.clock`) |
 | What is left of each frame, and what the scripts took of it (`scripts_ms`: the FPS counter says it in DEV MODE) | `FrameShare`, one per game ("What can wait") |
 | Whether time may run | `ShellDay.time_may_run` |
-| When the main story's event opens by itself, and the clock's hold (`story_event`) while it waits | `ShellDay.bring_story`, asked each frame by the flow; what it waits for is `GameShell.is_covered` (any overlay that does not lie beside the map), so a new overlay is waited for without a word here, and the card an answer opened on the map (`look_at_the_land`) |
+| When the main story's event opens by itself, and the clock's hold (`story_event`) while it waits | `ShellDay.bring_story`, asked each frame by the flow; what it waits for is `GameShell.is_covered` (any overlay that does not lie beside the map), so a new overlay is waited for without a word here; over a page (`GameShell.is_page_open`) it says who waits (`WaitingLine`), and the card an answer opened on the map (`look_at_the_land`) |
 | The map view switches (height, manors, armies) | `GameShell` (`set_height_view`, `set_manor_view`, `set_army_view`), which passes them to the reign screen; `show_place` takes the player where an event's answer sends him (`ConversationScene.place_requested`): `show_manor` lights the manors and opens one's card, `show_regiment` selects a regiment and opens its card, and the story waits until the card is closed; `ShellTools.open_law` opens LAWS with a law in hand, and the story waits until the page is |
 | Which music is heard | `MusicScore` (`scripts/app/music_score.gd`), one per game, above the screens ("The score") |
 | The saved settings (language, music, the effects' loudness, quality, frame cap, day and night, DEV MODE) | `GameSettings`; the flow applies each change as GameSettings reports it. DEV MODE changes no state, so the flow has the open views read theirs again (`Session.redraw`). Its orders are sent by `DevTools`, the panel beside the pause menu |
