@@ -111,10 +111,10 @@ func test_the_champion_wears_a_crest_in_his_realms_colour() -> void:
 	layer.apply_battle_snapshot(_duels())
 
 
-## Every foot arm's line can raise its weapons for its champion (BATTLE_PARLEY.md §6): its row names a
+## Every arm's line can raise its weapons for its champion (BATTLE_PARLEY.md §6): its row names a
 ## CHEER (army_art.csv `duel`) that its model has, played once.
-func test_every_foot_arm_has_its_cheer() -> void:
-	for arm: String in ["infantry", "archers", "axemen", "heavy_infantry", "militia"]:
+func test_every_arm_has_its_cheer() -> void:
+	for arm: String in ["infantry", "archers", "axemen", "heavy_infantry", "militia", "cavalry"]:
 		var clips: Array = LookTables.all().army_art[arm].duel.get("CHEER", [])
 		assert_false(clips.is_empty(), arm + " names a CHEER")
 		var root := (load(GameArt.path(GameArt.ARMY_MODELS, arm)) as PackedScene).instantiate() as Node3D
@@ -135,7 +135,7 @@ func test_the_phases_fit_the_show() -> void:
 ## On wide ground, after three passes, a prisoner and his captor are still led all the way to
 ## the winner's line and stand there before the show ends: the walk takes what the show leaves.
 func test_a_prisoner_reaches_the_line_on_wide_ground() -> void:
-	var f := _field(5500)
+	var f := _field(9000)
 	var repo: DataRepository = f["repo"]
 	var layer: Map3DLayerUnits = f["layer"]
 	var pieces := {f["own"]: layer.built_piece(f["own"]), f["foe"]: layer.built_piece(f["foe"])}
@@ -394,6 +394,8 @@ func test_the_winners_line_cheers_at_the_fate() -> void:
 		var won: Map3DPiece = pieces[f["own"] if winner == "def" else f["foe"]]
 		var lost: Map3DPiece = pieces[f["foe"] if winner == "def" else f["own"]]
 		var cheers := not (LookTables.all().army_art[won.build.model].duel.get("CHEER", []) as Array).is_empty()
+		for anim: AnimationPlayer in lost.build.anims:
+			anim.advance(10.0)  # no frame of the tree runs here: the last round's winners end their cheer
 		show.apply(_duels([_row(f, "wounded", 2, winner, "duel:cheer:" + winner)]).duel_shows, pieces)
 		var began := {}  # figure index -> the second its CHEER began
 		var lost_cheered := [false]

@@ -121,23 +121,23 @@
   "actions": {
    "ATTACK": [
     0,
-    86
+    74
    ],
    "DEFEND": [
     0,
-    87
+    79
    ],
    "GARRISON": [
     0,
-    79
+    100
    ],
    "MARCH": [
     0,
-    13
+    18
    ],
    "STANDBY": [
     0,
-    79
+    100
    ],
    "PIVOT_LEFT": [
     0,
@@ -146,19 +146,71 @@
    "PIVOT_RIGHT": [
     0,
     139
+   ],
+   "ATTACK_CLEAVE": [
+    0,
+    59
+   ],
+   "ATTACK_ARC": [
+    0,
+    51
+   ],
+   "DEATH": [
+    0,
+    41
+   ],
+   "ATTACK_THRUST": [
+    0,
+    39
+   ],
+   "ATTACK_CHOP": [
+    0,
+    51
+   ],
+   "BLOCK": [
+    0,
+    25
+   ],
+   "BLOCK_2": [
+    0,
+    23
+   ],
+   "HIT": [
+    0,
+    41
+   ],
+   "HIT_2": [
+    0,
+    41
+   ],
+   "HIT_3": [
+    0,
+    41
+   ],
+   "SALUTE": [
+    0,
+    53
+   ],
+   "MARCH_WALK": [
+    0,
+    33
+   ],
+   "CHEER": [
+    0,
+    67
    ]
   },
-  "bones": 120,
+  "bones": 127,
   "fps": 30,
-  "height_m": 4.03,
+  "height_m": 3.65,
   "kind": "mounted",
   "label": "Knight",
-  "source": "Tripo 3D (paid plan) heavy knight rigged with Auto-Rig Pro on the ARP armoured horse, a 2.7 m spear; clips authored in assets/3D/model_wip/blender_output/heavy_cavalry/rider_clips.blend, installed by tools/units3d/cavalry_arp/game_export.py (decimated by the blender-decimate-quality skill)",
-  "stride_m": 2.4224,
-  "tris": 23929,
+  "source": "Tripo 3D (paid plan) heavy cavalryman reduced and baked in Blender, rigged with Auto-Rig Pro on the ARP armoured horse, a 2.7 m lance and a heater shield; rig and clips made in assets/3D/model_wip/blender_output/units/heavy_cavalryman/heavy_cavalryman_03_clips.blend, installed by tools/units3d/cavalry_arp/game_export.py",
+  "stride_m": 4.1602,
+  "tris": 23189,
   "weights": {
    "horse": "ARP horse bind (the horse pipeline's weights.sh)",
-   "rider": "ARP bind, plates rigid per piece (k2)"
+   "rider": "ARP bind, plates rigid per piece, the skirt's panels, knee and shoulder plates, visor on bones of their own"
   }
  },
  "courier": {

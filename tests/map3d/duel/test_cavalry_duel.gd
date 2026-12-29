@@ -78,9 +78,9 @@ func test_the_installed_rider_strikes_parries_and_takes_hits() -> void:
 	var anim := Map3DUnits.find_anim(root)
 	var kinds := art.duel
 	assert_eq(kinds.get("STRIKE"), RIDER_STRIKES, "the cavalry's five blows")
-	assert_eq(kinds.get("BLOCK"), RIDER_BLOCKS, "his two parries (he carries no shield: the lance's shaft)")
+	assert_eq(kinds.get("BLOCK"), RIDER_BLOCKS, "his two blocks, on the shield")
 	assert_eq(kinds.get("HIT"), RIDER_HITS, "struck from the front, the left and the right")
-	assert_eq(kinds.get("DEATH"), ["DEATH"], "his fall (2026-12-02)")
+	assert_eq(kinds.get("DEATH"), ["DEATH"], "his fall")
 	assert_true(anim.has_animation("DEATH"), "installed")
 	assert_true(art.strikes())
 	assert_true(Map3DDuel.duels(art, anim), "every STRIKE, BLOCK and HIT clip installed with its contact share")

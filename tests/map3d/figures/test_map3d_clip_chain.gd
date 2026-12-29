@@ -91,5 +91,7 @@ func test_the_cavalry_strikes_once() -> void:
 		assert_eq(Map3DAnimator.clip_named(anim, clip), clip, clip + " is in the model")
 		if anim.has_animation(clip):
 			assert_eq(anim.get_animation(clip).loop_mode, Animation.LOOP_NONE, clip + " plays once")
-	assert_eq(anim.get_animation("GARRISON").loop_mode, Animation.LOOP_LINEAR, "the guard between strikes loops")
+	var guard := Map3DAnimator.row_of(Map3DTables.all().animation, Map3DSituations.CHAIN_GUARD, "cavalry").action
+	assert_eq(guard, "DEFEND", "between strikes he keeps the guard they start and end in")
+	assert_eq(anim.get_animation(guard).loop_mode, Animation.LOOP_LINEAR, "and it loops")
 	root.free()

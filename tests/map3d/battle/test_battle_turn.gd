@@ -84,7 +84,8 @@ func test_a_quarter_turn_is_posed_by_the_provider_and_ends_on_its_saved_facing()
 		child.figure.walking = false
 		Map3DUnitTurn.step_figure(_repo, f[0], child)
 		assert_almost_eq(child.figure.at.yaw, PI / 2, 1e-5, "%s ends on its saved facing" % arm)
-		assert_eq(anim.current_animation, Map3DAnimator.clip_named(anim, "GARRISON"), "%s stands its guard again" % arm)
+		assert_eq(anim.current_animation, Map3DAnimator.clip_named(anim,
+			Map3DAnimator.row_of(Map3DTables.all().animation, Map3DSituations.TURN_SETTLED, arm).action), "%s stands its guard again" % arm)
 		assert_true(child.figure.pivot.is_empty())
 
 

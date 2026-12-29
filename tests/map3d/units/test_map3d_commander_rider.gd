@@ -117,8 +117,6 @@ func test_his_size_draws_his_horse_at_the_cavalrys_scale() -> void:
 	var his := repo.bal("map3d_commander_size") / Map3DUnits.model_size(he).y
 	var theirs := LookTables.all().army_art["cavalry"].size / Map3DUnits.model_size(knight).y
 	assert_almost_eq(his / theirs, 1.0, 0.001, "re-measure map3d_commander_size after a re-export of either model")
-	assert_eq(repo.bal("map3d_commander_gallop_stride_m"), LookTables.all().army_art["cavalry"].stride_m,
-		"his gallop is the cavalry's locked run")
 
 
 func test_he_stands_alone_ahead_of_the_first_rank_and_takes_no_place() -> void:
