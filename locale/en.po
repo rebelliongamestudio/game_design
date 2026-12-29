@@ -1980,11 +1980,11 @@ msgstr "The courier"
 msgid "card.field.waste_yield"
 msgstr "The harvest"
 
-msgid "card.field.wealth"
-msgstr "Wealth"
-
 msgid "card.field.wasted"
 msgstr "Laid waste"
+
+msgid "card.field.wealth"
+msgstr "Wealth"
 
 msgid "card.field.weather"
 msgstr "Weather"
@@ -2956,6 +2956,20 @@ msgstr "Spymaster"
 msgid "council.seat.steward.label"
 msgstr "Steward"
 
+#. what the Steward says of the pace of the stores, after her concern for them (ConcernScanner)
+msgid "council.stores.line"
+msgstr "We need {line}."
+
+#. what the Steward says of the pace of the stores, after her concern for them (ConcernScanner)
+msgid "council.stores.never"
+msgstr "Nothing is being added to them as things stand, and we need {line}."
+
+#. what the Steward says of the pace of the stores, after her concern for them (ConcernScanner)
+msgid "council.stores.reached"
+msgid_plural "council.stores.reached"
+msgstr[0] "They gain {gain} a month, and at this pace they reach the {line} we need in {n} month."
+msgstr[1] "They gain {gain} a month, and at this pace they reach the {line} we need in {n} months."
+
 msgid "council.template.audience_attend.any.0.text"
 msgstr "Majesty. I have no matter to lay before you today."
 
@@ -3021,10 +3035,10 @@ msgstr "My lord, {faction} will not go quiet by itself. Every month we leave it,
 
 #. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
 msgid "council.template.concern_grain.any.0.text"
-msgstr "Grain stores stand at {value} — thinner than I would like with winter ahead."
+msgstr "Grain stores stand at {value} — thinner than I would like with winter ahead. {pace}"
 
 msgid "council.template.concern_grain.cynical.0.text"
-msgstr "We have {value} Grain. Prayers will not refill a granary, whatever the Chaplain says."
+msgstr "We have {value} Grain. Prayers will not refill a granary, whatever the Chaplain says. {pace}"
 
 msgid "council.template.concern_grain_bond.any.0.text"
 msgstr "At this pace the stores hold {value} when the bond falls due, before the harvest is counted. The bond asks {line}."
@@ -5232,7 +5246,7 @@ msgid "council.template.law_minds_trouble.any.0.text"
 msgstr "It will be done, Majesty. It is my people who will sit up over it, so forgive me if I do not smile."
 
 msgid "council.template.law_minds_trouble.blunt.0.text"
-msgstr "It will be done. Next time, Majesty, ask me before you seal it and not after."
+msgstr "It will be done, Majesty. Only do not look for me to be glad of it."
 
 msgid "council.template.lesson_aid.any.0.text"
 msgstr "Custom allows an aid on a few occasions, and once for each. Asked for any other reason it brings the same gold, and every house holds it against you."
@@ -5268,7 +5282,7 @@ msgid "council.template.lesson_faction_split.any.0.text"
 msgstr "They are one member fewer, and weaker by whatever that one brought them. Their leader knows whose gold it was, and will hold it against you."
 
 msgid "council.template.lesson_goods_buy.any.0.text"
-msgstr "The dear part is the factor's own share. What the stores still want, the harvest and the grain law bring for less."
+msgstr "The goods are in the stores from today, and the gold is out of the treasury. The factor's own share is in that price, and it is in the price every time."
 
 msgid "council.template.lesson_goods_sell.any.0.text"
 msgstr "The more the factor has lying with him, the less he pays, and his price recovers as he sells it on. A little every month brings more than a great deal at once."
@@ -25924,7 +25938,7 @@ msgstr "{goods} gold of your own goods to the villages. {what}"
 
 #. a suggestion's tradeoff, by its pitch key (SuggestionGenerator; I18N step 24b)
 msgid "order.tradeoff.grain_ration"
-msgstr "Stretches stores through winter; the villages will grumble."
+msgstr "The court's table takes {saved} civil goods a month less from them, {then} where it is {now} today; the villages will grumble."
 
 msgid "order.tradeoff.granary_harvest"
 msgstr "At {manor} it would take {days_as_days}. Then the land there yields {pct}% more, and at least {share}% of a common harvest in a lean year; {goods} civil goods a month come to your own stores besides. If it stands by this year's harvest, the crown's stores gain {harvest} more."
@@ -29650,10 +29664,6 @@ msgstr "I am ready. Let the reign begin."
 msgid "ui.talk.so_noted"
 msgstr "So noted."
 
-#. under an event's choice that costs somebody's opinion: their names, never how much
-msgid "ui.talk.will_mind"
-msgstr "{items} will mind"
-
 msgid "ui.talk.stay"
 msgstr "Stay"
 
@@ -29670,6 +29680,10 @@ msgstr "Talk to {name}..."
 
 msgid "ui.talk.wave_on"
 msgstr "Wave them on"
+
+#. under an event's choice that costs somebody's opinion: their names, never how much
+msgid "ui.talk.will_mind"
+msgstr "{items} will mind"
 
 msgid "ui.talk.you_are_here"
 msgstr "  — you are here"

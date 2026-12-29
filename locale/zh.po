@@ -2716,6 +2716,19 @@ msgstr "密探总管"
 msgid "council.seat.steward.label"
 msgstr "总管"
 
+#. what the Steward says of the pace of the stores, after her concern for them (ConcernScanner)
+msgid "council.stores.line"
+msgstr "要用的是 {line}。"
+
+#. what the Steward says of the pace of the stores, after her concern for them (ConcernScanner)
+msgid "council.stores.never"
+msgstr "照现在的样子一点也不会多，而要用的是 {line}。"
+
+#. what the Steward says of the pace of the stores, after her concern for them (ConcernScanner)
+msgid "council.stores.reached"
+msgid_plural "council.stores.reached"
+msgstr[0] "每月多 {gain}，照这样再过 {n} 个月，就够上要用的 {line} 了。"
+
 msgid "council.template.audience_attend.any.0.text"
 msgstr "陛下，我今天没有要禀报的事。"
 
@@ -2780,10 +2793,10 @@ msgid "council.template.concern_faction.any.0.text"
 msgstr "陛下，{faction}不会自己安静下来。每放任一个月，就有更多的话以它的名义说出来。"
 
 msgid "council.template.concern_grain.any.0.text"
-msgstr "存粮还有 {value}——冬天将至，这数目比我希望的要薄。"
+msgstr "存粮还有 {value}——冬天将至，这数目比我希望的要薄。{pace}"
 
 msgid "council.template.concern_grain.cynical.0.text"
-msgstr "我们有 {value} 存粮。不管宫廷神父怎么说，祈祷可填不满粮仓。"
+msgstr "我们有 {value} 存粮。不管宫廷神父怎么说，祈祷可填不满粮仓。{pace}"
 
 msgid "council.template.concern_grain_bond.any.0.text"
 msgstr "照现在的样子，到约定到期时，不算秋收，仓里只有 {value}。约定要的是 {line}。"
@@ -4991,7 +5004,7 @@ msgid "council.template.law_minds_trouble.any.0.text"
 msgstr "会办妥的，陛下。熬夜的是我手下的人，我笑不出来，还请见谅。"
 
 msgid "council.template.law_minds_trouble.blunt.0.text"
-msgstr "会办妥的。下一次，陛下，请在盖印之前问我，不要在盖印之后。"
+msgstr "会办妥的，陛下。只是别指望我会高兴。"
 
 msgid "council.template.lesson_aid.any.0.text"
 msgstr "按惯例，能收协助金的场合就那么几个，每个只有一次。为别的事开口，金子一样多，可每个家族都会记在心里。"
@@ -5027,7 +5040,7 @@ msgid "council.template.lesson_faction_split.any.0.text"
 msgstr "他们少了一个人，那人带来的势力也跟着没了。他们的首领知道是谁出的钱，会记在你账上。"
 
 msgid "council.template.lesson_goods_buy.any.0.text"
-msgstr "贵就贵在经纪自己的那一份。仓里还缺的，靠收成、靠粮食政策来补，都比买划算。"
+msgstr "货今天就进了仓，钱也出了国库。那价钱里有经纪自己的一份，每回买都有。"
 
 msgid "council.template.lesson_goods_sell.any.0.text"
 msgstr "经纪手里压的货越多，出价越低，等他卖掉一些，价钱又会回来。每个月卖一点，比一次卖一大批划算。"
@@ -25238,7 +25251,7 @@ msgid "order.tradeoff.give_to_people"
 msgstr "从你自己的仓里拨 {goods} 金的货给村子。{what}"
 
 msgid "order.tradeoff.grain_ration"
-msgstr "存粮能撑过冬天；村庄会有怨言。"
+msgstr "宫里的饭桌每月少吃 {saved} 民用物资，从 {now} 减到 {then}；村庄会有怨言。"
 
 msgid "order.tradeoff.granary_once"
 msgstr "粮仓落成时带来 {goods} 民用物资，只此一次，往后不再添。"

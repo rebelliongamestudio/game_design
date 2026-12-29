@@ -24,7 +24,8 @@ const __WIN_BACK: Dictionary[String, String] = {TAKEN_TOWN: WinBack.BESIEGE, TAK
 ## pay that empties the treasury (treasury_months) and the factions (__factions). The
 ## incomes are the month's own, treasury and grain; null leaves out what is counted from
 ## them. A concern: {seat: who speaks (speaker), metric, value, line, severity, told: its
-## line in templates.csv without `concern_`, said: what else that line names, where it does}.
+## line in templates.csv without `concern_`, said: what else that line names, where it does,
+## in_time: of the stores, whether they reach the line by themselves before the winter}.
 static func scan(state: GameState, data: DataRepository, treasury_income: Variant = null, grain_income: Variant = null) -> Array:
 	var out: Array = []
 	var a_month := {}
@@ -54,6 +55,8 @@ static func scan(state: GameState, data: DataRepository, treasury_income: Varian
 				out.back().merge({"faction": CapitalGuard.warned_of(data, state), "said": CapitalGuard.said(data)})
 			elif __WIN_BACK.has(metric):
 				out.back()["said"] = WinBack.of(data, state).said()
+			elif metric == "grain" and row.by_tick == 0:
+				out.back().merge(__stores_ahead(state, float(out.back()["line"]) - value, int(out.back()["line"]), a_month.get("grain")))
 	out.append_array(__factions(state, data))
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return a["severity"] > b["severity"] if a["severity"] != b["severity"] else String(a["metric"]) < String(b["metric"]))
@@ -76,6 +79,18 @@ static func today(state: GameState, data: DataRepository, report: TickReport) ->
 	if report.metric_deltas.is_empty():
 		return report.concerns
 	return scan(state, data, report.income("treasury"), report.income("grain"))
+
+
+## What the Steward says of stores that are `short` of their `line` today, by what they gain in a month (null where
+## no month was counted): in how many months they reach it at this pace, and whether that is before the winter.
+static func __stores_ahead(state: GameState, short: float, line: int, gain: Variant) -> Dictionary:
+	if gain == null:
+		return {"said": {"pace": Msg.make("council.stores.line", {"line": Msg.grouped(line)})}, "in_time": false}
+	if int(gain) <= 0:
+		return {"said": {"pace": Msg.make("council.stores.never", {"line": Msg.grouped(line)})}, "in_time": false}
+	var months := ceili(short / float(int(gain)))
+	return {"said": {"pace": Msg.make("council.stores.reached", {"gain": Msg.grouped(int(gain)), "line": Msg.grouped(line), "n": months})},
+		"in_time": months <= Calendar.months_to_winter(state.tick)}
 
 
 ## The gold the bond asks for: where a month's `income` leaves the purse on the day it falls

@@ -32,6 +32,35 @@ func __keys(sugs: Array) -> Array:
 	return sugs.map(func(s: Dictionary) -> String: return SuggestionGenerator.order_key(s["request"]))
 
 
+## The Steward says in how many months the stores reach their line at this pace. While that is before the
+## winter nobody proposes to buy; the ration is still hers to offer.
+func test_no_purchase_is_proposed_while_the_stores_fill_by_themselves() -> void:
+	var s := __healthy()
+	var line := int(ConcernScanner.line_of(s, data, "grain"))
+	s.metrics["grain"] = float(line - 6000)
+	assert_eq(Calendar.months_to_winter(s.tick), 8, "the second month of spring")
+	for want: Array in [[1000, "council.stores.reached", 6, false], [750, "council.stores.reached", 8, false],
+			[700, "council.stores.reached", 9, true], [0, "council.stores.never", 0, true], [null, "council.stores.line", 0, true]]:
+		var concerns := ConcernScanner.scan(s, data, null, want[0]).filter(func(c: Dictionary) -> bool: return c["metric"] == "grain")
+		var pace: Dictionary = concerns[0]["said"]["pace"]
+		assert_eq(pace["key"], want[1])
+		assert_eq(int(pace["params"].get("n", 0)), want[2])
+		var orders := gen._candidates_for(concerns[0], s).map(func(sug: Dictionary) -> String: return sug["pitch_key"])
+		assert_eq(orders.has("buy_grain"), want[3], "with %s a month" % str(want[0]))
+		assert_has(orders, "grain_ration")
+
+
+func test_the_offer_of_rationing_says_what_it_saves_as_laws_does() -> void:
+	var s := __healthy()
+	s.metrics["grain"] = 10.0
+	var concern: Dictionary = ConcernScanner.scan(s, data).filter(func(c: Dictionary) -> bool: return c["metric"] == "grain")[0]
+	var offer: Dictionary = gen._candidates_for(concern, s).filter(func(sug: Dictionary) -> bool: return sug["pitch_key"] == "grain_ration")[0]
+	var eaten := LawAhead.of(data, s, "grain_ration", "ration").monthly.filter(func(f: LawAhead.Figure) -> bool: return f.what == LawAhead.RATION)[0] as LawAhead.Figure
+	assert_eq(offer["tradeoff"]["params"], {"now": Msg.grouped(int(eaten.now)), "then": Msg.grouped(int(eaten.then)),
+		"saved": Msg.grouped(int(eaten.now - eaten.then))})
+	assert_gt(eaten.now, eaten.then)
+
+
 func test_no_concerns_when_healthy() -> void:
 	var s := __healthy()
 	assert_eq(ConcernScanner.scan(s, data).size(), 0)
