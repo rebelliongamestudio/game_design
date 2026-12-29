@@ -62,3 +62,10 @@ func sighting_in(realm: String) -> Missive.Found:
 			return false
 		var province := MapManors.province_at(_repo, m.subject, state)
 		return province != "" and MapOwnership.owner_of(_repo, state, province) == realm)
+
+
+## The news bar's lines for a day that ended, messages in the order they are said (DayNews).
+func headlines_of(day: DayReply) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	out.assign(DayNews.lines(_repo, _state(), day))
+	return out

@@ -142,7 +142,7 @@ func test_the_news_and_a_letter_say_why_an_attack_ended() -> void:
 	assert_eq(String(out.status), "complete")
 	var why := "%s has lost sight of %s and stops near" % [Units.label_of(data, code, session.kernel.state),
 		Units.label_of(data, _foe, session.kernel.state)]
-	var news := DayNews.lines(data, session.kernel.state, out).map(func(m: Dictionary) -> String: return Words.text(data, session.kernel.state, m))
+	var news := session.kernel.letters.headlines_of(out).map(func(m: Dictionary) -> String: return Words.text(data, session.kernel.state, m))
 	assert_true(news.any(func(line: String) -> bool: return line.contains(why)), str(news))
 	var letters := session.kernel.state.missives.filter(func(m: Missive) -> bool: return Msg.key_of(m.title) == "letter.title.attack_ended")
 	assert_eq(letters.size(), 1)

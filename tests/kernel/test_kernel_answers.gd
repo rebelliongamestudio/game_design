@@ -11,7 +11,6 @@ const KERNEL := "res://scripts/kernel/"
 
 ## Class -> its functions, both sorted.
 const KNOWN := {
-	"ArmyMarch": "arrival_headline",
 	"BattleTacticUse": "riding_out",
 	"CampCards": "card",
 	"Chronicle": "stories",
@@ -29,13 +28,11 @@ const KNOWN := {
 	"MapRegiments": "army_card",
 	"MonthAhead": "has_lived_a_month is_short",
 	"RealmCards": "card",
-	"Regiment": "of",
 	"RoadCut": "roads",
-	"SiegeSystem": "headlines",
 	"StateTx": "trial",
-	"SupplyLines": "news state_of",
+	"SupplyLines": "state_of",
 	"SupplyRoad": "route_px",
-	"Units": "label_of regiments_of row",
+	"Units": "label_of regiments_of",
 }
 
 
