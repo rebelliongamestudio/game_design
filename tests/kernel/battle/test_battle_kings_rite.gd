@@ -318,6 +318,7 @@ func test_a_commander_who_fell_in_the_duel_performs_no_rite() -> void:
 	f.repo.balance["duel_accept_odds_permille"] = 0.0
 	var fallen := String(f.men[0])
 	f.battle.def.commander = fallen
+	SuiteData.own(f.repo.commissions, fallen)
 	f.repo.commissions[fallen].story_cast = false
 	var asked := BattleParley.offer(f.repo, s, f.battle.id)
 	assert_eq(BattleParley.choose(f.repo, s, String(asked.decision["token"]), "champion:" + fallen).duel.fate, "killed")

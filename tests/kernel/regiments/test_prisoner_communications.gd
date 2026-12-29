@@ -9,7 +9,9 @@ func before_each() -> void:
 	state.battles.clear()  # the battle they were taken in is over
 	var cap := String(repo.kingdoms[buyer].capital_burg)
 	var at := MapCoords.metres_to_pack(repo, Vector2i(1000, 0))
+	SuiteData.own(repo.burgs, cap)
 	repo.burgs[cap].at = at
+	SuiteData.own(repo.burgs, repo.kingdoms[seller].capital_burg)
 	repo.burgs[repo.kingdoms[seller].capital_burg].at = MapCoords.metres_to_pack(repo, Vector2i.ZERO)
 
 func _day() -> void:
@@ -302,6 +304,7 @@ func test_ransom_checks_actual_payer_funds_for_every_responding_holder() -> void
 	state.world[_treasury(other)] = 0
 	var cap := String(repo.kingdoms[other].capital_burg)
 	var at := MapCoords.metres_to_pack(repo, Vector2i(1000, 0))
+	SuiteData.own(repo.burgs, cap)
 	repo.burgs[cap].at = at
 	var proposal := _proposal("multiple")
 	proposal.batches.append({"batch_id": second, "count": 10, "wounded_count": 0})
@@ -343,6 +346,7 @@ func test_later_response_preserves_another_partys_delivery_failure() -> void:
 	var second := _second_capture(other, buyer, 10)
 	var cap := String(repo.kingdoms[other].capital_burg)
 	var at := MapCoords.metres_to_pack(repo, Vector2i(1000, 0))
+	SuiteData.own(repo.burgs, cap)
 	repo.burgs[cap].at = at
 	var proposal := _proposal("partial")
 	proposal.batches.append({"batch_id": second, "count": 10, "wounded_count": 0})

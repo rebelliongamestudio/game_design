@@ -92,6 +92,7 @@ func test_assignment_is_unique_and_respects_realm_and_unit_kind() -> void:
 	Unit.edit_of(state, code).kingdom_code = repo.resolve_realm("raider_realm")
 	assert_false(_assign(code, officer).is_ok(), "appointment is revalidated, even on repeat")
 	Unit.edit_of(state, code).kingdom_code = repo.resolve_realm("player_realm")
+	SuiteData.own(repo.commissions, officer)
 	repo.commissions[officer].arms = ["fleet"]
 	assert_false(_assign(code, officer).is_ok(), "wrong arm is refused")
 
