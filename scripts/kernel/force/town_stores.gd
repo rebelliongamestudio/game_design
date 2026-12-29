@@ -73,6 +73,23 @@ static func nearest(repo: DataRepository, at: Vector2, towns: Array) -> String:
 	return best
 
 
+## The country of `town`, its own manor included: what of its province on the map lies nearer to it than to the other
+## towns there, and is no other town's own manor. It never changes, so whoever wins the town for good (TownPasses) gets
+## the same land. In cell order.
+static func country_of(repo: DataRepository, town: String) -> Array[int]:
+	var kept := repo.derived_cache.bucket(&"town_country")   # town -> its manors
+	if not kept.has(town):
+		var province := repo.province_of_burg(town)
+		var towns := TownLand.towns_in(repo, null, province)
+		for other in towns:
+			var none: Array[int] = []
+			kept[other] = none
+		for cell: int in MapManors.manors_of_province(repo, province):
+			var own := MapManors.burg_of(repo, cell)
+			kept[own if own in towns else nearest(repo, MapTerrain.cell_center(repo, repo.cells[cell]), towns)].append(cell)
+	return kept[town]
+
+
 ## The other realm towns, nearest `burg` first (straight line; ties by burg
 ## code) — where a dry town's garrison draws on the crown's stores. Cached
 ## on who holds what.

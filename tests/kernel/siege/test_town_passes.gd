@@ -147,7 +147,7 @@ func test_a_town_won_back_goes_home() -> void:
 	assert_eq(TownPasses.goes_to(repo, s, town), home)
 	__day()
 	assert_eq(TownLand.province_of(repo, s, town), home)
-	for cell in TownLand.country_of(repo, town):
+	for cell in TownStores.country_of(repo, town):
 		assert_eq(MapManors.province_of(repo, cell, s), home, "its whole country is home again")
 
 
@@ -177,7 +177,7 @@ func test_a_regiment_whose_home_is_gone_goes_home_to_the_seat() -> void:
 		if town == "" or TownLand.province_of(repo, s, town) != row.province_code or town == TownLand.seat_of(repo, s, row.province_code):
 			continue
 		assert_eq(HouseLevies.home_town(repo, s, code), town)
-		Annexation.join(repo, s, TownLand.country_of(repo, town), MapOwnership.provinces_of(repo, s, raider)[0], "a test")
+		Annexation.join(repo, s, TownStores.country_of(repo, town), MapOwnership.provinces_of(repo, s, raider)[0], "a test")
 		assert_eq(HouseLevies.home_town(repo, s, code), TownLand.seat_of(repo, s, row.province_code))
 		return
 	fail_test("no regiment has its camp in a town that is not its province's seat")

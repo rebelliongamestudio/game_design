@@ -51,14 +51,14 @@ static func is_besieged(repo: DataRepository, state: GameState, town: String) ->
 	return SiegeGround.besieged(repo, state, town) or (id != "" and SiegeSystem.record_active(repo, state, id))
 
 
-## The manors that go with `town`: its country (TownLand.country_of) and those that fell with it, as far as they lie in
+## The manors that go with `town`: its country (TownStores.country_of) and those that fell with it, as far as they lie in
 ## its province now. In cell order.
 static func land_of(repo: DataRepository, state: GameState, town: String) -> Array[int]:
 	var province := TownLand.province_of(repo, state, town)
 	var held: Occupation = state.occupations.get(town)
 	var out: Array[int] = []
 	for cell: int in MapManors.manors_of_province(repo, province, state):
-		if cell in TownLand.country_of(repo, town) or (held != null and held.took_cell(cell)):
+		if cell in TownStores.country_of(repo, town) or (held != null and held.took_cell(cell)):
 			out.append(cell)
 	return out
 

@@ -29,22 +29,6 @@ static func towns_in(repo: DataRepository, state: GameState, province: String) -
 	return out
 
 
-## The country of `town`, its own manor included: what of its province on the map lies nearer to it than to the other
-## towns there, and is no other town's own manor. It never changes, so whoever wins the town for good (TownPasses) gets
-## the same land. In cell order.
-static func country_of(repo: DataRepository, town: String) -> Array[int]:
-	var kept := repo.derived_cache.bucket(&"town_land")   # town -> its manors
-	if not kept.has(town):
-		var towns := towns_in(repo, null, repo.province_of_burg(town))
-		for other in towns:
-			var none: Array[int] = []
-			kept[other] = none
-		for cell: int in MapManors.manors_of_province(repo, repo.province_of_burg(town)):
-			var own := MapManors.burg_of(repo, cell)
-			kept[own if own in towns else TownStores.nearest(repo, MapTerrain.cell_center(repo, repo.cells[cell]), towns)].append(cell)
-	return kept[town]
-
-
 ## The chief town of `province`: the pack's while it lies there, else the largest it has left; "" for none.
 static func seat_of(repo: DataRepository, state: GameState, province: String) -> String:
 	if not repo.provinces.has(province):

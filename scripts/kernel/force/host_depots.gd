@@ -83,10 +83,10 @@ static func settle_month(repo: DataRepository, state: GameState) -> void:
 
 
 ## `units` that `host` or the host that left it had in a town of its own go to its depot, over what that would hold; to
-## nobody, where it has none.
+## nobody, where it has none or a burned one.
 static func take_in(repo: DataRepository, state: GameState, host: String, units: int) -> void:
 	var owner := HostMind.parent_of(state, host) if host != "" else ""
-	if units > 0 and owner != "" and has_one(repo, state, owner):
+	if units > 0 and owner != "" and has_one(repo, state, owner) and not is_burnt(repo, state, owner):
 		var mind := HostMind.edit_of(state, owner)
 		mind.put_depot(maxi(mind.units, 0) + units)
 

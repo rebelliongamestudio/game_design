@@ -116,6 +116,7 @@ func test_old_mind_occupation_migrates_once() -> void:
 	var town: String = f.town
 	var occ := s.occupations[town].to_dict()
 	occ.erase("stores")  # a mind kept none: TownStores.reconcile hands the town's entry over
+	occ.erase("days_held")  # nor a count: it begins anew
 	var mind: HostMind = s.ai_hosts[f.main]
 	mind.extra["occupied"] = (occ["cells"] as Dictionary).duplicate()
 	mind.extra["occupied_house"] = occ["house"]
@@ -196,6 +197,8 @@ func test_foe_held_town_is_retaken_through_the_shared_path() -> void:
 	var f := _occupied()
 	var s: GameState = f.s
 	var town: String = f.town
+	for i in int(repo.bal("town_passes_days")) - 1:   # a day before it would be his for good (TownPasses)
+		s.occupations[town].count_day()
 	var id := _crown_besieges(s, town, f.crown)
 	var ev := HostSieges.settle_day(repo, s, Play.storm_won(repo, s, town))
 	var back := "liberated: %s's royal army retook %s from %s" % [repo.realm_label("player_realm"), _label(town),
