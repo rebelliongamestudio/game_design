@@ -106,7 +106,7 @@ func __told(tally: Dictionary) -> String:
 		int(tally.get("crown_dead", 0)) / int(tally["battles"]), int(tally.get("foe_dead", 0)) / int(tally["battles"])] + left
 
 
-## One battle to its end: `{winner ("att", "def" or ""), why, rounds, units}`. `units`: a row each, as
+## One battle to its end: `{winner (the side that kept the field, "att", "def" or ""), why, rounds, units}`. `units`: a row each, as
 ## it stood after the first round.
 func __battle(mix: String, crown: String, seed_value: int) -> Dictionary:
 	var state := __field(mix, crown, seed_value)
@@ -140,7 +140,6 @@ func __battle(mix: String, crown: String, seed_value: int) -> Dictionary:
 				(out["falls"] as Array).append((event["pairs"] as Array).map(func(p: Dictionary) -> Array:
 					return [p["kind"], p["tier"], p["att_power"], p["def_power"]]))
 			if event["kind"] == "end":
-				var held := String(event["winner"])
 				if not men.is_empty():
 					out["left_lost"] = int(out["left_men"]) - __fit(state, men[leaver])
 					out["stay_lost"] = int(out["stay_lost"]) - __fit(state, men["def" if leaver == "att" else "att"])
@@ -149,7 +148,7 @@ func __battle(mix: String, crown: String, seed_value: int) -> Dictionary:
 				for record in state.battle_records:
 					for side: String in Battle.SIDES:
 						out["dead"][side] = int(out["dead"].get(side, 0)) + record.personnel.side(side).dead
-				out["winner"] = "" if event["why"] in ["rounds", "withdrawn"] or (event.get(held, []) as Array).is_empty() else held
+				out["winner"] = BattleRecord.find(state, Battle.canonical(state, main)).kept_by()
 				return out
 		var battle := Battle.by_id(state, main)
 		if battle != null and battle.rounds == 1 and (out["units"] as Array).is_empty():

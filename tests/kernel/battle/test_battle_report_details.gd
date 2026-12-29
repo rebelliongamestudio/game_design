@@ -115,6 +115,15 @@ func test_enemy_precision_is_an_estimate_and_snapshot_copies_are_detached() -> v
 	record.personnel.att.fit = -1
 	assert_eq(BattleReport.snapshot(repo, state, 53).personnel.att.fit, 600)
 
+func test_a_field_the_foe_marched_off_is_told_as_ours() -> void:
+	BattleReport.leave(state, battle, "away")
+	BattleSystem.close(repo, state, battle, "withdrawn", [], [{"code": "away", "side": "def", "why": "withdrawn"}])
+	var record := BattleRecord.find(state, 53)
+	assert_eq(record.outcome.winner, "", "its end names no winner")
+	assert_eq(BattleReport.for_realm(repo, record, player).outcome.winner, "att")
+	record.outcome.town = String(repo.burgs.keys()[0])
+	assert_eq(BattleReport.for_realm(repo, record, player).outcome.winner, "", "a town that did not fall is not won")
+
 ## The men of a unit that broke have fled: they live, so they are among the fit too. The crown reckons
 ## the foe's in the steps his bar is drawn in, and has its own to the man.
 func test_the_men_of_a_unit_that_broke_have_fled() -> void:

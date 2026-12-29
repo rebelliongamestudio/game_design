@@ -685,8 +685,9 @@ static func _duel_words(e: Dictionary, place: Variant) -> Dictionary:
 
 
 ## A battle ended "withdrawn" (BattleSystem's quiet end) by who drew off,
-## from the units that left it: the enemy alone, held not won; the king's men
-## alone, the enemy left holding the field; both, broken off.
+## from the units that left it: the enemy, held not won; the king's men, the
+## enemy left holding the field; both, broken off. Where one side alone still
+## has a unit on the field, the other drew off, whoever of its own fell back too.
 static func _withdrawn_key(repo: DataRepository, state: GameState, e: Dictionary) -> String:
 	var ours := false
 	var theirs := false
@@ -695,7 +696,10 @@ static func _withdrawn_key(repo: DataRepository, state: GameState, e: Dictionary
 			theirs = true
 		else:
 			ours = true
-	if ours and theirs:
+	var stood := BattleRecord.sides_that_stood(e)
+	if stood.size() == 1:
+		ours = _is_theirs(repo, state, e, String(e[stood[0]][0]))
+	elif ours and theirs:
 		return "battle_end_draw"
 	return __told_of_foe(repo, state, e, "battle_end_withdrawn_ours" if ours else "battle_end_withdrawn")
 

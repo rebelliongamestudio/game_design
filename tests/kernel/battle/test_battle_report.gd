@@ -540,8 +540,8 @@ static func _battle_lines() -> Dictionary:
 	return out
 
 
-## The words of a quiet battle's end ("withdrawn"): who drew off.
-func _withdrawn_key(left: Array) -> String:
+## The words of a quiet battle's end ("withdrawn"): who drew off. `stayed`: more of the king's units, who did not.
+func _withdrawn_key(left: Array, stayed: Array = []) -> String:
 	var s := SuiteData.campaign(repo, 7)
 	var mine := String(_mine()[0])
 	var foe := String(_theirs()[0])
@@ -551,7 +551,7 @@ func _withdrawn_key(left: Array) -> String:
 		var c := mine if code == "mine" else foe
 		departures.append({"code": c, "side": "att" if code == "mine" else "def", "why": "withdrawn"})
 	var letter := MissiveWriter.battle_report(repo, s, [{"kind": "end", "battle_id": 77, "why": "withdrawn",
-		"winner": "", "att": [mine], "def": [foe], "rounds": 3, "town": "", "place_x_m": 1000, "place_y_m": 1000,
+		"winner": "", "att": [mine] + stayed, "def": [foe], "rounds": 3, "town": "", "place_x_m": 1000, "place_y_m": 1000,
 		"left": departures}])
 	for f: Missive.Fact in letter.facts:
 		if f.key == "end@77":
@@ -562,3 +562,5 @@ func test_a_quiet_end_says_which_side_drew_off() -> void:
 	assert_eq(_withdrawn_key(["foe"]), "letter.battle.battle_end_withdrawn", "the enemy drew off")
 	assert_eq(_withdrawn_key(["mine"]), "letter.battle.battle_end_withdrawn_ours", "the king's men drew off")
 	assert_eq(_withdrawn_key(["mine", "foe"]), "letter.battle.battle_end_draw", "both drew off")
+	assert_eq(_withdrawn_key(["mine", "foe"], [_mine()[1]]), "letter.battle.battle_end_withdrawn",
+		"one of ours fell back, the rest kept the field")
