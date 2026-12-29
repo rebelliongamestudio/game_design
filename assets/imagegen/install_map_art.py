@@ -10,6 +10,7 @@
     python3 assets/imagegen/install_map_art.py learning   # I-xx, G-45 -> assets/2D/icons/learning/<code>.png (the LEARNING page's sheets)
     python3 assets/imagegen/install_map_art.py compass    # I-73 -> assets/2D/ui/compass/compass.png
     python3 assets/imagegen/install_map_art.py arms       # A-xxx -> assets/2D/arms/<pack>/<key>.png (ARMS_PACK=id, default data/world/maps.csv's) (house and kingdom arms)
+    python3 assets/imagegen/install_map_art.py rebel_arms  # the rebels' banner -> assets/2D/arms/beria/kingdom_rebels.png (after `arms`)
     python3 assets/imagegen/install_map_art.py army_paintings  # B-37..42 -> assets/2D/paintings/armies/<piece>.png (army card)
     python3 assets/imagegen/install_map_art.py app_icon   # X-01 -> icon.png (the game's application icon)
     python3 assets/imagegen/install_map_art.py events     # the V- pictures of data/story/event_art.csv -> assets/2D/events/illustrations/<art_id>.png (the audience window's event band)
@@ -841,6 +842,62 @@ def install_arms(size: int = ARMS_PX) -> int:
     return done
 
 
+## The rebels' arms: the lion of their banner on the crown's own shield, so that
+## arms and banner read as one side. Nothing is generated: the lion is keyed out of
+## the installed banner, the shield's outline and gold rim come from the installed
+## arms of the crown, and its field is the plum of the banner's cloth.
+REBEL_BANNER = "assets/2D/flags/realms/rebels.png"
+REBEL_SHIELD = "assets/2D/arms/beria/kingdom_kelvarn.png"
+REBEL_ARMS = "assets/2D/arms/beria/kingdom_rebels.png"
+REBEL_LION_BOX = (462, 64, 1094, 976)  # the lion on the banner
+REBEL_CLOTH_BOX = (1150, 300, 1400, 700)  # plain cloth beside it, for the plum
+REBEL_LION_HEIGHT = 0.80  # of the shield's
+REBEL_LION_TOP = 0.075
+REBEL_LION_LIGHT = 1.18  # small, the lion's own shading would dull its white
+
+
+def install_rebel_arms() -> int:
+    w, h, ch, px = decode_png(ROOT / REBEL_BANNER)
+    banner = to_rgba(w, h, ch, bytearray(px))
+    cw, chh, cloth = crop_rgba(w, banner, REBEL_CLOTH_BOX)
+    plum = [sum(cloth[c::4]) // (cw * chh) for c in range(3)]
+    lw, lh, lion = crop_rgba(w, banner, REBEL_LION_BOX)
+    for i in range(0, len(lion), 4):
+        # plum has half as much green as red, the lion and his gold three quarters and more
+        green = lion[i + 1] / max(1, lion[i])
+        lion[i + 3] = max(0, min(255, round((green - 0.55) / 0.17 * 255)))
+        for c in range(3):
+            lion[i + c] = min(255, round(lion[i + c] * REBEL_LION_LIGHT))
+    sw, sh, ch, px = decode_png(ROOT / REBEL_SHIELD)
+    arms = to_rgba(sw, sh, ch, bytearray(px))
+    # The rim is what the shield's outside reaches over clear, black and gold pixels.
+    rim, stack = {0}, [0]
+    while stack:
+        i = stack.pop()
+        x, y = i % sw, i // sw
+        for n, ok in ((i - 1, x > 0), (i + 1, x < sw - 1), (i - sw, y > 0), (i + sw, y < sh - 1)):
+            o = n * 4
+            if ok and n not in rim and (arms[o + 3] < 255 or arms[o + 1] > 90 or arms[o] < 90):
+                rim.add(n)
+                stack.append(n)
+    th = round(sh * REBEL_LION_HEIGHT)
+    tw = round(lw * th / lh)
+    lion = resize_rgba(lw, lh, lion, tw, th)
+    ox, oy = (sw - tw) // 2, round(sh * REBEL_LION_TOP)
+    for i in range(sw * sh):
+        if i in rim:
+            continue
+        x, y = i % sw - ox, i // sw - oy
+        o, a = (y * tw + x) * 4, 0
+        if 0 <= x < tw and 0 <= y < th:
+            a = lion[o + 3]
+        for c in range(3):
+            arms[i * 4 + c] = (lion[o + c] * a + plum[c] * (255 - a)) // 255 if a else plum[c]
+    encode_png(ROOT / REBEL_ARMS, sw, sh, 4, bytes(arms))
+    print("  kingdom_rebels  %dx%d (from %s)" % (sw, sh, REBEL_BANNER))
+    return 1
+
+
 ## The game's application icon: X-01, a full-bleed square,
 ## installed as the project's config/icon. Its largest use is the macOS app
 ## bundle's icns (512 pt @2x = 1024 px); the window, taskbar and Windows ico
@@ -874,7 +931,7 @@ def main() -> int:
                 "war_tools": install_war_tools,
                 "paintings": install_paintings, "compass": install_compass,
                 "buildings": install_buildings, "goods_icons": install_goods_icons, "learning": install_learning,
-                "arms": install_arms, "army_paintings": install_army_paintings,
+                "arms": install_arms, "rebel_arms": install_rebel_arms, "army_paintings": install_army_paintings,
                 "app_icon": install_app_icon, "events": install_events,
                 "courier_paintings": install_courier_paintings,
                 "missive": install_missive}
