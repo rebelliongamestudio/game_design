@@ -378,7 +378,8 @@ static func ghosts_beside(repo: DataRepository, state: GameState, seen_now: Arra
 	var seen_hosts: Dictionary = {}
 	for c: String in seen_now:
 		seen[c] = true
-		seen_hosts[state.foes[c].host] = true
+		if state.foes.has(c):   # what was seen is kept while a day is worked out: he may be gone since
+			seen_hosts[state.foes[c].host] = true
 	var keys: Array = state.sightings.keys()
 	keys.sort()
 	for k: Variant in keys:

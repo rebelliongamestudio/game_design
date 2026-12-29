@@ -341,7 +341,9 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 - **An answer asked for every frame** is laid out once a kernel step for all who ask, and replaced as a
   whole. The state changes only in a step, so nothing has to be dropped in between. It is done where a
   measurement asks for it: a small rule, such as where a unit stands, takes no longer than looking a kept
-  answer up. `KernelAnswers`, the base of every subject's class, says when to begin anew.
+  answer up. `KernelAnswers`, the base of every subject's class, says when to begin anew. While a day runs in
+  parts (section 5) the revision stands and the state moves on: a unit that a kept answer names may be gone, or
+  have come to a battle since, so who looks it up again allows for none.
 - Never keep a reference to a state dictionary across a new `revision`; the kernel may
   replace it.
 - **Another realm's unit** is answered for by what is seen of it: its `UnitSign`, where it stands, what it does. Out of
