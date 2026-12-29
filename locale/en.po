@@ -1959,6 +1959,27 @@ msgstr "Voice"
 msgid "card.field.wall"
 msgstr "Town wall"
 
+msgid "card.field.waste_aside"
+msgstr "The order"
+
+msgid "card.field.waste_back"
+msgstr "The land recovers"
+
+msgid "card.field.waste_forage"
+msgstr "In the fields"
+
+msgid "card.field.waste_house"
+msgstr "The lord of the land"
+
+msgid "card.field.waste_people"
+msgstr "The realm"
+
+msgid "card.field.waste_ride"
+msgstr "The courier"
+
+msgid "card.field.waste_yield"
+msgstr "The harvest"
+
 msgid "card.field.wealth"
 msgstr "Wealth"
 
@@ -2271,6 +2292,12 @@ msgid "card.order.tribute_set"
 msgid_plural "card.order.tribute_set"
 msgstr[0] "PAY TRIBUTE: {gold} GOLD A MONTH FOR {n} MONTH"
 msgstr[1] "PAY TRIBUTE: {gold} GOLD A MONTH FOR {n} MONTHS"
+
+msgid "card.order.waste"
+msgstr "Lay the land waste…"
+
+msgid "card.order.waste_hint"
+msgstr "Burn its stores and fields, so that the enemy finds nothing to eat. See first what it costs"
 
 msgid "card.order.whispers"
 msgstr "SEND OUT THE WHISPERERS"
@@ -2625,6 +2652,45 @@ msgstr "in building, {days} days left; the work rests while the town is besieged
 
 msgid "card.wall.stands"
 msgstr "built by the crown, {date}"
+
+msgid "card.waste_land.aside"
+msgstr "House {house} is in open obstruction and will lay it aside"
+
+msgid "card.waste_land.back"
+msgid_plural "card.waste_land.back"
+msgstr[0] "In {n} month"
+msgstr[1] "In {n} months"
+
+msgid "card.waste_land.days"
+msgid_plural "card.waste_land.days"
+msgstr[0] "{n} day"
+msgstr[1] "{n} days"
+
+msgid "card.waste_land.falls"
+msgstr "Opinion −{points}"
+
+msgid "card.waste_land.forage"
+msgstr "Nothing to forage, and nothing for a raid to eat"
+
+msgid "card.waste_land.house"
+msgstr "Everyone of House {house} at court: opinion −{points}"
+
+msgid "card.waste_land.people"
+msgstr "Contentment −{contentment}, unrest +{unrest}"
+
+msgid "card.waste_land.rises"
+msgstr "Opinion +{points}"
+
+msgid "card.waste_land.title"
+msgstr "Lay the land waste"
+
+msgid "card.waste_land.who"
+msgstr "{character}"
+
+msgid "card.waste_land.yield"
+msgid_plural "card.waste_land.yield"
+msgstr[0] "{pct}% less grain, cattle and sheep for {n} month"
+msgstr[1] "{pct}% less grain, cattle and sheep for {n} months"
 
 msgid "card.weather_roads"
 msgstr "{weather} — {roads}"
@@ -5343,6 +5409,9 @@ msgstr "Sergeants drill the standing ranks on every green."
 msgid "council.template.outcome_manor_build.any.0.text"
 msgstr "Masons set out for the manor, and your own carts bring the timber and stone after them."
 
+msgid "council.template.outcome_province_waste.any.0.text"
+msgstr "The order to lay the land waste is sealed. A courier will carry it."
+
 msgid "council.template.outcome_realm_learn.any.0.text"
 msgstr "The chancery seals the order, and the first of the gold goes out the same day."
 
@@ -6009,6 +6078,9 @@ msgstr "Unit task: {task_lower}"
 msgid "courier.order.warrant"
 msgstr "Battlefield warrant: {kind_lower}"
 
+msgid "courier.order.waste"
+msgstr "The order to lay the land waste"
+
 msgid "courier.said.no_commander"
 msgstr "Nobody is there to lead it out"
 
@@ -6038,6 +6110,9 @@ msgstr "Courier to {town}"
 
 msgid "courier.title.unknown"
 msgstr "A courier"
+
+msgid "courier.title.waste"
+msgstr "Courier to {province}"
 
 msgid "courier.to_court"
 msgstr "{kingdom}'s court"
@@ -6264,6 +6339,9 @@ msgstr "Respond to a prisoner proposal"
 
 msgid "data.action.prisoner_settle.label"
 msgstr "Fulfill a prisoner agreement"
+
+msgid "data.action.province_waste.label"
+msgstr "Lay a province waste"
 
 msgid "data.action.realm_gift.label"
 msgstr "Send a gift of gold to a foreign realm"
@@ -7506,6 +7584,15 @@ msgstr "Trade"
 #. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
 msgid "data.card_section.truth.label"
 msgstr "In Truth (Dev Mode)"
+
+msgid "data.card_section.waste_denied.label"
+msgstr "What the Enemy Loses"
+
+msgid "data.card_section.waste_memory.label"
+msgstr "Who Will Remember"
+
+msgid "data.card_section.waste_price.label"
+msgstr "What You Pay"
 
 #. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
 msgid "data.carry_load.10.label"
@@ -15780,6 +15867,9 @@ msgstr "rebels"
 msgid "data.hazard_kind.tsunami.label"
 msgstr "old tsunami"
 
+msgid "data.hazard_kind.wasted.label"
+msgstr "wasted land"
+
 msgid "data.icon.archers.label"
 msgstr "Archers"
 
@@ -17853,6 +17943,12 @@ msgstr "the prisoner agreement clerk"
 
 msgid "data.order_cost.prisoner_settle.cost.0"
 msgstr "the prisoner agreement clerk"
+
+msgid "data.order_cost.province_waste.cost.0"
+msgstr "a king who burns his own people's bread"
+
+msgid "data.order_cost.province_waste.cost.1"
+msgstr "a king who lets the enemy go hungry"
 
 msgid "data.order_cost.recruit_courtier.cost.0"
 msgstr "a courtier's retainer"
@@ -20607,6 +20703,9 @@ msgstr "foraging in {province}"
 msgid "hazard.label.raid"
 msgstr "raid on {manor}"
 
+msgid "hazard.label.wasted"
+msgstr "wasted land in {province}"
+
 msgid "hazard.news.began"
 msgstr "Trouble on your land: the {hazard}."
 
@@ -23307,6 +23406,29 @@ msgstr "{town} is lost"
 msgid "letter.title.wall_stands"
 msgstr "The wall of {town} stands"
 
+msgid "letter.title.waste_done"
+msgstr "{province} is laid waste"
+
+msgid "letter.title.waste_too_late"
+msgstr "{province} was not laid waste"
+
+msgid "letter.waste.aside"
+msgstr "The order to burn {province} arrived, and House {house} has laid it aside. Nothing was burned."
+
+msgid "letter.waste.done"
+msgid_plural "letter.waste.done"
+msgstr[0] "The barns of {province} are burned and the herds driven off. Whoever comes there finds nothing to eat, and the land needs {n} month to recover."
+msgstr[1] "The barns of {province} are burned and the herds driven off. Whoever comes there finds nothing to eat, and the land needs {n} months to recover."
+
+msgid "letter.waste.house"
+msgstr "It was House {house}'s land. Each of them at court thinks worse of the king: −{points}."
+
+msgid "letter.waste.people"
+msgstr "The people saw the king's men do it: contentment −{contentment}, unrest +{unrest}."
+
+msgid "letter.waste.too_late"
+msgstr "{province} was no longer ours when the courier came, and nothing there was burned."
+
 msgid "loan.lender.guilds"
 msgstr "the guilds"
 
@@ -23978,6 +24100,21 @@ msgstr "A courier leaves the capital for {town} with supply orders for {regiment
 msgid "news.courier.supply_rides"
 msgstr "A courier rides for {town} with supply orders for {regiment}."
 
+msgid "news.courier.waste_delivered"
+msgstr "{province} burns, by the king's order."
+
+msgid "news.courier.waste_fuse"
+msgstr "The order to lay {province} waste never arrived."
+
+msgid "news.courier.waste_laid_aside"
+msgstr "The order to lay {province} waste has arrived, and the house there has laid it aside."
+
+msgid "news.courier.waste_lost"
+msgstr "{province} is no longer ours, and the order to lay it waste was not carried out."
+
+msgid "news.courier.waste_rides"
+msgstr "A courier rides to {province} with the order to lay it waste."
+
 msgid "news.decree.courier_leaves_capital"
 msgstr "A courier leaves the capital for {place} with the decree on {law_label}."
 
@@ -24172,6 +24309,9 @@ msgstr "you sent {character} into exile"
 
 msgid "opinion.reason.kin_imprisoned"
 msgstr "you put {character} in a cell"
+
+msgid "opinion.reason.land_wasted"
+msgstr "laid {province} waste"
 
 msgid "opinion.reason.left_for_gold"
 msgstr "{character} left for the king's gold"
@@ -24854,6 +24994,9 @@ msgstr "No house, guild or foreign realm by that name lends: {lender}"
 
 msgid "order.refused.no_such_loan"
 msgstr "The crown owes no open loan {loan}"
+
+msgid "order.refused.no_such_province"
+msgstr "No such province: {province}"
 
 msgid "order.refused.no_such_realm"
 msgstr "No foreign realm by that name: {kingdom}"
@@ -25539,6 +25682,18 @@ msgstr "Unknown battle warrant."
 msgid "order.refused.warrant_unknown_kind"
 msgstr "No battlefield warrant orders this: {kind_lower}"
 
+msgid "order.refused.waste_bare"
+msgstr "{province} is stripped already, and there is little left to burn"
+
+msgid "order.refused.waste_no_enemy"
+msgstr "no enemy is known, and the land is burned only against one"
+
+msgid "order.refused.waste_not_ours"
+msgstr "{province} is not ours to burn"
+
+msgid "order.refused.waste_rides"
+msgstr "A courier already rides to {province} with that order"
+
 msgid "order.refused.waypoint_off_map"
 msgstr "That waypoint is off the map"
 
@@ -25842,6 +25997,9 @@ msgstr "{men} men for the siege of {town}. About {foes} of the enemy were last s
 #. {house}: a house's name; {foes}: the enemy's men last seen near the town; {men}: those the king could send today; {wanted}: how many the Marshal wants
 msgid "order.tradeoff.win_back_call"
 msgstr "A summons to House {house}. About {foes} of the enemy were last seen near {town}. We have {men} men to send, and want {wanted}."
+
+msgid "order.waste.give"
+msgstr "Order it burned"
 
 msgid "outcome.aid.asked"
 msgstr "The houses give {gold} gold ({occasion})"
@@ -26274,6 +26432,14 @@ msgstr "The wall of {town} is begun: {days} days of work"
 
 msgid "outcome.wall.paid"
 msgstr "a wall round {town}"
+
+msgid "outcome.waste.fee"
+msgstr "a courier rides to {province}"
+
+msgid "outcome.waste.rides"
+msgid_plural "outcome.waste.rides"
+msgstr[0] "The order to lay it waste rides to {province}; about {n} day"
+msgstr[1] "The order to lay it waste rides to {province}; about {n} days"
 
 msgid "outcome.workshop.rate"
 msgstr "the war workshop at {manor} now runs {rate_word}"
@@ -30456,6 +30622,9 @@ msgstr "the crown's walls"
 
 msgid "world.reason.aid"
 msgstr "aid of House {house} ({occasion})"
+
+msgid "world.reason.land_wasted"
+msgstr "{province} laid waste"
 
 msgid "world.reason.levy_gear"
 msgstr "gear of the ended levy at {town}, back in the stores"

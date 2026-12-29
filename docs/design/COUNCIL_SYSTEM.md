@@ -303,7 +303,7 @@ A faction is some of the court against the king. The Duke's party is founded by 
 It is done by houses, never by chance: an order that fails has an author, a place and a remedy. While a faction stands at a stage that asks it of them (`dues_withheld_permille`, `summons` and `lays_decrees_aside` in `faction_escalation.csv`), each house with an open member in it, but the crown's own,
 
 - holds back a part of its dues, or more where its regard of the crown is worse than that ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §4.3);
-- lays the king's decrees aside: a courier who reaches a province it controls puts nothing in force there, the news and the laws screen say so, and the decree may be sent again once the house has come round;
+- lays the king's decrees aside: a courier who reaches a province it controls puts nothing in force there, the news and the laws screen say so, and the decree may be sent again once the house has come round; the order to lay such a province waste it lays aside too;
 - answers a summons worse ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §5).
 
 The faction's `enforced_by` stops the first two while it holds: for the Duke's, the crown's officers sent out in C0-24.

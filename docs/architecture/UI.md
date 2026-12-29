@@ -51,7 +51,7 @@ The spies' order menu (`SpyOrderMenu`) follows the same view. The LEDGER has its
 
 ## The score
 
-`GameRoot` makes one `MusicScore` once the overlays stand, and it outlives every screen. Each frame it takes the first row of `data/screens/ui/music_cues.csv` that holds (the title, a battle's decision, an event on the stage, the talk, a hazard on the realm, else the map) and plays that cue's pieces (`music_pieces.csv`) by turns, with silence between them, or its one piece without an end. The first line of each table says what its columns mean.
+`GameRoot` makes one `MusicScore` once the overlays stand, and it outlives every screen. Each frame it takes the first row of `data/screens/ui/music_cues.csv` that holds (the title, an event on the stage, the talk, a battle the crown's men fight, a battle's decision, a hazard on the realm, else the map) and plays that cue's pieces (`music_pieces.csv`) by turns, with silence between them, or its one piece without an end. The first line of each table says what its columns mean.
 
 - **A screen plays no music and asks for none.** A new moment with music of its own is a row. A new kind of moment is a value of `when` (`MusicCue`) and its line in `MusicScore.__holds`, which reads what the shell and the state already say.
 - **The score does not tell what the player does not know.** A row stands on what is before him or public in the realm, never on an enemy the crown has not seen or a plot it has not found.

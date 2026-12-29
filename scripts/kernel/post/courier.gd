@@ -150,11 +150,16 @@ func to_town() -> String:
 	return supply.to_town if supply != null else ""
 
 
-## A decree riding to a place, a province or a camp's town, and not to a unit: his target is the
-## place's scope key.
+## An order riding to a place, a province or a camp's town, and not to a unit, a decree or the laying waste: his
+## target is the place's scope key.
 func place_bound() -> bool:
-	return first() is CourierOrder.Decree \
+	return (first() is CourierOrder.Decree or wastes() != "") \
 		and (target.begins_with(LawsHeld.PROVINCE_PREFIX) or target.begins_with(LawsHeld.TOWN_PREFIX))
+
+
+## The province he brings the order to lay waste (ScorchedLand); "" for any other courier.
+func wastes() -> String:
+	return target.trim_prefix(LawsHeld.PROVINCE_PREFIX) if first() != null and first().action_code == CourierOrder.WASTE else ""
 
 
 ## A summons (HouseSummons) riding to its house's town.
