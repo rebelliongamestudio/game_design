@@ -6,9 +6,6 @@ extends RefCounted
 ## filled head (its tail notched like a pennon), a front's saw teeth on the
 ## drawer's right, dashes, a crayon band round a line, and hit distances. Pure.
 
-## Less than this covered twice is no crossing (px²).
-const CROSSED_PX2 := 1.0
-
 ## Ramer–Douglas–Peucker at `tol`, coarsened (the tolerance doubled) until at
 ## most `max_n` points remain; the ends always kept.
 static func simplify(points: PackedVector2Array, tol: float, max_n: int) -> PackedVector2Array:
@@ -100,32 +97,6 @@ static func cut(path: PackedVector2Array, from_len: float, to_len: float) -> Pac
 		if s1 >= to_len:
 			break
 	return out
-
-
-## Whether `poly` covers a place twice, or runs round one the other way: then what it covers once is not
-## as large as its signed area says.
-static func crosses_itself(poly: PackedVector2Array) -> bool:
-	if poly.size() < 4:
-		return false
-	var box := Rect2(poly[0], Vector2.ZERO)
-	for p in poly:
-		box = box.expand(p)
-	box = box.grow(1.0)
-	var round_it := PackedVector2Array([box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)])
-	var once := 0.0
-	for part: PackedVector2Array in Geometry2D.intersect_polygons(poly, round_it):
-		once += __area(part)   # a hole's is negative
-	return absf(absf(once) - absf(__area(poly))) > CROSSED_PX2
-
-
-## The signed area inside `poly`, number by number: a Vector2's products would lose whole px² on a long arrow.
-static func __area(poly: PackedVector2Array) -> float:
-	var twice := 0.0
-	var last := poly.size() - 1
-	for i in poly.size():
-		twice += poly[last].x * poly[i].y - poly[last].y * poly[i].x
-		last = i
-	return twice * 0.5
 
 
 ## The unit direction of the path at each point (y down).

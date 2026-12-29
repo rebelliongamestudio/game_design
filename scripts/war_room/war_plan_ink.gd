@@ -9,9 +9,10 @@ extends RefCounted
 ## colour name, or one of WarPlanDraw's own.
 
 const RING_SEGMENTS := 72
-## An arrow's outline leaves out the points that lie no farther than this from the edge without them, in px.
-## The curve has one every table millimetre, and what it takes to fill a polygon grows faster than its points:
-## a march to a town far off the sheet has thousands.
+## An arrow whose outline has more points than this is drawn from fewer: those no farther than EDGE_PX from
+## the edge without them are left out. The outline has a point every table millimetre on both edges, and
+## the time to fill it grows with their square: seconds for a march to a town far off the sheet.
+const MANY_POINTS := 3000
 const EDGE_PX := 0.1
 
 var crayon: Array[Fill] = []
@@ -175,16 +176,19 @@ func __add_ring(centre: Vector2, r: float, colour: String, dashed: bool, name: S
 func __add_arrow(path: PackedVector2Array, colour: String, dashed: bool) -> void:
 	var a := WarPlanGeometry.arrow(path, __px("war_plan_arrow_tail_mm"), __px("war_plan_arrow_neck_mm"),
 		__px("war_plan_arrow_head_mm"), __px("war_plan_arrow_head_w_mm"))
-	var band := WarPlanGeometry.simplify(a["band"], EDGE_PX, (a["band"] as PackedVector2Array).size())
+	var band: PackedVector2Array = a["band"]
 	var neck := WarPlanGeometry.length(path) - __px("war_plan_arrow_head_mm")
 	var body := WarPlanGeometry.cut(path, 0.0, maxf(neck, 0.0))
+	if band.size() > MANY_POINTS:
+		band = WarPlanGeometry.simplify(band, EDGE_PX, band.size())
+		body = WarPlanGeometry.simplify(body, EDGE_PX, body.size())
 	var width := (__repo.bal("war_plan_arrow_tail_mm") + __repo.bal("war_plan_arrow_neck_mm")) * 0.5 * __mm
 	if dashed:
 		# a dash a few widths long, or the broad band breaks into squares
 		for d: PackedVector2Array in WarPlanGeometry.dashes(body, maxf(__px("war_plan_dash_mm"), width * 2.5),
 				maxf(__px("war_plan_gap_mm"), width * 0.8)):
 			__add_band(d, width, colour)
-	elif WarPlanGeometry.crosses_itself(band) or Geometry2D.triangulate_polygon(band).is_empty():
+	elif Geometry2D.triangulate_polygon(band).is_empty():
 		__add_band(body, width, colour)   # a band crossing itself on a tight turn: an even one instead
 	else:
 		crayon.append(Fill.new(band, colour))

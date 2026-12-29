@@ -50,14 +50,11 @@ func test_an_arrow_is_crayon_in_this_sheets_px_widths_in_mm() -> void:
 		"1 px a mm: the head is war_plan_arrow_head_w_mm across")
 
 
-## Filling a polygon takes time that grows faster than its points, and the hand draws a march anew at every move.
+## Filling a polygon takes time that grows with the square of its points, and a march is drawn anew at every move.
 func test_a_long_arrow_has_the_same_outline_from_few_points() -> void:
-	var ink := WarPlanInk.new(repo, 1.0)
 	var ctrl := PackedVector2Array([Vector2(0, 0), Vector2(900, 200), Vector2(2100, -300), Vector2(4000, 0)])
-	ink.add_stroke(__blue_arrow(), ctrl, 0.0)
-	var whole: PackedVector2Array = WarPlanGeometry.arrow(WarPlanGeometry.curve(ctrl, 1.0), repo.bal("war_plan_arrow_tail_mm"),
-		repo.bal("war_plan_arrow_neck_mm"), repo.bal("war_plan_arrow_head_mm"), repo.bal("war_plan_arrow_head_w_mm"))["band"]
-	var band := ink.crayon[0].poly
+	var whole := __band_of(ctrl)
+	var band := __drawn(ctrl)[0].poly
 	assert_gt(whole.size(), 8000, "a point every px on both edges")
 	assert_lt(band.size(), 400)
 	assert_false(Geometry2D.triangulate_polygon(band).is_empty(), "it can be filled")
@@ -69,26 +66,34 @@ func test_a_long_arrow_has_the_same_outline_from_few_points() -> void:
 	assert_lte(worst, WarPlanInk.EDGE_PX + 0.01, "no point of the whole outline lies off it")
 
 
-## Turned back on itself the widening band crosses itself: a band of even width stands for it.
+func test_an_arrow_on_the_sheet_keeps_every_point_of_its_outline() -> void:
+	var ctrl := PackedVector2Array([Vector2(0, 0), Vector2(300, 120), Vector2(700, -80)])
+	assert_eq(__drawn(ctrl)[0].poly, __band_of(ctrl))
+
+
+## A band turned back on itself cannot be filled: one of even width stands for it.
 func test_an_arrow_turned_back_is_drawn_with_an_even_band() -> void:
 	var ctrl := PackedVector2Array([Vector2(0, 0), Vector2(300, 0), Vector2(0, 2)])
-	var whole: PackedVector2Array = WarPlanGeometry.arrow(WarPlanGeometry.curve(ctrl, 1.0), repo.bal("war_plan_arrow_tail_mm"),
+	var whole := __band_of(ctrl)
+	assert_true(Geometry2D.triangulate_polygon(whole).is_empty())
+	for fill in __drawn(ctrl):
+		assert_ne(fill.poly, whole)
+		assert_false(Geometry2D.triangulate_polygon(fill.poly).is_empty(), "what is drawn can be filled")
+
+
+## The arrow through `ctrl` at 1 px a table millimetre: its outline as worked out, and what is drawn.
+func __band_of(ctrl: PackedVector2Array) -> PackedVector2Array:
+	return WarPlanGeometry.arrow(WarPlanGeometry.curve(ctrl, 1.0), repo.bal("war_plan_arrow_tail_mm"),
 		repo.bal("war_plan_arrow_neck_mm"), repo.bal("war_plan_arrow_head_mm"), repo.bal("war_plan_arrow_head_w_mm"))["band"]
-	var thin := WarPlanGeometry.simplify(whole, WarPlanInk.EDGE_PX, whole.size())
-	assert_true(WarPlanGeometry.crosses_itself(whole))
-	assert_true(WarPlanGeometry.crosses_itself(thin), "with fewer points too")
+
+
+func __drawn(ctrl: PackedVector2Array) -> Array[WarPlanInk.Fill]:
+	var stroke := WarPlans.Stroke.new()
+	stroke.kind = "arrow"
+	stroke.colour = "blue"
 	var ink := WarPlanInk.new(repo, 1.0)
-	ink.add_stroke(__blue_arrow(), ctrl, 0.0)
-	for fill in ink.crayon:
-		assert_ne(fill.poly, thin)
-		assert_false(WarPlanGeometry.crosses_itself(fill.poly))
-
-
-func __blue_arrow() -> WarPlans.Stroke:
-	var s := WarPlans.Stroke.new()
-	s.kind = "arrow"
-	s.colour = "blue"
-	return s
+	ink.add_stroke(stroke, ctrl, 0.0)
+	return ink.crayon
 
 
 func test_a_front_has_its_line_and_its_teeth_and_flips() -> void:
