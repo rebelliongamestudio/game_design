@@ -1,26 +1,26 @@
-"""Install build: the ARP heavy knight on the ARP armoured horse as THE cavalry piece.
+"""Install build: the heavy cavalryman on the ARP armoured horse as THE cavalry piece.
 
-Source (git-ignored, read only): assets/3D/model_wip/blender_output/heavy_cavalry/rider_clips.blend
-(knight `Knight_body` on ARP rig `rig`, horse `Horse_armored` on ARP rig `horse_rig`, `Spear` on the
-knight's `cc_weapon.r` socket; every rider clip an action on `rig` with its horse action in
-act["horse"]). Headless, nothing saved:
+Source (git-ignored, read only): assets/3D/model_wip/blender_output/units/heavy_cavalryman/
+heavy_cavalryman_05_steel.blend, scene `cavalry` (the man `Knight_body` on ARP rig `rig`, the horse `Horse_armored` on ARP
+rig `horse_rig`, `Spear` on the man's `cc_weapon.r` socket and `Shield` on his `cc_shield`; every rider clip an action on
+`rig` with its horse action in act["horse"]). Headless, nothing saved:
 
   Blender -b -y SOURCE.blend --python tools/units3d/cavalry_arp/game_export.py -- ROOT [OUT.json]
 
 What the map needs of the cavalry GLB (README beside this file):
-- armature `cavalry_rig`, one skinned mesh `cavalry` (knight + horse + spear, ONE material on one
+- armature `cavalry_rig`, one skinned mesh `cavalry` (man + horse + spear + shield, ONE material on one
   atlas whose files are named `cavalry_cavalry_atlas{,_mr,_n}.jpg`), and the duel champion's crest as a
   second mesh `cavalry_crest` on that material, rigid on the rider's `head` (crest.py beside this file);
 - the bones the royal pivot solver binds by name (Map3DHorsePivot._CHAINS): the horse's legs renamed
   FrontScapula / FrontUpperArm / FrontForearm / FrontCannon / FrontHoof .L/.R and HindThigh /
-  HindShin / HindCannon / HindHoof .L/.R, and the rider (every knight bone, the stirrups) under a
+  HindShin / HindCannon / HindHoof .L/.R, and the rider (every rider bone, the stirrups) under a
   bone `Saddle` (cavalry_pivot_plan.json rider_root); the chip's bone `head` is the rider's, the
   horse's head is `head_h`; every other horse bone is prefixed `h_`;
 - rest = STANDBY's first frame (mounted, lance upright): the map sizes a piece from its rest mesh;
 - clips keyed from frame 0, loops closed on their own period (the clip's frame after its last is its
   first) with any residual spread over the last frames; faces glTF -Z.
-- decimated to the game budget by the blender-decimate-quality skill's decikit (knight COLLAPSE,
-  spear ends COLLAPSE, the spear's shaft rebuilt as an 8-sided tube); the horse is already in budget.
+- the spear cut to the game budget by the blender-decimate-quality skill's decikit (ends COLLAPSE, the shaft
+  rebuilt as an 8-sided tube); the man, the shield and the horse come in at theirs.
 """
 import importlib.util
 import json
@@ -32,49 +32,37 @@ from pathlib import Path
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Quaternion, Vector
 from mathutils.bvhtree import BVHTree
 
-# Game clip <- source rider clip. MARCH is the run;
-# ATTACK is the rearing three-stab loop (in place: ATTACK / ATTACK_STAB gallop and would run on the spot);
-# PIVOT_LEFT / RIGHT are the source turns, fixtures the provider seeks and never plays. DEATH (rider and
-# horse go down together) is the fall Map3DDuelDriver plays for a lost rider (army_art.csv duel DEATH):
-# the horse on its left side drawn in toward the origin, the rider rolled off over its back beside it, so the
-# whole fall stays inside the run's body envelope every footprint is measured from (cf01); played once.
-# ATTACK_CLEAVE (both hands, a leant cut down to the right) and ATTACK_ARC (one hand, a rising arc) are the two
-# in-place strikes, played ONCE from and back to GARRISON's guard: army_art.csv `chains`.
-# The melee's replies and two more strikes (so the mounted melee is not one motion over and over and a struck
-# rider does not only slide), authored by melee_clips.py beside this file, each played ONCE from and back to GARRISON's guard,
-# the horse reacting under the rider: HIT (the frontal blow: the horse thrown up off its forehand, the rider rocked
-# back), HIT_2 (struck from the left), HIT_3 (struck from the right, the horse shying a step), BLOCK (the shaft
-# laid across his front: the crossing guard), BLOCK_2 (the shaft beaten out low to the right), ATTACK_THRUST (a low thrust on
-# the horse's lunge), ATTACK_CHOP (the tip raised high as the horse comes up off its forehand, struck down as it
-# comes down).  Appended after the first ten, so those keep their order.  Then the duel of champions' two
-# (BATTLE_PARLEY.md 6): SALUTE (melee_clips.py: the lance dipped to the foe at the halt before the first pass, from
-# and back to the upright carry, played once) and MARCH_WALK <- RIDE_WALK (the horse's Walk, lance upright: a
-# captured man led to the winner's line, and his captor; a loop, its hooves planted in the source).
-GAME = {"MARCH": "MARCH", "STANDBY": "STANDBY", "GARRISON": "GARRISON", "DEFEND": "DEFEND",
-        "ATTACK": "ATTACK_REAR_LOOP", "ATTACK_CLEAVE": "ATTACK_CLEAVE", "ATTACK_ARC": "ATTACK_ARC",
-        "PIVOT_LEFT": "PIVOT_LEFT", "PIVOT_RIGHT": "PIVOT_RIGHT", "DEATH": "DEATH",
-        "ATTACK_THRUST": "ATTACK_THRUST", "ATTACK_CHOP": "ATTACK_CHOP", "BLOCK": "BLOCK", "BLOCK_2": "BLOCK_2",
-        "HIT": "HIT", "HIT_2": "HIT_2", "HIT_3": "HIT_3", "SALUTE": "SALUTE", "MARCH_WALK": "RIDE_WALK"}
-LOOPS = {"MARCH", "STANDBY", "GARRISON", "DEFEND", "ATTACK", "MARCH_WALK"}
+# Game clip <- source rider clip. MARCH is the canter: the pace a column covers the map at (6.9 m/s in place, the map asks
+# for about 6 at the clock's own speed). DEFEND is the guard the blows, blocks and hits start and end in: visor down,
+# shield up, lance levelled; GARRISON and STANDBY stand at ease, visor up, lance upright. PIVOT_LEFT / RIGHT are fixtures
+# the provider seeks and never plays. The rest play once: the three thrusts (army_art.csv `chains`), BLOCK and BLOCK_2 on
+# the shield, HIT / HIT_2 / HIT_3 (struck from the front, his left, his right), DEATH (rider and horse go down together,
+# the lance flung to his right front), CHEER, and SALUTE for the duel of champions; MARCH_WALK is a led prisoner's walk.
+GAME = {n: n for n in ("MARCH", "STANDBY", "GARRISON", "DEFEND", "ATTACK", "ATTACK_LOW", "PIVOT_LEFT",
+                       "PIVOT_RIGHT", "DEATH", "ATTACK_THRUST", "BLOCK", "BLOCK_2", "HIT", "HIT_2", "HIT_3",
+                       "SALUTE", "MARCH_WALK", "CHEER")}
+GAME["MARCH"] = "CANTER"
+LOOPS = {"MARCH", "STANDBY", "GARRISON", "DEFEND", "MARCH_WALK"}
 REST = ("STANDBY", 1)
 SEAM_FRAMES = 6
-# MARCH contacts (the source run: the left hind never comes nearer the ground than 44 mm, the right hind
-# 11 mm, the fronts skate; the horse pipeline left the run's fronts unpinned). The 13-frame run is
-# resampled DENSE keys a frame (its bones' locals interpolated, as Godot would between the 30 fps keys)
-# and each hoof's stance is locked: the cyclic run of keys where its lowest sole point is within
-# STANCE_M of its own lowest (or of the ground, where the interpolation dips it under), narrowed to the
-# longest part of it whose hoof stays within max_offset_m of a straight path at the run's speed (the
-# hind hooves are pinned in the source and set the speed; the fronts skate there), the hoof held rigid (its pose at mid-stance, set down onto the ground)
-# and carried straight back at the run's speed; the offset eases out over EASE keys either side, and
-# the leg follows by two-bone IK (upper arm / forearm, thigh / shin) with the pastern kept. Off its stance
-# a hoof clears the ground by ramp_m a key from the stance's edges up to clear_m (the source's fronts stay
-# on the ground for a third of the loop: unlocked, that part skates 0.4 m through the planting band).
+# MARCH contacts: the canter is resampled DENSE keys a frame (its bones' locals interpolated, as Godot would between
+# the 30 fps keys) and each hoof's stance is locked: the cyclic run of keys where its lowest sole point is within
+# stance_m of its own lowest (or of the ground, where the interpolation dips it under), narrowed to the
+# longest part of it whose hoof stays within max_offset_m of a straight path at the run's speed (the hind hooves set it),
+# the hoof held rigid (its pose at mid-stance, set down onto the ground)
+# and carried straight back at the run's speed; the offset eases out over `ease` keys either side, and
+# the leg follows by two-bone IK (upper arm / forearm, thigh / shin; the shoulder blade gives where a fore leg is at its
+# full length) with the pastern kept. Off its stance
+# a hoof clears the ground by ramp_m a key from the stance's edges up to clear_m.
 DENSE = 8
-LOCK = {"stance_m": 0.025, "ease": 16, "max_offset_m": 0.05, "min_keys": 8, "clear_m": 0.025, "ramp_m": 0.004}
-KNIGHT, HORSE, SPEAR, CREST = "Knight_body", "Horse_armored", "Spear", "Crest"
+LOCK = {"stance_m": 0.025, "ease": 16, "max_offset_m": 0.02, "min_keys": 8, "clear_m": 0.025, "ramp_m": 0.004}
+SCENE = "cavalry"
+KNIGHT, HORSE, SPEAR, SHIELD, CREST = "Knight_body", "Horse_armored", "Spear", "Shield", "Crest"
+KIT, GAUNTLETS = "Kit", "Gauntlets"     # the plate and mail made by hand over the man, on one map of their own
+MAIL_SWATCH = (0.52, 0.30, 0.72, 0.48)  # where on that map the mail lies: the scene's material draws its rings there
 SIDES = {".l": ".L", ".r": ".R"}
 # horse bone (ARP horse preset) -> game name. The front legs are ARP's `_dupli_001` leg. ARP cuts each
 # long bone in two consecutive halves (twist above, stretch below, or stretch above, twist below); the
@@ -92,12 +80,13 @@ KNIGHT_RENAME = {"head.x": "head"}
 SADDLE_ON = "spine_02.x"       # the horse bone the saddle (and the stirrups) ride
 ATLAS = (4096, 2048)           # w, h
 # (u0, v0, du, dv) of each part in the atlas, v up as in Blender's UVs and image rows; each region is
-# square in pixels: knight 2048, horse 1536, spear 512, the champion's crest 512 (crest.py; outside the horse's
+# square in pixels but the kit, 1024 x 512: man 2048, horse 1536, spear 512, shield 512, the champion's crest 512 (crest.py; outside the horse's
 # region, so cloth_mask.py's anchor for tunic_luminance never reads it)
 REGION = {"knight": (0.0, 0.0, 0.5, 1.0), "horse": (0.5, 0.25, 0.375, 0.75),
-          "spear": (0.875, 0.75, 0.125, 0.25), "crest": (0.875, 0.25, 0.125, 0.25)}
+          "spear": (0.875, 0.75, 0.125, 0.25), "crest": (0.875, 0.25, 0.125, 0.25),
+          "shield": (0.5, 0.0, 0.125, 0.25), "kit": (0.625, 0.0, 0.25, 0.25)}
 GAME_METAL = float(os.environ.get("CAVALRY_GAME_METAL", "0.45"))  # as the infantry: near-pure metal mirrors the dark map and reads black
-BUDGET = {"knight": 12000, "spear_ends": 1200}
+BUDGET = {"spear_ends": 800}
 SHAFT = (-0.53, 1.69, 8, 14)   # spear-local y of the tube's ends, sides, rings (head and butt kept)
 SKILL = Path(os.path.expanduser("~/.claude/skills/blender-decimate-quality/scripts/decikit.py"))
 
@@ -125,7 +114,7 @@ def use(name):
 def _bones():
     """[(rig, source bone, game name, game parent)] in parent-before-child order, + the Saddle."""
     K, H = bpy.data.objects["rig"], bpy.data.objects["horse_rig"]
-    kk = [b.name for b in K.data.bones if b.use_deform] + ["cc_weapon.r"]
+    kk = [b.name for b in K.data.bones if b.use_deform] + ["cc_weapon.r", "cc_shield"]
     hk = [b.name for b in H.data.bones if b.use_deform]
     kname = {n: KNIGHT_RENAME.get(n, n) for n in kk}
     hname = {n: HORSE_RENAME.get(n, "h_" + n) for n in hk}
@@ -158,16 +147,17 @@ def _bones():
             "thigh_twist" + s: "root.x", "thigh_stretch" + s: "thigh_twist" + s,
             "leg_stretch" + s: "thigh_stretch" + s, "leg_twist" + s: "leg_stretch" + s,
             "foot" + s: "leg_twist" + s, "toes_01" + s: "foot" + s,
-            "shoulder" + s: "spine_03.x", "c_arm_twist_offset" + s: "shoulder" + s,
-            "arm_stretch" + s: "shoulder" + s, "cc_couter" + s: "arm_stretch" + s,
+            "shoulder" + s: "spine_02.x", "c_arm_twist_offset" + s: "shoulder" + s,
+            "arm_stretch" + s: "shoulder" + s, "cc_paul" + s: "shoulder" + s, "cc_knee" + s: "thigh_stretch" + s,
+            "cc_skirt_s" + s: "root.x", "cc_skirt_b" + s: "root.x",
             "forearm_stretch" + s: "arm_stretch" + s, "forearm_twist" + s: "forearm_stretch" + s,
             "hand" + s: "forearm_stretch" + s})
     par.update({"h_root.x": None, "h_spine_01.x": "h_root.x", "h_spine_02.x": "h_spine_01.x",
                 "h_spine_03.x": "h_spine_02.x", "h_c_subneck_1.x": "h_spine_03.x",
                 "h_c_subneck_2.x": "h_c_subneck_1.x", "h_neck.x": "h_c_subneck_2.x", "head_h": "h_neck.x",
                 "h_c_tail_00.x": "h_root.x", "root.x": "Saddle", "spine_01.x": "root.x",
-                "spine_02.x": "spine_01.x", "spine_03.x": "spine_02.x", "neck.x": "spine_03.x",
-                "head": "neck.x", "cc_weapon.r": "hand.r", "Saddle": "h_" + SADDLE_ON})
+                "spine_02.x": "spine_01.x", "neck.x": "spine_02.x",
+                "head": "neck.x", "cc_visor": "head", "cc_weapon.r": "hand.r", "cc_shield": "forearm_stretch.l", "Saddle": "h_" + SADDLE_ON})
     src = {hname[n]: (H, n) for n in hk}
     src.update({kname[n]: (K, n) for n in kk})
     src["Saddle"] = (H, SADDLE_ON)
@@ -231,26 +221,6 @@ def _skeleton(order, par, rest, src):
 
 # --------------------------------------------------------------- decimation --
 
-def _clean(ob):
-    """decikit.preflight without its weld and normal recalc: the knight's parts are cut apart on
-    purpose (k2 split: each part has its own border vertices, its own weights) and its custom normals
-    keep the winding they show (k6), so a weld or a recalc would undo the authored mesh. Only
-    degenerate faces and loose bits go."""
-    bm = bmesh.new()
-    bm.from_mesh(ob.data)
-    rep = {"verts_before": len(bm.verts), "nonmanifold": sum(1 for e in bm.edges if len(e.link_faces) > 2)}
-    bmesh.ops.dissolve_degenerate(bm, dist=1e-7, edges=bm.edges)
-    loose = [v for v in bm.verts if not v.link_faces]
-    if loose:
-        bmesh.ops.delete(bm, geom=loose, context="VERTS")
-    rep["verts_after"] = len(bm.verts)
-    rep["boundary_edges"] = sum(1 for e in bm.edges if e.is_boundary)
-    bm.to_mesh(ob.data)
-    bm.free()
-    ob.data.update()
-    return rep
-
-
 def _copy(name, new):
     o0 = bpy.data.objects[name]
     o = o0.copy()
@@ -258,70 +228,6 @@ def _copy(name, new):
     o.name = new
     bpy.context.scene.collection.objects.link(o)
     return o
-
-
-def _components(ob):
-    """Vertex sets of ob's face-connected parts."""
-    bm = bmesh.new()
-    bm.from_mesh(ob.data)
-    seen, out = set(), []
-    for f in bm.faces:
-        if f.index in seen:
-            continue
-        stack, vs = [f], {v.index for v in f.verts}
-        seen.add(f.index)
-        while stack:
-            g = stack.pop()
-            for e in g.edges:
-                for h in e.link_faces:
-                    if h.index not in seen:
-                        seen.add(h.index)
-                        stack.append(h)
-                        vs.update(v.index for v in h.verts)
-        out.append(vs)
-    bm.free()
-    return out
-
-
-def _drop_loose(ob):
-    bm = bmesh.new()
-    bm.from_mesh(ob.data)
-    loose = [v for v in bm.verts if not v.link_faces]
-    if loose:
-        bmesh.ops.delete(bm, geom=loose, context="VERTS")
-    bm.to_mesh(ob.data)
-    bm.free()
-    ob.data.update()
-    return len(loose)
-
-
-def _flips(low, high, shell_m=0.006):
-    """The audit's flipped area split: a low face facing against its nearest high face is a THIN-SHELL
-    match when a high face facing its way lies within `shell_m` (the plates are single sheets a few mm
-    apart: the nearest point is the other sheet), else a genuine flip."""
-    hb = bmesh.new()
-    hb.from_mesh(high.data)
-    hb.normal_update()
-    hb.faces.ensure_lookup_table()
-    tree = BVHTree.FromBMesh(hb)
-    lb = bmesh.new()
-    lb.from_mesh(low.data)
-    lb.normal_update()
-    tot = genuine = shell = 0.0
-    for f in lb.faces:
-        a = f.calc_area()
-        c = f.calc_center_median()
-        tot += a
-        co, _, i, _ = tree.find_nearest(c)
-        if co is None or hb.faces[i].normal.dot(f.normal) >= 0:
-            continue
-        if any(hb.faces[j].normal.dot(f.normal) > 0.3 for _, _, j, _ in tree.find_nearest_range(c, shell_m)):
-            shell += a
-        else:
-            genuine += a
-    hb.free()
-    lb.free()
-    return {"genuine_share": round(genuine / tot, 5), "thin_shell_share": round(shell / tot, 5)}
 
 
 BAKED = {}   # part -> {albedo, mr, n}: (h, w, 4) float arrays baked onto the low mesh's own UVs
@@ -420,34 +326,6 @@ def _bake(low, high, size, report, tag):
                             bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items] else scn.render.engine
     report[tag] = {"size_px": size, **BAKE}
     return out
-
-
-def _decimate_knight(dk, report):
-    """The knight in its bind pose: COLLAPSE with the face, hands, couter wings and every small part
-    (rivets, buckles: under 120 vertices) protected at the skill's low weight."""
-    ob = _copy(KNIGHT, "knight_low")
-    arm = [m for m in ob.modifiers if m.type == "ARMATURE"]
-    for m in arm:
-        m.show_viewport = m.show_render = False     # the bind pose, for the bake too
-    hi = dk.snapshot(ob)
-    base = dk.audit_decimate(hi, high=hi)["metrics"]
-    pre = _clean(ob)
-    hands = [g.name for g in ob.vertex_groups if g.name.startswith(("hand.", "c_index", "index", "c_middle",
-             "middle", "c_ring", "ring", "c_pinky", "pinky", "thumb", "c_thumb", "cc_couter", "head.x"))]
-    small = [i for vs in _components(ob) if len(vs) < 120 for i in vs]
-    prot = dk.protect(ob, "decimate_keep", from_groups=hands, vertex_indices=small)
-    dec = dk.decimate(ob, BUDGET["knight"], protect_group="decimate_keep", symmetry_axis="X", max_step=0.5)
-    dec["loose_dropped"] = _drop_loose(ob)
-    shading = dk.fix_shading(ob, angle_deg=45, weighted=True)
-    audit = dk.audit_decimate(ob, high=hi, budget=BUDGET["knight"])
-    BAKED["knight"] = _bake(ob, hi, int(REGION["knight"][2] * ATLAS[0]), report.setdefault("bake", {}), "knight")
-    report["knight"] = {"preflight": pre, "protect": prot, "decimate": dec, "shading": shading, "audit": audit,
-                        "source_baseline": base, "flips": _flips(ob, hi)}
-    ob.vertex_groups.remove(ob.vertex_groups["decimate_keep"])
-    for m in arm:
-        m.show_viewport = m.show_render = True
-    bpy.data.objects.remove(hi)
-    return ob
 
 
 def _decimate_spear(dk, report):
@@ -580,21 +458,27 @@ def _posed(ob, rename, prefix):
     return ob
 
 
-def _mesh(rig, knight, spear):
-    """Knight, horse and spear posed at REST, merged into ONE mesh `cavalry` with one material."""
-    horse = _copy(HORSE, "horse_low")
+def _mesh(rig, spear):
+    """Man, horse, spear and shield posed at REST, merged into ONE mesh `cavalry` with one material."""
+    knight, horse, shield = _copy(KNIGHT, "knight_low"), _copy(HORSE, "horse_low"), _copy(SHIELD, "shield_low")
     _posed(knight, KNIGHT_RENAME, "")
     _posed(horse, HORSE_RENAME, "h_")
-    # the spear hangs where the source's bone-parented spear hangs at REST (its mesh is in its own frame)
-    spear.data.transform(bpy.data.objects[SPEAR].matrix_world)
-    spear.matrix_world = Matrix.Identity(4)
-    spear.vertex_groups.clear()
-    spear.vertex_groups.new(name="cc_weapon.r").add(range(len(spear.data.vertices)), 1.0, "REPLACE")
-    for ob, part in ((knight, "knight"), (horse, "horse"), (spear, "spear")):
+    kit, gauntlets = _copy(KIT, "kit_low"), _copy(GAUNTLETS, "gauntlets_low")
+    _posed(kit, KNIGHT_RENAME, "")
+    _posed(gauntlets, KNIGHT_RENAME, "")
+    # the gear hangs where the source's bone-parented pieces hang at REST (each mesh is in its own frame)
+    for ob, source, socket in ((spear, SPEAR, "cc_weapon.r"), (shield, SHIELD, "cc_shield")):
+        ob.parent = None
+        ob.data.transform(bpy.data.objects[source].matrix_world)
+        ob.matrix_world = Matrix.Identity(4)
+        ob.vertex_groups.clear()
+        ob.vertex_groups.new(name=socket).add(range(len(ob.data.vertices)), 1.0, "REPLACE")
+    for ob, part in ((knight, "knight"), (horse, "horse"), (spear, "spear"), (shield, "shield"),
+                     (kit, "kit"), (gauntlets, "kit")):
         _region_uv(ob, part)
     for o in bpy.context.selected_objects:
         o.select_set(False)
-    for o in (knight, horse, spear):
+    for o in (knight, horse, spear, shield, kit, gauntlets):
         o.select_set(True)
     bpy.context.view_layer.objects.active = knight
     bpy.ops.object.join()
@@ -664,10 +548,29 @@ def _maps(name):
     return out
 
 
+def _mail_mask(out_dir):
+    """cavalry_mail_mask.png: white where the scene's material lays the infantry's tile of rings (infantry_arp/README.md)."""
+    W, H = ATLAS
+    u0, v0, du, dv = REGION["kit"]
+    a, b, c, d = MAIL_SWATCH
+    px = np.zeros((H, W, 4), np.float32)
+    px[..., 3] = 1
+    px[int((v0 + b * dv) * H):int((v0 + d * dv) * H), int((u0 + a * du) * W):int((u0 + c * du) * W), :3] = 1
+    im = bpy.data.images.new("cavalry_mail_mask", W, H, alpha=False)
+    im.colorspace_settings.name = "Non-Color"
+    im.pixels.foreach_set(px.ravel())
+    im.filepath_raw = str(Path(out_dir) / "cavalry_mail_mask.png")
+    im.file_format = "PNG"
+    im.save()
+    bpy.data.images.remove(im)
+
+
 def _atlases(mat, out_dir):
     W, H = ATLAS
-    parts = {"knight": _maps(KNIGHT), "horse": _maps(HORSE), "spear": _maps(SPEAR), "crest": _maps(CREST)}
+    parts = {"knight": _maps(KNIGHT), "horse": _maps(HORSE), "spear": _maps(SPEAR), "shield": _maps(SHIELD),
+             "crest": _maps(CREST), "kit": _maps(KIT)}
     files = {}
+    _mail_mask(out_dir)
     for kind in ("albedo", "mr", "n"):
         atlas = np.zeros((H, W, 4), np.float32)
         atlas[..., 3] = 1
@@ -804,6 +707,17 @@ def _two_bone(S, E0, K0, K):
     return E, S + d * t, d != d0
 
 
+def _reach(Q, S, K, length):
+    """The turn about Q (the scapula's head) that brings the shoulder S within `length` of K, by the least angle."""
+    axis = (S - Q).cross(K - Q).normalized()
+    lo, hi = 0.0, math.radians(25)
+    for _ in range(30):
+        mid = (lo + hi) / 2
+        near = (Q + Quaternion(axis, mid) @ (S - Q) - K).length <= length
+        lo, hi = (lo, mid) if near else (mid, hi)
+    return Quaternion(axis, hi)
+
+
 def _lock(order, par, poses, patch):
     """LOCK on a dense closed loop; returns (poses, report). Bone names are the game's."""
     n = len(poses) - 1                      # keys in the period (last = first)
@@ -911,6 +825,15 @@ def _lock(order, par, poses, patch):
                 continue
             Ht = target[f][j]
             Ct = Ht @ P[f].inverted() @ P[C]
+            if f.startswith("Front"):       # a fore leg at its full length gets the rest from the shoulder blade
+                B = par[U]
+                bones = (P[F].translation - P[U].translation).length + (P[C].translation - P[F].translation).length
+                if (Ct.translation - P[U].translation).length > 0.999 * bones:
+                    Q = P[B].translation
+                    turn = _rot_about(Q, _reach(Q, P[U].translation, Ct.translation, 0.999 * bones))
+                    P = {**P, **{n: turn @ P[n] for n in (B, U, F, C, f)}}
+                    over[B] = P[B]
+                    rep["hooves"][f]["scapula"] = rep["hooves"][f].get("scapula", 0) + 1
             E, K, clamped = _two_bone(P[U].translation, P[F].translation, P[C].translation, Ct.translation)
             rep["hooves"][f]["clamped"] += int(clamped)
             S0 = P[U].translation
@@ -1027,18 +950,18 @@ def install(root):
     out = root / "assets/3D/units/cavalry"
     report = {}
     dk = _dk()
+    bpy.context.window.scene = bpy.data.scenes[SCENE]
     order, par, src = _bones()
     K, H = bpy.data.objects["rig"], bpy.data.objects["horse_rig"]
     report["bbone_segments"] = {n: r.data.bones[b].bbone_segments for n, (r, b) in src.items()
                                 if r.data.bones[b].bbone_segments > 1}
-    # decimate in the bind pose (the armature off), before anything is posed
+    # the spear first, before anything is posed
     use(REST[0]); _frame(REST[1])
-    knight = _decimate_knight(dk, report)
     spear = _decimate_spear(dk, report)
     use(REST[0]); _frame(REST[1]); bpy.context.view_layer.update()
     rest = _pose(order, src)
     rig = _skeleton(order, par, rest, src)
-    body, mat = _mesh(rig, knight, spear)
+    body, mat = _mesh(rig, spear)
     crest = _crest(rig, mat)
     report["files"] = _atlases(mat, out)
     # each hoof's patch for the stride: its vertices weighted > 0.8 on it, within 5 mm of its lowest
@@ -1071,7 +994,8 @@ def install(root):
         o.select_set(False)
     rig.select_set(True); body.select_set(True); crest.select_set(True)
     bpy.context.view_layer.objects.active = rig
-    kw = dict(export_format="GLB", use_selection=True, export_yup=True, export_skins=True,
+    kw = dict(export_format="GLB", use_selection=True, use_active_scene=True,   # the source holds other scenes
+              export_yup=True, export_skins=True,
               export_animations=True, export_animation_mode="NLA_TRACKS", export_force_sampling=True,
               export_def_bones=False, export_optimize_animation_size=False, export_image_format="JPEG",
               export_jpeg_quality=92)
@@ -1084,7 +1008,7 @@ def install(root):
     scn = bpy.context.scene
     fps = scn.render.fps
     scn.render.fps = fps * DENSE
-    tmp = root / "assets/3D/model_wip/blender_output/heavy_cavalry/export/cavalry_march_dense.glb"  # the work folder
+    tmp = root / "assets/3D/model_wip/blender_output/units/heavy_cavalryman/export/cavalry_march_dense.glb"  # the work folder
     tmp.parent.mkdir(parents=True, exist_ok=True)
     try:
         bpy.ops.export_scene.gltf(filepath=str(tmp), **{**kw, "export_image_format": "NONE"})
@@ -1092,6 +1016,10 @@ def install(root):
         scn.render.fps = fps
     report["march"]["transplant"] = _transplant(out / "cavalry.glb", tmp)
     tmp.unlink()
+    head = (out / "cavalry.glb").read_bytes()
+    gl = json.loads(head[20:20 + int.from_bytes(head[12:16], "little")])
+    assert [m["name"] for m in gl["meshes"]] == ["cavalry", "cavalry_crest"] and len(gl["skins"]) == 1, gl["meshes"]
+    assert sorted(a["name"] for a in gl["animations"]) == sorted(GAME), [a["name"] for a in gl["animations"]]
     me.calc_loop_triangles()
     lo = min(v.co.z for v in me.vertices); hi = max(v.co.z for v in me.vertices)
     crest.data.calc_loop_triangles()

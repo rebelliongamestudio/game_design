@@ -1,13 +1,13 @@
 """The duel champion's helm crest (BATTLE_PARLEY.md 6: "crest, surcoat and horse cloth in his house's or realm's
 arms"), built on the cavalry source beside the knight: a torse (the twisted wreath of c. 1450, six links in two
-tinctures, the dye and silver) round the armet's crown, and a panache of five rigid ostrich plumes rising from inside
+tinctures, the dye and silver) round the bascinet's point, over the raised visor, and a panache of five rigid ostrich plumes rising from inside
 it and sweeping back, all of it on the knight's `head.x` alone (rigid). Object `Crest`, its own material on the
 512 px image `crest_tex` painted here: the dye half in the trapper's red, so tools/units3d/helpers/cloth_mask.py masks
 it with the cavalry's own recipe and Map3DUnitDress paints it in the realm's colour, and the silver half left bare.
 game_export.py exports it as the second mesh `cavalry_crest` in REGION["crest"]; scenes/models/units/cavalry.tscn
 hides it and Map3DDuelShow shows it on its two champions.
 
-exec() this in Blender with rider_clips.blend open and `__file__` set to this file's path, then:
+exec() this in Blender with the export's source open and `__file__` set to this file's path, then:
     build()      # (re)makes `Crest` and `crest_tex`; returns its numbers
     gates()      # the crest against the knight, the spear and the horse over every shipped clip
 Built in REST (STANDBY's first frame, the export's rest), carried back to the bind pose through the head bone."""
@@ -23,23 +23,28 @@ from mathutils.bvhtree import BVHTree
 _X = {"__name__": "cavalry_export", "__file__": str(Path(__file__).resolve().parent / "game_export.py")}
 exec(open(_X["__file__"]).read(), _X)   # REST, GAME, use, _frame
 HEAD = "head.x"
-TORSE = dict(z_front=2.428, z_back=2.452, centre_y=0.09, tube_m=0.017, links=6, pinch=0.30, rings=48, sides=8,
+HELMET = 0
+TORSE = dict(z_front=2.496, z_back=2.470, centre_y=0.092, tube_m=0.017, links=6, pinch=0.30, rings=48, sides=8,
              embed=0.55)   # embed: the share of the tube's radius sunk into the helm, so no gap shows
 PLUME = dict(count=5, spread_m=0.030, rings=10, sides=6, width_m=0.060, thick_m=0.044)
 # a plume's centre line (x scaled by its place in the fan, y back, z up), from inside the torse up and back
-PATH = ((0.0, 0.08, 2.46), (0.4, 0.08, 2.56), (1.0, 0.11, 2.65), (1.5, 0.18, 2.70), (1.9, 0.26, 2.69),
-        (2.2, 0.31, 2.63))
+PATH = ((0.0, 0.10, 2.47), (0.4, 0.10, 2.58), (1.0, 0.13, 2.69), (1.5, 0.20, 2.74), (1.9, 0.28, 2.73),
+        (2.2, 0.33, 2.67))
 DYE = (120, 34, 38)      # the trapper's dye: its shaded mean is the cavalry atlas's masked median, sRGB 0..255
 SILVER = (196, 196, 202)
 TEX = 512
 
 
-def _knight_bvh():
+def _knight_bvh(helmet=False):
     kb = bpy.data.objects[_X["KNIGHT"]]
     ev = kb.evaluated_get(bpy.context.evaluated_depsgraph_get())
     me = ev.to_mesh()
     bm = bmesh.new()
     bm.from_mesh(me)
+    bm.faces.ensure_lookup_table()
+    if helmet:                     # the plates of the man's `part` attribute numbered HELMET: not the raised visor
+        part = bm.faces.layers.int["part"]
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f[part] != HELMET], context="FACES")
     bm.transform(kb.matrix_world)
     ev.to_mesh_clear()
     return BVHTree.FromBMesh(bm)
@@ -154,7 +159,7 @@ def build():
     _X["use"](_X["REST"][0])
     _X["_frame"](_X["REST"][1])
     bpy.context.view_layer.update()
-    bvh = _knight_bvh()
+    bvh = _knight_bvh(helmet=True)
     bm = bmesh.new()
     uv = bm.loops.layers.uv.new("UVMap")
     t = TORSE

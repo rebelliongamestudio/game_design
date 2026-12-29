@@ -461,6 +461,8 @@ func test_a_block_in_reserve_stands_and_does_not_strike() -> void:
 		var seen := _play(f, layer, 8.0)
 		assert_gt(seen.blows.size(), 0, "the line fights")
 		assert_eq(BattleEngagement.pair_of(DrawnUp.pairs(f), bows) == null, held)
-		assert_eq(String(layer.built_piece(bows).clip.action), "GARRISON" if held else "ATTACK")
+		var piece := layer.built_piece(bows)
+		var ready := Map3DAnimator.row_of(Map3DTables.all().animation, Map3DSituations.BATTLE_PREFIX + "garrison", piece.build.model).action
+		assert_eq(String(piece.clip.action), ready if held else "ATTACK")
 		assert_eq(seen.blows.has(bows), not held, "nobody of it strikes or shoots in reserve")
 		assert_eq(seen.idle, PackedStringArray())
