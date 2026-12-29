@@ -34,7 +34,7 @@ func _courier_eta(code: String) -> int:
 	var key := "%s|%s|%d" % [code, src.game.units.position_of(reg.regiment_code), st.absolute_day()]
 	if key != _eta_key:
 		_eta_key = key
-		_eta = CourierSystem.eta_days(ctx.repo, st, CourierKind.ORDINARY, code)
+		_eta = src.game.rides.days_to_unit(code)
 	return _eta
 
 

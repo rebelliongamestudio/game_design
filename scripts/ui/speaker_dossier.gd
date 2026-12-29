@@ -310,7 +310,7 @@ func show_speaker(portrait_id: String, speaker: String) -> void:
 		child.queue_free()
 	# TIES tab: who this person loves and hates, live from the graph.
 	host.get_node("%TiesText").text = "\n".join(Words.each(host.session.kernel.data, host.session.kernel.state,
-		RelationshipGraph.ties_for(host.session.kernel.state, portrait_id))) \
+		host.session.kernel.people.ties_of(portrait_id))) \
 		if c != null and host.session.kernel.state != null else ""
 	__fill_factions(portrait_id if c != null else "")
 	orders.show_for(portrait_id if c != null else "")

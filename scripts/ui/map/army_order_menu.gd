@@ -744,7 +744,7 @@ func _edit_route(code: String) -> void:
 	var dest := session.kernel.units.destination_of(code)
 	var wps: Array = Array(session.kernel.units.waypoints_of(code))
 	var draft: WarDraft = WarDraft.of(session.kernel.state, code) if drafting else null
-	var riding := CourierSystem.riding_march(session.kernel.state, code)
+	var riding := session.kernel.couriers.riding_march(code)
 	_edited.clear()
 	if draft != null and draft.is_march():
 		dest = draft.dest_px(session.kernel.data)
@@ -993,8 +993,7 @@ func _open_rates(town: String, route: PackedVector2Array, at: Vector2) -> void:
 		set_item_tooltip(get_item_index(RATE_BASE + i), Words.say(session.kernel.data, session.kernel.state, "order.supply.confirm.hint", {
 			"town": town, "km": km, "loss": loss_pct,
 			"wagon_days": SupplyLines.wagon_days(session.kernel.data, km), "stock_days": stock_days,
-			"courier_days": CourierSystem.eta_days_to(session.kernel.data, session.kernel.state, CourierKind.ORDINARY,
-				session.kernel.data.burgs[town].at)}))
+			"courier_days": session.kernel.couriers.days_to(session.kernel.data.burgs[town].at)}))
 	_add_row("cancel", CANCEL, Msg.ok())
 	_pop(at)
 

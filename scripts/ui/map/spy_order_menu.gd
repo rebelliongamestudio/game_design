@@ -47,7 +47,7 @@ func _open_at(pack_px: Vector2, at: Vector2) -> void:
 	__add_march_row()
 	var gold := ArmyOrderChecks.spy_gold(session.kernel.data)
 	# day-ends, the day now running the first, as the ride counts them
-	var days := CourierSystem.spy_eta_days(session.kernel.data, session.kernel.state, pack_px)
+	var days := session.kernel.couriers.spy_days_to(pack_px)
 	add_item(Words.say(session.kernel.data, session.kernel.state, "ui.map.spy.send", {"n": days, "gold": gold}), SEND)
 	var row := get_item_index(SEND)
 	set_item_tooltip(row, Words.text(session.kernel.data, session.kernel.state, session.kernel.land.place_label(pack_px)))

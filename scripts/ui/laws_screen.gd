@@ -179,7 +179,7 @@ func __write_sheet(places := _places_signature()) -> void:
 	var day := "%s|%d|%d|%d|%d" % [asked, state.tick, state.day, state.couriers.size(), int(state.metrics["treasury"])]
 	if day != __quote_for:
 		__quote_for = day
-		__quote = LawDecrees.preview(repo, state, __held, value)
+		__quote = session.kernel.couriers.decree_quote(__held, value)
 	%Sheet.show_law(repo, state, __ahead, __against, Words.text(repo, state, __said))
 	if __quote.key == "unchanged":
 		%Price.text = _word("choose")
@@ -245,7 +245,7 @@ func _fill_detail() -> void:
 	%DetailTitle.text = "%s — %s" % [_word("not_told"), Words.law_label(session.kernel.data, _detail_law)]
 	var lines: PackedStringArray = []
 	var any_lost := false
-	for place in LawDecrees.untold(session.kernel.data, session.kernel.state, _detail_law):
+	for place in session.kernel.couriers.decree_untold(_detail_law):
 		if place.lost:
 			any_lost = true
 			lines.append("%s — %s" % [place.label, _word("laid_aside") if place.laid_aside
@@ -254,8 +254,7 @@ func _fill_detail() -> void:
 			var d := place.days
 			lines.append("%s — %d %s" % [place.label, d, _word("day") if d == 1 else _word("days")])
 	%DetailList.text = "\n".join(lines) if not lines.is_empty() else _word("all_told")
-	var again := LawDecrees.preview(session.kernel.data, session.kernel.state, _detail_law,
-		session.kernel.laws.decreed(_detail_law))
+	var again := session.kernel.couriers.decree_quote(_detail_law, session.kernel.laws.decreed(_detail_law))
 	%SendAgain.disabled = not any_lost or not again.is_ok()
 
 
