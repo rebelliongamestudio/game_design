@@ -29,6 +29,8 @@ static func order_of(in_session: Session, offer: OrderOffer) -> SheetOrder:
 	match offer.sheet:
 		CampBurning.SHEET:
 			return BurnCampOrder.new(in_session, String(offer.request.params["burn"]))
+		ScorchedLand.SHEET:
+			return WasteLandOrder.new(String(offer.request.params["province"]))
 	push_error("no sheet of the kind %s" % offer.sheet)
 	return null
 

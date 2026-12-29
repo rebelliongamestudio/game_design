@@ -229,6 +229,15 @@ A letter on hunger, a cut road or deserters keeps the news of its day, and below
 - **What it does.** Nothing is left in the depot, and the realm brings nothing for `host_depot_burnt_days`. A host in the field has then only the stores of the town it holds and what it carries. A host at its camp does not set out before the depot holds enough again.
 - **The errand outlasts** a battle on the way and a halt: the regiment marches on. It ends when the camp has burned, by its hand or another's, when the regiment falls back, is taken or has nobody left to fight, and with any other order that ends an attack ("Attacking a foe"). After the fire, or before a camp that is burned already, the regiment stands where it is. A letter from it says how it went, unless a newer order took the errand from it. A regiment that has the errand is not sent a second time.
 
+### Laying land waste
+
+`ScorchedLand`, order `PROVINCE_WASTE`. The crown can burn the stores and fields of a province of its own, so that a hungry host finds nothing there to eat.
+
+- **By courier.** The card of a province offers it while the crown knows of an enemy's camp or sees one of his columns, on a sheet that says what it brings and costs. Nothing burns before the courier is there. If the province is lost by then, nothing burns at all, and a letter says so.
+- **What it brings.** The day he arrives the province is stripped bare: nobody can forage there, and a raid takes gold but no food. It comes back like any stripped land, by `forage_recover_permille` a month.
+- **What it costs.** The Chaplain is against the order and the Marshal for it, from the day it is given (`order_costs.csv`). When the land burns, its manors that no foe holds lie under the hazard `Wasted` and yield less grain, cattle and sheep for as long as that lasts (`hazard_kinds.csv`); the people take it ill (`waste_contentment`, `waste_unrest`); and so does each member at court of the house that controls the province (`waste_house_opinion`).
+- **It is refused** while the crown knows of no enemy, for land that is not the crown's, for a province stripped to `waste_bare_permille` or more, and while a courier already rides there with it.
+
 ### When the enemy goes hungry
 
 A host whose road brings too little goes down by steps, by the days of food all its columns hold together (`HostHunger`).

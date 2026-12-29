@@ -1841,6 +1841,24 @@ msgstr "价值"
 msgid "card.field.wall"
 msgstr "城墙"
 
+msgid "card.field.waste_back"
+msgstr "土地恢复"
+
+msgid "card.field.waste_forage"
+msgstr "田里"
+
+msgid "card.field.waste_house"
+msgstr "当地领主"
+
+msgid "card.field.waste_people"
+msgstr "全国"
+
+msgid "card.field.waste_ride"
+msgstr "信使"
+
+msgid "card.field.waste_yield"
+msgstr "收成"
+
 msgid "card.field.wealth"
 msgstr "财富"
 
@@ -2079,6 +2097,12 @@ msgstr "为此城筑墙：{gold} 金，{days} 天"
 
 msgid "card.order.town_wall_whole"
 msgstr "为此城筑墙：{gold} 金，{days} 天。墙后要有兵：只靠城里的民兵，挡不住大军。"
+
+msgid "card.order.waste"
+msgstr "清野……"
+
+msgid "card.order.waste_hint"
+msgstr "烧掉那里的存粮和田地，让敌军找不到吃的。先看清代价"
 
 msgid "card.order.whispers"
 msgstr "派出耳目"
@@ -2395,6 +2419,39 @@ msgstr "正在修建，还要 {days} 天；城被围困，工程暂停"
 
 msgid "card.wall.stands"
 msgstr "王室所建，{date}"
+
+msgid "card.waste_land.back"
+msgid_plural "card.waste_land.back"
+msgstr[0] "{n} 个月后"
+
+msgid "card.waste_land.days"
+msgid_plural "card.waste_land.days"
+msgstr[0] "{n} 天"
+
+msgid "card.waste_land.falls"
+msgstr "好感 −{points}"
+
+msgid "card.waste_land.forage"
+msgstr "无粮可征，劫掠也找不到吃的"
+
+msgid "card.waste_land.house"
+msgstr "朝中{house}家族的每个人：好感 −{points}"
+
+msgid "card.waste_land.people"
+msgstr "民心 −{contentment}，动荡 +{unrest}"
+
+msgid "card.waste_land.rises"
+msgstr "好感 +{points}"
+
+msgid "card.waste_land.title"
+msgstr "清野"
+
+msgid "card.waste_land.who"
+msgstr "{character}"
+
+msgid "card.waste_land.yield"
+msgid_plural "card.waste_land.yield"
+msgstr[0] "谷物、牛、羊少收 {pct}%，持续 {n} 个月"
 
 msgid "card.weather_roads"
 msgstr "{weather} — {roads}"
@@ -4998,6 +5055,9 @@ msgstr "军士们在每一块草地上操练常备军。"
 msgid "council.template.outcome_manor_build.any.0.text"
 msgstr "工匠动身去庄园了，你自己的车队跟在后面，送去木料和石料。"
 
+msgid "council.template.outcome_province_waste.any.0.text"
+msgstr "清野的命令已经封好，由信使送去。"
+
 msgid "council.template.outcome_realm_learn.any.0.text"
 msgstr "文书院封好了命令，第一笔金当天就拨了出去。"
 
@@ -5660,6 +5720,9 @@ msgstr "部队任务：{task_lower}"
 msgid "courier.order.warrant"
 msgstr "战场军令：{kind_lower}"
 
+msgid "courier.order.waste"
+msgstr "清野令"
+
 msgid "courier.said.no_commander"
 msgstr "没有统领带队出发"
 
@@ -5689,6 +5752,9 @@ msgstr "前往{town}的信使"
 
 msgid "courier.title.unknown"
 msgstr "一名信使"
+
+msgid "courier.title.waste"
+msgstr "前往{province}的信使"
 
 msgid "courier.to_court"
 msgstr "{kingdom}宫廷"
@@ -5893,6 +5959,9 @@ msgstr "答复战俘提议"
 
 msgid "data.action.prisoner_settle.label"
 msgstr "履行战俘协议"
+
+msgid "data.action.province_waste.label"
+msgstr "在一个省清野"
 
 msgid "data.action.realm_gift.label"
 msgstr "向外国赠金"
@@ -7114,6 +7183,15 @@ msgstr "贸易"
 
 msgid "data.card_section.truth.label"
 msgstr "实情（开发模式）"
+
+msgid "data.card_section.waste_denied.label"
+msgstr "敌军得不到"
+
+msgid "data.card_section.waste_memory.label"
+msgstr "谁会记住"
+
+msgid "data.card_section.waste_price.label"
+msgstr "你要付出"
 
 msgid "data.carry_load.10.label"
 msgstr "10 天"
@@ -15245,6 +15323,9 @@ msgstr "叛军"
 msgid "data.hazard_kind.tsunami.label"
 msgstr "昔日海啸"
 
+msgid "data.hazard_kind.wasted.label"
+msgstr "清野之地"
+
 msgid "data.icon.archers.label"
 msgstr "弓兵"
 
@@ -17290,6 +17371,12 @@ msgstr "战俘协议书记官"
 
 msgid "data.order_cost.prisoner_settle.cost.0"
 msgstr "战俘协议书记官"
+
+msgid "data.order_cost.province_waste.cost.0"
+msgstr "国王烧了自己百姓的口粮"
+
+msgid "data.order_cost.province_waste.cost.1"
+msgstr "国王让敌军挨饿"
 
 msgid "data.order_cost.recruit_courtier.cost.0"
 msgstr "廷臣的聘金"
@@ -20021,6 +20108,9 @@ msgstr "{province}的就地征粮"
 msgid "hazard.label.raid"
 msgstr "对{manor}的劫掠"
 
+msgid "hazard.label.wasted"
+msgstr "{province}的清野之地"
+
 msgid "hazard.news.began"
 msgstr "你的土地上不太平：{hazard}。"
 
@@ -22468,6 +22558,25 @@ msgstr "{town}失守"
 msgid "letter.title.wall_stands"
 msgstr "{town}的城墙建成了"
 
+msgid "letter.title.waste_done"
+msgstr "{province}已清野"
+
+msgid "letter.title.waste_too_late"
+msgstr "{province}没有清野"
+
+msgid "letter.waste.done"
+msgid_plural "letter.waste.done"
+msgstr[0] "{province}的谷仓已经烧掉，牲畜也赶走了。谁到那里都找不到吃的，土地要 {n} 个月才能恢复。"
+
+msgid "letter.waste.house"
+msgstr "那是{house}家族的地。他们在朝中的每个人对国王的好感都下降了：−{points}。"
+
+msgid "letter.waste.people"
+msgstr "百姓亲眼看见是国王的人放的火：民心 −{contentment}，动荡 +{unrest}。"
+
+msgid "letter.waste.too_late"
+msgstr "信使赶到时，{province}已经不归我们，那里什么也没有烧。"
+
 msgid "loan.lender.guilds"
 msgstr "行会"
 
@@ -23119,6 +23228,18 @@ msgstr "一名信使携{regiment}的补给命令离开都城，前往{town}。"
 msgid "news.courier.supply_rides"
 msgstr "一名信使携{regiment}的补给命令前往{town}。"
 
+msgid "news.courier.waste_delivered"
+msgstr "奉国王之命，{province}清野。"
+
+msgid "news.courier.waste_fuse"
+msgstr "给{province}的清野令始终没有送到。"
+
+msgid "news.courier.waste_lost"
+msgstr "{province}已不归我们，清野令没有执行。"
+
+msgid "news.courier.waste_rides"
+msgstr "一名信使带着清野令前往{province}。"
+
 msgid "news.decree.courier_leaves_capital"
 msgstr "一名信使携{law_label}法令离开都城，前往{place}。"
 
@@ -23308,6 +23429,9 @@ msgstr "你流放了{character}"
 
 msgid "opinion.reason.kin_imprisoned"
 msgstr "你把{character}关进了牢房"
+
+msgid "opinion.reason.land_wasted"
+msgstr "在{province}清野"
 
 msgid "opinion.reason.left_for_gold"
 msgstr "{character}为国王的金子离开了"
@@ -23890,6 +24014,9 @@ msgstr "没有名为此的家族、行会或外国可以借款：{lender}"
 
 msgid "order.refused.no_such_loan"
 msgstr "王室没有未结的借款 {loan}"
+
+msgid "order.refused.no_such_province"
+msgstr "没有这个省：{province}"
 
 msgid "order.refused.no_such_realm"
 msgstr "没有这个外国：{kingdom}"
@@ -24590,6 +24717,18 @@ msgstr "未知的战场军令。"
 msgid "order.refused.warrant_unknown_kind"
 msgstr "战场军令中没有这一项：{kind_lower}"
 
+msgid "order.refused.waste_bare"
+msgstr "{province}的粮食已经被征走大半，没有多少可烧的"
+
+msgid "order.refused.waste_no_enemy"
+msgstr "没有已知的敌军，不必清野"
+
+msgid "order.refused.waste_not_ours"
+msgstr "{province}不归我们，不能清野"
+
+msgid "order.refused.waste_rides"
+msgstr "已有信使带着这道命令前往{province}"
+
 msgid "order.refused.waypoint_off_map"
 msgstr "该途经点超出地图"
 
@@ -24889,6 +25028,9 @@ msgstr "派 {men} 人去围{town}。最近一次见到的敌人，在那一带�
 
 msgid "order.tradeoff.win_back_call"
 msgstr "征召{house}家族。上次见到，{town}一带约有敌人 {foes}。我们能派 {men} 人，要 {wanted} 人才够。"
+
+msgid "order.waste.give"
+msgstr "下令清野"
 
 msgid "outcome.army.draft_set_aside"
 msgstr "{regiment}在军议厅里的草案已搁置"
@@ -25269,6 +25411,13 @@ msgstr "{town}的城墙动工了，要 {days} 天"
 
 msgid "outcome.wall.paid"
 msgstr "为{town}筑城墙"
+
+msgid "outcome.waste.fee"
+msgstr "一名信使前往{province}"
+
+msgid "outcome.waste.rides"
+msgid_plural "outcome.waste.rides"
+msgstr[0] "清野令送往{province}；约 {n} 天"
 
 msgid "outcome.workshop.rate"
 msgstr "{manor}的军工作坊现在{rate_word}"
@@ -29293,6 +29442,9 @@ msgstr "随城镇一起丢失的存货"
 
 msgid "world.month.walls"
 msgstr "王室的城墙"
+
+msgid "world.reason.land_wasted"
+msgstr "{province}清野"
 
 msgid "world.reason.levy_gear"
 msgstr "{town}终止征召，装备归入仓库"
