@@ -27,14 +27,15 @@ static func of(data: DataRepository, state: GameState, report: TickReport, known
 	var row := row_of(data, outcome.action_code, outcome.params)
 	if row == null or known.has(row.kind()):
 		return null
-	var seat := ConcernScanner.speaker(state, data, __proposer(report, outcome, row.seat))
+	var proposed := SuggestionGenerator.adviser_seat(report, ActionRequest.make(outcome.action_code, outcome.params))
+	var seat := ConcernScanner.speaker(state, data, proposed if proposed != "" else row.seat)
 	if not state.council.has(seat):
 		return null
 	var said := Said.new()
 	said.kind = row.kind()
 	said.speaker = state.council[seat]
 	said.changes = __moved(data, state, outcome) + __judged(state, outcome, said.speaker)
-	said.lesson = row.lesson
+	said.lesson = row.unfelt if row.unfelt != "" and not __won_regard(outcome) else row.lesson
 	said.months = data.actions[row.order].cooldown_ticks
 	return said
 
@@ -47,13 +48,10 @@ static func row_of(data: DataRepository, action_code: String, params: Dictionary
 	return null
 
 
-static func __proposer(report: TickReport, outcome: OrderOutcome, otherwise: String) -> String:
-	if report != null:
-		var key := SuggestionGenerator.order_key(ActionRequest.make(outcome.action_code, outcome.params))
-		for sug: Dictionary in report.suggestions:
-			if SuggestionGenerator.order_key(sug["request"]) == key:
-				return String(sug["seat"])
-	return otherwise
+## Whether the order moved what a house thinks of the crown.
+static func __won_regard(outcome: OrderOutcome) -> bool:
+	return outcome.effects.any(func(effect: Effect) -> bool:
+		return effect is Change.OfMetric and (effect as Change.OfMetric).metric == "regard")
 
 
 ## The realm's figures the order moved, each once and in the order they moved; [] when none did.

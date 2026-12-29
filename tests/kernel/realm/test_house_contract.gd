@@ -185,6 +185,19 @@ func test_press_takes_what_the_purse_holds() -> void:
 	assert_eq([s.houses["Harrow"].purse, s.houses["Harrow"].unpaid, s.houses["Harrow"].memory], [0, 30, -10])
 	assert_eq(s.metrics["treasury"], gold + 60.0 - 2.0)
 
+## A few gold are no matter for the king: the letter waits until the debt is worth one, and comes once.
+func test_the_letter_waits_for_a_debt_worth_one() -> void:
+	var least := int(data.bal("dues_letter_least_gold"))
+	var month := HouseContract.Month.new()
+	month.dues = 100
+	month.withheld = least / 2
+	var told: Array = []
+	for at in 4:
+		told.append(HouseContract.settle_month(data, s, {"Harrow": month} as Dictionary[String, HouseContract.Month]))
+	assert_eq(told, [[], ["Harrow"], [], []])
+	assert_eq(s.houses["Harrow"].unpaid, least / 2 * 4)
+
+
 func test_forgive_strikes_the_debt_out() -> void:
 	var sys := ActionSystem.new(data)
 	HouseBook.edit_of(s, "Harrow").unpaid = 90

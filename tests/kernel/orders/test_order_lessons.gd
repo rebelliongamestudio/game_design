@@ -130,8 +130,29 @@ func test_whatever_the_council_can_propose_has_a_row_and_a_line() -> void:
 		assert_not_null(OrderLessons.row_of(data, order, {}), order)
 
 
+## A debt too small to win the house is told as that, and the outcome claims no more than was won.
+func test_forgiving_a_small_debt_is_not_said_to_please() -> void:
+	var before := state.copy()
+	for owed: Array in [[1, "dues_forgive_small"], [400, "dues_forgive"]]:
+		state = before.copy()
+		HouseBook.edit_of(state, "Harrow").unpaid = owed[0]
+		var worth := HouseContract.forgive_worth(data, state, "Harrow")
+		session.run(&"adopt_state", [state])
+		told = []
+		var outcome := __order("DUES_FORGIVE", {"house": "Harrow"})
+		assert_eq(told[0].lesson, owed[1])
+		var won := 0.0
+		for effect in outcome.effects:
+			if effect is Change.OfMetric and (effect as Change.OfMetric).metric == "regard":
+				won += (effect as Change.OfMetric).delta
+		assert_eq(int(won), worth)
+		assert_eq(worth > 0, owed[0] == 400)
+
+
 func test_every_row_names_an_order_a_seat_and_a_line() -> void:
 	for row in data.order_lessons:
+		if row.unfelt != "":
+			assert_true(data.templates.any(func(line: TemplateLine) -> bool: return line.key == "lesson_" + row.unfelt), row.unfelt)
 		assert_true(data.actions.has(row.order), row.order)
 		assert_true(data.seats.has(row.seat), row.seat)
 		assert_true(data.templates.any(func(line: TemplateLine) -> bool: return line.key == "lesson_" + row.lesson), row.lesson)

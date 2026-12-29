@@ -882,6 +882,7 @@ lesson_loan,,"When the term is up, the whole sum leaves the treasury at once, wi
 lesson_aid,,"Custom allows an aid on a few occasions, and once for each. Asked for any other reason it brings the same gold, and every house holds it against you."
 lesson_dues_press,,"They have paid what they could, and they will remember being pressed. A house that thinks ill of you keeps back part of its dues, so if nothing else changes, the debt will grow again."
 lesson_dues_forgive,,"The debt is struck out, and they think better of you for it. A house that thinks ill of you keeps back part of its dues, so mind how this one regards you from now on."
+lesson_dues_forgive_small,,"The debt is struck out. It was a small one, and the house thinks no better of you for it. A house that thinks ill of you keeps back part of its dues, so mind how this one regards you from now on."
 prepared_wall,,"At {town} there was a wall in front of them, and there is a wall at {town} because you paid for one."
 prepared_regiment,,"When it was over at {place}, {regiment} was still standing there, and there was no such regiment until you raised it."
 prepared_company,,"{company} stood at {place} until it was over. They were paid to, and it was you who paid."

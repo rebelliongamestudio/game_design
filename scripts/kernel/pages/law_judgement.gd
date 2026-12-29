@@ -15,18 +15,19 @@ class Objection:
 
 
 ## What a decree of `law` to `value` would move in the council, as an outcome of the order: `work` is a copy
-## of the state, and is written.
+## of the state, and is written. Who proposed it this month is not moved against the king by it, as when the order is given.
 static func foretell(repo: DataRepository, work: GameState, law: String, value: String) -> OrderOutcome:
 	var out := OrderOutcome.new(CourierOrder.Decree.ACTION)
 	var was := LawSystem.decreed(repo, work, law)
 	if was == value:
 		return out
 	var rule := LawSystem.def(repo, law)
-	out.effects = EventEffects.apply(rule.cost_ops, work, repo, Msg.make(TROUBLE, {"law": law}), rule.line_of("cost_ops"))
+	var adviser := SuggestionGenerator.adviser(work, ActionRequest.make(out.action_code, {"law": law, "value": value}))
+	out.effects = EventEffects.apply(rule.cost_ops, work, repo, Msg.make(TROUBLE, {"law": law}), rule.line_of("cost_ops"), adviser)
 	var row := OpinionDrift.row_for(repo, out.action_code, LawDecrees.judged_by(repo, law, was, value))
 	if row != null:
-		out.drift = OpinionDrift.apply(repo, work, row.leaning, repo.action_named(out.action_code), row.monthly)
-	out.drift.append_array(DevelopmentSystem.decree_opinions(repo, work, law, value))
+		out.drift = OpinionDrift.apply(repo, work, row.leaning, repo.action_named(out.action_code), row.monthly, adviser)
+	out.drift.append_array(DevelopmentSystem.decree_opinions(repo, work, law, value, adviser))
 	return out
 
 

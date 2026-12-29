@@ -2217,10 +2217,10 @@ msgid "card.order.demolish"
 msgstr "Pull down the {building} — {civil} civil goods back"
 
 msgid "card.order.dues_forgive"
-msgstr "FORGIVE THE DUES"
+msgstr "FORGIVE THE DUES — {gold} GOLD FOR THE LETTER"
 
 msgid "card.order.dues_press"
-msgstr "PRESS FOR THE DUES"
+msgstr "PRESS FOR THE DUES — {gold} GOLD FOR THE LETTER"
 
 msgid "card.order.exile"
 msgstr "SEND INTO EXILE"
@@ -5281,6 +5281,9 @@ msgstr "The men fight the better for it, and it shows in the army's quality. It 
 
 msgid "council.template.lesson_dues_forgive.any.0.text"
 msgstr "The debt is struck out, and they think better of you for it. A house that thinks ill of you keeps back part of its dues, so mind how this one regards you from now on."
+
+msgid "council.template.lesson_dues_forgive_small.any.0.text"
+msgstr "The debt is struck out. It was a small one, and the house thinks no better of you for it. A house that thinks ill of you keeps back part of its dues, so mind how this one regards you from now on."
 
 msgid "council.template.lesson_dues_press.any.0.text"
 msgstr "They have paid what they could, and they will remember being pressed. A house that thinks ill of you keeps back part of its dues, so if nothing else changes, the debt will grow again."
@@ -22083,6 +22086,9 @@ msgstr "Forgive, and so small a sum wins you nothing."
 msgid "letter.dues.of_kin"
 msgstr "{kept} {kin}"
 
+msgid "letter.dues.owed"
+msgstr "In all it owes you {gold} gold."
+
 msgid "letter.dues.party"
 msgstr "My lord, House {house} has kept back {gold} of the {dues} gold it owes this month, with the lords who stand against the crown."
 
@@ -22844,8 +22850,14 @@ msgstr "Take the side of {character}"
 msgid "letter.order.dues_forgive"
 msgstr "FORGIVE HOUSE {house}"
 
+msgid "letter.order.dues_forgive_for"
+msgstr "FORGIVE HOUSE {house} — {gold} GOLD FOR THE LETTER"
+
 msgid "letter.order.dues_press"
 msgstr "PRESS HOUSE {house}"
+
+msgid "letter.order.dues_press_for"
+msgstr "PRESS HOUSE {house} — {gold} GOLD FOR THE LETTER"
 
 msgid "letter.order.hang_deserters"
 msgstr "Decree: hang deserters"

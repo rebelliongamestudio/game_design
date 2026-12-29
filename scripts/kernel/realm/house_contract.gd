@@ -130,15 +130,17 @@ static func month(repo: DataRepository, tax: int, purse: int, regard: int, held_
 ## Applies a month of RealmEconomy.purses().houses: each purse moves by its
 ## change, the withheld gold is added to what is owed, a withholding is logged
 ## as "dues", and each house's memory fades toward 0 by house_memory_fade.
-## Returns the families that began to withhold (they owed nothing before).
+## Returns the families whose debt became worth a letter this month: it reached dues_letter_least_gold.
 static func settle_month(repo: DataRepository, state: GameState, months: Dictionary[String, Month]) -> Array[String]:
 	var began: Array[String] = []
 	var fade := int(repo.bal("house_memory_fade"))
+	var least := int(repo.bal("dues_letter_least_gold"))
 	for family: String in months:
 		var m := months[family]
 		var withheld := m.withheld
 		if withheld > 0:
-			if HouseBook.of(state, family).unpaid == 0:
+			var owed := HouseBook.of(state, family).unpaid
+			if owed < least and owed + withheld >= least:
 				began.append(family)
 			HouseBook.edit_of(state, family).unpaid += withheld
 			log_line(repo, state, family, HouseBook.DUES, withheld, Msg.make("house.reason.withheld_for_party", {"gold": withheld}) \
