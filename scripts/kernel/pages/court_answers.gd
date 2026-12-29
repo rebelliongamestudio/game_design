@@ -19,6 +19,11 @@ func is_crown_lost() -> bool:
 	return FactionCourse.crown_is_lost(_state())
 
 
+## Whether the king has answered the scene of `event_id`, one that comes once.
+func has_heard(event_id: String) -> bool:
+	return EventSystem.has_heard(_state(), event_id)
+
+
 # --- What the council says -------------------------------------------------------
 
 ## Whether the council proposes orders; in its later phase it only reminds.

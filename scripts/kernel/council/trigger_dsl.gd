@@ -144,11 +144,8 @@ static func _clause(c: String, state: GameState, data: DataRepository, figures: 
 		# flag=<flag>, flag=<flag>|<flag> — it stands, or one of them does
 		return Array(c.substr(5).split("|")).any(func(flag: String) -> bool: return flag in state.event_state.flags)
 	if c.begins_with("heard="):
-		# heard=<event>|<event> — the king has answered one of these scenes; one that
-		# waits before him, or with the councillor who brings it, he has not
-		var waits := PendingEvent.id_of(state.pending_event)
-		return Array(c.substr(6).split("|")).any(func(id: String) -> bool:
-			return id in state.event_state.once and id != waits)
+		# heard=<event>|<event> — the king has answered one of these scenes
+		return Array(c.substr(6).split("|")).any(func(id: String) -> bool: return EventSystem.has_heard(state, id))
 	if c.begins_with("faction_told="):
 		# faction_told=<faction>:<stage> — the stage the king was last told of, whatever it
 		# has come to since
