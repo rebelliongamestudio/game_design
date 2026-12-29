@@ -156,7 +156,7 @@ theme_override_constants/separation = 1
 
 [node name="Detail" type="Label" parent="Window/Body/Middle/Scroll/Facts/Champions"]
 unique_name_in_owner = true
-editor_description = "Who calls for a champion, or the champion pointed at. Two lines high whatever it says, so that the buttons below keep their place."
+editor_description = "The champion pointed at, else the first, and what is staked on him. Two lines high whatever it says, so that the buttons below keep their place."
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 theme_type_variation = &"CardText"
@@ -204,3 +204,19 @@ theme_type_variation = &"CardSection"
 text = "Their champion"
 horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="Watching" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+editor_description = "The line that stands for the window while the map acts out the duel or the rite (show_watching). A click goes through it to the map."
+visible = false
+layout_mode = 0
+offset_right = 300.0
+offset_bottom = 36.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_window")
+
+[node name="WatchingText" type="Label" parent="Watching"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CardText"
+horizontal_alignment = 1
