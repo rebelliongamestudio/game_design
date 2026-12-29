@@ -61,6 +61,9 @@ extends RefCounted
 ## When the marshal writes that the men are unpaid, all but the quiet king and the seven with one habit give the orders his letter
 ## offers: the men who stand in the field for nothing go home.
 ##
+## The siege that his council proposes the steward carries through: while his men lie before a town, or are on their way
+## to it, he makes ladders and storms as the captain does, and calls nobody away from there or home.
+##
 ## The war of the steward, the gentle and the hard king: when a main host makes for a town of the crown's or
 ## holds one, he summons the houses and sends every regiment against it, if together they are stronger than the
 ## foes about it. If they are not within WAIT_DAYS, or no town is at stake, everybody goes home. The soldier
@@ -612,8 +615,14 @@ func __raise(arm := "infantry", men := RECRUITS) -> bool:
 	return false
 
 
-## The king's regiments against the main host that makes for a town or holds it, or home.
+## The king's regiments against the main host that makes for a town or holds it, or home; while they besiege a town,
+## the siege.
 func __defend() -> void:
+	if WinBack.is_under_way(__state()):
+		for town: String in __state().occupations:
+			if ArmyTasks.besiegers(__state()).values().has(town):
+				__press_the_siege(town)
+		return
 	var town := __town_at_stake()
 	if town == "":
 		__go_home(true)

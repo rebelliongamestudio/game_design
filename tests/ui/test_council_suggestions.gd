@@ -106,3 +106,34 @@ func test_a_suggestion_taken_stays_taken_until_the_month_closes() -> void:
 	await __play_out_the_month(root)
 	for b: Button in court.suggestion_buttons():
 		assert_false(b.disabled, "a new month's are all open")
+
+
+## The siege of a lost town is proposed with the regiments that can go that day; once it is ordered nobody is free
+## to go, and it stands as taken all the same.
+func test_a_siege_ordered_stands_as_taken() -> void:
+	var root: GameRoot = load("res://scenes/game_root.tscn").instantiate()
+	add_child_autofree(root)
+	root.set_process(false)
+	await wait_process_frames(2)
+	root.begin_new_reign()
+	await wait_process_frames(3)
+	await __through_the_talk(root)
+	var data := session.kernel.data
+	session.fixture(func(s: GameState) -> void:
+		var town: String = TownStores.realm_towns(data, s)[0]
+		s.occupations[town] = Occupation.make(town, data.resolve_realm("raider_realm"), data.resolve_realm("player_realm"), "",
+			HostMind.host_codes(s)[0], "", s.absolute_day(), {})
+		Sighting.record(s, "seen", Sighting.make(Sighting.KIND_UNIT, "seen", MapManors.town_point_m(data, town), s.absolute_day(), Sighting.SEEN, 1)))
+	var state := session.kernel.state
+	var report := session.kernel.current_report.clone()
+	report.suggestions = SuggestionGenerator.new(data, ActionSystem.new(data)).generate(state,
+		ConcernScanner.today(state, data, report), report.income("treasury"))
+	var court := root.current_screen as CourtScreen
+	court.enter_court(report)
+	var siege: Button = court.suggestion_buttons()[0]
+	assert_eq(((siege as OfferButton).offer["request"] as ActionRequest).action_code, "ARMY_TASK")
+	siege.pressed.emit()
+	await wait_process_frames(2)
+	assert_true(court.suggestion_buttons()[0].disabled, "taken")
+	court.enter_court(report)
+	assert_true(court.suggestion_buttons()[0].disabled, "and when the king comes back to it")

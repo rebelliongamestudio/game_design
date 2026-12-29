@@ -313,15 +313,17 @@ func __word_suggestion(b: OfferButton, i: int) -> void:
 
 
 ## Whether this order was already given this month, here or in a talk: its
-## suggestion shows as taken, for whatever gold it was given: the sum follows the purse and
-## the stores through the month. The kernel keeps the month's orders.
+## suggestion shows as taken, for whatever gold it was given and whichever regiments were sent to besiege the town:
+## the sum follows the purse and the stores through the month, and the men who can go change too. The kernel keeps
+## the month's orders.
 func __taken(request: ActionRequest) -> bool:
-	var but_the_gold := func(params: Dictionary) -> Dictionary:
+	var the_same := func(params: Dictionary) -> Dictionary:
 		var rest := params.duplicate()
-		rest.erase("gold")
+		for changing: String in ["gold", "request_id", "unit_codes"]:
+			rest.erase(changing)
 		return rest
 	return session.kernel.state.recent_outcomes.any(func(o: OrderOutcome) -> bool:
-		return o.action_code == request.action_code and but_the_gold.call(o.params) == but_the_gold.call(request.params))
+		return o.action_code == request.action_code and the_same.call(o.params) == the_same.call(request.params))
 
 
 func _on_suggestion(sug: Dictionary, btn: Button) -> void:

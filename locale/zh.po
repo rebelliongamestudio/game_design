@@ -2727,6 +2727,12 @@ msgstr "陛下，我说不出叛军现在在哪里。他们是在 {town} 集结�
 msgid "council.template.concern_revolt_unseen_anywhere.any.0.text"
 msgstr "陛下，我说不出叛军现在在哪里。发兵之前，先派人去各条路上看清楚。"
 
+msgid "council.template.concern_taken_town.any.0.text"
+msgstr "{town}还在他们手里，陛下，可不必一直这样。要夺回来，我们的人手是够的。"
+
+msgid "council.template.concern_taken_town_call.any.0.text"
+msgstr "{town}还在他们手里，陛下。没有各家的兵，我们夺不回来。"
+
 msgid "council.template.concern_treasury.any.0.text"
 msgstr "国库里有 {value} 金，而我们的开支并不会随之缩减。"
 
@@ -3856,7 +3862,7 @@ msgid "council.template.event_c0_34m_write.any.0.text"
 msgstr "他当场就写了，站着写的，也是四行。他没有再读一遍，封蜡他请{the_steward}来封，因为他不想自己动手。信上说，他告诉你，来信收到了；母亲的坟该修一修，Edgar 离得近，还是他去吧。他签的是全名。他从前从来不这么签。"
 
 msgid "council.template.event_c0_34n_king.any.0.text"
-msgstr "她看着你，一直看到能断定你是当真的。然后她点点头，把图给了你，指给你看渡口左边哪一段不好走。不到一个钟头，你的马就牵来了。她亲自替你扶着马镫，这本来不是她该做的事。要是他问起来，她说，那匹小马活到了三十岁。"
+msgstr "她看着你，一直看到能断定你是当真的。然后她点点头，把图给了你，指给你看渡口左边哪一段不好走。当天下午，你的马牵出来试鞍。她亲自替你扶着马镫，这本来不是她该做的事。要是他问起来，她说，那匹小马活到了三十岁。"
 
 msgid "council.template.event_c0_34n_stay.any.0.text"
 msgstr "她把图折得很小。她问，是不是有哪里画错了，你说画得很好。最后用的就是它，只挪动了两个日子。他们商量的时候，她站在你椅子后面，那是你要她站的地方，她只纠正过他们一次，是那个渡口。小马的事，她没有再提。"
@@ -4588,7 +4594,7 @@ msgid "council.template.event_war_03h_parley.any.0.text"
 msgstr "使节 Kolev 坐着一辆关得严严实实的马车西去，鞭子上系着一块白布。战争首领请她吃了一顿好饭。他告诉她，等他看过你的城镇里都有些什么，就能说出价码了；然后他派人护送她回来，还让她带回了一块你自己的奶酪。"
 
 msgid "council.template.event_war_03h_ride.any.0.text"
-msgstr "议会的人还没有全站起来，你已经出了城门。宫廷里很久没有人见过你披甲了，有一两个人显然已经忘了你还有一副。"
+msgstr "议会的人还没有全站起来，你已经出了城门。宫廷里很久没有人见过你披甲了，有一两个人显然已经忘了你还有一副。仗打着的那些日子，逢到开议会你才骑马回来，坐下时靴子上还带着泥。"
 
 msgid "council.template.event_war_03hs_articles.any.0.text"
 msgstr "条令写得很短，因为要在雨里念给人听。士兵服从他看得见的那个队长。没有命令，谁也不许喊放手劫掠。人人都要佩戴标识，好让一个害怕的、手里拿着长钩刀的人知道不该往谁身上捅。"
@@ -4603,7 +4609,7 @@ msgid "council.template.event_war_03hs_parley.any.0.text"
 msgstr "使节 Kolev 坐着一辆关得严严实实的马车西去，鞭子上系着一块白布。战争首领请她吃了一顿好饭。他告诉她，等他看过你的城镇里都有些什么，就能说出价码了；然后他派人护送她回来，还让她带回了一块你自己的奶酪。"
 
 msgid "council.template.event_war_03hs_ride.any.0.text"
-msgstr "议会的人还没有全站起来，你已经出了城门。宫廷里很久没有人见过你披甲了，有一两个人显然已经忘了你还有一副。"
+msgstr "议会的人还没有全站起来，你已经出了城门。宫廷里很久没有人见过你披甲了，有一两个人显然已经忘了你还有一副。仗打着的那些日子，逢到开议会你才骑马回来，坐下时靴子上还带着泥。"
 
 msgid "council.template.event_war_03r_articles.any.0.text"
 msgstr "条令写得很短，因为要在雨里念给人听。士兵服从他看得见的那个队长。没有命令，谁也不许喊放手劫掠。人人都要佩戴标识，好让一个害怕的、手里拿着长钩刀的人知道不该往谁身上捅。"
@@ -4618,7 +4624,7 @@ msgid "council.template.event_war_03r_parley.any.0.text"
 msgstr "使节 Kolev 坐着一辆关得严严实实的马车西去，鞭子上系着一块白布。战争首领请她吃了一顿好饭。他告诉她，等他看过你的城镇里都有些什么，就能说出价码了；然后他派人护送她回来，还让她带回了一块你自己的奶酪。"
 
 msgid "council.template.event_war_03r_ride.any.0.text"
-msgstr "议会的人还没有全站起来，你已经出了城门。宫廷里很久没有人见过你披甲了，有一两个人显然已经忘了你还有一副。"
+msgstr "议会的人还没有全站起来，你已经出了城门。宫廷里很久没有人见过你披甲了，有一两个人显然已经忘了你还有一副。仗打着的那些日子，逢到开议会你才骑马回来，坐下时靴子上还带着泥。"
 
 msgid "council.template.event_war_03rs_articles.any.0.text"
 msgstr "条令写得很短，因为要在雨里念给人听。士兵服从他看得见的那个队长。没有命令，谁也不许喊放手劫掠。人人都要佩戴标识，好让一个害怕的、手里拿着长钩刀的人知道不该往谁身上捅。"
@@ -4633,7 +4639,7 @@ msgid "council.template.event_war_03rs_parley.any.0.text"
 msgstr "使节 Kolev 坐着一辆关得严严实实的马车西去，鞭子上系着一块白布。战争首领请她吃了一顿好饭。他告诉她，等他看过你的城镇里都有些什么，就能说出价码了；然后他派人护送她回来，还让她带回了一块你自己的奶酪。"
 
 msgid "council.template.event_war_03rs_ride.any.0.text"
-msgstr "议会的人还没有全站起来，你已经出了城门。宫廷里很久没有人见过你披甲了，有一两个人显然已经忘了你还有一副。"
+msgstr "议会的人还没有全站起来，你已经出了城门。宫廷里很久没有人见过你披甲了，有一两个人显然已经忘了你还有一副。仗打着的那些日子，逢到开议会你才骑马回来，坐下时靴子上还带着泥。"
 
 msgid "council.template.event_war_03w_articles.any.0.text"
 msgstr "条令写得很短，因为要在雨里念给人听。士兵服从他看得见的那个队长。没有命令，谁也不许喊放手劫掠。人人都要佩戴标识，好让一个害怕的、手里拿着长钩刀的人知道不该往谁身上捅。"
@@ -4648,7 +4654,7 @@ msgid "council.template.event_war_03w_parley.any.0.text"
 msgstr "使节 Kolev 坐着一辆关得严严实实的马车西去，鞭子上系着一块白布。战争首领请她吃了一顿好饭。他告诉她，等他看过你的城镇里都有些什么，就能说出价码了；然后他派人护送她回来，还让她带回了一块你自己的奶酪。"
 
 msgid "council.template.event_war_03w_ride.any.0.text"
-msgstr "议会的人还没有全站起来，你已经出了城门。宫廷里很久没有人见过你披甲了，有一两个人显然已经忘了你还有一副。"
+msgstr "议会的人还没有全站起来，你已经出了城门。宫廷里很久没有人见过你披甲了，有一两个人显然已经忘了你还有一副。仗打着的那些日子，逢到开议会你才骑马回来，坐下时靴子上还带着泥。"
 
 msgid "council.template.event_war_03ws_articles.any.0.text"
 msgstr "条令写得很短，因为要在雨里念给人听。士兵服从他看得见的那个队长。没有命令，谁也不许喊放手劫掠。人人都要佩戴标识，好让一个害怕的、手里拿着长钩刀的人知道不该往谁身上捅。"
@@ -4663,7 +4669,7 @@ msgid "council.template.event_war_03ws_parley.any.0.text"
 msgstr "使节 Kolev 坐着一辆关得严严实实的马车西去，鞭子上系着一块白布。战争首领请她吃了一顿好饭。他告诉她，等他看过你的城镇里都有些什么，就能说出价码了；然后他派人护送她回来，还让她带回了一块你自己的奶酪。"
 
 msgid "council.template.event_war_03ws_ride.any.0.text"
-msgstr "议会的人还没有全站起来，你已经出了城门。宫廷里很久没有人见过你披甲了，有一两个人显然已经忘了你还有一副。"
+msgstr "议会的人还没有全站起来，你已经出了城门。宫廷里很久没有人见过你披甲了，有一两个人显然已经忘了你还有一副。仗打着的那些日子，逢到开议会你才骑马回来，坐下时靴子上还带着泥。"
 
 msgid "council.template.event_war_04b_lords.any.0.text"
 msgstr "他们一个接一个向你道谢，每个人都是真心的。回家的路上，有些人会骑马经过那些村庄，他们谁也不会想到，村里的人也会算账。"
@@ -4815,6 +4821,9 @@ msgstr "会办妥的。下一次，陛下，请在盖印之前问我，不要在
 msgid "council.template.lesson_aid.any.0.text"
 msgstr "按惯例，能收协助金的场合就那么几个，每个只有一次。为别的事开口，金子一样多，可每个家族都会记在心里。"
 
+msgid "council.template.lesson_besiege.any.0.text"
+msgstr "每支军团接到命令就动身，先到的等后到的。有城墙的城，能守很久。那里带兵最多的人会给您写信；下一步要他怎么做，在那座城的围城页上吩咐。"
+
 msgid "council.template.lesson_church_policy.any.0.text"
 msgstr "给教会捐赠要花金子，换来它的好感；收什一税能进账，好感就会掉。日子一久，好感又会慢慢回到中间，感激和怨气都不会长久。"
 
@@ -4929,6 +4938,9 @@ msgstr "石匠完工之前，它还算不上城墙，那是几个月以后的事
 msgid "council.template.lesson_whispers.any.0.text"
 msgstr "我的人把最难听的闲话顶了回去，正统性好了一点。这东西挣得慢：派系要什么就全给什么，一次丢掉的比我一次挣回来的多。"
 
+msgid "council.template.outcome_army_task.any.0.text"
+msgstr "传令的人都出发了，每人包里装的是同一道命令。"
+
 msgid "council.template.outcome_build_economic.any.0.text"
 msgstr "已聘请测量师和石匠，工程开始。"
 
@@ -4970,6 +4982,9 @@ msgstr "车队从你自己的仓里满载而去，空车回来。"
 
 msgid "council.template.outcome_goods_sell.any.0.text"
 msgstr "经纪的车满载而去，钱箱也沉了些。"
+
+msgid "council.template.outcome_house_summon.any.0.text"
+msgstr "征召的信已经盖了印，信使带着它上路了。"
 
 msgid "council.template.outcome_law_effects.any.0.text"
 msgstr "信使所到之处，新法立刻见效。"
@@ -5109,6 +5124,12 @@ msgstr "教会拿得出什一税。{tradeoff}"
 msgid "council.template.pitch_wall_town.any.0.text"
 msgstr "他们会先挑没有城墙的城下手，因为不费力气。趁还有时间，给一座城筑起墙来，再派人守在墙后。{tradeoff}"
 
+msgid "council.template.pitch_win_back_besiege.any.0.text"
+msgstr "叫他们一起去，封住道路，把城围起来。{tradeoff}"
+
+msgid "council.template.pitch_win_back_call.any.0.text"
+msgstr "召一家领主出兵吧。{tradeoff}"
+
 msgid "council.template.prepared_articles.any.0.text"
 msgstr "动手之前，条令已经念给士兵们听过，他们知道该听谁的命令。"
 
@@ -5234,6 +5255,12 @@ msgstr "收取什一税。这一季教会拿得出来。"
 
 msgid "council.template.reply_wall_town.any.0.text"
 msgstr "去把石匠叫来。我要墙在他们来之前立起来。"
+
+msgid "council.template.reply_win_back_besiege.any.0.text"
+msgstr "去围城。那座城，我要拿回来。"
+
+msgid "council.template.reply_win_back_call.any.0.text"
+msgstr "给他们写信。这件事，我要用他们的人。"
 
 msgid "council.trait.amb_content.label"
 msgstr "知足"
@@ -24856,6 +24883,12 @@ msgstr "银子来得快；Odo 神父可不会感谢你。"
 
 msgid "order.tradeoff.wall_town"
 msgstr "国库出 {gold} 金，为{town}筑墙，{days} 天建成。"
+
+msgid "order.tradeoff.win_back_besiege"
+msgstr "派 {men} 人去围{town}。最近一次见到的敌人，在那一带约有 {foes} 人。"
+
+msgid "order.tradeoff.win_back_call"
+msgstr "征召{house}家族。上次见到，{town}一带约有敌人 {foes}。我们能派 {men} 人，要 {wanted} 人才够。"
 
 msgid "outcome.army.draft_set_aside"
 msgstr "{regiment}在军议厅里的草案已搁置"

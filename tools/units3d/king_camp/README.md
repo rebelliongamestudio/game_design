@@ -1,5 +1,7 @@
 # Independent king and field camp (P3.3)
 
+The game draws the camps of `tools/map3d/soldier_camp/`; this tool's field camp is not installed. Its king is.
+
 Rebuild in an isolated Blender 5.2 process; no live Blender session/editor is required or touched:
 
 ```sh

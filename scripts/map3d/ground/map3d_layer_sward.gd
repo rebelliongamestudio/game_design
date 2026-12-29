@@ -94,6 +94,12 @@ func __on_fires_opened(fires: Array[Map3DTownFires.Fire]) -> void:
 	_bare.add(trodden(fires, ctx.repo.bal("map3d_sward_fire_m"), ctx.repo.bal("map3d_sward_great_fire_m")))
 
 
+## The soldiers' camps stand on ground trodden bare, `spots` as Map3DSwardBare takes them.
+func tread_camps(spots: PackedVector3Array) -> void:
+	if _bare != null:
+		_bare.tread_camps(spots)
+
+
 ## The bare ground round `fires` as Map3DSwardBare files it: (x, z, half width), `small_m` round a
 ## fire and `great_m` round a great one.
 static func trodden(fires: Array[Map3DTownFires.Fire], small_m: float, great_m: float) -> PackedVector3Array:

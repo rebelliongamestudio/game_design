@@ -2,23 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bl0onlyjey1qk"
-path="res://.godot/imported/field_camp_CampCanvasSurface.png-a3b2b3b70e405e4824d2bb85efc73f80.ctex"
+uid="uid://c3h7wnbgcxpso"
+path="res://.godot/imported/camp_canvas_normal.jpg-13485959539f4fba09d8f28ee6aab8fd.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "dd6c28096815ef4460c95aa715b6e104"
 }
 
 [deps]
 
-source_file="res://assets/3D/buildings/field_camp/field_camp_CampCanvasSurface.png"
-dest_files=["res://.godot/imported/field_camp_CampCanvasSurface.png-a3b2b3b70e405e4824d2bb85efc73f80.ctex"]
+source_file="res://assets/3D/buildings/soldier_camp/camp_canvas_normal.jpg"
+dest_files=["res://.godot/imported/camp_canvas_normal.jpg-13485959539f4fba09d8f28ee6aab8fd.ctex"]
 
 [params]
 
-compress/mode=4
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
