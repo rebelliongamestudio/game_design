@@ -4,6 +4,11 @@ extends KernelAnswers
 ## Calendar does the sums. With no reign every number is 0, and the date is its first spring's.
 
 
+## Which reign it is, 0 for none: another one, a loaded one too, has another number. Only to tell them apart.
+func reign() -> int:
+	return _state().get_instance_id() if _state() != null else 0
+
+
 ## The reign's month, counted from 1.
 func tick() -> int:
 	return _state().tick if _state() != null else 0

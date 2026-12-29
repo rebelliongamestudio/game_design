@@ -149,12 +149,11 @@ func _share_of(c: Courier) -> float:
 
 func _ride_of(c: Courier) -> Map3DCourierRoad:
 	var id := c.id
-	var st := game.state()
 	var path := c.path
-	var key := [c.at(), path.size(), c.aim(), st.absolute_day() if st != null else 0]
+	var key := [c.at(), path.size(), c.aim(), game.time.reign(), game.time.today()]
 	if _rides.has(id) and (game.settling() or _rides[id].key == key):
 		return _rides[id]
-	var day := game.rides.ride_ahead(c) if st != null else CourierArrivals.Ahead.new()
+	var day := game.rides.ride_ahead(c) if game.time.reign() != 0 else CourierArrivals.Ahead.new()
 	var passed := day.points
 	var ahead: Array[Vector2] = []
 	for m: Vector2i in passed:

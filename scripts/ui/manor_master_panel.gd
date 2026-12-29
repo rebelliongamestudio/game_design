@@ -136,7 +136,7 @@ func reword() -> void:
 func refresh() -> void:
 	if session.kernel.state == null or session.kernel.data == null:
 		return
-	var sig := [session.kernel.state.get_instance_id(), session.kernel.realm.month_key(),
+	var sig := [session.kernel.time.reign(), session.kernel.realm.month_key(),
 		session.kernel.land.manors_told_key(), DevMode.on, _all, _house_filter, _sort_column, _sort_descending]
 	if sig == _sig:
 		return

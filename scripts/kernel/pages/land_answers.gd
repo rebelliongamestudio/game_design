@@ -126,6 +126,12 @@ func border_key() -> int:
 	return hash([state.get_instance_id(), state.province_owner.hash(), state.manor_province.hash()]) if state != null else 0
 
 
+## Moves with anything `holdings` tells and with the crown's house, whose land has a colour of its own: a change key.
+func holdings_key() -> int:
+	var state := _state()
+	return hash([border_key(), state.manor_owner.hash(), MapManors.crown(state), state.house_was]) if state != null else 0
+
+
 ## The borders as they are now, the caller's own: it holds no state and may go to a thread.
 func borders() -> RealmBorders:
 	return RealmBorders.now(_repo, _state())

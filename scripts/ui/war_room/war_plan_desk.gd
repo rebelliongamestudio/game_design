@@ -87,7 +87,7 @@ func bind(screen: Control, view: WarRoomView, menu: PopupMenu, form: WarPlanForm
 ## was sent are kept for undo only when the write landed (Kernel.landed), so a
 ## refusal leaves no step. `then` gets the reply.
 func _write(kind: StringName, args: Array, then := Callable()) -> void:
-	_input.tool.own(session.kernel.state.get_instance_id())
+	_input.tool.own(session.kernel.time.reign())
 	var before := session.kernel.plans.paper().clone()
 	session.send(kind, args, func(done: Variant) -> void:
 		if Kernel.landed(done):
@@ -105,7 +105,7 @@ func _on_drafts_planting(codes: Array) -> void:
 ## It is pencilled: the step keeps the drafts before and as left, so an undo
 ## after a seal, a strike or a map order (the drafts since changed) does nothing.
 func _on_drafts_planted(codes: Array) -> void:
-	_input.tool.own(session.kernel.state.get_instance_id())
+	_input.tool.own(session.kernel.time.reign())
 	var before: Dictionary[String, WarDraft] = {}
 	for c: String in codes:
 		before[c] = _drafts_before.get(c)
@@ -392,7 +392,7 @@ func key(event: InputEventKey) -> bool:
 		_input.switch_side()
 		return true
 	if command and event.keycode == KEY_Z:
-		_input.tool.own(session.kernel.state.get_instance_id())
+		_input.tool.own(session.kernel.time.reign())
 		var now_of := func(e: WarPlanTool.Step) -> WarPlanTool.Step:
 			if e.plans != null:
 				return WarPlanTool.Step.of_plans(session.kernel.plans.paper().clone())
