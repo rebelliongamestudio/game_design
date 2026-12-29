@@ -1,6 +1,6 @@
 # 国王与命令
 
-玩家就是国王，但地图上没有他这个人。这里讲他怎么下令（点击，或者自己写字），要付什么代价，命令在路上走多久，什么时候会被拒绝，怎么收回。大臣听了说什么，见[人物与对话](../people-and-talk/README.md)；内阁给什么建议，见[内阁](../council/README.md)。
+玩家就是国王，但地图上没有他这个人。这里讲他怎么下令（点击，或者自己写字），要付什么代价，命令在路上走多久，什么时候会被拒绝，怎么收回。大臣听了说什么，见[人物与对话](../people-and-talk/README.md)；议会给什么建议，见[议会](../council/README.md)。
 
 **现在做成的样子：** [GAME_RULES.md](../../../GAME_RULES.md) 的 “The king and his orders” 和 “Laws”；[COUNCIL_SYSTEM.md](../../../COUNCIL_SYSTEM.md) 的 “Every order has a place of its own” 和 “Council debates”；[how_to_play.md](../../../how_to_play.md) 的 “Speaking and giving orders”。**数据：** `data/realm/order_costs.csv`、`data/realm/laws.csv`、`data/intel/balance.csv`。
 
@@ -60,7 +60,7 @@
    *现在战斗中的部队和船立刻听令，其他人都要等信使。为什么要等，没有一处写过。*
 4. **KING-4** 玩家刚下了令，马上就后悔了。怎么办？
    A：时间还没往前走，就免费收回。 B：再付一次钱，和下新命令一样。 C：军队可以免费叫回来，法令不行。
-   *收回这件事，只在内阁争执里定过。别处都是新命令顶掉旧的，照样付钱；法令还得等一段时间才能再改。*
+   *收回这件事，只在议会争执里定过。别处都是新命令顶掉旧的，照样付钱；法令还得等一段时间才能再改。*
 5. **KING-5** 每一道命令都必须有代价吗？
    A：都要有，哪怕只是两块金子。 B：只有会让他犹豫的才收，零碎的手续费去掉。 C：小事不收金子，但会损失某个人的好感。
    *现在行军收 2 金，买地的公证费也是 2 金；而一个不怎么折腾的国王，第 11 个月手里大约有 24,000 金（[#1564](https://github.com/rebelliongamestudio/game_design/issues/1564)）。*

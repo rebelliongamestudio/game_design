@@ -6,7 +6,7 @@
 
 ## 为什么要有它
 
-> *机器代玩到底要证明什么，还没说过：**BAL-1**。现在用的标准（“太容易”“太难”“只有一个正确答案”）是一个 session 先写来用的，你随时可以推翻。*
+> *机器代玩到底要证明什么，还没说过：**BAL-1**。现在用的标准（“太容易”“太难”“只有一个正确答案”）是做的人先定来用的，你随时可以推翻。*
 
 ## 玩家该有什么感觉
 
@@ -16,7 +16,7 @@
 
 **一个数字怎么定下来**
 
-- **会改变玩法的规则，先量，把数字给你看过，再定。** *加税（[#1996](https://github.com/rebelliongamestudio/game_design/issues/1996)）和烧营地（[#1777](https://github.com/rebelliongamestudio/game_design/issues/1777#issuecomment-8174782048)）这两件，你都这样说过：「先合并，再试加长」。*
+- **会改变玩法的规则，先测出数字给你看，再定。** *加税（[#1996](https://github.com/rebelliongamestudio/game_design/issues/1996)）和烧营地（[#1777](https://github.com/rebelliongamestudio/game_design/issues/1777#issuecomment-8174782048)）这两件，你都这样说过：「先合并，再试加长」。*
 - **先有人玩过，再加新东西。** 亲手玩完一整局、结果出来以前，不开新系统。*同意过，[#1770](https://github.com/rebelliongamestudio/game_design/issues/1770#issuecomment-8183843031)：「三条都同意」。*
 - **大功能先做能玩的最小一版**，你点头了再往下做。*同意过，同一处。*
 
@@ -38,7 +38,7 @@
 |---|---|---|
 | `kings.md` | 哪几种治国的办法必须行得通？每一种最后该得到什么、失去什么？ | 还没有，先答 BAL-1、BAL-2、BAL-4 |
 | `luck.md` | 玩法一样的两局，最多可以差多远？ | 还没有，先答 BAL-3 |
-| `settling-a-number.md` | 哪些数字由你来选，哪些靠量，什么时候玩家一句话比表格更算数？ | 还没有，上面说过的已经够开头 |
+| `settling-a-number.md` | 哪些数字由你来选，哪些靠测，什么时候玩家一句话比表格更算数？ | 还没有，上面说过的已经够开头 |
 
 ## 问题单
 

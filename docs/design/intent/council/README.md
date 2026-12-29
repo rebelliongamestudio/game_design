@@ -62,7 +62,7 @@ Most important first. A letter is enough for an answer; so are "I don't mind" an
 1. **COUN-1** After three years, what should the five ministers be to the player?
    A: helpers they could not rule without. B: people who all want something, and none of whom can quite be trusted. C: company they have grown fond of, or cannot stand.
    *It decides whether the work goes into better advice, into motives, or into the talk.*
-2. **COUN-2** Tell one good month with the council. How many of the five come with something?
+2. **COUN-2** In an ordinary month, how many of the five should come with something? If you like, tell one such month.
    A: one or two, and it weighs. B: nearly all, briefly. C: nobody, unless something is wrong or the king calls.
    *Today up to three proposals, a random event and a quarrel can meet in one month, and nothing says how full it should be.*
 3. **COUN-3** May a minister give advice that is good for himself and bad for the king?

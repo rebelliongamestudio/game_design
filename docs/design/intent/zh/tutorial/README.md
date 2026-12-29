@@ -1,6 +1,6 @@
 # 教学
 
-一个从没见过这个游戏的人，怎么学会玩：第一个月，第一年，命令被拒绝时说什么，还有典籍。这些场景作为故事，见[剧情](../story/README.md)；大臣的帮忙怎么慢慢减少，见[御前会议](../council/README.md)；第一年有多难，归[难度与结局](../difficulty-and-endings/README.md)。
+一个从没见过这个游戏的人，怎么学会玩：第一个月，第一年，命令被拒绝时说什么，还有典籍。这些场景作为故事，见[剧情](../story/README.md)；大臣的帮忙怎么慢慢减少，见[议会](../council/README.md)；第一年有多难，归[难度与结局](../difficulty-and-endings/README.md)。
 
 **现在做成的样子：** 第一个月在 [PROLOGUE_ACTS.md](../../../PROLOGUE_ACTS.md) §3.8；第一幕每一场教什么在 [CHAPTER_0.md](../../../CHAPTER_0.md) §8；[COUNCIL_SYSTEM.md](../../../COUNCIL_SYSTEM.md) 的 “Scaffolding decay”；[REFERENCE_BOOK.md](../../../REFERENCE_BOOK.md)。**数据：** `data/story/`、`data/council/order_lessons.csv`、`data/screens/ui/book_entries.csv`。
 

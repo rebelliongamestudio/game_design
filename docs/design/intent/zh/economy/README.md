@@ -23,7 +23,7 @@
 **金子用来干什么**
 
 - **有钱的王室有三个花钱的地方**：给没有城墙的城修墙、雇佣兵团、赈济百姓。*选过，给你看的三个你全要了，[#1170](https://github.com/rebelliongamestudio/game_design/issues/1170)。*
-- **雇佣兵买的是时间。** 十天之内到，军饷是普通士兵的三倍，欠饷就走人。*说过，[#1635](https://github.com/rebelliongamestudio/game_design/issues/1635)。价钱量过以后不改：同意过，[「都按建议」](https://github.com/rebelliongamestudio/game_design/issues/1635#issuecomment-8140777381)。*
+- **雇佣兵买的是时间。** 十天之内到，军饷是普通士兵的三倍，欠饷就走人。*说过，[#1635](https://github.com/rebelliongamestudio/game_design/issues/1635)。价钱测过以后不改：同意过，[「都按建议」](https://github.com/rebelliongamestudio/game_design/issues/1635#issuecomment-8140777381)。*
 - **赈济买的是民心**，大约 3,000 金，一年一次。*说过，[#1636](https://github.com/rebelliongamestudio/game_design/issues/1636)。*
 
 **两个钱袋**
@@ -37,7 +37,7 @@
 
 **没钱的时候**
 
-- **要让国王知道为什么，也要让他爬得出来。** 元帅来信，写明哪些军团待在野外、附近又没有敌人，在外面要花多少，回家要花多少。一道命令就能让他们回家，不花金子。*同意过，[#1567](https://github.com/rebelliongamestudio/game_design/issues/1567)：「用 A，文字通过」。*
+- **要让国王知道为什么，也要让他翻得了身。** 元帅来信，写明哪些军团待在野外、附近又没有敌人，在外面要花多少，回家要花多少。一道命令就能让他们回家，不花金子。*同意过，[#1567](https://github.com/rebelliongamestudio/game_design/issues/1567)：「用 A，文字通过」。*
 
 **怎么学会**
 
@@ -74,16 +74,16 @@
    *这决定多少事自动结算，多少事要写信来问。*
 3. **ECO-3** 国库和国王的私库分开，是为了什么？
    A：真的两难：顾我家的地，还是顾这个国家。 B：符合那个年代，但挪钱要方便，不能卡住人。 C：其实一个钱袋就够了。
-   *有一次国库是 −51，什么命令都下不了，国王的私库里却有 12,145；现在拒绝的时候会告诉他可以从那里拿（[#1846](https://github.com/rebelliongamestudio/game_design/issues/1846)）。他当时到底该不该被卡住，没有写过。*
+   *有一次国库是 −51，什么命令都下不了，国王的私库里却有 12,145；现在拒绝的时候会告诉他可以从私库里拿（[#1846](https://github.com/rebelliongamestudio/game_design/issues/1846)）。他当时到底该不该被卡住，没有写过。*
 4. **ECO-4** 敌人打进来了，有一个家族一个兵也不派。玩家该怎么想？
    A：“是我平时冷落了他们。” B：“他们想要点什么，开个价吧。” C：“这是叛徒，我记住了。”
    *现在是 A 和 B：答复按平时待他们好不好算出来，国王可以加一次价。C 还没有专门的东西。*
 5. **ECO-5** 国王会不会光因为没钱就完蛋？
    A：不会，没钱只是让他变弱，最后动手的是别人。 B：会，如果他对每次警告都不理。 C：只有欠了债才会，抵押的东西被人拿走。
    *现在是 A，写在 [ECONOMY_SYSTEM.md](../../../ECONOMY_SYSTEM.md) §1。那不是你说的话。*
-6. **ECO-6** 谁该去借钱，借来干什么？
+6. **ECO-6** 国王什么情况下会去借钱？
    A：走投无路的国王，最后一招。 B：胆子大的国王，提前做一件大事。 C：基本没人借，序章里可以没有。
-   *向家族、行会、外国借钱都做好了，有抵押，也会违约；但内阁从来不提，机器代玩的国王大多数到最后钱都有剩（[#1343](https://github.com/rebelliongamestudio/game_design/issues/1343#issuecomment-8101438508)）。*
+   *向家族、行会、外国借钱都做好了，有抵押，也会违约；但议会从来不提，机器代玩的国王大多数到最后钱都有剩（[#1343](https://github.com/rebelliongamestudio/game_design/issues/1343#issuecomment-8101438508)）。*
 7. **ECO-7** 贸易有多少该归玩家管？
    A：自己转，他看到收成就行。 B：他决定和谁做生意，会因此得罪人。 C：再多一些，贸易应该是一种治国的路子。
    *现在他只能关掉一条商路，或者重新打开。*

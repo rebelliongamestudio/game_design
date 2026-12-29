@@ -1,6 +1,6 @@
 # 派系
 
-朝中的人结成一伙反对国王：一个派系怎么形成、怎么壮大，国王怎么跟它讨价还价，以及它真的起兵以后的那场战争。派系里的人见[人物与对话](../people-and-talk/README.md)；逮捕和流放见[御前会议](../council/README.md)；公爵的那些场景见[剧情](../story/README.md)；仗有多难打，归[难度与结局](../difficulty-and-endings/README.md)。
+朝中的人结成一伙反对国王：一个派系怎么形成、怎么壮大，国王怎么跟它讨价还价，以及它真的起兵以后的那场战争。派系里的人见[人物与对话](../people-and-talk/README.md)；逮捕和流放见[议会](../council/README.md)；公爵的那些场景见[剧情](../story/README.md)；仗有多难打，归[难度与结局](../difficulty-and-endings/README.md)。
 
 **现在做成的样子：** [COUNCIL_SYSTEM.md](../../../COUNCIL_SYSTEM.md) 的 “Factions” 和 “Open revolt”；月份安排在 [PROLOGUE_ACTS.md](../../../PROLOGUE_ACTS.md) §5。**数据：** `data/council/` 里以 `faction` 和 `revolt` 开头的文件。
 

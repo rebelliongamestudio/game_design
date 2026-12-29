@@ -60,7 +60,7 @@ Most important first. A letter is enough for an answer; so are "I don't mind" an
 1. **ENEMY-1** What is the enemy in this chapter?
    A: a storm to be weathered once, which teaches how war works. B: a real opponent for the whole chapter, whom one can beat. C: a person with a face and a reason, and the armies are his.
    *The first is the design you agreed to at the start. Since then the war has got supplies to cut, a camp to burn, land that changes hands and hosts that come again. The two aims ask for different work.*
-2. **ENEMY-2** Tell the invasion once. What does the player do in its worst week, and what does he remember a year later?
+2. **ENEMY-2** What does the player do in the worst week of the invasion? Better still, tell it from beginning to end.
    *The hosts cross at the end of month 20, after about eight months in camp. The days and the scenes are fixed; what they should feel like is not.*
 3. **ENEMY-3** A player posts his own men at the border town early, and the war is as good as over. Is that right?
    A: yes; who looks ahead has earned it. B: it should save him this time, and the enemy should try another way next time. C: it should help and never be enough alone.

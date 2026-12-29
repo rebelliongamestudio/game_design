@@ -57,13 +57,13 @@ Most important first. A letter is enough for an answer; so are "I don't mind" an
 1. **LAW-1** What should a decree feel like?
    A: a lever: I turn it because I need the gold or the grain. B: a statement: this is the king I am, and people love or hate me for it. C: a promise to one side: every law makes me a friend and an enemy.
    *It decides what the page shows first: figures, people or words.*
-2. **LAW-2** Tell one law of a good reign: why does the player decree it, and what happens? How many does he decree in the three years?
+2. **LAW-2** How many laws does the player decree in the three years? If you like, tell one: why he decrees it, and what comes of it.
    A: three or four, each a great matter. B: about ten. C: often; he keeps adjusting.
    *Tax, tithe and tournaments ride by the same couriers and look alike today.*
 3. **LAW-3** There are 31 laws, 23 of them for the army. Must each one be felt?
    A: yes; make the weak ones stronger or take them out. B: a few great laws; the small ones are gathered into one or two "articles of war". C: small laws may stay small; they are there for those who care.
    *A tithe on the church brings 25 gold, once, and sending the decree costs about 41; one point of tax brings about 315 a month ([#2035](https://github.com/rebelliongamestudio/game_design/pull/2035)).*
-4. **LAW-4** A player who never looks for it: should he still come to a choice of learning in the prologue?
+4. **LAW-4** Some players never look at LEARNING. Should they, too, come to one such choice in the prologue?
    A: yes; everybody gets at least one, by some month. B: the council points the way, and he may decline. C: no; it is for the king who seeks it.
    *When it was measured, a king who took what his council proposed never came to one, and two laws a side opened the first in month 15 or 16 ([#1638](https://github.com/rebelliongamestudio/game_design/issues/1638)).*
 5. **LAW-5** In the whole game, can one realm master both Renaissance and Chivalry?

@@ -1,6 +1,6 @@
 # 围城
 
-一座城和围着它的人：封锁、破墙、强攻、断粮、劝降，双方都算。围城的军队怎么吃饭见[行军和补给](../march-and-supply/README.md)；敌人往哪里去见[敌人](../enemy/README.md)；打下的土地交多少、什么时候易主见[土地](../land/README.md)。
+一座城和围着它的人：封锁、破墙、强攻、断粮、劝降，双方都算。围城的军队怎么吃饭见[行军与补给](../march-and-supply/README.md)；敌人往哪里去见[敌人](../enemy/README.md)；打下的土地交多少、什么时候易主见[土地](../land/README.md)。
 
 **现在做成的样子：** [GAME_RULES.md](../../../GAME_RULES.md) 的 “Sieges and raids”。**数据：** `data/battle/`（`siege_*` 的表和行），`data/army/army_town_defence.csv`。
 
@@ -31,9 +31,9 @@
 
 **城墙、火炮和地道**
 
-- **一座城同时最多十门炮开火；城堡只有炮能打破。** *同意过，[#1638](https://github.com/rebelliongamestudio/game_design/issues/1638#issuecomment-8115473989)：「都按建议」*
+- **一座城同时最多十门炮开火；堡垒只有炮能打破。** *同意过，[#1638](https://github.com/rebelliongamestudio/game_design/issues/1638#issuecomment-8115473989)：「都按建议」*
 - **炮火之下，守军不能把墙全修好。** *同意过，[#1871](https://github.com/rebelliongamestudio/game_design/issues/1871#issuecomment-8140749181)：「都按建议」*
-- **地道对城堡没用，大约要 15 天、150 金，还可能塌。** *同意过，[#1336](https://github.com/rebelliongamestudio/game_design/issues/1336#issuecomment-8119685760)：「都按建议」*
+- **地道对堡垒没用，大约要 15 天、150 金，还可能塌。** *同意过，[#1336](https://github.com/rebelliongamestudio/game_design/issues/1336#issuecomment-8119685760)：「都按建议」*
 - **国王可以花钱给没有墙的城筑墙**：大约 4000 金、三个月，而且不够每座城都修。*选过，[#1634](https://github.com/rebelliongamestudio/game_design/issues/1634)。*
 
 **劝降**
@@ -68,7 +68,7 @@
 
 最重要的排在前面。回一个字母就够；“无所谓”和“你替我选，做出来给我看”也都算回答。
 
-1. **SIEGE-1** 讲一场你心里好的围城。军队在城外的那几个星期，靠什么撑起来？
+1. **SIEGE-1** 一场好的围城，军队在城外等着的那几个星期，靠什么让人玩得下去？
    A：解谜，这座城该用哪种办法。 B：赛跑，是他们先饿死，还是我先断粮，还是援军先到。 C：等待，中间有几个难熬的时刻：一封信、一个条件、一条要塌的地道。
    *这决定力气花在破城的办法上、花在粮食和援军上，还是花在场面上。东西都做好了，但没有人说过它该是什么感觉。*
 2. **SIEGE-2** 五种办法，是不是每一种都该在某个地方最好用？
@@ -76,8 +76,8 @@
    *试玩测过：云梯大约 7 天能打开一座城，器械 10 天，饿降 56 到 100 天。国王的炮要 26 天，大半花在路上（[#1336](https://github.com/rebelliongamestudio/game_design/issues/1336#issuecomment-8110206110)），而学会射石炮要 3000 金。地道是后来才有的，那次没测。*
 3. **SIEGE-3** 四个军团守在城墙后面，外面是敌军主力，双方都有粮。这座城该守住几成？
    A：一半左右。 B：几乎都守得住，城墙就是干这个的。 C：很少守住，城墙只是拖时间等援军。
-   *测过：有城墙 20 次守住 8 次，有城堡 10 次，没有墙一次都守不住（[#717](https://github.com/rebelliongamestudio/game_design/issues/717#issuecomment-7997827589)）。城墙该有多强，是做的人先定的，留给你来推翻。*
-4. **SIEGE-4** 城被强攻打下来了，里面会发生什么，由谁决定？
+   *测过：有城墙 20 次守住 8 次，有堡垒 10 次，没有墙一次都守不住（[#717](https://github.com/rebelliongamestudio/game_design/issues/717#issuecomment-7997827589)）。城墙该有多强，是做的人先定的，留给你来推翻。*
+4. **SIEGE-4** 城被强攻打下来以后，城里怎么处置，由谁决定？
    A：每次都问国王。 B：按他定下的劫掠法令办，像现在这样。 C：指挥官按自己的性子来，后果国王担着。
    *现在洗劫一座城，就是拿走半个月的产出，没有别的：没有场面，城里也没有人记得。*
 5. **SIEGE-5** 玩家能不能派兵去劫掠或破坏，而不占城？

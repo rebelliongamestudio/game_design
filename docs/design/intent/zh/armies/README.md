@@ -1,6 +1,6 @@
 # 军队
 
-国王的军团：每个兵种干什么用，怎么征兵、训练、扎营，谁来带，怎么奖赏。怎么打仗见[战斗](../battle/README.md)；怎么走路、吃饭见[行军和补给](../march-and-supply/README.md)；军饷、贵族家的兵、雇佣兵见[经济](../economy/README.md)。
+国王的军团：每个兵种干什么用，怎么征兵、训练、扎营，谁来带，怎么奖赏。怎么打仗见[战斗](../battle/README.md)；怎么走路、吃饭见[行军与补给](../march-and-supply/README.md)；军饷、家族的兵、雇佣兵见[经济](../economy/README.md)。
 
 **现在做成的样子：** [GAME_RULES.md](../../../GAME_RULES.md) 的 “Regiments and the march” 和 “Drill”；军饷和征兵在 [ECONOMY_SYSTEM.md](../../../ECONOMY_SYSTEM.md) §5。**数据：** `data/army/`。
 
@@ -21,7 +21,7 @@
 | 枪兵 | 克骑兵 | *说过，[#1306](https://github.com/rebelliongamestudio/game_design/issues/1306#issuecomment-8148283953)：「枪兵克骑兵」* |
 | 步兵 | 普通的剑盾一线 | *同时选的，#1306* |
 | 长戟兵 | 独立的兵种，对付重甲 | *说过，[#1901](https://github.com/rebelliongamestudio/game_design/issues/1901)：「独立的新兵种」；角色和数值也在那里同意过：「照这版做」* |
-| 斧头兵 | 独立的兵种：破盾墙，怕骑兵，擅长林地和攻城门 | *选过，也同意过（早期），[斧头兵设计稿](https://github.com/rebelliongamestudio/game_design/blob/5eda242017156bea5af03e9de4a2341a9adb2040/docs/superpowers/specs/2026-11-18-axemen-arm-design.md)* |
+| 斧兵 | 独立的兵种：破盾墙，怕骑兵，擅长林地和攻城门 | *选过，也同意过（早期），[斧兵设计稿](https://github.com/rebelliongamestudio/game_design/blob/5eda242017156bea5af03e9de4a2341a9adb2040/docs/superpowers/specs/2026-11-18-axemen-arm-design.md)* |
 | 民兵 | 比步兵弱，每国在主要城市附近放几支 | *说过（早期），[民兵设计稿](https://github.com/rebelliongamestudio/game_design/blob/1e06bb25ec1053a0cd4777748d4ad4ef3f860e2f/docs/superpowers/specs/2026-11-26-militia-arm-design.md)：「新增 militia 兵种，数值弱于步兵」* |
 | 重步兵 | 每国三四支，驻在大城市里或附近；干什么用没说过 | *说过（早期），[重步兵设计稿](https://github.com/rebelliongamestudio/game_design/blob/c313da1d7741dc0e6d845c57e67d569c62223252/docs/superpowers/specs/2026-11-20-heavy-infantry-arm-design.md)：「每个国家新增3-4个单位，500 - 1000 人不等，初始驻扎于大城市附近或者大城市内部」* |
 | 弓兵、骑兵、炮兵 | 没说过 | |
@@ -65,15 +65,15 @@
 最重要的排在前面。回一个字母就够；“无所谓”和“你替我选，做出来给我看”也都算回答。
 
 1. **ARMY-1** 每个兵种是干什么用的？各用一句话。还缺四个：弓兵、骑兵、炮兵、重步兵。上面表里其他几个写得不对，也请直接改。
-   *可以照这个填：“____的时候我会征他们，我最怕他们碰上____。”按现在的数值，弓兵打没有大盾和重甲的都不错，被骑兵贴近就很弱；骑兵擅长打弓兵、斧头兵、炮兵和民兵；炮兵最克重甲和密集的枪阵；重步兵对谁都不吃亏，差不多如此。这是不是你要的，没有人说过（[`army_matchups.csv`](../../../../../data/army/army_matchups.csv)）。战术、大臣的建议和画面都要靠它。*
-2. **ARMY-2** 一个军团对玩家来说是什么？挑一支，从征兵那天讲起。
+   *可以照这个填：“____的时候我会征他们，我最怕他们碰上____。”按现在的数值，弓兵打没有大盾和重甲的都不错，被骑兵贴近就很弱；骑兵擅长打弓兵、斧兵、炮兵和民兵；炮兵最克重甲和密集的枪阵；重步兵对谁都不吃亏，差不多如此。这是不是你要的，没有人说过（[`army_matchups.csv`](../../../../../data/army/army_matchups.csv)）。战术、大臣的建议和画面都要靠它。*
+2. **ARMY-2** 一个军团对玩家来说是什么？愿意的话，挑一支，从征兵那天讲起。
    A：棋盘上的一颗棋子，要紧的是站在哪里。 B：一群有名字、有过去的人，舍不得他们死。 C：自己一手带出来的，从新兵练到引以为傲。
    *这决定力气花在命令上、花在名字和故事上，还是花在成长上。*
 3. **ARMY-3** 国王自己的兵，有没有可能练成精锐？
    A：能，靠一场场仗活下来。 B：能，靠常年训练。 C：不能，最好的兵是雇来的，或者是别人的。
    *训练的上限是你选的：满分 100，最多练到 30。可是军团卡片上 30 仍然显示“新兵”这一档，50 才算训练有素，80 才算精锐（[`army_training_grades.csv`](../../../../../data/army/army_training_grades.csv)）。打仗不长经验，只有小部队死战并守住战场那一次例外。*
 4. **ARMY-4** 军团建好以后，国王能不能换指挥官？
-   A：随时能换，被换下的人会不高兴。 B：只有新征或者指挥官没了的时候才选，像现在这样。 C：国王不管，由贵族家或者军队自己定。
+   A：随时能换，被换下的人会不高兴。 B：只有新征或者指挥官没了的时候才选，像现在这样。 C：国王不管，由家族或者军队自己定。
    *现在指挥官死了，要等下一次征兵才可能带来新的；没有任命或撤换的命令。*
 5. **ARMY-5** 打赢以后，国王应该能为将士做什么？
    A：给军团发钱。 B：给一个能留下来的荣誉，比如名号或旗帜。 C：给指挥官土地或头衔。 D：不用专门做。

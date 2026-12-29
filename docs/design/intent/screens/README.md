@@ -60,7 +60,7 @@ Most important first. A letter is enough for an answer; so are "I don't mind" an
 3. **SCR-3** What is the WAR ROOM for?
    A: planning a whole campaign before anything is ordered. B: overview and beauty; orders are given on the map. C: it should go, or become part of the map.
    *A siege could once be ordered only there; since then the map offers it as well ([#1786](https://github.com/rebelliongamestudio/game_design/issues/1786), [#1886](https://github.com/rebelliongamestudio/game_design/pull/1886)). What only this room can do is not written down.*
-4. **SCR-4** Who opens the LEDGER, and when?
+4. **SCR-4** Whom is the LEDGER for?
    A: everybody, whenever a figure moves and he wants to know why. B: the curious, now and then. C: it is a showpiece; the cards explain enough.
    *It also decides whether factions and enemy armies get their stars there, which was left to you in [#1621](https://github.com/rebelliongamestudio/game_design/issues/1621#issuecomment-8094999290).*
 5. **SCR-5** What should come as a letter?

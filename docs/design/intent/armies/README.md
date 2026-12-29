@@ -66,7 +66,7 @@ Most important first. A letter is enough for an answer; so are "I don't mind" an
 
 1. **ARMY-1** What is each arm for, in one sentence? Four are missing: archers, cavalry, artillery, heavy infantry. Correct the others in the table above if they are wrong.
    *A form to fill in: "I raise them when ____, and I fear ____ for them." Today's figures make archers good against anyone without a shield or plate and weak when horse reach them; cavalry good against archers, axemen, guns and militia; guns best against plate and packed spears; heavy infantry good against nearly all. Nobody has said that this is meant ([`army_matchups.csv`](../../../../data/army/army_matchups.csv)). The tactics, the advisers' words and the pictures all lean on it.*
-2. **ARMY-2** What is a regiment to the player? Tell one of them from the day it is raised.
+2. **ARMY-2** What is a regiment to the player? If you like, tell one of them from the day it is raised.
    A: a piece on the board; what counts is where it stands. B: people with a name and a past, whom he hates to lose. C: something he builds, from raw recruits to his pride.
    *It decides whether the work goes into orders, into names and stories, or into growth.*
 3. **ARMY-3** Can the king's own men ever become an elite?

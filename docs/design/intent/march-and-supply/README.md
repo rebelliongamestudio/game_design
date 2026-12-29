@@ -68,7 +68,7 @@ Most important first. A letter is enough for an answer; so are "I don't mind" an
 1. **SUP-1** What should food be to the player for most of a war?
    A: a plan he makes before he marches, and then forgets if it was good. B: a front he watches and guards all the time. C: mainly a weapon against the enemy; his own men should seldom need his care.
    *Each answer builds the trains differently. In the trial of the king's sieges his men were hungry on 58 days of 100, after the load had been mended ([#1724](https://github.com/rebelliongamestudio/game_design/issues/1724#issuecomment-8110185839)).*
-2. **SUP-2** Tell one war won by hunger. What has happened when it is won?
+2. **SUP-2** A war is won by hunger. What has happened at the moment it is won?
    A: the host has gone home, and comes again after a season, as today. B: it is starved out and does not come again. C: its king asks for peace.
    *You decided that hunger alone can win. Today a starved host counts as a beaten one: it comes again, at most twice ([#1562](https://github.com/rebelliongamestudio/game_design/issues/1562)).*
 3. **SUP-3** Wagon trains on the map: how much of it is the player's hand?

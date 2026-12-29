@@ -4,7 +4,7 @@
 
 ## 重点是什么
 
-战斗里的战略选择，王国的每一场战斗都该有，而不是国王恰好在哪场，哪场才有。*说过，[#1909](https://github.com/rebelliongamestudio/game_design/issues/1909)。* 起因是：使者和仪式是战争里最好的场面，玩家却可能打完整场入侵一次都没遇到（[#1797](https://github.com/rebelliongamestudio/game_design/issues/1797)）。
+战斗里的战略选择，王国的每一场战斗都该有，而不是国王恰好在哪场，哪场才有。*说过，[#1909](https://github.com/rebelliongamestudio/game_design/issues/1909)。* 起因是：使节和仪式是战争里最好的场面，玩家却可能打完整场入侵一次都没遇到（[#1797](https://github.com/rebelliongamestudio/game_design/issues/1797)）。
 
 ## 想要
 

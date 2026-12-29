@@ -67,7 +67,7 @@ Most important first. A letter is enough for an answer; so are "I don't mind" an
 1. **LAND-1** In peace, what is the pleasure of land?
    A: my own estate grows, and I did it. B: who holds what: every manor is a move against or for a house. C: neither much; land is what wars are fought over.
    *It decides whether the work goes into the manor's card, the houses, or the border.*
-2. **LAND-2** Tell one thing a player does with a manor and is glad of. How often does he come back to his land?
+2. **LAND-2** How often does the player come back to his land? If you like, tell one thing he does with a manor and is glad of.
    A: every month. B: a few times a year, when there is something to spend. C: now and then; it runs by itself.
    *There are 23 buildings and a chief good to set for every manor. How much of that he should have to look at is written nowhere.*
 3. **LAND-3** Must every building be felt?

@@ -21,7 +21,7 @@
 - **玩家就是国王，但国王不是棋盘上的一枚棋子。** 他不是一个在地图上挪来挪去的单位。*说过，[#1909](https://github.com/rebelliongamestudio/game_design/issues/1909)：「我希望删掉国王这个单位，不要作为可操控性单位了。」*
 - **时间一直在走。** 命令下了就发出去；有事要禀报，就由那位大臣等着国王。不要攒着一起下的命令，不要命令记录，也不要月底的固定会议。*说过，[#715](https://github.com/rebelliongamestudio/game_design/issues/715#issuecomment-7947652959)。*
 - **备战就是玩家在地图上做的那些事。** 不要专门一个“提高战备”的命令。*说过，[#714](https://github.com/rebelliongamestudio/game_design/issues/714#issuecomment-7947655845)。*
-- **要是一个让人信得过的国家。** 编出来的地名、奇怪的酒馆都要去掉。*说过，[#1599](https://github.com/rebelliongamestudio/game_design/issues/1599)。*
+- **要让人相信真有这么一个国家。** 机器编的地名、奇怪的酒馆都要去掉。*说过，[#1599](https://github.com/rebelliongamestudio/game_design/issues/1599)。*
 - **每年的大事要自己找上玩家。** *说过，[#1337](https://github.com/rebelliongamestudio/game_design/issues/1337)：「每一年的主线剧情大事要强行自动弹出。」其余的在[剧情](../story/README.md)里。*
 - **做的人先玩，玩过再加。** 你完整玩过一局、问题收齐之前，不开新系统；大的功能先做一个最小的、能玩的版本。*同意过，[#1770](https://github.com/rebelliongamestudio/game_design/issues/1770#issuecomment-8183843031)：「三条都同意」。*
 
@@ -52,9 +52,9 @@
    A：朝堂上的那些人。 B：他打的那场仗。 C：他喂饱、建起来的国家。 D：兄弟俩的恩怨。
    *两个部分抢同一段时间的时候，这决定谁让谁。让机器代玩数过：36 个月里，战斗和围城大约要问国王 160 次（[#1988](https://github.com/rebelliongamestudio/game_design/issues/1988)）。*
 2. **GAME-2** 早先那份设想里有三句话，哪几句现在还算数？
-   A：游戏的核心是御前会议和那些大臣。 B：一场战役大约六十年，分章节讲。 C：国王用自己的话下命令，或者点大臣的建议。
+   A：游戏的核心是议会和那些大臣。 B：一场战役大约六十年，分章节讲。 C：国王用自己的话下命令，或者点大臣的建议。
    *很多东西是照这三句做的（[PRD.md](../../../PRD.md) §1），可是没有一处写着它们是你的意思。第三句已经变了：没有语言模型的密钥，就没有可以写字的那一行（[#1874](https://github.com/rebelliongamestudio/game_design/issues/1874#issuecomment-8140749171)）。*
-3. **GAME-3** 讲一个玩得很过瘾的晚上。整个序章在电脑前要玩多久？
+3. **GAME-3** 整个序章，坐在电脑前一共玩多久？愿意的话，再讲一个玩得过瘾的晚上。
    A：两三个小时，一两个晚上。 B：五到八个小时。 C：十个小时以上。
    *早先的设想写的是 A。36 个月一次都不停，最慢速要 2 小时 24 分，最快速 36 分钟。还没有人亲手玩完一整局并计时（[#1770](https://github.com/rebelliongamestudio/game_design/issues/1770)），你也可以等自己玩过再回答。*
 4. **GAME-4** 首先是做给谁玩的？
@@ -65,4 +65,4 @@
    *计划里写的是什么都不能缺（[PRD.md](../../../PRD.md) §2）。后来你把卡片的图「先不带图显示」（[#1767](https://github.com/rebelliongamestudio/game_design/issues/1767)），Aymer 「先不画」（[#1769](https://github.com/rebelliongamestudio/game_design/issues/1769)），开场动画「先不做」（[#1300](https://github.com/rebelliongamestudio/game_design/issues/1300#issuecomment-8173024730)）。*
 6. **GAME-6** 这个游戏最怕变成下面哪一种？
    A：打仗的游戏，朝堂只是摆设。 B：一本带几个按钮的小说。 C：一堆表格，数字最大的赢。 D：什么都不讲、随便玩的沙盒。
-   *以后有了新主意，就拿这条线来量。*
+   *以后有了新主意，就拿这个答案来对照。*

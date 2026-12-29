@@ -20,7 +20,7 @@ How hard the prologue should be, how a king loses his crown and how he keeps it,
 
 **The war with the Duke**
 
-- **Time works against the king.** A war nobody presses is lost. *Said, [#1232](https://github.com/rebelliongamestudio/game_design/issues/1232): 「对国王不利」. How long he has (180 days, and as many again for each success) was filled in.*
+- **Time works against the king.** A war nobody presses is lost. *Said, [#1232](https://github.com/rebelliongamestudio/game_design/issues/1232): 「对国王不利」. He has 180 days: [#1232](https://github.com/rebelliongamestudio/game_design/issues/1232#issuecomment-8173026640), 「保持 180 天」. As many again for each success was filled in.*
 - **Holding the Duke's son buys a month, and then he is asked for.** Given back, one lord goes home with his men and his land; kept, their host sets out that day. The war is fought either way, and father and son meet at its end. *Said, [#1568](https://github.com/rebelliongamestudio/game_design/issues/1568): 「换来一个月的时间，然后呢？儿子怎么处理？」; the rest agreed there.*
 
 **The end**

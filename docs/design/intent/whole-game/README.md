@@ -54,7 +54,7 @@ Most important first. A letter is enough for an answer; so are "I don't mind" an
 2. **GAME-2** The earlier vision says three things. Which of them still hold?
    A: the council of ministers is the heart of the game. B: a campaign is about sixty years long, told in chapters. C: the king gives his orders in his own words, or clicks a minister's advice.
    *Much was built on these ([PRD.md](../../PRD.md) §1), and nothing says that they are Samuel's. The third has already changed: without a key for the language model there is no line to write on ([#1874](https://github.com/rebelliongamestudio/game_design/issues/1874#issuecomment-8140749171)).*
-3. **GAME-3** Tell one good evening with the game. How long is the whole prologue at the desk?
+3. **GAME-3** How long is the whole prologue at the desk? If you like, tell one good evening with it.
    A: two to three hours, one or two evenings. B: five to eight hours. C: ten or more.
    *The earlier vision says A. The 36 months alone take 2 hours 24 minutes at the slowest speed and 36 minutes at the fastest, before a single stop. No whole reign has yet been played by hand and timed ([#1770](https://github.com/rebelliongamestudio/game_design/issues/1770)), so you may prefer to answer after yours.*
 4. **GAME-4** Who is it for first of all?

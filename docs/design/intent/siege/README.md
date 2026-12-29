@@ -68,7 +68,7 @@ All the pages this module should have in the end, in the order to write them. Ne
 
 Most important first. A letter is enough for an answer; so are "I don't mind" and "choose for me and show me".
 
-1. **SIEGE-1** Tell one good siege of yours. What fills the weeks while the army lies there?
+1. **SIEGE-1** In a good siege, what fills the weeks while the army lies there?
    A: a puzzle; which way in suits this town. B: a race; will they starve before I do, or before help comes. C: waiting that a few hard moments break: a letter, an offer, a mine that gives way.
    *It decides whether the work goes into the ways in, into food and relief, or into scenes. Everything is built, and nobody has said how it should feel.*
 2. **SIEGE-2** Should each of the five ways be the best one somewhere?
@@ -77,7 +77,7 @@ Most important first. A letter is enough for an answer; so are "I don't mind" an
 3. **SIEGE-3** Four regiments behind walls, the main host before them, food enough on both sides. How often should the town hold?
    A: about every second time. B: nearly always; walls are for that. C: seldom; walls only buy time for help to come.
    *Measured: 8 times in 20 behind walls, 10 in a citadel, never in an open town ([#717](https://github.com/rebelliongamestudio/game_design/issues/717#issuecomment-7997827589)). The strength of walls was set by whoever built it, and left for you to overturn.*
-4. **SIEGE-4** A town has been stormed. What happens inside, and who decides?
+4. **SIEGE-4** A town has been stormed. Who decides what is done inside?
    A: the king is asked each time. B: his standing law on plunder decides, as today. C: the commander does what his character tells him, and the king lives with it.
    *Today a sack is half a month's yield in goods and nothing more: no scene, and nobody in the town remembers it.*
 5. **SIEGE-5** Should the player be able to send men to raid or destroy, without taking a town?

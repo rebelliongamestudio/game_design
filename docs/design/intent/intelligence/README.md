@@ -63,7 +63,7 @@ All the pages this module should have in the end, in the order to write them. Ne
 
 Most important first. A letter is enough for an answer; so are "I don't mind" and "choose for me and show me".
 
-1. **INTEL-1** Tell one time when the king did not know something, and it was good for the game. What should not knowing feel like?
+1. **INTEL-1** The king does not know what is going on out there. What should that feel like? An example helps.
    A: a threat; something is out there. B: a riddle; the pieces are there for him who puts them together. C: a price; whoever wants to know pays for it.
    *Everything here is about how much is hidden. Nothing says what hiding it is for.*
 2. **INTEL-2** What can go wrong with a spy?

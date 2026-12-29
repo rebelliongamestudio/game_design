@@ -62,10 +62,10 @@ All the pages this module should have in the end, in the order to write them. Ne
 
 Most important first. A letter is enough for an answer; so are "I don't mind" and "choose for me and show me".
 
-1. **BAT-1** A battle is over. What should the player feel, won and lost?
+1. **BAT-1** A battle is over. Which feeling should stay with the player? If it differs between won and lost, say both.
    A: "My choices before it were right." B: "What a sight." C: "That cost me people I know."
    *It decides what gets the work: the choices, the picture or the people.*
-2. **BAT-2** Tell one good battle as you would like to play it. How long does it take at the desk?
+2. **BAT-2** How long does a good battle take at the desk? If you like, tell one from beginning to end.
    A: one or two minutes. B: three to five. C: ten, if it is a great one.
    *Every page below is about a part of a battle; nothing says how the parts should feel together.*
 3. **BAT-3** How many battles of a war should stop and ask the player?

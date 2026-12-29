@@ -62,8 +62,8 @@ Most important first. A letter is enough for an answer; so are "I don't mind" an
 3. **MAP-3** Should the names of towns be written on the map?
    A: yes, all of them from a certain height on. B: only those that matter now: chosen, threatened, in a letter. C: no, only on the cards, as today.
    *Today only the kingdoms and the king's capital are lettered, and only from far away. Letters and orders name towns that the player then has to find.*
-4. **MAP-4** Every people now names its places in its own manner: English for the player's realm, French, German, Norse, Dutch, Slavic and steppe names for the others. Is that what you want, and how should they read in the Chinese game?
-   A: yes, and in Latin letters, as today. B: yes, but in Chinese characters. C: another manner; say which.
+4. **MAP-4** Every people now names its places in its own manner: English for the player's realm, French, German, Norse, Dutch, Slavic and steppe names for the others. The Chinese game shows them in Latin letters too. Should that change?
+   A: no. B: the manner stays, but Chinese characters in the Chinese game. C: another manner; say which.
    *The plan said that the manner needs your word first ([#1599](https://github.com/rebelliongamestudio/game_design/issues/1599)). It was built, and no answer of yours is written there.*
 5. **MAP-5** The king builds a granary, or a town goes hungry. Is it seen on the map?
    A: yes, whatever he pays for or suffers should be seen. B: only the great things: walls, fires, land laid waste. C: no, the cards tell it.

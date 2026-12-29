@@ -1,6 +1,6 @@
 # 人物与对话
 
-朝中有哪些人，他们长什么样、怎么说话，其中一个站到国王面前时会发生什么。大臣提议什么见[御前会议](../council/README.md)；主线的场景见[剧情](../story/README.md)；窗口整体的样子见[界面](../screens/README.md)。
+朝中有哪些人，他们长什么样、怎么说话，其中一个站到国王面前时会发生什么。大臣提议什么见[议会](../council/README.md)；主线的场景见[剧情](../story/README.md)；窗口整体的样子见[界面](../screens/README.md)。
 
 **现在做成的样子：** 他们是谁、语言模型知道些什么，在 [role_player.md](../../../role_player.md)；怎么说话在 [role_voices.md](../../../role_voices.md)；[ART_DIRECTION.md](../../../ART_DIRECTION.md) 的 “The talk”；[GAME_RULES.md](../../../GAME_RULES.md) 的 “The talk”。**数据：** `data/council/`，姿势在 `data/screens/ui/`。
 
@@ -29,7 +29,7 @@
 **说的话**
 
 - **英文用现代英语，一看就懂。** 时代感放在他们谈的事情里，不放在古词里。*说过，[#1601](https://github.com/rebelliongamestudio/game_design/pull/1601)。*
-- **没有语言模型的密钥，对话里也不能有一扇扇关着的门**：可以写字的那一行不出现，设置里说一次密钥是干什么用的。*同意过，[#1874](https://github.com/rebelliongamestudio/game_design/issues/1874#issuecomment-8140749171)：「都按建议」。* 没事要说的大臣，用一句陈述句收尾，不要用问句。*选过，[#1874](https://github.com/rebelliongamestudio/game_design/issues/1874#issuecomment-8173015927)：「改成陈述句」。*
+- **没有语言模型的密钥，对话里也不要处处碰到“这个用不了”**：可以写字的那一行不出现，设置里说一次密钥是干什么用的。*同意过，[#1874](https://github.com/rebelliongamestudio/game_design/issues/1874#issuecomment-8140749171)：「都按建议」。* 没事要说的大臣，用一句陈述句收尾，不要用问句。*选过，[#1874](https://github.com/rebelliongamestudio/game_design/issues/1874#issuecomment-8173015927)：「改成陈述句」。*
 - **会议简报、请愿、叛乱前后的场面，都不让模型来写。** 简报以后要不要，问过新玩家再说。*同意过，[#1771](https://github.com/rebelliongamestudio/game_design/issues/1771#issuecomment-8119685741)：「都按建议」。*
 
 **样子**
@@ -65,7 +65,7 @@
 2. **PEOP-2** 赏赐、私下谈话、许诺，现在都只能打字。没有密钥的国王也该有吗？
    A：该有，在对话里做成按钮。 B：不用，打字就是干这个的。 C：前两样做成按钮，许诺只能用话说。
    *按计划，失信是国王对一个人能做的最严重的事（[PRD.md](../../../PRD.md)，CS-2.3），可是没有密钥的玩家一次诺言也许不了。*
-3. **PEOP-3** 国王可以骗人吗？骗了会被拆穿吗？
+3. **PEOP-3** 国王可以对人说谎，并且有可能被拆穿吗？
    A：可以，这本来就是治国的一部分。 B：不要，要记的东西太多。 C：以后再说，序章里不要。
    *规则已经做好、也测过，但游戏里还没有地方用到（[role_player.md](../../../role_player.md) 的 “What they know”）。*
 4. **PEOP-4** 过了一个星期，玩家还必须叫得出名字的五个人是谁？

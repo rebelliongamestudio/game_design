@@ -7,7 +7,7 @@
 ## 从这里开始
 
 1. [GUIDE.md](GUIDE.md)：五个问题，把“我想要这个”变成一篇文档。
-2. [battle/](battle/README.md)：写好的示范模块，只用了 Samuel 自己说过的话。
+2. [战斗](battle/README.md)：写好的示范模块，只用了 Samuel 自己说过的话。
 3. 下面这十个问题。
 
 ## 先答这十题
@@ -38,23 +38,23 @@
 |  | [平衡](balance/README.md) | 数值怎么定，怎么算对 | 3 | [BAL-1 到 4](balance/README.md#问题单) |
 |  | [教学](tutorial/README.md) | 第一个月、第一年、典籍 | 6 | [TUT-1 到 4](tutorial/README.md#问题单) |
 | 国王和他的人 | [国王与命令](king-and-orders/README.md) | 点击和写字下令，代价，信使 | 6 | [KING-1 到 6](king-and-orders/README.md#问题单) |
-|  | [内阁](council/README.md) | 建议、争执、席位、逮捕 | 7 | [COUN-1 到 6](council/README.md#问题单) |
+|  | [议会](council/README.md) | 建议、争执、席位、逮捕 | 7 | [COUN-1 到 6](council/README.md#问题单) |
 |  | [派系](factions/README.md) | 反对国王的人，公开叛乱 | 6 | [FAC-1 到 4](factions/README.md#问题单) |
 |  | [人物与对话](people-and-talk/README.md) | 他们是谁，怎么说话，对话画面 | 5 | [PEOP-1 到 4](people-and-talk/README.md#问题单) |
-|  | [剧情与事件](story/README.md) | 三幕、随机事件、插图 | 9 | [STORY-1 到 6](story/README.md#问题单) |
+|  | [剧情](story/README.md) | 三幕、随机事件、插图 | 9 | [STORY-1 到 6](story/README.md#问题单) |
 | 王国 | [经济](economy/README.md) | 两个钱袋、各家族、借钱、贸易 | 8 | [ECO-1 到 7](economy/README.md#问题单) |
 |  | [土地](land/README.md) | 庄园、建筑、买地、占地、焦土 | 7 | [LAND-1 到 6](land/README.md#问题单) |
-|  | [法律与学识](laws-and-learning/README.md) | 法令、两条路线、学什么 | 6 | [LAW-1 到 5](laws-and-learning/README.md#问题单) |
+|  | [法律与技艺](laws-and-learning/README.md) | 法令、两条路线、精通什么 | 6 | [LAW-1 到 5](laws-and-learning/README.md#问题单) |
 |  | [外交](diplomacy/README.md) | 外国、送礼、战与和 | 3 | [DIP-1 到 4](diplomacy/README.md#问题单) |
 | 战争 | [军队](armies/README.md) | 兵种、训练、兵营、指挥官 | 7 | [ARMY-1 到 5](armies/README.md#问题单) |
 |  | [行军与补给](march-and-supply/README.md) | 道路、粮食、拿饥饿当武器 | 7 | [SUP-1 到 6](march-and-supply/README.md#问题单) |
 |  | [战斗](battle/README.md) | **示范模块**，已经写好四篇 | 11 | [BAT-1 到 7](battle/README.md#问题单) |
 |  | [围城](siege/README.md) | 五种进城的办法、谈条件、城墙 | 6 | [SIEGE-1 到 5](siege/README.md#问题单) |
 |  | [敌人](enemy/README.md) | 几支敌军，想要什么，何时放弃 | 7 | [ENEMY-1 到 5](enemy/README.md#问题单) |
-|  | [情报](intelligence/README.md) | 视野、间谍、消息 | 5 | [INTEL-1 到 5](intelligence/README.md#问题单) |
+|  | [情报](intelligence/README.md) | 视野、密探、消息 | 5 | [INTEL-1 到 5](intelligence/README.md#问题单) |
 | 玩家看到和听到的 | [时间与操作](time-and-controls/README.md) | 时钟，什么会让它停，存档 | 5 | [TIME-1 到 5](time-and-controls/README.md#问题单) |
-|  | [各个界面](screens/README.md) | 书桌、各个页面、信件 | 7 | [SCR-1 到 6](screens/README.md#问题单) |
-|  | [地图画面](map/README.md) | 远看近看，各要看得出什么 | 7 | [MAP-1 到 6](map/README.md#问题单) |
+|  | [界面](screens/README.md) | 书桌、各个页面、信件 | 7 | [SCR-1 到 6](screens/README.md#问题单) |
+|  | [地图](map/README.md) | 远看近看，各要看得出什么 | 7 | [MAP-1 到 6](map/README.md#问题单) |
 |  | [音乐与音效](sound/README.md) | 音乐、地图上的声音、点击的声音 | 3 | [SND-1 到 4](sound/README.md#问题单) |
 
 ## 一个模块里放什么

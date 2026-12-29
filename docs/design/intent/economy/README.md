@@ -81,7 +81,7 @@ Most important first. A letter is enough for an answer; so are "I don't mind" an
 5. **ECO-5** Can a king be ruined by money alone?
    A: no; it weakens him, and others finish him. B: yes, if he ignores every warning. C: only in debt, when a lender takes what was pledged.
    *Today A, by [ECONOMY_SYSTEM.md](../../ECONOMY_SYSTEM.md) §1. The words are not yours.*
-6. **ECO-6** Who should borrow, and what for?
+6. **ECO-6** When does a king borrow?
    A: a king in need, as a last way out. B: a bold king, to do a large thing early. C: hardly anybody; it need not be in the prologue.
    *Loans from houses, guilds and foreign realms are built with pledges and defaults, but the council never proposes one, and most kings the machine plays end with gold to spare ([#1343](https://github.com/rebelliongamestudio/game_design/issues/1343#issuecomment-8101438508)).*
 7. **ECO-7** Trade: how much of it is the player's?
