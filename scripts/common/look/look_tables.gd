@@ -3,7 +3,9 @@ extends RefCounted
 ## The tables more than one screen or view draws by and no rule of the kernel reads: colours, letters,
 ## poses, figures, graphics tiers. They are the same for every campaign and never written in play, so
 ## they are read once, on first use, and asked for here (`LookTables.all()`), not handed about. What
-## the 3D map alone draws by is Map3DTables. A test that changes a value calls `forget` after it.
+## the 3D map alone draws by is Map3DTables; its numbers stand here with those of the other screens.
+## A test may change a number of `numbers`: each test begins with the suite's (tests/pre_run.gd). One that
+## changes another table calls `forget` after it.
 
 ## Where the event pictures are, each once and named after its id (event_art.csv `art_id`).
 const EVENT_PICTURES := "res://assets/2D/events/illustrations/"
@@ -59,6 +61,10 @@ var courier_art: Dictionary[String, FigureArt] = {}
 var tactic_places: Dictionary[String, Array] = {}
 
 static var __all: LookTables = null
+## The balance.csv of every folder under data/screens/: key -> value, read with the tables. Ask by
+## `number`. Beside the tables, not in them: the views ask for hundreds a frame, and by way of `all`
+## each would cost half as much again.
+static var numbers: Dictionary[String, float] = {}
 
 
 ## Read whole before anybody is handed them. The first to ask reads and keeps them, with no lock, so that is
@@ -68,14 +74,26 @@ static func all() -> LookTables:
 		assert(OS.get_thread_caller_id() == OS.get_main_thread_id(), "the tables are first asked for on another thread")
 		var made := LookTables.new()
 		var whole := made.__read()
-		assert(whole, DataRepository.last_error)
+		var read := DataCsv.load_balance("res://data", DataCsv.table_folders("res://data").filter(
+			func(folder: String) -> bool: return folder.begins_with("screens/")))
+		assert(whole and not read.is_empty(), DataRepository.last_error)
+		numbers = Dictionary(read, TYPE_STRING, &"", null, TYPE_FLOAT, &"", null)
 		__all = made
 	return __all
+
+
+## A number the screens draw by. The rules' are DataRepository.bal's.
+static func number(key: String) -> float:
+	if not numbers.has(key):
+		all()   # nobody has asked for the tables yet
+		assert(numbers.has(key), "no balance.csv under data/screens/ has the key: " + key)
+	return numbers[key]
 
 
 ## Reads them again on the next use.
 static func forget() -> void:
 	__all = null
+	numbers = {}
 
 
 ## How the figure of `model` is drawn, a blank one for a model the table lacks.

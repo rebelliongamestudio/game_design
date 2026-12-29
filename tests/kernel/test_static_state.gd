@@ -26,7 +26,7 @@ const DATA := [
 	"map3d/lines/map3d_supply_road.gd:_index",
 	"map3d/base/map3d_world_loader.gd:_packed",
 	"common/theme/ui_palette.gd:__look",
-	"common/look/look_tables.gd:__all", "map3d/base/map3d_tables.gd:__all",
+	"common/look/look_tables.gd:__all", "common/look/look_tables.gd:numbers", "map3d/base/map3d_tables.gd:__all",
 	"war_room/war_bake.gd:_opened",
 	"war_room/war_pictures.gd:_pictures", "war_room/war_pictures.gd:__generation",
 ]

@@ -121,12 +121,11 @@ static func table_folders(dir: String) -> Array[String]:
 	out.sort()
 	return out
 
-## Every indexed folder's balance.csv merged into one key -> value dict. A
-## key in two files is an error naming both; {} on any failure.
-static func load_balance(dir: String) -> Dictionary:
+## The balance.csv of each of the indexed `folders` (all of them where none is named) merged into one
+## key -> value dict. A key in two files is an error naming both; {} on any failure.
+static func load_balance(dir: String, folders: Array[String] = table_folders(dir)) -> Dictionary:
 	var out := {}
 	var where := {}
-	var folders := table_folders(dir)
 	if folders.is_empty():
 		DataRepository.last_error = "%s/tables.csv names no folder (missing or empty)" % dir
 		return {}
