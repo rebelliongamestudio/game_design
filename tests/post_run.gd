@@ -3,12 +3,16 @@ extends GutHookScript
 ## (Map3DWorldCache) is detached from every tree, so nothing frees it at exit
 ## — free it here, or the suite ends leaking a node. The ear for shared writes
 ## (tests/pre_run.gd) goes too: a static that holds a script's lambda crashes the engine as it
-## exits. It also removes this run's own directory under user:// (tests/run_dir.gd).
+## exits. Any other lambda a static still holds then fails the run (tests/static_lambdas.gd). It also removes this run's own directory under user:// (tests/run_dir.gd).
 
 const RunDir := preload("res://tests/run_dir.gd")
+const StaticLambdas := preload("res://tests/static_lambdas.gd")
 
 
 func run() -> void:
 	Map3DWorldCache.clear()
 	StateRecord.on_shared_write = Callable()
+	for where in StaticLambdas.found():
+		gut.logger.error("a static holds a lambda, which crashes the engine as it exits: %s (tests/static_lambdas.gd)" % where)
+		set_exit_code(1)
 	RunDir.sweep()

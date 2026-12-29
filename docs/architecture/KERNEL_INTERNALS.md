@@ -254,7 +254,9 @@ the kernel, data derived only from the repository or the map pack and keyed
 by it or by `DataRepository.derived_generation`, loaded assets and memos of pure functions, process switches and test seams,
 instrumentation, a static loader's last error, or the scope of one call
 (`LedgerResolvers._memo`). `tests/kernel/test_static_state.gd`
-lists every one under `scripts/` with its reason; a new one fails until listed. A
+lists every one under `scripts/` with its reason; a new one fails until listed. No static holds a
+lambda, nor anything that holds one: it is freed after its script as the engine leaves, and the heap breaks.
+`tests/post_run.gd` fails a run that ends with one (`tests/static_lambdas.gd`); hold an object of a class instead. A
 screen's state for one game is never one of them: it is the session's (`Session`).
 
 ## 5. Transactions and receipts
