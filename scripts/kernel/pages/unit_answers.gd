@@ -68,16 +68,20 @@ func signs() -> Array[UnitSign]:
 		var out: Array[UnitSign] = []
 		var rows := ArmySystem.roster(_repo, _state())
 		for code: String in rows if DevMode.on else __sight.units():
-			out.append(__sign(code, rows[code]))
+			if rows.has(code):   # one the sight still names may have left the roster within the day
+				out.append(__sign(code, rows[code]))
 		return out)
 
 ## The units `codes`, the largest first, equals by code. The order tells who has more, a foe's among them, though
-## never how many: it is the order the flat counters make way for each other in.
+## never how many: it is the order the flat counters make way for each other in. One that has left the roster
+## within the day is left out.
 func largest_first(codes: Array[String]) -> Array[String]:
 	var men: Dictionary[String, int] = {}
 	for code in codes:
-		men[code] = ArmySystem.headcount(_repo, Units.row(_repo, code, _state()))
-	var out := codes.duplicate()
+		var unit := Units.row(_repo, code, _state())
+		if unit != null:
+			men[code] = ArmySystem.headcount(_repo, unit)
+	var out: Array[String] = men.keys()
 	out.sort_custom(func(a: String, b: String) -> bool: return men[a] > men[b] or (men[a] == men[b] and a < b))
 	return out
 
