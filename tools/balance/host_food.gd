@@ -151,7 +151,7 @@ static func __beside_road(repo: DataRepository, state: GameState, route: PackedV
 
 ## Plays on with nobody giving orders until month `month` has begun.
 static func __play_to(repo: DataRepository, engine: TickEngine, state: GameState, month: int) -> bool:
-	DevOrders.answer_events(engine.events, state)
+	DevOrders.answer_events(engine.events, engine.actions, state)
 	while state.tick < month:
 		var day := engine.resolve_day(state)
 		while day.status == Progress.BLOCKED:
@@ -165,7 +165,7 @@ static func __play_to(repo: DataRepository, engine: TickEngine, state: GameState
 		if day.status != Progress.COMPLETE:
 			printerr("host_food: day %d stopped: %s" % [state.absolute_day(), day.error])
 			return false
-		DevOrders.answer_events(engine.events, state)
+		DevOrders.answer_events(engine.events, engine.actions, state)
 	return true
 
 

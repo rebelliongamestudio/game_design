@@ -1,16 +1,24 @@
 class_name FirstMonthLetters
 extends RefCounted
-## The two letters of the reign's first month that say what the king's orders came to
+## The letters of the reign's first month
 ## (docs/design/PROLOGUE_ACTS.md §3.8): the reeve's, from the first mill or granary the king has begun
-## (StoryWorks), and the Steward's account of the month. Each comes once.
+## (StoryWorks), the Marshal's of the horses bought in the west, and the Steward's account of the month. Each
+## comes once.
 
 ## Set once the reeve has written (EventState.flags).
 const TOLD := "c0_works_told"
 
 
-## A day has ended: the reeve writes once the first work has gone on for `works_letter_days`, if there are
-## still more days to run than the masons can be hurried by.
+## A day has ended: the letters due on it.
 static func settle_day(repo: DataRepository, state: GameState) -> void:
+	__settle_works(repo, state)
+	if state.absolute_day() == int(repo.bal("horse_fair_day")):
+		__settle_horse_fair(repo, state)
+
+
+## The reeve writes once the first work has gone on for `works_letter_days`, if there are
+## still more days to run than the masons can be hurried by.
+static func __settle_works(repo: DataRepository, state: GameState) -> void:
 	if TOLD in state.event_state.flags:
 		return
 	var works := StoryWorks.site(repo, state)
@@ -41,6 +49,29 @@ static func __of_the_works(repo: DataRepository, state: GameState, works: StoryW
 	var orders: Array[OrderOffer] = [hurry]
 	return Missive.new(MissiveLog.FIRST_WORKS, "truth", state.absolute_day(), MapTargets.on_map(repo, MapTarget.manor(works.cell)),
 		Msg.make("letter.title.first_works", {"manor": works.cell}), facts, orders)
+
+
+## The Marshal names the open town of the march the raiders ride at (the pack's `western` command), while it
+## is the realm's, has no wall and he sits at the council.
+static func __settle_horse_fair(repo: DataRepository, state: GameState) -> void:
+	var march: Array = repo.commands.get("western", [])
+	var town := repo.provinces[march[0]].capital_burg if not march.is_empty() else ""
+	if town == "" or not ArmySeats.holds(repo, state, repo.resolve_realm("player_realm"), town) or state.council.get("marshal", "") == "" or TownWalls.works_of(repo, state, town) != "town":
+		return
+	var said := {"town": town, "horse": __days_to(repo, state, "cavalry", town), "foot": __days_to(repo, state, "infantry", town),
+		"times": roundi(1000.0 / repo.bal("army_pay_home_permille"))}
+	var facts: Array[Missive.Fact] = [Missive.Said.new("fair", "", Msg.make("letter.horse_fair.text"))]
+	if said["horse"] > 0 and said["foot"] > 0:
+		facts.append(Missive.Said.new("town", "", Msg.make("letter.horse_fair.town", said)))
+	MissiveLog.add(repo, state, Missive.new(MissiveLog.HORSE_FAIR, "truth", state.absolute_day(),
+		MapTargets.on_map(repo, MapTarget.burg(town)), Msg.make("letter.title.horse_fair"), facts))
+
+
+## How long the nearest of the king's regiments of `arm` would be on the road to `town`, 0 for none.
+static func __days_to(repo: DataRepository, state: GameState, arm: String, town: String) -> int:
+	var code := StoryWorks.nearest(repo, state, arm)
+	return 0 if code == "" else MarchForecast.arrival_days(repo, state, code,
+		MapCoords.metres_to_pack(repo, MapManors.town_point_m(repo, town)))
 
 
 static func __account(repo: DataRepository, state: GameState) -> Missive:

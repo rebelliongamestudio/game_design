@@ -1,5 +1,5 @@
 extends GutTest
-## The first month's lessons in the land (docs/design/PROLOGUE_ACTS.md §3.8), played day by day: the thin
+## The first month's lessons (docs/design/PROLOGUE_ACTS.md §3.8), played day by day: the thin
 ## ledger on the second day, the reeve's letter, and the Steward's account as the month closes.
 
 const SuiteData := preload("res://tests/suite_data.gd")
@@ -23,7 +23,9 @@ func after_each() -> void:
 
 
 func __answer(choice: String) -> void:
-	assert_not_null(EventSystem.new(data).apply_choice(choice, s), choice)
+	var out := EventSystem.new(data).apply_choice(choice, s)
+	assert_not_null(out, choice)
+	AnswerOrders.carry_out(engine.actions, s, out)
 
 
 func __days(n: int) -> void:
@@ -115,7 +117,9 @@ func test_a_king_who_ordered_nothing_reads_a_shorter_account() -> void:
 	__answer("hear")
 	__days(1)
 	__answer("later")
-	__days(29)
+	__days(5)
+	__answer("send_grain")
+	__days(24)
 	var facts := __letters(MissiveLog.FIRST_ACCOUNT)[0].facts.map(func(f: Missive.Fact) -> String: return f.key)
 	assert_false("works" in facts)
 	assert_true("next" in facts)
@@ -126,3 +130,121 @@ func test_the_council_leaves_the_short_stores_to_the_ledger_for_a_month() -> voi
 	assert_false(ConcernScanner.scan(s, data, null, 1000).any(func(c: Dictionary) -> bool: return c["metric"] == "grain"))
 	s.tick = 2
 	assert_true(ConcernScanner.scan(s, data, null, 1000).any(func(c: Dictionary) -> bool: return c["metric"] == "grain"))
+
+
+# --- the men -------------------------------------------------------------------
+
+## The reign on its seventh day, with a granary begun on the second or not.
+func __at_the_road(build: bool) -> void:
+	__answer("hear")
+	__days(1)
+	__answer("see_to_it" if build else "later")
+	__days(5)
+	assert_eq(PendingEvent.id_of(s.pending_event), "c0_01r" if build else "c0_01re")
+	assert_eq(s.absolute_day(), 7)
+
+
+## Plays on until `event_id` waits, at the most `most` days.
+func __until(event_id: String, most: int) -> void:
+	for i in most:
+		if PendingEvent.id_of(s.pending_event) == event_id:
+			return
+		__days(1)
+	assert_eq(PendingEvent.id_of(s.pending_event), event_id)
+
+
+func test_the_foot_the_marshal_sends_arrive_fed_and_camp() -> void:
+	__at_the_road(true)
+	var code := StoryWorks.nearest(data, s, "infantry")
+	var costs := EventSystem.new(data).costs(s, func(after: GameState, answer: OrderOutcome.OfEvent) -> void:
+		AnswerOrders.carry_out(engine.actions, after, answer))
+	assert_gt(int((costs["send_foot"] as EventSystem.Cost).paid.get("treasury", 0)), 0, "the price of the march is shown")
+	__answer("send_foot")
+	assert_true(StoryWorks.men_bound(data, s))
+	__until("c0_01n", 12)
+	assert_eq(StoryWorks.men_there(data, s), [code])
+	assert_eq(SupplyLines.town_of(s, code), CapitalGuard.capital(data))
+	assert_true(s.pending_event.offers("camp"))
+	assert_false(s.pending_event.offers("stay"), "the works still go up")
+	__answer("camp")
+	__days(2)
+	assert_true(CampSystem.lives_in(s.regiments[code]))
+
+
+func test_men_called_back_march_to_the_capital() -> void:
+	__at_the_road(false)
+	__answer("send_foot")
+	__until("c0_01n", 12)
+	assert_true(s.pending_event.offers("stay"))
+	assert_false(s.pending_event.offers("camp"), "nothing goes up there")
+	var code := StoryWorks.first_there(data, s)
+	__answer("call_back")
+	__days(2)
+	assert_eq(s.regiments[code].order, ArmySystem.ORDER_MARCH)
+	assert_eq(StoryWorks.men_there(data, s), [] as Array[String])
+
+
+func test_horse_find_the_doors_shut() -> void:
+	__at_the_road(true)
+	__answer("show_me")
+	for request in StoryWorks.orders_to_go(data, s, "cavalry"):
+		engine.actions.execute(request, s)
+	__until("c0_01nh", 12)
+
+
+## Said and not ordered: the Marshal asks once, and the works are the later for it.
+func test_the_marshal_asks_after_the_order_that_never_came() -> void:
+	__at_the_road(true)
+	__answer("show_me")
+	__days(5)
+	assert_eq(PendingEvent.id_of(s.pending_event), "c0_01a")
+	var works := StoryWorks.site(data, s)
+	var left := ManorBuildings.work_days_left(data, s, works.cell, works.building)
+	__answer("let_be")
+	assert_gte(ManorBuildings.work_days_left(data, s, works.cell, works.building), left + 4)
+	__days(19)
+	assert_false("c0_01n" in s.event_state.once, "nobody went, and nobody writes")
+
+
+func test_he_does_not_ask_while_the_men_are_on_their_way() -> void:
+	__at_the_road(true)
+	__answer("show_me")
+	__days(4)
+	for request in StoryWorks.orders_to_go(data, s, "infantry"):
+		engine.actions.execute(request, s)
+	__days(1)
+	assert_null(s.pending_event)
+	__until("c0_01n", 10)
+
+
+func test_the_key_is_asked_for_once_the_granary_stands() -> void:
+	__at_the_road(true)
+	__answer("send_grain")
+	var works := StoryWorks.site(data, s)
+	var left := ManorBuildings.work_days_left(data, s, works.cell, works.building)
+	__days(left - 1)
+	assert_null(s.pending_event)
+	__until("c0_01k", 3)
+	assert_true(StoryWorks.site(data, s).stands)
+
+
+func test_the_key_is_not_offered_once_the_valleys_are_settled() -> void:
+	__at_the_road(false)
+	__answer("send_grain")
+	EventState.edit_of(s).flags.append("c0_warden_crown")
+	ManorBuildings.build(data, s, ManorBuildings.grain_manors(data, s)[0], "granary", "test")
+	__days(4)
+	assert_null(s.pending_event)
+
+
+func test_the_marshal_writes_of_the_horse_fairs() -> void:
+	__at_the_road(false)
+	__answer("send_grain")
+	__days(19)
+	var letters := __letters(MissiveLog.HORSE_FAIR)
+	assert_eq(letters.size(), 1)
+	assert_eq(letters[0].facts.size(), 2)
+	for locale: String in ["en", "zh"]:
+		TranslationServer.set_locale(locale)
+		gut.p(__told(letters[0]))
+		assert_false(__told(letters[0]).contains("{"))

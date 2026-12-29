@@ -208,6 +208,17 @@ static func rush_work(repo: DataRepository, state: GameState, cell_id: int, buil
 		.between("", building_code).by(cut, true))
 	return cut
 
+## A work in progress takes `days` longer. False for no such work or an empty reason. Logs it as DELAYED.
+static func delay_work(state: GameState, cell_id: int, building_code: String, days: int, reason: Variant) -> bool:
+	var at := __work_at(state, cell_id, building_code)
+	if at < 0 or days <= 0 or MapManors.no_reason(reason):
+		return false
+	ManorWork.edit_of(state, at).days += days
+	ChangeLog.add(state.manor_log, Change.Entry.of(state.tick, str(cell_id), ChangeLog.DELAYED, reason)
+		.between("", building_code).by(days, true))
+	return true
+
+
 ## How fast a province's works go: 1000 per mille a day, plus its townsfolk's
 ## bonus scaled by the master of works' efficiency (Governance flow "works"),
 ## exactly as every other governed flow reads it (WorkshopSystem,
