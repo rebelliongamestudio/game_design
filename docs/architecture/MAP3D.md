@@ -97,6 +97,7 @@ A unit piece is a `Map3DPiece` (`scripts/map3d/units/map3d_piece.gd`). Its build
 | `battle` | a battle block's figures, its shape (`Map3DBlock.Shape`), its clock, its drawn bounds | `Map3DBattleGroups`, with `Map3DFall` | `Map3DBattleGroups.stand_on` |
 | `figure` | a block figure's walk and stand, whether he steps up into a fallen man's place | `Map3DBattleGroups`, with `Map3DFall` | `Map3DBattleGroups.halt` |
 | `battle.ride`, `parted`, `yields`, `hurried`, `aside`; `figure.rider`, `look` | the horse's ride of the day and each rider's way; how a block makes way for horse who come at it | `Map3DBattleRides` | |
+| `battle.braced`; `figure.brace` | the men of a block of spears down behind them for horse that charge | `Map3DBattleBrace` | `Map3DBattleBrace.step` |
 | `figure` turn and duel cache (`ease`, `pivot`, `posed`; `duels`, `duels_for`) | its stepped turn in place; whether it can duel | `Map3DUnitTurn`; `Map3DDuelDriver` | |
 | `looks` | what its glow, dress and signals were last drawn with | each of `Map3DUnitGlow`, `Map3DUnitDress`, `Map3DBattleSignals`, its own field | |
 

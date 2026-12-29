@@ -233,7 +233,19 @@ func test_the_ring_keeps_the_blocks_place_while_they_ride() -> void:
 func test_a_raid_strikes_the_unit_behind_and_one_that_is_struck_stays() -> void:
 	var battle := Battle.from_dict({"att": ["a", "b"], "def": ["x", "y"], "tactics": {"a": "raid_rear", "x": "strike_flank"},
 		"cells": {"a": {"line": 0, "file": 0}, "x": {"line": 0, "file": 0}, "y": {"line": 1, "file": 0}}})
-	assert_eq(Map3DBattleRides.drawn_out(battle, {"a": "x"}), {"a": ["x", "y"]})
+	assert_eq(_shown(battle, {"a": "x"}), {"a": ["x", "y"]})
 	battle.ground.cells.erase("y")
-	assert_eq(Map3DBattleRides.drawn_out(battle, {"a": "x"}), {"a": ["x", "x"]}, "nobody behind: his own back")
-	assert_eq(Map3DBattleRides.drawn_out(battle, {"a": "x", "x": "a"}), {"a": ["x", "x"]}, "he meets them where he stands")
+	assert_eq(_shown(battle, {"a": "x"}), {"a": ["x", "x"]}, "nobody behind: his own back")
+	assert_eq(_shown(battle, {"a": "x", "x": "a"}), {"a": ["x", "x"]}, "he meets them where he stands")
+
+
+## The rides drawn of `riding`, code -> foe: code -> [the foe, the unit they strike].
+func _shown(battle: Battle, riding: Dictionary) -> Dictionary:
+	var rides: Dictionary[String, BattleTacticUse.RideOut] = {}
+	for code: String in riding:
+		rides[code] = BattleTacticUse.RideOut.new(riding[code])
+	var drawn := Map3DBattleRides.drawn_out(battle, rides)
+	var out := {}
+	for code in drawn:
+		out[code] = [drawn[code].ride.foe, drawn[code].struck]
+	return out

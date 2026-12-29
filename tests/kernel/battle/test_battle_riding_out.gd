@@ -46,7 +46,9 @@ func test_the_raid_names_the_foe_it_rides_at_and_waits_for_an_open_side() -> voi
 		assert_eq(BattleTacticUse.riding_out(f.repo, f.state, f.battle), {}, "nobody rides out of the stand-off")
 		_day(f)
 	var foe := BattleLines.opposite(f.battle, f.att[1])
-	assert_eq(BattleTacticUse.riding_out(f.repo, f.state, f.battle), {f.att[1]: foe})
+	var out := BattleTacticUse.riding_out(f.repo, f.state, f.battle)
+	assert_eq(out.keys(), [f.att[1]])
+	assert_eq(out[f.att[1]].foe, foe)
 
 
 func test_a_foe_with_friends_on_both_hands_is_not_ridden_at() -> void:
@@ -58,3 +60,13 @@ func test_a_foe_with_friends_on_both_hands_is_not_ridden_at() -> void:
 	assert_ne(foe, "", "it will fight the one before it")
 	assert_false(BattleLines.open_side(f.battle, foe))
 	assert_eq(BattleTacticUse.riding_out(f.repo, f.state, f.battle), {})
+
+
+func test_a_charge_says_whether_spears_are_set_against_it() -> void:
+	for row: Array in [["charge", "spearman", true], ["charge", "infantry", false], ["raid_rear", "spearman", false]]:
+		var f := _battle(row[0], ["infantry", "cavalry"], [row[1], row[1]])
+		while not BattleDeployment.closes_today(f.repo, f.state, f.battle):
+			_day(f)
+		var ride: BattleTacticUse.RideOut = BattleTacticUse.riding_out(f.repo, f.state, f.battle).get(f.att[1])
+		assert_not_null(ride, str(row))
+		assert_eq(ride != null and ride.into_spears, row[2], str(row))

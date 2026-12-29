@@ -3,13 +3,25 @@ extends RefCounted
 ## The horse of the drawn battles out on their tactic's ride: who rides today (BattleTacticUse.riding_out,
 ## asked while the day runs, for the kernel fights the day's round as it ends), each rider's way
 ## (Map3DBattleRide), and what the block they come at does: its men turn to them, its files part before
-## a charge or, with spears, go down behind them (Map3DBattleBrace), its commander keeps out of their way. A ride is laid out once a day and is a function of
-## the day's share, so it stops with the clock and is over before the losses of its round are known.
+## a charge or, with spears, go down behind them (Map3DBattleBrace), its commander keeps out of their way.
+## A ride is laid out once a day and is a function of the day's share, so it stops with the clock and is
+## over before the losses of its round are known.
 ## View-only: nothing of it is saved. Map3DLayerUnits steps it before it places the pieces.
 
 
 const OPENS := 1  ## in Battle.yields: its files are open
 const TURNS := 2  ## and this for each unit of horse its men turn to
+
+
+## A ride the map shows: the kernel's answer, and the unit they strike, in a raid the one in the line
+## behind the foe where there is one.
+class Drawn:
+	var ride: BattleTacticUse.RideOut
+	var struck := ""
+
+	func _init(p_ride: BattleTacticUse.RideOut, p_struck: String) -> void:
+		ride = p_ride
+		struck = p_struck
 
 
 static func step(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, pieces: Dictionary) -> void:
@@ -47,8 +59,8 @@ static func step(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, p
 ## frame, so that the morning on which many ride out has no stop in it.
 static func __set_out(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, pieces: Dictionary, battle: Battle,
 		today: int, t: float) -> void:
-	var riding: Dictionary = game.per_revision(StringName("battle_rides|%d" % battle.id),
-		func() -> Dictionary: return drawn_out(battle, BattleTacticUse.riding_out(ctx.repo, game.state(), battle,
+	var riding: Dictionary[String, Drawn] = game.per_revision(StringName("battle_rides|%d" % battle.id),
+		func() -> Dictionary[String, Drawn]: return drawn_out(battle, BattleTacticUse.riding_out(ctx.repo, game.state(), battle,
 			Map3DBattleGroups.fights(ctx, game, battle))))
 	# not before the day has begun: on a clock stopped at its dawn a block still walks into its place
 	var begun := t >= ctx.repo.bal("map3d_ride_begins_share") * ctx.repo.bal("time_day_seconds")
@@ -56,32 +68,31 @@ static func __set_out(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameVi
 		var piece: Map3DPiece = pieces.get(code)
 		if piece == null or not piece.in_battle():
 			continue
-		var at: Array = riding.get(code, [])
+		var out: Drawn = riding.get(code)
 		var ride := piece.battle.ride
-		if ride != null and ride.day == today and (at.is_empty() or ride.foe != at[0]):
+		if ride != null and ride.day == today and (out == null or ride.foe != out.ride.foe):
 			__end(piece)  # called off
 			ride = null
-		if begun and not at.is_empty() and ride == null and __lay_out(ctx, cam, game, pieces, battle, code, at[0], at[1], today, t):
+		if begun and out != null and ride == null and __lay_out(ctx, cam, pieces, battle, code, out, today, t):
 			return
 
 
-## Whom of `riding` (BattleTacticUse.riding_out) the map shows riding: code -> [the foe they ride at, the
-## unit they strike], in a raid the one in the line behind him where there is one. A unit that is struck
-## stays to be struck: where two ride at each other, those who came to fight ride.
-static func drawn_out(battle: Battle, riding: Dictionary) -> Dictionary:
-	var out := {}
+## Whom of `riding` (BattleTacticUse.riding_out) the map shows riding. A unit that is struck stays to be
+## struck: where two ride at each other, those who came to fight ride.
+static func drawn_out(battle: Battle, riding: Dictionary[String, BattleTacticUse.RideOut]) -> Dictionary[String, Drawn]:
+	var out: Dictionary[String, Drawn] = {}
 	var struck := {}
 	for code: String in battle.att.units + battle.def.units:
 		if not riding.has(code) or struck.has(code):
 			continue
-		var foe: String = riding[code]
+		var foe := riding[code].foe
 		var to := foe
 		if BattleTacticUse.of(battle, code) == Map3DBattleRide.RAID:
 			var behind := BattleLines.holder(battle, Battle.side_of(battle, foe), BattleCells.SECOND, int(BattleLines.cell_of(battle, foe)["file"]))
 			if behind != "" and not out.has(behind):
 				to = behind
 		if not out.has(to):
-			out[code] = [foe, to]
+			out[code] = Drawn.new(riding[code], to)
 			struck[to] = true
 	return out
 
@@ -94,9 +105,11 @@ static func __end(piece: Map3DPiece) -> void:
 
 
 ## Whether `code`'s ride of the day was laid out.
-static func __lay_out(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, pieces: Dictionary, battle: Battle, code: String, foe: String,
-		struck: String, today: int, t: float) -> bool:
+static func __lay_out(ctx: Map3DContext, cam: Map3DCameraView, pieces: Dictionary, battle: Battle, code: String, out: Drawn,
+		today: int, t: float) -> bool:
 	var piece: Map3DPiece = pieces[code]
+	var foe := out.ride.foe
+	var struck := out.struck
 	var tactic := BattleTacticUse.of(battle, code)
 	if not __stands(pieces.get(struck)):
 		struck = foe
@@ -116,7 +129,7 @@ static func __lay_out(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameVi
 	ride.struck = struck
 	ride.tactic = tactic
 	ride.t = t
-	ride.balks = __opens(ride) and BattleCharge.into_spears(repo, game.state(), code, foe) and Map3DBattleBrace.can(pieces[foe])
+	ride.balks = out.ride.into_spears and Map3DBattleBrace.can(pieces[foe])
 	if ride.balks:
 		field.points = __points(ctx, cam, pieces[foe])
 	var ways := Map3DBattleRide.ways(tactic, field)
