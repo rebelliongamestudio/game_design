@@ -59,8 +59,9 @@ func test_candidate_search_is_bounded_and_never_uses_a_blocked_fallback() -> voi
 			visited.append(p)
 			return false)
 	assert_null(at)
-	assert_eq(visited.size(), 9)
+	assert_eq(visited.size(), 25, "two steps every way")
 	assert_eq(visited[0], Vector2(10, 20))
+	assert_true(visited.slice(1, 9).all(func(p: Vector2) -> bool: return p.distance_to(Vector2(10, 20)) < 8.0), "the nearest first")
 	var good := Vector2(15, 20)
 	assert_eq(Map3DUnitCamps.clear_site(Vector2(10, 20), 5.0,
 		func(p: Vector2) -> bool: return p == good), good)
@@ -99,7 +100,9 @@ func test_saved_site_stays_put_and_facilities_stand_plumb_on_their_own_slope() -
 	var a := root.get_node("CommandTent") as Node3D
 	var b := root.get_node("TentA") as Node3D
 	assert_eq(a.global_basis.y, Vector3.UP)
-	assert_almost_eq(a.global_position.y, 5.0 + 97.0 * 0.1 + 101.0 * 0.05 + repo.bal("map3d_house_seat_clear_m"), 0.001)
+	assert_almost_eq(a.global_basis.x, Vector3(1.0, 0.1, 0.0), Vector3.ONE * 0.001, "it lies along the slope")
+	assert_almost_eq(a.global_basis.z, Vector3(0.0, 0.05, 1.0), Vector3.ONE * 0.001)
+	assert_almost_eq(a.global_position.y, 5.0 + 96.0 * 0.1 + 100.0 * 0.05 + repo.bal("map3d_house_seat_clear_m"), 0.001)
 	assert_gt(b.global_position.y, a.global_position.y, "each facility samples its own footprint")
 	var anchored := root.global_position
 	camp["phase"] = "packing"
@@ -133,7 +136,7 @@ func test_rigid_facilities_are_removed_without_squashing_people_or_carts() -> vo
 		var facility := Node3D.new()
 		facility.name = label
 		root.add_child(facility)
-		facilities.append({"node": facility, "placed": true, "scale": Vector3.ONE})
+		facilities.append({"node": facility, "placed": true, "basis": Basis.IDENTITY})
 	root.set_meta("facilities", facilities)
 	root.set_meta("layout_key", [Vector2(100, 100), 1.0])
 	var presenter := Map3DUnitCamps.new()
@@ -147,24 +150,137 @@ func test_rigid_facilities_are_removed_without_squashing_people_or_carts() -> vo
 			assert_eq((root.get_node(NodePath(label)) as Node3D).scale, Vector3.ONE, label + " retains physical proportions")
 
 
-func test_steep_facility_footprints_are_refused_instead_of_perched_at_the_high_corner() -> void:
+## A world of `side` square metres of dry land, its ground as `height` says.
+static func _land(height: Callable, side := 500.0) -> Map3DContext:
 	var repo := SuiteData.repo()
 	repo.cells = {0: {"water": "", "vertex_ids": PackedInt32Array([0, 1, 2, 3])}}
-	repo.vertices = {0: Vector2.ZERO, 1: Vector2(500, 0), 2: Vector2(500, 500), 3: Vector2(0, 500)}
-	var ctx := Map3DContext.new(repo, {"m_per_px": 1.0, "pack_origin": [0, 0], "pack_px": [500, 500]})
-	var presenter := Map3DUnitCamps.new()
-	presenter._ground = Map3DCampGround.new()
-	var h := Map3DHouse.new("", Vector2(100, 100))
-	var box := AABB(Vector3(-5, 0, -5), Vector3(10, 2, 10))
-	var cap := float(Map3DTables.all().bake["house_max_drop_m"])
-	ctx.height_fn = func(p: Vector2) -> float: return p.x * cap / 20.0
-	assert_true(presenter._clear(ctx, h, box, []), "drop is half the existing house cap")
-	ctx.height_fn = func(p: Vector2) -> float: return p.x * cap / 5.0
-	assert_false(presenter._clear(ctx, h, box, []), "twice the permitted ground drop must be refused")
-	assert_null(Map3DUnitCamps.clear_site(Vector2(100, 100), 10.0,
-		func(p: Vector2) -> bool:
-			h.at = p
-			return presenter._clear(ctx, h, box, [])), "no bounded candidate can hide a uniformly steep plot")
+	repo.vertices = {0: Vector2.ZERO, 1: Vector2(side, 0), 2: Vector2(side, side), 3: Vector2(0, side)}
+	var ctx := Map3DContext.new(repo, {"m_per_px": 1.0, "pack_origin": [0, 0], "pack_px": [side, side]})
+	ctx.height_fn = height
+	return ctx
+
+
+## The camp a regiment lives in at world XZ `at`, or, `empty`, one it has left there: the model's root.
+func _pitched(ctx: Map3DContext, presenter: Map3DUnitCamps, at: Vector2, empty: bool, k := 1.0) -> Node3D:
+	var layer: Node3D = add_child_autofree(Node3D.new())
+	var site := MapCoords.pack_to_metres(ctx.repo, ctx.to_pack(at))
+	var step := Map3DQualityView.new(ctx.repo).road_step()
+	if empty:
+		var left := Map3DSnapshot.new(10)
+		left.abandoned_camps = [site]
+		presenter.apply_snapshot(left)
+		presenter.sync_empty(layer, ctx, step, k, 0.0)
+		return presenter.empty[site]
+	presenter.apply_snapshot(_day({"phase": "camped", "build_progress": 1000, "site": {"x_m": site.x, "y_m": site.y}}))
+	presenter.sync(layer, ctx, ctx.game, step, "u", null, Vector2.ZERO, 0.0, k, 0.0)
+	return presenter.camps["u"]
+
+
+## The facilities of a pitched camp that are seen.
+static func _seen(camp: Node3D) -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for label: String in Map3DUnitCamps.FACILITIES:
+		var facility := camp.get_node(NodePath(label)) as Node3D
+		if facility.visible:
+			out.append(facility)
+	return out
+
+
+## What the kernel lets stand is seen, on ground no house would be built on, and each piece lies on the land:
+## no foot of it hangs over the ground or goes under it by more than the ground is uneven there.
+func test_a_camp_on_uneven_ground_is_seen_and_lies_on_the_land() -> void:
+	var steep := func(p: Vector2) -> float: return 50.0 + p.x * 0.45 - p.y * 0.2
+	var rough := func(p: Vector2) -> float: return 50.0 + p.x * 0.2 + sin(p.x * 0.05) * 4.0 + sin(p.y * 0.04) * 5.0
+	for height: Callable in [steep, rough]:
+		for empty: bool in [false, true]:
+			var ctx := _land(height)
+			var presenter := Map3DUnitCamps.new()
+			presenter._ground = Map3DCampGround.new()
+			var camp := _pitched(ctx, presenter, Vector2(250, 250), empty, 11.9)
+			var seen := _seen(camp)
+			assert_eq(seen.size(), Map3DUnitCamps.FACILITIES.size(), "every facility, left empty: %s" % empty)
+			for facility in seen:
+				assert_true(facility.global_basis.y.normalized().is_equal_approx(Vector3.UP), "%s stands plumb" % facility.name)
+				var box := Map3DUnitCamps.authored_box(facility)
+				for corner in 4:
+					var foot := facility.global_transform * Vector3(box.position.x + box.size.x * (corner % 2), box.position.y,
+						box.position.z + box.size.z * floorf(corner / 2.0))
+					var over: float = foot.y - height.call(Vector2(foot.x, foot.z))
+					assert_between(over, 0.0 if height == steep else -box.size.y * 11.9 * 0.25,
+						ctx.repo.bal("map3d_house_seat_clear_m") + 0.01, "%s at its corner %d" % [facility.name, corner])
+
+
+## The men fell the trees where they camp: a camp in a wood of the real map is seen, and its ground is handed
+## to whoever draws the wood, for as long as it stands.
+func test_a_camp_in_a_wood_is_seen_and_the_wood_gives_way() -> void:
+	var repo := SuiteData.repo()
+	var ctx := Map3DContext.new(repo, Map3DWorldLoader.scene_meta(repo.map3d_scene()))
+	ctx.height_fn = func(_p: Vector2) -> float: return 5.0
+	var ground := Map3DCampGround.of(repo, ctx.meta, {}, func(_p: Vector2) -> bool: return false, 40.0)
+	var woods := Image.load_from_file(repo.map3d_dir().path_join("bake/woods.png"))
+	var at := _deep_in(woods, ctx, ground)
+	assert_ne(at, Vector2.INF, "the pack has a wood with no road through it")
+	for empty: bool in [false, true]:
+		var presenter := Map3DUnitCamps.new()
+		presenter._ground = ground
+		assert_false(presenter.take_changed())
+		var camp := _pitched(ctx, presenter, at, empty, 11.9)
+		assert_eq(_seen(camp).size(), Map3DUnitCamps.FACILITIES.size(), "every facility, left empty: %s" % empty)
+		assert_true(presenter.take_changed(), "the woods are told")
+		var cleared := presenter.clearings(0.75)
+		assert_eq(cleared.size(), 1)
+		var open := Rect2(cleared[0].at - cleared[0].half, cleared[0].half * 2.0)
+		for facility in _seen(camp):
+			var box := facility.global_transform * Map3DUnitCamps.authored_box(facility)
+			assert_true(open.grow(0.01).encloses(Rect2(box.position.x, box.position.z, box.size.x, box.size.z)), "no tree in " + facility.name)
+		assert_gt(cleared[0].pad, 0.0)
+		presenter.apply_snapshot(Map3DSnapshot.new(11))
+		presenter.sync_empty(null, ctx, 40.0, 1.0, 0.0)
+		presenter.prune({})
+		assert_true(presenter.take_changed())
+		assert_eq(presenter.clearings(0.75), [] as Array[Map3DUnitGround.Box], "the trees stand again when it is gone")
+
+
+## The middle of the first stretch of wood, 300 m each way, with nothing in it a camp keeps off; INF with none.
+static func _deep_in(woods: Image, ctx: Map3DContext, ground: Map3DCampGround) -> Vector2:
+	var texel := Map3DLayerThemes.FIELD_MAP_M_PER_TEXEL
+	var reach := ceili(150.0 / texel)
+	for y in range(reach, woods.get_height() - reach, reach * 4):
+		for x in range(reach, woods.get_width() - reach, reach * 4):
+			var at := ctx.bounds.position + (Vector2(x, y) + Vector2(0.5, 0.5)) * texel
+			var square := Rect2(at - Vector2.ONE * 150.0, Vector2.ONE * 300.0)
+			var spots := range(-reach, reach + 1)
+			if woods.get_pixel(x, y).r > 0.0 and MapEconomy.contains_land(ctx.repo, ctx.to_pack(at)) \
+					and ground.clear(PackedVector2Array([square.position, Vector2(square.end.x, square.position.y), square.end, Vector2(square.position.x, square.end.y)])) \
+					and spots.all(func(i: int) -> bool: return woods.get_pixel(x + i, y).r > 0.0 and woods.get_pixel(x, y + i).r > 0.0):
+				return at
+	return Vector2.INF
+
+
+func test_a_camp_keeps_off_water_and_what_is_built() -> void:
+	var flat := func(_p: Vector2) -> float: return 5.0
+	for empty: bool in [false, true]:
+		var ctx := _land(flat)
+		var wet := Map3DUnitCamps.new()
+		wet._ground = Map3DCampGround.new()
+		wet._ground.at_sea = func(_p: Vector2) -> bool: return true
+		assert_eq(_seen(_pitched(ctx, wet, Vector2(250, 250), empty)).size(), 0, "none on the water")
+		var road := PackedVector2Array([Vector2(246, 0), Vector2(254, 0), Vector2(254, 500), Vector2(246, 500)])
+		var built := Map3DUnitCamps.new()
+		built._ground = Map3DCampGround.new()
+		built._ground.keep_off(road)
+		var seen := _seen(_pitched(ctx, built, Vector2(250, 250), empty))
+		assert_eq(seen.size(), Map3DUnitCamps.FACILITIES.size(), "there is room beside the road")
+		for facility in seen:
+			var box := facility.global_transform * Map3DUnitCamps.authored_box(facility)
+			assert_true(box.position.x >= 254.0 or box.end.x <= 246.0, "%s stands off the road" % facility.name)
+	assert_eq(_seen(_pitched(_land(flat, 100.0), _on_open_ground(), Vector2(250, 250), false)).size(), 0, "none past the land's end")
+
+
+static func _on_open_ground() -> Map3DUnitCamps:
+	var out := Map3DUnitCamps.new()
+	out._ground = Map3DCampGround.new()
+	return out
 
 
 func test_installed_stage_assets_share_the_camp_scene_with_separated_facilities() -> void:
@@ -191,26 +307,6 @@ func test_installed_stage_assets_share_the_camp_scene_with_separated_facilities(
 				label + " has a separated footprint from " + String(other["name"]))
 		footprints.append({"name": label, "polygon": polygon})
 
-
-func test_canopy_coverage_rejects_a_footprint_and_respects_pack_origin_and_image_bounds() -> void:
-	var repo := SuiteData.repo()
-	repo.cells = {0: {"water": "", "vertex_ids": PackedInt32Array([0, 1, 2, 3])}}
-	repo.vertices = {0: Vector2.ZERO, 1: Vector2(500, 0), 2: Vector2(500, 500), 3: Vector2(0, 500)}
-	var ctx := Map3DContext.new(repo, {"m_per_px": 1.0, "pack_origin": [1000, 2000], "pack_px": [500, 500]})
-	ctx.height_fn = func(_p: Vector2) -> float: return 5.0
-	var presenter := Map3DUnitCamps.new()
-	presenter._ground = Map3DCampGround.new()
-	var h := Map3DHouse.new("", Vector2(1100, 2100))
-	var box := AABB(Vector3(-5, 0, -5), Vector3(10, 2, 10))
-	assert_true(presenter._clear(ctx, h, box, []), "an absent optional canopy map imposes no restriction")
-	var woods := Image.create(4, 4, false, Image.FORMAT_RGBA8)
-	woods.fill(Color(0, 1, 1, 1))
-	presenter._ground.woods = woods
-	assert_true(presenter._clear(ctx, h, box, []), "only the red canopy channel blocks the plot")
-	woods.set_pixel(2, 2, Color(1.0 / 255.0, 0, 0, 1))
-	assert_false(presenter._clear(ctx, h, box, []), "any canopy coverage under the footprint blocks it")
-	h.at = Vector2(1400, 2400)
-	assert_true(presenter._clear(ctx, h, box, []), "image bounds are checked before reading")
 
 func test_recreating_the_view_cannot_move_camp_with_regiment_facing_or_formation() -> void:
 	var repo := SuiteData.repo()

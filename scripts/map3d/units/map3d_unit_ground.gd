@@ -1,7 +1,7 @@
 class_name Map3DUnitGround
 extends RefCounted
 ## What a drawn piece does to the land it stands on, so that its figures stand ON it and
-## apart from it: the crowns and hedges inside its footprint are gone (the boxes
+## apart from it: the crowns and hedges inside its footprint, and inside its camp's, are gone (the boxes
 ## Map3DLayerTrees hands to tree_card.gdshader), and the ground at each figure's feet is
 ## shaded (SHADE, a soft patch lying on his seat). The sun's own shadows are kept faint by
 ## rule (Map3DSun) and half the day fainter still, so they cannot seat a figure by themselves.
@@ -88,7 +88,7 @@ static func figures(piece: Map3DPiece) -> Array:
 	return out
 
 
-## The ground the pieces of `units` keep clear now, nearest `eye` (world XZ) first, none past
+## The ground the pieces of `units` and their camps keep clear now, nearest `eye` (world XZ) first, none past
 ## `far_m`. A box takes new ground at once and gives it back at map3d_unit_clear_back_mps, so a man
 ## stepping in and out of a duel never makes the wood behind him twitch. A box wholly outside
 ## `frame` (the camera's frustum planes) is left out: every crown's vertex pays for every box.
@@ -120,6 +120,8 @@ func boxes(units: Map3DLayerUnits, repo: DataRepository, eye: Vector2, far_m: fl
 			if rider != null:
 				for at in rider.clear_at():
 					out.append(Box.new(at, Vector2.ZERO, 0.0, pad, node_y))
+		out.append_array(units.camp_clearings(repo.bal("map3d_unit_clear_pad")).filter(func(b: Box) -> bool:
+			return eye.distance_to(b.at) <= far_m))
 	__kept = seen
 	out = out.filter(func(b: Box) -> bool: return not b.outside(frame))
 	out.sort_custom(func(a: Box, b: Box) -> bool:

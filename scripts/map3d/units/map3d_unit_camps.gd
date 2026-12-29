@@ -1,14 +1,20 @@
 class_name Map3DUnitCamps
 extends RefCounted
-## Snapshot-only camp presentation. Facilities stay at the saved site, stand
-## plumb on their own ground, and go up and come down with what the saved camp says stands. The first camp of a view
-## has its ground worked out on a worker thread (Map3DCampGround) and is pitched once that is there.
+## Snapshot-only camp presentation. Facilities stay at the saved site and go up and come down with what the
+## saved camp says stands. Where a camp may stand is the kernel's rule (CampSystem), so what it says stands is
+## shown: each facility follows the slope it lies on with its posts plumb, and its men have felled the trees
+## there (`clearings`, for Map3DUnitGround). It keeps off water and off what is built (Map3DCampGround). The first
+## camp of a view has that ground worked out on a worker thread and is pitched once it is there.
 
 const FACILITIES := ["CommandTent", "TentA", "TentB", "SupplyCart", "Stores", "Watch"]
+const TENTS := ["CommandTent", "TentA", "TentB"]  ## these rise and sink as they go up and come down
+## How many steps from its authored spot a facility is moved at most to find free ground.
+const SEARCH_RINGS := 2
 var camps: Dictionary = {}  ## code -> unowned runtime camp root
 var empty: Dictionary[Vector2i, Node3D] = {}  ## where an abandoned camp stands, whole metres -> its root
 var _snapshot := Map3DSnapshot.new()
 var _ground: Map3DCampGround  ## what the camps keep off, null until it is worked out
+var __changed := false  ## a facility stands or is gone since `take_changed` was asked
 
 
 func apply_snapshot(snapshot: Map3DSnapshot) -> void:
@@ -38,19 +44,42 @@ static func facility_share(standing: float, index: int, count: int) -> float:
 	return clampf(standing * count - index, 0.0, 1.0)
 
 
-## A finite neighbouring grid, returning no site when every candidate is wet
+## The first free spot of a finite grid round `at`, ring by ring, null when every one is wet
 ## or occupied. Never fall back to the blocked authored location.
 static func clear_site(at: Vector2, step: float, allowed: Callable) -> Variant:
-	if bool(allowed.call(at)):
-		return at
-	for z: int in range(-1, 2):
-		for x: int in range(-1, 2):
-			if x == 0 and z == 0:
-				continue
-			var candidate := at + Vector2(x, z) * step
-			if bool(allowed.call(candidate)):
-				return candidate
+	for ring: int in SEARCH_RINGS + 1:
+		for z: int in range(-ring, ring + 1):
+			for x: int in range(-ring, ring + 1):
+				if maxi(absi(x), absi(z)) != ring:
+					continue
+				var candidate := at + Vector2(x, z) * step
+				if bool(allowed.call(candidate)):
+					return candidate
 	return null
+
+
+## How the land lies under `points` (world XZ), as the plane nearest to it: x and z are its rise a metre along
+## each axis, y the height at `at` of that plane let down until it is nowhere above the land.
+static func lie_of(points: PackedVector2Array, at: Vector2, height_at: Callable) -> Vector3:
+	var middle := Vector2.ZERO
+	var level := 0.0
+	for p in points:
+		middle += p / points.size()
+		level += float(height_at.call(p)) / points.size()
+	var across := Vector3.ZERO  # the sums of x x, z z and x z about the middle
+	var rise := Vector2.ZERO  # and of x and z by the height over the level
+	for p in points:
+		var d := p - middle
+		across += Vector3(d.x * d.x, d.y * d.y, d.x * d.y)
+		rise += d * (float(height_at.call(p)) - level)
+	var det := across.x * across.y - across.z * across.z
+	var slope := Vector2.ZERO
+	if det > 0.0001:
+		slope = Vector2(rise.x * across.y - rise.y * across.z, rise.y * across.x - rise.x * across.z) / det
+	var down := 0.0
+	for p in points:
+		down = minf(down, float(height_at.call(p)) - level - slope.dot(p - middle))
+	return Vector3(slope.x, level + slope.dot(at - middle) + down, slope.y)
 
 
 static func behind(xz: Vector2, yaw: float, d: float) -> Vector2:
@@ -85,6 +114,7 @@ func sync_empty(layer: Node3D, ctx: Map3DContext, road_step: float, k: float, ba
 		if not at in _snapshot.abandoned_camps:
 			empty[at].queue_free()
 			empty.erase(at)
+			__changed = true
 	if _snapshot.abandoned_camps.is_empty() or not __finds_ground(ctx, road_step):
 		return
 	for at in _snapshot.abandoned_camps:
@@ -127,6 +157,7 @@ func __settle(ctx: Map3DContext, node: Node3D, site: Vector2i, k: float, back_m:
 	node.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * k), Vector3(anchor.x, 0.0, anchor.y))
 	_layout(ctx, node)
 	node.set_meta("layout_key", layout_key)
+	__changed = true
 
 
 ## Shows the share `standing` of the camp's facilities.
@@ -136,10 +167,13 @@ func __show(node: Node3D, standing: float) -> void:
 		var f: Dictionary = facilities[i]
 		var facility: Node3D = f["node"]
 		var part := facility_share(standing, i, facilities.size())
-		facility.visible = bool(f["placed"]) and part > 0.0
-		var size: Vector3 = f["scale"]
-		facility.scale = Vector3(size.x, size.y * maxf(part, 0.0001), size.z) \
-			if String(facility.name) in ["CommandTent", "TentA", "TentB"] else size
+		var stands := bool(f["placed"]) and part > 0.0
+		if facility.visible != stands:
+			facility.visible = stands
+			__changed = true
+		var basis: Basis = f["basis"]
+		facility.basis = basis * Basis.from_scale(Vector3(1.0, maxf(part, 0.0001), 1.0)) \
+			if String(facility.name) in TENTS else basis
 
 
 ## The ground the facilities standing for `code` cover, world XZ.
@@ -148,18 +182,41 @@ func covered(code: String) -> Array[Rect2]:
 	if not camps.has(code):
 		return out
 	for f: Dictionary in (camps[code] as Node3D).get_meta("facilities", []):
-		var node: Node3D = f["node"]
-		if not bool(f["placed"]):
-			continue
-		var box := node.global_transform * authored_box(node)
-		out.append(Rect2(box.position.x, box.position.z, box.size.x, box.size.z))
+		if bool(f["placed"]):
+			out.append(f["ground"])
 	return out
+
+
+## The ground each camp has cleared of trees: one box round what stands of it, its ragged edge
+## `pad_share` of its highest facility.
+func clearings(pad_share: float) -> Array[Map3DUnitGround.Box]:
+	var out: Array[Map3DUnitGround.Box] = []
+	for root: Node3D in camps.values() + empty.values():
+		var ground := Rect2()
+		var high := 0.0
+		var y := 0.0
+		for f: Dictionary in root.get_meta("facilities", []):
+			if (f["node"] as Node3D).visible:
+				ground = f["ground"] if high == 0.0 else ground.merge(f["ground"])
+				high = maxf(high, f["high"])
+				y = (f["node"] as Node3D).global_position.y
+		if high > 0.0:
+			out.append(Map3DUnitGround.Box.new(ground.get_center(), ground.size * 0.5, 0.0, high * pad_share, y))
+	return out
+
+
+## Whether what `clearings` gives has changed since this was last asked.
+func take_changed() -> bool:
+	var was := __changed
+	__changed = false
+	return was
 
 
 func _drop(code: String) -> void:
 	if camps.has(code):
 		(camps[code] as Node3D).queue_free()
 		camps.erase(code)
+		__changed = true
 
 
 func prune(pieces: Dictionary) -> void:
@@ -194,7 +251,6 @@ func _layout(ctx: Map3DContext, root: Node3D) -> void:
 		var box := authored_box(node)
 		var scale := node.global_basis.get_scale().x
 		var yaw := node.global_rotation.y
-		var original := node.scale
 		var at := Vector2(node.global_position.x, node.global_position.z)
 		var h := Map3DHouse.new("", at, scale, rad_to_deg(yaw))
 		var step := maxf(box.size.x, box.size.z) * scale
@@ -203,28 +259,26 @@ func _layout(ctx: Map3DContext, root: Node3D) -> void:
 			return _clear(ctx, h, box, placed))
 		if found != null:
 			h.at = found
-			var ground := Map3DHouses.ground_under(h, box, ctx.repo.bal("map3d_house_ground_inset"),
-				int(ctx.repo.bal("map3d_house_ground_samples")), ctx.height_at)
-			node.global_position = Vector3(found.x,
-				ground.y + ctx.repo.bal("map3d_house_seat_clear_m") - box.position.y * scale, found.y)
+			var lie := lie_of(Map3DHouses.footprint_grid(h, box, ctx.repo.bal("map3d_house_ground_inset"),
+				int(ctx.repo.bal("map3d_house_ground_samples"))), found, ctx.height_at)
+			# a shear and not a turn: what lies along the ground follows it, what stands on it stays plumb
+			node.global_transform = Transform3D(
+				Basis(Vector3(1.0, lie.x, 0.0), Vector3.UP, Vector3(0.0, lie.z, 1.0)) * node.global_basis,
+				Vector3(found.x, lie.y + ctx.repo.bal("map3d_house_seat_clear_m") - box.position.y * scale, found.y))
 			placed.append(Map3DHouseApron.corners(h, box, 0.0))
-		facilities.append({"node": node, "scale": original, "placed": found != null})
+		facilities.append({"node": node, "basis": node.basis, "placed": found != null, "high": box.size.y * scale,
+			"ground": MapGeometry.bounds(placed[-1]) if found != null else Rect2()})
 	root.set_meta("facilities", facilities)
 
 
-## Whether a facility of bounds `box` may stand at `h`: level enough, off
-## the ground's obstacles and the `placed` footprints, on dry land with no trees.
+## Whether a facility of bounds `box` may stand at `h`: off the ground's obstacles and the `placed`
+## footprints, on dry land.
 func _clear(ctx: Map3DContext, h: Map3DHouse, box: AABB, placed: Array) -> bool:
 	var footprint := Map3DHouseApron.corners(h, box, 0.0)
 	if not _ground.clear(footprint) or placed.any(func(other: PackedVector2Array) -> bool:
 			return not Geometry2D.intersect_polygons(footprint, other).is_empty()):
 		return false
-	var samples_a_side := int(ctx.repo.bal("map3d_house_ground_samples"))
-	var ground := Map3DHouses.ground_under(h, box, ctx.repo.bal("map3d_house_ground_inset"), samples_a_side, ctx.height_at)
-	if ground.y - ground.x > float(Map3DTables.all().bake["house_max_drop_m"]):
-		return false
-	var origin := Vector2(float(ctx.meta["pack_origin"][0]), float(ctx.meta["pack_origin"][1]))
-	for p: Vector2 in Map3DHouses.footprint_grid(h, box, 1.0, samples_a_side):
-		if _ground.wooded(p, origin) or bool(_ground.at_sea.call(p)) or not MapEconomy.contains_land(ctx.repo, ctx.to_pack(p)):
+	for p: Vector2 in Map3DHouses.footprint_grid(h, box, 1.0, int(ctx.repo.bal("map3d_house_ground_samples"))):
+		if bool(_ground.at_sea.call(p)) or not MapEconomy.contains_land(ctx.repo, ctx.to_pack(p)):
 			return false
 	return true
