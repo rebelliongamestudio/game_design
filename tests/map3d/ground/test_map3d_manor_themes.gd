@@ -4,20 +4,8 @@ extends SessionTest
 ## land picks the manor. The fixture world has no Terrain3D — the shader patch is skipped there — so these
 ## tests hold the LUT, the edges and the picking.
 
-const RunDir := preload("res://tests/run_dir.gd")
-var _fixture := RunDir.dir("map3d_manor_themes").path_join("test_map3d_themes_world.tscn")
-const WORLD := {"m_per_px": 50.0, "pack_origin": [-64000.0, -23220.0],
-	"pack_px": [2560, 929], "sea_y": 5.0}
-
-
-func before_all() -> void:
-	var root := Node3D.new()
-	root.name = "Fixture"
-	root.set_meta("map3d_world", WORLD)
-	var packed := PackedScene.new()
-	packed.pack(root)
-	ResourceSaver.save(packed, _fixture)
-	root.free()
+const FixtureWorld := preload("res://tests/map3d/fixture_world.gd")
+var _fixture := FixtureWorld.empty()
 
 
 func before_each() -> void:

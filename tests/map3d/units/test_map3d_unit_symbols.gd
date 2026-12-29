@@ -1,10 +1,10 @@
 extends SessionTest
 const SuiteData := preload("res://tests/suite_data.gd")
-const RunDir := preload("res://tests/run_dir.gd")
+const FixtureWorld := preload("res://tests/map3d/fixture_world.gd")
 const Personnel := preload("res://tests/kernel/personnel_helpers.gd")
 const Play := preload("res://tests/invasion_play.gd")
 const Rows := preload("res://tests/view_rows.gd")
-var _fixture := RunDir.dir("unit_symbols").path_join("world.tscn")
+var _fixture := FixtureWorld.empty()
 
 class CountedSight extends Map3DGameView:
 	var calls := 0
@@ -50,12 +50,6 @@ func _view() -> Map3DView:
 		var code := row.regiment_code
 		state.army_roster[code] = row
 		assert_true(Personnel.replace(repo, state, code, 1000 if i == 0 else 1).is_ok())
-	var root := Node3D.new()
-	root.set_meta("map3d_world", {"m_per_px": 50.0, "pack_origin": [-64000.0, -23220.0], "pack_px": [2560, 929], "sea_y": 5.0})
-	var packed := PackedScene.new()
-	packed.pack(root)
-	ResourceSaver.save(packed, _fixture)
-	root.free()
 	var view := Map3DView.create(repo, _fixture).feed(func() -> GameState: return state)
 	view.set_meta("fleet_fixture", fleet)
 	view.size = Vector2(1280, 720)
