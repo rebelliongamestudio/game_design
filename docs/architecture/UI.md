@@ -49,6 +49,14 @@ The spies' order menu (`SpyOrderMenu`) follows the same view. The LEDGER has its
 
 **Escape** goes to whatever stands nearest the player. A window that can be shut answers it as its Close does, in its own `_unhandled_input`, which runs before the flow's. With no window over the map (`GameShell.is_under_window`) the flow asks the reign screen to give up one thing (`ReignScreen.step_back`: an aimed order, an open stack, the regiments chosen), and only when there is none does it open the pause menu. An order menu is a `PopupMenu`, a window with keys of its own: shut, it hears none, so it answers through `step_back`.
 
+## The score
+
+`GameRoot` makes one `MusicScore` once the overlays stand, and it outlives every screen. Each frame it takes the first row of `data/screens/ui/music_cues.csv` that holds (the title, a battle's decision, an event on the stage, the talk, a hazard on the realm, else the map) and plays that cue's pieces (`music_pieces.csv`) by turns, with silence between them, or its one piece without an end. The first line of each table says what its columns mean.
+
+- **A screen plays no music and asks for none.** A new moment with music of its own is a row. A new kind of moment is a value of `when` (`MusicCue`) and its line in `MusicScore.__holds`, which reads what the shell and the state already say.
+- **The score does not tell what the player does not know.** A row stands on what is before him or public in the realm, never on an enemy the crown has not seen or a plot it has not found.
+- **A file comes from `assets/audio/`** with a line in its folder's `SOURCES.md`: the model or the author, the date and the licence.
+
 ## What can wait
 
 Work that need not be done in the frame that finds it goes through one class, `FrameShare` (`scripts/common/frame/`), so that several such works never fall into one frame together. `GameRoot` makes one node of it, which runs last of all `_process`; the screens reach it as `Session.frame_share`, the map as `Map3DContext.share`, from its feed. The camera, the walking pieces and the poses run before it and never go through it.
@@ -77,6 +85,7 @@ The frame a day ends in also delivers `month_closed` and `revision` to every scr
 | Whether time may run | `ShellDay.time_may_run` |
 | When the main story's event opens by itself, and the clock's hold (`story_event`) while it waits | `ShellDay.bring_story`, asked each frame by the flow; what it waits for is `GameShell.is_covered` (any overlay that does not lie beside the map), so a new overlay is waited for without a word here, and the card an answer opened on the map (`look_at_the_land`) |
 | The map view switches (height, manors, armies) | `GameShell` (`set_height_view`, `set_manor_view`, `set_army_view`), which passes them to the reign screen; `show_place` takes the player where an event's answer sends him (`ConversationScene.place_requested`): `show_manor` lights the manors and opens one's card, `show_regiment` selects a regiment and opens its card, and the story waits until the card is closed; `ShellTools.open_law` opens LAWS with a law in hand, and the story waits until the page is |
+| Which music is heard | `MusicScore` (`scripts/app/music_score.gd`), one per game, above the screens ("The score") |
 | The saved settings (language, music, the effects' loudness, quality, frame cap, day and night, DEV MODE) | `GameSettings`; the flow applies each change as GameSettings reports it. DEV MODE changes no state, so the flow has the open views read theirs again (`Session.redraw`). Its orders are sent by `DevTools`, the panel beside the pause menu |
 | The map's selection, aim and display state | the 3D map's owners (`MAP3D.md`, "Who owns what") |
 | Game facts | the kernel; the UI only reads them |

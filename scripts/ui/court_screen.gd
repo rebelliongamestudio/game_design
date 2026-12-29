@@ -26,6 +26,8 @@ signal audience_requested(id: String)
 ## Log cap: keeps the court log short since it only ever holds order results, not a
 ## full conversation transcript.
 const LOG_CAP := 8
+## The lines of the first council standing in the log, which the cap does not count.
+var __recalled := 0
 
 var log_box: VBoxContainer
 var suggestions_box: VBoxContainer
@@ -238,6 +240,7 @@ func dashboard() -> RealmDashboard:
 ## it is null after loading a save (no report survives a save: the court
 ## reconvenes without suggestions until the month closes).
 func enter_court(report: TickReport) -> void:
+	__recall_first_council()
 	if report == null:
 		for child in suggestions_box.get_children():
 			child.queue_free()
@@ -414,15 +417,25 @@ func _promise_kept_suffix(outcome: OrderOutcome) -> String:
 		suffix += " " + Words.text(session.kernel.data, session.kernel.state, reason)
 	return suffix
 
+## On the reign's first day the log opens with what was said at the first council.
+func __recall_first_council() -> void:
+	var state := session.kernel.state
+	if __recalled > 0 or state.tick != 1 or state.day != 1:
+		return
+	for entry: Dictionary in session.first_council():
+		var said: Variant = entry["said"]
+		__recalled += 1
+		_log(String(entry["speaker"]), " ".join(Words.each(session.kernel.data, state, said if said is Array else [said])))
+
 ## Plain-Label log line, newest last, capped at LOG_CAP (no portraits, no
-## per-speaker frames - just the order/result text).
+## per-speaker frames - just the order/result text). A line of nobody's (a scene's own) has no name.
 func _log(speaker: String, text: String) -> void:
 	var l := Label.new()
-	l.text = "%s: %s" % [ConversationScene.speaker_name(session.kernel.data, session.kernel.state, speaker), text]
+	l.text = text if speaker == "" else "%s: %s" % [ConversationScene.speaker_name(session.kernel.data, session.kernel.state, speaker), text]
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	log_box.add_child(l)
-	while log_box.get_child_count() > LOG_CAP:
+	while log_box.get_child_count() > LOG_CAP + __recalled:
 		var oldest := log_box.get_child(0)
 		log_box.remove_child(oldest)
 		oldest.queue_free()

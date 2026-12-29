@@ -214,6 +214,14 @@ func __is_reading() -> bool:
 		func(o: Control) -> bool: return o != null and o.visible)
 
 
+## The kind of the decision that waits before the player, "" for none. One that waits for what he is
+## reading is not before him yet (`bring_decision`).
+func asked_kind() -> String:
+	if __put_off:
+		return ""
+	return String(host.session.kernel.query(&"pending_decision").get("kind", ""))
+
+
 func __battle_view() -> BattleView:
 	return host.session.kernel.query(&"battle_view")
 

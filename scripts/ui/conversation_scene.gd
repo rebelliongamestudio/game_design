@@ -583,6 +583,18 @@ func reply_buttons() -> Array:
 	# popup — one seam covers both.
 	return _replies_box.find_children("*", "Button", true, false) + %PopupChoices.get_children()
 
+## What was said in this talk, oldest first: `speaker` and `said` as `_say` was given them.
+func record() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for entry: Dictionary in _history:
+		out.append({"speaker": entry["speaker"], "said": entry["said"]})
+	return out
+
+## Whether an event of the chapter's story stood on this stage.
+func held_the_story() -> bool:
+	return _beats.any(func(b: ConversationBeats.Beat) -> bool:
+		return b is ConversationBeats.OfEvent and EventSystem.is_story(session.kernel.data, (b as ConversationBeats.OfEvent).event.event_id))
+
 ## The record as drawn: what has passed, not this beat while the window shows it.
 func dialogue_text() -> String:
 	return _text_label.get_parsed_text()
@@ -1336,13 +1348,14 @@ func _refresh_event_costs() -> void:
 			__write_cost(option, _choice_cost(cost), cost.short() > 0)
 
 ## An event choice's cost as messages: what each purse pays, how far short that leaves
-## the treasury, and that somebody will mind (never who, nor how much).
+## the treasury, and who will mind (never how much).
 func _choice_cost(cost: EventSystem.Cost) -> Array:
 	var lines := CourtWords.paid(cost)
 	if cost.short() > 0:
 		lines.append(Msg.make("ui.talk.leaves_short", {"gold": cost.short()}))
-	if cost.minds:
-		lines.append(Msg.make("ui.talk.somebody_minds"))
+	if not cost.minders.is_empty():
+		lines.append(Msg.make("ui.talk.will_mind", {"items": cost.minders.map(
+			func(id: String) -> Variant: return Msg.make("words.person", {"character": id}))}))
 	return lines
 
 ## Whether the option's cost row takes the opinion of the one who proposes it

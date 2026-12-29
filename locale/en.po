@@ -1178,6 +1178,9 @@ msgstr "Legitimacy −{legitimacy}, Chivalry −{chivalry}, the pious and honest
 msgid "battle.rite.refused.honour_bound"
 msgstr "Your knights are bound by their honour: they will not strike an enemy who is not ready."
 
+msgid "battle.rite.refused.raise_self"
+msgstr "A commander raises others, never himself."
+
 msgid "battle.small_force.chance.even"
 msgstr "An even chance"
 
@@ -2878,6 +2881,30 @@ msgstr "Spymaster"
 
 msgid "council.seat.steward.label"
 msgstr "Steward"
+
+msgid "council.template.audience_attend.any.0.text"
+msgstr "Majesty. I have no matter to lay before you today."
+
+msgid "council.template.audience_attend.any.1.text"
+msgstr "You sent for me, Majesty. Nothing in my charge needs you yet."
+
+msgid "council.template.audience_attend.blunt.0.text"
+msgstr "Majesty. I have nothing for you today, and work waiting."
+
+msgid "council.template.audience_attend.bold.0.text"
+msgstr "Majesty. I ask nothing of you today. When I do, you will hear it."
+
+msgid "council.template.audience_attend.cynical.0.text"
+msgstr "Majesty. I have nothing to report, which in my experience only means not yet."
+
+msgid "council.template.audience_attend.paranoid.0.text"
+msgstr "Majesty. I have nothing that I care to say aloud in this room."
+
+msgid "council.template.audience_attend.pious.0.text"
+msgstr "God keep you, Majesty. I have nothing to bring you but my prayers."
+
+msgid "council.template.audience_attend.schemer.0.text"
+msgstr "Majesty. A private word with nothing in it. Somebody will spend all week wondering what it was."
 
 msgid "council.template.audience_open.any.0.text"
 msgstr "You sent for me, Majesty. I am listening."
@@ -29136,6 +29163,10 @@ msgstr "Both will think a little worse of you, and of each other."
 msgid "ui.talk.debate_costs_side"
 msgstr "{name} is pleased. {other} will resent you both."
 
+#. under each ruling of a quarrel over a decree: the decree is not withdrawn by it
+msgid "ui.talk.debate_decree_stands"
+msgstr "Your decree stands: {label}."
+
 msgid "ui.talk.debate_hear"
 msgstr "Hear {name}"
 
@@ -29202,9 +29233,9 @@ msgstr "I am ready. Let the reign begin."
 msgid "ui.talk.so_noted"
 msgstr "So noted."
 
-#. under an event's choice that costs somebody's opinion; never who, nor how much
-msgid "ui.talk.somebody_minds"
-msgstr "Somebody will mind"
+#. under an event's choice that costs somebody's opinion: their names, never how much
+msgid "ui.talk.will_mind"
+msgstr "{items} will mind"
 
 msgid "ui.talk.stay"
 msgstr "Stay"

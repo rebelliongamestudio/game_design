@@ -682,6 +682,8 @@ The court is a war table: the realm's map in 3D, under its own day and night, wh
 
 - **It lies on a paper sheet** along the foot of the map, the speaker standing behind it. Events and the opening narration lie on the same sheet. The answers surface on it one after another, and the sheet has room for all of them before the first is seen, so none moves while the others come. A click on the speaker's name opens their record in the left column.
 - **The speaker's pose answers the beat.** They open speaking, and after the player's answer show what it did to them: the pose written on the choice, else the change of opinion it applied (pleased, displeased, angry), as their traits turn it. The tone of typed words can only please or displease; anger and fear come from the kernel's numbers.
+- **A councillor with no matter greets the king**, with a question where a model can read the answer (`audience_open` in `data/council/templates.csv`) and on a statement where there is none (`audience_attend`).
+- **On the reign's first day the court's council column shows what was said at the first council.** The record is the screens' own and is not saved: a loaded reign has none.
 
 ### The left column
 

@@ -1,0 +1,8 @@
+cue,file,volume_db,gap_s,loop_from_s,notes
+title,title.mp3,-7,6,,"The pieces of each cue (music_cues.csv), played by turns in this order. file: under assets/audio/music/. volume_db: over the file's own loudness; the files lie between -17.8 and -19.3 LUFS, so these play them all at about -25 LUFS. gap_s: silence after it, before the next. loop_from_s: a piece that goes on without an end comes back to this second of itself; blank for one that ends. One that loops never makes room for a next, so it is its cue's only piece"
+standoff,standoff.mp3,-6.5,2,,
+lament,lament.mp3,-6,0,,
+council,council.ogg,-6.5,0,38.5,
+hungry_year,hungry_year.mp3,-6,45,,
+hungry_year,governing.mp3,-6.5,45,,"by turns with the realm's own music, so that eight months do not hang on one"
+map,governing.mp3,-6.5,60,,"played whole, then a rest; how long a rest is a first guess, to be set by ear"

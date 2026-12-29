@@ -144,7 +144,7 @@ W-01 (*A Town Lost*) stays as the beat for a fallen town, in either wave. The se
 
 The branches: `c0_br_offer` (C0-06 or C0-06P), `c0_br_reckoning` (C0-12 or C0-12P), `c0_br_ending`, and `c0_br_spared` for C0-12P ② and ③. The last has no road to *A Just Beginning*: copies sent round the valley in the autumn set `c0_ledger_shown`, and they do not break a man the king then lets go. In C0-12 ① and C0-12P the Chancellor leaves the court (`leave_court`, §7.1); his seat stays vacant until it can be filled (§3.2), and the Steward brings what he brought. C0-13 and C0-13K find his chair empty.
 
-Where one wording is true on every road, the scene has that wording and no variant: Tomas is "your brother" wherever the keys may have left his hand (C0-08, C0-14, C0-16). Who brings a beat follows its scene (`data/story/event_presenters.csv`): the Chancellor does not bring the book that convicts him (C0-05), nor the private talk about it (C0-12).
+Where one wording is true on every road, the scene has that wording and no variant: Tomas is "your brother" wherever the keys may have left his hand (C0-08, C0-14, C0-16). Who brings a beat follows its scene (`data/story/event_presenters.csv`): the Chancellor does not bring the book that convicts him (C0-05), nor the private talk about it (C0-12). Somebody who is there tells his own scene (the `person` column): the Duke at the white cloth, the boots and the deposition, Nora when she comes back.
 
 The random pool keeps to what the chapter left. An event whose prose needs a Chancellor, whoever it is, asks for `seat_filled=chancellor` (EV-05, EV-20), and Cassian's sermons in the market towns are the chapter's own (C0-26; EV-10 is out of the pool).
 
@@ -343,7 +343,7 @@ The chapter is the tutorial, so it teaches the laws. They are woven into existin
   - The stage `open_revolt` has its row and its texts. It shows once the king is told of the revolt; what the revolt's own scenes and its end move joins `arc_moves.csv` with them (#1232).
 - Cards: the opening title card (CH-4), the Act I close card, the chapter-close card, the game-over card. Acts II and III open with their opener beats, not cards.
   - Every card is one or more rows of `data/story/chapter_cards.csv`: when it is due, in the words of a branch's rule (§7.1), the last month it may still come, a title, a line and a picture. One screen shows them all (`ChapterCard`), over the court, once the talk that brought the card is over. No day runs behind it, and it does not come again once the player has gone on: that leaves the flag `card_<card_id>`.
-  - **A card without a picture is not shown**, but for the lost game's, which stands on a dark ground. All four cards have their rows, and their pictures are to come.
+  - **A card without a picture is shown on a dark ground**, the lost game's and every other. All four cards have their rows; their pictures are to come (#1767).
   - **The lost game's card ends the reign** (`ends`) *(built)*. From the answer to C0-35 on no day runs, every order is refused, the talk takes no more words and no other matter comes before the council. The card has no way on: it offers the saved reign, where there is one, and the title. The pause menu opens over it, and offers no saving once the crown is lost.
   - The title comes after the opening narration, as the court is laid for the first time; the chapter's close after C0-40's last page (`chapter_closed`); the game-over card when Tomas's faction reaches deposition, where C0-35 is to come first.
 

@@ -66,6 +66,9 @@ var __untold: Array[OrderLessons.Said] = []
 ## The advice the king has taken in a talk or at the court (SuggestionGenerator.order_key), each with the
 ## day he took it. Not saved.
 var __advice_taken: Dictionary[String, int] = {}
+## What was said at the reign's first council, for the court's column on that day: entries of
+## `speaker` and `said` (ConversationScene.record). Not saved.
+var __first_council: Array[Dictionary] = []
 
 
 ## The answer to a typed order; refused where no answer came, or the month's orders are spent.
@@ -277,6 +280,7 @@ func __event(kind: StringName, payload: Variant) -> void:
 			__prompts_this_tick = 0
 			__untold.clear()
 			__advice_taken.clear()
+			__first_council.clear()
 			__forget_debate(-1)
 			if kernel.state != null and String(payload) == "loaded" and kernel.state.resume_speed > 0:
 				# A loaded reign opens stopped; Space resumes at its saved speed.
@@ -303,6 +307,16 @@ func note_advice_taken(request: ActionRequest) -> void:
 ## The advice taken today (SuggestionGenerator.order_key): no minister offers it again before the day is out.
 func advice_taken_today() -> Array[String]:
 	return __advice_taken.keys().filter(func(key: String) -> bool: return __advice_taken[key] == kernel.state.absolute_day())
+
+
+## Takes into the first council's record what a talk said (GameShell: the story's talks of the
+## first day).
+func keep_first_council(said: Array[Dictionary]) -> void:
+	__first_council.append_array(said)
+
+
+func first_council() -> Array[Dictionary]:
+	return __first_council
 
 
 # --- Campaign helpers -----------------------------------------------------------

@@ -118,7 +118,7 @@ After the champions ONE thing may be done for the men in the king's name, or not
 
 | Rite | Gain | Price |
 |---|---|---|
-| **Raise a banneret** | the tails are cut from a knight's pennon, which makes it a square banner. A noble who commands a unit of the crown's there, once in his life: he and his kin in the realm think better of the king, he gains prestige, his unit morale | each other noble commander there, of another house and of as much prestige or more, thinks a little less of the king |
+| **Raise a banneret** | the tails are cut from a knight's pennon, which makes it a square banner. A noble who commands a unit of the crown's there, once in his life, but never the commander who performs the rite, who raises others and not himself: he and his kin in the realm think better of the king, he gains prestige, his unit morale | each other noble commander there, of another house and of as much prestige or more, thinks a little less of the king |
 | **Kneel and pray** | every unit of the crown's gains morale, more in a pious realm (church opinion at `rite_pray_pious_min`), and the church thinks better of the crown | the enemy has the first blow: he fights the first round stronger (`rite_pray_foe_permille`) |
 | **Unfurl the royal banner** | every unit of the crown's there gains `rite_banner_morale`, and to the end of the battle loses heart a little more slowly (`rite_banner_decay_permille`; a reward to the men counts besides) | if the battle is lost, by rout or by leaving the field, the king pays (§5.4), and the letter says so. A draw costs nothing |
 | **Strike now** | the enemy is caught unready: he fights the first round weaker (`rite_strike_foe_permille`) and cannot draw off before it, and the crown's side is ordered to attack. The lines close the next morning, as they would have | legitimacy, points of Chivalry (`rite_strike_chivalry`) and opinions (§5.4); every host there never parleys with the crown again |
@@ -174,7 +174,7 @@ The kernel has decided everything when a show begins: skipping, reloading or loo
 - **The envoys**: a mounted man of each side, under his realm's banner, rides from the front of his commander's unit to the middle while the king chooses, and then rides back.
 - **The duel**: the two champions ride out, each with a crest and the surcoat and horse cloth in his realm's colour. They salute, make one to three passes and meet their fate: a fall, a man thrown from the saddle, a captive led away at a walk, a man riding off wounded. The winner's own block of foot raises its weapons. It lasts `map3d_duel_show_s` real seconds at most, and a left click on the map ends it.
 - **The rite**: as the window tells the result, the commander of the crown's side rides out from behind his block, round its flank, to the open ground before it, does his part and rides back. A left click ends it, and so does the start of the battle, which sends everyone back (`map3d_rite_*`).
-  - *A banneret*: the man rides out to him and salutes, he answers, and the crown's lines cheer. Where the commander himself is raised, a knight of his own unit rides out and salutes him.
+  - *A banneret*: the man rides out to him and salutes, he answers, and the crown's lines cheer.
   - *A prayer*: he faces his men in silence, and nobody moves.
   - *The royal banner*: a rider under the realm's flag comes up beside him, and the lines cheer.
   - *The strike*: the horn sounds, and he gives the order toward the enemy.

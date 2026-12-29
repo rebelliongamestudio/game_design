@@ -17,6 +17,8 @@ func _field() -> Dictionary:
 		Regiment.edit_of(s, code).host = HOST
 	s.ai_hosts[HOST] = HostMind.from_dict({})
 	f["men"] = BattleParley.champions(f.repo, s, f.battle, "def")
+	f["commander"] = BattleEnvoys.speaker(f.repo, s, f.battle, "def")
+	f["other"] = f.men[1] if f.men[0] == f.commander else f.men[0]
 	for id: String in f.men + BattleParley.champions(f.repo, s, f.battle, "att"):
 		var c: Character = s.characters[id]
 		c.traits = []
@@ -58,7 +60,7 @@ func test_the_step_follows_the_champions_and_waits_across_a_save() -> void:
 	var asked := _to_rite(f)
 	assert_eq(asked["step"], "rite")
 	assert_eq(asked["kind"], "parley")
-	assert_eq(asked["choices"], ["raise:" + String(f.men[0]), "raise:" + String(f.men[1]), "pray", "banner", "strike", "pass"])
+	assert_eq(asked["choices"], ["raise:" + String(f.other), "pray", "banner", "strike", "pass"])
 	var loaded := Scenario.roundtrip(f.state)
 	assert_eq(BattleParley.offer(f.repo, loaded, f.battle.id).decision, asked, "a load waits on the same choice")
 	for s: GameState in [f.state, loaded]:
@@ -91,8 +93,8 @@ func test_passing_it_over_changes_nothing() -> void:
 
 func test_a_banneret_is_raised_once_in_his_life() -> void:
 	var f := _field()
-	var man := String(f.men[0])
-	var other := String(f.men[1])
+	var man := String(f.other)
+	var other := String(f.commander)
 	var c: Character = f.state.characters[man]
 	var envious: Character = f.state.characters[other]
 	var kinsman: Character = f.state.characters["char_marshal"]
@@ -111,6 +113,17 @@ func test_a_banneret_is_raised_once_in_his_life() -> void:
 	assert_has(f.battle.book.report_events, line)
 	assert_false(man in BattleKingsRite.may_be_raised(f.repo, f.state, f.battle), "once in his life")
 	assert_true(Scenario.roundtrip(f.state).characters[man].is_banneret(), "for good")
+
+
+func test_the_commander_raises_others_never_himself() -> void:
+	var f := _field()
+	var asked := _to_rite(f)
+	var commander := String(f.commander)
+	assert_false(commander in BattleKingsRite.may_be_raised(f.repo, f.state, f.battle))
+	var reply := BattleParley.choose(f.repo, f.state, String(asked["token"]), "raise:" + commander)
+	assert_eq([reply.status, reply.error.key], ["invalid", "battle.rite.refused.raise_self"])
+	assert_false((f.state.characters[commander] as Character).is_banneret())
+	assert_eq(BattleParley.offer(f.repo, f.state, f.battle.id).decision, asked, "the rite still waits")
 
 
 func test_a_man_of_less_prestige_does_not_mind() -> void:
@@ -321,12 +334,12 @@ func test_the_map_is_told_of_the_rite_on_its_day_only() -> void:
 		return BattlePresentation.map_snapshot(f.repo, state, realm).rite_shows
 	_to_rite(f)
 	assert_eq(shows.call(s).size(), 0, "nothing while he chooses")
-	_do(f, "raise:" + String(f.men[1]))
+	_do(f, "raise:" + String(f.other))
 	for state: GameState in [s, Scenario.roundtrip(s)]:
 		assert_eq(shows.call(state).size(), 1)
 		var show: BattleMapView.RiteShow = shows.call(state)[0]
 		assert_eq([show.key, show.kind, show.realm], ["rite:%d" % f.battle.id, "raise", realm])
-		assert_eq(show.man_code, BattleParley.unit_of(s, f.battle, "def", f.men[1]))
+		assert_eq(show.man_code, BattleParley.unit_of(s, f.battle, "def", f.other))
 		assert_has(show.line_codes, show.lead_code)
 		assert_eq(show.line_codes.size(), f.battle.def.units.size())
 	assert_eq(shows.call(s)[0].lead_code, BattleParley.unit_of(s, f.battle, "def", BattleEnvoys.speaker(f.repo, s, f.battle, "def")),

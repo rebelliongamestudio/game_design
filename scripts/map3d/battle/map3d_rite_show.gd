@@ -4,8 +4,7 @@ extends Node3D
 ## crown's line. The commander of the crown's side performs it in the king's name: he rides from behind
 ## his block round its flank to the open ground before it, does his part there and rides back:
 ##   raise   the banneret rides out from his unit to him and salutes; he answers (COMMAND) and the
-##           crown's lines cheer. When the commander is himself the man raised, the rider who comes out
-##           under the realm's flag is the king's herald.
+##           crown's lines cheer.
 ##   pray    he halts facing his men, and for map3d_rite_pray_s nobody moves or cheers.
 ##   banner  a rider under the realm's flag comes up beside him; COMMAND, and the lines cheer.
 ##   strike  he halts facing the enemy, a horn sounds and he gives the order (COMMAND).

@@ -244,6 +244,26 @@ func test_a_months_event_waits_on_the_table_while_time_runs() -> void:
 	seal.refresh()
 	assert_eq(seal.bubble_for(), String(session.kernel.state.council["chaplain"]))
 
+## A scene somebody without a seat tells himself (event_presenters.csv's `person`): he is its presenter,
+## and the seal raises no bubble, having no miniature of his.
+func test_somebody_there_tells_his_own_scene() -> void:
+	var r := _root()
+	var court := _court(r)
+	await wait_process_frames(2)
+	session.fixture(func(st: GameState) -> void:
+		st.heard_all = true
+		st.pending_event = PendingEvent.of("c0_34t"))
+	assert_eq(ConversationBeats.event_presenter(session.kernel.state, session.kernel.data), "char_duke_tomas")
+	var seal := court.council_handle() as WaxSeal
+	seal.refresh()
+	assert_eq(seal.bubble_for(), "")
+	session.fixture(func(st: GameState) -> void: st.pending_event = PendingEvent.of("c0_34vn"))
+	assert_eq(ConversationBeats.event_presenter(session.kernel.state, session.kernel.data), "char_princess")
+	session.fixture(func(st: GameState) -> void: st.pending_event = PendingEvent.of("c0_34d"))
+	assert_eq(ConversationBeats.event_presenter(session.kernel.state, session.kernel.data),
+		String(session.kernel.state.council["steward"]), "the Steward keeps the rest")
+
+
 ## No compass lies on the table
 ## (the map draws its own at its top-left), so the report's column runs
 ## on down to the screen's foot margin, clear of every bookmark.
