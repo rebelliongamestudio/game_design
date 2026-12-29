@@ -25,15 +25,15 @@ FADE_IN = int(RATE * 0.002)
 CUTS = {
     "button_1": [("wm", "wood_hit_06.ogg", 0.11, 0, 0)],
     "button_2": [("wm", "wood_hit_01.ogg", 0.13, 0, 0)],
-    "button_3": [("wm", "wood_hit_02.ogg", 0.14, 0, 0)],
-    "button_4": [("wm", "wood_hit_05.ogg", 0.09, 0, 0)],
+    "button_3": [("wm", "wood_hit_03.ogg", 0.13, 0, 0)],
+    "button_4": [("wm", "wood_hit_07.ogg", 0.11, 0, 0)],
     "switch_1": [("rpg", "metalClick.ogg", 0.20, 0, 0)],
     "switch_2": [("rpg", "metalLatch.ogg", 0.12, 0, 0)],
     "switch_3": [("wm", "wood_hit_04.ogg", 0.09, 0, 0), ("rpg", "metalClick.ogg", 0.12, -8, 0.04)],
     "refused_1": [("wm", "wood_close_01.ogg", 0.16, 0, 0), ("wm", "wood_close_01.ogg", 0.16, -3, 0.12)],
     "refused_2": [("wm", "wood_close_02.ogg", 0.16, 0, 0), ("wm", "wood_close_02.ogg", 0.16, -3, 0.13)],
-    "unit_1": [("rpg", "beltHandle1.ogg", 0.24, 0, 0)],
-    "unit_2": [("rpg", "beltHandle2.ogg", 0.32, 0, 0)],
+    "unit_1": [("rpg", "handleSmallLeather.ogg", 0.24, 0, 0)],
+    "unit_2": [("rpg", "handleSmallLeather2.ogg", 0.24, 0, 0)],
     "unit_3": [("rpg", "clothBelt2.ogg", 0.45, 0, 0)],
     "unit_4": [("rpg", "clothBelt.ogg", 0.45, 0, 0)],
     "order_1": [("ovani", "Equip.wav", 0.60, 0, 0)],
@@ -75,10 +75,10 @@ def gain(db):
     return 10 ** (db / 20)
 
 
-def trimmed(samples, seconds):
+def trimmed(samples, seconds, onset):
     """From just before the first sound, `seconds` long, faded in and out."""
     peak = max(max(samples), -min(samples))
-    start = next(i for i, v in enumerate(samples) if abs(v) > peak * 0.1)
+    start = next(i for i, v in enumerate(samples) if abs(v) > peak * onset)
     start = max(0, start - FADE_IN)
     out = list(samples[start:start + int(seconds * RATE)])
     tail = max(1, len(out) // 4)
@@ -106,7 +106,9 @@ def main():
     for name, layers in CUTS.items():
         mix = []
         for source, file, seconds, db, delay in layers:
-            part = trimmed(load(os.path.join(folders[source], file)), seconds)
+            # paper swells slowly: it is taken up nearer its loudest, or a press seems to lag
+            onset = 0.3 if source == "paper" else 0.1
+            part = trimmed(load(os.path.join(folders[source], file)), seconds, onset)
             # each layer is brought to the same peak before its own gain
             peak = max(max(part), -min(part))
             at = int(delay * RATE)

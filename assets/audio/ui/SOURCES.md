@@ -19,15 +19,15 @@ What each file is for is `data/screens/ui/interface_sounds.csv`. All are cut and
 |---|---|
 | button_1.wav | `wood_hit_06.ogg` (100 CC0 metal and wood SFX) |
 | button_2.wav | `wood_hit_01.ogg` (100 CC0 metal and wood SFX) |
-| button_3.wav | `wood_hit_02.ogg` (100 CC0 metal and wood SFX) |
-| button_4.wav | `wood_hit_05.ogg` (100 CC0 metal and wood SFX) |
+| button_3.wav | `wood_hit_03.ogg` (100 CC0 metal and wood SFX) |
+| button_4.wav | `wood_hit_07.ogg` (100 CC0 metal and wood SFX) |
 | switch_1.wav | `metalClick.ogg` (50 RPG sound effects (Kenney)) |
 | switch_2.wav | `metalLatch.ogg` (50 RPG sound effects (Kenney)) |
 | switch_3.wav | `wood_hit_04.ogg` (100 CC0 metal and wood SFX); `metalClick.ogg` (50 RPG sound effects (Kenney)) |
 | refused_1.wav | `wood_close_01.ogg` (100 CC0 metal and wood SFX); `wood_close_01.ogg` (100 CC0 metal and wood SFX) |
 | refused_2.wav | `wood_close_02.ogg` (100 CC0 metal and wood SFX); `wood_close_02.ogg` (100 CC0 metal and wood SFX) |
-| unit_1.wav | `beltHandle1.ogg` (50 RPG sound effects (Kenney)) |
-| unit_2.wav | `beltHandle2.ogg` (50 RPG sound effects (Kenney)) |
+| unit_1.wav | `handleSmallLeather.ogg` (50 RPG sound effects (Kenney)) |
+| unit_2.wav | `handleSmallLeather2.ogg` (50 RPG sound effects (Kenney)) |
 | unit_3.wav | `clothBelt2.ogg` (50 RPG sound effects (Kenney)) |
 | unit_4.wav | `clothBelt.ogg` (50 RPG sound effects (Kenney)) |
 | order_1.wav | `Equip.wav` (Sound FX Starter Pack Vol. 1) |

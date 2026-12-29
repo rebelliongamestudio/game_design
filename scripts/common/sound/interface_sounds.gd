@@ -14,6 +14,7 @@ signal heard(kind: String, take: String)
 const GROUP := &"interface_sounds"
 const KIND := &"interface_sound"       ## a button's own kind, "" for a silent one
 const SHOWN := &"interface_sound_shown"  ## whether a watched sheet was heard to open
+const SHEETS: Array[String] = ["open", "close"]
 
 var __hold_s := 0.0
 var __quiet_s := 0.0
@@ -21,7 +22,7 @@ var __due: InterfaceSound  ## the highest asked for while the hold runs, null fo
 var __wait_s := 0.0
 var __wait_frames := 0
 var __quiet_left := 0.0
-var __last_priority := 0
+var __last: InterfaceSound  ## what was heard last
 var __turns: Dictionary[String, int] = {}  ## kind -> its next take
 var __streams: Dictionary[String, AudioStream] = {}
 
@@ -75,13 +76,19 @@ func _exit_tree() -> void:
 ## Asks for `kind`: heard after the hold, unless a higher one is asked for first.
 func ask(kind: String) -> void:
 	var sound: InterfaceSound = LookTables.all().interface_sounds.get(kind)
-	if sound == null or (__quiet_left > 0.0 and sound.priority < __last_priority):
+	if sound == null or (__quiet_left > 0.0 and __follows_too_close(sound)):
 		return
 	if __due == null:
 		__wait_s = __hold_s
 		__wait_frames = 2
 	if __due == null or sound.priority > __due.priority:
 		__due = sound
+
+
+## Within the quiet after a sound: whatever is below it, and a second sheet of the same press
+## (one Esc may put two away).
+func __follows_too_close(sound: InterfaceSound) -> bool:
+	return sound.priority < __last.priority or (sound == __last and sound.kind in SHEETS)
 
 
 func _process(delta: float) -> void:
@@ -93,7 +100,7 @@ func _process(delta: float) -> void:
 	if __wait_s <= 0.0 and __wait_frames <= 0:
 		var due := __due
 		__due = null
-		__last_priority = due.priority
+		__last = due
 		__quiet_left = __quiet_s
 		__sound(due)
 

@@ -103,6 +103,23 @@ func test_a_button_may_be_silent() -> void:
 	assert_eq(__heard.size(), 0)
 
 
+func test_two_sheets_put_away_at_once_are_heard_once() -> void:
+	__sounds.ask("close")
+	await wait_process_frames(3)
+	__sounds.ask("close")
+	await __settle()
+	assert_eq(__heard, ["close"] as Array[String])
+
+
+func test_an_orders_answer_is_heard() -> void:
+	var paid := OrderOutcome.new("ARMY_RECRUIT")
+	paid.effects.append(Change.OfMetric.new("treasury", -40.0))
+	assert_eq(Session.heard_as(paid), "coin")
+	assert_eq(Session.heard_as(OrderOutcome.new("ARMY_DRILL")), "order")
+	assert_eq(Session.heard_as(OrderOutcome.refused("ARMY_DRILL", Msg.make("x"))), "refused")
+	assert_eq(Session.heard_as(OrderOutcome.new("DECREE_LAW")), "")
+
+
 ## GameRoot makes the player, and its title's buttons are heard.
 func test_the_game_has_one() -> void:
 	__sounds.free()
