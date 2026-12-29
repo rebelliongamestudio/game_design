@@ -6,7 +6,7 @@
 render_priority = 0
 shader = ExtResource("1_eroad")
 shader_parameter/colour = Color(0.56, 0.165, 0.125, 0.95)
-shader_parameter/width_m = 0.008
+shader_parameter/width_m = 0.011
 shader_parameter/lift_m = 0.0007
-shader_parameter/dash_m = 0.012
-shader_parameter/gap_m = 0.009
+shader_parameter/dash_m = 0.016
+shader_parameter/gap_m = 0.011

@@ -89,8 +89,13 @@ static func broken_lines(routes_: Array, ends: Dictionary, rect: Rect2, gap_px: 
 	return out
 
 
+## The cosine of the bend from which on a ribbon ends and begins anew: the sides of two legs that double back, met half way,
+## would lie along the line and leave it no width.
+const HAIRPIN := 0.0
+
+
 ## A ribbon down each line (table metres, the town first): two vertices at
-## each point ON the line, NORMAL the side each grows toward (the shader
+## each point ON the line (four at a hairpin), NORMAL the side each grows toward (the shader
 ## widens them by its own width_m), UV.x the metres run from the line's
 ## start (from `starts`' entry for it when given: a broken line's tick runs
 ## negative, drawn whole), UV.y 0 / 1 across. Null when there is nothing to draw.
@@ -104,24 +109,22 @@ static func ribbon(lines_: Array, starts: Array = []) -> ArrayMesh:
 		var n := pts.size()
 		if n < 2:
 			continue
-		var base := verts.size()
 		var run := float(starts[li]) if li < starts.size() else 0.0
 		for i in n:
 			if i > 0:
 				run += pts[i].distance_to(pts[i - 1])
-			var dir := Vector3.ZERO
-			if i > 0:
-				dir += (pts[i] - pts[i - 1]).normalized()
-			if i < n - 1:
-				dir += (pts[i + 1] - pts[i]).normalized()
-			var side := Vector3(-dir.z, 0.0, dir.x).normalized() if Vector2(dir.x, dir.z).length_squared() > 0.0 else Vector3.RIGHT
-			for s: float in [1.0, -1.0]:
-				verts.append(pts[i])
-				normals.append(side * s)
-				uvs.append(Vector2(run, 0.0 if s > 0.0 else 1.0))
-		for i in n - 1:
-			var a := base + i * 2
-			idx.append_array([a, a + 1, a + 2, a + 1, a + 3, a + 2])
+			var before := (pts[i] - pts[i - 1]).normalized() if i > 0 else Vector3.ZERO
+			var after := (pts[i + 1] - pts[i]).normalized() if i < n - 1 else Vector3.ZERO
+			var bent := i > 0 and i < n - 1 and before.dot(after) < HAIRPIN
+			for dir: Vector3 in ([before, after] if bent else [before + after]):
+				var side := Vector3(-dir.z, 0.0, dir.x).normalized() if Vector2(dir.x, dir.z).length_squared() > 0.0 else Vector3.RIGHT
+				for s: float in [1.0, -1.0]:
+					verts.append(pts[i])
+					normals.append(side * s)
+					uvs.append(Vector2(run, 0.0 if s > 0.0 else 1.0))
+			if i < n - 1:   # from the last two vertices here to the first two of the next point
+				var a := verts.size() - 2
+				idx.append_array([a, a + 1, a + 2, a + 1, a + 3, a + 2])
 	if idx.is_empty():
 		return null
 	var arrays := []

@@ -51,9 +51,13 @@ func draw(ci: CanvasItem, shown: Dictionary[String, Rect2], roads: Array[RoadLab
 	for road in roads:
 		var words := words_of(road.age)
 		var slip := __slip(Rect2(road.at, Vector2.ZERO), words)
-		slip.position += Vector2(0.0, slip.size.y)   # beside the line, which it would hide
-		if not shown.values().any(func(plate: Rect2) -> bool: return plate.intersects(slip)):   # from far out the camp's name says it all
+		slip.position.y += slip.size.y   # beside the line, which it would hide
+		if __free(slip, shown):
 			__write(ci, slip, words)
+		elif road.age > 0:   # from far out the camp's name says it all, but not how old the news is
+			slip.position.y -= slip.size.y * 2.0
+			if __free(slip, shown):
+				__write(ci, slip, words)
 	for host in shown:
 		var box := Rect2(shown[host].position + Vector2(0.0, (shown[host].size.y - plate_px.y) / 2.0), plate_px)
 		ci.draw_rect(box, paper)
@@ -67,6 +71,10 @@ func draw(ci: CanvasItem, shown: Dictionary[String, Rect2], roads: Array[RoadLab
 static func words_of(age: int) -> String:
 	return Words.say(null, null, "ui.map.enemy_road") if age <= 0 \
 		else Words.say(null, null, "ui.map.enemy_road_news", {"ago": Msg.make("sighting.ago", {"n": age})})
+
+
+static func __free(slip: Rect2, shown: Dictionary[String, Rect2]) -> bool:
+	return not shown.values().any(func(plate: Rect2) -> bool: return plate.intersects(slip))
 
 
 func __name() -> String:
