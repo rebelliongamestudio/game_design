@@ -542,6 +542,18 @@ static func map_snapshot(repo: DataRepository, state: GameState, realm: String) 
 					out.battle_signals.append(__flag(id, side, "herald", herald))
 	return out
 
+## Whether men of `realm` stand in a battle where a round has been fought: they know it, whatever they see.
+static func is_fighting(repo: DataRepository, state: GameState, realm: String) -> bool:
+	for battle: Battle in state.battles:
+		if battle.rounds <= 0:
+			continue
+		for side: String in Battle.SIDES:
+			for code: String in battle.side(side).units:
+				if state.regiments.has(code) and ArmySystem.realm_of(repo, code, state) == realm:
+					return true
+	return false
+
+
 ## The sieges the crown lays or suffers, in the order of their towns.
 static func __rings(repo: DataRepository, state: GameState, realm: String) -> Array[BattleMapView.Ring]:
 	var out: Array[BattleMapView.Ring] = []

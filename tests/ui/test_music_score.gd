@@ -138,6 +138,32 @@ func test_the_stand_off_comes_at_once_and_lingers() -> void:
 	assert_eq(__step(root, 2.0), "map")
 
 
+## The first blows bring the battle's own, two pieces by turns; the talk goes over it, and it stays a
+## moment after the last battle.
+func test_the_battle_is_heard_from_the_first_blows() -> void:
+	var root := await _to_parley(1)
+	root.score().set_process(false)
+	assert_eq(__step(root), "standoff")
+	session.fixture(func(s: GameState) -> void: s.day_resolution = null)
+	assert_eq(__step(root), "standoff", "no blow has fallen")
+	session.fixture(func(s: GameState) -> void: Battle.edit_all(s)[0].rounds = 1)
+	assert_eq(__step(root), "battle", "at once, though the stand-off lingers")
+	var pieces := __cue_named("battle").pieces
+	assert_eq(root.score().player().stream.resource_path, pieces[0].file)
+	root.score().player().finished.emit()
+	__step(root, pieces[0].gap_s + 0.1)
+	assert_eq(root.score().player().stream.resource_path, pieces[1].file, "then the other")
+	var id: String = session.kernel.state.characters.keys()[0]
+	root._switch_to(GameShell.State.CONVERSATION)
+	(root.current_screen as ConversationScene).start([ConversationBeats.OfMinister.of(id, Msg.ok())] as Array[ConversationBeats.Beat], TickReport.new())
+	assert_eq(__step(root), "council", "words are heard over it")
+	root._switch_to(GameShell.State.COURT)
+	assert_eq(__step(root, __cue_named("council").linger_s), "battle")
+	session.fixture(func(s: GameState) -> void: s.battles.clear())
+	assert_eq(__step(root, 1.0), "battle", "it does not stop with the last blow")
+	assert_eq(__step(root, __cue_named("battle").linger_s), "map")
+
+
 ## The lament is sung once, to its end, though the scene closes before it.
 func test_the_lament_is_heard_out_once() -> void:
 	var root := await __on_court()
