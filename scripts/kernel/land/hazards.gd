@@ -88,7 +88,8 @@ static func at_cell(state: GameState, cell: int) -> Array:
 				(index.get_or_add(c, []) as Array).append(id)
 		cache["index"] = index
 		cache["key"] = key
-	return ((cache["index"] as Dictionary).get(cell, []) as Array).filter(func(id: String) -> bool: return is_active(state, id))
+	var here: Array = (cache["index"] as Dictionary).get(cell, [])
+	return here if here.is_empty() else here.filter(func(id: String) -> bool: return is_active(state, id))
 
 
 static func at_point(repo: DataRepository, state: GameState, at: Vector2) -> Array:
