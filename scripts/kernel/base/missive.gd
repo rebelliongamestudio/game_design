@@ -294,7 +294,7 @@ func clone() -> Missive:
 
 
 func fingerprint() -> int:
-	return hash([super(), subject.key(), orders.size()])
+	return hash([super(), subject.key(), orders.map(func(offer: OrderOffer) -> int: return offer.fingerprint())])
 
 
 ## The letter `id` of `state`, to be written (StateRecord.edit).

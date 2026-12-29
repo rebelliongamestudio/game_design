@@ -91,4 +91,6 @@ func clone() -> TickReport:
 
 
 func fingerprint() -> int:
-	return hash([super(), suggestions.size(), claim_resolutions.size()])
+	return hash([super(), suggestions.map(func(s: Dictionary) -> Array:
+			return [s["seat"], s["request"].fingerprint(), s["pitch_key"], s["tradeoff"], s.get("source", "concern")]),
+		claim_resolutions.map(func(r: Claim.Reckoning) -> int: return r.fingerprint())])

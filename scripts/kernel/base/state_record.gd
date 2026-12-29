@@ -99,7 +99,8 @@ func _flat() -> Array[String]:
 
 
 ## The fields the class saves, copies and hashes itself, in its own to_dict, read, clone and
-## fingerprint: a value no list can carry, such as a MapTarget, which is not a record.
+## fingerprint: a value no list can carry, such as a MapTarget, which is not a record. The
+## fingerprint reads what such a value holds, not only that it is there (test_fingerprints.gd).
 func _by_hand() -> Array[String]:
 	return []
 
