@@ -1868,6 +1868,9 @@ msgstr "收成"
 msgid "card.field.wealth"
 msgstr "财富"
 
+msgid "card.field.wasted"
+msgstr "清野"
+
 msgid "card.field.weather"
 msgstr "天气"
 
@@ -2461,6 +2464,10 @@ msgstr "{character}"
 msgid "card.waste_land.yield"
 msgid_plural "card.waste_land.yield"
 msgstr[0] "{n} 个月内粮、牛、羊少收 {pct}%"
+
+msgid "card.wasted"
+msgid_plural "card.wasted"
+msgstr[0] "粮仓和田地已烧毁，{n} 个月后恢复"
 
 msgid "card.weather_roads"
 msgstr "{weather} — {roads}"

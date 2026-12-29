@@ -93,6 +93,32 @@ func test_a_hungry_host_finds_nothing_and_the_land_recovers_in_ten_months() -> v
 	assert_false(Hazards.is_active(s, "wasted:" + province))
 
 
+func test_the_province_s_card_says_it_and_when_it_is_whole_again() -> void:
+	var said := func() -> Array: return MapCards.province_card(repo, s, province).facts.filter(
+		func(f: FactCard.Fact) -> bool: return f.code == "wasted").map(func(f: FactCard.Fact) -> Variant: return f.text)
+	assert_eq(said.call(), [])
+	actions.execute(__order(), s)
+	__ride()
+	assert_eq(said.call(), [Msg.make("card.wasted", {"n": 10})])
+	for i in 9:
+		__month()
+	assert_eq(said.call(), [Msg.make("card.wasted", {"n": 1})])
+	__month()
+	assert_eq(said.call(), [])
+
+
+func test_a_card_in_full_says_it_once() -> void:
+	var crowns: String = MapManors.controlled_provinces(repo, s)[0]
+	actions.execute(__order(crowns), s)
+	__ride()
+	var card := MapCards.province_card(repo, s, crowns)
+	assert_true(card.is_full())
+	var codes := card.facts.map(func(f: FactCard.Fact) -> String: return f.code)
+	assert_eq(codes.count("wasted"), 1)
+	assert_false(card.facts.any(func(f: FactCard.Fact) -> bool: return f.code == "hazard" \
+		and (f.text as Dictionary)["params"]["hazard"] == Msg.make("hazard.label.wasted", {"province": crowns})))
+
+
 func test_the_harvest_of_its_grain_and_herds_falls_and_nothing_else_s() -> void:
 	actions.execute(__order(), s)
 	__ride()
