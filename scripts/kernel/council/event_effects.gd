@@ -44,9 +44,10 @@ class LawSet:
 ## An army order the king gives by his answer: whoever takes the answer carries it out (AnswerOrders).
 class Ordered:
 	extends Effect
-	const ALWAYS: Array[String] = ["action_code"]
+	const ALWAYS: Array[String] = ["action_code", "reason"]
 
 	var action_code := ""
+	## What is ordered. No save holds it: it is carried out before the answer's outcome is told.
 	var request: ActionRequest
 
 
@@ -57,6 +58,16 @@ class Ordered:
 
 	func _always() -> Array[String]:
 		return ALWAYS
+
+
+	func _by_hand() -> Array[String]:
+		return ["request"]
+
+
+	func clone() -> StateRecord:
+		var ordered: Ordered = super()
+		ordered.request = request
+		return ordered
 
 
 ## `reason_label`: the reason of a metric or gold line whose own op names none
