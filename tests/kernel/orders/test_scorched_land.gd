@@ -119,6 +119,21 @@ func test_a_card_in_full_says_it_once() -> void:
 		and (f.text as Dictionary)["params"]["hazard"] == Msg.make("hazard.label.wasted", {"province": crowns})))
 
 
+func test_what_is_left_of_the_fire_goes_down_by_the_day() -> void:
+	assert_eq(ScorchedLand.burnt_permille(s).size(), 0)
+	actions.execute(__order(), s)
+	__ride()
+	var burnt := ScorchedLand.burnt_permille(s)
+	assert_eq(burnt.keys(), [province])
+	s.day = 1
+	assert_eq(ScorchedLand.burnt_permille(s)[province], 1000)
+	s.day = 16
+	assert_eq(ScorchedLand.burnt_permille(s)[province], 950)
+	for i in 10:
+		__month()
+	assert_eq(ScorchedLand.burnt_permille(s).size(), 0)
+
+
 func test_the_harvest_of_its_grain_and_herds_falls_and_nothing_else_s() -> void:
 	actions.execute(__order(), s)
 	__ride()

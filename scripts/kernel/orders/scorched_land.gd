@@ -84,6 +84,19 @@ static func months_left(state: GameState, province: String) -> int:
 	return state.hazards[id].months_left(state) if Hazards.is_active(state, id) else 0
 
 
+## The provinces that lie waste, each with what is left of its fire, 1000 the day the months begin and 0 when they are
+## over, by the day.
+static func burnt_permille(state: GameState) -> Dictionary[String, int]:
+	var out: Dictionary[String, int] = {}
+	for id: String in Hazards.active_ids(state):
+		var h := state.hazards[id]
+		if h.kind == HAZARD_KIND and h.end > h.start:
+			var days := (h.end - state.tick) * Calendar.DAYS_PER_TICK - (state.day - 1)
+			@warning_ignore("integer_division")  # whole per mille
+			out[id.trim_prefix(HAZARD_PREFIX)] = clampi(days * 1000 / ((h.end - h.start) * Calendar.DAYS_PER_TICK), 0, 1000)
+	return out
+
+
 ## What the order asks and what it brings; for a province whose house will lay it aside, that and what it costs all the same.
 static func terms(repo: DataRepository, state: GameState, province: String) -> FactCard:
 	var realm := repo.resolve_realm("player_realm")

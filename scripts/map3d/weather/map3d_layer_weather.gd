@@ -27,6 +27,10 @@ var _now: Map3DWeatherField.Drawn  # null before the first
 var _next: Map3DWeatherField.Drawn
 var _tex: Dictionary = {}  # ground_now, ground_next, fall_now, fall_next
 var _blend := 0.0
+## The scorched land as last drawn, and whether there is any.
+const SCORCH_STEPS := 60
+var _scorch_key := 0
+var _scorched := false
 var _key_changed := false
 var _turns := 0
 var _maps := 0
@@ -98,6 +102,9 @@ func ground_uniforms() -> Dictionary:
 		# raw sRGB, turned linear in the shader (the heat stops' way)
 		"weather_mud_color": look.mud_color, "weather_snow_color": look.snow_color,
 		"weather_wet_color": look.wet_color, "weather_haze_color": look.haze_color}
+	if _tex.has("scorch"):
+		out.merge({"weather_scorch": _tex["scorch"], "weather_scorch_on": float(_scorched), "weather_scorch_char": look.scorch_char,
+			"weather_scorch_ash": look.scorch_ash, "weather_scorch_stubble": look.scorch_stubble})
 	var floats := look.ground_floats()
 	for key: String in floats:
 		out["weather_" + key] = floats[key]
@@ -174,6 +181,7 @@ func step() -> void:
 			_key_changed = true
 		_key = key
 		_spell = now_spell
+	_lay_scorch(st)
 	if b.turned > 0.0:
 		finish_next()  # the blend needs it now
 	# while this spell's maps are on their way it is shown by the slot that has them, the next one's
@@ -199,6 +207,32 @@ func step() -> void:
 		if not (lit is float and is_equal_approx(lit, 1.0)):
 			_apply_uniforms()
 		_mat.call("set_shader_param", "weather_blend", _blend)
+
+
+## The land laid waste, drawn again when what is left of its fire has moved by a step (SCORCH_STEPS over its months).
+func _lay_scorch(st: GameState) -> void:
+	var left: Dictionary[String, int] = game.per_revision(&"scorched_land", func() -> Dictionary[String, int]:
+		return ScorchedLand.burnt_permille(st))
+	var key := left.hash() if left.is_empty() else [left.keys(), left.values().map(func(p: int) -> int:
+		return ceili(float(p * SCORCH_STEPS) / 1000.0))].hash()
+	if key == _scorch_key:
+		return
+	_scorch_key = key
+	var by_cell: Dictionary[int, float] = {}
+	for province in left:
+		for cell in st.hazards[ScorchedLand.hazard_of(province)].cells:
+			by_cell[cell] = float(left[province]) / 1000.0
+	var img := field.scorch(by_cell)
+	if _tex.has("scorch"):
+		(_tex["scorch"] as ImageTexture).update(img)
+	else:
+		_tex["scorch"] = ImageTexture.create_from_image(img)
+	if _scorched == by_cell.is_empty():
+		# the first land burned, or the last whole again: only then has anybody to be told
+		_scorched = not by_cell.is_empty()
+		_maps += 1
+		_turns += 1
+		_apply_uniforms()
 
 
 ## Builds the next spell's field from `kinds` on a worker.

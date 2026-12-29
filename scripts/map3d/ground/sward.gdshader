@@ -53,6 +53,12 @@ uniform float weather_dim = 0.2;
 uniform float weather_flat = 0.25;
 uniform float weather_wet_dark = 0.22;
 uniform vec4 weather_snow_color = vec4(0.91, 0.93, 0.94, 1.0);
+uniform highp sampler2D weather_scorch : filter_linear, repeat_disable;
+uniform float weather_scorch_on = 0.0;
+uniform float weather_scorch_grass = 0.6;
+uniform float weather_scorch_patch_m = 520.0;
+uniform vec4 weather_scorch_char = vec4(0.17, 0.15, 0.14, 1.0);
+uniform vec4 weather_scorch_stubble = vec4(0.47, 0.41, 0.29, 1.0);
 
 varying vec3 v_tone;
 varying vec3 v_up;
@@ -76,12 +82,16 @@ void vertex() {
 	float blade = stand.w * tall * (1.0 - smoothstep(to_m * (1.0 - to_band), to_m, far))
 		* (from_m > 0.0 ? smoothstep(from_m * 0.8, from_m, far) : 1.0);
 	vec4 wx = vec4(0.0);  // wet, mud, snow, overcast
+	float scorch = 0.0;  // what is left of the fire on land laid waste
 	if (blade > 0.05 && weather_on > 0.0) {
 		vec2 wq = p / weather_warp_scale_m;
 		vec2 warp = vec2(wx_noise(wq), wx_noise(wq + vec2(17.3, 5.1))) * 2.0 - 1.0;
 		vec2 wuv = (p + warp * weather_warp_m - pack_origin) / m_per_px / (weather_step_px * vec2(textureSize(weather_now, 0)));
 		wx = mix(textureLod(weather_now, wuv, 0.0), textureLod(weather_next, wuv, 0.0), weather_blend);
 		blade *= 1.0 - smoothstep(0.1, 0.75, wx.b);  // under as the snow lies
+		if (weather_scorch_on > 0.0) {
+			scorch = textureLod(weather_scorch, wuv, 0.0).r;
+		}
 	}
 	if (blade > 0.05) {
 		vec4 tone = texelFetch(d1, at, 0);
@@ -91,6 +101,16 @@ void vertex() {
 		vec3 n = vec3(ground.x, sqrt(max(1.0 - dot(ground.xy, ground.xy), 0.0)), ground.y);
 		vec3 col = tone.rgb;
 		float corn = tone.a;
+		if (scorch > 0.0) {
+			// burned where the ground under it is (Map3DGroundTint): corn to stubble, grass to its roots
+			float edge = wx_noise(p / weather_scorch_patch_m + vec2(3.7, 11.9)) * 0.45 + 0.07
+				+ wx_noise(p / (weather_scorch_patch_m * 0.12) + vec2(5.3, 1.7)) * 0.25
+				+ wx_noise(p / (weather_scorch_patch_m * 0.02) + vec2(2.9, 8.3)) * 0.15;
+			scorch *= smoothstep(edge - 0.09, edge + 0.09, scorch * mix(weather_scorch_grass, 1.0, corn) * 1.35);
+			blade *= 1.0 - 0.8 * smoothstep(0.05, 0.6, scorch);
+			col = mix(col, mix(wx_linear(weather_scorch_stubble.rgb), wx_linear(weather_scorch_char.rgb),
+				smoothstep(0.3, 0.9, scorch)), smoothstep(0.0, 0.4, scorch));
+		}
 		float lush = ground.z;
 		vec2 hc = mod(round(corner / gap) + in_tile, 977.0);
 		float r1 = wx_hash(hc + 0.13);

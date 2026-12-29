@@ -150,3 +150,14 @@ func test_a_provinces_weather_is_a_cell_round_its_centre_not_a_blanket() -> void
 	for a in 8:
 		rim = minf(rim, field.sample(ground, c + Vector2.from_angle(a * TAU / 8.0) * r * 1.2).b)
 	assert_lt(rim, 0.5, "fading toward the border")
+
+
+func test_the_scorched_land_is_the_whole_province_and_nothing_else() -> void:
+	var left: Dictionary[int, float] = {}
+	for cell: int in MapManors.manors_of_province(repo, "haldock", state):
+		left[cell] = 0.5
+	var img := field.scorch(left)
+	assert_almost_eq(field.sample(img, _seat_px("haldock")).r, 0.5, 0.05)
+	assert_eq(field.sample(img, _seat_px("darland")).r, 0.0)
+	var none: Dictionary[int, float] = {}
+	assert_eq(field.scorch(none).get_data().count(0), field.size.x * field.size.y)

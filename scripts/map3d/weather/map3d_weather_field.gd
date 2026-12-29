@@ -182,6 +182,20 @@ func build_kinds(repo: DataRepository, kinds: Dictionary[String, String]) -> Dra
 	return out
 
 
+## The scorched land (ScorchedLand) as the ground wears it, one byte a texel: `left` is what is left of the fire by
+## cell, 0..1. The whole land that burned, not a weather's cell round its middle; its edges softened as a weather's.
+func scorch(left: Dictionary[int, float]) -> Image:
+	var bytes := PackedByteArray()
+	bytes.resize(size.x * size.y)
+	if not left.is_empty():
+		for t in _cells.size():
+			if left.has(_cells[t]):
+				bytes[t] = int(left[_cells[t]] * 255.0 + 0.5)
+	var out := Image.create_from_data(size.x, size.y, false, Image.FORMAT_R8, bytes)
+	_blur(out, look.field_blur_halvings)
+	return out
+
+
 ## Texel → province ordinal (-1 water) under the state's holdings: annexed
 ## manors carry their new province's weather, as Weather.at does.
 func _index_provinces(repo: DataRepository, state: GameState) -> void:

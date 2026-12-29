@@ -238,6 +238,10 @@ var _hour := -1.0
 ## the 3D map — the look only, the kernel's
 ## weather is untouched.
 var _weather := ""
+
+## --waste PROVINCE[,MONTHS] (with --screen root): the crown has laid that province waste (ScorchedLand), so many
+## months ago (none without it).
+var _waste := PackedStringArray()
 ## --march3d fx,fy (with --screen root) plays the player's march:
 ## a left click on the first regiment's
 ## piece opens its orders (with --box3d a right click on the first one selected, so
@@ -625,6 +629,8 @@ func _ready() -> void:
 		elif args[i] == "--hover3d":
 			var hparts := args[i + 1].split(",")
 			_hover3d = Vector2(float(hparts[0]), float(hparts[1]))
+		elif args[i] == "--waste":
+			_waste = args[i + 1].split(",")
 		elif args[i] == "--weather":
 			_weather = args[i + 1]
 		elif args[i] == "--hour":
@@ -878,6 +884,15 @@ func _ready() -> void:
 			return
 	else:
 		session.run(&"start_campaign", [_seed])
+	if not _waste.is_empty():
+		session.fixture(func(s: GameState) -> void:
+			var repo := session.kernel.data
+			var rider := ScorchedLand.send(repo, s, _waste[0])
+			s.couriers.erase(rider)
+			ScorchedLand.arrive(repo, s, rider)
+			var ago := int(_waste[1]) if _waste.size() > 1 else 0
+			s.hazards[ScorchedLand.hazard_of(_waste[0])].start -= ago
+			s.hazards[ScorchedLand.hazard_of(_waste[0])].end -= ago)
 	if _summoned:
 		session.fixture(func(s: GameState) -> void: SuiteData.summoned(session.kernel.data, s))
 	if _figure != "":
