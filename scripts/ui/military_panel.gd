@@ -82,13 +82,13 @@ func refresh() -> void:
 		counts[u] = 0
 	for row: Unit in _regiments_of(mine):
 		var code := row.regiment_code
-		var reading := KnownStrength.known_unit(data, state, code)
+		var reading := session.kernel.sight.reading_of(code)
 		readings[code] = reading
 		if reading == null:
 			unknown += 1
 			unknown_arms[Units.arm_of(data, row)] = true
 			continue
-		dated = dated or KnownStrength.awaits_report(data, state, code)
+		dated = dated or session.kernel.sight.awaits_report(code)
 		var count := reading.fit + reading.wounded
 		counts[Units.arm_of(data, row)] += count
 		total += count
@@ -123,7 +123,7 @@ func refresh() -> void:
 		var said := Words.say(data, state, "ui.military.awaiting")
 		if reading != null:
 			said = Words.say(data, state, "ui.military.people", {"count": RealmDashboard.compact(reg_size)})
-			if KnownStrength.awaits_report(data, state, code):
+			if session.kernel.sight.awaits_report(code):
 				said += Words.say(data, state, "ui.military.observed", {"date": Calendar.date_of_day(reading.day)})
 			else:
 				said += _equipment_note(data, r, main_arm)
@@ -179,7 +179,7 @@ func _row(text: String) -> Label:
 ## strength: the kingdom's row keeps its common-talk magnitude, and this
 ## line beneath says what was seen, where and when. This is a KINGDOM-level
 ## match (any missive whose subject's province belongs to `code`), which
-## Intel.estimate() cannot express.
+## SightAnswers cannot express.
 static func sighting(repo: DataRepository, state: GameState, land: LandAnswers, code: String) -> String:
 	var found := MissiveLog.newest_with(state, "troops_foreign", func(m: Missive, _fact: Missive.Fact) -> bool:
 		return m.kind == "spy" and land.realm_at(m.subject) == code)

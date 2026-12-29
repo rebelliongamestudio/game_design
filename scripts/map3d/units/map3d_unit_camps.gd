@@ -130,7 +130,7 @@ func __sort(ctx: Map3DContext, game: Map3DGameView, pieces: Dictionary) -> void:
 		var want := Want.new()
 		want.code = code
 		want.phase = held.phase
-		want.size = size_for(ctx.repo, KnownStrength.men_drawn(ctx.repo, game.state(), code))
+		want.size = size_for(ctx.repo, game.sight.men_drawn(code))
 		want.cloth = Map3DUnitDress.cloth_of(ctx.repo, game.units.row(code))
 		__wanted[held.site.at()] = want
 

@@ -551,7 +551,7 @@ func _sync_scouts() -> void:
 	if now == __fans_of and game.revision() >= 0:
 		return
 	__fans_of = now
-	_scouts.sync(self, ctx.repo, ctx.meta, Map3DUnitScout.wanted(ctx.repo, game.state(), _build.pieces,
+	_scouts.sync(self, ctx.repo, ctx.meta, Map3DUnitScout.wanted(game.sight, _build.pieces,
 		_walk.shown_positions(), _walk.yaws()), scout_rings, scout_spokes)
 
 

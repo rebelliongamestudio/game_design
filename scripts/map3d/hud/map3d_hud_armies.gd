@@ -143,9 +143,9 @@ func __standing(observations: Dictionary) -> Array[Map3DSymbolPoint]:
 		var point := symbols.point_of(ctx.repo, reg, Vector2.ZERO, hues[realm])
 		point.world = ctx.ground_of_pack(src.game.units.position_of(reg.regiment_code))
 		out.append(point)
-	for ghost: Dictionary in observations["ghosts"]:
-		var point := symbols.ghost_of(Sighting.GHOST_CODE + String(ghost["key"]), Vector2.ZERO)
-		point.world = ctx.ground_of_pack(MapCoords.metres_to_pack(ctx.repo, Vector2i(ghost["x_m"], ghost["y_m"])))
+	for ghost: Sight.Ghost in observations["ghosts"]:
+		var point := symbols.ghost_of(Sighting.GHOST_CODE + ghost.key, Vector2.ZERO)
+		point.world = ctx.ground_of_pack(MapCoords.metres_to_pack(ctx.repo, ghost.at))
 		out.append(point)
 	__stands = out
 	__stands_key = key
@@ -215,11 +215,8 @@ func _cut() -> Array:
 		var sp := camera.unproject_position(ground) / s
 		if frame.has_point(sp):
 			var code := r.regiment_code
-			var men := Sight.men_of(repo, src.game.state(), code)
-			var text := str(men)
-			if src.game.fogged(code):
-				# an enemy unit the crown sees: its men as the seers' estimate (Sighting)
-				text = "≈" + Msg.num(Sight.about(repo, men, int(repo.bal("player_sight_estimate_quality")), 0))
+			var men := src.game.sight.reckoned_men(code)
+			var text := "≈" + Msg.num(men) if src.game.fogged(code) else str(men)
 			points.append(ArmyCounters.Point.at(r, sp, text))
 	if points.is_empty():
 		return []

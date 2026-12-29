@@ -60,23 +60,22 @@ func test_dev_mode_is_unchanged() -> void:
 	_two_foes()
 	ctx.game.dev = true
 	assert_eq(_codes(ctx.game.regiments()), _codes(ArmySystem.roster(repo, s).values()), "every realm's units")
-	assert_eq(ctx.game.ghosts(), [], "no ghost: everything stands")
+	assert_eq(ctx.game.ghosts().size(), 0, "no ghost: everything stands")
 	assert_false(ctx.game.fogged(String(s.foes.keys()[0])))
 
 
 func test_a_foe_that_moves_out_of_sight_leaves_the_map_and_becomes_a_ghost() -> void:
 	var foes := _two_foes()
 	Sight.update(repo, s)
-	assert_eq(ctx.game.ghosts(), [], "seen now: its piece, no ghost")
+	assert_eq(ctx.game.ghosts().size(), 0, "seen now: its piece, no ghost")
 	var e: Regiment = s.foes[foes[0]]
 	var was := e.at()
 	Play.place(repo, s, foes[0], was + Vector2i(3 * Sight.sight_m(repo), 0), ArmySystem.ORDER_STANDBY)
 	assert_false(foes[0] in _codes(ctx.game.regiments()), "the cache follows the move")
 	var gs := ctx.game.ghosts()
 	assert_eq(gs.size(), 1)
-	assert_eq([String(gs[0]["key"]), int(gs[0]["x_m"]), int(gs[0]["y_m"]), String(gs[0]["source"])],
-		[foes[0], was.x, was.y, "seen"])
-	assert_eq(String(gs[0]["label"]), Units.label_of(repo, foes[0], s))
+	assert_eq([gs[0].key, gs[0].at, gs[0].source], [foes[0], was, "seen"])
+	assert_eq(gs[0].label, Units.label_of(repo, foes[0], s))
 
 
 func test_same_day_personnel_loss_removes_a_seen_foe_without_a_move() -> void:

@@ -41,6 +41,8 @@ var sieges: SiegeAnswers
 var people: PeopleAnswers
 ## What the views ask about the couriers and the decrees they carry.
 var couriers: CourierAnswers
+## What the views ask about what the king knows.
+var sight: SightAnswers
 ## The month's report, from the last month that closed.
 var current_report: TickReport
 ## Makes a new campaign from (data, seed): CampaignFactory.new_campaign unless
@@ -103,6 +105,7 @@ func _init(repo: DataRepository) -> void:
 	sieges = SiegeAnswers.new(data, __state_now)
 	people = PeopleAnswers.new(data, __state_now)
 	couriers = CourierAnswers.new(data, __state_now)
+	sight = SightAnswers.new(data, __state_now, __revision_now)
 	__commands = {
 		&"start_campaign": __start_campaign, &"load_campaign": __load_campaign,
 		&"save_campaign": __save_campaign, &"restart": __restart,

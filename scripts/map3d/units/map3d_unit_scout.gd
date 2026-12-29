@@ -1,6 +1,6 @@
 class_name Map3DUnitScout
 extends RefCounted
-## A marching crown unit's SCOUTING FAN: the sector it sweeps (`Sight.scout_shape`), a
+## A marching crown unit's SCOUTING FAN: the sector it sweeps (`SightAnswers.scouting`), a
 ## WORLD-space sibling of the pieces under the Units node (not a child of the tilted piece), at
 ## the piece's drawn XZ and turned to its drawn yaw. View-only: it has no owner (never saved) and
 ## nothing reaches the kernel. Every fan is the same (rings+1) x (spokes+1) lattice, UV u = share
@@ -68,24 +68,21 @@ func ground_of(terrain: Node, sea_y: float, lift_m: float) -> void:
 
 
 ## The fans wanted now, by the unit's code: one for each crown unit with a shown
-## piece that is marching with men (`Sight.scout_shape` says which; a foe, a ghost, a fleet
+## piece that is marching with men (`SightAnswers.scouting` says which; a foe, a ghost, a fleet
 ## has none), at `shown_xz` (where it is drawn, world XZ), turned to its `yaw`.
-static func wanted(repo: DataRepository, st: GameState, pieces: Dictionary, shown_xz: Dictionary, yaw: Dictionary) -> Dictionary[String, Fan]:
+static func wanted(sight: SightAnswers, pieces: Dictionary, shown_xz: Dictionary, yaw: Dictionary) -> Dictionary[String, Fan]:
 	var out: Dictionary[String, Fan] = {}
-	if st == null:
-		return out
+	var scouting := sight.scouting()
 	for code: String in pieces:
-		if code.begins_with(Sighting.GHOST_CODE) or not shown_xz.has(code) \
+		if not scouting.has(code) or not shown_xz.has(code) \
 				or not (pieces[code] as Map3DPiece).build.node.visible:
 			continue
-		var shape := Sight.scout_shape(repo, st, code)
-		if shape.is_empty():
-			continue
+		var shape := scouting[code]
 		var fan := Fan.new()
 		fan.at = shown_xz[code]
 		fan.yaw = float(yaw.get(code, 0.0))
-		fan.r_m = int(shape["r_m"])
-		fan.arc_deg = int(shape["arc_deg"])
+		fan.r_m = shape.r_m
+		fan.arc_deg = shape.arc_deg
 		out[code] = fan
 	return out
 

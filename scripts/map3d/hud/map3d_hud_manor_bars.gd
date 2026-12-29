@@ -1,6 +1,6 @@
 class_name Map3DHudManorBars
 extends Map3DHudPiece
-## MANORS' bars: over each manor ManorBars.rows names — every manor of a
+## MANORS' bars: over each manor SightAnswers.manor_bars names — every manor of a
 ## province the crown controls, and another only once a credible spy's report
 ## on it has come in — two bars standing on its ground: its PEOPLE and its
 ## WORTH a month (tax and goods in gold), each against its own kind's most
@@ -79,7 +79,7 @@ func rows() -> Array[ManorBar]:
 	var key := [st.tick, st.next_missive_id, st.manor_owner.size(), st.manor_province.size(),
 		DevMode.on, ctx.repo]
 	if key != _rows_key:
-		_rows = ManorBars.rows(ctx.repo, st)
+		_rows = src.game.sight.manor_bars()
 		_most_people = ManorBars.most_people(_rows)
 		_most_worth = ManorBars.most_worth(_rows)
 		_rows_key = key

@@ -73,21 +73,20 @@ func _cut(ctx: Map3DContext, game: Map3DGameView) -> void:
 			walk.settle(ctx, cam, game, code, piece)
 	# the GHOSTS (Map3DGameView.ghosts): where the crown last knew a foe, its unit's piece (a host's: its
 	# first column's) with the men it was reckoned at, whole when nobody knew, see-through, standing still
-	for g: Dictionary in game.ghosts():
-		var key := Sighting.GHOST_CODE + String(g["key"])
+	for g in game.ghosts():
+		var key := Sighting.GHOST_CODE + g.key
 		var men := Map3DBlock.full(ctx.repo)
-		if int(g["men"]) > 0:
-			men = mini(men, Map3DBlock.figures(ctx.repo, int(g["men"])))
+		if g.men > 0:
+			men = mini(men, Map3DBlock.figures(ctx.repo, g.men))
 		if pieces.has(key) and (pieces[key] as Map3DPiece).build.figures != men:
 			drop(key)
-		if not pieces.has(key) and build(ctx, key, game.units.row(Sight.model_unit(
-				game.state(), String(g["kind"]), String(g["code"]))), men) != null:
+		if not pieces.has(key) and build(ctx, key, game.units.row(g.model), men) != null:
 			Map3DCourierRide.fade((pieces[key] as Map3DPiece).build.node, ghost_alpha)
 			var ghost := Map3DAnimator.row_of(Map3DTables.all().animation, Map3DSituations.GHOST_STANDING)
 			Map3DUnitAction.play_row(ctx.repo, key, pieces[key], ghost.action, ghost.blend_s)
 		if pieces.has(key):
 			drawn[key] = true
-			walk.put(key, ctx.to_world(MapCoords.metres_to_pack(ctx.repo, Vector2i(int(g["x_m"]), int(g["y_m"])))))
+			walk.put(key, ctx.to_world(MapCoords.metres_to_pack(ctx.repo, g.at)))
 	for code: String in pieces.keys():  # no longer drawn: FREED, not hidden (hidden ones pile up)
 		if not drawn.has(code): part(ctx, game, code)
 	live = drawn.keys()
@@ -124,7 +123,7 @@ func piece_of(ctx: Map3DContext, game: Map3DGameView, code: String) -> Map3DPiec
 		drop(code)
 		was = null
 		if not left.is_empty(): walk.put(code, fought)
-	var figures := Map3DBlock.figures(ctx.repo, KnownStrength.men_drawn(ctx.repo, game.state(), code))
+	var figures := Map3DBlock.figures(ctx.repo, game.sight.men_drawn(code))
 	if figures == 0:
 		if pieces.has(code): drop(code)
 		return null
