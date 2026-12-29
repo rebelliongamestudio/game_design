@@ -114,8 +114,8 @@ func refresh() -> void:
 	var reg_top := 1.0
 	var mine_codes: Array = _regiments_of(mine).map(
 		func(r: Unit) -> String: return r.regiment_code)
-	for code: String in ArmySystem.ordered(data, state, mine_codes):
-		var r := Units.row(data, code, state)
+	for code: String in session.kernel.units.ordered(mine_codes):
+		var r := session.kernel.units.row(code)
 		var reading: KingReport.UnitReading = readings[code]
 		var reg_size := 0 if reading == null else reading.fit + reading.wounded
 		var main_arm := Units.arm_of(data, r)
@@ -157,7 +157,7 @@ func refresh() -> void:
 	if state.characters.has(marshal_id):
 		var m: Character = state.characters[marshal_id]
 		lines.append(Words.say(data, state, "ui.military.marshal", {"name": Msg.person(marshal_id),
-			"martial": int(m.skills["sk_martial"]), "quality": int(ArmyTraining.quality(data, state))}))
+			"martial": int(m.skills["sk_martial"]), "quality": int(session.kernel.units.training())}))
 	var hale: Character = state.characters.get("char_captain_hale")
 	if hale != null:
 		lines.append(Words.say(data, state, "ui.military.guard_captain", {"name": Msg.person(hale.id)}))
@@ -168,7 +168,7 @@ func refresh() -> void:
 	_officers.text = "\n".join(lines)
 
 func _regiments_of(kingdom_code: String) -> Array[Unit]:
-	return Units.regiments_of(session.kernel.data, kingdom_code, session.kernel.state)
+	return session.kernel.units.of_realm(kingdom_code)
 
 ## A plain text row for the neighbours block.
 func _row(text: String) -> Label:

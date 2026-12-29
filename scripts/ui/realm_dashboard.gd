@@ -159,7 +159,7 @@ func _people_of_crown() -> Dictionary:
 
 ## The same live personnel counts as the full host panel, in unit_types order.
 func _host_of() -> Dictionary:
-	return ArmySystem.personnel_by_arm(session.kernel.data, session.kernel.state, session.kernel.data.resolve_realm("player_realm"))
+	return session.kernel.units.people_by_arm(session.kernel.data.resolve_realm("player_realm"))
 
 ## 1234567 -> "1.2M", 45678 -> "46k", 512 -> "512".
 static func compact(v: float) -> String:

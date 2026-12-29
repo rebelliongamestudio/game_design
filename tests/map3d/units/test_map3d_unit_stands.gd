@@ -102,7 +102,7 @@ func test_a_piece_put_on_its_stand_faces_out_at_once() -> void:
 	var state := SuiteData.campaign(__ctx.repo, 7)
 	__ctx.game.state_fn = func() -> GameState: return state
 	var code := String(state.regiments.keys()[0])
-	var here := Map3DUnitWalk.target_xz(__ctx, __ctx.game, Units.row(__ctx.repo, code, state))
+	var here := Map3DUnitWalk.target_xz(__ctx, __ctx.game, code)
 	__stands.__ground.keep_off(PackedVector2Array([here + Vector2(-90, -90), here + Vector2(90, -90), here + Vector2(90, 90), here + Vector2(-90, 90)]))
 	var b := Map3DPieceBuild.new()
 	b.node = autofree(Node3D.new())

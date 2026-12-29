@@ -25,13 +25,13 @@ func _init(p_from := Vector2.ZERO, p_to := Vector2.ZERO, p_starts := 0.0, p_via 
 
 
 ## The day `code` marches from the day's `share` on: from where it is `drawn` (or `here`, past the
-## snap). `ground` as ArmyMarch.day_walk_of takes it.
-static func of(repo: DataRepository, state: GameState, code: String, meta: Dictionary,
+## snap). `ground` as UnitAnswers.day_walk_of takes it.
+static func of(repo: DataRepository, units: UnitAnswers, code: String, meta: Dictionary,
 		here: Vector2, drawn: Vector2, share: float, ground: MarchGround) -> Map3DDayMarch:
-	if state == null:
+	var walked := units.day_walk_of(code, ground)
+	if walked == null:
 		return Map3DDayMarch.new(here, here)
-	var start := here if drawn != here and drawn.distance_to(here) > Map3DUnits.snap_m(repo, state, code, meta) else drawn
-	var walked := ArmyMarch.day_walk_of(repo, state, code, ground)
+	var start := here if drawn != here and drawn.distance_to(here) > Map3DUnits.snap_m(repo, units, code, meta) else drawn
 	var way := PackedVector2Array()
 	for p: Vector2i in walked.passed + [walked.at]:
 		way.append(Map3DGeometry.pack_to_world(meta, MapCoords.metres_to_pack(repo, p)))

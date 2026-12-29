@@ -16,7 +16,7 @@ static func route_row(session: Session, key: String, fee := 0) -> Dictionary:
 ## A fleet's orders take no courier yet (CourierSystem.carries_orders), so
 ## its COMMIT and Cancel march read the rows that promise none.
 static func row_key(session: Session, key: String, code: String) -> String:
-	var reg := Units.row(session.kernel.data, code, session.kernel.state)
+	var reg := session.kernel.units.row(code)
 	if reg != null and not CourierSystem.carries_orders(reg) \
 			and key in ArmyOrderMenu.FLEET_ROWS:
 		return key + "_fleet"
@@ -38,8 +38,7 @@ static func refusal(session: Session, drafting: bool, action_code: String, code:
 		return paused_reason(session)
 	var req := ActionRequest.make(action_code, params.merged({"regiment": code}, true))
 	if action_code == "ARMY_MARCH":
-		var here := Units.position_of(session.kernel.data, session.kernel.state,
-			Units.row(session.kernel.data, code, session.kernel.state))
+		var here := session.kernel.units.position_of(code)
 		req.params["x"] = here.x
 		req.params["y"] = here.y   # where it stands: "already there" is no reason against a march
 	# a draft costs nothing until sealed: in the war room only the place can refuse it
@@ -128,8 +127,8 @@ static func __names(said: Dictionary, code: String) -> bool:
 static func slowest(session: Session, codes: Array) -> String:
 	var out := ""
 	for code: String in codes:
-		if out == "" or ArmyRoute.day_march_m(session.kernel.data, session.kernel.state, code) \
-				< ArmyRoute.day_march_m(session.kernel.data, session.kernel.state, out):
+		if out == "" or session.kernel.units.day_march_m(code) \
+				< session.kernel.units.day_march_m(out):
 			out = code
 	return out
 
@@ -192,7 +191,7 @@ static func siege_reqs(session: Session, codes: Array, town: String, carry: int,
 
 
 static func name_of(session: Session, code: String) -> String:
-	return Units.label_of(session.kernel.data, code, session.kernel.state, code)
+	return session.kernel.units.label_of(code, code)
 
 
 ## The rate a new supply point runs at: the line's own, else supply_rate_default.
@@ -232,7 +231,7 @@ static func stores_reqs(session: Session, c: String, carry: int, town: String) -
 	if town != "" and town != SupplyLines.town_of(session.kernel.state, c):
 		out.append(ActionRequest.make("SUPPLY_POINT_SET", {"regiment": c, "town": town, "rate": rate_of(session, c),
 			"with_column": true}))
-	if carry >= 0 and carry != ArmyStores.carry_of(session.kernel.data, Units.record_or_start(session.kernel.data, session.kernel.state, c)):
+	if carry >= 0 and carry != session.kernel.units.carry_days(c):
 		out.append(ActionRequest.make("SUPPLY_CARRY_SET", {"regiment": c, "days": carry}))
 	return out
 

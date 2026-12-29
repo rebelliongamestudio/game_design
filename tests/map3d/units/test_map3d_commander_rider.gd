@@ -40,6 +40,7 @@ func _clip(rider: Map3DCommanderRider) -> String:
 func test_a_commanded_unit_leads_the_kings_own_too() -> void:
 	var repo := SuiteData.repo()
 	var state := SuiteData.campaign(repo, 7)
+	var units := UnitAnswers.new(repo, func() -> GameState: return state)
 	var royal := 0
 	for reg: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), state):
 		var code := reg.regiment_code
@@ -47,10 +48,10 @@ func test_a_commanded_unit_leads_the_kings_own_too() -> void:
 		if reg.is_royal:
 			royal += 1
 			assert_true(led, "the fixture's royal unit has its commander in the engine")
-		assert_eq(Map3DCommanderRider.leads(reg, state), led, code)
+		assert_eq(Map3DCommanderRider.leads(code, units), led, code)
 	assert_gt(royal, 0)
-	assert_false(Map3DCommanderRider.leads(Unit.from_row({"regiment_code": "nobody"}), state), "no roster, no commander")
-	assert_false(Map3DCommanderRider.leads(Unit.from_row({"regiment_code": "nobody"}), null), "the editor's preview has no state")
+	assert_false(Map3DCommanderRider.leads("nobody", units), "no roster, no commander")
+	assert_false(Map3DCommanderRider.leads("nobody", UnitAnswers.new(repo, func() -> GameState: return null)), "the editor's preview has no state")
 
 
 func test_the_clip_follows_the_units_action_and_arm() -> void:
