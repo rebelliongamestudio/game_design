@@ -29987,6 +29987,9 @@ msgstr "Contour"
 msgid "ui.war.legend.courier"
 msgstr "Courier"
 
+msgid "ui.war.legend.enemy_road"
+msgstr "Enemy's road"
+
 msgid "ui.war.legend.ford"
 msgstr "Ford"
 

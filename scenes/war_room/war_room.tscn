@@ -12,6 +12,7 @@
 [ext_resource type="Script" uid="uid://cb5ix87vpi32" path="res://scripts/war_room/war_pieces.gd" id="7_qefqx"]
 [ext_resource type="Script" uid="uid://c576m3msu8lfr" path="res://scripts/war_room/war_plan_pieces.gd" id="8_72abi"]
 [ext_resource type="Material" uid="uid://r85rhispqi7e" path="res://scenes/war_room/materials/war_supply_broken.tres" id="8_bw32x"]
+[ext_resource type="Material" path="res://scenes/war_room/materials/war_enemy_road.tres" id="8_eroad"]
 [ext_resource type="Script" uid="uid://d4ak510hs1jur" path="res://scripts/war_room/war_pennants.gd" id="8_g585r"]
 [ext_resource type="Material" uid="uid://cycle4e3ffy1l" path="res://scenes/war_room/materials/war_window_lattice.tres" id="8_tg8as"]
 [ext_resource type="PackedScene" uid="uid://babvht1dx5p4h" path="res://assets/3D/war_room/rack/rack.glb" id="9_gv1wf"]
@@ -332,6 +333,12 @@ cast_shadow = 0
 unique_name_in_owner = true
 editor_description = "The crown's BROKEN (FRONT) supply lines (WarSupplyFlow.broken_lines): its mesh is laid in code from the state and the pieces; its look is war_supply_broken.tres."
 material_override = ExtResource("8_bw32x")
+cast_shadow = 0
+
+[node name="EnemyRoad" type="MeshInstance3D" parent="Viewport"]
+unique_name_in_owner = true
+editor_description = "The enemy's supply roads the crown knows of (EnemyFood.roads): the mesh is laid in code (WarSupplyMarks), whole where the wagons roll and in dashes beyond a cut; its look is war_enemy_road.tres."
+material_override = ExtResource("8_eroad")
 cast_shadow = 0
 
 [node name="Pieces" type="Node3D" parent="Viewport" unique_id=1468745768]

@@ -268,7 +268,7 @@ A host whose road brings too little goes down by steps, by the days of food all 
 `EnemyFood`.
 
 - **News of a host over the border** comes on each day the crown sees one of its columns, or a spy counts one: how well it is fed in a word (enough; short, from the first step; starving, from half rations on), where it stood, and the town it had taken. There is none of the foray, which has no road. The news is forgotten after `ghost_keep_days`, and once the host is at its camp again or has no men left. A garrison it left in a town makes no news of its food.
-- **The map** draws the road by that news: from the host's camp to the place where it was last seen, with the age of the news, and in dashes beyond a regiment of the king's that cuts it. The camp has a plate of its own.
+- **The map and the WAR ROOM's table** draw the road by that news: from the host's camp to the place where it was last seen, with the age of the news, and in dashes beyond a regiment of the king's that cuts it. The camp has a plate of its own. The table shows what of it lies on the laid sheets, as a line with bars across it, which none of the crown's own lines has.
 - **The host's card** says the same, with the marshal's judgement. The camp's says what a spy last counted in the depot, that the realm fills it each month, how old the news is, and what a regiment on the road does. Once the king's men have burned it, both cards say so, and the camp's says from which day it is filled again.
 - **Only a spy** within `spy_radius_km` of the camp counts the food in its depot, an estimate that stands for `foe_count_keep_days` (both in `data/intel/balance.csv`).
 - **The day's letter of the enemy** tells what is new: a road found, cut or open again, a host that goes short, starves or recovers, and one that goes home for hunger. Of a road cut or open again it tells only what the road on the king's map shows too.
@@ -722,7 +722,7 @@ The court is a war table: the realm's map in 3D, under its own day and night, wh
 
 ### The other rooms
 
-- **The WAR ROOM** is a separate 3D operations room (ink, vellum, brass, wax): sheets of the front, pieces for each regiment, a folio of orders and drafts, a blue front line that posts regiments, and the staff's plans.
+- **The WAR ROOM** is a separate 3D operations room (ink, vellum, brass, wax): sheets of the front with the crown's supply lines and the enemy's road as far as it is known, pieces for each regiment, a folio of orders and drafts, a blue front line that posts regiments, and the staff's plans.
 - **The LEDGER** draws the realm as a galaxy of things, links and actions (economy, war, court, intelligence). It shows belief, not truth, and holds the clock while open.
 - **The missive board** collects every letter, counted until seen. One the king has not opened carries an unbroken seal there. The desk opens on the newest of these, on a receipt of his own orders only when nothing else is unopened, and on the letter that lay there last when he has read them all. A letter that opened by itself (a spy's report, a battle's result, news of a siege) counts as read.
 - **The page of the bond** the king gives his council in the prologue stands on the board too ([CHAPTER_0.md](CHAPTER_0.md) §7). Its figures are the realm's of the day until the reckoning's month opens, and that day's from then on. While the bond stands its page hangs first in its column, above newer letters. A matter left waiting past it, the harvest included, comes too late to count.

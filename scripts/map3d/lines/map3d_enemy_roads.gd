@@ -60,7 +60,7 @@ func __search_step() -> bool:
 		return true
 	__open.clear()
 	__beyond.clear()
-	var labels: Array[Map3DHudEnemyCamps.RoadLabel] = []
+	var labels: Array[EnemySupplyPlate.RoadLabel] = []
 	for road in game.sight.enemy_roads():
 		for way in road.open:
 			__open.append(Map3DSupplyLines.world(ctx, way, qual.line_step()))
@@ -69,7 +69,7 @@ func __search_step() -> bool:
 		var drawn := __open if not road.open.is_empty() else __beyond
 		if not drawn.is_empty() and drawn[-1].size() >= 2:
 			@warning_ignore("integer_division")  # a point half way along it
-			labels.append(Map3DHudEnemyCamps.RoadLabel.new(drawn[-1][drawn[-1].size() / 2], road.age))
+			labels.append(EnemySupplyPlate.RoadLabel.new(drawn[-1][drawn[-1].size() / 2], road.age))
 	__lay()
 	if __plates != null:
 		var camps: Dictionary[String, Vector2] = {}
