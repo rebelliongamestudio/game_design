@@ -114,6 +114,12 @@ class Tactics:
 	## Half way from the field to his line, where a camera sees both and his nearer.
 	var place_pack := Vector2.ZERO
 	var units: Array[TacticUnit] = []
+	## The four choices of a small force (SmallForce), always there; none can be taken by a larger one.
+	var force: Array[TacticOption] = []
+	## Whether his side is a small force: it makes one of those four for all its units.
+	var small := false
+	## What its commander would do, "" for a larger one.
+	var force_pick := ""
 	## His commander's word on one unit of the foe, null for none.
 	var hint: BattleView.Hint = null
 
@@ -142,3 +148,5 @@ class TacticOption:
 	var flanked_permille := 0
 	var strong: Array[String] = []
 	var weak: Array[String] = []
+	## The chance that a small force's choice comes off, in words; Msg.ok() for one with no draw.
+	var chance: Dictionary = Msg.ok()

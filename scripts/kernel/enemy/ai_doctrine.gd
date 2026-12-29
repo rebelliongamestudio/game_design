@@ -25,6 +25,7 @@ var siege_shares: Dictionary[String, int] = {}   ## a tactic of AiDoctrine.SIEGE
 var storm_odds_permille := 0      ## the odds from which it storms a town
 var storm_rest_days := 0          ## of siege before its first storm, and between two
 var terms_garrison := ""          ## how it lets a garrison leave that opens its town (SiegeOffer.GARRISON), "" for no offer
+var depot_days := 0               ## the most days of the whole host the depot at its camp holds (HostDepots), 0 for none
 
 
 static func of(line: CsvLine) -> AiDoctrine:
@@ -49,4 +50,5 @@ static func of(line: CsvLine) -> AiDoctrine:
 	out.storm_odds_permille = line.whole("storm_odds_permille")
 	out.storm_rest_days = line.whole("storm_rest_days")
 	out.terms_garrison = line.text("terms_garrison")
+	out.depot_days = line.whole("depot_days")
 	return out

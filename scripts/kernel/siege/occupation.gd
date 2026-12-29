@@ -63,6 +63,21 @@ static func occupier_of(state: GameState, cell: int) -> String:
 	return ""
 
 
+## The town `host` holds; else, for a host that has gone on, the one it or a garrison it left took last (a tie to the
+## earlier code). null for none.
+static func behind(state: GameState, host: String) -> Occupation:
+	var best: Occupation = null
+	var towns: Array = state.occupations.keys()
+	towns.sort()
+	for town: String in towns:
+		var occ: Occupation = state.occupations[town]
+		if occ.host == host:
+			return occ
+		if occ.host != "" and HostMind.parent_of(state, occ.host) == host and (best == null or occ.day > best.day):
+			best = occ
+	return best
+
+
 ## Who holds which town and manor by occupation, as part of a cache's key.
 static func key_of(state: GameState) -> int:
 	var held: Array = []

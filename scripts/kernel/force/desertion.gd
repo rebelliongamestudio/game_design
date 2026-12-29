@@ -3,7 +3,8 @@ extends RefCounted
 ## Desertion: a land unit that is
 ## broken, untrained, unfed or unpaid (ECONOMY_SYSTEM.md §8 step 3) loses men
 ## each day. Whole men, integers only: the rate is per 100000 of the fit men
-## and the fraction carries in `desert_rem`; `deserters` is the sum so far.
+## and the fraction carries in `desert_rem`; `deserters` is the sum so far. The same rule for both sides: the crown's
+## units on home land (ArmyConduct), a host's in the field once it has nothing left to eat (HostHunger).
 
 const SCALE := 100000
 ## The law that says what becomes of a man who ran.
@@ -20,7 +21,7 @@ static func _is_fleet(repo: DataRepository, state: GameState, code: String) -> b
 ## army_unpaid_desert_months or more. None for a unit that eats nothing.
 static func reasons(repo: DataRepository, state: GameState, code: String, fed := false) -> Array[String]:
 	var out: Array[String] = []
-	var entry: Regiment = state.regiments.get(code)
+	var entry := Units.record(state, code)
 	var reg := Units.row(repo, code, state)
 	if entry == null or reg == null:
 		return out
@@ -38,8 +39,11 @@ static func reasons(repo: DataRepository, state: GameState, code: String, fed :=
 	return out
 
 
-## The law's multiplier, per mille: `desert_mult_<fine|lenient|hanging>`.
+## The law's multiplier, per mille: `desert_mult_<fine|lenient|hanging>`. The crown's laws do not bind a foe: his men
+## leave as under a fine.
 static func multiplier_permille(repo: DataRepository, state: GameState, code: String) -> int:
+	if Units.is_foe(state, code):
+		return permille_under(repo, "fine")
 	return permille_under(repo, CampLaws.value(repo, state, LAW, code))
 
 
@@ -50,14 +54,14 @@ static func permille_under(repo: DataRepository, value: String) -> int:
 
 ## How many men a regiment lost to desertion so far (`deserters`), not counting other releases such as prisoners.
 static func total(state: GameState, code: String) -> int:
-	var entry: Regiment = state.regiments.get(code)
+	var entry := Units.record(state, code)
 	return entry.desertion.deserters if entry != null else 0
 
 
 ## A day's release and fractional carry commit together; even a zero-loss
 ## day consumes its cursor. Repeating it cannot build up another fraction.
 static func daily_loss(repo: DataRepository, state: GameState, code: String, fed := false) -> int:
-	var entry: Regiment = state.regiments.get(code)
+	var entry := Units.record(state, code)
 	if _is_fleet(repo, state, code) or entry == null or not state.military_rosters.has(code):
 		return 0
 	var today := state.absolute_day()

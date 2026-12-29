@@ -88,11 +88,16 @@ func resolve_decision(state: GameState, token: String, choice: String) -> Decisi
 		talked.status = answered.status
 		talked.kind = answered.kind
 		return talked   # with the envoys' talk: the battle it may have ended is no longer there to ask
-	if asked == "battle_event" or asked == BattleTacticChoice.KIND or asked in [SiegeTerms.KIND, SiegeMine.KIND]:
+	if asked == BattleTacticChoice.KIND:
+		var taken := BattleTacticChoice.choose(data, state, token, choice)
+		if not taken.is_ok():
+			return taken
+		DayResolution.edit_of(state).journal.battles.append_array(taken.events)
+		DayResolution.edit_of(state).allow(choice)
+	elif asked == "battle_event" or asked in [SiegeTerms.KIND, SiegeMine.KIND]:
 		var result: DecisionReply = BattleEvents.choose(data, state, token, choice) if asked == "battle_event" \
 			else SiegeTerms.choose(data, state, pending, choice) if asked == SiegeTerms.KIND \
-			else SiegeMine.choose(data, state, pending, choice) if asked == SiegeMine.KIND \
-			else BattleTacticChoice.choose(data, state, token, choice)
+			else SiegeMine.choose(data, state, pending, choice)
 		if not result.is_ok():
 			return result
 		DayResolution.edit_of(state).allow(choice)
@@ -328,7 +333,8 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 					day_supply.append_array(SupplyLines.day_step(data, state, __supply)),
 				func() -> void:
 					ArmyStores.eat_day(data, state)
-					EnemyHostMarch.eat_day(data, state),
+					day_ai.append_array(EnemyHostMarch.eat_day(data, state))
+					__keep_host_events(state),
 				func() -> void: ArmyStores.hunger_day(data, state, __supply),
 				func() -> void:
 					day_conduct = ArmyConduct.day_step(data, state, __supply)
@@ -352,6 +358,7 @@ func _resolve_phase(state: GameState, phase: String, in_parts := false) -> Progr
 				func() -> void: __bring_defeat(state),
 			], in_parts)
 		"REPORTS":
+			day_ai.append_array(EnemyFood.from_spies(day_couriers) + EnemyFood.note_day(data, state))
 			var host_news := MissiveWriter.host_news(data, state, day_ai)
 			if host_news != null:
 				MissiveLog.add(data, state, host_news)
@@ -664,7 +671,11 @@ func _after_battles(state: GameState) -> void:
 	day_supply.append_array(SupplyLines.day_step(data, state, __supply))
 	# The host eats a day of its month.
 	ArmyStores.eat_day(data, state)
-	EnemyHostMarch.eat_day(data, state)
+	var foes_food := EnemyHostMarch.eat_day(data, state) + EnemyFood.from_spies(day_couriers) + EnemyFood.note_day(data, state)
+	var food_news := MissiveWriter.host_news(data, state, foes_food)
+	if food_news != null:
+		MissiveLog.add(data, state, food_news)
+	day_ai.append_array(foes_food)
 	# A hungry host loses heart every day.
 	ArmyStores.hunger_day(data, state, __supply)
 	# Living off the land and desertion: after the meal, so the warnings below
@@ -921,6 +932,8 @@ func __month_supply(state: GameState) -> void:
 		MissiveLog.add(data, state, MonthLetters.marshal(data, state, state.tick, supply_rows))
 	# The hazards take their month's toll.
 	month_hazard_news = ArmySystem.settle_hazards(data, state)
+	# The enemy's realm brings the month's food to the camps of its hosts.
+	HostDepots.settle_month(data, state)
 
 
 ## The tick moves; what follows belongs to the month that begins.

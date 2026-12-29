@@ -71,7 +71,7 @@ flowchart TB
 
 `map3d_animation.csv` 决定 3D 地图上的小人在每种情境下播哪个动作：每行是一个情境（`Map3DSituations` 里列出的代码，如 `marching`、`stance_hold`、`volley_loose`）、适用的兵种（`all` 或 `army_art` 的一个 piece）、动作（片段名，或 `army_art` duel 列里的一类片段，如 `HIT`、`DEATH`）、优先级（同时成立时高者胜）和混合时间。某个兵种自己的一行优先于 `all` 那一行：枪兵（`spearman`）和长戟兵（`halberdier`）在战斗中的守势（守住方阵、连击之间、决斗回合之间、转身结束）是平端兵器的 `STANDBY`，驻防时仍是 `GARRISON`；他们在战斗中走位用平端兵器的 `WALK`，走大路仍是 `MARCH`。战斗中走位的片段不是 `MARCH` 的兵种，在 `army_art.csv` 的 `step_stride_m` 填这个片段自己的步幅（空着就按 `MARCH` 走）。代码只算出情境，`Map3DAnimator.pick` 查表；`test_map3d_animation_table.gd` 检查表和解析器、模型两边对得上。
 
-`data/battle/tactics.csv` 是八个战术（兵种、进攻或坚守、攻防千分比、骑兵要不要对方侧面无人），`tactic_matchups.csv` 是一个战术的攻击对另一个战术值多少；读它们的是 `BattleTactics`。`data/screens/map3d/tactic_places.csv` 是每个战术里十二个兵各站在哪、朝向哪：地图（`Map3DBlock`）和按钮上的小图（`TacticPicture`）读同一张表。
+`data/battle/tactics.csv` 是八个战术（兵种、进攻或坚守、攻防千分比、骑兵要不要对方侧面无人），加上小队的四个选择（兵种一栏写 `force`，由 `SmallForce` 读），`tactic_matchups.csv` 是一个战术的攻击对另一个战术值多少；读它们的是 `BattleTactics`。`data/screens/map3d/tactic_places.csv` 是每个战术里十二个兵各站在哪、朝向哪：地图（`Map3DBlock`）和按钮上的小图（`TacticPicture`）读同一张表。
 
 `talk_poses.csv` 是会谈纸笺旁那个人的十二种姿态（`TalkPose`，#760）：每种姿态的退路（`falls_back_to`，缺图时退到哪一种，最终都退到 `listening`；惊讶、忧虑、似笑非笑、悲伤、自豪这五种和前七种一样，开局的五位大臣和十五位有名有姓的角色都有图，别人都走退路）和它让人物挪动的几个像素（鞠躬下沉、倾身向前）。`talk_pose_bands.csv` 按这一拍里内核实际施加的好感变化分档选姿态（第一条成立的行胜出，没有成立的行就是 `listening`）；`talk_pose_traits.csv` 让特质改换姿态（暴躁的人在别人不悦时发怒）。事件和章节选项表的 `pose` 列是作者为这一选项写定的呈报人姿态，空着就按好感变化选；内核原样带回（`EventSystem.apply_choice` 的 `pose`）。什么时候写，见 `game_story/RANDOM_EVENTS.md` 的 "Event anatomy"。姿态从状态推出，从不存档。
 
@@ -147,6 +147,8 @@ erDiagram
 | `town_stock` | burg → `TownStock`（crown、lord、house，整补给单位） | 各己方城镇（省份属本国、城没被敌人占）自己的战略物资库存；`metrics.strategic` / `lord_strategic` 是 crown / lord 两项之和折成的金 | `TownStores`（月末存入、`reconcile`）、`SupplyLines`（每日扣减） | 是 |
 | `occupations` | burg → `Occupation`（`town`、`occupier`、`from`、`house`、`host`、`by`、`day`、`cells`；有值才写 `stores`） | 被占的城（两边都算）：谁占着、原属谁、庄园给了哪个家族、占领前各庄园的家族；`stores` 是敌人占着时城里他能吃的整补给单位（交接见 `GAME_RULES.md` 的 Supply 一节），王室自己占的城没有这个键。旧存档缺 `stores` 时为 0，城里还留着的 `town_stock` 条目当天并入 | `SiegeSystem`（占城、归还）、`TownStores`（`stores`） | 是 |
 | `abandoned_camps` | `AbandonedCamp` 的列表（`x_m`、`y_m`、`left_day`），按离开的先后 | 建成后没有人住的兵营：在哪里（整米）、哪天（绝对日）被留下。不记原来是谁的，双方都能住进去；有团住进去后这一条就没了，兵营成为那个团的 `camp_state`。何时倒塌由 `army_camp_abandoned_days` 算出，不存。LLM 不能改。旧存档缺此字段时为空 | `AbandonedCamps`（由 `CampSystem` 在离营时和每天结束时调用） | 是 |
+| `ai_hosts` | host → `HostMind`（字段见该类的注释；`units` 有营地粮仓才写，`cut` 粮道被切断时才写，`hunger`、`empty_days` 挨饿时才写） | 每支与王室交战的敌军在想什么：模式、目标、口粮日、劫到的金子；`units` 是它边境外营地粮仓里的整补给单位（规则见 `GAME_RULES.md` 的 Supply 一节）。旧存档没有 `units` 的入侵大军，读档后第一天得到一座满仓；`cut` 是粮道被切断处的 `x_m`、`y_m` 和站在那里的王室团 `by`；`hunger` 是挨饿的级别（`HostMind.HUNGER`：空、`forage`、`half`、`none`），`empty_days` 是连续断粮的天数（`HostHunger`）。粮道本身不存，每天由各方所在推出（`HostRoad`） | `EnemyAi`、`HostDepots`、`HostRoad`、`HostHunger` | 是 |
+| `enemy_food_news` | `Array[EnemyFoodNews]`（`host`、`day`、`source`、`word`、`x_m`、`y_m`；有时 `town`），按第一次得知的先后；空时不写 | 王室最后得知的各支敌军的粮情，不是实情（实情在 `ai_hosts`）：哪天、谁带来的消息、一个词、它当时在哪、经过哪座占来的城。规则见 `GAME_RULES.md` | `EnemyFood` | 是 |
 | `town_walls` | `TownWall` 的列表（`town`、`begun`、`days`，有值才写 `done`、`built`） | 只有王室花钱筑墙的城镇：何时下令、要多少天、已干多少天、哪天建成（没建成为 0）；其余城镇的城防由地图包决定。城镇易手后这一条仍在。旧存档缺此字段时为空 | `TownWalls`（`TOWN_WALL` 命令、每天的工程） | 是 |
 | `learning` | `Learning` 的列表（`axis`、`tier`、`code`、`begun`、`days`） | 只有玩家王国，只有选过的阶：国王让王国学什么（`learning.csv` 的 `code`）、哪天下令、要多少天。学成与否由这三项算出，不存；下令即定，之后不改。LLM 不能改。旧存档缺此字段时为空表 | `Learnings`（`REALM_LEARN` 命令） | 是 |
 | `supply_lines` | regiment code → {town, rate, state, 月计数…} | 每支部队至多一条补给线（ordered / riding / flowing / cut） | `SupplyLines`、补给命令送达 | 是 |
