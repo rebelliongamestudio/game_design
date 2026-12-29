@@ -10,7 +10,7 @@ signal kingdom_changed(code: String)
 const TOOLTIP_OFFSET := Vector2(20.0, 24.0)
 ## What the hover names beside the cursor.
 const NAMED_KINDS: Array[MapTarget.Kind] = [MapTarget.Kind.BURG, MapTarget.Kind.MANOR, MapTarget.Kind.REGIMENT,
-	MapTarget.Kind.BATTLE, MapTarget.Kind.LANDMARK, MapTarget.Kind.KING]
+	MapTarget.Kind.BATTLE, MapTarget.Kind.LANDMARK, MapTarget.Kind.CAMP]
 
 var ctx: Map3DContext
 ## The camera this part reads (Map3DCameraView), given at bind.
@@ -18,12 +18,11 @@ var cam: Map3DCameraView
 ## The game this part draws (Map3DGameView), given at bind.
 var game: Map3DGameView
 ## The owners of what is on screen: the HUD's counters, badges, landmarks and
-## route ends, the regiments and couriers as drawn, the king; how the map
+## route ends, the regiments and couriers as drawn; how the map
 ## shows itself.
 var hud: Map3DHud
 var units: Map3DLayerUnits
 var couriers: Map3DLayerCouriers
-var king: Map3DKing
 var mode: Map3DDisplayMode
 var tooltip: Label
 var borders: Map3DLayerBorders
@@ -36,7 +35,7 @@ var _hovered: MapTarget
 
 
 func bind(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_game: Map3DGameView, p_tooltip: Label, p_borders: Map3DLayerBorders, p_hud: Map3DHud,
-		p_units: Map3DLayerUnits, p_couriers: Map3DLayerCouriers, p_king: Map3DKing, p_mode: Map3DDisplayMode) -> void:
+		p_units: Map3DLayerUnits, p_couriers: Map3DLayerCouriers, p_mode: Map3DDisplayMode) -> void:
 	ctx = p_ctx
 	cam = p_cam
 	game = p_game
@@ -45,14 +44,13 @@ func bind(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_game: Map3DGameView, p_
 	hud = p_hud
 	units = p_units
 	couriers = p_couriers
-	king = p_king
 	mode = p_mode
 
 
 ## What a click at `pos` picks, null for the sea or the sky: a settlement
 ## within its reach (Map3DCameraView.pick_reach_px) or under its output badge;
 ## the province under it, or its manor under MANORS; and what stands on the map:
-## the king, a regiment or a stack (army_pick), a battle, a route's end, a
+## a regiment or a stack (army_pick), a battle, a route's end, a
 ## courier, a landmark.
 ##
 ## Only a SHOWN settlement is picked: a burg whose
@@ -68,7 +66,7 @@ func bind(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_game: Map3DGameView, p_
 ## nothing or have to be absurdly generous.
 ## Screen space matches what the player is actually aiming at.
 ##
-## What is drawn over the rest is asked first: a far symbol, the king, a piece's
+## What is drawn over the rest is asked first: a far symbol, an enemy camp's plate, a piece's
 ## own figures; then what stands on the ground under `pos`, and the ground last.
 func pick_at(pos: Vector2) -> MapTarget:
 	var battle := hud.battles().battle_at(pos)
@@ -78,11 +76,12 @@ func pick_at(pos: Vector2) -> MapTarget:
 	if besieged != "":
 		return MapTarget.burg(besieged)
 	var armies: Array = hud.armies().markers() if mode.symbols else []
-	# A far symbol is clicked where it is drawn, over the king's far figure, a town's centre or the sky.
+	# A far symbol is clicked where it is drawn, over a town's centre or the sky.
 	for i: int in range(armies.size() - 1, -1, -1):  # later ink is painted on top
 		if (armies[i] as ArmyMark).rect.has_point(pos): return army_pick(armies[i])
-	if king.screen_rect().has_point(pos) and king.screen_rect().has_area():
-		return MapTarget.king()
+	var camp := hud.enemy_camps().host_at(pos)
+	if camp != "":
+		return MapTargets.on_map(ctx.repo, MapTarget.camp(camp), game.state())
 	var badges := hud.badges().badges().filter(func(b: ManorBadge) -> bool: return b.rect.has_point(pos))
 	# Pieces round a town overlap on screen (the near one's box over the far
 	# one's figures): the piece whose FIGURES the click's ray
@@ -390,8 +389,6 @@ func hover_pick(picked: MapTarget, pos: Vector2) -> void:
 
 func __label_of(named: MapTarget, repo: DataRepository, state: GameState) -> String:
 	match named.kind:
-		MapTarget.Kind.KING:
-			return Words.say(repo, state, "ui.king.title")
 		MapTarget.Kind.BATTLE:
 			var site := hud.battles().field(named.id)
 			return Words.say(repo, state, "ui.battle.field_at", {"place": site.place if site != null else ""})

@@ -1,5 +1,7 @@
 extends GutTest
 const SuiteData := preload("res://tests/suite_data.gd")
+const Play := preload("res://tests/invasion_play.gd")
+const ReportRider := preload("res://tests/fixtures/report_rider.gd")
 ## Dispatch: from the capital, along the
 ## road network, to the regiment where it stands.
 
@@ -66,7 +68,7 @@ func test_most_of_the_way_is_on_the_roads() -> void:
 		assert_true(k in ["road", "trail", "offroad", "river", "sea"], k)
 
 
-func test_losing_the_capital_does_not_teleport_the_king_or_courier_origin() -> void:
+func test_with_the_capital_lost_a_courier_sets_out_from_the_realms_rear() -> void:
 	var s := SuiteData.campaign(repo, 7)
 	var realm := repo.resolve_realm("player_realm")
 	var cap_code := repo.kingdoms[realm].capital_burg
@@ -79,8 +81,13 @@ func test_losing_the_capital_does_not_teleport_the_king_or_courier_origin() -> v
 			other = k
 			break
 	MapOwnership.set_owner(repo, s, prov, other, "test: the capital falls")
-	var from := KingSystem.origin(repo, s)
-	assert_eq(from, _capital_px(), "the king and his courier stay where the saved king state puts them")
+	var from := RealmRear.of(repo, s)
+	assert_ne(from, _capital_px(), "the capital is the foe's")
+	var there := repo.burgs.values().filter(func(b: Burg) -> bool: return b.at == from)
+	assert_eq(there.size(), 1, "a town")
+	assert_eq(MapOwnership.owner_of(repo, s, (there[0] as Burg).province_code), realm, "of the realm's own")
+	var rider := CourierSystem.dispatch(repo, s, CourierKind.ORDINARY, _marcher(), CourierOrder.new("ARMY_GARRISON"))
+	assert_eq(rider.at(), MapCoords.pack_to_metres(repo, from))
 
 
 func test_need_along_a_path_by_hand() -> void:
@@ -179,3 +186,37 @@ func test_far_from_the_network_he_rides_off_road_to_the_capital() -> void:
 	assert_eq(String(path[0][2]), "sea", "the first stretch is the crossing")
 	for p: Array in path:
 		assert_true(RoadGraph.ACROSS.has(String(p[2])), "off the network: " + String(p[2]))
+
+
+## An order to a unit in a battle is there at once; one to any other unit, and a foe's news, rides.
+func test_only_a_unit_in_a_battle_needs_no_courier() -> void:
+	var s := SuiteData.campaign(repo, 7)
+	var land := Play.land_regiments(repo, 400)
+	var foe: String = s.foes.keys()[0]
+	assert_false(CourierSystem.needs_none(s, land[0]))
+	Play.in_battle(s, [land[0]])
+	assert_true(CourierSystem.needs_none(s, land[0]))
+	assert_false(KnownStrength.awaits_report(repo, s, land[0]))
+	assert_false(CourierSystem.needs_none(s, land[1]), "another unit is not in it")
+	assert_false(KnownStrength.local_unit(s, foe), "a foe is seen no better for it")
+
+
+## A battle's report that is on the road in an older save comes to the capital, costs nothing and tells
+## what it was sent with.
+func test_an_older_saves_report_comes_to_the_capital() -> void:
+	var s := SuiteData.campaign(repo, 42)
+	var facts := [Missive.Exact.new("casualties", "Our losses", 3).to_dict()]
+	var place := Vector2i(120000, 85000)
+	var rider := ReportRider.send(repo, s, 77, KingReport.from_dict({"battle_id": 77, "title": "Battle of the Ford", "facts": facts}), place)
+	var treasury := float(s.metrics["treasury"])
+	CourierArrivals.ride_day(repo, s)
+	assert_ne(rider.at(), place, "it rides from the battle's place")
+	s = GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	for _day: int in int(repo.bal("courier_max_days")):
+		CourierArrivals.ride_day(repo, s)
+	assert_true(s.couriers.is_empty())
+	assert_eq(float(s.metrics["treasury"]), treasury)
+	assert_eq(s.battle_reports.map(func(r: KingReport) -> int: return r.battle_id), [77])
+	var letter: Missive = s.missives.filter(func(m: Missive) -> bool: return m.kind == "king_report")[0]
+	assert_eq(letter.title, "Battle of the Ford")
+	assert_eq(StateRecord.save_list(letter.facts), facts)

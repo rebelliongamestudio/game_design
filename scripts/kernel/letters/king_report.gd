@@ -1,6 +1,6 @@
 class_name KingReport
 extends StateRecord
-## A battle report as the king is given it and as he keeps it (King.battle_reports):
+## A battle report as the king is given it and as he keeps it (GameState.battle_reports):
 ## what MissiveWriter.king_report_payload saw that day, never changed after. A StateRecord.
 
 const ALWAYS: Array[String] = ["facts", "title", "settlements", "custody", "unit_readings", "battle_id", "day", "event_tokens"]
@@ -210,7 +210,7 @@ class CustodyReading:
 	var historical_count := 0
 	var released_count := 0
 	var observed_day := 0
-	var current_verified := false   ## seen where the king stands, not only told
+	var current_verified := false   ## seen as it is, its holder in a battle (KnownStrength.local_unit), not only told
 	var reason: Variant = ""
 
 	func _always() -> Array[String]:

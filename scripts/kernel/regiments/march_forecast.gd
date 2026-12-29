@@ -14,9 +14,11 @@ extends RefCounted
 ## A regiment of the crown goes round its own side's camps (MarchGround.camps_beside). 0 for a regiment that cannot move. `max_days` >= 0
 ## stops the walk there (the figure is then min(the true days, max_days)): a
 ## caller that only needs to know "more than N" (EnemyAi's supply reach) walks
-## N + 1 days, never army_march_days_cap.
+## N + 1 days, never army_march_days_cap. `way`, when given, is filled with where
+## each day of the walk ends (whole metres).
 static func march_days_between(repo: DataRepository, state: GameState, code: String, from: Vector2,
-		to: Vector2, start_day: int = -1, waypoints: Array = [], carry := -1, max_days: int = -1) -> int:
+		to: Vector2, start_day: int = -1, waypoints: Array = [], carry := -1, max_days: int = -1,
+		way: Array[Vector2i] = []) -> int:
 	if ArmyRoute.day_step_m(repo, state, code, carry) <= 0:
 		return 0
 	var a := MapCoords.pack_to_metres(repo, from)
@@ -39,7 +41,7 @@ static func march_days_between(repo: DataRepository, state: GameState, code: Str
 	var unit := Regiment.of(state, code)
 	if unit != null and unit.camp_state != null and unit.x_m == a.x and unit.y_m == a.y:
 		entry.camp_state = CampSystem.forecast_departure(unit.camp_state)
-	return __days_walking(repo, state, code, entry, day, max_days)
+	return __days_walking(repo, state, code, entry, day, max_days, way)
 
 
 ## Days still on the road, rounded up; 0 for a regiment that is not marching.
@@ -63,11 +65,12 @@ static func days_out(repo: DataRepository, state: GameState, code: String) -> in
 
 ## Days an `entry` (a copy) takes to arrive, walked from `day`.
 static func __days_walking(repo: DataRepository, state: GameState, code: String, entry: Regiment,
-		day: int, max_days: int = -1) -> int:
+		day: int, max_days: int = -1, way: Array[Vector2i] = []) -> int:
 	var cap := __days_cap(repo, max_days)
 	var ground: MarchGround = MarchGround.camps_beside(repo, state, code) if state != null and state.regiments.has(code) else null
 	for n in range(1, cap + 1):
 		var walked := ArmyMarch.march_one(repo, state, code, entry, day + n - 1, ground)
+		way.append(entry.at())
 		if walked.arrived:
 			return n
 		if walked.held:
@@ -91,19 +94,19 @@ static func __days_cap(repo: DataRepository, max_days: int) -> int:
 ## (march_days_between), each counted in day-ends. 0 for a regiment
 ## that cannot march. Through `waypoints` (pack px) along the curve it would
 ## walk, under the load
-## `carry` (days; -1 its own).
+## `carry` (days; -1 its own); `way` as march_days_between fills it.
 static func arrival_days(repo: DataRepository, state: GameState, code: String, dest_px: Vector2,
-		from_px := Vector2(-1, -1), ride := -1, waypoints: Array = [], carry := -1) -> int:
+		from_px := Vector2(-1, -1), ride := -1, waypoints: Array = [], carry := -1, way: Array[Vector2i] = []) -> int:
 	var reg := Units.row(repo, code, state)
 	if reg == null or ArmyRoute.day_march_m(repo, state, code) <= 0:
 		return 0
 	if ride < 0:
 		ride = CourierSystem.eta_days(repo, state, CourierKind.ORDINARY, code) if CourierSystem.carries_orders(reg) \
-			and not KingSystem.can_command(repo, state, code) else 0
+			and not CourierSystem.needs_none(state, code) else 0
 	var from := from_px if from_px.x >= 0.0 else Units.position_of(repo, state, reg)
 	# the march walked over its own ground and weather, from the day it starts
 	return ride + march_days_between(repo, state, code, from, dest_px,
-		state.absolute_day() + ride, waypoints, carry)
+		state.absolute_day() + ride, waypoints, carry, -1, way)
 
 
 ## Days until `code` arrives where it was last ordered: a march order still

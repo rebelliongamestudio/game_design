@@ -22,7 +22,6 @@ func before_each() -> void:
 			"source_province": String(repo.provinces.keys()[0]), "source_population_field": "rural_population"})
 	state.foes["away"] = state.regiments["away"]
 	state.regiments.erase("away")
-	state.king_state = King.from_dict({"x_m": 0, "y_m": 0})
 	battle = Battle.from_dict({"id": 53, "att": ["home"], "def": ["away"], "start_day": 0, "rounds": 2, "town": "", "place_x_m": 1000000, "place_y_m": 1000000})
 	state.battles.append(battle)
 	BattleReport.enroll(state, battle, "home", "att")
@@ -79,9 +78,6 @@ func test_result_is_visible_on_delivery() -> void:
 	PrisonerBatch.edit_of(state, state.prisoner_batches[0].id).holder_code = "away"
 	var stale := BattlePresentation.snapshot(repo, state, player)
 	assert_eq(stale.prisoners.batches[0].holder_code, "home", "An unreported transfer does not leak")
-	state.king_state.x_m = 1000000
-	state.king_state.y_m = 1000000
-	assert_eq(BattlePresentation.snapshot(repo, state, player).prisoners.batches[0].holder_code, "away", "Local observation names the actual holder")
 
 func test_received_custody_tracks_actual_fulfilled_release_once() -> void:
 	_capture()

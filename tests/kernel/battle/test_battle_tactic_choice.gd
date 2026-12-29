@@ -10,7 +10,7 @@ const SEED := 9471
 
 ## The first day both lines stand, before they close; the king is far from the field.
 func _field(att: Array, def: Array) -> Dictionary:
-	var f := Drawn.field(SuiteData.with_standoff(SuiteData.repo()), SEED, att, def)
+	var f := Drawn.field(SuiteData.with_standoff(SuiteData.repo()), SEED, att, def, 200)   # no small force (SmallForce)
 	for day: int in 4:
 		if BattleTacticChoice.due(f.repo, f.state, f.battle):
 			break
@@ -18,7 +18,6 @@ func _field(att: Array, def: Array) -> Dictionary:
 	var men: Array = f.state.characters.keys()
 	men.sort()
 	f.battle.att.commander = men[0]
-	King.edit_of(f.state).stand(Drawn.PLACE + Vector2i(400000, 0))
 	return f
 
 

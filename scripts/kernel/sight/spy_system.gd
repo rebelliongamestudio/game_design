@@ -154,6 +154,7 @@ static func report(repo: DataRepository, state: GameState, at: Vector2, q: int, 
 		for key in ["foe_columns", "foe_troops"]:
 			var fl := estimate(repo, int(foes[key]), q, bias, _round_to(repo, key))
 			facts.append(Missive.Span.new(key, _label(repo, key), int(fl[0]), int(fl[1])))
+	facts.append_array(EnemyFood.depot_facts(repo, state, at, q, bias))
 	return Missive.new("spy", "credible" if credible else "rumour", state.absolute_day(), about,
 		Msg.make("letter.title.spy", {"place": MapManors.place_label(repo, state, at)}), facts)
 
@@ -237,5 +238,5 @@ static func observe(repo: DataRepository, state: GameState, c: Courier) -> Dicti
 	# what he saw of the enemy's columns stays on the map as their ghosts
 	# His own estimate, no new roll
 	Sight.on_spy(repo, state, at, q, bias)
-	return {"type": "spy_report", "courier": c.id, "missive": id, "regiment": "",
+	return {"type": "spy_report", "host_food": EnemyFood.on_spy(repo, state, at), "courier": c.id, "missive": id, "regiment": "",
 		"place": MapManors.place_label(repo, state, at), "weather": ""}

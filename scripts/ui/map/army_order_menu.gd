@@ -328,6 +328,9 @@ func _price() -> void:
 		return
 	var who := ArmyOrderChecks.who_goes(session, drafting, _marching())
 	_panel.show_staying(ArmyOrderChecks.staying_words(session, who["staying"]) if _group.is_empty() and _marching().size() > 1 else "")
+	var lead := Units.row(session.kernel.data, _aiming, session.kernel.state)
+	_panel.show_danger(ArmyOrderChecks.danger_words(session, __going(), ArmyRoute.curve_px(session.kernel.data,
+		Units.position_of(session.kernel.data, session.kernel.state, lead), _waypoints, _pending, lead.is_naval)))
 	_panel.show_siege(ArmyOrderChecks.siege_row(session, __going(), __town_at_end(), drafting, _panel.chosen_carry(), _supply_choice))
 	_aim.days = __days_of(_panel.chosen_carry())
 	if drafting:
@@ -413,12 +416,12 @@ func _plan() -> Dictionary:
 	var reg := Units.row(session.kernel.data, code, session.kernel.state)
 	var naval := reg.is_naval
 	var rows: Array[MarchLoad] = []
-	if not naval:
+	if many.size() == 1 and not naval:
 		rows = MarchLoad.of(session.kernel.data, session.kernel.state, code, _place_of(code), _waypoints)
-	if many.size() > 1:
+	elif many.size() > 1:
 		var per := {}
 		for c: String in many:
-			per[c] = MarchLoad.of(session.kernel.data, session.kernel.state, c, _place_of(c), _wps_of(c))
+			per[c] = MarchLoad.of(session.kernel.data, session.kernel.state, c, _place_of(c), _wps_of(c), many)
 		rows = MarchLoad.together(per)
 	_loads = rows
 	var from := Units.position_of(session.kernel.data, session.kernel.state, reg)
@@ -1104,10 +1107,11 @@ func _group_rows() -> Array:
 		return []
 	var carry := _panel.chosen_carry()
 	var out: Array = []
+	var going := __going()
 	for c: String in _group:
 		var row := {"code": c, "label": ArmyOrderChecks.name_of(session, c), "why": Words.text(session.kernel.data, session.kernel.state, _group_why.get(c, "")), "on": not _group_off.has(c)}
 		if row["why"] == "":
-			for carried: MarchLoad in MarchLoad.of(session.kernel.data, session.kernel.state, c, _place_of(c), _wps_of(c)):
+			for carried: MarchLoad in MarchLoad.of(session.kernel.data, session.kernel.state, c, _place_of(c), _wps_of(c), going):
 				if carried.days == carry:
 					row["line"] = Words.say(session.kernel.data, session.kernel.state, "ui.map.supply_line", {"n": carried.arrive, "units": UiPalette.format_int(carried.units)})
 					row["short"] = Words.say(session.kernel.data, session.kernel.state, "ui.map.runs_short", {"n": carried.short}) if carried.short > 0 else ""
@@ -1144,7 +1148,8 @@ func _on_regiment_toggled(code: String, on: bool) -> void:
 ## The supply point a march's confirm asks for: the towns that
 ## reach every marching regiment now and the march's end, none AHEAD of any
 ## of them, lit on the map; the current town (or none) first, then
-## the rest nearest the lead's column first (SupplyLines.rear_order). Pressed:
+## the rest nearest the lead's column first (SupplyLines.rear_order). One that cannot serve is
+## not listed: the map says why where it is clicked, and with none that can the panel says why not. Pressed:
 ## the player's own choice, else a draft's town, else the current town when it
 ## may still serve, else the nearest town allowed — never one ahead.
 func _open_supply() -> void:
@@ -1179,22 +1184,39 @@ func _open_supply() -> void:
 				break
 	var towns: Array = _rear_order(lead).filter(func(t: String) -> bool: return t != now)
 	var options: Array = [first]
-	for t: String in towns:
-		options.append({"town": t, "label": session.kernel.data.burgs[t].label, "why": Words.text(session.kernel.data, session.kernel.state, _supply_ok[t])})
+	var serving := towns.filter(func(t: String) -> bool: return Msg.is_ok(_supply_ok[t]))
+	for t: String in serving:
+		options.append({"town": t, "label": session.kernel.data.burgs[t].label, "why": ""})
 	if not _supply_set:
 		var draft: WarDraft = WarDraft.of(session.kernel.state, lead) if drafting else null
 		_supply_choice = draft.supply_town if draft != null else ""
 		if _supply_choice == "" and not (now != "" and keep):
-			for t: String in towns:   # the nearest town on our side
-				if Msg.is_ok(_supply_ok[t]):
-					_supply_choice = t
-					break
+			if not serving.is_empty():
+				_supply_choice = serving[0]   # the nearest town on our side
 	if _supply_choice != "" and not Msg.is_ok(_supply_ok.get(_supply_choice, "x")):
 		_supply_choice = ""
-	_panel.show_supply(options, _supply_choice, _supply_words(_supply_choice))
+	var figures := _supply_words(_supply_choice)
+	if serving.is_empty() and now == "":
+		figures = Words.text(session.kernel.data, session.kernel.state, __why_no_town())
+	_panel.show_supply(options, _supply_choice, figures)
 	_aim.supply_towns = _supply_ok
 	_aim.supply_town = _supply_choice
 	_aim.supply_road = SupplyLines.road_between_px(session.kernel.data, _supply_choice, _pending) if _supply_choice != "" else PackedVector2Array()
+
+
+## Why no town can be the march's supply point: the reason of the one that comes nearest to it, whose wagons
+## have the fewest days to go, or of one that lies ahead when that is all that is wrong. A message.
+func __why_no_town() -> Dictionary:
+	var best := Msg.ok()
+	var least := 0
+	var towns := _supply_ok.keys()
+	towns.sort()
+	for t: String in towns:
+		var days: int = _supply_ok[t].get("params", {}).get("days", 9999)
+		if Msg.is_ok(best) or days < least:
+			best = _supply_ok[t]
+			least = days
+	return Msg.make("order.supply.march_no_town.label", {"why": best}) if not Msg.is_ok(best) else best
 
 
 var _rear_cache: Dictionary = {}

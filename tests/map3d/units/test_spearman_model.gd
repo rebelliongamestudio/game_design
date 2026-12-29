@@ -7,12 +7,12 @@ const SuiteData := preload("res://tests/suite_data.gd")
 
 const GLB := "res://assets/3D/units/spearman/spearman.glb"
 ## The clips the map plays for him.
-const PLAYED_LOOPS: Array[String] = ["MARCH", "GARRISON", "STANDBY", "DEFEND"]
+const PLAYED_LOOPS: Array[String] = ["MARCH", "WALK", "GARRISON", "STANDBY", "DEFEND"]
 const STRIKES: Array[String] = ["ATTACK", "ATTACK_2"]
 const DUEL: Array[String] = ["BLOCK", "BLOCK_2", "HIT", "HIT_2"]
 const FALLS: Array[String] = ["DEATH", "DEATH_2"]
 ## The clips shipped for the hooks that are not written yet.
-const WAITING_LOOPS: Array[String] = ["WALK", "TURTLE", "BRACE", "BRACE_L", "BRACE_R"]
+const WAITING_LOOPS: Array[String] = ["TURTLE", "BRACE", "BRACE_L", "BRACE_R"]
 const WAITING_ONCE: Array[String] = ["WALL_HIT", "CROUCH_IN", "CROUCH_OUT", "KNEEL"]
 
 
@@ -125,13 +125,34 @@ func test_his_arm_wears_him_and_a_unit_named_to_and_no_other() -> void:
 	autofree(built.build.node)
 	assert_eq(String(built.build.model), "spearman")
 	assert_almost_eq(float(built.build.stride_m), 1.7408, 1e-9, "his own MARCH's stride (the lock's planted-sole speed x 35 frames)")
+	assert_almost_eq(built.build.loop_m(), 1.5356, 1e-9, "in a battle he steps with his WALK")
+	assert_almost_eq(built.build.loop_s(), 1.1, 0.001, "33 frames of it")
 	var other := Map3DFormation.of_regiment(repo, plain, 1, 1.6)
 	autofree(other.build.node)
+	assert_eq([other.build.loop_m(), other.build.loop_s()], [other.build.stride_m, other.build.clip_s], "the infantry with its MARCH")
 	# a size draws the REST box at one map height, and his rest holds the spear upright (2.4988 m against
 	# the infantry's 1.6357 m): his size is the infantry's times that ratio, so a metre of him is a metre of them
 	assert_almost_eq(float(built.build.height_m), 2.4988, 0.001)
 	assert_almost_eq(float(built.build.size) / float(built.build.height_m),
 		float(other.build.size) / float(other.build.height_m), 0.0005, "drawn at the infantry's scale in the metre")
+
+
+## The ground a loop of each walk covers is what its planted toe travels back a frame, over the loop.
+func test_each_walk_covers_its_own_stride() -> void:
+	var node := (load(GLB) as PackedScene).instantiate() as Node3D
+	add_child_autofree(node)
+	var player: AnimationPlayer = node.find_child("AnimationPlayer", true, false)
+	var skeleton: Skeleton3D = node.find_child("Skeleton3D", true, false)
+	var toe := skeleton.find_bone("toes_01.l")
+	var art: FigureArt = LookTables.all().army_art["spearman"]
+	for spec: Array in [["MARCH", art.stride_m], ["WALK", art.step_stride_m]]:
+		var frames := roundi(player.get_animation(spec[0]).length * 30.0)
+		var at := func(frame: int) -> Vector3:
+			player.play(spec[0])
+			player.seek(frame / 30.0, true)
+			return skeleton.get_bone_global_pose(toe).origin
+		var travel := (at.call(24) as Vector3).distance_to(at.call(16)) / 8.0  # the left foot's stance in both
+		assert_almost_eq(travel * frames, float(spec[1]), 0.02, "%s's stride" % spec[0])
 
 
 func test_the_spearman_strikes_duels_and_falls() -> void:

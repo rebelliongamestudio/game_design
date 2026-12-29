@@ -19,7 +19,7 @@ extends RefCounted
 ## `field_lost_day` (the last day the host was beaten: it left the crown a battle's field, with
 ## enough of its men in it, EnemyAnswer.beaten_by),
 ## `field_held_by` (who led the crown's units that kept such a field: the ids of
-## their commanders, and "you" where the king stood by),
+## their commanders),
 ## `came_on_day` (the first day it fought, besieged or raided),
 ## `beat_day` (the day its beat was scheduled; the invasion's first is on the
 ## first host that crossed), `after_day` (there too, the day of AFTER_BRANCH).
@@ -112,7 +112,7 @@ static func __note_lost_fields(repo: DataRepository, state: GameState, battle_ev
 			if not String(l["code"]) in columns:
 				columns.append(String(l["code"]))
 	for id: int in lost:
-		var leaders := __leaders(repo, state, ends[id], __field_kept_by(ends[id]))
+		var leaders := __leaders(state, ends[id], __field_kept_by(ends[id]))
 		var town_held: bool = ends[id].get("town", "") != "" and __field_kept_by(ends[id]) == "def"
 		for h: String in lost[id]:
 			var mind := HostMind.edit_of(state, h)
@@ -124,8 +124,8 @@ static func __note_lost_fields(repo: DataRepository, state: GameState, battle_ev
 
 
 ## Who led the units of `side` that kept the field of the battle `end` closes:
-## their commanders in code order, and "you" where the king stood by.
-static func __leaders(repo: DataRepository, state: GameState, end: Dictionary, side: String) -> Array[String]:
+## their commanders, in code order.
+static func __leaders(state: GameState, end: Dictionary, side: String) -> Array[String]:
 	var out: Array[String] = []
 	var left: Array = (end.get("left", []) as Array).map(func(l: Dictionary) -> String: return String(l["code"]))
 	var codes: Array = (end.get(side, []) as Array).duplicate()
@@ -134,8 +134,6 @@ static func __leaders(repo: DataRepository, state: GameState, end: Dictionary, s
 		var person := UnitRoster.commander_of(state, code)
 		if not code in left and state.regiments.has(code) and person != "" and not person in out:
 			out.append(person)
-	if KingSystem.attends_event(repo, state, end):
-		out.append("you")
 	return out
 
 
@@ -147,10 +145,8 @@ static func __host_of(state: GameState, code: String) -> String:
 
 ## The side that kept the field of the battle `end` closes (BattleRecord.side_that_kept), "" for neither.
 static func __field_kept_by(end: Dictionary) -> String:
-	var gone_codes: Array = (end["left"] as Array).map(func(l: Dictionary) -> String: return String(l["code"]))
-	var stood := Battle.SIDES.filter(func(side: String) -> bool:
-		return (end.get(side, []) as Array).any(func(code: String) -> bool: return not code in gone_codes))
-	return BattleRecord.side_that_kept(int(end["rounds"]), String(end["winner"]), end.get("why", "") == "withdrawn", stood)
+	return BattleRecord.side_that_kept(int(end["rounds"]), String(end["winner"]), end.get("why", "") == "withdrawn",
+		BattleRecord.sides_that_stood(end))
 
 
 ## Whether a host that crossed the border is over: it has no man left to fight,

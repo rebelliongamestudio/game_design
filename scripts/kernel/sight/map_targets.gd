@@ -20,6 +20,8 @@ static func on_map(repo: DataRepository, target: MapTarget, state: GameState = n
 				target.placed(repo.burgs[target.code].at)
 		MapTarget.Kind.REGIMENT:
 			target.placed(Units.position_of(repo, state, Units.row(repo, target.code, state)))
+		MapTarget.Kind.CAMP:
+			target.placed(EnemyFood.camp_px(repo, state, target.code))
 	return target
 
 
@@ -36,6 +38,8 @@ static func label(repo: DataRepository, target: MapTarget, state: GameState = nu
 			return Units.label_of(repo, target.code, state)
 		MapTarget.Kind.MANOR:
 			return MapManors.label_of(repo, target.cell)
+		MapTarget.Kind.CAMP:
+			return Msg.make("card.camp.title")
 		MapTarget.Kind.LANDMARK:
 			# its name; the hover adds its lines (MapObjects.landmark_lines)
 			return String(Elevation.landmark_at(repo, target.cell).get("name", ""))
@@ -46,8 +50,6 @@ static func label(repo: DataRepository, target: MapTarget, state: GameState = nu
 static func realm_in(repo: DataRepository, target: MapTarget, state: GameState) -> String:
 	var realm := ""
 	match target.kind:
-		MapTarget.Kind.KING:
-			return repo.resolve_realm("player_realm")
 		MapTarget.Kind.REGIMENT, MapTarget.Kind.STACK:
 			realm = Units.realm_of(repo, target.code, state)
 		MapTarget.Kind.BURG, MapTarget.Kind.PROVINCE, MapTarget.Kind.MANOR, MapTarget.Kind.LANDMARK:

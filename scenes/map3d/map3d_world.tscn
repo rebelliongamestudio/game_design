@@ -24,6 +24,7 @@
 [ext_resource type="Script" uid="uid://bjo6rt75kqwum" path="res://scripts/map3d/units/map3d_layer_units.gd" id="19_5bcyi"]
 [ext_resource type="Script" uid="uid://b4vk81mo24an1" path="res://scripts/map3d/units/map3d_layer_dust.gd" id="20_cqcm7"]
 [ext_resource type="Script" uid="uid://bgwhiybi1dien" path="res://scripts/map3d/riders/map3d_layer_couriers.gd" id="21_tjjqj"]
+[ext_resource type="Script" path="res://scripts/map3d/riders/map3d_layer_town_carts.gd" id="40_town_carts"]
 [ext_resource type="Script" uid="uid://826sps2k5kcg" path="res://scripts/map3d/weather/map3d_layer_precip.gd" id="22_px01h"]
 [ext_resource type="PackedScene" path="res://scenes/models/signals/refusal_flag.tscn" id="23_68dnv"]
 [ext_resource type="Material" uid="uid://btf3lxc1xv1rp" path="res://scenes/map3d/materials/precip_fall.tres" id="23_toxxw"]
@@ -33,8 +34,6 @@
 [ext_resource type="Material" uid="uid://bhsqih8uox5ar" path="res://scenes/map3d/materials/precip_drop_rain.tres" id="24_kme1k"]
 [ext_resource type="Script" uid="uid://d0j1615g26j72" path="res://scripts/map3d/weather/map3d_precip_kind.gd" id="25_3tcq2"]
 [ext_resource type="Material" uid="uid://hbcsw3occqy0" path="res://scenes/map3d/materials/precip_drop_snow.tres" id="26_tkhf4"]
-[ext_resource type="Script" uid="uid://dhabdrg0que1d" path="res://scripts/map3d/riders/map3d_king.gd" id="30_qhspj"]
-[ext_resource type="PackedScene" uid="uid://pa5wk7nmifln" path="res://scenes/models/characters/king.tscn" id="31_jxnve"]
 [ext_resource type="Script" uid="uid://dr8olypfhyuiu" path="res://scripts/map3d/town/map3d_city_flags.gd" id="43_bftpa"]
 [ext_resource type="Script" path="res://scripts/map3d/ground/map3d_layer_sward.gd" id="44_sward"]
 [ext_resource type="Script" path="res://scripts/map3d/town/map3d_layer_walls.gd" id="46_walls"]
@@ -186,6 +185,9 @@ script = ExtResource("20_cqcm7")
 [node name="Couriers" type="Node3D" parent="." unique_id=210987654]
 script = ExtResource("21_tjjqj")
 
+[node name="TownCarts" type="Node3D" parent="."]
+script = ExtResource("40_town_carts")
+
 [node name="Precip" type="Node3D" parent="." unique_id=1618033988]
 script = ExtResource("22_px01h")
 
@@ -215,10 +217,6 @@ slant = 0.35
 length_share = 0.0026
 width_share = 0.0026
 sway = 0.12
-
-[node name="King" type="Node3D" parent="." unique_id=1176897414]
-script = ExtResource("30_qhspj")
-model = ExtResource("31_jxnve")
 
 [node name="NationalFlags" type="Node3D" parent="." unique_id=64709228]
 script = ExtResource("43_bftpa")

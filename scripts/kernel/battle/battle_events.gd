@@ -348,14 +348,14 @@ static func _trigger(repo: DataRepository, state: GameState, battle: Battle, rul
 				"wounded":
 					matches = BattleOrders.kind(battle, side) == "retreat" and ArmySystem.wounded_count(repo, state, code) >= rule.threshold and entry.order == "march" and not ArmyRoute.path_of(entry).is_empty()
 				"supplies":
-					matches = not _food_source(repo, state, battle, side, code).is_empty()
+					matches = not food_source(repo, state, battle, side, code).is_empty()
 			if matches:
 				var out := Trigger.new()
 				out.rule = rule
 				out.unit = code
 				out.side = side
 				if rule.trigger == "supplies":
-					out.food_source = _food_source(repo, state, battle, side, code)
+					out.food_source = food_source(repo, state, battle, side, code)
 				return out
 	return null
 
@@ -377,7 +377,8 @@ static func _reserves(repo: DataRepository, state: GameState, battle: Battle, si
 	return out
 
 
-static func _food_source(repo: DataRepository, state: GameState, battle: Battle, side: String, unit: String) -> String:
+## The stores left on the field by the other side that `unit` may take or burn today; "" for none.
+static func food_source(repo: DataRepository, state: GameState, battle: Battle, side: String, unit: String) -> String:
 	var ids: Array = battle.flight.abandoned_supplies.keys()
 	ids.sort()
 	for id: String in ids:
@@ -392,7 +393,7 @@ static func _food_source(repo: DataRepository, state: GameState, battle: Battle,
 static func _can_take_food(repo: DataRepository, state: GameState, battle: Battle, side: String, unit: String,
 		source: String) -> bool:
 	var cache: Dictionary = battle.flight.abandoned_supplies.get(source, {})
-	if cache.is_empty() or int(cache.amount) <= 0:
+	if cache.is_empty() or int(cache.amount) <= 0 or SmallForce.harries(battle, unit):   # harriers take no plunder
 		return false
 	if not "pursue" in BattleRules.legal_actions(repo, state, battle.id, side):
 		return false
@@ -463,14 +464,14 @@ static func _consume_reinforcement(battle: Battle, unit: String) -> void:
 ## Called only at local observation or physical report arrival. Payload stays frozen.
 static func receive_report(state: GameState, payload: KingReport) -> void:
 	var key := "%d:%d" % [payload.battle_id, payload.day]
-	for prior in state.king_state.battle_reports:
+	for prior in state.battle_reports:
 		if prior.key == key:
 			return
 	var received := payload.clone() as KingReport
 	received.key = key
 	received.received_day = state.absolute_day()
 	received.keep("received_day")
-	King.edit_of(state).battle_reports.append(received)
+	state.battle_reports.append(received)
 	for token in payload.event_tokens:
 		if BattleEvent.find(state, token) != null:
 			BattleEvent.edit_of(state, token).received_day = state.absolute_day()

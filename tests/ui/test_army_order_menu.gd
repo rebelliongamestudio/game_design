@@ -1,5 +1,6 @@
 extends SessionTest
 const SuiteData := preload("res://tests/suite_data.gd")
+const Drawn := preload("res://tests/fixtures/battle_drawn_up.gd")
 ## The regiment's right-click orders: the menu's rows are
 ## data, MARCH is AIMED — the menu only arms the map and the next click on
 ## the ground is the destination — and every order goes through
@@ -689,10 +690,10 @@ func test_a_supply_town_chosen_on_the_confirm_rides_before_the_march() -> void:
 	assert_eq(c.to_town(), "")
 
 
-## A town AHEAD of the column is greyed with its reason; the town
+## A town AHEAD of the column is not in the list, and greyed on the map with its reason; the town
 ## pressed is the nearest allowed one on our side, listed first after the
 ## current point.
-func test_a_town_ahead_is_greyed_and_the_nearest_rear_town_is_pressed() -> void:
+func test_a_town_ahead_is_not_offered_and_the_nearest_rear_town_is_pressed() -> void:
 	# the wagons go round slopes, so their roads are long: allow days enough
 	# for a town ahead of this column to be in reach
 	_set_max_days(20.0)
@@ -702,7 +703,7 @@ func test_a_town_ahead_is_greyed_and_the_nearest_rear_town_is_pressed() -> void:
 	var towns: Array = now.keys()
 	towns.sort()
 	var ahead := ""   # a town the column can be sent to, farther from the capital than the column
-	var rear := KingSystem.rear(session.kernel.data, session.kernel.state)
+	var rear := RealmRear.of(session.kernel.data, session.kernel.state)
 	var tol := session.kernel.data.bal("supply_ahead_km") * 1000.0 / float(MapCoords.metres_per_pack_px(session.kernel.data))
 	for t: String in towns:
 		var burg := session.kernel.data.burgs[t]
@@ -721,9 +722,9 @@ func test_a_town_ahead_is_greyed_and_the_nearest_rear_town_is_pressed() -> void:
 	var panel := _menu.shown_confirm()
 	assert_not_null(panel)
 	var rows := panel.shown_supply()
-	var row: Dictionary = rows.filter(func(r: Dictionary) -> bool: return String(r["town"]) == ahead)[0]
-	assert_true(bool(row["disabled"]), "the town ahead cannot be chosen")
-	assert_string_contains(String(row["why"]), "frontier side of the column")
+	assert_false(rows.any(func(r: Dictionary) -> bool: return String(r["town"]) == ahead), "the town ahead is not listed")
+	assert_false(rows.any(func(r: Dictionary) -> bool: return bool(r["disabled"])), "nor is any other that cannot serve")
+	assert_string_contains(Words.text(session.kernel.data, session.kernel.state, _map.aim.supply_towns[ahead]), "frontier side of the column")
 	assert_ne(_menu.supply_choice(), ahead)
 	var ok := SupplyLines.march_eligibility(session.kernel.data, session.kernel.state, code, to)
 	var first := ""
@@ -744,6 +745,37 @@ func test_a_town_ahead_is_greyed_and_the_nearest_rear_town_is_pressed() -> void:
 	panel.select_supply("")
 	_map.route_bent.emit(PackedVector2Array())   # a re-open keeps the player's own choice
 	assert_eq(_menu.supply_choice(), "", "the player's none is kept")
+
+
+## Out of every town's reach the list holds no town, and one line says why none will do.
+func test_a_march_no_town_can_follow_says_so_in_one_line() -> void:
+	_set_max_days(0.0)
+	var code := _marcher()
+	var to := _land_near(Units.position_of(session.kernel.data, session.kernel.state, Units.row(session.kernel.data, code, session.kernel.state)))
+	assert_eq(_menu.aim_for(code), Msg.ok())
+	_map.ground_clicked.emit(to, Vector2(-1, -1))
+	var panel := _menu.shown_confirm()
+	assert_eq(panel.shown_supply().size(), 1, "no supply point, and nothing else to choose")
+	assert_string_contains((panel.get_node("%SupplyFigures") as Label).text, "No town can send its wagons after this march")
+
+
+## The towns that feed the march on its way stand in one line, by the load pressed, and none when none does.
+func test_the_confirm_names_the_towns_that_feed_the_march() -> void:
+	var panel := (load("res://scenes/panels/march_confirm_panel.tscn") as PackedScene).instantiate() as MarchConfirmPanel
+	add_child_autofree(panel)
+	var towns := TownStores.realm_towns(session.kernel.data, session.kernel.state)
+	var line := panel.get_node("%WayTowns") as Label
+	var row := MarchLoad.new()
+	row.days = 10
+	row.fed_by = [towns[0], towns[1]] as Array[String]
+	var no_button := {"label": "", "hint": "", "why": ""}
+	panel.show_plan("", "", [row] as Array[MarchLoad], 10, no_button, no_button, no_button)
+	assert_true(line.visible)
+	for town: String in row.fed_by:
+		assert_string_contains(line.text, session.kernel.data.burgs[town].label)
+	row.fed_by = [] as Array[String]
+	panel.refresh("", "", [row] as Array[MarchLoad], no_button)
+	assert_false(line.visible)
 
 
 ## The Commit's hint names what the treasury then loses: the march, its courier, and the supply
@@ -854,3 +886,29 @@ func test_the_confirm_says_who_stays_and_what_a_siege_wants_first() -> void:
 	assert_eq(state.couriers.size(), 1)
 	assert_false(panel.spy_button().visible, "one is on his road")
 	assert_string_contains(panel.get_node("%SiegeWhy").text, "on the road")
+
+
+## A hundred and fifty men sent where a thousand of the enemy were seen: the confirm warns of them before
+## the order is given. Two hundred men are sent there with no warning.
+func test_the_confirm_warns_a_small_force_of_an_enemy_it_could_not_retreat_from() -> void:
+	session.run(&"start_campaign", [42])
+	session.clock.set_speed(0)
+	var data := session.kernel.data
+	var state := session.kernel.state
+	var own: Unit = Units.regiments_of(data, data.resolve_realm("player_realm"), state).filter(func(r: Unit) -> bool:
+		return not r.is_naval and HouseMen.is_kings(data, state, r.regiment_code) and CourierSystem.carries_orders(r))[0]
+	var foe := String(state.foes.keys()[0])
+	var to := Units.position_of(data, state, own) + Vector2(12, 0)
+	for men: int in [150, 200]:
+		session.fixture(func(s: GameState) -> void:
+			Drawn.set_arm(data, s, own.regiment_code, "infantry", men)
+			Sighting.record(s, foe, Sighting.make(Sighting.KIND_UNIT, foe, MapCoords.pack_to_metres(data, to), 1, Sighting.SPY, 1000)))
+		_map.selection = [own.regiment_code]
+		_map.army_menu_requested.emit(own.regiment_code, Vector2(10, 10))
+		_menu.hide()
+		_menu.id_pressed.emit(0)
+		_map.ground_clicked.emit(to, Vector2(20, 20))
+		var danger: Label = _menu.shown_confirm().get_node("%Danger")
+		assert_eq(danger.visible, men < 200)
+		if men < 200:
+			assert_eq(danger.text, Words.say(data, state, "battle.small_force.march_warning", {"men": 150, "foes": "1,000"}))

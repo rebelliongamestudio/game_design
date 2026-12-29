@@ -13,7 +13,8 @@ func before_each() -> void:
 func test_every_row_of_the_tables_is_whole() -> void:
 	for tactic: String in repo.battle_tactics:
 		var row := repo.battle_tactics[tactic]
-		assert_has([BattleTactics.FOOT, BattleTactics.HORSE, BattleTactics.ARCHERS], row.arm, tactic)
+		assert_has([BattleTactics.FOOT, BattleTactics.HORSE, BattleTactics.ARCHERS, SmallForce.ARM], row.arm, tactic)
+		assert_eq(tactic in SmallForce.CHOICES, row.arm == SmallForce.ARM, tactic)
 		assert_has(["attack", "hold"], row.stance, tactic)
 		assert_true(row.flanked_permille in range(1, 1000), tactic + " fights worse when struck on the flank")
 		for foe: String in row.against:
@@ -51,7 +52,10 @@ func test_flanked_a_turtle_suffers_most_and_no_tactic_as_before() -> void:
 
 func test_the_panel_names_what_each_tactic_beats_and_what_beats_it() -> void:
 	for tactic: String in repo.battle_tactics:
+		if tactic in SmallForce.CHOICES:
+			continue
 		var named := BattleTactics.edges(repo, tactic)
+		assert_false((named["strong"] + named["weak"]).any(func(foe: String) -> bool: return foe in SmallForce.CHOICES), "nor names what no foe can do")
 		assert_false((named["strong"] as Array).is_empty(), "%s beats something" % tactic)
 		assert_false((named["weak"] as Array).is_empty(), "%s has something to fear" % tactic)
 

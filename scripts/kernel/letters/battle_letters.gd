@@ -2,14 +2,15 @@ class_name BattleLetters
 extends RefCounted
 ## When a battle writes to the player, and what each letter covers. It writes on the day it begins, a
 ## day one of its units breaks or leaves it with its march given up, and the day it ends. What happens between is held in
-## `king_state.battle_untold` (battle id -> the events of those days) and told in the next letter, so
+## `GameState.battle_untold` (battle id -> the events of those days) and told in the next letter, so
 ## nothing is lost and nothing is told twice.
-## The report of each day is filed all the same (`king_state.battle_reports`, what he knows of his
+## The report of each day is filed all the same (`GameState.battle_reports`, what he knows of his
 ## units): only the letter waits.
 
 ## The events that do not make a letter by themselves. Any other kind does: a battle's start and
 ## end, a unit that breaks, a raid's spoils.
-const QUIET: Array[String] = ["join", "merge", "duel", BattleEnvoys.STEP, BattleKingsRite.STEP, "battle_event", "round", "withdrawal"]
+const QUIET: Array[String] = ["join", "merge", "duel", BattleEnvoys.STEP, BattleKingsRite.STEP, SmallForceFate.KIND, "battle_event", "round",
+	"withdrawal"]
 
 
 ## Files the letters of the day's battles, `fights` (the events of battles, sieges and raids), the day
@@ -54,7 +55,7 @@ static func __file_battle(repo: DataRepository, state: GameState, id: int, today
 		letter.battle = Missive.Fought.of_report(report)
 		MissiveLog.add(repo, state, letter)
 	else:
-		King.edit_of(state).battle_untold[str(id)] = held + fold(today)
+		state.battle_untold[str(id)] = held + fold(today)
 	BattleEvents.receive_report(state, report)
 
 
@@ -72,9 +73,11 @@ static func __tokens(events: Array) -> Array:
 
 
 ## Whether event `e` makes a letter the day it happens. A unit with no fit man left leaves without
-## breaking, and is told as one that broke.
+## breaking, and is told as one that broke. Of a small force's choices only the night raid is news the day it
+## is made; a break-out ends the battle, which tells it.
 static func tells(e: Dictionary) -> bool:
 	return not String(e["kind"]) in QUIET \
+		or (e["kind"] == SmallForceFate.KIND and e["choice"] == SmallForce.NIGHT_RAID) \
 		or (e.get("left", []) as Array).any(func(l: Dictionary) -> bool: return l["why"] == "broken")
 
 
@@ -124,12 +127,10 @@ static func __is_bound_for(repo: DataRepository, entry: Regiment, at: Vector2i) 
 ## What was held for battle `id` and for the battles merged into it, oldest battle first; it is no
 ## longer held.
 static func __take_held(state: GameState, id: int) -> Array:
-	var held := state.king_state.battle_untold
+	var held := state.battle_untold
 	var keys: Array = held.keys().filter(func(key: String) -> bool: return Battle.canonical(state, int(key)) == id)
 	keys.sort_custom(func(a: String, b: String) -> bool: return int(a) < int(b))
 	var out: Array = []
-	if not keys.is_empty():
-		held = King.edit_of(state).battle_untold
 	for key: String in keys:
 		out.append_array(held[key])
 		held.erase(key)
@@ -138,9 +139,9 @@ static func __take_held(state: GameState, id: int) -> Array:
 
 ## A battle that is gone writes no more.
 static func __forget_ended(state: GameState) -> void:
-	for key: String in state.king_state.battle_untold.keys():
+	for key: String in state.battle_untold.keys():
 		if Battle.by_id(state, Battle.canonical(state, int(key))) == null:
-			King.edit_of(state).battle_untold.erase(key)
+			state.battle_untold.erase(key)
 
 
 ## `events` with their rounds made one: the days from `from_round` to `round`, each unit's dead,

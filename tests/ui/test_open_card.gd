@@ -55,16 +55,6 @@ func test_a_wall_paid_for_is_on_the_card_at_once() -> void:
 	assert_string_contains(__value("wall"), "89", "and the days go down on the open card")
 
 
-func test_the_kings_card_follows_him() -> void:
-	panel.show_target(MapTarget.king())
-	var says := func() -> Array: return panel.rows().get_children().map(func(l: Label) -> String: return l.text)
-	var stood: Array = says.call()
-	session.fixture(func(s: GameState) -> void: s.king_state.travel_state = King.TRAVELLING)
-	await wait_process_frames(2)
-	assert_ne(says.call(), stood)
-	assert_eq(says.call()[0], Words.say(session.kernel.data, __state(), "card.king.travel." + King.TRAVELLING))
-
-
 func test_a_card_that_says_nothing_new_is_not_drawn_again() -> void:
 	panel.show_target(MapTarget.landmark(int(session.kernel.data.cells.keys()[0])))
 	var line := panel.rows().get_child(0)
@@ -88,15 +78,17 @@ func test_what_is_there_no_more_closes_its_card() -> void:
 
 ## A new card would take the button from under the pointer, and the press with it.
 func test_a_card_stands_while_a_button_is_held_down() -> void:
-	panel.show_target(MapTarget.king())
-	var line := panel.rows().get_child(0)
+	var town := __open_town()
+	panel.show_target(MapTarget.burg(town))
+	var wall := __order("TOWN_WALL")
+	assert_not_null(wall)
 	__mouse(true)
-	session.fixture(func(s: GameState) -> void: s.king_state.travel_state = King.TRAVELLING)
+	session.fixture(func(s: GameState) -> void: s.town_walls.append(TownWall.new(town, 3, 90)))
 	await wait_process_frames(3)
-	assert_eq(panel.rows().get_child(0), line)
+	assert_eq(__order("TOWN_WALL"), wall)
 	__mouse(false)
 	await wait_process_frames(3)
-	assert_ne((panel.rows().get_child(0) as Label), line, "read again as it is let go")
+	assert_null(__order("TOWN_WALL"), "read again as it is let go")
 
 
 func test_the_place_in_the_card_and_the_building_chosen_stay() -> void:
@@ -203,7 +195,7 @@ func test_another_order_or_another_card_forgets_the_first_press() -> void:
 	__order("TREASURY_GIFT").pressed.emit()
 	await wait_process_frames(2)
 	assert_false(__order("ROYAL_RELIEF").text.begins_with("Press again"))
-	panel.show_target(MapTarget.king())
+	panel.show_target(MapTarget.landmark(int(session.kernel.data.cells.keys()[0])))
 	__realms_page()
 	assert_false(panel.actions_box().get_children().any(func(b: Node) -> bool: return String(b.get("text")).begins_with("Press again")))
 

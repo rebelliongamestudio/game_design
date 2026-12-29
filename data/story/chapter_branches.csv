@@ -86,7 +86,7 @@ war_br_after,1,town_held=main|reserve,war_04l,0
 war_br_after,2,host_out=main|reserve,war_04s,0
 war_br_after,3,town_lost=main|reserve,war_04b,0
 war_br_after,4,host_plunder=main|reserve:150,war_04p,0
-war_br_after,5,field_held_by=you:main|reserve,war_04tk,0
+war_br_after,5,host_beaten=main|reserve&flag=spears_rode,war_04tk,0
 war_br_after,6,field_held_by=char_princess:main|reserve,war_04tn,0
 war_br_after,7,host_beaten=main|reserve&flag=nora_west,war_04tn,0
 war_br_after,8,host_beaten=main|reserve,war_04tm,0
@@ -127,7 +127,7 @@ c0_br_cousins,5,flag=malvern_secret_buried&opinion>=char_princess:0,c0_33d,0
 c0_br_cousins,6,flag=malvern_secret_buried,c0_33n,0
 c0_br_cousins,7,always,,0
 c0_br_revolt,1,flag=conspiracy_named,c0_34k,0
-c0_br_revolt,2,faction_was=half_brother:conspiracy&!heard=c0_32|c0_32c|c0_32q|c0_32g|c0_32cg&faction_in=half_brother:char_lady_corina&king_with_army,c0_34a,0
+c0_br_revolt,2,faction_was=half_brother:conspiracy&!heard=c0_32|c0_32c|c0_32q|c0_32g|c0_32cg&faction_in=half_brother:char_lady_corina&flag=spears_rode,c0_34a,0
 c0_br_revolt,3,faction_was=half_brother:conspiracy&!heard=c0_32|c0_32c|c0_32q|c0_32g|c0_32cg&faction_in=half_brother:char_lady_corina,c0_34,0
 c0_br_revolt,4,always,c0_34o,0
 c0_br_revolt_marshal,1,faction_in=half_brother:char_marshal,c0_34b,0

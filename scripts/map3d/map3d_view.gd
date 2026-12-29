@@ -12,8 +12,6 @@ signal object_selected(target: MapTarget)
 ## The kingdom under the pointer, "" off the land: the screens put that
 ## country's card in the left column.
 signal country_hovered(kingdom_code: String)
-## Right-click on the king: his order menu.
-signal king_menu_requested(at: Vector2)
 
 ## The view's own authored scene (the tree, flags and anchors live there).
 const VIEW_SCENE := "res://scenes/map3d/world_map_3d.tscn"
@@ -35,9 +33,9 @@ var _scene_path := ""
 @onready var _houses: Map3DLayerHouses = $Viewport/World/Houses
 @onready var _trees: Map3DLayerTrees = $Viewport/World/Trees
 @onready var _units: Map3DLayerUnits = $Viewport/World/Units
-@onready var _king: Map3DKing = $Viewport/World/King
 @onready var _dust: Map3DLayerDust = $Viewport/World/Dust
 @onready var _couriers: Map3DLayerCouriers = $Viewport/World/Couriers
+@onready var _town_carts: Map3DLayerTownCarts = $Viewport/World/TownCarts
 @onready var _sky: Map3DSky = $Viewport/World/Environment
 @onready var _sun: Map3DSun = $Viewport/World/Sun
 @onready var _display: TextureRect = $Display
@@ -57,6 +55,7 @@ var _weather := Map3DLayerWeather.new()
 var _picker := Map3DPicker.new()
 var _selection := Map3DSelection.new()
 var _supply := Map3DSupplyLines.new()
+var __enemy_roads := Map3DEnemyRoads.new()
 var _input := Map3DInput.new()
 ## How the map shows itself: the regiments, symbols or figures, the theme.
 var _mode := Map3DDisplayMode.new()
@@ -121,7 +120,6 @@ func _ready() -> void:
 	_picker.kingdom_changed.connect(func(code: String) -> void: country_hovered.emit(code))
 	_selection.object_selected.connect(func(target: MapTarget) -> void: object_selected.emit(target))
 	_selection.army_menu_requested.connect(func(code: String, at: Vector2) -> void: army_menu_requested.emit(code, at))
-	_selection.king_menu_requested.connect(func(at: Vector2) -> void: king_menu_requested.emit(at))
 	_selection.route_clicked.connect(func(code: String, at: Vector2) -> void: route_clicked.emit(code, at))
 	_selection.ground_clicked.connect(func(px: Vector2, at: Vector2) -> void: ground_clicked.emit(px, at))
 	_selection.ground_menu_requested.connect(func(px: Vector2, at: Vector2) -> void: ground_menu_requested.emit(px, at))
@@ -241,11 +239,11 @@ func _load_world() -> bool:
 	_ctx.cam.camera_moved.connect(_sync_unit_mode)
 	_units.bind(_ctx, _ctx.cam, _ctx.game, _qual)
 	if _houses.fires != null: _houses.fires.share_with(_units.fires)  # the armies' torches and campfires
-	_king.bind(_ctx, _ctx.cam, _ctx.game, _units)
 	apply_snapshot(_snapshot)
 	apply_battle_snapshot(_battle_snapshot)
 	_dust.bind(_ctx, _ctx.cam, _ctx.game, _weather, _qual); _units.hear(_dust.ground)  # the dust the columns raise, the ground their feet sound on
 	_couriers.bind(_ctx, _ctx.cam, _ctx.game)
+	_town_carts.bind(_ctx, _ctx.cam, _ctx.game, _units)
 	_sync_unit_mode()
 	_ctx.settle_ground()
 	_markers.build()
@@ -267,9 +265,10 @@ func _load_lines() -> void:
 	_themes.prepare(_scene_path)
 	_weather.bind(_ctx, _ctx.cam, _ctx.game, _themes.tint_material(), $Viewport/World/Precip as Map3DLayerPrecip, _houses)
 	($Viewport/World/Sward as Map3DLayerSward).build(_ctx, _ctx.cam, _themes, _weather, _qual, _houses.fires)  # grass and corn up close, none round a fire; steps itself
-	_picker.bind(_ctx, _ctx.cam, _ctx.game, _tooltip, _borders, _hud, _units, _couriers, _king, _mode)
-	_selection.bind(_ctx, _ctx.cam, _ctx.game, _lines, _markers, aim, _picker, _hud, _king, _qual)
+	_picker.bind(_ctx, _ctx.cam, _ctx.game, _tooltip, _borders, _hud, _units, _couriers, _mode)
+	_selection.bind(_ctx, _ctx.cam, _ctx.game, _lines, _markers, aim, _picker, _hud, _qual)
 	_supply.bind(_ctx, _ctx.game, _lines, aim, _units, _qual, _mode)
+	__enemy_roads.bind(_ctx, _ctx.game, _lines, _qual, _mode, _hud.enemy_camps())
 
 func _load_finish() -> void:
 	_loaded = true
@@ -378,9 +377,9 @@ func _process(delta: float) -> void:
 		refresh_borders()
 	if _loaded:
 		_clouds.step(delta)
-		_king.step(delta)
 		if _units.step(delta): _hud.refresh()  # the routes and the glow follow walking pieces
 		if _couriers.step(delta): _hud.refresh()  # the couriers' roads and counters follow them
+		_town_carts.step()  # to the columns as they are drawn
 		var st: GameState = _ctx.game.state() if live else null
 		daylight.step(delta, _ctx.game.clock_speed(), st.absolute_day() - 1.0 + _ctx.game.day_share() if st != null else -1.0, _sun)
 		daylight.show(_sun, _sky)
@@ -388,6 +387,7 @@ func _process(delta: float) -> void:
 		_weather.step()
 		_dust.step()  # behind the pieces, the dust they raise
 		_supply.step(delta)  # the flowing lines, to the pieces as drawn
+		__enemy_roads.step(delta)
 	_picker.step()
 	if not _hovered:
 		return
@@ -445,8 +445,8 @@ func pick_at(pos: Vector2) -> MapTarget: return _picker.pick_at(pos) if _loaded 
 ## A click's pick shown to the far symbols first: true when it opened a stack of them (Map3DHudArmies).
 func opens_stack(picked: MapTarget) -> bool: return _loaded and _hud.armies().opens_stack(picked)
 func close_stack() -> bool: return _loaded and _hud.armies().close_stack()
-## The king's order menu's "observe": the camera follows him.
-func observe_king() -> void: if _king != null: _king.observe()
+## A day has ended: what of its supply the map shows (Map3DLayerTownCarts).
+func show_supply(events: Array) -> void: _town_carts.show_day(events)
 
 func screen_pos_of_px(pack_px: Vector2) -> Variant: return _input.route.screen_of(pack_px) if _loaded else null  # the march confirm keeps off the route
 func selected_army() -> String: return "" if _selection.armies().is_empty() else _selection.armies()[0]
@@ -504,7 +504,6 @@ func set_layer_visible(layer: String, on: bool) -> void:
 func apply_snapshot(snapshot: Map3DSnapshot) -> void:
 	_snapshot = snapshot
 	if _ctx != null:
-		_king.apply_snapshot(snapshot)
 		_units.apply_snapshot(snapshot)
 
 ## What the crown knows of its battles, for the battle pieces and marks.

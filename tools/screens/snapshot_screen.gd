@@ -48,8 +48,20 @@ const SCENES := {
 ## --battle-raise ARM first raises a unit of that arm through the recruitment order
 ## (BattleStage.raise; its code ends in the --battle-arm suffix) and --battle-foe SUFFIX
 ## picks the foe by its own suffix (an arm no realm fields fights their foot).
+## --battle-men OURS,THEIRS (with --battle-arm): so many fit men on each side of the battle staged;
+## with --march3d so many in the army that is sent, and so many of the enemy known near it.
+## --tactic NAME clicks that choice in the tactics window for real, --tactic-point NAME then rests the pointer
+## on another; --tactic-go clicks "To battle" after them. --shot-on tactic|battle|result is the moment the
+## choice is made, the battle is sent off, the result opens.
 const BattleStage := preload("res://tools/screens/battle_stage.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
+const Drawn := preload("res://tests/fixtures/battle_drawn_up.gd")
+var _battle_men := PackedStringArray()
+var _tactic := ""
+var _tactic_point := ""
+var _tactic_go := false
+var _tactic_step := 0       # 0 nothing yet, 1 chosen, 2 pointed at, 3 sent off, 4 the result has opened
+var _tactic_next := 0       # the frame of the next step
 var _battle_case := ""
 var _battle_arm := ""
 var _battle_raise := ""
@@ -242,7 +254,7 @@ var _march3d := Vector2(-1, -1)
 ## --summoned: every house regiment serves the king from the first day, so that he may order them all.
 var _summoned := false
 ## --purses TREASURY,OWN[,OWED]: the crown's gold, the king's own, and the pay owed to each regiment. --refused
-## news|page: the king is told to ride and the treasury cannot pay it, said in the news as his menu says it; `page`
+## news|page: a regiment is told to march and the treasury cannot pay the courier, said in the news; `page`
 ## then presses the news bar's way to his own gold. --town open: the crown's first town without a wall.
 ## --score AXIS=N: the realm's score on AXIS (renaissance, chivalry) stands at N. --learnt CODE: that thing
 ## (data/realm/learning.csv) is mastered on the first day played.
@@ -309,6 +321,11 @@ var _trace_couriers := false
 var _supply_flow := Vector2.INF
 var _supply_flow_piece := ""
 var _supply_flow_code := ""
+## --town-carts TOWN,N,X,Y,TOX,TOY (with --screen root and --speed): N of the king's regiments, nearly out of food,
+## march side by side from the pack px X,Y past TOWN (a crown town's code, its stores filled) to TOX,TOY, so that the
+## day after they come within its reach the town's carts are on the map (Map3DLayerTownCarts), each party of
+## them printed. --follow3d frames the first of the regiments.
+var _town_carts := PackedStringArray()
 ## --follow3d M,F (with --supply-flow) frames that regiment's DRAWN piece M
 ## metres away every frame from frame F, so the ground runs under a held
 ## piece and its feet can be judged against it.
@@ -494,6 +511,12 @@ func _ready() -> void:
 			_out = args[i + 1]
 		elif args[i] == "--battle-case":
 			_battle_case = args[i + 1]
+		elif args[i] == "--battle-men":
+			_battle_men = args[i + 1].split(",")
+		elif args[i] == "--tactic":
+			_tactic = args[i + 1]
+		elif args[i] == "--tactic-point":
+			_tactic_point = args[i + 1]
 		elif args[i] == "--battle-arm":
 			_battle_arm = args[i + 1]
 		elif args[i] == "--battle-raise":
@@ -666,6 +689,8 @@ func _ready() -> void:
 			_supply_flow = Vector2(float(sf[0]), float(sf[1]))
 		elif args[i] == "--supply-flow-piece":
 			_supply_flow_piece = args[i + 1]
+		elif args[i] == "--town-carts":
+			_town_carts = args[i + 1].split(",")
 		elif args[i] == "--follow3d":
 			for part in args[i + 1].split(","):
 				_follow3d.append(float(part))
@@ -790,6 +815,7 @@ func _ready() -> void:
 			if wh.size() == 2:
 				_res = Vector2i(int(wh[0]), int(wh[1]))
 		i += 1
+	_tactic_go = args.has("--tactic-go")
 	_war_room = args.has("--war-room")
 	_war_commit = args.has("--war-commit")
 	_war_box = args.has("--war-box") or args.has("--war-box-hold")
@@ -902,6 +928,8 @@ func _ready() -> void:
 		session.run(&"next_tick")
 	if _supply_flow != Vector2.INF:
 		_lay_supply_flow()
+	if not _town_carts.is_empty():
+		_lay_town_carts()
 	if _supply_front:
 		_lay_supply_front()
 	if _supply_cut != "":
@@ -1013,6 +1041,13 @@ func _march3d_step(o: int) -> void:
 		menu.hide()
 		menu.id_pressed.emit(0)
 		print("march3d: aiming=%s" % menu.aiming())
+		if _battle_men.size() == 2:   # so many men in the army sent, so many of the enemy known 5 km from it
+			var own := mv.selected_army()
+			session.fixture(func(st: GameState) -> void:
+				var foe := String(st.foes.keys()[0])
+				Drawn.set_arm(session.kernel.data, st, own, "infantry", int(_battle_men[0]))
+				Sighting.record(st, foe, Sighting.make(Sighting.KIND_UNIT, foe, Units.at_m(session.kernel.data, st, own) + Vector2i(5000, 0),
+					st.absolute_day(), Sighting.SPY, int(_battle_men[1]))))
 	elif o < _march_steps():
 		@warning_ignore("integer_division")
 		var k := (o - 4) / 6
@@ -1025,6 +1060,8 @@ func _march3d_step(o: int) -> void:
 					_real_click(mv, at)
 					print("march3d: confirm open=%s pending=%s waypoints=%s" % [menu.shown_confirm() != null,
 						menu.pending(), menu.waypoints()])
+					if menu.shown_confirm() != null and menu.shown_confirm().confirm_button().disabled:
+						print("march3d: refused: %s" % menu.shown_confirm().confirm_button().tooltip_text)
 			4:
 				if _march_confirm and k < _march_via.size() and menu.shown_confirm() != null:
 					var add := menu.shown_confirm().add_button()
@@ -1303,6 +1340,8 @@ func _process(_delta: float) -> void:
 			_answer_rite(step)
 		elif _duel_fate != "" and not _duel_sent and _click_parley("champion_*"):
 			_duel_sent = true
+	if _tactic != "" and _root != null and _frames >= _tactic_next:
+		_tactics_step()
 	if _root != null and _pause_menu and _frames == 20:
 		_root.toggle_pause_menu()
 	if _root != null and _frames == _title_click_frame and _root.current_screen is MainMenu \
@@ -1417,6 +1456,11 @@ func _process(_delta: float) -> void:
 		for j in range(0, _look3d.size(), 4):
 			if _frames == int(_look3d[j + 3]):
 				_root.current_screen.map3d_view().look_at_pack(Vector2(_look3d[j], _look3d[j + 1]), _look3d[j + 2])
+	if _root != null and not _town_carts.is_empty() and _frames % 60 == 0 and _root.current_screen is ReignScreen:
+		var carts := (_root.current_screen as ReignScreen).map3d_view()._town_carts
+		print("town-carts f%d: %s" % [_frames, carts.trips().map(func(trip: Map3DTownTrip) -> String:
+			return "%s to %s, %d carts, %d m%s" % [trip.town, trip.column, trip.carts, int(Map3DSupplyRoad.arc(trip.way)),
+				", from %.2f of the day, %s to %s" % [trip.begins, carts.ctx.to_pack(trip.way[0]), carts.ctx.to_pack(trip.way[trip.way.size() - 1])] if trip.goes() else ", none drawn"])])
 	if _root != null and _follow3d.size() == 2 and _frames >= int(_follow3d[1]) and _supply_flow_code != "" \
 			and _root.current_screen.has_method("map3d_view") \
 			and _root.current_screen.map3d_view() != null:
@@ -1493,8 +1537,10 @@ func _process(_delta: float) -> void:
 			and _root.current_screen.map3d_view() != null:
 		_march3d_step(_frames - _march_at)
 	if _root != null and _refused != "" and _frames == 8:
-		var at := KingSystem.position(session.kernel.state)
-		var told: OrderOutcome = session.run(&"try_execute", [ActionRequest.make("KING_MOVE", {"x_m": at.x, "y_m": at.y, "route_m": [at]})])
+		var code: String = session.kernel.state.regiments.keys().filter(func(c: String) -> bool:
+			return HouseMen.is_kings(session.kernel.data, session.kernel.state, c) and Units.can_fight(session.kernel.data, session.kernel.state, c))[0]
+		var at := MapCoords.metres_to_pack(session.kernel.data, session.kernel.state.regiments[code].at()) + Vector2(20, 0)
+		var told: OrderOutcome = session.run(&"try_execute", [ActionRequest.make("ARMY_MARCH", {"regiment": code, "x": at.x, "y": at.y})])
 		session.publish_news(told.error)
 	if _root != null and _refused == "page" and _frames == 12:
 		_root.news_ticker().give_button().pressed.emit()
@@ -1612,11 +1658,37 @@ func _lay_supply_flow() -> void:
 		return
 
 
+## --town-carts, as its flag says.
+func _lay_town_carts() -> void:
+	var repo := session.kernel.data
+	var town := _town_carts[0]
+	var from := Vector2(float(_town_carts[2]), float(_town_carts[3]))
+	var to := Vector2(float(_town_carts[4]), float(_town_carts[5]))
+	var aside := (to - from).normalized().orthogonal() * 2000.0 / float(MapCoords.metres_per_pack_px(repo))
+	var codes := session.kernel.state.regiments.keys().filter(func(c: String) -> bool:
+		return not Units.is_naval(repo, c, session.kernel.state) and ArmySystem.fit_count(repo, session.kernel.state, c) > 0)
+	codes.sort()
+	session.fixture(func(st: GameState) -> void:
+		st.town_stock[town] = TownStock.new(5000, 0, 0)
+		TownStores.sync_metrics(repo, st)
+		for i in int(_town_carts[1]):
+			var unit := Regiment.edit_of(st, codes[i])
+			var at := MapCoords.pack_to_metres(repo, from + aside * i)
+			unit.x_m = at.x
+			unit.y_m = at.y
+			unit.camp_town = ""
+			@warning_ignore("integer_division")
+			unit.supplies = ArmyStores.supply_use(repo, Units.row(repo, codes[i], st), st) / 6
+			ArmyRoute.set_march(repo, st, codes[i], to)
+			Regiment.edit_of(st, codes[i]).march.unset("departure"))  # struck camp already
+	_supply_flow_code = codes[0]
+
+
 ## --supply-front: a FLOWING line from a realm town ahead of the first land
 ## regiment that has one, then the kernel's own day step (which breaks it).
 func _lay_supply_front() -> void:
 	var repo := session.kernel.data
-	var rear := KingSystem.rear(repo, session.kernel.state)
+	var rear := RealmRear.of(repo, session.kernel.state)
 	var towns: Array = TownStores.realm_towns(repo, session.kernel.state)
 	towns.sort()
 	for r: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), session.kernel.state):
@@ -2635,6 +2707,8 @@ func _stage_battle_encounter() -> void:
 	var militia := _battle_case in ["militia", "militia_fight"]  # the siege that raises a town militia, framed on it
 	var own := BattleStage.stage_militia(session, _battle_case == "militia_fight") if militia else BattleStage.stage(session, _battle_arm, _battle_foe, _battle_skip, _battle_apart)
 	_battle_own = own
+	if own != "" and _battle_men.size() == 2:
+		session.fixture(func(st: GameState) -> void: __set_men(st, own))
 	# the staged unit was put on its ground, it did not march there: its piece is built anew, or its
 	# figures (and its commander with them) would walk in from its camp for the whole stand-off
 	var staged: Map3DLayerUnits = _root.current_screen.map3d_view()._units \
@@ -2650,6 +2724,78 @@ func _stage_battle_encounter() -> void:
 			var march := Units.record(session.kernel.state, own)
 			_at3d = MapCoords.metres_to_pack(session.kernel.data, Vector2i((Vector2(march.at()) + Vector2(march.dest_x_m, march.dest_y_m)) * 0.5))
 		_battle_frame = true
+
+
+## --battle-men: the crown's units near `own`, who may come to the same field, have one man each and `own` the
+## rest of the first number; its foe has the second.
+func __set_men(st: GameState, own: String) -> void:
+	var data := session.kernel.data
+	var fight := Battle.edit_of(st, Battle.of(st, own).id)
+	var foe := String(fight.side("def" if own in fight.att.units else "att").units[0])
+	var left := int(_battle_men[0])
+	for code: String in st.regiments:
+		if code == own or not MapCoords.within_m(Units.at_m(data, st, code), Units.at_m(data, st, own), 30000) \
+				or ArmyRoute.is_naval(data, st, code) or ArmySystem.living_count(data, st, code) <= 0:
+			continue
+		var arm: String = {BattleTactics.HORSE: "cavalry", BattleTactics.ARCHERS: "archers"}.get(BattleTacticUse.arm_of(data, st, code), "infantry")
+		Drawn.set_arm(data, st, code, arm, 1)
+		left -= 1
+	Drawn.set_arm(data, st, own, "infantry", left)
+	Drawn.set_arm(data, st, foe, "infantry", int(_battle_men[1]))
+	fight.book.personnel_entries.clear()   # the result counts who came to the battle from these
+	fight.book.unit_entries.clear()
+	for side: String in Battle.SIDES:
+		for code: String in fight.side(side).units:
+			BattleReport.enroll(st, fight, code, side)
+
+
+## The next real click or move in the tactics window (--tactic, --tactic-point, --tactic-go), or the parley
+## before it passed over.
+func _tactics_step() -> void:
+	var panel := _root.find_child("BattleTacticsPanel", true, false) as BattleTacticsPanel
+	var result := _root.battles.report_panel
+	if _tactic_step == 3 and result != null and result.visible:
+		_tactic_step = 4
+		_moment("result")
+	if panel == null or not panel.visible:
+		if _tactic_step in [0, 3]:   # the other questions answered as nobody would, a letter that opened sealed, the days run on
+			_tactic_next = _frames + 20
+			if _root.report_popup() != null and _root.report_popup().visible:
+				var seal := _root.report_popup().seal_button()
+				_real_click(seal, seal.size * 0.5)
+			elif session.clock.speed == 0 and session.kernel.query(&"pending_decision").is_empty():
+				_start_clock()
+			if _frames % 200 < 20:
+				print("tactics: frame %d day %d clock %d asked %s" % [_frames, session.kernel.state.absolute_day(), session.clock.speed,
+					session.kernel.query(&"pending_decision").get("kind", "-")])
+			var asked := String(session.kernel.query(&"pending_decision").get("kind", ""))
+			if not asked in ["", BattleTacticChoice.KIND]:
+				BattleStage.answer_pending(session)
+		return
+	_tactic_next = _frames + 20
+	if _tactic_step == 0:
+		_real_click_on(panel, _tactic)
+		_tactic_step = 1
+		if _tactic_point == "":
+			_moment("tactic")
+	elif _tactic_step == 1 and _tactic_point != "":
+		var at := panel.find_child(_tactic_point, true, false) as Control
+		_real_move(at, at.size * 0.5)
+		_tactic_step = 2
+		_moment("tactic")
+	elif _tactic_step < 3 and _tactic_go:
+		_real_click_on(panel, "ToBattle")
+		_tactic_step = 3
+		_moment("battle")
+
+
+func _real_click_on(panel: Control, button: String) -> void:
+	var b := panel.find_child(button, true, false) as Control
+	if b == null:
+		push_error("no button %s in %s" % [button, panel.name])
+		return
+	_real_click(b, b.size * 0.5)
+	print("clicked %s at frame %d%s" % [button, _frames, ", answer " + (panel as BattleTacticsPanel).answer() if panel is BattleTacticsPanel else ""])
 
 
 ## The envoys' answer (--envoys, else no terms) by a real click, and when its result is read.

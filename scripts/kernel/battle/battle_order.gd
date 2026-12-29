@@ -83,7 +83,7 @@ class Handoff:
 	extends StateRecord
 	const ALWAYS: Array[String] = ["accepted"]
 	const SOMETIMES: Array[String] = ["battle_id", "captor_side", "captor_unit", "captor_commander", "units",
-		"personnel", "batch_ids", "king_departure", "reason"]
+		"personnel", "batch_ids", "reason"]
 
 	var accepted := false
 	var battle_id := -1
@@ -93,7 +93,6 @@ class Handoff:
 	var units: Array[Yielded] = []
 	var personnel: Array[MenMove.OfCohort] = []
 	var batch_ids: Array = []
-	var king_departure: Departure = null   ## the king was with them
 	var reason: Variant = ""
 
 
@@ -105,14 +104,9 @@ class Handoff:
 		return SOMETIMES
 
 
-	func _new_part(_field: String) -> StateRecord:
-		return Departure.new()
-
-
 	func read(row: Dictionary) -> void:
 		var known := row.duplicate()
-		if (known.get("king_departure", {}) as Dictionary).is_empty():
-			known.erase("king_departure")
+		known.erase("king_departure")   # an older save's: the king had a place on the map and left the field
 		super(known)
 
 
@@ -139,29 +133,6 @@ class Yielded:
 
 	func _always() -> Array[String]:
 		return ALWAYS
-
-
-## The king's leaving as his men surrendered: "ok", or "error" with why he could not.
-class Departure:
-	extends StateRecord
-	const ALWAYS: Array[String] = ["status"]
-	const SOMETIMES: Array[String] = ["error"]
-
-	var status := "ok"
-	var error: Variant = Msg.ok()
-
-
-	func _init(why: Variant = Msg.ok()) -> void:
-		error = why
-		status = "ok" if Msg.is_ok(why) else "error"
-
-
-	func _always() -> Array[String]:
-		return ALWAYS
-
-
-	func _sometimes() -> Array[String]:
-		return SOMETIMES
 
 
 ## Two battles became one while it rode: it now names the side its units stand on. `from_side` is

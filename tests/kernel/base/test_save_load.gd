@@ -135,6 +135,31 @@ func test_an_older_save_s_tables_load_as_lists() -> void:
 		assert_eq(back[key], now[key], key)
 
 
+## A save before version 15 gave the king a place on the map, with what he had heard of his battles beside
+## it: the news is read, the place and the orders to him go, and the reign plays on.
+func test_an_older_save_with_the_king_on_the_road_loads_and_plays_on() -> void:
+	var s := SuiteData.campaign(data, 42)
+	s.battle_reports.append(KingReport.from_dict({"battle_id": 3, "day": 2, "received_day": 2, "title": "Battle of the Ford"}))
+	s.battle_untold["4"] = [{"kind": "round", "battle_id": 4}]
+	var garrison := OrderOutcome.new()
+	garrison.action_code = "ARMY_GARRISON"
+	s.recent_outcomes.append(garrison)
+	var now := s.to_dict()
+	var old: Dictionary = JSON.parse_string(JSON.stringify(now))
+	old["version"] = 14
+	old["king_state"] = {"x_m": 1000, "y_m": 2000, "route": [[21000, 2000]], "follow_code": "", "travel_state": "travelling",
+		"last_advanced_day": 0, "battle_reports": __take(old, "battle_reports"), "battle_untold": __take(old, "battle_untold")}
+	for code: String in ["KING_MOVE", "KING_FOLLOW", "KING_SAFE_DEPARTURE"]:
+		var ride := garrison.to_dict()
+		ride["action_code"] = code
+		(old["recent_outcomes"] as Array).append(GameState.encode_values(ride))
+	var back := GameState.from_dict(old)
+	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(GameState.from_dict(JSON.parse_string(JSON.stringify(now)))))
+	assert_does_not_have(back.to_dict(), "king_state")
+	assert_eq(back.battle_reports[0].title, "Battle of the Ford")
+	assert_eq(TickEngine.new(data).resolve_day(back).status, "complete")
+
+
 ## `key` out of `row`, which has it no more.
 func __take(row: Dictionary, key: String) -> Variant:
 	var held: Variant = row[key]

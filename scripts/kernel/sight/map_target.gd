@@ -6,20 +6,18 @@ extends RefCounted
 ## to MapTargets.on_map, where its place matters) and not changed afterwards, so it may be kept and
 ## shared.
 
-enum Kind { MANOR, PROVINCE, BURG, REGIMENT, STACK, COURIER, KING, BATTLE, ROUTE, LANDMARK, HOUSE, POINT, LEDGER, FACTION, REALM, PERSON }
+enum Kind { MANOR, PROVINCE, BURG, REGIMENT, STACK, COURIER, BATTLE, ROUTE, LANDMARK, HOUSE, POINT, LEDGER, FACTION, REALM, PERSON, CAMP }
 
 ## No place on the map: a target that was only named, or a flow of the LEDGER.
 const NOWHERE := Vector2i(-1, -1)
-## The king's character code (GameState.council, roles.csv).
-const KING_CODE := "you"
 ## The kinds a letter may be about, by the word the save keeps.
 const SAVED_KINDS := {"manor": Kind.MANOR, "province": Kind.PROVINCE, "burg": Kind.BURG,
-	"regiment": Kind.REGIMENT, "point": Kind.POINT, "king": Kind.KING, "ledger": Kind.LEDGER,
+	"regiment": Kind.REGIMENT, "point": Kind.POINT, "ledger": Kind.LEDGER,
 	"faction": Kind.FACTION}
 
 var kind: Kind = Kind.POINT
 ## A manor's, province's, burg's or regiment's code, a house's family, a LEDGER
-## flow, a faction's id, a realm's kingdom, a person's id, the first regiment of a stack or a march; "" when the kind has none.
+## flow, a faction's id, a realm's kingdom, a person's id, the host a camp feeds, the first regiment of a stack or a march; "" when the kind has none.
 var code := ""
 ## The cell of a manor or a landmark, -1 for any other kind.
 var cell := -1
@@ -70,10 +68,6 @@ static func courier(courier_id: int) -> MapTarget:
 	return __of(Kind.COURIER, "", -1, courier_id)
 
 
-static func king() -> MapTarget:
-	return __of(Kind.KING, KING_CODE)
-
-
 static func battle(battle_id: int) -> MapTarget:
 	return __of(Kind.BATTLE, "", -1, battle_id)
 
@@ -90,6 +84,11 @@ static func landmark(p_cell: int) -> MapTarget:
 
 static func house(family: String) -> MapTarget:
 	return __of(Kind.HOUSE, family)
+
+
+## The camp over the border that feeds an enemy host (EnemyFood.known_camps).
+static func camp(host: String) -> MapTarget:
+	return __of(Kind.CAMP, host)
 
 
 ## Open ground, or the sea.

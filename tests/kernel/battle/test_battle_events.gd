@@ -15,8 +15,6 @@ func _fixture() -> Dictionary:
 	state.battles.assign([battle])
 	Regiment.edit_of(state, code).morale = 35
 	state.metrics.treasury = 100.0
-	state.king_state.x_m = 0
-	state.king_state.y_m = 0
 	return {"repo": repo, "state": state, "battle": battle, "code": code}
 
 ## A field battle after its first round: the crown's foot and its horse in their cells, both with
@@ -28,8 +26,6 @@ func _nobles_in_line() -> Dictionary:
 		for id: String in f.state.military_rosters[code].cohort_ids:
 			f.state.military_cohorts[id].identity = "noble"
 	f.battle.rounds = 1
-	f.state.king_state.x_m = int(f.battle.spot.place_x_m)
-	f.state.king_state.y_m = int(f.battle.spot.place_y_m)
 	_only(f, "ev_32")
 	return f
 
@@ -164,7 +160,6 @@ func test_bold_commander_obeys_law_and_hidden_enemy_changes_are_inert() -> void:
 	person.attributes.boldness = 100
 	var battle: Battle = f.battle
 	battle.talk.parley = ParleyTerms.from_dict({"agreed": {"tactics": {"policy": "restrained"}}})
-	f.state.king_state.x_m = 10000000
 	var event := BattleEvent.from_dict({"token": "hand", "battle_id": Drawn.ID, "event_id": "ev_32", "side": "att", "unit": f.code, "commander_id": commander})
 	assert_eq(BattleEvents.commander_choice(f.repo, f.state, event), "organize")
 	battle.talk.parley = null
@@ -181,7 +176,6 @@ func test_bold_commander_obeys_law_and_hidden_enemy_changes_are_inert() -> void:
 func test_the_player_decides_wherever_the_king_is() -> void:
 	var f := _fixture()
 	_only(f, "ev_31")
-	f.state.king_state.x_m = 10000000
 	var first := BattleEvents.offer(f.repo, f.state, 430)
 	assert_eq(first.status, "blocked")
 	assert_eq(BattleEvents.offer(f.repo, f.state, 430).decision, first.decision)
@@ -356,7 +350,6 @@ func test_each_battle_is_reported_at_once_in_its_own_letter() -> void:
 	state.day = 10
 	state.couriers.clear()
 	state.missives.clear()
-	King.edit_of(state).stand(Vector2i(9000000, 0))
 	var fights: Array = []
 	for id: int in [430, 431]:
 		var token := "test-report-%d" % id
@@ -369,7 +362,7 @@ func test_each_battle_is_reported_at_once_in_its_own_letter() -> void:
 	BattleLetters.route(f.repo, state, fights)
 	assert_eq(state.couriers.size(), 0, "nobody rides with them")
 	assert_eq(state.missives.map(func(m: Missive) -> int: return m.battle.battle_id), [430, 431])
-	assert_eq(state.king_state.battle_reports.map(func(r: KingReport) -> int: return r.battle_id), [430, 431])
+	assert_eq(state.battle_reports.map(func(r: KingReport) -> int: return r.battle_id), [430, 431])
 	for id: int in [430, 431]:
 		assert_eq(BattleEvent.find(state, "test-report-%d" % id).received_day, state.absolute_day())
 	for letter in state.missives:
@@ -408,8 +401,6 @@ func test_report_rides_two_real_days_and_json_resume_does_not_publish_early() ->
 	state.day = 10
 	state.couriers.clear()
 	state.missives.clear()
-	state.king_state.x_m = 0
-	state.king_state.y_m = 0
 	for weather: WeatherKind in f.repo.weather_kinds.values():
 		weather.speed_permille = 1000
 	f.repo.balance.courier_base_km_per_day = 100
@@ -431,7 +422,7 @@ func test_report_rides_two_real_days_and_json_resume_does_not_publish_early() ->
 	assert_eq(state.couriers.size(), 0)
 	assert_eq(state.missives.size(), 1)
 	assert_eq(BattleEvent.find(state, token).received_day, 12)
-	assert_eq(state.king_state.battle_reports[0].title, "Frozen report")
+	assert_eq(state.battle_reports[0].title, "Frozen report")
 
 func test_failed_round_retry_keeps_one_event_and_one_paid_receipt() -> void:
 	var f := _fixture()
@@ -445,8 +436,6 @@ func test_failed_round_retry_keeps_one_event_and_one_paid_receipt() -> void:
 	var foe := String(f.battle.def.units[0])
 	Drawn.stand(f.state, f.code, Vector2i(11550, 10000))
 	Drawn.stand(f.state, foe, Vector2i(8450, 10000))
-	f.state.king_state.x_m = 10000
-	f.state.king_state.y_m = 10000
 	BattleFormation.ensure(f.battle)
 	BattleDeployment.choose_ground(f.repo, f.state, f.battle)
 	BattleDeployment.deploy_day(f.repo, f.state, f.battle)

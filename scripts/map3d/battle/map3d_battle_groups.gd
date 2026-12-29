@@ -116,11 +116,13 @@ static func starts_of(old: Map3DPiece) -> Array[Map3DPiece.Stand]:
 	return starts
 
 
-## One frame of a walking figure's MARCH at its ground over its stride (Map3DDuelPace.step_rate,
+## One frame of a walking figure's step at its ground over its stride (Map3DDuelPace.step_rate,
 ## on the walks' clock), so its feet keep the ground at any length of walk; held back on a late
 ## lane it stands its guard, arrived its clips play at their own speed. A man stepping up into a
 ## fallen man's place walks alone: he takes his piece's own action again when he stands (`key`).
-## Its clip and blend are map3d_animation.csv's (`rows`): figure_stepping, figure_halted.
+## Its clip and blend are map3d_animation.csv's (`rows`): figure_stepping, figure_halted. A figure
+## whose step is not its MARCH takes it up at the share of the loop the MARCH has come to: the feet of
+## the two walks fall together.
 static func pace_walk(rows: Dictionary[String, Array], piece: Map3DPiece, child: Map3DPiece, k: float, key := "") -> void:
 	var anim: AnimationPlayer = child.build.anims[0]
 	var march := Map3DAnimator.clip_named(anim, "MARCH")
@@ -128,7 +130,7 @@ static func pace_walk(rows: Dictionary[String, Array], piece: Map3DPiece, child:
 	if anim.has_meta("duel") or march == "" or not fig.walking or (piece.clip.action != "MARCH" and not fig.step_up):
 		if not fig.paced.is_empty() and not anim.has_meta("duel"):
 			anim.speed_scale = 1.0
-			if anim.current_animation == march and piece.clip.action != "MARCH":
+			if piece.clip.action != "MARCH" and __plays_a_walk(rows, piece.build.model, anim, march):
 				Map3DAnimator.act([anim], piece.clip.action, Map3DAnimator.row_of(rows, Map3DSituations.FIGURE_HALTED, piece.build.model).blend_s, key)
 		fig.paced = []
 		return
@@ -139,18 +141,27 @@ static func pace_walk(rows: Dictionary[String, Array], piece: Map3DPiece, child:
 	if clock <= float(was[1]):
 		return
 	var rate := Map3DDuelPace.step_rate(at.xz - (was[0] as Vector2), at.yaw, clock - float(was[1]),
-		k, child.build.clip_s, child.build.stride_m)
+		k, child.build.loop_s(), child.build.loop_m())
 	var situation := Map3DSituations.figure(true, rate)
 	var row := Map3DAnimator.row_of(rows, situation, piece.build.model)
 	var clip := Map3DAnimator.clip_named(anim, row.action)
 	if situation == Map3DSituations.FIGURE_HALTED:
 		anim.speed_scale = 1.0
-		if anim.current_animation == march and clip != "":
+		if clip != "" and anim.current_animation != clip and __plays_a_walk(rows, piece.build.model, anim, march):
 			Map3DAnimator.play(anim, clip, row.blend_s)
 		return
 	if clip != "" and anim.current_animation != clip:
-		Map3DAnimator.play(anim, clip, row.blend_s)
+		if __plays_a_walk(rows, piece.build.model, anim, march):
+			Map3DAnimator.play_from(anim, clip, row.blend_s, anim.current_animation_position / anim.current_animation_length)
+		else:
+			Map3DAnimator.play(anim, clip, row.blend_s)
 	anim.speed_scale = rate
+
+
+## Whether `anim` plays a walk of `model`'s: its `march`, or the clip it steps with in a battle.
+static func __plays_a_walk(rows: Dictionary[String, Array], model: String, anim: AnimationPlayer, march: String) -> bool:
+	return march != "" and anim.current_animation in [march,
+		Map3DAnimator.clip_named(anim, Map3DAnimator.row_of(rows, Map3DSituations.FIGURE_STEPPING, model).action)]
 
 
 ## The walks' own clock: true (and `delta` counted) while a figure of `piece` is on its way, or is to be.
@@ -182,10 +193,10 @@ static func walk_figure(repo: DataRepository, piece: Map3DPiece, child: Map3DPie
 			walk.s = repo.bal("map3d_ride_gives_way_s")
 		elif fig.step_up:  # it turns in place at both ends: a short way still gives those turns their time
 			walk.s = maxf(repo.bal("map3d_battle_walk_s"),
-				Map3DBattleWalk.paced_s(at.xz.distance_to(xz), k, child.build.clip_s, child.build.stride_m, walk.s))
+				Map3DBattleWalk.paced_s(at.xz.distance_to(xz), k, child.build.loop_s(), child.build.loop_m(), walk.s))
 		else:  # its block's walk: `place` gives every walk begun with it the longest one's length
 			walk.need = Map3DBattleWalk.walk_in_s([at.xz.distance_to(xz)], [at.delay], k,
-				child.build.clip_s, child.build.stride_m, 0.0, repo.bal("map3d_battle_pace_least_mps")) \
+				child.build.loop_s(), child.build.loop_m(), 0.0, repo.bal("map3d_battle_pace_least_mps")) \
 				/ Map3DBattleWalk.walk_share(at, xz, yaw, child.build.stand_deg)  # its turns in place take their share
 		fig.walk = walk
 	var from := walk.from  # a lane sets off its `delay`, a share of the walk, late
@@ -231,11 +242,11 @@ static func set_off_together(repo: DataRepository, state: GameState, pieces: Dic
 				walk.from.delay = wait / walk.s if walk.s > 0.0 else 0.0
 
 
-## The ground `piece`'s men cover a second as they walk into their block, world metres: at their MARCH's own pace,
+## The ground `piece`'s men cover a second as they walk into their block, world metres: at their step's own pace,
 ## or `map3d_battle_pace_least_mps` when that is slower.
 static func _pace(repo: DataRepository, piece: Map3DPiece) -> float:
 	var figure := piece.battle.groups[0].figure.build if not piece.battle.groups.is_empty() else null
-	return Map3DBattleWalk.pace(figure.node.scale.x, figure.clip_s, figure.stride_m, repo.bal("map3d_battle_pace_least_mps")) \
+	return Map3DBattleWalk.pace(figure.node.scale.x, figure.loop_s(), figure.loop_m(), repo.bal("map3d_battle_pace_least_mps")) \
 		if figure != null else 0.0
 
 

@@ -63,23 +63,22 @@ static func deployed_at(repo: DataRepository, state: GameState, code: String, to
 		and at_town(repo, state, code, town)
 
 
-## True when a foe stands at the town: within battle_contact_km of its point
+## How far from a town's point, in whole metres, a column stands at the town: within battle_contact_km
 ## or within its reach (data/army/army_town_reach.csv) — the ring arrival uses —
 ## or, with the clearance on, within army_spread_reach_m: a host's columns are
 ## spread round their target on the camp lattice (ArmyMarch.spread_foe), the
 ## outer rings further than the contact, and the whole host is at the town.
+static func reach_m(repo: DataRepository, town: String) -> int:
+	var reach := maxi(int(round(repo.bal("battle_contact_km") * 1000.0)),
+		int(round(CampSlots.town_reach_m(repo, town))))
+	return maxi(reach, int(repo.bal("army_spread_reach_m"))) if CampSlots.clearance_on(repo) else reach
+
+
+## True when a foe stands at the town (reach_m).
 static func at_town(repo: DataRepository, state: GameState, code: String, town: String) -> bool:
 	if Units.record(state, code) == null:
 		return false
-	var at := MapManors.target_point_m(repo, HostMind.KIND_TOWN, town)
-	var reach := maxi(int(round(repo.bal("battle_contact_km") * 1000.0)),
-		int(round(CampSlots.town_reach_m(repo, town))))
-	if CampSlots.clearance_on(repo):
-		reach = maxi(reach, int(repo.bal("army_spread_reach_m")))
-	var m := Units.at_m(repo, state, code)
-	var dx := m.x - at.x
-	var dy := m.y - at.y
-	return dx * dx + dy * dy <= reach * reach
+	return MapCoords.within_m(Units.at_m(repo, state, code), MapManors.target_point_m(repo, HostMind.KIND_TOWN, town), reach_m(repo, town))
 
 
 ## Whether the column stands at any town of the map (at_town). A town farther off
