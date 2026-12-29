@@ -142,7 +142,7 @@ func refresh() -> void:
 	for code: String in data.kingdoms[mine].neighbor_codes:
 		_neighbours.add_child(_row(Words.say(data, state, "ui.military.neighbour", {"realm": data.kingdoms[code].label,
 			"strength": session.kernel.realm.told_strength_of(code)})))
-		var seen := sighting(data, state, session.kernel.land, code)
+		var seen := sighting(data, state, session.kernel.letters, session.kernel.land, code)
 		if seen != "":
 			_neighbours.add_child(_row(seen))
 	_neighbours.add_child(_row(Words.say(data, state, "ui.military.yours", {"realm": data.kingdoms[mine].label,
@@ -177,12 +177,9 @@ func _row(text: String) -> Label:
 ## The newest spy sighting inside kingdom `code`, or "". A spy counts heads within spy_radius_km of ONE point — every
 ## foreign regiment near it, whoever's — so it is never the kingdom's
 ## strength: the kingdom's row keeps its common-talk magnitude, and this
-## line beneath says what was seen, where and when. This is a KINGDOM-level
-## match (any missive whose subject's province belongs to `code`), which
-## SightAnswers cannot express.
-static func sighting(repo: DataRepository, state: GameState, land: LandAnswers, code: String) -> String:
-	var found := MissiveLog.newest_with(state, "troops_foreign", func(m: Missive, _fact: Missive.Fact) -> bool:
-		return m.kind == "spy" and land.realm_at(m.subject) == code)
+## line beneath says what was seen, where and when.
+static func sighting(repo: DataRepository, state: GameState, letters: LetterAnswers, land: LandAnswers, code: String) -> String:
+	var found := letters.sighting_in(code)
 	if found == null:
 		return ""
 	var place := Words.text(repo, state, land.place_label(Vector2(found.letter.subject.at)))

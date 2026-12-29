@@ -236,14 +236,14 @@ func __top_bar_height() -> float:
 
 
 ## The MISSIVE tab's badge: how many letters the player has not yet SEEN
-## (MissiveLog.unseen). A letter landing calls it, so an
+## (LetterAnswers.unseen). A letter landing calls it, so an
 ## OPEN board takes the letter in too and sees it — unless the board itself
 ## asked, having just redrawn.
 func refresh_missive_badge(and_board := true) -> void:
 	if host.session.kernel.state != null and missive_board_shown():
 		host.session.send(&"mark_missives_seen")   # its signal comes back here once, then finds nothing new
 	if host.bottom_bar() != null and host.session.kernel.state != null:
-		host.bottom_bar().set_badge("MISSIVE", MissiveLog.unseen(host.session.kernel.state))
+		host.bottom_bar().set_badge("MISSIVE", host.session.kernel.letters.unseen())
 	if and_board and host.missive_screen() != null and host.missive_screen().visible and host.session.kernel.state != null:
 		host.missive_screen().refresh()
 	if and_board and host.war_room_screen() != null and host.war_room_screen().visible:

@@ -47,6 +47,8 @@ var sight: SightAnswers
 var supply: SupplyAnswers
 ## What the views ask about the battles.
 var battles: BattleAnswers
+## What the views ask about the letters.
+var letters: LetterAnswers
 ## The month's report, from the last month that closed.
 var current_report: TickReport
 ## Makes a new campaign from (data, seed): CampaignFactory.new_campaign unless
@@ -112,6 +114,7 @@ func _init(repo: DataRepository) -> void:
 	sight = SightAnswers.new(data, __state_now, __revision_now)
 	supply = SupplyAnswers.new(data, __state_now, __revision_now)
 	battles = BattleAnswers.new(data, __state_now, __revision_now)
+	letters = LetterAnswers.new(data, __state_now)
 	__commands = {
 		&"start_campaign": __start_campaign, &"load_campaign": __load_campaign,
 		&"save_campaign": __save_campaign, &"restart": __restart,

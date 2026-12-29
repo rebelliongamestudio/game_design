@@ -51,7 +51,6 @@ const KNOWN := {
 	"MarchForecast": "arrival_days march_days_between",
 	"MarchLoad": "of",
 	"MilitaryIndex": "is_dead",
-	"MissiveLog": "column find first_unread newest_first newest_with unseen",
 	"MonthAhead": "has_lived_a_month is_short",
 	"RealmBorders": "of",
 	"RealmCards": "card",
