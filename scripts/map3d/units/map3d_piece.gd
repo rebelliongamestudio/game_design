@@ -44,6 +44,7 @@ class Seat:
 	var camp_scale := 0.0  ## its scale at the camera's zoom; 0 before its first seating
 	var ground := Vector3.ZERO  ## where its root stands
 	var lift := 0.0  ## how far over its seat
+	var home := Vector2.INF  ## where the camp stands that is drawn in its place, world XZ; INF in none (Map3DUnitWalk.rehome)
 
 
 class Clip:

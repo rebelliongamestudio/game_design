@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/map3d/units/map3d_camp.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/3D/buildings/soldier_camp/camp_large.glb" id="2"]
+[ext_resource type="Texture2D" path="res://assets/3D/buildings/soldier_camp/camp_earth.png" id="3"]
+[ext_resource type="PackedScene" path="res://assets/3D/buildings/soldier_camp/mark_build.glb" id="4"]
+[ext_resource type="PackedScene" path="res://assets/3D/buildings/soldier_camp/mark_strike.glb" id="5"]
+[ext_resource type="Material" path="res://scenes/map3d/materials/camp_wood.tres" id="6"]
+[ext_resource type="Material" path="res://scenes/map3d/materials/camp_canvas.tres" id="7"]
+[ext_resource type="Material" path="res://scenes/map3d/materials/camp_pennon.tres" id="8"]
+[ext_resource type="Material" path="res://scenes/map3d/materials/camp_mark.tres" id="9"]
+
+[node name="CampLarge" type="Node3D"]
+script = ExtResource("1")
+ring_m = 9.8
+high_m = 7.75
+materials = Array[ShaderMaterial]([ExtResource("6"), ExtResource("7"), ExtResource("8")])
+mark_material = ExtResource("9")
+
+[node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="Earth" type="Decal" parent="."]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 0, 0)
+size = Vector3(25.79, 4, 25.79)
+texture_albedo = ExtResource("3")
+cull_mask = 1047551
+
+[node name="Building" parent="." instance=ExtResource("4")]
+transform = Transform3D(2.4, 0, 0, 0, 2.4, 0, 0, 0, 2.4, 0, 5.58, 0)
+visible = false
+
+[node name="Packing" parent="." instance=ExtResource("5")]
+transform = Transform3D(2.4, 0, 0, 0, 2.4, 0, 0, 0, 2.4, 0, 5.58, 0)
+visible = false

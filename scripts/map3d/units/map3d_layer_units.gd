@@ -7,6 +7,9 @@ extends Node3D
 ## Fixed miniature world size, facing, seating and hit boxes belong to Map3DUnits.
 ## Uses Map3DContext; never reads the session (a test scans).
 
+## The camps stand elsewhere: their trodden ground, spots of (x, z, half width) (the grass keeps off it).
+signal camps_stood(spots: PackedVector3Array)
+
 @export var preview := false: set = set_preview  ## the regiments from the pack alone
 
 const GARRISON := "GARRISON"
@@ -21,11 +24,6 @@ const ART: Array[String] = [GameArt.UNIT_SOUNDS, GameArt.UNIT_SETTLE_SOUNDS, Gam
 @export var figure_footprint_gap := 1.6  ## legacy serialized setting: no effect
 ## Degrees a second a piece turns (instant turning read as a glitch).
 @export var turn_deg_per_s := 220.0
-## How far behind a held line its camp is pitched, in the model's own metres
-## past the line's half depth.
-@export var camp_back_m := 6.0
-## Camp facilities relative to the regiment figure scale.
-@export var camp_size_ratio := 0.45
 ## The scouting fan of a marching crown unit (Map3DUnitScout): the polar grid's
 ## rings and spokes, and its metres over the ground.
 @export var scout_rings := 6
@@ -41,7 +39,7 @@ const BattleGroupsView := preload("res://scripts/map3d/battle/map3d_battle_group
 var _battle := Map3DBattleSignals.new()
 var _scouts := Map3DUnitScout.new()  ## the fans of the marching crown units
 var fires := Map3DUnitFires.new()  ## the torches and campfires by night; the Fires layer casts their light
-var _camps := Map3DUnitCamps.new()  ## the camps pitched behind held lines
+var _camps := Map3DUnitCamps.new()  ## the camps, those the regiments live in and those left standing
 var _sound := Map3DUnitSound.new()  ## the marching pieces' loops
 ## How solid a GHOST's figures stand,
 ## 1 opaque — see-through as a courier's fading piece (Map3DCourierRide.apply).
@@ -86,7 +84,6 @@ var _selected: Array = []  ## the selected codes: their pieces glow (Map3DUnitGl
 var _moves := 0
 var __stands := 0  ## stands()
 var __fought := false  ## whether a piece stood in a battle at the last step
-var __foot_scale := 0.0  ## the scale of the men on foot, the largest a piece has had: an empty camp's size
 var __fans_of: Array = []  ## what the scouting fans were last cut from
 var _marks: Map3DTacticMarks  ## a tactic's places, laid while the player points at it
 var duel_show := Map3DDuelShow.new()  ## the champions' duel before a battle; Map3DInput hands it a click
@@ -345,6 +342,14 @@ func _box(code: String, piece: Map3DPiece) -> void:
 	if piece.in_battle():
 		_unboxed[code] = true
 		return
+	var home := _camps.home_of(code)
+	if home != null:  # its men are in it: the camp is what is seen, and clicked
+		if piece.build.node.visible:
+			show_piece(piece, false)
+			stir()
+		if not cam.camera.is_position_behind(home.ground()):
+			_rects[code] = Map3DUnits.screen_box(cam.camera, home.ground(), home.high(), home.reach() * 0.9, cam.viewport_px_scale())
+		return
 	var ground := piece.seat.ground
 	if cam.camera.is_position_behind(ground) or _inside(piece):
 		if piece.build.node.visible:
@@ -430,21 +435,18 @@ func step(delta: float) -> bool:
 		if not settling and not owed: _sync_action(code)
 		_walk.turn_piece(ctx, game, code, pieces[code], delta, turn_deg_per_s, _place)
 		if not settling and not owed and piece.clip.action == played and _walk.at_rest(code, piece): _resting[code] = true
-	# Stage progress changes even when every soldier and the camera stand still.
+	_camps.step(self, ctx, game, _walk, pieces, Map3DUnitCamps.scale_of(ctx, cam), delta)
 	for code: String in pieces:
-		if _resting.has(code) and not _camps.camps.has(code):
-			continue
 		var piece: Map3DPiece = pieces[code]
-		var k := piece.seat.camp_scale if piece.seat.camp_scale > 0.0 else piece.build.node.basis.get_scale().x
-		if not piece.in_battle():
-			__foot_scale = maxf(__foot_scale, k)
-		_camps.sync(self, ctx, game, qual.road_step(), code, piece, _walk.position_of(code),
-			_walk.yaw_of(code), k * camp_size_ratio * (1.0 if piece.in_battle() else 1.0 / repo.bal("map3d_piece_size")), camp_back_m)
-	_camps.prune(pieces)
-	if __foot_scale > 0.0:
-		_camps.sync_empty(self, ctx, qual.road_step(), __foot_scale * camp_size_ratio / repo.bal("map3d_piece_size"), camp_back_m)
-	if _camps.take_changed():
-		stir()  # the wood gives way to it, or comes back
+		var home := _camps.home_of(code)
+		if _walk.rehome(ctx, cam, game, code, piece, home.at() if home != null else Vector2.INF):
+			_place(code, piece)
+			moved = true
+		if home != null:
+			home.light(repo, _selected.has(code))
+	if _camps.take_moved():
+		stir()  # the wood gives way to them, or comes back
+		camps_stood.emit(_camps.trodden())
 	fires.step(self, pieces, _walk, delta)
 	if afoot:
 		stir()
@@ -457,6 +459,7 @@ func step(delta: float) -> bool:
 	if war or __fought or not _duels.idle():
 		_duels.step(ctx, cam, game, pieces, delta)  # the duels, after the actions are synced
 	_poses.step(repo, cam, pieces, delta)
+	_poses.step_camps(repo, cam, _camps.camps.values(), delta)
 	if moved:
 		_moves += 1
 	return moved
@@ -500,8 +503,8 @@ func set_selected(codes: Array) -> void:
 	refresh()
 
 
-## The ground `code`'s pitched tents cover, world XZ.
-func tents_of(code: String) -> Array[Rect2]: return _camps.covered(code)
+## The camp drawn in the place of `code`'s men, null for one that is drawn itself.
+func home_of(code: String) -> Map3DCamp: return _camps.home_of(code)
 ## The ground the camps have cleared of trees, their ragged edge `pad_share` of their height.
 func camp_clearings(pad_share: float) -> Array[Map3DUnitGround.Box]: return _camps.clearings(pad_share)
 func rests(code: String) -> bool: return _resting.has(code)  ## it stands as it stood at the last step

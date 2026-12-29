@@ -1,301 +1,275 @@
 class_name Map3DUnitCamps
 extends RefCounted
-## Snapshot-only camp presentation. Facilities stay at the saved site and go up and come down with what the
-## saved camp says stands. Where a camp may stand is the kernel's rule (CampSystem), so what it says stands is
-## shown: each facility follows the slope it lies on with its posts plumb, on a gentle spot where there is one,
-## and its men have felled the trees there (`clearings`, for Map3DUnitGround). It keeps off water and off what
-## is built (Map3DCampGround). The first camp of a view has that ground worked out on a worker thread and is
-## pitched once it is there.
+## The camps on the map, those a regiment lives in and those left standing, from the camps' snapshot. Where a
+## camp may stand is the kernel's rule (CampSystem), so every one it tells of is shown. A regiment in its camp IS
+## the camp: its men are not drawn, a few small ones live there instead (Map3DCamp), and a click on the camp is a
+## click on them. In a battle they are its block again, and the empty camp stands behind their line.
+##
+## A camp is known by its site, the kernel's place of it in whole metres: it goes on standing on its spot when its
+## regiment marches out. The kernel gives it the place of a regiment that comes to live in it, but the camp stays
+## where it was pitched (`__spots`). It takes the open ground nearest the site (Map3DUnitStands), as
+## wide as its size asks, so that no two camps overlap and none stands on a house or a road.
 
-const FACILITIES := ["CommandTent", "TentA", "TentB", "SupplyCart", "Stores", "Watch"]
-const TENTS := ["CommandTent", "TentA", "TentB"]  ## these rise and sink as they go up and come down
-## How many steps from its authored spot a facility is moved at most to find free ground.
-const SEARCH_RINGS := 2
-var camps: Dictionary = {}  ## code -> unowned runtime camp root
-var empty: Dictionary[Vector2i, Node3D] = {}  ## where an abandoned camp stands, whole metres -> its root
-var _snapshot := Map3DSnapshot.new()
-var _ground: Map3DCampGround  ## what the camps keep off, null until it is worked out
-var __changed := false  ## a facility stands or is gone since `take_changed` was asked
+const SMALL := "small"
+const MEDIUM := "medium"
+const LARGE := "large"
+
+var camps: Dictionary[Vector2i, Map3DCamp] = {}  ## by site
+var __snapshot := Map3DSnapshot.new()
+var __wanted: Dictionary[Vector2i, Want] = {}  ## the camps that ought to stand, by site
+var __spots: Dictionary[Vector2i, Vector2i] = {}  ## the site a camp was pitched for, by the one it has now
+var __homes: Dictionary[String, Vector2i] = {}  ## regiment -> the site it is drawn at
+var __behind: Dictionary[Vector2i, bool] = {}  ## the camps that stand behind their regiment's line in a battle
+var __sorted := false  ## `__wanted` is the snapshot's
+var __drawn := 0  ## how many of the snapshot's regiments had a piece when it was
+var __moved := false  ## a camp stands or is gone since `take_moved` was asked
+
+
+## A camp that ought to stand.
+class Want:
+	var code := ""  ## who lives in it; "" nobody
+	var phase := CampSystem.CAMPED
+	var size := MEDIUM
+	var cloth := Color.TRANSPARENT
 
 
 func apply_snapshot(snapshot: Map3DSnapshot) -> void:
-	_snapshot = snapshot
+	__snapshot = snapshot
+	__sorted = false
 
 
-static func asset_key(phase: String) -> String:
-	return phase if phase in ["building", "camped", "packing"] else ""
+func snapshot() -> Map3DSnapshot: return __snapshot
 
 
-## The share of the facilities that stands at the day's `share`: a camp goes up, and comes down, from the
-## day's start on, a whole one in `work_days`; one that was told to only today begins tomorrow.
+## The share of the camp that stands at the day's `share`: it goes up, and comes down, from the day's start on,
+## a whole one in `work_days`; one that was told to only today begins tomorrow.
 static func progress(camp: Map3DSnapshot.Camp, day: int, share: float, work_days: float) -> float:
 	var stands := clampf(float(camp.stands.build_progress) / CampSystem.WHOLE, 0.0, 1.0)
 	var worked := share / maxf(work_days, 0.001) if camp.stands.last_updated_day < day else 0.0
-	match asset_key(camp.stands.phase):
-		"camped":
+	match camp.stands.phase:
+		CampSystem.CAMPED:
 			return 1.0
-		"building":
+		CampSystem.BUILDING:
 			return minf(1.0, stands + (0.0 if camp.under_attack else worked))
-		"packing":
+		CampSystem.PACKING:
 			return maxf(0.0, stands - worked)
 	return 0.0
 
 
-static func facility_share(standing: float, index: int, count: int) -> float:
-	return clampf(standing * count - index, 0.0, 1.0)
+## The size of the camp of `men` fit men.
+static func size_for(repo: DataRepository, men: int) -> String:
+	if men <= int(repo.bal("map3d_camp_small_men")):
+		return SMALL
+	return MEDIUM if men <= int(repo.bal("map3d_camp_medium_men")) else LARGE
 
 
-## The first free spot of a finite grid round `at`, ring by ring, null when every one is wet
-## or occupied. Never fall back to the blocked authored location.
-static func clear_site(at: Vector2, step: float, allowed: Callable) -> Variant:
-	for ring: int in SEARCH_RINGS + 1:
-		for z: int in range(-ring, ring + 1):
-			for x: int in range(-ring, ring + 1):
-				if maxi(absi(x), absi(z)) != ring:
-					continue
-				var candidate := at + Vector2(x, z) * step
-				if bool(allowed.call(candidate)):
-					return candidate
-	return null
+## The world metres one metre of a camp's model takes: a camp has the measure of the figures it stands among.
+static func scale_of(ctx: Map3DContext, cam: Map3DCameraView) -> float:
+	var repo := ctx.repo
+	var ref_m := Map3DGeometry.distance_for_bar(repo, ctx.meta, repo.bal("map3d_zoom_start_scale"), cam.view_size.y)
+	return Map3DUnits.scale_for(repo, repo.bal("map3d_fov_deg"), cam.view_size.y, ref_m, repo.bal("map3d_camp_figure_m"),
+		repo.bal("map3d_piece_size"))
 
 
-## How the land lies under `points` (world XZ), as the plane nearest to it: x and z are its rise a metre along
-## each axis, y the height at `at` of that plane let down until it is nowhere above the land.
-static func lie_of(points: PackedVector2Array, at: Vector2, height_at: Callable) -> Vector3:
-	var middle := Vector2.ZERO
-	var level := 0.0
-	for p in points:
-		middle += p / points.size()
-		level += float(height_at.call(p)) / points.size()
-	var across := Vector3.ZERO  # the sums of x x, z z and x z about the middle
-	var rise := Vector2.ZERO  # and of x and z by the height over the level
-	for p in points:
-		var d := p - middle
-		across += Vector3(d.x * d.x, d.y * d.y, d.x * d.y)
-		rise += d * (float(height_at.call(p)) - level)
-	var det := across.x * across.y - across.z * across.z
-	var slope := Vector2.ZERO
-	if det > 0.0001:
-		slope = Vector2(rise.x * across.y - rise.y * across.z, rise.y * across.x - rise.x * across.z) / det
-	var down := 0.0
-	for p in points:
-		down = minf(down, float(height_at.call(p)) - level - slope.dot(p - middle))
-	return Vector3(slope.x, level + slope.dot(at - middle) + down, slope.y)
+## The camp `code`'s men are in, drawn in their place; null for one that is drawn itself.
+func home_of(code: String) -> Map3DCamp:
+	return camps.get(__homes[code]) if __homes.has(code) else null
 
 
-static func behind(xz: Vector2, yaw: float, d: float) -> Vector2:
-	return xz + Vector2(sin(yaw), cos(yaw)) * d
+## One frame, after the pieces have walked: the camps the snapshot tells of, one more built a call. `k` is the
+## world metres one metre of a camp's model takes (`scale_of`).
+func step(layer: Node3D, ctx: Map3DContext, game: Map3DGameView, walk: Map3DUnitWalk, pieces: Dictionary, k: float, delta: float) -> void:
+	var drawn := 0
+	for code: String in __snapshot.camps:
+		drawn += int(pieces.has(code))
+	if not __sorted or drawn != __drawn:
+		__drawn = drawn
+		__sort(ctx, game, pieces)
+	for site: Vector2i in camps.keys():
+		if not __wanted.has(site) and not __hand_on(ctx.repo, site):
+			__drop(walk, site)
+	if k > 0.0 and walk.knows_ground():
+		__build_next(layer, ctx, walk, k)
+	var share := 1.0 if __snapshot.day_committed else maxf(game.share_of(__snapshot.absolute_day), 0.0)
+	var now: Dictionary[String, Vector2i] = {}
+	for site in camps:
+		var camp := camps[site]
+		var want := __wanted[site]
+		var piece: Map3DPiece = pieces.get(want.code)
+		var fights := piece != null and piece.in_battle()
+		if want.code != "":
+			camp.stand(progress(__snapshot.camps[want.code], __snapshot.absolute_day, share, ctx.repo.bal("army_camp_work_days")))
+			if piece != null and not fights and (camp.standing() > 0.0 or want.phase == CampSystem.BUILDING):
+				now[want.code] = site
+		else:
+			camp.stand(1.0)
+		camp.settle(want.cloth, now.has(want.code))
+		camp.mark(want.phase if now.has(want.code) else "")
+		__keep_behind(ctx, walk, site, camp, piece if fights else null)
+		if camp.is_visible_in_tree():
+			camp.step(delta)
+	__homes = now
 
 
-func sync(layer: Node3D, ctx: Map3DContext, game: Map3DGameView, road_step: float, code: String, _piece: Map3DPiece, _xz: Vector2,
-		_yaw: float, k: float, back_m: float) -> void:
-	var camped: Map3DSnapshot.Camp = _snapshot.camps.get(code)
-	var key := asset_key(camped.stands.phase) if camped != null and not code.begins_with(Sighting.GHOST_CODE) else ""
-	if key == "" or camped.stands.site == null:
-		_drop(code)
-		return
-	if not __finds_ground(ctx, road_step):
-		return
-	if not camps.has(code):
-		var camp := __pitch(layer, key, "Camp_" + code.replace(":", "_"))
+## The camps that ought to stand: the abandoned ones, and those of the regiments drawn.
+func __sort(ctx: Map3DContext, game: Map3DGameView, pieces: Dictionary) -> void:
+	__sorted = true
+	var was := __wanted
+	__wanted = {}
+	for site in __snapshot.abandoned_camps:
+		var want := Want.new()
+		if was.has(site):  # it stays what it was when they lived in it
+			want.size = was[site].size
+		__wanted[site] = want
+	for code: String in __snapshot.camps:
+		var held := __snapshot.camps[code].stands
+		if not pieces.has(code) or held.site == null or held.phase == CampSystem.NONE:
+			continue
+		if __wanted.has(held.site.at()) and __wanted[held.site.at()].code != "":
+			continue  # another lives on that very metre: it is drawn itself
+		var want := Want.new()
+		want.code = code
+		want.phase = held.phase
+		want.size = size_for(ctx.repo, KnownStrength.men_drawn(ctx.repo, game.state(), code))
+		want.cloth = Map3DUnitDress.cloth_of(ctx.repo, Units.row(ctx.repo, code, game.state()))
+		__wanted[held.site.at()] = want
+
+
+## The camp of `site`, which is wanted no more, is that of the regiment who has come to live in it; false when none has.
+func __hand_on(repo: DataRepository, site: Vector2i) -> bool:
+	if __behind.has(site):
+		return false
+	var reach := int(repo.bal("army_camp_move_in_m"))
+	for heir in __wanted:
+		if __wanted[heir].code == "" or camps.has(heir) or not MapCoords.within_m(site, heir, reach):
+			continue
+		camps[heir] = camps[site]
+		__spots[heir] = __spots[site]
+		camps.erase(site)
+		__spots.erase(site)
+		return true
+	return false
+
+
+## Builds the first camp that is not there, or not of its size: one a frame, for its figures take their time.
+func __build_next(layer: Node3D, ctx: Map3DContext, walk: Map3DUnitWalk, k: float) -> void:
+	for site in __wanted:
+		var want := __wanted[site]
+		var old: Map3DCamp = camps.get(site)
+		if old != null and old.size == want.size:
+			if not is_equal_approx(old.scale_k(), k):  # the window has another height
+				__lay(ctx, walk, site, old, k)
+			continue
+		var spot: Vector2i = __spots.get(site, site)
+		if old != null:
+			__drop(walk, site)
+		var camp := Map3DCamp.of(want.size)
 		if camp == null:
 			return
-		camps[code] = camp
-	var node: Node3D = camps[code]
-	__settle(ctx, node, camped.stands.site.at(), k, back_m)
-	var share := 1.0 if _snapshot.day_committed else maxf(game.share_of(_snapshot.absolute_day), 0.0)
-	var standing := progress(camped, _snapshot.absolute_day, share,
-		ctx.repo.bal("army_camp_work_days"))
-	__show(node, standing)
-
-
-## The camps nobody lives in, whole, each where it was left.
-func sync_empty(layer: Node3D, ctx: Map3DContext, road_step: float, k: float, back_m: float) -> void:
-	for at: Vector2i in empty.keys():
-		if not at in _snapshot.abandoned_camps:
-			empty[at].queue_free()
-			empty.erase(at)
-			__changed = true
-	if _snapshot.abandoned_camps.is_empty() or not __finds_ground(ctx, road_step):
-		return
-	for at in _snapshot.abandoned_camps:
-		if not empty.has(at):
-			var camp := __pitch(layer, asset_key("camped"), "EmptyCamp_%d_%d" % [at.x, at.y])
-			if camp == null:
-				return
-			empty[at] = camp
-		__settle(ctx, empty[at], at, k, back_m)
-		__show(empty[at], 1.0)
-
-
-## Whether the ground the camps keep off is worked out.
-func __finds_ground(ctx: Map3DContext, road_step: float) -> bool:
-	if _ground == null:
-		_ground = ctx.clear_ground.find(ctx, road_step)
-	return _ground != null
-
-
-## A camp's model under `layer`, null where there is none.
-func __pitch(layer: Node3D, key: String, called: String) -> Node3D:
-	var path := GameArt.path(GameArt.CAMP_MODELS, key)
-	var scene := Map3DAssetCache.scene(path) if path != "" else null
-	if path != "" and scene == null:
-		Map3DWorldLoader.warn_once("units:" + path, "map3d units: no model at " + path)
-	var camp := scene.instantiate() as Node3D if scene != null else null
-	if camp != null:
-		camp.name = called
+		camp.name = "Camp_%d_%d" % [site.x, site.y]
 		layer.add_child(camp)  # no owner: never saved into the authored scene
-	return camp
-
-
-## Stands the camp `node` at `site`, whole metres, at the scale `k`. A turn by its regiment does not move it.
-func __settle(ctx: Map3DContext, node: Node3D, site: Vector2i, k: float, back_m: float) -> void:
-	var at := ctx.to_world(MapCoords.metres_to_pack(ctx.repo, site))
-	var layout_key := [at, k]
-	if node.get_meta("layout_key", []) == layout_key:
+		if want.code != "":
+			walk.leave_stand(want.code)
+		__spots[site] = spot
+		__lay(ctx, walk, site, camp, k)
+		camps[site] = camp
 		return
-	var anchor := behind(at, 0.0, back_m * k)
-	node.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * k), Vector3(anchor.x, 0.0, anchor.y))
-	_layout(ctx, node)
-	node.set_meta("layout_key", layout_key)
-	__changed = true
 
 
-## Shows the share `standing` of the camp's facilities.
-func __show(node: Node3D, standing: float) -> void:
-	var facilities: Array = node.get_meta("facilities", [])
-	for i: int in facilities.size():
-		var f: Dictionary = facilities[i]
-		var facility: Node3D = f["node"]
-		var part := facility_share(standing, i, facilities.size())
-		var stands := bool(f["placed"]) and part > 0.0
-		if facility.visible != stands:
-			facility.visible = stands
-			__changed = true
-		var basis: Basis = f["basis"]
-		facility.basis = basis * Basis.from_scale(Vector3(1.0, maxf(part, 0.0001), 1.0)) \
-			if String(facility.name) in TENTS else basis
+## Stands the camp on the open ground nearest the site it was pitched for.
+func __lay(ctx: Map3DContext, walk: Map3DUnitWalk, site: Vector2i, camp: Map3DCamp, k: float) -> void:
+	var spot := __spots[site]
+	walk.leave_stand(__key(spot))
+	var place := ctx.to_world(MapCoords.metres_to_pack(ctx.repo, spot))
+	camp.lay(walk.camp_stand(ctx, __key(spot), place, camp.ring_m * k), k, ctx.height_at)
+	__behind.erase(site)
+	__moved = true
 
 
-## The ground the facilities standing for `code` cover, world XZ.
-func covered(code: String) -> Array[Rect2]:
-	var out: Array[Rect2] = []
-	if not camps.has(code):
-		return out
-	for f: Dictionary in (camps[code] as Node3D).get_meta("facilities", []):
-		if bool(f["placed"]):
-			out.append(f["ground"])
+func __drop(walk: Map3DUnitWalk, site: Vector2i) -> void:
+	camps[site].queue_free()
+	camps.erase(site)
+	__behind.erase(site)
+	walk.leave_stand(__key(__spots[site]))
+	__spots.erase(site)
+	__moved = true
+
+
+static func __key(site: Vector2i) -> String: return "camp:%d:%d" % [site.x, site.y]
+
+
+## While its regiment `fighting` (null: it does not) stands in its block, the camp stands clear behind its line,
+## and goes back again when the line falls back into it; afterwards it is on its own ground.
+func __keep_behind(ctx: Map3DContext, walk: Map3DUnitWalk, site: Vector2i, camp: Map3DCamp, fighting: Map3DPiece) -> void:
+	if fighting == null:
+		if __behind.has(site):
+			__lay(ctx, walk, site, camp, camp.scale_k())
+		return
+	var places := places_of(ctx, fighting)
+	if places.is_empty() or __behind.has(site) and not places.any(
+			func(place: Vector2) -> bool: return place.distance_to(camp.at()) < camp.reach()):
+		return
+	__behind[site] = true
+	var man := fighting.battle.groups[0].figure
+	camp.lay(behind_line(places, fighting.battle.lay_deg, man.build.extent.length() * man.build.node.scale.x + camp.reach()),
+		camp.scale_k(), ctx.height_at)
+	__moved = true
+
+
+## Where the figures of the block of `piece` belong, world XZ: not where they are on the way there.
+static func places_of(ctx: Map3DContext, piece: Map3DPiece) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for group: Map3DPiece.Group in piece.battle.groups:
+		if group.figure == null or group.figure.build.node == null:
+			return [] as Array[Vector2]  # the block is not built yet
+		out.append(ctx.to_world(MapCoords.metres_to_pack(ctx.repo, Vector2i(group.x_m, group.y_m))))
 	return out
 
 
-## The ground each camp has cleared of trees: one box round what stands of it, its ragged edge
-## `pad_share` of its highest facility.
+## `clear` metres behind the rearmost of `places`, a line that lies towards `lay_deg`.
+static func behind_line(places: Array[Vector2], lay_deg: int, clear: float) -> Vector2:
+	var back := -MapCoords.facing_vector(lay_deg)
+	var middle := Vector2.ZERO
+	var rear := -INF
+	for place in places:
+		middle += place / places.size()
+		rear = maxf(rear, place.dot(back))
+	return middle + back * (rear - middle.dot(back) + clear)
+
+
+# --- What the rest of the map asks -------------------------------------------------------
+
+## The ground the camps have cleared of trees, each one's ragged edge `pad_share` of its height.
 func clearings(pad_share: float) -> Array[Map3DUnitGround.Box]:
 	var out: Array[Map3DUnitGround.Box] = []
-	for root: Node3D in camps.values() + empty.values():
-		var ground := Rect2()
-		var high := 0.0
-		var y := 0.0
-		for f: Dictionary in root.get_meta("facilities", []):
-			if (f["node"] as Node3D).visible:
-				ground = f["ground"] if high == 0.0 else ground.merge(f["ground"])
-				high = maxf(high, f["high"])
-				y = (f["node"] as Node3D).global_position.y
-		if high > 0.0:
-			out.append(Map3DUnitGround.Box.new(ground.get_center(), ground.size * 0.5, 0.0, high * pad_share, y))
+	for camp: Map3DCamp in camps.values():
+		out.append(Map3DUnitGround.Box.new(camp.at(), Vector2.ONE * camp.reach() * 0.85, 0.0, camp.high() * pad_share, camp.ground().y))
 	return out
 
 
-## Whether what `clearings` gives has changed since this was last asked.
-func take_changed() -> bool:
-	var was := __changed
-	__changed = false
+## The camps' trodden ground, as the grass takes it (Map3DSwardBare): spots of (x, z, half width).
+func trodden() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for camp: Map3DCamp in camps.values():
+		out.append_array(disc(camp.at(), camp.reach()))
+	return out
+
+
+## A disc of `reach` metres round `at` as such spots.
+static func disc(at: Vector2, reach: float) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var n := maxi(ceili(reach / Map3DSwardBare.M_PER_PX), 1)
+	var half := reach / n
+	for z in range(-n, n + 1):
+		for x in range(-n, n + 1):
+			var off := Vector2(x, z) * half
+			if off.length() <= reach:
+				out.append(Vector3(at.x + off.x, at.y + off.y, half * 0.5 + 0.5))
+	return out
+
+
+## Whether a camp stands, is gone or was moved since this was last asked.
+func take_moved() -> bool:
+	var was := __moved
+	__moved = false
 	return was
-
-
-func _drop(code: String) -> void:
-	if camps.has(code):
-		(camps[code] as Node3D).queue_free()
-		camps.erase(code)
-		__changed = true
-
-
-func prune(pieces: Dictionary) -> void:
-	for code: String in camps.keys():
-		if not pieces.has(code):
-			_drop(code)
-
-
-## Full authored bounds in this node's frame, including nested GLB meshes.
-static func authored_box(node: Node3D) -> AABB:
-	var out := AABB()
-	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
-		out = (node as MeshInstance3D).mesh.get_aabb()
-	for child: Node in node.get_children():
-		if child is Node3D:
-			var b := (child as Node3D).transform * authored_box(child)
-			if b.size != Vector3.ZERO:
-				out = b if out.size == Vector3.ZERO else out.merge(b)
-	return out
-
-
-func _layout(ctx: Map3DContext, root: Node3D) -> void:
-	var placed: Array = []
-	var facilities: Array = []
-	for name: String in FACILITIES:
-		var node := root.get_node_or_null(NodePath(name)) as Node3D
-		if node == null:
-			continue
-		var authored: Transform3D = node.get_meta("authored_transform", node.transform)
-		node.set_meta("authored_transform", authored)
-		node.transform = authored
-		var box := authored_box(node)
-		var scale := node.global_basis.get_scale().x
-		var yaw := node.global_rotation.y
-		var at := Vector2(node.global_position.x, node.global_position.z)
-		var h := Map3DHouse.new("", at, scale, rad_to_deg(yaw))
-		var step := maxf(box.size.x, box.size.z) * scale
-		var steep: Array[Vector3] = []  # the free spots steeper than a camp's ground may be: how steep, x, z
-		var found: Variant = clear_site(at, step, func(p: Vector2) -> bool:
-			h.at = p
-			if not _clear(ctx, h, box, placed):
-				return false
-			var under := __lie(ctx, h, box)
-			var rises := Vector2(under.x, under.z).length()
-			if rises > ctx.repo.bal("army_camp_max_slope") / 1000.0:
-				steep.append(Vector3(rises, p.x, p.y))
-				return false
-			return true)
-		if found == null and not steep.is_empty():
-			steep.sort()
-			found = Vector2(steep[0].y, steep[0].z)  # the gentlest
-		if found != null:
-			h.at = found
-			var lie := __lie(ctx, h, box)
-			# a shear and not a turn: what lies along the ground follows it, what stands on it stays plumb
-			node.global_transform = Transform3D(
-				Basis(Vector3(1.0, lie.x, 0.0), Vector3.UP, Vector3(0.0, lie.z, 1.0)) * node.global_basis,
-				Vector3(found.x, lie.y + ctx.repo.bal("map3d_house_seat_clear_m") - box.position.y * scale, found.y))
-			placed.append(Map3DHouseApron.corners(h, box, 0.0))
-		facilities.append({"node": node, "basis": node.basis, "placed": found != null, "high": box.size.y * scale,
-			"ground": MapGeometry.bounds(placed[-1]) if found != null else Rect2()})
-	root.set_meta("facilities", facilities)
-
-
-## How the land lies under a facility of bounds `box` at `h` (lie_of).
-static func __lie(ctx: Map3DContext, h: Map3DHouse, box: AABB) -> Vector3:
-	return lie_of(Map3DHouses.footprint_grid(h, box, ctx.repo.bal("map3d_house_ground_inset"),
-		int(ctx.repo.bal("map3d_house_ground_samples"))), h.at, ctx.height_at)
-
-
-## Whether a facility of bounds `box` may stand at `h`: off the ground's obstacles and the `placed`
-## footprints, on dry land.
-func _clear(ctx: Map3DContext, h: Map3DHouse, box: AABB, placed: Array) -> bool:
-	var footprint := Map3DHouseApron.corners(h, box, 0.0)
-	if not _ground.clear(footprint) or placed.any(func(other: PackedVector2Array) -> bool:
-			return not Geometry2D.intersect_polygons(footprint, other).is_empty()):
-		return false
-	for p: Vector2 in Map3DHouses.footprint_grid(h, box, 1.0, int(ctx.repo.bal("map3d_house_ground_samples"))):
-		if bool(_ground.at_sea.call(p)) or not MapEconomy.contains_land(ctx.repo, ctx.to_pack(p)):
-			return false
-	return true

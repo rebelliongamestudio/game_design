@@ -99,6 +99,26 @@ func find_ground(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, p
 	return ""
 
 
+## Whether the open ground is known, which a camp waits for.
+func knows_ground() -> bool: return _stands.known()
+## Where a camp known as `key`, whose site is `place` (world XZ), stands with `room` metres round it.
+func camp_stand(ctx: Map3DContext, key: String, place: Vector2, room: float) -> Vector2: return _stands.of(ctx, key, place, room)
+## The ground `key`, a unit or a camp, stood on is free again.
+func leave_stand(key: String) -> void: _stands.forget(key)
+
+
+## `code`'s piece is put where it stands now that its regiment moved into its camp, `at` world XZ, or out of it
+## (INF); true when it was not so before. One on the march walks on.
+func rehome(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, code: String, piece: Map3DPiece, at: Vector2) -> bool:
+	if piece.seat.home == at:
+		return false
+	piece.seat.home = at
+	if not piece.in_battle() and (not _days.has(code) or _days[code].stands):
+		_days.erase(code)
+		settle(ctx, cam, game, code, piece)
+	return true
+
+
 ## Draw `code`'s new piece where it stands: its place, or, marching nowhere, its stand by it.
 func settle(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, code: String, piece: Map3DPiece) -> void:
 	put(code, target_xz(ctx, game, Units.row(ctx.repo, code, game.state())))
@@ -212,8 +232,10 @@ static func scale_of(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece)
 
 
 ## Where `code`, marching nowhere from its place `here`, is drawn (Map3DUnitStands). Off its place it
-## faces the way it walked there, out of the town, unless it holds a front.
+## faces the way it walked there, out of the town, unless it holds a front. One in its camp is where that is.
 func _stand(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, code: String, piece: Map3DPiece, here: Vector2) -> Vector2:
+	if piece.seat.home != Vector2.INF:
+		return piece.seat.home
 	var rider := Map3DCommanderRider.of_piece(piece)
 	var k := scale_of(ctx, cam, piece)
 	var held := ArmyRoute.facing_of(game.state(), code)

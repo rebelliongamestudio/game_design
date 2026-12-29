@@ -68,6 +68,8 @@ extends Node
 ##   --march N           set the N largest of the player's land regiments marching side by
 ##                       side through the frame, from its west side, at each zoom
 ##                       (the dust, the walking pieces).
+##   --camps N           set the N largest of them in the frame, each in its camp, at each zoom. With --switch Camps
+##                       they live in their camps and stand in the field without one, in turn.
 ##   --invasion          every host of the invasion stands in the field, whatever its day.
 ##   --speeds 1,4,4,1    price PLAY instead of the layers: the zooms are gone through once at
 ##                       each of these speeds of the clock, every layer on. Each row prints
@@ -152,6 +154,7 @@ const SWITCH_FRAMES := 24
 const SWITCH_WARM := 45
 const RITE := "RiteShow"
 const TOWN_CARTS := "TownCarts"
+const CAMPS := "Camps"
 ## --zoom: the frames one zoom takes (the same poses every run, however slow a frame is),
 ## how many zooms, the slowest frames printed of each, and the heights priced settled.
 const ZOOM_FRAMES := 90
@@ -207,6 +210,7 @@ var _battle := ""
 const BattleStage := preload("res://tools/screens/battle_stage.gd")
 ## --march's columns and --switch's layer ("" for none).
 var _march := 0
+var _camps := 0  ## --camps
 var _switch := ""
 var _rite_on := false
 var _rites := 0  ## the rites played so far (--switch RiteShow)
@@ -248,6 +252,9 @@ func _ready() -> void:
 	var mi := args.find("--march")
 	if mi >= 0 and mi + 1 < args.size():
 		_march = int(args[mi + 1])
+	var ci := args.find("--camps")
+	if ci >= 0 and ci + 1 < args.size():
+		_camps = int(args[ci + 1])
 	var si := args.find("--switch")
 	if si >= 0 and si + 1 < args.size():
 		_switch = args[si + 1]
@@ -436,6 +443,7 @@ func _go_to(stop: Array) -> void:
 		_view.look_at_home(at)
 	_send_decree()
 	_set_marching()
+	__set_camps(true)
 
 
 ## Times FRAMES frames after WARM warm-up ones, one sample per frame taken
@@ -574,6 +582,8 @@ func __turn(on: bool) -> void:
 		__play_rite(on)
 	elif _switch == TOWN_CARTS:
 		__send_carts(on)
+	elif _switch == CAMPS:
+		__set_camps(on)
 	else:
 		_view.set_layer_visible(_switch, on)
 
@@ -887,6 +897,17 @@ func _zoom_line(f: Dictionary) -> String:
 		f["at"], f["ms"], f["script"], f["draw"], f["calls"], f["prims"], f["tiles"], f["day"], ["off", "2x", "4x", "8x"][int(f["msaa"])]]
 
 
+## The player's `count` largest land regiments.
+func __largest(st: GameState, count: int) -> Array[String]:
+	var repo := session.kernel.data
+	var units := Units.regiments_of(repo, repo.resolve_realm("player_realm")).filter(
+		func(r: Unit) -> bool: return not r.is_naval and st.regiments.has(r.regiment_code))
+	units.sort_custom(func(a: Unit, b: Unit) -> bool: return ArmySystem.fit_count(repo, st, a.regiment_code) > ArmySystem.fit_count(repo, st, b.regiment_code))
+	var out: Array[String] = []
+	out.assign(units.slice(0, count).map(func(r: Unit) -> String: return r.regiment_code))
+	return out
+
+
 ## --march: the columns stood west of the camera's target and sent east through it.
 func _set_marching() -> void:
 	if _march <= 0:
@@ -895,12 +916,7 @@ func _set_marching() -> void:
 	var at := _view.context().to_pack(_view.context().cam.target)
 	session.fixture(func(st: GameState) -> void:
 		var n := 0
-		var largest := Units.regiments_of(repo, repo.resolve_realm("player_realm"))
-		largest.sort_custom(func(a: Unit, b: Unit) -> bool: return ArmySystem.fit_count(repo, st, a.regiment_code) > ArmySystem.fit_count(repo, st, b.regiment_code))
-		for r: Unit in largest:
-			var code := r.regiment_code
-			if n >= _march or r.is_naval or not st.regiments.has(code):
-				continue
+		for code in __largest(st, _march):
 			@warning_ignore("integer_division")  # ranks of four
 			var off := Vector2(-4.0 - float(n / 4) * 5.0, (float(n % 4) - 1.5) * 3.0)
 			var m := MapCoords.pack_to_metres(repo, at + off)
@@ -910,6 +926,33 @@ func _set_marching() -> void:
 			ArmyRoute.set_march(repo, st, code, at + off + Vector2(400.0, 0.0))
 			Regiment.edit_of(st, code).march.unset("departure")  # struck camp already
 			n += 1)
+
+
+## --camps: the regiments stand round the camera's target, each in its camp or, when not `lived_in`, without one.
+func __set_camps(lived_in: bool) -> void:
+	if _camps <= 0:
+		return
+	var repo := session.kernel.data
+	var at := _view.context().to_pack(_view.context().cam.target)
+	session.fixture(func(st: GameState) -> void:
+		var n := 0
+		for code in __largest(st, _camps):
+			@warning_ignore("integer_division")  # ranks of three
+			var m := MapCoords.pack_to_metres(repo, at + Vector2(float(n % 3) - 1.0, float(n / 3) - 0.5) * 3.0)
+			var e := Regiment.edit_of(st, code)
+			e.x_m = m.x
+			e.y_m = m.y
+			e.dest_x_m = m.x
+			e.dest_y_m = m.y
+			e.camp_town = ""
+			e.camp_state = Regiment.Camp.new()
+			if lived_in:
+				e.camp_state.phase = CampSystem.CAMPED
+				e.camp_state.build_progress = CampSystem.WHOLE
+				e.camp_state.last_updated_day = st.absolute_day()
+				e.camp_state.site = Regiment.Site.new(m)
+			n += 1)
+	_root.day.refresh_map()
 
 
 ## --decree: the law decreed to its first allowed value other than the one
