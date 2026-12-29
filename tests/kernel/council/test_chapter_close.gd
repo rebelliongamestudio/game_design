@@ -15,9 +15,12 @@ const BROTHER := {"reconciled|arc1_reconciled": "c0_40tr", "crushed|arc1_crushed
 	"marginalized|arc1_marginalized": "c0_40th", "marginalized|": "c0_40td", "conceded|tomas_regent": "c0_40tg",
 	"unsettled|": "c0_40tu"}
 const VALLEY := {"fed": "c0_40vf", "co_opted": "c0_40vg", "suppressed": "c0_40vs"}
-## The outcome, and whether the enemy still holds a town.
-const WEST := {"border_lost|held": "c0_40wl", "border_lost|": "c0_40wr", "border_burned|": "c0_40wb",
-	"spears_turned|": "c0_40wt", "spears_never_came|": "c0_40wn"}
+## The outcome C0-29 judged, and what came of the war after it: the enemy holds a town, one fell and came back, he
+## fought after all, or nothing did.
+const WEST := {"border_lost|held": "c0_40wl", "border_burned|held": "c0_40wl", "spears_turned|held": "c0_40wl",
+	"spears_never_came|held": "c0_40wl", "border_lost|": "c0_40wr", "border_burned|": "c0_40wb",
+	"spears_turned|": "c0_40wt", "spears_turned|fell": "c0_40wb", "spears_never_came|": "c0_40wn",
+	"spears_never_came|fell": "c0_40wb", "spears_never_came|fought": "c0_40wt"}
 const NORTH := {"north_acknowledged": "c0_40np", "emperor_answered": "c0_40ne", "letter_unanswered": "c0_40ns"}
 ## The Protector's page for a close that comes after the winter (test_close_after_war.gd opens it).
 const NORTH_LATE := "c0_40npw"
@@ -46,9 +49,14 @@ func __reign(act_one: String, brother: String, valley: String, west: String, nor
 	for ending: Array in [["half_brother", brother.get_slice("|", 0)], ["hungry_crowd", valley], ["spears", west.get_slice("|", 0)]]:
 		ChapterArc.edit_of(one, ending[0]).end(ending[1], 30, Msg.make("ui.close"))
 		ChapterArc.edit_of(one, ending[0]).tell(31)
-	if west.get_slice("|", 1) == "held":
-		var host: String = HostMind.hosts_in(data, one, "main|reserve")[0]
-		one.occupations["a_town"] = Occupation.make("a_town", "raider", "player", "", host, "", 0, {})
+	var host: String = HostMind.hosts_in(data, one, "main|reserve")[0]
+	match west.get_slice("|", 1):
+		"held":
+			one.occupations["a_town"] = Occupation.make("a_town", "raider", "player", "", host, "", 0, {})
+		"fell":
+			one.town_losses.append(TownTake.Loss.lost("a_town", host, one.absolute_day()))
+		"fought":
+			HostMind.edit_of(one, host).came(one.absolute_day())
 	return one
 
 

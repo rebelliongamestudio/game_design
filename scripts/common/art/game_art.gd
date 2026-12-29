@@ -12,8 +12,7 @@ const ARMY_MODELS := "res://assets/3D/units/army_models.tres"
 const WAR_PIECES := "res://assets/3D/war_room/war_pieces.tres"
 ## The WAR ROOM's plan layer: the wax crayon's tooth.
 const WAR_PLAN_ART := "res://assets/2D/war_room/plan/war_plan_art.tres"
-## Saved field-camp stages on the 3D map: building/camped/packing.
-## The editor table supplies the scene; snapshot progress stages its facilities.
+## The soldiers' camps on the 3D map by their size: small/medium/large (Map3DCamp).
 const CAMP_MODELS := "res://assets/3D/buildings/camp_models.tres"
 ## The WAR ROOM's tool roll: each slot's painted ink glyph by WarToolSlot.art_key
 ## (library W-61..W-68), and the resolutions' rolled scroll (U-61).

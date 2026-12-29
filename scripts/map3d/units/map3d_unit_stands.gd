@@ -26,6 +26,10 @@ func seek(ctx: Map3DContext, road_step: float) -> bool:
 	return __ground != null
 
 
+## Whether the open ground is known.
+func known() -> bool: return __ground != null
+
+
 func forget(code: String) -> void: __stands.erase(code)
 
 

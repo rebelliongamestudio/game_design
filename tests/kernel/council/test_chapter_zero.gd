@@ -70,13 +70,19 @@ const LAST := [EMPTY_SEAL, GRAVESIDE, "c0_39", "c0_39c", "c0_39s", "c0_38f", "c0
 const CLOSE := "c0_br_close"
 const REVOLT := "revolt=half_brother:"
 const TOWN_HELD := "town_held=main|reserve|raider"
+const TOWN_FELL := "town_lost=main|reserve"
+const CAME_ON := "host_came_on=main|reserve"
 const WINTER := "season=winter"
 const BROTHERS_ENDS := [["arc:half_brother:reconciled"], ["arc:half_brother:crushed"], ["arc:half_brother:conceded", "tomas_regent"],
 	["arc:half_brother:marginalized", "arc1_marginalized"], ["arc:half_brother:marginalized"], ["arc:half_brother:unsettled"],
 	["arc:half_brother:crushed", REVOLT + "won"], ["arc:half_brother:marginalized", "revolt_terms"],
 	["arc:half_brother:unsettled", REVOLT + "open"]]
-const WARS_ENDS := [["arc:spears:border_lost", TOWN_HELD], ["arc:spears:border_lost"], ["arc:spears:border_burned"],
-	["arc:spears:spears_turned"], ["arc:spears:spears_never_came"]]
+const WARS_ENDS := [["arc:spears:border_lost", TOWN_HELD, TOWN_FELL, CAME_ON], ["arc:spears:border_lost", CAME_ON],
+	["arc:spears:border_burned", TOWN_HELD, TOWN_FELL, CAME_ON], ["arc:spears:border_burned", CAME_ON],
+	["arc:spears:spears_turned", TOWN_HELD, TOWN_FELL, CAME_ON], ["arc:spears:spears_turned", TOWN_FELL, CAME_ON],
+	["arc:spears:spears_turned", CAME_ON], ["arc:spears:spears_never_came", TOWN_HELD, TOWN_FELL, CAME_ON],
+	["arc:spears:spears_never_came", TOWN_FELL, CAME_ON], ["arc:spears:spears_never_came", CAME_ON],
+	["arc:spears:spears_never_came"]]
 const SEASONS := [[WINTER], []]
 const CLOSE_TELLS := {"c0_40j": ["c0_end_just"], "c0_40c": ["c0_end_compromise"], "c0_40i": ["c0_end_iron"],
 	"c0_40w": ["c0_end_winter"], "c0_40tr": ["arc:half_brother:reconciled"], "c0_40tc": ["arc:half_brother:crushed", "!" + REVOLT + "won"],
@@ -86,8 +92,8 @@ const CLOSE_TELLS := {"c0_40j": ["c0_end_just"], "c0_40c": ["c0_end_compromise"]
 	"c0_40td": ["arc:half_brother:marginalized", "!arc1_marginalized", "!revolt_terms"],
 	"c0_40tu": ["arc:half_brother:unsettled", "!" + REVOLT + "open"],
 	"c0_40vf": ["arc:hungry_crowd:fed"], "c0_40vg": ["arc:hungry_crowd:co_opted"], "c0_40vs": ["arc:hungry_crowd:suppressed"],
-	"c0_40wl": ["arc:spears:border_lost", TOWN_HELD], "c0_40wr": ["arc:spears:border_lost", "!" + TOWN_HELD],
-	"c0_40wb": ["arc:spears:border_burned"], "c0_40wt": ["arc:spears:spears_turned"], "c0_40wn": ["arc:spears:spears_never_came"],
+	"c0_40wl": [TOWN_HELD], "c0_40wr": ["arc:spears:border_lost", "!" + TOWN_HELD],
+	"c0_40wb": [CAME_ON, "!" + TOWN_HELD], "c0_40wt": [CAME_ON, "!" + TOWN_FELL], "c0_40wn": ["arc:spears:spears_never_came", "!" + CAME_ON],
 	"c0_40np": ["north_acknowledged", WINTER], "c0_40npw": ["north_acknowledged", "!" + WINTER], "c0_40ne": ["emperor_answered"], "c0_40ns": ["letter_unanswered"]}
 
 ## C0-20's variants by the act close that earns each (§4), and the same with
@@ -1887,7 +1893,7 @@ func _holds(expr: String, flags: Facts, bond_kept: bool, s: GameState) -> bool:
 			got = flags.has(c)
 		elif c.begins_with("arc="):
 			got = flags.has("arc:" + c.substr(4))
-		elif c.begins_with("town_held=") or c.begins_with(REVOLT) or c in [QUEEN_SEEN, QUEEN_LEFT, WINTER]:
+		elif c.begins_with(REVOLT) or c in [TOWN_HELD, TOWN_FELL, CAME_ON, QUEEN_SEEN, QUEEN_LEFT, WINTER]:
 			got = flags.has(c)
 		elif c.begins_with("seat_filled="):
 			got = not flags.has("gone:char_" + c.substr(12))
