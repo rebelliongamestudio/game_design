@@ -38,7 +38,7 @@ static func term(repo: DataRepository, state: GameState, town: String) -> Dictio
 static func __warning(repo: DataRepository, state: GameState, town: String) -> Array[Missive.Fact]:
 	var said := {"town": town, "days": TownPasses.days_left(repo, state, town), "n": TownPasses.land_of(repo, state, town).size()}
 	return [__say("left", "letter.town.days_left" if TownPasses.goes_to(repo, state, town) != "" else "letter.town.days_left_inland", said),
-		__say("way", "letter.town.how_to_stop_it", said)]
+		__say("way", "letter.town.how_to_stop_it", {})]
 
 
 static func __passed(repo: DataRepository, e: Dictionary) -> Array[Missive.Fact]:
