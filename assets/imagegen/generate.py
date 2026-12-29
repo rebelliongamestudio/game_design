@@ -184,14 +184,6 @@ EDIT_PIXELS = 1024 * 1024
 
 # ---------------------------------------------------------------- parsing
 
-def _canvas_fragments(text: str) -> dict[str, str]:
-    """§1.3 table: [C-XXX] code -> its verbatim fragment."""
-    out = {}
-    for m in re.finditer(r"^\| `\[(C-[A-Z]+)\]` \| [^|]+ \| `([^`]+)` \|", text, re.M):
-        out[m.group(1)] = m.group(2).strip()
-    return out
-
-
 def parse_library(text: str) -> list[dict]:
     rows = []
     # Headed entries (C-, V-, M-): a heading line, then a fenced block that
@@ -228,19 +220,20 @@ def parse_library(text: str) -> list[dict]:
 
 
 def build_csv() -> None:
+    """The library's entries into prompts.csv. The canvas fragments are not the
+    library's: canvas.json is written by hand, and a rebuild leaves it alone."""
     text = LIBRARY.read_text(encoding="utf-8")
     rows = parse_library(text)
     with PROMPTS_CSV.open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=["id", "chapter", "dir", "title", "canvas", "width", "height", "subject", "appearance"])
+        w = csv.DictWriter(f, fieldnames=["id", "chapter", "dir", "title", "canvas", "width", "height", "subject", "appearance"],
+                           lineterminator="\n")
         w.writeheader()
         for r in rows:
             w.writerow({k: r[k] for k in w.fieldnames})
-    frags = _canvas_fragments(text)
-    (HERE / "canvas.json").write_text(json.dumps(frags, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     by = {}
     for r in rows:
         by[r["chapter"]] = by.get(r["chapter"], 0) + 1
-    print(f"wrote {PROMPTS_CSV.name}: {len(rows)} entries {by}; canvas.json: {len(frags)} fragments")
+    print(f"wrote {PROMPTS_CSV.name}: {len(rows)} entries {by}")
 
 
 # ---------------------------------------------------------------- prompts

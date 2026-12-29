@@ -27,5 +27,6 @@
   "C-FIGURE": "full length standing figure shown head to toe with the feet fully inside the frame, eye-level camera, plain flat medium grey studio backdrop with no scenery and no snow, soft shadow at the feet only, 2:3 vertical",
   "C-MATCLOTH": "the single piece of cloth hanging straight down from a level top edge, face-on with no perspective, the whole piece inside the frame filling most of it with a narrow even margin, on a perfectly plain flat mid grey ground, 2:3 vertical",
   "C-MATSHEET": "the single object lying square to the frame, face-on with no perspective, the whole object and all four of its edges inside the frame with a narrow even margin, on a perfectly plain flat mid grey ground, wide 2:1 horizontal",
-  "C-MATTILE": "the surface alone filling the frame from edge to edge, no edge of the sheet in view, even illumination, no focal point, 1:1 square"
+  "C-MATTILE": "the surface alone filling the frame from edge to edge, no edge of the sheet in view, even illumination, no focal point, 1:1 square",
+  "C-APPICON": "a square application icon: the single emblem centred and filling about four fifths of the frame, the dark ground running full-bleed to all four edges, no border, no frame, no text, 1:1 square"
 }
