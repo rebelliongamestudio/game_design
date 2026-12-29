@@ -10,6 +10,7 @@ var short: Dictionary        ## the same for a narrow button, a message; the lab
 var hint := {}               ## what is worth knowing before it is given, a message; {} for nothing
 var changes := {}            ## what it changes, said under its words on a card's button, a message; {} for nothing
 var loses := {}              ## what it throws away for good, a message: such an order is asked for twice; {} for nothing
+var sheet := ""              ## the kind of the sheet a card's button opens, on which the order is chosen and given (OrderSheet); "" for none
 var error := Msg.ok()        ## why it is refused now, Msg.ok() when it may be given (ActionSystem.check_offers)
 
 
@@ -29,6 +30,7 @@ func copy() -> OrderOffer:
 	one.hint = hint.duplicate(true)
 	one.changes = changes.duplicate(true)
 	one.loses = loses.duplicate(true)
+	one.sheet = sheet
 	return one
 
 

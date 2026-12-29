@@ -68,6 +68,8 @@ func params_of(code: String, state: GameState) -> Dictionary:
 			var encamped := state.regiments.keys().filter(func(c: String) -> bool: return CampSystem.lives_in(state.regiments[c]))
 			return {"regiment": of(encamped, unit)}
 		"ARMY_MARCH":
+			var camps := EnemyFood.known_camps(repo, state)
+			if not camps.is_empty() and chance(0.2): return {"regiment": unit, "burn": of(camps)}
 			var seen := Sight.seen_foes(repo, state)
 			if not seen.is_empty() and chance(0.5): return {"regiment": unit, "foe": of(seen)}
 			var ways: Array = [MapCoords.metres_to_pack(repo, __place(state))] if chance(0.3) else []

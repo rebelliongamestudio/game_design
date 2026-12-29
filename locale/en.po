@@ -1446,6 +1446,59 @@ msgstr "{Building}"
 msgid "card.building_idle"
 msgstr "{Building} ({why})"
 
+msgid "card.burn_camp.at_once"
+msgstr "At once"
+
+msgid "card.burn_camp.days"
+msgid_plural "card.burn_camp.days"
+msgstr[0] "{n} day"
+msgstr[1] "{n} days"
+
+msgid "card.burn_camp.depot"
+msgid_plural "card.burn_camp.depot"
+msgstr[0] "Gets nothing for {n} day"
+msgstr[1] "Gets nothing for {n} days"
+
+msgid "card.burn_camp.food_left"
+msgid_plural "card.burn_camp.food_left"
+msgstr[0] "There and back, with {n} day to spare"
+msgstr[1] "There and back, with {n} days to spare"
+
+msgid "card.burn_camp.food_short"
+msgid_plural "card.burn_camp.food_short"
+msgstr[0] "Runs out {n} day before it is back"
+msgstr[1] "Runs out {n} days before it is back"
+
+msgid "card.burn_camp.guard"
+msgstr "About {men} men near it, {ago}"
+
+msgid "card.burn_camp.guard_unclear"
+msgstr "Nobody has counted them"
+
+msgid "card.burn_camp.host_afield"
+msgstr "Lives on what it has and what it takes"
+
+msgid "card.burn_camp.host_unclear"
+msgstr "May still be in its camp, and must then be beaten first"
+
+msgid "card.burn_camp.title"
+msgstr "Burn the camp"
+
+msgid "card.burn_camp.town"
+msgstr "{town}, {km} km away"
+
+msgid "card.camp.burn"
+msgstr "Burn the camp…"
+
+msgid "card.camp.burn_hint"
+msgstr "Choose who goes, and see what the way there costs"
+
+msgid "card.camp.burnt"
+msgstr "Burned to the ground"
+
+msgid "card.camp.burnt_on"
+msgstr "We burned it on {date}"
+
 msgid "card.camp.help"
 msgstr "The host in our land eats from this camp. A regiment of ours standing on its road stops the wagons."
 
@@ -1454,6 +1507,9 @@ msgstr "Beyond the border"
 
 msgid "card.camp.refill"
 msgstr "Each month, from {raider_realm}"
+
+msgid "card.camp.refill_after"
+msgstr "Nothing before {date}"
 
 msgid "card.camp.title"
 msgstr "The camp of {raider_realm}"
@@ -1579,6 +1635,27 @@ msgstr "Besieged by"
 
 msgid "card.field.buildings"
 msgstr "Buildings"
+
+msgid "card.field.burn_depot"
+msgstr "Its depot"
+
+msgid "card.field.burn_food"
+msgstr "Food it carries"
+
+msgid "card.field.burn_guard"
+msgstr "Guard"
+
+msgid "card.field.burn_host"
+msgstr "The host"
+
+msgid "card.field.burn_march"
+msgstr "The march there"
+
+msgid "card.field.burn_ride"
+msgstr "The courier"
+
+msgid "card.field.burn_town"
+msgstr "Nearest enemy town"
 
 msgid "card.field.buys_at"
 msgstr "Buys at"
@@ -1897,17 +1974,32 @@ msgstr "none"
 msgid "card.foe_food.ample"
 msgstr "Enough"
 
+msgid "card.foe_food.camp_burnt"
+msgstr "Its camp is burned, and no wagons come"
+
+msgid "card.foe_food.camp_burnt_town"
+msgstr "Its camp is burned. Only {town} still feeds it"
+
+msgid "card.foe_food.judge_ample_burnt"
+msgstr "Nothing comes from home. Once it has eaten what it carries and what it has taken, it will be short."
+
 msgid "card.foe_food.judge_ample_cut"
 msgstr "It lives on what it carries. Hold the road, and within the month it will be short."
 
 msgid "card.foe_food.judge_ample_open"
 msgstr "Its wagons come and go. While that road is open, it will not leave for want of food."
 
+msgid "card.foe_food.judge_starving_burnt"
+msgstr "Its fires are fewer and its men slip away. Nothing comes from home, and it must go back."
+
 msgid "card.foe_food.judge_starving_cut"
 msgstr "Its fires are fewer and its men slip away. Hold the road, and it must go home."
 
 msgid "card.foe_food.judge_starving_open"
 msgstr "Its men go hungry, but bread is on the way. If the road stays open, it will recover."
+
+msgid "card.foe_food.judge_tight_burnt"
+msgstr "It strips the land to eat. Nothing comes from home, and it will soon be too weak to storm a town."
 
 msgid "card.foe_food.judge_tight_cut"
 msgstr "It strips the land to eat. Hold the road, and it will soon be too weak to storm a town."
@@ -5750,6 +5842,9 @@ msgstr "Orders to attack {foe}"
 msgid "courier.order.battle_report"
 msgstr "A battle report"
 
+msgid "courier.order.burn"
+msgstr "Orders to burn the camp of {raider_realm}"
+
 msgid "courier.order.camp"
 msgstr "Orders to make camp"
 
@@ -7212,6 +7307,12 @@ msgstr "In Your Cells"
 
 msgid "data.card_section.at_court.label"
 msgstr "At Court"
+
+msgid "data.card_section.burn_gain.label"
+msgstr "Once It Burns"
+
+msgid "data.card_section.burn_trip.label"
+msgstr "The Way There"
 
 msgid "data.card_section.camp.label"
 msgstr "The Depot"
@@ -22268,6 +22369,9 @@ msgstr "The stores of {town}, which feeds them, are running out."
 msgid "letter.order.attack"
 msgstr "Attack {foe}"
 
+msgid "letter.order.burn"
+msgstr "Burn the camp of {raider_realm}"
+
 msgid "letter.order.call_back"
 msgstr "Call {regiment} back to {town}"
 
@@ -22781,6 +22885,12 @@ msgstr "Audit — {Flow}"
 
 msgid "letter.title.bond"
 msgstr "The Bond of the Louthton"
+
+msgid "letter.title.camp_burnt"
+msgstr "The enemy camp is burned — {regiment}"
+
+msgid "letter.title.camp_not_burnt"
+msgstr "The enemy camp — {regiment}"
 
 msgid "letter.title.capital_besieged"
 msgstr "{town} is besieged"
@@ -23480,6 +23590,15 @@ msgstr "{Foe} is back in its own camp. {regiment} ends its pursuit near {place}.
 msgid "news.army.attack_lost"
 msgstr "{regiment} has lost sight of {foe} and stops near {place}."
 
+msgid "news.army.camp_broken_off"
+msgstr "{regiment} can no longer reach the camp of {raider_realm} and is near {place}."
+
+msgid "news.army.camp_burnt"
+msgstr "{regiment} has burned the depot at the camp of {raider_realm}, with {food} food in it. Nothing more will come there for {idle_days}."
+
+msgid "news.army.camp_empty"
+msgstr "{regiment} has come to the camp of {raider_realm} and found it burned already."
+
 msgid "news.army.halt_short"
 msgstr "{regiment} halts short of {blocker} near {place}."
 
@@ -23934,6 +24053,15 @@ msgstr "This regiment alone drills at once and gains {training} training, up to 
 msgid "order.army.train.label"
 msgstr "Train in this camp"
 
+msgid "order.burn.give"
+msgstr "Order the burning"
+
+msgid "order.burn.nobody"
+msgstr "No regiment of ours can go"
+
+msgid "order.burn.who"
+msgstr "Whom to Send"
+
 msgid "order.company.dismiss"
 msgstr "SEND THEM AWAY — {gold} gold, their pay to this day"
 
@@ -24085,17 +24213,29 @@ msgstr "A {building} is already being built at {manor}"
 msgid "order.refused.camp_at_town"
 msgstr "{regiment} is quartered at a town and needs no camp"
 
+msgid "order.refused.camp_burnt"
+msgstr "That camp is burned already, and nothing has been brought there since"
+
+msgid "order.refused.camp_by_fleet"
+msgstr "{regiment} is a fleet and cannot march to a camp"
+
 msgid "order.refused.camp_coming_down"
 msgstr "{regiment} is taking its camp down already"
 
 msgid "order.refused.camp_in_battle"
 msgstr "{regiment} is in a battle"
 
+msgid "order.refused.camp_sent"
+msgstr "{regiment} already has the order to burn that camp"
+
 msgid "order.refused.camp_stands"
 msgstr "{regiment} has a camp already"
 
 msgid "order.refused.camp_too_steep"
 msgstr "The ground is too steep here for the camp of {regiment}"
+
+msgid "order.refused.camp_unknown"
+msgstr "We know of no enemy camp there"
 
 msgid "order.refused.commander_cannot_enlist"
 msgstr "This person cannot enlist as military personnel."
@@ -25217,6 +25357,12 @@ msgstr "Strike the draft"
 msgid "order.route.waypoints_full.hint"
 msgstr "A march takes at most {max} waypoints"
 
+msgid "order.sheet.cancel"
+msgstr "Cancel"
+
+msgid "order.sheet.force"
+msgstr "{men} men, {km} km off"
+
 msgid "order.supply.add.hint"
 msgstr "Then click a lit town to supply this regiment from"
 
@@ -25488,6 +25634,9 @@ msgstr "with a recall of the area task"
 
 msgid "outcome.carry.area_task"
 msgstr "with an area task: {kind_lower}"
+
+msgid "outcome.carry.burn"
+msgstr "with orders to burn the enemy camp"
 
 msgid "outcome.carry.camp"
 msgstr "with orders to make camp"

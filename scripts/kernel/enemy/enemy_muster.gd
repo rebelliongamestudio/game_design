@@ -60,8 +60,9 @@ static func rest_day(repo: DataRepository, state: GameState, host: String) -> vo
 			Regiment.edit_of(state, code).morale = mini(fed, column.morale + int(repo.bal("muster_morale_day")))
 
 
-## `host` sets out from its camp.
+## `host` sets out from its camp, and leaves its guard there.
 static func set_out(repo: DataRepository, state: GameState, host: String) -> void:
+	EnemyGarrison.leave_guard(repo, state, host)
 	__fill_stores(repo, state, host)
 	if musters(repo, state, host):
 		HostMind.edit_of(state, host).lost_field(-1)
@@ -76,6 +77,7 @@ static func come_home(repo: DataRepository, state: GameState, host: String, even
 	if EnemyGarrison.is_garrison(state, host):
 		EnemyGarrison.rejoin(state, host)
 		return true
+	EnemyGarrison.call_in_guard(state, host)
 	HostMind.set_mode(state, host, HostMind.MODE_ASSEMBLE, "home again", events)
 	HostMind.edit_of(state, host).muster_again(state.absolute_day(), HostMind.doctrine_of(repo, state, host).comes_again > 0)
 	return true
