@@ -52,3 +52,20 @@ func one() -> Variant:
 ## What its star's short name keeps of the label (LedgerNames.drawn_name).
 func shortened() -> Variant:
 	return said("short_name", short_name)
+
+
+## The type of the star `node_id`: "type:<type>" is a pool's, "<type>:<code>" one thing's; "" for a link.
+static func id_of(node_id: String) -> String:
+	if node_id.contains("|"):
+		return ""
+	if node_id.begins_with("type:"):
+		return node_id.substr(5)
+	return node_id.get_slice(":", 0)
+
+
+## The type `type_id`, or null for one the table does not name.
+static func find(repo: DataRepository, type_id: String) -> LedgerType:
+	for r in repo.ledger_types:
+		if r.type_id == type_id:
+			return r
+	return null

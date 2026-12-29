@@ -80,7 +80,7 @@ func test_a_foreign_regiment_gets_only_its_headcount_word() -> void:
 
 func test_drills_are_only_the_clips_the_model_has() -> void:
 	var clips := PackedStringArray(["Armature|MARCH", "Armature|GARRISON"])
-	var drills := WarFolio.drills_for(repo, "infantry", clips)
+	var drills := DrillKind.drills_for(repo, "infantry", clips)
 	var keys: Array = drills.map(func(d: Dictionary) -> String: return String(d["key"]))
 	assert_eq(keys, ["march", "garrison"], "no STANDBY or ATTACK clip, no tab")
 	assert_eq(String(drills[0]["clip_name"]), "Armature|MARCH")
@@ -90,7 +90,7 @@ func test_drills_are_only_the_clips_the_model_has() -> void:
 
 func test_a_defend_clip_gets_its_own_tab() -> void:
 	var clips := PackedStringArray(["Armature|MARCH", "Armature|DEFEND"])
-	var drills := WarFolio.drills_for(repo, "archers", clips)
+	var drills := DrillKind.drills_for(repo, "archers", clips)
 	var keys: Array = drills.map(func(d: Dictionary) -> String: return String(d["key"]))
 	assert_eq(keys, ["march", "defend"])
 	assert_eq(String(drills[1]["clip_name"]), "Armature|DEFEND")
@@ -279,8 +279,8 @@ func test_in_hand_reads_days_of_the_carry() -> void:
 
 
 func test_the_archers_kit_is_not_hidden_by_the_infantrys_names() -> void:
-	var inf: Array = WarFolio.kit_of(repo, "infantry").map(func(r: KitPiece) -> String: return r.label)
-	for r: KitPiece in WarFolio.kit_of(repo, "archers"):
+	var inf: Array = KitPiece.kit_of(repo, "infantry").map(func(r: KitPiece) -> String: return r.label)
+	for r: KitPiece in KitPiece.kit_of(repo, "archers"):
 		assert_false(r.label in inf, "archers' %s shares the infantry's name" % r.part)
 
 

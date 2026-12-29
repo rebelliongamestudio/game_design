@@ -142,3 +142,8 @@ static func grouped(n: int) -> String:
 		out = "," + digits.substr(digits.length() - 3) + out
 		digits = digits.substr(0, digits.length() - 3)
 	return ("-" if n < 0 else "") + digits + out
+
+
+## Milligold read in tenths of a gold ("0.4") — for display only.
+static func milligold(milli: int) -> String:
+	return "%.1f" % (float(milli) / 1000.0)

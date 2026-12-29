@@ -1075,7 +1075,7 @@ func test_leaving_the_view_clears_the_hover() -> void:
 
 
 func test_a_short_name_that_leaves_nothing_keeps_the_label() -> void:
-	Ledger.type_row(repo, "regiment").short_name = "* Regiment -> "
+	LedgerType.find(repo, "regiment").short_name = "* Regiment -> "
 	_show()
 	var reg := _first("regiment:")
 	assert_eq(view.names.drawn_name(reg), String(view.st.stars[reg].label))
