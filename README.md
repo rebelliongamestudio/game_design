@@ -16,6 +16,8 @@ An AI model can voice the characters. It never decides what happens: the game's 
 
 ## Run it
 
+For the people who work on the game; see [Copyright](#copyright).
+
 1. Install [Godot 4.7](https://godotengine.org/download) (the standard version).
 2. Get the code (about 1 GB; the full history is over 3 GB):
    ```sh
@@ -106,3 +108,7 @@ More: [How we work, in full](docs/architecture/CICD_PROCEDURE.md)
 
 More: [Art direction](docs/design/ART_DIRECTION.md), [art team kit](docs/art_team/README.md) *(Chinese)*
 </details>
+
+## Copyright
+
+Copyright © 2026 Samuel Zhang. All rights reserved. This repository is public to read, but it is **not open source**: nobody may copy, reuse or redistribute its code, story, art or data without written permission, and commercial use is reserved to Samuel Zhang alone. Third-party parts keep their own licences. The full notice is in [LICENSE](LICENSE).

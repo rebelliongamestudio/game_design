@@ -1,0 +1,55 @@
+Beyond the King's Words
+Copyright (c) 2026 Samuel Zhang. All rights reserved.
+
+This repository can be read by the public. It is not open source, and no
+licence is given to use it.
+
+1. What this covers
+
+   Everything in this repository that is not listed in section 4: the source
+   code, the game design and its rules as written here, the data tables, the
+   story, dialogue and other texts, the pictures, 3D models, animations, maps,
+   interface, sounds and music, the documents and the tools, in every version
+   and branch.
+
+2. What nobody may do without written permission from Samuel Zhang
+
+   - copy, download for reuse, modify, translate, publish or redistribute any
+     of it, in whole or in part;
+   - use any of it in another game, product, service, model or asset pack;
+   - use any of it commercially: sell it, license it, charge for access to it,
+     or earn from it in any other way.
+
+   Commercial use is reserved to Samuel Zhang alone.
+
+3. What is allowed
+
+   - Reading it on GitHub, and what GitHub's Terms of Service give every user
+     of a public repository there. That does not include any use outside
+     GitHub, or any commercial use.
+   - Work on this project by the people invited to it, as far as that work
+     needs it.
+   - Whatever the law allows without permission.
+
+4. What belongs to others
+
+   Third-party material stays under its own licence, and nothing here limits
+   or widens that licence:
+
+   - addons/gut (MIT) and addons/terrain_3d (MIT), with the licences in those
+     folders;
+   - the fonts in assets/fonts (SIL Open Font License 1.1), with a licence file
+     for each beside them;
+   - textures and sounds named in the README.md and SOURCES.md files beside
+     them, some in the public domain (CC0), some under a licence bought or
+     granted for this game. The latter may not be taken from here.
+
+   Where somebody else is the author of a part of this repository, this notice
+   does not take away that author's own rights in it.
+
+5. No warranty
+
+   Everything here is provided as it is, without warranty of any kind.
+
+To ask for permission, open an issue at
+https://github.com/rebelliongamestudio/game_design/issues
