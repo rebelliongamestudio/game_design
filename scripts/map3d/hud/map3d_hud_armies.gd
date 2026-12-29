@@ -100,7 +100,7 @@ func _symbol_observations() -> Dictionary:
 	if st != null:  # worked out once a kernel revision (Map3DGameView.per_revision)
 		key.append_array(src.game.per_revision(&"armies", func() -> Array: return [st.absolute_day(), StateRecord.revision_of(st.regiments), StateRecord.revision_of(st.foes),
 			st.sightings.hash(), StateRecord.revision_of(st.sightings), st.army_roster.hash(), st.military_rosters.hash(), StateRecord.revision_of(st.military_rosters),
-			st.military_cohorts.hash(), st.province_owner.hash(), st.manor_province.hash(), st.ai_hosts.hash(), StateRecord.revision_of(st.ai_hosts)]))
+			st.military_cohorts.hash(), st.province_owner.hash(), st.manor_province.hash(), src.game.sight.taken_key(), st.ai_hosts.hash(), StateRecord.revision_of(st.ai_hosts)]))
 	if key != _observations_key:
 		_observations = {"regiments": src.game.regiments(), "ghosts": src.game.ghosts()}
 		_observations_key = key

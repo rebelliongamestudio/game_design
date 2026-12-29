@@ -28,7 +28,7 @@ func make(state: GameState, units: UnitAnswers, sight: SightAnswers, battles: Ba
 	var key := [state.get_instance_id(), state.absolute_day(), StateRecord.revision_of(state.regiments),
 		StateRecord.revision_of(state.foes), StateRecord.revision_of_list(state.battles),
 		StateRecord.revision_of_list(state.abandoned_camps),
-		state.province_owner.hash(), state.manor_province.hash(), committed, dev]
+		state.province_owner.hash(), state.manor_province.hash(), sight.taken_key(), committed, dev]
 	if key == _key:
 		return _snapshot
 	_key = key

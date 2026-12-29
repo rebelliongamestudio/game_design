@@ -70,14 +70,12 @@ var _cut_cache: Array[Pair] = []
 var _cut_key: Array = []
 
 
-## The rows, read again only when the date, the letters, the holdings or DEV
-## MODE change (a row's line is the month's, a report is a letter).
+## The rows, read again only when something they show has moved (SightAnswers.manors_key).
 func rows() -> Array[ManorBar]:
 	var st := src.game.state()
 	if st == null:
 		return []
-	var key := [st.tick, st.next_missive_id, st.manor_owner.size(), st.manor_province.size(),
-		DevMode.on, ctx.repo]
+	var key := [src.game.sight.manors_key(), ctx.repo]
 	if key != _rows_key:
 		_rows = src.game.sight.manor_bars()
 		_most_people = ManorBars.most_people(_rows)
