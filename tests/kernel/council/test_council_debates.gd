@@ -238,7 +238,8 @@ func test_taking_the_decree_back_rules_the_quarrel_and_sends_a_new_decree_at_its
 	assert_eq(LawSystem.decreed(data, state, "church_policy"), before)
 	assert_eq(LawDecree.id_of(state, "church_policy"), decree + 1, "a new decree, not the old one unsaid")
 	assert_lt(float(state.metrics["treasury"]), gold, "the chancery and the couriers are paid")
-	assert_gt(_opinion(CHAPLAIN), chaplain)
+	# the church dislikes being managed, but not by the decree its own chaplain asked for
+	assert_eq(_opinion(CHAPLAIN), chaplain + int(data.bal("debate_side_opinion")))
 
 
 func test_a_law_decreed_anew_is_no_longer_the_quarrels_to_take_back() -> void:

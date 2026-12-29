@@ -131,10 +131,12 @@ static func rule(data: DataRepository, state: GameState, side: String, withdraw 
 
 ## What stood before is decreed again, as an answer in council decrees (EventEffects, `decree:`):
 ## the order's price and couriers, and neither the law's cooldown nor a short treasury refuses it.
+## It is what the one against asks for, so its price never lowers their regard.
 static func __withdraw(data: DataRepository, state: GameState, debate: CouncilDebate) -> Array[Effect]:
 	var out: Array[Effect] = []
-	out.append_array(OrderCosts.charge(data, state, CourierOrder.Decree.ACTION, ""))
-	var sent := EventEffects.send_decree(data, state, out, debate.law, LawSystem.canonical(data, debate.law, debate.was))
+	out.append_array(OrderCosts.charge(data, state, CourierOrder.Decree.ACTION, "", debate.opposes))
+	var sent := EventEffects.send_decree(data, state, out, debate.law,
+		LawSystem.canonical(data, debate.law, debate.was), debate.opposes)
 	out.append(sent)
 	out.append(Effect.Note.new("law", sent.reason))
 	return out
