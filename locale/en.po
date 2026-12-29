@@ -4007,7 +4007,7 @@ msgid "council.template.event_c0_34m_write.any.0.text"
 msgstr "He writes it there and then, standing, and it is four lines long as well. He does not read it over, and he asks {the_steward} to seal it, because he would sooner not do that himself. It says, he tells you, that the letter came. It says that their mother's grave wants seeing to, and that Edgar had better do it, since he is nearer. He has signed it with his whole name. He never has before."
 
 msgid "council.template.event_c0_34n_king.any.0.text"
-msgstr "She looks at you until she can see that you mean it. Then she nods, and gives you the drawing, and shows you where the ford is bad on the left. Your horse is brought round within the hour. She holds the stirrup for you herself, which is not her place. If he asks, she says, the pony lived to be thirty."
+msgstr "She looks at you until she can see that you mean it. Then she nods, and gives you the drawing, and shows you where the ford is bad on the left. That afternoon your horse is led out for you to try the saddle. She holds the stirrup for you herself, which is not her place. If he asks, she says, the pony lived to be thirty."
 
 msgid "council.template.event_c0_34n_stay.any.0.text"
 msgstr "She folds the drawing up small. She asks whether there was something wrong with it, and you tell her that it is very good. It is used in the end, with two of the days moved. While they talk it over she stands behind your chair, where you had asked her to be, and she corrects them once, about the ford. She does not mention the pony again."
@@ -4739,7 +4739,7 @@ msgid "council.template.event_war_03h_parley.any.0.text"
 msgstr "Envoy Kolev goes west in a closed carriage with a white cloth tied to the whip. The Warchief gives her a good dinner. He will be able to name a price, he tells her, when he has seen what there is in your towns, and he sends her home with an escort and one of your own cheeses."
 
 msgid "council.template.event_war_03h_ride.any.0.text"
-msgstr "You are out of the gate before the council has finished standing up. It is a long time since anybody at court saw you in harness, and one or two of them had plainly forgotten that you own any."
+msgstr "You are out of the gate before the council has finished standing up. It is a long time since anybody at court saw you in harness, and one or two of them had plainly forgotten that you own any. As long as the war lasts you ride back only for the councils, and you sit down to them with mud on your boots."
 
 msgid "council.template.event_war_03hs_articles.any.0.text"
 msgstr "They are short, because they have to be read out in the rain. A man obeys the captain he can see. Nobody cries Havoc unless he is told to. Everybody wears the badge, so that a frightened man with a bill knows whom not to put it into."
@@ -4754,7 +4754,7 @@ msgid "council.template.event_war_03hs_parley.any.0.text"
 msgstr "Envoy Kolev goes west in a closed carriage with a white cloth tied to the whip. The Warchief gives her a good dinner. He will be able to name a price, he tells her, when he has seen what there is in your towns, and he sends her home with an escort and one of your own cheeses."
 
 msgid "council.template.event_war_03hs_ride.any.0.text"
-msgstr "You are out of the gate before the council has finished standing up. It is a long time since anybody at court saw you in harness, and one or two of them had plainly forgotten that you own any."
+msgstr "You are out of the gate before the council has finished standing up. It is a long time since anybody at court saw you in harness, and one or two of them had plainly forgotten that you own any. As long as the war lasts you ride back only for the councils, and you sit down to them with mud on your boots."
 
 msgid "council.template.event_war_03r_articles.any.0.text"
 msgstr "They are short, because they have to be read out in the rain. A man obeys the captain he can see. Nobody cries Havoc unless he is told to. Everybody wears the badge, so that a frightened man with a bill knows whom not to put it into."
@@ -4769,7 +4769,7 @@ msgid "council.template.event_war_03r_parley.any.0.text"
 msgstr "Envoy Kolev goes west in a closed carriage with a white cloth tied to the whip. The Warchief gives her a good dinner. He will be able to name a price, he tells her, when he has seen what there is in your towns, and he sends her home with an escort and one of your own cheeses."
 
 msgid "council.template.event_war_03r_ride.any.0.text"
-msgstr "You are out of the gate before the council has finished standing up. It is a long time since anybody at court saw you in harness, and one or two of them had plainly forgotten that you own any."
+msgstr "You are out of the gate before the council has finished standing up. It is a long time since anybody at court saw you in harness, and one or two of them had plainly forgotten that you own any. As long as the war lasts you ride back only for the councils, and you sit down to them with mud on your boots."
 
 msgid "council.template.event_war_03rs_articles.any.0.text"
 msgstr "They are short, because they have to be read out in the rain. A man obeys the captain he can see. Nobody cries Havoc unless he is told to. Everybody wears the badge, so that a frightened man with a bill knows whom not to put it into."
@@ -4784,7 +4784,7 @@ msgid "council.template.event_war_03rs_parley.any.0.text"
 msgstr "Envoy Kolev goes west in a closed carriage with a white cloth tied to the whip. The Warchief gives her a good dinner. He will be able to name a price, he tells her, when he has seen what there is in your towns, and he sends her home with an escort and one of your own cheeses."
 
 msgid "council.template.event_war_03rs_ride.any.0.text"
-msgstr "You are out of the gate before the council has finished standing up. It is a long time since anybody at court saw you in harness, and one or two of them had plainly forgotten that you own any."
+msgstr "You are out of the gate before the council has finished standing up. It is a long time since anybody at court saw you in harness, and one or two of them had plainly forgotten that you own any. As long as the war lasts you ride back only for the councils, and you sit down to them with mud on your boots."
 
 msgid "council.template.event_war_03w_articles.any.0.text"
 msgstr "They are short, because they have to be read out in the rain. A man obeys the captain he can see. Nobody cries Havoc unless he is told to. Everybody wears the badge, so that a frightened man with a bill knows whom not to put it into."
@@ -4799,7 +4799,7 @@ msgid "council.template.event_war_03w_parley.any.0.text"
 msgstr "Envoy Kolev goes west in a closed carriage with a white cloth tied to the whip. The Warchief gives her a good dinner. He will be able to name a price, he tells her, when he has seen what there is in your towns, and he sends her home with an escort and one of your own cheeses."
 
 msgid "council.template.event_war_03w_ride.any.0.text"
-msgstr "You are out of the gate before the council has finished standing up. It is a long time since anybody at court saw you in harness, and one or two of them had plainly forgotten that you own any."
+msgstr "You are out of the gate before the council has finished standing up. It is a long time since anybody at court saw you in harness, and one or two of them had plainly forgotten that you own any. As long as the war lasts you ride back only for the councils, and you sit down to them with mud on your boots."
 
 msgid "council.template.event_war_03ws_articles.any.0.text"
 msgstr "They are short, because they have to be read out in the rain. A man obeys the captain he can see. Nobody cries Havoc unless he is told to. Everybody wears the badge, so that a frightened man with a bill knows whom not to put it into."
@@ -4814,7 +4814,7 @@ msgid "council.template.event_war_03ws_parley.any.0.text"
 msgstr "Envoy Kolev goes west in a closed carriage with a white cloth tied to the whip. The Warchief gives her a good dinner. He will be able to name a price, he tells her, when he has seen what there is in your towns, and he sends her home with an escort and one of your own cheeses."
 
 msgid "council.template.event_war_03ws_ride.any.0.text"
-msgstr "You are out of the gate before the council has finished standing up. It is a long time since anybody at court saw you in harness, and one or two of them had plainly forgotten that you own any."
+msgstr "You are out of the gate before the council has finished standing up. It is a long time since anybody at court saw you in harness, and one or two of them had plainly forgotten that you own any. As long as the war lasts you ride back only for the councils, and you sit down to them with mud on your boots."
 
 msgid "council.template.event_war_04b_lords.any.0.text"
 msgstr "They thank you, one after another, and each of them means it. On the road home some of them will ride past the villages, and it will not occur to any of them that the villages can count as well."
