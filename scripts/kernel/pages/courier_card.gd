@@ -11,7 +11,7 @@ const KINDS := {"ordinary": "courier.kind.ordinary", "secret": "courier.kind.sec
 
 ## An order that is no more than its name, by its action: the key of its words.
 const PLAIN := {"ARMY_SEAT": "courier.order.seat", CampOrders.PITCH: "courier.order.camp",
-	CampOrders.STRIKE: "courier.order.camp_strike"}
+	CampOrders.STRIKE: "courier.order.camp_strike", CourierOrder.WASTE: "courier.order.waste"}
 
 
 ## A courier's title, a message: where he rides and for what.
@@ -23,6 +23,8 @@ static func title(repo: DataRepository, state: GameState, id: int) -> Dictionary
 		return Msg.make("courier.title.spy", {"place": MapManors.place_label(repo, state, MapCoords.metres_to_pack(repo, c.aim()))})
 	if c.first() is CourierOrder.Decree:
 		return Msg.make("courier.title.decree", {"place": LawDecrees.place_label(repo, state, c.target)})
+	if c.wastes() != "":
+		return Msg.make("courier.title.waste", {"province": c.wastes()})
 	if c.to_town() != "":
 		return Msg.make("courier.title.to_town", {"town": c.to_town()})
 	if c.house_bound():

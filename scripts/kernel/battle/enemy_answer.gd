@@ -31,7 +31,8 @@ static func look(repo: DataRepository, state: GameState) -> void:
 
 
 ## Whether the commander of the hosts on `side` takes the fight: the odds of the columns in it
-## and of those he could call against the crown's units he sees there. No unit seen is no fight.
+## and of those he could call against the crown's units he sees there (`__seen_foes`: before the first
+## round, those who met him). No unit seen is no fight.
 ## At a town his whole host is before the walls, and he weighs all of it.
 static func takes_fight(repo: DataRepository, state: GameState, battle: Battle, side: String) -> bool:
 	var host := __hosts(state, battle, side)[0]
@@ -168,11 +169,20 @@ static func __standing(repo: DataRepository, state: GameState, battle: Battle, s
 		return BattleEngagement.stands(repo, state, battle, code))
 
 
-## The crown's units that stand against `side` and that `host` sees.
+## The crown's units that stand against `side` and that `host` sees. Until the first round is fought
+## those who came up after the day the two sides met do not count, while one who met him then still
+## stands: he means to strike before they are there, and what he took on he does not give up for them.
 static func __seen_foes(repo: DataRepository, state: GameState, battle: Battle, side: String, host: String) -> Array:
 	var seen := Sight.seen_by_host(repo, state, host)
-	return __standing(repo, state, battle, "def" if side == "att" else "att").filter(
+	var foes := __standing(repo, state, battle, "def" if side == "att" else "att").filter(
 		func(code: String) -> bool: return code in seen)
+	if battle.rounds > 0:
+		return foes
+	var late := battle.happenings.reinforcement_evidence.filter(
+		func(arrival: Battle.Arrival) -> bool: return arrival.day > battle.start_day).map(
+		func(arrival: Battle.Arrival) -> String: return arrival.unit)
+	var first := foes.filter(func(code: String) -> bool: return not code in late)
+	return foes if first.is_empty() else first
 
 
 ## The columns the side's hosts can bring up, the nearest first (ties in code order), as many as

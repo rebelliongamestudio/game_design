@@ -56,7 +56,11 @@ func __hear_the_matter(root: GameRoot) -> void:
 
 
 ## Days on the play clock until the month closes.
+## The scenes the first month lays for a day are test_first_month.gd's: they would hold the clock here.
 func __play_out_the_month(root: GameRoot) -> void:
+	session.fixture(func(s: GameState) -> void:
+		var story := EventState.edit_of(s)
+		story.scheduled.assign(story.scheduled.filter(func(b: EventState.Beat) -> bool: return b.due_day == 0)))
 	var month := session.kernel.state.tick
 	for day in 60:
 		if session.kernel.state.tick != month:

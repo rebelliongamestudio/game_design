@@ -7,9 +7,10 @@ const ON_TITLE := "title"
 const ON_DECISION := "decision"
 const ON_EVENT := "event"
 const ON_TALK := "talk"
+const ON_BATTLE := "battle"
 const ON_HAZARD := "hazard"
 const ALWAYS := "always"
-const WHENS: Array[String] = [ON_TITLE, ON_DECISION, ON_EVENT, ON_TALK, ON_HAZARD, ALWAYS]
+const WHENS: Array[String] = [ON_TITLE, ON_DECISION, ON_EVENT, ON_TALK, ON_BATTLE, ON_HAZARD, ALWAYS]
 
 var code := ""
 var when := ""             ## one of WHENS

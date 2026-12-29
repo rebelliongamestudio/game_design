@@ -108,6 +108,8 @@ static func deliver(repo: DataRepository, state: GameState, c: Courier) -> Dicti
 	# a decree writes its place's law and touches no order of the column
 	if c.first() is CourierOrder.Decree:
 		return LawDecrees.deliver(repo, state, c)
+	if c.wastes() != "":
+		return ScorchedLand.arrive(repo, state, c)
 	# a summons is answered by its house the day it arrives
 	if c.house_bound():
 		HouseSummons.arrive(repo, state, (c.first() as CourierOrder.Summons).house)

@@ -116,6 +116,13 @@ func __hold(law: String) -> void:
 		rw.hold(rw.law() == law)
 
 
+## The page of `law`, with the law in hand.
+func take_in_hand(law: String) -> void:
+	show_page(LawSystem.def(session.kernel.data, law).tab)
+	if __held != law:
+		__take(law)
+
+
 ## The king takes a law in hand, or chooses a value of the one he has: the value chosen for another is
 ## forgotten, and whoever spoke has been heard.
 func __take(law: String) -> void:

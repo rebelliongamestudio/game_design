@@ -121,6 +121,19 @@ static func headline(repo: DataRepository, e: Dictionary) -> Variant:
 			"fuse":
 				return Msg.make("news.courier.summons_fuse", {"house": String(e["house"])})
 		return ""
+	if e.has("waste"):
+		match String(e.get("type", "")):
+			"set_out":
+				return Msg.make("news.courier.waste_rides", {"province": String(e["waste"])})
+			"delivered":
+				return Msg.make("news.courier.waste_delivered", {"province": String(e["waste"])})
+			"lost":
+				return Msg.make("news.courier.waste_lost", {"province": String(e["waste"])})
+			"laid_aside":
+				return Msg.make("news.courier.waste_laid_aside", {"province": String(e["waste"])})
+			"fuse":
+				return Msg.make("news.courier.waste_fuse", {"province": String(e["waste"])})
+		return ""
 	if e.has("battle_place"):
 		return __report_headline(repo, e)
 	var regiment: Variant = recipient(String(e.get("regiment", "")))

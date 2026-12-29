@@ -10,6 +10,7 @@ var cost := ""               ## EventEffects ops; "" for an exempt one
 var always := false
 var gold := 0.0              ## what the ops take from the treasury
 var metrics: Dictionary[String, float] = {}   ## metric -> what the ops take out of it
+var opinion_moves: Dictionary[String, int] = {}   ## a seat or "target" -> how far they move his opinion
 var opinion_seats: Array[String] = []         ## whose opinion they lower, seats or "target", in order
 
 
@@ -62,5 +63,6 @@ func __add(op: PackedStringArray) -> void:
 		"metric" when op.size() > 2:
 			metrics[op[1]] = metrics.get(op[1], 0.0) + maxf(-float(op[2]), 0.0)
 		"opinion" when op.size() > 2:
+			opinion_moves[op[1]] = opinion_moves.get(op[1], 0) + int(op[2])
 			if float(op[2]) < 0.0 and not op[1] in opinion_seats:
 				opinion_seats.append(op[1])

@@ -228,7 +228,9 @@ func test_a_months_event_waits_on_the_table_while_time_runs() -> void:
 	var r := _root()
 	var court := _court(r)
 	await wait_process_frames(2)
-	session.fixture(func(st: GameState) -> void: session.kernel.engine.events._fire("ev_10", st))   # church: the Chaplain's to bring
+	session.fixture(func(st: GameState) -> void:
+		EventState.edit_of(st).scheduled.clear()   # no scene of the story puts it off
+		session.kernel.engine.events._fire("ev_10", st))   # church: the Chaplain's to bring
 	assert_not_null(session.kernel.state.pending_event)
 	assert_eq(ConversationBeats.event_presenter(session.kernel.state, session.kernel.data),
 		String(session.kernel.state.council["chaplain"]), "a church event is the Chaplain's")

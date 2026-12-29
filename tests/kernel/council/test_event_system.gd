@@ -209,3 +209,120 @@ func test_an_ambient_event_put_off_yields_to_every_beat_that_is_due() -> void:
 	es.apply_choice("on", s)
 	s.tick += 1
 	assert_eq(es.roll(s).event_id, "ev_a")
+
+
+# ---- beats of the chapter due on a day --------------------------------
+
+## A beat of the main story in the synthetic pool, `awaits` what its row waits for.
+func __beat(event_id: String, awaits := "") -> void:
+	var row: StoryEvent = SuiteData.filled(StoryEvent.new(), {"event_id": event_id, "category": "chapter", "trigger": "never",
+		"weight": 0.0, "cooldown_ticks": 0, "once": true, "voice": "template", "title_key": "event_" + event_id, "awaits": awaits})
+	data.events_by_id[event_id] = row
+	data.event_choices.append(SuiteData.filled(EventChoice.new(),
+		{"event_id": event_id, "choice_id": "ok", "label": "So be it", "effects": "", "requires": ""}))
+
+
+## The scene that opens on `day` of the month, "" for none; it is answered.
+func __on_day(day: int) -> String:
+	s.day = day
+	es.open_day(s)
+	var opened := PendingEvent.id_of(s.pending_event)
+	if opened != "":
+		es.apply_choice("ok", s)
+	return opened
+
+
+func test_a_beat_opens_on_its_day_and_not_before() -> void:
+	__beat("day_a")
+	s.day = 1
+	EventEffects.apply("schedule_day:day_a:2", s, data)
+	assert_eq([__on_day(2), __on_day(3), __on_day(4)], ["", "day_a", ""])
+
+
+func test_the_month_does_not_open_a_beat_that_has_its_day() -> void:
+	__beat("day_a")
+	__beat("by_month")
+	s.day = 1
+	EventEffects.apply("schedule_day:day_a:5; schedule:by_month:0", s, data)
+	assert_eq(es.roll(s).event_id, "by_month")
+	es.apply_choice("ok", s)
+	assert_null(s.pending_event, "nor does the answer to another matter")
+	assert_eq(__on_day(6), "day_a")
+
+
+func test_a_beat_that_waits_opens_as_soon_as_it_holds_or_on_its_last_day() -> void:
+	__beat("soon", "flag=come")
+	__beat("late", "flag=never_so")
+	s.day = 1
+	EventEffects.apply("schedule_day:soon:20; schedule_day:late:9", s, data)
+	assert_eq(__on_day(4), "")
+	EventState.edit_of(s).raise_flag("come")
+	assert_eq([__on_day(5), __on_day(9), __on_day(10)], ["soon", "", "late"])
+
+
+func test_a_beat_without_a_last_day_waits_across_months() -> void:
+	__beat("key", "flag=come")
+	EventEffects.apply("await:key", s, data)
+	s.tick += 3
+	assert_eq(__on_day(12), "")
+	EventState.edit_of(s).raise_flag("come")
+	assert_eq(__on_day(13), "key")
+
+
+func test_of_two_beats_that_meet_the_later_waits() -> void:
+	__beat("day_a")
+	__beat("day_b")
+	s.day = 1
+	EventEffects.apply("schedule_day:day_a:3; schedule_day:day_b:3", s, data)
+	assert_eq([__on_day(4), __on_day(5), __on_day(6)], ["day_a", "", "day_b"])
+
+
+func test_a_beat_of_the_day_waits_behind_a_scene_and_goes_before_an_ambient_event() -> void:
+	__beat("day_a")
+	__beat("by_month")
+	s.day = 1
+	EventEffects.apply("schedule_day:day_a:1", s, data)
+	es._fire("by_month", s)
+	s.day = 2
+	es.open_day(s)
+	assert_eq(PendingEvent.id_of(s.pending_event), "by_month")
+	es.apply_choice("ok", s)
+	es._fire("ev_a", s)
+	s.day = 3
+	es.open_day(s)
+	assert_eq(PendingEvent.id_of(s.pending_event), "day_a")
+	assert_true(s.event_state.scheduled.any(func(b: EventState.Beat) -> bool: return b.event_id == "ev_a"), "put off, not lost")
+
+
+func test_a_waiting_beat_and_the_last_ones_day_are_saved() -> void:
+	__beat("day_a")
+	__beat("key", "flag=come")
+	s.day = 1
+	EventEffects.apply("schedule_day:day_a:1; await:key; schedule:ev_once:2", s, data)
+	__on_day(2)
+	var path := RunDir.dir("event_system").path_join("days.json")
+	SaveLoad.save_game(s, path)
+	assert_eq(SaveLoad.state_hash(SaveLoad.load_game(path)), SaveLoad.state_hash(s))
+	assert_eq(s.event_state.last_day_beat, s.absolute_day())
+	var by_month := s.event_state.scheduled.filter(func(b: EventState.Beat) -> bool: return b.event_id == "ev_once")
+	assert_false(by_month[0].to_dict().has("due_day"), "a beat of a month is saved as before")
+
+
+## Through the day itself: a building of the crown's is finished, and its scene is there as the day ends.
+func test_the_day_opens_the_scene_of_a_finished_building() -> void:
+	data = SuiteData.repo()
+	__beat("key", "grain_works>=1")
+	s = SuiteData.campaign(data, 42)
+	s.tick = 1
+	s.day = 3
+	EventState.edit_of(s).scheduled.clear()
+	s.pending_event = null
+	EventEffects.apply("await:key; manor_work:granary", s, data)
+	assert_eq(s.manor_works.size(), 1)
+	ManorWork.edit_of(s, 0).days = 2
+	var engine := TickEngine.new(data)
+	var opened: Array[String] = []
+	for i in 3:
+		assert_eq(engine.resolve_day(s).status, Progress.COMPLETE)
+		opened.append(PendingEvent.id_of(s.pending_event))
+	assert_eq(opened.filter(func(id: String) -> bool: return id == "key").size(), 2, "it opens on the day the granary stands: %s" % [opened])

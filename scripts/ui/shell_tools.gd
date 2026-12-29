@@ -292,6 +292,13 @@ func toggle_laws() -> void:
 	__toggle_page(host.laws_screen())
 
 
+## LAWS open on one law, taken in hand.
+func open_law(law: String) -> void:
+	if not host.laws_screen().visible:
+		toggle_laws()
+	host.laws_screen().take_in_hand(law)
+
+
 func toggle_learning() -> void:
 	__toggle_page(host.learning_screen())
 

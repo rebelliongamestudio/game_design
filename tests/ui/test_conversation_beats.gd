@@ -25,6 +25,7 @@ func test_minister_beats_group_concern_with_pitch() -> void:
 	# the stores are emptied after it and the concerns rescanned; what this
 	# test is about is the steward speaking to a low pool.
 	s.metrics["grain"] = 10.0
+	s.tick = 2   # the first month leaves the stores to the thin ledger (PROLOGUE_ACTS.md §3.8)
 	r.concerns = ConcernScanner.scan(s, data)
 	r.suggestions = engine.suggestions.generate(s, r.concerns)
 	if s.pending_event != null:
