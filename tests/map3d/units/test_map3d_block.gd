@@ -5,6 +5,7 @@ extends GutTest
 ## a fight.
 
 const SuiteData := preload("res://tests/suite_data.gd")
+const Fixture := preload("res://tests/map3d/piece_fixture.gd")
 const DrawnUp := preload("res://tests/fixtures/battle_drawn_up.gd")
 const Play := preload("res://tests/invasion_play.gd")
 const Scenario := preload("res://tests/fixtures/battle_scenario.gd")
@@ -193,7 +194,7 @@ func _view(f: Dictionary) -> Map3DLayerUnits:
 ## The units of `state` as the map draws them, the camera over `at_m`, the clock running.
 func _layer(repo: DataRepository, state: GameState, at_m: Vector2i) -> Map3DLayerUnits:
 	var ctx := Map3DContext.new(repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
-	ctx.game.state_fn = func() -> GameState: return state
+	ctx.game = Fixture.FieldView.new(repo, state, at_m)
 	ctx.game.clock_fn = func() -> int: return 1
 	DevMode.on = true
 	ctx.cam.view_size = Vector2(2560, 1600)

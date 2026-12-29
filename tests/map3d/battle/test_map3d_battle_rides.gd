@@ -3,6 +3,7 @@ extends GutTest
 ## the tactic says, and home within the day; nobody ridden through; still on the day they regroup.
 
 const SuiteData := preload("res://tests/suite_data.gd")
+const Fixture := preload("res://tests/map3d/piece_fixture.gd")
 const Drawn := preload("res://tests/fixtures/battle_drawn_up.gd")
 const Personnel := preload("res://tests/kernel/personnel_helpers.gd")
 const FLAGS := "res://assets/3D/units/realm_flags.tres"
@@ -27,7 +28,7 @@ func _field(tactic: String, att := ["cavalry"], def := ["infantry"], foes := 100
 	if foes < 1000:
 		assert_true(Personnel.move(f.repo, f.state, f.def[0], "fit", "dead", ArmySystem.fit_count(f.repo, f.state, f.def[0]) - foes).is_ok())
 	var ctx := Map3DContext.new(f.repo, {"pack_origin": [0, 0], "m_per_px": 50.0})
-	ctx.game.state_fn = func() -> GameState: return f.state
+	ctx.game = Fixture.FieldView.new(f.repo, f.state, Drawn.PLACE)
 	ctx.game.clock_fn = func() -> int: return 1
 	ctx.game.day_fn = func() -> float: return __share
 	DevMode.on = true
