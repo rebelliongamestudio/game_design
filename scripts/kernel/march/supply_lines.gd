@@ -825,6 +825,21 @@ static func _still_ordered(state: GameState, code: String, ln: SupplyLine, ridin
 	return null
 
 
+## The town of the line `ln` is no longer the realm's: the line ends. A point ordered for another town, whose
+## courier still rides, does not end with it: it becomes the order waited on, unless that town is gone as well.
+## Returns the day's events, a `cancelled` for each town that can no longer feed the regiment.
+static func __town_gone(repo: DataRepository, state: GameState, code: String, ln: SupplyLine, riding: Dictionary) -> Array:
+	var events: Array = [{"type": "cancelled", "regiment": code, "town": ln.town}]
+	var p := ln.pending
+	if p != null and p.town != ln.town and riding.has(p.order_id):
+		if TownStores.is_realm_town(repo, state, p.town):
+			state.supply_lines[code] = _renewed(ln, p)
+			return events
+		events.append({"type": "cancelled", "regiment": code, "town": p.town})
+	retire(state, code)
+	return events
+
+
 ## The town `c` tells a regiment to draw on, by the last such order he carries; "" for none.
 static func __points_to(c: Courier) -> String:
 	for i in range(c.orders.size() - 1, -1, -1):
@@ -839,7 +854,8 @@ static func __points_to(c: Courier) -> String:
 ## that pass them (TownsOnTheWay), then each line's
 ## state, interception and delivery. An ORDERED line, or a `pending` point,
 ## whose courier no longer rides (lost on the road) is dropped
-## (_still_ordered). A line whose town lies AHEAD of its column (`front_of`)
+## (_still_ordered). A line whose town is no longer the realm's ends, and an
+## order for another town outlives it (__town_gone). A line whose town lies AHEAD of its column (`front_of`)
 ## is FRONT: it draws and pays nothing that day, said once as `front`, and
 ## once as `front_cleared` when it flows again; a CUT road wins over it (its
 ## foe and place are the news), and a cut that clears on a line still ahead
@@ -884,8 +900,7 @@ static func day_step(repo: DataRepository, state: GameState, today := SupplyToda
 				events.append({"type": "order_lost", "regiment": code, "town": town})
 				continue
 		if not TownStores.is_realm_town(repo, state, ln.town):
-			retire(state, code)
-			events.append({"type": "cancelled", "regiment": code, "town": town})
+			events.append_array(__town_gone(repo, state, code, ln, riding))
 			continue
 		town = ln.town
 		if ln.pending != null and not riding.has(ln.pending.order_id):
