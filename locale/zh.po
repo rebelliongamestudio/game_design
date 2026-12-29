@@ -2555,6 +2555,30 @@ msgstr "密探总管"
 msgid "council.seat.steward.label"
 msgstr "总管"
 
+msgid "council.template.audience_attend.any.0.text"
+msgstr "陛下，我今天没有要禀报的事。"
+
+msgid "council.template.audience_attend.any.1.text"
+msgstr "陛下召我，我来了。我分管的事，眼下还不用您操心。"
+
+msgid "council.template.audience_attend.blunt.0.text"
+msgstr "陛下，我今天没事找您，手头还有活。"
+
+msgid "council.template.audience_attend.bold.0.text"
+msgstr "陛下，我今天没有事求您。等有了，您自然会听到。"
+
+msgid "council.template.audience_attend.cynical.0.text"
+msgstr "陛下，我没什么可报的。照我的经验，这只说明时候还没到。"
+
+msgid "council.template.audience_attend.paranoid.0.text"
+msgstr "陛下，这间屋子里，我没有什么想大声说的。"
+
+msgid "council.template.audience_attend.pious.0.text"
+msgstr "愿上帝保佑您，陛下。我没有事要呈上，只有为您祷告。"
+
+msgid "council.template.audience_attend.schemer.0.text"
+msgstr "陛下，私下见面，却什么也没说。有人怕是要猜上整整一个礼拜了。"
+
 msgid "council.template.audience_open.any.0.text"
 msgstr "陛下召我前来，我洗耳恭听。"
 
