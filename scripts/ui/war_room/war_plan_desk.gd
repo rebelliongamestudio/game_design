@@ -252,7 +252,7 @@ func _remove(id: String) -> void:
 func _open_form(pack: Vector2, at: Vector2) -> void:
 	_form_edit = ""
 	_form_at = pack
-	var side := WarGround.side_at(session.kernel.data, session.kernel.state, pack, _last_side)
+	var side := session.kernel.war_room.side_at(pack, _last_side)
 	_form.open_at(_origin() + at, _bounds(), String(WarPlans.arms(session.kernel.data)[0]),
 		int(session.kernel.data.bal("war_plan_heads_default")), side)
 
@@ -261,8 +261,7 @@ func _open_form(pack: Vector2, at: Vector2) -> void:
 func _form_lines(arm: String, heads: int, side: String) -> Array:
 	if _form_at.x < 0.0 or arm == "":
 		return []
-	var r := WarGround.plan_reading(session.kernel.data, session.kernel.state, arm, heads, side, _form_at, "")
-	var lines := WarGround.plan_lines(session.kernel.data, r)
+	var lines := session.kernel.war_room.supposed_lines(arm, heads, side, _form_at)
 	return lines.slice(3, lines.size() - 1).map(func(l: Dictionary) -> String: return Words.text(session.kernel.data, session.kernel.state, l["text"]))
 
 
@@ -273,11 +272,11 @@ func _on_placed(arm: String, heads: int, side: String) -> void:
 		return
 	var facing := 0
 	var nearest := INF
-	for q: Dictionary in WarRoom.on_sheet(session.kernel.data, session.kernel.state, _view.laid_sheet(), _view.drawn()):
-		var d := (q["at"] as Vector2).distance_to(_form_at)
+	for q in session.kernel.war_room.pieces_on(_view.laid_sheet(), _view.drawn()):
+		var d := q.at.distance_to(_form_at)
 		if d < nearest:
 			nearest = d
-			facing = WarPlanPieces.facing_of((q["at"] as Vector2) - _form_at)   # it faces the nearest of ours
+			facing = WarPlanPieces.facing_of(q.at - _form_at)   # it faces the nearest of ours
 	_write(&"place_plan_piece", [arm, heads, side, _form_at, facing])
 
 
@@ -325,7 +324,8 @@ func _on_front_planted(codes: Array, out: WarDrafts.Outcome) -> void:
 ## A front's facing: toward the nearest of the other side's marks and pieces
 ## (ours are where the room stands them).
 func _facing(colour: String, pts: PackedVector2Array, except_id := "") -> int:
-	var ours: Array = WarRoom.pieces(session.kernel.data, session.kernel.state, _view.drawn()).map(func(q: Dictionary) -> Vector2: return q["at"])
+	var ours: Array = session.kernel.war_room.pieces(_view.drawn()).map(
+		func(q: WarRoomAnswers.Piece) -> Vector2: return q.at)
 	return WarPlans.facing_flip(pts, session.kernel.state.war_plans.opposing_points(session.kernel.data, colour, ours, except_id))
 
 
@@ -342,9 +342,8 @@ func _on_plan_hovered(id: String, at: Vector2) -> void:
 	var p: WarPlans.Piece = session.kernel.state.war_plans.pieces.get(id)
 	if p == null:
 		return
-	var r := WarGround.plan_reading(session.kernel.data, session.kernel.state, p.arm, p.heads, p.side,
-		p.at_px(session.kernel.data), _view.selected_army())
-	_slip.show_lines(WarGround.plan_lines(session.kernel.data, r), _origin() + at, _bounds())
+	_slip.show_lines(session.kernel.war_room.supposed_lines(p.arm, p.heads, p.side, p.at_px(session.kernel.data), _view.selected_army()),
+		_origin() + at, _bounds())
 
 
 ## A supposed piece chosen pins its slip; anything else lets it go.
@@ -366,8 +365,7 @@ func contact_lines(code: String, pack: Vector2) -> Array:
 	if p == null:
 		return []
 	var out: Array = [{"text": "", "kind": "rule"}]
-	out.append_array(WarGround.plan_lines(session.kernel.data, WarGround.plan_reading(session.kernel.data, session.kernel.state,
-		p.arm, p.heads, p.side, p.at_px(session.kernel.data), code)))
+	out.append_array(session.kernel.war_room.supposed_lines(p.arm, p.heads, p.side, p.at_px(session.kernel.data), code))
 	return out
 
 

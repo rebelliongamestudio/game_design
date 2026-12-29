@@ -66,3 +66,13 @@ func __add(op: PackedStringArray) -> void:
 			opinion_moves[op[1]] = opinion_moves.get(op[1], 0) + int(op[2])
 			if float(op[2]) < 0.0 and not op[1] in opinion_seats:
 				opinion_seats.append(op[1])
+
+
+## Whose opinion an action's cost row takes: the seats (or "target") its
+## opinion ops name, in row order, so a screen can mark an option that costs
+## the goodwill of the one proposing it.
+static func opinion_seats_of(data: DataRepository, action_code: String) -> Array[String]:
+	var row: OrderCost = data.order_costs.get(action_code)
+	if row == null:
+		return []
+	return row.opinion_seats

@@ -28,7 +28,7 @@ func make(state: GameState, units: UnitAnswers, sight: SightAnswers, battles: Ba
 	var key := [state.get_instance_id(), state.absolute_day(), StateRecord.revision_of(state.regiments),
 		StateRecord.revision_of(state.foes), StateRecord.revision_of_list(state.battles),
 		StateRecord.revision_of_list(state.abandoned_camps),
-		state.province_owner.hash(), state.manor_owner.hash(), committed, dev]
+		state.province_owner.hash(), state.manor_province.hash(), committed, dev]
 	if key == _key:
 		return _snapshot
 	_key = key
@@ -38,12 +38,12 @@ func make(state: GameState, units: UnitAnswers, sight: SightAnswers, battles: Ba
 	var codes := sight.units()
 	if dev:
 		codes = []
-		for reg in units.all():
-			codes.append(reg.regiment_code)
+		for seen in units.signs():
+			codes.append(seen.code)
 	for code in codes:
-		var held := Regiment.of(state, code)
-		if held != null and held.camp_state != null:
-			_snapshot.camps[code] = Map3DSnapshot.Camp.new(held.camp_state.clone() as Regiment.Camp, battles.battle_of(code) >= 0)
+		var camp := units.camp_of(code)
+		if camp != null:
+			_snapshot.camps[code] = Map3DSnapshot.Camp.new(camp, battles.battle_of(code) >= 0)
 	if dev:
 		_snapshot.abandoned_camps.assign(state.abandoned_camps.map(func(camp: AbandonedCamp) -> Vector2i: return camp.at()))
 	else:

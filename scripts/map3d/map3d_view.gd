@@ -63,12 +63,12 @@ var _mode := Map3DDisplayMode.new()
 var daylight: Map3DDaylight
 ## The graphics tier worn (Map3DQualityView): the parts whose look follows it get it at bind.
 var _qual: Map3DQualityView
-## DEV MODE: every realm's regiments, set from the pause menu (the context's once loaded).
-var _dev := false
 var _battle_snapshot := BattleMapView.new()
 var _snapshot := Map3DSnapshot.new()
 var _meta: Dictionary = {}
 var _loaded := false
+var __left_from: Array = []  ## the camera's target, distance and yaw before it was brought to a show, [] while it was not
+var __brought_to: Array = []  ## and where it was brought
 var _tried := false
 var _step := 0  # the load's steps taken (load_step)
 var _hovered := false
@@ -232,7 +232,6 @@ func _load_world() -> bool:
 	_qual.row = Map3DQuality.merged(_tier, _overrides)  # the layers read the steps
 	_world_slot.add_child(_built)
 	_rig.bind(_ctx, _ctx.cam)
-	_ctx.game.dev = _dev
 	_input.bind(self, aim, _rig, _repo, _selection, _picker, _hud, _units, _ctx.game)
 	_markers.bind(_ctx, _ctx.cam)
 	_houses.bind(_ctx, _ctx.cam, _ctx.game, _qual)
@@ -429,11 +428,9 @@ func unit_pack_positions() -> Dictionary:
 	if _loaded: _units.step(0.0)
 	return Map3DGeometry.world_to_pack_all(_meta, _units.drawn_positions() if _loaded else {})
 
-## DEV MODE (the pause menu's switch): every realm's regiments.
-func set_dev_mode(on: bool) -> void:
-	_dev = on
+## DEV MODE was switched (DevMode.on, the pause menu's): every realm's regiments, or those the crown sees.
+func dev_mode_switched() -> void:
 	if _loaded:
-		_ctx.game.dev = on
 		_units.refresh()
 		_hud.refresh()
 
@@ -474,6 +471,25 @@ func look_at_battle(id: int) -> void:
 	var round_them := Map3DGeometry.circle_round(at)
 	_rig.place(Vector2(round_them.x, round_them.y), Map3DGeometry.distance_to_frame(round_them.z + Map3DBattleGroups.lane_m(_ctx),
 		_repo.bal("map3d_fov_deg"), _ctx.cam.view_size, _repo.bal("map3d_battle_frame_share")), _ctx.cam.yaw)
+
+## Whether the map acts out a duel or a rite whose outcome has not been seen yet (Map3DDuelShow, Map3DRiteShow).
+func is_showing_untold() -> bool:
+	return _loaded and (_units.duel_show.is_untold() or _units.rite_show.is_untold())
+
+## The camera brought to the riders of the duel or the rite that plays, `at_distance` off, until look_back.
+func look_at_show(at_distance: float) -> void:
+	if not is_showing_untold():
+		return
+	var middle := _units.duel_show.middle() if _units.duel_show.is_untold() else _units.rite_show.middle()
+	__left_from = [_ctx.cam.target, _ctx.cam.distance, _ctx.cam.yaw]
+	_rig.place(middle, at_distance, _ctx.cam.yaw)
+	__brought_to = [_ctx.cam.target, _ctx.cam.distance, _ctx.cam.yaw]
+
+## The camera where it stood before look_at_show, unless the player has moved it since.
+func look_back() -> void:
+	if _loaded and not __left_from.is_empty() and __brought_to == [_ctx.cam.target, _ctx.cam.distance, _ctx.cam.yaw]:
+		_rig.place(__left_from[0], __left_from[1], __left_from[2])
+	__left_from = []
 
 ## The camera placed as `seen`, that of the screen before this one.
 func look_from(seen: Map3DCameraView) -> void: if _loaded: _rig.place(seen.target, seen.distance, seen.yaw)

@@ -31,6 +31,20 @@ func test_the_engine_translates_nothing() -> void:
 	assert_eq(offences, [], "only scripts/ui/ turns a message into words")
 
 
+## `ui.*` is a screen's own line (I18N.md §3): the kernel names what it says by its domain.
+func test_the_engine_hands_out_no_key_of_a_screens() -> void:
+	var re := RegEx.create_from_string("[\"']ui\\.")
+	assert_not_null(re.search("Msg.make(\"ui.news.built\")"))
+	var offences: Array = []
+	for f: String in _engine():
+		var n := 0
+		for line: String in SourceCode.of(_engine()[f]).split("\n"):
+			n += 1
+			if re.search(line) != null:
+				offences.append("%s:%d  %s" % [f, n, line.strip_edges()])
+	assert_eq(offences, [], "a message of the kernel's has a key of its domain, not ui.*")
+
+
 ## A sentence in an answer (Answer): set as its `error`, or handed to a static that makes a refusal.
 const ANSWERED := "\\.error\\s*=\\s*\"[^\"]* [^\"]*\"|\\.(refused|refused_for|none|unknown|broken|stopped)\\([^\"]*\"[^\"]* [^\"]*\""
 
@@ -271,7 +285,7 @@ const WAR_ROOM_BUILDERS := ["courier_card.gd", "war_folio.gd", "war_ground.gd", 
 ## the cell as WordedRow.said gives it. So no kernel script but the loader reads
 ## the label of a mirrored table's row.
 const MIRRORED_READS := ["manor_buildings", "manor_focus", "ledger_governance", "repo.seats", "data.seats",
-	"repo.traits", "data.traits", "LawSystem.def(", "resource_icons", "manor_estates", "card_sections",
+	"repo.traits", "data.traits", "LawRule.def(", "resource_icons", "manor_estates", "card_sections",
 	"war_marks", "war_equipment", "war_folio_sections", "war_drills", "army_training_grades", "army_carry_loads", "battle_stances",
 	"battle_formations", "repo.battle_orders", "battle_behaviors", "parley_clauses",
 	"weather_kinds", "hazard_kinds", "intel_facts", "data.actions",

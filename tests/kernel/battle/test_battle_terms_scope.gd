@@ -177,10 +177,10 @@ func test_whom_an_agreement_binds_does_not_strike_the_other_and_the_blow_replays
 		"attacker_loss_permille": 100, "defender_loss_permille": 100,
 		"wounded_share_permille": 500, "attacker_morale": 0, "defender_morale": 0, "rout": "none"}))
 	var twin := preload("res://tests/fixtures/battle_scenario.gd").roundtrip(f.state)
-	var events: Array = []
+	var events: Array[BattleNews] = []
 	BattleSystem.fight(f.repo, f.state, b, events)
 	BattleSystem.fight(f.repo, twin, twin.battles[0], [])
-	var blows := events.filter(func(e: Dictionary) -> bool: return e.kind == BattlePursuit.KIND)
+	var blows := events.filter(func(e: BattleNews) -> bool: return e.kind == BattleNews.PURSUIT)
 	assert_eq(blows.size(), 1)
 	assert_has(blows[0].strikes, {"by": f.f2, "on": f.p1}, "f2 is no party of the agreement")
 	assert_has(blows[0].strikes, {"by": f.f1, "on": f.p2}, "nor is p2: f1 may follow him, and not p1")
@@ -273,7 +273,7 @@ func test_absorbed_surrender_saves_atomic_failure_and_replays_once() -> void:
 	assert_true(_offer(f, f.p1, "saved").is_ok())
 	var twin := preload("res://tests/fixtures/battle_scenario.gd").roundtrip(f.state)
 	var original := String(f.state.military_cohorts[cohort].source_population_field)
-	f.state.military_cohorts[cohort].source_population_field = "invalid"
+	(StateRecord.edit(f.state.military_cohorts, cohort) as MilitaryCohort).source_population_field = "invalid"
 	var rosters: Dictionary = StateRecord.save_table(f.state.military_rosters)
 	var cohorts: Dictionary = StateRecord.save_table(f.state.military_cohorts)
 	assert_eq(BattleOrders.deliver(f.repo, f.state, "saved").status, "invalid")
@@ -281,7 +281,7 @@ func test_absorbed_surrender_saves_atomic_failure_and_replays_once() -> void:
 	assert_eq(StateRecord.save_table(f.state.military_cohorts), cohorts)
 	assert_eq(f.state.prisoner_batches.size(), 0)
 	assert_true(f.p1 in b.side(Battle.side_of(b, f.p1)).units)
-	f.state.military_cohorts[cohort].source_population_field = original
+	(StateRecord.edit(f.state.military_cohorts, cohort) as MilitaryCohort).source_population_field = original
 	assert_true(_offer(f, f.p1, "retry").is_ok())
 	var result := BattleOrders.deliver(f.repo, f.state, "retry")
 	assert_eq(result.status, "delivered")

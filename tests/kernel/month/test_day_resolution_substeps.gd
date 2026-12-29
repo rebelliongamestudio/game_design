@@ -274,9 +274,9 @@ func test_encounter_blocks_before_losses_and_resumes_after_roundtrip() -> void:
 	var resumed := TickEngine.new(repo).resolve_day(loaded)
 	assert_eq(resumed.status, "complete")
 	var battle_rounds: Array = resumed.journal.battles.filter(
-		func(event: Dictionary) -> bool: return String(event.get("kind", "")) == "round" and int(event.get("battle_id", -1)) == battle_id)
+		func(event: BattleNews) -> bool: return event.kind == BattleNews.ROUND and event.battle_id == battle_id)
 	assert_eq(battle_rounds.size(), 1)
-	assert_eq(int(battle_rounds[0]["substep_index"]), int(pending["substep_index"]),
+	assert_eq(battle_rounds[0].substep_index, int(pending["substep_index"]),
 		"the confirmed battle round is journaled in the contact substep before the cursor advances")
 	assert_eq(loaded.day, 11)
 	assert_gt(Personnel.count(loaded, p, "dead") + Personnel.count(loaded, p, "wounded"), 0,
@@ -388,9 +388,9 @@ func test_second_battle_does_not_replay_first() -> void:
 		assert_eq(complete.status, "complete")
 		assert_eq(branch.metrics["treasury"], 93.0)
 		var rounds: Array = complete.journal.battles.filter(
-			func(event: Dictionary) -> bool: return String(event.get("kind", "")) == "round")
+			func(event: BattleNews) -> bool: return event.kind == BattleNews.ROUND)
 		for id: int in [first_id, second_id]:
-			assert_eq(rounds.filter(func(event: Dictionary) -> bool: return int(event["battle_id"]) == id).size(), 1)
+			assert_eq(rounds.filter(func(event: BattleNews) -> bool: return event.battle_id == id).size(), 1)
 		var fees: Array = complete.journal.attacks_ended.filter(
 			func(event: Dictionary) -> bool: return String(event.get("kind", "")) == "fixture_fee")
 		assert_eq(fees.size(), 1, "the paid decision has one durable fee record")
@@ -439,21 +439,21 @@ func test_later_substep_reinforcement_joins_after_round_and_fights_once_in_line(
 	assert_eq(first_day.status, "complete")
 	var battle_id := state.battles[0].id
 	var rounds_day_one: Array = first_day.journal.battles.filter(
-		func(event: Dictionary) -> bool: return int(event.get("battle_id", -1)) == battle_id and String(event.get("kind", "")) == "round")
+		func(event: BattleNews) -> bool: return event.battle_id == battle_id and event.kind == BattleNews.ROUND)
 	var joins_day_one: Array = first_day.journal.battles.filter(
-		func(event: Dictionary) -> bool: return int(event.get("battle_id", -1)) == battle_id and String(event.get("kind", "")) == "join" and String(event.get("code", "")) == reinforcement)
+		func(event: BattleNews) -> bool: return event.battle_id == battle_id and event is BattleNews.Joined and (event as BattleNews.Joined).code == reinforcement)
 	assert_eq(rounds_day_one.size(), 1)
 	assert_eq(joins_day_one.size(), 1, "the reinforcement arrives after the battle already fought today")
-	assert_gt(int(joins_day_one[0]["substep_index"]), int(rounds_day_one[0]["substep_index"]))
+	assert_gt(joins_day_one[0].substep_index, rounds_day_one[0].substep_index)
 	# it walks to its cell battle_deploy_step_m a day, and fights on the day it stands in it
 	var fought := false
 	for day: int in 3:
 		var next := Play.day(engine, state, true)
 		assert_eq(next.status, "complete")
 		var rounds: Array = next.journal.battles.filter(
-			func(event: Dictionary) -> bool: return int(event.get("battle_id", -1)) == battle_id and String(event.get("kind", "")) == "round")
+			func(event: BattleNews) -> bool: return event.battle_id == battle_id and event.kind == BattleNews.ROUND)
 		assert_eq(rounds.size(), 1)
-		fought = fought or rounds.any(func(event: Dictionary) -> bool: return reinforcement in event["att"] + event["def"])
+		fought = fought or rounds.any(func(event: BattleNews) -> bool: return reinforcement in event.named())
 	assert_true(fought, "the joined regiment fights once it is in the line")
 
 
@@ -599,7 +599,7 @@ func test_unversioned_started_feature_day_keeps_its_completed_work() -> void:
 		"battle_ids": state.battles.map(func(b: Battle) -> int: return b.id), "battle_index": 0,
 		"battle_step": "", "pending_decision": {}, "consumed_tokens": [],
 		"journal": {"works": [{"fixture": "already completed"}], "arrivals": [], "couriers": [],
-			"battles": fights, "sieges": [], "raids": [], "supply": [], "conduct": [], "ai": []}}
+			"battles": StateRecord.save_list(fights), "sieges": [], "raids": [], "supply": [], "conduct": [], "ai": []}}
 	state.day_resolution = DayResolution.of_saved(tx)
 	var engine := TickEngine.new(data)
 	assert_eq(engine.resolve_day(state).status, "blocked")

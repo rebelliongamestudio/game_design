@@ -173,17 +173,9 @@ static func is_beat(repo: DataRepository, event_id: String) -> bool:
 ## of the factions the story founds.
 static func scene_waits(repo: DataRepository, state: GameState, of_the_story := false) -> bool:
 	var waits := func(event_id: String) -> bool: return is_beat(repo, event_id) \
-		and not (of_the_story and brought_by(repo, event_id) != "")
+		and not (of_the_story and FactionBeat.brought_by(repo, event_id) != "")
 	return waits.call(PendingEvent.id_of(state.pending_event)) \
 		or state.event_state.scheduled.any(func(beat: EventState.Beat) -> bool: return waits.call(beat.event_id))
-
-
-## The faction that brings the event before the council by itself, one that formed by itself; "" for none.
-static func brought_by(repo: DataRepository, event_id: String) -> String:
-	for beat in repo.faction_beats:
-		if repo.factions[beat.faction_id].forms_by_itself() and repo.branch_opens(beat.branch, event_id):
-			return beat.faction_id
-	return ""
 
 
 ## How far `who` would go against the king beside `leader`, 0..100: half way for

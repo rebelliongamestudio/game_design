@@ -70,7 +70,6 @@ var board: WarRoomBoard
 var supply_marks: WarSupplyMarks
 
 var _state_fn: Callable
-var __letters: LetterAnswers  ## the kernel's answers about the letters, of the state bound here
 var _paused_fn: Callable
 var _drawn_fn: Callable   # -> {code: pack px} where the 3D map draws each regiment (bind)
 var _rig := WarCamera.new()
@@ -134,15 +133,20 @@ func _ready() -> void:
 
 ## `drawn_fn` gives where the 3D map DRAWS each regiment, pack px 
 ## (the room's pieces stand exactly where the map shows them); a
-## regiment it does not name stands at WarRoom.believed_position. `share`
+## regiment it does not name stands at WarRoomAnswers.place_of. `share`
 ## is the frame's (Session.frame_share), null for a room whose work is done at once.
 func bind(repo: DataRepository, state_fn: Callable, paused_fn: Callable, drawn_fn := Callable(), share: FrameShare = null) -> void:
 	__relief_work = WarRelief.new(share)
 	__pictures = WarPictures.new(share)
 	st.repo = repo
-	st.sight = SightAnswers.new(repo, state)
 	_state_fn = state_fn
-	__letters = LetterAnswers.new(repo, state)
+	st.room = WarRoomAnswers.new(repo, state_fn)
+	st.sight = SightAnswers.new(repo, state_fn)
+	st.units = UnitAnswers.new(repo, state_fn, Callable(), st.sight)
+	st.orders = OrderAnswers.new(repo, state_fn)
+	st.couriers = CourierAnswers.new(repo, state_fn)
+	st.land = LandAnswers.new(repo, state_fn)
+	st.letters = LetterAnswers.new(repo, state_fn)
 	_paused_fn = paused_fn
 	_drawn_fn = drawn_fn
 	_pieces.setup(repo, self)
@@ -226,7 +230,7 @@ func selected_armies() -> Array: return [_selected] if _selected != "" else []
 
 
 func position_of(code: String) -> Vector2:
-	return WarRoom.believed_position(st.repo, state(), Units.row(st.repo, code, state()), drawn())
+	return st.room.place_of(code, drawn())
 
 
 ## The lettering face is handed in by the screen (UiPalette's body_italic
@@ -597,7 +601,7 @@ func _paint_intel(mat: ShaderMaterial) -> void:
 	_intel_busy = true
 	var laid := _union
 	var sheet := sheet_key()
-	var tex := await _inks.intel_for(st.repo, state(), __letters, laid, _ink_viewport, _ink, lettering(),
+	var tex := await _inks.intel_for(st.repo, state(), st.room, st.land, st.letters, laid, _ink_viewport, _ink, lettering(),
 		func() -> bool: return is_inside_tree() and sheet == sheet_key())
 	if tex != null and sheet == sheet_key():
 		mat.set_shader_parameter("intel_tex", tex)
@@ -622,11 +626,11 @@ func _paint_ink(mat: ShaderMaterial) -> void:
 	var laid := _union
 	var sheet := sheet_key()
 	_ink_busy += 1
-	var tex := await _inks.texture_for(st.repo, state(), laid, _ink_viewport, _ink, lettering(),
+	var tex := await _inks.texture_for(st.repo, st.land, laid, _ink_viewport, _ink, lettering(),
 		func() -> bool: return is_inside_tree() and sheet == sheet_key())
 	if tex != null:
 		mat.set_shader_parameter("ink_tex", tex)
-	var fine := await _inks.fine_for(st.repo, state(), laid, _ink_viewport, _ink, lettering(),
+	var fine := await _inks.fine_for(st.repo, st.land, laid, _ink_viewport, _ink, lettering(),
 		func() -> bool: return is_inside_tree() and sheet == sheet_key())
 	_ink_busy -= 1
 	if fine != null and sheet == sheet_key():
@@ -671,7 +675,7 @@ func _update_detail() -> void:
 	var view_px := Vector2(size) * units_per_px() / maxf(float(st.repo.map_info.get("distance_scale", "1")), 0.0001)
 	var centre := WarRoomTable.from_table(st.rect, st.table_w, Vector2(_rig.target.x, _rig.target.z))
 	var now := {"level": lvl, "rect": WarDetailInk.patch_rect(st.repo, st.rect, centre, view_px),
-		"key": WarSheetInk.cache_key(state(), sheet_key())}
+		"key": WarSheetInk.cache_key(st.land, sheet_key())}
 	if not WarDetailInk.needs_redraw(_detail_state, now):
 		return
 	_detail_state = now
@@ -689,7 +693,7 @@ func _update_detail() -> void:
 	widths["mark_reach_alpha"] = st.repo.bal("war_mark_reach_alpha")
 	widths["mark_reach"] = st.repo.bal("war_mark_reach_px") * ink_k
 	var row := _union
-	(%DetailInk as WarInkPainter).paint(WarSheetInk.strokes(st.repo, state(), row, w, WarBake.of(st.repo), r),
+	(%DetailInk as WarInkPainter).paint(WarSheetInk.strokes(st.repo, st.land, row, w, WarBake.of(st.repo), r),
 		LookTables.all().war_palette, widths, lettering())
 	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_settle_detail(vp)

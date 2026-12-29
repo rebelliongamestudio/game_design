@@ -136,10 +136,10 @@ static func __cost(debate: CouncilDebate, side: String) -> Dictionary:
 ## What taking the decree back decrees, and its price as LAWS words one.
 func __taken_back(debate: CouncilDebate) -> Dictionary:
 	var repo := __stage.session.kernel.data
-	var value := LawSystem.canonical(repo, debate.law, debate.was)
+	var value := LawRule.canonical(repo, debate.law, debate.was)
 	var quote := __stage.session.kernel.couriers.decree_quote(debate.law, value)
 	return Msg.make("ui.talk.debate_decree_withdrawn",
-		{"label": LawEffects.phrase(debate.law, value), "price": LawWords.price_message(quote)})
+		{"label": LawRule.phrase(debate.law, value), "price": LawWords.price_message(quote)})
 
 
 func __rule(request: ActionRequest) -> void:

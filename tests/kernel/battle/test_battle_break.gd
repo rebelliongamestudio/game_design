@@ -77,17 +77,17 @@ func _day(f: Dictionary) -> Array:
 
 
 func _rounds(events: Array) -> Array:
-	return events.filter(func(event: Dictionary) -> bool: return event["kind"] == "round")
+	return events.filter(func(event: BattleNews) -> bool: return event.kind == "round")
 
 
 func test_one_draw_a_pair() -> void:
 	_one_tier(10, 10)
 	var f := _field(3, 3)
 	var expected := Rng.from_dict(f["state"].rng.to_dict())
-	var pairs: Array = _rounds(_day(f))[0]["pairs"]
+	var pairs: Array[LinePair] = _rounds(_day(f))[0].drawn.pairs
 	assert_eq(pairs.size(), 3)
-	for pair: Dictionary in pairs:
-		assert_eq(pair["roll"], expected.randi_range(0, 999))
+	for pair in pairs:
+		assert_eq(pair.outcome.roll, expected.randi_range(0, 999))
 	assert_eq(f["state"].rng.to_dict(), expected.to_dict())
 
 
@@ -103,14 +103,14 @@ func test_other_pairs_do_not_dilute_a_pair() -> void:
 	_one_tier(100, 50)
 	var alone := _field(1, 1)
 	var crowd := _field(3, 3)
-	var one: Dictionary = _rounds(_day(alone))[0]
-	var three: Dictionary = _rounds(_day(crowd))[0]
-	assert_eq(three["pairs"].size(), 3)
+	var one: BattleNews.Round = _rounds(_day(alone))[0]
+	var three: BattleNews.Round = _rounds(_day(crowd))[0]
+	assert_eq(three.drawn.pairs.size(), 3)
 	for side: String in ["ours", "theirs"]:
-		var lost: Dictionary = one["results"][alone[side][0]]
+		var lost := one.results[alone[side][0]]
 		for code: String in crowd[side]:
-			assert_eq(int(three["results"][code]["dead"]) + int(three["results"][code]["wounded"]),
-				int(lost["dead"]) + int(lost["wounded"]), code)
+			assert_eq(three.results[code].dead + three.results[code].wounded,
+				lost.dead + lost.wounded, code)
 
 
 func test_a_unit_breaks_alone_at_20() -> void:
@@ -183,28 +183,28 @@ func test_a_hungry_unit_holds_the_rest_attack() -> void:
 	_one_tier(0, 0)
 	var f := _field(2, 2)
 	Regiment.edit_of(f["state"], f["theirs"][0]).supplies = 0
-	var row: Dictionary = _rounds(_day(f))[0]
-	assert_eq(row["unit_actions"][f["theirs"][0]]["reason"], Msg.make("battle.reason.task_holds"))
-	assert_eq(row["unit_actions"][f["theirs"][1]]["kind"], "attack")
-	assert_eq(row["costs"].map(func(cost: Dictionary) -> String: return cost["code"]), [f["theirs"][1]])
+	var drawn: BattleNews.Drawn = _rounds(_day(f))[0].drawn
+	assert_eq(drawn.unit_actions[f["theirs"][0]].reason, Msg.make("battle.reason.task_holds"))
+	assert_eq(drawn.unit_actions[f["theirs"][1]].kind, "attack")
+	assert_eq(drawn.costs.map(func(cost: PendingRound.Cost) -> String: return cost.code), [f["theirs"][1]])
 
 
 func test_ten_rounds_is_a_draw() -> void:
 	assert_eq(int(repo.bal("battle_max_rounds")), 10)
 	_one_tier(1, 1)
 	var f := _field(1, 1)
-	var end := {}
+	var end: BattleNews.Over = null
 	var rounds := 0
 	for day: int in 15:
 		var events := _day(f)
 		rounds += _rounds(events).size()
-		for event: Dictionary in events:
-			if event["kind"] == "end":
+		for event: BattleNews in events:
+			if event is BattleNews.Over:
 				end = event
-		if not end.is_empty():
+		if end != null:
 			break
 	assert_eq(rounds, 10)
-	assert_eq([end.get("why"), end.get("winner")], ["rounds", ""])
+	assert_eq([end.why, end.winner], ["rounds", ""])
 	assert_eq(f["state"].battles, [])
 	var marcher: Regiment = Units.record(f["state"], f["theirs"][0])
 	assert_eq(marcher.order, ArmySystem.ORDER_MARCH, "the attackers go")
@@ -228,16 +228,16 @@ func test_the_last_fit_man_frees_the_cell() -> void:
 	var f := _field(1, 1)
 	var events := _day(f)
 	assert_eq(ArmySystem.fit_count(repo, f["state"], f["ours"][0]), 0)
-	assert_eq(_rounds(events)[0]["left"].map(func(row: Dictionary) -> Array: return [row["code"], row["why"]]), [[f["ours"][0], "broken"]])
-	var ends := events.filter(func(event: Dictionary) -> bool: return event["kind"] == "end")
-	assert_eq(ends.map(func(event: Dictionary) -> String: return event["why"]), ["rout_defender"])
+	assert_eq(_rounds(events)[0].left.map(func(gone: BattleNews.Leaver) -> Array: return [gone.code, gone.why]), [[f["ours"][0], "broken"]])
+	var ends := events.filter(func(event: BattleNews) -> bool: return event.kind == "end")
+	assert_eq(ends.map(func(event: BattleNews.Over) -> String: return event.why), ["rout_defender"])
 	assert_eq(f["state"].battles, [])
 
 
 func test_the_same_save_gives_the_same_round() -> void:
 	var f := _field(3, 3)
 	var twin := GameState.from_dict(JSON.parse_string(JSON.stringify(f["state"].to_dict())))
-	assert_eq(BattleDay.settle_day(repo, twin), BattleDay.settle_day(repo, f["state"]))
+	assert_eq(StateRecord.save_list(BattleDay.settle_day(repo, twin)), StateRecord.save_list(BattleDay.settle_day(repo, f["state"])))
 	assert_eq(SaveLoad.state_hash(twin), SaveLoad.state_hash(f["state"]))
 
 
@@ -258,9 +258,9 @@ func test_a_beaten_unit_leaves_the_battle_at_its_refuge() -> void:
 	entry.dest_x_m = foe.x + 2500
 	entry.dest_y_m = foe.y
 	assert_false(BattleRetreat.separated(repo, s, code, f["ours"]))
-	var ends := _day(f).filter(func(event: Dictionary) -> bool: return event["kind"] == "end")
-	assert_eq(ends.map(func(event: Dictionary) -> String: return event["why"]), ["rout_attacker"])
-	assert_eq(ends[0]["left"].map(func(row: Dictionary) -> String: return row["why"]), ["rout"])
+	var ends := _day(f).filter(func(event: BattleNews) -> bool: return event.kind == "end")
+	assert_eq(ends.map(func(event: BattleNews.Over) -> String: return event.why), ["rout_attacker"])
+	assert_eq(ends[0].left.map(func(gone: BattleNews.Leaver) -> String: return gone.why), ["rout"])
 	assert_gt(entry.tie.let_go_until, s.absolute_day() - 1)
 
 
@@ -312,8 +312,8 @@ func test_a_battle_that_ends_lets_go_of_those_still_fleeing() -> void:
 	var f := _one_broken()
 	var s: GameState = f["state"]
 	f["battle"]["rounds"] = 9
-	var ends := _day(f).filter(func(event: Dictionary) -> bool: return event["kind"] == "end")
-	assert_eq(ends.map(func(event: Dictionary) -> String: return event["why"]), ["rounds"])
+	var ends := _day(f).filter(func(event: BattleNews) -> bool: return event.kind == "end")
+	assert_eq(ends.map(func(event: BattleNews.Over) -> String: return event.why), ["rounds"])
 	for code: String in f["ours"] + f["theirs"]:
 		var entry: Regiment = Units.record(s, code)
 		assert_false(entry.tie.holds("battle_retreat") or entry.tie.holds("withdrawal_cause"), code)
@@ -328,11 +328,11 @@ func test_a_broken_unit_with_nowhere_to_run_is_out_where_it_stands() -> void:
 	repo.burgs = {}
 	Regiment.edit_of(s, code).morale = 0
 	var at := Units.at_m(repo, s, code)
-	var events: Array = []
+	var events: Array[BattleNews] = []
 	for day: int in 2:
 		events.append_array(_day(f))
-	var ends := events.filter(func(event: Dictionary) -> bool: return event["kind"] == "end")
-	assert_eq(ends.map(func(event: Dictionary) -> String: return event["why"]), ["rout_attacker"])
+	var ends := events.filter(func(event: BattleNews) -> bool: return event.kind == "end")
+	assert_eq(ends.map(func(event: BattleNews.Over) -> String: return event.why), ["rout_attacker"])
 	assert_eq(Units.at_m(repo, s, code), at)
 	assert_true(Units.record(s, code).tie.holds("let_go_until"))
 

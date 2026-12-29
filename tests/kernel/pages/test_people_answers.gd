@@ -104,3 +104,11 @@ func test_the_inquiry_that_stands() -> void:
 	Inquiries.begin(data, state, ANSEL)
 	assert_eq(people.inquiry_told(), Inquiries.begun(state))
 	assert_eq(String(people.inquiry_told()["params"]["character"]), ANSEL)
+
+
+func test_who_is_dead() -> void:
+	state = SuiteData.campaign(data, 42)
+	assert_false(people.is_dead(ANSEL))
+	assert_false(people.is_dead("nobody"))
+	for id: String in state.characters:
+		assert_eq(people.is_dead(id), MilitaryIndex.is_dead(state, id), id)

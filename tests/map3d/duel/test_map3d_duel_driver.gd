@@ -3,6 +3,8 @@ extends GutTest
 ## reach, take turns in their places, strike and reply meet, a pause freezes them, and a man with
 ## nobody to fight keeps his piece's own action.
 
+const SuiteData := preload("res://tests/suite_data.gd")
+const Play := preload("res://tests/invasion_play.gd")
 const Fixture := preload("res://tests/map3d/piece_fixture.gd")
 static var ART := Fixture.art({"duel": "STRIKE:ATTACK;SLASH|BLOCK:BLOCK|HIT:HIT|DEATH:DEATH",
 	"contact": "ATTACK:0.4;SLASH:0.35;BLOCK:0.25;HIT:0.1"})
@@ -340,3 +342,31 @@ func test_a_man_in_a_fallen_mans_place_takes_up_his_fight() -> void:
 	var turn := driver._pairs["A:0|B:0"].current
 	assert_true(is_same(turn.striker.anim, next.anim) or is_same(turn.target.anim, next.anim))
 	assert_true(driver.is_duelling(next.anim))
+
+
+## A day is worked out over several frames, and how a unit stands is kept until it ends: one who comes to a storm
+## meanwhile fights in it before he stands in it.
+func test_one_who_joins_a_storm_part_way_through_a_day_waits_for_its_end() -> void:
+	var repo := SuiteData.repo()
+	var state := SuiteData.campaign(repo, 11)
+	var foes := state.foes.keys().filter(func(code: String) -> bool: return not BattleLines.is_shooter(repo, state, code))
+	var own := String(Play.land_regiments(repo).filter(func(code: String) -> bool: return not BattleLines.is_shooter(repo, state, code))[0])
+	var town: String = TownStores.realm_towns(repo, state)[0]
+	var at := MapManors.town_point_m(repo, town)
+	for code: String in [foes[0], foes[1], own]:
+		Play.place(repo, state, code, at, ArmySystem.ORDER_STANDBY)
+	var battle := Battle.from_dict({"id": 990, "att": [foes[0]], "def": [own], "town": town, "place_x_m": at.x, "place_y_m": at.y})
+	battle.att.order = Battle.Order.new("attack", "a test")
+	state.battles.append(battle)
+	var game := Map3DGameView.new(repo)
+	game.state_fn = func() -> GameState: return state
+	game.revision_fn = func() -> int: return 1
+	var pieces := {}
+	for code: String in [foes[0], foes[1]]:
+		pieces[code] = Map3DPiece.new(Map3DPieceBuild.new())
+	pieces[foes[0]].battle = Map3DPiece.InBattle.new()
+	assert_not_null(game.battles.stand_of(foes[0]))
+	assert_null(game.battles.stand_of(foes[1]))
+	battle.att.units.append(foes[1])
+	assert_true(game.battles.fights(990).any(func(pair: LinePair) -> bool: return foes[1] in pair.fighters("att")), "he storms")
+	assert_eq(Map3DDuelDriver.gather(game, pieces).size(), game.battles.fights(990).size())

@@ -84,8 +84,8 @@ func _build_rows() -> void:
 	var repo := session.kernel.data
 	for pg: String in PAGES:
 		var last := ""
-		for law: String in LawSystem.codes_on(repo, pg):
-			var group := LawSystem.def(repo, law).group
+		for law: String in LawRule.codes_on(repo, pg):
+			var group := LawRule.def(repo, law).group
 			var rw: LawRow = ROW.instantiate()
 			rw.name = "Law_" + law
 			%Rows.add_child(rw)
@@ -107,7 +107,7 @@ func __lay_down() -> void:
 	for rw: LawRow in _rows:
 		rw.reset()
 	__against = null
-	__hold(String(LawSystem.codes_on(session.kernel.data, _page)[0]))
+	__hold(String(LawRule.codes_on(session.kernel.data, _page)[0]))
 
 
 func __hold(law: String) -> void:
@@ -118,7 +118,7 @@ func __hold(law: String) -> void:
 
 ## The page of `law`, with the law in hand.
 func take_in_hand(law: String) -> void:
-	show_page(LawSystem.def(session.kernel.data, law).tab)
+	show_page(LawRule.def(session.kernel.data, law).tab)
 	if __held != law:
 		__take(law)
 
@@ -141,7 +141,7 @@ func show_page(pg: String) -> void:
 	for p: String in PAGES:
 		page_button(p).set_pressed_no_signal(p == pg)
 	for rw: LawRow in _rows:
-		rw.visible = LawSystem.def(session.kernel.data, rw.law()).tab == pg
+		rw.visible = LawRule.def(session.kernel.data, rw.law()).tab == pg
 	_close_detail()
 	__lay_down()
 	%Scroll.scroll_vertical = 0
@@ -175,7 +175,7 @@ func __write_sheet(places := _places_signature()) -> void:
 	var month := "%s|%s|%d" % [asked, session.kernel.realm.month_key(), state.council.hash()]
 	if month != __ahead_for:
 		__ahead_for = month
-		__ahead = LawAhead.of(repo, state, __held, value)
+		__ahead = session.kernel.laws.ahead(__held, value)
 	var day := "%s|%d|%d|%d|%d" % [asked, state.tick, state.day, state.couriers.size(), int(state.metrics["treasury"])]
 	if day != __quote_for:
 		__quote_for = day
@@ -224,7 +224,7 @@ func _decree(law: String, value: String) -> void:
 ## The councillor who minds the decree most says so on the sheet, once, in a line of the templates.
 func __hear(outcome: OrderOutcome) -> void:
 	var state := session.kernel.state
-	__against = LawJudgement.objection(state, outcome)
+	__against = session.kernel.laws.objection(outcome)
 	if __against != null:
 		var who: Character = state.characters[__against.speaker]
 		__said = TemplateVoicer.line(session.kernel.data, "law_minds_" + __against.why, who.traits, state.tick,

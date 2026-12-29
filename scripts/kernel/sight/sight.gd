@@ -84,21 +84,33 @@ static func seen_foes(repo: DataRepository, state: GameState) -> Array:
 ## that the crown sees there are met: each comes into `foes` as its town's garrison
 ## (TownMilitia.rouse), the seat's or the camp's. Asked after a march and before the contacts
 ## (TickEngine). Returns their codes, in code order.
+##
+## Those not met yet stand still, and a march is asked about ten times a day: while the same ones stand at
+## the same places, a point they were looked for from before (in the state's cache) is not looked from again.
 static func meet(repo: DataRepository, state: GameState) -> Array:
 	var crown := repo.resolve_realm("player_realm")
 	var feuds := RealmFeuds.new(repo)
-	var view: View = null   # made for the first who could be met
-	var met: Array = []
+	var waiting: Dictionary[String, Vector2i] = {}   # who could be met -> where he stands
 	for code: String in state.army_roster:
 		var row: Unit = state.army_roster[code]
 		if row.is_naval or state.foes.has(code) or state.regiments.has(code) or not feuds.at_war(crown, row.kingdom_code) \
 				or men_of(repo, state, code) <= 0:
 			continue
-		if view == null:
-			view = View.of(repo, state)
-		if view.sees(Units.at_m(repo, state, code)):
-			met.append(code)
+		waiting[code] = Units.at_m(repo, state, code)
+	if waiting.is_empty():
+		return []
+	var view := View.of(repo, state)
+	var kept := StateCache.of(state, &"sight_meet")
+	var looked: Dictionary = kept["from"] if kept.get("waiting") == waiting and kept["reach_m"] == view.reach_m else {}
+	var from := {}
+	for point: Vector2i in view.points:
+		from[point] = true
+	view.points = from.keys().filter(func(point: Vector2i) -> bool: return not looked.has(point))
+	var met: Array = waiting.keys().filter(func(code: String) -> bool: return view.sees(waiting[code]))
 	met.sort()
+	kept.clear()
+	if met.is_empty():   # a place that shows somebody must show him again when he is back
+		kept.merge({"waiting": waiting, "reach_m": view.reach_m, "from": from})
 	for code: String in met:
 		var seat: Variant = state.town_seat.find_key(code)
 		TownMilitia.rouse(repo, state, code, String(seat) if seat != null else state.army_roster[code].camp_town)
@@ -354,7 +366,7 @@ static func forget(repo: DataRepository, state: GameState) -> void:
 class Ghost:
 	extends RefCounted
 	var key := ""  ## its key in GameState.sightings
-	var model := ""  ## the unit it is pictured by (model_unit); "" for none
+	var sign: UnitSign = null  ## of the unit it is pictured by (model_unit); null for none
 	var at := Vector2i.ZERO  ## where it was last known, whole metres
 	var age := 0  ## days
 	var source := ""  ## Sighting.SEEN, SPY or RUMOUR
@@ -378,7 +390,8 @@ static func ghosts_beside(repo: DataRepository, state: GameState, seen_now: Arra
 	var seen_hosts: Dictionary = {}
 	for c: String in seen_now:
 		seen[c] = true
-		seen_hosts[state.foes[c].host] = true
+		if state.foes.has(c):   # what was seen is kept while a day is worked out: he may be gone since
+			seen_hosts[state.foes[c].host] = true
 	var keys: Array = state.sightings.keys()
 	keys.sort()
 	for k: Variant in keys:
@@ -388,7 +401,8 @@ static func ghosts_beside(repo: DataRepository, state: GameState, seen_now: Arra
 			continue
 		var ghost := Ghost.new()
 		ghost.key = String(k)
-		ghost.model = model_unit(state, g.kind, g.code)
+		var pictured := Units.row(repo, model_unit(state, g.kind, g.code), state)
+		ghost.sign = UnitSign.of(repo, pictured) if pictured != null else null
 		ghost.at = Vector2i(g.x_m, g.y_m)
 		ghost.age = state.absolute_day() - g.day
 		ghost.source = g.source

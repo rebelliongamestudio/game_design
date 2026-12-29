@@ -239,7 +239,7 @@ static func _px(data: DataRepository, key: String) -> float:
 ## Lay the docked page: the regiment's name and WarFolio.brief's rows, a label
 ## and its value to a line; false when it would be the page already shown.
 func _fill_brief() -> bool:
-	var b := WarFolio.brief(session.kernel.data, session.kernel.state, _code)
+	var b := session.kernel.war_room.brief_of(_code)
 	if b == _brief:
 		return false
 	_brief = b
@@ -390,7 +390,7 @@ static func __term_of(row: Dictionary) -> String:
 
 ## Rebuild the right page; false when it would be the page already shown.
 func _fill_right() -> bool:
-	var secs := WarFolio.sections(session.kernel.data, session.kernel.state, _code)
+	var secs := session.kernel.war_room.sections_of(_code)
 	if secs == _shown:
 		return false
 	_shown = secs
@@ -495,7 +495,7 @@ func _fill_left() -> void:
 ## count (the formation) and the arms with their heads (the row).
 func _left_state() -> Array:
 	return [session.kernel.units.order_of(_code),
-		WarFolio.figures(session.kernel.data, session.kernel.state, _code), WarFolio.arms_of(session.kernel.data, session.kernel.state, _code)]
+		session.kernel.war_room.figures_of(_code), session.kernel.war_room.arms_of(_code)]
 
 
 ## The clock runs under the folio: a new order replays the current drill, a new
@@ -520,7 +520,7 @@ func _fill_arms() -> void:
 	for c in arms.get_children():
 		arms.remove_child(c)
 		c.queue_free()
-	for a: Dictionary in WarFolio.arms_of(session.kernel.data, session.kernel.state, _code):
+	for a: Dictionary in session.kernel.war_room.arms_of(_code):
 		var arm := String(a["arm"])
 		var b := Button.new()
 		b.toggle_mode = true
@@ -538,7 +538,7 @@ func _fill_arms() -> void:
 
 func _fill_formation() -> void:
 	var form: Control = %Formation
-	form.set_meta("figures", WarFolio.figures(session.kernel.data, session.kernel.state, _code))
+	form.set_meta("figures", session.kernel.war_room.figures_of(_code))
 	form.queue_redraw()
 
 

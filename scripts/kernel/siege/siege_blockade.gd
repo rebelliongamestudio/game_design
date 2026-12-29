@@ -8,7 +8,6 @@ extends RefCounted
 ## numbers, code order, no random number.
 
 
-
 ## The town's entries, all open: one per pack route that ends at it, on the
 ## route siege_entry_km from its end nearest the town, and the countryside at
 ## the town's point. Raw shares (siege_entries.csv by group) normalised to 1000.

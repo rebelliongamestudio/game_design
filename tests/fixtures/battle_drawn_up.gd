@@ -109,15 +109,20 @@ static func context(f: Dictionary, code: String) -> PendingRound.Context:
 	return null if pair == null else BattleEngagement.context(f.repo, f.state, f.battle, pair, code)
 
 
-## The battle's day: its event of `kind`, its round unless told, {} when there was none.
-static func fight(f: Dictionary, kind := "round") -> Dictionary:
+## The battle's day: its round, null when none was fought.
+static func fight(f: Dictionary) -> BattleNews.Round:
+	return news_of_day(f, BattleNews.ROUND)
+
+
+## The battle's day: its news of `kind`, null when there was none.
+static func news_of_day(f: Dictionary, kind: String) -> BattleNews:
 	var out := BattleDay.step(f.repo, f.state, int(f.battle["id"]))
 	if out.status != "complete":
 		push_error("battle_drawn_up: %s" % out.error)
-	for event: Dictionary in out.events:
-		if event["kind"] == kind:
-			return event
-	return {}
+	for news in out.events:
+		if news.kind == kind:
+			return news
+	return null
 
 
 ## The day's march of whoever is on his way out, beaten or drawing off: he is far from every foe, so that
@@ -153,7 +158,7 @@ static func order(f: Dictionary, id: String, code: String, task: String, target 
 ## A cohort of `code` with fit men, spoilt so that the round's losses cannot be written: `{id, origin}`.
 static func spoil(state: GameState, code: String) -> Dictionary:
 	for id: String in state.military_rosters[code].cohort_ids:
-		var cohort: MilitaryCohort = state.military_cohorts[id]
+		var cohort := StateRecord.edit(state.military_cohorts, id) as MilitaryCohort
 		if cohort.fit > 0:
 			var origin := cohort.source_population_field
 			cohort.source_population_field = "invalid"

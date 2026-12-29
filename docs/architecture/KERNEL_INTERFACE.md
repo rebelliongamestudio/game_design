@@ -7,6 +7,16 @@ test. How the kernel is built inside: `KERNEL_INTERNALS.md`.
 The **kernel** is the module that simulates every event and every calculation: the
 folder `scripts/kernel/`, entered through the class `Kernel`.
 
+| To | Section |
+|---|---|
+| change something from a screen | 3.1 (`send`, `ask`), 2.2 (the commands), 4 (an order) |
+| ask for something | 6.2 (by subject), 2.3 (the few asked by name) |
+| know when to redraw | 6.3; the kernel's events: 2.4 |
+| stop or run the clock | 3.2 |
+| arrange a state in a test or a tool | 1, 2.2 (`fixture`, `adopt_state`) |
+| change the state inside the kernel | 7 |
+| save and load | 2.2, 8 |
+
 ## 1. Who may call what
 
 | Layer | Folder | May use | May not |
@@ -14,12 +24,12 @@ folder `scripts/kernel/`, entered through the class `Kernel`.
 | Kernel | `scripts/kernel/` | itself, `DataRepository`, `GameState` | anything in a higher layer (`ui/`, `llm/`, `common/`, the session among them; `tests/test_layers.gd`); threads (`tests/test_threads.gd`) |
 | The UI's end of the queues | `Session` (`scripts/ui/session.gd`) | `Kernel`: `post`, `step`, `drain_outbox`, `query` | writing the state; deciding presentation |
 | Model seam | `scripts/llm/` | the kernel's validators | the state directly; it is reached only through `CourtVoice` |
-| Views | `scripts/ui/`, `scripts/map3d/`, `scripts/war_room/`, `scripts/ledger3d/` | what the kernel **answers** (section 6); `session.send` / `session.ask` for every write | writing anything the kernel holds; working an answer out of the state themselves |
-| Foundation | `scripts/common/` (art keys, theme, words, drawing helpers, settings) | kernel keys and reads | the state; anything above it (`CLAUDE.md`, "Layers") |
+| Flow and views | `scripts/app/`, `scripts/ui/`, `scripts/map3d/`, `scripts/war_room/`, `scripts/ledger3d/` | what the kernel **answers** (section 6); `session.send` / `session.ask` for every write | writing anything the kernel holds; working an answer out of the state themselves |
+| Foundation | `scripts/common/` | kernel keys and reads | the state; anything above it (`CLAUDE.md`, "Layers") |
 
 Which view folders may not reach the session, and the tests that check it: `CLAUDE.md`, "Layers".
 
-Three rules hold everywhere:
+Four rules hold everywhere:
 
 - **Only the kernel writes the kernel's state.** Code outside `scripts/kernel/` never
   changes the `GameState` a `Kernel` holds or anything inside it, by any route: not an
@@ -45,7 +55,8 @@ Three rules hold everywhere:
 `state: GameState`, `engine: TickEngine` (the day and month machinery) and
 `current_report: TickReport` (the last month closed, `state.month_report`, saved with the
 reign; null before a reign's first month closes). One kernel runs one campaign; a test may make its own
-with `Kernel.new(repo)`.
+with `Kernel.new(repo)`. What it answers is asked of one object for each subject, `kernel.units`,
+`kernel.land` and so on (section 6.2).
 
 ### 2.1 The queues
 
@@ -53,7 +64,7 @@ with `Kernel.new(repo)`.
 |---|---|
 | `post(kind, args := []) -> int` | puts a command on the inbound queue; returns its id |
 | `step()` | takes the **whole** inbound queue and runs it in the order posted; a command posted during the step waits for the next one |
-| `drain_outbox() -> Array[Dictionary]` | the outbound queue, emptied |
+| `drain_outbox() -> Array[Dictionary]` | hands over the outbound queue and empties it |
 | `query(kind, args := []) -> Variant` | a computed read, synchronous; returns values or copies, never a reference into the state |
 | `revision: int` | counts the commands that changed the state the views mirror (not the war room's plans) |
 | `unsaved: bool` | whether the reign holds anything its last `save_campaign` or `load_campaign` does not, the war room's plans among it. The `mark_…` commands of what the player has seen leave it as it was. What quitting asks about (`GameRoot`) |
@@ -75,35 +86,43 @@ it is given the values it needs when it is made (`FrameLabour`, `UI.md`; `tests/
 
 ### 2.2 Commands
 
-The `kind` is the name; `args` the parameters in order. Replies:
+The `kind` is the name; `args` the parameters in order. "—" is a command that replies nothing.
 
 | Area | Command (args) | Reply |
 |---|---|---|
 | Campaign | `start_campaign(seed := 42)` | `Kernel.Result`: `OK`, or `CAMPAIGN_INVALID` with `last_error_detail` |
-| | `load_campaign(path)` | `Kernel.Result`: `OK`, `NO_SAVE`, `MAP_MISSING`, `PERSONNEL`, `ORGANIZATION`, `OUTDATED`, `CAMPAIGN_INVALID` |
+| | `load_campaign(path)` | `Kernel.Result`: `OK`, `NO_SAVE` (no file, or one that cannot be read), `OUTDATED`, `MAP_MISSING`, `PERSONNEL`, `ORGANIZATION`; a refused load leaves the running campaign as it was |
 | | `save_campaign(path, resume_speed := 1)` | `bool`; writes `GameState.to_dict()` as one JSON file |
 | | `restart()` | — ; drops the reign |
 | Day | `advance_day(parts := 0)` | a `DayReply`: the day's news, `ticked` on a month's last, its `status` (`Progress`); with `parts` > 0, `RUNNING` until the day's last part (section 5) |
 | | `next_tick()` | `TickReport`, or `null` when a decision blocks the month |
-| | `resolve_battle_decision(token, choice)` | a `DecisionReply`: `ACCEPTED`, `DUPLICATE`, `STALE`, `INVALID` (its `error` says why) or `FAILED`, and the decision's `kind`; for a parley a `BattleParley.Reply`, whose `talk` says how the envoys' step ended (`BattleEnvoysView.result` puts it in messages), because the battle it ends is no longer in `battle_view`, and whose `rite` is what the king did (`BattleKingsRite.perform`), `{}` for nothing; the answers to a choice of tactics are `BattleTacticChoice.choose`'s |
+| | `resolve_battle_decision(token, choice)` | a `DecisionReply`: `ACCEPTED`, `DUPLICATE`, `STALE`, `INVALID` (its `error` says why) or `FAILED`, and the decision's `kind`; for a parley a `BattleParley.Reply` (below) |
 | | `apply_event_choice(choice_id)` | an `OrderOutcome.OfEvent`: the event's `effects` (a `show_manor`, `show_regiment` or `show_law` deed names what the screen should open), the `drift` of opinions and the choice's authored `pose` (a `talk_poses.csv` code or `""`); `null` when no such choice waits |
 | Orders | `try_execute(req: ActionRequest)` | an `OrderOutcome`: what the order did, or refused with its reason; `validate` first, then `execute` |
-| | `form_army_group(codes)`, `disband_army_group(id)` | selection groups; bookkeeping, not orders |
-| | `move_to(location_code)` | `bool` |
-| | `hear(speaker, text, heard_by)`, `apply_order(answer: CourtAnswer)` | a typed order's two halves (section 4.4) |
-| War room | `plant_draft`, `plant_front`, `strike_draft`, `discard_drafts`, `restore_drafts`, `deploy_drafts` | the pencilled orders |
+| | `form_army_group(codes)`, `disband_army_group(id)` | an `ArmyGroups.Formed`; whether there was one. Selection groups: bookkeeping, not orders |
+| | `move_to(location_code)` | whether the king moved |
+| | `hear(speaker, text, heard_by)`, `apply_order(answer: CourtAnswer)` | whether anyone heard; an `OrderPipeline.Done`, what was applied. A typed order's two halves (section 4.4) |
+| War room | `plant_draft`, `plant_front`, `strike_draft`, `discard_drafts`, `restore_drafts`, `deploy_drafts` | the pencilled orders: a `WarDrafts.Outcome` for a front and for what is sealed and sent, whether there was one for `strike_draft` |
 | | `place_plan_piece`, `move_plan_piece`, `edit_plan_piece`, `remove_plan`, `clear_plans`, `draw_plan`, `reshape_plan`, `shift_plan`, `restyle_plan`, `restore_plans` | the annotations: a new id, `true`, or a count when the write landed (`Kernel.landed`) |
 | Letters | `mark_missive_read(id)`, `mark_missives_seen(id := -1)` | — / whether any was unseen |
-| | a letter's offered orders (`Missive.orders`): read with `MissiveBoard.orders_of`, or with what the letter says as a `MissiveBoard.Page` where a screen draws both (a letter on supplies takes many turns of its `work` to be whole, read from a copy of the state), each an `OrderOffer` checked against the state now, as a card's are, with what the king should know before he gives it in `hint`; a button sends its `request` by `try_execute` | — |
 | Council | `mark_matters_heard(ids, all := false)` | — ; the ministers `ids`, or with `all` the whole council, have been heard on the month's matters (`state.heard_ids`, `heard_all`; a month's close clears them) |
 | | `keep_council_phase(phase)` | whether anything changed; the phase of the council's help the king keeps whatever the month is, `""` to let it follow the months (`CouncilPhase`, `state.council_phase_kept`); bookkeeping, not an order |
 | DEV MODE | `dev_run_on(tick)` | an `Answer`; plays whole days until the month turns, events given their first answer and battles the commander's: asked again until `state.tick` is the month wanted (`DevOrders`). Refused, as the two below, while DEV MODE is off |
 | | `dev_gold(gold)` | an `Answer`; the treasury's, with its reason |
 | | `dev_event(event_id)` | an `Answer`; the event stands before the crown whatever its month and trigger, one that waited opens again in its turn |
 | Chapter | `mark_card_seen(card_id)` | whether the player went on from the card (`ChapterCards`) for the first time |
-| Tests, tools | `fixture(edit: Callable)` | — ; `edit(state)` runs inside the step. `scripts/` never posts it |
+| Tests, tools | `fixture(edit: Callable)` | what `edit(state)` returned; it runs inside the step. `scripts/` never posts it |
 | | `adopt_state(state)` | — ; begins a reign on a state built elsewhere, as a load would. `scripts/` never posts it |
 | | `hold_day_before_month_end(day_ceiling)` | whether the day rolled back (`tools/map3d/bench.gd`) |
+
+**A parley's reply**, a `BattleParley.Reply`: its `talk` says how the envoys' step ended
+(`kernel.battles.talk_result` makes a `BattleView.Talk` of it for the screen), because the battle it ends is no longer in
+`battle_view`; its `rite` is what the king did (`kernel.battles.rite_result`), `{}` for nothing.
+
+**A letter's orders** are no command of their own. `kernel.letters.page_of` gives what the letter
+says and offers now, a `MissiveBoard.Page`; a letter on supplies takes many turns of `read_on` to be
+whole. Each offer is an `OrderOffer` checked against the state now, as a card's are, with what the
+king should know before he gives it in `hint`. A button sends its `request` by `try_execute`.
 
 What says whether something was done is an `Answer`: `is_ok()`, and `error`, the message why
 not. One that brings something back is a small class that extends it, in its giver's file.
@@ -117,12 +136,26 @@ not. One that brings something back is a small class that extends it, in its giv
 
 | Query (args) | Returns |
 |---|---|
-| `pending_decision()` | the decision the day waits on (`{token, kind, battle_id, choices, ...}`), `{}` when none. `kind`: `encounter` (a face-off's notice, `continue`), `battle_event` (`BattleEvents`), `siege_terms` (`SiegeTerms`: no `battle_id`, the `siege` instead; `accept`, `refuse`, or `continue` alone when it tells the king that what he agreed to is off), `siege_event` (`SiegeMine`: the `siege` too; the answers to EV-36), `parley` (`BattleParley`), a `step` at a time: `envoys` (`BattleEnvoys`: `called` is the enemy's opening, `pay:<gold>`, `truce`, `leave` or `defiance`; choices `accept`, `offer:<term>`, `refuse`), then `duel` (`called` is the enemy's champion; choices `champion:<id>`, `pass` or `refuse`), then `rite` (`BattleKingsRite`: choices `raise:<id>`, `pray`, `strike`, `pass`), `tactics` (`BattleTacticChoice`: the choice `commanders` takes every commander's pick, and `<unit>=<tactic>,…` names some or all; a small force of the crown's answers with one of `SmallForce.CHOICES`, and a break-out ends the battle at once) |
+| `pending_decision()` | the decision the day waits on, `{token, kind, choices, ...}` (below); `{}` when none |
 | `battle_view()` | a `BattleView` (`BattlePresentation.snapshot`): what the crown knows of its battles, made new for each call from copied facts and delivered estimates, never battle truth. `decision` is the waiting decision as its window shows it, a `DecisionView` by kind (`kernel.battles.decision` makes the same of `pending_decision()`); the war room reads a unit's tasks as a `TaskView` and prices one with `kernel.battles.task_quote` |
 | `event_costs()` | what each choice of the pending event would take: choice id -> `EventSystem.Cost`; `{}` when none waits. A what-if: each choice is answered on a copy |
 | `order_cost(req: ActionRequest)` | what the order would take now, as an `EventSystem.Cost`; null when it would be refused. A what-if: it is run on a copy |
 | `review_drafts()` | the war room's resolutions as they would be sealed now: a what-if |
 
+**What a day may wait on**, by the `kind` of the pending decision. A battle's carries its
+`battle_id`, a siege's the `siege`; the answer is one of its `choices`, sent by
+`resolve_battle_decision` with its `token`.
+
+| `kind` | What is asked | `choices` |
+|---|---|---|
+| `encounter` | a face-off's notice | `continue` |
+| `battle_event` | an event of a battle (`BattleEvents`) | the event's own |
+| `siege_terms` | a siege's terms (`SiegeTerms`) | `accept`, `refuse`; `continue` alone when it tells the king that what he agreed to is off |
+| `siege_event` | EV-36 (`SiegeMine`) | the event's own |
+| `parley`, step `envoys` | the envoys (`BattleEnvoys`); `called` is the enemy's opening: `pay:<gold>`, `truce`, `leave` or `defiance` | `accept`, `offer:<term>`, `refuse` |
+| `parley`, step `duel` | the champions (`BattleParley`); `called` is the enemy's, `""` for none | `champion:<id>`, `pass` or `refuse` |
+| `parley`, step `rite` | the king's rite (`BattleKingsRite`) | `raise:<id>`, `pray`, `banner`, `strike`, `pass` |
+| `tactics` | the choice of tactics (`BattleTacticChoice`) | `commanders` takes every commander's pick; an answer `<unit>=<tactic>,…` names some or all. A small force of the crown's answers with one of `SmallForce.CHOICES`, and a break-out ends the battle at once |
 
 ### 2.4 Events
 
@@ -215,7 +248,8 @@ part-way by a pause or a menu still runs to its end.
 | `resume_speed`, `set_resume_speed(speed)` | the speed Space resumes at; saved with the campaign |
 | `day_progress`, `set_day_progress(share)` | share of the current day gone, 0..1; presentation only. A stopped clock holds it, so all the map draws from it stands still |
 | `banked()`, `forget_banked()` | the days banked toward the next one: `day_progress` is this number held to 0..1. It passes 1 when a day settles late and falls under 0 when one settles early, so what must never stop or step back reads it (the marches). Forgetting it puts the day back to its dawn: a report, a battle decision, a day that stops short and a new reign do |
-| `hold(who)`, `release(who, force := false)`, `is_holding(who)`, `held` | named holds ("ledger", "war_room", "recruitment", "battle_decision", "simulation_error"); a held clock does not start |
+| `hold(who)`, `release(who, force := false)`, `is_holding(who)`, `held` | named holds, one for each thing that stops the clock ("ledger", "war_room", "parley_result", "battle_decision" …); a held clock does not start. Letting go starts nothing, "battle_decision" stays while a decision is pending, and `force` lets go of all the others |
+| `watch_a_day()` | runs what is left of the day and the whole day after at the slowest speed, then goes back to the speed the clock had |
 | `speed_changed(speed)`, `held_changed(held)` | its own signals |
 
 The session keeps the clock in step with the kernel: a `decision` event holds it
@@ -227,7 +261,8 @@ and a face-off's notice runs it on at the resume speed.
 
 `news_published(said)` (through `session.publish_news`, which takes a message, never a
 worded line, and lets `Msg.ok()` pass unsaid), `menu_requested`,
-`realm_card_requested`, `own_page_requested` and `battle_view_requested(regiment)` are signals on the session.
+`realm_card_requested`, `own_page_requested`, `battle_view_requested(regiment)` and
+`book_requested(entry)` are signals on the session.
 They are UI to UI and carry no kernel state.
 
 ## 4. Orders
@@ -239,14 +274,15 @@ var req := ActionRequest.make("ARMY_MARCH", {"regiment": code, "dest_px": at, ..
 session.send(&"try_execute", [req], func(outcome: OrderOutcome) -> void: ...)
 ```
 
-`ActionSystem.validate(req, state) -> Dictionary` returns a message (`Msg`,
-`{key, params}`): `Msg.ok()` (key `""`) when the order is legal, else the refusal's key
-and its params. Test it with `Msg.is_ok(m)`; the screens word it with `Words.text`.
-`validate_place` is the same for a war-room pencil. Whatever carries a refusal on (an
+Whether an order would be taken now is `kernel.orders.refusal_of(req)`, and for a war-room pencil
+`place_refusal_of(req)`. Inside the kernel they are `ActionSystem.validate(req, state)` and
+`validate_place`. The answer is a message (`Msg`, `{key, params}`): `Msg.ok()` (key `""`) when
+the order is legal, else the refusal's key and its params. Test it with `Msg.is_ok(m)`; the
+screens word it with `Words.text`. What it would take is `order_cost` (section 2.3). Whatever carries a refusal on (an
 `error`, a `refused`, a `reason`) carries this message. How messages, keys and
 translation tables work: `docs/design/I18N.md`.
 
-`ActionSystem.execute(req, state) -> OrderOutcome` returns what the order did: `ok`, or the
+`try_execute` replies an `OrderOutcome` (`ActionSystem.execute`), what the order did: `ok`, or the
 `error` it was refused with; its `effects` in order, each an `Effect` with its `reason`; and
 the `drift` of opinions. `outcome.under("treasury")` answers what moved under one metric,
 `effect.line(data)` the ledger's line. A clicked suggestion is a real `ActionRequest` with real
@@ -275,12 +311,12 @@ council feels about it, which drives opinion drift).
 | Spies | `SPY_SEND`, `SPY_MISSION` |
 | Events | `EVENT_CHOICE` (through `OrderPipeline`) |
 
-The action tables also hold rows that no system executes: `ActionSystem.UNBUILT`
-(not built yet) and `ActionSystem.RETIRED`. `validate` refuses them before any cost
+The action tables also hold rows that no system executes: `ActionRule.UNBUILT`
+(not built yet) and `ActionRule.RETIRED`. `validate` refuses them before any cost
 (`order.refused.not_built`, or the retired order's own reason), and the model's
 catalog, its promises and the dossier's tools leave them out by asking
-`ActionSystem.executes`. The kinds of `ARMY_TASK` that nothing carries out are refused
-in the same way (`ActionSystem.UNBUILT_TASKS`; `task_kinds` gives the others). A code or
+`ActionRule.executes`. The kinds of `ARMY_TASK` that nothing carries out are refused
+in the same way (`TaskKind.UNBUILT`; `TaskKind.carried_out` gives the others). A code or
 a kind leaves its list with the change that builds it (`test_unbuilt_orders.gd`).
 
 ### 4.3 Paid retries are replays
@@ -293,16 +329,23 @@ are kept: `KERNEL_INTERNALS.md` §5.
 ### 4.4 A typed order (the model)
 
 `Session.submit_free_text` → `CourtVoice` → `Voicer` makes **one** model call that returns a
-narrative and its impacts. The words the player typed reach the kernel first, as the
-`hear` command; the model's answer, a `CourtAnswer`, reaches it as `apply_order`. It carries the event that waited as the king spoke (`event_id`): a choice in it answers that event and no other. `ResponseValidator`
-makes it of the model's text and keeps only legal action codes, clamped deltas and schema-listed world paths on the
-player's realm. Inside the kernel, `OrderPipeline.apply_order` executes the actions, applies the world deltas through `WorldLedger`, applies the
-court reaction, charges the generic cost if nothing else cost anything, and returns the
-ledger lines that actually applied. The screen prints the narrative and then those
-lines, so an overreaching narrative shows as such. Low-stakes minister lines use
-`TemplateVoicer` (no call). Without an API key the game runs offline: `Session.has_model()`
-is false, and the line the player types on is closed and says so. A reply that does not come or cannot be read is a
-`CourtAnswer` whose `error` is a message for the player; what was wrong with it goes to the log.
+narrative and its impacts.
+
+1. The words the player typed reach the kernel first, as the `hear` command.
+2. `ResponseValidator` makes a `CourtAnswer` of the model's text. It keeps only legal action codes,
+   clamped deltas and schema-listed world paths on the player's realm.
+3. The answer reaches the kernel as `apply_order`. It carries the event that waited as the king
+   spoke (`event_id`): a choice in it answers that event and no other.
+4. `OrderPipeline.apply_order` executes the actions, applies the world deltas through
+   `WorldLedger`, applies the court reaction, charges the generic cost if nothing else cost
+   anything, and returns the ledger lines that actually applied.
+5. The screen prints the narrative and then those lines, so an overreaching narrative shows as such.
+
+A month has `prompt_calls_per_tick` such calls; past them the player is told so and no call is made.
+A reply that does not come or cannot be read is a `CourtAnswer` whose `error` is a message for the
+player; what was wrong with it goes to the log. Without an API key the game runs offline:
+`Session.has_model()` is false, the line the player types on is not shown, and the pause menu says why. Low-stakes
+minister lines use `TemplateVoicer` (no call).
 
 A council debate has a call of its own, `Session.voice_debate` → `Voicer.debate`: it returns the words of the two
 ministers (`DebateLines`), which the screen posts as `hear`, and nothing that changes the state.
@@ -316,7 +359,7 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 - one call ends the current day, unless it blocks on a decision;
 - with `parts` > 0 a call runs that many parts (a phase, a piece of a long one,
   or of a tactical substep the march with its contacts, in a crowd a few columns at a time, then each battle) and replies
-  `running` while more are left; the day ends exactly as one run whole. Between
+  `Progress.RUNNING` while more are left; the day ends exactly as one run whole. Between
   parts no command meets half a day: the kernel runs the rest of the day before any other
   command, and the next `advance_day` gives that day's reply;
 - a blocked day is saved half-done; saving and loading in between is allowed, and the
@@ -341,9 +384,14 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 - **An answer asked for every frame** is laid out once a kernel step for all who ask, and replaced as a
   whole. The state changes only in a step, so nothing has to be dropped in between. It is done where a
   measurement asks for it: a small rule, such as where a unit stands, takes no longer than looking a kept
-  answer up. `KernelAnswers`, the base of every subject's class, says when to begin anew.
+  answer up. `KernelAnswers`, the base of every subject's class, says when to begin anew. While a day runs in
+  parts (section 5) the revision stands and the state moves on: a unit that a kept answer names may be gone, or
+  have come to a battle since, so who looks it up again allows for none.
 - Never keep a reference to a state dictionary across a new `revision`; the kernel may
   replace it.
+- **Another realm's unit** is answered for by what is seen of it: its `UnitSign`, where it stands, what it does. Out of
+  the crown's sight it is no unit at all, and its people, food, road and goal are never told (`row`, `fit` and the like
+  are the crown's own units'), save in DEV MODE. `kernel.sight` says what may be known of its strength.
 - The player sees only what reached the king. `Intel`, `Sight` and
   `BattlePresentation` decide that, and `kernel.sight` answers by them; a view never reads `foes` or `battles` to show the
   enemy's truth. In DEV MODE (`DevMode.on`) they show the truth, and what is hidden by other means is
@@ -354,28 +402,31 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 
 | Need | Call |
 |---|---|
-| The units | `kernel.units` (`UnitAnswers`), by a unit's code: `row`, `of_realm`, `label_of`, `realm_of`, `is_foe`, `commander_of`, `position_of`, `order_of`, `facing_of`, `destination_of`, `road_of`, `day_march_m`, `fit` and the rest of its methods. The 3D map asks its own, `Map3DGameView.units`, which answers for the state the map was fed |
-| The people at court | `kernel.people` (`PeopleAnswers`): `present`, `reachable`, `listeners`, `speaker_for`, `addressed_absent`; by a person's id `ties_of`, `memory_of`, `knowledge_of`, `removal_of`; `inquiry_told` |
+| The units | `kernel.units` (`UnitAnswers`), by a unit's code: `has`, `sign_of` (a `UnitSign`: whose it is, its name, arm and picture), `label_of`, `realm_of`, `is_foe`, `commander_of`, `position_of`, `order_of`, `facing_of`, `destination_of`, `road_of`, `day_march_m`, `march_days`, `arrival_days`, `loads`, `members_of` an army, `drill_price`, `burn_terms` and `km_to_camp` for an enemy camp, `fit`, `has_fit` and the rest of its methods. The 3D map asks its own, `Map3DGameView.units`, which answers for the state the map was fed |
+| The people at court | `kernel.people` (`PeopleAnswers`): `present`, `reachable`, `listeners`, `speaker_for`, `addressed_absent`; by a person's id `ties_of`, `memory_of`, `knowledge_of`, `removal_of`, `factions_of`, `is_dead`; `inquiry_told` |
 | Couriers and decrees | `kernel.couriers` (`CourierAnswers`): `days_to_unit`, `days_to`, `spy_days_to`, `fee_of`, `riding_march`, `setting_out`, `ride_ahead`; by a law's code `decree_reach`, `decree_quote`, `decree_untold`. The 3D map asks its own, `Map3DGameView.rides` |
-| What the king knows | `kernel.sight` (`SightAnswers`), the map's `Map3DGameView.sight`, the war room's `WarRoomViewState.sight`. The armies: `units` (codes: his own and the foes in sight), `foes`, `sees`, `ghosts`, `scouting`, `strengths`, `reckoned_men`, `men_drawn`, `reading_of`, `awaits_report`, `abandoned_camps`. The enemy's food: `enemy_roads`, `enemy_camps`. The land: `manors_in_full`, `manor_bars`, `manor_bar` |
-| The council and the story | `kernel.court` (`CourtAnswers`): `matters` (the concerns and proposals of a month's report), `still_holds`, `remark_of`, `worries`, `spokesman_for`, `proposes_orders`, `begins_to_remind`; `debate`, `debate_answers`; `empty_chairs`, `candidates_for`, `seat_offers`; `title_card_due`, `scene_words`, `war_preparation`, `is_crown_lost` |
-| An order before it is given | `kernel.orders` (`OrderAnswers`): `fill_refusals`, `drill`, `waste_terms`, `places_abreast`; the WAR ROOM's drafts, `draft_of`, `has_drafts` |
+| What the king knows | `kernel.sight` (`SightAnswers`), the map's `Map3DGameView.sight`. The armies: `units` (codes: his own and the foes in sight), `foes`, `sees`, `ghosts`, `scouting`, `strengths`, `reckoned_men`, `men_drawn`, `reading_of`, `awaits_report`, `abandoned_camps`. The enemy's food: `enemy_roads`, `enemy_camps`. The land: `manors_in_full`, `manor_bars`, `manor_bar` |
+| The council and the story | `kernel.court` (`CourtAnswers`): `matters` (the concerns and proposals of a month's report), `still_holds`, `remark_of`, `worries`, `spokesman_for`, `proposes_orders`, `begins_to_remind`; `debate`, `debate_answers`; `empty_chairs`, `candidates_for`, `seat_offers`; `title_card_due`, `stories` of the CHRONICLE, `scene_words`, `war_preparation`, `is_crown_lost` |
+| An order before it is given | `kernel.orders` (`OrderAnswers`): why one is refused now, `refusal_of`, and of a draft its place alone, `place_refusal_of`; `fill_refusals` of offers, `drill`, `waste_terms`, `places_abreast`; the WAR ROOM's drafts, `draft_of`, `has_drafts` |
 | Which arm, which piece | `Units.arm_of(repo, unit)`, `Units.piece_of(repo, unit)` |
-| One thing on the map: a pick, a selection, a card's or an order's target, a letter's subject | `MapTarget`: a constructor for each kind, `same_as`; what the map knows of it now, `kernel.sight`: `placed`, `name_of`, `realm_of`, and `MapManors.province_at`; a letter's is `Missive.subject`. Two kinds lie nowhere on the map and only a letter is about them: a flow of the LEDGER and a faction |
+| One thing on the map: a pick, a selection, a card's or an order's target, a letter's subject | `MapTarget`: a constructor for each kind, `same_as`; what the map knows of it now, `kernel.sight`: `placed`, `name_of`, `realm_of`, and `kernel.land.realm_at`; a letter's is `Missive.subject`. Two kinds lie nowhere on the map and only a letter is about them: a flow of the LEDGER and a faction |
 | Places and roads | `MapCoords.metres_to_pack`, `MapCoords.pack_to_metres`, `MapCoords.metres_per_pack_px`, `ArmyRoute.curve_px` |
-| Counts | `ArmySystem.wounded_count`, `MilitaryRoster.living(state, code)`, `MilitaryQuality.profile` |
-| Cohorts | `UnitRoster.cohort_ids_of(state, code)` |
+| Counts of men | The crown's own: `kernel.units.fit` of a unit, `people_by_arm` of them all. Any unit's as the crown reckons it: `kernel.sight.reckoned_men` |
 | Battles | `kernel.battles` (`BattleAnswers`), by a unit's code or a battle's id: how a unit stands in its battle, `stand_of`; `fights`, `is_on`, `crown_is_fighting`, `battle_of`, `name_of`; for the windows and the map `contact`, `decision`, `talk_result`, `rite_result`, `map_view`; for an order `task_view`, `task_quote`, `retreat_text`, `march_warning`. The 3D map asks its own, `Map3DGameView.battles`. A unit's strength as the crown knows it: `kernel.sight.strengths`, and of a foe in a battle that is over: `KnownStrength.of_record(repo, record, side)` |
-| Land and towns | `kernel.land` (`LandAnswers`): who holds a province, a manor or a town (`realm_of`, `provinces_of`, `holdings` of the whole map, `realm_of_town`, `province_of_town`, `realm_at` a target), the crown (`crown`, `home_province`, `crown_people`), what the map draws (`name_grounds`, `borders`, `outline_of`, `weather_of`; `border_key` is the change key), `place_label`, and every manor at once with what the king knows of it, `manors`. The 3D map asks its own, `Map3DGameView.land`; for a state no kernel steps (the title's preview) a view makes its own `LandAnswers`. From the tables alone: `MapManors.label_of`, `MapTerrain.is_water`, `MapTerrain.cell_center` |
-| The realm | `kernel.realm` (`RealmAnswers`): the month's change key `month_key`, `is_reckoned`, and `reckon_a_part` to spread the reckoning over frames; its `strength`, `told_strength_of` another realm, `is_at_court`, `faction_leader`, `is_hazard_active`, and what the model may move: `world_fields`, `is_own_field` |
-| Sieges of the crown's | `kernel.sieges` (`SiegeAnswers`), by the town's code: `is_ours`, `commander_of`, `town_on_card` |
+| Land and towns | `kernel.land` (`LandAnswers`): who holds a province, a manor or a town (`realm_of`, `provinces_of`, `holdings` of the whole map, `realm_of_town`, `province_of_town`, `realm_at` a target), the crown (`crown`, `home_province`, `crown_people`), what the map draws (`name_grounds`, `borders`, `outline_of`, `borders_drawn`, `weather_of`; `border_key` is the change key), a town's works (`has_walls`, `works_of`), `place_label`, and every manor at once with what the king knows of it, `manors`. The 3D map asks its own, `Map3DGameView.land`; for a state no kernel steps (the title's preview) a view makes its own `LandAnswers`. From the tables alone: `MapManors.label_of`, `MapTerrain.is_water`, `MapTerrain.cell_center` |
+| The realm | `kernel.realm` (`RealmAnswers`): the month's change key `month_key`, `is_reckoned`, and `reckon_a_part` to spread the reckoning over frames; a `figure` by its metric's name (`has_figure`), its `strength`, `told_strength_of` another realm, `is_at_court`, `faction_leader`, `is_hazard_active`, and what the model may move: `world_fields`, `is_own_field` |
+| Sieges of the crown's | `kernel.sieges` (`SiegeAnswers`), by the town's code: `is_ours`, `commander_of`, `town_on_card`; one to be ordered: `can_besiege`, `refusal`, `order_for`; its commander's page, `page_of`, `buys`, and `plan_quote`, `storm_quote`, `terms_quote`, `lift_quote` |
 | What the realm learns | `kernel.learning` (`LearningAnswers`): an axis's `score`, `months_to`, `points_by_law`, what is `chosen`, how a thing stands (`stand_of`), `waiting` |
-| Supply | `kernel.supply` (`SupplyAnswers`), the map's `Map3DGameView.supply`. The lines: `town_of`, `rate_of`, `lines_in`, `route_of`, `cut_roads`. A town to be chosen: `towns_for`, `towns_for_march`, `may_keep`, `nearest_first`. What it would cost: `quote`, `quote_to`, `day_fee_milli`, `stock_days`. A road by itself: `SupplyLines.road_between_px`; the month's lines: `SupplyRoad.months` |
-| Letters | `kernel.letters` (`LetterAnswers`): `letter` by its id, a column `on_board`, `first_unread`, `unseen`, `spy_reports`, `sighting_in` a realm; a letter's date, `Calendar.date_of_day` |
-| World ledger | A figure of the realm by its metric's name, `RealmFigures.now(repo, state, name)`: the army's quality is no key of `state.metrics` but the mean of the regiments' training (`ArmyTraining`) |
-| Laws | `kernel.laws` (`LawAnswers`): `decreed`, `decree_id`; `LawSystem.def`, `CampLaws.received`; what one would do at another value, `LawAhead.of` (it settles a copy: keep the answer until what it read changes); who minds a decree that was given, `LawJudgement.objection` |
-| War room | `WarPlans.*`, `WarGround.side_at`, `WarGround.on_land`, `WarSheets.series`, `WarRoom.on_sheet`, `WarFront.*` |
-| Costs | `OrderCost.gold_of`, `OrderCosts.opinion_seats_of` |
+| Raising units | `kernel.muster` (`MusterAnswers`): `towns`, `commanders`, `quote`, `hire_refusal` of a company, and `is_free` for an order's id |
+| Supply | `kernel.supply` (`SupplyAnswers`), the map's `Map3DGameView.supply`. The lines: `town_of`, `rate_of`, `lines_in`, `route_of`, `cut_roads`. A town to be chosen: `towns_for`, `towns_for_march`, `may_keep`, `nearest_first`. What it would cost: `quote`, `quote_to`, `day_fee_milli`, `stock_days`. A road by itself: `SupplyLines.road_between_px` |
+| Letters | `kernel.letters` (`LetterAnswers`): `letter` by its id, a column `on_board`, `first_unread`, `unseen`, `spy_reports`, `sighting_in` a realm; a letter's page as he opens it, `page_of` and `read_on`; the news bar's lines of a day, `headlines_of`; a letter's date, `Calendar.date_of_day` |
+| World ledger | A figure of the realm by its metric's name, `kernel.realm.figure(metric)`: the army's quality is no key of `state.metrics` but the mean of the regiments' training (`ArmyTraining`) |
+| Laws | `kernel.laws` (`LawAnswers`): `decreed`, `decree_id`; `LawRule.def`; what one would do at another value, `ahead` (it settles a copy: keep the answer until what it read changes); who minds a decree that was given, `objection` |
+| The month under way | `kernel.month` (`MonthAnswers`): `has_lived_one`, whether the treasury `is_short`, and what it will do to each purse, `ahead`, worked out a `step` at a time |
+| A card | `kernel.cards` (`CardAnswers`): `card_of` any `MapTarget`, null for what the king does not know of; the `country` under the pointer |
+| The LEDGER | `kernel.ledger` (`LedgerAnswers`), by a node's id: the whole `galaxy`, `label_of`, its card (`carded` where the map has one, else `entry`), a `thread`'s, `place_of`; the `orders_on` it, each with its `line_of` and `hint_of` |
+| War room | `kernel.war_room` (`WarRoomAnswers`): the crown's units as `pieces`, `pieces_on` a sheet or `split_by` it, `place_of`, `pennant_of`, `tag_of`, `figures_of`; what the king was told, `hints`, `hint_of`, `hazards`, `rides` (`told_key` is the change key); a slip's lines, `ground_lines`, `supposed_lines`, `slip_of`; the folio, `brief_of`, `sections_of`, `arms_of`; a supposed piece's `sides`, `side_at`. The room's view asks its own, which stand in `WarRoomViewState`: `room`, `units`, `sight`, `orders`, `couriers`, `land`, `letters`. `WarPlans.*`, `WarGround.on_land`, `WarSheets.series`, `WarFront.*` |
+| Costs | `OrderCost.gold_of`, `OrderCost.opinion_seats_of` |
 
 ### 6.3 Change keys
 
@@ -383,7 +434,7 @@ A new `revision` says only that something changed. A view rebuilds when its key 
 `[state, state.absolute_day(), StateRecord.revision_of(state.regiments), ...]`, and works the key out only
 when the revision moved: hashing the tables is the dearer part. The 3D map is fed the
 revision with the state (`MapScreen.feed_from`) and keeps its keys through
-`Map3DContext.per_revision`; a state with no kernel behind it (a test's, the title's
+`Map3DGameView.per_revision`; a state with no kernel behind it (a test's, the title's
 preview) is fed none, and its keys are worked out on every read.
 
 A table of records needs `StateRecord.revision_of(table)` in the key (`revision_of_list` for
@@ -403,6 +454,8 @@ How a record is written (`StateRecord.edit`) is `KERNEL_INTERNALS.md` §4, a cha
 whole or not at all (`StateTx`) §5, and what a test builds its state with §9.
 
 ## 8. Saves
+
+A screen saves and loads with the commands of section 2.2. Under them, for the kernel and the tests:
 
 | Call | Contract |
 |---|---|

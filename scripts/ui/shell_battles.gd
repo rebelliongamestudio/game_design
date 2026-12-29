@@ -32,6 +32,11 @@ var __looked_at := ""
 var __ordering := -1
 ## Whether a battle's question waits for what the player is reading (__is_reading).
 var __put_off := false
+## Opens the outcome of the duel or the rite the map acts out; not valid while none waits to be told.
+## A method of the window, never a lambda: one that names a member would hold this object, and it would outlive its shell.
+var __tell := Callable()
+var __watched_s := 0.0  ## how long the show has been waited for
+var __rides := false    ## it was seen to begin
 
 
 func _init(shell: GameShell) -> void:
@@ -59,11 +64,12 @@ func make_parley() -> void:
 	parley.decision_selected.connect(__on_parley_selected)
 	parley.to_battle.connect(__on_parley_read)
 	parley.go_on.connect(__on_parley_read)
-	# the result holds the clock while it stands; however it closes, the hold goes with it
+	# the result holds the clock while it stands; however it closes, the hold goes with it, but not while the
+	# outcome has yet to be told
 	parley.visibility_changed.connect(func() -> void:
-		if not parley.visible:
+		if not parley.visible and not __tell.is_valid():
 			host.session.clock.release("parley_result"))
-	host.place_overlay(parley, func(new_state: GameShell.State) -> void: if new_state == GameShell.State.MENU: parley.hide())
+	host.place_overlay(parley, func(new_state: GameShell.State) -> void: if new_state == GameShell.State.MENU: forget_parley())
 
 
 ## The choice of tactics, made after the parley's window.
@@ -196,9 +202,11 @@ func show_decision(pending: Dictionary) -> void:
 	host.raise_overlays()
 
 
-## Each frame: a battle's question that waited for the player opens once he has closed what he was reading.
+## Each frame: what the map has acted out is told, and a battle's question that waited for the player opens
+## once he has closed what he was reading.
 ## The clock is held for it all the while.
 func bring_decision() -> void:
+	__watch_on()
 	if __put_off and not __is_reading():
 		__put_off = false
 		refresh_encounter()
@@ -290,7 +298,7 @@ func __on_parley_selected(token: String, choice: String) -> void:
 	if not result.is_ok():
 		return
 	var parley_reply := result as BattleParley.Reply
-	if parley_reply != null and not parley_reply.talk.is_empty():
+	if parley_reply != null and parley_reply.talk != null:
 		if choice == BattleEnvoys.REFUSE:   # nothing was asked, so there is nothing to read
 			__on_parley_read()
 			return
@@ -301,25 +309,82 @@ func __on_parley_selected(token: String, choice: String) -> void:
 	if parley_reply != null and choice == BattleKingsRite.PASS and parley_reply.duel == null:
 		__on_parley_read()   # the king did nothing: there is nothing to read
 		return
-	if parley_reply != null and not parley_reply.rite.is_empty():
-		parley.show_rite(parley_reply.rite)
-		host.session.clock.hold("parley_result")
-		__fit_encounter()
+	if parley_reply != null and parley_reply.rite != null:
+		__watch(parley.show_rite.bind(parley_reply.rite))
 		return
 	var field := __battle_view().field_of(battle_id)
 	if field != null:
 		if field.duel != null and field.duel.rite_waits and choice == BattleKingsRite.PASS:
 			__on_parley_read()   # no champion rode, and the king's own step comes next
 			return
-		parley.show_result(field.duel)
-		host.session.clock.hold("parley_result")
+		if field.duel == null or field.duel.winner == "":   # nobody rode: there is nothing to watch
+			host.session.clock.hold("parley_result")
+			parley.show_result(field.duel)
+			__fit_encounter()
+		else:
+			__watch(parley.show_result.bind(field.duel))
+
+
+## The duel or the rite is watched first and read afterwards: the window folds to one line, the camera goes
+## to the riders as they set out, and `tell` opens the outcome once the map has shown it, or a click on the
+## map has ended the show. Where no map stands to act it out it is told at once.
+func __watch(tell: Callable) -> void:
+	host.session.clock.hold("parley_result")
+	__tell = tell
+	__watched_s = 0.0
+	__rides = false
+	var view := __map3d()
+	if view == null or not view.is_loaded() or not view.is_visible_in_tree():
+		__tell_outcome()
+		return
+	parley.show_watching()
+	__fit_encounter()
+
+
+## The parley's window of a reign that is left or replaced closes, and what it had still to tell is dropped.
+func forget_parley() -> void:
+	__tell = Callable()
+	parley.hide()
+	host.session.clock.release("parley_result")   # it may have been closed already, over an outcome not told
+
+
+## Each frame while an outcome waits to be told. The WAR ROOM closes the window over the show: the clock stays
+## held, and the show goes on as the room is left. On a screen without a map the outcome opens at once.
+func __watch_on() -> void:
+	if not __tell.is_valid() or (host.war_room_screen() != null and host.war_room_screen().visible):
+		return
+	var view := __map3d()
+	if view == null:
+		__tell_outcome()
+		return
+	if not parley.visible:
+		parley.show_watching()
 		__fit_encounter()
+	var data := host.session.kernel.data
+	if view.is_showing_untold():
+		if not __rides:
+			view.look_at_show(data.bal("map3d_show_camera_m"))
+		__rides = true
+		return
+	__watched_s += minf(host.get_process_delta_time(), 0.1)   # a slow frame is no reason to give up on the show
+	if __rides or __watched_s >= data.bal("map3d_show_wait_s"):
+		__tell_outcome()
+
+
+func __tell_outcome() -> void:
+	var tell := __tell
+	__tell = Callable()
+	tell.call()
+	__fit_encounter()
 
 
 ## The result is read ("Go on", "To battle"): the window closes (letting the result's hold go)
 ## and the clock runs on at the speed the player had; the parley's next step stops it again.
 func __on_parley_read() -> void:
 	parley.hide()
+	var view := __map3d()
+	if view != null:
+		view.look_back()
 	host.session.clock.set_speed(host.session.clock.resume_speed)
 
 

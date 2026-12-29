@@ -108,7 +108,9 @@ func __values(of: Object) -> Array:
 	if of == null:
 		return []
 	return of.get_property_list().filter(func(p: Dictionary) -> bool: return p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE != 0) \
-		.map(func(p: Dictionary) -> Variant: return of.get(p["name"]))
+		.map(func(p: Dictionary) -> Variant:
+			var held: Variant = of.get(p["name"])
+			return __values(held) if held is UnitSign else held)
 
 
 func test_as_the_reign_opens() -> void:
@@ -132,7 +134,7 @@ func test_with_a_foe_lost_from_sight() -> void:
 	__edit(func(s: GameState) -> void: Play.place(k.data, s, pair[1], was + Vector2i(60000, 0), ArmySystem.ORDER_STANDBY))
 	assert_false(k.sight.sees(pair[1]), "a step that takes him out of sight changes the answer")
 	assert_false(pair[1] in k.sight.units())
-	assert_eq([k.sight.ghosts()[0].model, k.sight.ghosts()[0].at], [pair[1], was], "his ghost stands where he was")
+	assert_eq([k.sight.ghosts()[0].sign.code, k.sight.ghosts()[0].at], [pair[1], was], "his ghost stands where he was")
 	__agrees("a foe lost from sight")
 
 
@@ -157,6 +159,28 @@ func test_every_change_that_sight_rests_on_is_noticed() -> void:
 	assert_true(MilitaryRoster.has_living(k.state, pair[0]))
 	__agrees("the last of his men fell")
 	assert_false(k.sight.sees(pair[1]))
+
+
+## A town bought across the border comes over with its manor's province, and the crown sees from it at once.
+func test_a_town_that_joins_the_realm_is_looked_out_from_at_once() -> void:
+	var repo := k.data
+	var crown := repo.resolve_realm("player_realm")
+	var pair := __one_foe_near(1000)
+	var town := ""
+	for code: String in repo.burgs:
+		var at := MapManors.town_point_m(repo, code)
+		if TownLand.realm_of(repo, k.state, code) != crown and Sight.viewers_m(repo, k.state).all(func(from: Vector2i) -> bool:
+				return not MapCoords.within_m(at, from, 2 * Sight.sight_m(repo))):
+			town = code
+			break
+	assert_ne(town, "", "a town abroad, far from all of ours")
+	__edit(func(s: GameState) -> void: Play.place(repo, s, pair[1], MapManors.town_point_m(repo, town), ArmySystem.ORDER_STANDBY))
+	assert_false(k.sight.sees(pair[1]))
+	var cell := MapManors.target_cell(repo, HostMind.KIND_TOWN, town)
+	__edit(func(s: GameState) -> void: Annexation.join(repo, s, [cell], MapOwnership.provinces_of(repo, s, crown)[0], "a test"))
+	assert_eq(TownLand.realm_of(repo, k.state, town), crown)
+	__agrees("the town is ours")
+	assert_true(k.sight.sees(pair[1]))
 
 
 func test_a_marching_unit_scouts() -> void:

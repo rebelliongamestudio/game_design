@@ -594,7 +594,7 @@ func record() -> Array[Dictionary]:
 ## Whether an event of the chapter's story stood on this stage.
 func held_the_story() -> bool:
 	return _beats.any(func(b: ConversationBeats.Beat) -> bool:
-		return b is ConversationBeats.OfEvent and EventSystem.is_story(session.kernel.data, (b as ConversationBeats.OfEvent).event.event_id))
+		return b is ConversationBeats.OfEvent and StoryEvent.is_beat(session.kernel.data, (b as ConversationBeats.OfEvent).event.event_id))
 
 ## The record as drawn: what has passed, not this beat while the window shows it.
 func dialogue_text() -> String:
@@ -1362,7 +1362,7 @@ func _choice_cost(cost: EventSystem.Cost) -> Array:
 func _costs_their_goodwill(sug: Dictionary) -> bool:
 	var request = sug.get("request")
 	return request != null and String(sug.get("seat", "")) in \
-		OrderCosts.opinion_seats_of(session.kernel.data, String(request.action_code))
+		OrderCost.opinion_seats_of(session.kernel.data, String(request.action_code))
 
 ## The answers go. They leave the sheet at once, before they are freed: the next page's take
 ## their room in the same frame.

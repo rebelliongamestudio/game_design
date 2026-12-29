@@ -70,46 +70,60 @@ func build_baked(baked: Map3DLayerBake.Meshes) -> void:
 ## The roads and trails as ribbons, and every bridge where one crosses `courses`.
 static func plan_for(p_ctx: Map3DContext, courses: Array[Map3DRivers.Course], step: float) -> Plan:
 	var out := Plan.new()
-	var at_sea := sea_test(p_ctx)
-	out.roads = __laid(out, p_ctx, courses, step, "roads", p_ctx.repo.bal("map3d_road_width_m"), at_sea)
-	out.trails = __laid(out, p_ctx, courses, step, "trails", p_ctx.repo.bal("map3d_trail_width_m"), at_sea)
+	var sea := sea_of(p_ctx)
+	out.roads = __laid(out, p_ctx, courses, step, "roads", p_ctx.repo.bal("map3d_road_width_m"), sea)
+	out.trails = __laid(out, p_ctx, courses, step, "trails", p_ctx.repo.bal("map3d_trail_width_m"), sea)
 	return out
 
 
 ## The ribbon arrays of the routes of one `group`; their bridges join `out`'s.
 static func __laid(out: Plan, p_ctx: Map3DContext, courses: Array[Map3DRivers.Course], step: float, group: String, width_m: float,
-		at_sea: Callable) -> Array:
+		sea: Sea) -> Array:
 	var laid := Map3DBridges.plan(Map3DBorders.route_lines(p_ctx.repo, p_ctx.meta, group, step),
-		courses, p_ctx.height_at, Map3DBridges.Rules.of(p_ctx.repo), at_sea)
+		courses, p_ctx.height_at, Map3DBridges.Rules.of(p_ctx.repo), sea.has)
 	for bridge in laid.bridges:
 		bridge.deck_w = width_m + p_ctx.repo.bal("map3d_bridge_extra_w_m")
 	out.bridges.append_array(laid.bridges)
-	__keep_dry(laid, at_sea)
+	__keep_dry(laid, sea)
 	return Map3DBorders.ribbon_arrays(laid.lines, p_ctx.height_at, laid.heights)
 
 
-## Whether a world XZ lies out at sea, by the pack's sea-distance map (what
-## draws the sea; the seabed under a shallow bay can stand over the water
-## plane). Without the map, never.
-static func sea_test(p_ctx: Map3DContext) -> Callable:
+## Where the sea lies, by the pack's sea-distance map (what draws the sea; the seabed under a shallow bay can
+## stand over the water plane). Without the map, nowhere. A class and no lambda: what is kept in a static
+## until the engine leaves (Map3DAssetCache) may hold it.
+class Sea:
+	var __map: Image
+	var __meta: Dictionary
+
+
+	## `p_map` null: no sea. Holds the world's `p_meta` and not its context: what the context keeps may keep this.
+	func _init(p_map: Image = null, p_meta := {}) -> void:
+		__map = p_map
+		__meta = p_meta
+
+
+	## Whether a world XZ lies out at sea.
+	func has(xz: Vector2) -> bool:
+		if __map == null:
+			return false
+		var px := Map3DGeometry.world_to_pack(__meta, xz)
+		var x := clampi(int(px.x), 0, __map.get_width() - 1)
+		var y := clampi(int(px.y), 0, __map.get_height() - 1)
+		return __map.get_pixel(x, y).r8 > 0
+
+
+static func sea_of(p_ctx: Map3DContext) -> Sea:
 	var tex: Texture2D = Map3DLayerSea.pack_params(p_ctx).get("sea_distance")
 	var img: Image = tex.get_image() if tex != null else null
-	if img == null:
-		return func(_xz: Vector2) -> bool: return false
-	if img.is_compressed():
+	if img != null and img.is_compressed():
 		img.decompress()
-	var meta := p_ctx.meta  # not the context: what the context keeps may keep this
-	return func(xz: Vector2) -> bool:
-		var px := Map3DGeometry.world_to_pack(meta, xz)
-		var x := clampi(int(px.x), 0, img.get_width() - 1)
-		var y := clampi(int(px.y), 0, img.get_height() - 1)
-		return img.get_pixel(x, y).r8 > 0
+	return Sea.new(img, p_ctx.meta)
 
 
-## Cuts the roads of `laid` where they run out over the sea (`at_sea`: the pack's courses keep to the
+## Cuts the roads of `laid` where they run out over the `sea` (the pack's courses keep to the
 ## land, tools/map_import/routes_ashore.gd, but for a harbour's landing; uncut, it would be draped on
 ## the seabed): the runs on land, 2+ points.
-static func __keep_dry(laid: Map3DBridges.Laid, at_sea: Callable) -> void:
+static func __keep_dry(laid: Map3DBridges.Laid, sea: Sea) -> void:
 	var dry_lines: Array[PackedVector2Array] = []
 	var dry_heights: Array[PackedFloat32Array] = []
 	for i in laid.lines.size():
@@ -119,7 +133,7 @@ static func __keep_dry(laid: Map3DBridges.Laid, at_sea: Callable) -> void:
 		var run_h := PackedFloat32Array()
 		for j in line.size():
 			var on_deck := j < hs.size() and not is_nan(hs[j])
-			if on_deck or not bool(at_sea.call(line[j])):
+			if on_deck or not sea.has(line[j]):
 				run.append(line[j])
 				if not hs.is_empty():
 					run_h.append(hs[j])

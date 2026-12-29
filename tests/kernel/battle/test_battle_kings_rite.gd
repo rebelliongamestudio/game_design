@@ -43,8 +43,8 @@ func _do(f: Dictionary, choice: String) -> BattleParley.Reply:
 	return BattleParley.choose(f.repo, f.state, String(asked.get("token", "")), choice)
 
 
-func _told(line: Dictionary) -> Array:
-	return (line["effects"] as Array).map(func(e: Dictionary) -> String: return "%s %s %d" % [e.kind, e.who, int(e.delta)])
+func _told(line: BattleNews.Rite) -> Array:
+	return line.effects.map(func(e: Dictionary) -> String: return "%s %s %d" % [e.kind, e.who, int(e.delta)])
 
 
 func _morale(f: Dictionary, code: String) -> int:
@@ -87,7 +87,7 @@ func test_passing_it_over_changes_nothing() -> void:
 	var before := Scenario.roundtrip(f.state)
 	(before.battles[0] as Battle).talk.rites.pending = null
 	var reply := _do(f, "pass")
-	assert_eq([reply.status, reply.rite, reply.events], ["accepted", {}, []])
+	assert_eq([reply.status, reply.rite, reply.events], ["accepted", null, [] as Array[BattleNews]])
 	assert_eq(SaveLoad.state_hash(f.state), SaveLoad.state_hash(before), "as though it had never been asked")
 
 
@@ -108,9 +108,9 @@ func test_a_banneret_is_raised_once_in_his_life() -> void:
 	assert_eq(int(c.attributes["prestige"]), 60)
 	assert_eq(_morale(f, own), 70)
 	assert_eq(_morale(f, BattleParley.unit_of(f.state, f.battle, "def", other)), 60, "his unit alone")
-	assert_eq([line["rite"], line["man"]], ["raise", man])
+	assert_eq([line.rite, line.man], ["raise", man])
 	assert_has(_told(line), "opinion %s -3" % other)
-	assert_has(f.battle.book.report_events, line)
+	assert_true(f.battle.book.report_events.any(line.says_the_same))
 	assert_false(man in BattleKingsRite.may_be_raised(f.repo, f.state, f.battle), "once in his life")
 	assert_true(Scenario.roundtrip(f.state).characters[man].is_banneret(), "for good")
 
@@ -167,8 +167,8 @@ func test_a_prayer_is_worth_no_more_than_the_banner() -> void:
 
 
 ## Ends the battle as a rout of `beaten`, whose units are gone from the field; the day's events of it.
-func _routed(f: Dictionary, beaten: String) -> Array:
-	var events: Array = []
+func _routed(f: Dictionary, beaten: String) -> Array[BattleNews]:
+	var events: Array[BattleNews] = []
 	f.battle.side(beaten).units.clear()
 	BattleSystem.close(f.repo, f.state, f.battle, "rout_attacker" if beaten == "att" else "rout_defender", events)
 	return events
@@ -201,7 +201,7 @@ func test_a_field_lost_under_the_banner_costs_the_king_and_no_other_does() -> vo
 		assert_eq(float(f.state.metrics["legitimacy"]), legitimacy - 6.0 * paid, str(case))
 		assert_eq(seated.map(func(id: String) -> int: return (f.state.characters[id] as Character).opinion),
 			before.map(func(was: int) -> int: return was - 3 * paid), str(case))
-		var told := events.filter(func(e: Dictionary) -> bool: return e["kind"] == "rite")
+		var told := events.filter(func(e: BattleNews) -> bool: return e.kind == "rite")
 		assert_eq(told.size(), paid, str(case))
 		if paid == 1:
 			assert_eq([told[0]["rite"], told[0]["crown_side"]], ["banner_lost", "def"])
@@ -238,7 +238,7 @@ func test_a_strike_finds_the_enemy_unready_and_costs_the_kings_honour() -> void:
 	var chivalry := DevelopmentSystem.score(f.state, realm, "chivalry")
 	var line := _do(f, "strike").rite
 	assert_eq([pious.opinion, honest.opinion, float(f.state.metrics["legitimacy"])], [before[0] - 4, before[1] - 4, before[2] - 2.0])
-	assert_eq((line["effects"] as Array).filter(func(e: Dictionary) -> bool: return e.kind == "opinion").size(), 2, "nobody else at court minds")
+	assert_eq(line.effects.filter(func(e: Dictionary) -> bool: return e.kind == "opinion").size(), 2, "nobody else at court minds")
 	assert_eq(DevelopmentSystem.score(f.state, realm, "chivalry"), chivalry - 20)
 	assert_eq(_permille(f, String(f.battle.att.units[0])), [800])
 	assert_eq(BattleOrders.kind(f.battle, "def"), "attack")
@@ -247,7 +247,7 @@ func test_a_strike_finds_the_enemy_unready_and_costs_the_kings_honour() -> void:
 	f.state.day += 20
 	assert_true(BattleParley.in_cooldown(f.state, f.battle, "att"), "that host never talks again")
 	assert_false(BattleKingsRite.struck(f.state, f.battle))
-	for e: Dictionary in line["effects"]:
+	for e: Dictionary in line.effects:
 		assert_true(Msg.is_message(e.reason), "every effect carries its reason")
 
 
@@ -295,7 +295,7 @@ func test_a_struck_host_fights_the_first_round() -> void:
 					leaving = [draws_off]
 		assert_true(asked, "the day stopped on the rite")
 		assert_eq(leaving, [choice == "pass"], choice)
-		assert_eq(told.filter(func(e: Dictionary) -> bool: return e["kind"] == "rite").size(), 0 if choice == "pass" else 1,
+		assert_eq(told.filter(func(e: BattleNews) -> bool: return e.kind == "rite").size(), 0 if choice == "pass" else 1,
 			"the day tells a rite once, and nothing of none")
 
 

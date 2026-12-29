@@ -126,6 +126,11 @@ func borders() -> RealmBorders:
 	return RealmBorders.now(_repo, _state())
 
 
+## The borders as they are now, kept until one moves and shared by all who draw them: read, never written.
+func borders_drawn() -> RealmBorders:
+	return RealmBorders.of(_repo, _state())
+
+
 ## The outline of `province`, closed loops in pack px.
 func outline_of(province: String) -> Array[PackedVector2Array]:
 	var out: Array[PackedVector2Array] = []
@@ -136,6 +141,38 @@ func outline_of(province: String) -> Array[PackedVector2Array]:
 ## The weather over `province` on an absolute day (weather_odds.csv's kinds).
 func weather_of(province: String, day: int) -> String:
 	return Weather.of(_repo, _state(), province, day)
+
+
+## The same today.
+func weather_now(province: String) -> String:
+	return weather_of(province, _state().absolute_day())
+
+
+## The province a manor lies in.
+func province_of_manor(cell: int) -> String:
+	return MapManors.province_of(_repo, cell, _state())
+
+
+## The provinces where the armies have left nothing to forage, sorted.
+func stripped_bare() -> Array[String]:
+	var out: Array[String] = []
+	out.assign(Forage.stripped_bare(_repo, _state()))
+	return out
+
+
+## Whether a wall stands round `town`.
+func has_walls(town: String) -> bool:
+	return TownWalls.has_walls(_repo, _state(), town)
+
+
+## Its best works: "citadel", "walls", or "town" for neither.
+func works_of(town: String) -> String:
+	return TownWalls.works_of(_repo, _state(), town)
+
+
+## The towns whose wall the crown has built: what a drawing of the towns turns with.
+func new_walls() -> Array[String]:
+	return TownWalls.standing(_state())
 
 
 # --- What a place is called ---------------------------------------------------------------
@@ -222,3 +259,10 @@ func __manor_row(state: GameState, cell: int, holder: String, line: Dictionary) 
 		row.people = Intel.fact(_repo, state, place, "people", people)["text"]
 		row.tax = Intel.estimate(_repo, state, place, "tax").get("text", "")
 	return row
+
+
+# --- A landmark -----------------------------------------------------------------------------
+
+## What a height or a fort in the land is, a fact a line (MapObjects.landmark_lines).
+func landmark_lines(cell: int) -> Array:
+	return MapObjects.landmark_lines(_repo, _state(), cell)

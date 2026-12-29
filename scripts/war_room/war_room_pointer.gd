@@ -120,8 +120,8 @@ func redraw() -> void:
 	_view.plan_pieces().show_selected(theirs, pal["plan_red"])
 	var hints: Array = []
 	if not _view.rolling():
-		for h: Dictionary in input.hints_on_sheet():
-			var at: Variant = _view.screen_pos_of_px(h["at"])
+		for h in input.hints_on_sheet():
+			var at: Variant = _view.screen_pos_of_px(h.at)
 			if at != null:
 				hints.append(at)
 	_hud.draw_state(rings, input.marquee(), hints, pal["plan_red"], pal["chalk"])
@@ -196,7 +196,7 @@ func __bars_across(chain: Array[Vector2], shown: Vector2, pieces: Array[Rect2]) 
 		around = around.expand(bar.a).expand(bar.b)
 	var cell_px := float(MarchPath.of_pack(_repo).cell_m) / float(MapCoords.metres_per_pack_px(_repo))
 	var keep_off: Array[Rect2] = pieces.duplicate()
-	for box in WarSlopeBars.town_boxes(_repo, _view.state(), _view.laid_sheet(), around.grow(cell_px * 2.0)):
+	for box in WarSlopeBars.town_boxes(_repo, _view.st.land, _view.laid_sheet(), around.grow(cell_px * 2.0)):
 		var on := _screen_box(box)
 		if on.size.x > 0.0:
 			keep_off.append(on)
@@ -246,12 +246,11 @@ func _screen_box(box: Rect2) -> Rect2:
 func _selected_spots(input: WarPlanInput) -> Array:
 	var out: Array = []
 	var seen := {}
-	var st := _view.state()
 	for id: Variant in input.sel:
 		if input.sel_side == "blue" or String(id).begins_with("p"):
 			continue
-		var h := WarRoom.hint_of(_repo, st, String(id))
-		var at: Variant = _view.screen_pos_of_px(h["at"]) if not h.is_empty() else null
+		var h := _view.st.room.hint_of(String(id))
+		var at: Variant = _view.screen_pos_of_px(h.at) if h != null else null
 		if at != null and not seen.has(Vector2i((at as Vector2).round())):
 			seen[Vector2i((at as Vector2).round())] = true
 			out.append(at)
@@ -284,18 +283,17 @@ func _supply_rings() -> Array:
 ## (WarOrderArrows.group). None while the table rolls, or with no reign behind the room (it
 ## closes after a restart has cleared it).
 func orders() -> Array[WarOrderArrows.Arrow]:
-	var state := _view.state()
-	if _view.rolling() or state == null:
+	if _view.rolling() or _view.state() == null:
 		return []
 	var marches: Array[WarOrderArrows.March] = []
 	var rect := _view.sheet_rect()
-	for p: Dictionary in WarRoom.on_sheet(_repo, state, _view.laid_sheet(), _view.drawn()):
-		var code := String(p["code"])
-		var from: Vector2 = p["at"]
-		var pen := WarRoom.pennant_of(_repo, state, code)
-		if not pen.is_empty() and rect.has_point(pen["at"]):
-			marches.append(WarOrderArrows.March.new(code, WarOrderArrows.SEALED, from, _pennant_waypoints(code, pen), pen["at"]))
-		var d := WarDraft.of(state, code)
+	for p in _view.st.room.pieces_on(_view.laid_sheet(), _view.drawn()):
+		var code := p.code
+		var from := p.at
+		var pen := _view.st.room.pennant_of(code)
+		if pen != null and rect.has_point(pen.at):
+			marches.append(WarOrderArrows.March.new(code, WarOrderArrows.SEALED, from, _pennant_waypoints(code, pen), pen.at))
+		var d := _view.st.orders.draft_of(code)
 		if d == null or not d.is_march() \
 				or (_view.aim.aiming and (code == _view.aim.code or _view.aim.group.has(code))):
 			continue   # a draft being drawn again shows only as the pending arrow
@@ -324,12 +322,11 @@ func _order_ink(groups: Array[WarOrderArrows.Arrow], mm: float) -> WarPlanInk:
 
 
 ## A pennant's waypoints still ahead: a riding march courier's, else the column's.
-func _pennant_waypoints(code: String, pen: Dictionary) -> Array:
-	var state := _view.state()
-	if String(pen.get("status", "")) == "riding":
-		var riding := CourierSystem.riding_march(state, code)
+func _pennant_waypoints(code: String, pen: WarRoomAnswers.Pennant) -> Array:
+	if pen.status == "riding":
+		var riding := _view.st.couriers.riding_march(code)
 		return riding.waypoints_px(_repo) if riding != null else []
-	return Array(ArmyRoute.waypoints_of(_repo, state, code))
+	return Array(_view.st.units.waypoints_of(code))
 
 
 ## The planned waypoints' rings in screen px, for the regiment being aimed.

@@ -116,7 +116,7 @@ class Untold:
 ## moves). Fleets never. Each {scope_key, kind: province|town|unit, target,
 ## to_px}. `only_missing`: only the places `delivery` counts as missing.
 static func recipients(repo: DataRepository, state: GameState, law: String, only_missing := false) -> Array:
-	var d := LawSystem.def(repo, law)
+	var d := LawRule.def(repo, law)
 	var out: Array = []
 	if d == null:
 		return out
@@ -167,7 +167,7 @@ static func __ops_gold(ops: String) -> int:
 ## (order_costs.csv), the law's gold_cost and its cost ops' gold. A re-send
 ## changes no law, so it pays the order's row alone.
 static func order_gold(repo: DataRepository, law: String, resend := false) -> int:
-	var d := LawSystem.def(repo, law)
+	var d := LawRule.def(repo, law)
 	if resend:
 		return int(OrderCost.gold_of(repo, CourierOrder.Decree.ACTION))
 	return int(OrderCost.gold_of(repo, CourierOrder.Decree.ACTION)) + (d.gold_cost + __ops_gold(d.cost_ops) if d != null else 0)
@@ -175,7 +175,7 @@ static func order_gold(repo: DataRepository, law: String, resend := false) -> in
 
 ## Whether a decree of `value` would re-send the standing decree.
 static func is_resend(repo: DataRepository, state: GameState, law: String, val: Variant) -> bool:
-	return __resend(repo, state, law, LawSystem.canonical(repo, law, val))
+	return __resend(repo, state, law, LawRule.canonical(repo, law, val))
 
 
 ## Why a decree of `law` to `value` (a law's String) is refused, as a message
@@ -187,8 +187,8 @@ static func refusal(repo: DataRepository, state: GameState, law: String, val: St
 
 ## The same refusal with its key and its days.
 static func refusal_of(repo: DataRepository, state: GameState, law: String, val: String) -> Refusal:
-	val = LawSystem.canonical(repo, law, val)
-	var d := LawSystem.def(repo, law)
+	val = LawRule.canonical(repo, law, val)
+	var d := LawRule.def(repo, law)
 	if d == null:
 		return Refusal.make(Msg.make("order.refused.law_unknown", {"law_id": law}), "invalid")
 	if not LawSystem.allowed(repo, law, val):
@@ -206,7 +206,7 @@ static func refusal_of(repo: DataRepository, state: GameState, law: String, val:
 	if n == 0:
 		return Refusal.make(Msg.make("order.refused.law_no_recipient"), "no_recipient")
 	var none := Refusal.new()
-	none.price = order_gold(repo, law, resend) + n * CourierSystem.fee_gold(repo, CourierKind.ORDINARY)
+	none.price = order_gold(repo, law, resend) + n * CourierKind.fee_of(repo, CourierKind.ORDINARY)
 	if float(state.metrics.get("treasury", 0.0)) < float(none.price):
 		return Refusal.make(Purses.too_dear(state, none.price, Msg.make("order.refused.law_no_gold")), "gold")
 	return none
@@ -223,14 +223,14 @@ static func __honour_bound(repo: DataRepository, state: GameState, law: String, 
 ## What a decree would cost and take, for the screen. An unchanged value (the decree's own,
 ## nothing missing — most rows of the screen) is refused before any ride is worked out: zeros.
 static func preview(repo: DataRepository, state: GameState, law: String, val: String) -> Quote:
-	val = LawSystem.canonical(repo, law, val)
+	val = LawRule.canonical(repo, law, val)
 	var quote := Quote.new(refusal_of(repo, state, law, val))
 	if quote.key in ["invalid", "unchanged"]:
 		return quote
 	var resend := __resend(repo, state, law, val)
 	var to := recipients(repo, state, law, resend)
 	quote.couriers = to.size()
-	quote.fee = to.size() * CourierSystem.fee_gold(repo, CourierKind.ORDINARY)
+	quote.fee = to.size() * CourierKind.fee_of(repo, CourierKind.ORDINARY)
 	quote.gold = order_gold(repo, law, resend)
 	for r: Dictionary in to:
 		quote.max_days = maxi(quote.max_days, CourierSystem.eta_days_to(repo, state, CourierKind.ORDINARY, r["to_px"]))
@@ -241,7 +241,7 @@ static func preview(repo: DataRepository, state: GameState, law: String, val: St
 ## with the way it went.
 static func judged_by(repo: DataRepository, law: String, was: String, value: String) -> Dictionary:
 	var out := {"law": law, "value": value}
-	if LawSystem.def(repo, law).is_range():
+	if LawRule.def(repo, law).is_range():
 		out["delta"] = int(value) - int(was)
 	return out
 
@@ -254,13 +254,13 @@ static func judged_by(repo: DataRepository, law: String, was: String, value: Str
 ## sent — a place gained since). Returns the couriers sent, in scope-key
 ## order. Charges nothing: the fees are ActionSystem's ledger lines.
 static func decree(repo: DataRepository, state: GameState, law: String, val: String) -> Array[Courier]:
-	val = LawSystem.canonical(repo, law, val)
+	val = LawRule.canonical(repo, law, val)
 	var resend := __resend(repo, state, law, val)
 	var to := recipients(repo, state, law, resend)
 	if not resend:
 		var raised := LawSystem.as_number(repo, law, val) > LawSystem.as_number(repo, law, LawSystem.decreed(repo, state, law))
 		state.law_decree[law] = LawDecree.new(val, LawDecree.id_of(state, law) + 1, state.absolute_day())
-		var d := LawSystem.def(repo, law)
+		var d := LawRule.def(repo, law)
 		var cd := d.cooldown_ticks if d != null else 0
 		if cd > 0:
 			state.law_cooldown[law] = state.tick + cd
@@ -328,7 +328,7 @@ static func close_rides(repo: DataRepository, state: GameState, events: Array) -
 ## values or, for a range law, a signed step ("+1", "-2") clamped to its
 ## range. No cooldown and no stamp: it is no order of the crown's.
 static func impose(repo: DataRepository, state: GameState, law: String, raw: String) -> Imposed:
-	var d := LawSystem.def(repo, law)
+	var d := LawRule.def(repo, law)
 	if d == null:
 		return Imposed.refused(Msg.diag("law_system.no_such_law", {"law_code": law}))
 	var was := LawSystem.decreed(repo, state, law)
@@ -336,7 +336,7 @@ static func impose(repo: DataRepository, state: GameState, law: String, raw: Str
 	if d.is_range() and (text.begins_with("+") or text.begins_with("-")) \
 			and text.substr(1).is_valid_int():
 		text = d.nearest(int(was) + int(text))
-	text = LawSystem.canonical(repo, law, text)
+	text = LawRule.canonical(repo, law, text)
 	if not LawSystem.allowed(repo, law, text):
 		return Imposed.refused(Msg.diag("law_system.not_a_value", {"value": text, "law_code": law}))
 	var to := recipients(repo, state, law)

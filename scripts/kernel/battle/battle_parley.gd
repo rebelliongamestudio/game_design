@@ -28,9 +28,9 @@ class Reply:
 	extends DecisionReply
 
 	var duel: BattleRite.Duel = null
-	var talk := {}
-	var rite := {}
-	var events: Array = []
+	var talk: BattleNews.Talk = null
+	var rite: BattleNews.Rite = null
+	var events: Array[BattleNews] = []
 
 
 	static func with_duel(p_status: String, p_duel: BattleRite.Duel) -> Reply:
@@ -266,7 +266,7 @@ static func choose(repo: DataRepository, state: GameState, token: String, choice
 				__offer_duel(repo, state, battle, true)
 			var reply := Reply.new()
 			reply.talk = said["talk"]
-			reply.events = said["events"]
+			reply.events.assign(said["events"])
 			return reply
 		if decision.step == BattleKingsRite.STEP:
 			return __answer_rite(repo, state, battle, decision, choice)
@@ -283,8 +283,8 @@ static func __answer_rite(repo: DataRepository, state: GameState, battle: Battle
 	battle.talk.rites.day = state.absolute_day()
 	var reply := Reply.new()
 	reply.rite = BattleKingsRite.perform(repo, state, battle, decision, choice)
-	if not reply.rite.is_empty():
-		reply.events = [reply.rite.duplicate(true)]
+	if reply.rite != null:
+		reply.events.append(reply.rite.clone() as BattleNews)
 	return reply
 
 
@@ -342,11 +342,7 @@ static func __settle(repo: DataRepository, state: GameState, battle: Battle, dec
 			__fight(repo, state, battle, token, duel)
 	battle.talk.rites = BattleRite.settled(state.absolute_day(), token, duel)
 	if is_news(duel):
-		var line := duel.to_dict()
-		line["kind"] = "duel"
-		line["battle_id"] = battle.id
-		line["crown_side"] = crown
-		BattleReport.note(battle, [line])
+		BattleReport.note(battle, [BattleNews.Duel.of(battle, "", crown, duel)])
 	for code: String in battle.side(foe).units:
 		var row: Regiment = state.foes.get(code)
 		var host := row.host if row != null else ""
@@ -490,7 +486,7 @@ static func fall_price(repo: DataRepository, state: GameState, battle: Battle, m
 	if rows.is_empty():
 		return []
 	var amount := -rows[0].delta + int(repo.bal("duel_killed_chosen_opinion"))
-	return [Msg.make("battle.duel.price.house", {"house": rows[0].family, "amount": amount})]
+	return [Msg.make("battle.duel.price.house", {"character": mine, "house": rows[0].family, "amount": amount})]
 
 
 ## The roster change of a fate `to` on the named cohort of the unit `code`.

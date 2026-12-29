@@ -303,8 +303,8 @@ func test_anonymous_fit_precedes_wounds_across_sorted_origins() -> void:
 func test_wounded_named_officer_and_named_captive_keep_single_original_id() -> void:
 	state.military_cohorts.officer.fit = 0
 	state.military_cohorts.officer.wounded = 1
-	state.military_rosters[original].commander_id = ""
-	state.military_rosters[original].commander_cohort_id = ""
+	UnitRoster.edit_of(state, original).commander_id = ""
+	UnitRoster.edit_of(state, original).commander_cohort_id = ""
 	var serving: String = state.military_cohorts.officer.person_id
 	var people := repo.commissions.keys()
 	people.sort()
@@ -329,8 +329,8 @@ func test_wounded_named_officer_and_named_captive_keep_single_original_id() -> v
 func test_exact_wounded_cap_has_no_split_and_no_fit_models() -> void:
 	state.military_cohorts.officer.fit = 0
 	state.military_cohorts.officer.wounded = 1
-	state.military_rosters[original].commander_id = ""
-	state.military_rosters[original].commander_cohort_id = ""
+	UnitRoster.edit_of(state, original).commander_id = ""
+	UnitRoster.edit_of(state, original).commander_cohort_id = ""
 	state.military_cohorts.common.wounded = 999
 	state.military_cohorts.common.initial -= 1
 	assert_eq(_reconcile().status, Progress.COMPLETE)

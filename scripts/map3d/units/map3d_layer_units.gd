@@ -491,8 +491,8 @@ func symbol_positions() -> Dictionary:
 	if ctx == null:
 		return {}
 	var positions: Dictionary = {}
-	for reg: Unit in game.regiments():
-		positions[reg.regiment_code] = ctx.to_world(game.units.position_of(reg.regiment_code))
+	for seen in game.regiments():
+		positions[seen.code] = ctx.to_world(game.units.position_of(seen.code))
 	return positions
 
 

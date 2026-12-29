@@ -7,7 +7,6 @@ extends RefCounted
 ## cards and the LEDGER read.
 
 
-
 ## A war workshop works for the LORD only while the crown's own house holds
 ## its manor: sold or seized away, it stands idle.
 static func cells(repo: DataRepository, state: GameState) -> Array:
@@ -39,14 +38,6 @@ static func set_rate(state: GameState, cell: int, rate: int) -> void:
 ## The rates WORKSHOP_RATE accepts (data/economy/workshop_rates.csv), lowest first.
 static func rates(repo: DataRepository) -> Array:
 	return repo.workshop_rates.map(func(rate: WorkshopRate) -> int: return rate.rate_permille)
-
-
-## "cold" / "at half" / "in full" — the table's word for a rate, a message.
-static func rate_word(repo: DataRepository, rate: int) -> Variant:
-	for known in repo.workshop_rates:
-		if known.rate_permille == rate:
-			return known.named()
-	return "%d‰" % rate   # every rate the game sets has its row's word
 
 
 ## Cell order, running out the lord's civil goods as it goes. Never reaches

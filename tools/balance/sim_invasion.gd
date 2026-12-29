@@ -148,20 +148,22 @@ func _init() -> void:
 		for e: Dictionary in engine.day_ai:
 			if String(e.get("type", "")) in ["host_mode", "host_advance"]:
 				lines.append("  AI     %s -> %s (%s)" % [e.get("host", ""), e.get("mode", "ADVANCE"), e.get("why", "sets out")])
-		for e: Dictionary in engine.day_battles:
-			match String(e.get("kind", "")):
-				"start":
+		for e in engine.day_battles:
+			match e.kind:
+				BattleNews.START:
 					sums["battles"] = int(sums["battles"]) + 1
-					lines.append("  BATTLE %d begins%s: %s attack %s" % [int(e["battle_id"]),
-						" at " + String(e["town"]) if String(e["town"]) != "" else " in the open", e["att"], e["def"]])
-				"round":
-					lines.append("  ROUND  %d.%d odds %d roll %d eff %d -> %s%s" % [int(e["battle_id"]), int(e["round"]),
-						int(e["odds"]), int(e["roll"]), int(e["eff"]), e["tier"], _left(e)])
-				"end":
-					var won := _player_won(s, e)
+					lines.append("  BATTLE %d begins%s: %s attack %s" % [e.battle_id,
+						" at " + e.field.town if e.field.town != "" else " in the open", e.units_of("att"), e.units_of("def")])
+				BattleNews.ROUND:
+					var fought: BattleNews.Round = e
+					lines.append("  ROUND  %d.%d odds %d roll %d eff %d -> %s%s" % [e.battle_id, fought.round,
+						fought.drawn.odds, fought.drawn.roll, fought.drawn.eff, fought.tier, _left(e)])
+				BattleNews.END:
+					var over: BattleNews.Over = e
+					var won := _player_won(s, over)
 					sums["won" if won == 1 else ("lost" if won == -1 else "drawn")] += 1
-					lines.append("  END    %d after %d rounds: %s, winner %s" % [int(e["battle_id"]), int(e["rounds"]),
-						e["why"], SIDE.get(String(e["winner"]), String(e["winner"]))])
+					lines.append("  END    %d after %d rounds: %s, winner %s" % [e.battle_id, over.rounds,
+						over.why, SIDE.get(over.winner, over.winner)])
 		for e: Dictionary in engine.day_siege:
 			var k := String(e.get("kind", ""))
 			if e.has("type"):
@@ -313,18 +315,16 @@ func _sight(repo: DataRepository, s: GameState) -> String:
 
 
 ## +1 the player's side won the battle, −1 the foe's, 0 neither.
-func _player_won(s: GameState, e: Dictionary) -> int:
-	var w := String(e["winner"])
-	if w == "":
+func _player_won(s: GameState, e: BattleNews.Over) -> int:
+	if e.winner == "":
 		return 0
-	var side: Array = e[w]
-	return -1 if side.any(func(c: String) -> bool: return Units.is_foe(s, c)) else 1
+	return -1 if e.units_of(e.winner).any(func(c: String) -> bool: return Units.is_foe(s, c)) else 1
 
 
-func _left(e: Dictionary) -> String:
+func _left(e: BattleNews) -> String:
 	var out: Array = []
-	for l: Dictionary in e.get("left", []):
-		out.append("%s %s" % [l.get("code", ""), l.get("why", "")])
+	for gone in e.leavers():
+		out.append("%s %s" % [gone.code, gone.why])
 	return "" if out.is_empty() else ", left: " + ", ".join(out)
 
 

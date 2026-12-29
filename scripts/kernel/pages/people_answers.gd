@@ -54,6 +54,11 @@ func knowledge_of(id: String) -> String:
 	return KnowledgeBase.describe_for(_repo, _state(), id)
 
 
+## Whether `id` is dead, of age, of illness or on the field.
+func is_dead(id: String) -> bool:
+	return MilitaryIndex.is_dead(_state(), id)
+
+
 func removal_of(id: String) -> Removal:
 	var state := _state()
 	var out := Removal.new()
@@ -67,6 +72,16 @@ func removal_of(id: String) -> Removal:
 ## Whom the Spymaster looks into and when his letter comes, a message; asked while an inquiry stands.
 func inquiry_told() -> Dictionary:
 	return Inquiries.begun(_state())
+
+
+## The factions the king knows `id` to stand in, in DEV MODE all of them.
+func factions_of(id: String) -> Array[String]:
+	return __ids(FactionCards.shown_of(_repo, _state(), id))
+
+
+## What `id` keeps to himself, as messages; only in DEV MODE.
+func truth_of(id: String) -> Array[Dictionary]:
+	return DevTruth.of_person(_state(), id)
 
 
 static func __ids(found: Array) -> Array[String]:

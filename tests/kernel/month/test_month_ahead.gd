@@ -123,3 +123,24 @@ func __run(k: Kernel, kind: StringName, args: Array = []) -> Variant:
 		if int(m["id"]) == id:
 			return m["reply"]
 	return null
+
+
+## `kernel.month` (MonthAnswers) says the same, and what it says of the month ahead writes nothing.
+func test_the_kernel_answers_for_its_month() -> void:
+	var k := Kernel.new(repo)
+	k.post(&"adopt_state", [SuiteData.campaign(repo, 42)])
+	k.step()
+	assert_false(k.month.has_lived_one())
+	assert_false(k.month.is_short())
+	k.post(&"fixture", [func(s: GameState) -> void:
+		s.tick = 3
+		s.metrics["treasury"] = 0.0])
+	k.step()
+	assert_true(k.month.has_lived_one())
+	assert_true(k.month.is_short())
+	var before := SaveLoad.state_hash(k.state)
+	var ahead := k.month.ahead()
+	while not ahead.step():
+		pass
+	assert_eq(ahead.brings, MonthAhead.of(repo, k.state).brings)
+	assert_eq(SaveLoad.state_hash(k.state), before)

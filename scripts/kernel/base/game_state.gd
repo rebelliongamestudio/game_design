@@ -397,9 +397,9 @@ var unit_prize_gold: Dictionary = {}
 var battle_records: Array[BattleRecord] = []
 ## The battle reports the king has, as they reached him, the newest last (BattleEvents.receive_report).
 var battle_reports: Array[KingReport] = []
-## Battle id -> its events since its last letter (BattleLetters). It is the state's and not the battle's:
+## Battle id -> its news since its last letter (BattleLetters). It is the state's and not the battle's:
 ## that letter is written at the end of the day, when a battle that ended is already gone.
-var battle_untold: Dictionary[String, Array] = {}
+var battle_untold: Dictionary[String, BattleNews.Untold] = {}
 var recruitment_projects: Array[RecruitmentProject] = []
 var military_migration: MilitaryMigration = null  ## null while the army has no people yet
 ## town code -> the one unit holding its seat (ArmyGround).
@@ -599,7 +599,7 @@ func to_dict() -> Dictionary:
 		"unit_prize_gold": unit_prize_gold.duplicate(true),
 		"battle_records": StateRecord.save_list(battle_records),
 		"battle_reports": encode_values(StateRecord.save_list(battle_reports)),
-		"battle_untold": encode_values(battle_untold.duplicate(true)),
+		"battle_untold": encode_values(BattleNews.Untold.save_all(battle_untold)),
 		"recruitment_projects": StateRecord.save_list(recruitment_projects),
 		"military_migration": military_migration.to_dict() if military_migration != null else {},
 		"town_losses": encode_values(StateRecord.save_list(town_losses)),
@@ -655,7 +655,7 @@ const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "militar
 	"prisoner_proposals", "relationships", "sieges", "occupations", "abandoned_camps", "town_walls", "companies", "learning", "arcs",
 	"war_drafts", "war_plans", "recent_outcomes", "town_losses", "town_takes", "ai_hosts", "sightings", "pending_event", "debate", "inquiry", "month_report", "revolt",
 	"recruitment_projects", "purse_month", "regiments", "foes", "battles", "supply_lines", "army_groups",
-	"battle_orders", "unit_tasks", "army_tasks", "battle_events", "battle_records", "battle_reports",
+	"battle_orders", "unit_tasks", "army_tasks", "battle_events", "battle_records", "battle_reports", "battle_untold",
 	"houses", "realms", "loans", "enemy_food_news", "promises", "caught", "hazards", "town_stock", "manor_works", "couriers", "missives",
 	"knowledge", "source_trust", "claims", "agent_memory", "scout_log",
 	"event_state", "law_decree", "law_in_force", "day_resolution", "military_migration",
@@ -817,7 +817,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	# Before version 15 the king had a place on the map, and his row held what he had heard of his battles.
 	var heard: Dictionary = d if s.loaded_save_version >= 15 else decode_values(d.get("king_state", {}))
 	StateRecord.load_list(decode_values(heard.get("battle_reports", [])), s.battle_reports)
-	s.battle_untold.assign(decode_values(heard.get("battle_untold", {})))
+	BattleNews.Untold.load_all(decode_values(heard.get("battle_untold", {})), s.battle_untold)
 	s.current_location = String(d.get("current_location", Location.DEFAULT))
 	var decoded_cooldowns = decode_values(d["cooldowns"])
 	for k in decoded_cooldowns:

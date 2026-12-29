@@ -150,7 +150,7 @@ static func headlines(events: Array) -> Array:
 ##  3. a host in RAID whose manor is stripped bare or no longer the crown's
 ##     sets out again: ADVANCE, target dropped, think_day 0 (HostMind.set_mode,
 ##     its host_mode event among the returned).
-static func settle_day(repo: DataRepository, state: GameState, battle_events: Array = []) -> Array:
+static func settle_day(repo: DataRepository, state: GameState, battle_events: Array[BattleNews] = []) -> Array:
 	var events: Array = []
 	if state.ai_hosts.is_empty():
 		return events
@@ -159,15 +159,15 @@ static func settle_day(repo: DataRepository, state: GameState, battle_events: Ar
 	for h: String in HostMind.host_codes(state):
 		var mind := HostMind.edit_of(state, h)
 		if beaten.has(h):
-			var b: Dictionary = beaten[h]
+			var b: BattleNews = beaten[h]
 			var plunder := mind.plunder
-			var place: Variant = BattleSystem.event_place_label(repo, state, b)
+			var place: Variant = BattleSystem.place_label(repo, state, b.field)
 			# men who only harried him never came to his baggage
-			var got := 0 if SmallForce.harried(repo, state, int(b.get("battle_id", -1))) \
+			var got := 0 if SmallForce.harried(repo, state, b.battle_id) \
 				else spoils(repo, state, h, repo.resolve_realm("player_realm"), place)
 			if got > 0:
-				events.append({"kind": "raid_spoils", "battle_id": int(b.get("battle_id", -1)), "host": h, "day": today, "spoils": got, "plunder": plunder,
-					"place": place, "place_x_m": int(b["place_x_m"]), "place_y_m": int(b["place_y_m"])})
+				events.append({"kind": "raid_spoils", "battle_id": b.battle_id, "host": h, "day": today, "spoils": got, "plunder": plunder,
+					"place": place, "place_x_m": b.field.place_x_m, "place_y_m": b.field.place_y_m})
 		if mind.mode != RAID:
 			continue
 		var r := _take(repo, state, h)
@@ -323,17 +323,15 @@ static func _mark(repo: DataRepository, state: GameState, cell: int, h: String) 
 ## The hosts the crown beat in today's battles: a column of theirs left a
 ## battle beaten (rout, retreat, broken), with enough of its men in it (EnemyAnswer.beaten_by)
 ## — host -> the round event (its place).
-static func _beaten(repo: DataRepository, state: GameState, battle_events: Array) -> Dictionary:
-	var out: Dictionary = {}
-	for e: Dictionary in battle_events:
-		if not String(e.get("kind", "")) in ["round", "end", "withdrawal"]:
-			continue
+static func _beaten(repo: DataRepository, state: GameState, battle_events: Array[BattleNews]) -> Dictionary[String, BattleNews]:
+	var out: Dictionary[String, BattleNews] = {}
+	for e in battle_events:
 		var lost := {}   # host -> its columns that left so
-		for l: Dictionary in e.get("left", []):
-			var foe: Regiment = state.foes.get(String(l["code"]))
-			if String(l.get("why", "")) in BEATEN and foe != null and foe.host != "":
-				lost.get_or_add(foe.host, []).append(String(l["code"]))
+		for gone in e.leavers():
+			var foe: Regiment = state.foes.get(gone.code)
+			if gone.why in BEATEN and foe != null and foe.host != "":
+				lost.get_or_add(foe.host, []).append(gone.code)
 		for h: String in lost:
-			if not out.has(h) and EnemyAnswer.beaten_by(repo, state, h, int(e.get("battle_id", -1)), lost[h]):
+			if not out.has(h) and EnemyAnswer.beaten_by(repo, state, h, e.battle_id, lost[h]):
 				out[h] = e
 	return out

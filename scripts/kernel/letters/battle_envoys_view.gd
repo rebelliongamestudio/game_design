@@ -30,25 +30,24 @@ static func asked(repo: DataRepository, state: GameState, battle: Battle, pendin
 
 
 ## The talk's result for the window (BattleEnvoys.answer's `talk`).
-static func result(repo: DataRepository, state: GameState, talk: Dictionary) -> BattleView.Talk:
-	var agreed := String(talk["agreed"])
+static func result(repo: DataRepository, state: GameState, talk: BattleNews.Talk) -> BattleView.Talk:
 	var out := BattleView.Talk.new()
-	out.over = agreed != ""
-	out.said = [Msg.make("battle.envoys.agreed." + agreed, {"character": talk["enemy"], "gold": int(talk["gold"]),
-		"days": int(repo.bal("parley_truce_days"))}) if out.over else __parted("battle.envoys.parted.", talk, {"character": talk["enemy"]})]
-	out.crown = BattlePresentation.man_view(repo, state, String(talk["crown"]))
-	out.enemy = BattlePresentation.man_view(repo, state, String(talk["enemy"]))
-	for row: Dictionary in talk["effects"]:
+	out.over = talk.agreed != ""
+	out.said = [Msg.make("battle.envoys.agreed." + talk.agreed, {"character": talk.enemy, "gold": talk.gold,
+		"days": int(repo.bal("parley_truce_days"))}) if out.over else __parted("battle.envoys.parted.", talk, {"character": talk.enemy})]
+	out.crown = BattlePresentation.man_view(repo, state, talk.crown)
+	out.enemy = BattlePresentation.man_view(repo, state, talk.enemy)
+	for row: Dictionary in talk.effects:
 		out.effects.append(BattleView.Moved.of(row))
 	return out
 
 
 ## The talk as one line of the day's letter: what was asked, then how it ended.
-static func letter(line: Dictionary, place: Variant) -> Dictionary:
-	var text := opening_words("letter.battle.envoys_opening_", String(line["opening"]), String(line["enemy"]), place)
-	if String(line["agreed"]) != "":
-		return Msg.make("letter.battle.envoys_agreed_" + String(line["agreed"]), {"text": text, "gold": int(line["gold"])})
-	return __parted("letter.battle.envoys_parted_", line, {"text": text})
+static func letter(talk: BattleNews.Talk, place: Variant) -> Dictionary:
+	var text := opening_words("letter.battle.envoys_opening_", talk.opening, talk.enemy, place)
+	if talk.agreed != "":
+		return Msg.make("letter.battle.envoys_agreed_" + talk.agreed, {"text": text, "gold": talk.gold})
+	return __parted("letter.battle.envoys_parted_", talk, {"text": text})
 
 
 ## The two riders between the lines while the king has the envoys' choice, for the map: {key,
@@ -81,8 +80,8 @@ static func opening_words(prefix: String, opened: String, enemy: String, place: 
 
 
 ## The talk ended in nothing: the king gave no terms, or the enemy would not have his.
-static func __parted(prefix: String, talk: Dictionary, params: Dictionary) -> Dictionary:
-	var choice := String(talk["choice"])
+static func __parted(prefix: String, talk: BattleNews.Talk, params: Dictionary) -> Dictionary:
+	var choice := talk.choice
 	if not choice.begins_with(BattleEnvoys.OFFER):
 		return Msg.make(prefix + "refused", params)
 	var term := choice.trim_prefix(BattleEnvoys.OFFER)

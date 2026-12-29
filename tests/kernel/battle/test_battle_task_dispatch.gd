@@ -93,7 +93,7 @@ func test_receipt_rechecks_law_and_missing_unit_and_deadline_lapse_pending_task(
 				f.state.regiments.erase(f.a)
 			else:
 				courier.days = int(f.repo.bal("courier_max_days"))
-			var events: Array = []
+			var events: Array[BattleNews] = []
 			CourierArrivals.ride_one(f.repo, f.state, courier, f.state.absolute_day(), events)
 		assert_eq(f.state.unit_tasks[f.a].orders[problem].status, "invalid")
 		assert_null(BattleTaskSystem.current(f.state, f.a))
@@ -201,7 +201,7 @@ func test_cancellation_receipt_rechecks_control_and_lapses_with_courier() -> voi
 			"battle": f.state.battles.clear()
 			"deadline": courier.days = int(f.repo.bal("courier_max_days"))
 		if problem in ["missing", "deadline"]:
-			var events: Array = []
+			var events: Array[BattleNews] = []
 			CourierArrivals.ride_one(f.repo, f.state, courier, f.state.absolute_day(), events)
 		else:
 			assert_eq(CourierArrivals.deliver(f.repo, f.state, courier).type, "lapsed")

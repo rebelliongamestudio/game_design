@@ -81,7 +81,7 @@ func test_the_cost_is_the_order_the_law_and_the_couriers() -> void:
 	assert_true(preview.is_ok())
 	var n := MapOwnership.provinces_of(repo, s, realm).size()
 	assert_eq(preview.couriers, n)
-	assert_eq(preview.fee, n * CourierSystem.fee_gold(repo, CourierKind.ORDINARY))
+	assert_eq(preview.fee, n * CourierKind.fee_of(repo, CourierKind.ORDINARY))
 	assert_eq(preview.gold, int(OrderCost.gold_of(repo, "LAW_SET"))
 		+ repo.laws["tax_rate"].gold_cost)
 	assert_gt(preview.max_days, 0)
@@ -150,7 +150,7 @@ func test_every_executed_law_set_leaves_a_cost() -> void:
 	for law in repo.laws:
 		var c := SuiteData.campaign(repo, 42)
 		c.metrics["treasury"] = 5000.0
-		var d := LawSystem.def(repo, law)
+		var d := LawRule.def(repo, law)
 		var now := LawSystem.decreed(repo, c, law)
 		var value := ""
 		if d.is_range():

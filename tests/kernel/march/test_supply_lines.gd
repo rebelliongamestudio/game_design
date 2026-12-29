@@ -66,7 +66,7 @@ func test_a_hostile_regiment_on_the_road_cuts_it() -> void:
 		if army[c].kingdom_code != realm and not army[c].is_naval:
 			foe = c
 			break
-	var foe_reg: Unit = army[foe]
+	var foe_reg := Unit.edit_of(s, foe)
 	@warning_ignore("integer_division")
 	var mid := route[route.size() / 2]
 	foe_reg.x = mid.x

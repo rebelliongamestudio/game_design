@@ -147,3 +147,28 @@ func test_without_a_reign_the_land_is_the_packs() -> void:
 	assert_eq(land.realm_of_town(town), mine)
 	assert_true(land.name_grounds().has(mine))
 	assert_eq(land.weather_of(k.data.capital_of(mine).province_code, 1), Weather.CLEAR)
+
+
+## What a sheet of the map is inked from: the works of every town, each manor's province, bare land, the borders.
+func test_what_a_map_of_the_land_shows() -> void:
+	var town := ""
+	for code: String in k.data.burgs:
+		assert_eq([k.land.has_walls(code), k.land.works_of(code)],
+			[TownWalls.has_walls(k.data, k.state, code), TownWalls.works_of(k.data, k.state, code)], code)
+		if town == "" and k.land.works_of(code) == "town":
+			town = code
+	assert_eq(k.land.new_walls(), [] as Array[String])
+	var province: String = k.data.provinces.keys()[0]
+	__edit(func(s: GameState) -> void:
+		var wall := TownWall.new(town, 1, 100)
+		wall.built = wall.days
+		s.town_walls.append(wall)
+		s.forage_stripped[province] = 1000000)
+	assert_eq(k.land.new_walls(), TownWalls.standing(k.state))
+	assert_eq(k.land.has_walls(town), TownWalls.has_walls(k.data, k.state, town))
+	assert_eq(k.land.stripped_bare(), [province] as Array[String])
+	var cell: int = k.data.manors.keys()[0]
+	assert_eq(k.land.province_of_manor(cell), MapManors.province_of(k.data, cell, k.state))
+	assert_eq(k.land.weather_now(province), Weather.of(k.data, k.state, province, k.state.absolute_day()))
+	assert_same(k.land.borders_drawn(), k.land.borders_drawn(), "kept until one moves")
+	assert_eq(k.land.borders_drawn().realms(), k.land.borders().realms())

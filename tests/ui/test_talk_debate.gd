@@ -96,7 +96,7 @@ func test_a_quarrel_over_a_decree_says_that_it_stands() -> void:
 	session.run(&"try_execute", [ActionRequest.make("LEVY_RAISE")])
 	session.fixture(func(s: GameState) -> void:
 		s.debate.order = "LAW_SET"
-		s.debate.label = LawEffects.phrase("tax_rate", "10"))
+		s.debate.label = LawRule.phrase("tax_rate", "10"))
 	var stage := _talk(ConversationBeats.of_debate(session.kernel.state.debate))
 	_options(stage)[0].pressed.emit()
 	await wait_until(func() -> bool: return _options(stage).size() == 3, 2.0)

@@ -15,3 +15,11 @@ static func of(line: CsvLine) -> WorkshopRate:
 
 func named() -> Variant:
 	return said("word", word)
+
+
+## "cold" / "at half" / "in full" — the table's word for a rate, a message.
+static func word_of(repo: DataRepository, rate: int) -> Variant:
+	for known in repo.workshop_rates:
+		if known.rate_permille == rate:
+			return known.named()
+	return "%d‰" % rate   # every rate the game sets has its row's word

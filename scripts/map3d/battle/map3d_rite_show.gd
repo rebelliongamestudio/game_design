@@ -68,6 +68,7 @@ var __man: Map3DDuelRider  ## the banneret, null in another rite
 var __cheer := Map3DLineCheer.new()
 var __phase := Phase.OUT
 var __t := 0.0  ## real seconds into the show
+var __place := Vector2.ZERO  ## the open ground before his block where the commander does his part, world XZ
 var __part_ends := 0.0  ## when the riders turn for home
 var __answers_at := INF  ## when the commander does his part, INF once he has begun
 
@@ -94,6 +95,16 @@ func apply(shows: Array[BattleMapView.RiteShow], pieces: Dictionary) -> void:
 
 func playing() -> bool:
 	return __row != null
+
+
+## Whether a rite plays that is not yet done: they ride out, or do their part.
+func is_untold() -> bool:
+	return playing() and __phase != Phase.BACK
+
+
+## Where the commander does his part, world XZ.
+func middle() -> Vector2:
+	return __place
 
 
 ## The commander's figure as the show rides it, null while none plays (tests, tools).
@@ -198,6 +209,7 @@ func __start() -> void:
 	var face := MapCoords.facing_vector(block.battle.facing_deg)
 	var across := Vector2(-face.y, face.x)
 	var place := Map3DDuelShow.front(__ctx, block) + face * __bal("map3d_rite_ground_lengths") * __home.length
+	__place = place
 	var to_men := Map3DUnits.facing_yaw(-face)
 	__send(__lead, block, place, Map3DUnits.facing_yaw(face) if row.kind == BattleKingsRite.STRIKE else to_men)
 	if row.kind == BattleKingsRite.BANNER:

@@ -81,7 +81,7 @@ func __open(ctx: Map3DContext, spots: PackedVector2Array, rooms: PackedFloat64Ar
 		var room := rooms[j]
 		var corners := PackedVector2Array([at + Vector2(-room, -room), at + Vector2(room, -room),
 			at + Vector2(room, room), at + Vector2(-room, room)])
-		if bool(__ground.at_sea.call(at)) or not __ground.clear(corners):
+		if __ground.sea.has(at) or not __ground.clear(corners):
 			return false
 		for corner in corners:
 			if ctx.height_at(corner) <= sea:  # a shore's shallows

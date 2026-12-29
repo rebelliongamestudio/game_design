@@ -58,7 +58,7 @@ func setup(law_id: String, titled: bool, gapped := false) -> void:
 	__titled = titled
 	__gapped = gapped
 	var repo := session.kernel.data
-	var d := LawSystem.def(repo, law_id)
+	var d := LawRule.def(repo, law_id)
 	%Label.text = Words.law_label(repo, law_id)
 	var group := d.group
 	%GroupTitle.visible = titled and group != ""
@@ -145,7 +145,7 @@ func _delivery_words(d: LawDecrees.Reach) -> String:
 			parts.append("%d / %d %s" % [told[0], told[1],
 				{"province": _word("provinces"), "town": _word("camps"), "unit": _word("units_in_the_field")}[kind]])
 	var text := (" %s " % _word("and")).join(parts) if not parts.is_empty() \
-		else "0 / 0 %s" % (_word("provinces") if not LawSystem.def(session.kernel.data, _law).for_camps else _word("camps"))
+		else "0 / 0 %s" % (_word("provinces") if not LawRule.def(session.kernel.data, _law).for_camps else _word("camps"))
 	var riding := d.riding.size()
 	if riding > 0:
 		var last := d.last_days

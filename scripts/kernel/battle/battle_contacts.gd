@@ -154,7 +154,7 @@ static func detect_contacts(repo: DataRepository, state: GameState) -> void:
 
 ## `bound`: the crown's units told to besiege, and their town (ArmyTasks.besiegers): on the road to it
 ## too they pass its garrison by.
-static func detect(repo: DataRepository, state: GameState, events: Array, bound: Dictionary[String, String] = {}) -> void:
+static func detect(repo: DataRepository, state: GameState, events: Array[BattleNews], bound: Dictionary[String, String] = {}) -> void:
 	ArmySystem.ensure(repo, state)
 	# a column that fell back is fair game again once its march has ended; one
 	# a quiet battle let go (`let_go`, BattleSystem) meets no one until then or
@@ -334,7 +334,7 @@ static func detect(repo: DataRepository, state: GameState, events: Array, bound:
 
 
 ## Two who draw up in sight of a field battle go to its lines; whether either had room there.
-static func __join_in_sight(repo: DataRepository, state: GameState, p: String, f: String, events: Array) -> bool:
+static func __join_in_sight(repo: DataRepository, state: GameState, p: String, f: String, events: Array[BattleNews]) -> bool:
 	var battle := BattleApproach.battle_in_sight(repo, state, p, f)
 	if battle == null:
 		return false
@@ -344,15 +344,14 @@ static func __join_in_sight(repo: DataRepository, state: GameState, p: String, f
 
 ## The ground of each battle that began in `events` and draws up from tomorrow is chosen for everybody
 ## in it now, not for the two who met first; its `start` tells of that place.
-static func __ground_of_all(repo: DataRepository, state: GameState, events: Array) -> void:
-	for event: Dictionary in events:
-		if event["kind"] != "start":
+static func __ground_of_all(repo: DataRepository, state: GameState, events: Array[BattleNews]) -> void:
+	for event in events:
+		if event.kind != BattleNews.START:
 			continue
-		var battle := Battle.edit_of(state, event["battle_id"])
+		var battle := Battle.edit_of(state, event.battle_id)
 		if BattleDeployment.standoff_on(repo, battle):
 			BattleDeployment.choose_ground(repo, state, battle)
-			event["place_x_m"] = battle.at().x
-			event["place_y_m"] = battle.at().y
+			event.field.stand_at(battle.at())
 
 
 ## What passes a far pair over (detect), by place in `mine`: `at_m` where each unit stands,
@@ -385,7 +384,7 @@ static func _near_bounds(repo: DataRepository, state: GameState, mine: Array, no
 ## A withdrawing unit, a homeward host, a seated garrison and a unit a siege holds at its post
 ## (`_siege_posts`) stay out. A join refused is kept in `refused` ("unit>battle id") and not
 ## tried again while nothing it read has changed.
-static func _reinforce(repo: DataRepository, state: GameState, codes: Array, reach: int, events: Array,
+static func _reinforce(repo: DataRepository, state: GameState, codes: Array, reach: int, events: Array[BattleNews],
 		refused: Dictionary = {}) -> void:
 	var lines := {}   # battle index -> where its units stand
 	for i: int in state.battles.size():
@@ -476,11 +475,11 @@ static func _unit_sig(repo: DataRepository, state: GameState, code: String) -> i
 
 
 ## Whether `code` joined `b`.
-static func join_event(repo: DataRepository, state: GameState, b: Battle, code: String, events: Array) -> bool:
+static func join_event(repo: DataRepository, state: GameState, b: Battle, code: String, events: Array[BattleNews]) -> bool:
 	var side := side_for(state, b, code)
 	if side == "" or not join(repo, state, b.id, code, side):
 		return false
-	events.append({"kind": "join", "battle_id": b.id, "code": code, "side": side})
+	events.append(BattleNews.Joined.of(b.id, code, side))
 	return true
 
 
@@ -542,7 +541,7 @@ static func contact_skeleton_candidate(repo: DataRepository, state: GameState, p
 ## the town's point at a town). A crowded or narrow place never stops it; two with
 ## no way over land between them start none. Whether it began (false: declined).
 static func start_battle(repo: DataRepository, state: GameState, p: String, f: String, town: String,
-		events: Array, crown_storms := false) -> bool:
+		events: Array[BattleNews], crown_storms := false) -> bool:
 	var b := contact_skeleton_candidate(repo, state, p, f, town, crown_storms)
 	if not __way_between(repo, Units.at_m(repo, state, p), Units.at_m(repo, state, f)):
 		_decline(state, p, f, b, Msg.diag("battle_contacts.no_way_between"), events)
@@ -565,8 +564,7 @@ static func start_battle(repo: DataRepository, state: GameState, p: String, f: S
 		b.ground.deployed_day = state.absolute_day()   # the day of contact draws nobody up; the next prepare_day does
 	else:
 		BattleDeployment.deploy_day(repo, state, b)
-	events.append({"kind": "start", "battle_id": b.id, "att": b.att.codes(), "def": b.def.codes(),
-		"town": town, "place_x_m": b.at().x, "place_y_m": b.at().y})
+	events.append(BattleNews.new(BattleNews.START, b.id, BattleNews.Field.of(b)))
 	return true
 
 
@@ -581,25 +579,22 @@ static func __way_between(repo: DataRepository, a: Vector2i, b: Vector2i) -> boo
 
 ## A contact with no way between the two starts no battle and halts no one;
 ## the player hears it once per standoff (`contact_declined`: foe -> the last
-## day it was declined, on the player's regiment; a day's gap is a new one) as
-## {kind: "declined", battle_id: -1, att, def, fighters, town, place_x_m, place_y_m, reason};
-## `fighters` (code -> BattleReport.identity) stands in for the battle that was not.
-static func _decline(state: GameState, p: String, f: String, b: Battle, reason: Variant, events: Array) -> void:
+## day it was declined, on the player's regiment; a day's gap is a new one), as a BattleNews.Declined.
+static func _decline(state: GameState, p: String, f: String, b: Battle, reason: Variant, events: Array[BattleNews]) -> void:
 	var today := state.absolute_day()
 	var seen: Dictionary = Regiment.edit_of(state, p).tie.contact_declined
 	var last := int(seen.get(f, -2))
 	seen[f] = today
 	if last >= today - 1: return
-	var fighters := {}
+	var declined := BattleNews.Declined.new(BattleNews.DECLINED, -1, BattleNews.Field.of(b))
+	declined.reason = reason
 	for code: String in b.att.units + b.def.units:
-		fighters[code] = BattleReport.identity(state, code)
-	events.append({"kind": "declined", "battle_id": -1, "att": b.att.codes(), "def": b.def.codes(),
-		"fighters": fighters,
-		"town": b.town, "place_x_m": b.at().x, "place_y_m": b.at().y, "reason": reason})
+		declined.fighters[code] = BattleReport.identity(state, code)
+	events.append(declined)
 
 
 ## Contact discovery after another substep never repeats daily withdrawals.
-static func discover_contacts(repo: DataRepository, state: GameState, bound: Dictionary[String, String] = {}) -> Array:
-	var events: Array = []
+static func discover_contacts(repo: DataRepository, state: GameState, bound: Dictionary[String, String] = {}) -> Array[BattleNews]:
+	var events: Array[BattleNews] = []
 	detect(repo, state, events, bound)
 	return events

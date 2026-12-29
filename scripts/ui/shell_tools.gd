@@ -153,7 +153,7 @@ func __places_of(codes: Array) -> Array[Vector2]:
 	var units := host.session.kernel.units
 	var out: Array[Vector2] = []
 	for code: String in codes:
-		if units.row(code) == null:
+		if not units.has(code):
 			continue
 		out.append(units.position_of(code))
 		if units.order_of(code) == ArmySystem.ORDER_MARCH:
@@ -388,7 +388,7 @@ func __show_card() -> bool:
 		MapTarget.Kind.MANOR, MapTarget.Kind.PROVINCE, MapTarget.Kind.BURG:
 			view.object_selected.emit(__card_of)
 		MapTarget.Kind.REGIMENT:  # a receipt: its regiment's card
-			if host.session.kernel.units.row(__card_of.code) != null:
+			if host.session.kernel.units.has(__card_of.code):
 				view.object_selected.emit(__card_of)
 	return true
 

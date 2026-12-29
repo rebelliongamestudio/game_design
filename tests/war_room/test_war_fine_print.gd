@@ -44,7 +44,7 @@ func test_flat_ground_has_no_figures() -> void:
 func test_a_town_note_says_size_works_souls_and_height() -> void:
 	var sheet: Dictionary = WarSheets.series(repo)[WarSheets.sheet_of(repo, Units.position_of(repo, state,
 		Units.row(repo, Units.regiments_of(repo, repo.resolve_realm("player_realm"), state)[0]["regiment_code"])))]
-	var fine := WarFinePrint.strokes(repo, state, sheet, int(repo.bal("war_sheet_texture_px")), null)
+	var fine := WarFinePrint.strokes(repo, SuiteData.land(repo, state), sheet, int(repo.bal("war_sheet_texture_px")), null)
 	var r: Rect2 = sheet["rect"]
 	var expected: Array = []
 	for code: String in repo.burgs:
@@ -63,7 +63,7 @@ func test_a_town_note_says_size_works_souls_and_height() -> void:
 
 func test_route_names_are_never_upside_down() -> void:
 	for s: Dictionary in WarSheets.series(repo):
-		var fine := WarFinePrint.strokes(repo, state, s, int(repo.bal("war_sheet_texture_px")), null)
+		var fine := WarFinePrint.strokes(repo, SuiteData.land(repo, state), s, int(repo.bal("war_sheet_texture_px")), null)
 		for rt: Dictionary in fine["routes"]:
 			assert_between(float(rt["angle"]), -PI * 0.5 - 0.001, PI * 0.5 + 0.001, String(rt["text"]))
 		if not (fine["routes"] as Array).is_empty():
@@ -74,8 +74,8 @@ func test_route_names_are_never_upside_down() -> void:
 func test_fine_boxes_never_touch_a_town_name() -> void:
 	for s: Dictionary in WarSheets.series(repo).slice(0, 12):
 		var k := float(int(repo.bal("war_sheet_texture_px"))) / (s["rect"] as Rect2).size.x
-		var ink := WarSheetInk.strokes(repo, state, s, int(repo.bal("war_sheet_texture_px")))
-		var fine := WarFinePrint.strokes(repo, state, s, int(repo.bal("war_sheet_texture_px")), null)
+		var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, int(repo.bal("war_sheet_texture_px")))
+		var fine := WarFinePrint.strokes(repo, SuiteData.land(repo, state), s, int(repo.bal("war_sheet_texture_px")), null)
 		var towns: Array = (ink["towns"] as Array).map(func(t: Dictionary) -> Rect2: return WarSheetInk.town_label_box(repo, t))
 		for m: Dictionary in fine["marks"]:
 			for box: Rect2 in towns:
@@ -97,11 +97,11 @@ func test_contour_figures_keep_off_the_roads_trails_and_rivers() -> void:
 		sheets[WarSheets.sheet_of(repo, Units.position_of(repo, state, r))] = true
 	for si: int in sheets:
 		var s: Dictionary = WarSheets.series(repo)[si]
-		var ink := WarSheetInk.strokes(repo, state, s, tex)
+		var ink := WarSheetInk.strokes(repo, SuiteData.land(repo, state), s, tex)
 		var lines: Array = (ink["roads"] as Array) + (ink["trails"] as Array)
 		for rv: Dictionary in ink["rivers"]:
 			lines.append(rv["poly"])
-		for f: Dictionary in WarFinePrint.strokes(repo, state, s, tex, bake)["figures"]:
+		for f: Dictionary in WarFinePrint.strokes(repo, SuiteData.land(repo, state), s, tex, bake)["figures"]:
 			checked += 1
 			for poly: PackedVector2Array in lines:
 				for i in poly.size() - 1:
@@ -116,7 +116,7 @@ func test_fine_marks_and_the_names_of_sheet_marks_are_fine_print() -> void:
 	var found_name := false
 	for s: Dictionary in WarSheets.series(repo):
 		var r: Rect2 = s["rect"]
-		var fine := WarFinePrint.strokes(repo, state, s, tex, null)
+		var fine := WarFinePrint.strokes(repo, SuiteData.land(repo, state), s, tex, null)
 		var labels: Array = (fine["places"] as Array).map(func(p: Dictionary) -> String: return String(p["label"]))
 		for m: Dictionary in WarMarks.inked(repo, ""):
 			if not r.grow(-r.size.x * 0.1).has_point(m["at"]):
@@ -146,7 +146,7 @@ func test_a_works_town_says_what_it_makes_under_its_note() -> void:
 	assert_eq(WarFinePrint.works_note(repo, w), expected)
 	var b := repo.burgs[code]
 	var sheet: Dictionary = WarSheets.series(repo)[WarSheets.sheet_of(repo, b.at)]
-	var fine := WarFinePrint.strokes(repo, state, sheet, int(repo.bal("war_sheet_texture_px")), null)
+	var fine := WarFinePrint.strokes(repo, SuiteData.land(repo, state), sheet, int(repo.bal("war_sheet_texture_px")), null)
 	var texts: Array = (fine["notes"] as Array).map(func(n: Dictionary) -> String: return String(n["text"]))
 	var works_here := 0
 	for c: String in works:
@@ -160,6 +160,6 @@ func test_town_notes_appear_under_their_names() -> void:
 	# the note sits below its town's own box, never counted against it
 	var shown := 0
 	for s: Dictionary in WarSheets.series(repo).slice(0, 200):
-		var fine := WarFinePrint.strokes(repo, state, s, int(repo.bal("war_sheet_texture_px")), null)
+		var fine := WarFinePrint.strokes(repo, SuiteData.land(repo, state), s, int(repo.bal("war_sheet_texture_px")), null)
 		shown += (fine["notes"] as Array).filter(func(n: Dictionary) -> bool: return String(n["text"]).contains(" souls · ")).size()
 	assert_gt(shown, 0)

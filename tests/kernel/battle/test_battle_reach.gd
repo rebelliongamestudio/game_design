@@ -34,7 +34,7 @@ func _fixture(apart_m := 4000, standoff := false) -> Dictionary:
 	state.battles.assign([battle])
 	BattleFormation.ensure(battle)
 	BattleDeployment.choose_ground(repo, state, battle)
-	return {"repo": repo, "state": state, "a": a, "enemy": enemy, "battle": battle, "events": []}
+	return {"repo": repo, "state": state, "a": a, "enemy": enemy, "battle": battle, "events": [] as Array[BattleNews]}
 
 
 func _at(f: Dictionary, code: String) -> Vector2i:
@@ -66,13 +66,13 @@ func _day(f: Dictionary) -> bool:
 
 
 func _rounds(f: Dictionary) -> Array:
-	return (f.events as Array).filter(func(e: Dictionary) -> bool: return e.kind == "round")
+	return (f.events as Array).filter(func(e: BattleNews) -> bool: return e.kind == "round")
 
 
-func _lost(round: Dictionary) -> int:
+func _lost(round: BattleNews.Round) -> int:
 	var lost := 0
-	for result: Dictionary in round.results.values():
-		lost += int(result.dead) + int(result.wounded)
+	for code in round.results:
+		lost += round.results[code].dead + round.results[code].wounded
 	return lost
 
 
@@ -102,8 +102,8 @@ func test_a_pursuit_closes_on_a_withdrawal_that_is_held() -> void:
 		assert_false(ended, "the battle stands while the pursuit closes and fights")
 		assert_true(BattleEngagement.reaches(f.repo, f.state, f.a, f.enemy), "the pursuer reaches it")
 		assert_gt(_rounds(f).size(), 0, "and fights it")
-		for round: Dictionary in _rounds(f):
-			assert_gt(_lost(round), 0, "round %d costs men" % int(round.round))
+		for round: BattleNews.Round in _rounds(f):
+			assert_gt(_lost(round), 0, "round %d costs men" % round.round)
 
 
 func test_a_pursuer_steps_no_farther_than_a_days_deployment() -> void:
@@ -170,8 +170,8 @@ func test_pursuing_archers_stop_within_their_reach() -> void:
 	assert_false(BattleCells.touch(f.repo, _at(f, f.a), _at(f, f.enemy)), "never into contact")
 	assert_true(BattleRanged.fires(f.repo, f.state, f.battle, f.a), "in range and shooting")
 	assert_gt(_rounds(f).size(), 0)
-	for round: Dictionary in _rounds(f):
-		assert_gt(_lost(round), 0, "round %d costs men" % int(round.round))
+	for round: BattleNews.Round in _rounds(f):
+		assert_gt(_lost(round), 0, "round %d costs men" % round.round)
 
 
 ## Only a field battle has pursuers: at a town the defenders keep their posts and SiegeStorm

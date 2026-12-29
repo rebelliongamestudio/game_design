@@ -42,8 +42,8 @@ static func refusal(session: Session, drafting: bool, action_code: String, code:
 		req.params["x"] = here.x
 		req.params["y"] = here.y   # where it stands: "already there" is no reason against a march
 	# a draft costs nothing until sealed: in the war room only the place can refuse it
-	var err := session.kernel.engine.actions.validate_place(req, session.kernel.state) if drafting \
-		else session.kernel.engine.actions.validate(req, session.kernel.state)
+	var err := session.kernel.orders.place_refusal_of(req) if drafting \
+		else session.kernel.orders.refusal_of(req)
 	# The one refusal a MARCH cannot answer yet is about the ground it has not
 	# been aimed at; everything else is a real reason to grey the row out.
 	if action_code == "ARMY_MARCH" and Msg.key_of(err) in ["order.refused.march_into_sea", "order.refused.fleet_inland", "order.refused.off_map",
@@ -75,7 +75,7 @@ static func march_here_row(session: Session, codes: Array, at: Vector2) -> Dicti
 	var going: Array = who_goes(session, false, codes)["going"]
 	var why := Msg.ok() if not going.is_empty() else refusal(session, false, "ARMY_MARCH", String(codes[0]))
 	var town := ArmyTerrain.town_at(data, at)
-	var siege := town != "" and ArmySieges.can_besiege(data, state, data.resolve_realm("player_realm"), town)
+	var siege := town != "" and session.kernel.sieges.can_besiege(town)
 	var said := {"n": maxi(going.size(), 1)}
 	return {"label": Words.say(data, state, "ui.map.army.besiege_here" if siege else "ui.map.army.march_here", said),
 		"hint": Words.say(data, state, "ui.map.army.besiege_here_hint" if siege else "ui.map.army.march_here_hint"),
@@ -140,7 +140,7 @@ static func spy_row(session: Session, town: String) -> Dictionary:
 	return {"label": Words.say(data, state, "ui.map.army.send_spy"),
 		"hint": Words.say(data, state, "ui.map.spy.send", {"n": session.kernel.couriers.spy_days_to(data.burgs[town].at),
 			"gold": spy_gold(data)}),
-		"why": Words.text(data, state, session.kernel.engine.actions.validate(spy_req(data, town), state))}
+		"why": Words.text(data, state, session.kernel.orders.refusal_of(spy_req(data, town)))}
 
 
 static func spy_req(data: DataRepository, town: String) -> ActionRequest:
@@ -149,7 +149,7 @@ static func spy_req(data: DataRepository, town: String) -> ActionRequest:
 
 ## All the gold a spy takes: the order's own cost and his fee.
 static func spy_gold(data: DataRepository) -> int:
-	return int(OrderCost.gold_of(data, "SPY_SEND")) + CourierSystem.fee_gold(data, CourierKind.SPY)
+	return int(OrderCost.gold_of(data, "SPY_SEND")) + CourierKind.fee_of(data, CourierKind.SPY)
 
 
 ## The confirm's row that has `codes` besiege `town`: greyed with the reason where the kernel would
@@ -158,13 +158,10 @@ static func spy_gold(data: DataRepository) -> int:
 static func siege_row(session: Session, codes: Array, town: String, drafting: bool, carry := -1, supply := "") -> Dictionary:
 	var data := session.kernel.data
 	var state := session.kernel.state
-	var realm := data.resolve_realm("player_realm")
-	if town == "" or codes.is_empty() or not ArmySieges.can_besiege(data, state, realm, town):
+	if town == "" or codes.is_empty() or not session.kernel.sieges.can_besiege(town):
 		return {}
-	var why: Variant = ArmySieges.unknown_refusal(data, state, town)
+	var why := session.kernel.sieges.refusal(codes, town)
 	var spy := spy_row(session, town) if Msg.key_of(why) == "order.refused.task_siege_unknown" else {}
-	if Msg.is_ok(why):
-		why = ArmyTasks.preview(data, state, realm, ArmySieges.order_for(data, state, codes, town).params).error
 	var row := {"label": Words.say(data, state, "order.route.besiege.label", {"town": town}),
 		"hint": Words.say(data, state, "order.route.besiege.hint"), "why": Words.text(data, state, why), "spy": spy}
 	if not drafting and row["why"] == "":
@@ -173,7 +170,7 @@ static func siege_row(session: Session, codes: Array, town: String, drafting: bo
 			fee += session.kernel.couriers.fee_of(code)
 		for req in siege_reqs(session, codes, town, carry, supply):
 			fee += int(OrderCost.gold_of(data, req.action_code))
-			why = session.kernel.engine.actions.validate(req, state)
+			why = session.kernel.orders.refusal_of(req)
 			if row["why"] == "" and not Msg.is_ok(why):
 				row["why"] = Words.text(data, state, why)
 		row["hint"] = Words.say(data, state, "order.route.besiege.hint_now", {"fee": fee})
@@ -186,7 +183,7 @@ static func siege_reqs(session: Session, codes: Array, town: String, carry: int,
 	var out: Array[ActionRequest] = []
 	for code: String in codes:
 		out.append_array(stores_reqs(session, code, carry, supply))
-	out.append(ArmySieges.order_for(session.kernel.data, session.kernel.state, codes, town))
+	out.append(session.kernel.sieges.order_for(codes, town))
 	return out
 
 
@@ -198,7 +195,7 @@ static func place_why(session: Session, code: String, to: Vector2, wps: Array) -
 	var params := {"regiment": code, "x": to.x, "y": to.y}
 	if not wps.is_empty():
 		params["waypoints"] = wps.map(func(w: Vector2) -> Array: return [w.x, w.y])
-	return session.kernel.engine.actions.validate_place(ActionRequest.make("ARMY_MARCH", params), session.kernel.state)
+	return session.kernel.orders.place_refusal_of(ActionRequest.make("ARMY_MARCH", params))
 
 
 ## A drawn route checked as the map checks one: {wps, why} — the waypoints a
@@ -253,7 +250,7 @@ static func march_sends(session: Session, codes: Array, to: Vector2, places: Dic
 		var reqs := march_reqs(session, c, places.get(c, to), pairs, carry, town)
 		var why := Msg.ok()
 		for req: ActionRequest in reqs:
-			why = session.kernel.engine.actions.validate(req, session.kernel.state)
+			why = session.kernel.orders.refusal_of(req)
 			if not Msg.is_ok(why):
 				break
 		if Msg.is_ok(why):

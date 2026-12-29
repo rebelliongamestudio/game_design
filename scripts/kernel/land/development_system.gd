@@ -7,7 +7,6 @@ extends RefCounted
 ## carries a reason and is logged in `GameState.development_log`.
 
 const SLOTS: Array = ["player_realm", "raider_realm", "neighbor_realm", "empire_realm"]
-const SCORE_MAX := 1000
 
 
 ## The four slot realms' codes, sorted.
@@ -28,7 +27,7 @@ static func seed(repo: DataRepository, state: GameState) -> void:
 		var entry: Dictionary = state.development.get(realm, {})
 		for axis: String in DevelopmentTier.AXES:
 			if not entry.has(axis):
-				entry[axis] = clampi(int(repo.bal("dev_start_" + axis)), 0, SCORE_MAX)
+				entry[axis] = clampi(int(repo.bal("dev_start_" + axis)), 0, DevelopmentTier.SCORE_MAX)
 			if not entry.has("tier_" + axis):
 				entry["tier_" + axis] = 0
 		state.development[realm] = entry
@@ -100,7 +99,7 @@ static func move(repo: DataRepository, state: GameState, realm: String, axis: St
 	if not state.development.has(realm):
 		return null
 	var before := score(state, realm, axis)
-	var after := clampi(before + delta, 0, SCORE_MAX)
+	var after := clampi(before + delta, 0, DevelopmentTier.SCORE_MAX)
 	var applied := after - before
 	if applied == 0:
 		return null
@@ -151,7 +150,7 @@ static func law_drift(repo: DataRepository, state: GameState, axis: String) -> A
 		if not row.on_axis(axis) or row.once:
 			continue
 		var law := row.law_code
-		var d := LawSystem.def(repo, law)
+		var d := LawRule.def(repo, law)
 		if d == null:
 			continue
 		var v := row.value
@@ -180,7 +179,7 @@ static func law_drift(repo: DataRepository, state: GameState, axis: String) -> A
 static func points_by_law(repo: DataRepository, state: GameState, axis: String) -> Dictionary[String, int]:
 	var out: Dictionary[String, int] = {}
 	for law in repo.laws:
-		var points := decree_points(repo, law, LawSystem.decreed(repo, state, law), axis) if LawDecree.id_of(state, law) > 0 else 0
+		var points := LawRule.decree_points(repo, law, LawSystem.decreed(repo, state, law), axis) if LawDecree.id_of(state, law) > 0 else 0
 		if points != 0:
 			out[law] = points
 	return out
@@ -198,25 +197,7 @@ static func preference(repo: DataRepository, character: Character, axis: String)
 
 ## The sign (-1, 0, 1) a decree of `law` = `value` pushes `axis`.
 static func decree_sign(repo: DataRepository, law: String, value: String, axis: String) -> int:
-	return signi(decree_points(repo, law, value, axis))
-
-
-## The points a decree of `law` = `value` brings `axis` a month: the monthly drift amounts of that value's
-## rows together (a range law's blank-value row counts amount x (value - default)).
-static func decree_points(repo: DataRepository, law: String, value: String, axis: String) -> int:
-	var d := LawSystem.def(repo, law)
-	if d == null:
-		return 0
-	var sum := 0.0
-	for row in repo.law_effects:
-		if row.law_code != law or not row.on_axis(axis) or row.once:
-			continue
-		var amount := row.worth(repo)
-		if row.value == "" and d.is_range():
-			sum += amount * float(int(value) - int(d.default_value))
-		elif row.value == value:
-			sum += amount
-	return roundi(sum)
+	return signi(LawRule.decree_points(repo, law, value, axis))
 
 
 ## The opinion every council minister takes from a decree that shifts an axis:
@@ -248,19 +229,8 @@ static func decree_opinions(repo: DataRepository, state: GameState, law: String,
 ## The untended line: `score` moves toward `dev_start_<axis>` by
 ## min(dev_decay_per_month, distance). null when it does not move.
 static func decay_line(repo: DataRepository, state: GameState, realm: String, axis: String) -> Step:
-	var step := untended(repo, axis, score(state, realm, axis))
+	var step := DevelopmentTier.untended(repo, axis, score(state, realm, axis))
 	return null if step == 0 else Step.new(realm, axis, step, Msg.make("development.reason.untended"))
-
-
-## Where every realm's score on `axis` begins, and where an untended one goes back to.
-static func start_of(repo: DataRepository, axis: String) -> int:
-	return clampi(int(repo.bal("dev_start_" + axis)), 0, SCORE_MAX)
-
-
-## What a month untended does to a score that stands at `at`.
-static func untended(repo: DataRepository, axis: String, at: int) -> int:
-	var gap := start_of(repo, axis) - at
-	return mini(maxi(int(repo.bal("dev_decay_per_month")), 0), absi(gap)) * signi(gap)
 
 
 ## The months until the player's score on `axis` comes to `aim` under the laws as they are decreed, 0 when it
@@ -272,8 +242,8 @@ static func months_to(repo: DataRepository, state: GameState, axis: String, aim:
 	var at := score(state, repo.resolve_realm("player_realm"), axis)
 	var months := 0
 	while at < aim:
-		var next := clampi(at + by, 0, SCORE_MAX)
-		next += untended(repo, axis, next)
+		var next := clampi(at + by, 0, DevelopmentTier.SCORE_MAX)
+		next += DevelopmentTier.untended(repo, axis, next)
 		if next <= at:
 			return -1
 		at = next
@@ -347,7 +317,7 @@ static func ai_lines(repo: DataRepository, state: GameState) -> Array[Step]:
 			continue
 		for axis: String in DevelopmentTier.AXES:
 			var pref := preference(repo, ruler, axis)
-			var target := clampi(int(repo.bal("dev_start_" + axis)) + pref * per_pref, 0, SCORE_MAX)
+			var target := clampi(int(repo.bal("dev_start_" + axis)) + pref * per_pref, 0, DevelopmentTier.SCORE_MAX)
 			var gap := target - score(state, realm, axis)
 			var step := mini(step_max, absi(gap))
 			if step == 0:

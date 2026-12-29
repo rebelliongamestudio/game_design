@@ -129,22 +129,22 @@ func __battle(mix: String, crown: String, seed_value: int) -> Dictionary:
 		if day.status != "complete":
 			push_error("even_sweep: the day waits: %s" % day.error)
 			return out
-		for event: Dictionary in day.journal.battles:
-			if event["kind"] == "start" and main < 0:
-				main = int(event["battle_id"])
-			if int(event.get("battle_id", -1)) != main:
+		for news in day.journal.battles:
+			if news.kind == BattleNews.START and main < 0:
+				main = news.battle_id
+			if news.battle_id != main:
 				continue
-			if event["kind"] == BattleKingsRite.STEP:
+			if news is BattleNews.Rite:
 				out["rite"] = true
-			if event["kind"] == "round":
-				(out["falls"] as Array).append((event["pairs"] as Array).map(func(p: Dictionary) -> Array:
-					return [p["kind"], p["tier"], p["att_power"], p["def_power"]]))
-			if event["kind"] == "end":
+			if news is BattleNews.Round:
+				(out["falls"] as Array).append((news as BattleNews.Round).drawn.pairs.map(func(p: LinePair) -> Array:
+					return [p.kind, p.outcome.tier, p.outcome.att_power, p.outcome.def_power]))
+			if news is BattleNews.Over:
 				if not men.is_empty():
 					out["left_lost"] = int(out["left_men"]) - __fit(state, men[leaver])
 					out["stay_lost"] = int(out["stay_lost"]) - __fit(state, men["def" if leaver == "att" else "att"])
-				out["why"] = event["why"]
-				out["rounds"] = event["rounds"]
+				out["why"] = (news as BattleNews.Over).why
+				out["rounds"] = (news as BattleNews.Over).rounds
 				for record in state.battle_records:
 					for side: String in Battle.SIDES:
 						out["dead"][side] = int(out["dead"].get(side, 0)) + record.personnel.side(side).dead
