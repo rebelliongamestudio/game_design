@@ -35,6 +35,8 @@ static func scene(event: PendingEvent, state: GameState, data: DataRepository) -
 	var told: Variant = StorySource.scene_of(data, event.event_id)
 	if not Msg.is_ok(told):
 		(told["params"] as Dictionary).merge(CouncilSeats.spoken_of(state))
+		if "orks_" in Words.story_scene(data, event.event_id):   # {works_manor}, {Works_manor}
+			(told["params"] as Dictionary).merge(StoryWorks.words(data, state))
 		return told
 	# Legacy saves and hand-built test fixtures may carry a title_key whose
 	# line still lives in templates.csv; fall back to it before giving up.

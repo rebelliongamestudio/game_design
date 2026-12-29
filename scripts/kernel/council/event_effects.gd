@@ -228,6 +228,21 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 					shown = int(fields[0])
 				if shown >= 0:
 					results.append(Effect.Deed.new("show_manor", p[1], "", "", shown))
+			"show_regiment":
+				# show_regiment:<arm> — names the regiment the screen should open: of those of
+				# the arm that take the king's orders the nearest to the story's works
+				# (StoryWorks). Changes no state.
+				if not data.arms.has(p[1]):
+					push_error("EventEffects: no such arm: " + op)
+				var unit := StoryWorks.nearest(data, state, p[1])
+				if unit != "":
+					results.append(Effect.Deed.new("show_regiment", unit))
+			"show_law":
+				# show_law:<law> — names the law the screen should open. Changes no state.
+				if data.laws.has(p[1]):
+					results.append(Effect.Deed.new("show_law", p[1]))
+				else:
+					push_error("EventEffects: no such law: " + op)
 			"harvest_works":
 				# harvest_works:<reason> — the harvest's share from the crown's
 				# own land: harvest_work_grain for each work standing on its
