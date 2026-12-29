@@ -28,7 +28,7 @@ Beyond the King's Words — Chapter 0 Design Doc
 | 选项表 | `data/story/chapter_event_choices.csv` |
 | 分支表 | `data/story/chapter_branches.csv` |
 | 结果台词 | `data/council/templates.csv`（`event_c0_*`） |
-| 插图的 prompt（变体共用原拍的图） | `docs/references/art_prompt_library.md` §8.6 → `assets/imagegen/event_art.csv` |
+| 插图的 prompt（变体共用原拍的图） | `docs/references/art_prompt_library.md` §8.6 → `data/story/event_art.csv` |
 | 测试 | `tests/kernel/council/test_chapter_zero.gd` |
 
 **没有新的 ChapterRunner，也没有第二套事件格式。** 本作已经有一整套事件系统——`EventSystem` 取事件、`TriggerDsl` 判条件、`EventEffects` 执行效果、`StorySource` 读散文、会见窗显示、存档带着走。序章是**这套系统里的一条链**，不是它旁边的第二套东西。为此对内核只加了三样小东西：
@@ -239,10 +239,10 @@ lord_gold 861    unrest 0           legitimacy 50   contentment 50
 python3 assets/imagegen/generate.py --build-csv          # 库 → prompts.csv（已做）
 python3 assets/imagegen/generate.py --ids V-35,V-36 --variants 3   # 先出两张看风格
 python3 assets/imagegen/generate.py --chapter V --variants 2       # 全章
-python3 assets/imagegen/install_map_art.py events        # → assets/2D/events/illustrations/<event_id>.png，1280×533
+python3 assets/imagegen/install_map_art.py events        # → assets/2D/events/illustrations/<art_id>.png，1280×294
 ```
 
-装好之后不需要改任何代码：`ConversationScene._show_event_art` 按 `assets/2D/events/illustrations/<event_id>.png` 找图，找不到就不画那条横幅——所以新克隆的仓库不会因为缺图而坏掉。
+装好之后不需要改任何代码：`data/story/event_art.csv` 写明每个事件用哪一幅（`art_id`），`LookTables.event_picture` 按它找 `assets/2D/events/illustrations/<art_id>.png`。几个事件共用一幅，就写同一个 `art_id`；图只存一份，不复制文件（`test_chapter_zero.gd` 会查）。那一幅还没画，就不画那条横幅。
 
 一致性三条：
 - 人物外貌照抄 `art_prompt_library.md` §2.6 的 `**外貌**` 行；
@@ -271,4 +271,4 @@ python3 assets/imagegen/install_map_art.py events        # → assets/2D/events/
 
 另外两条零碎：图像模型会把 `corn` 画成玉米（麦田一律写 `wheat` + `no maize`）；公爵的 `parti-coloured cotehardie` 总被画成带肩章的轻骑兵制服（在事件图里改写成"黑袍+金绣襟边、无任何肩部装饰"）。
 
-`assets/imagegen/event_art.csv` 的 `seed` 列钉住了每张装进去的那一稿，想换稿只改那一列再跑一次 `install_map_art.py events`。
+`data/story/event_art.csv` 的 `seed` 列钉住了每张装进去的那一稿，想换稿只改那一列再跑一次 `install_map_art.py events`。

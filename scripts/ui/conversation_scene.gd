@@ -791,13 +791,6 @@ static func opinion_band(data: DataRepository, opinion: int) -> String:
 		return "warm"
 	return "civil"
 
-## The event's own illustration, a painting laid above the sheet beside its
-## presenter (chapter 0): assets/2D/events/illustrations/<event_id>.png,
-## installed from the art library's V- chapter by install_map_art.py events. An
-## event with no art installed simply has none — the sheet is complete without
-## it, so a fresh checkout is never broken by a missing render.
-const EVENT_ART_DIR := "res://assets/2D/events/illustrations/"
-
 func _show_narration_busts(b: ConversationBeats.Beat) -> void:
 	var page := b as OpeningNarration.Page
 	for pair: Array in [[narration_left, narration_left_frame, "left", OpeningNarration.LEFT_ID],
@@ -813,12 +806,15 @@ func _show_narration_busts(b: ConversationBeats.Beat) -> void:
 			SpeakerDossier.fill_figure(box, pair[3])
 			box.modulate = Color.WHITE if page.side == pair[2] else narration_dim
 
+## The event's own illustration, a painting laid above the sheet beside its
+## presenter (LookTables.event_picture). An event whose picture is not drawn
+## yet has none, and the sheet is complete without it.
 func _show_event_art(b: ConversationBeats.Beat) -> void:
 	var art: Texture2D = null
 	var matter := b as ConversationBeats.OfEvent
 	if matter != null:
-		var path := EVENT_ART_DIR + matter.event.event_id + ".png"
-		if ResourceLoader.exists(path):
+		var path := LookTables.all().event_picture(matter.event.event_id)
+		if path != "":
 			art = load(path) as Texture2D
 	%EventArt.texture = art
 	%EventPainting.visible = art != null

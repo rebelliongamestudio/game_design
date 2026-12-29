@@ -1,136 +1,185 @@
 extends "res://tools/screens/snapshot_screen.gd"
-## A regiment's camp in a real window, on snapshot_screen's flags. Uses the normal GameRoot and
-## presentation bridge; only the saved scenario is seeded. Pass the usual --hold-line 1 flags, and
-## --p33-case, --p33-phase and --p33-share for the ground, the camp's phase and the day's share.
+## The camps in a real window on the real map, on snapshot_screen's flags (--screen root --resolution WxH
+## --hold-line 1 --zoom3d 260 are needed). For each kind of ground it finds a spot in the realm where the
+## kernel lets a camp stand, and shoots there the camp a regiment lives in and the empty one it leaves,
+## near and at the play zoom, into the folder --camp-out names. --camp-ground a,b shoots only those of
+## GROUNDS; --camp-share S has the camp going up, S of it done. Only the saved scenario is seeded: the
+## pictures are the game's own path (GameRoot, CampMapBridge).
 
-func _seed_hold_line() -> void:
+const GROUNDS: Array[String] = ["field", "wood", "rough", "steep", "water"]
+const ZOOMS := {"near": 260.0, "play": 1000.0}
+## How many frames a camp stands in the view before it is shot, so that the grass, the woods and the men have
+## come, and how many it may take the map to hear of it (its snapshot waits for a share of a frame).
+const WAIT := 40
+const PATIENCE := 600
+const FIRST := 60
+## The camp's ground, world metres: half its width and depth, and its middle past its site.
+const HALF := Vector2(80.0, 52.0)
+const MIDDLE := Vector2(-10.0, 100.0)
+
+## The canopy map is soft at a wood's edge and faint round a hedge: a wood is where it is over this.
+const DENSE := 0.7
+
+var _shots: Array[Dictionary] = []  ## {ground, empty, zoom} each
+var _staged := -1  ## the shot that is staged, by its place in _shots
+var _stood := 0  ## frames its camp has been in the map's snapshot
+var _waited := 0
+var _camp_out := "user://camp_review"
+var _camp_share := 1.0
+var _spots: Dictionary = {}  ## ground -> its spot, pack px; INF where the realm has none
+
+
+func _ready() -> void:
 	super()
-	assert(not _war_spread_codes.is_empty(), "--hold-line 1 is required")
+	var grounds := GROUNDS.duplicate()
 	var args := OS.get_cmdline_user_args()
-	var case := "flat"
-	var phase := "camped"
-	var share := 0.0
 	for i: int in range(args.size() - 1):
-		if args[i] == "--p33-case": case = args[i + 1]
-		if args[i] == "--p33-phase": phase = args[i + 1]
-		if args[i] == "--p33-share": share = float(args[i + 1])
+		match args[i]:
+			"--camp-out": _camp_out = args[i + 1]
+			"--camp-share": _camp_share = float(args[i + 1])
+			"--camp-ground": grounds.assign(args[i + 1].split(","))
+	for ground: String in grounds:
+		for empty: bool in [false, true]:
+			for zoom: String in ZOOMS:
+				_shots.append({"ground": ground, "empty": empty, "zoom": zoom})
+	_shot_frame = 1 << 30  # the last shot ends the run
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	if _root == null or _frames < FIRST or not _root.current_screen.has_method("map3d_view"):
+		return
+	if _staged < 0:
+		__next()
+	if _staged >= _shots.size():
+		return
+	var shot := _shots[_staged]
+	_waited += 1
+	_stood = _stood + 1 if __is_drawn(shot) else 0
+	if _stood > WAIT - 8:
+		RenderingServer.force_draw()  # a covered window is not drawn by macOS
+	if _stood == WAIT:
+		_save_shot(_camp_out.path_join("%s_%s_%s.png" % [shot.ground, "empty" if shot.empty else "lived", shot.zoom]))
+		_tell(shot)
+	elif _waited > PATIENCE:
+		push_error("camp %s: the map never heard of it" % shot)
+	else:
+		return
+	__next()
+
+
+## Stages the next shot on a ground the realm has; ends the run after the last.
+func __next() -> void:
+	_staged += 1
+	_stood = 0
+	_waited = 0
+	if _staged >= _shots.size():
+		_shot_frame = _frames + 1
+		return
+	_stage(_shots[_staged])
+	if _spots[_shots[_staged].ground] == Vector2.INF:
+		__next()
+
+
+## Whether the map knows of the shot's camp, and of no other the regiment had.
+func __is_drawn(shot: Dictionary) -> bool:
+	var known: Map3DSnapshot = (_root.current_screen.map3d_view() as Map3DView)._units._camps._snapshot
+	var site := MapCoords.pack_to_metres(session.kernel.data, _spots[shot.ground])
+	var held: Map3DSnapshot.Camp = known.camps.get(String(_war_spread_codes[0]))
+	if shot.empty:
+		return site in known.abandoned_camps
+	return held != null and held.stands.site != null and held.stands.site.at() == site and known.abandoned_camps.is_empty()
+
+
+## The regiment lives in its camp on the shot's ground, or has left it there and stands far off.
+func _stage(shot: Dictionary) -> void:
 	var view: Map3DView = _root.current_screen.map3d_view()
-	var context: Map3DContext = view._ctx
-	view._units.refresh()
-	view._units.camp_size_ratio = 0.3
-	var code := String(_war_spread_codes[0])
-	var entry: Regiment = session.kernel.state.regiments[code]   # read only: the fixture below writes
-	var origin := MapCoords.metres_to_pack(session.kernel.data, entry.at())
-	var at := _site(context, origin, case, view, code)
-	var metres := MapCoords.pack_to_metres(session.kernel.data, at)
+	if not _spots.has(shot.ground):
+		_spots[shot.ground] = _spot(view._ctx, shot.ground)
+		print("camp ground=%s spot=%s" % [shot.ground, _spots[shot.ground]])
+	if _spots[shot.ground] == Vector2.INF:
+		return
+	var site := MapCoords.pack_to_metres(session.kernel.data, _spots[shot.ground])
+	var away := MapCoords.pack_to_metres(session.kernel.data, (_spots[shot.ground] as Vector2) + Vector2(12, 12))
 	session.fixture(func(st: GameState) -> void:
-		var e := Regiment.edit_of(st, code)
-		e.x_m = metres.x
-		e.y_m = metres.y
-		e.dest_x_m = metres.x
-		e.dest_y_m = metres.y
+		var e := Regiment.edit_of(st, String(_war_spread_codes[0]))
+		var stands := away if shot.empty else site
+		e.x_m = stands.x
+		e.y_m = stands.y
+		e.dest_x_m = stands.x
+		e.dest_y_m = stands.y
 		e.camp_town = ""
-		var camp := Regiment.Camp.new()
-		camp.read({"phase": phase, "idle_days": 3, "build_progress": 1000 if phase != "building" else 0,
-			"last_updated_day": st.absolute_day() - 1, "site": {"x_m": metres.x, "y_m": metres.y}})
-		e.camp_state = camp)
-	session.clock.set_day_progress(share)
+		e.camp_state = Regiment.Camp.new()
+		st.abandoned_camps = [] as Array[AbandonedCamp]
+		if shot.empty:
+			AbandonedCamps.leave(st, site)
+			return
+		e.camp_state.phase = CampSystem.CAMPED if _camp_share >= 1.0 else CampSystem.BUILDING
+		e.camp_state.build_progress = int(CampSystem.WHOLE * _camp_share)
+		e.camp_state.last_updated_day = st.absolute_day()
+		e.camp_state.site = Regiment.Site.new(site))
 	view._units._walk.reset()
 	view._units.refresh()
 	_root.day.refresh_map()
-	_at3d = at + Vector2(0, 5)
-	session.fixture()
-	print("p33 fixture case=%s phase=%s share=%.2f site=%s" % [case, phase, share, at])
+	_at3d = view._ctx.to_pack(view._ctx.to_world(_spots[shot.ground]) + MIDDLE * 0.6)
+	_zoom3d = ZOOMS[shot.zoom]
+	frame_camera(view)
 
-func _site(ctx: Map3DContext, origin: Vector2, case: String, view: Map3DView, code: String) -> Vector2:
-	var best := origin
-	var score := -INF
-	var candidates: Array = []
-	var sea_test := Map3DLayerRoads.sea_test(ctx)
-	var woods := Image.load_from_file(ctx.repo.map3d_dir().path_join("bake/woods.png"))
-	var rivers := Map3DRivers.parse(FileAccess.get_file_as_string(ctx.repo.map3d_dir().path_join("rivers.json")), ctx.repo.bal("map3d_river_split_rise_m"))
-	for y: int in range(-12, 13):
-		for x: int in range(-12, 13):
-			var p := origin + Vector2(x, y) * 10.0
-			if not MapEconomy.contains_land(ctx.repo, p): continue
-			var cell := MapEconomy.cell_at(ctx.repo, p)
-			if cell < 0 or MapTerrain.is_water(ctx.repo.cells[cell]): continue
-			var near_town := false
-			for burg: Burg in ctx.repo.burgs.values():
-				near_town = near_town or p.distance_to(burg.at) < 7.0
-			if near_town: continue
-			var w := ctx.to_world(p)
-			if bool(sea_test.call(w)): continue
-			var canopy := false
-			for delta: Vector2 in [Vector2.ZERO, Vector2(-2, 0), Vector2(0, -2), Vector2(0, 2)]:
-				var sample := (ctx.to_world(p + delta) - ctx.bounds.position) / Map3DLayerThemes.FIELD_MAP_M_PER_TEXEL
-				canopy = canopy or woods.get_pixel(clampi(int(sample.x),0,woods.get_width()-1),clampi(int(sample.y),0,woods.get_height()-1)).r > 0.0
-			if canopy: continue
-			var h := ctx.height_at(w)
-			var slope := absf(ctx.height_at(w + Vector2(100, 0)) - h) + absf(ctx.height_at(w + Vector2(0, 100)) - h)
-			if case == "slope" and slope > 10.0: continue
-			var value := slope - p.distance_to(origin) * 0.0001 if case == "slope" else -slope - p.distance_to(origin) * 0.0001
-			if case == "water":
-				var wet := false
-				for d: Vector2 in [Vector2(10, 0), Vector2(-10, 0), Vector2(0, 10), Vector2(0, -10)]:
-					wet = wet or bool(sea_test.call(ctx.to_world(p + d))) or not MapEconomy.contains_land(ctx.repo, p + d)
-				for river in rivers:
-					var points := river.pos
-					for i: int in range(1, points.size()):
-						var closest := Geometry2D.get_closest_point_to_segment(w, Vector2(points[i-1].x,points[i-1].z),Vector2(points[i].x,points[i].z))
-						wet = wet or w.distance_to(closest) < 400.0
-				if not wet: continue
-				value = 10000.0 - slope
-			candidates.append({"at": p, "score": value})
-			if value > score:
-				score = value
-				best = p
-	print("p33 candidates=", candidates.size())
-	candidates.sort_custom(func(a: Dictionary,b: Dictionary) -> bool: return float(a["score"]) > float(b["score"]))
-	if case == "flat" and not candidates.is_empty():
-		var ceiling := float(candidates[0]["score"]) - 1.0
-		candidates = candidates.filter(func(c: Dictionary) -> bool: return float(c["score"]) >= ceiling)
-	var presenter := Map3DUnitCamps.new()
-	var piece: Map3DPiece = view._units._build.pieces[code]
-	var scale_m := piece.build.node.basis.get_scale().x * view._units.camp_size_ratio
-	var shown_best := -1
-	for candidate: Dictionary in candidates.slice(0, 180):
-		var metres := MapCoords.pack_to_metres(ctx.repo, candidate["at"])
-		var camp := Regiment.Camp.new()
-		camp.read({"phase": "camped", "build_progress": 1000, "site": {"x_m": metres.x, "y_m": metres.y}})
-		var snapshot := Map3DSnapshot.new(session.kernel.state.absolute_day())
-		snapshot.camps["review"] = Map3DSnapshot.Camp.new(camp)
-		presenter.apply_snapshot(snapshot)
-		presenter.sync(view._units, ctx, ctx.game, view._qual.road_step(), "review",piece,Vector2.ZERO,0.0,scale_m,view._units.camp_back_m)
-		var facilities: Array = (presenter.camps["review"] as Node3D).get_meta("facilities", [])
-		var shown := facilities.filter(func(f: Dictionary) -> bool: return bool(f["placed"])).size()
-		if shown > shown_best:
-			shown_best = shown
-			best = candidate["at"]
-			score = float(candidate["score"])
-		if shown == 6: break
-	if presenter.camps.has("review"):
-		(presenter.camps["review"] as Node3D).free()
-	print("p33 ground score=", score, " facilities=", shown_best, " candidates=", candidates.size())
-	return best
 
-func _process(delta: float) -> void:
-	if OS.get_cmdline_user_args().has("--p33-animate"):
-		session.clock.set_day_progress(clampf(float(_frames - 12) / 60.0, 0.0, 1.0))
-	super(delta)
-	if _frames == 10 and OS.get_cmdline_user_args().has("--p33-before"):
-		_root.current_screen.map3d_view().apply_snapshot(Map3DSnapshot.new())
-	if _frames == 20 and OS.get_cmdline_user_args().has("--p33-select"):
-		var view: Map3DView = _root.current_screen.map3d_view()
-		var at := (view._hud.armies().unit_rects()[_war_spread_codes[0]] as Rect2).get_center()
-		_real_click(view, at)
-		print("p33 selected=", view.pick_at(at), " selected_armies=", view.selected_armies())
-	if _frames == 40 and _root != null and _root.current_screen.has_method("map3d_view"):
-		var view: Map3DView = _root.current_screen.map3d_view()
-		var camps: Dictionary = view._units._camps.camps
-		for code: String in camps:
-			var camp: Node3D = camps[code]
-			for f: Dictionary in camp.get_meta("facilities", []):
-				var part: Node3D = f["node"]
-				print("p33 part ", part.name, " placed=", f["placed"], " position=", part.global_position, " visible=", part.visible)
-		print("p33 camera=", view._ctx.cam.camera.global_position, " target=", view.context().cam.target, " size=", view.size)
+## What stands of the camp that was shot.
+func _tell(shot: Dictionary) -> void:
+	var camps: Map3DUnitCamps = (_root.current_screen.map3d_view() as Map3DView)._units._camps
+	for camp: Node3D in (camps.empty if shot.empty else camps.camps).values():
+		var seen := (camp.get_meta("facilities", []) as Array).filter(func(f: Dictionary) -> bool: return (f["node"] as Node3D).visible)
+		print("camp %s empty=%s: %d of %d facilities seen" % [shot.ground, shot.empty, seen.size(), Map3DUnitCamps.FACILITIES.size()])
+
+
+## The spot nearest the regiment whose ground is of that kind; INF when there is none.
+func _spot(ctx: Map3DContext, kind: String) -> Vector2:
+	var repo := ctx.repo
+	var origin := MapCoords.metres_to_pack(repo, Regiment.of(session.kernel.state, String(_war_spread_codes[0])).at())
+	var woods := Image.load_from_file(repo.map3d_dir().path_join("bake/woods.png"))
+	var sea := Map3DLayerRoads.sea_test(ctx)
+	ctx.clear_ground.find(ctx, Map3DQualityView.new(repo).road_step())
+	ctx.clear_ground.finish()
+	var built := ctx.clear_ground.find(ctx, Map3DQualityView.new(repo).road_step())
+	var others: Array[Vector2] = []
+	for code: String in session.kernel.state.regiments:
+		if code != String(_war_spread_codes[0]):
+			others.append(MapCoords.metres_to_pack(repo, Regiment.of(session.kernel.state, code).at()))
+	var spots: Array[Vector2] = []
+	for y in range(-60, 61):
+		for x in range(-60, 61):
+			spots.append(origin + Vector2(x, y) * 1.5)
+	spots.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_squared_to(origin) < b.distance_squared_to(origin))
+	for at in spots:
+		if not MapEconomy.contains_land(repo, at) or CampSystem.too_steep(repo, MapCoords.pack_to_metres(repo, at)) \
+				or repo.burgs.values().any(func(burg: Burg) -> bool: return at.distance_to(burg.at) < 7.0) \
+				or others.any(func(other: Vector2) -> bool: return at.distance_to(other) < 8.0):
+			continue
+		var middle := ctx.to_world(at) + MIDDLE
+		var trees := 0
+		var wet := 0
+		var low := INF
+		var high := -INF
+		for i in 25:
+			@warning_ignore("integer_division")
+			var p := middle + HALF * Vector2(i % 5 - 2, i / 5 - 2) * 0.5
+			var texel := Vector2i(((p - ctx.bounds.position) / Map3DLayerThemes.FIELD_MAP_M_PER_TEXEL).floor())
+			trees += int(Rect2i(Vector2i.ZERO, woods.get_size()).has_point(texel) and woods.get_pixelv(texel).r > DENSE)
+			wet += int(bool(sea.call(p)) or not MapEconomy.contains_land(repo, ctx.to_pack(p)))
+			low = minf(low, ctx.height_at(p))
+			high = maxf(high, ctx.height_at(p))
+		var c := [middle - HALF, middle + Vector2(HALF.x, -HALF.y), middle + HALF, middle + Vector2(-HALF.x, HALF.y)]
+		var free := built.clear(PackedVector2Array(c))
+		var fits := false
+		match kind:
+			"field": fits = free and wet == 0 and trees == 0 and high - low < 3.0
+			"wood": fits = free and wet == 0 and trees == 25 and high - low < 12.0
+			"rough": fits = free and wet == 0 and trees == 0 and high - low > 22.0
+			"steep": fits = free and wet == 0 and high - low > 45.0
+			"water": fits = wet > 2 and wet < 10 and trees == 0
+		if fits:
+			print("camp ground=%s rises %.1f m, %d of 25 in the wood" % [kind, high - low, trees])
+			return at
+	return Vector2.INF
