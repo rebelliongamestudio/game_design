@@ -3,7 +3,7 @@ extends RefCounted
 ## The supply roads laid on the war room's sheet: the flowing ones and the
 ## broken (FRONT) ones, drawn dark dashed, read on a state change and laid from
 ## where the pieces stand. With them the enemy's roads and camps the crown knows
-## of (EnemyFood.roads, known_camps), never the truth: a red line with bars across it, whole where his wagons
+## of (SightAnswers.enemy_roads, enemy_camps), never the truth: a red line with bars across it, whole where his wagons
 ## roll and in dashes beyond a cut, as on the 3D map. WarRoomView makes one
 ## (`supply_marks`) over its SupplyFlow, SupplyBroken and EnemyRoad meshes.
 
@@ -56,7 +56,7 @@ func __read_enemy() -> void:
 		return
 	var lines: Array = []
 	var starts: Array = []
-	for road in EnemyFood.roads(host.st.repo, host.state()):
+	for road in host.st.sight.enemy_roads():
 		var open := __on_sheet(road.open)
 		var beyond := __on_sheet(road.beyond)
 		for way in open:
@@ -72,10 +72,10 @@ func __read_enemy() -> void:
 			@warning_ignore("integer_division")
 			enemy_labels.append(EnemySupplyPlate.RoadLabel.new(way[way.size() / 2], road.age))
 	enemy.mesh = WarSupplyFlow.ribbon(lines, starts)
-	for camp in EnemyFood.known_camps(host.st.repo, host.state()):
-		var at := EnemyFood.camp_px(host.st.repo, host.state(), camp)
-		if host.st.rect.has_point(at):
-			enemy_camps[camp] = at
+	var known := host.st.sight.enemy_camps()
+	for camp in known:
+		if host.st.rect.has_point(known[camp]):
+			enemy_camps[camp] = known[camp]
 
 
 ## What of `ways` lies on the sheet, pack px.

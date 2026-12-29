@@ -313,7 +313,7 @@ func card_of(target: MapTarget) -> Variant:
 		MapTarget.Kind.REGIMENT: return MapRegiments.army_card(repo, target.code, state)
 		MapTarget.Kind.CAMP: return CampCards.card(repo, state, target.code)
 		MapTarget.Kind.COURIER: return CourierCard.card(repo, state, target.id)
-		MapTarget.Kind.LANDMARK: return LineCard.new(MapTargets.label(repo, target, state), MapObjects.landmark_lines(repo, state, target.cell))
+		MapTarget.Kind.LANDMARK: return LineCard.new(session.kernel.sight.name_of(target), MapObjects.landmark_lines(repo, state, target.cell))
 	return null
 
 
@@ -484,7 +484,7 @@ func __draw_facts(card: FactCard) -> void:
 ## The way from a besieged town's card, or a besieger's, to the page the siege is commanded from. It stands
 ## under the card's facts, not among its orders, so that nobody has to scroll to find it.
 func __show_siege_way(card: FactCard) -> void:
-	__siege_town = SiegeOrders.town_on_card(session.kernel.data, session.kernel.state, card.kind, card.code)
+	__siege_town = session.kernel.sieges.town_on_card(card.kind, card.code)
 	__siege.text = Words.say(session.kernel.data, session.kernel.state, "ui.siege.open")
 	__siege.visible = __siege_town != ""
 
@@ -497,7 +497,7 @@ func __show_head(card: FactCard) -> void:
 	_shield.set_arms(MapPalette.color_of(data, card.kingdom_code), card.initial)
 	# a regiment, and the courier riding with its orders, fly the kingdom's arms
 	_shield.set_texture(HouseArms.texture_of_kingdom(data, card.kingdom_code) if card.kind in ["army", "courier", "realm"]
-		else HouseArms.texture_of_house(data, state, card.house))
+		else HouseArms.texture_of_house(data, session.kernel.land, card.house))
 	_title.text = Words.text(data, state, card.title)
 	_subtitle.text = Words.text(data, state, card.subtitle)
 	_subtitle.visible = _subtitle.text != ""
@@ -817,7 +817,7 @@ func _fill_army_group(card: FactCard.Army) -> void:
 	var group := card.group
 	# the selection only belongs to the card the map just showed (a card shown otherwise has none)
 	var picked: Array = __shown.codes if __shown != null else []
-	var mine := picked.filter(func(c: String) -> bool: return ArmyGroups.eligible(session.kernel.data, session.kernel.state, c))
+	var mine := picked.filter(func(c: String) -> bool: return session.kernel.units.may_join_a_group(c))
 	var same := group != null and mine.size() == group.codes.size() \
 		and mine.all(func(c: String) -> bool: return c in group.codes)
 	if mine.size() >= int(session.kernel.data.bal("army_group_min_members")) and not same:

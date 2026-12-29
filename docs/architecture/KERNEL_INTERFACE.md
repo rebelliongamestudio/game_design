@@ -118,7 +118,7 @@ not. One that brings something back is a small class that extends it, in its giv
 | Query (args) | Returns |
 |---|---|
 | `pending_decision()` | the decision the day waits on (`{token, kind, battle_id, choices, ...}`), `{}` when none. `kind`: `encounter` (a face-off's notice, `continue`), `battle_event` (`BattleEvents`), `siege_terms` (`SiegeTerms`: no `battle_id`, the `siege` instead; `accept`, `refuse`, or `continue` alone when it tells the king that what he agreed to is off), `siege_event` (`SiegeMine`: the `siege` too; the answers to EV-36), `parley` (`BattleParley`), a `step` at a time: `envoys` (`BattleEnvoys`: `called` is the enemy's opening, `pay:<gold>`, `truce`, `leave` or `defiance`; choices `accept`, `offer:<term>`, `refuse`), then `duel` (`called` is the enemy's champion; choices `champion:<id>`, `pass` or `refuse`), then `rite` (`BattleKingsRite`: choices `raise:<id>`, `pray`, `strike`, `pass`), `tactics` (`BattleTacticChoice`: the choice `commanders` takes every commander's pick, and `<unit>=<tactic>,…` names some or all; a small force of the crown's answers with one of `SmallForce.CHOICES`, and a break-out ends the battle at once) |
-| `battle_view()` | a `BattleView` (`BattlePresentation.snapshot`): what the crown knows of its battles, made new for each call from copied facts and delivered estimates, never battle truth. `decision` is the waiting decision as its window shows it, a `DecisionView` by kind (`BattlePresentation.decision` makes the same of `pending_decision()`); the war room reads a unit's tasks as a `TaskView` and prices one with `BattlePresentation.task_quote` |
+| `battle_view()` | a `BattleView` (`BattlePresentation.snapshot`): what the crown knows of its battles, made new for each call from copied facts and delivered estimates, never battle truth. `decision` is the waiting decision as its window shows it, a `DecisionView` by kind (`kernel.battles.decision` makes the same of `pending_decision()`); the war room reads a unit's tasks as a `TaskView` and prices one with `kernel.battles.task_quote` |
 | `event_costs()` | what each choice of the pending event would take: choice id -> `EventSystem.Cost`; `{}` when none waits. A what-if: each choice is answered on a copy |
 | `order_cost(req: ActionRequest)` | what the order would take now, as an `EventSystem.Cost`; null when it would be refused. A what-if: it is run on a copy |
 | `review_drafts()` | the war room's resolutions as they would be sealed now: a what-if |
@@ -340,11 +340,12 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 - **Read a `GameState` field directly** only for a change key or when nothing answers it yet.
 - **An answer asked for every frame** is laid out once a kernel step for all who ask, and replaced as a
   whole. The state changes only in a step, so nothing has to be dropped in between. It is done where a
-  measurement asks for it.
+  measurement asks for it: a small rule, such as where a unit stands, takes no longer than looking a kept
+  answer up. `KernelAnswers`, the base of every subject's class, says when to begin anew.
 - Never keep a reference to a state dictionary across a new `revision`; the kernel may
   replace it.
 - The player sees only what reached the king. `Intel`, `Sight` and
-  `BattlePresentation` decide that; a view never reads `foes` or `battles` to show the
+  `BattlePresentation` decide that, and `kernel.sight` answers by them; a view never reads `foes` or `battles` to show the
   enemy's truth. In DEV MODE (`DevMode.on`) they show the truth, and what is hidden by other means is
   written beside what the king was told by `DevTruth` alone, which answers with nothing while it is off.
   A rule, and whatever the save keeps, never asks for DEV MODE.
@@ -353,18 +354,24 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 
 | Need | Call |
 |---|---|
-| A unit's roster row / its record | `Units.row(repo, code, state)`, `Units.record(state, code)`, `Units.record_or_start(repo, state, code)`, `Units.at_m(repo, state, code)`, `Units.can_fight(repo, state, code)` |
-| The player's or a realm's units | `Units.regiments_of(repo, realm, state)`, `Units.piece_of`, `Units.arm_of` |
-| One thing on the map: a pick, a selection, a card's or an order's target, a letter's subject | `MapTarget`: a constructor for each kind, `same_as`; what the map knows of it now, `MapTargets`: `on_map`, `label`, `realm_in`, and `MapManors.province_at`; a letter's is `Missive.subject`. Two kinds lie nowhere on the map and only a letter is about them: a flow of the LEDGER and a faction |
-| Positions | `Units.position_of`, `MapCoords.metres_to_pack`, `MapCoords.pack_to_metres`, `MapCoords.metres_per_pack_px`, `ArmyRoute.order_of`, `ArmyRoute.curve_px` |
-| Counts | `ArmySystem.fit_count`, `ArmySystem.wounded_count`, `MilitaryRoster.fit(state, code)`, `MilitaryRoster.living(state, code)`, `MilitaryQuality.profile` |
-| Commander, cohorts | `UnitRoster.commander_of(state, code)`, `UnitRoster.cohort_ids_of(state, code)` |
-| Battles | `Battle.of(state, code)`, `Battle.by_id`, `BattlePresentation.snapshot`, whether the crown's men are at blows: `BattlePresentation.is_fighting`; a unit's strength as the crown knows it: `KnownStrength.of(repo, state, battle, code)`, and of a foe in a battle that is over: `KnownStrength.of_record(repo, record, side)` |
-| Land and towns | `MapManors.province_of`, `MapManors.owner_of`, `MapManors.label_of`, `MapManors.crown`, `MapOwnership.owner_of`, `MapTerrain.is_water`, `MapTerrain.cell_center` |
-| Supply | `SupplyLines.line`, `SupplyLines.road_between_px`, `SupplyRoad.of`, `SupplyRoad.months`, `SupplyRoad.route_px`, `RoadLoss.of` |
+| The units | `kernel.units` (`UnitAnswers`), by a unit's code: `row`, `of_realm`, `label_of`, `realm_of`, `is_foe`, `commander_of`, `position_of`, `order_of`, `facing_of`, `destination_of`, `road_of`, `day_march_m`, `fit` and the rest of its methods. The 3D map asks its own, `Map3DGameView.units`, which answers for the state the map was fed |
+| The people at court | `kernel.people` (`PeopleAnswers`): `present`, `reachable`, `listeners`, `speaker_for`, `addressed_absent`; by a person's id `ties_of`, `memory_of`, `knowledge_of`, `removal_of`; `inquiry_told` |
+| Couriers and decrees | `kernel.couriers` (`CourierAnswers`): `days_to_unit`, `days_to`, `spy_days_to`, `fee_of`, `riding_march`, `setting_out`, `ride_ahead`; by a law's code `decree_reach`, `decree_quote`, `decree_untold`. The 3D map asks its own, `Map3DGameView.rides` |
+| What the king knows | `kernel.sight` (`SightAnswers`), the map's `Map3DGameView.sight`, the war room's `WarRoomViewState.sight`. The armies: `units` (codes: his own and the foes in sight), `foes`, `sees`, `ghosts`, `scouting`, `strengths`, `reckoned_men`, `men_drawn`, `reading_of`, `awaits_report`, `abandoned_camps`. The enemy's food: `enemy_roads`, `enemy_camps`. The land: `manors_in_full`, `manor_bars`, `manor_bar` |
+| Which arm, which piece | `Units.arm_of(repo, unit)`, `Units.piece_of(repo, unit)` |
+| One thing on the map: a pick, a selection, a card's or an order's target, a letter's subject | `MapTarget`: a constructor for each kind, `same_as`; what the map knows of it now, `kernel.sight`: `placed`, `name_of`, `realm_of`, and `MapManors.province_at`; a letter's is `Missive.subject`. Two kinds lie nowhere on the map and only a letter is about them: a flow of the LEDGER and a faction |
+| Places and roads | `MapCoords.metres_to_pack`, `MapCoords.pack_to_metres`, `MapCoords.metres_per_pack_px`, `ArmyRoute.curve_px` |
+| Counts | `ArmySystem.wounded_count`, `MilitaryRoster.living(state, code)`, `MilitaryQuality.profile` |
+| Cohorts | `UnitRoster.cohort_ids_of(state, code)` |
+| Battles | `kernel.battles` (`BattleAnswers`), by a unit's code or a battle's id: how a unit stands in its battle, `stand_of`; `fights`, `is_on`, `crown_is_fighting`, `battle_of`, `name_of`; for the windows and the map `contact`, `decision`, `talk_result`, `rite_result`, `map_view`; for an order `task_view`, `task_quote`, `retreat_text`, `march_warning`. The 3D map asks its own, `Map3DGameView.battles`. A unit's strength as the crown knows it: `kernel.sight.strengths`, and of a foe in a battle that is over: `KnownStrength.of_record(repo, record, side)` |
+| Land and towns | `kernel.land` (`LandAnswers`): who holds a province, a manor or a town (`realm_of`, `provinces_of`, `holdings` of the whole map, `realm_of_town`, `province_of_town`, `realm_at` a target), the crown (`crown`, `home_province`, `crown_people`), what the map draws (`name_grounds`, `borders`, `outline_of`, `weather_of`; `border_key` is the change key), `place_label`, and every manor at once with what the king knows of it, `manors`. The 3D map asks its own, `Map3DGameView.land`; for a state no kernel steps (the title's preview) a view makes its own `LandAnswers`. From the tables alone: `MapManors.label_of`, `MapTerrain.is_water`, `MapTerrain.cell_center` |
+| The realm | `kernel.realm` (`RealmAnswers`): the month's change key `month_key`, `is_reckoned`, and `reckon_a_part` to spread the reckoning over frames; its `strength`, `told_strength_of` another realm, `is_at_court`, `faction_leader`, `is_hazard_active`, and what the model may move: `world_fields`, `is_own_field` |
+| Sieges of the crown's | `kernel.sieges` (`SiegeAnswers`), by the town's code: `is_ours`, `commander_of`, `town_on_card` |
+| What the realm learns | `kernel.learning` (`LearningAnswers`): an axis's `score`, `months_to`, `points_by_law`, what is `chosen`, how a thing stands (`stand_of`), `waiting` |
+| Supply | `kernel.supply` (`SupplyAnswers`), the map's `Map3DGameView.supply`. The lines: `town_of`, `rate_of`, `lines_in`, `route_of`, `cut_roads`. A town to be chosen: `towns_for`, `towns_for_march`, `may_keep`, `nearest_first`. What it would cost: `quote`, `quote_to`, `day_fee_milli`, `stock_days`. A road by itself: `SupplyLines.road_between_px`; the month's lines: `SupplyRoad.months` |
 | Letters | `MissiveLog.find`, `Calendar.date_of_day` |
-| World ledger | `WorldFigures.value_of(repo, state, path)`; a figure of the realm by its metric's name, `RealmFigures.now(repo, state, name)`: the army's quality is no key of `state.metrics` but the mean of the regiments' training (`ArmyTraining`) |
-| Laws | `LawSystem.def`, `CampLaws.received`; what one would do at another value, `LawAhead.of` (it settles a copy: keep the answer until what it read changes); who minds a decree that was given, `LawJudgement.objection` |
+| World ledger | A figure of the realm by its metric's name, `RealmFigures.now(repo, state, name)`: the army's quality is no key of `state.metrics` but the mean of the regiments' training (`ArmyTraining`) |
+| Laws | `kernel.laws` (`LawAnswers`): `decreed`, `decree_id`; `LawSystem.def`, `CampLaws.received`; what one would do at another value, `LawAhead.of` (it settles a copy: keep the answer until what it read changes); who minds a decree that was given, `LawJudgement.objection` |
 | War room | `WarDraft.of`, `WarDrafts.any`, `WarPlans.*`, `WarGround.side_at`, `WarGround.on_land`, `WarSheets.series`, `WarRoom.on_sheet`, `WarFront.*` |
 | Costs | `OrderCost.gold_of`, `OrderCosts.opinion_seats_of` |
 

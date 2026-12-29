@@ -37,7 +37,7 @@ func show_for(who: String) -> void:
 func refresh() -> void:
 	var state := __host.session.kernel.state
 	var known := state != null and state.characters.has(__who)
-	var here := known and FactionSystem.at_kings_court(__host.session.kernel.data, state, __who)
+	var here := known and __host.session.kernel.realm.is_at_court(__who)
 	var held := known and (state.characters[__who] as Character).is_held()
 	(__host.get_node("%PersonOrders") as Control).visible = here or held
 	(__host.get_node("%InquiryButton") as Control).visible = here
@@ -63,7 +63,7 @@ func __fill_inquiry() -> void:
 		under = Msg.make("ui.dossier.inquiry", {"gold": roundi(OrderCost.gold_of(data, Inquiries.ORDER)),
 			"days": int(data.bal("inquiry_days"))})
 	elif state.inquiry != null and state.inquiry.who == __who:
-		under = Inquiries.begun(state)
+		under = __host.session.kernel.people.inquiry_told()
 	var button := __host.get_node("%InquiryButton") as Button
 	button.text = UiPalette.command_label(Words.text(data, state, order.label))
 	button.disabled = not order.allowed()
@@ -112,13 +112,11 @@ func __price_of_freeing() -> Array[Dictionary]:
 func __price_of_removal() -> Array[Dictionary]:
 	var data := __host.session.kernel.data
 	var state := __host.session.kernel.state
-	var costs := {"cell": absi(Punishments.legitimacy_of(data, state, __who, Punishments.IMPRISON)),
-		"exile": absi(Punishments.legitimacy_of(data, state, __who, Punishments.EXILE))}
-	var out: Array[Dictionary] = [Msg.make("ui.dossier.removal_proven" if Punishments.is_proven(data, state, __who)
-		else "ui.dossier.removal", costs)]
-	var kin := Punishments.kin_of(data, state, __who).size()
-	if kin > 0:
-		out.append(Msg.make("ui.dossier.feud", {"n": kin}))
+	var price := __host.session.kernel.people.removal_of(__who)
+	var out: Array[Dictionary] = [Msg.make("ui.dossier.removal_proven" if price.proven else "ui.dossier.removal",
+		{"cell": absi(price.cell), "exile": absi(price.exile)})]
+	if price.kin > 0:
+		out.append(Msg.make("ui.dossier.feud", {"n": price.kin}))
 	var seat := (state.characters[__who] as Character).seat
 	if seat != "":
 		out.append(data.seats[seat].vacancy_told())

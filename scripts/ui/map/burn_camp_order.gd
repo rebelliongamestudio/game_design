@@ -39,7 +39,7 @@ func choices(session: Session) -> Array[Dictionary]:
 	for code in __near:
 		if session.kernel.state.regiments.has(code):
 			out.append({"code": code, "named": Msg.make("words.regiment", {"regiment": code}), "force": Msg.make("order.sheet.force",
-				{"men": Msg.num(MilitaryRoster.fit(session.kernel.state, code)), "km": __km_off(session, code)})})
+				{"men": Msg.num(session.kernel.units.fit(code)), "km": __km_off(session, code)})})
 	return out
 
 

@@ -40,8 +40,7 @@ static func control_points(a: Map3DAim, c: Map3DContext, game: Map3DGameView, u:
 
 ## A unit's way through `waypoints` to `end`, pack px, from its piece as drawn.
 static func way_points(code: String, waypoints: Array, end: Vector2, c: Map3DContext, game: Map3DGameView, u: Map3DLayerUnits) -> Array:
-	var st := game.state()
-	var from := Units.position_of(c.repo, st, Units.row(c.repo, code, st))
+	var from := game.units.position_of(code)
 	var shown: Dictionary = u.drawn_positions()
 	if shown.has(code):
 		from = c.to_pack(shown[code])

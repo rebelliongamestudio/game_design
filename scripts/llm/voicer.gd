@@ -50,23 +50,23 @@ static func scene(event: PendingEvent, state: GameState, data: DataRepository) -
 ## speaker's narrative and the impacts. Busy or failing degrades — no state
 ## moves without a validated reply. `cb` gets a CourtAnswer.
 func order(text: String, speaker_id: String, state: GameState,
-		data: DataRepository, cb: Callable) -> void:
+		data: DataRepository, laws: LawAnswers, land: LandAnswers, realm: RealmAnswers, people: PeopleAnswers, cb: Callable) -> void:
 	if __ordering:
 		cb.call(CourtAnswer.refused(Msg.make("ui.court.busy")))
 		return
 	__ordering = true
-	var p := PromptBuilder.order_prompts(text, speaker_id, state, data)
+	var p := PromptBuilder.order_prompts(text, speaker_id, state, data, laws, land, realm, people)
 	__ask(p, "model_order", func(ok: bool, raw: String) -> void:
 		__ordering = false
 		if not ok:
 			print("No reply to a typed order: ", raw)
-		cb.call(ResponseValidator.parse_order(raw, data, state) if ok else CourtAnswer.refused(Msg.make("ui.court.no_answer"))))
+		cb.call(ResponseValidator.parse_order(raw, data, realm) if ok else CourtAnswer.refused(Msg.make("ui.court.no_answer"))))
 
 
 ## Both speeches of a council debate in one call. `cb` gets a DebateLines, or null when no
 ## usable reply came: the template lines stand then.
-func debate(quarrel: CouncilDebate, state: GameState, data: DataRepository, cb: Callable) -> void:
-	__ask(PromptBuilder.debate_prompts(quarrel, state, data), "model_voice", func(ok: bool, raw: String) -> void:
+func debate(quarrel: CouncilDebate, state: GameState, data: DataRepository, people: PeopleAnswers, cb: Callable) -> void:
+	__ask(PromptBuilder.debate_prompts(quarrel, state, data, people), "model_voice", func(ok: bool, raw: String) -> void:
 		cb.call(ResponseValidator.parse_debate(raw, data) if ok else null))
 
 

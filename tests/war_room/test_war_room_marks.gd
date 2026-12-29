@@ -322,7 +322,7 @@ func test_a_marching_column_keeps_its_arrow_from_where_its_piece_is_drawn() -> v
 		assert_eq(fill.colour, "blue")
 
 
-## The enemy's road lies on the table as far as the crown knows it (EnemyFood.roads): none before there is news of the
+## The enemy's road lies on the table as far as the crown knows it (SightAnswers.enemy_roads): none before there is news of the
 ## host, then one whole line with the news's age, and in two parts once a regiment of ours stands on it.
 func test_the_enemys_road_and_camp_are_laid_by_the_news_of_them() -> void:
 	var main := Play.host(repo, RaidHost.ROLE_MAIN)

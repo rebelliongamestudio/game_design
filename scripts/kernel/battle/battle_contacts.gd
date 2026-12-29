@@ -186,9 +186,23 @@ static func detect(repo: DataRepository, state: GameState, events: Array, bound:
 	theirs.sort()
 	var reach := BattleApproach.contact_m(repo)
 	var sight := BattleApproach.sight_m(repo)
+	# the mirror: a crown besieger meets the town's defenders only in the storm
+	# (SiegeStorm); read only while the crown besieges somewhere, or has units on the way to
+	var crown_sieges := not bound.is_empty() or state.sieges.values().any(func(r: Siege) -> bool: return not r.units.is_empty())
+	# The pairs the last scan passed over are passed over again unless one of the two has stirred, until
+	# a contact is acted on: the scan runs every tactical substep, and most units stand all day.
+	var quiet := QuietPairs.recall(repo, state, mine + theirs)
+	if crown_sieges:
+		quiet.forget()   # what holds a pair apart there reads more than it keeps
+	var met: Dictionary = {}   # the foes that did not pass every one of mine over
+	var any_acted := false
 	var garrisons: Dictionary = {}   # the town each of mine garrisons ("" none), read once
+	var stirred: Array[bool] = []    # by place in `mine`
+	var look := false                # whether every foe is looked at, for one of mine that has stirred
 	for pc: Variant in mine:
-		garrisons[pc] = ArmyGround.garrison_town(repo, state, String(pc))
+		stirred.append(quiet.has_stirred(pc))
+		look = look or stirred[-1]
+		garrisons[pc] = ArmyGround.garrison_town(repo, state, String(pc)) if stirred[-1] else quiet.town_of(pc)
 	# Read fresh: a column halted in a town's reach today is its garrison now.
 	# Only a contact ACTED on (a start or a join halts columns) changes what a
 	# pair reads, so the town reads are kept until one is and forgotten then:
@@ -199,9 +213,6 @@ static func detect(repo: DataRepository, state: GameState, events: Array, bound:
 	var foe_px: Dictionary = {}                   # f -> where it stands, pack px (town_contact_at)
 	var scan := contact_scan(repo)                # town_contact_at's reads for the whole scan
 	var at: Dictionary = {}                       # code -> where it stands, metres
-	# the mirror: a crown besieger meets the town's defenders only in the storm
-	# (SiegeStorm); read only while the crown besieges somewhere, or has units on the way to
-	var crown_sieges := not bound.is_empty() or state.sieges.values().any(func(r: Siege) -> bool: return not r.units.is_empty())
 	var invest: Dictionary = {}   # p -> the town it besieges
 	var guards: Dictionary = {}   # town -> its defenders (ArmyGround.defenders_of)
 	# A refused contact (no way between the two, a full side) is not tried again while nothing
@@ -219,10 +230,15 @@ static func detect(repo: DataRepository, state: GameState, events: Array, bound:
 	var near := {}   # _near_bounds, laid again after a contact acted on
 	for fc: Variant in theirs:
 		var f := String(fc)
+		var f_stirred := quiet.has_stirred(f)
+		if not (f_stirred or any_acted or look):
+			continue
 		var held_off := siege_town_of(repo, state, f)
 		var f_m := Units.at_m(repo, state, f)
 		var f_px := Units.position_of(repo, state, Units.row(repo, f, state))
 		for i: int in mine.size():
+			if not (f_stirred or stirred[i] or any_acted):
+				continue
 			if not crown_sieges:
 				if near.is_empty():
 					near = _near_bounds(repo, state, mine, now, scan)
@@ -259,6 +275,7 @@ static func detect(repo: DataRepository, state: GameState, events: Array, bound:
 				by_sight = not MapCoords.within_m(at[fc], at[pc], reach)
 				if by_sight and not (MapCoords.within_m(at[fc], at[pc], sight) and BattleApproach.faces(repo, state, p, f)):
 					continue
+			met[f] = true
 			var bf := Battle.of(state, f)
 			var bp := Battle.of(state, p)
 			if bf != null and bp != null:
@@ -296,6 +313,7 @@ static func detect(repo: DataRepository, state: GameState, events: Array, bound:
 			if not acted:
 				refused[key] = sig
 				continue    # a refusal moves nothing: the reads stand
+			any_acted = true
 			fields = null
 			read.clear()
 			near.clear()
@@ -306,6 +324,10 @@ static func detect(repo: DataRepository, state: GameState, events: Array, bound:
 			foe_px.clear()
 			at.clear()
 			guards.clear()
+	if any_acted or crown_sieges:
+		quiet.forget()
+	else:
+		quiet.keep(garrisons, met)
 	_reinforce(repo, state, mine + theirs, reach, events, refused)
 	__ground_of_all(repo, state, events)
 	state.contact_refused = refused

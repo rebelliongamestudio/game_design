@@ -5,7 +5,7 @@ extends RefCounted
 
 ## The seats in play: the campaign's, else — no state, or a state with no
 ## roster, as ArmySystem.roster reads it — the pack's opening ones.
-static func _seats(repo: DataRepository, state: GameState) -> Dictionary:
+static func in_play(repo: DataRepository, state: GameState) -> Dictionary:
 	return state.town_seat if state != null and not state.army_roster.is_empty() else ArmySplit.seats_of(repo)
 
 
@@ -19,7 +19,7 @@ static func holds(repo: DataRepository, state: GameState, k: String, town: Strin
 
 ## The unit holding `town`'s seat, "" for an empty one.
 static func seat_of(repo: DataRepository, state: GameState, town: String) -> String:
-	return String(_seats(repo, state).get(town, ""))
+	return String(in_play(repo, state).get(town, ""))
 
 
 ## The town whose seat `code` holds — one its own kingdom holds — else "".
@@ -28,7 +28,7 @@ static func seat_of(repo: DataRepository, state: GameState, town: String) -> Str
 static func seated_in(repo: DataRepository, state: GameState, code: String) -> String:
 	if Units.is_foe(state, code) and state.foes[code].host != "":
 		return ""   # a raised host's unit left its camp (EnemyAi.spawn); a host-less foe (a militia) may hold one
-	var seats := _seats(repo, state)
+	var seats := in_play(repo, state)
 	if seats.find_key(code) == null:
 		return ""
 	var found := ""

@@ -50,7 +50,7 @@ static func __line(session: Session, one: Given) -> Dictionary:
 	var action := one.request.action_code
 	if session.clock.speed <= 0 and (action in WAITING or action.begins_with("SUPPLY_")):
 		var code: String = one.request.params["regiment"]
-		if CourierSystem.carries_orders(Units.row(session.kernel.data, code, session.kernel.state)):
+		if CourierSystem.carries_orders(session.kernel.units.row(code)):
 			return Msg.make("ui.map.army.courier_will_ride", {"regiment": code})
 		if action == "ARMY_MARCH":
 			return Msg.make("ui.map.army.will_set_out", {"regiment": code})

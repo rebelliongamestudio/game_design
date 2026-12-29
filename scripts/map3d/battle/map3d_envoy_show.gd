@@ -6,7 +6,7 @@ extends Node3D
 ## the middle, each a little to his own right so that neither hides the other from behind his line,
 ## and turn to each other while the talk lasts; each rides back when it is over.
 ##
-## It plays the battle snapshot's `envoy_shows` (BattlePresentation.map_snapshot) over
+## It plays the battle snapshot's `envoy_shows` (BattleAnswers.map_view) over
 ## the Units layer's live pieces and reads no battle state: a show is there while the king has the
 ## choice, and its going sends the riders home. Real seconds, as the clock stands still meanwhile.
 

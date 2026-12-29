@@ -666,7 +666,7 @@ func _refresh_location() -> void:
 	for child in %OccupantsRow.get_children():
 		child.name = "OutgoingOccupant" + str(child.get_index())
 		child.queue_free()
-	for id in LocationSystem.occupants(session.kernel.data, session.kernel.state, session.kernel.state.current_location):
+	for id in session.kernel.people.present():
 		var btn := Button.new()
 		btn.name = "Occupant_" + String(id)
 		# 40px keeps a full council on ONE row of the right column.
@@ -753,7 +753,7 @@ func _note_presenter(b: ConversationBeats.Beat) -> void:
 	var matter := b as ConversationBeats.OfEvent
 	if matter == null or session.kernel.state == null:
 		return
-	_presenter_id = ConversationBeats.presenter_of(matter.event, session.kernel.state, session.kernel.data)
+	_presenter_id = ConversationBeats.presenter_of(matter.event, session.kernel.state, session.kernel.data, session.kernel.realm)
 	if _presenter_id != "":
 		_presenter_seat = session.kernel.state.characters[_presenter_id].seat
 
@@ -948,10 +948,10 @@ func seek(id: String, address := true) -> bool:
 	# an event or the opening narration holds the stage until it is answered
 	if authored_scene_on():
 		return false
-	if not id in LocationSystem.occupants(session.kernel.data, session.kernel.state, session.kernel.state.current_location):
+	if not id in session.kernel.people.present():
 		var to := ""
-		for code: String in LocationSystem.reachable(session.kernel.data, session.kernel.state):
-			if id in LocationSystem.occupants(session.kernel.data, session.kernel.state, code):
+		for code: String in session.kernel.people.reachable():
+			if id in session.kernel.people.present(code):
 				to = code
 				break
 		if to == "" or not await session.ask(&"move_to", [to]):
@@ -1044,8 +1044,7 @@ func is_put_off() -> bool:
 func audience() -> Array:
 	if session.kernel.state == null:
 		return []
-	var present := LocationSystem.occupants(
-		session.kernel.data, session.kernel.state, session.kernel.state.current_location)
+	var present := session.kernel.people.present()
 	# the two of a debate have come before the king, wherever he stands
 	var debate := current_beat() as ConversationBeats.OfDebate
 	if debate != null:
@@ -1079,7 +1078,7 @@ func _open_move_popup() -> void:
 	%PopupTitle.visible = true
 	for child in %PopupChoices.get_children():
 		child.queue_free()
-	for code in LocationSystem.reachable(session.kernel.data, session.kernel.state):
+	for code in session.kernel.people.reachable():
 		var row := LocationSystem.location(session.kernel.data, code)
 		var here: bool = String(code) == session.kernel.state.current_location
 		var btn := Button.new()
@@ -1118,7 +1117,7 @@ func __word_move_list() -> void:
 			continue
 		var code := String(btn.get_meta("place"))
 		btn.text = Words.say(data, state, "ui.talk.place", {"name": Words.text(data, null, LocationSystem.location(data, code).named()),
-			"count": LocationSystem.occupants(data, state, code).size()})
+			"count": session.kernel.people.present(code).size()})
 		if code == state.current_location:
 			btn.text += Words.say(data, state, "ui.talk.you_are_here")
 
@@ -1132,8 +1131,7 @@ func focused_id() -> String:
 func _speaker_present(portrait_id: String) -> bool:
 	if session.kernel.state == null or not session.kernel.state.characters.has(portrait_id):
 		return true
-	return portrait_id in LocationSystem.occupants(
-		session.kernel.data, session.kernel.state, session.kernel.state.current_location)
+	return portrait_id in session.kernel.people.present()
 
 func text_box() -> LineEdit:
 	return _free_text
@@ -1545,7 +1543,7 @@ func _on_free_text(text: String) -> void:
 	_free_text.editable = false
 	# The current beat's minister is who the player is facing — conversational
 	# text ("who are you") is answered by them unless the parse says the
-	# player addressed someone else (see CourtSpeech.speaker_for).
+	# player addressed someone else (see PeopleAnswers.speaker_for).
 	var facing := ""
 	var beat := current_beat()
 	if beat is ConversationBeats.OfMinister or beat is ConversationBeats.OfDebate:

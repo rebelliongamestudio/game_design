@@ -47,19 +47,6 @@ static func state_of(state: GameState, code: String) -> String:
 	return ln.state if ln != null else ""
 
 
-## The FRONT lines — each with its town ahead of the column — in code order: drawn broken up to the
-## column, as a cut one is up to where it is cut (RoadCut.roads).
-static func drawn_broken(state: GameState) -> Array:
-	var out: Array = []
-	if state == null:
-		return out
-	for c: Variant in state.supply_lines.keys():
-		if state.supply_lines[c].state == FRONT:
-			out.append(String(c))
-	out.sort()
-	return out
-
-
 ## The road from `town` to the regiment, pack px (the courier's road:
 ## RoadGraph.ride_between), the town first and the column last.
 static func road_px(repo: DataRepository, state: GameState, code: String, town: String) -> PackedVector2Array:

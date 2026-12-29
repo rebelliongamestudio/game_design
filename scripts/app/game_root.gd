@@ -202,7 +202,7 @@ func begin_new_reign() -> void:
 			(current_screen as MainMenu).show_load_failed(CampaignMessages.message(started["result"], session.kernel.last_error_detail))
 		return
 	__reign_replaced()
-	var began := Hazards.opening_news(session.kernel.data, session.kernel.state)
+	var began := session.kernel.realm.opening_news()
 	began.reverse()   # the strip reads the newest first, so the worst is published last
 	for said: Dictionary in began:
 		session.publish_news(said)

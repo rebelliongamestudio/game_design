@@ -61,8 +61,8 @@ func test_the_crown_keeps_its_arms_when_renamed() -> void:
 	var s := GameState.new()
 	s.family_name = "Aurel"
 	s.house_was = royal
-	assert_eq(HouseArms.key_of_house(data, s, "Aurel"), HouseArms.key_of_house(data, null, royal))
-	assert_ne(HouseArms.key_of_house(data, s, "Aurel"), "")
+	assert_eq(HouseArms.key_of_house(data, LandAnswers.new(data, func() -> GameState: return s), "Aurel"), HouseArms.key_of_house(data, null, royal))
+	assert_ne(HouseArms.key_of_house(data, LandAnswers.new(data, func() -> GameState: return s), "Aurel"), "")
 
 func test_a_family_with_no_province_has_no_arms() -> void:
 	assert_eq(HouseArms.key_of_house(data, null, "Nobody-of-Nowhere"), "")

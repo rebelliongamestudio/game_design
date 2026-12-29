@@ -12,7 +12,7 @@ extends RefCounted
 ## Each FLOWING line of the player's realm whose road touches `rect` (pack
 ## px): [{code, route}], the route from its town to the column (the courier's
 ## road, SupplyRoad.route_px), in code order. `want` FRONT: the broken
-## lines instead (SupplyLines.drawn_broken's). The cut ones: `cut_routes`.
+## lines instead, whose town lies ahead of the column. The cut ones: `cut_routes`.
 static func routes(repo: DataRepository, state: GameState, rect: Rect2, want := SupplyLines.FLOWING) -> Array:
 	var out: Array = []
 	var ours: Array = Units.regiments_of(repo, repo.resolve_realm("player_realm"), state).map(

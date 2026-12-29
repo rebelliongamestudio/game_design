@@ -1,6 +1,6 @@
 class_name Map3DEnemyRoads
 extends RefCounted
-## The enemy's supply roads on the 3D map, as far as the crown knows them (EnemyFood.roads): a dark red line on a pale
+## The enemy's supply roads on the 3D map, as far as the crown knows them (SightAnswers.enemy_roads): a dark red line on a pale
 ## edge from the camp to where the host was last seen, and beyond the king's regiment that cuts it the same in faint
 ## dashes. Its looks are lines/enemy_road*.tres. Shown while the map shows the armies. The roads are asked for once a day,
 ## in a share of a frame, and those known before stand until then; the HUD's plates are told of them
@@ -61,7 +61,7 @@ func __search_step() -> bool:
 	__open.clear()
 	__beyond.clear()
 	var labels: Array[EnemySupplyPlate.RoadLabel] = []
-	for road in EnemyFood.roads(ctx.repo, st):
+	for road in game.sight.enemy_roads():
 		for way in road.open:
 			__open.append(Map3DSupplyLines.world(ctx, way, qual.line_step()))
 		for way in road.beyond:
@@ -73,8 +73,9 @@ func __search_step() -> bool:
 	__lay()
 	if __plates != null:
 		var camps: Dictionary[String, Vector2] = {}
-		for host in EnemyFood.known_camps(ctx.repo, st):
-			camps[host] = ctx.to_world(EnemyFood.camp_px(ctx.repo, st, host))
+		var known := game.sight.enemy_camps()
+		for host in known:
+			camps[host] = ctx.to_world(known[host])
 		__plates.set_known(camps, labels)
 	return true
 

@@ -99,7 +99,7 @@ func __named(said: Dictionary) -> Dictionary:
 		if Msg.is_message(params[name]):
 			params[name] = __named(params[name])
 		elif name == "regiment":
-			params[name] = Units.label_of(session.kernel.data, String(params[name]), session.kernel.state, String(params[name]))
+			params[name] = session.kernel.units.label_of(String(params[name]), String(params[name]))
 		elif name == "character" and session.kernel.data.authored_person(String(params[name])) == null:
 			params[name] = Words.person_name(session.kernel.data, session.kernel.state, String(params[name]))
 		elif params[name] is Array:

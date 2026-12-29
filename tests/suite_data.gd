@@ -23,12 +23,15 @@ static var _pristine: DataRepository
 ## all of them took a third of a second a test. A test that writes a field of such a row makes it
 ## its own first (`own`); `shared_rows_written` finds one that did not.
 const SHARED_ROWS: Array[StringName] = [&"deals", &"manors", &"production", &"roles", &"burgs", &"market_goods",
-	&"templates", &"commissions", &"chapter_event_choices"]
+	&"templates", &"commissions", &"chapter_event_choices", &"chapter_events", &"events", &"events_by_id",
+	&"event_choices", &"book_entries"]
 static var _shared_hash := {}   # table -> the hash of its pristine rows' values, as read
 ## Each entry is one campaign state (~12 MB): 12 hold ~150 MB.
 const CAMPAIGN_CACHE_SIZE := 12
 static var _campaigns := {}   # key -> pristine GameState, least recently used first
-static var _fields := {}   # a row's script -> its fields' names
+## A row's script -> its fields' names. As StringName: get and set turn a String into one at every
+## call, which is most of what reading a row costs.
+static var _fields: Dictionary[Script, Array] = {}
 static var _grids := {}   # water_open -> the pristine pack's MarchPath (null: none)
 
 
@@ -254,7 +257,9 @@ static func __cells(table: Variant) -> Array:
 static func __add_cells(row: Object, out: Array) -> void:
 	for field in __fields_of(row):
 		var held: Variant = row.get(field)
-		if held is Object:
+		if typeof(held) < TYPE_OBJECT:   # most fields: a number, a text or a flag
+			out.append(held)
+		elif held is Object:
 			__add_cells(held, out)
 		elif __holds_objects(held):
 			out.append_array(__cells(held))
@@ -267,6 +272,9 @@ static func __own_row(row: Object) -> Object:
 	var out: Object = (row.get_script() as GDScript).new()
 	for field in __fields_of(row):
 		var held: Variant = row.get(field)
+		if typeof(held) < TYPE_OBJECT:   # its own copy
+			out.set(field, held)
+			continue
 		if held is Object:
 			held = __own_row(held)
 		elif __holds_objects(held):
@@ -285,11 +293,14 @@ static func __own_rows(rows: Variant) -> Variant:
 	return out
 
 
-static func __fields_of(row: Object) -> Array:
+static func __fields_of(row: Object) -> Array[StringName]:
 	var script: Script = row.get_script()
 	if not _fields.has(script):
-		_fields[script] = row.get_property_list().filter(func(p: Dictionary) -> bool:
-			return p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE).map(func(p: Dictionary) -> String: return p["name"])
+		var names: Array[StringName] = []
+		for p: Dictionary in row.get_property_list():
+			if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
+				names.append(StringName(p["name"]))
+		_fields[script] = names
 	return _fields[script]
 
 

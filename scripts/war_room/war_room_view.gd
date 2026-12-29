@@ -139,6 +139,7 @@ func bind(repo: DataRepository, state_fn: Callable, paused_fn: Callable, drawn_f
 	__relief_work = WarRelief.new(share)
 	__pictures = WarPictures.new(share)
 	st.repo = repo
+	st.sight = SightAnswers.new(repo, state)
 	_state_fn = state_fn
 	_paused_fn = paused_fn
 	_drawn_fn = drawn_fn

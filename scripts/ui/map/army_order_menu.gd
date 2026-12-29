@@ -110,7 +110,7 @@ var _group_off: Dictionary = {}
 ## town's answer for this march (town -> "" or why not).
 var _supply_choice := ""
 var _supply_set := false   # the player chose the supply town (the list or a lit town): kept on a re-open
-var _supply_ok: Dictionary = {}
+var _supply_ok: Dictionary[String, Dictionary] = {}
 ## The confirm's rows as last worked out (_plan).
 var _loads: Array[MarchLoad] = []
 
@@ -163,7 +163,7 @@ func open_for(code: String, at: Vector2) -> void:
 	# card is the click's answer, or the selected units' attack on it
 	if __open_attack(code, at):
 		return
-	if code.begins_with(Sighting.GHOST_CODE) or (Units.is_foe(session.kernel.state, code) and not DevMode.on):
+	if code.begins_with(Sighting.GHOST_CODE) or (session.kernel.units.is_foe(code) and not DevMode.on):
 		return
 	_end_supply_pick()
 	_set_aim("")
@@ -182,7 +182,7 @@ func open_for(code: String, at: Vector2) -> void:
 		set_item_disabled(i, not Msg.is_ok(why))
 		set_item_tooltip(i, Words.text(session.kernel.data, session.kernel.state, out.get("hint", row.explained()) if Msg.is_ok(why) else why))
 	_add_supply_rows(code)
-	if Battle.of(session.kernel.state, code) != null and not drafting:
+	if session.kernel.battles.battle_of(code) >= 0 and not drafting:
 		add_item(Words.say(session.kernel.data, session.kernel.state, "ui.map.army.battlefield_orders"), BATTLE)
 	if not drafting:
 		__add_order_rows(ArmyFoeOrders.in_battle(session, _codes) + ArmyCampOrders.rows(session, _codes))
@@ -196,7 +196,7 @@ func open_for(code: String, at: Vector2) -> void:
 ## any other unit, or with none of the player's selected.
 func __open_attack(foe: String, at: Vector2) -> bool:
 	var state := session.kernel.state
-	if drafting or _map == null or not state.foes.has(foe) or not foe in Sight.seen_foes(session.kernel.data, state):
+	if drafting or _map == null or not session.kernel.sight.sees(foe):
 		return false
 	var mine := _map.selected_armies().filter(func(c: String) -> bool: return state.regiments.has(c))
 	if mine.is_empty():
@@ -233,7 +233,7 @@ func _supply_row(key: String, id: int, why: Dictionary) -> void:
 func __add_drill_row(code: String) -> void:
 	var data := session.kernel.data
 	var state := session.kernel.state
-	var reg := Units.row(data, code, state)
+	var reg := session.kernel.units.row(code)
 	if reg == null or reg.is_naval or reg.kingdom_code != data.resolve_realm("player_realm"):
 		return
 	var offer := RealmOrders.drill(data, state)
@@ -253,13 +253,13 @@ func __drill() -> void:
 
 ## The regiment's supply rows: offered only for a land regiment of the realm.
 func _add_supply_rows(code: String) -> void:
-	var reg := Units.row(session.kernel.data, code, session.kernel.state)
+	var reg := session.kernel.units.row(code)
 	# supply orders are the map's: the war room's orders are drafts
 	if drafting or reg == null or reg.is_naval \
 			or reg.kingdom_code != session.kernel.data.resolve_realm("player_realm"):
 		return
 	add_separator()
-	var has_line := SupplyLines.line(session.kernel.state, code) != null
+	var has_line := session.kernel.supply.town_of(code) != ""
 	# all three supply orders are given on a paused clock, as a march is
 	var paused := ArmyOrderChecks.paused_reason(session)
 	_supply_row("change" if has_line else "add", SUPPLY_ADD, paused)
@@ -274,7 +274,7 @@ func _open_route(code: String, at: Vector2) -> void:
 	if session.kernel.state == null:
 		return
 	var draft := drafting and WarDraft.of(session.kernel.state, code) != null
-	if not draft and ArmyRoute.order_of(session.kernel.data, session.kernel.state, code) != ArmySystem.ORDER_MARCH \
+	if not draft and session.kernel.units.order_of(code) != ArmySystem.ORDER_MARCH \
 			and WarRoom.pennant_of(session.kernel.data, session.kernel.state, code).is_empty():
 		return
 	_end_supply_pick()
@@ -296,7 +296,7 @@ func _open_route(code: String, at: Vector2) -> void:
 ## panel opens beside `at` (the map's px) with the route's figures.
 func _open_confirm(at: Vector2) -> void:
 	var p := confirm_panel()
-	var carry := ArmyStores.carry_of(session.kernel.data, Units.record_or_start(session.kernel.data, session.kernel.state, _aiming))
+	var carry := session.kernel.units.carry_days(_aiming)
 	if drafting:
 		var d := WarDraft.of(session.kernel.state, _aiming)
 		if d != null and d.carry_days >= 0:
@@ -328,9 +328,9 @@ func _price() -> void:
 		return
 	var who := ArmyOrderChecks.who_goes(session, drafting, _marching())
 	_panel.show_staying(ArmyOrderChecks.staying_words(session, who["staying"]) if _group.is_empty() and _marching().size() > 1 else "")
-	var lead := Units.row(session.kernel.data, _aiming, session.kernel.state)
+	var lead := session.kernel.units.row(_aiming)
 	_panel.show_danger(ArmyOrderChecks.danger_words(session, __going(), ArmyRoute.curve_px(session.kernel.data,
-		Units.position_of(session.kernel.data, session.kernel.state, lead), _waypoints, _pending, lead.is_naval)))
+		session.kernel.units.position_of(_aiming), _waypoints, _pending, lead.is_naval)))
 	_panel.show_siege(ArmyOrderChecks.siege_row(session, __going(), __town_at_end(), drafting, _panel.chosen_carry(), _supply_choice))
 	_aim.days = __days_of(_panel.chosen_carry())
 	if drafting:
@@ -413,7 +413,7 @@ func confirm_panel() -> MarchConfirmPanel:
 func _plan() -> Dictionary:
 	var many := __going()
 	var code := _aiming if _aiming in many else String(many[0])
-	var reg := Units.row(session.kernel.data, code, session.kernel.state)
+	var reg := session.kernel.units.row(code)
 	var naval := reg.is_naval
 	var rows: Array[MarchLoad] = []
 	if many.size() == 1 and not naval:
@@ -424,7 +424,7 @@ func _plan() -> Dictionary:
 			per[c] = MarchLoad.of(session.kernel.data, session.kernel.state, c, _place_of(c), _wps_of(c), many)
 		rows = MarchLoad.together(per)
 	_loads = rows
-	var from := Units.position_of(session.kernel.data, session.kernel.state, reg)
+	var from := session.kernel.units.position_of(code)
 	var metres := 0.0
 	var curve := ArmyRoute.curve_px(session.kernel.data, from, _waypoints, _pending, naval)
 	for i in range(1, curve.size()):
@@ -439,7 +439,8 @@ func _plan() -> Dictionary:
 		sub += Words.say(session.kernel.data, session.kernel.state, "ui.map.army.sub_arrives", {"n": days})
 	var who := ArmyOrderChecks.name_of(session, code) if many.size() <= 1 else Words.say(session.kernel.data, session.kernel.state, "ui.map.army.units", {"n": many.size()})
 	# a march that ends in a town is named by the town, as the button that besieges it is
-	var place: Variant = MapManors.field_label(session.kernel.data, session.kernel.state, __town_at_end(), MapCoords.pack_to_metres(session.kernel.data, _pending))
+	var town := __town_at_end()
+	var place: Variant = session.kernel.data.burg_label(town) if town != "" else session.kernel.land.place_label(_pending)
 	return {"title": Words.say(session.kernel.data, session.kernel.state, "ui.map.army.march_title", {"who": who, "place": place}),
 		"sub": sub, "rows": rows}
 
@@ -635,11 +636,11 @@ func __pencil(drafts: Dictionary[String, WarDraft], carry: int, town: String) ->
 	_set_aim("")
 	drafts_planting.emit(drafts.keys())
 	for c in drafts:
-		var mine := ArmyStores.carry_of(session.kernel.data, Units.record_or_start(session.kernel.data, session.kernel.state, c))
+		var mine := session.kernel.units.carry_days(c)
 		if carry >= 0 and carry != mine:
 			drafts[c].carry(carry)
-		if town != "" and town != SupplyLines.town_of(session.kernel.state, c):
-			drafts[c].supply_from(town, ArmyOrderChecks.rate_of(session, c))
+		if town != "" and town != session.kernel.supply.town_of(c):
+			drafts[c].supply_from(town, session.kernel.supply.rate_of(c))
 		session.send(&"plant_draft", [c, drafts[c]])
 	_edited.clear()
 	drafts_planted.emit(drafts.keys())
@@ -740,10 +741,10 @@ func _withdraw(news: Dictionary) -> void:
 ## pending route, the panel opened where the route menu stood — a
 ## draft's own, else the newest march courier's, else the column's.
 func _edit_route(code: String) -> void:
-	var dest := ArmyRoute.destination_of(session.kernel.data, session.kernel.state, code)
-	var wps: Array = Array(ArmyRoute.waypoints_of(session.kernel.data, session.kernel.state, code))
+	var dest := session.kernel.units.destination_of(code)
+	var wps: Array = Array(session.kernel.units.waypoints_of(code))
 	var draft: WarDraft = WarDraft.of(session.kernel.state, code) if drafting else null
-	var riding := CourierSystem.riding_march(session.kernel.state, code)
+	var riding := session.kernel.couriers.riding_march(code)
 	_edited.clear()
 	if draft != null and draft.is_march():
 		dest = draft.dest_px(session.kernel.data)
@@ -937,9 +938,7 @@ func _start_supply_pick(code: String) -> void:
 	_set_aim("")
 	_supply_for = code
 	_supply_town = ""
-	var pick := SupplyLines.eligibility(session.kernel.data, session.kernel.state, code)
-	SupplyLines.mark_ahead(session.kernel.data, session.kernel.state, code, pick)   # never a town on the frontier side
-	_aim.supply_towns = pick
+	_aim.supply_towns = session.kernel.supply.towns_for(code)
 	_aim.supply_road = PackedVector2Array()
 	_aim.aiming = true   # the next left click only says where it landed
 	session.publish_news(Msg.make("ui.map.army.click_town_to_supply", {"regiment": code}))
@@ -967,33 +966,27 @@ func _on_supply_ground(pack_px: Vector2, at: Vector2) -> void:
 		session.publish_news(pick[town])
 		return
 	_supply_town = town
-	var route := SupplyLines.road_px(session.kernel.data, session.kernel.state, _supply_for, town)
+	var way := session.kernel.supply.quote(_supply_for, town)
 	_aim.supply_town = town
-	_aim.supply_road = route
-	_open_rates(town, route, at)
+	_aim.supply_road = way.route
+	_open_rates(way, at)
 
 
 ## The rates of the chosen town, each row its gold a day and, on hover, what the
 ## road costs and how long the stores last.
-func _open_rates(town: String, route: PackedVector2Array, at: Vector2) -> void:
+func _open_rates(way: SupplyAnswers.Quote, at: Vector2) -> void:
 	clear()
-	var km := SupplyLines.road_km(session.kernel.data, route)
-	# the road's length and its robbers (marks and hazards), read once on the pick
-	var robbed := RoadLoss.of(session.kernel.data, session.kernel.state, _supply_for, route)
-	var lost := robbed.whole(session.kernel.data, km)
+	var supply := session.kernel.supply
 	@warning_ignore("integer_division")
-	var loss_pct := lost / 10
+	var loss_pct := way.loss_permille / 10
 	for i in SupplyLines.RATES.size():
 		var rate := int(SupplyLines.RATES[i])
-		var fee := SupplyLines.gold_words(SupplyLines.day_fee_milli(session.kernel.data, session.kernel.state, _supply_for, rate, km, lost))
-		var stock_days := TownStores.days_of_stock(session.kernel.state, town,
-			SupplyLines.month_sent(session.kernel.data, session.kernel.state, _supply_for, rate, lost))
+		var fee := SupplyLines.gold_words(supply.day_fee_milli(_supply_for, rate, way))
 		add_item(Words.say(session.kernel.data, session.kernel.state, "order.supply.confirm.label", {"times": "%.1f" % (float(rate) / 1000.0), "fee": fee}), RATE_BASE + i)
 		set_item_tooltip(get_item_index(RATE_BASE + i), Words.say(session.kernel.data, session.kernel.state, "order.supply.confirm.hint", {
-			"town": town, "km": km, "loss": loss_pct,
-			"wagon_days": SupplyLines.wagon_days(session.kernel.data, km), "stock_days": stock_days,
-			"courier_days": CourierSystem.eta_days_to(session.kernel.data, session.kernel.state, CourierKind.ORDINARY,
-				session.kernel.data.burgs[town].at)}))
+			"town": way.town, "km": way.km, "loss": loss_pct,
+			"wagon_days": way.wagon_days, "stock_days": supply.stock_days(_supply_for, rate, way),
+			"courier_days": session.kernel.couriers.days_to(session.kernel.data.burgs[way.town].at)}))
 	_add_row("cancel", CANCEL, Msg.ok())
 	_pop(at)
 
@@ -1057,7 +1050,7 @@ func plan_group(codes: Array, routes: Dictionary, dest: Vector2, at: Vector2) ->
 
 ## Where the kernel would end that regiment's march: the shore, for a point on the water beside it.
 func _march_end(code: String, at: Vector2) -> Vector2:
-	return ArmyRoute.march_end(session.kernel.data, Units.row(session.kernel.data, code, session.kernel.state), at)
+	return ArmyRoute.march_end(session.kernel.data, session.kernel.units.row(code), at)
 
 
 ## Where a regiment stands as the map shows it.
@@ -1065,7 +1058,7 @@ func _pos_of(code: String) -> Vector2:
 	var believed: Variant = _map.believed_position(code) if _map != null else null
 	if believed != null:
 		return believed   # the WAR ROOM's believed place
-	return Units.position_of(session.kernel.data, session.kernel.state, Units.row(session.kernel.data, code, session.kernel.state))
+	return session.kernel.units.position_of(code)
 
 
 ## The units the pending march sends: a drawn group's ticked, unrefused ones;
@@ -1148,7 +1141,7 @@ func _on_regiment_toggled(code: String, on: bool) -> void:
 ## The supply point a march's confirm asks for: the towns that
 ## reach every marching regiment now and the march's end, none AHEAD of any
 ## of them, lit on the map; the current town (or none) first, then
-## the rest nearest the lead's column first (SupplyLines.rear_order). One that cannot serve is
+## the rest nearest the lead's column first (SupplyAnswers.nearest_first). One that cannot serve is
 ## not listed: the map says why where it is clicked, and with none that can the panel says why not. Pressed:
 ## the player's own choice, else a draft's town, else the current town when it
 ## may still serve, else the nearest town allowed — never one ahead.
@@ -1158,30 +1151,24 @@ func _open_supply() -> void:
 	var many := _marching()
 	_supply_ok = {}
 	var land := not many.is_empty() and many.all(func(c: String) -> bool:
-		var reg := Units.row(session.kernel.data, c, session.kernel.state)
+		var reg := session.kernel.units.row(c)
 		return not reg.is_naval and reg.kingdom_code == session.kernel.data.resolve_realm("player_realm"))
 	if not land:
 		_panel.show_supply([], "", "")
 		_aim.supply_towns = {}
 		_aim.supply_road = PackedVector2Array()
 		return
-	for c: String in many:
-		var e := SupplyLines.march_eligibility(session.kernel.data, session.kernel.state, c, _pending)
-		for t: String in e:
-			if not _supply_ok.has(t) or (Msg.is_ok(_supply_ok[t]) and not Msg.is_ok(e[t])):
-				_supply_ok[t] = e[t]
+	_supply_ok = session.kernel.supply.towns_for_march(many, _pending)
 	var lead := String(many[0])
-	var now := SupplyLines.town_of(session.kernel.state, lead)
+	var now := session.kernel.supply.town_of(lead)
 	var first := {"town": "", "label": Words.say(session.kernel.data, session.kernel.state, "order.supply.march_none.label"), "why": ""}
 	var keep := true   # the current town may go on serving: not ahead of any column
 	if now != "":
 		first["label"] = Words.say(session.kernel.data, session.kernel.state, "order.supply.march_keep.label", {"town": now})
-		for c: String in many:
-			var ahead := SupplyLines.mark_ahead(session.kernel.data, session.kernel.state, c, {now: Msg.ok()})
-			if not Msg.is_ok(ahead[now]):
-				first["why"] = Words.text(session.kernel.data, session.kernel.state, ahead[now])
-				keep = false
-				break
+		var why := session.kernel.supply.may_keep(many, now)
+		keep = Msg.is_ok(why)
+		if not keep:
+			first["why"] = Words.text(session.kernel.data, session.kernel.state, why)
 	var towns: Array = _rear_order(lead).filter(func(t: String) -> bool: return t != now)
 	var options: Array = [first]
 	var serving := towns.filter(func(t: String) -> bool: return Msg.is_ok(_supply_ok[t]))
@@ -1223,14 +1210,14 @@ var _rear_cache: Dictionary = {}
 
 
 ## The towns in the list's order for the lead's column where it stands
-## (SupplyLines.rear_order; the roads measured once a place).
+## (SupplyAnswers.nearest_first; the roads measured once a place).
 func _rear_order(lead: String) -> Array:
-	var at := Units.position_of(session.kernel.data, session.kernel.state, Units.row(session.kernel.data, lead, session.kernel.state))
+	var at := session.kernel.units.position_of(lead)
 	var key := [lead, at, _supply_ok.hash()]
 	if not _rear_cache.has(key):
 		if _rear_cache.size() > 32:
 			_rear_cache.clear()
-		_rear_cache[key] = SupplyLines.rear_order(session.kernel.data, session.kernel.state, lead, _supply_ok)
+		_rear_cache[key] = session.kernel.supply.nearest_first(lead, _supply_ok)
 	return _rear_cache[key]
 
 
@@ -1262,20 +1249,16 @@ func _on_supply_click(pack_px: Vector2) -> void:
 func _supply_words(town: String) -> String:
 	if town == "" or not session.kernel.data.burgs.has(town):
 		return ""
-	var route := SupplyLines.road_between_px(session.kernel.data, town, _pending)
-	var km := SupplyLines.road_km(session.kernel.data, route)
+	var supply := session.kernel.supply
 	var many := _marching()
-	var robbed := RoadLoss.new() if many.is_empty() \
-		else RoadLoss.of(session.kernel.data, session.kernel.state, String(many[0]), route)
-	var lost := robbed.whole(session.kernel.data, km)
+	var way := supply.quote_to(many[0] if not many.is_empty() else "", town, _pending)
 	@warning_ignore("integer_division")
-	var loss := lost / 10
+	var loss := way.loss_permille / 10
 	var fee := 0
 	for c: String in many:
-		fee += SupplyLines.day_fee_milli(session.kernel.data, session.kernel.state, c, ArmyOrderChecks.rate_of(session, c), km, lost)
-	var wd := SupplyLines.wagon_days(session.kernel.data, km)
+		fee += supply.day_fee_milli(c, supply.rate_of(c), way)
 	return Words.say(session.kernel.data, session.kernel.state, "order.supply.march_figures.label", {
-		"km": km, "wagon_days": Words.say(session.kernel.data, session.kernel.state, "ui.map.days", {"n": wd}), "loss": loss, "fee": SupplyLines.gold_words(fee)})
+		"km": way.km, "wagon_days": Words.say(session.kernel.data, session.kernel.state, "ui.map.days", {"n": way.wagon_days}), "loss": loss, "fee": SupplyLines.gold_words(fee)})
 
 
 ## Test seam: the supply town chosen on the confirm, "" none.

@@ -367,7 +367,7 @@ func voice_debate(debate: CouncilDebate, cb: Callable) -> void:
 		return
 	__debate_asked = true
 	var day := debate.since_day
-	__voice.voicer().debate(debate, kernel.state, kernel.data, func(lines: DebateLines) -> void:
+	__voice.voicer().debate(debate, kernel.state, kernel.data, kernel.people, func(lines: DebateLines) -> void:
 		if day != __debate_day:
 			return
 		__debate_asked = false
@@ -408,13 +408,13 @@ func submit_free_text(text: String, cb: Callable, speaker_hint: String = "",
 		cb.call(OrderReply.none(Msg.make("ui.court.prompt_cap")))
 		return
 	__prompts_this_tick += 1
-	var heard_by := CourtSpeech.listeners(kernel.data, kernel.state, audience)
+	var heard_by := kernel.people.listeners(audience)
 	run(&"hear", ["you", text, heard_by])
 	# One call, two parts: the kernel picks who answers
 	# BEFORE the call so the model speaks in one persona.
-	var speaker := CourtSpeech.speaker_for(kernel.data, kernel.state, text, speaker_hint, heard_by)
+	var speaker := kernel.people.speaker_for(text, speaker_hint, heard_by)
 	var event_id := PendingEvent.id_of(kernel.state.pending_event)
-	__voice.voicer().order(text, speaker, kernel.state, kernel.data,
+	__voice.voicer().order(text, speaker, kernel.state, kernel.data, kernel.laws, kernel.land, kernel.realm, kernel.people,
 		func(answer: CourtAnswer) -> void:
 			if not Msg.is_ok(answer.error):
 				cb.call(OrderReply.none(answer.error))
@@ -422,7 +422,7 @@ func submit_free_text(text: String, cb: Callable, speaker_hint: String = "",
 			var result := OrderReply.new()
 			answer.event_id = event_id
 			result.done = run(&"apply_order", [answer])
-			if CourtSpeech.addressed_absent(kernel.state, answer.addressed, heard_by):
+			if kernel.people.addressed_absent(answer.addressed, heard_by):
 				# The player named someone who is NOT here:
 				# the herald's note replaces the model's voice.
 				result.said = CourtWords.nobody_here(kernel.data, kernel.state)

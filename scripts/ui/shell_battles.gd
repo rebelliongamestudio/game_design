@@ -169,7 +169,7 @@ func show_decision(pending: Dictionary) -> void:
 		encounter.hide()
 		return
 	# the session hands the raw pending decision; each window words what it shows
-	var decision := BattlePresentation.decision(host.session.kernel.data, host.session.kernel.state, pending)
+	var decision := host.session.kernel.battles.decision(pending)
 	var view := __battle_view()
 	if orders != null:
 		orders.hide()
@@ -191,7 +191,7 @@ func show_decision(pending: Dictionary) -> void:
 	elif view.field_of(decision.battle_id) != null:
 		panel.hide()
 		parley.hide()
-		encounter.open(host.session.kernel.data, host.session.kernel.state, decision)
+		encounter.open(decision)
 		__fit_encounter()
 	host.raise_overlays()
 
@@ -328,7 +328,7 @@ func __on_parley_read() -> void:
 func __on_decision_selected(token: String, choice: String) -> DecisionReply:
 	var asked: Dictionary = host.session.kernel.query(&"pending_decision")
 	if token != __looked_at and String(asked.get("token", "")) == token:
-		var storm := BattlePresentation.decision(host.session.kernel.data, host.session.kernel.state, asked) as DecisionView.Encounter
+		var storm := host.session.kernel.battles.decision(asked) as DecisionView.Encounter
 		if storm != null and storm.ours:
 			__show_the_field(token, storm.battle_id)
 	var result: DecisionReply = await host.session.ask(&"resolve_battle_decision", [token, choice])

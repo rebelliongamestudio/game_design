@@ -42,9 +42,14 @@ static func is_realm_town(repo: DataRepository, state: GameState, burg: String) 
 
 
 static func realm_towns(repo: DataRepository, state: GameState) -> Array:
+	var realm := repo.resolve_realm("player_realm")
+	var held := {}   # province -> whether it is the realm's: asked once a province, not once a town
 	var out: Array = []
 	for code: String in repo.burgs:
-		if is_realm_town(repo, state, code):
+		var province := TownLand.province_of(repo, state, code)
+		if not held.has(province):
+			held[province] = MapOwnership.owner_of(repo, state, province) == realm
+		if held[province] and (state == null or not state.occupations.has(code) or is_realm_town(repo, state, code)):
 			out.append(code)
 	out.sort()
 	return out

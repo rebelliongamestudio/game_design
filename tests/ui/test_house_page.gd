@@ -86,7 +86,7 @@ func test_a_manors_house_is_a_way_to_its_page() -> void:
 	assert_true(p.has_content(), "the same panel")
 	assert_eq(p.title_label().text, "House " + HOUSE)
 	assert_eq(p.shown_house(), HOUSE)
-	assert_same(p.shield().texture, HouseArms.texture_of_house(session.kernel.data, _state(), HOUSE))
+	assert_same(p.shield().texture, HouseArms.texture_of_house(session.kernel.data, session.kernel.land, HOUSE))
 	assert_false(p.preview().visible, "a house is not a place")
 
 

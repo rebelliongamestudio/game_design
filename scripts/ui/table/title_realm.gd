@@ -111,7 +111,7 @@ func sweep(to: GameState = null) -> void:
 		return
 	_sweep_from = Vector2(_distance, wrapf(_yaw, -180.0, 180.0))
 	_sweep_home = _centre
-	_sweep_to = ctx.home(to)
+	_sweep_to = ctx.home(LandAnswers.new(ctx.repo, func() -> GameState: return to) if to != null else null)
 	_sweep_t = 0.0
 
 func _step_sweep(delta: float) -> void:
@@ -164,8 +164,9 @@ func caption() -> Dictionary:
 	return caption_of(session.kernel.data, preview)
 
 static func caption_of(data: DataRepository, reign: GameState) -> Dictionary:
-	var code := MapManors.home_province(data, reign)
+	var land := LandAnswers.new(data, func() -> GameState: return reign)
+	var code := land.home_province()
 	var seat: Burg = data.burgs.get(data.provinces[code].capital_burg) if data.provinces.has(code) else null
 	var town := seat.label if seat != null else data.province_label(code)
-	return {"place": town, "house": MapManors.crown(reign),
+	return {"place": town, "house": land.crown(),
 		"season": Calendar.season_name(reign.tick if reign != null else 0)}

@@ -18,7 +18,7 @@ func _enter_tree() -> void:
 
 ## `against`: who spoke against the decree of this law just given, null for none; `said` what they said.
 func show_law(repo: DataRepository, state: GameState, ahead: LawAhead, against: LawJudgement.Objection, said: String) -> void:
-	var stands := LawSystem.decreed(repo, state, ahead.law)
+	var stands := session.kernel.laws.decreed(ahead.law)
 	var chosen := ahead.value != stands
 	%Name.text = Words.law_label(repo, ahead.law)
 	BookTerm.mark(%Name, session, "law:" + ahead.law)   # here, not on its row: a press on the row takes the law in hand

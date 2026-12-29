@@ -74,14 +74,9 @@ func _cut() -> Array:
 
 
 ## The working manors that may wear a badge: a badge is a true output figure, so
-## only land the crown sees in full has one (Intel.level). No move of the camera
-## changes that: asked once a kernel revision, not once a pose.
-func _open_manors() -> Array:
-	return src.game.per_revision(&"badge_manors_dev" if DevMode.on else &"badge_manors", func() -> Array:
-		var repo := ctx.repo
-		var state := src.game.state()
-		return MapEconomy.manors(repo).keys().filter(func(id: int) -> bool:
-			return Intel.level(repo, state, MapTarget.manor(id)) == "full"))
+## only land the crown sees in full has one.
+func _open_manors() -> Array[int]:
+	return src.game.sight.manors_in_full()
 
 
 func drawn_count() -> int:
