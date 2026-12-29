@@ -177,7 +177,7 @@ func _rebuild() -> void:
 	var table_rows: Array = []
 	for row in list.rows:
 		var crowns := row.house == crown
-		table_rows.append({"cell": row.cell, "label": MapManors.label_of(repo, row.cell),
+		table_rows.append({"cell": row.cell, "label": ManorPlace.label_of(repo, row.cell),
 			"house": Words.say(session.kernel.data, session.kernel.state, "ui.manors.the_crown") if crowns else row.house, "family": row.house, "crowns": crowns,
 			"province": repo.province_label(row.province),
 			"people_text": str(row.people) if row.full else Words.text(repo, state, row.people),

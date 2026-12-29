@@ -838,9 +838,9 @@ static func kingdom_of(repo: DataRepository, state: GameState, host_code: String
 
 
 ## A kingdom's ruling house: the house of the province its capital stands in
-## (MapManors.house_name_of), the rebels' their first house in arms; "" with none.
+## (Province.house_name_of), the rebels' their first house in arms; "" with none.
 static func _house_of(repo: DataRepository, state: GameState, kingdom: String) -> String:
 	if state.revolt != null and state.revolt.realm == kingdom:
 		return "" if state.revolt.houses.is_empty() else state.revolt.houses[0]
 	var capital := repo.capital_of(kingdom)
-	return MapManors.house_name_of(repo, capital.province_code) if capital != null else ""
+	return Province.house_name_of(repo, capital.province_code) if capital != null else ""

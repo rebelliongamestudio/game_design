@@ -31,11 +31,11 @@ static func strokes(repo: DataRepository, state: GameState, room: WarRoomAnswers
 		if not r.has_point(at):
 			continue
 		var kind := land.weather_now(code)
-		var look := Weather.kind_of(repo, kind)
+		var look := WeatherKind.find(repo, kind)
 		if look.rainfall <= 0.0 and look.snowfall <= 0.0 and look.overcast < 0.5:
 			continue   # fair weather is not news
 		(out["weather"] as Array).append({"at": (at - r.position) * k, "rain": look.rainfall, "snow": look.snowfall,
-			"overcast": look.overcast, "label": Weather.label_of(repo, kind)})
+			"overcast": look.overcast, "label": WeatherKind.label_of(repo, kind)})
 	# a province foraged bare is named so at its centre
 	for code in land.stripped_bare():
 		var at := repo.provinces[code].at
@@ -45,7 +45,7 @@ static func strokes(repo: DataRepository, state: GameState, room: WarRoomAnswers
 	# the known hazards in play: hatched by kind, outlined, named
 	var gap := repo.bal("war_hazard_hatch_km") / WarMarks.km_per_px(repo) * k
 	for h in room.hazards():
-		var ink := Hazards.kind_of(repo, h.kind).ink
+		var ink := HazardKind.find(repo, h.kind).ink
 		if ink == "none":
 			continue
 		var polys: Array = []

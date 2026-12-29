@@ -7,7 +7,7 @@ extends RefCounted
 ##
 ## - The owner is a family name. "The crown" is the player's family
 ##   (GameState.family_name). A manor nobody has moved belongs
-##   to its province's house (MapManors.house_name_of), so the pack needs no
+##   to its province's house (Province.house_name_of), so the pack needs no
 ##   manor-owner table and a re-export changes nothing.
 ## - GameState.manor_owner holds ONLY manors that moved, as province_owner
 ##   does; set_owner needs a reason and writes manor_log.
@@ -40,9 +40,6 @@ static func repo_cache(repo: DataRepository) -> Dictionary:
 
 static func is_manor(repo: DataRepository, cell_id: int) -> bool:
 	return repo.manors.has(cell_id)
-
-static func label_of(repo: DataRepository, cell_id: int) -> String:
-	return repo.manors[cell_id].label if repo.manors.has(cell_id) else "Manor %d" % cell_id
 
 static func code_of(repo: DataRepository, cell_id: int) -> String:
 	return repo.manor(cell_id).manor_code
@@ -191,7 +188,7 @@ static func default_owner(repo: DataRepository, state: GameState, cell_id: int) 
 static func province_house(repo: DataRepository, state: GameState, province: String) -> String:
 	if province == "":
 		return ""
-	var house := house_name_of(repo, province)
+	var house := Province.house_name_of(repo, province)
 	if state != null and house != "" and house == state.house_was:
 		return crown(state)
 	return house
@@ -273,7 +270,7 @@ static func is_known_house(repo: DataRepository, state: GameState, family: Strin
 		if (state.characters[id] as Character).family_name == family:
 			return true
 	for province: String in repo.provinces:
-		if house_name_of(repo, province) == family:
+		if Province.house_name_of(repo, province) == family:
 			return true
 	return false
 
@@ -333,7 +330,7 @@ static func controller_among(repo: DataRepository, state: GameState, province_co
 		return ""
 	var best := ""
 	var most := -1
-	var home := house_name_of(repo, province_code)
+	var home := Province.house_name_of(repo, province_code)
 	if state != null and home == state.house_was:
 		home = crown(state)
 	var houses: Array = counts.keys()
@@ -610,8 +607,8 @@ static func place_label(repo: DataRepository, state: GameState, px: Vector2) -> 
 		return Msg.make("intel.open_sea")
 	var prov := province_of(repo, cell, state)
 	if prov == "":  # the wildlands: no province to name
-		return label_of(repo, cell)
-	return "%s (%s)" % [label_of(repo, cell), repo.province_label(prov)]
+		return ManorPlace.label_of(repo, cell)
+	return "%s (%s)" % [ManorPlace.label_of(repo, cell), repo.province_label(prov)]
 
 
 ## A field's place in words, for the reasons and the report: the town's label, or what lies
@@ -620,23 +617,6 @@ static func field_label(repo: DataRepository, state: GameState, town: String, at
 	if town != "":
 		return repo.burg_label(town)
 	return place_label(repo, state, MapCoords.metres_to_pack(repo, at))
-
-
-## The house of a province by the pack, as a bare family name: what Character.family_name and
-## GameState.manor_owner carry.
-static func house_name_of(repo: DataRepository, province_code: String) -> String:
-	var bound := String(repo.house_bindings.get(province_code, ""))
-	if bound != "":
-		return bound
-	var province: Province = repo.provinces.get(province_code)
-	if province == null:
-		return province_code
-	return repo.burgs[province.capital_burg].label if repo.burgs.has(province.capital_burg) else province.label
-
-
-## A town's own point in pack pixels; the origin for no such town.
-static func burg_px(repo: DataRepository, town: String) -> Vector2:
-	return repo.burgs[town].at if repo.burgs.has(town) else Vector2.ZERO
 
 
 ## The province `target` lies in NOW, "" for none (the sea, the wildlands, a flow).

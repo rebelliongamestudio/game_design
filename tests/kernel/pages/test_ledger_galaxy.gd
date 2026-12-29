@@ -143,7 +143,7 @@ func test_every_link_a_star_reads_of_itself_is_in_the_galaxy() -> void:
 func test_the_house_index_gives_the_scans_manors() -> void:
 	LedgerResolvers.begin_memo()
 	for fam: String in [(s.characters["you"] as Character).family_name,
-			MapManors.house_name_of(data, MapManors.home_province(data, s))]:
+			Province.house_name_of(data, MapManors.home_province(data, s))]:
 		assert_eq(LedgerResolvers.manors_of_house(data, s, fam), MapManors.manors_of_house(data, s, fam), fam)
 	LedgerResolvers.end_memo()
 

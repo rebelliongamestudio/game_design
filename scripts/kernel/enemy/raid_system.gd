@@ -317,7 +317,7 @@ static func _mark(repo: DataRepository, state: GameState, cell: int, h: String) 
 	if state.hazards.has(id):
 		return
 	Hazards.add(state, id, KIND, Msg.make("hazard.label.raid", {"manor": cell}), [cell], state.tick,
-		Hazards.kind_of(repo, KIND).end_from(state.tick), "raid:" + h)
+		HazardKind.find(repo, KIND).end_from(state.tick), "raid:" + h)
 
 
 ## The hosts the crown beat in today's battles: a column of theirs left a

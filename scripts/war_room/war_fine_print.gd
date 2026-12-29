@@ -19,7 +19,7 @@ static func town_note(b: Burg, works: String) -> String:
 static func works_note(repo: DataRepository, w: Dictionary) -> String:
 	var names: Array = []
 	for g: Dictionary in (w["goods"] as Array).slice(0, 3):
-		names.append(MapEconomy.good_label(repo, String(g["good"])))
+		names.append(GoodKind.label_of(repo, String(g["good"])))
 	return Words.say(repo, null, "ui.war.works_note", {"items_lower": names})
 
 static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, tex_px: int, bake: WarBake) -> Dictionary:

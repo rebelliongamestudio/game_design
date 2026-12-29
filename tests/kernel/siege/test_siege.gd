@@ -467,8 +467,8 @@ func test_liberation_restores_a_non_default_prior_holder() -> void:
 	var buyer := MapManors.crown(s)
 	if buyer == default:
 		for p: String in MapOwnership.provinces_of(repo, s, repo.resolve_realm("player_realm")):
-			if MapManors.house_name_of(repo, p) != default:
-				buyer = MapManors.house_name_of(repo, p)
+			if Province.house_name_of(repo, p) != default:
+				buyer = Province.house_name_of(repo, p)
 				break
 	assert_ne(buyer, default, "a holder other than the province's own")
 	assert_true(MapManors.set_owner(repo, s, cell, buyer, "bought before the war"), "the manor changed hands")
