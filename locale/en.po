@@ -2873,7 +2873,7 @@ msgid "council.template.concern_taken_town.any.0.text"
 msgstr "{town} is still in their hands, my lord, and it need not be. We have the men to take it back."
 
 msgid "council.template.concern_taken_town_call.any.0.text"
-msgstr "{town} is still in their hands, my lord, and we are too few to take it back. If the houses sent us their men, there would be enough of us."
+msgstr "{town} is still in their hands, my lord, and without the houses' men we are too few to take it back."
 
 msgid "council.template.concern_treasury.any.0.text"
 msgstr "The treasury holds {value} gold. Our obligations do not shrink to match."
@@ -5261,7 +5261,7 @@ msgid "council.template.pitch_win_back_besiege.any.0.text"
 msgstr "Send them there together, and have them shut the roads and sit down before the town. {tradeoff}"
 
 msgid "council.template.pitch_win_back_call.any.0.text"
-msgstr "Call a house to arms, so that we have its men when we march. {tradeoff}"
+msgstr "Call a house to arms. {tradeoff}"
 
 msgid "council.template.prepared_articles.any.0.text"
 msgstr "The men had heard the articles read before it came to blows, and they knew whose word they were to go by."
@@ -25338,7 +25338,7 @@ msgstr "{men} men for the siege of {town}. About {foes} of the enemy were last s
 
 #. {house}: a house's name; {foes}: the enemy's men last seen near the town; {men}: those the king could send today; {wanted}: how many the Marshal wants
 msgid "order.tradeoff.win_back_call"
-msgstr "A summons to House {house}. About {foes} of the enemy were last seen near {town}. We have {men} men to send, and would want {wanted}."
+msgstr "A summons to House {house}. About {foes} of the enemy were last seen near {town}. We have {men} men to send, and want {wanted}."
 
 msgid "outcome.aid.asked"
 msgstr "The houses give {gold} gold ({occasion})"

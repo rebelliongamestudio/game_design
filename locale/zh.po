@@ -2640,7 +2640,7 @@ msgid "council.template.concern_taken_town.any.0.text"
 msgstr "{town}还在他们手里，陛下，可不必一直这样。要夺回来，我们的人手是够的。"
 
 msgid "council.template.concern_taken_town_call.any.0.text"
-msgstr "{town}还在他们手里，陛下。靠眼下能派的人，夺不回来。各家的兵要是来了，就够了。"
+msgstr "{town}还在他们手里，陛下。没有各家的兵，我们夺不回来。"
 
 msgid "council.template.concern_treasury.any.0.text"
 msgstr "国库里有 {value} 金，而我们的开支并不会随之缩减。"
@@ -5028,7 +5028,7 @@ msgid "council.template.pitch_win_back_besiege.any.0.text"
 msgstr "叫他们一起去，封住道路，把城围起来。{tradeoff}"
 
 msgid "council.template.pitch_win_back_call.any.0.text"
-msgstr "召一家领主出兵，等我们出发的时候，就有他们的人。{tradeoff}"
+msgstr "召一家领主出兵吧。{tradeoff}"
 
 msgid "council.template.prepared_articles.any.0.text"
 msgstr "动手之前，条令已经念给士兵们听过，他们知道该听谁的命令。"
@@ -24659,7 +24659,7 @@ msgid "order.tradeoff.win_back_besiege"
 msgstr "派 {men} 人去围{town}。最近一次见到的敌人，在那一带约有 {foes} 人。"
 
 msgid "order.tradeoff.win_back_call"
-msgstr "征召{house}家族。最近一次见到的敌人，在{town}一带约有 {foes} 人。我们能派 {men} 人，要有 {wanted} 人才有把握。"
+msgstr "征召{house}家族。上次见到，{town}一带约有敌人 {foes}。我们能派 {men} 人，要 {wanted} 人才够。"
 
 msgid "outcome.army.draft_set_aside"
 msgstr "{regiment}在军议厅里的草案已搁置"
