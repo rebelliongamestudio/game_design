@@ -60,24 +60,25 @@ static func move_on(repo: DataRepository, state: GameState, host: String, events
 	var mind := HostMind.of(state, host)
 	var days := HostMind.doctrine_of(repo, state, host).hold_days
 	var held := SiegeSystem.occupation_of_host(state, host)
+	var town := held.town if held != null else __town_of_ours(repo, state, host)
 	var today := state.absolute_day()
-	if days <= 0 or held == null or is_garrison(state, host) or mind.is_weak() or today - held.day < days \
+	if days <= 0 or town == "" or is_garrison(state, host) or mind.is_weak() or (held != null and today - held.day < days) \
 			or today - mind.think_day < int(repo.bal("ai_think_days")):
 		return
 	mind = HostMind.edit_of(state, host)
 	mind.think_on(today)
-	var stay := __who_stays(repo, state, host, held.town)
+	var stay := __who_stays(repo, state, host, town)
 	if stay.is_empty():
 		return
 	var pick := EnemyTargets.choose_target(repo, state, host)
 	if pick.is_empty():
 		return
-	var town := held.town
 	var garrison := key_of(host, town)
 	state.ai_hosts[garrison] = HostMind.make(HostMind.MODE_HOLD, HostMind.KIND_TOWN, town, today, host)
 	for code: String in stay:
 		Regiment.edit_of(state, code).host = garrison
-	Occupation.edit_of(state, town).hand_to(garrison)
+	if held != null:
+		Occupation.edit_of(state, town).hand_to(garrison)
 	__set_out(state, host, town, events)
 	mind.aim(String(pick["kind"]), String(pick["id"]))
 	EnemyAi.march_host(repo, state, host)
@@ -93,6 +94,13 @@ static func rejoin(state: GameState, host: String) -> void:
 	for code: String in HostMind.regiments_of(state, host):
 		Regiment.edit_of(state, code).host = parent
 	state.ai_hosts.erase(host)
+
+
+## The town `host` holds that is its realm's by now (TownPasses); "" for none.
+static func __town_of_ours(repo: DataRepository, state: GameState, host: String) -> String:
+	var mind := HostMind.of(state, host)
+	return mind.target_id if mind.target_kind == HostMind.KIND_TOWN \
+		and TownLand.realm_of(repo, state, mind.target_id) == SiegeSystem.kingdom_of(repo, state, host) else ""
 
 
 static func __set_out(state: GameState, host: String, town: String, events: Array) -> void:

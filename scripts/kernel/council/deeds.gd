@@ -100,8 +100,8 @@ static func __field(repo: DataRepository, state: GameState, told: KingReport.Tol
 static func __towns(repo: DataRepository, state: GameState) -> Array[Deed]:
 	var ours := repo.resolve_realm("player_realm")
 	var out: Array[Deed] = []
-	for town: String in state.occupations:
-		var taken := state.occupations[town].occupier == ours
+	for town in __towns_that_moved(repo, state):
+		var taken := MapOwnership.town_holder(repo, state, town) == ours
 		var log: Array = state.town_takes if taken else state.town_losses
 		var day := -1
 		for once: TownTake in log:
@@ -109,6 +109,22 @@ static func __towns(repo: DataRepository, state: GameState) -> Array[Deed]:
 				day = maxi(day, once.day)
 		if day >= 0:
 			out.append(__land(repo, LAND_GAINED if taken else LAND_LOST, town, day, repo.burg_label(town)))
+	return out
+
+
+## The towns held by arms, and those that have changed realm for it (TownPasses): the king's by conquest, or lost to him
+## with their country. One that went with its whole province is told as the province.
+static func __towns_that_moved(repo: DataRepository, state: GameState) -> Array[String]:
+	var ours := repo.resolve_realm("player_realm")
+	var out: Array[String] = []
+	out.assign(state.occupations.keys())
+	for once: TownTake in state.town_takes:
+		if not once.town in out and TownLand.realm_of(repo, state, once.town) == ours and TownLand.realm_of(repo, null, once.town) != ours:
+			out.append(once.town)
+	for once: TownTake.Loss in state.town_losses:
+		if not once.town in out and TownLand.realm_of(repo, state, once.town) != ours \
+				and TownLand.province_of(repo, state, once.town) != repo.province_of_burg(once.town):
+			out.append(once.town)
 	return out
 
 

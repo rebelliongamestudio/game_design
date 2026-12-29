@@ -37,7 +37,7 @@ static func gold_of_units(repo: DataRepository, units: int) -> int:
 ## has taken (MapOwnership.town_holder).
 static func is_realm_town(repo: DataRepository, state: GameState, burg: String) -> bool:
 	var realm := repo.resolve_realm("player_realm")
-	return repo.burgs.has(burg) and MapOwnership.owner_of(repo, state, repo.burgs[burg].province_code) == realm \
+	return TownLand.realm_of(repo, state, burg) == realm \
 		and MapOwnership.town_holder(repo, state, burg) == realm
 
 
@@ -73,11 +73,28 @@ static func nearest(repo: DataRepository, at: Vector2, towns: Array) -> String:
 	return best
 
 
+## The country of `town`, its own manor included: what of its province on the map lies nearer to it than to the other
+## towns there, and is no other town's own manor. It never changes, so whoever wins the town for good (TownPasses) gets
+## the same land. In cell order.
+static func country_of(repo: DataRepository, town: String) -> Array[int]:
+	var kept := repo.derived_cache.bucket(&"town_country")   # town -> its manors
+	if not kept.has(town):
+		var province := repo.province_of_burg(town)
+		var towns := TownLand.towns_in(repo, null, province)
+		for other in towns:
+			var none: Array[int] = []
+			kept[other] = none
+		for cell: int in MapManors.manors_of_province(repo, province):
+			var own := MapManors.burg_of(repo, cell)
+			kept[own if own in towns else nearest(repo, MapTerrain.cell_center(repo, repo.cells[cell]), towns)].append(cell)
+	return kept[town]
+
+
 ## The other realm towns, nearest `burg` first (straight line; ties by burg
 ## code) — where a dry town's garrison draws on the crown's stores. Cached
 ## on who holds what.
 static func nearest_first(repo: DataRepository, state: GameState, burg: String) -> Array:
-	var key := hash([repo.get_instance_id(), state.province_owner.hash(), Occupation.key_of(state)])
+	var key := hash([repo.get_instance_id(), state.province_owner.hash(), state.manor_province.hash(), Occupation.key_of(state)])
 	var near := _cache(state, "near")
 	if not near.has(key):
 		if near.size() > 16:
@@ -114,7 +131,7 @@ static func catchment(repo: DataRepository, state: GameState) -> Dictionary:
 	var towns := realm_towns(repo, state)
 	var by_prov: Dictionary = {}
 	for code: String in towns:
-		var p := repo.burgs[code].province_code
+		var p := TownLand.province_of(repo, state, code)
 		if not by_prov.has(p):
 			by_prov[p] = []
 		(by_prov[p] as Array).append(code)

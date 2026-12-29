@@ -126,7 +126,7 @@ func capital_entry() -> Map3DName:
 	var repo := ctx.repo
 	var realm := repo.resolve_realm("player_realm")
 	var capital := repo.capital_of(realm)
-	if capital == null or MapOwnership.owner_of(repo, src.game.state(), capital.province_code) != realm:
+	if capital == null or TownLand.realm_of(repo, src.game.state(), capital.code) != realm:
 		return null
 	var xz := Map3DGeometry.pack_to_world(ctx.meta, capital.at)
 	var ground := Vector3(xz.x, ctx.height_at(xz), xz.y)

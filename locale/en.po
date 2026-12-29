@@ -1914,6 +1914,9 @@ msgstr "Since"
 msgid "card.field.taken_stores"
 msgstr "Stores"
 
+msgid "card.field.taken_term"
+msgstr "For Good"
+
 msgid "card.field.taken_walls"
 msgstr "Walls"
 
@@ -2503,6 +2506,24 @@ msgstr "{date} (day {day})"
 
 msgid "card.taken.stores"
 msgstr "none of yours: your men live off what a supply line brings"
+
+msgid "card.taken.term_ours"
+msgstr "Yours in {days_as_days}, with the country round it"
+
+msgid "card.taken.term_ours_besieged"
+msgstr "No day counts while it is besieged; {days_as_days} to go"
+
+msgid "card.taken.term_ours_inland"
+msgstr "Not before land of yours borders its country"
+
+msgid "card.taken.term_theirs"
+msgstr "Theirs in {days_as_days}, with the country round it, unless you win it back"
+
+msgid "card.taken.term_theirs_besieged"
+msgstr "No day counts while you besiege it; {days_as_days} to go"
+
+msgid "card.taken.term_theirs_inland"
+msgstr "Not before land of theirs borders its country"
 
 msgid "card.taken.walls.citadel"
 msgstr "a citadel, held by your men"
@@ -22064,6 +22085,12 @@ msgstr "{gold_signed} gold"
 msgid "letter.held.ours"
 msgstr "The land that fell with {town} makes {tax} gold, {strategic} strategic and {civil} civil goods a month. {share}% of it is yours now, {last}% after {months} months. It goes to your own purse and stores."
 
+msgid "letter.held.term_ours"
+msgstr "Hold {town} for {days_as_days} and it is yours for good, with the country round it. Days on which it is besieged do not count."
+
+msgid "letter.held.term_theirs"
+msgstr "If they hold {town} for {days_as_days}, it is theirs for good, with the country round it. Days on which you besiege it do not count."
+
 msgid "letter.held.theirs"
 msgstr "What the land there made, {tax} gold, {strategic} strategic and {civil} civil goods a month, no longer reaches your realm. Its holder takes {share}% of it now, {last}% after {months} months."
 
@@ -23408,8 +23435,17 @@ msgstr "Out of supplies: {who}"
 msgid "letter.title.supply_month"
 msgstr "Marshal's supply report — {Season} {month}, Year {year}"
 
+msgid "letter.title.town_gone_for_good"
+msgstr "{town} is lost for good"
+
 msgid "letter.title.town_lost"
 msgstr "{town} is lost"
+
+msgid "letter.title.town_ours_for_good"
+msgstr "{town} is ours for good"
+
+msgid "letter.title.town_passes_soon"
+msgstr "{town}: time runs out"
 
 msgid "letter.title.wall_stands"
 msgstr "The wall of {town} stands"
@@ -23419,6 +23455,32 @@ msgstr "{province} is laid waste"
 
 msgid "letter.title.waste_too_late"
 msgstr "{province} was not laid waste"
+
+msgid "letter.town.days_left"
+msgid_plural "letter.town.days_left"
+msgstr[0] "In {days_as_days} {town} is the enemy's for good, and its land with it: {n} manor."
+msgstr[1] "In {days_as_days} {town} is the enemy's for good, and its land with it: {n} manors."
+
+msgid "letter.town.days_left_inland"
+msgid_plural "letter.town.days_left_inland"
+msgstr[0] "The enemy will soon have held {town} long enough to keep it. Only the land between still bars him: once his own reaches its country, the town is his, and its {n} manor."
+msgstr[1] "The enemy will soon have held {town} long enough to keep it. Only the land between still bars him: once his own reaches its country, the town is his, and its {n} manors."
+
+msgid "letter.town.how_to_stop_it"
+msgstr "Besiege it, and no day counts while your men lie before it. A siege takes months: send them now."
+
+msgid "letter.town.ours_now"
+msgid_plural "letter.town.ours_now"
+msgstr[0] "{town} and its land, {n} manor, are part of your realm from today, in the province of {province}. It needs no garrison to stay yours."
+msgstr[1] "{town} and its land, {n} manors, are part of your realm from today, in the province of {province}. It needs no garrison to stay yours."
+
+msgid "letter.town.theirs_now"
+msgid_plural "letter.town.theirs_now"
+msgstr[0] "{town} and its land, {n} manor, are part of {kingdom} from today. The border has moved."
+msgstr[1] "{town} and its land, {n} manors, are part of {kingdom} from today. The border has moved."
+
+msgid "letter.town.win_it_again"
+msgstr "It can be won like any town of theirs: take it, and hold it for {days_as_days}."
 
 msgid "letter.waste.aside"
 msgstr "The order to burn {province} arrived, and House {house} has laid it aside. Nothing was burned."
@@ -23536,6 +23598,9 @@ msgstr "sold to House {family} for {gold} gold"
 
 msgid "manor.reason.taken_in_siege"
 msgstr "taken by {by}: siege of {town}"
+
+msgid "manor.reason.town_passed"
+msgstr "held for {days} days: {town} and its country have changed realm"
 
 msgid "manor.reason.work_stopped"
 msgstr "the work stopped by the crown"

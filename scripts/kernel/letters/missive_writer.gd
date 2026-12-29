@@ -248,6 +248,9 @@ static func battle_report(repo: DataRepository, state: GameState, events: Array)
 			var land := MonthLetters.held_land(repo, state, String(e["town"]))
 			if not Msg.is_ok(land):
 				facts.append(Missive.Said.new("held@" + String(e["town"]), Msg.make("letter.label.its_land"), land))
+			var term := TownLetters.term(repo, state, String(e["town"]))
+			if not Msg.is_ok(term):
+				facts.append(Missive.Said.new("term@" + String(e["town"]), "", term))
 			continue
 		if String(e["kind"]) == MILITIA_HOME:
 			facts.append(_militia_fact(repo, state, e))

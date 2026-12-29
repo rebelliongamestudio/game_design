@@ -92,12 +92,12 @@ static func town_of(repo: DataRepository, reg: Unit, state: GameState = null) ->
 	return town_at(repo, Units.position_of(repo, state, reg))
 
 ## town_of, but only a town the regiment's own kingdom holds (its province's
-## owner, MapOwnership.owner_of): a column in a foreign town is in the field.
+## owner, TownLand.realm_of): a column in a foreign town is in the field.
 static func held_town_of(repo: DataRepository, reg: Unit, state: GameState = null) -> String:
 	var town := town_of(repo, reg, state)
 	if town == "":
 		return ""
-	if MapOwnership.owner_of(repo, state, repo.burgs[town].province_code) != reg.kingdom_code:
+	if TownLand.realm_of(repo, state, town) != reg.kingdom_code:
 		return ""
 	return town
 

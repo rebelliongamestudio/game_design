@@ -1811,6 +1811,9 @@ msgstr "攻占于"
 msgid "card.field.taken_stores"
 msgstr "存粮"
 
+msgid "card.field.taken_term"
+msgstr "永久易主"
+
 msgid "card.field.taken_walls"
 msgstr "城防"
 
@@ -2283,6 +2286,24 @@ msgstr "{date}（第 {day} 天）"
 
 msgid "card.taken.stores"
 msgstr "没有我方存货，驻军全靠补给线"
+
+msgid "card.taken.term_ours"
+msgstr "再守住 {days_as_days}，连同周围乡野永久归您"
+
+msgid "card.taken.term_ours_besieged"
+msgstr "被围期间不计日子；还差 {days_as_days}"
+
+msgid "card.taken.term_ours_inland"
+msgstr "要等您的国土与它周围的乡野接壤"
+
+msgid "card.taken.term_theirs"
+msgstr "再过 {days_as_days}，连同周围乡野永久归他们，除非您夺回来"
+
+msgid "card.taken.term_theirs_besieged"
+msgstr "您围城期间不计日子；还差 {days_as_days}"
+
+msgid "card.taken.term_theirs_inland"
+msgstr "他们的国土还没有与它周围的乡野接壤，暂时还不能永久归他们"
 
 msgid "card.taken.walls.citadel"
 msgstr "堡垒，由我军把守"
@@ -21654,6 +21675,12 @@ msgstr "{gold_signed} 金"
 msgid "letter.held.ours"
 msgstr "随{town}一起到手的土地，每月出产 {tax} 金、{strategic} 战略物资、{civil} 民用物资。眼下归您 {share}%，{months} 个月后为 {last}%，都进您自己的钱袋和库房。"
 
+msgid "letter.held.term_ours"
+msgstr "守住{town}满 {days_as_days}，它就连同周围的乡野永久归您。被围的那些天不算在内。"
+
+msgid "letter.held.term_theirs"
+msgstr "他们若占住{town}满 {days_as_days}，它就连同周围的乡野永久归他们。您围城的那些天不算在内。"
+
 msgid "letter.held.theirs"
 msgstr "那里的土地每月出产 {tax} 金、{strategic} 战略物资、{civil} 民用物资，如今一分也到不了王国手里。占领者眼下拿走 {share}%，{months} 个月后为 {last}%。"
 
@@ -22835,8 +22862,17 @@ msgstr "断粮：{who}"
 msgid "letter.title.supply_month"
 msgstr "元帅的补给报告 — 第 {year} 年{Season}第 {month} 日"
 
+msgid "letter.title.town_gone_for_good"
+msgstr "{town}永久失去"
+
 msgid "letter.title.town_lost"
 msgstr "{town}失守"
+
+msgid "letter.title.town_ours_for_good"
+msgstr "{town}永久归我"
+
+msgid "letter.title.town_passes_soon"
+msgstr "{town}：时间不多了"
 
 msgid "letter.title.wall_stands"
 msgstr "{town}的城墙建成了"
@@ -22846,6 +22882,28 @@ msgstr "{province}已清野"
 
 msgid "letter.title.waste_too_late"
 msgstr "{province}没有清野"
+
+msgid "letter.town.days_left"
+msgid_plural "letter.town.days_left"
+msgstr[0] "再过 {days_as_days}，{town}和它的 {n} 个庄园就永久归敌人了。"
+
+msgid "letter.town.days_left_inland"
+msgid_plural "letter.town.days_left_inland"
+msgstr[0] "敌人占住{town}的日子快够了。眼下只有中间的土地还隔着；等他的国土连到这里，{town}和它的 {n} 个庄园就归他。"
+
+msgid "letter.town.how_to_stop_it"
+msgstr "派兵围城，围城期间不计日子。攻下一座城要几个月，现在就得动身。"
+
+msgid "letter.town.ours_now"
+msgid_plural "letter.town.ours_now"
+msgstr[0] "从今天起，{town}和它的 {n} 个庄园归入您的王国，划进{province}省。不留驻军，它也是您的。"
+
+msgid "letter.town.theirs_now"
+msgid_plural "letter.town.theirs_now"
+msgstr[0] "从今天起，{town}和它的 {n} 个庄园归入{kingdom}，国界已经后退。"
+
+msgid "letter.town.win_it_again"
+msgstr "往后只能像攻打他们的城镇一样夺回：打下来，再守满 {days_as_days}。"
 
 msgid "letter.waste.aside"
 msgstr "清野的命令已送达{province}，{house}家族把它搁置了，什么也没有烧。"
@@ -22958,6 +23016,9 @@ msgstr "以 {gold} 金卖给{family}家族"
 
 msgid "manor.reason.taken_in_siege"
 msgstr "被{by}夺取：{town}之围"
+
+msgid "manor.reason.town_passed"
+msgstr "{town}已被占住 {days} 天，连同周围乡野一起易主"
 
 msgid "manor.reason.work_stopped"
 msgstr "工程被王室叫停"

@@ -32,22 +32,8 @@ class Purchase:
 ## tax a month (RealmEconomy), ties to the code that sorts first. "" when
 ## the manor touches none.
 static func annex_target(repo: DataRepository, state: GameState, cell_id: int) -> String:
-	var realm := repo.resolve_realm("player_realm")
-	var best := ""
-	var best_tax := -1
-	var seen: Dictionary = {}
-	for n: int in ((repo.cells.get(cell_id, {}) as Dictionary).get("neighbor_ids", PackedInt32Array()) as PackedInt32Array):
-		if not MapManors.is_manor(repo, n):
-			continue
-		var p := MapManors.province_of(repo, n, state)
-		if p == "" or seen.has(p) or MapOwnership.owner_of(repo, state, p) != realm:
-			continue
-		seen[p] = true
-		var tax := RealmEconomy.province(repo, state, p).tax
-		if tax > best_tax or (tax == best_tax and p < best):
-			best = p
-			best_tax = tax
-	return best
+	var beside := Annexation.provinces_beside(repo, state, [cell_id], repo.resolve_realm("player_realm"))
+	return beside[0] if not beside.is_empty() else ""
 
 
 ## How the crown may buy a manor.

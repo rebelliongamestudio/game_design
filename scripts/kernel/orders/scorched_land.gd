@@ -41,7 +41,7 @@ static func refusal(repo: DataRepository, state: GameState, province: String) ->
 ## The courier who rides there with the order.
 static func send(repo: DataRepository, state: GameState, province: String) -> Courier:
 	return CourierSystem.dispatch_to(repo, state, CourierKind.ORDINARY, LawsHeld.PROVINCE_PREFIX + province,
-		CourierOrder.new(ORDER), MapManors.province_px(repo, province))
+		CourierOrder.new(ORDER), MapManors.province_px(repo, state, province))
 
 
 ## He is there: the land burns, and a letter tells what it cost. A province the crown has lost meanwhile does not burn,
@@ -90,7 +90,7 @@ static func terms(repo: DataRepository, state: GameState, province: String) -> F
 	var card := FactCard.new(SHEET, province, Msg.make("card.waste_land.title"), realm, repo.realm_label(realm))
 	card.subtitle = Msg.make("words.province", {"province": province})
 	card.say("waste_ride", Msg.make("card.waste_land.days", {"n": CourierSystem.eta_days_to(repo, state, CourierKind.ORDINARY,
-		MapManors.province_px(repo, province))}))
+		MapManors.province_px(repo, state, province))}))
 	if FactionSystem.lays_aside(repo, state, province):
 		card.say("waste_aside", Msg.make("card.waste_land.aside", {"house": MapManors.controller_of(repo, state, province)}))
 	else:

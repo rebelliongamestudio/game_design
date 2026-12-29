@@ -340,10 +340,9 @@ static func controlled_provinces(repo: DataRepository, state: GameState) -> Arra
 static func home_province(repo: DataRepository, state: GameState) -> String:
 	var held := controlled_provinces(repo, state)
 	var realm: Kingdom = repo.kingdoms.get(repo.resolve_realm("player_realm"))
-	var capital := realm.capital_burg if realm != null else ""
-	for code: String in held:
-		if repo.provinces[code].capital_burg == capital:
-			return code
+	var home := TownLand.province_of(repo, state, realm.capital_burg) if realm != null else ""
+	if home in held:
+		return home
 	return String(held[0]) if not held.is_empty() else ""
 
 ## {family: count} over a province's manors, live.
@@ -382,28 +381,6 @@ static func manors_of_house(repo: DataRepository, state: GameState, family: Stri
 		cache.clear()
 	cache[key] = out.duplicate()
 	return out
-
-# ---- buying land ------------------------------------------
-
-## Move a manor into another province: a manor bought across the border
-## joins the realm's province it borders. Refuses an unknown manor or
-## province, the province it is already in, and an empty reason; logs
-## {tick, cell, annexed_from, annexed_to, reason}. Moving it back to its
-## pack province drops the entry, so the state holds only what moved.
-static func annex(repo: DataRepository, state: GameState, cell_id: int, province_code: String,
-		reason: Variant) -> bool:
-	if not is_manor(repo, cell_id) or not repo.provinces.has(province_code) or no_reason(reason):
-		return false
-	var from := province_of(repo, cell_id, state)
-	if from == province_code:
-		return false
-	if province_code == province_of(repo, cell_id):
-		state.manor_province.erase(str(cell_id))
-	else:
-		state.manor_province[str(cell_id)] = province_code
-	ChangeLog.add(state.manor_log, Change.Entry.of(state.tick, str(cell_id), ChangeLog.ANNEXED, reason).between(from, province_code))
-	return true
-
 
 # ---- land and people --------------------------------------------------------
 
@@ -483,23 +460,28 @@ static func people_table(repo: DataRepository, state: GameState, province_code: 
 		return cache[key]
 	if cache.size() > 4096:
 		cache.clear()
-	var cells := manors_of_province(repo, province_code, state)
-	var weights := PackedFloat64Array()
-	for id: int in cells:
-		weights.append(weight_of(repo, id))
-	var out := apportion(cells, weights, rural)
-	var burg_cells: Array = []
-	var burg_weights := PackedFloat64Array()
-	for id: int in cells:
-		var burg := burg_of(repo, id)
-		if burg != "":
-			burg_cells.append(id)
-			burg_weights.append(float(repo.burgs[burg].population))
-	var town := apportion(burg_cells, burg_weights, urban)
+	var fields := people_by_field(repo, state, province_code)
+	var out: Dictionary = fields["rural_population"].duplicate()
+	var town: Dictionary = fields["urban_population"]
 	for id: int in town:
 		out[id] = int(out[id]) + int(town[id])
 	cache[key] = out
 	return out
+
+## The same, the country folk and the townsfolk apart: WorldField.PEOPLE -> manor -> people.
+static func people_by_field(repo: DataRepository, state: GameState, province_code: String) -> Dictionary[String, Dictionary]:
+	var cells := manors_of_province(repo, province_code, state)
+	var weights := PackedFloat64Array()
+	var burg_cells: Array = []
+	var burg_weights := PackedFloat64Array()
+	for id: int in cells:
+		weights.append(weight_of(repo, id))
+		var burg := burg_of(repo, id)
+		if burg != "":
+			burg_cells.append(id)
+			burg_weights.append(float(repo.burgs[burg].population))
+	return {"rural_population": apportion(cells, weights, WorldFigures.whole(repo, state, WorldField.people_path(province_code, "rural_population"))),
+		"urban_population": apportion(burg_cells, burg_weights, WorldFigures.whole(repo, state, WorldField.people_path(province_code, "urban_population")))}
 
 ## A manor's people, whole. 0 for a cell that is no manor.
 static func people_of(repo: DataRepository, state: GameState, cell_id: int) -> int:
@@ -627,23 +609,24 @@ static func province_at(repo: DataRepository, target: MapTarget, state: GameStat
 		MapTarget.Kind.MANOR, MapTarget.Kind.LANDMARK:
 			return province_of(repo, target.cell, state)
 		MapTarget.Kind.BURG:
-			return repo.province_of_burg(target.code)
+			return TownLand.province_of(repo, state, target.code)
 	var ground := MapEconomy.cell_at(repo, Vector2(target.at)) if target.at != MapTarget.NOWHERE else -1
 	return province_of(repo, ground, state) if ground >= 0 else ""
 
 
-## Where a letter to a province goes: its capital town, else its centre (pack px).
-static func province_px(repo: DataRepository, code: String) -> Vector2:
+## Where a letter to a province goes: its seat (TownLand.seat_of), else its centre (pack px).
+static func province_px(repo: DataRepository, state: GameState, code: String) -> Vector2:
 	var province: Province = repo.provinces.get(code)
 	if province == null:
 		return Vector2.ZERO
-	return repo.burgs[province.capital_burg].at if repo.burgs.has(province.capital_burg) else province.at
+	var seat := TownLand.seat_of(repo, state, code)
+	return repo.burgs[seat].at if seat != "" else province.at
 
 
 ## The realm's home province as a letter is about it: at its capital town.
 static func home_target(repo: DataRepository, state: GameState) -> MapTarget:
 	var home := home_province(repo, state)
-	return MapTarget.province(home).placed(province_px(repo, home))
+	return MapTarget.province(home).placed(province_px(repo, state, home))
 
 
 ## A province at its centre; nowhere for one the pack does not know.

@@ -186,7 +186,7 @@ It feeds him, not the crown.
 - What its stores held, the crown's, the lord's and the house's, passes to whoever holds it, as one. His share of the month's strategic goods of the manors he holds with it goes there too ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §3, "Land taken by arms"). A manor the crown gets back pays the realm again, though the town is still his.
 - It tops up no regiment of the crown's, and no supply line draws on it. A line that did ends, and the Marshal writes.
 - With no town of the realm left, goods that would have landed in one are lost.
-- When the occupation ends, what is left there is the crown's.
+- When the occupation ends, what is left there is the crown's; when the town has become the enemy's for good ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §3), it goes to his host's depot, and his garrison there is fed by its realm.
 
 ### Hunger, foraging and desertion
 

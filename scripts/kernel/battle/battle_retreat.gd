@@ -187,7 +187,7 @@ static func fall_back(repo: DataRepository, state: GameState, code: String, b: B
 	# searching a way to every town of the kingdom was most of a round with many units leaving.
 	var options: Array = []   # [squared distance, town, its place in metres]
 	for town: String in repo.burgs:
-		if MapOwnership.owner_of(repo, state, repo.burgs[town].province_code) != kingdom:
+		if TownLand.realm_of(repo, state, town) != kingdom:
 			continue
 		var m := MapManors.town_point_m(repo, town)
 		if MapCoords.within_m(place, m, reach):

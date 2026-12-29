@@ -316,7 +316,7 @@ static func _province_code(repo: DataRepository, state: GameState, id: String) -
 		"building":
 			return MapManors.province_of(repo, int(rest.get_slice(":", 0)), state)
 		"town":
-			return LedgerResolvers.burg_province(repo, state, rest)
+			return TownLand.province_of(repo, state, rest)
 	return ""
 
 

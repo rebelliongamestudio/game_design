@@ -38,7 +38,7 @@ static func open(repo: DataRepository, state: GameState, faction: String) -> boo
 	for who in f.member_ids():
 		if f.members[who].hidden and f.members[who].commitment >= far:
 			FactionCourse.find_out(repo, state, faction, who, Msg.make("faction.reason.rose_with_them"))
-	state.revolt = Revolt.of(faction, repo.resolve_realm(__REALM), state.absolute_day(), rising, __chief_town(repo, lands[rising[0]]))
+	state.revolt = Revolt.of(faction, repo.resolve_realm(__REALM), state.absolute_day(), rising, __chief_town(repo, state, lands[rising[0]]))
 	state.ai_hosts[state.revolt.host] = HostMind.make(HostMind.MODE_ASSEMBLE, "", "", state.absolute_day())
 	RevoltHostage.hold_back(repo, state)
 	for code in __going(repo, state, __claims(repo, state)):
@@ -171,7 +171,7 @@ static func chief_towns_are_taken(repo: DataRepository, state: GameState, days: 
 	if state.revolt == null:
 		return false
 	var sides := [state.revolt.realm, repo.resolve_realm(__OUR_REALM)]
-	var towns := rebel_lands(repo, state).map(func(province: String) -> String: return repo.provinces[province].capital_burg) \
+	var towns := rebel_lands(repo, state).map(func(province: String) -> String: return TownLand.seat_of(repo, state, province)) \
 		.filter(func(town: String) -> bool: return repo.burgs.has(town) and MapOwnership.town_holder(repo, state, town) in sides)
 	return not towns.is_empty() and towns.all(func(town: String) -> bool: return __crown_has(repo, state, town, days))
 
@@ -261,10 +261,11 @@ static func __lord_of(repo: DataRepository, state: GameState, province: String) 
 	return holder if holder in state.revolt.houses else MapManors.province_house(repo, state, province)
 
 
-static func __chief_town(repo: DataRepository, provinces: Array) -> String:
+static func __chief_town(repo: DataRepository, state: GameState, provinces: Array) -> String:
 	for province: String in provinces:
-		if repo.burgs.has(repo.provinces[province].capital_burg):
-			return repo.provinces[province].capital_burg
+		var seat := TownLand.seat_of(repo, state, province)
+		if seat != "":
+			return seat
 	return ""
 
 
@@ -462,7 +463,7 @@ static func __strike_out(repo: DataRepository, state: GameState, family: String)
 	var led := revolt.houses[0] == family
 	revolt.houses.erase(family)
 	if led:
-		revolt.seat = "" if revolt.houses.is_empty() else __chief_town(repo, rebel_lands(repo, state).filter(
+		revolt.seat = "" if revolt.houses.is_empty() else __chief_town(repo, state, rebel_lands(repo, state).filter(
 			func(province: String) -> bool: return __lord_of(repo, state, province) == revolt.houses[0]))
 
 

@@ -443,8 +443,8 @@ static func court_people(repo: DataRepository, state: GameState) -> int:
 static func court_province(repo: DataRepository, state: GameState) -> String:
 	var realm := repo.resolve_realm("player_realm")
 	var capital := repo.capital_of(realm)
-	if capital != null and MapOwnership.owner_of(repo, state, capital.province_code) == realm:
-		return capital.province_code
+	if capital != null and TownLand.realm_of(repo, state, capital.code) == realm:
+		return TownLand.province_of(repo, state, capital.code)
 	return MapManors.home_province(repo, state)
 
 

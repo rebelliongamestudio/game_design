@@ -441,7 +441,7 @@ static func taken_cells(repo: DataRepository, state: GameState, town: String) ->
 		if other != town:
 			other_towns[MapManors.target_cell(repo, HostMind.KIND_TOWN, other)] = true
 	var out: Array = []
-	for cell: int in MapManors.manors_of_province(repo, repo.province_of_burg(town), state):
+	for cell: int in MapManors.manors_of_province(repo, TownLand.province_of(repo, state, town), state):
 		var m := MapCoords.pack_to_metres(repo, MapTerrain.cell_center(repo, repo.cells[cell]))
 		var dx := m.x - at.x
 		var dy := m.y - at.y
@@ -666,7 +666,7 @@ static func _crown_hold_day(repo: DataRepository, state: GameState, town: String
 	var why := ""
 	if cell >= 0 and occ.took_cell(cell) and MapManors.owner_of(repo, state, cell) != occ.house:
 		why = "the town was taken back"
-	elif MapOwnership.owner_of(repo, state, repo.province_of_burg(town)) == occ.occupier:
+	elif TownLand.realm_of(repo, state, town) == occ.occupier:
 		why = LAND_IS_OURS
 	elif holders_of(repo, state, town).is_empty():
 		why = "no unit left in the town"

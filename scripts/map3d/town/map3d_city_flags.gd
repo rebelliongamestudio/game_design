@@ -53,7 +53,7 @@ func sync(codes: Array, rows: Dictionary) -> void:
 
 func __owners() -> int:
 	var state := game.state()
-	return state.province_owner.hash() if state != null else 0
+	return hash([state.province_owner.hash(), state.manor_province.hash()]) if state != null else 0
 
 ## Settlement `code`'s flag stood, hidden until it is shown.
 func make_ready(code: String, rows: Dictionary) -> void:
