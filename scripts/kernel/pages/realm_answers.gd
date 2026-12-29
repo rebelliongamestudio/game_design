@@ -56,6 +56,16 @@ func told_strength_of(realm: String) -> Variant:
 	return Msg.grouped(int(men)) if DevMode.on else Intel.magnitude(_repo, int(men))
 
 
+## What a figure of the realm stands at, by its metric's name; 0 for a name nothing stands behind.
+func figure(metric: String) -> float:
+	return RealmFigures.now(_repo, _state(), metric)
+
+
+## Whether there is a figure of that name.
+func has_figure(metric: String) -> bool:
+	return RealmFigures.has(_state(), metric)
+
+
 # --- Its people --------------------------------------------------------------------
 
 ## Whether `who` is one of the king's own people within his reach: of his realm, at his court.

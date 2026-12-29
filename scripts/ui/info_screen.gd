@@ -148,7 +148,7 @@ func _family_rows() -> Array:
 	var houses: Dictionary = {}
 	for id: String in session.kernel.state.characters:
 		var c: Character = session.kernel.state.characters[id]
-		if c.kingdom != realm or c.family_name == "" or MilitaryIndex.is_dead(session.kernel.state, id):
+		if c.kingdom != realm or c.family_name == "" or session.kernel.people.is_dead(id):
 			continue
 		if not houses.has(c.family_name):
 			houses[c.family_name] = {"members": 0, "seats": [], "opinion": 0, "rated": 0}
