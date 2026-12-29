@@ -10,9 +10,11 @@ extends RefCounted
 ## 2. after the player's answer, the pose authored on the choice row, if one
 ##    is written (event and chapter choices, the optional `pose` column);
 ## 3. else the change of their opinion of the crown that the answer actually
-##    applied, banded by data/screens/ui/talk_pose_bands.csv;
-## 4. then their traits turn it (talk_pose_traits.csv: the wrathful are angry
-##    where others are displeased);
+##    applied, banded by data/screens/ui/talk_pose_bands.csv: a small change and
+##    a large one show different faces, and a row may hold for one trait only
+##    (the wrathful are angry at a smaller loss than others);
+## 4. then their traits turn it (talk_pose_traits.csv: the compassionate are
+##    sorrowful where others are angry);
 ## 5. a typed order that changed nothing but by its tone (the model's, ±3) may
 ##    only make them pleased, displeased or listening: anger and fear come
 ##    from the kernel's numbers alone, and no trait turns a tone.
@@ -46,18 +48,19 @@ static func after(c: Character, since: int, authored := "") -> String:
 		else:
 			kernel_change += int(entry.delta)
 	if kernel_change != 0:
-		return with_traits(c, banded(kernel_change))
+		return with_traits(c, banded(c, kernel_change))
 	if tone_change > 0:
 		return PLEASED
 	if tone_change < 0:
 		return DISPLEASED
 	return LISTENING
 
-## The pose a change of opinion shows: the first band row that holds, else
-## listening.
-static func banded(change: int) -> String:
+## The pose a change of opinion shows on `c`: the first band row that holds,
+## else listening.
+static func banded(c: Character, change: int) -> String:
 	for band: PoseBand in LookTables.all().talk_pose_bands:
-		if change >= band.min_change and change <= band.max_change:
+		if change >= band.min_change and change <= band.max_change \
+				and (band.trait_code == "" or band.trait_code in c.traits):
 			return band.pose
 	return LISTENING
 
