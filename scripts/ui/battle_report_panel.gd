@@ -193,13 +193,14 @@ func __figure(value: Variant) -> String:
 
 
 ## How the battle whose window stands went for the crown: "won", "dearly" (won with battle_dear_permille
-## of its men or more dead, wounded or taken), "lost"; "" for no result, and while the menu chooses among them all.
+## of its men or more dead, wounded or taken), "lost", "drawn" (neither side holds the field); "" for a battle of no
+## known end, and while the menu chooses among them all.
 func told_end() -> String:
 	if not visible or __battle < 0 or _reports.is_empty():
 		return ""
 	match __verdict():
 		"ui.report.field.none":
-			return ""
+			return "drawn" if _report.outcome.why != "" else ""
 		"ui.report.field.foe", "ui.report.storm.thrown_back":
 			return "lost"
 	var own := _report.personnel.own

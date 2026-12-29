@@ -1,8 +1,9 @@
 cue,file,volume_db,gap_s,loop_from_s,notes
 title,title.mp3,-7,6,,"The pieces of each cue (music_cues.csv), played by turns in this order. file: under assets/audio/music/. volume_db: over the file's own loudness; the files lie between -17.8 and -19.3 LUFS, so these play them all at about -25 LUFS (a battle's results lie lower the worse it went). gap_s: silence after it, before the next. loop_from_s: a piece that goes on without an end comes back to this second of itself; blank for one that ends. One that loops never makes room for a next, so it is its cue's only piece"
-won,battle_won.mp3,-5.5,8,,"cut from battle_call.mp3, as the two after it; gap_s: quiet before the realm's music comes back"
+won,battle_won.mp3,-5.5,8,,"cut from battle_call.mp3, as the three after it; gap_s: quiet before the realm's music comes back"
 won_dearly,battle_won_dearly.mp3,-5.5,8,,
 lost,battle_lost.mp3,-5.5,8,,
+drawn,battle_drawn.mp3,-5.5,8,,"drums alone, with rests between them: it measures -25 LUFS, and its strokes are as loud as the other results'"
 standoff,standoff.mp3,-6.5,2,,
 lament,lament.mp3,-6,0,,
 council,council.ogg,-6.5,0,38.5,
