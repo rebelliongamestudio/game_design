@@ -8,7 +8,7 @@ var requires := ""   ## TriggerDsl
 var to_tick := 0     ## the last month it may still come, 0 for no end
 var title := ""
 var line := ""
-var picture := ""    ## a file under assets/2D/; a card with none is not shown, unless it ends the reign
+var picture := ""    ## a file under assets/2D/; a card with none stands on a dark ground
 var ends := false    ## the reign is over with it: nobody goes on from it
 
 

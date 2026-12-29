@@ -28,9 +28,13 @@ func __shown(root: GameRoot) -> Array:
 
 
 ## Presses the talk's own buttons until the court is back: a page's or an event's
-## first option, then "wave them on".
+## first option, then "wave them on". A card of the chapter is passed by its button.
 func __through_the_talk(root: GameRoot) -> void:
 	for i in 80:
+		if root.cards.stands():
+			(root.cards.card().get_node("%Continue") as Button).pressed.emit()
+			await wait_process_frames(2)
+			continue
 		var stage := root.current_screen as ConversationScene
 		if stage == null:
 			return

@@ -558,10 +558,10 @@ func test_raiding_keeps_a_host_in_the_field_but_not_for_ever() -> void:
 				raided = h
 		# done: turned for home, or holding a town it took (HOLD never thinks
 		# again; on the pack's real roads,
-		# the raiders come on Castleton and take it)
+		# the raiders come on Castleton and take it). The guard at a camp never leaves it.
 		var all_home := true
 		for h: String in HostMind.host_codes(s):
-			all_home = all_home and String(s.ai_hosts[h].mode) in HostMind.HOMEWARD + [HostMind.MODE_HOLD]
+			all_home = all_home and (HostMind.guards_camp(s, h) or String(s.ai_hosts[h].mode) in HostMind.HOMEWARD + [HostMind.MODE_HOLD])
 		if all_home and home_by < 0:
 			home_by = today
 	# an empty town is besieged, its militia

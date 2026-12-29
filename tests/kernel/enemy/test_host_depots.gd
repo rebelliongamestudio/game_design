@@ -123,3 +123,78 @@ func test_a_host_with_nobody_left_needs_nothing_and_does_not_set_out() -> void:
 		s.foes.erase(code)
 	assert_eq([HostDepots.need_of(repo, s, main, 30), HostDepots.days_left(repo, s, main)], [0, 0])
 	assert_false(HostDepots.is_ready(repo, s, main))
+
+
+# --- the guard at the camp -------------------------------------------------------
+
+func __guard(host := main) -> String:
+	return EnemyGarrison.key_of(host, EnemyGarrison.CAMP)
+
+
+func test_the_least_of_its_columns_guards_the_camp_when_it_sets_out() -> void:
+	var all := HostMind.regiments_of(s, main)
+	var least: String = Play.by_size(repo, all, true)[0]
+	__step(__appear(main))
+	assert_eq(HostMind.regiments_of(s, __guard()), [least])
+	assert_eq(HostMind.regiments_of(s, main).size(), all.size() - 1)
+	assert_true(HostMind.guards_camp(s, __guard()))
+	__step(__appear(main) + 40)
+	assert_eq(__mode(__guard()), HostMind.MODE_ASSEMBLE, "it never sets out")
+	assert_true(MapCoords.within_m(s.foes[least].at(), HostMind.home_m(repo, s, main), int(repo.bal("army_spread_reach_m"))))
+
+
+func test_a_host_of_one_column_leaves_nobody_and_a_foray_neither() -> void:
+	for code: String in HostMind.regiments_of(s, main).slice(1):
+		s.foes.erase(code)
+	__step(__appear(main))
+	assert_eq(__mode(), HostMind.MODE_ADVANCE)
+	assert_false(s.ai_hosts.has(__guard()))
+	assert_false(s.ai_hosts.has(__guard(Play.host(repo, RaidHost.ROLE_RAIDER))))
+
+
+func test_the_guard_is_no_part_of_the_war_the_story_counts() -> void:
+	__step(__appear(main))
+	assert_eq(HostMind.hosts_in(repo, s, RaidHost.ROLE_MAIN), [main] as Array[String])
+	for code: String in HostMind.regiments_of(s, main):
+		s.foes.erase(code)
+	assert_true(WarBeats.gone(repo, s, main), "the war is over though the guard still stands")
+	HostMind.edit_of(s, __guard()).lost_field(s.absolute_day())
+	assert_false(EnemyAi.beaten(repo, s, RaidHost.ROLE_MAIN), "a beaten guard is no beaten host")
+
+
+func test_the_guard_is_its_host_s_own_column_again_when_that_is_home() -> void:
+	var all := HostMind.regiments_of(s, main)
+	__step(__appear(main))
+	HostMind.edit_of(s, main).enter(HostMind.MODE_RETREAT, true)
+	var events := __step(__appear(main) + 1)
+	assert_true(events.any(func(e: Dictionary) -> bool: return e.get("host") == main and e.get("mode") == HostMind.MODE_ASSEMBLE),
+		"it comes home, and the day goes on past the guard it had")
+	assert_eq(HostMind.regiments_of(s, main), all)
+	assert_false(s.ai_hosts.has(__guard()))
+
+
+# --- a burned depot --------------------------------------------------------------
+
+func test_a_burnt_depot_gets_nothing_for_its_days_and_the_host_waits_for_it() -> void:
+	assert_gt(HostDepots.burn(s, main), 0)
+	assert_eq([s.ai_hosts[main].units, s.ai_hosts[main].burnt_day], [0, s.absolute_day()])
+	var burnt := s.absolute_day()
+	var free := burnt + int(repo.bal("host_depot_burnt_days"))
+	var told := HostDepots.sets_out_on(repo, s, main)
+	assert_gt(told, free)
+	var ready := -1
+	while ready < 0 and s.absolute_day() < burnt + 400:
+		if s.day == Calendar.DAYS_PER_TICK:
+			HostDepots.settle_month(repo, s)
+			if s.absolute_day() < free:
+				assert_eq(s.ai_hosts[main].units, 0, "nothing comes on day %d" % s.absolute_day())
+		__step(s.absolute_day() + 1)
+		if __mode() == HostMind.MODE_ADVANCE:
+			ready = s.absolute_day()
+	assert_eq(ready, told, "it sets out on the day that was foretold")
+
+
+func test_the_save_says_of_a_fire_only_after_one() -> void:
+	assert_false(s.ai_hosts[main].to_dict().has("burnt_day"))
+	HostDepots.burn(s, main)
+	assert_eq(GameState.from_dict(s.to_dict()).ai_hosts[main].burnt_day, s.absolute_day())

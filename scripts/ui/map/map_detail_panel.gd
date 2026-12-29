@@ -87,6 +87,8 @@ var __stood := 0
 var __refusal: Variant = ""
 ## The order that has had its first press (__press), null for none.
 var __asked: ActionRequest
+## The sheet of an order that has one (OrderOffer.sheet), beside the card it was opened from; null before the first.
+var __sheet: OrderSheet = null
 ## Whether a card is open (distinct from `visible`, which the left column
 ## sets: a hovered country never closes the card, it only covers it).
 var _open := false
@@ -176,6 +178,7 @@ func _close_panel() -> void:
 	_open = false
 	__shown = null
 	hide()
+	__close_sheet()
 
 
 # --- What is shown, read again ---
@@ -265,6 +268,7 @@ func __open(target: MapTarget, card: Variant) -> void:
 	__draw(target, card)
 	if stood == null or stood != __subject(card):
 		_scroll.scroll_vertical = 0
+		__close_sheet()
 
 
 ## What a card is of, to tell one from another; null for no card.
@@ -289,7 +293,7 @@ func card_of(target: MapTarget) -> Variant:
 		MapTarget.Kind.REALM: return RealmCards.card(repo, state, target.code)
 		MapTarget.Kind.FACTION: return FactionCards.card(repo, state, target.code)
 		MapTarget.Kind.REGIMENT: return MapRegiments.army_card(repo, target.code, state)
-		MapTarget.Kind.CAMP: return EnemyFood.camp_card(repo, state, target.code)
+		MapTarget.Kind.CAMP: return CampCards.card(repo, state, target.code)
 		MapTarget.Kind.COURIER: return CourierCard.card(repo, state, target.id)
 		MapTarget.Kind.LANDMARK: return LineCard.new(MapTargets.label(repo, target, state), MapObjects.landmark_lines(repo, state, target.cell))
 	return null
@@ -981,8 +985,11 @@ const TAKEN_FROM := {"treasury": "ui.map.card.takes_treasury", "lord_gold": "ui.
 
 ## A press on a card's order. One that takes much gold at once (`ui_order_ask_gold`) is asked for again,
 ## with its price and what is left said under the button, and so is one that throws something away
-## (OrderOffer.loses), which is said there too; the second press gives it.
+## (OrderOffer.loses), which is said there too; the second press gives it. One with a sheet of its own is given there.
 func __press(offer: OrderOffer) -> void:
+	if offer.sheet != "":
+		__open_sheet(offer)
+		return
 	var request := offer.request
 	if not __is_asked(request) and (not offer.loses.is_empty() or __is_much(__gold_taken(request))):
 		__asked = request
@@ -994,6 +1001,18 @@ func __press(offer: OrderOffer) -> void:
 		return
 	__asked = null
 	_give_order(request)
+
+
+func __open_sheet(offer: OrderOffer) -> void:
+	if __sheet == null:
+		__sheet = OrderSheet.create()
+		add_child(__sheet)
+	__sheet.open(OrderSheet.order_of(session, offer), self)
+
+
+func __close_sheet() -> void:
+	if __sheet != null:
+		__sheet.close()
 
 
 ## `what` brought into the scroll, clear of the fade at its foot.
