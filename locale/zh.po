@@ -2424,7 +2424,7 @@ msgid "card.wall.stands"
 msgstr "王室所建，{date}"
 
 msgid "card.waste_land.aside"
-msgstr "{house}家族正在公开抗命，会把它搁置"
+msgstr "{house}家族公开抗命，会把它搁置"
 
 msgid "card.waste_land.back"
 msgid_plural "card.waste_land.back"
@@ -2457,7 +2457,7 @@ msgstr "{character}"
 
 msgid "card.waste_land.yield"
 msgid_plural "card.waste_land.yield"
-msgstr[0] "谷物、牛、羊少收 {pct}%，持续 {n} 个月"
+msgstr[0] "{n} 个月内粮、牛、羊少收 {pct}%"
 
 msgid "card.weather_roads"
 msgstr "{weather} — {roads}"

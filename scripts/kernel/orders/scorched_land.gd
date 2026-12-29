@@ -73,23 +73,17 @@ static func arrive(repo: DataRepository, state: GameState, c: Courier) -> Dictio
 	return CourierSystem.event_of(Delivery.DELIVERED, c)
 
 
-## What the order asks and what it brings.
+## What the order asks and what it brings; for a province whose house will lay it aside, that and what it costs all the same.
 static func terms(repo: DataRepository, state: GameState, province: String) -> FactCard:
 	var realm := repo.resolve_realm("player_realm")
 	var card := FactCard.new(SHEET, province, Msg.make("card.waste_land.title"), realm, repo.realm_label(realm))
 	card.subtitle = Msg.make("words.province", {"province": province})
-	if FactionSystem.lays_aside(repo, state, province):
-		card.say("waste_aside", Msg.make("card.waste_land.aside", {"house": MapManors.controller_of(repo, state, province)}))
-	card.say("waste_forage", Msg.make("card.waste_land.forage"))
-	card.say("waste_back", Msg.make("card.waste_land.back", {"n": __months_back(repo, 1000)}))
 	card.say("waste_ride", Msg.make("card.waste_land.days", {"n": CourierSystem.eta_days_to(repo, state, CourierKind.ORDINARY,
 		MapManors.province_px(repo, province))}))
-	var kind := Hazards.kind_of(repo, HAZARD_KIND)
-	@warning_ignore("integer_division")  # whole per cent
-	card.say("waste_yield", Msg.make("card.waste_land.yield", {"pct": (1000 - kind.yield_permille) / 10, "n": kind.months}))
-	card.say("waste_people", Msg.make("card.waste_land.people", __toll(repo)))
-	if not __kin(repo, state, province).is_empty():
-		card.say("waste_house", Msg.make("card.waste_land.house", __grudge(repo, state, province)))
+	if FactionSystem.lays_aside(repo, state, province):
+		card.say("waste_aside", Msg.make("card.waste_land.aside", {"house": MapManors.controller_of(repo, state, province)}))
+	else:
+		__say_the_fire(card, repo, state, province)
 	__say_the_council(card, repo, state)
 	for fact in card.facts:
 		fact.warns = fact.warns or fact.code in __PRICE
@@ -117,6 +111,18 @@ static func __lay_hazard(repo: DataRepository, state: GameState, province: Strin
 
 static func __toll(repo: DataRepository) -> Dictionary:
 	return {"contentment": int(repo.bal("waste_contentment")), "unrest": int(repo.bal("waste_unrest"))}
+
+
+## What the fire takes from the enemy and from the realm.
+static func __say_the_fire(card: FactCard, repo: DataRepository, state: GameState, province: String) -> void:
+	var kind := Hazards.kind_of(repo, HAZARD_KIND)
+	card.say("waste_forage", Msg.make("card.waste_land.forage"))
+	card.say("waste_back", Msg.make("card.waste_land.back", {"n": __months_back(repo, 1000)}))
+	@warning_ignore("integer_division")  # whole per cent
+	card.say("waste_yield", Msg.make("card.waste_land.yield", {"pct": (1000 - kind.yield_permille) / 10, "n": kind.months}))
+	card.say("waste_people", Msg.make("card.waste_land.people", __toll(repo)))
+	if not __kin(repo, state, province).is_empty():
+		card.say("waste_house", Msg.make("card.waste_land.house", __grudge(repo, state, province)))
 
 
 ## What the order itself moves in the council: a fact named by the person for each seat its row of order_costs.csv names

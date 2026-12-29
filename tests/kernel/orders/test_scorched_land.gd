@@ -161,6 +161,8 @@ func test_a_house_in_open_obstruction_lays_the_order_aside() -> void:
 	var warning := ScorchedLand.terms(repo, s, province).fact("waste_aside")
 	assert_eq(warning.text, Msg.make("card.waste_land.aside", {"house": house}))
 	assert_true(warning.warns)
+	assert_eq(ScorchedLand.terms(repo, s, province).facts.map(func(f: FactCard.Fact) -> String: return f.code),
+		["waste_ride", "waste_aside", "waste_council", "waste_council"], "nothing that will not come of it")
 	var before := {"unrest": s.metrics["unrest"], "peasant_contentment": s.metrics["peasant_contentment"]}
 	assert_true(actions.execute(__order(), s).ok)
 	var mind := (s.characters[__kin()[0]] as Character).opinion
