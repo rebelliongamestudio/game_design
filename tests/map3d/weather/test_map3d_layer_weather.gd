@@ -211,6 +211,31 @@ func test_a_blend_never_turns_toward_a_field_still_being_built() -> void:
 	assert_true(w.next_ground().get_data() == want.ground.get_data())
 
 
+## `province` lies waste since `ago` months.
+func _burn(province: String, ago := 0) -> void:
+	Hazards.add(state, ScorchedLand.hazard_of(province), ScorchedLand.HAZARD_KIND, "", Array(MapManors.manors_of_province(repo, province, state)),
+		state.tick - ago, state.tick - ago + 10, "waste")
+
+
+func test_land_laid_waste_is_on_the_ground_until_it_is_whole_again() -> void:
+	var w := _layer()
+	w.step()
+	assert_eq(mat.params.get("weather_scorch_on"), 0.0)
+	var maps := w.maps()
+	_burn("haldock")
+	w.step()
+	assert_eq(mat.params.get("weather_scorch_on"), 1.0)
+	assert_eq(w.maps(), maps + 1, "the ground is told that land burns")
+	var tex: ImageTexture = mat.params["weather_scorch"]
+	state.tick += 5
+	w.step()
+	assert_eq(w.maps(), maps + 1, "as it heals the same map is filled again")
+	assert_same(mat.params["weather_scorch"], tex)
+	state.tick += 5
+	w.step()
+	assert_eq(mat.params.get("weather_scorch_on"), 0.0, "ten months on nothing is left of it")
+
+
 func test_off_leaves_the_ground_alone() -> void:
 	repo.balance["map3d_weather_look"] = 0.0
 	_layer().step()

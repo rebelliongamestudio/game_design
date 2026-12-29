@@ -29116,6 +29116,9 @@ msgstr "等高线"
 msgid "ui.war.legend.courier"
 msgstr "信使"
 
+msgid "ui.war.legend.enemy_road"
+msgstr "敌军粮道"
+
 msgid "ui.war.legend.ford"
 msgstr "渡口"
 

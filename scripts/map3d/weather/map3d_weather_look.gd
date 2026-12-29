@@ -87,6 +87,24 @@ const PATH := "res://scenes/map3d/weather_look.tres"
 ## How far snow covers a roof (what faces up) — the red tiles show a little.
 @export var roof_snow := 0.85
 
+@export_group("Scorched land")
+## A province laid waste (ScorchedLand) lies under the weather: its sown land burns whole, open grass this share of it,
+## a wood not at all.
+@export var scorch_grass := 0.34
+## The size of the patches the fire took (world metres), and the half-width of their edges.
+@export var scorch_patch_m := 520.0
+@export var scorch_soft := 0.09
+## Nearer to the eye than this (metres; in full at half of it) the fire goes through open grass from tuft to tuft:
+## how ragged its edge is there.
+@export var scorch_close_m := 620.0
+@export var scorch_ragged := 0.3
+## What the fire leaves: char, the ash a pale field turns to (so far at most), and the stubble both turn to as the
+## months pass; raw sRGB.
+@export var scorch_char := Color("4B463F")
+@export var scorch_ash := Color("A09A90")
+@export var scorch_ash_share := 0.85
+@export var scorch_stubble := Color("857C6B")
+
 
 ## The map's weather look (the saved .tres).
 static func shared() -> Map3DWeatherLook:
@@ -99,6 +117,7 @@ func ground_floats() -> Dictionary:
 	for key: String in ["warp_m", "warp_scale_m", "dim", "flat", "wet_dark", "wet_rough", "mud_mix",
 			"snow_slope", "snow_patch_m", "snow_rough", "snow_detail", "snow_steep", "snow_soft",
 			"snow_wood",
-			"mud_dark", "wet_cool", "haze"]:
+			"mud_dark", "wet_cool", "haze", "scorch_grass", "scorch_patch_m", "scorch_soft",
+			"scorch_close_m", "scorch_ragged", "scorch_ash_share"]:
 		out[key] = float(get(key))
 	return out

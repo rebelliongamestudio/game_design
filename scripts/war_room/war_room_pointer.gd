@@ -140,6 +140,23 @@ func redraw() -> void:
 			_repo.bal("war_slope_hatch_gap_px"), _repo.bal("war_slope_hatch_px"))
 	_hud.set_route(_handles(_view.aim.code if _view.aim.aiming else ""), pal["plan_blue"])
 	_hud.set_supply(_supply_rings(), pal["supply_route"])
+	__show_enemy()
+
+
+## The enemy's camps and his roads' labels (WarSupplyMarks) where they stand on the screen; none while the table rolls.
+func __show_enemy() -> void:
+	var camps: Dictionary[String, Vector2] = {}
+	var roads: Array[EnemySupplyPlate.RoadLabel] = []
+	if not _view.rolling():
+		for host in _view.supply_marks.enemy_camps:
+			var at: Variant = _view.screen_pos_of_px(_view.supply_marks.enemy_camps[host])
+			if at != null:
+				camps[host] = at
+		for road in _view.supply_marks.enemy_labels:
+			var at: Variant = _view.screen_pos_of_px(road.at)
+			if at != null:
+				roads.append(EnemySupplyPlate.RoadLabel.new(at, road.age))
+	_hud.set_enemy(camps, roads)
 
 
 ## The barrier bars (WarSlopeBars) across every drafted march and the pending

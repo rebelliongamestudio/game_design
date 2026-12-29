@@ -14,8 +14,8 @@ func decree_id(law: String) -> int:
 	return LawDecree.id_of(_state(), law)
 
 
-## What the realm would be with `law` at `value` (LawAhead). It settles a copy: keep the answer until what it
-## read changes.
+## What the realm would be with `law` at `value` (LawAhead). It settles a copy: keep the answer until
+## `ahead_key` moves.
 func ahead(law: String, value: String) -> LawAhead:
 	return LawAhead.of(_repo, _state(), law, value)
 
@@ -23,3 +23,23 @@ func ahead(law: String, value: String) -> LawAhead:
 ## Who at the table minds the decree that was given most; null where nobody does.
 func objection(outcome: OrderOutcome) -> LawJudgement.Objection:
 	return LawJudgement.objection(_state(), outcome)
+
+
+## Moves with anything `ahead` reads of the reign for `law` but the decrees given since: a change key
+## (KERNEL_INTERFACE.md §6.3). The realm's month; who sits at the table and what they think; how each house stands
+## to the crown, and what its faction has it hold back; the men of each unit, where the law pays by them.
+func ahead_key(law: String) -> Array:
+	var state := _state()
+	var out: Array = [state.get_instance_id(), RealmEconomy.realm_signature(state), state.development.hash()]
+	var seats: Array = state.council.keys()
+	seats.sort()
+	for seat: String in seats:
+		out.append([seat, (state.characters[state.council[seat]] as Character).fingerprint()])
+	out.append(HouseContract.regards(_repo, state, HouseContract.houses(_repo, state)))
+	var held_back := FactionSystem.obstructing(_repo, state)
+	for family in held_back:
+		out.append([family, held_back[family].dues_withheld_permille, held_back[family].lays_decrees_aside])
+	if _repo.law_effects.any(func(row: LawEffect) -> bool: return row.law_code == law and row.share == LawEffect.ARMY):
+		for unit in Units.regiments_of(_repo, _repo.resolve_realm("player_realm"), state):
+			out.append([unit.regiment_code, ArmySystem.headcount(_repo, unit)])
+	return out

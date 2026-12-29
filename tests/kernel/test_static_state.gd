@@ -7,6 +7,7 @@ extends GutTest
 ## listed one that is gone fails too, so the lists stay true.
 
 const SourceCode := preload("res://tests/source_code.gd")
+const StaticLambdas := preload("res://tests/static_lambdas.gd")
 
 ## Derived only from the repository or the map pack, and keyed by it (or by the
 ## repository's derived_generation): right for every state.
@@ -116,6 +117,39 @@ func test_each_is_listed_once() -> void:
 				twice.append(k)
 			seen[k] = true
 	assert_eq(twice, [])
+
+
+## What tests/post_run.gd fails a run by: a lambda is found wherever a static keeps it, and a method is none.
+func test_a_lambda_is_found_wherever_it_is_kept() -> void:
+	var held := __Holder.new()
+	held.plain = held.answer
+	held.inner = [{"deep": __Holder.new()}]
+	var out: Array[String] = []
+	StaticLambdas.look(held, "it", {}, out)
+	assert_eq(out, [] as Array[String], "a method of an object is no lambda")
+	held.plain = held.more.bind(3)
+	(held.inner[0]["deep"] as __Holder).plain = Callable(load("res://tests/static_lambdas.gd"), "is_lambda").bind(Callable())
+	StaticLambdas.look(held, "it", {}, out)
+	assert_eq(out, [] as Array[String], "nor with arguments bound to it, nor a script's own")
+	(held.inner[0]["deep"] as __Holder).plain = func() -> int: return 1
+	StaticLambdas.look(held, "it", {}, out)
+	assert_eq(out, ["it.inner[0][deep].plain"] as Array[String])
+	held.inner[0]["deep"].inner = [held]   # it holds what holds it
+	out.clear()
+	StaticLambdas.look(held, "it", {}, out)
+	assert_eq(out.size(), 1)
+	held.inner = [(func(by: int) -> int: return by).bind(2)]
+	out.clear()
+	StaticLambdas.look(held, "it", {}, out)
+	assert_eq(out, ["it.inner[0]"] as Array[String], "a lambda with arguments bound to it is one")
+
+
+class __Holder:
+	var plain: Callable
+	var inner: Array = []
+	var count := 0
+	func answer() -> int: return count
+	func more(by: int) -> int: return count + by
 
 
 func _listed() -> Dictionary:

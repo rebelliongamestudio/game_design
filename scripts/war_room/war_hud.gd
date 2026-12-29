@@ -5,9 +5,12 @@ extends Control
 ## Shift-drag's chalk marquee, every intel hint as a red ring of MARCHING ANTS
 ## (its dashes walk round as `phase` turns — redrawn each frame, never baked into
 ## a sheet's ink), the pending route's waypoint rings (the marches themselves are
-## crayon arrows in WarPlanHud), the towns that may supply a pending march (lit,
+## crayon arrows in WarPlanHud), the plates of the enemy's camps and the labels of
+## his roads (EnemySupplyPlate), the towns that may supply a pending march (lit,
 ## or faint) and the BOLD DASHED GOLD road from the chosen one to the march's
 ## end. Draws only what WarRoomPointer hands it.
+
+const PLATE: EnemySupplyPlate = preload("res://scenes/hud/enemy_supply_plate.tres")
 
 var _repo: DataRepository
 var _rings: Array = []          # [{at, r, colour}]: the selected intel hints
@@ -20,6 +23,9 @@ var _handles := PackedVector2Array()  # the pending route's waypoints' rings
 var _handle_c := Color.BLUE
 var _towns: Array = []                # [{at, lit}]: the towns that may supply the pending march
 var _gold := Color.GOLD
+# the enemy's camps the crown knows of, by the host each feeds, and his roads' labels, screen px
+var __camps: Dictionary[String, Vector2] = {}
+var __roads: Array[EnemySupplyPlate.RoadLabel] = []
 
 
 func setup(repo: DataRepository) -> void:
@@ -49,6 +55,13 @@ func set_supply(towns: Array, gold: Color) -> void:
 	queue_redraw()
 
 
+## The enemy's camps and his roads' labels.
+func set_enemy(camps: Dictionary[String, Vector2], roads: Array[EnemySupplyPlate.RoadLabel]) -> void:
+	__camps = camps
+	__roads = roads
+	queue_redraw()
+
+
 ## The ants' march: redrawn only while a hint shows.
 func set_phase(t: float) -> void:
 	_phase = t * _repo.bal("war_intel_hint_speed_px") if _repo != null else 0.0
@@ -58,13 +71,13 @@ func set_phase(t: float) -> void:
 
 ## The marks drawn now (tests read them).
 func marks() -> Dictionary:
-	return {"rings": _rings, "marquee": _marquee, "hints": _hints, "towns": _towns}
+	return {"rings": _rings, "marquee": _marquee, "hints": _hints, "towns": _towns, "enemy_camps": __camps, "enemy_roads": __roads}
 
 
 ## True when anything is drawn.
 func drawing() -> bool:
 	return not _rings.is_empty() or not _hints.is_empty() \
-		or not _towns.is_empty() or _marquee.has_area()
+		or not _towns.is_empty() or _marquee.has_area() or not __camps.is_empty() or not __roads.is_empty()
 
 
 ## A ring of dashes `dash` long (the gap as long), walked round by `phase`.
@@ -79,6 +92,7 @@ func _ants(c: Vector2, r: float, colour: Color, width: float, dash: float, phase
 func _draw() -> void:
 	if _repo == null:
 		return
+	PLATE.draw(self, PLATE.boxes(__camps, Rect2(Vector2.ZERO, size)), __roads)
 	for t: Dictionary in _towns:
 		var lit := bool(t["lit"])
 		var r := _repo.bal("war_supply_lit_px")

@@ -61,6 +61,11 @@ func sees(code: String) -> bool:
 func ghosts() -> Array[Sight.Ghost]:
 	return _once(&"ghosts", func() -> Array[Sight.Ghost]: return Sight.ghosts_beside(_repo, _state(), foes()))
 
+## Moves when a town is taken by arms or goes back: the crown looks out from the towns it holds. A change key
+## (KERNEL_INTERFACE.md §6.3); what lies in a taken town's stores does not move it.
+func taken_key() -> int:
+	return _once(&"taken_key", func() -> int: return Occupation.key_of(_state()) if _state() != null else 0)
+
 ## The sector each marching unit of the crown scouts, by its code.
 func scouting() -> Dictionary[String, Sight.ScoutShape]:
 	return _once(&"scouting", func() -> Dictionary[String, Sight.ScoutShape]:
@@ -134,6 +139,14 @@ func manors_in_full() -> Array[int]:
 			if Intel.level(_repo, _state(), MapTarget.manor(cell)) == "full":
 				out.append(cell)
 		return out)
+
+## Moves with anything the bars show and whose land is known in full (`manor_bars`, `manors_in_full`): the realm's month,
+## who holds what, the letters, DEV MODE. A change key (KERNEL_INTERFACE.md §6.3).
+func manors_key() -> Array:
+	return _once(&"manors_key", func() -> Array:
+		var state := _state()
+		return [state.get_instance_id(), RealmEconomy.realm_signature(state), MapManors.crown(state), state.next_missive_id,
+			DevMode.on] if state != null else [])
 
 ## The bars of every manor that may show them, in cell order.
 func manor_bars() -> Array[ManorBar]:
