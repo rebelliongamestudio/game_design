@@ -175,7 +175,7 @@ func __write_sheet(places := _places_signature()) -> void:
 	var month := "%s|%s|%d" % [asked, session.kernel.realm.month_key(), state.council.hash()]
 	if month != __ahead_for:
 		__ahead_for = month
-		__ahead = LawAhead.of(repo, state, __held, value)
+		__ahead = session.kernel.laws.ahead(__held, value)
 	var day := "%s|%d|%d|%d|%d" % [asked, state.tick, state.day, state.couriers.size(), int(state.metrics["treasury"])]
 	if day != __quote_for:
 		__quote_for = day
@@ -224,7 +224,7 @@ func _decree(law: String, value: String) -> void:
 ## The councillor who minds the decree most says so on the sheet, once, in a line of the templates.
 func __hear(outcome: OrderOutcome) -> void:
 	var state := session.kernel.state
-	__against = LawJudgement.objection(state, outcome)
+	__against = session.kernel.laws.objection(outcome)
 	if __against != null:
 		var who: Character = state.characters[__against.speaker]
 		__said = TemplateVoicer.line(session.kernel.data, "law_minds_" + __against.why, who.traits, state.tick,

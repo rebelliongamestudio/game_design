@@ -74,6 +74,16 @@ func inquiry_told() -> Dictionary:
 	return Inquiries.begun(_state())
 
 
+## The factions the king knows `id` to stand in, in DEV MODE all of them.
+func factions_of(id: String) -> Array[String]:
+	return __ids(FactionCards.shown_of(_repo, _state(), id))
+
+
+## What `id` keeps to himself, as messages; only in DEV MODE.
+func truth_of(id: String) -> Array[Dictionary]:
+	return DevTruth.of_person(_state(), id)
+
+
 static func __ids(found: Array) -> Array[String]:
 	var out: Array[String] = []
 	out.assign(found)

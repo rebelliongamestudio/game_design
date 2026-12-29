@@ -12,3 +12,14 @@ func decreed(law: String) -> String:
 ## The number of the decree that stands: it moves with each new one. 0 for none since the reign began.
 func decree_id(law: String) -> int:
 	return LawDecree.id_of(_state(), law)
+
+
+## What the realm would be with `law` at `value` (LawAhead). It settles a copy: keep the answer until what it
+## read changes.
+func ahead(law: String, value: String) -> LawAhead:
+	return LawAhead.of(_repo, _state(), law, value)
+
+
+## Who at the table minds the decree that was given most; null where nobody does.
+func objection(outcome: OrderOutcome) -> LawJudgement.Objection:
+	return LawJudgement.objection(_state(), outcome)

@@ -370,12 +370,12 @@ func __fill_factions(who: String) -> void:
 		child.queue_free()
 	var data := host.session.kernel.data
 	var state := host.session.kernel.state
-	for line in DevTruth.of_person(state, who):
+	for line in host.session.kernel.people.truth_of(who):
 		box.add_child(MapDetailPanel.card_line(Words.text(data, state, line)))
 	var facts := host.detail_panel()
 	if who == "" or facts == null:
 		return
-	for faction: String in FactionCards.shown_of(data, state, who):
+	for faction in host.session.kernel.people.factions_of(who):
 		box.add_child(facts.page_link(faction, Words.say(data, state, "card.house.party",
 			{"character": who, "faction": data.factions[faction].named()}), MapTarget.faction(faction)))
 

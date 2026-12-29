@@ -299,22 +299,7 @@ static func __subject(card: Variant) -> Variant:
 ## What the panel shows of `target`, read from the state: a FactCard, for the king and a landmark a
 ## LineCard; null for nothing, and for what is there no more.
 func card_of(target: MapTarget) -> Variant:
-	if target == null:
-		return null
-	var repo := session.kernel.data
-	var state := session.kernel.state
-	match target.kind:
-		MapTarget.Kind.BURG: return MapCards.burg_card(repo, state, target.code)
-		MapTarget.Kind.MANOR: return MapCards.manor_card(repo, state, target.cell)
-		MapTarget.Kind.PROVINCE: return MapCards.province_card(repo, state, target.code)
-		MapTarget.Kind.HOUSE: return MapCards.house_card(repo, state, target.code)
-		MapTarget.Kind.REALM: return RealmCards.card(repo, state, target.code)
-		MapTarget.Kind.FACTION: return FactionCards.card(repo, state, target.code)
-		MapTarget.Kind.REGIMENT: return MapRegiments.army_card(repo, target.code, state)
-		MapTarget.Kind.CAMP: return CampCards.card(repo, state, target.code)
-		MapTarget.Kind.COURIER: return CourierCard.card(repo, state, target.id)
-		MapTarget.Kind.LANDMARK: return LineCard.new(session.kernel.sight.name_of(target), MapObjects.landmark_lines(repo, state, target.cell))
-	return null
+	return session.kernel.cards.card_of(target)
 
 
 func __draw(target: MapTarget, card: Variant) -> void:
@@ -877,7 +862,7 @@ func __redraw_army(code: String) -> void:
 	if __shown != null:
 		show_target(__shown)
 	else:
-		show_card(MapRegiments.army_card(session.kernel.data, code, session.kernel.state))
+		show_card(card_of(MapTarget.regiment(code)))
 
 
 func _army_button(node_name: String, text: String, on_press: Callable, into: Control = null) -> void:

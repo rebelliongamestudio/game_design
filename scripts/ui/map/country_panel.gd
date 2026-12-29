@@ -112,7 +112,7 @@ func __write() -> void:
 	if from == __written:
 		return
 	__written = from
-	var card := MapObjects.kingdom_card(data, _shown_code, state)
+	var card := session.kernel.cards.country(_shown_code)
 	_title.text = Words.text(data, state, card.title)
 	_swatch.color = MapPalette.color_of(data, _shown_code)
 	_refresh_realm()

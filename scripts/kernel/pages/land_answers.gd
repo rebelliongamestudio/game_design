@@ -259,3 +259,10 @@ func __manor_row(state: GameState, cell: int, holder: String, line: Dictionary) 
 		row.people = Intel.fact(_repo, state, place, "people", people)["text"]
 		row.tax = Intel.estimate(_repo, state, place, "tax").get("text", "")
 	return row
+
+
+# --- A landmark -----------------------------------------------------------------------------
+
+## What a height or a fort in the land is, a fact a line (MapObjects.landmark_lines).
+func landmark_lines(cell: int) -> Array:
+	return MapObjects.landmark_lines(_repo, _state(), cell)
