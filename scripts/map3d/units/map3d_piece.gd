@@ -155,6 +155,17 @@ class Ride:
 	var pace := 1.0  ## how many times their gallop's own speed they ride, at the clock's first speed
 	var aside := 0  ## the hand the commander of those they strike goes to
 	var riders: Array[Rider] = []
+	var charge: Charge = null  ## the clips they charge with (Map3DBattleCharge); null when they do not lower their lances
+
+
+## The clips of a charge, in seconds at their own pace (Map3DBattleCharge.fit).
+class Charge:
+	var lower_s := 0.0  ## the lance coming down, whole strides
+	var stride_s := 0.0  ## one stride with it couched
+	var strike_s := 0.0  ## the blow, from the last stride on to the guard
+	var stands_s := 0.0  ## how far into the blow the horse stands
+	var slows_s := 0.0  ## how long before that it begins to slow
+	var rate := 1.0  ## how many times their own pace they play, at the clock's first speed
 
 
 ## One of them: his way out and back.
@@ -170,6 +181,8 @@ class Rider:
 	var strike_yaw := 0.0  ## the way he strikes
 	var to_yaw := 0.0  ## the way he faces in his place
 	var strikes := false  ## he stands before a foe of his own
+	var lowers := false  ## he charges with his lance lowered (Map3DBattleCharge)
+	var slows := 0.0  ## seconds before he arrives in which his horse slows to a stand; 0: it stops where it is
 	var out_m := 0.0  ## the length of his way out, and of his way back
 	var back_m := 0.0
 	var still := false  ## he stands, and is drawn where he stands. Owner: Map3DBattleGroups.ride_on

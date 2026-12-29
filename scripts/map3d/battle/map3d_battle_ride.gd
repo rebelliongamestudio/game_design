@@ -266,11 +266,13 @@ static func rounded(corners: PackedVector2Array, radius: float) -> Curve2D:
 
 
 ## The times of a ride of `ways_` (their curves in `ride`, by slot) begun at `begins`: everybody at one
-## speed, `gallop` or as much more as brings the last home by `ends`; the riders of a column a
+## speed, `least` or as much more as brings the last home by `ends`, their pace told in their `gallop`'s own; the riders of a column a
 ## `spacing` apart, those who came last leaving first; `turn_s` to turn about in place, at least
 ## `strike_s` and at most `most_s` at the blow.
 static func time(ride: Map3DPiece.Ride, riders: Dictionary[int, Map3DPiece.Rider], ways_: Dictionary[int, Way], begins: float, ends: float, gallop: float,
-		spacing: float, turn_s: float, strike_s: float, most_s: float) -> void:
+		least: float, spacing: float, turn_s: float, strike_s: float, most_s: float) -> void:
+	# what a charge loses in its last strides, slowing to a stand, as so many metres more to ride
+	var lost := 0.0 if ride.charge == null else ride.charge.slows_s * least / 2.0
 	var held: Dictionary[int, float] = {}  # metres a rider lets the column's head go before he sets off
 	var longest := 0.0
 	var gates: Dictionary[int, float] = {}
@@ -283,31 +285,44 @@ static func time(ride: Map3DPiece.Ride, riders: Dictionary[int, Map3DPiece.Rider
 		gates[way.column] = minf(gates.get(way.column, INF), held[slot])
 	for slot in ways_:
 		held[slot] -= gates[ways_[slot].column]
-		longest = maxf(longest, held[slot] + riders[slot].out_m)
+		longest = maxf(longest, held[slot] + riders[slot].out_m + lost)
 	var last := 0.0
 	for slot in ways_:
-		last = maxf(last, longest - held[slot] - riders[slot].out_m + riders[slot].back_m)
+		last = maxf(last, longest - held[slot] - riders[slot].out_m - lost + riders[slot].back_m)
 	var room := ends - begins - 3.0 * turn_s - strike_s
-	var speed := maxf(gallop, (longest + last) / maxf(room, 0.1))
+	var speed := maxf(least, (longest + last) / maxf(room, 0.1))
 	var struck := begins + turn_s + longest / speed
 	var stays := clampf(ends - turn_s * 2.0 - last / speed - struck, strike_s, most_s)
 	ride.strikes = Vector2(struck, struck + stays)
 	ride.inside = ride.strikes
 	ride.first_blow = struck
 	ride.pace = speed / maxf(gallop, 0.001)
+	if ride.charge != null:
+		ride.charge.rate = speed / maxf(least, 0.001)
 	ride.ends = 0.0
 	for slot in ways_:
 		var rider := riders[slot]
-		var length := rider.out_m
+		var length := rider.out_m + lost
 		rider.sets_off = begins + turn_s + held[slot] / speed
 		rider.arrives = rider.sets_off + length / speed
+		if rider.lowers:
+			rider.slows = minf(ride.charge.slows_s / ride.charge.rate, rider.arrives - rider.sets_off)
 		if rider.strikes:
 			ride.first_blow = minf(ride.first_blow, rider.arrives)
 		rider.turns_back = ride.strikes.y + turn_s + (struck - rider.arrives)
 		rider.home = rider.turns_back + rider.back_m / speed
 		ride.ends = maxf(ride.ends, rider.home + turn_s)
-		ride.inside.x = minf(ride.inside.x, rider.arrives - ways_[slot].inside / speed)
+		ride.inside.x = minf(ride.inside.x, rider.arrives - (ways_[slot].inside + lost) / speed)
 		ride.inside.y = maxf(ride.inside.y, rider.turns_back + ways_[slot].inside / speed)
+
+
+## How many metres of his way out `rider` has behind him at the ride's second `t`: at one speed, and slowing
+## evenly to a stand over the last `slows` seconds.
+static func __ridden(rider: Map3DPiece.Rider, t: float) -> float:
+	var lasts := rider.arrives - rider.sets_off
+	var speed := rider.out_m / maxf(lasts - rider.slows / 2.0, 0.001)
+	var left := rider.arrives - t
+	return rider.out_m - speed * (left * left / (2.0 * rider.slows) if left < rider.slows else left - rider.slows / 2.0)
 
 
 ## Stands `at` where `rider` is at the ride's second `t`, and says whether he gallops there.
@@ -315,7 +330,7 @@ static func stand(rider: Map3DPiece.Rider, t: float, turn_s: float, at: Map3DPie
 	if t < rider.sets_off:
 		__turned(at, rider.out.get_point_position(0), rider.from_yaw, rider.out, 0.0, (t - rider.sets_off + turn_s) / turn_s)
 	elif t < rider.arrives:
-		__on(at, rider.out, (t - rider.sets_off) / (rider.arrives - rider.sets_off) * rider.out_m)
+		__on(at, rider.out, __ridden(rider, t))
 		return true
 	elif t < rider.turns_back - turn_s:
 		__turned(at, rider.back.get_point_position(0), rider.strike_yaw, rider.out, rider.out_m, 1.0 - (t - rider.arrives) / turn_s)

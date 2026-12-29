@@ -475,7 +475,8 @@ static func ride_on(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece, 
 		var fig := child.figure
 		var gallops := Map3DBattleRide.stand(rider, ride.t, turn_s, fig.at)
 		fig.walking = gallops or not fig.at.turn.is_empty()
-		__gait(Map3DTables.all().animation, piece, child, march, gallops, ride.pace * speed, i)
+		if not Map3DBattleCharge.step(piece, rider, speed):
+			__gait(Map3DTables.all().animation, piece, rider, march, gallops, ride.pace * speed, i)
 		if not fig.walking and rider.still:
 			continue
 		__seat_moving(ctx, child, k, i, not fig.walking or rider.still)
@@ -501,16 +502,16 @@ static func __seat_moving(ctx: Map3DContext, child: Map3DPiece, k: float, slot: 
 
 
 ## A rider's clip: `march` at `rate` while he gallops, his piece's own while he stands; a duellist is his driver's.
-static func __gait(rows: Dictionary[String, Array], piece: Map3DPiece, child: Map3DPiece, march: String, gallops: bool,
+static func __gait(rows: Dictionary[String, Array], piece: Map3DPiece, rider: Map3DPiece.Rider, march: String, gallops: bool,
 		rate: float, slot: int) -> void:
-	var anim: AnimationPlayer = child.build.anims[0]
+	var anim: AnimationPlayer = rider.man.build.anims[0]
 	if march == "" or anim.has_meta("duel"):
 		return
 	if gallops:
 		if anim.current_animation != march:
 			Map3DAnimator.play(anim, march, Map3DAnimator.row_of(rows, Map3DSituations.FIGURE_STEPPING).blend_s)
 		anim.speed_scale = rate
-	elif anim.current_animation == march:
+	elif anim.current_animation == march or Map3DBattleCharge.plays(piece, rider, anim.current_animation):
 		anim.speed_scale = 1.0
 		Map3DAnimator.act([anim], piece.clip.action, Map3DAnimator.row_of(rows, Map3DSituations.FIGURE_HALTED, piece.build.model).blend_s,
 			"%s:%d" % [piece.build.node.name, slot])

@@ -149,7 +149,12 @@ static func __lay_out(ctx: Map3DContext, cam: Map3DCameraView, pieces: Dictionar
 		riders[group.slot] = rider
 	var figure := piece.battle.groups[0].figure.build
 	var gallop := figure.stride_m * Map3DBattleGroups.scale_of(ctx, cam, figure.reference_height_m, figure.size) / maxf(figure.clip_s, 0.001)
-	Map3DBattleRide.time(ride, riders, ways, maxf(begins, t) if afresh else begins, ends, gallop, repo.bal("map3d_ride_spacing") * field.length,
+	var least := gallop
+	if __opens(ride) and Map3DBattleCharge.can(piece):
+		least = maxf(gallop, Map3DBattleCharge.fit(repo, piece, ride, Map3DBattleGroups.scale_of(ctx, cam, figure.reference_height_m, figure.size)))
+		for slot in ways:  # who rides behind one that strikes keeps his lance up
+			riders[slot].lowers = ways[slot].strikes or ways[slot].row == 0
+	Map3DBattleRide.time(ride, riders, ways, maxf(begins, t) if afresh else begins, ends, gallop, least, repo.bal("map3d_ride_spacing") * field.length,
 		repo.bal("map3d_ride_turn_s"), repo.bal("map3d_ride_strike_min_s"), repo.bal("map3d_ride_strike_max_s"))
 	ride.riders.assign(riders.values())
 	ride.aside = __aside(pieces[struck], ride)
