@@ -77,15 +77,16 @@ static func step_day(repo: DataRepository, state: GameState) -> void:
 		ForeignRealm.edit_of(state, kingdom).host_day = today
 
 ## A foreign realm's month of crown income, whole gold: its people (urban and
-## rural) × its poll tax × foreign_income_per_head_milli / 1000, floored once.
+## rural, but for those on land another realm has taken: HeldLand) × its poll tax ×
+## foreign_income_per_head_milli / 1000, floored once.
 static func month_income(repo: DataRepository, state: GameState, kingdom: String) -> int:
 	var base := "economy.kingdoms.%s." % kingdom
 	var people := int(WorldFigures.value_of(repo, state, base + "urban_population")) \
-		+ int(WorldFigures.value_of(repo, state, base + "rural_population"))
+		+ int(WorldFigures.value_of(repo, state, base + "rural_population")) - HeldLand.people_lost(repo, state, kingdom)
 	var poll := float(WorldFigures.value_of(repo, state, base + "poll_tax"))
 	return int(floorf(float(people) * poll * repo.bal("foreign_income_per_head_milli") / 1000.0))
 
-## The month abroad, per kingdom in code order: an open trade route raises the
+## The month abroad: what the land foes hold gives their realms (HeldLand.pay_foes); then, per kingdom in code order, an open trade route raises the
 ## standing by standing_trade_open up to standing_trade_cap; then the tribute
 ## is paid (__pay_tribute); then a hostile realm with money to spare plots
 ## (__plot); then the treasury moves foreign_treasury_refill_permille of the
@@ -94,6 +95,7 @@ static func month_income(repo: DataRepository, state: GameState, kingdom: String
 ## for the month's report.
 static func settle_month(repo: DataRepository, state: GameState) -> Array[Change.OfMetric]:
 	var lines: Array[Change.OfMetric] = []
+	HeldLand.pay_foes(repo, state)
 	var open: Dictionary = {}
 	for route: Dictionary in MarketSystem.routes(repo, state):
 		if bool(route["open"]):

@@ -2357,10 +2357,10 @@ msgstr[0] "The first wagons from {town} arrive in {n} day"
 msgstr[1] "The first wagons from {town} arrive in {n} days"
 
 msgid "card.taken.brings_them"
-msgstr "nothing to you while they hold it"
+msgstr "nothing to you: its holder gets {share}% of what its land makes{next}"
 
 msgid "card.taken.brings_us"
-msgstr "nothing yet: its province is still theirs"
+msgstr "{share}% of what its land makes: {tax} gold, {strategic} strategic and {civil} civil goods a month{next}"
 
 msgid "card.taken.garrison"
 msgid_plural "card.taken.garrison"
@@ -2369,6 +2369,9 @@ msgstr[1] "{n} units, {men} men fit to fight"
 
 msgid "card.taken.kept"
 msgstr "a unit of yours that can fight stays in it"
+
+msgid "card.taken.next"
+msgstr "; {share}% from {date}"
 
 msgid "card.taken.since"
 msgstr "{date} (day {day})"
@@ -21499,6 +21502,12 @@ msgstr "You may first hear {character}, who sits at your council and speaks for 
 msgid "letter.gold_change"
 msgstr "{gold_signed} gold"
 
+msgid "letter.held.ours"
+msgstr "The land that fell with {town} makes {tax} gold, {strategic} strategic and {civil} civil goods a month. {share}% of it is yours now, {last}% after {months} months. It goes to your own purse and stores."
+
+msgid "letter.held.theirs"
+msgstr "What the land there made, {tax} gold, {strategic} strategic and {civil} civil goods a month, no longer reaches your realm. Its holder takes {share}% of it now, {last}% after {months} months."
+
 msgid "letter.house"
 msgstr "House {house}"
 
@@ -21734,6 +21743,9 @@ msgstr "{Good} a month"
 msgid "letter.label.ground"
 msgstr "Ground"
 
+msgid "letter.label.held_town"
+msgstr "{town}, taken"
+
 msgid "letter.label.house_purse"
 msgstr "House {house} — purse (gold)"
 
@@ -21745,6 +21757,9 @@ msgstr "House {house} — dues withheld"
 
 msgid "letter.label.inquiry_why"
 msgstr "What counts most with {character}"
+
+msgid "letter.label.its_land"
+msgstr "Its land"
 
 msgid "letter.label.joined"
 msgstr "Joined"
@@ -21996,7 +22011,7 @@ msgid "letter.label.tax_change"
 msgstr "Against last month"
 
 msgid "letter.label.tax_total"
-msgstr "Tax, all your provinces (gold)"
+msgstr "Tax, all your lands (gold)"
 
 msgid "letter.label.tax_uncounted"
 msgstr "Lost of it, with the Steward's seat empty"
@@ -22446,6 +22461,9 @@ msgstr "at this pace the stores hold {value} grain when the bond falls due, befo
 
 msgid "letter.steward.grain_bond_counted"
 msgstr "the harvest is counted, and at this pace the stores hold {value} grain when the bond falls due. The bond asks {line}."
+
+msgid "letter.steward.held_town"
+msgstr "{tax} gold of tax · {strategic} strategic goods · {civil} civil goods · {share}% of what its land makes"
 
 msgid "letter.steward.province"
 msgstr "{tax} gold of tax · {strategic} strategic goods · {civil} civil goods · {people} people"
@@ -25788,6 +25806,9 @@ msgstr "Only equal reciprocal prisoner counts are accepted."
 
 msgid "realm.reason.gift"
 msgstr "a gift of {gold} gold to {kingdom}"
+
+msgid "realm.reason.held_land"
+msgstr "the land that fell with {town}"
 
 msgid "realm.reason.host_crossed"
 msgstr "the host of {kingdom} crossed our border"

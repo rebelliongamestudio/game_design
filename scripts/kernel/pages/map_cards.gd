@@ -90,7 +90,7 @@ static func burg_card(repo: DataRepository, state: GameState, code: String) -> F
 	card.say("held_by", _holder(state, holder), house_page(repo, state, holder))
 	OccupationCard.say(card, repo, state)
 	var stand_in_it := OccupationCard.is_ours(repo, state, code)
-	if card.is_full() and not stand_in_it:
+	if card.is_full() and not OccupationCard.is_taken(repo, state, code):   # it is said of the province, not of the town
 		var controller := MapManors.controller_of(repo, state, province)
 		card.say("controlled_by", _holder(state, controller), house_page(repo, state, controller))
 	if state != null:

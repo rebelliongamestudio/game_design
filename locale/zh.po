@@ -2142,10 +2142,10 @@ msgid_plural "card.supply.riding_tip"
 msgstr[0] "来自{town}的首批货车 {n} 天后抵达"
 
 msgid "card.taken.brings_them"
-msgstr "被占期间，王室分文不得"
+msgstr "王室分文不得；占领者拿走当地出产的 {share}%{next}"
 
 msgid "card.taken.brings_us"
-msgstr "暂无：所在省份仍属对方"
+msgstr "当地出产的 {share}%：每月 {tax} 金、{strategic} 战略物资、{civil} 民用物资{next}"
 
 msgid "card.taken.garrison"
 msgid_plural "card.taken.garrison"
@@ -2153,6 +2153,9 @@ msgstr[0] "{n} 支部队，能作战的 {men} 人"
 
 msgid "card.taken.kept"
 msgstr "城中始终留有一支能作战的我方部队"
+
+msgid "card.taken.next"
+msgstr "；{date}起为 {share}%"
 
 msgid "card.taken.since"
 msgstr "{date}（第 {day} 天）"
@@ -21097,6 +21100,12 @@ msgstr "您也可以先听听{character}怎么说：此人在您的御前，替�
 msgid "letter.gold_change"
 msgstr "{gold_signed} 金"
 
+msgid "letter.held.ours"
+msgstr "随{town}一起到手的土地，每月出产 {tax} 金、{strategic} 战略物资、{civil} 民用物资。眼下归您 {share}%，{months} 个月后为 {last}%，都进您自己的钱袋和库房。"
+
+msgid "letter.held.theirs"
+msgstr "那里的土地每月出产 {tax} 金、{strategic} 战略物资、{civil} 民用物资，如今一分也到不了王国手里。占领者眼下拿走 {share}%，{months} 个月后为 {last}%。"
+
 msgid "letter.house"
 msgstr "{house}家族"
 
@@ -21325,8 +21334,14 @@ msgstr "每月{Good}"
 msgid "letter.label.ground"
 msgstr "地势"
 
+msgid "letter.label.held_town"
+msgstr "{town}（占领）"
+
 msgid "letter.label.inquiry_why"
 msgstr "{character}最在意的事"
+
+msgid "letter.label.its_land"
+msgstr "城外的土地"
 
 msgid "letter.label.joined"
 msgstr "加入"
@@ -21534,7 +21549,7 @@ msgid "letter.label.tax_change"
 msgstr "与上月相比"
 
 msgid "letter.label.tax_total"
-msgstr "您所有省份的税收（金）"
+msgstr "您所有土地的税收（金）"
 
 msgid "letter.label.tax_uncounted"
 msgstr "其中因总管席位空缺而流失"
@@ -21962,6 +21977,9 @@ msgstr "照现在的样子，到约定到期时，不算秋收，存粮只有 {v
 
 msgid "letter.steward.grain_bond_counted"
 msgstr "秋收已经入账，照现在的样子，到约定到期时存粮只有 {value}，约定要的是 {line}。"
+
+msgid "letter.steward.held_town"
+msgstr "税收 {tax} 金 · 战略物资 {strategic} · 民用物资 {civil} · 当地出产的 {share}%"
 
 msgid "letter.steward.province"
 msgstr "税收 {tax} 金 · 战略物资 {strategic} · 民用物资 {civil} · 人口 {people}"
@@ -25058,6 +25076,9 @@ msgstr "只接受双方人数相等的战俘交换。"
 
 msgid "realm.reason.gift"
 msgstr "赠予{kingdom}的 {gold} 金"
+
+msgid "realm.reason.held_land"
+msgstr "随{town}陷落的土地"
 
 msgid "realm.reason.host_crossed"
 msgstr "{kingdom}的军队越过了我们的边境"

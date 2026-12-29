@@ -80,6 +80,9 @@ static func court_and_story(repo: DataRepository, dir: String) -> bool:
 	if not DataCsv.read_lines(DataCsv.table_path(dir, "standing_bands"), func(line: CsvLine) -> void:
 			repo.standing_bands.append(StandingBand.of(line))):
 		return false
+	if not DataCsv.read_lines(DataCsv.table_path(dir, "held_land_shares"), func(line: CsvLine) -> void:
+			repo.held_shares.append(HeldShare.of(line))):
+		return false
 	return true
 
 ## The orders, what each always costs and what the council thinks of it.

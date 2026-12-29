@@ -43,11 +43,11 @@ static func stocks(repo: DataRepository, state: GameState, id: String) -> Array[
 		var cell := int(id.substr(6))
 		var town := String(TownStores.catchment(repo, state).get(cell, ""))
 		if town != "":
-			out.append(LedgerLink.Reading.between(id, "town:" + town, int(RealmEconomy.line_of(repo, state, cell)["strategic"]), "gold",
+			out.append(LedgerLink.Reading.between(id, "town:" + town, HeldLand.gives_the_realm(repo, state, cell).strategic, "gold",
 				LedgerLinks.manor_subj(repo, cell)))
 	elif id.begins_with("town:"):
 		for cell: int in _cells_of_town(repo, state).get(id.substr(5), []):
-			out.append(LedgerLink.Reading.between("manor:%d" % cell, id, int(RealmEconomy.line_of(repo, state, cell)["strategic"]), "gold",
+			out.append(LedgerLink.Reading.between("manor:%d" % cell, id, HeldLand.gives_the_realm(repo, state, cell).strategic, "gold",
 				LedgerLinks.manor_subj(repo, cell)))
 	return out
 

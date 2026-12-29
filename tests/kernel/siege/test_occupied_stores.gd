@@ -71,6 +71,15 @@ func _strategic_of(s: GameState, cells: Array) -> int:
 	return gold
 
 
+## `permille` of the strategic goods of `cells`, rounded down at each manor.
+func _share_of(s: GameState, cells: Array, permille: int) -> int:
+	var gold := 0
+	for cell: int in cells:
+		@warning_ignore("integer_division")
+		gold += _strategic_of(s, [cell]) * permille / 1000
+	return gold
+
+
 ## The raider realm's ruling house, which holds what its hosts take.
 func _their_house() -> String:
 	return MapManors.house_name_of(repo, repo.capital_of(repo.resolve_realm("raider_realm")).province_code)
@@ -86,7 +95,7 @@ func _a_making_manor(s: GameState) -> int:
 
 
 ## Every manor's strategic goods of the month reach exactly one side: what the realm's towns take in
-## (crown, lord and the houses) and what the foes' occupations take is what the realm's manors make.
+## (crown, lord and the houses) and what the land foes hold makes is what the realm's manors make.
 func _assert_every_manor_reaches_one_side(s: GameState) -> void:
 	var cells: Array = []
 	for prov: String in MapOwnership.provinces_of(repo, s, repo.resolve_realm("player_realm")):
@@ -96,8 +105,8 @@ func _assert_every_manor_reaches_one_side(s: GameState) -> void:
 	for t: String in inflow:
 		got += inflow[t].total()
 	for t: String in s.occupations:
-		@warning_ignore("integer_division")  # whole gold times the units of one
-		got += TownStores.month_of_occupied(repo, s, t) / TownStores.units_per_gold(repo)
+		if s.occupations[t].occupier != repo.resolve_realm("player_realm"):
+			got += HeldLand.makes(repo, s, t).strategic
 	assert_eq(got, _strategic_of(s, cells), "crown + lord + houses + holders = what the manors make")
 
 
@@ -171,7 +180,7 @@ func test_the_months_goods_of_its_manors_go_to_the_holder() -> void:
 	var s := _before_the_fall()
 	_fall(s)
 	var month := TownStores.month_of_occupied(repo, s, town)
-	assert_eq(month, _strategic_of(s, before.keys()) * TownStores.units_per_gold(repo))
+	assert_eq(month, _share_of(s, before.keys(), 300) * TownStores.units_per_gold(repo))
 	assert_gt(month, 0)
 	var had := s.occupations[town].stores
 	TownStores.deposit_month(repo, s)
@@ -199,7 +208,7 @@ func test_a_manor_bought_back_pays_the_crown_and_its_towns() -> void:
 	assert_ne(to, town)
 	assert_true(TownStores.is_realm_town(repo, s, to), "its goods land in a town the realm holds")
 	assert_eq(RealmEconomy.realm(repo, s).whole.strategic, had + gold)
-	assert_eq(TownStores.month_of_occupied(repo, s, town), held - gold * TownStores.units_per_gold(repo))
+	assert_eq(TownStores.month_of_occupied(repo, s, town), held - _share_of(s, [cell], 300) * TownStores.units_per_gold(repo))
 	_assert_every_manor_reaches_one_side(s)
 
 

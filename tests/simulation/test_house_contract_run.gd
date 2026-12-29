@@ -36,6 +36,11 @@ func test_the_purses_over_thirty_six_months() -> void:
 				disturbed[e.from] = true
 				disturbed[e.to] = true
 		s.pending_event = null   # nobody is at the table to answer it
+		for family: String in s.houses:   # a plot's gold from abroad is no month's tax
+			if s.houses[family].log.any(func(e: Change.Entry) -> bool: return e.kind in [HouseBook.PLOT, HouseBook.PLOT_FOUND]):
+				if not disturbed.has(family):
+					gut.p("month %d: %s was paid by a plot" % [month, family])
+				disturbed[family] = true
 		var sum := 0
 		var withholding := 0
 		var most := 0.0

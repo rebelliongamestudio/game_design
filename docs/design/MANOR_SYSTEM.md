@@ -65,7 +65,7 @@ The house that holds the most manors of a province controls it. A tie goes to th
 
 - The player is king of the realm and lord of the provinces his own house controls. He starts with the capital's province alone, and gains or loses others manor by manor.
 - Control decides who gets the province's goods ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §3), whose the regiments raised there are ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §5.1), and where the crown may build or change a chief good.
-- The crown controls nothing outside its realm, however many manors it occupies there.
+- The crown controls nothing outside its realm, however many manors it occupies there. What they pay it is in [ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §3.
 
 ## 5. Orders on land
 

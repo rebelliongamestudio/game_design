@@ -85,6 +85,7 @@ func test_a_town_of_ours_that_the_enemy_holds_says_so() -> void:
 	var card := MapCards.burg_card(repo, state, town)
 	assert_eq(__said(repo, state, card), ["taken_since", "taken_by", "taken_brings"])
 	assert_eq(Msg.key_of(card.subtitle), "map.within_theirs")
+	assert_null(card.fact("controlled_by"), "whose the province is would read as whose the town is")
 	assert_eq(card.fact("taken_since").text["params"]["day"], 6)
 	assert_eq(card.fact("taken_by").text, by)
 	assert_not_null(card.fact("to_besiege"), "and how to have it back")
