@@ -20,6 +20,7 @@ LOUD_DB = -20.0   # the loudest 100 ms of every take
 PEAK_DB = -3.0    # and no sample above this
 WINDOW = RATE // 10
 FADE_IN = int(RATE * 0.002)
+HIGH_PASS_HZ = {"person": 250}  # kind -> what lies below is taken out
 
 # take -> its layers, each (source, file, seconds kept, gain dB, delay s)
 CUTS = {
@@ -89,6 +90,19 @@ def trimmed(samples, seconds, onset):
     return out
 
 
+def high_passed(samples, hz):
+    """Two one-pole passes: what a small speaker cannot give is taken out, not turned up."""
+    keep = 1 / (1 + 2 * math.pi * hz / RATE)
+    for _ in range(2):
+        out, last_in, last_out = [], 0.0, 0.0
+        for v in samples:
+            last_out = keep * (last_out + v - last_in)
+            last_in = v
+            out.append(last_out)
+        samples = out
+    return samples
+
+
 def levelled(samples):
     squares = [v * v for v in samples]
     loud = max(math.sqrt(sum(squares[i:i + WINDOW]) / WINDOW)
@@ -115,6 +129,8 @@ def main():
             mix.extend([0.0] * max(0, at + len(part) - len(mix)))
             for i, v in enumerate(part):
                 mix[at + i] += v / peak * gain(db)
+        if name.split("_")[0] in HIGH_PASS_HZ:
+            mix = high_passed(mix, HIGH_PASS_HZ[name.split("_")[0]])
         data = array.array("h", (int(round(v * 32767)) for v in levelled(mix)))
         with wave.open(os.path.join(out_dir, name + ".wav"), "wb") as f:
             f.setnchannels(1)
