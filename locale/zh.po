@@ -16382,31 +16382,31 @@ msgid "data.kit.cavalry.cuirass.label"
 msgstr "板甲"
 
 msgid "data.kit.cavalry.cuirass.note"
-msgstr "锁子甲外的全身板甲"
+msgstr "胸甲系在布面甲外，里面是锁子甲"
 
 msgid "data.kit.cavalry.helmet.label"
-msgstr "巨盔"
+msgstr "尖顶盔"
 
 msgid "data.kit.cavalry.helmet.note"
-msgstr "骑士盔，面甲放下"
+msgstr "尖顶头盔，面甲在鬓角处铰接，可以掀起"
 
 msgid "data.kit.cavalry.horse.label"
 msgstr "战马"
 
 msgid "data.kit.cavalry.horse.note"
-msgstr "胯下坐骑"
+msgstr "胯下的战马，披同样的钢马甲"
 
 msgid "data.kit.cavalry.lance.label"
 msgstr "骑枪"
 
 msgid "data.kit.cavalry.lance.note"
-msgstr "白蜡木制，带护手盘；3.3 米"
+msgstr "白蜡木杆，钢枪头，长 2.7 米"
 
 msgid "data.kit.cavalry.shield.label"
 msgstr "熨斗形盾"
 
 msgid "data.kit.cavalry.shield.note"
-msgstr "绿底白竖条；平时背在身后，警戒时挂于臂上"
+msgstr "王国的颜色，佩在左臂"
 
 msgid "data.kit.halberdier.cuirass.label"
 msgstr "胸甲"

@@ -16690,31 +16690,31 @@ msgid "data.kit.cavalry.cuirass.label"
 msgstr "Plate harness"
 
 msgid "data.kit.cavalry.cuirass.note"
-msgstr "full plate over mail"
+msgstr "a breastplate strapped over a coat of plates, mail beneath"
 
 msgid "data.kit.cavalry.helmet.label"
-msgstr "Great helm"
+msgstr "Bascinet"
 
 msgid "data.kit.cavalry.helmet.note"
-msgstr "a knight's helm, the visor down"
+msgstr "a pointed helm, its visor on a hinge at the temples"
 
 msgid "data.kit.cavalry.horse.label"
 msgstr "Destrier"
 
 msgid "data.kit.cavalry.horse.note"
-msgstr "the horse under him"
+msgstr "the horse under him, barded in the same steel"
 
 msgid "data.kit.cavalry.lance.label"
 msgstr "Lance"
 
 msgid "data.kit.cavalry.lance.note"
-msgstr "ash with a vamplate; 3.3 m"
+msgstr "ash with a steel head; 2.7 m"
 
 msgid "data.kit.cavalry.shield.label"
 msgstr "Heater shield"
 
 msgid "data.kit.cavalry.shield.note"
-msgstr "green with a white pale; carried on his back, taken to the arm on guard"
+msgstr "in the realm's colour, on his left arm"
 
 msgid "data.kit.halberdier.cuirass.label"
 msgstr "Breastplate"
