@@ -153,6 +153,27 @@ func test_what_is_refused() -> void:
 	assert_eq(__refused(), "order.refused.waste_rides")
 
 
+## A house in open obstruction lays the order aside as it does a decree (FactionSystem.lays_aside).
+func test_a_house_in_open_obstruction_lays_the_order_aside() -> void:
+	assert_null(ScorchedLand.terms(repo, s, province).fact("waste_aside"), "a house that obeys is not warned of")
+	FactionSystem.found(repo, s, "half_brother", "obstruction", 60, [__kin()[0]])
+	assert_true(FactionSystem.lays_aside(repo, s, province))
+	var warning := ScorchedLand.terms(repo, s, province).fact("waste_aside")
+	assert_eq(warning.text, Msg.make("card.waste_land.aside", {"house": house}))
+	assert_true(warning.warns)
+	var before := {"unrest": s.metrics["unrest"], "peasant_contentment": s.metrics["peasant_contentment"]}
+	assert_true(actions.execute(__order(), s).ok)
+	var mind := (s.characters[__kin()[0]] as Character).opinion
+	var events := __ride()
+	assert_false(s.forage_stripped.has(province))
+	assert_false(Hazards.is_active(s, "wasted:" + province))
+	assert_eq({"unrest": s.metrics["unrest"], "peasant_contentment": s.metrics["peasant_contentment"]}, before)
+	assert_eq((s.characters[__kin()[0]] as Character).opinion, mind)
+	assert_eq(__letters()[0].facts[0].text, Msg.make("letter.waste.aside", {"house": house, "province": province}))
+	assert_eq(CourierNews.headline(repo, events[-1]), Msg.make("news.courier.waste_laid_aside", {"province": province}))
+	assert_eq(__refused(), "", "he may send it again")
+
+
 func test_a_province_lost_while_he_rode_is_not_burned_and_a_letter_says_so() -> void:
 	actions.execute(__order(), s)
 	s.province_owner[province] = repo.resolve_realm("raider_realm")

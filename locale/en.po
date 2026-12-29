@@ -1956,6 +1956,9 @@ msgstr "Voice"
 msgid "card.field.wall"
 msgstr "Town wall"
 
+msgid "card.field.waste_aside"
+msgstr "The order"
+
 msgid "card.field.waste_back"
 msgstr "The land recovers"
 
@@ -2646,6 +2649,9 @@ msgstr "in building, {days} days left; the work rests while the town is besieged
 
 msgid "card.wall.stands"
 msgstr "built by the crown, {date}"
+
+msgid "card.waste_land.aside"
+msgstr "House {house} is in open obstruction and will lay it aside"
 
 msgid "card.waste_land.back"
 msgid_plural "card.waste_land.back"
@@ -23136,6 +23142,9 @@ msgstr "{province} is laid waste"
 msgid "letter.title.waste_too_late"
 msgstr "{province} was not laid waste"
 
+msgid "letter.waste.aside"
+msgstr "The order to burn {province} arrived, and House {house} has laid it aside. Nothing was burned."
+
 msgid "letter.waste.done"
 msgid_plural "letter.waste.done"
 msgstr[0] "The barns of {province} are burned and the herds driven off. Whoever comes there finds nothing to eat, and the land needs {n} month to recover."
@@ -23826,6 +23835,9 @@ msgstr "{province} burns, by the king's order."
 
 msgid "news.courier.waste_fuse"
 msgstr "The order to lay {province} waste never arrived."
+
+msgid "news.courier.waste_laid_aside"
+msgstr "The order to lay {province} waste has arrived, and the house there has laid it aside."
 
 msgid "news.courier.waste_lost"
 msgstr "{province} is no longer ours, and the order to lay it waste was not carried out."

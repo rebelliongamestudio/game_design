@@ -129,6 +129,8 @@ static func headline(repo: DataRepository, e: Dictionary) -> Variant:
 				return Msg.make("news.courier.waste_delivered", {"province": String(e["waste"])})
 			"lost":
 				return Msg.make("news.courier.waste_lost", {"province": String(e["waste"])})
+			"laid_aside":
+				return Msg.make("news.courier.waste_laid_aside", {"province": String(e["waste"])})
 			"fuse":
 				return Msg.make("news.courier.waste_fuse", {"province": String(e["waste"])})
 		return ""

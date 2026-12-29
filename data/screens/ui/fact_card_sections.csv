@@ -18,7 +18,7 @@ camp,The Depot,camp_days|camp_refill|camp_news,0,camp,"the camp over the border 
 camp_help,What Helps,camp_help,2,camp,"list 2: what the king can do about it"
 burn_trip,The Way There,burn_ride|burn_march|burn_food|burn_guard|burn_town,0,burn_camp,"the sheet of an order to burn an enemy camp (CampBurning.terms): what the way there asks of the regiment chosen, and who may stand in it"
 burn_gain,Once It Burns,burn_host|burn_depot,0,burn_camp,what the enemy loses by it
-waste_denied,What the Enemy Loses,waste_forage|waste_back,0,waste_land,the sheet of the order to lay a province waste (ScorchedLand.terms)
+waste_denied,What the Enemy Loses,waste_aside|waste_forage|waste_back,0,waste_land,the sheet of the order to lay a province waste (ScorchedLand.terms)
 waste_price,What You Pay,waste_ride|waste_yield|waste_people,0,waste_land,
 waste_memory,Who Will Remember,waste_house|waste_council,0,waste_land,
 intel,What We Know,spy_rides,0,province|burg|manor,"the spy on his road there, then the letters' rows (Intel): this heading stands over them when a card has any"

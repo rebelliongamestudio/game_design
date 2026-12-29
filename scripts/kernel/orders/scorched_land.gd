@@ -14,7 +14,7 @@ const HAZARD_PREFIX := "wasted:"
 const SHEET := "waste_land"
 
 ## The facts of that card that are the king's loss.
-const __PRICE: Array[String] = ["waste_yield", "waste_people", "waste_house"]
+const __PRICE: Array[String] = ["waste_aside", "waste_yield", "waste_people", "waste_house"]
 
 
 ## Whether there is a war to lay land waste in: the crown knows of a host's camp, or sees one of its columns. The card of
@@ -45,13 +45,17 @@ static func send(repo: DataRepository, state: GameState, province: String) -> Co
 
 
 ## He is there: the land burns, and a letter tells what it cost. A province the crown has lost meanwhile does not burn,
-## and the letter says that. The day's event.
+## nor one whose house lays the king's orders aside (FactionSystem.lays_aside), and the letter says which. The day's event.
 static func arrive(repo: DataRepository, state: GameState, c: Courier) -> Dictionary:
 	var province := c.wastes()
 	if not __is_ours(repo, state, province):
 		MissiveLog.add(repo, state, __letter(repo, state, province, "letter.title.waste_too_late",
 			[Msg.make("letter.waste.too_late", {"province": province})]))
 		return CourierSystem.event_of("lost", c)
+	if FactionSystem.lays_aside(repo, state, province):
+		MissiveLog.add(repo, state, __letter(repo, state, province, "letter.title.waste_too_late",
+			[Msg.make("letter.waste.aside", {"house": MapManors.controller_of(repo, state, province), "province": province})]))
+		return CourierSystem.event_of("laid_aside", c)
 	var told: Array[Dictionary] = [Msg.make("letter.waste.done", {"province": province, "n": __months_back(repo, 1000)})]
 	state.forage_stripped[province] = 1000
 	__lay_hazard(repo, state, province)
@@ -74,6 +78,8 @@ static func terms(repo: DataRepository, state: GameState, province: String) -> F
 	var realm := repo.resolve_realm("player_realm")
 	var card := FactCard.new(SHEET, province, Msg.make("card.waste_land.title"), realm, repo.realm_label(realm))
 	card.subtitle = Msg.make("words.province", {"province": province})
+	if FactionSystem.lays_aside(repo, state, province):
+		card.say("waste_aside", Msg.make("card.waste_land.aside", {"house": MapManors.controller_of(repo, state, province)}))
 	card.say("waste_forage", Msg.make("card.waste_land.forage"))
 	card.say("waste_back", Msg.make("card.waste_land.back", {"n": __months_back(repo, 1000)}))
 	card.say("waste_ride", Msg.make("card.waste_land.days", {"n": CourierSystem.eta_days_to(repo, state, CourierKind.ORDINARY,

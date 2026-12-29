@@ -1841,6 +1841,9 @@ msgstr "价值"
 msgid "card.field.wall"
 msgstr "城墙"
 
+msgid "card.field.waste_aside"
+msgstr "命令"
+
 msgid "card.field.waste_back"
 msgstr "土地恢复"
 
@@ -2419,6 +2422,9 @@ msgstr "正在修建，还要 {days} 天；城被围困，工程暂停"
 
 msgid "card.wall.stands"
 msgstr "王室所建，{date}"
+
+msgid "card.waste_land.aside"
+msgstr "{house}家族正在公开抗命，会把它搁置"
 
 msgid "card.waste_land.back"
 msgid_plural "card.waste_land.back"
@@ -22564,6 +22570,9 @@ msgstr "{province}已清野"
 msgid "letter.title.waste_too_late"
 msgstr "{province}没有清野"
 
+msgid "letter.waste.aside"
+msgstr "清野的命令已送达{province}，{house}家族把它搁置了，什么也没有烧。"
+
 msgid "letter.waste.done"
 msgid_plural "letter.waste.done"
 msgstr[0] "{province}的谷仓已经烧掉，牲畜也赶走了。谁到那里都找不到吃的，土地要 {n} 个月才能恢复。"
@@ -23233,6 +23242,9 @@ msgstr "奉国王之命，{province}清野。"
 
 msgid "news.courier.waste_fuse"
 msgstr "给{province}的清野令始终没有送到。"
+
+msgid "news.courier.waste_laid_aside"
+msgstr "清野的命令已送达{province}，当地的家族把它搁置了。"
 
 msgid "news.courier.waste_lost"
 msgstr "{province}已不归我们，清野令没有执行。"
