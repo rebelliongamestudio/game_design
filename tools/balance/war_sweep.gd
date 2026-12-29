@@ -2,12 +2,14 @@ extends SceneTree
 ## A wave of the raider realm's war played whole on many seeds, on the pack's own dates, to weigh a
 ## change to how its hosts fight:
 ##   Godot --headless --path . -s tools/balance/war_sweep.gd -- --wave foray|invasion
-##       [--crown houses|field] [--seeds 1,2,3] [--days N] [--saves DIR] [--prepare]
+##       [--crown houses|field|apart] [--middle] [--seeds 1,2,3] [--days N] [--saves DIR] [--prepare]
 ##       [--set host_beaten_permille=1,host_call_days=3] [--walled] [--training 30] [--trace]
 ## `--crown houses`: nobody gives an order, the houses defend their land. `--crown field`: every
 ## house serves the king, and the ARMY strongest units stand together near the border when the wave
-## crosses and strike in a body at the nearest column they see (__strike).
-## With it, `--training` is how well the men who serve him are drilled as the wave crosses; the hosts keep theirs.
+## crosses and strike in a body at the nearest column they see (__strike). `--crown apart`: the same
+## units set out from where each of them stands, every one by itself, so that they come up one after another.
+## `--middle`: units of middling strength in place of the strongest.
+## With either, `--training` is how well the men who serve him are drilled as the wave crosses; the hosts keep theirs.
 ## The realm before the wave is the same whatever the hosts do later, so `--prepare` plays each seed
 ## to the day before the crossing and keeps it in DIR; a run with `--saves DIR` starts from there.
 ## Two checkouts read the same files, so both meet the same realm.
@@ -39,7 +41,7 @@ var __stopped := false
 func _initialize() -> void:
 	var wave := __option("--wave", "foray")
 	__roles = ROLES[wave]
-	__repo = SuiteData.repo()
+	__repo = SuiteData.loaded()   # as the game loads it: SuiteData.repo has no stand-off, and every host at its camp from the first day
 	for seed_text: String in __option("--seeds", "7").split(","):
 		var path := "%s/%s_%s.json" % [__option("--saves", "."), wave, seed_text]
 		var state: GameState
@@ -102,7 +104,7 @@ func __war(state: GameState, days: int) -> String:
 	var engine := TickEngine.new(__repo)
 	var last := __crossing() + days
 	var army: Array = []
-	if __option("--crown", "houses") == "field":
+	if __option("--crown", "houses") != "houses":
 		army = __raise(state)
 	var tally := {"towns": 0, "won": 0, "lost": 0, "drawn": 0, "beaten": 0, "terms": 0, "refused": 0,
 		"mines": 0, "mined": 0}
@@ -178,25 +180,42 @@ func __raise(state: GameState) -> Array:
 		return not Units.is_naval(__repo, c, state) and Units.can_fight(__repo, state, c)).map(func(c: String) -> Array:
 			return [-ArmyPower.power(__repo, state, c, "attack"), c])
 	units.sort()
-	var army: Array = units.slice(0, ARMY).map(func(row: Array) -> String: return row[1])
-	for code: String in army:
-		Play.arrive(__repo, state, code, __muster)
+	@warning_ignore("integer_division")
+	var from := (units.size() - ARMY) / 2 if "--middle" in __args else 0
+	var army: Array = units.slice(from, from + ARMY).map(func(row: Array) -> String: return row[1])
+	if not __apart():
+		for code: String in army:
+			Play.arrive(__repo, state, code, __muster)
 	if "--training" in __args:
 		for code in ArmyTraining.under_orders(__repo, state):
 			Regiment.edit_of(state, code).training = int(__option("--training", ""))
 	return army
 
 
+func __apart() -> bool:
+	return __option("--crown", "houses") == "apart"
+
+
 ## The army's morning: those who are together and fit go for the nearest column in sight, each as an
-## attack order sends it; the others come back to the muster town.
+## attack order sends it; the others come back to the muster town. `--crown apart`: each for itself.
 func __strike(state: GameState, army: Array) -> void:
 	var free: Array = army.filter(func(c: String) -> bool:
 		if not state.regiments.has(c) or not Units.can_fight(__repo, state, c) or Battle.of(state, c) != null:
 			return false
 		var unit: Regiment = state.regiments[c]
 		return unit.tie.disengaging == 0 and unit.tie.let_go_until < 0 and unit.morale >= 40 and not unit.tie.captured)
+	if __apart():
+		for code: String in free:
+			if ArmyAttack.foe_of(state, code) == "":
+				__send(state, [code], 1)
+		return
 	if free.is_empty() or free.any(func(c: String) -> bool: return ArmyAttack.foe_of(state, c) != ""):
 		return
+	__send(state, free, BODY)
+
+
+## Those of `free` who stand together, at least `least`, go for the nearest column they see.
+func __send(state: GameState, free: Array, least: int) -> void:
 	var body: Array = []
 	for first: String in free:
 		var near: Array = free.filter(func(c: String) -> bool: return MapCoords.within_m(Units.at_m(__repo, state, c), Units.at_m(__repo, state, first), BODY_M))
@@ -206,7 +225,7 @@ func __strike(state: GameState, army: Array) -> void:
 		return Units.can_fight(__repo, state, f) and not HostMind.homeward(state, f)).map(func(f: String) -> Array:
 			return [MapCoords.dist2(Units.at_m(__repo, state, f), Units.at_m(__repo, state, body[0])), f])
 	foes.sort()
-	if body.size() >= BODY and not foes.is_empty() and foes[0][0] <= REACH_M * REACH_M:
+	if body.size() >= least and not foes.is_empty() and foes[0][0] <= REACH_M * REACH_M:
 		for code: String in body:
 			ArmyRoute.set_march_m(__repo, state, code, Units.at_m(__repo, state, foes[0][1]))
 			Regiment.edit_of(state, code).follow_foe = foes[0][1]
