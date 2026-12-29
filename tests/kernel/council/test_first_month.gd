@@ -83,7 +83,7 @@ func test_the_reeve_writes_of_the_first_works() -> void:
 	assert_string_contains(__told(letters[0]), "%d days" % days)
 	var orders := MissiveBoard.orders_of(data, s, letters[0])
 	assert_eq(orders.size(), 1)
-	assert_true(ActionSystem.new(data).try_execute(orders[0].request, s).ok)
+	assert_true(ActionSystem.new(data).execute(orders[0].request, s).ok)
 	assert_eq(ManorBuildings.work_days_left(data, s, site.cell, site.building), days - int(data.bal("manor_rush_days_per_click")))
 	__days(2)
 	assert_eq(__letters(MissiveLog.FIRST_WORKS).size(), 1, "once")
@@ -96,7 +96,7 @@ func test_the_steward_accounts_for_the_month() -> void:
 	__answer("see_to_it")
 	__days(3)
 	var hurry := MissiveBoard.orders_of(data, s, __letters(MissiveLog.FIRST_WORKS)[0])[0]
-	assert_true(ActionSystem.new(data).try_execute(hurry.request, s).ok)
+	assert_true(ActionSystem.new(data).execute(hurry.request, s).ok)
 	__days(26)
 	assert_eq(s.tick, 2)
 	var letters := __letters(MissiveLog.FIRST_ACCOUNT)
