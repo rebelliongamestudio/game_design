@@ -91,7 +91,7 @@ The `kind` is the name; `args` the parameters in order. "—" is a command that 
 | Area | Command (args) | Reply |
 |---|---|---|
 | Campaign | `start_campaign(seed := 42)` | `Kernel.Result`: `OK`, or `CAMPAIGN_INVALID` with `last_error_detail` |
-| | `load_campaign(path)` | `Kernel.Result`: `OK`, `NO_SAVE` (no file, or one that cannot be read), `OUTDATED`, `MAP_MISSING`, `PERSONNEL`, `ORGANIZATION`; a refused load leaves the running campaign as it was |
+| | `load_campaign(path)` | `Kernel.Result`: `OK`, `NO_SAVE` (no file), `DAMAGED_SAVE` (a file that cannot be read), `NEWER_SAVE`, `OUTDATED`, `MAP_MISSING`, `PERSONNEL`, `ORGANIZATION`; a refused load leaves the running campaign as it was |
 | | `save_campaign(path, resume_speed := 1)` | `bool`; writes `GameState.to_dict()` as one JSON file |
 | | `restart()` | — ; drops the reign |
 | Day | `advance_day(parts := 0)` | a `DayReply`: the day's news, `ticked` on a month's last, its `status` (`Progress`); with `parts` > 0, `RUNNING` until the day's last part (section 5) |
@@ -460,7 +460,7 @@ A screen saves and loads with the commands of section 2.2. Under them, for the k
 | Call | Contract |
 |---|---|
 | `SaveLoad.save_game(state, path)` | one JSON file; every table in the order its keys were added, and read back in it |
-| `SaveLoad.load_game(path)` | a `GameState` or `null`; `SaveLoad.last_error` is `"missing"`, `"corrupt"` or `"outdated"`, `""` after a good load |
+| `SaveLoad.load_game(path)` | a `GameState` or `null`; `SaveLoad.last_error` is `"missing"`, `"corrupt"`, `"outdated"` or `"newer"`, `""` after a good load |
 | `SaveLoad.state_hash(state)` | SHA-256 of the save with its keys sorted: the determinism check |
 | `GameState.to_dict()` / `GameState.from_dict(d)` | the save format; `from_dict` returns `null` for a save newer than `SAVE_VERSION` |
 
