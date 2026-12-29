@@ -194,12 +194,6 @@ static func name_of(session: Session, code: String) -> String:
 	return session.kernel.units.label_of(code, code)
 
 
-## The rate a new supply point runs at: the line's own, else supply_rate_default.
-static func rate_of(session: Session, code: String) -> int:
-	var line := SupplyLines.line(session.kernel.state, code)
-	return line.rate if line != null else int(session.kernel.data.bal("supply_rate_default"))
-
-
 static func place_why(session: Session, code: String, to: Vector2, wps: Array) -> Dictionary:
 	var params := {"regiment": code, "x": to.x, "y": to.y}
 	if not wps.is_empty():
@@ -228,8 +222,8 @@ static func fit_route(session: Session, code: String, dest: Vector2, route: Arra
 ## changes its load. The warrant rides `with_column`: with the courier of the order that follows.
 static func stores_reqs(session: Session, c: String, carry: int, town: String) -> Array[ActionRequest]:
 	var out: Array[ActionRequest] = []
-	if town != "" and town != SupplyLines.town_of(session.kernel.state, c):
-		out.append(ActionRequest.make("SUPPLY_POINT_SET", {"regiment": c, "town": town, "rate": rate_of(session, c),
+	if town != "" and town != session.kernel.supply.town_of(c):
+		out.append(ActionRequest.make("SUPPLY_POINT_SET", {"regiment": c, "town": town, "rate": session.kernel.supply.rate_of(c),
 			"with_column": true}))
 	if carry >= 0 and carry != session.kernel.units.carry_days(c):
 		out.append(ActionRequest.make("SUPPLY_CARRY_SET", {"regiment": c, "days": carry}))

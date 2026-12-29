@@ -146,11 +146,8 @@ func day_of(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, code: 
 	var key := [held, held.revision if held != null else 0, st.absolute_day(), st.next_courier_id, st.couriers.size()] if st != null else []
 	if not _days.has(code) or _days[code].key != key:
 		var here := target_xz(ctx, game, code)
-		var marches := held != null and held.order == ArmySystem.ORDER_MARCH
-		var ground: MarchGround = game.per_revision(&"march_ground", func() -> MarchGround:
-			return MarchGround.of(ctx.repo, st)) if marches else null  # only a march reads it
 		var day := Map3DDayMarch.of(ctx.repo, game.units, code, ctx.meta, here, _shown_xz.get(code, here),
-			game.march_share(), ground)
+			game.march_share())
 		day.key = key
 		day.day = st.absolute_day() if st != null else 0
 		day.stands = day.to.distance_to(here) < 0.5

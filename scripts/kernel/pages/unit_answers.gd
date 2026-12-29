@@ -112,10 +112,15 @@ func day_march_m(code: String) -> int:
 	var state := _state()
 	return ArmyRoute.day_march_m(_repo, state, code) if state != null else 0
 
-## What it walks today over `ground` (ArmyMarch.day_walk_of); null with no reign.
-func day_walk_of(code: String, ground: MarchGround) -> MarchWalk:
+## What it walks today (ArmyMarch.day_walk_of); null with no reign.
+func day_walk_of(code: String) -> MarchWalk:
 	var state := _state()
-	return ArmyMarch.day_walk_of(_repo, state, code, ground) if state != null else null
+	if state == null:
+		return null
+	var ground: MarchGround = null
+	if state.regiments.has(code) and state.regiments[code].order == ArmySystem.ORDER_MARCH:   # only a march reads it
+		ground = _once(&"march_ground", func() -> MarchGround: return MarchGround.of(_repo, state))
+	return ArmyMarch.day_walk_of(_repo, state, code, ground)
 
 ## Whether it lies in a town and not in the open field.
 func is_quartered(code: String) -> bool:

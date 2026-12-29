@@ -161,7 +161,6 @@ map3d_declutter_step_px,4,"the spiral's grid, design px, that spreads the flat a
 map3d_declutter_max_px,160,how far a flat army counter may be pushed from its unit; with no clear place within it takes the clearest it found
 war_plan_heads_default,1000,WAR ROOM plans: the Place form's heads at first
 war_plan_contact_km,3,WAR ROOM plans: a rake's tip this near a supposed piece reads it in the slip
-supply_rate_default,1000,"WAR ROOM draw orders: the rate (per mille, one of SupplyLines.RATES) a supply point chosen on the march's confirm runs at when the regiment has no line yet"
 war_confirm_route_weight,1000,"WAR ROOM march confirm: the route box covered by the confirm costs this many times a blocked rect (the key slip, the tool roll, the docked folio) covered, so the march is never hidden while any spot avoids it; well below the 1e9 sentinel that bars the panel from the tip itself"
 ui_card_field_gap_px,4,"UI: the gap between a fact card's label column and its values (design px; AR-4 step 2, the labels as wide as the card's widest, the values the rest)"
 ui_order_ask_gold,1000,"UI: an order on a card that takes this much gold from one purse, or more, is given by a second press; the first says its price"

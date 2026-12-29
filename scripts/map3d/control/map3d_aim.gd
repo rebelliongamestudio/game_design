@@ -61,7 +61,7 @@ var days := 0:
 		days = v
 		route_changed.emit()
 ## The towns that may supply the pending march: town -> its eligibility as
-## SupplyLines.eligibility gives it ({} when no pick is under way).
+## SupplyAnswers.towns_for gives it ({} when no pick is under way).
 var supply_towns: Dictionary = {}:
 	set(v):
 		supply_towns = v
