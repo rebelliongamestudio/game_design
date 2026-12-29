@@ -56,7 +56,6 @@ func gold(session: Session) -> int:
 ## The `most` regiments nearest to the camp that the kernel would send there; what only the clock or the treasury
 ## forbids keeps nobody off the list.
 func __nearest(session: Session, most: int) -> Array[String]:
-	var actions := session.kernel.engine.actions
 	var ranked: Array = []
 	for code: String in session.kernel.state.regiments:
 		ranked.append([session.kernel.units.km_to_camp(code, host), code])
@@ -66,6 +65,6 @@ func __nearest(session: Session, most: int) -> Array[String]:
 		if out.size() >= most:
 			break
 		var march := ActionRequest.make("ARMY_MARCH", {"regiment": row[1], "burn": host})
-		if Msg.is_ok(actions.validate_place(march, session.kernel.state)):
+		if Msg.is_ok(session.kernel.orders.place_refusal_of(march)):
 			out.append(row[1])
 	return out

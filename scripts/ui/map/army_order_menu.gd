@@ -581,7 +581,7 @@ func _commit() -> void:
 	var town := _supply_choice
 	if drafting:
 		# a draft costs nothing yet, but no seal could ever send one into the sea
-		var why := session.kernel.engine.actions.validate_place(march, session.kernel.state)
+		var why := session.kernel.orders.place_refusal_of(march)
 		if Words.refuses(why):
 			session.publish_news(why)
 			return
@@ -704,8 +704,8 @@ func _on_route_bent(route: PackedVector2Array) -> void:
 	var pairs: Array = []
 	for w: Vector2 in route:
 		pairs.append([w.x, w.y])
-	var why := session.kernel.engine.actions.validate_place(ActionRequest.make("ARMY_MARCH",
-		{"regiment": _aiming, "x": _pending.x, "y": _pending.y, "waypoints": pairs}), session.kernel.state)
+	var why := session.kernel.orders.place_refusal_of(ActionRequest.make("ARMY_MARCH",
+		{"regiment": _aiming, "x": _pending.x, "y": _pending.y, "waypoints": pairs}))
 	if Words.refuses(why):
 		session.publish_news(why)
 		_aim.waypoints = PackedVector2Array(_waypoints)

@@ -75,3 +75,23 @@ func test_without_a_reign_there_are_no_drafts() -> void:
 	var orders := OrderAnswers.new(k.data, func() -> GameState: return null)
 	assert_false(orders.has_drafts())
 	assert_null(orders.draft_of("nobody"))
+
+
+## An order as it stands: taken, refused for its price, for its place; a draft is held to its place alone.
+func test_why_an_order_is_refused() -> void:
+	var system := ActionSystem.new(k.data)
+	var here := k.units.position_of(codes[0])
+	var requests: Array[ActionRequest] = [ActionRequest.make("LEVY_RAISE"), ActionRequest.make("NO_SUCH_ORDER")]
+	for step: Vector2 in [Vector2(20.0, 0.0), Vector2(-100000.0, 0.0)]:
+		for code in codes.slice(0, 6):
+			requests.append(ActionRequest.make("ARMY_MARCH", {"regiment": code, "x": here.x + step.x, "y": here.y + step.y}))
+	var said := {}
+	for gold: float in [10000.0, 0.0]:
+		__run(&"fixture", [func(s: GameState) -> void: s.metrics["treasury"] = gold])
+		for request in requests:
+			var why := k.orders.refusal_of(request)
+			assert_eq(why, system.validate(request, k.state), str(request.params))
+			said[Msg.key_of(why)] = true
+			if request.action_code == "ARMY_MARCH":
+				assert_eq(k.orders.place_refusal_of(request), system.validate_place(request, k.state), str(request.params))
+	assert_gt(said.size(), 2, "taken, and refused for more than one reason: %s" % [said.keys()])
