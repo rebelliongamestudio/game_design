@@ -124,6 +124,8 @@ static func step_day(repo: DataRepository, state: GameState) -> Array:
 	EnemyAnswer.look(repo, state)
 	var today := state.absolute_day()
 	for code: String in HostMind.host_codes(state):
+		if not state.ai_hosts.has(code):
+			continue   # a guard whose host came home earlier in this loop (EnemyMuster.come_home)
 		var mind := HostMind.edit_of(state, code)
 		var mode := mind.mode
 		if HostMind.guards_camp(state, code):
@@ -525,6 +527,8 @@ static func march_host(repo: DataRepository, state: GameState, host_code: String
 		return
 	var to := Vector2i.ZERO
 	var stays := mode in [HostMind.MODE_ASSEMBLE, HostMind.MODE_HOLD]
+	# a guard stands where it keeps the fire off (CampBurning), the rest anywhere in the camps round the place
+	var near := int(repo.bal("camp_burn_reach_m" if HostMind.guards_camp(state, host_code) else "army_spread_reach_m"))
 	var called := EnemyAnswer.called(repo, state, host_code)
 	for c in called:
 		CampSystem.aim_with_camp_gate(repo, state, c, called[c])
@@ -554,7 +558,7 @@ static func march_host(repo: DataRepository, state: GameState, host_code: String
 			continue
 		if e.tie.disengaging == 1:
 			continue
-		if stays and e.order != ArmySystem.ORDER_MARCH and MapCoords.within_m(e.at(), to, int(repo.bal("army_spread_reach_m"))):
+		if stays and e.order != ArmySystem.ORDER_MARCH and MapCoords.within_m(e.at(), to, near):
 			continue
 		if c == occupation and BattleContacts.town_contact(repo, state, mind.target_id, c) == "":
 			CampSystem.aim_with_camp_gate(repo, state, c, to)

@@ -1476,7 +1476,7 @@ msgid "card.burn_camp.guard_unclear"
 msgstr "Nobody has counted them"
 
 msgid "card.burn_camp.host_afield"
-msgstr "Lives on what it carries and takes"
+msgstr "Lives on what it carries, what it takes, and the stores of a town it holds"
 
 msgid "card.burn_camp.host_unclear"
 msgstr "May still be in its camp, and must then be beaten first"
@@ -1976,6 +1976,9 @@ msgstr "Enough"
 
 msgid "card.foe_food.camp_burnt"
 msgstr "Its camp is burned, and no wagons come"
+
+msgid "card.foe_food.camp_burnt_town"
+msgstr "Its camp is burned. Only {town} still feeds it"
 
 msgid "card.foe_food.judge_ample_burnt"
 msgstr "Nothing comes from home. Once it has eaten what it carries and what it has taken, it will be short."
@@ -23564,9 +23567,7 @@ msgid "news.army.camp_broken_off"
 msgstr "{regiment} can no longer reach the camp of {raider_realm} and is near {place}."
 
 msgid "news.army.camp_burnt"
-msgid_plural "news.army.camp_burnt"
-msgstr[0] "{regiment} has burned the depot at the camp of {raider_realm}, with food for {n} day. Nothing more will come there for {idle_days}."
-msgstr[1] "{regiment} has burned the depot at the camp of {raider_realm}, with food for {n} days. Nothing more will come there for {idle_days}."
+msgstr "{regiment} has burned the depot at the camp of {raider_realm}, with {food} food in it. Nothing more will come there for {idle_days}."
 
 msgid "news.army.camp_empty"
 msgstr "{regiment} has come to the camp of {raider_realm} and found it burned already."
@@ -24196,6 +24197,9 @@ msgstr "{regiment} is taking its camp down already"
 
 msgid "order.refused.camp_in_battle"
 msgstr "{regiment} is in a battle"
+
+msgid "order.refused.camp_sent"
+msgstr "{regiment} already has the order to burn that camp"
 
 msgid "order.refused.camp_stands"
 msgstr "{regiment} has a camp already"

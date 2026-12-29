@@ -101,7 +101,8 @@ static func roads(repo: DataRepository, state: GameState) -> Array[KnownRoad]:
 	return out
 
 
-## The road of `news`: from the camp, through the town it had taken, to where the host stood that day.
+## The road of `news`: from the camp, through the town it had taken, to where the host stood that day. Nothing rolls on
+## the part from a camp that is burned, and only a cut behind the town still stops anything.
 static func road_of(repo: DataRepository, state: GameState, news: EnemyFoodNews, ours: SupplyLines.Foes) -> KnownRoad:
 	var out := KnownRoad.new()
 	out.host = news.host
@@ -109,12 +110,16 @@ static func road_of(repo: DataRepository, state: GameState, news: EnemyFoodNews,
 	var road := HostRoad.along(repo, state, news.host, news.town, MapCoords.metres_to_pack(repo, Vector2i(news.x_m, news.y_m)), ours)
 	if road == null:
 		return out
-	out.cut_by = road.cut.unit if road.cut != null else ""
-	if out.cut_by == "":
+	var burnt := HostDepots.is_burnt(repo, state, news.host)
+	out.cut_by = road.cut.unit if road.cut != null and not (burnt and road.cut_leg == HostRoad.CAMP) else ""
+	if out.cut_by == "" and not burnt:
 		out.open.append(road.route())
 		return out
 	for leg: Array in [[HostRoad.CAMP, road.camp_leg], [HostRoad.TOWN, road.town_leg]]:
 		var way: PackedVector2Array = leg[1]
+		if burnt and leg[0] == HostRoad.CAMP:
+			out.beyond.append(way)
+			continue
 		if road.cut_leg != leg[0]:
 			out.open.append(way)
 			continue
@@ -130,12 +135,13 @@ static func road_of(repo: DataRepository, state: GameState, news: EnemyFoodNews,
 
 
 ## The hosts whose camp over the border the crown knows of: from news of their food, a rumour of their gathering, or a
-## spy's count of their depot.
+## spy's count of their depot, or because the king's men burned it.
 static func known_camps(repo: DataRepository, state: GameState) -> Array[String]:
 	var out: Array[String] = []
 	for host: String in HostMind.host_codes(state):
 		if HostMind.of(state, host).parent == "" and HostDepots.has_one(repo, state, host) and HostRoad.lead_of(repo, state, host) != "" \
-				and (news_of(state, host) != null or state.sightings.has(Sighting.HOST_KEY + host) or __count(repo, state, host) != null):
+				and (news_of(state, host) != null or state.sightings.has(Sighting.HOST_KEY + host) or __count(repo, state, host) != null \
+					or HostDepots.is_burnt(repo, state, host)):
 			out.append(host)
 	return out
 
@@ -160,12 +166,14 @@ static func say_on(card: FactCard, repo: DataRepository, state: GameState, host:
 	if news.word == STARVING and __age(repo, state, news) == 0:
 		card.say("foe_doing", Msg.make("card.foe_food.stands"))
 	card.say("foe_food", Msg.make("card.foe_food." + news.word))
+	var road := road_of(repo, state, news, HostRoad.blockers(repo, state))
 	if HostDepots.is_burnt(repo, state, host):   # whoever burned it was the king's: he knows
-		card.say("foe_road", Msg.make("card.foe_food.camp_burnt"))
+		card.say("foe_road", Msg.make("card.foe_food.camp_burnt") if news.town == "" \
+			else Msg.make("card.foe_food.road_cut", {"regiment": road.cut_by}) if road.cut_by != "" \
+			else Msg.make("card.foe_food.camp_burnt_town", {"town": news.town}))
 		card.say("foe_food_news", __told(news.source, __age(repo, state, news)))
 		card.say("foe_judgement", Msg.make("card.foe_food.judge_%s_burnt" % news.word))
 		return
-	var road := road_of(repo, state, news, HostRoad.blockers(repo, state))
 	card.say("foe_road", Msg.make("card.foe_food.road_open") if road.cut_by == "" \
 		else Msg.make("card.foe_food.road_cut", {"regiment": road.cut_by}))
 	card.say("foe_food_news", __told(news.source, __age(repo, state, news)))

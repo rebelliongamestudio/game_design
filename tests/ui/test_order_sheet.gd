@@ -76,6 +76,13 @@ func test_the_camp_s_card_opens_the_sheet_and_says_all_it_costs() -> void:
 	assert_gt(sheet.global_position.x, __panel.get_global_rect().end.x, "beside the card, not over it")
 
 
+func test_it_is_as_tall_as_its_words_and_starts_at_the_card_s_top() -> void:
+	var sheet := await __open()
+	await wait_process_frames(3)
+	assert_eq(sheet.size.y, sheet.get_combined_minimum_size().y)
+	assert_eq(sheet.global_position.y, maxf(__panel.global_position.y, OrderSheet.GAP))
+
+
 func test_it_sends_the_one_chosen_and_the_price_is_what_it_said() -> void:
 	var sheet := await __open()
 	var second: Button = sheet.get_node("%Choices").get_children().filter(func(c: Control) -> bool: return c.visible)[1]

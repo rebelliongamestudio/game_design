@@ -42,6 +42,7 @@ func _ready() -> void:
 	%Give.pressed.connect(__give)
 	%Cancel.pressed.connect(close)
 	session.on(&"revision", __draw_if_open)
+	minimum_size_changed.connect(__stand)   # a wrapped line knows its height only once it has its width
 
 
 func open(order: SheetOrder, beside: Control) -> void:
@@ -55,6 +56,7 @@ func open(order: SheetOrder, beside: Control) -> void:
 func close() -> void:
 	hide()
 	__order = null
+	__beside = null
 
 
 func _process(_delta: float) -> void:
@@ -155,6 +157,8 @@ static func __clear(box: Container, proto: Control) -> void:
 
 ## Beside the card's column, inside the window.
 func __stand() -> void:
+	if __beside == null:
+		return
 	reset_size()
 	var column := __beside.get_global_rect()
 	var room := get_viewport_rect().size - get_combined_minimum_size() - Vector2(GAP, GAP)

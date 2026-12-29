@@ -104,6 +104,28 @@ func test_a_battle_on_the_way_does_not_end_the_errand() -> void:
 	assert_eq([s.regiments[ours].order, s.regiments[ours].burn_camp], [ArmySystem.ORDER_MARCH, main])
 
 
+func test_one_beaten_back_gives_up_no_march_that_a_letter_could_offer_again() -> void:
+	__at_the_camp(40000)
+	ArmyRoute.set_march_m(repo, s, ours, camp)
+	Regiment.edit_of(s, ours).burn_camp = main
+	BattleMarch.halt(s, ours)
+	assert_eq(BattleMarch.give_up(s, ours), [])
+	assert_eq(BattleMarch.given_up(repo, s, ours), CampSlots.NONE)
+
+
+func test_a_guard_left_far_from_the_depot_comes_to_it_and_stays() -> void:
+	var sentry: String = HostMind.regiments_of(s, guard)[0]
+	var reach := int(repo.bal("camp_burn_reach_m"))
+	Play.place(repo, s, sentry, camp + Vector2i(0, 13000), ArmySystem.ORDER_STANDBY)
+	for i in 5:
+		Play.day(engine, s, true)
+	assert_true(MapCoords.within_m(s.foes[sentry].at(), camp, reach), "%s from %s" % [s.foes[sentry].at(), camp])
+	var stood := s.foes[sentry].at()
+	for i in 3:
+		Play.day(engine, s, true)
+	assert_eq(s.foes[sentry].at(), stood)
+
+
 func test_another_order_takes_the_errand_away() -> void:
 	__at_the_camp(40000)
 	ArmyRoute.set_march_m(repo, s, ours, camp + Vector2i(50000, 0))
@@ -127,11 +149,15 @@ func test_a_camp_another_burned_first_is_found_empty_and_one_that_falls_back_giv
 func test_who_may_be_sent_and_to_what() -> void:
 	assert_eq(CampBurning.refusal(repo, s, ours, main), Msg.ok())
 	assert_eq(CampBurning.refusal(repo, s, ours, Play.host(repo, RaidHost.ROLE_RAIDER)), Msg.make("order.refused.camp_unknown"))
-	HostDepots.burn(s, main)
-	assert_eq(CampBurning.refusal(repo, s, ours, main), Msg.make("order.refused.camp_burnt"))
+	Regiment.edit_of(s, ours).burn_camp = main
+	assert_eq(CampBurning.refusal(repo, s, ours, main), Msg.make("order.refused.camp_sent", {"regiment": ours}), "one order is enough")
+	assert_eq(CampBurning.refusal(repo, s, other, main), Msg.ok())
 	s.enemy_food_news.clear()
 	s.sightings.clear()
-	assert_eq(CampBurning.refusal(repo, s, ours, main), Msg.make("order.refused.camp_unknown"), "nobody was told of it")
+	assert_eq(CampBurning.refusal(repo, s, other, main), Msg.make("order.refused.camp_unknown"), "nobody was told of it")
+	HostDepots.burn(s, main)
+	assert_eq(CampBurning.refusal(repo, s, other, main), Msg.make("order.refused.camp_burnt"), "the king knows of a camp he burned")
+	assert_eq(EnemyFood.camp_card(repo, s, main).fact("camp_days").text, Msg.make("card.camp.burnt"))
 
 
 ## Order, courier, march and fire, on the real day loop.
@@ -144,6 +170,7 @@ func test_the_order_rides_the_regiment_marches_and_the_letter_comes() -> void:
 	var order: CourierOrder.March = courier.orders.back()
 	assert_eq([order.burn, order.dest()], [main, camp])
 	assert_eq((CourierOrder.of_row(order.to_dict()) as CourierOrder.March).burn, main)
+	assert_eq(CampBurning.refusal(repo, s, ours, main), Msg.make("order.refused.camp_sent", {"regiment": ours}))
 	CourierArrivals.deliver(repo, s, s.couriers.pop_back())
 	assert_eq(s.regiments[ours].burn_camp, main)
 	assert_eq(GameState.from_dict(s.to_dict()).regiments[ours].burn_camp, main)
@@ -173,3 +200,17 @@ func test_the_cards_say_that_the_camp_is_burned() -> void:
 	var card := FactCard.new("army", "x", "", "", "")
 	EnemyFood.say_on(card, repo, s, main)
 	assert_eq(card.fact("foe_road").text, Msg.make("card.foe_food.camp_burnt"))
+
+
+func test_no_wagon_is_shown_on_the_road_from_a_burned_camp() -> void:
+	var town := Play.town_m(repo, TownStores.depot(repo, s))
+	s.enemy_food_news.assign([EnemyFoodNews.make(main, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, town, "")])
+	assert_false(EnemyFood.roads(repo, s)[0].open.is_empty())
+	HostDepots.burn(s, main)
+	var road := EnemyFood.roads(repo, s)[0]
+	assert_eq([road.open.size(), road.beyond.size(), road.cut_by], [0, 1, ""])
+	var held: String = repo.burgs.keys().filter(func(b: String) -> bool: return b != TownStores.depot(repo, s))[0]
+	s.enemy_food_news.assign([EnemyFoodNews.make(main, s.absolute_day(), Sighting.SEEN, EnemyFood.AMPLE, town, held)])
+	var card := FactCard.new("army", "x", "", "", "")
+	EnemyFood.say_on(card, repo, s, main)
+	assert_ne(card.fact("foe_road").text, Msg.make("card.foe_food.camp_burnt"), "a town it holds feeds it still")

@@ -1425,7 +1425,7 @@ msgid "card.burn_camp.guard_unclear"
 msgstr "还没有人数过"
 
 msgid "card.burn_camp.host_afield"
-msgstr "只剩随军带的和抢来的粮"
+msgstr "只剩随军带的、抢来的和所占城镇的存粮"
 
 msgid "card.burn_camp.host_unclear"
 msgstr "可能还在营地里，那就得先打败它"
@@ -1858,6 +1858,9 @@ msgstr "充足"
 
 msgid "card.foe_food.camp_burnt"
 msgstr "营地已烧毁，没有粮车"
+
+msgid "card.foe_food.camp_burnt_town"
+msgstr "营地已烧毁，只剩{town}还供它粮"
 
 msgid "card.foe_food.judge_ample_burnt"
 msgstr "后方没有粮来。随军带的和抢来的粮吃完，它就会吃紧。"
@@ -22985,8 +22988,7 @@ msgid "news.army.camp_broken_off"
 msgstr "{regiment}已无力前往{raider_realm}的营地，现在{place}附近。"
 
 msgid "news.army.camp_burnt"
-msgid_plural "news.army.camp_burnt"
-msgstr[0] "{regiment}烧毁了{raider_realm}营地的粮仓，里面的粮够吃 {n} 天。{idle_days}内不会再有粮运到那里。"
+msgstr "{regiment}烧毁了{raider_realm}营地的粮仓，烧掉 {food} 份军粮。{idle_days}内不会再有粮运到那里。"
 
 msgid "news.army.camp_empty"
 msgstr "{regiment}到了{raider_realm}的营地，发现那里已经烧毁。"
@@ -23591,6 +23593,9 @@ msgstr "{regiment}已经在拆除兵营"
 
 msgid "order.refused.camp_in_battle"
 msgstr "{regiment}正在交战"
+
+msgid "order.refused.camp_sent"
+msgstr "{regiment}已经奉命去烧那座营地"
 
 msgid "order.refused.camp_stands"
 msgstr "{regiment}已经有兵营了"

@@ -36,7 +36,8 @@ static func __keep(state: GameState, entry: Regiment) -> void:
 		march.unset("halt_aim_m")   # one it gave up in an earlier battle
 
 
-## `code` falls back: its march is over. Where it was bound, [x_m, y_m], or [] for one that was on none;
+## `code` falls back: its march is over. Where it was bound, [x_m, y_m], or [] for one that was on none and for one sent
+## to burn a camp, whose own letter tells it (CampBurning);
 ## the way back it is then given wipes it from the record (`gave_up`).
 static func give_up(state: GameState, code: String) -> Array:
 	if not state.regiments.has(code):
@@ -48,6 +49,9 @@ static func give_up(state: GameState, code: String) -> Array:
 		bound = [march.departure.dest_x_m, march.departure.dest_y_m]
 		if not CampSystem.is_packing(entry):
 			march.departure = null
+	if entry.burn_camp != "":
+		march.unset("halt_aim_m")
+		return []
 	gave_up(state, code, bound)
 	return bound
 

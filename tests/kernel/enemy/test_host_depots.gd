@@ -166,7 +166,9 @@ func test_the_guard_is_its_host_s_own_column_again_when_that_is_home() -> void:
 	var all := HostMind.regiments_of(s, main)
 	__step(__appear(main))
 	HostMind.edit_of(s, main).enter(HostMind.MODE_RETREAT, true)
-	assert_true(EnemyMuster.come_home(repo, s, main, []))
+	var events := __step(__appear(main) + 1)
+	assert_true(events.any(func(e: Dictionary) -> bool: return e.get("host") == main and e.get("mode") == HostMind.MODE_ASSEMBLE),
+		"it comes home, and the day goes on past the guard it had")
 	assert_eq(HostMind.regiments_of(s, main), all)
 	assert_false(s.ai_hosts.has(__guard()))
 

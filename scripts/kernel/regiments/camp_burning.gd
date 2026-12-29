@@ -28,11 +28,18 @@ static func unfit(repo: DataRepository, state: GameState, host: String) -> Dicti
 	return Msg.ok()
 
 
-## Why the regiment `code` cannot be sent to burn the camp of `host`; Msg.ok() when it can.
+## Why the regiment `code` cannot be sent to burn the camp of `host`; Msg.ok() when it can. One that has the order, or to
+## which it rides, needs no second.
 static func refusal(repo: DataRepository, state: GameState, code: String, host: String) -> Dictionary:
 	if Units.is_naval(repo, code, state):
 		return Msg.make("order.refused.camp_by_fleet", {"regiment": code})
-	return unfit(repo, state, host)
+	var why := unfit(repo, state, host)
+	if not Msg.is_ok(why):
+		return why
+	var rides := CourierSystem.riding_march(state, code)
+	if state.regiments[code].burn_camp == host or (rides != null and rides.burn == host):
+		return Msg.make("order.refused.camp_sent", {"regiment": code})
+	return Msg.ok()
 
 
 ## The end of a day's fighting, before the hosts eat: every regiment on the errand burns the camp it stands at, waits or
@@ -85,9 +92,7 @@ static func __end_of(repo: DataRepository, state: GameState, code: String, host:
 		return Msg.make(EMPTY, {"regiment": code})
 	if entry.tie.disengaging != 0 or __is_kept(repo, state, camp, reach):
 		return {}
-	var days := HostDepots.days_left(repo, state, host)
-	HostDepots.burn(state, host)
-	return Msg.make(BURNT, {"regiment": code, "n": days,
+	return Msg.make(BURNT, {"regiment": code, "food": Msg.num(HostDepots.burn(state, host)),
 		"idle_days": Msg.make("words.days", {"n": int(repo.bal("host_depot_burnt_days"))})})
 
 
