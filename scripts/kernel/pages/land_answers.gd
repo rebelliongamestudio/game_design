@@ -101,6 +101,11 @@ func realm_of_town(town: String) -> String:
 	return TownLand.realm_of(_repo, _state(), town)
 
 
+## The realm that holds a town now: its occupier, else the realm whose land it stands on; "" for no such town.
+func holder_of_town(town: String) -> String:
+	return MapOwnership.town_holder(_repo, _state(), town)
+
+
 # --- What the map draws ----------------------------------------------------------------
 
 ## The land each realm's name is written on, for those that hold any, in the pack's order.
