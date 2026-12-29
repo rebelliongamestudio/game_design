@@ -7406,13 +7406,13 @@ msgid "data.book.tariff.title"
 msgstr "The tariff"
 
 msgid "data.book.tax.lines"
-msgstr "Each point above {pivot}: unrest {unrest_figure_tenths} a month|At any level some unrest passes by itself: {passes_figure_tenths} a month"
+msgstr "Each point above {pivot}: unrest {unrest_figure_tenths} a month|At any level some unrest passes by itself: {passes_figure_tenths} a month|Each point it is raised: contentment falls {lost_figure_tenths}, once|Each point it is cut: contentment gets back {given_figure_tenths}"
 
 msgid "data.book.tax.quote"
 msgstr "He told the court that he had four sheep. The fifth came in while he was speaking. Fined."
 
 msgid "data.book.tax.rule"
-msgstr "What every manor pays in gold, by the number of people who live on it. Raise it, and more comes in from every province the order has reached. Above {pivot} the realm grows more restless with every further point. The tax of your own manors is yours. The other houses keep most of theirs and pay you a share. Each change also annoys the Steward, who has to write the rolls again."
+msgstr "What every manor pays in gold, by the number of people who live on it. Raise it, and more comes in from every province the order has reached, and the people are the less content for it. Above {pivot} the realm grows more restless with every further point. The tax of your own manors is yours. The other houses keep most of theirs and pay you a share. Each change also annoys the Steward, who has to write the rolls again."
 
 msgid "data.book.tax.title"
 msgstr "The tax"
@@ -16992,7 +16992,6 @@ msgstr "the heavy horse is called to the banner"
 msgid "data.law_effect.justice_severity.any.peasant_contentment.0.reason"
 msgstr "the people feel the courts' temper"
 
-#. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
 msgid "data.law_effect.justice_severity.any.unrest.0.reason"
 msgstr "the villages weigh the courts"
 
@@ -17094,6 +17093,13 @@ msgstr "captives are counted and kept"
 
 msgid "data.law_effect.register_prisoners.on.treasury.0.reason"
 msgstr "clerks keep the rolls: per 1,000 men under the law"
+
+msgid "data.law_effect.tax_rate.down.peasant_contentment.0.reason"
+msgstr "the commons feel the lighter tax"
+
+#. an authored data cell, by table, row and column (data/words/words.csv; tools/words/data_words.py)
+msgid "data.law_effect.tax_rate.up.peasant_contentment.0.reason"
+msgstr "the commons feel the heavier tax"
 
 msgid "data.law_effect.tolerance.edict.church_opinion.0.reason"
 msgstr "the church resents the edict of tolerance"
@@ -29739,10 +29745,6 @@ msgstr "I am ready. Let the reign begin."
 msgid "ui.talk.so_noted"
 msgstr "So noted."
 
-#. under an event's choice that costs somebody's opinion: their names, never how much
-msgid "ui.talk.will_mind"
-msgstr "{items} will mind"
-
 msgid "ui.talk.stay"
 msgstr "Stay"
 
@@ -29759,6 +29761,10 @@ msgstr "Talk to {name}..."
 
 msgid "ui.talk.wave_on"
 msgstr "Wave them on"
+
+#. under an event's choice that costs somebody's opinion: their names, never how much
+msgid "ui.talk.will_mind"
+msgstr "{items} will mind"
 
 msgid "ui.talk.you_are_here"
 msgstr "  — you are here"

@@ -7,8 +7,9 @@ extends RefCounted
 ## A `once` row is a one-shot: paid when a province's courier CHANGES the value in force there to the row's value —
 ## to pay it again the value must first change — its part of the old order's realm-wide total, apportioned over the
 ## realm's provinces by people (`share=people`), so delivered everywhere the provinces pay the old total exactly. A
-## once-row of a RANGE law has no value: it is paid per point of change (justice severity 3 → 5 pays it twice; 5 →
-## 3 twice the other way). Its `channel` is the metric it moves.
+## once-row of a RANGE law is paid per point of change (justice severity 3 → 5 pays it twice; 5 → 3 twice the other
+## way). With no value it is paid either way; with `up` or `down` only when the law rises or falls, so that a fall
+## need not give back what a rise took. Its `channel` is the metric it moves.
 ##
 ## `amount` is a number, or a realm/balance.csv key (a leading "-" negates it), so
 ## a one-shot can take its size from there (`church_endow_cost` …), the one
@@ -73,7 +74,10 @@ static func once_lines(repo: DataRepository, state: GameState, law: String, old_
 			continue
 		var total := 0.0
 		if is_range:
-			total = row.worth(repo) * float(int(new_value) - int(old_value))
+			var points := int(new_value) - int(old_value)
+			if row.value != "" and row.value != (LawEffect.UP if points > 0 else LawEffect.DOWN):
+				continue
+			total = row.worth(repo) * float(points)
 		elif row.value == new_value:
 			total = row.worth(repo)
 		else:
