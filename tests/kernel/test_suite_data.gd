@@ -4,19 +4,36 @@ const SuiteData := preload("res://tests/suite_data.gd")
 
 func test_campaign_cache_is_bounded_and_keeps_the_recently_used() -> void:
 	SuiteData.clear_campaigns()
-	var repo := SuiteData.repo()
+	var tuned := func(i: int) -> DataRepository:
+		var repo := SuiteData.repo()
+		repo.balance["test_variant"] = i
+		return repo
 	var cap := SuiteData.CAMPAIGN_CACHE_SIZE
-	var first := SuiteData.campaign(repo, 1000)
+	var first := SuiteData.campaign(tuned.call(0), 1000)
 	var first_hash := SaveLoad.state_hash(first)
 	for i in range(1, cap):
-		SuiteData.campaign(repo, 1000 + i)
+		SuiteData.campaign(tuned.call(i), 1000)
 	assert_eq(SuiteData.cached_campaign_count(), cap, "the cache fills to its bound")
-	SuiteData.campaign(repo, 1000)   # used again: now the most recent
-	SuiteData.campaign(repo, 2000)   # one more evicts the least recent (seed 1001)
+	SuiteData.campaign(tuned.call(0), 1000)   # used again: now the most recent
+	SuiteData.campaign(tuned.call(cap), 1000)   # one more evicts the least recent (variant 1)
 	assert_eq(SuiteData.cached_campaign_count(), cap, "never above its bound")
-	assert_eq(SaveLoad.state_hash(SuiteData.campaign(repo, 1000)), first_hash,
+	assert_eq(SaveLoad.state_hash(SuiteData.campaign(tuned.call(0), 1000)), first_hash,
 		"the recently used campaign stays and stays pristine")
 	SuiteData.clear_campaigns()
+
+
+## The founding neither draws from the stream nor reads the seed: a campaign of one seed is any other's with
+## its own stream. Where a rule of the founding comes to do either, the cache must know a campaign by its seed again.
+func test_a_campaign_of_another_seed_is_the_one_the_factory_makes() -> void:
+	SuiteData.clear_campaigns()
+	var repo := SuiteData.repo()
+	SuiteData.campaign(repo, 42)
+	assert_eq(SuiteData.cached_campaign_count(), 1)
+	for seed_value: int in [7, 994]:
+		var made := CampaignFactory.new_campaign(repo, seed_value)
+		assert_eq(made.rng.to_dict(), Rng.new(seed_value).to_dict(), "nothing drawn")
+		assert_eq(SaveLoad.state_hash(SuiteData.campaign(repo, seed_value)), SaveLoad.state_hash(made), "seed %d" % seed_value)
+	assert_eq(SuiteData.cached_campaign_count(), 1, "built once")
 
 
 func test_eviction_preserves_live_state_and_deterministic_rebuild() -> void:

@@ -9,12 +9,12 @@ extends RefCounted
 ## `repo()` parses once per run and gives every caller its OWN copy (~50 ms), so a test may change any
 ## table it likes without reaching another test; only the rows of the large tables are shared until the
 ## test makes one its own (SHARED_ROWS). `campaign(repo, seed)` keys a pristine campaign by the repository's
-## CONTENT (one recursive hash) and the seed, and keeps the last
+## CONTENT (one recursive hash), and keeps the last
 ## CAMPAIGN_CACHE_SIZE of them for the whole run: a campaign is built once
-## (~2 s, most of it MilitaryBootstrap) and every later test of the same data
-## and seed gets its own `GameState.copy()`, records and all (~40 ms), so a test that tuned its
-## repository first gets a campaign of that repository, never the pristine one.
-## Most builds are real variants (a test's own tuning or seed); the cache
+## (~1.5 s, a third of it MilitaryBootstrap) and every later test of the same data, whatever its
+## seed, gets its own `GameState.copy()`, records and all (~40 ms), with the stream of its seed. A test that
+## tuned its repository first gets a campaign of that repository, never the pristine one.
+## Most builds are real variants (a test's own tuning); the cache
 ## saves the ones several scripts share.
 
 static var _pristine: DataRepository
@@ -275,9 +275,10 @@ static func court(data: DataRepository, state: GameState) -> CourtAnswers:
 
 
 ## A new campaign of `data` on `seed_value`, exactly as
-## CampaignFactory.new_campaign(data, seed_value) would make it (null too).
+## CampaignFactory.new_campaign(data, seed_value) would make it (null too). The founding draws nothing from
+## the stream and does not read the seed (test_suite_data.gd), so campaigns of all seeds are copies of one.
 static func campaign(data: DataRepository, seed_value: int) -> GameState:
-	var key := "%d:%d" % [content_hash(data), seed_value]
+	var key := content_hash(data)
 	var snapshot: GameState
 	if _campaigns.has(key):
 		snapshot = _campaigns[key]
@@ -287,14 +288,16 @@ static func campaign(data: DataRepository, seed_value: int) -> GameState:
 		if snapshot == null:
 			return null   # invalid data: CampaignFactory.last_error says why, as the game reads it
 		while _campaigns.size() >= CAMPAIGN_CACHE_SIZE:
-			var oldest: String = _campaigns.keys()[0]
+			var oldest: int = _campaigns.keys()[0]
 			__check_records(_campaigns[oldest])
 			_records_hash.erase(_campaigns[oldest])
 			_campaigns.erase(oldest)
 		_records_hash[snapshot] = __hash_records(snapshot)
 	_campaigns[key] = snapshot
 	_handed_out[snapshot] = true
-	return own_records(snapshot.copy(), SHARED_RECORDS)
+	var out := own_records(snapshot.copy(), SHARED_RECORDS)
+	out.rng = Rng.new(seed_value)
+	return out
 
 
 ## The tables of SHARED_RECORDS that a test wrote in a cached campaign, since the last time this was
