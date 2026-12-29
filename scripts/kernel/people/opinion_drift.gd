@@ -63,8 +63,10 @@ static func weight(sig: Dictionary, c: Character) -> float:
 		* (1.0 - float(c.attributes.get("pragmatism", 50)) / 100.0)
 
 ## Moves every seated councillor by what a decision stands for. A `monthly` one leaves alone whom a
-## decision of the same name has moved in this month (ActionSignature).
-static func apply(data: DataRepository, state: GameState, sig: Dictionary, label: Variant, monthly := false) -> Array[Change.OfOpinion]:
+## decision of the same name has moved in this month (ActionSignature). `adviser` is the id of who proposed
+## it, "" for nobody: his regard does not fall because the king took his own advice.
+static func apply(data: DataRepository, state: GameState, sig: Dictionary, label: Variant, monthly := false,
+		adviser := "") -> Array[Change.OfOpinion]:
 	var out: Array[Change.OfOpinion] = []
 	if sig.is_empty():
 		return out
@@ -76,7 +78,7 @@ static func apply(data: DataRepository, state: GameState, sig: Dictionary, label
 		var char_id: String = state.council[seat]
 		var c: Character = state.characters[char_id]
 		var delta := roundi(weight(sig, c) * data.bal("opinion_drift_scale"))
-		if delta == 0 or (monthly and __moved_this_month(state, c, label)):
+		if delta == 0 or (delta < 0 and char_id == adviser) or (monthly and __moved_this_month(state, c, label)):
 			continue
 		var reason := Msg.make(REASON, {"label": label, "stance": "approves" if delta > 0 else "opposes", "axis": dominant_axis(sig, c.ideology)})
 		c.change_opinion(delta, reason, state.tick)

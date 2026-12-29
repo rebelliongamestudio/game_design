@@ -47,6 +47,7 @@ func _empty_town(s: GameState, realm: String) -> String:
 
 func test_size_by_works_and_population() -> void:
 	var town := String(repo.burgs.keys()[0])
+	SuiteData.own(repo.burgs, town)
 	var b := repo.burgs[town]
 	b.population = 12551
 	b.features = ["walls"]
@@ -68,6 +69,7 @@ func test_size_bounded_by_what_the_province_can_mobilise() -> void:
 	var town := _empty_town(s, repo.resolve_realm("raider_realm"))
 	assert_ne(town, "", "an empty raider town")
 	var prov := _prov(town)
+	SuiteData.own(repo.burgs, town)
 	repo.burgs[town].population = 40000
 	repo.burgs[town].features = ["walls"]
 	var held := MilitaryCohort.held_from(s, prov, "urban_population") \

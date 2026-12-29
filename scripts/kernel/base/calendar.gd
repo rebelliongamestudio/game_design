@@ -31,6 +31,14 @@ static func season_of_day(abs_day: int) -> String:
 	@warning_ignore("integer_division")  # whole seasons
 	return String(SEASONS[((maxi(abs_day, 1) - 1) % DAYS_PER_YEAR) / DAYS_PER_SEASON]).to_lower()
 
+## How many months after month `tick` the next winter begins, 0 in winter itself.
+static func months_to_winter(tick: int) -> int:
+	var months := 0
+	while season_name(tick + months) != "Winter":
+		months += 1
+	return months
+
+
 static func day_of_season(tick: int, day_in_tick: int = DAYS_PER_TICK) -> int:
 	return ((absolute_day(tick, day_in_tick) - 1) % DAYS_PER_SEASON) + 1
 

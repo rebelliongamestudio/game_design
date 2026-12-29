@@ -245,6 +245,7 @@ func __walled_town_of_ours() -> String:
 	codes.sort()
 	for code: String in codes:
 		if MapOwnership.town_holder(repo, state, code) == repo.resolve_realm("player_realm"):
+			SuiteData.own(repo.burgs, code)
 			repo.burgs[code].features = ["walls"]
 			return code
 	return ""

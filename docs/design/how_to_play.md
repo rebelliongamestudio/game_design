@@ -19,7 +19,7 @@
 
 ## The screen
 
-- **Top bar:** the date, the clock, the two purses and Menu. The **Crown's** purse is the realm's gold, strategic goods and civil goods: the other houses' dues fill it, and it pays the court and the army. **Your house's** purse takes your own manors' tax and pays for your land. The figure beside each pool is what the last month brought or cost it, the men's wages and food included; hover it for the reasons. While the Crown has no gold, or owes the men their pay, its figure is what this month will bring instead, and hovering it says how much pay will still be owed. What your own orders and answers moved is listed there apart, because no month brings it again. Click **Crown** for the realm at a glance.
+- **Top bar:** the date, the clock, the two purses and Menu. The **Crown's** purse is the realm's gold, strategic goods and civil goods: the other houses' dues fill it, and it pays the court and the army. **Your house's** purse takes your own manors' tax and pays for your land. The figure beside each pool is what the last month brought or cost it, the men's wages and food included; hover it for the reasons and for what this month will bring. Before your first month has closed, and while the Crown has no gold or owes the men their pay, the figure is what this month will bring; hovering an unpaid treasury says how much pay will still be owed. What your own orders and answers moved is listed there apart, because no month brings it again. Click **Crown** for the realm at a glance.
 - **Left: facts.** The card of whatever you clicked. It is hidden until you choose something. While the column is open with no card in it, it shows the country under the cursor.
 - **Middle: the map.** The talk lies over its foot.
 - **Right: people.** The wax **seal** opens the council column, and beside it stand the councillors. Click one to talk to them.
@@ -101,4 +101,4 @@
 ## Other keys
 
 - **Esc** opens the menu (or first steps back on the map, or closes LAWS, LEARNING, THE BOOKS or the recruitment window): Resume, Save Game, Load Game, Restart, the settings and Quit to Desktop. There is one save. A loaded game opens at court.
-- **R** goes straight back to the title, without saving.
+- A reign that is not saved is not dropped by one press: Restart, Quit to Desktop and closing the window say so, and end it on a second press.

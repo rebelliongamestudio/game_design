@@ -146,7 +146,7 @@ A house owes the crown `crown_share_permille` of its tax. While its regard is 0 
 - **A house that thinks ill of the crown withholds**: a part of its dues for each point of regard below 0 (`dues_withhold_permille_per_point`), up to `dues_withhold_max_permille`.
 - **A house whose member stands openly in a faction** withholds at least what the faction's stage asks of it, whatever its regard ([COUNCIL_SYSTEM.md](COUNCIL_SYSTEM.md), "Factions").
 
-What it withholds is written down as **unpaid dues**, with the reason, and the Steward writes when a house begins. The king may:
+What it withholds is written down as **unpaid dues**, with the reason, and the Steward writes once a house owes `dues_letter_least_gold` in all: a few gold are no matter for the king. Her letter's orders name what sending each costs. The king may:
 
 - **press** (`DUES_PRESS`): the house pays at once what its purse can, the rest stays owed, and it remembers;
 - **forgive** (`DUES_FORGIVE`): the debt is struck out, and the house remembers that too, in proportion to what it owed, so forgiving a small debt buys little;
@@ -372,7 +372,7 @@ At the month's end the crown's income and its bills come in this order:
 
 The ministers are paid in full whatever the treasury holds. The rest is paid only as far as it goes, and what is missing is not all treated alike: a loan is in default, pay is **owed** and written down for each regiment, and a tribute that falls short is not owed, but breaks its run of months.
 
-While the treasury holds nothing, or owes any man his pay, the figure beside it in the top bar is what this month will bring, and not what the last one did. Its hint says how much pay will still be owed at the month's end.
+Each purse's hint in the top bar says what this month will bring it (`MonthAhead`: the days to come cost what the last thirty did, and the month's end is settled as it will be). The figure beside the purse is what the last month did; before any month has been lived, and beside a treasury that holds nothing or owes any man his pay, it is what this month will bring. The hint of such a treasury says how much pay will still be owed at the month's end.
 
 ### The steps
 

@@ -6,6 +6,7 @@ extends RefCounted
 const LAW := "law"  ## the `param` that names a law: each law with a row of its own is a kind of its own
 
 var lesson := ""  ## its line is the template lesson_<this>
+var unfelt := ""  ## its line instead where the order moved no house's regard, "" for the same line
 var order := ""   ## the action code
 var param := ""   ## what the order must say to be this one, "" for any
 var value := ""   ## and what it must say there
@@ -15,6 +16,7 @@ var seat := ""    ## who explains it, unless another minister proposed it
 static func of(line: CsvLine) -> OrderLesson:
 	var out := OrderLesson.new()
 	out.lesson = line.text("lesson")
+	out.unfelt = line.text("unfelt")
 	out.order = line.text("order")
 	out.param = line.text("param")
 	out.value = line.text("value")

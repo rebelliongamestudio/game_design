@@ -2807,10 +2807,10 @@ msgid "council.template.concern_faction.any.0.text"
 msgstr "陛下，{faction}不会自己安静下来。每放任一个月，就有更多的话以它的名义说出来。"
 
 msgid "council.template.concern_grain.any.0.text"
-msgstr "存粮还有 {value}——冬天将至，这数目比我希望的要薄。"
+msgstr "存粮还有 {value}——冬天将至，这数目比我希望的要薄。{pace}"
 
 msgid "council.template.concern_grain.cynical.0.text"
-msgstr "我们有 {value} 存粮。不管宫廷神父怎么说，祈祷可填不满粮仓。"
+msgstr "我们有 {value} 存粮。不管宫廷神父怎么说，祈祷可填不满粮仓。{pace}"
 
 msgid "council.template.concern_grain_bond.any.0.text"
 msgstr "照现在的样子，到约定到期时，不算秋收，仓里只有 {value}。约定要的是 {line}。"
@@ -3147,6 +3147,12 @@ msgstr "你把它收进自己的抽屉。兄长把那串钥匙挂回腰带上，
 
 msgid "council.template.event_c0_01k_village.any.0.text"
 msgstr "总管说，这种事没有先例。Malvern 勋爵说，有过一次，在他年轻的时候，那座仓一粒也没有少。"
+
+msgid "council.template.event_c0_01t_leave_be.any.0.text"
+msgstr "她在册子末尾记下日期，写了两个字：未动。这也是一道命令，她说，只是没有人会来谢您。"
+
+msgid "council.template.event_c0_01t_show_me.any.0.text"
+msgstr "她把印泥推过来，退开一步。先看右边那一栏，她说，那一栏不会说谎。"
 
 msgid "council.template.event_c0_01m_later.any.0.text"
 msgstr "她合上账本，留在你桌上，没有带走。那一栏里的“无”字，她说，明天还会在那儿。"
@@ -5018,7 +5024,7 @@ msgid "council.template.law_minds_trouble.any.0.text"
 msgstr "会办妥的，陛下。熬夜的是我手下的人，我笑不出来，还请见谅。"
 
 msgid "council.template.law_minds_trouble.blunt.0.text"
-msgstr "会办妥的。下一次，陛下，请在盖印之前问我，不要在盖印之后。"
+msgstr "会办妥的，陛下。只是别指望我会高兴。"
 
 msgid "council.template.lesson_aid.any.0.text"
 msgstr "按惯例，能收协助金的场合就那么几个，每个只有一次。为别的事开口，金子一样多，可每个家族都会记在心里。"
@@ -5041,6 +5047,9 @@ msgstr "练过的兵更能打，军队素质上看得出来。这本事会慢慢
 msgid "council.template.lesson_dues_forgive.any.0.text"
 msgstr "这笔欠税一笔勾销，他们对你的看法会好些。对你不满的家族会扣下一部分税，所以往后多留意他们的态度。"
 
+msgid "council.template.lesson_dues_forgive_small.any.0.text"
+msgstr "这笔欠税一笔勾销。数目小，他们不会因此对你更好。对你不满的家族会扣下一部分税，所以往后多留意他们的态度。"
+
 msgid "council.template.lesson_dues_press.any.0.text"
 msgstr "他们付得出的都付了，也会记着被你催过。对你不满的家族会扣下一部分税，所以要是别的都不变，欠税还会再涨起来。"
 
@@ -5054,7 +5063,7 @@ msgid "council.template.lesson_faction_split.any.0.text"
 msgstr "他们少了一个人，那人带来的势力也跟着没了。他们的首领知道是谁出的钱，会记在你账上。"
 
 msgid "council.template.lesson_goods_buy.any.0.text"
-msgstr "贵就贵在经纪自己的那一份。仓里还缺的，靠收成、靠粮食政策来补，都比买划算。"
+msgstr "货今天就进了仓，钱也出了国库。那价钱里有经纪自己的一份，每回买都有。"
 
 msgid "council.template.lesson_goods_sell.any.0.text"
 msgstr "经纪手里压的货越多，出价越低，等他卖掉一些，价钱又会回来。每个月卖一点，比一次卖一大批划算。"
@@ -5963,6 +5972,19 @@ msgstr "{character}因此更看重你。"
 
 msgid "court.lesson.up"
 msgstr "{field_lower}涨了{num}"
+
+#. what the Steward says of the pace of the stores, after her concern for them (ConcernScanner)
+msgid "court.stores.line"
+msgstr "要有 {line} 才够用。"
+
+#. what the Steward says of the pace of the stores, after her concern for them (ConcernScanner)
+msgid "court.stores.never"
+msgstr "照现在的样子一点也不会多，可要有 {line} 才够用。"
+
+#. what the Steward says of the pace of the stores, after her concern for them (ConcernScanner)
+msgid "court.stores.reached"
+msgid_plural "court.stores.reached"
+msgstr[0] "每月多 {gain}，照这样再过 {n} 个月就有 {line}，够用了。"
 
 msgid "data.action.army_camp.label"
 msgstr "让一个团扎营"
@@ -7574,6 +7596,12 @@ msgstr "钥匙交了出去，却没有哪个官职为它负责"
 
 msgid "data.chapter_choice.c0_01k.village.label"
 msgstr "交给庄上的人，由他们自己推举一个保管。"
+
+msgid "data.chapter_choice.c0_01t.leave_be.label"
+msgstr "照旧。让他们先过了这个荒年再说。"
+
+msgid "data.chapter_choice.c0_01t.show_me.label"
+msgstr "把法律页拿来，我自己定。"
 
 msgid "data.chapter_choice.c0_01m.later.label"
 msgstr "过些日子再说。先看王室的账。"
@@ -21662,6 +21690,9 @@ msgstr "免除则一笔勾销，数目太小，换不来好感。"
 msgid "letter.dues.of_kin"
 msgstr "{kept}{kin}"
 
+msgid "letter.dues.owed"
+msgstr "前后加起来，它一共欠您 {gold} 金。"
+
 msgid "letter.dues.party"
 msgstr "陛下，{house}家族本月该缴 {dues} 金的税，扣下了 {gold} 金。它这样做，是与对抗王室的贵族们同进退。"
 
@@ -22347,11 +22378,20 @@ msgstr "两边都不支持"
 msgid "letter.order.debate_side"
 msgstr "支持{character}"
 
+msgid "letter.order.debate_withdraw"
+msgstr "支持{character}，并撤回法令"
+
 msgid "letter.order.dues_forgive"
 msgstr "免除{house}家族的欠税"
 
+msgid "letter.order.dues_forgive_for"
+msgstr "免除{house}家族的欠税 — 发信 {gold} 金"
+
 msgid "letter.order.dues_press"
 msgstr "向{house}家族催缴欠税"
+
+msgid "letter.order.dues_press_for"
+msgstr "向{house}家族催缴欠税 — 发信 {gold} 金"
 
 msgid "letter.order.hang_deserters"
 msgstr "颁令：绞死逃兵"
@@ -24193,6 +24233,9 @@ msgstr "王冠已经易主，没有人再听你的命令了。"
 msgid "order.refused.debate_bad_side"
 msgstr "请选择支持{character}、支持{character_to}，或两边都不支持"
 
+msgid "order.refused.debate_nothing_to_withdraw"
+msgstr "这里没有可撤回的法令"
+
 msgid "order.refused.decree_reserved_rewards"
 msgstr "国库不能把预留的战场赏金用于这道法令"
 
@@ -25331,7 +25374,7 @@ msgid "order.tradeoff.give_to_people"
 msgstr "从你自己的仓里拨 {goods} 金的货给村子。{what}"
 
 msgid "order.tradeoff.grain_ration"
-msgstr "存粮能撑过冬天；村庄会有怨言。"
+msgstr "宫里每月少用 {saved} 民用物资，从 {now} 减到 {then}；村庄会有怨言。"
 
 msgid "order.tradeoff.granary_once"
 msgstr "粮仓落成时带来 {goods} 民用物资，只此一次，往后不再添。"
@@ -27123,6 +27166,9 @@ msgstr "王国已妥善保存。"
 msgid "ui.menu.tagline"
 msgstr "六十年 · 一顶王冠 · 议事桌旁{count}个席位"
 
+msgid "ui.menu.unsaved"
+msgstr "这一朝还没有存档。点“保存游戏”可以留住它。"
+
 msgid "ui.military.awaiting"
 msgstr "不明；等待报告"
 
@@ -28816,6 +28862,9 @@ msgstr "{name}满意。{other}会怨你，也会怨{name}。"
 msgid "ui.talk.debate_decree_stands"
 msgstr "法令照旧（{label}）。"
 
+msgid "ui.talk.debate_decree_withdrawn"
+msgstr "另下一道法令撤回（{label}）：{price}。"
+
 msgid "ui.talk.debate_hear"
 msgstr "听{name}怎么说"
 
@@ -28909,11 +28958,11 @@ msgstr "尚未听到任何消息。"
 msgid "ui.top.date_tip"
 msgstr "{date}\n本月到{closes}结束时结账。"
 
-msgid "ui.top.metric_tip"
-msgstr "{name} — 上月 {last}，本月约 +{monthly}"
+msgid "ui.top.first_tip"
+msgstr "{name}——本月约 {brings_signed}"
 
-msgid "ui.top.not_settled"
-msgstr "尚未结算"
+msgid "ui.top.metric_tip"
+msgstr "{name}——上月 {last}，本月约 {brings_signed}"
 
 msgid "ui.top.play"
 msgstr "播放：每 {seconds} 秒一天"
@@ -29944,10 +29993,10 @@ msgid "card.no_voice"
 msgstr "宫廷中无人代言"
 
 msgid "card.order.dues_forgive"
-msgstr "免除欠税"
+msgstr "免除欠税 — 发信 {gold} 金"
 
 msgid "card.order.dues_press"
-msgstr "催缴欠税"
+msgstr "催缴欠税 — 发信 {gold} 金"
 
 msgid "card.purse.poor"
 msgstr "拮据"

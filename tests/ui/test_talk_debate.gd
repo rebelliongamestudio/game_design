@@ -106,6 +106,42 @@ func test_a_quarrel_over_a_decree_says_that_it_stands() -> void:
 		assert_string_contains(stage.option_cost(option), stands)
 
 
+func test_the_decree_quarrelled_over_can_be_taken_back_on_the_sheet() -> void:
+	var stood := LawSystem.decreed(session.kernel.data, session.kernel.state, "church_policy")
+	session.run(&"try_execute", [ActionRequest.make("LAW_SET", {"law": "church_policy", "value": "tithe"})])
+	var stage := _talk(ConversationBeats.of_debate(session.kernel.state.debate))
+	_options(stage)[0].pressed.emit()
+	await wait_until(func() -> bool: return _options(stage).size() == 4, 2.0)
+	var stands := Words.text(session.kernel.data, session.kernel.state,
+		Msg.make("ui.talk.debate_decree_stands", {"label": session.kernel.state.debate.label}))
+	var withdraw: String = stage.option_cost(_options(stage)[2])
+	assert_false(withdraw.contains(stands), withdraw)
+	assert_string_contains(withdraw, "gold", "it names the price of the new decree")
+	for at: int in [0, 1, 3]:
+		assert_string_contains(stage.option_cost(_options(stage)[at]), stands)
+	_options(stage)[2].pressed.emit()
+	assert_null(session.kernel.state.debate)
+	assert_eq(LawSystem.decreed(session.kernel.data, session.kernel.state, "church_policy"), stood)
+	await wait_seconds(0.4)
+	assert_string_contains(stage.said_text(), "couriers", "the clerk says the new decree rides")
+
+
+func test_a_law_decreed_anew_is_neither_offered_back_nor_said_to_stand() -> void:
+	session.run(&"try_execute", [ActionRequest.make("LAW_SET", {"law": "church_policy", "value": "tithe"})])
+	var label: Variant = session.kernel.state.debate.label
+	session.fixture(func(s: GameState) -> void:
+		s.cooldowns.clear()
+		s.law_cooldown.clear())
+	session.run(&"try_execute", [ActionRequest.make("LAW_SET", {"law": "church_policy", "value": "endow"})])
+	var stage := _talk(ConversationBeats.of_debate(session.kernel.state.debate))
+	_options(stage)[0].pressed.emit()
+	await wait_until(func() -> bool: return _options(stage).size() == 3, 2.0)
+	var stands := Words.text(session.kernel.data, session.kernel.state,
+		Msg.make("ui.talk.debate_decree_stands", {"label": label}))
+	for option: Button in _options(stage):
+		assert_false(stage.option_cost(option).contains(stands), stage.option_cost(option))
+
+
 func test_the_model_gives_both_their_words_in_one_call_and_they_are_remembered() -> void:
 	var model := _model()
 	var stage := _debate()

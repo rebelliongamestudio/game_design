@@ -1,16 +1,20 @@
 class_name MonthAhead
 extends RefCounted
-## What the month under way will have done to the treasury when it closes, as things stand now: its days to come
-## are taken to cost what the days so far did, and then the month's own end is settled on a copy
-## (TickEngine.treasury_pieces). It takes longer than a frame has: `step` does a little of it, `of` all at once.
+## What the month under way will have done to each purse when it closes, as things stand now: its days to come
+## are taken to cost what the last thirty days did, and then the month's own end is settled on a copy
+## (TickEngine.purse_pieces). It takes longer than a frame has: `step` does a little of it, `of` all at once.
 
-## The daily costs of the treasury, by the reasons of their lines (SupplyLines): the carters, whom the wagons need
-## whatever the treasury holds, and the stock bought, which a treasury under nothing buys none of.
+## The costs a purse pays day by day, by the reasons of their lines (SupplyLines): the carters, whom the wagons need
+## whatever the treasury holds; the stock bought, which a treasury under nothing buys none of; and what the
+## regiments draw from the towns, which is never more than is there.
 const CARTERS := "world.month.carters"
 const STOCK := "world.month.stock_bought"
+const DRAWN := "world.month.army_supply"
+const DAILY: Array[String] = [CARTERS, STOCK, DRAWN]
 
-## What it brings, all paid that can be: the figure of the month once it has closed (PurseMonth.gained).
-var brings := 0
+## What it brings each purse (Purses.ALL), all paid that can be: the figure of the month once it has closed
+## (PurseMonth.gained).
+var brings: Dictionary[String, int] = {}
 ## The pay the crown will still owe its men then.
 var unpaid := 0
 
@@ -22,7 +26,7 @@ func _init(repo: DataRepository, state: GameState) -> void:
 	__tx = StateTx.begin(state)
 	var work := __tx.work
 	__pieces = [func() -> void: __days_to_come(repo, work)]
-	__pieces.append_array(TickEngine.new(repo).treasury_pieces(work))
+	__pieces.append_array(TickEngine.new(repo).purse_pieces(work))
 
 
 static func of(repo: DataRepository, state: GameState) -> MonthAhead:
@@ -37,6 +41,11 @@ static func is_short(state: GameState) -> bool:
 	return float(state.metrics["treasury"]) <= 0.0 or __owed(state) > 0
 
 
+## Whether a month of the reign has been lived and closed: the opening tick settles none.
+static func has_lived_a_month(state: GameState) -> bool:
+	return state.tick > 1
+
+
 ## Does a little more; true when all is told.
 func step() -> bool:
 	if __pieces.is_empty():
@@ -44,8 +53,9 @@ func step() -> bool:
 	(__pieces.pop_front() as Callable).call()
 	if not __pieces.is_empty():
 		return false
-	var month: PurseMonth = __tx.work.purse_month.get("treasury")
-	brings = roundi(month.gained()) if month != null else 0
+	for purse: String in Purses.ALL:
+		var month: PurseMonth = __tx.work.purse_month.get(purse)
+		brings[purse] = roundi(month.gained()) if month != null else 0
 	unpaid = __owed(__tx.work)
 	__tx.rollback()
 	return true
@@ -53,13 +63,35 @@ func step() -> bool:
 
 static func __days_to_come(repo: DataRepository, work: GameState) -> void:
 	var left := Calendar.DAYS_PER_TICK - work.day + 1   # the day under way ends too
-	var month: PurseMonth = work.purse_month.get("treasury")
-	if month != null and work.day > 1:
-		for line in month.lines.duplicate():
-			var why := Msg.key_of(line.reason)
-			if why == CARTERS or (why == STOCK and float(work.metrics["treasury"]) > 0.0):
-				Purses.move(work, "treasury", roundf(line.delta * left / (work.day - 1)), line.reason)
+	for purse: String in Purses.ALL:
+		for why: String in DAILY:
+			if why == STOCK and float(work.metrics["treasury"]) <= 0.0:
+				continue
+			var cost := roundf(__a_day(work, purse, why) * left)
+			if why == DRAWN:
+				cost = maxf(cost, -maxf(float(work.metrics.get(purse, 0.0)), 0.0))
+			Purses.move(work, purse, cost, Msg.make(why))
 	ArmyPay.step_day(repo, work, left)
+
+
+## What a day to come is taken to move `purse` for `why`: a day of the last thirty, those before this month's
+## first at what the month closed last moved a day. With no month lived, a day of this one's so far.
+static func __a_day(state: GameState, purse: String, why: String) -> float:
+	var gone := state.day - 1
+	var sum := __moved(state.purse_month.get(purse), why)
+	if has_lived_a_month(state) and state.month_report != null:
+		var before := __moved(state.month_report.purses.get(purse), why)
+		return (sum + before * (Calendar.DAYS_PER_TICK - gone) / Calendar.DAYS_PER_TICK) / Calendar.DAYS_PER_TICK
+	return sum / gone if gone > 0 else 0.0
+
+
+static func __moved(month: PurseMonth, why: String) -> float:
+	var sum := 0.0
+	if month != null:
+		for line in month.lines:
+			if Msg.key_of(line.reason) == why:
+				sum += line.delta
+	return sum
 
 
 static func __owed(state: GameState) -> int:

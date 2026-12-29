@@ -156,7 +156,7 @@ erDiagram
 | `supply_lines` | regiment code → {town, rate, state, 月计数…} | 每支部队至多一条补给线（ordered / riding / flowing / cut） | `SupplyLines`、补给命令送达 | 是 |
 | `couriers` / `next_courier_id` | `Courier` 的数组 | 路上的信使（编号越大命令越新） | `CourierSystem`、`CourierArrivals` | 是 |
 | `missives` / `next_missive_id` | `Missive` 的数组（见 `KERNEL_INTERNALS.md` §4） | 收到的信：回执、月报、密探报告、审计；一封信可带 `actions`（它提供的命令 `{action_code, params, label}`，屏幕按当时的状态校验后画成按钮）；元帅的信（补给、逃亡、劫掠）带 `about`（`<事件>@<城镇、省或军团>`），补给信的命令按读信时的状态现算（`SupplyReading`）；还没核对的约定那一页带 `bond`（`{branches, due_tick}`），内容按当时的状态读出（`MissiveBoard.facts_of`） | `MissiveLog`、`ArmyLetters` | 是 |
-| `debate` | 一条记录或 `{}` | 两位大臣正在争的事（`CouncilDebate`）：赞成者、反对者、命令及其名称、分歧的轴、从哪天起；国王裁决或满一个月后清空 | `CouncilDebates` | 是 |
+| `debate` | 一条记录或 `{}` | 两位大臣正在争的事（`CouncilDebate`）：赞成者、反对者、命令及其名称、分歧的轴、从哪天起（争的是法令时还有 `law` 和颁布前的值 `was`：区间法律是整数，其余是值的名字）；国王裁决或满一个月后清空 | `CouncilDebates` | 是 |
 | `inquiry` | 一条记录或 `{}` | 密探总管正在查的那个人（`Inquiry`）：`who`、来信的日子 `due_day`；写信那天才掷骰，信写完即清空。旧存档没有此键，读作没有在查 | `Inquiries` | 是 |
 | `deeds`、`remarks` | `Change.Entry` 的列表 | 国王做过、但别处没有日期的事（关押、流放、停蜡），和大臣们后来顺口提过的话（哪件事、谁说的、哪个月、哪一句）。空的时候不存；旧存档没有这两个键 | `Deeds`、`Remarks` | 是 |
 | `month_report` | 一条记录或 `{}`（`TickReport`） | 上一个结算月的月报：六个池的进出、各项变化、议会要说的事和提议（`concerns`、`suggestions`）、兑现或食言的承诺、当月开出的事件。月末整体替换；读档后议会照旧。旧存档没有此键，下个月末之前没有月报 | `Kernel`（月末） | 是 |

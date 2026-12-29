@@ -103,12 +103,13 @@ The bond's thresholds are set last, from those runs.
 - **The iron bond**, for a king who burned the mills (`c0_path_suppress`): the same purse and stores, `unrest<35`, and contentment is not read. *The Iron Crown* then pays 2,000 gold for the mills.
 
 **Measured** with `tools/balance/chapter0_balance.gd` (beria, seed 44, no map orders; the six named policies of `tools/balance/chapter0_policies.gd` and 22 random ones):
-- C0-07 opens on 14,700–17,400 of civil stores, so the valley's 6,000 is a third or more on every policy. Before this the stores were 36,000–39,000.
-- At the reckoning the purse is 11,523–22,723, the stores 34,161–43,761, unrest 0.7–42.5, contentment 9.5–65.9. The stores are a sum: 33,361 on every road, and then what the choices, the works and the grain law moved (C0-07, §6c: opening the stores takes 100; the ration halves what the court eats, 450 by the reckoning).
-- The stores line stands between 39,261 and 39,761. The king who fed the valley and did nothing else has 39,261: one mill on his own land takes him over. The king who shut the stores has 35,811 with nothing built and 39,311 with every work the harvest counts; the one who sold has 35,361 and 38,861. What takes either over the line is a choice that opened another road for the grain, such as naming the sickle (4,000), and no work alone. Played with a mill ordered on each of the seven manors in month 5, all seven stand by the harvest and add the 3,500.
-- The costliest answers fail the purse (11,523), and the stores by less than one mill. The aggressive ones fail the stores and the peace (34,611 and 42.5). The stores fail alone on four policies, the people on two and the purse on one. Unrest fails alone only on the road of the burned mills (suppress, refuse the relief, deny the charter, name the sickle: 44), and there only with two works standing, for its stores are 38,611 without them; elsewhere contentment fails with it.
+- C0-07 opens on 12,800–15,500 of civil stores, so the valley's 6,000 is a third or more on every policy. Before this the stores were 36,000–39,000.
+- At the reckoning the purse is 11,520–22,320, the stores 34,642–43,792, unrest 0–44.3, contentment 9.7–66.1. The stores are a sum: 33,392 on every road, and then what the choices, the works and the grain law moved (C0-07, §6c: opening the stores takes 100; the ration halves what the court eats, 450 by the reckoning).
+- The stores line stands between 39,292 and 39,792. The king who fed the valley and did nothing else has 39,292: one mill on his own land takes him over. The king who shut the stores has 35,842 with nothing built and 39,342 with every work the harvest counts; the one who sold has 35,392 and 38,892. What takes either over the line is a choice that opened another road for the grain, such as naming the sickle (4,000), and no work alone. Played with a mill ordered on each of the seven manors in month 5, all seven stand by the harvest and add the 3,500.
+- The costliest answers fail the purse (11,520), and the stores by less than one mill: with one built they fail the purse alone. The aggressive ones fail the stores and the peace (34,642 and 42.3). The stores fail alone on four policies and the people on five. Unrest fails alone only on the road of the burned mills (suppress, refuse the relief, deny the charter, name the sickle: 44), and there only with two works standing, for its stores are 38,642 without them; elsewhere contentment fails with it.
 - All four endings are reached, and *The Empty Winter* on 23 of 28 policies.
-- The lean year's toll is +12 unrest by the harvest, apart from any choice.
+- The lean year's toll is +10.5 unrest by the harvest, apart from any choice.
+- The first month makes the bond no easier (§3.8). Nine of these kings had the Steward build a granary on the second day; two of the nine keep the bond, and three of the other nineteen. For none of the nine did that one building decide whether the stores reached their line.
 - `tests/simulation/test_hungry_year.gd` holds the statements to five of these policies.
 
 ### 3.5 The first wave: the foray
@@ -179,7 +180,7 @@ The first month teaches the first orders through the story. Each lesson is a sce
 - **C0-01N Nobody Ran** *(built)*: the morning after the men have halted there, the captain asks whether they stay. The king goes to them, has them camp, or calls them back. Where horse came, the doors were shut (C0-01NH), and the people like it less. Nobody there within twenty days, and it never comes.
 - **C0-01K One Key** *(built)*: once a mill or a granary stands, the Steward asks who keeps its key, and the Duke offers his ring. It is left out once C0-06 has settled the valley's keys. The answers set `c0_key_village` or `c0_key_tomas`; nothing reads them yet.
 - **The Marshal's letter of the horse fairs** *(built)*: on `horse_fair_day` he names the open town of the western march, how long the roads are and what field pay comes to. He says that riders come for the manors and that men quartered in a town watch the town, and he leaves the worth of it to the king, since the country is his own house's. It gives no order: the king does it alone, or leaves it.
-- **To come**: the scene of the month's tax (#1996).
+- **About day 20, C0-01T The Month's Tax** *(built)*: the Steward says what a step of the tax up or down brings the treasury and the king's own manors, what it does to the people's contentment, and by which day it must be sealed to count this month. She does not say which way it should go. The king opens LAWS on the tax, or leaves the rate. It is left out where he has changed the tax already.
 
 The letters are `FirstMonthLetters`' and each comes once.
 
@@ -392,7 +393,7 @@ The chapter is the tutorial, so it teaches the laws. They are woven into existin
 
 ### 7.5 Content and art
 - 21 new beats for Acts II–III (C0-20 to C0-40 written, and the war chest W-05 behind C0-29), the foray's beat W-02, and eight Act I variants (§3.6): prose in `game_story/chapter_0/chapter_0_events.md` and `war_events.md`; choices, branches and outcome lines in `chapter_events.csv`, `chapter_event_choices.csv`, `chapter_branches.csv`, `templates.csv`.
-- Art: event illustrations by the existing `V-` pipeline, shared between a beat's variants; `V-83`–`V-89`, for C0-34 and C0-35, `V-90`, for C0-32S, and `V-59`–`V-81`, for C0-21 to C0-25, C0-27, C0-26, C0-29, C0-30, the lament of C0-31, C0-32, C0-33, C0-36, C0-37, C0-38, W-05, C0-39 and C0-40, are written and not rendered, except the four that are installed: `V-58` (C0-20), `V-61` (C0-25), `V-64` (C0-31 with C0-31Q) and `V-66` (C0-28); 4 cards, and the portrait of **Aymer** (his `roles.csv` row is built; a `K-` library entry, chip and full figure are not).
+- Art: event illustrations by the existing `V-` pipeline, shared between a beat's variants; `V-83`–`V-89`, for C0-34 and C0-35, `V-90`, for C0-32S, and `V-59`–`V-81`, for C0-21 to C0-27, C0-29, C0-30, the lament of C0-31, C0-32, C0-33, C0-36, C0-37, C0-38, W-05, C0-39 and C0-40, are written and not rendered, except those that are installed: `V-58` (C0-20), `V-59` (C0-21), `V-60` (C0-22), `V-61` (C0-25), `V-62` (C0-26), `V-64` (C0-31 with C0-31Q) and `V-66` (C0-28); 4 cards, and the portrait of **Aymer** (his `roles.csv` row is built; a `K-` library entry, chip and full figure are not).
 
 ## 8. Order of work
 

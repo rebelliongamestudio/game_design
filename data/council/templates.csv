@@ -1,6 +1,6 @@
 key,trait,text
-concern_grain,,"Grain stores stand at {value} — thinner than I would like with winter ahead."
-concern_grain,cynical,"We have {value} Grain. Prayers will not refill a granary, whatever the Chaplain says."
+concern_grain,,"Grain stores stand at {value} — thinner than I would like with winter ahead. {pace}"
+concern_grain,cynical,"We have {value} Grain. Prayers will not refill a granary, whatever the Chaplain says. {pace}"
 concern_treasury,,"The treasury holds {value} gold. Our obligations do not shrink to match."
 concern_treasury_months,,"At this rate the men's pay empties the treasury by {day}, my lord. What comes in does not cover it."
 concern_unrest,,"There is talk in the villages, my lord. Unrest stands at {value} and climbs."
@@ -225,6 +225,8 @@ event_c0_01nh_call_back,,"The Marshal does not argue. He will have the captain k
 event_c0_01k_keep,,"You put it in your own drawer. Your brother hangs his ring on his belt again, in no hurry, and the smile has not left his face."
 event_c0_01k_village,,"There is no precedent for it, the Steward says. There was one, says Lord Malvern, when he was young, and that granary never lost a grain."
 event_c0_01k_brother,,"He threads the new key onto the ring in front of everybody and shakes it, to hear it strike against the others. The Steward writes it in her book, and presses harder than she usually does."
+event_c0_01t_show_me,,"She pushes the wax across to you and steps back a pace. Look at the right-hand column first, she says. That column does not lie."
+event_c0_01t_leave_be,,"She writes the date at the end of the book, and after it two words: not changed. That is an order too, she says, only nobody will come to thank you for it."
 event_c0_02_suppress,,The Marshal is already calling for horses. Nobody at the table meets the Chaplain's eye.
 event_c0_02_investigate,,"Fifteen hundred gold goes out to men with no names, and Quill is gone before the candles are trimmed."
 event_c0_02_summon,,A safe conduct is written out and sealed. At the far end of the table your brother's ring stops turning for exactly one heartbeat.
@@ -840,7 +842,7 @@ law_minds_tax_incidence_less,,"You will find the lords slower to come the next t
 law_minds_tax_incidence_more,,"This comes out of the villages in the end, Majesty. I would have looked for it somewhere else."
 law_minds_tax_incidence_more,compassionate,"I know some of the doors they will knock on, Majesty. There is not much behind them."
 law_minds_trouble,,"It will be done, Majesty. It is my people who will sit up over it, so forgive me if I do not smile."
-law_minds_trouble,blunt,"It will be done. Next time, Majesty, ask me before you seal it and not after."
+law_minds_trouble,blunt,"It will be done, Majesty. Only do not look for me to be glad of it."
 lesson_tax_rate,,"The new rate counts in a province once the courier has reached it, and you will see it in the gold at the month's end. While the rate stands high, unrest climbs every month, so watch the two together."
 lesson_tariff_rate,,"The tariff is taken on what the towns trade, so a busy town pays most of it. It begins in a province once the courier has been there."
 lesson_grain_ration,,"Rationing makes the stores last longer, and the people are less content for it. Opening the stores feeds them at once and leaves less for the winter. Either way, look at the stores again before the harvest."
@@ -859,7 +861,7 @@ lesson_drill,,"The men fight the better for it, and it shows in the army's quali
 lesson_whispers,,"My people have answered the worst of the talk, and the crown's legitimacy is a little better for it. It is slow to win: give a faction all it asks, and you lose more of it than I bring back in one go."
 lesson_faction_split,,"They are one member fewer, and weaker by whatever that one brought them. Their leader knows whose gold it was, and will hold it against you."
 lesson_faction_negotiate,,"What they were given is a law now, and the couriers carry it out like any other. Those who wanted only that will cool. But the whole realm has seen the crown give way, and that costs some of its name."
-lesson_goods_buy,,"The dear part is the factor's own share. What the stores still want, the harvest and the grain law bring for less."
+lesson_goods_buy,,"The goods are in the stores from today, and the gold is out of the treasury. The factor's own share is in that price, and it is in the price every time."
 lesson_goods_sell,,"The more the factor has lying with him, the less he pays, and his price recovers as he sells it on. A little every month brings more than a great deal at once."
 lesson_own_gold,,"Your own gold pays the crown's bills now, and it will not come back to you. The men's pay falls due again next month, so this has bought time and no more."
 lesson_goods_to_people,,"It came out of your own barns, and the crown's stores are untouched. The more goods the factor has lying with him, the less a gift is worth, so let him sell some on before you give again."
@@ -882,6 +884,7 @@ lesson_loan,,"When the term is up, the whole sum leaves the treasury at once, wi
 lesson_aid,,"Custom allows an aid on a few occasions, and once for each. Asked for any other reason it brings the same gold, and every house holds it against you."
 lesson_dues_press,,"They have paid what they could, and they will remember being pressed. A house that thinks ill of you keeps back part of its dues, so if nothing else changes, the debt will grow again."
 lesson_dues_forgive,,"The debt is struck out, and they think better of you for it. A house that thinks ill of you keeps back part of its dues, so mind how this one regards you from now on."
+lesson_dues_forgive_small,,"The debt is struck out. It was a small one, and the house thinks no better of you for it. A house that thinks ill of you keeps back part of its dues, so mind how this one regards you from now on."
 prepared_wall,,"At {town} there was a wall in front of them, and there is a wall at {town} because you paid for one."
 prepared_regiment,,"When it was over at {place}, {regiment} was still standing there, and there was no such regiment until you raised it."
 prepared_company,,"{company} stood at {place} until it was over. They were paid to, and it was you who paid."

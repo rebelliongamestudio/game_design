@@ -8,6 +8,7 @@ c0_01ae,V-44,painted_final,0,Boots by the Door (shares The Hungry Gap's picture)
 c0_01n,V-44,painted_final,0,Nobody Ran (shares The Hungry Gap's picture)
 c0_01nh,V-44,painted_final,0,Shut Doors (shares The Hungry Gap's picture)
 c0_01k,V-43,painted_final,0,One Key (shares The Duke's Offer's picture)
+c0_01t,V-42,painted_final,0.15,The Month's Tax (shares The Ledger's picture)
 c0_02,V-36,painted_final,0,The Brotherhood of the Sheaf
 c0_03s,V-37,painted_final,0.3,Ashes on the Louthton
 c0_03l,V-38,painted_final,0,What the Spy Brought Back
@@ -49,9 +50,9 @@ c0_20w,V-58,painted_final,0.36,The New Year's Council (the variants share one pi
 c0_20wn,V-58,painted_final,0.36,The New Year's Council (the variants share one picture)
 c0_20k,V-58,painted_final,0.36,Who Paid for the Knife (the same council's picture)
 c0_20kc,V-58,painted_final,0.36,Who Paid for the Knife (the same council's picture)
-c0_21,V-59,,,The Muster in the West (the two variants share one picture; not rendered yet)
-c0_21s,V-59,,,The Muster in the West (the two variants share one picture; not rendered yet)
-c0_22,V-60,,,The Princess Comes Home (not rendered yet)
+c0_21,V-59,painted_final,0.59,The Muster in the West (the two variants share one picture)
+c0_21s,V-59,painted_final,0.59,The Muster in the West (the two variants share one picture)
+c0_22,V-60,painted_final,0.43,The Princess Comes Home
 c0_22w,V-42,painted_final,0.15,Forty Pounds of Wax (shares The Ledger's picture)
 c0_22e,V-82,painted_final,0,The Empty Place (the render is already the band)
 c0_25,V-61,painted_final,0.04,The Hungry Gap Again (the variants share one picture)
@@ -59,8 +60,8 @@ c0_25g,V-61,painted_final,0.04,The Hungry Gap Again (the variants share one pict
 c0_25l,V-61,painted_final,0.04,The Hungry Gap Again (the variants share one picture)
 c0_25m,V-61,painted_final,0.04,The Hungry Gap Again (the variants share one picture)
 c0_25u,V-61,painted_final,0.04,The Hungry Gap Again (the variants share one picture)
-c0_26,V-62,,,Sermons in the Market Towns (the variants share one picture; not rendered yet)
-c0_26h,V-62,,,Sermons in the Market Towns (the variants share one picture; not rendered yet)
+c0_26,V-62,painted_final,0.31,Sermons in the Market Towns (the variants share one picture)
+c0_26h,V-62,painted_final,0.31,Sermons in the Market Towns (the variants share one picture)
 c0_30,V-63,,,The Old Man's Last Night (not rendered yet)
 c0_31,V-64,painted_final,0.45,The Funeral (the variants share one picture)
 c0_31n,V-64,painted_final,0.45,The Funeral (the variants share one picture)
