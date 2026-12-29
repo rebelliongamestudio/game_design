@@ -1425,7 +1425,7 @@ msgid "card.burn_camp.guard_unclear"
 msgstr "还没有人数过"
 
 msgid "card.burn_camp.host_afield"
-msgstr "只剩随军带的、抢来的和所占城镇的存粮"
+msgstr "只靠手里的存粮和抢来的粮"
 
 msgid "card.burn_camp.host_unclear"
 msgstr "可能还在营地里，那就得先打败它"

@@ -1476,7 +1476,7 @@ msgid "card.burn_camp.guard_unclear"
 msgstr "Nobody has counted them"
 
 msgid "card.burn_camp.host_afield"
-msgstr "Lives on what it carries, what it takes, and the stores of a town it holds"
+msgstr "Lives on what it has and what it takes"
 
 msgid "card.burn_camp.host_unclear"
 msgstr "May still be in its camp, and must then be beaten first"
