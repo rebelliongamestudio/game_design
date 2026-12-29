@@ -4,7 +4,8 @@ extends SceneTree
 ##   Godot --headless --path . -s tools/balance/even_sweep.gd [-- --seeds N --from N
 ##       --mix mixed,foot,horse --set battle_tactic_stance_permille=40,battle_max_rounds=15
 ##       --turned --flat --lines --rite pray --foe-men 750 --morale 50 --first-morale 90
-##       --training 30 --learned knights_oath --arms halberdier,heavy_infantry]
+##       --training 30 --learned knights_oath --arms halberdier,heavy_infantry
+##       --leaves crown,foe --after 0,2]
 ## Every unit has 600 men of one arm and 80 morale, other units and commanders each seed; each side
 ## fights by its commanders' picks. Every seed is played twice a mix, with the crown attacking and
 ## holding. The crown comes from the west, whose ground lies lower: `--turned` has it come from the
@@ -15,6 +16,10 @@ extends SceneTree
 ## a fight. `--foe-men` and `--morale` give the enemy other numbers and the crown's men
 ## another heart; `--training` gives the crown's men that training, and the enemy keeps what he opens with.
 ## `--arms` sets arm against arm: all six of the crown's units are of the first, all six of the enemy's of the second.
+## `--leaves` is the side ordered off the field (`crown` or `foe`), once `--after` rounds are fought (0: on the
+## day the lines stand drawn up); of several of either, each case has a tally of its own. It counts, a battle, the men each side lost from that order to the
+## battle's end, dead, wounded and taken, and how many of a hundred that is of those who left; `told`, in a line of
+## JSON, is what the order said it would cost the crown.
 ## `--learned` is what the crown's realm has mastered (LearningRule.code). The dead of a tally
 ## are the crown's and the enemy's, a battle. `--set` plays with other values of the balance tables, `--lines` adds a line of JSON a battle.
 
@@ -34,6 +39,8 @@ const MIXES := {"mixed": ["infantry", "infantry", "cavalry", "archers", "infantr
 var __args := OS.get_cmdline_user_args()
 var __repo: DataRepository
 var __spot := Vector2i.ZERO   # the ground they all fight on
+var __leaves := ""   # the side ordered off in the case under way, crown or foe, and after how many rounds
+var __after := 0
 var __land: Array = []   # the crown's units to draw from
 
 
@@ -46,6 +53,17 @@ func _initialize() -> void:
 		__repo.balance["army_height_bonus_permille_per_100m"] = 0
 	__spot = Field.ground(__repo)
 	__land = Play.land_regiments(__repo, 100)
+	for leaves: String in __option("--leaves", "").split(","):
+		for after: String in __option("--after", "0").split(","):
+			__leaves = leaves
+			__after = int(after)
+			if leaves != "":
+				print("LEAVES %s after %s rounds" % [leaves, after])
+			__play_case()
+	quit()
+
+
+func __play_case() -> void:
 	var from := int(__option("--from", "1"))
 	var sum := {}
 	for mix: String in __option("--mix", ",".join(MIXES.keys())).split(","):
@@ -59,7 +77,6 @@ func _initialize() -> void:
 					print("LINE ", JSON.stringify(out.merged({"mix": mix, "crown": crown, "seed": seed_value})))
 		print("%-6s %s" % [mix, __told(here)])
 	print("%-6s %s" % ["all", __told(sum)])
-	quit()
 
 
 func __option(name: String, fallback: String) -> String:
@@ -72,6 +89,8 @@ func __count(tally: Dictionary, out: Dictionary, crown: String) -> void:
 	for key: String in ["battles", "drawn"] if won == "" else ["battles", won, "crown" if won == crown else "foe"]:
 		tally[key] = int(tally.get(key, 0)) + 1
 	tally["rites"] = int(tally.get("rites", 0)) + int(out["rite"])
+	for key: String in ["left_men", "left_lost", "stay_lost"]:
+		tally[key] = int(tally.get(key, 0)) + int(out.get(key, 0))
 	for side: String in out["dead"]:
 		var whose := "crown_dead" if side == crown else "foe_dead"
 		tally[whose] = int(tally.get(whose, 0)) + int(out["dead"][side])
@@ -79,9 +98,12 @@ func __count(tally: Dictionary, out: Dictionary, crown: String) -> void:
 
 func __told(tally: Dictionary) -> String:
 	@warning_ignore("integer_division")
+	var left := "" if __leaves == "" else " | after the order %d of %d left lost (%.1f in 100), the others %d" % [
+		int(tally.get("left_lost", 0)) / int(tally["battles"]), int(tally.get("left_men", 0)) / int(tally["battles"]),
+		100.0 * int(tally.get("left_lost", 0)) / maxi(1, int(tally.get("left_men", 0))), int(tally.get("stay_lost", 0)) / int(tally["battles"])]
 	return "attackers %d, holders %d | crown %d, enemy %d | drawn %d of %d | rites %d | dead %d, %d" % [tally.get("att", 0), tally.get("def", 0),
 		tally.get("crown", 0), tally.get("foe", 0), tally.get("drawn", 0), tally["battles"], tally.get("rites", 0),
-		int(tally.get("crown_dead", 0)) / int(tally["battles"]), int(tally.get("foe_dead", 0)) / int(tally["battles"])]
+		int(tally.get("crown_dead", 0)) / int(tally["battles"]), int(tally.get("foe_dead", 0)) / int(tally["battles"])] + left
 
 
 ## One battle to its end: `{winner ("att", "def" or ""), why, rounds, units}`. `units`: a row each, as
@@ -92,7 +114,17 @@ func __battle(mix: String, crown: String, seed_value: int) -> Dictionary:
 	var first := state.absolute_day()
 	var main := -1
 	var out := {"winner": "", "why": "never", "rounds": 0, "units": [], "falls": [], "rite": false, "dead": {}}
+	var leaver := "" if __leaves == "" else (crown if __leaves == "crown" else ("def" if crown == "att" else "att"))
+	var men := {}
 	while state.absolute_day() - first < LAST_DAY:
+		if leaver != "" and men.is_empty() and __time_to_leave(state, main):
+			for side: String in Battle.SIDES:
+				men[side] = Battle.by_id(state, main).side(side).codes()
+			out["left_men"] = __fit(state, men[leaver])
+			out["stay_lost"] = __fit(state, men["def" if leaver == "att" else "att"])
+			if __leaves == "crown":
+				out["told"] = BattlePursuit.forecast(__repo, state, Battle.by_id(state, main), men[leaver])
+			Battle.edit_of(state, main).side(leaver).order = Battle.Order.new("retreat", Msg.make("battle.reason.host_draws_off"))
 		var day := __day(engine, state)
 		if day.status != "complete":
 			push_error("even_sweep: the day waits: %s" % day.error)
@@ -109,6 +141,9 @@ func __battle(mix: String, crown: String, seed_value: int) -> Dictionary:
 					return [p["kind"], p["tier"], p["att_power"], p["def_power"]]))
 			if event["kind"] == "end":
 				var held := String(event["winner"])
+				if not men.is_empty():
+					out["left_lost"] = int(out["left_men"]) - __fit(state, men[leaver])
+					out["stay_lost"] = int(out["stay_lost"]) - __fit(state, men["def" if leaver == "att" else "att"])
 				out["why"] = event["why"]
 				out["rounds"] = event["rounds"]
 				for record in state.battle_records:
@@ -122,6 +157,16 @@ func __battle(mix: String, crown: String, seed_value: int) -> Dictionary:
 				for code: String in battle.side(side).units:
 					out["units"].append(__row(state, battle, side, code))
 	return out
+
+
+## Whether the morning has come on which the side that `--leaves` is ordered off.
+func __time_to_leave(state: GameState, id: int) -> bool:
+	var battle := Battle.by_id(state, id)
+	return battle != null and battle.rounds == __after and (__after > 0 or BattleDeployment.drawn_up(__repo, state, battle))
+
+
+func __fit(state: GameState, codes: Array) -> int:
+	return codes.reduce(func(sum: int, code: String) -> int: return sum + MilitaryRoster.fit(state, code), 0)
 
 
 ## The day, with the parley refused and every other question answered as the commanders would.
