@@ -1,5 +1,5 @@
 extends GutTest
-## The parley in the day (docs/design/BATTLE_PARLEY.md §2): the day transaction stops on
+## The parley in the day (docs/design/BATTLE_PARLEY.md §3): the day transaction stops on
 ## it once both lines stand formed, answers it through resolve_decision, keeps it across a
 ## save, a merge keeps the duel, and an unattended run answers it as the commander would.
 const SuiteData := preload("res://tests/suite_data.gd")
