@@ -40,10 +40,16 @@ func __load(root: GameRoot) -> void:
 	await wait_process_frames(3)
 
 
+## LAWS and THE BOOKS, which are made when they are first asked for.
+func __make_pages(root: GameRoot) -> void:
+	assert_false(root.laws_screen().visible or root.books_screen().visible, "made, not opened")
+
+
 ## Every overlay the shell knows, those made on first use too, so a window added later is asked as well.
 func test_no_overlay_of_the_old_reign_stands_over_a_loaded_one() -> void:
 	var root := await __saved_court()
 	root.tools.toggle_war_room()
+	__make_pages(root)
 	root.ledger_screen().open()
 	root.battles.open_prisoners()
 	root.battles.open_result_of_the_day(-1)
@@ -63,6 +69,8 @@ func test_no_overlay_of_the_old_reign_stands_over_a_loaded_one() -> void:
 ## Every window that the shell holds is one of its overlays in order: one that is not is asked by no load.
 func test_every_window_of_the_shell_is_an_overlay_in_order() -> void:
 	var root := await __saved_court()
+	root.war_room_screen()
+	__make_pages(root)
 	root.battles.open_prisoners()
 	root.battles.open_reports()
 	root.battles.open_character_record(session.kernel.state.characters.keys()[0])

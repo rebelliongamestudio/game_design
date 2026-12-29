@@ -359,7 +359,7 @@ func catch_up() -> void:
 ## Each frame while an outcome waits to be told. The WAR ROOM closes the window over the show: the clock stays
 ## held, and the show goes on as the room is left. On a screen without a map the outcome opens at once.
 func __watch_on() -> void:
-	if not __tell.is_valid() or (host.war_room_screen() != null and host.war_room_screen().visible):
+	if not __tell.is_valid() or host.war_room_is_open():
 		return
 	var view := __map3d()
 	if view == null:
@@ -558,7 +558,7 @@ func refresh_encounter() -> void:
 		__reviewed = ""
 		strip.review(false)
 	if host.state == GameShell.State.MENU or decision.is_empty() \
-			or (host.war_room_screen() != null and host.war_room_screen().visible) \
+			or host.war_room_is_open() \
 			or String(decision["token"]) == __reviewed:
 		encounter.hide()
 		if not decision.is_empty() and parley != null:
