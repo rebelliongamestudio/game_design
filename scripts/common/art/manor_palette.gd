@@ -2,7 +2,7 @@ class_name ManorPalette
 extends RefCounted
 ## The colours the MANORS theme paints each manor on the 3D map
 ## (Map3DLayerThemes). Pure: every colour comes from the repository and the
-## state it is given. Every value is balance.csv map_manor_* /
+## land it is given. Every value is balance.csv map_manor_* /
 ## political_palette.csv manor_*.
 
 ## The unique cell edges per repository (geometry, gathered once).
@@ -26,22 +26,12 @@ static func __sync() -> void:
 ## The MANORS view's wash over every land cell, {cell id: Color}; clear for
 ## land no house holds, and no entry for water. A house's manors in one
 ## province look alike, so each such colour is worked out once.
-static func colors_of(repo: DataRepository, state: GameState) -> Dictionary:
+static func colors_of(repo: DataRepository, land: LandAnswers) -> Dictionary:
 	var out: Dictionary = {}
-	var made: Dictionary = {}  # province -> {house: its colour there}
-	var houses: Dictionary = {}  # province -> the house its manors are when nobody moved them
-	var moved: Dictionary = state.manor_owner if state != null else {}
-	for id: int in repo.cells:
-		if MapTerrain.is_water(repo.cells[id]):
-			continue
-		var province := MapManors.province_of(repo, id, state)
-		if not made.has(province):
-			made[province] = {}
-			houses[province] = MapManors.province_house(repo, state, province)
-		var family := String(moved.get(str(id), houses[province]))
-		if not made[province].has(family):
-			made[province][family] = house_color(repo, state, family, province)
-		out[id] = made[province][family]
+	for held in land.holdings():
+		var color := house_color(repo, land, held.house, held.province)
+		for cell in held.cells:
+			out[cell] = color
 	return out
 
 
@@ -49,17 +39,17 @@ static func colors_of(repo: DataRepository, state: GameState) -> Dictionary:
 ## realm's, deepened map_manor_crown_deep toward manor_rich; another house
 ## wears its own hue. Paled map_manor_foreign_pale outside the crown's realm;
 ## clear for no house.
-static func house_color(repo: DataRepository, state: GameState, family: String, province: String) -> Color:
+static func house_color(repo: DataRepository, land: LandAnswers, family: String, province: String) -> Color:
 	if family == "":
 		return Color(0, 0, 0, 0)
 	var mine := repo.resolve_realm("player_realm")
 	var c: Color
-	if family == MapManors.crown(state):
+	if family == land.crown():
 		c = MapPalette.color_of(repo, mine).lerp(MapPalette.named("manor_rich"),
 			repo.bal("map_manor_crown_deep"))
 	else:
 		c = MapPalette.house_color(repo, family)
-	if province == "" or MapOwnership.owner_of(repo, state, province) != mine:
+	if province == "" or land.realm_of(province) != mine:
 		c = c.lerp(MapPalette.named("manor_pale"), repo.bal("map_manor_foreign_pale"))
 	c = _shaded(repo, province, c)
 	# Heraldic, not pastel (pink, lemon and cyan clash with the

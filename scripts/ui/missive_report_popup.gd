@@ -82,7 +82,7 @@ func open(m: Missive) -> void:
 		l.text = Words.fact_line(session.kernel.data, session.kernel.state, f)
 		l.theme_type_variation = &"MissiveFact"
 		%ReportFacts.add_child(l)
-	%OpenSiege.visible = m.kind == SiegeLetters.KIND and SiegeOrders.of(session.kernel.data, session.kernel.state, m.subject.code) != null
+	%OpenSiege.visible = m.kind == SiegeLetters.KIND and session.kernel.sieges.is_ours(m.subject.code)
 	var tex: Texture2D = GameArt.table(GameArt.COURIER_PAINTINGS).of("spy") as Texture2D if m.kind == "spy" else null
 	%Painting.texture = tex
 	%Painting.visible = tex != null

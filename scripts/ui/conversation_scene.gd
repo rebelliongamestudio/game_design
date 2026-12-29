@@ -753,7 +753,7 @@ func _note_presenter(b: ConversationBeats.Beat) -> void:
 	var matter := b as ConversationBeats.OfEvent
 	if matter == null or session.kernel.state == null:
 		return
-	_presenter_id = ConversationBeats.presenter_of(matter.event, session.kernel.state, session.kernel.data)
+	_presenter_id = ConversationBeats.presenter_of(matter.event, session.kernel.state, session.kernel.data, session.kernel.realm)
 	if _presenter_id != "":
 		_presenter_seat = session.kernel.state.characters[_presenter_id].seat
 

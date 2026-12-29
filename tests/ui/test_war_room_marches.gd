@@ -356,4 +356,4 @@ func test_an_arrow_drawn_to_an_enemy_town_pencils_its_siege() -> void:
 	assert_eq(WarDraft.of(session.kernel.state, code).besieged, town)
 	assert_eq(screen.orders().aiming(), "", "the route is put down")
 	var line: WarDrafts.Line = session.kernel.query(&"review_drafts").lines[0]
-	assert_string_contains(WarDeployScroll.line_words(data, session.kernel.state, line), data.burg_label(town))
+	assert_string_contains(WarDeployScroll.line_words(data, session.kernel.state, session.kernel.land, line), data.burg_label(town))

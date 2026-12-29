@@ -37,7 +37,7 @@ func show_for(who: String) -> void:
 func refresh() -> void:
 	var state := __host.session.kernel.state
 	var known := state != null and state.characters.has(__who)
-	var here := known and FactionSystem.at_kings_court(__host.session.kernel.data, state, __who)
+	var here := known and __host.session.kernel.realm.is_at_court(__who)
 	var held := known and (state.characters[__who] as Character).is_held()
 	(__host.get_node("%PersonOrders") as Control).visible = here or held
 	(__host.get_node("%InquiryButton") as Control).visible = here

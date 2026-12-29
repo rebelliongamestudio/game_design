@@ -65,7 +65,7 @@ func test_the_manors_lut_holds_each_houses_colour() -> void:
 	var v := _view()
 	v.set_manor_theme("manors")
 	var id := _crown_cell()
-	assert_true(_close(_texel(v, id), ManorPalette.colors_of(session.kernel.data, session.kernel.state)[id]))
+	assert_true(_close(_texel(v, id), ManorPalette.colors_of(session.kernel.data, session.kernel.land)[id]))
 	assert_eq(_texel(v, _water_cell()).a, 0.0, "water wears nothing")
 	assert_not_null(v._themes.cell_lut(), "the texture the terrain shader reads")
 

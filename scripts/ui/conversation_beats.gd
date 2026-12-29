@@ -159,8 +159,8 @@ static func waiting(report: TickReport, state: GameState, data: DataRepository, 
 ## The councillor who brings the event that waits now before the crown
 ## (every event waits on the table, its presenter marked, until the
 ## player clicks them); "" when none waits or nobody can bring it.
-static func event_presenter(state: GameState, data: DataRepository) -> String:
-	return presenter_of(state.pending_event, state, data)
+static func event_presenter(state: GameState, data: DataRepository, realm: RealmAnswers) -> String:
+	return presenter_of(state.pending_event, state, data, realm)
 
 ## Who brings `event`: the person event_presenters.csv names for it, who is there
 ## himself, seat or none; else a councillor: for the petition of a faction that formed by itself its leader, while
@@ -168,7 +168,7 @@ static func event_presenter(state: GameState, data: DataRepository) -> String:
 ## the event's id, else for its category; failing that (a seat empty, an event the
 ## table does not name) the holder of the first council_seats.csv seat with
 ## `presents_events` 1. "" for no event or nobody to bring it.
-static func presenter_of(event: PendingEvent, state: GameState, data: DataRepository) -> String:
+static func presenter_of(event: PendingEvent, state: GameState, data: DataRepository, realm: RealmAnswers) -> String:
 	if event == null:
 		return ""
 	var teller := String(LookTables.all().event_tellers.get(event.event_id, ""))
@@ -176,7 +176,7 @@ static func presenter_of(event: PendingEvent, state: GameState, data: DataReposi
 		return teller
 	var party := FactionSystem.brought_by(data, event.event_id)
 	if party != "" and state.factions.has(party):
-		var leader := FactionSystem.leader_of(data, state, party)
+		var leader := realm.faction_leader(party)
 		if leader in state.council.values():
 			return leader
 	var known: StoryEvent = data.events_by_id.get(event.event_id)

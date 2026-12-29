@@ -11,7 +11,7 @@ func test_the_crowns_arms_mark_the_lords_purse() -> void:
 	session.run(&"start_campaign", [42])
 	var bar := _bar()
 	await wait_process_frames(2)
-	var arms := HouseArms.texture_of_house(session.kernel.data, session.kernel.state, MapManors.crown(session.kernel.state))
+	var arms := HouseArms.texture_of_house(session.kernel.data, session.kernel.land, MapManors.crown(session.kernel.state))
 	assert_not_null(arms, "the crown has arms")
 	assert_same(bar.lord_crest().texture, arms)
 

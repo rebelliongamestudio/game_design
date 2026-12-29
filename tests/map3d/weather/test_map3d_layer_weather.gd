@@ -191,7 +191,7 @@ func test_the_spell_after_next_is_built_off_the_main_thread_and_lands_whole() ->
 	assert_true(w.building_next(), "the next spell's field is a worker's job")
 	w.finish_next()
 	assert_false(w.building_next())
-	var want := Map3DWeatherField.new(repo).build(repo, state, w.spell() + 1)
+	var want := Map3DWeatherField.new(repo).build(repo, LandAnswers.new(repo, func() -> GameState: return state), w.spell() + 1)
 	assert_true(w.next_ground().get_data() == want.ground.get_data(),
 		"the worker's field is the synchronous one")
 
@@ -207,7 +207,7 @@ func test_a_blend_never_turns_toward_a_field_still_being_built() -> void:
 	share = 0.9
 	w.step()
 	assert_false(w.building_next(), "the blend waited for its field")
-	var want := Map3DWeatherField.new(repo).build(repo, state, w.spell() + 1)
+	var want := Map3DWeatherField.new(repo).build(repo, LandAnswers.new(repo, func() -> GameState: return state), w.spell() + 1)
 	assert_true(w.next_ground().get_data() == want.ground.get_data())
 
 

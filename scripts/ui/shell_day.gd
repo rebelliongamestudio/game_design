@@ -43,7 +43,7 @@ func announce_waiting_matter() -> void:
 
 
 func __say_who_waits() -> void:
-	var p := ConversationBeats.event_presenter(host.session.kernel.state, host.session.kernel.data)
+	var p := ConversationBeats.event_presenter(host.session.kernel.state, host.session.kernel.data, host.session.kernel.realm)
 	if p != "":
 		host.session.publish_news(Msg.make("ui.shell.waits", {"character": p}))
 

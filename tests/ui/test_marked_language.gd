@@ -412,7 +412,7 @@ func test_the_windows_write_no_english_of_their_own() -> void:
 	await wait_process_frames(2)
 	_offences(r)  # the court is test_the_screens_write_no_english_of_their_own's
 	var found: Array = []
-	r.audience_with(ConversationBeats.event_presenter(session.kernel.state, session.kernel.data))
+	r.audience_with(ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm))
 	await wait_process_frames(3)
 	found.append_array(_offences(r).map(func(o: String) -> String: return "EVENT / " + o))
 	r._switch_to(GameShell.State.COURT)

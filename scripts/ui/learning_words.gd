@@ -32,8 +32,8 @@ static func cost(rule: LearningRule) -> Dictionary:
 
 
 ## The day on which what was `made` is done.
-static func done_in(made: Learning) -> Dictionary:
-	return Calendar.date_of_day(made.ready_day())
+static func done_in(made: LearningAnswers.Choice) -> Dictionary:
+	return Calendar.date_of_day(made.ready_day)
 
 
 static func __figures(repo: DataRepository, code: String) -> Dictionary:

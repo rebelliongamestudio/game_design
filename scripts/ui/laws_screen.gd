@@ -130,7 +130,7 @@ func __take(law: String) -> void:
 		row(__held).reset()
 		__hold(law)
 		__against = null
-	elif row(law).chosen() != LawSystem.decreed(session.kernel.data, session.kernel.state, law):
+	elif row(law).chosen() != session.kernel.laws.decreed(law):
 		__against = null
 	_refresh()
 
@@ -171,8 +171,8 @@ func __write_sheet(places := _places_signature()) -> void:
 	var repo := session.kernel.data
 	var state := session.kernel.state
 	var value := row(__held).chosen()
-	var asked := "%s|%s|%d|%s" % [__held, value, LawDecree.id_of(state, __held), places]
-	var month := "%s|%s|%d" % [asked, RealmEconomy.realm_signature(state), state.council.hash()]
+	var asked := "%s|%s|%d|%s" % [__held, value, session.kernel.laws.decree_id(__held), places]
+	var month := "%s|%s|%d" % [asked, session.kernel.realm.month_key(), state.council.hash()]
 	if month != __ahead_for:
 		__ahead_for = month
 		__ahead = LawAhead.of(repo, state, __held, value)
@@ -198,7 +198,7 @@ func _places_signature() -> String:
 	for r: Unit in session.kernel.units.of_realm(realm):
 		if not r.is_naval:
 			land += 1
-	return "%d|%d" % [MapOwnership.provinces_of(repo, session.kernel.state, realm).size(), land]
+	return "%d|%d" % [session.kernel.land.provinces_of(realm).size(), land]
 
 
 ## Esc closes the list of places, else the page.
@@ -255,13 +255,13 @@ func _fill_detail() -> void:
 			lines.append("%s — %d %s" % [place.label, d, _word("day") if d == 1 else _word("days")])
 	%DetailList.text = "\n".join(lines) if not lines.is_empty() else _word("all_told")
 	var again := LawDecrees.preview(session.kernel.data, session.kernel.state, _detail_law,
-		LawSystem.decreed(session.kernel.data, session.kernel.state, _detail_law))
+		session.kernel.laws.decreed(_detail_law))
 	%SendAgain.disabled = not any_lost or not again.is_ok()
 
 
 func _send_again() -> void:
 	if _detail_law != "":
-		_decree(_detail_law, LawSystem.decreed(session.kernel.data, session.kernel.state, _detail_law))
+		_decree(_detail_law, session.kernel.laws.decreed(_detail_law))
 
 
 func _close_detail() -> void:

@@ -617,7 +617,7 @@ func audience_with(id: String) -> void:
 		return
 	var stage := current_screen as ConversationScene
 	if stage != null and stage.authored_scene_on() \
-			and id != ConversationBeats.event_presenter(session.kernel.state, session.kernel.data):
+			and id != ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm):
 		return
 	if tools.room_must_ask():
 		tools.leave_war_room(audience_with.bind(id))
@@ -627,7 +627,7 @@ func audience_with(id: String) -> void:
 	var beats: Array[ConversationBeats.Beat] = []
 	# The event waiting on the table is the presenter's matter:
 	# it stands in the window first, their own matter after.
-	if session.kernel.state.pending_event != null and id == ConversationBeats.event_presenter(session.kernel.state, session.kernel.data):
+	if session.kernel.state.pending_event != null and id == ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm):
 		beats.append(ConversationBeats.OfEvent.of(session.kernel.state.pending_event))
 	# Then the quarrel they have a part in: both come to the sheet for it.
 	var debate := CouncilDebates.standing(session.kernel.state)
@@ -650,7 +650,7 @@ func audience_with(id: String) -> void:
 ## The event that waits before the crown, opened as a click on its presenter would; nobody's to
 ## bring (its seat and the seats that present events are empty), it opens before the round table.
 func bring_event() -> void:
-	var id := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data)
+	var id := ConversationBeats.event_presenter(session.kernel.state, session.kernel.data, session.kernel.realm)
 	if id != "":
 		await audience_with(id)
 	else:

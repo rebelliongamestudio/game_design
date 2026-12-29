@@ -9,6 +9,8 @@ extends RefCounted
 var repo: DataRepository
 ## The kernel's answers about the units, of the state fed here.
 var units: UnitAnswers
+## ... and about its land.
+var land: LandAnswers
 ## DEV MODE (the pause menu's switch): every realm's
 ## regiments on the map, not only the player's.
 var dev := false
@@ -38,6 +40,7 @@ var _per_revision: Dictionary = {}
 func _init(p_repo: DataRepository) -> void:
 	repo = p_repo
 	units = UnitAnswers.new(repo, state, revision)
+	land = LandAnswers.new(repo, state)
 
 
 ## The kernel's revision, -1 when none is fed.
