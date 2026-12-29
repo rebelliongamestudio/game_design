@@ -131,3 +131,8 @@ static func __knots(line: CsvLine, column: String) -> PackedFloat64Array:
 	if not whole:
 		line.wrong(column, "it does not rise from 0:0 to phase 1")
 	return out
+
+
+## How far ahead of him the longest of his blows reaches, model metres (0: none measured).
+func reach_ahead() -> float:
+	return reach.values().reduce(func(best: float, blow: Vector2) -> float: return maxf(best, blow.y), 0.0)

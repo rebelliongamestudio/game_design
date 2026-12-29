@@ -24,6 +24,7 @@ class Field:
 	var reach := Vector2.ZERO  ## from a rider to the man he strikes: to his right, and ahead
 	var length := 0.0  ## a horse's
 	var width := 0.0
+	var points := 0.0  ## how far before his front rank his spears stand, when they are set against a charge; 0 when not
 
 
 ## One rider's way: corners out from where he stands to where he strikes, and home; `row` his place in
@@ -45,7 +46,7 @@ static func ways(tactic: String, field: Field) -> Dictionary[int, Way]:
 			return __raid(field)
 		FLANK:
 			return __flank(field)
-	return __charge(field)
+	return __charge(field) if field.points <= 0.0 else __balk(field)
 
 
 ## Round the open side in twos, the front rank inside, along the back of the rear unit, and each in
@@ -167,6 +168,32 @@ static func __charge(f: Field) -> Dictionary[int, Way]:
 		way.gate = 1
 		way.back = PackedVector2Array([stand, Vector2(stand.x, lerpf(f.home[slot].y, stand.y, 0.4)), f.home[slot]])
 		out[slot] = way
+	return out
+
+
+## At spears set against them: in rows as wide as his front, up to the points and no farther.
+static func __balk(f: Field) -> Dictionary[int, Way]:
+	var out: Dictionary[int, Way] = {}
+	var near := INF
+	for man in f.front:
+		near = minf(near, man.y)
+	var wide := clampi(f.front.filter(func(man: Vector2) -> bool: return man.y < near + 1.0).size(), 2, 4)
+	var slots := __by(f, func(slot: int) -> float: return f.rank[slot] * 1000.0 + absf(f.home[slot].x))
+	for first in range(0, slots.size(), wide):
+		var row := slots.slice(first, first + wide)
+		row.sort_custom(func(a: int, b: int) -> bool: return f.home[a].x < f.home[b].x)
+		for i in row.size():
+			var slot: int = row[i]
+			var way := Way.new()
+			@warning_ignore("integer_division")
+			way.row = first / wide
+			way.face = Vector2.DOWN
+			way.strikes = way.row == 0
+			var stand := Vector2(f.parts + (i - (row.size() - 1) / 2.0) * f.room.x, near - f.points - f.length * 0.5 - way.row * (f.length + 4.0))
+			way.out = PackedVector2Array([f.from[slot], Vector2(stand.x, lerpf(f.from[slot].y, stand.y, 0.4)), stand])
+			way.gate = 1
+			way.back = PackedVector2Array([stand, Vector2(stand.x, lerpf(f.home[slot].y, stand.y, 0.4)), f.home[slot]])
+			out[slot] = way
 	return out
 
 

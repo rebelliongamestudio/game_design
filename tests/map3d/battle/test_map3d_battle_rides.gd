@@ -21,6 +21,9 @@ func after_each() -> void:
 func _field(tactic: String, att := ["cavalry"], def := ["infantry"], foes := 1000) -> Dictionary:
 	var f := Drawn.field(SuiteData.with_standoff(SuiteData.repo()), SEED, att, def, 1000)
 	f.horse = f.att[-1]
+	for i in def.size():
+		if def[i] in ["spearman", "halberdier"]:  # drawn as what they are, for their own clips
+			Unit.edit_of(f.state, f.def[i]).organization_arm = def[i]
 	f.battle.conduct.tactics = {f.horse: tactic}
 	while not BattleDeployment.closes_today(f.repo, f.state, f.battle):
 		_settle(f)
@@ -153,6 +156,37 @@ func test_a_charge_at_a_thinned_block_rides_nobody_through() -> void:
 			seen.near = minf(seen.near, _nearest(men, _men(f, f.def[0]))))
 		assert_gt(seen.near, 17.0, "%d left" % left)
 		assert_gt(seen.far, 60.0, "%d left: they come out behind him" % left)
+
+
+## Men with spears set them against a charge: nobody makes way, the horse stop short of the points, and
+## when they have turned away the men are up again.
+func test_horse_that_charge_spears_stop_at_the_points() -> void:
+	for arm: String in ["spearman", "halberdier"]:
+		var f := _field("charge", ["cavalry"], [arm])
+		var foe: Map3DPiece = f.layer._build.pieces[f.def[0]]
+		var horse: Map3DPiece = f.layer._build.pieces[f.horse]
+		var stood := _men(f, f.def[0])
+		var seen := {"near": INF, "down": 0, "opened": 0, "moved": 0.0}
+		_day(f, func() -> void:
+			var ride := horse.battle.ride
+			var men := _men(f, f.def[0])
+			seen.opened += foe.battle.yields
+			for i in men.size():
+				seen.moved = maxf(seen.moved, men[i].distance_to(stood[i]))
+			seen.near = minf(seen.near, _nearest(_men(f, f.horse), men))
+			if ride != null and ride.t > ride.strikes.x and ride.t < ride.strikes.y and foe.battle.groups.all(func(group: Map3DPiece.Group) -> bool:
+					return group.figure.build.anims[0].current_animation.ends_with("BRACE")):
+				seen.down += 1)
+		assert_gt(seen.down, 0, "%s: every man is down as the horse stand before them" % arm)
+		assert_eq(seen.opened, 0, "%s: no file opens" % arm)
+		assert_lt(seen.moved, 1.0, "%s: nobody leaves his place" % arm)
+		var points := LookTables.all().figure_art(arm).reach_ahead() * foe.battle.groups[0].figure.build.node.global_basis.get_scale().x
+		assert_gt(points, 0.0)
+		assert_gt(seen.near, points, "%s: no horse comes past the points" % arm)
+		assert_false(foe.battle.braced, "%s: up again before the day is over" % arm)
+		for group in foe.battle.groups:
+			assert_eq(group.figure.figure.brace, "")
+			assert_false(group.figure.build.anims[0].has_meta("duel"), "free for his next fight")
 
 
 func test_horse_that_charged_stand_in_their_cell_the_day_they_regroup() -> void:

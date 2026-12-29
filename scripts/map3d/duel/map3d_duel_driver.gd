@@ -122,7 +122,7 @@ static func gather(ctx: Map3DContext, game: Map3DGameView, pieces: Dictionary) -
 	for code: String in pieces:  # the horse out on their ride, at the men they have come to
 		var piece: Map3DPiece = pieces[code]
 		var ride := piece.battle.ride if piece.in_battle() else null
-		if ride != null and ride.t >= ride.first_blow and ride.t < ride.strikes.y:
+		if ride != null and not ride.balks and ride.t >= ride.first_blow and ride.t < ride.strikes.y:
 			var fight := Map3DDuelPairing.Fight.new()
 			fight.a = __standing(pieces, code, true, func(group: Map3DPiece.Group) -> bool: return group.figure.figure.rider != null and group.figure.figure.rider.strikes)
 			# those who have turned to them, and before a charge the front rank besides
@@ -149,7 +149,7 @@ static func __standing(pieces: Dictionary, code: String, duel: bool, picked: Cal
 	for group: Map3DPiece.Group in piece.battle.groups:
 		var child := group.figure
 		var fig := child.figure
-		if not picked.call(group) or fig.walking or fig.at == null or child.build.anims.is_empty() \
+		if not picked.call(group) or fig.brace != "" or fig.walking or fig.at == null or child.build.anims.is_empty() \
 				or (duel and not can_duel(child, art, child.build.anims[0])):
 			continue
 		var f := Map3DDuellist.new(code, group.slot)
