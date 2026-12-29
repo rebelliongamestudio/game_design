@@ -35,6 +35,7 @@ static func apply_order(data: DataRepository, state: GameState, engine: TickEngi
 			if answered == null:
 				done.rejected.append(OrderOutcome.refused(req.action_code, Msg.make("order.refused.no_choice_awaits")))
 			else:
+				AnswerOrders.carry_out(engine.actions, state, answered)
 				done.executed.append(answered)
 			continue
 		var err := engine.actions.validate(req, state)

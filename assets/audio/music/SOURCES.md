@@ -12,6 +12,7 @@ Every piece was generated for this game on Comfy Cloud (cloud.comfy.org, a paid 
 | standoff.mp3 | the lines face each other before a battle | ACE-Step 1.5 XL SFT | 1450 | 3276ff5b-aaba-4fe6-8d4d-d970c1999345 |
 | battle_push.mp3 | the battle, from the first round on | Sonilo Text to Music, a partner node | 1480 | 09459ace-b7e1-47fa-9909-bc223c4af641 |
 | battle_call.mp3 | the same, by turns with it | Sonilo Text to Music, a partner node | 1481 | 09459ace-b7e1-47fa-9909-bc223c4af641 |
+| battle_won.mp3, battle_won_dearly.mp3, battle_lost.mp3 | the result of a battle opens | cut from battle_call.mp3 | | |
 
 ## Licences
 
@@ -38,3 +39,6 @@ The MP3 files are 44.1 kHz stereo at 192 kbps and play once through; the score s
 | council.ogg | the loud middle levelled, then joined to itself by a 6 s cross-fade | 2:23 | -18.5 LUFS, peak -6.1 dBFS |
 | battle_push.mp3 | the lowest octave and what lies above 5 kHz held back; the end let down | 1:59 | -18.8 LUFS, peak -7.7 dBFS |
 | battle_call.mp3 | the same | 1:59 | -18.8 LUFS, peak -4.5 dBFS |
+| battle_won.mp3 | the close of battle_call.mp3, from 1:50 | 0:09 | -18.7 LUFS, peak -8.1 dBFS |
+| battle_won_dearly.mp3 | battle_call.mp3 from 0:54, a hall's tail over the cut, one drum stroke after it | 0:10 | -20.3 LUFS, peak -5.2 dBFS |
+| battle_lost.mp3 | battle_call.mp3 from 0:41, slowed until it lies three semitones lower; the tail and the stroke as above | 0:10 | -21.2 LUFS, peak -6.1 dBFS |

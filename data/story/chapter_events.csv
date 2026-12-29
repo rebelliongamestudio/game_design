@@ -1,6 +1,13 @@
 event_id,category,trigger,weight,cooldown_ticks,once,voice,title_key,start_tick,awaits
 c0_01,chapter,never,0,0,1,template,event_c0_01,1,
 c0_01m,chapter,never,0,0,1,template,event_c0_01m,,
+c0_01r,chapter,never,0,0,1,template,event_c0_01r,,
+c0_01re,chapter,never,0,0,1,template,event_c0_01re,,
+c0_01a,chapter,never,0,0,1,template,event_c0_01a,,
+c0_01ae,chapter,never,0,0,1,template,event_c0_01ae,,
+c0_01n,chapter,never,0,0,1,template,event_c0_01n,,men_at_works
+c0_01nh,chapter,never,0,0,1,template,event_c0_01nh,,
+c0_01k,chapter,never,0,0,1,template,event_c0_01k,,grain_works>=1
 c0_02,chapter,never,0,0,1,template,event_c0_02,,
 c0_03s,chapter,never,0,0,1,template,event_c0_03s,,
 c0_03l,chapter,never,0,0,1,template,event_c0_03l,,
