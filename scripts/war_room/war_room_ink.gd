@@ -192,7 +192,7 @@ func intel_for(repo: DataRepository, names: NameAnswers, room: WarRoomAnswers, l
 	for k: String in INTEL_PX:
 		widths[k if k != "label" else "intel_label"] = LookTables.number("war_intel_%s_px" % k)
 	for k: String in INTEL_RATIOS:
-		widths[k] = repo.bal("war_intel_%s" % k)
+		widths[k] = LookTables.number("war_intel_%s" % k)
 	painter.paint(strokes, LookTables.all().war_palette, widths, font, true)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	await frame_done

@@ -397,4 +397,4 @@ func __stand(rider: Rider) -> void:
 
 
 func __bal(key: String) -> float:
-	return __ctx.repo.bal(key)
+	return LookTables.number(key)

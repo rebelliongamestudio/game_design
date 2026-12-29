@@ -148,7 +148,7 @@ func add_march(lines: Array[PackedVector2Array], colour: String, start_cut: floa
 
 ## A balance width in table millimetres, in px.
 func __px(balance_key: String) -> float:
-	return __repo.bal(balance_key) * __mm
+	return LookTables.number(balance_key) * __mm
 
 
 func __curve(ctrl: PackedVector2Array) -> PackedVector2Array:

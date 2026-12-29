@@ -298,7 +298,7 @@ func _ready() -> void:
 		if args[i] == "--bal":
 			var kv := args[i + 1].split("=")
 			if kv.size() == 2:
-				session.kernel.data.balance[kv[0]] = float(kv[1])
+				(LookTables.numbers if LookTables.numbers.has(kv[0]) else session.kernel.data.balance)[kv[0]] = float(kv[1])
 	GameShell.stepwise_overlays = false
 	var root := (load("res://scenes/game_root.tscn") as PackedScene).instantiate() as GameRoot
 	_root = root
@@ -440,7 +440,7 @@ func _ready() -> void:
 
 ## The view at `stop`, its decree sent and its columns set marching.
 func _go_to(stop: Array) -> void:
-	var at := session.kernel.data.bal(String(stop[1]))
+	var at := LookTables.number(String(stop[1]))
 	if _battle != "":
 		_view.look_at_pack(Units.position_of(session.kernel.data, session.kernel.state, Units.row(session.kernel.data, _battle, session.kernel.state)), at)
 	elif _at.x >= 0.0:

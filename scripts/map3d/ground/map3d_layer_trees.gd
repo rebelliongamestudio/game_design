@@ -215,7 +215,7 @@ func build(p_ctx: Map3DContext, p_cam: Map3DCameraView, p_qual: Map3DQualityView
 		Map3DTables.all().tree_species.map(func(species: TreeSpecies) -> Array: return species.look())]
 	for k: String in ["map3d_tree_chunk_m", "map3d_tree_scale", "map3d_tree_size_spread", "map3d_tree_card_thin",
 			"map3d_tree_variants", "map3d_tree_thin_cell_m"]:
-		look.append(repo.bal(k))
+		look.append(LookTables.number(k))
 	var key := var_to_str(look).md5_text()
 	if key != _kept_key:
 		_kept = _plan(FileAccess.get_file_as_bytes(path).to_float32_array(), density, cards)

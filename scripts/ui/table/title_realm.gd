@@ -41,7 +41,7 @@ func _enter_tree() -> void:
 static func available(data: DataRepository) -> bool:
 	return LookTables.number("map3d_default") > 0.0 \
 		and Map3DView.has_scene(data.map_id) \
-		and float(LookTables.numbers.get("ui_title_living", 1.0)) > 0.0
+		and LookTables.number("ui_title_living") > 0.0
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

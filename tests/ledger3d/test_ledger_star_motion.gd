@@ -37,8 +37,8 @@ func test_every_key_binds_to_its_uniform() -> void:
 	var want := {}
 	var v := 0.11
 	for key: String in LedgerStarMotion.WOBBLE.keys() + LedgerStarMotion.SPARK.keys():
-		assert_true(repo.balance.has(key), "balance.csv has " + key)
-		repo.balance[key] = v
+		assert_true(LookTables.numbers.has(key), "balance.csv has " + key)
+		LookTables.numbers[key] = v
 		want[key] = v
 		v += 0.07
 	_view()
@@ -140,7 +140,7 @@ func test_the_links_wobble_with_their_stars() -> void:
 	_show()
 	for key: String in LedgerStarMotion.WOBBLE:
 		assert_almost_eq(float(view.link_material().get_shader_parameter(LedgerStarMotion.WOBBLE[key])),
-			repo.bal(key), 1e-5, "the links bind " + key)
+			LookTables.number(key), 1e-5, "the links bind " + key)
 	assert_almost_eq(float(view.link_material().get_shader_parameter("star_cap_px")),
 		LookTables.number("ledger_star_max_px") * view.window_scale(), 1e-4, "the stars' screen cap")
 	view.select("character:you")

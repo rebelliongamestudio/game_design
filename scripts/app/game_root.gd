@@ -111,12 +111,13 @@ func __prepare() -> void:
 	get_window().min_size = MIN_WINDOW_SIZE
 	# One game-wide Theme, inherited by every screen (see UiPalette).
 	theme = UiPalette.build_theme()
-	add_child(InterfaceSounds.new(session.kernel.data.balance))
+	LookTables.all()   # read before its numbers are handed over whole
+	add_child(InterfaceSounds.new(LookTables.numbers))
 	session.menu_requested.connect(toggle_pause_menu)
 	session.on(&"decision", battles.on_decision_changed)
 	session.on(&"day_stopped", day.on_day_stopped)
 	day.listen()
-	game_settings.load_saved(session.kernel.data.balance)
+	game_settings.load_saved(LookTables.numbers)
 	game_settings.changed.connect(__on_setting_changed)
 	game_settings.graphics_asked.connect(open_graphics_page)
 	EffectsLoudness.apply(game_settings.effects_percent())

@@ -734,13 +734,13 @@ func _live(piece: Map3DPiece) -> Dictionary:
 ## their battle points. Walked through, a tenth of a second a frame, with every check of the walk
 ## made each frame for both sides. With `right_m` each commander starts that far outside his new
 ## block's RIGHT file (a unit that stood facing another way): a long way round;
-## `bal` overrides balance keys. -> {repo, state, ctx, layer, own, foe, and per code: ran (frames
+## `bal` overrides the screens' numbers. -> {repo, state, ctx, layer, own, foe, and per code: ran (frames
 ## he galloped a long way), late (frames he was still riding after his men stood), took (frames
 ## his men walked), rode (the metres he covered)}.
 func _walk_in(drawn_up: bool, right_m := 0.0, bal := {}) -> Dictionary:
 	var repo := SuiteData.with_standoff(SuiteData.open_country(Play.open_on_invasion(SuiteData.repo())))
 	for key: String in bal:
-		repo.balance[key] = bal[key]
+		LookTables.numbers[key] = bal[key]
 	var state := Scenario.contact(repo, 10)
 	var foe := String(state.foes.keys()[0])
 	var own := ""

@@ -94,6 +94,3 @@ func cost() -> String:
 ## Test seam.
 func text() -> String:
 	return _label.text
-
-func _bal(key: String, fallback: float) -> float:
-	return UiPalette.bal_or(key, fallback)

@@ -910,7 +910,7 @@ func _ready() -> void:
 	session.news_published.connect(func(said: Dictionary) -> void:
 		print("news [%s]: %s" % [Words.text(null, Calendar.date_of_day(NewsDate.day(session.kernel.time.today()))) if session.kernel.state != null else "", Words.text(session.kernel.names, said)]))
 	for key: String in _bal:
-		session.kernel.data.balance[key] = _bal[key]
+		(LookTables.numbers if LookTables.numbers.has(key) else session.kernel.data.balance)[key] = _bal[key]
 	if _duel_fate != "":
 		for some in session.kernel.data.duel_fates:
 			some.weight = 1 if some.fate == _duel_fate else 0

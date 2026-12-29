@@ -49,14 +49,14 @@ const SPARK := {
 ## to the links', whose ends move with their stars.
 static func bind_wobble(m: ShaderMaterial, repo: DataRepository) -> void:
 	for key: String in WOBBLE:
-		m.set_shader_parameter(WOBBLE[key], repo.bal(key))
+		m.set_shader_parameter(WOBBLE[key], LookTables.number(key))
 
 
 ## Binds the current's numbers (and its wobble) to the spark material.
 static func bind_spark(m: ShaderMaterial, repo: DataRepository) -> void:
 	bind_wobble(m, repo)
 	for key: String in SPARK:
-		m.set_shader_parameter(SPARK[key], repo.bal(key))
+		m.set_shader_parameter(SPARK[key], LookTables.number(key))
 
 
 ## Whether the current is drawn at all (ledger_spark_strength 0: no instance).

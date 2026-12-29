@@ -179,9 +179,7 @@ func _draw_tally_row(font: Font, r: Row, y: float, x0: float, x1: float) -> void
 	var mid := y + NAMED_ROW_H / 2.0
 	DrawText.line(self, font, Vector2(x0, mid + 5.0), r.label,
 		HORIZONTAL_ALIGNMENT_LEFT, x1 - x0, 15, UiPalette.ink("soft"))
-	var per := 10.0
-	if session != null and session.kernel.data != null and LookTables.numbers.has("ui_tally_per_mark"):
-		per = maxf(LookTables.number("ui_tally_per_mark"), 1.0)
+	var per := maxf(LookTables.number("ui_tally_per_mark"), 1.0)
 	var marks := tally_marks(r.value, per)
 	var ink := r.colour
 	var step := 3.4

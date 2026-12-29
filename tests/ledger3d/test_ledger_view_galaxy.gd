@@ -74,7 +74,7 @@ static var _settled := {}
 ## view.settle_now(), the passes run once for each start.
 func _settle() -> void:
 	var lay := view.layout()
-	var start := hash([repo.balance, lay.pos, lay.pinned, lay.passes_left, lay._total, lay._ids, lay._size, lay._anchor,
+	var start := hash([LookTables.numbers, lay.pos, lay.pinned, lay.passes_left, lay._total, lay._ids, lay._size, lay._anchor,
 		lay._home_of, lay._cluster_of, lay._edges, lay._edge_k, lay._edge_rest])
 	if _settled.has(start):
 		lay.pos = (_settled[start] as Dictionary).duplicate()

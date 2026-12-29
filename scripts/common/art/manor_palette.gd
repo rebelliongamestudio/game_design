@@ -56,10 +56,8 @@ static func house_color(repo: DataRepository, land: LandAnswers, family: String,
 	# photographic ground): every house's hue kept, its
 	# saturation scaled by map_manor_saturation and its value by
 	# map_manor_value (a tincture is deeper than a pastel).
-	if LookTables.numbers.has("map_manor_saturation"):
-		c.s = clampf(c.s * LookTables.number("map_manor_saturation"), 0.0, 1.0)
-	if LookTables.numbers.has("map_manor_value"):
-		c.v = clampf(c.v * LookTables.number("map_manor_value"), 0.0, 1.0)
+	c.s = clampf(c.s * LookTables.number("map_manor_saturation"), 0.0, 1.0)
+	c.v = clampf(c.v * LookTables.number("map_manor_value"), 0.0, 1.0)
 	c.a = LookTables.number("map_manor_alpha")
 	return c
 

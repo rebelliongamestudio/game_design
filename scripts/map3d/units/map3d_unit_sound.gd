@@ -179,8 +179,8 @@ static func _ring(repo: DataRepository, camera: Camera3D, blows: Array[Map3DDuel
 	live = live.filter(func(p: Variant) -> bool: return is_instance_valid(p))
 	for blow in blows:
 		var node: Variant = (blow.striker if blow.kind == "SWING" else blow.struck).child.build.node
-		if is_instance_valid(node) and live.size() < int(repo.bal(key + "_voices")):
-			var player := _play(repo, camera, node, impact_sound_of(blow.kind), repo.bal(key + "_db"), label)
+		if is_instance_valid(node) and live.size() < int(LookTables.number(key + "_voices")):
+			var player := _play(repo, camera, node, impact_sound_of(blow.kind), LookTables.number(key + "_db"), label)
 			if player != null:
 				live.append(player)
 	return live

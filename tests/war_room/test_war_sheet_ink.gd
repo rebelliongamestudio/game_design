@@ -550,7 +550,7 @@ func test_the_graticule_figures_are_paler_than_full_rubric() -> void:
 ## Every line reads, and the town markers are drawn large.
 func test_the_non_border_lines_are_at_least_as_heavy_as_the_border_and_the_seams_opaque() -> void:
 	for key: String in ["war_ink_road_px", "war_ink_trail_px", "war_ink_river_px", "war_ink_coast_px", "war_ink_seam_px", "war_ink_manor_px"]:
-		assert_gte(repo.bal(key), 2.0, key)
+		assert_gte(LookTables.number(key), 2.0, key)
 	assert_gte(LookTables.number("war_ink_road_px"), LookTables.number("war_ink_border_px"), "a road is no thinner than the border")
 	assert_gte(LookTables.number("war_ink_river_max_px"), LookTables.number("war_ink_river_px"))
 	assert_gte((LookTables.all().war_palette["seam_ink"] as Color).a, 0.65, "a seam is near-opaque")

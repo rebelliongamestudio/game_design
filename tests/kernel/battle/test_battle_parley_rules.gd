@@ -17,9 +17,10 @@ func test_the_duel_data_loads() -> void:
 		"duel_refuse_legitimacy": 1, "duel_refuse_legitimacy_per_tier": 1,
 		"duel_refuse_bold_opinion": 3, "duel_sent_to_lose_permille": 300,
 		"duel_sent_to_lose_opinion": 10, "duel_chosen_proud_opinion": 3,
-		"duel_passed_over_opinion": 2, "map3d_duel_show_s": 15}
+		"duel_passed_over_opinion": 2}
 	for k: String in want:
 		assert_eq(int(repo.bal(k)), want[k], k)
+	assert_eq(LookTables.number("map3d_duel_show_s"), 15.0)
 	assert_gt(LookTables.number("map3d_parley_camera_m"), 0.0)
 
 const Scenario := preload("res://tests/fixtures/battle_scenario.gd")

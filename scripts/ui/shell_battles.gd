@@ -261,7 +261,7 @@ func __open_tactics(decision: DecisionView.Tactics) -> void:
 func __look_at_field(place_pack: Vector2, distance_key: String, aside := Vector2.ZERO) -> void:
 	var view := __map3d()
 	if view != null:
-		view.look_at_pack(place_pack, host.session.kernel.data.bal(distance_key), aside)
+		view.look_at_pack(place_pack, LookTables.number(distance_key), aside)
 
 
 func __map3d() -> Map3DView:

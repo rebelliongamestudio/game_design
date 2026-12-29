@@ -141,11 +141,6 @@ static var art_cache: Dictionary = {}
 ## Rounded corners on the chips, in design px. Tight: the frames are cut, not pillowed.
 const CHIP_RADIUS := 3
 
-static func bal_or(key: String, fallback: float) -> float:
-	if data() == null or not data().balance.has(key):
-		return fallback
-	return data().bal(key)
-
 ## A tab without a box (a boxed tab
 ## inside the bar's own rules is a frame inside a frame): the word alone, a
 ## gold rule under it on hover, a thicker one while it is lit.

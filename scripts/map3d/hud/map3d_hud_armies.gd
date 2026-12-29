@@ -72,7 +72,7 @@ func markers() -> Array:
 		_symbol_observations()
 		if _open != "" and not is_equal_approx(cam.distance, _open_m): _open = ""  # a change of zoom closes it
 		var layout_key := ["map_army_stack_gap_px", "map3d_declutter_step_px", "map3d_unit_stack_nudge_px",
-			"map3d_unit_stack_leave", "map3d_unit_symbol_sat", "map3d_unit_symbol_lum"].map(ctx.repo.bal)
+			"map3d_unit_stack_leave", "map3d_unit_symbol_sat", "map3d_unit_symbol_lum"].map(LookTables.number)
 		if symbols != null: layout_key.append_array([symbols.marker_size, symbols.card_step, symbols.glyphs.hash()])
 		var symbol_key := [cam.camera.global_transform, cam.view_size, cam.viewport_px_scale(), true,
 			_observations_key, _open, src.mode.theme, layout_key]

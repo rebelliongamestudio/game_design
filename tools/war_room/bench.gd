@@ -90,7 +90,7 @@ func _ready() -> void:
 		RenderingServer.get_current_rendering_driver_name(), get_window().size, _tier, view.sheet_index()])
 	var worst := 0.0
 	for stop: Array in STOPS:
-		await _lean_to(view, session.kernel.data.bal(String(stop[1])))
+		await _lean_to(view, LookTables.number(String(stop[1])))
 		worst = maxf(worst, await _measure(view, "%s  (%.2f m)" % [stop[0], view.camera_rig().distance]))
 	await _lean_to(view, LookTables.number("war_cam_distance_m"))
 	var moved := _a_land_piece(view)

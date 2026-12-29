@@ -99,8 +99,6 @@ func _ready() -> void:
 	_rest_pieces()
 	set_process(true)
 
-func _num(key: String, fallback: float) -> float:
-	return WarTable.num(key, fallback)
 
 ## Everything on the table but the table itself starts unseen, and each piece
 ## comes from the side it lies on — the board from above, the report from the

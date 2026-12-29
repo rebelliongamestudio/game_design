@@ -694,7 +694,7 @@ func test_the_menu_switches_the_music_off_and_remembers() -> void:
 ## bus stays as it is.
 func test_the_effects_row_steps_the_loudness_and_remembers() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameSettings.path))
-	var bal: Dictionary = session.kernel.data.balance
+	var bal: Dictionary = LookTables.numbers
 	var levels := EffectsLoudness.choices(bal)
 	assert_has(levels, 0, "silence is among the levels")
 	var r := _root()
@@ -776,7 +776,7 @@ func test_the_language_row_speaks_the_choice_and_remembers() -> void:
 ## (tests/pre_run.gd) and a cap forced over the setting is the one that runs.
 func test_the_frame_rate_row_caps_the_engine_and_remembers() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameSettings.path))
-	var bal: Dictionary = session.kernel.data.balance
+	var bal: Dictionary = LookTables.numbers
 	var was_forced := FrameCap.forced
 	FrameCap.forced = -1
 	var r := _root()

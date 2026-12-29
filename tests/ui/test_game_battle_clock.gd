@@ -9,7 +9,6 @@ var old_data: DataRepository
 func before_each() -> void:
 	old_data = session.kernel.data
 	session.use_data(SuiteData.open_country(SuiteData.repo())) # Clock/decision fixtures need legal open ranks.
-	session.kernel.data.balance["map3d_default"] = 0.0   # as SessionTest has it: no test here looks at the map
 	session.run(&"restart")
 	session.run(&"adopt_state", [SuiteData.summoned(session.kernel.data, Scenario.contact(session.kernel.data, 10))])
 	session.run(&"adopt_state", [session.kernel.state])

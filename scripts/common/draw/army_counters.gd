@@ -102,7 +102,7 @@ static func layout(repo: DataRepository, points: Array[Point], h: float, obstacl
 ## (an uncapped cyan box reads as a web badge).
 static func count_color(repo: DataRepository, kingdom_code: String) -> Color:
 	var c := MapPalette.color_of(repo, kingdom_code)
-	var top := LookTables.number("map_army_count_sat_max") if LookTables.numbers.has("map_army_count_sat_max") else 1.0
+	var top := LookTables.number("map_army_count_sat_max")
 	return Color.from_hsv(c.h, clampf(c.s, LookTables.number("map_army_count_sat"), top),
 		LookTables.number("map_army_count_val"))
 

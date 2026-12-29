@@ -12,9 +12,9 @@ func after_each() -> void:
 func _two_cells(light: Vector2 = Vector2(-1, 0), strength := 0.02,
 		altitude_gain := 0.0) -> DataRepository:
 	var r := DataRepository.new()
-	r.balance = {"map_relief_strength": strength, "map_relief_min": 0.5,
+	LookTables.numbers.merge({"map_relief_strength": strength, "map_relief_min": 0.5,
 		"map_relief_max": 1.5, "map_light_x": light.x, "map_light_y": light.y,
-		"map_altitude_gain": altitude_gain, "map_terrain_blend": 1.0}
+		"map_altitude_gain": altitude_gain, "map_terrain_blend": 1.0}, true)
 	LookTables.all().terrain_palette = {"biome_1": "#808080", "sea_deep": "#000000",
 		"sea_shallow": "#ffffff", "lake": "#0000ff"}
 	r.biomes = {1: SuiteData.filled(Biome.new(), {"biome_id": 1, "label": "Test", "color": "#ff0000"})}
@@ -117,9 +117,9 @@ func test_water_colours() -> void:
 ## lays the sea under the land).
 func _shore() -> DataRepository:
 	var r := DataRepository.new()
-	r.balance = {"map_relief_strength": 0.02, "map_relief_min": 0.5,
+	LookTables.numbers.merge({"map_relief_strength": 0.02, "map_relief_min": 0.5,
 		"map_relief_max": 1.5, "map_light_x": -1.0, "map_light_y": 0.0,
-		"map_altitude_gain": 0.0, "map_terrain_blend": 1.0}
+		"map_altitude_gain": 0.0, "map_terrain_blend": 1.0}, true)
 	LookTables.all().terrain_palette = {"biome_1": "#ffffff", "biome_2": "#000000",
 		"sea_deep": "#0000ff", "sea_shallow": "#ffffff", "lake": "#00ff00"}
 	r.biomes = {1: SuiteData.filled(Biome.new(), {"color": "#ff0000"}), 2: SuiteData.filled(Biome.new(), {"color": "#ff0000"})}

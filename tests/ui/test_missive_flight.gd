@@ -2,22 +2,14 @@ extends SessionTest
 
 const BattleStage := preload("res://tools/screens/battle_stage.gd")
 
-var _kept: Dictionary = {}
-
 
 func before_each() -> void:
 	session.run(&"start_campaign", [42])
-	_kept = {}
-	for key in ["missive_seal_s", "missive_fly_s"]:
-		_kept[key] = session.kernel.data.balance[key]
 	LookTables.numbers["missive_seal_s"] = 0.05
 	LookTables.numbers["missive_fly_s"] = 0.05
 
 
-## The flight timings are put back for every later file.
 func after_each() -> void:
-	for key: String in _kept:
-		session.kernel.data.balance[key] = _kept[key]
 	session.clock.set_speed(0)
 
 

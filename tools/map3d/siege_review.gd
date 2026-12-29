@@ -38,7 +38,7 @@ func _process(delta: float) -> void:
 		return
 	var engines := view._units._engines.engines
 	if __shots.is_empty():
-		if engines.size() < mini(__built, int(session.kernel.data.bal("map3d_siege_engines_most"))) and _frames < FIRST + PATIENCE:
+		if engines.size() < mini(__built, int(LookTables.number("map3d_siege_engines_most"))) and _frames < FIRST + PATIENCE:
 			return
 		__plan(view, engines.values())
 		__turn_to(view)

@@ -357,8 +357,8 @@ func test_a_wall_that_lands_in_another_reign() -> void:
 	Map3DAssetCache.clear()
 	var repo := SuiteData.repo()
 	var ctx := Map3DContext.new(repo, WORLD)
-	repo.balance["frame_share_ms"] = 6.0
-	ctx.share = add_child_autofree(FrameShare.new(repo))
+	LookTables.numbers["frame_share_ms"] = 6.0
+	ctx.share = add_child_autofree(FrameShare.new())
 	ctx.share.set_process(false)
 	var town := "redckingin"
 	var work := TownWall.new(town, 1, 90)
@@ -390,7 +390,7 @@ func test_a_wall_that_lands_in_another_reign() -> void:
 		layer.finish()
 		assert_eq(layer.node_of(town) != null, finds == walled, "as the reign it lands in has it")
 		assert_null(Map3DAssetCache.wall(ctx.houses(), town, false), "the crown's is not kept")
-	repo.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0
 	Map3DAssetCache.clear()
 
 

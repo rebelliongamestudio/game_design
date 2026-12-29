@@ -54,7 +54,7 @@ func _ready() -> void:
 	(_body.get_node("Orders") as Button).pressed.connect(func() -> void: page_requested.emit())
 	_title = _body.get_node("Title")
 	_sub = _body.get_node("Sub")
-	var named_figures: bool = session.kernel.data != null and float(LookTables.numbers.get("ui_dimension_labels", 0.0)) > 0.0
+	var named_figures: bool = LookTables.number("ui_dimension_labels") > 0.0
 	for key in RESOURCES:
 		_resource_values[key] = _body.get_node("Resources/Pair_%s/Value_%s" % [key, key])
 		var cap: Label = _body.get_node("Resources/Pair_%s/Name_%s" % [key, key])
@@ -70,7 +70,7 @@ func _ready() -> void:
 	_temper.tally = true
 	# The gauges name themselves unless the balance keeps
 	# the icons-only card.
-	var named: bool = session.kernel.data != null and float(LookTables.numbers.get("ui_dimension_labels", 0.0)) > 0.0
+	var named: bool = LookTables.number("ui_dimension_labels") > 0.0
 	_temper.named = named
 	session.on(&"revision", func() -> void:
 		if is_inside_tree():
