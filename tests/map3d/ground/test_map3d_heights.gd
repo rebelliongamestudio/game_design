@@ -95,6 +95,36 @@ func test_the_manor_bars_show_only_under_manors() -> void:
 	v.set_manor_theme("heights")
 	assert_eq(bars.bars().size(), 0)
 
+## The cells of the bars' rows and what they say, to compare two readings.
+func _said(rows: Array[ManorBar]) -> Array:
+	return rows.map(func(bar: ManorBar) -> Array: return [bar.cell, bar.people.middle(), bar.worth.middle() if bar.worth != null else -1])
+
+## Land goes from one hand to another in the middle of a month: the bars and the badges show it at once, the
+## camera standing still.
+func test_the_bars_and_the_badges_follow_the_land_within_the_month() -> void:
+	var v := _view()
+	var bars := (v.get_node("Hud") as Map3DHud).piece("ManorBars") as Map3DHudManorBars
+	v.look_at_home(20000.0)
+	v.set_manor_theme("manors")
+	var repo := session.kernel.data
+	var home := MapManors.home_province(repo, session.kernel.state)
+	var cells := MapManors.manors_of_province(repo, home, session.kernel.state)
+	assert_eq(_said(bars.rows()), _said(session.kernel.sight.manor_bars()))
+	var badged := func() -> bool: return v._hud.badges().badges().any(func(b: ManorBadge) -> bool: return b.cell in cells)
+	assert_true(badged.call(), "the crown's working manors wear their badges")
+	var focus := ""
+	for cell: int in cells:
+		for code: String in repo.manor_focus:
+			if focus == "" and ManorFocus.focus_allowed(repo, cell, code) and ManorFocus.focus_of(repo, session.kernel.state, cell) != code:
+				focus = code
+				session.fixture(func(s: GameState) -> void: ManorFocus.set_focus(repo, s, cell, code, "test: other work"))
+	assert_ne(focus, "")
+	assert_eq(_said(bars.rows()), _said(session.kernel.sight.manor_bars()), "a manor set to other work")
+	var realms := repo.kingdoms.keys().filter(func(k: String) -> bool: return k != repo.resolve_realm("player_realm"))
+	session.fixture(func(s: GameState) -> void: MapOwnership.set_owner(repo, s, home, realms[0], "test: the province falls"))
+	assert_eq(_said(bars.rows()), _said(session.kernel.sight.manor_bars()), "a province lost")
+	assert_false(badged.call(), "and its badges with it")
+
 func test_under_heights_land_still_means_its_province() -> void:
 	var v := _view()
 	var spot := _open_land()

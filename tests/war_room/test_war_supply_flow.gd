@@ -134,3 +134,15 @@ func test_a_tick_runs_negative_in_the_ribbon() -> void:
 	var mesh := WarSupplyFlow.ribbon([PackedVector3Array([Vector3(0, 0, 0), Vector3(0.01, 0, 0)])], [-1.0])
 	var uvs: PackedVector2Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
 	assert_lt(uvs[uvs.size() - 1].x, 0.0, "drawn whole by the dashed look")
+
+
+## A road into a town and back out of it keeps its width at the turn: each leg there has its own side, square to it.
+func test_the_ribbon_keeps_its_width_at_a_hairpin() -> void:
+	var out := Vector3(1.0, 0.0, 0.0)
+	var mesh := WarSupplyFlow.ribbon([PackedVector3Array([Vector3.ZERO, out, Vector3(0.0, 0.0, 0.1)])])
+	var arrays := mesh.surface_get_arrays(0)
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	assert_eq(normals.size(), 8, "two at each end, four at the turn")
+	assert_almost_eq(absf(normals[2].dot(out)), 0.0, 0.01)
+	assert_almost_eq(absf(normals[4].dot((Vector3(0.0, 0.0, 0.1) - out).normalized())), 0.0, 0.01)
+	assert_eq((arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size(), 12, "two legs, nothing between them")

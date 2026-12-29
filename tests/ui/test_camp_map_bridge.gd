@@ -120,6 +120,19 @@ func test_land_that_joins_the_realm_makes_the_snapshot_anew() -> void:
 	_make(bridge, repo, state)
 	assert_gt(bridge.revision, made)
 
+## A town the foe has taken is looked out from no more.
+func test_a_town_that_falls_makes_the_snapshot_anew() -> void:
+	var repo := SuiteData.repo()
+	var state := SuiteData.campaign(repo, 998)
+	var bridge := CampMapBridge.new()
+	_make(bridge, repo, state)
+	var made := bridge.revision
+	var town: String = TownStores.realm_towns(repo, state)[0]
+	state.occupations[town] = Occupation.make(town, repo.resolve_realm("raider_realm"), repo.resolve_realm("player_realm"), "", "", "a test",
+		state.absolute_day(), {})
+	_make(bridge, repo, state)
+	assert_gt(bridge.revision, made)
+
 func test_a_paused_root_forwards_only_a_changed_snapshot() -> void:
 	session.use_data(SuiteData.repo())
 	session.run(&"adopt_state", [SuiteData.campaign(session.kernel.data, 998)])

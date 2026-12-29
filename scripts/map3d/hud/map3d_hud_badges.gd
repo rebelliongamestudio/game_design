@@ -17,12 +17,9 @@ func badges() -> Array:
 		return []
 	# Asked twice a frame while the pointer moves under MANORS — the HUD's draw
 	# and Map3DPicker.pick_at — so it is cut once per camera pose, exactly as
-	# Map3DHudLandmarks.marks() is. Same key shape:
-	# the pose, the view's size, the render scale, the layer's own switch and
-	# the date (the ledger's output moves with the month).
-	var st := src.game.state()
-	var key := [cam.camera.global_transform, cam.view_size, cam.viewport_px_scale(),
-		src.mode.theme, st.tick if st != null else 0, st.day if st != null else 0]
+	# Map3DHudLandmarks.marks() is: the pose, the view's size, the render scale and
+	# which manors the crown knows in full.
+	var key := [cam.camera.global_transform, cam.view_size, cam.viewport_px_scale(), src.game.sight.manors_key()]
 	if key == _key:
 		return _cache
 	_cache = _cut()
