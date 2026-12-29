@@ -145,14 +145,14 @@ func test_the_last_month_still_closes_the_chapter() -> void:
 	assert_eq(__read(one), ["c0_38w", "c0_40w", "c0_40tu", "c0_40vs", "c0_40wr", "c0_40ns"] as Array[String])
 
 
-## The close and the lost game have their cards, which wait for pictures.
+## The close and the lost game have their cards.
 func test_the_cards_of_the_close_and_of_the_lost_game() -> void:
-	var pictured := func(card: String) -> TitleCard:
+	var row_of := func(card: String) -> TitleCard:
 		var rows := data.chapter_cards.filter(func(row: TitleCard) -> bool: return row.card_id == card)
 		assert_eq(rows.size(), 1, card)
 		return rows[0]
-	var close: TitleCard = pictured.call("close")
-	var lost: TitleCard = pictured.call("lost")
+	var close: TitleCard = row_of.call("close")
+	var lost: TitleCard = row_of.call("lost")
 	assert_false(TriggerDsl.evaluate(close.requires, s, data))
 	assert_false(TriggerDsl.evaluate(lost.requires, s, data))
 	EventState.edit_of(s).raise_flag(CLOSED)

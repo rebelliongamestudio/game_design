@@ -23,7 +23,7 @@ extends RefCounted
 ##   random    two random orders a day (tools/random_orders.gd), random answers
 ##   mended    random until MENDED_MONTH, the steward from then on
 ##
-## One more is the builder who sells badly, and six are the quiet king with one habit, to see what that
+## One more is the builder who sells badly, and seven are the quiet king with one habit, to see what that
 ## habit alone is worth:
 ##
 ##   dumper    the builder, but he puts all on the market that the factor takes, each month
@@ -36,6 +36,8 @@ extends RefCounted
 ##   castellan the mason and the warden in one: walls, and his own regiments behind the nearest
 ##   starver   once the main host is over the border, his own regiments go to the middle of the road between its
 ##             camp and the host, all to one place, and stay; he calls nobody and seeks no battle
+##   burner    the starver, but he first sends the strongest of them, up to half, to burn the camp, if they are
+##             BURN_ODDS as strong as the foes about it; they join the others when it has burned
 ##
 ## And two are the steward with one more way to meet the main host, from the day it gathers in its camp:
 ##
@@ -56,7 +58,7 @@ extends RefCounted
 ## Every king but the random one gives of his own gold when an order is refused for want of it in the treasury and the
 ## refusal names his own purse.
 ##
-## When the marshal writes that the men are unpaid, all but the quiet king and the six with one habit give the orders his letter
+## When the marshal writes that the men are unpaid, all but the quiet king and the seven with one habit give the orders his letter
 ## offers: the men who stand in the field for nothing go home.
 ##
 ## The siege that his council proposes the steward carries through: while his men lie before a town, or are on their way
@@ -77,10 +79,10 @@ const KingRevolt := preload("res://tools/balance/king_revolt.gd")
 const KingCapital := preload("res://tools/balance/king_capital.gd")
 
 const KINGS: Array[String] = ["quiet", "steward", "builder", "soldier", "gentle", "hard", "random", "mended"]
-const PROBES: Array[String] = ["dumper", "warden", "asker", "almoner", "mason", "castellan", "captain", "hirer", "raiser", "starver"]
-const ANSWERS := {"dumper": "cheapest", "warden": "cheapest", "asker": "cheapest", "almoner": "cheapest", "mason": "cheapest", "castellan": "cheapest", "captain": "aggressive", "hirer": "cheapest", "raiser": "cheapest", "starver": "cheapest", "quiet": "cheapest", "steward": "cheapest", "builder": "cheapest", "soldier": "aggressive",
+const PROBES: Array[String] = ["dumper", "warden", "asker", "almoner", "mason", "castellan", "captain", "hirer", "raiser", "starver", "burner"]
+const ANSWERS := {"dumper": "cheapest", "warden": "cheapest", "asker": "cheapest", "almoner": "cheapest", "mason": "cheapest", "castellan": "cheapest", "captain": "aggressive", "hirer": "cheapest", "raiser": "cheapest", "starver": "cheapest", "burner": "cheapest", "quiet": "cheapest", "steward": "cheapest", "builder": "cheapest", "soldier": "aggressive",
 	"gentle": "gentle", "hard": "aggressive"}
-const MARCHERS: Array[String] = ["steward", "soldier", "gentle", "hard", "warden", "castellan", "captain", "hirer", "raiser", "starver"]
+const MARCHERS: Array[String] = ["steward", "soldier", "gentle", "hard", "warden", "castellan", "captain", "hirer", "raiser", "starver", "burner"]
 const FIGURES: Array[String] = ["treasury", "grain", "legitimacy", "unrest", "peasant_contentment"]
 const PURSES: Array[String] = ["lord_gold", "lord_civil", "strategic"]
 
@@ -99,6 +101,7 @@ const WAGES_KEPT := 2          ## months of wages he keeps in hand
 const TOGETHER_M := 20000      ## within this of one of them, regiments stand together: an army camps that wide round a town
 const FED_DAYS := 15           ## days in hand under which a regiment whose supply line fails is given another
 const POST_M := 3000           ## the starver moves on when the road runs farther than this from where his men stand
+const BURN_ODDS := 1300        ## per mille: at less the burner sends nobody to the camp
 const MORALE := 40             ## under it a regiment is not sent into a fight
 const STORM_ODDS := 1300       ## per mille: at less the captain does not storm
 const LEARN_LAWS := {"patronage": "scholars", "guild_charter": "granted", "knightly_orders": "on", "tournaments": "on"}  ## two laws a side
@@ -142,7 +145,7 @@ var __fights: Array = []  ## each battle that was fought out, as __count_battle 
 var __men_lost := {"dead": 0, "captured": 0, "killed": 0}
 var __war := {"too_weak": 0, "gathering": 0, "striking": 0}  ## how his looks at a war ended
 var __raised := false  ## whether the raiser has his regiment
-var __post := Vector2i.ZERO   ## where the starver's men stand on the road, metres; ZERO for nowhere yet
+var __post := Vector2i.ZERO   ## where the starver's and the burner's men stand on the road, metres; ZERO for nowhere yet
 var __afield := {}     ## the regiments he has sent out and not yet called home
 ## Days times regiments of his in the field: "afield" all of them, "hungry" under army_supply_low_days, "empty" with
 ## nothing to eat, and the empty by the state of their supply line ("none" for no line).
@@ -150,6 +153,7 @@ var __food := {}
 var __deserters := {}  ## regiment -> the men who have deserted it, those of a regiment that is gone too
 var __held := {}       ## the crown's towns a foe holds today
 var __turns: Array[String] = []   ## each town that changed hands, with the day
+var __burnt: Array = []   ## each camp the crown burned: [host, day]
 var __plundered := {}  ## "host cell" of every manor a host took gold from
 var __gold := {}       ## why -> what it brought or took of the treasury this year
 var __why := {}        ## figure -> why -> how far it moved it in the reign
@@ -171,7 +175,7 @@ func _init(data: DataRepository) -> void:
 
 
 ## One reign of `king` on `seed_value`, `months` long: {king, seed, months, start, month: a row for each month's
-## end, year: {month: the fuller row at the end of each twelfth}, orders, battles, fights, men_lost, war, turns, why, minds, hosts, gold, events,
+## end, year: {month: the fuller row at the end of each twelfth}, orders, battles, fights, men_lost, war, turns, burnt (the camps he burned: host, day), why, minds, hosts, gold, events,
 ## ending, missed, revolt (KingRevolt.record), rising, rose (KingRevolt.rise), capital (KingCapital.done), learned (month, what), scores (each month's end: Renaissance, Chivalry), remarks (what the councillors said of his deeds: month, who, the deed, the words), state (a hash of the last state), error ("" or why it stopped)}.
 func play(king: String, seed_value: int, months: int) -> Dictionary:
 	__begin()
@@ -184,7 +188,7 @@ func play(king: String, seed_value: int, months: int) -> Dictionary:
 		"drill_every": drill_every, "start": __figures(),
 		"month": [], "year": {}, "gold": {}}
 	out["error"] = __reign(king, months, out)
-	out.merge({"nudged_on": __nudged_on, "orders": __orders, "battles": __tally(), "fights": __fights, "men_lost": __men_lost, "war": __war, "turns": __turns, "events": __events,
+	out.merge({"nudged_on": __nudged_on, "orders": __orders, "battles": __tally(), "fights": __fights, "men_lost": __men_lost, "war": __war, "turns": __turns, "burnt": __burnt, "events": __events,
 		"why": __why, "minds": __minds(), "hosts": __hosts, "ending": __ending, "missed": __missed, "revolt": KingRevolt.record(repo, __state()), "rose": __rose,
 		"capital": __capital.done if __capital != null else [], "remarks": __remarks(), "learned": __learned, "scores": __scores,
 		"state": JSON.stringify(__state().to_dict()).sha256_text().left(16)})
@@ -278,6 +282,7 @@ func __begin() -> void:
 	__deserters = {}
 	__held = {}
 	__turns = []
+	__burnt = []
 	__plundered = {}
 	__gold = {}
 	__why = {}
@@ -345,7 +350,7 @@ func __rule(king: String) -> void:
 	if s.day == 2:
 		__learn()
 		__drill()
-		if not king in ["quiet", "warden", "asker", "almoner", "mason", "castellan", "starver"]:
+		if not king in ["quiet", "warden", "asker", "almoner", "mason", "castellan", "starver", "burner"]:
 			__heed_the_pay()
 		match king:
 			"steward", "hirer", "raiser": __take_advice()
@@ -375,7 +380,10 @@ func __rule(king: String) -> void:
 		elif king in ["warden", "castellan"]:
 			__watch()
 		elif king == "starver":
-			__starve()
+			__starve(__ready_men())
+		elif king == "burner":
+			var party := __burn()
+			__starve(__ready_men().filter(func(c: String) -> bool: return not c in party))
 
 
 ## Sends whom he is told of to his capital; they are called home when the war is over as all others are.
@@ -744,9 +752,38 @@ func __watch() -> void:
 		__send(code, post)
 
 
-## The king's own regiments on the road from the main host's camp to its strongest column, half way. They stay where they
+## Sends the strongest of the king's own regiments, up to half of them, to burn the camp of the main host in the field,
+## when together they are strong enough for the foes in the camps round it, the ones the order's sheet counts. Those on that errand, from the day it is ordered.
+func __burn() -> Array:
+	var s := __state()
+	var host := HostMind.main_host(repo, s)
+	if host == "" or not host in __hosts_afield() or not Msg.is_ok(CampBurning.unfit(repo, s, host)):
+		return []
+	var men := __ready_men()
+	var party := men.filter(func(c: String) -> bool:
+		var riding := CourierSystem.riding_march(s, c)
+		return s.regiments[c].burn_camp == host or riding != null and riding.burn == host)
+	if not party.is_empty():
+		return party
+	men.sort_custom(func(a: String, b: String) -> bool:
+		return a < b if __power([a], "attack") == __power([b], "attack") else __power([a], "attack") > __power([b], "attack"))
+	var needed := __power(__foes_near(HostMind.home_m(repo, s, host), int(repo.bal("army_spread_reach_m"))), "defend") * BURN_ODDS / 1000.0
+	for code: String in men.slice(0, ceili(men.size() / 2.0)):
+		party.append(code)
+		if __power(party, "attack") >= needed:
+			break
+	if party.is_empty() or __power(party, "attack") < needed:
+		return []
+	for code: String in party:
+		var burn := ActionRequest.make("ARMY_MARCH", {"regiment": code, "burn": host})
+		if __may(burn) and __order(burn):
+			__afield[code] = true
+	return party
+
+
+## `men` on the road from the main host's camp to its strongest column, half way. They stay where they
 ## are until the road goes elsewhere or the host comes to them.
-func __starve() -> void:
+func __starve(men: Array) -> void:
 	var s := __state()
 	var host := HostMind.main_host(repo, s)
 	if host == "" or not host in __hosts_afield():
@@ -763,7 +800,7 @@ func __starve() -> void:
 	if stands.is_empty() or not MapCoords.within_m(MapCoords.pack_to_metres(repo, stands[-1]), __post, POST_M) \
 			or not __foes_near(__post).is_empty():
 		__post = MapCoords.pack_to_metres(repo, __half_way(road))
-	for code: String in __ready_men():
+	for code: String in men:
 		__afield[code] = true
 		__send(code, __post)
 
@@ -959,9 +996,8 @@ func __power(codes: Array, stance: String) -> int:
 		return sum + (ArmyPower.power(repo, __state(), c, stance) if Units.can_fight(repo, __state(), c) else 0), 0)
 
 
-## The foes a march on `at` would meet: those within a host's sight of it.
-func __foes_near(at: Vector2i) -> Array:
-	var reach := int(repo.bal("ai_sight_km") * 1000.0)
+## The foes a march on `at` would meet: those within `reach` metres of it, a host's sight unless given.
+func __foes_near(at: Vector2i, reach := int(repo.bal("ai_sight_km") * 1000.0)) -> Array:
 	return __state().foes.keys().filter(func(c: String) -> bool: return MapCoords.within_m(Units.at_m(repo, __state(), c), at, reach))
 
 
@@ -1088,6 +1124,8 @@ func __look() -> void:
 		var before: Array = __hosts.get_or_add(host, [])
 		if before.is_empty() or before[-1]["now"] != now:
 			before.append({"day": s.absolute_day(), "now": now, "why": str(said.get(host, ""))})
+		if s.ai_hosts[host].burnt_day >= 0 and not [host, s.ai_hosts[host].burnt_day] in __burnt:
+			__burnt.append([host, s.ai_hosts[host].burnt_day])
 		for cell: String in s.ai_hosts[host].raided:
 			if s.ai_hosts[host].raided[cell].taken > 0:
 				__plundered["%s %s" % [host, cell]] = true

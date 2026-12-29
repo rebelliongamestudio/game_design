@@ -159,6 +159,15 @@ static func attack_ended(repo: DataRepository, state: GameState, said: Dictionar
 	return letter
 
 
+## A regiment's letter from the enemy's camp it was sent to burn, or of why it never came to it (`said`, CampBurning.day_step).
+static func camp_burning(repo: DataRepository, state: GameState, said: Dictionary) -> Missive:
+	var code := String(said["params"]["regiment"])
+	var letter := receipt(repo, state, code, [said])
+	letter.title = Msg.make("letter.title.camp_burnt" if said["key"] == CampBurning.BURNT else "letter.title.camp_not_burnt", {"regiment": code})
+	letter.facts[0].label = Msg.make("letter.label.report")
+	return letter
+
+
 ## A regiment's letter that it could make no camp where it came to stand, and why.
 static func no_camp(repo: DataRepository, state: GameState, unpitched: CampSystem.Unpitched) -> Missive:
 	var letter := receipt(repo, state, unpitched.regiment, [unpitched.why])
@@ -174,6 +183,8 @@ static func order_said(repo: DataRepository, state: GameState, order: CourierOrd
 			var march := order as CourierOrder.March
 			if march.foe != "":
 				return Msg.make("letter.order.attack", {"foe": ArmyAttack.name_of(repo, state, march.foe)})
+			if march.burn != "":
+				return Msg.make("letter.order.burn")
 			return Msg.make("letter.order.march")
 		"ARMY_SEAT":
 			return Msg.make("letter.order.seat")

@@ -4,7 +4,7 @@ extends RefCounted
 ## (docs/design/PROLOGUE_ACTS.md §7.2). Every card is one or more rows of
 ## data/story/chapter_cards.csv: when it is due (TriggerDsl), the last month it may still
 ## come, its words and its picture. A card with several rows says a different line for each
-## `variant`. A card without a picture is never due, but for one that ends the reign.
+## `variant`. A card without a picture stands on the screen's dark ground.
 ##
 ## A card is due until the player has gone on from it, which leaves a flag, so a save made
 ## under a card brings it back and one made after it does not. From one that ends the reign
@@ -18,7 +18,7 @@ const SEEN := "card_"
 ## The first card that is due, null when none is.
 static func due(repo: DataRepository, state: GameState) -> TitleCard:
 	for card in repo.chapter_cards:
-		if (card.picture == "" and not card.ends) or seen(state, card.card_id):
+		if seen(state, card.card_id):
 			continue
 		if card.to_tick > 0 and state.tick > card.to_tick:
 			continue

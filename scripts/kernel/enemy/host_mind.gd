@@ -15,7 +15,8 @@ extends StateRecord
 ## who kept such a field (WarBeats). `returns` is how often it has come home to set out again (EnemyMuster).
 ## `units`: the supply units in the depot at its camp, -1 for a host that has none on record (HostDepots); `cut`:
 ## where the road it eats by is cut, null while it is open (HostRoad); `hunger`: how short of food it is (HUNGER), and
-## `empty_days`, for how many days on end it has had none (HostHunger).
+## `empty_days`, for how many days on end it has had none (HostHunger). `burnt_day`: the day the crown last burned that
+## depot (CampBurning).
 ##
 ## The keys an old save kept here stay in `extra` until SiegeOpening.migrate takes them.
 
@@ -54,7 +55,7 @@ const FOR_GOOD := 1 << 30
 const ALWAYS: Array[String] = ["mode", "target_kind", "target_id", "think_day", "plunder"]
 const SOMETIMES: Array[String] = ["parent", "kept_home", "meal_due_day", "meal_eaten_day", "deployment",
 	"siege_id", "raided", "parley_after_day", "came_on_day", "field_lost_day", "field_held_by", "beat_day",
-	"after_day", "returns", "units", "cut", "hunger", "empty_days"]
+	"after_day", "returns", "units", "burnt_day", "cut", "hunger", "empty_days"]
 
 var mode := ""
 var target_kind := ""
@@ -78,6 +79,7 @@ var after_day := -1
 ## How many times it has come home to set out again (EnemyMuster), of those its doctrine counts.
 var returns := 0
 var units := -1
+var burnt_day := -1
 var cut: Cut = null
 var hunger := ""
 var empty_days := 0
@@ -193,6 +195,12 @@ static func columns_of(state: GameState, host_code: String) -> Array[String]:
 	return out
 
 
+## Whether `host` is the guard another left at its camp (EnemyGarrison.leave_guard): it stands there and goes nowhere.
+static func guards_camp(state: GameState, host: String) -> bool:
+	var mind := of(state, host)
+	return mind != null and mind.parent != "" and mind.mode == MODE_ASSEMBLE
+
+
 ## The host a garrison came from; any other host is its own.
 static func parent_of(state: GameState, host: String) -> String:
 	var mind := of(state, host)
@@ -261,12 +269,13 @@ static func sets_out_on(repo: DataRepository, state: GameState, host: String) ->
 	return maxi(day, since + muster) if muster > 0 and since > 0 else day
 
 
-## The hosts whose role is one of `roles` ("main", or several: "main|reserve"), in code order.
+## The hosts whose role is one of `roles` ("main", or several: "main|reserve"), in code order. The guard at a camp has no
+## part in the war its host makes, and is none of them.
 static func hosts_in(repo: DataRepository, state: GameState, roles: String) -> Array[String]:
 	var wanted := roles.split("|")
 	var out: Array[String] = []
 	for h: String in host_codes(state):
-		if role_of(repo, state, h) in wanted:
+		if role_of(repo, state, h) in wanted and not guards_camp(state, h):
 			out.append(h)
 	return out
 
@@ -370,6 +379,12 @@ func ate(day: int) -> void:
 func put_depot(held: int) -> void:
 	touch()
 	units = held
+
+
+## The crown burned the depot at its camp on `day`: nothing is left in it.
+func depot_burnt(day: int) -> void:
+	put_depot(0)
+	burnt_day = day
 
 
 ## Its road is cut at `at` by the crown's regiment `by`.
