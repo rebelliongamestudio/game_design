@@ -334,6 +334,8 @@ func __tell() -> void:
 				if not against.is_empty():
 					var names := against.map(func(other: String) -> Dictionary: return Msg.make("battle.tactic.name." + other))
 					lines.append(Words.say(d, s, "ui.battle.tactics." + side, {"items": names}))
+			if not Msg.is_ok(option.warning):
+				lines.append(Words.text(d, s, option.warning))
 			%Figures.text = "\n".join(lines)
 			%Figures.visible = not lines.is_empty()
 			%Refused.visible = not Msg.is_ok(option.reason)

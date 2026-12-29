@@ -281,9 +281,9 @@ mouse_filter = 2
 script = ExtResource("17_rbqyb")
 symbols = ExtResource("10_wti7n")
 tab = NodePath("../../LegendTab")
-row_size = Vector2(206, 23)
-icon_size = Vector2(25, 17)
-text_offset = Vector2(44, 16)
+row_size = Vector2(206, 34)
+icon_size = Vector2(24, 22.4)
+text_offset = Vector2(48, 22)
 panel = SubResource("StyleBoxFlat_mtfpr")
 text_ink = Color(0.28627452, 0.23137255, 0.16862746, 1)
 

@@ -85,12 +85,14 @@ func __fights_of(state: GameState, battle: Battle) -> Array[LinePair]:
 		return BattleEngagement.pairs(_repo, state, battle))
 
 
-## Who rides out in the round the day of the battle `id` ends with, code -> the foe he rides at
-## (BattleTacticUse.riding_out); nobody when it is over.
-func riding_out(id: int) -> Dictionary:
-	var state := _state()
-	var battle := Battle.by_id(state, id) if state != null else null
-	return BattleTacticUse.riding_out(_repo, state, battle, fights(id)) if battle != null else {}
+## The horse that ride out in the battle `id` today, code -> their ride (BattleTacticUse.riding_out); none when it is over.
+func riding_out(id: int) -> Dictionary[String, BattleTacticUse.RideOut]:
+	return _once(StringName("riding_out|%d" % id), func() -> Dictionary[String, BattleTacticUse.RideOut]:
+		var state := _state()
+		var battle := Battle.by_id(state, id) if state != null else null
+		if battle == null:
+			return {} as Dictionary[String, BattleTacticUse.RideOut]
+		return BattleTacticUse.riding_out(_repo, state, battle, __fights_of(state, battle)))
 
 
 ## Whether the battle `id` is still fought, itself or as part of the one it joined.

@@ -47,6 +47,11 @@ func __month(month: int) -> void:
 	session.fixture(func(s: GameState) -> void: s.tick = month)
 
 
+## The scene of `event_id` waits before the king.
+func __open(event_id: String) -> void:
+	session.fixture(func(s: GameState) -> void: session.kernel.engine.events._fire(event_id, s))
+
+
 ## The scene of `event_id` on the stage, as the shell lays it.
 func __tell(root: GameRoot, event_id: String) -> void:
 	root._switch_to(GameShell.State.CONVERSATION)
@@ -66,6 +71,10 @@ func test_the_tables_name_what_is_there() -> void:
 	assert_eq(cues.back().when, MusicCue.ALWAYS, "whatever happens, a row holds")
 	var kinds: Array[String] = ["encounter", BattleParley.KIND, BattleTacticChoice.KIND]
 	var hazards: Array = session.kernel.data.hazard_kinds.keys().map(func(kind: String) -> String: return kind.to_lower())
+	var events: Array = session.kernel.data.chapter_events.map(func(e: StoryEvent) -> String: return e.event_id)
+	var seasons: Array = GameState.SEASONS.duplicate()
+	for year: int in [1, 2, 3]:
+		seasons.append_array(GameState.SEASONS.map(func(season: String) -> String: return "%s_%d" % [season, year]))
 	for cue in cues:
 		assert_gt(cue.pieces.size(), 0, cue.code + " has a piece")
 		for piece in cue.pieces:
@@ -73,8 +82,9 @@ func test_the_tables_name_what_is_there() -> void:
 			assert_true(not piece.loops or cue.pieces.size() == 1, "%s never makes room for a next" % piece.file)
 			assert_true(not piece.loops or piece.file.ends_with(".ogg"), "%s: only an .ogg loops" % piece.file)
 		var known: Array = {MusicCue.ON_RESULT: ["won", "dearly", "lost", "drawn"], MusicCue.ON_DECISION: kinds, MusicCue.ON_HAZARD: hazards,
-			MusicCue.ON_SEASON: GameState.SEASONS, MusicCue.ON_YEAR: ["1", "2", "3"],
-			MusicCue.ON_EVENT: session.kernel.data.chapter_events.map(func(e: StoryEvent) -> String: return e.event_id)}.get(cue.when, [])
+			MusicCue.ON_SEASON: seasons, MusicCue.ON_YEAR: ["1", "2", "3"],
+			MusicCue.ON_HEARD: events.filter(func(id: String) -> bool: return session.kernel.data.events_by_id[id].once),
+			MusicCue.ON_EVENT: events}.get(cue.when, [])
 		for one in cue.of_which:
 			assert_has(known, one, cue.code)
 
@@ -118,24 +128,51 @@ func test_the_lean_year_takes_turns() -> void:
 	assert_eq(root.score().player(), second, "the map has it too, so it goes on")
 
 
-## The realm's own does not carry three years alone: each winter and the second year have a piece of
-## theirs, by turns with it. They follow the date on the disc and nothing else.
-func test_the_winters_and_the_second_year_have_their_own() -> void:
+## The realm's own does not carry three years alone: each winter, the two later years and
+## their autumns have a piece of theirs, by turns with it. They follow the date on the disc and nothing else.
+func test_the_winters_and_the_later_years_have_their_own() -> void:
 	var root := await __on_court()
 	var heard: Array[String] = []
 	for month in range(1, 37):
 		__month(month)
 		heard.append(__step(root))
 	var winter := ["long_winter", "long_winter", "long_winter"]
-	var year := func(cue: String) -> Array:
+	var year := func(cue: String, autumn: String) -> Array:
 		var months := []
-		months.resize(9)
+		months.resize(6)
 		months.fill(cue)
-		return months + winter
-	assert_eq(heard, Array(year.call("map") + year.call("wind_rising") + year.call("map"), TYPE_STRING, "", null))
-	for code: String in ["wind_rising", "long_winter"]:
+		return months + [autumn, autumn, autumn] + winter
+	assert_eq(heard, Array(year.call("map", "map") + year.call("wind_rising", "later_autumns") + year.call("reckoning", "later_autumns"), TYPE_STRING, "", null))
+	for code: String in ["wind_rising", "reckoning", "long_winter"]:
 		var pieces := __cue_named(code).pieces
 		assert_eq(pieces.map(func(p: MusicPiece) -> String: return p.file.get_file()), [code + ".mp3", "governing.mp3"])
+	assert_eq(__cue_named("later_autumns").pieces[0].file, __cue_named("good_harvest").pieces[0].file, "the harvest's own")
+
+
+## A good harvest is heard once the king has been told of it, not while the scene waits, and until the
+## winter; a thin one has no music.
+func test_a_good_harvest_is_heard_until_the_winter() -> void:
+	var root := await __on_court()
+	__month(9)
+	__open("c0_11h")
+	assert_eq(__step(root), "map", "nobody has told him yet")
+	session.run(&"apply_event_choice", ["read"])
+	assert_eq(__step(root), "good_harvest")
+	assert_eq(root.score().player().stream.resource_path.get_file(), "days_of_grain.mp3")
+	var after: Array[String] = []
+	for month: int in [10, 13, 25]:
+		__month(month)
+		after.append(__step(root))
+	assert_eq(after, ["long_winter", "wind_rising", "reckoning"] as Array[String])
+
+
+func test_a_thin_harvest_has_no_music() -> void:
+	var root := await __on_court()
+	__month(9)
+	__open("c0_11t")
+	session.run(&"apply_event_choice", ["read"])
+	assert_true(session.kernel.court.has_heard("c0_11t"))
+	assert_eq(__step(root), "map")
 
 
 ## The lean year is heard before any season's.

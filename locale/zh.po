@@ -793,6 +793,9 @@ msgstr "追击"
 msgid "battle.phase.ranged"
 msgstr "远射"
 
+msgid "battle.phase.braced"
+msgstr "骑兵冲撞长矛阵"
+
 msgid "battle.phase.shock"
 msgstr "骑兵冲击"
 
@@ -1241,6 +1244,9 @@ msgstr "他们的步兵会缩在盾后等我们上去"
 msgid "battle.tactic.foe.volley"
 msgstr "他们的弓箭手会齐射"
 
+msgid "battle.tactic.into_spears"
+msgstr "正面的敌军会架起长矛：冲锋当天，我方骑兵的伤亡多出 {percent}%。"
+
 msgid "battle.tactic.name.advance"
 msgstr "向前推进"
 
@@ -1352,11 +1358,20 @@ msgstr "冬季"
 msgid "calendar.season_year"
 msgstr "第 {year} 年 · {Season}"
 
+msgid "campaign.damaged_save"
+msgstr "存档已损坏，无法读取。文件没有被改动。"
+
 msgid "campaign.day_stopped"
 msgstr "当日结算中止：{why}"
 
 msgid "campaign.invalid"
 msgstr "无法开始这一朝：{why}"
+
+msgid "campaign.map_missing"
+msgstr "这个王国所在的地图（{map}），当前这份游戏里没有。存档文件没有被改动。"
+
+msgid "campaign.newer_save"
+msgstr "这个王国是用更新版本的游戏保存的，请更新游戏后继续。存档文件没有被改动。"
 
 msgid "campaign.no_save"
 msgstr "没有找到存档。"

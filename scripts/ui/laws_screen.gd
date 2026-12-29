@@ -24,7 +24,7 @@ var __held := ""
 ## What the sheet says of it, kept until what a month's figures are read from changes: the kernel works a
 ## month out twice for it, too much for every day of a running clock.
 var __ahead: LawAhead
-var __ahead_for := ""
+var __ahead_for: Array = []
 ## What the decree would take, kept for the day: every courier's ride is worked out for it.
 var __quote: LawDecrees.Quote
 var __quote_for := ""
@@ -172,7 +172,7 @@ func __write_sheet(places := _places_signature()) -> void:
 	var state := session.kernel.state
 	var value := row(__held).chosen()
 	var asked := "%s|%s|%d|%s" % [__held, value, session.kernel.laws.decree_id(__held), places]
-	var month := "%s|%s|%d" % [asked, session.kernel.realm.month_key(), state.council.hash()]
+	var month := [asked, session.kernel.laws.ahead_key(__held)]
 	if month != __ahead_for:
 		__ahead_for = month
 		__ahead = session.kernel.laws.ahead(__held, value)

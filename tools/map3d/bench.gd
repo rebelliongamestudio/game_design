@@ -89,6 +89,8 @@ extends Node
 ##                       (with --march) is the carts of the three nearest towns going out to columns.
 ##   --wall TOWN         the crown has walled that town (GameState.town_walls): frames it as --at does,
 ##                       so that --switch Walls prices the wall as it stands.
+##   --waste PROVINCE    the crown has just laid that province waste (ScorchedLand); --at frames it.
+##                       With --switch Scorch it is burned and whole in turn.
 ##   --wall-up TOWN      price the wall GOING UP instead: over that town, the frames after each of
 ##                       its stages (Map3DTownWall.STAGES) at three heights, the slowest printed,
 ##                       beside as many frames in which nothing is built. Gates nothing.
@@ -155,6 +157,7 @@ const SWITCH_WARM := 45
 const RITE := "RiteShow"
 const TOWN_CARTS := "TownCarts"
 const CAMPS := "Camps"
+const SCORCH := "Scorch"
 ## --zoom: the frames one zoom takes (the same poses every run, however slow a frame is),
 ## how many zooms, the slowest frames printed of each, and the heights priced settled.
 const ZOOM_FRAMES := 90
@@ -287,6 +290,9 @@ func _ready() -> void:
 			_at = session.kernel.data.burgs[_wall].at
 			if flag == "--wall":
 				__work_on_wall(1.0)
+	var burnt_at := args.find("--waste")
+	if burnt_at >= 0 and burnt_at + 1 < args.size():
+		BattleStage.lay_waste(session, args[burnt_at + 1], 0)
 	# --bal key=value (repeatable) overrides one balance.csv number for the run
 	for i in args.size() - 1:
 		if args[i] == "--bal":
@@ -584,6 +590,8 @@ func __turn(on: bool) -> void:
 		__send_carts(on)
 	elif _switch == CAMPS:
 		__set_camps(on)
+	elif _switch == SCORCH:
+		_view._weather.scorch_shown = on
 	else:
 		_view.set_layer_visible(_switch, on)
 

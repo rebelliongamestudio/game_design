@@ -8,6 +8,12 @@ var data: DataRepository
 func _init(d: DataRepository) -> void:
 	data = d
 
+## Whether the king has answered the scene of the `once` event `event_id`; one that waits before him, or with
+## the councillor who brings it, he has not.
+static func has_heard(state: GameState, event_id: String) -> bool:
+	return event_id in state.event_state.once and event_id != PendingEvent.id_of(state.pending_event)
+
+
 ## The event that waits, opened now when none did; null for none. A beat of the main story that is
 ## due never waits behind an ambient event nobody has heard: it takes that one's place, and the
 ## ambient one opens again in the first month that no beat is due.

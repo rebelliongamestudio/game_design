@@ -1,8 +1,9 @@
 class_name SaveLoad
 extends RefCounted
 
-## Why the last load_game returned null: "missing", "corrupt" or "outdated"
-## (a save older than GameState.MIN_SAVE_VERSION); "" after a good load.
+## Why the last load_game returned null: "missing", "corrupt" (the file is there and cannot be
+## read as a save), "outdated" (older than GameState.MIN_SAVE_VERSION) or "newer" (newer than
+## GameState.SAVE_VERSION); "" after a good load. A load never writes the file.
 static var last_error := ""
 
 ## Every table is written in the order its keys were added, and read back in it: a loop that follows
@@ -18,16 +19,21 @@ static func save_game(state: GameState, path: String) -> bool:
 static func load_game(path: String) -> GameState:
 	var f := FileAccess.open(path, FileAccess.READ)
 	if f == null:
-		last_error = "missing"
-		push_error("SaveLoad: cannot read " + path)
+		last_error = "corrupt" if FileAccess.file_exists(path) else "missing"
+		push_warning("SaveLoad: cannot read " + path)
 		return null
-	var parsed = JSON.parse_string(f.get_as_text())
-	if parsed == null or not parsed is Dictionary:
+	var json := JSON.new()   # JSON.parse_string would print an engine error of its own
+	if json.parse(f.get_as_text()) != OK or not json.data is Dictionary:
 		last_error = "corrupt"
-		push_error("SaveLoad: corrupt save " + path)
+		push_warning("SaveLoad: corrupt save " + path)
 		return null
-	if int((parsed as Dictionary).get("version", 1)) < GameState.MIN_SAVE_VERSION:
+	var parsed: Dictionary = json.data
+	var version := int(parsed.get("version", 1))
+	if version < GameState.MIN_SAVE_VERSION:
 		last_error = "outdated"
+		return null
+	if version > GameState.SAVE_VERSION:
+		last_error = "newer"
 		return null
 	last_error = ""
 	return GameState.from_dict(parsed)

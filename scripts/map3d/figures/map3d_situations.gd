@@ -45,6 +45,10 @@ const LEAVING_FIELD := "leaving_field"
 ## A battle figure's stepped turn ending, walking or standing.
 const TURN_WALKING_OFF := "turn_walking_off"
 const TURN_SETTLED := "turn_settled"
+## A man with a spear going down behind it for horse that charge him, held there, and getting up.
+const BRACE_DOWN := "brace_down"
+const BRACE_HELD := "brace_held"
+const BRACE_UP := "brace_up"
 
 ## A stale sighting's ghost piece.
 const GHOST_STANDING := "ghost_standing"
@@ -64,11 +68,13 @@ const REQUIRED := [MARCHING, GARRISONED, STANDBY, FIGURE_STEPPING, FIGURE_HALTED
 	COMMANDER_GALLOP, COMMANDER_WALK, COMMANDER_FIGHTING, COMMANDER_STANDING,
 	RALLY_CLOSING, LEAVING_FIELD, TURN_WALKING_OFF, TURN_SETTLED,
 	GHOST_STANDING, SIGNAL_HERALD, SIGNAL_STANDARD, DUEL_GUARD, CHAIN_GUARD, FIGURE_RELEASED] + BATTLE
+## Those only an arm that has the clips has rows for.
+const OF_SOME_ARMS := [BRACE_DOWN, BRACE_HELD, BRACE_UP]
 
 
 ## Whether `situation` is one a resolver can emit (`stances`: battle_stances' ids).
 static func known(situation: String, stances: Array) -> bool:
-	if situation in REQUIRED:
+	if situation in REQUIRED or situation in OF_SOME_ARMS:
 		return true
 	return situation.begins_with(STANCE_PREFIX) and situation.trim_prefix(STANCE_PREFIX) in stances
 

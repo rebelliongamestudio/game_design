@@ -1,17 +1,30 @@
 @tool
 class_name Map3DUnitSymbols
 extends Resource
-## Normalized original ink paths, shared by the map and its legend.
+## The marks of the far map, shared by the map and its legend: a card of vellum in a
+## frame of the realm's hue, the arm's own weapon on it in ink.
 
 ## A stack shows two or three cards for two or three units, four for four and more.
 const MAX_CARDS := 4
 
+## Arm -> its sign, a white Texture2D (assets/2D/ui/military/marks/) drawn in the ink of the moment;
+## `royal` is the crown on the frame's top, `unknown` the sign of a unit whose arm is not known.
 @export var glyphs: Dictionary = {}
+## Frame -> its outline, in halves of the marker's size from its centre. A path starts in the middle
+## of a side: where it closes, its line has no corner to leave open.
 @export var frames: Dictionary = {}
+## Frame -> how high the sign stands in it, in shares of the marker's height: a diamond holds less.
+@export var glyph_share: Dictionary = {}
 @export var legend_keys: PackedStringArray = []
 @export var marker_size := Vector2.ZERO
 @export var line_px := 0.0
 @export var frame_px := 0.0
+## The hairline of ink on both sides of the hue, and the soft shadow under a card.
+@export var edge_px := 0.0
+@export var shadow := Color()
+@export var shadow_px := 0.0
+## The crown over a royal unit's frame, in shares of the marker's height.
+@export var crown_share := 0.0
 ## How far each card of a stack stands behind the one before it.
 @export var card_step := Vector2.ZERO
 @export var dash_px := 0.0
@@ -95,9 +108,7 @@ func marker(stack: Map3DSymbolStack, at: Vector2, offset := Vector2.ZERO) -> Map
 	var cards := mini(stack.members.size(), MAX_CARDS)
 	var symbol_rect := Rect2(at + offset - marker_size * 0.5, marker_size)
 	var rect := symbol_rect.merge(Rect2(symbol_rect.position + card_step * (cards - 1), marker_size))
-	if top.royal:
-		for path: PackedVector2Array in (glyphs.get("royal", {}) as Dictionary).get("lines", []):
-			for point: Vector2 in _points(path, symbol_rect): rect = rect.expand(point)
+	if top.royal: rect = rect.merge(_crown_rect(symbol_rect, top.frame))
 	var out := Map3DSymbolMarker.new()
 	out.code = top.code
 	out.codes = stack.codes()
@@ -122,25 +133,42 @@ func draw_symbol(canvas: CanvasItem, rect: Rect2, arm: String, frame: String, ro
 	for card: int in range(cards - 1, -1, -1):
 		var outline := _points(frames.get(frame, PackedVector2Array()), Rect2(rect.position + card_step * card, rect.size))
 		if outline.size() <= 2: break
+		_draw_card(canvas, outline, frame, edge, color)
+	if arm != "":
+		var side := rect.size.y * float(glyph_share.get(frame, 1.0))
+		_draw_glyph(canvas, Rect2(rect.get_center() - Vector2.ONE * side * 0.5, Vector2.ONE * side), arm, color)
+	if royal:
+		var crown := _crown_rect(rect, frame)
+		for off: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+			_draw_glyph(canvas, Rect2(crown.position + off * edge_px * 1.5, crown.size), "royal", paper)
+		_draw_glyph(canvas, crown, "royal", color)
+
+
+## One card: its shadow, its vellum, and the hue between two hairlines of ink; a last-known one is dashes alone.
+func _draw_card(canvas: CanvasItem, outline: PackedVector2Array, frame: String, edge: Color, line: Color) -> void:
+	if frame == "ghost":
 		canvas.draw_colored_polygon(outline, paper)
-		if frame == "ghost": MapRuler.dashed_path(canvas, outline, edge, frame_px, dash_px)
-		else: canvas.draw_polyline(outline, edge, frame_px, true)
-	if arm != "": _draw_glyph(canvas, rect, arm, color)
-	if royal: _draw_glyph(canvas, rect, "royal", color)
+		MapRuler.dashed_path(canvas, outline, edge, frame_px, dash_px)
+		return
+	canvas.draw_set_transform(Vector2(0.0, shadow_px * 0.5))
+	canvas.draw_polyline(outline, shadow, frame_px + shadow_px * 2.0, true)
+	canvas.draw_set_transform(Vector2.ZERO)
+	canvas.draw_colored_polygon(outline, paper)
+	canvas.draw_polyline(outline, line, frame_px + edge_px * 2.0, true)
+	canvas.draw_polyline(outline, edge, frame_px, true)
 
 
 func _draw_glyph(canvas: CanvasItem, rect: Rect2, key: String, color: Color) -> void:
-	var glyph: Dictionary = glyphs.get(key, glyphs.get("unknown", {}))
-	for polygon: PackedVector2Array in glyph.get("paper", []):
-		canvas.draw_colored_polygon(_points(polygon, rect), paper)
-	for path: PackedVector2Array in glyph.get("lines", []):
-		canvas.draw_polyline(_points(path, rect), color, line_px, true)
-	for polygon: PackedVector2Array in glyph.get("fills", []):
-		canvas.draw_colored_polygon(_points(polygon, rect), color)
-	var text := String(glyph.get("text", ""))
-	if text != "" and font != null:
-		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px).x
-		DrawText.line(canvas, font, rect.get_center() + Vector2(-width * 0.5, font_px * 0.35), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px, color)
+	var sign_of := glyphs.get(key, glyphs.get("unknown")) as Texture2D
+	if sign_of != null: canvas.draw_texture_rect(sign_of, rect, false, color)
+
+
+## Where a royal unit's crown sits: on the top of its frame, a little over the line.
+func _crown_rect(rect: Rect2, frame: String) -> Rect2:
+	var top := rect.end.y
+	for point: Vector2 in _points(frames.get(frame, PackedVector2Array()), rect): top = minf(top, point.y)
+	var side := rect.size.y * crown_share
+	return Rect2(Vector2(rect.get_center().x - side * 0.5, top - side * 0.7), Vector2.ONE * side)
 
 
 func _points(path: PackedVector2Array, rect: Rect2) -> PackedVector2Array:

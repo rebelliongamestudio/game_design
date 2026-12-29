@@ -765,7 +765,7 @@ func test_the_speaker_opens_speaking_and_the_face_answers_the_cost() -> void:
 	await wait_process_frames(3)
 	var change: int = session.kernel.state.characters["char_steward"].opinion - opinion0
 	assert_ne(change, 0, "the road moved her")
-	assert_eq(c.figure_pose(), TalkPose.banded(change))
+	assert_eq(c.figure_pose(), TalkPose.banded(session.kernel.state.characters["char_steward"], change))
 	assert_not_null(c.get_node("%FigureArt").get_node_or_null("FullArt"))
 	session.fixture(func(s: GameState) -> void: s.debate = null)   # the Marshal's quarrel with her over it would come next
 	c.continue_button().pressed.emit()
@@ -780,7 +780,7 @@ func test_the_face_changes_before_the_outcome_line() -> void:
 	session.run(&"start_campaign", [42])
 	var img := Image.create(8, 16, false, Image.FORMAT_RGBA8)
 	var paths: Array = []
-	for pose: String in ["speaking", "pleased", "displeased"]:
+	for pose: String in ["speaking", "pleased", "amused", "displeased"]:
 		var path := CharacterPortrait.FULL_PNG_DIR + "char_steward__%s.png" % pose
 		paths.append(path)
 		UiPalette.art_cache[path] = ImageTexture.create_from_image(img)
@@ -793,7 +793,7 @@ func test_the_face_changes_before_the_outcome_line() -> void:
 	c.reply_buttons()[0].pressed.emit()
 	await wait_process_frames(2)
 	var drawn := c.figure_drawn_pose()
-	assert_true(drawn in ["pleased", "displeased"], drawn)
+	assert_true(drawn in ["pleased", "amused", "displeased"], drawn)
 	var art: Control = c.get_node("%FigureArt")
 	assert_not_null(art.get_node_or_null("OutgoingPortrait"), "the old pose fades out under the new")
 	assert_eq(c.said_text(), said0, "the line waits for the face")

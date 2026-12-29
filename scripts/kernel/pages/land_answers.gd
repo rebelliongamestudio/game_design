@@ -175,6 +175,19 @@ func new_walls() -> Array[String]:
 	return TownWalls.standing(_state())
 
 
+## The cells of land laid waste, each with what is left of its fire, 1 to 1000 (ScorchedLand.burnt_permille).
+func burnt_cells() -> Dictionary[int, int]:
+	var state := _state()
+	var out: Dictionary[int, int] = {}
+	if state == null:
+		return out
+	var left := ScorchedLand.burnt_permille(state)
+	for province in left:
+		for cell in state.hazards[ScorchedLand.hazard_of(province)].cells:
+			out[cell] = left[province]
+	return out
+
+
 # --- What a place is called ---------------------------------------------------------------
 
 ## What lies at a point (pack px): its manor and province, or the open sea. A name, or a message.

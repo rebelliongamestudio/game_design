@@ -831,6 +831,9 @@ msgstr "a pursuit"
 msgid "battle.phase.ranged"
 msgstr "an exchange of shots"
 
+msgid "battle.phase.braced"
+msgstr "a charge into spears"
+
 msgid "battle.phase.shock"
 msgstr "a mounted charge"
 
@@ -1283,6 +1286,9 @@ msgstr "their foot will close up behind their shields and wait"
 msgid "battle.tactic.foe.volley"
 msgstr "their archers will loose in volleys"
 
+msgid "battle.tactic.into_spears"
+msgstr "The men before them set their spears: in the charge these horse lose {percent}% more of their own."
+
 msgid "battle.tactic.name.advance"
 msgstr "Advance"
 
@@ -1395,11 +1401,20 @@ msgstr "winter"
 msgid "calendar.season_year"
 msgstr "{Season} · Year {year}"
 
+msgid "campaign.damaged_save"
+msgstr "The save file cannot be read: it is damaged. The file has not been changed."
+
 msgid "campaign.day_stopped"
 msgstr "The day's resolution stopped: {why}"
 
 msgid "campaign.invalid"
 msgstr "This reign cannot begin: {why}"
+
+msgid "campaign.map_missing"
+msgstr "This realm was played on a map this copy of the game lacks ({map}). The save file has not been changed."
+
+msgid "campaign.newer_save"
+msgstr "This realm was saved by a newer version of the game. Update the game to continue it. The save file has not been changed."
 
 msgid "campaign.no_save"
 msgstr "No saved realm found."

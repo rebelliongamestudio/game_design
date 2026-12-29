@@ -30,6 +30,8 @@ var step_px := 16
 var size := Vector2i.ONE
 ## Texel → cell id (-1 water), row-major; cut once per pack.
 var _cells := PackedInt32Array()
+## Land cell -> its texels, row-major.
+var __texels_of: Dictionary[int, Array] = {}
 ## Texel → ordinal in _prov_codes, cut again when a manor changes province,
 ## and how much of its province's weather it wears (the CELL, below).
 var _texel_prov := PackedInt32Array()
@@ -57,6 +59,8 @@ func _init(repo: DataRepository, p_look: Map3DWeatherLook = null) -> void:
 			var c := img.get_pixel(x, y)
 			var id := int(round(c.r * 255.0)) + int(round(c.g * 255.0)) * 256
 			_cells[j * size.x + i] = id if repo.cells.has(id) else -1
+			if _cells[j * size.x + i] >= 0:
+				(__texels_of.get_or_add(id, []) as Array).append(j * size.x + i)
 
 
 ## The pack's world_cell_index.png read as a file (it is data: R + G × 256,
@@ -179,6 +183,19 @@ func build_kinds(repo: DataRepository, kinds: Dictionary[String, String]) -> Dra
 	out.ground = Image.create_from_data(size.x, size.y, false, Image.FORMAT_RGBA8, g)
 	out.fall = Image.create_from_data(size.x, size.y, false, Image.FORMAT_RGB8, out_f)
 	out.kinds = kinds
+	return out
+
+
+## The scorched land (ScorchedLand) as the ground wears it, one byte a texel: `left` is what is left of the fire by
+## cell, 0..1. The whole land that burned, not a weather's cell round its middle; its edges softened as a weather's.
+func scorch(left: Dictionary[int, float]) -> Image:
+	var bytes := PackedByteArray()
+	bytes.resize(size.x * size.y)
+	for cell in left:
+		for t: int in __texels_of.get(cell, []):
+			bytes[t] = int(left[cell] * 255.0 + 0.5)
+	var out := Image.create_from_data(size.x, size.y, false, Image.FORMAT_R8, bytes)
+	_blur(out, look.field_blur_halvings)
 	return out
 
 
