@@ -155,9 +155,9 @@ func show_parley(view: DecisionView.Called) -> void:
 		button.text = Words.say(d, s, "ui.battle.parley.champion", {"name": man.name, "odds": option.odds_word})
 		var told := Words.say(d, s, "ui.battle.parley.man", {"name": man.name, "house": man.house, "martial": man.martial,
 			"boldness": man.boldness, "worst_lower": option.worst})
-		told += " " + __joined(option.stake)
 		if not option.price.is_empty():
 			told += " " + __joined(option.price)
+		told += " " + __joined(option.stake)   # the man he meets comes last: the rest is of him
 		if _first_man == null:   # what is staked stands beside the odds before any man is pointed at
 			__called = told
 		__add_man(button, man, told)

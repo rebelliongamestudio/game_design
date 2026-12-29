@@ -113,6 +113,72 @@ func test_the_duel_is_watched_before_it_is_told() -> void:
 	assert_almost_eq(view._ctx.cam.distance, before, 1.0, "and the camera stands where it stood")
 
 
+## The champions ride, the window folded over them.
+func _to_ride(speed: int) -> GameRoot:
+	var root: GameRoot = await _to_parley(speed)
+	_first_champion(_parley(root)).pressed.emit()
+	await wait_until(func() -> bool:
+		root._process(0.0)
+		return root.reign_screen().map3d_view().is_showing_untold(), SHOW_LIMIT_S)
+	assert_true(root.reign_screen().map3d_view().is_showing_untold(), "the champions ride")
+	return root
+
+
+## The outcome stands before the player, and once it is read the clock runs on at `speed`.
+func _told_then_runs_on(root: GameRoot, speed: int) -> void:
+	var parley := _parley(root)
+	var go_on: Button = parley.find_child("GoOn", true, false)
+	await _until_told(root, go_on)
+	assert_true(go_on.is_visible_in_tree(), "the outcome is told")
+	assert_true(session.clock.is_holding("parley_result"), "and the clock waits until it is read")
+	go_on.pressed.emit()
+	assert_false(session.clock.is_holding("parley_result"))
+	assert_eq(session.clock.speed, speed, "the clock runs on")
+
+
+func test_the_war_room_opened_over_the_ride_leaves_the_outcome_to_be_told() -> void:
+	var root: GameRoot = await _to_ride(2)
+	var parley := _parley(root)
+	root.bottom_bar().button("WAR ROOM").pressed.emit()
+	await wait_process_frames(3)
+	root._process(0.0)
+	assert_true(root.war_room_screen().visible, "the room opens")
+	assert_false(parley.visible, "nothing of the duel stands over the room")
+	assert_true(session.clock.is_holding("parley_result"), "no day passes over an outcome not told")
+	(root.war_room_screen().get_node("%Close") as Button).pressed.emit()
+	await wait_process_frames(3)
+	await _told_then_runs_on(root, 2)
+
+
+func test_another_screen_opened_over_the_ride_tells_the_outcome() -> void:
+	var root: GameRoot = await _to_ride(2)
+	root._switch_to(GameShell.State.CONVERSATION)
+	await wait_process_frames(2)
+	await _told_then_runs_on(root, 2)
+
+
+func test_the_pause_menu_over_the_ride_leaves_the_outcome_standing_under_it() -> void:
+	var root: GameRoot = await _to_ride(2)
+	root.toggle_pause_menu()
+	assert_true(root.pause_menu().visible)
+	await _until_told(root, _parley(root).find_child("GoOn", true, false))
+	root.toggle_pause_menu()
+	assert_false(root.pause_menu().visible)
+	await _told_then_runs_on(root, 2)
+
+
+## A reign loaded over the ride has nothing to tell of the one it replaced, and its clock is free.
+func test_a_reign_loaded_over_the_ride_is_told_nothing_of_the_old_one() -> void:
+	var root: GameRoot = await _to_ride(2)
+	assert_true(session.run(&"save_campaign", [session.save_path, session.clock.resume_speed]))
+	await root.load_saved_reign()
+	for i: int in 3:
+		root._process(0.0)
+		await wait_process_frames(1)
+	assert_false(_parley(root).visible, "the letters tell what the save already holds")
+	assert_false(session.clock.is_holding("parley_result"), "nothing holds the clock")
+
+
 func test_the_result_read_resumes_at_the_remembered_speed() -> void:
 	var root: GameRoot = await _to_parley(4)
 	var parley := _parley(root)

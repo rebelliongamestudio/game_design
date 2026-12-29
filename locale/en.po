@@ -616,7 +616,7 @@ msgid "battle.duel.price.chosen"
 msgstr "{character} is proud to be chosen: {amount} more regard for you."
 
 msgid "battle.duel.price.house"
-msgstr "If he falls, each of House {house} in the realm thinks {amount} less of you."
+msgstr "If {character} falls, each of House {house} in the realm thinks {amount} less of you."
 
 msgid "battle.duel.price.legitimacy"
 msgstr "The crown loses {amount} legitimacy."
@@ -637,7 +637,7 @@ msgid "battle.duel.stake.foe_wounded"
 msgstr "{character}, if beaten, is wounded at worst."
 
 msgid "battle.duel.stake.morale"
-msgstr "The winner's side gains {amount} morale, the loser's side loses as much."
+msgstr "Morale: +{amount} for the winner's side, −{amount} for the loser's."
 
 msgid "battle.duel.worst.captured"
 msgstr "Taken prisoner."

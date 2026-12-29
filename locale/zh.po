@@ -584,7 +584,7 @@ msgid "battle.duel.price.chosen"
 msgstr "{character}以入选为荣，对你的好感增加 {amount}。"
 
 msgid "battle.duel.price.house"
-msgstr "若他阵亡，{house}家族在国中每人对你的好感减少 {amount}。"
+msgstr "{character}若阵亡，{house}家族在国中每人对你的好感减少 {amount}。"
 
 msgid "battle.duel.price.legitimacy"
 msgstr "正统性减少 {amount}。"

@@ -64,11 +64,12 @@ func make_parley() -> void:
 	parley.decision_selected.connect(__on_parley_selected)
 	parley.to_battle.connect(__on_parley_read)
 	parley.go_on.connect(__on_parley_read)
-	# the result holds the clock while it stands; however it closes, the hold goes with it
+	# the result holds the clock while it stands; however it closes, the hold goes with it, but not while the
+	# outcome has yet to be told
 	parley.visibility_changed.connect(func() -> void:
-		if not parley.visible:
+		if not parley.visible and not __tell.is_valid():
 			host.session.clock.release("parley_result"))
-	host.place_overlay(parley, func(new_state: GameShell.State) -> void: if new_state == GameShell.State.MENU: parley.hide())
+	host.place_overlay(parley, func(new_state: GameShell.State) -> void: if new_state == GameShell.State.MENU: forget_parley())
 
 
 ## The choice of tactics, made after the parley's window.
@@ -340,14 +341,25 @@ func __watch(tell: Callable) -> void:
 	__fit_encounter()
 
 
-## Each frame while an outcome waits to be told.
+## The parley's window of a reign that is left or replaced closes, and what it had still to tell is dropped.
+func forget_parley() -> void:
+	__tell = Callable()
+	parley.hide()
+	host.session.clock.release("parley_result")   # it may have been closed already, over an outcome not told
+
+
+## Each frame while an outcome waits to be told. The WAR ROOM closes the window over the show: the clock stays
+## held, and the show goes on as the room is left. On a screen without a map the outcome opens at once.
 func __watch_on() -> void:
-	if not __tell.is_valid():
+	if not __tell.is_valid() or (host.war_room_screen() != null and host.war_room_screen().visible):
 		return
 	var view := __map3d()
-	if not parley.visible or view == null:   # the window was closed over it: the letters tell it
-		__tell = Callable()
+	if view == null:
+		__tell_outcome()
 		return
+	if not parley.visible:
+		parley.show_watching()
+		__fit_encounter()
 	var data := host.session.kernel.data
 	if view.is_showing_untold():
 		if not __rides:
