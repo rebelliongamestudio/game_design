@@ -47,7 +47,7 @@ The decisions about what to show stay pure functions where a test can call them 
 | The order being aimed and the supply pick | `Map3DAim`, one per map view (`Map3DOrderView.aim`) | the order menus; `Map3DRouteEdit` bends the waypoints |
 | Whether the regiments show, symbols or figures, the ground's theme | `Map3DDisplayMode` | the view, from `set_military`, `set_manor_theme` and the camera's distance |
 | The sky's hour (a look with its own pace; no rule reads it) | `Map3DDaylight`, one for every view | its `step` in the view's frame, by the date or on its own (`mode`, the player's choice); the title sets it. The light (`Map3DSun`), the sky (`Map3DSky`) and the shader globals `daylight` and `night_lamps` take it from there |
-| DEV MODE | `Map3DGameView.dev` | the view's `set_dev_mode` (it changes which regiments the map reads) |
+| DEV MODE | `Map3DGameView.dev` | `DevMode.on`; the view is told by `dev_mode_switched` (it changes which regiments the map reads) |
 | The camps' snapshot | `Map3DUnitCamps` | the view's `apply_snapshot`, with a `Map3DSnapshot` (`CampMapBridge` makes it) |
 
 - **The enemy's supply roads and camps are what the kernel says the crown knows** (`EnemyFood.roads`, `known_camps`). `Map3DEnemyRoads` asks for them once a day, in a share of a frame, lays the lines and tells `Map3DHudEnemyCamps` where its plates and the news's age go. Neither reads a host's state.
@@ -140,7 +140,7 @@ A part gets the narrow views it reads, never the whole map. They are four:
 - The signals: the five above, plus `object_selected` (a `MapTarget`, `null` when nothing is selected any more), `country_hovered`.
 - Creating and feeding: `create`, `scene_path_for`, `has_scene`, `feed`, `context`.
 - Life: `activate`, `deactivate`, `load_step`, `is_loaded`, `release_world`.
-- Commands: `set_quality` / `quality_tier`, `set_dev_mode`, `set_manor_theme`, `set_military`, `refresh_borders`, `look_at_pack`, `look_from`, `weigh_tactics`, `look_at_battle`, `look_at_home`, `select_object`, `select_armies`, `pick_at`, `opens_stack`, `show_supply`, `apply_snapshot`, `apply_battle_snapshot`.
+- Commands: `set_quality` / `quality_tier`, `dev_mode_switched`, `set_manor_theme`, `set_military`, `refresh_borders`, `look_at_pack`, `look_from`, `weigh_tactics`, `look_at_battle`, `look_at_home`, `select_object`, `select_armies`, `pick_at`, `opens_stack`, `show_supply`, `apply_snapshot`, `apply_battle_snapshot`.
 - `unit_pack_positions`, read by the WAR ROOM.
 - `layer_names` / `set_layer_visible`, used by the bench.
 - The `Map3DOrderView` methods.

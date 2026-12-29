@@ -11,15 +11,15 @@ extends RefCounted
 ## map_army_*.
 
 
-## A unit to give a counter: its row and where it is drawn.
+## A unit to give a counter: its sign and where it is drawn.
 class Point:
-	var reg: Unit = null  ## the roster row
+	var sign: UnitSign = null
 	var pos := Vector2.ZERO  ## the map's screen px
-	var text := ""  ## what the counter says; "": its headcount
+	var text := ""  ## what the counter says: its headcount, or an estimate of it
 
-	static func at(p_reg: Unit, p_pos: Vector2, p_text := "") -> Point:
+	static func at(p_sign: UnitSign, p_pos: Vector2, p_text: String) -> Point:
 		var out := Point.new()
-		out.reg = p_reg
+		out.sign = p_sign
 		out.pos = p_pos
 		out.text = p_text
 		return out
@@ -27,7 +27,8 @@ class Point:
 
 ## The counters for `points` at
 ## height `h`: an ArmyCounter a unit. Spread by Map3DDeclutter in priority order — `first` (the
-## selected codes), the royal household, then by men, then by code — so no
+## selected codes), the royal household, then as `points` come, the largest
+## first (UnitAnswers.largest_first) — so no
 ## counter covers an obstacle (a settlement mark, a 3D piece) or another: the
 ## first never moves, each other takes the nearest clear place out to
 ## map3d_declutter_max_px, else the clearest it found (never hidden). Two
@@ -41,33 +42,32 @@ static func layout(repo: DataRepository, points: Array[Point], h: float, obstacl
 	var out: Array = []
 	var colors: Dictionary = {}  # kingdom -> count_color, once a layout
 	for p: Point in points:
-		var r := p.reg
+		var seen := p.sign
 		var sp := p.pos
-		var code := r.regiment_code
-		var strength := ArmySystem.headcount(repo, r)
-		var naval := r.is_naval
-		var royal := r.is_royal
-		var text := p.text if p.text != "" else str(int(strength))  # a fogged foe's: an estimate (Map3DHudArmies)
+		var code := seen.code
+		var naval := seen.is_naval
+		var royal := seen.is_royal
+		var text := p.text
 		var font_px := maxi(int(round(h * repo.bal("map_army_font_frac"))), 1)
 		var count_w := maxf(h, ManorBadges.text_width(font, text, font_px) + pad * 2.0)
 		var w := h + count_w
-		var kingdom := r.kingdom_code if r.kingdom_code != "" else mine
+		var kingdom := seen.realm if seen.realm != "" else mine
 		if not colors.has(kingdom):
 			colors[kingdom] = count_color(repo, kingdom)
 		var c := ArmyCounter.new()
 		c.code = code
 		c.pos = sp
-		c.size = strength
+		c.place = out.size()
 		c.text = text
 		c.font_px = font_px
 		c.rect = Rect2(sp - Vector2(w, h) / 2.0, Vector2(w, h))
 		c.glyph = "fleet" if naval else ("crown" if royal else "army")
-		c.piece = Units.piece_of(repo, r)
+		c.piece = seen.piece
 		c.color = colors[kingdom]
 		c.naval = naval
 		c.royal = royal
 		out.append(c)
-	# Priority: the selected, the royal household, then by men, then code.
+	# Priority: the selected, the royal household, then in the order they came.
 	out.sort_custom(func(a: ArmyCounter, b: ArmyCounter) -> bool:
 		var sa := first.has(a.code)
 		var sb := first.has(b.code)
@@ -75,9 +75,7 @@ static func layout(repo: DataRepository, points: Array[Point], h: float, obstacl
 			return sa
 		if a.royal != b.royal:
 			return a.royal
-		if a.size != b.size:
-			return a.size > b.size
-		return a.code < b.code)
+		return a.place < b.place)
 	var room := outline_px(repo) + repo.bal("map_army_stack_gap_px") * 0.5
 	var boxes: Array = out.map(func(m: ArmyCounter) -> Rect2: return m.rect.grow(room))
 	var hide: Array = out.map(func(_m: ArmyCounter) -> bool: return false)

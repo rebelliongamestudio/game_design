@@ -11,6 +11,10 @@ var s: GameState
 var ctx: Map3DContext
 
 
+func after_each() -> void:
+	DevMode.on = false
+
+
 func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.campaign(repo, 11)
@@ -23,8 +27,8 @@ func before_each() -> void:
 
 func _codes(rows: Array) -> Array:
 	var out: Array = []
-	for reg: Unit in rows:
-		out.append(reg.regiment_code)
+	for row: Object in rows:
+		out.append(row.code if row is UnitSign else (row as Unit).regiment_code)
 	out.sort()
 	return out
 
@@ -58,7 +62,7 @@ func test_out_of_dev_mode_the_map_draws_the_seen_foe_and_not_the_unseen() -> voi
 
 func test_dev_mode_is_unchanged() -> void:
 	_two_foes()
-	ctx.game.dev = true
+	DevMode.on = true
 	assert_eq(_codes(ctx.game.regiments()), _codes(ArmySystem.roster(repo, s).values()), "every realm's units")
 	assert_eq(ctx.game.ghosts().size(), 0, "no ghost: everything stands")
 	assert_false(ctx.game.fogged(String(s.foes.keys()[0])))

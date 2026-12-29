@@ -1503,7 +1503,7 @@ func _process(_delta: float) -> void:
 					node.set(String(st[1]), st[2])
 					print("set %s:%s = %s" % [st[0], st[1], node.get(String(st[1]))])
 		if _dev:
-			v3.set_dev_mode(true)
+			v3.dev_mode_switched()
 		if _weather != "":
 			v3._weather.set_override(_weather)
 		frame_camera(v3)
@@ -3022,8 +3022,8 @@ func battle_capture_check(ctx: Map3DContext, measured: Dictionary, loaded_hash: 
 func battle_capture_source(ctx: Map3DContext) -> Dictionary:
 	var source: Dictionary = {}
 	var count := 0
-	for reg: Unit in ctx.game.regiments():
-		var code := reg.regiment_code
+	for reg in ctx.game.regiments():
+		var code := reg.code
 		var sampled := Map3DBattleGroups.sample(ctx, ctx.game, code)
 		if sampled != null:
 			var rows := sampled.groups.map(func(group: Map3DPiece.Group) -> Dictionary: return {"slot": group.slot,

@@ -125,13 +125,14 @@ func __sort(ctx: Map3DContext, game: Map3DGameView, pieces: Dictionary) -> void:
 		var held := __snapshot.camps[code].stands
 		if not pieces.has(code) or held.site == null or held.phase == CampSystem.NONE:
 			continue
-		if __wanted.has(held.site.at()) and __wanted[held.site.at()].code != "":
+		var seen := game.units.sign_of(code)
+		if seen == null or __wanted.has(held.site.at()) and __wanted[held.site.at()].code != "":
 			continue  # another lives on that very metre: it is drawn itself
 		var want := Want.new()
 		want.code = code
 		want.phase = held.phase
 		want.size = size_for(ctx.repo, game.sight.men_drawn(code))
-		want.cloth = Map3DUnitDress.cloth_of(ctx.repo, game.units.row(code))
+		want.cloth = Map3DUnitDress.cloth_of(ctx.repo, seen)
 		__wanted[held.site.at()] = want
 
 

@@ -162,12 +162,11 @@ static func placed(model: String, figures: Array[Node3D]) -> Map3DPiece:
 	return out
 
 
-## The figure a regiment is drawn with, an army_models.tres / army_art.csv key:
-## its roster row's `figure` when the art has that row (a town militia's,
-## TownMilitia.FIGURE), else its piece (Units.piece_of).
-static func figure_of(repo: DataRepository, reg: Unit) -> String:
-	var figure := reg.figure
-	return figure if LookTables.all().army_art.has(figure) else Units.piece_of(repo, reg)
+## The figure a unit is drawn with, an army_models.tres / army_art.csv key:
+## its sign's `figure` when the art has that row (a town militia's,
+## TownMilitia.FIGURE), else its piece.
+static func figure_of(seen: UnitSign) -> String:
+	return seen.figure if LookTables.all().army_art.has(seen.figure) else seen.piece
 
 
 ## What `b`'s figures step with in a battle, where army_art.csv measures a clip of its own for it
@@ -185,27 +184,27 @@ static func __measure_step(b: Map3DPieceBuild) -> void:
 ## A regiment's piece (piece) from its figure's model (army_models.tres, loaded once
 ## and kept between views) and army_art.csv row, `figures` strong; null for an
 ## empty row, no figures or an arm with no model (a fleet).
-static func of_regiment(repo: DataRepository, reg: Unit, figures: int, gap: float) -> Map3DPiece:
-	if reg == null or figures <= 0:
+static func of_regiment(repo: DataRepository, seen: UnitSign, figures: int, gap: float) -> Map3DPiece:
+	if seen == null or figures <= 0:
 		return null
-	var model := figure_of(repo, reg)
+	var model := figure_of(seen)
 	var path := GameArt.path(GameArt.ARMY_MODELS, model)
 	var scene := Map3DAssetCache.scene(path) if path != "" else null
 	if path != "" and scene == null:
 		Map3DWorldLoader.warn_once("units:" + path, "map3d units: no model at " + path)
 	if scene == null:
 		return null
-	var built := piece(repo, scene, LookTables.all().figure_art(model), reg.regiment_code, figures, gap)
+	var built := piece(repo, scene, LookTables.all().figure_art(model), seen.code, figures, gap)
 	if built == null:
 		return null
 	var b := built.build
 	b.model = model  # keys its march's sound (Map3DUnitSound)
-	b.footprint = Units.piece_of(repo, reg)
+	b.footprint = seen.piece
 	__measure_step(b)
 	if b.exact_pace:  # each man his own height and cadence (Map3DMarchLag.stature)
 		var spread := repo.bal("map3d_march_stature_spread")
 		b.statures = range(b.figs.size()).map(func(i: int) -> float:
-			return Map3DMarchLag.stature(reg.regiment_code, i, spread))
+			return Map3DMarchLag.stature(seen.code, i, spread))
 		for i in b.figs.size():
 			(b.figs[i] as Node3D).scale = Vector3.ONE * float(b.statures[i])
 		b.figure_extent *= float(b.statures.max())

@@ -143,14 +143,14 @@ static func march_rate(pace: float, arm_stride: float, arm_clip_s: float, arm_k:
 
 
 ## Hangs, keeps or frees the commander of `piece` (a piece of the Units layer, in the tree) for
-## its roster row `reg`; `flags` is the layer's realm flag table.
-static func sync(repo: DataRepository, piece: Map3DPiece, reg: Unit, flags: ArtTable) -> void:
+## its unit, `seen`; `flags` is the layer's realm flag table.
+static func sync(repo: DataRepository, piece: Map3DPiece, seen: UnitSign, flags: ArtTable) -> void:
 	var root := piece.build.node
 	var layer := root.get_parent() as Map3DLayerUnits if root != null else null
 	if layer == null or layer.ctx == null:
 		return
 	var rider := root.get_node_or_null(NAME) as Map3DCommanderRider
-	if not leads(reg.regiment_code, layer.game.units):
+	if not leads(seen.code, layer.game.units):
 		if rider != null:
 			rider.free()
 		return
@@ -176,7 +176,7 @@ static func sync(repo: DataRepository, piece: Map3DPiece, reg: Unit, flags: ArtT
 		# frame ends: its rider says where he stood, and this one rides on from there
 		for old: Node in layer.get_children():
 			var was := old.get_node_or_null(NAME) as Map3DCommanderRider if old.is_queued_for_deletion() else null
-			if was != null and was._drawn and was._code == reg.regiment_code and was.is_visible_in_tree():
+			if was != null and was._drawn and was._code == seen.code and was.is_visible_in_tree():
 				rider._from = Stand.new(Vector2(was.global_position.x, was.global_position.z), was.global_rotation.y)
 				rider._state = was._state
 	rider._repo = repo
@@ -185,14 +185,14 @@ static func sync(repo: DataRepository, piece: Map3DPiece, reg: Unit, flags: ArtT
 	rider._cam = layer.cam
 	rider._layer = layer
 	rider._piece = piece
-	rider._code = reg.regiment_code
+	rider._code = seen.code
 	rider._turn = deg_to_rad(layer.turn_deg_per_s)
 	rider._gallops = LookTables.all().figure_art(piece.build.model).commander_gallops
 	rider._stood = []
 	rider._rest = []
 	Map3DCommanderFigure.set_flag(rider._figure,
-		Map3DNationalFlag.texture_for(repo, flags, reg.kingdom_code))
-	Map3DCommanderFigure.set_tint(rider._figure, repo, reg.kingdom_code)
+		Map3DNationalFlag.texture_for(repo, flags, seen.realm))
+	Map3DCommanderFigure.set_tint(rider._figure, repo, seen.realm)
 
 
 ## The commander of `piece`, null when it has none (tests, the bench).

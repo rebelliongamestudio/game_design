@@ -21,9 +21,9 @@ func _half_extents(repo: DataRepository, state: GameState) -> Dictionary:
 	for code: String in ArmySystem.roster(repo, state):
 		var reg := Units.row(repo, code, state)
 		var arm := Units.arm_of(repo, reg)
-		if Map3DFormation.figure_of(repo, reg) != arm:
+		if Map3DFormation.figure_of(UnitSign.of(repo, reg)) != arm:
 			continue  # a royal unit rides whatever its arm, whose radius it has
-		var built := Map3DFormation.of_regiment(repo, reg,
+		var built := Map3DFormation.of_regiment(repo, UnitSign.of(repo, reg),
 			Map3DBlock.figures(repo, ArmySystem.fit_count(repo, state, code)), 1.6)
 		if built == null:
 			continue

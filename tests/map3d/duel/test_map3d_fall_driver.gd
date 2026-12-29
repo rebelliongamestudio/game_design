@@ -248,11 +248,11 @@ func test_sync_shows_one_fall_for_each_figure_lost() -> void:
 	piece.battle.sample_key = _sampled([100, 100, 100, 100, 100, 100, 100, 100]).key()
 	var reg: Unit = Units.regiments_of(repo, repo.resolve_realm("player_realm"))[0].clone()
 	reg.regiment_code = "A"
-	Map3DBattleGroups.sync(repo, reg, piece, _sampled([100, 100, 100, 100, 100, 100, 100, 60]), driver)
+	Map3DBattleGroups.sync(repo, UnitSign.of(repo, reg), piece, _sampled([100, 100, 100, 100, 100, 100, 100, 60]), driver)
 	assert_eq(piece.build.figures, 8)
 	for man: Map3DPiece in men:
 		assert_ne(man.build.anims[0].current_animation, "DEATH", "men lost, but no figure: nobody falls")
-	Map3DBattleGroups.sync(repo, reg, piece, _sampled([100, 100, 100, 100, 100, 100, 100]), driver)
+	Map3DBattleGroups.sync(repo, UnitSign.of(repo, reg), piece, _sampled([100, 100, 100, 100, 100, 100, 100]), driver)
 	assert_eq((men[3] as Map3DPiece).build.anims[0].current_animation, "DEATH", "the front man of the last file")
 	assert_true(is_same(piece.battle.groups[3].figure, men[7]), "the man behind him has his place")
 	assert_true((men[7] as Map3DPiece).figure.step_up, "and walks up into it")

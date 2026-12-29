@@ -144,7 +144,8 @@ func day_of(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, code: 
 	var held: Regiment = st.regiments.get(code) if st != null else null
 	# the record and its change key: an edit in place moves one, a clone replaces the other
 	var key := [held, held.revision if held != null else 0, st.absolute_day(), st.next_courier_id, st.couriers.size()] if st != null else []
-	if not _days.has(code) or _days[code].key != key:
+	# a foe gone out of sight while his piece still stands walks the day he had: where he is now nobody saw
+	if not _days.has(code) or (_days[code].key != key and game.units.has(code)):
 		var here := target_xz(ctx, game, code)
 		var day := Map3DDayMarch.of(ctx.repo, game.units, code, ctx.meta, here, _shown_xz.get(code, here),
 			game.march_share())

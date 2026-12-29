@@ -4,22 +4,93 @@ extends KernelAnswers
 ## asks by a unit's code and gets a value; it hands in neither the tables nor the state. Rules inside the
 ## kernel go on asking Units, ArmyRoute and the others, which these answers come from.
 ##
-## Nothing is kept between two questions: a kept answer costs a question of the state and the revision, as much
-## as working out where a unit stands.
+## Of a unit that is not the crown's they tell what is seen of it (`sign_of`, where it stands and what it does)
+## while the crown sees it, and answer as for a code with no row while it does not. How many it has, what it
+## carries and where it is bound for they never tell: `kernel.sight` says what may be known. In DEV MODE all of
+## it is told. A name is told of any unit (`label_of`, `realm_of`, `is_foe`): the king's letters name them.
+##
+## Nothing is kept between two questions but the signs, each while its unit's row stays as it is: a kept answer
+## costs a question of the state and the revision, as much as working out where a unit stands.
+
+## A sign and the row it was made from.
+class Kept:
+	var row: Unit
+	var revision := 0
+	var sign: UnitSign
+
+var __sight: SightAnswers
+var __signs: Dictionary[String, Kept] = {}
+
+
+## `sight`: the same holder's, so that who is seen is worked out once; its own when none is given.
+func _init(repo: DataRepository, state_fn: Callable, revision_fn := Callable(), sight: SightAnswers = null) -> void:
+	super(repo, state_fn, revision_fn)
+	__sight = sight if sight != null else SightAnswers.new(repo, state_fn, revision_fn)
+
+
+## Whether everything of `code` may be told: it is the crown's, or DEV MODE is on.
+func __is_open(state: GameState, code: String) -> bool:
+	return DevMode.on or (state != null and state.regiments.has(code)) \
+		or Units.realm_of(_repo, code, state) == _repo.resolve_realm("player_realm")
+
+## Whether the crown sees it, or knows it as its own.
+func __is_shown(state: GameState, code: String) -> bool:
+	if state != null and state.regiments.has(code):   # most questions are about these
+		return true
+	return __is_open(state, code) or __sight.sees(code)
 
 # --- Who it is ------------------------------------------------------------------
 
-## Its row on the roster, the kernel's own (read it, never write it); null when there is none.
+## Whether there is such a unit and the crown sees it, or it is its own.
+func has(code: String) -> bool:
+	var state := _state()
+	return Units.row(_repo, code, state) != null and __is_shown(state, code)
+
+## What is seen of it; null when there is none, or the crown does not see it.
+func sign_of(code: String) -> UnitSign:
+	var state := _state()
+	var unit := Units.row(_repo, code, state)
+	return __sign(code, unit) if unit != null and __is_shown(state, code) else null
+
+func __sign(code: String, unit: Unit) -> UnitSign:
+	var kept: Kept = __signs.get(code)
+	if kept == null or not is_same(kept.row, unit) or kept.revision != unit.revision:
+		kept = Kept.new()
+		kept.row = unit
+		kept.revision = unit.revision
+		kept.sign = UnitSign.of(_repo, unit)
+		__signs[code] = kept
+	return kept.sign
+
+## Every unit there is to see: the crown's in code order, then the foes in sight; in DEV MODE every realm's.
+func signs() -> Array[UnitSign]:
+	return _once(&"signs", func() -> Array[UnitSign]:
+		var out: Array[UnitSign] = []
+		var rows := ArmySystem.roster(_repo, _state())
+		for code: String in rows if DevMode.on else __sight.units():
+			out.append(__sign(code, rows[code]))
+		return out)
+
+## The units `codes`, the largest first, equals by code. The order tells who has more, a foe's among them, though
+## never how many: it is the order the flat counters make way for each other in.
+func largest_first(codes: Array[String]) -> Array[String]:
+	var men: Dictionary[String, int] = {}
+	for code in codes:
+		men[code] = ArmySystem.headcount(_repo, Units.row(_repo, code, _state()))
+	var out := codes.duplicate()
+	out.sort_custom(func(a: String, b: String) -> bool: return men[a] > men[b] or (men[a] == men[b] and a < b))
+	return out
+
+## The row of one of the crown's units on the roster, the kernel's own (read it, never write it); null when there
+## is none, and for another realm's.
 func row(code: String) -> Unit:
-	return Units.row(_repo, code, _state())
+	var state := _state()
+	return Units.row(_repo, code, state) if __is_open(state, code) else null
 
-## Every unit of every realm.
-func all() -> Array[Unit]:
-	return ArmySystem.roster(_repo, _state()).values()
-
-## A realm's units, in code order.
+## The units of the crown's realm, in code order; none for another realm.
 func of_realm(realm: String) -> Array[Unit]:
-	return Units.regiments_of(_repo, realm, _state())
+	var none: Array[Unit] = []
+	return Units.regiments_of(_repo, realm, _state()) if DevMode.on or realm == _repo.resolve_realm("player_realm") else none
 
 ## The units `codes` in the order a list shows them (ArmySystem.ordered).
 func ordered(codes: Array) -> Array:
@@ -42,7 +113,7 @@ func is_foe(code: String) -> bool:
 ## Who commands it, a character's id; "" for nobody.
 func commander_of(code: String) -> String:
 	var state := _state()
-	return UnitRoster.commander_of(state, code) if state != null else ""
+	return UnitRoster.commander_of(state, code) if state != null and __is_shown(state, code) else ""
 
 ## The army it marches in (ArmyGroup.id); "" for none.
 func group_of(code: String) -> String:
@@ -67,16 +138,18 @@ func may_join_a_group(code: String) -> bool:
 
 ## Where it stands, pack px: without a state where the pack puts it; the pack's origin for a code with no row.
 func position_of(code: String) -> Vector2:
-	return Units.place_of(_repo, _state(), code)
+	var state := _state()
+	return Units.place_of(_repo, state, code) if __is_shown(state, code) else Vector2.ZERO
 
 ## The same in whole metres, as its record holds it.
 func at_m(code: String) -> Vector2i:
-	return Units.at_m(_repo, _state(), code)
+	var state := _state()
+	return Units.at_m(_repo, state, code) if __is_shown(state, code) else Vector2i.ZERO
 
 ## ArmySystem.ORDER_MARCH, ORDER_GARRISON, or ORDER_STANDBY for one with no order.
 func order_of(code: String) -> String:
 	var state := _state()
-	return ArmyRoute.order_of(_repo, state, code) if state != null else ArmySystem.ORDER_STANDBY
+	return ArmyRoute.order_of(_repo, state, code) if state != null and __is_shown(state, code) else ArmySystem.ORDER_STANDBY
 
 ## The units on the march, by code; the foes' among them with `foes`. A unit without a record has not acted.
 func marching(foes := false) -> Dictionary[String, bool]:
@@ -96,34 +169,37 @@ func marching(foes := false) -> Dictionary[String, bool]:
 ## The front it holds, a unit vector in pack px; ZERO while it marches or holds none.
 func facing_of(code: String) -> Vector2:
 	var state := _state()
-	return ArmyRoute.facing_of(state, code) if state != null else Vector2.ZERO
+	return ArmyRoute.facing_of(state, code) if state != null and __is_shown(state, code) else Vector2.ZERO
 
 ## The way it is ordered to go; ZERO when it does not march.
 func heading_of(code: String) -> Vector2:
 	var state := _state()
-	return ArmyRoute.heading_of(_repo, state, code) if state != null else Vector2.ZERO
+	return ArmyRoute.heading_of(_repo, state, code) if state != null and __is_shown(state, code) else Vector2.ZERO
 
 ## Where its march ends, pack px; where it stands when it does not march.
 func destination_of(code: String) -> Vector2:
-	return ArmyRoute.destination_of(_repo, _state(), code)
+	var state := _state()
+	return ArmyRoute.destination_of(_repo, state, code) if __is_open(state, code) else position_of(code)
 
 ## The points its march bends through, pack px, as ordered.
 func waypoints_of(code: String) -> PackedVector2Array:
-	return ArmyRoute.waypoints_of(_repo, _state(), code)
+	var state := _state()
+	return ArmyRoute.waypoints_of(_repo, state, code) if __is_open(state, code) else PackedVector2Array()
 
 ## The road ahead of it, pack px, as it will walk it; empty when it does not march.
 func road_of(code: String) -> PackedVector2Array:
-	return ArmyRoute.route_px(_repo, _state(), code)
+	var state := _state()
+	return ArmyRoute.route_px(_repo, state, code) if __is_open(state, code) else PackedVector2Array()
 
 ## The metres it makes today; 0 for one that cannot march.
 func day_march_m(code: String) -> int:
 	var state := _state()
-	return ArmyRoute.day_march_m(_repo, state, code) if state != null else 0
+	return ArmyRoute.day_march_m(_repo, state, code) if state != null and __is_shown(state, code) else 0
 
-## What it walks today (ArmyMarch.day_walk_of); null with no reign.
+## What it walks today (ArmyMarch.day_walk_of), a foe in sight too: the map shows him walk it. Null with no reign.
 func day_walk_of(code: String) -> MarchWalk:
 	var state := _state()
-	if state == null:
+	if state == null or not __is_shown(state, code):
 		return null
 	var ground: MarchGround = null
 	if state.regiments.has(code) and state.regiments[code].order == ArmySystem.ORDER_MARCH:   # only a march reads it
@@ -135,24 +211,51 @@ func is_quartered(code: String) -> bool:
 	return CampSystem.is_quartered(_repo, _state(), code)
 
 
+# --- A march to be ordered ---------------------------------------------------------
+
+## The days it would march from `from` to `to`, pack px, through `waypoints`, setting out on `start_day`
+## (MarchForecast.march_days_between); 0 for one that cannot march, and for another realm's.
+func march_days(code: String, from: Vector2, to: Vector2, start_day: int, waypoints: Array) -> int:
+	var state := _state()
+	return MarchForecast.march_days_between(_repo, state, code, from, to, start_day, waypoints) if __is_open(state, code) else 0
+
+## The days until it stands at `to` when it is sent there now, its courier's ride among them.
+func arrival_days(code: String, to: Vector2, waypoints: Array) -> int:
+	var state := _state()
+	return MarchForecast.arrival_days(_repo, state, code, to, Vector2(-1, -1), -1, waypoints) if __is_open(state, code) else 0
+
+## What each load it may carry means for that march; `beside`, the units that march with it (MarchLoad.of).
+func loads(code: String, to: Vector2, waypoints: Array, beside: Array = []) -> Array[MarchLoad]:
+	var none: Array[MarchLoad] = []
+	var state := _state()
+	return MarchLoad.of(_repo, state, code, to, waypoints, beside) if __is_open(state, code) else none
+
+
 # --- Its people -------------------------------------------------------------------
 
-## Its people fit to fight.
+## Its people fit to fight; 0 for another realm's.
 func fit(code: String) -> int:
-	return ArmySystem.fit_count(_repo, _state(), code)
+	var state := _state()
+	return ArmySystem.fit_count(_repo, state, code) if __is_open(state, code) else 0
+
+## Whether anyone in it is fit to fight.
+func has_fit(code: String) -> bool:
+	var state := _state()
+	return __is_shown(state, code) and ArmySystem.fit_count(_repo, state, code) > 0
 
 ## Whether the fighting left nobody of it: its record is gone, or no one in it is fit and it was not taken.
 func has_fallen(code: String) -> bool:
 	var held := Units.record(_state(), code)
-	return held == null or not held.tie.captured and fit(code) == 0
+	return held == null or not held.tie.captured and ArmySystem.fit_count(_repo, _state(), code) == 0
 
 ## The days of food it carries (ArmyStores.carry_of).
 func carry_days(code: String) -> int:
-	return ArmyStores.carry_of(_repo, Units.record_or_start(_repo, _state(), code))
+	var state := _state()
+	return ArmyStores.carry_of(_repo, Units.record_or_start(_repo, state, code)) if __is_open(state, code) else 0
 
-## A realm's living people by arm.
-func people_by_arm(realm: String) -> Dictionary:
-	return ArmySystem.personnel_by_arm(_repo, _state(), realm)
+## The living people of the crown's units by arm.
+func people_by_arm() -> Dictionary:
+	return ArmySystem.personnel_by_arm(_repo, _state(), _repo.resolve_realm("player_realm"))
 
 ## The gold its drill takes.
 func drill_price(code: String) -> int:

@@ -344,6 +344,9 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
   answer up. `KernelAnswers`, the base of every subject's class, says when to begin anew.
 - Never keep a reference to a state dictionary across a new `revision`; the kernel may
   replace it.
+- **Another realm's unit** is answered for by what is seen of it: its `UnitSign`, where it stands, what it does. Out of
+  the crown's sight it is no unit at all, and its people, food, road and goal are never told (`row`, `fit` and the like
+  are the crown's own units'), save in DEV MODE. `kernel.sight` says what may be known of its strength.
 - The player sees only what reached the king. `Intel`, `Sight` and
   `BattlePresentation` decide that, and `kernel.sight` answers by them; a view never reads `foes` or `battles` to show the
   enemy's truth. In DEV MODE (`DevMode.on`) they show the truth, and what is hidden by other means is
@@ -354,7 +357,7 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 
 | Need | Call |
 |---|---|
-| The units | `kernel.units` (`UnitAnswers`), by a unit's code: `row`, `of_realm`, `label_of`, `realm_of`, `is_foe`, `commander_of`, `position_of`, `order_of`, `facing_of`, `destination_of`, `road_of`, `day_march_m`, `members_of` an army, `drill_price`, `burn_terms` and `km_to_camp` for an enemy camp, `fit` and the rest of its methods. The 3D map asks its own, `Map3DGameView.units`, which answers for the state the map was fed |
+| The units | `kernel.units` (`UnitAnswers`), by a unit's code: `has`, `sign_of` (a `UnitSign`: whose it is, its name, arm and picture), `label_of`, `realm_of`, `is_foe`, `commander_of`, `position_of`, `order_of`, `facing_of`, `destination_of`, `road_of`, `day_march_m`, `march_days`, `arrival_days`, `loads`, `members_of` an army, `drill_price`, `burn_terms` and `km_to_camp` for an enemy camp, `fit`, `has_fit` and the rest of its methods. The 3D map asks its own, `Map3DGameView.units`, which answers for the state the map was fed |
 | The people at court | `kernel.people` (`PeopleAnswers`): `present`, `reachable`, `listeners`, `speaker_for`, `addressed_absent`; by a person's id `ties_of`, `memory_of`, `knowledge_of`, `removal_of`, `is_dead`; `inquiry_told` |
 | Couriers and decrees | `kernel.couriers` (`CourierAnswers`): `days_to_unit`, `days_to`, `spy_days_to`, `fee_of`, `riding_march`, `setting_out`, `ride_ahead`; by a law's code `decree_reach`, `decree_quote`, `decree_untold`. The 3D map asks its own, `Map3DGameView.rides` |
 | What the king knows | `kernel.sight` (`SightAnswers`), the map's `Map3DGameView.sight`. The armies: `units` (codes: his own and the foes in sight), `foes`, `sees`, `ghosts`, `scouting`, `strengths`, `reckoned_men`, `men_drawn`, `reading_of`, `awaits_report`, `abandoned_camps`. The enemy's food: `enemy_roads`, `enemy_camps`. The land: `manors_in_full`, `manor_bars`, `manor_bar` |
