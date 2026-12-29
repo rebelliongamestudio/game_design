@@ -312,7 +312,7 @@ func test_he_comes_under_a_white_cloth_where_the_law_protects_him() -> void:
 	__decree_the_rites()
 	assert_eq(__a_month_in([CORINA, EDGAR], true), "c0_34s", "his son comes first")
 	__answer("cloak")
-	assert_eq(__month(), "c0_34t")
+	assert_eq(__month(), "c0_34ta")
 	__answer("home")
 	assert_eq([s.revolt.verdict, FactionSystem.stands(s, PARTY), (s.characters[AYMER] as Character).is_held()],
 		[Revolt.TERMS, false, false])
@@ -328,6 +328,18 @@ func test_half_of_the_crown_brings_him_back_to_court() -> void:
 	assert_true(FactionSystem.at_court(s, AYMER))
 	ChapterArcs.settle_month(data, s)
 	assert_eq(ChapterArcs.outcome_of(s, PARTY), "conceded")
+
+
+func test_a_son_who_is_held_goes_free_on_terms_and_stays_without_them() -> void:
+	for answer: String in ["home", "half", "away"]:
+		before_each()
+		__decree_the_rites()
+		assert_eq(__a_month_in([CORINA, EDGAR], true), "c0_34s")
+		__answer("cloak")
+		assert_eq(__month(), "c0_34ta")
+		__answer(answer)
+		assert_eq((s.characters[AYMER] as Character).is_held(), answer == "away")
+	assert_eq(__month(), "", "he does not bring the table twice")
 
 
 func test_a_war_won_ends_the_party_whatever_the_answer() -> void:

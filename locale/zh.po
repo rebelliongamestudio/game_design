@@ -3857,6 +3857,15 @@ msgstr "他坐了下来。有一阵子你们俩谁也想不出话说，都看着
 msgid "council.template.event_c0_34t_home.any.0.text"
 msgstr "他要弄清楚自己没有听错。没有人问？没有人问。他掏出那个本子看了看，好像不知道现在还拿它做什么。然后他把桌子折起来。有一条腿卡住了，你扶着，他来推。到了晚上，两边都在拆帐篷，互相盯了这么些日子的人，在互相借木槌。你兄长回家去了。他没有再到朝里来，也没有人叫他别来。"
 
+msgid "council.template.event_c0_34ta_away.any.0.text"
+msgstr "他点点头。他料到了，他说，不过总该问一声。桌子他自己折，凳子归仆人拿。走到半路，他又转过身来，你们俩都等着。其实没有别的事，草是湿的，他想叫你别在里面站太久。袜子他留下了。你的人替他带回去，送上了楼。"
+
+msgid "council.template.event_c0_34ta_half.any.0.text"
+msgstr "他坐了下来。有一阵子你们俩谁也想不出话说，都看着草地。然后他说，他要上午。你原以为他要的不止这些。文书就在折叠桌上写，头一份让风刮走了。你女儿后来听说了，问是哪一半。Aymer 当天晚上就从烟囱最好的那间屋子搬了出来，搬到他父亲隔壁。那边冷一些，他说没关系。"
+
+msgid "council.template.event_c0_34ta_home.any.0.text"
+msgstr "他要弄清楚自己没有听错。没有人问？没有人问。他掏出那个本子看了看，好像不知道现在还拿它做什么。然后他把桌子折起来。有一条腿卡住了，你扶着，他来推。到了晚上，两边都在拆帐篷，互相盯了这么些日子的人，在互相借木槌。傍晚 Aymer 骑马过来，袜子已经穿上了，父子俩一道回家去。你兄长没有再到朝里来，也没有人叫他别来。"
+
 msgid "council.template.event_c0_34v_block.any.0.text"
 msgstr "靴子怎么也穿不回去，外面下着雨，他到底还是穿着袜子出去的。{The_steward}拿着那张纸，上面记着他说勋爵们和他们手下人的那些话。他问她，是不是都写上了。没有花多少工夫。总得有人去告诉 Aymer，议会里的人低头看着自己的手，看了好一会儿，才定下来是谁。"
 
@@ -11810,6 +11819,66 @@ msgid "data.chapter_choice.c0_34t.home.effects.7"
 msgstr "有人起兵反对王室，却什么也没有追究"
 
 msgid "data.chapter_choice.c0_34t.home.label"
+msgstr "都回家去吧。谁去过哪里，没有人会问"
+
+msgid "data.chapter_choice.c0_34ta.away.effects.0"
+msgstr "公爵来谈条件，被打发走了"
+
+msgid "data.chapter_choice.c0_34ta.away.effects.1"
+msgstr "国王不同叛贼讲价钱"
+
+msgid "data.chapter_choice.c0_34ta.away.label"
+msgstr "把你的桌子搬走"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.1"
+msgstr "国王把一半王冠给了他兄长"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.2"
+msgstr "他的椅子已经摆在国王旁边，用不着党羽了"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.3"
+msgstr "他的椅子摆在国王旁边"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.4"
+msgstr "他父亲如今坐在国王旁边"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.5"
+msgstr "他跟着父亲回来了"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.6"
+msgstr "给了他一半王冠，是他在野地里讨来的"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.7"
+msgstr "本该归她的，分了一半给他"
+
+msgid "data.chapter_choice.c0_34ta.half.effects.8"
+msgstr "半顶王冠换来了和平"
+
+msgid "data.chapter_choice.c0_34ta.half.label"
+msgstr "那就分你一半。坐吧"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.1"
+msgstr "国王同他兄长说定，人人都可以回家"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.2"
+msgstr "人人都回了家，谁去过哪里，没有人问"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.3"
+msgstr "他父亲回家了，他也可以回去了"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.4"
+msgstr "没有人问她去过哪里"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.5"
+msgstr "没有人问他去过哪里"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.6"
+msgstr "两边的人都回了家"
+
+msgid "data.chapter_choice.c0_34ta.home.effects.7"
+msgstr "有人起兵反对王室，却什么也没有追究"
+
+msgid "data.chapter_choice.c0_34ta.home.label"
 msgstr "都回家去吧。谁去过哪里，没有人会问"
 
 msgid "data.chapter_choice.c0_34v.block.effects.10"
