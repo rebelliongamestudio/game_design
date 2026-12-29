@@ -21,8 +21,14 @@ func __saved_court() -> GameRoot:
 	root.set_process(false)
 	root._switch_to(GameShell.State.COURT)
 	await wait_process_frames(2)
-	assert_true(session.run(&"save_campaign", [session.save_path, 1]))
+	__save()
 	return root
+
+
+## Saves a reign that is under way: its title card is behind it, so a load brings none.
+func __save() -> void:
+	session.run(&"mark_card_seen", ["title"])
+	assert_true(session.run(&"save_campaign", [session.save_path, 1]))
 
 
 func __load(root: GameRoot) -> void:
@@ -66,7 +72,7 @@ func test_every_window_of_the_shell_is_an_overlay_in_order() -> void:
 
 
 func test_a_parleys_result_goes_with_its_reign() -> void:
-	assert_true(session.run(&"save_campaign", [session.save_path, 1]))
+	__save()
 	var root: GameRoot = await _to_parley(1)
 	var parley := _parley(root)
 	for button: Button in parley.find_child("Options", true, false).find_children("*", "Button", true, false):
@@ -83,7 +89,7 @@ func test_a_parleys_result_goes_with_its_reign() -> void:
 func test_a_loaded_reigns_own_parley_opens() -> void:
 	var root: GameRoot = await _to_parley(1)
 	assert_true(_parley(root).visible)
-	assert_true(session.run(&"save_campaign", [session.save_path, 1]))
+	__save()
 	await __load(root)
 	assert_eq(__standing(root), ["BattleParleyPanel"], "the loaded reign's question, and nothing else")
 	assert_true(session.clock.is_holding("battle_decision"))
