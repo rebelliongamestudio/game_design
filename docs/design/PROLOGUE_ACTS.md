@@ -52,7 +52,7 @@ Rules:
 
 ## 3. Act I — what changes
 
-The 21 beats keep their order and their place in the calendar, and one is added in a council that already sits: C0-06M, behind C0-06. What changes: how the act closes (§3.1–§3.3), the hungry year's numbers and the king's own land (§3.4), the foray (§3.5), and the scenes that contradict an earlier choice (§3.6).
+The 21 beats keep their order and their place in the calendar, and two are added: C0-06M in a council that already sits, behind C0-06, and C0-01M on the second day (§3.8). What changes: how the act closes (§3.1–§3.3), the hungry year's numbers and the king's own land (§3.4), the foray (§3.5), and the scenes that contradict an earlier choice (§3.6).
 
 ### 3.1 The endings close the act
 C0-13…C0-16 keep their flags. Each ending hands over to C0-20 in month 13 through the branch table `c0_br_newyear` *(built)*. After "The reign goes on" the game shows an **Act I close card** (§7.2): "Act I · The Bond of the Louthton", with a line of its own for each ending.
@@ -97,7 +97,7 @@ The bond's thresholds are set last, from those runs.
 - **The lean year**: the reign begins under the hazard `Dearth` (`opens_reign` in `data/army/hazard_kinds.csv`, laid by `Hazards.open_reign`), whether or not the council is heard, over the manors of the player's realm whose chief good is grain, cattle or sheep. It lasts 8 months, so it ends in month 9 with the harvest. There the chief good yields 250‰, or half where a granary stands ([MANOR_SYSTEM.md](MANOR_SYSTEM.md) §7), and each month the realm pays +1.5 unrest and −1.5 contentment, all from `data/army/hazard_kinds.csv`. The province card shows it with its months left.
 - **The granary opens short**: the crown's civil stores start at a quarter of its month (`start_crown_civil_months`, `data/realm/balance.csv`); the lord's own stores keep `start_civil_months`.
 - **The prices** of the costly answers were raised so the dearest road spends past the 6,000 the purse line leaves (`ECONOMY_SYSTEM.md` §12): the informers 1,500, the crown's clerk 2,000, the hunt 1,000, revoking the wardenship 4,500, half the keys 1,500, the charter's warehouse 1,500, the Marshal's ride 3,000, the treaty 2,500.
-- **The king's own land** (C0-06M, The Steward's Accounts): behind C0-06 or C0-06P, in the same council, the Steward shows the king that he holds seven grain manors with no mill or granary on any. *Show me* opens the MANORS layer on the card of one of them, *see to it* has her begin a mill there from the lord's stores, *another day* does nothing. At C0-11 each mill or granary standing on a grain manor of the crown's adds 500 to the harvest (`harvest_work_grain`), up to 3,500 (`harvest_works_cap`, both in `data/story/balance.csv`), as a ledger line of its own beside the valley's 12,000 or 2,000.
+- **The king's own land** (C0-06M, The Steward's Accounts): behind C0-06 or C0-06P, in the same council, the Steward shows a king who has begun no mill or granary yet (§3.8) that he holds seven grain manors with no mill or granary on any. *Show me* opens the MANORS layer on the card of one of them, *see to it* has her begin a mill there from the lord's stores, *another day* does nothing. At C0-11 each mill or granary standing on a grain manor of the crown's adds 500 to the harvest (`harvest_work_grain`), up to 3,500 (`harvest_works_cap`, both in `data/story/balance.csv`), as a ledger line of its own beside the valley's 12,000 or 2,000.
 - **What the works may not do**: the cap stays under what the valley's relief is worth (12,000 back for 6,000, against 2,000), so running the land well makes up for a part of a shut granary and never all of it.
 - **The bond**: `treasury>13500`, `grain>39600`, `unrest<25`, `peasant_contentment>45`, read as month 11 opens, whether or not the council has been answered so far; the chain itself reckons then on every road where no matter is left waiting for a month: C0-10 costs a month, and a road without it waits one more month after the harvest (`c0_br_reckoning`).
 - **The iron bond**, for a king who burned the mills (`c0_path_suppress`): the same purse and stores, `unrest<35`, and contentment is not read. *The Iron Crown* then pays 2,000 gold for the mills.
@@ -166,6 +166,18 @@ C0-14L wins over C0-14P where both hold. `held=char_prophet_cassian` is true whi
 - What C0-20, C0-32 and C0-36 read: `c0_attempt` (the knife was seen), `c0_knife_hunt` (the hunt was paid for), `holds=chancellor:char_chancellor` (whether he still sits, he and not whoever was given the seat after him). `knife_traced` is set in C0-20 itself, by Quill's proof, whichever way the king answers it.
 
 `c0_ledger_quill` is answered too: the book in Quill's strongbox comes back as his offer in C0-32, and what he asks for it depends on his opinion of the king.
+
+### 3.8 The first month
+
+The first month teaches the first orders through the story. Each lesson is a scene or a letter: somebody at the court needs the thing done, the answer takes the king to the place where he does it himself, and another answer has it done for him or leaves it. Nothing covers the map and nothing is forced.
+
+- **Day 2, C0-01M A Thin Ledger** *(built)*: the Steward shows the king his own seven grain manors with no mill or granary on any. It is left out where he has begun one on the first day. C0-06M says it again in month 5 to a king who has still begun none (`c0_br_accounts`); C0-07 comes in its month either way.
+- **The reeve's letter** *(built)*: `works_letter_days` after the first mill or granary is begun, the reeve of that manor says when it will be finished, and the letter carries the order that hurries it.
+- **The first month's account** *(built)*: as the month closes, the Steward says in sentences what the king's own manors and the realm brought in, what his orders cost, and what the building made against what the manor would have given without it. A sentence with nothing to say is left out.
+- **The crown's short stores** are the council's worry from month 2 (`data/council/concerns.csv`): the first month has the thin ledger for it.
+- **To come**: the scenes of the month's tax, the men sent to the works and the key of the granary.
+
+Both letters are `FirstMonthLetters`' and come once.
 
 ## 4. Act II · The Rising Wind (months 13–24)
 
