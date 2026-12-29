@@ -13,6 +13,6 @@ func shots() -> Dictionary:
 		"stands_back": [[["cavalry", "player_realm", "STANDBY", 0.0], ["cavalry", "raider_realm", "DEFEND", 0.0], ["cavalry", "neighbor_realm", "GARRISON", 0.0]], BACK, 3.4, RIDER],
 		"close": [[["cavalry", "player_realm", "DEFEND", 0.0], ["cavalry", "raider_realm", "STANDBY", 0.0]], FRONT, 2.8, NEAR],
 		"march": [[["cavalry", "player_realm", "MARCH", 0.0], ["cavalry", "player_realm", "MARCH", 0.33], ["cavalry", "player_realm", "MARCH", 0.66]], SIDE, 3.8, RIDER],
-		"strikes": [[["cavalry", "player_realm", "ATTACK", 0.6757], ["cavalry", "player_realm", "ATTACK_CLEAVE", 0.4915], ["cavalry", "player_realm", "ATTACK_THRUST", 0.4615]], FRONT, 3.8, RIDER],
+		"strikes": [[["cavalry", "player_realm", "ATTACK", 0.6757], ["cavalry", "player_realm", "ATTACK_LOW", 0.4419], ["cavalry", "player_realm", "ATTACK_THRUST", 0.4615]], FRONT, 3.8, RIDER],
 		"replies": [[["cavalry", "player_realm", "BLOCK", 0.28], ["cavalry", "player_realm", "HIT", 0.2], ["cavalry", "player_realm", "DEATH", 1.0]], FRONT, 3.8, RIDER],
 	}

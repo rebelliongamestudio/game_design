@@ -1,7 +1,7 @@
 """Install build: the heavy cavalryman on the ARP armoured horse as THE cavalry piece.
 
 Source (git-ignored, read only): assets/3D/model_wip/blender_output/units/heavy_cavalryman/
-heavy_cavalryman_03_clips.blend, scene `cavalry` (the man `Knight_body` on ARP rig `rig`, the horse `Horse_armored` on ARP
+heavy_cavalryman_05_steel.blend, scene `cavalry` (the man `Knight_body` on ARP rig `rig`, the horse `Horse_armored` on ARP
 rig `horse_rig`, `Spear` on the man's `cc_weapon.r` socket and `Shield` on his `cc_shield`; every rider clip an action on
 `rig` with its horse action in act["horse"]). Headless, nothing saved:
 
@@ -38,11 +38,11 @@ from mathutils.bvhtree import BVHTree
 # Game clip <- source rider clip. MARCH is the canter: the pace a column covers the map at (6.9 m/s in place, the map asks
 # for about 6 at the clock's own speed). DEFEND is the guard the blows, blocks and hits start and end in: visor down,
 # shield up, lance levelled; GARRISON and STANDBY stand at ease, visor up, lance upright. PIVOT_LEFT / RIGHT are fixtures
-# the provider seeks and never plays. The rest play once: the five blows (army_art.csv `chains`), BLOCK and BLOCK_2 on
+# the provider seeks and never plays. The rest play once: the three thrusts (army_art.csv `chains`), BLOCK and BLOCK_2 on
 # the shield, HIT / HIT_2 / HIT_3 (struck from the front, his left, his right), DEATH (rider and horse go down together,
 # the lance flung to his right front), CHEER, and SALUTE for the duel of champions; MARCH_WALK is a led prisoner's walk.
-GAME = {n: n for n in ("MARCH", "STANDBY", "GARRISON", "DEFEND", "ATTACK", "ATTACK_CLEAVE", "ATTACK_ARC", "PIVOT_LEFT",
-                       "PIVOT_RIGHT", "DEATH", "ATTACK_THRUST", "ATTACK_CHOP", "BLOCK", "BLOCK_2", "HIT", "HIT_2", "HIT_3",
+GAME = {n: n for n in ("MARCH", "STANDBY", "GARRISON", "DEFEND", "ATTACK", "ATTACK_LOW", "PIVOT_LEFT",
+                       "PIVOT_RIGHT", "DEATH", "ATTACK_THRUST", "BLOCK", "BLOCK_2", "HIT", "HIT_2", "HIT_3",
                        "SALUTE", "MARCH_WALK", "CHEER")}
 GAME["MARCH"] = "CANTER"
 LOOPS = {"MARCH", "STANDBY", "GARRISON", "DEFEND", "MARCH_WALK"}
@@ -61,6 +61,8 @@ DENSE = 8
 LOCK = {"stance_m": 0.025, "ease": 16, "max_offset_m": 0.02, "min_keys": 8, "clear_m": 0.025, "ramp_m": 0.004}
 SCENE = "cavalry"
 KNIGHT, HORSE, SPEAR, SHIELD, CREST = "Knight_body", "Horse_armored", "Spear", "Shield", "Crest"
+KIT, GAUNTLETS = "Kit", "Gauntlets"     # the plate and mail made by hand over the man, on one map of their own
+MAIL_SWATCH = (0.52, 0.30, 0.72, 0.48)  # where on that map the mail lies: the scene's material draws its rings there
 SIDES = {".l": ".L", ".r": ".R"}
 # horse bone (ARP horse preset) -> game name. The front legs are ARP's `_dupli_001` leg. ARP cuts each
 # long bone in two consecutive halves (twist above, stretch below, or stretch above, twist below); the
@@ -78,11 +80,11 @@ KNIGHT_RENAME = {"head.x": "head"}
 SADDLE_ON = "spine_02.x"       # the horse bone the saddle (and the stirrups) ride
 ATLAS = (4096, 2048)           # w, h
 # (u0, v0, du, dv) of each part in the atlas, v up as in Blender's UVs and image rows; each region is
-# square in pixels: man 2048, horse 1536, spear 512, shield 512, the champion's crest 512 (crest.py; outside the horse's
+# square in pixels but the kit, 1024 x 512: man 2048, horse 1536, spear 512, shield 512, the champion's crest 512 (crest.py; outside the horse's
 # region, so cloth_mask.py's anchor for tunic_luminance never reads it)
 REGION = {"knight": (0.0, 0.0, 0.5, 1.0), "horse": (0.5, 0.25, 0.375, 0.75),
           "spear": (0.875, 0.75, 0.125, 0.25), "crest": (0.875, 0.25, 0.125, 0.25),
-          "shield": (0.5, 0.0, 0.125, 0.25)}
+          "shield": (0.5, 0.0, 0.125, 0.25), "kit": (0.625, 0.0, 0.25, 0.25)}
 GAME_METAL = float(os.environ.get("CAVALRY_GAME_METAL", "0.45"))  # as the infantry: near-pure metal mirrors the dark map and reads black
 BUDGET = {"spear_ends": 800}
 SHAFT = (-0.53, 1.69, 8, 14)   # spear-local y of the tube's ends, sides, rings (head and butt kept)
@@ -461,6 +463,9 @@ def _mesh(rig, spear):
     knight, horse, shield = _copy(KNIGHT, "knight_low"), _copy(HORSE, "horse_low"), _copy(SHIELD, "shield_low")
     _posed(knight, KNIGHT_RENAME, "")
     _posed(horse, HORSE_RENAME, "h_")
+    kit, gauntlets = _copy(KIT, "kit_low"), _copy(GAUNTLETS, "gauntlets_low")
+    _posed(kit, KNIGHT_RENAME, "")
+    _posed(gauntlets, KNIGHT_RENAME, "")
     # the gear hangs where the source's bone-parented pieces hang at REST (each mesh is in its own frame)
     for ob, source, socket in ((spear, SPEAR, "cc_weapon.r"), (shield, SHIELD, "cc_shield")):
         ob.parent = None
@@ -468,11 +473,12 @@ def _mesh(rig, spear):
         ob.matrix_world = Matrix.Identity(4)
         ob.vertex_groups.clear()
         ob.vertex_groups.new(name=socket).add(range(len(ob.data.vertices)), 1.0, "REPLACE")
-    for ob, part in ((knight, "knight"), (horse, "horse"), (spear, "spear"), (shield, "shield")):
+    for ob, part in ((knight, "knight"), (horse, "horse"), (spear, "spear"), (shield, "shield"),
+                     (kit, "kit"), (gauntlets, "kit")):
         _region_uv(ob, part)
     for o in bpy.context.selected_objects:
         o.select_set(False)
-    for o in (knight, horse, spear, shield):
+    for o in (knight, horse, spear, shield, kit, gauntlets):
         o.select_set(True)
     bpy.context.view_layer.objects.active = knight
     bpy.ops.object.join()
@@ -542,11 +548,29 @@ def _maps(name):
     return out
 
 
+def _mail_mask(out_dir):
+    """cavalry_mail_mask.png: white where the scene's material lays the infantry's tile of rings (infantry_arp/README.md)."""
+    W, H = ATLAS
+    u0, v0, du, dv = REGION["kit"]
+    a, b, c, d = MAIL_SWATCH
+    px = np.zeros((H, W, 4), np.float32)
+    px[..., 3] = 1
+    px[int((v0 + b * dv) * H):int((v0 + d * dv) * H), int((u0 + a * du) * W):int((u0 + c * du) * W), :3] = 1
+    im = bpy.data.images.new("cavalry_mail_mask", W, H, alpha=False)
+    im.colorspace_settings.name = "Non-Color"
+    im.pixels.foreach_set(px.ravel())
+    im.filepath_raw = str(Path(out_dir) / "cavalry_mail_mask.png")
+    im.file_format = "PNG"
+    im.save()
+    bpy.data.images.remove(im)
+
+
 def _atlases(mat, out_dir):
     W, H = ATLAS
     parts = {"knight": _maps(KNIGHT), "horse": _maps(HORSE), "spear": _maps(SPEAR), "shield": _maps(SHIELD),
-             "crest": _maps(CREST)}
+             "crest": _maps(CREST), "kit": _maps(KIT)}
     files = {}
+    _mail_mask(out_dir)
     for kind in ("albedo", "mr", "n"):
         atlas = np.zeros((H, W, 4), np.float32)
         atlas[..., 3] = 1

@@ -147,14 +147,6 @@
     0,
     139
    ],
-   "ATTACK_CLEAVE": [
-    0,
-    59
-   ],
-   "ATTACK_ARC": [
-    0,
-    51
-   ],
    "DEATH": [
     0,
     41
@@ -162,10 +154,6 @@
    "ATTACK_THRUST": [
     0,
     39
-   ],
-   "ATTACK_CHOP": [
-    0,
-    51
    ],
    "BLOCK": [
     0,
@@ -198,6 +186,10 @@
    "CHEER": [
     0,
     67
+   ],
+   "ATTACK_LOW": [
+    0,
+    43
    ]
   },
   "bones": 127,
@@ -205,9 +197,9 @@
   "height_m": 3.65,
   "kind": "mounted",
   "label": "Knight",
-  "source": "Tripo 3D (paid plan) heavy cavalryman reduced and baked in Blender, rigged with Auto-Rig Pro on the ARP armoured horse, a 2.7 m lance and a heater shield; rig and clips made in assets/3D/model_wip/blender_output/units/heavy_cavalryman/heavy_cavalryman_03_clips.blend, installed by tools/units3d/cavalry_arp/game_export.py",
+  "source": "Tripo 3D (paid plan) heavy cavalryman reduced and baked in Blender, rigged with Auto-Rig Pro on the ARP armoured horse, a 2.7 m lance and a heater shield; rig and clips made in assets/3D/model_wip/blender_output/units/heavy_cavalryman/heavy_cavalryman_05_steel.blend, installed by tools/units3d/cavalry_arp/game_export.py",
   "stride_m": 4.1602,
-  "tris": 23189,
+  "tris": 23605,
   "weights": {
    "horse": "ARP horse bind (the horse pipeline's weights.sh)",
    "rider": "ARP bind, plates rigid per piece, the skirt's panels, knee and shoulder plates, visor on bones of their own"

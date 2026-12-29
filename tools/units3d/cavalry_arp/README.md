@@ -2,16 +2,19 @@
 
 THE game cavalry: `assets/3D/units/cavalry/cavalry.glb`, drawn by `scenes/models/units/cavalry.tscn`
 (its material override lands on `cavalry_rig/Skeleton3D/cavalry` and reads the atlas by its file names). A heavy
-cavalryman of about 1450: bascinet with a visor on its temple hinge, mail, coat of plates, a skirt of dyed cloth
-panels, leg harness; a heater shield on his left arm and a 2.7 m lance.
+cavalryman of about 1450: bascinet with a visor on its temple hinge, mail, a breastplate with its plackart strapped over a
+coat of plates, a short steel fauld, a skirt of dyed cloth panels, gauntlets, leg harness; a heater shield on his left arm
+and a 2.7 m lance. The horse's barding is of the same grey steel (Samuel, 29 December 2026); the commander's horse
+(`assets/3D/units/commander/`) wears the same map, so a change of one goes to the other.
 
 ## Source (git-ignored)
 
-`assets/3D/model_wip/blender_output/units/heavy_cavalryman/heavy_cavalryman_03_clips.blend`, scene `cavalry`: the man
+`assets/3D/model_wip/blender_output/units/heavy_cavalryman/heavy_cavalryman_05_steel.blend`, scene `cavalry`: the man
 (`Knight_body`) rigged with Auto-Rig Pro (`rig`), the `Spear` on its `cc_weapon.r` socket, the `Shield` on
 `cc_shield`, riding the ARP armoured horse (`Horse_armored` on `horse_rig`); each rider clip is an action on `rig` with
-its horse action named in `act["horse"]`. The scripts that build it lie beside it (`load.py` loads them all; the poses
-and timings are `r6_clips.py`). `melee_clips.py` beside this README made the horse's actions of the hits, blocks and
+its horse action named in `act["horse"]`. The scripts that build it lie beside it (`load5.py` loads them all; the poses
+and timings are `r6_clips.py`; `r12_kit.py` builds the plate and mail, `r15_bard.py` paints the barding, `grips.json` holds
+the right hand's hold on the shaft for each lean of it). `melee_clips.py` beside this README made the horse's actions of the hits, blocks and
 strikes, on the source of the rider before this one. The file has a second scene, a bought horse whose gaits were
 retargeted: it must never reach the repository, so the export takes the active scene alone and stops if the GLB holds
 any mesh, skin or clip but its own.
@@ -42,11 +45,14 @@ import, then the pivot steps below.
   bones off controls): the pivot blends the rider by its locals, so every joint is its parent's child.
   ARP's bendy bones (5 segments on the horse's thighs, upper arms, lower legs, `spine_02.x`) are plain
   bones in glTF; the difference is the bend's curvature along those bones.
-- **Mesh** `cavalry`: man, horse, lance and shield merged, 23,189 triangles with the crest, posed at rest = STANDBY's
+- **Mesh** `cavalry`: man, `Kit` (plate and mail), `Gauntlets`, horse, lance and shield merged, 23,605 triangles, posed at rest = STANDBY's
   first frame (mounted, lance upright; the map sizes a piece from its rest mesh, 3.654 m). ONE material `cavalry_atlas`
   on a 4096 x 2048 atlas: man (0, 0)-(0.5, 1) 2048 px, horse (0.5, 0.25) 1536 px, lance (0.875, 0.75) 512 px, shield
-  (0.5, 0) 512 px; metallic x `GAME_METAL` 0.45 as the infantry's (a near-pure metal mirrors the dark map). The
+  (0.5, 0) 512 px, kit and gauntlets (0.625, 0) 1024 x 512; metallic x `GAME_METAL` 0.45 as the infantry's (a near-pure metal mirrors the dark map). The
   realm's colour takes the skirt's cloth, the shield's field, the trapper and the crest's dye.
+- **Mail**: the infantry's tile of rings (`../infantry_arp/README.md`, "The rings of the mail"), laid by the scene's
+  material over the even grey the atlas holds there. The kit's own second UV map is in metres, its rows round the neck and the
+  arms; `game_export.py` writes `cavalry_mail_mask.png`, where the tile lies.
 - **Crest** `cavalry_crest`: the duel champion's (BATTLE_PARLEY.md §6), a second mesh on the same material and
   atlas, rigid on the rider's `head`. `crest.py` beside this file builds it on the source as object `Crest`: a torse of
   six links in two tinctures round the bascinet's point, above the raised visor, and a panache of five rigid ostrich plumes rising from inside it
@@ -58,20 +64,20 @@ import, then the pivot steps below.
   every figure, and it raises no figure's box (`test_the_hidden_crest_never_raises_the_cavalry_box`);
   `Map3DDuelShow` shows it on its two champions. `crest.gates()` measures it over every shipped clip: at least
   0.32 m from the lance and 0.14 m from the horse; in REST its only vertices sunk into the helm are the plumes' roots.
-- **Decimation** (blender-decimate-quality skill, its `decikit`): the man (11,392 triangles), the shield (264) and the
-  horse (10,525) come in at their budget. The lance is cut here: the head and butt cap COLLAPSE to 800 triangles, the
+- **Decimation** (blender-decimate-quality skill, its `decikit`): the man (11,680 triangles), the shield (264) and the
+  horse (10,653) come in at their budget. The lance is cut here: the head and butt cap COLLAPSE to 800 triangles, the
   shaft between them rebuilt as an 8-sided tube (the skill: never collapse a slender part) on one line of the source's
   own wood texels. The ends do not pass `audit_decimate` (they are 1,988 loose pieces in the source, and about a third
   of the triangles are slivers); they lie within 2 mm of the source, a hand's breadth of a lance on the map.
 - **Clips** (all named as in the source but MARCH, which is its CANTER). Loops: MARCH, STANDBY and GARRISON (at ease,
   the visor up, the lance upright), DEFEND (the guard: visor down, shield up, lance levelled), MARCH_WALK (a captured
-  man and his captor led to the winner's line at `map3d_duel_walk_stride_m`). Played once: the five strikes ATTACK (the
-  horse rears and he stabs down as it lands), ATTACK_CLEAVE, ATTACK_ARC, ATTACK_THRUST, ATTACK_CHOP; BLOCK and BLOCK_2 on
-  the shield, before him and over his head; HIT, HIT_2, HIT_3, struck from the front, his left and his right, horse and
+  man and his captor led to the winner's line at `map3d_duel_walk_stride_m`). Played once: the three thrusts (a lance only thrusts: Samuel, 29
+  December 2026) ATTACK_THRUST, level, ATTACK_LOW, down at a man on foot by his right front, and ATTACK (the horse rears and
+  he stabs down as it lands); BLOCK and BLOCK_2 on the shield, before his chest and raised before his face; HIT, HIT_2, HIT_3, struck from the front, his left and his right, horse and
   rider together; DEATH (both go down on the left side, the lance flung to his right front); SALUTE and CHEER for the
   duel of champions (BATTLE_PARLEY.md §6). PIVOT_LEFT / PIVOT_RIGHT are fixtures the pivot provider seeks, never plays.
   Keyed from frame 0; a loop ends on its first pose, any residual spread over its last 6 frames. In the source and not
-  shipped: MARCH (a trot), CHARGE, CHARGE_LOWER, CHARGE_IMPACT, VISOR_DOWN, VISOR_UP, GRAZE, KICK, HEAD_BUT.
+  shipped: ATTACK_ARC, ATTACK_CLEAVE and ATTACK_CHOP (swings), MARCH (a trot), CHARGE, CHARGE_LOWER, CHARGE_IMPACT, VISOR_DOWN, VISOR_UP, GRAZE, KICK, HEAD_BUT.
 - **The guard is DEFEND**: every blow, block and hit starts and ends in it, so `map3d_animation.csv` gives the cavalry
   its own rows for each situation of a fight, and GARRISON is for a town alone.
 - **Where a blow lands**: near his right front, beside the horse's neck (the tip 0.6 to 1.1 model metres to the side and
@@ -88,8 +94,8 @@ import, then the pivot steps below.
   blade giving where a fore leg is at its full length, and no key leaves a hoof under the ground. The dense MARCH is
   exported alone at 240 fps and its channels moved into the shipped GLB (`_transplant`); `cavalry.glb.import` bakes at
   `animation/fps` 240 so Godot keeps them. The stride, 4.1602 m, is the locked speed over the loop's 144 keys.
-- **The melee chain** (`army_art.csv` `chains`, `Map3DClipChain`): the five strikes by turns, each ONCE, the guard
-  between them, so all five are LOOP_NONE in the import (a looped clip never finishes and the chain would stand on
+- **The melee chain** (`army_art.csv` `chains`, `Map3DClipChain`): the three thrusts by turns, each ONCE, the guard
+  between them, so all three are LOOP_NONE in the import (a looped clip never finishes and the chain would stand on
   it; `test_map3d_clip_chain.gd`). `cc_weapon.r` is exported as a bone, so a lance that turns or slides in the fist
   brings its keys along.
 - **`cavalry.glb.import`**: MARCH, MARCH_WALK, STANDBY, GARRISON and DEFEND loop;
