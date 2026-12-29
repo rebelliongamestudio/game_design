@@ -55,6 +55,8 @@ var court: CourtAnswers
 var orders: OrderAnswers
 ## What the views ask about raising units.
 var muster: MusterAnswers
+## What the WAR ROOM's table asks: its pieces, pennants and hints.
+var war_room: WarRoomAnswers
 ## The month's report, from the last month that closed.
 var current_report: TickReport
 ## Makes a new campaign from (data, seed): CampaignFactory.new_campaign unless
@@ -124,6 +126,7 @@ func _init(repo: DataRepository) -> void:
 	court = CourtAnswers.new(data, __state_now)
 	orders = OrderAnswers.new(data, __state_now)
 	muster = MusterAnswers.new(data, __state_now)
+	war_room = WarRoomAnswers.new(data, __state_now)
 	__commands = {
 		&"start_campaign": __start_campaign, &"load_campaign": __load_campaign,
 		&"save_campaign": __save_campaign, &"restart": __restart,

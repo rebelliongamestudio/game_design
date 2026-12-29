@@ -10,3 +10,11 @@ var sheet := -1
 var rect := Rect2()
 ## The table's width in world units.
 var table_w := 1.4
+## What they ask the kernel, of the state the view is bound to.
+var room: WarRoomAnswers
+var sight: SightAnswers
+var units: UnitAnswers
+var orders: OrderAnswers
+var couriers: CourierAnswers
+var land: LandAnswers
+var letters: LetterAnswers

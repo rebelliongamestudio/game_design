@@ -17,8 +17,8 @@ static func tier_of(town: Burg) -> int:
 
 
 ## `sheet` is the laid sheet's key (WarSheets.union) or a sheet index.
-static func cache_key(state: GameState, sheet: Variant) -> int:
-	return hash([sheet, state.province_owner.hash(), state.manor_province.hash(), TownWalls.standing(state)])
+static func cache_key(land: LandAnswers, sheet: Variant) -> int:
+	return hash([sheet, land.border_key(), land.new_walls()])
 
 
 static func to_tex(r: Rect2, k: float, poly: PackedVector2Array) -> PackedVector2Array:
@@ -39,7 +39,7 @@ static func touches(r: Rect2, poly: PackedVector2Array) -> bool:
 ## `window` (pack px, empty for the whole sheet): only the strokes touching it,
 ## in ITS texture's px, every px size scaled with it so a near-zoom patch keeps
 ## the sheet's sizes on the table.
-static func strokes(repo: DataRepository, state: GameState, sheet: Dictionary, tex_px: int, bake: WarBake = null,
+static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, tex_px: int, bake: WarBake = null,
 		window := Rect2()) -> Dictionary:
 	var r: Rect2 = sheet["rect"] if window.size.x <= 0.0 else window
 	var k := float(tex_px) / r.size.x
@@ -94,7 +94,7 @@ static func strokes(repo: DataRepository, state: GameState, sheet: Dictionary, t
 		var poly: PackedVector2Array = row["polyline"]
 		if touches(r, poly):
 			(out["coasts"] as Array).append(to_tex(r, k, poly))
-	var live := RealmBorders.of(repo, state)
+	var live := land.borders_drawn()
 	var kingdoms := live.realms()
 	kingdoms.sort()
 	for kd: String in kingdoms:
@@ -124,7 +124,7 @@ static func strokes(repo: DataRepository, state: GameState, sheet: Dictionary, t
 			continue
 		var tier := tier_of(b)
 		var t := {"code": code, "at": (at - r.position) * k, "tier": tier, "label": b.label if tier >= name_tier else "",
-			"walls": TownWalls.has_walls(repo, state, code), "port": b.is_port}
+			"walls": land.has_walls(code), "port": b.is_port}
 		t.merge(town_marks(repo, code))
 		t["name_dx"] = name_dx(repo, tier, px_k, sheet)
 		# a works glyph stands above the ring, a market's scales below it — clear
@@ -189,7 +189,7 @@ static func strokes(repo: DataRepository, state: GameState, sheet: Dictionary, t
 				var jitter := Vector2(float(absi(hash([at.x, at.y, 1])) % 200) - 100.0,
 					float(absi(hash([at.x, at.y, 2])) % 200) - 100.0) / 100.0 * step * repo.bal("war_ink_wood_jitter")
 				(out["woods"] as Array).append({"at": (at + jitter - r.position) * k, "conifer": float(w["conifer"]) > 0.5})
-	_manors(repo, state, r, k, out, px_k, keep)
+	_manors(repo, land, r, k, out, px_k, keep)
 	var framed := sheet
 	if window.size.x > 0.0:
 		framed = sheet.duplicate()
@@ -300,7 +300,7 @@ static func manor_label_box(repo: DataRepository, m: Dictionary, px_k := 1.0) ->
 ## (a province seam or the coast is drawn already) — and each manor's name at
 ## its centre unless its box would touch a town's ring or name (a town's name
 ## wins; war_ink_manor_clear_px of air kept round it).
-static func _manors(repo: DataRepository, state: GameState, r: Rect2, k: float, out: Dictionary, px_k := 1.0,
+static func _manors(repo: DataRepository, land: LandAnswers, r: Rect2, k: float, out: Dictionary, px_k := 1.0,
 		keep := Rect2()) -> void:
 	var first: Dictionary = {}   # edge key -> the cell that met it first
 	var ids: Array = repo.cells.keys()
@@ -317,13 +317,13 @@ static func _manors(repo: DataRepository, state: GameState, r: Rect2, k: float, 
 		var centre := MapTerrain.cell_center(repo, cell)
 		if not reach.has_point(centre):
 			continue
-		var prov := MapManors.province_of(repo, id, state)
+		var prov := land.province_of_manor(id)
 		for i in vids.size():
 			var a := vids[i]
 			var b := vids[(i + 1) % vids.size()]
 			var key := Vector2i(mini(a, b), maxi(a, b))
 			if first.has(key):
-				if MapManors.province_of(repo, int(first[key]), state) == prov:
+				if land.province_of_manor(int(first[key])) == prov:
 					(out["manor_edges"] as Array).append(PackedVector2Array([
 						((repo.vertices[a] as Vector2) - r.position) * k, ((repo.vertices[b] as Vector2) - r.position) * k]))
 			else:
