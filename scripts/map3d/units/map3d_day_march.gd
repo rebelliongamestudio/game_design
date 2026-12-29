@@ -25,10 +25,10 @@ func _init(p_from := Vector2.ZERO, p_to := Vector2.ZERO, p_starts := 0.0, p_via 
 
 
 ## The day `code` marches from the day's `share` on: from where it is `drawn` (or `here`, past the
-## snap). `ground` as UnitAnswers.day_walk_of takes it.
+## snap).
 static func of(repo: DataRepository, units: UnitAnswers, code: String, meta: Dictionary,
-		here: Vector2, drawn: Vector2, share: float, ground: MarchGround) -> Map3DDayMarch:
-	var walked := units.day_walk_of(code, ground)
+		here: Vector2, drawn: Vector2, share: float) -> Map3DDayMarch:
+	var walked := units.day_walk_of(code)
 	if walked == null:
 		return Map3DDayMarch.new(here, here)
 	var start := here if drawn != here and drawn.distance_to(here) > Map3DUnits.snap_m(repo, units, code, meta) else drawn

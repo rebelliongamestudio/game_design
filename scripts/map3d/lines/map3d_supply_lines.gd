@@ -23,7 +23,7 @@ var aim: Map3DAim
 var units: Map3DLayerUnits
 ## How many times the flowing lines were laid (a test seam).
 var draws := 0
-## code -> hash(day, its line record): the road below was searched for it.
+## code -> hash(day, its line's change key): the road below was searched for it.
 var _line_sigs: Dictionary = {}
 ## code -> the flowing line's road in world XZ, searched once a day a line.
 var _roads: Dictionary = {}
@@ -78,29 +78,16 @@ static func world(p_ctx: Map3DContext, route: PackedVector2Array, step: float) -
 ## Every FLOWING line's road in world XZ, {code: points}, the town first.
 static func roads_world(p_ctx: Map3DContext, game: Map3DGameView, step: float) -> Dictionary:
 	var out := {}
-	var st := game.state()
-	if st == null:
-		return out
-	for code: String in _flowing(st):
-		var road := road_of(p_ctx, st, code, step)
+	for code in game.supply.lines_in(SupplyLines.FLOWING):
+		var road := road_of(p_ctx, game, code, step)
 		if road.size() >= 2:
 			out[code] = road
 	return out
 
 
-## The regiments whose line is FLOWING, code order.
-static func _flowing(st: GameState) -> Array:
-	var out: Array = []
-	for c in st.supply_lines.keys():
-		if st.supply_lines[c].state == SupplyLines.FLOWING:
-			out.append(String(c))
-	out.sort()
-	return out
-
-
 ## One line's road in world XZ (its route searched now), or empty.
-static func road_of(p_ctx: Map3DContext, st: GameState, code: String, step: float) -> PackedVector2Array:
-	var route := SupplyRoad.route_px(p_ctx.repo, st, code)
+static func road_of(p_ctx: Map3DContext, game: Map3DGameView, code: String, step: float) -> PackedVector2Array:
+	var route := game.supply.route_of(code)
 	return world(p_ctx, route, step) if route.size() >= 2 else PackedVector2Array()
 
 
@@ -209,14 +196,15 @@ func _refresh_roads(st: GameState) -> bool:
 	var day := st.absolute_day()
 	var live := {}
 	var changed := false
-	for code: String in _flowing(st):
+	var flowing := game.supply.lines_in(SupplyLines.FLOWING)
+	for code in flowing:
 		live[code] = true
-		var sig := hash([day, st.supply_lines[code].fingerprint()])
+		var sig := hash([day, flowing[code]])
 		if _line_sigs.get(code, 0) == sig:
 			continue
 		_line_sigs[code] = sig
 		changed = true
-		var road := road_of(ctx, st, code, qual.line_step())
+		var road := road_of(ctx, game, code, qual.line_step())
 		if road.size() >= 2:
 			_roads[code] = road
 		else:

@@ -15,6 +15,8 @@ var land: LandAnswers
 var rides: CourierAnswers
 ## And about what the king knows: the foes in sight, the ghosts, what may be said of a place.
 var sight: SightAnswers
+## And about the supply lines.
+var supply: SupplyAnswers
 ## DEV MODE (the pause menu's switch): every realm's
 ## regiments on the map, not only the player's.
 var dev := false
@@ -46,6 +48,7 @@ func _init(p_repo: DataRepository) -> void:
 	land = LandAnswers.new(repo, state)
 	rides = CourierAnswers.new(repo, state)
 	sight = SightAnswers.new(repo, state, revision)
+	supply = SupplyAnswers.new(repo, state, revision)
 
 
 ## The kernel's revision, -1 when none is fed.
