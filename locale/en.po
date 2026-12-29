@@ -22063,7 +22063,7 @@ msgid "letter.horse_fair.text"
 msgstr "Merchants back from {raider_realm} say that they are buying horses there again, and only such as go far. They bought horses first too, before they burned those two granaries of ours. Nothing will come of it before the summer. After that I would not swear to it."
 
 msgid "letter.horse_fair.town"
-msgstr "{town} has no wall, and my own family's men keep it now. If you are willing, a regiment of your own could be quartered there, and the town can feed them. Horse would be about {horse} days on the road, foot about {foot}. Away from home the men draw field pay, {times} times what they have here."
+msgstr "If they come, it will most likely be for the manors, to take what they can and be gone. {town} has no wall, and my own family's men keep it now. If you are uneasy for the town, a regiment of your own could be quartered there, and the town can feed them. Horse would be about {horse} days on the road, foot about {foot}. Away from home the men draw field pay, {times} times what they have here. Men quartered in a town watch the town. They cannot look after the manors outside it as well. It is my own family's country, so I am no judge of whether the money is well spent. That is for you to say."
 
 msgid "letter.house"
 msgstr "House {house}"
