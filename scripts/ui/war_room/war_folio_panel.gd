@@ -268,7 +268,7 @@ func _fill_brief() -> bool:
 ## battlefield; the drop-downs keep their picks across a refresh. False when
 ## it would be the block already shown.
 func _fill_task() -> bool:
-	var view := BattlePresentation.task_view(session.kernel.data, session.kernel.state, _code)
+	var view := session.kernel.battles.task_view(_code)
 	var shown := _task_shown_by(view)
 	if shown == _task_shown:
 		if view != null:
@@ -334,8 +334,8 @@ func __words(message: Variant) -> String:
 ## where it takes effect.
 func task_quote(cancel := false) -> TaskView.Quote:
 	if cancel:
-		return BattlePresentation.task_quote(session.kernel.data, session.kernel.state, _code, "cancel")
-	return BattlePresentation.task_quote(session.kernel.data, session.kernel.state, _code, String((%Task as OptionButton).get_selected_metadata()),
+		return session.kernel.battles.task_quote(_code, "cancel")
+	return session.kernel.battles.task_quote(_code, String((%Task as OptionButton).get_selected_metadata()),
 		String((%Target as OptionButton).get_selected_metadata()))
 
 

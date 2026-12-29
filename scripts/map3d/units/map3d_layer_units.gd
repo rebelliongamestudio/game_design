@@ -328,11 +328,8 @@ func _place(code: String, piece: Map3DPiece) -> void:
 
 ## The piece of the friend whose cell lies before `code`'s in its file; null with none.
 func _ahead_of(code: String) -> Map3DPiece:
-	var battle := Battle.of(game.state(), code)
-	var cell := BattleLines.cell_of(battle, code)
-	if cell.is_empty() or int(cell["line"]) == BattleCells.FRONT:
-		return null
-	return _build.pieces.get(BattleLines.holder(battle, Battle.side_of(battle, code), int(cell["line"]) - 1, int(cell["file"])))
+	var stand := game.battles.stand_of(code)
+	return _build.pieces.get(stand.ahead) if stand != null and stand.ahead != "" else null
 
 
 ## Where a placed piece lies on screen: hidden behind the camera, its clips frozen off the view's

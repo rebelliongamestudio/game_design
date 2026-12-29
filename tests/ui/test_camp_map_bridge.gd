@@ -12,6 +12,10 @@ func after_each() -> void:
 	session.run(&"restart")
 	session.use_data(_previous_data)
 
+## The kernel's answers about the battles of a state no kernel steps.
+func _battles(state: GameState) -> BattleAnswers:
+	return BattleAnswers.new(SuiteData.repo(), func() -> GameState: return state)
+
 ## Regiment `code` of `state` packs its camp, in place of whatever it did.
 func _packs(state: GameState, code: String) -> void:
 	var camp := Regiment.Camp.new()
@@ -23,7 +27,7 @@ func _sight(repo: DataRepository, state: GameState) -> SightAnswers:
 	return SightAnswers.new(repo, func() -> GameState: return state)
 
 func _make(bridge: CampMapBridge, repo: DataRepository, state: GameState, dev := false, revision := -1) -> Map3DSnapshot:
-	return bridge.make(state, UnitAnswers.new(repo, func() -> GameState: return state), _sight(repo, state), dev, revision)
+	return bridge.make(state, UnitAnswers.new(repo, func() -> GameState: return state), _sight(repo, state), _battles(state), dev, revision)
 
 func test_camps_hide_unseen_enemies_and_keep_attacked_packing_progress() -> void:
 	var repo := SuiteData.repo()

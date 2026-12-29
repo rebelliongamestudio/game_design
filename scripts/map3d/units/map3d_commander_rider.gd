@@ -235,7 +235,8 @@ func stand(delta := 0.0) -> void:
 	if _layer != null:
 		_layer.stir()
 	_seen = _piece.lag.running
-	var fight := battle and st != null and BattlePresentation.unit_phase(_repo, st, Battle.of(st, _code), _code) == "fight"
+	var stand := _game.battles.stand_of(_code) if battle else null
+	var fight := stand != null and stand.engaged
 	if not battle and st == _state and _from == null and _drawn and not _moving and _piece.lag.running \
 			and not _piece.seat.key.is_empty() and (_afoot != null or not _piece.lag.men.is_empty()):
 		_march(root, delta)

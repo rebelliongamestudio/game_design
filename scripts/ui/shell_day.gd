@@ -136,7 +136,7 @@ func refresh_map() -> void:
 	var view := screen.map3d_view()
 	if view == null: return
 	if int(view.get_meta("battle_snapshot_revision", -1)) != host.battles.view_revision:
-		var battles := BattlePresentation.map_snapshot(host.session.kernel.data, host.session.kernel.state, host.session.kernel.data.resolve_realm("player_realm"))
+		var battles := host.session.kernel.battles.map_view()
 		view.apply_battle_snapshot(battles)
 		host.battles.show_fields(battles.fields)
 		view.set_meta("battle_snapshot_revision", host.battles.view_revision)
@@ -159,7 +159,7 @@ func __camp_step() -> bool:
 	var view: Map3DView = screen.map3d_view() if screen != null else null
 	if view == null or host.session.kernel.state == null:
 		return true
-	__camp_bridge.make(host.session.kernel.state, host.session.kernel.units, host.session.kernel.sight, host.game_settings.dev_mode(), host.session.kernel.revision)
+	__camp_bridge.make(host.session.kernel.state, host.session.kernel.units, host.session.kernel.sight, host.session.kernel.battles, host.game_settings.dev_mode(), host.session.kernel.revision)
 	__show_camps(view)
 	return true
 

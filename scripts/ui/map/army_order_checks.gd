@@ -83,12 +83,12 @@ static func march_here_row(session: Session, codes: Array, at: Vector2) -> Dicti
 
 
 ## The confirm's warning to a small force whose way passes an enemy it could not retreat from
-## (SmallForceMarch); "" for none. `curve`: the route as it is drawn, in pack px.
+## (BattleAnswers.march_warning); "" for none. `curve`: the route as it is drawn, in pack px.
 static func danger_words(session: Session, codes: Array, curve: PackedVector2Array) -> String:
 	var way: Array[Vector2i] = []
 	for at in curve:
 		way.append(MapCoords.pack_to_metres(session.kernel.data, at))
-	var said := SmallForceMarch.warning(session.kernel.data, session.kernel.state, codes, way)
+	var said := session.kernel.battles.march_warning(codes, way)
 	return "" if Msg.is_ok(said) else Words.text(session.kernel.data, session.kernel.state, said)
 
 
