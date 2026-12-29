@@ -21229,6 +21229,12 @@ msgstr "There was no battle at {place}: a truce holds."
 msgid "letter.battle.battle_end_wiped_out"
 msgstr "The battle at {place} is over: our men tried to break through and were cut off. Nobody got away."
 
+msgid "letter.battle.battle_end_unfought"
+msgstr "There was no battle at {place}: the enemy left the field before the lines met."
+
+msgid "letter.battle.battle_end_unfought_ours"
+msgstr "There was no battle at {place}: our men left the field before the lines met."
+
 msgid "letter.battle.battle_end_withdrawn"
 msgstr "The battle at {place} is broken off on its day {rounds}: {raider_realm}'s host draws off for home, and {player_realm}'s men are left holding the field."
 

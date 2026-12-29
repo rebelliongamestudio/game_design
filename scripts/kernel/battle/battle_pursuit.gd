@@ -3,7 +3,7 @@ extends RefCounted
 ## The price of leaving a battle: on the day a unit sets out, on an order, by its stance, for home or
 ## broken, the foes who stand strike it once as it goes, and nobody has to order them to. It is a fight
 ## of the kind `pursuit` (BattlePairs) drawn as any other, from which only the one who leaves loses men.
-## It is no round of the battle, but that a whole side driven off before the first has lost the field by it (BattleSystem).
+## It is no round of the battle: a field left before the first is nobody's (BattleRecord.side_that_kept).
 ## That is the whole of the pursuit nobody ordered; a unit ordered to pursue follows farther and fights
 ## whom it comes up with in the day's round (BattleEngagement.pairs).
 ##

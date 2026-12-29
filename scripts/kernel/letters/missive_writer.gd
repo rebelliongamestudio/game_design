@@ -644,6 +644,9 @@ static func _end_key(repo: DataRepository, state: GameState, e: Dictionary, roun
 	var winner := String(e["winner"])
 	if String(e["why"]) == "rounds":
 		return "battle_end_draw"
+	if int(e["rounds"]) == 0 and e["why"] in ["emptied", "rout_attacker", "rout_defender"] and not e.get(winner, []).is_empty():
+		# nobody won it (BattleRecord.side_that_kept): the side that is gone left before the lines met
+		return "battle_end_unfought_ours" if _is_theirs(repo, state, e, String(e[winner][0])) else "battle_end_unfought"
 	if String(e["why"]) == "withdrawn":
 		return _withdrawn_key(repo, state, e)
 	if String(e["why"]) in BattleEnvoys.ENDS.values():

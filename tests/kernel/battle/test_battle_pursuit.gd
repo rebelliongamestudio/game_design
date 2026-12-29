@@ -51,7 +51,7 @@ func test_a_side_that_leaves_after_the_lines_closed_is_struck_with_nobody_orderi
 		assert_eq(_lost(f, f[side][0]), 90, "100 per mille of 600, by the pursuit's 1500")
 		assert_eq(_lost(f, f["def" if side == "att" else "att"][0]), 0, "who strikes loses nobody")
 		assert_eq(int(blow["results"][f[side][0]]["dead"]), 90)
-		assert_eq(f.battle.rounds, 1, "a whole side driven off has lost the field")
+		assert_eq(f.battle.rounds, 0, "it is no round of the battle")
 
 
 func test_before_the_lines_close_less_of_the_blow_lands() -> void:
@@ -80,14 +80,6 @@ func test_one_who_leaves_alone_is_struck_by_one_and_his_neighbour_is_not() -> vo
 	assert_eq(blow["strikes"].size(), 1)
 	assert_eq(_lost(f, f.att[0]), 90)
 	assert_eq(_lost(f, f.att[1]), 0)
-
-
-func test_a_unit_that_leaves_its_side_before_the_first_round_loses_no_field() -> void:
-	var f := _field(["infantry", "infantry"], ["infantry", "infantry"], true)
-	Regiment.edit_of(f.state, f.att[0]).stance = "evade"
-	_day(f)
-	assert_gt(_lost(f, f.att[0]), 0)
-	assert_eq(f.battle.rounds, 0)
 
 
 func test_when_a_whole_side_leaves_nobody_goes_free_while_a_foe_doubles_up() -> void:
@@ -154,6 +146,16 @@ func test_the_forecast_names_what_the_blow_then_takes() -> void:
 	_leave(f)
 	_day(f)
 	assert_eq(_lost(f, f.att[0]) + _lost(f, f.att[1]), 120)
+
+
+func test_the_letter_tells_no_victory_of_a_field_left_before_the_first_round() -> void:
+	for side: String in Battle.SIDES:
+		var f := _field(["infantry"], ["infantry"])
+		var end := {"kind": "end", "battle_id": f.battle.id, "why": "emptied", "winner": "def" if side == "att" else "att",
+			"att": f.att if side == "def" else [], "def": f.def if side == "att" else [], "rounds": 0, "town": "",
+			"place_x_m": f.battle.at().x, "place_y_m": f.battle.at().y, "left": [{"code": f[side][0], "side": side, "why": "retreat"}]}
+		var told := MissiveWriter.battle_report(f.repo, f.state, [end]).facts.map(func(fact: Missive.Fact) -> String: return Msg.key_of(fact.told()))
+		assert_has(told, "letter.battle.battle_end_unfought_ours" if side == "att" else "letter.battle.battle_end_unfought")
 
 
 func test_the_letter_names_the_loss() -> void:

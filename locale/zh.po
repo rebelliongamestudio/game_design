@@ -20824,6 +20824,12 @@ msgstr "{place}没有开战：双方休战。"
 msgid "letter.battle.battle_end_wiped_out"
 msgstr "{place}之战结束：我军突围不成，被敌军截住，无一人脱身。"
 
+msgid "letter.battle.battle_end_unfought"
+msgstr "{place}没有开战：两军交锋之前，敌军就离开了战场。"
+
+msgid "letter.battle.battle_end_unfought_ours"
+msgstr "{place}没有开战：两军交锋之前，我军就离开了战场。"
+
 msgid "letter.battle.battle_end_withdrawn"
 msgstr "{place}之战在第 {rounds} 天中止：{raider_realm}的大军撤兵回国，战场留在了{player_realm}的人手中。"
 

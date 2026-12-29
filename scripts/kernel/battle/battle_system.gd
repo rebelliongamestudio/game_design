@@ -167,17 +167,11 @@ static func __set_out(state: GameState, b: Battle, before: Array[String]) -> Arr
 	return BattlePursuit.on_their_way(state, b).filter(func(code: String) -> bool: return not code in before)
 
 
-## The foe strikes whoever set out today (BattlePursuit), once the day's round is over. A whole side struck so
-## before the first round has been driven off: the blow counts as that round, and who struck keeps the field.
+## The foe strikes whoever set out today (BattlePursuit), once the day's round is over.
 static func __strike_leavers(repo: DataRepository, state: GameState, b: Battle, before: Array[String], events: Array) -> void:
 	var blow := BattlePursuit.strike(repo, state, b, __set_out(state, b, before))
-	if blow.is_empty():
-		return
-	events.append(blow)
-	if b.rounds == 0 and Battle.SIDES.any(func(side: String) -> bool:
-			return BattleEngagement.side_leaves(state, b, side) \
-				and (b.side(side).units as Array).any(func(code: String) -> bool: return blow["results"].has(code))):
-		b.rounds = 1
+	if not blow.is_empty():
+		events.append(blow)
 
 
 ## Closes a battle one of whose sides has nobody left in it. Whether it was closed.
