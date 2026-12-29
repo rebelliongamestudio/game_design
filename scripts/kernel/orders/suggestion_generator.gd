@@ -110,11 +110,11 @@ static func remember(state: GameState, suggestions: Array) -> void:
 
 
 ## What makes two proposals the same advice: the order, and of its params the law and the
-## value it would take, the faction, the works, the goods, the candidate for a seat. The gold
-## of a purchase and the member bought out of a faction do not make a new one.
+## value it would take, the faction, the works, the goods, the candidate for a seat, the house called to arms, the
+## town besieged. The gold of a purchase and the member bought out of a faction do not make a new one.
 static func order_key(req: ActionRequest) -> String:
 	var parts: Array[String] = [req.action_code]
-	for param: String in ["law", "value", "faction", "project", "building", "pool", "candidate", "from", "to"]:
+	for param: String in ["law", "value", "faction", "project", "building", "pool", "candidate", "from", "to", "house", "known_target_id"]:
 		if req.params.has(param):
 			parts.append(str(req.params[param]))
 	return ":".join(parts)
@@ -203,6 +203,8 @@ func _candidates_for(concern: Dictionary, state: GameState, treasury_income: Var
 			return __recruits(state)
 		ConcernScanner.OPEN_TOWNS:
 			return __wall_town(state)
+		ConcernScanner.TAKEN_TOWN, ConcernScanner.TAKEN_TOWN_CALL:
+			return __win_back(state)
 		"faction":
 			return _faction_sug(state, String(concern["seat"]), String(concern["faction"]))
 	return []
@@ -336,6 +338,14 @@ func __wall_town(state: GameState) -> Array:
 		return []
 	return [_sug("marshal", ActionRequest.make("TOWN_WALL", {"town": town}), "wall_town",
 		{"town": town, "gold": Msg.grouped(gold), "days": TownWalls.days_of_work(data, state)})]
+
+
+## The next step to win back a town the enemy took: the siege, or a house called to arms for it.
+func __win_back(state: GameState) -> Array:
+	var plan := WinBack.of(data, state)
+	if plan == null:
+		return []
+	return [_sug(WinBack.SEAT, plan.request(data, state), "win_back_" + plan.step, plan.said())]
 
 
 ## A granary on the crown's best manor for one: what it costs, what it brings a month and to whose stores, and

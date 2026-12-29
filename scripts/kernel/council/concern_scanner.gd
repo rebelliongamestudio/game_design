@@ -9,11 +9,15 @@ extends RefCounted
 ## leaves it on that tick (__ahead).
 
 ## The metrics of the table that are no figure of GameState.metrics: how many empty seats somebody can be
-## asked to (CouncilSeats); 1 while the crown has a town to wall and has walled none yet (TownWalls); and 1 in
-## the month of the warning that nobody holds the capital (CapitalGuard).
+## asked to (CouncilSeats); 1 while the crown has a town to wall and has walled none yet (TownWalls); 1 in
+## the month of the warning that nobody holds the capital (CapitalGuard); and 1 while the crown has the men to win back
+## a town that the enemy took, or would have them if it called a house (WinBack).
 const EMPTY_SEATS := "empty_seats"
 const OPEN_TOWNS := "open_towns"
 const EMPTY_CAPITAL := "empty_capital"
+const TAKEN_TOWN := "taken_town"
+const TAKEN_TOWN_CALL := "taken_town_call"
+const __WIN_BACK: Dictionary[String, String] = {TAKEN_TOWN: WinBack.BESIEGE, TAKEN_TOWN_CALL: WinBack.CALL}
 
 
 ## The concerns of the month, the gravest first: each metric past its line, the men's
@@ -48,6 +52,8 @@ static func scan(state: GameState, data: DataRepository, treasury_income: Varian
 				"severity": clampf(absf(value - speaks_at) / maxf(speaks_at, 1.0), 0.05, 1.0)})
 			if metric == EMPTY_CAPITAL:
 				out.back().merge({"faction": CapitalGuard.warned_of(data, state), "said": CapitalGuard.said(data)})
+			elif __WIN_BACK.has(metric):
+				out.back()["said"] = WinBack.of(data, state).said()
 	out.append_array(__factions(state, data))
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return a["severity"] > b["severity"] if a["severity"] != b["severity"] else String(a["metric"]) < String(b["metric"]))
@@ -59,6 +65,7 @@ static func __value_of(metric: String, state: GameState, data: DataRepository) -
 		EMPTY_SEATS: return CouncilSeats.to_fill(data, state).size()
 		OPEN_TOWNS: return float(state.town_walls.is_empty() and TownWalls.most_exposed(data, state) != "")
 		EMPTY_CAPITAL: return float(CapitalGuard.warned_of(data, state) != "")
+		TAKEN_TOWN, TAKEN_TOWN_CALL: return float(WinBack.is_next(data, state, __WIN_BACK[metric]))
 	return RealmFigures.now(data, state, metric)
 
 

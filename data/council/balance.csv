@@ -6,6 +6,8 @@ concern_faction_stage,2,"chancellor, or the spymaster: a faction the king was to
 advice_rest_months,1,months an order the council proposed is not proposed again
 advice_trade_step,500,"the gold of goods a proposed purchase or sale of grain is counted in, and the least of it"
 advice_trade_permille,250,"the most a proposed purchase of grain takes of the treasury, and a proposed sale of the stores"
+win_back_men_permille,1500,"the men the Marshal wants for each thousand of the enemy last seen about a lost town, before he proposes to win it back (tune)"
+win_back_reach_km,20,"how far about a lost town he counts them: those who hold it and those who could come to its help (tune)"
 tone_delta_cap,3,
 reward_gold_cost,30,
 reward_opinion,8,
