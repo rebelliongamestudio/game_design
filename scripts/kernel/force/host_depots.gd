@@ -106,12 +106,13 @@ static func stock_up(repo: DataRepository, state: GameState, host: String) -> vo
 
 
 ## The first day on which the depot of `host` holds enough for it to set out, its realm bringing its share meanwhile;
-## 0 for one that does already, one that needs none and one nobody is left of.
+## 0 for one that does already, one that needs none, one nobody is left of, and one with no depot on record, which gets a
+## full one (ensure).
 static func __ready_on(repo: DataRepository, state: GameState, host: String) -> int:
 	var share := need_of(repo, state, host, int(repo.bal("host_depot_refill_days")))
-	if is_ready(repo, state, host) or share <= 0:
-		return 0
 	var mind := HostMind.of(state, host)
+	if is_ready(repo, state, host) or share <= 0 or mind.units < 0:
+		return 0
 	var from := mind.burnt_day + int(repo.bal("host_depot_burnt_days")) if is_burnt(repo, state, host) else state.absolute_day()
 	var short := need_of(repo, state, host, int(repo.bal("host_set_out_days"))) - maxi(mind.units, 0)
 	@warning_ignore("integer_division")  # whole months, rounded up
