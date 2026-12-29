@@ -348,6 +348,14 @@ func forget_parley() -> void:
 	host.session.clock.release("parley_result")   # it may have been closed already, over an outcome not told
 
 
+## DEV MODE has run the reign on and answered what was asked: those questions and outcomes go, for nobody can answer
+## them any more, and what waits now opens its own window.
+func catch_up() -> void:
+	forget_parley()
+	panel.hide()
+	refresh_encounter()
+
+
 ## Each frame while an outcome waits to be told. The WAR ROOM closes the window over the show: the clock stays
 ## held, and the show goes on as the room is left. On a screen without a map the outcome opens at once.
 func __watch_on() -> void:
