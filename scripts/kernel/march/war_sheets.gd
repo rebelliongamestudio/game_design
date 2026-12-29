@@ -43,6 +43,10 @@ static func series(repo: DataRepository) -> Array:
 			"name": repo.realm_label(best),
 			"cell": cell, "rect": cell.grow(collar), "col": at.x, "row": at.y})
 	kept["series"] = out
+	var by_cell: Dictionary[Vector2i, int] = {}
+	for s: Dictionary in out:
+		by_cell[Vector2i(int(s["col"]), int(s["row"]))] = int(s["index"])
+	kept["by_cell"] = by_cell
 	return out
 
 
@@ -109,23 +113,37 @@ static func _land_centres(repo: DataRepository) -> Array:
 ## rects hold it, and the cell it lies in is the nearer); a point on no sheet
 ## goes to the sheet whose rect is nearest.
 static func sheet_of(repo: DataRepository, px: Vector2) -> int:
+	var all := series(repo)
+	var by_cell: Dictionary[Vector2i, int] = repo.derived_cache.bucket(&"war_sheets")["by_cell"]
+	# only the cell it lies in and those whose collar reaches over it can hold it
+	var deg := repo.bal("war_sheet_deg")
+	var home := MapCoords.cell_of(repo, px, deg)
+	var side := MapCoords.px_per_deg(repo) * deg
+	var reach := ceili(repo.bal("war_sheet_collar_km") * MapCoords.px_per_unit(repo) / minf(side.x, side.y))
 	var best := -1
 	var best_d := INF
-	var holding := false
-	for s: Dictionary in series(repo):
-		var r: Rect2 = s["rect"]
-		var inside := r.has_point(px)
-		var d := px.distance_squared_to(r.get_center()) if inside else _rect_gap(r, px)
-		if (inside and not holding) or ((inside == holding) and d < best_d):
+	for row in range(home.y - reach, home.y + reach + 1):
+		for col in range(home.x - reach, home.x + reach + 1):
+			var index: int = by_cell.get(Vector2i(col, row), -1)
+			if index < 0 or not (all[index]["rect"] as Rect2).has_point(px):
+				continue
+			var d := px.distance_squared_to((all[index]["rect"] as Rect2).get_center())
+			if d < best_d:
+				best = index
+				best_d = d
+	if best >= 0:
+		return best
+	for s: Dictionary in all:
+		var gap := _rect_gap(s["rect"], px)
+		if gap < best_d:
 			best = int(s["index"])
-			best_d = d
-			holding = holding or inside
+			best_d = gap
 	return best
 
 
 static func _rect_gap(r: Rect2, p: Vector2) -> float:
 	var q := Vector2(clampf(p.x, r.position.x, r.end.x), clampf(p.y, r.position.y, r.end.y))
-	return 1.0e12 + p.distance_squared_to(q)  # always behind any sheet that holds it
+	return p.distance_squared_to(q)
 
 
 ## "D4 · c7 · 24°N 51°E": the sheet's id, the war_grid_deg square inside its
