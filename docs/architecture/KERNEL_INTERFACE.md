@@ -168,6 +168,11 @@ not. One that brings something back is a small class that extends it, in its giv
 | `day_stopped` | the kernel's error, a message or a String | a kernel error stopped the day; `CampaignMessages.day_stopped` words it |
 | `plans_changed` | — | a war-room plans write landed |
 | `missives_seen` | — | letters went from unseen to seen |
+| `letter_came` | `KernelEvent.LetterCame`: the letter's `id` | a letter was written, one event each, in order: at once for one an order brought, once the day is over for one the day brought. Not for the letters of a reign as it begins (`next_tick`, a load), nor of days played at once (`dev_run_on`) |
+
+What has happened in the reign is a value of a class of its own (`KernelEvent`), and no screen finds it out by
+comparing numbers. A command's events come before its reply. As a reign begins, whatever the one before
+still had to tell is dropped.
 
 A view that mirrors the state redraws on a new `revision`, not on an event, and decides
 what changed itself with a cheap change key (section 6.3).
@@ -420,7 +425,7 @@ and the month settlement are listed in `KERNEL_INTERNALS.md` §6. For a caller:
 | The WAR ROOM's plans | `kernel.plans` (`PlanAnswers`): the `paper` they are on, a copy shared until they change, and its change `key` |
 | Raising units | `kernel.muster` (`MusterAnswers`): `towns`, `commanders`, `quote`, `hire_refusal` of a company, the `projects` paid for and the `unit_filled_by` one, and `is_free` for an order's id |
 | Supply | `kernel.supply` (`SupplyAnswers`), the map's `Map3DGameView.supply`. The lines: `town_of`, `rate_of`, `lines_in`, `route_of`, `cut_roads`. A town to be chosen: `towns_for`, `towns_for_march`, `may_keep`, `nearest_first`. What it would cost: `quote`, `quote_to`, `day_fee_milli`, `stock_days`. A road by itself: `SupplyLines.road_between_px` |
-| Letters | `kernel.letters` (`LetterAnswers`): `letter` by its id, a column `on_board`, `first_unread`, `unseen`, `ids_after` one, `spy_reports`, `sighting_in` a realm; a letter's page as he opens it, `page_of` and `read_on`; the news bar's lines of a day, `headlines_of`; a letter's date, `Calendar.date_of_day` |
+| Letters | `kernel.letters` (`LetterAnswers`): `letter` by its id, a column `on_board`, `first_unread`, `unseen`, `spy_reports`, `sighting_in` a realm; a letter's page as he opens it, `page_of` and `read_on`; the news bar's lines of a day, `headlines_of`; a letter's date, `Calendar.date_of_day` |
 | World ledger | A figure of the realm by its metric's name, `kernel.realm.figure(metric)`: the army's quality is no key of `state.metrics` but the mean of the regiments' training (`ArmyTraining`) |
 | Laws | `kernel.laws` (`LawAnswers`): `decreed`, `decree_id`; `LawRule.def`; what one would do at another value, `ahead` (it settles a copy: keep the answer until its change key `ahead_key` moves); who minds a decree that was given, `objection` |
 | The time of the reign | `kernel.time` (`TimeAnswers`), the map's `Map3DGameView.time`: `reign`, a number to tell one from another; `tick`, `today` counted from the reign's first day, `day_of_month`, `day_of_season`, `season`, `year`; the messages `date`, `month`, `month_ends`; `is_first_day`, `is_day_under_way`, and the `saved_speed` of the clock |

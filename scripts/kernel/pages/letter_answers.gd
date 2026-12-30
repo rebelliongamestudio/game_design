@@ -16,13 +16,6 @@ func letter(id: int) -> Missive:
 	return MissiveLog.find(state, id) if state != null else null
 
 
-## The ids of the letters that came after the letter `id`, the oldest first, kept or not.
-func ids_after(id: int) -> Array[int]:
-	var out: Array[int] = []
-	out.assign(range(id + 1, _state().next_missive_id + 1))
-	return out
-
-
 ## The letters of one of MissiveLog.COLUMNS as they hang on the board: the page of a bond that stands first, so
 ## that newer letters never sink it; the rest as they came, newest first.
 func on_board(column: String) -> Array[Missive]:

@@ -10,6 +10,8 @@ extends RefCounted
 var host: GameShell
 ## Letters waiting to open, oldest first.
 var pending: Array = []
+## Letters that have come and are not shown yet, oldest first (show_new).
+var __came: Array[int] = []
 
 
 func _init(shell: GameShell) -> void:
@@ -39,12 +41,32 @@ static func __fought_end(m: Missive) -> int:
 	return m.battle.battle_id
 
 
+## The kernel tells of a letter. One a day brought is shown after the day's other news (ShellDay.on_day_ended),
+## one an order brought as the frame ends.
+func on_letter_came(news: KernelEvent.LetterCame) -> void:
+	__came.append(news.id)
+	show_new.call_deferred()
+
+
+func show_new() -> void:
+	if __came.is_empty():
+		return
+	var ids := __came
+	__came = []
+	on_new_missives(ids)
+
+
+## Another reign's letters are not shown in this one.
+func forget_new(_how := "") -> void:
+	__came = []
+
+
 ## The MISSIVE tab's own rect, for both the receipt and the seal flight.
 func __tab_rect() -> Rect2:
 	return host.bottom_bar().button("MISSIVE").get_global_rect()
 
 
-## New letters from a day's step: one that opens itself (MissiveBoard) or a fought battle's end stops
+## New letters: one that opens itself (MissiveBoard) or a fought battle's end stops
 ## the clock and opens (one at a time, in id order); a receipt or a
 ## monthly report flies a small envelope from the news bar and interrupts
 ## nothing. Nothing here ever restarts the clock.

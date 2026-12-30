@@ -278,6 +278,8 @@ func _make_books() -> void:
 func _make_report_popup() -> void:
 	_report_popup = new_overlay("res://scenes/panels/missive_report_popup.tscn", "MissiveReportPopup", true)
 	_report_popup.sealed.connect(reports.on_sealed)
+	session.on(&"letter_came", reports.on_letter_came)
+	session.on(&"reign_began", reports.forget_new)
 	_report_popup.siege_requested.connect(tools.open_siege)
 	place_overlay(_report_popup, __report_popup_on_switch)
 

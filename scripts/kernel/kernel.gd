@@ -112,6 +112,8 @@ var __queries: Dictionary = {}
 var __changed := false
 ## The pending decision as last announced (the `decision` event).
 var __announced_decision: Dictionary = {}
+## The last letter told by a `letter_came` event, or older than all that are to be told.
+var __letters_told := 0
 ## Whether a day is part-way through (advance_day with `parts`).
 var __day_running := false
 ## The reply of a day another command ran to its end, for the next `advance_day`.
@@ -210,6 +212,7 @@ func step() -> void:
 		# A command's events go out before its reply, so whoever handles the
 		# reply already sees what the events changed (the clock's holds).
 		__announce_decision()
+		__announce_letters(cmd["kind"])
 		__outbound.append({"id": cmd["id"], "kind": cmd["kind"], "reply": reply})
 		if __changed:
 			__revision += 1
@@ -271,6 +274,28 @@ func __announce_decision() -> void:
 	__announced_decision = pending.duplicate(true)
 	__event(&"decision", pending.duplicate(true))
 
+## The commands whose letters are not told as new: they begin a reign, arrange one, or play many days at once.
+const __UNTOLD: Array[StringName] = [&"start_campaign", &"load_campaign", &"restart", &"adopt_state", &"fixture",
+	&"next_tick", &"dev_run_on"]
+
+## The `letter_came` events of the letters written since the last, in the order they were written: those of an
+## order as it is given, those of a day once it is over, with the reply that tells of it, and with them those of
+## an order given meanwhile.
+func __announce_letters(kind: StringName) -> void:
+	if state == null or __day_ended != null:
+		return
+	if kind in __UNTOLD:
+		__letters_told = __letters_before_the_day()
+	elif state.day_resolution == null:
+		while __letters_told < state.next_missive_id:
+			__letters_told += 1
+			__event(&"letter_came", KernelEvent.LetterCame.new(__letters_told))
+
+## The last letter there was as the day under way began, or now when none is.
+func __letters_before_the_day() -> int:
+	var day := state.day_resolution
+	return day.journal.start.missive_id if day != null and day.journal.start != null else state.next_missive_id
+
 
 # --- The write seal -------------------------------------------------------------
 # Catches code outside the kernel writing the state without a command: the state
@@ -330,9 +355,13 @@ func __start_campaign(seed_value: int = 42) -> Result:
 ## Every way a reign begins or ends goes through here, so a new campaign, a
 ## loaded one and a restart (`reign` null) start from the same clean kernel.
 ## The caller has validated `reign`. The `reign_began` event says `how`:
-## "new", "loaded" or "ended".
+## "new", "loaded" or "ended". What the reign before still had to tell is dropped.
 func __begin_reign(reign: GameState, how: String) -> void:
 	state = reign
+	for waiting in __outbound:
+		if waiting["id"] == 0 and waiting["kind"] == &"decision":
+			__announced_decision = {"dropped": true}   # nobody heard it: told anew
+	__outbound = __outbound.filter(func(waiting: Dictionary) -> bool: return waiting["id"] != 0)
 	if reign != null:   # a preview is of the reign to come; the title may have made it before a restart ran
 		__preview = null
 	engine = TickEngine.new(data) if reign != null else null
@@ -446,7 +475,6 @@ func __advance_day(parts := 0) -> DayReply:
 	reply.ticked = result.ticked
 	reply.ended = result.ended
 	reply.day_start = start
-	reply.missives_from = start.missive_id
 	reply.finished = journal.works
 	reply.arrived = journal.arrivals
 	reply.couriers = journal.couriers

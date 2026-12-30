@@ -199,7 +199,7 @@ func on_day_ended(out: DayReply) -> void:
 	var map := host.reign_screen().map3d_view() if host.reign_screen() != null else null
 	if map != null:
 		map.show_supply(out.supply)
-	host.reports.on_new_missives(host.session.kernel.letters.ids_after(out.missives_from))
+	host.reports.show_new()
 	if out.ticked:
 		announce_month(host.session.kernel.current_report)
 		__hold_for_story()   # before another day of the same frame can begin
