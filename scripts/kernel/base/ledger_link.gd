@@ -42,6 +42,8 @@ class Account:
 	const IN_WORDS := -2
 	## Intel's levels, the best first.
 	const LEVELS := ["full", "general", "basic"]
+	## The `pool` of a figure that is goods' worth at the market's prices: gold, and named as gold.
+	const WORTH := "gold"
 
 	var value := TIE
 	var text: Variant = ""     ## the figure or the words, a String or a message
@@ -59,9 +61,16 @@ class Account:
 
 	## A figure somebody of the crown's own gives.
 	static func figure(p_value: int, p_source: Variant, p_day: int, p_pool := "") -> Account:
-		var account := Account.new(p_value, GoodsFigure.stored(p_pool, p_value), p_source, p_day)
+		var account := Account.new(p_value, told(p_pool, p_value), p_source, p_day)
 		account.pool = p_pool
 		return account
+
+	## A figure of `p_pool` as its account says it: goods in carts, goods' worth named as gold (WORTH),
+	## any other as it stands.
+	static func told(p_pool: String, p_value: int) -> Variant:
+		if p_pool == WORTH:
+			return Msg.make("card.gold", {"gold": Msg.grouped(p_value)})
+		return GoodsFigure.stored(p_pool, p_value)
 
 	## The same figure told by `other` too.
 	func and_by(other: Account) -> void:
@@ -81,7 +90,7 @@ class Account:
 		if words:
 			return Account.new(IN_WORDS, worse.text, worse.source, since, worse.level)
 		var sum := TIE if value < 0 and other.value < 0 else maxi(value, 0) + maxi(other.value, 0)
-		var out := Account.new(sum, GoodsFigure.stored(pool, sum) if sum >= 0 else "", source, since, level)
+		var out := Account.new(sum, told(pool, sum) if sum >= 0 else "", source, since, level)
 		out.pool = pool
 		return out
 
@@ -115,6 +124,11 @@ class Reading:
 	## The same reading, of goods of `p_pool`, which its accounts tell in carts.
 	func of_goods(p_pool: String) -> Reading:
 		pool = p_pool
+		return self
+
+	## The same reading, of goods reckoned at what they are worth: its accounts say gold.
+	func in_gold() -> Reading:
+		pool = Account.WORTH
 		return self
 
 	func claimed(p_claims: Array[Account]) -> Reading:

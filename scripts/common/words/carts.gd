@@ -19,9 +19,10 @@ static func cost(units: int, pool: String, data: DataRepository) -> String:
 	return __written(units, pool, data, true)
 
 
-## A change with its sign (a real minus sign), its size rounded down.
+## A change with its sign (a real minus sign): a gain's size rounded down as an income is, a loss's up as
+## a cost is, so that a price reads the same when it is offered and once it is paid.
 static func signed(units: int, pool: String, data: DataRepository) -> String:
-	return ("−" if units < 0 else "+") + __written(absi(units), pool, data, false)
+	return ("−" if units < 0 else "+") + __written(absi(units), pool, data, units < 0)
 
 
 static func __written(units: int, pool: String, data: DataRepository, up: bool) -> String:

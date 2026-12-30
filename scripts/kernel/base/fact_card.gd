@@ -89,15 +89,11 @@ class Estimate extends Fact:
 	var column := ""              ## the board's column the letter stands in, "" for none
 
 
-## A good a place makes.
-class Good extends RefCounted:
+## A good a place makes in a month: its units, and what they are worth to the pool they go into.
+class Output extends RefCounted:
 	var good := ""
 	var label: Variant = ""
 	var units := 0.0
-
-
-## A good a manor makes in a month (ManorEconomy): whole units, and what they are worth.
-class Output extends Good:
 	var gold := 0
 	var pool := ""
 
@@ -109,7 +105,7 @@ class OfLand extends FactCard:
 	var estimates: Array[Estimate] = []   ## what is known of land the crown does not see in full
 	var features: Array[String] = []      ## keys of resource_icons.csv
 	var towns: Array[String] = []         ## the names of a province's towns, of one the crown sees in full
-	var production: Array[Good] = []      ## most units first
+	var production: Array[Output] = []      ## most units first
 	var wealth := 0.0
 	var treasury := 0.0
 

@@ -5,7 +5,7 @@ extends RefCounted
 ## Read only.
 
 ## Goods produced by these burgs, summed by good, largest first.
-static func production_of(repo: DataRepository, burg_codes: Array) -> Array[FactCard.Good]:
+static func production_of(repo: DataRepository, burg_codes: Array) -> Array[FactCard.Output]:
 	var units: Dictionary = {}
 	var wanted: Dictionary = {}
 	for b in burg_codes:
@@ -15,17 +15,20 @@ static func production_of(repo: DataRepository, burg_codes: Array) -> Array[Fact
 			continue
 		var g := row.good_code
 		units[g] = float(units.get(g, 0.0)) + row.units
-	var out: Array[FactCard.Good] = []
+	var out: Array[FactCard.Output] = []
 	for g: String in units:
-		var made := FactCard.Good.new()
+		var made := FactCard.Output.new()
 		made.good = g
 		made.label = GoodKind.label_of(repo, g)
 		made.units = float(units[g])
+		var ge := repo.goods_economy_of(g)
+		made.pool = ge.pool
+		made.gold = roundi(made.units * float(ge.price_gold))
 		out.append(made)
 	out.sort_custom(__most_first)
 	return out
 
-static func __most_first(a: FactCard.Good, b: FactCard.Good) -> bool:
+static func __most_first(a: FactCard.Output, b: FactCard.Output) -> bool:
 	return a.units > b.units or (a.units == b.units and a.good < b.good)
 
 ## A field whose value is a list joins its items with this; the card writes
@@ -393,10 +396,13 @@ static func __fill_foreign_manor(card: FactCard.OfManor, repo: DataRepository, s
 	# the chief good's units, named, as a spy's report measures them
 	var made := SpySystem.chief_output(repo, state, card.cell, int(line["people"]), output_total)
 	var province := LandMap.land(repo, state).province_of(card.cell)
+	var output_row: Array = ["output", made["label"], int(made["units"])]
+	if made["good"] != "":   # one good's figure: its own records tell it in carts
+		output_row.append(GoodsFigure.of_good(repo, made["good"], int(made["units"])))
 	card.estimates = __estimates(repo, state, about, [
 		["people", Msg.make("card.field.people"), int(line["people"])],
 		["tax", Msg.make("card.field.tax"), int(line["tax"])],
-		["output", made["label"], int(made["units"])],
+		output_row,
 		["wealth", Msg.make("card.field.wealth"), Intel.wealth_tier(repo, state, province)],
 		["stance", Msg.make("card.field.stance"), ForeignCourts.stance_of(repo, state, card.kingdom_code)]], card.kingdom_code)
 	__say_spy(card, repo, state, card.center)
@@ -441,7 +447,7 @@ static func __fill_work(card: FactCard.OfManor, repo: DataRepository, state: Gam
 		var ramp := ManorFocus.focus_ramp(repo, state, card.cell)
 		var settling: Variant = Msg.make("card.settling", {"pct": roundi(ramp * 100.0)}) if ramp < 1.0 else ""
 		card.say("chief_good", Msg.make("card.chief_good", {"focus": focus_code,
-			"units": int((line["units"] as Dictionary).get(good, 0)),
+			"carts": GoodsFigure.of_good(repo, good, int((line["units"] as Dictionary).get(good, 0))),
 			"good": good, "settling": settling}))
 	else:
 		card.say("chief_good", Msg.make("card.chief_good_none"))
@@ -557,6 +563,8 @@ static func __estimates(repo: DataRepository, state: GameState, about: MapTarget
 		var known := FactCard.Estimate.new(String(f[0]), got["text"])
 		known.label = f[1]
 		known.column = String(got["column"])
+		if f.size() > 3 and known.column == "truth":
+			known.text = f[3]
 		# a report's tag: where it came from and when; the crown's own records
 		# (the "truth" column) and common knowledge ("") carry none
 		if not known.column in ["", "truth"]:
@@ -603,7 +611,7 @@ static func production_rates(repo: DataRepository, line: Dictionary) -> Array[Fa
 		made.good = good
 		made.label = GoodKind.label_of(repo, good)
 		made.units = float(n)
-		made.gold = n * ge.price_gold
+		made.gold = ge.worth_of(n)
 		made.pool = ge.pool
 		out.append(made)
 	out.sort_custom(__most_first)

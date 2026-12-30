@@ -1482,7 +1482,7 @@ msgid "card.changed_hands_province"
 msgstr "{tick}由{kingdom_from}归于{kingdom_to}（{reason}）"
 
 msgid "card.chief_good"
-msgstr "{Focus} — 每月 {units} {good}{settling}"
+msgstr "{Focus} — 每月 {carts}{good}{settling}"
 
 msgid "card.chief_good_none"
 msgstr "土地不产任何物产"
@@ -2515,7 +2515,7 @@ msgid "card.work.changes"
 msgstr "每月货物：现值 {worth_from} 金，{ticks_as_months}后 {worth_to} 金"
 
 msgid "card.work.hint"
-msgstr "现在每月 {units_from} {good_from}；全庄货物共值 {worth_from} 金。\n{ticks_as_months}后每月 {units_to} {good_to}；全庄货物共值 {worth_to} 金。新产业从零做起，逐月增长。"
+msgstr "现在每月 {carts_from}{good_from}；全庄货物共值 {worth_from} 金。\n{ticks_as_months}后每月 {carts_to}{good_to}；全庄货物共值 {worth_to} 金。新产业从零做起，逐月增长。"
 
 msgid "card.work.loses"
 msgstr "这会丢掉已经做熟的产业（{focus_lower}）：每月值 {worth_from} 金的货物，马上降到 {worth_to} 金。以后再改回来，也要从零做起。"
@@ -27035,10 +27035,10 @@ msgid "ui.map.card.person_page"
 msgstr "{what}\n点击查看此人的档案。"
 
 msgid "ui.map.card.rate_short"
-msgstr "+{units} / 月"
+msgstr "+{carts} / 月"
 
 msgid "ui.map.card.rate_tip"
-msgstr "{name} — 每月 {units} 单位，为{pool_name}物资带来价值 {gold} 金的收入"
+msgstr "{name} — 每月 {carts}，为{pool_name}物资带来价值 {gold} 金的收入"
 
 msgid "ui.map.card.takes_own_gold"
 msgstr "从你自己的私库支取 {gold} 金，支取后还剩 {left} 金。"
@@ -27134,7 +27134,7 @@ msgid "ui.map.yield.defence"
 msgstr "防御 {value_signed}"
 
 msgid "ui.map.yield.eats"
-msgstr "每月耗用 {units} {good}"
+msgstr "每月耗用 {carts}{good}"
 
 msgid "ui.map.yield.gold"
 msgstr "每月 {gold_signed} 金"
@@ -27158,7 +27158,7 @@ msgid "ui.map.yield.output"
 msgstr "产出 {pct_signed}%"
 
 msgid "ui.map.yield.produce"
-msgstr "{good}每月 +{units}"
+msgstr "每月 +{carts}{good}"
 
 msgid "ui.map.yield.tax"
 msgstr "税收 {pct_signed}%"
@@ -29832,7 +29832,7 @@ msgstr "、"
 
 msgid "words.carts"
 msgid_plural "words.carts"
-msgstr[0] "{figure}车"
+msgstr[0] "{figure} 车"
 
 msgid "words.days"
 msgid_plural "words.days"

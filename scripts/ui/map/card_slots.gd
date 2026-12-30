@@ -185,7 +185,7 @@ static func brings(data: DataRepository, code: String) -> Array:
 	var yields := rule.yields
 	var parts: Array = []
 	if int(rule.produce_units) > 0 and rule.produce_good != "":
-		parts.append(Msg.make("ui.map.yield.produce", {"units": int(rule.produce_units), "good": rule.produce_good}))
+		parts.append(Msg.make("ui.map.yield.produce", {"carts": GoodsFigure.of_good(data, rule.produce_good, int(rule.produce_units)), "good": rule.produce_good}))
 	if roundi(yields.tax * 100.0) != 0:
 		parts.append(Msg.make("ui.map.yield.tax", {"pct_signed": roundi(yields.tax * 100.0)}))
 	if roundi(yields.output * 100.0) != 0:
@@ -209,7 +209,7 @@ static func brings(data: DataRepository, code: String) -> Array:
 	if code == ManorBuildings.WORKSHOP:
 		parts.append(Msg.make("ui.map.yield.workshop"))
 	for need in rule.inputs:
-		parts.append(Msg.make("ui.map.yield.eats", {"units": need.units, "good": need.good}))
+		parts.append(Msg.make("ui.map.yield.eats", {"carts": GoodsFigure.of_good(data, need.good, need.units), "good": need.good}))
 	return parts
 
 

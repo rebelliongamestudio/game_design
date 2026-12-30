@@ -123,7 +123,7 @@ static func line_of(repo: DataRepository, state: GameState, cell: int, tick: int
 		if u <= 0:
 			continue
 		units[good] = int(units.get(good, 0)) + u
-		town_gold += u * repo.goods_economy_of(good).price_gold
+		town_gold += repo.goods_economy_of(good).worth_of(u)
 	var tariff := 0
 	if town_gold > 0:
 		tariff = int(roundf(float(town_gold) * float(rates.y)
@@ -155,7 +155,7 @@ static func line_of(repo: DataRepository, state: GameState, cell: int, tick: int
 	codes.sort()
 	for good: String in codes:
 		var ge := repo.goods_economy_of(good)
-		var gold := int(units[good]) * ge.price_gold
+		var gold := ge.worth_of(int(units[good]))
 		if ge.pool == "strategic":
 			strategic += gold
 		else:

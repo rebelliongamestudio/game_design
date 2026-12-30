@@ -27,8 +27,8 @@ static func __offer(repo: DataRepository, state: GameState, cell: int, working: 
 	var people := MapManors.people_of(repo, state, cell)
 	var made := ManorEconomy.focus_units(repo, state, cell, people, state.tick)
 	var would := ManorEconomy.focus_units(repo, state, cell, people, state.tick, focus)
-	offer.hint = Msg.make("card.work.hint", {"units_from": int(made["units"]), "good_from": made["good"], "worth_from": now,
-		"units_to": int(would["units"]), "good_to": would["good"], "worth_to": settled, "ticks": rule.transition_ticks})
+	offer.hint = Msg.make("card.work.hint", {"carts_from": GoodsFigure.of_good(repo, made["good"], int(made["units"])), "good_from": made["good"], "worth_from": now,
+		"carts_to": GoodsFigure.of_good(repo, would["good"], int(would["units"])), "good_to": would["good"], "worth_to": settled, "ticks": rule.transition_ticks})
 	if now > at_first:
 		offer.loses = Msg.make("card.work.loses", {"focus": working, "worth_from": now, "worth_to": at_first})
 	return offer

@@ -288,8 +288,8 @@ func test_the_manor_card_offers_the_orders_the_crown_can_give() -> void:
 	assert_string_contains(fields["chief_good"], " a month", "the focus and its yield")
 	var good := String(ManorEconomy.focus_units(real, state, own, int(line["people"]), state.tick)["good"])
 	if good != "":
-		assert_string_contains(fields["chief_good"],
-			"%d " % int((line["units"] as Dictionary).get(good, 0)))
+		assert_string_contains(fields["chief_good"], Words.text(NameAnswers.of(real, state),
+			GoodsFigure.of_good(real, good, int((line["units"] as Dictionary).get(good, 0)))) + " of ")
 	var codes: Array = []
 	for a in card.actions:
 		codes.append(a.request.action_code)

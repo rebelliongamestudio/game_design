@@ -54,6 +54,12 @@ static func change(metric: String, units: int) -> Variant:
 	return null
 
 
+## What `units` of one good put into its pool, or take out of it, as a value for a param: in carts.
+static func of_good(repo: DataRepository, good: String, units: int) -> Variant:
+	var ge := repo.goods_economy_of(good)
+	return stored(ge.pool, ge.worth_of(units))
+
+
 ## The units of `pool` in one cart (data/economy/balance.csv).
 static func units_a_cart(pool: String, data: DataRepository) -> int:
 	return int(data.bal("cart_%s_units" % pool))

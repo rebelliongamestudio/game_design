@@ -57,7 +57,7 @@ The king can build one road in each province of the realm (`BUILD_ECONOMIC` with
 
 ### The manor's card
 
-A click on a manor opens its card: who holds it, its ground, people, tax, goods, chief good, building slots and price, and the orders the king could give there. An order he cannot give says why. Outside the realm the card tells only what the crown knows of the land ([GAME_RULES.md](GAME_RULES.md), "Sight, intelligence and the fog of knowledge"); a border manor still offers its purchase. A province's card says how many of its manors each house holds, and who controls it.
+A click on a manor opens its card: who holds it, its ground, people, tax, goods, chief good, building slots and price, and the orders the king could give there. What the manor, a building of it or a spy's word makes or uses up of one good is told in carts, by the good's pool: its units at the good's price ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md) §10). An order he cannot give says why. Outside the realm the card tells only what the crown knows of the land ([GAME_RULES.md](GAME_RULES.md), "Sight, intelligence and the fog of knowledge"); a border manor still offers its purchase. A province's card says how many of its manors each house holds, and who controls it.
 
 ## 4. Who controls a province
 

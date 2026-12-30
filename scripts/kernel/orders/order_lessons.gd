@@ -66,9 +66,12 @@ static func __moved(data: DataRepository, state: GameState, outcome: OrderOutcom
 		var by := absf(sums[metric])
 		if by < LEAST:
 			continue
+		var told: Variant = Msg.grouped(roundi(by)) if is_equal_approx(by, roundf(by)) else "%.1f" % by
+		if GoodsFigure.pool_of(metric) != "":   # goods are told in carts, a loss rounded up
+			told = GoodsFigure.cost(metric, roundi(by)) if sums[metric] < 0.0 else GoodsFigure.stored(metric, roundi(by))
 		items.append(Msg.make("court.lesson.up" if sums[metric] > 0.0 else "court.lesson.down",
 			{"field_lower": WorldField.label_of(data, "metrics." + metric),
-				"num": Msg.grouped(roundi(by)) if is_equal_approx(by, roundf(by)) else "%.1f" % by}))
+				"num": told}))
 	return [] if items.is_empty() else [Msg.make("court.lesson.moved", {"items": items})]
 
 

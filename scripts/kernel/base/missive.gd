@@ -79,6 +79,10 @@ class Span:
 
 	var lo := 0
 	var hi := 0
+	@export_group(UNLESS_AT_REST)
+	## Where `lo` and `hi` count units of one good: the pool it goes into and what a unit is worth to it.
+	var pool := ""
+	var price_gold := 0
 
 	func _init(p_key := "", p_label: Variant = "", low := 0, high := 0) -> void:
 		key = p_key
@@ -86,11 +90,20 @@ class Span:
 		lo = low
 		hi = high
 
+	## The figures count a good of `p_pool`, worth `p_price_gold` a unit: they are told in carts.
+	func of_good(p_pool: String, p_price_gold: int) -> void:
+		touch()
+		pool = p_pool
+		price_gold = p_price_gold
+
 	## With no width it is one number, and a count of nobody is "none", not "≈ 0–0".
 	func told() -> Variant:
 		if lo != hi:
-			return Msg.make("intel.span", {"lo": Msg.num(lo), "hi": Msg.num(hi)})
-		return Msg.make("intel.none") if lo == 0 else Msg.make("intel.about", {"figure": Msg.num(lo)})
+			return Msg.make("intel.span", {"lo": __figure(lo), "hi": __figure(hi)})
+		return Msg.make("intel.none") if lo == 0 else Msg.make("intel.about", {"figure": __figure(lo)})
+
+	func __figure(count: int) -> Variant:
+		return Msg.num(count) if pool == "" else GoodsFigure.stored(pool, count * price_gold)
 
 
 ## A fact in words: a sentence, or a message the screen words.

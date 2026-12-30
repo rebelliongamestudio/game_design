@@ -29,6 +29,24 @@ func test_a_change_carries_its_sign() -> void:
 	assert_eq(Carts.signed(2397, "civil", repo), "+119")
 
 
+## A price reads the same when it is offered and once it is paid: the size of a loss is rounded up.
+func test_a_loss_reads_as_the_cost_did() -> void:
+	for spent: Array in [[20, "strategic"], [75, "civil"], [125, "civil"]]:
+		assert_eq(Carts.signed(-int(spent[0]), spent[1], repo), "−" + Carts.cost(spent[0], spent[1], repo), str(spent))
+
+
+func test_a_change_at_its_edges() -> void:
+	assert_eq(Carts.signed(1999, "civil", repo), "+99.9")
+	assert_eq(Carts.signed(2000, "civil", repo), "+100")
+	assert_eq(Carts.signed(-1999, "civil", repo), "−100")
+	assert_eq(Carts.signed(-2000, "civil", repo), "−100")
+	assert_eq(Carts.signed(-2001, "civil", repo), "−101")
+	assert_eq(Carts.signed(0, "civil", repo), "+0")
+	assert_eq(Carts.stored(-125, "civil", repo), "−6.2")
+	assert_eq(Carts.signed(4, "strategic", repo), "+<0.1")
+	assert_eq(Carts.signed(-4, "strategic", repo), "−0.1")
+
+
 func test_a_line_tells_a_goods_param_in_carts() -> void:
 	var names := NameAnswers.of(repo, SuiteData.campaign(repo, 7))
 	assert_eq(Words.text(names, GoodsFigure.stored("grain", 20)), "1 cart")

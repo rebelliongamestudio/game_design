@@ -302,7 +302,7 @@ static func trades(repo: DataRepository, state: GameState, id: String, to_t: Str
 	var pool := _pool_of_type(to_t)
 	var markets := MarketSystem.realm_markets(repo, state)
 	if id.begins_with("market:") and LedgerLinks.rest(id) in markets:
-		return [LedgerLink.Reading.between(id, "type:" + to_t, MarketSystem.market_value(repo, LedgerLinks.rest(id), pool), "gold")]
+		return [LedgerLink.Reading.between(id, "type:" + to_t, MarketSystem.market_value(repo, LedgerLinks.rest(id), pool), "gold").in_gold()]
 	return []
 
 

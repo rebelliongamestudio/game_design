@@ -397,7 +397,7 @@ func test_a_screens_line_names_no_reserved_param() -> void:
 	assert_eq(offences, [], "a screen's line hands a plain value under its own name")
 
 
-## Amounts of goods are read in carts (Carts), so a line that shows one takes it under a cart ending. These are
+## Amounts of goods are read in carts (Carts), so a line that shows one takes every figure of goods under a cart ending. These are
 ## the lines that show an amount of civil or strategic goods; a line somebody else's figure may be in, one
 ## worded for any pool, is handed it as a message (GoodsFigure) and is not listed.
 const GOODS_LINES := [
@@ -422,8 +422,36 @@ const GOODS_LINES := [
 	"ui.talk.costs_from.grain", "ui.talk.costs_from.lord_civil", "ui.talk.costs_from.strategic",
 	"ui.talk.costs_from.lord_strategic", "war.ground.works_live",
 ]
-## Params named for goods that hold something else, each with its reason.
+## Params that hold no amount of goods, in whatever line they stand: gold, counts of other things, and names.
+const NO_GOODS_PARAMS: Array[String] = ["gold", "days", "days_as_days", "months", "n", "pct", "share", "people", "tax",
+	"manor", "town", "place", "player_realm", "raider_realm", "building", "building_upper"]
+## Params of one line that hold something else than an amount of goods, each with its reason.
 const NOT_GOODS := {
+	"ui.map.build_entry|brings": "lines worded each by its own maker",
+	"war.ground.works_live|items_lower": "the works' names",
+	"order.tradeoff.dear_grain|what": "a sentence",
+	"order.tradeoff.dear_grain_bond|what": "a sentence",
+	"order.tradeoff.dear_grain_bond|purse": "gold",
+	"order.tradeoff.dear_grain_bond|line": "gold",
+	"order.tradeoff.buy_grain_bond|purse": "gold",
+	"order.tradeoff.buy_grain_bond|line": "gold",
+	"card.taken.brings_us|next": "a sentence",
+	"letter.held.ours|last": "a percentage",
+	"letter.held.theirs|last": "a percentage",
+	"council.template.concern_grain.any.0.text|pace": "a sentence",
+	"council.template.concern_grain.cynical.0.text|pace": "a sentence",
+	"data.book.grain_policy.lines|ration_signed": "contentment",
+	"data.book.grain_policy.lines|open_signed": "contentment",
+	"data.book.granary.lines|output_signed": "a percentage",
+	"data.book.granary.lines|kept": "a percentage",
+	"data.book.granary.lines|sells": "gold",
+	"data.book.mill.lines|output_signed": "a percentage",
+	"data.book.mill.lines|tax_signed": "gold",
+	"data.arc_text.hungry_crowd.gap_again.help.1.text|peasant_contentment": "contentment",
+	"data.arc_text.hungry_crowd.gap_again.help.4.text|peasant_contentment": "contentment",
+	"data.arc_text.hungry_crowd.sermons.help.1.text|peasant_contentment": "contentment",
+	"data.arc_text.hungry_crowd.sermons.help.2.text|peasant_contentment": "contentment",
+	"data.arc_text.hungry_crowd.sermons.help.7.text|peasant_contentment": "contentment",
 	"order.tradeoff.give_to_people|goods": "gold's worth, told in gold",
 	"data.book.chief_good.lines|grain_gold": "gold",
 	"data.book.chief_good.lines|grain_wait_as_months": "months",
@@ -438,8 +466,14 @@ func test_no_line_shows_goods_uncounted_in_carts() -> void:
 	var offences: Array = []
 	for key: String in GOODS_LINES:
 		assert_true(table.has(key), key + " is a line of the table")
-		if not slot.search_all(String(table.get(key, ""))).any(func(m: RegExMatch) -> bool:
-				return cart.search(m.get_string(1)) != null):
+		var carted := false
+		for m: RegExMatch in slot.search_all(String(table.get(key, ""))):
+			var name := m.get_string(1)
+			if cart.search(name) != null:
+				carted = true
+			elif not name in NO_GOODS_PARAMS and not NOT_GOODS.has(key + "|" + name):
+				offences.append("%s {%s} has no cart ending" % [key, name])
+		if not carted:
 			offences.append(key + " shows no cart ending")
 	for key: String in table:
 		for m: RegExMatch in slot.search_all(String(table[key])):
@@ -447,6 +481,26 @@ func test_no_line_shows_goods_uncounted_in_carts() -> void:
 			if goods.search(name) != null and cart.search(name) == null and not NOT_GOODS.has(key + "|" + name):
 				offences.append("%s {%s}" % [key, name])
 	assert_eq(offences, [], "a goods figure is named for its cart ending")
+
+
+## Whatever makes a line for any figure hands goods over in carts, never in units; goods' worth is named gold.
+func test_every_maker_of_a_line_for_any_figure_tells_goods_in_carts() -> void:
+	var names := NameAnswers.of(repo, state)
+	var spent := Change.OfMetric.new("lord_civil", -125.0, Msg.make("world.month.lord_civil"))
+	var outcome := OrderOutcome.new("MANOR_BUILD")
+	outcome.effects = [spent]
+	var report := Missive.Span.new("output", "", 54, 54)
+	report.of_good("civil", 1)
+	for said: Array in [
+			[Words.text(names, spent.line(repo)), "6.3 carts", "a change's line"],
+			[LawWords.amount(names, "lord_civil", -125.0), "6.3 carts", "a law's figure"],
+			[Words.text(names, OrderLessons.of(repo, state, null, {}, outcome).changes[0]), "6.3 carts", "a lesson"],
+			[Words.text(names, LedgerLink.Account.figure(125, "", 0, "civil").text), "6.2 carts", "the ledger's figure"],
+			[Words.text(names, LedgerLink.Account.figure(125, "", 0, LedgerLink.Account.WORTH).text), "125 gold", "the ledger's worth"],
+			[Words.text(names, report.told()), "2.7 carts", "a report's figure"]]:
+		assert_string_contains(said[0], said[1], said[2])
+		if said[1] != "125 gold":
+			assert_false(String(said[0]).contains("125") or String(said[0]).contains("54"), "%s: %s" % [said[2], said[0]])
 
 
 ## Words.RESERVED is exactly the names its formatter matches, so the list the

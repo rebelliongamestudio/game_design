@@ -1533,7 +1533,7 @@ msgid "card.changed_hands_province"
 msgstr "from {kingdom_from} to {kingdom_to}, {tick} ({reason})"
 
 msgid "card.chief_good"
-msgstr "{Focus} — {units} {good} a month{settling}"
+msgstr "{Focus} — {carts} of {good} a month{settling}"
 
 msgid "card.chief_good_none"
 msgstr "none the land allows"
@@ -2748,7 +2748,7 @@ msgstr "Goods a month: {worth_from} gold now, {worth_to} in {ticks_as_months}"
 
 #. The hint of a WORK button.
 msgid "card.work.hint"
-msgstr "Now {units_from} {good_from} a month; all the manor's goods are worth {worth_from} gold.\nAfter {ticks_as_months} {units_to} {good_to} a month; all its goods worth {worth_to} gold. The new work begins from nothing and grows month by month."
+msgstr "Now {carts_from} of {good_from} a month; all the manor's goods are worth {worth_from} gold.\nAfter {ticks_as_months} {carts_to} of {good_to} a month; all its goods worth {worth_to} gold. The new work begins from nothing and grows month by month."
 
 #. Said under a WORK button after the first press, before the second gives the order.
 msgid "card.work.loses"
@@ -27809,7 +27809,7 @@ msgstr "BUILD"
 
 #. An entry of the menu of buildings a manor may raise: its cost in civil goods, its days
 msgid "ui.map.build_entry"
-msgstr "{building_upper} — {civil_as_civil_cost}, {days}d: {brings}"
+msgstr "{building_upper} — civil {civil_as_civil_cost}, {days}d: {brings}"
 
 msgid "ui.map.card.faction_page"
 msgstr "{what}\nClick to open the faction's page."
@@ -27830,10 +27830,10 @@ msgid "ui.map.card.person_page"
 msgstr "{what}\nClick to open their page."
 
 msgid "ui.map.card.rate_short"
-msgstr "+{units} / mo"
+msgstr "+{carts} / mo"
 
 msgid "ui.map.card.rate_tip"
-msgstr "{name} — {units} units a month, worth {gold} gold to the {pool_name} goods"
+msgstr "{name} — {carts} a month, worth {gold} gold to the {pool_name} goods"
 
 msgid "ui.map.card.realm_page"
 msgstr "{what}\nClick to open the realm's page."
@@ -27943,7 +27943,7 @@ msgid "ui.map.yield.defence"
 msgstr "defence {value_signed}"
 
 msgid "ui.map.yield.eats"
-msgstr "uses up {units} {good} a month"
+msgstr "uses up {carts} of {good} a month"
 
 msgid "ui.map.yield.gold"
 msgstr "{gold_signed} gold a month"
@@ -27967,7 +27967,7 @@ msgid "ui.map.yield.output"
 msgstr "output {pct_signed}%"
 
 msgid "ui.map.yield.produce"
-msgstr "+{units} {good} a month"
+msgstr "+{carts} of {good} a month"
 
 msgid "ui.map.yield.tax"
 msgstr "tax {pct_signed}%"
