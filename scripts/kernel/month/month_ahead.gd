@@ -38,7 +38,7 @@ static func of(repo: DataRepository, state: GameState) -> MonthAhead:
 
 ## Whether the treasury cannot pay what it is asked: it holds nothing, or owes the men their pay.
 static func is_short(state: GameState) -> bool:
-	return float(state.metrics["treasury"]) <= 0.0 or __owed(state) > 0
+	return state.realm.treasury <= 0.0 or __owed(state) > 0
 
 
 ## Whether a month of the reign has been lived and closed: the opening tick settles none.
@@ -65,11 +65,11 @@ static func __days_to_come(repo: DataRepository, work: GameState) -> void:
 	var left := Calendar.DAYS_PER_TICK - work.day + 1   # the day under way ends too
 	for purse: String in Purses.ALL:
 		for why: String in DAILY:
-			if why == STOCK and float(work.metrics["treasury"]) <= 0.0:
+			if why == STOCK and work.realm.treasury <= 0.0:
 				continue
 			var cost := roundf(__a_day(work, purse, why) * left)
 			if why == DRAWN:
-				cost = maxf(cost, -maxf(float(work.metrics.get(purse, 0.0)), 0.0))
+				cost = maxf(cost, -maxf(work.realm.figure(purse), 0.0))
 			Purses.move(work, purse, cost, Msg.make(why))
 	ArmyPay.step_day(repo, work, left)
 

@@ -92,7 +92,7 @@ func test_deployed_columns_can_be_attacked_in_the_field() -> void:
 	assert_false(Battle.of(s, relief) == null)
 
 func _plain_power(code: String, men: int) -> void:
-	var row := Unit.edit_of(s, code)
+	var row := s.force.unit_to_write(code)
 	for arm: String in repo.arms:
 		row.set_men(arm, 0)
 	row.infantry = men
@@ -129,8 +129,8 @@ func test_only_arrived_personnel_contribute_and_late_reinforcements_do_not_reset
 	assert_eq(SiegeSystem._record_of(s, host).days, 2)
 	var deployment: Dictionary = s.force.hosts[host].deployment.to_dict()
 	var reserve := "deployment_reinforcement"
-	s.army_roster[reserve] = s.army_roster[first].clone()
-	Unit.edit_of(s, reserve).regiment_code = reserve
+	s.force.put_unit(reserve, s.force.army_roster[first].clone())
+	s.force.unit_to_write(reserve).regiment_code = reserve
 	s.foes[reserve] = s.foes[first].clone()
 	_plain_power(reserve, 1000)
 	Play.place(repo, s, reserve, Play.town_m(repo, town) + Vector2i(46000, 0), ArmySystem.ORDER_STANDBY)

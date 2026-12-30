@@ -78,7 +78,7 @@ func test_a_decrees_ride_and_price() -> void:
 		"a town taken": __take_a_town,
 		"a unit's row": func() -> void: __row(code).label = "Renamed",
 		"where one stands": func() -> void: Regiment.edit_of(state, code).x_m += 30,
-		"the purse": func() -> void: state.metrics["treasury"] = 3.0,
+		"the purse": func() -> void: state.realm.treasury = 3.0,
 	})
 
 
@@ -170,7 +170,7 @@ func __begin() -> void:
 
 ## A foe on the field, by code.
 func __foe() -> String:
-	var foe: String = state.army_roster.keys().filter(func(c: String) -> bool: return state.army_roster[c].kingdom_code == theirs)[0]
+	var foe: String = state.force.army_roster.keys().filter(func(c: String) -> bool: return state.force.army_roster[c].kingdom_code == theirs)[0]
 	state.foes[foe] = Regiment.new()
 	return foe
 
@@ -180,9 +180,9 @@ func __next_day() -> void:
 
 
 func __row(of: String) -> Unit:
-	var row := state.army_roster[of].to_write() as Unit
+	var row := state.force.army_roster[of].to_write() as Unit
 	row.touch()
-	state.army_roster[of] = row
+	state.force.put_unit(of, row)
 	return row
 
 

@@ -87,7 +87,7 @@ func test_an_old_letters_order_takes_what_is_owed_that_day() -> void:
 	var letter := _withholds(HOUSE)
 	HouseBook.edit_of(s, HOUSE).unpaid = 40
 	HouseBook.edit_of(s, HOUSE).purse = 500
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	var press := MissiveBoard.orders_of(data, s, letter)[0]
 	ActionSystem.new(data).execute(press.request, s)
 	assert_eq([HouseBook.of(s, HOUSE).unpaid, HouseBook.of(s, HOUSE).purse], [0, 460])
@@ -150,8 +150,8 @@ func _steward(concerns: Array) -> Missive:
 
 
 func test_a_good_month_of_the_stewards_says_so_in_one_sentence() -> void:
-	s.metrics["treasury"] = 200000.0
-	s.metrics["grain"] = 300000.0
+	s.realm.treasury = 200000.0
+	s.realm.grain = 300000.0
 	var concerns := ConcernScanner._scan(s, data, 5000, 5000)
 	var letter := _steward(concerns)
 	assert_eq(_keys(letter).slice(0, 2), ["well", "tax_total"])
@@ -164,8 +164,8 @@ func test_a_good_month_of_the_stewards_says_so_in_one_sentence() -> void:
 
 func test_a_bad_month_of_the_stewards_opens_with_what_needs_the_king() -> void:
 	s.tick = 2   # past the opening tick, when the grain's lines begin to count
-	s.metrics["treasury"] = 10.0
-	s.metrics["grain"] = 10.0
+	s.realm.treasury = 10.0
+	s.realm.grain = 10.0
 	var concerns := ConcernScanner._scan(s, data, 0, 0)
 	var letter := _steward(concerns)
 	assert_eq(_keys(letter).slice(0, 3), ["needs_0", "needs_1", "tax_total"])
@@ -201,7 +201,7 @@ func test_every_concern_of_the_stewards_has_its_sentence() -> void:
 func test_the_filed_report_names_the_councils_own_matters() -> void:
 	var engine := TickEngine.new(data)
 	engine.advance(s)
-	s.metrics["treasury"] = 10.0
+	s.realm.treasury = 10.0
 	var report := engine.advance(s)
 	var letter: Missive = s.post.missives.filter(func(m: Missive) -> bool: return m.kind == "monthly")[0]
 	var his := report.concerns.filter(func(c: Dictionary) -> bool: return MonthLetters.STEWARD_MATTERS.has(c["told"]))

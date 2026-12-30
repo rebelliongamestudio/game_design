@@ -11,7 +11,7 @@ func before_each() -> void:
 	repo.balance["recruitment_eligible_permille"] = 1000
 	state = SuiteData.blank(repo)
 	state.rng = Rng.new(42)
-	state.metrics = GameState.default_metrics(repo)
+	WorldLedger.open_figures(repo, state)
 	origins.assign(repo.provinces.keys().slice(0, 2))
 	var realms := [repo.resolve_realm("player_realm"), repo.resolve_realm("raider_realm")]
 	for i: int in 2:
@@ -19,7 +19,7 @@ func before_each() -> void:
 		var count := 600 if i == 0 else 400
 		var unit := Unit.from_row({"regiment_code": code, "label": code, "kingdom_code": realms[i],
 			"infantry": count, "is_naval": false, "x": 0.0, "y": 0.0, "province_code": origins[i]})
-		state.army_roster[code] = unit
+		state.force.put_unit(code, unit)
 		var entry := ArmySystem.starting_state(repo, unit)
 		entry.morale = 70
 		if i == 0:
@@ -41,10 +41,10 @@ func test_both_sides_commit_personnel_and_origin_deaths_together() -> void:
 	assert_false(_round().has("error"))
 	assert_eq(Roster.fit(state, "a"), 540)
 	assert_eq(Roster.fit(state, "b"), 300)
-	assert_eq(int(state.military_cohorts["a"]["wounded"]), 36)
-	assert_eq(int(state.military_cohorts["a"]["dead"]), 24)
-	assert_eq(int(state.military_cohorts["b"]["wounded"]), 60)
-	assert_eq(int(state.military_cohorts["b"]["dead"]), 40)
+	assert_eq(int(state.force.military_cohorts["a"]["wounded"]), 36)
+	assert_eq(int(state.force.military_cohorts["a"]["dead"]), 24)
+	assert_eq(int(state.force.military_cohorts["b"]["wounded"]), 60)
+	assert_eq(int(state.force.military_cohorts["b"]["dead"]), 40)
 	assert_eq(int(WorldFigures.value_of(repo, state, _path(0))), 1976)
 	assert_eq(int(WorldFigures.value_of(repo, state, _path(1))), 1960)
 	assert_eq(int(state.regiments["a"].morale), 62)
@@ -108,8 +108,8 @@ func test_failed_round_keeps_day_transaction_at_same_battle() -> void:
 	assert_eq(state.battle.battles[0].rounds, 0)
 	assert_eq(state.day_resolution.to_dict(), before.day_resolution.to_dict(), "failed commit cannot advance the day cursor")
 	assert_eq(state.day, int(before.day))
-	assert_eq(StateRecord.save_table(state.military_cohorts), StateRecord.save_table(before.military_cohorts))
-	assert_eq(state.metrics, before.metrics)
+	assert_eq(StateRecord.save_table(state.force.military_cohorts), StateRecord.save_table(before.force.military_cohorts))
+	assert_eq(state.realm.figures(), before.realm.figures())
 	assert_eq(state.world, before.world)
 	for origin: String in origins:
 		assert_eq(state.land.people_of(origin, "rural_population"), before.land.people_of(origin, "rural_population"))

@@ -142,7 +142,7 @@ func test_the_gates_open_the_same_day_and_the_garrison_leaves() -> void:
 	assert_eq(_told("taken")[0].yielded, 0)
 	assert_eq(int(_told("taken")[0]["sack"]), 0, "the town was promised it")
 	assert_eq(MapOwnership.town_holder(repo, state, town), repo.resolve_realm("player_realm"))
-	assert_true(state.prisoner_batches.is_empty(), "nobody is taken")
+	assert_true(state.force.prisoner_batches.is_empty(), "nobody is taken")
 	assert_false(inside.is_empty())
 	assert_true(state.battle.battles.is_empty(), "nobody falls on those who leave")
 
@@ -170,7 +170,7 @@ func test_captives_are_the_besiegers() -> void:
 	assert_eq(siege.give(_request({"garrison": "captive"})), Msg.ok())
 	siege.day()
 	assert_eq(_told("taken")[0]["terms"], "captive")
-	assert_false(state.prisoner_batches.is_empty())
+	assert_false(state.force.prisoner_batches.is_empty())
 
 
 func test_gold_is_paid_when_the_gates_open() -> void:
@@ -179,9 +179,9 @@ func test_gold_is_paid_when_the_gates_open() -> void:
 	var gold := SiegeTerms.most_gold(repo, state, town)
 	state.siege.siege_to_write(_id())._put_terms(_offer("armed", 0, gold), state.absolute_day(), false)
 	state.siege.siege_to_write(_id())._write_terms()._agree(state.absolute_day(), ArmyGround.defenders_of(repo, state, town))
-	state.metrics["treasury"] = gold + 5
+	state.realm.treasury = gold + 5
 	assert_true(SiegeTerms._open_gates(repo, state, _id()).is_ok())
-	assert_eq(int(state.metrics["treasury"]), 5)
+	assert_eq(int(state.realm.treasury), 5)
 
 
 func test_without_the_gold_the_agreement_is_off() -> void:
@@ -189,7 +189,7 @@ func test_without_the_gold_the_agreement_is_off() -> void:
 	_feed(400)
 	state.siege.siege_to_write(_id())._put_terms(_offer("armed", 0, 10), state.absolute_day(), false)
 	state.siege.siege_to_write(_id())._write_terms()._agree(state.absolute_day(), ArmyGround.defenders_of(repo, state, town))
-	state.metrics["treasury"] = 5
+	state.realm.treasury = 5
 	var events: Array[WarNews] = []
 	assert_false(SiegeTerms._day(repo, state, _id(), "siege_ours_", "", events))
 	assert_eq(Msg.key_of((events[0] as SiegeNews.Terms).reason), "siege.terms.off.gold")

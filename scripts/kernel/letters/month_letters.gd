@@ -218,7 +218,7 @@ static func steward_judges(state: GameState, letter: Missive, concerns: Array) -
 			matters.append(Msg.make(String(STEWARD_MATTERS[concern["told"]]), {"day": concern["day"]} if concern.has("day") \
 				else __against(concern)))
 	var facts := __opening(matters, "letter.report.mind", Msg.make("letter.steward.well",
-		{"gold": Msg.num(int(state.metrics["treasury"])), "grain_as_civil_carts": int(state.metrics["grain"])}))
+		{"gold": Msg.num(int(state.realm.treasury)), "grain_as_civil_carts": int(state.realm.grain)}))
 	facts.append_array(letter.facts)
 	letter.facts = facts
 

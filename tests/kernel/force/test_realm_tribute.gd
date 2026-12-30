@@ -25,13 +25,13 @@ func _gift(kingdom: String, gold: int) -> void:
 func test_a_gift_of_one_months_income_is_worth_ten() -> void:
 	var gold := ForeignCourts.month_income(data, s, "corwyn")
 	assert_gt(gold, 0)
-	s.metrics["treasury"] = float(gold * 3)
+	s.realm.treasury = float(gold * 3)
 	var was := ForeignCourts.standing(s, "corwyn")
 	var theirs := _realm_treasury("corwyn")
 	assert_eq(RealmGiftOrder.worth(data, s, "corwyn", gold), 10)
 	_gift("corwyn", gold)
 	assert_eq(ForeignCourts.standing(s, "corwyn"), was + 10)
-	assert_eq(int(s.metrics["treasury"]), gold * 2)
+	assert_eq(int(s.realm.treasury), gold * 2)
 	assert_almost_eq(_realm_treasury("corwyn"), theirs + gold, 0.001)
 
 func test_a_gift_is_worth_no_more_than_twenty() -> void:
@@ -40,7 +40,7 @@ func test_a_gift_is_worth_no_more_than_twenty() -> void:
 
 func test_a_second_gift_in_the_year_is_worth_less() -> void:
 	var gold := ForeignCourts.month_income(data, s, "corwyn")
-	s.metrics["treasury"] = float(gold * 3)
+	s.realm.treasury = float(gold * 3)
 	_gift("corwyn", gold)
 	var was := ForeignCourts.standing(s, "corwyn")
 	_gift("corwyn", gold)
@@ -58,20 +58,20 @@ func _no_route_drift() -> void:
 
 func test_tribute_paid_raises_standing_three_and_costs_legitimacy() -> void:
 	_no_route_drift()
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	_tribute("corwyn", 100, 3)
-	var treasury := int(s.metrics["treasury"])
-	var legit := float(s.metrics["legitimacy"])
+	var treasury := int(s.realm.treasury)
+	var legit := s.realm.legitimacy
 	var was := ForeignCourts.standing(s, "corwyn")
 	ForeignCourts.settle_month(data, s)
 	assert_eq(ForeignCourts.standing(s, "corwyn"), was + 3)
-	assert_almost_eq(float(s.metrics["legitimacy"]), legit - 1.0, 0.001)
-	assert_eq(int(s.metrics["treasury"]), treasury - 100)
+	assert_almost_eq(s.realm.legitimacy, legit - 1.0, 0.001)
+	assert_eq(int(s.realm.treasury), treasury - 100)
 	assert_eq(s.realm.realms["corwyn"].tribute.months_left, 2)
 	assert_eq(s.realm.realms["corwyn"].tribute_row.to_dict(), {"paid": 1, "last_tick": s.tick})
 
 func test_tribute_ends_after_its_term() -> void:
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	_tribute("corwyn", 100, 3)
 	for i in 3:
 		ForeignCourts.settle_month(data, s)
@@ -79,14 +79,14 @@ func test_tribute_ends_after_its_term() -> void:
 
 func test_a_short_month_pays_what_it_can_and_breaks_the_row() -> void:
 	_no_route_drift()
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	_tribute("corwyn", 100, 3)
 	ForeignCourts.settle_month(data, s)
-	s.metrics["treasury"] = 40.0
+	s.realm.treasury = 40.0
 	var theirs := _realm_treasury("corwyn")
 	var was := ForeignCourts.standing(s, "corwyn")
 	ForeignCourts.settle_month(data, s)
-	assert_eq(int(s.metrics["treasury"]), 0)
+	assert_eq(int(s.realm.treasury), 0)
 	assert_eq(s.realm.realms["corwyn"].tribute_row.paid, 0)
 	assert_eq(s.realm.realms["corwyn"].tribute.months_left, 1)
 	assert_eq(ForeignCourts.standing(s, "corwyn"), was)
@@ -100,7 +100,7 @@ func test_tribute_zero_ends_it() -> void:
 	assert_null(s.realm.realms["corwyn"].tribute)
 
 func test_the_orders_are_refused_as_they_should_be() -> void:
-	s.metrics["treasury"] = 500.0
+	s.realm.treasury = 500.0
 	var own := data.resolve_realm("player_realm")
 	var cases := [
 		["REALM_GIFT", {"kingdom": "nowhere", "gold": 10}, "order.refused.no_such_realm"],
@@ -255,7 +255,7 @@ func _month_before_crossing(code: String, months_back: int) -> void:
 
 func test_a_three_month_tribute_that_ends_before_the_crossing_keeps_the_reserve_home() -> void:
 	_no_route_drift()
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	_tribute("corwyn", 100, 3)
 	for back in [3, 2, 1]:
 		_month_before_crossing("raid_reserve", back)
@@ -268,7 +268,7 @@ func test_a_three_month_tribute_that_ends_before_the_crossing_keeps_the_reserve_
 
 func test_a_month_without_tribute_breaks_the_row() -> void:
 	_no_route_drift()
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	_tribute("corwyn", 100, 3)
 	for back in [4, 3, 2]:
 		_month_before_crossing("raid_reserve", back)
@@ -284,7 +284,7 @@ func test_a_row_that_ended_months_before_the_crossing_does_not_count() -> void:
 
 func test_changing_the_amount_keeps_the_row() -> void:
 	_no_route_drift()
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	_tribute("corwyn", 100, 3)
 	ForeignCourts.settle_month(data, s)
 	_tribute("corwyn", 150, 3)
@@ -313,7 +313,7 @@ func test_a_reserve_kept_home_or_past_its_day_is_promised_nothing() -> void:
 
 func test_the_months_tribute_is_a_line_of_the_months_report() -> void:
 	_no_route_drift()
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 	ForeignCourts.set_tribute(data, s, "corwyn", 100, 3)
 	var lines := ForeignCourts.settle_month(data, s)
 	assert_eq(lines.size(), 1)

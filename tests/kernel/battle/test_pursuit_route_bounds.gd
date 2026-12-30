@@ -208,9 +208,9 @@ func _isolate_clearance(f: Dictionary, blocker: String, at: Vector2i) -> void:
 	f.repo.balance["army_clearance_on"] = 1
 	for arm in f.repo.arm_rules:
 		f.repo.arm_rules[arm].clear_m = 20
-	for code: String in f.state.army_roster.keys():
+	for code: String in f.state.force.army_roster.keys():
 		if code not in [f.code, blocker]:
-			f.state.army_roster.erase(code)
+			f.state.force.drop_unit(code)
 			f.state.regiments.erase(code)
 			f.state.foes.erase(code)
 	var e := Regiment.edit_of(f.state, blocker)

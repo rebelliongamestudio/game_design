@@ -16,7 +16,7 @@ func before_each() -> void:
 	s.post.couriers.clear()
 	s.post.missives.clear()
 	actions = ActionSystem.new(repo)
-	s.metrics["treasury"] = 1000.0
+	s.realm.treasury = 1000.0
 
 
 func _land() -> String:
@@ -73,7 +73,7 @@ func test_the_march_batch_is_one_courier_one_fee() -> void:
 	if town == "" or dest == Vector2.ZERO:
 		pending("no town or ground in reach")
 		return
-	var before := float(s.metrics["treasury"])
+	var before := s.realm.treasury
 	var own_costs := 0.0
 	for req: ActionRequest in _march_batch(code, town, dest):
 		assert_eq(actions.validate(req, s), Msg.ok(), req.action_code)
@@ -86,7 +86,7 @@ func test_the_march_batch_is_one_courier_one_fee() -> void:
 	assert_eq(c.to_town(), "", "the warrant rides to the column")
 	var reg_at := MapCoords.pack_to_metres(repo, Units.position_of(repo, s, Units.row(repo, code)))
 	assert_eq(c.aim(), reg_at, "he rides for the regiment")
-	assert_almost_eq(before - float(s.metrics["treasury"]),
+	assert_almost_eq(before - s.realm.treasury,
 		own_costs + float(CourierKind.fee_of(repo, CourierKind.ORDINARY)), 0.001, "one fee")
 	assert_eq(int(SupplyLines.line(s, code).order_id), c.id, "the line waits on his id")
 	assert_eq(String(SupplyLines.line(s, code).state), SupplyLines.ORDERED)
@@ -140,11 +140,11 @@ func test_a_lone_supply_point_rides_to_the_town_unless_a_courier_waits() -> void
 	s.post.couriers.clear()
 	s.march.supply_lines.clear()
 	actions.execute(ActionRequest.make("ARMY_STANCE", {"regiment": code, "stance": "hold"}), s)
-	var before := float(s.metrics["treasury"])
+	var before := s.realm.treasury
 	actions.execute(ActionRequest.make("SUPPLY_POINT_SET", {"regiment": code, "town": town, "rate": 1000}), s)
 	assert_eq(s.post.couriers.size(), 1, "rides with the stance's courier")
 	assert_eq(s.post.couriers[0].to_town(), "")
-	assert_almost_eq(before - float(s.metrics["treasury"]), OrderCost.gold_of(repo, "SUPPLY_POINT_SET"), 0.001,
+	assert_almost_eq(before - s.realm.treasury, OrderCost.gold_of(repo, "SUPPLY_POINT_SET"), 0.001,
 		"no second fee")
 
 

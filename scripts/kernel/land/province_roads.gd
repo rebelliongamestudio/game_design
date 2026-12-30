@@ -40,8 +40,8 @@ static func price_of(repo: DataRepository, state: GameState, province: String) -
 	return gain_of(repo, state, province) * int(repo.bal("road_payback_months"))
 
 
-## Why the king cannot build a road in the province `named`, ok when he can.
-static func refusal(repo: DataRepository, state: GameState, named: String) -> Dictionary:
+## Why the king, with `own_gold` in his purse, cannot build a road in the province `named`; ok when he can.
+static func refusal(repo: DataRepository, state: GameState, named: String, own_gold: float) -> Dictionary:
 	var province := find(repo, named)
 	if province == "" or state.land.realm_of(province) != repo.resolve_realm("player_realm"):
 		return Msg.make("order.refused.road_where")
@@ -50,7 +50,7 @@ static func refusal(repo: DataRepository, state: GameState, named: String) -> Di
 	var price := price_of(repo, state, province)
 	if price == 0:
 		return Msg.make("order.refused.road_no_manors", {"province": province})
-	if float(state.metrics["lord_gold"]) < price:
+	if own_gold < price:
 		return Msg.make("order.refused.road_purse_short", {"province": province, "price": Msg.grouped(price)})
 	return Msg.ok()
 

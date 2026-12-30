@@ -36,8 +36,8 @@ func _fixture(a_skill := 5, b_skill := 7) -> Dictionary:
 		BattleReport._enroll(state, b, String(b.def.units[0]), "def")
 		BattleDeployment._lay_out(repo, state, b)
 		BattleCommand._update_battle(repo, state, b)
-	var a := String(state.military_rosters[p1].commander_id)
-	var b_id := String(state.military_rosters[p2].commander_id)
+	var a := String(state.force.military_rosters[p1].commander_id)
+	var b_id := String(state.force.military_rosters[p2].commander_id)
 	assert_ne(a, b_id)
 	Character.edit_of(state, a).skills["sk_martial"] = a_skill
 	Character.edit_of(state, b_id).skills["sk_martial"] = b_skill

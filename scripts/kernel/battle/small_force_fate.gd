@@ -187,7 +187,7 @@ static func __take_prisoners(repo: DataRepository, state: GameState, battle: Bat
 	var moves: Array[MenMove.OfCohort] = []
 	for code in codes:
 		for cohort_id: String in UnitRoster.cohort_ids_of(state, code):
-			var cohort: MilitaryCohort = state.military_cohorts[cohort_id]
+			var cohort: MilitaryCohort = state.force.military_cohorts[cohort_id]
 			for from: String in ["fit", "wounded"]:
 				if cohort.stage == "active" and cohort.count_of(from) > 0:
 					moves.append(MenMove.OfCohort.new(cohort_id, from, "captured_current", cohort.count_of(from)))
@@ -199,11 +199,11 @@ static func __take_prisoners(repo: DataRepository, state: GameState, battle: Bat
 ## they get away, out of the war (StoryPeople), as from any capture.
 static func __send_story_people_away(repo: DataRepository, state: GameState, id: String, code: String) -> void:
 	for cohort_id: String in UnitRoster.cohort_ids_of(state, code):
-		var cohort: MilitaryCohort = state.military_cohorts[cohort_id]
+		var cohort: MilitaryCohort = state.force.military_cohorts[cohort_id]
 		if cohort.person_id == "" or not StoryPeople.needed(state, cohort.person_id):
 			continue
 		for from: String in ["fit", "wounded"]:
-			if state.military_cohorts[cohort_id].count_of(from) > 0:
+			if state.force.military_cohorts[cohort_id].count_of(from) > 0:
 				MilitaryRoster.transition(repo, state, "%s:%s:%s" % [id, cohort.person_id, from],
 					[MenMove.OfCohort.new(cohort_id, from, "released", 1)], Msg.make("army.personnel.got_away", {"character": cohort.person_id}))
 

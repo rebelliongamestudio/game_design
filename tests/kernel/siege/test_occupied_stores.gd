@@ -111,8 +111,8 @@ func _assert_every_manor_reaches_one_side(s: GameState) -> void:
 
 
 func _assert_metrics_are_the_towns(s: GameState) -> void:
-	assert_eq(int(s.metrics["strategic"]), TownStores.gold_of_units(repo, TownStores.total(s, "crown")), "crown")
-	assert_eq(int(s.metrics["lord_strategic"]), TownStores.gold_of_units(repo, TownStores.total(s, "lord")), "lord")
+	assert_eq(int(s.realm.strategic), TownStores.gold_of_units(repo, TownStores.total(s, "crown")), "crown")
+	assert_eq(int(s.realm.lord_strategic), TownStores.gold_of_units(repo, TownStores.total(s, "lord")), "lord")
 
 
 func test_a_taken_town_hands_its_stores_to_the_host_once() -> void:
@@ -337,8 +337,8 @@ func test_with_every_town_taken_goods_are_dropped() -> void:
 	Purses.move(s, "strategic", 50.0, "a test")
 	TownStores.reconcile(repo, s)
 	assert_eq(s.land.stocked_towns().size(), 0)
-	assert_eq(int(s.metrics["strategic"]), 0)
-	assert_eq(int(s.metrics["lord_strategic"]), 0)
+	assert_eq(int(s.realm.strategic), 0)
+	assert_eq(int(s.realm.lord_strategic), 0)
 	assert_not_null(SightLetters.raid_rumour(repo, s, Play.town_m(repo, String(towns[0]))))
 
 

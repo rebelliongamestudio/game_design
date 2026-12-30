@@ -43,12 +43,12 @@ func _view() -> Map3DView:
 	var own := Units.regiments_of(repo, repo.resolve_realm("player_realm"), state)
 	var keep: Array = own.filter(func(r: Unit) -> bool: return not r.is_naval).slice(0, 2)
 	var fleet: Unit = own.filter(func(r: Unit) -> bool: return r.is_naval)[0]
-	for code: String in state.army_roster.keys():
-		if state.army_roster[code].kingdom_code == repo.resolve_realm("player_realm"): state.army_roster.erase(code)
+	for code: String in state.force.army_roster.keys():
+		if state.force.army_roster[code].kingdom_code == repo.resolve_realm("player_realm"): state.force.drop_unit(code)
 	for i: int in keep.size():
 		var row: Unit = keep[i]
 		var code := row.regiment_code
-		state.army_roster[code] = row
+		state.force.put_unit(code, row)
 		assert_true(Personnel.replace(repo, state, code, 1000 if i == 0 else 1).is_ok())
 	var view := Map3DView.create(repo, _fixture).feed(func() -> GameState: return state)
 	view.set_meta("fleet_fixture", fleet)
@@ -395,8 +395,8 @@ func test_hidden_mutation_keeps_one_stale_unknown_symbol_and_no_unseen_symbol() 
 	var before := SaveLoad.state_hash(st)
 	view._hud.armies().markers()
 	assert_eq(SaveLoad.state_hash(st), before, "drawing never publishes sightings")
-	Unit.edit_of(st, foes[0]).organization_arm = "cavalry"
-	Unit.edit_of(st, foes[0]).is_royal = true
+	st.force.unit_to_write(foes[0]).organization_arm = "cavalry"
+	st.force.unit_to_write(foes[0]).is_royal = true
 	assert_eq(looks.call(view._hud.armies().markers()), looks.call(markers), "stale symbols never sample hidden live arm or royal metadata")
 
 
@@ -405,7 +405,7 @@ func test_fleet_counter_and_symbol_are_mutually_exclusive() -> void:
 	var st := view._ctx.game.state()
 	var reg: Unit = view.get_meta("fleet_fixture")
 	var code := reg.regiment_code
-	st.army_roster[code] = reg
+	st.force.put_unit(code, reg)
 	view.look_at_pack(Units.position_of(view._repo, st, reg), 1500)
 	var near := view._hud.armies().markers().filter(func(m: ArmyMark) -> bool: return m.code == code)
 	assert_eq(near.size(), 1)

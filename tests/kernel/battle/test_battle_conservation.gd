@@ -10,17 +10,17 @@ func _fixture() -> Dictionary:
 	var code := String(codes[0])
 	var extra := String(codes[1])
 	for unit: String in [code, extra]:
-		for id: String in state.military_rosters[unit].cohort_ids:
-			state.military_cohorts.erase(id)
-		state.military_rosters[unit] = UnitRoster.from_dict({"commander_id": "", "cohort_ids": [unit + ":common", unit + ":noble"]})
+		for id: String in state.force.military_rosters[unit].cohort_ids:
+			state.force.drop_cohort(id)
+		state.force.put_roster(unit, UnitRoster.from_dict({"commander_id": "", "cohort_ids": [unit + ":common", unit + ":noble"]}))
 		for identity: String in ["common", "noble"]:
 			var count := (540 if identity == "common" else 60) if unit == code else (90 if identity == "common" else 10)
 			var id := unit + ":" + identity
-			state.military_cohorts[id] = MilitaryCohort.from_dict({"id": id, "unit_code": unit, "stage": "active",
-				"source_province": state.army_roster[unit].province_code,
+			state.force.put_cohort(id, MilitaryCohort.from_dict({"id": id, "unit_code": unit, "stage": "active",
+				"source_province": state.force.army_roster[unit].province_code,
 				"source_population_field": "rural_population", "family_name": "",
 				"identity": "commoner" if identity == "common" else "noble", "initial": count,
-				"fit": count, "wounded": 0, "dead": 0, "captured_current": 0, "released": 0})
+				"fit": count, "wounded": 0, "dead": 0, "captured_current": 0, "released": 0}))
 	var enemy := String(state.foes.keys()[0])
 	var battle := Battle.from_dict({"id": 5551, "att": {"units": [code]}, "def": {"units": [enemy]}, "rounds": 0,
 		"start_day": state.absolute_day(), "place_x_m": 0, "place_y_m": 0, "town": ""})
@@ -58,12 +58,12 @@ func test_600_and_700_unique_participants_and_wounded_captives() -> void:
 
 func test_surrender_captures_all_100_with_their_camp() -> void:
 	var f := _fixture()
-	var common := StateRecord.edit(f.state.military_cohorts, String(f.code) + ":common") as MilitaryCohort
+	var common: MilitaryCohort = f.state.force.cohort_to_write(String(f.code) + ":common")
 	common.initial = 90
 	common.fit = 70
 	common.wounded = 20
-	(StateRecord.edit(f.state.military_cohorts, String(f.code) + ":noble") as MilitaryCohort).initial = 10
-	(StateRecord.edit(f.state.military_cohorts, String(f.code) + ":noble") as MilitaryCohort).fit = 10
+	f.state.force.cohort_to_write(String(f.code) + ":noble").initial = 10
+	f.state.force.cohort_to_write(String(f.code) + ":noble").fit = 10
 	f.battle.talk.parley = ParleyTerms.from_dict({"agreed": {"surrender": {"policy": "accept"}}, "parties": Battle._members_of(f.battle).to_dict()})
 	Regiment.edit_of(f.state, f.code).camp_state = Regiment.from_dict({"camp_state": {"phase": "camped", "site_x_m": 0, "site_y_m": 0}}).camp_state
 	var outcome := BattleOrders._surrender(f.repo, f.state, f.battle, "att", "100-survivors")
@@ -99,7 +99,7 @@ func test_shared_meal_phase_charges_current_holder_once() -> void:
 
 func test_entry_baseline_excludes_previous_dead_and_captured() -> void:
 	var f := _fixture()
-	var cohort := StateRecord.edit(f.state.military_cohorts, String(f.code) + ":common") as MilitaryCohort
+	var cohort: MilitaryCohort = f.state.force.cohort_to_write(String(f.code) + ":common")
 	cohort.initial = 120
 	cohort.fit = 100
 	cohort.dead = 10
@@ -159,14 +159,14 @@ func test_battle_defeat_rescues_custody_before_removing_holder() -> void:
 	var result := BattleSystem.step_battle(f.repo, f.state, 5551)
 	assert_eq(result.status, "complete")
 	assert_eq(PrisonerSystem.held_counts(f.state, f.enemy).total(), 0)
-	assert_eq(int(f.state.military_cohorts[String(f.code) + ":common"].released), 60)
+	assert_eq(int(f.state.force.military_cohorts[String(f.code) + ":common"].released), 60)
 	assert_true(f.state.battle.battles.is_empty())
 	assert_true(BattleRecord.find(f.state, 5551) != null)
 
 func test_outside_recovery_then_battle_deaths_never_create_negative_survivors() -> void:
 	var f := _fixture()
 	var id := String(f.code) + ":common"
-	var cohort := StateRecord.edit(f.state.military_cohorts, id) as MilitaryCohort
+	var cohort: MilitaryCohort = f.state.force.cohort_to_write(id)
 	cohort.fit = 520
 	cohort.wounded = 20
 	BattleReport._enroll(f.state, f.battle, f.code, "att")
@@ -217,10 +217,10 @@ func test_day_entry_releases_prisoners_after_the_last_guard_is_lost_outside_batt
 	var restored := SuiteData.reloaded(f.state)
 	TickEngine.new(f.repo).resolve_day(f.state)
 	assert_eq(PrisonerSystem.held_counts(f.state, f.enemy).total(), 0)
-	assert_eq(int(f.state.military_cohorts[String(f.code) + ":common"].released), 60)
+	assert_eq(int(f.state.force.military_cohorts[String(f.code) + ":common"].released), 60)
 	TickEngine.new(f.repo).resolve_day(restored)
-	assert_eq(StateRecord.save_list(restored.prisoner_batches), StateRecord.save_list(f.state.prisoner_batches))
-	assert_eq(StateRecord.save_table(restored.prisoner_events), StateRecord.save_table(f.state.prisoner_events))
+	assert_eq(StateRecord.save_list(restored.force.prisoner_batches), StateRecord.save_list(f.state.force.prisoner_batches))
+	assert_eq(StateRecord.save_table(restored.force.prisoner_events), StateRecord.save_table(f.state.force.prisoner_events))
 
 
 ## A crown unit with no stored row that surrenders is marked captured in its table, not in a row

@@ -262,7 +262,9 @@ func __title_over(spoil: Array[Callable]) -> Array[Dictionary]:
 
 func test_continue_goes_past_a_save_it_cannot_read_and_says_so() -> void:
 	var cut := func(whole: String) -> String: return whole.left(whole.length() / 2)
-	var hurt := func(whole: String) -> String: return whole.left(2000) + "\u0001}{" + whole.substr(2003)
+	var hurt := func(whole: String) -> String:
+		var at := whole.find("\n", 2000)   # between two lines: within a quoted word it would be read all the same
+		return whole.left(at) + "}{" + whole.substr(at)
 	var news := await __title_over([cut, hurt, hurt])
 	assert_eq(root.state, GameShell.State.COURT)
 	assert_eq(session.kernel.state.day, 5)

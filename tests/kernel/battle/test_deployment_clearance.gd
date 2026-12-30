@@ -27,9 +27,9 @@ func _mine() -> Array:
 
 func _alone(keep: Array) -> GameState:
 	var s := SuiteData.campaign(repo, 7)
-	for c: String in s.army_roster.keys():
+	for c: String in s.force.army_roster.keys():
 		if not c in keep:
-			s.army_roster.erase(c)
+			s.force.drop_unit(c)
 			s.regiments.erase(c)
 			s.foes.erase(c)
 	for t: String in s.land.seated.keys():

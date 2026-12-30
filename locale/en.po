@@ -27395,6 +27395,10 @@ msgstr "Learning"
 msgid "ui.book.section.manor"
 msgstr "Manors"
 
+#. who advises it, first in the small line under a line of THE COUNCIL ADVISES; the price and the effect follow
+msgid "ui.court.adviser"
+msgstr "{character}, {seat}"
+
 msgid "ui.court.busy"
 msgstr "The council is still at your last order. Wait for its answer."
 
@@ -29782,7 +29786,7 @@ msgid "ui.talk.continue"
 msgstr "Continue"
 
 msgid "ui.talk.costs"
-msgstr "Costs {gold} gold"
+msgstr "Costs {gold} gold from the treasury"
 
 #. what an event's choice takes from a purse other than the treasury, by the purse's metric (EventSystem.POOLS)
 msgid "ui.talk.costs_from.grain"

@@ -46,7 +46,7 @@ func test_agreement_snapshot_survives_changes() -> void:
 	assert_eq(frozen["battle_id"], 999)
 	assert_eq(frozen["received"]["att"]["surrender"]["decree_id"], 4)
 	LawsHeld.follow(state, "unit:" + code, "quarter", LawVersion.new("refuse", 5))
-	UnitRoster.edit_of(state, code).commander_id = ""
+	state.force.roster_to_write(code).commander_id = ""
 	BattleRules.freeze(repo, state, battle)
 	assert_eq(battle.talk.parley.to_dict(), frozen, "new law and commander cannot renegotiate")
 	var restored := SuiteData.reloaded(state)

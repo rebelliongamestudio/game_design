@@ -584,7 +584,7 @@ func _on_battlefield() -> String:
 	var enemy := String(session.kernel.state.foes.keys()[0])
 	var at := MapCoords.pack_to_metres(session.kernel.data, Units.position_of(session.kernel.data, session.kernel.state, Units.row(session.kernel.data, code, session.kernel.state)))
 	session.fixture(func(s: GameState) -> void: Battle.take_off(s, Battle.ids(s)); s.battle.add_battle(Battle.from_dict({"id": 77, "att": {"units": [code]}, "def": {"units": [enemy]}, "rounds": 0, "town": "", "place_x_m": at.x, "place_y_m": at.y})))
-	session.fixture(func(s: GameState) -> void: s.metrics.treasury = 500)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 500)
 	return enemy
 
 
@@ -618,9 +618,9 @@ func test_send_task_runs_the_quote_and_the_page_reads_it_received() -> void:
 	assert_eq(quote.request.params["target_unit"], enemy)
 	assert_eq([quote.courier_gold, quote.local], [0, true], "it arrives at once")
 	assert_string_contains((panel.get_node("%TaskQuote") as Label).text, "%d gold filing" % quote.filing_gold)
-	var before := int(session.kernel.state.metrics.treasury)
+	var before := int(session.kernel.state.realm.treasury)
 	(panel.get_node("%SendTask") as Button).pressed.emit()
-	assert_eq(int(session.kernel.state.metrics.treasury), before - quote.filing_gold)
+	assert_eq(int(session.kernel.state.realm.treasury), before - quote.filing_gold)
 	panel.refresh()
 	assert_string_contains((panel.get_node("%TaskStatus") as Label).text, "Frontal charge against")
 	assert_eq(session.kernel.state.post.couriers.size(), 0)
@@ -633,7 +633,7 @@ func test_send_task_runs_the_quote_and_the_page_reads_it_received() -> void:
 
 func test_a_refused_task_names_its_reason_and_cannot_be_sent() -> void:
 	_on_battlefield()
-	session.fixture(func(s: GameState) -> void: s.metrics.treasury = 0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 0)
 	panel.open_for(code)
 	var refusal: Dictionary = panel.task_quote().reason
 	assert_ne(refusal, Msg.ok())
@@ -647,7 +647,7 @@ func test_the_quote_follows_the_purse_without_a_new_task_view() -> void:
 	_on_battlefield()
 	panel.open_for(code)
 	assert_false((panel.get_node("%SendTask") as Button).disabled)
-	session.fixture(func(s: GameState) -> void: s.metrics.treasury = 0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 0)
 	panel.refresh()
 	assert_true((panel.get_node("%SendTask") as Button).disabled)
 	assert_eq((panel.get_node("%TaskQuote") as Label).text, Words.text(session.kernel.names, panel.task_quote().reason))

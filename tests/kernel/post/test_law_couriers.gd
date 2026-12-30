@@ -15,7 +15,7 @@ func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.campaign(repo, 42)
 	realm = repo.resolve_realm("player_realm")
-	s.metrics["treasury"] = 5000.0
+	s.realm.treasury = 5000.0
 
 
 ## Ride every courier home; the events of every day.
@@ -220,9 +220,9 @@ func test_no_recipients_is_refused() -> void:
 	var other := _another_kingdom()
 	for code: String in s.land.provinces_of(realm):
 		MapOwnership.set_owner(repo, s, code, other, "test: the realm is lost")
-	for code: String in s.army_roster:
-		if s.army_roster[code].kingdom_code == realm:
-			Unit.edit_of(s, code).kingdom_code = other
+	for code: String in s.force.army_roster:
+		if s.force.army_roster[code].kingdom_code == realm:
+			s.force.unit_to_write(code).kingdom_code = other
 	var actions := ActionSystem.new(repo)
 	assert_eq(actions.validate(ActionRequest.make("LAW_SET", {"law": "tax_rate", "value": "7"}), s),
 		Msg.make("order.refused.law_no_recipient"))

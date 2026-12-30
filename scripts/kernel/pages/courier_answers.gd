@@ -61,9 +61,9 @@ func decree_key() -> int:
 		for family in held_back:
 			asides.append([family, held_back[family].lays_decrees_aside])
 		return hash([state.get_instance_id(), state.absolute_day(), _table_key(state.country.law_decree),
-			LawsHeld.key_of(state), state.country.law_cooldown.hash(), riders, state.land.tree_revision, state.land.houses_revision, Occupation.key_of(state), _table_key(state.army_roster),
+			LawsHeld.key_of(state), state.country.law_cooldown.hash(), riders, state.land.tree_revision, state.land.houses_revision, Occupation.key_of(state), _table_key(state.force.army_roster),
 			_table_key(state.regiments),
-			asides, state.metrics.hash()]))
+			asides, state.realm.figures().hash()]))
 
 
 ## How far the standing decree of `law` has got.

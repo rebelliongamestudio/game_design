@@ -90,7 +90,7 @@ func test_preference_is_not_in_save_state() -> void:
 func test_law_set_orders_carry_the_opinion_in_drift() -> void:
 	var c := _char_with(_set_traits("t_a", 50))
 	_isolate(c)
-	s.metrics["treasury"] = 5000.0
+	s.realm.treasury = 5000.0
 	var actions := ActionSystem.new(repo)
 	var req := ActionRequest.make("LAW_SET", {"law": "patronage", "value": "scholars"})
 	if not Msg.is_ok(actions.validate(req, s)):

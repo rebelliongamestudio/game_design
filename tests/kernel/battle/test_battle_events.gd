@@ -14,7 +14,7 @@ func _fixture() -> Dictionary:
 	Battle.take_off(state, Battle.ids(state))
 	state.battle.add_battle(battle)
 	Regiment.edit_of(state, code).morale = 35
-	state.metrics.treasury = 100.0
+	state.realm.treasury = 100.0
 	return {"repo": repo, "state": state, "battle": battle, "code": code}
 
 ## A field battle after its first round: the crown's foot and its horse in their cells, both with
@@ -23,8 +23,8 @@ func _nobles_in_line() -> Dictionary:
 	var f := Drawn.draw_up(Drawn.field(SuiteData.repo(), 4302, ["infantry", "cavalry"], ["infantry", "infantry"], 600))
 	f["code"] = f.att[1]
 	for code: String in f.att:
-		for id: String in f.state.military_rosters[code].cohort_ids:
-			(StateRecord.edit(f.state.military_cohorts, id) as MilitaryCohort).identity = "noble"
+		for id: String in f.state.force.military_rosters[code].cohort_ids:
+			f.state.force.cohort_to_write(id).identity = "noble"
 	f.battle.rounds = 1
 	_only(f, "ev_32")
 	return f
@@ -60,9 +60,9 @@ func test_event_is_saved_and_reward_is_once() -> void:
 	var result: BattleEvents.Reply = BattleEvents.choose(f.repo, restored, event.token, "rally")
 	assert_eq(result.status, "accepted")
 	assert_eq(restored.regiments[f.code].morale, 43)
-	assert_eq(int(restored.metrics.treasury), 93)
+	assert_eq(int(restored.realm.treasury), 93)
 	assert_eq(BattleEvents.choose(f.repo, restored, event.token, "rally").status, "duplicate")
-	assert_eq(int(restored.metrics.treasury), 93)
+	assert_eq(int(restored.realm.treasury), 93)
 	assert_eq(restored.rng.to_dict(), rng, "reward and duplicate receipt consume no extra draw")
 
 func test_invalid_choice_keeps_event_and_legal_fallback() -> void:
@@ -70,7 +70,7 @@ func test_invalid_choice_keeps_event_and_legal_fallback() -> void:
 	_leave(f, "ev_31")
 	f.repo.battle_events.ev_31.chance_permille = 1000
 	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
-	f.state.metrics.treasury = 0.0
+	f.state.realm.treasury = 0.0
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "rally").status, "invalid")
 	assert_eq(BattleEvent.find(f.state, event.token).selected, "")
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "contract").status, "accepted")
@@ -98,7 +98,7 @@ func test_reward_respects_reservations_and_reports_actual_clamp() -> void:
 	var f := _fixture()
 	_only(f, "ev_31")
 	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
-	f.state.metrics.treasury = 10.0
+	f.state.realm.treasury = 10.0
 	Purses.set_aside(f.state, "a promise", 4)
 	assert_eq(Purses.available_gold(f.state), 6)
 	assert_eq(BattleEvents.choose(f.repo, f.state, event.token, "rally").status, "invalid")
@@ -144,7 +144,7 @@ func test_a_battle_has_two_events_at_most_three_rounds_apart() -> void:
 func test_bold_commander_obeys_law_and_hidden_enemy_changes_are_inert() -> void:
 	var f := _nobles_in_line()
 	var commander := String(f.state.people.characters.keys()[0])
-	UnitRoster.edit_of(f.state, f.code).commander_id = commander
+	f.state.force.roster_to_write(f.code).commander_id = commander
 	var person: Character = f.state.people.characters[commander]
 	person.attributes.boldness = 100
 	var battle: Battle = f.battle
@@ -189,7 +189,7 @@ func test_local_decision_revalidates_before_consuming_day_token() -> void:
 	f.state.day_resolution = _fighting_day(f.state)
 	f.state.day_resolution.pending_decision = event
 	var engine := TickEngine.new(f.repo)
-	f.state.metrics.treasury = 0.0
+	f.state.realm.treasury = 0.0
 	assert_eq(engine.resolve_decision(f.state, event.token, "rally").status, "invalid")
 	assert_false(event.token in f.state.day_resolution.consumed_tokens)
 	assert_eq(engine.resolve_decision(f.state, event.token, "contract").status, "accepted")
@@ -264,7 +264,7 @@ func test_event_factor_hand_calculation_and_expiry() -> void:
 func test_wounded_delay_uses_real_march_gate() -> void:
 	var f := _fixture()
 	_only(f, "ev_34")
-	var cohort := StateRecord.edit(f.state.military_cohorts, f.state.military_rosters[f.code].cohort_ids[0]) as MilitaryCohort
+	var cohort: MilitaryCohort = f.state.force.cohort_to_write(f.state.force.military_rosters[f.code].cohort_ids[0])
 	cohort.fit -= 1
 	cohort.wounded += 1
 	f.battle.att.order = Battle.Order.new("retreat")
@@ -412,25 +412,25 @@ func test_failed_round_retry_keeps_one_event_and_one_paid_receipt() -> void:
 	assert_eq(engine.resolve_day(f.state).status, "error")
 	assert_eq(SaveLoad.state_hash(f.state), once)
 	assert_eq(f.state.day_resolution.journal.battles.size(), 1)
-	assert_eq(int(f.state.metrics.treasury), 93)
+	assert_eq(int(f.state.realm.treasury), 93)
 
 func test_newly_affordable_choice_revalidates_without_partial_consumption() -> void:
 	var f := _fixture()
 	_only(f, "ev_31")
-	f.state.metrics.treasury = 0.0
+	f.state.realm.treasury = 0.0
 	var event: Dictionary = BattleEvents.offer(f.repo, f.state, 430).decision
 	assert_false("rally" in event.choices)
 	f.state.day_resolution = _fighting_day(f.state)
 	f.state.day_resolution.pending_decision = event
-	f.state.metrics.treasury = 100.0
+	f.state.realm.treasury = 100.0
 	var engine := TickEngine.new(f.repo)
 	assert_eq(engine.resolve_decision(f.state, event.token, "rally").status, "accepted")
 	assert_true(event.token in f.state.day_resolution.consumed_tokens)
-	assert_eq(int(f.state.metrics.treasury), 93)
+	assert_eq(int(f.state.realm.treasury), 93)
 
 func test_commander_score_hand_values_and_stable_choice_tie() -> void:
 	var f := _fixture()
-	var commander := String(f.state.military_rosters[f.code].commander_id)
+	var commander := String(f.state.force.military_rosters[f.code].commander_id)
 	var person: Character = f.state.people.characters[commander]
 	person.attributes.boldness = 10
 	person.attributes.compassion = 0
@@ -477,9 +477,9 @@ func test_missing_or_captured_target_has_contextual_zero_cost_report_fallback() 
 		assert_eq(legal[0].id, "report", change)
 		var engine := TickEngine.new(f.repo)
 		assert_eq(engine.resolve_decision(f.state, event.token, "rally").status, "invalid")
-		assert_eq(int(f.state.metrics.treasury), 100)
+		assert_eq(int(f.state.realm.treasury), 100)
 		assert_eq(engine.resolve_decision(f.state, event.token, "report").status, "accepted")
-		assert_eq(int(f.state.metrics.treasury), 100)
+		assert_eq(int(f.state.realm.treasury), 100)
 		assert_eq(BattleEvent.find(f.state, event.token).receipt.effects[0].cancelled, true)
 		assert_true(event.token in f.state.day_resolution.consumed_tokens)
 

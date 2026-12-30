@@ -20,7 +20,7 @@ func __refusal(check_purse: bool) -> Dictionary:
 		return why
 	var code := String(params.get("regiment", ""))
 	var reg := Units.row(data, code, state)
-	if state.military_rosters.has(code) and not MilitaryCommanders.is_led(data, state, code):
+	if state.force.military_rosters.has(code) and not MilitaryCommanders.is_led(data, state, code):
 		return Msg.make("order.refused.needs_commander", {"regiment": code})
 	if ArmyRoute.base_pace_km(data, reg) <= 0:
 		return Msg.make("order.refused.no_troops", {"regiment": code})

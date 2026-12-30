@@ -55,7 +55,7 @@ static func __units(repo: DataRepository, state: GameState, table: Dictionary, a
 
 ## `code` is `people` fit men of one arm.
 static func set_arm(repo: DataRepository, state: GameState, code: String, arm: String, people: int) -> void:
-	var row := Unit.edit_of(state, code)
+	var row := state.force.unit_to_write(code)
 	row.is_royal = false
 	for other: String in repo.arms:
 		row.set_men(other, 0)
@@ -157,8 +157,8 @@ static func order(f: Dictionary, id: String, code: String, task: String, target 
 
 ## A cohort of `code` with fit men, spoilt so that the round's losses cannot be written: `{id, origin}`.
 static func spoil(state: GameState, code: String) -> Dictionary:
-	for id: String in state.military_rosters[code].cohort_ids:
-		var cohort := StateRecord.edit(state.military_cohorts, id) as MilitaryCohort
+	for id: String in state.force.military_rosters[code].cohort_ids:
+		var cohort := state.force.cohort_to_write(id)
 		if cohort.fit > 0:
 			var origin := cohort.source_population_field
 			cohort.source_population_field = "invalid"
@@ -168,7 +168,7 @@ static func spoil(state: GameState, code: String) -> Dictionary:
 
 
 static func mend(state: GameState, spoilt: Dictionary) -> void:
-	state.military_cohorts[spoilt["id"]].source_population_field = spoilt["origin"]
+	state.force.military_cohorts[spoilt["id"]].source_population_field = spoilt["origin"]
 
 
 static func roundtrip(state: GameState) -> GameState:

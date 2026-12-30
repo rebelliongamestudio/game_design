@@ -11,7 +11,7 @@ func before_each() -> void:
 
 func _setup() -> Dictionary:
 	var s := SuiteData.campaign(repo, 5)
-	s.metrics["treasury"] = 10000.0
+	s.realm.treasury = 10000.0
 	var town := repo.kingdoms[repo.resolve_realm("player_realm")].capital_burg
 	var camper := ""
 	for r: Unit in Units.regiments_of(repo, repo.resolve_realm("player_realm"), s):
@@ -138,12 +138,12 @@ func test_refill_prefers_infantry_then_the_earlier_code_then_the_larger() -> voi
 	var arms: Array = repo.arms.keys()
 	var rows := func(ia: int, ib: int, other_a: int, other_b: int) -> void:
 		for unit: String in arms:
-			Unit.edit_of(s, a).set_men(unit, 0)
-			Unit.edit_of(s, b).set_men(unit, 0)
-		Unit.edit_of(s, a).infantry = ia
-		Unit.edit_of(s, b).infantry = ib
-		Unit.edit_of(s, a).archers = other_a
-		Unit.edit_of(s, b).archers = other_b
+			s.force.unit_to_write(a).set_men(unit, 0)
+			s.force.unit_to_write(b).set_men(unit, 0)
+		s.force.unit_to_write(a).infantry = ia
+		s.force.unit_to_write(b).infantry = ib
+		s.force.unit_to_write(a).archers = other_a
+		s.force.unit_to_write(b).archers = other_b
 		s.land.seat_unit(town, "")
 	# more infantry wins even against a far larger unit: b 200 foot beats a 100 foot + 900 archers
 	rows.call(100, 200, 900, 0)

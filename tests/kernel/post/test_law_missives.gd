@@ -16,7 +16,7 @@ func before_each() -> void:
 	repo = SuiteData.repo()
 	s = SuiteData.campaign(repo, 42)
 	realm = repo.resolve_realm("player_realm")
-	s.metrics["treasury"] = 5000.0
+	s.realm.treasury = 5000.0
 	s.post.missives = []
 
 

@@ -103,10 +103,10 @@ func test_the_steward_builds_a_granary_where_the_most_people_are() -> void:
 	__answer("hear")
 	__days(1)
 	var site: int = ManorBuildings.grain_manors(data, s)[0]
-	var stores := float(s.metrics["lord_civil"])
+	var stores := s.realm.lord_civil
 	__answer("see_to_it")
 	assert_true(ManorBuildings.is_building(s, site, "granary"))
-	assert_eq(float(s.metrics["lord_civil"]), stores - float(data.manor_buildings["granary"].civil_cost))
+	assert_eq(s.realm.lord_civil, stores - float(data.manor_buildings["granary"].civil_cost))
 
 
 ## The reeve writes once, with an order the king can give, and names the days that are left.

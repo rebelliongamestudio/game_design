@@ -62,7 +62,7 @@ func test_a_field_lost_under_the_banner_is_told_with_what_it_cost() -> void:
 		var choice := "banner" if kind == "rite" else String(asked.decision["choices"].filter(
 			func(c: String) -> bool: return c.begins_with("champion:"))[0])
 		assert_eq(BattleParley.choose(f.repo, s, String(asked.decision["token"]), choice).status, "accepted")
-	var legitimacy := float(s.metrics["legitimacy"])
+	var legitimacy := s.realm.legitimacy
 	var fought := BattleNews.copy_of(battle.book.report_events)
 	battle.def.units.clear()
 	BattleSystem.close(f.repo, s, battle, "rout_defender", fought)
@@ -76,7 +76,7 @@ func test_a_field_lost_under_the_banner_is_told_with_what_it_cost() -> void:
 	assert_ne(stakes[0].man, "")
 	assert_eq(_moved(stakes[1]), [["morale_many", 2, int(f.repo.bal("rite_banner_morale"))]])
 	var councillors := s.people.council.values().filter(func(id: String) -> bool: return s.people.characters.has(id)).size()
-	assert_eq(_moved(stakes[2]), [["legitimacy", "", roundi(float(s.metrics["legitimacy"]) - legitimacy)],
+	assert_eq(_moved(stakes[2]), [["legitimacy", "", roundi(s.realm.legitimacy - legitimacy)],
 		["councillors", councillors, -int(f.repo.bal("rite_banner_lost_opinion"))]], "what the realm paid")
 	var letter: Missive = s.post.missives[-1]
 	var keys := letter.facts.map(func(fact: Missive.Fact) -> String:

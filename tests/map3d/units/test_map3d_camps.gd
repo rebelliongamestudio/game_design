@@ -39,7 +39,7 @@ class Field:
 		var unit := Unit.new()
 		unit.regiment_code = "u"
 		unit.kingdom_code = repo.resolve_realm("player_realm")
-		state.army_roster["u"] = unit
+		state.force.put_unit("u", unit)
 		ctx.game.state_fn = func() -> GameState: return state
 		ctx.game.day_fn = func() -> float: return share
 		var piece := Map3DPiece.new()

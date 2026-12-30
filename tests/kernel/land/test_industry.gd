@@ -76,8 +76,8 @@ func test_the_plan_row() -> void:
 
 func test_the_rest_is_bought_from_the_lords_stores() -> void:
 	_smithy()
-	s.metrics["lord_strategic"] = 1000.0
-	var lines := IndustrySystem.settle_month(data, s)
+	s.realm.lord_strategic = 1000.0
+	var lines := _settle(s)
 	assert_eq(StateRecord.save_list(lines), [{"metric": "lord_strategic", "delta": -12,
 		"reason": Msg.make(IndustrySystem.REASON)}], "3 iron × 4 gold")
 	assert_false(ManorBuildings.is_idle(s, cell, "smithy"))
@@ -85,8 +85,8 @@ func test_the_rest_is_bought_from_the_lords_stores() -> void:
 
 func test_unfed_it_idles_and_eats_and_makes_nothing() -> void:
 	_smithy()
-	s.metrics["lord_strategic"] = 0.0
-	assert_eq(IndustrySystem.settle_month(data, s), [])
+	s.realm.lord_strategic = 0.0
+	assert_eq(_settle(s), [])
 	assert_true(ManorBuildings.is_idle(s, cell, "smithy"))
 	var line := ManorEconomy.line_of(data, s, cell, s.tick)
 	assert_eq(int((line["units"] as Dictionary).get("tools", 0)), 0, "an idle forge makes nothing")
@@ -99,8 +99,8 @@ func test_a_short_pool_feeds_the_first_forge_in_cell_order() -> void:
 	assert_ne(other, -1)
 	_smithy()
 	_smithy(other)
-	s.metrics["lord_strategic"] = 20.0
-	var lines := IndustrySystem.settle_month(data, s)
+	s.realm.lord_strategic = 20.0
+	var lines := _settle(s)
 	assert_eq(StateRecord.save_list(lines), [{"metric": "lord_strategic", "delta": -12,
 		"reason": Msg.make(IndustrySystem.REASON)}], "20 gold pays for one forge's 12, not two")
 	var first := mini(cell, other)
@@ -111,8 +111,8 @@ func test_a_short_pool_feeds_the_first_forge_in_cell_order() -> void:
 func test_a_paid_month_wakes_an_idle_forge() -> void:
 	_smithy()
 	SuiteData.stand_idle(s, cell, ["smithy"])
-	s.metrics["lord_strategic"] = 100.0
-	var lines := IndustrySystem.settle_month(data, s)
+	s.realm.lord_strategic = 100.0
+	var lines := _settle(s)
 	assert_eq(StateRecord.save_list(lines), [{"metric": "lord_strategic", "delta": -12,
 		"reason": Msg.make(IndustrySystem.REASON)}], "an idle forge still buys its whole need")
 	assert_eq(s.land.tables()["idle_buildings"], {}, "rewritten whole every settlement")
@@ -124,15 +124,15 @@ func test_a_paid_month_wakes_an_idle_forge() -> void:
 func test_two_buildings_on_one_manor_wanting_the_same_good_idle_and_wake_together() -> void:
 	_smithy()
 	assert_true(ManorBuildings.build(data, s, cell, "armoury", "a test armoury"))
-	s.metrics["lord_strategic"] = 0.0
-	assert_eq(IndustrySystem.settle_month(data, s), [])
+	s.realm.lord_strategic = 0.0
+	assert_eq(_settle(s), [])
 	assert_true(ManorBuildings.is_idle(s, cell, "smithy"), "no iron of its own, no gold: idle")
 	assert_true(ManorBuildings.is_idle(s, cell, "armoury"), "wants the SAME iron: idle too")
 	assert_eq(s.land.tables()["idle_buildings"], {str(cell): ["armoury", "smithy"]})
 	# armoury: 2 iron + 1 tools = 8 + 12 = 20; smithy: 3 iron = 12; 32 pays
 	# both whole bills (neither manor makes iron or tools of its own).
-	s.metrics["lord_strategic"] = 32.0
-	var lines := IndustrySystem.settle_month(data, s)
+	s.realm.lord_strategic = 32.0
+	var lines := _settle(s)
 	assert_eq(StateRecord.save_list(lines), [{"metric": "lord_strategic", "delta": -32,
 		"reason": Msg.make(IndustrySystem.REASON)}], "both whole bills paid at once")
 	assert_false(ManorBuildings.is_idle(s, cell, "smithy"))
@@ -146,9 +146,9 @@ func test_a_civil_input_is_bought_from_the_civil_stores() -> void:
 		pending("every home manor makes grain on this pack")
 		return
 	assert_true(ManorBuildings.build(data, s, dry, "brewery", "a test brewery"))
-	s.metrics["lord_civil"] = 1000.0
-	s.metrics["lord_strategic"] = 0.0
-	assert_eq(StateRecord.save_list(IndustrySystem.settle_month(data, s)), [{"metric": "lord_civil", "delta": -4,
+	s.realm.lord_civil = 1000.0
+	s.realm.lord_strategic = 0.0
+	assert_eq(StateRecord.save_list(_settle(s)), [{"metric": "lord_civil", "delta": -4,
 		"reason": Msg.make(IndustrySystem.REASON)}], "4 grain × 1 gold")
 
 func test_idling_a_building_moves_the_province_sums() -> void:
@@ -169,11 +169,11 @@ func test_the_realm_signature_sees_idling() -> void:
 
 func test_the_tick_buys_after_the_economy_and_idles_the_unpaid() -> void:
 	_smithy()
-	s.metrics["lord_strategic"] = -1000000.0
+	s.realm.lord_strategic = -1000000.0
 	var tick := TickEngine.new(data)
 	tick.advance(s)
 	assert_true(ManorBuildings.is_idle(s, cell, "smithy"), "no stores: the forge idles next month")
-	s.metrics["lord_strategic"] = 1000000.0
+	s.realm.lord_strategic = 1000000.0
 	var r := tick.advance(s)
 	assert_false(ManorBuildings.is_idle(s, cell, "smithy"), "paid: it works again")
 	var reasons: Array = r.metric_deltas.map(func(d: Change.OfMetric) -> String: return Words.text(NameAnswers.of_the_tables(data), d.reason))
@@ -267,7 +267,7 @@ func test_the_tick_names_a_newly_idle_building_once() -> void:
 	assert_true(ManorBuildings.is_idle(s, cell, "smithy"), "still idle")
 	assert_eq(tick.newly_idle, [], "said once, not every month")
 	_iron_need(need)
-	s.metrics["lord_strategic"] = 1000000.0
+	s.realm.lord_strategic = 1000000.0
 	tick.advance(s)
 	assert_eq(tick.newly_idle, [], "paid: nothing new stands idle")
 	_iron_need(1000000000)
@@ -296,10 +296,10 @@ func test_a_waking_forge_pays_only_what_its_manor_cannot_give() -> void:
 		func(r: Dictionary) -> bool: return int(r["cell"]) == miner)[0]
 	assert_eq(int(row["own"]), own, "an idle forge's own is what its manor could give it")
 	assert_eq(int(row["buy"]), 3 - own, "only the shortfall is bought")
-	s.metrics["lord_strategic"] = 100.0
+	s.realm.lord_strategic = 100.0
 	var want: Array = [] if own == 3 else [{"metric": "lord_strategic", "delta": -(3 - own) * 4,
 		"reason": Msg.make(IndustrySystem.REASON)}]
-	assert_eq(StateRecord.save_list(IndustrySystem.settle_month(data, s)), want, "its own iron is not bought back")
+	assert_eq(StateRecord.save_list(_settle(s)), want, "its own iron is not bought back")
 	assert_false(ManorBuildings.is_idle(s, miner, "smithy"), "it wakes")
 
 func test_an_iron_manor_forge_wakes_on_empty_stores() -> void:
@@ -313,8 +313,8 @@ func test_an_iron_manor_forge_wakes_on_empty_stores() -> void:
 		return
 	_smithy(miner)
 	SuiteData.stand_idle(s, miner, ["smithy"])
-	s.metrics["lord_strategic"] = 0.0
-	assert_eq(IndustrySystem.settle_month(data, s), [], "a bill of 0")
+	s.realm.lord_strategic = 0.0
+	assert_eq(_settle(s), [], "a bill of 0")
 	assert_eq(s.land.tables()["idle_buildings"], {}, "a forge its own manor feeds never needs the lord's stores")
 
 ## A house the player's is not: another province's own house.
@@ -336,8 +336,8 @@ func test_only_the_crowns_manors_buy_through_the_lord() -> void:
 	assert_true(MapManors.set_owner(data, s, cell, house, "test: sold away"))
 	assert_eq(IndustrySystem.buildings(data, s), [], "not the lord's building any more")
 	assert_eq(IndustrySystem.plan(data, s), [])
-	s.metrics["lord_strategic"] = 1000.0
-	assert_eq(IndustrySystem.settle_month(data, s), [], "the lord is charged nothing")
+	s.realm.lord_strategic = 1000.0
+	assert_eq(_settle(s), [], "the lord is charged nothing")
 	assert_eq(s.land.tables()["idle_buildings"], {}, "and nothing is idle for it")
 	var line := ManorEconomy.line_of(data, s, cell, s.tick)
 	assert_gt(int((line["units"] as Dictionary).get("tools", 0)), 0, "it keeps working as the pack counts it")
@@ -346,3 +346,7 @@ func test_the_idle_words() -> void:
 	assert_eq(Words.text(NameAnswers.of_the_tables(data), IndustrySystem.idle_words([])), "idle")
 	assert_eq(Words.text(NameAnswers.of_the_tables(data), IndustrySystem.idle_words(["iron"])), "idle: no iron")
 	assert_eq(Words.text(NameAnswers.of_the_tables(data), IndustrySystem.idle_words(["tools", "iron"])), "idle: no tools, iron")
+
+
+func _settle(s: GameState) -> Array[Change.OfMetric]:
+	return IndustrySystem.settle_month(data, s, int(s.realm.lord_strategic), int(s.realm.lord_civil))

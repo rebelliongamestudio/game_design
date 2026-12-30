@@ -64,7 +64,7 @@ func __armies_agree(said: String) -> void:
 		func(unit: Unit) -> String: return unit.regiment_code)
 	assert_eq(Array(k.sight.units()), own + seen, said + ": its own, then the seen")
 	var wrong: Array[String] = []
-	for code: String in s.army_roster.keys() + s.foes.keys():
+	for code: String in s.force.army_roster.keys() + s.foes.keys():
 		var foe := Units.is_foe(s, code)
 		var men := Sight.men_of(repo, s, code)
 		if foe and not DevMode.on:
@@ -151,10 +151,10 @@ func test_every_change_that_sight_rests_on_is_noticed() -> void:
 	assert_true(k.sight.sees(pair[1]))
 	__edit(func(s: GameState) -> void:
 		for id: String in UnitRoster.cohort_ids_of(s, pair[1]):
-			var fallen := s.military_cohorts[id].clone()   # replaced, never edited in place
+			var fallen := s.force.military_cohorts[id].clone()   # replaced, never edited in place
 			fallen.fit = 0
 			fallen.wounded = 0
-			s.military_cohorts[id] = fallen)
+			s.force.put_cohort(id, fallen))
 	assert_false(MilitaryRoster.has_living(k.state, pair[1]))
 	assert_true(MilitaryRoster.has_living(k.state, pair[0]))
 	__agrees("the last of his men fell")
@@ -177,7 +177,7 @@ func test_a_town_that_joins_the_realm_is_looked_out_from_at_once() -> void:
 	__edit(func(s: GameState) -> void: Play.place(repo, s, pair[1], MapManors.town_point_m(repo, town), ArmySystem.ORDER_STANDBY))
 	assert_false(k.sight.sees(pair[1]))
 	var cell := MapManors.target_cell(repo, EnemyHost.KIND_TOWN, town)
-	__edit(func(s: GameState) -> void: Annexation.join(repo, s, [cell], s.land.provinces_of(crown)[0], "a test"))
+	__edit(func(s: GameState) -> void: Annexation.join(repo, s, [cell], s.land.provinces_of(crown)[0], "a test", MilitaryCohort.held_by_field(s, s.land.province_of(cell))))
 	assert_eq(k.state.land.realm_of_town(town), crown)
 	__agrees("the town is ours")
 	assert_true(k.sight.sees(pair[1]))

@@ -25,13 +25,12 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 			"metric":
 				# metric:<name>:<delta>[:<reason>] — an op's own reason wins
 				# over the choice label, so a cost row can say why.
-				# A law's rate mirror moves only with a decree (law:<code>:<value>):
-				# moved here it would change the display and no province's rate.
+				# A law's figure moves only with a decree (law:<code>:<value>).
 				if p[1] == ArmyTraining.FIGURE:
 					push_error("EventEffects: metric:%s is read from the regiments; an answer trains them by training:<points>" % p[1])
 					continue
-				if p[1] in LawSystem.METRIC_OF.values():
-					push_error("EventEffects: metric:%s moves a law's mirror alone; a law changes by law:<code>:<value>" % p[1])
+				if p[1] in LawSystem.FIGURES:
+					push_error("EventEffects: metric:%s is what a law stands for; a law changes by law:<code>:<value>" % p[1])
 					continue
 				var moved_why: Variant = reason_label if Msg.is_blank(why) else why
 				Purses.move(state, p[1], float(p[2]), moved_why, true)
@@ -69,7 +68,7 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 				# world:<path>:<delta>:<reason> — any ledger field; the
 				# ledger clamps, logs, and refuses the unlisted.
 				var w := WorldLedger.apply(data, state, p[1], float(p[2]),
-					why if not Msg.is_blank(why) else reason_label, "event", true)
+					why if not Msg.is_blank(why) else reason_label, "event", true, MilitaryCohort.held_at(data, state, p[1]))
 				if not w.moved():
 					push_error("EventEffects: %s" % [w.refused])
 				else:
@@ -175,7 +174,7 @@ static func apply(ops: String, state: GameState, data: DataRepository,
 				# is left or the stores fall short.
 				var site := ManorBuildings.first_site(data, state, p[1])
 				var goods := data.manor_buildings[p[1]].civil_cost if data.manor_buildings.has(p[1]) else 0
-				if site >= 0 and float(state.metrics["lord_civil"]) >= float(goods) \
+				if site >= 0 and state.realm.lord_civil >= float(goods) \
 						and ManorBuildings.start_work(data, state, site, p[1], Msg.make("manor.reason.begun")):
 					var built_why := Msg.make("outcome.manor.build_paid", {"building": p[1], "manor": site})
 					Purses.move(state, "lord_civil", -float(goods), built_why, true)

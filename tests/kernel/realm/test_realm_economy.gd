@@ -101,7 +101,7 @@ func test_the_full_recompute_agrees_with_the_cache() -> void:
 	RealmEconomy.realm(data, s)
 	var cell: int = MapManors.manors_of_house(data, s, MapManors.crown(s), data.resolve_realm("player_realm"))[0]
 	SuiteData.stand(s, cell, ["mill", "market"])
-	WorldLedger.apply(data, s, "economy.provinces.%s.rural_population" % data.manor(cell).province_code, 500, "test", "test")
+	WorldLedger.apply(data, s, "economy.provinces.%s.rural_population" % data.manor(cell).province_code, 500, "test", "test", false, MilitaryCohort.held_at(data, s, "economy.provinces.%s.rural_population" % data.manor(cell).province_code))
 	RealmEconomy.realm(data, s)
 	assert_eq(RealmEconomy.check_full(data, s), [], "no province differs")
 

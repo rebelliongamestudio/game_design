@@ -111,7 +111,7 @@ func test_land_that_joins_the_realm_cuts_the_drawn_units_again() -> void:
 	var key := Map3DUnitBuild.roster_key(ctx.game)
 	hud._symbol_observations()
 	var symbols := hud._observations_key
-	Annexation.join(repo, s, [abroad[0]], s.land.provinces_of(realm)[0], "a test")
+	Annexation.join(repo, s, [abroad[0]], s.land.provinces_of(realm)[0], "a test", MilitaryCohort.held_by_field(s, s.land.province_of(abroad[0])))
 	assert_ne(Map3DUnitBuild.roster_key(ctx.game), key, "the pieces")
 	hud._symbol_observations()
 	assert_ne(hud._observations_key, symbols, "the symbols")

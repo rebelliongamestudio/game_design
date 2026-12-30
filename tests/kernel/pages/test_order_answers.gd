@@ -26,8 +26,8 @@ func __run(kind: StringName, args: Array = []) -> void:
 func test_offers_say_why_they_are_refused() -> void:
 	for gold: float in [0.0, 10000.0]:
 		__run(&"fixture", [func(s: GameState) -> void:
-			s.metrics["treasury"] = gold
-			s.metrics["strategic"] = gold])
+			s.realm.treasury = gold
+			s.realm.strategic = gold])
 		var asked := Companies.offers(k.data)
 		var by_rule := Companies.offers(k.data)
 		k.orders.fill_refusals(asked)
@@ -87,7 +87,7 @@ func test_why_an_order_is_refused() -> void:
 			requests.append(ActionRequest.make("ARMY_MARCH", {"regiment": code, "x": here.x + step.x, "y": here.y + step.y}))
 	var said := {}
 	for gold: float in [10000.0, 0.0]:
-		__run(&"fixture", [func(s: GameState) -> void: s.metrics["treasury"] = gold])
+		__run(&"fixture", [func(s: GameState) -> void: s.realm.treasury = gold])
 		for request in requests:
 			var why := k.orders.refusal_of(request)
 			assert_eq(why, system.validate(request, k.state), str(request.params))

@@ -63,7 +63,7 @@ func test_every_effect_row_names_a_law_and_an_allowed_value() -> void:
 			"%s: %s is a number or a balance key" % [law, amount])
 		if row.once:
 			assert_eq(row.share, LawEffect.PEOPLE, "%s: a one-shot is shared by people" % law)
-			assert_true(s.metrics.has(row.channel), "%s: %s is a metric" % [law, row.channel])
+			assert_true(row.channel in RealmData.FIGURES, "%s: %s is a metric" % [law, row.channel])
 
 ## Every law's default, pinned (the default first: a law is a tool the crown imposes, so every
 ## toggle starts off) and the starting values of the tax, tariff, grain, justice and church laws — a slip in
@@ -87,15 +87,16 @@ func test_every_default_is_the_specs() -> void:
 		if repo.laws[law].kind == LawRule.TOGGLE:
 			assert_eq(repo.laws[law].options, ["off", "on"], "%s: off first" % law)
 
-func test_a_fresh_campaign_follows_the_defaults_and_the_metrics() -> void:
-	assert_eq(LawSystem.decreed(repo, s, "tax_rate"), str(int(s.metrics["tax_rate"])))
-	assert_eq(LawSystem.decreed(repo, s, "tariff_rate"), str(int(s.metrics["tariff_rate"])))
+func test_a_fresh_campaign_follows_the_defaults_and_the_packs_rates() -> void:
+	var opens := WorldLedger.opening_rates(repo)
+	assert_eq(LawSystem.decreed(repo, s, "tax_rate"), opens["tax_rate"])
+	assert_eq(LawSystem.decreed(repo, s, "tariff_rate"), opens["tariff_rate"])
 	assert_eq(LawSystem.decreed(repo, s, "grain_ration"), "market")
 	var held := s.land.provinces_of(realm)
 	assert_false(held.is_empty())
 	for code: String in held:
-		assert_eq(LawSystem.value(repo, s, "tax_rate", code), str(int(s.metrics["tax_rate"])), code)
-		assert_eq(LawSystem.number(repo, s, "tariff_rate", code), int(s.metrics["tariff_rate"]), code)
+		assert_eq(LawSystem.value(repo, s, "tax_rate", code), opens["tax_rate"], code)
+		assert_eq(LawSystem.number(repo, s, "tariff_rate", code), int(opens["tariff_rate"]), code)
 		assert_eq(LawSystem.value(repo, s, "justice_severity", code), "3", code)
 		assert_eq(LawSystem.value(repo, s, "church_policy", code), "none", code)
 	var unit := String(s.regiments.keys()[0]) if not s.regiments.is_empty() else "no_such_unit"
@@ -105,17 +106,6 @@ func test_a_fresh_campaign_follows_the_defaults_and_the_metrics() -> void:
 	for law in repo.laws:
 		assert_true(s.country.law_decree.has(law), law)
 		assert_eq(s.country.law_decree[law].decree_id, 0)
-
-func test_value_falls_back_to_metrics_without_law_state() -> void:
-	s.country.law_decree.clear()
-	s.country.law_in_force.clear()
-	s.metrics["tax_rate"] = 7.0
-	s.metrics["grain_ration"] = 1.0
-	var code: String = s.land.provinces_of(realm)[0]
-	assert_eq(LawSystem.value(repo, s, "tax_rate", code), "7")
-	assert_eq(LawSystem.decreed(repo, s, "tax_rate"), "7")
-	assert_eq(LawSystem.value(repo, s, "grain_ration", code), "ration")
-	assert_eq(LawSystem.value(repo, s, "justice_severity", code), "3", "no metric: the default")
 
 func test_a_province_without_an_entry_reads_the_default() -> void:
 	assert_eq(LawSystem.value(repo, s, "tax_rate", "no_such_province"), "5")

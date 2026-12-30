@@ -308,7 +308,7 @@ static func reconcile(repo: DataRepository, state: GameState) -> void:
 		state.land.drop_stock(b)
 	__lose(repo, state, before)
 	for pool: String in METRIC:
-		var want := maxi(int(state.metrics.get(METRIC[pool], 0.0)), 0)
+		var want := maxi(int(state.realm.figure(METRIC[pool])), 0)
 		var have := gold_of_units(repo, total(state, pool))
 		var diff := want - have
 		if diff > 0:
@@ -427,7 +427,7 @@ static func seed_from_pools(repo: DataRepository, state: GameState) -> void:
 	var inflow := month_inflow(repo, state)
 	var months := int(repo.bal("town_house_stock_months"))
 	for pool: String in METRIC:
-		var units := maxi(int(state.metrics.get(METRIC[pool], 0.0)), 0) * upg
+		var units := maxi(int(state.realm.figure(METRIC[pool])), 0) * upg
 		var weights: Dictionary = {}
 		for t: String in inflow:
 			weights[t] = inflow[t].held(pool)

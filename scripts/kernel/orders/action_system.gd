@@ -62,12 +62,12 @@ func validate(req: ActionRequest, state: GameState, made: CrownOrder = null) -> 
 	if needs > 0 and Purses.available_gold(state) < needs:
 		return Purses.too_dear(state, needs, Msg.make("order.refused.no_gold", {"action": rule.named(), "gold": int(needs)}))
 	# A pool the cost row draws on cannot be spent below empty (the levy's
-	# baggage train): EventEffects adds the row straight into metrics, so
+	# baggage train): EventEffects adds the row straight into the figure, so
 	# the refusal has to happen here.
 	for pool: String in ["strategic", "civil"]:
 		var metric := GoodsTrade.crowns_metric(pool)
 		var pool_needs := OrderCost.metric_cost_of(data, req.action_code, metric)
-		var stock := float(state.metrics.get(metric, 0.0))
+		var stock := state.realm.figure(metric)
 		if pool_needs > stock:
 			return Msg.make("order.refused.no_goods", {"action": rule.named(), "need": GoodsFigure.cost(pool, int(pool_needs)),
 				"pool": pool, "have": GoodsFigure.stored(pool, int(stock))})
@@ -165,7 +165,7 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 				Msg.make("opinion.reason.promise_kept", {"label": named}), state.tick)
 			# This pseudo-effect
 			# isn't a real metric mutation (nothing named "promise" lives in
-			# state.metrics); it exists solely so the effects-driven
+			# RealmData); it exists solely so the effects-driven
 			# narration (ConversationScene's _promises_kept, CourtScreen's
 			# _promise_kept_suffix) voices the kept promise.
 			effects.append(Change.OfMetric.new("promise", data.bal("promise_kept_opinion"), Msg.make("outcome.promise_kept", {"action_label": named})))

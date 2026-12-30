@@ -191,7 +191,7 @@ static func __carry_out(repo: DataRepository, state: GameState, c: Courier, orde
 		return __stale()
 	match order.action_code:
 		"ARMY_MARCH":
-			if state.military_rosters.has(code) and not MilitaryCommanders.is_led(repo, state, code):
+			if state.force.military_rosters.has(code) and not MilitaryCommanders.is_led(repo, state, code):
 				return Delivery.new(Delivery.LAPSED, Msg.make("courier.said.no_commander"))
 			__leave_tasks(state, code)
 			var march := order as CourierOrder.March

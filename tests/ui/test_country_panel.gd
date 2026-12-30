@@ -12,7 +12,7 @@ func test_the_players_own_card_carries_the_realms_temper() -> void:
 	panel.show_country(mine)
 	for key in CountryPanel.REALM_METRICS:
 		assert_eq(panel.realm_metric_text(key), str(int(RealmFigures.now(session.kernel.data, session.kernel.state, key))), key)
-	session.fixture(func(s: GameState) -> void: s.metrics["unrest"] = 37.0)
+	session.fixture(func(s: GameState) -> void: s.realm.unrest = 37.0)
 	session.fixture()
 	assert_eq(panel.realm_metric_text("unrest"), "37", "it follows the live metric")
 	var foreign := ""

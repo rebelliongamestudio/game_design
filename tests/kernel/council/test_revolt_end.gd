@@ -22,7 +22,7 @@ func before_each() -> void:
 	s = SuiteData.campaign(repo, 7)
 	s.tick = 1
 	s.day = 1
-	s.metrics["peasant_contentment"] = 30.0
+	s.realm.peasant_contentment = 30.0
 	FactionSystem.found(repo, s, PARTY, "conspiracy", 70, [CORINA, "char_lord_edgar"])
 	assert_true(Revolts._open(repo, s, PARTY))
 
@@ -279,7 +279,7 @@ func test_prisoners_of_each_other_go_free() -> void:
 ## `holder` takes five commoners of `code`.
 func __take(code: String, holder: String) -> void:
 	var from: String = UnitRoster.cohort_ids_of(s, code).filter(func(id: String) -> bool:
-		return s.military_cohorts[id].fit > 5 and s.military_cohorts[id].identity != "noble")[0]
+		return s.force.military_cohorts[id].fit > 5 and s.force.military_cohorts[id].identity != "noble")[0]
 	assert_true(PrisonerSystem.capture(repo, s, PrisonerSystem.Capture.new("a test:" + code, 0, {holder: 1},
 		[MenMove.OfCohort.new(from, "fit", "captured_current", 5)], "a test")).is_ok())
 

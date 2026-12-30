@@ -8,11 +8,11 @@ var province: String
 func before_each() -> void:
 	repo = SuiteData.flat_ground(SuiteData.repo())
 	state = SuiteData.campaign(repo, 7)
-	state.military_rosters.clear()
-	state.military_cohorts.clear()
-	state.military_events.clear()
+	state.force.military_rosters.clear()
+	state.force.military_cohorts.clear()
+	state.force.military_events.clear()
 	state.army.conduct_marks.clear()
-	state.men_marks.clear()
+	state.force.men_marks.clear()
 	state.tick = 2
 	state.day = 1
 	var codes := state.regiments.keys()
@@ -21,7 +21,7 @@ func before_each() -> void:
 		if not Units.is_naval(repo, c, state):
 			code = c
 			break
-	var row := Unit.edit_of(state, code)
+	var row := state.force.unit_to_write(code)
 	for arm: String in repo.arms:
 		row.set_men(arm, 0)
 	row.infantry = 600
@@ -50,10 +50,10 @@ func _move(id: String, cohort: String, from: String, to: String, count: int) -> 
 
 func test_full_fit_quality_and_food_are_applied_to_the_real_army() -> void:
 	assert_eq(ArmyPower.power_on(repo, state, code, "attack", "", ""), 630)
-	var use := ArmyStores.supply_use(repo, state.army_roster[code], state)
+	var use := ArmyStores.supply_use(repo, state.force.army_roster[code], state)
 	assert_eq(use, 19800, "570 commoners + 30 nobles at three rations = 660 food-equivalent people")
 	assert_eq(ArmyStores.day_bite(use, 1), 660)
-	assert_eq(ArmyStores.supply_use(repo, state.army_roster[code]), 18000, "explicit null-state preview retains commoner capacity")
+	assert_eq(ArmyStores.supply_use(repo, state.force.army_roster[code]), 18000, "explicit null-state preview retains commoner capacity")
 
 func test_living_wounded_eat_but_only_fit_nobles_grant_quality() -> void:
 	_move("common_deaths", "common", "fit", "dead", 38)
@@ -62,7 +62,7 @@ func test_living_wounded_eat_but_only_fit_nobles_grant_quality() -> void:
 	_move("noble_wounds", "noble", "fit", "wounded", 28)
 	assert_eq(ArmySystem.fit_count(repo, state, code), 490)
 	assert_eq(ArmyPower.power_on(repo, state, code, "attack", "", ""), 490)
-	assert_eq(ArmyStores.day_bite(ArmyStores.supply_use(repo, state.army_roster[code], state), 1), 616)
+	assert_eq(ArmyStores.day_bite(ArmyStores.supply_use(repo, state.force.army_roster[code], state), 1), 616)
 
 func test_profile_counts_fit_and_living_by_identity_with_reasoned_factors() -> void:
 	var quality := ArmySystem.Quality.profile(repo, state, code)
@@ -95,14 +95,14 @@ func test_supply_rounds_only_after_identity_per_head_and_terrain_factors() -> vo
 	_move("release_nobles", "noble", "fit", "released", 29)
 	repo.noble_quality["noble"].supply_permille = 1500
 	repo.balance["army_supply_per_head_permille"] = 1500
-	assert_eq(ArmyStores.supply_use(repo, state.army_roster[code], state), 3, "(1000 + 1500) * 1500 * 1000 / 1e9 = 3.75, floor once")
+	assert_eq(ArmyStores.supply_use(repo, state.force.army_roster[code], state), 3, "(1000 + 1500) * 1500 * 1000 / 1e9 = 3.75, floor once")
 	repo.balance["army_supply_per_head_permille"] = 100
-	assert_eq(ArmyStores.supply_use(repo, state.army_roster[code], state), 1)
+	assert_eq(ArmyStores.supply_use(repo, state.force.army_roster[code], state), 1)
 	repo.balance["army_supply_per_head_permille"] = 0
-	assert_eq(ArmyStores.supply_use(repo, state.army_roster[code], state), 0)
+	assert_eq(ArmyStores.supply_use(repo, state.force.army_roster[code], state), 0)
 
 func test_identity_power_does_not_multiply_ship_crews_or_artillery_crews() -> void:
-	var row := Unit.edit_of(state, code)
+	var row := state.force.unit_to_write(code)
 	row.infantry = 0
 	row.fleet = 20
 	repo.arms["fleet"].crew = 30

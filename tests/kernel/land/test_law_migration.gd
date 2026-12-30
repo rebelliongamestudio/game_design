@@ -36,7 +36,7 @@ func before_each() -> void:
 	s = SuiteData.campaign(repo, 42)
 	engine = TickEngine.new(repo)
 	realm = repo.resolve_realm("player_realm")
-	s.metrics["treasury"] = 5000.0
+	s.realm.treasury = 5000.0
 
 
 func _law(law: String, value: Variant) -> ActionRequest:
@@ -95,7 +95,7 @@ func test_the_old_signatures_survive_as_law_variants() -> void:
 
 
 func test_a_suggestion_is_a_law_set() -> void:
-	s.metrics["unrest"] = 55.0
+	s.realm.unrest = 55.0
 	var concerns := ConcernScanner._scan(s, repo)
 	var sugs := engine.suggestions.generate(s, concerns)
 	var now := int(LawSystem.decreed(repo, s, "justice_severity"))
@@ -129,7 +129,7 @@ func test_the_tariff_event_moves_the_law() -> void:
 	assert_not_null(res)
 	assert_eq(int(LawSystem.decreed(repo, s, "tariff_rate")), was + 1)
 	assert_eq(s.country.law_decree["tariff_rate"].decree_id, id_was + 1, "a new decree: older couriers arrive stale")
-	assert_eq(float(s.metrics["tariff_rate"]), float(was + 1), "the mirror follows the decree")
+	assert_eq(LawSystem.figure(repo, s, "tariff_rate"), float(was + 1), "the realm's figure is the decree's")
 	var provinces := s.land.provinces_of(realm)
 	assert_gt(provinces.size(), 0)
 	for code: String in provinces:

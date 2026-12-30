@@ -60,7 +60,7 @@ func test_giving_it_refusals() -> void:
 func test_an_audit_catches_a_skimmer() -> void:
 	var st := _steward()
 	st.traits = ["venal"]
-	s.metrics["lord_civil"] = 100.0
+	s.realm.lord_civil = 100.0
 	WorkshopSystem.settle_month(data, s)
 	var skimmed := Governance.skimmed_on(s, st.id, "workshop")
 	assert_gt(skimmed, 0)
@@ -114,7 +114,7 @@ func test_an_audit_catches_a_skimmer_the_flow_was_taken_from() -> void:
 	ma.traits = ["venal"]
 	var ch := Character.edit_of(s, String(s.people.council["chancellor"]))
 	ch.traits = ["honest"]
-	s.metrics["strategic"] = 1000000.0
+	s.realm.strategic = 1000000.0
 	for c in s.regiments.keys():
 		Regiment.edit_of(s, c).supplies = 0
 	_bank_a_supply_month()
@@ -147,8 +147,8 @@ func test_a_man_holding_two_flows_is_caught_per_flow() -> void:
 	var st := _steward()
 	st.traits = ["venal"]
 	sys.execute(ActionRequest.make("GOVERNOR_SET", {"flow": "supply_line", "character": st.id}), s)
-	s.metrics["lord_civil"] = 100.0
-	s.metrics["strategic"] = 1000000.0
+	s.realm.lord_civil = 100.0
+	s.realm.strategic = 1000000.0
 	for c in s.regiments.keys():
 		Regiment.edit_of(s, c).supplies = 0
 	WorkshopSystem.settle_month(data, s)

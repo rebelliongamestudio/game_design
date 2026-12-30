@@ -61,8 +61,8 @@ func test_a_province_pays_its_own_rate() -> void:
 	var c: String = held[2]
 	for code: String in held:
 		_set_in_force(code, "tax_rate", "8" if code == a else ("2" if code == b else "5"))
-	# The mirror says something else: the economy must not read it.
-	s.metrics["tax_rate"] = 3.0
+	# The crown decreed something else: the economy must not read it.
+	LawSystem.decree_anew(s, "tax_rate", "3")
 	for pair: Array in [[a, 8], [b, 2], [c, 5]]:
 		var cell := _peopled_manor(String(pair[0]))
 		assert_gt(cell, -1, "a peopled manor in %s" % pair[0])
@@ -103,7 +103,7 @@ func test_the_first_month_after_a_change_mixes_rates() -> void:
 			CourierArrivals.deliver(data, s, courier)
 	s.post.couriers = s.post.couriers.filter(func(cc: Courier) -> bool:
 		return cc.first().action_code != CourierOrder.Decree.ACTION)
-	assert_eq(float(s.metrics["tax_rate"]), float(new_rate), "the mirror moved at the decree")
+	assert_eq(LawSystem.figure(data, s, "tax_rate"), float(new_rate), "the realm's figure is the decree's at once")
 	var crown := MapManors.crown(s)
 	var by_holder := {}
 	var all_old := 0
@@ -123,7 +123,7 @@ func test_the_first_month_after_a_change_mixes_rates() -> void:
 	var lord := int(by_holder.get(crown, 0))
 	var tick := TickEngine.new(data)
 	tick._settle_economy(s, TickReport.new())
-	assert_eq(int(s.metrics["tax_income"]), expected, "two provinces at %d, the rest at %d" % [new_rate, old])
+	assert_eq(int(s.realm.tax_income), expected, "two provinces at %d, the rest at %d" % [new_rate, old])
 	assert_ne(lord, all_old, "the crown's own province already pays the new rate")
 
 func test_the_cache_key_follows_a_provinces_law() -> void:
@@ -164,8 +164,8 @@ func test_the_unrest_pressure_reads_the_weighted_rate() -> void:
 			+ int(roundf(float(WorldFigures.value_of(data, s, "economy.provinces.%s.urban_population" % code))))
 		weighted += here * v
 		people += here
-	s.metrics["tax_rate"] = 5.0  # the mirror says the pivot: it must not be read
-	s.metrics["grain"] = 100.0  # no famine line
+	LawSystem.decree_anew(s, "tax_rate", "5")  # the crown decreed the pivot: it must not be read
+	s.realm.grain = 100.0  # no famine line
 	var mean := float(weighted) / float(people)
 	assert_true(mean > 2.0 and mean < 8.0, "a mixture: %s" % mean)
 	var expected := (mean - data.bal("unrest_tax_pivot")) * data.bal("unrest_tax_pressure") - data.bal("unrest_decay")
@@ -195,38 +195,37 @@ func test_ration_halves_the_courts_bread_only_where_the_court_sits() -> void:
 	for code: String in held:
 		_set_in_force(code, "grain_ration", "market")
 	_set_in_force(capital, "grain_ration", "ration")
-	s.metrics["grain_ration"] = 0.0  # the mirror says market: it must not be read
+	LawSystem.decree_anew(s, "grain_ration", "market")  # what is decreed must not be read
 	@warning_ignore("integer_division")
 	assert_eq(RealmEconomy.ration_of(data, s), full / 2, "ration in the capital's province halves it")
 	_set_in_force(capital, "grain_ration", "market")
 	_set_in_force(other, "grain_ration", "ration")
-	s.metrics["grain_ration"] = 1.0
+	LawSystem.decree_anew(s, "grain_ration", "ration")
 	assert_eq(RealmEconomy.ration_of(data, s), full, "ration elsewhere leaves the court's bread")
 	_set_in_force(capital, "grain_ration", "release")
 	assert_eq(RealmEconomy.ration_of(data, s), full, "release is market for the court's bread")
 
-## A hand-built repository with no law tables and a state with no law
-## state read the metrics. The repository is
+## A province follows what is held there in a hand-built repository with no law tables too. The repository is
 ## test_manor_economy.gd's: cell 1 (1 500 people, no town) pays
 ## round(1.5 x 20 x 5 / 5) = 30; cell 2 (2 500 people, Shole's 15 gold of
 ## goods) 50 + tariff round(15 x 3 x 2 / 100) = 1 -> 51. At tax 10: 60 and
 ## 100 + 1.
-func test_older_fixtures_still_work() -> void:
+func test_a_repository_without_laws_follows_what_is_held() -> void:
 	var r := _hand_repo()
 	var st := SuiteData.blank(r)
 	st.rng = Rng.new(1)
 	st.tick = 0
-	st.metrics = {"tax_rate": 5.0, "tariff_rate": 3.0}
+	SuiteData.rates(st, "p", "5", "3")
 	st.family_name = "Rex"
 	assert_true(r.laws.is_empty())
 	assert_eq(ManorEconomy.line_of(r, st, 1, 0)["tax"], 30)
 	assert_eq(ManorEconomy.line_of(r, st, 2, 0)["tax"], 51)
 	assert_eq(ManorEconomy.line_of(r, st, 2, 0)["tariff"], 1)
 	assert_eq(RealmEconomy.province(r, st, "p").tax, 81)
-	st.metrics["tax_rate"] = 10.0
+	SuiteData.rates(st, "p", "10", "3")
 	assert_eq(ManorEconomy.line_of(r, st, 1, 0)["tax"], 60)
-	assert_eq(RealmEconomy.province(r, st, "p").tax, 161, "the key follows the metric")
-	st.metrics["tariff_rate"] = 0.0
+	assert_eq(RealmEconomy.province(r, st, "p").tax, 161, "the key follows the law")
+	SuiteData.rates(st, "p", "10", "0")
 	assert_eq(ManorEconomy.line_of(r, st, 2, 0)["tariff"], 0)
 
 func _hand_repo() -> DataRepository:

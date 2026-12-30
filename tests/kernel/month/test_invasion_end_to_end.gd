@@ -141,8 +141,8 @@ func _run(engine: TickEngine, s: GameState, last: int, garrison: Array, seen: Di
 	var cross := Play.first_appear(repo)
 	while s.absolute_day() <= last:
 		var today := s.absolute_day()
-		var before := {"treasury": float(s.metrics["treasury"]),
-			"content": float(s.metrics["peasant_contentment"])}
+		var before := {"treasury": s.realm.treasury,
+			"content": s.realm.peasant_contentment}
 		var homeward_before := {}
 		if String(s.force.hosts[main].mode) in EnemyHost.HOMEWARD:
 			for code: String in EnemyHost.regiments_of(s, main):

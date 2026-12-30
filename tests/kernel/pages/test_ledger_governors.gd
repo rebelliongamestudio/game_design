@@ -15,8 +15,8 @@ func before_each() -> void:
 	sys = ActionSystem.new(data)
 	cell = int(s.land.manors_of(MapManors.home_province(data, s))[0])
 	ManorBuildings.build(data, s, cell, ManorBuildings.WORKSHOP, "a test workshop")
-	s.metrics["lord_civil"] = 100.0
-	s.metrics["strategic"] = 1000000.0
+	s.realm.lord_civil = 100.0
+	s.realm.strategic = 1000000.0
 	for c in s.regiments.keys():
 		Regiment.edit_of(s, c).supplies = 0
 	# the supply lines are the regiments' own: the first two land
@@ -231,14 +231,14 @@ func test_a_characters_card_carries_his_record() -> void:
 func test_an_audit_of_an_honest_man_drops_once_his_claim_moves() -> void:
 	var st := Character.edit_of(s, String(s.people.council["steward"]))
 	st.traits = ["honest"]
-	s.metrics["lord_civil"] = 20.0
+	s.realm.lord_civil = 20.0
 	sys.execute(ActionRequest.make("LEDGER_AUDIT", {"flow": "workshop"}), s)
 	var id := "workshop:%d" % cell
 	var out := _link(Ledger.galaxy(data, s, {}), "converts_out", id)
 	assert_eq(out.accounts.size(), 1)
 	assert_string_contains(Words.text(NameAnswers.of(data, s), out.accounts[0].source), "; the audit of ")
 	for civil: float in [500.0, 5.0]:
-		s.metrics["lord_civil"] = civil
+		s.realm.lord_civil = civil
 		out = _link(Ledger.galaxy(data, s, {}), "converts_out", id)
 		assert_eq(out.accounts.size(), 1, "one account at %d civil goods" % int(civil))
 		assert_false(Words.text(NameAnswers.of(data, s), out.accounts[0].source).contains("audit"), "the audit is dropped")
@@ -257,7 +257,7 @@ func test_an_audit_of_an_honest_marshal_drops_once_the_line_moves() -> void:
 func test_an_audit_of_a_venal_man_stands_beside_his_word() -> void:
 	var st := Character.edit_of(s, String(s.people.council["steward"]))
 	st.traits = ["venal"]
-	s.metrics["lord_civil"] = 33.0   # a little enough take that both figures are 0.2 carts
+	s.realm.lord_civil = 33.0   # a little enough take that both figures are 0.2 carts
 	sys.execute(ActionRequest.make("LEDGER_AUDIT", {"flow": "workshop"}), s)
 	var row: Dictionary = WorkshopSystem.plan(data, s)[0]
 	var out := _link(Ledger.galaxy(data, s, {}), "converts_out", "workshop:%d" % cell)
@@ -366,7 +366,7 @@ func test_an_unknown_flow_has_no_instances_and_no_books() -> void:
 func test_begin_memo_clears_a_stale_memo() -> void:
 	LedgerResolvers.begin_memo()
 	var stale := LedgerResolvers.workshop_plan(data, s)
-	s.metrics["lord_civil"] = 5.0
+	s.realm.lord_civil = 5.0
 	LedgerResolvers.begin_memo()
 	assert_ne(LedgerResolvers.workshop_plan(data, s), stale, "begin threw the stale plan away")
 	LedgerResolvers.end_memo()

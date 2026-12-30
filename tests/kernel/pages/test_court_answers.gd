@@ -71,7 +71,7 @@ func test_the_councils_matters_month_by_month() -> void:
 func test_an_order_the_crown_can_no_longer_give_does_not_hold() -> void:
 	__run(&"next_tick")
 	var proposals: Array = k.court.matters(k.current_report).proposals.values()
-	__run(&"fixture", [func(s: GameState) -> void: s.metrics["treasury"] = -100000.0])
+	__run(&"fixture", [func(s: GameState) -> void: s.realm.treasury = -100000.0])
 	for proposal: Dictionary in proposals:
 		assert_eq(k.court.still_holds(proposal), SuggestionGenerator.holds(data, k.state, proposal))
 
@@ -116,8 +116,8 @@ func test_a_debate_and_the_kings_answers() -> void:
 	assert_null(k.court.debate())
 	assert_eq(k.court.debate_answers(0).size(), 0)
 	__run(&"fixture", [func(s: GameState) -> void:
-		s.metrics["treasury"] = 10000.0
-		s.metrics["strategic"] = 10000.0])
+		s.realm.treasury = 10000.0
+		s.realm.strategic = 10000.0])
 	__run(&"try_execute", [ActionRequest.make("LEVY_RAISE")])
 	__same_debate(false)
 	var rate := int(LawSystem.decreed(data, k.state, "tax_rate"))
@@ -159,7 +159,7 @@ func test_the_story_before_the_crown() -> void:
 			ConcernScanner.worries(k.state, data, "unrest", RealmFigures.now(data, k.state, "unrest")), when)
 		assert_null(k.court.war_preparation(), when)
 		assert_false(k.court.is_crown_lost(), when))
-	__run(&"fixture", [func(s: GameState) -> void: s.metrics["unrest"] = 100.0])
+	__run(&"fixture", [func(s: GameState) -> void: s.realm.unrest = 100.0])
 	assert_true(k.court.worries("unrest"))
 
 

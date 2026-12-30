@@ -521,7 +521,7 @@ static func _fall_price(repo: DataRepository, state: GameState, battle: Battle, 
 
 ## The roster change of a fate `to` on the named cohort of the unit `code`.
 static func __fall_changes(state: GameState, code: String, to: String) -> Array[MenMove.OfCohort]:
-	return [MenMove.OfCohort.new((state.military_rosters[code] as UnitRoster).commander_cohort_id, "fit", to, 1)]
+	return [MenMove.OfCohort.new((state.force.military_rosters[code] as UnitRoster).commander_cohort_id, "fit", to, 1)]
 
 
 static func __charge(state: GameState, charges: Array[Charge], effects: Array[BattleRite.Moved]) -> void:

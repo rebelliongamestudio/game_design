@@ -3,7 +3,7 @@ extends SessionTest
 func _panel() -> Control:
 	session.run(&"start_campaign", [44])
 	session.fixture(func(s: GameState) -> void: s.day_resolution = null)
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 10000000)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 10000000)
 	var panel: Control = load("res://scenes/panels/army_recruitment_panel.tscn").instantiate()
 	add_child_autofree(panel)
 	panel.open()
@@ -36,7 +36,7 @@ func test_preview_is_read_only_and_commander_is_included() -> void:
 
 func test_insufficient_funds_disable_confirm() -> void:
 	var panel := _panel()
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 0)
 	panel.refresh_quote()
 	assert_true((panel.get_node("%Confirm") as Button).disabled)
 	assert_string_contains(panel.quote_text(), "treasury")
@@ -49,12 +49,12 @@ func test_confirmation_pays_once_and_reserves_assembling_people() -> void:
 	assert_eq(quote.error, Msg.ok())
 	if not Msg.is_ok(quote.error):
 		return
-	var before := int(session.kernel.state.metrics["treasury"])
+	var before := int(session.kernel.state.realm.treasury)
 	panel.confirm()
-	assert_eq(int(session.kernel.state.metrics["treasury"]), before - quote.gold)
+	assert_eq(int(session.kernel.state.realm.treasury), before - quote.gold)
 	assert_false(panel.visible)
 	panel.confirm()
-	assert_eq(int(session.kernel.state.metrics["treasury"]), before - quote.gold)
+	assert_eq(int(session.kernel.state.realm.treasury), before - quote.gold)
 	assert_gt(session.kernel.state.army.recruitment_projects.size(), 0)
 	var project: RecruitmentProject = session.kernel.state.army.recruitment_projects.back()
 	assert_eq(project.status, "assembling")
@@ -96,7 +96,7 @@ func test_host_counts_living_people_including_wounded_and_paid_units() -> void:
 		session.fixture(func(s: GameState) -> void: s.day += 1)
 	var code := quote.unit_code
 	assert_true(session.kernel.state.regiments.has(code), "paid assembly completed into a real unit")
-	var roster: UnitRoster = session.kernel.state.military_rosters[code]
+	var roster: UnitRoster = session.kernel.state.force.military_rosters[code]
 	var cohort_id := String(roster["cohort_ids"][0])
 	assert_true(session.fixture(func(st: GameState) -> Variant: return MilitaryRoster.transition(repo, st, "ui-host:wound", [
 		MenMove.OfCohort.new(cohort_id, "fit", "wounded", 1)], "a recruitment test injury")).is_ok())
@@ -105,7 +105,7 @@ func test_host_counts_living_people_including_wounded_and_paid_units() -> void:
 	host.refresh()
 	var found := false
 	for row in host.regiments_chart().rows:
-		if row.label == MilitaryPanel.short(session.kernel.state.army_roster[code].label):
+		if row.label == MilitaryPanel.short(session.kernel.state.force.army_roster[code].label):
 			found = true
 			assert_eq(int(row.value), request.total, "paid personnel include their wounded member")
 	assert_true(found)
@@ -173,12 +173,12 @@ func test_refusal_has_warning_theme_and_only_shows_when_refused() -> void:
 	assert_eq(warning.theme_type_variation, &"CardWarn")
 	assert_eq(warning.get_theme_font_size("font_size"), (panel.get_node("%Quote") as Label).get_theme_font_size("font_size"))
 	assert_false(warning.visible)
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 0)
 	panel.refresh_quote()
 	assert_true(warning.visible)
 	assert_string_contains(warning.text, "treasury")
 	assert_string_contains(panel.quote_text(), warning.text)
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 10000000)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 10000000)
 	panel.refresh_quote()
 	assert_false(warning.visible)
 	assert_string_contains(panel.quote_text(), "2 / day")
@@ -187,7 +187,7 @@ func test_refusal_has_warning_theme_and_only_shows_when_refused() -> void:
 func test_quote_shows_engine_monthly_wages_in_affordable_and_refused_states() -> void:
 	var panel := _panel()
 	for gold: int in [10000000, 0]:
-		session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = gold)
+		session.fixture(func(s: GameState) -> void: s.realm.treasury = gold)
 		panel.refresh_quote()
 		var quote: RecruitmentProject.Quote = panel.offer()
 		var monthly := int(quote.quality["monthly_wages"])

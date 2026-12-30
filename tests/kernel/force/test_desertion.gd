@@ -21,7 +21,7 @@ func before_each() -> void:
 
 ## The unit's men set by hand: all infantry, every other arm none.
 func _men(n: int) -> void:
-	var row := Unit.edit_of(state, code)
+	var row := state.force.unit_to_write(code)
 	for arm: String in repo.arms:
 		row.set_men(arm, 0)
 	row.infantry = n

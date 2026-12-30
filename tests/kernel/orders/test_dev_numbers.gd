@@ -108,7 +108,7 @@ func test_men_go_home_and_come_again() -> void:
 	var code := __regiment()
 	var path := "regiment.%s.men" % code
 	var had := int(__now(path))
-	var origin := WorldField.people_path(k.state.military_cohorts[UnitRoster.cohort_ids_of(k.state, code)[0]].source_province, "rural_population")
+	var origin := WorldField.people_path(k.state.force.military_cohorts[UnitRoster.cohort_ids_of(k.state, code)[0]].source_province, "rural_population")
 	var people := WorldFigures.whole(k.data, k.state, origin)
 	assert_eq(__set(path, had - 15), Msg.ok())
 	assert_eq(MilitaryRoster.fit(k.state, code), had - 15)
@@ -124,7 +124,7 @@ func test_men_go_home_and_come_again() -> void:
 func test_a_law_stands_everywhere_at_once() -> void:
 	assert_eq(__set("law.tax_rate", "8"), Msg.ok())
 	assert_eq(LawSystem.decreed(k.data, k.state, "tax_rate"), "8")
-	assert_eq(float(k.state.metrics["tax_rate"]), 8.0)
+	assert_eq(RealmFigures.now(k.data, k.state, "tax_rate"), 8.0)
 	assert_eq(k.state.post.couriers.filter(func(c: Courier) -> bool: return c.first() is CourierOrder.Decree).size(), 0)
 	assert_eq(__set("law.tax_rate", "11")["key"], "dev.refused.no_number")
 

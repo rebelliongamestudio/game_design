@@ -100,14 +100,14 @@ func test_there_is_no_2d_mode() -> void:
 func test_an_order_on_a_pool_runs_through_the_engine() -> void:
 	var r: GameRoot = await _court()
 	var screen := await _open(r)
-	var before := float(session.kernel.state.metrics["treasury"])
+	var before := session.kernel.state.realm.treasury
 	var menu: LedgerOrderMenu = screen.find_child("Orders", true, false)
 	screen.view().orders_requested.emit("type:civil_goods", Vector2(100, 100))
 	await wait_process_frames(1)
 	menu.hide()                      # PopupMenu hides BEFORE id_pressed, as for real
 	menu.id_pressed.emit(0)          # the first row: Buy civil goods
 	await wait_process_frames(1)
-	assert_lt(float(session.kernel.state.metrics["treasury"]), before, "the purchase was paid")
+	assert_lt(session.kernel.state.realm.treasury, before, "the purchase was paid")
 
 
 ## Refreshes, an order's state change among them, are drained once in
@@ -228,7 +228,7 @@ func test_a_strand_opens_its_links_card() -> void:
 		m.traits = ["venal"]
 		m.skills["sk_admin"] = 16
 		m.opinion = 50)
-	session.fixture(func(s: GameState) -> void: s.metrics["strategic"] = 1000000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.strategic = 1000000.0)
 	for c in session.kernel.state.regiments.keys():
 		session.fixture(func(s: GameState) -> void: Regiment.edit_of(s, c).supplies = 0)
 	# the supply lines are the regiments' own now: the first land regiment

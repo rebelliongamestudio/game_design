@@ -53,10 +53,10 @@ class Origin:
 
 ## Enlists the army a campaign opens with; one that has its people is looked over instead (integrity_error).
 static func initialize(repo: DataRepository, state: GameState) -> Answer:
-	if not state.military_rosters.is_empty() or not state.military_cohorts.is_empty() or not state.military_events.is_empty():
+	if not state.force.military_rosters.is_empty() or not state.force.military_cohorts.is_empty() or not state.force.military_events.is_empty():
 		var integrity: Variant = integrity_error(repo, state)
 		return Answer.new() if Msg.is_blank(integrity) else Answer.refused(integrity)
-	if state.army_roster.is_empty():
+	if state.force.army_roster.is_empty():
 		return Answer.refused(Msg.diag("military_bootstrap.military_initialization_needs_actual_army"))
 	var plan := _plan(repo, state)
 	if not plan.is_ok():
@@ -82,40 +82,40 @@ static func initialize(repo: DataRepository, state: GameState) -> Answer:
 		result = Roster.assign_commander(repo, candidate, code, plan.appointments[code], Msg.make("army.personnel.opening_command"))
 		if not result.is_ok():
 			return result
-	tx.commit(["army_roster", "military_rosters", "military_cohorts", "military_events"])
+	tx.commit([])
 	return Answer.new()
 
 static func integrity_error(repo: DataRepository, state: GameState) -> Variant:
 	var pending := RecruitmentSystem.pending_new_units(repo, state)
 	if not pending.is_ok():
 		return pending.error
-	for code: String in state.army_roster:
-		if not state.military_rosters.has(code):
+	for code: String in state.force.army_roster:
+		if not state.force.military_rosters.has(code):
 			return Msg.diag("military_bootstrap.initialized_unit_no_personnel_roster", {"detail": code})
 	var referenced: Dictionary = {}
-	for code: String in state.military_rosters:
-		if not state.army_roster.has(code) and not pending.units.has(code):
+	for code: String in state.force.military_rosters:
+		if not state.force.army_roster.has(code) and not pending.units.has(code):
 			return Msg.diag("military_bootstrap.personnel_roster_no_saved_equipment", {"detail": code})
-		var ids: Array = state.military_rosters[code].cohort_ids
+		var ids: Array = state.force.military_rosters[code].cohort_ids
 		if ids.is_empty():
 			return Msg.diag("military_bootstrap.initialized_unit_no_personnel_cohorts", {"detail": code})
 		for id: String in ids:
-			if referenced.has(id) or not state.military_cohorts.has(id):
+			if referenced.has(id) or not state.force.military_cohorts.has(id):
 				return Msg.diag("military_bootstrap.missing_duplicated_initialized_cohort", {"detail": id})
-			if state.military_cohorts[id].unit_code != code:
+			if state.force.military_cohorts[id].unit_code != code:
 				return Msg.diag("military_bootstrap.initialized_cohort_belongs_different_unit", {"detail": id})
 			referenced[id] = true
-	if referenced.size() != state.military_cohorts.size():
+	if referenced.size() != state.force.military_cohorts.size():
 		return Msg.diag("military_bootstrap.initialized_personnel_contains_unassigned_cohort")
 	return ""
 
 static func _plan(repo: DataRepository, state: GameState) -> Plan:
 	var plan := Plan.new()
 	var assigned: Dictionary = {}
-	var codes := state.army_roster.keys()
+	var codes := state.force.army_roster.keys()
 	codes.sort()
 	for code: String in codes:
-		var unit: Unit = state.army_roster[code]
+		var unit: Unit = state.force.army_roster[code]
 		var origins := _origins(repo, state, unit)
 		if not origins.is_ok():
 			return Plan.none(origins.error)
@@ -205,11 +205,11 @@ static func __ledger_error(repo: DataRepository, state: GameState) -> Variant:
 	var integrity: Variant = integrity_error(repo, state)
 	if not Msg.is_blank(integrity):
 		return integrity
-	if state.military_cohorts.is_empty():
+	if state.force.military_cohorts.is_empty():
 		return Msg.diag("military_bootstrap.military_marker_no_personnel_ledger")
 	var named: Dictionary = {}
-	for id: String in state.military_cohorts:
-		var cohort: MilitaryCohort = state.military_cohorts[id]
+	for id: String in state.force.military_cohorts:
+		var cohort: MilitaryCohort = state.force.military_cohorts[id]
 		if cohort.id != id or not repo.provinces.has(cohort.source_province) \
 				or not cohort.source_population_field in WorldField.PEOPLE \
 				or not cohort.identity in ["commoner", "noble"] \
@@ -231,14 +231,14 @@ static func __ledger_error(repo: DataRepository, state: GameState) -> Variant:
 					return Msg.diag("military_bootstrap.duplicate_serving_named_person", {"detail": person})
 				named[person] = true
 	var commanders: Dictionary = {}
-	for code: String in state.military_rosters:
-		var roster: UnitRoster = state.military_rosters[code]
+	for code: String in state.force.military_rosters:
+		var roster: UnitRoster = state.force.military_rosters[code]
 		var person := roster.commander_id
 		if person.is_empty():
 			continue
 		var cohort_id := roster.commander_cohort_id
-		var cohort: MilitaryCohort = state.military_cohorts.get(cohort_id)
-		var unit: Unit = state.army_roster.get(code)
+		var cohort: MilitaryCohort = state.force.military_cohorts.get(cohort_id)
+		var unit: Unit = state.force.army_roster.get(code)
 		if commanders.has(person) or cohort == null or cohort.person_id != person \
 				or cohort.unit_code != code or cohort.fit != 1 \
 				or cohort.stage != "active" \

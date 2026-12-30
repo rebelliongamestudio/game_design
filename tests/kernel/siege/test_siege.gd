@@ -83,8 +83,8 @@ func _attack_on_foot(s: GameState, codes: Array) -> void:
 	for c: String in codes:
 		Regiment.edit_of(s, c).extra["battle_plan"] = "attack"
 		for arm: String in repo.arms:
-			Unit.edit_of(s, c).set_men(arm, 0)
-		Unit.edit_of(s, c).infantry = ArmySystem.fit_count(repo, s, c)
+			s.force.unit_to_write(c).set_men(arm, 0)
+		s.force.unit_to_write(c).infantry = ArmySystem.fit_count(repo, s, c)
 
 
 ## A campaign with the town's stores full (no hunger in the town).
@@ -1016,7 +1016,7 @@ func test_a_beaten_holding_host_still_pays_spoils_and_frees_the_town() -> void:
 	if battle == null:
 		return
 	var battle_id := battle.id
-	var strategic := float(s.metrics["strategic"])
+	var strategic := s.realm.strategic
 	var spoils: Array = []
 	assert_eq(Play.spoils_paid(repo, s).size(), 0, "spoils wait for a beaten column to leave")
 	# Each column that fights breaks; the host is beaten once half of it has.
@@ -1048,7 +1048,7 @@ func test_a_beaten_holding_host_still_pays_spoils_and_frees_the_town() -> void:
 	if not endings.is_empty():
 		assert_eq(String(endings[0]["why"]), "rout_attacker", "the saved rout cause survives until separation")
 	assert_eq(spoils.size(), 1, "the beaten host pays spoils exactly once")
-	assert_eq(float(s.metrics["strategic"]), strategic + 300.0, "600 x 500 / 1000")
+	assert_eq(s.realm.strategic, strategic + 300.0, "600 x 500 / 1000")
 	Play.tell(repo, s, fight)
 	assert_eq(Play.spoils_paid(repo, s).size(), 0, "replaying the terminal battle cannot pay spoils again")
 	assert_eq(liberated.size(), 1, "the town is freed once when the holding host withdraws")
@@ -1295,7 +1295,7 @@ func _legacy_crew_control() -> Dictionary:
 
 func _personnel_totals(state: GameState) -> Dictionary:
 	var counts := {"initial": 0, "fit": 0, "wounded": 0, "captured_current": 0, "dead": 0, "released": 0}
-	for cohort: MilitaryCohort in state.military_cohorts.values():
+	for cohort: MilitaryCohort in state.force.military_cohorts.values():
 		for field: String in counts:
 			counts[field] += int(cohort[field])
 	return counts
@@ -1338,7 +1338,7 @@ func test_a_siege_on_the_day_loop_wears_down_storms_and_takes_the_town() -> void
 	for siege: Siege in s.siege.sieges.values():
 		if siege.town == town:
 			continue
-		for cohort: MilitaryCohort in s.military_cohorts.values():
+		for cohort: MilitaryCohort in s.force.military_cohorts.values():
 			if cohort.unit_code in siege.militia:
 				elsewhere += cohort.initial
 	assert_eq(after.initial, before.initial + elsewhere, "no new personnel in this siege")
@@ -1349,7 +1349,7 @@ func test_a_siege_on_the_day_loop_wears_down_storms_and_takes_the_town() -> void
 		if path.size() != 4 or path[0] != "economy" or path[1] != "provinces" \
 				or not path[3] in WorldField.PEOPLE or line.delta >= 0:
 			continue
-		var receipt: PersonnelReceipt = s.military_events.get(line.source)
+		var receipt: PersonnelReceipt = s.force.military_events.get(line.source)
 		if receipt != null and receipt.moves.any(func(move: MenMove.OfCohort) -> bool: return move.to == "dead" and move.count > 0):
 			charged_deaths -= int(line.delta)
 	assert_eq(charged_deaths, int(after.dead) - int(before.dead), "campaign deaths debit source population once")

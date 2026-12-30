@@ -86,7 +86,7 @@ func test_every_event_reachable_or_chained() -> void:
 ## that plants him cannot be drawn in the prologue's 36 months.
 func test_the_orphan_waits_until_the_prologue_is_over() -> void:
 	var s := SuiteData.campaign(data, 7)
-	s.metrics["legitimacy"] = 10.0
+	s.realm.legitimacy = 10.0
 	var trigger := data.events_by_id["ev_19"].trigger
 	s.tick = 36
 	assert_false(TriggerDsl.evaluate(trigger, s, data), "month 36, the prologue's last")

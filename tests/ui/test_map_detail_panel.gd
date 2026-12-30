@@ -229,11 +229,11 @@ func test_other_objects_keep_their_lines() -> void:
 ## the card as the crown's, with SELL and BUILD buttons in its place.
 func test_a_manor_card_buys_the_manor_from_its_button() -> void:
 	session.run(&"start_campaign", [42])
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 100000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 100000.0)
 	# A manor the lord may buy: another house's, in a
 	# province bordering the crown's own, paid from the lord's purse.
-	session.fixture(func(s: GameState) -> void: s.metrics["lord_gold"] = 100000.0)
-	session.fixture(func(s: GameState) -> void: s.metrics["lord_civil"] = 100000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.lord_gold = 100000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.lord_civil = 100000.0)
 	var p := _panel()
 	await wait_process_frames(1)
 	var realm := session.kernel.data.resolve_realm("player_realm")
@@ -284,7 +284,7 @@ func test_a_manor_card_buys_the_manor_from_its_button() -> void:
 ## on the simplest land card there is.
 func test_a_towns_spy_button_is_disabled_when_the_treasury_cannot_pay() -> void:
 	session.run(&"start_campaign", [42])
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 0.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 0.0)
 	var p := _panel()
 	await wait_process_frames(1)
 	# A town outside the crown's controlled provinces (those are refused before the purse is asked).
@@ -310,9 +310,9 @@ func test_a_towns_spy_button_is_disabled_when_the_treasury_cannot_pay() -> void:
 ## the work's icon and its days, and the cross beneath it pulls it down.
 func test_a_manor_card_shows_its_slots_and_a_build_fills_one() -> void:
 	session.run(&"start_campaign", [42])
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 100000.0)
-	session.fixture(func(s: GameState) -> void: s.metrics["lord_gold"] = 100000.0)
-	session.fixture(func(s: GameState) -> void: s.metrics["lord_civil"] = 100000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 100000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.lord_gold = 100000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.lord_civil = 100000.0)
 	var p := _panel()
 	await wait_process_frames(1)
 	var cell := -1
@@ -553,7 +553,7 @@ func test_a_foreign_manor_card_offers_its_spy_first_and_wastes_no_room() -> void
 ## like the BUILD button beside it, with the whole line as its tooltip.
 func test_the_buy_button_fits_the_column_and_keeps_its_full_text_as_a_tooltip() -> void:
 	session.run(&"start_campaign", [42])
-	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = 100000.0)
+	session.fixture(func(s: GameState) -> void: s.realm.treasury = 100000.0)
 	var p := _panel()
 	await wait_process_frames(1)
 	var realm := session.kernel.data.resolve_realm("player_realm")

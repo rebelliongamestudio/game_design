@@ -54,10 +54,10 @@ func test_the_plan_is_refused_with_its_reason() -> void:
 
 func test_the_men_are_divided_and_make_the_ladders() -> void:
 	_set_out("walls")
-	var before := float(siege.state.metrics["treasury"])
+	var before := siege.state.realm.treasury
 	assert_eq(siege.give(_storm()), Msg.make("order.refused.siege_no_way_in", {"town": town}), "no ladders, no breach")
 	assert_eq(siege.give(_plan({"ladders": 200})), Msg.ok())
-	assert_almost_eq(float(siege.state.metrics["treasury"]), before - OrderCost.gold_of(repo, "SIEGE_PLAN") - CourierKind.fee_of(repo, CourierKind.ORDINARY), 0.01)
+	assert_almost_eq(siege.state.realm.treasury, before - OrderCost.gold_of(repo, "SIEGE_PLAN") - CourierKind.fee_of(repo, CourierKind.ORDINARY), 0.01)
 	siege.day()
 	assert_eq(siege.record().ladders, 200, "a day's work a man")
 	repo.siege_tactics["walls"].ladder_man_days = 400
@@ -123,11 +123,11 @@ func test_a_courier_carries_it_to_the_commander_there() -> void:
 	siege.rides = true
 	siege.state.post.couriers.clear()   # the letter that the siege is laid
 	var lead := SiegeOrders.commander(repo, siege.state, town)
-	var before := float(siege.state.metrics["treasury"])
+	var before := siege.state.realm.treasury
 	assert_eq(siege.give(_plan({"blockade": 100})), Msg.ok())
 	assert_eq(siege.state.post.couriers.size(), 1)
 	assert_eq(siege.state.post.couriers[0].target, lead)
-	assert_almost_eq(float(siege.state.metrics["treasury"]),
+	assert_almost_eq(siege.state.realm.treasury,
 		before - OrderCost.gold_of(repo, "SIEGE_PLAN") - CourierKind.fee_of(repo, CourierKind.ORDINARY), 0.01)
 	assert_eq(siege.record().alloc, {}, "not before he arrives")
 	var saved := SuiteData.reloaded(siege.state)
@@ -148,9 +148,9 @@ func test_one_order_to_storm_rides_at_a_time() -> void:
 	assert_eq(siege.give(_storm()), Msg.ok())
 	var days := CourierSystem.days_left(repo, siege.state, siege.state.post.couriers[0])
 	var rides := Msg.make("order.refused.siege_storm_rides", {"town": town, "days": days})
-	var paid := float(siege.state.metrics["treasury"])
+	var paid := siege.state.realm.treasury
 	assert_eq(siege.give(_storm()), rides)
-	assert_eq([siege.state.post.couriers.size(), float(siege.state.metrics["treasury"])], [1, paid], "nobody else sent, nothing paid")
+	assert_eq([siege.state.post.couriers.size(), siege.state.realm.treasury], [1, paid], "nobody else sent, nothing paid")
 	assert_eq(siege.give(_plan({"blockade": 100})), Msg.ok(), "another order rides all the same")
 	var letter := Missive.new(SiegeLetters.KIND, "credible", siege.state.absolute_day(), MapTargets.on_map(repo, MapTarget.burg(town)), "", [])
 	var offer := MissiveBoard.orders_of(repo, siege.state, letter)[0]
@@ -223,9 +223,9 @@ func test_an_army_without_food_is_refused_the_storm() -> void:
 	var full := siege.state.regiments[siege.far].supplies
 	var hungry := Msg.make("order.refused.siege_storm_no_food", {"town": town})
 	_feed(0)
-	var paid := float(siege.state.metrics["treasury"])
+	var paid := siege.state.realm.treasury
 	assert_eq(siege.give(_storm()), hungry)
-	assert_eq(float(siege.state.metrics["treasury"]), paid, "and nothing is paid")
+	assert_eq(siege.state.realm.treasury, paid, "and nothing is paid")
 	assert_eq(SiegePage.storm_quote(repo, siege.state, town).reason, hungry, "the page says it before the order is given")
 	var letter := Missive.new(SiegeLetters.KIND, "credible", siege.state.absolute_day(), MapTargets.on_map(repo, MapTarget.burg(town)), "", [])
 	assert_eq(MissiveBoard.orders_of(repo, siege.state, letter)[0].error, hungry, "and so does the letter")

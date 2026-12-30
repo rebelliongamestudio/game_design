@@ -128,10 +128,10 @@ func test_opinion_gain_is_never_a_loss() -> void:
 func test_no_sack_without_plunder_allowed() -> void:
 	var f := _ready_to_take()
 	var s: GameState = f.s
-	var was := int(s.metrics.get("strategic", 0))
+	var was := int(s.realm.strategic)
 	var ev := _take(f)
 	assert_eq(int(_of(ev, "siege_ours_taken")[0]["sack"]), 0)
-	assert_eq(int(s.metrics.get("strategic", 0)), was, "the stores are untouched")
+	assert_eq(int(s.realm.strategic), was, "the stores are untouched")
 
 
 func test_sack_under_plunder_allow() -> void:
@@ -141,12 +141,12 @@ func test_sack_under_plunder_allow() -> void:
 	var own := MapManors.target_cell(repo, EnemyHost.KIND_TOWN, String(f.town))
 	var month := ManorBars.month_of(repo, s, own)
 	assert_gt(month, 0, "the town is worth something")
-	var was := int(s.metrics.get("strategic", 0))
+	var was := int(s.realm.strategic)
 	var ev := _take(f, true)
 	@warning_ignore("integer_division")
 	var want := month * 250 / 1000
 	assert_eq(int(_of(ev, "siege_ours_taken")[0]["sack"]), want)
-	assert_eq(int(s.metrics.get("strategic", 0)) - was, want, "into the strategic stores")
+	assert_eq(int(s.realm.strategic) - was, want, "into the strategic stores")
 
 
 ## --- once per occupation ----------------------------------------------------

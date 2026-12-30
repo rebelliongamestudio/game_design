@@ -210,13 +210,13 @@ func test_a_headline_keeps_the_name_of_a_regiment_since_disbanded() -> void:
 	await wait_process_frames(1)
 	TranslationServer.set_locale("en")
 	session.fixture(func(s: GameState) -> void:
-		var row := (s.army_roster.values()[0] as Unit).clone()
+		var row := (s.force.army_roster.values()[0] as Unit).clone()
 		row.regiment_code = "militia_test"
 		row.label = "Castleton militia"
-		s.army_roster["militia_test"] = row)
+		s.force.put_unit("militia_test", row))
 	var waits := Msg.make("ui.map.army.awaits_orders", {"regiment": "militia_test"})
 	session.publish_news(Msg.make("ui.map.army.refused_one", {"regiment": "militia_test", "why": waits}))
-	session.fixture(func(s: GameState) -> void: s.army_roster.erase("militia_test"))
+	session.fixture(func(s: GameState) -> void: s.force.drop_unit("militia_test"))
 	TranslationServer.set_locale("zh")
 	await wait_process_frames(2)
 	var crawl := r.news_ticker().crawl_label().text
@@ -260,8 +260,8 @@ func test_a_refusal_for_gold_leads_to_his_own_purse() -> void:
 	var ticker: NewsTicker = await _strip()
 	var r := _root_of(ticker)
 	session.fixture(func(s: GameState) -> void:
-		s.metrics["treasury"] = -51.0
-		s.metrics["lord_gold"] = 12145.0)
+		s.realm.treasury = -51.0
+		s.realm.lord_gold = 12145.0)
 	assert_false(ticker.give_button().visible)
 	session.publish_news(Purses.too_dear(session.kernel.state, 1.0, Msg.make("order.refused.law_no_gold")))
 	assert_eq(ticker.items()[0], "The chancery cannot pay the couriers. Your own purse holds 12,145 gold")
@@ -291,7 +291,7 @@ func test_our_own_regiments_making_way_are_no_news() -> void:
 	var state := session.kernel.state
 	var ours: Array[String] = []
 	var theirs := ""
-	var codes: Array = state.army_roster.keys()
+	var codes: Array = state.force.army_roster.keys()
 	codes.sort()
 	for code: String in codes:
 		if Units.row(data, code, state).kingdom_code == data.resolve_realm("player_realm"):

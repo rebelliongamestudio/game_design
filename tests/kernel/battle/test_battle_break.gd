@@ -54,9 +54,9 @@ func _field(ours: int, theirs: int, town := "") -> Dictionary:
 
 func _foot(s: GameState, code: String, at: Vector2i, men := 1000) -> void:
 	for arm: String in repo.arms:
-		Unit.edit_of(s, code).set_men(arm, 0)
-	Unit.edit_of(s, code).infantry = men
-	Unit.edit_of(s, code).organization_arm = "infantry"
+		s.force.unit_to_write(code).set_men(arm, 0)
+	s.force.unit_to_write(code).infantry = men
+	s.force.unit_to_write(code).organization_arm = "infantry"
 	Personnel.replace(repo, s, code, men)
 	Play.place(repo, s, code, at, ArmySystem.ORDER_STANDBY)
 	var entry := Regiment.edit_of(s, code)

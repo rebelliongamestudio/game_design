@@ -14,13 +14,13 @@ func before_each() -> void:
 		if not ArmyRoute.is_naval(repo, state, candidate):
 			code = candidate
 			break
-	state.military_rosters.clear()
-	state.military_cohorts.clear()
-	state.military_rosters[code] = UnitRoster.from_dict({"cohort_ids": ["burden_commoner", "burden_noble"]})
-	state.military_cohorts["burden_commoner"] = MilitaryCohort.from_dict({"identity": "commoner", "unit_code": code,
-		"stage": "active", "fit": 90, "wounded": 0})
-	state.military_cohorts["burden_noble"] = MilitaryCohort.from_dict({"identity": "noble", "unit_code": code,
-		"stage": "active", "fit": 10, "wounded": 0})
+	state.force.military_rosters.clear()
+	state.force.military_cohorts.clear()
+	state.force.put_roster(code, UnitRoster.from_dict({"cohort_ids": ["burden_commoner", "burden_noble"]}))
+	state.force.put_cohort("burden_commoner", MilitaryCohort.from_dict({"identity": "commoner", "unit_code": code,
+		"stage": "active", "fit": 90, "wounded": 0}))
+	state.force.put_cohort("burden_noble", MilitaryCohort.from_dict({"identity": "noble", "unit_code": code,
+		"stage": "active", "fit": 10, "wounded": 0}))
 	repo.balance["army_supply_per_head_permille"] = 100
 	repo.balance["prisoner_guard_permille"] = 100
 	repo.balance["prisoner_load_permille"] = 250
@@ -31,28 +31,28 @@ func _hold(commoners: int = 50, nobles: int = 10, wounded: int = 20) -> void:
 	var batch := PrisonerBatch.new()
 	batch.read({"id": "burden", "holder_code": code, "commoners": commoners, "nobles": nobles,
 		"wounded_subset": wounded, "disposition": "held"})
-	state.prisoner_batches = [batch] as Array[PrisonerBatch]
+	state.force.prisoner_batches = [batch] as Array[PrisonerBatch]
 
 func test_food_weights_count_captive_wounds_once_and_follow_current_holder() -> void:
 	var reg := Units.row(repo, code, state)
 	assert_eq(ArmyStores.supply_use(repo, reg, state), 12)
 	_hold()
 	assert_eq(ArmyStores.supply_use(repo, reg, state), 20, "120 own + 80 captive weighted heads")
-	PrisonerBatch.edit_of(state, "burden").wounded_subset = 0
+	state.force.batch_to_write("burden").wounded_subset = 0
 	assert_eq(ArmyStores.supply_use(repo, reg, state), 20)
-	PrisonerBatch.edit_of(state, "burden").holder_code = "successor"
+	state.force.batch_to_write("burden").holder_code = "successor"
 	assert_eq(ArmyStores.supply_use(repo, reg, state), 12)
 	assert_eq(PrisonerBurden.supply_milli(repo, state, "successor"), 80000)
 
 func test_guards_reduce_both_combat_reads_without_changing_personnel_or_wages() -> void:
-	var before := StateRecord.save_table(state.military_cohorts)
+	var before := StateRecord.save_table(state.force.military_cohorts)
 	var wages := int(MilitaryQuality.profile(repo, state, code)["monthly_wages"])
 	var strength := int(BattleStrength.unit(repo, state, code, true)["power"])
 	var old_power := ArmyPower.power(repo, state, code, "attack")
 	_hold()
 	assert_lt(int(BattleStrength.unit(repo, state, code, true)["power"]), strength)
 	assert_lt(ArmyPower.power(repo, state, code, "attack"), old_power)
-	assert_eq(StateRecord.save_table(state.military_cohorts), before)
+	assert_eq(StateRecord.save_table(state.force.military_cohorts), before)
 	assert_eq(ArmySystem.fit_count(repo, state, code), 100)
 	assert_eq(int(MilitaryQuality.profile(repo, state, code)["monthly_wages"]), wages)
 
@@ -68,15 +68,15 @@ func test_prisoner_load_slows_actual_step_speed_and_forecast() -> void:
 	assert_gt(MarchForecast.march_days_between(repo, state, code, from, to), days)
 
 func test_hand_computed_guard_ceiling_cap_and_pace() -> void:
-	state.military_cohorts["burden_commoner"]["wounded"] = 20
+	state.force.military_cohorts["burden_commoner"]["wounded"] = 20
 	_hold()
 	assert_eq(PrisonerBurden.supply_milli(repo, state, code), 80000)
 	assert_eq(PrisonerBurden.guard_count(repo, state, code), 6)
 	assert_eq(PrisonerBurden.pace_permille(repo, state, code), 888)
 	_hold(51, 10, 20)
 	assert_eq(PrisonerBurden.guard_count(repo, state, code), 7, "61 prisoners need seven guards")
-	state.military_cohorts["burden_commoner"]["fit"] = 3
-	state.military_cohorts["burden_noble"]["fit"] = 0
+	state.force.military_cohorts["burden_commoner"]["fit"] = 3
+	state.force.military_cohorts["burden_noble"]["fit"] = 0
 	assert_eq(PrisonerBurden.guard_count(repo, state, code), 3)
 	var bonus: Array[Dictionary] = [{"category": "action", "source": "guard_test:bonus",
 		"permille": 3000, "reason": "An action bonus cannot create combatants from guards"}]
@@ -87,18 +87,18 @@ func test_hand_computed_guard_ceiling_cap_and_pace() -> void:
 func test_empty_or_released_custody_has_no_burden() -> void:
 	assert_eq(PrisonerBurden.pace_permille(repo, state, code), 1000)
 	_hold()
-	PrisonerBatch.edit_of(state, "burden").disposition = "released"
+	state.force.batch_to_write("burden").disposition = "released"
 	assert_eq(PrisonerBurden.supply_milli(repo, state, code), 0)
 	assert_eq(PrisonerBurden.guard_count(repo, state, code), 0)
 	assert_eq(PrisonerBurden.pace_permille(repo, state, code), 1000)
-	state.military_cohorts.clear()
-	state.military_rosters.clear()
+	state.force.military_cohorts.clear()
+	state.force.military_rosters.clear()
 	assert_eq(PrisonerBurden.pace_permille(repo, state, code), 0)
 
 func test_own_and_captive_food_round_once_together() -> void:
-	state.military_cohorts["burden_commoner"]["fit"] = 1
-	state.military_cohorts["burden_commoner"]["dead"] = 900
-	state.military_cohorts["burden_noble"]["fit"] = 0
+	state.force.military_cohorts["burden_commoner"]["fit"] = 1
+	state.force.military_cohorts["burden_commoner"]["dead"] = 900
+	state.force.military_cohorts["burden_noble"]["fit"] = 0
 	repo.balance["army_supply_per_head_permille"] = 500
 	_hold(1, 0, 1)
 	assert_eq(ArmyStores.supply_use(repo, Units.row(repo, code, state), state), 1,

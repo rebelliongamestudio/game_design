@@ -264,7 +264,7 @@ static func gauges_of(repo: DataRepository, state: GameState, id: String) -> Arr
 static func _stock(repo: DataRepository, state: GameState, pool: String, metrics: Array) -> LedgerPicture.Gauge:
 	var n := 0
 	for m: String in metrics:
-		n += maxi(int(state.metrics.get(m, 0.0)), 0)
+		n += maxi(int(state.realm.figure(m)), 0)
 	var cap := maxi(LedgerLinks.intake(repo, state).of(pool) * int(repo.bal("ledger_gauge_stock_months")), 1)
 	var out := LedgerPicture.Gauge.new("stock", Msg.make("ledger.gauge.stock"), n, cap)
 	out.figure = GoodsFigure.stored(pool, n)

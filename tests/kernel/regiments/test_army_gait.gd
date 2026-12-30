@@ -161,12 +161,12 @@ func test_refresh_asks_the_commander_only_with_a_reason_to_run() -> void:
 	assert_lt(runs, cases, "and marches with none")
 	Battle.take_off(state, Battle.ids(state))
 	# A plain march, no reason to run: the commander is not asked. Asking him looks him up in
-	# the index of the enlisted (MilitaryIndex), which is built at the first question.
+	# the index of the enlisted (ForceData.cohorts_of), which is built at the first question.
 	var plain: Regiment = ArmyMarch._entry_of(state, String(foes[0])).clone()
 	plain.order = ArmySystem.ORDER_MARCH
-	MilitaryIndex.invalidate(state)
+	state.force.indexed = -1
 	UnitGait._refresh(repo, state, String(foes[0]), plain)
 	assert_null(plain.gait)
-	assert_true(state.military_index.is_empty(), "nobody looked the commander up")
+	assert_eq(state.force.indexed, -1, "nobody looked the commander up")
 	_refresh_reference(state, String(foes[0]), plain)
-	assert_false(state.military_index.is_empty(), "asking him first does")
+	assert_gt(state.force.indexed, 0, "asking him first does")
