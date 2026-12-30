@@ -1,5 +1,5 @@
 class_name Character
-extends RefCounted
+extends StateRecord
 
 ## In `flags` of a person who has gone from the court (EventEffects `leave_court`).
 const LEFT_COURT := "left_court"
@@ -33,12 +33,14 @@ var flags: Array = []
 ## `reason`: a message (Msg, opinion.reason.*); a String only from
 ## effect ops no translation table mirrors (EventEffects.apply).
 func change_opinion(delta: int, reason: Variant, tick: int) -> void:
+	touch()
 	opinion = clampi(opinion + delta, -100, 100)
 	opinion_log.append(Change.Entry.new(tick, delta, reason, true))
 
 ## Role-level metrics move with a reason, like opinion: an attribute that
 ## changed without one is a number nobody can explain later.
 func change_attribute(name: String, delta: int, reason: Variant, tick: int) -> void:
+	touch()
 	attributes[name] = clampi(int(attributes.get(name, 50)) + delta, 0, 100)
 	attribute_log.append(Change.Entry.of(tick, name, "", reason).by(delta, true))
 
@@ -55,10 +57,12 @@ func is_banneret() -> bool:
 
 func raise_to_banneret() -> void:
 	if not is_banneret():
+		touch()
 		flags.append(BANNERET)
 
 ## The crown holds them from now on, or lets them go.
 func hold(held: bool) -> void:
+	touch()
 	flags.erase(HELD)
 	if held:
 		flags.append(HELD)
@@ -80,39 +84,16 @@ func to_dict() -> Dictionary:
 		"flags": flags.duplicate(),
 	}
 
-## A hash of every saved field, read in place (GameState.fingerprints).
-func fingerprint() -> int:
-	return hash([id, display_name, seat, category, family_name, kingdom, attributes, skills,
-		ideology, traits, opinion, StateRecord.fingerprint_of(opinion_log),
-		StateRecord.fingerprint_of(attribute_log), flags])
-
-## An independent copy: changing either leaves the other as it was.
-func clone() -> Character:
-	var c := Character.new()
-	c.id = id; c.display_name = display_name; c.seat = seat
-	c.category = category; c.family_name = family_name; c.kingdom = kingdom
-	c.attributes = attributes.duplicate(true)
-	c.skills = skills.duplicate(true)
-	c.ideology = ideology.duplicate(true)
-	c.traits = traits.duplicate(true)
-	c.opinion = opinion
-	c.opinion_log = StateRecord.hand_out(opinion_log)
-	c.attribute_log = StateRecord.hand_out(attribute_log)
-	c.flags = flags.duplicate(true)
-	return c
-
 static func from_dict(d: Dictionary) -> Character:
 	var c := Character.new()
-	c.id = d["id"]; c.display_name = d["display_name"]; c.seat = d["seat"]
-	c.category = String(d.get("category", ""))
-	c.family_name = String(d.get("family_name", ""))
-	c.kingdom = String(d.get("kingdom", ""))
-	c.attributes = GameState.decode_values(d["attributes"])
-	c.skills = GameState.decode_values(d["skills"])
-	c.ideology = GameState.decode_values(d["ideology"])
-	c.traits = d["traits"].duplicate()
-	c.opinion = int(GameState.decode_values(d["opinion"]))
-	StateRecord.load_list(GameState.decode_values(d["opinion_log"]), c.opinion_log)
-	StateRecord.load_list(GameState.decode_values(d.get("attribute_log", [])), c.attribute_log)
-	c.flags = d.get("flags", []).duplicate()
+	c.read(GameState.decode_values(d))
 	return c
+
+
+func clone() -> Character:
+	return super() as Character
+
+
+## The person `id` of `state`, to be written; null for none (StateRecord, "SHARING").
+static func edit_of(state: GameState, id: String) -> Character:
+	return StateRecord.edit(state.characters, id) as Character
