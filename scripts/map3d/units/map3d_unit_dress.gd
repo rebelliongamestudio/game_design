@@ -53,10 +53,10 @@ static func tint_of(repo: DataRepository, kingdom_code: String) -> Color:
 		float(LookTables.number("map3d_unit_tint_lum")))
 
 
-## What the men of a unit wear: their realm's colour, a hired company its own (company_<code> of the
-## palette, as it stands there: a grey and a white have no hue to even out).
+## What the men of a unit wear: their realm's colour, or colours of their own, as they stand in the palette: a grey and
+## a white have no hue to even out.
 static func cloth_of(repo: DataRepository, seen: UnitSign) -> Color:
-	return MapPalette.named("company_" + seen.company) if seen.company != "" else tint_of(repo, seen.realm)
+	return MapPalette.named(seen.colours) if seen.colours != "" else tint_of(repo, seen.realm)
 
 
 ## `overlay` in `colour`, its next passes too (the commander's trapper): the one copy every figure

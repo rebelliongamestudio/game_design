@@ -33,5 +33,4 @@ func person(id: String) -> String:
 
 ## A unit's name: its company's, a message, or its label; the code itself for one with no row.
 func unit(code: String) -> Variant:
-	var company := Companies.of_unit(_repo, _state(), code)
-	return company.named() if company != null else Units.label_of(_repo, code, _state(), code)
+	return ServiceTerms.of(_repo, _state(), code).named() if Units.row(_repo, code, _state()) != null else code

@@ -183,7 +183,7 @@ static func month_bill(repo: DataRepository, state: GameState) -> int:
 class Upkeep:
 	var code := ""
 	var here := 0     ## where it stands
-	var at_home := 0  ## at home: nothing for a house's men, whom their own house pays there; a company has no home
+	var at_home := 0  ## at home: nothing for a house's men, whom their own house pays there; as here for one that has no home
 
 
 ## What a month of each regiment the crown pays today costs it, where it stands and at home, each floored
@@ -201,7 +201,7 @@ static func month_of_each(repo: DataRepository, state: GameState) -> Dictionary[
 		var one := Upkeep.new()
 		one.code = code
 		one.here = home if key == "crown_home" else exact(repo, wage_milli, 0, Calendar.DAYS_PER_TICK) / DIVISOR
-		one.at_home = one.here if Companies.of_unit(repo, state, code) != null \
+		one.at_home = one.here if not ServiceTerms.of(repo, state, code).has_home() \
 			else home if HouseMen.house_of(repo, state, code) == MapManors.crown(state) else 0
 		out[code] = one
 	return out
@@ -225,14 +225,14 @@ static func due_now(repo: DataRepository, state: GameState, code: String) -> int
 ## A month's field pay of the regiment's living men at the rate it serves for, in milli-gold.
 @warning_ignore("integer_division")  # whole milli-gold
 static func __wage_milli(repo: DataRepository, state: GameState, code: String) -> int:
-	return int(MilitaryQuality.profile(repo, state, code)["wage_milli"]) * Companies.pay_permille(repo, state, code) / 1000
+	return int(MilitaryQuality.profile(repo, state, code)["wage_milli"]) * ServiceTerms.of(repo, state, code).pay_permille() / 1000
 
 
 ## Who pays the regiment's day where it stands (`province`, "" for none). A
 ## land regiment in no province counts at home; a fleet there is at sea, in
-## the field; a hired company has no home and is always in it.
+## the field; one that has no home (ServiceTerms) is always in it.
 static func __payer(repo: DataRepository, state: GameState, code: String, province: String) -> String:
-	if Companies.of_unit(repo, state, code) != null:
+	if not ServiceTerms.of(repo, state, code).has_home():
 		return "crown_field"
 	var family := HouseMen.house_of(repo, state, code)
 	var home := MapManors.controller_of(repo, state, province) == family if province != "" \
