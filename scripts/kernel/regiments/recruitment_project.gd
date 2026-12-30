@@ -1,7 +1,7 @@
 class_name RecruitmentProject
 extends StateRecord
 ## A levy the crown has paid for: the order as it was given, the price it was given at, and how
-## far its people have mustered. `state.recruitment_projects`, by the id of its request; a new
+## far its people have mustered. `state.army.recruitment_projects`, by the id of its request; a new
 ## record for each payment, none is ever taken out, so an order sent twice is known by its id.
 ## RecruitmentSystem quotes, takes the payment and passes the days.
 
@@ -238,15 +238,10 @@ func clone() -> RecruitmentProject:
 
 ## The levy that the order `id` paid for, null for none.
 static func find(state: GameState, id: String) -> RecruitmentProject:
-	for project in state.recruitment_projects:
+	for project in state.army.recruitment_projects:
 		if project.request.request_id == id:
 			return project
 	return null
-
-
-## The same, to be written (StateRecord.edit_in).
-static func edit_of(state: GameState, id: String) -> RecruitmentProject:
-	return edit_in(state.recruitment_projects, find(state, id)) as RecruitmentProject
 
 
 ## Day `day` is over for it: it goes on, or waits for `why` to pass.

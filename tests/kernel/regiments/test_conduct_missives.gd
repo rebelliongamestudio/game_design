@@ -18,7 +18,8 @@ func before_each() -> void:
 			break
 	state.day = 1
 	state.forage_stripped.clear()
-	state.conduct_marks.clear()
+	state.army.conduct_marks.clear()
+	state.men_marks.clear()
 	state.hazards.clear()
 
 

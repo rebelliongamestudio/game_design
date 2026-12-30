@@ -190,7 +190,7 @@ func test_hidden_positions_do_not_change_travel_choice() -> void:
 	hidden.foes["unseen"] = Regiment.from_dict({"x_m": center.x, "y_m": center.y})
 	ArmyTasks.step_day(repo, s)
 	ArmyTasks.step_day(repo, hidden)
-	assert_eq(StateRecord.save_list(hidden.army_tasks), StateRecord.save_list(s.army_tasks))
+	assert_eq(StateRecord.save_list(hidden.army.army_tasks), StateRecord.save_list(s.army.army_tasks))
 	assert_eq(hidden.regiments[code].to_dict(), s.regiments[code].to_dict())
 
 func test_real_daily_march_reaches_circle_and_waits_without_search_completion() -> void:

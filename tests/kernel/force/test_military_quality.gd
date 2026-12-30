@@ -11,7 +11,8 @@ func before_each() -> void:
 	state.military_rosters.clear()
 	state.military_cohorts.clear()
 	state.military_events.clear()
-	state.conduct_marks.clear()
+	state.army.conduct_marks.clear()
+	state.men_marks.clear()
 	state.tick = 2
 	state.day = 1
 	var codes := state.regiments.keys()

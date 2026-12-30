@@ -56,9 +56,9 @@ static func wants(repo: DataRepository, state: GameState, code: String, kind: St
 
 ## True the first time `key` is seen this month, false after.
 static func mark_once(_repo: DataRepository, state: GameState, key: String) -> bool:
-	if state.conduct_marks.has(key) and int(state.conduct_marks[key]) == state.tick:
+	if state.army.is_marked(key, state.tick):
 		return false
-	state.conduct_marks[key] = state.tick
+	state.army.mark(key, state.tick)
 	return true
 
 
@@ -111,7 +111,7 @@ static func switch(repo: DataRepository, state: GameState, code: String, provinc
 		if mark_once(repo, state, "grievance:" + kingdom):
 			var key := "forage_grievance_month_protected" \
 				if CampLaws.value(repo, state, "protect_women", code) == "on" else "forage_grievance_month"
-			state.grievance[kingdom] = int(state.grievance.get(kingdom, 0)) + int(repo.bal(key))
+			state.army.add_grievance(kingdom, int(repo.bal(key)))
 	if CampLaws.value(repo, state, "no_havoc", code) != "on":
 		var spread := _havoc(repo, state, code, province, converted)
 		if spread > 0 and mark_once(repo, state, "havoc:%s:%d" % [province, state.day]):
@@ -192,7 +192,7 @@ static func settle_units(repo: DataRepository, state: GameState) -> void:
 	codes.sort()
 	for c: String in codes:
 		var marker := "forage_month:" + c
-		if not state.military_rosters.has(c) or int(state.conduct_marks.get(marker, -1)) == state.tick:
+		if not state.military_rosters.has(c) or state.army.is_marked(marker, state.tick):
 			continue
 		var d := state.regiments[c].provisions.forage_days
 		var fit := ArmySystem.fit_count(repo, state, c)
@@ -203,7 +203,7 @@ static func settle_units(repo: DataRepository, state: GameState) -> void:
 				[MenMove.OfUnit.new(c, "fit", "wounded", hurt)], Msg.make("army.personnel.forage_harassment", {"regiment": c}))
 			if not result.is_ok():
 				continue
-		state.conduct_marks[marker] = state.tick
+		state.army.mark(marker, state.tick)
 		if d <= 0:
 			continue
 		@warning_ignore("integer_division")
@@ -230,10 +230,8 @@ static func settle_provinces(repo: DataRepository, state: GameState) -> void:
 			state.forage_stripped.erase(p)
 		else:
 			state.forage_stripped[p] = left
-	var marks: Array = state.conduct_marks.keys()
-	for k: String in marks:
-		if int(state.conduct_marks[k]) != state.tick:
-			state.conduct_marks.erase(k)
+	state.army.forget_marks(state.tick)
+	ArmySystem.forget_marks(state)
 
 
 ## One day of the crown's columns on the land: pass 1 per land unit in code

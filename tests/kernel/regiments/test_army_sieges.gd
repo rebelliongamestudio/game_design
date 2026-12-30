@@ -84,7 +84,7 @@ func test_a_regiment_halted_behind_a_camp_on_the_road_camps_with_the_others() ->
 	assert_true(CampSlots.is_clear(repo, ArmyGround.held_taken(repo, siege.state, far), at,
 		CampSlots.unit_radius(repo, Units.row(repo, far, siege.state))), "clear of everybody")
 	siege.day()
-	assert_eq(_phase(siege.state.army_tasks.back(), far), ArmyTask.Member.BESIEGING)
+	assert_eq(_phase(siege.state.army.army_tasks.back(), far), ArmyTask.Member.BESIEGING)
 
 
 func test_a_save_in_the_middle_plays_on_alike() -> void:

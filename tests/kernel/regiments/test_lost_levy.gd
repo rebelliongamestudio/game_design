@@ -35,7 +35,7 @@ func before_each() -> void:
 	state.military_cohorts.clear()
 	state.military_events.clear()
 	state.military_migration = null
-	state.recruitment_projects.clear()
+	state.army.recruitment_projects.clear()
 	state.battles.clear()
 	state.missives.clear()
 	state.metrics["treasury"] = 5000
@@ -234,7 +234,7 @@ func test_recruits_join_a_regiment_that_lost_its_commander() -> void:
 func test_an_old_save_waiting_for_a_commander_goes_on() -> void:
 	var code := _regiment_with_levy()
 	_lose_the_commander(code, "wounded")
-	RecruitmentProject.edit_of(state, "levy").close_day(state.absolute_day(), Msg.make("order.refused.recruit_commander_gone"))
+	state.army.project_to_write("levy").close_day(state.absolute_day(), Msg.make("order.refused.recruit_commander_gone"))
 	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
 	state.tick += 20
 	_days(2)
@@ -307,7 +307,7 @@ func test_a_levy_whose_people_already_went_home_ends() -> void:
 func test_an_old_save_with_a_waiting_levy_resolves() -> void:
 	var code := _regiment_with_levy()
 	Regiment.edit_of(state, code).tie.captured = true
-	RecruitmentProject.edit_of(state, "levy").close_day(state.absolute_day(), Msg.make("order.refused.regiment_surrendered"))
+	state.army.project_to_write("levy").close_day(state.absolute_day(), Msg.make("order.refused.regiment_surrendered"))
 	state = GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
 	state.tick += 20
 	var free := int(_books()["free"])

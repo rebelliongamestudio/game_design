@@ -559,7 +559,7 @@ func _task_of_two(code: String, other: String, kind := "search") -> void:
 		task.units[unit].status = ArmyTask.Member.RECEIVED
 		task.units[unit].received_revision = 1
 		task.units[unit].received_day = 1
-	s.army_tasks.append(task)
+	s.army.add_task(task)
 
 func test_a_task_revision_names_only_the_units_it_still_holds() -> void:
 	var two := _serving(s.absolute_day(), 40)

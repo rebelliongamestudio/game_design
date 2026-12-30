@@ -169,9 +169,9 @@ static func settle_month(repo: DataRepository, state: GameState, today := Supply
 		if reg == null:
 			continue
 		var marker := "army_month:" + code
-		if not state.military_rosters.has(code) or int(state.conduct_marks.get(marker, -1)) == state.tick:
+		if not state.military_rosters.has(code) or state.men_marks.get(marker, -1) == state.tick:
 			continue
-		state.conduct_marks[marker] = state.tick
+		state.men_marks[marker] = state.tick
 		var mark := month_mark(repo, state, code, today.brought_ration(state, code))
 		var entry := Regiment.edit_of(state, code)
 		if not reg.is_naval:
@@ -199,7 +199,7 @@ static func recover_month(repo: DataRepository, state: GameState) -> void:
 	codes.sort()
 	for code: String in codes:
 		var marker := "recovery:" + code
-		if int(state.conduct_marks.get(marker, -1)) == state.tick:
+		if state.men_marks.get(marker, -1) == state.tick:
 			continue
 		var restored := wound_recovery(repo, wounded_count(repo, state, code))
 		if restored > 0:
@@ -214,7 +214,14 @@ static func recover_month(repo: DataRepository, state: GameState) -> void:
 				for move in state.military_events[event].moves:
 					if entries.has(move.cohort_id):
 						entries[move.cohort_id].healed(move.count)
-		state.conduct_marks[marker] = state.tick
+		state.men_marks[marker] = state.tick
+
+
+## Drops the marks of the months before this one, on its last day (ArmyConduct.settle_provinces).
+static func forget_marks(state: GameState) -> void:
+	for key: String in state.men_marks.keys():
+		if state.men_marks[key] != state.tick:
+			state.men_marks.erase(key)
 
 
 ## The realm a unit serves: its row's kingdom ("" for an unknown unit). The
@@ -359,7 +366,7 @@ static func settle_hazards(repo: DataRepository, state: GameState) -> Array:
 			continue
 		for id: String in Hazards.at_point(repo, state, Units.position_of(repo, state, reg)):
 			var marker := "hazard:" + code + ":" + id
-			if int(state.conduct_marks.get(marker, -1)) == state.tick:
+			if state.men_marks.get(marker, -1) == state.tick:
 				continue
 			var h := state.hazards[id]
 			var k := HazardKind.find(repo, h.kind)
@@ -375,7 +382,7 @@ static func settle_hazards(repo: DataRepository, state: GameState) -> Array:
 				var what := Msg.make("hazard.news.the", {"hazard": h.label}) if Hazards.known(repo, state, id) \
 					else Msg.make("hazard.news.trouble")
 				news.append(Msg.make("hazard.news.wounds", {"regiment": code, "lost": lost, "what": what}))
-			state.conduct_marks[marker] = state.tick
+			state.men_marks[marker] = state.tick
 			# the month's drift toward the supply mark gives back more than this
 			# takes, so the regiment is HELD lower while it stands here: no news
 			var entry := Regiment.edit_of(state, code)

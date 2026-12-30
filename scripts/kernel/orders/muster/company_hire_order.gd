@@ -14,7 +14,7 @@ func refusal(_fee: float) -> Dictionary:
 		return Msg.make("order.refused.company_yours")
 	if now != "":
 		return Msg.make("order.refused.company_serving", {"company": data.companies[now].named()})
-	if state.companies.has(company) and state.companies[company].left_why == CompanyService.UNPAID:
+	if state.army.companies.has(company) and state.army.companies[company].left_why == CompanyService.UNPAID:
 		return Msg.make("order.refused.company_was_unpaid", {"company": rule.named()})
 	if not Companies.is_open(data, state):
 		return Msg.make("order.refused.company_no_way_in", {"town": Companies.capital(data)})
@@ -28,5 +28,5 @@ func refusal(_fee: float) -> Dictionary:
 func carry_out() -> void:
 	var rule := data.companies[str(params["company"])]
 	pay("treasury", -float(rule.gold), Msg.make("outcome.company.paid_down", {"company": rule.named()}))
-	state.companies[rule.company] = CompanyService.of(state.absolute_day(), rule.days)
+	state.army.hire(rule.company, CompanyService.of(state.absolute_day(), rule.days))
 	note("army", Msg.make("outcome.company.hired", {"company": rule.named(), "n": rule.days}))

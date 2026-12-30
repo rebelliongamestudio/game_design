@@ -26,7 +26,8 @@ func before_each() -> void:
 			break
 	state.day = 1
 	state.forage_stripped.clear()
-	state.conduct_marks.clear()
+	state.army.conduct_marks.clear()
+	state.men_marks.clear()
 	state.hazards.clear()
 	var entry := Regiment.edit_of(state, code)
 	entry.supplies = 0
@@ -246,12 +247,12 @@ func test_recovery_erases_zeros() -> void:
 
 
 func test_settle_drops_old_marks() -> void:
-	state.conduct_marks["incident:a"] = state.tick - 1
-	state.conduct_marks["incident:b"] = state.tick
+	state.army.conduct_marks["incident:a"] = state.tick - 1
+	state.army.conduct_marks["incident:b"] = state.tick
 	state.day = Calendar.DAYS_PER_TICK
 	ArmyConduct.settle_provinces(repo, state)
-	assert_false(state.conduct_marks.has("incident:a"))
-	assert_true(state.conduct_marks.has("incident:b"))
+	assert_false(state.army.conduct_marks.has("incident:a"))
+	assert_true(state.army.conduct_marks.has("incident:b"))
 
 
 func test_hazard_drags_the_march_too() -> void:

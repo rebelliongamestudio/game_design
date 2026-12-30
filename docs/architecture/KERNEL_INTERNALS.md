@@ -160,8 +160,8 @@ a clone (`StateRecord`, section 4). Unsaved caches start empty, the `StateCache`
 ### 3.4 What a subject keeps
 
 A subject keeps its data in one object on the state, of a class that extends `SubjectData`
-(`state.sight` is a `SightData`); the field has the name of the subject's folder, and
-`GameState.subjects()` lists them. The fields that are not yet with a subject stand in `GameState`
+(`state.sight` is a `SightData`); its class stands in the subject's folder, and `GameState.subjects()` lists them. The field
+has the folder's name, but for `regiments`, which is the table of the regiments: what their days leave is `state.army`. The fields that are not yet with a subject stand in `GameState`
 itself, and what follows is not for them.
 
 - **The class declares its fields and no more**, as a record does (section 4). The save, the copy, the

@@ -26,7 +26,7 @@ static func unknown_refusal(repo: DataRepository, state: GameState, town: String
 static func order_for(repo: DataRepository, state: GameState, codes: Array, town: String) -> ActionRequest:
 	var at := MapManors.town_point_m(repo, town)
 	return ActionRequest.make("ARMY_TASK", {
-		"request_id": "siege:%s:%d" % [String(codes[0]), state.army_task_next_id], "kind": "siege", "unit_codes": codes,
+		"request_id": "siege:%s:%d" % [String(codes[0]), state.army.army_task_next_id], "kind": "siege", "unit_codes": codes,
 		"center_x_m": at.x, "center_y_m": at.y, "radius_m": int(ArmyTerrain.town_reach_km(repo, repo.burgs[town]) * 1000.0),
 		"known_target_id": town, "encounter_policy": ""})
 
@@ -34,7 +34,7 @@ static func order_for(repo: DataRepository, state: GameState, codes: Array, town
 ## The tasks that have a unit besieging `town` or on the road to it, in the order they were given.
 static func tasks_at(state: GameState, town: String) -> Array[ArmyTask]:
 	var out: Array[ArmyTask] = []
-	for task in state.army_tasks:
+	for task in state.army.army_tasks:
 		if task.live_units().any(func(code: String) -> bool:
 				return ArmyTasks.besieging(state, code) == town and ArmyTasks.current(state, code) == task):
 			out.append(task)
@@ -45,7 +45,7 @@ static func tasks_at(state: GameState, town: String) -> Array[ArmyTask]:
 ## (recalled, sent elsewhere, gone) is in the siege no more, and one whose order is joins it, from the
 ## day the first of them has camped at the town, while the rest still march.
 static func muster(repo: DataRepository, state: GameState) -> void:
-	if state.army_tasks.is_empty():
+	if state.army.army_tasks.is_empty():
 		return
 	var ordered: Dictionary[String, Array] = {}   # town -> the units told to besiege it, code order
 	var codes: Array = state.regiments.keys()

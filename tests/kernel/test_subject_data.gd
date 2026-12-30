@@ -23,12 +23,17 @@ static func __subjects() -> Dictionary[String, SubjectData]:
 	return out
 
 
+## Where it stands in the order of the subjects, by the folder of its class.
+static func __place_of(subject: SubjectData) -> int:
+	return Subjects.place_of((subject.get_script() as Script).resource_path)
+
+
 func test_the_state_lists_every_subject_it_holds() -> void:
 	var there := __subjects()
 	assert_gt(there.size(), 0)
 	assert_eq(GameState.new().subjects().size(), there.size(), "GameState.subjects() names each")
 	for name in there:
-		assert_true(name in Subjects.SUBJECTS, "the field %s has the name of its subject's folder" % name)
+		assert_gte(__place_of(there[name]), 0, "%s stands in its subject's folder" % name)
 
 
 ## Two subjects with a key of the same name, or one with a key of the state's own, would save over each other.
@@ -111,7 +116,7 @@ func test_no_rule_reads_what_a_later_subject_keeps() -> void:
 	var there := __subjects()
 	for path: String in Subjects.rules():
 		for name in there:
-			if Subjects.place_of(path) < Subjects.SUBJECTS.find(name):
+			if Subjects.place_of(path) < __place_of(there[name]):
 				assert_null(RegEx.create_from_string("[\\w)]\\.%s\\.(%s)\\b" % [name, "|".join(__told_apart_by(there[name]))]).search(SourceCode.of(path)), "%s reads the data of %s" % [path, name])
 
 
