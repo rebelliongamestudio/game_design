@@ -4,7 +4,7 @@ extends RefCounted
 ## remembered"; Remarks says when and by whom). A battle, a town and a province are read from the
 ## records that date them: the reports he has, GameState.town_losses, town_takes, territory_log. An
 ## arrest, an exile and a fact of the story have no date of their own and are noted as they happen
-## (GameState.deeds).
+## (CourtData.deeds).
 
 const BATTLE_LOST := "battle_lost"
 const BATTLE_WON := "battle_won"
@@ -35,7 +35,7 @@ class Deed extends RefCounted:
 
 ## Writes down that `kind` was done to `about` this month; `seat` is the one it left empty.
 static func note(state: GameState, kind: String, about: String, seat := "") -> void:
-	ChangeLog.add(state.deeds, Change.Entry.of(state.tick, about, kind, "").between(seat, ""))
+	state.court.note_deed(Change.Entry.of(state.tick, about, kind, "").between(seat, ""))
 
 
 ## A fact the story sets down is a deed when somebody has a line about it.
@@ -144,11 +144,11 @@ static func __land(repo: DataRepository, kind: String, code: String, day: int, p
 	return Deed.new("%s:%s:%d" % [kind, code, day], kind, Calendar.tick_of_day(day), int(repo.bal("deed_size_land")), {"place": place})
 
 
-## Those noted in GameState.deeds, the last time each was done.
+## Those noted in CourtData.deeds, the last time each was done.
 static func __noted(repo: DataRepository, state: GameState) -> Array[Deed]:
 	var out: Array[Deed] = []
-	for entry in state.deeds:
-		if entry != ChangeLog.last(state.deeds, entry.about) or not __holds(state, entry):
+	for entry in state.court.deeds:
+		if entry != ChangeLog.last(state.court.deeds, entry.about) or not __holds(state, entry):
 			continue
 		var of_person := entry.kind in [IMPRISONED, EXILED]
 		var deed := Deed.new("%s:%s:%d" % [entry.kind, entry.about, entry.tick], entry.kind, entry.tick,

@@ -21,7 +21,7 @@ func before_each() -> void:
 		Faction.edit_of(s, PARTY).heard[heard] = 20
 	EventState.edit_of(s).flags.append_array(["c0_end_just", "north_acknowledged", "spears_turned"])
 	s.metrics.merge({"grain": 0.0, "unrest": 80.0, "peasant_contentment": 20.0}, true)
-	ChapterArc.edit_of(s, "spears").end("spears_turned", 23, Msg.make("ui.close"))
+	s.court.story("spears").end("spears_turned", 23, Msg.make("ui.close"))
 	Revolts.open(data, s, PARTY)
 	Revolt.edit_of(s).day = Calendar.absolute_day(35, 1)   # the realm waits beyond month 40
 

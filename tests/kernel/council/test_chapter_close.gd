@@ -47,8 +47,8 @@ func __reign(act_one: String, brother: String, valley: String, west: String, nor
 	if brother.get_slice("|", 1) != "":
 		flags.append(brother.get_slice("|", 1))
 	for ending: Array in [["half_brother", brother.get_slice("|", 0)], ["hungry_crowd", valley], ["spears", west.get_slice("|", 0)]]:
-		ChapterArc.edit_of(one, ending[0]).end(ending[1], 30, Msg.make("ui.close"))
-		ChapterArc.edit_of(one, ending[0]).tell(31)
+		one.court.story(ending[0]).end(ending[1], 30, Msg.make("ui.close"))
+		one.court.story(ending[0]).tell(31)
 	var host: String = HostMind.hosts_in(data, one, "main|reserve")[0]
 	match west.get_slice("|", 1):
 		"held":
@@ -111,7 +111,7 @@ func test_no_sentence_is_said_twice() -> void:
 ## It waits for the last story to end, and for the chain's own beats, and comes once.
 func test_it_comes_once_when_all_is_told() -> void:
 	var open := __reign("c0_end_just", "reconciled|arc1_reconciled", "fed", "spears_turned|", "emperor_answered")
-	open.arcs.erase("half_brother")
+	open.court.arcs.erase("half_brother")
 	EventState.edit_of(open).drop_flag("arc1_reconciled")
 	ChapterArcs.settle_month(data, open)
 	assert_eq(__waiting(open), [], "a story is still open")
@@ -139,7 +139,7 @@ func test_it_comes_once_when_all_is_told() -> void:
 ## Where the last month ends a story, that story's scene and the close share its council.
 func test_the_last_month_still_closes_the_chapter() -> void:
 	var one := __reign("c0_end_winter", "unsettled|", "suppressed", "border_lost|", "letter_unanswered")
-	one.arcs.erase("hungry_crowd")
+	one.court.arcs.erase("hungry_crowd")
 	one.tick = LAST_MONTH
 	one.metrics.merge({"grain": 0.0, "unrest": 80.0}, true)
 	assert_eq(__read(one), ["c0_38w", "c0_40w", "c0_40tu", "c0_40vs", "c0_40wr", "c0_40ns"] as Array[String])

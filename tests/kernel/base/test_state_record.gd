@@ -469,8 +469,6 @@ func test_the_state_names_the_fields_that_hold_records() -> void:
 	var s := Corpus.build("opening")
 	s.pending_event = PendingEvent.of("c0_01")   # null while nothing waits
 	s.day_resolution = DayResolution.begin(1, false)   # null between days
-	s.debate = CouncilDebate.new()   # null while nobody argues
-	s.inquiry = Inquiry.new()   # null while the Spymaster looks into nobody
 	s.month_report = TickReport.new()   # null before a month closes
 	s.revolt = Revolt.new()   # null before the first
 	for p: Dictionary in s.get_property_list():

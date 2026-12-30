@@ -33,7 +33,7 @@ func __answer(event_id: String, choice_id: String) -> void:
 
 
 func __moves(arc: String) -> Array:
-	return StateRecord.save_list(s.arcs[arc].moves) if s.arcs.has(arc) else []
+	return StateRecord.save_list(s.court.arcs[arc].moves) if s.court.arcs.has(arc) else []
 
 
 func test_a_story_opens_with_the_answer_to_its_scene() -> void:
@@ -47,7 +47,7 @@ func test_a_story_opens_with_the_answer_to_its_scene() -> void:
 	EventSystem.new(data).apply_choice("lend", s)
 	assert_eq(ChapterArcs.stage_of(s, CROWD), "hungry_gap")
 	assert_eq(__moves(CROWD), [{"tick": 7, "event_id": "c0_07", "choice_id": "lend", "stage": "hungry_gap"}])
-	assert_eq(s.arcs[CROWD].stage_tick(), 7)
+	assert_eq(s.court.arcs[CROWD].stage_tick(), 7)
 
 
 ## An earlier choice counts from the start: it is in the record before the story opens.
@@ -67,7 +67,7 @@ func test_the_brothers_stage_is_the_one_the_king_was_told_of() -> void:
 	s.tick = 13
 	FactionSystem.found(data, s, BROTHER, "grumbling", 60, [])
 	ChapterArcs.settle_month(data, s)
-	assert_false(s.arcs.has(BROTHER), "nobody has told him")
+	assert_false(s.court.arcs.has(BROTHER), "nobody has told him")
 	var f := Faction.edit_of(s, BROTHER)
 	f.told = "grumbling"
 	ChapterArcs.settle_month(data, s)
@@ -105,7 +105,7 @@ func test_a_conspiracy_nobody_found_is_not_in_the_record() -> void:
 			one.tick = month
 			ChapterArcs.settle_month(data, one)
 		assert_eq(ChapterArcs.stage_of(one, BROTHER), "obstruction")
-		records.append(StateRecord.save_table(one.arcs))
+		records.append(StateRecord.save_table(one.court.arcs))
 	assert_eq(records[0], records[1])
 
 
@@ -146,8 +146,8 @@ func test_an_answer_that_ends_a_story_closes_it_at_once() -> void:
 	Faction.edit_of(s, BROTHER).heard["conspiracy"] = 26
 	__answer("c0_32", "arrest")
 	assert_eq(ChapterArcs.outcome_of(s, BROTHER), "crushed")
-	assert_eq(s.arcs[BROTHER].tick, 26)
-	assert_eq(s.arcs[BROTHER].moves.back().choice_id, "arrest")
+	assert_eq(s.court.arcs[BROTHER].tick, 26)
+	assert_eq(s.court.arcs[BROTHER].moves.back().choice_id, "arrest")
 	var was := __moves(BROTHER)
 	s.tick = 27
 	ChapterArcs.settle_month(data, s)
@@ -171,9 +171,9 @@ func test_the_record_is_saved_as_it_stands() -> void:
 	Faction.edit_of(s, BROTHER).told = "petition"
 	ChapterArcs.settle_month(data, s)
 	var back := SuiteData.reloaded(s)
-	assert_eq(StateRecord.save_table(back.arcs), StateRecord.save_table(s.arcs))
+	assert_eq(StateRecord.save_table(back.court.arcs), StateRecord.save_table(s.court.arcs))
 	assert_eq(SaveLoad.state_hash(back), SaveLoad.state_hash(s))
-	assert_eq(back.arcs[CROWD].moves[0].choice_id, "lend")
+	assert_eq(back.court.arcs[CROWD].moves[0].choice_id, "lend")
 
 
 ## A save from before the stages were kept has each story at its stage from the next month on.
@@ -192,7 +192,7 @@ func test_a_relief_is_kept_in_the_crowds_story() -> void:
 	assert_eq(__moves(CROWD), [{"tick": s.tick, "reason": Msg.make("outcome.relief.thanked")}])
 	assert_eq(ChapterArcs.stage_of(s, CROWD), "")
 	assert_eq(__moves(SPEARS), [])
-	ChapterArc.edit_of(s, CROWD).end("fed", s.tick, Msg.make("outcome.relief.thanked"))
+	s.court.story(CROWD).end("fed", s.tick, Msg.make("outcome.relief.thanked"))
 	ChapterArcs.ordered(data, s, "ROYAL_RELIEF", Msg.make("outcome.relief.thanked"))
 	assert_eq(__moves(CROWD).size(), 1)
 
