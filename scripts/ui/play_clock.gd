@@ -160,7 +160,11 @@ func courier_set_out(news: KernelEvent.OfCourier) -> void:
 func __say_couriers_setting_out() -> void:
 	if __leaving.is_empty():
 		return
-	for said: Dictionary in CourierNews.news(__session.kernel.data, __leaving):
+	# one who has left meanwhile, over a month DEV MODE played at once, sets out no more
+	var here := __session.kernel.couriers.riding().filter(func(c: Courier) -> bool: return c.days == 0).map(
+		func(c: Courier) -> int: return c.id)
+	var leaving := __leaving.filter(func(news: KernelEvent.OfCourier) -> bool: return news.courier in here)
+	for said: Dictionary in CourierNews.news(__session.kernel.data, leaving):
 		__session.publish_news(said)
 	__leaving = []
 

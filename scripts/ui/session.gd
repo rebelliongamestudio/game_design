@@ -14,7 +14,7 @@ extends Node
 ## `send(kind, args, on_reply)` posts a command. `pump()` — once a frame, from
 ## `_process` — steps the kernel and routes the outbound queue: each reply to
 ## the callback sent with its command, each event to the handlers `on(kind,
-## …)` registered, and a new `kernel.revision` to the `on(&"revision", …)`
+## …)` registered, and once, when the state has changed, to the `on(&"revision", …)`
 ## handlers. Nothing is delivered while the kernel is mid-step.
 ##
 ## `run(kind, args)` posts, pumps and returns the reply at once. It is for the
@@ -100,7 +100,8 @@ var __voice: CourtVoice
 var __on_reply: Dictionary = {}
 ## Handlers by event kind (and &"revision").
 var __handlers: Dictionary = {}
-var __seen_revision := 0
+## Whether the pump under way has heard that the state changed.
+var __changed := false
 ## Typed words sent to the model per month are capped (balance: prompt_calls_per_tick).
 var __prompts_this_tick := 0
 var __prompts_tick := -1
@@ -192,7 +193,6 @@ func use_data(repo: DataRepository) -> void:
 	kernel = Kernel.new(repo)
 	kernel.campaign_maker = maker
 	__on_reply.clear()
-	__seen_revision = 0
 
 ## Tests and tools only: runs `edit(state)` inside a kernel step (the
 ## `fixture` command), so a test's arrangement is a kernel write like any
@@ -223,8 +223,8 @@ func pump() -> Dictionary:
 				(entry[0] as Callable).call(m["reply"])
 		else:
 			__event(m["kind"], m["payload"])
-	if kernel.revision != __seen_revision:
-		__seen_revision = kernel.revision
+	if __changed:
+		__changed = false
 		__deliver(&"revision", [])
 	return replies
 
@@ -291,6 +291,8 @@ func __event(kind: StringName, payload: Variant) -> void:
 			clock.set_deciding(not (payload as Dictionary).is_empty())
 		&"day_stopped":
 			clock.hold("simulation_error")
+		&"state_changed":
+			__changed = true
 		&"courier_set_out":
 			clock.courier_set_out(payload)
 		&"order_explained":
