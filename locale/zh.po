@@ -27239,7 +27239,7 @@ msgid "ui.menu.unsaved"
 msgstr "这一朝还没有存档。点“保存游戏”可以留住它。"
 
 msgid "ui.menu.unsaved_load"
-msgstr "读取存档，会丢掉还没有保存的进度。"
+msgstr "读取存档会丢掉还没有保存的进度。"
 
 msgid "ui.military.awaiting"
 msgstr "不明；等待报告"
