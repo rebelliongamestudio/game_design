@@ -6295,9 +6295,6 @@ msgstr "Send units on an area task"
 msgid "data.action.army_task_cancel.label"
 msgstr "Recall an area task"
 
-msgid "data.action.battle_formation.label"
-msgstr "Change a battlefield formation"
-
 msgid "data.action.battle_order.label"
 msgstr "Issue a battlefield warrant"
 
@@ -17953,9 +17950,6 @@ msgstr "the marshal's clerks write out an area task warrant"
 
 msgid "data.order_cost.army_task_cancel.cost.0"
 msgstr "the marshal's clerks write out an area task recall"
-
-msgid "data.order_cost.battle_formation.cost.0"
-msgstr "the marshal's clerks write out a formation warrant"
 
 msgid "data.order_cost.battle_order.cost.0"
 msgstr "the marshal's clerks write out a battlefield warrant"

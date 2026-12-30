@@ -46,17 +46,6 @@ static func place_refusal(data: DataRepository, reg: Unit, at: Vector2, off_map:
 	return Msg.ok()
 
 
-static func validate_formation(data: DataRepository, req: ActionRequest, state: GameState) -> Dictionary:
-	var code := String(req.params.get("regiment", ""))
-	var reg := Units.row(data, code, state)
-	if reg == null or not state.regiments.has(code) or Units.is_foe(state, code) \
-			or reg.kingdom_code != data.resolve_realm("player_realm"):
-		return Msg.make("order.refused.army_not_yours")
-	var id := int(req.params.get("battle_id", -1))
-	var battle := Battle.by_id(state, id)
-	return BattleFormation.refusal(data, state, id, Battle.side_of(battle, code), String(req.params.get("formation", "")))
-
-
 ## The manor an order names: params.manor (a code, a label in any case, or
 ## a cell id) or params.cell. -1 for none.
 static func manor_of(data: DataRepository, req: ActionRequest) -> int:

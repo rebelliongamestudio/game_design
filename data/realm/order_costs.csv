@@ -52,7 +52,6 @@ ARMY_CAMP,gold:-1:stakes and rope for the camp,1,
 ARMY_CAMP_STRIKE,gold:-1:the carters who load the camp,1,
 ARMY_DRILL,none,0,its gold is by the men who drill (drill_gold_per_1000)
 LAW_SET,gold:-1:the chancery drafts the decree,1,the law's own gold_cost and cost_ops (data/laws.csv) and one ordinary courier fee a courier are charged by the order itself
-BATTLE_FORMATION,gold:-1:the marshal's clerks write out a formation warrant,1,Retired order: always refused before any cost
 BATTLE_ORDER,gold:-1:the marshal's clerks write out a battlefield warrant,0,A bounty supplies the cost; otherwise the marshal fee applies
 PRISONER_PROPOSE,gold:-1:the prisoner agreement clerk,1,Charged once per successful proposal command
 PRISONER_RESPOND,gold:-1:the prisoner agreement clerk,1,Charged once per successful proposal command

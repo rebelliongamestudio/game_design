@@ -6043,9 +6043,6 @@ msgstr "派部队执行区域任务"
 msgid "data.action.army_task_cancel.label"
 msgstr "召回区域任务"
 
-msgid "data.action.battle_formation.label"
-msgstr "变换战场阵形"
-
 msgid "data.action.battle_order.label"
 msgstr "下达战场军令"
 
@@ -17630,9 +17627,6 @@ msgstr "元帅的书记官拟写区域任务军令"
 
 msgid "data.order_cost.army_task_cancel.cost.0"
 msgstr "元帅的书记官拟写区域任务召回令"
-
-msgid "data.order_cost.battle_formation.cost.0"
-msgstr "元帅的书记官拟写阵形军令"
 
 msgid "data.order_cost.battle_order.cost.0"
 msgstr "元帅的书记官拟写战场军令"

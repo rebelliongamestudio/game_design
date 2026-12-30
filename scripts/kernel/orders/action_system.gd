@@ -81,8 +81,6 @@ func validate(req: ActionRequest, state: GameState, made: CrownOrder = null) -> 
 			return ProvinceRoads.refusal(data, state, str(req.params.get("province", "")))
 		"MANOR_SELL", "MANOR_SEIZE", "MANOR_FOCUS", "MANOR_DEMOLISH", "MANOR_RUSH", "WORKSHOP_RATE":
 			return ActionValidators.validate_manor(data, req, state)
-		"BATTLE_FORMATION":
-			return ActionValidators.validate_formation(data, req, state)
 		"TOWN_WALL":
 			var why := TownWalls.refusal(data, state, String(req.params.get("town", "")))
 			if not Msg.is_ok(why):

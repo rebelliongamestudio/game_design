@@ -331,9 +331,8 @@ council feels about it, which drives opinion drift).
 | Spies | `SPY_SEND`, `SPY_MISSION` |
 | Events | `EVENT_CHOICE` (through `OrderPipeline`) |
 
-The action tables also hold rows that no system executes: `ActionRule.UNBUILT`
-(not built yet) and `ActionRule.RETIRED`. `validate` refuses them before any cost
-(`order.refused.not_built`, or the retired order's own reason), and the model's
+The action tables also hold rows that no system executes yet: `ActionRule.UNBUILT`.
+`validate` refuses them before any cost (`order.refused.not_built`), and the model's
 catalog, its promises and the dossier's tools leave them out by asking
 `ActionRule.executes`. The kinds of `ARMY_TASK` that nothing carries out are refused
 in the same way (`TaskKind.UNBUILT`; `TaskKind.carried_out` gives the others). A code or

@@ -36,9 +36,6 @@ func _constant(of_class: String, constant: String) -> String:
 	fail_test("no class %s" % of_class)
 	return ""
 
-func _not_executed() -> Array:
-	return ActionRule.UNBUILT + ActionRule.RETIRED
-
 func test_every_code_is_executed_or_listed_as_not() -> void:
 	var handled := _executed_codes()
 	for code: String in data.actions:
@@ -46,12 +43,12 @@ func test_every_code_is_executed_or_listed_as_not() -> void:
 			"%s is carried out by a class or a branch in execute, or is listed as not executed" % code)
 
 func test_every_listed_code_has_a_row() -> void:
-	for code: String in _not_executed():
+	for code: String in ActionRule.UNBUILT:
 		assert_true(data.actions.has(code), "%s is a code of the action tables" % code)
 
 func test_an_order_nothing_executes_is_refused_before_any_cost() -> void:
 	var engine := TickEngine.new(data)
-	for code: String in _not_executed():
+	for code: String in ActionRule.UNBUILT:
 		var state := SuiteData.campaign(data, 42)
 		var before := SaveLoad.state_hash(state)
 		var answer := CourtAnswer.new()
@@ -113,7 +110,7 @@ func test_the_model_is_told_the_kinds_of_area_task_that_are_built() -> void:
 func test_the_model_is_not_offered_them() -> void:
 	var catalog := __catalog()
 	assert_string_contains(catalog, "- LEVY_RAISE:")
-	for code: String in _not_executed():
+	for code: String in ActionRule.UNBUILT:
 		assert_false(catalog.contains("- %s:" % code), code)
 
 func test_the_dossier_lists_none_of_them() -> void:
@@ -127,7 +124,7 @@ func test_no_promise_is_recorded_for_one() -> void:
 	var state := SuiteData.campaign(data, 42)
 	var actions := ActionSystem.new(data)
 	var answer := CourtAnswer.new()
-	for code: String in _not_executed() + ["LEVY_RAISE"]:
+	for code: String in ActionRule.UNBUILT + ["LEVY_RAISE"]:
 		answer.promises.append(CourtAnswer.Promise.new("char_marshal", code))
 	actions.apply_court_reaction(answer, state)
 	assert_eq(state.court.promises.map(func(p: RoyalPromise) -> String: return p.order), ["LEVY_RAISE"])
