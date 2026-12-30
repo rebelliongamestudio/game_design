@@ -34,7 +34,7 @@ func _at_day(day: int) -> void:
 
 func _step(day: int) -> Array:
 	_at_day(day)
-	return EnemyAi.step_day(repo, s)
+	return Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s))
 
 
 func _mode(host := main) -> String:

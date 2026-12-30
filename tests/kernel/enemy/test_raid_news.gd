@@ -28,11 +28,10 @@ func test_each_row_reads_back_and_every_value_of_it_shows() -> void:
 
 
 func test_the_raids_day_keeps_its_news_in_order() -> void:
-	var saved: Array = [ROWS[2], ROWS[0], ROWS[1], {"type": "host_mode", "host": "h", "day": 4, "mode": "ADVANCE", "why": "w"}]
+	var saved: Array = [ROWS[2], ROWS[0], ROWS[1]]
 	var journal := DayJournal.new()
 	journal.read({"raids": saved})
 	assert_eq(journal.to_dict()["raids"], saved)
-	assert_true(journal.raids[3] is HostNews.Turn)
 	assert_eq(RaidSystem.news(journal.raids).map(func(news: RaidNews) -> String: return news.kind), [RaidNews.SPOILS, RaidNews.BEGIN])
 	var copy := journal.clone() as DayJournal
 	(copy.raids[2] as RaidNews.Taken).worth = 0

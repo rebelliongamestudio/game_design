@@ -28,7 +28,7 @@ func __step(day: int) -> Array[HostNews]:
 	@warning_ignore("integer_division")
 	s.tick = 1 + (day - 1) / Calendar.DAYS_PER_TICK
 	s.day = 1 + (day - 1) % Calendar.DAYS_PER_TICK
-	return EnemyAi.step_day(repo, s)
+	return Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s))
 
 
 func __appear(host: String) -> int:

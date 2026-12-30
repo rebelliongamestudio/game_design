@@ -53,10 +53,10 @@ static func call_in_guard(state: GameState, host: String) -> void:
 		rejoin(state, key_of(host, CAMP))
 
 
-## `host`, holding a town, sets out if it is time (above); its host_mode event is
-## in `events`, with `left`, the town it leaves. The reserves that hold beside it
+## `host`, holding a town, sets out if it is time (above); that is told with
+## the town it leaves (HostNews.Turn.left). The reserves that hold beside it
 ## go with it: they are set to ADVANCE too, and follow its target (EnemyAi.think).
-static func move_on(repo: DataRepository, state: GameState, host: String, events: Array) -> void:
+static func move_on(repo: DataRepository, state: GameState, host: String) -> void:
 	var mind := HostMind.of(state, host)
 	var days := HostMind.doctrine_of(repo, state, host).hold_days
 	var held := SiegeSystem.occupation_of_host(state, host)
@@ -79,13 +79,13 @@ static func move_on(repo: DataRepository, state: GameState, host: String, events
 		Regiment.edit_of(state, code).host = garrison
 	if held != null:
 		Occupation.edit_of(state, town).hand_to(garrison)
-	__set_out(state, host, town, events)
+	__set_out(repo, state, host, town)
 	mind.aim(String(pick["kind"]), String(pick["id"]))
 	EnemyAi.march_host(repo, state, host)
 	for h: String in HostMind.host_codes(state):
 		var other := HostMind.of(state, h)
 		if HostMind.role_of(repo, state, h) == RaidHost.ROLE_RESERVE and other.mode == HostMind.MODE_HOLD and other.target_id == town:
-			__set_out(state, h, town, events)
+			__set_out(repo, state, h, town)
 
 
 ## The garrison `host` is home and no garrison any longer: its columns are its parent's.
@@ -103,9 +103,8 @@ static func __town_of_ours(repo: DataRepository, state: GameState, host: String)
 		and state.land.realm_of_town(mind.target_id) == SiegeSystem.kingdom_of(repo, state, host) else ""
 
 
-static func __set_out(state: GameState, host: String, town: String, events: Array) -> void:
-	HostMind.set_mode(state, host, HostMind.MODE_ADVANCE, "leaves a garrison and goes on", events)
-	(events.back() as HostNews.Turn).left = town
+static func __set_out(repo: DataRepository, state: GameState, host: String, town: String) -> void:
+	HostIntent.turn(repo, state, host, HostMind.MODE_ADVANCE, "leaves a garrison and goes on", town)
 	HostMind.edit_of(state, host).aim("", "")
 
 

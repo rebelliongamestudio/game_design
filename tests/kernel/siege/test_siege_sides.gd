@@ -118,7 +118,7 @@ func test_reserve_leaving_does_not_free_the_town() -> void:
 	mind.mode = "HOLD"
 	mind.target_kind = "town"
 	mind.target_id = f.town
-	HostMind.set_mode(s, reserve, "WITHDRAW", "test: the reserve goes home", [])
+	HostIntent.turn(repo, s, reserve, "WITHDRAW", "test: the reserve goes home")
 	var ev := HostSieges.settle_day(repo, s, [])
 	assert_true(s.occupations.has(f.town), "the main host still occupies it")
 	assert_eq(_of(ev, "siege_liberated").size(), 0, "nothing freed")
@@ -191,8 +191,8 @@ func test_foe_held_town_is_retaken_through_the_shared_path() -> void:
 	assert_eq(Siege.of_town(s, town), "", "the siege is over")
 	assert_true(SiegeSystem.target_held(repo, s, "town", town), "the crown's again")
 	assert_eq(String(s.ai_hosts[f.main].mode), "RETREAT", "the occupier goes home")
-	assert_eq(HostNews.among(ev).filter(func(e: HostNews.Turn) -> bool:
-		return e.host == f.main and e.mode == "RETREAT" and e.why == "the town was taken back").size(), 1)
+	assert_eq(Play.hosts_told(s).filter(func(e: HostNews) -> bool:
+		return e.host == f.main and e is HostNews.Turn and (e as HostNews.Turn).mode == "RETREAT" and (e as HostNews.Turn).why == "the town was taken back").size(), 1)
 	var taken := _of(ev, "siege_ours_taken")
 	assert_eq(taken.size(), 1, "taken")
 	if taken.size() == 1:

@@ -112,14 +112,13 @@ static func __muster(repo: DataRepository, state: GameState) -> void:
 ##  4. sends every idle column of its own on: those called to a fight for it, an
 ##     advancing, besieging or raiding host's others for the target, a homeward host's
 ##     for its start point (a battle halts a column; the host, not a courier, moves it on).
-## Returns the day's news: who crossed the border, and every change of mode.
+## Who crosses the border, and every change of mode, is told on the bus (HostTold).
 ## Run it once a day, BEFORE the day's tactical substeps (TickEngine); a column
 ## that arrives during them is arrival_substep's.
-static func step_day(repo: DataRepository, state: GameState) -> Array[HostNews]:
-	var events: Array[HostNews] = []
+static func step_day(repo: DataRepository, state: GameState) -> void:
 	__muster(repo, state)
 	EnemyMuster.ensure_depots(repo, state)
-	EnemyHostMarch.ensure_deployments(repo, state, events)
+	EnemyHostMarch.ensure_deployments(repo, state)
 	EnemyAnswer.look(repo, state)
 	var today := state.absolute_day()
 	for code: String in HostMind.host_codes(state):
@@ -134,7 +133,7 @@ static func step_day(repo: DataRepository, state: GameState) -> Array[HostNews]:
 		if mode == HostMind.MODE_ASSEMBLE:
 			if not EnemyMuster.beaten_in_camp(repo, state, code) and mind.kept_home == "" \
 					and not EnemyMuster.musters(repo, state, code) and __lost_battle(repo, state, code, ArmySystem.live_regiments(repo, state, code)):
-				BattleRetreat.send_host_home(repo, state, code, HostMind.MODE_RETREAT, BEATEN, events)
+				BattleRetreat.send_host_home(repo, state, code, HostMind.MODE_RETREAT, BEATEN)
 				continue
 			march_host(repo, state, code)
 			EnemyMuster.rest_day(repo, state, code)
@@ -149,24 +148,24 @@ static func step_day(repo: DataRepository, state: GameState) -> Array[HostNews]:
 				continue
 			EnemyMuster.set_out(repo, state, code)
 			mind.enter(HostMind.MODE_ADVANCE, true)
-			events.append(HostNews.of(HostNews.ADVANCE, code, today))
+			NewsBus.post(repo, state, HostTold.of(HostNews.of(HostNews.ADVANCE, code, today)))
 			continue
-		if mode in HostMind.HOMEWARD and EnemyMuster.come_home(repo, state, code, events):
+		if mode in HostMind.HOMEWARD and EnemyMuster.come_home(repo, state, code):
 			continue
 		if mode == HostMind.MODE_TRUCE:
 			if __truce_holds(state, code):
 				mind.owe_meal(today)
 				continue
 			mode = HostMind.MODE_ADVANCE
-			HostMind.set_mode(state, code, mode, "the truce is out", events)
+			HostIntent.turn(repo, state, code, mode, "the truce is out")
 		mind.owe_meal(today)
 		if mode in HostMind.TARGETING:
 			var why := should_retreat(repo, state, code, true)
 			if why != "":
-				BattleRetreat.send_host_home(repo, state, code, HostMind.MODE_RETREAT, why, events)
+				BattleRetreat.send_host_home(repo, state, code, HostMind.MODE_RETREAT, why)
 				continue
 			if _overstayed(repo, state, code, today):
-				BattleRetreat.send_host_home(repo, state, code, HostMind.MODE_WITHDRAW, "its days over the border are done", events)
+				BattleRetreat.send_host_home(repo, state, code, HostMind.MODE_WITHDRAW, "its days over the border are done")
 				continue
 		if mode == HostMind.MODE_ADVANCE and mind.target_id != "" and not mind.is_weak():
 			var next := arrival_mode(repo, state, code)
@@ -180,23 +179,21 @@ static func step_day(repo: DataRepository, state: GameState) -> Array[HostNews]:
 				# runs after step_day); home only if nothing else is worth it
 				mind.choose_again()
 			elif next != "":
-				HostMind.set_mode(state, code, next, _arrival_why(next), events)
+				HostIntent.turn(repo, state, code, next, _arrival_why(next))
 				if next == HostMind.MODE_DEPLOYING:
 					EnemyHostMarch.start_deployment(repo, state, code)
 					SiegeOpening.ensure_for(repo, state, code)
 		march_host(repo, state, code)
 		if mind.mode == HostMind.MODE_DEPLOYING:
-			EnemyHostMarch.update_deployment(repo, state, code, events)
+			EnemyHostMarch.update_deployment(repo, state, code)
 	# a reserve besieging or holding beside a main host that turned home today
 	# follows it now, before the day's battles
-	HostSieges.follow_main(repo, state, events)
-	return events
+	HostSieges.follow_main(repo, state)
 
 
 ## Apply physical arrivals after a tactical movement substep. Daily feeding,
 ## retreat checks and thinking remain in step_day.
-static func arrival_substep(repo: DataRepository, state: GameState, march_entries: Dictionary[String, DayColumn] = {}) -> Array[HostNews]:
-	var events: Array[HostNews] = []
+static func arrival_substep(repo: DataRepository, state: GameState, march_entries: Dictionary[String, DayColumn] = {}) -> void:
 	for code: String in HostMind.host_codes(state):
 		var mind := HostMind.edit_of(state, code)
 		if mind.mode == HostMind.MODE_ADVANCE and mind.target_id != "" and not mind.is_weak():
@@ -207,7 +204,7 @@ static func arrival_substep(repo: DataRepository, state: GameState, march_entrie
 			elif next == ARRIVAL_LOST:
 				mind.choose_again()
 			elif next != "":
-				HostMind.set_mode(state, code, next, _arrival_why(next), events)
+				HostIntent.turn(repo, state, code, next, _arrival_why(next))
 				if next == HostMind.MODE_DEPLOYING:
 					# no record here: a slice's work changes no body or personnel, so the
 					# militia rises as the day's siege settles (HostSieges.settle_day)
@@ -225,14 +222,12 @@ static func arrival_substep(repo: DataRepository, state: GameState, march_entrie
 			if EnemyHostMarch.station_at_town(repo, state, c, town, occupation) and march_entries.has(c):
 				ArmyMarch.retire_column(march_entries[c], state.foes[c])
 		if mode == HostMind.MODE_DEPLOYING:
-			EnemyHostMarch.update_deployment(repo, state, code, events)
-	return events
+			EnemyHostMarch.update_deployment(repo, state, code)
 
 
 ## --- choosing -------------------------------------------------------
 
-## A host's decision; returns its events ({type: "host_mode", host, mode,
-## why, day} when it turns to WITHDRAW or leaves a raid, else none). A host in ADVANCE
+## A host's decision, told when it turns to WITHDRAW or leaves a raid (HostIntent). A host in ADVANCE
 ## thinks, and one that raids while the crown besieges a town of its realm: it leaves the
 ## raid only to relieve that town. A reserve follows the first main host EVERY call: it takes the main
 ## host's target (WITHDRAWs when the main host goes home, waits while it has
@@ -245,58 +240,53 @@ static func arrival_substep(repo: DataRepository, state: GameState, march_entrie
 ## (ai_target_overlap_permille, 1000: a ban); with none worth more than 0 it
 ## WITHDRAWs. On half rations it chooses nothing and does not go home for want of a target. A chosen target sends every column of the host marching for it at
 ## once (no courier); a withdrawal sends it home.
-static func think(repo: DataRepository, state: GameState, host_code: String) -> Array[HostNews]:
-	var events: Array[HostNews] = []
+static func think(repo: DataRepository, state: GameState, host_code: String) -> void:
 	if not state.ai_hosts.has(host_code):
-		return events
+		return
 	var mind := HostMind.edit_of(state, host_code)
 	var raiding := mind.mode == HostMind.MODE_RAID
 	if not (mind.mode == HostMind.MODE_ADVANCE or (raiding and not EnemyRelief.besieged(repo, state, host_code).is_empty())):
-		return events
+		return
 	var today := state.absolute_day()
 	var pick: Dictionary = {}
 	var why := "nothing within reach is worth taking"
 	if HostMind.role_of(repo, state, host_code) == RaidHost.ROLE_RESERVE:
 		var lead := _main_mind(repo, state)
 		if lead == null:
-			return events                # no main host out yet: the reserve waits
+			return                # no main host out yet: the reserve waits
 		if lead.mode in HostMind.HOMEWARD:
 			why = "the main host is going home"
 		elif lead.target_id == "" or mind.is_weak():
-			return events
+			return
 		else:
 			pick = {"kind": lead.target_kind, "id": lead.target_id}
 		mind.think_on(today)
 	else:
 		if mind.is_weak() or mind.target_id != "" and today - mind.think_day < int(repo.bal("ai_think_days")):
-			return events
+			return
 		if not Units.may_withdraw(state, EnemyTargets.anchor_of(repo, state, host_code)):
-			return events
+			return
 		mind.think_on(today)
 		pick = EnemyTargets.choose_target(repo, state, host_code)
 	if raiding:
 		if String(pick.get("kind", "")) != HostMind.KIND_RELIEF:
-			return events
-		HostMind.set_mode(state, host_code, HostMind.MODE_ADVANCE, "goes to relieve a town", events)
+			return
+		HostIntent.turn(repo, state, host_code, HostMind.MODE_ADVANCE, "goes to relieve a town")
 	if pick.is_empty():
 		mind.aim("", "")
-		HostMind.set_mode(state, host_code, HostMind.MODE_WITHDRAW, why, events)
+		HostIntent.turn(repo, state, host_code, HostMind.MODE_WITHDRAW, why)
 	else:
 		mind.aim(String(pick["kind"]), String(pick["id"]))
 	march_host(repo, state, host_code)
-	return events
 
 
 ## Every host's decision of the day: the hosts with targets of their own in
 ## code order, one that holds a town deciding whether to go on from it
 ## (EnemyGarrison.move_on), then the reserves, so a reserve follows today's main target.
-## Returns the decisions' events.
 ## The day itself takes the hosts one a part, by the same two (TickEngine.__think_next).
-static func think_day(repo: DataRepository, state: GameState) -> Array[HostNews]:
-	var events: Array[HostNews] = []
+static func think_day(repo: DataRepository, state: GameState) -> void:
 	for h in thinkers(repo, state):
-		events.append_array(decide(repo, state, h))
-	return events
+		decide(repo, state, h)
 
 
 ## The hosts that decide today, in the order in which they do (think_day).
@@ -308,14 +298,13 @@ static func thinkers(repo: DataRepository, state: GameState) -> Array[String]:
 	return out + reserves
 
 
-## One host's decision of the day; its events.
-static func decide(repo: DataRepository, state: GameState, host_code: String) -> Array[HostNews]:
+## One host's decision of the day.
+static func decide(repo: DataRepository, state: GameState, host_code: String) -> void:
 	if state.ai_hosts.has(host_code) and state.ai_hosts[host_code].mode == HostMind.MODE_HOLD \
 			and HostMind.role_of(repo, state, host_code) != RaidHost.ROLE_RESERVE:
-		var events: Array[HostNews] = []
-		EnemyGarrison.move_on(repo, state, host_code, events)
-		return events
-	return think(repo, state, host_code)
+		EnemyGarrison.move_on(repo, state, host_code)
+	else:
+		think(repo, state, host_code)
 
 
 ## --- the warnings -----------------------------------------------

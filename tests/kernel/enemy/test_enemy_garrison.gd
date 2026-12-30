@@ -57,7 +57,7 @@ func _think_after(s: GameState, days: int) -> Array:
 	while s.day > Calendar.DAYS_PER_TICK:
 		s.day -= Calendar.DAYS_PER_TICK
 		s.tick += 1
-	return EnemyAi.think_day(repo, s)
+	return Play.hosts_tell(s, EnemyAi.think_day.bind(repo, s))
 
 
 func _fit(s: GameState, host: String) -> int:

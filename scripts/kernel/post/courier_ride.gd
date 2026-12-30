@@ -96,4 +96,3 @@ class Spy:
 	var place: Variant = ""   ## he is bound for, a message
 	@export_group(UNLESS_AT_REST)
 	var missive := 0                     ## the letter that tells what he saw
-	var host_food: Array[HostNews] = []  ## and what he learnt of the hosts' food

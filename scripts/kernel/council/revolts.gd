@@ -102,7 +102,7 @@ static func end(repo: DataRepository, state: GameState, verdict: String, reason:
 	for province in rebel_lands(repo, state):
 		__land_home(repo, state, province, Msg.make("territory.reason.revolt_over"))
 	for host in __hosts(state):
-		HostMind.set_mode(state, host, HostMind.MODE_WITHDRAW, "the revolt is over", [])
+		HostIntent.turn(repo, state, host, HostMind.MODE_WITHDRAW, "the revolt is over", "", HostNews.Turn.WAR_OVER)
 
 
 ## The king lost `days` before he could answer them: they rose so much earlier, and their host has

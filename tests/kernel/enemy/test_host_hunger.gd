@@ -99,7 +99,7 @@ func test_on_half_rations_it_eats_half_and_attacks_nobody() -> void:
 	EnemyAi.step_day(repo, s)
 	assert_ne(s.foes[column].order, ArmySystem.ORDER_MARCH, "it halts where it is")
 	HostMind.edit_of(s, main).aim("", "")
-	assert_eq(EnemyAi.think(repo, s, main), [], "it stands, and does not go home for want of a target")
+	assert_eq(Play.hosts_tell(s, EnemyAi.think.bind(repo, s, main)), [], "it stands, and does not go home for want of a target")
 	assert_eq(__mind().mode, HostMind.MODE_ADVANCE)
 	assert_eq(s.ai_hosts[main].target_id, "", "nor takes one")
 

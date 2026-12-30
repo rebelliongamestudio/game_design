@@ -219,9 +219,9 @@ func test_foes_withdraw_when_nothing_is_worth_it() -> void:
 	var appear := _first_appear()
 	_play_through(engine, s, appear - 1)
 	_day(engine, s)
-	var modes: Array = engine.day_ai.filter(func(e: HostNews) -> bool:
+	var modes: Array = engine.host_news.filter(func(e: HostNews) -> bool:
 		return e is HostNews.Turn and (e as HostNews.Turn).mode == "WITHDRAW")
-	assert_gt(modes.size(), 0, "the day's events on the engine (day_ai)")
+	assert_gt(modes.size(), 0, "the day's events on the engine (host_news)")
 	for h: String in HostMind.host_codes(s):
 		if String(s.ai_hosts[h].mode) != "ASSEMBLE":
 			assert_eq(String(s.ai_hosts[h].mode), "WITHDRAW", h + " goes home")
@@ -263,7 +263,7 @@ func _invade(engine: TickEngine, s: GameState, days: int) -> Dictionary:
 	for n in days:
 		var today := s.absolute_day()
 		_day(engine, s)
-		seen["events"].append_array(engine.day_ai)
+		seen["events"].append_array(engine.host_news)
 		for h: String in HostMind.host_codes(s):
 			var m: HostMind = s.ai_hosts[h]
 			if String(m.target_id) != "":
@@ -329,8 +329,8 @@ func test_the_minds_and_their_letters_draw_no_random_number() -> void:
 	for d in range(_first_appear() - int(repo.bal("raid_rumour_lead_days")), _first_appear() + 12):
 		s.day = d
 		var before: Dictionary = s.rng.to_dict()
-		var ev := EnemyAi.step_day(repo, s)
-		ev.append_array(EnemyAi.think_day(repo, s))
+		var ev := Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s))
+		ev.append_array(Play.hosts_tell(s, EnemyAi.think_day.bind(repo, s)))
 		var letters: Array = EnemyAi.warnings(repo, s)
 		letters.append(MissiveWriter.host_news(repo, s, ev))
 		events += ev.size()
@@ -400,7 +400,7 @@ func test_a_garrisoned_target_is_besieged_on_arrival_without_a_battle() -> void:
 	for n in 20:
 		var today := s.absolute_day()
 		_day(engine, s)
-		var siege := engine.day_ai.filter(func(e: HostNews) -> bool:
+		var siege := engine.host_news.filter(func(e: HostNews) -> bool:
 			return e is HostNews.Turn and e.host == main and (e as HostNews.Turn).mode == "SIEGE")
 		if not siege.is_empty():
 			arrived = today

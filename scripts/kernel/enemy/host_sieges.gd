@@ -29,14 +29,13 @@ extends RefCounted
 ##     town's stores unless it was beaten there (EnemyHostMarch.empty_town);
 ##  4. a host that left its siege any other way (beaten, hungry: EnemyAi) has
 ##     it told once as lifted.
-## Every mode change is HostMind.set_mode's, its host_mode event ({type}) among
-## the returned news as a HostNews.Turn. The siege's own are SiegeNews; after a siege_fallen comes its
+## Every change of mode is HostIntent's, which tells it itself. Returned is the sieges' own news; after a siege_fallen comes its
 ## cost (DefeatSystem.on_town_lost).
 static func settle_day(repo: DataRepository, state: GameState, battle_events: Array[BattleNews] = []) -> Array[WarNews]:
 	var events: Array[WarNews] = []
 	var besieged := TownMilitia.listed(state)
-	EnemyHostMarch.ensure_deployments(repo, state, events)
-	follow_main(repo, state, events)
+	EnemyHostMarch.ensure_deployments(repo, state)
+	follow_main(repo, state)
 	for h: String in HostMind.host_codes(state):
 		var mind := HostMind.of(state, h)
 		var mode := mind.mode
@@ -67,7 +66,7 @@ static func settle_day(repo: DataRepository, state: GameState, battle_events: Ar
 ## when the main host goes home. Run by settle_day and again at the end of
 ## EnemyAi.step_day, so a reserve follows its main host home the SAME day,
 ## before the day's battles (a host going home strikes no more blows).
-static func follow_main(repo: DataRepository, state: GameState, events: Array) -> void:
+static func follow_main(repo: DataRepository, state: GameState) -> void:
 	var lead := HostMind.main_host(repo, state)
 	if lead == "":
 		return
@@ -77,10 +76,10 @@ static func follow_main(repo: DataRepository, state: GameState, events: Array) -
 			continue
 		var mode: String = state.ai_hosts[h].mode
 		if mode == HostMind.MODE_SIEGE and main_mode == HostMind.MODE_HOLD:
-			HostMind.set_mode(state, h, HostMind.MODE_HOLD, "holds the town with the main host", events)
+			HostIntent.turn(repo, state, h, HostMind.MODE_HOLD, "holds the town with the main host")
 			Siege.drop(state, h)
 		elif mode in [HostMind.MODE_DEPLOYING, HostMind.MODE_SIEGE, HostMind.MODE_HOLD] and main_mode in [HostMind.MODE_WITHDRAW, HostMind.MODE_RETREAT]:
-			BattleRetreat.send_host_home(repo, state, h, main_mode, "the main host is going home", events)
+			BattleRetreat.send_host_home(repo, state, h, main_mode, "the main host is going home")
 
 
 ## A HOLD host: when the town's manor is another house's again (taken back)
@@ -98,5 +97,5 @@ static func __hold_day(repo: DataRepository, state: GameState, h: String, events
 		why = "no column left to hold the town"
 	if why == "":
 		return
-	BattleRetreat.send_host_home(repo, state, h, HostMind.MODE_RETREAT, why, events)
+	BattleRetreat.send_host_home(repo, state, h, HostMind.MODE_RETREAT, why)
 	SiegeSystem.liberate(repo, state, h, "retreat", events)

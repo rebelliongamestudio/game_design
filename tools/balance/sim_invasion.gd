@@ -146,7 +146,7 @@ func _init() -> void:
 			elif defence != "none":
 				lines.append("  DEFENCE none set: the main host chose %s %s, not a town" % [
 					s.ai_hosts[main].target_kind, town])
-		for told in engine.day_ai:
+		for told in engine.host_news:
 			var e := told.to_dict()
 			if String(e.get("type", "")) in ["host_mode", "host_advance"]:
 				lines.append("  AI     %s -> %s (%s)" % [e.get("host", ""), e.get("mode", "ADVANCE"), e.get("why", "sets out")])

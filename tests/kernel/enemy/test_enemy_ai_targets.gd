@@ -430,7 +430,7 @@ func test_a_host_held_in_a_battle_chooses_when_it_is_free() -> void:
 	s.battles.append(Battle.from_dict({"id": 900, "att": [anchor], "def": []}))
 	assert_false(Units.may_withdraw(s, anchor), "its battle holds it")
 	_at_day(s, d0 + int(repo.bal("ai_think_days")))
-	assert_eq(EnemyAi.think(repo, s, host), [])
+	assert_eq(Play.hosts_tell(s, EnemyAi.think.bind(repo, s, host)), [])
 	assert_eq(String(mind.mode), "ADVANCE", "it does not go home for being held")
 	assert_eq(String(mind.target_id), target, "it keeps its target")
 	s.battles.clear()
@@ -538,7 +538,7 @@ func test_retreat_on_low_morale_and_on_hunger() -> void:
 	# The check anticipates the day-end meal: it will leave 2 days in hand
 	@warning_ignore("integer_division")
 	Regiment.edit_of(s, c0).supplies = (3 * use2 + 29) / 30 - 1 + bite
-	var events := EnemyAi.step_day(repo, s)
+	var events := Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s))
 	assert_eq(String(s.ai_hosts[host].mode), "RETREAT")
 	assert_true(events.any(func(e: HostNews) -> bool:
 		return e is HostNews.Turn and e.host == host \
@@ -603,7 +603,7 @@ func test_arrival_at_a_garrisoned_town_sits_down_to_a_siege() -> void:
 	var mine: String = _mine()[0]
 	_place_mine(s, mine, at, ArmySystem.ORDER_GARRISON)
 	assert_eq(ArmyGround.garrison_town(repo, s, mine), town)
-	var events := EnemyAi.step_day(repo, s)
+	var events := Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s))
 	assert_eq(String(s.ai_hosts[host].mode), "SIEGE")
 	assert_true(events.any(func(e: HostNews) -> bool:
 		return e is HostNews.Turn and (e as HostNews.Turn).mode == "SIEGE"))
@@ -643,7 +643,7 @@ func test_arrival_at_a_lost_target_chooses_again() -> void:
 	_aim(s, host, "town", town)
 	_place_host(s, host, _town_m(town))
 	s.land.move_province(repo.burgs[town].province_code, repo.resolve_realm("raider_realm"))
-	var ev := EnemyAi.step_day(repo, s)
+	var ev := Play.hosts_tell(s, EnemyAi.step_day.bind(repo, s))
 	var mind: HostMind = s.ai_hosts[host]
 	assert_eq(String(mind.mode), "ADVANCE", "not home for good")
 	assert_eq(String(mind.target_id), "", "the lost target dropped")
@@ -999,13 +999,13 @@ func test_think_withdraw_is_an_event() -> void:
 	var s := _field(_appear(_host("main")))
 	var host := _host("main")
 	repo.balance["ai_target_reach_km"] = 0.0
-	var events := EnemyAi.think(repo, s, host)
+	var events := Play.hosts_tell(s, EnemyAi.think.bind(repo, s, host))
 	assert_eq(String(s.ai_hosts[host].mode), "WITHDRAW")
 	assert_eq(events.size(), 1)
 	var turn: HostNews.Turn = events[0]
 	assert_eq([turn.kind, turn.host, turn.mode, turn.day], [HostNews.TURN, host, "WITHDRAW", s.absolute_day()])
 	assert_ne(turn.why, "", "with its reason")
-	assert_eq(EnemyAi.think(repo, s, host), [], "a host already going home thinks no more")
+	assert_eq(Play.hosts_tell(s, EnemyAi.think.bind(repo, s, host)), [], "a host already going home thinks no more")
 
 
 ## The AI walks a target's march only as far as can matter: march_days_between

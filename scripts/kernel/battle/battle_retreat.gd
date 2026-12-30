@@ -258,9 +258,8 @@ static func call_off(state: GameState, id: int, repo: DataRepository = null, vic
 
 
 ## A host turns for home (`mode`, RETREAT or WITHDRAW) and its columns set out there at once.
-static func send_host_home(repo: DataRepository, state: GameState, host: String, mode: String, why: String,
-		events: Array) -> void:
-	HostMind.set_mode(state, host, mode, why, events)
+static func send_host_home(repo: DataRepository, state: GameState, host: String, mode: String, why: String) -> void:
+	HostIntent.turn(repo, state, host, mode, why)
 	march_host_home(repo, state, host)
 
 

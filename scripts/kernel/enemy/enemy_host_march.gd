@@ -7,10 +7,8 @@ extends RefCounted
 
 ## Deduct after all battles, from the current custody holders, once per day. What the land gives the hungry (HostHunger)
 ## and what its road brings a host (HostRoad) come first, so that it eats today's bread today; then the day's hunger.
-## The day's news: a HostNews.Food for a road cut today or open again, of a host that is
-## at war still: one beaten to the last man or on its way home has no more use for it.
-static func eat_day(repo: DataRepository, state: GameState) -> Array[HostNews]:
-	var events: Array[HostNews] = []
+## A road cut today or open again is told (HostNews.Food), of a host that is at war still: one beaten to the last man or on its way home has no more use for it.
+static func eat_day(repo: DataRepository, state: GameState) -> void:
 	HostHunger.forage_day(repo, state)
 	var foes: SupplyLines.Foes = null
 	for code: String in HostMind.host_codes(state):
@@ -27,13 +25,12 @@ static func eat_day(repo: DataRepository, state: GameState) -> Array[HostNews]:
 				var road: HostNews.Food = HostNews.of(HostNews.FOOD, code, state.absolute_day())
 				road.news = EnemyFood.OPEN if cut == null else EnemyFood.CUT
 				road.by = was.by if cut == null else cut.by
-				events.append(road)
+				NewsBus.post(repo, state, HostTold.of(road))
 			_eat(repo, state, code, int(repo.bal("host_half_ration_permille")) if mind.is_weak() else 1000)
 			HostHunger.settle_day(repo, state, code, fed)
 		else:
 			_eat(repo, state, code)
 		HostMind.edit_of(state, code).ate(state.absolute_day())
-	return events
 
 ## Today's wagons come to `host` (HostRoad), past what of the crown's stands on its road (`foes`, HostRoad.blockers); a cut
 ## begun or ended is noted on its mind. The columns that were brought their day's whole ration, code -> true.
@@ -134,8 +131,8 @@ static func occupation_column(repo: DataRepository, state: GameState, host: Stri
 
 ## A host that is at a siege and has no deployment yet gets one, from where its columns really stand, and the town's
 ## record is opened when it has none (SiegeOpening), as for a siege already running. No time passes and no day's cursor
-## is touched. Called as a save is loaded and before the day's battles.
-static func ensure_deployments(repo: DataRepository, state: GameState, events: Array = []) -> void:
+## is touched. Called before the day's battles; in a reign that is played every such host has its deployment already.
+static func ensure_deployments(repo: DataRepository, state: GameState) -> void:
 	var begun: Array[String] = []
 	for h: String in HostMind.host_codes(state):
 		var found := HostMind.of(state, h)
@@ -144,8 +141,8 @@ static func ensure_deployments(repo: DataRepository, state: GameState, events: A
 		begun.append(h)
 		start_deployment(repo, state, h)
 		if HostMind.of(state, h).mode == HostMind.MODE_SIEGE:
-			HostMind.set_mode(state, h, HostMind.MODE_DEPLOYING, "restoring deployment from actual column positions", events)
-		update_deployment(repo, state, h, events)
+			HostIntent.turn(repo, state, h, HostMind.MODE_DEPLOYING, "restoring deployment from actual column positions")
+		update_deployment(repo, state, h)
 	for h in begun:
 		SiegeOpening.ensure_for(repo, state, h, false)
 
@@ -156,11 +153,11 @@ static func start_deployment(_repo: DataRepository, state: GameState, host: Stri
 
 ## Establishing a siege is a physical deployment, not a roll call of every
 ## original column. Late columns keep marching and contribute only on arrival.
-static func update_deployment(repo: DataRepository, state: GameState, host: String, events: Array) -> void:
+static func update_deployment(repo: DataRepository, state: GameState, host: String) -> void:
 	var town := HostMind.of(state, host).deployment.town
 	for c: String in ArmySystem.live_regiments(repo, state, host):
 		if not SiegeGround.deployed_at(repo, state, c, town):
 			continue
 		HostMind.edit_of(state, host).complete_deployment(state.absolute_day())
-		HostMind.set_mode(state, host, HostMind.MODE_SIEGE, "leading columns deployed at the town", events)
+		HostIntent.turn(repo, state, host, HostMind.MODE_SIEGE, "leading columns deployed at the town")
 		return

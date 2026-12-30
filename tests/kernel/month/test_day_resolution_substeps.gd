@@ -578,11 +578,9 @@ func test_a_day_saved_in_the_older_form_reads_the_same() -> void:
 	row["march_entries"] = {code: state.regiments[code].to_dict().merged({"finish_today": false})}
 	row["march_budgets"] = {code: 767}
 	row["journal"]["missive_start"] = 4
-	row["journal"]["reports"] = [{"kind": "host_events", "events": [{"type": "host_advance", "host": "h", "day": 3}]},
-		{"kind": "attack_ended", "said": {"key": "gone"}}]
+	row["journal"]["reports"] = [{"kind": "attack_ended", "said": {"key": "gone"}}]
 	var day := DayResolution.of_saved(row)
 	assert_eq(day.march_entries[code].day_budget_m, 767)
-	assert_eq(StateRecord.save_list(day.journal.host_events), [{"type": "host_advance", "host": "h", "day": 3}])
 	assert_eq(day.journal.attacks_ended, [{"key": "gone"}])
 	var again := day.to_dict()
 	for gone: String in ["marching_codes", "march_budgets"]:

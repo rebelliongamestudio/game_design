@@ -68,6 +68,22 @@ static func tell(repo: DataRepository, s: GameState, events: Array[BattleNews]) 
 	s.day_resolution = before
 
 
+## What the enemy's hosts did while `run` ran, as the letters hear it (HostTold); what waited before is dropped.
+static func hosts_tell(s: GameState, run: Callable) -> Array[HostNews]:
+	hosts_told(s)
+	run.call()
+	return hosts_told(s)
+
+
+## What the letters have heard of the enemy's hosts and not told yet; their inbox is empty then.
+static func hosts_told(s: GameState) -> Array[HostNews]:
+	var out: Array[HostNews] = []
+	for news in NewsBus.collect(s, LettersNews.NAME):
+		if news is HostTold:
+			out.append((news as HostTold).what)
+	return out
+
+
 ## The day's battle events of a storm that took `town`: its defenders have broken and leave, and
 ## its besiegers kept the field. The sieges' day run on them takes the town.
 static func storm_won(repo: DataRepository, s: GameState, town: String) -> Array[BattleNews]:

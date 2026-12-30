@@ -20,7 +20,6 @@ func test_each_ride_is_read_back_in_its_class() -> void:
 	report.battle_place = "the ford"
 	var spy := CourierRide.Spy.new()
 	spy.missive = 3
-	spy.host_food = HostNews.of_rows([{"type": HostNews.FOOD, "host": "H", "day": 4, "news": EnemyFood.FOUND, "by": ""}])
 	rides.append_array([CourierRide.Orders.new(), orders, decree, summons, waste, report, spy])
 	var journal := DayJournal.new()
 	journal.couriers = rides

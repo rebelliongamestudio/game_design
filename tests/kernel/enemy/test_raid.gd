@@ -96,10 +96,8 @@ func _of(events: Array, kind: String) -> Array:
 	return events.filter(func(e: Variant) -> bool: return e.get("kind") == kind)
 
 
-func _modes(events: Array, host: String, mode: String) -> Array:
-	var rows := events.map(func(e: Variant) -> Dictionary: return e if e is Dictionary else (e as WarNews).to_dict())
-	return rows.filter(func(e: Dictionary) -> bool:
-		return String(e.get("type", "")) == "host_mode" and String(e["host"]) == host and String(e["mode"]) == mode)
+func _modes(events: Array[HostNews], host: String, mode: String) -> Array:
+	return events.filter(func(e: HostNews) -> bool: return e is HostNews.Turn and e.host == host and (e as HostNews.Turn).mode == mode)
 
 
 func _last_log(s: GameState) -> Change.Entry:
@@ -431,7 +429,7 @@ func test_a_host_that_stripped_its_manor_chooses_again() -> void:
 		RaidSystem.day_take(repo, s, h)
 	assert_true(RaidSystem.stripped(repo, s, cell), "thirty days take the manor's share")
 	var events := RaidSystem.settle_day(repo, s)
-	assert_eq(_modes(events, h, "ADVANCE").size(), 1, "it sets out again (a host_mode event)")
+	assert_eq(_modes(Play.hosts_told(s), h, "ADVANCE").size(), 1, "it sets out again (a host_mode event)")
 	var mind: HostMind = s.ai_hosts[h]
 	assert_eq(String(mind.mode), "ADVANCE")
 	assert_eq(String(mind.target_id), "", "the stripped manor is dropped")

@@ -1,7 +1,7 @@
 class_name HostNews
-extends WarNews
-## Something a host of the enemy's did, or that is learnt of its food: in the hosts' list of the day
-## (DayJournal.host_events), and what a siege brought in the sieges' (WarNews). By itself: it crossed the border.
+extends StateRecord
+## Something a host of the enemy's did, or that is learnt of its food, told on the bus (HostTold). By itself: it
+## crossed the border.
 ## The save calls the kind `type`.
 
 const ADVANCE := "host_advance"
@@ -55,29 +55,18 @@ static func of_rows(rows: Array) -> Array[HostNews]:
 	return out
 
 
-## What the hosts did among `news`.
-static func among(news: Array[WarNews]) -> Array[HostNews]:
-	var out: Array[HostNews] = []
-	for one in news:
-		if one is HostNews:
-			out.append(one)
-	return out
-
-
-static func copy_of(news: Array[HostNews]) -> Array[HostNews]:
-	var out: Array[HostNews] = []
-	for one in news:
-		out.append(one.clone() as HostNews)
-	return out
-
-
-## It turned to something else (HostMind.set_mode).
+## It turned to something else (HostIntent).
 class Turn:
 	extends HostNews
+	## The causes that are noted: what the king knows already, for he was there.
+	const TERMS := "terms"         ## its commander agreed to it (BattleEnvoys)
+	const WAR_OVER := "war_over"   ## the revolt is over (Revolts.end)
+
 	var mode := ""
 	var why := ""
 	@export_group(UNLESS_AT_REST)
 	var left := ""   ## the town it goes on from, a garrison in it; "" for none
+	var cause := ""  ## one of those above, "" for any other
 
 
 ## News of its food (EnemyFood).

@@ -29,5 +29,6 @@ static func table() -> NewsTable:
 		UnitLeftService: {GroupsNews: ON_TURN},
 		UnitLeft: {RaidListener: ON_TURN, StoryNews: ON_TURN},
 		RegimentTold: {LettersNews: ON_TURN},
+		HostTold: {LettersNews: ON_TURN},
 		BattleOver: {StoryNews: ON_TURN, LettersNews: ON_TURN, OutsideNews: ON_TURN},
 	})
