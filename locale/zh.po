@@ -13100,7 +13100,7 @@ msgid "data.chapter_choice.c0_38f.holiday.effects.2"
 msgstr "给整个河谷放的一天假"
 
 msgid "data.chapter_choice.c0_38f.holiday.effects.3"
-msgstr "一天假花掉一百车"
+msgstr "一天假花掉两千"
 
 msgid "data.chapter_choice.c0_38f.holiday.label"
 msgstr "给河谷放一天假"
