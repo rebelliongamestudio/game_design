@@ -239,13 +239,14 @@ func _offer_parley(state: GameState, id: int) -> Progress:
 	return offer
 
 
-## The day's work on the manors' buildings and the towns' walls, and what the realm learns. Returns the
+## The day's work on the manors' buildings and the towns' walls, new and battered, and what the realm learns. Returns the
 ## buildings finished; a wall that stands and a thing mastered are told by letter.
 func __work_day(state: GameState) -> Array:
 	for thing in Learnings.settle_day(data, state):
 		MissiveLog.add(data, state, RealmLetters.mastered(data, state, thing))
 	for town in TownWalls.work_day(data, state):
 		MissiveLog.add(data, state, RealmLetters.wall_stands(state, town))
+	WallMending.work_day(data, state)
 	return ManorBuildings.advance_works(data, state)
 
 

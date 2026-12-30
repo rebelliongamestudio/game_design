@@ -231,6 +231,7 @@ static func leave(state: GameState, host: String) -> void:
 		var rec := edit_of(state, id)
 		rec.remove_host(host)
 		if rec.hosts.is_empty():
+			WallDamage.leave(state, rec)
 			rec.reset_figures()
 
 
@@ -272,6 +273,13 @@ func has_blockade() -> bool:
 ## Whether the town has agreed to open its gates and nobody fights for it meanwhile.
 func has_agreed() -> bool:
 	return terms != null and terms.stands()
+
+
+## The works as an earlier siege left them (WallDamage): they are not whole when this one opens.
+func meet(damage: WallDamage) -> void:
+	touch()
+	integrity = damage.integrity
+	breach = damage.breach
 
 
 ## The walls as a battle sees them: 0 once breached.
@@ -339,12 +347,11 @@ func reset_figures() -> void:
 	engines_built = 0
 	engine_work = 0
 	engine_wear = 0
-	breach = false
 	ladders = 0
 	quiet_days = 0
 	mine = 0
 	tunnel = null
-	for f: String in ["engines_built", "engine_work", "engine_wear", "breach", "ladders", "quiet_days"]:
+	for f: String in ["engines_built", "engine_work", "engine_wear", "ladders", "quiet_days"]:
 		_hold(f)
 
 

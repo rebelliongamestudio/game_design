@@ -505,7 +505,7 @@ A check at the border costs it time, not the war.
 - **The town's card** says all this, whichever side has it (`OccupationCard`): since when, whose it was or who took it, and, in a rebel town, what holding it is worth in the war.
 - **A besieged town's card** says who besieges it, for how long, how many of the ways in are closed, how the walls look and how far the ladders are, for a town of the king's and for one he besieges. A siege between other realms is not told.
 - **The map shows the engines** of such a siege: while the besiegers have any standing, one or two trebuchets are drawn before the walls, on the side where the king sees besiegers.
-- **The map shows the ladders, the storm and the breach** of such a siege. While ladders are made a trestle with a few stands beside the engines; it is full once they are ready. While the town is stormed over its walls the ladders lean on the wall. When the walls are breached a stretch of them is down, and it stays down until the siege is over.
+- **The map shows the ladders, the storm and the breach** of such a siege. While ladders are made a trestle with a few stands beside the engines; it is full once they are ready. While the town is stormed over its walls the ladders lean on the wall. When the walls are breached a stretch of them is down, and it stays down until the breach is mended ("Mending the walls").
 - **The map shows the besiegers** drawn up round the town, facing it, with their tents behind them (`ART_DIRECTION.md`, "The pieces"). Where they are drawn is a look: the blockade, sight and every distance go by where the kernel has them.
 - **Far out the map marks the town** while a siege of the king's, or of a town of his, stands: a tower in a ring of as many pieces as it has ways in, those that are shut in ink.
 
@@ -584,6 +584,15 @@ The first day of a siege of the crown's capital, by a foreign host or the rebels
   - The king's order is then refused, or lapses when it arrives, and says why; a host waits.
   - A storm that is ordered is called off on the day the food runs out. One under way is broken off in the morning when nobody in it can attack any more: no side has won it, and the ladders are kept.
   - The crown's commander writes so that day, his letters say that he waits for supplies, and the storm needs a new order. A host storms again by its doctrine once it is fed.
+
+### Mending the walls
+
+When a siege ends, however it ends, what is left of the works stays with the town (`WallMending`), and the townsmen mend it. It costs nobody gold and needs no order, and it is the same whoever holds the town.
+
+- **A breach** is mended from the ground up in `wall_mend_days` days (`data/realm/balance.csv`). It stands open until the works are back at `wall_breach_closes_permille`, half the days as the values are. Until then the works are worth nothing to the defenders of a new siege, and a storm needs no ladders. From then on they are worth more each day.
+- **Works battered but not breached** are mended from where they stand, in their share of those days.
+- **A new siege** begins with the works as they stand, and under siege only its defenders mend them. A breach that was open already goes on being mended from where it was, unless the new siege's fire battered the works further.
+- **The town's card** says in how many days the breach closes and in how many the works are whole. The map shows the breach until it closes.
 
 ### Walling an open town
 

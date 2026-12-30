@@ -48,6 +48,9 @@ static func open(repo: DataRepository, state: GameState, town_code: String, side
 	var id := "s%d" % state.siege_next_id
 	state.sieges[id] = Siege.opened(town_code, side, MapOwnership.town_holder(repo, state, town_code), state.absolute_day(),
 		TownWalls.is_fortified(repo, state, town_code))
+	var damage := WallDamage.find(state, town_code)
+	if damage != null:
+		Siege.edit_of(state, id).meet(damage)
 	if levy:
 		TownMilitia.wake(repo, state, id)
 		TownMilitia.raise(repo, state, id)

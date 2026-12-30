@@ -510,6 +510,8 @@ static func map_snapshot(repo: DataRepository, state: GameState, realm: String) 
 	var out := BattleMapView.new()
 	if state == null or realm != repo.resolve_realm("player_realm"): return out
 	out.sieges.assign(__rings(repo, state, realm))
+	for town in WallMending.breached(state):
+		out.breached[town] = repo.burgs[town].at
 	if state.battles.is_empty(): return out
 	var seen := Sight.seen_foes(repo, state)
 	for battle: Battle in state.battles:

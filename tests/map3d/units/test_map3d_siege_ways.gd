@@ -47,6 +47,25 @@ func test_a_whole_wall_has_no_such_side() -> void:
 	assert_eq(ways.towns.size(), 0)
 
 
+func test_a_breach_stays_where_it_is_when_the_siege_is_over() -> void:
+	ring.breached = true
+	_besieged({"a": TOWN + Vector2(0, -500)})
+	ways.step(ctx, walk, engines.engines)
+	var way := ways.towns["t"].way
+	var none: Array[BattleMapView.Ring] = []
+	walk.apply_rings(ctx, none)
+	ways.apply_rings(none, {"t": ring.at_pack})
+	assert_false(ways.step(ctx, walk, engines.engines), "nothing changed")
+	assert_eq(ways.towns["t"].way, way)
+	var fresh := Map3DSiegeWays.new()
+	fresh.apply_rings(none, {"t": ring.at_pack})
+	assert_true(fresh.step(ctx, walk, engines.engines))
+	assert_eq(fresh.towns["t"].way, Vector2.DOWN, "a save opened after it")
+	ways.apply_rings(none)
+	assert_true(ways.step(ctx, walk, engines.engines))
+	assert_eq(ways.towns.size(), 0, "it is closed")
+
+
 func test_it_is_beside_a_regiment_and_none_stands_before_it() -> void:
 	ring.breached = true
 	_besieged({"a": TOWN + Vector2(0, -500)})

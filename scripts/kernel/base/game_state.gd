@@ -349,6 +349,8 @@ var siege_next_id := 0
 var occupations: Dictionary[String, Occupation] = {}
 ## The walls the crown has paid for, in building or standing (TownWalls).
 var town_walls: Array[TownWall] = []
+## What sieges left of the towns' walls, until they are mended (WallMending).
+var wall_damage: Array[WallDamage] = []
 ## What the king has chosen for his realm to learn, one a tier, under way or mastered (Learnings). The other realms choose nothing.
 var learning: Array[Learning] = []
 ## The battles being fought (BattleSystem).
@@ -470,7 +472,7 @@ var resume_speed := 0
 ## A save is read only by the version that wrote it (#2289). Whoever changes what a save holds, a field more,
 ## fewer, renamed or meaning something else, raises this in the same pull request and writes no conversion. What
 ## `from_dict` still converts of versions before 16 is for no save that loads, and goes.
-const SAVE_VERSION := 22
+const SAVE_VERSION := 23
 ## The oldest save this build loads.
 const MIN_SAVE_VERSION := SAVE_VERSION
 ## The flag by which the story said, before version 13, that somebody was held -> whom.
@@ -540,6 +542,7 @@ func to_dict() -> Dictionary:
 		"abandoned_camps": null,
 		"companies": null,
 		"town_walls": encode_values(StateRecord.save_list(town_walls)),
+		"wall_damage": encode_values(StateRecord.save_list(wall_damage)),
 		"learning": encode_values(StateRecord.save_list(learning)),
 		"battles": encode_values(StateRecord.save_list(battles)),
 		"battle_aliases": battle_aliases.duplicate(true),
@@ -609,7 +612,7 @@ const UNSAVED: Array[String] = ["hazards_rev", "contact_refused", "military_inde
 ## The fields that hold records (StateRecord): a typed table or list of them, or one. A copy
 ## holds the same records, never written again (StateRecord, "SHARING").
 const RECORDS: Array[String] = ["military_cohorts", "military_rosters", "military_events", "prisoner_batches", "prisoner_events",
-	"relationships", "sieges", "occupations", "town_walls", "learning", "arcs",
+	"relationships", "sieges", "occupations", "town_walls", "wall_damage", "learning", "arcs",
 	"town_losses", "town_takes", "ai_hosts", "pending_event", "debate", "inquiry", "month_report", "revolt", "story_hold",
 	"purse_month", "regiments", "foes", "battles",
 	"battle_orders", "unit_tasks", "battle_events", "battle_records", "battle_reports", "battle_untold",
@@ -871,6 +874,7 @@ static func from_dict(d: Dictionary) -> GameState:
 	StateRecord.load_table(decode_values(d.get("occupations", {})), s.occupations)
 	# Saves from before the crown could wall a town carry none: every town has the pack's works.
 	StateRecord.load_list_or_table(decode_values(d.get("town_walls", {})), s.town_walls, "town")
+	StateRecord.load_list(decode_values(d.get("wall_damage", [])), s.wall_damage)
 	# Nor a choice of what to learn: the king has chosen nothing yet.
 	StateRecord.load_list_or_table(decode_values(d.get("learning", {})), s.learning, "chosen_at")
 	StateRecord.load_list(decode_values(d.get("battles", [])), s.battles)

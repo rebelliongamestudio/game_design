@@ -12,6 +12,8 @@ var envoy_shows: Array[EnvoyShow] = []
 var rite_shows: Array[RiteShow] = []
 var fields: Array[Site] = []
 var sieges: Array[Ring] = []
+## The towns whose walls stand breached though nobody besieges them -> where each is on the pack.
+var breached: Dictionary[String, Vector2] = {}
 
 
 ## Whether two lists of sites say the same, battle for battle.
