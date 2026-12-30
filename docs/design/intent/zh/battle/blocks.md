@@ -9,7 +9,7 @@
 ## 想要
 
 - **每个单位占一样大的地方**，不管什么兵种、多少人；大小相等的单位互相攻击。*说过，#890 和 [#908](https://github.com/rebelliongamestudio/game_design/issues/908)。*
-- **方阵分前、中、后排，各做各的。** 所有步兵兵种都一样：前排下蹲，中后排站立，两边的士兵面向外侧。*说过，[#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8211557071)：「所有步兵兵种都应该有类似的战法，前排下蹲，中后排站立，两边的士兵面向侧外放」。原来那句是步兵还拿长枪时说的（#890），由这句代替。弓兵、炮兵算不算在内，没有说。*
+- **方阵分前、中、后排，各做各的。** 除了弓兵和炮兵，所有步兵兵种都一样：前排下蹲，中后排站立，两边的士兵面向外侧。*说过，[#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8211557071)：「所有步兵兵种都应该有类似的战法，前排下蹲，中后排站立，两边的士兵面向侧外放」。原来那句是步兵还拿长枪时说的（#890），由这句代替。弓兵和炮兵不算在内：说过，[#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8211657097)：「不包括」。*
 - **骑兵打完要回来**：要么两列高速冲击两翼，要么正面冲穿再折返。*说过，#890。*
 - **指挥官站得离自己的部队近。** *说过，#890。*
 - **兵力多少，看倒下的人，也看一条小小的兵力条。** *说过，[#890](https://github.com/rebelliongamestudio/game_design/issues/890#issuecomment-7952598858)。*

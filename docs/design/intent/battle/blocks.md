@@ -9,7 +9,7 @@ Two armies meet as blocks, unit against unit, and the player reads from the bloc
 ## Wanted
 
 - **Every unit takes the same ground**, whatever its arm or its number, and units of equal size attack each other. *Said, #890 and [#908](https://github.com/rebelliongamestudio/game_design/issues/908).*
-- **A block has a front, a middle and a rear, each with its own work.** Every foot arm stands alike: the front rank crouches, the middle and the rear stand, and the men on both sides face outward. *Said, [#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8211557071): 「所有步兵兵种都应该有类似的战法，前排下蹲，中后排站立，两边的士兵面向侧外放」. It takes the place of what was said of the infantry when it still had spears, #890. Whether archers and gunners count as foot here is not said.*
+- **A block has a front, a middle and a rear, each with its own work.** Every foot arm but the archers and the gunners stands alike: the front rank crouches, the middle and the rear stand, and the men on both sides face outward. *Said, [#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8211557071): 「所有步兵兵种都应该有类似的战法，前排下蹲，中后排站立，两边的士兵面向侧外放」. It takes the place of what was said of the infantry when it still had spears, #890. Archers and gunners are not meant: said, [#2066](https://github.com/rebelliongamestudio/game_design/issues/2066#issuecomment-8211657097): 「不包括」.*
 - **Horse strike and come back**: two columns at the foe's flanks, or one charge through his front. *Said, #890.*
 - **The commander stands close to his unit.** *Said, #890.*
 - **Strength shows by the men who fall, and by a small bar.** *Said, [#890](https://github.com/rebelliongamestudio/game_design/issues/890#issuecomment-7952598858).*
