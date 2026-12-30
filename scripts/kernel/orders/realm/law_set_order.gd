@@ -16,6 +16,10 @@ func refusal(_fee: float) -> Dictionary:
 	return Msg.ok()
 
 
+func is_judged_beside() -> bool:
+	return false
+
+
 func carry_out() -> void:
 	send_decree(str(params["law"]), params["value"], adviser)
 	judged = decreed

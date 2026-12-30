@@ -84,7 +84,7 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 			return ProvinceRoads.refusal(data, state, str(req.params.get("province", "")))
 		"MANOR_SELL", "MANOR_SEIZE", "MANOR_FOCUS", "MANOR_DEMOLISH", "MANOR_RUSH", "WORKSHOP_RATE":
 			return ActionValidators.validate_manor(data, req, state)
-		"ARMY_GARRISON", "ARMY_SEAT", CampOrders.PITCH, CampOrders.STRIKE:
+		"ARMY_SEAT", CampOrders.PITCH, CampOrders.STRIKE:
 			return ActionValidators.validate_army(data, req, state)
 		"BATTLE_ORDER":
 			return ActionValidators.validate_battle_order(data, req, state)
@@ -98,10 +98,6 @@ func validate(req: ActionRequest, state: GameState, task_target_observed := true
 			return ActionValidators.validate_formation(data, req, state)
 		"ARMY_STANCE":
 			return ActionValidators.validate_stance(data, req, state)
-		"SUPPLY_POINT_SET", "SUPPLY_POINT_CLEAR", "SUPPLY_CARRY_SET":
-			return ActionValidators.validate_supply(data, req, state)
-		SupplyRelief.ORDER:
-			return SupplyRelief.refusal(data, state, req)
 		"TOWN_WALL":
 			var why := TownWalls.refusal(data, state, String(req.params.get("town", "")))
 			if not Msg.is_ok(why):
@@ -258,18 +254,6 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 				c.change_opinion(-int(data.bal("manor_seize_outrage")),
 					Msg.make("opinion.reason.manor_seized", {"manor": cell}), state.tick)
 			effects.append(Change.OfMetric.new("manor", 1.0, Msg.make("outcome.manor.seized", {"manor": cell, "family": victim})))
-		"ARMY_GARRISON":
-			var code := String(req.params["regiment"])
-			var reg := Units.row(data, code, state)
-			if state.war_drafts.erase(code):
-				effects.append(Effect.Note.new("war_draft", Msg.make("outcome.army.draft_set_aside", {"regiment": code})))
-			if CourierSystem.carries_orders(reg):
-				_send_courier(state, effects, code, CourierOrder.new("ARMY_GARRISON"), Msg.make("outcome.carry.stand"))
-			else:
-				var was := ArmyRoute.order_of(data, state, code)
-				ArmyRoute.set_garrison(data, state, code)
-				effects.append(Effect.Note.new("army", Msg.make("outcome.army.halts", {"regiment": code}) if was == ArmySystem.ORDER_MARCH
-						else Msg.make("outcome.army.stands", {"regiment": code})))
 		"BATTLE_ORDER":
 			var warrant := ActionValidators.battle_warrant(req, state)
 			var issued := BattleOrders.issue(data, state, warrant)
@@ -335,21 +319,6 @@ func execute(req: ActionRequest, state: GameState) -> OrderOutcome:
 		CampOrders.PITCH, CampOrders.STRIKE:
 			_send_courier(state, effects, String(req.params["regiment"]), CourierOrder.new(req.action_code),
 				Msg.make("outcome.carry.camp" if req.action_code == CampOrders.PITCH else "outcome.carry.camp_strike"))
-		"SUPPLY_POINT_SET":
-			__send_supply_point(state, effects, String(req.params["regiment"]), String(req.params["town"]),
-				int(req.params["rate"]), bool(req.params.get("with_column", false)))
-		SupplyRelief.ORDER:
-			__change_supply_town(state, effects, String(req.params["town"]), req.params["regiments"])
-		"SUPPLY_POINT_CLEAR":
-			var code := String(req.params["regiment"])
-			var town := SupplyLines.town_of(state, code)
-			var sent := _send_supply(state, effects, code, CourierOrder.Supply.new("SUPPLY_POINT_CLEAR", town),
-				town, false, Msg.make("outcome.carry.stop_wagons", {"town": town}),
-				Msg.make("outcome.carry.to_town_stop", {"town": town}))
-			state.march.line_to_write(code).order_id = sent.order_id
-		"SUPPLY_CARRY_SET":
-			var code := String(req.params["regiment"])
-			_send_courier(state, effects, code, CourierOrder.Carry.new(int(req.params["days"])), Msg.make("outcome.carry.carry_days", {"n": int(req.params["days"])}))
 		"TOWN_WALL":
 			var town := String(req.params["town"])
 			_apply(state, effects, "treasury", -float(TownWalls.price(data, state)), Msg.make("outcome.wall.paid", {"town": town}))
@@ -425,56 +394,6 @@ static func _apply(state: GameState, effects: Array[Effect], metric: String, del
 func _send_courier(state: GameState, effects: Array[Effect], code: String, order: CourierOrder, what: Variant) -> CourierArrivals.Sent:
 	return CrownOrder.send(data, state, effects, code, order, what)
 
-
-## One regiment's supply point: the town that is to feed it, at a load of `rate`.
-func __send_supply_point(state: GameState, effects: Array[Effect], code: String, town: String, rate: int, with_column: bool) -> void:
-	var order := CourierOrder.Supply.new("SUPPLY_POINT_SET", town, rate)
-	var sent := _send_supply(state, effects, code, order, town, with_column,
-		Msg.make("outcome.carry.supply_warrant", {"town": town}),
-		Msg.make("outcome.carry.to_town_warrant", {"town": town}))
-	if sent.obeyed == null:
-		SupplyLines.order_set(state, code, town, rate, sent.order_id)
-	elif sent.obeyed.type == Delivery.DELIVERED and sent.obeyed.supply is RegimentNews.Lasts:
-		effects.append(Effect.Note.new("army", Msg.make("outcome.supply.wagons_leave",
-			{"regiment": code, "town": town, "days": (sent.obeyed.supply as RegimentNews.Lasts).days})))
-
-
-## SUPPLY_TOWN_CHANGE: each regiment gets the supply point it would get by an order of its own, a warrant and a
-## courier each, told in two lines and not in two a regiment.
-func __change_supply_town(state: GameState, effects: Array[Effect], town: String, regiments: Array) -> void:
-	var gold := SupplyRelief.gold_of(data, state, regiments)
-	var warrants := OrderCost.gold_of(data, "SUPPLY_POINT_SET") * regiments.size()
-	var each: Array[Effect] = []
-	_apply(state, each, "treasury", -warrants, Msg.make("outcome.supply.town_change_paid", {"n": regiments.size(), "town": town}))
-	for code: String in regiments:
-		__send_supply_point(state, each, code, town, SupplyRelief.rate_of(state, code), false)
-	effects.append(Change.OfMetric.new("treasury", -float(gold), Msg.make("outcome.supply.town_change_paid", {"n": regiments.size(), "town": town})))
-	effects.append(Effect.Note.new("army", Msg.make("outcome.supply.town_change", {"n": regiments.size(), "town": town})))
-
-
-## A supply order's courier: with the column's own when one waits to set out
-## for it (CourierSystem.joinable) or `with_column` asks for one (the march's
-## confirm and the war room's drafts: the warrant rides with the march to the
-## regiment, and the wagons leave the town when he arrives); else to the
-## supply TOWN as the order's own courier.
-func _send_supply(state: GameState, effects: Array[Effect], code: String, order: CourierOrder.Supply, town: String,
-		with_column: bool, to_column: Variant, to_town: Variant) -> CourierArrivals.Sent:
-	if with_column or CourierSystem.joinable(state, CourierKind.ORDINARY, code, order) != null:
-		return _send_courier(state, effects, code, order, to_column)
-	order.to_town = town
-	var sent := CourierArrivals.Sent.new()
-	sent.rider = CourierSystem.dispatch_to(data, state, CourierKind.ORDINARY, code, order,
-		data.burgs[town].at)
-	sent.order_id = sent.rider.id
-	_courier_fee(state, effects, sent.rider, to_town)
-	return sent
-
-## A supply courier's fee and the army line saying when he gets there.
-func _courier_fee(state: GameState, effects: Array[Effect], c: Courier, what: Variant) -> void:
-	_apply(state, effects, "treasury", -float(CourierKind.fee_of(data, CourierKind.ORDINARY)),
-		Msg.make("outcome.courier.fee_to", {"what": what}))
-	var days := CourierSystem.days_left(data, state, c)
-	effects.append(Effect.Note.new("army", Msg.make("outcome.courier.rides_to", {"what": what, "n": days})))
 
 ## What the council thinks of an order `code` with `params` moves its opinions, and may set two
 ## ministers against each other (CouncilDebates), over the law itself where one was `decreed`: a

@@ -183,6 +183,18 @@ func test_a_raised_tax_drifts_as_the_old_order_did() -> void:
 		assert_eq(float(plain[ax]), 0.0, "a law with no old signature drifts no one")
 
 
+## LAW_SET is its decree (DecreeingOrder.is_judged_beside): nobody's opinion moves twice for the same reason.
+func test_the_council_judges_a_law_once() -> void:
+	var now := int(LawSystem.decreed(repo, s, "tax_rate"))
+	var out := actions.execute(_law("tax_rate", str(now + 1)), s)
+	assert_gt(out.drift.size(), 0)
+	var told := {}
+	for line in out.drift:
+		var what := JSON.stringify(line.to_dict())
+		assert_false(told.has(what), what)
+		told[what] = true
+
+
 ## A re-send is no change of law: neither drift nor the law's cost ops
 ## move any opinion, for a choice law (whose signature row names its value)
 ## as for a range law (whose rows name a direction).
