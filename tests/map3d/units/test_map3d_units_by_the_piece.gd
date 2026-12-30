@@ -138,6 +138,44 @@ func test_a_piece_made_for_a_battle_that_is_over_is_let_go() -> void:
 	assert_eq(units.get_child_count(), count, "and nothing stays hidden under the layer")
 
 
+## The next day may begin to settle while the pieces are still being made: nothing is cut of a day half done, and
+## those that are made serve once it is.
+func test_a_day_that_settles_meanwhile_is_waited_for() -> void:
+	var units := _units()
+	var settling := [false]
+	units.game.settling_fn = func() -> bool: return settling[0]
+	var were := _nodes(units)
+	_fight(UNITS)
+	for i in 60:
+		units.step(0.0)
+		if units._build.__spares.size() >= 2:
+			break
+		_share.share_out()
+	var made := units._build.__spares.values().map(func(spare: Map3DUnitBuild.Spare) -> int: return spare.piece.build.node.get_instance_id())
+	settling[0] = true
+	for i in 40:
+		units.step(0.0)
+		_share.share_out()
+	assert_eq(_nodes(units), were, "the day before is what is drawn")
+	assert_eq(units._build.__spares.size(), 2, "none is made of a day half done")
+	settling[0] = false
+	_settle(units, func() -> void: pass)
+	assert_eq(_formed(units), UNITS)
+	assert_eq(_nodes(units).filter(func(id: int) -> bool: return id in made).size(), 2, "the two that were made are drawn")
+
+
+## Two battles may become one with every man where he stood: a piece made for the first is not the second's.
+func test_a_piece_made_for_another_battle_is_not_taken() -> void:
+	var units := _units()
+	_fight(1)
+	var build := units._build
+	var look: Map3DUnitBuild.Look = build.call("__look_of", units.ctx, units.game, _codes[0])
+	var other: Map3DUnitBuild.Look = build.call("__look_of", units.ctx, units.game, _codes[0])
+	assert_true(look.is_like(other))
+	other.sampled.battle += 1
+	assert_false(look.is_like(other))
+
+
 ## A state that stands costs a frame nothing: the pieces are looked through once for it.
 func test_the_pieces_are_looked_through_once_for_a_state() -> void:
 	var units := _units()

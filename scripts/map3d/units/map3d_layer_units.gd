@@ -237,9 +237,13 @@ func __can_follow() -> bool:
 
 
 ## The new pieces are made, one a step; then who is drawn is cut, the battles' blocks with it, so that all of a
-## battle change in one frame; the others follow (__follow_step).
+## battle change in one frame; the others follow (__follow_step). A day that has begun to settle meanwhile is not
+## cut half done: `step` begins anew after it, and the pieces made wait.
 func __recut_step() -> bool:
 	if not __can_follow():
+		return true
+	if game.settling():
+		__followed = []
 		return true
 	__hand_look()
 	if not _build.ready_next(ctx, game):

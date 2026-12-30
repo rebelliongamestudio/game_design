@@ -50,7 +50,8 @@ class Look:
 	## Whether a piece made for `other` is the one to draw.
 	func is_like(other: Look) -> bool:
 		return is_same(seen, other.seen) and figures == other.figures \
-			and (sampled == null) == (other.sampled == null) and (sampled == null or sampled.key() == other.sampled.key())
+			and (sampled == null) == (other.sampled == null) \
+			and (sampled == null or (sampled.battle == other.sampled.battle and sampled.key() == other.sampled.key()))
 
 
 ## A piece made ahead: it stands hidden under the parent until the cut takes it.
