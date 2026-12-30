@@ -60,6 +60,9 @@ func commit(fields: Array, by_hand: Array = []) -> void:
 	if work.news_posts > 0:
 		fields = fields + changed_fields().filter(func(field: String) -> bool: return not field in fields)
 		live.news_posts += work.news_posts   # it may be the work of another transaction itself
+		if not by_hand.is_empty() and StateRecord.on_shared_write.is_valid():
+			StateRecord.report_shared_write("StateTx: news was posted in a work whose %s the caller carries over by hand: " % ", ".join(by_hand)
+				+ "whoever is woken may write there too, so settle first who brings it back")
 	elif StateRecord.on_shared_write.is_valid():
 		for field in changed_fields():
 			if not field in fields and not field in by_hand:
@@ -71,6 +74,8 @@ func commit(fields: Array, by_hand: Array = []) -> void:
 			live.set(field, work.get(field))
 			if field == "military_cohorts":
 				live.military_index = work.military_index   # built on the table that moved
+			elif field == "hazards":
+				live.hazards_rev += maxi(work.hazards_rev, 1)   # what is kept by cell was made of the table before
 
 
 ## The saved fields, tables of records aside, that stand otherwise in `work` than in the live state, found by looking

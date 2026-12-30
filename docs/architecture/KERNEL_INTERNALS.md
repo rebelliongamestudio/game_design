@@ -350,7 +350,8 @@ is an error that says how it came about.
 2. Who is woken changes his own subject's data alone; to have another's changed he posts.
 3. Who is woken never stops to ask the player. He notes it down and asks when his turn comes.
 4. News that no row knows, and news posted while no table is in use, are errors. `NewsRegister.open` puts the game's
-   table in use; the kernel, the engine and the factory of campaigns call it.
+   table in use; the kernel, the engine and the factory of campaigns call it. News in an inbox whose kind no row
+   knows any more is an error too, and is dropped.
 5. How things stand is no news: it is read.
 
 **Copies.** The bus keeps nothing of a reign, so what is posted into a copy is told there alone, inboxes included,

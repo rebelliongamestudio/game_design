@@ -246,6 +246,14 @@ func test_a_commit_brings_what_the_woken_wrote() -> void:
 		assert_eq(state.metrics["treasury"], 1.0)
 		assert_eq(state.province_owner.has("somewhere"), posted)
 		assert_eq(NewsBus.collect(state, "letters").size(), int(posted))
+	var heard: Array[String] = []
+	var suite := StateRecord.on_shared_write
+	StateRecord.on_shared_write = func(what: String) -> void: heard.append(what)
+	var both := StateTx.begin(state)
+	NewsBus.post(repo, both.work, TownLost.of("ashford", "corwyn"))
+	both.commit([], ["characters"])
+	StateRecord.on_shared_write = suite
+	assert_eq(heard.size(), 1, "who carries a field by hand and has news posted must say who brings it")
 	var tx := StateTx.begin(state)
 	(tx.work.characters.values()[0] as Character).opinion += 1
 	tx.work.day += 1
