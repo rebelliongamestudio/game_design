@@ -15,21 +15,21 @@ All Freesound files are CC0 1.0 (public domain) from freesound.org; no attributi
 |---|---|---|
 | impact_hit_1..5.wav | the thud: 868714..868718 (BenParamoreAudio), in id order; over it a blade on armour, from Soundza's pack (below): `sword_slash_hit`, `metal_armor_clank`, `slam_1` | `python3 tools/audio/hit_mix.py assets/audio/units/source/body_impacts addons/soundza_game_sfx_starter assets/audio/units` (its `CUTS`): the layer high-passed at 500 Hz, so that a small speaker gives the blow back; mono 44.1 kHz, 0.26 s, peak -3 dBFS |
 
-## Ovani Sound, *Sound FX Starter Pack Vol. 1* (bought; royalty-free licence, https://ovanisound.com/policies/terms-of-service)
+## Freesound: the one-shots and the gallop
 
-The pack itself stays git-ignored in `assets/audio/Sound FX Starter Pack Vol. 1/`; only the cuts below are committed.
+CC0 1.0 (public domain) from freesound.org; no attribution required. Each is the sound page's public high-quality preview (`<id>_<user>-hq.mp3`, 128 kbps MP3, no login), which is not committed. `python3 tools/audio/unit_cuts.py SOURCE_DIR assets/audio/units` cuts all seven from a folder of those previews (its tables name each cut's place, length and level): mono 44.1 kHz.
 
-| File | Cut from | How |
-|---|---|---|
-| march_gallop.wav | `Medieval/Horse Gallop Loop.wav` (2026-10-14: 所有骑兵前进的音效换成Horse Gallop Loop.wav), whole — the pack's own seamless loop | mono 44.1 kHz, 12.1 s, -20 LUFS (+2.5 dB under a limiter, peak -1 dBFS) |
-| impact_clash_1.wav | `Medieval/Parry.wav` (2026-11-22: 格挡用 Parry / Shield Block), the clang, faded out 0.9–1.2 s | mono 44.1 kHz, 1.2 s, leading silence trimmed, peak -3 dBFS |
-| impact_clash_2.wav | `Medieval/Shield Block.wav`, whole | mono 44.1 kHz, 0.38 s, peak -3 dBFS |
-| swing_whoosh.wav | `Medieval/Weapon Whoosh.wav` (2026-11-29: 攻击的声音应用到游戏中), its first 0.24 s with every tone taken out: the pack's clip is a blade's ring (narrow resonances at 1320 / 1795 / 2070 / 2855 / 3855 / 4140 / 4610 Hz, 14x over their neighbours, from its first sample), which several pitched voices at once turned into an electronic tone (2026-11-30: 近战挥击的时候总有奇怪的电子音; notching three of them was not enough: 还有电子音). `tools/audio/detone.py` keeps each short-time spectrum's broad shape (its median over 900 Hz) with a fixed pseudo-random phase, so only the air's swish is left | mono 44.1 kHz, 0.24 s, leading silence trimmed, faded out over the last 0.10 s, peak -3 dBFS |
-| volley_shot.wav | `Medieval/Bow Shoot.wav` (2026-11-29: 射箭和箭命中的声音也接进去), faded out 0.4–0.5 s | mono 44.1 kHz, 0.5 s, leading silence trimmed, peak -3 dBFS |
-| volley_arrow.wav | `Medieval/Arrow Hit.wav`, faded out 0.3–0.4 s | mono 44.1 kHz, 0.4 s, leading silence trimmed, peak -3 dBFS |
-| garrison_equip.wav | `Medieval/Equip.wav` (2026-10-14: 转驻防的时候加入Equip.wav的音效), whole — two light clinks at 0.10 / 0.14 s, the clank at 0.25 s (balance `map3d_unit_settle_hit_s`), a rattle to 0.6 s | mono 44.1 kHz, 0.76 s, -20 LUFS |
+| File | Cut from the preview | Author | Source |
+|---|---|---|---|
+| march_gallop.wav | several horses galloping: one repeat of the recording (12.7 s, seamless), its hiss and rumble taken down, -20 LUFS | craigsmith | https://freesound.org/people/craigsmith/sounds/437104/ |
+| impact_clash_1.wav | a sword clash, 1.2 s | spycrah | https://freesound.org/people/spycrah/sounds/471095/ |
+| impact_clash_2.wav | a blow caught on a shield, 0.38 s, peak -3 dBFS | nekoninja | https://freesound.org/people/nekoninja/sounds/370203/ |
+| swing_whoosh.wav | a short swish of air, 0.24 s, peak -3 dBFS | Qvantor | https://freesound.org/people/Qvantor/sounds/877976/ |
+| volley_shot.wav | a bow's release, 0.5 s | Ali_6868 | https://freesound.org/people/Ali_6868/sounds/384918/ |
+| volley_arrow.wav | an arrow into wood, 0.4 s | JoeDinesSound | https://freesound.org/people/JoeDinesSound/sounds/534956/ |
+| garrison_equip.wav | armour: two light clinks at 0.10 / 0.14 s and the clank at 0.25 s (balance `map3d_unit_settle_hit_s`), 0.76 s, -20 LUFS | lukabea | https://freesound.org/people/lukabea/sounds/707667/ |
 
-## Soundza, *Game SFX Starter* (free for commercial use, no attribution; the files may not be redistributed on their own, https://soundza.com/license)
+## Soundza, *Game SFX Starter* (free for commercial use, no attribution, https://soundza.com/license; a game's repository may hold them, a public one too, beside the note `SOUNDZA-LICENSE.txt`; no one may use them apart from the game)
 
 The pack stays git-ignored in `addons/soundza_game_sfx_starter/`; only mixes are committed: the bite in `impact_hit_1..5.wav` (above) and the march loops below. Each loop is many walkers laid over each other from the pack's single `footsteps/` steps by `tools/audio/march_loop.py` (its `LOOPS` names the clips and where each step is cut): mono 44.1 kHz, 13.3 s, seamless, -20 LUFS. Remake them with `python3 tools/audio/march_loop.py addons/soundza_game_sfx_starter/footsteps assets/audio/units`.
 
