@@ -107,10 +107,10 @@ func test_a_building_widens_the_market() -> void:
 func test_a_building_that_idles_or_is_not_the_crowns_brings_nothing() -> void:
 	var cell := int(MapManors.manors_of_house(data, s, MapManors.crown(s))[0])
 	ManorBuildings.build(data, s, cell, "market", "test")
-	s.idle_buildings[str(cell)] = ["market"]
+	SuiteData.stand_idle(s, cell, ["market"])
 	assert_eq(GoodsFactor.brought(data, s), 0, "it idles")
-	s.idle_buildings.clear()
-	s.manor_owner[str(cell)] = HouseContract.houses(data, s)[0]
+	s.land.set_idle({})
+	s.land.give(cell, HouseContract.houses(data, s)[0])
 	assert_eq(GoodsFactor.brought(data, s), 0, "it is a house's")
 
 

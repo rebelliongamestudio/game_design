@@ -169,7 +169,7 @@ func told_key() -> int:
 	var state := _state()
 	var riders := state.couriers.map(func(c: Courier) -> Array: return [c.id, c.at()])
 	return hash([state.get_instance_id(), state.absolute_day(), riders, state.next_missive_id, StateRecord.revision_of(state.regiments),
-		state.manor_owner.hash(), state.land.manors_revision, state.hazards_rev, state.hazards.size(), state.forage_stripped.hash(),
+		state.land.houses_revision, state.land.manors_revision, state.hazards_rev, state.hazards.size(), state.forage_stripped.hash(),
 		DevMode.on, StateRecord.revision_of(state.foes) if DevMode.on else 0])
 
 

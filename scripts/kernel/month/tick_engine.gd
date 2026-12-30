@@ -589,17 +589,23 @@ var steward_letter: Missive = null
 ## The month's hazard news (Hazards: the toll, then the endings), for the news bar.
 var month_hazard_news: Array = []
 
-func _newly_idle(state: GameState, was_idle: Dictionary) -> Array:
+func _newly_idle(state: GameState, was_idle: Dictionary[int, Array]) -> Array:
 	var out: Array = []
-	var keys: Array = state.idle_buildings.keys()
-	keys.sort_custom(func(a: String, b: String) -> bool: return int(a) < int(b))
-	for key: String in keys:
-		var codes: Array = (state.idle_buildings[key] as Array).duplicate()
+	for cell in __idle(state):
+		var codes := state.land.manor(cell).idle.duplicate()
 		codes.sort()
-		for code: String in codes:
-			if not code in (was_idle.get(key, []) as Array):
-				out.append({"cell": int(key), "building": code,
-					"missing": IndustrySystem.missing_of(data, state, int(key), code)})
+		for code in codes:
+			if not code in (was_idle.get(cell, []) as Array):
+				out.append({"cell": cell, "building": code,
+					"missing": IndustrySystem.missing_of(data, state, cell, code)})
+	return out
+
+
+## The buildings that stand idle, by cell.
+static func __idle(state: GameState) -> Dictionary[int, Array]:
+	var out: Dictionary[int, Array] = {}
+	for cell in state.land.cells_where(func(here: Manor) -> bool: return not here.idle.is_empty()):
+		out[cell] = state.land.manor(cell).idle.duplicate()
 	return out
 
 
@@ -687,11 +693,11 @@ func __month_wealth(state: GameState, share: int) -> void:
 func __month_goods(state: GameState, r: TickReport) -> void:
 	# Buildings eat: with this month's goods in, the lord's input buildings buy
 	# next month's inputs, or stand idle. The province key and
-	# the realm signature carry idle_buildings, so only a
+	# the realm signature carry the idle buildings, so only a
 	# province whose idle set moved goes stale — and the tick below stales them
 	# all anyway, to be recomputed by the day buckets, not in one lump at the
 	# month's turn.
-	var was_idle: Dictionary = state.idle_buildings.duplicate(true)
+	var was_idle := __idle(state)
 	for line in IndustrySystem.settle_month(data, state):
 		_apply(r, state, line.metric, line.delta, line.reason)
 	newly_idle = _newly_idle(state, was_idle)

@@ -344,20 +344,17 @@ static func __loans(repo: DataRepository, state: GameState, out: Array[String]) 
 
 
 static func __manors(repo: DataRepository, state: GameState, out: Array[String]) -> void:
-	for table: Dictionary in [state.manor_owner, state.manor_buildings, state.manor_focus, state.workshop_rate, state.idle_buildings]:
-		for cell: String in table:
-			__want(out, MapManors.is_manor(repo, int(cell)), "%s is no manor" % cell)
-	for work in state.manor_works:
-		__want(out, MapManors.is_manor(repo, work.cell), "%d is no manor" % work.cell)
-	for cell: String in state.manor_buildings:
+	for work in state.land.works_under_way():
+		__want(out, state.land.manor(work.cell).works.has(work), "a work of manor %d stands on another" % work.cell)
+	for cell in state.land.built():
 		var seen := {}
-		for building: String in state.manor_buildings[cell]:
-			__want(out, repo.manor_buildings.has(building) and not seen.has(building), "manor %s has %s" % [cell, state.manor_buildings[cell]])
+		for building in state.land.manor(cell).buildings:
+			__want(out, repo.manor_buildings.has(building) and not seen.has(building), "manor %d has %s" % [cell, state.land.manor(cell).buildings])
 			seen[building] = true
 	for province: String in state.province_road:
 		__want(out, repo.provinces.has(province) and state.province_road[province] <= state.tick, "a road in %s since %d" % [province, state.province_road[province]])
-	for cell: String in state.workshop_rate:
-		__want(out, ManorBuildings.WORKSHOP in state.manor_buildings.get(cell, []), "manor %s has a workshop's rate and no workshop" % cell)
+	for cell in state.land.cells_where(func(here: Manor) -> bool: return here.rate != Manor.IN_FULL):
+		__want(out, ManorBuildings.WORKSHOP in state.land.manor(cell).buildings, "manor %d has a workshop's rate and no workshop" % cell)
 	var last := {}
 	for line in state.manor_log:
 		if line.kind == ChangeLog.OWNER:

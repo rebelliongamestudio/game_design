@@ -153,6 +153,23 @@ static func lay_anew(data: DataRepository, state: GameState) -> void:
 	state.land.lay(LandMap.of(data))
 
 
+## Has the buildings `codes` stand on the manor `cell`, and no other.
+static func stand(state: GameState, cell: int, codes: Array) -> void:
+	for code: String in state.land.manor(cell).buildings.duplicate():
+		state.land.pull_down(cell, code)
+	for code: String in codes:
+		state.land.raise_building(cell, code)
+
+
+## Has the buildings `codes` of the manor `cell` stand idle; the other manors' stay as they are.
+static func stand_idle(state: GameState, cell: int, codes: Array) -> void:
+	var idle: Dictionary[int, Array] = {cell: codes}
+	for other in state.land.cells_where(func(here: Manor) -> bool: return not here.idle.is_empty()):
+		if other != cell:
+			idle[other] = state.land.manor(other).idle.duplicate()
+	state.land.set_idle(idle)
+
+
 ## `state` saved and loaded again, through JSON as a save file goes, on the same map.
 static func reloaded(state: GameState) -> GameState:
 	var out := GameState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))

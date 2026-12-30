@@ -31,7 +31,7 @@ func __build_until_tomorrow() -> void:
 		var cell: int = k.data.cells.keys().filter(func(c: int) -> bool:
 			return MapManors.is_manor(k.data, c) and MapManors.is_crowns(k.data, s, c))[0]
 		ManorBuildings.start_work(k.data, s, cell, "granary", "a test")
-		ManorWork.edit_of(s, s.manor_works.size() - 1).days = 0])
+		s.land.work_to_write(cell, "granary").days = 0])
 
 
 func test_a_day_is_told_in_the_order_it_went() -> void:
@@ -126,7 +126,7 @@ func __march() -> ActionRequest:
 ## A work is news as it passes a mark, once each, and as it is finished never as a share.
 func test_a_work_is_told_as_it_passes_its_marks() -> void:
 	__build_until_tomorrow()
-	__out(&"fixture", [func(s: GameState) -> void: ManorWork.edit_of(s, s.manor_works.size() - 1).days = 10])
+	__out(&"fixture", [func(s: GameState) -> void: s.land.work_to_write(s.land.works_under_way()[0].cell, s.land.works_under_way()[0].building).days = 10])
 	var marks: Array = []
 	for day in 14:
 		for event: KernelEvent in __told(__out(&"advance_day")):

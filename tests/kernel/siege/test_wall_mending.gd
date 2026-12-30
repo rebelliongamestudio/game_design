@@ -140,6 +140,6 @@ func test_the_card_says_when_it_is_mended() -> void:
 func test_a_save_keeps_it() -> void:
 	_siege(200, true)
 	_work(3)
-	var back := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
+	var back := SuiteData.reloaded(s)
 	assert_eq(back.to_dict(), s.to_dict())
 	assert_eq(WallDamage.find(back, town).to_dict(), _damage().to_dict())

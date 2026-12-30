@@ -11,6 +11,7 @@ var manor_ids: Dictionary[int, int] = {}     ## by cell
 var cells: Array[int] = []                   ## manor -> its cell, from 0
 var homes: Array[int] = []                   ## manor -> the town whose country it is, NONE for no town's, from 0
 var own_manors: Dictionary[int, int] = {}    ## town -> the manor it stands in
+var lay_in: Dictionary[int, int] = {}       ## by cell -> the province a manor lies in on the map; none for the wildlands
 var wild: Array[int] = []                    ## the cells of the manors that lie in no province
 var rank: Dictionary[int, int] = {}          ## town -> its place among all towns, the largest first, a tie to the earlier code
 var seats: Dictionary[int, int] = {}         ## province -> its chief town on the map
@@ -84,6 +85,10 @@ func __build(repo: DataRepository) -> void:
 		province.manors.make_read_only()
 	for town in land.towns:
 		town.near.make_read_only()
+	for manor in land.manors:
+		manor.buildings.make_read_only()
+		manor.works.make_read_only()
+		manor.idle.make_read_only()
 	land.map = self
 	land.rest_is_shared = true
 	begins = land
@@ -118,6 +123,7 @@ func __give_homes(repo: DataRepository, land: Land) -> void:
 			land.manors[i].parent = above.id
 			above.children.append(Place.MANOR + i)
 			province.manors.append(cells[i])
+			lay_in[cells[i]] = province.id
 		else:
 			wild.append(cells[i])
 		homes.append(home)

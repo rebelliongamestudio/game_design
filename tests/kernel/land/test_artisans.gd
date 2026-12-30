@@ -77,6 +77,6 @@ func test_a_work_finishes_sooner_with_artisans() -> void:
 func test_an_old_work_keeps_its_days() -> void:
 	var home := MapManors.home_province(data, s)
 	var cell := int(s.land.manors_of(home)[0])
-	s.manor_works = [ManorWork.new(cell, "chapel", s.absolute_day() - 10, 40)]
+	s.land.begin_work(ManorWork.new(cell, "chapel", s.absolute_day() - 10, 40))
 	ManorBuildings.advance_works(data, s)
-	assert_gte(s.manor_works[0].done, 10 * 1000, "the days already spent are counted")
+	assert_gte(s.land.works_under_way()[0].done, 10 * 1000, "the days already spent are counted")

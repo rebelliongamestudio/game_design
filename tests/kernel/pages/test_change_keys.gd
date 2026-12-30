@@ -60,7 +60,7 @@ func test_who_holds_the_land() -> void:
 	__turns(func() -> Variant: return LandAnswers.new(repo, __now).holdings_key(), {
 		"a province": __give_a_province,
 		"a manor's province": __move_a_manor,
-		"a manor's house": func() -> void: state.manor_owner[str(repo.manors.keys()[0])] = "Another House",
+		"a manor's house": func() -> void: state.land.give(repo.manors.keys()[0], "Another House"),
 		"the crown's house": func() -> void: (state.characters["you"] as Character).family_name = "Another",
 	})
 
@@ -74,7 +74,7 @@ func test_a_decrees_ride_and_price() -> void:
 		"a rider": func() -> void: state.couriers.append(Courier.new()),
 		"a province": __give_a_province,
 		"a manor": __move_a_manor,
-		"a manor sold": func() -> void: state.manor_owner[str(repo.manors.keys()[0])] = "Another House",
+		"a manor sold": func() -> void: state.land.give(repo.manors.keys()[0], "Another House"),
 		"a town taken": __take_a_town,
 		"a unit's row": func() -> void: __row(code).label = "Renamed",
 		"where one stands": func() -> void: Regiment.edit_of(state, code).x_m += 30,

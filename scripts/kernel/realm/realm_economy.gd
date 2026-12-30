@@ -145,21 +145,21 @@ static func province_key(repo: DataRepository, state: GameState, code: String) -
 	if state.province_road.has(code):   # its crown manors pay more (ProvinceRoads)
 		parts.append("road")
 	for id: int in state.land.manors_of(code):
-		var k := str(id)
-		if state.manor_owner.has(k):
-			parts.append("o%s=%s" % [k, str(state.manor_owner[k])])
-		if state.manor_buildings.has(k):
-			parts.append("b%s=%s" % [k, str(state.manor_buildings[k])])
-		if state.manor_focus.has(k):
-			parts.append("f%s=%s" % [k, str(state.manor_focus[k])])
+		var here := state.land.manor(id)
+		if here.house != "":
+			parts.append("o%d=%s" % [id, here.house])
+		if not here.buildings.is_empty():
+			parts.append("b%d=%s" % [id, here.buildings])
+		if here.focus != "":
+			parts.append("f%d=%s,%d" % [id, here.focus, here.focus_since])
 		# An idle building makes and eats nothing: its line moves.
-		if state.idle_buildings.has(k):
-			parts.append("i%s=%s" % [k, str(state.idle_buildings[k])])
+		if not here.idle.is_empty():
+			parts.append("i%d=%s" % [id, here.idle])
 		# A hazard there may cut its yield (Hazards.yield_permille): the
 		# tick above catches one ending, this one beginning.
 		var hazards := Hazards.at_cell(state, id)
 		if not hazards.is_empty():
-			parts.append("h%s=%s" % [k, ",".join(hazards)])
+			parts.append("h%d=%s" % [id, ",".join(hazards)])
 	return "|".join(parts)
 
 ## `key`: the province's, from a caller that has just worked it out.
@@ -257,10 +257,10 @@ static func tax_table(repo: DataRepository, state: GameState, cells: Array) -> D
 ## the laws in force too, so a courier's arrival turns it (the rate metrics
 ## stay for a state with no law state, which reads them).
 static func realm_signature(state: GameState) -> String:
-	return "%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d" % [state.tick, state.hazards_rev, state.manor_owner.hash(),
-		state.manor_buildings.hash(), state.province_road.hash(), state.manor_focus.hash(), state.idle_buildings.hash(),
+	return "%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d" % [state.tick, state.hazards_rev, state.land.houses_revision,
+		state.land.yields_revision, state.province_road.hash(),
 		state.world.hash(),
-		state.land.revision, StateRecord.revision_of_list(state.law_in_force.values()),
+		state.land.tree_revision, StateRecord.revision_of_list(state.law_in_force.values()),
 		int(state.metrics.get("tax_rate", 0)), int(state.metrics.get("tariff_rate", 0)), Occupation.key_of(state), HeldLand.key_of(state)]
 
 ## Whether realm() (and so purses()) would answer from its cache: the realm

@@ -11,22 +11,11 @@ var missive_id := 0  ## GameState.next_missive_id: a later letter came with the 
 var works: Array[ManorWork] = []
 
 
-## An older save keeps the works by manor, as the state does.
-func read(d: Dictionary) -> void:
-	if d.get("works") is Dictionary:
-		var row := d.duplicate()
-		row.erase("works")
-		super(row)
-		ManorWork.load_saved(d["works"], works)
-	else:
-		super(d)
-
-
 static func of(state: GameState) -> DayStart:
 	var start := DayStart.new()
 	start.tick = state.tick
 	start.day = state.day
 	start.missive_id = state.next_missive_id
-	for work in state.manor_works:
+	for work in state.land.works_under_way():
 		start.works.append(work.clone() as ManorWork)
 	return start

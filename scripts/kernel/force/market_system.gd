@@ -126,7 +126,7 @@ static func sell_price(repo: DataRepository, state: GameState, market_id: String
 static func _route_sums(repo: DataRepository, state: GameState) -> Dictionary:
 	var realm := repo.resolve_realm("player_realm")
 	var key := "%d:%s:%d:%s:%d" % [repo.get_instance_id(), repo.map_id, repo.deals.size(), realm,
-		state.land.revision]
+		state.land.tree_revision]
 	var cache := StateCache.of(state, &"market_system")
 	if cache.get("key", "") == key:
 		return cache["sums"]

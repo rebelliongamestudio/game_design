@@ -96,7 +96,7 @@ func test_a_granary_saves_half_the_harvest_of_its_manor() -> void:
 	EventEffects.apply("hazard:Dearth", s, repo)
 	for cell: int in [crowns, others]:
 		assert_almost_eq(float(__harvest(s, cell)), full[cell] * kept / 1000.0, 1.0, "manor %d" % cell)
-		s.manor_buildings.erase(str(cell))
+		SuiteData.stand(s, cell, [])
 		assert_eq(Hazards.yield_permille(repo, s, cell, "grain"), HazardKind.find(repo, "Dearth").yield_permille, "without it, as before")
 	assert_eq(Hazards.yield_permille(repo, s, crowns, "wood"), 1000, "what no hazard cuts is not raised")
 

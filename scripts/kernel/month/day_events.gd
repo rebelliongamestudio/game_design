@@ -77,7 +77,7 @@ static func __of_supply(news: RegimentNews.Supply) -> KernelEvent:
 ## The works under way that have passed a share that is news since `start`, by manor and building.
 static func advanced(repo: DataRepository, state: GameState, start: DayStart) -> Array[KernelEvent]:
 	var before := __shares(start.works, Calendar.absolute_day(start.tick, start.day))
-	var now := __shares(state.manor_works, state.absolute_day())
+	var now := __shares(state.land.works_under_way(), state.absolute_day())
 	var keys := now.keys()
 	keys.sort()
 	var out: Array[KernelEvent] = []

@@ -1261,7 +1261,7 @@ func test_the_manor_shown_can_take_the_mill() -> void:
 	var shown := out.effects.filter(func(e: Effect) -> bool:
 		return e is Effect.Deed and (e as Effect.Deed).kind == "show_manor")
 	assert_eq(shown.size(), 1)
-	assert_true(s.manor_works.is_empty())
+	assert_true(s.land.works_under_way().is_empty())
 	assert_eq(float(s.metrics["lord_civil"]), stores)
 	var req := ActionRequest.make("MANOR_BUILD", {"cell": (shown[0] as Effect.Deed).manor, "building": "mill"})
 	assert_eq(ActionSystem.new(data).validate(req, s), Msg.ok())
@@ -1277,10 +1277,10 @@ func test_the_harvest_counts_the_works_that_stand() -> void:
 	ManorBuildings.start_work(data, s, fields[0], "mill", "test")
 	assert_eq(EventEffects.apply("harvest_works:the mills", s, data), [], "a mill half built grinds nothing")
 	for n in [1, 3, 14]:
-		s.manor_buildings.clear()
+		for cell in s.land.built():
+			SuiteData.stand(s, cell, [])
 		for i in n:
-			var key := str(fields[i % 7])
-			s.manor_buildings[key] = (s.manor_buildings.get(key, []) as Array) + ["mill" if i < 7 else "granary"]
+			s.land.raise_building(fields[i % 7], "mill" if i < 7 else "granary")
 		var had := float(s.metrics["grain"])
 		var out := EventEffects.apply("harvest_works:the mills", s, data)
 		var want := minf(each * n, data.bal("harvest_works_cap"))

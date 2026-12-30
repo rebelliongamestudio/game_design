@@ -66,7 +66,7 @@ func test_the_key_turns_with_the_day() -> void:
 
 func test_the_key_turns_with_land_and_letters_too() -> void:
 	var a := WarIntelInk.cache_key(SuiteData.war_room(repo, state), 0)
-	state.manor_owner["1"] = "someone"
+	state.land.give(repo.manors.keys()[0], "someone")
 	var b := WarIntelInk.cache_key(SuiteData.war_room(repo, state), 0)
 	assert_ne(b, a, "a manor changing hands can move a supply road")
 	state.next_missive_id += 1

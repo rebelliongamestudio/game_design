@@ -9,7 +9,8 @@ const WORKSHOP := "war_workshop"
 # ---- buildings, rent, defence -------------------------------------------------
 
 static func buildings_of(state: GameState, cell_id: int) -> Array:
-	return (state.manor_buildings.get(str(cell_id), []) as Array).duplicate()
+	var here := state.land.manor(cell_id)
+	return here.buildings.duplicate() if here != null else []
 
 static func has_building(state: GameState, cell_id: int, building_code: String) -> bool:
 	return buildings_of(state, cell_id).has(building_code)
@@ -22,11 +23,8 @@ static func build(repo: DataRepository, state: GameState, cell_id: int, building
 		return false
 	if MapManors.no_reason(reason) or has_building(state, cell_id, building_code):
 		return false
-	var key := str(cell_id)
-	if not state.manor_buildings.has(key):
-		state.manor_buildings[key] = []
-	(state.manor_buildings[key] as Array).append(building_code)
-	ChangeLog.add(state.manor_log, Change.Entry.of(state.tick, key, ChangeLog.BUILT, reason).between("", building_code))
+	state.land.raise_building(cell_id, building_code)
+	ChangeLog.add(state.manor_log, Change.Entry.of(state.tick, str(cell_id), ChangeLog.BUILT, reason).between("", building_code))
 	return true
 
 # ---- where a building may stand -----------------------------
@@ -144,16 +142,12 @@ static func slots_of(repo: DataRepository, cell_id: int) -> int:
 
 ## Works in progress on a manor, to read, in the order they were begun.
 static func works_of(state: GameState, cell_id: int) -> Array[ManorWork]:
-	return state.manor_works.filter(func(work: ManorWork) -> bool: return work.cell == cell_id)
-
-
-## Where the manor's work on `building_code` stands in GameState.manor_works, or -1.
-static func __work_at(state: GameState, cell_id: int, building_code: String) -> int:
-	return state.manor_works.find_custom(func(work: ManorWork) -> bool:
-		return work.cell == cell_id and work.building == building_code)
+	var here := state.land.manor(cell_id)
+	return here.works.duplicate() if here != null else [] as Array[ManorWork]
 
 static func is_building(state: GameState, cell_id: int, building_code: String) -> bool:
-	return __work_at(state, cell_id, building_code) >= 0
+	var here := state.land.manor(cell_id)
+	return here != null and here.work_at(building_code) >= 0
 
 ## Slots taken: finished buildings and works alike.
 static func slots_used(state: GameState, cell_id: int) -> int:
@@ -174,7 +168,7 @@ static func start_work(repo: DataRepository, state: GameState, cell_id: int, bui
 			or is_building(state, cell_id, building_code) or free_slots(repo, state, cell_id) <= 0:
 		return false
 	var days := maxi(repo.manor_buildings[building_code].build_days, 0)
-	state.manor_works.append(ManorWork.new(cell_id, building_code, state.absolute_day(), days))
+	state.land.begin_work(ManorWork.new(cell_id, building_code, state.absolute_day(), days))
 	ChangeLog.add(state.manor_log, Change.Entry.of(state.tick, str(cell_id), ChangeLog.BEGUN, reason).between("", building_code).by(days, true))
 	return true
 
@@ -187,8 +181,9 @@ static func days_to_build(repo: DataRepository, state: GameState, cell_id: int, 
 ## is done; -1 for no such work. MANOR_RUSH caps its cut by the same figure and prices it in gold,
 ## so a province with faster artisans shows fewer days to go and costs less to hurry.
 static func work_days_left(repo: DataRepository, state: GameState, cell_id: int, building_code: String) -> int:
-	var at := __work_at(state, cell_id, building_code)
-	return -1 if at < 0 else state.manor_works[at].days_left(state.absolute_day(),
+	var here := state.land.manor(cell_id)
+	var at := here.work_at(building_code) if here != null else -1
+	return -1 if at < 0 else here.works[at].days_left(state.absolute_day(),
 		work_speed_permille(repo, state, state.land.province_of(cell_id)))
 
 ## Cut `days` off a work in progress (gold hurries the masons), never past what work_days_left
@@ -199,11 +194,10 @@ static func rush_work(repo: DataRepository, state: GameState, cell_id: int, buil
 		days: int, reason: Variant) -> int:
 	if days <= 0 or MapManors.no_reason(reason):
 		return 0
-	var at := __work_at(state, cell_id, building_code)
 	var cut := mini(days, work_days_left(repo, state, cell_id, building_code))
 	if cut <= 0:
 		return 0
-	var work := ManorWork.edit_of(state, at)
+	var work := state.land.work_to_write(cell_id, building_code)
 	work.done = work.progress_on(state.absolute_day()) \
 		+ cut * maxi(work_speed_permille(repo, state, state.land.province_of(cell_id)), 1)
 	ChangeLog.add(state.manor_log, Change.Entry.of(state.tick, str(cell_id), ChangeLog.RUSHED, reason)
@@ -212,10 +206,9 @@ static func rush_work(repo: DataRepository, state: GameState, cell_id: int, buil
 
 ## A work in progress takes `days` longer. False for no such work or an empty reason. Logs it as DELAYED.
 static func delay_work(state: GameState, cell_id: int, building_code: String, days: int, reason: Variant) -> bool:
-	var at := __work_at(state, cell_id, building_code)
-	if at < 0 or days <= 0 or MapManors.no_reason(reason):
+	if not is_building(state, cell_id, building_code) or days <= 0 or MapManors.no_reason(reason):
 		return false
-	ManorWork.edit_of(state, at).days += days
+	state.land.work_to_write(cell_id, building_code).days += days
 	ChangeLog.add(state.manor_log, Change.Entry.of(state.tick, str(cell_id), ChangeLog.DELAYED, reason)
 		.between("", building_code).by(days, true))
 	return true
@@ -252,27 +245,20 @@ static func work_speed_permille(repo: DataRepository, state: GameState, province
 static func advance_works(repo: DataRepository, state: GameState) -> Array:
 	var done: Array = []
 	var today := state.absolute_day()
-	var cells: Array[int] = []
-	for work in state.manor_works:
-		if not work.cell in cells:
-			cells.append(work.cell)
-	cells.sort()
-	for cell in cells:
+	for cell in state.land.cells_where(func(here: Manor) -> bool: return not here.works.is_empty()):
 		var speed := work_speed_permille(repo, state, state.land.province_of(cell))
-		var over: Array[ManorWork] = []
-		for at in state.manor_works.size():
-			if state.manor_works[at].cell != cell:
-				continue
-			var work := ManorWork.edit_of(state, at)
+		var over: Array[String] = []
+		for building: String in state.land.manor(cell).works.map(func(work: ManorWork) -> String: return work.building):
+			var work := state.land.work_to_write(cell, building)
 			if work.done == ManorWork.NOT_STEPPED:
 				work.done = maxi(today - 1 - work.start, 0) * ManorWork.DAY
 			work.done += speed
 			if work.done >= work.days * ManorWork.DAY:
-				over.append(work)
+				over.append(building)
 				if build(repo, state, cell, work.building, Msg.make("manor.reason.finished", {"days": work.days})):
 					done.append({"cell": cell, "building": work.building})
-		for work in over:
-			state.manor_works.erase(work)
+		for building in over:
+			state.land.end_work(cell, building)
 	return done
 
 ## Pull a building down, or stop a work: the slot frees and
@@ -284,23 +270,14 @@ static func demolish(repo: DataRepository, state: GameState, cell_id: int, build
 		reason: Variant) -> float:
 	if MapManors.no_reason(reason) or not repo.manor_buildings.has(building_code):
 		return -1.0
-	var key := str(cell_id)
 	var found := false
 	if has_building(state, cell_id, building_code):
-		(state.manor_buildings[key] as Array).erase(building_code)
-		if (state.manor_buildings[key] as Array).is_empty():
-			state.manor_buildings.erase(key)
+		state.land.pull_down(cell_id, building_code)   # and its idle mark with it
 		if building_code == WORKSHOP:
 			forget_rate(state, cell_id)  # its rate goes with it
-		# An idle mark goes with it too: a new one raised this month
-		# starts working, not idle for its predecessor's unpaid bill.
-		if state.idle_buildings.has(key):
-			(state.idle_buildings[key] as Array).erase(building_code)
-			if (state.idle_buildings[key] as Array).is_empty():
-				state.idle_buildings.erase(key)
 		found = true
 	elif is_building(state, cell_id, building_code):
-		state.manor_works.remove_at(__work_at(state, cell_id, building_code))
+		state.land.end_work(cell_id, building_code)
 		found = true
 	if not found:
 		return -1.0
@@ -332,7 +309,8 @@ static func crown_building_effects(repo: DataRepository, state: GameState) -> Di
 ## Whether a standing building stands IDLE this month for want of inputs
 ## (IndustrySystem).
 static func is_idle(state: GameState, cell_id: int, code: String) -> bool:
-	return code in (state.idle_buildings.get(str(cell_id), []) as Array)
+	var here := state.land.manor(cell_id)
+	return here != null and code in here.idle
 
 ## Goods a manor's finished buildings make: {good: units}. An idle building
 ## (its inputs went unpaid) makes nothing.
@@ -371,4 +349,4 @@ static func building_cost(repo: DataRepository, state: GameState, cell_id: int) 
 ## Forget a cell's rate: its workshop is pulled down, or its manor has left
 ## the crown (demolish / MapManors.set_owner).
 static func forget_rate(state: GameState, cell: int) -> void:
-	state.workshop_rate.erase(str(cell))
+	state.land.set_rate(cell, Manor.IN_FULL)

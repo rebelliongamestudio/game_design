@@ -124,13 +124,13 @@ func name_grounds() -> Dictionary[String, Ground]:
 ## Moves when a province or a manor goes to another realm or province: a change key (KERNEL_INTERFACE.md §6.3).
 func border_key() -> int:
 	var state := _state()
-	return hash([state.get_instance_id(), state.land.revision]) if state != null else 0
+	return hash([state.get_instance_id(), state.land.tree_revision]) if state != null else 0
 
 
 ## Moves with anything `holdings` tells and with the crown's house, whose land has a colour of its own: a change key.
 func holdings_key() -> int:
 	var state := _state()
-	return hash([border_key(), state.manor_owner.hash(), MapManors.crown(state), state.house_was]) if state != null else 0
+	return hash([border_key(), state.land.houses_revision, MapManors.crown(state), state.house_was]) if state != null else 0
 
 
 ## The borders as they are now, the caller's own: it holds no state and may go to a thread.
@@ -202,7 +202,7 @@ func paid_walls() -> Array[TownWall]:
 func works_under_way() -> Array[ManorWork]:
 	var out: Array[ManorWork] = []
 	if _state() != null:
-		for work in _state().manor_works:
+		for work in _state().land.works_under_way():
 			out.append(work.clone() as ManorWork)
 	return out
 
