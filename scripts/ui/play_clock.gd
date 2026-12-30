@@ -102,7 +102,7 @@ func forget_banked() -> void:
 ## share it is run whole at once. A day that stops short (a decision, an error) forgets the bank
 ## and ends the frame.
 func step(delta: float, may_run: Callable, on_day: Callable) -> void:
-	var days_per_s := float(__speed) / maxf(__session.kernel.data.bal("time_day_seconds"), 0.001)
+	var days_per_s := float(__speed) / maxf(LookTables.number("time_day_seconds"), 0.001)
 	if settling:
 		__settled_s += delta
 	else:
@@ -168,7 +168,7 @@ func __say_couriers_setting_out() -> void:
 # --- Speed and holds -----------------------------------------------------------
 
 func __allowed() -> Array:
-	return [1, int(__session.kernel.data.bal("time_speed_fast")), int(__session.kernel.data.bal("time_speed_faster"))]
+	return [1, int(LookTables.number("time_speed_fast")), int(LookTables.number("time_speed_faster"))]
 
 ## Sets the speed. False when refused: a speed not in the table, or a start
 ## while the clock is held (nothing starts a held clock).

@@ -213,16 +213,16 @@ func _place(c: Courier, xz: Vector2) -> void:
 		return
 	var node := piece.node
 	node.visible = true
-	var ref_m := Map3DGeometry.distance_for_bar(repo, ctx.meta, repo.bal("map3d_zoom_start_scale"), cam.view_size.y)
-	var k := Map3DUnits.scale_for(repo, repo.bal("map3d_fov_deg"), cam.view_size.y, ref_m,
-		piece.height_m, piece.size * repo.bal("map3d_piece_size"))
+	var ref_m := Map3DGeometry.distance_for_bar(repo, ctx.meta, LookTables.number("map3d_zoom_start_scale"), cam.view_size.y)
+	var k := Map3DUnits.scale_for(repo, LookTables.number("map3d_fov_deg"), cam.view_size.y, ref_m,
+		piece.height_m, piece.size * LookTables.number("map3d_piece_size"))
 	var eye := Vector2(cam.camera.global_position.x, cam.camera.global_position.z)
 	var heading := _heading_from(id, xz, c)
 	var yaw := Map3DUnits.yaw_for(heading, eye, xz)
 	var sit := Map3DUnits.seat_at(repo, ctx.height_at, xz, piece.extent, yaw, k)
 	var high := piece.height_m * k
-	var ground := Vector3(xz.x, sit.y + high * repo.bal("map3d_unit_seat_clear")
-		- repo.bal("map3d_unit_sink_m"), xz.y)
+	var ground := Vector3(xz.x, sit.y + high * LookTables.number("map3d_unit_seat_clear")
+		- LookTables.number("map3d_unit_sink_m"), xz.y)
 	var up := sit.up
 	node.transform = Transform3D((Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, yaw))
 		.scaled(Vector3(k, k, k)), ground)
@@ -280,7 +280,7 @@ func _piece_of(c: Courier) -> Rider:
 	var node := scene.instantiate() as Node3D
 	node.name = "Courier%d" % id
 	add_child(node)  # no owner: never saved into the authored scene
-	Map3DFigureFront.apply(node, ctx.repo.bal("map3d_figure_nearest_m"))  # drawn over houses and woods
+	Map3DFigureFront.apply(node, LookTables.number("map3d_figure_nearest_m"))  # drawn over houses and woods
 	var span := Map3DUnits.model_size(node)
 	var anims := Map3DUnits.find_anim(node)
 	var gallop := Map3DAnimator.clip_named(anims, Map3DAnimator.row_of(Map3DTables.all().animation,

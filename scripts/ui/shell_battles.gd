@@ -261,7 +261,7 @@ func __open_tactics(decision: DecisionView.Tactics) -> void:
 func __look_at_field(place_pack: Vector2, distance_key: String, aside := Vector2.ZERO) -> void:
 	var view := __map3d()
 	if view != null:
-		view.look_at_pack(place_pack, host.session.kernel.data.bal(distance_key), aside)
+		view.look_at_pack(place_pack, LookTables.number(distance_key), aside)
 
 
 func __map3d() -> Map3DView:
@@ -371,11 +371,11 @@ func __watch_on() -> void:
 	var data := host.session.kernel.data
 	if view.is_showing_untold():
 		if not __rides:
-			view.look_at_show(data.bal("map3d_show_camera_m"))
+			view.look_at_show(LookTables.number("map3d_show_camera_m"))
 		__rides = true
 		return
 	__watched_s += minf(host.get_process_delta_time(), 0.1)   # a slow frame is no reason to give up on the show
-	if __rides or __watched_s >= data.bal("map3d_show_wait_s"):
+	if __rides or __watched_s >= LookTables.number("map3d_show_wait_s"):
 		__tell_outcome()
 
 

@@ -68,9 +68,9 @@ func step(ctx: Map3DContext, cam: Map3DCameraView, game: Map3DGameView, pieces: 
 		var node: Variant = (pieces.values()[0] as Map3DPiece).build.node
 		if is_instance_valid(node) and (node as Node3D).get_parent() is Node3D:
 			bursts = Map3DImpactBursts.new((node as Node3D).get_parent(), GameArt.table(GameArt.IMPACT_BURSTS),
-				int(ctx.repo.bal("map3d_impact_burst_max")))
-			bursts.near_m = ctx.repo.bal("map3d_impact_near_m")
-			bursts.full_m = ctx.repo.bal("map3d_impact_full_m")
+				int(LookTables.number("map3d_impact_burst_max")))
+			bursts.near_m = LookTables.number("map3d_impact_near_m")
+			bursts.full_m = LookTables.number("map3d_impact_full_m")
 	if bursts != null:
 		bursts.eye = cam.camera.global_position if cam.camera != null else Vector3.INF
 	falls.watch(game)

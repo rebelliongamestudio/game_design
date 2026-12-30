@@ -22,7 +22,7 @@ func lay(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece, tactic: Str
 		clear()
 		return
 	var shape := Map3DBattleGroups.shape_of(ctx, cam, piece, tactic)
-	var size := minf(shape.pitch.x, shape.pitch.y) * ctx.repo.bal("map3d_tactic_mark_share")
+	var size := minf(shape.pitch.x, shape.pitch.y) * LookTables.number("map3d_tactic_mark_share")
 	multimesh.instance_count = piece.battle.groups.size()
 	for i: int in piece.battle.groups.size():
 		var place := Map3DBlock.place_of(ctx.repo, tactic, piece.battle.groups[i].slot)
@@ -31,7 +31,7 @@ func lay(ctx: Map3DContext, cam: Map3DCameraView, piece: Map3DPiece, tactic: Str
 		var sit := Map3DUnits.seat_at(ctx.repo, ctx.height_at, xz, Vector2(0.5, 0.5), 0.0, size)
 		var basis := Map3DBattleGroups.seat_basis(sit.up, atan2(-look.x, -look.y)).scaled(Vector3.ONE * size)
 		multimesh.set_instance_transform(i, Transform3D(basis,
-			Vector3(xz.x, ctx.height_at(xz) + ctx.repo.bal("map3d_tactic_mark_lift_m"), xz.y)))
+			Vector3(xz.x, ctx.height_at(xz) + LookTables.number("map3d_tactic_mark_lift_m"), xz.y)))
 	show()
 
 

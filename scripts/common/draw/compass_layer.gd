@@ -35,7 +35,7 @@ func _process(delta: float) -> void:
 		return
 	var speed := int(speed_fn.call())
 	if speed > 0:
-		angle = fposmod(angle + deg_to_rad(data.bal("map_compass_turn_deg_per_s"))
+		angle = fposmod(angle + deg_to_rad(LookTables.number("map_compass_turn_deg_per_s"))
 			* float(speed) * delta, TAU)
 		queue_redraw()
 
@@ -45,7 +45,7 @@ func _draw() -> void:
 	var r := box.call() as Rect2
 	if r.size.x <= 0.0:
 		return
-	var alpha := data.bal("map_compass_alpha") if data != null else 1.0
+	var alpha := LookTables.number("map_compass_alpha") if data != null else 1.0
 	draw_set_transform(r.get_center(), angle, Vector2.ONE)
 	draw_texture_rect(texture, Rect2(-r.size * 0.5, r.size), false, Color(1.0, 1.0, 1.0, alpha))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

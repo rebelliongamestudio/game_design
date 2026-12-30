@@ -108,6 +108,7 @@ class Land extends FactCard:
 	var center := Vector2.ZERO    ## in pack px
 	var estimates: Array[Estimate] = []   ## what is known of land the crown does not see in full
 	var features: Array[String] = []      ## keys of resource_icons.csv
+	var towns: Array[String] = []         ## the names of a province's towns, of one the crown sees in full
 	var production: Array[Good] = []      ## most units first
 	var wealth := 0.0
 	var treasury := 0.0

@@ -32,7 +32,7 @@ static func __sync() -> void:
 
 ## Toward the light, unit length (ZERO when balance gives no direction).
 static func light_dir(repo: DataRepository) -> Vector2:
-	var l := Vector2(repo.bal("map_light_x"), repo.bal("map_light_y"))
+	var l := Vector2(LookTables.number("map_light_x"), LookTables.number("map_light_y"))
 	return l.normalized() if l.length_squared() > 0.0 else Vector2.ZERO
 
 ## The uphill vector: sum over LAND neighbours of (h_n - h_c) * unit(p_n - p_c),
@@ -59,9 +59,9 @@ static func gradient_of(repo: DataRepository, cell: Dictionary) -> Vector2:
 ## then brightened with height from sea level to the summit.
 static func shade_of(repo: DataRepository, cell: Dictionary) -> float:
 	var relief := clampf(
-		1.0 - repo.bal("map_relief_strength") * gradient_of(repo, cell).dot(light_dir(repo)),
-		repo.bal("map_relief_min"), repo.bal("map_relief_max"))
-	var altitude := 1.0 + repo.bal("map_altitude_gain") \
+		1.0 - LookTables.number("map_relief_strength") * gradient_of(repo, cell).dot(light_dir(repo)),
+		LookTables.number("map_relief_min"), LookTables.number("map_relief_max"))
+	var altitude := 1.0 + LookTables.number("map_altitude_gain") \
 		* (float(cell["height"]) - MapTerrain.SEA_LEVEL) / (100.0 - MapTerrain.SEA_LEVEL)
 	return relief * altitude
 
@@ -129,7 +129,7 @@ static func build(repo: DataRepository, tint: Callable = Callable()) -> Dictiona
 	# map_terrain_blend 1: ring vertices average the cells around them, so
 	# tints flow across cell edges (a soft, painterly land). 0: every cell is
 	# one flat colour with a crisp edge (a mosaic of the pack's cells).
-	var blend := repo.bal("map_terrain_blend") != 0.0
+	var blend := LookTables.number("map_terrain_blend") != 0.0
 	var verts := PackedVector2Array()
 	var cols := PackedColorArray()
 	var idx := PackedInt32Array()

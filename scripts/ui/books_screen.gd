@@ -87,7 +87,7 @@ func __bring_up(code: String) -> void:
 	var line := __rows[code]
 	var list: ScrollContainer = %ListScroll
 	var under := line.position.y - list.scroll_vertical
-	if line.visible and (under < 0.0 or under + line.size.y > list.size.y - UiPalette.data().bal("ui_card_scroll_fade_px")):
+	if line.visible and (under < 0.0 or under + line.size.y > list.size.y - LookTables.number("ui_card_scroll_fade_px")):
 		list.scroll_vertical = int(line.position.y - list.size.y / 2.0)
 
 

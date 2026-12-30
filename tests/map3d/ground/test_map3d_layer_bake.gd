@@ -68,10 +68,10 @@ func test_the_key_follows_its_inputs() -> void:
 	var row := Map3DQuality.row("high")
 	var k1 := Map3DLayerBake.key(session.kernel.data, _dir, row)
 	assert_eq(Map3DLayerBake.key(session.kernel.data, _dir, row), k1, "stable")
-	var was: float = session.kernel.data.balance["map3d_bridge_abut_m"]
-	session.kernel.data.balance["map3d_bridge_abut_m"] = float(was) + 1.0
+	var was: float = LookTables.numbers["map3d_bridge_abut_m"]
+	LookTables.numbers["map3d_bridge_abut_m"] = float(was) + 1.0
 	assert_ne(Map3DLayerBake.key(session.kernel.data, _dir, row), k1)
-	session.kernel.data.balance["map3d_bridge_abut_m"] = was
+	LookTables.numbers["map3d_bridge_abut_m"] = was
 	assert_ne(Map3DLayerBake.key(session.kernel.data, _dir, Map3DQuality.row("low")), k1)
 
 
@@ -86,9 +86,9 @@ func test_a_view_uses_a_matching_bake() -> void:
 
 func test_a_stale_bake_is_ignored() -> void:
 	_bake()
-	var was: float = session.kernel.data.balance["map3d_bridge_abut_m"]
-	session.kernel.data.balance["map3d_bridge_abut_m"] = float(was) + 1.0
+	var was: float = LookTables.numbers["map3d_bridge_abut_m"]
+	LookTables.numbers["map3d_bridge_abut_m"] = float(was) + 1.0
 	var v := _view()
 	var rivers := v._world.get_node("Rivers") as MeshInstance3D
 	assert_eq(rivers.mesh.resource_path, "", "built at runtime")
-	session.kernel.data.balance["map3d_bridge_abut_m"] = was
+	LookTables.numbers["map3d_bridge_abut_m"] = was

@@ -12,8 +12,8 @@ var __waited: Array[String] = []
 
 func test_every_event_of_the_story_opens_by_itself_through_the_chapter() -> void:
 	await _open_game()
-	session.kernel.data.balance["time_day_seconds"] = 0.05
-	session.kernel.data.balance["frame_share_ms"] = 6.0   # a day settles over a few frames, as in the game
+	LookTables.numbers["time_day_seconds"] = 0.05
+	LookTables.numbers["frame_share_ms"] = 6.0   # a day settles over a few frames, as in the game
 	session.frame_share.steps_a_frame = 24                # the same ones on every machine
 	await root.begin_new_reign()
 	var stands := []

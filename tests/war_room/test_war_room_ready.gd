@@ -4,12 +4,12 @@ extends "res://tests/war_room/war_room_view_test.gd"
 
 
 func after_each() -> void:
-	repo.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0
 
 
 func _shared() -> FrameShare:
-	repo.balance["frame_share_ms"] = 6.0
-	var share: FrameShare = add_child_autofree(FrameShare.new(repo))
+	LookTables.numbers["frame_share_ms"] = 6.0
+	var share: FrameShare = add_child_autofree(FrameShare.new())
 	share.set_process(false)
 	share.steps_a_frame = 100
 	return share

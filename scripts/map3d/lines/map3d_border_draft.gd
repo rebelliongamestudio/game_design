@@ -36,8 +36,8 @@ func _init(ctx: Map3DContext, qual: Map3DQualityView, land: LandAnswers) -> void
 	for code in __borders.realms():
 		_colours[code] = MapPalette.color_of(_repo, code)
 	# without a terrain (a fixture) every point would read as water
-	if _repo.bal("map3d_border_skip_coast") > 0.0 and ctx.terrain != null:
-		_coast_m = _repo.bal("map3d_border_coast_probe_m")
+	if LookTables.number("map3d_border_skip_coast") > 0.0 and ctx.terrain != null:
+		_coast_m = LookTables.number("map3d_border_coast_probe_m")
 
 
 ## Fills the lines and returns itself. The borders keep to the land: a coast is the shore's to draw.

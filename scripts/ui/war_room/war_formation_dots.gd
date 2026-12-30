@@ -21,8 +21,8 @@ func _notification(what: int) -> void:
 func _draw() -> void:
 	if not has_meta("figures") or session.kernel.data == null:
 		return
-	var gap := session.kernel.data.bal("war_formation_dot_gap_px")
-	var radius := session.kernel.data.bal("war_formation_dot_r_px")
+	var gap := LookTables.number("war_formation_dot_gap_px")
+	var radius := LookTables.number("war_formation_dot_r_px")
 	var ink: Color = LookTables.all().war_palette["ink"]
 	var rubric: Color = LookTables.all().war_palette["rubric"]
 	var slots := deployment_slots()
@@ -34,10 +34,10 @@ func _draw() -> void:
 		draw_circle(at, radius, ink)
 		top = minf(top, at.y)
 	var font := UiPalette.role_font("header")
-	var px := int(session.kernel.data.bal("war_formation_label_px"))
+	var px := int(LookTables.number("war_formation_label_px"))
 	var word := Words.say(session.kernel.names, "ui.war.folio.front")
 	var w := font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	DrawText.line(self, font, Vector2((size.x - w) * 0.5, top - session.kernel.data.bal("war_formation_label_gap_px")),
+	DrawText.line(self, font, Vector2((size.x - w) * 0.5, top - LookTables.number("war_formation_label_gap_px")),
 		word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, rubric)
 
 

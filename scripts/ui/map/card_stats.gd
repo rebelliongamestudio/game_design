@@ -66,7 +66,7 @@ func fill_grid(stats: Array[FactCard.Stat]) -> void:
 ## Whether a manor's facts are laid out as named rows, when the balance asks
 ## for it (ui_manor_card_rows).
 func as_rows() -> bool:
-	return host.session.kernel.data.bal("ui_manor_card_rows") > 0.0 \
+	return LookTables.number("ui_manor_card_rows") > 0.0 \
 		and not host.session.kernel.data.manor_card_sections.is_empty()
 
 
@@ -139,7 +139,7 @@ func __row(st: FactCard.Stat, per_month := false) -> HBoxContainer:
 	icon.ready.connect(func() -> void: icon.tooltip_text = tip, CONNECT_ONE_SHOT)
 	icon.tooltip_text = tip
 	# The art is optional here (ui_manor_row_icons): the name already says it.
-	icon.visible = host.session.kernel.data.bal("ui_manor_row_icons") > 0.0
+	icon.visible = LookTables.number("ui_manor_row_icons") > 0.0
 	icon.custom_minimum_size = Vector2(ICON_PX - 2.0, ICON_PX - 2.0)
 	row.add_child(icon)
 	var name_l := Label.new()
@@ -147,7 +147,7 @@ func __row(st: FactCard.Stat, per_month := false) -> HBoxContainer:
 	if key.begins_with("weather_"):
 		name_l.text = Words.say(host.session.kernel.names, "card.field.weather")
 	name_l.theme_type_variation = &"CardStatName"
-	name_l.custom_minimum_size = Vector2(host.session.kernel.data.bal("ui_manor_row_label_px"), 0)
+	name_l.custom_minimum_size = Vector2(LookTables.number("ui_manor_row_label_px"), 0)
 	name_l.mouse_filter = Control.MOUSE_FILTER_PASS
 	BookTerm.mark(name_l, host.session, "fact:" + key, tip)
 	row.add_child(name_l)

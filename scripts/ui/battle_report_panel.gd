@@ -205,7 +205,7 @@ func told_end() -> String:
 			return "lost"
 	var own := _report.personnel.own
 	var lost := own.dead + own.wounded + own.captured
-	return "dearly" if lost * 1000 >= own.participants * int(session.kernel.data.bal("battle_dear_permille")) else "won"
+	return "dearly" if lost * 1000 >= own.participants * int(LookTables.number("battle_dear_permille")) else "won"
 
 
 ## The line that says whose the field is. A storm of ours has two ends: the town won, or the storm

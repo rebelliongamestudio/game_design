@@ -136,8 +136,8 @@ static func __clear_ground_key(ctx: Map3DContext, road_step: float) -> Array:
 	var rivers := ctx.repo.map3d_dir().path_join("rivers.json")
 	return [_houses_key, _streets_key, ctx.repo.map3d_dir(), ctx.meta.duplicate(true), road_step, ctx.repo.routes.hash(),
 		FileAccess.get_modified_time(rivers) if FileAccess.file_exists(rivers) else 0,
-		ctx.repo.bal("map3d_road_width_m"), ctx.repo.bal("map3d_trail_width_m"),
-		ctx.repo.bal("map3d_river_split_rise_m"), ctx.repo.bal("map_route_smoothing_steps")]
+		LookTables.number("map3d_road_width_m"), LookTables.number("map3d_trail_width_m"),
+		LookTables.number("map3d_river_split_rise_m"), LookTables.number("map_route_smoothing_steps")]
 
 
 ## How many settlements' masonry is kept, plain and carved: what the opening view of a reign shows, and no more,

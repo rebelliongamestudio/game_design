@@ -81,7 +81,7 @@ func test_a_right_click_on_open_ground_places_a_supposed_piece_through_the_form(
 	var pieces := session.kernel.state.war_plans.pieces
 	assert_eq(pieces.size(), 1)
 	var p: WarPlans.Piece = pieces.values()[0]
-	assert_eq(p.heads, int(session.kernel.data.bal("war_plan_heads_default")))
+	assert_eq(p.heads, int(LookTables.number("war_plan_heads_default")))
 	await wait_process_frames(2)
 	assert_not_null(view.plan_pieces().piece(String(pieces.keys()[0])), "the piece stands on the table")
 

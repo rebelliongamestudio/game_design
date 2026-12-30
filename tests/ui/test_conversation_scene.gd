@@ -642,11 +642,11 @@ func test_opinion_tooltip_gives_the_reasons() -> void:
 ## The opinion's word comes from the bands in the UI balance table.
 func test_the_opinion_word_follows_the_bands() -> void:
 	var data := session.kernel.data
-	assert_eq(ConversationScene.opinion_band(data, int(data.bal("ui_opinion_hostile_max"))), "hostile")
-	assert_eq(ConversationScene.opinion_band(data, int(data.bal("ui_opinion_cold_max"))), "cold")
+	assert_eq(ConversationScene.opinion_band(data, int(LookTables.number("ui_opinion_hostile_max"))), "hostile")
+	assert_eq(ConversationScene.opinion_band(data, int(LookTables.number("ui_opinion_cold_max"))), "cold")
 	assert_eq(ConversationScene.opinion_band(data, 0), "civil")
-	assert_eq(ConversationScene.opinion_band(data, int(data.bal("ui_opinion_warm_min"))), "warm")
-	assert_eq(ConversationScene.opinion_band(data, int(data.bal("ui_opinion_devoted_min"))), "devoted")
+	assert_eq(ConversationScene.opinion_band(data, int(LookTables.number("ui_opinion_warm_min"))), "warm")
+	assert_eq(ConversationScene.opinion_band(data, int(LookTables.number("ui_opinion_devoted_min"))), "devoted")
 
 ## An event lies on the same sheet: its title is the sheet's name line, its
 ## presenter stands at it, its choices are the sheet's options.
@@ -797,7 +797,7 @@ func test_the_face_changes_before_the_outcome_line() -> void:
 	var art: Control = c.get_node("%FigureArt")
 	assert_not_null(art.get_node_or_null("OutgoingPortrait"), "the old pose fades out under the new")
 	assert_eq(c.said_text(), said0, "the line waits for the face")
-	await wait_seconds(session.kernel.data.bal("ui_talk_pose_fade_s") + 0.1)
+	await wait_seconds(LookTables.number("ui_talk_pose_fade_s") + 0.1)
 	assert_ne(c.said_text(), said0, "then the outcome is said")
 	assert_null(art.get_node_or_null("OutgoingPortrait"))
 	var full: Control = art.get_node("FullArt")

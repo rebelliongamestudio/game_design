@@ -38,7 +38,7 @@ func after_each() -> void:
 func __stand_at(h: float) -> void:
 	var sun: Map3DSun = autofree(Map3DSun.new())
 	var sky: Map3DSky = autofree(Map3DEnvironment.make_environment())
-	var daylight := Map3DDaylight.new(session.kernel.data)
+	var daylight := Map3DDaylight.new()
 	Map3DDaylight.set_hour(h)
 	daylight.show(sun, sky)
 

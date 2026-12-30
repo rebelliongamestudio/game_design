@@ -46,7 +46,7 @@ func test_an_arrow_is_crayon_in_this_sheets_px_widths_in_mm() -> void:
 		best = minf(best, p.distance_to(tip))
 	assert_almost_eq(best, 0.0, 0.01, "the tip in texture px")
 	var ys: Array = Array(head).map(func(p: Vector2) -> float: return p.y)
-	assert_almost_eq(float(ys.max()) - float(ys.min()), repo.bal("war_plan_arrow_head_w_mm"), 0.01,
+	assert_almost_eq(float(ys.max()) - float(ys.min()), LookTables.number("war_plan_arrow_head_w_mm"), 0.01,
 		"1 px a mm: the head is war_plan_arrow_head_w_mm across")
 
 
@@ -83,8 +83,8 @@ func test_an_arrow_turned_back_is_drawn_with_an_even_band() -> void:
 
 ## The arrow through `ctrl` at 1 px a table millimetre: its outline as worked out, and what is drawn.
 func __band_of(ctrl: PackedVector2Array) -> PackedVector2Array:
-	return WarPlanGeometry.arrow(WarPlanGeometry.curve(ctrl, 1.0), repo.bal("war_plan_arrow_tail_mm"),
-		repo.bal("war_plan_arrow_neck_mm"), repo.bal("war_plan_arrow_head_mm"), repo.bal("war_plan_arrow_head_w_mm"))["band"]
+	return WarPlanGeometry.arrow(WarPlanGeometry.curve(ctrl, 1.0), LookTables.number("war_plan_arrow_tail_mm"),
+		LookTables.number("war_plan_arrow_neck_mm"), LookTables.number("war_plan_arrow_head_mm"), LookTables.number("war_plan_arrow_head_w_mm"))["band"]
 
 
 func __drawn(ctrl: PackedVector2Array) -> Array[WarPlanInk.Fill]:
@@ -104,7 +104,7 @@ func test_a_front_has_its_line_and_its_teeth_and_flips() -> void:
 	var ink := WarPlanInk.strokes(repo, state.war_plans, sheet, TEX, 1.4)
 	var pts := state.war_plans.strokes[id].points_px(repo)   # as stored: whole metres
 	var length_mm := pts[0].distance_to(pts[1]) * _k()
-	var teeth := int(floor(length_mm / repo.bal("war_plan_tooth_every_mm")))
+	var teeth := int(floor(length_mm / LookTables.number("war_plan_tooth_every_mm")))
 	assert_eq(ink.crayon.size(), 1 + teeth)
 	var apex_y := ink.crayon[1].poly[1].y
 	WarPlans.edit_of(state).restyle(repo, id, {"flip": 1})

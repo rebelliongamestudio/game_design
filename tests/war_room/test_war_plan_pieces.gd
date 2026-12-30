@@ -45,9 +45,9 @@ func test_a_supposed_piece_is_boxwood_on_its_sides_lacquer_with_a_pencilled_tag(
 	var figure := node.get_node("Piece") as Node3D
 	assert_not_null(figure, "the arm's carved piece")
 	var mesh: MeshInstance3D = Map3DUnits.meshes(figure)[0]
-	assert_eq(float(mesh.get_instance_shader_parameter("blank")), repo.bal("war_plan_blank"))
+	assert_eq(float(mesh.get_instance_shader_parameter("blank")), LookTables.number("war_plan_blank"))
 	assert_eq(mesh.get_instance_shader_parameter("lacquer"),
-		MapPalette.color_of(repo, _foreign()).darkened(repo.bal("war_base_darken")))
+		MapPalette.color_of(repo, _foreign()).darkened(LookTables.number("war_base_darken")))
 	var tag := node.get_node("Tag") as Label3D
 	assert_eq(tag.text, "supposed · 2,000 horse")
 	assert_eq(tag.modulate, LookTables.all().war_palette["pencil"])
@@ -89,7 +89,7 @@ func test_follow_carries_it_and_a_pick_finds_it() -> void:
 	assert_almost_eq(node.position.x, view.table_point(to).x, 0.0001)
 	var cam := view.get_node("%Camera") as Camera3D
 	var at := cam.unproject_position(node.global_position) / view.window_scale()
-	assert_eq(plans.pick(cam, view.window_scale(), at, repo.bal("war_pick_px")), id)
+	assert_eq(plans.pick(cam, view.window_scale(), at, LookTables.number("war_pick_px")), id)
 
 
 func test_facing_of_a_heading() -> void:

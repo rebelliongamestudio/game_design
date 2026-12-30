@@ -88,8 +88,8 @@ func test_a_reading_under_way_is_told_though_days_go_on() -> void:
 	clear_event()
 	var t := _bar()
 	await wait_process_frames(2)
-	session.kernel.data.balance["frame_share_ms"] = 6.0
-	session.frame_share = autofree(FrameShare.new(session.kernel.data))
+	LookTables.numbers["frame_share_ms"] = 6.0
+	session.frame_share = autofree(FrameShare.new())
 	session.frame_share.steps_a_frame = 1
 	session.fixture(func(s: GameState) -> void: s.metrics["treasury"] = -51.0)
 	var before := t.value_label("treasury").tooltip_text
@@ -99,7 +99,7 @@ func test_a_reading_under_way_is_told_though_days_go_on() -> void:
 			session.fixture(func(s: GameState) -> void: s.metrics["lord_gold"] += 1.0)   # the state moves
 		session.frame_share.share_out()
 		told = told or t.value_label("treasury").tooltip_text != before
-	session.kernel.data.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0
 	session.frame_share = null
 	assert_true(told, "it is told while the state goes on moving")
 
@@ -160,8 +160,8 @@ func test_the_clock_buttons_set_the_speed_and_the_date_reads_the_day() -> void:
 ## realm read recomputes them all; the bar shows the settled month's report
 ## at once and leaves that read to what is left of a frame (FrameShare), off the tick's own.
 func test_the_months_figures_wait_for_a_share_of_a_frame_after_the_settlement() -> void:
-	session.kernel.data.balance["frame_share_ms"] = 6.0
-	session.frame_share = autofree(FrameShare.new(session.kernel.data))
+	LookTables.numbers["frame_share_ms"] = 6.0
+	session.frame_share = autofree(FrameShare.new())
 	session.run(&"start_campaign", [42])
 	var bar := _bar()
 	await wait_process_frames(2)
@@ -184,7 +184,7 @@ func test_the_months_figures_wait_for_a_share_of_a_frame_after_the_settlement() 
 		assert_eq(RealmEconomy.compute_count, before + 1, "one province a step")
 	session.frame_share.steps_a_frame = 1000
 	session.frame_share.share_out()
-	session.kernel.data.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0
 	session.frame_share = null
 	var ahead := MonthAhead.of(session.kernel.data, session.kernel.state)
 	assert_eq(bar.monthly_text("treasury"), "%+d" % ahead.brings["treasury"], "and the month's figures follow")

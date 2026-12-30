@@ -115,21 +115,21 @@ static func behind(repo: DataRepository, piece: Map3DPiece, half_len: float, k: 
 		var figure := group.figure.build
 		points.append(Vector2(figure.node.global_position.x, figure.node.global_position.z))
 		tails.append(figure.bounds_model.end.z * figure.node.global_basis.get_scale().x)
-	return rear_of(points, tails, face) - face * lead_m(half_len, repo.bal("map3d_commander_rear_gap"), k)
+	return rear_of(points, tails, face) - face * lead_m(half_len, LookTables.number("map3d_commander_rear_gap"), k)
 
 
 ## How far behind the rear rank his ground ends, world metres: `map3d_commander_rear_gap` of his own
 ## lengths clear, and his length.
 func room_m() -> float:
-	return 2.0 * _half.y * (1.0 + _repo.bal("map3d_commander_rear_gap")) * _scale_m(true)
+	return 2.0 * _half.y * (1.0 + LookTables.number("map3d_commander_rear_gap")) * _scale_m(true)
 
 
 ## His model's scale as drawn, world metres: in a `battle` a man among men, outside one as large
 ## as his unit's piece.
 func _scale_m(battle: bool) -> float:
-	return Map3DUnits.scale_for(_repo, _repo.bal("map3d_fov_deg"), _cam.view_size.y,
-		Map3DGeometry.distance_for_bar(_repo, _ctx.meta, _repo.bal("map3d_zoom_start_scale"), _cam.view_size.y),
-		_height, _repo.bal("map3d_commander_size") * (1.0 if battle else _repo.bal("map3d_piece_size")))
+	return Map3DUnits.scale_for(_repo, LookTables.number("map3d_fov_deg"), _cam.view_size.y,
+		Map3DGeometry.distance_for_bar(_repo, _ctx.meta, LookTables.number("map3d_zoom_start_scale"), _cam.view_size.y),
+		_height, LookTables.number("map3d_commander_size") * (1.0 if battle else LookTables.number("map3d_piece_size")))
 
 
 ## His march clip's rate so his hooves keep his unit's ground: the men play `pace` times a clip
@@ -271,7 +271,7 @@ func stand(delta := 0.0) -> void:
 			_place(root, battle, fight, k, root_k, delta)
 		if _moving:  # his gait, its hooves keeping the ground he covers this frame
 			_play(_gait, clampf(Vector2(global_position.x - was.x, global_position.z - was.z).length() / delta / (_pace * k),
-				_repo.bal("map3d_unit_anim_min"), _repo.bal("map3d_unit_anim_max")) if measured else _repo.bal("map3d_commander_ride_pace"))
+				LookTables.number("map3d_unit_anim_min"), LookTables.number("map3d_unit_anim_max")) if measured else LookTables.number("map3d_commander_ride_pace"))
 		elif Map3DUnitTurn.turning(_piece):  # his men step round where they stand: his horse walks round with them
 			_play(Map3DSituations.COMMANDER_WALK, 1.0)
 		else:
@@ -279,7 +279,7 @@ func stand(delta := 0.0) -> void:
 			var pace_key: Array = _piece.lag.pace_key
 			_play(clip, 1.0 if clip in [Map3DSituations.COMMANDER_STANDING, Map3DSituations.COMMANDER_FIGHTING] or pace_key.size() != 2 or not bool(pace_key[1]) else march_rate(
 				float(pace_key[0]), _piece.build.stride_m, _piece.build.clip_s, root_k,
-				_repo.bal("map3d_commander_gallop_stride_m" if _gallops else "map3d_commander_walk_stride_m"),
+				LookTables.number("map3d_commander_gallop_stride_m" if _gallops else "map3d_commander_walk_stride_m"),
 				_clip_s(clip), k))
 	Map3DAnimator.run(_anim, visible and _piece.lag.running)
 
@@ -299,7 +299,7 @@ func _march(root: Node3D, delta: float) -> void:
 		_bearing = ahead
 		_middle = centre
 	elif delta > 0.0 and clock > 0:
-		_bearing = rotate_toward(_bearing, ahead, _repo.bal("map3d_march_wheel_share") * maxf(own * clock, centre.distance_to(_middle) / delta) / lead.length() * delta)
+		_bearing = rotate_toward(_bearing, ahead, LookTables.number("map3d_march_wheel_share") * maxf(own * clock, centre.distance_to(_middle) / delta) / lead.length() * delta)
 		_middle = centre
 	var out := Basis(Vector3.UP, _bearing) * lead
 	var place := centre + Vector2(out.x, out.z)
@@ -308,7 +308,7 @@ func _march(root: Node3D, delta: float) -> void:
 		_march_to = place
 	if _afoot == null:
 		_afoot = Map3DPiece.Walker.new(Vector2(global_position.x, global_position.z), ahead + _yaw,
-			Map3DMarchLag.tau(_code, -1, _repo.bal("map3d_march_lag_min_s"), _repo.bal("map3d_march_lag_max_s")))
+			Map3DMarchLag.tau(_code, -1, LookTables.number("map3d_march_lag_min_s"), LookTables.number("map3d_march_lag_max_s")))
 		_march_to = place
 	var halted := _piece.lag.men.is_empty() and is_zero_approx(angle_difference(_bearing, ahead))
 	if delta > 0.0 and clock > 0:
@@ -338,7 +338,7 @@ func _lead_place(k: float) -> Vector3:
 		points.append(Vector2(slot.x, slot.z))
 		reaches.append(_piece.build.figure_extent.y)
 	var ahead := Vector2(0.0, -1.0)
-	var at := front_of(points, reaches, ahead) + ahead * lead_m(_half.y, _repo.bal("map3d_commander_gap"), k)
+	var at := front_of(points, reaches, ahead) + ahead * lead_m(_half.y, LookTables.number("map3d_commander_gap"), k)
 	return Vector3(at.x, 0.0, at.y)
 
 
@@ -356,7 +356,7 @@ func let_go(layer: Node3D) -> Map3DRally.Leaver:
 
 ## How far before his unit's front he stands outside a battle, world metres.
 func lead_ahead_m() -> float:
-	return lead_m(_half.y, _repo.bal("map3d_commander_gap"), _scale_m(false))
+	return lead_m(_half.y, LookTables.number("map3d_commander_gap"), _scale_m(false))
 
 
 ## How far he and his horse reach from his place outside a battle, world metres.
@@ -385,7 +385,7 @@ func clear_at() -> Array[Vector2]:
 ## model metres a second: its measured stride over its clip's length.
 func _gait_m(gallop: bool) -> float:
 	_gait = Map3DSituations.COMMANDER_GALLOP if gallop else Map3DSituations.COMMANDER_WALK
-	return _repo.bal("map3d_commander_gallop_stride_m" if gallop else "map3d_commander_walk_stride_m") / maxf(_clip_s(_gait), 0.0001)
+	return LookTables.number("map3d_commander_gallop_stride_m" if gallop else "map3d_commander_walk_stride_m") / maxf(_clip_s(_gait), 0.0001)
 
 
 ## His place in the piece's own flat frame (x right, z to the rear, the front −z; a battle block's
@@ -429,10 +429,10 @@ func _place(root: Node3D, battle: bool, fight: bool, k: float, root_k: float, de
 	var across := Vector2(-face.y, face.x)
 	var front := front_of(points, reaches, face)
 	var length := 2.0 * _half.y * k / root_k  # his own, in this frame's metres
-	var side := _half.x * k / root_k + _repo.bal("map3d_commander_flank_gap") * length  # his lane past a flank file
-	var goal := front + face * lead_m(_half.y, _repo.bal("map3d_commander_gap"), k) / root_k
+	var side := _half.x * k / root_k + LookTables.number("map3d_commander_flank_gap") * length  # his lane past a flank file
+	var goal := front + face * lead_m(_half.y, LookTables.number("map3d_commander_gap"), k) / root_k
 	if battle:
-		var behind := face * lead_m(_half.y, _repo.bal("map3d_commander_rear_gap"), k) / root_k
+		var behind := face * lead_m(_half.y, LookTables.number("map3d_commander_rear_gap"), k) / root_k
 		goal = rear_of(points, tails, face) - behind
 		if _piece.battle.aside != 0:  # horse come round behind his men: he goes to their flank, level with the rear rank
 			var wide := 0.0
@@ -451,7 +451,7 @@ func _place(root: Node3D, battle: bool, fight: bool, k: float, root_k: float, de
 	if carried:  # his block walks with him at his place: he goes with it, step for step, turned as his men are
 		var step := _step_of(_piece.battle.groups)
 		# and a share of each step the nearer to it, when the rear rank walks faster or slower than the rest
-		_at = (_at + step).move_toward(goal, _repo.bal("map3d_commander_keep_share") * step.length())
+		_at = (_at + step).move_toward(goal, LookTables.number("map3d_commander_keep_share") * step.length())
 		goal_yaw = _piece.battle.groups[0].figure.figure.at.yaw
 		_pace = _gait_m(_gallops)
 	_men.clear()
@@ -466,7 +466,7 @@ func _place(root: Node3D, battle: bool, fight: bool, k: float, root_k: float, de
 		_from = null
 	var far := not _drawn
 	if _drawn and not carried and (_at if _route.is_empty() else _route[-1]).distance_to(goal) > 0.001 * length \
-			and (not _route.is_empty() or _keeping or _at.distance_to(goal) >= _repo.bal("map3d_commander_ride_min") * length):
+			and (not _route.is_empty() or _keeping or _at.distance_to(goal) >= LookTables.number("map3d_commander_ride_min") * length):
 		# a new place: ridden to round a flank. One nearer than `map3d_commander_ride_min` of
 		# his lengths does not move him, unless he is riding already (his block walking to new
 		# points: he keeps with it).
@@ -485,7 +485,7 @@ func _place(root: Node3D, battle: bool, fight: bool, k: float, root_k: float, de
 				maxf(wide[2], stands[i].dot(face) + reaches[i]), minf(wide[3], stands[i].dot(face) - tails[i])]
 		# clear of the flank files by his lane's gap, of the ranks by his own half length
 		var way := func(b: Array) -> PackedVector2Array:
-			return Map3DCommanderWay.route(_at, goal, face, b[0], b[1], b[2], b[3], side, 0.5 * length, _repo.bal("map3d_commander_about_face") * length)
+			return Map3DCommanderWay.route(_at, goal, face, b[0], b[1], b[2], b[3], side, 0.5 * length, LookTables.number("map3d_commander_about_face") * length)
 		_route = way.call(wide)
 		if _route.is_empty():  # his place, or he, lies inside that: round the men as they are drawn
 			_route = way.call(box)
@@ -497,7 +497,7 @@ func _place(root: Node3D, battle: bool, fight: bool, k: float, root_k: float, de
 		_drawn = true
 	if far or not carried:
 		before = _at
-	var speed := _repo.bal("map3d_commander_ride_pace") * _pace * k / root_k  # his gait's ride, this frame's metres a second
+	var speed := LookTables.number("map3d_commander_ride_pace") * _pace * k / root_k  # his gait's ride, this frame's metres a second
 	if not carried and battle and not fight and _gait == Map3DSituations.COMMANDER_WALK:
 		# a long way round while his men walk in: at the walk he would lap
 		# them and stand after they do, so he gallops it and takes his place as they take theirs
@@ -508,8 +508,8 @@ func _place(root: Node3D, battle: bool, fight: bool, k: float, root_k: float, de
 			from = corner
 		_pace = _gait_m(true)
 		var run := _pace * k / root_k
-		var fast := Map3DCommanderWay.hurry_speed(left_m, _stand_in(), speed, run * _repo.bal("map3d_commander_hurry_pace"), run,
-			_repo.bal("map3d_commander_hurry_far") * length, _hurry)
+		var fast := Map3DCommanderWay.hurry_speed(left_m, _stand_in(), speed, run * LookTables.number("map3d_commander_hurry_pace"), run,
+			LookTables.number("map3d_commander_hurry_far") * length, _hurry)
 		_hurry = _hurry or fast > speed
 		if fast <= speed:  # his walk: all of a short way, the end of a long one
 			_pace = _gait_m(false)
@@ -523,7 +523,7 @@ func _place(root: Node3D, battle: bool, fight: bool, k: float, root_k: float, de
 	_route = rode[2]
 	# keeping with a place that walks on at a pace his walk can play (a slower drift he lets go, and
 	# catches up when it is far enough); still riding: that, corners ahead, or his turn to his facing
-	_keeping = before.distance_to(_at) > maxf(0.0001 * length, _repo.bal("map3d_unit_anim_min") * _pace * k / root_k * delta)
+	_keeping = before.distance_to(_at) > maxf(0.0001 * length, LookTables.number("map3d_unit_anim_min") * _pace * k / root_k * delta)
 	_moving = _keeping or not _route.is_empty() or absf(angle_difference(_yaw, goal_yaw)) > 0.001
 	_hurry = _hurry and _moving
 	transform = Transform3D(Basis(Vector3.UP, _yaw).scaled(Vector3.ONE * k / root_k), Vector3(_at.x, 0.0, _at.y))

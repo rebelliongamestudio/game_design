@@ -8,10 +8,10 @@ extends RefCounted
 
 
 static func rules(repo: DataRepository) -> Dictionary:
-	return {"apex_m": repo.bal("war_toss_apex_m"), "fly_s": repo.bal("war_toss_fly_s"),
-		"turns_min": repo.bal("war_toss_turns_min"), "turns_max": repo.bal("war_toss_turns_max"),
-		"bounces": int(repo.bal("war_toss_bounces")), "bounce_ratio": repo.bal("war_toss_bounce_ratio"),
-		"settle_s": repo.bal("war_toss_settle_s")}
+	return {"apex_m": LookTables.number("war_toss_apex_m"), "fly_s": LookTables.number("war_toss_fly_s"),
+		"turns_min": LookTables.number("war_toss_turns_min"), "turns_max": LookTables.number("war_toss_turns_max"),
+		"bounces": int(LookTables.number("war_toss_bounces")), "bounce_ratio": LookTables.number("war_toss_bounce_ratio"),
+		"settle_s": LookTables.number("war_toss_settle_s")}
 
 
 ## The turn that stands a piece along `up` (the world's up lays it as it is): the

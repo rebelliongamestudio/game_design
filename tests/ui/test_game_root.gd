@@ -28,7 +28,7 @@ func _battle_root(two := false, day := 10, real_panel := false) -> GameRoot:
 	_battle_original_data = session.kernel.data
 	session.run(&"restart")
 	session.use_data(SuiteData.open_country(SuiteData.repo())) # Encounter controls use legal open formation ground.
-	session.kernel.data.balance["map3d_default"] = 0.0
+	LookTables.numbers["map3d_default"] = 0.0
 	session.run(&"adopt_state", [BattleScenario.two_battles(session.kernel.data, day) if two else BattleScenario.contact(session.kernel.data, day)])
 	session.run(&"adopt_state", [session.kernel.state])
 	session.fixture(func(s: GameState) -> void: SuiteData.summoned(session.kernel.data, s))
@@ -393,10 +393,10 @@ func test_no_screen_is_made_beside_the_threaded_loads() -> void:
 ## script is in both only when the game has it loaded already.
 func test_the_boots_lanes_read_no_file_in_common() -> void:
 	var repo: DataRepository = session.kernel.data
-	var before: float = repo.balance["map3d_default"]
-	repo.balance["map3d_default"] = 1.0
+	var before: float = LookTables.numbers["map3d_default"]
+	LookTables.numbers["map3d_default"] = 1.0
 	var lanes := BootLoads.lanes_of(repo, GameShell.OVERLAY_SCENES)
-	repo.balance["map3d_default"] = before
+	LookTables.numbers["map3d_default"] = before
 	assert_eq(lanes.size(), 2)
 	var seen := {}
 	for i in lanes.size():
@@ -628,8 +628,8 @@ func test_the_clock_runs_on_the_council_and_the_court_and_stops_paused() -> void
 	r.current_screen.start_requested.emit()
 	await wait_process_frames(2)
 	assert_eq(r.state, GameShell.State.CONVERSATION, "the reign opens on the council")
-	var day_s: float = session.kernel.data.balance["time_day_seconds"]
-	session.kernel.data.balance["time_day_seconds"] = 0.001
+	var day_s: float = LookTables.numbers["time_day_seconds"]
+	LookTables.numbers["time_day_seconds"] = 0.001
 	# the main story's first event holds the clock
 	clear_event()
 	await wait_process_frames(1)
@@ -654,7 +654,7 @@ func test_the_clock_runs_on_the_council_and_the_court_and_stops_paused() -> void
 	await wait_process_frames(5)
 	assert_eq(session.kernel.state.absolute_day(), frozen, "paused again")
 	assert_eq(r.state, GameShell.State.COURT)
-	session.kernel.data.balance["time_day_seconds"] = day_s
+	LookTables.numbers["time_day_seconds"] = day_s
 
 
 ## The bench's clock hold writes the state
@@ -694,7 +694,7 @@ func test_the_menu_switches_the_music_off_and_remembers() -> void:
 ## bus stays as it is.
 func test_the_effects_row_steps_the_loudness_and_remembers() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameSettings.path))
-	var bal: Dictionary = session.kernel.data.balance
+	var bal: Dictionary = LookTables.numbers
 	var levels := EffectsLoudness.choices(bal)
 	assert_has(levels, 0, "silence is among the levels")
 	var r := _root()
@@ -776,7 +776,7 @@ func test_the_language_row_speaks_the_choice_and_remembers() -> void:
 ## (tests/pre_run.gd) and a cap forced over the setting is the one that runs.
 func test_the_frame_rate_row_caps_the_engine_and_remembers() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameSettings.path))
-	var bal: Dictionary = session.kernel.data.balance
+	var bal: Dictionary = LookTables.numbers
 	var was_forced := FrameCap.forced
 	FrameCap.forced = -1
 	var r := _root()
@@ -825,11 +825,11 @@ func test_space_pauses_and_resumes_the_game() -> void:
 	await wait_process_frames(2)
 	clear_event()   # the main story's first, which holds the clock
 	await wait_process_frames(1)
-	session.clock.set_speed(int(session.kernel.data.bal("time_speed_fast")))
+	session.clock.set_speed(int(LookTables.number("time_speed_fast")))
 	r._input(_space())
 	assert_eq(session.clock.speed, 0, "Space pauses")
 	r._input(_space())
-	assert_eq(session.clock.speed, int(session.kernel.data.bal("time_speed_fast")), "and resumes at the speed it ran")
+	assert_eq(session.clock.speed, int(LookTables.number("time_speed_fast")), "and resumes at the speed it ran")
 	session.clock.set_speed(0)
 	r.toggle_pause_menu()
 	r._input(_space())

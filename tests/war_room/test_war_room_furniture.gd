@@ -47,7 +47,7 @@ func test_the_sheet_and_the_chart_lie_on_the_oak_table() -> void:
 func test_chart_leans_by_the_key() -> void:
 	view.lay_sheet(0)
 	var chart := view.get_node("%IndexChart") as MeshInstance3D
-	var tilt := repo.bal("war_chart_tilt_deg")
+	var tilt := LookTables.number("war_chart_tilt_deg")
 	assert_almost_eq(chart.rotation_degrees.x, -(90.0 - tilt), 0.01, "the basis pitch is the key's lean")
 	# the face turns toward the camera (south, up): its normal leans from straight up by the tilt
 	var n := WarRoomWall.chart_normal(chart)
@@ -80,7 +80,7 @@ func test_chart_stays_on_the_table() -> void:
 	var far := chart.global_transform * Vector3(0.0, h * 0.5, 0.0)
 	var near := chart.global_transform * Vector3(0.0, -h * 0.5, 0.0)
 	assert_gte(far.z, box.position.z + 0.05, "the far edge stays on the oak with room for the stand's prop")
-	assert_lte(near.z, -repo.bal("war_table_max_depth_m") * 0.5 - repo.bal("war_arrow_gap_m") * 0.5, "north of the deepest laid sheet")
+	assert_lte(near.z, -LookTables.number("war_table_max_depth_m") * 0.5 - LookTables.number("war_arrow_gap_m") * 0.5, "north of the deepest laid sheet")
 	var half_w := (chart.mesh as QuadMesh).size.x * 0.5
 	for c in view.candles():
 		var stick := c.get_parent() as Node3D
@@ -129,8 +129,8 @@ func test_markers_follow_the_leaning_chart() -> void:
 	var local := chart.global_transform.affine_inverse() * m.global_position
 	assert_almost_eq(local.z, 0.0, 0.0005, "on the chart's plane")
 	assert_almost_eq((m.global_transform.basis.y.normalized()).dot(WarRoomWall.chart_normal(chart)), 1.0, 0.0001, "standing along its normal")
-	var rest := WarRoomWall.tray_point(chart, 1, repo.bal("war_tray_gap_m"), repo.bal("war_tray_off_m"))
-	assert_almost_eq(rest.y, repo.bal("war_chart_y_m"), 0.0001, "a resting marker stands on the oak")
+	var rest := WarRoomWall.tray_point(chart, 1, LookTables.number("war_tray_gap_m"), LookTables.number("war_tray_off_m"))
+	assert_almost_eq(rest.y, LookTables.number("war_chart_y_m"), 0.0001, "a resting marker stands on the oak")
 
 
 ## The resting column is off the chart's east edge, so the camera's ray to each marker passes the
@@ -140,7 +140,7 @@ func test_the_resting_markers_are_clear_of_the_leaning_chart() -> void:
 	var chart := view.get_node("%IndexChart") as MeshInstance3D
 	var cam: Camera3D = view.get_node("%Camera")
 	for slot in 4:
-		var rest := WarRoomWall.tray_point(chart, slot, repo.bal("war_tray_gap_m"), repo.bal("war_tray_off_m"))
+		var rest := WarRoomWall.tray_point(chart, slot, LookTables.number("war_tray_gap_m"), LookTables.number("war_tray_off_m"))
 		var inv := chart.global_transform.affine_inverse()
 		var lo := inv * cam.global_position
 		var ld := (inv * rest - lo).normalized()
@@ -176,7 +176,7 @@ func test_four_tray_markers_are_authored() -> void:
 	if view.tray_markers.size() < 4:
 		pending("Phase E7: author Marker2-4 beside %%Marker and assign tray_markers (has %d)" % view.tray_markers.size())
 		return
-	assert_eq(view.tray_markers.size(), int(repo.bal("war_tray_max")), "one authored marker per tray slot")
+	assert_eq(view.tray_markers.size(), int(LookTables.number("war_tray_max")), "one authored marker per tray slot")
 	for m: Node3D in view.tray_markers:
 		assert_not_null(m, "every tray slot names a marker node")
 
@@ -207,17 +207,17 @@ func test_one_key_candle_and_short_accents_from_the_balance_keys() -> void:
 	else:
 		assert_eq(lights.size(), 1)
 	var key := lights[WarRoomLights.key_index(repo, lights.size())]
-	assert_almost_eq(key.light_energy, repo.bal("war_candle_key_energy"), 0.0001)
-	assert_almost_eq(key.omni_range, repo.bal("war_candle_key_range_m"), 0.0001)
-	assert_almost_eq(key.global_position.y, repo.bal("war_candle_key_y_m"), 0.001, "over the table")
+	assert_almost_eq(key.light_energy, LookTables.number("war_candle_key_energy"), 0.0001)
+	assert_almost_eq(key.omni_range, LookTables.number("war_candle_key_range_m"), 0.0001)
+	assert_almost_eq(key.global_position.y, LookTables.number("war_candle_key_y_m"), 0.001, "over the table")
 	var stick := key.get_parent() as Node3D
 	assert_gt(Vector2(key.global_position.x, key.global_position.z).length(),
 		Vector2(stick.position.x, stick.position.z).length(), "out beyond its corner: a raking light")
 	for l: OmniLight3D in lights:
 		assert_eq(l.light_color, LookTables.all().war_palette["candle"])
 		if l != key:
-			assert_almost_eq(l.light_energy, repo.bal("war_candle_accent_energy"), 0.0001)
-			assert_almost_eq(l.omni_range, repo.bal("war_candle_accent_range_m"), 0.0001)
+			assert_almost_eq(l.light_energy, LookTables.number("war_candle_accent_energy"), 0.0001)
+			assert_almost_eq(l.omni_range, LookTables.number("war_candle_accent_range_m"), 0.0001)
 			assert_lt(l.light_energy, key.light_energy, "an accent is no fill")
 
 

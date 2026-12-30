@@ -148,7 +148,7 @@ func add_march(lines: Array[PackedVector2Array], colour: String, start_cut: floa
 
 ## A balance width in table millimetres, in px.
 func __px(balance_key: String) -> float:
-	return __repo.bal(balance_key) * __mm
+	return LookTables.number(balance_key) * __mm
 
 
 func __curve(ctrl: PackedVector2Array) -> PackedVector2Array:
@@ -182,7 +182,7 @@ func __add_arrow(path: PackedVector2Array, colour: String, dashed: bool) -> void
 	if band.size() > MANY_POINTS:
 		band = WarPlanGeometry.simplify(band, EDGE_PX, band.size())
 		body = WarPlanGeometry.simplify(body, EDGE_PX, body.size())
-	var width := (__repo.bal("war_plan_arrow_tail_mm") + __repo.bal("war_plan_arrow_neck_mm")) * 0.5 * __mm
+	var width := (LookTables.number("war_plan_arrow_tail_mm") + LookTables.number("war_plan_arrow_neck_mm")) * 0.5 * __mm
 	if dashed:
 		# a dash a few widths long, or the broad band breaks into squares
 		for d: PackedVector2Array in WarPlanGeometry.dashes(body, maxf(__px("war_plan_dash_mm"), width * 2.5),

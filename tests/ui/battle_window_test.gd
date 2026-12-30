@@ -27,8 +27,8 @@ func before_each() -> void:
 	_locale = TranslationServer.get_locale()
 	old_data = session.kernel.data
 	var repo := SuiteData.with_standoff(SuiteData.open_country(SuiteData.repo()))
-	repo.balance["map3d_default"] = 1.0
-	repo.balance["time_day_seconds"] = 8.0
+	LookTables.numbers["map3d_default"] = 1.0
+	LookTables.numbers["time_day_seconds"] = 8.0
 	session.use_data(repo)
 	session.run(&"restart")
 	session.run(&"adopt_state", [Scenario.contact(repo, 10)])

@@ -58,17 +58,17 @@ static func progress(camp: Map3DSnapshot.Camp, day: int, share: float, work_days
 
 ## The size of the camp of `men` fit men.
 static func size_for(repo: DataRepository, men: int) -> String:
-	if men <= int(repo.bal("map3d_camp_small_men")):
+	if men <= int(LookTables.number("map3d_camp_small_men")):
 		return SMALL
-	return MEDIUM if men <= int(repo.bal("map3d_camp_medium_men")) else LARGE
+	return MEDIUM if men <= int(LookTables.number("map3d_camp_medium_men")) else LARGE
 
 
 ## The world metres one metre of a camp's model takes: a camp has the measure of the figures it stands among.
 static func scale_of(ctx: Map3DContext, cam: Map3DCameraView) -> float:
 	var repo := ctx.repo
-	var ref_m := Map3DGeometry.distance_for_bar(repo, ctx.meta, repo.bal("map3d_zoom_start_scale"), cam.view_size.y)
-	return Map3DUnits.scale_for(repo, repo.bal("map3d_fov_deg"), cam.view_size.y, ref_m, repo.bal("map3d_camp_figure_m"),
-		repo.bal("map3d_piece_size"))
+	var ref_m := Map3DGeometry.distance_for_bar(repo, ctx.meta, LookTables.number("map3d_zoom_start_scale"), cam.view_size.y)
+	return Map3DUnits.scale_for(repo, LookTables.number("map3d_fov_deg"), cam.view_size.y, ref_m, LookTables.number("map3d_camp_figure_m"),
+		LookTables.number("map3d_piece_size"))
 
 
 ## The camp `code`'s men are in, drawn in their place; null for one that is drawn itself.

@@ -180,7 +180,7 @@ func _ready() -> void:
 	_speech_label = %SpeechLabel
 	_replies_box = %RepliesBox
 	_free_text = %FreeText
-	_free_text.max_length = int(session.kernel.data.bal("prompt_max_chars"))
+	_free_text.max_length = int(LookTables.number("prompt_max_chars"))
 	_free_text.text_submitted.connect(_on_free_text)
 	_continue_btn = %ContinueButton
 	_continue_btn.pressed.connect(_on_continue)
@@ -791,13 +791,13 @@ const OPINION_BANDS := ["hostile", "cold", "civil", "warm", "devoted"]
 ## The word for an opinion on the sheet: one of OPINION_BANDS, by the bands
 ## in data/screens/ui/balance.csv (ui_opinion_*).
 static func opinion_band(data: DataRepository, opinion: int) -> String:
-	if opinion <= int(data.bal("ui_opinion_hostile_max")):
+	if opinion <= int(LookTables.number("ui_opinion_hostile_max")):
 		return "hostile"
-	if opinion <= int(data.bal("ui_opinion_cold_max")):
+	if opinion <= int(LookTables.number("ui_opinion_cold_max")):
 		return "cold"
-	if opinion >= int(data.bal("ui_opinion_devoted_min")):
+	if opinion >= int(LookTables.number("ui_opinion_devoted_min")):
 		return "devoted"
-	if opinion >= int(data.bal("ui_opinion_warm_min")):
+	if opinion >= int(LookTables.number("ui_opinion_warm_min")):
 		return "warm"
 	return "civil"
 
@@ -870,7 +870,7 @@ func pose_figure(pose: String, fade := true) -> bool:
 	var to := TalkPose.shift(drawn)
 	var from := TalkPose.shift(_figure_drawn) if _figure_drawn != "" else to
 	_figure_drawn = drawn
-	var secs := data.bal("ui_talk_pose_fade_s")
+	var secs := LookTables.number("ui_talk_pose_fade_s")
 	if not fade or outgoing.is_empty() or secs <= 0.0:
 		for child in outgoing:
 			child.queue_free()
@@ -932,7 +932,7 @@ func _react(since: int, authored := "") -> void:
 	var was := _figure_drawn
 	pose_figure(TalkPose.after(who, since, authored))
 	if _figure_drawn != was:
-		await get_tree().create_timer(session.kernel.data.bal("ui_talk_pose_fade_s")).timeout
+		await get_tree().create_timer(LookTables.number("ui_talk_pose_fade_s")).timeout
 
 ## An audience with `id` (a click on a councillor's
 ## miniature by the seal): the player goes to where they are, if it is in

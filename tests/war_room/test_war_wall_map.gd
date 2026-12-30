@@ -20,7 +20,7 @@ func test_the_rim_is_darker_than_the_middle() -> void:
 
 func test_the_rim_fades_out_within_its_reach() -> void:
 	var repo := SuiteData.repo()
-	var reach := int(repo.bal("war_wall_map_rim_px"))
+	var reach := int(LookTables.number("war_wall_map_rim_px"))
 	var img := _wall(repo, 2.5)
 	var inside := img.get_pixel(128, reach + 12).get_luminance()
 	var rim := img.get_pixel(128, 0).get_luminance()
@@ -32,7 +32,7 @@ func test_the_rim_fades_out_within_its_reach() -> void:
 ## byte for byte: with strips above and below the map (2.5), and at its sides (4.0).
 func test_the_picture_is_every_pixel_mixed() -> void:
 	var repo := SuiteData.repo()
-	repo.balance["war_wall_map_rim_alpha"] = 0.0   # the rim is laid over the finished picture
+	LookTables.numbers["war_wall_map_rim_alpha"] = 0.0   # the rim is laid over the finished picture
 	var ratio := float(repo.map_info["width"]) / float(repo.map_info["height"])
 	for aspect: float in [2.5, 4.0]:
 		var size := Vector2i(256, roundi(256.0 / aspect))
@@ -50,8 +50,8 @@ func test_the_picture_is_every_pixel_mixed() -> void:
 func test_without_a_relief_bitmap_the_sheet_is_bare_parchment() -> void:
 	var repo := SuiteData.repo()
 	repo.pack().relief_texture = ""
-	repo.balance["war_wall_map_rim_alpha"] = 0.0
-	repo.balance["war_parchment_mottle"] = 0.0
+	LookTables.numbers["war_wall_map_rim_alpha"] = 0.0
+	LookTables.numbers["war_parchment_mottle"] = 0.0
 	var img := _wall(repo, 2.5)
 	var paper: Color = LookTables.all().war_palette["parchment"]
 	for p: Vector2i in [Vector2i(128, 51), Vector2i(60, 40), Vector2i(200, 60)]:
@@ -69,26 +69,26 @@ func _mixed(repo: DataRepository, size: Vector2i) -> Image:
 	noise.seed = 1201
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	noise.fractal_octaves = 4
-	noise.frequency = repo.bal("war_chart_blotch_freq") / float(size.x)
+	noise.frequency = LookTables.number("war_chart_blotch_freq") / float(size.x)
 	var blotch := noise.get_image(size.x, size.y)
 	var land := _land(repo)
 	land.resize(size.x, size.y, Image.INTERPOLATE_LANCZOS)
-	var near := _spread(land, repo.bal("war_chart_water_near_px"))
-	var far := _spread(land, repo.bal("war_chart_water_far_px"))
+	var near := _spread(land, LookTables.number("war_chart_water_near_px"))
+	var far := _spread(land, LookTables.number("war_chart_water_far_px"))
 	var out := PackedByteArray()
 	for y in size.y:
 		for x in size.x:
-			var c := paper.lerp(age, smoothstep(0.45, 0.85, float(blotch.get_pixel(x, y).r8) / 255.0) * repo.bal("war_parchment_mottle"))
+			var c := paper.lerp(age, smoothstep(0.45, 0.85, float(blotch.get_pixel(x, y).r8) / 255.0) * LookTables.number("war_parchment_mottle"))
 			var edge := maxf(absf(float(x) / float(size.x) - 0.5), absf(float(y) / float(size.y) - 0.5)) * 2.0
 			c = c.lerp(age, smoothstep(0.85, 1.0, edge) * 0.6)
 			var v := float(land.get_pixel(x, y).r8)
 			var on_land := v / 255.0
-			c = c.lerp(sea, (1.0 - on_land) * repo.bal("war_chart_sea_wash"))
-			c = c.lerp(paper.lightened(repo.bal("war_chart_land_lift")), on_land * 0.6)
+			c = c.lerp(sea, (1.0 - on_land) * LookTables.number("war_chart_sea_wash"))
+			c = c.lerp(paper.lightened(LookTables.number("war_chart_land_lift")), on_land * 0.6)
 			var line := maxf(_line(near.get_pixel(x, y).r8), _line(far.get_pixel(x, y).r8) * 0.7)
-			c = c.lerp(sea, line * repo.bal("war_chart_water_line_alpha") * (1.0 - on_land))
+			c = c.lerp(sea, line * LookTables.number("war_chart_water_line_alpha") * (1.0 - on_land))
 			var coast := 1.0 - clampf(absf(v - 128.0) / 110.0, 0.0, 1.0)
-			c = c.lerp((pal["ink"] as Color).darkened(0.3), coast * repo.bal("war_chart_coast_alpha"))
+			c = c.lerp((pal["ink"] as Color).darkened(0.3), coast * LookTables.number("war_chart_coast_alpha"))
 			out.append_array([c.r8, c.g8, c.b8, 255])
 	return Image.create_from_data(size.x, size.y, false, Image.FORMAT_RGBA8, out)
 

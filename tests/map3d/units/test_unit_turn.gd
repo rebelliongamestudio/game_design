@@ -45,7 +45,7 @@ func test_every_arm_steps_a_standing_turn() -> void:
 		var piece := _piece(arm)
 		var anim: AnimationPlayer = piece.build.anims[0]
 		var standing := _locals(anim)
-		var s := minf(Map3DUnitTurn.clip_s(piece, "PIVOT_LEFT"), _repo.bal("map3d_unit_pivot_max_s"))
+		var s := minf(Map3DUnitTurn.clip_s(piece, "PIVOT_LEFT"), LookTables.number("map3d_unit_pivot_max_s"))
 		assert_gt(s, 0.0, "%s has a PIVOT clip" % arm)
 		# a quarter turn left (+90 deg yaw): half way through, half way round, and the figure is posed
 		var yaw := Map3DUnitTurn.pivot(_repo, piece, 0.0, PI / 2, s * 0.5, 0.0)
@@ -66,7 +66,7 @@ func test_a_right_turn_plays_pivot_right_and_a_small_one_just_turns() -> void:
 	assert_eq(piece.turn.clip, "PIVOT_RIGHT")
 	assert_eq(piece.turn.udeg, 90000000)
 	Map3DUnitTurn.stop(piece)
-	var small := deg_to_rad(_repo.bal("map3d_unit_pivot_min_deg") - 5.0)
+	var small := deg_to_rad(LookTables.number("map3d_unit_pivot_min_deg") - 5.0)
 	assert_almost_eq(Map3DUnitTurn.pivot(_repo, piece, 0.0, small, 1.0, deg_to_rad(2.0)), deg_to_rad(2.0), 1e-5)
 	assert_false(Map3DUnitTurn.turning(piece))
 	var none := Fixture.of_model("fleet", null, piece.build.anims)  # no locomotion policy: it turns at the rate
@@ -79,7 +79,7 @@ func test_a_right_turn_plays_pivot_right_and_a_small_one_just_turns() -> void:
 func test_an_about_turn_is_posed_by_the_provider() -> void:
 	for arm: String in ARMS:
 		var piece := _piece(arm)
-		var s := minf(Map3DUnitTurn.clip_s(piece, "PIVOT_LEFT"), _repo.bal("map3d_unit_pivot_max_s"))
+		var s := minf(Map3DUnitTurn.clip_s(piece, "PIVOT_LEFT"), LookTables.number("map3d_unit_pivot_max_s"))
 		var yaw := Map3DUnitTurn.pivot(_repo, piece, 0.0, deg_to_rad(179.8), s * 0.5, 0.0)
 		assert_almost_eq(yaw, deg_to_rad(90.0), 1e-4, "%s is half way round its whole-degree turn" % arm)
 		var udeg := piece.turn.udeg

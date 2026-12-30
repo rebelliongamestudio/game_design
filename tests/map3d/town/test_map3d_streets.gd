@@ -109,14 +109,14 @@ func test_the_layer_makes_a_mesh_only_near_the_camera_and_one_a_frame() -> void:
 	for code: String in codes:
 		read[code] = [street]
 	ctx.cam.target = ctx.burg_xz(codes[0])
-	ctx.cam.distance = ctx.repo.bal("map3d_street_view_m") * 2.0
+	ctx.cam.distance = LookTables.number("map3d_street_view_m") * 2.0
 	layer.show_burgs(codes)
 	layer._process(0.1)
 	assert_null(layer.node_of(codes[0]), "too far to see: nothing is made")
 	ctx.cam.distance = 300.0
 	layer._process(0.1)
 	assert_true(layer.node_of(codes[0]).visible)
-	ctx.cam.distance = ctx.repo.bal("map3d_street_view_m") * 2.0
+	ctx.cam.distance = LookTables.number("map3d_street_view_m") * 2.0
 	ctx.cam.camera_moved.emit()
 	assert_false(layer.node_of(codes[0]).visible)
 	Map3DAssetCache.clear()

@@ -10,13 +10,13 @@ func _hung(node_name: NodePath) -> Texture2D:
 
 func _wall_image() -> Image:
 	var quad := (view.get_node("%WallMap") as MeshInstance3D).mesh as QuadMesh
-	return WarIndexChart.wall_image(repo, WarRoomTable.relief_of(repo), WarIndexChart.world_of(repo), int(repo.bal("war_wall_map_px")), quad.size.x / quad.size.y)
+	return WarIndexChart.wall_image(repo, WarRoomTable.relief_of(repo), WarIndexChart.world_of(repo), int(LookTables.number("war_wall_map_px")), quad.size.x / quad.size.y)
 
 
 func _chart_image() -> Image:
-	var px := int(repo.bal("war_chart_px"))
+	var px := int(LookTables.number("war_chart_px"))
 	return WarIndexChart.image_with_margin(repo, WarRoomTable.relief_of(repo), WarIndexChart.ruling_of(repo), px,
-		roundi(repo.bal("war_chart_margin_m") / repo.bal("war_chart_w_m") * px))
+		roundi(LookTables.number("war_chart_margin_m") / LookTables.number("war_chart_w_m") * px))
 
 
 ## No frame passes between the lay and the look: a room is never shown bare.
@@ -67,18 +67,18 @@ func test_the_look_tables_are_read_before_the_thread_sets_out() -> void:
 
 
 func test_pictures_let_go_unhung_call_their_threads_back() -> void:
-	repo.balance["frame_share_ms"] = 6.0
-	var pictures := WarPictures.new(add_child_autofree(FrameShare.new(repo)))
+	LookTables.numbers["frame_share_ms"] = 6.0
+	var pictures := WarPictures.new(add_child_autofree(FrameShare.new()))
 	pictures.paint(StandardMaterial3D.new(), repo, [&"test", 2], func() -> Image: return _slow())
 	pictures = null
 	assert_null(pictures, "freed with its thread running: it waits for it, and nothing errors")
-	repo.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0
 
 
 ## A picture whose thread is done is hung in a frame that has an upload to give, before anybody waits for it.
 func test_a_picture_is_hung_by_the_frames_share() -> void:
-	repo.balance["frame_share_ms"] = 6.0
-	var share: FrameShare = add_child_autofree(FrameShare.new(repo))
+	LookTables.numbers["frame_share_ms"] = 6.0
+	var share: FrameShare = add_child_autofree(FrameShare.new())
 	share.set_process(false)
 	share.steps_a_frame = 1
 	var pictures := WarPictures.new(share)
@@ -93,7 +93,7 @@ func test_a_picture_is_hung_by_the_frames_share() -> void:
 	assert_null(mats[1].albedo_texture, "one a frame")
 	pictures.hang()
 	assert_not_null(mats[1].albedo_texture)
-	repo.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0
 
 
 static func _slow() -> Image:

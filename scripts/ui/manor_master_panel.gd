@@ -184,7 +184,7 @@ func _rebuild() -> void:
 			"value": row.value if row.full else "—", "full": row.full,
 			"buildings": row.buildings, "focus": Words.focus_name(session.kernel.names, row.focus)})
 	table_rows.sort_custom(_compare)
-	var cap := int(repo.bal("manor_master_max_rows"))
+	var cap := int(LookTables.number("manor_master_max_rows"))
 	_left_out = maxi(table_rows.size() - cap, 0)
 	_rows = table_rows.slice(0, cap)
 	_fill_houses(list.houses, crown)

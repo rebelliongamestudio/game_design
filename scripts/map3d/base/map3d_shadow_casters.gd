@@ -39,7 +39,7 @@ func step(cam: Map3DCameraView) -> void:
 		return
 	var eye := cam.camera.global_position
 	var reach := cam.shadow_reach_m(1.0)
-	if reach == __reach and eye.distance_to(__eye) < cam.repo.bal("map3d_shadow_step_m"):
+	if reach == __reach and eye.distance_to(__eye) < LookTables.number("map3d_shadow_step_m"):
 		return
 	__eye = eye
 	__reach = reach

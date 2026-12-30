@@ -104,7 +104,7 @@ func test_an_exact_regiment_stands_its_figures_at_their_statures() -> void:
 	assert_not_null(reg, "the suite has an infantry regiment")
 	var built := Map3DFormation.of_regiment(repo, UnitSign.of(repo, reg),
 		3, 1.0)
-	var spread := repo.bal("map3d_march_stature_spread")
+	var spread := LookTables.number("map3d_march_stature_spread")
 	var figs: Array = built.build.figs
 	for i in figs.size():
 		var s := Map3DMarchLag.stature(reg.regiment_code, i, spread)
@@ -114,8 +114,8 @@ func test_an_exact_regiment_stands_its_figures_at_their_statures() -> void:
 
 
 func test_tau_in_the_balance_range() -> void:
-	var a := repo.bal("map3d_march_lag_min_s")
-	var b := repo.bal("map3d_march_lag_max_s")
+	var a := LookTables.number("map3d_march_lag_min_s")
+	var b := LookTables.number("map3d_march_lag_max_s")
 	for i in 9:
 		assert_between(Map3DMarchLag.tau("reg_a", i, a, b), a, b)
 
@@ -146,7 +146,7 @@ func test_lone_bodies_start_a_loop_at_their_own_phase() -> void:
 ## At rest every figure plays 1 +/- map3d_unit_rest_desync_pace, hashed; a
 ## duelling figure keeps 1 for its pair's timing.
 func test_standing_figures_play_their_own_rate() -> void:
-	var spread := repo.bal("map3d_unit_rest_desync_pace")
+	var spread := LookTables.number("map3d_unit_rest_desync_pace")
 	assert_gt(spread, 0.0)
 	var node := Node3D.new()
 	add_child_autofree(node)

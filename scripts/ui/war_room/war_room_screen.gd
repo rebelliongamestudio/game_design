@@ -221,10 +221,10 @@ func board_screen() -> MissiveScreen:
 func _build_board() -> void:
 	_board_vp = SubViewport.new()
 	_board_vp.name = "BoardViewport"
-	var w := int(session.kernel.data.bal("war_board_px"))
+	var w := int(LookTables.number("war_board_px"))
 	_board_vp.size = Vector2i(w, int(round(float(w) * 0.8 / 1.2)))
 	# laid out at war_board_layout_px, drawn at war_board_px: larger type, still sharp
-	var lw := int(session.kernel.data.bal("war_board_layout_px"))
+	var lw := int(LookTables.number("war_board_layout_px"))
 	_board_vp.size_2d_override = Vector2i(lw, int(round(float(lw) * 0.8 / 1.2)))
 	_board_vp.size_2d_override_stretch = true
 	_board_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -375,7 +375,7 @@ func _fill_margin() -> void:
 	# grows down over the sheet's corner and its pieces
 	var rows := box.get_child_count()
 	var scroll: ScrollContainer = %MarginScroll
-	var cap := int(session.kernel.data.bal("war_margin_rows"))
+	var cap := int(LookTables.number("war_margin_rows"))
 	var row_h := (box.get_child(0) as Control).get_combined_minimum_size().y if rows > 0 else 0.0
 	var height := row_h * float(mini(rows, cap))
 	if bool(sig[2]):
@@ -478,7 +478,7 @@ func close(animate := true) -> void:
 	closed.emit()
 	if animate and get_parent() != null:
 		WarScrollReveal.play(get_parent(), rect, picture, false,
-			session.kernel.data.bal("war_unroll_s"), session.kernel.data.bal("war_unroll_roller_px"))
+			LookTables.number("war_unroll_s"), LookTables.number("war_unroll_roller_px"))
 
 
 func refresh() -> void:

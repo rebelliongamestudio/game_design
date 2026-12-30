@@ -396,7 +396,7 @@ static func load_look(dir: String) -> DataRepository:
 	var repo := DataRepository.new()
 	if not DataCsv.check_index(dir):
 		return null
-	repo.balance = DataCsv.load_balance(dir)
+	repo.balance = DataCsv.load_balance(dir, DataCsv.balance_folders(dir, false))
 	if repo.balance.is_empty() or not repo.__read_icons(dir) \
 			or not repo.__read_mirrored_tables(dir) or not repo.key_words(false):
 		return null
@@ -417,7 +417,7 @@ static func load_all(dir: String) -> DataRepository:
 func _load(dir: String) -> bool:
 	if not DataCsv.check_index(dir):
 		return false
-	balance = DataCsv.load_balance(dir)
+	balance = DataCsv.load_balance(dir, DataCsv.balance_folders(dir, false))
 	if balance.is_empty():
 		return false
 	if not DataLoad.court_and_story(self, dir):

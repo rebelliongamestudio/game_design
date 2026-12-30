@@ -24,18 +24,18 @@ static func draw(ci: CanvasItem, data: DataRepository, bar: Bar, area: Vector2,
 	if bar == null:
 		return
 	var color := TerrainPaint.palette_color("scale_bar", TerrainPaint.FALLBACK)
-	color.a = data.bal("map_scale_bar_alpha")
+	color.a = LookTables.number("map_scale_bar_alpha")
 	if color.a <= 0.0:
 		return
 	var glow := halo if halo.a > 0.0 else Color(0, 0, 0, 0)
 	var w := bar.width_px
-	var h := data.bal("map_scale_bar_height_px")
-	var margin := data.bal("map_scale_bar_margin_px")
+	var h := LookTables.number("map_scale_bar_height_px")
+	var margin := LookTables.number("map_scale_bar_margin_px")
 	var right := area.x - margin
 	var bottom := area.y - margin
 	var left := right - w
 	var top := bottom - h
-	var divisions := maxi(int(data.bal("map_scale_bar_divisions")), 1)
+	var divisions := maxi(int(LookTables.number("map_scale_bar_divisions")), 1)
 	var step := w / float(divisions)
 	for i in divisions:
 		if i % 2 == 0:
@@ -53,7 +53,7 @@ static func draw(ci: CanvasItem, data: DataRepository, bar: Bar, area: Vector2,
 	var font := UiPalette.display_font()
 	if font == null:
 		return
-	var font_px := int(data.bal("map_scale_bar_font_px"))
+	var font_px := int(LookTables.number("map_scale_bar_font_px"))
 	var text := bar.text
 	var text_w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px).x
 	var pos := Vector2(right - text_w, brow - 6.0)

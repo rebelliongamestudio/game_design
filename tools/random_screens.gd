@@ -29,6 +29,7 @@ extends SceneTree
 ## The look and the frame times are never judged: nothing is drawn headless.
 
 const RandomOrders := preload("res://tools/random_orders.gd")
+const SetNumber := preload("res://tools/set_number.gd")
 const RandomMap := preload("res://tools/random_map.gd")
 const PackNames := preload("res://tests/pack_names.gd")
 
@@ -81,7 +82,7 @@ func __walk() -> void:
 	__session = Session.make_on(holder)
 	var with_map := __arg("--map", "0") == "1"
 	if not with_map:
-		__session.kernel.data.balance["map3d_default"] = 0.0   # the 3D map stays unloaded
+		SetNumber.to(__session.kernel.data, "map3d_default", 0.0)   # the 3D map stays unloaded
 	__session.save_path = dir.path_join("save.json")
 	__orders = RandomOrders.new(__session.kernel.data, seed_value * 7919)
 	__root = load("res://scenes/game_root.tscn").instantiate()

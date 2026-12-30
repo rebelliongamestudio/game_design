@@ -22,7 +22,7 @@ func test_a_draft_plants_a_pale_pennant_with_a_draft_slip() -> void:
 	assert_eq(String(pen.get_meta("code")), code)
 	assert_eq((pen.get_node("Slip") as Label3D).text, "draft")
 	for m: MeshInstance3D in Map3DUnits.meshes(pen):
-		assert_almost_eq(m.transparency, 1.0 - repo.bal("war_draft_alpha"), 0.001)
+		assert_almost_eq(m.transparency, 1.0 - LookTables.number("war_draft_alpha"), 0.001)
 	WarDraft.strike(state, code)
 	view.refresh()
 	await wait_process_frames(1)
@@ -95,12 +95,12 @@ func test_leaning_in_writes_the_near_look_into_the_table() -> void:
 	view.lay_sheet(0)
 	await wait_process_frames(2)
 	var mat := (view.get_node("%Table") as MeshInstance3D).get_active_material(0) as ShaderMaterial
-	view.lean_to(repo.bal("war_cam_max_m"))
+	view.lean_to(LookTables.number("war_cam_max_m"))
 	assert_eq(float(mat.get_shader_parameter("fine_alpha")), 0.0)
-	assert_eq(float(mat.get_shader_parameter("contour_m")), repo.bal("war_contour_m"))
-	view.lean_to(repo.bal("war_cam_min_m"))
+	assert_eq(float(mat.get_shader_parameter("contour_m")), LookTables.number("war_contour_m"))
+	view.lean_to(LookTables.number("war_cam_min_m"))
 	assert_eq(float(mat.get_shader_parameter("fine_alpha")), 1.0)
-	assert_eq(float(mat.get_shader_parameter("contour_m")), WarNear.contour_m(repo, repo.bal("war_cam_min_m")))
+	assert_eq(float(mat.get_shader_parameter("contour_m")), WarNear.contour_m(repo, LookTables.number("war_cam_min_m")))
 
 
 func test_resting_on_open_table_reads_the_ground_once() -> void:
@@ -112,11 +112,11 @@ func test_resting_on_open_table_reads_the_ground_once() -> void:
 	if view.piece_under(at) != "":
 		at += Vector2(40, 40)
 	_hover(at)
-	view._process(repo.bal("war_hover_delay_s") + 0.01)
+	view._process(LookTables.number("war_hover_delay_s") + 0.01)
 	assert_signal_emit_count(view, "ground_hovered", 1)
 	view._process(1.0)
 	assert_signal_emit_count(view, "ground_hovered", 1, "once per rest")
-	_hover(at + Vector2(repo.bal("war_hover_still_px") * 4.0, 0))
+	_hover(at + Vector2(LookTables.number("war_hover_still_px") * 4.0, 0))
 	assert_signal_emitted(view, "hover_cleared")
 
 
@@ -125,7 +125,7 @@ func test_no_reading_off_the_table() -> void:
 	await wait_process_frames(2)
 	watch_signals(view)
 	_hover(Vector2(2, 2))   # the room's corner, past the table at the opening view
-	view._process(repo.bal("war_hover_delay_s") + 0.01)
+	view._process(LookTables.number("war_hover_delay_s") + 0.01)
 	if view.pack_at(Vector2(2, 2)).x < 0.0:
 		assert_signal_not_emitted(view, "ground_hovered")
 
@@ -134,7 +134,7 @@ func test_the_fine_prints_legibility_limit_is_bound_from_data() -> void:
 	view.lay_sheet(0)
 	await wait_process_frames(2)
 	var mat := (view.get_node("%Table") as MeshInstance3D).get_active_material(0) as ShaderMaterial
-	assert_eq(float(mat.get_shader_parameter("fine_texels_per_px")), repo.bal("war_fine_texels_per_px"))
+	assert_eq(float(mat.get_shader_parameter("fine_texels_per_px")), LookTables.number("war_fine_texels_per_px"))
 
 
 func test_the_near_zoom_patch_comes_on_close_and_goes_far() -> void:
@@ -142,17 +142,17 @@ func test_the_near_zoom_patch_comes_on_close_and_goes_far() -> void:
 	view.lay_sheet(0)
 	await wait_process_frames(2)
 	var mat := (view.get_node("%Table") as MeshInstance3D).get_active_material(0) as ShaderMaterial
-	view.lean_to(repo.bal("war_cam_min_m"))
+	view.lean_to(LookTables.number("war_cam_min_m"))
 	assert_eq(float(mat.get_shader_parameter("detail_on")), 1.0)
 	var uv: Vector4 = mat.get_shader_parameter("detail_uv")
 	assert_true(uv.x >= -0.001 and uv.y >= -0.001 and uv.z <= 1.001 and uv.w <= 1.001, "the patch lies on the sheet: %s" % uv)
 	assert_lt(uv.z - uv.x, 0.5, "and is a small part of it")
 	assert_gt((view.get_node("%DetailViewport") as SubViewport).size.x, 2)
-	view.lean_to(repo.bal("war_cam_max_m"))
+	view.lean_to(LookTables.number("war_cam_max_m"))
 	assert_eq(float(mat.get_shader_parameter("detail_on")), 0.0)
 	assert_eq((view.get_node("%DetailViewport") as SubViewport).size, Vector2i(2, 2), "leaning out gives the patch's target back")
 	assert_null(mat.get_shader_parameter("detail_tex"), "and unbinds it")
-	view.lean_to(repo.bal("war_cam_min_m"))
+	view.lean_to(LookTables.number("war_cam_min_m"))
 	await wait_process_frames(3)
 	assert_eq((view.get_node("%DetailViewport") as SubViewport).render_target_update_mode, SubViewport.UPDATE_DISABLED,
 		"drawn once, then left alone")
@@ -166,7 +166,7 @@ func test_a_pointer_that_leaves_the_view_reads_nothing() -> void:
 	watch_signals(view)
 	_hover(_open_ground())
 	view.notification(Control.NOTIFICATION_MOUSE_EXIT)   # onto the folio, the margin, the bars
-	view._process(repo.bal("war_hover_delay_s") + 0.01)
+	view._process(LookTables.number("war_hover_delay_s") + 0.01)
 	assert_signal_not_emitted(view, "ground_hovered")
 
 
@@ -175,11 +175,11 @@ func test_a_camera_move_clears_the_slip_and_restarts_the_rest() -> void:
 	await wait_process_frames(2)
 	watch_signals(view)
 	_hover(_open_ground())
-	view._process(repo.bal("war_hover_delay_s") + 0.01)
+	view._process(LookTables.number("war_hover_delay_s") + 0.01)
 	assert_signal_emit_count(view, "ground_hovered", 1)
 	view.lean_to(view.camera_rig().distance * 0.9)   # the wheel, a key pan, the north turn
 	assert_signal_emitted(view, "hover_cleared")
-	view._process(repo.bal("war_hover_delay_s") + 0.01)
+	view._process(LookTables.number("war_hover_delay_s") + 0.01)
 	assert_signal_emit_count(view, "ground_hovered", 1, "no stale reading after the move")
 
 
@@ -189,7 +189,7 @@ func test_no_reading_while_an_order_is_being_aimed() -> void:
 	watch_signals(view)
 	view.aim.aiming = true   # the confirm menu is up beside the tip
 	_hover(_open_ground())
-	view._process(repo.bal("war_hover_delay_s") + 0.01)
+	view._process(LookTables.number("war_hover_delay_s") + 0.01)
 	assert_signal_not_emitted(view, "ground_hovered")
 	view.aim.aiming = false
 
@@ -199,7 +199,7 @@ func test_closing_at_a_near_lean_unbinds_the_patch_and_reopening_redraws_it() ->
 	view.lay_sheet(0)
 	await wait_process_frames(2)
 	var mat := (view.get_node("%Table") as MeshInstance3D).get_active_material(0) as ShaderMaterial
-	view.lean_to(repo.bal("war_cam_min_m"))
+	view.lean_to(LookTables.number("war_cam_min_m"))
 	assert_eq(float(mat.get_shader_parameter("detail_on")), 1.0)
 	view.set_active(false)
 	assert_eq(float(mat.get_shader_parameter("detail_on")), 0.0, "no patch sampled from a given-back target")
@@ -218,7 +218,7 @@ func test_resting_on_a_piece_reads_the_piece_not_the_ground() -> void:
 	var at: Vector2 = view.screen_pos_of_px(p["at"])
 	watch_signals(view)
 	_hover(at)
-	view._process(repo.bal("war_hover_delay_s") + 0.01)
+	view._process(LookTables.number("war_hover_delay_s") + 0.01)
 	assert_signal_emitted_with_parameters(view, "piece_hovered", [view.piece_under(at), at])
 	assert_signal_not_emitted(view, "ground_hovered")
 	view._process(1.0)
@@ -348,7 +348,7 @@ func test_the_enemys_road_and_camp_are_laid_by_the_news_of_them() -> void:
 
 	view.lay_sheet((WarSheets.sheet_of(repo, camp) + 1) % WarSheets.series(repo).size())
 	view.swap_to(WarSheets.sheet_of(repo, camp))
-	view._process(repo.bal("war_sheet_swap_s"))
+	view._process(LookTables.number("war_sheet_swap_s"))
 	assert_false(view.rolling())
 	assert_eq(hud.marks()["enemy_camps"].keys(), [main], "drawn again once the sheet has rolled out")
 

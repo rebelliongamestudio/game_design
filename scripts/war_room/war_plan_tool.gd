@@ -213,7 +213,7 @@ func move(pack_px: Vector2, screen_px: Vector2) -> void:
 		_samples.append(pack_px)
 		_screen.append(screen_px)
 		return
-	if screen_px.distance_to(_screen[_screen.size() - 1]) >= _repo.bal("war_plan_sample_px"):
+	if screen_px.distance_to(_screen[_screen.size() - 1]) >= LookTables.number("war_plan_sample_px"):
 		_samples.append(pack_px)
 		_screen.append(screen_px)
 
@@ -239,7 +239,7 @@ func release(pack_px: Vector2, screen_px: Vector2, shift: bool, px_per_pack: flo
 	var samples := _samples
 	_samples = PackedVector2Array()
 	_screen = PackedVector2Array()
-	if travel < _repo.bal("war_plan_min_len_px") or samples.size() < 2:
+	if travel < LookTables.number("war_plan_min_len_px") or samples.size() < 2:
 		return null
 	var out := Drawn.new()
 	out.kind = kind
@@ -250,7 +250,7 @@ func release(pack_px: Vector2, screen_px: Vector2, shift: bool, px_per_pack: flo
 	elif shift:
 		out.shape = Shape.new(PackedVector2Array([samples[0], samples[samples.size() - 1]]))
 	else:
-		var tol := _repo.bal("war_plan_simplify_px") / maxf(px_per_pack, 0.0001)
+		var tol := LookTables.number("war_plan_simplify_px") / maxf(px_per_pack, 0.0001)
 		out.shape = Shape.new(WarPlanGeometry.simplify(samples, tol, int(_repo.bal("war_plan_points_max"))))
 	return out
 
@@ -289,7 +289,7 @@ func remember_drafts(before: Dictionary[String, WarDraft], after: Dictionary[Str
 
 func _push(entry: Step) -> void:
 	_undo.append(entry)
-	while _undo.size() > int(_repo.bal("war_plan_undo_max")):
+	while _undo.size() > int(LookTables.number("war_plan_undo_max")):
 		_undo.pop_front()
 	_redo.clear()
 

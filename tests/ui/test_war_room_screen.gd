@@ -7,7 +7,7 @@ const SuiteData := preload("res://tests/suite_data.gd")
 func test_the_tab_lays_the_home_provinces_sheet_over_the_map() -> void:
 	var r: GameRoot = await _court()
 	r.bottom_bar().button("WAR ROOM").pressed.emit()
-	await wait_seconds(session.kernel.data.bal("war_unroll_s") + 0.1)   # the room comes down over that time
+	await wait_seconds(LookTables.number("war_unroll_s") + 0.1)   # the room comes down over that time
 	var screen := r.war_room_screen()
 	assert_true(screen.visible)
 	var map: Control = r.current_screen.map_panel()
@@ -23,7 +23,7 @@ func test_the_tab_lays_the_home_provinces_sheet_over_the_map() -> void:
 
 ## The left column slides away when its card closes; the room opened meanwhile stands where it always does.
 func test_the_room_stands_in_its_place_while_a_card_slides_away() -> void:
-	session.kernel.data.balance["ui_column_slide_seconds"] = 2.0   # long enough to open the room in the middle
+	LookTables.numbers["ui_column_slide_seconds"] = 2.0   # long enough to open the room in the middle
 	var r: GameRoot = await _court()
 	for stage: GameShell.State in [GameShell.State.COURT, GameShell.State.CONVERSATION]:
 		r._switch_to(stage)
@@ -197,7 +197,7 @@ func test_the_margin_slip_is_a_scrolling_slip_of_at_most_war_margin_rows() -> vo
 	var scroll := screen.get_node("%MarginScroll") as ScrollContainer
 	var rows := screen.get_node("%Margin").get_children().filter(func(n: Node) -> bool: return n is Button)
 	var row_h := (rows[0] as Control).get_combined_minimum_size().y if not rows.is_empty() else 0.0
-	assert_almost_eq(scroll.custom_minimum_size.y, row_h * minf(float(rows.size()), session.kernel.data.bal("war_margin_rows")), 0.5)
+	assert_almost_eq(scroll.custom_minimum_size.y, row_h * minf(float(rows.size()), LookTables.number("war_margin_rows")), 0.5)
 	# the slip, headed by the sheet's title, hangs off the screen's top-left, never from the bottom
 	var slip := screen.get_node("%Slip") as Control
 	assert_lt(slip.position.y, screen.size.y * 0.25)
@@ -328,7 +328,7 @@ func test_escape_in_board_view_returns_to_the_table_not_the_pause_menu() -> void
 	await wait_process_frames(2)
 	var view := r.war_room_screen().view()
 	view.board.enter()
-	await wait_seconds(session.kernel.data.bal("war_board_fly_s") + 0.2)
+	await wait_seconds(LookTables.number("war_board_fly_s") + 0.2)
 	var e := InputEventKey.new()
 	e.keycode = KEY_ESCAPE
 	e.physical_keycode = KEY_ESCAPE
@@ -378,7 +378,7 @@ func test_show_on_map_from_the_board_over_the_room_leaves_the_room() -> void:
 func test_a_screen_switch_under_the_room_unrolls_no_stale_report() -> void:
 	var r: GameRoot = await _court()
 	r.bottom_bar().button("WAR ROOM").pressed.emit()
-	await wait_seconds(session.kernel.data.bal("war_unroll_s") + 0.2)
+	await wait_seconds(LookTables.number("war_unroll_s") + 0.2)
 	r._switch_to(GameShell.State.COURT)
 	await wait_process_frames(1)
 	var rolls := r.get_children().filter(func(n: Node) -> bool: return n is WarScrollReveal and not n.is_queued_for_deletion())
@@ -444,7 +444,7 @@ func test_the_pieces_stand_where_the_map_draws_them() -> void:
 	assert_almost_eq((at[code] as Vector2).distance_to(drawn), 0.0, 0.001, "the piece stands on the map's spot")
 	assert_almost_eq(screen.view().position_of(code).distance_to(drawn), 0.0, 0.001, "and the rake measures from it")
 	var other := ""
-	var reach := session.kernel.data.bal("war_spread_max_m") * screen.view().sheet_rect().size.x / session.kernel.data.bal("war_table_w_m")
+	var reach := LookTables.number("war_spread_max_m") * screen.view().sheet_rect().size.x / LookTables.number("war_table_w_m")
 	for reg: Unit in Units.regiments_of(session.kernel.data, session.kernel.data.resolve_realm("player_realm"), session.kernel.state):
 		var c := reg.regiment_code
 		if c != code and at.has(c):

@@ -84,15 +84,15 @@ func build_strands() -> Array:
 		var b: Vector3 = host.st.drawn[b_id]
 		var cols := link_colours(l)
 		var alpha := ink(l) * pow(link_fade(l), 2.2)
-		var wide := host.st.repo.bal("ledger_focus_width") if lit_web(l) else 1.0
+		var wide := LookTables.number("ledger_focus_width") if lit_web(l) else 1.0
 		var key := pair_key(l)
 		var pair_shift := 0.0
 		if int(pairs[key]) > 1:
-			pair_shift = host.st.repo.bal("ledger_pair_offset_px") * (1.0 if a_id == key[0] else -1.0)
+			pair_shift = LookTables.number("ledger_pair_offset_px") * (1.0 if a_id == key[0] else -1.0)
 		var speed := 0.0
 		if host.look(l) == "flow" and l.flow() > 0:
-			var t := inverse_lerp(host.st.repo.bal("ledger_link_min_px"), host.st.repo.bal("ledger_link_max_px"), width_px(l))
-			speed = host.st.repo.bal("ledger_light_speed") * (0.4 + 0.6 * clampf(t, 0.0, 1.0))
+			var t := inverse_lerp(LookTables.number("ledger_link_min_px"), LookTables.number("ledger_link_max_px"), width_px(l))
+			speed = LookTables.number("ledger_light_speed") * (0.4 + 0.6 * clampf(t, 0.0, 1.0))
 		var glow := {"virtuous": 1, "vicious": 2}.get(String(running.get(l.type, "")), 0) as int
 		for st: Array in split(l):
 			out.append({"id": String(st[0]), "link": l.id, "a_id": a_id, "b_id": b_id, "a": a, "b": b,
@@ -117,7 +117,7 @@ func split(l: LedgerLink) -> Array:
 		var one := l.told_by(account)
 		items.append(one)
 		widths.append(width_px(one))
-	var gap := host.st.repo.bal("ledger_strand_gap_px")
+	var gap := LookTables.number("ledger_strand_gap_px")
 	var centres: Array[float] = [0.0]
 	for i in range(1, items.size()):
 		centres.append(centres[i - 1] + widths[i - 1] * 0.5 + gap + widths[i] * 0.5)
@@ -140,25 +140,25 @@ func width_px(l: LedgerLink) -> float:
 	match host.look(l):
 		"tie", "kin":
 			var feel := absf(float(l.flow())) if l.flow() != LedgerLink.Account.IN_WORDS else 0.0
-			return lerpf(host.st.repo.bal("ledger_tie_min_px"), host.st.repo.bal("ledger_tie_max_px"),
-				clampf(feel / host.st.repo.bal("ledger_tie_ref"), 0.0, 1.0))
+			return lerpf(LookTables.number("ledger_tie_min_px"), LookTables.number("ledger_tie_max_px"),
+				clampf(feel / LookTables.number("ledger_tie_ref"), 0.0, 1.0))
 		"structure":
 			return count_width_px(l)
 	if l.flow() == LedgerLink.Account.IN_WORDS:
 		return count_width_px(l)
 	var f := float(l.flow())
 	if f <= 0.0:
-		return host.st.repo.bal("ledger_link_min_px")
-	var t := clampf(log(1.0 + f) / log(1.0 + host.st.repo.bal("ledger_thread_flow_ref")), 0.0, 1.0)
-	return lerpf(host.st.repo.bal("ledger_link_min_px"), host.st.repo.bal("ledger_link_max_px"), t)
+		return LookTables.number("ledger_link_min_px")
+	var t := clampf(log(1.0 + f) / log(1.0 + LookTables.number("ledger_thread_flow_ref")), 0.0, 1.0)
+	return lerpf(LookTables.number("ledger_link_min_px"), LookTables.number("ledger_link_max_px"), t)
 
 
 ## A link with no figure (words only, or a structural tie) is as wide as
 ## how many links it stands for: log scale to ledger_link_count_ref.
 func count_width_px(l: LedgerLink) -> float:
 	var n := float(l.count)
-	var t := clampf(log(1.0 + n) / log(1.0 + host.st.repo.bal("ledger_link_count_ref")), 0.0, 1.0)
-	return lerpf(host.st.repo.bal("ledger_link_min_px"), host.st.repo.bal("ledger_link_max_px"), t)
+	var t := clampf(log(1.0 + n) / log(1.0 + LookTables.number("ledger_link_count_ref")), 0.0, 1.0)
+	return lerpf(LookTables.number("ledger_link_min_px"), LookTables.number("ledger_link_max_px"), t)
 
 
 ## A link's two colours: its ends' clusters', yellowing with its report's
@@ -169,7 +169,7 @@ func link_colours(l: LedgerLink) -> Array:
 	var ca: Color = host.st.cluster_col.get(host.cluster_of(l.from), host.st.pal["thread_live"])
 	var cb: Color = host.st.cluster_col.get(host.cluster_of(l.to), host.st.pal["thread_live"])
 	if not l.accounts.is_empty():
-		var age := clampf(float(host.st.picture.day - l.accounts[0].day) / host.st.repo.bal("ledger_age_full_days"), 0.0, 1.0)
+		var age := clampf(float(host.st.picture.day - l.accounts[0].day) / LookTables.number("ledger_age_full_days"), 0.0, 1.0)
 		ca = ca.lerp(host.st.pal["thread_aged"], age)
 		cb = cb.lerp(host.st.pal["thread_aged"], age)
 	return [ca, cb]
@@ -180,9 +180,9 @@ func ink(l: LedgerLink) -> float:
 		return 1.0
 	match l.accounts[0].level:
 		"general":
-			return host.st.repo.bal("ledger_ink_general")
+			return LookTables.number("ledger_ink_general")
 		"basic":
-			return host.st.repo.bal("ledger_ink_basic")
+			return LookTables.number("ledger_ink_basic")
 	return 1.0
 
 
@@ -215,18 +215,18 @@ func link_fade(l: LedgerLink) -> float:
 			LedgerLineage.FULL:
 				return 1.0
 			LedgerLineage.FAR:
-				return host.st.repo.bal("ledger_lineage_far_fade")
+				return LookTables.number("ledger_lineage_far_fade")
 			_:
-				f = host.st.repo.bal("ledger_focus_fade")
+				f = LookTables.number("ledger_focus_fade")
 	elif host.st.stars.has(LedgerView3D.EGO_AT_REST) and (host.look(l) in ["tie", "kin"] or (a == host.cluster_of(LedgerView3D.EGO_AT_REST)
 			and b == host.cluster_of(LedgerView3D.EGO_AT_REST))):
 		# at rest the player's own cluster (the court) is read one web at a
 		# time: its ties AND its structure (member, sits) stand back unless
 		# they touch the player
 		if not l.touches(LedgerView3D.EGO_AT_REST):
-			f = host.st.repo.bal("ledger_tie_rest_fade")
+			f = LookTables.number("ledger_tie_rest_fade")
 	elif a != b:
-		f = host.st.repo.bal("ledger_cross_rest_fade")
+		f = LookTables.number("ledger_cross_rest_fade")
 	if host.st.cluster != "all" and a != host.st.cluster and b != host.st.cluster:
-		f = minf(f, host.st.repo.bal("ledger_galaxy_other_fade"))
+		f = minf(f, LookTables.number("ledger_galaxy_other_fade"))
 	return f

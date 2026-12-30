@@ -22,7 +22,7 @@ static func node_of(repo: DataRepository, piece: Map3DPiece) -> MeshInstance3D:
 	if glow != null:
 		return glow
 	var quad := PlaneMesh.new()  # lies in its XZ plane
-	var half: Vector2 = piece.build.extent * repo.bal("map3d_unit_glow_ratio")
+	var half: Vector2 = piece.build.extent * LookTables.number("map3d_unit_glow_ratio")
 	quad.size = half * 2.0
 	glow = MeshInstance3D.new()
 	glow.name = NAME
@@ -30,8 +30,8 @@ static func node_of(repo: DataRepository, piece: Map3DPiece) -> MeshInstance3D:
 	glow.material_override = MATERIAL
 	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	glow.set_instance_shader_parameter("half_m", half)
-	glow.set_instance_shader_parameter("inner", repo.bal("map3d_unit_glow_inner"))
-	glow.set_instance_shader_parameter("peak", repo.bal("map3d_unit_glow_peak"))
+	glow.set_instance_shader_parameter("inner", LookTables.number("map3d_unit_glow_inner"))
+	glow.set_instance_shader_parameter("peak", LookTables.number("map3d_unit_glow_peak"))
 	glow.visible = false
 	host.add_child(glow)
 	return glow
@@ -46,8 +46,8 @@ static func place(repo: DataRepository, height_at: Callable, piece: Map3DPiece, 
 	if not on:
 		__put_out(piece)
 		return
-	__lay(repo, height_at, piece, Transform3D.IDENTITY, piece.build.extent * repo.bal("map3d_unit_glow_ratio"),
-		piece.build.height_m * k * repo.bal("map3d_unit_glow_lift"), [piece.seat.key, piece.build.node.transform])
+	__lay(repo, height_at, piece, Transform3D.IDENTITY, piece.build.extent * LookTables.number("map3d_unit_glow_ratio"),
+		piece.build.height_m * k * LookTables.number("map3d_unit_glow_lift"), [piece.seat.key, piece.build.node.transform])
 
 
 ## The same for a battle's block: one oval round its men as they are drawn, turned the way its front lies. A man
@@ -79,25 +79,25 @@ static func place_block(repo: DataRepository, height_at: Callable, piece: Map3DP
 	var centre := across * middle.x + face * middle.y - Vector2(root.x, root.z)
 	var lie := Transform3D(Basis(Vector3(across.x, 0, across.y), Vector3.UP, Vector3(face.x, 0, face.y)),
 		Vector3(centre.x, 0.0, centre.y))
-	var half := ((high - low) * 0.5 + figure) * repo.bal("map3d_battle_glow_ratio")
-	__lay(repo, height_at, piece, lie, half, height * repo.bal("map3d_unit_glow_lift"), [root, lie, half])
+	var half := ((high - low) * 0.5 + figure) * LookTables.number("map3d_battle_glow_ratio")
+	__lay(repo, height_at, piece, lie, half, height * LookTables.number("map3d_unit_glow_lift"), [root, lie, half])
 	var glow := node_of(repo, piece)
-	glow.set_instance_shader_parameter("inner", repo.bal("map3d_battle_glow_inner"))
-	glow.set_instance_shader_parameter("peak", repo.bal("map3d_battle_glow_peak"))
+	glow.set_instance_shader_parameter("inner", LookTables.number("map3d_battle_glow_inner"))
+	glow.set_instance_shader_parameter("peak", LookTables.number("map3d_battle_glow_peak"))
 	glow.set_instance_shader_parameter("fill", 0.0)
 
 
 ## The ring round a camp (Map3DCamp) of `radius` in its own frame, `host_xf` in the world: a battle block's thin line.
 static func round_camp(repo: DataRepository, height_at: Callable, host_xf: Transform3D, radius: float) -> MeshInstance3D:
-	var half := Vector2.ONE * radius * repo.bal("map3d_battle_glow_ratio")
+	var half := Vector2.ONE * radius * LookTables.number("map3d_battle_glow_ratio")
 	var glow := MeshInstance3D.new()
 	glow.name = NAME
 	glow.material_override = MATERIAL
 	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	glow.mesh = draped(repo, height_at, host_xf, half, host_xf.basis.get_scale().x * repo.bal("map3d_unit_glow_lift"))
+	glow.mesh = draped(repo, height_at, host_xf, half, host_xf.basis.get_scale().x * LookTables.number("map3d_unit_glow_lift"))
 	glow.set_instance_shader_parameter("half_m", half)
-	glow.set_instance_shader_parameter("inner", repo.bal("map3d_battle_glow_inner"))
-	glow.set_instance_shader_parameter("peak", repo.bal("map3d_battle_glow_peak"))
+	glow.set_instance_shader_parameter("inner", LookTables.number("map3d_battle_glow_inner"))
+	glow.set_instance_shader_parameter("peak", LookTables.number("map3d_battle_glow_peak"))
 	glow.set_instance_shader_parameter("fill", 0.0)
 	return glow
 
@@ -126,7 +126,7 @@ static func __lay(repo: DataRepository, height_at: Callable, piece: Map3DPiece, 
 ## its world position plus `lift_m`; UV 0..1 across the quad (the shader's).
 static func draped(repo: DataRepository, height_at: Callable, host_xf: Transform3D, half: Vector2,
 		lift_m: float) -> ArrayMesh:
-	var n := int(repo.bal("map3d_unit_glow_grid"))
+	var n := int(LookTables.number("map3d_unit_glow_grid"))
 	var inv := host_xf.affine_inverse()
 	var verts := PackedVector3Array()
 	var uvs := PackedVector2Array()

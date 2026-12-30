@@ -93,7 +93,7 @@ func test_tint_of_reads_the_palette_and_the_keys() -> void:
 	var repo := SuiteData.repo()
 	var code := repo.resolve_realm("raider_realm")
 	var want := Map3DUnitDress.tint(MapPalette.color_of(repo, code),
-		float(repo.bal("map3d_unit_tint_sat")), float(repo.bal("map3d_unit_tint_lum")))
+		float(LookTables.number("map3d_unit_tint_sat")), float(LookTables.number("map3d_unit_tint_lum")))
 	assert_eq(Map3DUnitDress.tint_of(repo, code), want)
 	assert_ne(Map3DUnitDress.tint_of(repo, code), Map3DUnitDress.tint_of(repo, repo.resolve_realm("player_realm")))
 

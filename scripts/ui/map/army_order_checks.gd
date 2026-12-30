@@ -98,7 +98,7 @@ static func staying_words(session: Session, staying: Dictionary[String, Dictiona
 	var lines: Array[String] = []
 	var of_houses := staying.keys().filter(func(code: String) -> bool:
 		return Msg.key_of(staying[code]) == "order.refused.house_regiment")
-	if of_houses.size() > int(data.bal("map_named_units_max")):
+	if of_houses.size() > int(LookTables.number("map_named_units_max")):
 		lines.append(Words.say(session.kernel.names, "ui.map.army.stay_houses_many", {"n": of_houses.size()}))
 	elif not of_houses.is_empty():
 		lines.append(Words.say(session.kernel.names, "ui.map.army.stay_houses", {"regiments": MissiveWriter.names_of(of_houses)}))

@@ -65,7 +65,10 @@ read `KERNEL_INTERFACE.md`; for the tables and where their data comes from,
 
 - `data/tables.csv` indexes the CSV tables by scene folder (`army`, `battle`,
   `council`, `economy`, `intel`, `ledger`, `realm`, `screens`, `story`, `world`).
-  Each folder has a `balance.csv` of named numbers; read them with `repo.bal(key)`.
+  Each folder has a `balance.csv` of named numbers. The rules' are read with `repo.bal(key)`; those
+  under `data/screens/` are not here but in `LookTables.number(key)`, and the kernel reads none of
+  them. No key stands in two of these files (`tests/kernel/test_data_layout.gd`). A test may change a
+  screens' number in `LookTables.numbers`; the next test begins with the old one (`tests/pre_run.gd`).
   A table no rule reads is not here: what the screens draw by is `LookTables`
   (`scripts/common/look/`), what the 3D map alone draws by `Map3DTables`. Only a table with words
   in it stays, since `key_words` gives every row its message key.

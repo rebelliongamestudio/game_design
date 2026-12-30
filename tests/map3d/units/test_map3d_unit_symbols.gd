@@ -56,8 +56,8 @@ func _view() -> Map3DView:
 	add_child_autofree(view)
 	view.activate()
 	var per_unit := Map3DGeometry.distance_for_bar(repo, view._ctx.meta, 1.0, view._ctx.cam.view_size.y)
-	repo.balance["map3d_unit_symbol_enter_scale"] = 1999.99 / per_unit
-	repo.balance["map3d_unit_symbol_leave_scale"] = 1600.01 / per_unit
+	LookTables.numbers["map3d_unit_symbol_enter_scale"] = 1999.99 / per_unit
+	LookTables.numbers["map3d_unit_symbol_leave_scale"] = 1600.01 / per_unit
 	var target := Units.position_of(repo, state, keep[0])
 	view.look_at_pack(target, 1500)
 	return view
@@ -227,7 +227,7 @@ func test_only_another_side_moves_a_stack_and_only_a_little() -> void:
 	for i: int in 3:
 		assert_eq(markers[i]["anchor"], at)
 		var moved := (markers[i]["symbol_rect"] as Rect2).get_center() - at
-		assert_lte(maxf(absf(moved.x), absf(moved.y)), repo.bal("map3d_unit_stack_nudge_px"))
+		assert_lte(maxf(absf(moved.x), absf(moved.y)), LookTables.number("map3d_unit_stack_nudge_px"))
 		for k: int in i: assert_false((markers[i]["rect"] as Rect2).intersects(markers[k]["rect"]))
 	var dry := func(pos: Vector2) -> bool: return pos.x < at.x
 	for m: Map3DSymbolMarker in symbols.layout(repo, stacks, dry).slice(1):
@@ -239,7 +239,7 @@ func test_a_frame_wears_its_realms_hue_at_one_lightness() -> void:
 	var own := _point("a", Vector2.ZERO)
 	var foe := _point("b", Vector2.ZERO, repo.resolve_realm("raider_realm"))
 	for p: Map3DSymbolPoint in [own, foe]:
-		assert_almost_eq(Map3DUnitDress.luminance(p.ink), repo.bal("map3d_unit_symbol_lum"), 0.005)
+		assert_almost_eq(Map3DUnitDress.luminance(p.ink), LookTables.number("map3d_unit_symbol_lum"), 0.005)
 	assert_gt(absf(own.ink.h - foe.ink.h), 0.05)
 	assert_almost_eq(own.ink.h, Map3DUnitDress.tint_of(repo, repo.resolve_realm("player_realm")).h, 0.01, "the tunics' family")
 
@@ -512,7 +512,7 @@ func test_symbol_admission_cache_is_independent_of_camera_and_refreshes_same_day
 	DevMode.on = true
 	hud.call("_symbol_observations")
 	assert_eq(sight.calls, 4, "DEV mode invalidates public admission")
-	repo.balance["map3d_declutter_step_px"] = repo.bal("map3d_declutter_step_px") + 1.0
+	LookTables.numbers["map3d_declutter_step_px"] = LookTables.number("map3d_declutter_step_px") + 1.0
 	hud.call("_symbol_observations")
 	assert_eq(sight.calls, 4, "a layout-only setting does not invalidate public admission")
 	repo.balance["ghost_keep_days"] = repo.bal("ghost_keep_days") + 1.0
@@ -545,12 +545,12 @@ func test_a_camera_at_rest_near_enough_has_the_figures_made_ready() -> void:
 	view._ctx.clear_ground.finish()
 	for i in units._build.pieces.size() + 1:
 		units.step(0.0)
-	var share: FrameShare = add_child_autofree(FrameShare.new(view._repo))
+	var share: FrameShare = add_child_autofree(FrameShare.new())
 	share.set_process(false)
 	share.steps_a_frame = 1000
 	view._ctx.share = share
 	for at: Array in [[9000.0, true], [2400.0, false], [2400.0, true]]:
-		view._repo.balance["frame_share_ms"] = 6.0 if at[1] else 0.0
+		LookTables.numbers["frame_share_ms"] = 6.0 if at[1] else 0.0
 		view.look_at_pack(target, at[0])
 		assert_false(units.shown)
 		today.day += 1
@@ -562,7 +562,7 @@ func test_a_camera_at_rest_near_enough_has_the_figures_made_ready() -> void:
 		for code: String in units._build.live:
 			assert_eq(units._build.pieces[code].seat.key.is_empty(), not readied, "%s %s" % [code, at])
 			assert_eq(units._walk._days[code].day == today.absolute_day(), readied, "%s %s" % [code, at])
-	view._repo.balance["frame_share_ms"] = 0.0
+	LookTables.numbers["frame_share_ms"] = 0.0
 
 
 func test_offscreen_near_piece_stops_animation_and_returns_with_same_identity() -> void:
@@ -686,10 +686,11 @@ func after_all() -> void:
 
 
 func test_default_symbol_entry_follows_the_scale_bar_at_each_window_size() -> void:
-	var view := _view()
-	var defaults := SuiteData.repo()
-	view._repo.balance["map3d_unit_symbol_enter_scale"] = defaults.bal("map3d_unit_symbol_enter_scale")
-	view._repo.balance["map3d_unit_symbol_leave_scale"] = defaults.bal("map3d_unit_symbol_leave_scale")
+	var enter := LookTables.number("map3d_unit_symbol_enter_scale")
+	var leave := LookTables.number("map3d_unit_symbol_leave_scale")
+	var view := _view()   # which sets its own
+	LookTables.numbers["map3d_unit_symbol_enter_scale"] = enter
+	LookTables.numbers["map3d_unit_symbol_leave_scale"] = leave
 	for height: float in [720.0, 1600.0]:
 		view._ctx.cam.view_size.y = height
 		for span: float in [15.0, 19.9, 20.0, 25.0, 19.9]:

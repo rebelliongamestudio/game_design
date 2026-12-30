@@ -70,7 +70,7 @@ static func legend_keys() -> PackedStringArray:
 ## The compass rose's box, this Control's px (the top-left square of
 ## war_key_rose_px, as _draw places it).
 func rose_rect() -> Rect2:
-	var rose := _repo.bal("war_key_rose_px") if _repo != null else 0.0
+	var rose := LookTables.number("war_key_rose_px") if _repo != null else 0.0
 	return Rect2(Vector2.ZERO, Vector2(rose, rose))
 
 
@@ -93,33 +93,33 @@ func bar() -> ScaleBar.Bar:
 	var unit := String(_repo.map_info.get("distance_unit", ""))
 	if float(_repo.map_info.get("distance_scale", "0")) <= 0.0:
 		unit = "km"
-	return Map3DHud.scale_bar_for(_view.units_per_px(), _repo.bal("war_key_scale_max_px"), unit)
+	return Map3DHud.scale_bar_for(_view.units_per_px(), LookTables.number("war_key_scale_max_px"), unit)
 
 
 func _get_minimum_size() -> Vector2:
 	if _repo == null:
 		return Vector2.ZERO
 	var rows := _rows(_repo)
-	return Vector2(_repo.bal("war_key_width_px"),
-		_repo.bal("war_key_rose_px") + _repo.bal("war_key_gap_px") + float(rows) * _repo.bal("war_key_row_px"))
+	return Vector2(LookTables.number("war_key_width_px"),
+		LookTables.number("war_key_rose_px") + LookTables.number("war_key_gap_px") + float(rows) * LookTables.number("war_key_row_px"))
 
 
 func _draw() -> void:
 	if _repo == null:
 		return
 	var ink := _ink()
-	var rose := _repo.bal("war_key_rose_px")
+	var rose := LookTables.number("war_key_rose_px")
 	_draw_rose(Vector2(rose * 0.5, rose * 0.5), rose * 0.5, ink)
 	# the shared bar draws in the bottom-right of `area`, map_scale_bar_margin_px in
-	var inset := _repo.bal("map_scale_bar_margin_px")
-	ScaleBar.draw(self, _repo, bar(), Vector2(size.x + inset, rose + inset - _repo.bal("war_key_gap_px")))
-	var top := rose + _repo.bal("war_key_gap_px")
-	var row_h := _repo.bal("war_key_row_px")
-	var cols := maxi(1, int(_repo.bal("war_key_columns")))
+	var inset := LookTables.number("map_scale_bar_margin_px")
+	ScaleBar.draw(self, _repo, bar(), Vector2(size.x + inset, rose + inset - LookTables.number("war_key_gap_px")))
+	var top := rose + LookTables.number("war_key_gap_px")
+	var row_h := LookTables.number("war_key_row_px")
+	var cols := maxi(1, int(LookTables.number("war_key_columns")))
 	var col_w := size.x / float(cols)
 	var font := UiPalette.role_font("body")
-	var font_px := int(_repo.bal("war_key_font_px"))
-	var mark_w := _repo.bal("war_key_mark_px")
+	var font_px := int(LookTables.number("war_key_font_px"))
+	var mark_w := LookTables.number("war_key_mark_px")
 	var per_col := _rows(_repo)
 	for i in LEGEND.size():
 		@warning_ignore("integer_division")
@@ -129,20 +129,20 @@ func _draw() -> void:
 		var x := col_w * float(col)
 		_draw_mark(String(LEGEND[i]["key"]), Rect2(x, y - row_h * 0.35, mark_w, row_h * 0.7), ink)
 		if font != null:
-			DrawText.line(self, font, Vector2(x + mark_w + _repo.bal("war_key_gap_px"), y + float(font_px) * 0.35),
+			DrawText.line(self, font, Vector2(x + mark_w + LookTables.number("war_key_gap_px"), y + float(font_px) * 0.35),
 				Words.say(NameAnswers.of_the_tables(_repo), "ui.war.legend." + String(LEGEND[i]["key"])), HORIZONTAL_ALIGNMENT_LEFT, label_width(_repo, size.x), font_px, ink)
 
 
 ## The width a legend word gets in a slip `slip_w` wide: its column less the
 ## mark and the gap before the text (the text's x and this budget share both).
 static func label_width(repo: DataRepository, slip_w: float) -> float:
-	var cols := maxi(1, int(repo.bal("war_key_columns")))
-	return slip_w / float(cols) - repo.bal("war_key_mark_px") - repo.bal("war_key_gap_px")
+	var cols := maxi(1, int(LookTables.number("war_key_columns")))
+	return slip_w / float(cols) - LookTables.number("war_key_mark_px") - LookTables.number("war_key_gap_px")
 
 
 ## The legend's rows: its entries over war_key_columns columns, rounded up.
 static func _rows(repo: DataRepository) -> int:
-	var cols := maxi(1, int(repo.bal("war_key_columns")))
+	var cols := maxi(1, int(LookTables.number("war_key_columns")))
 	@warning_ignore("integer_division")
 	var rows := (LEGEND.size() + cols - 1) / cols
 	return rows
@@ -156,10 +156,10 @@ func _ink() -> Color:
 ## A four-point rose, its north point filled and lettered N, turned clockwise
 ## by the officer's yaw (north is the sheet's top edge).
 func _draw_rose(c: Vector2, r: float, ink: Color) -> void:
-	var reach := r * _repo.bal("war_key_rose_reach")
-	var w := r * _repo.bal("war_key_rose_width")
+	var reach := r * LookTables.number("war_key_rose_reach")
+	var w := r * LookTables.number("war_key_rose_width")
 	var yaw := deg_to_rad(_view.camera_rig().yaw_deg) if _view != null else 0.0
-	draw_arc(c, r * _repo.bal("war_key_rose_ring"), 0.0, TAU, 40, ink, 1.0, true)
+	draw_arc(c, r * LookTables.number("war_key_rose_ring"), 0.0, TAU, 40, ink, 1.0, true)
 	draw_set_transform(c, yaw, Vector2.ONE)
 	for k in 4:
 		var a := float(k) * PI * 0.5
@@ -173,7 +173,7 @@ func _draw_rose(c: Vector2, r: float, ink: Color) -> void:
 			draw_polyline(PackedVector2Array([tip, side, Vector2.ZERO, tip]), ink, 1.0, true)
 	var font := UiPalette.display_font()
 	if font != null:
-		var px := int(_repo.bal("war_key_font_px"))
+		var px := int(LookTables.number("war_key_font_px"))
 		var tw := font.get_string_size("N", HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 		DrawText.line(self, font, Vector2(-tw * 0.5, -reach - 2.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -184,8 +184,8 @@ func _draw_mark(key: String, r: Rect2, ink: Color) -> void:
 	var pal: Dictionary = LookTables.all().war_palette
 	var a := Vector2(r.position.x, r.get_center().y)
 	var b := Vector2(r.end.x, r.get_center().y)
-	var line := _repo.bal("war_key_line_px")
-	var dash := _repo.bal("war_key_dash_px")
+	var line := LookTables.number("war_key_line_px")
+	var dash := LookTables.number("war_key_dash_px")
 	if key.begins_with("mark_"):   # the map's marks, a hazard in rubric
 		var type := key.trim_prefix("mark_")
 		WarMarkGlyph.draw(self, _repo.war_marks[type].glyph if _repo.war_marks.has(type) else "dot", r.get_center(), r.size.y * 0.9,
@@ -208,7 +208,7 @@ func _draw_mark(key: String, r: Rect2, ink: Color) -> void:
 	if key.begins_with("hazard_"):   # a hazard's hatch in the intel ink
 		var hc: Color = pal.get("intel_ink", ink)
 		var fill := hc
-		fill.a *= _repo.bal("war_intel_hazard_alpha")   # the hatch as faint as on the sheet; the edge at full ink
+		fill.a *= LookTables.number("war_intel_hazard_alpha")   # the hatch as faint as on the sheet; the edge at full ink
 		var box := r.grow(-r.size.y * 0.1)
 		var kind := key.trim_prefix("hazard_")
 		var poly := PackedVector2Array([box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)])
@@ -246,7 +246,7 @@ func _draw_mark(key: String, r: Rect2, ink: Color) -> void:
 				if i + 1 < parts.size():
 					draw_circle(parts[i][parts[i].size() - 1].lerp(parts[i + 1][0], 0.5), line * 0.8, ink)
 		"seam":
-			var faint := Color(ink, ink.a * _repo.bal("war_key_faint_alpha"))
+			var faint := Color(ink, ink.a * LookTables.number("war_key_faint_alpha"))
 			for d: PackedVector2Array in WarSheetInk.dashed(PackedVector2Array([a, b]), dash * 0.5, dash * 0.5):
 				draw_polyline(d, faint, line * 0.7, true)
 		"town":
@@ -266,7 +266,7 @@ func _draw_mark(key: String, r: Rect2, ink: Color) -> void:
 			draw_circle(c + Vector2(-s * 0.7, -s * 0.15), s * 0.45, wood)
 			draw_colored_polygon(PackedVector2Array([c + Vector2(s * 0.6, -s), c + Vector2(s * 1.1, s * 0.4), c + Vector2(s * 0.1, s * 0.4)]), wood)
 		"manor":
-			var faint := Color(ink, ink.a * _repo.bal("war_key_faint_alpha"))
+			var faint := Color(ink, ink.a * LookTables.number("war_key_faint_alpha"))
 			for d: PackedVector2Array in WarSheetInk.dashed(PackedVector2Array([a, b]), dash * 0.6, dash * 0.5):
 				draw_polyline(d, faint, line * 0.6, true)
 		"walls":
@@ -350,7 +350,7 @@ func _draw_mark(key: String, r: Rect2, ink: Color) -> void:
 			for d: PackedVector2Array in WarSheetInk.dashed(ring, rr * 0.4, rr * 0.3):
 				draw_polyline(d, pal["rubric"], line, true)
 		"contour":
-			var faint := Color(ink, ink.a * _repo.bal("war_contour_alpha"))
+			var faint := Color(ink, ink.a * LookTables.number("war_contour_alpha"))
 			draw_arc(Vector2(r.get_center().x, r.end.y + r.size.y * 0.6), r.size.x * 0.55, PI * 1.15, PI * 1.85,
 				16, faint, line * 0.8, true)
 			draw_arc(Vector2(r.get_center().x, r.end.y + r.size.y * 1.1), r.size.x * 0.55, PI * 1.2, PI * 1.8,

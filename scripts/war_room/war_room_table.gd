@@ -15,11 +15,11 @@ static func depth_m(sheet_rect: Rect2, table_w: float) -> float:
 ## else narrowed so a deep union (a 1 x 4 column of cells) is no deeper than
 ## war_table_max_depth_m. `sheet` is the WarSheets row or union.
 static func width_for(repo: DataRepository, sheet: Dictionary) -> float:
-	var w := repo.bal("war_table_w_m")
+	var w := LookTables.number("war_table_w_m")
 	var rect: Rect2 = sheet["rect"]
 	if int(sheet.get("cols", 1)) * int(sheet.get("rows", 1)) <= 1 or rect.size.y <= 0.0:
 		return w
-	return minf(w, repo.bal("war_table_max_depth_m") * rect.size.x / rect.size.y)
+	return minf(w, LookTables.number("war_table_max_depth_m") * rect.size.x / rect.size.y)
 
 
 ## Table (x, z) metres of a pack px, the table's centre at 0.
@@ -70,7 +70,7 @@ static func raw_heights(repo: DataRepository, relief: Image, sheet_rect: Rect2, 
 static func _sample(repo: DataRepository, relief: Image, sheet_rect: Rect2, nx: int, nz: int, raw: bool) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
 	out.resize(nx * nz)
-	var scale := maxf(repo.bal("map_relief_scale"), 1.0)
+	var scale := maxf(LookTables.number("map_relief_scale"), 1.0)
 	var w := relief.get_width()
 	var h := relief.get_height()
 	for j in nz:
@@ -121,7 +121,7 @@ static func clamp_sea(raw: PackedFloat32Array) -> PackedFloat32Array:
 ## war_relief_exaggeration.
 static func table_y(repo: DataRepository, sheet_rect: Rect2, table_w: float, metres: float) -> float:
 	var metres_per_px := float(MapCoords.metres_per_pack_px(repo))
-	return metres / metres_per_px * (table_w / sheet_rect.size.x) * repo.bal("war_relief_exaggeration")
+	return metres / metres_per_px * (table_w / sheet_rect.size.x) * LookTables.number("war_relief_exaggeration")
 
 
 ## Table metres from each vertex to the nearest land vertex (0 on land), a
@@ -292,7 +292,7 @@ static func rows_for(sheet_rect: Rect2, nx: int) -> int:
 ## Each vertex's distance from the shore as a share (0..1) of the sea-hatch
 ## reach: the mesh's COLOR.r.
 static func shore_share(repo: DataRepository, raw_m: PackedFloat32Array, nx: int, nz: int, table_w: float, depth: float) -> PackedFloat32Array:
-	var reach := maxf(repo.bal("war_sea_hatch_reach_m"), 0.001)
+	var reach := maxf(LookTables.number("war_sea_hatch_reach_m"), 0.001)
 	var shore := shore_distance(raw_m, nx, nz, table_w / float(nx - 1), depth / float(nz - 1), reach)
 	for k in shore.size():
 		shore[k] = minf(shore[k] / reach, 1.0)

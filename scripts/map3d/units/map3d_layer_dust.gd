@@ -145,8 +145,8 @@ func step() -> void:
 		_last_now = now
 	var days := maxf(now - _last_now, 0.0)
 	_last_now = maxf(now, _last_now)
-	var ref_m := Map3DGeometry.distance_for_bar(ctx.repo, ctx.meta, ctx.repo.bal("map3d_zoom_start_scale"), cam.view_size.y)
-	var h := Map3DUnits.height_m(ctx.repo, ctx.repo.bal("map3d_fov_deg"), cam.view_size.y, ref_m) * ctx.repo.bal("map3d_piece_size")
+	var ref_m := Map3DGeometry.distance_for_bar(ctx.repo, ctx.meta, LookTables.number("map3d_zoom_start_scale"), cam.view_size.y)
+	var h := Map3DUnits.height_m(ctx.repo, LookTables.number("map3d_fov_deg"), cam.view_size.y, ref_m) * LookTables.number("map3d_piece_size")
 	if game.clock_speed() > 0:
 		var shown := _units.shown_positions()
 		for code: String in shown:

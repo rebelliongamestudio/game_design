@@ -72,7 +72,7 @@ func _men(f: Dictionary, code: String) -> Array[Vector2]:
 
 ## Runs the day from its morning and calls `each` after every frame.
 func _day(f: Dictionary, each: Callable) -> void:
-	var day_s: float = f.repo.bal("time_day_seconds")
+	var day_s: float = LookTables.number("time_day_seconds")
 	for i in FRAMES:
 		__share = float(i + 1) / FRAMES * 0.999
 		f.layer.step(day_s / FRAMES)

@@ -19,7 +19,6 @@ var pos: Dictionary = {}        # node id -> Vector3, where it stands now
 var pinned: Dictionary = {}     # node id -> true: held where the pointer put it (this viewing only)
 var passes_left := 0
 
-var _repo: DataRepository
 var _ids: Array[String] = []
 var _index: Dictionary = {}
 var _size := PackedFloat32Array()
@@ -37,10 +36,10 @@ var _total := 1
 static func size_of(repo: DataRepository, star: LedgerPicture.Star, degree: int) -> float:
 	var row := LedgerType.find(repo, star.type)
 	if row != null and row.star == "pool":
-		return repo.bal("ledger_star_pool")
-	var r := repo.bal("ledger_star_min") + repo.bal("ledger_star_per_link") * sqrt(float(degree)) \
-		+ repo.bal("ledger_star_per_fold") * sqrt(float(star.folded_count()))
-	return clampf(r, repo.bal("ledger_star_min"), repo.bal("ledger_star_max"))
+		return LookTables.number("ledger_star_pool")
+	var r := LookTables.number("ledger_star_min") + LookTables.number("ledger_star_per_link") * sqrt(float(degree)) \
+		+ LookTables.number("ledger_star_per_fold") * sqrt(float(star.folded_count()))
+	return clampf(r, LookTables.number("ledger_star_min"), LookTables.number("ledger_star_max"))
 
 
 ## cluster -> its anchor (data/ledger/ledger_clusters.csv).
@@ -65,7 +64,6 @@ static func jitter(id: String, r: float) -> Vector3:
 ## the first chart settles fully (ledger_galaxy_passes); the same stars as before run nothing
 ## more than they had left; other stars, ledger_galaxy_resettle_passes.
 func setup(repo: DataRepository, picture: LedgerPicture) -> void:
-	_repo = repo
 	var fresh := pos.is_empty()
 	var at := anchors(repo)
 	var degree := {}
@@ -107,7 +105,7 @@ func setup(repo: DataRepository, picture: LedgerPicture) -> void:
 		var base: Vector3 = _anchor[i]
 		if h >= 0:
 			base = kept.get(_ids[h], _anchor[h])
-		kept[_ids[i]] = base + jitter(_ids[i], repo.bal("ledger_galaxy_rest_m") * 2.0)
+		kept[_ids[i]] = base + jitter(_ids[i], LookTables.number("ledger_galaxy_rest_m") * 2.0)
 	pos = kept
 	for id: String in pinned.keys():
 		if not _index.has(id):
@@ -115,10 +113,10 @@ func setup(repo: DataRepository, picture: LedgerPicture) -> void:
 	_edges.clear()
 	_edge_k.clear()
 	_edge_rest.clear()
-	var k := repo.bal("ledger_galaxy_spring")
-	var rest := repo.bal("ledger_galaxy_rest_m")
-	var per_link := repo.bal("ledger_galaxy_rest_per_link")
-	var busy_cap := int(repo.bal("ledger_galaxy_rest_busy_cap"))
+	var k := LookTables.number("ledger_galaxy_spring")
+	var rest := LookTables.number("ledger_galaxy_rest_m")
+	var per_link := LookTables.number("ledger_galaxy_rest_per_link")
+	var busy_cap := int(LookTables.number("ledger_galaxy_rest_busy_cap"))
 	for l in picture.links:
 		var a := int(_index.get(l.from, -1))
 		var b := int(_index.get(l.to, -1))
@@ -127,7 +125,7 @@ func setup(repo: DataRepository, picture: LedgerPicture) -> void:
 		_edges.append(a)
 		_edges.append(b)
 		var same := by_id[_ids[a]].cluster == by_id[_ids[b]].cluster
-		_edge_k.append(k if same else k * repo.bal("ledger_galaxy_cross_spring"))
+		_edge_k.append(k if same else k * LookTables.number("ledger_galaxy_cross_spring"))
 		# a hub's many neighbours stand on a sphere round it: the busier end's
 		# links lengthen its springs so they have room on it
 		# (the King's inner ring crowded while the court's edge spread)
@@ -136,10 +134,10 @@ func setup(repo: DataRepository, picture: LedgerPicture) -> void:
 		var busy := mini(maxi(int(degree.get(_ids[a], 0)), int(degree.get(_ids[b], 0))), busy_cap)
 		_edge_rest.append(rest + per_link * sqrt(float(busy)))
 	if fresh:
-		_total = int(repo.bal("ledger_galaxy_passes"))
+		_total = int(LookTables.number("ledger_galaxy_passes"))
 		passes_left = _total
 	elif not unchanged:
-		var short := int(repo.bal("ledger_galaxy_resettle_passes"))
+		var short := int(LookTables.number("ledger_galaxy_resettle_passes"))
 		if passes_left < short:
 			_total = short
 			passes_left = short
@@ -156,8 +154,8 @@ func pin(id: String, at: Vector3) -> void:
 	pinned[id] = true
 	pos[id] = at
 	if passes_left <= 0:
-		_total = int(_repo.bal("ledger_galaxy_passes"))
-		passes_left = int(_total * _repo.bal("ledger_galaxy_pin_share"))
+		_total = int(LookTables.number("ledger_galaxy_passes"))
+		passes_left = int(_total * LookTables.number("ledger_galaxy_pin_share"))
 
 
 const PASS_MARGIN := 1.25   # a pass on a busy machine can cost a quarter more than the dearest yet
@@ -192,24 +190,24 @@ func step(passes: int) -> void:
 	p.resize(n)
 	for i in n:
 		p[i] = pos[_ids[i]]
-	var rep := _repo.bal("ledger_galaxy_repel")
-	var home := _repo.bal("ledger_galaxy_home")
-	var cap := _repo.bal("ledger_galaxy_step_max_m")
+	var rep := LookTables.number("ledger_galaxy_repel")
+	var home := LookTables.number("ledger_galaxy_home")
+	var cap := LookTables.number("ledger_galaxy_step_max_m")
 	var half := PackedFloat32Array()   # each star's share of a pair's repulsion
 	half.resize(n)
 	for i in n:
 		half[i] = rep * _size[i] * 0.5
 	var f := PackedVector3Array()
 	f.resize(n)
-	var grid := float(n) >= _repo.bal("ledger_galaxy_grid_min_stars")
-	var cut := _repo.bal("ledger_galaxy_repel_cutoff_m")
-	var cross := _repo.bal("ledger_galaxy_cross_repel")
+	var grid := float(n) >= LookTables.number("ledger_galaxy_grid_min_stars")
+	var cut := LookTables.number("ledger_galaxy_repel_cutoff_m")
+	var cross := LookTables.number("ledger_galaxy_cross_repel")
 	var cl := _cluster_of
 	# two stars nearer than their radii and ledger_galaxy_gap_m are pushed
 	# apart by ledger_galaxy_gap_push of the overlap besides
 	# (no two discs crowd), whichever cluster they are of
-	var gap := _repo.bal("ledger_galaxy_gap_m")
-	var gap_k := _repo.bal("ledger_galaxy_gap_push")
+	var gap := LookTables.number("ledger_galaxy_gap_m")
+	var gap_k := LookTables.number("ledger_galaxy_gap_push")
 	var sz := _size
 	for _k in mini(passes, passes_left):
 		for i in n:

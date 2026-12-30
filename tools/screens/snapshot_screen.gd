@@ -54,6 +54,7 @@ const SCENES := {
 ## on another; --tactic-go clicks "To battle" after them. --shot-on tactic|battle|result is the moment the
 ## choice is made, the battle is sent off, the result opens.
 const BattleStage := preload("res://tools/screens/battle_stage.gd")
+const SetNumber := preload("res://tools/set_number.gd")
 const SuiteData := preload("res://tests/suite_data.gd")
 const Drawn := preload("res://tests/fixtures/battle_drawn_up.gd")
 var _battle_men := PackedStringArray()
@@ -910,7 +911,7 @@ func _ready() -> void:
 	session.news_published.connect(func(said: Dictionary) -> void:
 		print("news [%s]: %s" % [Words.text(null, Calendar.date_of_day(NewsDate.day(session.kernel.time.today()))) if session.kernel.state != null else "", Words.text(session.kernel.names, said)]))
 	for key: String in _bal:
-		session.kernel.data.balance[key] = _bal[key]
+		SetNumber.to(session.kernel.data, key, _bal[key])
 	if _duel_fate != "":
 		for some in session.kernel.data.duel_fates:
 			some.weight = 1 if some.fate == _duel_fate else 0
@@ -2122,7 +2123,7 @@ func _war_room_step() -> void:
 				print("war: leant to %.2f m" % view.camera_rig().distance)
 			if _war_turn != 0.0:
 				var mid := Vector2(view.size) * 0.5
-				var px := -_war_turn / session.kernel.data.bal("war_cam_turn_deg_per_px")
+				var px := -_war_turn / LookTables.number("war_cam_turn_deg_per_px")
 				_real_right_drag(view, mid - Vector2(px * 0.5, 0.0), mid + Vector2(px * 0.5, 0.0))
 				print("war: yaw=%.1f" % view.camera_rig().yaw_deg)
 			_war_to(3)
@@ -2188,11 +2189,11 @@ func _war_room_step() -> void:
 		if _war_plans_demo and _frames - _war_at == 1:
 			print("war plans on sheet: pieces=%d built=%d strokes=%d rev=%d" % [session.kernel.plans.paper().pieces_in(session.kernel.data, view.sheet_rect()).size(),
 				view.plan_pieces().get_child_count(), session.kernel.plans.paper().strokes_in(session.kernel.data, view.sheet_rect()).size(), session.kernel.plans.paper().rev])
-		if (_war_hover.x >= 0.0 or _war_plan_hover) and _frames - _war_at < ceili(session.kernel.data.bal("war_hover_delay_s") * 120.0) + 10:
+		if (_war_hover.x >= 0.0 or _war_plan_hover) and _frames - _war_at < ceili(LookTables.number("war_hover_delay_s") * 120.0) + 10:
 			return   # a 120 Hz display's frames: the slip has come up
 		if _frames - _war_at < 6:
 			return
-		if _war_board and _frames - _war_at < ceili(session.kernel.data.bal("war_board_fly_s") * 120.0) + 10:
+		if _war_board and _frames - _war_at < ceili(LookTables.number("war_board_fly_s") * 120.0) + 10:
 			return   # a 120 Hz display's frames: the flight to the easel is over
 		if _war_board_click.x >= 0.0:
 			_real_click(view, Vector2(view.size) * _war_board_click)
@@ -2274,7 +2275,7 @@ func _war_room_step() -> void:
 		_war_folio_inner = false
 		_war_folio_click(screen.get_node("%Folio"))
 		_war_to(5)   # the shot waits from the click
-	elif _war_phase == 5 and _frames - _war_at >= 40 + _war_wait + (ceili(session.kernel.data.bal("war_explode_s") * 120.0)   # a 120 Hz display's frames
+	elif _war_phase == 5 and _frames - _war_at >= 40 + _war_wait + (ceili(LookTables.number("war_explode_s") * 120.0)   # a 120 Hz display's frames
 			if _war_folio == "explode" else 0):
 		_war_sync("room")
 		_moment("war")
@@ -2299,7 +2300,7 @@ func _war_room_step() -> void:
 	elif _war_phase == 12:
 		var scroll := screen.get_node("%Deploy") as WarDeployScroll
 		if _war_deploy == "seal" and scroll._phase == "press" \
-				and scroll._t >= session.kernel.data.bal("war_deploy_press_s") * 0.7:
+				and scroll._t >= LookTables.number("war_deploy_press_s") * 0.7:
 			_moment("war")
 			_war_to(6)
 		elif _war_deploy == "sent" and not scroll.sealing() and _frames - _war_at >= 30:

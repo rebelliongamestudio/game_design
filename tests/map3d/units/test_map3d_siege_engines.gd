@@ -68,7 +68,7 @@ func test_an_engine_stands_beyond_the_walls_by_a_besieger_and_throws_at_the_town
 func test_they_are_signs_and_not_a_count_and_go_with_the_siege() -> void:
 	_besieged(7, {"a": TOWN + Vector2(500, 0), "b": TOWN + Vector2(-500, 0)})
 	_steps()
-	assert_eq(engines.engines.size(), int(ctx.repo.bal("map3d_siege_engines_most")))
+	assert_eq(engines.engines.size(), int(LookTables.number("map3d_siege_engines_most")))
 	var stood: Array = engines.engines.values().map(func(e: Map3DSiegeEngine) -> Vector2: return e.at())
 	assert_lt((stood[0] as Vector2 - TOWN).dot(stood[1] as Vector2 - TOWN), 0.0, "one by each besieger")
 	assert_true(engines.take_moved())

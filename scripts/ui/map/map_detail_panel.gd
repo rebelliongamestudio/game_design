@@ -525,7 +525,7 @@ func _fill_boxes(card: FactCard.Land) -> void:
 			_features.add_child(ResourceIcon.create(key))
 	if not card.production.is_empty():
 		_production.add_child(card_line(Words.say(session.kernel.names, "card.field.production"), &"CardLabel"))
-		for i in mini(card.production.size(), int(session.kernel.data.bal("province_card_max_goods"))):
+		for i in mini(card.production.size(), int(LookTables.number("province_card_max_goods"))):
 			var p := card.production[i]
 			var row := HBoxContainer.new()
 			row.add_theme_constant_override("separation", 8)
@@ -552,10 +552,13 @@ func __good_line(good: FactCard.Good) -> Label:
 	return card_line("%s %s" % [Words.text(session.kernel.names, good.label), _num(good.units)])
 
 
-## A town's or province's features (named), goods (drawn by __goods_box) and purses as
+## A province's towns, a town's or province's features (named), goods (drawn by __goods_box) and purses as
 ## facts, for the rows of fact_card_sections.csv that name them.
 func __trade_facts(card: FactCard.Land) -> Array[FactCard.Fact]:
 	var out: Array[FactCard.Fact] = []
+	if card.kind == "province":
+		var named := card.towns.slice(0, int(LookTables.number("province_card_max_towns")))
+		out.append(FactCard.Fact.new("towns", "%d%s" % [card.towns.size(), (": " + ", ".join(named)) if not named.is_empty() else ""]))
 	if not card.features.is_empty():
 		# named, not bare glyphs (never make the player hover)
 		var names: Array[String] = []
@@ -573,7 +576,7 @@ func __trade_facts(card: FactCard.Land) -> Array[FactCard.Fact]:
 func __goods_box(card: FactCard.Land) -> VBoxContainer:
 	var goods := VBoxContainer.new()
 	goods.add_theme_constant_override("separation", 2)
-	for i in mini(card.production.size(), int(session.kernel.data.bal("province_card_max_goods"))):
+	for i in mini(card.production.size(), int(LookTables.number("province_card_max_goods"))):
 		var p := card.production[i]
 		var row := HBoxContainer.new()
 		row.name = "Good_" + p.good
@@ -852,7 +855,7 @@ func _fill_army_group(card: FactCard.Army) -> void:
 
 func _army_gap() -> void:
 	var gap := Control.new()
-	gap.custom_minimum_size.y = float(session.kernel.data.bal("ui_card_army_gap_px"))
+	gap.custom_minimum_size.y = float(LookTables.number("ui_card_army_gap_px"))
 	_fields.add_child(gap)
 
 
@@ -925,7 +928,7 @@ func _field_row(label: String, value: Control, code := "", term := "") -> HBoxCo
 	if _fields.has_node(NodePath(row.name)):
 		row.name = "%s_%d" % [row.name, _fields.get_child_count()]
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL   # a card of fields alone has no heading to hold the column open
-	row.add_theme_constant_override("separation", int(session.kernel.data.bal("ui_card_field_gap_px")))
+	row.add_theme_constant_override("separation", int(LookTables.number("ui_card_field_gap_px")))
 	var l := card_line(label, &"CardStatName")
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
 	l.size_flags_horizontal = Control.SIZE_FILL
@@ -1019,13 +1022,13 @@ func __close_sheet() -> void:
 ## `what` brought into the scroll, clear of the fade at its foot.
 func __scroll_to(what: Control) -> void:
 	_scroll.ensure_control_visible(what)
-	var under := what.get_global_rect().end.y - (_scroll.get_global_rect().end.y - session.kernel.data.bal("ui_card_scroll_fade_px"))
+	var under := what.get_global_rect().end.y - (_scroll.get_global_rect().end.y - LookTables.number("ui_card_scroll_fade_px"))
 	if under > 0.0:
 		_scroll.scroll_vertical += ceili(under)
 
 
 func __is_much(taken: Dictionary[String, int]) -> bool:
-	return taken.values().any(func(gold: int) -> bool: return gold >= int(session.kernel.data.bal("ui_order_ask_gold")))
+	return taken.values().any(func(gold: int) -> bool: return gold >= int(LookTables.number("ui_order_ask_gold")))
 
 
 func __is_asked(request: ActionRequest) -> bool:

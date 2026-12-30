@@ -85,7 +85,7 @@ func _draw_aim() -> void:
 	for i in range(1, world.size()):
 		total += (world[i - 1] as Vector2).distance_to(world[i])
 	total *= k
-	var step := MapRuler.tick_step(cam.metres_per_pixel() * k, repo.bal("map_ruler_tick_min_px"))
+	var step := MapRuler.tick_step(cam.metres_per_pixel() * k, LookTables.number("map_ruler_tick_min_px"))
 	var ticks := PackedVector2Array()
 	if total > 0.0:
 		for d in MapRuler.ticks(total, step):
@@ -106,7 +106,7 @@ func _draw_aim() -> void:
 		text += " · " + Words.say(src.game.names, "words.days", {"n": days})
 	var ink := MapPalette.color_of(repo, reg.kingdom_code)
 	MapRuler.draw(self, repo, path[0], path[path.size() - 1], ticks, text, 1.0, ink, true, path)
-	var r := repo.bal("map3d_route_handle_px")
+	var r := LookTables.number("map3d_route_handle_px")
 	for w: Vector2 in wps:
 		var at: Variant = on_ground(ctx.to_world(w))
 		if at != null:

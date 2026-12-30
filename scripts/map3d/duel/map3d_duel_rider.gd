@@ -65,12 +65,12 @@ static func champion(ctx: Map3DContext, cam: Map3DCameraView, block: Map3DPiece,
 	var node := build.node
 	parent.add_child(node)  # no owner: never saved into the authored scene
 	var art := LookTables.all().figure_art(Map3DDuelShow.ARM)
-	var k := Map3DUnits.scale_for(repo, repo.bal("map3d_fov_deg"), cam.view_size.y,
-		Map3DGeometry.distance_for_bar(repo, ctx.meta, repo.bal("map3d_zoom_start_scale"), cam.view_size.y),
+	var k := Map3DUnits.scale_for(repo, LookTables.number("map3d_fov_deg"), cam.view_size.y,
+		Map3DGeometry.distance_for_bar(repo, ctx.meta, LookTables.number("map3d_zoom_start_scale"), cam.view_size.y),
 		build.height_m, build.size)
 	if block.looks.has_tint:
 		Map3DUnitDress.paint(knight, block.looks.tint, GameArt.table(GameArt.UNIT_REALM_TINT))
-	Map3DFigureFront.apply(node, repo.bal("map3d_figure_nearest_m"))  # drawn over houses and woods
+	Map3DFigureFront.apply(node, LookTables.number("map3d_figure_nearest_m"))  # drawn over houses and woods
 	Map3DUnitGround.shade(repo, knight)
 	var crest := node.find_child(Map3DDuelShow.CREST, true, false) as Node3D
 	if crest != null:
@@ -88,7 +88,7 @@ static func champion(ctx: Map3DContext, cam: Map3DCameraView, block: Map3DPiece,
 	out.length = 2.0 * build.extent.y * k
 	out.width = build.extent.x * k
 	out.gallop = build.stride_m / maxf(build.clip_s, 0.0001) * k
-	out.walk = repo.bal("map3d_duel_walk_stride_m") / maxf(out.clip_s("MARCH_WALK"), 0.0001) * k
+	out.walk = LookTables.number("map3d_duel_walk_stride_m") / maxf(out.clip_s("MARCH_WALK"), 0.0001) * k
 	out.look = Map3DCourierRide.Fading.new(node, player)
 	if player != null:
 		out.skeleton = Map3DLocomotionPolicy.skeleton(player)
@@ -180,7 +180,7 @@ func yaw(t: float, turn_s: float) -> float:
 func stand(ctx: Map3DContext, t: float) -> float:
 	var where := place(t)
 	piece.build.node.transform = Transform3D(
-		Basis(Vector3.UP, yaw(minf(t, still_at), ctx.repo.bal("map3d_duel_turn_s"))).scaled(Vector3.ONE * scale),
+		Basis(Vector3.UP, yaw(minf(t, still_at), LookTables.number("map3d_duel_turn_s"))).scaled(Vector3.ONE * scale),
 		Vector3(where.xz.x, ctx.height_at(where.xz), where.xz.y))
 	Map3DUnitRig.plant(ctx.repo, ctx.height_at, piece)
 	return where.velocity.length()
@@ -200,7 +200,7 @@ func play(repo: DataRepository, t: float, speed: float) -> void:
 		rate = doing.rate
 	elif speed > 0.001:
 		situation = Map3DSituations.COMMANDER_WALK if walks else Map3DSituations.COMMANDER_GALLOP
-		rate = clampf(speed / maxf(walk if walks else gallop, 0.0001), repo.bal("map3d_unit_anim_min"), repo.bal("map3d_unit_anim_max"))
+		rate = clampf(speed / maxf(walk if walks else gallop, 0.0001), LookTables.number("map3d_unit_anim_min"), LookTables.number("map3d_unit_anim_max"))
 	var row := Map3DAnimator.row_of(Map3DTables.all().animation, situation)
 	var action := doing.clip if doing != null else row.action
 	var began := doing.at if doing != null else -1.0

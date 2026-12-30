@@ -71,18 +71,18 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 	# its course is the 3D map's own (the build's rivers.json), else the pack's
 	# polyline smoothed as the build smooths it (no stiff,
 	# ruler-straight rivers)
-	var base_w := repo.bal("war_ink_river_px") * px_k
+	var base_w := LookTables.number("war_ink_river_px") * px_k
 	var courses: Dictionary = bake.river_courses() if bake != null else {}
-	var steps := int(repo.bal("war_ink_river_smooth_steps"))
+	var steps := int(LookTables.number("war_ink_river_smooth_steps"))
 	var tex_area := Rect2(Vector2.ZERO, r.size * k)
 	for code: String in river_codes:
 		var row: Dictionary = repo.rivers[code]
 		var poly: PackedVector2Array = courses[code] if courses.has(code) \
 			else MapGeometry.smooth_open(row["polyline"] as PackedVector2Array, steps)
 		if touches(r, poly):
-			var mouth := minf(base_w * (1.0 + repo.bal("war_ink_river_discharge_k") * sqrt(maxf(float(row.get("discharge", "0")), 0.0))),
-				repo.bal("war_ink_river_max_px") * px_k)
-			var c := river_line(to_tex(r, k, poly), tex_area, repo.bal("war_ink_river_step_px"))
+			var mouth := minf(base_w * (1.0 + LookTables.number("war_ink_river_discharge_k") * sqrt(maxf(float(row.get("discharge", "0")), 0.0))),
+				LookTables.number("war_ink_river_max_px") * px_k)
+			var c := river_line(to_tex(r, k, poly), tex_area, LookTables.number("war_ink_river_step_px"))
 			if (c["poly"] as PackedVector2Array).size() < 2:
 				continue
 			(out["rivers"] as Array).append({"poly": c["poly"], "t0": c["t0"], "t1": c["t1"], "w0": base_w,
@@ -118,9 +118,9 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 	# past its ring, so a patch never cuts a name the sheet draws
 	var keep := r
 	if window.size.x > 0.0:
-		keep = r.grow(repo.bal("war_ink_label_px") * 16.0 * repo.bal("war_ink_char_w") / sheet_k)
+		keep = r.grow(LookTables.number("war_ink_label_px") * 16.0 * LookTables.number("war_ink_char_w") / sheet_k)
 	# a sheet laid over several cells is inked smaller: the lower tiers' names drop
-	var name_tier := int(repo.bal("war_union_label_min_tier")) \
+	var name_tier := int(LookTables.number("war_union_label_min_tier")) \
 		if int(sheet.get("cols", 1)) * int(sheet.get("rows", 1)) > 1 else 0
 	var codes: Array = repo.burgs.keys()
 	codes.sort()
@@ -136,14 +136,14 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 		t["name_dx"] = name_dx(repo, tier, px_k, sheet)
 		# a works glyph stands above the ring, a market's scales below it — clear
 		# of a walled town's square and its corner towers
-		var ring := repo.bal("war_ink_town_px") * px_k * (1.0 + repo.bal("war_ink_town_tier_growth") * float(tier))
+		var ring := LookTables.number("war_ink_town_px") * px_k * (1.0 + LookTables.number("war_ink_town_tier_growth") * float(tier))
 		# a glyph clears the halo disk and a capital's OUTER ring, not only the inner ring
-		var clear := maxf(repo.bal("war_ink_town_halo_ratio"), 1.0 + (repo.bal("war_ink_town_outer_gap_ratio") if tier >= 3 else 0.0))
+		var clear := maxf(LookTables.number("war_ink_town_halo_ratio"), 1.0 + (LookTables.number("war_ink_town_outer_gap_ratio") if tier >= 3 else 0.0))
 		ring *= clear
 		if bool(t["walls"]):
-			ring = maxf(ring, ring / clear * repo.bal("war_ink_wall_ratio") * 1.22)
-		t["works_at"] = (t["at"] as Vector2) - Vector2(0.0, ring + repo.bal("war_ink_works_px") * px_k * 0.75)
-		t["market_at"] = (t["at"] as Vector2) + Vector2(0.0, ring + repo.bal("war_ink_market_px") * px_k * 0.75)
+			ring = maxf(ring, ring / clear * LookTables.number("war_ink_wall_ratio") * 1.22)
+		t["works_at"] = (t["at"] as Vector2) - Vector2(0.0, ring + LookTables.number("war_ink_works_px") * px_k * 0.75)
+		t["market_at"] = (t["at"] as Vector2) + Vector2(0.0, ring + LookTables.number("war_ink_market_px") * px_k * 0.75)
 		(out["towns"] as Array).append(t)
 	for m: Dictionary in Elevation.landmarks(repo):
 		if String(m["kind"]) != "high":
@@ -173,16 +173,16 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 		# a mark on a town stands aside, left of its ring (the name runs right):
 		# the reach ring keeps the true spot
 		var glyph_at := spot
-		var half := repo.bal("war_mark_px") * px_k * 0.5
+		var half := LookTables.number("war_mark_px") * px_k * 0.5
 		for t: Dictionary in out["towns"]:
-			var ring := repo.bal("war_ink_town_px") * px_k * (1.0 + repo.bal("war_ink_town_tier_growth") * float(int(t["tier"])))
+			var ring := LookTables.number("war_ink_town_px") * px_k * (1.0 + LookTables.number("war_ink_town_tier_growth") * float(int(t["tier"])))
 			if glyph_at.distance_to(t["at"]) < ring + half * 1.4:
 				glyph_at = (t["at"] as Vector2) - Vector2(ring + half * 1.5, 0.0)   # a clear gap, never touching
 		(out["places"] as Array).append({"at": glyph_at, "ring_at": spot, "glyph": String(m["glyph"]),
 			"hazard_r": 0.0 if hz == null else hz.reach_km / per_px * k})
 	if bake != null:
-		var step := repo.bal("war_ink_wood_step_km") * MapCoords.px_per_unit(repo)
-		var min_cover := repo.bal("war_ink_wood_min_cover")
+		var step := LookTables.number("war_ink_wood_step_km") * MapCoords.px_per_unit(repo)
+		var min_cover := LookTables.number("war_ink_wood_min_cover")
 		# sampled on the SHEET's grid (a window starts on it), each point taken
 		# back to its grid index, so a patch draws exactly the sheet's trees
 		var r0: Vector2 = (sheet["rect"] as Rect2).position
@@ -194,7 +194,7 @@ static func strokes(repo: DataRepository, land: LandAnswers, sheet: Dictionary, 
 			var roll := float(absi(hash(Vector2i(roundi(at.x * 100.0), roundi(at.y * 100.0)))) % 1000) / 1000.0
 			if float(w["cover"]) >= min_cover and roll < float(w["cover"]):
 				var jitter := Vector2(float(absi(hash([at.x, at.y, 1])) % 200) - 100.0,
-					float(absi(hash([at.x, at.y, 2])) % 200) - 100.0) / 100.0 * step * repo.bal("war_ink_wood_jitter")
+					float(absi(hash([at.x, at.y, 2])) % 200) - 100.0) / 100.0 * step * LookTables.number("war_ink_wood_jitter")
 				(out["woods"] as Array).append({"at": (at + jitter - r.position) * k, "conifer": float(w["conifer"]) > 0.5})
 	_manors(repo, land, r, k, out, px_k, keep)
 	var framed := sheet
@@ -214,10 +214,10 @@ static func graticule(repo: DataRepository, sheet: Dictionary, k: float, px_k :=
 	var r: Rect2 = sheet["rect"]
 	var cell: Rect2 = sheet.get("cell", r)
 	var step := MapCoords.px_per_deg(repo) * repo.bal("war_grid_deg")
-	var pad := repo.bal("war_grid_label_pad_px") * px_k
-	var size := int(round(repo.bal("war_grid_label_px") * px_k))
-	var alpha := repo.bal("war_grid_label_alpha")
-	var fig := repo.bal("war_grid_figure_alpha")
+	var pad := LookTables.number("war_grid_label_pad_px") * px_k
+	var size := int(round(LookTables.number("war_grid_label_px") * px_k))
+	var alpha := LookTables.number("war_grid_label_alpha")
+	var fig := LookTables.number("war_grid_figure_alpha")
 	var out: Array = []
 	var x0 := ceili(cell.position.x / step.x + 0.001)
 	var x1 := floori(cell.end.x / step.x - 0.001)
@@ -248,20 +248,20 @@ static func town_marks(repo: DataRepository, burg: String) -> Dictionary:
 ## A town's ring and name as one box, ink px (the painter's own layout: the
 ## ring at `at`, the name WEST of it), for keeping other names off it.
 static func town_label_box(repo: DataRepository, t: Dictionary, px_k := 1.0) -> Rect2:
-	var town := repo.bal("war_ink_town_px") * px_k
-	var r := town * (1.0 + repo.bal("war_ink_town_tier_growth") * float(int(t["tier"])))
-	var label := repo.bal("war_ink_label_px") * px_k
-	var halo := repo.bal("war_ink_label_halo_px") * px_k
-	var nw := float(String(t["label"]).length()) * label * repo.bal("war_ink_char_w") + halo
+	var town := LookTables.number("war_ink_town_px") * px_k
+	var r := town * (1.0 + LookTables.number("war_ink_town_tier_growth") * float(int(t["tier"])))
+	var label := LookTables.number("war_ink_label_px") * px_k
+	var halo := LookTables.number("war_ink_label_halo_px") * px_k
+	var nw := float(String(t["label"]).length()) * label * LookTables.number("war_ink_char_w") + halo
 	var w := r + float(t.get("name_dx", name_dx(repo, int(t["tier"]), px_k))) + nw
 	var h := maxf(r, label * 0.6)
 	var up := h
 	var down := h
-	var clear := r * (repo.bal("war_ink_wall_ratio") * 1.22 if bool(t.get("walls", false)) else 1.0)
+	var clear := r * (LookTables.number("war_ink_wall_ratio") * 1.22 if bool(t.get("walls", false)) else 1.0)
 	if String(t.get("works", "")) != "":
-		up = maxf(up, clear + repo.bal("war_ink_works_px") * px_k * 1.25)
+		up = maxf(up, clear + LookTables.number("war_ink_works_px") * px_k * 1.25)
 	if bool(t.get("market", false)):
-		down = maxf(down, clear + repo.bal("war_ink_market_px") * px_k * 1.25)
+		down = maxf(down, clear + LookTables.number("war_ink_market_px") * px_k * 1.25)
 	var at: Vector2 = t["at"]
 	return Rect2(at.x - float(t.get("name_dx", name_dx(repo, int(t["tier"]), px_k))) - nw, at.y - up, w, up + down)
 
@@ -270,26 +270,26 @@ static func town_label_box(repo: DataRepository, t: Dictionary, px_k := 1.0) -> 
 ## (war_piece_plinth_mm over the sheet's ink px per table metre: its texture's
 ## width over WarRoomTable.width_for; `sheet` empty = one cell).
 static func plinth_radius_px(repo: DataRepository, px_k := 1.0, sheet := {}) -> float:
-	var px_per_m := repo.bal("war_sheet_texture_px") / repo.bal("war_table_w_m")
+	var px_per_m := LookTables.number("war_sheet_texture_px") / LookTables.number("war_table_w_m")
 	if not sheet.is_empty():
 		px_per_m = float(WarRoomInk.tex_size(repo, sheet["rect"]).x) / WarRoomTable.width_for(repo, sheet)
-	return repo.bal("war_piece_plinth_mm") / 1000.0 * 0.5 * px_per_m * px_k
+	return LookTables.number("war_piece_plinth_mm") / 1000.0 * 0.5 * px_per_m * px_k
 
 
 ## How far WEST of its town's point a name ends: the ring and the gap, or
 ## clear of the plinth of the unit seated on the town's point (static: the
 ## seat's spot never moves, so the cached ink never redraws for a march).
 static func name_dx(repo: DataRepository, tier: int, px_k := 1.0, sheet := {}) -> float:
-	var town := repo.bal("war_ink_town_px") * px_k
-	var r := town * (1.0 + repo.bal("war_ink_town_tier_growth") * float(tier))
-	return maxf(r + town * repo.bal("war_ink_label_gap_ratio"), plinth_radius_px(repo, px_k, sheet) + repo.bal("war_ink_label_clear_px") * px_k)
+	var town := LookTables.number("war_ink_town_px") * px_k
+	var r := town * (1.0 + LookTables.number("war_ink_town_tier_growth") * float(tier))
+	return maxf(r + town * LookTables.number("war_ink_label_gap_ratio"), plinth_radius_px(repo, px_k, sheet) + LookTables.number("war_ink_label_clear_px") * px_k)
 
 
 ## A town's name alone as a box, ink px (where the painter sets the lettering).
 static func town_name_box(repo: DataRepository, t: Dictionary, px_k := 1.0) -> Rect2:
-	var label := repo.bal("war_ink_label_px") * px_k
-	var halo := repo.bal("war_ink_label_halo_px") * px_k
-	var w := float(String(t["label"]).length()) * label * repo.bal("war_ink_char_w") + halo * 2.0
+	var label := LookTables.number("war_ink_label_px") * px_k
+	var halo := LookTables.number("war_ink_label_halo_px") * px_k
+	var w := float(String(t["label"]).length()) * label * LookTables.number("war_ink_char_w") + halo * 2.0
 	var at: Vector2 = t["at"]
 	var dx := float(t.get("name_dx", name_dx(repo, int(t["tier"]), px_k)))
 	return Rect2(at.x - dx - w + halo, at.y - label * 0.65 - halo, w, label + halo * 2.0)
@@ -297,8 +297,8 @@ static func town_name_box(repo: DataRepository, t: Dictionary, px_k := 1.0) -> R
 
 ## A manor's name as a box, ink px, centred where the painter sets it.
 static func manor_label_box(repo: DataRepository, m: Dictionary, px_k := 1.0) -> Rect2:
-	var px := repo.bal("war_ink_manor_label_px") * px_k
-	var w := float(String(m["label"]).length()) * px * repo.bal("war_ink_char_w")
+	var px := LookTables.number("war_ink_manor_label_px") * px_k
+	var w := float(String(m["label"]).length()) * px * LookTables.number("war_ink_char_w")
 	var at: Vector2 = m["at"]
 	return Rect2(at.x - w * 0.5, at.y - px * 0.5, w, px)
 
@@ -312,7 +312,7 @@ static func _manors(repo: DataRepository, land: LandAnswers, r: Rect2, k: float,
 	var first: Dictionary = {}   # edge key -> the cell that met it first
 	var ids: Array = repo.cells.keys()
 	ids.sort()
-	var clear := repo.bal("war_ink_manor_clear_px") * px_k
+	var clear := LookTables.number("war_ink_manor_clear_px") * px_k
 	var reach := (keep if keep.size.x > 0.0 else r).grow(r.size.x * 0.05)
 	for id: int in ids:
 		var cell: Dictionary = repo.cells[id]

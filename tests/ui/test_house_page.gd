@@ -93,10 +93,10 @@ func test_a_manors_house_is_a_way_to_its_page() -> void:
 ## The icon grid (ui_manor_card_rows 0) leads there too.
 func test_the_icon_grids_house_is_a_way_too() -> void:
 	var p := await _panel()
-	var was: float = session.kernel.data.balance["ui_manor_card_rows"]
-	session.kernel.data.balance["ui_manor_card_rows"] = 0.0
+	var was: float = LookTables.numbers["ui_manor_card_rows"]
+	LookTables.numbers["ui_manor_card_rows"] = 0.0
 	p.show_manor(_harrow_manor())
-	session.kernel.data.balance["ui_manor_card_rows"] = was
+	LookTables.numbers["ui_manor_card_rows"] = was
 	await wait_process_frames(1)
 	var link := p.card_stats.grid_node.get_node_or_null("HouseLink_manor_owner") as Button
 	assert_not_null(link, "in the value's cell")

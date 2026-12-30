@@ -69,10 +69,8 @@ static func repo() -> DataRepository:
 	return out
 
 
-## A deep copy of the game's data as the game loads it, but for one value: nothing
-## waits for what is left of a frame (frame_share_ms 0), so a test that steps one
-## frame sees the day done; tests/ui/test_day_over_frames.gd spreads it. What a
-## test file's session starts on (tests/session_test.gd).
+## A deep copy of the game's data as the game loads it. What a test file's session starts on
+## (tests/session_test.gd). The numbers the screens draw by are not in it: tests/pre_run.gd.
 static func loaded() -> DataRepository:
 	if _pristine == null:
 		_pristine = DataRepository.load_all("res://data")
@@ -80,7 +78,6 @@ static func loaded() -> DataRepository:
 			_shared_hash[table] = hash(__cells(_pristine.get(table)))
 	_pristine.forget_derived()  # the colours and pictures of the last tests' copies, else the run holds them all
 	var out := _copy(_pristine)
-	out.balance["frame_share_ms"] = 0.0
 	out.derived_cache = SharedDerived.new(out, _fill_derived)
 	_install_grids(out)
 	return out

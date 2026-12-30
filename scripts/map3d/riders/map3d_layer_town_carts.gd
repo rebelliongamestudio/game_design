@@ -162,7 +162,7 @@ func __made() -> Cart:
 	var node := Map3DAssetCache.scene(GameArt.path(GameArt.COURIER_MODELS, KIND)).instantiate() as Node3D
 	node.visible = false
 	add_child(node)  # no owner: never saved into the authored scene
-	Map3DFigureFront.apply(node, ctx.repo.bal("map3d_figure_nearest_m"))  # over houses and woods, as its column
+	Map3DFigureFront.apply(node, LookTables.number("map3d_figure_nearest_m"))  # over houses and woods, as its column
 	_height_m = maxf(Map3DUnits.model_size(node.get_node("Horse")).y, 0.01)
 	_extent = Map3DUnits.stand_extent(node)
 	var cart := Cart.new(node, Map3DUnits.find_anim(node))
@@ -176,9 +176,9 @@ func __scale() -> float:
 	if _carts.is_empty():
 		_carts.append(__made())
 	var repo := ctx.repo
-	var ref_m := Map3DGeometry.distance_for_bar(repo, ctx.meta, repo.bal("map3d_zoom_start_scale"), cam.view_size.y)
-	return Map3DUnits.scale_for(repo, repo.bal("map3d_fov_deg"), cam.view_size.y, ref_m, _height_m,
-		LookTables.all().courier_figure(KIND).size * repo.bal("map3d_piece_size"))
+	var ref_m := Map3DGeometry.distance_for_bar(repo, ctx.meta, LookTables.number("map3d_zoom_start_scale"), cam.view_size.y)
+	return Map3DUnits.scale_for(repo, LookTables.number("map3d_fov_deg"), cam.view_size.y, ref_m, _height_m,
+		LookTables.all().courier_figure(KIND).size * LookTables.number("map3d_piece_size"))
 
 
 func __hide(cart: Cart) -> void:
@@ -198,13 +198,13 @@ func __draw(cart: Cart, trip: Map3DTownTrip, stand: Map3DTownTrip.Stand) -> void
 	var fresh := not cart.node.visible
 	cart.node.visible = true
 	cart.node.transform = Transform3D((Basis(Quaternion(Vector3.UP, sit.up)) * Basis(Vector3.UP, yaw)).scaled(Vector3(k, k, k)),
-		Vector3(stand.at.x, sit.y - ctx.repo.bal("map3d_unit_sink_m"), stand.at.y))
+		Vector3(stand.at.x, sit.y - LookTables.number("map3d_unit_sink_m"), stand.at.y))
 	Map3DCourierRide.apply(cart, stand.alpha)
 	cart.load.visible = stand.loaded
 	if not fresh:   # the wheels turn by the ground it covers
 		cart.wheels.rotate_object_local(Vector3.RIGHT, -stand.at.distance_to(cart.at) / (k * maxf(cart.wheels.position.y, 0.01)))
 	cart.at = stand.at
-	__move(cart, stand.goes and game.clock_speed() > 0, trip.speed(ctx.repo.bal("time_day_seconds"), game.clock_speed()), k)
+	__move(cart, stand.goes and game.clock_speed() > 0, trip.speed(LookTables.number("time_day_seconds"), game.clock_speed()), k)
 
 
 func __move(cart: Cart, goes: bool, speed: float, k: float) -> void:

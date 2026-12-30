@@ -437,7 +437,7 @@ func test_a_battle_writes_no_english_of_its_own() -> void:
 	_original_data = session.kernel.data
 	session.run(&"restart")
 	session.use_data(SuiteData.open_country(SuiteData.repo()))  # the encounter needs open ground
-	session.kernel.data.balance["map3d_default"] = 0.0
+	LookTables.numbers["map3d_default"] = 0.0
 	session.run(&"adopt_state", [BattleScenario.contact(session.kernel.data, 10)])
 	session.fixture(func(s: GameState) -> void: SuiteData.summoned(session.kernel.data, s))
 	_names = PackNames.of(session.kernel.data, session.kernel.state)

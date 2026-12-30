@@ -238,7 +238,7 @@ func test_a_months_event_waits_on_the_table_while_time_runs() -> void:
 		String(session.kernel.state.council["chaplain"]), "a church event is the Chaplain's")
 	var day := session.kernel.state.absolute_day()
 	session.clock.set_speed(1)
-	r._process(session.kernel.data.bal("time_day_seconds") * 1.01)
+	r._process(LookTables.number("time_day_seconds") * 1.01)
 	assert_eq(session.clock.speed, 1, "the clock runs on")
 	assert_gt(session.kernel.state.absolute_day(), day, "a day passed with the matter unheard")
 	assert_not_null(session.kernel.state.pending_event, "the matter still waits")

@@ -232,10 +232,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
-static func _px(data: DataRepository, key: String) -> float:
-	return data.bal(key)
-
-
 ## Lay the docked page: the regiment's name and WarFolio.brief's rows, a label
 ## and its value to a line; false when it would be the page already shown.
 func _fill_brief() -> bool:
@@ -578,7 +574,7 @@ func toggle_take_apart(scene: PackedScene = null) -> void:
 		return
 	_set_apart(true, false)
 	_fly = create_tween()
-	_fly.tween_method(fig.explode, 0.0, 1.0, _px(session.kernel.data, "war_explode_s"))
+	_fly.tween_method(fig.explode, 0.0, 1.0, LookTables.number("war_explode_s"))
 
 
 ## Switch the figure between the drill and the exploded kit (the drill tabs
@@ -614,5 +610,5 @@ func _light_tab(clip: String) -> void:
 func _ink_icon(arm: String) -> Texture2D:
 	if not _inked.has(arm):
 		_inked[arm] = WarInkIcon.inked(ResourceIconSet.texture_of(arm),
-			LookTables.all().war_palette["ink"], _px(session.kernel.data, "war_ink_icon_light_keep"))
+			LookTables.all().war_palette["ink"], LookTables.number("war_ink_icon_light_keep"))
 	return _inked[arm]

@@ -9,7 +9,7 @@ extends Control
 
 
 func _process(_delta: float) -> void:
-	var depth := UiPalette.data().bal("ui_card_scroll_fade_px")
+	var depth := LookTables.number("ui_card_scroll_fade_px")
 	var bar := scroll.get_v_scroll_bar()
 	var more := bar.visible and scroll.scroll_vertical < int(bar.max_value - bar.page) - 1
 	visible = depth > 0.0 and more and scroll.is_visible_in_tree()

@@ -43,7 +43,7 @@ var _gen := 0                # the latest draw; an older one awaiting its frame 
 ## The ink texture's size for a sheet: war_sheet_texture_px across, its
 ## height at the same scale (not square: the sheet is wider than it is deep).
 static func tex_size(repo: DataRepository, rect: Rect2) -> Vector2i:
-	return fit_size(int(repo.bal("war_sheet_texture_px")), rect)
+	return fit_size(int(LookTables.number("war_sheet_texture_px")), rect)
 
 
 ## `px` across a sheet's LONGER side, the other at the same scale: one cell
@@ -77,12 +77,12 @@ func texture_for(repo: DataRepository, land: LandAnswers, row: Dictionary, viewp
 		viewport.size = size
 		var widths := {}
 		for k: String in INK_PX:
-			widths[k] = repo.bal("war_ink_%s_px" % k)
+			widths[k] = LookTables.number("war_ink_%s_px" % k)
 		for k: String in INK_RATIOS:
-			widths[k] = repo.bal("war_ink_%s" % k)
-		widths["mark"] = repo.bal("war_mark_px")
-		widths["mark_reach_alpha"] = repo.bal("war_mark_reach_alpha")
-		widths["mark_reach"] = repo.bal("war_mark_reach_px")
+			widths[k] = LookTables.number("war_ink_%s" % k)
+		widths["mark"] = LookTables.number("war_mark_px")
+		widths["mark_reach_alpha"] = LookTables.number("war_mark_reach_alpha")
+		widths["mark_reach"] = LookTables.number("war_mark_reach_px")
 		painter.paint(WarSheetInk.strokes(repo, land, row, size.x, WarBake.of(repo)), LookTables.all().war_palette, widths, font)
 		viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 		await frame_done
@@ -141,8 +141,8 @@ func fine_for(repo: DataRepository, land: LandAnswers, row: Dictionary, viewport
 	viewport.size = size
 	var widths := {}
 	for k: String in FINE_PX:
-		widths[k] = repo.bal("war_fine_%s_px" % k)
-	widths["mark"] = repo.bal("war_fine_mark_px")
+		widths[k] = LookTables.number("war_fine_%s_px" % k)
+	widths["mark"] = LookTables.number("war_fine_mark_px")
 	painter.paint(WarFinePrint.strokes(repo, land, row, size.x, WarBake.of(repo)), LookTables.all().war_palette, widths, font, false, true)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	await frame_done
@@ -180,7 +180,7 @@ func intel_for(repo: DataRepository, names: NameAnswers, room: WarRoomAnswers, l
 	var key := WarIntelInk.cache_key(room, sheet)
 	if int(intel.get("key", -1)) == key and String(intel.get("sheet", "")) == sheet:
 		return intel.get("tex") as Texture2D
-	var size := fit_size(int(repo.bal("war_intel_texture_px")), row["rect"])
+	var size := fit_size(int(LookTables.number("war_intel_texture_px")), row["rect"])
 	var strokes := WarIntelInk.strokes(repo, names, room, land, letters, row, size.x)
 	if __nothing(strokes):
 		intel = {"sheet": sheet, "key": key, "tex": __blank_layer()}
@@ -190,9 +190,9 @@ func intel_for(repo: DataRepository, names: NameAnswers, room: WarRoomAnswers, l
 	viewport.size = size
 	var widths := {}
 	for k: String in INTEL_PX:
-		widths[k if k != "label" else "intel_label"] = repo.bal("war_intel_%s_px" % k)
+		widths[k if k != "label" else "intel_label"] = LookTables.number("war_intel_%s_px" % k)
 	for k: String in INTEL_RATIOS:
-		widths[k] = repo.bal("war_intel_%s" % k)
+		widths[k] = LookTables.number("war_intel_%s" % k)
 	painter.paint(strokes, LookTables.all().war_palette, widths, font, true)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	await frame_done
@@ -219,7 +219,7 @@ func plan_for(repo: DataRepository, plans: PlanAnswers, row: Dictionary, viewpor
 	if int(plan.get("key", -1)) == key and String(plan.get("sheet", "")) == sheet and String(plan.get("hidden", "")) == hidden:
 		return plan.get("tex") as Texture2D
 	var rect: Rect2 = row["rect"]
-	var size := fit_size(int(repo.bal("war_plan_texture_px")), rect)
+	var size := fit_size(int(LookTables.number("war_plan_texture_px")), rect)
 	var table_w := WarRoomTable.width_for(repo, row)
 	var ink := WarPlanInk.strokes(repo, plans.paper(), row, size.x, table_w, hidden)
 	if ink.is_empty():

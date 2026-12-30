@@ -7,6 +7,8 @@ const RunDir := preload("res://tests/run_dir.gd")
 
 ## Every scene a test has put in the tree, by its path, held until the run ends.
 static var _scenes := {}
+## The numbers the screens draw by (LookTables.numbers) as every test begins with them.
+var __numbers: Dictionary[String, float] = {}
 
 
 func run() -> void:
@@ -26,6 +28,17 @@ func run() -> void:
 	# the overlays are made in _ready, not a frame apiece (a test reads them at once)
 	GameShell.stepwise_overlays = false
 	GameSettings.path = RunDir.dir("suite").path_join("test_settings.cfg")
+	# nothing waits for what is left of a frame, so a test that steps one frame sees the day done
+	# (tests/ui/test_day_over_frames.gd spreads it)
+	LookTables.all()
+	__numbers = LookTables.numbers.duplicate()
+	__numbers["frame_share_ms"] = 0.0
+	# the 3D map unloaded: a machine with a built scene would load Terrain3D into every GameRoot a test
+	# makes, and a headless run cannot render it (tests/map3d/test_map3d_tab.gd lifts this for itself)
+	__numbers["map3d_default"] = 0.0
+	restore_numbers()
+	gut.end_test.connect(restore_numbers)
+	gut.end_script.connect(restore_numbers)
 	gut.end_script.connect(free_finished)
 	gut.end_script.connect(check_shared_rows)
 	gut.get_tree().node_added.connect(hold_scene)
@@ -42,6 +55,14 @@ func free_finished() -> void:
 	var finished: Variant = gut.get_current_script_object()   # untyped: it may be freed already
 	if is_instance_valid(finished):
 		(finished as Object).free.call_deferred()
+
+
+## A number of the screens that a test changed is what it was for the next one. So a file that wants a
+## number for all its tests sets it in before_each, not in before_all.
+func restore_numbers() -> void:
+	LookTables.all()   # a test may have had them forgotten
+	if LookTables.numbers != __numbers:
+		LookTables.numbers = __numbers.duplicate()
 
 
 ## Holds the scene `node` was made from, and with it the art the scene names. Nothing else does once
