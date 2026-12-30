@@ -51,7 +51,11 @@ GAME = {"WALK": "MARCH", "IDLE": "GARRISON", "STANDBY": "STANDBY", "DEFEND": "DE
         "ATTACK": "ATTACK", "SLASH": "SLASH", "ATTACK_VAR1": "ATTACK_VAR1", "ATTACK_2": "ATTACK_2",
         "SLASH_2": "SLASH_2", "SLASH_3": "SLASH_3",
         **{c: c for c in ("BLOCK", "BLOCK_2", "BLOCK_3", "BLOCK_4", "HIT", "HIT_2", "HIT_3", "DEATH", "DEATH_2", "CHEER")}}
-LOOPS = {"WALK", "IDLE", "STANDBY", "DEFEND"}
+# Knocked down by horse and up again, and the kneeling guard (falls.py beside this script), under their own names:
+# shipped by a source that holds them all, after its other clips.
+FALLS = ("CROUCH_IN", "BRACE", "CROUCH_OUT",
+         *(g + "_" + c for g in ("STANDBY", "DEFEND", "BRACE") for c in ("FALL_BACK", "FALL_SIDE", "RISE_BACK", "RISE_SIDE")))
+LOOPS = {"WALK", "IDLE", "STANDBY", "DEFEND", "BRACE"}
 # Mixamo lunges: 1.82 m forward / 2.17 m forward-left. The blocks are not here: taking their travel out of the whole
 # body slides their feet, so the source stands them on the guard's footprints (soldier_arp/hit_clips.py, plant).
 # DEATH / DEATH_2 keep their fall (1.13 / 0.92 m back): the body lies where it fell, then fades.
@@ -113,7 +117,7 @@ FIT = None
 # skins with Blender's preserved volume stands on a knee that is rounder than the game's linear blend makes
 # it, so the same keys hang over the ground in the game (the spearman's KNEEL, 17 mm). Not for a clip with a
 # contact lock, which sets its own soles, nor for a fall, whose dropped gear lies on the ground already.
-SETTLE = set()
+SETTLE = {"CROUCH_IN", "BRACE", "CROUCH_OUT"}
 # The game atlas's metallic (B) as a share of the authored map: on the map's light a near-pure metal
 # mirrors the dark ground and woods round it and reads black; x0.45 keeps the steel lit grey with
 # its sheen (bracketed x0.3 / x0.45 / x0.6 in real-window shots).
@@ -727,7 +731,7 @@ def _fold_thumb(src, poses, tip_in_hand):
 def _polish(src, keep, clip, poses):
     cfg = _polish_cfg()
     out = {}
-    if cfg["thumb_tip"] is not None and clip in GAME:
+    if cfg["thumb_tip"] is not None and clip in _shipped():
         out["thumb_max_turn_deg"] = _fold_thumb(src, poses, Vector(cfg["thumb_tip"]))
     if out:
         POLISHED[clip] = out
@@ -808,6 +812,14 @@ def _march_measure(src, poses, keep):
             "frames": n}
 
 
+def _shipped():
+    """Source clip -> game clip: GAME, and FALLS where the source holds them."""
+    held = [c for c in FALLS if c in bpy.data.actions and c not in GAME]
+    whole = [c for c in FALLS if c not in GAME]
+    assert not held or held == whole, "the source holds only some of the falls: %s" % held
+    return {**GAME, **{c: c for c in held}}
+
+
 def install(root, pivot_samples=None, pivot_seconds=None, arm=None):
     global UNIT
     if arm is not None:
@@ -832,7 +844,7 @@ def install(root, pivot_samples=None, pivot_seconds=None, arm=None):
     body, mat = _mesh(src, rig)
     files = _atlases(mat, out)
     info = {"files": files, "clips": {}}
-    for clip, game in GAME.items():
+    for clip, game in _shipped().items():
         poses = _poses(src, keep, clip)
         _key(rig, keep, poses, game)
         info["clips"][game] = {"source": clip, "frames": len(poses),
