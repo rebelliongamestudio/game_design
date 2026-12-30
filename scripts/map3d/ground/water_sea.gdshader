@@ -22,6 +22,7 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_back, shadows_disabled;
 
+#include "res://scripts/map3d/base/map_time.gdshaderinc"
 // The water's maths, shared with the rivers' mouths.
 #include "res://scripts/map3d/ground/water_sea.gdshaderinc"
 
@@ -133,7 +134,7 @@ void fragment() {
 	vec3 c = sea_bands(ds, sea_near.rgb, sea_nearer.rgb, sea_far.rgb, sea_deep.rgb, sky.rgb,
 		vec4(band_near, band_nearer, band_far, soft), vec2(horizon_fade_start_px, horizon_fade_end_px));
 	float near_w = 1.0 - smoothstep(ripple_lod_near_m, ripple_lod_far_m, length(VERTEX));
-	vec3 n = sea_ripple_normal(ripples, v_xz, TIME, ripple_m, ripple_near_m, drift_m_s, near_w);
+	vec3 n = sea_ripple_normal(ripples, v_xz, MAP_TIME, ripple_m, ripple_near_m, drift_m_s, near_w);
 	NORMAL_MAP = n * 0.5 + 0.5;
 	NORMAL_MAP_DEPTH = 0.4;
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0);
@@ -142,11 +143,11 @@ void fragment() {
 	vec3 cn = sea_natural(ripples, v_xz, ds, nat_shallow.rgb, nat_mid.rgb, nat_deep.rgb,
 		vec4(nat_shallow_px, nat_mid_px, nat_deep_px, nat_warp_px));
 	cn = mix(cn, sky.rgb, fres * nat_fresnel_sky_mix);
-	cn = sea_near_shore(cn, sky.rgb, v_xz, ds, length(VERTEX), TIME, nat_shelf.rgb,
+	cn = sea_near_shore(cn, sky.rgb, v_xz, ds, length(VERTEX), MAP_TIME, nat_shelf.rgb,
 		vec3(nat_shelf_px, nat_shelf_mix, nat_shelf_far_m), vec3(nat_sheen, nat_sheen_m, nat_sheen_far_m),
 		vec2(nat_shallow_px, nat_mid_px));
 	// foam: a broken line along the shore, drifting with the ripples
-	float foam_noise = texture(ripples, v_xz / 220.0 + vec2(TIME * 0.004, 0.0)).x;
+	float foam_noise = texture(ripples, v_xz / 220.0 + vec2(MAP_TIME * 0.004, 0.0)).x;
 	float foam_break = texture(ripples, v_xz / 1800.0).y;
 	float foam_line = (1.0 - smoothstep(0.0, foam_px, d)) * smoothstep(0.45, 0.8, foam_noise)
 		* smoothstep(0.35, 0.65, foam_break);

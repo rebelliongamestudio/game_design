@@ -479,11 +479,30 @@ func step(delta: float) -> bool:
 	_sync_battle_signals()
 	if war or __fought or not _duels.idle():
 		_duels.step(ctx, cam, game, pieces, delta)  # the duels, after the actions are synced
+	if game.motion.still:  # held with this layer: they stand by their pieces as the camera sizes them
+		for piece: Map3DPiece in pieces.values():
+			var rider := Map3DCommanderRider.of_piece(piece)
+			if rider != null:
+				rider.stand()
 	_poses.step(repo, cam, pieces, delta)
 	_poses.step_camps(repo, cam, _camps.camps.values(), delta)
 	if moved:
 		_moves += 1
 	return moved
+
+
+## Whether the men play a scene that goes on while the clock is held: a show rides or waits to begin, a
+## block walks to its places, a commander rides to his.
+func acts() -> bool:
+	if duel_show.acts() or rite_show.acts() or envoy_show.acts():
+		return true
+	for piece: Map3DPiece in _build.pieces.values():
+		if not piece.in_battle():
+			continue
+		var rider := Map3DCommanderRider.of_piece(piece)
+		if piece.battle.easing or rider != null and rider.is_visible_in_tree() and rider.riding():
+			return shown
+	return false
 
 
 func moves() -> int: return _moves  ## bumped each frame a piece moves

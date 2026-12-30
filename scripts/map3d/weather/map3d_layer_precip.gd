@@ -5,8 +5,8 @@ extends Node3D
 ## born over a box round the camera's target and kept only where the weather
 ## field says it rains or snows (precip_fall.gdshader), drawn as faint streaks
 ## and flakes (precip_drop.gdshader). Everything scales with the camera's
-## distance, so a drop holds its size on screen; it falls only while the clock
-## runs, like the clouds, and only nearer than `fall_far_view_m` — far out the
+## distance, so a drop holds its size on screen; it hangs in the air while the map
+## is still (Map3DMotion), laid anew where the camera comes to rest, and falls only nearer than `fall_far_view_m` — far out the
 ## ground and the clouds carry the weather. Each kind's look is its own node
 ## (Map3DPrecipKind), edited in the inspector.
 
@@ -31,6 +31,9 @@ var weather: Map3DLayerWeather
 var _ratio := 1.0
 var _parts: Dictionary[String, Part] = {}  ## by kind (KINDS)
 var _strength := 0.0
+var __hangs := Vector3.INF  ## where the drops hang and how far the camera was, while the map is still
+var __eye := Vector3.INF  ## the same of the frame before
+var __laying := false
 
 
 ## One kind of falling weather.
@@ -75,10 +78,10 @@ func apply_quality(row: GraphicsTier) -> void:
 		_parts[kind].node.amount_ratio = _ratio
 
 
-## How much falls now: 0 with the clock stopped, the look off or the camera
+## How much falls now: 0 with the look off or the camera
 ## past `fall_far_view_m`, 1 nearer than `fall_near_view_m`.
-func strength_of(repo: DataRepository, running: bool, distance: float) -> float:
-	if not running or LookTables.number("map3d_weather_look") <= 0.0:
+func strength_of(repo: DataRepository, distance: float) -> float:
+	if LookTables.number("map3d_weather_look") <= 0.0:
 		return 0.0
 	return 1.0 - smoothstep(fall_near_view_m, fall_far_view_m, distance)
 
@@ -89,11 +92,12 @@ func step() -> void:
 	if ctx == null or weather == null or _parts.is_empty():
 		return
 	var repo := ctx.repo
-	_strength = strength_of(repo, game.clock_speed() > 0, cam.distance) * (1.0 if _ratio > 0.0 else 0.0)
+	_strength = strength_of(repo, cam.distance) * (1.0 if _ratio > 0.0 else 0.0)
 	var d := cam.distance
 	var ground := ctx.height_at(cam.target)
 	var wind_node := get_node_or_null("../Wind") as Map3DLayerWind
 	var wind := wind_node.direction() if wind_node != null else Vector2.RIGHT
+	var lay := __lays_anew(Vector3(cam.target.x, d, cam.target.y))
 	for kind: String in _parts:
 		var node := _parts[kind].node
 		var on := _strength > 0.01 and weather.falls(kind)
@@ -120,6 +124,32 @@ func step() -> void:
 		fall.set_shader_parameter("blend", weather.blend())
 		drop.set_shader_parameter("length_m", d * node.length_share)
 		drop.set_shader_parameter("width_m", d * node.width_share)
+		if lay:
+			node.process_mode = Node.PROCESS_MODE_ALWAYS  # for the one frame that fills the box
+			node.preprocess = node.lifetime
+			node.restart()
+	__laying = lay
+
+
+## Whether the air is filled anew this frame: the map is still, and the camera has come to rest so far from
+## where the drops hang that they no longer stand all over its view. The frame after, they hang again.
+func __lays_anew(eye: Vector3) -> bool:
+	var rests := eye == __eye
+	__eye = eye
+	if __laying:
+		for kind: String in _parts:
+			_parts[kind].node.process_mode = Node.PROCESS_MODE_INHERIT
+			_parts[kind].node.preprocess = 0.0
+	if not game.motion.still:
+		__hangs = Vector3.INF
+		return false
+	if __hangs == Vector3.INF:
+		__hangs = eye
+	var off := Vector2(eye.x - __hangs.x, eye.z - __hangs.z).length()
+	if not rests or off < 0.25 * eye.y and absf(eye.y / __hangs.y - 1.0) < 0.2:
+		return false
+	__hangs = eye
+	return true
 
 
 func strength() -> float: return _strength

@@ -5,9 +5,8 @@ extends Node3D
 ## and the rain slants down (`direction`). `live_time()`, handed to the shaders as
 ## `wind_time`, drives the waves rolling over the crops and grass (Map3DGroundTint's
 ## wind stage), the blades that stand near the eye (Map3DLayerSward) and the woods
-## (tree_card.gdshaderinc); it runs whenever the map is shown, the game paused or not,
-## so a player who stops time to look still sees the land move. It runs at real
-## time at every game speed (a 4x clock does not make a gale). Marching, dust, clouds
+## (tree_card.gdshaderinc). It stands while the map does (Map3DMotion) and else runs at
+## real time at every game speed (a 4x clock does not make a gale). Marching, dust, clouds
 ## and the falling rain and snow keep to the game's clock instead (ART_DIRECTION.md).
 ## Presentation only: nothing here is read by the kernel. Takes everything from
 ## Map3DContext and the weather's look — never the session.
@@ -120,6 +119,8 @@ const WOODS := ["lean_m", "branch_m", "storm_lean_m", "storm_branch_m", "rain_st
 var ctx: Map3DContext
 ## The camera this part reads (Map3DCameraView), given at bind.
 var cam: Map3DCameraView
+## The map's time (Map3DMotion), given at bind; null: it never stands.
+var motion: Map3DMotion
 var _trees: Map3DLayerTrees
 var _weather: Map3DLayerWeather
 var _live := 0.0
@@ -132,15 +133,15 @@ var _fall_pushed := false
 var _pushed := PackedFloat32Array()
 
 
-func bind(p_ctx: Map3DContext, p_cam: Map3DCameraView, weather: Map3DLayerWeather = null) -> void:
+func bind(p_ctx: Map3DContext, p_cam: Map3DCameraView, weather: Map3DLayerWeather = null, p_motion: Map3DMotion = null) -> void:
 	ctx = p_ctx
 	cam = p_cam
 	_weather = weather
+	motion = p_motion
 	_trees = get_node_or_null("../Trees") as Map3DLayerTrees
 
 
-## Seconds of wind while the map is shown, the game's clock paused or not (what the
-## shaders are handed as `wind_time`).
+## Seconds of wind (what the shaders are handed as `wind_time`).
 func live_time() -> float:
 	return _live
 
@@ -162,7 +163,7 @@ func direction() -> Vector2:
 func _process(delta: float) -> void:
 	if ctx == null or not wind_on:
 		return
-	_live += delta
+	_live += motion.of(delta) if motion != null else delta
 	var dir := direction()
 	var mat: Resource = ctx.terrain.get("material") if ctx.terrain != null else null
 	if mat != null:

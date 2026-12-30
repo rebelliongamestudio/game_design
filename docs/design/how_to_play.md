@@ -10,7 +10,7 @@
 
 ## Time
 
-- Time runs in **days**. The top bar's clock has pause, play, `2x` and `4x`; **Space** pauses and resumes. A new or loaded reign starts paused. There is no End Turn, and an order never starts the clock.
+- Time runs in **days**. The top bar's clock has pause, play, `2x` and `4x`; **Space** pauses and resumes. While you pause, everything on the map stands still and a faint compass lies over it; you can still move the camera, look at things and give orders. A new or loaded reign starts paused. There is no End Turn, and an order never starts the clock.
 - The thirtieth day ends the **month**: taxes and goods are settled, ministers' concerns are scanned, and an event may come up.
 - **The main story comes to you.** Each of its events opens the talk by itself, and the clock stands still until you have answered; then it goes on as it was, but after a rising in arms it stands until you start it. If you are in a battle's window, a report or another screen, the event opens as soon as you are done there.
 - **Every other event waits.** The councillor who brings it has a marked portrait beside the council's seal until you click them, and the clock runs on. No second one comes while one waits; if an event of the main story comes up first, the waiting one comes again in a later month.

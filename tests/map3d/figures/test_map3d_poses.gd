@@ -127,6 +127,20 @@ func test_a_figure_off_the_view_is_not_posed_and_goes_on_from_there() -> void:
 	assert_almost_eq(_bone.position.y, 1.02 + FRAME, FRAME)
 
 
+func test_a_still_map_poses_a_new_figure_once_and_then_leaves_it() -> void:
+	_seen_at(1000.0)
+	_anim.play("STANDBY")
+	_anim.seek(2.0)
+	_bone.position = Vector3.ZERO
+	_poses.step(_repo, _cam, {"a": _piece}, 0.0)
+	assert_almost_eq(_bone.position.y, 2.0, 0.001, "nobody stands in the shape his bones were built in")
+	_bone.position = Vector3.ZERO
+	_poses.step(_repo, _cam, {"a": _piece}, 0.0)
+	assert_eq(_bone.position, Vector3.ZERO, "a figure that stands costs no pose")
+	_play(FRAME)
+	assert_almost_eq(_bone.position.y, 2.0 + FRAME, 0.001, "and goes on from there")
+
+
 ## In the engine's own frames, beside a twin that is left to its player: however often the camera
 ## comes and goes, both stand at the same moment of the clip.
 func test_a_camera_that_comes_and_goes_leaves_no_figure_behind_its_twin() -> void:

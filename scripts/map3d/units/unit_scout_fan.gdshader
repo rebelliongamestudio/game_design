@@ -9,6 +9,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled, blend_mix;
 
+#include "res://scripts/map3d/base/map_time.gdshaderinc"
 global uniform vec4 daylight : source_color;
 uniform vec4 colour : source_color = vec4(1.0, 0.95, 0.8, 1.0);
 // the fill's alpha over the whole arc
@@ -49,7 +50,7 @@ void fragment() {
 	float radial = smoothstep(0.0, max(apex_feather, 1e-4), v) * (1.0 - smoothstep(1.0 - rim_feather, 1.0, v));
 	float side = 1.0 - smoothstep(1.0 - edge_feather, 1.0, abs(u));
 	float shape = radial * side;
-	float theta = half_arc * sin(6.2831853 * (TIME / period_s + phase));
+	float theta = half_arc * sin(6.2831853 * (MAP_TIME / period_s + phase));
 	float off = abs(u * half_arc - theta);
 	float wedge = 1.0 - smoothstep(0.0, radians(wedge_width_deg), off);
 	float rim = smoothstep(1.0 - rim_width, 1.0 - rim_width * 0.5, v)

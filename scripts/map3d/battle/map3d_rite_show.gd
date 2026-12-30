@@ -97,6 +97,11 @@ func playing() -> bool:
 	return __row != null
 
 
+## Whether a rite plays, or one waits whose block stands.
+func acts() -> bool:
+	return playing() or not __pending.is_empty() and Map3DDuelShow.lined(__pieces.get(__pending[0].lead_code))
+
+
 ## Whether a rite plays that is not yet done: they ride out, or do their part.
 func is_untold() -> bool:
 	return playing() and __phase != Phase.BACK

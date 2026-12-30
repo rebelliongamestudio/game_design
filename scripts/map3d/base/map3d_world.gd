@@ -27,6 +27,16 @@ func _ready() -> void:
 		preview_all.call_deferred(true)
 
 
+## The layers whose nodes the engine moves by itself: clips, particles, sounds.
+const SELF_MOVING: Array[String] = ["Units", "Couriers", "TownCarts", "Precip"]
+
+
+## Holds what the engine moves by itself where it is, or lets it go on from there (Map3DMotion).
+func hold_still(on: bool) -> void:
+	for layer in SELF_MOVING:
+		get_node(layer).process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
+
+
 ## Every layer's `preview` switch under the world, on or off.
 func preview_all(on: bool) -> void:
 	for c: Node in find_children("*", "", true, false):

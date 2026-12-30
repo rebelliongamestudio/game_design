@@ -45,7 +45,7 @@ const PATH := "res://scenes/map3d/weather_look.tres"
 @export var dim := 0.25
 @export var flat := 0.4
 ## A blizzard (overcast to snow 1:1, a snowfall 0.6:1) is veiled this far
-## toward `haze_color` — what tells it from snow on a paused clock.
+## toward `haze_color` — what tells it from snow.
 @export var haze := 0.65
 @export var haze_color := Color("8C96A0")
 

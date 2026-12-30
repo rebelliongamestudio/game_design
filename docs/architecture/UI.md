@@ -94,6 +94,7 @@ The frame a day ends in also delivers `month_closed` and `revision` to every scr
 | Which screen shows, the overlays and their stacking | `GameShell` |
 | Which tool is open over the map | `ShellTools` (one door) |
 | The clock's speed, holds and banked days | `PlayClock`, one per session (`Session.clock`) |
+| Whether a running clock waits behind the pause menu, a card or a report (`PlayClock.waits`; `passing` is the speed days pass at, which the map is fed) | the flow, each frame, from `ShellDay.time_may_run` |
 | What is left of each frame, and what the scripts took of it (`scripts_ms`: the FPS counter says it in DEV MODE) | `FrameShare`, one per game ("What can wait") |
 | Whether time may run | `ShellDay.time_may_run` |
 | When the main story's event opens by itself, and the clock's hold (`story_event`) while it waits | `ShellDay.bring_story`, asked each frame by the flow; what it waits for is `GameShell.is_covered` (any overlay that does not lie beside the map), so a new overlay is waited for without a word here; over a page (`GameShell.is_page_open`) it says who waits (`WaitingLine`), and the card an answer opened on the map (`look_at_the_land`) |

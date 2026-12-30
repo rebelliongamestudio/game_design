@@ -79,6 +79,10 @@ night_lamps={
 "type": "float",
 "value": 0.0
 }
+map_time={
+"type": "float",
+"value": -1.0
+}
 figure_pull={
 "type": "float",
 "value": 40.0

@@ -36,8 +36,7 @@ const CLOUD_SHADOW_MAT := preload("res://scenes/map3d/materials/cloud_shadow.tre
 @export var size_min_m := 3000.0
 @export var size_max_m := 8000.0
 @export var depth_ratio := 0.45
-## How they drift and come and go: a new one each `interval_s` while the
-## clock runs, fading in and out over `fade_s`, spread over the whole map by
+## How they drift and come and go: a new one each `interval_s`, fading in and out over `fade_s`, spread over the whole map by
 ## Mitchell's best of `candidates` at `min_gap_m`.
 @export_group("Drift")
 @export var speed_m_s := 40.0
@@ -82,7 +81,7 @@ func set_preview(on: bool) -> void:
 	Map3DPreview.sync_viewport(self)
 
 
-## The deck as the game builds it, then ONE step with the clock running, so
+## The deck as the game builds it, then ONE step, so
 ## the editor shows clouds rather than an empty sky — into an UNOWNED twin of
 ## this node (its own Shadows and MultiMesh come with it), never onto the
 ## authored one. A pack with no 3D build gets the placeholder.
@@ -196,7 +195,7 @@ func step(delta: float) -> void:
 		return
 	var wet := weather != null and weather.on()
 	_sky.weight_fn = (func(xz: Vector2) -> float: return weather.look_at(xz).a) if wet else Callable()
-	_field.step(delta, game.clock_speed() > 0, game.clock_speed(), _sky_rect(), _sky)
+	_field.step(delta, game.clock_speed(), _sky_rect(), _sky)
 	var h := height_m
 	var dark := weather_dark
 	var thick := weather_thick

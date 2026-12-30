@@ -48,6 +48,12 @@ var __holders: Dictionary = {}
 var held: bool:
 	get: return not __holders.is_empty()
 var __held_said := false
+## Whether something over the screens (the pause menu, a chapter's card, a report) keeps a running clock
+## from its days. GameRoot says so each frame.
+var waits := false
+## The speed the days pass at now: 0 on a stopped clock and on one that waits.
+var passing: int:
+	get: return 0 if waits else speed
 ## Whether a battle decision is pending (the kernel's `decision` event).
 var __deciding := false
 

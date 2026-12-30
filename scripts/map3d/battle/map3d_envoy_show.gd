@@ -59,6 +59,13 @@ func apply(shows: Array[BattleMapView.EnvoyShow], pieces: Dictionary) -> void:
 	__start()
 
 
+## Whether riders are on their way, or wait to set out between two lines that stand.
+func acts() -> bool:
+	return __meetings.values().any(func(m: Meeting) -> bool: return m.out < 1.0 or not m.on) \
+		or __waiting.any(func(row: BattleMapView.EnvoyShow) -> bool:
+			return Map3DDuelShow.lined(__pieces.get(row.crown_code)) and Map3DDuelShow.lined(__pieces.get(row.enemy_code)))
+
+
 ## The riders on the field, the crown's first of each two (tests).
 func riders() -> Array:
 	var out: Array = []
