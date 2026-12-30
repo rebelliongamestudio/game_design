@@ -19,7 +19,7 @@ func before_each() -> void:
 	repo.balance["army_supply_max_days"] = 600.0  # room to need 60 units
 	prov = H.home_province(repo, state)
 	H.set_food(repo, prov, 9)
-	state.forage_stripped.clear()
+	SuiteData.grow_again(state)
 	state.day = 1
 	# the fifth month of the year is in summer
 	state.tick = 5
@@ -71,7 +71,7 @@ func test_daily_capacities_sum_to_the_month() -> void:
 		assert_eq(Forage.day_capacity(repo, state, prov, d), 9)
 		sum += Forage.day_capacity(repo, state, prov, d)
 	assert_eq(sum, 270)
-	state.forage_stripped[prov] = 500
+	state.land.strip_to(prov, 500)
 	sum = 0
 	for d in range(1, 31):
 		sum += Forage.day_capacity(repo, state, prov, d)
@@ -147,18 +147,18 @@ func test_protect_laws_cut_the_yield() -> void:
 
 func test_strip_arithmetic() -> void:
 	Forage.strip(repo, state, prov, 9)
-	assert_eq(int(state.forage_stripped[prov]), 16)
+	assert_eq(Forage.stripped(state, prov), 16)
 	Forage.strip(repo, state, prov, 100000)
-	assert_eq(int(state.forage_stripped[prov]), 1000)
+	assert_eq(Forage.stripped(state, prov), 1000)
 	H.set_food(repo, prov, 0)
-	state.forage_stripped.clear()
+	SuiteData.grow_again(state)
 	Forage.strip(repo, state, prov, 50)
-	assert_false(state.forage_stripped.has(prov))
+	assert_eq(Forage.stripped(state, prov), 0)
 
 
 func test_strip_writes_no_zero_entry() -> void:
 	H.set_food(repo, prov, 90)   # 2700 a month: 1 taken x 500 / 2700 = 0
 	Forage.strip(repo, state, prov, 1)
-	assert_false(state.forage_stripped.has(prov))
+	assert_eq(Forage.stripped(state, prov), 0)
 	Forage.strip(repo, state, prov, 6)   # 6 x 500 / 2700 = 1
-	assert_eq(int(state.forage_stripped[prov]), 1)
+	assert_eq(Forage.stripped(state, prov), 1)

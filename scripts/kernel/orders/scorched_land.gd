@@ -1,7 +1,7 @@
 class_name ScorchedLand
 extends RefCounted
 ## The crown lays a province of its own waste (GAME_RULES.md, "Laying land waste"): order PROVINCE_WASTE, by courier. On
-## the day he arrives nothing is left there to forage (GameState.forage_stripped), so that a hungry host
+## the day he arrives nothing is left there to forage (Province.stripped), so that a hungry host
 ## (HostHunger) and a raid find no food; the land comes back as any stripped land does. Until then the province's manors
 ## lie under the hazard `Wasted` and yield less, and the realm and the house that controls the province remember it.
 ##
@@ -31,7 +31,7 @@ static func refusal(repo: DataRepository, state: GameState, province: String) ->
 		return Msg.make("order.refused.waste_not_ours", {"province": province})
 	if not is_offered(repo, state):
 		return Msg.make("order.refused.waste_no_enemy")
-	if int(state.forage_stripped.get(province, 0)) >= int(repo.bal("waste_bare_permille")):
+	if Forage.stripped(state, province) >= int(repo.bal("waste_bare_permille")):
 		return Msg.make("order.refused.waste_bare", {"province": province})
 	if state.post.couriers.any(func(c: Courier) -> bool: return c.wastes() == province):
 		return Msg.make("order.refused.waste_rides", {"province": province})
@@ -57,7 +57,7 @@ static func arrive(repo: DataRepository, state: GameState, c: Courier) -> Courie
 			[Msg.make("letter.waste.aside", {"house": MapManors.controller_of(repo, state, province), "province": province})]))
 		return CourierSystem.event_of(CourierRide.LAID_ASIDE, c)
 	var told: Array[Dictionary] = [Msg.make("letter.waste.done", {"province": province, "n": __months_back(repo, 1000)})]
-	state.forage_stripped[province] = 1000
+	state.land.strip_to(province, 1000)
 	__lay_hazard(repo, state, province)
 	var why := Msg.make("world.reason.land_wasted", {"province": province})
 	var source := "waste:%s:%d" % [province, state.absolute_day()]

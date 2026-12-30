@@ -205,9 +205,6 @@ var territory_log: Array[Change.Entry] = []
 ## reads the pack's starting value. Read and write it through WorldLedger,
 ## never directly.
 var world: Dictionary = {}
-## province code -> the tick its road was built, for the provinces that have one (ProvinceRoads). It
-## stays with the province when that changes hands.
-var province_road: Dictionary[String, int] = {}
 ## Kingdom codes whose trade route the crown has closed: a
 ## closed route still carries its trade in the books, and pays no toll.
 var closed_routes: Array = []
@@ -317,11 +314,6 @@ var orders := OrdersData.new()
 var post := PostData.new()
 ## What those who write to the king keep.
 var letters := LettersData.new()
-## Each province's wealth tier, 0 poor / 1 middling / 2 rich: settled by
-## TickEngine right after the month's economy (Intel.settle_wealth_tiers),
-## so a card opened mid-month can never decide what a spy's saved report
-## says. province_code -> int.
-var wealth_tiers: Dictionary = {}
 ## The hazards that come and go (Hazards), by id; an ended one stays (end <= tick).
 var hazards: Dictionary[String, Hazard] = {}
 ## Bumped by every change to `hazards` (Hazards' cell index); not saved.
@@ -345,10 +337,6 @@ var development_log: Array[Change.Entry] = []
 var law_in_force: Dictionary[String, LawsHeld] = {}
 ## law_code -> the tick until which the law is on cooldown.
 var law_cooldown: Dictionary = {}
-## Foraging and desertion. Whole
-## numbers and plain Strings only. province code -> per mille of its stores
-## stripped by foragers (non-zero entries only).
-var forage_stripped: Dictionary = {}
 
 ## The day under way, null between days.
 var day_resolution: DayResolution = null
@@ -390,7 +378,6 @@ func to_dict() -> Dictionary:
 		"territory_log": encode_values(StateRecord.save_list(territory_log)),
 		"world": encode_values(world.duplicate()),
 		"world_log": null,
-		"province_road": province_road.duplicate(),
 		"closed_routes": closed_routes.duplicate(),
 		"factor_stock": encode_values(factor_stock.duplicate()),
 		"governors": governors.duplicate(true),
@@ -442,7 +429,6 @@ func to_dict() -> Dictionary:
 		"army_group_log": null,
 		"next_courier_id": null,
 		"missives": null, "next_missive_id": null, "missives_seen_id": null, "works_told": null,
-		"wealth_tiers": encode_values(wealth_tiers.duplicate()),
 		"supply_lines": null,
 		"hazards": encode_values(StateRecord.save_table(hazards)),
 		"law_decree": encode_values(StateRecord.save_table(law_decree)),
@@ -452,7 +438,6 @@ func to_dict() -> Dictionary:
 		"law_cooldown": encode_values(law_cooldown.duplicate(true)),
 		"advice": null,
 		"council_phase_kept": null,
-		"forage_stripped": encode_values(forage_stripped.duplicate(true)),
 		"grievance": null,
 		"conduct_marks": null, "men_marks": encode_values(men_marks.duplicate()),
 	}
@@ -602,8 +587,6 @@ static func from_dict(d: Dictionary) -> GameState:
 		s.month_report.read(closed)
 	StateRecord.load_list(decode_values(d.get("territory_log", [])), s.territory_log)
 	s.world = decode_values(d.get("world", {}))
-	for province: String in d.get("province_road", {}):
-		s.province_road[province] = int(d["province_road"][province])
 	s.governors = d.get("governors", {}).duplicate(true)
 	s.skims.assign(decode_values(d.get("skims", {})))
 	CaughtSkim.load_saved(decode_values(d.get("caught", {})), s.caught)
@@ -627,14 +610,12 @@ static func from_dict(d: Dictionary) -> GameState:
 	StateRecord.load_list(decode_values(d.get("town_losses", [])), s.town_losses)
 	StateRecord.load_list(decode_values(d.get("town_takes", [])), s.town_takes)
 	StateRecord.load_table(decode_values(d.get("army_roster", {})), s.army_roster)
-	s.wealth_tiers = decode_values(d.get("wealth_tiers", {}))
 	StateRecord.load_table(decode_values(d.get("hazards", {})), s.hazards)
 	StateRecord.load_table(decode_values(d.get("law_decree", {})), s.law_decree)
 	s.development = decode_values(d.get("development", {}))
 	StateRecord.load_list(decode_values(d.get("development_log", [])), s.development_log)
 	StateRecord.load_table(decode_values(d.get("law_in_force", {})), s.law_in_force)
 	s.law_cooldown = decode_values(d.get("law_cooldown", {}))
-	s.forage_stripped = decode_values(d.get("forage_stripped", {}))
 	s.men_marks.assign(decode_values(d.get("men_marks", {})))
 	for subject in s.subjects():
 		subject.load_from(d)

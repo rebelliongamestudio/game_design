@@ -229,7 +229,7 @@ func test_a_province_that_foragers_stripped_feeds_the_raiders_the_less() -> void
 		_raid(s, h, cell)
 		for c: String in EnemyHost.regiments_of(s, h):
 			Regiment.edit_of(s, c).supplies = 0
-		s.forage_stripped[s.land.province_of(cell)] = stripped
+		s.land.strip_to(s.land.province_of(cell), stripped)
 		RaidSystem._day_take(repo, s, h)
 		got.append(_supplies(s, h))
 	assert_gt(got[0], 1)

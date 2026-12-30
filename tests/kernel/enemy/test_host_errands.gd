@@ -160,7 +160,7 @@ func test_the_besiegers_who_keep_the_town_do_not_forage() -> void:
 func __share_of_a_month(month: int) -> int:
 	__date(month)
 	s.day = 1
-	s.forage_stripped.clear()
+	SuiteData.grow_again(s)
 	__hungry("forage")
 	var ground := HostErrands._foraging_ground(repo, s, main)
 	for code in HostErrands._foragers(repo, s, main):
@@ -193,20 +193,20 @@ func test_what_they_take_leaves_the_land_the_poorer_and_its_manors_raided() -> v
 	var lead := HostRoad.lead_of(repo, s, main)
 	var province := ArmyTerrain.province_of(repo, s, Units.row(repo, lead, s))
 	Regiment.edit_of(s, lead).supplies = 0
-	s.forage_stripped[province] = int(repo.bal("forage_hazard_strip_permille")) - 1
+	s.land.strip_to(province, int(repo.bal("forage_hazard_strip_permille")) - 1)
 	for day in 10:
 		s.day += 1
 		s.enemy.mind_to_write(main)._owe_meal(s.absolute_day())
 		HostHunger._forage_day(repo, s)
 	assert_gt(s.foes[lead].supplies, 0)
-	assert_gt(int(s.forage_stripped[province]), int(repo.bal("forage_hazard_strip_permille")) - 1)
+	assert_gt(Forage.stripped(s, province), int(repo.bal("forage_hazard_strip_permille")) - 1)
 	assert_true(Hazards.is_active(s, ArmyConduct.HAZARD_PREFIX + province))
 
 
 func test_wasted_land_feeds_nobody() -> void:
 	__hungry("forage")
 	for province: String in repo.provinces:
-		s.forage_stripped[province] = 1000
+		s.land.strip_to(province, 1000)
 	var before := s.foes.values().map(func(column: Regiment) -> int: return column.supplies)
 	s.enemy.mind_to_write(main)._owe_meal(s.absolute_day())
 	HostHunger._forage_day(repo, s)

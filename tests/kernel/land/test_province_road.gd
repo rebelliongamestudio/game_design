@@ -66,7 +66,7 @@ func test_the_king_pays_from_his_own_purse() -> void:
 	assert_true(out.ok)
 	assert_eq(state.metrics["lord_gold"], before["lord_gold"] - price)
 	assert_eq(state.metrics["treasury"], before["treasury"], "nothing from the treasury")
-	assert_eq(state.province_road, {home: state.tick} as Dictionary[String, int])
+	assert_eq(state.land.tables()["province_road"], {home: state.tick})
 
 
 func test_what_refuses_a_road() -> void:
@@ -136,5 +136,5 @@ func test_the_typed_order_is_told_where_a_road_can_be_built() -> void:
 func test_a_save_keeps_the_roads() -> void:
 	ProvinceRoads.build(state, home)
 	var saved := state.to_dict()
-	assert_eq(GameState.from_dict(saved).province_road, state.province_road)
-	assert_eq(GameState.from_dict(JSON.parse_string(JSON.stringify(saved))).province_road, state.province_road)
+	assert_eq(SuiteData.load_save(data, saved).land.tables()["province_road"], state.land.tables()["province_road"])
+	assert_eq(SuiteData.reloaded(state).land.tables()["province_road"], state.land.tables()["province_road"])
