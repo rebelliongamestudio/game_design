@@ -3,8 +3,8 @@ extends RefCounted
 ## THE HEAVY ART READ ON WORKER THREADS AT LAUNCH, so entering the game does
 ## not stall on a black screen: once the title is made, the 3D world scene, the art
 ## tables every map and the WAR ROOM read (the regiments', couriers', houses' and
-## wooden pieces' scenes, each table loading every model it names) and the overlay
-## screens' scenes load behind it. When all of it is in, the overlays are made, a
+## wooden pieces' scenes, each table loading every model it names), the cards' paintings
+## and the overlay screens' scenes load behind it. When all of it is in, the overlays are made, a
 ## frame each, and then the title's living map (MainMenu): once that is drawn, a frame
 ## is dear. Main thread only: the workers run ResourceLoader's own load; this class
 ## only asks and collects.
@@ -22,6 +22,8 @@ extends RefCounted
 
 ## The art tables read in the background (GameArt's; each loads its models).
 const TABLES := [GameArt.ARMY_MODELS, GameArt.COURIER_MODELS, GameArt.HOUSE_MODELS, GameArt.WAR_PIECES]
+## The cards' paintings: the first card of a kind would read all of its kind's, some two seconds for the manors'.
+const PAINTINGS := [GameArt.ARMY_PAINTINGS, GameArt.COURIER_PAINTINGS, GameArt.ESTATE_PAINTINGS]
 ## How long `step` takes the workers' render calls in one frame, in milliseconds:
 ## once a frame would let a worker make one such call a frame.
 const SERVE_MS := 6
@@ -50,7 +52,7 @@ static func lanes_of(repo: DataRepository, scenes: Array) -> Array[Array]:
 	if LookTables.number("map3d_default") <= 0.0:  # no 3D map (the suite): its models are never drawn
 		return [scenes]
 	_world = Map3DView.scene_path_for(repo.map_id)
-	return [[_world] + TABLES, scenes]
+	return [[_world] + TABLES, PAINTINGS, scenes]
 
 
 static func _ask(path: String) -> void:
