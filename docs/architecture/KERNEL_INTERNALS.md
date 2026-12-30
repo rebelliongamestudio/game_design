@@ -491,7 +491,7 @@ king, `*_card` and `*_cards` what a page shows of it.
 
 An order the king gives is one class that extends `CrownOrder`, in the folder of its group
 (`scripts/kernel/orders/court/`, `land/`, `army/`, `treasury/`, `muster/`, `spies/`,
-`prisoners/`, `realm/`, `houses/`, `supply/`, `battle/`); what all orders share stands in
+`prisoners/`, `realm/`, `houses/`, `supply/`, `battle/`, `siege/`); what all orders share stands in
 `orders/` itself. It holds why the order is refused now (`refusal`), what it takes and does
 (`carry_out`), what the council judges it by (`judged`), and what is left once it has been judged and paid
 for (`conclude`), and `CrownOrders` names it in one line. What every order shares is `ActionSystem`'s,
