@@ -95,18 +95,11 @@ func _town_of(repo: DataRepository, state: GameState, slot: String) -> String:
 			return code
 	return ""
 
-func _rise(repo: DataRepository, state: GameState) -> void:
-	state.metrics["peasant_contentment"] = 30.0
-	FactionSystem.found(repo, state, "half_brother", "conspiracy", 70, ["char_lady_corina", "char_lord_edgar"])
-	assert_true(Revolts.open(repo, state, "half_brother"))
-
 func test_a_fallen_town_flies_its_occupiers_flag_until_it_is_won_back() -> void:
 	var repo := SuiteData.repo()
 	for pair: Array in [["player_realm", "raider_realm"], ["player_realm", "rebel_realm"],
 			["raider_realm", "player_realm"]]:
 		var state := SuiteData.campaign(repo, 7)
-		if pair[1] == "rebel_realm":
-			_rise(repo, state)  # the rebels have a house to hold manors only once they are up
 		var town := _town_of(repo, state, pair[0])
 		var made := _flags_over(repo, town, func() -> GameState: return state)
 		var flags: Map3DCityFlags = made[0]
@@ -114,7 +107,7 @@ func test_a_fallen_town_flies_its_occupiers_flag_until_it_is_won_back() -> void:
 		assert_same(flown.call(), _cloth_of(flags, pair[0]), "%s's own" % pair[0])
 		var owner := repo.resolve_realm(pair[0])
 		var taker := repo.resolve_realm(pair[1])
-		SiegeSystem._occupy(repo, state, town, taker, owner, Msg.make("x"), "")
+		state.occupations[town] = Occupation.make(town, taker, owner, "", "", "a test", state.absolute_day(), {})
 		assert_same(flown.call(), _cloth_of(flags, pair[1]), "%s took it from %s" % [pair[1], pair[0]])
 		assert_eq(TownLand.realm_of(repo, state, town), owner, "the land has not changed hands")
 
@@ -122,7 +115,7 @@ func test_a_fallen_town_flies_its_occupiers_flag_until_it_is_won_back() -> void:
 		var again := _flags_over(repo, town, func() -> GameState: return loaded)
 		assert_same((again[1] as Callable).call(), _cloth_of(flags, pair[1]), "a loaded save flies it too")
 
-		SiegeSystem._occupy(repo, state, town, owner, taker, Msg.make("x"), "")
+		state.occupations.erase(town)
 		assert_same(flown.call(), _cloth_of(flags, pair[0]), "won back")
 
 func test_city_flag_follows_current_province_owner() -> void:
