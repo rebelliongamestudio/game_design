@@ -114,7 +114,7 @@ func test_id_and_cohort_collision_and_bad_origin_are_atomic() -> void:
 		assert_eq(_reconcile().status, Progress.FAILED, kind)
 		assert_eq(SaveLoad.state_hash(state), before, kind)
 
-func test_live_intent_and_sighting_stay_on_original_laws_and_host_expand() -> void:
+func test_live_intent_and_sighting_stay_on_original_and_laws_expand() -> void:
 	state.sight.scouted(original).touched(7)
 	state.sight.sightings = {"old": Sighting.from_dict({"unit": original, "x_m": 99})}
 	state.war_drafts = {original: WarDraft.march(repo, Vector2.ZERO)}
@@ -122,7 +122,6 @@ func test_live_intent_and_sighting_stay_on_original_laws_and_host_expand() -> vo
 	Regiment.edit_of(state, original).carry_order_id = 88
 	Regiment.edit_of(state, original).dest_x_m = 123
 	Regiment.edit_of(state, original).dest_y_m = 456
-	state.ai_hosts = {"host": HostMind.from_dict({"unit_codes": [original]})}
 	state.law_in_force = {"unit:" + original: LawsHeld.new({"test": LawVersion.new("on", 4)})}
 	var courier := Courier.new(99, "ordinary", original)
 	courier.orders = [CourierOrder.March.new()]
@@ -132,7 +131,6 @@ func test_live_intent_and_sighting_stay_on_original_laws_and_host_expand() -> vo
 	var children := _children()
 	if children.size() != 2: return
 	var child: String = children[1]
-	assert_eq(state.ai_hosts.host.extra.unit_codes, children)
 	assert_true(LawsHeld.at(state, "unit:" + child, "test").same_as(LawsHeld.at(state, "unit:" + original, "test")))
 	assert_false(state.sight.scout_log.has(child))
 	assert_false(state.war_drafts.has(child))

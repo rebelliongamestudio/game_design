@@ -39,7 +39,7 @@ static func open(repo: DataRepository, state: GameState, faction: String) -> boo
 		if f.members[who].hidden and f.members[who].commitment >= far:
 			FactionCourse.find_out(repo, state, faction, who, Msg.make("faction.reason.rose_with_them"))
 	state.revolt = Revolt.of(faction, repo.resolve_realm(__REALM), state.absolute_day(), rising, __chief_town(repo, state, lands[rising[0]]))
-	state.ai_hosts[state.revolt.host] = HostMind.make(HostMind.MODE_ASSEMBLE, "", "", state.absolute_day())
+	HostMind.raise(state, state.revolt.host)
 	RevoltHostage.hold_back(repo, state)
 	for code in __going(repo, state, __claims(repo, state)):
 		__go_over(repo, state, code)
@@ -111,8 +111,7 @@ static func give_start(state: GameState, days: int) -> void:
 	if state.revolt == null or not state.revolt.is_open():
 		return
 	Revolt.edit_of(state).day -= days
-	var mind := HostMind.edit_of(state, state.revolt.host)
-	mind.think_on(mind.think_day - days)
+	HostMind.edit_of(state, state.revolt.host).gathered_sooner(days)
 
 
 ## The house of `who` leaves the revolt today with its land and its men, everyone of it who stands with the
@@ -508,4 +507,4 @@ static func __bring_home(repo: DataRepository, state: GameState) -> void:
 		return
 	for host in __hosts(state):   # it goes once it holds and besieges nothing (HostSieges)
 		if HostMind.of(state, host).siege_id == "" and SiegeSystem.occupation_of_host(state, host) == null:
-			state.ai_hosts.erase(host)
+			HostMind.dismiss(state, host)

@@ -803,7 +803,7 @@ func __month_supply(state: GameState) -> void:
 	# The hazards take their month's toll.
 	month_hazard_news = ArmySystem.settle_hazards(data, state)
 	# The enemy's realm brings the month's food to the camps of its hosts.
-	HostDepots.settle_month(data, state)
+	EnemyMuster.fill_depots(data, state)
 
 
 ## The tick moves; what follows belongs to the month that begins.

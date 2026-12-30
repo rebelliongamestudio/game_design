@@ -352,10 +352,6 @@ static func __split(repo: DataRepository, state: GameState, code: String, divisi
 		if bool(current.ended) or bool(current.finished): continue
 		if not code in current.att.units and not code in current.def.units: continue
 		_battle(state, current, code, children)
-	for host: String in state.ai_hosts:
-		var kept: Dictionary = state.ai_hosts[host].extra
-		if kept.has("unit_codes"):
-			HostMind.edit_of(state, host).set_unit_codes(_expanded_codes(kept.unit_codes, code, children))
 	done = __projects(repo, state, code, division, cohort_mapping)
 	if not done.is_ok():
 		return done
